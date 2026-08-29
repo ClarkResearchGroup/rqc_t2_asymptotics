@@ -241,3 +241,37 @@ coordinate). A1, A6 and A1'' have none of the three, and
 Worth applying to any shared layer: for each fact that varies by family, ask
 whether it has a slot, whether it has a default, and whether anything
 independent contradicts it when wrong.
+
+
+## The clearest evidence a convention is working: someone applies it against themselves
+
+`CONVENTIONS.md` says a guard either demonstrates itself firing in the commit
+that adds it, or is marked unvalidated. The Archivist, having landed the fix for
+a guard that could not fire, then **removed two guards she had written herself in
+the same pass** — a support-disjointness check implied by rank-2 plus
+idempotence, so it could never fire, and an `svd` rank check strictly worse than
+counting distinct rows.
+
+Nobody asked her to. The rule was written to catch a defect in someone else's
+work and she turned it on her own within the hour.
+
+That is the test of whether a convention is real: not whether it is followed when
+enforced, but whether people apply it to themselves when it costs them work they
+have already done.
+
+## A disagreement that is the finding, not an obstacle to it
+
+Her F17 bound reproduced the Auditor's values to four digits at N=60/120/200 and
+disagreed by an order of magnitude at N=300/400 — because he used
+`scipy.special.gammaln` and she used `math.lgamma`.
+
+> "That is not a discrepancy to reconcile; it is the fact the bound is *about*,
+> arriving in the bound."
+
+So the tests assert the implication the bound exists to support
+(`bound <= rtol` implies `err <= rtol`) swept over five tolerances at five
+sizes, and carry his numbers as **documentation rather than assertions**.
+
+Worth generalising: when two implementations of a numerical bound disagree
+exactly where the bound says precision fails, the disagreement is evidence for
+the bound. Pinning the numbers would have pinned the noise.

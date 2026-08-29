@@ -20,7 +20,7 @@ improves. Meant to be read by someone new. Anything at the repo root or in
 |---|---|---|
 | `README.md` | this file — the map | Manager |
 | `SOURCE_INVENTORY.md` | what exists in `graph_t2_simplified` and what we'd take from it | Archivist |
-| `PATTERN.md` | shared vs. family-specific structure | Planner (not yet written) |
+| `PATTERN.md` | shared vs. family-specific structure, and the experiment order | Planner |
 | `theory/` | shared theory `.tex`/notes, family-independent | Theorist / Archivist |
 | `families/README.md` | the architecture taxonomy + naming-alias table | Manager |
 | `OPTIMIZATIONS.md` | cross-family speed tricks; family-specific ones live per family | Speed Auditor |

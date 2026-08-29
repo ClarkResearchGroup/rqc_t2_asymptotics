@@ -21,8 +21,11 @@ A summary of the eight-or-nine notions of convergence-to-Haar used in this
 project, and of how they relate to one another. Almost none of this is new;
 the point is to have the relations written down in one place, in one notation,
 so that a rate proved or measured in one notion can be converted to another
-without re-deriving the conversion each time. The final section records which
-architecture assumptions the project's shared code and theory actually rely on.
+without re-deriving the conversion each time.
+
+This document is \emph{definitions and relations only}. The rearranged forms we
+actually compute with, and the assumptions licensing them, are in
+\texttt{convergence\_reductions.tex}.
 \end{abstract}
 
 %% =====================================================================
@@ -41,104 +44,305 @@ architecture assumptions the project's shared code and theory actually rely on.
 
 \section{Setup and notation}
 
-% TODO: Fix notation once, for the whole project, and use it everywhere.
-% At minimum: the ensemble, the moment operator, the Haar reference, the
-% system size parameter, and the depth/time parameter. Every later section
-% and every family doc should be able to cite this section rather than
-% redefining symbols.
+Fixed once here; every later section and every family document should cite this
+section rather than redefine symbols.
+
+\paragraph{The ensemble and its moment operator.}
+$\cE$ is a distribution over $\mathcal U(q^n)$: $n$ sites of local dimension
+$q$, depth (layer count) $T$. $\Phi_\cE$ is its $2$nd moment operator,
+$\Phi_{\rm Haar}$ the Haar reference. Errors are always $\cE$ against Haar.
+
+\paragraph{The one object: the label kernel.}
+Every notion below is a functional of a single object. Let $\Pi_{\vec c}
+=\bigotimes_i\Pi_{c_i}$ range over the minimal projectors of the local
+commutant, indexed by $\vec c\in\{0,1\}^n$ --- \emph{labels}. Define
+\begin{equation}\label{eq:kernel}
+\cK^{(p,q)}(\vec b,\vec a)\;=\;
+\frac{\operatorname{Tr}\!\big[\Pi_{\vec a}\,\Phi^{(p,q)}(\Pi_{\vec b})\big]}
+     {\operatorname{Tr}\Pi_{\vec b}},
+\end{equation}
+a row-stochastic $2^n\times2^n$ Markov kernel. Write $R_{\vec b}
+=\cK^{T}(\vec b,\cdot)$ for a row at depth $T$ and $\pi_{\vec b}
+=\cK_{\rm Haar}(\vec b,\cdot)$ for its Haar reference row.
+
+Labels are bit strings because at $t=2$ the local commutant is
+$2$-dimensional, spanned by identity and swap (Schur--Weyl). See
+\texttt{belkin\_2designs\_summary.md} \S6.
+
+\paragraph{Sectors.} At $k=2$ there are exactly two:
+\begin{itemize}
+  \item \textbf{same-sign} $(2,0)$: $\Pi_0=(I+S)/2$, $\Pi_1=(I-S)/2$ per site.
+  \item \textbf{mixed} $(1,1)$: $\Pi_1=\ket{\Omega}\bra{\Omega}$ (rank one),
+        $\Pi_0=I-\Pi_1$.
+\end{itemize}
+$(0,2)$ is \emph{not} a third sector, but only under assumption A4 below.
+\textbf{Weak} means the same-sign sector alone; \textbf{strong} means the worse
+of the two. Every strong notion is therefore a maximum over sectors, and
+inherits assumption A1 --- see \S4.
+
+\paragraph{Stationary measures.} Mixed: $\pi(\vec a)\propto(q^2-1)^{|\{i:a_i=0\}|}$,
+independent of $\vec b$. Same-sign: $\propto\operatorname{Tr}\Pi_{\vec a}$
+restricted to the parity class of $|\vec b|$ --- \emph{two} stationary
+distributions, not one. This asymmetry is a recurring source of error; note it
+before using either.
 
 \section{The notions}
 
-% TODO: One subsection per notion. For each, give:
-%   (a) the definition, in the notation of Section 1;
-%   (b) what it is sensitive to -- what kind of failure-to-be-Haar it sees,
-%       and what it is blind to;
-%   (c) any name it goes by elsewhere, so the literature and the source
-%       repo stay findable from here.
-%
-% "Strong measurable error" is one of these and is the current phase's
-% target (brief SS2). Its precise meaning is an open question in the brief,
-% but the source repo may already have formalized it -- see its
-% "strong_pcg: Koenigs asymptotics for the strong measurable error" work.
+%% Filled from ../graph_t2_simplified/ideas/eight_notions_plan.md Part 2, per
+%% theory/README.md's instruction not to invent a parallel enumeration.
+
+\subsection{How many there are}
+
+The source enumeration is titled ``eight notions'' but tabulates \emph{nine}
+rows, numbering the spectral gap as one notion in two versions while numbering
+the others individually. Stated unambiguously:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+base notion & weak & strong \\
+\midrule
+anticoncentration & \multicolumn{2}{l}{(single --- no weak/strong split)} \\
+spectral gap      & yes & yes \\
+relative error    & yes & yes \\
+additive error    & yes & yes \\
+measurable error  & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Five base notions, four of which split weak/strong: nine
+distinct computable quantities.} We do not adopt the count as a name. Referring
+to ``the eight notions'' is fine when citing the source; the document should
+never rely on the number.
+
+\subsection{The nine, as functionals of $\cK$}
+
+Each row is exactly computable. \textbf{No SDP appears in any production path};
+the tester SDP is a validation oracle only (\S3).
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\# & notion & formula & needs \\
+\midrule
+1 & anticoncentration      & $R_{\vec 0}(\vec 0)/\pi_{\vec 0}(\vec 0)-1$, same-sign & one entry \\
+2 & spectral gap, weak     & $\lambda_2(\cK^{\rm same})$ & an eigenvalue \\
+2$'$ & spectral gap, strong & worst sector of $\lambda_2$ & mixed kernel \\
+3 & relative, weak         & $\max_{\vec b,\vec a}|R_{\vec b}(\vec a)/\pi_{\vec b}(\vec a)-1|$ & diagonal$^\dagger$ \\
+4 & relative, strong       & same, worst sector & full pair max$^\dagger$ \\
+5 & additive, weak         & $2\max_{\vec b}\operatorname{TVD}(R_{\vec b},\pi_{\vec b})$, same-sign & the whole row \\
+6 & additive, strong       & same, worst sector & mixed rows \\
+7 & measurable, weak       & $=\#5$ (Prop.~\ref{prop:meas}) & nothing extra \\
+8 & measurable, strong     & $=\#6$ (Prop.~\ref{prop:meas}) & nothing extra \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent$^\dagger$ The diagonal collapse for \#3 is licensed; for \#4 in the
+mixed sector it is \textbf{not} --- see \S3.
+
+\paragraph{What each is sensitive to.}
+\begin{itemize}
+  \item \textbf{Anticoncentration} reads a \emph{single entry} of the kernel:
+        the all-zeros label, i.e.\ the collision probability. It is blind to
+        every other label, and the source paper shows this matters --- the
+        optimal label is \emph{not} $\vec 0$ at shallow depth or small $n$
+        (\texttt{belkin\_2designs\_summary.md} \S5).
+  \item \textbf{Spectral gap} sees only the asymptotic decay \emph{rate}, and is
+        blind to the amplitude. Using it alone is equivalent to assuming the
+        optimal experiment lies entirely in the dominant eigenspace, which
+        removes the ``elbow'' from the error curve and is loose in practice.
+        This is the reason this project computes amplitudes at all.
+  \item \textbf{Relative error} is a pointwise (ratio) functional, so it
+        exponentiates in depth. It is sensitive to the worst \emph{single}
+        matrix element and can be dominated by a rare one.
+  \item \textbf{Additive / measurable error} is an $\ell^1$ functional of a whole
+        row, so it aggregates. Because of the aggregation it \emph{error-functions}
+        rather than exponentiating --- see \S3, and note that this changes the
+        functional form of the asymptotics, not merely a constant.
+  \item \textbf{Weak vs.\ strong} is exactly the difference between allowing a
+        distinguisher forward queries only, and allowing it inverses,
+        transposes and conjugates. Weak notions are blind to the mixed sector.
+\end{itemize}
+
+\paragraph{Nearly free.} The existing routes keep one number per label --- the
+diagonal $\cK^T(\vec b,\vec b)$ --- and discard the rest of the row. Keeping the
+whole row costs one extra $O(2^n)$ reduction per depth on a step already costing
+$O(|E|2^n)$, and buys \#5--\#8. This is why the additive and measurable notions
+are cheap once the relative one is computed.
 
 \section{Relations between the notions}
 
-% TODO: This is the section the document exists for.
-%
-% The useful form is a directed graph of implications with explicit
-% constants: which notion bounds which, in which direction, with what
-% dimension- or size-dependent factor. State each relation so a measured
-% rate in one notion converts to a bound in another by substitution.
-%
-% Record separately, and do not blur together:
-%   - relations that hold for any ensemble;
-%   - relations that need an architecture assumption from Section 4.
-% A relation quietly assuming time-reversal symmetry, used later on an
-% ensemble lacking it, is exactly the failure this section should prevent.
-%
-% Where a relation is tight, say so. Where the converse is false, give the
-% separating example -- knowing which notions are genuinely inequivalent is
-% as valuable as knowing which are related.
+Relations that hold for any locally invariant ensemble are given first; those
+needing an architecture assumption are marked and cross-referenced to \S4.
 
-\section{Architecture assumptions}
+\subsection{Any locally invariant ensemble}
 
-%% The audit trail. Every structural assumption the shared theory and shared
-%% code rely on, where it is used, and what breaks without it. An assumption
-%% live in code but absent from this list is a bug in the list.
+\begin{proposition}[additive error is the kernel's total variation]
+\label{prop:add}
+Let $\cE$ be invariant under independent single-site Haar unitaries on both
+sides (assumption A3). Then for each sector,
+\begin{equation}\label{eq:diamond}
+\tfrac12\big\|\Phi^{(p,q)}_{\cE}-\Phi^{(p,q)}_{\rm Haar}\big\|_\diamond
+=\max_{\vec b}\operatorname{TVD}\!\big(\cK(\vec b,\cdot),\cK_{\rm Haar}(\vec b,\cdot)\big),
+\end{equation}
+so $\varepsilon_a^{\rm sector}=2\max_{\vec b}\operatorname{TVD}$.
+\end{proposition}
 
-\subsection*{A1. Time-reversal symmetry (moment operator Hermitian)}
+\noindent\emph{Proof sketch.} Two-sided local invariance gives
+$\Delta=L\circ\Delta\circ L$ for the per-site local twirl $L$. The $\Pi_{\vec a}$
+are mutually orthogonal, so the trace norm splits over $\vec a$; equality is
+attained at $\rho=\Pi_{\vec b^*}/\operatorname{Tr}\Pi_{\vec b^*}$. \emph{An
+equality, not a bound.} Verified independently on a non-PCG ensemble.
 
-Standing project-wide fact (brief \S4). Proved for PCG in
-\texttt{belkin\_2designs.tex}; a Hermitian moment operator is the statement in
-question.
+\begin{proposition}[relative error is a max over pairs]\label{prop:rel}
+The generalized spectrum of $J(\Phi_\cE)$ relative to $J(\Phi_{\rm Haar})$ is
+exactly the multiset of ratios $\cK(\vec b,\vec a)/\cK_{\rm Haar}(\vec b,\vec a)$
+over pairs with $\cK_{\rm Haar}>0$, so
+$\varepsilon_r=\max_{\vec b,\vec a}|\cK(\vec b,\vec a)/\cK_{\rm Haar}(\vec b,\vec a)-1|$.
+\end{proposition}
 
-%% WHAT IT LICENSES -- record this, because it is easy to mistake for a speedup.
-%% Per additive_vs_measurable_2026-08-29.tex, "Where time-reversal symmetry
-%% enters": the supremum defining the error runs over 4^k orientation words.
-%% Conjugation invariance is automatic for Haar gates. Transposition invariance
-%% holds exactly when the reversed architecture has the same distribution --
-%% that is time-reversal symmetry -- and for i.i.d. layers it is automatic.
-%% Together they collapse the 16 words at k=2 to the two sector classes.
-%%
-%% So TRS is not an optimisation. It is what licenses "max over two sectors"
-%% as the genuine supremum over words, and it is one of three hypotheses of
-%% the imported mixed-query proposition. Every notion defined as a max over
-%% sectors -- which is every strong notion, including the strong measurable
-%% error -- inherits this dependency.
-%%
-%% WHAT BREAKS WITHOUT IT: the sector reduction is not licensed, and a
-%% "max over two sectors" is no longer known to be the supremum. The strong
-%% notions would have to be re-derived over the full word set.
-%%
-%% WHERE TO CHECK IT PER FAMILY: for i.i.d. layers it is automatic, so it
-%% comes free wherever assumption A2 holds. It is NOT free where A2 fails --
-%% permuted brickwork (PB) correlates its layers, and is the known case where
-%% A2 is false. A family with correlated layers needs TRS established
-%% separately before any strong notion is computed for it.
+\noindent\textbf{The collapse to $\vec a=\vec b$ is conditional} --- it needs
+assumption A1$''$ (PSD vectorization), \S4. It holds always in the same-sign
+sector; in the mixed sector it can fail, and there is a locally invariant
+non-PCG ensemble where the off-diagonal beats the diagonal by $5.7\times$ at
+$T=1$. \textbf{Never assume it in the mixed sector.}
 
-\subsection*{A1'. What is NOT an instance of A1}
+\begin{proposition}[measurable $=$ additive, at $k=2$ only]\label{prop:meas}
+For an ensemble invariant under independent single-site Haar unitaries on both
+sides, the $k=2$ \emph{adaptive} tester cone attains the same value as the
+parallel one. Hence
+$\varepsilon_m=\varepsilon_a=2\max_{\vec b}\operatorname{TVD}$.
+\end{proposition}
 
-%% Recorded because the mistake is available and the upstream work warns
-%% against it explicitly in five separate places.
-%%
-%% The PCG label tie A(h) = A(N-h) is NOT time-reversal symmetry. It is a
-%% RANK COLLAPSE: F K_M = K_M for a site-covering layer, together with
-%% detailed balance. See findings.md 1.6, pcg_notes.tex (Prop., "Rank
-%% collapse"), derivation.md, TODO.md.
-%%
-%% Both facts are true -- PCG does have TRS, and the label tie is not how you
-%% see it. Citing the tie as evidence of TRS would be a wrong justification
-%% for a right conclusion, which is the kind of error that survives review
-%% because the conclusion checks out.
+\noindent\emph{Proof sketch.} Twirl the tester. Under $U\mapsto V_2UV_1$ the
+comb Choi is conjugated by $V_1^{T}$ on every $X$ leg and $V_2$ on every $Y$
+leg. The memory $\Xi_1$ lives on $(X_1,Y_1,X_2)$: two copies of $V_1^{T}$
+(per-site commutant $\operatorname{span}\{I,S\}$) but only \emph{one} of $V_2$
+(commutant $\operatorname{span}\{I\}$). So $\Xi_1=\xi\otimes I_{Y_1}$, which is
+the parallel cone. Confirmed by solving the tester SDP directly.
 
-\subsection*{A2. Layers i.i.d.\ across depth}
+\begin{remark}[this is a $k=2$ accident --- do not quote it for $t>2$]
+The whole argument turns on $\dim_Y=1$, i.e.\ on $k-1=1$. Exactly:
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$q$ & $k$ & $\dim_X$ & $\dim_Y$ & memory & collapses? \\
+\midrule
+2 & 2 & 2 & \textbf{1} & 2 & \textbf{yes} \\
+2 & 3 & 5 & 2 & 10 & no \\
+2 & 4 & 14 & 5 & 70 & no \\
+3 & 2 & 2 & \textbf{1} & 2 & \textbf{yes} \\
+3 & 3 & 6 & 2 & 12 & no \\
+\bottomrule
+\end{tabular}
+\end{center}
+At $k=3$ the adaptive cone is $2^n$ times larger than the parallel one.
+\end{remark}
 
-%% The depth-T kernel is the T-th power of the one-layer kernel. Holds for PCG.
-%% Explicitly FALSE for permuted brickwork (PB), which correlates its layers.
-%% A2 also implies A1 (see above), so a family failing A2 loses two
-%% assumptions at once, not one.
+\subsection{Ordering relations, and where they fail}
 
-%% TODO: add assumptions as they are introduced.
+\begin{proposition}[within a sector]\label{prop:squeeze}
+$\operatorname{TVD}_{\vec b}\le\tfrac12\varepsilon_r$, hence
+$\varepsilon_a\le\varepsilon_r$ \emph{within a sector}.
+\end{proposition}
+
+\noindent A factor of two better than the imported ``measurable $\le2\times$
+relative'', and via Prop.~\ref{prop:meas} it \emph{is} the measurable-vs-relative
+comparison rather than a proxy for it.
+
+\paragraph{Read across sectors it is false.}
+$\Phi_{\rm mixed}=\mathrm{PT}_2\circ\Phi_{\rm same}\circ\mathrm{PT}_2$, and a
+partial transpose does not preserve positivity
+($\mathrm{PT}_2(\ket{\Omega}\bra{\Omega})=S/q$, eigenvalues $\pm1/q$). So the
+mixed sector's queries are indefinite in the channel picture and the weak
+$\varepsilon_r$ is under no obligation to bound the strong error.
+\textbf{Consequence: $\varepsilon_r$ cannot certify a strong design.}
+
+%% MAGNITUDE -- see the disagreement note below. Use these numbers, not the ones
+%% in additive_vs_measurable_2026-08-29.tex.
+The cross-sector ratio is $O(1)$ at every reachable size: on the
+perfect-matching family at $q=2$ it is below $1$ at $T=1$, crosses $1$ at
+$T=2$--$3$, and settles at $1.79$, $2.79$, $3.31$, $5.12$ for $n=4,6,8,10$. It
+does grow with $n$, so the qualitative conclusion stands, but it is not orders
+of magnitude.
+
+\begin{remark}[recorded disagreement between two source documents]
+\label{rem:disagreement}
+The figure just given \textbf{contradicts} the source note
+\texttt{theory/claude/additive\_vs\_measurable\_2026-08-29.tex}, which states the
+mixed-sector $2\operatorname{TVD}$ exceeds the same-sign $\varepsilon_r$ by
+``$30$--$500\times$''.
+
+\textbf{The $O(1)$ figures above are believed correct.} Evidence: (i) the
+successor document \texttt{ideas/eight\_notions\_plan.md} explicitly retracts the
+larger figure, stating it ``was wrong: it is inconsistent with this note's own
+\S5 numbers, which the same route reproduces to the printed digits''; (ii) the
+retraction is the content of the source repo's most recent commit at survey time
+(``correct the cross-sector eps\_a vs eps\_r magnitude''); (iii) the corrected
+numbers are pinned as a regression test. The \texttt{.tex} was never updated and
+carries no pointer to its own correction.
+
+\textbf{Two further claims in that same \texttt{.tex} are also superseded}, and
+are recorded here so nobody re-imports them: its squeeze-crossover table (the
+corrected crossovers are $n=4$ never, $n=6$ at $T=3$, $n=8$ at $T=4$), and its
+naming of the \emph{star graph} as the likely case where the same-sign sector
+dominates --- measured, the mixed sector dominates for \texttt{linear},
+\texttt{circle}, \texttt{complete} and \texttt{star} at every depth tested. The
+real witness with same-sign domination is a non-PCG constructed ensemble.
+
+We have not independently re-run any of this. The disagreement is recorded
+rather than resolved.
+\end{remark}
+
+\subsection{Anticoncentration against the rest}
+
+Anticoncentration is the $\vec a=\vec 0$ entry of the same object every other
+notion reads --- notion \#1 is one matrix element of \eqref{eq:kernel}. So it is
+a \emph{lower bound} on the relative error, never an upper one, and the gap
+between them is exactly the question of whether $\vec 0$ is the dominant label.
+
+It is not, in general. At depth $0$ the optimal label is $\vec 1$, with error
+$\sim3^n$ times the collisional error at $q=2$; the collision probability takes
+over only for $n\ge7$ and at least $2$ gates per site. Below that the source
+paper reports no general pattern. \textbf{Any argument routing a rate through
+anticoncentration must state its depth and size regime.}
+
+\subsection{Decay rate versus amplitude}
+
+For an ensemble whose vectorized moment operator is PSD (A1$''$), with
+eigenvalues $\lambda_i$ and eigenspace projectors $P_i$,
+\begin{equation}\label{eq:eigendecomp}
+\mathcal M=\max_{\vec a}\sum_{i>0}
+\frac{\|P_i\operatorname{vec}(\rho_{\vec a})\|^2}
+     {\|P_0\operatorname{vec}(\rho_{\vec a})\|^2}\lambda_i^{\,s}.
+\end{equation}
+At large depth only $\lambda_1$ survives and the amplitude is the norm of the
+optimal label's projection onto the dominant eigenspace. This is the
+\textbf{dominant-eigenvector approximation} in general form; a family supplies
+the amplitude in closed form.
+
+\paragraph{The readout changes the functional form, not just a constant.}
+The relative error is a pointwise functional of the top mode, so it
+exponentiates; the measurable error is an $\ell^1$ functional, so it
+error-functions:
+\begin{equation}
+\varepsilon_r(t)=e^{D}-1
+\qquad\longleftrightarrow\qquad
+\operatorname{Err}(t)=\operatorname{erf}\big(\tfrac12\sqrt{D/2}\big),
+\qquad D(t)=A\lambda_*^{2t}.
+\end{equation}
+\textbf{Same one-parameter family $D(t)$, different readout.} This is the
+cleanest statement of how a rate in one notion converts to another, and it is
+the reason the two notions cannot be related by a constant factor.
+
+%% Architecture assumptions have MOVED to convergence_reductions.tex.
+%% They live with the reductions because an assumption's job here is to
+%% license a reduction -- keeping them together is what makes it checkable
+%% that every reduction names the assumption it rests on. This document
+%% defines the notions and their relations; that one says how we actually
+%% compute them and why that is allowed.
 
 \section{Open questions}
 

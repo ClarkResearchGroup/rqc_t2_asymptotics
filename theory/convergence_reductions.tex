@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+
+\title{Convergence Notions: Computational Reductions\\ and the Assumptions
+Licensing Them}
+\author{RQC 2nd-Moment Convergence-Rate Project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The simplified and rearranged forms of each convergence notion that the code
+actually evaluates, and the architecture assumptions each one rests on.
+Definitions live in \texttt{convergence\_notions.tex}; this document is about
+how we compute them and why that is allowed.
+\end{abstract}
+
+%% =====================================================================
+%% STATUS: skeleton. Structure fixed, content not written, except the
+%% assumption entries in Section 3, which are real and carried over.
+%%
+%% WHY THIS DOCUMENT IS SEPARATE FROM convergence_notions.tex:
+%% A definition is what a quantity IS. A reduction is what we EVALUATE
+%% instead, and it is only equal to the definition under hypotheses. Mixing
+%% them lets a reduction quietly acquire the authority of a definition --
+%% at which point the hypothesis stops being visible and stops being
+%% checked when a new family arrives.
+%%
+%% THE STANDING RULE FOR THIS FILE:
+%% every reduction in Section 2 cites the assumption in Section 3 that
+%% licenses it, by label. A reduction with no cited assumption is either
+%% unconditional -- say so explicitly -- or unfinished. This is the whole
+%% reason the assumptions were moved here.
+%% =====================================================================
+
+\section{Notation and the shared object}
+
+%% TODO: Everything reduces to the LABEL KERNEL. State it once here:
+%%   K^(p,q)(b,a) = Tr[Pi_a Phi^(p,q)(Pi_b)] / Tr Pi_b
+%% a row-stochastic 2^n x 2^n Markov kernel on the minimal projectors of
+%% the local commutant, with two sectors at k=2: same-sign (2,0) and
+%% mixed (1,1).
+%%
+%% This is the single most useful framing to carry: every notion is a
+%% readout on this one kernel. That is what makes conversion between
+%% notions possible at all, and what makes one shared implementation
+%% serve every notion and every family.
+%%
+%% Notation must agree with convergence_notions.tex Section 1. If the two
+%% drift, this file is wrong, not that one.
+
+\section{The reductions}
+
+%% TODO: One subsection per notion. For each, in this order:
+%%   (a) the definition, cited from convergence_notions.tex -- do not restate;
+%%   (b) the reduced form we evaluate;
+%%   (c) WHY IT IS EQUAL -- equality or bound? if a bound, in which
+%%       direction and how tight?
+%%   (d) the assumptions it rests on, by label from Section 3;
+%%   (e) cost: what it is O(...) in, and the largest n it reaches in
+%%       practice under the 120s cap.
+%%
+%% Record (c) precisely. "Equality, not a bound" is a materially different
+%% thing to inherit than "bound", and the distinction is easy to lose in
+%% translation from a paper.
+%%
+%% Known starting point -- the strong measurable error is an EQUALITY:
+%%   eps_a = 2 max_sector max_b TVD(K^T(b,.), K_Haar(b,.))
+%% carried by three propositions upstream. Note that "measurable =
+%% additive" is a k=2 ACCIDENT and fails at k>=3: restate it with that
+%% caveat attached, never as a general fact.
+%%
+%% Also worth capturing here: the relative error's diagonal collapse holds
+%% in the same-sign sector and for PCG but is FALSE in general, with a
+%% known non-PCG counterexample beating the diagonal by 5.7x. That is a
+%% family theorem wearing the costume of a reduction -- exactly what this
+%% document's citation rule exists to catch.
+
+\section{Architecture assumptions}
+
+%% The audit trail. Every structural assumption the shared theory and shared
+%% code rely on, where it is used, and what breaks without it. An assumption
+%% live in code but absent from this list is a bug in the list.
+
+%% The audit trail. Every structural assumption the shared theory and shared
+%% code rely on, where it is used, and what breaks without it. An assumption
+%% live in code but absent from this list is a bug in the list.
+
+\subsection*{A0. Two distinct things are both called ``time-reversal symmetry''}
+
+\textbf{Read this before using A1.} The project brief carries one standing fact
+(``all families have time-reversal-symmetric moment operators''), but the
+technical literature and our own source notes use that phrase for \emph{two
+different properties}, which license \emph{different} things and are established
+by \emph{different} arguments:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & \textbf{A1: transposition invariance} & \textbf{A1$''$: PSD vectorization} \\
+\midrule
+statement & reversed architecture has & $\operatorname{vec}(\Phi_\cE)\succeq0$ \\
+          & the same distribution     & (hence Hermitian) \\
+licenses  & ``max over two sectors'' is & the diagonal collapse of \\
+          & the genuine supremum & the relative error \\
+free when & layers are i.i.d.\ (A2) & \emph{never automatic} --- proved \\
+          &                          & per architecture \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+They are not equivalent and neither implies the other. Keeping them apart is the
+point of this subsection; conflating them is how a relation gets used on an
+ensemble that does not support it.
+
+\subsection*{A1. Transposition invariance (the sector reduction)}
+
+The supremum defining a strong error runs over $4^k$ orientation words.
+Conjugation invariance is automatic for Haar gates. Transposition invariance
+holds exactly when the reversed architecture has the same distribution --- this
+is time-reversal symmetry in the sense that matters here --- and together they
+collapse the $16$ words at $k=2$ onto the two sector classes.
+
+\textbf{So A1 is not an optimisation.} It is what licenses ``max over two
+sectors'' as the genuine supremum, and every strong notion --- \#2$'$, \#4, \#6,
+\#8, including the strong measurable error --- inherits the dependency.
+
+\textbf{Without it:} the sector reduction is unlicensed and the strong notions
+must be re-derived over the full word set.
+
+\textbf{Per family:} automatic wherever A2 holds. Where A2 fails it must be
+established separately.
+
+\subsection*{A1$''$. PSD vectorization (the diagonal collapse)}
+
+Hypothesis (ii) of Theorem~1 of \texttt{belkin\_2designs.tex}:
+$\operatorname{vec}(\Phi_\cE-\Phi_{\rm Haar})\succeq0$. PSD implies Hermitian,
+so \textbf{this is where ``the moment operator is Hermitian'' is actually
+proved}. It licenses the collapse of $\varepsilon_r$ from a max over pairs to a
+max over the diagonal (Prop.~\ref{prop:rel}), and it is the hypothesis behind
+the eigenspace decomposition \eqref{eq:eigendecomp}.
+
+\textbf{Proved architecture by architecture} in that paper's appendix
+\texttt{app:psd\_circuits} --- not assumed. Summarised, with line numbers, in
+\texttt{belkin\_2designs\_summary.md} \S2:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+architecture & holds? & argument \\
+\midrule
+graphs (any)      & yes            & convex combination of projectors \\
+perfect matching  & yes            & same; depth is a power of one layer \\
+brickwork         & \textbf{odd depths only} & $(L_OL_E)^{2k+1}$ rearranges to $X^\dagger X$ \\
+PBFE              & yes            & independent 3-layer blocks \\
+PB                & yes, \emph{separately} & condition on the middle layer \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Two consequences that are easy to miss.}
+
+\emph{Brickwork gets A1$''$ only at odd depth.} Our taxonomy has
+\texttt{families/brickwork/\{open,periodic\}\_boundary/}. A diagonal-collapse or
+eigenspace argument used there at even depth is outside the proved region. This
+is a genuine restriction on two of our seven family folders.
+
+\emph{PB is not a counterexample to A1$''$.} It is the case where the property
+does not follow from i.i.d.\ layers --- and the paper supplies a different proof
+anyway. PB remains the standing counterexample to \textbf{A2}, which is a
+different assumption. Recorded because ``PB is the counterexample'' is true of
+A2 and false of A1$''$.
+
+\subsection*{A3. Local invariance}
+
+Invariance under independent single-site Haar unitaries on \emph{both} sides.
+Hypothesis of Propositions~\ref{prop:add}, \ref{prop:rel} and \ref{prop:meas},
+and hypothesis (i) of Theorem~1 of \texttt{belkin\_2designs.tex}. Everything in
+\S3 fails without it. Automatic for every Haar-gate architecture we handle;
+\textbf{false for fixed gate sets}.
+
+\subsection*{A4. Conjugation invariance of the gate set}
+
+What makes $(0,2)$ a relabelling of $(2,0)$ rather than a third sector to
+compute. It is a property of the \emph{gate set}, not of the architecture, and
+holds because the Haar ensemble is closed under complex conjugation.
+\textbf{Point the machinery at a gate set that is not, and there are three
+sectors.} The source repo asserts this in code rather than assuming it, which is
+the right treatment.
+
+\subsection*{A5. Inter-layer local invariance}
+
+$\cK^{T}=(\cK)^{T}$ --- the depth-$T$ kernel is the $T$-th power of the
+one-layer kernel \emph{as a kernel} --- requires the one-gate channel to satisfy
+$\Phi=L\circ\Phi\circ L$ for the per-site local twirl $L$. True for every
+Haar-gate architecture here; \textbf{false for a fixed gate set}, where the
+$T$-layer kernel is not a power of anything. Distinct from A2: A2 is about
+independence across layers, A5 about the twirl structure within one.
+
+%% WHAT IT LICENSES -- record this, because it is easy to mistake for a speedup.
+%% Per additive_vs_measurable_2026-08-29.tex, "Where time-reversal symmetry
+%% enters": the supremum defining the error runs over 4^k orientation words.
+%% Conjugation invariance is automatic for Haar gates. Transposition invariance
+%% holds exactly when the reversed architecture has the same distribution --
+%% that is time-reversal symmetry -- and for i.i.d. layers it is automatic.
+%% Together they collapse the 16 words at k=2 to the two sector classes.
+%%
+%% So TRS is not an optimisation. It is what licenses "max over two sectors"
+%% as the genuine supremum over words, and it is one of three hypotheses of
+%% the imported mixed-query proposition. Every notion defined as a max over
+%% sectors -- which is every strong notion, including the strong measurable
+%% error -- inherits this dependency.
+%%
+%% WHAT BREAKS WITHOUT IT: the sector reduction is not licensed, and a
+%% "max over two sectors" is no longer known to be the supremum. The strong
+%% notions would have to be re-derived over the full word set.
+%%
+%% WHERE TO CHECK IT PER FAMILY: for i.i.d. layers it is automatic, so it
+%% comes free wherever assumption A2 holds. It is NOT free where A2 fails --
+%% permuted brickwork (PB) correlates its layers, and is the known case where
+%% A2 is false. A family with correlated layers needs TRS established
+%% separately before any strong notion is computed for it.
+
+\subsection*{A1'. What is NOT an instance of A1}
+
+%% Recorded because the mistake is available and the upstream work warns
+%% against it explicitly in five separate places.
+%%
+%% The PCG label tie A(h) = A(N-h) is NOT time-reversal symmetry. It is a
+%% RANK COLLAPSE: F K_M = K_M for a site-covering layer, together with
+%% detailed balance. See findings.md 1.6, pcg_notes.tex (Prop., "Rank
+%% collapse"), derivation.md, TODO.md.
+%%
+%% Both facts are true -- PCG does have TRS, and the label tie is not how you
+%% see it. Citing the tie as evidence of TRS would be a wrong justification
+%% for a right conclusion, which is the kind of error that survives review
+%% because the conclusion checks out.
+
+\subsection*{A2. Layers i.i.d.\ across depth}
+
+%% The depth-T kernel is the T-th power of the one-layer kernel. Holds for PCG.
+%% Explicitly FALSE for permuted brickwork (PB), which correlates its layers.
+%% A2 also implies A1 (see above), so a family failing A2 loses two
+%% assumptions at once, not one.
+
+%% TODO: add assumptions as they are introduced.
+
+\section{Numerical technique}
+
+%% TODO: Reductions that are about floating point rather than algebra, but
+%% which are load-bearing all the same and expensive to rediscover.
+%%
+%% Known: a boundary-stable delta-recursion that evaluates near the
+%% repelling fixed point down to 1e-300, and a log-domain GEMM. Both are
+%% family-independent despite living in family-bound files upstream.
+%%
+%% Also record the L1-vs-L2 readout distinction: the relative error
+%% exponentiates while the measurable error error-functions, from the same
+%% underlying D(t) = A lam^{2t}. Getting this backwards silently changes an
+%% asymptotic form.
+
+\section{Open questions}
+
+%% TODO: Keep short and current. Delete items as they resolve.
+
+\end{document}

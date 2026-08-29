@@ -12,7 +12,8 @@ picking a folder silently.
 
 | File | Covers | Status |
 |---|---|---|
-| `convergence_notions.tex` | the 8–9 notions of convergence, how they relate, and the architecture assumptions the project relies on | skeleton; §4 assumption audit started |
+| `convergence_notions.tex` | the notions and how they relate — **definitions only** | skeleton |
+| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | skeleton; assumption audit started |
 | `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | not yet written (Anna, A2a) |
 | `sources/` | full reference papers, deliberately not first-class | see `sources/README.md` |
 
@@ -20,6 +21,24 @@ Large reference papers live in `sources/` with a short summary one level up. The
 summary is what gets read and cited; the full text is for when the summary
 points at a specific result. Nobody should have to read a 100-page paper mostly
 about other things to work here.
+
+## Why notions and reductions are two files
+
+A definition says what a quantity *is*. A reduction says what we *evaluate
+instead* — and it equals the definition only under hypotheses. Kept in one
+document, a reduction quietly acquires the authority of a definition, at which
+point its hypothesis stops being visible and stops being re-checked when a new
+family arrives.
+
+So `convergence_reductions.tex` carries a standing rule: **every reduction cites
+the assumption that licenses it, by label.** One with no citation is either
+unconditional — which must be said explicitly — or unfinished. The assumptions
+live in that file rather than with the definitions for exactly this reason.
+
+The case that shows it matters: the relative error's diagonal collapse holds for
+PCG and in the same-sign sector, but is false in general, with a known
+counterexample beating the diagonal by 5.7×. That is a family theorem in the
+shape of a reduction, and the citation rule is what catches it.
 
 ## On `convergence_notions.tex`
 

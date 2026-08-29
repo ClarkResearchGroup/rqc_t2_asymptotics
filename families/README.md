@@ -27,6 +27,30 @@ families/
 This is the full set we care to handle for now. Adding an architecture is a
 deliberate decision, not a side effect of finding one in a source repo.
 
+## The grid behind the tree
+
+The folder tree flattens **two** axes — connectivity and layer rule. (Boundary
+condition is not a third: `open_boundary` *is* path connectivity and
+`periodic_boundary` *is* cycle connectivity.) The seven leaves are seven filled
+cells of:
+
+| connectivity \ layer rule | edge-averaged | alternating disjoint | uniform random matching |
+|---|---|---|---|
+| path | `graphs/path` | `brickwork/open_boundary` | — |
+| cycle | `graphs/cycle` | `brickwork/periodic_boundary` | — |
+| complete | `graphs/complete` | — | `perfect_matching` |
+| star | `graphs/star` | — | — |
+
+No folder tree can carry two axes — a tree has one nesting order — so the grid
+has to be a table whatever the folders look like. With it written down,
+"is X a sibling of Y?" stops being a judgement call: distinct cells are
+siblings. It also confirms the PM-vs-complete ruling — same connectivity,
+different layer rule.
+
+The grid is also **the registry schema**: a family is specified to shared code
+by its coordinates. That is the structural fix for a hard-coded family menu
+living inside a solver.
+
 ## Naming aliases
 
 Our names are canonical **here**. The same objects appear under different names
@@ -38,6 +62,9 @@ propagate the old name.
 | `graphs/path` | `linear` |
 | `graphs/cycle` | `circle` |
 | `perfect_matching` | `PM`, `PCG`, `pm_ensemble` |
+| `graphs/star` | implemented upstream as the degenerate complete bipartite `K(1,n-1)` |
+| `brickwork/open_boundary` | path connectivity — a second naming of `graphs/path`'s graph |
+| `brickwork/periodic_boundary` | cycle connectivity — a second naming of `graphs/cycle`'s graph |
 
 `PM` and `PCG` are synonyms, both denoting the perfect-matching ensemble.
 **Perfect Matching is the name currently preferred in the literature**, which is
@@ -75,8 +102,9 @@ itself.
 | `working_notes.md` | the long detailed record — attempts, dead ends, reasoning | grows |
 | `auditor_suggestions.md` | correctness/speed findings, per the layout doc | churns |
 
-Plus `results/`, created when a family first produces one (see below), and the
-family's code — often 1–2 Python files, more only if symmetry-exploiting code
+Plus `reference/` (the family's exact small-system values, read by the shared
+harness at a fixed relative path) and `results/`, both created on first use, and
+the family's code — often 1–2 Python files, more only if symmetry-exploiting code
 genuinely grows heavy.
 
 ### The short/long split

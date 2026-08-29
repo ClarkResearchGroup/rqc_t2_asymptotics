@@ -994,7 +994,19 @@ it against the exact eigenvalues. There is no 2.1–2.3 and no 2.5/2.7, so there
 is nothing to ablate against and 2.8 collapses too.
 
 **Done when:** the residual criterion of 2.3 passes on `lambda_2(n)` itself,
-stated with the `n` range.
+stated with the `n` range — **but convert it to layers before you judge it**,
+because the criterion is stated in layers and an eigenvalue residual does not
+convert to a constant. A relative error `delta` in the eigenvalue shifts the
+depth to reach a fixed `eps` by
+
+```
+  T * delta / ln(1/lambda)     layers
+```
+
+which **grows linearly with depth**. So an eigenvalue residual is never a
+fittable constant, however small it looks as a relative error on the eigenvalue.
+This is the same fact that puts the slope before the amplitude in 2.6, seen from
+the other side.
 
 **If it fails:** with one approximation in play the failure is in the form, and
 the near-tie hazard of 2.6 is live here in its purest version — two forms

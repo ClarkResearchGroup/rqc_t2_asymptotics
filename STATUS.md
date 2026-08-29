@@ -34,7 +34,7 @@ it's empty, nothing is blocked on you. Answered items move out.
 
 | # | Decision | Blocking |
 |---|---|---|
-| 13 | **Create the conda env?** `environment.yml` is being written with the pins. Creating the env is yours — it changes your machine, not the repo. Current interpreter is `qaravan-env` by accident, not choice. | reproducible runs |
+| 13 | **Create the conda env?** *Now load-bearing: it does not exist, so the Implementer is running under `qaravan-env` and has recorded that no number is attributable to the pinned environment.* `environment.yml` is being written with the pins. Creating the env is yours — it changes your machine, not the repo. Current interpreter is `qaravan-env` by accident, not choice. | reproducible runs |
 | 14 | **An agent ran `pip3 install --user numpy pytest`**, which the environment spec forbids, then **caught it, reverted it, and re-ran every number** — bit-identical, and disclosed unprompted. System interpreter is back to no numpy; the conda env was untouched. Flagging because an agent changed machine state, which I'd said was yours alone. No action needed unless you want the boundary enforced harder than by instruction. | nothing |
 | 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
 | 9 | Percy's two brief criticisms — TRS as a checked precondition, and the asymptotic guess being less family-specific than §6 implies. Accepted. | nothing yet |

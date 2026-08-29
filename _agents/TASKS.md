@@ -415,3 +415,40 @@ weak relative error.
 ## P5 — `CONVENTIONS.md` §3 needs `LAYER_RULE` — Percy
 `registry.load` now requires it on every family module; the family-interface
 table doesn't list it.
+
+# First validated PATTERN.md defects — from the Implementer, 2026-08-29
+
+The playbook was written on the promise that an Implementer could follow it
+without opening `theory/`. Iggy is the test. First results:
+
+## P6 — Phase 0 has no failure branch for "the prerequisite module doesn't
+exist" — TODO — Percy
+Phase 0 says confirm the shared route against the small-n exact oracle. **There
+is no shared route** — `shared/solvers.py` does not exist, though `CONVENTIONS`
+§2 lists it in the *first* column, "needed before the first number". That makes
+it a missing module rather than a PATTERN defect, but Phase 0's parenthetical
+"(No code paths yet — placeholders until shared/ exists)" is now **stale in a
+misleading way**: `shared/` does exist, and Phase 0 still cannot run.
+
+The general gap is the interesting one: no step has a branch for *its
+prerequisite not existing*. Every failure branch assumes the step ran and gave a
+bad answer. Worth a cross-cutting rule rather than a patch to Phase 0.
+
+## S1 — `shared/solvers.py` — Iggy is building it family-side, for promotion
+General solvers over `2^n`: histories, dense `eigh`, ARPACK. The only depth-T
+kernel builder in the repo is `dense_kernel`, **test-local** inside
+`tests/test_layer_rules.py` — which by CONVENTIONS' own boundary test ("would a
+second family re-implement it?") belongs in `shared/`.
+
+Iggy is building both Phase 0 routes inside `families/perfect_matching/`,
+explicitly marked for promotion, and will report which parts are
+family-independent so the promotion is a move rather than a rewrite. Recorded as
+debt rather than absorbed. **Nobody else should write it concurrently.**
+
+## C7 — `test_registry.py` fixture regression — Adam
+`test_declared_but_unimplemented_raises_its_own_error` uses `perfect_matching`
+as its fixture — the one family the registry's own docstring names as the first
+to activate. Activating it broke the test: **1 failed, 123 passed**. The test is
+right about the behaviour and wrong about the fixture; any still-inactive cell
+(`star`) pins the same thing durably. Iggy reported rather than fixed it,
+correctly — `tests/` is the auditor's territory this pass.

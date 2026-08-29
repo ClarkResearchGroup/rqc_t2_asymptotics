@@ -21,11 +21,8 @@ it's empty, nothing is blocked on you. Answered items move out.
 
 | # | Decision | Blocking |
 |---|---|---|
-| 3 | **Star vs. bipartite** — star is really `K(1,n-1)`; we have no bipartite folder. *Routed to Percy; he recommends, you decide.* | taxonomy |
-| 4 | **Three axes at one level** — connectivity, boundary, layer structure. *Routed to Percy.* | taxonomy |
-| 5 | **Reference values location** for the test harness. *Routed to Percy.* | correctness harness |
-| 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
-| 8 | **Binary artifact policy.** *Routed to Percy.* | `PATTERN.md` |
+| 7 | **Results naming** for ~60 (family × notion) plots. Not urgent — no results yet. | first results |
+| 9 | **Percy says your brief is wrong in two places, and I've accepted his fixes.** Confirm or override: (a) §4's "bake TRS into shared code" invites a construction-time assumption that fails *silently* on the first non-reversible family — he'd make it a checked precondition `assert_reversible(K, pi)` instead, which also means the shared layer stops depending on T2's answer; (b) §6 over-assigns the asymptotic-form guess to the family — the Koenigs finding means the search *space* is shared and only the mean map and closure approximation are family-specific, which moves real work into the shared layer. | nothing yet |
 
 *Settled: PCG phase is a workflow test, not a pivot. TRS holds for PCG (proved
 in the Belkin paper); the label tie is not its instance. Theo spawns once Anna
@@ -56,9 +53,10 @@ finds them. Contents are stubs; the structure is the deliverable.
 |---|---|---|
 | Manfred Manager | alive | this session |
 | Anna Archivist | **running** | Task A2a — theory import + Belkin summary |
-| Percy Planner | **running** | Task P1 — `PATTERN.md`, informed by A1 |
+| Percy Planner | done (P1) | re-run once the port lands — layout is asserted against a survey, not code |
 | Iggy Implementer | not spawned | waits on structure + port |
-| Adam Auditor / Sammy Speedster / Theo Theorist | not spawned | deliberately deferred until there's real code or a real claim to review |
+| Theo Theorist | prepped, **not spawned** | T1 ready; Anna gates it so he doesn't duplicate her import |
+| Adam Auditor / Sammy Speedster | not spawned | deferred until there's real code to review |
 
 Agents live only as long as this session. If the session ends, the roster is
 respawned from `.claude/agents/` definitions — that's what those files are for.

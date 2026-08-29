@@ -346,13 +346,31 @@ the reason the two notions cannot be related by a constant factor.
 
 \section{Open questions}
 
-% TODO: Keep short and current; delete items as they resolve rather than
-% marking them resolved.
-%
-%  - Is the notion count eight or nine? Settle against the source repo's
-%    enumeration.
-%  - Which notions, if any, are equivalent for the families we handle even
-%    though inequivalent in general? An equivalence holding on our whole
-%    taxonomy is worth knowing -- it collapses work.
+\begin{itemize}
+  \item \textbf{Which notions are equivalent on our taxonomy}, though
+        inequivalent in general? \#7$=$\#5 and \#8$=$\#6 hold universally at
+        $k=2$; the diagonal collapse makes \#4 cheap wherever A1$''$ holds. An
+        equivalence holding across the whole taxonomy collapses work, so this is
+        worth settling deliberately rather than per family.
+  \item \textbf{Is the mixed sector always the dominant one?} Measured, it
+        dominates for \texttt{linear}, \texttt{circle}, \texttt{complete} and
+        \texttt{star} at every depth tested, and for the perfect-matching family.
+        But a constructed locally invariant ensemble has the \emph{same-sign}
+        sector dominating at every depth, so it is not a theorem. Anything that
+        assumes ``mixed wins'' is assuming, not knowing.
+  \item \textbf{The cross-sector ratio's growth in $n$.} It is $O(1)$ at every
+        reachable size but grows; whether it is bounded is unknown. See
+        Remark~\ref{rem:disagreement}.
+  \item \textbf{Notions beyond $k=2$.} Everything here uses the
+        $2$-dimensional local commutant. Nothing in this document survives to
+        $t>2$ unexamined, and Prop.~\ref{prop:meas} demonstrably does not.
+\end{itemize}
+
+%% Keep short and current; delete items as they resolve rather than marking
+%% them resolved.
+%%
+%% RESOLVED, removed from this list: "is the count eight or nine?" -- settled
+%% in Section 2.1 (five base notions, four splitting weak/strong, nine
+%% quantities; the source's "eight" is a numbering convention).
 
 \end{document}

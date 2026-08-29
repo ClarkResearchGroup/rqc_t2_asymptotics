@@ -63,3 +63,18 @@ notion is sensitive to and blind to — which must be written fresh.
 Canonical architecture names live in `families/README.md`, with an alias table
 (`path` = `linear`, `cycle` = `circle`, `perfect_matching` = `PM`/`PCG`).
 Translate on import; don't propagate source-repo names.
+
+## A2a-bis — Two more source summaries — ACTIVE — Anna Archivist
+Same finding-aid convention as the Belkin summary (`theory/sources/README.md`):
+what we rely on, where to find it, what it doesn't cover.
+- **Mele et al., "Strong unitary designs in optimal depth and space"** —
+  third-party, so summary only; the paper is cited, not copied.
+- **`ideas/eight_notions_plan.md`** — the enumeration and Propositions 1–3.
+Check whether either summary already exists upstream before writing one.
+
+## T1 — Fill the two theory documents — READY, awaiting Anna's clearance — Theo Theorist
+Split since first written: `convergence_notions.tex` (definitions and relations)
+and `convergence_reductions.tex` (computed forms + the assumption audit).
+Theo's role definition is at `.claude/agents/theo-theorist.md`.
+**Gate:** Anna reports when enough theory has landed that Theo won't duplicate
+her import. She owns that call.

@@ -204,53 +204,65 @@ Haar-gate architecture here; \textbf{false for a fixed gate set}, where the
 $T$-layer kernel is not a power of anything. Distinct from A2: A2 is about
 independence across layers, A5 about the twirl structure within one.
 
-%% WHAT IT LICENSES -- record this, because it is easy to mistake for a speedup.
-%% Per additive_vs_measurable_2026-08-29.tex, "Where time-reversal symmetry
-%% enters": the supremum defining the error runs over 4^k orientation words.
-%% Conjugation invariance is automatic for Haar gates. Transposition invariance
-%% holds exactly when the reversed architecture has the same distribution --
-%% that is time-reversal symmetry -- and for i.i.d. layers it is automatic.
-%% Together they collapse the 16 words at k=2 to the two sector classes.
-%%
-%% So TRS is not an optimisation. It is what licenses "max over two sectors"
-%% as the genuine supremum over words, and it is one of three hypotheses of
-%% the imported mixed-query proposition. Every notion defined as a max over
-%% sectors -- which is every strong notion, including the strong measurable
-%% error -- inherits this dependency.
-%%
-%% WHAT BREAKS WITHOUT IT: the sector reduction is not licensed, and a
-%% "max over two sectors" is no longer known to be the supremum. The strong
-%% notions would have to be re-derived over the full word set.
-%%
-%% WHERE TO CHECK IT PER FAMILY: for i.i.d. layers it is automatic, so it
-%% comes free wherever assumption A2 holds. It is NOT free where A2 fails --
-%% permuted brickwork (PB) correlates its layers, and is the known case where
-%% A2 is false. A family with correlated layers needs TRS established
-%% separately before any strong notion is computed for it.
+\subsection*{A1$'$. What is NOT an instance of A1 or A1$''$}
 
-\subsection*{A1'. What is NOT an instance of A1}
+Recorded because the mistake is available, and the upstream work warns against
+it explicitly in five separate places.
 
-%% Recorded because the mistake is available and the upstream work warns
-%% against it explicitly in five separate places.
-%%
-%% The PCG label tie A(h) = A(N-h) is NOT time-reversal symmetry. It is a
-%% RANK COLLAPSE: F K_M = K_M for a site-covering layer, together with
-%% detailed balance. See findings.md 1.6, pcg_notes.tex (Prop., "Rank
-%% collapse"), derivation.md, TODO.md.
-%%
-%% Both facts are true -- PCG does have TRS, and the label tie is not how you
-%% see it. Citing the tie as evidence of TRS would be a wrong justification
-%% for a right conclusion, which is the kind of error that survives review
-%% because the conclusion checks out.
+The perfect-matching label tie $A(h)=A(N-h)$ --- all-zeros and all-ones exactly
+tied from depth $1$ --- is \textbf{not} time-reversal symmetry, in either sense
+of A0. It is a \textbf{rank collapse}: $FK_M=K_M$ for a site-covering layer,
+which with per-gate detailed balance forces
+$\varepsilon_{\bar a}(t)=\varepsilon_a(t)$. Algebraically $A(h)=A(N-h)$ because
+$f$ is even, hence the linearizer is even in its argument --- the shadow of the
+rank-collapse identity, not a time-reversal assumption.
+
+\textbf{Both facts are true.} The perfect-matching family does satisfy A1 and
+A1$''$; the label tie is simply not how you see it. Citing the tie as evidence
+would be a wrong justification for a right conclusion --- the kind of error that
+survives review because the conclusion checks out.
 
 \subsection*{A2. Layers i.i.d.\ across depth}
 
-%% The depth-T kernel is the T-th power of the one-layer kernel. Holds for PCG.
-%% Explicitly FALSE for permuted brickwork (PB), which correlates its layers.
-%% A2 also implies A1 (see above), so a family failing A2 loses two
-%% assumptions at once, not one.
+The depth-$T$ moment operator is the $T$-th power of the one-layer operator.
+Holds for the perfect-matching family. \textbf{Explicitly false for permuted
+brickwork (PB)}, which draws each matching from the previous one.
 
-%% TODO: add assumptions as they are introduced.
+A2 implies A1, so a family failing A2 loses two assumptions at once. It does
+\emph{not} imply A1$''$ --- which is proved separately per architecture, and for
+PB specifically A1$''$ \emph{does} hold despite A2 failing. See A1$''$.
+
+\subsection*{Coverage of our taxonomy}
+
+Where each assumption stands for the families in \texttt{families/}. This table
+is the point of the section: an assumption live in code but missing here is a
+bug in the table.
+
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+family & A1 & A1$''$ & A2 & A3 & A5 \\
+\midrule
+\texttt{perfect\_matching}   & yes & yes & yes & yes & yes \\
+\texttt{graphs/*}            & yes & yes & yes & yes & yes \\
+\texttt{brickwork/*}         & yes & \textbf{odd depth only} & yes & yes & yes \\
+\midrule
+\emph{PB} (no folder; audit trail only) & \emph{separately} & yes & \textbf{no} & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent A4 is a property of the gate set rather than the architecture, and
+holds throughout because every family here uses Haar gates.
+
+\textbf{The brickwork entry is the one to watch.} A1$''$ is proved there only at
+odd depth, so any diagonal-collapse or eigenspace argument used in
+\texttt{families/brickwork/*} at even depth is outside the proved region. That
+restriction applies to two of our seven family folders and is easy to miss,
+because every other row is unconditional.
+
+%% TODO: add assumptions as they are introduced. Anything a shared solver
+%% relies on belongs here even if it feels too obvious to write down.
 
 \section{Numerical technique}
 

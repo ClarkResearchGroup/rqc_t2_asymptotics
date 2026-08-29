@@ -95,6 +95,44 @@ as a distance to Haar, check what object is standing in for Haar before
 believing any disagreement.** The failure is always quiet — a plausible number,
 not an exception.
 
+## Pattern: a licence stated below the step it licenses has not been stated
+
+From the Planner, on fixing `PATTERN.md` §0.2. The licence for the diagonal
+collapse *was* present — two paragraphs below the procedure. His diagnosis:
+
+> "That is correct as prose and useless as a playbook, because the reader stops
+> at the procedure."
+
+**This is a placement failure, not a wording one**, and it will recur in any
+document organised as procedures. The repair was to move the licence into the
+sentence the reader stops at — the bolded lead now says "Where it is licensed",
+the code block carries `[licensed: A1'' + A6 + A7]` inline, and the next line is
+the instruction to check it.
+
+**When auditing a procedural document, check where a caveat sits relative to the
+step it qualifies, not merely whether it is present.** A caveat below its step
+scores as present to a grep and as absent to a reader.
+
+## Pattern: an unlabelled assumption lets two statements contradict each other forever
+
+Also the Planner's, and the sharper half of the A7 finding. `PATTERN.md` §0.1
+said the mixed sector has **one** stationary measure; §0.6 item 5, three hundred
+lines below, said it has two closed classes. Both had been in the document since
+it was written. Neither the author nor a dedicated fact-checking pass caught it.
+
+His explanation:
+
+> "The missing label is precisely why neither I nor the fact-checker caught it:
+> with no shared name, the two statements never had to meet on a page. That is
+> an argument for labelling assumptions that I had not appreciated — the label
+> is what forces the collision."
+
+So the value of a label is not only citation. **A label is a collision detector:
+two statements about one assumption, given one name, must eventually be read
+together; given none, they never have to be.** When auditing, look for content
+that is *about* a labelled assumption without naming it — those are the
+statements that have never been checked against their siblings.
+
 ## Standing checklist beyond generic code review
 
 Per the layout doc, physics code needs more than logic review: known limiting

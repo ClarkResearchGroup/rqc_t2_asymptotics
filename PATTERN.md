@@ -46,10 +46,39 @@ two. Weak notions are blind to the mixed sector.
 
 Two consequences that shape everything below:
 
-- **The stationary measures are not symmetric between sectors.** Mixed has one:
-  `pi(a) ~ (q^2-1)^#{i : a_i = 0}`, independent of `b`. Same-sign has **two** —
-  one per parity class of `|b|`. Reaching for "the" stationary measure is a
-  recurring source of error.
+- **`A7` — say which `pi` you mean. There is never just one.** Each sector's
+  label kernel is reducible into **exactly two closed classes**, and the Haar
+  limit is the rank-2 projector onto them. So `pi_b` always means *the Haar
+  reference row of `b`'s own class*, and the bare phrase "the stationary
+  measure" does not denote. The two classes are **different objects in the two
+  sectors**, which is what makes this worth a label rather than a reminder:
+
+  | sector | the two closed classes | Haar row of each |
+  |---|---|---|
+  | same-sign | the two **parity blocks of the Hamming weight of `a`** | that block's stationary measure |
+  | mixed | the **absorbing all-ones label** (the identity Pauli, which the global twirl fixes) / **its complement** | `delta_b` — *not* the support measure (§0.6 item 5) / the support measure `pi(a) ~ (q^2-1)^#{i : a_i = 0}`, independent of `b` |
+
+  **Assert it; do not remember it.** One line does it: `rank K_Haar = 2`, with
+  `K_Haar^2 = K_Haar` and `K K_Haar = K_Haar K = K_Haar`. Verified to `2e-16` at
+  `q = 2`, `n = 4, 5`, both sectors, for `perfect_matching`, `graphs/complete`
+  and `brickwork/*`.
+
+  **Why this one is an assumption and not a background fact**, which is also why
+  it keeps recurring: what it guards against is not "the decomposition is false"
+  — it is **using the right property with the wrong witness**. That failure
+  passes every identity check, because the identities are true; they are just
+  being checked against the wrong measure. It is the project's most-repeated
+  error class, now on its **fourth** sighting, and in the worked case every
+  identity held to `1e-15` against the wrong measure while the error curve sat
+  pinned flat at every depth. Two immediate consequences you will meet below:
+  `lambda_2` of the *unrestricted* kernel is `1` in **both** sectors, not the
+  gap (§A G1, §2.4); and a closed form returning the support measure at the
+  mixed all-ones label is wrong by exactly `1.0` (§0.6 item 5).
+
+  *(This implementer-facing statement of `A7` is the Planner's compression of
+  `convergence_reductions.tex` §3's `A7`, written here because the playbook was
+  citing the assumption's content in four places without ever naming it.
+  **Pending the Theorist's review** — the wording is mine, the content is his.)*
 - **A bug in `K` is a bug in all nine notions at once, and in a correlated
   way.** So cross-checking one notion against another certifies almost nothing.
   The kernel must be gated against an *independent* construction — one that
@@ -61,32 +90,40 @@ Two consequences that shape everything below:
 eps_r  =  max over b, a  | R_b(a) / pi_b(a)  -  1 |,     same-sign sector
 ```
 
-**It collapses to the diagonal `a = b`.** In the same-sign sector this collapse
-always holds, so what you actually evaluate is
+**Where it is licensed, it collapses to the diagonal `a = b`**, and what you
+actually evaluate is
 
 ```
-eps_r  =  max over b  | K^T(b,b) / pi_b(b)  -  1 |
+eps_r  =  max over b  | K^T(b,b) / pi_b(b)  -  1 |     [licensed: A1'' + A6 + A7]
 ```
 
-The collapse is licensed by **`A1''`** — PSD vectorization of the moment
-operator — applied within each parity class. Where `A1''` holds this is an
-equality; where it does not, the diagonal is a subset of the pairs and the
-diagonal route is a **lower bound of unknown tightness**, which is the dangerous
-direction. Three riders, and they do not all point the same way.
+**Check the licence before you take that route — it is not automatic in the
+same-sign sector.** The collapse needs `A1''` (PSD vectorization of the moment
+operator), `A6` (reversibility, for the expansion the collapse argument runs on)
+and `A7` (which parity class's `pi_b` you mean, §0.1), applied within each parity
+class. Where all three hold this is an equality; where any fails, the diagonal is
+a subset of the pairs and the diagonal route is a **lower bound of unknown
+tightness** — the direction that certifies a design which has not been certified.
+
+Three riders, and they do not all point the same way.
 
 - **`A1''` is sufficient but not necessary in same-sign.** On a non-PCG witness
   ensemble the collapse survives at odd `T` where the vectorized operator has a
   negative eigenvalue. That is one ensemble and a handful of depths, and there
-  is no proof of the same-sign collapse without `A1''` — do not treat one as
-  available.
+  is no proof of the same-sign collapse without `A1''` — **do not treat one as
+  available.** In particular, "same-sign, therefore collapsed" is not a licence.
 - **In the mixed sector it genuinely fails.** On that same ensemble the
   off-diagonal beats the diagonal by `5.7x` at `T = 1` and `5.1x` at `T = 3`.
   That is a strong-notion problem, not yours — but **never carry the collapse
   across sectors.**
 - **Brickwork is the family to watch.** `A1''` is proved at **odd depth only**,
-  so the diagonal route is unlicensed there at even depth. And a small-`n`
-  verification is actively misleading: the collapse is numerically *exact* at
-  even brickwork depth where it is unlicensed.
+  so the diagonal route is unlicensed there at even depth — and `A6` fails there
+  too (the layer word is not a palindrome, §0.6 item 4), so two of the three
+  conditions are gone at once. A small-`n` verification is actively misleading:
+  the collapse is numerically *exact* at even brickwork depth where it is
+  unlicensed. And the max there is attained by a diagonal/off-diagonal **tie**
+  rather than by the diagonal dominating, so any collapse argmax needs a tie
+  count beside it.
 
 An equivalent form you will meet in the paper: with
 `rho_a = (x)_i |psi(a_i)><psi(a_i)|`, `|psi(0)> = |00>`,
@@ -181,7 +218,9 @@ compute the projector; never two amplitudes and a difference** — at `n=64` the
 two modes' contributions are `1.05e12` each and `8.7e-2` together.
 
 **The amplitude is the eigenvector squared at one label.** Under reversibility
-(`A6`), `K^T(b,a)/pi(a) - 1 = sum_{i>=1} lambda_i^T u_i(a) u_i(b)`, so on the
+(`A6`) *and* `A7` — the expansion is around `b`'s own class's `pi`, and needs
+`lambda_0 = 1` to be simple there —
+`K^T(b,a)/pi(a) - 1 = sum_{i>=1} lambda_i^T u_i(a) u_i(b)`, so on the
 diagonal `c_i(b) = u_i(b)^2`. This is worth knowing for a reason that is not
 convenience: **an `L2`-accurate eigenvector does not give an accurate
 amplitude.** If `sigma(b) = c_1(b) pi(b)` is the share of the norm carried at
@@ -691,13 +730,16 @@ the elbow, below the floor. An isolated dominant mode gives a constant, up to
 `lambda_1` and descending like `1/T`**. This is the positive test to run
 whenever a single-exponential fit leaves a residual that grows with `n`.
 
-*The confirming test.* Compute `lambda_1 - lambda_2` **within the parity block**
-at three sizes and look for `q^-n`. The block restriction is not an
-optimisation: the same-sign kernel has two stationary vectors, one per parity
-class, so the second eigenvalue of the unrestricted kernel is `1` and not the
-gap. Report `lambda_2/lambda_1`, not only `lambda_1` — `g_out(1)` is the single
-number that decides whether every step below may be taken at rank one, and the
-eigensolve already has it.
+*The confirming test.* Compute `lambda_1 - lambda_2` **within the ergodic class**
+at three sizes and look for `q^-n`. The restriction is not an optimisation: each
+sector has **two** closed classes (`A7`, §0.1), so the second eigenvalue of the
+unrestricted kernel is `1` and not the gap. **The two sectors need different
+restrictions** — parity blocks of `|b|` in same-sign, the complement of the
+absorbing all-ones label in mixed, which has no parity blocks at all. §A G1 has
+both, and this step is most often run in the mixed sector, which is the one where
+the same-sign recipe silently returns `1`. Report `lambda_2/lambda_1`, not only
+`lambda_1` — `g_out(1)` is the single number that decides whether every step
+below may be taken at rank one, and the eigensolve already has it.
 
 **Done when:** `r` is recorded per sector with the gap numbers that justify it,
 and the code takes `r` as an input rather than defaulting to 1.
@@ -901,12 +943,29 @@ reduction, because these license the *approximation of* the reduced form.
 
 | step | needs | what breaks without it |
 |---|---|---|
+| `pi_b` denotes anything at all; `lambda_2 != 1` | `A7` | there is a two-parameter family of stationary measures, the kernel has a doubly degenerate eigenvalue `1`, and every row below is either ambiguous (*which* `pi`?) or vacuous (`lambda_2 = 1`) |
 | depth curve is `sum_i c_i lambda_i^s` | `A2`, `A5`, `A3` | there is a *product* of layer kernels, not a power |
-| `c_i(b) = u_i(b)^2` | `A6` (reversibility) | the amplitude stops being an eigenvector value and becomes a projection norm you must compute |
+| the expansion, hence `c_i(b) = u_i(b)^2` | `A6` + `A7` | no eigenbasis (`A6`); no well-defined `pi` and no simple `lambda_0` to expand around (`A7`). The amplitude stops being an eigenvector value and becomes a projection norm you must compute |
 | `lambda_i >= 0`, so truncation is a bound | `A1''` | discarded terms alternate in sign; a truncation bounds nothing, and §0.4's free check goes with it |
-| diagonal collapse | `A1''` + `A6` | `relative_strong` stays a `4^n` signed pair max |
+| diagonal collapse | `A1''` + `A6` + `A7` | `relative_strong` stays a `4^n` signed pair max |
+| gap -> TVD conversion (§A) | `A6` + `A7` | `A7` twice over: for `pi_b` to denote, and for `lambda_2` to be the gap rather than `1` |
 | the dominant-label claim | **nothing shared** | it is a per-family theorem; no method supplies it |
 | the cluster rank `r` | **nothing shared** | a per-family, *per-sector* spectral fact |
+
+**`A7` is the row every other row stands on**, and it is the one most easily read
+past, because its content sounds like bookkeeping. It is not: its failure mode is
+using the right property with the wrong witness, which passes every identity
+check (§0.1). It is also the **weakest column in the shared coverage audit** —
+verified on three families at `n = 4, 5`, and reasoned rather than measured for
+the rest — so on a new family it is a thing to check, not to inherit.
+
+*One reconciliation, so you do not think the sources disagree.* The collapse has
+two derivations with two assumption lists: `A1'' + A6 + A7` via the reversible
+expansion (`approximations.tex`), and `A1'', A3, A5, A7` with **no `A6`** via the
+reduction (`convergence_reductions.tex` §2.4(d)). Neither is wrong; they reach
+the same statement by different routes. `A7` is in both. If you are building the
+*scheme* on top — which is what this table is for — you are on the expansion
+route and need `A6`.
 
 The last two rows are the whole shared/family boundary. Every other row is
 audited once in the shared layer. Those two must be **asked for** per family and
@@ -939,21 +998,37 @@ step G3 and that is where the confusion lands.
 scan, and scanning one to extract a rate is strictly worse than the
 eigendecomposition.
 
-#### G1 Take the gap *within each parity block*
+#### G1 Take the gap *within each ergodic class* — and the classes are not the same object in the two sectors
 
-**Do:** restrict `K^same` to each parity block of `|b|`, take the subdominant
-eigenvalue within each, and maximise over blocks. For the strong version do the
-same in the mixed sector.
+Both sectors decompose into exactly **two** closed classes (`A7`, §0.1), and in
+both the unrestricted `lambda_2` is `1`. **But the classes are different objects,
+and the same-sign recipe does not transfer.**
 
-**Done when:** you have the gap per block per sector, and the block restriction
-is asserted in code rather than remembered.
+**Do — same-sign (`spectral_gap_weak`):** restrict `K^same` to each **parity
+block of `|b|`**, take the subdominant eigenvalue within each, and maximise over
+the two. This is exact, not an approximation: the parity of `|b|` is conserved in
+the same-sign sector for every family here.
 
-**If it fails:** if your `lambda_2` comes out at or near `1.0`, you skipped the
-restriction. The same-sign kernel has **two** stationary distributions, one per
-parity block (§0.1), so the second-largest eigenvalue of the *unrestricted*
-kernel is `1`, not the gap. **The block restriction is not an optimisation — it
-is what makes the quantity the gap.** This is exact, not an approximation: the
-parity of `|b|` is conserved in the same-sign sector for every family here.
+**Do — mixed (`spectral_gap_strong` also needs this half):** the mixed sector
+**conserves nothing and has no parity blocks.** Its two closed classes are the
+**absorbing all-ones label** (the identity Pauli, which the global twirl fixes)
+and **its complement**. So restrict `K^mixed` to the complement of the absorbing
+label — delete that one row and column — and take the subdominant eigenvalue
+there. Do not look for a parity decomposition in this sector; there is none to
+find.
+
+**Done when:** you have the gap per class per sector, the restriction each sector
+actually requires is **asserted in code rather than remembered**, and the
+assertion names which decomposition it is enforcing.
+
+**If it fails:** if `lambda_2` comes out at or near `1.0`, you either skipped the
+restriction or applied the same-sign one in the mixed sector. Both produce the
+same symptom for the same reason — a second unit eigenvalue left in the spectrum.
+**The restriction is not an optimisation; it is what makes the quantity the
+gap.** Note the failure mode of applying parity blocks to mixed is the worse of
+the two: depending on how the block masks are built it either errors outright or
+**silently returns `lambda_2 = 1`**, which is exactly the number this branch is
+telling you to distrust.
 
 #### G2 Compute both sectors; do not infer one from the other
 
@@ -970,16 +1045,18 @@ eigenspaces: same-sign has one per parity block; mixed has the support measure
 plus an absorbing state (the identity Pauli) contributing its own eigenvalue
 `1`. **Equal spectra with unequal unit multiplicities give unequal gaps.**
 
-#### G3 Report `lambda_2/lambda_1` within the block, not only the gap
+#### G3 Report `lambda_2/lambda_1` within the class, not only the gap
 
 **This is the step that makes the notion worth computing.**
 
-**Do:** report the top **two** non-unit eigenvalues within the block and their
-ratio, per sector, at three or more sizes — and check the difference against
-`q^-n`.
+**Do:** report the top **two** non-unit eigenvalues **within the class** — the
+same restriction G1 established, which means parity blocks in same-sign and the
+complement of the absorbing label in mixed — and their ratio, per sector, at
+three or more sizes, and check the difference against `q^-n`.
 
 **Done when:** `g_out(1) = 1 - lambda_2/lambda_1` is reported alongside the gap,
-per sector, with the sizes it was measured at.
+per sector, with the sizes it was measured at, and with the restriction it was
+computed under named.
 
 **If it is omitted:** you have withheld the only quantity the rest of the
 pipeline needs from this notion. `g_out(1)` is what decides whether **every
@@ -1016,7 +1093,8 @@ why.
 #### The warning that is most of this notion
 
 **A gap cannot be converted into another notion's number.** For a reversible
-sector kernel,
+sector kernel (`A6`), with both `pi_b` and `lambda_2` taken **within `b`'s own
+class** (`A7` — the bound is false with either read globally),
 
 ```
 TVD(R_b, pi_b)  <=  (1/2) sqrt( (1 - pi_b(b)) / pi_b(b) )  lambda_2^T
@@ -1052,7 +1130,7 @@ differs from the forward one. So is `relative_strong`, for the same reason.
 
 The label is fixed at all-zeros by definition, so there is no optimisation and
 no dominant-label claim to prove. **Everything else is unchanged**, including
-the rank step: the amplitude is `c_1(0)`, which under `A6` is `u_1(0)^2` — the
+the rank step: the amplitude is `c_1(0)`, which under `A6` + `A7` is `u_1(0)^2` — the
 dominant eigenvector squared at the all-zeros label, nothing more.
 
 **Phase 1** is cheaper than anywhere else in this document: propagate the single
@@ -1095,7 +1173,7 @@ lower bound on the relative error.
 
 **That licence does not extend to the approximation scheme.** The scheme on top
 of it needs what the table at the head of this section says it needs: `A2` for
-the depth curve to be a power, `A6` for the amplitude to be `u_1(0)^2`, `A1''`
+the depth curve to be a power, `A6` + `A7` for the amplitude to be `u_1(0)^2`, `A1''`
 for the truncation to be a bound and for §0.4's free check. **So at even
 brickwork depth you can compute this notion exactly and cannot approximate it
 with this scheme** — the reduction's assumptions and the approximation's

@@ -294,3 +294,57 @@ label step, the sign and the free check all at once.
   wrote it anyway and made the coverage table say the decision does not affect
   G3, because `lambda_2/lambda_1` is a prerequisite for every other notion.
   That is me routing around an open decision by narrowing it; flag it upward.
+
+---
+
+## 2026-08-29 — Task P7, folding in the fact-check
+
+Source: `_agents/planner/factcheck-2026-08-29.md`, 13 findings. 11 mine;
+finding 11 and 13's third bullet are the Theorist's and left alone.
+
+### Findings 1, 6, 7 — landed first, reported to main before continuing
+
+**1 (§0.2, "always holds").** The fix is not a caveat, it is moving the licence
+into the sentence a reader stops at. The bolded lead now reads "**Where it is
+licensed**, it collapses…", the code block carries `[licensed: A1'' + A6 + A7]`
+inline, and the next bolded line is the instruction to check. What I got wrong
+originally is worth naming: I put the licence *after* the procedure, which is
+correct as prose and useless as a playbook, because the procedure is where
+reading stops. **A licence stated below the step it licenses has not been
+stated.** Also added to the brickwork rider that `A6` fails there too — two of
+the three conditions go at even depth, not one, which I had never said.
+
+**6 (§A G1, parity blocks in the mixed sector).** This was a step instructing an
+implementer to do something impossible. Rewrote G1 as two explicit `Do:`
+branches, because the general phrasing ("restrict to each ergodic class") is
+correct and *unusable* — it does not tell you what to type in either sector. The
+mixed branch is: delete the absorbing all-ones row and column, take the
+subdominant eigenvalue of the complement. G3's "within the block" inherited it
+and is now "within the class" naming both restrictions.
+
+Found the same instruction a second time in **§2.4's confirming test**, which the
+fact-checker did not flag — and that one is worse, because §2.4 is explicitly
+per-sector and the one measured cluster is in the *mixed* sector, so it is the
+step most likely to be run in the sector where the recipe silently returns `1`.
+Fixed there too. Noting the pattern: the fact-checker found the instance in the
+notion's own section; the dangerous instance was in the shared phase list.
+
+**7 (A7 absent).** Added as a labelled bullet in §0.1 replacing the unlabelled
+"the stationary measures are not symmetric between sectors" fact — which was
+itself wrong: it said mixed has **one** stationary measure. Mixed has two closed
+classes as well (absorbing all-ones / complement), and §0.6 item 5 already said
+so 300 lines below. So §0.1 and §0.6 had been contradicting each other and the
+missing label is exactly why nobody noticed: without a name, the two statements
+never had to meet.
+
+Corrected the assumption lists the fact-checker gave: expansion / `c_i = u_i^2`
+is `A6 + A7` (four sites), diagonal collapse is `A1'' + A6 + A7`, gap->TVD is
+`A6 + A7`. Added an `A7` row to the §A–D table as the row every other row stands
+on, and a reconciliation note for the two different lists in
+`approximations.tex` vs `convergence_reductions.tex` §2.4(d) — they are two
+derivations of one statement, not a disagreement, and a reader who found both
+would otherwise think the sources conflict.
+
+Theo's implementer-facing A7 paragraph had not arrived, so the wording is mine,
+compressed from `convergence_reductions.tex` §3, and marked **pending his
+review** in the text.

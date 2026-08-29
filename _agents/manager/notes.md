@@ -58,3 +58,21 @@ Ranked by yield, for scoping future work:
    construction, so the check could not have failed.
 
 Note what is *not* on this list: running the tests. They pass throughout.
+
+
+## Fact-checking a procedural document: sweep the shared phases too
+
+The Planner's fact-checker found a wrong instruction ("restrict to parity blocks
+in the mixed sector, which has none") in a notion's own section. The Planner then
+found **the same instruction in the shared phase list**, which the fact-check had
+not flagged — and that instance is the more dangerous one:
+
+> "§2.4 is explicitly a per-sector step, and the one measured cluster in this
+> project is in the *mixed* sector — so §2.4 is the step most likely to actually
+> be run in the sector where the same-sign recipe silently returns
+> `lambda_2 = 1`."
+
+**Instruction for any future fact-check pass: for every instruction found wrong
+in a section, sweep the shared/common phases for the same instruction.** A
+document with a spine and per-case departures will carry a defect in both, and
+the spine copy is executed more often.

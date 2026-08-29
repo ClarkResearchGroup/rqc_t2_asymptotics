@@ -573,3 +573,71 @@ assumption ("the max over labels is attained at k=0") while shared **A6** is
 reversibility of the sector kernel. Two different assumptions, one label, in
 documents that cite each other. Reported to the Manager rather than renamed,
 since the family doc has another editor active in it.
+
+## 2026-08-29 — T11, promoting the docstring-sweep items into `numerics.tex`
+
+Checked all five against what was already there before writing anything. **Two
+were already covered** — item 2 (the Koenigs `delta`-recursion) is §6
+"Evaluating near a repelling fixed point", including the "handover is a
+conditioning choice, not a necessity" rider; item 3 (the u-chain) is §5.1,
+including the honest "u has mixed signs" caveat. So T11 was really items 1, 4,
+5, and I added two of the runners-up that are plainly shared.
+
+### The promotions worth more than their transcription
+
+**Item 5 generalised into a rule.** `S_ij = sqrt(K_ij K_ji)` and `S_ij =
+sqrt(pi_i/pi_j) K_ij` are equal in exact arithmetic and unequal in floats, and
+the good one never mentions `pi`. Written up next to the two others of the same
+shape already in the file — `delta = v* - v` (§6) and carrying `u` instead of
+`R` (§5.1) — as *choose the formula that never forms the bad object*. Three
+instances make it a rule; one makes it a trick.
+
+Also recorded the boundary that the sweep did not state: `sqrt(K_ij K_ji)`
+fixes the **construction** of S and does nothing about the **eigenvectors** of
+S when the top of the spectrum is clustered. Those are two independent
+exponential factors and they compound (`kappa * eps / g_in`), which is the
+cross-reference to what I wrote in `approximations.tex` for T9.
+
+**Item 1's second half was the one worth chasing.** The sweep quotes
+`w -= w.sum()*pi`. In the ratio gauge the same guard is `u -= pi.dot(u)`, and
+the two are duals: the kernel's lambda=1 right eigenvector is `1` and its left
+eigenvector is `pi`, and each deviation gauge has to stay orthogonal to the one
+it is *not* carried in. Neither the source nor the sweep states the u-gauge
+form. Put both in a table so a port cannot take the additive guard and think
+the ratio route needs nothing.
+
+The part I would not have predicted, and which is why this belongs in the file
+rather than in a code comment: **an un-projected stationary component defeats
+the plateau check that §4 makes primary.** A roundoff floor is noisy and fails
+the plateau test; an un-projected stationary component is one eigenvector times
+one coefficient, so the curve flattens *smoothly* and the plateau test passes.
+A route missing the reprojection looks better behaved than a correct one.
+There is no downstream check for this; the projection has to be the guard.
+
+**Item 4** went into §8 as a subsection on reduction order. The generalisable
+core is not "numpy is naive on axis 0" but "the library picks the summation
+algorithm from the memory layout, not from what the sum is for", plus the
+consequence that what a reduced dtype changes is the error *growth rate*, so a
+float64 validation does not transfer.
+
+### Two runners-up added, both clearly shared
+
+- `-inf` must survive balancing without poisoning neighbours; and **direct
+  convolution, not FFT** — the FFT sprays 1e-15 across the plane and a spurious
+  1e-15 is indistinguishable from a genuine tiny coefficient in a log-domain
+  route. A case where the better complexity is the worse algorithm.
+- Curves must be carried in logs, not just amplitudes. Saturation to `inf`
+  gives `inf/inf = NaN`, `NaN` comparisons are `False`, and a crossing detector
+  scanning for "first True" therefore *skips* the saturated region and reports
+  a wrong depth with no exception anywhere.
+
+### Deliberately not promoted
+
+Everything family-shaped: trap 9 (`diagonal_relative_error` across
+architectures), the `h=0`-to-N=44 range, the `lam_star` calibration, `U_FLOOR =
+1e-13`, the marked-bit convention flip. These are `families/` material and the
+sweep already tags most of them as such. The one I hesitated over is
+`U_FLOOR` — it is a *measured* floor for a shared technique — but the number is
+architecture-dependent and §4 already says to measure floors rather than
+compute them, so a shared doc quoting one family's number would be the exact
+mistake `rem:crossover` warns about.

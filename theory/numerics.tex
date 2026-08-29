@@ -242,6 +242,69 @@ this document that needs reversibility --- the symmetrisation, \S3's identity,
 \S5's recursion --- is therefore unavailable for brickwork at even depth.} The
 per-family audit is \texttt{convergence\_reductions.tex} \S3, assumption A6.
 
+\subsection{If you do build the symmetrised matrix, build it from the kernel,
+never from $\pi$}
+\label{sec:buildsym}
+
+\S\ref{sec:gaugerule} says \emph{when} to symmetrise. This says \emph{how},
+because the obvious construction throws away most of what the gauge was worth,
+and it does so silently.
+
+\paragraph{Do not form $\sqrt{\pi_i/\pi_j}$.} The definition
+$S=D^{1/2}\cK D^{-1/2}$, read literally, says to compute
+$S_{ij}=\sqrt{\pi_i/\pi_j}\,\cK_{ij}$. \textbf{The ratio is the problem.}
+$\pi$ spans many orders of magnitude --- $e^{-177}$ across the states at
+$n=128$ in one measured case --- so $\sqrt{\pi_i/\pi_j}$ can be as large as
+$10^{38}$, and multiplying an entry by $10^{38}$ multiplies its \emph{absolute}
+error by $10^{38}$ too. The relative error of each entry is untouched, which is
+why this looks harmless and why the resulting matrix still has plausible
+entries; what is destroyed is the accuracy of the entries that end up small.
+
+\paragraph{Use the geometric mean of the two transition rates.} By detailed
+balance $\pi_i\cK_{ij}=\pi_j\cK_{ji}$, so
+\begin{equation}\label{eq:symgeom}
+S_{ij}\;=\;\sqrt{\pi_i/\pi_j}\;\cK_{ij}\;=\;\sqrt{\cK_{ij}\,\cK_{ji}} .
+\end{equation}
+The two expressions are equal in exact arithmetic and are not equal in floating
+point. \textbf{The right-hand side never mentions $\pi$}, and it is a geometric
+mean of two probabilities, each in $[0,1]$ and each known to full relative
+accuracy: it cannot overflow, cannot underflow before its factors do, and
+carries the relative accuracy of its inputs. \texttt{eigh} on the result is
+backward-stable, so the whole route is.
+
+\begin{quote}
+\textbf{The generalisable rule: when two algebraically equal expressions differ
+in whether an ill-conditioned intermediate appears, that is not a matter of
+taste.} \eqref{eq:symgeom} is the same rule as $\delta=v_*-v$ in \S6 and as
+carrying $u$ instead of $R$ in \S5 --- three instances of \emph{choose the
+formula that never forms the bad object}, and none of them changes what is
+computed.
+\end{quote}
+
+\paragraph{The other remedy: do not form $S$ at all.} Where only a few modes are
+wanted --- which is the usual case, since the amplitudes read the top of the
+spectrum --- run \textbf{subspace iteration with Rayleigh--Ritz in the
+stationary inner product} $\langle x,y\rangle_\pi=\sum_i\pi_i x_iy_i$. The
+kernel is self-adjoint for that inner product, so the Rayleigh--Ritz projection
+is a small symmetric eigenproblem, and the symmetrised matrix is never formed in
+any basis. This is strictly better than \eqref{eq:symgeom} when it applies,
+because \eqref{eq:symgeom} still hands \texttt{eigh} a matrix whose \emph{own}
+condition number is what \eqref{eq:gaugecond} describes; iterating in the
+$\pi$-inner product does not create that object. Two Gram--Schmidt passes rather
+than one is the usual advice for the orthogonalisation, and it is cheap.
+
+\paragraph{Where this stops helping, and why it is a different problem.}
+\eqref{eq:symgeom} fixes the \emph{construction} of $S$. It does not fix the
+\emph{eigenvectors} of $S$ when the top of the spectrum is clustered: a
+backward-stable solve on a well-built matrix still returns individual
+eigenvectors rotated by $O(\varepsilon_{\rm mach}/g)$ where $g$ is the gap
+inside the cluster. \textbf{These are two independent exponentially large
+factors and they compound} --- see
+\texttt{approximations.tex}, ``The two gaps: which object is conditioned, and
+which is not''. The remedy there is the same in spirit and different in object:
+compute the spectral projector onto the cluster rather than the eigenvectors,
+just as here you compute $S$ without $\pi$ rather than with it.
+
 \subsection{Where the crossover $n$ comes from, and a caution}
 
 For the perfect-matching family's lumped Hamming-weight shell chain at $q=2$,
@@ -349,7 +412,10 @@ reports ``all classes are optimal'' and a bare \texttt{argmax} reports index
 order as a finding. Report a tie count alongside every argmax and gate both on
 the floor \emph{and} the plateau.
 
-\section{Subtract against the reference once, not once per depth}
+\section{Carry the deviation, not the state}
+\label{sec:deviation}
+
+\subsection{Subtract against the reference once, not once per depth}
 
 Carry $u=R_{\vec b}/\pi_{\vec b}-1$ rather than $R_{\vec b}$. Reversibility
 turns the row recursion into $u\mapsto Mu$ with $M\mathbf 1=\mathbf 1$, and
@@ -365,6 +431,71 @@ at $n=12$: clean from $10^{6}$ down to $1.6\times10^{-12}$ at depth $60$,
 freezing at $\approx20\,\varepsilon_{\rm mach}$ \textbf{independently of $n$},
 against the direct route's $2^n\varepsilon_{\rm mach}$, which dies near depth
 $35$. That floor is what makes an amplitude fit possible at all.
+
+\subsection{Read functionals off the deviation, and keep the deviation in its
+subspace}
+\label{sec:reproject}
+
+\paragraph{The same rule in the other gauge: propagate $w=R_{\vec b}-\pi$, not
+$R_{\vec b}$.} Some routes want the additive deviation rather than the ratio.
+The argument is identical and the numbers are worth quoting because they are
+larger than one expects. $R_{\vec b}$ and $\pi$ agree to $10^{-12}$ by depth
+$\approx25$, so \textbf{every functional of the deviation --- the TVD, and above
+all a mean offset --- is a catastrophic cancellation when read off
+$R_{\vec b}$}. Measured at $n=1024$: read off the state, a mean offset floors at
+$4\times10^{-12}$ and the fitted amplitude \emph{diverges} past depth $22$; read
+off $w$, it is flat to eleven digits at any depth. The state is not a
+sufficient statistic for its own deviation once the two have converged, and no
+amount of care in the readout recovers it.
+
+\paragraph{And project out the non-decaying component at every step. This is
+the half that gets dropped.} Both deviation gauges live in a subspace that the
+recursion preserves \emph{exactly} and floating point does not:
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+gauge & carried object & exact invariant & the one-line guard \\
+\midrule
+additive & $w=R_{\vec b}-\pi$ & $w\cdot\mathbf 1=0$ (zero mass)
+ & \texttt{w -= w.sum() * pi} \\
+ratio & $u=R_{\vec b}/\pi-1$ & $\langle\pi,u\rangle=0$
+ & \texttt{u -= pi.dot(u)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The two lines are duals of each other: the $\lambda=1$ right
+eigenvector of the kernel is $\mathbf 1$ and the left eigenvector is $\pi$, and
+each gauge must stay orthogonal to the one it is not carried in. \textbf{Both
+projections are exact no-ops in exact arithmetic}, which is why they get deleted
+as micro-optimisations.
+
+They are not no-ops in floating point. $\pi$ is itself known only to
+$\varepsilon_{\rm mach}$, so each step injects an $O(\varepsilon_{\rm mach})$
+component along the stationary direction. \textbf{That component is multiplied
+by $\lambda=1$ every step: alone among the modes it never decays.} The
+trajectory therefore contracts normally until the true deviation falls to the
+size of the injected component and then stops --- measured, it flattens around
+depth $30$ regardless of $n$. Reprojecting kills it each step, at the cost of
+one inner product.
+
+\begin{quote}
+\textbf{The generalisable rule: if a recursion has an invariant that pins it to
+a subspace, re-impose the invariant every step rather than trusting it.} The
+cost is one reduction; the failure it prevents is a trajectory that stops
+contracting, which reads as a genuine floor and will be fitted as one.
+\end{quote}
+
+\paragraph{Why this is not covered by the floor-and-plateau check of
+\S\ref{sec:floors}.} It is worse than a floor, and it defeats the check that
+catches floors. A roundoff floor is noisy, so the plateau test
+($\text{notion}(T)/\lambda_2^{T}$ flat over a window) fails on it. An
+un-projected stationary component is a \emph{clean} constant --- it is one
+eigenvector times one coefficient --- so the curve flattens smoothly and the
+plateau test passes. \textbf{A route that drops the reprojection produces a
+curve that looks better behaved than a correct one.} The guard has to be the
+projection itself; there is no downstream check that finds this.
 
 \section{Evaluating near a repelling fixed point}
 
@@ -428,6 +559,22 @@ exact loop.
 Note what the check is: not ``did any cell die'' but ``\emph{could} a dead cell
 have mattered''. A dead-cell-only test misses cells that merely shed subdominant
 terms, and those differ from the exact loop by up to $1.2$ nats at $n=2000$.
+
+\paragraph{Two more properties the routine has to have.} \emph{Forbidden
+transitions arrive as $-\infty$ and must stay $-\infty$ without poisoning their
+neighbours.} A zero probability is not a small probability, and a balancing or
+max-extraction step that lets $-\infty$ leak into a row maximum turns an entire
+row into $-\infty$ or into \texttt{NaN}. Handle it explicitly rather than
+relying on IEEE arithmetic to do the right thing at every step.
+
+\emph{Convolve directly, not by FFT.} Where a product has convolutional
+structure the FFT is asymptotically cheaper and is the wrong choice here: it
+\textbf{sprays roundoff at $\sim10^{-15}$ across the whole output}, and in a
+log-domain computation a spurious $10^{-15}$ is indistinguishable from a genuine
+tiny coefficient --- which is exactly the kind of entry these routes carry on
+purpose. The direct convolution keeps exact zeros exactly zero. This is a case
+where the better complexity is the worse algorithm, and the reason is the
+dynamic range, not the size.
 
 \begin{quote}
 \textbf{The generalisable rule: a shortcut that can silently discard information
@@ -515,6 +662,51 @@ generalise either statement to the other functional.} (Whether a lumping is
 exact at all is a hypothesis about the architecture, audited in
 \texttt{convergence\_reductions.tex} \S2.10.)
 
+\subsection{Reduction order and dtype: the library chooses the algorithm, and
+it does not choose it for accuracy}
+\label{sec:reduction}
+
+Summation error depends on the order of summation, and array libraries pick the
+order from the \emph{memory layout}, not from what the sum is for.
+\texttt{numpy} sums pairwise --- error $O(\varepsilon\log m)$ --- along the fast
+axis, and \textbf{naively} --- error $O(\varepsilon m)$ --- when the reduction
+crosses the slow axis of a contiguous array. Reducing along axis $0$ of a
+C-ordered array is the slow case.
+
+In \texttt{float64} the difference is invisible here. In \texttt{float32} it is
+not: measured $8\times10^{-3}$ relative at $n=16$ and $0.25$ at $n=20$, which
+\textbf{moved a threshold crossing by $20$ layers while every value still looked
+entirely plausible}. Note the shape --- the error grows with the number of terms,
+so it grows with $n$, so it looks like a size-dependent effect and invites a
+physical explanation.
+
+\textbf{Three consequences.} (i) Transposing an array before reducing, or
+reducing along the other axis and transposing the result, changes the answer,
+and one of the two is much better. (ii) A reduced-dtype route needs its own
+accuracy check against \texttt{float64} at a size where both run; inheriting the
+\texttt{float64} route's validation is not enough, because what changed is the
+error \emph{growth rate} and not a constant. (iii) This is a property of the
+library and not of the mathematics, so it reappears verbatim in any port that
+reuses a readout at reduced precision, and it will not be visible in the ported
+formula.
+
+\subsection{Carry logs of curves too, not only of amplitudes}
+\label{sec:carrylogs}
+
+The rule ``accumulate the logarithm'' is usually stated about an amplitude near
+a repelling fixed point (\S6). It applies to the \emph{error curves} as well,
+and there the failure is quieter. A curve carrying the error itself rather than
+its logarithm saturates to $\pm\infty$ once the error exceeds the float range
+--- measured past $n\approx500$ on one route.
+
+\textbf{Saturation is not loud.} $\infty/\infty$ is \texttt{NaN}; a threshold
+comparison against \texttt{NaN} evaluates to \texttt{False}; a crossing detector
+that scans for the first depth where a comparison becomes true therefore
+\emph{skips} the saturated region and reports a crossing depth that is wrong
+rather than absent. No exception is raised anywhere along that path.
+Two defences, and use both: carry $\log$ of the curve, and assert that the curve
+is finite before any comparison rather than after.
+
 \subsection{Exponent conventions}
 
 Accumulate $\log\Lambda$, never $\Lambda$, anywhere near a repelling fixed point
@@ -534,6 +726,16 @@ scan, retiring the maximum-depth parameter and making $\varepsilon\to0$ free.
 The mixed sector symmetrises; the same-sign one should be checked rather than
 assumed and may need a non-symmetric decomposition. \textbf{Subject to \S2}: at
 large $n$ this is the route that goes to noise, so it is a small-$n$ device.
+
+\textbf{And subject to one more thing that is not about arithmetic.} Writing the
+curve as $\sum_jc_j\lambda_j^{T}$ is only useful if the $c_j$ are individually
+meaningful. Where the top of the spectrum is clustered they are not: the
+individual coefficients can be enormous and nearly cancelling, so the sum is a
+correct formula evaluated through an incorrect parametrisation, and no amount of
+precision repairs it. Group the cluster and carry its spectral projector
+instead. The theory is in \texttt{approximations.tex}; the reason it appears
+\emph{here} is that this saving is the step at which someone would naturally
+split a cluster apart.
 
 \paragraph{The basis conversion is a butterfly, not a matrix.} Moving between the
 permutation basis and the projector-label basis is $\bigotimes_i$ of one fixed

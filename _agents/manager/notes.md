@@ -188,3 +188,26 @@ Also his, and general:
 
 > "An exemption you can state in one clause is almost certainly real; one you
 > cannot is almost certainly you wanting to skip a step."
+
+
+## Checked where it is right, wrong where it was written for
+
+The sharpest instance yet of this project's signature failure, and it landed
+inside our own theory rather than in inherited work. The Theorist, on his
+predecessor's truncation bound:
+
+> "**At r = 1 the old and new forms are identical**, and r = 1 is the only rank
+> licensed so far — the formula was checked where it is right and is wrong
+> precisely in the case it was introduced for."
+
+The general shape: a formula introduced to handle a hard case, verified in the
+easy case where it degenerates to something already correct, and never exercised
+in the case that motivated it. **Ask what case a thing was written for, and
+whether the check exercises that case** — not merely whether a check exists.
+
+Related and worth pairing with it: a coincidence can be diagnostic. The
+Implementer reported reproducing an inherited 0.20–0.24 figure; the window is
+0.04 wide, and landing inside it turned out to be evidence about *which quantity
+had been computed* rather than confirmation of the value. His own conclusion
+survived on two dimensionless self-contained tests. **A narrow window matched
+unexpectedly is a question, not a confirmation.**

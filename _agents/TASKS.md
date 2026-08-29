@@ -699,3 +699,31 @@ where the floor is 9e-13; at n<=8 the floor is 16–64x lower and the death dept
 moves past the range Phase 1.1 says to scan. The Implementer is carrying the
 guard on theory plus an inherited number, not on his own evidence, and said so
 rather than reporting a check that passed.
+
+## P14 — `PATTERN.md` carries BOTH eigenvalue conventions, and the ambiguity reaches a number — Percy
+§A says "`lambda_2(K)` — the largest non-unit eigenvalue" (textbook indexing);
+G3 says "`g_out(1) = 1 - lambda_2/lambda_1`" (our indexing, from the non-unit
+spectrum). **Both readings of G3 produce a plausible O(1) value and neither
+errors**: at PM same-sign n=4 they give **0.585** (intended) and **0.453**
+(textbook reading).
+
+`theory/` and `families/perfect_matching/` are swept; `PATTERN.md` is not, and it
+needs **one pass, not a one-line patch**. This is T13's exact failure shape
+inside the document most likely to be followed literally.
+
+## P15 — "does not move with n" is too strong — Percy
+`approximations.tex` said the mixed pair-to-rest gap "does not move with n" while
+its own table four pages later shows **0.13 -> 0.23**, a 77% rise. The content is
+that it does not *close*. Theo repaired the source; `PATTERN.md` reproduces the
+stronger phrasing faithfully and needs the same repair.
+
+## P16 — `C/A` should cite the corrected bound — Percy
+§C's `C/A` requirement should now cite `prop:l1computable` and report
+`rho_r(T) = max_b E_r(T,b) / eps_a_hat(T)`, with its floor — which is a
+**half-precision** floor (`sqrt(eps_mach)*sqrt(chi^2)`, about `1.5e-8*||u_T||_2`),
+not the full-precision one the old bullet implied.
+
+This keeps the "do not substitute a cheap proxy" instruction closed: `E_r` is not
+an L2-flavoured surrogate for an amplitude, it is an L2 *upper bound on an L1
+truncation residual*, which §0.3 permits — §0.3 forbids certifying an amplitude
+by an L2 quantity, and `E_r` certifies no amplitude.

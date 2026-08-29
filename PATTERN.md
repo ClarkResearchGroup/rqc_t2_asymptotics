@@ -1059,10 +1059,10 @@ dominant eigenvector squared at the all-zeros label, nothing more.
 row `R_0` and read one component. No matrix is materialised, and the route
 reaches `n ~ 20`.
 
-**Phase 2** is 2.4 through 2.9 with **2.1, 2.2 and 2.3 deleted**. Two of them
-delete cleanly; the third leaves something behind.
-
-**Done when:** as 2.5–2.9, unchanged.
+**Phase 2** is 2.4 through 2.9 with **2.1, 2.2 and 2.3 deleted**. 2.1 and 2.2
+delete cleanly — there is no argmax to measure and no claim to record. 2.3 does
+not; what it was checking reappears below as the gap to `relative_weak`. Done
+when is 2.5–2.9's, unchanged.
 
 **The deleted step is not free — it reappears as the gap between this notion and
 `relative_weak`.** Anticoncentration is one of the `4^n` pairs entering the
@@ -1086,11 +1086,21 @@ source reports no general pattern at all for which label dominates. That is the
 one blocking gap in this notion's playbook, and it is a stating problem rather
 than a research one.
 
-**Where this notion is unusually available:** it needs `A5` (via the layer
-decomposition) and `A3`, and nothing else. It does **not** need `A1`, `A1''` or
-`A2`. So it is computable in places where the relative error's diagonal route is
-unlicensed — brickwork at even depth in particular. It stays a lower bound on
-the relative error there, which is exactly what it is everywhere.
+**Where this notion is unusually available — and read the scope of that
+carefully.** *Evaluating* it needs `A5` (via the layer decomposition) and `A3`,
+and nothing else: not `A1`, not `A1''`, not `A2`. So the exact quantity is
+computable in places where the relative error's diagonal route is unlicensed —
+brickwork at even depth in particular, where it remains what it is everywhere, a
+lower bound on the relative error.
+
+**That licence does not extend to the approximation scheme.** The scheme on top
+of it needs what the table at the head of this section says it needs: `A2` for
+the depth curve to be a power, `A6` for the amplitude to be `u_1(0)^2`, `A1''`
+for the truncation to be a bound and for §0.4's free check. **So at even
+brickwork depth you can compute this notion exactly and cannot approximate it
+with this scheme** — the reduction's assumptions and the approximation's
+assumptions are different lists, and this notion is where the difference is
+widest.
 
 ---
 

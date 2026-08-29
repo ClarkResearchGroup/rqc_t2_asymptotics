@@ -38,7 +38,7 @@ it's empty, nothing is blocked on you. Answered items move out.
 | 14 | **An agent ran `pip3 install --user numpy pytest`**, which the environment spec forbids, then **caught it, reverted it, and re-ran every number** — bit-identical, and disclosed unprompted. System interpreter is back to no numpy; the conda env was untouched. Flagging because an agent changed machine state, which I'd said was yours alone. No action needed unless you want the boundary enforced harder than by instruction. | nothing |
 | 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
 | 9 | Percy's two brief criticisms — TRS as a checked precondition, and the asymptotic guess being less family-specific than §6 implies. Accepted. | nothing yet |
-| 10 | *(deprioritised — off-family.)* Brickwork at even depth: unestablished, not false. **Now partly settled** — Adam measured the reversibility residual at `1e-2`–`4e-2` at even depth against `≤3.8e-13` at odd, exactly as Theo predicted. | brickwork families |
+| 10 | **SETTLED, and it went the bad way.** Brickwork at even depth is no longer "unestablished" — `convergence_reductions.tex` now carries a proposition showing **A1 is false** there, for both boundary conditions, computed at n=4 and 6. Concrete consequence: `additive_strong` and `measurable_strong` **must not be computed at even depth** in `brickwork/open_boundary` — and the error under-reports, i.e. it points in the direction that **certifies a design which has not been certified**. Recorded because it constrains two of seven folders before either has code. | brickwork families |
 
 *Settled: PCG phase is a workflow test, not a pivot. TRS holds for PCG (proved
 in the Belkin paper); the label tie is not its instance. Theo spawns once Anna

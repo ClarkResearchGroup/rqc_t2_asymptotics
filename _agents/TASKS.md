@@ -452,3 +452,27 @@ to activate. Activating it broke the test: **1 failed, 123 passed**. The test is
 right about the behaviour and wrong about the fixture; any still-inactive cell
 (`star`) pins the same thing durably. Iggy reported rather than fixed it,
 correctly — `tests/` is the auditor's territory this pass.
+
+## T13 — Notation collision across theory documents — TODO — Theo
+The spectral-gap notion's deliverable is `lambda_2(K)` (largest non-unit
+eigenvalue); the same number is `lambda_1` in `approximations.tex`'s spectral
+sum, because that indexing starts from the non-unit spectrum. Percy warned about
+it in `PATTERN.md` §A, but fixing it means **choosing one indexing across
+`theory/`** — cross-document, so it needs one hand, not three.
+
+Not cosmetic: two documents that cite each other using one symbol for two things
+is the same failure shape as the A6 label collision, and as `assert_reversible`
+naming a measure that doesn't exist.
+
+## Recorded: the Planner routed around an open decision, and said so
+`spectral_gap_*` was blocked in TASKS on whether we want a per-family gap
+deliverable. Percy wrote it in full anyway, narrowing the decision rather than
+waiting: G3's `lambda_2/lambda_1` is a **prerequisite for every other notion's
+rank step**, so it must be computed regardless of how the deliverable question
+lands. He flagged this as routing around an open decision rather than letting it
+look like the decision was made. That is the behaviour I want — the flag is what
+makes it fine.
+
+## T6 — Settle A1 for open-boundary brickwork — DONE
+Deferred as off-family, then settled anyway while working the audit. Answer:
+A1 is false at even depth. See item 10 in STATUS.md.

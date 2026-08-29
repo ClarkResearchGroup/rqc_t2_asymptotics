@@ -476,3 +476,48 @@ makes it fine.
 ## T6 — Settle A1 for open-boundary brickwork — DONE
 Deferred as off-family, then settled anyway while working the audit. Answer:
 A1 is false at even depth. See item 10 in STATUS.md.
+
+# C5 stage 1 — two right-conclusion-wrong-reason findings
+
+## T14 — A1'' is not "never automatic" — TOP PRIORITY — Theo
+Verbatim from Adam:
+
+> "A1'' is free at even depth for any ensemble with A2 and a Hermitian one-layer
+> Delta, and free at all depths iff Delta_1 is PSD."
+
+§3's A1'' entry currently says "never automatic — proved per architecture".
+Measured in this repo, not cited: the witness satisfies `M_T = M_1^T` (residual
+1.2e-16, 40 seeds), `Delta_1` is Hermitian (1e-17), so at even T
+`Delta_T = (Delta_1^{T/2})^2` is PSD — A1'' verbatim. Min eigenvalue of the
+symmetric part ~-3e-15 at even T, genuinely negative (-1.6e-2 to -5.5e-1) at odd
+T for every seed where the collapse fails.
+
+**The trap, and it is live:**
+
+> "Brickwork's 'odd depths only' is the same lemma with a period-2 word instead
+> of a period-1 one — the word is a mirror-square at odd length there and at
+> even length here. **The parities are opposite**, which is a live trap: anyone
+> carrying 'A1'' holds at odd depth' off the brickwork row onto an i.i.d. family
+> gets exactly the wrong half of the depths."
+
+One lemma, two families, inverted parity. This is precisely the "same shape,
+therefore same object" error the auditor's notes already warn about — now with a
+concrete way to get it wrong.
+
+## C8 — a test citing a theorem whose hypothesis is false where it runs
+`test_same_sign_collapse_holds` cites Belkin Theorem 1, whose hypothesis (ii) is
+A1''. On the shipped seed it runs at T=1 and T=3, where `Delta` is indefinite —
+**A1'' fails and the test passes anyway.** Conclusion right, citation wrong; what
+it actually evidences is the stronger sufficient-but-not-necessary statement.
+Same shape as the label-tie/TRS incident.
+
+## The witness even-depth case is not an accident — re-pin it
+Anna pinned it as "happens to hold". It is forced. Adam's point about why this
+matters more than a docstring: re-pinned correctly it becomes **the only positive
+test in the suite tying an assumption label to its consequence** — the licence
+check `convergence_reductions.tex` §2 asks for and nothing currently performs.
+
+## C7 — DONE, and improved
+Now ranges over every inactive cell derived from the registry, and asserts loudly
+if the inactive list is ever empty so it cannot go vacuously green. Suite back to
+green.

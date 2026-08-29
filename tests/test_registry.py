@@ -102,10 +102,27 @@ def test_unknown_names_raise():
 
 def test_declared_but_unimplemented_raises_its_own_error():
     """ Distinguishable from `KeyError`, because the responses differ: an
-    unknown name is a typo, this is a recorded scope decision. """
-    cell = R.translate('perfect_matching')
-    with pytest.raises(R.FamilyNotImplemented, match='no code'):
-        R.load(cell)
+    unknown name is a typo, this is a recorded scope decision.
+
+    RANGES OVER EVERY INACTIVE CELL RATHER THAN NAMING ONE.  This test
+    previously pinned the property on `perfect_matching` -- the one cell
+    `registry.py`'s own docstring names as the first to activate -- and it went
+    red the moment the Implementer activated it, as intended.  Nothing was
+    wrong with the behaviour or with the assertion; the *fixture* was the thing
+    most likely to change, so the test raised a false alarm at exactly the
+    moment the project made progress.  Deriving the fixture keeps it pinning
+    the same property as families come online, and the empty case is made loud
+    rather than silently vacuous.
+    """
+    inactive = [c for c in R.cells() if c not in R.active()]
+    assert inactive, (
+        'every declared cell is now ACTIVE, so there is nothing left for this '
+        'test to pin and it would pass vacuously. Delete it deliberately, or '
+        'keep a cell inactive on purpose -- do not leave it green on an empty '
+        'list.')
+    for cell in inactive:
+        with pytest.raises(R.FamilyNotImplemented, match='no code'):
+            R.load(cell)
     assert issubclass(R.FamilyNotImplemented, NotImplementedError)
 
 

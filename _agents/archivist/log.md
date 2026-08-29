@@ -80,3 +80,155 @@ Anything in that set is a snapshot, not a fact.
   (Theorem 1 there is cited repeatedly as the diagonal-collapse theorem);
   `mele_strong.tex` reads as an outside paper kept for reference. Provenance of
   `mele_strong.tex` NOT established — flagged before anything is copied.
+
+## 2026-08-29 ~13:20 — pm_ensemble sweep returned
+
+### The finding I did not expect, and that changes a project-level assumption
+`pm_ensemble/findings.md` §2.3/§2.4 and §1.6: for PCG the all-zeros and
+all-ones labels are **exactly tied from depth 1 on**, and the note goes out of
+its way to say the mechanism is **not** a flip / time-reversal symmetry. It is
+a **rank collapse** — `F K_M = K_M` for a site-covering layer — which combined
+with per-gate detailed balance forces `eps_abar(t) = eps_a(t)`. §1.6 explicitly
+warns against reading it as a flip symmetry. `pcg_formula.tex` makes the same
+point algebraically: the absolute value in `A(h) = N sum_k nu_k a^k`,
+`a = q|1-2h/N|-1`, is legitimate because `f` is even, forcing `L` even in `v`,
+hence `A(h) = A(N-h)` — "the algebraic shadow of the rank-collapse identity,
+*not* a time-reversal assumption".
+
+Why this matters to us: our `README.md` and brief §4 carry the standing fact
+"all families under study have time-reversal-symmetric moment operators — bake
+it into shared theory and shared code from the start." That is probably still
+true as a statement about the moment operators. But the most visible
+`h <-> N-h` symmetry in the PCG work is **not** an instance of it, and the
+source repo has already been burned enough by the confusion to write a warning
+section about it. If we bake TRS into shared code and then reach for it to
+explain the label tie, we will import a wrong justification for a right answer.
+Raised to the Manager rather than resolved here — it is a theory call.
+
+### Other bankable facts
+- `pm_ensemble/` minus `strong_designs_code/` is **frozen**: one commit
+  (`207e13a`, 2026-08-28), untouched since. Safe to survey; the volatility is
+  all in `strong_designs_code/`.
+- `pcg_formula.py` (195 lines) is stdlib-only, zero repo dependencies,
+  deliberately built to hand to someone else. Most portable artifact there.
+- **Formula discrepancy, unresolved upstream:** `pcg_formula.tex` uses
+  `lam = 2/(q^2+1) + 1/N` (0.006 layers), `pcg_notes.tex` uses `1/(N-1)`
+  (0.02 layers). Two `.tex` files in the same folder state different formulas;
+  `pcg_notes.tex`'s own abstract acknowledges it. Whoever ports must pick, and
+  should know they are picking.
+- `pcg_notes.tex` §5 is titled "Two approaches that do not work" (Mehler
+  kernel; Feshbach split by degree). `findings.md` §2.10-2.12 kills the Mehler
+  picture too. Recorded because a fresh team will otherwise re-try both — this
+  is exactly the kind of thing that is cheap to carry and expensive to
+  rediscover.
+- `A6` in `derivation.md` §4 — max-over-labels attained at `k=0` — is the one
+  assumption that is neither definition nor proof, and is **false in the
+  large-depth regime**. `max_h A(h)` at `h=0` verified only to `N=44`.
+  So the dominant-label approximation has a known, documented domain of
+  validity. Do not port it as unconditional.
+
+### Dead end that is someone else's, recorded so we do not repeat it
+`pm_ensemble/fable_review/` is a **completed review episode**, ~5 hours on
+2026-08-26, 23 files, never touched since, and **nothing outside the folder
+references it**. It proved real things (open problems 4 and 5; a closed form
+for the Renyi-2 SDPI constant `rho(q) = log[q(q+1)/(q^2+1)]/log[2q/(q+1)]`;
+refuted the repeat-pair mechanism) and **none of it was folded back**:
+`findings.md` and `pcg_notes.tex` contain zero mentions of SDPI/Renyi/chi^2.
+So `pcg_notes.tex`'s open-problems list is stale relative to what that folder
+already settled. Not our problem to fix upstream, but it means: do not trust
+their open-problems lists as current, and do not port `pcg_notes.tex` §8
+without cross-checking `fable_review/report_for_fable.md`.
+
+### Concrete breakage found, worth not inheriting
+`fable_review/exp9b.py`, `exp11_closed.py`, `breakage.py` each `open(...).read()`
+and `exec` a file from a **Claude session scratchpad path** under
+`/private/tmp/claude-501/...`. That path is session-scoped and will vanish.
+Three committed scripts depend on an uncommitted temp file. This is the single
+clearest "do not reproduce" artifact in the repo.
+
+### Sizes, for the porting decision later
+`.cache/` 292 MB / 19,907 pickles, untracked. `data/` 52 MB with **804 of 827
+files tracked in git** — deliberate policy, stated in `.gitignore`: expensive
+stores stay tracked, figures do not. We should decide our own policy
+consciously rather than inherit theirs; 52 MB of binaries in git is a choice.
+
+## 2026-08-29 ~13:25 — tools/ + tests/ sweep returned
+
+### The one that matters most for our structure
+`file_cache.py` keys its cache on the **hashed source of the defining module**.
+The consequence is documented all over their repo as a hard constraint on where
+code is allowed to live:
+- `graph_convergence.py` docstring: the four cached wrappers must stay
+  physically in that file and must not be "edited for cosmetic reasons";
+- `figure_common.py`: a function could not be moved there for the same reason;
+- `legacy_canonicalizers.py`: plain functions all hash to `md5("")`, so the
+  cache cannot distinguish canonicalizers;
+- `sector_t2.py` passes symmetry as block *data* specifically to work around it.
+So the caching layer is **not separable from the physics layer** — it dictates
+file placement. This is the single mechanism by which their structure got
+frozen, and it is the thing our `PATTERN.md` most needs to not reproduce.
+Promoted to the anti-patterns section.
+
+### Naming hazard, promoted
+`sector_t2.py` and `sector_kernels.py` share a prefix and are **unrelated
+concepts**: `sector_t2` = quotient by the graph's automorphism group
+`Stab(label)`; `sector_kernels` = the `(p,q)` representation sectors of the
+k=2 commutant. Nothing warns you. Anyone skimming the module list will merge
+them in their head.
+
+### Duplication inventory (raw, for the record)
+- `subdominant_eigenvalue` three times: `eight_notions.py:205` and
+  `eight_notions_reference.py:495` are byte-identical bodies; `parity_t2.py:123`
+  is a genuinely different ARPACK contract under the same name.
+- `kernel_from_operators` / `haar_kernel_from_operators` each defined **twice in
+  one file**, `eight_notions_reference.py` at `:289`/`:600` and `:314`/`:615`.
+  Lines 289-325 are unreachable. A real defect: an editor patches the wrong one.
+- `class ErrorOverflow(OverflowError)` copy-pasted with its docstring into
+  `bipartite_t2.py:36`, `complete_graph_t2.py:46`, `sector_t2.py:43`, and
+  `tests/test_route_guards.py:77-83` exists only to assert the three copies stay
+  in sync. A test compensating for a missing base class.
+- `stationary` in `spectral_t2.py:39` subsumed by `sector_kernels.py:390`, but
+  the old one is still what `parity_t2` and `fast_filter` import.
+- Parity-block restriction implemented twice with **opposite bit conventions**
+  (`spectral_t2.parity_transfer_dense` LSB vs `parity_t2.parity_block` MSB).
+- `perfect_matchings` in `eight_notions.py:73` and
+  `eight_notions_reference.py:404`; a third generator in `fast_architectures.py`.
+- Root-dir resolution computed three times against three env vars
+  (`RCC_CACHE_DIR`, `RCC_MC_DIR`, `RCC_DATA_DIR`).
+
+### Correction to my own prior guess
+I had pencilled in `spectral_t2` vs `spectral_modes` and `sector_t2` vs
+`sector_kernels` as probable supersession pairs when briefing the sweep. Both
+guesses were **wrong**: the spectral pair is complementary by regime (dense
+exact to N~14 vs ARPACK certified beyond), and the sector pair is the name
+collision above. Recording the miss because it is the exact failure mode my
+role exists to avoid — inferring structure from filenames.
+
+### Dead weight, measured
+`mps_t2.py` (934 lines, ARCHIVED and guarded) plus `tests/test_mps_t2.py`
+(629 lines) = 1563 lines, ~18% of `tools/`+`tests/`, maintained for a route
+whose own docstring says never to call it.
+`curves.py` FROZEN since 2026-08-21 yet still imported by 10 plot scripts and
+a test. `legacy_canonicalizers.py` "on the way out" but still backs every
+figure. Note the pattern: **three separate deprecations, none completed**, and
+only two of them enforced in code (`status.py` guards `error_histories` and
+`mps_t2.run`); the rest are deprecated in prose only.
+
+### Test harness verdict
+`tests/conftest.py` is 4 lines of `sys.path` munging — no fixtures, no markers,
+no seeding, no cache isolation, no slow-test gate. So the harness is generic
+only in the sense that there is no harness. Every test file re-derives its own
+`Q`, `THRESH`, label generators and dense reference builders. ~55% of test
+lines are PCG-bound. `tests/test_reduced_notions.py` imports
+`pm_ensemble.strong_designs_code.strong_pcg` — a file in the shared `tests/`
+tree reaching into a family-specific package.
+
+### Runtime budget check against our 120s cap
+Their stated timings: default `pytest tests/` 420 tests in 53 s;
+`test_strong_pcg.py` 22 s; `test_asymptotics.py` 30 s; exact chains to n=8192
+in 26 s. All inside our cap. Two exceptions, both already opt-in behind env
+vars: the tester SDP (`RCC_SLOW_SDP=1`, ~9 min) and a q=3 structural check
+(`RCC_SLOW=1`, 55 s). Only the SDP breaks the cap, and it is a validation
+oracle rather than anything on a production path — so the cap costs us nothing
+here except that one certification, which we would inherit as a recorded result
+rather than re-run.

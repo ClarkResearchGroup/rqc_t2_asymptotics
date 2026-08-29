@@ -6,7 +6,7 @@ don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 
-**Last updated:** 2026-08-29, after spawning the Archivist.
+**Last updated:** 2026-08-29, after scaffolding `theory/` and `families/`.
 
 ---
 
@@ -28,6 +28,11 @@ No physics code exists yet, by design. The sequencing is survey → decide
 structure → port → implement, because the source material
 (`../graph_t2_simplified`) is organizationally messy and the point of this repo
 is to redo it cleanly rather than inherit its shape.
+
+The folder skeleton now exists — `theory/` and the seven-architecture taxonomy
+under `families/` (see `families/README.md`). Set by user decision rather than
+waiting on the Planner, so the Archivist has somewhere to place findings as she
+finds them. Contents are stubs; the structure is the deliverable.
 
 ## Agents
 
@@ -52,6 +57,8 @@ Condensed from `_agents/TASKS.md` (the operational version).
 - **P1** First-pass `PATTERN.md` — *todo*, Percy
 - **I1** Formalize "strong measurable error approximation" for PCG — *todo*,
   scope depends on what A1 finds
+- **T1** Fill `theory/convergence_notions.tex` — *todo*, needs the notion
+  enumeration from A1 before it can start
 
 ## Open questions
 
@@ -66,6 +73,11 @@ Live version of brief §9. Items resolve as they're answered.
    already exist. A1 is checking.
 3. **How much of the source repo is genuinely shared vs. incidentally shared** —
    the central input to the shared/family-specific split. A1's core question.
+4. **Is `perfect_matching` a sibling of `graphs/complete` or nested in it?** If
+   PCG expands to something like *perfect matching on the complete graph*, the
+   taxonomy needs correcting. Both folders exist as specified meanwhile.
+5. **Eight notions or nine?** The count isn't settled. The source repo's
+   "eight-notions plan" should decide it.
 
 ## Watch items
 

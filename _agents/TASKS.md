@@ -24,3 +24,14 @@ Deferred by user decision: archivist-only for now. Will be informed by A1.
 Brief §9 lists this as undefined. The source repo's git log suggests it may
 already be pinned down there (`strong_pcg: Koenigs asymptotics for the strong
 measurable error`). A1 should establish whether that's so before this is scoped.
+
+## T1 — Fill `theory/convergence_notions.tex` — TODO — Theorist
+Skeleton exists; structure is fixed, content is not written. Blocked until A1
+returns the notion enumeration — the source repo appears to have one already
+("eight-notions plan"), and inventing a parallel list would be worse than none.
+Section 3 (relations between notions) is the part that earns the document.
+
+## Naming note for all agents
+Canonical architecture names live in `families/README.md`, with an alias table
+(`path` = `linear`, `cycle` = `circle`, `perfect_matching` = `PM`/`PCG`).
+Translate on import; don't propagate source-repo names.

@@ -22,6 +22,7 @@ improves. Meant to be read by someone new. Anything at the repo root or in
 | `SOURCE_INVENTORY.md` | what exists in `graph_t2_simplified` and what we'd take from it | Archivist |
 | `PATTERN.md` | shared vs. family-specific structure | Planner (not yet written) |
 | `theory/` | shared theory `.tex`/notes, family-independent | Theorist / Archivist |
+| `families/README.md` | the architecture taxonomy + naming-alias table | Manager |
 | `families/<family>/` | per-family code + its own theory/assumptions/algebra doc | Implementer |
 | `Planning/` | the human-authored briefs this project runs on | user |
 

@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+
+\title{Notions of 2nd-Moment Convergence: Definitions, Relations,\\
+and Architecture Assumptions}
+\author{RQC 2nd-Moment Convergence-Rate Project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A summary of the eight-or-nine notions of convergence-to-Haar used in this
+project, and of how they relate to one another. Almost none of this is new;
+the point is to have the relations written down in one place, in one notation,
+so that a rate proved or measured in one notion can be converted to another
+without re-deriving the conversion each time. The final section records which
+architecture assumptions the project's shared code and theory actually rely on.
+\end{abstract}
+
+%% =====================================================================
+%% STATUS: skeleton. Structure is fixed; content is not yet written.
+%%
+%% This document is shared theory: family-independent only. Anything true
+%% only of one circuit family belongs in that family's own doc under
+%% families/<family>/, not here.
+%%
+%% The notion list below is a placeholder. The count ("eight or nine") is
+%% not yet settled, and ../graph_t2_simplified appears to contain an
+%% enumeration already ("eight-notions plan"). Fill Section 2 from that
+%% enumeration rather than inventing a parallel one -- two competing lists
+%% of notions would be worse than none.
+%% =====================================================================
+
+\section{Setup and notation}
+
+% TODO: Fix notation once, for the whole project, and use it everywhere.
+% At minimum: the ensemble, the moment operator, the Haar reference, the
+% system size parameter, and the depth/time parameter. Every later section
+% and every family doc should be able to cite this section rather than
+% redefining symbols.
+
+\section{The notions}
+
+% TODO: One subsection per notion. For each, give:
+%   (a) the definition, in the notation of Section 1;
+%   (b) what it is sensitive to -- what kind of failure-to-be-Haar it sees,
+%       and what it is blind to;
+%   (c) any name it goes by elsewhere, so the literature and the source
+%       repo stay findable from here.
+%
+% "Strong measurable error" is one of these and is the current phase's
+% target (brief SS2). Its precise meaning is an open question in the brief,
+% but the source repo may already have formalized it -- see its
+% "strong_pcg: Koenigs asymptotics for the strong measurable error" work.
+
+\section{Relations between the notions}
+
+% TODO: This is the section the document exists for.
+%
+% The useful form is a directed graph of implications with explicit
+% constants: which notion bounds which, in which direction, with what
+% dimension- or size-dependent factor. State each relation so a measured
+% rate in one notion converts to a bound in another by substitution.
+%
+% Record separately, and do not blur together:
+%   - relations that hold for any ensemble;
+%   - relations that need an architecture assumption from Section 4.
+% A relation quietly assuming time-reversal symmetry, used later on an
+% ensemble lacking it, is exactly the failure this section should prevent.
+%
+% Where a relation is tight, say so. Where the converse is false, give the
+% separating example -- knowing which notions are genuinely inequivalent is
+% as valuable as knowing which are related.
+
+\section{Architecture assumptions}
+
+% TODO: The audit trail. List every structural assumption the project's
+% shared theory and shared code rely on, and for each: where it is used,
+% and what breaks without it.
+%
+% Known standing assumption (brief SS4):
+%
+%   All circuit families under study have time-reversal-symmetric moment
+%   operators. This is project-wide and is baked into shared theory and
+%   shared code from the start rather than rediscovered per family.
+%
+% TODO: state this precisely, prove or cite what it buys us (self-adjointness
+% of the relevant operator and the consequences for its spectrum), and mark
+% which results in Section 3 depend on it.
+%
+% Add assumptions here as they are introduced. An assumption used in code
+% but absent from this list is a bug in the list.
+
+\section{Open questions}
+
+% TODO: Keep short and current; delete items as they resolve rather than
+% marking them resolved.
+%
+%  - Is the notion count eight or nine? Settle against the source repo's
+%    enumeration.
+%  - Which notions, if any, are equivalent for the families we handle even
+%    though inequivalent in general? An equivalence holding on our whole
+%    taxonomy is worth knowing -- it collapses work.
+
+\end{document}

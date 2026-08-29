@@ -21,6 +21,20 @@ is not.
 
 ## 0. Facts you need before you start
 
+**Where the general rules live**, because they are in four places and the places
+are not interchangeable. Read this once and you will know which to open:
+
+| | what is in it | when you want it |
+|---|---|---|
+| **§0.6** — six conventions | facts about the object and the arithmetic that, gotten wrong, **produce a wrong number** that looks fine | while writing code |
+| **§0.8** — five failures | ways a **right** number gets used wrongly, and checks that do not check | while quoting a number, or trusting a check |
+| **§A–D head** — assumption table | which assumptions each **scheme step** needs, by label | before applying a scheme to a family |
+| **end of document** — the rules list | a numbered recap of everything above, nothing new | when re-checking finished work |
+
+Only the first two carry content; the third is a lookup table and the fourth is
+an index. If you are looking for a rule and do not know which, the index at the
+end is the entry point.
+
 ### 0.1 There is one object, and every notion is a readout on it
 
 The **label kernel**
@@ -82,7 +96,22 @@ Two consequences that shape everything below:
 - **A bug in `K` is a bug in all nine notions at once, and in a correlated
   way.** So cross-checking one notion against another certifies almost nothing.
   The kernel must be gated against an *independent* construction — one that
-  shares none of the closed forms, the factorisation, or the Haar reference.
+  **shares none of the closed forms, the factorisation, or the Haar reference.**
+
+  **It may share the definition of the object**: the moment tensor, the
+  sector superoperator and the minimal projectors. Those three *are* the
+  definition, and an oracle that redefined them would be testing different
+  physics rather than the same physics twice. **It must share nothing built on
+  them.** Say it that way round, because the stricter reading — "independent
+  means write your own Weingarten calculus" — is a large piece of work aimed at
+  the wrong target, and the text alone does not rule it out.
+
+  The exclusion of **the factorisation** is the item that does the most work,
+  so do not soften it: it is what forces the oracle to propagate the full
+  two-replica operator rather than a label vector, which is what makes a
+  depth-`2` comparison a real test of Markovianity instead of a restatement of
+  it. An oracle that reduces to label space early agrees with production for
+  the same reason production is wrong when it is wrong.
 
 ### 0.2 Weak relative error, precisely
 
@@ -380,8 +409,12 @@ so explicitly. Every one has produced a wrong number in the source work.
    the right of a row vector: `R_{t+1} = R_t K`. A transposed applier
    propagates columns, which are *not* probability vectors. Every **diagonal**
    readout is blind to the difference — `diag(M^t) = diag((M^T)^t)` — so it
-   first appears the moment you keep a whole row. A TVD taken against the wrong
-   one is not inaccurate, it is meaningless. Name any applier for the direction
+   first appears the moment you keep a whole row. **Measured on
+   `perfect_matching`, `n = 4`, `q = 2`, `T = 4`: transposing the applier moves
+   the full kernel by `6.2e-1` and the diagonal by `7.8e-16`.** That is the
+   blindness, quantified — not "small", but at machine epsilon, so no tolerance
+   anywhere will ever catch it on a diagonal readout. A TVD taken against the
+   wrong one is not inaccurate, it is meaningless. Name any applier for the direction
    it carries.
 
 2. **Support — this one is a weak-relative-error trap specifically.** Form
@@ -458,6 +491,14 @@ so explicitly. Every one has produced a wrong number in the source work.
    reprojection looks *better* behaved than a correct one.** This is the one
    item on the list whose failure mode passes the check that catches the
    others, so it is worth the space.
+
+   **Scope: this item applies to routes that read a deviation — Phase 1
+   onward.** It does not apply to Phase 0, which compares whole kernels
+   entrywise: there is no single reference row to deviate from and no tail
+   being read, so there is nothing to carry and nothing to reproject. Phase 0
+   is **exempt, by construction rather than by dispensation.** Taken literally
+   without this clause the item says to build the deviation gauge two phases
+   early, and an Implementer already had to make that call unaided.
 
    *Carry the deviation.* Propagate `u = R_b/pi_b - 1` (or `w = R_b - pi` in
    the additive gauge), not `R_b`. Every notion reads `u` directly:
@@ -542,11 +583,17 @@ multiple* of what you predict — `2x`, `n/2 x`, `n x` — that is a convention
 mismatch, not physics. **Fix the convention. Never absorb it into a fitted
 constant.**
 
-### 0.8 Three failures that are not about any one step
+### 0.8 Right number, wrong use — five failures no step can catch
 
-Each of these has now been made more than once in this project, in more than one
-place, by people who had the right facts in front of them. They are here rather
-than in the steps because patching them per step is what let them recur.
+§0.6 is about **getting a number wrong**. This section is about **getting a
+number right and then using it wrong**: a correct measurement quoted against the
+wrong readout, a correct value under a stale provenance label, a correct check
+that was never shown able to fail. No step's `If it fails:` branch can catch any
+of these, because in every one of them the step *succeeded*.
+
+Each has been made more than once in this project, in more than one place, by
+people who had the right facts in front of them. They are here rather than in the
+steps because patching them per step is what let them recur.
 
 **1. The reduction's assumptions are not the scheme's assumptions. Check the
 list for the thing you are actually doing.**
@@ -619,15 +666,87 @@ The corollary for whoever writes the next step: a step that names an artifact is
 making a claim that the artifact exists, and it owes the reader a branch for the
 case where it does not.
 
+**4. A gate that has never been seen to fail has not been shown to be a gate.
+Break something on purpose.**
+
+A check that passes tells you two things at once and does not distinguish them:
+that the thing under test is right, or that the check is inert. A gate written
+against a route that was correct all along has never once discriminated, and
+"it passed" is equally consistent with a comparison of an object against
+itself, a tolerance wide enough to admit anything, and a genuinely clean run.
+
+**So feed every gate a deliberate corruption and confirm it rejects.** Do it at
+the point the gate is written, not later: this is cheap while the harness is
+open and never gets done afterwards. Two corruptions are already documented in
+this repo, are family-independent, and are the right first pair — **the wrong
+layer rule** (an edge-averaged mixture over the same edges, which is a
+different ensemble on the same graph) and **a transposed applier**. Both were
+caught when first tried, at `~15` lines. Phase 0b is where this document asks
+for them.
+
+This is the constructive half of the rule at §C Phase 1b: there, you *reason*
+about which failures an assertion can catch by asking which way each moves the
+two sides; here, you **demonstrate** it. Reasoning tells you a check should be
+able to fire; only firing it tells you the wiring is connected. And it pays
+twice — the corruption run measures the mechanism the check exists for, which
+is how §0.6 item 1's blindness stopped being a claim and became `6.2e-1`
+against `7.8e-16`.
+
+**5. When a rule cannot be obeyed where you are, that is a scope question.
+Record the exemption; never just skip it.**
+
+Most rules in this document are stated flat, and a flat rule meets phases it
+was not written for. §0.6 item 6 says to carry a deviation and reproject it —
+Phase 0 has no reference row and reads no tail, so there is nothing to carry.
+The rule is not being violated there; it does not apply. But the document said
+so nowhere until someone had to decide alone, and the two failure modes around
+that decision are both real: a literal reader builds the deviation gauge two
+phases early, and a hurried one learns that rules here are optional.
+
+**The action is the same either way: write the exemption down where the work
+is, with the reason.** "Phase 0 is exempt from item 6: no reference row, no
+tail" is a sentence in a docstring and it converts a silent skip into a
+reviewable claim. Then say so upward, because a rule that needed an exemption
+is a rule missing its scope, and the fix belongs in this document rather than in
+each reader's judgement. Note which way this cuts: **an exemption you can state
+in one clause is almost certainly real; one you cannot is almost certainly you
+wanting to skip a step.**
+
 ---
 
 ## Phase 0 — before any family work
 
-**Do:** confirm the shared route reproduces the small-`n` exact oracle, on this
-family, in the sector you are working, for all nine notions.
+**Estimate the cost before you run anything** (rule 9, and it is a step here, not
+only a rule). One line of arithmetic: state the size of the object, the number of
+depths, and the sectors, and predict the wall time. The oracle's state is
+`q^{4n}` float64 — `0.5 MB` at `n = 4, q = 2`, but `344 MB` at `n = 4, q = 3` and
+`134 MB` at `n = 6, q = 2` — so its reach is short and reached suddenly. **Split
+by sector before you run, not after**: sectors are independent, and one process
+doing both is the easiest way to turn two passing jobs into one failing one. A
+measured instance: both `n = 6` sectors in one process took `170 s` against the
+`120 s` cap; separately they are `88.6 s` and `116.3 s`. Predict, then run. If
+the prediction exceeds the cap, that is a result — report it rather than starting
+the job. *(`CONVENTIONS.md` §4 assigns this to a `budget.py`. It does not exist
+yet; do the arithmetic by hand and do not wait for it — §0.8 rule 3.)*
 
-**Done when:** the generic route and the definitions-only oracle agree to
-tolerance at small `n`, and the kernel's assert-oracles pass.
+**Do:** confirm the shared route reproduces the small-`n` exact oracle, on this
+family, in the sector you are working, for all nine notions. **Then corrupt the
+route deliberately and confirm the oracle rejects it** — see below; that half is
+not optional and it is where the information is.
+
+**Done when:** the generic route and the definitions-only oracle agree at small
+`n`, **the gate has been shown able to fail**, and the kernel's assert-oracles
+pass.
+
+**The tolerance is not a constant — scale it.** Residuals here accumulate with
+the size of the object, tracking `2^n * eps_mach`: measured `3.0e-15` at `n = 4`
+and `1.9e-14` at `n = 6`, which extrapolates to `~9e-13` at `n = 12`. A fixed
+`1e-12` therefore starts failing around `n = 12` **for reasons that are pure
+accumulation and not a bug**, which is the worst kind of false alarm — it fires
+exactly where you have stopped being able to check by hand. Use a small multiple
+of `shared.notions.row_functional_floor(n) = 2^n * eps_mach`. It is the same
+scale Phase 1.1's floor-and-plateau uses, and quoting one number in two phases is
+the point.
 
 **If it fails:** stop. Everything downstream inherits the error, and per §0.1 a
 kernel bug corrupts all nine notions in a correlated way, so nothing later will
@@ -642,6 +761,44 @@ wanted it, and stop** — the report is the deliverable for that turn. The share
 layer is being built to a destination map (`CONVENTIONS.md` §3), so a module
 named here may simply not have arrived; that is expected, and saying so is how
 it gets prioritised.
+
+### Phase 0b — give the gate teeth; corrupt the route on purpose
+
+**This is the half of Phase 0 that produces information.** The comparison above
+passing tells you the route is right *or* that the gate is inert, and it does not
+distinguish them (§0.8 rule 4). Phase 0 is the only place a correlated
+nine-notion bug is visible, so an unfired gate here is the one place in this
+document where "it passed" is worth least.
+
+**Do:** feed the same comparison two deliberate corruptions and confirm it
+rejects both.
+
+- **The wrong layer rule** — an edge-averaged mixture over the same edges. Same
+  graph, different ensemble: this is the mixture-vs-product distinction, and it
+  is the corruption that a taxonomy mistake would actually produce.
+- **A transposed applier** — §0.6 item 1.
+
+**Done when:** both are rejected, and **you have recorded the margin by which
+each was caught, on the full kernel and on the diagonal alone.** The two columns
+are the point, not decoration.
+
+**Why both columns.** The transposed applier is caught by `6.2e-1` on the full
+kernel and by `7.8e-16` on the diagonal — measured on `perfect_matching` at
+`n = 4`, `q = 2`, `T = 4`. That second number is machine epsilon: **no tolerance
+will ever catch a transposed applier on a diagonal readout**, on any family, at
+any `n`. So the corruption run does not merely confirm the gate works; it
+measures the blindness the gate exists to compensate for, and it converts §0.6
+item 1 from a claim into a number for your family.
+
+**If a corruption is *not* caught:** the gate is inert and everything it has
+certified is uncertified. Treat that exactly as a Phase 0 failure — stop — and
+look first at whether the oracle shares something with the route that it should
+not (§0.1: it may share the moment tensor and the minimal projectors, and
+nothing built on them).
+
+**Cost:** about 15 lines, and family-independent — the corruptions are properties
+of the applier and the layer rule, not of the family. Write it once for the
+shared layer and every family inherits it.
 
 ---
 
@@ -1764,6 +1921,16 @@ of how much:
     module, oracle, reference or family-supplied input a step names does not
     exist, you have no gate rather than a failing gate. Report what was missing
     and stop; do not default it and do not read its absence as a result.
+15. **Break your own gate on purpose** (§0.8 rule 4, Phase 0b). A check never
+    seen to fail has not been shown to be a check. Record the margin it caught
+    by, on the full object and on the diagonal — the second column is where the
+    blindness is.
+16. **Estimate cost before running, and split by sector** (rule 9 as a step, in
+    Phase 0). A prediction over the cap is a result to report, not a job to
+    start.
+17. **A rule you cannot obey where you are needs a written exemption, not a
+    silent skip** (§0.8 rule 5). If you cannot state the exemption in one
+    clause, you are skipping a step rather than scoping a rule.
 
 ---
 

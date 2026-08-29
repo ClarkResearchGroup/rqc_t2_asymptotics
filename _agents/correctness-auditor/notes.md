@@ -331,3 +331,150 @@ needs the physics to be understood — they need the limit to be written down as
 an assert next to the code that assumes it. That is the difference between a
 checklist a reviewer carries and a harness that carries it for them, and it is
 what the C1 brief was asking for.
+
+---
+
+## C5 — the port. A fifth shape, and the one that unifies this pass
+
+*Written 2026-08-29 after reviewing `shared/` and `tests/`. Same discipline as
+C1: general shape first, incident second, and where I validated a check against
+a real instance I say so.*
+
+### The unifying shape of this pass: the check is named for a stronger property than it tests
+
+C1's four classes were all errors **in the object measured against**. This pass
+found three findings that are not that, and they are one shape:
+
+| the check | what it tests | what its name (and docstring) claims |
+|---|---|---|
+| `symmetrise_reversible`'s guard (F16) | the sparsity pattern is symmetric | "reversibility is checked, not assumed" |
+| `assert_haar_reference` (F13) | shape, row-stochasticity, one row | "`H` really is the Haar reference" |
+| `assert_sectors_complete` in `notions.py` (F15) | A4 (conjugation invariance) | that the sector max is a supremum (needs A4 **and** A1) |
+
+Each tests a **necessary** condition and is named for the **sufficient** one.
+That is worse than an absent check, because the name is what the next reader
+uses to decide the property is handled — and in all three cases the name is
+accurate enough that nobody re-reads the body. F13 is the sharpest instance
+available: the function's own docstring lists the C2 stationary-measure
+incident as its reason for existing, and **that incident passes it** (rank 1
+instead of 2, `eps_a` pinned at exactly `2.0` at every depth).
+
+**Standing question to ask of every assert-oracle, next to "what wrong inputs
+does this also accept?":** *is the name of this function a necessary condition
+or a sufficient one, and which did I just verify?* Where they differ, either
+strengthen the check or rename it. A name is a licence.
+
+### A fifth shape — the check whose clauses are identities on the route that calls it
+
+**Shape.** A guard is written from the right physical intuition, and then the
+reconstruction route that calls it makes each clause **true by construction**,
+so the guard cannot fail on any input at all.
+
+**The instance, and it is my own proposal coming back (F17).** I proposed for
+Class 2 that a row reconstructed out of the symmetrised gauge be checked for
+(1) non-negativity and (2) summing to 1, with (3) an induced-floor check on the
+entry actually read. (1) and (2) landed; (3) was omitted as "needs family
+data". But the natural reconstruction of `pi` from the symmetrised gauge is
+`u^2` for the top eigenvector `u` of `S`, and:
+
+- `u^2 >= 0` **by construction** — clause (1) can never fire;
+- `eigh` returns `u` `l2`-normalised, so `sum(u^2) = 1` **by construction** —
+  clause (2) can never fire.
+
+Measured on a surrogate shell chain at `N = 400`: the reconstructed amplitude
+at the extreme label is wrong by `3.4e17`, 172 of 401 states are wrong by more
+than 1%, and the guard passes. Of the three clauses, the two that landed are
+the two that cannot bind, and the one dropped is the one that works.
+
+**Standing check for this shape:** before trusting a guard, **write down the
+input the calling route actually produces and ask whether each clause is an
+identity on it.** Cheaper version: a guard that has never been seen to fire is
+not evidence of correctness — construct the failure and watch it fire, or mark
+the guard unvalidated in the same commit that adds it.
+
+### Class 2 is now validated, and it did not need the family data
+
+Recorded because my C1 notes say the opposite. Class 2 was marked *unvalidated,
+blocked on the PM lumped shell chain*. It is not blocked: a **reversible
+birth--death chain** with `pi_h ~ C(N,h) r^{N-h}` reproduces the phenomenon at
+`N = 60..400` with no family data at all, and yields a gate that needs no
+remembered ceiling:
+
+```
+rel_bound(u, i) = 2*eps_mach*norm(u)/abs(u[i])
+```
+
+which tracked the true relative error to within a factor `2--5` at `N = 60`,
+`200` and `300`. Two corrections to what I wrote in C1:
+
+- **The failure is in the *spectral* route, not in the gauge.** Propagating a
+  row `K^T(b, .)` through the same symmetrised gauge is accurate to `5.6e-17`
+  at every size tested, at a bulk `b` and at the extreme `b = 0`. Only the
+  eigenvector route reads entries `O(N)` nats below the vector's own norm, and
+  that is the whole disease. "The symmetrised gauge is dangerous past `N ~ 200`"
+  is too broad and mis-locates the risk.
+- **`N ~ 200` is a property of the readout, not of the size.** Degradation is
+  smooth and predicted entirely by `sqrt(pi_a)` against `eps*||u||`; which `N`
+  it bites at depends on which entry you read.
+
+**And a gate is not an estimate.** The same bound reports `7.4` at `N = 400`
+where the truth is `3.4e17` — because it divides by a `u_i` that is itself
+noise. As a *refusal* that is harmless (anything above tolerance means refuse);
+as an *error bar* it is catastrophically wrong. Record which of the two any
+bound is, always.
+
+### A counterexample can be structurally incapable of failing
+
+Methodological, and it cost me a whole run. To show `symmetrise_reversible`
+accepts a non-reversible chain I first built a non-reversible **birth--death**
+chain — and got no spectral discrepancy, because any tridiagonal `K` with
+`K[i,i+1]K[i+1,i] > 0` is diagonally similar to `sqrt(K.K^T)` **whether or not
+it is reversible**. The property I wanted to violate was automatic in the
+structure I chose. The counterexample needed a cycle of length `>= 3`; a 4-state
+chain with a cyclic bias shows it immediately (`eig K = {1, -0.6, +-0.4i}`
+against `eig S = {0.893, -0.493, 0, 0}`).
+
+**Standing check:** after building a counterexample, verify it actually violates
+the hypothesis — and verify the *conclusion* can differ in the structure chosen.
+A counterexample that passes is ambiguous between "the claim is true" and "this
+object could never have refuted it".
+
+### The same lemma at opposite parity in two families
+
+`A1''` is proved for brickwork at **odd** depth only. The witness ensemble gets
+`A1''` for free at **even** depth only. Both are the same lemma — the depth-`T`
+word is a mirror-square — with a period-2 alternating word in one case and a
+period-1 i.i.d. word in the other, and the two parities come out **opposite**.
+Anyone carrying "A1'' holds at odd depth" off the brickwork row onto an i.i.d.
+family gets exactly the wrong half of the depths, and every check they run at
+those depths will pass.
+
+This is item 4 of the seeded list ("same graph, therefore same object") in a new
+disguise: *same lemma, therefore same conclusion*. The lemma is shared; the
+parity is not.
+
+### A false alarm is a failure mode too (C7)
+
+`test_declared_but_unimplemented_raises_its_own_error` pinned its property on
+`perfect_matching` — the one family the registry's own docstring names as the
+first to be activated. It went red the moment the project made progress. The
+behaviour was right and the assertion was right; the **fixture** was the thing
+most likely to change.
+
+Not a wrong number, so not one of the four classes — but the same underlying
+question, *what is this check actually pinned to?*, and the cost is real: a
+suite that cries wolf when the project advances is a suite people learn to
+ignore. Fixed by deriving the fixture from the registry and asserting loudly if
+the derived set is ever empty, so it can neither false-alarm nor go vacuously
+green.
+
+### One thing that went right and is worth repeating
+
+The independent kernel construction is now `tests/test_independent_kernel.py`
+rather than a scratchpad. Its value is entirely that it **shares nothing** —
+no Weingarten, no closed form, no Haar reference, no `K^T = (K)^T`
+factorisation. Two consequences worth remembering next time someone proposes a
+tidy-up: comparing it at **depth 2** is what tests A5, and its F3 regression is
+pinned with *both* kernels built independently, so it survives `apply_layer`
+being rewritten. Any refactor that lets it import a helper from `shared/`
+destroys the only property it has.

@@ -478,3 +478,102 @@ through a sentence. Also fixed a stale pointer (`PATTERN.md` §3, Phase 2 step 1
   the two conditions are the same condition, I have just told people not to
   quote the notion in a range where it is fine. Cheap to correct once measured,
   and wrong in the safe direction, which is why I took it.
+
+---
+
+## 2026-08-29 — Task P7–P11, and the merge decision
+
+### The merge: I asked the wrong question, and the answer is a map, not a merge
+
+I raised "four cross-cutting locations, a fifth means merge them". Having looked
+properly, **it was never four locations of one kind.** It is:
+
+- **§0.6** — six conventions: get these wrong and **the number is wrong**.
+- **§0.8** — now five: get these wrong and **a right number is used wrongly**.
+- **§A–D head** — a lookup table of per-step assumptions. A reference, not a rule.
+- **end of document** — a numbered recap. An index, not a location.
+
+Two of those carry content and they divide on a real seam — *wrong number* vs
+*right number, wrong use*. §0.8's failures are exactly the ones no `If it fails:`
+branch can catch, **because in every one of them the step succeeded**. That is
+worth keeping apart from §0.6, not merging into it.
+
+So the reader's actual problem was never "four places to search" — it was **not
+knowing which to open**. That is a map problem. Added a four-row table at the head
+of §0 saying what is in each and when you want it, retitled §0.6/§0.8 so their
+titles state the distinction rather than gesturing at it ("Right number, wrong
+use" against "silently produce wrong numbers"), and left the structure alone.
+
+**The decisive argument against restructuring was concrete, not aesthetic.**
+§0.6's items are cited *by number* — not only throughout PATTERN, but now from
+`dense.py`'s docstring, `working_notes.md` and `reference/phase0.json`, all
+landed. Renumbering would silently invalidate references in committed code and
+in a reference file, while the Implementer is working against the text. A
+restructure whose cost falls on someone else's committed work, to fix a problem
+a table solves, is not a trade I would make.
+
+Recording the shape of my own error: I proposed a merge because I had *made* a
+new section and felt the cost of it. The felt cost was mine (I had to decide
+where things go); the reader's cost was different (knowing where to look). I
+generalised from the author's discomfort to the reader's, and they are not the
+same discomfort.
+
+### P7–P11
+
+**P7 — the gate must be shown able to fail.** Took it as both a §0.8 rule (4) and
+a concrete `Phase 0b` step, because it is genuinely both: the general form
+applies to every check in the document, and Phase 0 is where it is most
+load-bearing and where the corruptions exist. Wrote it to require **both**
+columns of the margin — full kernel and diagonal — because that is what turns the
+run from a pass/fail into a measurement. Iggy's transposed-applier row
+(`6.2e-1` vs `7.8e-16`) is now in §0.6 item 1 as the measurement of a claim that
+had been unquantified since I wrote it.
+
+The pairing I like: §C Phase 1b now says *reason* about what a one-sided
+assertion can catch (which way does each failure move the two sides), and §0.8
+rule 4 says *then demonstrate it*. Reasoning tells you a check should fire; only
+firing it tells you the wiring is connected. Those two arrived from opposite
+directions — a theory dispute and an Implementer's initiative — and they are the
+same rule in its two halves.
+
+**P8 — one sentence, and the sentence he praised needed the other half.** §0.1's
+exclusion list was good *because* it was specific; the fix is to be equally
+specific about the positive side (may share the moment tensor, sector
+superoperator, minimal projectors; must share nothing built on them). Also wrote
+down *why* "the factorisation" is the load-bearing exclusion — it forces a full
+two-replica propagation, which is what makes a depth-2 comparison a real test of
+Markovianity — since that was the item that did the work and nothing said so.
+
+**P9 — tolerance.** Stated as a multiple of `row_functional_floor(n)` with the
+`3.0e-15 / 1.9e-14 / ~9e-13` numbers, and named the failure mode precisely: a
+fixed `1e-12` starts firing around `n = 12` for pure accumulation reasons, which
+is the worst kind of false alarm because it arrives exactly where hand-checking
+stops being possible.
+
+**P10 — scope clause on §0.6 item 6, plus §0.8 rule 5.** The clause is one
+sentence. The general rule is worth more: three of this batch's findings were the
+same shape — a claim stated without its conditions (finding 1 by *placement*,
+finding 8 by *mood*, P10 by *scope*). Wrote rule 5 reader-facing rather than
+author-facing, since readers outnumber authors: when a rule cannot be obeyed,
+write the exemption down where the work is, then report it upward. With the test
+I think is the useful part — **an exemption you can state in one clause is
+almost certainly real; one you cannot is almost certainly you wanting to skip a
+step.**
+
+**P11 — cost as a step, not only a rule.** Put it at the top of Phase 0 with the
+oracle's `q^{4n}` reach numbers, the split-by-sector instruction, and the 170s /
+88.6s+116.3s measurement. Named `budget.py` as not existing and told the reader
+to do the arithmetic by hand rather than wait — which is §0.8 rule 3 applied to
+itself, and worth doing explicitly so the rule has a worked instance in the
+document.
+
+### Least sure about
+- §0.8 is now five rules and the longest thing in §0 that is not physics. Rules
+  4 and 5 both earned their place, but the section has grown from three to five
+  in one sitting and I have no evidence about the rate. If it reaches seven,
+  that is a signal the document's *steps* are underspecified and the rules are
+  absorbing the slack — worth checking then rather than trimming now.
+- I have not tested whether the §0 map actually helps. It is one more thing to
+  read before the facts sheet, which is the cost; the benefit is hypothetical
+  until someone uses it. First Implementer to work a cell should be asked
+  whether they read it and whether it sent them anywhere.

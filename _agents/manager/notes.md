@@ -121,3 +121,27 @@ recorded against himself earlier, and that he noticed it this time.
 
 The cost is real and he named it: the conjunction may be over-conservative. But
 it is wrong in the safe direction and cheap to correct once measured.
+
+
+## Two agents converged on one principle, independently, within the hour
+
+The Implementer, having gated Phase 0 first try, corrupted the input on purpose
+to see the gate fire:
+
+> "A gate never shown to fail is worth what no gate is worth."
+
+The Auditor, finding that a guard he had himself proposed could not fire because
+both its clauses are identities on the route that calls it:
+
+> "A guard that has never been seen to fire is not evidence; construct the
+> failure and watch it fire, or mark it unvalidated in the same commit that adds
+> it."
+
+Same principle, reached from opposite directions — one from a gate that passed,
+one from a guard that could not fail. Neither had seen the other's work. When
+two agents working different problems land on the same rule, it is worth
+promoting to a convention rather than leaving in two notes files, which is why
+it is now in `CONVENTIONS.md`.
+
+The Auditor's version is the more operational: **the same commit that adds a
+guard either demonstrates it firing or marks it unvalidated.**

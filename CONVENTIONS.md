@@ -385,7 +385,18 @@ family: a transposed applier moves the kernel by **0.62** and the diagonal by
 **7.8e-16**. The claim that it is invisible to every diagonal readout is now a
 number in a reference file rather than a warning in prose.
 
-**Every gate should carry a stage that verifies it rejects a known-bad input.**
+**Every gate should carry a stage that verifies it rejects a known-bad input**,
+and the same commit that adds a guard either demonstrates it firing or marks it
+unvalidated. Two agents reached this independently within an hour — one from a
+gate that passed first try, one from a guard that turned out incapable of
+failing because both its clauses were identities on the route that called it.
+
+**Name a check for what it verifies.** The recurring defect found in this
+codebase's own oracles: each verified a *necessary* condition and was named for
+the *sufficient* one. The question to ask of any assert function — *is its name
+a necessary condition or a sufficient one, and which does the body check?* Where
+they differ, strengthen the body or rename the function. The name is what stops
+the next reader re-checking the body.
 This matters most exactly where a gate matters most — Phase 0 is the only place
 a correlated nine-notion bug is visible, and a gate that has never been seen to
 fire has not been shown to be a gate.

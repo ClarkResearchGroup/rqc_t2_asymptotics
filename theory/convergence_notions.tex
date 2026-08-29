@@ -226,7 +226,8 @@ are cheap once the relative one is computed.
 \section{Relations between the notions}
 
 Relations that hold for any locally invariant ensemble are given first; those
-needing an architecture assumption are marked and cross-referenced to \S4.
+needing an architecture assumption are marked and cross-referenced to
+\texttt{convergence\_reductions.tex} \S3, where the assumptions live.
 
 \subsection{Any locally invariant ensemble}
 
@@ -255,10 +256,19 @@ $\varepsilon_r=\max_{\vec b,\vec a}|\cK(\vec b,\vec a)/\cK_{\rm Haar}(\vec b,\ve
 \end{proposition}
 
 \noindent\textbf{The collapse to $\vec a=\vec b$ is conditional} --- it needs
-assumption A1$''$ (PSD vectorization), \S4. It holds always in the same-sign
-sector; in the mixed sector it can fail, and there is a locally invariant
-non-PCG ensemble where the off-diagonal beats the diagonal by $5.7\times$ at
-$T=1$. \textbf{Never assume it in the mixed sector.}
+assumption A1$''$ (PSD vectorization) of
+\texttt{convergence\_reductions.tex} \S3, together with A7 (the ergodic-class
+split) for the ratio to have a denominator. Under those two it is proved:
+\texttt{approximations.tex} Prop.~\texttt{prop:collapse}.
+
+\textbf{A1$''$ is sufficient, not known to be necessary, and the two sectors
+behave differently where it fails.} In the same-sign sector the collapse is
+\emph{observed} to survive A1$''$'s failure on one constructed non-PCG witness
+(odd depths, indefinite $\Delta$) --- observed, not proved, and cited as
+\texttt{convergence\_reductions.tex} Remark~\texttt{rem:collapse\_nonnec} rather
+than as a theorem. In the mixed sector it genuinely fails on that same
+ensemble, with the off-diagonal beating the diagonal by $5.7\times$ at $T=1$.
+\textbf{Never assume it in the mixed sector.}
 
 \begin{proposition}[measurable $=$ additive, at $k=2$ only]\label{prop:meas}
 For an ensemble invariant under independent single-site Haar unitaries on both

@@ -241,13 +241,13 @@ $(2,0)$ rather than a third sector. \emph{(e)} Free.
 uses for brickwork in \texttt{app:psd\_circuits}, and it is why the same
 odd-depth restriction keeps reappearing.
 
-\begin{lemma}[palindromic layer words]\label{lem:palindrome}
+\begin{lemma}[mirror-square layer words]\label{lem:palindrome}
 Let the depth-$T$ ensemble be a word of independent layers $L_T,\dots,L_1$ with
 moment operators $\Lambda_i$, so $W=\Lambda_T\cdots\Lambda_1$. Suppose each
-$\Lambda_i$ is self-adjoint and positive semidefinite in the relevant inner
-product, and each layer is transposition-invariant in distribution (automatic
-for a layer of independent Haar gates). Suppose the word is a
-\textbf{palindrome}, in either of two senses:
+$\Lambda_i$ is \textbf{self-adjoint} in the relevant inner product --- no
+positivity is assumed --- and each layer is transposition-invariant in
+distribution (automatic for a layer of independent Haar gates). Suppose the word
+is a \textbf{palindrome}, in either of two senses:
 \begin{itemize}
   \item[(P$_\Lambda$)] $\Lambda_i=\Lambda_{T+1-i}$ as operators --- the weaker
         hypothesis, at the level of \emph{second moments};
@@ -258,13 +258,46 @@ Then at that depth:
 \begin{enumerate}
   \item $W$ is self-adjoint, hence the depth-$T$ label kernel is reversible
         (assumption A6, \S\ref{sec:a6});
-  \item $W\succeq0$, which applied to $\operatorname{vec}\Phi$ is
+  \item \textbf{if $T$ is even}, $W=X^\dagger X\succeq0$ with
+        $X=\Lambda_{T/2}\cdots\Lambda_1$ --- a \textbf{mirror square}, and
+        \textbf{positivity of the individual layers is not needed};
+        \textbf{if $T$ is odd}, $W=X^\dagger\Lambda_{\rm mid}X$ with
+        $X=\Lambda_{(T-1)/2}\cdots\Lambda_1$, so $W\succeq0$ \emph{iff}
+        $\Lambda_{\rm mid}\succeq0$ on $\operatorname{range}X$ --- for which
+        $\Lambda_{\rm mid}\succeq0$ suffices, and is also necessary when $X$ is
+        invertible. Applied to $\operatorname{vec}\Delta$ this is
         \textbf{A1$''$};
   \item the reversed architecture has the same distribution, which is
         \textbf{A1}.
 \end{enumerate}
 \textbf{Parts (1) and (2) need only (P$_\Lambda$); part (3) needs (P$_L$).}
 \end{lemma}
+
+\noindent\emph{Proof.} $W^\dagger=\Lambda_1^\dagger\cdots\Lambda_T^\dagger
+=\Lambda_1\cdots\Lambda_T$, which is the reversed word, which the palindrome
+hypothesis identifies with $W$: that is (1). For (2), the palindrome hypothesis
+and self-adjointness give $\Lambda_T\cdots\Lambda_{T/2+1}
+=\Lambda_1\cdots\Lambda_{T/2}=X^\dagger$ at even $T$, and the same at odd $T$
+with the middle letter left over; $X^\dagger\Lambda_{\rm mid}X\succeq0$ iff
+$\langle\Lambda_{\rm mid}Xv,Xv\rangle\ge0$ for all $v$, which is
+$\Lambda_{\rm mid}\succeq0$ on $\operatorname{range}X$. Both use only
+(P$_\Lambda$). For (3), $U=g_T\cdots g_1$ has
+$U^{\mathsf T}=g_1^{\mathsf T}\cdots g_T^{\mathsf T}$; each factor is
+distributed as $g_i$ by transposition invariance and the factors are
+independent, so $U^{\mathsf T}$ is distributed as the reversed word
+$L_1\cdots L_T$, which (P$_L$) identifies with $U$. $\square$
+
+\begin{remark}[what changed, and why it widens the lemma]\label{rem:mirror}
+This lemma previously assumed \textbf{every $\Lambda_i$ PSD} and concluded
+$W\succeq0$ at every palindromic depth. That hypothesis is too strong at even
+depth and hides where the parity comes from. An even-length palindrome is a
+mirror square outright: \emph{Hermitian layers suffice, indefinite ones
+included}. Only the odd-length case needs positivity, and then only of the
+\emph{middle} letter. Raised by the Auditor (T14, C5 stage 1), whose measured
+witness is an ensemble with a Hermitian but \textbf{indefinite} one-layer
+$\Delta$ --- outside the old hypothesis, inside the new one at even depth, and
+genuinely non-PSD at odd depth.
+\end{remark}
 
 \begin{remark}[why the two hypotheses have to be separated]\label{rem:palhyp}
 A moment operator is a deterministic object and two different layer ensembles
@@ -284,17 +317,6 @@ operator alone, which is how an exchangeable family arrives at the shared seam
 hypothesis therefore \emph{widens} the lemma rather than restricting it.
 \end{remark}
 
-\noindent\emph{Proof.} $W^\dagger=\Lambda_1^\dagger\cdots\Lambda_T^\dagger
-=\Lambda_1\cdots\Lambda_T$, which is the reversed word, which the palindrome
-hypothesis identifies with $W$: that is (1). For (2), put
-$X=\Lambda_{\lfloor T/2\rfloor}\cdots\Lambda_1$; then $W=X^\dagger X$ at even
-$T$ and $W=X^\dagger\Lambda_{\rm mid}X=Y^\dagger Y\succeq0$ at odd $T$, with
-$Y=\Lambda_{\rm mid}^{1/2}X$. Both use only (P$_\Lambda$). For (3), $U=g_T\cdots
-g_1$ has $U^{\mathsf T}=g_1^{\mathsf T}\cdots g_T^{\mathsf T}$; each factor is
-distributed as $g_i$ by transposition invariance and the factors are
-independent, so $U^{\mathsf T}$ is distributed as the reversed word
-$L_1\cdots L_T$, which (P$_L$) identifies with $U$. $\square$
-
 \begin{remark}[correlated layers: condition first]
 The lemma is stated for a word of \emph{layer} moment operators, which presumes
 the layers independent. Where they are not, the same argument runs after
@@ -305,16 +327,220 @@ one another. So PB is not an exception to the mechanism; it is the mechanism
 applied conditionally.
 \end{remark}
 
-\paragraph{What it buys.}
+\subsubsection*{Which depths are palindromic: derive it, do not remember it}
+\label{sec:parity}
+
+%% T14. THIS is the subsection that stops the parity trap. Both families'
+%% "odd/even depth" rows are corollaries of one criterion, and the criterion
+%% is cheap to re-derive. Anyone who memorises a parity will eventually
+%% attach it to the wrong family -- it has already been attached to the
+%% wrong one once.
+
+\begin{lemma}[periodic words]\label{lem:period}
+Let the layer word be periodic with period $p$ --- $\Lambda_i$ depends only on
+$i\bmod p$ --- with the $p$ letters of the period pairwise distinct. Then the
+depth-$T$ word is a palindrome
+\[
+\iff\; 2i\equiv T+1\ (\mathrm{mod}\ p)\ \text{for every }i
+\;\iff\; p\mid 2\ \text{ and }\ T+1\equiv0\ (\mathrm{mod}\ p).
+\]
+So: $p=1$ --- \textbf{every} depth; $p=2$ --- \textbf{odd} depths only;
+$p\ge3$ --- \textbf{no} depth.
+\end{lemma}
+
+\noindent\emph{Proof.} Palindromy is $\Lambda_i=\Lambda_{T+1-i}$ for all $i$,
+which for distinct letters says $i\equiv T+1-i\pmod p$. Requiring it for all $i$
+forces $2\equiv0\pmod p$, i.e.\ $p\in\{1,2\}$, and then the residue condition is
+$T+1\equiv0\pmod p$. $\square$
+
+\noindent (For $p\ge3$ the criterion is not vacuous, only the periodic
+\emph{shape} is: a word whose period is itself a palindrome in the right
+rotation --- $\dots ABA\,ABA\dots$ --- can be palindromic at some depths. The
+criterion to apply is always ``is the length-$T$ word equal to its reverse'',
+which is one line of code and is what a new architecture should be asked, rather
+than which parity somebody else's family got.)
+
+\paragraph{The two instantiations --- and their parities are opposite.}
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+layer word & $p$ & palindromic depths & A1$''$ free at \\
+\midrule
+i.i.d.\ (one layer law)      & $1$ & \textbf{all} $T$ & \textbf{even} $T$ always;
+                                                       odd $T$ iff $\Lambda_1\succeq0$ \\
+brickwork (two pairings)     & $2$ & \textbf{odd} $T$ & \textbf{odd} $T$
+                                                       ($\Lambda_{\rm mid}$ is a layer, PSD for Haar gates) \\
+period $p\ge3$, distinct     & $p$ & none & no depth, by this route \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Read the mechanism, not the column.} The two rows get opposite parities
+because they answer \emph{different clauses} of
+Lemma~\ref{lem:palindrome}(2):
 \begin{itemize}
-  \item \textbf{For i.i.d.\ layers the word is a palindrome at every depth},
-        which is why A1, A1$''$ and A6 all come free there. \S3's ``free when
-        layers are i.i.d.'' is exactly this.
-  \item \textbf{For an alternating (brickwork) word the palindrome condition is
-        exactly odd depth} --- $L_EL_OL_E\cdots L_E$ reverses to itself,
-        $L_EL_O\cdots L_O$ does not. So Belkin's odd-depth restriction on
-        A1$''$ is not a peculiarity of that proof; it is forced, and it should
-        be expected to carry the other two properties with it.
+  \item \emph{i.i.d.} Every depth is palindromic, so the question is never
+        ``is it a palindrome'' but ``does the odd case's leftover middle letter
+        need to be PSD''. Even depth is a mirror square with no leftover, so it
+        is free; odd depth is exactly the positivity of $\Lambda_1$.
+  \item \emph{Brickwork.} Only odd depths are palindromic at all, and at those
+        depths the leftover middle letter is a genuine layer, which for Haar
+        gates is PSD. Even depths fail the \emph{first} test, not the second:
+        the word is not its own reverse, so $W$ is not even self-adjoint, and
+        A1$''$ fails for want of Hermiticity before positivity is reached.
+\end{itemize}
+
+\textbf{This is a live trap.} ``A1$''$ holds at odd depth'' is true of
+brickwork and is \emph{exactly backwards} for an i.i.d.\ family with an
+indefinite $\Delta_1$, where odd depth is the failing half. Anyone carrying the
+brickwork row across gets the wrong half of the depths, and the failure is
+silent: the diagonal collapse it licenses is a \emph{lower} bound when
+unlicensed, so the number that comes out is plausible and small.
+\textbf{Re-derive from Lemma~\ref{lem:period}; the derivation is two lines.}
+
+\begin{proposition}[i.i.d.\ layers: A1$''$ at every even depth, and an iff at
+odd depth]\label{prop:iidparity}
+\textbf{[DERIVED]} Let the layers be i.i.d.\ (\textbf{A2}) with one-layer
+moment operator $\Lambda$ and $\Delta=\Lambda-\Phi_{\rm Haar}$, and suppose
+$\Delta$ is self-adjoint. Then
+\begin{equation}\label{eq:deltapower}
+\Delta_T\;=\;\Phi_\cE^{T}-\Phi_{\rm Haar}\;=\;\Delta^{\,T}\qquad(T\ge1),
+\end{equation}
+and consequently
+\begin{enumerate}
+  \item A1$''$ holds at \textbf{every even} $T$, unconditionally;
+  \item the following are equivalent: A1$''$ holds at \emph{some} odd $T$;
+        A1$''$ holds at \emph{every} $T$; $\Delta\succeq0$.
+\end{enumerate}
+\end{proposition}
+
+\noindent\emph{Proof.} \eqref{eq:deltapower} is Haar absorption:
+$\Phi_{\rm Haar}\Phi_\cE=\Phi_\cE\Phi_{\rm Haar}=\Phi_{\rm Haar}
+=\Phi_{\rm Haar}^2$ --- true for \emph{any} ensemble, since composing anything
+with a Haar twirl gives the Haar twirl --- so the binomial expansion of
+$(\Phi_\cE-\Phi_{\rm Haar})^{T}$ collapses to
+$\Phi_\cE^{T}+\big((1-1)^{T}-1\big)\Phi_{\rm Haar}$. Then for self-adjoint
+$\Delta$ with eigenvalues $\mu$: $\Delta^{T}$ has eigenvalues $\mu^{T}$, which
+are $\ge0$ for all $\mu$ when $T$ is even, and $\ge0$ for some odd $T$ only if
+every $\mu\ge0$. $\square$
+
+\noindent\textbf{Measured, not only derived} (Auditor, T14, $40$ seeds on the
+constructed non-PCG witness): $\Delta_T=\Delta^{T}$ to $1.2\times10^{-16}$,
+$\Delta$ Hermitian to $10^{-17}$, $\lambda_{\min}$ of the symmetric part
+$\approx-3\times10^{-15}$ at even $T$ and genuinely negative
+($-1.6\times10^{-2}$ to $-5.5\times10^{-1}$) at every odd $T$ --- the
+``$\ge0$ for some odd $T$'' half of (2) failing exactly as stated.
+
+\begin{proposition}[a layer of Haar gates is PSD, so most of our taxonomy never
+sees the parity]\label{prop:haarlayerpsd}
+\textbf{[DERIVED]} Let one layer be a mixture over gate sets of tensor products
+of independent Haar gates on disjoint supports (every family in
+\texttt{families/} is of this form). Then $\Lambda\succeq0$ and
+$\Delta=\Lambda-\Phi_{\rm Haar}\succeq0$.
+\end{proposition}
+
+\noindent\emph{Proof.} A single Haar gate's moment operator is the orthogonal
+projector onto that gate's commutant --- self-adjoint and idempotent, hence
+PSD. Tensoring with the identity on untouched sites preserves that; a product
+over \emph{disjoint} supports is a product of \emph{commuting} PSD projectors,
+hence PSD; a mixture over gate sets is a convex combination, hence PSD. For
+$\Delta$: $\Phi_{\rm Haar}$ is the orthogonal projector onto the global
+commutant and commutes with $\Lambda$ by absorption, so
+$\Delta=\Lambda(I-\Phi_{\rm Haar})\succeq0$. \textbf{[VERIFIED]} on one edge at
+$q=2$, both sectors, from the Weingarten moment tensor and independently of the
+project's closed forms: $\Lambda=\Lambda^{\mathsf T}$ to $0$,
+$\Lambda^2=\Lambda$ to $2\times10^{-16}$, $\operatorname{tr}\Lambda=2$ (a
+rank-$2$ orthogonal projector). $\square$
+
+\textbf{What this costs the parity discussion, which is most of it.} For every
+family in \texttt{families/} that satisfies A2, $\Delta\succeq0$ and
+Proposition~\ref{prop:iidparity}(2) gives A1$''$ at \emph{all} depths --- the
+even/odd distinction never arises. The parity clause bites in exactly two
+places: \textbf{brickwork}, which fails A2 and so is governed by
+Lemma~\ref{lem:period} with $p=2$; and \textbf{ensembles handed to us as a
+moment operator} rather than as a gate rule --- constructed witnesses, and the
+exchangeable seam of \texttt{approximations.tex} --- where nothing forces
+$\Delta\succeq0$ and the even-depth clause is the only thing available.
+\textbf{So the trap is not academic and it is not brickwork's:} it fires on the
+non-gate-rule ensembles, which are precisely the ones nobody has a family folder
+for.
+
+\subsubsection*{A1$''$ is a statement about the label kernel}
+\label{sec:a1ppkernel}
+
+%% T14. DERIVED HERE. This is the result that makes A1'' checkable at 2^n
+%% instead of q^{2n}, and it is what ties A1'' to A6 and A7 rather than
+%% leaving three assumptions that "happen to fail together".
+
+\begin{proposition}[kernel form of A1$''$]\label{prop:a1ppkernel}
+\textbf{[DERIVED]} Assume \textbf{A5} ($\Phi=L\circ\Phi\circ L$ for the
+per-site local twirl $L$, so the moment operator is supported on the local
+commutant) and \textbf{A3}. Write $D=\operatorname{diag}(\operatorname{Tr}
+\Pi_{\vec a})$ and let $\cK_\Delta=\cK^{T}-\cK_{\rm Haar}$ be the sector's
+deviation kernel. Then, in the orthonormal commutant basis
+$e_{\vec a}=\operatorname{vec}(\Pi_{\vec a})/\sqrt{\operatorname{Tr}\Pi_{\vec a}}$,
+\begin{equation}\label{eq:vecgauge}
+\operatorname{vec}(\Delta)\big|_{\rm block}
+\;=\;D^{-1/2}\,\cK_\Delta^{\mathsf T}\,D^{1/2}
+\;=\;\big(D^{1/2}\cK_\Delta D^{-1/2}\big)^{\mathsf T},
+\end{equation}
+and $\operatorname{vec}(\Delta)$ vanishes off that block. Hence
+\[
+\textbf{A1}''\quad\Longleftrightarrow\quad
+\text{$S_\Delta=D^{1/2}\cK_\Delta D^{-1/2}$ is symmetric \emph{and} PSD}
+\quad\Longleftrightarrow\quad
+\textbf{A6 in the $\operatorname{Tr}\Pi$ gauge, plus a non-negative kernel
+spectrum.}
+\]
+\end{proposition}
+
+\noindent\emph{Proof.} The $\Pi_{\vec a}$ are mutually orthogonal in
+Hilbert--Schmidt with $\langle\Pi_{\vec a},\Pi_{\vec a}\rangle
+=\operatorname{Tr}\Pi_{\vec a}$ (they are projectors), so the $e_{\vec a}$ are
+orthonormal and span the local commutant, which by A5 carries all of $\Phi$.
+The matrix of $\Phi$ in that basis is
+$M(\vec a,\vec b)=\langle e_{\vec a},\Phi e_{\vec b}\rangle
+=\operatorname{Tr}[\Pi_{\vec a}\Phi(\Pi_{\vec b})]/
+\sqrt{\operatorname{Tr}\Pi_{\vec a}\operatorname{Tr}\Pi_{\vec b}}
+=\cK(\vec b,\vec a)\sqrt{\operatorname{Tr}\Pi_{\vec b}/
+\operatorname{Tr}\Pi_{\vec a}}$ by the definition of $\cK$
+(\texttt{convergence\_notions.tex} \S1), which is
+\eqref{eq:vecgauge}; the kernel map is linear, so the same holds for $\Delta$
+and $\cK_\Delta$. A Hermitian operator vanishing off a block is PSD iff the
+block is. Finally $M=M^{\mathsf T}$ is $D\cK_\Delta=\cK_\Delta^{\mathsf T}D$,
+which is detailed balance in the weights $\operatorname{Tr}\Pi$, i.e.\ A6.
+$\square$
+
+\noindent\textbf{[VERIFIED]} at $q=2$ on one edge, both sectors, stdlib, $\sim1$\,s
+(\texttt{scratchpad/a1pp.py}): the commutant basis is orthonormal to
+$7\times10^{-16}$; $\Phi e_{\vec b}$ lies in its span to $8\times10^{-17}$;
+the kernel recovered from $\Phi$ matches the project's closed form to
+$4\times10^{-16}$; and \eqref{eq:vecgauge} holds to $6\times10^{-16}$.
+Independent of \texttt{shared/kernels.py} --- the moment tensor is rebuilt from
+Weingarten in the script.
+
+\textbf{Three things this buys.}
+\begin{itemize}
+  \item \textbf{A1$''$ $\Rightarrow$ A6.} Not two assumptions that happen to
+        fail together for brickwork at even depth: one implies the other, so
+        A6's ``the same restriction as A1$''$, from the same cause''
+        (\S\ref{sec:a6}) is now an implication with a proof. The converse is
+        false --- A6 plus a negative eigenvalue is exactly the odd-depth
+        indefinite case of Proposition~\ref{prop:iidparity}.
+  \item \textbf{A1$''$ is checkable at $2^n$, not $q^{2n}$.} Symmetrise the
+        deviation kernel in the $\operatorname{Tr}\Pi$ gauge and look at the
+        spectrum: $(2^n)^2$ entries rather than $(q^{2n})^2$. The gauge is the
+        one \texttt{numerics.tex} \S2 already describes, and
+        \texttt{shared/numerics.py:symmetrise\_reversible} already builds it.
+        \emph{Its condition number is $e^{\Theta(n)}$}, so this is a check to
+        run at small $n$ and a proof to want at large $n$ ---
+        \texttt{numerics.tex} \S2's gauge/conditioning bound applies verbatim.
+  \item \textbf{It says which gauge.} $D$ is $\operatorname{Tr}\Pi$, sector-wide
+        and unnormalised, \emph{not} a stationary measure. The two differ by
+        one scalar per ergodic class, which is harmless here only because the
+        classes are closed (A7) --- one more place where naming the measure is
+        the whole content.
 \end{itemize}
 
 \subsection{A1 at even brickwork depth: settled, and what it costs}
@@ -582,6 +808,47 @@ diagonal route under-reports. Licensed by \textbf{A1$''$} plus the parity split
 parity split is what lets that be applied to a \emph{ratio} rather than to an
 element.
 
+\textbf{There is now a proof of that licence, not only an inheritance.}
+\texttt{approximations.tex} Prop.~\texttt{prop:collapse}: inside one ergodic
+class the ratio is $\sum_{i\ge1}\lambda_i^{T}u_i(\vec a)u_i(\vec b)$, and when
+the $\lambda_i$ are non-negative that is a Gram matrix, so Cauchy--Schwarz puts
+the max on the diagonal. Two things to carry from it. \emph{First}, its
+apparent extra hypothesis A6 is not extra: A1$''\Rightarrow$A6
+(Prop.~\ref{prop:a1ppkernel}), so the licence really is A1$''$ plus A7 --- and
+``the parity split'' in the sentence above \emph{is} A7. \emph{Second}, the
+mixed sector's absorbing row has Haar reference $\delta_{\vec b}$, not a
+stationary measure, so it is excluded from that argument and contributes $0$ to
+the pair max; handle it separately rather than feeding it to the expansion.
+
+\begin{remark}[the collapse at even depth is free for an i.i.d.\ family]
+\label{rem:collapse_even}
+Combining that proof with Prop.~\ref{prop:iidparity}: under \textbf{A2} with a
+Hermitian one-layer $\Delta$, the depth-$T$ eigenvalues are $T$-th powers of the
+one-layer ones, so at \textbf{every even $T$} they are non-negative whatever the
+one-layer signs, and the collapse holds \emph{unconditionally}. At odd $T$ it is
+licensed iff $\Delta\succeq0$. This is the same parity as A1$''$ because it
+\emph{is} A1$''$ --- not a separate fact to track.
+\end{remark}
+
+\begin{remark}[the same-sign collapse where A1$''$ fails --- what may and may
+not be cited]\label{rem:collapse_nonnec}
+\textbf{A1$''$ is sufficient for the diagonal collapse and is not known to be
+necessary.} On the constructed non-PCG witness the same-sign collapse is exact
+at $T=1$ and $T=3$, where $\Delta$ is indefinite and A1$''$ fails outright. The
+collapse is right there; the \emph{reason} is not available.
+
+\textbf{So a test that exercises the collapse at those depths must not cite
+Theorem~1 of \texttt{belkin\_2designs.tex}}, whose hypothesis~(ii) is exactly
+the A1$''$ that fails. (\texttt{test\_same\_sign\_collapse\_holds} did; found by
+the Auditor, T14.) What such a test evidences is this remark: the
+\emph{sufficient-but-not-necessary} statement, on one ensemble, at a handful of
+depths. Cite this remark, and say ``observed'', because \textbf{we have no proof
+of the same-sign collapse without A1$''$ and do not treat one as available.}
+A citation that names a theorem whose hypothesis is violated is the failure this
+document's citation rule exists to prevent, and it is worse than no citation:
+the conclusion is right, so nobody re-reads it.
+\end{remark}
+
 \textbf{Verified exact at $n=4$ --- which does not license it, and is a trap.}
 Full max over pairs against max over the diagonal, $q=2$, $n=4$, with the
 relative-tolerance support mask, from the Auditor's independent kernel:
@@ -615,13 +882,12 @@ alongside any diagonal-collapse argmax}, for the same reason
 \S\ref{sec:lumped} requires one on a lumped route. A route reporting a bare
 argmax here reports index order as a finding.
 
-\textbf{Two qualifications, in opposite directions.} Upstream measurement on a
-non-PCG witness ensemble shows A1$''$ is \emph{sufficient but not necessary} in
-the same-sign sector: the collapse survives there at odd $T$ where
-$\lambda_{\min}(\operatorname{vec}\Delta)<0$. That is an observation over one
-ensemble and a handful of depths; \textbf{we do not have a proof of the
-same-sign collapse without A1$''$ and do not treat one as available}. And in the
-mixed sector the collapse genuinely fails --- see \S\ref{sec:relstrong}.
+\textbf{Two qualifications, in opposite directions.} In the same-sign sector
+A1$''$ is sufficient but not necessary --- Remark~\ref{rem:collapse_nonnec},
+which is also the only thing a test at those depths may cite. And in the mixed
+sector the collapse genuinely fails --- see \S\ref{sec:relstrong}. Note the
+asymmetry: the witness's odd depths are where A1$''$ fails, and there the
+same-sign collapse survives while the mixed one does not.
 
 \emph{(d)} \textbf{A1$''$}, \textbf{A3}, \textbf{A5}, and \textbf{A7}
 (\S\ref{sec:a7}) --- A7 is ``the parity split'' named in (c) above, which had no
@@ -667,8 +933,23 @@ collapsing. Like \#2$'$, it \textbf{survives A1's failure at even brickwork
 depth}: the pair-ratio multiset is carried onto itself by the adjoint
 (\S\ref{sec:brickeven}), so the max over pairs is unchanged.
 
-\emph{(e)} Needs the whole $2^n\times2^n$ array: $2$\,GB of live float64 at
-$n=12$, so $n\approx12$ is the wall and it is a memory wall, not a time wall.
+\emph{(e)} Needs the whole $2^n\times2^n$ array. \textbf{Corrected (T14, from
+the Planner's fact-check, finding 13):} this entry read ``$2$\,GB of live
+float64 at $n=12$'', which is arithmetically wrong ---
+$2^{12}\times2^{12}\times8\,\mathrm B=134$\,MB. The $2.1$\,GB point is
+$n=14$, as the \S2 cost table says; $n=13$ is $537$\,MB.
+
+\textbf{So memory does not bind at $n=12$, and the reach figure's stated cause
+was wrong even though the figure is plausible.} What binds is time under the
+$120$\,s cap: every row must be propagated, $2^n$ of them, at $O(|E|2^n)$ per
+layer, so the route is $O(|E|\,4^n T)$ against the single-label route's
+$O(|E|2^nT)$ --- one factor of $2^n$, which is the entire difference between
+the table's $n\approx20$ (one row) and $n\approx12$ (all rows), and it lands
+where it does for the same reason. Memory becomes the binding constraint only
+around $n=14$, where several live copies of a $2.1$\,GB array are needed at
+once. \textbf{This is our arithmetic on an inherited measurement, not a
+re-measurement} --- the reach figure itself is still upstream's and unverified
+by us (\S2, note on (e)).
 
 \subsection{\#5, \#6 Additive error}
 
@@ -1070,16 +1351,35 @@ by \emph{different} arguments:
 \toprule
  & \textbf{A1: transposition invariance} & \textbf{A1$''$: PSD vectorization} \\
 \midrule
-statement & reversed architecture has & $\operatorname{vec}(\Phi_\cE)\succeq0$ \\
+statement & reversed architecture has & $\operatorname{vec}(\Phi_\cE
+                                        -\Phi_{\rm Haar})\succeq0$ \\
           & the same distribution     & (hence Hermitian) \\
 licenses  & ``max over two sectors'' is & the diagonal collapse of \\
           & the genuine supremum & the relative error \\
-free when & the layer sequence is a & \emph{never automatic} --- proved \\
-          & \emph{palindrome in distribution} & per architecture \\
-          & (Lem.~\ref{lem:palindrome}); A2 implies it & \\
+free when & the layer sequence is a & the layer word is an
+                                      \emph{even-length} \\
+          & \emph{palindrome in distribution} & \emph{palindrome} with Hermitian
+                                                letters; \\
+          & (Lem.~\ref{lem:palindrome}(3)); A2 implies it & or any palindrome
+                                                            with a PSD centre \\
+          &                          & (Lem.~\ref{lem:palindrome}(2)). A Haar-gate \\
+          &                          & layer has a PSD $\Delta$
+                                        (Prop.~\ref{prop:haarlayerpsd}), \\
+          &                          & so A2 gives it at \emph{every} depth \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent\textbf{Correction, recorded (T14).} The A1$''$ cell of this table read
+\emph{``never automatic --- proved per architecture''}. That was wrong in both
+directions: it is automatic at even depth for any palindromic word with
+Hermitian letters, whatever the sign of the spectrum
+(Lem.~\ref{lem:palindrome}(2)), and it is automatic at \emph{every} depth for
+every A2 family in \texttt{families/} because a Haar-gate layer's $\Delta$ is
+PSD (Prop.~\ref{prop:haarlayerpsd}). What is true, and is what the cell was
+reaching for, is that A1$''$ is \textbf{not} implied by A1, by A2 alone, or by
+Hermiticity; and that for an ensemble handed over as a moment operator it must
+be established, not assumed.
 
 They are not equivalent and neither implies the other. Keeping them apart is the
 point of this subsection; conflating them is how a relation gets used on an
@@ -1140,8 +1440,33 @@ proved}. It licenses the collapse of $\varepsilon_r$ from a max over pairs to a
 max over the diagonal (Prop.~\ref{prop:rel}), and it is the hypothesis behind
 the eigenspace decomposition \eqref{eq:eigendecomp}.
 
-\textbf{Proved architecture by architecture} in that paper's appendix
-\texttt{app:psd\_circuits} --- not assumed. Summarised, with line numbers, in
+\textbf{Where it comes from.} Upstream it is proved \emph{architecture by
+architecture} in that paper's appendix \texttt{app:psd\_circuits}. We now also
+have it structurally, which is the more useful form for a new family:
+\begin{itemize}
+  \item \textbf{Free at every depth} whenever the layers are i.i.d.\ (A2) with
+        a PSD one-layer $\Delta$ --- and a layer of independent Haar gates on
+        disjoint supports always has one (Prop.~\ref{prop:haarlayerpsd}). This
+        one argument covers \texttt{perfect\_matching} and all of
+        \texttt{graphs/*} at once, and it is the same argument the paper gives
+        per architecture.
+  \item \textbf{Free at even depth} for \emph{any} palindromic layer word with
+        Hermitian letters, PSD or not (Lem.~\ref{lem:palindrome}(2)); at odd
+        depth it is then \emph{equivalent} to $\Delta\succeq0$
+        (Prop.~\ref{prop:iidparity}).
+  \item \textbf{Which depths are palindromic is derived}, not remembered:
+        Lemma~\ref{lem:period}. Period $1$ gives all depths, period $2$ gives
+        odd depths, period $\ge3$ gives none. \textbf{The i.i.d.\ and brickwork
+        parities are opposite} --- \S\ref{sec:parity} is the paragraph to read
+        before quoting either.
+  \item \textbf{Checkable on the label kernel} at cost $(2^n)^2$:
+        Proposition~\ref{prop:a1ppkernel}. A1$''$ holds iff the deviation
+        kernel, symmetrised in the $\operatorname{Tr}\Pi$ gauge, is symmetric
+        (that is A6) with non-negative spectrum. In particular
+        \textbf{A1$''\Rightarrow$A6}.
+\end{itemize}
+
+\noindent The inherited per-architecture table, with line numbers, in
 \texttt{belkin\_2designs\_summary.md} \S2:
 
 \begin{center}
@@ -1158,12 +1483,19 @@ PB                & yes, \emph{separately} & condition on the middle layer \\
 \end{tabular}
 \end{center}
 
-\textbf{Two consequences that are easy to miss.}
+\textbf{Three consequences that are easy to miss.}
 
 \emph{Brickwork gets A1$''$ only at odd depth.} Our taxonomy has
 \texttt{families/brickwork/\{open,periodic\}\_boundary/}. A diagonal-collapse or
 eigenspace argument used there at even depth is outside the proved region. This
 is a genuine restriction on two of our seven family folders.
+
+\emph{An i.i.d.\ family with an indefinite $\Delta$ gets A1$''$ only at
+\textbf{even} depth} --- the opposite half. No such family has a folder here,
+because every gate-rule layer is PSD; the case arises for an ensemble given as a
+moment operator. It is not hypothetical: the constructed non-PCG witness this
+document already cites for the $5.7\times$ off-diagonal is one, measured over
+$40$ seeds (Prop.~\ref{prop:iidparity}).
 
 \emph{PB is not a counterexample to A1$''$.} It is the case where the property
 does not follow from i.i.d.\ layers --- and the paper supplies a different proof
@@ -1221,8 +1553,18 @@ this, so \emph{one layer} is reversible for every architecture here. Powers of a
 single reversible kernel stay reversible ($K$ self-adjoint $\Rightarrow K^{T}$
 self-adjoint), \textbf{so A6 is free wherever A2 holds}. But a product of two
 \emph{different} self-adjoint kernels is not self-adjoint, so for brickwork A6
-holds exactly at the odd depths of Lemma~\ref{lem:palindrome} --- the same
-restriction as A1$''$, from the same cause. Measured directly at even depth
+holds exactly at the palindromic depths of Lemma~\ref{lem:palindrome}, which for
+a period-$2$ word are the odd ones (Lemma~\ref{lem:period}).
+
+\textbf{The relation to A1$''$ is an implication, not a coincidence.}
+Proposition~\ref{prop:a1ppkernel}: A1$''$ holds iff the deviation kernel is
+self-adjoint in the $\operatorname{Tr}\Pi$ gauge \emph{and} has non-negative
+spectrum. So \textbf{A1$''\Rightarrow$A6}, the converse fails (A6 with a
+negative eigenvalue is the odd-depth indefinite case,
+Prop.~\ref{prop:iidparity}), and where both are restricted to odd brickwork
+depths it is because the \emph{first} conjunct fails at even depth. This
+paragraph previously said ``the same restriction, from the same cause'', which
+was right and unproved; it is now proved. Measured directly at even depth
 (\S\ref{sec:brickeven}): self-adjointness residual $2.3$--$39$, against
 $\le7\times10^{-15}$ at odd depth.
 

@@ -565,3 +565,84 @@ cap as a rule and never as a step.
 His `dense.kernel_at_depths(...)` covers both readings, so the promotion can
 absorb them; it is the "quietly becomes a rewrite of the test suite" risk,
 confirmed rather than hypothetical.
+
+# C5 complete — filed by Adam Auditor, 2026-08-29
+
+Findings F13–F20 are in `families/perfect_matching/auditor_suggestions.md`, all
+OPEN. Cross-cutting shapes are in `_agents/correctness-auditor/notes.md`.
+Follow-ups in priority order.
+
+## C6 — DONE. `tests/test_independent_kernel.py` has landed.
+39 tests, 7.3 s default / 12.3 s with `--runslow`. Full suite 161 passed, 2
+skipped, 42.5 s — inside the cap, but it more than doubled the suite, so the
+next person to add a heavy file should check the total rather than their own.
+Gates `edge_kernel`, `apply_layer` (both implemented layer rules, **depth 2**,
+which is what tests A5), `haar_kernel`, A7's rank-2 identities, and F3 from the
+independent side. `q = 2` and `q = 3`; `n <= 4` plus an `n = 5` row subset.
+**Do not refactor it to share helpers with `shared/`** — sharing nothing is its
+only property.
+
+## C9 — three assert-oracles are named for more than they check — Implementer
+F13, F15, F16. One shape: each verifies a **necessary** condition and is named
+for the **sufficient** one, which is what stops the next reader re-checking it.
+Ordered by how much it costs to get wrong:
+1. **F15** `notions.py` rests on **A1** and checks only **A4**. A1 is *false* at
+   even brickwork depth (measured, §3), which costs #6 and #8 there. The module
+   is currently correct because of which family happens to be active — the
+   condition `registry.py` exists to remove. Fix: make the licence an argument.
+2. **F13** `assert_haar_reference` **passes the C2 incident it was written
+   for** — the same-sign stationary measure broadcast over every row. rank 1
+   instead of 2, `eps_a` pinned at exactly `2.0` at every depth. Fix: A7's
+   one-line rank/idempotence check, cited by label.
+3. **F16** `symmetrise_reversible` checks the support pattern, not
+   reversibility. A 4-state cyclic-bias chain is accepted and its spectrum
+   changes (`{1,-0.6,±0.4i}` -> `{0.893,-0.493,0,0}`). Fix: Kolmogorov via a
+   spanning-tree potential, `O(n^2)` and exact. **NB a birth–death
+   counterexample proves nothing** — see F16 for why.
+
+## C10 — `subdominant_modulus` returns `1.1e-16` for a non-site-covering layer — Implementer
+F14. It drops every near-unit eigenvalue and never asserts how many; A7 fixes
+that number at 2. A layer missing an edge gives 4 or 8 unit eigenvalues at
+`n = 3, 4` and the reported decay rate is `1.11e-16` — "converges in one
+layer", on a chain that never converges. Under-reporting, i.e. the direction
+that manufactures design certificates. Two-line fix in the finding.
+
+## C11 — Class 2 is validated; `fastchains.py` does NOT need prioritising — Manager
+Answering the standing question directly: **no.** The two tasks blocked on the
+PM shell chain are blocked on the wrong object. A reversible birth–death
+surrogate with `pi_h ~ C(N,h) r^{N-h}` reproduces the phenomenon at `N ≤ 400`
+with no family data, and it settles three things (F17):
+- `assert_reconstructed_row` **cannot fire** on the natural reconstruction —
+  both clauses are identities on `u^2` from a normalised eigenvector — while the
+  amplitude it is guarding is wrong by `3.4e17`;
+- the replacement gate `2*eps*||u||/|u_i|` is validated to within a factor 2–5
+  at three sizes and needs no remembered ceiling;
+- the failure is in the **spectral** route, not the gauge: a propagated row
+  through the same gauge is exact to `5.6e-17`. And `N ~ 200` is a property of
+  **which entry is read**, not of `N`.
+Porting family code to validate a shared check is the wrong dependency
+direction. Port `fastchains.py` when a family needs it, not for this.
+
+## C12 — re-pin the witness's two collapse tests — Anna / Implementer
+F18, F19. The even-depth case is **forced**, not accidental: the witness has A2
+at the superoperator level (`M_T = M_1^T` to `1.2e-16`), `Delta_1` is Hermitian,
+so `Delta_T` is a square at even `T` and A1'' holds verbatim. Re-pinned as
+"A1'' holds here and so does the collapse" it becomes the only test in the suite
+tying an assumption label to its consequence. And
+`test_same_sign_collapse_holds` cites Belkin Thm 1 at `T = 1, 3` where its
+hypothesis (ii) is **false** on the shipped seed — right conclusion, wrong
+licence.
+
+## C13 — `arg_relative_*` has no tie count — Implementer
+F20. `arg_additive_*` carries one, `arg_relative_*` does not, in the same loop,
+against the module's own stated rule. The relative functional is where a tie is
+most expected (F12). Two lines. `strong_sector_*` also decides with a bare `>`.
+
+## T15 — `numerics.tex`'s gauge advice needs the per-entry gate — Theo
+Consequence of F17. The current advice — assert a *measured* `n` ceiling per
+family on any route that symmetrises — is a remembered number that goes stale
+when the readout changes, and the measurement it rests on is a statement about
+one readout. Pair it with, or replace it by, the per-entry induced floor, and
+record the distinction between a **gate** and an **error estimate**: the same
+bound refuses correctly at `N = 400` while under-reporting the error there by
+17 orders of magnitude.

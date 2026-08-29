@@ -1062,9 +1062,15 @@ A1$''$ holds. Proposition~\ref{prop:collapse} \textbf{explains that tracking}:
 A1$''$ is what makes the Cauchy--Schwarz step legal, and nothing else in the
 argument can fail.
 
-\textbf{It is not the same licensing argument and does not replace it.} It
-additionally assumes A6, which the reductions argument does not, so it is a
-\emph{different sufficient condition}, not a proof of the one recorded there.
+\textbf{It does not need more than the reductions argument does.} It appears to
+assume A6 on top of A1$''$, but A1$''$ implies A6
+(\texttt{convergence\_reductions.tex}, \texttt{prop:a1ppkernel}: A1$''$ is
+exactly ``the deviation kernel symmetrises \emph{and} its spectrum is
+non-negative''). So its hypotheses are A1$''$ and A7, which is what
+\texttt{convergence\_reductions.tex} \S2.5 lists, and this \emph{is} a proof of
+the licence recorded there rather than a different sufficient condition. It was
+previously recorded here as a different condition, before the implication was
+proved.
 It also assumes the reference row is the stationary measure of the reversible
 kernel --- true in the same-sign sector, and \textbf{not} true of the mixed
 sector's absorbing all-ones row, whose Haar reference is $\delta_{\vec b}$
@@ -1263,19 +1269,96 @@ error not]\label{prop:l1err}
 \textbf{[DERIVED]} $\TVD$ is $\tfrac12$-Lipschitz in $L^1(\pi)$, so for any
 approximation $\hat u$ of $u_T$,
 $|\TVD(u_T)-\TVD(\hat u)|\le\tfrac12\|u_T-\hat u\|_{L^1(\pi)}$. With $\hat u$ the
-rank-$r$ truncation and $C=\sum_{i>r}|u_i(\vec b)|\,\|u_i\|_{L^1(\pi)}$,
+rank-$r$ truncation and
+$C_{\rm tail}(\vec b)=\sum_{i>r}|u_i(\vec b)|\,\|u_i\|_{L^1(\pi)}$,
 \begin{equation}\label{eq:l1bound}
-\big|\varepsilon_a-\widehat{\varepsilon_a}\big|\;\le\;C\,\lambda_{r+1}^{\,T}
-\;=\;C\,\lambda_1^{\,T}\big(1-g_{\rm out}(r)\big)^{T}.
+\big|\varepsilon_a-\widehat{\varepsilon_a}\big|\;\le\;
+C_{\rm tail}\,\lambda_{r+1}^{\,T}
+\;=\;C_{\rm tail}\,\lambda_1^{\,T}\big(1-g_{\rm out}(r)\big)^{T}.
 \end{equation}
 So the \emph{absolute} error is governed by the same outer gap as the quadratic
 case. What is not the same is the \emph{relative} error: dividing by
-$\varepsilon_a\approx A\lambda_1^{T}$ gives $(C/A)(1-g_{\rm out}(r))^{T}$, and
-$A$ is the amplitude \emph{after} whatever cancellation occurs among the
-retained modes, while $C$ is a sum of absolute values and knows nothing about
-it. \textbf{The cancellation enters the relative error as a division, not as a
-subtraction.}
+$\varepsilon_a\approx A\lambda_1^{T}$ gives
+$(C_{\rm tail}/A)(1-g_{\rm out}(r))^{T}$, and $A$ is the amplitude \emph{after}
+whatever cancellation occurs among the retained modes, while $C_{\rm tail}$ is a
+sum of absolute values and knows nothing about it. \textbf{The cancellation
+enters the relative error as a division, not as a subtraction.}
 \end{proposition}
+
+\begin{remark}[$C_{\rm tail}$ is not computable, and saying so is the point]
+\label{rem:ctail}
+$C_{\rm tail}$ is a sum over \emph{every mode above the cut}. Computing it means
+resolving the discarded eigenvectors individually --- which is exactly what
+\S\ref{sec:cluster} and \texttt{numerics.tex} forbid, and forbid for good
+reason: above the cut the modes are not resolved, and the individual $u_i$
+returned by an eigensolver there are noise mixtures. \textbf{So
+\eqref{eq:l1bound} as written is a sharp statement with an unavailable
+constant.}
+
+This was recorded here, and then in \texttt{PATTERN.md}, as ``report $C/A$: same
+sum, absolute values, no positive part'' --- a description of a sum over the
+\emph{retained} modes attached to a symbol defined over the \emph{discarded}
+ones. The two are different quantities and only one of them can be evaluated.
+Caught by the Planner's fact-check (finding 11). \textbf{The requirement is not
+dropped; it is replaced} by Proposition~\ref{prop:l1computable}, which bounds
+the same error with objects the playbook already permits.
+\end{remark}
+
+\begin{proposition}[a computable truncation bound, from the projector and one
+$\chi^2$ value]\label{prop:l1computable}
+\textbf{[DERIVED]} Work inside $\vec b$'s ergodic class (\textbf{A7}) with
+\textbf{A6}, so Lemma~\ref{lem:revexp} applies. Let $P_r$ be the spectral
+projector onto the retained non-unit modes ($1\le i\le r$), let
+$e_{\vec b}=\delta_{\vec b}/\pi(\vec b)$, and write
+\begin{equation}\label{eq:l1computable}
+E_r(T,\vec b)^2\;=\;\underbrace{\frac{\cK^{2T}(\vec b,\vec b)}{\pi(\vec b)}-1}
+_{\textstyle \chi^2_{\vec b}(T)\ \text{(Lem.~\texttt{lem:chi2})}}
+\;-\;\underbrace{\lambda_1^{\,2T}\big\|P_r e_{\vec b}\big\|^2_{L^2(\pi)}}
+_{\textstyle \text{retained, at the cluster's single rate}} .
+\end{equation}
+Then $\|u_T(\vec b,\cdot)-\hat u\|_{L^1(\pi)}\le E_r(T,\vec b)$, and hence
+$|\varepsilon_a-\widehat{\varepsilon_a}|\le\max_{\vec b}E_r(T,\vec b)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:revexp} the discarded part is
+$u_T-\hat u=\sum_{i>r}\lambda_i^{T}u_i(\vec b)u_i$, whose squared $L^2(\pi)$
+norm is $\sum_{i>r}\lambda_i^{2T}u_i(\vec b)^2$ by orthonormality. The full sum
+$\sum_{i\ge1}\lambda_i^{2T}u_i(\vec b)^2$ is $\chi^2_{\vec b}(T)$ --- that
+\emph{is} the $\chi^2$ identity, read at $\vec a=\vec b$ and depth $2T$ --- and
+the retained part is $\sum_{i\le r}\lambda_i^{2T}u_i(\vec b)^2
+=\lambda_1^{2T}\|P_re_{\vec b}\|^2$ when the cluster is treated as one rate
+(\eqref{eq:singlerate}), using $\langle u_i,e_{\vec b}\rangle=u_i(\vec b)$.
+Finally $\|f\|_{L^1(\pi)}\le\|f\|_{L^2(\pi)}$ because $\pi$ is a probability
+measure. \end{proof}
+
+\noindent\textbf{Four things to note, in order of how easily they are missed.}
+\begin{itemize}
+  \item \textbf{Nothing above the cut is ever formed.} The two inputs are
+        \emph{one diagonal entry at depth $2T$} --- the object the $\chi^2$
+        bridge already computes --- and \emph{the retained projector}, which the
+        rank step already builds. This is the projector-based route the
+        conditioning rules ask for.
+  \item \textbf{At $r=0$ it is the gap-to-error bound.} $E_0=\sqrt{\chi^2(T)}$,
+        and $\chi^2(T)\le\lambda_1^{2T}(1/\pi(\vec b)-1)$ recovers
+        \texttt{convergence\_reductions.tex} \eqref{eq:gaptotvd} exactly. So
+        \eqref{eq:l1computable} is that bound with the retained modes taken out
+        and the spectral profile kept rather than bounded ---
+        strictly sharper, same lineage.
+  \item \textbf{It inherits that bound's weakness at small $T$.} The
+        $\sqrt{1/\pi_{\min}}=\Theta(q^{n})$ prefactor is present in
+        $\chi^2$ and is only removed to the extent the retained cluster
+        accounts for it. Expect \eqref{eq:l1computable} to certify the deep-$T$
+        regime and to be uninformative near the elbow. It is an honest number
+        there, not a good one.
+  \item \textbf{It is a difference of two computed quantities}, so it needs the
+        floor-and-plateau gate of \texttt{numerics.tex} \S4: below
+        $\sim\varepsilon_{\rm mach}\chi^2$ the subtraction reports roundoff.
+        When the cluster captures nearly everything --- the case you want ---
+        that is exactly the regime, so \textbf{report the floor alongside
+        $E_r$}, and read ``$E_r$ at the floor'' as ``no information'', never as
+        ``no error''.
+\end{itemize}
 
 \noindent Three readings of Proposition~\ref{prop:l1err}, in the order they
 matter:
@@ -1287,15 +1370,22 @@ matter:
         additive scheme is not intrinsically worse than the relative one.
   \item \textbf{At the wrong rank it fails differently, and worse.} For a
         quadratic readout a bad rank costs a factor $1+R_r$ and stays a lower
-        bound. Here it costs $C/A$, which is the cancellation ratio, and the
-        estimate can exceed the truth --- there is no analogue of
+        bound. Here it costs $C_{\rm tail}/A$, which is the cancellation ratio,
+        and the estimate can exceed the truth --- there is no analogue of
         Proposition~\ref{prop:signrule} and therefore no free ``estimate above
         truth means bug'' check.
-  \item \textbf{The quantity to report is $C/A$.} It is computable alongside
-        the estimate: $A$ is \eqref{eq:additiveamp}'s norm and $C$ is the same
-        sum with absolute values and without the positive part. A route that
-        reports $C/A$ has reported its own conditioning; a route that reports
-        only $\widehat{\varepsilon_a}$ has not, and no downstream check
+  \item \textbf{The quantity to report is the computable one:}
+        \[
+        \rho_r(T)\;=\;\frac{\max_{\vec b}E_r(T,\vec b)}
+                           {\widehat{\varepsilon_a}(T)},
+        \]
+        with $E_r$ from Proposition~\ref{prop:l1computable} --- a \emph{bound}
+        on the relative truncation error, computed from the retained projector
+        and one depth-$2T$ diagonal entry, reported with its floor. Not
+        $C_{\rm tail}/A$: that ratio is the right diagnosis and its numerator
+        cannot be evaluated (Remark~\ref{rem:ctail}). A route that reports
+        $\rho_r$ and its floor has reported its own conditioning; a route that
+        reports only $\widehat{\varepsilon_a}$ has not, and no downstream check
         recovers it.
 \end{itemize}
 

@@ -375,3 +375,382 @@ license it", and require a tie count alongside any diagonal-collapse argmax.
 - **All §2(e) cost and reach figures** are inherited, as the document itself
   says.  Not re-run.
 
+
+---
+
+# Review C5 — the port — 2026-08-29, Adam Auditor
+
+**Method.** Three routes, all independent of the code under test.
+
+1. **The independent kernel**, now landed permanently as
+   `tests/test_independent_kernel.py` (task C6, done). Explicit `q^{4n}`-leg
+   two-copy operator, exact Haar twirl as the Hilbert-Schmidt projection onto
+   the commutant, no Weingarten calculus, no closed form, no factorisation.
+   It reproduces `edge_kernel`, `apply_layer` (both layer rules, depths 1 and
+   2) and `haar_kernel` to `<= 1e-12` at `n = 2,3,4` and on a row subset at
+   `n = 5`, `q = 2` and `q = 3`. 39 tests, 12.3 s with `--runslow`.
+2. **The witness ensemble** (`tests/witness.py`), swept over 40 gate seeds and
+   depths 1--8, both sectors.
+3. **A surrogate lumped shell chain** — a reversible birth--death chain on
+   `h = 0..N` with `pi_h ~ C(N,h) 3^{N-h}`, `N` up to 400 — built to validate
+   the Class-2 (symmetrised-gauge) check *without* the family data that check
+   was waiting on. See F17/F18; this is the answer to "should `fastchains.py`
+   be prioritised".
+
+**Verified range for everything below:** `q = 2` (and `q = 3` where stated),
+`n <= 5` for kernel work, `T <= 20`, `N <= 400` for the surrogate chain, 40
+seeds for the witness. Nothing here is checked above `n = 5`.
+
+## What checked out
+
+- **`shared/kernels.py` passes Phase 0 properly.** `edge_kernel`,
+  `apply_layer` for both implemented layer rules, and `haar_kernel` agree with
+  the independent construction to `<= 1e-12`, at `q = 2` and `q = 3`, in both
+  sectors, at depth 1 **and depth 2**. The depth-2 agreement is the one that
+  is not a restatement: the independent route applies the channel twice to the
+  full two-copy operator and only then reads labels, so it tests **A5**
+  (`K^T = (K)^T`) rather than assuming it.
+- **A7 verified on the independent object.** `rank K_Haar = 2`,
+  `K_Haar^2 = K_Haar`, `K K_Haar = K_Haar K = K_Haar`, both sectors,
+  `n = 2,3,4` — computed on a Haar reference that shares no formula with ours.
+  Now pinned in `test_independent_kernel.py`.
+- **F3 stays fixed, and is now pinned from the independent side.** The two
+  layer rules differ by `0.81` (same-sign) and `0.40` (mixed) at `n = 4`, both
+  kernels built without `shared/`, so the regression survives `apply_layer`
+  being rewritten.
+- **`log_matmul`'s balancing and guard.** Read, not re-measured; the logic is
+  right and the guard fails in the safe direction (raises rather than
+  returning a lossy matrix). Not independently benchmarked.
+
+## Findings
+
+### [correctness] F13 — `assert_haar_reference` passes the exact incident it was written for — OPEN
+**Where:** `shared/notions.py:assert_haar_reference`.
+
+**Finding:** its docstring names three recorded wrong-Haar-reference incidents
+as its reason for existing, and it catches only one of them (the mixed
+all-ones row). Feed it the **same-sign stationary measure broadcast over every
+row** — the C2 incident verbatim — and it passes, because that object is
+shaped right and every row of it is a probability vector. Measured at `n = 4`,
+`q = 2`:
+
+| | rank | `eps_a` at `T = 2, 4, 8, 16` |
+|---|---|---|
+| true `K_Haar` | 2 | `9.21e-1`, `5.25e-1`, `1.69e-1`, `1.76e-2` |
+| stationary-measure stand-in | **1** | `2.000000`, `2.000000`, `2.000000`, `2.000000` |
+
+The stand-in gives a **flat, non-decaying** additive error at every depth, and
+`assert_haar_reference` reports nothing. The generative question — *what set
+of wrong inputs does this check also accept?* — answers itself here: it
+accepts every row-stochastic matrix of the right shape whose mixed all-ones
+row is a delta. That is a very large set, and it contains the failure the
+function is named after.
+
+**Suggested fix:** add A7's own one-line check to `assert_haar_reference`,
+guarded by size so it stays cheap:
+
+```python
+sv = np.linalg.svd(H, compute_uv=False)
+if np.sum(sv > 1e-10*sv.max()) != 2:
+    raise AssertionError(...)          # a rank-1 stand-in is the C2 incident
+if np.abs(H @ H - H).max() > tol:
+    raise AssertionError(...)          # K_Haar is a projector
+```
+
+and, in the same-sign branch, assert the parity split explicitly: rows of even
+and odd `|b|` must have **disjoint supports** and each must be constant across
+its block. Both are `O(4^n)` at the dense sizes where this function is called
+at all. Cite **A7** by label in the docstring — the check *is* A7's
+"checkable in one line", and citing it is what tells the next reader that a
+rank-1 reference is a licence failure and not a tolerance failure.
+
+### [correctness] F14 — `subdominant_modulus` reports `1.1e-16` for a layer that does not cover every site — OPEN
+**Where:** `shared/notions.py:subdominant_modulus`.
+
+**Finding:** it drops *every* eigenvalue within `STATIONARY_TOL` of modulus 1
+and never asserts **how many** it dropped. A7 fixes that number at exactly 2.
+A family whose `layers(n)` misses an edge — an off-by-one in a path graph, a
+matching that fails to cover an odd `n` — leaves sites frozen, which
+multiplies the unit eigenspace and is invisible to every other oracle:
+
+| `n` | layer | # eigenvalues within `1e-9` of modulus 1 | `subdominant_modulus` |
+|---|---|---|---|
+| 3 | all edges | 2 | `0.600000` |
+| 3 | only `(0,1)` | **4** | **`1.11e-16`** |
+| 4 | all edges | 2 | `0.753729` |
+| 4 | only `(0,1)` | **8** | **`1.11e-16`** |
+
+`1.11e-16` reads as "converges in one layer" — the most optimistic possible
+answer, on a chain that never converges at all. Under-reporting the error is
+the dangerous direction: it manufactures a design certificate. The kernel is
+row-stochastic, non-negative and reversible throughout, so nothing else fires.
+
+A second, cheaper-to-hit variant: the function drops on **modulus**, so a
+modulus-1 eigenvalue that is not `+1` (a periodic chain's `-1`) is also
+discarded, and the function then reports a decay rate for a chain that
+oscillates forever.
+
+**Suggested fix:** two lines, and cite **A7**:
+
+```python
+near = ev[ev >= 1 - tol]
+if near.size != 2:
+    raise AssertionError(
+        f'{near.size} eigenvalues of modulus 1, not the 2 that A7 fixes; '
+        f'the layer probably does not cover every site')
+# and, on the raw (signed/complex) spectrum, assert those two are +1
+```
+
+While you are there: state in the docstring that the returned value is the max
+over **both** ergodic classes, not `lambda_2` within `b`'s class. That is the
+right conservative choice for a strong notion and it is a *different quantity*
+from the one `eq:gaptotvd` cites (F5), so it should say so.
+
+### [correctness] F15 — `notions.py` rests on A1 and cites only A4 — OPEN
+**Where:** `shared/notions.py:_sectors_for`, `additive_error`,
+`relative_error`, `notions_at_depth`.
+
+**Finding:** "max over two sectors is the genuine supremum" needs **two**
+assumptions: **A4** (conjugation invariance, which is what makes `(0,2)` a
+relabelling) and **A1** (transposition invariance, which is what collapses the
+16 orientation words onto two classes). The code checks A4 —
+`assert_sectors_complete` — and never mentions A1. Grep for `A1` in `shared/`
+returns nothing.
+
+This is not hypothetical: `convergence_reductions.tex` §3 records A1 as
+**false** at even brickwork depth for both boundary conditions, measured, and
+§3's table says that costs notions #6 and #8 there. So `additive_strong` and
+`measurable_strong` computed for `families/brickwork/*` at even depth would be
+wrong, and every oracle in the module would pass. The module is currently
+correct only because the one active family is `perfect_matching`, where A1
+holds — i.e. it is correct by which family happens to be active, which is the
+condition `registry.py` was built to remove.
+
+**Suggested fix:** make the licence an argument rather than an assumption.
+`notions_at_depth` already takes `check`; give it a required
+`sector_collapse_licensed: bool` (or read a `def a1_holds(depth)` off the
+family module through `registry.load`), and have `_sectors_for` raise for
+`strong=True` when it is false, with the brickwork case named in the message.
+Weak notions are unaffected — they do not collapse anything. Cite **A1** and
+**A4** by label in `_sectors_for`'s docstring; right now it explains A4's
+content without naming it, which is what makes A1's absence invisible.
+
+### [correctness] F16 — `symmetrise_reversible` checks the support pattern, not reversibility — OPEN
+**Where:** `shared/numerics.py:symmetrise_reversible`.
+
+**Finding:** the docstring says "REVERSIBILITY IS CHECKED, not assumed". What
+is checked is that the **sparsity pattern** is symmetric (`K > tol` equals
+`K.T > tol`). The set of wrong inputs that also passes is every non-reversible
+chain with symmetric support, which is the generic non-reversible chain.
+Concretely, a 4-state row-stochastic chain with full support and a cyclic
+bias:
+
+```
+K = [[.10 .60 .10 .20]
+     [.20 .10 .60 .10]
+     [.10 .20 .10 .60]
+     [.60 .10 .20 .10]]
+```
+
+Kolmogorov's criterion on the 3-cycle `0->1->2->0`: forward `0.0360`, backward
+`0.0040`. Grossly non-reversible. `symmetrise_reversible` **accepts it**, and
+the returned matrix has a different spectrum:
+
+| | eigenvalues |
+|---|---|
+| `K` | `1`, `-0.6`, `+-0.4i` |
+| `sqrt(K.K^T)` | `0.89282`, `-0.49282`, `0`, `0` |
+
+The spectral gap reads `0.4928` instead of `0.6`, and even the **top**
+eigenvalue is `0.8928` instead of `1` — so this particular failure does have a
+one-line detector that the function does not use.
+
+(Caution for whoever writes the test: a **tridiagonal** chain is a bad
+counterexample. Any tridiagonal `K` with `K[i,i+1]K[i+1,i] > 0` is diagonally
+similar to `sqrt(K.K^T)` whether or not it is reversible, so a birth--death
+counterexample will show no spectral discrepancy at all. I built one first and
+it proved nothing. The counterexample needs a cycle of length `>= 3`.)
+
+**Suggested fix:** an exact `O(n^2)` check that needs no `pi` and is log-safe.
+Reversibility is equivalent to `l_ij = log K_ij - log K_ji` being a potential
+difference: build `phi` by a spanning tree over the support from state 0, then
+assert `l_ij == phi_j - phi_i` for **every** supported pair. That is
+Kolmogorov's criterion in one pass and it is exact. Cheap partial alternative
+if that is too much: assert `lam_max(sqrt(K.K^T)) == 1`, which catches the
+example above. Either way, change the docstring sentence — "the support
+pattern is checked" — because the current wording is what would stop the next
+reader from adding the real check.
+
+### [correctness] F17 — Class 2 is now VALIDATED, and `assert_reconstructed_row` does not catch it — OPEN
+**Where:** `shared/numerics.py:assert_reconstructed_row`, and my own C1 notes,
+which proposed it.
+
+**Finding.** The check is marked *unvalidated* in its own docstring because
+the object the noise happens on does not exist in this repo. It does not need
+to: a **reversible birth--death surrogate** with `pi_h ~ C(N,h) 3^{N-h}` has
+the same shape (lumped shell chain, `pi` spanning `e^{-O(N)}`) and needs no
+family data. Built at `N = 60..400`, symmetrised through
+`symmetrise_reversible`, top eigenvector by `eigh`, `pi` reconstructed as
+`u^2`:
+
+| `N` | log-`pi` spread | exact `pi[h=0]` | reconstructed | relative error | `assert_reconstructed_row` |
+|---|---|---|---|---|---|
+| 60 | `-81` nats | `3.189e-08` | `3.189e-08` | `1.05e-12` | PASSES |
+| 120 | `-164` | `1.017e-15` | `1.017e-15` | `1.47e-10` | PASSES |
+| 200 | `-275` | `1.029e-25` | `1.028e-25` | `3.00e-04` | PASSES |
+| 300 | `-417` | `3.299e-38` | `3.999e-36` | `1.20e+02` | PASSES |
+| 400 | `-551` | `1.058e-50` | `3.635e-33` | **`3.44e+17`** | **PASSES** |
+
+At `N = 400`, 172 of 401 states are wrong by more than 1%, the amplitude at
+the extreme label is wrong by 17 orders of magnitude, and the check passes.
+**Both of its clauses are structurally vacuous for this reconstruction**:
+`u^2` is non-negative by construction, so clause 1 can never fire; and `eigh`
+returns an `l2`-normalised `u`, so `sum(u^2) = 1` by construction and clause 2
+can never fire either. They are not weak checks — for this route they are
+identities.
+
+So the ordering was unlucky: of the three clauses I proposed, the two that
+landed are the two that do not bind, and the one deliberately omitted as
+"needs family data" is the one that does the work. It does not need family
+data.
+
+**Suggested fix — a validated, family-free replacement.** The induced floor
+can be computed from the eigenvector itself:
+
+```python
+def amplitude_bound(u, i):
+    """Relative-error bound on entry `i` of a vector reconstructed from the
+    symmetrised gauge. Refuse to report the amplitude if this exceeds the
+    tolerance you need."""
+    return 2*np.finfo(float).eps*np.linalg.norm(u)/abs(u[i])
+```
+
+Measured against the surrogate, this tracks the truth:
+
+| `N` | measured relative error at `h=0` | `2 eps ||u|| / |u_0|` |
+|---|---|---|
+| 60 | `1.05e-12` | `2.49e-12` |
+| 120 | `1.47e-10` | `1.39e-08` |
+| 200 | `3.00e-04` | `1.39e-03` |
+| 300 | `1.20e+02` | `2.22e+02` |
+| 400 | `3.44e+17` | `7.37e+00` |
+
+It is within a factor of `2.4` at `N = 60`, `4.6` at `N = 200`, `1.8` at
+`N = 300`. **Use it only as a gate, never as an error estimate**: at `N = 400`
+it reports `7.4` while the truth is `3.4e17`, because `u_0` is itself noise
+there and the formula divides by it. As a gate that is harmless — any value
+above the requested tolerance means "refuse", and `7.4` is above every
+tolerance anyone would ask for. It never says "fine" when it is not, at any
+size tested.
+
+Two further things the surrogate settles:
+
+- **The failure is in the eigenvector route, not the gauge.** Reconstructing
+  a *propagated row* `K^8(b, .)` through the same symmetrised gauge is accurate
+  to `5.6e-17` at every `N` tested and at both a bulk `b` and the extreme
+  `b = 0`. So "the symmetrised gauge is dangerous" is too broad: **a history
+  route through it is fine and a spectral route through it is not**, because
+  only the latter reads entries that sit `O(N)` nats below the vector's own
+  norm.
+- **`N ~ 200` is a readout, not a size.** The degradation is smooth and
+  entirely predicted by `sqrt(pi_a)` versus `eps*||u||`; which `N` it bites at
+  depends on *which entry you read*. `numerics.tex`'s advice to assert a
+  measured `n` ceiling per family should be replaced by, or at least paired
+  with, this per-entry gate, which needs nothing remembered.
+
+### [correctness] F18 — the witness's even-depth case is a theorem, not an accident — OPEN
+**Where:** `tests/test_witness.py::test_mixed_collapse_happens_to_hold_at_even_depth`,
+and `tests/witness.py`'s module docstring.
+
+**Finding:** measured on the witness, 40 gate seeds, depths 1--8, both sectors:
+
+- `M_T = M_1^T` exactly (`1.2e-16`) — the witness has **A2** at the
+  superoperator level;
+- `Delta_1 = M_1 - M_Haar` is Hermitian (`<= 6e-17`), and
+  `M_1 M_Haar = M_Haar M_1 = M_Haar = M_Haar^2`, so `Delta_T = Delta_1^T`;
+- therefore at even `T`, `Delta_T = (Delta_1^{T/2})^2` is PSD — which is
+  **A1''** verbatim. Minimum eigenvalue of the symmetric part: `~ -3e-15` at
+  every even `T`; genuinely negative (`-1.6e-2` to `-5.5e-1`) at odd `T` for
+  every seed whose collapse fails.
+
+Across 40 seeds, A1'' holding always implies the mixed collapse holding
+(10/10); the converse fails (6 seeds are non-PSD and collapse anyway), which is
+the recorded "A1'' is sufficient but not necessary" claim, now measured here
+rather than cited from upstream.
+
+The conclusion the test draws — *check only at even depth and the
+counterexample is invisible* — is right. The reason given is wrong, and the
+wrong reason costs something: framed as an accident, the even-depth case looks
+like a wobble to be worked around. Framed correctly it is **the only test in
+the suite that ties an assumption label to its consequence**, which is the
+licence check `convergence_reductions.tex` §2 asks for and nothing currently
+performs.
+
+**Suggested fix:** rename to `test_mixed_collapse_holds_where_A1pp_holds`, and
+assert both halves in the same test — that `Delta_T` is PSD at even `T` *and*
+that the collapse holds — so the implication is what is pinned. Keep the odd-`T`
+test as the refutation, and assert there that `Delta_T` is **not** PSD, so that
+a witness which drifted into PSD-ness at odd depth is reported as a broken
+witness rather than as a broken theorem. State in `witness.py`'s docstring that
+the witness is a counterexample **to the collapse without A1''**, not to the
+collapse.
+
+### [correctness] F19 — `test_same_sign_collapse_holds` cites a theorem whose hypothesis is false where it runs — OPEN
+**Where:** `tests/test_witness.py::test_same_sign_collapse_holds`.
+
+**Finding:** it cites Belkin Theorem 1, whose hypothesis (ii) is A1''. It runs
+at `T = 1, 2, 3`; on the shipped seed 7, `Delta_T` is indefinite at `T = 1`
+(min eig `-7.9e-2`) and `T = 3` (`-4.8e-4`). So at two of its three
+parametrisations the cited hypothesis is **false** and the test passes anyway.
+The same-sign collapse held at all 40 seeds and all depths, including every
+non-PSD one.
+
+Right conclusion, wrong licence — the same shape as the label-tie/TRS incident
+(A1'). What the test actually evidences is the stronger statement, that A1'' is
+sufficient but not necessary in the same-sign sector, which is exactly the
+claim `#3`'s (c) makes and which had no check in this repo.
+
+**Suggested fix:** re-word the docstring to cite the sufficient-but-not-
+necessary statement, and add the measured fact — "holds at 40/40 seeds
+including the 30 where `Delta_1` is indefinite" — as the verified range. If
+Theorem 1 is to be cited at all, cite it on a depth where its hypothesis is
+checked to hold.
+
+### [correctness] F20 — `arg_relative_*` is reported without a tie count — OPEN
+**Where:** `shared/notions.py:notions_at_depth`, the per-sector diagnostics
+loop.
+
+**Finding:** `arg_additive_*` goes through `best_row` and carries
+`ties_additive_*`; `arg_relative_*` is a bare `np.argmax` with no tie count,
+in the same loop. The module's own `TIE_TOL` comment says "an argmax is always
+reported with a tie count", and `best_row`'s docstring explains why: upstream
+reported all-zeros in one module and all-ones in another *from the same
+numbers*. The relative functional is where a tie is most expected — F12 of the
+previous review found the pair max attained by a diagonal/off-diagonal **tie**
+rather than by diagonal dominance, so an argmax read off it without a count is
+exactly the reported case.
+
+**Suggested fix:** route it through `best_row(pair[s], np.arange(1 << n))` —
+note **every** row, not `valid_rows`, per `relative_error`'s own docstring —
+and emit `ties_relative_*`. Two lines. While there, `strong_sector_additive`
+and `strong_sector_relative` decide with a bare `>`; on an exact tie they
+silently report `'same'`. Give them a `'tie'` value or a tolerance.
+
+## What I could not check, and why
+
+- **Nothing above `n = 5`.** The independent construction carries a `q^{4n}`
+  tensor: 65 kB at `n = 4`, 1 MB at `n = 5`, 16 MB at `n = 6`. `n = 6` is
+  reachable and was not run.
+- **`log_matmul`'s 50x speed claim, the 2e-6 unbalanced drift, and the
+  float32 threshold shift** are all inherited upstream measurements. I read the
+  code and believe the logic; I re-measured none of them.
+- **The real PM shell chain.** F17 validates the Class-2 check on a
+  *surrogate* with the right structure, not on the object upstream measured.
+  The surrogate reproduces the phenomenon and yields a gate that needs no
+  ceiling; it does not confirm upstream's specific `N ~ 200`, and F17 argues
+  that number is a property of the readout rather than of the family.
+- **`shared/registry.py`'s alias table against `families/README.md`** — checked
+  by `test_registry.py`, not independently by me.
+- **`families/perfect_matching/` is a moving target** (the Implementer is
+  building Phase 0 routes there for later promotion) and was out of scope for
+  this pass by the Manager's instruction.

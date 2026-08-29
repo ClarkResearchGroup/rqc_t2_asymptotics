@@ -4,7 +4,7 @@
 Family-independent numerics: arithmetic that is delicate for reasons having
 nothing to do with which circuit family is being studied.
 
-Two things so far, and they are two answers to one problem: **these quantities
+Four things so far, and they are four answers to one problem: **these quantities
 span hundreds of nats**.  The mixed sector's stationary measure underflows
 float64 above n ~ 530, the all-zeros overlap is `e^{-O(N)}`, and the amplitude a
 label reads sits O(N) nats below the top of its own row.

@@ -133,6 +133,13 @@ def trace_product(A, B, n):
     return float(np.einsum('ij,ji->', Am, Bm))
 
 
+#: Hold the `2^n` label projectors in memory only while they fit in this many
+#: bytes.  Each is `q^{4n}` float64: 0.5 MB at `n=4, q=2` (8 MB for all 16), but
+#: 134 MB at `n=6` (8.6 GB for all 64).  Above the budget they are rebuilt on
+#: demand, which is slower and is the only way `n=6` runs at all.
+PROJECTOR_CACHE_BYTES = 1 << 30
+
+
 def kernel_rows(n, q, sector, gatesets, depths, rows=None):
     """ `{T: {b: K^T(b, .)}}` straight from the definition.
 
@@ -144,18 +151,25 @@ def kernel_rows(n, q, sector, gatesets, depths, rows=None):
     N = 1 << n
     rows = range(N) if rows is None else list(rows)
     G = gate_matrix(q, sector)
-    projectors = [label_projector(n, q, sector, a) for a in range(N)]
+
+    if N*(q**(4*n))*8 <= PROJECTOR_CACHE_BYTES:
+        held = [label_projector(n, q, sector, a) for a in range(N)]
+        proj = held.__getitem__
+    else:
+        def proj(a):
+            return label_projector(n, q, sector, a)
+
     out = {t: {} for t in depths}
     for b in rows:
-        X = projectors[b]
+        X = proj(b)
         trb = trace(X, n)
         if 0 in depths:
-            out[0][b] = np.array([trace_product(projectors[a], X, n)/trb
+            out[0][b] = np.array([trace_product(proj(a), X, n)/trb
                                   for a in range(N)])
         for t in range(1, depths[-1] + 1):
             X = apply_layer_channel(X, n, q, sector, gatesets, G)
             if t in depths:
-                out[t][b] = np.array([trace_product(projectors[a], X, n)/trb
+                out[t][b] = np.array([trace_product(proj(a), X, n)/trb
                                       for a in range(N)])
     return out
 

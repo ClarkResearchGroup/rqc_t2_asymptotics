@@ -145,3 +145,46 @@ it is now in `CONVENTIONS.md`.
 
 The Auditor's version is the more operational: **the same commit that adds a
 guard either demonstrates it firing or marks it unvalidated.**
+
+
+## Author discomfort is not reader discomfort
+
+The Planner proposed merging four cross-cutting sections, then declined his own
+proposal after looking properly. Two things worth keeping.
+
+**The question was wrong.** They were never four locations of one kind. Two are
+content and divide on a real seam: one collects failures where *the number comes
+out wrong*, the other failures where *a right number is used wrongly* — and the
+second set is exactly the set **no `If it fails:` branch can catch, because in
+every one of them the step succeeded.** The other two are a lookup table and an
+index. The reader's problem was never "four places to search"; it was not
+knowing which to open, which is a map problem, and a map fixed it.
+
+**Why he proposed it anyway:**
+
+> "I had just *made* §0.8 and was feeling the cost of it. But that cost was mine
+> — deciding where things go — and the reader's cost is different — knowing
+> where to look. **I generalised from author discomfort to reader discomfort,
+> and they aren't the same discomfort.**"
+
+Worth watching for in myself: the urge to restructure usually arrives right
+after doing the work of placing something, and it is about the placing, not the
+reading.
+
+**And the concrete argument that settled it**, which I would not have thought
+of: §0.6's items are cited **by number**, and no longer only inside the
+document — `dense.py`'s docstring, `working_notes.md` and `reference/phase0.json`
+all cite them, all committed. A renumber would silently invalidate references in
+committed code while an Implementer works against the text. *A restructure whose
+cost lands on someone else's committed work, to fix something a table solves, is
+not a trade worth making.*
+
+Cross-document citation by number is a real constraint that arrives silently.
+Worth knowing before the next reorganisation, not during it.
+
+## A usable test for exemptions
+
+Also his, and general:
+
+> "An exemption you can state in one clause is almost certainly real; one you
+> cannot is almost certainly you wanting to skip a step."

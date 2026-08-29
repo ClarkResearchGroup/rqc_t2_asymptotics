@@ -189,8 +189,9 @@ notion & readout applied to \eqref{eq:devexp} & of form \eqref{eq:master}? & DEV
 \noindent$^\dagger$ Unsigned is not the same as uncontrolled. The \emph{absolute}
 error of an $\ell^1$ readout is bounded, by the same outer gap as the quadratic
 case; it is the \emph{relative} error that is not, because the cancellation
-enters it as a division. Proposition~\ref{prop:l1err} is the exact statement,
-and \S\ref{sec:additive_scheme} says what to report in place of the missing sign
+enters it as a division. Proposition~\ref{prop:l1err} is the exact statement
+and Proposition~\ref{prop:l1computable} the evaluable one, and
+\S\ref{sec:additive_scheme} says what to report in place of the missing sign
 check.
 
 \noindent \textbf{The \#4 row needs its own sentence.} Its readout is a max over
@@ -1341,7 +1342,8 @@ measure. \end{proof}
         conditioning rules ask for.
   \item \textbf{At $r=0$ it is the gap-to-error bound.} $E_0=\sqrt{\chi^2(T)}$,
         and $\chi^2(T)\le\lambda_1^{2T}(1/\pi(\vec b)-1)$ recovers
-        \texttt{convergence\_reductions.tex} \eqref{eq:gaptotvd} exactly. So
+        \texttt{convergence\_reductions.tex}'s gap-to-error bound
+        \texttt{eq:gaptotvd} exactly. So
         \eqref{eq:l1computable} is that bound with the retained modes taken out
         and the spectral profile kept rather than bounded ---
         strictly sharper, same lineage.
@@ -1365,7 +1367,7 @@ matter:
 
 \begin{itemize}
   \item \textbf{At the right rank there is nothing wrong with the $\ell^1$
-        notions.} With $r$ chosen at a real gap, $C/A$ is an ordinary constant
+        notions.} With $r$ chosen at a real gap, $C_{\rm tail}/A$ is an ordinary constant
         and \eqref{eq:l1bound} is as good as \eqref{eq:clusterbound}. The
         additive scheme is not intrinsically worse than the relative one.
   \item \textbf{At the wrong rank it fails differently, and worse.} For a

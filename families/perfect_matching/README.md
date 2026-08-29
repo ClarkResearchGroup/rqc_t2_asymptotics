@@ -5,9 +5,16 @@
 
 ## Definition
 
-Gates placed on a uniformly random perfect matching each layer. TODO: pin down
-the exact ensemble — in particular the underlying graph the matching is drawn
-from, and the gate distribution.
+One layer draws a perfect matching **uniformly from all $(n-1)!!$ perfect
+matchings of the complete graph $K_n$** ($n$ even) and applies a gate to every
+pair simultaneously. Gates are independent Haar-random two-qubit gates on
+$U(d)$, $d=q^2$; work is done at $q=2$, with $q=3$ (and some $q=5$) as
+cross-checks.
+
+**Layers are i.i.d. across depth**, so the depth-$T$ kernel is the $T$-th power
+of the one-layer kernel. This is a property of *this* family, not a general one
+— it is false for permuted brickwork — so state it rather than assume it. It
+also delivers time-reversal symmetry for free (see `theory/` assumption A2).
 
 `PM` and `PCG` are synonyms for this ensemble; Perfect Matching is the name the
 literature currently prefers. This family is a sibling of `graphs/complete/`,

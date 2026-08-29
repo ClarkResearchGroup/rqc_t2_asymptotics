@@ -232,3 +232,28 @@ vars: the tester SDP (`RCC_SLOW_SDP=1`, ~9 min) and a q=3 structural check
 oracle rather than anything on a production path — so the cap costs us nothing
 here except that one certification, which we would inherit as a recorded result
 rather than re-run.
+
+## 2026-08-29 ~13:40 — filed family-scoped findings, per the updated tier rule
+
+`_agents/README.md` gained a "the tier is a property of the file, not the
+folder" section mid-task: family-scoped working notes belong in
+`families/<f>/working_notes.md`, role-scoped ones stay here. Appended a signed
+entry to `families/perfect_matching/working_notes.md` covering the PCG-specific
+traps (the TRS/rank-collapse confusion, the dominant-label domain of validity,
+the diagonal-collapse-is-family-specific point, the two-formulas discrepancy,
+the `pcg_label_curve` breakage regime), the refuted approaches, and their
+current closed form. Did **not** move anything out of this log — history here is
+append-only and this log is the survey narrative, which is role-scoped by nature.
+Some overlap between the two files is correct under the new rule; they are
+scoped by different axes, not partitioned.
+
+Also answered, in that entry and flagged ready-to-promote, the open TODO in
+`families/perfect_matching/README.md` ("pin down the exact ensemble"): matching
+drawn uniformly from all `(n-1)!!` perfect matchings of `K_n`, independent Haar
+gates on `U(q^2)`, layers i.i.d. across depth. Left the README itself alone —
+it is living tier and not mine to edit.
+
+### Final state check
+Source repo verified unmodified at end of task: HEAD still `67ab9b8`, still 15
+dirty files (6 M + 9 ??), byte-identical status to the survey start. No script
+from that repo was executed at any point.

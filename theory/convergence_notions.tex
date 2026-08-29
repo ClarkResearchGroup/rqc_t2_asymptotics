@@ -82,22 +82,63 @@ architecture assumptions the project's shared code and theory actually rely on.
 
 \section{Architecture assumptions}
 
-% TODO: The audit trail. List every structural assumption the project's
-% shared theory and shared code rely on, and for each: where it is used,
-% and what breaks without it.
-%
-% Known standing assumption (brief SS4):
-%
-%   All circuit families under study have time-reversal-symmetric moment
-%   operators. This is project-wide and is baked into shared theory and
-%   shared code from the start rather than rediscovered per family.
-%
-% TODO: state this precisely, prove or cite what it buys us (self-adjointness
-% of the relevant operator and the consequences for its spectrum), and mark
-% which results in Section 3 depend on it.
-%
-% Add assumptions here as they are introduced. An assumption used in code
-% but absent from this list is a bug in the list.
+%% The audit trail. Every structural assumption the shared theory and shared
+%% code rely on, where it is used, and what breaks without it. An assumption
+%% live in code but absent from this list is a bug in the list.
+
+\subsection*{A1. Time-reversal symmetry (moment operator Hermitian)}
+
+Standing project-wide fact (brief \S4). Proved for PCG in
+\texttt{belkin\_2designs.tex}; a Hermitian moment operator is the statement in
+question.
+
+%% WHAT IT LICENSES -- record this, because it is easy to mistake for a speedup.
+%% Per additive_vs_measurable_2026-08-29.tex, "Where time-reversal symmetry
+%% enters": the supremum defining the error runs over 4^k orientation words.
+%% Conjugation invariance is automatic for Haar gates. Transposition invariance
+%% holds exactly when the reversed architecture has the same distribution --
+%% that is time-reversal symmetry -- and for i.i.d. layers it is automatic.
+%% Together they collapse the 16 words at k=2 to the two sector classes.
+%%
+%% So TRS is not an optimisation. It is what licenses "max over two sectors"
+%% as the genuine supremum over words, and it is one of three hypotheses of
+%% the imported mixed-query proposition. Every notion defined as a max over
+%% sectors -- which is every strong notion, including the strong measurable
+%% error -- inherits this dependency.
+%%
+%% WHAT BREAKS WITHOUT IT: the sector reduction is not licensed, and a
+%% "max over two sectors" is no longer known to be the supremum. The strong
+%% notions would have to be re-derived over the full word set.
+%%
+%% WHERE TO CHECK IT PER FAMILY: for i.i.d. layers it is automatic, so it
+%% comes free wherever assumption A2 holds. It is NOT free where A2 fails --
+%% permuted brickwork (PB) correlates its layers, and is the known case where
+%% A2 is false. A family with correlated layers needs TRS established
+%% separately before any strong notion is computed for it.
+
+\subsection*{A1'. What is NOT an instance of A1}
+
+%% Recorded because the mistake is available and the upstream work warns
+%% against it explicitly in five separate places.
+%%
+%% The PCG label tie A(h) = A(N-h) is NOT time-reversal symmetry. It is a
+%% RANK COLLAPSE: F K_M = K_M for a site-covering layer, together with
+%% detailed balance. See findings.md 1.6, pcg_notes.tex (Prop., "Rank
+%% collapse"), derivation.md, TODO.md.
+%%
+%% Both facts are true -- PCG does have TRS, and the label tie is not how you
+%% see it. Citing the tie as evidence of TRS would be a wrong justification
+%% for a right conclusion, which is the kind of error that survives review
+%% because the conclusion checks out.
+
+\subsection*{A2. Layers i.i.d.\ across depth}
+
+%% The depth-T kernel is the T-th power of the one-layer kernel. Holds for PCG.
+%% Explicitly FALSE for permuted brickwork (PB), which correlates its layers.
+%% A2 also implies A1 (see above), so a family failing A2 loses two
+%% assumptions at once, not one.
+
+%% TODO: add assumptions as they are introduced.
 
 \section{Open questions}
 

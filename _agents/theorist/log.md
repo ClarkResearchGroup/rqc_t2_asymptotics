@@ -920,3 +920,176 @@ converges to the same Haar rows, so every oracle in `kernels.py` passes.
 - The **N~200 gauge crossover** is unverified here; the shell chain does not
   exist yet. `rem:crossover` already says "measure it, do not compute it", which
   is the right posture, but it is now also literally unverified by us.
+
+## 2026-08-29 — T14 / T13 / findings 11 and 13, resumed after an API error
+
+### What was already done, checked before restarting anything
+
+The previous run died mid-task but its work was swept into commit `10e779b`.
+Verified against the files rather than against the README, which is how I found
+the one thing the README claimed and the file did not have. State on arrival:
+
+- **T14 — done** in `convergence_reductions.tex`: `lem:period` (palindromic
+  depths from the layer word's period), the parity table with both
+  instantiations, `prop:iidparity`, `prop:haarlayerpsd`, `prop:a1ppkernel`
+  (A1$''\Rightarrow$A6), the "what depth counts" paragraph, and the rewritten
+  §3 A1$''$ entry. Re-read all of it; the derivations check out and the parity
+  is derived rather than tabulated, which was the ask.
+- **T13 — done** in `convergence_notions.tex` §1, and the sweep was real: every
+  `lambda_2` remaining in `theory/*.tex` means the *third* eigenvalue, which is
+  correct under the settled convention.
+- **Finding 13 — done**, §2.4(e), including the part the finding did not ask
+  for: what actually binds at `n≈12` (time under the 120 s cap, one factor of
+  `2^n` over the single-label route), so the corrected entry replaces the wrong
+  cause rather than deleting it.
+- **Finding 11 — the README said done; it was not.** `approximations.tex` had
+  not been touched since `f44a737`. It in fact had `prop:l1computable`, so the
+  work existed — and it is wrong. Below.
+
+### The one real finding: `prop:l1computable` was not an upper bound
+
+As written it was
+`E_r² = χ²_b(T) − λ_1^{2T}‖P_r e_b‖²`, i.e. the retained modes subtracted **at
+the cluster's single rate**. For `i ≤ r`, `μ_i ≤ μ_1`, so that term
+*overstates* the retained energy and the difference *understates* the discarded
+energy. **The inequality points the wrong way**, and the radicand can go
+negative — surfacing as a `NaN`, not as a warning. It also silently dropped the
+second error source entirely: the retained modes do not actually share the rate
+`λ_1`, and the mismatch `Σ_{i≤r}(λ_i^T − λ_1^T)u_i(b)u_i` is part of the
+residual being bounded.
+
+Measured on random reversible chains with prescribed spectra (scratchpad,
+`m ≤ 12`, numpy, ~1 s):
+
+| case | r | T | true `‖·‖_1` | old `E_r` |
+|---|---|---|---|---|
+| generic spectrum | 2 | 5 | 2.33e-4 | 1.85e-4 |
+| generic spectrum | 2 | 8 | 1.35e-6 | `NaN` |
+| retained pair `+0.500 / −0.4999` | 2 | 3 | **5.4e-1** | **6.3e-3** |
+
+The third row is the one that matters: an understatement by two orders of
+magnitude, in exactly the near-degenerate-pair configuration the section exists
+for.
+
+**Why it survived being written down, which is the part worth keeping.** At
+`r = 1` the two forms are *identical* (`μ_r = μ_1`, `s_r = 0`), and `r = 1` is
+the only rank this project has licensed. The formula was checked where it is
+right, and it is wrong precisely in the case it was introduced to handle. That
+is the house failure shape (right conclusion, wrong derivation) arriving in my
+own predecessor's work, so it is worth being explicit that reading it as
+"already done" and moving on was the available mistake.
+
+**Replacement**, verified on four spectrum families (tight cluster of 3,
+sign-straddling pair, generic, exact 3-fold degeneracy), every `b`, `r ≤ 5`,
+`T ≤ 16`:
+
+    E_r(T,b) = sqrt( χ²_b(T) − μ_r^{2T} N_r(b)² ) + s_r(T) N_r(b)
+    N_r(b) = ‖P_r e_b‖_{L²(π)},   s_r(T) = max_{i≤r} |λ_1^T − λ_i^T|
+
+`true/E_r` lands between 0.90 and 0.95 at the tight ranks, and the radicand is
+provably non-negative, so the `NaN` failure mode is gone as well.
+
+Three things I had to establish to keep it inside the playbook's conditioning
+rules, since a bound nobody may compute is what finding 11 was about:
+
+1. `N_r(b)² = (Π_r)_{bb}/π(b)` — **one diagonal entry of the retained
+   projector**, not the eigenvectors. So "compute the projector, never two
+   amplitudes and a difference" is satisfied literally.
+2. `s_r(T)` needs the retained **eigenvalues** individually. That is legal where
+   using the retained eigenvectors individually is not: eigenvalues of a
+   symmetric matrix are perfectly conditioned by Weyl whatever the gaps, while
+   the eigenvectors inside a cluster are not conditioned at all. This is the one
+   piece of within-cluster information that survives being clustered, and I had
+   not seen it stated anywhere in our documents.
+3. The floor. The existing bullet said "below `~eps_mach·χ²` the subtraction
+   reports roundoff". The floor is on `E_r²`, so **the floor on `E_r` is its
+   square root** — `sqrt(eps_mach)·sqrt(χ²) ≈ 1.5e-8 ‖u_T‖_2`, a
+   half-precision floor. The exact-3-fold-degeneracy run is what exposed this:
+   there the *reference* computation (`matrix_power` at `T=9`) was the noisy
+   one at `1.2e-9` while `E_r` correctly reported `1.6e-16`.
+
+Two structural readings I kept in the document because they are worth more than
+the formula:
+
+- The two summands **are** `sec:twogaps`'s two gaps, arriving as two terms of
+  one bound. Term (b) decays like `μ_{r+1}^T`; term (a) *grows* like
+  `T·g_in·μ_1^T` before saturating. So `E_r` need not decrease when `r`
+  increases — a wider cluster buys outer decay and pays inner spread. Observed
+  in the runs (tight cluster of 3: `E_1 < E_3` while the true residual runs the
+  other way).
+- **If the retained set straddles zero** — a `±` pair, which a modulus-ordered
+  cut produces without complaint — then `s_r(T) ≈ 2μ_1^T` at odd `T` and the
+  bound is as large as the estimate. That is not pessimism; the single-rate
+  treatment is *false* there, because the two modes alternate between adding and
+  cancelling with parity. Added "check the signs of the retained eigenvalues
+  before treating a modulus cluster as one rate". PM's mixed pair is same-sign,
+  so this has not bitten, and that is luck rather than design.
+
+### The `0.20`–`0.24` window: a second right-number-wrong-object
+
+Chased because the Implementer reported reproducing it independently at
+`n = 4,6,8`, and the number is quoted in three places.
+
+Provenance: upstream `theory/claude/eigenstructure_notes_2026-08-29.md` §6,
+"the top mode is isolated (gap 0.20–0.24)", for the **same-sign** sector; and
+the mixed sector's pair-to-rest gap, `0.13/0.17/0.20/0.22/0.23` at
+`n = 16..64`. Those are the same number for PM because the mixed block's
+spectrum is the union of the two same-sign parity blocks' — so both are
+**`n = 32`–`64` figures**.
+
+What was measured here: same-sign `λ_1 − λ_2 = 0.320, 0.384, 0.339` at
+`n = 4,6,8` — outside the window and not settling — while `λ_2` *alone* is
+`0.227, 0.200, 0.234`, which is inside it. **The window was matched by the
+wrong object**: a gap and an eigenvalue, coinciding because `λ_1 ≈ 2λ_2` at
+these sizes, which stops being true as `λ_1` falls to its asymptote.
+
+The `r = 1` licence is unaffected and I said so — it rests on `g_out(1) ≈ 0.6`
+flat and on `ρ(T)` constant to seven digits from `T = 14`, both dimensionless,
+both self-contained. The inherited number adds nothing to it and should not be
+cited as corroboration.
+
+Also corrected on the way: `approximations.tex` said the mixed pair-to-rest gap
+"does not move with `n`" while the table four pages later shows it moving
+`0.13 → 0.23`, a 77% rise. The content is that it does not *close*. `PATTERN.md`
+reproduces the stronger phrasing faithfully.
+
+### Absorbed from the Implementer
+
+- **Non-monotone `λ_1`** (`0.5467, 0.5840, 0.5736, 0.5492`, still moving at
+  `n = 10`, against `λ_* ≈ 0.400`): written into `rem:gapwindow` as a standing
+  qualification — no large-`n` statement in `approximations.tex` is visible at
+  `n ≤ 10` for PM, and a depth-to-reach slope taken there is pre-asymptotic.
+- **Exact degeneracy in the odd parity block** (`λ_1 = λ_2 = λ_3`, `n = 4,6`):
+  `rem:exactdegen`, placed next to `rem:notdegenerate` because the two are
+  opposite objects and the document previously only had the word "degenerate"
+  as something to argue *against*. Exact degeneracy is the **easy** case for
+  truncation (`s_r = 0`, single rate exact) and the **impossible** case for
+  eigenvector reading (undefined in exact arithmetic, so precision does not
+  help), and it forces `r ≥ m`, making `r = 1` vacuous rather than merely
+  loose. The measurement stays in the family's notes; only the trichotomy is
+  shared.
+
+### T13, second pass
+
+The sweep is real inside `theory/` and PM. Two places are not swept and are not
+mine to edit, recorded in the `%%` comment in `convergence_notions.tex` §1:
+
+- **`PATTERN.md` carries both conventions at once** — §A "lambda_2(K) — the
+  largest non-unit eigenvalue" (textbook) and G3 "`g_out(1) = 1 -
+  lambda_2/lambda_1`" (ours). The two readings of G3 both produce a plausible
+  `O(1)` number and neither errors: at PM same-sign `n = 4` they give `0.585`
+  (intended) and `0.453` (textbook reading). This is T13's exact failure shape,
+  inside the document that is most likely to be followed literally.
+- `shared/notions.py`'s `subdominant_modulus` docstring says "lambda_2 within
+  the class". The function *name* is convention-free and right; only the prose
+  is on the other convention.
+
+### Not done
+
+- The §3 A1$''$ inherited table still prints the brickwork row's
+  `(L_O L_E)^{2k+1}` display, with the letter-drop correction stated beneath it
+  rather than in the cell. Left as is: the cell is a faithful quotation of the
+  source and the correction is adjacent. Flagged in case anyone prefers the
+  cell corrected and the quotation demoted to a footnote.
+- Nothing has been done about `#4`'s pair-max scheme (still open from T10) and
+  nothing here changes that.

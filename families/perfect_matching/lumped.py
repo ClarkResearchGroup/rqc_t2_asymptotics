@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+`PATTERN.md` Phase 1.3 for `perfect_matching`: the genuine state-space lumping.
+
+TWO CHAINS, ONE FILE.
+
+    pair chain   O(n^2) states, one chain per query-row weight `h`; gives the
+                 EXACT weak relative error for that row, hence (maxing over
+                 `h`) the exact `eps_r`.  Reaches `n ~ 40`.
+    shell chain  O(n) states, the `h = 0` / `h = n` extremal row only.  Reaches
+                 `n` in the hundreds.  Built from a SECOND, independent
+                 derivation (matching counts + a binomial), not as a special
+                 case of the pair chain -- see `shell_layer_matrix`.
+
+WHY IT LUMPS AT ALL.  One PM layer is a uniform mixture over all `(n-1)!!`
+matchings of `K_n`, so the label kernel commutes with every site permutation:
+`K(sigma a, sigma a') = K(a, a')`.  Fix a query row `b` with `|b| = h`.  Its
+stabiliser `S_h x S_{n-h}` acts transitively on
+
+    C(j, k) = { a : |a AND b| = j, |a AND NOT b| = k },
+
+so `sum_{a' in C'} K(a, a')` is constant over `a in C`.  That is Kemeny--Snell
+strong lumpability, EXACTLY -- not an approximation, and no error term.  The
+initial condition `delta_b` is the singleton class `C(h, 0)`, and the reference
+`pi_b(a)` depends on `a` only through `|a| = j + k`, so it is constant on
+classes too.  Both facts are needed; lumpability of the kernel alone would not
+let you read a relative error off the lumped chain.
+
+THE TRAP THIS FILE IS BUILT AROUND -- `PATTERN.md` section 0.6 item 3, and the
+correctness auditor's Class 1.  A lumped route that drops the class
+multiplicity `m(C) = C(h,j) C(n-h,k)` reports a number that is positive, decays
+geometrically, and fits an exponential.  Dropping `m` always UNDER-reports a
+TVD, so **no upper-bound assertion can catch it** and no plausibility check
+will either.
+
+The fix upstream states is MASS COORDINATES, and it is the reason this file
+never carries a per-representative density:
+
+    P[C] = sum_{a in C} R_b(a)        carried; row-stochastic transitions
+    Pi[C] = m(C) * pi_b(j + k)        reference; the ONLY place `m` appears
+
+    TVD   = (1/2) sum_C |P[C] - Pi[C]|          no multiplicities
+    eps_r = max_C |P[C]/Pi[C] - 1|              no multiplicities
+
+`m` enters exactly once, in `Pi`, and `Pi` is a probability vector -- so a
+dropped multiplicity moves `sum_C Pi[C]` off `1` and `assert_lumping` fires.
+
+**That guard is not sufficient on its own, and this file says so rather than
+leaning on it.**  The auditor's note is explicit: on a RATIO route the
+multiplicities cancel between numerator and denominator, so an implementer who
+drops `m` from `Pi` and then renormalises `Pi` to sum to `1` gets past the
+normalisation guard with a wrong number.  Three further guards exist for that
+case and each is demonstrated firing in `phase13.py::teeth`:
+
+    sum_C m(C) == 2^(n-1)      the classes cover the parity block, no orbit
+                               dropped or double counted (2^(n-1), not 2^n:
+                               one parity block, see PARITY below)
+    Pi L == Pi                 the reference is the chain's own stationary law
+    Pi[C] L[C,C'] symmetric    detailed balance -- the check that survives a
+                               renormalised wrong `Pi`
+    full-space overlap gate    `phase13.py::gate`, n = 4, 6, 8, all rows, and
+                               asserted NON-EMPTY in code
+
+PARITY.  An equal pair goes to `00` or `11` and an unequal pair stays unequal,
+so `|a| mod 2` is conserved by every layer.  The chain therefore lives on one
+parity block, `pi_b` is that block's stationary measure (`A7` -- there are two
+and the bare phrase does not denote), and the class count is `2^(n-1)`.
+
+GAUGE.  This file carries the RATIO gauge `u = P/Pi - 1`, not the additive one.
+That is a real difference from `deviation.py`, which carries the additive gauge
+because `shared.kernels.apply_layer` only propagates rows and there is no
+`direction='function'` applier.  Here the transition is an explicit small
+matrix, so `u -> L u` (the function direction) costs nothing -- and the ratio
+gauge's floor is `~eps_mach` independent of `n`, where the additive gauge's is
+`eps_mach * Pi_max/Pi_min`.  Measured on the shell chain at `n = 24` that ratio
+is `5e13`, i.e. an additive-gauge floor of `1e-2`, ABOVE the `1e-3` level
+`PATTERN.md` section 1.1 asks for a depth-to-reach at.  The additive gauge does
+not reach `n = 24` here; the ratio gauge does.  `u' = L u` is legitimate because
+the lumped chain is reversible (asserted), which makes `L` its own
+time-reversal.
+
+REPROJECTION.  `<Pi, u> = 0` exactly; `u -= Pi.dot(u)` every step
+(`PATTERN.md` section 0.6 item 6).  `run` returns the PRE-projection drift
+alongside the curve, because after projecting, `sum_C P[C] = 1` is an identity
+and the auditor's normalisation guard would be vacuous at depth -- the drift is
+what still carries information.
+"""
+
+from math import comb, factorial
+
+import numpy as np
+
+from shared import kernels as K_
+
+#: classes of site, in the DP's fixed order.  A = in b and a=1, B0 = in b and
+#: a=0, C = outside b and a=1, D = outside b and a=0.  `x < 2` means "inside
+#: b"; `x % 2 == 0` means "carries a one".
+_A, _B0, _C, _D = 0, 1, 2, 3
+
+
+def _contrib(x, y, p, r):
+    """ What one gate on a pair of sites of classes `(x, y)` adds to `(j', k')`.
+
+    The same-sign edge kernel (`shared.kernels.edge_kernel`) says: a pair whose
+    two labels AGREE is refreshed to `00` with weight `p` and `11` with weight
+    `r`; a pair whose labels DISAGREE stays disagreeing, with the single `1`
+    landing on either site with probability `1/2`.  `j'` counts ones landing
+    inside `b`, `k'` ones landing outside.
+    """
+    bx, vx = x < 2, x % 2 == 0
+    by, vy = y < 2, y % 2 == 0
+    if bx and by:                      # both sites inside b
+        return ((0, 0, p), (2, 0, r)) if vx == vy else ((1, 0, 1.0),)
+    if not bx and not by:              # both outside
+        return ((0, 0, p), (0, 2, r)) if vx == vy else ((0, 1, 1.0),)
+    return ((0, 0, p), (1, 1, r)) if vx == vy else ((1, 0, 0.5), (0, 1, 0.5))
+
+
+def _level(m):
+    """ Every `(nA, nB0, nC, nD)` summing to `m`. """
+    for a in range(m + 1):
+        for b in range(m - a + 1):
+            for c in range(m - a - b + 1):
+                yield (a, b, c, m - a - b - c)
+
+
+def matching_dp(n, q):
+    """ `f[(nA, nB0, nC, nD)][dj, dk]`, for every count vector summing to `n`.
+
+    `f` is the distribution of `(j', k')` produced by ONE layer acting on a
+    label with `nA` ones inside `b`, `nB0` zeros inside `b`, `nC` ones outside
+    and `nD` zeros outside.  It is a property of the counts alone, so ONE DP
+    serves every query-row weight `h` -- `f(j, h-j, k, n-h-k)` is the row of
+    the pair chain for class `(j, k)`.
+
+    HOW THE AVERAGE OVER `(n-1)!!` MATCHINGS IS TAKEN WITHOUT ENUMERATING THEM.
+    Fix any one site; in a uniform random perfect matching its partner is
+    uniform over the other `m - 1` sites, and conditionally the rest is a
+    uniform random perfect matching of what remains.  So pick the first
+    non-empty class, branch on its partner's class with probability
+    `count_Y / (m - 1)`, and recurse.  Exact, and `O(n^4)` states rather than
+    `O((n-1)!!)` matchings.
+
+    Sites within a class are exchangeable, which is what lets the state be four
+    counts rather than four sets -- the same symmetry that licenses the lumping
+    in the first place, used a second time.
+    """
+    p, r = K_.gate_weights(q)
+    levels = {0: {(0, 0, 0, 0): np.ones((1, 1))}}
+    for m in range(2, n + 1, 2):
+        sub, cur = levels[m - 2], {}
+        for cnt in _level(m):
+            nA, nB0, nC, nD = cnt
+            x = 0 if nA else 1 if nB0 else 2 if nC else 3
+            c1 = list(cnt)
+            c1[x] -= 1
+            out = np.zeros((nA + nB0 + 1, nC + nD + 1))
+            for y in range(4):
+                if c1[y] == 0:
+                    continue
+                c2 = list(c1)
+                c2[y] -= 1
+                s = sub[tuple(c2)]
+                w0 = c1[y]/(m - 1.0)
+                for dj, dk, w in _contrib(x, y, p, r):
+                    out[dj:dj + s.shape[0], dk:dk + s.shape[1]] += (w0*w)*s
+            cur[cnt] = out
+        levels[m] = cur
+        del levels[m - 2]
+    return levels[n]
+
+
+# --------------------------------------------------------------- the reference
+def pi_label(n, q, parity):
+    """ `pi(a)` as a function of `|a| = w` alone, length `n+1`, PER LABEL.
+
+    `pi(a) = (q+1)^(n-w) (q-1)^w / Z`, `Z = ((2q)^n +/- 2^n)/2` for even/odd
+    parity -- the closed form of `shared.kernels.stationary(n, q, 'same',
+    parity)`, which is asserted entrywise in `phase13.py::gate`.  Entries off
+    the parity block are exactly `0.0`, not `1e-17`: a computed reference
+    places its zeros at roundoff and a bare `> 0` support test then admits them
+    (`PATTERN.md` section 0.6 item 2).  Closed forms have exact zeros; this is
+    one, on purpose.
+
+    Exact integer arithmetic then one correctly-rounded division, because the
+    numerator and `Z` are both `~q^(2n)` and the float versions overflow around
+    `n = 530` at `q = 2` while the integers do not.
+    """
+    Z = ((2*q)**n + (2**n if parity == 0 else -2**n))//2
+    out = np.zeros(n + 1)
+    for w in range(n + 1):
+        if w % 2 == parity % 2:
+            out[w] = ((q + 1)**(n - w)*(q - 1)**w)/Z
+    return out
+
+
+def classes(n, h):
+    """ `(js, ks, mult)`: the parity block's classes and their multiplicities.
+
+    Only classes with `j + k = h (mod 2)` exist -- parity is conserved, see the
+    module docstring.  `mult[C] = C(h,j) C(n-h,k)`, the number of labels in the
+    class, and `sum_C mult = 2^(n-1)`.
+    """
+    g = n - h
+    js, ks, mult = [], [], []
+    for j in range(h + 1):
+        for k in range(g + 1):
+            if (j + k - h) % 2 == 0:
+                js.append(j)
+                ks.append(k)
+                mult.append(comb(h, j)*comb(g, k))
+    return np.array(js), np.array(ks), np.array(mult, dtype=float)
+
+
+def reference(n, q, h, multiplicity=True, renormalise=False):
+    """ `Pi[C] = m(C) pi(j+k)`: the Haar reference in MASS coordinates.
+
+    The multiplicity appears here and nowhere else in the pipeline, which is
+    the whole design (module docstring).  `multiplicity=False` is the
+    deliberate Class-1 corruption and exists so `phase13.py::teeth` can watch
+    the guards fire on it; `renormalise=True` is the NASTIER corruption, which
+    survives the normalisation guard and is caught only by detailed balance and
+    the full-space gate.
+    """
+    js, ks, mult = classes(n, h)
+    pi = pi_label(n, q, h % 2)
+    Pi = pi[js + ks]*(mult if multiplicity else 1.0)
+    if renormalise:
+        Pi = Pi/Pi.sum()
+    return Pi
+
+
+# ------------------------------------------------------------- the pair chain
+def pair_layer_matrix(n, q, h, dp=None, per_class_density=False):
+    """ `L[C, C']` for query-row weight `h`: the lumped one-layer kernel.
+
+    Row-stochastic on the parity block, `(h+1)(n-h+1)/2`-ish states.  `dp` is
+    `matching_dp(n, q)`, passed in because one DP serves every `h`.
+
+    `per_class_density=True` is the second Class-1 corruption -- it divides
+    each entry by the destination multiplicity, i.e. reports the per-label
+    density where the mass belongs.  Row sums then leave `1` and
+    `assert_lumping` fires at once.
+    """
+    if dp is None:
+        dp = matching_dp(n, q)
+    g = n - h
+    js, ks, mult = classes(n, h)
+    idx = {(int(j), int(k)): i for i, (j, k) in enumerate(zip(js, ks))}
+    L = np.zeros((len(js), len(js)))
+    for i, (j, k) in enumerate(zip(js, ks)):
+        f = dp[(int(j), h - int(j), int(k), g - int(k))]
+        for jp in range(f.shape[0]):
+            for kp in range(f.shape[1]):
+                t = idx.get((jp, kp))
+                if t is not None and f[jp, kp] != 0.0:
+                    L[i, t] = f[jp, kp]
+    if per_class_density:
+        L = L/mult[None, :]
+    return L
+
+
+# ------------------------------------------------------------ the shell chain
+def _dfact(k):
+    """ `k!!` for odd `k`, with `(-1)!! = 1`.  Exact integer. """
+    if k <= 0:
+        return 1
+    out = 1
+    for i in range(k, 0, -2):
+        out *= i
+    return out
+
+
+def shell_layer_matrix(n, q):
+    """ `W[h, h']`: the `(n+1)`-state weight chain, from a SECOND derivation.
+
+    This is the `h = 0` pair chain -- for the extremal row `b = 0` the
+    stabiliser is all of `S_n`, the classes collapse to `|a|` alone, and the
+    chain is `O(n)` states.  It is NOT computed that way here, deliberately.
+    `PATTERN.md` section 1.3's "agreement on an empty overlap is not agreement"
+    has a sibling: agreement between two names for one computation is not
+    agreement either.  So:
+
+        u = number of pairs of the matching whose two sites disagree.  It is
+        conserved by the layer, and every OTHER pair is refreshed to `11` with
+        probability `r`.  Hence  h' = u + 2 Binom(n/2 - u, r).
+
+        P(u | h) = C(h,u) C(n-h,u) u! (h-u-1)!! (n-h-u-1)!! / (n-1)!!
+
+    -- choose which `u` ones and which `u` zeros are in disagreeing pairs,
+    match them, and pair the rest within their own value.  Exact integers, one
+    correctly-rounded division; `sum_u P(u|h) = 1` is asserted, which is a real
+    check on the count and not a tautology.
+
+    Nothing here mentions `(j, k)`, the DP, or `_contrib`.  The two routes
+    share `gate_weights` and nothing else, so `phase13.py::shell` comparing
+    them is a genuine cross-check of the combinatorics.
+    """
+    from scipy.stats import binom
+    p, r = K_.gate_weights(q)
+    tot = _dfact(n - 1)
+    W = np.zeros((n + 1, n + 1))
+    for h in range(n + 1):
+        g = n - h
+        pu = np.zeros(min(h, g) + 1)
+        for u in range(min(h, g) + 1):
+            if (h - u) % 2:
+                continue
+            pu[u] = (comb(h, u)*comb(g, u)*factorial(u)
+                     * _dfact(h - u - 1)*_dfact(g - u - 1))/tot
+        if abs(pu.sum() - 1.0) > 1e-12:
+            raise AssertionError(
+                f'the disagreeing-pair counts at n={n}, h={h} sum to '
+                f'{pu.sum():.16g}, not 1 -- the matching count is wrong')
+        for u, w in enumerate(pu):
+            if w == 0.0:
+                continue
+            m = n//2 - u
+            i = np.arange(m + 1)
+            W[h, u + 2*i] += w*binom.pmf(i, m, r)
+    return W
+
+
+def shell_reference(n, q, multiplicity=True, renormalise=False):
+    """ `Pi[k] = C(n,k) pi(k)` on the even-parity block.  `b = 0` has `|b| = 0`,
+    so the block is the even one; the odd block is a different chain with a
+    different reference (`A7`). """
+    pi = pi_label(n, q, 0)
+    mult = np.array([comb(n, k) if k % 2 == 0 else 0.0 for k in range(n + 1)],
+                    dtype=float)
+    Pi = pi*(mult if multiplicity else (mult > 0).astype(float))
+    if renormalise:
+        Pi = Pi/Pi.sum()
+    return Pi
+
+
+# ------------------------------------------------------------------- the gates
+def assert_lumping(L, Pi, mult, n, tol=1e-12, what='pair chain'):
+    """ The four structural guards, run before any number is read off `L`.
+
+    Each is here because it catches something the others do not; the pairing of
+    guard to failure is recorded in `phase13.py::teeth`, which corrupts the
+    route on purpose and reports which guard fires.
+
+      1. `sum_C m(C) == 2^(n-1)`  -- the classes tile the parity block.  Catches
+         a dropped or double-counted orbit, which is a DIFFERENT bug from a
+         dropped multiplicity (auditor Class 1).
+      2. `L 1 == 1`               -- mass coordinates.  Catches a per-class
+         DENSITY transition standing in for a mass one.
+      3. `sum_C Pi[C] == 1`       -- catches a reference built without `m`.
+      4. `Pi L == Pi` and detailed balance `Pi[C] L[C,C'] = Pi[C'] L[C',C]`
+                                  -- the only guards that survive a wrong `Pi`
+         that has been renormalised to sum to 1, which is the corruption the
+         normalisation check cannot see.
+    """
+    fails = []
+    if abs(mult.sum() - 2.0**(n - 1)) > 1e-6*2.0**(n - 1):
+        fails.append(f'sum_C m(C) = {mult.sum():.10g}, want 2^(n-1) = '
+                     f'{2.0**(n-1):.10g}')
+    d = float(np.abs(L.sum(axis=1) - 1.0).max())
+    if d > tol:
+        fails.append(f'row sums of L off 1 by {d:.3e}')
+    d = float(abs(Pi.sum() - 1.0))
+    if d > tol:
+        fails.append(f'sum_C Pi[C] off 1 by {d:.3e}')
+    d = float(np.abs(Pi @ L - Pi).max()/Pi.max())
+    if d > tol:
+        fails.append(f'Pi is not stationary for L: rel {d:.3e}')
+    F = Pi[:, None]*L
+    d = float(np.abs(F - F.T).max()/np.abs(F).max())
+    if d > tol:
+        fails.append(f'detailed balance fails: rel {d:.3e}')
+    if fails:
+        raise AssertionError(f'{what} (n={n}): ' + '; '.join(fails))
+    return True
+
+
+def lumping_residuals(L, Pi, mult, n):
+    """ The same five quantities as numbers rather than an exception, so a
+    corruption run can report WHICH guard fired and by how much. """
+    F = Pi[:, None]*L
+    return dict(cover=float(mult.sum()/2.0**(n - 1) - 1.0),
+                rowsum=float(np.abs(L.sum(axis=1) - 1.0).max()),
+                pisum=float(abs(Pi.sum() - 1.0)),
+                stationary=float(np.abs(Pi @ L - Pi).max()/Pi.max()),
+                balance=float(np.abs(F - F.T).max()/max(np.abs(F).max(),
+                                                        1e-300)))
+
+
+# ------------------------------------------------------------------- the run
+def run(L, Pi, start, depths, reproject=True):
+    """ `{T: u}` in the RATIO gauge, plus the pre-projection drift.
+
+    `u[C] = P[C]/Pi[C] - 1`, propagated as `u <- L u`.  That is the FUNCTION
+    direction and it is legitimate here only because the chain is reversible
+    (guard 4 above): `P' = P L` with `P = Pi(1+u)` gives
+    `u' = (Pi L)^-1-weighted ... = L u` exactly when `Pi[C] L[C,C'] =
+    Pi[C'] L[C',C]`.  Read that as a dependency, not a convenience -- on a
+    non-reversible lumped chain this line is wrong and nothing in the output
+    says so.
+
+    Returns `(curves, drift)` where `drift[T]` is `<Pi, u>` BEFORE the
+    projection at depth `T`.  That number is the auditor's `sum_C P[C] = 1`
+    guard: after projecting it is identically zero and tells you nothing, so it
+    is reported from the one place it still carries information.
+    """
+    depths = sorted(set(int(t) for t in depths))
+    u = -np.ones(len(Pi))
+    u[start] += 1.0/Pi[start]
+    out, drift = {}, {}
+    for t in range(1, depths[-1] + 1):
+        u = L @ u
+        drift[t] = float(Pi @ u)
+        if reproject:
+            u = u - (Pi @ u)
+        if t in depths:
+            out[t] = u.copy()
+    return out, drift

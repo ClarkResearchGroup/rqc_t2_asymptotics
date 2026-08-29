@@ -128,8 +128,22 @@ convention-free.
 %% one sentence in each. Every lambda_2 meaning "subdominant" in
 %% convergence_notions, convergence_reductions and numerics was renamed to
 %% lambda_1 in that pass. If a family document still says lambda_2 for the
-%% gap, it is on the old convention and has not been swept --
-%% families/perfect_matching/theory.tex is the known case.
+%% gap, it is on the old convention and has not been swept.
+%%
+%% T13, second pass (2026-08-29). Swept and clean now:
+%% convergence_notions, convergence_reductions, numerics, approximations,
+%% families/perfect_matching/theory.tex (which carries its own sweep note).
+%% NOT swept, and not ours to edit:
+%%   - PATTERN.md, which is on the textbook convention in prose (Sec. A:
+%%     "lambda_2(K) -- the largest non-unit eigenvalue") AND on this one in
+%%     its formulas (G3: "g_out(1) = 1 - lambda_2/lambda_1"). Those two
+%%     readings of G3 differ numerically without either erroring: at PM
+%%     same-sign n=4 they give 0.585 (intended) and 0.453 (textbook reading).
+%%     Reported to the Manager for the Planner; do not silently "fix" one
+%%     side, the whole document needs one pass.
+%%   - shared/notions.py, whose subdominant_modulus docstring says "lambda_2
+%%     within the class". The function name is convention-free and correct;
+%%     only the prose is on the other convention.
 
 \paragraph{Stationary measures.} Mixed: $\pi(\vec a)\propto(q^2-1)^{|\{i:a_i=0\}|}$,
 independent of $\vec b$. Same-sign: $\propto\operatorname{Tr}\Pi_{\vec a}$

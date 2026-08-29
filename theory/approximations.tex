@@ -335,7 +335,13 @@ $(\lambda_1-\lambda_2)\,q^{n}$ & 971 & $5.7\text{e}3$ & $1.70\text{e}4$
 second row grows sub-exponentially --- upstream fits $\sim n^{3.3}$ over six
 points and does not claim it --- so the content is the factor $q^{-n}$ and not
 the polynomial. Meanwhile the gap from this pair \emph{down to the rest of the
-spectrum} is $0.20$--$0.24$ and does not move with $n$.
+spectrum} stays $\Theta(1)$: $0.13$, $0.17$, $0.20$, $0.22$, $0.23$ at
+$n=16,24,32,48,64$ (the table in \S\ref{sec:twogaps}). \textbf{It is not
+constant} --- it grows by $77\%$ over that range and has not obviously settled
+--- so quote it as ``$\Theta(1)$, and $0.20$--$0.24$ for $n\ge32$'', never as
+``$0.20$--$0.24$, independent of $n$''. The content is that it does \emph{not
+close}, which is what makes the pair a cluster and everything below it the
+tail.
 
 \begin{remark}[``doubly degenerate'' is the wrong description, and it misdirects
 the fix]\label{rem:notdegenerate}
@@ -358,6 +364,42 @@ is perfectly well determined --- and rank one is still badly wrong
 (\S\ref{sec:twogaps}, the $n=32$ column). \textbf{The truncation error and the
 conditioning failure are two separate failures with the same cause, and the
 truncation error arrives first.}
+\end{remark}
+
+\begin{remark}[exact degeneracy is the \emph{other} object, and it is the easy
+one]\label{rem:exactdegen}
+Having said that ``degenerate'' misdescribes a closing cluster, it is worth
+saying what a genuine degeneracy does, because both occur in this project and
+the repairs differ. A closing cluster has $g_{\rm in}>0$ shrinking with $n$; an
+exactly degenerate eigenvalue of multiplicity $m$ has $g_{\rm in}=0$ at every
+$n$, by a symmetry rather than by a coincidence. Three consequences, all
+opposite in sign to the cluster's:
+\begin{itemize}
+  \item \textbf{The single-rate treatment is exact}, not approximate:
+        \eqref{eq:singlerate} is an identity on the eigenspace, and
+        $s_r(T)=0$ in \eqref{eq:l1computable}, so the retained term vanishes and
+        the bound collapses to its tail half. Degeneracy costs the truncation
+        \emph{nothing}.
+  \item \textbf{The individual eigenvectors really are undefined} --- here
+        ``basis choice'' is the right words, and any quantity read off one
+        member of the eigenspace is a property of an arbitrary rotation, not of
+        the kernel. Only $P_r$-measurable quantities are well posed. This is
+        the one place where an eigensolver's output is meaningless in
+        \emph{exact} arithmetic, so no amount of precision repairs it.
+  \item \textbf{The rank must be at least the multiplicity, and $r=1$ is
+        excluded outright.} With an $m$-fold top, a rank-$1$ cut has
+        $g_{\rm out}(1)=0$ and every bound in \S\ref{sec:dev} is vacuous
+        exactly, not nearly. The \S\ref{sec:signature} tests do not flag this as
+        a slow decay; they see no decay at all in the deficit.
+\end{itemize}
+\textbf{This is observed, not hypothetical}: the same-sign \emph{odd} parity
+block of \texttt{perfect\_matching} has $\lambda_1=\lambda_2=\lambda_3$ at $n=4$
+and $n=6$ (Implementer, Phase 1.2; the measurement and its $n$-range belong in
+that family's notes, not here). It does not disturb that family's deliverable
+because the odd block never dominates --- but the rank rule above is what makes
+that a statement about \emph{which block is read} rather than a lucky escape,
+and any route that does read an odd-block eigenvector is reading one vector out
+of a $3$-dimensional eigenspace.
 \end{remark}
 
 \subsection{Truncating at a cluster}
@@ -693,12 +735,53 @@ family \emph{and of the sector}, and must be recorded per sector.
 \toprule
 sector & top-of-spectrum structure & correct rank \\
 \midrule
-same-sign $(2,0)$, PM & isolated, gap $0.20$--$0.24$ & $r=1$; good to $0.05$ layers \\
+same-sign $(2,0)$, PM & isolated; gap $0.20$--$0.24$ at $n=32$--$64$,
+                        $0.32$--$0.38$ at $n=4$--$8$ & $r=1$; good to $0.05$ layers \\
 mixed $(1,1)$, PM & cluster of $2$, $g_{\rm in}=\Theta(q^{-n})$ & $r=2$; $r=1$ costs $+33$ layers at $n=64$ \\
 every other family & \textbf{not checked} & \textbf{unknown} \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\begin{remark}[the $0.20$--$0.24$ window is a large-$n$ figure, and there is a
+small-$n$ coincidence waiting for it]\label{rem:gapwindow}
+The same-sign row's number is inherited from upstream
+(\texttt{theory/claude/eigenstructure\_notes}, ``the top mode is isolated (gap
+$0.20$--$0.24$)''), where it is the \emph{absolute} gap
+$\lambda_1-\lambda_2$ and is the same number as the mixed row's pair-to-rest
+gap, because for \texttt{perfect\_matching} the mixed block's spectrum is
+verified to be the union of the two same-sign parity blocks' (below). Both are
+therefore \textbf{$n=32$--$64$ measurements}.
+
+At the sizes reachable in this repo they do not hold, and the way they fail is
+a trap. Measured here (Implementer, Phase 1.2, even parity block): the same-sign
+gap $\lambda_1-\lambda_2$ is $0.320$, $0.384$, $0.339$ at $n=4,6,8$ --- outside
+the window and not settling --- while $\lambda_2$ \emph{alone} is $0.227$,
+$0.200$, $0.234$, which \emph{is} inside it. \textbf{So the quoted window can be
+matched at small $n$ by the wrong object.} A gap and an eigenvalue are different
+quantities, and the window is narrow enough ($0.04$ wide) that landing in it is
+evidence about \emph{which} quantity was computed. There is no mechanism making
+the small-$n$ $\lambda_2$ equal the large-$n$ gap; they coincide at
+one decimal place over three sizes and nothing says they continue to. Anything reported as ``the $0.20$--$0.24$
+gap, reproduced'' at $n\le8$ should be re-read to see which of the two it
+matched.
+
+\textbf{What is genuinely established at $n\le8$}, and is enough on its own, is
+the dimensionless statement: $g_{\rm out}(1)=1-\lambda_2/\lambda_1$ is $0.585$,
+$0.658$, $0.592$ --- flat near $0.6$, nowhere near $0$ --- and the local rate
+$\rho(T)$ is constant to seven digits from $T=14$ rather than elevated and
+descending (\S\ref{sec:signature}). Those two license $r=1$ for that sector at
+those sizes without appeal to the inherited number, which is the form the
+licence should be recorded in.
+
+\textbf{And the asymptotic regime has not been reached for this family.}
+Same-sign $\lambda_1$ is \emph{non-monotone} in $n$ --- $0.5467$, $0.5840$,
+$0.5736$, $0.5492$ at $n=4,6,8,10$ --- and still moving at $n=10$, against an
+upstream $\lambda_*\approx0.400$. No statement in this document about
+large-$n$ behaviour should be treated as visible at $n\le10$ for
+\texttt{perfect\_matching}, and a depth-to-reach slope taken there is a
+pre-asymptotic slope. Nobody has reached the regime for this family yet.
+\end{remark}
 
 \noindent The rank-1 cost in the mixed sector is $+1.99$, $+11.51$, $+22.31$,
 $+33.41$ layers at $n=16,32,48,64$ \textbf{[VERIFIED]} --- growing roughly
@@ -1305,41 +1388,99 @@ dropped; it is replaced} by Proposition~\ref{prop:l1computable}, which bounds
 the same error with objects the playbook already permits.
 \end{remark}
 
-\begin{proposition}[a computable truncation bound, from the projector and one
-$\chi^2$ value]\label{prop:l1computable}
+\begin{proposition}[a computable truncation bound, from the projector, the
+retained eigenvalues, and one $\chi^2$ value]\label{prop:l1computable}
 \textbf{[DERIVED]} Work inside $\vec b$'s ergodic class (\textbf{A7}) with
-\textbf{A6}, so Lemma~\ref{lem:revexp} applies. Let $P_r$ be the spectral
-projector onto the retained non-unit modes ($1\le i\le r$), let
+\textbf{A6}, so Lemma~\ref{lem:revexp} applies. Index the non-unit spectrum by
+\emph{decreasing modulus}, $\mu_i=|\lambda_i|$. Let $P_r$ be the spectral
+projector onto the retained modes ($1\le i\le r$), let
 $e_{\vec b}=\delta_{\vec b}/\pi(\vec b)$, and write
+\[
+N_r(\vec b)=\big\|P_re_{\vec b}\big\|_{L^2(\pi)},
+\qquad
+s_r(T)=\max_{1\le i\le r}\big|\lambda_1^{\,T}-\lambda_i^{\,T}\big| ,
+\]
+with $N_0=0$, $s_0=0$. Then, with $\hat u=\lambda_1^{T}P_re_{\vec b}$ the
+single-rate rank-$r$ estimate behind \eqref{eq:additiveamp},
 \begin{equation}\label{eq:l1computable}
-E_r(T,\vec b)^2\;=\;\underbrace{\frac{\cK^{2T}(\vec b,\vec b)}{\pi(\vec b)}-1}
-_{\textstyle \chi^2_{\vec b}(T)\ \text{(Lem.~\texttt{lem:chi2})}}
-\;-\;\underbrace{\lambda_1^{\,2T}\big\|P_r e_{\vec b}\big\|^2_{L^2(\pi)}}
-_{\textstyle \text{retained, at the cluster's single rate}} .
+E_r(T,\vec b)\;=\;
+\underbrace{\Big[\;\underbrace{\frac{\cK^{2T}(\vec b,\vec b)}{\pi(\vec b)}-1}
+_{\textstyle \chi^2_{\vec b}(T)}\;-\;\mu_r^{\,2T}N_r(\vec b)^2\Big]^{1/2}}
+_{\textstyle \text{discarded modes}}
+\;+\;\underbrace{s_r(T)\,N_r(\vec b)}
+_{\textstyle \text{retained modes, sharing one rate}}
 \end{equation}
-Then $\|u_T(\vec b,\cdot)-\hat u\|_{L^1(\pi)}\le E_r(T,\vec b)$, and hence
+has a non-negative radicand, satisfies
+$\|u_T(\vec b,\cdot)-\hat u\|_{L^1(\pi)}\le E_r(T,\vec b)$, and hence
 $|\varepsilon_a-\widehat{\varepsilon_a}|\le\max_{\vec b}E_r(T,\vec b)$.
 \end{proposition}
 
 \begin{proof}
-By Lemma~\ref{lem:revexp} the discarded part is
-$u_T-\hat u=\sum_{i>r}\lambda_i^{T}u_i(\vec b)u_i$, whose squared $L^2(\pi)$
-norm is $\sum_{i>r}\lambda_i^{2T}u_i(\vec b)^2$ by orthonormality. The full sum
-$\sum_{i\ge1}\lambda_i^{2T}u_i(\vec b)^2$ is $\chi^2_{\vec b}(T)$ --- that
-\emph{is} the $\chi^2$ identity, read at $\vec a=\vec b$ and depth $2T$ --- and
-the retained part is $\sum_{i\le r}\lambda_i^{2T}u_i(\vec b)^2
-=\lambda_1^{2T}\|P_re_{\vec b}\|^2$ when the cluster is treated as one rate
-(\eqref{eq:singlerate}), using $\langle u_i,e_{\vec b}\rangle=u_i(\vec b)$.
-Finally $\|f\|_{L^1(\pi)}\le\|f\|_{L^2(\pi)}$ because $\pi$ is a probability
-measure. \end{proof}
+By Lemma~\ref{lem:revexp} and $\langle u_i,e_{\vec b}\rangle=u_i(\vec b)$,
+\[
+u_T(\vec b,\cdot)-\hat u
+=\underbrace{\sum_{i\le r}\big(\lambda_i^{T}-\lambda_1^{T}\big)u_i(\vec b)\,u_i}
+_{\textstyle \text{(a) retained, wrong rate}}
+\;+\;\underbrace{\sum_{i>r}\lambda_i^{T}u_i(\vec b)\,u_i}
+_{\textstyle \text{(b) discarded}} .
+\]
+Take $\|\cdot\|_{L^1(\pi)}\le\|\cdot\|_{L^2(\pi)}$ on each ($\pi$ is a
+probability measure) and add. By orthonormality,
+$\|(\mathrm a)\|_2^2=\sum_{i\le r}(\lambda_i^{T}-\lambda_1^{T})^2u_i(\vec b)^2
+\le s_r(T)^2N_r(\vec b)^2$, since $N_r^2=\sum_{i\le r}u_i(\vec b)^2$. For (b),
+$\|(\mathrm b)\|_2^2=\sum_{i>r}\lambda_i^{2T}u_i(\vec b)^2
+=\chi^2_{\vec b}(T)-\sum_{i\le r}\lambda_i^{2T}u_i(\vec b)^2$ --- the full sum
+$\sum_{i\ge1}\lambda_i^{2T}u_i(\vec b)^2$ being $\chi^2_{\vec b}(T)$, which is
+the $\chi^2$ identity read at $\vec a=\vec b$ and depth $2T$ --- and
+$\sum_{i\le r}\lambda_i^{2T}u_i(\vec b)^2\ge\mu_r^{2T}N_r(\vec b)^2$ because
+$\mu_i\ge\mu_r$ for $i\le r$. That is both the bound on (b) and the
+non-negativity of the radicand. \end{proof}
 
-\noindent\textbf{Four things to note, in order of how easily they are missed.}
+\begin{remark}[what this replaced, and why the error was invisible at $r=1$]
+\label{rem:l1computable_fix}
+This proposition previously read
+$E_r^2=\chi^2_{\vec b}(T)-\lambda_1^{2T}\|P_re_{\vec b}\|^2$ --- the retained
+modes subtracted \emph{at the single rate $\lambda_1$}, and no term (a).
+\textbf{That is not an upper bound.} For $i\le r$ one has
+$\mu_i\le\mu_1$, so $\lambda_1^{2T}N_r^2$ \emph{overstates} the retained energy
+and the difference \emph{understates} the discarded energy: the inequality
+points the wrong way, and the radicand can go negative, which surfaces as a
+\texttt{NaN} rather than as a warning. Measured, on random reversible chains
+built with a prescribed spectrum (scratch script, $m\le12$): at $r=2$ the old
+$E_r$ came out $1.85\times10^{-4}$ against a true $\ell^1$ residual of
+$2.33\times10^{-4}$, and for a retained pair of near-opposite signs
+($\lambda_1=0.500$, $\lambda_2=-0.4999$) at $T=3$ it came out
+$6.3\times10^{-3}$ against a true residual of $5.4\times10^{-1}$ --- an
+understatement by two orders of magnitude, in exactly the near-degenerate-pair
+configuration \S\ref{sec:cluster} is about. \eqref{eq:l1computable} holds on
+every case tried, with $\text{true}/E_r$ between $0.9$ and $1$ at the tight
+ranks.
+
+\textbf{At $r=1$ the two forms are identical} ($\mu_1=\mu_r$, $s_1=0$), and
+$r=1$ is the rank this project has licensed so far. That is the whole reason
+the error survived being written down: the formula was checked where it is
+right, and the case it is wrong in is the case it was introduced for. Recorded
+under the house rule that a right conclusion reached by a wrong derivation is
+the failure mode to hunt, not the one to be reassured by.
+\end{remark}
+
+\noindent\textbf{Five things to note, in order of how easily they are missed.}
 \begin{itemize}
-  \item \textbf{Nothing above the cut is ever formed.} The two inputs are
+  \item \textbf{Nothing above the cut is ever formed.} The inputs are
         \emph{one diagonal entry at depth $2T$} --- the object the $\chi^2$
-        bridge already computes --- and \emph{the retained projector}, which the
-        rank step already builds. This is the projector-based route the
-        conditioning rules ask for.
+        bridge already computes --- \emph{one diagonal entry of the retained
+        projector}, since
+        $N_r(\vec b)^2=\langle P_re_{\vec b},e_{\vec b}\rangle
+        =(\Pi_r)_{\vec b\vec b}/\pi(\vec b)$ in the symmetric gauge, and
+        \emph{the $r$ retained eigenvalues}. This is the projector-based route
+        the conditioning rules ask for.
+  \item \textbf{Using the retained \emph{eigenvalues} individually is legal;
+        using the retained eigenvectors individually is not.} Eigenvalues of a
+        symmetric matrix are perfectly conditioned (Weyl: absolute perturbation
+        at most $\|E\|_2$, whatever the gaps), while eigenvectors inside a
+        cluster are not conditioned at all. $s_r(T)$ therefore costs nothing
+        that \S\ref{sec:cluster} forbids --- it is the one piece of
+        within-cluster information that survives being clustered.
   \item \textbf{At $r=0$ it is the gap-to-error bound.} $E_0=\sqrt{\chi^2(T)}$,
         and $\chi^2(T)\le\lambda_1^{2T}(1/\pi(\vec b)-1)$ recovers
         \texttt{convergence\_reductions.tex}'s gap-to-error bound
@@ -1353,14 +1494,42 @@ measure. \end{proof}
         accounts for it. Expect \eqref{eq:l1computable} to certify the deep-$T$
         regime and to be uninformative near the elbow. It is an honest number
         there, not a good one.
-  \item \textbf{It is a difference of two computed quantities}, so it needs the
-        floor-and-plateau gate of \texttt{numerics.tex} \S4: below
-        $\sim\varepsilon_{\rm mach}\chi^2$ the subtraction reports roundoff.
-        When the cluster captures nearly everything --- the case you want ---
-        that is exactly the regime, so \textbf{report the floor alongside
-        $E_r$}, and read ``$E_r$ at the floor'' as ``no information'', never as
-        ``no error''.
+  \item \textbf{It is a difference of two computed quantities, under a square
+        root}, so it needs the floor-and-plateau gate of \texttt{numerics.tex}
+        \S4 --- and the floor is on $E_r^2$, so \textbf{the floor on $E_r$ is
+        its square root}: roughly
+        $\sqrt{\varepsilon_{\rm mach}}\,\sqrt{\chi^2_{\vec b}(T)}
+        \approx1.5\times10^{-8}\|u_T\|_{L^2(\pi)}$, a half-precision floor, not
+        a full-precision one. When the cluster captures nearly everything ---
+        the case you want --- that is exactly the regime, so \textbf{report the
+        floor alongside $E_r$}, and read ``$E_r$ at the floor'' as ``no
+        information'', never as ``no error''.
 \end{itemize}
+
+\noindent\textbf{What the two terms are telling you}, which is more useful than
+the number they add up to. Term (b) is the \emph{outer} gap: for $T$ past the
+handover it decays like $\mu_{r+1}^{T}$ relative to the estimate. Term (a) is
+the \emph{inner} spread, and it behaves in the opposite direction. If the
+retained eigenvalues share a sign, with $g_{\rm in}=1-\mu_r/\mu_1$,
+\[
+s_r(T)=\mu_1^{T}\big(1-(1-g_{\rm in})^{T}\big)\approx T\,g_{\rm in}\,\mu_1^{T}
+\quad (Tg_{\rm in}\ll1),
+\]
+so the retained term \textbf{grows linearly in $T$} as a fraction of the
+estimate before saturating. That is \S\ref{sec:twogaps}'s two gaps arriving as
+two summands of one bound, and it is why $E_r$ need not decrease when $r$
+increases: a wider cluster buys outer decay and pays inner spread.
+
+\textbf{If the retained set straddles zero} --- a $\pm$ pair, which a
+modulus-ordered cut will happily produce --- then $s_r(T)\approx2\mu_1^{T}$ at
+odd $T$ and $E_r$ is as large as the estimate itself. The bound is not being
+pessimistic; the single-rate treatment \eqref{eq:singlerate} is simply false
+there, because the two modes alternate between adding and cancelling with
+parity. \textbf{Check the signs of the retained eigenvalues before treating a
+modulus cluster as one rate}; if they differ, split the cluster by sign and
+carry two rates. \emph{This is not the situation in \texttt{perfect\_matching}'s
+mixed sector} --- the closing pair there is same-sign --- which is why it has
+not bitten yet.
 
 \noindent Three readings of Proposition~\ref{prop:l1err}, in the order they
 matter:
@@ -1382,8 +1551,9 @@ matter:
                            {\widehat{\varepsilon_a}(T)},
         \]
         with $E_r$ from Proposition~\ref{prop:l1computable} --- a \emph{bound}
-        on the relative truncation error, computed from the retained projector
-        and one depth-$2T$ diagonal entry, reported with its floor. Not
+        on the relative truncation error, computed from one diagonal entry of
+        the retained projector, the $r$ retained eigenvalues, and one
+        depth-$2T$ diagonal entry of $\cK$, reported with its floor. Not
         $C_{\rm tail}/A$: that ratio is the right diagnosis and its numerator
         cannot be evaluated (Remark~\ref{rem:ctail}). A route that reports
         $\rho_r$ and its floor has reported its own conditioning; a route that

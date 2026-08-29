@@ -53,11 +53,22 @@ Haar limit when the Haar limit is a rank-2 projector onto
 numbers.  `assert_haar_reference` is here because of them, and the support mask
 below is a tolerance rather than `> 0` for the same reason.
 
+TWO ASSUMPTIONS ARE LOAD-BEARING HERE AND BOTH ARE NAMED, which they were not.
+**A7** (the Haar limit is a rank-2 projector, two closed classes per sector) is
+what `assert_haar_structure` and `subdominant_modulus`'s unit-mode count check;
+**A1** (transposition invariance) plus **A4** (conjugation invariance) are what
+license "max over these two sectors is the supremum" for the four STRONG
+notions.  A1 was previously unnamed and unchecked, and it is measured false at
+even brickwork depth -- so it is now a required argument
+(`sector_collapse_licensed`) with no default rather than a property of whichever
+family happens to be active.  A label is a collision detector: two statements
+about one assumption, given one name, must eventually be read together.
+
 PROVENANCE.  Adapted from `tools/eight_notions.py` of `graph_t2_simplified`
 (read-only).  Adapted, not copied: the architecture menu, the layer-kernel
 construction and the depth loop are all removed to other modules; the support
-mask is a tolerance; `assert_haar_reference` and the structural-zero check are
-new; and the identifiers follow `CONVENTIONS.md` section 5 rather than
+mask is a tolerance; `assert_haar_structure`, `assert_haar_reference` and the
+structural-zero check are new; and the identifiers follow `CONVENTIONS.md` section 5 rather than
 upstream's `1_`..`8_` numbering, which encoded the count we do not inherit.
 """
 
@@ -102,22 +113,46 @@ STATIONARY_TOL = 1e-9
 
 
 # ------------------------------------------------------------- assert-oracles
-def assert_haar_reference(H, n, sector, tol=1e-12):
-    """ Check that `H` really is the Haar reference kernel for this sector.
+def assert_haar_structure(H, n, sector, tol=1e-12):
+    """ **A7**, checked: `H` is a rank-2 projector with this sector's block
+    structure.  A NECESSARY condition, and the name says only that.
 
-    An assert-oracle, not a test: `CONVENTIONS.md` section 6 puts these in the
-    physics module because they are what licenses the readouts being what they
-    claim.  Three separate incidents on record trace to a wrong Haar reference,
-    and every one of them returned a plausible number, so this is cheap
-    insurance against the most expensive recurring bug in the material we
-    inherited.
+    A7 fixes the Haar limit as a rank-2 projector in both sectors, because the
+    moment operator fixes both `I^(x)n` and `S^(x)n` and each sector's label
+    chain is therefore reducible into exactly TWO closed classes -- the
+    same-sign sector by the parity of `|a|`, the mixed sector into the absorbing
+    all-ones label and its complement.  Everything below is that one sentence
+    made checkable, and all of it is `O(4^n)`:
 
-    Checks: shape; every row a probability vector; and, in the mixed sector,
-    that the all-ones row is `delta` at itself rather than the stationary
-    measure.  That last one is the specific error upstream shipped -- the
-    identity Pauli is fixed by every unitary channel, so its reference row is a
-    point mass, and returning the stationary measure there is wrong by exactly
-    1.0.
+    shape, rows stochastic
+        as before.
+    mixed: the absorbing row
+        `H[N-1]` is `delta` at itself, not the stationary measure.  Checked
+        FIRST, because the recorded upstream incident is an instance of it and
+        the rank clause below would catch that incident with a vaguer message.
+    exactly two distinct rows
+        which is `rank(H) == 2`: two DISTINCT probability vectors are
+        automatically independent (`a*r0 = r1` with both summing to 1 forces
+        `a = 1`), so counting distinct rows is the rank, exactly, with no `svd`
+        and no singular-value threshold.
+    idempotent
+        `H @ H == H`, checked as `r @ H == r` for each of the two distinct rows,
+        which is the same statement in two matvecs instead of a matmul.
+    same-sign: the parity split
+        the two row classes are the two parities of `|b|`.  Their supports
+        being disjoint is NOT a separate clause: it follows from the two above,
+        so a clause for it could never fire.
+
+    WHY THE RANK CLAUSE IS THE LOAD-BEARING ONE.  The recurring incident is a
+    **rank-1** stand-in -- a stationary measure broadcast over every row --
+    and rank is the single sharpest discriminator against it (auditor's C1,
+    companion 1).  Measured at n=4, q=2 with the same-sign parity-0 measure
+    broadcast: `eps_a` pinned at exactly `2.000000` at T=2,4,8,16 while the
+    truth decays `0.81 -> 0.24 -> 0.022 -> 1.7e-4`.  With the TRACE measure
+    (the mixture of the two class limits, which has full support) broadcast:
+    `eps_a` pinned at `1.0625`, and every other oracle in this module passes.
+    Both are audit F13's; the second is the sharper one, since it also survives
+    `assert_no_leakage_off_support`.
     """
     N = 1 << n
     if H.shape != (N, N):
@@ -128,6 +163,11 @@ def assert_haar_reference(H, n, sector, tol=1e-12):
             f'Haar reference rows are not probability vectors: worst row sums '
             f'to {s[np.abs(s - 1).argmax()]!r}. A reference that is not '
             f'stochastic makes every TVD below meaningless.')
+
+    # --- The sector's OWN structural clause first, because it is the most
+    # specific diagnosis available and the recorded incident is an instance of
+    # it.  The rank clause below would also catch that incident, with a less
+    # useful message.
     if sector == 'mixed':
         row = H[N - 1]
         if not (abs(row[N - 1] - 1.0) <= tol and row.sum() - row[N - 1] <= tol):
@@ -136,6 +176,90 @@ def assert_haar_reference(H, n, sector, tol=1e-12):
                 'every unitary channel fixes: its Haar row is delta_b, not the '
                 'stationary measure. Returning the stationary measure there is '
                 'wrong by exactly 1.0 and is a bug upstream shipped.')
+
+    # --- A7's rank 2, as "exactly two distinct rows".
+    first = np.abs(H - H[0]).max(axis=1) <= tol
+    if first.all():
+        raise AssertionError(
+            'the Haar reference has ONE distinct row, so rank 1; A7 fixes it '
+            'at 2, one closed class per fixed point of the moment operator. '
+            'A rank-1 reference is a stationary measure standing in for the '
+            'projector -- the recurring wrong-Haar incident, which pins the '
+            'additive error at a flat non-decaying value (2.000000 for the '
+            'parity-0 measure, 1.0625 for the trace measure, at n=4, q=2) '
+            'instead of decaying. This is a licence failure, not a tolerance '
+            'failure.')
+    other = int(np.flatnonzero(~first)[0])
+    second = np.abs(H - H[other]).max(axis=1) <= tol
+    if not (first | second).all():
+        k = int(np.count_nonzero(~(first | second)))
+        raise AssertionError(
+            f'the Haar reference has more than two distinct rows ({k} match '
+            f'neither of the first two); A7 fixes the rank at 2, one row per '
+            f'closed class. More classes than that means the sector structure '
+            f'is not what every readout here assumes.')
+
+    # --- A7's idempotence.  Every row is one of these two, so this is H@H == H.
+    for r in (H[0], H[other]):
+        if np.abs(r @ H - r).max() > tol:
+            raise AssertionError(
+                'the Haar reference is not idempotent: one of its two rows is '
+                'not stationary for it. K_Haar is the projector onto '
+                'span{I^(x)n, S^(x)n} and must satisfy H@H == H.')
+
+    # --- Which two classes they are.  NOTE what is deliberately NOT checked
+    # here: that the two measures have DISJOINT support.  That is implied --
+    # if r0 gave mass to a row carrying r1 then r0 @ H would mix the two and
+    # idempotence above would already have failed -- so a separate clause for
+    # it could never fire, which is the one shape this pass exists to remove.
+    if sector == 'same':
+        parity = (np.bitwise_count(np.arange(N, dtype=np.int64)) & 1).astype(bool)
+        if not ((first == ~parity).all() or (first == parity).all()):
+            raise AssertionError(
+                'the same-sign sector\'s two Haar rows do not split by the '
+                'parity of |b|. The parity blocks are separately invariant '
+                '(A7), so a row\'s Haar limit is determined by the block it '
+                'started in and by nothing else. A rank-2 idempotent that '
+                'splits the labels some OTHER way is a different chain\'s '
+                'equilibrium, and every readout here would still return a '
+                'plausible curve against it.')
+
+
+def assert_haar_reference(H, n, q, sector, tol=1e-12):
+    """ Check that `H` really IS the Haar reference kernel for `(n, q, sector)`.
+
+    A SUFFICIENT condition, and now the name is accurate: it runs
+    `assert_haar_structure` and then compares `H` entrywise against
+    `kernels.haar_kernel(n, q, sector)`.  Nothing that is not the Haar
+    reference gets through.
+
+    **THE SIGNATURE GAINED `q`, AND THAT IS THE FIX.**  Without `q` this
+    function could only ever check necessary conditions, and it was named for
+    the sufficient one -- audit F13, the sharpest instance of this pass's
+    recurring shape.  Its own docstring cited three wrong-Haar incidents as its
+    reason for existing and it caught one of them; a rank-1 stand-in passed.
+
+    WHY THE COMPARISON IS NOT CIRCULAR, and where it is.  When the caller
+    SUPPLIES `haar=...` -- which is the case the three recorded incidents are
+    all instances of -- this is a genuine check of the caller's object against
+    the canonical construction.  When `notions_at_depth` builds `H` itself the
+    comparison is vacuous by construction, and the work is done by
+    `assert_haar_structure`, which is a statement about A7 rather than about
+    `haar_kernel`.  Keep both for that reason; `haar_kernel` itself is gated
+    from outside by `tests/test_independent_kernel.py`, which shares no formula
+    with it.
+    """
+    assert_haar_structure(H, n, sector, tol=tol)
+    want = K_.haar_kernel(n, q, sector)
+    d = float(np.abs(np.asarray(H, float) - want).max())
+    if d > tol:
+        b, a = np.unravel_index(int(np.abs(H - want).argmax()), want.shape)
+        raise AssertionError(
+            f'this is not the Haar reference for (n={n}, q={q}, {sector}): it '
+            f'differs from the canonical one by {d:.3e}, worst at row {b} '
+            f'column {a} ({H[b, a]!r} against {want[b, a]!r}). It has the '
+            f'right STRUCTURE, so every readout below would have returned a '
+            f'plausible non-decaying curve.')
 
 
 def assert_no_leakage_off_support(K, H, tol=1e-12):
@@ -235,14 +359,42 @@ def best_row(values, rows, tie_tol=TIE_TOL):
 
 
 # ------------------------------------------------------------------ spectral
-def subdominant_modulus(K, tol=STATIONARY_TOL):
+def subdominant_modulus(K, tol=STATIONARY_TOL, unit_modes=2):
     """ The largest `|eigenvalue|` strictly below 1: the one-period decay rate.
 
-    DROPS EVERY near-unit eigenvalue, not exactly one.  Both sectors carry more
-    than one stationary mode -- the same-sign sector's two parity blocks are
-    separately invariant, and the mixed sector has the stationary measure plus
-    the absorbing identity-Pauli row -- so "sort and take the second" silently
-    returns 1 for one of them.
+    DROPS EVERY near-unit eigenvalue, not exactly one -- **and asserts how many
+    it dropped, which A7 fixes at 2.**  Both sectors carry exactly two
+    stationary modes: the same-sign sector's two separately-invariant parity
+    blocks, and the mixed sector's stationary measure plus its absorbing
+    identity-Pauli row.  "Sort and take the second" silently returns 1 for
+    either of them, which is why every near-unit mode is dropped; but dropping
+    them *without counting* is the opposite error and it is worse.
+
+    WHY THE COUNT IS THE CHECK.  A family whose `layers(n)` misses an edge --
+    an off-by-one in a path graph, a matching that fails to cover an odd `n` --
+    leaves sites frozen, which MULTIPLIES the unit eigenspace and is invisible
+    to every other oracle here: the kernel stays row-stochastic, non-negative
+    and reversible.  Measured (audit F14), same-sign, `q = 2`:
+
+        n=3, all edges     2 unit eigenvalues   ->  0.600000
+        n=3, only (0,1)    4 unit eigenvalues   ->  1.11e-16
+        n=4, all edges     2 unit eigenvalues   ->  0.753729
+        n=4, only (0,1)    8 unit eigenvalues   ->  1.11e-16
+
+    `1.11e-16` reads as "converges in one layer", on a chain that never
+    converges at all.  Under-reporting is the dangerous direction: it
+    manufactures a design certificate.
+
+    Also asserted: the near-unit eigenvalues are `+1`, on the SIGNED spectrum.
+    The drop is by modulus, so a periodic chain's `-1` would otherwise be
+    discarded too and the function would report a decay rate for a chain that
+    oscillates forever.
+
+    WHAT THIS RETURNS, precisely: the max over BOTH ergodic classes, not
+    `lambda_2` within the class of any one starting label `b`.  That is the
+    conservative choice for a strong notion and it is a **different quantity**
+    from the one `eq:gaptotvd` bounds a TVD by (audit F5) -- do not substitute
+    one for the other.
 
     A MODULUS, NOT A MODE, and that restriction is deliberate.  The eigenvalue
     is well conditioned; an individual eigenvector near the top of this spectrum
@@ -258,7 +410,24 @@ def subdominant_modulus(K, tol=STATIONARY_TOL):
     retracted -- the eigenvalue is simple at every finite n and the issue is
     conditioning, not basis ambiguity.  See `TASKS.md` T9a.)
     """
-    ev = np.abs(np.linalg.eigvals(np.asarray(K, float)))
+    raw = np.linalg.eigvals(np.asarray(K, float))
+    ev = np.abs(raw)
+    near = raw[ev >= 1 - tol]
+    if unit_modes is not None and near.size != unit_modes:
+        raise AssertionError(
+            f'{near.size} eigenvalues of modulus 1, not the {unit_modes} that '
+            f'A7 fixes. The layer probably does not cover every site: a frozen '
+            f'site multiplies the unit eigenspace, and nothing else here sees '
+            f'it -- the kernel is still row-stochastic, non-negative and '
+            f'reversible, and this function would have returned ~1e-16, i.e. '
+            f'"converges in one layer", for a chain that never converges. '
+            f'Pass unit_modes=None only if you know the closed classes.')
+    if near.size and np.abs(near - 1.0).max() > 1e-6:
+        raise AssertionError(
+            f'a modulus-1 eigenvalue is not +1: {near[np.abs(near - 1).argmax()]!r}. '
+            f'The drop above is by MODULUS, so a periodic chain\'s -1 would be '
+            f'discarded as stationary and this function would report a decay '
+            f'rate for a chain that oscillates forever.')
     below = ev[ev < 1 - tol]
     if below.size == 0:
         raise ValueError('every eigenvalue is within tol of modulus 1; there '
@@ -267,17 +436,48 @@ def subdominant_modulus(K, tol=STATIONARY_TOL):
 
 
 # -------------------------------------------------------------- the notions
-def _sectors_for(by_sector, strong, what):
-    """ Which sectors a weak/strong notion ranges over, with the missing-sector
-    case made loud.
+def _sectors_for(by_sector, strong, what, licensed=None):
+    """ Which sectors a weak/strong notion ranges over, with both ways of
+    getting it wrong made loud.
 
-    A strong notion is a supremum over sectors, so a sector that is absent from
-    the argument does not weaken the answer -- it silently drops out of it, and
-    the number still looks like an error curve.  This is the same shape as the
-    `(0,2)` sector that `kernels.assert_sectors_complete` exists to rule out.
+    TWO ASSUMPTIONS LICENSE "max over these two sectors is the supremum", and
+    this module used to name only one of them.
+
+    **A4** (conjugation invariance) is what makes `(0,2)` a relabelling of
+    `(2,0)` rather than a third sector to maximise over.  It is checked by
+    `kernels.assert_sectors_complete`, and a sector absent from the argument
+    is caught below -- absence does not weaken the answer, it silently drops
+    out of it and the number still looks like an error curve.
+
+    **A1** (transposition invariance) is what collapses the sixteen orientation
+    words onto these two classes in the first place.  It was never named here,
+    and grep for `A1` in `shared/` returned nothing (audit F15).  It is not
+    hypothetical: `theory/convergence_reductions.tex` section 3 records A1 as
+    **measured false at even brickwork depth**, for both boundary conditions,
+    which costs notions #6 and #8 there.  So a strong notion computed for
+    `families/brickwork/*` at even depth would be wrong and every oracle in
+    this module would pass.  This module was correct only because
+    `perfect_matching` happens to be the active family -- correctness by which
+    family is active is exactly the condition `shared/registry.py` exists to
+    remove, so A1 is an ARGUMENT here, with no default.
+
+    Weak notions are unaffected: they collapse nothing, and `licensed` is not
+    consulted for them.
     """
     if not strong:
         return ('same',)
+    if licensed is not True:
+        state = ('declared FALSE here' if licensed is False else
+                 'not declared (pass sector_collapse_licensed=True/False)')
+        raise ValueError(
+            f'strong {what} error collapses the orientation words onto two '
+            f'sectors. That needs A1 (transposition invariance) as well as A4 '
+            f'(conjugation invariance), and A1 is {state}. A1 is measured '
+            f'FALSE at even brickwork depth for both boundary conditions '
+            f'(convergence_reductions.tex section 3, where it costs notions #6 '
+            f'and #8) and TRUE for perfect_matching -- so it has no default, '
+            f'for the same reason LAYER_RULE has none: a default makes the '
+            f'answer depend on which family happens to be active.')
     missing = [s for s in K_.SECTORS if s not in by_sector]
     if missing:
         raise ValueError(
@@ -298,7 +498,8 @@ def anticoncentration(K, H):
     return float(K[0, 0]/H[0, 0] - 1.0)
 
 
-def additive_error(tvd_by_sector, rows_by_sector, strong):
+def additive_error(tvd_by_sector, rows_by_sector, strong,
+                   sector_collapse_licensed=None):
     """ `2 * max_b TVD(K^T(b,.), K_Haar(b,.))`, weak or strong.
 
     weak
@@ -313,12 +514,13 @@ def additive_error(tvd_by_sector, rows_by_sector, strong):
         supremum silently wrong on the first family that breaks it, which is
         precisely the family a negative test would use.
     """
-    sectors = _sectors_for(tvd_by_sector, strong, 'additive')
+    sectors = _sectors_for(tvd_by_sector, strong, 'additive',
+                           sector_collapse_licensed)
     return 2.0*max(float(np.asarray(tvd_by_sector[s])[rows_by_sector[s]].max())
                    for s in sectors)
 
 
-def relative_error(pair_by_sector, strong):
+def relative_error(pair_by_sector, strong, sector_collapse_licensed=None):
     """ `max over PAIRS (b,a) of |K/K_Haar - 1|`, weak or strong.
 
     Maximised over EVERY row, not over `valid_rows`.  The mixed sector's
@@ -331,7 +533,8 @@ def relative_error(pair_by_sector, strong):
     There is NO diagonal collapse in the mixed sector: `relative_strong` cannot
     be read off diagonal entries.  See `row_functionals`.
     """
-    sectors = _sectors_for(pair_by_sector, strong, 'relative')
+    sectors = _sectors_for(pair_by_sector, strong, 'relative',
+                           sector_collapse_licensed)
     return max(float(np.asarray(pair_by_sector[s]).max()) for s in sectors)
 
 
@@ -354,11 +557,22 @@ def _measurable_from_additive(value):
 
 # ------------------------------------------------------------- the collector
 def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
-                     check=True):
+                     check=True, sector_collapse_licensed=None):
     """ All nine notions from a set of depth-`T` kernels, one per sector.
 
     Parameters
     ----------
+    sector_collapse_licensed : bool
+        does **A1** (transposition invariance) hold for the ensemble and depth
+        that produced these kernels?  **Required for the four strong notions,
+        and it has no default.**  See `_sectors_for`: A1 is what collapses the
+        sixteen orientation words onto these two sectors, it is measured false
+        at even brickwork depth, and it is true for `perfect_matching`.
+        `True` computes the strong notions; `False` OMITS them from the result
+        and records why under `strong_notions_withheld`, so a consumer reading
+        `out['additive_strong']` gets a `KeyError` rather than a wrong number;
+        leaving it unset raises when a strong notion is reached.  The weak
+        notions are unaffected either way.
     kernels : {sector: (2^n, 2^n) array}
         `K^T` per sector, ROW convention -- entry `[b, a]` is `K^T(b, a)`, and
         each row is a probability vector.  The transpose carries columns, which
@@ -391,25 +605,39 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
     tvd, pair, diag, rows = {}, {}, {}, {}
     for s, K in kernels.items():
         if check:
-            assert_haar_reference(H[s], n, s)
+            assert_haar_reference(H[s], n, q, s)
             assert_no_leakage_off_support(K, H[s])
         tvd[s], pair[s], diag[s] = row_functionals(K, H[s])
         rows[s] = K_.valid_rows(n, s)
 
+    lic = sector_collapse_licensed
     out = {}
     out['anticoncentration'] = anticoncentration(kernels['same'], H['same'])
     out['additive_weak'] = additive_error(tvd, rows, strong=False)
-    out['additive_strong'] = additive_error(tvd, rows, strong=True)
     out['relative_weak'] = relative_error(pair, strong=False)
-    out['relative_strong'] = relative_error(pair, strong=True)
     out['measurable_weak'] = _measurable_from_additive(out['additive_weak'])
-    out['measurable_strong'] = _measurable_from_additive(out['additive_strong'])
+    if lic is not False:
+        out['additive_strong'] = additive_error(tvd, rows, strong=True,
+                                                sector_collapse_licensed=lic)
+        out['relative_strong'] = relative_error(pair, strong=True,
+                                                sector_collapse_licensed=lic)
+        out['measurable_strong'] = _measurable_from_additive(
+            out['additive_strong'])
+    else:
+        out['strong_notions_withheld'] = (
+            'A1 (transposition invariance) is declared false for this ensemble '
+            'and depth, so the sixteen orientation words do not collapse onto '
+            'these two sectors and no max over them is a supremum. Withheld '
+            'rather than returned wrong.')
 
     if period_kernels is not None:
         gaps = {s: subdominant_modulus(P) for s, P in period_kernels.items()}
         out['spectral_gap_weak'] = gaps['same']
-        out['spectral_gap_strong'] = max(gaps.values())
         out['gap_by_sector'] = gaps
+        if lic is not False:
+            # The strong gap is a max over sectors, so it needs A1 too.
+            _sectors_for(gaps, True, 'spectral gap', lic)
+            out['spectral_gap_strong'] = max(gaps.values())
 
     for s in kernels:
         v, arg, ties = best_row(tvd[s], rows[s])
@@ -418,7 +646,7 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         out[f'ties_additive_{s}'] = ties
         out[f'relative_{s}'] = float(np.max(pair[s]))
         out[f'arg_relative_{s}'] = int(np.argmax(pair[s]))
-    if set(kernels) == set(K_.SECTORS):
+    if set(kernels) == set(K_.SECTORS) and lic is not False:
         out['strong_sector_additive'] = (
             'mixed' if out['tvd_mixed'] > out['tvd_same'] else 'same')
         out['strong_sector_relative'] = (

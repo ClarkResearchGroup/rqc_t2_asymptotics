@@ -148,9 +148,42 @@ def test_notions_reads_the_off_diagonal_maximum():
     Ks, Hs = {}, {}
     for s in K_.SECTORS:
         Ks[s], Hs[s], _, _ = W.kernels_at_depth(3, s)
-    got = NO.notions_at_depth(Ks, W.N, W.Q, haar=Hs)
+    got = NO.notions_at_depth(Ks, W.N, W.Q, haar=Hs,
+                              sector_collapse_licensed=True)
     _, _, diag = NO.row_functionals(Ks['mixed'], Hs['mixed'])
     assert got['relative_strong'] > 4*np.abs(diag).max()
+
+
+def test_the_witness_has_A1_which_is_why_the_line_above_may_say_so():
+    """ The licence the test above passes, checked rather than asserted.
+
+    `notions_at_depth` now requires A1 (transposition invariance) to be
+    declared before it will collapse the orientation words onto two sectors
+    (audit F15).  The witness word is `V_T G V_{T-1} G ... G V_0` with the
+    `V_i` INDEPENDENT and `G` fixed, so reversing it gives
+    `V_0 G V_1 ... G V_T`, which is the same distribution letter for letter --
+    A1 holds at every depth, for the trivial reason that a word of independent
+    letters is reversal-invariant in distribution.
+
+    What is measured here is the consequence that makes the word i.i.d. in the
+    first place: the depth-`T` moment operator is the `T`-th POWER of the
+    depth-1 one, `M_T = M_1^T`.  A word that is a power of one letter is
+    reversal-invariant letter for letter, so A1 is immediate; a word that is
+    not -- brickwork's alternating layers -- has no such argument, and there A1
+    is measured false at even depth.
+
+    This is worth a test rather than a comment because A1 is exactly the kind
+    of licence that gets carried across families on a resemblance: it holds
+    here and for `perfect_matching` because both draw layers i.i.d., and it
+    fails for brickwork because brickwork alternates. Same lemma, different
+    word, opposite answer.
+    """
+    for sector in K_.SECTORS:
+        M1 = W.kernels_at_depth(1, sector)[2] + W.haar_super(sector)
+        for T in (2, 3, 4):
+            MT = W.kernels_at_depth(T, sector)[2] + W.haar_super(sector)
+            assert np.abs(MT - np.linalg.matrix_power(M1, T)).max() < 1e-13, (
+                sector, T)
 
 
 # ---------------------------------------- achievability, the statistical half

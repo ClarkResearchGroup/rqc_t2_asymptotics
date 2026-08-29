@@ -1,6 +1,8 @@
 # Project status
 
-*Manager-maintained. Written for the user; no agent writes to this file. Updated
+*Manager-maintained. Written for the user; no agent writes to this file. Digests
+are given on request rather than on a schedule — keep this file current, but
+don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 

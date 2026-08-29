@@ -76,6 +76,25 @@ Two things to carry from it:
 - **An edit that reports success is not a verified edit.** Check the resulting
   text, not the exit status.
 
+## Pattern: getting the Haar reference wrong — three instances
+
+Adam's own first C2 attempt disagreed with Theo's numbers. The cause was his
+method, not Theo's result: he used the **stationary measure** as the Haar
+reference, where the Haar limit is a **rank-2 projector** onto
+`span{I^⊗n, S^⊗n}`. He caught it himself and was cut off before re-running, so
+**C2's verdict on `lem:chi2` is still unknown.**
+
+Two upstream instances of the same class:
+- `sector_kernels.haar_row` returned `pi_supp` at the identity Pauli, where the
+  truth is `delta_b`. Wrong "by exactly 1.0, and invisible behind `valid_rows`."
+- A bare `H > 0` support mask admitted numerical zeros and manufactured a
+  spurious `eps_r = 1.078` on an ensemble whose true value is exactly 0.
+
+Three instances is a class, not a coincidence. **Whenever a quantity is defined
+as a distance to Haar, check what object is standing in for Haar before
+believing any disagreement.** The failure is always quiet — a plausible number,
+not an exception.
+
 ## Standing checklist beyond generic code review
 
 Per the layout doc, physics code needs more than logic review: known limiting

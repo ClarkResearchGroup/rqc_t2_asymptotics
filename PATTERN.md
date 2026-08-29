@@ -146,13 +146,25 @@ With `lambda_i` the eigenvalues of `vec(Phi)` and `P_i` the eigenspace
 projectors, and `c_i(a) = ||P_i vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2`,
 
 ```
-M  =  max_a  sum_{i>=1}  c_i(a) lambda_i^s          exactly.
+M  =  max_a  sum_{i>=1}  c_i(a) lambda_i^s     [DERIVED under A2 + A5 + A3]
 ```
 
-The `c_i` are non-negative, being ratios of squared norms. The `lambda_i` are
-non-negative because the vectorized moment operator is PSD — that is the same
-assumption `A1''` that licensed the diagonal collapse in §0.2, and it is doing
-a second job here.
+That is an identity, not an approximation — but not an unconditional one. It
+needs `A2`, `A5` and `A3` for there to be a single kernel `K` raised to a power
+at all; without them there is a **product** of layer kernels and no `lambda_i^s`
+to sum. Two separate non-negativity facts then sit on top of it, and only one is
+free:
+
+- The `c_i` are non-negative **unconditionally**, being ratios of squared norms.
+- The `lambda_i` are non-negative **only under `A1''`** — the PSD vectorization,
+  the same assumption that licensed the diagonal collapse in §0.2, doing a
+  second job here. This is a hypothesis, not an observation about the operator.
+  Where `A1''` fails — brickwork at even depth — the eigenvalues may be signed,
+  and everything §0.4 builds on their sign goes with it.
+
+**Say which of the two you are leaning on when you quote this sum**, because
+"the terms are non-negative" is true for two different reasons with two
+different licences, and the conditional one is the one that fails.
 
 The approximation **truncates the sum at some rank `r`**, and the whole
 question is what `r` is. Write, for the top-`r` block,
@@ -176,8 +188,17 @@ M / M_r  <=  1 + R_r ((1 - g_out)/(1 - g_in))^s ,     R_r = sum_{i>r} c_i / sum_
 inside a tolerance `eta` once
 
 ```
-s  >~  ln(R_r / eta) / g_out(r)
+s  >~  ln(R_r / eta) / ln( lambda_1 / lambda_{r+1} )
 ```
+
+**Use that denominator, not `g_out(r)`.** The two agree only as
+`g_out -> 0`, since `ln(lambda_1/lambda_{r+1}) = -ln(1 - g_out(r))`, and the
+small-gap limit is the *clustered* case — precisely the case this section is
+warning you about. In the **isolated** case, which is where the same-sign sector
+lives, they differ enough to matter: at the measured `g_out = 0.20`–`0.24` the
+true denominator is `0.223`–`0.274`, so substituting `g_out` runs it `10`–`14%`
+low and the handover depth correspondingly high. §2.5 asks you to quote that
+depth in a deliverable, so the substitution reaches a reported number.
 
 `R_r` is large in practice — that *is* the "elbow", the rapid early drop before
 the asymptotic decay, and it is large because most of the optimal label's norm
@@ -189,16 +210,42 @@ the case where "large" means `q^n`.
 `lambda_2/lambda_1 = 1 - Theta(q^-n)` the handover depth is `Theta(q^n)` and
 every rank-1 statement is true and vacuous at every depth anyone will compute.
 This is not hypothetical. In the **mixed** sector of `perfect_matching` the top
-two eigenvalues are separated by `1.5e-2` at `n=16`, `4.0e-6` at `n=32`,
-`1.1e-14` at `n=64`, `8.7e-24` at `n=96` (exact rational arithmetic), while the
-gap from that *pair* down to the rest of the spectrum sits at `0.20`–`0.24` and
-does not move with `n`. Measured cost of taking `r = 1` there: `+1.99`, `+11.51`,
+two eigenvalues are separated by `1.48e-2` at `n=16`, `3.96e-6` at `n=32`,
+`1.00e-14` at `n=64` and `8.66e-24` at `n=96` — exact rational arithmetic to 40
+digits, `[VERIFIED]` for `16 <= n <= 96` at `q = 2` — while the gap from that
+*pair* down to the rest of the spectrum sits at `0.20`–`0.24` and does not move
+with `n`.
+
+*(Quote those digits as they stand. The nearby `float64` measurements of the
+same gap read `~1e-14` at `n=64` too, which is what makes them easy to
+interchange, and an exact-arithmetic label over a `float64` number is the error
+this project has already made in the other direction — see the note on
+provenance in §0.8.)* Measured cost of taking `r = 1` there: `+1.99`, `+11.51`,
 `+22.31`, `+33.41` layers at `n = 16, 32, 48, 64`. That grows linearly in `n`,
 so **it cannot be absorbed into a fitted constant** — it is a structural defect,
 not a calibration one. Rank 2 is `-0.01` layers, flat over the same range.
-Rank 3, which breaks the *second* pair, is wrong by `3.9e5` relative at `n=64`.
 
-> **Truncate by clusters, never inside one.**
+**Rank 3 — cutting *inside* the second pair — costs a different amount on
+different readouts, and the difference is the whole point of the rule.**
+
+- On a **quadratic** readout, the kind this section's `M` is, cutting inside a
+  cluster is *merely loose*: the bound above still applies, the estimate is
+  still a lower bound by §0.4's sign rule, and the deficit is at most the factor
+  `1 + R_r`. Nothing blows up.
+- On an **`l1` or signed-linear** readout the bound does not apply at all and
+  cutting inside is **catastrophic**: two modes with nearly equal eigenvalues
+  and nearly opposite coefficients have a small sum and large parts, so
+  discarding one leaves an object too big by the cancellation ratio. **Measured
+  there — mixed sector, strong *additive* error — rank 3 is wrong by `3.9e5`
+  relative at `n = 64`**, against rank 2's `-0.01` layers.
+
+Read that figure with its readout attached. It is not what a quadratic readout
+does, and it *cannot* be: a `3.9e5` relative error on `M` would contradict both
+§0.4's sign rule and `M_r <= M` above. §C is where it belongs and where it
+governs.
+
+> **Truncate by clusters, never inside one.** On every readout — but for two
+> different reasons, and only one of them is survivable.
 
 The same-sign sector of `perfect_matching` is the other case: isolated top mode,
 gap `0.20`–`0.24`, `r = 1` good to `0.05` layers. **No other family has been
@@ -395,6 +442,18 @@ so explicitly. Every one has produced a wrong number in the source work.
    there is wrong by exactly `1.0`. Not a weak-notion problem, but you will
    meet it the moment you go strong.
 
+   **Include that row everywhere and assert it contributes `0` — do not exclude
+   it.** In the pair max of `relative_strong` it contributes `|1 - 1| = 0` and
+   is what makes the pair multiset agree with the generalized Choi spectrum. In
+   a **row functional** it also contributes exactly zero with the correct
+   reference, so including it changes no number — and that is the argument for
+   including it, not against. **Excluding it means no row functional ever
+   exercises the reference at the one label where a closed form is most likely
+   to be wrong.** The upstream code says as much about itself: no production
+   number ever saw the difference. Converting the exclusion into a standing
+   assertion costs nothing and turns a masked case into a test — and the right
+   moment to install it is while the implementation is still correct there.
+
 6. **Carry the deviation, and reproject it every step. A route that skips the
    reprojection looks *better* behaved than a correct one.** This is the one
    item on the list whose failure mode passes the check that catches the
@@ -483,6 +542,83 @@ multiple* of what you predict — `2x`, `n/2 x`, `n x` — that is a convention
 mismatch, not physics. **Fix the convention. Never absorb it into a fitted
 constant.**
 
+### 0.8 Three failures that are not about any one step
+
+Each of these has now been made more than once in this project, in more than one
+place, by people who had the right facts in front of them. They are here rather
+than in the steps because patching them per step is what let them recur.
+
+**1. The reduction's assumptions are not the scheme's assumptions. Check the
+list for the thing you are actually doing.**
+
+Every notion has *two* assumption lists and they are routinely different:
+
+- what licenses **evaluating the quantity** — the reduction from the definition
+  to something computable;
+- what licenses **the approximation scheme on top of it** — the spectral
+  expansion, the truncation, the amplitude.
+
+The second is usually longer. `anticoncentration` is the widest case:
+*evaluating* it needs `A5` and `A3` and nothing else, so the exact number is
+computable at even brickwork depth — while the *scheme* needs `A2`, `A6`, `A7`
+and `A1''`, three of which are unavailable there. **"This notion is available
+here" and "this playbook is available here" are different sentences.** The table
+at the head of §A–D is the scheme's list; a reduction's list belongs to
+`convergence_reductions.tex` and does not license anything in this document.
+
+The same confusion has a second form, which is how it usually presents: **a
+figure measured on one readout quoted against another.** A `3.9e5` blow-up
+measured on the strong *additive* error says nothing about a quadratic readout,
+where the same mistruncation is merely loose. **Carry the readout with the
+number, always** — the readout is part of the measurement, not context for it.
+
+Three sightings so far, in §B, §C and §0.3. If you are about to write a number or
+an availability claim, name the scheme and the readout it belongs to in the same
+sentence.
+
+**2. Provenance labels drift more easily than the numbers they label.**
+
+A wrong number usually looks wrong. A number that is nearly right under a label
+that is wrong looks fine forever, and then gets used as certification. This
+project has now done it in both directions: a `float64` measurement cited as
+exact confirmation (the finding that started the fact-check), and exact-arithmetic
+values replaced by their near-identical `float64` neighbours while keeping the
+"exact rational arithmetic" label (§0.3's gap table). In both cases the digits
+were close enough that no consistency check could fire.
+
+**So: re-check the label whenever you touch the number, and re-check the number
+whenever you touch the label.** They decay independently. And when a number
+carries a provenance strong enough to certify something — `[VERIFIED]`, exact
+arithmetic, a proof — spend the extra second: that label is the entire reason
+the number is being trusted, and it is the half nothing downstream tests.
+
+**3. Every step's failure branch assumes the step *ran*. None of them assumes
+the prerequisite does not exist.**
+
+Read any `If it fails:` in this document and you will find it diagnosing a wrong
+answer — a residual that grows, a `lambda_2` of `1`, an estimate above the
+truth. Every one presupposes that the thing you invoked exists and returned
+something. **The first real failure reported against this playbook was not of
+that kind:** Phase 0 says to gate against a shared route, and the shared module
+it names did not exist.
+
+That is not a defect in Phase 0 specifically; it is missing from every step.
+So, as a standing rule:
+
+> **A prerequisite that does not exist is a different failure from a
+> prerequisite that returns the wrong thing, and it needs a different response.**
+> A missing module, an unimported oracle, an absent reference file or a family
+> that has not supplied its rank is **not** a diagnostic signal about the
+> physics. Do not work around it, do not substitute a default, and do not read
+> its absence as evidence of anything. **Report it as missing infrastructure and
+> stop** — naming what was missing and which step wanted it. That report is the
+> useful output, and it is useful precisely because nothing in the numbers can
+> tell you the same thing.
+
+The corollary for whoever writes the next step: a step that names an artifact is
+making a claim that the artifact exists, and it owes the reader a branch for the
+case where it does not.
+
 ---
 
 ## Phase 0 — before any family work
@@ -497,9 +633,15 @@ tolerance at small `n`, and the kernel's assert-oracles pass.
 kernel bug corrupts all nine notions in a correlated way, so nothing later will
 catch it. This is a shared-layer bug, not a family bug.
 
-*(No code paths yet — placeholders until `shared/` exists. The oracle and the
-non-family counterexample generator both exist upstream and are inbound; see
-`SOURCE_INVENTORY.md` §5.)*
+**If the shared route does not exist:** that is the other branch, and it is not
+the one above (§0.8 rule 3). This step names `shared/` modules and an
+independent-construction oracle; if the module this gate needs is absent, you
+have **no gate**, not a failing gate. Do not proceed on the reasoning that
+nothing has gone wrong yet. **Report which module was missing and which step
+wanted it, and stop** — the report is the deliverable for that turn. The shared
+layer is being built to a destination map (`CONVENTIONS.md` §3), so a module
+named here may simply not have arrived; that is expected, and saying so is how
+it gets prioritised.
 
 ---
 
@@ -812,10 +954,12 @@ are going to build on it.
 **Expect it to miss the early elbow, and do not treat that as failure.** The
 whole reason this project computes amplitudes is that the rapid early drop
 lives outside the dominant eigenspace (§0.3). Judge this step above the
-**handover depth** `ln(R_r/eta) / g_out(r)`, and quote that depth rather than
-saying "large" — an unquantified "large depth" is how a fit gets taken inside
-the elbow. If the handover depth comes out exponential in `n`, you are at the
-wrong rank; go back to 2.4.
+**handover depth** `ln(R_r/eta) / ln(lambda_1/lambda_{r+1})` — the exact
+denominator of §0.3, not `g_out(r)`, which runs it low by `10`–`14%` at the gaps
+actually measured in the isolated case. Quote that depth rather than saying
+"large": an unquantified "large depth" is how a fit gets taken inside the elbow,
+and this depth goes into the write-up. If it comes out exponential in `n`, you
+are at the wrong rank; go back to 2.4.
 
 ### 2.6 Semi-empirical eigenvalue — do the slope before the amplitude
 
@@ -976,8 +1120,14 @@ Two facts about `A6` that decide which notions are available where.
 layers only when the layer word is a palindrome — so **brickwork at even depth
 has no `A6`**, and with it no diagonal collapse, no `chi^2` bridge, and no
 deviation recursion in the ratio gauge. `A1` also fails there, and that costs
-`additive_strong` and `measurable_strong` specifically. Details are per notion
-below.
+`additive_strong` and `measurable_strong` specifically — **but only in
+`brickwork/open_boundary`.** `brickwork/periodic_boundary` is rescued by its
+shift automorphism, which makes the reversed kernel a *relabelling* of the
+forward one, so the max over labels does not move even though individual rows
+do. **Read "brickwork at even depth" as naming the open-boundary folder for
+these two notions and both folders for the `A6` consequences above** — the two
+restrictions have different scopes and this is the first place a reader meets
+them. Details are per notion below.
 
 ---
 
@@ -1038,12 +1188,17 @@ telling you to distrust.
 
 **If you are tempted to skip it:** the two sectors are similar
 (`Phi_mixed = PT_2 . Phi_same . PT_2`), so their **full spectra coincide** —
-verified upstream as a full multiset match at `n = 4, 6, 8`. The inference
-"same spectrum, therefore same gap" is invalid. The gap is the spectrum *minus
-the unit eigenspace*, and the two sectors have structurally different unit
-eigenspaces: same-sign has one per parity block; mixed has the support measure
-plus an absorbing state (the identity Pauli) contributing its own eigenvalue
-`1`. **Equal spectra with unequal unit multiplicities give unequal gaps.**
+verified upstream as a full multiset match at `n = 4, 6, 8`, which is what makes
+"same spectrum, therefore same gap" tempting. **That inference is not valid as
+stated, and the shared theory flags it as unproven** — which is the status to
+carry: not "known false", but "not established, and do not build on it". The
+reason to doubt it is concrete. The gap is the spectrum *minus the unit
+eigenspace*, and the two sectors have structurally different unit eigenspaces:
+same-sign has one per parity block; mixed has the support measure plus an
+absorbing state (the identity Pauli) contributing its own eigenvalue `1`
+(`A7`, §0.1). **Equal spectra with unequal unit multiplicities give unequal
+gaps.** So computing both is the cheap positive gate, and inferring one from the
+other is resting a deliverable on an open question.
 
 #### G3 Report `lambda_2/lambda_1` within the class, not only the gap
 
@@ -1154,15 +1309,32 @@ and the size of that gap **is** the dominant-label question. So the two notions
 are not independent: they are the same computation with and without the label
 step.
 
-**If you are using this to bound something else:** two specific ways it bites.
-The argmax label is all-zeros only for `T >= 3`, so a squeeze argument fed by an
-anticoncentration curve is wrong at exactly the shallow depths where the
-crossovers live. And at depth `0` the optimal label is all-**ones**.
+**If you are using this to bound something else:** the all-zeros label — the one
+this notion fixes by definition — **is not always the dominant one**, so a
+squeeze argument fed by an anticoncentration curve is wrong at exactly the
+shallow depths where the crossovers live. At depth `0` the optimal label is
+all-**ones**, with multiplicative error `~3^n` times the collisional error at
+`q = 2`.
 
-**State the regime before quoting it.** Below `n = 7` and 2 gates per site the
-source reports no general pattern at all for which label dominates. That is the
-one blocking gap in this notion's playbook, and it is a stating problem rather
-than a research one.
+**State the regime before quoting it — and the regime is recorded in two
+currencies that this project has not reconciled.** The source gives:
+
+- a **depth** condition: the argmax is all-zeros only for `T >= 3`;
+- a joint **size-and-gate-count** condition: the all-zeros collision label takes
+  over for `n >= 7` and at least 2 gates per site, and **below that the source
+  reports no general pattern at all**.
+
+These are plausibly the same depth condition twice — "2 gates per site" is a
+depth measure, and `T >= 3` layers may be its restatement — but **nobody has
+checked that, so do not assume it and do not quote either as though it were the
+whole regime.** Until it is settled, treat the regime as the *conjunction*:
+quote this notion only at `n >= 7`, `T >= 3`, and at least 2 gates per site.
+That is conservative in the safe direction.
+
+**And you do not have to wait for it.** §2.1's argmax table is nearly free, it
+is exactly the measurement that settles this, and measuring it on your own
+family costs less than reading the two conditions carefully. This is a stating
+problem rather than a research one.
 
 **Where this notion is unusually available — and read the scope of that
 carefully.** *Evaluating* it needs `A5` (via the layer decomposition) and `A3`,
@@ -1261,14 +1433,36 @@ large.
 **Done when:** it holds at every depth above the floor. Both quantities fall out
 of the same propagation, so it costs nothing.
 
-**If it fails:** you have a transposed applier, or a wrong reference row, or a
-lumped route that dropped its multiplicities — the bridge is where they become
-visible. *Note a live disagreement in the shared theory here:* the reductions
-document claims the bridge catches all three; the correctness auditor has filed
-that it provably cannot catch dropped multiplicities and does not catch a wrong
-reference. Until that is settled, **treat the bridge as catching a transposed
-applier and run the lumped normalisation guard (§0.6 item 3) separately** — the
-guard is one line, is not in dispute, and covers the case at issue.
+**If it fails:** you have a transposed applier. **That is the whole list, and it
+is shorter than it looks like it should be.** An earlier version of this step
+claimed the bridge also catches dropped class multiplicities and a wrong
+reference row. Both are false, and the shared theory now says so:
+
+- **Dropped multiplicities: provably uncatchable.** A lumped route that drops
+  `m(C) >= 1` replaces the class term by itself over `m(C)`, so it **always
+  under-reports** the TVD — and an under-report satisfies an upper bound
+  trivially. Measured on `perfect_matching` at `n = 4`, same-sign: true
+  `TVD = 1.1866e-1`, multiplicity-dropped `6.9218e-2`, and the assertion
+  **passes** at `T = 2, 4, 6, 8`.
+- **A wrong reference row: invisible when both sides use it.** The wrong
+  reference this project has actually produced three times — a reversing or
+  stationary measure in place of the Haar row — sits on *both* sides of the
+  inequality, which survives intact. The bridge would catch an arbitrary wrong
+  row, which is not the failure mode on record.
+
+**So run the lumped normalisation guard (§0.6 item 3) separately** — one line,
+and it fires immediately: `sum_C P[C]` comes back `0.768` instead of `1.000` at
+every depth on the same case. And use `A7`'s rank-2 identity as the positive
+gate on the reference.
+
+> **The generalisable rule, which is why this is worth the space: a one-sided
+> assertion catches only errors that push the bounded quantity *through* the
+> inequality.** An error that deflates the left side, or that transforms both
+> sides consistently, is invisible to it **by construction** — not by bad luck
+> and not fixably. Before you write down what an assertion catches, ask of each
+> failure mode which way it moves the two sides. If the answer is "down" or
+> "both together", the assertion is not the guard for it and you need a positive
+> gate instead.
 
 **Do not use the bridge as a substitute for keeping the row.** It reads depth
 `2T` to bound depth `T`, and `chi^2(T) ~ lambda_*^{2T}` decays at twice the rate
@@ -1344,6 +1538,19 @@ and report `C/A`.
 **Done when:** `C/A` is reported with every number this notion produces, at
 every `n`.
 
+> **Pending — read this before you try to compute `C`.** As written, `C` needs
+> **every** eigenvector above the cut, and §0.3 and §2.5 forbid exactly that
+> ("at `r > 1`, compute the projector; never two amplitudes and a difference";
+> "never form `S` in any basis"). So this step mandates a quantity its own
+> conditioning rules will not let you obtain, and `approximations.tex` gives no
+> route either — **the theory does not resolve this yet.** It is with the
+> Theorist. Until it comes back: report `A`, report the rank `r` and `g_out(r)`
+> that justify it, and say plainly that `C/A` is not yet computable by a route
+> this document licenses. **Do not** substitute a cheap proxy — an
+> `L2`-flavoured surrogate for `C` is exactly the substitution §0.3 says cannot
+> certify an amplitude — and do not quietly drop the line. A named gap here is
+> fine; a number of unknown provenance in its place is not.
+
 **Why, exactly.** `TVD` is `1/2`-Lipschitz in `L1(pi)`, so the **absolute** error
 of the rank-`r` truncation is at most `C lambda_1^T (1 - g_out(r))^T` — governed
 by *the same outer gap* as the quadratic case. **At the right rank there is
@@ -1375,8 +1582,18 @@ worked ablation in this project it was where the whole gap lived.
 - **`additive_weak` / `measurable_weak` need `A3` alone for the central
   identity** — the only notion in this document whose central identity needs
   nothing else — plus `A5` via the layer decomposition. In particular they do
-  **not** need `A1''`, so they are **available at even brickwork depth where the
-  relative error's diagonal route is not.**
+  **not** need `A1''`, so the **exact quantity** is computable at even brickwork
+  depth where the relative error's diagonal route is unlicensed.
+
+  **That is the reduction's assumption list, and it does not license the
+  scheme.** The rank-`r` estimate this section writes above is read off the
+  reversible expansion, so it needs **`A6` + `A7`** — and `A6` fails for
+  brickwork at even depth, because the layer word is not a palindrome (§0.6
+  item 4). **So at even brickwork depth you can compute these notions exactly
+  and cannot approximate them with this scheme**, exactly as in §B and for
+  exactly the same reason. Availability of the quantity is not availability of
+  the method; check the table at the head of §A–D, not the bullet you are
+  reading.
 - **`additive_strong` / `measurable_strong` are exactly the notions `A1`'s
   failure at even brickwork depth costs.** The row `l1` functional is the one
   thing the `L2(pi)`-adjoint does not preserve. Measured for
@@ -1415,8 +1632,19 @@ the diagonal by `5.7x` at `T = 1` and `5.1x` at `T = 3`. So the label step is a
 max over `4^n` **pairs**, not over `2^n` labels. **There is no dominant-pair
 theorem for any family, proved or conjectured**, so that step has no
 approximation at all — only exhaustive evaluation, which needs the whole
-`2^n x 2^n` array: 2 GB of live float64 at `n = 12`. **`n ~ 12` is the wall, and
-it is a memory wall, not a time wall.**
+`2^n x 2^n` array. **The wall is a memory wall, not a time wall.**
+
+*(**Where the wall falls is currently an open number.** This document used to say
+"2 GB of live float64 at `n = 12`", faithfully reproducing
+`convergence_reductions.tex` §2.4(e) — and the arithmetic there is wrong:
+`2^12 x 2^12 x 8B` is `134 MB`, and `2.1 GB` is `n = 14`. The `n ~ 12` figure is
+not an independent measurement that happens to sit beside a bad calculation; the
+source derives it **from** that calculation ("2 GB at `n = 12`, so `n ~ 12` is
+the wall"), so correcting the arithmetic moves the conclusion. The fix is with
+the Theorist. Meanwhile: **size the array yourself from `2^n x 2^n x 8B` plus
+whatever copies your route holds live, and do not plan against `n ~ 12` as
+though it were established.** The shape of the claim — a memory wall, not a time
+wall — is unaffected.)*
 
 **Vocabulary collision, flagged because it would be easy to make.** This "pair"
 is a pair of **labels**. The near-degenerate "pair" of §0.3 is a pair of
@@ -1445,14 +1673,15 @@ over sectors, labelled with the `n` it was computed at.
 **Done when:** both halves are computed on the overlap and the reported number
 names its reach. Two specifics that are easy to get wrong: **include the mixed
 sector's all-ones row in the pair max** — it contributes `|1 - 1| = 0` and is
-what makes the pair multiset agree with the generalized Choi spectrum, even
-though row functionals *exclude* it (§0.6 item 5); and use the relative-tolerance
-support mask, since a computed reference has no exact zeros.
+what makes the pair multiset agree with the generalized Choi spectrum, and it
+goes into the **row functionals** on the same footing, as a standing assertion
+that it contributes `0` rather than as an exclusion (§0.6 item 5); and use the
+relative-tolerance support mask, since a computed reference has no exact zeros.
 
 **If it fails:** the failure here is reach, not accuracy, and it is not
 something a better implementation fixes. **Escalate the dominant-pair question
-as a research item** — whether this notion is computable past `n ~ 12` depends
-entirely on its answer, and it is not an implementation detail.
+as a research item** — whether this notion is computable past the memory wall
+depends entirely on its answer, and it is not an implementation detail.
 
 **One consolation:** like the spectral gap, this notion **survives `A1`'s
 failure at even brickwork depth**, because the pair-ratio multiset is carried
@@ -1470,11 +1699,11 @@ argmax needs a tie count.
 | notion | status | what is open |
 |---|---|---|
 | `relative_weak` | **full playbook**, Phases 0–3 | Nothing blocking. The rank step (2.4) has been exercised on one family in one sector; `R_0` in the handover depth is observed rather than bounded, so the handover depth is measured, not certified. |
-| `anticoncentration` | **full**, §B | Only its *regime* is unstated: below `n = 7` and 2 gates per site nobody has a pattern for which label dominates. That is a stating problem, not research. |
+| `anticoncentration` | **full**, §B | Only its *regime* is unstated, and it is recorded in two unreconciled currencies — a depth condition (`T >= 3`) and a size-and-gate-count condition (`n >= 7`, 2 gates per site). §B says to take the conjunction meanwhile and to settle it by measurement. A stating problem, not research. |
 | `spectral_gap_weak`, `spectral_gap_strong` | **full**, §A | Whether we want a per-family gap *deliverable* at all, given that it cannot be converted into another notion's number. Unaffected either way: G3's `lambda_2/lambda_1` is a prerequisite for every other notion and should be computed regardless of that decision. |
-| `additive_weak`, `measurable_weak` | **full**, §C | The `chi^2` bridge's coverage is disputed between the reductions document and the correctness auditor; §C says how to work while it is open. `C/A` is derived but has been reported on no family yet, so its typical size is unknown. |
+| `additive_weak`, `measurable_weak` | **full**, §C | `C/A` is derived but has been reported on no family yet, so its typical size is unknown — **and how to compute `C` at all is an open hole, not a detail**; see §C 2.3b. (The `chi^2` bridge's coverage is no longer disputed: settled in the auditor's favour, with mechanism and a measured witness, and §C now states the settled scope.) |
 | `additive_strong`, `measurable_strong` | **full**, §C, with one folder excluded | `brickwork/open_boundary` at even depth is outside the licence and the under-report is in the dangerous direction. Not a gap in the playbook — a restriction the playbook states. |
-| `relative_strong` | **deliberately not a phase list**, §D | The real one. There is **no dominant-pair theorem for any family**, so the label step has no approximation and `n ~ 12` is a memory wall. §D gives the same-sign half, the exhaustive mixed half, and the reframing (ask whether `A1''` holds in the mixed sector, not whether a dominant-pair theorem exists). Closing this is a research item, not an implementation one. |
+| `relative_strong` | **deliberately not a phase list**, §D | The real one. There is **no dominant-pair theorem for any family**, so the label step has no approximation and the reach is capped by a memory wall — **whose location is itself open**, the recorded `n ~ 12` resting on an arithmetic slip now with the Theorist (§D). §D gives the same-sign half, the exhaustive mixed half, and the reframing (ask whether `A1''` holds in the mixed sector, not whether a dominant-pair theorem exists). Closing this is a research item, not an implementation one. |
 
 **Two things this document asks families for and will not default.** The
 dominant-label claim, and the **cluster rank per sector**. Both appear in every
@@ -1492,7 +1721,7 @@ of how much:
    sector?** Nobody has looked. A "no" would be as informative as a "yes": it
    would license rank one as a default with `perfect_matching` as the exception.
 3. **Is there a dominant-pair theorem for `relative_strong`, for any family?**
-   It decides whether that notion is computable past `n ~ 12`.
+   It decides whether that notion is computable past the memory wall at all.
 
 ---
 
@@ -1524,6 +1753,17 @@ of how much:
     informative depths sit near the crossing.
 11. **Report a tie count beside every argmax, and gate both on the floor and the
     plateau.** And treat a *too-clean* plateau as a symptom (§0.6 item 6).
+12. **The reduction's assumption list is not the scheme's** (§0.8 rule 1). "The
+    quantity is computable here" does not mean "this playbook applies here". And
+    **carry the readout with every number** — a figure measured on an `l1`
+    readout says nothing about a quadratic one.
+13. **Re-check the provenance label whenever you touch the number, and the
+    number whenever you touch the label** (§0.8 rule 2). They drift
+    independently, and the label is the half nothing downstream tests.
+14. **A missing prerequisite is not a failed check** (§0.8 rule 3). If the
+    module, oracle, reference or family-supplied input a step names does not
+    exist, you have no gate rather than a failing gate. Report what was missing
+    and stop; do not default it and do not read its absence as a result.
 
 ---
 

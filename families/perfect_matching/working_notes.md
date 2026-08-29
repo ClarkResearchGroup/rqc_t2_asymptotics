@@ -194,3 +194,187 @@ PATH in an agent shell; `/opt/miniconda3/envs/` has no `rqc-t2`). Running under
 which is what `environment.yml`'s own preamble says every script in this repo
 has been running under, and it clears the stated floors. Recorded so no number
 below is attributed to the pinned env.
+
+---
+## 2026-08-29 — Iggy Implementer — Phase 0 gated
+
+**PM's kernel is gated against an independent construction, both sectors, all
+nine notions. It passes, and — more usefully — the gate has been shown able to
+fail.**
+
+Everything below ran under `/opt/miniconda3/envs/qaravan-env/bin/python`
+(3.12.9, numpy 2.1.3), not the pinned `rqc-t2` env, which does not exist.
+
+### What was built (all family-side, all marked for promotion)
+
+- `dense.py` — the generic dense `2^n` route. **Family-independent; belongs in
+  `shared/solvers.py`.** Nothing in it mentions perfect matchings.
+- `oracle.py` — the definitions-only oracle: `K(b,a) = Tr[Pi_a Phi(Pi_b)]/Tr Pi_b`
+  on the full two-replica operator space (`q^{4n}` reals). Also
+  family-independent.
+- `phase0.py` — the gate, in eight stages, one per invocation.
+- `reference/phase0.json` — every number below, in the `CONVENTIONS.md` §7
+  schema.
+
+### Results
+
+| stage | result |
+|---|---|
+| `asserts` | conjugation residual `4.2e-17` (q=2), `1.8e-15` (q=3); local-twirl residual `< 4.2e-17` both sectors both q; reversibility residual **exactly 0.0** both sectors, both parities, both q |
+| `kernels` | `max\|K_dense − K_oracle\|` over n=2 (q=2,3) and n=4 (q=2), both sectors, depths 1–6: **worst `3.0e-15`** |
+| `notions` | all nine notions agree across both routes at every depth, n=2 and n=4 |
+| `haar` | oracle chain at T=60 vs `haar_kernel`: worst `2.3e-15`, **including the mixed sector's all-ones row** |
+| `n6_same`, `n6_mixed` | n=6, depth 1, rows {0, 63, 1}: worst `1.9e-14` |
+| `teeth` | the gate rejects both deliberate corruptions — see below |
+| `crosscheck` | production, this oracle, and the auditor's Weingarten-free oracle all agree to `3.4e-15` |
+
+Two numbers worth calling out because they are *external* agreement, not
+self-consistency:
+
+- n=4, q=2, T=6: `additive_weak = 0.032184`, `additive_strong = 0.072371`.
+  `tests/test_layer_rules.py` carries `3.218404e-02` / `7.237100e-02` from the
+  correctness auditor's independent implementation, computed before
+  `apply_layer` existed. Agreement to seven digits by a third route.
+- n=2: every notion is **exactly 0**. PM at n=2 is a single Haar gate on the
+  only matching, so it is exactly a 2-design; `shared/notions.py`'s docstring
+  says so and this confirms it end to end.
+
+### The gate has teeth — this is the part worth keeping
+
+A Phase 0 that passes first time proves nothing unless the oracle can also
+reject. `stage_teeth` feeds two deliberate corruptions to the same comparison,
+at n=4, q=2, T=4:
+
+| corruption | caught on full kernel | on the diagonal alone |
+|---|---|---|
+| F3, the edge-averaged mixture over the same six edges | `2.98e-01` same, `1.82e-01` mixed | `9.53e-02`, `6.06e-02` |
+| transposed applier | `6.23e-01` same, `2.71e-01` mixed | **`7.8e-16`, `5.6e-17`** |
+
+The second row is `PATTERN.md` §0.6 item 1's mechanism, measured on this family
+for the first time: a transposed applier moves the kernel by 0.62 and the
+diagonal by `8e-16`. So `anticoncentration` and every other diagonal readout is
+*exactly* blind to it, and only a full-row comparison sees it. The claim was
+stated in the playbook; it is now a number in this family's reference file.
+
+### Three constructions, not two — and the moment-tensor concern is retired
+
+`tests/test_independent_kernel.py` landed at 18:07, mid-Phase-0, from the
+correctness auditor. It is a second independent construction and a *more*
+independent one: it derives the two-fold twirl from invariant theory and never
+touches `moment_tensor` or `weingarten_s2`.
+
+`oracle.py` does share `moment_tensor` / `sector_superoperator` /
+`site_projectors` with the production path. I judged that defensible — those
+three *are* the definition of the object, and an oracle that redefined them
+would be testing different physics — but it was the one shared surface that
+could in principle carry a common-mode error. Running the two against each
+other retires the question: **production, moment-tensor oracle and
+Weingarten-free oracle agree to `3.4e-15`** over n=2 (q=2,3) and n=4 (q=2),
+both sectors, depths 1–3. Recorded as `stage_crosscheck` rather than as a
+paragraph, so it is re-runnable.
+
+This is a deliberate duplication of *physics*, which `CONVENTIONS.md` §9
+licenses ("two independent implementations of a notion is a real cross-check").
+It is not a duplicated utility. That said, the redundancy is real and someone
+should decide whether both survive — see the report to `main`.
+
+### Budget: one violation, recorded
+
+`stage_n6` initially ran both sectors in one process: **170 s, over the cap.**
+I ran it without estimating first. Split by sector it is 88.6 s (same) and
+116.3 s (mixed) — inside the cap, but `n6_mixed` is close enough that a loaded
+machine could push it over. It is a one-off gate, not a sweep, so I have left
+it rather than optimising; if it needs re-running under load, drop the `b=1`
+probe.
+
+### Reach of the oracle, stated rather than hidden
+
+The oracle's state is `q^{4n}` float64: 0.5 MB at n=4 q=2, **344 MB at n=4
+q=3**, 134 MB at n=6 q=2. So the exhaustive gate is n=2 (q=2,3) and n=4 (q=2);
+n=6 is rows-at-a-time; n=4 at q=3 is out of reach and was not run. The q=3
+evidence is therefore n=2 only, plus the closed-form/moment-tensor agreement
+inside `shared/kernels.py`. Anyone quoting a q=3 result at n>2 should know the
+independent gate does not cover it.
+
+### PATTERN.md gaps found working Phase 0
+
+Running record, per the Implementer brief. Gap #1 (no shared route exists;
+no step has a failure branch for its own prerequisite not existing) was
+reported after I1a and is recorded by the Planner as P6.
+
+**Gap #2 — Phase 0 does not say what the oracle may share with the thing it
+gates.** §0.1 gives a precise and genuinely useful three-item exclusion list
+("shares none of the closed forms, the factorisation, or the Haar reference"),
+and I built to it. What it does not say is whether the oracle may share the
+*moment tensor and the minimal projectors*. That is not a detail: sharing them
+is correct (they are the definition; an oracle that redefined them would test a
+different object), but the opposite reading — "independent means write your own
+Weingarten calculus" — is available from the text and is a large piece of work
+aimed at the wrong target. I decided it myself and only found out I was right
+because the auditor's Weingarten-free construction landed and agreed.
+*Concretely:* one sentence in Phase 0 saying the oracle may share the moment
+tensor and the minimal projectors, and must share nothing built on them.
+
+**Gap #3 — Phase 0's success criterion has no tolerance, and a constant one is
+wrong.** The text says "agree to tolerance at small `n`" and never says which.
+I used `tests/conftest.py`'s `TOL['exact'] = 1e-12`. That happens to work here,
+but it does not scale: my residuals go `3.0e-15` at n=4 and `1.9e-14` at n=6,
+tracking `2^n * eps_mach`. Extrapolating, n=12 lands at `~9e-13` — brushing a
+fixed `1e-12` threshold for reasons that are pure accumulation and not a bug.
+The right scale already exists in the shared layer as
+`shared.notions.row_functional_floor(n) = 2^n * eps_mach`, but `PATTERN.md`
+mentions it only in Phase 1.1's floor-and-plateau, never in Phase 0.
+*Concretely:* state Phase 0's tolerance as a multiple of `2^n * eps_mach` and
+point at `row_functional_floor`.
+
+**Gap #4 — nothing asks whether the gate can fail, and this was the most
+informative thing in Phase 0.** Every other step in the document has an "If it
+fails:" branch. Phase 0's is "stop", which is right. But there is no step
+saying *verify the oracle rejects a known-bad kernel*, and by §0.1's own
+argument that omission is serious: this is the only place a correlated
+nine-notion bug is visible, so a gate that has never been shown to fail is
+worth exactly as much as no gate. I added `stage_teeth` on my own initiative
+and it produced the two best numbers in this phase — including the first
+measurement of §0.6 item 1's blindness mechanism (transposed applier: kernel
+moves 0.62, diagonal moves 8e-16). *Concretely:* add a Phase 0 step "corrupt
+the route deliberately and confirm the oracle rejects it", naming the two
+corruptions that are already documented elsewhere in the repo — the F3 layer
+rule and the transposed applier. Both are ~15 lines and both are reusable by
+every family.
+
+**Gap #5 — §0.6 item 6 (carry the deviation, reproject every step) is stated
+unconditionally, but Phase 0 cannot obey it.** Phase 0 compares whole kernels
+entrywise; there is no single reference row to deviate from, and no tail is
+being read. I judged Phase 0 exempt and said so in `dense.py`'s docstring. The
+document does not say it is exempt, and an Implementer who took item 6
+literally would either stall or build the deviation gauge two phases early.
+*Concretely:* one clause in item 6 scoping it to routes that read a deviation,
+i.e. Phase 1 onward.
+
+**Gap #6 — no instruction to estimate cost before running.** `CONVENTIONS.md`
+§4 says "Estimate before running" and assigns it to `budget.py`, which does not
+exist. `PATTERN.md`'s cross-cutting rule 9 states the 120 s cap as a
+requirement but never as a step. I ran a 170 s job. Small, and arguably
+CONVENTIONS' problem, but `PATTERN.md` is the document I am told to work from
+and it is where the instruction would have caught me.
+
+### What worked — the playbook's author gets no other signal
+
+- **§0.1's three-item exclusion list is the single most valuable sentence in
+  Phase 0.** "Shares none of the closed forms, the factorisation, or the Haar
+  reference" is specific enough to build against without judgement. In
+  particular "the factorisation" is what made me propagate a full operator
+  rather than a label vector — which is what makes the depth-2 comparison a
+  real test of Markovianity instead of a restatement of it. A vaguer
+  "independent construction" would have got a second label-space route and
+  certified nothing.
+- **§0.6 item 1 is exactly right and now has a number.** It predicted both that
+  a transposed applier is caught on a row functional and that it is invisible
+  on the diagonal. Both confirmed, `6.2e-01` vs `7.8e-16`.
+- **The F3 guard worked preventively, which is the hard kind to notice.** I
+  never hit `apply_row_transfer`'s raise, because `PATTERN.md`, `registry.py`
+  and `kernels.py` all told me the mixture-vs-product distinction loudly enough
+  that `ensemble.py` returned the right shape first time. Three documents
+  saying the same thing was not redundant here.
+- **§0.7's normalization warning has not yet bitten** — no slope has been
+  fitted. Noting it as untested rather than as passed.

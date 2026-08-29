@@ -335,10 +335,18 @@ breaks the \emph{second} pair, is wrong by $3.9\times10^{5}$ relative at $n=64$.
 \textbf{Truncate by pairs.} And the mixed sector is the one that sets the strong
 error at every $n$ and $T$ measured, so this is the operative case.
 
+%% T13 convention sweep. This equation previously read
+%% lambda_1(mixed) = lambda_2(same, even), which mixed the two indexings
+%% inside one display: 0-indexed on the left, textbook on the right. Under
+%% convergence_notions.tex Section 1's settled convention (lambda_0 = 1,
+%% non-unit spectrum indexed from 1) both sides are lambda_1 -- and that is
+%% what the next sentence, "one subleading eigenvalue from each of two
+%% different matrices", already says. The NUMBERS are unchanged.
+
 \paragraph{Mechanism, verified for this family.} The mixed block's spectrum is
 exactly the union of the same-sign chain's two parity-block spectra:
-$\lambda_1(\text{mixed})=\lambda_2(\text{same, even})$ and
-$\lambda_2(\text{mixed})=\lambda_2(\text{same, odd})$, to $5\text{e-}16$ at
+$\lambda_1(\text{mixed})=\lambda_1(\text{same, even})$ and
+$\lambda_2(\text{mixed})=\lambda_1(\text{same, odd})$, to $5\text{e-}16$ at
 $n=16$ and $2.5\text{e-}14$ at $n=32$ \textbf{[VERIFIED]}. So the top pair is
 one subleading eigenvalue from each of \emph{two different matrices}, whose
 stationary laws differ only through the normalisers $q^{n}\pm1$ --- a relative

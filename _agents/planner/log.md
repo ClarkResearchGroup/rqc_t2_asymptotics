@@ -348,3 +348,133 @@ would otherwise think the sources conflict.
 Theo's implementer-facing A7 paragraph had not arrived, so the wording is mine,
 compressed from `convergence_reductions.tex` §3, and marked **pending his
 review** in the text.
+
+### Findings 2, 3, 4, 5, 8, 9, 10, 12, 13 — second pass
+
+**2 (mixed all-ones row).** I had followed `numerics.tex` §8.3, which flags
+itself non-normative, over `convergence_reductions.tex` §1, which is normative
+and says the opposite: include the row in the row functionals and assert it
+contributes `0`. The argument is the one I had backwards — *"including it changes
+no number"* is the reason **to** include it, because excluding it means no row
+functional ever exercises the reference at the one label where a closed form is
+most likely to be wrong. Moved the instruction into §0.6 item 5 so both §C and §D
+inherit it from one place instead of restating it.
+
+**3 (chi^2 bridge).** Settled in the auditor's favour and I had it as open.
+Rewrote Phase 1b to state the settled scope — the bridge catches a transposed
+applier, full stop — with the mechanism and the measured witness for each of the
+two things it does *not* catch. Kept the generalisable rule, which is the part
+worth having: **a one-sided assertion catches only errors that push the bounded
+quantity through the inequality**; an error that deflates the left side or
+transforms both sides consistently is invisible by construction. Operational
+advice was already right, so no number was ever wrong here — but the coverage
+table was advertising an open item that is closed, which costs the reader.
+
+**4 and 5 — taken together as one rule, per the manager's steer.** These are the
+same mistake: a reduction's assumption list quoted where the scheme's is needed
+(§C), and a figure measured on one readout attributed to another (§0.3's `3.9e5`,
+which is the strong *additive* error and cannot happen on a quadratic readout).
+Third recurrence in one document. Fixed both sites *and* promoted it to §0.8
+rule 1, because patching it per section is exactly what let it recur three times.
+The two halves belong together: "which assumption list" and "which readout" are
+both the question *what am I actually doing here*, asked about the licence and
+about the measurement.
+
+Worth recording that §0.3's rank-3 sentence was not merely mis-sourced — it was
+self-contradicting. A `3.9e5` relative error on `M` contradicts both §0.4's sign
+rule and `M_r <= M` stated eleven lines above it. I had the refutation on the
+same screen. That is what an inherited number does: it arrives with authority and
+does not get held against its neighbours.
+
+**8, 9, 10 (§0.3).** Phrasing, digits, formula.
+- 8: the master sum was stated with no hypothesis and its non-negativity in the
+  indicative. Split into the two non-negativity facts, which have *different*
+  licences — `c_i >= 0` unconditional, `lambda_i >= 0` only under `A1''` — and
+  said which is which, since "the terms are non-negative" was covering both.
+- 9: quoted `float64` numbers under an exact-arithmetic label. Fixed to
+  `1.48e-2 / 3.96e-6 / 1.00e-14 / 8.66e-24`.
+- 10: the handover denominator is `ln(lambda_1/lambda_{r+1})`; I had `g_out(r)`,
+  its `g_out << 1` limit, which is the clustered case and not the isolated one
+  the same-sign sector is in. `10`–`14%` low at the measured gaps, and §2.5 asks
+  for that depth in a deliverable. Fixed in both places it appears.
+
+**Finding 9 as a class, which is the part that generalises.** The number was
+near-right and the *label* was wrong. That is the same shape as the finding that
+started this thread — a `float64` measurement cited as exact confirmation — with
+the direction reversed. Promoted to §0.8 rule 2: **provenance labels drift more
+easily than the numbers they label**, because a wrong number usually looks wrong
+and a nearly-right number under a wrong label looks fine forever. The operational
+form is to re-check the label whenever you touch the number and vice versa; they
+decay independently, and the label is the half nothing downstream tests.
+
+**12 (§B's two regimes).** A depth condition and a size-and-gate-count condition
+presented as one. I could not reconcile them from the sources — "2 gates per
+site" and "`T >= 3`" are *plausibly* the same depth condition in two currencies,
+but nobody has checked. Stated both explicitly, said they are unreconciled, told
+the reader to take the conjunction meanwhile, and pointed at §2.1's argmax table
+as the thing that settles it for a cost lower than reading the two conditions
+carefully. Resisted writing the tidy reconciliation — that is the same reach for
+the tidier claim recorded in my P1 re-scope entry.
+
+**13 bullets 1 and 2.** G2 called an inference *invalid* where the source flags
+it *unproven*; corrected, and kept the mechanism, since "not established, do not
+build on it" is the actionable status. The §A–D preamble attributed `A1`'s cost
+to brickwork generally when only `open_boundary` pays it — `periodic_boundary`
+is rescued by its shift automorphism. §C said so 180 lines later, and the
+preamble is read first.
+
+### The two Theorist items — noted, not edited
+
+**11 (`C` uncomputable by the route §C mandates).** A reader *is* stuck here: §C
+mandates `C/A` with every number and gives no route to `C` consistent with its
+own conditioning rules. Added a `Pending` block saying so, with an interim
+(report `A`, `r`, `g_out(r)`; say `C/A` is not yet computable by a licensed
+route) and an explicit **do not substitute a cheap proxy** — an `L2`-flavoured
+surrogate is precisely the substitution §0.3 says cannot certify an amplitude,
+so it is the wrong thing a reader would reach for.
+
+**13's `2 GB`.** Left for Theo, with a note. One thing the fact-check did not
+say and that changes what a reader should do: the source derives `n ~ 12`
+**from** the bad arithmetic ("2 GB at `n = 12`, so `n ~ 12` is the wall"), so
+correcting the slip moves the conclusion — the wall's location is open, not just
+its justification. Softened the three places that quoted `n ~ 12` as the
+`relative_strong` wall and told the reader to size the array themselves. The
+shape of the claim (memory, not time) is unaffected.
+
+### Cross-cutting: §0.8, new
+
+Three rules, all promoted rather than patched, all from failures that recurred:
+1. the reduction's list is not the scheme's, and carry the readout with every
+   number (findings 4, 5, and §B's earlier fix);
+2. provenance labels drift more easily than numbers (finding 9);
+3. **a missing prerequisite is not a failed check** (P6).
+
+On 3: the Implementer's report was that Phase 0 gates against `shared/solvers.py`
+and it does not exist. I checked and the general form holds — **every** `If it
+fails:` in this document diagnoses a *wrong answer*, and every one presupposes
+the step ran and returned something. So this is not a Phase 0 defect. Wrote the
+rule so the response is explicit: report what was missing and stop; do not
+default it, do not work around it, and do not read the absence as evidence about
+the physics. Added the concrete branch to Phase 0 as well, since that is where it
+was found. Also added rules 12–14 to the cross-cutting list so the three are
+reachable from the end of the document, where someone re-checking work looks.
+
+### `CONVENTIONS.md` §3
+
+Added `LAYER_RULE` to the family-interface table as required-with-no-default, and
+wrote down *why* there is no default, which the table could not say in a cell:
+receiving the wrong layer rule is numerically silent — every assert-oracle still
+passes — so a default would reintroduce the same-graph-therefore-same-object
+error the second grid axis exists to prevent, through a default rather than
+through a sentence. Also fixed a stale pointer (`PATTERN.md` §3, Phase 2 step 1
+-> §2.2).
+
+### Least sure about
+- §0.8 is a fourth cross-cutting location, after §0.6, the §A–D table and the
+  end-of-document rules list. That is one more place to look, and I have made
+  the thing I was complaining about slightly worse in order to make three
+  specific recurrences better. If a fifth appears, the four want merging.
+- The §B regime conjunction is conservative and may be *too* conservative — if
+  the two conditions are the same condition, I have just told people not to
+  quote the notion in a range where it is fine. Cheap to correct once measured,
+  and wrong in the safe direction, which is why I took it.

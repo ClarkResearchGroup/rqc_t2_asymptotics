@@ -215,7 +215,7 @@ $\cK^T=(\cK)^T$. Conflating the two is upstream trap 13, described there as
 \textbf{A2 is not needed for the reductions in this document} --- an alternating
 brickwork word is an ordered product of two distinct layer kernels and every row
 functional below applies to it unchanged. A2 is needed only where a route wants
-a matrix power, an eigendecomposition of a single $\cK$, or a $\lambda_2^T$
+a matrix power, an eigendecomposition of a single $\cK$, or a $\lambda_1^T$
 extrapolation.
 
 \paragraph{R2. The supremum over orientation words collapses to two sectors.}
@@ -457,10 +457,13 @@ Otherwise unconditional. It does \emph{not} need A1, A1$''$ or A2.
 \label{sec:gap}
 
 \emph{(a)} \texttt{convergence\_notions.tex} \S2.2 rows~2 and~2$'$:
-$\lambda_2(\cK^{\rm same})$, and the worst sector thereof.
+$\lambda_1(\cK^{\rm same})$, and the worst sector thereof.
 
 \emph{(b)} Restrict $\cK^{\rm same}$ to each parity block of $|\vec b|$, take
-the subdominant eigenvalue within each, and maximise over blocks.
+the subdominant eigenvalue within each, and maximise over blocks. (The
+deliverable is $\lambda_1$ in this document's indexing --- the largest non-unit
+eigenvalue, \texttt{convergence\_notions.tex} \S1. \textbf{Say
+``subdominant'' in prose}; it is the one name no convention can invert.)
 
 \emph{(c)} \textbf{Equality}, given that parity of $|\vec b|$ is conserved in
 the same-sign sector, which is a property of the $k=2$ per-edge kernel for Haar
@@ -486,20 +489,22 @@ unequal gaps. \textbf{Compute both sectors; do not infer one from the other.}
 
 \paragraph{(c$'$) Converting a gap to any other notion is a bound, and a bad
 one.} For a sector kernel reversible with respect to $\pi_{\vec b}$ (A6), with
-$\lambda_2$ \textbf{the second-largest $|$eigenvalue$|$ of the kernel restricted
-to $\vec b$'s ergodic class} (A7, \S\ref{sec:a7}),
+$\lambda_1$ \textbf{the largest non-unit $|$eigenvalue$|$ of the kernel
+restricted to $\vec b$'s ergodic class} (A7, \S\ref{sec:a7}; indexing per
+\texttt{convergence\_notions.tex} \S1, where $\lambda_0=1$ and the non-unit
+spectrum is indexed from $1$ --- a textbook would call this $\lambda_2$),
 \begin{equation}\label{eq:gaptotvd}
-\TVD(R_{\vec b},\pi_{\vec b})\;\le\;\tfrac12\sqrt{\tfrac{1-\pi_{\vec b}(\vec b)}{\pi_{\vec b}(\vec b)}}\;\lambda_2^{\,T},
+\TVD(R_{\vec b},\pi_{\vec b})\;\le\;\tfrac12\sqrt{\tfrac{1-\pi_{\vec b}(\vec b)}{\pi_{\vec b}(\vec b)}}\;\lambda_1^{\,T},
 \qquad\text{so}\qquad
-T_\varepsilon\;\le\;\frac{\ln\frac1{2\varepsilon}+\tfrac12\ln\frac1{\pi_{\min}}}{\ln(1/\lambda_2)} .
+T_\varepsilon\;\le\;\frac{\ln\frac1{2\varepsilon}+\tfrac12\ln\frac1{\pi_{\min}}}{\ln(1/\lambda_1)} .
 \end{equation}
 
 \textbf{The restriction in that sentence is not a technicality.} The same-sign
 kernel has \emph{two} eigenvalues equal to $1$, one per parity block --- measured
 on PM at $n=4$, $|\text{eig}|=1,\,1,\,0.546667,\,0.333333,\dots$ --- so a
-$\lambda_2$ read off the unrestricted sector kernel is $1$ and
+$\lambda_1$ read off the unrestricted sector kernel is $1$ and
 \eqref{eq:gaptotvd} becomes vacuous \emph{without erroring}. With the
-within-class $\lambda_2$ the bound holds with slack $9.6\times$ (even block) and
+within-class $\lambda_1$ the bound holds with slack $9.6\times$ (even block) and
 $4.2\times$ (odd block), flat in $T$. The (c) discussion above makes this point
 about \#2 versus \#2$'$; it is repeated on the equation because the equation is
 what gets implemented.
@@ -551,8 +556,8 @@ gap is a function of the spectrum and the spectrum is invariant under the
 $L^2(\pi)$-adjoint by which the reversed word differs from the forward one
 (\S\ref{sec:brickeven}).
 For \eqref{eq:gaptotvd}, \textbf{A6} (\S\ref{sec:a6}) and \textbf{A7}
-(\S\ref{sec:a7}) --- A7 both for $\pi_{\vec b}$ to denote and for $\lambda_2$ to
-be the within-class one rather than $1$. A $\lambda_2^{T}$ extrapolation
+(\S\ref{sec:a7}) --- A7 both for $\pi_{\vec b}$ to denote and for $\lambda_1$ to
+be the within-class one rather than $1$. A $\lambda_1^{T}$ extrapolation
 additionally needs \textbf{A2}, since without it there is no single $\cK$ whose
 powers the depth curve follows.
 
@@ -1244,7 +1249,7 @@ $\cK_{\rm Haar}(\vec b,\cdot)$, the Haar reference row of $\vec b$'s class.
 
 \textbf{Used by:} \#3's diagonal collapse (its (c) says ``A1$''$ plus the parity
 split'' --- the parity split \emph{is} this); Lemma~\ref{lem:chi2}'s
-$\pi_{\vec b}$; \eqref{eq:gaptotvd}'s $\lambda_2$, which must be taken within
+$\pi_{\vec b}$; \eqref{eq:gaptotvd}'s $\lambda_1$, which must be taken within
 the class; \#2$'$'s unit-eigenspace argument; and A6's per-family paragraph. It
 is also live in shared code, in \texttt{stationary(..., parity)},
 \texttt{haar\_row} and \texttt{valid\_rows}.
@@ -1252,7 +1257,7 @@ is also live in shared code, in \texttt{stationary(..., parity)},
 \textbf{Without it:} the phrase ``the stationary measure'' does not denote.
 There is a two-parameter family of stationary and of reversing measures, the
 kernel has a doubly degenerate eigenvalue $1$, and every statement above either
-becomes ambiguous (which $\pi$?) or vacuous ($\lambda_2=1$).
+becomes ambiguous (which $\pi$?) or vacuous ($\lambda_1=1$).
 
 \textbf{Why it is an assumption and not a background fact.} Because the failure
 it guards against is not ``the decomposition is false'' --- it is

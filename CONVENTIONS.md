@@ -122,16 +122,31 @@ A family folder's Python exposes this and nothing structural beyond it:
 
 | name | type | required |
 |---|---|---|
+| `LAYER_RULE` | one of `edge_averaged`, `alternating_disjoint`, `uniform_random_matching` | **yes — and it has no default** |
 | `layers(n, **kw)` | sequence of edge lists; one depth step | yes |
 | `mean_map(v, q)` | scalar map on the label density | for the eigenvector route |
 | `label_claim(sector)` | `LabelClaim` (below) | for the label route |
 | `routes()` | named exact/reduced routes with their validity ranges | yes |
 | `reference/*.json` | that family's reference values | yes |
 
+`shared.registry.load` enforces `LAYER_RULE`, `layers` and `routes` at load;
+`mean_map` and `label_claim` are checked by the route that reads them, not at
+import.
+
+**`LAYER_RULE` has no default, and the reason is the whole point of the second
+grid axis.** A family that has not declared its rule fails to resolve rather
+than quietly receiving edge-averaging — because receiving the *wrong* layer rule
+is numerically silent: every assert-oracle still passes, so nothing downstream
+distinguishes the sequential-i.i.d. ensemble from the alternating-disjoint one
+on the same connectivity. That is the same-graph-therefore-same-object error
+this taxonomy exists to prevent, arriving through a default instead of through a
+sentence. `load` also checks the declaration against the family's grid
+coordinates, so the module and the grid cannot disagree.
+
 A `LabelClaim` carries: sector, the claimed dominant label, the certified
 handover depth, the verified range in `(n, T)`, the list of known exceptions,
 and a proof status tag. **The exceptions list is not optional** — see
-`PATTERN.md` §3, Phase 2 step 1, for why, and for the guard that consumes it.
+`PATTERN.md` §2.2 for why, and for the guard that consumes it.
 
 `routes()` exists so the harness can ask the question upstream can only answer
 by inspection: *which route produced this number*. We answer it by construction
@@ -331,3 +346,46 @@ so there is no precedent being broken here, only one being set.
 **Creating or modifying the environment is the user's action, not an agent's.**
 Writing the spec file is a repo change; creating an env is a change to their
 machine. Agents propose the pin and stop there.
+
+
+## Two Phase 0 oracles, deliberately
+
+Two independent kernel constructions now exist: the Implementer's
+(`families/perfect_matching/oracle.py`) and the Auditor's
+(`tests/test_independent_kernel.py`). They arrived within minutes of each other
+by accident of scheduling. **Keeping both is a decision, not the accident.**
+
+They are independent to different depths. The Implementer's shares the moment
+tensor and minimal projectors with production — defensibly, since those *are*
+the definition and an oracle that redefined them would be testing different
+physics. The Auditor's takes its twirl from invariant theory and touches neither.
+So the second one covers the single shared surface that could have carried a
+common-mode error in the first.
+
+That concern was retired by measurement rather than argument: production, oracle
+and Weingarten-free oracle agree to **3.4e-15** across n=2 (q=2,3) and n=4 (q=2),
+both sectors, depths 1–3, as a re-runnable stage.
+
+§9's licence for duplicated *physics* as a real cross-check is the right reading
+here. Duplicated *plumbing* remains a defect.
+
+## A gate never shown to fail is worth what no gate is worth
+
+Phase 0 passed first time on the real kernel. The Implementer then fed it two
+deliberate corruptions — both bugs this repo has actually shipped or guarded
+against — and confirmed it catches them:
+
+| corruption | caught at (same) | caught at (mixed) |
+|---|---|---|
+| F3, edge-averaged mixture over the same edges | 2.98e-01 | 1.82e-01 |
+| transposed applier | 6.23e-01 | 2.71e-01 |
+
+The second row measures §0.6 item 1's mechanism for the first time on this
+family: a transposed applier moves the kernel by **0.62** and the diagonal by
+**7.8e-16**. The claim that it is invisible to every diagonal readout is now a
+number in a reference file rather than a warning in prose.
+
+**Every gate should carry a stage that verifies it rejects a known-bad input.**
+This matters most exactly where a gate matters most — Phase 0 is the only place
+a correlated nine-notion bug is visible, and a gate that has never been seen to
+fire has not been shown to be a gate.

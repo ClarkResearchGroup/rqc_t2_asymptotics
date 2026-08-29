@@ -109,8 +109,8 @@ closed classes --- same-sign by parity, mixed into the absorbing all-ones label
 and its complement --- so the unit eigenvalue is doubly degenerate and there is
 a two-parameter family of stationary and of reversing measures. \textbf{Every
 $\pi$ in this document means one class's Haar reference row
-$\cK_{\rm Haar}(\vec b,\cdot)$, and every $\lambda_2$ means the within-class
-one}; read off the unrestricted sector kernel, $\lambda_2$ is $1$ and every
+$\cK_{\rm Haar}(\vec b,\cdot)$, and every $\lambda_1$ means the within-class
+one}; read off the unrestricted sector kernel, $\lambda_1$ is $1$ and every
 bound built on it is vacuous without erroring. This is assumption \textbf{A7} of
 \texttt{convergence\_reductions.tex} \S3, added after an audit found the
 identities of \S3 holding perfectly against the wrong measure while the error
@@ -436,7 +436,7 @@ $\sim2^n\varepsilon_{\rm mach}$ --- $2\times10^{-13}$ at $n=10$.
 drifts back \emph{above} the floor while remaining pure noise: at $n=4$ and
 depth $90$, a fitted amplitude came back as $2.6\times10^{9}$ and passed a floor
 check. \textbf{So enforce the floor and the plateau together} --- that
-$\text{notion}(T)/\lambda_2^{T}$ is flat over a window --- and treat the plateau
+$\text{notion}(T)/\lambda_1^{T}$ is flat over a window --- and treat the plateau
 as primary, because it is the one that catches this.
 
 \paragraph{Two readings that are invalid below the floor.} Argmax labels and tie
@@ -523,7 +523,7 @@ contracting, which reads as a genuine floor and will be fitted as one.
 \paragraph{Why this is not covered by the floor-and-plateau check of
 \S\ref{sec:floors}.} It is worse than a floor, and it defeats the check that
 catches floors. A roundoff floor is noisy, so the plateau test
-($\text{notion}(T)/\lambda_2^{T}$ flat over a window) fails on it. An
+($\text{notion}(T)/\lambda_1^{T}$ flat over a window) fails on it. An
 un-projected stationary component is a \emph{clean} constant --- it is one
 eigenvector times one coefficient --- so the curve flattens smoothly and the
 plateau test passes. \textbf{A route that drops the reprojection produces a

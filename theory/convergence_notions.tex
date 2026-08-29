@@ -98,6 +98,39 @@ $(0,2)$ is \emph{not} a third sector, but only under assumption A4 of
 of the two. Every strong notion is therefore a maximum over sectors, and
 inherits assumption A1 of \texttt{convergence\_reductions.tex}.
 
+\paragraph{Eigenvalue indexing --- one convention, used everywhere in
+\texttt{theory/}.} Within one ergodic class of one sector (assumption A7 of
+\texttt{convergence\_reductions.tex}), order the kernel's spectrum
+\[
+1=\lambda_0>\lambda_1\ge\lambda_2\ge\cdots ,
+\]
+so that \textbf{$\lambda_0$ is the Haar mode and the non-unit spectrum is
+indexed from $1$}: $\lambda_1$ is the spectral-gap deliverable (notion \#2), the
+rate every extrapolation uses, and the $\lambda_*$ of \eqref{eq:Dfamily};
+$\lambda_1/\lambda_0$ is meaningless and $\lambda_2/\lambda_1$ is the second
+gap, which decides whether the dominant-eigenvector approximation is at rank one
+(\texttt{approximations.tex}, ``the near-degenerate pair''). The eigenvector index
+matches: $u_0\equiv\mathbf 1$ and the expansions run over $i\ge1$.
+
+\textbf{This is not the Markov-chain textbook convention}, where the unit
+eigenvalue is $\lambda_1$ and the subdominant one is $\lambda_2$. We take the
+$0$-indexed one because it is the only one under which the eigenvalue index,
+the eigenvector index and the summation index in the reversible expansion agree,
+and because the spectral sum in \texttt{approximations.tex} is written in it.
+\textbf{Read $\lambda_1$ here as ``the largest non-unit eigenvalue''} --- what a
+textbook would call $\lambda_2$ and what \texttt{shared/notions.py} calls
+\texttt{subdominant\_modulus}. Prefer that name in prose: it is
+convention-free.
+
+%% T13. Before this paragraph the two conventions were both live: this
+%% document's own Section 2.2 table said lambda_2 while eq:eigendecomp four
+%% pages later said lambda_1 for the same number, and approximations.tex had
+%% one sentence in each. Every lambda_2 meaning "subdominant" in
+%% convergence_notions, convergence_reductions and numerics was renamed to
+%% lambda_1 in that pass. If a family document still says lambda_2 for the
+%% gap, it is on the old convention and has not been swept --
+%% families/perfect_matching/theory.tex is the known case.
+
 \paragraph{Stationary measures.} Mixed: $\pi(\vec a)\propto(q^2-1)^{|\{i:a_i=0\}|}$,
 independent of $\vec b$. Same-sign: $\propto\operatorname{Tr}\Pi_{\vec a}$
 restricted to the parity class of $|\vec b|$ --- \emph{two} stationary
@@ -145,8 +178,8 @@ the tester SDP is a validation oracle only (\S3).
 \# & notion & formula & needs \\
 \midrule
 1 & anticoncentration      & $R_{\vec 0}(\vec 0)/\pi_{\vec 0}(\vec 0)-1$, same-sign & one entry \\
-2 & spectral gap, weak     & $\lambda_2(\cK^{\rm same})$ & an eigenvalue \\
-2$'$ & spectral gap, strong & worst sector of $\lambda_2$ & mixed kernel \\
+2 & spectral gap, weak     & $\lambda_1(\cK^{\rm same})$ & an eigenvalue \\
+2$'$ & spectral gap, strong & worst sector of $\lambda_1$ & mixed kernel \\
 3 & relative, weak         & $\max_{\vec b,\vec a}|R_{\vec b}(\vec a)/\pi_{\vec b}(\vec a)-1|$ & diagonal$^\dagger$ \\
 4 & relative, strong       & same, worst sector & full pair max$^\dagger$ \\
 5 & additive, weak         & $2\max_{\vec b}\operatorname{TVD}(R_{\vec b},\pi_{\vec b})$, same-sign & the whole row \\
@@ -350,17 +383,17 @@ For a sector kernel reversible with respect to its stationary measure
 (assumption A6 of \texttt{convergence\_reductions.tex}),
 \[
 \TVD(R_{\vec b},\pi_{\vec b})\;\le\;
-\tfrac12\sqrt{\tfrac{1-\pi_{\vec b}(\vec b)}{\pi_{\vec b}(\vec b)}}\;\lambda_2^{\,T},
+\tfrac12\sqrt{\tfrac{1-\pi_{\vec b}(\vec b)}{\pi_{\vec b}(\vec b)}}\;\lambda_1^{\,T},
 \qquad\text{hence}\qquad
 T_\varepsilon\;\le\;
-\frac{\ln\frac{1}{2\varepsilon}+\tfrac12\ln\frac{1}{\pi_{\min}}}{\ln(1/\lambda_2)} .
+\frac{\ln\frac{1}{2\varepsilon}+\tfrac12\ln\frac{1}{\pi_{\min}}}{\ln(1/\lambda_1)} .
 \]
 \end{proposition}
 
 \noindent Here $\pi_{\vec b}$ is $\vec b$'s \emph{Haar reference row} and
-$\lambda_2$ the second-largest $|$eigenvalue$|$ \emph{within $\vec b$'s ergodic
-class} --- assumption A7 of \texttt{convergence\_reductions.tex} \S3. On the
-unrestricted sector kernel $\lambda_2=1$ and the bound is vacuous.
+$\lambda_1$ the largest non-unit $|$eigenvalue$|$ \emph{within $\vec b$'s
+ergodic class} --- assumption A7 of \texttt{convergence\_reductions.tex} \S3. On the
+unrestricted sector kernel $\lambda_1=1$ and the bound is vacuous.
 $\pi_{\min}$ is exponentially small in $n$ in \emph{both} sectors ---
 $\sim q^{-2n}$ in the mixed sector, so $\sqrt{1/\pi_{\min}}\sim q^{n}=2^n$ at
 $q=2$; and $\pi_{\min}=2\big(\tfrac{q-1}{2q}\big)^{n}/(1+q^{-n})$ within a

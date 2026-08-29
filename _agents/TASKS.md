@@ -521,3 +521,47 @@ check `convergence_reductions.tex` §2 asks for and nothing currently performs.
 Now ranges over every inactive cell derived from the registry, and asserts loudly
 if the inactive list is ever empty so it cannot go vacuously green. Suite back to
 green.
+
+# Phase 0 gated for PM — five more playbook gaps (Implementer, stage 2)
+
+Full detail in `families/perfect_matching/working_notes.md`. Ranked by his own
+"the one I'd most want fixed" first.
+
+## P7 — Nothing asks whether the gate can fail — TOP — Percy
+Every other step has an "If it fails" branch; Phase 0's is "stop", which is
+right. But no step says **verify the oracle rejects a known-bad kernel**. By
+§0.1's own argument that is serious: Phase 0 is the only place a correlated
+nine-notion bug is visible. He added it on initiative — ~15 lines, reusable by
+every family.
+
+## P8 — Phase 0 doesn't say what the oracle may *share* with what it gates
+§0.1's three-item exclusion list is excellent and silent on the moment tensor and
+minimal projectors. Sharing them is correct; the opposite reading ("write your
+own Weingarten calculus") is available from the text and is a lot of work aimed
+at the wrong target. **He decided it himself and only learned he was right when
+the auditor's independent construction agreed.** One sentence fixes it.
+
+## P9 — Phase 0's tolerance is unstated, and a constant is the wrong shape
+Residuals track `2^n * eps_mach`: 3.0e-15 at n=4, 1.9e-14 at n=6, extrapolating
+to ~9e-13 at n=12 — which brushes a fixed 1e-12 for reasons that are pure
+accumulation. `shared.notions.row_functional_floor(n)` is exactly the right scale
+and already exists; PATTERN cites it only in Phase 1.1.
+
+## P10 — §0.6 item 6 is stated unconditionally but Phase 0 cannot obey it
+No reference row exists when comparing kernels entrywise, and no tail is being
+read. He judged Phase 0 exempt; the document doesn't say so, and someone taking
+it literally would build the deviation gauge two phases early.
+
+## P11 — No instruction to estimate cost before running
+He ran a 170s job (both n=6 sectors in one process) and **blew the 120s cap**;
+split by sector it is 88.6s and 116.3s. `CONVENTIONS` §4 says "estimate before
+running" and assigns it to a `budget.py` that does not exist. PATTERN states the
+cap as a rule and never as a step.
+
+## S1 — `shared/solvers.py`: two callers to reconcile, not one
+`dense.py` and `oracle.py` are family-independent end to end. But there are
+**two different `dense_kernel` helpers with incompatible signatures** —
+`tests/test_layer_rules.py:45` and `tests/test_notions.py:33`, nine call sites.
+His `dense.kernel_at_depths(...)` covers both readings, so the promotion can
+absorb them; it is the "quietly becomes a rewrite of the test suite" risk,
+confirmed rather than hypothetical.

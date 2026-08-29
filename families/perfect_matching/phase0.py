@@ -289,11 +289,66 @@ def stage_teeth():
     write(rows, 'teeth')
 
 
+def stage_crosscheck():
+    """ Three constructions, not two: gate this family's kernel against the
+    correctness auditor's Weingarten-free oracle as well as ours.
+
+    `tests/test_independent_kernel.py` landed mid-Phase-0 and is a SECOND
+    independent construction, and a strictly more independent one: it takes the
+    two-fold twirl from invariant theory (the image is two-dimensional, so the
+    map is fixed by `(Tr X, Tr BX)` and a 2x2 Gram matrix) and never touches
+    `moment_tensor` or `weingarten_s2`.  `oracle.py` DOES share those with the
+    production path -- defensibly, since they are the definition, but it is the
+    one shared surface that could in principle hide a common-mode error.
+
+    Running the two against each other retires that concern instead of arguing
+    about it, which is why this is a stage and not a paragraph.  Duplicating
+    physics deliberately and saying so is what `CONVENTIONS.md` section 9
+    licenses; duplicating a utility is not.
+
+    Imported by path insertion, not by `exec`: `tests/` has no `__init__.py`,
+    so it is an ordinary top-level module once `tests/` is on `sys.path`.
+    `CONVENTIONS.md` section 7 forbids `exec`-ing a source file to import it.
+    """
+    sys.path.insert(0, str(HERE.parent.parent/'tests'))
+    import test_independent_kernel as IK
+
+    rows = []
+    for n, q in [(2, 2), (2, 3), (4, 2)]:
+        g = E.layers(n)
+        for sector in K_.SECTORS:
+            for T in (1, 2, 3):
+                t0 = time.time()
+                B = IK.kernel(n, q, sector, g, depth=T)
+                d_mine = float(np.abs(oracle.kernel(n, q, sector, g, T)
+                                      - B).max())
+                d_prod = float(np.abs(dense.kernel(n, q, sector, g, T)
+                                      - B).max())
+                cost = round(time.time() - t0, 3)
+                record(rows, n=n, q=q, sector=sector, T=T,
+                       notion='oracle_vs_weingarten_free_max_abs_diff',
+                       value=d_mine, route='definitions_oracle vs '
+                       'tests/test_independent_kernel', cost_seconds=cost)
+                record(rows, n=n, q=q, sector=sector, T=T,
+                       notion='dense_vs_weingarten_free_max_abs_diff',
+                       value=d_prod, route='dense_2n vs '
+                       'tests/test_independent_kernel', cost_seconds=cost)
+                if max(d_mine, d_prod) >= EXACT:
+                    raise AssertionError(
+                        f'three-way disagreement at n={n} q={q} {sector} '
+                        f'T={T}: {d_mine:.3e}, {d_prod:.3e}')
+        print(f'n={n} q={q}: production, moment-tensor oracle and '
+              f'Weingarten-free oracle all agree')
+    print(f'worst over all cases: '
+          f'{max(r["value"] for r in rows):.3e}')
+    write(rows, 'crosscheck')
+
+
 STAGES = {'asserts': stage_asserts, 'kernels': stage_kernels,
           'notions': stage_notions, 'haar': stage_haar,
           'n6_same': lambda: stage_n6('same'),
           'n6_mixed': lambda: stage_n6('mixed'),
-          'teeth': stage_teeth}
+          'teeth': stage_teeth, 'crosscheck': stage_crosscheck}
 
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:

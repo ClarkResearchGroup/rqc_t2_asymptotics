@@ -21,6 +21,7 @@ improves. Meant to be read by someone new. Anything at the repo root or in
 | `README.md` | this file — the map | Manager |
 | `SOURCE_INVENTORY.md` | what exists in `graph_t2_simplified` and what we'd take from it | Archivist |
 | `PATTERN.md` | **the playbook** — how to work a (family, notion) cell, step by step | Planner |
+| `ORDERING.md` | which notions to compute in what order, and which edges are real | Planner |
 | `CONVENTIONS.md` | layout, naming, data formats, harness, binary policy, the Python pin | Planner |
 | `environment.yml` | the pinned interpreter and floor dependencies | Archivist |
 | `theory/` | shared theory `.tex`/notes, family-independent | Theorist / Archivist |

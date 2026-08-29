@@ -858,3 +858,29 @@ test** — `test_kernels.py::test_inter_layer_local_invariance_holds[3]`, two
 6561x6561 matmuls at q=3. Unchanged by me and not in my brief; surfaced to the
 Manager as a Speed Auditor item. Worth recording that the 120s cap is a
 function of what else is running, not only of the script.
+
+## F20 and the slow marker — added after the Manager's mid-pass routing
+
+**F20.** `arg_relative_*` now routes through `best_row(pair[s], all_rows)` and
+emits `ties_relative_*`; `_winning_sector` replaces the two bare `>` and
+returns `'tie'` within `TIE_TOL`. Both halves are demonstrated: the tie case
+uses n=2 with one Haar gate, where the ensemble is an exact 2-design so both
+sectors are exactly 0 and neither dominates — a bare `>` reported `'same'`
+there, which reads as a claim about the physics. The test also asserts the
+output shape (`arg_*` implies `ties_*`) so a future diagnostic cannot skip it.
+
+**`test_inter_layer_local_invariance_holds[3]` marked slow.**
+`@pytest.mark.parametrize('q', [2, pytest.param(3, marks=pytest.mark.slow)])`
+shadows the `q` fixture, so q=2 stays in the default path and only q=3 needs
+`--runslow`. Verified both ways: 1 passed / 1 skipped by default (2.8 s),
+2 passed with `--runslow` (56 s under load).
+
+**Load multiplier measured, since it is the useful half of the observation.**
+The same test was 94 s at load average 212 and is ~2 s on a quiet machine —
+roughly 40x. The full suite was 24.1 s quiet and 177 s at load 95. So a cap
+breach measured under contention is not evidence about the code, and `uptime`
+should be read before concluding otherwise.
+
+**Final state: 191 passed, 3 skipped.** 115 s at load average 74; ~23 s
+expected quiet (the same suite ran 24.1 s quiet before the slow marker removed
+its largest default item).

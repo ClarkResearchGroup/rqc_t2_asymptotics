@@ -324,13 +324,47 @@ load average 212 with three other sessions live, 94 s of it in ONE pre-existing
 test (`test_kernels.py::test_inter_layer_local_invariance_holds[3]`, two
 6561x6561 matmuls at q=3). Before reporting a cap breach, check `uptime`.
 
+**F20 landed too** (Manager reassigned it mid-pass, since it is two lines in a
+file that was mine): `arg_relative_*` now goes through `best_row` over EVERY
+row — not `valid_rows`, because `relative_error` maxes over every row and a
+diagnostic on a different index set names a label the value need not have come
+from — and `strong_sector_*` returns `'tie'` rather than silently `'same'`.
+Its test asserts the output SHAPE (every `arg_*` key has a matching `ties_*`),
+so the next diagnostic cannot be added without a count.
+
+### Two patterns the Manager asked me to record, both bigger than their instance
+
+**`LAYER_RULE` and A1 are the same shape: a per-call-site decision that should
+be a per-family declaration.** Both were found the same way — a default that
+was silently correct because of which family happened to be active. Two
+instances now. **If a third appears, the family interface is under-specified
+generally and wants one pass, not three patches.** Look for it in anything a
+caller currently passes that is a property of the ensemble rather than of the
+call.
+
+**An expensive, rarely-changing test does not belong in the default path, and
+the 120s cap makes that sharper here than elsewhere.** Several agents run the
+suite repeatedly, so the cost is paid many times over; and under contention it
+can push an otherwise-compliant run past the cap and send someone hunting a
+performance problem in their own code that does not exist. **That false signal
+is aimed at the project's central constraint, which is worse than the runtime.**
+Done for `test_inter_layer_local_invariance_holds[3]` (q=3, two 6561x6561
+matmuls): `@pytest.mark.slow` via
+`parametrize('q', [2, pytest.param(3, marks=pytest.mark.slow)])`, which shadows
+the `q` fixture and marks one parameter without touching the other. The
+docstring says q=3 is a SIZE check on a property already exercised at q=2, so
+nobody reads the marker as doubt about the test.
+
 ### Open, surfaced to the Manager rather than decided
 - Whether `a1_holds(depth)` joins `LAYER_RULE` on the family interface
-  (`CONVENTIONS.md` §3 — Planner's file).
-- F18/F19 (`tests/test_witness.py`, TASKS C12, "Anna / Implementer") and F20
-  (`shared/notions.py`, TASKS C13, Implementer) are still OPEN. F20 is two
-  lines in a file that was mine this pass; I left it rather than cross into an
-  assignment.
+  (`CONVENTIONS.md` §3 — Planner's file). Manager agreed and **queued** it; not
+  on the path to the deliverable, so not done.
+- **F18/F19 are filed, NOT assigned, and a future spawn must not pick them up
+  on sight.** The user paused correctness auditing: the actual deliverable — a
+  rung-by-rung ablation plot for PM, exact curve plus one approximation at a
+  time — had never been produced once while a five-item audit queue ran. The
+  audit resumes when there is a result whose correctness is load-bearing.
 - `TASKS.md` C9/C10/C13 assign F13–F16 and F20 to the Implementer; the
-  Manager's live brief assigned F13–F17 to me. I followed the live brief. The
-  task file is stale on this point.
+  Manager's live brief assigned them to me. I followed the live brief. **The
+  task file is stale on this point** — when TASKS.md and a live Manager message
+  disagree, the message wins, same as the newest-document-wins rule.

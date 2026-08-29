@@ -552,3 +552,307 @@ eigensolve on the parity block. After the F14 report I added the guard the
 finding implies — assert the block carries **exactly one** unit eigenvalue
 before taking `ev[1]` — rather than relying on a perfect matching covering
 every site. It passes at n=4,6,8, both parities.
+
+---
+## 2026-08-29 — Iggy Implementer — Phase 1.3, the lumping; then the ladder; then all nine
+
+Three tasks in one session, each superseding the last by instruction. All
+numbers under `/opt/miniconda3/envs/qaravan-env/bin/python` (3.12.9, numpy
+2.1.3), same as previous entries. **The machine was reported at load average
+212 for part of this session**; the timings below were taken before that
+report and I have not re-measured them under load.
+
+### 1.3 What was built
+
+`lumped.py` — two exact chains, no approximation anywhere:
+
+- **pair chain**, `O(n^2)` states. Fix the query row `b`, `|b| = h`. Its
+  stabiliser `S_h x S_{n-h}` acts transitively on
+  `C(j,k) = {a : |a & b| = j, |a & ~b| = k}`, so the kernel lumps (Kemeny–Snell,
+  exactly). Built by a sequential-exposure DP over class counts
+  `(nA, nB0, nC, nD)`: fix a site, its partner in a uniform random matching is
+  uniform over the rest, recurse, memoise. `O(n^4)` states instead of `(n-1)!!`
+  matchings. **One DP serves every `h`** — `f` depends on the counts alone.
+- **shell chain**, `O(n)` states, the extremal row `h = 0` only. Written from a
+  SECOND derivation on purpose: `P(u disagreeing pairs | h)` as an exact
+  matching count, times `h' = u + 2 Binom(n/2 - u, r)`. It shares
+  `gate_weights` with the DP and nothing else.
+
+`phase13.py` — six stages: `gate`, `teeth`, `shell`, `plateau`, `sweep`, `deep`.
+
+### 1.3 The multiplicity trap, and what actually catches it
+
+Stated in **mass coordinates** as the auditor's Class-1 note requires:
+`P[C]` carried, `Pi[C] = m(C) pi(j+k)`, `m` appearing in `Pi` and nowhere else.
+Then `eps_r = max_C |P/Pi - 1|` and `TVD = sum_C max(P-Pi, 0)` have no
+multiplicity in them.
+
+**The auditor is right that the normalisation guard does not cover a ratio
+route, and I built the case that proves it.** Four guards, all demonstrated
+firing (`teeth`), n=8, against a truth from the full `2^n` route:
+
+| corruption | eps_r rel err | depth err at 1e-2 | guards that fired |
+|---|---|---|---|
+| C0 clean | 4.4e-15 | +0.0000 | none |
+| C1 `Pi` without `m` | 1.66e+3 | n/a | pisum 0.849, stationary, balance |
+| C2 per-class density transition | 0.995 | **-3.0505 layers** | rowsum 0.918, stationary, balance |
+| C3 `Pi` without `m`, **renormalised** | 0.730 | **-2.3500 layers** | stationary 0.573, balance 0.462 ONLY |
+| C4 one orbit dropped | 6.9e-3 | **+0.0000** | cover 0.219, rowsum, pisum, stationary |
+
+Two rows are the point.
+
+**C3 is the auditor's uncoverable case, built.** It passes `sum_C m = 2^(n-1)`,
+passes `L 1 = 1`, passes `sum_C Pi = 1` (at 4.4e-16 — the guard is *live* and
+*passing*), and reports `eps_r` 27% low, i.e. reaching `1e-2` **2.35 layers
+early**. Under-reporting, in the direction that manufactures a design
+certificate. Only **detailed balance** and **`Pi L = Pi`** catch it, and both
+only because the lumped chain is reversible. So the standing guard for a ratio
+lumping should be *detailed balance*, not normalisation — normalisation is the
+guard for a mass route.
+
+**C4 is the opposite lesson.** A dropped orbit moves `eps_r` by 0.69% and the
+depth-to-reach by **0.0000 layers** — the readout is essentially blind to it —
+while four guards fire loudly. A number that looks reasonable has not been
+checked, in the strongest form I have seen it: here the number *is* reasonable
+to four digits and the route is still wrong.
+
+### 1.3 Agreement, and over what window
+
+Every comparison below is with the reprojection ON.
+
+| what | against | window | agreement |
+|---|---|---|---|
+| `pi_label` closed form | `shared.kernels.stationary` | n=4,6,8, both parities, every label | **0.0** (bitwise) |
+| lumped layer matrix `L` | brute lumping of the full `2^n` layer kernel | n=4,6,8; **every** row weight `h` | 7.8e-16 max entrywise |
+| lumped `eps_r` | `deviation.run` on the full `2^n` space | n=4,6,8; every `h`; T=1..24; **504 points** | 9.8e-15 relative |
+| shell chain | pair chain at h=0 | n=4..40 even | 5.0e-16 |
+| shell chain | full `2^n` route, row 0 | n=4,6,8,10; T=1..40 | 1.6e-13 relative |
+| shell chain **TVD** | **upstream `ablation_results.json` E0** | n=32,64,128 | **1.1e-13 layers** |
+
+**Could the agreement have been produced by the error I was guarding against?**
+No, and the reason is structural rather than statistical: the comparison at
+row-weight `h` is against the full `2^n` space, where no lumping exists, so a
+multiplicity error has nothing to cancel against. The `teeth` table is the
+direct evidence — C1/C3 both fail this same gate by 73%–1.7e3 relative. The one
+comparison that **could** have been vacuous is shell-vs-pair-chain at `h = 0`,
+because the shell chain IS the `h = 0` case mathematically; that is why the
+shell chain is written from an independent derivation, and why the row above is
+listed separately from the full-space rows rather than in place of them.
+
+The upstream E0 row is the strongest single result here: my chain, written from
+scratch today and gated only against `n <= 10`, reproduces their exact depth at
+n=32,64,128 to 1e-13 layers. Nothing is shared between the two implementations.
+
+### 1.3 The reprojection guard is now validated on my own evidence
+
+Phase 1.1 could not validate it — at `n <= 8` in the additive gauge the ablation
+only bit past depth 50. **In the ratio gauge it bites everywhere**, because an
+un-projected constant never decays while the true `u` does, so the ratio of the
+two curves diverges rather than merging:
+
+| n | no-reproject vs reproject, max relative, T<=80 |
+|---|---|
+| 8 | 3.61e+03 |
+| 16 | 3.46e+08 |
+| 24 | 7.26e+10 |
+| 40 | 1.01e+13 |
+
+I am no longer carrying that guard on theory. Correcting the earlier entry.
+
+### 1.3 Why the ratio gauge, and where Anna's S2 would have changed this
+
+`deviation.py` carries the ADDITIVE gauge only because `apply_layer` has no
+`direction='function'`. In the lumped space the transition is an explicit small
+matrix, so `u -> L u` costs nothing and needs no shared applier — **S2 would not
+change `lumped.py`**; it would change `deviation.py`, which is the full-space
+route. The measured cost of that difference:
+
+| n | additive-gauge floor `eps_mach * Pi_max/Pi_min` (mass coords) |
+|---|---|
+| 8 | 4.5e-12 |
+| 16 | 2.1e-07 |
+| 24 | **1.2e-02** |
+| 40 | 3.9e+07 |
+
+At n=24 that floor is **above** the `1e-3` level `PATTERN.md` 1.1 asks a
+depth-to-reach at. The additive gauge does not reach n=24 in mass coordinates;
+the ratio gauge is flat to 1e-14 at n=40. The gauge choice is what makes the
+reach, not the lumping alone.
+
+### 1.3 Reach, measured
+
+| route | reach | cost |
+|---|---|---|
+| pair chain, all rows | **n = 40** | 5.9 s for 41 rows x 40 depths (DP 2.0 s of it) |
+| pair chain | n = 48 | > 120 s — out |
+| shell chain | **n = 200** tested; no wall hit | < 1 s |
+
+`PATTERN.md` 1.3's orientation ("a lumped pair-chain route reaches n ~ 40; a
+specialised O(n)-state chain reaches n in the thousands") is **exactly right for
+this family**, unlike 1.1's `n ~ 12` which was two sizes optimistic here.
+
+### 1.3 The dominant-row claim, extended
+
+`sweep`, n=4..40 even, T=16, above the floor everywhere:
+
+- argmax over `h` is `{0, n}` with **tie count 2** for every even `n` from 6 to
+  40, and `h=0`'s share of the max is `1.000000`.
+- The tie is not a coincidence and now has a mechanism: the same-sign edge
+  kernel sends `00` and `11` to the same distribution, so `R_b = R_{b^c}`
+  identically. **`h=0` and `h=n` are the same row.** The "tie count 2" is one
+  row counted twice.
+- n=4 remains the exception. The extremal row is `0.658535` of the max at T=16,
+  i.e. the weight-2 row wins by **51.9%**. `PATTERN.md` 2.1 quotes "34%" for
+  this exception; **that is a different readout or depth and I have not
+  reproduced the number**, only the exception. Recording the discrepancy rather
+  than assuming one of us is quoting the other's quantity.
+
+Depth-to-reach, pair chain, max over all rows (weak relative error):
+
+| eps | n=10 | n=20 | n=30 | n=40 |
+|---|---|---|---|---|
+| 1e-1 | 7.2250 | 7.8537 | 7.9429 | 8.0392 |
+| 1e-2 | 11.0668 | 10.6954 | 10.5563 | 10.6087 |
+| 1e-3 | 14.9089 | 13.6002 | 13.2903 | 13.2864 |
+
+**The 1e-2 and 1e-3 curves are non-monotone in `n`, with minima near n=30-34.**
+So Phase 1.2's negative slope at n=8->10 was not an artifact — the curves
+genuinely turn over. `rho` (the extremal row's rate) is monotone decreasing
+from n=8 onward — 0.5736 (8), 0.4795 (16), 0.4454 (24), 0.4261 (40) — so the
+non-monotonicity in depth-to-reach is the amplitude, not the rate. **The
+asymptotic regime has still not appeared at n=40** on this notion.
+
+### Correction carried from the Manager (Theo's finding)
+
+Dropping "reproduced independently" from the Phase 1.2 entry's claim about the
+0.20–0.24 gap. That window is an **n=32–64 mixed pair-to-rest** figure; my
+0.227/0.200/0.234 at n=4,6,8 is **`lambda_2` alone**, a different object that
+happens to land in the same 0.04-wide window. The `r = 1` licence stands on the
+two dimensionless tests (`g_out(1) ~ 0.6` flat, `rho(T)` constant to seven
+digits from T=14) and never needed the inherited number. Also noted for later:
+a modulus-ordered cut retaining a **± pair** makes the single-rate treatment
+false rather than loose — check retained eigenvalue SIGNS before treating a
+modulus cluster as one rate. Not reached in Phase 1 (no truncation is taken).
+
+### The ablation ladder (superseded mid-build; recorded because it ran)
+
+`ladder.py`, same-sign, additive TVD readout at `eta = 0.05`, extremal row.
+E0/E1 computed here from the shell chain; E2–E5's functional forms inherited
+from upstream `koenigs.py` and regenerated here. Depth in layers:
+
+| n | E0 exact | E1 product | E2 Gaussian | E3 fluid | E4 Koenigs | E5 lam_* | total |
+|---|---|---|---|---|---|---|---|
+| 8 | 4.9754 | 4.7520 | 4.9910 | 3.7444 | 3.8203 | 5.7302 | +0.755 |
+| 32 | 4.8669 | 4.8006 | 4.8284 | 4.5381 | 4.5767 | 5.0003 | +0.133 |
+| 128 | 5.4061 | 5.4016 | 5.3998 | 5.3144 | 5.3333 | 5.4492 | +0.043 |
+| 200 | 5.6220 | 5.6225 | 5.6193 | 5.5612 | 5.5767 | 5.6537 | +0.032 |
+
+Every rung's increment **shrinks in `n`** — `PATTERN.md` 2.3's criterion for a
+constant that may legitimately be fitted, satisfied by all five. The fluid
+closure (E3) is the largest single cost at every size, -1.25 layers at n=8 down
+to -0.058 at n=200, which reproduces upstream's own conclusion. Agreement with
+upstream's ladder on the overlap: **1.1e-13 layers at n=64,128; 2.4e-8 at
+n=32** (the n=32 discrepancy is on the E1/E2/E3 rungs, not E0, and I have not
+chased it).
+
+### All nine notions, exactly, unoptimised
+
+`all_notions.py`, dense `2^n` route, both sectors, n=2,4,6,8, T=1..12, q=2.
+
+**Cost is per-KERNEL, not per-notion**, and that is the finding for Percy:
+
+| n | build both sectors' kernels | one-period eigensolve (gap) | all nine x 12 depths |
+|---|---|---|---|
+| 4 | 0.05 s | 0.00 s | 0.07 s |
+| 6 | 0.97 s | 0.01 s | 0.57 s |
+| 8 | **30.35 s** | 0.83 s | 9.39 s |
+
+Reach of the unoptimised route: **n = 8**, for all nine at once. n=10 is
+~145x more (the `(n-1)!!` mixture times `4^n`) — several thousand seconds, out.
+No notion dies earlier than any other: they all live or die with the kernel.
+
+**Three notions carry no independent information for this family:**
+
+- `measurable_weak ≡ additive_weak` and `measurable_strong ≡ additive_strong`,
+  **exactly 0.0 difference**, because `_measurable_from_additive` is the
+  identity at k=2 (Prop. 3). These are not measurements; they are a relabel.
+  Free, and they will stop being free at k>=3.
+- `spectral_gap_weak == spectral_gap_strong` to **4.2e-15** at n=4,6,8: the two
+  sectors' one-period kernels have the same subdominant modulus (0.5466667,
+  0.5840000, 0.5736099). One eigensolve serves both.
+- `anticoncentration == relative_weak` **exactly, for T >= 3, at n=6 and n=8** —
+  and at **no depth at all** at n=4. Mechanism: anticoncentration is the
+  all-zeros diagonal entry, and the relative pair max sits there precisely when
+  the extremal-label claim holds. So anticoncentration is a free, `O(1)`
+  certificate of the dominant-label claim AND the diagonal collapse at once,
+  and its failure at n=4 is the documented exception showing up in a second
+  place. Verified range: n=6,8; T=3..12.
+
+Everything else is genuinely distinct. `relative_strong` is the slowest by a
+long way (1.30 at n=8, T=12, against 5.05e-3 for `relative_weak`) and the
+strong notions are won by the **mixed** sector at every n and depth tested.
+
+The `sector_collapse_licensed=False` branch is exercised once per `n`; it
+withholds exactly `additive_strong, measurable_strong, relative_strong,
+spectral_gap_strong`, which is the right four.
+
+### `deep` — the shell chain out to n=200, and the slopes
+
+Depth-to-reach, extremal row, weak relative error (valid as `eps_r` because
+`sweep` measures that row to be the argmax for even `n >= 6`):
+
+| eps | n=40 | n=72 | n=96 | n=128 | n=200 |
+|---|---|---|---|---|---|
+| 1e-1 | 8.0392 | 8.4120 | 8.6470 | 8.8982 | 9.3225 |
+| 1e-2 | 10.6087 | 10.9355 | 11.1549 | 11.3981 | 11.8070 |
+| 1e-3 | 13.2864 | 13.5372 | 13.7325 | 13.9575 | 14.3477 |
+
+`dT/d ln n` over n=128->200: **0.951, 0.916, 0.874** for the three `eps`.
+Monotone in `eps`, converging, **not yet agreeing to 1%** — so on
+`PATTERN.md` 1.2's own criterion the asymptotic regime has still not fully
+appeared at n=200 for this notion, though it is close and the disagreement is
+now a systematic drift rather than the scatter seen at n<=10.
+
+`rho` = 0.4262 (n=40), 0.4142 (72), 0.4106 (96), 0.4079 (128), 0.4050 (200),
+plateau flat to 8e-14. Monotone decreasing toward `2/(q^2+1) = 0.4`.
+
+### `lam_*` confirmed on our own route, and a factor-of-2 problem in PATTERN 0.7
+
+`lambda_2` of the lumped shell chain against
+`lam_*(N) = 2/(q^2+1) + 1/(N-1)`:
+
+| n | lambda_2 (ours) | lam_* | ratio |
+|---|---|---|---|
+| 64 | 0.416032679 | 0.415873016 | 1.000384 |
+| 200 | 0.405039163 | 0.405025126 | 1.000035 |
+
+Agreement improving like `N^-2`, which is the conjecture's own stated error
+bar. **This is the `1/(N-1)` variant, not `1/N`** — at n=64 the `1/N` form
+gives 0.415625, ratio 1.00098, three times worse. Recording the choice with
+the evidence rather than inheriting it (`PATTERN.md` 2.6's named hazard).
+
+**Now the problem.** `PATTERN.md` section 0.7's readout table says
+
+    relative:            eps_r(t) = e^D - 1        (~ D for small D)
+    additive/measurable: Err(t)   = erf( sqrt(D/2) / 2 )
+                         same D(t) = A lambda_*^{2t} in both
+
+and its 30-second self-check says the slope of `ln eps_r` against `T` "should
+be `2 ln lambda_*` per layer". **Measured on the same instance, both readouts
+decay at exactly `lambda_2^T`:**
+
+| n | eps_r local rate | TVD local rate | as a power of lambda_2 |
+|---|---|---|---|
+| 64 | 0.416032679 | 0.416032679 | 1.0000 / 1.0000 |
+| 200 | 0.405039163 | 0.405039163 | 1.0000 / 1.0000 |
+
+The additive line is self-consistent: `erf(sqrt(D/2)/2) ~ sqrt(D)` for small
+`D`, so `Err ~ lambda_*^T`. The relative line is not: `eps_r ~ D` would give
+`lambda_*^{2T}`. So **the two lines of that table cannot both hold with the
+same `D`**, and running the self-check as written on a *correct* curve reports
+a clean factor of 2 and instructs the reader to "fix the convention".
+
+I ran that self-check in Phase 1.2 and it passed only because I compared the
+curve against my own eigensolve rather than against the section's stated
+prediction. Had I compared against the prediction I would have "fixed" a
+correct number. Reported upward as playbook gap #7.

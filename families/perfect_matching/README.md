@@ -35,10 +35,31 @@ rather than a copy.
 
 ## Code
 
-Not yet written. Family-specific code only: symmetry exploitation to reach
-larger system sizes, the family's asymptotic functional-form guess, and
-family-specific auditing on top of the shared harness. Anything
-family-independent goes in shared tooling.
+| file | what |
+|---|---|
+| `ensemble.py` | the layer rule and the route table. `LAYER_RULE` lives here. |
+| `oracle.py` | the definitions-only kernel, the Phase 0 gate's independent side |
+| `dense.py` | the generic `2^n` route — **family-independent, marked for promotion** to `shared/solvers.py` |
+| `deviation.py` | the additive-gauge deviation route — **family-independent, marked for promotion** to `shared/numerics.py` |
+| `lumped.py` | the two lumped chains: the `O(n^2)` pair chain (`n <= 40`) and the `O(n)` shell chain (`n <= 200`). Family-specific by construction. |
+| `ladder.py` | the ablation ladder, same-sign: one rung per approximation |
+| `phase0.py` / `phase1.py` / `phase13.py` / `all_notions.py` | the staged harnesses; every number in `reference/*.json` names the stage that made it |
+
+**Reach, measured, all inside the 120 s cap:**
+
+| route | reach | what binds |
+|---|---|---|
+| dense `2^n`, all nine notions, both sectors | `n = 8` | `(n-1)!!` matchings times `4^n` |
+| dense `2^n`, one notion, weight-reduced rows | `n = 10` | same |
+| pair chain (exact `eps_r`, every row) | **`n = 40`** | the `O(n^4)` DP |
+| shell chain (extremal row only) | **`n = 200`** tested | nothing yet |
+
+The lumped routes are stated in **mass coordinates** — class multiplicities
+appear only in the Haar reference, never in a readout. For a ratio readout the
+`sum_C Pi[C] = 1` guard is *not* sufficient; **detailed balance is the guard
+that catches a renormalised wrong reference**, and both are asserted before any
+number is read. See `working_notes.md` for the corruption table that
+demonstrates each guard firing.
 
 ## Notes
 

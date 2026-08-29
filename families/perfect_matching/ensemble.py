@@ -70,6 +70,31 @@ def routes():
             'note': 'cost is (n-1)!! * (n/2) * 2^n per depth; the double '
                     'factorial is what binds, not 2^n.',
         },
+        'pair_chain': {
+            'what': 'lumped O(n^2)-state chain on (|a & b|, |a & ~b|) per '
+                    'query-row weight h; exact by Kemeny-Snell strong '
+                    'lumpability under the stabiliser S_h x S_{n-h}, carried '
+                    'in MASS coordinates so class multiplicities enter only '
+                    'through the Haar reference',
+            'valid_n': (2, 40),
+            'exact': True,
+            'note': 'gated against dense_2n at n=4,6,8 on every row weight '
+                    'and T<=24 (504 points, 9.8e-15 relative). n=48 exceeds '
+                    'the 120s cap.',
+        },
+        'shell_chain': {
+            'what': 'lumped O(n)-state weight chain for the EXTREMAL row '
+                    'b = all-zeros only, from an independent derivation '
+                    '(matching counts x a binomial). A LOWER BOUND on eps_r '
+                    'unless the extremal row is the argmax, which is measured '
+                    'true for every even n in 6..40 and FALSE at n=4.',
+            'valid_n': (2, 200),
+            'exact': True,
+            'note': 'gated against dense_2n row 0 at n<=10 and against '
+                    'pair_chain at h=0 for n<=40; its TVD readout reproduces '
+                    'the upstream ablation E0 rung at n=32,64,128 to 1e-13 '
+                    'layers.',
+        },
         'definitions_oracle': {
             'what': 'K(b,a) = Tr[Pi_a Phi(Pi_b)]/Tr Pi_b built from the Haar '
                     'moment tensor on the full (q^2)^n operator space; shares '

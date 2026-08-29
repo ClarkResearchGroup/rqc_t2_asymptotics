@@ -577,3 +577,110 @@ document.
   read before the facts sheet, which is the cost; the benefit is hypothetical
   until someone uses it. First Implementer to work a cell should be asked
   whether they read it and whether it sent them anywhere.
+
+---
+
+## 2026-08-29 — Task P13, the notion ordering
+
+Deliverable is `ORDERING.md` (new, top level). Draft reported to main before
+polishing, as instructed.
+
+### Inputs read
+`theory/convergence_notions.tex` (full — §3 is the relations section and did the
+most work), `theory/convergence_reductions.tex` §2 per-notion entries #1–#8 plus
+the `chi^2` bridge head, `theory/approximations.tex` `sec:othernotions` (the map
+per notion, written for me), `sec:schemeassum`, `prop:l1computable` with
+`rem:l1computable_fix`, `rem:exactdegen`, `rem:gapwindow`, `sec:clusterscope`,
+`theory/README.md`, `STATUS.md`, `_agents/TASKS.md` tail, `PATTERN.md` coverage
+table.
+
+### The reframing, and why it arrived late
+
+I started by drawing edges between nine notions and got a graph that was mostly
+edges. That was the signal I had the wrong nodes. **The nine are not nine
+computations — they are two, and seven of the nine are reductions on one array.**
+The Archivist's "every notion is a readout on one label kernel" is the framing I
+already had; what I had not done is push it from *conceptual unity* to *work
+unity*. One eigensolve per sector, one `K^T` per sector, then argmax and sum.
+
+That inverts the deliverable. The question "what order for the nine" has a
+different answer at the exact rung (essentially none — one pass) than at the
+approximation rungs (a real chain through the gap). Since Iggy is on the exact
+rung right now, the most useful thing I can say is *don't serialise this*.
+
+Worth recording the shape: I was asked for an ordering and nearly produced one
+for the wrong rung, because the question named the notions and the notions are
+how the work is *described*, not how it is *done*. The same shape as P1's
+folder-tree problem — the natural unit of description was not the natural unit of
+structure, and a table beat a tree there too.
+
+### Edge taxonomy — two types were not enough
+
+The brief asked me to split "needs X's number" from "needs X's machinery". Two
+more turned up and both license orderings the first two do not:
+
+- **C, containment.** Y's object contains X's output. This is the one that gets
+  read backwards: `#3 →C #1` means *computing #3 gives #1 free*, not that #1
+  precedes #3. Most of the apparent ordering among #1/#3/#4/#5/#6 is C edges,
+  which is exactly why it is free — and the C edges frequently run *opposite* to
+  cost order, so reading one as a prerequisite gets you a serialisation in the
+  wrong direction.
+- **Q, waits on a question.** `#4`'s route depends on whether A1'' holds in the
+  mixed sector. That is not a number anyone can compute; it waits on Theo. Filing
+  it as N would have parked #4 behind Iggy indefinitely.
+
+### On the user's first three — endorsed, with one insertion
+
+`#2, #1, #3` is right and I did not find a reason to move any of them. The
+insertion is `#2'` at position 2. One eigensolve on a kernel that must exist
+anyway; it unblocks the amplitude rung of all four strong notions; and it is
+**not** inheritable from `#2` despite the two sectors having identical full
+spectra (verified multiset match at n=4,6,8). Unequal unit multiplicities give
+unequal gaps. `convergence_reductions.tex` flags that inference as *unproven*
+rather than merely unmade, which is the stronger warning of the two.
+
+**What I got wrong on first pass and corrected:** I had #1 before #3 as a
+dependency and wrote the edge that way. It is a containment edge pointing the
+other way. The reasons to do #1 first are reach (n~20 vs n~12) and machinery
+warm-up — both good, neither a dependency. Had I not caught it, the document
+would have asserted a false prerequisite in the one place the user already had
+an opinion, which is the worst place to be wrong.
+
+### The finding I'd defend hardest
+
+**Whether `#5` is free or a full recomputation is decided inside `#3`, by a route
+choice nobody currently has to make consciously.** Keep whole rows: one extra
+`O(2^n)` reduction per depth. Diagonal-only — which is what the legacy machinery
+does, and what a reader following #3's reduction would naturally implement — and
+`#5` is a rerun. The theory says "nearly free" in two places and neither says
+*conditional on which route you took for the notion before it*. That conditional
+is the whole content.
+
+### P14 got promoted by the ordering, not by me
+
+Every serial edge except the kernel gate passes through
+`g_out(1) = 1 - lambda_2/lambda_1`. That is the exact formula with two live
+readings in `PATTERN.md` — 0.585 intended, 0.453 textbook, at PM same-sign n=4,
+neither erroring. So the most-depended-upon number in the project is the one
+whose convention is unsettled. I did not go looking for this; the graph put the
+ambiguous formula at its root. Reported upward as a consequence rather than
+actioned, since the sweep is a whole-document pass and my brief scoped P14 out.
+
+### Scope held
+No third cross-cutting rules section. `ORDERING.md` carries no conventions — only
+edges with their reasoning, which is what makes it re-derivable rather than
+memorable. `PATTERN.md` untouched pending main's steer on whether to add the
+pointer line. Nothing in `theory/`, `shared/`, `tests/`, `families/`.
+
+### Least sure about
+- **Placement.** Top level is crowded and I added to it. `_agents/planner/` would
+  be tidier and would also make it look like scratch, which it is not — Iggy and
+  the Manager are both consumers. Flagged for main rather than decided.
+- **Whether §6's five predictions are the right five.** They are the edges whose
+  failure would change the order, not the edges I am least sure of — those are
+  different sets and I chose the first deliberately. If Iggy's numbers contradict
+  something not on that list, I picked wrong.
+- **`#4` at position 9.** Its *exact* rung is free alongside 4–7 and I say so, but
+  a reader skimming the table sees "9" and defers the whole notion. The split
+  between a notion's exact rung and its scheme is load-bearing in that row and
+  nowhere else, which makes it the row most likely to be read flat.

@@ -478,3 +478,153 @@ tidy-up: comparing it at **depth 2** is what tests A5, and its F3 regression is
 pinned with *both* kernels built independently, so it survives `apply_layer`
 being rewritten. Any refactor that lets it import a helper from `shared/`
 destroys the only property it has.
+
+---
+
+## C14/C17 — the shape that survived the pass that was written to remove it
+
+*Written 2026-08-29, at the wind-down of the audit. Same discipline: general
+shape first, incident second, and where a check was validated against a real
+instance I say so.*
+
+### The sixth shape: a check whose arguments cannot express the property
+
+C5 gave the fifth shape — a guard whose *clauses* are identities on the route
+that calls it. This pass found a strictly stronger version, and it survived the
+C5 fix because C5 asked the wrong question of it.
+
+**Shape.** The check's **signature** does not admit the object the property is
+about. Not "the clauses can't fire on this caller" but "no argument value can
+make it fire, for any caller, ever."
+
+**The instance (F21), and it is my own recommendation coming back for the second
+time.** `shared/kernels.assert_reversible(q, sector, parity)` was added
+*because* reversibility was relied on and nowhere checked. Its body builds a
+`4x4` edge kernel that is a function of `(q, sector)` and compares it to a
+2-site stationary measure. There is no `n`, no layer word, no depth, no family.
+It is a **constant-function check**: its value is the same number for every
+family in the grid and for every family not yet written. Measured, `n=4`, `q=2`,
+same-sign, open brickwork: detailed balance residual `3.3e-2` (parity 0) /
+`4.1e-2` (parity 1) at depth 2, `<7e-18` at depths 1 and 3 — and
+`assert_reversible` returns `2.8e-17` and `0.0`, passing, at the depth where the
+property is false. The odd/even split is exactly `Lemma:period`.
+
+**Why C5's question missed it.** C5's standing question is *"is the name a
+necessary condition or a sufficient one?"* Applied to F21 the honest answer is
+"necessary" — edge-kernel reversibility genuinely is necessary for layer
+reversibility — so the check scores as *correctly named for what it tests*, and
+the pass moved on. The gap is that a necessary condition can be necessary and
+**constant**, and a constant carries no information about the caller at all.
+
+**The new standing question, to ask alongside the other two:** *what does this
+check's answer depend on — and is the thing the property is about in that list?*
+Concretely: read the signature, list what varies, and ask whether the object
+named in the docstring appears. If the docstring says "every layer, and hence
+every depth" and the signature has neither a layer nor a depth in it, the
+docstring is describing a theorem and the body is checking its hypothesis. Both
+are fine; conflating them is not. **Split them into two functions and give the
+stronger name to the one that takes the stronger object.**
+
+The three questions now, in the order they are cheapest to ask:
+1. What wrong inputs does this check also accept? (C1)
+2. Is its name a necessary or a sufficient condition, and which does the body
+   check? (C5)
+3. What does its answer vary with, and is the property's own object in that
+   list? (C14, this one)
+
+### `shared/` is not PM-shaped in its objects. It is PM-shaped in its bookkeeping.
+
+The C17 verdict, stated as a general pattern because I expect it to recur in any
+project with a shared/specific split.
+
+The **objects** generalised well: kernel, sector structure, Haar reference,
+row functionals, and an applier whose two-level mixture-of-simultaneous-gate-sets
+structure *is* the taxonomy's second axis. None of them mentions a family. The
+one genuinely PM-shaped thing found is an *absence* — nothing supports
+depth-dependent layers, so `alternating_disjoint` needs a signature change
+everywhere, not an extension.
+
+What did not generalise is the **record of which assumption holds for which
+family at which depth**. Three separate live defects (F21, F22, F23) are all
+that record being absent, held in a docstring, or delegated to the caller.
+
+**The diagnostic that separates them, and it is reusable:** `LAYER_RULE` is
+family-varying data that has (a) a required slot in the family contract,
+(b) no default, and (c) a **cross-check against an independent statement of the
+same fact** — `registry.load` compares the module's declaration against the
+grid coordinates. A1, A6, A1'' and layers-per-period have none of the three.
+When auditing a shared layer, list every fact that varies across the things it
+is shared over, and check each against (a)/(b)/(c). The facts that have all
+three will not break; the facts held only in prose will.
+
+### A required argument is better than a default and is not a check
+
+F15's fix made A1 a required argument with no default rather than an implicit
+assumption, and that is a real improvement. But it moves the failure from
+"silently wrong" to "whatever the caller asserts", and the caller is family
+code. The residual risk is not hypothetical: for `brickwork/periodic_boundary`
+the honest value at even depth is `True` *via a rescue argument about the
+functional rather than the ensemble*, and a boolean cannot record the difference
+between that and "true unconditionally". **A required boolean records that
+someone thought about it once. A per-family predicate cross-checked against an
+independent statement records what is true.**
+
+### Label namespaces collide, and the collision breaks the audit grep
+
+`grep A2 shared/` returns two hits and both are false positives — references to
+Anna's *task* `A2` in `TASKS.md`, not to assumption A2. The assumption labels
+`A1`..`A7` and the task labels `A1`, `A2`, `T1`.. share a namespace. This
+matters more than it looks, because `convergence_reductions.tex` §3 makes the
+grep load-bearing: "an assumption live in code but absent from this list is a
+bug in the list". That audit is only as good as the grep, and the grep is
+unsound in both directions right now. The C1 note says a label is a collision
+detector; the corollary is that **two labelling schemes sharing a namespace
+destroy the detector**, and it is worth one convention line to keep them apart.
+
+### The verification ceiling is `n = 6`, it is a memory wall, and one function is the wall
+
+C1 said "`n = 6` is reachable and was not run". It is now run: PM layer, depth 1,
+`q = 2`, one row, **51.6 s same-sign / 40.0 s mixed**, agreeing with
+`shared.kernels.apply_layer` to `1.1e-16` and `1.4e-17`.
+
+The blocker was never time. `test_independent_kernel.kernel` materialises all
+`2^n` projectors, each `q^{4n}` reals — 8.6 GB at `n = 6`. Replacing the readout
+with a site-wise contraction (`O(q^{4n} * n * 2)`, no `2^n` projectors) removes
+it; validated against `IK.kernel` at `n = 4` to `5.6e-16` in both sectors.
+Above that the wall is real and is not a budget choice: `q^{4n}` is 2.1 GB per
+operator at `n = 7` and 34 GB at `n = 8`.
+
+**The general lesson, which cost me two reviews:** I recorded the ceiling as
+`q^{4n}`-limited and stopped. That was the *asymptotic* cost of the route and it
+was right, and it was not the binding constraint — a `2^n` prefactor in the
+readout was, and it was removable. **When recording a reach limit, record which
+term binds and at what size, not the leading asymptotic.** This is the same
+error the Implementer found in `PATTERN.md` §1.1, where the stated `2^n` reach
+of `n ~ 12` is `n = 8` for PM because `(n-1)!!` binds first. Twice in one
+project, in opposite directions.
+
+### For whenever the audit resumes
+
+The Manager's note that the Implementer is now assembling a rung-by-rung
+ablation — exact, then one approximation added at a time — changes what the next
+pass should look for, and I agree with his read. **The unit of audit becomes the
+rung, not the number.** Two questions per rung, and they are the two this
+project's failure history says are load-bearing:
+
+1. **Is it regenerable from committed code today?** The upstream precedent is
+   exact: a tracked store that predated its solver became an oracle through
+   `test_routes_agree.py`. Our reference JSONs are not oracles *yet* — nothing
+   reads them, `write()` replaces a stage silently, and `CODE_VERSION` is a
+   literal `1` that has never moved — which means the trajectory is available
+   and the brake is not installed.
+2. **Does it name the approximation *and* the assumption it adds, by label?**
+   The reductions doc's own rule, one level down. A rung that says "lumped" and
+   not "lumped, licensed by exchangeability [A7 + the site-permutation
+   invariance of the PM mixture], verified at `n <= 8`" is where Class 1 gets
+   in. And a rung's *conclusion* being right does not check the rung: that is
+   the project's most-repeated failure and the reason the label tie survived.
+
+The highest-value unaudited file in the repo is
+`families/perfect_matching/lumped.py` (419 lines, unread). It is the `n ~ 40`
+route, so C1 Class 1 (multiplicities) and Class 2 (symmetrised gauge) both live
+there, and it is presumably a rung. Resume there.

@@ -400,3 +400,41 @@ the next reader re-checking the body.
 This matters most exactly where a gate matters most — Phase 0 is the only place
 a correlated nine-notion bug is visible, and a gate that has never been seen to
 fire has not been shown to be a gate.
+
+
+## Assumption labels are `A1`, `A6`, `A1''` — task labels are not
+
+`convergence_reductions.tex` §3 makes a grep load-bearing: *"an assumption live
+in code but absent from this list is a bug in the list."* That only works if the
+labels are greppable.
+
+They currently are not. `grep A2 shared/` returns two hits and **both are false
+positives** — an Archivist *task* named A2, not assumption A2. Assumption labels
+and task labels share a namespace.
+
+**Task labels take a role prefix** (`ARCH-A2`, `AUD-C5`, `PLAN-P7`); bare
+`A<n>` is reserved for assumptions. Cheap, and it restores a check the theory
+explicitly relies on.
+
+## What does this check's answer vary with?
+
+The third standing question for any assert function, after *"what wrong inputs
+does this also accept?"* and *"is this name a necessary or a sufficient
+condition?"*.
+
+It exists because those two both scored `assert_reversible` as **fine**. Its
+name is honest — edge-kernel reversibility genuinely is necessary. What neither
+question caught is that a necessary condition can also be **constant**: the
+function takes `(q, sector, parity)` and no `n`, no layer word, no depth, no
+family, so it returns the same answer for every family in the grid and every
+family not yet written.
+
+Measured, n=4 q=2 open brickwork: the depth-2 word's detailed-balance residual
+is 3.3e-2, and `assert_reversible` returns 2.8e-17 and passes — at the depth
+where the property is false. Depths 1 and 3 are clean, exactly the odd/even
+split the theory predicts.
+
+**The procedure: read the signature, list what the answer can vary with, and
+look for the property's own object in that list.** If the thing the docstring
+names as the subject is not among the arguments, the check is about something
+else.

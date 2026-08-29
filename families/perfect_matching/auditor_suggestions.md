@@ -1020,6 +1020,84 @@ move than one written into a bullet.
 
 ---
 
+## C17 — is `shared/` secretly PM-shaped? Verdict: **less than feared, and the residue is concentrated in one place**
+
+The premise of the project is brief §6: build once against PCG, reuse for every
+family. Seven cells are declared, one has code. I read `kernels.py`,
+`notions.py` and `registry.py` against the question "what happens if
+`graphs/path` or `brickwork/open_boundary` is activated tomorrow", and ran the
+brickwork case where I could.
+
+**What is genuinely family-independent, checked rather than assumed.** More than
+I expected, and it should be said first because it is the part that would be
+expensive to rebuild:
+
+- `apply_layer`'s two-level mixture-of-simultaneous-gate-sets **is** the layer-rule
+  axis, and all three declared rules are expressible in it. `registry` says so
+  and it is true: what is missing for the other two rules is the layer *spec*,
+  which is family code, not an operator.
+- `edge_kernel`, `stationary`, `haar_row`, `valid_rows`, `row_functionals` are
+  functions of `(n, q, sector)` alone. No family enters. `_hamming`, the parity
+  split, the mixed sector's absorbing row — all sector structure, not layer rule.
+- `subdominant_modulus`'s `unit_modes=2` is A7, not PM: it is the thing that
+  fires when a *new* family's `layers()` fails to cover every site, which is the
+  most likely first bug in `graphs/path` or `graphs/star`. That check is aimed
+  at family two, not at family one, and it is the best thing in the module.
+- `registry` refuses rather than substitutes: `LAYER_RULE_APPLIERS
+  ['alternating_disjoint'] is None`, `translate('brickwork')` raises,
+  `load` rejects a `LAYER_RULE` that disagrees with the grid cell. Activating a
+  new family fails loudly and early in three separate places.
+
+**What would silently give wrong answers.** Three, and they share one shape.
+
+1. **F21, `assert_reversible`** — passes at even brickwork depth where A6 is
+   false by 4e-2 (measured, `n = 4`). Nothing downstream of it would notice,
+   because the routes A6 licenses (symmetrised eigensolve, real spectrum,
+   gap-to-TVD) all produce plausible numbers on a non-reversible kernel.
+2. **F22, `sector_collapse_licensed`** — a per-call boolean, invented by the
+   caller, for a property that varies by family *and depth parity* and that for
+   one family is true only via a rescue argument about the functional. Passing
+   `True` at even brickwork depth is a one-character wrong answer with no guard.
+3. **F23, `spectral_gap_weak`** — per *period*, with no record of how many
+   layers a period is. Two families' gaps silently differ by a squaring.
+
+The shape they share, and it is the C17 answer in one sentence: **`shared/`'s
+*objects* are family-independent and its *assumption bookkeeping* is not.** The
+kernel, the reference, the functionals and the appliers all generalise. What
+does not generalise is the record of which assumption holds for which family at
+which depth — and every one of the three failures above is that record being
+absent, or held in a docstring, or delegated to the caller. `LAYER_RULE` is the
+one assumption with a real home in the contract and a cross-check against the
+grid, and it is the one that will not break.
+
+**What would need rewriting rather than extending.** One thing:
+`alternating_disjoint` needs **depth-dependent layers**, and nothing in
+`shared/` or in `families/perfect_matching/` supports a layer word. `deviation.run`,
+`dense.kernel_at_depths` and `IK.kernel` all apply the *same* `gatesets` at every
+step. `registry`'s comment already names this ("`alternating_disjoint`
+additionally needs depth-dependent layers ... which no caller here supports
+yet"). It is an honest note, but the consequence is bigger than the note
+suggests: the signature `run(n, q, sector, gatesets, depths)` has to become
+`run(n, q, sector, layer_word, depths)` in every route, and `K^T = (K)^T`
+(A5/A2) stops being available, which is the assumption `phase1`'s whole
+`lambda_2`-amplitude plateau method rests on. That is a rewrite of Phase 1's
+method for `brickwork/*`, not an extension of it — worth knowing now, while it
+is a paragraph.
+
+**One measurement problem I hit, worth recording.** `grep A2 shared/` returns two
+hits and **both are false positives**: they are references to Anna's survey task
+`A2` in `TASKS.md`, not to assumption A2. The assumption labels `A1`..`A7` and
+the task labels `A1`, `A2`, `T1`.. share a namespace, so the grep that the
+project uses as its audit trail ("an assumption live in code but absent from the
+table is a bug in the table") is not sound in either direction. Cheapest fix:
+write assumption labels in code as `[A2]` or `asm:A2`, consistently, and say so
+in `CONVENTIONS.md` §5 next to the other naming rules.
+
+**Verified range of this verdict.** The brickwork numbers are `n = 4`, `q = 2`,
+same-sign, one boundary condition, depths 1-3. Everything else is a read of the
+source. I did **not** activate a second family, so "would break" is a prediction
+in every case except F21, which is measured.
+
 ## What this pass did NOT check, and how far each got
 
 Recorded per my brief: an unchecked item reported as unchecked is useful; one

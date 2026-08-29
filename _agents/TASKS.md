@@ -752,3 +752,45 @@ the path to the plot.
 **The general point is worth more than the test:** a 120s-cap breach measured
 under heavy contention may be the machine rather than the code. Measurements
 should say whether they were taken under load.
+
+## C14/C17 — filed, audit paused here — Adam Auditor
+Findings F21–F25 and the C17 verdict are in
+`families/perfect_matching/auditor_suggestions.md`. Ran under
+`/opt/miniconda3/envs/qaravan-env/bin/python` — the `rqc-t2` env does not exist
+yet. Nothing in `shared/` was edited.
+
+**Actionable now, cheap, and none needs a second family to exist:**
+- **F21 — `shared/kernels.py`.** `assert_reversible` takes no `n`, no layer
+  word and no depth, so it cannot fail for any family. Measured passing
+  (`2.8e-17`) at even open-brickwork depth where the true detailed-balance
+  residual is `3.3e-2`. Split into `assert_edge_kernel_reversible(q, sector,
+  parity)` and a real `assert_reversible(K, pi)`; the regression fixture is in
+  the finding.
+- **F22 — `shared/registry.py` + `CONVENTIONS.md` §3.** A1, A6 and A1'' vary by
+  family *and depth parity* and have no slot in the family contract.
+  `sector_collapse_licensed` is a caller-invented boolean. Give them the
+  `LAYER_RULE` treatment: required slot, no default, cross-checked.
+- **F23 — `shared/notions.py`.** `spectral_gap_weak` is per period; nothing
+  records layers-per-period, so two families' gaps differ by a squaring.
+- **F24 — promote `phase0.stage_haar` into `shared/`.** The only non-vacuous
+  gate on the Haar reference lives in PM's folder; `assert_haar_reference` is
+  vacuous on the default path and says so.
+- **F25 — `phase1.stage_reach`.** Its docstring claims an `n=8` overlap gate
+  that the code does not run. I checked by hand: the values agree exactly.
+
+**Documents (C14b):** `CONVENTIONS.md` §1 still lists "the asymptotic functional
+-form guess" as family-specific. Per the Koenigs finding the *form* is shared;
+the mean map and the closure approximation are what is family-specific. Same
+sentence belongs in `PATTERN.md` §1.4.
+
+**Left filed, not cancelled — C15, C16, C18.** How far each got, and the
+cheapest resumption point, is at the end of the C14/C17 section of
+`auditor_suggestions.md`. Two things worth carrying:
+- `n = 6` independent verification is now demonstrated (51.6s/40.0s per row-
+  sector, agreement `1.1e-16`). The blocker was `2^n` materialised projectors in
+  `tests/test_independent_kernel.kernel`, not `q^{4n}`; a 15-line site-wise
+  readout removes it. `n = 6` is the hard ceiling (34 GB at `n = 8`).
+- **`families/perfect_matching/lumped.py` is the highest-value unaudited file in
+  the repo** (419 lines, unread). It is the `n ~ 40` route, so C1's Class 1
+  (multiplicities) and Class 2 (symmetrised gauge) both live there. Resume the
+  audit there, not at the top of the queue.

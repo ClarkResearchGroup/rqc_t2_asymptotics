@@ -87,8 +87,20 @@ def test_conjugation_invariance_holds(q, tol):
     assert K.assert_conjugation_invariance(q) < tol['exact']
 
 
+@pytest.mark.parametrize('q', [2, pytest.param(3, marks=pytest.mark.slow)])
 def test_inter_layer_local_invariance_holds(q, tol):
-    """ Assumption A5: K^T = (K)^T, i.e. depth is a power. """
+    """ Assumption A5: K^T = (K)^T, i.e. depth is a power.
+
+    q=3 IS MARKED SLOW, and this is about when it runs, not whether. The check
+    is what licenses composing layers at all -- that the label process is
+    Markov -- and it is exercised in full at q=2 on every run. The q=3 case is
+    a SIZE check on that same property: `d**4 = 6561`, so it is two 6561x6561
+    matmuls, ~94 s under load against 0.12 s at q=2. It changes rarely and
+    every agent pays it on every suite invocation, which under contention can
+    push an otherwise-compliant run past the 120 s cap and send someone hunting
+    a performance problem in their own code that does not exist. Run it with
+    `--runslow` when `kernels.py`'s moment route changes.
+    """
     for sector in K.SECTORS:
         left, right = K.assert_inter_layer_local_invariance(q, sector)
         assert max(left, right) < tol['exact'], sector

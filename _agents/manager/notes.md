@@ -211,3 +211,33 @@ Implementer reported reproducing an inherited 0.20–0.24 figure; the window is
 had been computed* rather than confirmation of the value. His own conclusion
 survived on two dimensionless self-contained tests. **A narrow window matched
 unexpectedly is a question, not a confirmation.**
+
+
+## The repair for an unchecked assumption was a function that cannot check it
+
+`assert_reversible` exists *because* reversibility was relied on and nowhere
+checked — its own docstring says so, citing the convention that mandated it. It
+is a constant-function check that passes at the depth where the property is
+false.
+
+So the fix for the problem became a new instance of the problem, and it
+postdates the policy debate that produced it. The Auditor's point, which I would
+not have drawn: this makes the "TRS as a checked precondition" argument not a
+prospective one but a **third recorded instance**, and the sharpest, because the
+check was written after everyone agreed checks were needed.
+
+**A guard written to close a gap is not evidence the gap is closed.** Same
+family as "a guard that has never been seen to fire is not evidence" — one
+level up, about the guard's existence rather than its exercise.
+
+## The `LAYER_RULE` triple, as a reusable diagnostic
+
+The Auditor's summary of why one family-varying fact works and three others do
+not: `LAYER_RULE` has **a required slot, no default, and a cross-check against an
+independent statement** (the registry checks it against the family's own grid
+coordinate). A1, A6 and A1'' have none of the three, and
+`sector_collapse_licensed` is a caller-invented boolean.
+
+Worth applying to any shared layer: for each fact that varies by family, ask
+whether it has a slot, whether it has a default, and whether anything
+independent contradicts it when wrong.

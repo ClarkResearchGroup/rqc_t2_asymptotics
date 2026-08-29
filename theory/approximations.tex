@@ -109,6 +109,21 @@ in this document is about the two ways it is made cheap.
         truncation bounds nothing.
 \end{itemize}
 
+\paragraph{The two approximations, as operations on \eqref{eq:master}.}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & what it does to \eqref{eq:master} & kind of operation \\
+\midrule
+dominant eigenvector (DEV) & truncates $\sum_{i\ge1}$ to $i=1$ & \textbf{truncation} \\
+dominant label (DL)        & replaces $\max_{\vec a}$ by one $\vec a^*$ & \textbf{optimisation} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent That one is a truncation and the other an optimisation is the whole
+explanation of why they behave so differently, and \S\ref{sec:separable} is
+about that.
+
 \subsection{Which readouts have the form \eqref{eq:master}, and which do not}
 \label{sec:whichreadouts}
 
@@ -122,8 +137,8 @@ the eigenbasis of the sector kernel,
 \begin{equation}\label{eq:devexp}
 w_T\;=\;\sum_{i\ge1}\gamma_i(\vec b)\,\lambda_i^{\,T}\,u_i .
 \end{equation}
-Under \textbf{A6} (reversibility, \texttt{convergence\_reductions.tex}
-\S\ref{sec:a6} there) the $u_i$ are orthogonal in $L^2(\pi)$, so
+Under \textbf{A6} (reversibility --- see the A6 entry at the end of
+\texttt{convergence\_reductions.tex} \S2) the $u_i$ are orthogonal in $L^2(\pi)$, so
 \eqref{eq:devexp} exists with a genuine basis; without A6 there may be no
 eigenbasis at all and everything below is void.
 
@@ -175,20 +190,6 @@ standing check that costs nothing: \textbf{on a \#1/\#3/\#4 route, a rank-$r$
 estimate exceeding the exact value at any depth is a bug} --- in the applier, in
 the reference row, or in the sign convention --- and not a modelling error.
 
-\paragraph{The two approximations, as operations on \eqref{eq:master}.}
-\begin{center}
-\begin{tabular}{lll}
-\toprule
- & what it does to \eqref{eq:master} & kind of operation \\
-\midrule
-dominant eigenvector (DEV) & truncates $\sum_{i\ge1}$ to $i=1$ & \textbf{truncation} \\
-dominant label (DL)        & replaces $\max_{\vec a}$ by one $\vec a^*$ & \textbf{optimisation} \\
-\bottomrule
-\end{tabular}
-\end{center}
-\noindent That one is a truncation and the other an optimisation is the whole
-explanation of why they behave so differently, and \S\ref{sec:separable} is
-about that.
 
 \section{The dominant-eigenvector approximation}
 \label{sec:dev}

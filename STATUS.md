@@ -6,7 +6,14 @@ don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 
-**Last updated:** 2026-08-29 17:15 ET — all three agents respawned after the session limit reset. Nothing was lost.
+**Last updated:** 2026-08-29 ~17:35 ET.
+
+*Headline since you left: the near-degenerate-pair claim has been **retracted**
+upstream, and we were downstream of it. The mixed sector's dominant eigenvalue
+is simple at every finite n, with a gap closing like `q^{-N}` — exact rational
+arithmetic, 40 digits. What looked like independent confirmation was a float64
+measurement: right as a number, wrong as a description. Corrected everywhere and
+relayed to Theo mid-document.*
 
 *Resolved since last update: `PM` and `PCG` are synonyms for the
 perfect-matching ensemble, so `perfect_matching/` and `graphs/complete/` are
@@ -21,10 +28,11 @@ it's empty, nothing is blocked on you. Answered items move out.
 
 | # | Decision | Blocking |
 |---|---|---|
+| 13 | **Create the conda env?** Anna recommends a dedicated `rqc-t2` env pinned by `environment.yml` — python ≥3.11, numpy ≥2.0 (`bitwise_count` is a 2.0 API), pytest, scipy, plus mpmath/sympy for exact-arithmetic checks. Right now the project's interpreter is `qaravan-env` because it was the only one on the machine with both numpy 2 and pytest — an inherited accident. **She'll write the spec file; creating the env is yours**, since that changes your machine rather than the repo. | reproducible test runs |
 | 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
-| 9 | *(partly answered — item 4 was your correction; the rest are now claims in the auditor's notes.)* Percy's two brief criticisms: TRS as a checked precondition rather than a construction-time assumption, and the asymptotic guess being less family-specific than §6 implies. | nothing yet |
-| 10 | *(deprioritised by you — off-family.)* **Brickwork got worse.** Beyond the odd-depth restriction: Theo finds §3's licensing argument doesn't actually support brickwork at even depth — open-boundary loses three assumptions together there (periodic loses two). Recorded as **unestablished, not false**; nobody has a counterexample. He says one depth-2 run at n=4 settles it in minutes, and it gates every strong notion in two of seven folders. **I've assigned it to him.** | brickwork families |
-| 12 | ~~Lanczos bug in your sketch~~ — **you corrected this; I had it wrong.** Both bases exist: reversibility makes `D^{1/2} P D^{-1/2}` real symmetric, so symmetric eigensolvers are fine *in that gauge* (and buy a depth-halving trick). The real constraint is conditioning — the symmetrised form is `e^O(N)` and returns **pure noise in the tails past N~200**, which is exactly where label amplitudes are read. So the gauge choice is decided by conditioning, not symmetry, and it flips at the sizes this project targets. Queued to Theo as T8; Percy's playbook needs correcting after. | `PATTERN.md` Phase 2 |
+| 9 | Percy's two brief criticisms — TRS as a checked precondition, and the asymptotic guess being less family-specific than §6 implies. I accepted both. | nothing yet |
+| 10 | *(deprioritised — off-family.)* Brickwork loses assumptions at even depth; unestablished, not false. | brickwork families |
+| 12 | *(answered by you — the gauge choice is conditioning, not symmetry.)* Written into `theory/numerics.tex`. | done |
 
 *Settled: PCG phase is a workflow test, not a pivot. TRS holds for PCG (proved
 in the Belkin paper); the label tie is not its instance. Theo spawns once Anna
@@ -54,7 +62,7 @@ finds them. Contents are stubs; the structure is the deliverable.
 | Agent | State | Doing |
 |---|---|---|
 | Manfred Manager | alive | this session |
-| Anna Archivist | **running** | A2e (the eigenstructure notes you flagged), then port stage 2 |
+| Anna Archivist | **running** | A2e done (found the retraction); now A2f + port stage 2 |
 | Percy Planner | done (P1, P2) | next pass blocked on Theo's reductions §2 |
 | Iggy Implementer | not spawned | waits on structure + port |
 | Theo Theorist | **running** | finishing `approximations.tex`, then promoting the sweep findings |

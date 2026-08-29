@@ -12,10 +12,10 @@ picking a folder silently.
 
 | File | Covers | Status |
 |---|---|---|
-| `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written |
-| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open |
+| `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written; §1 now fixes the eigenvalue indexing for all of `theory/` (T13) |
+| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open; §2.3 rebuilt (T14) — one mirror-square lemma, derived parity, A1''⇒A6 |
 | `numerics.tex` | how to evaluate those forms without the floating point lying to you | written (T8); extended (T11) with the docstring-sweep promotions |
-| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs, where each assumption enters, and the scheme for each notion | written (T9/T9a, T10) |
+| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs, where each assumption enters, and the scheme for each notion | written (T9/T9a, T10); `C/A` replaced by a computable bound (T14, finding 11) |
 | `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | written (A2a) |
 | `mele_strong_summary.md` | finding aid for Mele et al. — third-party, summary only, never copied | written (A2a) |
 | `eight_notions_plan_summary.md` | finding aid for the upstream eight-notions plan; most of its content is already imported above | written (A2a); **source is not in `sources/` and is volatile — see its Handling section** |
@@ -25,6 +25,20 @@ Large reference papers live in `sources/` with a short summary one level up. The
 summary is what gets read and cited; the full text is for when the summary
 points at a specific result. Nobody should have to read a 100-page paper mostly
 about other things to work here.
+
+## Two conventions that are fixed here and nowhere else
+
+Both are cross-document, so neither can live in the document that happens to use
+it most. Changing either is a sweep, not an edit.
+
+- **Eigenvalue indexing.** `convergence_notions.tex` §1: `1 = lambda_0 >
+  lambda_1 >= lambda_2 >= ...`, so the non-unit spectrum is indexed from 1 and
+  the spectral-gap deliverable is `lambda_1`. **This is not the Markov-chain
+  textbook convention**, where the same number is `lambda_2`. In prose prefer
+  "subdominant", which no convention can invert.
+- **Depth counts layers, not cycles.** A brickwork "depth 3" is three layers.
+  The source paper's odd-depth PSD result counts layers; read as cycles it
+  inverts (see `convergence_reductions.tex` §2.3, "what depth counts").
 
 ## Which of the four documents does a new fact go in?
 

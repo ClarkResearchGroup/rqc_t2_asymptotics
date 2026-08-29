@@ -12,6 +12,8 @@ label reads sits O(N) nats below the top of its own row.
     log_matmul               carry the history in logs
     symmetrise_reversible    build the symmetrised gauge without ever forming
                              the ratio of two such numbers
+    kolmogorov_residual      is this chain reversible, exactly, without pi
+    amplitude_bound          may this entry of an eigenvector be believed
 
 Done naively, the first is either 50x too slow or quietly wrong and the second
 multiplies each entry's absolute error by up to 1e38.  Both failure modes are
@@ -61,9 +63,12 @@ Adapted, not copied: both are lifted out of family-specific modules; the
 `log_matmul` raise now has a working fallback in the same file instead of a
 docstring telling the caller to write one; the dtype guard is new here (upstream
 carries the float32 measurement in a test file that the function never sees);
-and `symmetrise_reversible` checks reversibility, which upstream assumes from
-context that does not travel.  `assert_reconstructed_row` is not from upstream
-at all -- it is this repo's correctness audit, and it is unvalidated.
+and `symmetrise_reversible` checks reversibility -- Kolmogorov's criterion via
+a spanning-forest potential -- which upstream assumes from context that does not
+travel.  `kolmogorov_residual`, `amplitude_bound` and `assert_row_is_a_measure`
+are not from upstream at all: they are this repo's correctness audit, and all
+three are validated in the refuted direction by `tests/test_numerics.py`
+(a cyclic-bias chain and a birth--death surrogate, both the auditor's).
 """
 
 import numpy as np
@@ -257,7 +262,67 @@ def log_matpow(A, t, guard=GUARD_NATS, fallback=False):
 
 
 # --------------------------------------------------------------- the gauges
-def symmetrise_reversible(K, tol=1e-12):
+def kolmogorov_residual(K, tol=1e-12):
+    """ How far `K` is from reversible, in nats.  Exact, `O(n^2)`, no `pi`.
+
+    Detailed balance `pi_i K_ij = pi_j K_ji` says exactly that
+    `l_ij := log K_ij - log K_ji` is a **potential difference**
+    `phi_j - phi_i` on the support graph, with `phi = log pi` up to one additive
+    constant per connected component.  So: fix `phi` by a spanning forest (one
+    pass, each edge used once), then measure `max |l_ij - (phi_j - phi_i)|` over
+    EVERY supported pair.  Zero iff reversible.  This is Kolmogorov's cycle
+    criterion -- a cycle's log-product is the sum of `l` around it, which
+    telescopes to zero exactly when `l` is a gradient -- checked on all cycles
+    at once by checking the non-tree edges.
+
+    Note what the potential is: **`phi` is `log pi`, obtained without ever
+    forming `pi`.** That is the same trick as `symmetrise_reversible` itself,
+    for the same reason -- `pi` spans hundreds of nats and its ratios do not
+    survive being formed.
+
+    Returns `inf` when the SUPPORT pattern is already asymmetric: no potential
+    exists there at all, and the residual would be `inf` termwise.
+
+    WHY THIS AND NOT THE SUPPORT PATTERN.  The support check that used to stand
+    here accepts every non-reversible chain whose support is symmetric, i.e.
+    the generic one (correctness audit F16).  See
+    `tests/test_numerics.py::test_symmetrise_refuses_a_cyclic_bias_chain` for
+    the counterexample that was passing.
+    """
+    K = _asarray_square(K)
+    live = K > tol
+    if (live != live.T).any():
+        return np.inf
+    if not live.any():
+        return 0.0
+    with np.errstate(divide='ignore'):
+        L = np.where(live, np.log(np.where(live, K, 1.0))
+                     - np.log(np.where(live, K.T, 1.0)), 0.0)
+
+    n = K.shape[0]
+    phi = np.full(n, np.nan)
+    for root in range(n):
+        if not np.isnan(phi[root]):
+            continue
+        phi[root] = 0.0
+        stack = [root]
+        while stack:                       # spanning forest over the support
+            i = stack.pop()
+            nxt = np.flatnonzero(live[i] & np.isnan(phi))
+            if nxt.size:
+                phi[nxt] = phi[i] + L[i, nxt]
+                stack.extend(nxt.tolist())
+    return float(np.abs(L - (phi[None, :] - phi[:, None]))[live].max())
+
+
+def _asarray_square(K):
+    K = np.asarray(K, float)
+    if K.ndim != 2 or K.shape[0] != K.shape[1]:
+        raise ValueError('K must be square')
+    return K
+
+
+def symmetrise_reversible(K, tol=1e-12, rev_tol=1e-9):
     """ `S_ij = sqrt(K_ij K_ji)`: the symmetrised gauge, built WITHOUT `pi`.
 
     For a chain reversible against `pi`, the usual symmetrisation is
@@ -281,13 +346,21 @@ def symmetrise_reversible(K, tol=1e-12):
     inner product -- never forming the symmetrised matrix.  That one is a solver
     and belongs in `shared/solvers.py`.
 
-    REVERSIBILITY IS CHECKED, not assumed: if `K_ij > 0` while `K_ji = 0` the
-    geometric mean silently returns a symmetric matrix that is not similar to
-    `K`, and its spectrum is simply a different set of numbers.
+    REVERSIBILITY IS CHECKED, not assumed -- and what is checked is
+    **Kolmogorov's criterion** (`kolmogorov_residual`), not the support
+    pattern.  If it does not hold, the geometric mean is still symmetric and is
+    similar to nothing: its spectrum is simply a different set of numbers, and
+    nothing downstream announces that.  The gate is validated in the refuted
+    direction against a 4-state cyclic-bias chain from the correctness audit
+    (F16), whose gap reads `0.4928` against a true `0.6` and whose top
+    eigenvalue reads `0.8928` against a true `1`.
+
+    `rev_tol` is in **nats** -- it bounds the residual of `log(K_ij/K_ji)`
+    against a potential, so it is a relative tolerance on the transition
+    probabilities.  `tol` is the separate question of which entries count as
+    support at all.
     """
-    K = np.asarray(K, float)
-    if K.ndim != 2 or K.shape[0] != K.shape[1]:
-        raise ValueError('K must be square')
+    K = _asarray_square(K)
     live, liveT = K > tol, K.T > tol
     if (live != liveT).any():
         i, j = np.argwhere(live != liveT)[0]
@@ -295,28 +368,101 @@ def symmetrise_reversible(K, tol=1e-12):
             f'K is not reversible: K[{i},{j}] = {K[i, j]:.3e} but '
             f'K[{j},{i}] = {K[j, i]:.3e}. The geometric mean would still '
             f'return a symmetric matrix, and its spectrum would not be K\'s.')
+    resid = kolmogorov_residual(K, tol=tol)
+    if not (resid <= rev_tol):
+        raise ValueError(
+            f'K is not reversible: Kolmogorov residual {resid:.3e} nats '
+            f'exceeds {rev_tol:.1e}. Its support is symmetric, so it looks '
+            f'fine entry by entry, but log(K_ij/K_ji) is not a potential '
+            f'difference and sqrt(K_ij K_ji) is therefore NOT similar to K. '
+            f'A measured instance (audit F16) moves the spectral gap from '
+            f'0.6 to 0.4928 and the top eigenvalue from 1 to 0.8928.')
     return np.sqrt(np.maximum(K*K.T, 0.0))
 
 
-def assert_reconstructed_row(row, tol=1e-9):
-    """ A row that came back from a symmetrised solve must still be a measure.
+def amplitude_bound(u, i):
+    """ `2 eps ||u|| / |u_i|`: the relative-error floor on entry `i` of a vector
+    read out of the symmetrised gauge.  **A GATE, NEVER AN ERROR ESTIMATE.**
 
-    The **positive** companion to a measured size ceiling, proposed by the
-    correctness audit (Class 2).  A ceiling is a remembered number, stated per
-    family, that goes stale when the readout changes; this needs nothing
-    remembered.  Tail noise from an ill-conditioned similarity is
-    sign-indefinite and does not sum to one, and both properties break before
-    the value being read looks wrong.
+    `eigh` is backward-stable, so the computed top eigenvector carries an
+    absolute perturbation of order `eps*||u||` spread over every entry.  An
+    entry sitting `O(N)` nats below the vector's own norm is therefore read at
+    relative accuracy `eps*||u||/|u_i|` -- nothing about the matrix is needed,
+    only the vector that came back.  That is why this replaces a remembered
+    per-family size ceiling: it needs nothing remembered and it is per-entry,
+    which is the granularity the phenomenon actually has.
 
-    **Unvalidated.**  It has not yet been run against a case where the noise is
-    known to appear, because the object that noise happens on -- a lumped size
-    chain reaching `n ~ 200` -- does not exist in this repo yet; it is family
-    code and is still to be ported.  Treat a pass as "not yet refuted".
+    VALIDATED, by the correctness audit (F17), on a reversible birth--death
+    surrogate with `pi_h ~ C(N,h) 3^{N-h}` -- the same shape as a lumped shell
+    chain and needing no family data.  Against the measured relative error at
+    the extreme label it is within a factor 2.4 at `N = 60`, 4.6 at `N = 200`,
+    1.8 at `N = 300`, and it refuses at `N = 400`.
 
-    The third check the audit proposes -- that the tail amplitude sits above
-    the induced floor `eps_mach * kappa(D^{1/2}) * ||row||`, computed from the
-    *measured* dynamic range of the lumped measure -- is deliberately absent:
-    it needs the lumped multiplicities, which are family data.
+    **Where the value it reports is worthless, and this is the whole caveat.**
+    At `N = 400` it reports `7.4` where the truth is `3.4e17`, because `u_i` is
+    itself noise there and the formula divides by it.  As a refusal that is
+    harmless -- `7.4` is above every tolerance anyone would ask for -- and as an
+    error bar it is wrong by seventeen orders of magnitude.  Use it only as
+    `assert_amplitude_certified` uses it.
+
+    TWO THINGS THE SAME EXPERIMENT SETTLED, because the older framing in this
+    repo mis-locates the risk.  (1) The failure is in the **spectral** route,
+    not the gauge: a propagated row `K^T(b,.)` through the same symmetrised
+    gauge is accurate to `5.6e-17` at every size tested, at a bulk `b` and at
+    the extreme one.  Only an eigenvector reads entries `O(N)` nats below its
+    own norm.  (2) The recorded crossover `N ~ 200` is a property of **which
+    entry is read**, not of `N`: the degradation is smooth and predicted
+    entirely by `sqrt(pi_a)` against `eps*||u||`.
+    """
+    u = np.asarray(u, float)
+    ui = abs(float(u[i]))
+    if ui == 0.0:
+        return np.inf
+    return 2.0*np.finfo(float).eps*float(np.linalg.norm(u))/ui
+
+
+def assert_amplitude_certified(u, i, rtol=1e-6):
+    """ Refuse to report entry `i` of `u` when `amplitude_bound` exceeds `rtol`.
+
+    Fails in the right direction: it declines to report an amplitude it cannot
+    certify, rather than reporting one it cannot.  `rtol` is the accuracy the
+    CALLER needs from that entry, so it belongs to the readout, not to this
+    module -- there is deliberately no project-wide default beyond a loose one.
+    """
+    b = amplitude_bound(u, i)
+    if not (b <= rtol):
+        raise AssertionError(
+            f'entry {i} of this eigenvector is certified only to relative '
+            f'{b:.3e}, against the {rtol:.1e} asked for: it sits '
+            f'{np.log(max(b, 1e-300)/(2*np.finfo(float).eps)):.0f} nats below '
+            f'the vector\'s own norm, which is where eigh\'s backward-stable '
+            f'perturbation lives. Read this amplitude by a history/propagation '
+            f'route instead -- that one is exact to 5.6e-17 through the same '
+            f'gauge (audit F17) -- or do not read it.')
+
+
+def assert_row_is_a_measure(row, tol=1e-9):
+    """ Non-negative and summing to one.  That is ALL this checks; see below.
+
+    **RENAMED, and the old name was the bug.**  This was
+    `assert_reconstructed_row`, proposed by the correctness audit as the
+    positive companion to a measured size ceiling for a row coming back out of
+    the symmetrised gauge.  The audit then validated it (F17) and found that on
+    the natural reconstruction -- `pi = u^2` for the top eigenvector `u` of the
+    symmetrised matrix -- **both clauses are identities**: `u^2 >= 0` by
+    construction, and `eigh` returns `u` `l2`-normalised so `sum(u^2) = 1` by
+    construction.  Measured at `N = 400` on the surrogate shell chain, the
+    reconstructed amplitude at the extreme label was wrong by `3.4e17`, 172 of
+    401 states were wrong by more than 1%, and this function passed.
+
+    So it is not a weak guard against that route, it is a vacuous one, and the
+    name `assert_reconstructed_row` promised a certificate it cannot supply.
+    **The gate for the eigenvector route is `assert_amplitude_certified`.**
+
+    Kept, under an honest name, because the two clauses do bind on routes that
+    are not `u^2` -- a row assembled entrywise, a history propagated in the log
+    domain and exponentiated, anything that renormalises at the end.  There a
+    negative entry or lost mass is real evidence.
     """
     row = np.asarray(row, float)
     scale = float(np.max(np.abs(row)))

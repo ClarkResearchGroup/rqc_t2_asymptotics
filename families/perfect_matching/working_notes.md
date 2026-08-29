@@ -378,3 +378,177 @@ and it is where the instruction would have caught me.
   saying the same thing was not redundant here.
 - **§0.7's normalization warning has not yet bitten** — no slope has been
   fitted. Noting it as untested rather than as passed.
+
+---
+## 2026-08-29 — Iggy Implementer — Phase 1.1–1.2, weak relative error
+
+Built `deviation.py` (the deviation route, **family-independent, marked for
+promotion to `shared/numerics.py`**) and `phase1.py` (four stages). All numbers
+in `reference/phase1.json`. Same-sign sector, q=2, `n = 4, 6, 8, 10`.
+
+### 1.1 The curve, and floor-and-plateau
+
+`lambda_2` **within the even parity block** (the block that dominates; the odd
+block is strictly faster, as §0.2 says):
+
+| n | lambda_2 (eigensolve) | rho(T) at T>=14 (curve, no spectrum) | amplitude A = eps/lam^T |
+|---|---|---|---|
+| 4 | 0.546666667 | 0.5466667 | 1.518519 |
+| 6 | 0.584000000 | 0.5840000 | 1.849315 |
+| 8 | 0.573609911 | 0.5736099 | 3.981407 |
+| 10 | — | 0.5491984 | — |
+
+Two independent determinations of the rate agreeing to 7 digits: the eigensolve
+on the parity block, and the local rate read straight off the depth curve. The
+second is PATTERN 2.4's diagnostic and costs no spectrum.
+
+**Floor-and-plateau passes.** The amplitude `A(T) = eps(T)/lambda_2^T` is
+constant to `1e-15` from T=10 to T=50 at every n, with the curve 12 orders
+above any floor there. Drift over the last six live layers: `2.3e-15` (n=4),
+`4.0e-15` (n=6), `1.4e-14` (n=8).
+
+**The reprojection ablation shows almost nothing at these sizes, and that is
+itself the finding.** Three routes on the same instance — deviation with the
+guard, deviation without it, and the direct route — agree to better than 1%
+until:
+
+| n | direct departs | no_reproject departs | deviation still clean at T=60 |
+|---|---|---|---|
+| 4 | T=50 | T=55 | 2.78e-16 |
+| 6 | T=57 | T=58 | 1.79e-14 |
+| 8 | T=54 | never within T<=60 | 1.31e-14 |
+
+The ordering PATTERN §0.6 item 6 predicts is there — deviation beats
+no-reproject beats direct — but at depth 50-58, not the "dies near depth 35" the
+document quotes. That figure is measured at n=12, where the direct route's
+`2^n eps_mach` floor is `9e-13`; at `n <= 8` the floor is 16-64x lower and the
+death depth moves out past the range Phase 1.1 tells you to scan. **So at every
+size this route reaches, the guard cannot be validated empirically.** I am
+carrying the reprojection on the theory plus PATTERN's n=12 measurement, not on
+evidence of my own. Recorded as a limitation, not as a check that passed.
+
+Two floor formulas bracket the truth. `deviation.floor_estimate` =
+`eps_mach * pi_max/pi_min` is conservative by ~4x; `notions.row_functional_floor`
+= `2^n eps_mach` is optimistic by ~6x. The sharp, free indicator is neither: it
+is **the depth at which two routes that must agree stop agreeing.**
+
+### 1.1 Argmax — the documented exceptions reproduce exactly
+
+Every argmax carries a tie count (PATTERN rule 11) and all are above the floor.
+
+- **n=6, n=8: argmax is the all-ones / all-zeros pair, tie count 2.** Exactly
+  the archivist's trap #1 ("worst row is h=n, exactly tied with h=0, for every
+  even n >= 6") and exactly why `notions.best_row` insists on a tie count — a
+  bare argmax reports index order, and it reported 63 at n=6 and 0 at n=8 *from
+  the same structure*.
+- **n=4: argmax is a weight-2 label, tie count 6.** The documented n=4
+  exception, and all six weight-2 labels tie. `best_row`'s docstring predicts
+  precisely this ("a separate n=4 anomaly has all six weight-2 labels attaining
+  the same-sign maximum, where there is no canonical 'the' worst label").
+- The identity settles by T=3 (n=8) or T=4 (n=6); at T=1-2 it is elsewhere and
+  the tie counts are large (70 at n=8 T=1). PATTERN 2.1's "expect it to change
+  identity with depth" is correct here.
+
+### 1.1 The diagonal collapse — I tested the wrong statement first
+
+**Global collapse holds to `1.2e-15`.** `max_{b,a} |u| = max_b |u(b,b)|` at
+every n and depth tested. That is the theorem.
+
+I first tested the **rowwise** statement — that each row's max sits on its own
+diagonal — and it **fails by up to 0.19**. That is not a defect in the family;
+it is not the theorem. §0.4's Cauchy–Schwarz line says why: the bound is
+`|u(b,a)| <= sqrt(D(a) D(b)) <= max_b D(b)`, which controls the global max and
+says nothing about any individual row. Both residuals are now recorded, and the
+distinction is written into `phase1.py` where the next reader will hit it.
+
+### 1.3 (partial) Weight reduction — licensed and gated
+
+The PM layer is a uniform mixture over **all** matchings of `K_n`, so the
+ensemble is invariant under every site permutation and the row functional
+depends on `b` only through `|b|`. Measured spread across rows of equal weight:
+`2.2e-16` (n=4), `1.8e-15` (n=6), `8.9e-15` (n=8) — roundoff.
+
+Carrying `n+1` representative rows instead of `2^n` is what takes the route from
+n=8 to n=10 inside the cap. **It is a column-count reduction, not a lumping of
+the state space**, so §0.6 item 3's class-multiplicity trap does not arise — the
+full `2^n` state space is still carried. Gated on the n=8 overlap: reduced and
+full routes give **identical** depth-to-reach at all three levels
+(6.6286 / 10.7714 / 14.9142).
+
+### 1.1 Reach, measured
+
+| route | reach inside 120 s | what binds |
+|---|---|---|
+| full `2^n` rows | **n = 8** (3.8 s for 40 depths; n=10 would be ~1600 s) | `(n-1)!!` matchings, not `2^n` |
+| weight-reduced | **n = 10** (13.0 s for 40 depths) | same |
+| weight-reduced, n=12 | 686 s for 40 depths — **out** | 10395 matchings x 6 edges |
+
+PATTERN 1.1's orientation ("the full `2^n` route gets to around n ~ 12") is
+right about the mechanism and wrong for this family by two sizes, because here
+the binding cost is the double factorial in the *mixture*, not the state space.
+Going past n=10 needs real Phase 1.3 work — a lumped shell chain — not a bigger
+machine.
+
+### 1.2 The asymptotic regime has NOT appeared
+
+| eps | n=4 | n=6 | n=8 | n=10 | slope 6->8 | slope 8->10 |
+|---|---|---|---|---|---|---|
+| 1e-1 | 4.6055 | 5.4241 | 6.6286 | 7.2250 | 4.187 | 2.672 |
+| 1e-2 | 8.3211 | 9.7052 | 10.7714 | 11.0668 | 3.706 | 1.324 |
+| 1e-3 | 12.1301 | 13.9863 | 14.9142 | 14.9089 | 3.226 | **-0.024** |
+
+The three slopes are nowhere near agreement, and the 1e-3 slope is negative
+from n=8 to n=10. PATTERN 1.2 gives exactly two diagnoses. **It is the first
+one — not asymptotic yet — and the second is ruled out**, by §0.7's 30-second
+self-check: the measured slope of `ln eps_r` against `T` equals `ln lambda_2`
+from the independent eigensolve to seven digits, so the curve and the operator
+agree on the rate and there is no convention factor between them. Redoing the
+table in gate units (`T * n/2`) leaves the slopes disagreeing just as badly
+(43.1 vs 66.6 at 8->10), which is the second confirmation.
+
+The mechanism is visible in the rate itself: `lambda_2` is **non-monotone in n**
+— 0.5467, 0.5840, 0.5736, 0.5492 — still wobbling at n=10. The negative 1e-3
+slope is that plus a growing amplitude partly cancelling; it is real, not a bug.
+
+**Next step is Phase 1.3 proper.** n=12 is 686 s with the current route.
+
+### 2.4 comes free, and the answer is rank 1 — for the same-sign sector only
+
+Running PATTERN 2.4's two tests early, because both were already paid for:
+
+*Diagnostic (no spectrum).* `rho(T)` is **constant to seven digits from T=14**
+at every n — 0.5466667, 0.5840000, 0.5736099, 0.5491984. Not elevated, not
+descending like `1/T`. An isolated dominant mode.
+
+*Confirming test.* Within the even parity block:
+
+| n | lambda_1 | lambda_2 | g_out(1) = 1 - lam_2/lam_1 |
+|---|---|---|---|
+| 4 | 0.546666667 | 0.226666667 | 0.5854 |
+| 6 | 0.584000000 | 0.200000000 | 0.6575 |
+| 8 | 0.573609911 | 0.234285714 | 0.5916 |
+
+`lambda_2` sits at **0.200–0.234 and does not move with n** — which is PATTERN
+§0.3's stated "same-sign sector of `perfect_matching`: isolated top mode, gap
+0.20–0.24", reproduced independently. `g_out(1) ~ 0.6`, flat.
+
+**So `r = 1` is licensed for `perfect_matching`, same-sign, verified n = 4, 6, 8.**
+Recorded with its range. This says **nothing** about the mixed sector, where
+PATTERN records the cluster and `r = 2`; that is a per-sector fact and I have
+not touched it.
+
+`lambda_2` is doubly degenerate in every block (`ev[2] == ev[3]` at every n).
+Noted, not investigated.
+
+One incidental: the **odd** parity block has `lambda_1 == lambda_2 == lambda_3`
+at n=4 and n=6 (`g_out = 0`). It never dominates, so it does not affect the
+weak relative error — but any future route that reads an odd-block eigenvector
+is reading one out of a genuinely degenerate space.
+
+### On audit F14
+
+I did not use `notions.subdominant_modulus`; `parity_lambda2` does its own
+eigensolve on the parity block. After the F14 report I added the guard the
+finding implies — assert the block carries **exactly one** unit eigenvalue
+before taking `ev[1]` — rather than relying on a perfect matching covering
+every site. It passes at n=4,6,8, both parities.

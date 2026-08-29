@@ -238,15 +238,19 @@ $(2,0)$ rather than a third sector. \emph{(e)} Free.
 %% in _agents/theorist/log.md.
 
 \textbf{Derived here; not in any source.} It generalises the argument Belkin
-uses for brickwork in \texttt{app:psd\_circuits}, and it is why the same
-odd-depth restriction keeps reappearing.
+uses for brickwork in \texttt{app:psd\_circuits}, and it is why a
+\emph{depth-parity} restriction keeps reappearing --- \textbf{not always the
+same parity}, which is the trap \S\ref{sec:parity} exists to defuse. One lemma,
+three consequences (A1, A1$''$, A6), and a parity that is \emph{derived} from
+the layer word's period rather than remembered per family.
 
 \begin{lemma}[mirror-square layer words]\label{lem:palindrome}
 Let the depth-$T$ ensemble be a word of independent layers $L_T,\dots,L_1$ with
 moment operators $\Lambda_i$, so $W=\Lambda_T\cdots\Lambda_1$. Suppose each
 $\Lambda_i$ is \textbf{self-adjoint} in the relevant inner product --- no
-positivity is assumed --- and each layer is transposition-invariant in
-distribution (automatic for a layer of independent Haar gates). Suppose the word
+positivity is assumed --- and (for part (3) only) each layer is
+transposition-invariant in distribution, which is automatic for a layer of
+independent Haar gates. Suppose the word
 is a \textbf{palindrome}, in either of two senses:
 \begin{itemize}
   \item[(P$_\Lambda$)] $\Lambda_i=\Lambda_{T+1-i}$ as operators --- the weaker
@@ -286,6 +290,20 @@ $U^{\mathsf T}=g_1^{\mathsf T}\cdots g_T^{\mathsf T}$; each factor is
 distributed as $g_i$ by transposition invariance and the factors are
 independent, so $U^{\mathsf T}$ is distributed as the reversed word
 $L_1\cdots L_T$, which (P$_L$) identifies with $U$. $\square$
+
+\begin{remark}[read the word in the deviation letters]\label{rem:deltaword}
+A1$''$ is a statement about $\Delta=\Phi_\cE-\Phi_{\rm Haar}$, not about
+$\Phi_\cE$, so the word the lemma is applied to should be the word of
+$\Delta_i=\Lambda_i-\Phi_{\rm Haar}$. That is legitimate and costs nothing:
+Haar absorption ($\Phi_{\rm Haar}\Lambda_i=\Lambda_i\Phi_{\rm Haar}
+=\Phi_{\rm Haar}=\Phi_{\rm Haar}^2$, true for any ensemble) makes the expansion
+of $\prod_i(\Lambda_i-\Phi_{\rm Haar})$ collapse to
+$\prod_i\Lambda_i-\Phi_{\rm Haar}=\Delta_T$, \textbf{for any word, not only a
+power}. Palindromy and self-adjointness transfer between the two words
+unchanged, since $\Phi_{\rm Haar}$ is a fixed self-adjoint letter added to
+every position. \emph{Positivity does not transfer for free} --- that is
+Prop.~\ref{prop:haarlayerpsd}.
+\end{remark}
 
 \begin{remark}[what changed, and why it widens the lemma]\label{rem:mirror}
 This lemma previously assumed \textbf{every $\Lambda_i$ PSD} and concluded
@@ -368,7 +386,7 @@ than which parity somebody else's family got.)
 layer word & $p$ & palindromic depths & A1$''$ free at \\
 \midrule
 i.i.d.\ (one layer law)      & $1$ & \textbf{all} $T$ & \textbf{even} $T$ always;
-                                                       odd $T$ iff $\Lambda_1\succeq0$ \\
+                                                       odd $T$ iff $\Delta\succeq0$ \\
 brickwork (two pairings)     & $2$ & \textbf{odd} $T$ & \textbf{odd} $T$
                                                        ($\Lambda_{\rm mid}$ is a layer, PSD for Haar gates) \\
 period $p\ge3$, distinct     & $p$ & none & no depth, by this route \\
@@ -383,7 +401,7 @@ Lemma~\ref{lem:palindrome}(2):
   \item \emph{i.i.d.} Every depth is palindromic, so the question is never
         ``is it a palindrome'' but ``does the odd case's leftover middle letter
         need to be PSD''. Even depth is a mirror square with no leftover, so it
-        is free; odd depth is exactly the positivity of $\Lambda_1$.
+        is free; odd depth is exactly the positivity of $\Delta$.
   \item \emph{Brickwork.} Only odd depths are palindromic at all, and at those
         depths the leftover middle letter is a genuine layer, which for Haar
         gates is PSD. Even depths fail the \emph{first} test, not the second:
@@ -393,11 +411,24 @@ Lemma~\ref{lem:palindrome}(2):
 
 \textbf{This is a live trap.} ``A1$''$ holds at odd depth'' is true of
 brickwork and is \emph{exactly backwards} for an i.i.d.\ family with an
-indefinite $\Delta_1$, where odd depth is the failing half. Anyone carrying the
+indefinite one-layer $\Delta$, where odd depth is the failing half. Anyone carrying the
 brickwork row across gets the wrong half of the depths, and the failure is
 silent: the diagonal collapse it licenses is a \emph{lower} bound when
 unlicensed, so the number that comes out is plausible and small.
 \textbf{Re-derive from Lemma~\ref{lem:period}; the derivation is two lines.}
+
+\paragraph{A third way to get the parity backwards: what ``depth'' counts.}
+Belkin's brickwork argument is written as ``$(L_OL_E)^d$ with $d=2k+1$'', and
+its displayed chain silently drops a letter: the operator actually shown to be
+$X^\dagger X$ is $(L_OL_E)^{2k}L_O$, a word of $4k+1$ \textbf{layers}, not
+$(L_OL_E)^{2k+1}$, which has $4k+2$. The conclusion --- \emph{an odd number of
+layers} --- is right, and it is exactly Lemma~\ref{lem:period} at $p=2$; the
+display is not an identity. \textbf{So ``odd depth'' means an odd
+\emph{layer} count.} A reader who counts brickwork depth in \emph{cycles}
+(pairs of layers) inverts the parity again, and every cycle count is an even
+layer count, i.e.\ the failing half. Our \texttt{families/brickwork/*} count
+layers (\S\ref{sec:brickeven} tests depths $2$ and $3$ as layer counts), which
+is the convention to keep.
 
 \begin{proposition}[i.i.d.\ layers: A1$''$ at every even depth, and an iff at
 odd depth]\label{prop:iidparity}
@@ -1611,6 +1642,48 @@ used the stationary measure as the Haar reference; and
 Remark~\ref{rem:whichpi}. A labelled assumption is what lets a reduction cite
 \emph{which} measure it means.
 
+\paragraph{A7 for an implementer --- one paragraph, meant to be lifted.}
+\emph{Written for a playbook table row at the Manager's request (finding 7:
+\texttt{PATTERN.md} does not contain the string \texttt{A7}). Copy it; do not
+paraphrase it.}
+
+\begin{quote}
+\textbf{A7 --- say which $\pi$ you mean.} Each sector's label kernel is
+\emph{reducible}: it has two closed classes (same-sign: the two parity blocks of
+$|\vec a|$; mixed: the absorbing all-ones label, and everything else). So there
+is no such thing as ``the'' stationary measure --- there is one per class, and
+what every formula here calls $\pi_{\vec b}$ is \textbf{$\vec b$'s own class's
+Haar reference row}, \texttt{haar\_row(n, q, sector, b)}. Concretely: use
+$\pi_{\vec b}=\cK_{\rm Haar}(\vec b,\cdot)$; never a sector-wide stationary
+vector; never \texttt{stationary(...)} without passing the parity; never a
+``support $>0$'' mask in place of the Haar row; and for the mixed sector's
+all-ones row the Haar reference is $\delta_{\vec b}$, not the support measure.
+Likewise a $\lambda_1$ must be taken \emph{within the class}: on the whole
+sector kernel the top non-unit eigenvalue is $1$, because the unit eigenvalue is
+doubled. \textbf{What going wrong looks like: nothing.} Every identity you would
+think to check still holds to $10^{-15}$ --- the kernel is reversible with
+respect to the wrong measure too (any mixture of the two class measures reverses
+it), rows still sum to $1$, the spectral expansion still converges. What happens
+instead is that the quantity which is supposed to \emph{decay} does not: an
+error curve flat in depth, a spectral gap that comes out $0$, a ratio pinned at
+a constant, or a $\lambda^{T}$ extrapolation that never moves. This has already
+happened four times in this project, each time with clean-looking residuals.
+\textbf{Guard, one line:} $\operatorname{rank}\cK_{\rm Haar}=2$ with
+$\cK_{\rm Haar}^2=\cK_{\rm Haar}$ and
+$\cK\cK_{\rm Haar}=\cK_{\rm Haar}\cK=\cK_{\rm Haar}$; per label,
+\texttt{assert\_haar\_reference}.
+\end{quote}
+
+\textbf{One sharpening of what is actually assumed here.} The absorption and
+idempotence identities are \emph{not} assumptions: $\Phi_{\rm Haar}\Phi_\cE
+=\Phi_\cE\Phi_{\rm Haar}=\Phi_{\rm Haar}=\Phi_{\rm Haar}^2$ holds for any
+ensemble (composing anything with a Haar twirl gives a Haar twirl), and under
+A5 the kernel map is multiplicative, so the kernel-level identities follow. The
+assumed content of A7 is the \textbf{rank}: that $\cK_{\rm Haar}$ has rank
+exactly $2$, i.e.\ that there are exactly two closed classes and which they are.
+That is the part verified only at $n\le5$, and it is the part a new family must
+check.
+
 \textbf{Checkable in one line:} $\operatorname{rank}\cK_{\rm Haar}=2$, with the
 idempotence and absorption identities above. \textbf{[VERIFIED]} to $2\times10^{-16}$
 at $q=2$, $n=4,5$, both sectors, for \texttt{perfect\_matching},
@@ -1694,9 +1767,22 @@ this document invariant under the discrepancy, verified to the printed digits.
 Recorded as a restriction rather than a ``yes'' because the rescue is a property
 of the functional, not of the ensemble.
 
+\noindent\textbf{Why each A1$''$ entry says what it says --- two different
+reasons, and one of them has a parity.} \texttt{perfect\_matching} and
+\texttt{graphs/*} are ``yes'' at \emph{every} depth because their layer
+$\Delta$ is PSD (Prop.~\ref{prop:haarlayerpsd}) and their layers are i.i.d.\
+(Prop.~\ref{prop:iidparity}); no parity is involved and none should be quoted.
+\texttt{brickwork/*} is ``odd only'' because its word has period $2$ and
+Lemma~\ref{lem:period} makes odd the palindromic parity there. \textbf{An
+i.i.d.\ family with an indefinite $\Delta$ would read ``even only''} --- the
+other half --- which is why \S\ref{sec:parity} asks for the criterion to be
+re-derived rather than the column to be carried across.
+
 \textbf{The brickwork rows are the ones to watch}, and A6 now moves with them.
-A1$''$ is proved there only at odd depth, A6 fails at even depth for the same
-reason (Lemma~\ref{lem:palindrome}), and A1 is false at even depth outright. So
+A1$''$ is proved there only at odd depth, A6 fails at even depth because
+A1$''\Rightarrow$A6 and the word is not self-adjoint there
+(Lemma~\ref{lem:palindrome}(1), Prop.~\ref{prop:a1ppkernel}), and A1 is false at
+even depth outright. So
 any diagonal-collapse, eigenspace, $\chi^2$-bridge or sector-collapse argument
 used in \texttt{families/brickwork/*} at even depth is outside the proved
 region. That restriction applies to two of our seven family folders and is easy

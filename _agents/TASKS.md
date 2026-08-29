@@ -646,3 +646,56 @@ one readout. Pair it with, or replace it by, the per-entry induced floor, and
 record the distinction between a **gate** and an **error estimate**: the same
 bound refuses correctly at `N = 400` while under-reporting the error there by
 17 orders of magnitude.
+
+# Phase 1.1/1.2 done for PM — results and routing
+
+## Result: PM weak relative error is NOT asymptotic by n=10
+Depth-to-reach slopes `dT/d ln n` are nowhere near agreement, and the `1e-3`
+slope goes **negative** (−0.024 at 8→10). Diagnosis separated from the
+alternative by evidence, not assumption: the measured slope of `ln eps_r` vs `T`
+equals `ln lambda_2` from an independent eigensolve **to seven digits**, so there
+is no convention factor between curve and operator; redoing the table in gate
+units leaves the slopes disagreeing just as badly. Mechanism is visible —
+`lambda_2` is **non-monotone in n** (0.5467, 0.5840, 0.5736, 0.5492), still
+wobbling at n=10.
+
+## `r = 1` licensed for `perfect_matching`, same-sign, verified n = 4, 6, 8
+Both of §2.4's tests. `lambda_2` within the even parity block sits at 0.20–0.24
+and does not move with n — independently reproducing §0.3's stated figure.
+**Per-sector fact**; says nothing about mixed, where the cluster lives and r = 2.
+
+## P12 — `PATTERN.md` §1.1's reach number is wrong for mixture-type layer rules
+Says the full `2^n` route reaches n ~ 12. For PM it is **n = 8**, because the
+binding cost is the `(n-1)!!` matchings in the mixture, not the `2^n` state
+space — 10395 matchings at n=12. Right mechanism, wrong number. Wants a clause.
+
+## P13 — a cross-reference, which is the navigation failure a map cannot fix
+The Implementer tested the **rowwise** diagonal collapse (each row's max on its
+own diagonal) — not the theorem, and **false here by up to 0.19 at n=4**. The
+theorem is the global equality, which holds to 1.2e-15. What would have caught
+it is §0.4's Cauchy–Schwarz line, which controls the global max and says nothing
+about any row — but §0.4 is titled "The sign rule — a free correctness proof",
+and nothing in that title advertises that it justifies the collapse. **Add a
+pointer from §0.2's collapse statement to that line.**
+
+## S2 — `direction='function'` on `apply_layer` — Anna
+The Implementer's one proposed shared change, and the cost is quantified: the
+additive gauge's floor grows like `((q+1)/(q-1))^n = 3^n` where the ratio gauge's
+is flat in n. `w -> wK` is the row direction that `apply_layer` implements; the
+ratio gauge needs `u -> Ku`. Deriving it via reversibility gives
+`Ku = ((pi*u)K)/pi` — this gauge plus a multiply-and-divide by `pi` every step,
+strictly worse. Matters more the further Phase 1.3 pushes n.
+
+## Recorded: the sharp floor indicator is neither floor formula
+`eps_mach*pi_max/pi_min` is conservative by ~4x; `row_functional_floor` is
+optimistic by ~6x. **What is sharp and free is the depth at which two routes
+that must agree stop agreeing.** Worth promoting into PATTERN once confirmed on
+a second family.
+
+## Honest limitation, recorded as such
+At every size this route reaches, **the reprojection guard cannot be validated
+empirically** — PATTERN's "direct route dies near depth 35" is measured at n=12,
+where the floor is 9e-13; at n<=8 the floor is 16–64x lower and the death depth
+moves past the range Phase 1.1 says to scan. The Implementer is carrying the
+guard on theory plus an inherited number, not on his own evidence, and said so
+rather than reporting a check that passed.

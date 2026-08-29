@@ -100,10 +100,20 @@ Hermitian" is actually established.
 | Architecture | Argument | Holds? |
 |---|---|---|
 | **Graphs** (any) | Single-gate moment operator is an orthogonal projector into the single-site commutant, hence PSD; tensoring with identity preserves PSD; the architecture is a convex combination of these | **Yes, unconditionally** |
-| **Brickwork** | `(L_O L_E)^d` with each layer an orthogonal projector; at `d = 2k+1` it rearranges to `X†X` | **Only at odd depths** |
+| **Brickwork** | `(L_O L_E)^d` with each layer an orthogonal projector; at `d = 2k+1` it rearranges to `X†X` | **Only at odd depths** (odd *layer* count — see the correction note below) |
 | **PCG / perfect matching** | Same as graphs — one layer is a convex combination of tensor products of projectors; depth is a power of it | **Yes, unconditionally** |
 | **PBFE** | Duplicate each even layer into 3-layer blocks, each a convex combination of 3-layer brickworks; blocks sampled independently | **Yes** |
 | **PB (permuted brickwork)** | Layers are *not* independent. Condition on the middle layer of an odd-depth periodic brickwork; the two halves become independent and inversion-related, giving `E_mid[ A† Phi_mid A ]` | **Yes — but by a separate argument** |
+
+**Correction to the brickwork row, recorded (Theorist, T14).** The paper's
+displayed chain drops a letter: `(L_O L_E)^{2k+1}` is `4k+2` layers, while the
+operator it actually exhibits as `X†X` is `(L_O L_E)^{2k} L_O`, which is `4k+1`
+layers. The **conclusion is right** — PSD at an odd *layer* count — and is
+re-derived independently as `convergence_reductions.tex` Lemma `lem:period`
+(a period-2 layer word is palindromic exactly at odd length). Quote the
+conclusion, not the display, and note that "odd depth" counts **layers, not
+brickwork cycles**: every cycle count is an even layer count, i.e. the half
+where A1'' fails.
 
 **Two consequences worth carrying into the assumption audit
 (`convergence_notions.tex` §4):**

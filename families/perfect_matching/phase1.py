@@ -68,6 +68,14 @@ def parity_lambda2(n, q, gatesets):
     the same-sign kernel has TWO stationary distributions, one per parity block,
     so the second-largest eigenvalue of the unrestricted kernel is `1` and not
     the gap.  Returns `(lam_even, lam_odd)`.
+
+    `ev[1]` is taken only after asserting the block carries **exactly one**
+    unit eigenvalue.  That guard is here because of audit finding F14: taking
+    "the second one" is silently wrong on any operator with extra stationary
+    modes, and it fails in the direction that reports fast convergence on a
+    chain that never converges.  A perfect matching covers every site so this
+    family should have no such mode -- which is a reason to check, not a reason
+    to assume.
     """
     P = dense.layer_matrix(n, q, SECTOR, gatesets)
     w = np.bitwise_count(np.arange(1 << n, dtype=np.int64)) & 1
@@ -75,6 +83,12 @@ def parity_lambda2(n, q, gatesets):
     for parity in (0, 1):
         idx = np.flatnonzero(w == parity)
         ev = np.sort(np.abs(np.linalg.eigvals(P[np.ix_(idx, idx)])))[::-1]
+        units = int(np.count_nonzero(ev > 1 - 1e-9))
+        if units != 1:
+            raise AssertionError(
+                f'parity block {parity} at n={n} carries {units} unit '
+                f'eigenvalues, not 1; `ev[1]` is then not the gap (audit F14). '
+                f'Top of spectrum: {ev[:4]}')
         out.append(float(ev[1]))
     return tuple(out)
 
@@ -177,7 +191,15 @@ def stage_curve():
         cost = round(time.time() - t0, 3)
         weights = np.bitwise_count(np.arange(1 << n, dtype=np.int64))
 
-        curve, collapse = [], 0.0
+        # TWO collapse residuals, because the difference between them is a trap
+        # I fell into.  The theorem (`PATTERN.md` section 0.2) is an equality
+        # between two GLOBAL maxima:  max_{b,a} |u| = max_b |u(b,b)|.  The
+        # ROWWISE statement -- that each row's max sits on its own diagonal --
+        # is a strictly stronger claim, is not the theorem, and is FALSE here by
+        # up to 0.19 at n=4.  §0.4's Cauchy-Schwarz line says why: the bound is
+        # |u(b,a)| <= sqrt(D(a) D(b)) <= max_b D(b), which controls the global
+        # max and says nothing about any individual row.
+        curve, collapse, collapse_rowwise = [], 0.0, 0.0
         print(f'\nn={n}   ({cost:.1f}s, floor {floor:.2e})')
         print(f'{"T":>3} {"eps_r":>13} {"rho":>9} {"argmax":>7} {"ties":>5} '
               f'{"|b|":>4}  {"max|pair-diag|":>15}')

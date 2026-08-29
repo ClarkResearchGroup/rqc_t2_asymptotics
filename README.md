@@ -23,13 +23,19 @@ improves. Meant to be read by someone new. Anything at the repo root or in
 | `PATTERN.md` | shared vs. family-specific structure | Planner (not yet written) |
 | `theory/` | shared theory `.tex`/notes, family-independent | Theorist / Archivist |
 | `families/README.md` | the architecture taxonomy + naming-alias table | Manager |
+| `OPTIMIZATIONS.md` | cross-family speed tricks; family-specific ones live per family | Speed Auditor |
 | `families/<family>/` | per-family code + its own theory/assumptions/algebra doc | Implementer |
 | `Planning/` | the human-authored briefs this project runs on | user |
 
-**Working record** — `_agents/`. Append-only, timestamped, never cleaned up.
-Raw findings, dead ends, per-agent notes, the shared task list. Durable so it
-can be re-read later, but explicitly *not* a document anyone should have to read
-to understand the project. See `_agents/README.md`.
+**Working record** — append-only, timestamped, never cleaned up. Raw findings,
+dead ends, per-agent notes, the shared task list. Durable so it can be re-read
+later, but explicitly *not* something anyone should have to read to understand
+the project.
+
+The tier is a property of the **file**, not the folder. Working-record files
+live in two places, on two different axes: `_agents/<role>/` scoped by who is
+writing, and `families/<f>/working_notes.md` scoped by which family it concerns.
+Both follow the same discipline — see `_agents/README.md`.
 
 The distinction matters because a living document that accumulates changelog
 residue stops being readable. Findings go in `_agents/`; conclusions get

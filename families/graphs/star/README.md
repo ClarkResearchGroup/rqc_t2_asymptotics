@@ -7,12 +7,18 @@
 
 Interaction graph is a star: one centre qubit coupled to all others, no coupling among the leaves.
 
-## Theory / assumptions / algebra
+## Files
 
-Not yet written. Per brief §6 every family needs its own doc here, covering
-what is specific to *this* family's derivations — distinct from the shared
-theory in `theory/`. Anything that turns out to generalize across families
-belongs in `theory/` instead, not duplicated here.
+- `theory.tex` — this family's empirical formulas, symmetries, and assumptions.
+- `optimizations.md` — short summary of what the code does cleverly, and why.
+- `working_notes.md` — the long append-only record. Detail goes here, so the
+  files above can stay short.
+- `auditor_suggestions.md` — correctness and speed findings.
+- `results/` — plots and the data behind them; created with the first result.
+
+Scope rule for all of them: family-specific only. Anything that generalises goes
+up to `theory/` or the shared `OPTIMIZATIONS.md`, with a pointer left behind
+rather than a copy.
 
 ## Code
 

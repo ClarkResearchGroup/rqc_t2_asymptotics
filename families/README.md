@@ -61,7 +61,48 @@ literature prefers.
 
 ## Per-family folder contents
 
-Each leaf folder carries a `README.md` with the same headings — definition,
-status, theory doc, code, aliases — so families stay comparable at a glance.
-That comparability is the point: it's what lets the auditors' cross-family
-notes stay relevant, and what makes a missing piece visible.
+Every leaf folder carries the same five files, whether or not the family is
+active. The uniformity is the point twice over: it keeps families comparable at
+a glance, and each file's existence tells an agent where a given kind of writing
+belongs *before* it writes. A stub that prevents one misfiling has paid for
+itself.
+
+| File | Holds | Length |
+|---|---|---|
+| `README.md` | definition, status, aliases, index of the rest | short |
+| `theory.tex` | this family's empirical formulas, symmetries, assumptions | grows |
+| `optimizations.md` | what clever things the code does and why they work | short |
+| `working_notes.md` | the long detailed record — attempts, dead ends, reasoning | grows |
+| `auditor_suggestions.md` | correctness/speed findings, per the layout doc | churns |
+
+Plus `results/`, created when a family first produces one (see below), and the
+family's code — often 1–2 Python files, more only if symmetry-exploiting code
+genuinely grows heavy.
+
+### The short/long split
+
+`optimizations.md` and `theory.tex` are **short and current**: what is true now,
+rewritten in place. `working_notes.md` is **long and append-only**: how we got
+there, including what failed.
+
+Keeping them apart is what makes either usable. A summary that accumulates
+narrative stops being a summary; a record that gets tidied loses the dead ends
+that were its reason for existing. When something in the long file settles,
+promote it to a short one and leave the raw record behind — promote, don't move.
+
+### Scope rule for `theory.tex` and `optimizations.md`
+
+Family-specific content only. Anything that generalises goes up — theory to
+`theory/`, tricks to the shared `OPTIMIZATIONS.md` — with a pointer left behind,
+never a copy. Seven copies of one idea means seven things to re-audit and seven
+chances for them to drift apart.
+
+### `results/`
+
+The project's deliverable is, per brief §1, a graph per (family, convergence
+notion) pair. Those land in `families/<family>/results/`, created when the first
+one exists rather than pre-made empty.
+
+**Unresolved:** with up to 7 architectures × 8–9 notions, the naming convention
+for results needs deciding before the first batch lands, not after. Deferred
+until there's a result to name.

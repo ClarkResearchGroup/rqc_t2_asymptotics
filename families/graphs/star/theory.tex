@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+
+\title{Star graph: Empirical Formulas and Assumptions}
+\date{}
+
+\begin{document}
+\maketitle
+
+%% ===================================================================
+%% Family-specific theory. Standalone, but written so it can be
+%% \input into a master document later.
+%%
+%% SCOPE RULE: only what is true of THIS family. Anything that
+%% generalises belongs in ../../theory/, not duplicated here. When a
+%% result here turns out to hold for other families, move it up and
+%% leave a one-line pointer -- do not leave a copy behind.
+%%
+%% Notation is fixed in theory/convergence_notions.tex Section 1.
+%% Cite it rather than redefining symbols.
+%% ===================================================================
+
+\section{The ensemble}
+% TODO: Define this family precisely -- interaction graph, gate placement
+% per layer, gate distribution, and the system-size parameter. Precise
+% enough that two people implementing from this text agree.
+
+\section{Symmetries and structure}
+% TODO: What this family has that the general case does not, and what
+% each buys computationally -- this is what lets the code reach larger
+% system sizes, so state the symmetry and its consequence together.
+% Project-wide standing fact (brief section 4): the moment operator is
+% time-reversal symmetric. Note here how that specialises.
+
+\section{Empirical asymptotic formulas}
+% TODO: The claims. For each: the functional form, which convergence
+% notion it is stated in, the fitted regime (system sizes and depths it
+% was fitted on), and how well it fits.
+%
+% State the regime explicitly and always. An asymptotic form quoted
+% without the range it was fitted over is the single easiest thing in
+% this project to misuse later.
+%
+% Mark each claim's status: CONJECTURED / FITTED / DERIVED / VERIFIED.
+
+\section{Assumptions used}
+% TODO: The audit trail for this family. Every assumption these formulas
+% rest on, where it enters, and what breaks without it. Assumptions
+% inherited from the shared theory get cited, not restated.
+
+\section{Open questions}
+% TODO: Keep current. Delete items as they resolve rather than marking
+% them resolved -- the history is in git and working_notes.md.
+
+\end{document}

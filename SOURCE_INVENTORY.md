@@ -20,6 +20,13 @@ Verdicts used throughout:
 `UNCLEAR` is used freely and on purpose. An honest unknown is cheap; a wrong
 classification becomes load-bearing.
 
+**A note on names.** This document deliberately uses the *source repo's* names
+(`PCG`, `pm_ensemble`, `complete`, `linear`) because its job is to describe that
+repo, and a reader must be able to find the files it cites. Our canonical names
+and the translation table live in `families/README.md`; `PCG` is our
+`perfect_matching`. Translate on import — see §9 for what the alias actually
+denotes, which is not what the name suggests.
+
 ---
 
 ## 1. Orientation — what that repo actually is
@@ -152,8 +159,37 @@ away**. Keeping the whole row costs one extra `O(2^n)` reduction per depth on a
 step that already costs `O(|E| 2^n)` — and buys the additive error, which is
 also the measurable error. That is why notions 5–8 came almost free.
 
-This enumeration is a direct answer to a question our brief left open, and it
-should be promoted into our own shared theory rather than left as a citation.
+**Eight or nine?** Our `theory/convergence_notions.tex` skeleton hedges at
+"eight-or-nine". **Their plan settles it at eight, and the count is principled
+rather than arbitrary**: anticoncentration is a single notion, and the other four
+(spectral gap, relative, additive, measurable) each split weak/strong, giving
+`1 + 2 + 2 + 2 + 2 = 9`… which is why the arithmetic is worth stating carefully.
+Their table numbers the rows `1, 2, 2', 3, 4, 5, 6, 7, 8` — **nine rows under an
+eight-notion title**, because `2` and `2'` are numbered as one notion (the
+spectral gap) in two versions while `3`–`8` are numbered individually. So the
+honest statement is: **five base notions, of which four have weak and strong
+versions, giving nine distinct computable quantities that they label as eight.**
+
+Recommendation for `theory/convergence_notions.tex`: **do not inherit the count
+as a title.** Structure the document as *five base notions × {weak, strong}
+where applicable*, which is unambiguous, and note that the source calls this
+"eight". This is a case where lifting their framing would import an off-by-one
+that they absorbed by convention and we would inherit as confusion.
+
+**Is their enumeration clean enough to lift the structure from? Yes — with one
+change.** Each row already carries exactly the fields our skeleton's Section 2
+asks for: the definition as a functional of one object, what it needs
+computationally, and its status. What their table lacks is our skeleton's field
+(b), *what each notion is sensitive to and blind to* — that has to be written,
+not lifted. Their §1.2–1.4 propositions supply the relations for our Section 3
+(`measurable = additive` at k=2; `eps_a <= eps_r` within a sector and **false**
+across sectors; the diagonal collapse and its hypothesis), which is the section
+our skeleton says earns the document.
+
+The single most important structural idea to lift is the framing itself: **all
+notions are functionals of one label kernel `K`**. That is what makes the
+document a set of readouts on a shared object rather than a list of unrelated
+definitions, and it is what lets a rate in one notion convert to another.
 
 ### 2.3 The two approximation techniques — both have working examples
 
@@ -419,7 +455,110 @@ which assumptions it uses. This is what makes the later collation pass tractable
 
 ---
 
-## 5. What we would take, in one paragraph
+## 5. Destination map — where each thing would land
+
+Verdicts against the actual taxonomy in `families/README.md`. `shared/` is a
+placeholder for whatever the Planner names the shared code layer in `PATTERN.md`
+— the *split* is asserted here, the *name* is not.
+
+### Into the shared layer
+
+| source | destination | note |
+|---|---|---|
+| `tools/sector_kernels.py` | `shared/` — kernel core | The spine. Already `(edges, q, sector)`; no family inside it. |
+| `tools/multiplicative_errors_t2.py` | `shared/` — kernel core | Drop the cache-driven fused `same` branch (§6.1). |
+| `tools/parity_t2.py` | `shared/` — kernel core | Clean as-is. |
+| `tools/eight_notions.py` (functionals only) | `shared/` — notions | **Split required**: functionals shared, `architectures()` menu becomes a registry (§6.9). |
+| `tools/eight_notions_reference.py` (oracle only) | `shared/` — test harness | **Split required**: oracle shared, appended proposition harness separate, dead duplicates dropped (§6.3). |
+| `strong_designs_code/verify_identities.py` | `shared/` — test harness | The non-PCG counterexample generator. Family-independent by construction. |
+| `strong_designs_code/test_plan_claims.py` | `shared/` — test harness | 26 claim checks, 0.9 s. |
+| `pm_ensemble/checks.py` (**pattern only**) | `shared/` — test harness | Port the closed-form vs brute-force vs production-route discipline, not the PCG contents. |
+| `tools/fast_histories.py`, `spectral_t2.py`, `spectral_modes.py` | `shared/` — solvers | The general routes. Fix the upward import in `spectral_modes` (§6.4). |
+| `tools/sector_t2.py` | `shared/` — solvers | **Rename on import** (§6.2). |
+| `strong_pcg/koenigs.py` (**method only**) | `shared/` — asymptotics | Koenigs linearizer + boundary-stable `delta`-recursion, parameterized by a mean map. The mean map itself goes family-side. |
+| `pm_core.py` Schur–Weyl / `S_N` block machinery | `shared/` — symmetry | Applies to any exchangeable ensemble. |
+| `fast_architectures.py` log-domain GEMM | `shared/` — numerics | **Extraction required** — currently buried in the most family-bound file in the repo (§6.5). |
+| `tools/status.py`, `mc_store.py`, `graphs.py` | `shared/` — infrastructure | Small and clean. |
+| `tools/file_cache.py` | `shared/` — infrastructure | **Idea only, not the implementation** (§6.1). |
+| `run_full_search.py` cost-estimate + heartbeat pattern | `shared/` — profiling | Directly serves the 120s cap. |
+| `OPTIMIZATIONS.md` | `shared/` — profiling notes | Raw material for the Speed Auditor. |
+
+### Into `theory/` (shared, family-independent)
+
+| source | destination |
+|---|---|
+| `ideas/eight_notions_plan.md` §0–§2 + Props 1–3 | `theory/convergence_notions.tex` §2–§3 |
+| `theory/claude/additive_vs_measurable_2026-08-29.tex` | `theory/convergence_notions.tex` §3, + its **[V]/[D]/[I]/[R]** status-tag convention adopted project-wide |
+| `theory/belkin_2designs.tex` §219–230 + Theorem 1 | `theory/` — dominant-eigenvector approximation, general form |
+| `ideas/complete_max_over_labels_proofs.md` (**argument shape only**) | `theory/` — dominant-label approximation, general form |
+| `ideas/prompt_tester_reduction.md` | `theory/` — deferred; only if we go past t = 2 |
+
+### Into `families/perfect_matching/`
+
+| source | destination |
+|---|---|
+| `pm_ensemble/pcg_formula.py` | `families/perfect_matching/` — moves essentially intact |
+| `pm_ensemble/pm_core.py` (closed forms) | `families/perfect_matching/` — after the Schur–Weyl extraction above |
+| `strong_pcg/{chain,lumped,fasth,fastchains}.py` | `families/perfect_matching/` — symmetry-exploiting family code per brief §6 |
+| `strong_pcg/koenigs.py` mean map `F(v) = (v^2+q^2)/(q^2+1)` | `families/perfect_matching/` — the one family-specific input to the shared Koenigs toolkit |
+| `strong_pcg/reduced_notions.py`, `asymptotics.py`, `ablation.py`, `production.py`, `figures*.py` | `families/perfect_matching/` — **all HOT, re-survey first** |
+| `pcg_notes.tex`, `pcg_formula.tex`, `derivation.md`, `findings.md`, `pcg_measurable_2026-08-28.tex`, `pcg_asymptotics_2026-08-29.md` | `families/perfect_matching/` — its theory/assumptions/algebra doc, collated (they are six overlapping documents, not six sections) |
+| `tests/test_log_matmul.py`, `test_reduced_notions.py` | `families/perfect_matching/` — family tests leave the shared tree (§6.9) |
+| `fable_review/` general machinery (`sdpi_const`, `sdpi`, `cycle_family`, `exp15d`, `verify_props`) | **UNCLEAR** — the SDPI/hypercontractivity results are stated for this ensemble but the harnesses are ensemble-agnostic. Needs a judgement call at port time. |
+
+### Into `families/graphs/*` — but note the caveat
+
+`complete_graph_t2.py` → `families/graphs/complete/`;
+`bipartite_t2.py` → `families/graphs/star/` (it serves the star as `K(1,n-1)`);
+`test_complete_chain.py` → `families/graphs/complete/`;
+`ideas/free_fermion_determinant_formulas.md` → `families/graphs/path/`;
+`ideas/complete_max_over_labels_proofs.md` (PCG-free content) → `families/graphs/complete/`.
+
+**Caveat, and it is why I previously marked these `UNCLEAR`:** these folders now
+exist, so these files technically have destinations — but none of these families
+is in scope, and porting into an empty folder is how a repo acquires unmaintained
+code. Recommend these stay *inventoried and not ported* until their family is
+actually activated. The destination is settled; the timing should not be.
+
+One genuine surprise: **`bipartite_t2.py` is the star's real implementation.**
+`families/graphs/star/` and `families/graphs/complete/` are siblings in our
+taxonomy, but in their code the star is a *degenerate case of complete
+bipartite*, which our taxonomy has no folder for. Flagged for the Planner.
+
+### Deliberately not ported
+
+`curves.py`, `legacy_canonicalizers.py`, `mps_t2.py` + `test_mps_t2.py`,
+`get_data.py`, `make_plots.py`, root `__init__.py`,
+`ideas/pcg_irrep_block_routes.md`, `ideas/mps_shared_background.md`,
+`fable_review/exp5*`, `exp11`, `exp15b/c`, `cycle_angles`, `cycle_spectrum`,
+`.cache/`, and `WORKING_NOTES.md` / `TODO.md` as documents.
+
+### Architectures found outside the closed list — a finding, not a folder
+
+Per the Manager's instruction, reporting rather than adding. The source repo has
+working code for architectures our taxonomy does not name:
+
+- **`PB` (permuted brickwork) and `PBFE`** — `tools/fast_architectures.py`,
+  `KINDS = ('PCG','PB')`, plus `data/fast_arch_mc/` Monte Carlo stores. These are
+  the closest relatives of `perfect_matching` in the repo and they matter
+  theoretically: unlike plain brickwork they **correlate their layers**, which
+  breaks the collapse of the 16 orientation words onto two sectors. Their
+  `derivation.md` assumption A2 (layers i.i.d., so depth `T` is `K^T`) is
+  explicitly flagged **false for PB**. So PB is the counterexample that shows
+  which of our shared assumptions are load-bearing — valuable even if we never
+  study it.
+- **Fixed graphs beyond our four**: lollipop, hourglass, bridge, tree,
+  Ramanujan (`tools/graphs.py`), plus circulants, complete multipartite and
+  random regular sweeps (`scan_families.py`), and general `K(a,b)`.
+- **Whole-graph census work** — `graph_census.py`, `search_graphs.py`,
+  `run_full_search.py`, and 47 MB of `data/graph_connections/`. This is a
+  *search over architectures*, an activity our taxonomy has no place for at all.
+
+None of this needs a folder. The PB/PBFE point is the one I would not let drop.
+
+---
+
+### The same thing in one paragraph
 
 **Take:** `tools/sector_kernels.py` as the spine of the shared layer; the
 eight-notions framework and its three propositions as shared theory; the small-n
@@ -493,6 +632,26 @@ is wrong.
 
 **Our rule:** a shared prefix must mean a shared concept. Name folders for
 content, never for provenance or for the agent that produced them.
+
+**Checked and clear: no synonym drift inside the source repo.** The Manager
+asked whether that repo treats `linear`/`path` or `circle`/`cycle` as different
+objects, or duplicates logic across them. It does not — `tools/graphs.py:171-177`
+and `tools/eight_notions.py:109-120` both use `linear` and `circle` exclusively,
+with no `path`/`cycle` spelling anywhere. **The alias hazard is entirely at our
+import boundary, not inside their code**, which makes it a translation problem
+rather than a reconciliation one. Cheaper than feared, and worth stating so
+nobody goes looking for a merge that isn't needed.
+
+The real version of "two names for one thing" in that repo is one level up, in
+**routes rather than names**: the complete graph is reachable both through the
+dedicated `complete_graph_t2.py` stencil and through the generic
+`single_edge_layers(complete_graph(n))`, and the star through both
+`bipartite_t2.py` as `K(1,n-1)` and the generic route, with
+`figure_common._route` hard-coding which one a figure gets. This is deliberate
+and documented — multiple correct implementations gated against each other is a
+genuine strength — but it means **"which route did this number come from" is a
+question their repo can always be asked, and ours should answer by construction.**
+Record the route alongside the result.
 
 ### 6.3 Copy-paste where a shared definition belongs
 
@@ -679,11 +838,14 @@ Kept explicitly, per the `UNCLEAR` discipline.
    `pm_ensemble/strong_designs_code/`. Stale pointer, later authorship, or two
    different documents — unresolved. Low stakes: §1.2–1.4 supply the same
    identities in checked-in-code form.
-2. **Where the non-PCG solvers go.** `complete_graph_t2.py`, `bipartite_t2.py`,
-   `test_complete_chain.py`, `ideas/complete_max_over_labels_proofs.md`,
-   `ideas/free_fermion_determinant_formulas.md` are correct, valuable, and about
-   families that are not PCG and not currently in scope. Our layout has no slot
-   for "a family we are not studying yet".
+2. **~~Where the non-PCG solvers go.~~ Resolved by the taxonomy** — see §5.
+   `complete_graph_t2.py`, `bipartite_t2.py` etc. now have destinations under
+   `families/graphs/*`. What remains open is *when*, not *where*: porting into a
+   folder for a family nobody is studying is how a repo acquires unmaintained
+   code. Recommend inventoried-not-ported until the family is activated. The one
+   genuine structural unknown left is that **the star is implemented as a
+   degenerate complete bipartite graph** `K(1,n-1)`, and the taxonomy has no
+   `bipartite` folder.
 3. **Whether `fast_filter.py`'s no-false-negative guarantee transfers.** The
    code is generic; the calibration is on 8-node connected graphs.
 4. **Whether percolation/connectivity is in our scope at all.** 47 MB of
@@ -742,6 +904,56 @@ Flagged for the Manager, not decided here.
    this survey. Everything else has settled. The hot region is also the most
    relevant region, so A2 should wait for it specifically — and §2.4's table is
    the thing to re-check first.
+
+---
+
+## 9. `perfect_matching` vs `graphs/complete` — the taxonomy question, settled
+
+The user has since settled this directly: **PM and PCG are synonyms for the
+perfect-matching ensemble, and `perfect_matching/` is a sibling of
+`graphs/complete/`, not nested in it.** The evidence below was gathered
+independently and **corroborates that ruling**, so this section is kept as the
+supporting detail rather than as an open question — in particular it supplies
+*why* they are siblings, which is the part that has to survive into `PATTERN.md`.
+
+**The acronym is never expanded anywhere in that repo.** Searched every `.py`,
+`.md` and `.tex`. `PCG`, `PB` and `PBFE` are used as bare labels throughout —
+`KINDS = ('PCG', 'PB')` in `tools/fast_architectures.py:75`, with `PBFE`
+excluded there for a stated technical reason. **Recommendation: do not adopt the
+acronym.** It is undefined even at its source, and it actively invites the wrong
+guess ("perfect matching on the complete graph"), which is the reading the user
+has ruled out. `perfect_matching` is clearer and already canonical.
+
+**Why they are siblings rather than nested.** The definitive statement is
+`tools/eight_notions.py:86`:
+
+> PCG: one layer is a uniformly random perfect matching of all n sites
+
+with `assert n % 2 == 0`. So a PCG layer applies **n/2 disjoint gates
+simultaneously**, the pairing drawn uniformly from all `(n-1)!!` perfect
+matchings. Whereas the graph routes — including `complete` — define one depth
+step as the **average over the edges** of the pair map, i.e. an edge-averaged
+single-gate map, not a simultaneous disjoint layer.
+
+Same underlying all-to-all vertex set; **different transfer operators**, and the
+repo treats them as such throughout: `complete_graph_t2.py` builds `K_N` as a
+seven-point stencil / birth-death weight chain, while `fast_architectures.py`
+builds the PCG Hamming-weight chain separately, and `pm_ensemble/checks.py`
+validates `pm_core` against `fast_architectures.pcg_chain` — never against
+`complete_graph_t2`. Mele/Parella-Dilmé independently name it "the
+perfect-matching ensemble, whose layers pair the qubits uniformly at random".
+
+So `perfect_matching/` and `graphs/complete/` are genuine **siblings**: the
+complete graph is the *connectivity* both share, and what distinguishes them is
+the *layer structure* — simultaneous disjoint matching vs edge-averaged single
+gate. The current taxonomy needs no correction.
+
+One caveat worth carrying into `PATTERN.md`: since connectivity and layer
+structure are independent axes, a taxonomy that folds them into one tree will
+keep producing this question. `families/brickwork/{open,periodic}_boundary/`
+splits on boundary condition, `families/graphs/*` splits on connectivity, and
+`perfect_matching` splits on layer structure — three different axes at the same
+level. That is workable now and worth revisiting before the second family lands.
 
 ---
 

@@ -128,3 +128,42 @@ not catch the explanation, which lives in a module docstring and a findings
 subsection. A file-level survey sees that a distinction exists without seeing
 what it means. Not a failure of A1 — a limit of surveys, worth remembering when
 scoping the next one.
+
+# Correctness audit queue — Adam Auditor
+
+Priority order. There is no Implementer code yet, so the first passes are over
+theory and imported material. Work down; report between items rather than
+saving everything to the end.
+
+## C1 — The two "plausibly wrong" failure modes — TODO
+Highest priority because they are a *class*, not two incidents: lumped-route
+multiplicity errors, and the symmetrised gauge returning noise in the tails past
+N~200. Both produce reasonable-looking wrong numbers. Write the general shape
+into your notes, and say what a cheap standing check for each would look like —
+something the harness can run, not something a reviewer must remember.
+
+## C2 — Audit what was derived here, not inherited — TODO
+The least-verified material in the repo is the newest, and it was checked by its
+own author:
+- `lem:chi2` (Theo) — verified only on a toy chain he wrote himself.
+- `lem:palindrome` (Theo) — derived here; no source states it.
+- The A0/A1/A1'' split (Anna) — her reading; no source states it. Theo endorsed
+  it, but endorsement by one teammate is not independent verification.
+Check each independently. Disagreeing is a valid and useful outcome.
+
+## C3 — Cross-document consistency of `theory/` — TODO
+Three agents have now found errors in each other's work here, including a
+document that contradicted itself across two sections. Check that
+`convergence_notions.tex`, `convergence_reductions.tex`, `numerics.tex` and
+`families/perfect_matching/theory.tex` agree with each other — especially
+notation, normalisation conventions, and any claim appearing in two places.
+
+## C4 — The reduction/assumption citation rule — TODO
+Verify it actually holds: every reduction in `convergence_reductions.tex` §2
+cites a licensing assumption by label, or says "unconditional" explicitly. This
+is the rule the project leans on hardest; it is worth confirming it wasn't
+applied loosely.
+
+## C5 — The port (A2b), once Anna lands it — BLOCKED
+Review ported code against the theory it claims to implement. Derivation-to-code
+mismatch is your stated speciality and the port is where it will appear.

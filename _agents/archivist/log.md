@@ -641,3 +641,111 @@ chain that reads as never converging. Upstream drops everything within `tol` of
   general. It is right for every caller we have (depth curves need every
   intermediate), and wrong for a caller that wants only a large-`T` endpoint.
   No such caller exists yet.
+
+## Mid-task course correction from the Manager: audit F3 + two more
+
+Arrived after `registry.py` had landed and before the report. Three items.
+
+### F3 — the layer rule. Fixed in shared code, not just in the registry.
+
+Adam's finding: `apply_row_transfer` implements `edge_averaged` only, while
+`registry.py` declares three rules. What I did, in order:
+
+1. `shared/kernels.py` gained **`apply_layer(S, gatesets, q, sector, probs)`**
+   — a MIXTURE of gate sets, each gate set a PRODUCT over disjoint edges. That
+   is the general form and it expresses all three rules. Adam's own suggested
+   shape; I took it over the alternative (rename the argument) because the
+   general applier is ~30 lines and the alternative leaves two of three rules
+   unimplemented.
+2. `apply_row_transfer` is now a thin wrapper that **raises on a matching**:
+   more than one edge, pairwise disjoint. `[(0,1),(2,3)]` is a plausible
+   argument for either reading and the wrong reading is silent, so the
+   ambiguous case is refused and the caller says which it means. A single edge
+   still passes — the n=2 exact-2-design oracle depends on that.
+3. `registry.py` gained `LAYER_RULE_APPLIERS` (rule -> applier, `None` for
+   `alternating_disjoint`), `applier_for(rule)` which **raises rather than
+   falling back**, and a required `LAYER_RULE` attribute on every family module
+   which `load()` checks **against the cell's own coordinate**. So a family
+   cannot silently receive the wrong rule, and the module and the grid cannot
+   disagree.
+
+**Adam's numbers reproduce exactly.** PM additive error at n=4, q=2, from
+`apply_layer` over the three matchings of K4:
+
+| T | same-sign | mixed |
+|---|---|---|
+| 2 | 3.603712e-01 | 8.103529e-01 |
+| 4 | 1.076949e-01 | 2.421695e-01 |
+| 6 | 3.218404e-02 | 7.237100e-02 |
+
+All seven digits, both sectors, against numbers he computed with an independent
+implementation before `apply_layer` existed. `||dK||_max` reproduces as 0.81
+(same) and 0.40 (mixed). Pinned in `tests/test_layer_rules.py`, including the
+negative test that the WRONG operator passes every structural oracle (stochastic
+to 1e-12, non-negative, same Haar limit to 1e-9 at depth 200).
+
+**One correction to Adam's write-up.** He wrote "including, presumably,
+`assert_reversible` — the one you added". It was not fooled: `assert_reversible`
+takes `(q, sector, parity)` and checks detailed balance on the **one-edge**
+kernel. It never sees a layer. The true statement is worse than his: **no oracle
+existed at the layer level at all**, which is why nothing fired. That gap is
+what `apply_layer`'s disjointness check and the matching guard now close.
+
+### The witness ensemble — ported
+
+`tests/witness.py` + `tests/test_witness.py`, from upstream
+`strong_designs_code/verify_identities.py`.
+
+Placement decision, and it is a real one: **`tests/`, not `families/`, and not
+in the registry.** It is not an architecture. Putting a counterexample in the
+registry would make every "sweep over all families" quietly include a thing
+designed to violate the identities the sweep assumes. `CONVENTIONS.md` §6 tier 3
+puts it under testing, so that is where it went.
+
+The payoff is larger than the counterexample itself, because the file reaches
+the moment channel by a route with **no Weingarten calculus in it** — the twirls
+are rebuilt from invariant theory. So it can check `shared/kernels.py` rather
+than merely agree with it:
+
+- **`haar_kernel` is now independently confirmed at n=2, both sectors, to
+  1e-16.** Including the two things that have been wrong three times between
+  them: the mixed all-ones row being `delta` and not the stationary measure, and
+  the same-sign sector having one reference per parity block rather than one
+  overall. This is the first genuinely independent check of the Haar reference
+  in this repo.
+- the diagonal collapse **holds** same-sign at T=1,2,3 and **fails** mixed at
+  odd T (pair/diagonal > 4x), and **happens to hold at even T** — that last one
+  pinned too, because checking only at even depth is how the counterexample
+  becomes invisible.
+- `shared/notions.py` reads the off-diagonal maximum on it. That is the negative
+  test for the decision that `relative_*` maximises over pairs.
+
+Cost: 30 tests, 1.9 s. Upstream ran 60 random entangled inputs per (sector,
+depth) in a standalone script; I measured the cost (256x256 eigendecomposition,
+not the 4096x4096 I first wrote in the docstring) and kept 20 in the default
+suite rather than hiding it behind the `slow` marker. A job that fits the cap
+should not be marked slow.
+
+### Adam's Class-2 gauge check — half unblocked
+
+`shared/numerics.py` gained **`symmetrise_reversible(K)`** = `sqrt(K_ij K_ji)`,
+which is item 5 of my own docstring sweep and the constructive counterpart to
+the conditioning story in `theory/numerics.tex`. It builds the symmetrised gauge
+**without ever forming `pi`** — the point being that `pi` spans `e^{-177}` at
+n=128, so `sqrt(pi_i/pi_j)` multiplies each entry's absolute error by up to
+1e38, while a geometric mean of two probabilities cannot blow up. Verified on a
+real PM layer at n=4: spectrum agrees with `eig` on the raw kernel to 9e-16 in
+both sectors. It **checks reversibility** rather than assuming it, because the
+geometric mean of a one-way transition is still symmetric and is then similar to
+nothing.
+
+Also added `assert_reconstructed_row` — Adam's proposed positive companion,
+checks (1) and (2). **Marked unvalidated in its own docstring**, because the
+object the noise happens on (a lumped size chain reaching n ~ 200) still does
+not exist here. His check (3) is deliberately absent: it needs the lumped
+multiplicities, which are family data.
+
+**So Adam is half unblocked and should know which half.** The shared numerics
+are there; the chain is not, and it is family code — upstream `fastchains.py`,
+still to be ported. Nothing in `shared/` will produce the noise this check is
+for.

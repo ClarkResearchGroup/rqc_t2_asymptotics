@@ -166,3 +166,80 @@ to an unrelated project and can move under us. Recommendation sent to the
 Manager: a dedicated `rqc-t2` conda env pinned by an `environment.yml` at the
 repo root, plus the interpreter path recorded in `CONVENTIONS.md`. Table of all
 eight interpreters measured is in `log.md` A2e.
+
+## Tasks A2f (+T7) and A2b stage 2 — done 2026-08-29 ~18:00
+
+Landed: `environment.yml`; `shared/numerics.py`, `shared/notions.py`,
+`shared/registry.py`; `apply_layer` in `shared/kernels.py`; `tests/witness.py`
+and four test files. Rewrote the `lam_*` subsection of
+`families/perfect_matching/theory.tex`. Suite: 124 tests, 19.6 s.
+Raw record in `log.md`; this is only what a future spawn must not have to
+re-derive.
+
+### Things a future spawn of me must know
+
+**Two upstream files disagreeing is normal; check which one is a TEST.** The
+`H > 0` support mask is in production code (`eight_notions.row_functionals`);
+the fact that it manufactures a spurious `eps_r = 1.078` is in a test file three
+directories away. The test was right. Generalising the newest-wins rule: **a
+test that records a failure outranks the code that still has it.** This is now
+the fourth time a load-bearing correction was found somewhere other than the
+document that states the claim.
+
+**Adam's numbers reproduced to seven digits.** PM additive error at n=4 from my
+`apply_layer` matched his independent implementation exactly, both sectors,
+three depths. When another agent publishes numbers, reproducing them is cheap
+and is the strongest cross-check available in this project — take it every time.
+
+**`shared/notions.py` deliberately cannot build a kernel.** It takes `K` and
+`H`. That is the surgery: upstream's entry points take `(n, q, layers, depths)`
+and construct kernels internally, which is *how* a six-family menu ended up in
+the module defining what a notion is. Consequence to expect: notions is not
+runnable end-to-end until `solvers.py` exists, and a test needs its own kernel
+builder (mine is in `tests/test_notions.py:dense_kernel`, to move to
+`solvers.py` when that lands). If someone proposes "just let notions take a
+family", that is the contamination coming back.
+
+**The `b -> ~b` label tie is NOT generic — measured, not assumed.** Upstream
+states it flatly for PCG. At n=4 with the *edge-averaged* complete-graph layer
+the same-sign argmax is unique (tie count 1); the mixed sector does tie (4).
+So the tie needs a **site-covering** layer, consistent with the A1 finding that
+it comes from the rank collapse `F K_M = K_M` and is not time-reversal
+symmetry. Do not write a shared test that assumes it.
+
+**Nothing in `shared/` has ever produced the ill-conditioning the gauge story is
+about.** `symmetrise_reversible` and `assert_reconstructed_row` are in
+`numerics.py`, but the object that goes bad at `N ~ 200` is the PM lumped size
+chain, which is family code and is still unported (upstream `fastchains.py`).
+Any promise of the form "we can check the gauge story" is blocked on that port.
+This is the *second* task blocked on the same missing chain (the first was
+verifying `a2`).
+
+**`registry.ACTIVE` is empty and that is correct.** No family folder has a
+Python module. Activating `perfect_matching` needs
+`families/perfect_matching/ensemble.py` with `LAYER_RULE`, `layers(n)` and
+`routes()` — ~30 lines. I did not write it: it is family code and I1 is the
+Implementer's. Surfaced to the Manager as a decision, not taken.
+
+**A family must declare `LAYER_RULE` and `load()` checks it against the grid.**
+This is audit F3's registry half. There is no default, because receiving the
+wrong layer rule is numerically silent — same graph, same edges, different rule,
+`||dK||_max = 0.81` and a different decay rate, with every structural oracle
+passing. The three-rule axis of `families/README.md` is doing real work and now
+has teeth.
+
+**The counterexample ensemble is in `tests/`, not `families/`.** It is not an
+architecture and must never enter the registry, or every "sweep over all
+families" silently includes a thing designed to violate the identities the sweep
+assumes. It is also the only route here to the moment channel that has no
+Weingarten calculus in it, which is what lets it *check* `haar_kernel` instead
+of agreeing with it. **Do not let anyone make it import `shared.kernels`** — the
+cross-check becomes a tautology the moment they do.
+
+### Open, surfaced to the Manager rather than decided
+- `families/README.md`'s alias table does not yet list `brickwork_open` /
+  `brickwork_periodic`, which `registry.py` now requires. One row; Manager owns
+  that file.
+- Whether `families/perfect_matching/ensemble.py` is mine or the Implementer's.
+- `CONVENTIONS.md` §3's family-interface table does not list `LAYER_RULE`,
+  which `registry.load` now requires. Same one-row question, Planner's file.

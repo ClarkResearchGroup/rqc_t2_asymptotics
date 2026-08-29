@@ -13,7 +13,8 @@ picking a folder silently.
 | File | Covers | Status |
 |---|---|---|
 | `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written |
-| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2, 4 written (T1); §3 audit by A2a; §5 open |
+| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open |
+| `numerics.tex` | how to evaluate those forms without the floating point lying to you | written (T8); migrated out of `convergence_reductions.tex` §4 |
 | `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | written (A2a) |
 | `mele_strong_summary.md` | finding aid for Mele et al. — third-party, summary only, never copied | written (A2a) |
 | `eight_notions_plan_summary.md` | finding aid for the upstream eight-notions plan; most of its content is already imported above | written (A2a); **source is not in `sources/` and is volatile — see its Handling section** |
@@ -23,6 +24,44 @@ Large reference papers live in `sources/` with a short summary one level up. The
 summary is what gets read and cited; the full text is for when the summary
 points at a specific result. Nobody should have to read a 100-page paper mostly
 about other things to work here.
+
+## Which of the three documents does a new fact go in?
+
+The split is only worth having if the next person can place a fact without
+asking. Three questions, in order — the first that answers yes wins:
+
+1. **Does it say what a quantity *is*, or how two quantities relate?**
+   → `convergence_notions.tex`. Definitions and relations, nothing else.
+2. **Does it say what we evaluate *instead of* a definition, and under what
+   hypothesis?** → `convergence_reductions.tex`. Every entry there names the
+   assumption licensing it, by label.
+3. **Would it still be true for a completely different Markov kernel with the
+   same structure?** → `numerics.tex`. Gauges, conditioning, floors,
+   cancellation, overflow, and conventions whose violation produces a plausible
+   wrong number rather than an error.
+
+Anything true of only one circuit family goes to `families/<f>/theory.tex`
+regardless of which box it would otherwise fall in — that test comes first.
+
+The boundary between 2 and 3 in one line: **reductions says *what* we compute
+and *why that is allowed*; numerics says *how* to compute it and *when the
+arithmetic stops being trustworthy*.** A conditioning ceiling is numerics; the
+assumption that licenses the symmetrisation in the first place (A6) is
+reductions.
+
+### Why `numerics.tex` restates instead of citing
+
+It is the one document here that deliberately breaks the house "cite, don't
+restate" rule, and it does so for the same reason `PATTERN.md` does: its reader
+is about to write or debug code, and a three-document tour to find out why
+`eigh` is the wrong call at `n = 400` is how the information fails to arrive.
+Where it restates, it names the normative source, so a drift is resolvable.
+
+**It exists because burying this material already failed once.** The two-gauge
+explanation lived only in a module docstring, got summarised wrongly at one
+remove, and the wrong summary was the thing that travelled. Material about how
+to compute needs a home of its own or it decays as a footnote in a document
+about something else.
 
 ## Why notions and reductions are two files
 

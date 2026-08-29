@@ -1,0 +1,427 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+
+%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
+%% so fragments can be \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\vectorize}{\operatorname{vec}}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+
+\title{The Two Approximations:\\ Dominant Eigenvector, Dominant Label}
+\author{RQC 2nd-Moment Convergence-Rate Project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+What the dominant-eigenvector and dominant-label approximations \emph{are},
+what error each incurs, how they compose, and why one of them is a shared method
+while the other is a family theorem. Written for someone about to implement, so
+it restates what it needs rather than sending the reader elsewhere; the
+normative sources are named where it does.
+
+The headline, stated once here because it governs everything below:
+\textbf{both approximations err in the same direction. Both under-report the
+error, and under-reporting is the direction that certifies a design that has not
+been certified.}
+\end{abstract}
+
+%% =====================================================================
+%% SCOPE. This document is about the two APPROXIMATIONS -- objects that
+%% are not equal to what they approximate. It is deliberately separate
+%% from convergence_reductions.tex, which is about REDUCTIONS: rearranged
+%% forms that ARE equal (or bound, with the direction recorded) under a
+%% stated hypothesis.
+%%
+%% The distinction is worth keeping: a reduction with its assumption
+%% discharged is exact and needs no error term. An approximation is never
+%% exact and always needs one. Filing an approximation among the
+%% reductions is how it acquires the appearance of exactness.
+%%
+%% Section 6 (the other notions) is written FOR PERCY, to be turned into
+%% phase lists. It is deliberately schematic where Sections 2-5 are not.
+%% =====================================================================
+
+\section{Setup, and the one equation everything comes from}
+
+The weak relative error, after the reductions of
+\texttt{convergence\_reductions.tex} \S2 have been applied (the diagonal
+collapse, licensed by \textbf{A1$''$}; the depth-as-power form, licensed by
+\textbf{A2}), is an exact spectral sum. Writing $s$ for circuit size,
+$\lambda_1>\lambda_2\ge\cdots$ for the non-unit eigenvalues of the vectorized
+moment operator, $P_i$ for the eigenspace projectors and $\rho_{\vec a}$ for the
+product state of label $\vec a$:
+\begin{equation}\label{eq:master}
+\mathcal M(s)\;=\;\max_{\vec a}\ \sum_{i\ge1} c_i(\vec a)\,\lambda_i^{\,s},
+\qquad
+c_i(\vec a)=\frac{\|P_i\vectorize(\rho_{\vec a})\|^2}{\|P_0\vectorize(\rho_{\vec a})\|^2}\;\ge\;0 .
+\end{equation}
+This is \texttt{convergence\_notions.tex} \eqref{eq:master}'s counterpart there
+(\texttt{eq:eigendecomp}); it is \emph{exact}, not an approximation. Everything
+in this document is about the two ways it is made cheap.
+
+\paragraph{Two facts about \eqref{eq:master} that the rest depends on.}
+\begin{itemize}
+  \item \textbf{The $c_i$ are non-negative}, being ratios of squared norms.
+        Unconditional.
+  \item \textbf{The $\lambda_i$ are non-negative under A1$''$} (PSD
+        vectorization) and not otherwise. This matters more than it looks:
+        every ``it is a lower bound'' claim below rests on it, because with a
+        negative $\lambda_i$ the discarded terms alternate in sign and a
+        truncation bounds nothing.
+\end{itemize}
+
+\paragraph{The two approximations, as operations on \eqref{eq:master}.}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & what it does to \eqref{eq:master} & kind of operation \\
+\midrule
+dominant eigenvector (DEV) & truncates $\sum_{i\ge1}$ to $i=1$ & \textbf{truncation} \\
+dominant label (DL)        & replaces $\max_{\vec a}$ by one $\vec a^*$ & \textbf{optimisation} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent That one is a truncation and the other an optimisation is the whole
+explanation of why they behave so differently, and \S5 is about that.
+
+\section{The dominant-eigenvector approximation}
+
+\begin{definition}[DEV]
+Replace \eqref{eq:master} by its leading term:
+$\widehat{\mathcal M}_{\rm DEV}(s)=\max_{\vec a}c_1(\vec a)\lambda_1^{\,s}$.
+The surviving family-specific content is the \textbf{amplitude}
+$c_1(\vec a)$ --- the squared norm of label $\vec a$'s projection onto the
+dominant eigenspace, normalised by its projection onto the fixed space.
+\end{definition}
+
+\paragraph{Direction and error, exactly.} Under \textbf{A1$''$} the discarded
+terms are non-negative, so
+\begin{equation}\label{eq:devbound}
+\widehat{\mathcal M}_{\rm DEV}(s)\;\le\;\mathcal M(s)
+\;\le\;\widehat{\mathcal M}_{\rm DEV}(s)\cdot\big(1+R(s)\big),
+\qquad
+R(s)\;\le\;R_0\Big(\frac{\lambda_2}{\lambda_1}\Big)^{\!s},
+\end{equation}
+with $R_0=\max_{\vec a}\sum_{i\ge2}c_i(\vec a)/c_1(\vec a)$.
+\textbf{So DEV is a lower bound whose relative deficit decays geometrically at
+rate $\lambda_2/\lambda_1$}, which is the \emph{second} gap, not the first.
+
+\paragraph{The handover depth, and why it is not small.}
+\eqref{eq:devbound} is below a tolerance $\eta$ once
+\begin{equation}\label{eq:handover}
+s\;\gtrsim\;\frac{\ln(R_0/\eta)}{\ln(\lambda_1/\lambda_2)} .
+\end{equation}
+$R_0$ is \emph{large} in practice --- this is the content of the observation
+that the error curve has a pronounced ``elbow'', a rapid early drop before the
+asymptotic decay sets in. Geometrically, most of the optimal label's norm sits
+in eigenspaces with eigenvalues far below $\lambda_1$, so a great deal decays
+away before the dominant mode is what remains. \textbf{Quote
+\eqref{eq:handover}, not ``DEV is valid at large depth''}: an unquantified
+``large'' is what lets a fit be taken inside the elbow.
+
+\paragraph{What is family-specific: exactly one object.} Nothing in the
+definition or in \eqref{eq:devbound} refers to a circuit family. A family enters
+only by supplying the operator. Where the family is exchangeable, the operator
+is summarised by a scalar \textbf{mean map} $F$, and then $c_1$ is available in
+closed form: the dominant eigenvector is the Koenigs (Schröder) linearizer of
+$F$ at its attracting fixed point, and every label reads \emph{one analytic
+function at a different point}. \textbf{The method --- mean map, linearizer,
+amplitude, readout --- is family-independent; the mean map is not.} That is the
+entire seam.
+
+\paragraph{Where the assumptions enter.}
+\textbf{A1$''$} for \eqref{eq:master} to have non-negative $\lambda_i$, hence for
+DEV to be a bound at all. \textbf{A2} for the depth curve to be
+$\sum_ic_i\lambda_i^{s}$ rather than a product of distinct layer kernels.
+\textbf{A3} throughout. \textbf{A6} only if $c_1$ is obtained by symmetrising ---
+and then the conditioning ceiling of \texttt{numerics.tex} \S2 applies, which is
+the practical reason large-$n$ amplitude work is done in the stochastic gauge or
+in closed form rather than by \texttt{eigh}.
+
+\section{The dominant-label approximation}
+
+\begin{definition}[DL]
+Replace $\max_{\vec a}$ in \eqref{eq:master} by evaluation at a single label
+$\vec a^*$.
+\end{definition}
+
+\paragraph{Direction, unconditionally.} Evaluating a maximum at one element of
+its domain is a \textbf{lower bound}, with no hypothesis at all, and it is exact
+precisely when $\vec a^*$ attains the max. Unlike DEV there is no small
+parameter: \textbf{the error is either zero or unbounded}, and which one it is
+is a combinatorial fact about the specific amplitude function.
+
+\begin{remark}[two different claims are both called ``the dominant label'',
+and conflating them is the error this approximation actually produces]
+\label{rem:twodl}
+\begin{itemize}
+  \item \textbf{DL-curve:} $\vec a^*$ maximises the whole error curve at depth
+        $s$, i.e.\ $\vec a^*=\arg\max_{\vec a}\sum_ic_i(\vec a)\lambda_i^{s}$.
+        \textbf{This is depth-dependent.} The argmax genuinely moves and changes
+        identity at a crossover --- at depth $0$ the optimal label is all-ones,
+        and the collision label takes over only above a size-and-depth
+        threshold.
+  \item \textbf{DL-amp:} $\vec a^*$ maximises the \emph{amplitude},
+        $\vec a^*=\arg\max_{\vec a}c_1(\vec a)$. \textbf{This is
+        depth-independent} --- it is a statement about one eigenvector.
+\end{itemize}
+They agree asymptotically, because the $\lambda_1$ term eventually dominates,
+and they disagree at exactly the depths where anything interesting happens.
+\textbf{The closed forms in this project are built on DL-amp}; the early-pruning
+routes use DL-curve. A verified range established for one does not transfer to
+the other.
+\end{remark}
+
+\paragraph{Why it is a per-family theorem and not a method.} Locating
+$\arg\max$ over $2^n$ labels is an optimisation over an exponentially large set.
+There are two ways to settle one: enumerate, which is exponential and available
+only at small $n$; or prove something about the specific function $c_1(\cdot)$,
+which is a statement about that family's structure. \textbf{There is no third
+option, and in particular no family-independent method}, which is why DL is
+proved separately wherever it is proved at all --- and why each such proof
+carries a verified range and, usually, a known exception.
+
+\paragraph{What a shared layer can and cannot do.} It cannot supply DL. It
+\emph{can}, and should, supply the machinery around it: exhaustive argmax tables
+at the $n$ where enumeration is affordable, the handover depth above which a
+claim is asserted to hold, a record of each claim's proof status and verified
+range, and --- the part that earns its keep --- \textbf{a gate that fires when a
+family's DL claim is used outside its recorded range}. That is the shared/family
+boundary for this approximation: the shared layer checks, the family proves.
+
+\paragraph{Reporting.} Because DL is a lower bound of unknown tightness outside
+its verified range, a number produced by it there is a lower bound and must be
+labelled one. Two specific traps: argmax labels tie structurally in symmetric
+families, so report a tie count and not a bare \texttt{argmax}; and neither may
+be read below the numerical floor, where every label ties at roundoff
+(\texttt{numerics.tex} \S4).
+
+\section{How they compose}
+
+The playbook restricts to a label, then to an eigenvector, then takes an inner
+product. Two questions a procedure cannot answer: does the order matter, and
+what is the total error.
+
+\subsection{The order is forced, not conventional}
+
+The two operations do not commute.
+\begin{align*}
+\text{DL then DEV:}&\quad c_1(\vec a^*)\,\lambda_1^{\,s} \\
+\text{DEV then DL:}&\quad \big[\max_{\vec a}c_1(\vec a)\big]\,\lambda_1^{\,s}
+\end{align*}
+and since $\max_{\vec a}c_1(\vec a)\ge c_1(\vec a^*)$ always,
+\textbf{DEV-then-DL is the larger of the two}, hence --- both being lower bounds
+--- the better one. They coincide exactly when $\vec a^*$ is the amplitude
+argmax, i.e.\ when the DL claim in force is DL-amp.
+
+\begin{proposition}[the composition order]\label{prop:order}
+Apply DEV first and DL second, with the DL claim stated as DL-amp. Then the two
+approximations are independent: DEV's error is the geometric term
+\eqref{eq:devbound}, and DL's error is the amplitude ratio, with no cross term.
+Applying DL first requires a DL-curve claim, which is depth-dependent, so its
+verified range must cover every depth at which the result is read.
+\end{proposition}
+
+\noindent This is the precise version of ``the composition produces the right
+asymptotic form''. It is forced: DL-first is not wrong, but it needs a strictly
+stronger and more fragile input for a strictly worse bound.
+
+\subsection{The total error factorises}
+
+Writing $\widehat{\mathcal M}=c_1(\vec a^*)\lambda_1^{\,s}$ for the composed
+estimate, and using \eqref{eq:devbound} at the true argmax,
+\begin{equation}\label{eq:totalerr}
+1\;\le\;\frac{\mathcal M(s)}{\widehat{\mathcal M}(s)}
+\;\le\;
+\underbrace{\frac{\max_{\vec a}c_1(\vec a)}{c_1(\vec a^*)}}_{\text{DL deficit}}
+\;\times\;
+\underbrace{\big(1+R_0(\lambda_2/\lambda_1)^{s}\big)}_{\text{DEV deficit}} .
+\end{equation}
+\textbf{Multiplicative, not additive, and the two factors are separately
+diagnosable.} The DL factor is $1$ exactly when the DL-amp claim holds and is
+depth-independent; the DEV factor decays geometrically and is family-independent
+in form. So a discrepancy between a closed form and an exact computation can be
+attributed: if it shrinks geometrically in depth it is DEV, and if it is flat in
+depth it is DL --- or it is neither, and something else is wrong.
+
+\begin{remark}[what \eqref{eq:totalerr} does not cover]
+It bounds the error of the \emph{approximation scheme}, given exact
+$\lambda_1$ and exact $c_1$. A family that then substitutes a fitted or
+asymptotic $\lambda_1$, or a closed form for $c_1$ valid only as $n\to\infty$,
+incurs further error that this does not describe. Those are family-side and
+belong with the formula that introduces them. Do not quote
+\eqref{eq:totalerr} as the accuracy of a closed form.
+\end{remark}
+
+\section{Why one is separable and the other is not}
+
+Percy's structural finding --- DEV cleanly separable, DL a per-family theorem
+--- is an empirical observation about upstream code. \textbf{It has a real
+reason and is not an artifact of how the work developed.}
+
+\begin{quote}
+\textbf{DEV is a truncation of a spectral decomposition; DL is an optimisation
+over an exponentially large set. Truncation is defined for every operator and
+its error is controlled by a spectral ratio. Optimisation over $2^n$ elements
+has no general method and no general error term.}
+\end{quote}
+
+\noindent Three consequences that follow from that and not from observation:
+
+\begin{enumerate}
+  \item \textbf{The asymmetry is permanent.} No amount of shared engineering
+        will turn DL into a method, because the missing object is a proof about
+        a specific function, not an algorithm. A shared layer that promises to
+        supply DL is promising something that does not exist.
+  \item \textbf{The family-specific input to DEV is exactly one object}, and it
+        is one for a structural reason: everything downstream of the operator is
+        representation-independent. Where exchangeability collapses the operator
+        to a scalar mean map, that object is the mean map; where it does not,
+        the family supplies the operator itself and the rest still re-runs.
+  \item \textbf{Their error terms have different shapes, so they are separately
+        falsifiable} --- \eqref{eq:totalerr}, geometric versus flat. This is
+        what makes an ablation over the steps of the approximation informative
+        rather than merely suggestive.
+\end{enumerate}
+
+\paragraph{One honest qualification.} That DEV needs only \emph{one}
+family-specific object is a fact about the exchangeable case, where a scalar
+mean map exists. For a family with a weak automorphism group the ``one object''
+is the operator itself, which is a much larger input. The separability claim is
+therefore: \textbf{DEV's family-specific input is always a single well-defined
+object supplied at one seam, but the size of that object varies by family.} The
+seam is what is shared, not the cheapness.
+
+\section{The other notions, for phase-list purposes}
+\label{sec:othernotions}
+
+%% Written for Percy: enough per notion to produce a phase list of the same
+%% shape as weak relative error's, not a full treatment of each.
+
+For each remaining notion: does the label step exist, does the amplitude step
+exist, what replaces them, what is the readout. Notion numbering is
+\texttt{convergence\_notions.tex} \S2.2.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+notion & label step & amplitude step & readout \\
+\midrule
+\#1 anticoncentration    & \textbf{deleted} (fixed $\vec 0$) & yes, unchanged & $e^{D}-1$ \\
+\#2/\#2$'$ spectral gap  & \textbf{none} & \textbf{none} & $\lambda_1$ itself \\
+\#3 relative, weak       & DL & DEV & $e^{D}-1$ \\
+\#4 relative, strong     & \textbf{max over \emph{pairs}} & DEV & $e^{D}-1$ \\
+\#5/\#6 additive         & DL, \emph{different argmax} & DEV, at $2T$ & $\operatorname{erf}$ \\
+\#7/\#8 measurable       & \multicolumn{3}{l}{identical to \#5/\#6 --- no separate scheme exists} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{\#1 Anticoncentration --- \#3 with the label step deleted.}
+The label is fixed at $\vec 0$ by definition, so there is no optimisation and
+no DL claim to prove. The amplitude step is unchanged: it is $c_1(\vec
+0)\lambda_1^{s}$. \textbf{Strictly simpler than \#3, by exactly one step.} The
+deleted step is not free, though --- it reappears as the gap between \#1 and
+\#3, which is precisely the question of whether $\vec 0$ is the dominant label.
+So \#1 is a lower bound on \#3, unconditionally, and \textbf{the two are not
+independent notions but the same computation with and without DL}. A phase list
+for \#1 is a phase list for \#3 with the argmax phase removed and a
+depth-regime caveat added in its place.
+
+\paragraph{\#2, \#2$'$ Spectral gap --- no label step, no amplitude step.}
+Both steps are absent: there is no label, and the amplitude is exactly what this
+notion discards. The scheme is one eigenvalue plus warnings, and the warnings
+are the content:
+\begin{itemize}
+  \item Compute $\lambda_1$ \emph{within each parity block} and maximise over
+        blocks. The same-sign kernel has two stationary vectors, so the
+        second-largest eigenvalue of the unrestricted kernel is $1$, not the
+        gap.
+  \item \textbf{Do not infer the strong gap from the weak one.} The sectors
+        share a spectrum but have different unit-eigenvalue multiplicities, so
+        equal spectra do not give equal gaps. Compute both.
+  \item Converting a gap to any other notion costs $\sqrt{1/\pi_{\min}}\sim2^n$,
+        so a constant gap certifies only $T=O(n)$ against an $O(\log n)$ truth
+        (\texttt{convergence\_notions.tex} \S3.4). \textbf{This notion cannot be
+        used to produce another notion's number.}
+\end{itemize}
+\textbf{By far the simplest phase list, and the one most likely to be misused.}
+
+\paragraph{\#5--\#8 Additive and measurable --- same shape, two substitutions.}
+Not simpler than \#3 and not harder; the same two approximations with two
+changes.
+\begin{enumerate}
+  \item \textbf{``Restrict to one label'' becomes ``restrict to one row''.} The
+        object is a whole row and the functional an $\ell^1$ distance, not a
+        single ratio. The DL claim is a different claim about a different
+        function, and \textbf{its argmax is empirically a different label} ---
+        measured to differ from the relative-error argmax over most of the depth
+        range on every fixed graph tested. A DL claim proved for \#3 does not
+        transfer to \#5. This is the single most likely error in reusing a
+        phase list.
+  \item \textbf{The readout is $\operatorname{erf}$, at doubled depth.}
+        $\Err(T)=\operatorname{erf}\big(\tfrac12\sqrt{D(2T)/2}\big)$ against
+        $\varepsilon_r(t)=e^{D(t)}-1$, from the same $D(s)=A\lambda_*^{s}$. Same
+        decay rate; the whole separation between the notions is in the
+        amplitude. Getting the depth argument wrong changes the asymptotic form
+        (\texttt{numerics.tex} \S3).
+\end{enumerate}
+\#7 and \#8 need no scheme of their own: they equal \#5 and \#6 at $k=2$, and
+that equality is a $k=2$ accident that must be quoted with its caveat.
+
+\paragraph{\#4 Relative, strong --- the one that is not simpler.}
+\textbf{This is the interesting finding, and it goes the other way.} In the
+mixed sector the diagonal collapse fails, so the label step is not a max over
+$2^n$ labels but a max over $4^n$ \emph{pairs}. That breaks the scheme in a way
+the other notions do not:
+\begin{itemize}
+  \item There is no ``dominant pair'' theorem for any family, proved or
+        conjectured. DL has no analogue here, so the label step currently has no
+        approximation at all --- only exhaustive evaluation, which is why this
+        notion's reach is a memory wall at $n\approx12$.
+  \item DEV still applies to the depth dependence, so the amplitude step
+        survives unchanged. The scheme is therefore \emph{half} present:
+        amplitude yes, label no.
+\end{itemize}
+\textbf{Recommend scoping this separately} rather than writing it inside a
+phase list. The open question --- is there a dominant-pair statement, for any
+family? --- is a genuine research question, not an implementation detail, and
+whether \#4 is reachable beyond $n\approx12$ depends entirely on its answer.
+
+\paragraph{Summary for the phase lists.} The user's prior --- that most notions
+should be much simpler --- \textbf{holds for \#1 and \#2/\#2$'$}, which delete
+steps outright; \textbf{is neutral for \#5--\#8}, which are \#3's structure with
+a different DL claim and a different readout; and \textbf{fails for \#4}, which
+is strictly harder and is missing an approximation rather than having a simpler
+one.
+
+\section{Open}
+
+\begin{itemize}
+  \item \textbf{Is there a dominant-pair theorem for \#4, for any family?}
+        Open, and it decides whether the strong relative error is computable
+        past $n\approx12$.
+  \item \textbf{Is $R_0$ in \eqref{eq:devbound} boundable a priori?} It controls
+        the handover depth \eqref{eq:handover} and is currently observed rather
+        than bounded. A bound would turn DEV from an asymptotic method into one
+        with a certificate at finite depth.
+  \item \textbf{Does DL-amp imply DL-curve above a computable depth?} Believed
+        yes and used as though proved. The handover depth is the object to
+        bound, and it is not the same as \eqref{eq:handover}.
+\end{itemize}
+
+\end{document}

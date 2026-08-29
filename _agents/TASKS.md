@@ -218,3 +218,46 @@ at all; anticoncentration is one entry of the kernel.
 ## P4 — Turn T10 into instruction lists — BLOCKED on T10 — Percy Planner
 Once the theory for each notion exists, `PATTERN.md` gains a phase list per
 notion, the way weak relative error already has one.
+
+---
+
+# Session-limit interruption, 2026-08-29 ~16:00
+
+All three agents terminated early on an API session limit, mid-task. What
+landed is committed; what each was doing when it stopped:
+
+- **Theo** — T8 complete (`theory/numerics.tex`, 550 lines). Was starting T9;
+  `theory/approximations.tex` exists at 427 lines and is **unfinished**.
+- **Anna** — A2b stage 1 complete (`shared/kernels.py`, `tests/`). Stage 2 not
+  started: `shared/notions.py`, `shared/registry.py`, `shared/numerics.py`.
+- **Adam** — mid-C2, having just caught an error **in his own method** (below).
+
+## C2 note — Adam's self-caught error, worth keeping
+He reported his numbers disagreed with Theo's, then found the cause was his own:
+he used the **stationary measure** as the Haar reference, but the Haar limit is
+a **rank-2 projector** onto `span{I^⊗n, S^⊗n}`, not rank 1. He had not re-run
+when he was cut off, so **the C2 verdict on `lem:chi2` is unknown** — do not
+read his disagreement as a finding against Theo.
+
+This trap belongs in his notes: it is the same shape as the `haar_row` bug
+upstream (`sector_kernels` returning `pi_supp` where the truth is `delta_b`),
+and as the `> 0` support mask that manufactured a spurious `eps_r = 1.078`.
+Three instances now — **getting the Haar reference wrong is a recurring class,
+not an incident.**
+
+## A2c — docstring sweep: DONE, findings unpromoted
+`_agents/archivist/docstring-sweep-2026-08-29.md`. Five load-bearing facts exist
+nowhere in any `.md`/`.tex`. Two connect directly to live work:
+- the `sqrt(K_ij K_ji)` symmetrisation is the **constructive counterpart** to
+  `numerics.tex`'s gauge story — that says the symmetrised form is
+  ill-conditioned, this says how to build it anyway without touching `pi`;
+- it independently confirms T9a: "the mixed sector's dominant eigenvalue is
+  **doubly degenerate to 1e-14**."
+
+## A2e — Read `theory/claude/eigenstructure_notes_2026-08-29.md` — TODO — Anna
+User's flag: upstream moved while we were limited out, and this file has results
+Theo will want. Read it, summarise, route to Theo. Not a full re-survey.
+
+## T11 — Promote the five sweep findings into `theory/numerics.tex` — TODO — Theo
+Items 1-5 of the sweep. Item 5 in particular slots directly beside what he
+already wrote.

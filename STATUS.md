@@ -6,7 +6,7 @@ don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 
-**Last updated:** 2026-08-29, after scaffolding `theory/` and `families/`.
+**Last updated:** 2026-08-29, after all three agents hit the API session limit (resets 4:10pm ET). Work committed; resume by re-messaging them.
 
 *Resolved since last update: `PM` and `PCG` are synonyms for the
 perfect-matching ensemble, so `perfect_matching/` and `graphs/complete/` are
@@ -54,11 +54,11 @@ finds them. Contents are stubs; the structure is the deliverable.
 | Agent | State | Doing |
 |---|---|---|
 | Manfred Manager | alive | this session |
-| Anna Archivist | **running** | A2b — the code port, plus a docstring sweep |
+| Anna Archivist | **stopped** (session limit) | A2b stage 1 + A2c done; stage 2 pending |
 | Percy Planner | done (P1, P2) | next pass blocked on Theo's reductions §2 |
 | Iggy Implementer | not spawned | waits on structure + port |
-| Theo Theorist | **running** | T9/T10 — the approximation-scheme theory; brickwork deferred (off-family) |
-| Adam Auditor | **running** | C1–C4 — auditing theory and derived-here claims; C5 waits on the port |
+| Theo Theorist | **stopped** (session limit) | T8 done; `approximations.tex` unfinished at 427 lines |
+| Adam Auditor | **stopped** (session limit) | mid-C2; caught an error in his own method, hadn't re-run |
 | Sammy Speedster | not spawned | deferred until there's real code to review |
 
 Agents live only as long as this session. If the session ends, the roster is

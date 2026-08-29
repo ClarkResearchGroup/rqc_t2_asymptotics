@@ -132,8 +132,8 @@ label shortcut by default; a family opts in with a claim, and the call
 
 ### 0.5 Five conventions that silently produce wrong numbers
 
-None of these is conditional on any assumption. Every one has produced a wrong
-number in the source work.
+None of these is conditional on any assumption — except item 4, which says so
+explicitly. Every one has produced a wrong number in the source work.
 
 1. **Direction.** Rows carry probability; columns do not. The transfer acts on
    the right of a row vector: `R_{t+1} = R_t K`. A transposed applier
@@ -157,12 +157,43 @@ number in the source work.
    symmetry reduction is exactly what Phase 1.3 does to reach large `n`. A
    reduced-route number that merely looks reasonable has not been checked.
 
-4. **The moment operator is not symmetric in the permutation basis**, even
-   though it comes from a Hermitian operator, because that basis is
-   non-orthogonal. **So do not reach for Lanczos or a symmetric eigensolver on
-   it.** Work in the orthogonal Hadamard/domain-wall basis, or use a
-   general non-symmetric solver. This is a recorded trap and it has bitten
-   before.
+4. **The gauge is decided by conditioning, not by symmetry.** Two separate
+   facts get collapsed into one wrong rule of thumb here, so take them apart.
+
+   *True:* the moment operator is **not symmetric in the permutation basis**,
+   even though it comes from a Hermitian operator, because that basis is
+   non-orthogonal. *Does not follow:* "so never reach for a symmetric
+   eigensolver." That is a statement about **that basis**, not about solver
+   choice — and repeating it forbids, at small `n`, exactly the thing that is
+   fastest there.
+
+   Work in the Hadamard/domain-wall basis and you still choose between two
+   gauges: the **stochastic** one (`K` itself, acting on functions) and the
+   **symmetrised** one (`S = D^{1/2} K D^{-1/2}`, `D = diag(pi)`).
+   Reversibility makes `S` real symmetric, so `eigh` is valid there *and*
+   strictly faster — one diagonalisation yields every label at every depth,
+   and depth-halving yields `T` depths for `T/2` matvecs.
+
+   **What silently produces the wrong number is the conditioning, not the
+   validity.** `cond(D^{1/2}) = sqrt(pi_max/pi_min) = e^O(n)`, fixed entirely
+   by the sector's stationary measure with nothing about the architecture in
+   it — `3^(n/2)` at `q = 2`, both sectors. Past the ceiling this implies, a
+   dense solve in the symmetrised gauge **returns plausible noise in the tails
+   rather than erroring**, and the tails are exactly where label amplitudes
+   are read. Measured crossover for the perfect-matching shell chain:
+   `N ~ 200`.
+
+   **Do:** symmetrised gauge for small-`n` whole-family sweeps, and take the
+   factor of two; stochastic gauge for anything that must reach large `n` or
+   read a tail. **Measure** each family's crossover and assert it as a stated
+   `n` ceiling on any route that symmetrises — do not compute it from the
+   formula above, which is a worst-case bound over the whole spectrum and is
+   wildly pessimistic in practice. A remembered ceiling is not a gate.
+
+   **The one conditional item on this list:** symmetrising needs reversibility
+   (assumption `A6`). That holds for one layer of every architecture here, but
+   for a *product* of layers only when the layer word is a palindrome — so it
+   is unavailable for brickwork at even depth.
 
 5. **The mixed sector's all-ones row is not a row of the support measure.** The
    all-ones label is the identity Pauli, which the global twirl fixes, so its
@@ -375,9 +406,12 @@ unexplained residual — you will not be able to attribute the next one.
 §0.3, at the dominant label. Check that keeping only the dominant eigenspace
 reproduces Phase 1.
 
-**Use a non-symmetric solver, or change basis first** — §0.5 item 4. A
-symmetric eigensolver on the permutation-basis operator is a real bug, not a
-performance note.
+**Pick the gauge by conditioning, not by symmetry** — §0.5 item 4. Below the
+family's measured `n` ceiling, symmetrise and use `eigh`: it is valid, and it
+is strictly faster. Above the ceiling, stay in the stochastic gauge and use a
+general non-symmetric solver — the symmetrised solve will not error there, it
+will return plausible noise in the tails, which is precisely the part of the
+vector this step is about to read.
 
 **Done when:** the restriction reproduces the exact curve **at large depth**,
 by the residual criterion of 2.3.
@@ -532,6 +566,10 @@ has to walk twice.
   ranges, and refuted approaches.
 - `theory/convergence_notions.tex` — the definitions and the relations between
   notions, with proofs. Go here for *why*, not for *what*.
+- `theory/numerics.tex` — how to evaluate those forms without the floating
+  point lying to you. §2 is the two gauges and the full version of §0.5 item
+  4; the rest covers floors, cancellation, and the log-domain product. Go here
+  when a number is plausible but you cannot certify it.
 - `theory/convergence_reductions.tex` — what we evaluate instead of the
   definitions, and the assumption that licenses each. §3 is the assumption
   audit; the coverage table there says which assumptions hold for which family,

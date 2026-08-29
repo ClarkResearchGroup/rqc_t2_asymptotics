@@ -49,6 +49,7 @@ import numpy as np
 from shared import kernels as K_
 from shared import notions as NO
 
+from . import cap
 from . import dense, ensemble as E
 
 HERE = Path(__file__).resolve().parent
@@ -62,6 +63,14 @@ A1_LICENSED = True
 
 DEPTHS = tuple(range(1, 13))
 SIZES = (2, 4, 6, 8)
+
+
+def _dfact(k):
+    """ `k!!` for odd `k`; the number of perfect matchings of `K_(k+1)`. """
+    out = 1
+    for i in range(k, 0, -2):
+        out *= i
+    return out
 
 
 def write(blob):
@@ -83,6 +92,17 @@ def stage_sweep(sizes=SIZES, depths=DEPTHS, q=2):
     rows, reach = [], {}
     for n in sizes:
         gs = E.layers(n)
+        # Predict BEFORE running (`PATTERN.md` Phase 0), and compare after.
+        # The cost model is the one the reach table is built on: one layer is
+        # a mixture over (n-1)!! matchings, each n/2 simultaneous edge
+        # applications on a 2^n x 2^n array, times depths times sectors.  It
+        # is the (n-1)!! that binds, not 2^n, and it is why one size step is
+        # 145x rather than 2x -- the exact shape of growth where an off-by-one
+        # in `sizes` turns a 30 s job into an hour.
+        # `C` is calibrated on the n=8 measurement, not fitted.
+        C = 1.7e-9
+        pred = C*_dfact(n - 1)*(n//2)*(4.0**n)*len(depths)*len(K_.SECTORS)
+        tok = cap.predict(f'all nine notions, n={n}', max(pred, 0.01), ns=n)
         t0 = time.time()
         Ks = {s: dense.kernel_at_depths(n, q, s, gs, depths)
               for s in K_.SECTORS}
@@ -104,11 +124,12 @@ def stage_sweep(sizes=SIZES, depths=DEPTHS, q=2):
                                  sector_collapse_licensed=False)
         withheld = sorted(set(NO.NOTIONS) - set(wv))
 
+        budget = cap.check(tok)
         cost = dict(cost_kernels=round(t1 - t0, 3),
                     cost_gap=round(t2 - t1, 3),
                     cost_notions=round(t3 - t2, 3))
         reach[n] = dict(cost, n=n, depths=len(depths),
-                        withheld_without_A1=withheld)
+                        withheld_without_A1=withheld, budget=budget)
         for T in depths:
             v = per_depth[T]
             for name in NO.NOTIONS:
@@ -168,4 +189,8 @@ STAGES = {'sweep': stage_sweep}
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:
         raise SystemExit(f'usage: all_notions.py <{"|".join(STAGES)}>')
+    # The 120s cap, enforced by the machine (`cap.py`).  There is no
+    # `timeout` binary on this machine, so the shell wrapper the rule
+    # implies does not exist and the cap has to be installed in-process.
+    cap.hard_cap()
     STAGES[sys.argv[1]]()

@@ -48,33 +48,24 @@ folder — it stays in the assumption audit trail as the standing counterexample
 
 ---
 
-## The one thing that matters right now
+## Definition of done for PCG, and what comes after
 
-**Breadth across notions before depth in any one.** The Implementer is producing
-exact curves for all nine convergence measures at small n, unoptimised, both
-sectors — then weak spectral gap, anticoncentration, weak relative, in that
-order.
+The user's completion criteria for this family:
 
-The reasoning: reach work is the expensive, family-specific part, and it had
-been spent entirely on one notion while eight others were touched only at Phase
-0 depths. Exact small-n curves are cheap and are what everything else reads off
-— which notions are interesting for PM, where they cross, which never needed
-optimising at all. Optimising a notion before knowing whether it matters is the
-expensive mistake available here.
+1. **The graph** — the ablation ladder as an actual plot. The *table* exists
+   (E0 exact through E5, n = 8 to 200, every increment shrinking in n). The plot
+   does not. matplotlib is in the environment now.
+2. **The writeup** — `families/perfect_matching/theory.tex`, the formula with
+   the assumptions used to reach it.
+3. **Sammy Speedster instantiated.**
 
-**The eventual deliverable is unchanged**: a rung-by-rung ablation plot — exact,
-then one approximation added at a time, each against the exact, so every
-approximation's cost is visible. It has still never been produced.
+**Then the next family is the linear graph** — our `graphs/path`. Note the alias:
+"linear" is upstream's name and ours is `path`; `families/README.md` carries the
+translation, and this is exactly the import boundary that table exists for.
 
-**The Planner's main job is now the ordering**, not documentation: map the
-logical relationships among the nine notions well enough to say what should be
-computed in what order, and why. The first three are the user's; the rest is
-open, and the dependency graph is what settles it. `lambda_2/lambda_1` is
-upstream of every notion's rank step; anticoncentration is one kernel entry
-coupled to weak relative; measurable equals additive at k=2 only. Those are
-edges in a graph nobody has drawn.
-
-Correctness auditing stays **paused by decision** — C15–C18 filed, not cancelled.
+**Deferred by the user:** a semistandard template for the writeup. Worth having
+before the second family's writeup rather than after, since the point of a
+template is comparability across families — but explicitly not now.
 
 ## Where things are
 

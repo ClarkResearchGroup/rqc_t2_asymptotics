@@ -35,6 +35,7 @@ import numpy as np
 
 from shared import kernels as K_
 
+from . import cap
 from . import dense, deviation as D, ensemble as E, lumped as LU
 from .phase1 import crossing_depth
 
@@ -451,4 +452,8 @@ STAGES = {'gate': stage_gate, 'teeth': stage_teeth, 'shell': stage_shell,
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:
         raise SystemExit(f'usage: phase13.py <{"|".join(STAGES)}>')
+    # The 120s cap, enforced by the machine (`cap.py`).  There is no
+    # `timeout` binary on this machine, so the shell wrapper the rule
+    # implies does not exist and the cap has to be installed in-process.
+    cap.hard_cap()
     STAGES[sys.argv[1]]()

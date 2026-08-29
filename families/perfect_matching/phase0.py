@@ -31,6 +31,7 @@ import numpy as np
 from shared import kernels as K_
 from shared import notions as NO
 
+from . import cap
 from . import dense, oracle
 from . import ensemble as E
 
@@ -362,4 +363,8 @@ STAGES = {'asserts': stage_asserts, 'kernels': stage_kernels,
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:
         raise SystemExit(f'usage: phase0.py <{"|".join(STAGES)}>')
+    # The 120s cap, enforced by the machine (`cap.py`).  There is no
+    # `timeout` binary on this machine, so the shell wrapper the rule
+    # implies does not exist and the cap has to be installed in-process.
+    cap.hard_cap()
     STAGES[sys.argv[1]]()

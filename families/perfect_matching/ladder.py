@@ -66,6 +66,7 @@ from math import comb, erf, exp, log, log1p, sqrt
 
 import numpy as np
 
+from . import cap
 from . import lumped as LU
 from .phase1 import crossing_depth
 
@@ -271,4 +272,8 @@ STAGES = {'table': stage_table}
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:
         raise SystemExit(f'usage: ladder.py <{"|".join(STAGES)}>')
+    # The 120s cap, enforced by the machine (`cap.py`).  There is no
+    # `timeout` binary on this machine, so the shell wrapper the rule
+    # implies does not exist and the cap has to be installed in-process.
+    cap.hard_cap()
     STAGES[sys.argv[1]]()

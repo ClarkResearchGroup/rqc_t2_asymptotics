@@ -33,6 +33,14 @@ mid-document needs to know now — but paraphrase is the wrong vehicle for it.
   hunting in the wrong place, and a defect that isn't there is expensive to not
   find.
 
+**Incident 3, smaller but same family.** Relaying F3 to Anna I added
+"including, presumably, `assert_reversible` — the one you added." That was my
+speculation, not Adam's finding, and it was wrong: `assert_reversible` takes
+`(q, sector, parity)` and checks detailed balance on the **one-edge** kernel, so
+it never sees a layer at all. Anna's correction is worse than my guess — *no
+oracle existed at the layer level*. Speculation attached to a relayed finding
+inherits the finding's authority. Don't attach it.
+
 Both agents caught my errors themselves. That is the system working — but it
 worked by costing them time, and neither error was hard to avoid.
 

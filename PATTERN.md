@@ -870,6 +870,473 @@ has to walk twice.
 
 ---
 
+## The other notions — where each departs from the playbook above
+
+Every notion is a readout on the same kernel, so Phases 0, 1 and 3 are mostly
+shared and only the departures are written out below. Where a step is not
+mentioned, it is the step above, unchanged.
+
+**Read this table before any of the sections.** It is what each scheme *needs*,
+by assumption label — and it is not the same list as the one that licenses the
+reduction, because these license the *approximation of* the reduced form.
+
+| step | needs | what breaks without it |
+|---|---|---|
+| depth curve is `sum_i c_i lambda_i^s` | `A2`, `A5`, `A3` | there is a *product* of layer kernels, not a power |
+| `c_i(b) = u_i(b)^2` | `A6` (reversibility) | the amplitude stops being an eigenvector value and becomes a projection norm you must compute |
+| `lambda_i >= 0`, so truncation is a bound | `A1''` | discarded terms alternate in sign; a truncation bounds nothing, and §0.4's free check goes with it |
+| diagonal collapse | `A1''` + `A6` | `relative_strong` stays a `4^n` signed pair max |
+| the dominant-label claim | **nothing shared** | it is a per-family theorem; no method supplies it |
+| the cluster rank `r` | **nothing shared** | a per-family, *per-sector* spectral fact |
+
+The last two rows are the whole shared/family boundary. Every other row is
+audited once in the shared layer. Those two must be **asked for** per family and
+refused a default.
+
+Two facts about `A6` that decide which notions are available where.
+`A6` holds for one layer of every architecture here, and for a *product* of
+layers only when the layer word is a palindrome — so **brickwork at even depth
+has no `A6`**, and with it no diagonal collapse, no `chi^2` bridge, and no
+deviation recursion in the ratio gauge. `A1` also fails there, and that costs
+`additive_strong` and `measurable_strong` specifically. Details are per notion
+below.
+
+---
+
+### A. `spectral_gap_weak`, `spectral_gap_strong` — no label step, no amplitude step
+
+The simplest playbook here and the one most likely to be misused. Both
+approximations are absent: there is no label, and the amplitude is exactly what
+this notion discards. What is left is one eigenvalue and the warnings, and the
+warnings are the content.
+
+**Notation collision, settle it first.** In this notion the deliverable is
+`lambda_2(K)` — the largest **non-unit** eigenvalue, i.e. the gap. In §0.3's
+indexing that same number is `lambda_1`, because §0.3 indexes the non-unit
+spectrum from 1. Fix one convention in your code and name it; the two meet in
+step G3 and that is where the confusion lands.
+
+**Phase 0** — unchanged. **Phase 1** does not apply: there is no depth curve to
+scan, and scanning one to extract a rate is strictly worse than the
+eigendecomposition.
+
+#### G1 Take the gap *within each parity block*
+
+**Do:** restrict `K^same` to each parity block of `|b|`, take the subdominant
+eigenvalue within each, and maximise over blocks. For the strong version do the
+same in the mixed sector.
+
+**Done when:** you have the gap per block per sector, and the block restriction
+is asserted in code rather than remembered.
+
+**If it fails:** if your `lambda_2` comes out at or near `1.0`, you skipped the
+restriction. The same-sign kernel has **two** stationary distributions, one per
+parity block (§0.1), so the second-largest eigenvalue of the *unrestricted*
+kernel is `1`, not the gap. **The block restriction is not an optimisation — it
+is what makes the quantity the gap.** This is exact, not an approximation: the
+parity of `|b|` is conserved in the same-sign sector for every family here.
+
+#### G2 Compute both sectors; do not infer one from the other
+
+**Do:** compute the weak and the strong gap separately.
+
+**Done when:** both are computed, from their own kernels.
+
+**If you are tempted to skip it:** the two sectors are similar
+(`Phi_mixed = PT_2 . Phi_same . PT_2`), so their **full spectra coincide** —
+verified upstream as a full multiset match at `n = 4, 6, 8`. The inference
+"same spectrum, therefore same gap" is invalid. The gap is the spectrum *minus
+the unit eigenspace*, and the two sectors have structurally different unit
+eigenspaces: same-sign has one per parity block; mixed has the support measure
+plus an absorbing state (the identity Pauli) contributing its own eigenvalue
+`1`. **Equal spectra with unequal unit multiplicities give unequal gaps.**
+
+#### G3 Report `lambda_2/lambda_1` within the block, not only the gap
+
+**This is the step that makes the notion worth computing.**
+
+**Do:** report the top **two** non-unit eigenvalues within the block and their
+ratio, per sector, at three or more sizes — and check the difference against
+`q^-n`.
+
+**Done when:** `g_out(1) = 1 - lambda_2/lambda_1` is reported alongside the gap,
+per sector, with the sizes it was measured at.
+
+**If it is omitted:** you have withheld the only quantity the rest of the
+pipeline needs from this notion. `g_out(1)` is what decides whether **every
+other notion's** amplitude step may be taken at rank one (§0.3, 2.4). It is free
+— the same eigensolve already has it — and there is no other cheap source for
+it. A gap deliverable without it is a number nobody downstream can use.
+
+#### G4 Semi-empirical form for the eigenvalue
+
+**Do:** this is 2.6 and nothing else — guess a form for the gap in `n` and check
+it against the exact eigenvalues. There is no 2.1–2.3 and no 2.5/2.7, so there
+is nothing to ablate against and 2.8 collapses too.
+
+**Done when:** the residual criterion of 2.3 passes on `lambda_2(n)` itself,
+stated with the `n` range.
+
+**If it fails:** with one approximation in play the failure is in the form, and
+the near-tie hazard of 2.6 is live here in its purest version — two forms
+agreeing asymptotically and differing at finite `n`. Record which you chose and
+why.
+
+#### The warning that is most of this notion
+
+**A gap cannot be converted into another notion's number.** For a reversible
+sector kernel,
+
+```
+TVD(R_b, pi_b)  <=  (1/2) sqrt( (1 - pi_b(b)) / pi_b(b) )  lambda_2^T
+```
+
+so the conversion costs `sqrt(1/pi_min)`, and `pi_min` is exponentially small in
+**both** sectors — `~q^-2n` in mixed, `((q-1)/(q+1))^n` in same-sign. A constant
+spectral gap therefore certifies only `T = O(n)`, against an `O(log n)` truth
+for the additive and measurable notions.
+
+**Read the direction carefully.** That is an *upper* bound on the error, hence a
+*sufficient* depth: what is loose is the certificate, not the rate. **A
+gap-based argument cannot be repaired by measuring the gap more accurately.**
+This is the sharpest available statement of why this project computes amplitudes
+at all, and it was reached independently three times upstream.
+
+**One thing this notion is unusually robust to:** it survives `A1`'s failure at
+even brickwork depth, because the gap is a function of the spectrum and the
+spectrum is invariant under the `L2(pi)`-adjoint by which the reversed word
+differs from the forward one. So is `relative_strong`, for the same reason.
+
+---
+
+### B. `anticoncentration` — the relative-error playbook with the label step deleted
+
+The label is fixed at all-zeros by definition, so there is no optimisation and
+no dominant-label claim to prove. **Everything else is unchanged**, including
+the rank step: the amplitude is `c_1(0)`, which under `A6` is `u_1(0)^2` — the
+dominant eigenvector squared at the all-zeros label, nothing more.
+
+**Phase 1** is cheaper than anywhere else in this document: propagate the single
+row `R_0` and read one component. No matrix is materialised, and the route
+reaches `n ~ 20`.
+
+**Phase 2** is 2.4 through 2.9 with **2.1, 2.2 and 2.3 deleted**. Two of them
+delete cleanly; the third leaves something behind.
+
+**Done when:** as 2.5–2.9, unchanged.
+
+**The deleted step is not free — it reappears as the gap between this notion and
+`relative_weak`.** Anticoncentration is one of the `4^n` pairs entering the
+relative error, so
+
+```
+| R_0(0)/pi_0(0) - 1 |  <=  eps_r      unconditionally — a LOWER bound, never an upper one
+```
+
+and the size of that gap **is** the dominant-label question. So the two notions
+are not independent: they are the same computation with and without the label
+step.
+
+**If you are using this to bound something else:** two specific ways it bites.
+The argmax label is all-zeros only for `T >= 3`, so a squeeze argument fed by an
+anticoncentration curve is wrong at exactly the shallow depths where the
+crossovers live. And at depth `0` the optimal label is all-**ones**.
+
+**State the regime before quoting it.** Below `n = 7` and 2 gates per site the
+source reports no general pattern at all for which label dominates. That is the
+one blocking gap in this notion's playbook, and it is a stating problem rather
+than a research one.
+
+**Where this notion is unusually available:** it needs `A5` (via the layer
+decomposition) and `A3`, and nothing else. It does **not** need `A1`, `A1''` or
+`A2`. So it is computable in places where the relative error's diagonal route is
+unlicensed — brickwork at even depth in particular. It stays a lower bound on
+the relative error there, which is exactly what it is everywhere.
+
+---
+
+### C. `additive_weak/strong`, `measurable_weak/strong` — same two steps, different readout, and the free check is gone
+
+Not simpler than the relative error and not harder. The same two approximations,
+with four changes — and the fourth is the one a reader reusing the
+relative-error playbook will miss.
+
+`measurable_*` needs no scheme of its own: it **equals** `additive_*` at
+`k = 2`, and that equality is a `k = 2` accident. The proof turns on the tester
+memory carrying `k - 1 = 1` copy of the output leg, whose per-site commutant is
+then `span{I}`; at `k >= 3` it is `span{I, S}`, the adaptive cone is `2^n` times
+larger, and additive `!=` measurable again. **Never quote "measurable = additive"
+as a general fact.** It is also not a vacuity: on a generic objective the
+adaptive cone beats the parallel one by 33–48%, so the collapse is a theorem
+about this particular objective.
+
+#### Phase 0 — the conventions bite here first
+
+**Do:** the Phase 0 gate as written, **plus** an explicit direction assertion on
+the applier.
+
+**Done when:** the applier is named for the direction it carries, and the
+support mask uses a relative tolerance.
+
+**If you skip it:** §0.6 items 1, 2 and 3 are all invisible to a diagonal
+readout and all first surface on a row functional. `diag(M^t) = diag((M^T)^t)`,
+so a transposed applier passes every relative-error check ever run and then
+produces a TVD that is not inaccurate but **meaningless**. A computed reference
+row places its exact zeros at `±1e-17`, and a bare `> 0` mask admitted them
+upstream to produce a spurious `eps_r = 1.078` on an ensemble whose true value
+is exactly `0`. And a lumped route that carries representatives instead of class
+masses is wrong plausibly. This is the notion that finds all three.
+
+#### Phase 1 — keep the row, and get the depth argument right
+
+**Do:** keep the whole row instead of discarding it, and accumulate
+`TVD = sum_a (R_b - pi_b)^+` — the **positive part**, not `(1/2) sum |.|`, so
+that no cancellation occurs in the sum. Then `eps_a = 2 max_b TVD`.
+
+**Done when:** the row curve passes floor-and-plateau (§0.6 item 6), the factor
+of `2` is present, and the depth convention is settled per the paragraph below.
+
+**Cost:** one extra `O(2^n)` reduction per depth on a step already costing
+`O(|E| 2^n)`. **The row functional is nearly free once the row is kept; the whole
+cost is in keeping it at all.** Reach is `n ~ 12` over all labels, `n ~ 20` for
+a fixed label.
+
+**The readout is `erf`, at doubled depth.** From the same `D(s) = A lambda_*^s`:
+
+```
+relative:  eps_r(t) = e^D(t) - 1
+additive:  Err(T)   = erf( sqrt(D(2T)/2) / 2 )
+```
+
+**The `l1` row readout at depth `T` reads the family at depth `2T`.** Writing
+the two at a common argument is the available mistake, and it gives the
+pointwise-ratio notion twice its true decay rate. The doubling is not a
+convention: for a reversible kernel `chi^2_b(T) = K^{2T}(b,b)/pi(b) - 1`
+exactly, so the `chi^2` at depth `T` *is* the diagonal ratio at depth `2T`.
+
+Consequently `eps_r(t) ~ A lambda_*^t` and `Err(T) ~ sqrt(A/2pi) lambda_*^T`:
+**same rate, and the whole separation between the two notions is in the
+amplitude.** Use that form, not the relative one, in §0.7's 30-second slope
+self-check.
+
+**And the `erf` has a regime.** It is an asymptotic form, not an identity: it
+needs many sites with small per-site deviation so the log-ratio is a sum of many
+small terms and the CLT applies. Checked on a product of two-state reversible
+chains chosen to be no circuit family at all, `erf` reproduces the true TVD to
+`2%` in that regime and runs `7–9%` low once the per-site deviation is made
+large.
+
+#### Phase 1b — the `chi^2` bridge, as an assertion
+
+**Do:** on any row route, assert `eps_a(T) <= sqrt( eps_r^diag(2T) )`.
+
+**Done when:** it holds at every depth above the floor. Both quantities fall out
+of the same propagation, so it costs nothing.
+
+**If it fails:** you have a transposed applier, or a wrong reference row, or a
+lumped route that dropped its multiplicities — the bridge is where they become
+visible. *Note a live disagreement in the shared theory here:* the reductions
+document claims the bridge catches all three; the correctness auditor has filed
+that it provably cannot catch dropped multiplicities and does not catch a wrong
+reference. Until that is settled, **treat the bridge as catching a transposed
+applier and run the lumped normalisation guard (§0.6 item 3) separately** — the
+guard is one line, is not in dispute, and covers the case at issue.
+
+**Do not use the bridge as a substitute for keeping the row.** It reads depth
+`2T` to bound depth `T`, and `chi^2(T) ~ lambda_*^{2T}` decays at twice the rate
+of what it bounds, so it exhausts its numerical range at roughly half the depth
+of the direct route — giving up the deep tail first, which is exactly where the
+amplitudes are read. It also needs `A6`, so it is unavailable for brickwork at
+even depth. It is a gate and a retrofit.
+
+#### 2.1–2.2 The label step is a *different claim about a different function*
+
+**Do:** measure the additive argmax table in its own right.
+
+**Done when:** you have `argmax_b TVD_b` as a function of `(n, T)`, with tie
+counts, recorded as its own claim with its own verified range.
+
+**If you reuse the relative-error claim: that is the single most likely error in
+reusing this playbook.** The additive argmax is **empirically a different
+label** — measured to differ from the relative-error argmax over most of the
+depth range on every fixed graph tested, and it is a weight-2 label for
+`perfect_matching`'s same-sign sector at `n = 4`. A dominant-label claim proved
+for `relative_weak` does not transfer.
+
+**And fixing the label is a lower bound, not a shortcut.** A production route
+evaluating one `b` reports `2 TVD_b <= eps_a`, exact only while that label
+remains the argmax. Anything reported past the largest `n` at which an all-label
+sweep was actually run is a lower bound and must be labelled one.
+
+#### 2.3–2.5 The truncation changes character, and the free check is gone
+
+**This is the substantive difference and it is not cosmetic.** An `l1` norm is
+not a quadratic form, the modes do not decouple, and **there is no expansion of
+`||w_T||_1` as `sum_i c_i lambda_i^T` with any signs at all** (nor for a signed
+linear functional such as a mean offset, which *is* a spectral sum but with
+coefficients of either sign). So the truncation here approximates the deviation
+**vector** and then applies the readout, rather than truncating a non-negative
+sum. Three consequences:
+
+1. **The truncation is no longer a lower bound.** It can over-report, and in the
+   mixed sector it does, by `1e13`.
+2. **§0.4's free check is unavailable.** "An estimate above the truth is a bug"
+   is not true here. Do not carry that check across.
+3. **The error factorisation of §0.5 does not apply as written**, so the
+   "geometric in depth means truncation, flat means label" attribution test is
+   not available either.
+
+**The rank step (2.4) is therefore not optional here — it is the step.** At the
+wrong rank a quadratic readout costs a factor `1 + R_r` and stays a lower bound;
+an `l1` readout costs the **cancellation ratio** and can exceed the truth. The
+measured contrast: rank 2 in the mixed sector gives `-0.01` layers, rank 3 —
+which breaks the second pair — is wrong by `3.9e5` relative at `n = 64`.
+
+The rank-`r` estimate is
+
+```
+eps_a_hat(T)  =  2 lambda_1^T  max_b  || ( sum_{i<=r} u_i(b) u_i )^+ ||_{L1(pi)}
+```
+
+treating the cluster as one rate. **The amplitude is an `l1` functional of the
+cluster projection** — so this notion arrives at the projector formulation from
+the definition rather than from the pathology.
+
+#### 2.3b Report `C/A`. This is the substitute for the check you cannot have
+
+**Do:** alongside every estimate, compute
+
+```
+A  =  || ( sum_{i<=r} u_i(b) u_i )^+ ||_{L1(pi)}       the amplitude, as above
+C  =  sum_{i>r} | u_i(b) |  || u_i ||_{L1(pi)}          the same sum, absolute values, no positive part
+```
+
+and report `C/A`.
+
+**Done when:** `C/A` is reported with every number this notion produces, at
+every `n`.
+
+**Why, exactly.** `TVD` is `1/2`-Lipschitz in `L1(pi)`, so the **absolute** error
+of the rank-`r` truncation is at most `C lambda_1^T (1 - g_out(r))^T` — governed
+by *the same outer gap* as the quadratic case. **At the right rank there is
+nothing wrong with these notions; the additive scheme is not intrinsically worse
+than the relative one.** What is not the same is the **relative** error:
+dividing by `eps_a ~ A lambda_1^T` gives `(C/A)(1 - g_out(r))^T`, and `A` is the
+amplitude *after* whatever cancellation occurs among the retained modes while
+`C` is a sum of absolute values and knows nothing about it. **The cancellation
+enters the relative error as a division, not as a subtraction.**
+
+**If `C/A` is large:** you are at the wrong rank, and no amount of care in the
+readout will recover it. **If you do not report it:** the route has not reported
+its own conditioning, and no downstream check recovers that either. This is the
+one number that should be standard output for these notions.
+
+#### 2.8 Ablate — and remember the closures are a third approximation
+
+**The `e^D - 1` and `erf` forms are closures, not "the readout of the scheme".**
+They replace the exact functionals by smooth functions of a single scalar
+statistic `D`, on the strength of a concentration or fluid argument about the
+label distribution. They are neither of this document's two approximations, they
+are family-side, and they carry their own error — for one family a fitted
+constant of about `20` that no ablation has removed. **The scheme's readout is
+exact**; the closure is the third thing to switch off in 2.8, and in the one
+worked ablation in this project it was where the whole gap lived.
+
+#### Where these notions are and are not available
+
+- **`additive_weak` / `measurable_weak` need `A3` alone for the central
+  identity** — the only notion in this document whose central identity needs
+  nothing else — plus `A5` via the layer decomposition. In particular they do
+  **not** need `A1''`, so they are **available at even brickwork depth where the
+  relative error's diagonal route is not.**
+- **`additive_strong` / `measurable_strong` are exactly the notions `A1`'s
+  failure at even brickwork depth costs.** The row `l1` functional is the one
+  thing the `L2(pi)`-adjoint does not preserve. Measured for
+  `brickwork/open_boundary` at `n = 4`, depth 2: two orientation words *within
+  the same-sign class* give `eps_a = 0.8235` and `1.2706`. **Do not compute #6
+  or #8 at even depth in that folder** — the sector reduction is maximising over
+  a strict subset of the orientation words, and the under-report is in the
+  direction that certifies a design which has not been certified.
+  `brickwork/periodic_boundary` is rescued by its shift automorphism, which
+  makes the reversed kernel a *relabelling* of the forward one; individual rows
+  move by up to `0.15` while the maximum does not move at all. Record that as a
+  property of the functional, not of the ensemble — a future functional that is
+  not a max over all labels would not inherit it.
+
+**One cross-check worth keeping, because it routes around the main proposition
+entirely.** The *squeeze*: if `eps_r^same < TVD^mixed` then the same-sign branch
+cannot attain the maximum whatever its adaptive value is, giving
+`measurable_strong = additive_strong` with no adaptive-collapse argument. Two
+conditions, both of which have caught people: it needs the **max-over-labels**
+weak relative error, not an anticoncentration curve; and its premise is a
+*measured* inequality, holding from `T = 3` at `n = 6` and `T = 4` at `n = 8`
+and **never** at `n = 4` out to `T = 12`.
+
+---
+
+### D. `relative_strong` — not a phase list, and this is the finding
+
+**This notion is strictly harder than `relative_weak`, not simpler.** It is
+missing an approximation rather than having a simpler one, and writing a phase
+list for it would be writing a list with a hole in the middle. What follows is
+the shape of the hole and what to do meanwhile.
+
+**Why the label step disappears.** In the mixed sector the diagonal collapse is
+false — on a locally invariant non-PCG witness ensemble the off-diagonal beats
+the diagonal by `5.7x` at `T = 1` and `5.1x` at `T = 3`. So the label step is a
+max over `4^n` **pairs**, not over `2^n` labels. **There is no dominant-pair
+theorem for any family, proved or conjectured**, so that step has no
+approximation at all — only exhaustive evaluation, which needs the whole
+`2^n x 2^n` array: 2 GB of live float64 at `n = 12`. **`n ~ 12` is the wall, and
+it is a memory wall, not a time wall.**
+
+**Vocabulary collision, flagged because it would be easy to make.** This "pair"
+is a pair of **labels**. The near-degenerate "pair" of §0.3 is a pair of
+**eigenvalues**. Two different open problems, and they are unrelated.
+
+**Why the amplitude step survives in form but not in character.** The
+off-diagonal coefficients are products `u_i(a) u_i(b)` and are **signed**, so the
+truncation here is of a signed sum and §0.4's free check is unavailable — the
+same loss as the additive notions, arriving by a different route. The scheme is
+*half* present, and the surviving half is the weaker version: amplitude yes but
+unsigned, label no.
+
+**The useful question is not the one it looks like.** Wherever the diagonal
+collapse *is* licensed, this notion becomes `relative_weak` with a sector max,
+and the label step, the sign, and the free check all return together. So for a
+new family the question to ask is **"does `A1''` hold in the mixed sector?"** —
+which is already in the shared assumption audit and is far easier to settle —
+and not "is there a dominant-pair theorem".
+
+**What to do now, concretely.**
+
+**Do:** run the same-sign half on the `relative_weak` playbook unchanged; run
+the mixed half by exhaustive pair evaluation to the memory wall; report the max
+over sectors, labelled with the `n` it was computed at.
+
+**Done when:** both halves are computed on the overlap and the reported number
+names its reach. Two specifics that are easy to get wrong: **include the mixed
+sector's all-ones row in the pair max** — it contributes `|1 - 1| = 0` and is
+what makes the pair multiset agree with the generalized Choi spectrum, even
+though row functionals *exclude* it (§0.6 item 5); and use the relative-tolerance
+support mask, since a computed reference has no exact zeros.
+
+**If it fails:** the failure here is reach, not accuracy, and it is not
+something a better implementation fixes. **Escalate the dominant-pair question
+as a research item** — whether this notion is computable past `n ~ 12` depends
+entirely on its answer, and it is not an implementation detail.
+
+**One consolation:** like the spectral gap, this notion **survives `A1`'s
+failure at even brickwork depth**, because the pair-ratio multiset is carried
+onto itself by the adjoint. Also note a recorded trap for anyone verifying the
+collapse at small `n`: at even brickwork depth the diagonal collapse is
+numerically **exact** where it is *unlicensed*, which makes a small-`n` check of
+it actively misleading; and the pair max there is attained by a
+diagonal/off-diagonal **tie** rather than by diagonal dominance, so any collapse
+argmax needs a tie count.
+
+---
+
 ## Coverage — what this document covers, and what blocks the rest
 
 | notion | status | what blocks it |

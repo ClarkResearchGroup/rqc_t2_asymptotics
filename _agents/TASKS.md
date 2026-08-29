@@ -398,3 +398,20 @@ not 1/(N-1)". Theo: that phrasing invites the backwards conclusion. It is about
 the *expansion* variable. `1/(N-1)` absorbs 1 of `a2 = 1.5238` leaving 0.524;
 `1/N` leaves 1.524. So **`1/(N-1)` is 2.9x better and the existing
 recommendation stands**; the three-term form beats both.
+
+## Promoted finding — the `b -> ~b` label tie is NOT generic — Theo
+Measured at n=4 with the edge-averaged complete-graph layer: the same-sign
+argmax is **unique** (tie count 1), mixed ties at 4. The tie needs a
+**site-covering layer** — consistent with A1's rank-collapse explanation and
+*not* with time-reversal symmetry. A shared test assuming it would have been
+wrong. This is the rank-collapse-vs-TRS distinction showing up as a concrete,
+measurable difference between families rather than as a caveat.
+
+## I1 — First implementation task — Iggy Implementer
+`families/perfect_matching/ensemble.py`: ~30 lines (`LAYER_RULE`, `layers(n)`,
+`routes()`) and the registry goes live. Then PATTERN.md Phase 0 -> 1 for PM,
+weak relative error.
+
+## P5 — `CONVENTIONS.md` §3 needs `LAYER_RULE` — Percy
+`registry.load` now requires it on every family module; the family-interface
+table doesn't list it.

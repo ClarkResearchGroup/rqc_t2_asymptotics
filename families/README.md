@@ -73,6 +73,7 @@ propagate the old name.
 | `graphs/cycle` | `circle` |
 | `perfect_matching` | `PM`, `PCG`, `pm_ensemble` |
 | `graphs/star` | implemented upstream as the degenerate complete bipartite `K(1,n-1)` |
+| `brickwork/open_boundary`, `brickwork/periodic_boundary` | upstream's single `brickwork` maps to **both** of these cells. `registry.translate('brickwork')` refuses to guess — resolve it by hand at every import. |
 | `brickwork/open_boundary` | shares path connectivity with `graphs/path` — **not the same family** |
 | `brickwork/periodic_boundary` | shares cycle connectivity with `graphs/cycle` — **not the same family** |
 

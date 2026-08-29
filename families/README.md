@@ -39,21 +39,25 @@ propagate the old name.
 | `graphs/cycle` | `circle` |
 | `perfect_matching` | `PM`, `PCG`, `pm_ensemble` |
 
+`PM` and `PCG` are synonyms, both denoting the perfect-matching ensemble.
+**Perfect Matching is the name currently preferred in the literature**, which is
+why the folder carries it; `PCG` is legacy and should be translated away on
+import rather than kept alive alongside it.
+
 Extend this table whenever an alias turns up. A silent rename is how two names
 for one thing become two half-implementations of one thing.
 
-## Open question: `perfect_matching` vs. `graphs/complete`
+## `perfect_matching` and `graphs/complete` are siblings, not nested
 
-The brief calls the current family `pm_pcg` and describes it as "PM (aka PCG)".
-If PCG expands to something like *perfect matching on the complete graph*, then
-this taxonomy's `perfect_matching/` and `graphs/complete/` may name overlapping
-or nested things rather than siblings. Both folders exist as specified; the
-relationship is unresolved. The Archivist's survey should settle what PCG
-actually abbreviates, and the taxonomy gets corrected then if needed.
+Settled by the user: `PM` and `PCG` are simply two names for the perfect-matching
+ensemble, so `perfect_matching/` is a genuine sibling of `graphs/complete/` and
+the two do not overlap. Recorded because the abbreviation invites the opposite
+guess — that `PCG` expands to *perfect matching on the complete graph* and the
+folders are nested.
 
 Deviation from the brief noted for readers: brief §6 writes this folder as
-`families/pm_pcg/`; it is `families/perfect_matching/` here, per the user's
-naming.
+`families/pm_pcg/`; it is `families/perfect_matching/` here, using the name the
+literature prefers.
 
 ## Per-family folder contents
 

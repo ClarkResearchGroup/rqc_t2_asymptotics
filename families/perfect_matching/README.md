@@ -5,7 +5,13 @@
 
 ## Definition
 
-Gates placed on a uniformly random perfect matching each layer. TODO: pin down the exact ensemble — on which underlying graph the matching is drawn, which is also what settles this folder's relationship to \`graphs/complete/\` (see \`families/README.md\`).
+Gates placed on a uniformly random perfect matching each layer. TODO: pin down
+the exact ensemble — in particular the underlying graph the matching is drawn
+from, and the gate distribution.
+
+`PM` and `PCG` are synonyms for this ensemble; Perfect Matching is the name the
+literature currently prefers. This family is a sibling of `graphs/complete/`,
+not nested in it — the `PCG` abbreviation invites that misreading.
 
 ## Theory / assumptions / algebra
 

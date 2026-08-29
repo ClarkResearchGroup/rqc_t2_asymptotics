@@ -8,6 +8,10 @@ in place, not appended to. History is in `git log -p STATUS.md`.*
 
 **Last updated:** 2026-08-29, after scaffolding `theory/` and `families/`.
 
+*Resolved since last update: `PM` and `PCG` are synonyms for the
+perfect-matching ensemble, so `perfect_matching/` and `graphs/complete/` are
+siblings. Perfect Matching is the preferred literature name.*
+
 ---
 
 ## Needs you
@@ -73,10 +77,7 @@ Live version of brief §9. Items resolve as they're answered.
    already exist. A1 is checking.
 3. **How much of the source repo is genuinely shared vs. incidentally shared** —
    the central input to the shared/family-specific split. A1's core question.
-4. **Is `perfect_matching` a sibling of `graphs/complete` or nested in it?** If
-   PCG expands to something like *perfect matching on the complete graph*, the
-   taxonomy needs correcting. Both folders exist as specified meanwhile.
-5. **Eight notions or nine?** The count isn't settled. The source repo's
+4. **Eight notions or nine?** The count isn't settled. The source repo's
    "eight-notions plan" should decide it.
 
 ## Watch items

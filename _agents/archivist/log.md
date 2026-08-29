@@ -347,3 +347,131 @@ pick; recommended `1/(N-1)` on the strength of a measured O(N^-2) residual.
 Did not resolve the secondary puzzle that the two documents also claim
 different depth accuracies (0.006 vs 0.02 layers) — those may not be the same
 quantity, and I did not chase it.
+
+---
+
+# A2e — targeted read of `theory/claude/eigenstructure_notes_2026-08-29.md` — 2026-08-29 ~17:15
+
+Upstream state at read time: HEAD `91ae5a1`, 8 uncommitted files (was 8 at the
+Manager's delta pass). New since that pass: nothing tracked. The file itself is
+untracked, mtime 17:02; `pm_ensemble/strong_designs_code/claude/` (four new
+scripts: `lam_series.py` 15:10, `exact_split.py` 14:58, `why_rank2.py` 14:47,
+`rank_check.py` 14:35) is its reproduction bundle, also untracked. Hot region
+last write 17:02, i.e. ~13 min before this read. **Still warm, not settled.**
+
+## Raw: what the file contains, section by section
+
+1. Restatement `[X]` of existing repo results in one table: mean map
+   `F(v)=(v^2+q^2)/(q^2+1)`, Koenigs lineariser, label coordinate per sector,
+   whole spectrum `{2^m mu^{j+m}}`, amplitude `A = N Lam(v)^2/(q^2-1)`, erf
+   readout, boundary `Lam(q^2-d) ~ C d^{-alpha}` log-periodic.
+2. `[V]` Richardson over N=128..2048: `lam_1 = 2/(q^2+1) + 1/N + a2/N^2 + ...`,
+   a1=1 to 1e-6, **a2 = 1.5238(1) NEW**, a3 = 8.4(4) poorly determined.
+   `32/21 = 1.523810` inside the bar; `pi/6+1` excluded at ~2e-4. Neither
+   claimed. Exact 40-digit `lam_1` at n=16,32,64,96 tabulated.
+   Precision note: `lam_1` is well conditioned (in-block neighbours 0.19 vs
+   0.42), float64 gives 1e-14, checked to 1.4e-14 at n=96.
+3. `[E]` Exact rational size chain at q=2 (mu=1/5, r=1/10, matching law a ratio
+   of double factorials; matches float kernel to 5e-15). Mixed block spectrum =
+   union of same-sign chain's two parity-block spectra (5e-16 at n=16,
+   2.5e-14 at n=32). Gap table `lam_1 - lam_2`: 1.48e-2 (n=16) down to
+   8.66e-24 (n=96); `gap*q^n` grows ~N^3.3 (fit to six points, not derived).
+   **Explicit correction of `rank_truncation.py` and
+   `pcg_asymptotics_2026-08-29.md`'s "doubly degenerate".**
+4. `[V]` Koenigs profile vs exact eigenvector, `1-|cos|` from 2.83e-3 (n=32) to
+   8.09e-5 (n=2048); `N(1-|cos|)` drifts 0.090 -> 0.166, so `~0.16/N`, slightly
+   slower than 1/N. Incidental bug note: `rank_truncation.eigenvector_vs_koenigs`
+   emits divide-by-zero at large N where pi underflows in the function gauge;
+   harmless, masked, noisy.
+5. `[V]` (a) depth error at eps=1e-2: rank 1 = +1.99/+11.51/+22.31/+33.41
+   layers at n=16/32/48/64; rank 2 = -0.01 flat; rank 3 = +3.9e5 relative at
+   n=64. Rule: truncate by pairs, never inside one.
+   (b) perturbation 1e-13: gap vs gap-to-rest (0.13..0.23), `u_1` rotation
+   0 -> 3.0e-2, `||dP_top2||` ~1e-13 flat. Davis-Kahan reading.
+   (c) log depth does not fix it: `1-(lam_2/lam_1)^T` at T_design ~ 2.6 ln n
+   is 0.376 (n=16) -> 4.22e-22 (n=96); T needed for factor 2 is 3.29e22 at n=96.
+6. `[O]` Same-sign sector: formula complete, rank 1 good to 0.05 layers.
+   Mixed sector: amplitude open. Fluid closure off ~10x; top mode alone off
+   1e26. Cancellation table at T=14: 4.8 (n=16) -> 1.2e13 (n=64).
+   **Suggested reframing:** target `lam^T * ||P w_0||_1` with `P` the
+   2-dim spectral projector, computed by projection not by differencing two
+   large amplitudes. **Not attempted.**
+7. Suggested writeup shape, 6 items; items 1,2,3,5 writable now, item 4 is the
+   research step.
+
+## Dead end / non-finding
+
+Tried to verify a2 myself from `shared/kernels.py`. Cannot: the lumped **size
+chain** is not ported (it lives in upstream `fastchains.py`), and `kernels.py`
+carries only the per-edge/per-site layer objects and the full-label transfer.
+Verifying a2 in-repo is blocked on the stage-2/A2d port. Not chased further.
+
+## The residual-coefficient contradiction (found while checking supersession)
+
+Three upstream statements about the SAME quantity — the `O(N^-2)` residual left
+after subtracting `2mu + 1/(N-1)` at q=2:
+
+| source | value |
+|---|---|
+| `pm_ensemble/pcg_notes.tex` L662-663 (Remark "Which 1/N to use") | **+0.53** |
+| `strong_designs_code/pcg_asymptotics_2026-08-29.md` L52 M1(b) | **1.57** at n=64, **1.37** at n=256 |
+| new eigenstructure note §2 (a2 = 1.5238, so residual = a2 - 1) | **0.524** |
+
+The new note and `pcg_notes.tex` agree to two digits. `pcg_asymptotics`'s
+1.57/1.37 is ~3x larger and *decreasing* in n, which no `c/N^2` residual does.
+1.57 and 1.37 are, however, close to a2 itself (1.524) with an a3/N correction
+(1.655 at n=64, 1.557 at n=256) — consistent with `pcg_asymptotics` having
+subtracted `1/N` and labelled it `1/(N-1)`, or with a mislabelled column.
+Not resolved here; recorded as a discrepancy, since the number was imported.
+
+**Where it landed in our repo:** `families/perfect_matching/theory.tex` L217
+cites the 1.57/1.37 pair as the measured evidence for choosing `1/(N-1)`.
+That is the weaker of the two available sources and appears to be the wrong
+one. The *conclusion* (use `1/(N-1)` for `lam_*` at finite N) is unaffected —
+`pcg_notes` reaches it from +0.53 vs a drifting alternative, and the new note
+independently confirms `1/(N-1)` absorbs 1 of a2's 1.524.
+
+## Supersession check, per T9a item
+
+| T9a as written | status after this note |
+|---|---|
+| item 1 — elevated local decay rate, descending at `T = Theta(N)`, mechanism is a near-degenerate pair with splitting eps | **stands**; eps is now quantified as `q^{-N} * poly` |
+| item 2 — "rank two is a dead end as a route to a formula" | **reframed, half-retracted**. Dead end *as two separately-computed amplitudes*; §6 proposes the projector route explicitly to escape the cancellation. Still `[O]`. |
+| item 3 — `L^2` closeness of eigenvectors is not evidence the amplitude is right; Davis-Kahan structurally unable to reach `A(0)` | **stands and is sharpened** — §5(b) uses Davis-Kahan constructively to show *which* object it can reach (the cluster projector) and which it cannot (an individual vector). |
+| the word "degenerate" everywhere | **retracted.** Simple at every finite n. |
+
+## What is NOT in the note (so nobody assumes it is)
+
+- Nothing about `kappa = 20.1`.
+- Nothing about the other seven convergence notions; it is scoped to the
+  depth formula for strong additive/measurable error.
+- Nothing about other circuit families. Every number is PM at q=2.
+- No proof of the `q^{-N}` gap law — mechanism is `[O]`, fit to six points.
+- The 40-digit values are for `lam_1` only, not for eigenvectors or amplitudes.
+
+## Environment survey (for the interpreter question)
+
+`conda env list` on this machine: base `/opt/miniconda3` plus six envs, and a
+separate miniforge3 base in `~`. Measured:
+
+| interpreter | python | numpy | pytest |
+|---|---|---|---|
+| `/usr/bin/python3` | system | **none** | none |
+| `~/miniforge3/bin/python` | 3.12.11 | **none** | none |
+| `/opt/miniconda3/bin/python` | 3.12.6 | 2.3.0 | **none** |
+| `/opt/miniconda3/envs/a-spyder-env` | 3.13.7 | 2.2.6 | none |
+| `/opt/miniconda3/envs/pennylane-env` | 3.12.10 | 1.26.4 | none |
+| `/opt/miniconda3/envs/pg-env` | 3.13.1 | 2.2.2 | none |
+| `/opt/miniconda3/envs/pgm-env` | 3.11.11 | 1.26.4 | none |
+| `/opt/miniconda3/envs/qaravan-env` | 3.12.9 | **2.1.3** | **8.4.1** |
+| `/opt/miniconda3/envs/test-env` | 3.12.2 | 1.26.4 | none |
+
+`qaravan-env` is the *only* interpreter on the machine with both numpy >= 2.0
+(needed for `np.bitwise_count` in `shared/kernels.py`) and pytest. It also has
+scipy 1.15.2, mpmath 1.3.0, sympy 1.14.0, matplotlib 3.10.1 — mpmath and sympy
+matter because the upstream 40-digit / exact-rational results we may port
+depend on them.
+
+No `uv`, no `poetry`, no `pyenv` on this machine. conda is the only environment
+manager present. The source repo pins nothing — no `requirements.txt`, no
+`environment.yml`, no `pyproject.toml`.

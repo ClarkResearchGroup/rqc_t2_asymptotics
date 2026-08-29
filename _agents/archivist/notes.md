@@ -120,3 +120,49 @@ whole job. Two of the three summaries point at stable artifacts; the
 eight-notions one points at a **live document in the volatile source repo**, and
 I have flagged that as a decision for the Manager rather than snapshotting it
 myself.
+
+## Task A2e — the new upstream eigenstructure note — done 2026-08-29 ~17:15
+
+Read `theory/claude/eigenstructure_notes_2026-08-29.md` upstream (untracked,
+mtime 17:02). Raw section-by-section record is in `log.md` under A2e. Nothing
+copied; nothing written into `theory/` (Theo is live in there).
+
+### Things a future spawn must know
+
+**The "doubly degenerate" claim is retracted upstream, and we had promoted it
+twice.** The mixed sector's dominant eigenvalue is **simple at every finite n**,
+with a gap closing like `q^{-N}` (8.66e-24 at n=96). Two upstream files still
+carry the old wording uncorrected (`rank_truncation.py` L17/L137,
+`pcg_asymptotics_2026-08-29.md` L253) and one of those was a source for our
+`TASKS.md` T9a; the `fastchains.py:435-448` docstring line I surfaced in the
+A2c sweep ("doubly degenerate to 1e-14") is a *measurement* that is fine and a
+*framing* that is not. **This is the third time the newest-document-wins rule
+has fired.** It is now the default assumption, not a caution.
+
+Why the wording matters rather than being pedantry: "degenerate" makes the
+rank-1 failure sound like basis ambiguity inside an eigenspace (nothing lost,
+pick any basis). The truth is a **conditioning** statement — the individual
+eigenvector is well-defined but its computation is governed by `1/(relative
+gap)` = `q^N`, while the rank-2 *projector* is governed by the gap to the rest
+of the spectrum (0.2). Those license completely different theory.
+
+**Do not import a number from `pcg_asymptotics_2026-08-29.md` without checking
+it against `pcg_notes.tex`.** They disagree by 3x on the `O(N^-2)` residual
+coefficient, and we imported the wrong one into
+`families/perfect_matching/theory.tex` L217. See `log.md` A2e for the table.
+Generalisation of the newest-wins rule: newest wins on *framing and
+retraction*; it does not automatically win on *arithmetic*.
+
+**`shared/kernels.py` cannot reproduce the eigenvalue series.** It has the
+per-edge/per-site layer objects and the full-label transfer, not the lumped
+**size chain** (upstream `fastchains.py`). Any task of the form "check the
+`lam_1` asymptotics ourselves" is blocked on that port. Worth knowing before
+promising a verification.
+
+### Interpreter decision, surfaced not taken
+`/opt/miniconda3/envs/qaravan-env` is the only interpreter on this machine with
+numpy >= 2.0 *and* pytest. That is why my predecessor used it — but it belongs
+to an unrelated project and can move under us. Recommendation sent to the
+Manager: a dedicated `rqc-t2` conda env pinned by an `environment.yml` at the
+repo root, plus the interpreter path recorded in `CONVENTIONS.md`. Table of all
+eight interpreters measured is in `log.md` A2e.

@@ -101,6 +101,17 @@ matrix.
 **Note the tie-in to T9a:** "the mixed sector's dominant eigenvalue is doubly
 degenerate to 1e-14" is the near-degenerate pair, found independently here.
 
+> **CORRECTION appended 2026-08-29 17:30.** The sentence above is wrong twice
+> over. A newer upstream note shows the mixed dominant eigenvalue is **simple at
+> every finite n**, gap closing like `q^{-N}`. And this sighting was never
+> independent: it is a float64 measurement at the sizes that code runs — correct
+> as a number, wrong as a description.
+>
+> **The operational conclusion of this item survives intact and is
+> strengthened.** Build `S_ij = sqrt(K_ij K_ji)`, never from `pi`. A gap of
+> `1e-14` that is real rather than degenerate makes the conditioning argument
+> more pressing, not less.
+
 ### Runners-up worth carrying into a port
 - Trap 9: do **not** port `diagonal_relative_error` across architectures
   (`chain.py:142-148`).

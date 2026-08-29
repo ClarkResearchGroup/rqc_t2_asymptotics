@@ -181,7 +181,29 @@ assumption enters. Percy's structural finding should be made precise here —
 dominant-eigenvector is cleanly separable (method shared, one family-specific
 mean map), dominant-label is a per-family theorem with a verified range.
 
-## T9a — The near-degenerate pair (fold into T9) — Theo Theorist
+## T9a — The near-dominant PAIR (fold into T9) — Theo Theorist
+**RETRACTED FRAMING, 2026-08-29 17:30.** This item was written as "two
+near-dominant eigenvalues / doubly degenerate". A newer upstream note
+(`theory/claude/eigenstructure_notes_2026-08-29.md`) retracts that: the mixed
+sector's dominant eigenvalue is **simple at every finite n**, with a gap closing
+like `q^{-N}` — 1.48e-2 at n=16, 1.00e-14 at n=64, 8.66e-24 at n=96, in exact
+rational arithmetic to 40 digits.
+
+The distinction is not pedantic. *Degenerate* implies basis ambiguity inside an
+eigenspace — pick any basis, nothing is lost. The truth is a **conditioning**
+statement: an individual eigenvector's sensitivity is set by the gap *inside*
+the cluster (`q^{-N}`), a cluster projector's by the gap to the rest of the
+spectrum (0.2). Measured, at 1e-13 relative perturbation and n=64: `u_1` rotates
+by 3.0e-2 while `||dP_top2||` stays ~1e-13. Those license entirely different
+theory.
+
+**Consequences:** the shared primitive is the dominant *eigenspace*, not the
+dominant eigenvector — truncate by pairs, never inside one. And "rank two is a
+dead end" is retracted for the *projector* route, which is untried, though it
+stands for the two-amplitudes route.
+
+Original text below, kept because the numbers in it are still right.
+
 Upstream (`pcg_asymptotics_2026-08-29.md` §~300, `pcg_notes.tex` §~732) reports
 that PM has **two near-dominant eigenvalues**, and this is the priority family.
 Three findings, in increasing order of how much they change the playbook:
@@ -261,3 +283,19 @@ Theo will want. Read it, summarise, route to Theo. Not a full re-survey.
 ## T11 — Promote the five sweep findings into `theory/numerics.tex` — TODO — Theo
 Items 1-5 of the sweep. Item 5 in particular slots directly beside what he
 already wrote.
+
+## A2f — Fix the wrong supporting number in the family theory doc — TODO — Manager/Implementer
+`families/perfect_matching/theory.tex` L217 cites 1.57/1.37 as measured evidence
+for choosing `1/(N-1)`. Anna found three upstream statements of that residual;
+the 1.57/1.37 pair is 3x larger than the other two and *decreasing* in n, which
+no `c/N^2` residual does — consistent with `1/N` having been subtracted and
+mislabelled `1/(N-1)`. `pcg_notes.tex` says +0.53; the new note implies 0.524.
+**The conclusion is unaffected** — `1/(N-1)` is still the better finite-N choice,
+and the new note explains why (it absorbs 1 of a2's 1.524). Only the supporting
+number is wrong, and a better one exists. That subsection can now be closed.
+
+## Rule refinement, from A2e
+**Newest wins on framing and retraction. It does not automatically win on
+arithmetic.** Three upstream documents state the same residual; the newest is
+not the outlier, but being newest was not what settled it — checking which value
+was internally consistent was.

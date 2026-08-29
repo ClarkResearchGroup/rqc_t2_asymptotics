@@ -6,7 +6,13 @@ don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 
-**Last updated:** 2026-08-29 ~18:05 ET. Three agents running: Anna (port stage 2), Adam done and reporting, Percy (per-notion playbook).
+**Last updated:** 2026-08-29 ~18:40 ET.
+
+*The bootstrap has reached its point: **the first Implementer is running.**
+`PATTERN.md` promised that an Implementer could follow it without opening
+`theory/`. Nobody had tested that. Iggy is the test, and he's been asked to
+record every place the playbook came up short — that feedback is worth as much
+as the code.*
 
 *Headline since you left: the near-degenerate-pair claim has been **retracted**
 upstream, and we were downstream of it. The mixed sector's dominant eigenvalue
@@ -62,11 +68,11 @@ finds them. Contents are stubs; the structure is the deliverable.
 | Agent | State | Doing |
 |---|---|---|
 | Manfred Manager | alive | this session |
-| Anna Archivist | **running** | A2e done (found the retraction); now A2f + port stage 2 |
+| Anna Archivist | done (A1, A2a–A2f, port stages 1–2) | `shared/` is four modules; 124 tests |
 | Percy Planner | **running** | P4 — per-notion playbook; unblocked by the theory pass |
-| Iggy Implementer | not spawned | waits on structure + port |
+| Iggy Implementer | **running** | I1a (make the registry live), then PATTERN Phase 0 |
 | Theo Theorist | done (T8–T11) | `theory/` now ~4,100 lines across four documents |
-| Adam Auditor | done (C1, C2) | 12 findings filed; `lem:chi2` independently confirmed |
+| Adam Auditor | **running** | C5 — auditing the port, now that it's stable |
 | Sammy Speedster | not spawned | deferred until there's real code to review |
 
 Agents live only as long as this session. If the session ends, the roster is

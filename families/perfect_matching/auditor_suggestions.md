@@ -1160,3 +1160,256 @@ reported as fine is a liability.
   `n ~ 40` route and therefore where C1 Class 1 (multiplicities) and Class 2
   (symmetrised gauge) both live. **This is the highest-value unaudited file in
   the repo** and the audit should resume there.
+
+---
+
+# Adjudication — 2026-08-29, Adam Auditor (targeted, audit queue still paused)
+
+**Environment.** Everything in this section was produced on the project
+interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2),
+today. Earlier sections of this file ran on `qaravan-env`; no number below is
+inherited from those.
+
+**Scope.** Two items the user asked for by name: the `spectral_gap_weak` vs
+`spectral_gap_strong` conflict between `ORDERING.md` E3 and
+`all_notions.py`/`working_notes.md`, and the Implementer's C3/C4 corruption
+result. Nothing else was audited. `lumped.py` is still unread as a whole.
+
+### [correctness] F26 — the two sectors are *similar*, by an explicit per-site conjugation; `spectral_gap_strong ≡ spectral_gap_weak` identically, for every family and every `q` — OPEN
+
+**Where:** `theory/convergence_reductions.tex` §2.2, the paragraph "The strong
+gap does not follow from the weak one" (lines ~735–746); `ORDERING.md` E3 (lines
+93–108) and its row 2 of the recommended order (line 290). Both say the same
+thing in the same words; the doc is the source and `ORDERING.md` cites it.
+
+**Finding.** The licensing sentence is
+
+> "Equal spectra with unequal unit multiplicities give unequal gaps."
+
+Its premise is false, and the same paragraph contains the reason: it already
+says the two sectors are **similar**. Similar matrices have identical spectra
+*with identical multiplicities* — algebraic and geometric — so "equal spectra
+with unequal unit multiplicities" is not a state of affairs that can obtain. The
+paragraph's own cited evidence (a full **multiset** match at `n=4,6,8`) refutes
+it too: a multiset match includes the unit eigenvalues.
+
+The similarity is not the hand-wave `PT_2 ∘ Φ_same ∘ PT_2` on superoperators,
+which does not obviously descend to the label kernel. It descends, and here is
+the matrix. With
+
+```
+m(q) = [[1, -1], [q+1, q-1]],     det m = 2q,     M = m^{⊗n}
+```
+
+we have, **symbolically, for all `q`** (sympy 1.14, exact rational in `q`):
+
+```
+(m ⊗ m) · edge_kernel(q,'same')  =  edge_kernel(q,'mixed') · (m ⊗ m)
+```
+
+— the residual is the exact zero matrix, not a tolerance. Because `M = m^{⊗n}`
+factorises site-wise, it conjugates `E_e ⊗ I` into `E'_e ⊗ I` for **every** edge
+`e`, hence every simultaneous gate set, every convex mixture over gate sets,
+every depth, every `n`. Therefore
+
+```
+K_mixed(any layer word) = M · K_same(same word) · M^{-1}          (exact)
+```
+
+Confirmed numerically as well: max entrywise residual `≤ 6.3e-15` for PM at
+`q=2,3`, `n=4,6`; for a single fixed matching, a single edge (frozen sites), a
+path i.i.d. single-edge mixture, a cycle mixture, non-uniform mixture
+probabilities, and ragged `n=5`. The edge identity holds at `q = 2,3,4,5,7,11`.
+
+**Consequences, in order of how much they change:**
+
+1. **`spectral_gap_strong == spectral_gap_weak` is a theorem, not a
+   measurement, and not PM-specific.** The Implementer's `4.2e-15` at `n=4,6,8`
+   is right and is round-off. Measured here independently: `0.5466666666666666
+   / 0.5839999999999999 / 0.5736099111219534`, sectors differing by
+   `0.0 / 2.2e-16 / 6.2e-15`. Unit-modulus mode count is `2` in **both** sectors
+   at all three `n` (so `subdominant_modulus`'s `unit_modes=2` is right, and it
+   is right in both sectors for the same reason).
+2. **The Planner's own prescribed computation also gives equality**, so this is
+   not two agents measuring different objects. E3 says to take the mixed gap by
+   deleting the absorbing all-ones row and column and reading the subdominant
+   eigenvalue of the complement. Done: that complement has `λ = 1, 0.5466667`
+   (`n=4`), `1, 0.584` (`n=6`), `1, 0.57360991` (`n=8`) — identical to the
+   same-sign **even** parity block's `λ_2`, which is the max over the same-sign
+   classes (the odd block gives `0.333333 / 0.328 / 0.41714286`, always
+   smaller). Equality survives every definition of "the gap" I could construct.
+3. **The structural observation in E3 is true and is not the same claim.**
+   Same-sign has one unit mode per parity block; mixed has the support measure
+   plus the absorbing identity-Pauli row. Those *are* structurally different
+   coordinate decompositions — a `128/128` split against a `1/255` split at
+   `n=8`. A matrix can carry several invariant decompositions; the count of unit
+   eigenvalues is `2` either way. The invalid step is
+   *structurally different unit eigenspaces ⟹ unequal unit multiplicity*.
+
+**Suggested fix.**
+
+- `theory/convergence_reductions.tex` §2.2: replace the paragraph with the
+  similarity, stated with the conjugator and its licence. Suggested wording of
+  the load-bearing sentence: "**#2′ = #2 identically**, because
+  `K_mixed = m^{⊗n} K_same m^{-⊗n}` with `m = [[1,-1],[q+1,q-1]]`, an identity
+  in `q` on the 4×4 edge kernel that lifts site-wise to every layer word. This
+  is unconditional — it needs no assumption label, because it is an identity of
+  the edge kernels rather than a property of an ensemble." Keep the (c′)
+  paragraph on `eq:gaptotvd` unchanged: the *within-class* `λ_1` warning there
+  is correct and is a different point.
+- `ORDERING.md`: `#2′` is **not** a serial predecessor of anything by way of the
+  gap. Delete the E3 edge as a gap dependency and mark row 2 "free from #2, by
+  the sector similarity (F26)". See F27 for what must *not* be deleted with it.
+- `shared/notions.py`: `spectral_gap_strong` should say in its docstring that it
+  is provably equal to `spectral_gap_weak` for any family built from
+  `edge_kernel`, so a future reader does not read the equality as evidence.
+
+### [correctness] F27 — two things that must not be inherited from F26: the sector-agreement check is vacuous, and the DEV *amplitude* is not free — OPEN
+
+**Where:** `shared/notions.py::notions_at_depth` (`out['gap_by_sector']`);
+`ORDERING.md` E3's second claim, that `#2′` "unblocks the DEV rung of #4, #6,
+#8".
+
+**Finding, two halves.**
+
+1. **`gap_by_sector`'s two entries can never disagree.** By F26 they are equal
+   for every family, every `n`, every `q`, exactly. So any future use of "the
+   two sectors' gaps agree" as a sanity check is a check that cannot fire —
+   auditor notes C5/C14, the shape where a guard's clauses are identities on the
+   route that calls it. It is fine to keep the field (it is free and it records
+   provenance); it is not fine to read agreement as evidence of anything.
+2. **The similarity is exact in algebra and ill-conditioned in floating point,
+   and the strong notions' amplitudes go through the ill-conditioned part.**
+   `κ(M) = κ(m)^n`; at `q = 2`, `κ(m) = 2.618`, giving `κ(M) = 4.7e1` (`n=4`),
+   `2.2e3` (`n=8`), `4.9e6` (`n=16`), `2.4e13` (`n=32`), `5.6e26` (`n=64`).
+   Transporting the subdominant eigenvector across sectors is accurate now
+   (residual `7.4e-16 / 1.5e-15 / 8.3e-15` at `n=4,6,8`) and will not be at the
+   sizes this project cares about. So: the **eigenvalue** is free from the
+   same-sign solve at every `n`; the **eigenvector / amplitude** is free only
+   below roughly `n ~ 16` and must be solved in its own sector above that.
+   This is exactly C1 Class 2 (the gauge that returns plausible noise where the
+   amplitude is read), arriving through a new door.
+
+**Suggested fix.** In `ORDERING.md`, split E3 into the two halves: drop the gap
+edge (F26), keep an amplitude edge for `#4, #6, #8` and annotate it "the mixed
+eigenvector is *not* transportable from same-sign at large `n`: `κ(m^{⊗n})`
+grows as `2.618^n`, `5.6e26` at `n=64`". If anyone does implement the transport
+as an optimisation, it needs a measured `n` ceiling in the sense of
+`numerics.tex` §2.5, not a computed one.
+
+### [correctness] F28 — `rem:exactdegen`'s degeneracy is understated at `n=6` and absent at `n=8`; the claim has no verified range attached in the sense the project means — OPEN
+
+**Where:** `theory/approximations.tex` `rem:exactdegen`, the sentence "the
+same-sign *odd* parity block of `perfect_matching` has `λ₁=λ₂=λ₃` at `n=4` and
+`n=6`". Also `ORDERING.md` E4, which repeats it.
+
+**Finding.** Measured on the one-period PM layer, `q=2`, same-sign, odd parity
+block, top non-unit `|eig|` (the doc's indexing, `λ₀ = 1`):
+
+| `n` | odd block, top non-unit `|λ|` | its multiplicity |
+|---|---|---|
+| 4 | `0.33333333` | **3** |
+| 6 | `0.328` | **6** |
+| 8 | `0.41714286` | **1** — simple, then `0.31687915` six-fold |
+
+So the claim is right at `n=4`, **understated at `n=6`** (six-fold, not
+three-fold — the rank rule "`r` must be at least the multiplicity" therefore
+demands `r ≥ 6` there, not `r ≥ 3`), and **false at `n=8`**, where the odd
+block's top is simple and the degeneracy has moved off the top. The remark's
+framing — "by a symmetry rather than by a coincidence", `g_in = 0` "at every
+`n`" — does not survive `n=8` as stated: whatever the symmetry is, it stops
+pinning the *top* of the odd block.
+
+This does not change the family's deliverable (the odd block still never
+dominates: `0.417 < 0.574` at `n=8`), which is exactly the condition under which
+this project's errors survive. Its cost is to the rank rule, which is stated in
+terms of "the multiplicity" without a number that is right.
+
+**Suggested fix.** Two sentences in the remark: give the measured multiplicity
+per `n` (`3, 6, 1` at `n = 4, 6, 8`), and state the range as `n = 4, 6` with
+`n = 8` recorded as a counterexample to the top-of-block version of the claim.
+If the symmetry argument is meant to be general, it needs to explain why it
+stops applying at `n=8`; if it is empirical, it needs to say so. Either way the
+even block, which is the one that is read, is unaffected: its top non-unit is
+simple at `n = 4, 6, 8` (`0.5466667`, `0.584`, `0.57360991`).
+
+### [correctness] F29 — the guard that catches C3 *and* C4 is computed, returned, and thrown away by the harness that concludes it does not exist — OPEN
+
+**Where:** `families/perfect_matching/lumped.py::run` (returns `drift`),
+`::assert_lumping` (four guards, `drift` not among them),
+`::lumping_residuals` (five residuals, `drift` not among them);
+`phase13.py::pair_curve` line 90–92 (returns it) and `phase13.py::stage_teeth`
+line ~232, `c, _, g = pair_curve(...)` — the `_` is the drift.
+
+**Finding.** I replicated `teeth` independently at `n=8`, `T=1..24`, all nine
+row weights, and reproduce the Implementer's five rows exactly, including that
+C3 passes `cover`, `rowsum` and `pisum` at machine precision (`0.0`,
+`2.2e-16`, `4.4e-16`) and fires only `stationary` (`5.7e-1`) and `balance`
+(`4.6e-1`). That part of his conclusion is **confirmed**.
+
+What the harness does not report is that `run` also computes the *other* half of
+the auditor's Class-1 normalisation check — `sum_C P[C] = 1` on the
+**propagated** mass, as `drift[T] = ⟨Π, u⟩ = Σ_C P[C] − 1` pre-projection — and
+that it fires on **every** corruption:
+
+| case | `cover` | `rowsum` | `pisum` | `stationary` | `balance` | **`drift`** | readout error |
+|---|---|---|---|---|---|---|---|
+| C0 clean | 0 | 2e-16 | 1e-16 | 3e-16 | 1e-16 | **7.8e-16** | 4.4e-15 |
+| C1 no `m` | 0 | 2e-16 | **8.5e-1** | **5.7e-1** | **4.6e-1** | **4.4e-1** | 1.7e+3 |
+| C2 density | 0 | **9.2e-1** | 1e-16 | **9.6e-1** | **4.6e-1** | **8.5e-1** | 9.9e-1 |
+| C3 no `m`, renormalised | 0 | 2e-16 | 4e-16 | **5.7e-1** | **4.6e-1** | **8.0e-1** | 7.3e-1 |
+| C4 dropped orbit | **2.2e-1** | **7.4e-1** | **6.2e-1** | **5.0e-1** | 1.3e-16 | **4.9e-1** | 6.9e-3 |
+
+So the sharp statement is **not** "for a ratio lumping the standing guard is
+detailed balance, not normalisation". It is:
+
+- the normalisation guard that fails on C3 is the one on the **reference**
+  (`Σ_C Π[C] = 1`), which renormalising is defined to defeat;
+- the normalisation guard on the **propagated mass** (`Σ_C P[C] = 1`) is a
+  different check, it is the one the auditor's Class-1 note actually asks for
+  first, it fires at `8.0e-1` on C3, and it is the **only** cheap check that
+  fires on all four corruptions. `balance` is blind to C4 (`1.3e-16`);
+  `cover`/`rowsum`/`pisum` are blind to C3. The two cheap guard families are
+  complementary, not ranked.
+
+The drift is currently a *reported diagnostic* in `stage_shell`
+(`max_preprojection_drift`) and nothing else — it is not in `assert_lumping`, so
+no production path refuses a number on it, and `stage_teeth` discards it, so the
+project's own "demonstrate the guard firing in the same commit" rule
+(`PATTERN.md` §0.8 rule 4) has not been met for it.
+
+**Suggested fix.** Three small edits, all in this family's code:
+
+1. `stage_teeth`: capture the drift (`c, dr, g = pair_curve(...)`) and add
+   `max|drift|` as a sixth column of the guard table. This is a one-character
+   change to a line and one entry in `worst`, and it converts the C3 row's
+   conclusion from "only balance catches it" to the correct pairing.
+2. `assert_lumping`: it cannot check the drift (it has no `u`), so add a
+   separate `assert_mass_conserved(Pi, u, tol)` called from `run` at every
+   depth **before** the reprojection, raising rather than returning. The
+   docstring should say why it must be pre-projection: after the projection it
+   is identically zero and the check is vacuous — `lumped.py` already says this
+   in prose at line 84–86 and then does not act on it.
+3. `lumped.py`'s module docstring lists "four guards" against the Class-1 trap;
+   make it five and put the drift first, since it is the one with full coverage
+   on the corruptions actually built.
+
+**One wording correction, small and worth making because it is a factor.** The
+working note and the report say C3 "under-reports `eps_r` by 27%". Measured,
+`got/truth` is `0.2701` at the `1e-2` crossing and lies in `[0.2701, 0.2861]`
+across all depths: the route reports **27% *of* the truth**, i.e. it
+under-reports **by 73%**, a factor of `3.7`. `rel = 7.2986e-01` in the stored
+row is `1 − 0.2701` and is the shortfall, correctly. "Under-reports by 27%"
+reads as a mild shortfall and describes a different, much less alarming number
+than the one that was measured; C4's `0.69%` is genuinely small, and the two
+should not be phrased the same way.
+
+### C4 is confirmed and is the sharper half of the pair
+
+`C4` moves `eps_r` by `6.9e-3` and the depth-to-reach at `1e-2` by
+`0.0000` layers (measured `1.8e-15`, i.e. zero), while four of five guards fire
+between `2.2e-1` and `7.4e-1`. The Implementer says he did not expect this and
+he is right to record it: it is the mirror of C3, and the pair together is the
+argument for keeping guards that no readout justifies. Filed as a pattern in
+`_agents/correctness-auditor/notes.md` rather than as a finding, because there
+is nothing to fix.

@@ -794,3 +794,41 @@ cheapest resumption point, is at the end of the C14/C17 section of
   the repo** (419 lines, unread). It is the `n ~ 40` route, so C1's Class 1
   (multiplicities) and Class 2 (symmetrised gauge) both live there. Resume the
   audit there, not at the top of the queue.
+
+---
+
+## C19 — Follow-up from the spectral-gap adjudication — TODO — filed by Adam Auditor, 2026-08-29
+
+Four findings, F26–F29, in `families/perfect_matching/auditor_suggestions.md`
+under "Adjudication — 2026-08-29". All measured on the project interpreter
+`/opt/miniconda3/envs/rqc-t2/bin/python`. Owners differ per finding — this is
+one task only because it came from one pass.
+
+- **F26 — Theo + Percy.** `convergence_reductions.tex` §2.2's "equal spectra
+  with unequal unit multiplicities give unequal gaps" is false and its own
+  cited evidence refutes it. The sectors are **similar** at the label level:
+  `k_mixed = (m⊗m) k_same (m⊗m)^{-1}` with `m = [[1,-1],[q+1,q-1]]`, verified
+  symbolically for all `q`, and `m^{⊗n}` lifts it to every layer word of every
+  family. So `spectral_gap_strong ≡ spectral_gap_weak` **identically**, not for
+  PM by accident. The Implementer's `4.2e-15` is round-off and is right.
+  `ORDERING.md` E3 loses its gap edge; row 2 of the recommended order is free.
+- **F27 — Percy.** Do *not* delete all of E3 with it. The eigen**value** is
+  free at every `n`; the eigen**vector** (which is what the strong notions'
+  amplitude rung needs) is transportable only at small `n`, because
+  `κ(m^{⊗n}) = 2.618^n` — `2.2e3` at `n=8`, `5.6e26` at `n=64`. Also:
+  `gap_by_sector`'s two entries can now never disagree, so that agreement is not
+  evidence of anything.
+- **F28 — Theo.** `approximations.tex` `rem:exactdegen`: the same-sign odd
+  block's top non-unit eigenvalue is 3-fold at `n=4`, **6-fold at `n=6`**, and
+  **simple at `n=8`**. The remark says 3-fold at `n=4,6` and implies `g_in = 0`
+  at every `n`. Needs the measured multiplicities and an honest range.
+- **F29 — Iggy.** `Σ_C P[C] = 1` on the **propagated** mass (`run`'s
+  pre-projection `drift`) fires at `8.0e-1` on C3 and on all four corruptions,
+  including C4 where detailed balance is blind. It is computed, returned, and
+  discarded by `stage_teeth` (`c, _, g = pair_curve(...)`), and it is not one of
+  `assert_lumping`'s four guards. Capture it in the teeth table and assert it in
+  `run` pre-projection. Also: C3 under-reports by a factor **3.7** (reports 27%
+  *of* truth), not "by 27%".
+
+Blocks nothing. **The audit queue stays paused** — C15, C16, C18 remain filed
+and `families/perfect_matching/lumped.py` is still the resumption point.

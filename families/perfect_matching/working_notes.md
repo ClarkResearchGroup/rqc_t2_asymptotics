@@ -856,3 +856,100 @@ I ran that self-check in Phase 1.2 and it passed only because I compared the
 curve against my own eigensolve rather than against the section's stated
 prediction. Had I compared against the prediction I would have "fixed" a
 correct number. Reported upward as playbook gap #7.
+
+---
+## 2026-08-29 — Iggy Implementer — the cap, the pinned interpreter, the deliverables
+
+### The 120s cap: what I was actually doing, and what I do now
+
+**Before this entry, my guard was the tool's own foreground timeout, which
+backgrounds a job rather than killing it.** Two runs this session exceeded 120 s
+and were backgrounded; one I had to `pkill` by hand. That is not enforcement,
+and I had been reporting cap-compliance on the strength of arithmetic
+(reach tables) rather than on a mechanism. Recording it plainly because the
+alternative is to describe an intention as a practice.
+
+**`timeout` does not exist on this machine** — neither GNU `timeout` nor
+`gtimeout` is on PATH, checked directly. So the shell wrapper the rule implies
+is unavailable and the cap has to live inside the process.
+
+`cap.py` (family-local, **marked for promotion to `shared/budget.py`**, which
+`CONVENTIONS.md` §4 already names for exactly this):
+
+- `hard_cap()` — `signal.setitimer(ITIMER_REAL, 115)`, raising `CapExceeded`
+  from wherever the process happens to be. Installed at every stage entry point
+  in `phase0/phase1/phase13/ladder/all_notions/figures`. **Demonstrated firing**
+  on an infinite loop at the requested 2.0 s (`CAP FIRED after 2.01s`), and
+  demonstrated firing *in production*: the extended `sweep` stopped at n=72 and
+  the checkpointing kept all 35 sizes.
+- `predict()` / `check()` — the Phase 0 estimate recorded before the run and
+  compared after, with a miss beyond 4x reported as a **cost-model defect**.
+  On `(n-1)!!·4^n` growth, being wrong by 4x about one size is being wrong by
+  600x about three.
+- **Stated limitation:** SIGALRM is delivered between bytecodes, so it bounds
+  Python-level divergence exactly and BLAS-level divergence only to the
+  granularity of one call. Everything here is a loop over small ops (largest
+  single array op in `lumped.py` is a 441x441 matvec), so the granularity is
+  milliseconds — but that is a property of this code, not a guarantee.
+
+### The pinned interpreter changes the reach numbers materially
+
+`/opt/miniconda3/envs/rqc-t2/bin/python`, 3.14.7 / numpy 2.5.2. Values first:
+**n=8, all nine notions, agrees with the qaravan-env run to 3.6e-5**, which is
+exactly the 5-significant-figure precision I quoted. Same numbers, different
+speed.
+
+| what | qaravan-env | rqc-t2 | note |
+|---|---|---|---|
+| all nine notions, n=8, both sectors, 12 depths | 30.35 s | **1.90 s** | 16x |
+| pair chain, n=40, 41 rows x 40 depths | 5.9 s | **1.10 s** | |
+| pair chain, n=48 | **> 120 s (out)** | **2.44 s** | |
+| pair chain, n=80 | not attempted | **24.3 s**, 1.89 GB | |
+
+**My reported reach of n=40 was wrong.** Part is the interpreter and part is
+that the n=48 measurement was taken under the load-average-212 window. The real
+pair-chain limit is **memory, not time**: the DP holds `C(n+3,3)` count vectors
+at level n, growing like n^4 — 0.66 GB (n=64), 1.15 (72), 1.89 (80). Quoting a
+time-based reach names the wrong constraint. `phase13.sweep` now runs to n=80
+and the dominant-row claim is verified to **n=72** (the cap fired at n=72 and
+the checkpoint kept everything up to it).
+
+Lesson recorded rather than just fixed: **a reach measured once, under unknown
+machine load, on a borrowed interpreter, is not a reach.** I reported n=40 as a
+boundary with the same confidence as the numbers that were actually gated.
+
+### The deliverable figure
+
+`results/perfect_matching__additive_weak__same.{png,json}` — three panels:
+(a) exact vs the delivered formula at n=8/32/200, which is where the
+convergence is *visible* (at n=8 the formula is +1.9 layers wrong; by n=200 the
+curves are not separable by eye); (b) departure from exact vs n, the
+convergence claim; (c) the per-rung ablation. Filled+solid = computed here,
+open+dashed = upstream replotted; they coincide on the n=32/64/128 overlap.
+
+Two near-misses worth recording:
+
+- **First render had the axes collapsed to slivers** — `tight_layout` with long
+  xlabels and annotation boxes. Fixed with explicit `subplots_adjust`. I would
+  not have caught this without looking at the image.
+- **The n=4 exception note sat behind panel (b)'s legend** in the second render
+  — i.e. exactly the "a plot makes it easy to be careless" failure. Moved to a
+  figure-level footnote.
+- The agreement annotation initially quoted the **worst rung** (2.4e-8, driven
+  by n=32) under a caption that read like the E0 claim. Now both are quoted
+  separately: E0 1.1e-13, worst rung 2.4e-8. Collapsing them would have
+  restated a weaker claim under a stronger claim's number.
+
+Binary policy: `results/.gitignore` scoped to this family ignores `*.png`; the
+JSON series is tracked. **The repo-root `.gitignore` carries no binary-policy
+entries at all** (`CONVENTIONS.md` §8) — reported, not patched, since it is not
+mine.
+
+### Missing infrastructure
+
+**There is no TeX toolchain on this machine** — no `pdflatex`, `xelatex` or
+`latexmk`. So `theory.tex` cannot be compiled by the agent that writes it. I ran
+a structural check instead (environments balanced, no undefined `\ref`, every
+tabular row matching its declared column count) and it passes, but that is a
+substitute for a compile and not a compile. Reported per §0.8 rule 3 rather than
+worked around.

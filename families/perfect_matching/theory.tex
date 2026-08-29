@@ -43,8 +43,13 @@
 %%   strong_designs_code/pcg_asymptotics_2026-08-29.md
 %% Those six overlap heavily and disagree in places; disagreements are
 %% recorded in this document rather than silently resolved.
-%% NOTHING HERE HAS BEEN RE-DERIVED OR RE-RUN BY US. Every number is a
-%% report of an upstream measurement. Status tags mark which is which.
+%% UPDATED 2026-08-29 (Implementer, Phase 1.3 + the ablation ladder).
+%% The banner above was true when written and is no longer. Sections
+%% 3, 5, 6 and 7 are now OUR OWN computation, on this repo's chains,
+%% gated as described in Section 3. Where a number is still an
+%% upstream report it says so in the same sentence. The rule for
+%% reading this document: if a number does not name its provenance,
+%% that is a defect, not a default.
 %% ===================================================================
 
 \section{The ensemble}
@@ -78,11 +83,47 @@ eigensolve. \textbf{[VERIFIED]} upstream: $\operatorname{spec}=\bigcup_{j}
 \operatorname{spec}(A_j)$ to $10^{-15}$ at $n=6,8,10$, with multiplicities
 $\binom{n}{j}-\binom{n}{j-1}$.
 
-\subsection*{Lumpability}
-The chain lumps to the pair $(i,j)=(|A_T\cap B|,|A_T\setminus B|)$, and further,
-at the extremal weights, to an $O(n)$-state chain. This is what carries exact
-computation to $n\sim40$ and, in the specialised chains, to $n\sim1000$--$8192$.
-\textbf{[VERIFIED]} upstream.
+\subsection*{Lumpability --- and the two conditions it needs, not one}
+\label{sec:lump}
+
+Fix a query row $b$ with $|b|=h$. Its stabiliser $S_h\times S_{n-h}$ acts
+transitively on
+\[
+  C(j,k)=\{a:\ |a\wedge b|=j,\ |a\wedge\neg b|=k\},
+\]
+so $\sum_{a'\in C'}K(a,a')$ is constant over $a\in C$: the chain is
+\emph{strongly lumpable} (Kemeny--Snell) onto $O(n^2)$ classes, exactly and with
+no error term. At the extremal weights $h=0,n$ the stabiliser is all of $S_n$,
+the classes collapse to $|a|$ alone, and the chain is $O(n)$ states.
+
+\begin{remark}[Lumpability of the kernel is not sufficient, and this is the
+step a reader will get wrong]
+A relative-error readout also needs $\pi_b$ \emph{constant on classes}. Here it
+is, because $\pi_b(a)$ depends on $a$ only through $|a|=j+k$, which is constant
+on $C(j,k)$. Kernel lumpability alone gives the class \emph{masses} and not the
+ratio: with a $\pi$ that varied inside a class, $\TVD$ would still be computable
+from the lumped chain and $\varepsilon_r$ would not. Both conditions hold for
+this family; a family where only the first holds gets one notion and not the
+other. \textbf{[DERIVED]}
+\end{remark}
+
+\paragraph{Mass coordinates, and why the multiplicity appears exactly once.}
+Carry $P[C]=\sum_{a\in C}R_b(a)$, and take the reference as
+$\Pi[C]=m(C)\,\pi_b(j+k)$ with $m(C)=\binom{h}{j}\binom{n-h}{k}$. Then
+\[
+  \TVD=\sum_C\max(P[C]-\Pi[C],0),\qquad
+  \varepsilon_r=\max_C\left|\frac{P[C]}{\Pi[C]}-1\right|,
+\]
+and no multiplicity appears in either readout: $m$ enters through $\Pi$ alone,
+and $\Pi$ is a probability vector. Parity is conserved ($|a| \bmod 2$ is
+invariant), so the chain lives on one parity block and $\sum_C m(C)=2^{n-1}$.
+
+\paragraph{Reversibility of the lumped chain, which is what licenses the gauge.}
+$\Pi[C]L[C,C']=\Pi[C']L[C',C]$, inherited from the full chain because $\pi$ is
+constant on classes. \textbf{[VERIFIED]} here to $1.3\times10^{-16}$. This is
+not bookkeeping: it makes $L$ its own time-reversal, so the \emph{ratio} gauge
+$u=P/\Pi-1$ evolves as $u\mapsto Lu$ with no separate applier. See
+\S\ref{sec:gauge} for why that matters more than it sounds.
 
 \subsection*{The rank collapse --- and what it is not}
 \begin{proposition}[Rank collapse]
@@ -148,6 +189,138 @@ amplitude, and the readout are all shared machinery
 (\texttt{theory/convergence\_reductions.tex}, ``Numerical technique''). A
 different family supplies a different mean map and everything downstream
 re-runs unchanged. This is the cleanest shared/family seam in the project.
+
+\section{What this repository computes, and how far}
+\label{sec:routes}
+
+Four exact routes, each gated against the one below it. Nothing in this section
+is an approximation.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+route & states & reach & what binds \\
+\midrule
+\texttt{dense\_2n}, all nine notions & $2^n$ & $n=8$ & $(n-1)!!\times 4^n$ \\
+\texttt{dense\_2n}, weight-reduced rows & $2^n$ & $n=10$ & same \\
+\texttt{pair\_chain} (exact $\varepsilon_r$, every row) & $O(n^2)$ & $n=80$ & \textbf{memory}, $1.9$\,GB \\
+\texttt{shell\_chain} (extremal row only) & $O(n)$ & $n=200$ tested & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Timings on the pinned interpreter (\texttt{environment.yml},
+Python 3.14.7 / numpy 2.5.2), all inside the 120\,s cap: the pair chain is
+$1.1$\,s at $n=40$ and $24$\,s at $n=80$. \textbf{The pair chain's limit is
+memory, not time} --- the DP holds every count vector at level $n$, $\binom{n+3}{3}$
+of them, growing like $n^4$: $0.66$\,GB at $n=64$, $1.15$ at $n=72$, $1.89$ at
+$n=80$. Quoting a time-based reach here would name the wrong constraint.
+
+\subsection*{The gates}
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+what & against & agreement \\
+\midrule
+closed-form $\pi$ & \texttt{shared.kernels.stationary}, every label & $0.0$ (bitwise) \\
+lumped layer matrix $L$ & brute lumping of the full $2^n$ layer, every $h$ & $7.8\times10^{-16}$ \\
+lumped $\varepsilon_r$ & full $2^n$ route, $n=4,6,8$, every $h$, $T\le24$ & $9.8\times10^{-15}$ \\
+shell chain & pair chain at $h=0$, $n=4$--$40$ & $5.0\times10^{-16}$ \\
+shell chain & full $2^n$ route, row $0$, $n\le10$ & $1.6\times10^{-13}$ \\
+shell chain $\TVD$ & \textbf{upstream's E0 rung}, $n=32,64,128$ & $1.1\times10^{-13}$ layers \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The overlap is $504$ $(n,h,T)$ points and is asserted non-empty in code. The last
+row is the strongest single validation available: a chain written here, gated
+only to $n\le10$, reproducing an independent implementation's exact depths at
+$n=32,64,128$, sharing no code with it.
+
+\begin{remark}[Agreement between two names for one computation is not agreement]
+The shell-chain-vs-pair-chain row would be vacuous if the shell chain were coded
+as the $h=0$ case of the pair chain, which it is mathematically. It is therefore
+written from a \emph{second} derivation --- an exact count of disagreeing pairs
+in a random matching times a binomial --- sharing only the gate weights with the
+DP. \texttt{PATTERN.md} \S1.3's ``agreement on an empty overlap is not
+agreement'' has this sibling, and it is the reason that row is listed separately
+from the full-space rows rather than in place of them.
+\end{remark}
+
+\subsection*{The guards, and which one actually catches a dropped multiplicity}
+\label{sec:guards}
+
+A lumped route that drops class multiplicities reports a number that is
+positive, decays geometrically, and fits an exponential. Four guards run before
+any number is read; each was fed a deliberate corruption and confirmed to
+reject it \textbf{[VERIFIED]} at $n=8$ against truth from the full $2^n$ route:
+
+\begin{center}
+\begin{tabular}{llrl}
+\toprule
+corruption & $\varepsilon_r$ rel.\ error & depth error & guards that fired \\
+\midrule
+clean & $4.4\times10^{-15}$ & $+0.0000$ & none \\
+$\Pi$ without $m$ & $1.66\times10^{3}$ & --- & $\sum\Pi$, stationarity, balance \\
+per-class \emph{density} transition & $0.995$ & $-3.05$ & row sums, stationarity, balance \\
+$\Pi$ without $m$, \textbf{renormalised} & $0.730$ & $\mathbf{-2.35}$ & \textbf{balance and stationarity only} \\
+one orbit dropped & $6.9\times10^{-3}$ & $+0.0000$ & $\sum m=2^{n-1}$, and three more \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[The normalisation guard does not cover a ratio readout]
+\label{prop:balance}
+On a \emph{mass} readout, dropping $m$ moves $\sum_C\Pi[C]$ off $1$ and the
+standing normalisation check fires. On a \emph{ratio} readout an implementer who
+drops $m$ and then renormalises $\Pi$ to sum to $1$ passes that check --- row 4
+above passes it at $4.4\times10^{-16}$ --- while under-reporting $\varepsilon_r$
+by $27\%$, i.e.\ reaching threshold $2.35$ layers early. Under-reporting is the
+direction that manufactures design certificates, and no upper-bound assertion
+can catch it. \textbf{The guard for a ratio readout is detailed balance};
+normalisation is the guard for a mass readout. \textbf{[VERIFIED]}
+\end{proposition}
+
+\begin{remark}[A reasonable number is not a checked number]
+The last row is the sharper lesson. A dropped orbit moves $\varepsilon_r$ by
+$0.69\%$ and the depth-to-reach by $0.0000$ layers --- the readout is
+essentially blind --- while four guards fire loudly. The number \emph{is}
+reasonable to four significant figures and the route is still wrong.
+\end{remark}
+
+\subsection*{Gauge: why the ratio gauge and not the additive one}
+\label{sec:gauge}
+
+The deviation must be carried, not reconstructed, and reprojected every step.
+In \emph{mass} coordinates the additive gauge's floor is
+$\varepsilon_{\rm mach}\,\Pi_{\max}/\Pi_{\min}$, measured here as
+$4.5\times10^{-12}$ ($n=8$), $2.1\times10^{-7}$ ($16$),
+$\mathbf{1.2\times10^{-2}}$ ($24$), $3.9\times10^{7}$ ($40$). At $n=24$ that
+floor is \emph{above} the $10^{-3}$ level at which a depth-to-reach is wanted.
+The ratio gauge holds every component at comparable magnitude and floors at
+$\varepsilon_{\rm mach}$ independent of $n$; it is available because the lumped
+chain is reversible (\S\ref{sec:lump}). \textbf{The gauge is what makes the
+reach, not the lumping alone.} \textbf{[VERIFIED]}
+
+The reprojection $u\mathrel{-}=\langle\Pi,u\rangle$ is exact in exact arithmetic
+and not in floating point. Ablating it:
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+$n$ & 8 & 16 & 24 & 40 \\
+\midrule
+no-reprojection vs reprojection, max relative, $T\le80$ &
+$3.6\times10^{3}$ & $3.5\times10^{8}$ & $7.3\times10^{10}$ & $1.0\times10^{13}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent In the additive gauge at $n\le8$ this ablation shows nothing until
+depth $\sim55$ and the guard cannot be validated at reachable sizes. In the
+ratio gauge it bites everywhere, because an unprojected constant never decays
+while the true $u$ does, so the two curves \emph{diverge} instead of merging.
+\textbf{[VERIFIED]}
 
 \section{Empirical asymptotic formulas}
 
@@ -230,6 +403,26 @@ different numbers at finite $N$, so code must choose.
 An independent review separately confirms the $1/(N-1)$ term is
 $q$-independent; note that the \emph{residual} coefficient is not
 ($+0.53/{-0.25}/{-0.69}$ above), so do not carry $0.524$ to $q\neq2$.
+
+\paragraph{Now evidenced on our own route, not inherited.} $\lambda_2$ of this
+repo's shell chain against the two candidate forms, $q=2$
+\textbf{[VERIFIED here]}:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$n$ & $\lambda_2$ (ours) & $\lambda_2/\lambda_*$ with $1/(N-1)$ & with $1/N$ \\
+\midrule
+$64$  & $0.416032679$ & $1.000384$ & $1.00098$ \\
+$200$ & $0.405039163$ & $1.000035$ & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The ratio improves like $N^{-2}$, which is the conjecture's own
+stated error bar, and the $1/N$ variant is three times worse at $n=64$. So the
+choice recorded above on two upstream measurements is now also the choice our
+own chain makes, from a third and independent direction.
 
 \paragraph{Correction, 2026-08-29.} An earlier draft of this subsection cited
 a third measurement --- residual $\times N^2$ equal to $1.57$ at $n=64$ and
@@ -389,21 +582,202 @@ validity and none is unconditional.}
 \toprule
 claim & status & verified range \\
 \midrule
-same-sign worst row is $h=n$, tied with $h=0$ & \textbf{[VERIFIED]} & every even $n\ge6$ \\
-\quad --- \textbf{$n=4$ is an exception}: $h=2$ wins by 34\% & \textbf{[VERIFIED]} & $n=4$ \\
+same-sign worst row is $h=n$, tied with $h=0$ & \textbf{[VERIFIED here]} & every even $6\le n\le72$ \\
+\quad --- \textbf{$n=4$ is an exception} (see below) & \textbf{[VERIFIED here]} & $n=4$ \\
 mixed worst row is the weight-one Pauli $h=1$ & \textbf{[VERIFIED]} & all $h$, even $n\le28$, $T\le25$ \\
 $\max_h A(h)$ attained at $h=0$ & \textbf{[FITTED]} & exhaustive only to $N=44$ \\
-$\varepsilon_r$ diagonal collapse, both sectors & \textbf{[VERIFIED]} & $n\le8$, $T\le8$ \\
+$\varepsilon_r$ diagonal collapse, \emph{global} (\S\ref{sec:coincide}) & \textbf{[VERIFIED here]} & $n\le8$, $T\le24$, $1.2\times10^{-15}$ \\
+\quad --- the \emph{rowwise} statement is \textbf{false} & \textbf{[REFUTED here]} & fails by $0.19$ at $n=4$ \\
 mixed sector dominates the additive error & \textbf{[VERIFIED]} & every $n$, $T$ measured \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\paragraph{The $h=0$/$h=n$ tie is one row counted twice.} The same-sign edge
+kernel sends $00$ and $11$ to the \emph{same} distribution
+(rows $00$ and $11$ of $k_e$ are identical), so a layer maps $\delta_b$ and
+$\delta_{\bar b}$ to the same measure and $R_b=R_{\bar b}$ identically at every
+depth. The reported ``tie count 2'' at the argmax is therefore not two competing
+optima; it is one row appearing under two labels. \textbf{[DERIVED]}, and
+\textbf{[VERIFIED here]} for every even $6\le n\le72$ as an exact tie.
+
+This is the edge-level statement of the rank collapse $FK_M=K_M$ of \S2. Stated
+this way it is checkable in one line and does not require the projection
+argument; stated the other way it explains \emph{why} the tie is exact rather
+than asymptotic. They are the same fact and neither supersedes the other.
+
+\paragraph{The $n=4$ exception, measured here --- and a number we could not
+reproduce.} At $n=4$ the extremal row is not the argmax. On the \textbf{weak
+relative} readout at $T=16$ the extremal row is $0.658535$ of the maximum, i.e.\
+a weight-2 row wins by $\mathbf{51.9\%}$, with all six weight-2 labels tied
+\textbf{[VERIFIED here]}. \texttt{PATTERN.md} \S2.1 records this exception with
+the figure \textbf{34\%}. We have reproduced the \emph{exception} and not the
+\emph{number}, and we do not assume the two are the same quantity: \S2.1's
+figure carries no readout or depth, and this family's readouts differ from one
+another by factors of exactly this size (\S\ref{sec:coincide}). Recorded as an
+open discrepancy rather than resolved in either direction.
 
 \paragraph{Assumption A6 is the weak link.} The upstream derivation's assumption
 that the max over labels is attained at $k=0$ is the one item there that is
 neither definition nor proof, and it is \textbf{false in the large-depth
 regime}. Any use of the dominant-label reduction here must state its depth
 window.
+
+\section{The ablation ladder: which approximation costs what}
+\label{sec:ladder}
+
+Same-sign sector, additive readout, extremal row, threshold $\eta=0.05$ per
+sector. Six rungs, each adding \textbf{exactly one} approximation to the one
+below, so the cost of each is a difference of adjacent rows and the costs sum to
+the total. Nothing is fitted anywhere in this ladder.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+E0 exact & the shell chain of \S\ref{sec:routes}. \textbf{Computed here.} \\
+E1 product law & law of $|A_T|$ $\to$ parity-restricted binomial with the same mean. \textbf{Here.} \\
+E2 Gaussian readout & that binomial $\TVD$ $\to$ $\operatorname{erf}(\sqrt{D_1/2}/2)$ \\
+E3 fluid closure & measured mean $\to$ deterministic orbit of $F$; $\mathbb E\phi(X)\to\phi(\mathbb EX)$ \\
+E4 Koenigs & that orbit $\to$ its linearisation: keep the dominant mode ($r=1$) \\
+E5 $\lambda_*$ correction & $\lambda_\infty\to\lambda_*(N)$. A finite-$N$ correction, not an approximation. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent E0 and E1 are computed by this repo's chains at every size shown. The
+functional forms of E2--E5 ($F$, $\Lambda$, $\lambda_\infty$, $\lambda_*$, the
+erf readout, the amplitude $N\Lambda(v)^2/(q^2-1)$) are \textbf{inherited} from
+upstream and restated, not re-derived; the numbers they produce are regenerated
+here.
+
+\paragraph{Depth to $\eta$, in layers.}
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$n$ & E0 & E1 & E2 & E3 & E4 & E5 & total \\
+\midrule
+$8$   & $4.9754$ & $4.7520$ & $4.9910$ & $3.7444$ & $3.8203$ & $5.7302$ & $+0.755$ \\
+$32$  & $4.8669$ & $4.8006$ & $4.8284$ & $4.5381$ & $4.5767$ & $5.0003$ & $+0.133$ \\
+$128$ & $5.4061$ & $5.4016$ & $5.3998$ & $5.3144$ & $5.3333$ & $5.4492$ & $+0.043$ \\
+$200$ & $5.6220$ & $5.6225$ & $5.6193$ & $5.5612$ & $5.5767$ & $5.6537$ & $+0.032$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{Every rung's increment shrinks in $n$}, which is the criterion
+for a residual that may legitimately be fitted later rather than a structural
+error that fitting would hide. \textbf{E3, the fluid closure, is the largest
+single cost at every size} --- $-1.25$ layers at $n=8$ falling to $-0.058$ at
+$n=200$ --- which independently reproduces upstream's own ablation conclusion
+that the erf readout and the Koenigs linearisation are free and the closure is
+not. \textbf{[VERIFIED here]}
+
+The figure is \texttt{results/perfect\_matching\_\_additive\_weak\_\_same.png},
+with its data series beside it as JSON (the series is the artifact, the plot is
+a view). Panel (a) shows the exact curve against the delivered formula at
+$n=8,32,200$; panel (b) is the convergence claim; panel (c) is this ablation.
+Points computed here are filled and solid, points replotted from upstream are
+open and dashed, and on the overlap $n=32,64,128$ they coincide --- if they ever
+visibly separate, the figure is wrong.
+
+\section{Coincidences between notions, with their ranges}
+\label{sec:coincide}
+
+All nine notions were computed exactly, both sectors, $n\le8$, $T\le12$, $q=2$,
+on the unoptimised dense $2^n$ route. \textbf{The cost is per-kernel, not
+per-notion}: building both sectors' depth-$T$ kernels is $1.9$\,s at $n=8$,
+while all nine notions at twelve depths on top of them is $0.45$\,s and the
+one-period eigensolve is $0.03$\,s. \textbf{No notion dies earlier than any
+other} --- they all live or die with the kernel, so there is no per-notion
+optimisation to be had, only kernel optimisation. \textbf{[VERIFIED here]}
+
+Three coincidences, each with its range, because each removes work:
+
+\begin{itemize}
+\item $\Err^{\rm meas}\equiv\Err^{\rm add}$ in both the weak and strong forms,
+      difference \textbf{exactly $0$}. This is Proposition~3 at $k=2$ and is a
+      relabel, not a measurement --- it is an accident of the second moment and
+      \textbf{fails at $k\ge3$}. \textbf{[DERIVED]}, \textbf{[VERIFIED here]}
+      $n\le8$, $T\le12$.
+\item $\lambda_2(\text{same})=\lambda_2(\text{mixed})$ to $4.2\times10^{-15}$ at
+      $n=4,6,8$ ($0.5466667$, $0.5840000$, $0.5736099$): the two sectors' label
+      kernels are conjugate, so the weak and strong spectral gaps coincide and
+      one eigensolve serves both. \textbf{[VERIFIED here]}
+\item \textbf{Anticoncentration $=$ weak relative error, exactly, for $T\ge3$ at
+      $n=6$ and $n=8$ --- and at no depth at all at $n=4$.} Anticoncentration is
+      the all-zeros diagonal entry; the relative pair maximum sits there
+      precisely when the extremal-label claim holds \emph{and} the diagonal
+      collapse holds. So anticoncentration is a free $O(1)$ certificate of both
+      at once, and its failure at $n=4$ is the documented exception surfacing in
+      a second, independent place. \textbf{[VERIFIED here]}, $n=6,8$;
+      $T=3$--$12$.
+\end{itemize}
+
+\paragraph{The diagonal collapse: global, not rowwise.} The theorem is
+$\max_{b,a}|u(b,a)|=\max_b|u(b,b)|$, which holds here to $1.2\times10^{-15}$.
+The \emph{rowwise} statement --- that each row's maximum sits on its own
+diagonal --- is \textbf{false}, failing by up to $0.19$ at $n=4$. The
+Cauchy--Schwarz step gives $|u(b,a)|\le\sqrt{D(a)D(b)}\le\max_b D(b)$, which
+controls the global maximum and says nothing about any individual row. Testing
+the rowwise version and finding it false is not evidence against the theorem.
+\textbf{[VERIFIED here]} / \textbf{[REFUTED here]} respectively.
+
+\section{The two readouts share one exponential --- and \texttt{PATTERN.md}
+\S0.7 does not say so}
+\label{sec:readout}
+
+Both the weak relative error and the additive $\TVD$ decay at exactly
+$\lambda_2^{\,T}$, measured on the same instance:
+$\varepsilon_r$ and $\TVD$ local rates agree with $\lambda_2$ to ten digits at
+$n=64$ ($0.416032679$) and $n=200$ ($0.405039163$), and their ratio
+$\varepsilon_r/\TVD$ is constant in $T$ ($29.46$ at $n=64$, $52.05$ at $n=200$).
+\textbf{[VERIFIED here]}
+
+With $D=A\lambda_*^{2T}$ the additive line is self-consistent, since
+$\operatorname{erf}(\sqrt{D/2}/2)\sim\sqrt{D}\propto\lambda_*^{T}$. The relative
+line is not. Measured at $T=12,16,20$:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+& $n=64$ & $n=200$ & behaviour in $T$ \\
+\midrule
+$\varepsilon_r/D$        & $3.7\times10^{4}\to4.1\times10^{7}$ & $5.1\times10^{4}\to7.0\times10^{7}$ & \textbf{grows $1000\times$} \\
+$\varepsilon_r/\sqrt{D}$ & $11.556,\,11.521,\,11.536$ & $20.708,\,20.597,\,20.596$ & \textbf{constant} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent So $\varepsilon_r=c(n)\sqrt{D}$, not $\varepsilon_r\approx D$, and
+$c(n)\propto\sqrt n$ ($11.54$ at $n=64$, $20.60$ at $n=200$;
+$\sqrt{200/64}=1.77$ against a measured $1.785$). Equivalently
+$\varepsilon_r\propto n\,\lambda_*^{T}$. \textbf{[VERIFIED here]}, $n=64,200$,
+$T=12$--$20$, $q=2$.
+
+\begin{remark}[Consequence for anyone running the \S0.7 self-check]
+\texttt{PATTERN.md} \S0.7 gives $\varepsilon_r=e^{D}-1\approx D$ and
+$\Err=\operatorname{erf}(\sqrt{D/2}/2)$ with ``the same $D(t)=A\lambda_*^{2t}$
+in both'', and instructs the reader that the slope of $\ln\varepsilon_r$ against
+$T$ should be $2\ln\lambda_*$. On this family it is $\ln\lambda_*$. Run as
+written, that self-check reports a clean factor of two on a \emph{correct} curve
+and directs the reader to fix a convention that is not broken. The two lines
+cannot both hold with one $D$. Reported upward; recorded here because the
+family-level fact --- both readouts share one exponential, and the depth-slopes
+therefore differ by a factor of two purely through the amplitude
+($\sqrt{A}$ against $A$) --- is ours and belongs with the family.
+\end{remark}
+
+\paragraph{Which is why the two sectors' quoted slopes differ.} The additive
+prediction $dT/d\ln n=1/(2\ln(1/\lambda_\infty))=0.5457$ carries the factor
+$\tfrac12$ from $\Err\sim\sqrt{D}$. The relative prediction has no such factor
+and is $1/\ln(1/\lambda_\infty)=1.0915$. Measured on the weak relative readout
+over $n=128\to200$: $0.951$, $0.916$, $0.874$ for
+$\epsilon=10^{-1},10^{-2},10^{-3}$ --- monotone in $\epsilon$, rising toward
+$1.09$, and \textbf{not yet agreeing to $1\%$}. \textbf{On
+\texttt{PATTERN.md} \S1.2's own criterion the asymptotic regime has not fully
+appeared at $n=200$ for this notion}, though the disagreement is now a
+systematic drift rather than the scatter seen at $n\le10$. Quoting a converged
+slope here would be the easiest available error. \textbf{[VERIFIED here]}
 
 \section{Assumptions used}
 
@@ -423,8 +797,26 @@ Family-specific, and \emph{not} inherited:
         ranges. False outside them.
   \item \textbf{F3. The fluid closure} used in the mixed-sector amplitude. The
         identified source of the missing $\kappa$; the one modelling step in the
-        derivation that is not exact.
+        derivation that is not exact. \S\ref{sec:ladder} measures its cost on
+        the same-sign side too, where it is likewise the dominant rung.
+  \item \textbf{F4. Both lumping conditions} (\S\ref{sec:lump}): the kernel is
+        lumpable \emph{and} $\pi$ is constant on classes. The second is what
+        licenses a relative-error readout off the lumped chain, and it is
+        family-specific --- it holds because $\pi_b(a)$ depends on $a$ only
+        through $|a|$.
+  \item \textbf{F5. Reversibility of the \emph{lumped} chain}, which licenses
+        the ratio gauge $u\mapsto Lu$ (\S\ref{sec:gauge}). Inherited from A6 for
+        this family but asserted per route rather than assumed, because on a
+        non-reversible lumped chain that line is wrong and nothing in the output
+        says so.
 \end{itemize}
+
+\paragraph{A6 (reversibility) holds here for a reason worth stating.} A product
+of layers is reversible only when the layer word is a palindrome. PM layers are
+i.i.d.\ across depth, so every word is equal in distribution to its reverse and
+the condition is automatic at every depth. This is exactly what fails for
+brickwork at even depth, and it is the same property that makes A1 true here ---
+so the two are one fact about this family, not two.
 
 \section{Open questions}
 
@@ -457,6 +849,24 @@ Family-specific, and \emph{not} inherited:
         not quantitative. Present in one source document's open list and
         silently absent from another's.
 \end{enumerate}
+
+\paragraph{Newly closed here, 2026-08-29.}
+\emph{Which guard catches a dropped multiplicity on a ratio readout} ---
+detailed balance, not normalisation (Prop.~\ref{prop:balance}).
+\emph{Whether the same-sign extremal-row claim survives past $n=10$} --- yes,
+verified to $n=72$, with the tie explained as one row counted twice.
+\emph{Whether the $1/(N-1)$ choice is visible on our own chain} --- yes,
+\S\ref{sec:lamstar}.
+
+\paragraph{Newly opened here.}
+\emph{The $34\%$ vs $51.9\%$ discrepancy} at the $n=4$ exception: two numbers
+for what may or may not be the same quantity, neither carrying a readout in the
+source that states it.
+\emph{The $n=32$ ladder discrepancy}: our regenerated E1--E3 rungs differ from
+upstream's by $2.4\times10^{-8}$ layers at $n=32$ and by $10^{-13}$ at $n=64$
+and $128$. Small, one-sided, unchased.
+\emph{The $\varepsilon_r$--$D$ relation} of \S\ref{sec:readout}: we have the
+empirical form $\varepsilon_r=c\sqrt{nD}$ and no derivation of $c$.
 
 \paragraph{Closed, and recorded so they are not re-opened.}
 \emph{Non-negativity of the spectrum} --- closed by Prop.~A

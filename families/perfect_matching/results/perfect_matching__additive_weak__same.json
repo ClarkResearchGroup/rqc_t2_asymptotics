@@ -1,0 +1,185 @@
+{
+ "code_version": 1,
+ "computed_here": {
+  "128": {
+   "E0 exact": 5.406080937527389,
+   "E1 product law": 5.401603331042828,
+   "E2 Gaussian readout": 5.399808425670494,
+   "E3 fluid closure": 5.314414111933078,
+   "E4 Koenigs linearisation": 5.333286512150379,
+   "E5 lam_inf -> lam_*": 5.449162891380541
+  },
+  "16": {
+   "E0 exact": 4.781500110811715,
+   "E1 product law": 4.607520720359055,
+   "E2 Gaussian readout": 4.698484476454303,
+   "E3 fluid closure": 4.147116123428551,
+   "E4 Koenigs linearisation": 4.198671356151644,
+   "E5 lam_inf -> lam_*": 5.048036578089466
+  },
+  "160": {
+   "E0 exact": 5.512454494986592,
+   "E1 product law": 5.5109647337101695,
+   "E2 Gaussian readout": 5.508257214139356,
+   "E3 fluid closure": 5.43781608531189,
+   "E4 Koenigs linearisation": 5.454982403850652,
+   "E5 lam_inf -> lam_*": 5.549443953988542
+  },
+  "200": {
+   "E0 exact": 5.621954226181101,
+   "E1 product law": 5.6224765810800035,
+   "E2 Gaussian readout": 5.6193384547696805,
+   "E3 fluid closure": 5.561241661503633,
+   "E4 Koenigs linearisation": 5.576703234510467,
+   "E5 lam_inf -> lam_*": 5.6537397004597505
+  },
+  "24": {
+   "E0 exact": 4.804883379078615,
+   "E1 product law": 4.705895033826774,
+   "E2 Gaussian readout": 4.751539985931253,
+   "E3 fluid closure": 4.375831338354607,
+   "E4 Koenigs linearisation": 4.419783040652987,
+   "E5 lam_inf -> lam_*": 4.980943220503408
+  },
+  "32": {
+   "E0 exact": 4.866889399210688,
+   "E1 product law": 4.800643797608941,
+   "E2 Gaussian readout": 4.828368090584753,
+   "E3 fluid closure": 4.538140805104791,
+   "E4 Koenigs linearisation": 4.576703234510467,
+   "E5 lam_inf -> lam_*": 5.0002922284749
+  },
+  "40": {
+   "E0 exact": 4.932758398112045,
+   "E1 product law": 4.88410051232712,
+   "E2 Gaussian readout": 4.902716589769446,
+   "E3 fluid closure": 4.664078601076797,
+   "E4 Koenigs linearisation": 4.698465785590545,
+   "E5 lam_inf -> lam_*": 5.0405791670073725
+  },
+  "64": {
+   "E0 exact": 5.103445210450988,
+   "E1 product law": 5.080154935031368,
+   "E2 Gaussian readout": 5.086498796566417,
+   "E3 fluid closure": 4.929569849301732,
+   "E4 Koenigs linearisation": 4.95518607191276,
+   "E5 lam_inf -> lam_*": 5.1749514724319
+  },
+  "8": {
+   "E0 exact": 4.975371756485449,
+   "E1 product law": 4.751959361404287,
+   "E2 Gaussian readout": 4.991021512572198,
+   "E3 fluid closure": 3.744383310839198,
+   "E4 Koenigs linearisation": 3.8202936868396837,
+   "E5 lam_inf -> lam_*": 5.730214784709757
+  },
+  "96": {
+   "E0 exact": 5.27458785148557,
+   "E1 product law": 5.264386681475162,
+   "E2 Gaussian readout": 5.264780919411926,
+   "E3 fluid closure": 5.155338229646815,
+   "E4 Koenigs linearisation": 5.176411491050492,
+   "E5 lam_inf -> lam_*": 5.3273430689489025
+  }
+ },
+ "eta": 0.05,
+ "exceptions": [
+  "n=4: the extremal row is not the argmax (weight-2 row wins by 51.9% on relative_weak at T=16), so the ladder starts at n=8"
+ ],
+ "family": "perfect_matching",
+ "generated_by": "families/perfect_matching/figures.py",
+ "inherited_upstream": {
+  "1024": {
+   "E0 exact": 6.472850391895,
+   "E1 product law": 6.476825513289464,
+   "E2 Gaussian readout": 6.474863607717298,
+   "E3 fluid closure": 6.4611128541458065,
+   "E4 Koenigs linearisation": 6.467917915426899,
+   "E5 lam_inf -> lam_*": 6.485187252649251
+  },
+  "128": {
+   "E0 exact": 5.4060809375274985,
+   "E1 product law": 5.401603331042944,
+   "E2 Gaussian readout": 5.399808425670614,
+   "E3 fluid closure": 5.314414111933078,
+   "E4 Koenigs linearisation": 5.333286512150379,
+   "E5 lam_inf -> lam_*": 5.449162891380541
+  },
+  "2048": {
+   "E0 exact": 6.847695909877475,
+   "E1 product law": 6.850383809961417,
+   "E2 Gaussian readout": 6.848950322462146,
+   "E3 fluid closure": 6.841528895983265,
+   "E4 Koenigs linearisation": 6.846201670177084,
+   "E5 lam_inf -> lam_*": 6.855344135730286
+  },
+  "256": {
+   "E0 exact": 5.74615855963194,
+   "E1 product law": 5.748015378872578,
+   "E2 Gaussian readout": 5.744764571918408,
+   "E3 fluid closure": 5.697832660047506,
+   "E4 Koenigs linearisation": 5.711410514906846,
+   "E5 lam_inf -> lam_*": 5.772911728289554
+  },
+  "32": {
+   "E0 exact": 4.866889399210719,
+   "E1 product law": 4.800643774372961,
+   "E2 Gaussian readout": 4.828368066745198,
+   "E3 fluid closure": 4.538140805104791,
+   "E4 Koenigs linearisation": 4.576703234510467,
+   "E5 lam_inf -> lam_*": 5.0002922284749
+  },
+  "4096": {
+   "E0 exact": 7.224556474164884,
+   "E1 product law": 7.225718419689228,
+   "E2 Gaussian readout": 7.225214857598507,
+   "E3 fluid closure": 7.221260174784424,
+   "E4 Koenigs linearisation": 7.224536354690061,
+   "E5 lam_inf -> lam_*": 7.229348450680476
+  },
+  "512": {
+   "E0 exact": 6.106241307653143,
+   "E1 product law": 6.109434371727035,
+   "E2 Gaussian readout": 6.106367223522149,
+   "E3 fluid closure": 6.080983105515071,
+   "E4 Koenigs linearisation": 6.089926316028502,
+   "E5 lam_inf -> lam_*": 6.122513960619883
+  },
+  "64": {
+   "E0 exact": 5.1034452104509995,
+   "E1 product law": 5.0801549350313815,
+   "E2 Gaussian readout": 5.0864987965664366,
+   "E3 fluid closure": 4.929569849301732,
+   "E4 Koenigs linearisation": 4.95518607191276,
+   "E5 lam_inf -> lam_*": 5.1749514724319
+  },
+  "8192": {
+   "E0 exact": 7.601643584966416,
+   "E1 product law": 7.602702914154435,
+   "E2 Gaussian readout": 7.602272043078773,
+   "E3 fluid closure": 7.600163164417769,
+   "E4 Koenigs linearisation": 7.602581814629699,
+   "E5 lam_inf -> lam_*": 7.605114585365607
+  }
+ },
+ "notion": "additive_weak",
+ "overlap": [
+  32,
+  64,
+  128
+ ],
+ "overlap_E0_disagreement_layers": 1.092459456231154e-13,
+ "overlap_max_disagreement_layers": 2.3839555218785335e-08,
+ "provenance": "E0 and E1 computed by families/perfect_matching/lumped.py; E2-E5 functional forms inherited from graph_t2_simplified strong_pcg/koenigs.py and regenerated here; the inherited_upstream block is replotted from their ablation_results.json, not recomputed",
+ "q": 2,
+ "readout": "per-sector TVD; depth in layers to eta",
+ "rungs": [
+  "E0 exact",
+  "E1 product law",
+  "E2 Gaussian readout",
+  "E3 fluid closure",
+  "E4 Koenigs linearisation",
+  "E5 lam_inf -> lam_*"
+ ],
+ "sector": "same"
+}

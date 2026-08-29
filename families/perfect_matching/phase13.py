@@ -374,7 +374,12 @@ def stage_sweep():
     """
     rows = []
     depths = list(range(1, 41))
-    for n in range(4, 41, 2):
+    # Upper limit is MEMORY, not time: the DP holds every count vector at
+    # level n, C(n+3,3) of them, each an array of up to (n/2+1)^2 floats.
+    # Measured on the pinned interpreter: 0.66 GB at n=64, 1.15 at n=72,
+    # 1.89 at n=80, growing like n^4.  Time at n=80 is 24 s, well inside the
+    # cap, so quoting a time-based reach here would name the wrong constraint.
+    for n in range(4, 81, 2):
         t0 = time.time()
         dp = LU.matching_dp(n, 2)
         curves = []

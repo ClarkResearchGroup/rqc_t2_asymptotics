@@ -628,3 +628,146 @@ The highest-value unaudited file in the repo is
 `families/perfect_matching/lumped.py` (419 lines, unread). It is the `n ~ 40`
 route, so C1 Class 1 (multiplicities) and Class 2 (symmetrised gauge) both live
 there, and it is presumably a rung. Resume there.
+
+---
+
+## The adjudication pass — 2026-08-29. Two shapes, and one correction to my own C1
+
+*Interpreter note, which now matters: everything in this section ran on
+`/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2). Everything in
+the sections above ran on `qaravan-env`, borrowed from another project. When I
+re-check an old number I say which interpreter produced it.*
+
+### The seventh shape: the sentence whose premise its own evidence refutes
+
+**Shape.** A claim states a general rule, cites a measurement as support, and
+the measurement is *inconsistent with the rule's premise*. Not "the evidence is
+weak" — the evidence, read carefully, says the opposite.
+
+**Instance (F26).** `convergence_reductions.tex` §2.2 and `ORDERING.md` E3:
+
+> "The two sectors are similar (`Φ_mixed = PT₂ ∘ Φ_same ∘ PT₂`), so their full
+> spectra coincide — verified as a full multiset match at `n = 4,6,8`. […] the
+> two sectors have structurally different unit eigenspaces […] Equal spectra
+> with unequal unit multiplicities give unequal gaps."
+
+Three sentences apart: **similar**, then **full multiset match**, then **unequal
+multiplicities**. Similar matrices have identical multiplicities; a multiset
+match *includes* the unit eigenvalues. The cited evidence refutes the conclusion
+it is cited for. Both a careful Planner and a careful Theorist wrote and read
+this, and it became a serial edge at position 2 of the recommended order.
+
+**Why it survived, and this is the transferable part.** The paragraph is
+*correct about the structure*: same-sign really does have one unit mode per
+parity block and mixed really does have the support measure plus an absorbing
+state, and those really are different-looking decompositions (`128/128` against
+`1/255` at `n=8`). The false step is a single implication —
+*structurally different unit eigenspaces ⟹ different unit multiplicity* — and it
+is invisible because both flanking statements are true. This is the project's
+signature failure (right conclusion, wrong reasoning) with the polarity flipped:
+**right reasoning about the structure, wrong conclusion drawn from it.**
+
+**Standing check, and it is cheap.** When a document says two objects are
+*similar*, *conjugate*, *isospectral* or *related by a transform*, and then
+says they *differ* in any spectral quantity — multiplicity, gap, rank,
+determinant, trace — **stop and count.** Those two sentences cannot both be
+true, and the one that is wrong is almost always the second, because the first
+is usually inherited from a source and the second is usually the author's own
+inference.
+
+**And: prove the similarity down to the object you actually compute.** The doc's
+`PT₂` argument is about superoperators; the number is read off the *label*
+kernel, which is a compression, and a similarity upstairs does not automatically
+descend. Here it does, and the proof is four lines: `m(q) = [[1,-1],[q+1,q-1]]`,
+`det m = 2q`, `(m⊗m) k_same = k_mixed (m⊗m)` as an identity in `q` (checked
+symbolically), and `m^{⊗n}` factorises site-wise so it conjugates every edge
+operator, hence every simultaneous gate set, every mixture, every depth, every
+family. That last clause is the payoff: **the fact is not PM's.** I had it filed
+as a candidate family-specific accident and it is a grid-wide identity.
+
+### A false negative from my own counterexample search, and how to notice
+
+Methodological, and it nearly cost me the finding. I first looked for the
+per-site conjugator by `scipy.optimize.least_squares` on `‖(m⊗m)k_s −
+k_m(m⊗m)‖`, from 400 random starts, and concluded **no product solution
+exists** (best residual `6.3e-2`, and the returned `m` was near-singular). The
+solution does exist and is exact. The optimiser was walking into `m → 0`, which
+is a global minimum of the residual and a useless one.
+
+The fix that worked in one step: **the intertwining condition is *linear* in the
+unknown.** `M k_s − k_m M = 0` is a nullspace problem; compute the nullspace
+first (`nullity = 8` for the edge kernels, `6` for the `n = 4,5` layer algebra),
+*then* look inside it for the structure you want. C5's note says a counterexample
+that passes is ambiguous between "the claim is true" and "this object could never
+have refuted it". The dual, learned here: **a search that fails is ambiguous
+between "no solution" and "my search was the wrong shape".** Before recording a
+negative from an optimiser, check whether the constraint is linear — and if it
+is, never use an optimiser at all.
+
+### C1 Class 1, corrected: ratio routes *do* have a cheap guard, and it is not the one in the file
+
+My C1 note said, of lumped ratio routes: "the multiplicities cancel in
+`P[C]/Pi[C]`, so there is no normalisation to break and **no cheap check
+exists**. These need the full-space gate." The first clause is right and the
+Implementer's C3 corruption proves it live. **The last clause is wrong**, and
+the correction is the useful part.
+
+There are **two** normalisation checks and I wrote them as one line, which is
+how they got collapsed into one guard:
+
+- `Σ_C Π[C] = 1` — on the **reference**. Defeated by construction if the author
+  drops `m` and renormalises. Measured on C3: `4.4e-16`, passing.
+- `Σ_C P[C] = 1` — on the **propagated mass**, taken **before** any
+  reprojection. Measured on C3: `8.0e-1`. It fires on all four corruptions
+  built (`4.4e-1`, `8.5e-1`, `8.0e-1`, `4.9e-1`) and is `7.8e-16` on the clean
+  route.
+
+So on a ratio route the surviving cheap guards are **detailed balance** and
+**propagated-mass normalisation**, and they are *complementary, not ranked*:
+detailed balance is blind to a dropped orbit (`1.3e-16` on C4), and
+cover/rowsum/pisum are blind to a renormalised dropped multiplicity. Neither
+family alone covers the ratio route; the union does. What still stands unchanged
+from C1: **no upper bound can catch a dropped multiplicity**, because dropping
+`m` under-reports — C3 reports `0.270–0.286` of the true `eps_r` at every depth
+and reaches `1e-2` **2.35 layers early**, which is the certificate-manufacturing
+direction.
+
+**The general lesson, which is why this belongs here and not only in the family
+file:** *"normalisation" is not one guard.* Every conserved quantity has a copy
+on the reference and a copy on the propagated state, and a corruption of the
+reference is invisible to the reference's own check the moment the author
+renormalises. **Write conservation checks on the object that moves, not on the
+object it is measured against** — the object that moves cannot be renormalised
+into agreement without destroying the dynamics that produced it.
+
+### The mirror case: a readout blind to an error the guards catch loudly
+
+C4 (an entire orbit dropped from the class list) moves `eps_r` by **0.69%** and
+the depth-to-reach at `1e-2` by **0.0000 layers**, while four of five guards fire
+between `2.2e-1` and `7.4e-1`. My catalogue had only the other polarity — guards
+that miss a real error. Both matter and they argue in opposite directions:
+
+- guards missing a readout error (C3) is the argument for *more* guards;
+- a readout missing a guard-visible error (C4) is the argument for *keeping*
+  guards that no current readout justifies — and, less comfortably, it is a
+  warning that **agreement of a readout across two routes is weak evidence that
+  the routes are the same object.** A dropped orbit would have shown up as
+  `6.9e-3` in a route-agreement gate with a `1e-2` tolerance and been called a
+  pass.
+
+Corollary for the rung-by-rung ablation: **an ablation that only reports the
+readout cannot distinguish "this approximation is harmless" from "this readout
+cannot see this approximation".** Report the guard residuals next to the readout
+delta on every rung, always, even on rungs where both are zero.
+
+### A number described by its complement is a wrong number
+
+Small, recurring, and it is the brief's "a clean factor is convention, not
+physics" in miniature. C3's error was reported as "under-reports `eps_r` by
+27%". Measured, `got/truth ∈ [0.2701, 0.2861]`: it reports 27% *of* the truth,
+i.e. under-reports **by 73%**, a factor `3.7`. The stored `rel = 7.2986e-01` is
+correct and is the shortfall; the sentence describing it inverted it. Nobody's
+arithmetic was wrong and the conclusion ("caught only by detailed balance") did
+not depend on it — which is exactly why it would have travelled. **When a
+finding quotes a percentage, say whether it is the ratio or the shortfall, and
+prefer the factor.** `3.7x low` cannot be misread; `27%` was.

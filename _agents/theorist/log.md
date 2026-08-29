@@ -755,3 +755,168 @@ brickwork at even depth, that is a live distinction and not a formality.
 I did not write the #4 pair-max scheme, because there isn't one — no family has
 a dominant-pair theorem and I did not find an argument for one. Left in Open,
 with the redirection to A1'' as the tractable substitute question.
+
+## 2026-08-29 — Adam's C2/C3/C4 audit: worked
+
+Read `families/perfect_matching/auditor_suggestions.md` in full. Twelve
+findings; nine are against `theory/` and therefore mine. **All nine accepted**,
+two of them with the fix sharpened rather than taken as offered. Three of the
+twelve (F3 shared code, and the code halves of F10) are not mine.
+
+Verified independently before accepting, rather than deferring:
+
+- **F4** — derived `pi_min = 2((q-1)/2q)^n/(1+q^-n)` from
+  `pi(a) ∝ s^|a|` normalised on a parity block, algebraically, and it
+  reproduces his four measured values exactly. His finding is right and the old
+  entry was `pi_min/pi_max`. Cost low by `(4/3)^{n/2}`; conclusion unaffected,
+  which is why it survived. Also propagated to `convergence_notions.tex` §3.4,
+  which carried the same wrong expression.
+- **F9** — recomputed the exhaustion column under the corrected exponent. The
+  mixed `q=3` entry comes out **36**, which is the number already printed, so
+  the table stands. Said so, because "the table is unchanged" is worth more
+  than leaving a reader to wonder.
+
+### F2 — his finding is right, and the Manager's summary of it is not
+
+The Manager relayed it as "the guard you wrote for trap 12 doesn't guard what
+it says it guards". **That is not what F2 says and it is not true.** The trap-12
+guard is the mass-coordinates statement plus `sum_C P[C] = 1`, and Adam
+*confirms* it fires (0.768 vs 1.000, immediately, every depth). What is wrong is
+a *different* sentence, in §2.8, that additionally advertised the chi-squared
+assertion as catching multiplicities and a wrong reference. That over-claim is
+mine and is now struck. Worth separating: had I accepted the summary as given I
+would have gone looking for a defect in a guard that works.
+
+His directional argument checks out and I verified it independently: dropping
+`m(C) >= 1` replaces `|P[C]-Pi[C]|` by `|P[C]-Pi[C]|/m(C)`, so the route
+**always under-reports**, and an under-report satisfies an upper bound
+trivially. Not "usually misses" — *cannot* catch, by the sign.
+
+The generalisation is what I actually put in the document, as `rem:onesided`:
+**a one-sided assertion catches only errors that push the bounded quantity
+through the inequality.** An error that deflates the left side, or that
+transforms both sides consistently, is invisible by construction. So before
+listing what an assertion catches, ask of each failure mode which way it moves
+the two sides. That rule would have stopped me writing the original sentence,
+and it generalises past this lemma, which the individual finding does not.
+
+### F1/F8 — the two that are really one, and the sharpest thing in the audit
+
+"Reversible with respect to its stationary measure" does not denote a measure:
+two ergodic classes means a two-parameter family of reversing measures, and
+**the chi-squared identity and the bound hold for all of them**. He verified it
+with the sector trace measure — identity to 1e-15, bound passes, `eps_a` pinned
+flat at 1.0625/1.9922 at every depth.
+
+**A hypothesis satisfied by a family of objects cannot tell you which member you
+used.** That is the general form of the wrong-Haar-reference class, now on its
+fourth sighting, and it is a better statement of it than the three previous
+instances produced between them. In the doc as `rem:whichpi`.
+
+F8 is the structural fix: added **A7** (ergodic-class decomposition,
+`rank K_Haar = 2`) to §3 with a one-line check, and cited it in `lem:chi2` (d),
+`eq:gaptotvd` (d) and `#3` (d). Under our own standing rule those three were
+unfinished — "the parity split" was named in `#3`'s prose and absent from its
+label list, which is exactly the failure mode the rule exists to prevent, so it
+is worth noting the rule caught it only when someone went looking.
+
+Marked the A7 column as **the weakest column in the coverage table** — every
+entry is an `n <= 5` measurement, `graphs/star` and `graphs/path` were not
+tested at all and inherit the row on reasoning, not evidence.
+
+**Transferred to my own new work, unprompted.** `approximations.tex`'s
+`lem:revexp` had the identical defect, and worse, since I derived
+`c_i = u_i(b)^2` from it. Restated on an ergodic class with `pi_b` the Haar row,
+plus `rem:classhyp` recording the second half: on the full sector kernel
+`lambda_0 = 1` has multiplicity 2, so subtracting the `i=0` term does not remove
+the whole unit eigenspace. Also flagged there that this doubled unit eigenvalue
+must **not** be conflated with §"cluster"'s near-degenerate sub-unit pair — one
+is exact and removed by conditioning on a class, the other closes like `q^-n`
+and is removed by a cluster projector. Both are "two eigenvalues that should be
+one", which is why they need separating out loud.
+
+### F6 — accepted, and turned into a mechanism
+
+He is right that `sqrt(pi/2)` is not reproduced. Strictly his n=4,5 data do not
+*contradict* my claim, which was conditional on the Gaussian regime and n=4 is
+not many sites — but the structural point is right and better than the
+conditional claim, so I replaced rather than defended.
+
+Derived the general form: with `u_T = R_b/pi_b - 1`, `2TVD = ||u_T||_{L1(pi)}`
+and `chi^2 = ||u_T||^2_{L2(pi)}`, so
+
+    bound/truth = ||u_T||_2 / ||u_T||_1  ->  ||u_1||_2 / ||u_1||_1
+
+as T grows, since `u_T -> gamma_1 lam_1^T u_1` and the ratio is scale-free.
+**The asymptotic overshoot is a property of the dominant eigenfunction alone.**
+
+Three things fall out that the measurement alone does not give:
+
+1. It **predicts the plateau** he measured — the ratio must be flat in T. It is
+   (T = 6..20, 6..40, 10..60 across his rows). A confirmed prediction, not a fit.
+2. Same-sign 1.0195 -> 1.0060 means `|u_1|` is becoming near-constant, i.e.
+   approaching Cauchy-Schwarz *saturation* — **better** than Gaussian, not a
+   degradation. Reading it as "the constant is wrong" gets the sign of the
+   finding backwards.
+3. It explains why my toy chain gave 1.24-1.29: a product of n two-state chains
+   has `u_1` a sum of independent per-site terms, so it is Gaussian by
+   construction. **The check verified its own hypothesis** and was structurally
+   unable to sample any other regime. Recorded in those words.
+
+Kept his caveat prominently: the mixed trend is two points, n=4 and n=5, and
+must not be extrapolated. But the mixed sector is where the strong notions live,
+so a possibly-growing loss matters there.
+
+### F7 — accepted, fix sharpened
+
+His fix ("identically distributed — implied by A2; independence alone does
+not") is right about the bug and still slightly loose. Identical *marginals*
+alone do not give A1 either: a dependent layer sequence with equal one-layer
+laws need not be reversible in distribution. The condition that is exactly right
+is the one my own `lem:palindrome`(3) already proves — **the layer sequence is a
+palindrome in distribution** — so I named that in both places instead of either
+half of A2, and listed the two failures separately (brickwork = independent,
+different marginals; dependent layers = identical marginals, no independence).
+
+### F11 — accepted; it widens the lemma rather than restricting it
+
+He is right that `lem:palindrome`(3) argues about the unitary word while the
+hypothesis is stated on moment operators, and that two ensembles can share a
+moment operator. Split the hypothesis into (P_Lambda) at the second-moment level
+and (P_L) at the ensemble level; (1) and (2) need only the former, (3) needs the
+latter. Nothing in our taxonomy changes — Haar layers make them coincide — but
+(1) and (2) becoming usable from a moment operator alone is exactly how an
+exchangeable family arrives at the shared seam, so the split makes the lemma
+**more** applicable, not less. Said so, because a hypothesis being weakened
+reads as a retraction otherwise.
+
+### F12 — the most useful of the small ones
+
+The unlicensed collapse is numerically **exact** at n=4, every depth, both
+boundary conditions, both sectors. That is evidence *for* the doc's position
+(unlicensed, not false) that reads as evidence against it unless written down
+next to the restriction. Added his table verbatim with "which does not license
+it".
+
+His second half is better than his first: the pair max is attained by a **tie**
+between diagonal and off-diagonal pairs (open brickwork depth 2 at
+`(0101,1111)`; PM n=4 T=4 at `(1001,0110)`), not by the diagonal dominating.
+Same shape as the `h <-> N-h` tie already recorded under A1'. So a tie count is
+required alongside any diagonal-collapse argmax, for the same reason the lumped
+route needs one.
+
+### Not mine, flagged to the Manager
+
+F3 (`apply_row_transfer` implements `edge_averaged` and a PM caller silently
+gets a different decay rate) is shared code. It is the single most dangerous
+item in the audit — the wrong kernel is row-stochastic, non-negative, and
+converges to the same Haar rows, so every oracle in `kernels.py` passes.
+
+### Two gaps in what can be tested, recorded so nobody reads them as clearance
+
+- The **non-PCG witness ensemble** is not in this repo. Three live claims rest
+  on it, including the one that A1'' is sufficient-but-not-necessary for the
+  same-sign collapse, which I rely on in `#3`. Anna is porting it.
+- The **N~200 gauge crossover** is unverified here; the shell chain does not
+  exist yet. `rem:crossover` already says "measure it, do not compute it", which
+  is the right posture, but it is now also literally unverified by us.

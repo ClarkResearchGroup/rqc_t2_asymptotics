@@ -1,0 +1,43 @@
+# RQC 2nd-Moment Convergence-Rate Asymptotics
+
+Semi-empirical asymptotic formulas for how fast random quantum circuit ensembles'
+2nd moments converge to Haar, broken out by circuit family and by notion of
+convergence. See `Planning/lead-agent-brief.md` for goal, scope, and phase.
+
+Current phase: **PM (PCG) ensemble bootstrap** — one family, one convergence
+notion, deliberately also serving as the first test of the multi-agent workflow.
+
+## Two tiers of file
+
+This repo keeps a hard line between curated documents and working record. Every
+agent is told which tier it is writing into before it writes anything.
+
+**Living documents** — curated, maintained, rewritten in place as understanding
+improves. Meant to be read by someone new. Anything at the repo root or in
+`theory/` / `families/` is this tier.
+
+| Path | Status | Owner |
+|---|---|---|
+| `README.md` | this file — the map | Manager |
+| `SOURCE_INVENTORY.md` | what exists in `graph_t2_simplified` and what we'd take from it | Archivist |
+| `PATTERN.md` | shared vs. family-specific structure | Planner (not yet written) |
+| `theory/` | shared theory `.tex`/notes, family-independent | Theorist / Archivist |
+| `families/<family>/` | per-family code + its own theory/assumptions/algebra doc | Implementer |
+| `Planning/` | the human-authored briefs this project runs on | user |
+
+**Working record** — `_agents/`. Append-only, timestamped, never cleaned up.
+Raw findings, dead ends, per-agent notes, the shared task list. Durable so it
+can be re-read later, but explicitly *not* a document anyone should have to read
+to understand the project. See `_agents/README.md`.
+
+The distinction matters because a living document that accumulates changelog
+residue stops being readable. Findings go in `_agents/`; conclusions get
+promoted up into a living document.
+
+## Standing constraints
+
+- **No script runs longer than 120s.** Project-wide, every agent, every phase.
+  If an experiment would blow it, make the instance cheaper — don't raise the
+  cap. Anything structurally heavier waits for cluster time.
+- **All families under study have time-reversal-symmetric moment operators.**
+  Bake this into shared theory and shared code from the start.

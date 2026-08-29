@@ -12,7 +12,14 @@ picking a folder silently.
 
 | File | Covers | Status |
 |---|---|---|
-| `convergence_notions.tex` | the 8–9 notions of convergence, how they relate, and the architecture assumptions the project relies on | skeleton — structure fixed, content not written |
+| `convergence_notions.tex` | the 8–9 notions of convergence, how they relate, and the architecture assumptions the project relies on | skeleton; §4 assumption audit started |
+| `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | not yet written (Anna, A2a) |
+| `sources/` | full reference papers, deliberately not first-class | see `sources/README.md` |
+
+Large reference papers live in `sources/` with a short summary one level up. The
+summary is what gets read and cited; the full text is for when the summary
+points at a specific result. Nobody should have to read a 100-page paper mostly
+about other things to work here.
 
 ## On `convergence_notions.tex`
 

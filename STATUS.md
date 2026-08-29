@@ -21,18 +21,17 @@ it's empty, nothing is blocked on you. Answered items move out.
 
 | # | Decision | Blocking |
 |---|---|---|
-| 1 | **Spawn Percy Planner now?** A1 raised several structure questions he'd own (below). | shared tooling layout, A2 port |
-| 2 | **Import `belkin_2designs.tex` into our `theory/`?** It's your own paper, so unlike the third-party Mele draft there's no reason to only cite it — but confirm. | Anna's theory import |
-| 3 | **Star vs. bipartite.** Anna found the star's real implementation is a degenerate complete bipartite graph `K(1,n-1)`. We have no `bipartite` folder. Add one, or keep star as a leaf? | taxonomy |
-| 4 | **Taxonomy has three axes at one level** — connectivity, boundary condition, layer structure. This is why the PM/complete question arose and it will recur. Restructure, or accept and document? | taxonomy |
-| 5 | **Reference values for the test harness.** Shared harness, but family-specific exact values. `families/<f>/reference/`? | correctness harness |
-| 6 | **Permuted brickwork (PB)** is outside your closed list, but it's the known counterexample to i.i.d. layers — the case that reveals which shared assumptions are load-bearing. Worth a folder despite being out of scope? | taxonomy |
-| 7 | **Results naming**, for up to ~60 (family × notion) plots. Not urgent — no results yet. | first results |
-| 8 | **Binary artifact policy.** Upstream tracks 52 MB deliberately. Set ours consciously. | `PATTERN.md` |
+| 3 | **Star vs. bipartite** — star is really `K(1,n-1)`; we have no bipartite folder. *Routed to Percy; he recommends, you decide.* | taxonomy |
+| 4 | **Three axes at one level** — connectivity, boundary, layer structure. *Routed to Percy.* | taxonomy |
+| 5 | **Reference values location** for the test harness. *Routed to Percy.* | correctness harness |
+| 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
+| 8 | **Binary artifact policy.** *Routed to Percy.* | `PATTERN.md` |
 
-*Settled: PCG phase is a workflow test (not a pivot). TRS holds for PCG, proved
-in the Belkin paper; the label tie is not its instance. Theo spawns once Anna
-has imported enough theory to avoid duplicating work.*
+*Settled: PCG phase is a workflow test, not a pivot. TRS holds for PCG (proved
+in the Belkin paper); the label tie is not its instance. Theo spawns once Anna
+has imported enough theory. Percy spawned. Belkin paper goes to `theory/sources/`
+with a findings-aid summary one level up, not as a first-class doc. PB gets no
+folder — it stays in the assumption audit trail as the standing counterexample.*
 
 ---
 
@@ -56,8 +55,8 @@ finds them. Contents are stubs; the structure is the deliverable.
 | Agent | State | Doing |
 |---|---|---|
 | Manfred Manager | alive | this session |
-| Anna Archivist | **running** | Task A1 — read-only survey of `graph_t2_simplified` |
-| Percy Planner | not spawned | deferred by user; will be informed by A1 |
+| Anna Archivist | **running** | Task A2a — theory import + Belkin summary |
+| Percy Planner | **running** | Task P1 — `PATTERN.md`, informed by A1 |
 | Iggy Implementer | not spawned | waits on structure + port |
 | Adam Auditor / Sammy Speedster / Theo Theorist | not spawned | deliberately deferred until there's real code or a real claim to review |
 

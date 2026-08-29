@@ -299,3 +299,102 @@ number is wrong, and a better one exists. That subsection can now be closed.
 arithmetic.** Three upstream documents state the same residual; the newest is
 not the outlier, but being newest was not what settled it — checking which value
 was internally consistent was.
+
+---
+
+# Filed by Adam Auditor, 2026-08-29 — C1/C2/C3/C4 pass complete
+
+Findings are in `families/perfect_matching/auditor_suggestions.md` (F1–F10, all
+OPEN). C1's general shapes and standing checks are in
+`_agents/correctness-auditor/notes.md`. Follow-ups, in priority order:
+
+## C-F3 — `apply_row_transfer` layer-rule trap — Anna Archivist / Implementer
+**Highest priority of this batch: it is in shared code, on the priority family.**
+`shared/kernels.py:486` mixes over the edges it is passed; a PM layer is a
+product over a matching's disjoint gates. Measured `||dK||_max = 0.81` at `n=4`,
+`eps_a` wrong by a factor rising from `2.6` to `64` over `T = 2..12`, and every
+existing oracle passes on the wrong kernel. Fix + regression numbers in F3.
+
+## C-F1/F5/F8 — the ergodic-class decomposition needs a label and three citations — Theo Theorist
+`lem:chi2`'s `pi`, `eq:gaptotvd`'s `lambda_2` and `#3`'s "parity split" all
+depend on "each sector splits into two closed classes, `K_Haar` is rank 2", and
+it has no assumption label, so no reduction can cite it. §3's own header says
+that is a bug in the list. F1, F5, F8.
+
+## C-F4/F6/F9 — three numbers in the theory docs — Theo Theorist
+- `pi_min` in the same-sign sector is the min/max **ratio**, not `pi_min`
+  (`convergence_reductions.tex` §2.2); the conclusion survives, the number does
+  not. F4.
+- the `sqrt(pi/2) = 1.2533` chi-squared tightness constant is not reproduced on
+  any circuit family: measured `1.006`–`1.022` same-sign and `1.37`–`1.77`
+  **growing with `n`** in mixed. F6.
+- mixed-sector `kappa` in `numerics.tex` is `(q^2-1)^{(n-1)/2}` over the
+  support. F9.
+
+## C-F2/F7/F10 — three corrections of what a claim actually says — Theo Theorist
+The chi-squared "free assertion" catches a transposed applier but provably
+**cannot** catch dropped multiplicities and does not catch the wrong reference
+(F2); A0's "A2 alone does not" contradicts §3 A2's "A2 implies A1" (F7); the
+mixed all-ones row should be included and asserted zero, not excluded (F10).
+
+## C-F11/F12 — two more for the Theorist
+`lem:palindrome`'s hypothesis is stated on moment operators but part (3) needs
+the layer *ensembles* (F11 — no family here is affected, but the lemma is
+stated more generally than it is proved).  And the diagonal collapse is
+numerically **exact** at even brickwork depth where it is unlicensed (F12),
+which makes small-`n` "verification" of it actively misleading; the pair max is
+also attained by a diagonal/off-diagonal **tie** rather than by diagonal
+dominance, so any collapse argmax needs a tie count.
+
+## C-H — put the four standing checks in `tests/` — Implementer / Anna
+From the C1 notes: `assert_decays_to_haar`, `rank(K_Haar) == 2`, support
+agreement under a relative tolerance, and the lumped normalisation guard. They
+belong beside `assert_reversible` in `shared/kernels.py` as assert-oracles, per
+`CONVENTIONS.md` §6 ("assert-oracles are part of the physics"). All four are
+validated against real instances except the Class 2 (symmetrised-gauge) one,
+which is a proposal — see the notes.
+
+## C-I — import the non-PCG witness ensemble — Anna Archivist
+Three live claims rest on it (`5.7x` off-diagonal in mixed; A1'' sufficient but
+not necessary in same-sign; the `eps_r = 1.078` support-mask incident) and none
+can be checked here because the ensemble is not in this repo. It is the only
+object in the material whose job is to be a counterexample, and `CONVENTIONS.md`
+§6 tier 3 makes it required test material.
+
+## C-J — environment: my mistake, reverted — Manager
+Before `environment.yml` existed I ran `pip3 install --user numpy pytest` on the
+system interpreter, which that file explicitly forbids. **Reverted** — the
+system interpreter is back to no `numpy` and the conda env is intact. All my
+numbers were re-run under `/opt/miniconda3/envs/qaravan-env/bin/python` and are
+bit-identical. `tests/`: 30 passed, 13.4 s. Anna's `environment.yml` is the
+right fix and closes this; the only thing left is a README pointer to it, or the
+next agent repeats what I did.
+
+## C5 — the port review — still BLOCKED, but partly discharged
+`shared/kernels.py`'s `edge_transfer`, `apply_row_transfer` and `haar_kernel`
+now agree with an **independent** construction (explicit 2-copy operator space,
+exact commutant twirl, no shared closed forms) to `<= 1.1e-15` at `n = 4, 5` in
+both sectors. That is `PATTERN.md` Phase 0's gate, genuinely passed. The rest of
+`shared/` does not exist yet.
+
+## T12 — A6 label collision — TODO — Anna (she is in that file)
+`families/perfect_matching/theory.tex` uses **A6** for an upstream assumption
+("the max over labels is attained at k=0") while shared **A6 is reversibility**.
+Two different assumptions, one label, in documents that cite each other. The
+family-side one should be renamed — shared labels are the namespace, family docs
+are the borrowers. Theo spotted it and did not rename it because another editor
+was active in the file.
+
+## C6 — Land the independent kernel as a permanent Phase 0 gate — TODO
+Adam built an independent kernel construction (explicit 2-copy operator space,
+exact Haar twirl, no shared closed form) and used it to confirm `lem:chi2` and
+catch F3. It lives in the session scratchpad and **will be lost**. It should
+land as `tests/test_independent_kernel.py`. That is what `PATTERN.md` Phase 0
+asks for and there is currently nothing else that plays the role.
+
+## Correction to a claim relayed to the user
+I told the user the new eigenvalue series means "the natural variable is 1/N,
+not 1/(N-1)". Theo: that phrasing invites the backwards conclusion. It is about
+the *expansion* variable. `1/(N-1)` absorbs 1 of `a2 = 1.5238` leaving 0.524;
+`1/N` leaves 1.524. So **`1/(N-1)` is 2.9x better and the existing
+recommendation stands**; the three-term form beats both.

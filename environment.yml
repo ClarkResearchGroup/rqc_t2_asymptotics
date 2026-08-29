@@ -1,0 +1,75 @@
+# The interpreter this project runs on.
+#
+# AGENTS DO NOT CREATE OR MODIFY THE ENVIRONMENT.  Writing this file is a repo
+# change; running `conda env create` is a change to the user's machine.  See
+# `CONVENTIONS.md`, "Python environment".  To materialise it:
+#
+#     conda env create -f environment.yml
+#     conda activate rqc-t2
+#
+# WHY THIS EXISTS AT ALL.  Until it did, every script in this repo ran under
+# `/opt/miniconda3/envs/qaravan-env` -- the only interpreter on this machine
+# carrying both numpy >= 2.0 and pytest, and one that belongs to an unrelated
+# project.  It can be upgraded or deleted out from under us without anyone
+# touching this repo, and a numpy downgrade there would break
+# `shared/kernels.py` silently at import time.  A borrowed interpreter is a
+# dependency nobody recorded.
+#
+# The source repo `graph_t2_simplified` pins nothing -- no requirements.txt, no
+# environment.yml, no pyproject.toml -- so this sets a precedent rather than
+# breaking one.
+#
+# FLOORS, NOT PREFERENCES.  Each bound below is here for a stated reason.
+# Nothing is pinned to an exact version: the project has no reproducibility
+# claim that needs one yet, and over-pinning is how an environment file becomes
+# a thing people work around.
+
+name: rqc-t2
+
+channels:
+  - conda-forge
+
+dependencies:
+  # >= 3.11 for the exception-group/typing baseline and because every conda
+  # install on this machine is already at or above it.
+  - python >=3.11
+
+  # HARD floor, not a preference: `shared/kernels.py` uses `np.bitwise_count`,
+  # which is a numpy 2.0 API.  Under numpy 1.x that module fails at call time
+  # inside `_hamming`, i.e. in the middle of a curve rather than at import.
+  # Six of the nine interpreters surveyed on this machine are numpy 1.x.
+  - numpy >=2.0
+
+  # The test harness (`tests/conftest.py`) is markers-and-fixtures based; the
+  # `slow` gate is a pytest marker by convention, never an env var.
+  - pytest >=8
+
+  # Sparse layer kernels (a layer that is mostly zeros is far cheaper kept
+  # sparse: dense P @ K costs 8^n, sparse costs nnz(K)*2^n) and `logsumexp`.
+  - scipy >=1.11
+
+  # Exact-arithmetic verification.  Reserved, not yet used here: the upstream
+  # eigenvalue series `lam_1 = 2/(q^2+1) + 1/N + a2/N^2` was settled in exact
+  # rationals to 40 digits, and the q^{-N} eigenvalue gap (8.66e-24 at n=96) is
+  # far below float64 resolution -- reproducing either needs these.  Listed
+  # because the class of result is on our roadmap, and adding them later would
+  # invalidate any environment already built.
+  - mpmath >=1.3
+  - sympy >=1.12
+
+  # Figures.  The project's deliverable is a graph per (family, notion) pair,
+  # so this is a requirement rather than a convenience.
+  - matplotlib >=3.8
+
+# DELIBERATELY ABSENT
+#
+# `cvxpy` -- needed only by the upstream tester SDP that certifies adaptive =
+# parallel at k=2.  That run takes ~9 minutes and therefore breaks this
+# project's 120s cap; it is inherited as a recorded external certification and
+# must never be re-run here (`CONVENTIONS.md` section 4).  Adding cvxpy would
+# invite exactly that.
+#
+# No BLAS pin.  `shared/numerics.py`'s log-domain GEMM is stable under any
+# reasonable BLAS -- its guard is an underflow bound, not a bit-for-bit
+# comparison -- and we deliberately do not inherit upstream's constraint of
+# reproducing cached curves bit-for-bit.

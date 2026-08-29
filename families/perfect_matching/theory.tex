@@ -264,6 +264,18 @@ $1/(N-1)$ with bare $\epsilon$ takes the accuracy of neither. The depth
 formula is accurate as a \emph{combination} and must not be decomposed into
 separately accurate pieces.
 
+\paragraph{Warning for whoever ports the Koenigs machinery.} $\lambda_*$ is
+not a free-standing constant here: the upstream implementation's own docstring
+records that \emph{the amplitudes below it are calibrated against the
+$1/(N-1)$ choice}. So adding the newly measured $a_2/N^2$ term to
+$\lambda_*$ --- an unambiguous improvement to the eigenvalue on its own terms
+--- \textbf{decalibrates $\gamma(q)$ and $\kappa(q)$}, whose fitted values
+absorbed the old truncation error. The shared/family seam
+(\texttt{shared/koenigs.py}, method; family-side mean map) is therefore
+\textbf{not a mechanical port}: refining $\lambda_*$ and refitting the
+amplitudes is one change, not two, and doing half of it will move the depth
+residuals in a way that looks like a bug in the port.
+
 \subsection*{The mixed sector's top pair is a cluster, and it sets the rank}
 \label{sec:pmcluster}
 

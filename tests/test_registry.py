@@ -1,0 +1,148 @@
+"""
+Tests for `shared.registry`: the family grid, and the translation of source-repo
+names into it.
+
+Most of this file is a **consistency check between code and prose**.
+`families/README.md` states the taxonomy and the alias table; `shared/registry.py`
+restates them as data; and the folder tree is a third copy.  Three copies of one
+table is exactly the drift the repo's own conventions warn about, so the check
+that they agree is automated rather than remembered.
+
+The rest pins the two decisions that are easy to undo by accident: that an
+unknown or ambiguous family name RAISES instead of being guessed at, and that a
+declared-but-unimplemented family raises a distinguishable error rather than
+being quietly skipped.
+"""
+
+from pathlib import Path
+
+import pytest
+
+from shared import registry as R
+
+REPO = Path(__file__).resolve().parent.parent
+FAMILIES = REPO/'families'
+
+
+def folder_leaves():
+    """ Every family folder on disk, identified by carrying a `theory.tex`.
+
+    That file is the per-family contract from `families/README.md` -- every
+    leaf has one whether or not it has code -- so it is a more stable marker
+    than "has no subdirectories", which stops being true the moment a family
+    grows a `reference/` or `results/`.
+    """
+    return {str(p.parent.relative_to(FAMILIES))
+            for p in FAMILIES.rglob('theory.tex')}
+
+
+# ---------------------------------------------- the three copies agree
+def test_grid_matches_the_folder_tree():
+    """ Every declared cell has a folder and every folder has a cell.
+
+    A family that exists on disk but not in the grid is invisible to every
+    sweep; a cell with no folder has nowhere to put its theory doc.  Both are
+    silent.
+    """
+    assert set(R.GRID.values()) == folder_leaves()
+
+
+def test_grid_coordinates_are_on_the_declared_axes():
+    for (conn, rule) in R.GRID:
+        assert conn in R.CONNECTIVITIES
+        assert rule in R.LAYER_RULES
+
+
+def test_the_grid_has_seven_filled_cells():
+    """ Pinned deliberately.  `families/README.md`: "This is the full set we
+    care to handle for now. Adding an architecture is a deliberate decision,
+    not a side effect of finding one in a source repo." """
+    assert len(R.GRID) == 7
+
+
+def test_every_alias_lands_on_a_declared_cell():
+    for name, cell in R.ALIASES.items():
+        assert cell in R.GRID, name
+
+
+def test_the_upstream_names_are_all_translatable():
+    """ The names `graph_t2_simplified` actually uses, each translated once. """
+    assert R.translate('linear') == ('path', 'edge_averaged')
+    assert R.translate('circle') == ('cycle', 'edge_averaged')
+    assert R.translate('complete') == ('complete', 'edge_averaged')
+    assert R.translate('star') == ('star', 'edge_averaged')
+    assert R.translate('PCG') == ('complete', 'uniform_random_matching')
+    assert R.translate('pm_ensemble') == ('complete', 'uniform_random_matching')
+
+
+def test_our_own_names_translate_to_themselves():
+    for name in ('path', 'cycle', 'complete', 'star', 'perfect_matching'):
+        assert R.translate(name) in R.GRID
+
+
+# --------------------------------------------------- the refusals
+def test_bare_brickwork_refuses_to_guess():
+    """ Upstream's one `brickwork` is two families here, separated by a keyword.
+
+    A single alias would have to pick one and silently discard the other, which
+    is precisely the "silent rename" that `families/README.md` warns turns two
+    names for one thing into two half-implementations of one thing.
+    """
+    with pytest.raises(KeyError, match='TWO families'):
+        R.translate('brickwork')
+    assert R.translate('brickwork_open') == ('path', 'alternating_disjoint')
+    assert R.translate('brickwork_periodic') == ('cycle',
+                                                 'alternating_disjoint')
+
+
+def test_unknown_names_raise():
+    with pytest.raises(KeyError, match='unknown family name'):
+        R.translate('pbfe')                 # upstream has it; we do not
+
+
+def test_declared_but_unimplemented_raises_its_own_error():
+    """ Distinguishable from `KeyError`, because the responses differ: an
+    unknown name is a typo, this is a recorded scope decision. """
+    cell = R.translate('perfect_matching')
+    with pytest.raises(R.FamilyNotImplemented, match='no code'):
+        R.load(cell)
+    assert issubclass(R.FamilyNotImplemented, NotImplementedError)
+
+
+def test_active_is_a_subset_of_the_grid():
+    assert set(R.active()) <= set(R.cells())
+
+
+def test_module_name_is_derived_from_the_folder():
+    cell = ('path', 'alternating_disjoint')
+    assert R.folder(cell) == 'brickwork/open_boundary'
+    assert R.module_name(cell) == ('families.brickwork.open_boundary.ensemble')
+
+
+# ------------------------------------------------ the interface contract
+def test_load_checks_the_family_interface(monkeypatch, tmp_path):
+    """ A family missing `routes()` must fail at load, not mid-sweep.
+
+    `routes()` is what lets a recorded value say which route produced it, which
+    is the question upstream could only answer by inspection.
+    """
+    import sys
+    import types
+    cell = R.translate('perfect_matching')
+    monkeypatch.setattr(R, 'ACTIVE', frozenset({cell}))
+
+    mod = types.ModuleType(R.module_name(cell))
+    mod.layers = lambda n: []
+    monkeypatch.setitem(sys.modules, R.module_name(cell), mod)
+    with pytest.raises(AttributeError, match="\\['routes'\\]"):
+        R.load(cell)
+
+    mod.routes = lambda: {}
+    assert R.load(cell) is mod
+
+
+def test_an_active_cell_with_no_module_fails_loudly(monkeypatch):
+    cell = R.translate('star')
+    monkeypatch.setattr(R, 'ACTIVE', frozenset({cell}))
+    with pytest.raises(R.FamilyNotImplemented, match='marked ACTIVE'):
+        R.load(cell)

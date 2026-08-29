@@ -112,3 +112,184 @@ Two project-specific additions, both from real incidents upstream:
   reduction is exactly what family code does to reach large n, so this is the
   most dangerous failure mode available to us. A reduced-route number that
   merely looks reasonable has not been checked.
+
+---
+
+## C1 — the three "plausibly wrong number" classes, and a standing check for each
+
+*Written 2026-08-29 after C2/C3/C4. Everything here is stated as a general
+shape first and an incident second, because the incidents are the cheap part.
+Where I validated a check against a real instance I say so; where I did not, I
+say that too.*
+
+### What the three classes have in common
+
+All three are errors **in an object the computation is measured against or
+re-coordinatised into**, never in the propagation itself. That is why they are
+silent: every structural oracle we own — row-stochasticity, non-negativity,
+detailed balance, decay with depth, positivity, the right order of magnitude —
+tests the *propagation*, and none of them touches the reference or the
+coordinates. A wrong reference passes all of them and always will.
+
+**The generative question**, which is worth asking before trusting any check:
+*what set of wrong inputs does this check also accept?* Two of the three classes
+below survive a check that was written specifically to catch them, and in both
+cases for the same reason — the check is an identity that holds for a whole
+family of objects, so passing it cannot tell you which member you used.
+
+Concretely (C2, verified): the chi-squared identity
+`chi^2_b(T) = K^{2T}(b,b)/pi(b) - 1` holds for **every** reversing measure, and
+each sector has a two-parameter family of them because the kernel has two
+ergodic classes. So the identity certifies "you used *a* reversing measure",
+which is not what anyone reads it as. Same with `eps_a <= sqrt(eps_r^diag(2T))`:
+computed against a wrong-but-reversing reference, both sides are wrong and the
+inequality still passes.
+
+### Class 3 — the wrong object standing in for Haar
+
+**Shape.** A quantity defined as a distance to Haar is computed against
+something that is *nearly* the Haar object: a stationary measure instead of the
+Haar row, the support measure instead of `delta_b`, a numerically-fuzzy support
+mask instead of an exact one. All three recorded instances leave the value
+**finite, positive, plausible and non-decaying**.
+
+**Why the Haar object is easy to get wrong here, stated once so nobody
+re-derives it.** The Haar limit is a **rank-2 projector**, in both sectors, for
+a structural reason: the moment operator fixes both `I^ox n` and `S^ox n`, so
+each sector's label chain is reducible into exactly **two closed classes** —
+same-sign by the parity of `|a|` (verified: `Pi_b` is purely symmetric or purely
+antisymmetric on every pair, so a gate twirl cannot change parity), mixed into
+the absorbing all-ones label (the identity Pauli) and its complement. The trace
+measure `mu(a) ~ Tr Pi_a` is stationary and reversible, but it is the *mixture*
+of the two class limits, so no row ever converges to it. At `q = 2` it differs
+from the true reference by a factor `~2`.
+
+**The standing check, and it is one line: every distance-to-Haar must go to
+zero as `T -> infinity`, at a small `n` where that is affordable.**
+
+```
+def assert_decays_to_haar(K, KH, n, floor=1e-12):
+    R = matrix_power(K, 64)                 # T >> mixing time at n <= 6
+    assert abs(R - KH).max() < floor
+```
+
+I validated that this catches all three recorded instances (the fourth row is
+the easy case, included only to show the check is not vacuous):
+
+| instance | what the check sees |
+|---|---|
+| stationary measure as reference (mine, C2) | `eps_a` pinned at `1.0625` same-sign / `1.9922` mixed, all `T` |
+| `haar_row` returning `pi_supp` at the identity Pauli | `eps_a ~ 2` at that row, all `T` |
+| bare `H > 0` support mask | `eps_r = 1.078` at all `T` on an ensemble whose truth is `0` |
+| an arbitrary wrong row | fails immediately |
+
+Three cheap companions, all `O(4^n)` or less, worth asserting next to it:
+
+1. **`rank(K_Haar) == 2`**, with `K_Haar @ K_Haar == K_Haar` and
+   `K @ K_Haar == K_Haar == K_Haar @ K`. A stationary-measure stand-in is
+   **rank 1** — this is the single sharpest discriminator, it costs one `svd`
+   on a `2^n x 2^n` matrix at small `n`, and it is a *positive* statement about
+   the structure rather than a tolerance.
+2. **Support agreement:** `supp(K^T(b, .)) == supp(pi_b)` at every depth, tested
+   with a *relative* tolerance. `mu` fails this — its support is the whole
+   sector — and so does the fuzzy-mask incident.
+3. **Reference-row normalisation:** `pi_b` sums to 1 and is non-negative. Free,
+   and it is the only one of the four that a closed form gets right by accident.
+
+**What does not work, so nobody tries it again:** row-stochasticity,
+non-negativity, detailed balance, the decay *rate*, the chi-squared identity,
+and the chi-squared bound. I tested all of them; every one passes on the wrong
+reference.
+
+### Class 1 — lumped/symmetry-reduced routes wrong by class multiplicities
+
+**Shape.** A reduced route carries per-representative values and sums over
+classes without reweighting. The result is positive, decays, has the right order
+of magnitude and fits an exponential.
+
+**Direction, which is the part that was missing:** dropping `m(C) >= 1` always
+**under**-reports the TVD, because it divides each `|P[C] - Pi[C]|` by `m(C)`.
+That is a proof, not an observation, and it has a consequence: **no upper-bound
+assertion can ever catch this class.** In particular the chi-squared bridge
+cannot, though §2.8 of the reductions doc claims it does — verified at `n = 4`,
+true TVD `1.1866e-1` against multiplicity-dropped `6.9218e-2`, assertion passing
+at every depth. Under-reporting is also the dangerous direction: it manufactures
+design certificates.
+
+**The standing check** is the one already in the theory doc, and I confirmed it
+fires: **assert `sum_C P[C] == 1` and `sum_C Pi[C] == 1` at every depth** (not
+once during development). Measured with multiplicities dropped: `0.768` at
+`T = 2`, drifting to `0.672` by `T = 8` — never close to 1, and it breaks at the
+first depth.
+
+Two things it does **not** cover, and both need a different gate:
+
+- **Ratio routes** (`#3`, `#4`): the multiplicities cancel in `P[C]/Pi[C]`, so
+  there is no normalisation to break and no cheap check exists. These need the
+  full-space gate on a non-empty overlap of `n`, asserted non-empty in code.
+- **`sum_C m(C) == 2^n`** — assert the class decomposition covers the space
+  before trusting anything computed on it. A dropped or double-counted orbit is
+  a different bug from a dropped multiplicity and this is the check for it.
+
+### Class 2 — the symmetrised gauge returning plausible noise in the tails
+
+**Shape.** `S = D^{1/2} K D^{-1/2}` is a legitimate and faster route below a
+size ceiling of `e^Theta(n)` conditioning; above it, a dense solve does not
+error, it returns noise in the eigenvector tails — and the tails are exactly
+where label amplitudes are read. Measured crossover `N ~ 200` for the PM shell
+chain.
+
+**I could not validate a check for this class**, because the object it happens
+on — the PM lumped shell chain — does not exist in this repo yet. What follows
+is a proposal, and it should be treated as unvalidated until someone runs it
+against a case where the noise is known to appear.
+
+The theory doc's own answer is "assert a *measured* `n` ceiling on any route
+that symmetrises, do not compute it from `kappa`". That is right and it is a
+gate rather than a memory, but it is a **negative** check: it needs the ceiling
+known in advance, per family, and it is exactly the kind of thing that gets
+stale when the readout changes.
+
+**Proposed positive companion, needing no ceiling:** after solving in the
+symmetrised gauge, map back to the stochastic gauge and assert on the
+*reconstructed row*, which is a probability vector and therefore has properties
+that noise does not:
+
+1. `min(row) >= -tol * max(row)` — tail noise is sign-indefinite, and this is
+   what breaks first;
+2. `abs(row.sum() - 1) <= tol`;
+3. the value actually read (the tail amplitude) is above the induced floor
+   `eps_mach * kappa(D^{1/2}) * ||row||`, computed from the *measured* dynamic
+   range of the lumped measure rather than the label measure — the two differ by
+   the class multiplicities, per `numerics.tex` §2.5.
+
+(3) is the one that turns the ceiling from a remembered number into a per-call
+assertion, and it fails in the right direction: it refuses to report an
+amplitude it cannot certify, rather than reporting one it cannot.
+
+### A fourth shape, promoted from item 4 of the seeded list
+
+**The layer rule read off the edge list.** Found live in shared code this
+review (`apply_row_transfer`, F3 in the PM suggestions): a function that
+*mixes* over the edges it is given, called with a perfect matching's edge list,
+where the family means a *product* over those edges. `||dK||_max = 0.81`; the
+`eps_a` curves differ by a factor growing from `2.6` to `64` over `T = 2..12`;
+and the wrong kernel is row-stochastic, non-negative, and converges to the
+**same Haar rows**, so every oracle passes.
+
+This is the same class as the other three — an error in the object, invisible to
+every check on the propagation — and it now has an instance in our own code
+rather than upstream's. **Standing check:** a layer must be specified as a list
+of simultaneous gate sets, never as a flat edge list, and any function taking a
+flat edge list should refuse a set of pairwise-disjoint edges covering more than
+two sites, because that is a matching and nobody means it as a mixture.
+
+### The one habit that would have caught all four
+
+Every one of these is a **known limiting case** that was never asserted:
+`T -> infinity` gives Haar; total mass is 1; a probability vector is
+non-negative; a layer applied to the whole register moves every site. None
+needs the physics to be understood — they need the limit to be written down as
+an assert next to the code that assumes it. That is the difference between a
+checklist a reviewer carries and a harness that carries it for them, and it is
+what the C1 brief was asking for.

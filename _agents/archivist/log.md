@@ -475,3 +475,169 @@ depend on them.
 No `uv`, no `poetry`, no `pyenv` on this machine. conda is the only environment
 manager present. The source repo pins nothing — no `requirements.txt`, no
 `environment.yml`, no `pyproject.toml`.
+
+---
+
+# A2f + T7 — the wrong supporting number in the family theory doc — 2026-08-29 ~17:35
+
+Replaced `families/perfect_matching/theory.tex` L198-223. The subsection is no
+longer titled "a recorded discrepancy"; it is settled and the Open-questions
+section records the closure.
+
+What went in, and where each number came from:
+- `+0.53, -0.25, -0.69` at q=2,3,5 — `pm_ensemble/pcg_notes.tex` L662-663,
+  Remark "Which 1/N to use". **The residual coefficient is q-dependent**, which
+  the old text did not say; it said only that the `1/(N-1)` term is
+  q-independent (true, and kept). So `0.524` must not be carried to q != 2.
+- `a2 = 1.5238(1)` — the new eigenstructure note, Richardson over N=128..2048.
+  `1/(N-1) = 1/N + 1/N^2 + O(N^-3)` absorbs exactly 1 of it, leaving 0.524.
+  Two digits' agreement with +0.53 from a different computation is the point.
+- The discarded `1.57/1.37` pair keeps a named home in the doc as a correction
+  paragraph rather than vanishing, so nobody re-imports it from upstream.
+
+T7 verified directly against the source rather than taken on trust:
+`pcg_notes.tex` L653-670 states both figures and their cause. Two corrections
+to how T7 was written in `TASKS.md`:
+1. The figure is **0.018 vs 0.006**, and `pcg_notes.tex`'s own abstract (L42)
+   says "0.02" for the same number — the abstract rounds. Our doc had inherited
+   the rounded form, so "0.006 vs 0.02" and "0.006 vs 0.018" are the same
+   disagreement stated twice.
+2. **Both figures belong to the multiplicative error curve**
+   `eps(t) = exp(gamma N lam^t) - 1`, not to the erf readout our
+   `eq:closedform` states for the strong measurable error. Our doc had them in
+   a subsection that reads as if they qualified `eq:closedform`. I gave the
+   depth formula its own equation number (`eq:depthpcg`) and said explicitly
+   that neither figure transfers to the erf form. This was not in the task
+   description and would have been an easy thing to propagate.
+
+Also added a paragraph to that subsection for whoever does A2d: upstream
+`koenigs.py` L74-78 says in as many words that *the amplitudes below `lam_star`
+are calibrated against the `1/(N-1)` choice*. So refining `lam_*` with the new
+`a2/N^2` term decalibrates `gamma(q)` and `kappa(q)`; refine-and-refit is one
+change, not two. Recorded in the family theory doc rather than only here,
+because that is where the porter will be looking.
+
+# A2b stage 2 — the port — 2026-08-29 ~17:40
+
+## Volatility re-check before touching anything
+Upstream HEAD `91ae5a1` (moved from `67ab9b8` at A1 — three commits landed).
+9 dirty files. **Nothing anywhere in the repo has been written since 17:02**,
+and the only writes in the preceding three hours are the eigenstructure note
+and its four reproduction scripts. The hot region's last *code* write is 15:10.
+None of the three files I ported from has moved today after 12:40
+(`tools/eight_notions.py` 12:13, `tools/fast_architectures.py` untouched,
+`koenigs.py` 12:40). Verified unmodified at the end: same HEAD, same 9 files.
+
+## What landed
+`shared/numerics.py`, `shared/notions.py`, `shared/registry.py`, plus
+`tests/test_numerics.py` (11), `tests/test_notions.py` (22),
+`tests/test_registry.py` (14). Full suite 76 tests, 17.8 s, inside the cap.
+Run under `/opt/miniconda3/envs/qaravan-env/bin/python` — the borrowed
+interpreter; `environment.yml` now proposes the replacement.
+
+## Decisions taken during the port, with reasons
+
+**`log_matmul` gained a working fallback.** Upstream raises and its message
+says "the caller can fall back to the exact loop" — a loop that exists nowhere.
+I wrote `log_matmul_exact` in the same module: it is both the fallback and the
+oracle the fast route is tested against, which is worth more than either alone.
+`fallback=True` is opt-in because taking it silently is a 50x slowdown, i.e. a
+120s-cap problem that would present as a mystery.
+
+**`log_matmul` refuses float32.** Upstream carries the measurement (0.25
+relative at N=20, threshold crossing moved by 20 layers) in a *test file* that
+the function never sees. A hazard documented somewhere the code cannot reach it
+is documented nowhere. Now a `TypeError` at the door.
+
+**Deliberately left behind: `_log_double_factorial`.** It sits five lines above
+`_log_matmul` upstream and is the log of `(n-1)!!` — the count of perfect
+matchings. That is PM combinatorics wearing a numerics costume. Sharing a file
+upstream is not evidence of a shared concern; this is the clearest small
+instance of that in the whole port.
+
+**`notions.py` never builds a kernel.** This is the actual surgery. Upstream's
+entry points are `notions_curve(n, q, layers, depths)` — they take a family
+description and construct kernels internally, which is *how* a hard-coded menu
+of six architectures ended up inside the module defining what a notion is. Ours
+take `K` and `H`. The consequence is that the module is not runnable end to end
+on its own; kernel construction is `solvers.py`'s job and is not yet written.
+I judged that the right trade: an incomplete layering is recoverable, a
+contaminated one is what this project exists to avoid.
+
+**The support mask is a tolerance, not `> 0`.** Upstream `row_functionals` uses
+`H > 0`; a *test file* elsewhere records that a bare positivity mask
+manufactured `eps_r = 1.078` where the truth is exactly 0. Two upstream files
+disagree and the newer one is the test. `tests/test_notions.py` pins it at the
+exact case: n=2 one layer IS an exact 2-design, in both sectors, to 1e-15.
+Caveat written into the constant: the tolerance is only sound on the dense 2^n
+route, because the mixed stationary measure spans e^{-177} at n=128.
+
+**Two new assert-oracles**, both against the recurring Haar-reference class
+(three instances on record): `assert_haar_reference` (rows stochastic; the
+mixed all-ones row is `delta`, not the stationary measure) and
+`assert_no_leakage_off_support` (mass where the reference has none is an
+infinite relative error the mask would report as zero — harmless *by structure*
+in the same-sign sector, and asserting it is how that stays true when a family
+with block-mixing layers arrives).
+
+**`subdominant_modulus` offers no `dominant_eigenvector`, on purpose.** Per the
+T9a retraction the shared primitive is the dominant *eigenspace*. The name says
+"modulus" and the docstring says where the projector machinery goes
+(`solvers.py`/`koenigs.py`) and why an individual mode is the ill-conditioned
+object. Shaping this now cost one docstring; retrofitting it would have cost
+every caller.
+
+**`registry.ACTIVE` is empty.** The grid declares seven cells; none has a
+Python module, so claiming one is active would convert a missing file into a
+mid-sweep failure. `load()` on a declared cell raises `FamilyNotImplemented`
+with the activation instructions in the message.
+
+## Findings made while testing, not before
+
+**The `b -> ~b` tie is a property of site-covering layers, not of the sector.**
+Upstream says "PCG's same-sign row TVD is EXACTLY degenerate under `b -> ~b`".
+Measured here at n=4, q=2 and q=3 with the **edge-averaged** complete-graph
+layer: the same-sign argmax is label 15 with tie count **1** — no degeneracy.
+The mixed sector does tie (count 4). This corroborates the A1 finding that the
+`h <-> N-h` tie comes from the rank collapse `F K_M = K_M`, which needs a
+site-covering layer, and is *not* time-reversal symmetry and *not* generic. It
+is the first time we have measured the difference rather than read about it.
+Consequence for the test suite: a tie test written against PM would not have
+transferred to another family, and one written against the sector structure
+would have been wrong.
+
+**The two sectors share a spectrum, measured.** Same-sign and mixed subdominant
+moduli agree to 1e-10 at n=4 for the edge-averaged complete graph
+(0.753729140269278 in both). Upstream states this for PM via
+`fastchains.assert_shared_spectrum`; it holds off-family too. Pinned as a test.
+
+**Both sectors have eigenvalue 1 with multiplicity >= 2.** Measured at n=2:
+moduli `[1, 1, ~0, 0]` in both. So "sort and take the second" returns 1 — a
+chain that reads as never converging. Upstream drops everything within `tol` of
+1 for exactly this reason; now pinned by a test that first asserts the premise.
+
+## Dead ends / things that cost time
+- Two of my first three constructed counterexamples for the `log_matmul` guard
+  were wrong, and the reason is informative: **balancing is effective enough
+  that tripping the guard with a natural matrix is hard.** A cell is only lost
+  when the two factors peak at different `j` *for that cell* while the balance
+  is set globally. The surviving construction is a 2x2 anti-diagonal pair. The
+  default guard correctly declines to raise on it (the lost cell is 707 nats
+  below its row max, i.e. genuinely discardable), so the raise path is
+  exercised by widening the band. Written into the test docstring, since
+  "this test looks like it is testing the wrong thing" is the natural reaction.
+- Considered writing `families/perfect_matching/ensemble.py` so the registry
+  would have a live cell. Did not: it is family code, I1 is the Implementer's,
+  and a registry that is honestly inert is better than one that is live because
+  the Archivist pre-empted the Implementer. Surfaced to the Manager instead.
+
+## UNCLEAR — left alone
+- Whether `logsumexp` belongs in `numerics.py` at all or should come from
+  scipy. I wrote a numpy one to keep the inner loop dependency-free and to
+  handle the all-`-inf` slice in one place; scipy's handles that too. This is a
+  taste call and I do not have a reason strong enough to defend it. Cheap to
+  reverse.
+- Whether `log_matpow`'s refusal to do binary exponentiation is right in
+  general. It is right for every caller we have (depth curves need every
+  intermediate), and wrong for a caller that wants only a large-`T` endpoint.
+  No such caller exists yet.

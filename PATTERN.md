@@ -12,9 +12,10 @@ this repo's usual cite-don't-restate rule, deliberately and only here — the
 reading has been done for you. Citations are given for going *deeper*, never
 for facts you need to proceed.
 
-Status: **weak relative error is written in full.** The coverage table below
-says which notions are not yet covered and what blocks each. A named gap is
-fine; a papered-over one is not.
+Status: **weak relative error is written in full; the other eight notions are
+written as departures from it.** The coverage table below says how far each one
+goes and what is genuinely open in it. A named gap is fine; a papered-over one
+is not.
 
 ---
 
@@ -67,10 +68,25 @@ always holds, so what you actually evaluate is
 eps_r  =  max over b  | K^T(b,b) / pi_b(b)  -  1 |
 ```
 
-(The collapse is licensed by PSD vectorization of the moment operator. It holds
-unconditionally in same-sign; in the **mixed** sector it can fail, and there is
-a known ensemble where the off-diagonal beats the diagonal by 5.7x. That is a
-strong-notion problem, not yours — but never carry the collapse across.)
+The collapse is licensed by **`A1''`** — PSD vectorization of the moment
+operator — applied within each parity class. Where `A1''` holds this is an
+equality; where it does not, the diagonal is a subset of the pairs and the
+diagonal route is a **lower bound of unknown tightness**, which is the dangerous
+direction. Three riders, and they do not all point the same way.
+
+- **`A1''` is sufficient but not necessary in same-sign.** On a non-PCG witness
+  ensemble the collapse survives at odd `T` where the vectorized operator has a
+  negative eigenvalue. That is one ensemble and a handful of depths, and there
+  is no proof of the same-sign collapse without `A1''` — do not treat one as
+  available.
+- **In the mixed sector it genuinely fails.** On that same ensemble the
+  off-diagonal beats the diagonal by `5.7x` at `T = 1` and `5.1x` at `T = 3`.
+  That is a strong-notion problem, not yours — but **never carry the collapse
+  across sectors.**
+- **Brickwork is the family to watch.** `A1''` is proved at **odd depth only**,
+  so the diagonal route is unlicensed there at even depth. And a small-`n`
+  verification is actively misleading: the collapse is numerically *exact* at
+  even brickwork depth where it is unlicensed.
 
 An equivalent form you will meet in the paper: with
 `rho_a = (x)_i |psi(a_i)><psi(a_i)|`, `|psi(0)> = |00>`,
@@ -873,8 +889,9 @@ has to walk twice.
 ## The other notions — where each departs from the playbook above
 
 Every notion is a readout on the same kernel, so Phases 0, 1 and 3 are mostly
-shared and only the departures are written out below. Where a step is not
-mentioned, it is the step above, unchanged.
+shared and only the departures are written out below. **Where a step is not
+mentioned, it is the step above, unchanged.** The four sections are referred to
+as §A–§D elsewhere in this document.
 
 **Read this table before any of the sections.** It is what each scheme *needs*,
 by assumption label — and it is not the same list as the one that licenses the
@@ -1337,16 +1354,34 @@ argmax needs a tie count.
 
 ---
 
-## Coverage — what this document covers, and what blocks the rest
+## Coverage — how far each notion goes, and what is open in it
 
-| notion | status | what blocks it |
+| notion | status | what is open |
 |---|---|---|
-| `relative_weak` | **written above** | — |
-| `relative_strong` | partial | Same shape, but the diagonal collapse is **not** licensed in the mixed sector, so 2.3's "restrict to the diagonal" becomes a full max over label *pairs* — and the all-ones row must be *included* there even though row functionals exclude it. Needs the reduced form and its cost from `theory/convergence_reductions.tex` §2, which is being written now. |
-| `additive_weak`, `additive_strong` | partial — **the best-evidenced next one** | The readout changes from an `l-infinity` ratio to an `l1` row functional, so the asymptotic form error-functions rather than exponentiating (§0.7), and 2.3's "restrict to one label" becomes a TVD over a whole row. A worked closed form of exactly this shape already exists for one family. Needs §2 of the reductions doc, and needs the direction/support/multiplicity conventions of §0.6 live in code — a row functional is where all three first bite. |
-| `measurable_weak`, `measurable_strong` | follow additive | At `k = 2` measurable **equals** additive, so these are the additive playbook unchanged. **This is a `k = 2` accident** — it fails at `k >= 3` and must never be quoted as a general fact. |
-| `spectral_gap_weak`, `spectral_gap_strong` | not written | Structurally different: no amplitude step at all, so Phase 2 collapses to the eigenvalue step alone. Also mostly a *warning* — converting a gap to a TVD costs `~2^n`, so the gap alone certifies only `T = O(n)` while the truth is `O(log n)`. Blocked on a decision about whether we want a per-family gap deliverable at all, given that. |
-| `anticoncentration` | not written | It is one entry of `K` (the all-zeros label), so it is a **lower** bound on the relative error and never an upper one — and the gap between them *is* the dominant-label question. So it is coupled to `relative_weak` rather than independent. Blocked on stating its regime first: below `n = 7` and 2 gates per site the source reports no general pattern. |
+| `relative_weak` | **full playbook**, Phases 0–3 | Nothing blocking. The rank step (2.4) has been exercised on one family in one sector; `R_0` in the handover depth is observed rather than bounded, so the handover depth is measured, not certified. |
+| `anticoncentration` | **full**, §B | Only its *regime* is unstated: below `n = 7` and 2 gates per site nobody has a pattern for which label dominates. That is a stating problem, not research. |
+| `spectral_gap_weak`, `spectral_gap_strong` | **full**, §A | Whether we want a per-family gap *deliverable* at all, given that it cannot be converted into another notion's number. Unaffected either way: G3's `lambda_2/lambda_1` is a prerequisite for every other notion and should be computed regardless of that decision. |
+| `additive_weak`, `measurable_weak` | **full**, §C | The `chi^2` bridge's coverage is disputed between the reductions document and the correctness auditor; §C says how to work while it is open. `C/A` is derived but has been reported on no family yet, so its typical size is unknown. |
+| `additive_strong`, `measurable_strong` | **full**, §C, with one folder excluded | `brickwork/open_boundary` at even depth is outside the licence and the under-report is in the dangerous direction. Not a gap in the playbook — a restriction the playbook states. |
+| `relative_strong` | **deliberately not a phase list**, §D | The real one. There is **no dominant-pair theorem for any family**, so the label step has no approximation and `n ~ 12` is a memory wall. §D gives the same-sign half, the exhaustive mixed half, and the reframing (ask whether `A1''` holds in the mixed sector, not whether a dominant-pair theorem exists). Closing this is a research item, not an implementation one. |
+
+**Two things this document asks families for and will not default.** The
+dominant-label claim, and the **cluster rank per sector**. Both appear in every
+notion's playbook; neither has a shared source. A route that supplies its own
+default for either is making an unrecorded family claim.
+
+**Three open questions that would change what a family can compute**, in order
+of how much:
+
+1. **Is the cluster amplitude — `lambda_1^T ||P w_0||`, computed by projection —
+   obtainable in closed form?** It is well posed precisely because the projector
+   is the conditioned object and the individual amplitudes are not. Not
+   attempted.
+2. **Does any family other than `perfect_matching` have a clustered mixed
+   sector?** Nobody has looked. A "no" would be as informative as a "yes": it
+   would license rank one as a default with `perfect_matching` as the exception.
+3. **Is there a dominant-pair theorem for `relative_strong`, for any family?**
+   It decides whether that notion is computable past `n ~ 12`.
 
 ---
 

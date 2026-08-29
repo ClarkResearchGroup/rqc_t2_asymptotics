@@ -22,7 +22,7 @@ it's empty, nothing is blocked on you. Answered items move out.
 | # | Decision | Blocking |
 |---|---|---|
 | 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
-| 9 | **Percy says your brief is wrong in two places; I accepted his fixes.** Confirm or override: (a) §4's "bake TRS into shared code" invites a construction-time assumption that fails *silently* on the first non-reversible family — better as a checked precondition, which also stops the shared layer depending on T2's answer; (b) §6 over-assigns the asymptotic guess to the family — the Koenigs finding makes the search *space* shared, leaving only the mean map and closure approximation family-specific. | nothing yet |
+| 9 | *(partly answered — item 4 corrected by you; the rest now sits in the auditor's notes as claims to check.)* **Percy says your brief is wrong in two places; I accepted his fixes.** Confirm or override: (a) §4's "bake TRS into shared code" invites a construction-time assumption that fails *silently* on the first non-reversible family — better as a checked precondition, which also stops the shared layer depending on T2's answer; (b) §6 over-assigns the asymptotic guess to the family — the Koenigs finding makes the search *space* shared, leaving only the mean map and closure approximation family-specific. | nothing yet |
 | 10 | **Brickwork has a proved-region restriction you should know about.** Belkin's `app:psd_circuits` proves the Hermiticity property architecture by architecture, and brickwork gets it **only at odd depths**. That constrains two of our seven family folders before any code is written. Not a decision — but if it's wrong or you know a stronger result, it changes what the shared layer may assume. | brickwork families |
 | 11 | **Two unverified inheritances.** (a) Upstream finds two mis-transcriptions in Belkin's `app:dalzell_bounds` making a restated bound ~2× too strong, and judges it changes no conclusion — **we've checked neither the erratum nor that judgement** (task T5). (b) Nobody has compiled the three `.tex` files; there's no LaTeX on this machine (task T4). Both are recorded as unverified rather than assumed fine. | nothing yet |
 
@@ -55,10 +55,11 @@ finds them. Contents are stubs; the structure is the deliverable.
 |---|---|---|
 | Manfred Manager | alive | this session |
 | Anna Archivist | done (A1, A2a) | next: A2b code port, once `PATTERN.md` and the volatile dir allow |
-| Percy Planner | done (P1) | re-run once the port lands — layout is asserted against a survey, not code |
+| Percy Planner | **running** | P2 — rewriting `PATTERN.md` as a per-notion agent playbook |
 | Iggy Implementer | not spawned | waits on structure + port |
 | Theo Theorist | **running** | T1 — the reductions (§1, §2, §4); Anna cleared and narrowed it |
-| Adam Auditor / Sammy Speedster | not spawned | deferred until there's real code to review |
+| Adam Auditor | not spawned | notes seeded ahead of him at `_agents/correctness-auditor/notes.md` |
+| Sammy Speedster | not spawned | deferred until there's real code to review |
 
 Agents live only as long as this session. If the session ends, the roster is
 respawned from `.claude/agents/` definitions — that's what those files are for.

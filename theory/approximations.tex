@@ -41,10 +41,11 @@ hypothesis, and \S\ref{sec:whichreadouts} states it: it holds for readouts that
 are \emph{non-negative spectral sums}, which is the relative-error family
 (\#1, \#3, \#4) and not the $\ell^1$ family (\#5--\#8). For an $\ell^1$ or
 signed-linear readout the dominant-eigenvector step approximates a
-\emph{vector}, not a non-negative sum, and its direction is not controlled ---
-\S\ref{sec:cluster} exhibits it \emph{over}-reporting by $10^{13}$. The
-dominant-label half of H1 is unconditional; the dominant-eigenvector half is
-not.
+\emph{vector}, not a non-negative sum, and its \emph{sign} is not controlled ---
+\S\ref{sec:cluster} exhibits it over-reporting by $10^{13}$. Its magnitude is
+still controlled (Prop.~\ref{prop:l1err}); what is lost is the direction and,
+with it, a free correctness check. The dominant-label half of H1 is
+unconditional; the dominant-eigenvector half is not.
 
 \textbf{(H2) The dominant-eigenvector approximation truncates at a
 \emph{cluster}, not at a mode.} Its error is controlled by the gap
@@ -76,7 +77,10 @@ with no stated range is a defect, not a shorthand.
 %% reductions is how it acquires the appearance of exactness.
 %%
 %% The "other notions" section is written FOR PERCY, to be turned into
-%% phase lists. It is deliberately schematic where the rest is not.
+%% phase lists (T10 -> P4). It was schematic in the first draft and is not
+%% any more: it now carries the reversible expansion every notion is read
+%% off, the proof that the diagonal collapse and the sign rule are one
+%% fact, the l1 error term, and the per-notion assumption table.
 %%
 %% ORDER OF SECTIONS. Setup, then DEV, then the CLUSTER section, then DL,
 %% then composition, then separability, then the other notions. The cluster
@@ -174,12 +178,27 @@ notion & readout applied to \eqref{eq:devexp} & of form \eqref{eq:master}? & DEV
 \midrule
 \#1 anticoncentration & one diagonal ratio & yes, under \textbf{A1$''$} & lower bound \\
 \#3 relative, weak    & max of diagonal ratios & yes, under \textbf{A1$''$} & lower bound \\
-\#4 relative, strong  & max over pairs & yes, under \textbf{A1$''$} & lower bound \\
-\#5--\#8 additive / measurable & $\|\cdot\|_1$, or $\langle f,\cdot\rangle$ & \textbf{no} & \textbf{uncontrolled} \\
+\#4 relative, strong  & max over pairs & \textbf{only on the diagonal} & see below \\
+\#5--\#8 additive / measurable & $\|\cdot\|_1$, or $\langle f,\cdot\rangle$ & \textbf{no} & \textbf{unsigned}$^\dagger$ \\
 \#2, \#2$'$ spectral gap & --- (no readout) & n/a & n/a \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent$^\dagger$ Unsigned is not the same as uncontrolled. The \emph{absolute}
+error of an $\ell^1$ readout is bounded, by the same outer gap as the quadratic
+case; it is the \emph{relative} error that is not, because the cancellation
+enters it as a division. Proposition~\ref{prop:l1err} is the exact statement,
+and \S\ref{sec:additive_scheme} says what to report in place of the missing sign
+check.
+
+\noindent \textbf{The \#4 row needs its own sentence.} Its readout is a max over
+pairs, and by Lemma~\ref{lem:revexp} the off-diagonal coefficients are products
+$u_i(\vec a)u_i(\vec b)$, which are \emph{signed}. So \#4 is of the form
+\eqref{eq:master} exactly where the diagonal collapse is licensed, and is a
+signed sum where it is not --- which is the mixed sector, which is the case \#4
+exists for. Proposition~\ref{prop:collapse} shows these are the same statement
+rather than two.
 
 \begin{proposition}[the sign rule]\label{prop:signrule}
 \textbf{[DERIVED]} Let $\mathcal M(s)=\sum_{i\ge1}c_i\lambda_i^{s}$ with all
@@ -911,6 +930,11 @@ For each remaining notion: does the label step exist, does the amplitude step
 exist, what replaces them, what is the readout. Notion numbering is
 \texttt{convergence\_notions.tex} \S2.2.
 
+\S\ref{sec:oneexpansion} does the shared work once; \S\ref{sec:schemeassum}
+closes with what each notion's scheme assumes, by label. The two subsections in
+between are the per-notion map and the one notion that needed its own error
+term.
+
 \textbf{Two things cut across every row and belong in every phase list.}
 (i) Wherever ``DEV'' appears below, read it at the family-and-sector's cluster
 rank, not at rank one (\S\ref{sec:reframing}); the rank is an input, and every
@@ -918,6 +942,105 @@ phase list needs a phase that determines or asserts it. (ii) DEV means two
 different operations depending on the readout --- truncating a non-negative sum
 for \#1/\#3/\#4, approximating a vector for \#5--\#8 --- and only the first is
 a bound (\S\ref{sec:whichreadouts}).
+
+\subsection{The one expansion all of it comes from}
+\label{sec:oneexpansion}
+
+Everything in \S\ref{sec:othernotions} is read off a single expansion, so it is
+worth writing once. It also turns out to prove something the rest of the shared
+theory currently cites without proof.
+
+\begin{lemma}[the reversible expansion]\label{lem:revexp}
+\textbf{[DERIVED]} Let $\cK$ be a sector kernel reversible with respect to its
+stationary measure $\pi$ (\textbf{A6}), with $L^2(\pi)$-orthonormal eigenvectors
+$u_0\equiv\mathbf 1,u_1,u_2,\dots$ and eigenvalues $1=\lambda_0>\lambda_1\ge
+\cdots$. Then for all labels $\vec a,\vec b$ and all depths $T$,
+\begin{equation}\label{eq:revexp}
+\frac{\cK^{T}(\vec b,\vec a)}{\pi(\vec a)}-1
+\;=\;\sum_{i\ge1}\lambda_i^{\,T}\,u_i(\vec a)\,u_i(\vec b),
+\qquad\text{and on the diagonal}\qquad
+\frac{\cK^{T}(\vec b,\vec b)}{\pi(\vec b)}-1=\sum_{i\ge1}\lambda_i^{\,T}u_i(\vec b)^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Reversibility gives $\cK^{T}(\vec b,\vec a)=\pi(\vec a)\sum_{i\ge0}\lambda_i^{T}
+u_i(\vec a)u_i(\vec b)$, which is the spectral theorem for the self-adjoint
+operator $\cK$ on $L^2(\pi)$ written in kernel form. Subtract the $i=0$ term,
+which is $\pi(\vec a)$.
+\end{proof}
+
+\noindent Three things follow immediately, and each is used below.
+
+\paragraph{(1) The amplitude of \#1 and \#3 is a squared pointwise eigenvector
+value.} Comparing \eqref{eq:revexp} with \eqref{eq:master},
+\begin{equation}\label{eq:cisu2}
+c_i(\vec b)\;=\;u_i(\vec b)^2 ,
+\end{equation}
+so the family-specific object DEV needs is not an abstract projection norm ---
+\textbf{it is the dominant eigenvector evaluated at one label, squared.} That
+makes Lemma~\ref{lem:pointwise} apply directly rather than by analogy: with
+$\sigma(\vec b)=c_1(\vec b)\pi(\vec b)$ the share of the norm at that label and
+$\eta$ the eigenvector's relative $L^2(\pi)$ accuracy, the amplitude is
+determined only to relative $2\eta/\sqrt{\sigma(\vec b)}$. \textbf{The extremal
+label is by construction in the tail of $\pi$, so $\sigma$ is exponentially
+small there and the amplification is exponential.} This is a fact about the main
+notion, not about one sector's additive amplitude.
+
+\paragraph{(2) The diagonal is where the coefficients are squares.} On the
+diagonal the coefficients $u_i(\vec b)^2$ are non-negative; off the diagonal they
+are products $u_i(\vec a)u_i(\vec b)$ and are signed. So
+\S\ref{sec:whichreadouts}'s split is not a coincidence of which notions happen to
+be defined how: \textbf{the diagonal is exactly the locus on which the readout is
+a non-negative spectral sum.}
+
+\begin{proposition}[the diagonal collapse and the sign rule are one fact]
+\label{prop:collapse}
+\textbf{[DERIVED]} Assume \textbf{A6} and \textbf{A1$''$} (so $\lambda_i\ge0$),
+and write $D(\vec b)=\sum_{i\ge1}\lambda_i^{T}u_i(\vec b)^2$ for the diagonal
+value. Then for every pair,
+\[
+\Big|\frac{\cK^{T}(\vec b,\vec a)}{\pi(\vec a)}-1\Big|
+\;\le\;\sqrt{D(\vec a)\,D(\vec b)}\;\le\;\max_{\vec b}D(\vec b),
+\]
+so the max over pairs is attained on the diagonal.
+\end{proposition}
+
+\begin{proof}
+Cauchy--Schwarz on \eqref{eq:revexp} with the non-negative weights
+$\lambda_i^{T}$: $|\sum_i\lambda_i^{T}u_i(\vec a)u_i(\vec b)|\le
+(\sum_i\lambda_i^{T}u_i(\vec a)^2)^{1/2}(\sum_i\lambda_i^{T}u_i(\vec b)^2)^{1/2}$.
+The weights are non-negative precisely because of A1$''$; with a negative
+$\lambda_i$ the step is false.
+\end{proof}
+
+\begin{remark}[status of Proposition~\ref{prop:collapse}, stated carefully]
+\texttt{convergence\_reductions.tex} licenses the diagonal collapse by
+``A1$''$ plus the parity split'' and records, as an unexplained observation,
+that on a witness ensemble the collapse holds exactly at the depths where
+A1$''$ holds. Proposition~\ref{prop:collapse} \textbf{explains that tracking}:
+A1$''$ is what makes the Cauchy--Schwarz step legal, and nothing else in the
+argument can fail.
+
+\textbf{It is not the same licensing argument and does not replace it.} It
+additionally assumes A6, which the reductions argument does not, so it is a
+\emph{different sufficient condition}, not a proof of the one recorded there.
+It also assumes the reference row is the stationary measure of the reversible
+kernel --- true in the same-sign sector, and \textbf{not} true of the mixed
+sector's absorbing all-ones row, whose Haar reference is $\delta_{\vec b}$
+(\texttt{convergence\_reductions.tex} \S1). That row contributes $|1-1|=0$ to
+the pair max and must be handled separately rather than fed to
+\eqref{eq:revexp}. Getting this wrong is an instance of the project's recurring
+wrong-Haar-reference class.
+\end{remark}
+
+\paragraph{(3) The two sector kernels enter only through $\pi$ and $\{u_i\}$.}
+Nothing above mentions an architecture. \textbf{Everything in
+\S\ref{sec:othernotions} is therefore family-independent given A6}, and a family
+enters only by supplying the operator whose $\pi$ and $u_i$ these are --- the
+same seam as \S\ref{sec:separable}, one level down.
+
+\subsection{The map, per notion}
 
 \begin{center}
 \begin{tabular}{llll}
@@ -937,7 +1060,8 @@ notion & label step & amplitude step & readout \\
 \paragraph{\#1 Anticoncentration --- \#3 with the label step deleted.}
 The label is fixed at $\vec 0$ by definition, so there is no optimisation and
 no DL claim to prove. The amplitude step is unchanged: it is $c_1(\vec
-0)\lambda_1^{s}$. \textbf{Strictly simpler than \#3, by exactly one step.} The
+0)\lambda_1^{s}$, and by \eqref{eq:cisu2} that is $u_1(\vec 0)^2$ --- the
+dominant eigenvector squared at the all-zeros label, nothing more. \textbf{Strictly simpler than \#3, by exactly one step.} The
 deleted step is not free, though --- it reappears as the gap between \#1 and
 \#3, which is precisely the question of whether $\vec 0$ is the dominant label.
 So \#1 is a lower bound on \#3, unconditionally, and \textbf{the two are not
@@ -962,7 +1086,19 @@ are the content:
         (\texttt{convergence\_notions.tex} \S3.4). \textbf{This notion cannot be
         used to produce another notion's number.}
 \end{itemize}
-\textbf{By far the simplest phase list, and the one most likely to be misused.}
+\begin{itemize}
+  \item[$\bullet$] \textbf{Report $\lambda_2/\lambda_1$ within the block, not
+        only $\lambda_1$.} This is the addition \S\ref{sec:cluster} forces, and
+        it is the one place the gap notion earns its keep beyond its own row:
+        $g_{\rm out}(1)=1-\lambda_2/\lambda_1$ is the input that decides whether
+        \emph{every other notion's} DEV step may be taken at rank one. A gap
+        deliverable that omits it has withheld the only quantity the rest of the
+        pipeline needs from it. Cheap: the same eigensolve already has it.
+\end{itemize}
+\textbf{By far the simplest phase list, and the one most likely to be misused}
+--- and, with the bullet above, the one with the highest ratio of usefulness to
+cost, because it is the prerequisite for the others rather than a competitor to
+them.
 
 \paragraph{\#5--\#8 Additive and measurable --- same shape, two substitutions.}
 Not simpler than \#3 and not harder; the same two approximations with two
@@ -997,6 +1133,9 @@ changes.
 \end{enumerate}
 \#7 and \#8 need no scheme of their own: they equal \#5 and \#6 at $k=2$, and
 that equality is a $k=2$ accident that must be quoted with its caveat.
+\textbf{The error term for this case is worked out in
+\S\ref{sec:additive_scheme}}, including the quantity a phase list should report
+in place of the missing sign check.
 
 
 \paragraph{\#4 Relative, strong --- the one that is not simpler.}
@@ -1014,8 +1153,20 @@ the other notions do not:
         \S\ref{sec:cluster}. Two different open problems, and conflating them
         would be easy.)
   \item DEV still applies to the depth dependence, so the amplitude step
-        survives unchanged. The scheme is therefore \emph{half} present:
-        amplitude yes, label no.
+        survives unchanged in \emph{form}. It does not survive unchanged in
+        \emph{character}: by Lemma~\ref{lem:revexp} the off-diagonal
+        coefficients are products $u_i(\vec a)u_i(\vec b)$ and are signed, so
+        DEV here truncates a signed sum and Proposition~\ref{prop:signrule}'s
+        free check is unavailable. The scheme is therefore \emph{half} present
+        and the surviving half is the weaker version: amplitude yes but
+        unsigned, label no.
+  \item \textbf{Which makes the diagonal collapse the thing to want.} By
+        Proposition~\ref{prop:collapse}, wherever the collapse is licensed
+        \#4 becomes \#3 with a sector max --- the label step, the sign, and the
+        free check all return together. So the useful question for a new family
+        is not ``is there a dominant-pair theorem'' but ``does A1$''$ hold in
+        the mixed sector'', which is already in the shared assumption audit and
+        is far easier to settle.
 \end{itemize}
 \textbf{Recommend scoping this separately} rather than writing it inside a
 phase list. The open question --- is there a dominant-pair statement, for any
@@ -1036,6 +1187,143 @@ simplest of all and are the most exposed: a phase list that reports
 ``$\lambda_1$'' without reporting whether $\lambda_2$ is $0.2$ away or
 $q^{-n}$ away has omitted the only thing that decides whether any other
 notion's amplitude is computable.
+
+\subsection{The additive notions: same two steps, a different readout, and a
+different kind of error term}
+\label{sec:additive_scheme}
+
+The additive notions are not a different scheme. They are the same two steps
+with the $\ell^\infty$ readout replaced by an $\ell^1$ one, and it is worth
+writing the resulting error term out because ``no sign control'' understates
+what is available and overstates what is lost.
+
+Write $u_T(\vec b,\cdot)=\cK^{T}(\vec b,\cdot)/\pi-1$, so by
+Lemma~\ref{lem:revexp} $u_T(\vec b,\cdot)=\sum_{i\ge1}\lambda_i^{T}u_i(\vec b)u_i$
+as a function on labels. Then
+\begin{equation}\label{eq:tvdform}
+\TVD\big(\cK^{T}(\vec b,\cdot),\pi\big)
+=\sum_{\vec a}\pi(\vec a)\,u_T(\vec b,\vec a)^{+},
+\qquad
+\varepsilon_a(T)=2\max_{\vec b}\TVD .
+\end{equation}
+The label step is the same $\max_{\vec b}$; the amplitude step is the same
+truncation of the sum over $i$. Only the functional applied at the end differs
+--- $\max_{\vec a}|\cdot|$ for \#3, $\sum_{\vec a}\pi(\cdot)^{+}$ for \#5.
+\textbf{The rank-$r$ estimate is}
+\begin{equation}\label{eq:additiveamp}
+\widehat{\varepsilon_a}(T)=2\lambda_1^{\,T}\max_{\vec b}
+\Big\|\Big(\textstyle\sum_{i\le r}u_i(\vec b)\,u_i\Big)^{\!+}\Big\|_{L^1(\pi)},
+\end{equation}
+treating the cluster as one rate (\eqref{eq:singlerate}). \textbf{The amplitude
+is an $\ell^1$ functional of the cluster projection} --- which is
+\eqref{eq:projform}, arrived at from the notion rather than from the pathology.
+
+\begin{proposition}[the $\ell^1$ readout: absolute error controlled, relative
+error not]\label{prop:l1err}
+\textbf{[DERIVED]} $\TVD$ is $\tfrac12$-Lipschitz in $L^1(\pi)$, so for any
+approximation $\hat u$ of $u_T$,
+$|\TVD(u_T)-\TVD(\hat u)|\le\tfrac12\|u_T-\hat u\|_{L^1(\pi)}$. With $\hat u$ the
+rank-$r$ truncation and $C=\sum_{i>r}|u_i(\vec b)|\,\|u_i\|_{L^1(\pi)}$,
+\begin{equation}\label{eq:l1bound}
+\big|\varepsilon_a-\widehat{\varepsilon_a}\big|\;\le\;C\,\lambda_{r+1}^{\,T}
+\;=\;C\,\lambda_1^{\,T}\big(1-g_{\rm out}(r)\big)^{T}.
+\end{equation}
+So the \emph{absolute} error is governed by the same outer gap as the quadratic
+case. What is not the same is the \emph{relative} error: dividing by
+$\varepsilon_a\approx A\lambda_1^{T}$ gives $(C/A)(1-g_{\rm out}(r))^{T}$, and
+$A$ is the amplitude \emph{after} whatever cancellation occurs among the
+retained modes, while $C$ is a sum of absolute values and knows nothing about
+it. \textbf{The cancellation enters the relative error as a division, not as a
+subtraction.}
+\end{proposition}
+
+\noindent Three readings of Proposition~\ref{prop:l1err}, in the order they
+matter:
+
+\begin{itemize}
+  \item \textbf{At the right rank there is nothing wrong with the $\ell^1$
+        notions.} With $r$ chosen at a real gap, $C/A$ is an ordinary constant
+        and \eqref{eq:l1bound} is as good as \eqref{eq:clusterbound}. The
+        additive scheme is not intrinsically worse than the relative one.
+  \item \textbf{At the wrong rank it fails differently, and worse.} For a
+        quadratic readout a bad rank costs a factor $1+R_r$ and stays a lower
+        bound. Here it costs $C/A$, which is the cancellation ratio, and the
+        estimate can exceed the truth --- there is no analogue of
+        Proposition~\ref{prop:signrule} and therefore no free ``estimate above
+        truth means bug'' check.
+  \item \textbf{The quantity to report is $C/A$.} It is computable alongside
+        the estimate: $A$ is \eqref{eq:additiveamp}'s norm and $C$ is the same
+        sum with absolute values and without the positive part. A route that
+        reports $C/A$ has reported its own conditioning; a route that reports
+        only $\widehat{\varepsilon_a}$ has not, and no downstream check
+        recovers it.
+\end{itemize}
+
+\begin{remark}[the closed-form readouts are a third approximation, not part of
+this one]\label{rem:closures}
+The forms $\varepsilon_r=e^{D}-1$ and
+$\Err=\operatorname{erf}(\tfrac12\sqrt{D/2})$ are \textbf{closures}: they
+replace the exact functionals in \eqref{eq:master} and \eqref{eq:tvdform} by
+smooth functions of a single scalar statistic $D$, on the strength of a
+concentration or fluid argument about the label distribution. They are neither
+DEV nor DL, they are family-side, and they carry their own error --- for one
+family a fitted constant of about $20$ that no ablation has removed.
+\textbf{Do not read them as ``the readout of the scheme''}; the scheme's readout
+is \eqref{eq:master} for the relative notions and \eqref{eq:tvdform} for the
+additive ones, both exact. The depth argument in the $\operatorname{erf}$ form
+is $2T$ and getting it wrong changes the asymptotic form
+(\texttt{numerics.tex} \S3).
+\end{remark}
+
+\subsection{What the scheme needs, per notion, by assumption label}
+\label{sec:schemeassum}
+
+The standing rule of \texttt{convergence\_reductions.tex} is that every
+substitution cites the assumption licensing it, by label. It applies here too,
+and the list is \emph{not} the same as the one there: that one licenses the
+reduction, this one licenses the \emph{approximation of} the reduced form.
+Labels are those of \texttt{convergence\_reductions.tex} \S3.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+step & needs & what breaks without it \\
+\midrule
+depth curve is $\sum_ic_i\lambda_i^{s}$ & \textbf{A2}, \textbf{A5}, \textbf{A3}
+ & no single $\cK$; there is a product, not a power \\
+expansion \eqref{eq:revexp}, $c_i=u_i^2$ & \textbf{A6}
+ & no $L^2(\pi)$-orthonormal eigenbasis; \eqref{eq:cisu2} is void \\
+$\lambda_i\ge0$, so DEV is a bound & \textbf{A1$''$}
+ & discarded terms alternate; a truncation bounds nothing \\
+diagonal collapse (Prop.~\ref{prop:collapse}) & \textbf{A1$''$}\ +\ \textbf{A6}
+ & \#4 stays a $4^n$ signed pair max \\
+DL, either version & \textbf{none shared}
+ & --- it is a per-family theorem, never a shared assumption \\
+cluster rank $r$ & \textbf{none shared}
+ & --- a per-family, per-sector spectral fact (\S\ref{sec:clusterscope}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Two entries deserve a sentence rather than a row.
+
+\paragraph{A6 is needed for the \emph{form} of the amplitude, not for the
+scheme.} Without reversibility, \eqref{eq:master} is still available under
+A1$''$ through the eigenspace projectors of the vectorized moment operator, and
+DEV still truncates it. What is lost is \eqref{eq:cisu2}: the amplitude stops
+being ``the eigenvector squared at a label'' and becomes a projection norm that
+must be computed rather than read. Since A6 fails for
+\texttt{brickwork/*} at even depth (\texttt{numerics.tex} \S2), this is a live
+distinction and not a formality.
+
+\paragraph{The two ``none shared'' rows are the whole shared/family boundary of
+this document.} Every other row is an assumption the shared layer audits once.
+Those two are inputs the shared layer must \emph{ask each family for} and
+refuse to default --- DL because no method can supply it
+(\S\ref{sec:separable}), the rank because it is a spectral fact that differs
+between two sectors of the same family (\S\ref{sec:clusterscope}). A shared
+implementation that silently defaults either one is not making a simplifying
+assumption; it is making an unrecorded family claim.
 
 \section{Open}
 \label{sec:open}

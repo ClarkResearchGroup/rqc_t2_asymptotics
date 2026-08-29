@@ -641,3 +641,117 @@ sweep already tags most of them as such. The one I hesitated over is
 architecture-dependent and §4 already says to measure floors rather than
 compute them, so a shared doc quoting one family's number would be the exact
 mistake `rem:crossover` warns about.
+
+## 2026-08-29 — T10, the scheme for the other notions
+
+The draft's §"other notions" was a schematic table plus four paragraphs, which
+is a coverage map, not theory. What turned it into theory was writing down the
+one expansion the whole section is read off, which I had been using implicitly
+since T9 without stating.
+
+### The lemma, and the two things it proved that I did not expect
+
+`lem:revexp`: under A6, `K^T(b,a)/pi(a) - 1 = sum_{i>=1} lam_i^T u_i(a)u_i(b)`
+with `u_i` orthonormal in L^2(pi). Two lines from the spectral theorem.
+
+**(1) The amplitude of #1 and #3 is literally `u_1(b)^2`.** Comparing with
+eq. (1), `c_i(b) = u_i(b)^2`. So the family-specific object DEV needs is not an
+abstract projection-norm ratio — it is one pointwise value of the dominant
+eigenvector, squared. That makes my T9 pointwise lemma apply *directly* rather
+than by analogy, and it upgrades what I had written as a warning about one
+sector's additive amplitude into a statement about the project's main notion:
+the amplitude's relative accuracy is `2 eta / sqrt(sigma(b))` with
+`sigma(b) = c_1(b) pi(b)`, and the extremal label is in the tail of pi by
+construction. I had this the weak way round in T9 and the lemma fixed it.
+
+**(2) The diagonal collapse and the sign rule are the same fact.** On the
+diagonal the coefficients are `u_i(b)^2`, squares. Off it they are products
+`u_i(a)u_i(b)`, signed. And Cauchy-Schwarz with weights `lam_i^T >= 0` gives
+`|off-diagonal| <= sqrt(D(a)D(b)) <= max D` — i.e. **the collapse is a two-line
+consequence of A1''**, and the only step that can fail is the non-negativity of
+the weights.
+
+That explains an observation `convergence_reductions.tex` records without a
+mechanism: on the witness ensemble the collapse holds *exactly* at the depths
+where A1'' holds. Recorded carefully, because it would be easy to overstate:
+
+- It is **not** the licensing argument in the reductions doc, which uses
+  A1'' plus the parity split and does **not** assume A6. Mine assumes A6. So
+  it is a *different sufficient condition*, not a proof of theirs.
+- It assumes the reference row is the reversible kernel's stationary measure.
+  True same-sign; **false for the mixed sector's absorbing all-ones row**,
+  whose Haar reference is delta_b. That row contributes |1-1| = 0 to the pair
+  max and must not be fed to the expansion. This is the same wrong-Haar-
+  reference class that has now bitten three times, so I said so explicitly.
+
+Corrected my own T9 table on the strength of it: I had `#4 | of form (1)? |
+yes under A1''`. Wrong — #4 is of form (1) exactly where the collapse is
+licensed, and a signed sum where it is not, which is the mixed sector, which is
+the case #4 exists for. Fixed.
+
+The useful consequence for #4 is a redirection: the question worth asking about
+a new family is not "is there a dominant-pair theorem" (nobody has one, for any
+family) but "does A1'' hold in the mixed sector", which is already in the
+shared assumption audit.
+
+### The l1 error term — I had understated what is available
+
+In T9 I wrote that DEV's direction is "uncontrolled" for #5-#8. That is true of
+the *sign* and false of the *magnitude*. TVD is 1/2-Lipschitz in L^1(pi), so
+
+    |eps_a - eps_a_hat| <= C lam_1^T (1 - g_out(r))^T
+
+with C the l1 mass of the discarded modes: **the absolute error is governed by
+the same outer gap as the quadratic case.** What differs is the relative error,
+`(C/A)(1-g_out)^T`, where A is the amplitude *after* whatever cancellation
+occurs among the retained modes and C is a sum of absolute values that knows
+nothing about it. **The cancellation enters the relative error as a division,
+not as a subtraction.**
+
+Three payoffs, and the third is the one I would keep if I could keep only one:
+
+1. At the right rank there is nothing wrong with the additive notions — C/A is
+   an ordinary constant. The additive scheme is not intrinsically worse.
+2. At the wrong rank it fails *differently*: a factor C/A rather than a factor
+   1+R_r, and it can exceed the truth, so `prop:signrule`'s free check is gone.
+3. **C/A is computable alongside the estimate** — same sum, absolute values,
+   no positive part. A route reporting C/A has reported its own conditioning.
+   That replaces the check that #5-#8 cannot have.
+
+Also derived on the way: the rank-r additive amplitude is
+`2 lam_1^T max_b ||(sum_{i<=r} u_i(b) u_i)^+||_{L1(pi)}` — which is
+`eq:projform`, i.e. the projector-norm object I proposed in T9 as an escape
+from the cancellation. **It arrives here from the notion rather than from the
+pathology**, which is a much better reason to believe it is the right object.
+
+### One thing I demoted
+
+The draft's per-notion table gave `e^D - 1` and `erf(...)` as "the readout".
+They are not the scheme's readout — they are **closures**, a third
+approximation replacing the exact functionals by smooth functions of one scalar
+statistic on the strength of a concentration argument, family-side, carrying
+their own error (a fitted constant of about 20 for one family). The scheme's
+readouts are exact: eq. (1) for the relative notions, the l1 functional for the
+additive ones. Written as `rem:closures`. Worth doing because "the readout is
+erf" invites treating the closure's error as part of an already-bounded scheme,
+which `rem:totalerr_hyp` explicitly says it is not.
+
+### Added because the standing rule demanded it
+
+A per-notion assumption table for the *approximation*, distinct from the
+reductions doc's table for the *reduction*. Two rows say "none shared" — DL,
+and the cluster rank — and those two rows are this document's entire
+shared/family boundary. Said explicitly: a shared implementation that silently
+defaults either is not making a simplifying assumption, it is making an
+unrecorded family claim.
+
+A6's row is worth noting: without reversibility eq. (1) survives (via the
+vectorized operator's projectors, under A1'') but `c_i = u_i^2` does not, so
+the amplitude stops being readable off an eigenvector. Since A6 fails for
+brickwork at even depth, that is a live distinction and not a formality.
+
+### Not done, and why
+
+I did not write the #4 pair-max scheme, because there isn't one — no family has
+a dominant-pair theorem and I did not find an argument for one. Left in Open,
+with the redirection to A1'' as the tractable substitute question.

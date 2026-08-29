@@ -181,6 +181,33 @@ assumption enters. Percy's structural finding should be made precise here —
 dominant-eigenvector is cleanly separable (method shared, one family-specific
 mean map), dominant-label is a per-family theorem with a verified range.
 
+## T9a — The near-degenerate pair (fold into T9) — Theo Theorist
+Upstream (`pcg_asymptotics_2026-08-29.md` §~300, `pcg_notes.tex` §~732) reports
+that PM has **two near-dominant eigenvalues**, and this is the priority family.
+Three findings, in increasing order of how much they change the playbook:
+
+1. **It is the mechanism for an unexplained observation.** The local decay rate
+   sits above `lambda_*` and descends to it only at `T = Theta(N)`. With
+   splitting `eps` and cancelling coefficients the survivor is
+   `lambda^T (delta + c eps T)`, local rate `lambda(1 + 1/(T + delta/(c eps)))`
+   — elevated, descending on timescale `1/eps`. **A single exponential cannot
+   have this shape**, so a growing residual is the expected signature.
+2. **Rank two is a dead end as a route to a formula.** The cancellation between
+   modes is of order the inverse relative splitting and grows exponentially:
+   at n=64 each mode alone gives `1.05e12`, together `8.7e-2` against exact
+   `9.1e-2` — cancellation `1.2e13`. So "use both modes" diagnoses the problem
+   but does not solve it.
+3. **`L^2` closeness of eigenvectors is not evidence the amplitude is right.**
+   The two modes have overlap 0.9918 and visually indistinguishable weight
+   distributions, yet differ in `A(0)` — because `A(0)` is a pointwise value at
+   a configuration carrying `1e-29` of the norm, not a norm-continuous
+   functional. Davis-Kahan, Rayleigh quotients and residual enclosures are
+   **structurally unable** to reach it.
+
+This connects to Percy's existing heuristic — residual flat/shrinking in n is a
+fittable constant, residual growing in n is structural. The near-degenerate pair
+is a concrete cause of the growing case, so the heuristic gains a mechanism.
+
 ## T10 — The equivalent pattern for the other notions — Theo Theorist
 At the theory level: what does the approximation scheme look like for each of
 the remaining notions? The user expects most to be **much simpler**. Percy's

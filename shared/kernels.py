@@ -1,0 +1,514 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+The label kernel and its sector structure -- the one object every notion reads.
+
+    K^(p,q)(b, a)  =  Tr[Pi_a Phi^(p,q)(Pi_b)] / Tr Pi_b
+
+a row-stochastic 2^n x 2^n Markov kernel on the minimal projectors of the local
+commutant, indexed by LABELS (bit strings a in {0,1}^n).  Labels are bit strings
+because at t = 2 the per-site commutant is 2-dimensional, spanned by identity
+and swap (Schur-Weyl).  See `theory/convergence_notions.tex` Section 1.
+
+Two sectors at k = 2:
+
+    same-sign (2,0):  Pi_0 = (I+S)/2, Pi_1 = (I-S)/2 per site.
+    mixed     (1,1):  Pi_1 = |Om><Om| (rank one), Pi_0 = I - Pi_1.
+
+(0,2) is NOT a third sector -- but only for a conjugation-invariant gate set,
+which is a property of the gate set rather than of the architecture.  It is
+therefore CHECKED (`assert_conjugation_invariance`), never assumed.
+
+WHY THIS BASIS.  Everything here is in the Hadamard / domain-wall (irrep-label)
+basis, where the averaged gate is entrywise NON-NEGATIVE.  That is not a
+cosmetic choice: a label's state starts as a delta, stays non-negative forever,
+and the error reads off a single component.  In the permutation basis the same
+number comes out of an alternating sum whose terms are exponentially larger
+than the result, which loses all precision somewhere above n ~ 35.  Do not
+"simplify" back to the permutation basis.
+
+STRUCTURAL ASYMMETRY BETWEEN THE SECTORS -- the recurring source of error here:
+
+                | same-sign                     | mixed
+    ------------+-------------------------------+------------------------------
+    conserved   | parity of |b| -> two blocks   | nothing, but the all-ones
+                |                               | label is ABSORBING (identity
+                |                               | Pauli)
+    stationary  | TWO measures, one per parity  | ONE measure, plus the
+                | block                         | absorbing row
+    reversible  | yes                           | yes (heat-bath)
+
+Reaching for "the" stationary measure is wrong in the same-sign sector.
+
+PROVENANCE.  Adapted from `tools/sector_kernels.py` of `graph_t2_simplified`
+(read-only), merged with the gate coefficients from its
+`multiplicative_errors_t2.py`.  Adapted, not copied: the two modules are joined
+because they are one concern; the upstream constraint of reproducing cached
+curves bit-for-bit is deliberately NOT inherited (see `SOURCE_INVENTORY.md`
+Section 6.1 -- the cache must never dictate code shape); and
+`assert_reversible` is new here, per `CONVENTIONS.md` Section 6.
+"""
+
+from functools import lru_cache
+from itertools import permutations
+
+import numpy as np
+
+
+#: The k=2 sectors that are actually computed.  (0,2) is absent because it is a
+#: relabelling of (2,0) for any conjugation-invariant gate ensemble -- asserted,
+#: not assumed, by `assert_conjugation_invariance`.
+SECTORS = ('same', 'mixed')
+
+#: Entries of a derived 4x4 kernel below this in absolute value are snapped to
+#: zero.  The moment-tensor route lands the structural zeros on +-1e-17, and a
+#: sparse operator assembled from those carries tiny NEGATIVE entries -- which
+#: is exactly the entrywise non-negativity the whole numerically-safe story
+#: rests on.  Snapping is load-bearing, not tidying.
+KERNEL_TOL = 1e-12
+
+#: `moment_tensor(q*q)` has (q^2)^8 entries: 64 KB at q=2, 344 MB at q=3,
+#: 34 GB at q=4.  Above this the derivation is out of reach and only the closed
+#: forms of `edge_kernel` are available.  The structural asserts are
+#: moment-tensor identities and are capped with it.
+MOMENT_MAX_Q = 3
+
+
+# ------------------------------------------------------------ gate constants
+def gate_coefficient(q):
+    """ c = q/(q^2+1): the weight the mixed pair sends to each equal pair. """
+    return q/(q*q + 1.0)
+
+
+def gate_weights(q):
+    """ (p, r): the same-sign two-site gate in the Hadamard basis.
+
+    p = (1+2c)/2, r = (1-2c)/2.  At q = 2 this is (0.9, 0.1).
+    """
+    c = gate_coefficient(q)
+    return (1 + 2*c)/2, (1 - 2*c)/2
+
+
+# ----------------------------------------------------------------- Weingarten
+def weingarten_s2(d):
+    """ Wg(sigma, d) for sigma in S_2, keyed by (sigma(0), sigma(1)).
+
+        Wg(e) = 1/(d^2-1),   Wg((12)) = -1/(d(d^2-1)).
+    """
+    return {(0, 1): 1.0/(d*d - 1.0),
+            (1, 0): -1.0/(d*(d*d - 1.0))}
+
+
+def moment_tensor(d):
+    """ M[i1,j1,i2,j2,k1,l1,k2,l2] = E[U_{i1j1} U_{i2j2} cU_{k1l1} cU_{k2l2}]
+    for U Haar on U(d), cU = conj(U).  Shape (d,)*8.
+    """
+    wg = weingarten_s2(d)
+    I = np.eye(d)
+    M = np.zeros((d,)*8)
+    for sigma in permutations(range(2)):
+        if sigma == (0, 1):
+            up = np.einsum('ac,bd->abcd', I, I)      # i1~k1, i2~k2
+        else:
+            up = np.einsum('ad,bc->abcd', I, I)      # i1~k2, i2~k1
+        for tau in permutations(range(2)):
+            if tau == (0, 1):
+                dn = np.einsum('ac,bd->abcd', I, I)  # j1~l1, j2~l2
+            else:
+                dn = np.einsum('ad,bc->abcd', I, I)
+            tinv = tuple(np.argsort(tau))
+            comp = (sigma[tinv[0]], sigma[tinv[1]])
+            M += wg[comp]*np.einsum('acik,bdjl->abcdijkl', up, dn)
+    return M
+
+
+def sector_superoperator(d, sector):
+    """ The Haar-average channel of one d-dimensional gate, as a tensor on
+    operators of C^d (x) C^d (two copies, copy-major).
+
+    Read as Phi[i1,i2,k1,k2, j1,j2,l1,l2].
+
+        'same'  :  X -> E[(U (x) U)  X (U (x) U)^dag]     (2,0)
+        'mixed' :  X -> E[(U (x) cU) X (U (x) cU)^dag]    (1,1)
+        'conj'  :  X -> E[(cU (x) cU) X (cU (x) cU)^dag]  (0,2)
+
+    All three come from the SAME moment tensor by a permutation of its legs.
+    That is the only difference between the sectors at this level, and it is
+    why the mixed sector is the partial transpose of the same-sign one.
+    """
+    M = moment_tensor(d)
+    if sector == 'same':
+        return np.einsum('ajbkcldm->abcdjklm', M)
+    if sector == 'mixed':
+        # copy 2 carries conj(U): U slots are (i1,j1) and (k2,l2); cU slots are
+        # (i2,j2) and (k1,l1).  M's slot order is U, U, cU, cU.
+        return np.einsum('ajdmbkcl->abcdjklm', M)
+    if sector == 'conj':
+        return np.einsum('cldmajbk->abcdjklm', M)
+    raise ValueError(sector)
+
+
+# ------------------------------------------------------- per-site projectors
+def site_projectors(q, sector):
+    """ (Pi_0, Pi_1) on one site's two-copy space C^q (x) C^q, copy-major. """
+    if sector == 'mixed':
+        omega = np.eye(q).reshape(-1)/np.sqrt(q)
+        P1 = np.outer(omega, omega)
+        return np.eye(q*q) - P1, P1
+    if sector in ('same', 'conj'):
+        # (I+S)/2 and (I-S)/2 are real, so (0,2) has the same minimal
+        # projectors as (2,0); only the channel differs.
+        S = np.zeros((q*q, q*q))
+        for a in range(q):
+            for b in range(q):
+                S[a*q + b, b*q + a] = 1.0
+        return (np.eye(q*q) + S)/2, (np.eye(q*q) - S)/2
+    raise ValueError(sector)
+
+
+def two_site_projector(q, sector, b1, b2):
+    """ Pi_{b1} (x) Pi_{b2} on two sites, as a (d,d,d,d) tensor, d = q^2. """
+    d = q*q
+    P = site_projectors(q, sector)
+    A = P[b1].reshape(q, q, q, q)
+    B = P[b2].reshape(q, q, q, q)
+    T = np.einsum('acps,bdqt->abcdpqst', A, B)
+    return T.reshape(d, d, d, d)
+
+
+# ------------------------------------------------------------ the edge kernel
+@lru_cache(maxsize=None)
+def edge_kernel_from_moments(q, sector):
+    """ k_e[b, a] for one Haar gate on two sites, DERIVED from the moment
+    tensor.  4x4, row-stochastic, row/column index 2*b_i + b_j.
+
+    This is the DERIVATION, not the production path -- it is capped at
+    `MOMENT_MAX_Q`.  `edge_kernel` is the closed form it implies, valid at any
+    q.  The two being pinned equal wherever both run is a genuine cross-check
+    rather than a restatement, because they come from independent routes.
+    """
+    if q > MOMENT_MAX_Q:
+        raise NotImplementedError(
+            f'the moment tensor is (q^2)^8 entries and is capped at '
+            f'q={MOMENT_MAX_Q}; use `edge_kernel(q, sector)`, the closed form')
+    d = q*q
+    Phi = sector_superoperator(d, sector)
+    K = np.zeros((4, 4))
+    for b in range(4):
+        Pib = two_site_projector(q, sector, b >> 1, b & 1)
+        out = np.einsum('abcdjklm,jklm->abcd', Phi, Pib)
+        trb = np.einsum('abab->', Pib)
+        for a in range(4):
+            Pia = two_site_projector(q, sector, a >> 1, a & 1)
+            K[b, a] = np.einsum('abcd,cdab->', Pia, out)/trb
+    K[np.abs(K) < KERNEL_TOL] = 0.0
+    K.flags.writeable = False
+    return K
+
+
+@lru_cache(maxsize=None)
+def edge_kernel(q, sector):
+    """ The 4x4 ROW-stochastic kernel k_e[b, a] for one Haar gate on two sites
+    of local dimension q.  Row/column index 2*b_i + b_j; rows sum to 1.
+
+        same:   rows 00 and 11 are (p, 0, 0, r); rows 01 and 10 are
+                (0, 1/2, 1/2, 0), with (p, r) = `gate_weights(q)`.
+                q=2: [[.9 0 0 .1], [0 .5 .5 0], [0 .5 .5 0], [.9 0 0 .1]].
+                NOTE rows 00 and 11 are IDENTICAL -- a site-covering layer
+                sends a label and its complement to the same distribution.
+        mixed:  rows 00, 01, 10 are all (w0, w1, w1, 0) with w1 = 1/(q^2+1),
+                w0 = (q^2-1)/(q^2+1); row 11 is delta_11, the ABSORBING
+                identity Pauli.  q=2: the (3/5, 1/5, 1/5) support rule.
+
+    'conj' is deliberately NOT accepted: the whole content of
+    `conjugation_residual` is that (0,2) and (2,0) give the same kernel, and a
+    closed form returning the same array for both would make the check vacuous.
+    """
+    if sector == 'same':
+        p, r = gate_weights(q)
+        K = np.array([[p, 0.0, 0.0, r],
+                      [0.0, 0.5, 0.5, 0.0],
+                      [0.0, 0.5, 0.5, 0.0],
+                      [p, 0.0, 0.0, r]])
+    elif sector == 'mixed':
+        w1 = 1.0/(q*q + 1.0)
+        w0 = (q*q - 1.0)/(q*q + 1.0)
+        K = np.array([[w0, w1, w1, 0.0],
+                      [w0, w1, w1, 0.0],
+                      [w0, w1, w1, 0.0],
+                      [0.0, 0.0, 0.0, 1.0]])
+    else:
+        raise ValueError(
+            f'{sector!r}: SECTORS is {SECTORS}; the conjugate sector (0,2) has '
+            f'no closed form here on purpose -- see the docstring')
+    K.flags.writeable = False
+    return K
+
+
+@lru_cache(maxsize=None)
+def edge_transfer(q, sector):
+    """ `edge_kernel(q, sector).T`: the COLUMN-stochastic form.
+
+    CONVENTION TRAP, and the easiest thing here to get wrong.  Which of the two
+    you want is purely whether labels are ROWS or COLUMNS.  Row-carrying code
+    (every notion functional -- a row is a probability vector whose TVD against
+    a Haar row is meaningful) uses `edge_kernel`.  Column-carrying code uses
+    this.  The two are transposes and agree on the DIAGONAL only, since
+    diag(M^t) = diag((M^T)^t) -- which is why diagonal-ratio notions never
+    noticed the difference and row functionals do.
+    """
+    T = np.ascontiguousarray(edge_kernel(q, sector).T)
+    T.flags.writeable = False
+    return T
+
+
+# --------------------------------------------------------- the assert-oracles
+#
+# These are properties of the GATE ENSEMBLE, not identities of linear algebra,
+# so they are checked rather than assumed.  Per `CONVENTIONS.md` Section 6 they
+# are part of the physics, not the tests: they are what licenses the sector loop
+# being a genuine supremum, so production code calls them.
+#
+# The first three are moment-tensor identities and inherit its q cap.  Above it
+# they RAISE rather than quietly pass: a structural check that no-ops when it
+# gets expensive is worse than no check, since every caller then believes it ran.
+
+
+def _assert_moment_route(q, what):
+    if q > MOMENT_MAX_Q:
+        raise NotImplementedError(
+            f'{what} is a moment-tensor identity and is capped at '
+            f'q={MOMENT_MAX_Q} ((q^2)^8 entries); the closed-form kernels of '
+            f'`edge_kernel` are valid at q={q} but nothing here re-derives '
+            f'this check there')
+
+
+@lru_cache(maxsize=None)
+def conjugation_residual(q):
+    """ max |k_e^{(0,2)} - k_e^{(2,0)}| for one Haar gate on two sites. """
+    return float(np.abs(edge_kernel_from_moments(q, 'conj')
+                        - edge_kernel_from_moments(q, 'same')).max())
+
+
+def assert_conjugation_invariance(q, tol=1e-12):
+    """ Assert (0,2) == (2,0) -- the identification every sector sweep uses.
+
+    Raises rather than warns: a gate set for which this fails needs a THIRD
+    sector, and silently dropping it would UNDERSTATE the strong error.
+    Assumption A4 of `theory/convergence_reductions.tex`.
+    """
+    _assert_moment_route(q, 'assert_conjugation_invariance')
+    r = conjugation_residual(q)
+    if r >= tol:
+        raise AssertionError(
+            f'the (0,2) sector is not the (2,0) one at q={q} (residual '
+            f'{r:.3e}): this gate ensemble is not conjugation-invariant, so '
+            f'(0,2) must be computed too')
+    return r
+
+
+def assert_sectors_complete(q):
+    """ Assert `SECTORS` really is every k=2 sector.
+
+    Call wherever a max is taken OVER sectors -- that is where a missing (0,2)
+    would silently drop out of the answer.
+    """
+    return assert_conjugation_invariance(q)
+
+
+@lru_cache(maxsize=None)
+def local_twirl_residual(q, sector):
+    """ (max|Phi - L.Phi|, max|Phi - Phi.L|) for the one-gate channel Phi and
+    the per-site local twirl L(X) = sum_b Tr[Pi_b X]/Tr[Pi_b] * Pi_b.
+
+    Phi = L o Phi o L says the channel neither sees nor produces anything
+    outside the commutant span -- precisely the statement that the label
+    process is Markov.
+    """
+    d = q*q
+    Phi = np.asarray(sector_superoperator(d, sector)).reshape(d**4, d**4)
+    L = np.zeros((d**4, d**4))
+    for b in range(4):
+        Pib = two_site_projector(q, sector, b >> 1, b & 1)
+        v = Pib.reshape(-1)
+        L += np.outer(v, v)/np.einsum('abab->', Pib)
+    return (float(np.abs(Phi - L @ Phi).max()),
+            float(np.abs(Phi - Phi @ L).max()))
+
+
+def assert_inter_layer_local_invariance(q, sector, tol=1e-12):
+    """ Assert that composing layers is legitimate: K^T = (K)^T.
+
+    A depth-T kernel is the T-th power of the one-layer kernel ONLY when the
+    ensemble is locally invariant BETWEEN layers, so the label at the seam is
+    all the next layer can depend on.  Independent Haar gates supply it; a
+    FIXED GATE SET does not, and there the T-layer kernel is not a power at all.
+    Assumption A5 of `theory/convergence_reductions.tex`.
+    """
+    _assert_moment_route(q, 'assert_inter_layer_local_invariance')
+    left, right = local_twirl_residual(q, sector)
+    if max(left, right) >= tol:
+        raise AssertionError(
+            f'one-gate channel is not locally invariant on both sides at '
+            f'q={q}, sector={sector} (residuals {left:.3e}, {right:.3e}): the '
+            f'label process is not Markov, so K^T != (K)^T and no depth is '
+            f'valid')
+    return left, right
+
+
+def reversibility_residual(q, sector, parity=0):
+    """ max |pi(b) k(b,a) - pi(a) k(a,b)| for the one-EDGE kernel lifted to the
+    2-site label space, against the sector's stationary measure.
+
+    Detailed balance on the edge kernel is what makes every layer, and hence
+    every depth, reversible -- which is in turn what licenses the symmetrised
+    eigensolve routes and the spectral arguments that assume a real spectrum.
+    """
+    k = edge_kernel(q, sector)
+    pi = stationary(2, q, sector, parity)
+    F = pi[:, None]*k
+    return float(np.abs(F - F.T).max())
+
+
+def assert_reversible(q, sector, parity=0, tol=1e-12):
+    """ Assert detailed balance for the edge kernel against `stationary`.
+
+    NOT in the upstream repo -- added here per `CONVENTIONS.md` Section 6,
+    because reversibility is relied on in several places (the symmetrised
+    eigensolve; the claim that the spectrum is real; the rank-collapse argument
+    in `families/perfect_matching/`) and was nowhere checked.  An assumption
+    relied on but unchecked is exactly what this module's assert-oracles exist
+    to prevent.
+
+    The mixed sector's absorbing row makes its stationary measure zero on the
+    all-ones label; detailed balance still holds on the support, which is what
+    is checked.
+    """
+    r = reversibility_residual(q, sector, parity)
+    if r >= tol:
+        raise AssertionError(
+            f'edge kernel is not reversible w.r.t. its stationary measure at '
+            f'q={q}, sector={sector}, parity={parity} (residual {r:.3e}): the '
+            f'symmetrised eigensolve routes and every real-spectrum argument '
+            f'are invalid for this ensemble')
+    return r
+
+
+# ------------------------------------------------------ stationary/Haar rows
+def _hamming(n):
+    """ Hamming weight of every label, as float.
+
+    `np.bitwise_count` (numpy >= 2.0) rather than a popcount loop: at n = 20
+    that is 2 ms against 240 ms, and this runs several times per curve.
+    """
+    return np.bitwise_count(np.arange(1 << n, dtype=np.int64)).astype(float)
+
+
+def stationary(n, q, sector, parity=0):
+    """ The stationary measure of the n-site layer kernel, length 2^n.
+
+    mixed:  pi(a) = (q^2-1)^{|A|}/(q^{2n}-1), A = {i : a_i = 0} -- the uniform
+            measure on non-identity Pauli strings pushed to labels.  ZERO on the
+            all-ones label, which is a SECOND stationary measure (the absorbing
+            identity Pauli), not part of this one.  `parity` is ignored.
+    same:   supported on the parity class `parity` of |a|, proportional to
+            Tr Pi_a.  BOTH parity blocks are invariant, so there are TWO of
+            these and no single stationary measure; `parity` says which.
+
+    In both sectors `haar_row` is one of these -- the statement that the exact
+    2-design is the chain's equilibrium.
+    """
+    N = 1 << n
+    w = _hamming(n)
+    if sector == 'mixed':
+        row = (q*q - 1.0)**(n - w)
+        row[N - 1] = 0.0
+        return row/row.sum()
+    if sector == 'same':
+        if parity not in (0, 1):
+            raise ValueError('the same-sign sector has one block per parity')
+        D = float(q)**n
+        tr = D*((q + 1)/2.0)**(n - w)*((q - 1)/2.0)**w
+        row = np.where((np.bitwise_count(np.arange(N, dtype=np.int64)) & 1)
+                       == parity, tr, 0.0)
+        return row/(D*(D + 1)/2 if parity == 0 else D*(D - 1)/2)
+    raise ValueError(sector)
+
+
+def haar_row(n, q, sector, b):
+    """ K_Haar(b, .) as a length-2^n vector: the row of the EXACT 2-design.
+
+    mixed: `stationary(...)` for every b EXCEPT the all-ones label, which is
+           the identity Pauli.  The global twirl fixes it, so its row is
+           delta_b; returning the stationary measure there is wrong by exactly
+           1.0.  Every functional maxes over `valid_rows`, which excludes it, so
+           no production number ever saw the difference -- handled anyway so the
+           function is right on its own terms.
+    same:  `stationary(..., parity of |b|)`.  TWO references, not one: the
+           parity blocks never mix, so a row's Haar limit depends on which
+           block it started in.
+    """
+    N = 1 << n
+    if sector == 'mixed':
+        if b == N - 1:
+            row = np.zeros(N)
+            row[N - 1] = 1.0
+            return row
+        return stationary(n, q, 'mixed')
+    if sector == 'same':
+        return stationary(n, q, 'same', int(bin(b).count('1')) & 1)
+    raise ValueError(sector)
+
+
+def haar_kernel(n, q, sector):
+    """ Every `haar_row`, stacked: the 2^n x 2^n Haar reference kernel. """
+    N = 1 << n
+    return np.stack([haar_row(n, q, sector, b) for b in range(N)])
+
+
+def valid_rows(n, sector):
+    """ The starting labels b an outer max over QUERY rows ranges over.
+
+    The mixed sector's all-ones label is the identity Pauli, and every unitary
+    channel fixes it: K^T(b,.) = K_Haar(b,.) = delta_b whatever the ensemble.
+    It carries no information and contributes exactly zero, so it is dropped.
+
+    NB the pair-ratio functional (relative error) ranges over EVERY row, not
+    this subset: that row contributes a genuine generalized eigenvalue 1, and
+    dropping it makes the multiset disagree with the Choi spectrum.  It
+    contributes |1-1| = 0, so no error functional changes either way.
+    """
+    N = 1 << n
+    return np.arange(N - 1) if sector == 'mixed' else np.arange(N)
+
+
+# ------------------------------------------------------------- the applier
+def apply_row_transfer(S, edges, q, sector, out=None):
+    """ One application of the edge-averaged transfer operator, either sector,
+    in the direction that CARRIES ROWS.
+
+    S has shape (2,)*n + (L,): one column per label, sites leading, site 0 the
+    leading axis.  A column that starts as the delta at b is K^t(b, .) after t
+    applications -- the row R_b -- and is a probability vector at every step.
+
+    This is the ROW direction on purpose.  Its transpose carries columns
+    K^t(., b), which are NOT probability vectors, so their TVD against a Haar
+    row is meaningless.  The two agree on the diagonal, which is why the
+    distinction never mattered for diagonal-ratio notions and matters for every
+    row functional.  See `edge_transfer`.
+    """
+    K = edge_transfer(q, sector)
+    if out is None:
+        out = np.zeros_like(S)
+    else:
+        out[...] = 0
+    # nonzeros only: 8 of 16 terms same-sign, 9 mixed
+    terms = [(dst, src, K[dst, src]) for dst in range(4) for src in range(4)
+             if K[dst, src] != 0.0]
+    for i, j in edges:
+        a = np.moveaxis(S, (i, j), (0, 1))
+        o = np.moveaxis(out, (i, j), (0, 1))
+        for dst, src, w in terms:
+            o[dst >> 1, dst & 1] += w*a[src >> 1, src & 1]
+    out /= len(edges)
+    return out

@@ -1,0 +1,550 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+
+%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
+%% so fragments can be \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\vectorize}{\operatorname{vec}}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+
+\title{Numerics: Computing the Label Kernel Stably}
+\author{RQC 2nd-Moment Convergence-Rate Project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The mathematics of \emph{computing} the convergence notions stably, as opposed
+to the mathematics of what they mean. Gauges and conditioning, floors and
+plateaus, evaluation near a repelling fixed point, log-domain products, and the
+conventions that silently change an answer.
+
+\textbf{This document is written to be read on its own.} It restates what it
+needs from \texttt{convergence\_notions.tex} and
+\texttt{convergence\_reductions.tex} rather than citing it, which inverts this
+project's usual rule and does so deliberately: the audience is someone about to
+write or debug code, and sending them on a three-document tour to find out why
+\texttt{eigh} is the wrong call at $n=400$ is how the information fails to
+arrive. Where a statement here is a restatement, the normative version is named
+so that a reader can tell which one to fix if the two ever drift.
+\end{abstract}
+
+%% =====================================================================
+%% WHAT BELONGS IN THIS FILE
+%% Anything whose mathematics is about computing stably rather than about
+%% what a quantity means. Gauges, conditioning, floors, cancellation,
+%% overflow, iteration order, and conventions whose violation produces a
+%% plausible wrong number rather than an error.
+%%
+%% WHAT DOES NOT
+%% What a notion IS -> convergence_notions.tex.
+%% What we evaluate instead of the definition, and the assumption
+%% licensing that substitution -> convergence_reductions.tex.
+%% Anything true of only one circuit family -> families/<f>/theory.tex.
+%%
+%% THE TEST: if the statement would still be true for a completely
+%% different Markov kernel with the same structure, it belongs here.
+%%
+%% ORIGIN: this file exists because the two-gauge explanation went missing
+%% for a while -- it lived only in a module docstring, was summarised
+%% wrongly at one remove, and the summary was the thing that travelled.
+%% Material about how to compute needs a home of its own, or it ends up
+%% as a footnote in a document about something else and decays there.
+%% =====================================================================
+
+\section{What you need to know to read this}
+
+Self-contained, and deliberately brief. The normative definitions are in
+\texttt{convergence\_notions.tex} \S1; nothing here contradicts them.
+
+\paragraph{The object.} Everything this project computes is a readout on one
+array: a \textbf{row-stochastic kernel} $\cK$ on $2^n$ \emph{labels}
+$\vec b\in\{0,1\}^n$, indexed by the minimal projectors of the local commutant.
+Labels are bit strings because at the second moment the per-site commutant is
+two-dimensional. Write
+\[
+R_{\vec b}=\cK^{T}(\vec b,\cdot)\quad\text{(the depth-$T$ row)},
+\qquad
+\pi_{\vec b}=\cK_{\rm Haar}(\vec b,\cdot)\quad\text{(its Haar reference)} .
+\]
+A depth step is one application of a layer kernel. Every notion is either one
+entry of $\cK^T$, an eigenvalue of $\cK$, a $\max$ of a ratio over a row, or an
+$\ell^1$ distance between a row and its reference.
+
+\paragraph{Two sectors, and their stationary measures.} There are two kernels,
+not one, and \textbf{the numerics below are governed almost entirely by their
+stationary measures}, so those are worth having in front of you:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & same-sign $(2,0)$ & mixed $(1,1)$ \\
+\midrule
+stationary & $\pi(x)\propto s^{|x|}$, $s=\frac{q-1}{q+1}$ & $\pi(\vec a)\propto(q^2-1)^{\#\{i:a_i=0\}}$ \\
+conserved  & parity of $|x|$ (two blocks, & nothing; an \textbf{absorbing} \\
+           & so \emph{two} stationary vectors) & state (the identity Pauli) \\
+reversible & yes, per parity block & yes (heat-bath) \\
+\bottomrule
+\end{tabular}
+\end{center}
+At $q=2$ both measures span a factor $3^{n}$ between their largest and smallest
+entries. That single number is the source of most of \S2.
+
+\paragraph{Reversibility is the structural property this document leans on.}
+$\pi(\vec a)\cK(\vec a,\vec b)=\pi(\vec b)\cK(\vec b,\vec a)$, equivalently
+$\cK$ is self-adjoint in $L^2(\pi)$. It is what allows the symmetrisation of
+\S2, the $\chi^2$ identity of \S3, and the $u$-recursion of \S5. It holds for
+one layer of every architecture in this project, and \textbf{for a product of
+layers only under a condition} --- see the warning at the end of \S2.4. It is
+assumption \textbf{A6} of \texttt{convergence\_reductions.tex} \S3, which is
+where its per-family status is audited.
+
+\paragraph{Three bases, routinely collapsed into two.} This is the distinction
+that goes wrong most often, so it is worth fixing before anything else.
+\begin{enumerate}
+  \item The \textbf{permutation (cobasis)} representation. Non-orthogonal, and
+        the moment operator is \emph{not symmetric} in it even though it comes
+        from a Hermitian operator. A real trap --- but \textbf{not} the one that
+        decides solver choice, and mistaking it for that one is how the wrong
+        rule of thumb gets repeated.
+  \item The \textbf{stochastic gauge}: $\cK$ itself, acting on functions.
+  \item The \textbf{symmetrised gauge}: $S=D^{1/2}\cK D^{-1/2}$,
+        $D=\operatorname{diag}(\pi)$.
+\end{enumerate}
+The real question is (2) versus (3), and \S2 is about how to answer it.
+
+\section{The two gauges}
+
+\subsection{The symmetrised gauge exists because the chain is reversible}
+
+In the Hadamard basis the same-sign chain conserves Hamming-weight parity and
+satisfies detailed balance against $\pi(x)\propto s^{|x|}$, $s=(q-1)/(q+1)$,
+separately within each parity sector. Concretely, for a pair of sites flipping
+$00\leftrightarrow11$ the balance condition is $\pi(x)\,r=\pi(y)\,p$ with
+$|y|=|x|+2$, and indeed
+\[
+\frac{r}{p}=\Big(\frac{q-1}{q+1}\Big)^{2}=s^{2},
+\]
+where $(p,r)$ are the per-edge weights. \emph{Checked independently}: deriving
+the per-edge kernel from Schur--Weyl gives $(p,r)=(0.9,0.1)$ at $q=2$, and
+$0.1/0.9=1/9=s^2$. Because detailed balance holds, $D^{1/2}\cK D^{-1/2}$ is
+\textbf{real symmetric}.
+
+\subsection{What the symmetrised gauge buys}
+
+Two things, and the second is often forgotten.
+
+\paragraph{A symmetric eigensolve.} \texttt{eigh} on $S$ returns real
+eigenvalues and an orthogonal basis with no non-normality to manage, and
+\textbf{one diagonalisation then yields every label at every depth} --- which
+retires both the per-label iteration and the symmetry canonicalisation those
+labels otherwise require. For a whole-family sweep at small $n$ this is the
+difference between minutes and hours.
+
+\paragraph{Depth-halving.} Because $S$ is symmetric,
+\begin{equation}\label{eq:depthhalving}
+\langle l|S^{t}|l\rangle=\langle S^{a}l,\;S^{b}l\rangle
+\qquad\text{for any } a+b=t,
+\end{equation}
+so keeping the current and the previous vector yields depths $2k-1$ and $2k$
+from the $k$-th matvec: \textbf{$T$ depths for $T/2$ matvecs}. Verified upstream
+to $2\times10^{-15}$ against direct iteration. $S$ is still non-negative, so the
+no-cancellation property of the Hadamard basis survives the change of gauge.
+This is a real factor of two that is \emph{only} available in this gauge, and it
+is why the tradeoff below is a tradeoff rather than a warning.
+
+\subsection{What it costs}
+
+The similarity is diagonal, so its condition number is just the dynamic range of
+the stationary measure:
+\begin{equation}\label{eq:gaugecond}
+\kappa\big(D^{1/2}\big)=\sqrt{\pi_{\max}/\pi_{\min}}\;=\;e^{\Theta(n)} .
+\end{equation}
+\textbf{This is fixed entirely by the sector's stationary measure. Nothing about
+the architecture enters.} On the full label space the constant is explicit, and
+at $q=2$ it is the same in both sectors:
+\[
+\kappa=\Big(\tfrac{q+1}{q-1}\Big)^{n/2}\ \text{(same-sign)},
+\qquad
+\kappa=(q^2-1)^{n/2}\ \text{(mixed)},
+\qquad\text{both } 3^{n/2}\ \text{at } q=2 .
+\]
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $\kappa$ at $n=12$ & $n$ where $\kappa>1/\varepsilon_{\rm mach}$ \\
+\midrule
+full $2^n$, same-sign, $q=2$ & $7.3\times10^{2}$ & $66$ \\
+full $2^n$, same-sign, $q=3$ & --- & $106$ \\
+full $2^n$, mixed, $q=3$     & --- & $36$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Consequence worth knowing before you worry: conditioning never binds
+on the full-space route.} That route reaches $n\approx12$, where $\kappa=730$
+and the induced relative floor is $1.6\times10^{-13}$ --- comparable to the
+$2^n\varepsilon_{\rm mach}$ floor it already carries from \S4. \textbf{The
+hazard is entirely a large-$n$, reduced-route problem}, which is to say it
+appears exactly where this project's interesting sizes are and nowhere else.
+
+\subsection{The rule}
+\label{sec:gaugerule}
+
+\begin{quote}
+\textbf{The gauge is decided by conditioning, not by symmetry.}
+\end{quote}
+
+A symmetric eigensolver is perfectly legitimate --- in the symmetrised gauge, at
+small $n$, where it is also strictly faster because of
+\eqref{eq:depthhalving}. It stops being legitimate at the sizes the reduced
+routes reach, and \textbf{it fails by returning plausible noise in the tails
+rather than by erroring}. The tails are precisely the part the label amplitudes
+read, so the failure lands on the quantity of interest and nowhere visible.
+
+\textbf{Default:} the stochastic gauge for anything that must reach large $n$ or
+read a tail; the symmetrised gauge, and its factor of two, for small-$n$
+whole-family sweeps.
+
+\textbf{The version to stop repeating:} ``the moment operator is not symmetric
+in the permutation basis, so symmetric eigensolvers are a trap.'' Every clause
+is true and the conclusion does not follow --- it is a statement about basis
+(1) of \S1, not about the choice between (2) and (3), and it forbids at small
+$n$ exactly the thing that is fastest there.
+
+\paragraph{Note the failure shape.} Silent, plausible, correctly-ordered numbers
+that are wrong. That is the same shape as dropping class multiplicities in a
+lumped route (\S8.4), and both need the same treatment: a positive gate rather
+than inspection. Here the gate is a stated $n$ ceiling on any route that
+symmetrises --- asserted, not remembered.
+
+\paragraph{A product of layers need not be reversible.} $\cK$ self-adjoint
+$\Rightarrow\cK^{T}$ self-adjoint, so reversibility is free at every depth
+whenever every layer is the same kernel. \textbf{A product of two
+\emph{different} self-adjoint kernels is not self-adjoint}, so an alternating
+architecture (brickwork) is reversible only at the depths where its layer word
+is a palindrome --- odd depth. Measured: self-adjointness residual $2.3$--$39$
+at even depth, against $\le7\times10^{-15}$ at odd depth. \textbf{Everything in
+this document that needs reversibility --- the symmetrisation, \S3's identity,
+\S5's recursion --- is therefore unavailable for brickwork at even depth.} The
+per-family audit is \texttt{convergence\_reductions.tex} \S3, assumption A6.
+
+\subsection{Where the crossover $n$ comes from, and a caution}
+
+For the perfect-matching family's lumped Hamming-weight shell chain at $q=2$,
+the measured crossover is $N\sim200$: past that, a dense eigensolve in the
+symmetrised gauge returns noise in the tails. \textbf{That number is a
+family-side measurement on a family-side chain} and belongs in
+\texttt{families/perfect\_matching/}; the phenomenon and the form
+\eqref{eq:gaugecond} are shared. A lumped measure carries class multiplicities
+and so has a different dynamic range from the label measure --- same formula,
+different input.
+
+\begin{remark}[do not re-derive a family's crossover from \eqref{eq:gaugecond}]
+\label{rem:crossover}
+We could not reproduce $N\sim200$ from \eqref{eq:gaugecond}, and the discrepancy
+is worth recording rather than hiding. Applying it to a binomially weighted
+shell measure $\pi(h)\propto\binom{n}{h}s^{h}$ predicts exhaustion near
+$n\approx54$ and gives $\kappa\approx4\times10^{59}$ at $n=200$ --- vastly more
+pessimistic than what is observed.
+
+The resolution is that \eqref{eq:gaugecond} is a \textbf{worst-case bound over
+the whole spectrum, not a predictor of the crossover}. What actually degrades is
+the handful of eigenvector components a given readout touches; and for that
+family rows $h$ and $n-h$ coincide, which halves the effective range again. So
+use \eqref{eq:gaugecond} to know that the ceiling is exponential and roughly
+where to start looking. \textbf{Measure the ceiling; do not compute it from this
+formula.}
+\end{remark}
+
+\section{The $\ell^1$-vs-$\ell^2$ readout, and the depth argument}
+
+One decaying mode drives every notion. What differs is the readout, and the
+readout changes the \emph{functional form}, not a constant --- so getting it
+backwards silently changes an asymptotic.
+
+Write the one-parameter family as
+\begin{equation}\label{eq:Dfamily}
+D(s)=A\,\lambda_*^{\,s}.
+\end{equation}
+Then, \textbf{with the depth arguments written out},
+\begin{equation}\label{eq:readouts}
+\varepsilon_r(t)=e^{D(t)}-1,
+\qquad
+\Err(T)=\operatorname{erf}\!\Big(\tfrac12\sqrt{D(2T)/2}\Big).
+\end{equation}
+\textbf{The $\ell^1$ (row) readout at depth $T$ reads the family at depth
+$2T$.} Writing the two at a common argument is the available mistake; it gives
+the pointwise-ratio notion twice its true decay rate.
+
+Consequently $\varepsilon_r(t)\simeq A\lambda_*^{t}$ and
+$\Err(T)\simeq\sqrt{A/2\pi}\,\lambda_*^{T}$: \textbf{same rate, and the whole
+separation between the two notions is in the amplitude}.
+
+\paragraph{The depth doubling is not a convention.} It is an identity. For a
+reversible kernel,
+\begin{equation}\label{eq:chi2}
+\chi^2_{\vec b}(T)\;:=\;\sum_{\vec a}\frac{\big(R_{\vec b}(\vec a)-\pi(\vec a)\big)^2}{\pi(\vec a)}
+\;=\;\frac{\cK^{2T}(\vec b,\vec b)}{\pi(\vec b)}-1 ,
+\end{equation}
+because reversibility gives $R_{\vec b}(\vec a)/\pi(\vec a)=\cK^{T}(\vec a,\vec
+b)/\pi(\vec b)$ and the sum telescopes into a single matrix element. So the
+$\chi^2$ at depth $T$ \emph{is} the diagonal ratio at depth $2T$, and
+$D(2T)\simeq\chi^2(T)$. Cauchy--Schwarz then gives
+$2\TVD\le\sqrt{\chi^2}$, and the $\operatorname{erf}$ in \eqref{eq:readouts} is
+the sharp Gaussian form of that bound, sitting a factor $\sqrt{\pi/2}=1.2533$
+below it --- the $\ell^1$-to-$\ell^2$ ratio for a Gaussian.
+
+\paragraph{Regime, because the $\operatorname{erf}$ invites over-reading.}
+\eqref{eq:readouts} is an \emph{asymptotic form with a regime}, not an identity.
+It needs many sites with small per-site deviation, so that the log-ratio is a sum
+of many small independent terms and the central limit theorem applies.
+\emph{Checked} on a product of two-state reversible chains chosen to be no
+circuit family at all: $\operatorname{erf}$ reproduces the true TVD to $2\%$ in
+that regime, and runs $7$--$9\%$ low once the per-site deviation is made large.
+The $\chi^2$ identity \eqref{eq:chi2}, by contrast, is exact --- verified to a
+relative $10^{-11}$ or better in the same check.
+
+\paragraph{What \eqref{eq:chi2} is good for, and what it is not.} It means a
+diagonal-only route bounds a row notion for free, since both quantities come off
+the same propagation. \textbf{Use it as an assertion, not as a substitute}:
+$\chi^2(T)\sim\lambda_*^{2T}$ decays at twice the rate of the quantity it
+bounds, so it exhausts its numerical range at roughly half the depth of the
+direct route --- giving up the deep tail first, which is the part that matters.
+The reduction and its assumption are stated in
+\texttt{convergence\_reductions.tex} \S2.9.
+
+\section{Floors, and why a floor check alone is not enough}
+\label{sec:floors}
+
+Accumulate a total variation distance as $\sum_{\vec a}(R_{\vec b}-\pi)^{+}$,
+the positive part, rather than $\tfrac12\sum|\cdot|$: there is then no
+cancellation \emph{in the sum}. But each term is still a difference of two
+numbers of size $\pi(\vec a)$, so the curve is roundoff below
+$\sim2^n\varepsilon_{\rm mach}$ --- $2\times10^{-13}$ at $n=10$.
+
+\textbf{Roundoff is not monotone in depth.} Read deep enough and the noise
+drifts back \emph{above} the floor while remaining pure noise: at $n=4$ and
+depth $90$, a fitted amplitude came back as $2.6\times10^{9}$ and passed a floor
+check. \textbf{So enforce the floor and the plateau together} --- that
+$\text{notion}(T)/\lambda_2^{T}$ is flat over a window --- and treat the plateau
+as primary, because it is the one that catches this.
+
+\paragraph{Two readings that are invalid below the floor.} Argmax labels and tie
+counts. Every class ties at roundoff, so a tie count read below the floor
+reports ``all classes are optimal'' and a bare \texttt{argmax} reports index
+order as a finding. Report a tie count alongside every argmax and gate both on
+the floor \emph{and} the plateau.
+
+\section{Subtract against the reference once, not once per depth}
+
+Carry $u=R_{\vec b}/\pi_{\vec b}-1$ rather than $R_{\vec b}$. Reversibility
+turns the row recursion into $u\mapsto Mu$ with $M\mathbf 1=\mathbf 1$, and
+every notion reads $u$ directly: $\varepsilon_r=\max|u|$,
+$\TVD=\sum\pi\,u^{+}$, and the diagonal entry is the multiplicative error the
+legacy routes already compute.
+
+\textbf{Claim exactly what this buys and no more.} It is \emph{not} a
+cancellation-free scheme --- $u$ has mixed signs. What it buys is that the one
+subtraction against the reference happens \textbf{once, exactly, in the initial
+condition}, instead of once per depth against an already-decayed row. Measured
+at $n=12$: clean from $10^{6}$ down to $1.6\times10^{-12}$ at depth $60$,
+freezing at $\approx20\,\varepsilon_{\rm mach}$ \textbf{independently of $n$},
+against the direct route's $2^n\varepsilon_{\rm mach}$, which dies near depth
+$35$. That floor is what makes an amplitude fit possible at all.
+
+\section{Evaluating near a repelling fixed point}
+
+Where a family's asymptotics come from a scalar mean map $F$ with a repelling
+fixed point $v_*$, the extremal label typically sits a distance $\delta=v_*-v$
+from it with $\delta\to0$ as $n$ grows, and the amplitude function blows up like
+$\delta^{-\alpha}$, $\alpha=\ln(1/\lambda_\infty)/\ln m$ with $m$ the multiplier
+at $v_*$. Two things go wrong with the naive iteration, and one change fixes
+both.
+
+\begin{enumerate}
+  \item The orbit needs $\sim\log_m(1/\delta)$ steps to escape the
+        neighbourhood, and \textbf{each step in the $v$ coordinate represents a
+        quantity of size $\delta$ as a difference of quantities of size $v_*$},
+        losing a relative $\varepsilon_{\rm mach}/\delta$ per step.
+  \item The amplitude itself overflows for small enough $\delta$.
+\end{enumerate}
+
+\paragraph{The technique, which is family-independent.} Iterate in the
+coordinate $\delta=v_*-v$ rather than in $v$ or $v-1$, so the recursion is exact
+and subtraction-free; accumulate the \emph{logarithm} of the amplitude rather
+than the amplitude; hand over to the interior coordinate once the orbit has
+escaped, that being better conditioned there. A single loop in $\delta$ carries
+the orbit from the boundary to the interior --- $\delta=0$ and $\delta=v_*-1$
+are the two fixed points of the $\delta$-recursion --- so the handover is a
+conditioning choice, not a necessity.
+
+\paragraph{What is not shared.} Whether the $\delta$-recursion is
+subtraction-free at all depends on the family's $F$ factoring appropriately,
+which is a property of that mean map. The worked instance --- the quadratic mean
+map of the perfect-matching family, where $v_*-F(v)$ factors and the recursion
+is stable down to $\delta\sim10^{-300}$ --- is in
+\texttt{families/perfect\_matching/theory.tex}. A family whose $F$ does not
+factor gets the logarithms and the coordinate change but not the exactness.
+
+\section{Log-domain matrix products, and refusing rather than lying}
+
+Long chains are carried in logs. The naive per-cell log-sum-exp costs $O(n^3)$
+calls to \texttt{exp} and \texttt{log}; factoring row maxima out of $A$ and
+column maxima out of $B$ leaves entries $\le1$, turns the $O(n^3)$ part into a
+single BLAS product, and leaves only $O(n^2)$ exponentials. Measured
+$\sim50\times$ at $n\ge1000$. Two things about it are not obvious and both are
+load-bearing.
+
+\paragraph{Balancing is not optional.} $A[i,j]+B[j,k]$ is invariant under
+$A[i,j]\mathrel{+}=s[j]$, $B[j,k]\mathrel{-}=s[j]$. Without choosing $s$ the two
+factors peak at different $j$, every term of the inner sum is small, and the
+subdominant ones underflow. Measured at $n=2000$: unbalanced loses entries
+outright and moves the curve by $2\times10^{-6}$; balanced holds it to
+$10^{-13}$.
+
+\paragraph{The guard.} A cell whose scaled sum underflows to zero is not
+imprecise, it is \emph{lost} --- and a far-down entry can still feed a tracked
+amplitude, which has broken a chain before. Every term of the inner sum is
+$\le1$, so such a cell is bounded above explicitly; assert that this bound lies
+at least a fixed number of nats below its own row maximum, where the next
+reduction would discard it regardless. If the assertion fails, \textbf{raise
+rather than return a quietly wrong matrix}, and let the caller fall back to the
+exact loop.
+
+Note what the check is: not ``did any cell die'' but ``\emph{could} a dead cell
+have mattered''. A dead-cell-only test misses cells that merely shed subdominant
+terms, and those differ from the exact loop by up to $1.2$ nats at $n=2000$.
+
+\begin{quote}
+\textbf{The generalisable rule: a shortcut that can silently discard information
+must carry a certificate that what it discarded could not have mattered, and
+must fail loudly when it cannot produce one.}
+\end{quote}
+
+\noindent That is worth more than the particular routine, and it is the pattern
+every item in \S8 follows.
+
+\section{Conventions that silently change the answer}
+
+Each of these produces a plausible wrong number rather than an error. None is
+conditional on anything; they are facts about the object or choices of
+representation. Where a convention is also stated normatively elsewhere, that
+location is named --- if the two ever drift, the named one is right.
+
+\subsection{Direction: rows carry probability, columns do not}
+
+Fix the transfer as acting on the right of a row vector: $R_{t+1}=R_t\,\cK$. The
+transposed applier propagates columns, which are \textbf{not} probability
+vectors. The two agree on the $\vec b$-th component ---
+$\operatorname{diag}(M^t)=\operatorname{diag}((M^{\mathsf T})^t)$ --- so every
+diagonal readout is blind to the difference, and it surfaces for the first time
+exactly when a row functional is introduced. A total variation distance taken
+against the wrong one is not inaccurate, it is meaningless. \textbf{Name every
+applier for the direction it carries.} (Normative:
+\texttt{convergence\_reductions.tex} \S1.)
+
+\subsection{Support: ratios need a relative tolerance, not \texttt{> 0}}
+
+Form ratios only where $\pi_{\vec b}(\vec a)>0$. A reference row computed from
+traces places its exact zeros at $\pm10^{-17}$, and a bare \texttt{> 0} test
+admits them, after which the ratio is noise --- upstream this produced a
+spurious $\varepsilon_r=1.078$ on an ensemble whose true value is exactly $0$.
+Closed-form references have exact zeros and are safe; computed ones are not.
+(Normative: \texttt{convergence\_reductions.tex} \S1.)
+
+\subsection{The mixed sector's all-ones row}
+
+The all-ones label is the identity Pauli, which the global twirl fixes, so its
+Haar reference is $\delta_{\vec b}$ and \textbf{not} the support measure. A
+closed form returning $\pi_{\rm supp}$ there is wrong by exactly $1.0$. Exclude
+the row from row functionals --- but \emph{include} it in a pair max, where it
+contributes $|1-1|=0$ and is what makes the pair multiset agree with the
+generalized Choi spectrum. (Normative: \texttt{convergence\_reductions.tex}
+\S1.)
+
+\subsection{Normalisation in a lumped route: carry masses, not representatives}
+\label{sec:lumpednorm}
+
+When states are lumped into classes $C$ under a symmetry, carry \textbf{class
+masses}
+\[
+P[C]=\sum_{\vec a\in C}R_{\vec b}(\vec a)=m(C)\,R_{\vec b}(\vec a_C),
+\qquad
+\Pi[C]=m(C)\,\pi_{\vec b}(\vec a_C),
+\qquad m(C)=|C| ,
+\]
+after which $\TVD=\tfrac12\sum_C|P[C]-\Pi[C]|$ and
+$R_{\vec b}(\vec a)/\pi_{\vec b}(\vec a)=P[C]/\Pi[C]$. In mass coordinates
+\textbf{the multiplicities do not appear in either formula} --- there is nothing
+to forget. The error is available only to a route carrying per-representative
+values and then summing over classes without reweighting, which is what someone
+who has just seen the unlumped formula will write.
+
+\paragraph{The gate.} $\sum_C P[C]=1$ and $\sum_C\Pi[C]=1$. Dropping the
+multiplicities breaks normalisation by a factor that is not close to $1$, so a
+one-line assertion \emph{at every depth} catches it the first time it happens.
+Assert it; do not check it once during development.
+
+\paragraph{Why the gate is needed.} A lumped TVD with the multiplicities
+forgotten is a sum of positive numbers that decays with depth, has the right
+order of magnitude, and fits an exponential. \textbf{It is wrong, and it is
+wrong plausibly} --- the same failure shape as \S\ref{sec:gaugerule}. This is the single most
+likely silent failure in the project, because symmetry reduction is exactly what
+family code does.
+
+\paragraph{And the gate does not transfer to the ratio route.} For a ratio the
+class factor cancels between state and reference, which is the only reason the
+relative error is lumpable at all --- and correspondingly
+$\sum_C P[C]/\Pi[C]\ne1$, so there is no analogous cheap check. A lumped ratio
+route must be gated against a full-space answer instead. \textbf{Do not
+generalise either statement to the other functional.} (Whether a lumping is
+exact at all is a hypothesis about the architecture, audited in
+\texttt{convergence\_reductions.tex} \S2.10.)
+
+\subsection{Exponent conventions}
+
+Accumulate $\log\Lambda$, never $\Lambda$, anywhere near a repelling fixed point
+(\S6). Keep the depth argument explicit in \eqref{eq:readouts} --- $T$ versus
+$2T$ is the difference between a correct asymptotic and one with twice the decay
+rate. And when a quantity is defined as a half trace distance in one document
+and a full one in another, the factor of $2$ between $\Err$ and $\varepsilon_a$
+is real: $\varepsilon_a=2\max_{\vec b}\TVD$.
+
+\section{Two savings that follow from the structure, and one thing not to do}
+
+\paragraph{Eigendecompose once instead of iterating depths.} Where every layer is
+the same kernel, a notion's depth curve is $\sum_j c_j\lambda_j^{T}$ for a
+kernel of size $O(n)$--$O(n^2)$ on a reduced route. One decomposition gives every
+$T$ in $O(1)$ and turns every $\varepsilon$-crossing into a solve rather than a
+scan, retiring the maximum-depth parameter and making $\varepsilon\to0$ free.
+The mixed sector symmetrises; the same-sign one should be checked rather than
+assumed and may need a non-symmetric decomposition. \textbf{Subject to \S2}: at
+large $n$ this is the route that goes to noise, so it is a small-$n$ device.
+
+\paragraph{The basis conversion is a butterfly, not a matrix.} Moving between the
+permutation basis and the projector-label basis is $\bigotimes_i$ of one fixed
+$2\times2$, since the label state factorises over sites. All $2^n$ label
+overlaps therefore cost $O(n2^n)$, never $O(4^n)$. Any route materialising a
+kernel matrix purely to extract row functionals is paying $4^n$ for an $n2^n$
+operation.
+
+\paragraph{Do not scan deep.} At large $T$ every notion is pure $\lambda_*^{T}$,
+so the informative depths all sit near the $\varepsilon$-crossing. Scanning to
+large depth buys nothing that the eigendecomposition would not give exactly, and
+it is where the floor traps of \S\ref{sec:floors} live.
+
+\end{document}

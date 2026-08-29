@@ -140,3 +140,57 @@ this family would inherit.**
 The asymptotics track was uncommitted and being edited minutes before and during
 the survey. The propositions and the qualitative structure are stable; the
 numbers have already been corrected upstream once. Re-verify before quoting.
+
+---
+## 2026-08-29 — Iggy Implementer — I1a: the registry cell goes live
+
+Wrote `families/perfect_matching/ensemble.py` (`LAYER_RULE`, `matchings(n)`,
+`layers(n)`, `routes()`) and flipped `shared/registry.ACTIVE` to
+`{('complete', 'uniform_random_matching')}`. `R.load(R.translate('pm'))` now
+resolves and `R.applier_for(mod.LAYER_RULE)` is `shared.kernels.apply_layer`.
+
+Checked, not assumed: `layers(n)` returns exactly `(n-1)!!` **distinct** edge
+sets for `n = 2..12`, and each covers every site exactly once. Verified range
+`n in {2,4,6,8,10,12}`.
+
+`layers(n)` returns the MIXTURE-of-matchings shape `apply_layer` wants (outer
+list averaged, inner list a simultaneous product), not a flat edge list. That is
+the F3 distinction and it is the reason the module declares `LAYER_RULE`.
+
+### PATTERN.md gap #1 — no shared depth-`T` route exists, and PATTERN Phase 0 assumes one
+
+Phase 0 says "confirm **the shared route** reproduces the small-`n` exact
+oracle". There is no shared route. `shared/` currently has `kernels`, `notions`,
+`numerics`, `registry` — no `solvers.py`. `CONVENTIONS.md` §2 puts "general
+solvers over `2^n`: histories, dense `eigh`, ARPACK" in `solvers.py` and lists
+it in the *first* column ("needed before the first number"), so this is a
+missing shared module rather than a PATTERN defect per se — but PATTERN gives no
+failure branch for "the step's prerequisite module does not exist", and its own
+Phase 0 parenthetical ("No code paths yet — placeholders until `shared/` exists")
+is now stale: `shared/` exists and is still missing the module Phase 0 needs.
+
+The only depth-`T` kernel builder in the repo is `dense_kernel` inside
+`tests/test_layer_rules.py`, which is test-local. `shared/` is not mine to edit,
+so I am building the two Phase 0 routes inside this family folder, marked for
+promotion. Reported to `main`.
+
+### tests/ regression caused by activating the cell (reported, not fixed)
+
+`tests/test_registry.py::test_declared_but_unimplemented_raises_its_own_error`
+pins "a declared-but-unimplemented cell raises" **using `perfect_matching`** —
+the one family the same file's own docstring in `registry.py` names as the one
+to activate first. Activating it makes the test fail:
+`1 failed, 123 passed in 20.1s`. Nothing else in the suite moved.
+
+The test is right about the behaviour and wrong about the fixture; any of the
+six still-inactive cells (`star`, say) would pin the same thing durably. Not
+fixing it — `tests/` is under audit. Reported to `main`.
+
+### Interpreter
+
+`environment.yml`'s `rqc-t2` env has not been created (`conda` is not even on
+PATH in an agent shell; `/opt/miniconda3/envs/` has no `rqc-t2`). Running under
+`/opt/miniconda3/envs/qaravan-env/bin/python` — Python 3.12.9, numpy 2.1.3 —
+which is what `environment.yml`'s own preamble says every script in this repo
+has been running under, and it clears the stated floors. Recorded so no number
+below is attributed to the pinned env.

@@ -193,3 +193,104 @@ sketch is where the bug hides.
   about connectivity, the second about family identity — but it is the exact
   sentence shape the auditor is now told to watch for. Flagged upward; not mine
   to edit.
+
+---
+
+## 2026-08-29 — Task P4, per-notion phase lists
+
+### Inputs read
+`theory/approximations.tex` (1372, full), `theory/numerics.tex` (752, full),
+`theory/convergence_reductions.tex` §1–2 and the assumption index,
+`theory/convergence_notions.tex` §2 (the nine-row table),
+`_agents/TASKS.md` (P4 and everything filed under it since P1), `CONVENTIONS.md`
+§5–6, my own `PATTERN.md`.
+
+### The three corrections, and what each cost the old text
+
+**Rank.** The old §0.3 taught the dominant *eigenvector* and licensed it with
+"at large depth only `lambda_1` survives". That sentence is true and, in a
+clustered sector, useless: the depth at which it starts being true is `q^n`. The
+repair is not a caveat on the old sentence but a different primitive — the
+truncation is at a cluster, its error is set by the gap *below the cut*, and
+`r` is an input. I added a whole step (2.4) rather than a paragraph, because a
+rank you do not measure is a rank you have defaulted, and the failure is +33
+layers at n=64 and growing linearly. Renumbered 2.4–2.8 to 2.5–2.9.
+
+The thing I nearly got wrong: weak relative error lives in the **same-sign**
+sector, where the top mode is isolated and `r = 1` is right. So the cluster does
+not bite this notion for PM, and I could have written the rank step as a
+mixed-sector footnote. It is a full step anyway because *no other family has
+been checked in either sector*, and the diagnostic that settles it costs two
+depths and no spectrum. Cheap positive gate over remembered exception, same
+argument as the gauge ceiling in §0.6 item 4.
+
+**Sign rule.** This is the best thing in `approximations.tex` from a playbook
+point of view, because it converts a tolerance question into a proof. It also
+has a sharp boundary — quadratic readouts only — and the boundary is invisible
+(both shapes decay like `lambda_1^T`, both fit an exponential). So it went in as
+its own §0.4 with the per-notion table attached, rather than as a line in 2.3,
+specifically so that §C cannot inherit it by proximity.
+
+**Too-clean plateau.** `PATTERN.md` had no plateau check at all, so I could not
+"add the failure branch" — I had to add both the check and its inversion
+together. The inversion is the interesting half and I want to record why: the
+guard that catches roundoff (plateau, because roundoff is noisy) is *defeated*
+by a stationary component, because a stationary component is smooth. So the
+error class the check was built for and the error class it hides are told apart
+by exactly the property the check tests on. That is a general shape and I have
+not seen it named anywhere; it is worth watching for elsewhere.
+
+### A correction to my own earlier text, found in passing
+Old §0.2 said the diagonal collapse "holds unconditionally in same-sign". It
+does not. It is licensed by `A1''` plus the parity split; `A1''` is *sufficient
+but not necessary* there (one witness ensemble, a handful of depths, no proof);
+and it is unlicensed for brickwork at even depth. I had compressed
+"unconditional for our families" into "unconditional", which is the same
+over-strengthening the auditor is carrying as a standing pattern. Now stated
+with all three riders, including that a small-`n` verification at even brickwork
+depth is *actively misleading* because the collapse is numerically exact there
+while unlicensed.
+
+### Where I departed from the theory's own framing
+`approximations.tex` §7 recommends scoping `relative_strong` separately rather
+than writing it inside a phase list. I took that, and §D is deliberately not a
+phase list — but I did not leave it empty. It carries the concrete
+what-to-do-now (same-sign half on the weak playbook, mixed half exhaustive to
+the memory wall, report the max with its reach), because "blocked" in a
+procedural document reads as "do nothing" and there is real work available.
+
+The reframing I promoted hardest, because it changes what anyone should go do:
+the useful question for a new family is **not** "is there a dominant-pair
+theorem" but "does `A1''` hold in the mixed sector" — the second is already in
+the shared assumption audit and is far cheaper, and answering it yes returns the
+label step, the sign and the free check all at once.
+
+### Judgement calls I would not fight for
+- I put `C/A` in §C as *standard output*, not as a diagnostic to reach for when
+  something looks wrong. The theory says it is computable alongside the
+  estimate and that nothing downstream recovers it; making it optional would
+  mean it is computed only by people who already suspect a problem, which is
+  the wrong set.
+- I named the live `chi^2`-bridge disagreement (reductions §2.9 vs the
+  auditor's F2) inside the playbook rather than waiting for it to settle, and
+  gave a way to work around it (run the lumped normalisation guard separately —
+  one line, not in dispute). A playbook that silently picks a side in a live
+  dispute is worse than one that names it.
+- The A/B/C/D lettering for the per-notion sections, against numbering them §4-§7.
+  Letters because they are not a sequence and nobody works them in order.
+
+### Least sure about
+- Whether §C is too long to be followed. It is the longest section in the
+  document, and it earned that by having four independent changes from the
+  relative-error playbook rather than one. If an Implementer works an additive
+  cell and skips to the end, the ordering (readout, label, sign loss, `C/A`) is
+  the thing to check they kept.
+- The notation collision I flagged in §A — gap-notion `lambda_2` is §0.3's
+  `lambda_1` — is real and I have only warned about it. Fixing it properly
+  means choosing one indexing across the whole document, which touches
+  `theory/` too, so it is a cross-document decision and not mine alone.
+- `spectral_gap_*` is now written in full while `TASKS.md` still records it as
+  blocked on a decision about whether we want a per-family gap deliverable. I
+  wrote it anyway and made the coverage table say the decision does not affect
+  G3, because `lambda_2/lambda_1` is a prerequisite for every other notion.
+  That is me routing around an open decision by narrowing it; flag it upward.

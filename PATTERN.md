@@ -412,9 +412,11 @@ so explicitly. Every one has produced a wrong number in the source work.
    Report a tie count beside every argmax and gate both on the floor **and** the
    plateau.
 
-   *The conditional part:* the deviation recursion `u -> Mu` in the ratio gauge
-   uses reversibility (`A6`), so it is unavailable for brickwork at even depth,
-   the same restriction as item 4.
+   *The conditional part:* the deviation recursion `u -> Mu` in the **ratio**
+   gauge uses reversibility (`A6`), so it is unavailable for brickwork at even
+   depth, the same restriction as item 4. The **additive** gauge is not
+   conditional — `w_{t+1} = w_t K` follows from `pi K = pi` alone — so that is
+   the gauge to carry where `A6` fails.
 
 ### 0.7 Normalization — settle it before you believe any slope
 
@@ -1009,9 +1011,17 @@ TVD(R_b, pi_b)  <=  (1/2) sqrt( (1 - pi_b(b)) / pi_b(b) )  lambda_2^T
 ```
 
 so the conversion costs `sqrt(1/pi_min)`, and `pi_min` is exponentially small in
-**both** sectors — `~q^-2n` in mixed, `((q-1)/(q+1))^n` in same-sign. A constant
-spectral gap therefore certifies only `T = O(n)`, against an `O(log n)` truth
-for the additive and measurable notions.
+**both** sectors: `~q^-2n` in mixed, and `2((q-1)/2q)^n / (1 + q^-n)` within a
+parity block in same-sign. Both give `sqrt(1/pi_min) ~ 2^n` at `q = 2`. A
+constant spectral gap therefore certifies only `T = O(n)`, against an `O(log n)`
+truth for the additive and measurable notions.
+
+**Do not confuse `pi_min` with `pi_min/pi_max`.** The ratio is
+`((q-1)/(q+1))^n`, which is the *gauge* condition number of §0.6 item 4 and not
+this quantity; the two differ by `(2q/(q+1))^n`, a factor that **grows**. Using
+the ratio here understates the conversion cost by `(4/3)^{n/2}` — `724` against
+`243` at `n = 10`. The same expression appears correctly in §0.6 item 4 as
+`sqrt(pi_max/pi_min)`, which is why the confusion is available at all.
 
 **Read the direction carefully.** That is an *upper* bound on the error, hence a
 *sufficient* depth: what is loose is the certificate, not the rate. **A
@@ -1074,9 +1084,10 @@ the relative error there, which is exactly what it is everywhere.
 
 ### C. `additive_weak/strong`, `measurable_weak/strong` — same two steps, different readout, and the free check is gone
 
-Not simpler than the relative error and not harder. The same two approximations,
-with four changes — and the fourth is the one a reader reusing the
-relative-error playbook will miss.
+Not simpler than the relative error and not harder: the same two approximations,
+with a different readout, a different label claim, and — the change a reader
+reusing the relative-error playbook will miss — a truncation that is **no longer
+a bound**.
 
 `measurable_*` needs no scheme of its own: it **equals** `additive_*` at
 `k = 2`, and that equality is a `k = 2` accident. The proof turns on the tester

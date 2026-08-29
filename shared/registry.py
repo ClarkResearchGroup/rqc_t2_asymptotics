@@ -101,18 +101,17 @@ GRID = {
     ('complete', 'uniform_random_matching'): 'perfect_matching',
 }
 
-#: Which cells have code behind them.  **Currently none**, and that is the
-#: honest state rather than an oversight: no family folder has a Python module
-#: yet.  `perfect_matching` is the one to activate first -- it is the active
-#: phase, and activating it means writing
-#: `families/perfect_matching/ensemble.py` with `layers(n)` and `routes()` and
-#: adding its cell here.  Listing it as active before that module exists would
-#: turn a missing file into a mid-sweep failure instead of an up-front one.
+#: Which cells have code behind them.  `perfect_matching` was the one to
+#: activate first -- it is the active phase -- and activating it meant writing
+#: `families/perfect_matching/ensemble.py` with `LAYER_RULE`, `layers(n)` and
+#: `routes()` and adding its cell here.  The other six remain declared and
+#: raising: listing a cell as active before its module exists would turn a
+#: missing file into a mid-sweep failure instead of an up-front one.
 #:
 #: `ACTIVE` is the set a sweep over "every family we can run" should iterate;
 #: `GRID` is the set a taxonomy question should consult.  They are separate on
 #: purpose -- see `active()`.
-ACTIVE = frozenset()
+ACTIVE = frozenset({('complete', 'uniform_random_matching')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our

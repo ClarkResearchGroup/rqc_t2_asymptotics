@@ -54,46 +54,675 @@ how we compute them and why that is allowed.
 
 \section{Notation and the shared object}
 
-%% TODO: Everything reduces to the LABEL KERNEL. State it once here:
-%%   K^(p,q)(b,a) = Tr[Pi_a Phi^(p,q)(Pi_b)] / Tr Pi_b
-%% a row-stochastic 2^n x 2^n Markov kernel on the minimal projectors of
-%% the local commutant, with two sectors at k=2: same-sign (2,0) and
-%% mixed (1,1).
-%%
-%% This is the single most useful framing to carry: every notion is a
-%% readout on this one kernel. That is what makes conversion between
-%% notions possible at all, and what makes one shared implementation
-%% serve every notion and every family.
-%%
 %% Notation must agree with convergence_notions.tex Section 1. If the two
-%% drift, this file is wrong, not that one.
+%% drift, this file is wrong, not that one. Nothing is redefined here that
+%% is defined there; this section adds only the conventions that a
+%% *computational* route needs and a definition does not.
+
+Symbols are fixed in \texttt{convergence\_notions.tex} \S1 and are not
+redefined here. Recalled for reference only: the label kernel
+\[
+\cK^{(p,q)}(\vec b,\vec a)=
+\frac{\operatorname{Tr}\!\big[\Pi_{\vec a}\,\Phi^{(p,q)}(\Pi_{\vec b})\big]}
+     {\operatorname{Tr}\Pi_{\vec b}},
+\]
+row-stochastic on $2^n$ labels, with $R_{\vec b}=\cK^{T}(\vec b,\cdot)$ the
+depth-$T$ row and $\pi_{\vec b}=\cK_{\rm Haar}(\vec b,\cdot)$ its Haar
+reference; two sectors at $k=2$, same-sign $(2,0)$ and mixed $(1,1)$.
+
+\subsection*{Every notion is a readout on one array}
+
+This is the framing worth carrying, and it is what the rest of this document
+exploits. Three consequences, in decreasing order of obviousness.
+
+\begin{itemize}
+  \item One implementation of $\cK$ serves every notion and every family; the
+        notions differ only in what they read off it.
+  \item Conversions between notions are conversions between readouts of the
+        same numbers, which is why \S2 can be organised as a single table of
+        costs rather than nine independent derivations.
+  \item \textbf{A bug in $\cK$ is a bug in all nine numbers simultaneously and
+        in a correlated way.} Cross-checking one notion against another
+        therefore certifies almost nothing. The kernel has to be gated against
+        an \emph{independent} construction --- one that does not share the
+        closed forms, the factorisation, or the Haar reference --- and every
+        gate quoted in \S2(e) is of that kind.
+\end{itemize}
+
+\paragraph{Three readout classes.} Cost and numerical behaviour track the class,
+not the notion:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+class & notions & reads \\
+\midrule
+point      & \#1, and every diagonal route & one entry of $\cK^{T}$ \\
+spectral   & \#2, \#2$'$ & an eigenvalue of $\cK$ \\
+row, $\ell^\infty$ & \#3, \#4 & $\max_{\vec a}$ of a ratio \\
+row, $\ell^1$      & \#5--\#8 & $\sum_{\vec a}$ of a signed difference \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Three conventions that are invisible until a whole row is kept}
+
+Each of these is a convention or a fact about the object, not a reduction:
+\textbf{none of them is conditional on any assumption in \S3}. They are here
+because every one of them has silently produced a wrong number upstream.
+
+\paragraph{Direction. Rows carry probability; columns do not.}
+We write the transfer as acting on the right of a row vector,
+$R_{t+1}=R_t\,\cK$. The transposed applier propagates columns, which are
+\emph{not} probability vectors. The two agree on the $\vec b$-th component ---
+$\operatorname{diag}(M^t)=\operatorname{diag}((M^{\mathsf T})^t)$ --- so every
+diagonal readout is blind to the difference, and it appears for the first time
+exactly when a row functional is introduced. A TVD taken against the wrong one
+is not merely inaccurate; it is meaningless. Name any applier for the direction
+it carries.
+
+\paragraph{Support. Ratios need a relative tolerance, not \texttt{> 0}.}
+Ratios are formed only where $\pi_{\vec b}(\vec a)>0$. A reference row computed
+from traces places its exact zeros at $\pm10^{-17}$, and a bare \texttt{> 0}
+test admits them, after which the ratio is noise: upstream this produced a
+spurious $\varepsilon_r=1.078$ on an ensemble whose true value is exactly $0$.
+Closed-form references have exact zeros and are safe; computed ones are not.
+
+\paragraph{The mixed sector's all-ones row is not a row of $\pi_{\rm supp}$.}
+The all-ones label is the identity Pauli, which the global twirl fixes, so its
+Haar reference is $\delta_{\vec b}$ and not the support measure. A closed form
+that returns $\pi_{\rm supp}$ there is wrong by exactly $1.0$. The row is
+excluded from every row functional --- but it must be \emph{included} in the
+pair max of \#4, where it contributes $|1-1|=0$ and is what makes the pair
+multiset agree with the generalized Choi spectrum.
 
 \section{The reductions}
 
-%% TODO: One subsection per notion. For each, in this order:
-%%   (a) the definition, cited from convergence_notions.tex -- do not restate;
-%%   (b) the reduced form we evaluate;
-%%   (c) WHY IT IS EQUAL -- equality or bound? if a bound, in which
-%%       direction and how tight?
-%%   (d) the assumptions it rests on, by label from Section 3;
-%%   (e) cost: what it is O(...) in, and the largest n it reaches in
-%%       practice under the 120s cap.
+%% One subsection per notion, each laid out (a) definition, cited;
+%% (b) reduced form; (c) equality or bound, with direction and tightness;
+%% (d) assumptions by label; (e) cost and reach.
 %%
-%% Record (c) precisely. "Equality, not a bound" is a materially different
-%% thing to inherit than "bound", and the distinction is easy to lose in
-%% translation from a paper.
-%%
-%% Known starting point -- the strong measurable error is an EQUALITY:
-%%   eps_a = 2 max_sector max_b TVD(K^T(b,.), K_Haar(b,.))
-%% carried by three propositions upstream. Note that "measurable =
-%% additive" is a k=2 ACCIDENT and fails at k>=3: restate it with that
-%% caveat attached, never as a general fact.
-%%
-%% Also worth capturing here: the relative error's diagonal collapse holds
-%% in the same-sign sector and for PCG but is FALSE in general, with a
-%% known non-PCG counterexample beating the diagonal by 5.7x. That is a
-%% family theorem wearing the costume of a reduction -- exactly what this
-%% document's citation rule exists to catch.
+%% THE CITATION RULE IS THE POINT OF THIS SECTION. Every reduction below
+%% names the assumption licensing it. Where a reduction is unconditional
+%% that is said in those words, so that "no citation" never means "nobody
+%% checked".
+
+Each subsection is laid out in the same order: \textbf{(a)} the definition,
+cited to \texttt{convergence\_notions.tex} and not restated; \textbf{(b)} the
+form we evaluate; \textbf{(c)} whether that is an equality or a bound, and if a
+bound, in which direction and how tight; \textbf{(d)} the assumptions it rests
+on, by label from \S3; \textbf{(e)} cost and reach.
+
+\paragraph{On (c).} ``Equality, not a bound'' is a materially different thing to
+inherit than ``bound'', and the distinction is the first casualty when a result
+is carried across from a paper. Where a reduction is only a bound, the
+\emph{direction} is recorded before the tightness, because a reduction that
+under-reports an error is dangerous in a way that one which over-reports is not.
+
+\paragraph{On (e).} Every cost and reach figure below is an \textbf{inherited
+upstream measurement}, on upstream hardware, restated here. \textbf{We have
+re-run none of them.} They are given because the 120\,s cap is a design
+constraint and these are the only numbers anyone has; treat them as
+order-of-magnitude guidance, not as our own benchmarks. The consolidated table:
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+route & state & reach & note \\
+\midrule
+oracle, operator      & $\sim q^{2n}$ & $n\le5$  & assumes no factorisation \\
+oracle, layer kernel  & $2^n$        & $n\le10$ & factorised \\
+full $2^n$, one row   & $2^n$ sparse & $n\approx20$ & single label only \\
+full $2^n$, all rows  & $2^n\times2^n$ & $n\approx12$ & $2.1$\,GB at $n{=}14$ \\
+spectral, dense       & $2^{n}$ block & $n\approx14$ & \\
+spectral, iterative   & matvec        & beyond $14$ & certified \\
+lumped, exchangeable  & $O(n^2)$      & $n\approx36$--$40$ & \S2.9; \textbf{not} general \\
+shell, fixed label    & $O(n)$        & $n\gtrsim10^3$ & lower bound only \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The upstream suite is $420$ tests in $53$\,s, and the all-$h$ lumped
+route reaches $n=36$ in $17$\,s. \textbf{Everything on a production path is
+inside the $120$\,s cap.} The single exception anywhere in this material is the
+tester SDP ($\sim9$ minutes), which certifies \S2.8 and is a one-time validation
+oracle rather than a computational route; we inherit its result rather than
+re-running it.
+
+\subsection{Two reductions every notion inherits}
+
+Before any notion-specific rearrangement, two steps are taken by every route.
+They are stated once here so that the per-notion entries do not repeat them.
+
+\paragraph{R1. Depth is a product of layer kernels; sometimes a power.}
+\emph{(b)} We evaluate $\cK^{T}$ by propagating a row through $T$ applications
+of the one-layer kernel, rather than by building a depth-$T$ moment operator.
+\emph{(c)} \textbf{Equality.} \emph{(d)} \textbf{A5} (inter-layer local
+invariance) is what makes the depth-$T$ object a composition of \emph{label}
+kernels at all; without it there is no one-layer kernel to compose and the
+depth-$T$ kernel is not a product of anything. \textbf{A2} (i.i.d.\ layers) is
+the further, separate step that makes the product a \emph{power}
+$\cK^T=(\cK)^T$. Conflating the two is upstream trap 13, described there as
+``a silent disaster for a fixed gate set''.
+\textbf{A2 is not needed for the reductions in this document} --- an alternating
+brickwork word is an ordered product of two distinct layer kernels and every row
+functional below applies to it unchanged. A2 is needed only where a route wants
+a matrix power, an eigendecomposition of a single $\cK$, or a $\lambda_2^T$
+extrapolation.
+
+\paragraph{R2. The supremum over orientation words collapses to two sectors.}
+\emph{(b)} Strong notions are evaluated as $\max$ over the two sectors rather
+than over the $4^k=16$ orientation words at $k=2$. \emph{(c)}
+\textbf{Equality when licensed; otherwise a lower bound}, since we would be
+maximising over a subset of the words. \textbf{This is the dangerous
+direction}: an unlicensed sector reduction under-reports a strong error and
+produces a design certificate that is not one. \emph{(d)} \textbf{A1}
+(transposition invariance) collapses transposed words; \textbf{A4}
+(conjugation invariance of the gate set) is what makes $(0,2)$ a relabelling of
+$(2,0)$ rather than a third sector. \emph{(e)} Free.
+
+\subsection{A common cause for A1, A1$''$ and reversibility}
+\label{sec:palindrome}
+
+%% DERIVED HERE, NOT IMPORTED. No source states this lemma; it generalises
+%% the proof technique Belkin uses for brickwork in app:psd_circuits.
+%% It is the basis of this document's adjudication of A0 -- see the report
+%% in _agents/theorist/log.md.
+
+\textbf{Derived here; not in any source.} It generalises the argument Belkin
+uses for brickwork in \texttt{app:psd\_circuits}, and it is why the same
+odd-depth restriction keeps reappearing.
+
+\begin{lemma}[palindromic layer words]\label{lem:palindrome}
+Let the depth-$T$ ensemble be a word $W=\Lambda_T\cdots\Lambda_1$ of layer
+moment operators. Suppose each $\Lambda_i$ is self-adjoint and positive
+semidefinite in the relevant inner product, and each layer is
+transposition-invariant in distribution (automatic for a layer of independent
+Haar gates). If the word is a \emph{palindrome} --- $\Lambda_i$ and
+$\Lambda_{T+1-i}$ equal in distribution --- then at that depth:
+\begin{enumerate}
+  \item $W$ is self-adjoint, hence the depth-$T$ label kernel is reversible
+        (assumption A6, \S\ref{sec:a6});
+  \item $W\succeq0$, which applied to $\operatorname{vec}\Phi$ is
+        \textbf{A1$''$};
+  \item the reversed architecture has the same distribution, which is
+        \textbf{A1}.
+\end{enumerate}
+\end{lemma}
+
+\noindent\emph{Proof.} Write $W=X^\dagger\Lambda_{\rm mid}X$ with
+$X=\Lambda_{\lceil T/2\rceil}\cdots\Lambda_1$ (for even $T$, absorb the middle
+pair). Self-adjointness of each factor gives $W^\dagger=W$; positivity of
+$\Lambda_{\rm mid}$ gives $W=Y^\dagger Y\succeq0$ with
+$Y=\Lambda_{\rm mid}^{1/2}X$. For (3), $U=g_T\cdots g_1$ has
+$U^{\mathsf T}=g_1^{\mathsf T}\cdots g_T^{\mathsf T}$, distributed as the
+reversed word, which the palindrome hypothesis identifies with $W$. $\square$
+
+\paragraph{What it buys.}
+\begin{itemize}
+  \item \textbf{For i.i.d.\ layers the word is a palindrome at every depth},
+        which is why A1, A1$''$ and A6 all come free there. \S3's ``free when
+        layers are i.i.d.'' is exactly this.
+  \item \textbf{For an alternating (brickwork) word the palindrome condition is
+        exactly odd depth} --- $L_EL_OL_E\cdots L_E$ reverses to itself,
+        $L_EL_O\cdots L_O$ does not. So Belkin's odd-depth restriction on
+        A1$''$ is not a peculiarity of that proof; it is forced, and it should
+        be expected to carry the other two properties with it.
+\end{itemize}
+
+\paragraph{Two live consequences, and a disagreement with \S3.}
+
+\emph{(i) Brickwork's A1 is not established at even depth, contrary to the \S3
+coverage table.} \S3 gives brickwork \textbf{A1: yes} on the grounds that A1 is
+``automatic wherever A2 holds''. That justification does not reach brickwork:
+its layers are independent but \emph{not identically distributed}, the even and
+odd pairings being different. By Lemma~\ref{lem:palindrome} the reversed
+depth-$2m$ open-boundary brickwork is the $O$-first word, and for a path on an
+even number of sites the reflection $i\mapsto n+1-i$ maps the even pairing to
+itself rather than exchanging the two --- so the obvious rescue fails.
+\textbf{We record A1 for \texttt{brickwork/open\_boundary} at even depth as
+unestablished, not as false.} We have not constructed a counterexample and are
+not claiming one; what we are claiming is that the cited justification does not
+cover the case.
+
+\emph{(ii) \texttt{brickwork/periodic\_boundary} keeps A1 at every depth, by a
+different argument.} On a cycle the shift $i\mapsto i+1$ \emph{does} exchange
+the even and odd pairings, so $U^{\mathsf T}$ is distributed as a globally
+relabelled copy of $U$. Every functional in this document is a maximum over all
+labels and is therefore invariant under a global site relabelling, so the sector
+collapse survives. \textbf{A1 need only hold up to a symmetry the functional is
+blind to} --- worth stating, because A1 as written in \S3 asks for strict
+equality of distributions and would refuse this case.
+
+\noindent Net effect on our taxonomy: \texttt{brickwork/open\_boundary} is
+restricted to \textbf{odd depth} for A1, A1$''$ and A6 together;
+\texttt{brickwork/periodic\_boundary} for A1$''$ and A6 only. Anything computed
+at even depth in those folders that uses R2, the diagonal collapse of \S\ref{sec:relweak}, or
+the $\chi^2$ bridge of \S\ref{sec:chi2} is outside the proved region.
+
+\subsection{\#1 Anticoncentration}
+
+\emph{(a)} \texttt{convergence\_notions.tex} \S2.2 row~1:
+$R_{\vec 0}(\vec 0)/\pi_{\vec 0}(\vec 0)-1$, same-sign sector.
+
+\emph{(b)} Propagate the single row $R_{\vec 0}$ and read one component. No
+matrix is materialised.
+
+\emph{(c)} \textbf{Equality} --- this is the definition evaluated, not a
+rearrangement of it. The only content is R1. What is \emph{not} an equality is
+its relation to the other notions: it is one of the $4^n$ pairs entering \#3,
+so $|R_{\vec 0}(\vec 0)/\pi_{\vec 0}(\vec 0)-1|\le\varepsilon_r$
+\textbf{unconditionally --- a lower bound, never an upper one}, and the gap is
+exactly the question of whether $\vec 0$ is the dominant label. It is not, in
+general (\texttt{convergence\_notions.tex} \S3.3). Two specific ways this bites:
+the argmax label is $\vec 0$ only for $T\ge3$, so a squeeze argument fed by an
+anticoncentration curve is wrong at exactly the shallow depths where the
+crossovers live; and at depth $0$ the optimal label is $\vec 1$.
+
+\emph{(d)} \textbf{A5} via R1; \textbf{A3} for the kernel to exist at all.
+Otherwise unconditional. It does \emph{not} need A1, A1$''$ or A2.
+
+\emph{(e)} $O(|E|\,2^n)$ per layer, one row, sparse. Reaches $n\approx20$.
+
+\subsection{\#2, \#2$'$ Spectral gap}
+\label{sec:gap}
+
+\emph{(a)} \texttt{convergence\_notions.tex} \S2.2 rows~2 and~2$'$:
+$\lambda_2(\cK^{\rm same})$, and the worst sector thereof.
+
+\emph{(b)} Restrict $\cK^{\rm same}$ to each parity block of $|\vec b|$, take
+the subdominant eigenvalue within each, and maximise over blocks.
+
+\emph{(c)} \textbf{Equality}, given that parity of $|\vec b|$ is conserved in
+the same-sign sector, which is a property of the $k=2$ per-edge kernel for Haar
+gates and is unconditional for every family here.
+\textbf{But the naive form is wrong.} The same-sign kernel has \emph{two}
+stationary distributions, one per parity block
+(\texttt{convergence\_notions.tex} \S1), so the second-largest eigenvalue of the
+unrestricted kernel is $1$, not the gap. The block restriction is not an
+optimisation; it is what makes the quantity the gap.
+
+\paragraph{The strong gap does not follow from the weak one, and the shared
+spectrum does not close the argument.} The two sectors are similar
+($\Phi_{\rm mixed}=\mathrm{PT}_2\circ\Phi_{\rm same}\circ\mathrm{PT}_2$,
+\texttt{convergence\_notions.tex} \S3.2), so their \emph{full} spectra coincide
+--- verified upstream as a full multiset match at $n=4,6,8$. It is tempting to
+conclude \#2$'=$\#2 and get the strong gap free. \textbf{That inference is not
+valid as stated, and we flag it as unproven.} The gap is the spectrum
+\emph{minus the unit eigenspace}, and the two sectors have structurally
+different unit eigenspaces: same-sign has one per parity block, mixed has the
+support measure plus an absorbing state (the identity Pauli), which contributes
+its own eigenvalue $1$. Equal spectra with unequal unit multiplicities give
+unequal gaps. \textbf{Compute both sectors; do not infer one from the other.}
+
+\paragraph{(c$'$) Converting a gap to any other notion is a bound, and a bad
+one.} For a reversible sector kernel (A6),
+\begin{equation}\label{eq:gaptotvd}
+\TVD(R_{\vec b},\pi_{\vec b})\;\le\;\tfrac12\sqrt{\tfrac{1-\pi_{\vec b}(\vec b)}{\pi_{\vec b}(\vec b)}}\;\lambda_2^{\,T},
+\qquad\text{so}\qquad
+T_\varepsilon\;\le\;\frac{\ln\frac1{2\varepsilon}+\tfrac12\ln\frac1{\pi_{\min}}}{\ln(1/\lambda_2)} .
+\end{equation}
+The conversion cost is $\sqrt{1/\pi_{\min}}$, and $\pi_{\min}$ is exponentially
+small in $n$ in \emph{both} sectors --- $\pi_{\min}\sim q^{-2n}$ in the mixed
+sector, giving $\sqrt{1/\pi_{\min}}\sim q^{n}=2^n$ at $q=2$, and
+$\pi_{\min}\propto\big(\tfrac{q-1}{q+1}\big)^{n}$ in the same-sign sector. So
+\textbf{a constant spectral gap certifies only $T=O(n)$}, whereas the truth for
+the additive and measurable notions is $O(\log n)$. \textbf{The $O(\log n)$ lives
+in the amplitude, not in the gap.} This is the sharpest available statement of
+why this project computes amplitudes at all, and it was reached independently
+three times upstream.
+
+Read the direction carefully. \eqref{eq:gaptotvd} is an \emph{upper} bound on
+the error, hence a \emph{sufficient} depth: what is loose is the certificate,
+not the rate. A gap-based argument cannot be repaired by measuring the gap more
+accurately.
+
+\textbf{This belongs in \texttt{convergence\_notions.tex} \S3.4} as a relation
+between the spectral-gap notion and the row notions --- \S3.4 currently makes
+the qualitative version of the point (``using it alone is equivalent to assuming
+the optimal experiment lies entirely in the dominant eigenspace'') and
+\eqref{eq:gaptotvd} is its quantitative form. It is stated here because it is
+also the (c) entry for this notion; the promotion is a one-paragraph edit to
+that file and is flagged for whoever owns it.
+
+\emph{(d)} \textbf{A5} via R1. For \#2$'$, \textbf{A1} and \textbf{A4} via R2.
+For \eqref{eq:gaptotvd}, \textbf{A6} (\S\ref{sec:a6}). A $\lambda_2^{T}$ extrapolation
+additionally needs \textbf{A2}, since without it there is no single $\cK$ whose
+powers the depth curve follows.
+
+\emph{(e)} Dense to $n\approx14$; iterative beyond, at $O(|E|2^n)$ per matvec.
+
+\subsection{\#3 Relative error, weak}
+\label{sec:relweak}
+
+\emph{(a)} \texttt{convergence\_notions.tex} Prop.~\texttt{prop:rel} and \S2.2
+row~3: $\max_{\vec b,\vec a}|R_{\vec b}(\vec a)/\pi_{\vec b}(\vec a)-1|$,
+same-sign sector.
+
+\emph{(b)} \textbf{The diagonal collapse:} evaluate
+$\max_{\vec b}|\cK^{T}(\vec b,\vec b)/\pi_{\vec b}(\vec b)-1|$, a max over $2^n$
+numbers instead of over $4^n$ pairs. This is the reduction the entire legacy
+diagonal machinery computes.
+
+\emph{(c)} \textbf{Equality where licensed; a lower bound where not}, since the
+diagonal is a subset of the pairs. Again the dangerous direction: an unlicensed
+diagonal route under-reports. Licensed by \textbf{A1$''$} plus the parity split
+--- PSD makes the largest element of the vectorized operator diagonal, and the
+parity split is what lets that be applied to a \emph{ratio} rather than to an
+element.
+
+\textbf{Two qualifications, in opposite directions.} Upstream measurement on a
+non-PCG witness ensemble shows A1$''$ is \emph{sufficient but not necessary} in
+the same-sign sector: the collapse survives there at odd $T$ where
+$\lambda_{\min}(\operatorname{vec}\Delta)<0$. That is an observation over one
+ensemble and a handful of depths; \textbf{we do not have a proof of the
+same-sign collapse without A1$''$ and do not treat one as available}. And in the
+mixed sector the collapse genuinely fails --- see \S\ref{sec:relstrong}.
+
+\emph{(d)} \textbf{A1$''$}, \textbf{A3}, \textbf{A5}.
+\textbf{For \texttt{brickwork/*} at even depth A1$''$ is not proved, so the
+diagonal route is unlicensed there} and its output is a lower bound of unknown
+tightness. Restated from \S3 and from \S\ref{sec:palindrome} because this is the
+single easiest place in the document to walk past a restriction.
+
+\emph{(e)} $O(|E|2^n)$ per layer per label; the diagonal for all labels needs
+either $2^n$ row propagations or the $2^n\times2^n$ matrix. Reaches
+$n\approx12$ exhaustively, more for a fixed label.
+
+\subsection{\#4 Relative error, strong}
+\label{sec:relstrong}
+
+\emph{(a)} \texttt{convergence\_notions.tex} \S2.2 row~4: the same max over
+pairs, worst sector.
+
+\emph{(b)} The \textbf{full pair max} in both sectors, over every row including
+the mixed sector's absorbing row, with the relative-tolerance support mask of
+\S1.
+
+\emph{(c)} \textbf{Equality}, and the only reduction applied is R2. \textbf{The
+diagonal collapse must not be used here.} In the mixed sector it is false: on a
+locally invariant non-PCG ensemble the off-diagonal beats the diagonal by
+$5.7\times$ at $T=1$ and $5.1\times$ at $T=3$. That it happens to hold at even
+$T$ on that ensemble is not luck --- it tracks hypothesis~(ii), i.e.\ A1$''$,
+which that ensemble satisfies only at even $T$.
+
+\textbf{This is the case the whole citation rule exists for.} ``The relative
+error is the max over the diagonal'' is true for the perfect-matching family
+(where it is a theorem, because each sector's vectorization is independently a
+convex combination of projectors) and true in the same-sign sector generally.
+Stated without its hypothesis it is a family theorem wearing the costume of a
+general reduction, and the failure it produces is silent and in the
+under-reporting direction. The family-side statement of the PCG case lives in
+\texttt{families/perfect\_matching/theory.tex} and stays there.
+
+\emph{(d)} \textbf{A1}, \textbf{A4} via R2; \textbf{A3}, \textbf{A5}.
+\textbf{Explicitly does not rest on A1$''$} --- that is the point of not
+collapsing.
+
+\emph{(e)} Needs the whole $2^n\times2^n$ array: $2$\,GB of live float64 at
+$n=12$, so $n\approx12$ is the wall and it is a memory wall, not a time wall.
+
+\subsection{\#5, \#6 Additive error}
+
+\emph{(a)} \texttt{convergence\_notions.tex} Prop.~\texttt{prop:add} and \S2.2
+rows~5--6: $\varepsilon_a=2\max_{\vec b}\TVD(R_{\vec b},\pi_{\vec b})$,
+same-sign only for \#5, worst sector for \#6.
+
+\emph{(b)} Propagate whole rows and accumulate
+$\TVD=\sum_{\vec a}(R_{\vec b}-\pi_{\vec b})^{+}$ --- the positive part, not
+$\tfrac12\sum|\cdot|$, so that no cancellation occurs in the sum.
+
+\emph{(c)} \textbf{An equality, and an unusually strong one.} Prop.~1 states
+that $\tfrac12\|\Phi_\cE-\Phi_{\rm Haar}\|_\diamond$ \emph{equals}
+$\max_{\vec b}\TVD$: the inequality direction is Hölder, and achievability is
+exhibited at $\rho=\Pi_{\vec b^*}/\operatorname{Tr}\Pi_{\vec b^*}$, so there is
+no slack anywhere. A diamond norm --- a supremum over parallel experiments with
+an arbitrary reference system --- is computed exactly by a max over $2^n$
+classical total variation distances.
+
+\emph{(d)} \textbf{A3} alone carries the equality; this is the only notion whose
+central identity needs nothing else. \textbf{A5} via R1. \#6 additionally needs
+\textbf{A1} and \textbf{A4} via R2. \textbf{It does not need A1$''$}, and this is
+worth holding onto: the additive and measurable notions are available at
+\emph{even} brickwork depths, where the relative error's diagonal route is not.
+
+\emph{(e)} One extra $O(2^n)$ reduction per depth on a step already costing
+$O(|E|2^n)$ --- \textbf{the row functional is nearly free once the row is kept
+rather than discarded}. The whole cost is in keeping the row at all. Reaches
+$n\approx12$ over all labels, $n\approx20$ for a fixed label, and far beyond
+under \S\ref{sec:lumped}.
+
+\paragraph{Fixing the label is a lower bound, not a shortcut.} A production
+route that evaluates one label $\vec b$ (the mixed sector's weight-one Pauli,
+say) reports $2\TVD_{\vec b}\le\varepsilon_a$ --- \textbf{a lower bound, exact
+only while that label remains the argmax}, which is a family fact with a
+verified range and not a property of the notion. The argmax demonstrably moves:
+it is a weight-$2$ label for the perfect-matching family's same-sign sector at
+$n=4$, and on every fixed graph tested the additive and relative argmaxes differ
+over most of the depth range. Anything reported past the largest $n$ at which an
+all-label sweep was actually run is a lower bound and must be labelled one.
+
+\subsection{\#7, \#8 Measurable error}
+
+\emph{(a)} \texttt{convergence\_notions.tex} Prop.~\texttt{prop:meas}:
+$\varepsilon_m=\varepsilon_a$.
+
+\emph{(b)} Nothing extra is evaluated. \#7 is \#5 and \#8 is \#6.
+
+\emph{(c)} \textbf{Equality --- at $k=2$ only.} The measurable error is a
+supremum over \emph{adaptive} testers and the additive error a supremum over
+\emph{parallel} ones; the equality says the larger cone attains no more.
+\textbf{It is not a vacuity}: on a generic objective the adaptive cone beats the
+parallel one by $33$--$48\%$, so the collapse is a theorem about this particular
+objective, certified independently by solving the tester SDP.
+
+\textbf{The $k=2$ caveat travels with the statement, always.} The proof turns on
+the tester memory carrying $k-1=1$ copy of the output leg, whose per-site
+commutant is then $\operatorname{span}\{I\}$. At $k\ge3$ it is
+$\operatorname{span}\{I,S\}$, the adaptive cone is $2^n$ times larger than the
+parallel one, and \textbf{additive $\ne$ measurable again}. Never quote
+``measurable $=$ additive'' as a general fact; quote it as a $k=2$ accident with
+the dimension table (\texttt{convergence\_notions.tex} \S3, remark following
+\texttt{prop:meas}) attached.
+
+\emph{(d)} \textbf{A3}; \textbf{A5} via R1; \#8 also \textbf{A1}, \textbf{A4}.
+Same list as \#5/\#6 --- which is the content of the proposition.
+
+\emph{(e)} Free.
+
+\paragraph{An independent route to the same conclusion, worth keeping.}
+The \emph{squeeze}: if $\varepsilon_r^{\rm same}<\TVD^{\rm mixed}$ then
+$\varepsilon_m^{\rm same}\le2\varepsilon_r^{\rm same}<\varepsilon_m^{\rm mixed}$,
+so the same-sign branch cannot attain the maximum whatever its adaptive value
+is, and $\varepsilon_m^{\rm strong}=\varepsilon_a^{\rm strong}$ without any
+adaptive collapse. Prop.~\texttt{prop:meas} supersedes it --- the squeeze needs a
+hypothesis and holds only past a few layers --- but it routes around that
+proposition entirely and is therefore a genuine cross-check rather than a
+restatement. \textbf{Two conditions on using it}, both of which have caught
+people: it needs the \emph{max-over-labels} weak relative error, not an
+anticoncentration curve (the all-zeros label is the argmax only for $T\ge3$,
+which is exactly the crossover region); and its premise is a measured
+inequality, not a theorem, holding from $T=3$ at $n=6$ and $T=4$ at $n=8$ and
+\emph{never} at $n=4$ out to $T=12$.
+
+\subsection{The $\chi^2$ bridge: bounding a row functional from a diagonal route}
+\label{sec:chi2}
+
+%% DERIVED HERE from two standard ingredients, one of which (the identity)
+%% is an upstream verified observation. Both steps re-verified by us on a
+%% non-circuit toy chain -- see _agents/theorist/log.md.
+
+Every legacy route in this project computes diagonals. This subsection says what
+a diagonal-only route can certify about the row notions, and it is a strictly
+better answer than the ordering relation in
+\texttt{convergence\_notions.tex} \S3.2.
+
+\begin{lemma}[diagonal at doubled depth bounds the additive error]
+\label{lem:chi2}
+Within a sector whose depth-$T$ kernel is reversible with respect to
+$\pi$ (A6),
+\[
+\chi^2_{\vec b}(T)\;:=\;\sum_{\vec a}\frac{(R_{\vec b}(\vec a)-\pi(\vec a))^2}{\pi(\vec a)}
+\;=\;\frac{\cK^{2T}(\vec b,\vec b)}{\pi(\vec b)}-1,
+\qquad
+\varepsilon_a(T)\;\le\;\sqrt{\varepsilon_r^{\rm diag}(2T)} .
+\]
+\end{lemma}
+
+\noindent\emph{Proof.} Reversibility gives
+$R_{\vec b}(\vec a)/\pi(\vec a)=\cK^{T}(\vec a,\vec b)/\pi(\vec b)$, and summing
+$\cK^T(\vec b,\vec a)\cK^T(\vec a,\vec b)$ over $\vec a$ gives the identity.
+Cauchy--Schwarz gives $2\TVD\le\sqrt{\chi^2}$, and
+$\max_{\vec b}\chi^2_{\vec b}(T)$ is by the identity exactly the diagonal
+relative error at depth $2T$ (which is non-negative, so the absolute value in
+$\varepsilon_r^{\rm diag}$ is inactive). $\square$
+
+\emph{(c)} \textbf{An upper bound --- the safe direction} --- and a
+\emph{tighter} one than $\varepsilon_a\le\varepsilon_r$ within a sector
+(\texttt{convergence\_notions.tex} Prop.~\texttt{prop:squeeze}) throughout the
+informative range. Since $\varepsilon_r(t)\simeq C\lambda_*^{t}$, the bridge
+gives $\sqrt{C}\lambda_*^{T}$ against the ordering relation's
+$C\lambda_*^{T}$: better by $\sqrt C$, and $C$ is the amplitude, which is large.
+On our toy check the bridge was $6\times$ tighter than the ordering relation at
+a representative depth.
+
+\textbf{Tightness, exactly.} Cauchy--Schwarz is saturated iff
+$|R_{\vec b}/\pi-1|$ is constant $\pi$-almost everywhere. In the regime where
+the row deviation is asymptotically Gaussian --- many sites, small per-site
+deviation, which is the regime the asymptotics of \S4 live in --- the bound
+overshoots by \textbf{exactly $\sqrt{\pi/2}=1.2533$}, the $\ell^1$-to-$\ell^2$
+ratio for a Gaussian. Outside that regime it degrades without limit.
+
+\emph{Verified by us}, on a product of $n$ two-state reversible chains chosen to
+be no circuit family at all: the identity holds to a relative $10^{-11}$ or
+better at $n=10,14$; the bound holds in every case; and the ratio
+bound/truth sits at $1.24$--$1.29$ in the weak-per-site regime and blows up to
+$78\times$ when the per-site deviation is made large. This is the only
+computation in this document we have run ourselves.
+
+\emph{(d)} \textbf{A6} (\S\ref{sec:a6}) for the identity; Cauchy--Schwarz is
+unconditional. Note it is \emph{within} a sector: it says nothing across
+sectors, for the same reason Prop.~\texttt{prop:squeeze} does not.
+
+\emph{(e)} Free wherever a diagonal route already exists --- at half the depth
+resolution, since it reads depth $2T$ to bound depth $T$.
+
+\subsection{Symmetry-reduced (lumped) routes}
+\label{sec:lumped}
+
+This is where the most dangerous available error lives, so the reduction is
+stated in the coordinates that make it hard to commit rather than in the ones
+the derivation naturally produces.
+
+\emph{(b)} Let $G$ be a group of site permutations preserving the ensemble. The
+outer maximisation collapses onto $G$-orbits of $\vec b$, and the row from
+$\vec b$ lumps onto the orbits $C$ of $\operatorname{Stab}_G(\vec b)$ acting on
+$\vec a$, with multiplicities $m(C)=|C|$.
+
+\paragraph{The rule. Carry masses, never representatives.}
+Define the lumped state and reference as \emph{class masses}
+\[
+P[C]=\sum_{\vec a\in C}R_{\vec b}(\vec a)=m(C)\,R_{\vec b}(\vec a_C),
+\qquad
+\Pi[C]=m(C)\,\pi_{\vec b}(\vec a_C),
+\]
+after which
+\begin{equation}\label{eq:lumpedtvd}
+\TVD(R_{\vec b},\pi_{\vec b})=\tfrac12\sum_{C}\big|P[C]-\Pi[C]\big|
+\qquad\text{and}\qquad
+\frac{R_{\vec b}(\vec a)}{\pi_{\vec b}(\vec a)}=\frac{P[C]}{\Pi[C]},\ \vec a\in C .
+\end{equation}
+In mass coordinates \textbf{the multiplicities do not appear in either formula}.
+They appear only if a route carries per-representative values $R_{\vec
+b}(\vec a_C)$ and then sums over classes without reweighting --- which is
+precisely what a reader who has seen the unlumped formula will write.
+
+\paragraph{The guard, and why it works.}
+$\sum_C P[C]=1$ and $\sum_C\Pi[C]=1$. \textbf{Dropping the multiplicities breaks
+normalisation}, by a factor that is not $1$ and not close to it, so a one-line
+assertion at every depth catches the error the first time it occurs. Assert it;
+do not check it once during development.
+
+\paragraph{Why the guard is needed, stated plainly.}
+A lumped TVD with the multiplicities forgotten is not obviously broken. It is a
+sum of positive numbers, it decays with depth, it has the right order of
+magnitude, and it will fit an exponential. \textbf{It is wrong, and it is wrong
+plausibly.} Symmetry reduction is exactly what family code does, so this is the
+most likely silent failure in the project. Upstream sequenced the lumping as a
+late phase for this reason, and gated it against a full-space answer at
+overlapping $n$ rather than against itself. \textbf{Do the same: no notion goes
+onto a reduced route until it has reproduced the full-space route at every $n$
+where both run.}
+
+\paragraph{The multiplicities cancel for the ratio and not for the TVD, and the
+two facts must not be generalised to each other.}
+\eqref{eq:lumpedtvd} shows it: in $P[C]/\Pi[C]$ the factor $m(C)$ divides out,
+which is the only reason $\varepsilon_r$ is lumpable at all. It does not divide
+out of a difference. \textbf{Corollary: the normalisation guard above does not
+apply to a ratio route} --- $\sum_C P[C]/\Pi[C]\ne1$ --- so a route computing
+\#3 or \#4 on lumped states has no analogous cheap check and needs the
+full-space gate instead.
+
+\emph{(c)} \textbf{Equality when the lumping is exact, otherwise not a bound in
+any direction} --- an inexact lumping does not approximate the answer, it
+computes a different quantity. Exactness requires \emph{strong lumpability}: the
+row must be constant on classes, which needs the layer to commute with $G$
+\emph{and} the start to be $\operatorname{Stab}_G(\vec b)$-invariant.
+
+\emph{(d)} \textbf{This is an architecture property, not a kernel property, and
+it has no assumption label in \S3 because it is not a shared assumption.} It is
+a hypothesis to be discharged per family, in that family's document. The
+exchangeable case ($G=S_n$, giving weight classes and an $(i,j)$ lattice) holds
+for the perfect-matching family; \textbf{every fixed graph in our taxonomy has
+neither condition}, its row functionals are not class functions of $|\vec b|$,
+and it needs $G=\operatorname{Aut}(\Gamma)$ orbit machinery instead. Note the
+standing upstream warning that the relevant group is
+$\operatorname{Stab}(\text{label})$, not $\operatorname{Aut}(\Gamma)$.
+\textbf{The reach figures in the \S2 cost table for the lumped route are
+therefore not available to most of our families.}
+
+\emph{(e)} $O(n^2)$ states for the exchangeable case, reaching $n\approx36$--$40$
+in seconds. For a graph with a weak automorphism group there is no saving, which
+is the real reason \texttt{graphs/path} and \texttt{graphs/cycle} are the
+expensive families --- nothing to do with their spectra.
+
+\paragraph{Two readings that are invalid below the numerical floor.}
+Argmax and tie counts. Every class ties at roundoff, so a tie count read below
+the floor reports ``all classes are optimal'' and a bare \texttt{argmax} reports
+index order as a finding. Report a tie count alongside every argmax, and gate
+both on the floor \emph{and} the plateau check of \S\ref{sec:floors}.
+
+\subsection{Assumption introduced by this section}
+\label{sec:a6}
+
+%% A6 is NOT in Section 3. It is stated here in Section 3's format, by the
+%% Theorist, because Section 3 belongs to the Archivist and adding to it
+%% unilaterally would cut across that. It should be MOVED into Section 3.
+%% Until it is, this subsection is the audit entry and the citations in
+%% Sections 2.3 and 2.8 point here.
+
+\paragraph{A6. Sector reversibility.} The depth-$T$ sector kernel is reversible
+with respect to its stationary measure: $\pi(\vec a)\cK^{T}(\vec a,\vec b)
+=\pi(\vec b)\cK^{T}(\vec b,\vec a)$, equivalently $\cK^{T}$ is self-adjoint in
+$L^2(\pi)$.
+
+\emph{Used by:} the gap-to-error conversion \eqref{eq:gaptotvd} and the $\chi^2$
+bridge, Lemma~\ref{lem:chi2}. Both fail outright without it --- not by degrading,
+but by having no proof.
+
+\emph{Per family:} each per-edge sector kernel is reversible with respect to the
+site-product measure (same-sign per parity block; mixed by heat-bath). Products
+over disjoint edges and convex combinations over edge sets preserve this, so
+\emph{one layer} is reversible for every architecture here. \textbf{Powers of a
+single reversible kernel stay reversible} ($K$ self-adjoint $\Rightarrow K^T$
+self-adjoint), so A6 is free wherever A2 holds. \textbf{Products of two
+different self-adjoint kernels are not self-adjoint}, so for brickwork A6 holds
+exactly at the odd depths of Lemma~\ref{lem:palindrome} --- the same restriction
+as A1$''$, from the same cause.
+
+\emph{Status:} \textbf{this entry belongs in \S3 and is not yet there.} It is
+written here rather than inserted there because \S3 is the assumption audit and
+is maintained by the Archivist; a shared list edited by two hands silently is
+worse than one entry temporarily in the wrong section. Flagged for promotion.
 
 \section{Architecture assumptions}
 
@@ -278,17 +907,191 @@ because every other row is unconditional.
 
 \section{Numerical technique}
 
-%% TODO: Reductions that are about floating point rather than algebra, but
-%% which are load-bearing all the same and expensive to rediscover.
-%%
-%% Known: a boundary-stable delta-recursion that evaluates near the
-%% repelling fixed point down to 1e-300, and a log-domain GEMM. Both are
-%% family-independent despite living in family-bound files upstream.
-%%
-%% Also record the L1-vs-L2 readout distinction: the relative error
-%% exponentiates while the measurable error error-functions, from the same
-%% underlying D(t) = A lam^{2t}. Getting this backwards silently changes an
-%% asymptotic form.
+%% Reductions that are about floating point rather than algebra, but which
+%% are load-bearing all the same and expensive to rediscover. Everything
+%% here is family-independent, though most of it lives in family-bound
+%% files upstream. The one worked instance that is family-specific (the
+%% PCG delta-recursion) is marked as such and cited, not adopted.
+
+\subsection{The $\ell^1$-vs-$\ell^2$ readout, with the depth argument written
+out}
+
+One decaying mode drives every notion. What differs is the readout, and the
+readout changes the \emph{functional form}, not a constant --- so getting it
+backwards silently changes an asymptotic. Write the one-parameter family as
+\begin{equation}\label{eq:Dfamily}
+D(s)\;=\;A\,\lambda_*^{\,s}.
+\end{equation}
+Then, \textbf{with the depth arguments made explicit},
+\begin{equation}\label{eq:readouts}
+\varepsilon_r(t)\;=\;e^{D(t)}-1,
+\qquad
+\Err(T)\;=\;\operatorname{erf}\!\Big(\tfrac12\sqrt{D(2T)/2}\Big).
+\end{equation}
+\textbf{The measurable error at depth $T$ reads the same family at depth $2T$.}
+
+\paragraph{Why the doubling is not bookkeeping.} It is Lemma~\ref{lem:chi2}. The
+row functional is controlled by $\chi^2_{\vec b}(T)$, and the $\chi^2$ at depth
+$T$ \emph{is} the diagonal ratio at depth $2T$. So $D(2T)\simeq\chi^2(T)$, and
+\eqref{eq:readouts} is the statement that the $\ell^1$ readout takes a square
+root of the $\ell^2$ one --- with $\operatorname{erf}$ as the sharp Gaussian form
+of the Cauchy--Schwarz bound in that lemma, sitting a factor $\sqrt{\pi/2}$
+below it.
+
+\paragraph{Consequence: the two notions decay at the \emph{same} rate.}
+$\varepsilon_r(t)\simeq A\lambda_*^{t}$ and
+$\Err(T)\simeq\sqrt{A/2\pi}\,\lambda_*^{T}$. Same $\lambda_*$; the entire depth
+separation between the notions is in the amplitude, which is what the upstream
+measurements report ($\text{notion}(T)/\lambda_2^{T}$ plateaus for both, to
+$10^{-3}$ or better) and what makes ``the $O(\log n)$ lives in the amplitude''
+(\S\ref{sec:gap}) the operative statement.
+
+\begin{remark}[a correction to propose, not a disagreement about the
+mathematics]
+\texttt{convergence\_notions.tex} \S3.4 closes with the two readouts written at
+the same argument and with $D(t)=A\lambda_*^{2t}$. \textbf{Read literally that
+assigns the relative error the decay $\lambda_*^{2t}$ --- twice its true rate}
+--- and contradicts the same document's own statement that the notions decay
+alike. The source note it was imported from carries both forms: a compressed
+one-line summary matching \S3.4, and, further down, the exact bridge
+$\Err^{\rm same}(T)=\operatorname{erf}\big(\tfrac12\sqrt{\tfrac12\ln(1+
+\varepsilon_r(2T))}\big)$, which has the $2T$ in it and forces
+\eqref{eq:Dfamily}--\eqref{eq:readouts}. \textbf{The one-liner is what
+propagated.} \eqref{eq:readouts} is the form to carry; the edit to \S3.4 is
+flagged for whoever owns that file rather than made here.
+\end{remark}
+
+\paragraph{Regime, stated because the $\operatorname{erf}$ invites
+over-reading.} \eqref{eq:readouts} is an \emph{approximation with a regime}, not
+an identity: it needs many sites with small per-site deviation, so that the
+log-ratio is a sum of many small independent terms and the central limit theorem
+applies. \emph{Checked by us} on a product of two-state reversible chains
+deliberately unrelated to any circuit family: $\operatorname{erf}$ reproduces the
+true TVD to $2\%$ in that regime, and runs $7$--$9\%$ low once the per-site
+deviation is made large. Quote it as a fitted asymptotic form, never as an
+identity.
+
+\subsection{Floors, and why a floor check alone is not enough}
+\label{sec:floors}
+
+$\TVD=\sum_{\vec a}(R_{\vec b}-\pi_{\vec b})^{+}$ has no cancellation
+\emph{in the sum}, but each term is a difference of two numbers of size
+$\pi(\vec a)$, so the curve is roundoff below $\sim2^n\varepsilon_{\rm mach}$
+--- $2\times10^{-13}$ at $n=10$.
+
+\textbf{Roundoff is not monotone in depth.} Read deep enough and the noise
+drifts back \emph{above} the floor while remaining pure noise: upstream, at
+$n=4$ and depth $90$, a fitted amplitude came back as $2.6\times10^{9}$ and
+passed a floor check. \textbf{Enforce the floor and the plateau together} ---
+that $\text{notion}(T)/\lambda_2^{T}$ is flat over a window --- and treat the
+plateau as the primary test, since it is the one that catches this. The same
+gate governs tie counts and argmaxes (\S\ref{sec:lumped}).
+
+\subsection{Subtract against the reference once, not once per depth}
+
+Carry $u=R_{\vec b}/\pi_{\vec b}-1$ rather than $R_{\vec b}$. Reversibility (A6)
+turns the row recursion into $u\mapsto Mu$ with $M\mathbf 1=\mathbf 1$, and
+every notion reads $u$ directly: $\varepsilon_r=\max|u|$,
+$\TVD=\sum\pi\,u^{+}$, and the diagonal entry is the multiplicative error the
+legacy routes already compute.
+
+\textbf{Claim exactly what this buys and no more.} It is \emph{not} a
+cancellation-free scheme --- $u$ has mixed signs. What it buys is that the one
+subtraction against the reference happens \textbf{once, exactly, in the initial
+condition}, instead of once per depth against an already-decayed row. Measured
+upstream at $n=12$: clean from $10^{6}$ down to $1.6\times10^{-12}$ at depth
+$60$, freezing at $\approx20\,\varepsilon_{\rm mach}$ \textbf{independently of
+$n$}, against the direct route's $2^n\varepsilon_{\rm mach}$, which dies near
+depth $35$. That floor is what makes an amplitude fit possible at all.
+
+\subsection{Evaluating near a repelling fixed point}
+
+Where a family's asymptotics come from a scalar mean map $F$ with a repelling
+fixed point $v_*$, the extremal label typically sits a distance
+$\delta=v_*-v$ from it, with $\delta\to0$ as $n$ grows, and the amplitude
+function blows up like $\delta^{-\alpha}$ with
+$\alpha=\ln(1/\lambda_\infty)/\ln m$ ($m$ the multiplier at $v_*$). Two things
+go wrong with the naive iteration, and both have the same fix.
+
+\begin{enumerate}
+  \item The orbit needs $\sim\log_m(1/\delta)$ steps to escape the
+        neighbourhood, and \emph{each step in the $v$ coordinate represents a
+        quantity of size $\delta$ as a difference of quantities of size $v_*$},
+        losing a relative $\varepsilon_{\rm mach}/\delta$ per step.
+  \item The amplitude itself overflows for small enough $\delta$.
+\end{enumerate}
+
+\textbf{The technique, which is family-independent:} iterate in the coordinate
+$\delta=v_*-v$ rather than in $v$ or in $v-1$, so that the recursion is exact
+and subtraction-free; accumulate the \emph{logarithm} of the amplitude rather
+than the amplitude; and hand over to the interior coordinate once the orbit has
+escaped, that being the better-conditioned coordinate there. A single loop in
+$\delta$ carries the orbit from the boundary to the interior, because $\delta=0$
+and $\delta=v_*-1$ are the two fixed points of the $\delta$-recursion; the
+handover is a conditioning choice, not a necessity.
+
+\textbf{What is not shared:} whether the $\delta$-recursion is subtraction-free
+at all depends on the family's $F$ factoring appropriately, which is a property
+of that mean map. The worked instance --- the quadratic mean map of the
+perfect-matching family, where $v_*-F(v)$ factors and the recursion is stable
+down to $\delta\sim10^{-300}$ --- is stated in
+\texttt{families/perfect\_matching/theory.tex} and is cited here, not adopted.
+A family whose $F$ does not factor gets the logarithms and the coordinate change
+but not the exactness.
+
+\subsection{Log-domain matrix products, and refusing rather than lying}
+
+Long chains are carried in logs. The naive per-cell log-sum-exp costs $O(n^3)$
+calls to \texttt{exp} and \texttt{log}; factoring row maxima out of $A$ and
+column maxima out of $B$ leaves entries $\le1$, turns the $O(n^3)$ part into a
+single BLAS product, and leaves only $O(n^2)$ exponentials. Measured $\sim50\times$
+at $N\ge1000$. Two things about it are not obvious and both are load-bearing.
+
+\paragraph{Balancing is not optional.} $A[i,j]+B[j,k]$ is invariant under
+$A[i,j]\mathrel{+}=s[j]$, $B[j,k]\mathrel{-}=s[j]$. Without choosing $s$ the two
+factors peak at different $j$, every term of the inner sum is small, and the
+subdominant ones underflow. Measured at $N=2000$: unbalanced loses entries
+outright and moves the curve by $2\times10^{-6}$; balanced holds it to
+$10^{-13}$.
+
+\paragraph{The guard, and the principle behind it.} A cell whose scaled sum
+underflows to zero is not imprecise, it is \emph{lost}; and a far-down entry can
+still feed a tracked amplitude, which has broken a chain before. Since every
+term of the inner sum is $\le1$, such a cell is bounded above explicitly; assert
+that this bound lies at least a fixed number of nats below its own row maximum,
+where the next reduction would discard it regardless. If the assertion fails,
+\textbf{raise rather than return a quietly wrong matrix}, and let the caller fall
+back to the exact loop.
+
+Note what the check is: not ``did any cell die'' but ``could a dead cell have
+mattered''. A dead-cell-only test misses cells that merely shed subdominant
+terms, and those differ from the exact loop by up to $1.2$ nats at $N=2000$.
+\textbf{The generalisable rule: a shortcut that can silently discard information
+must carry a certificate that what it discarded could not have mattered, and
+must fail loudly when it cannot produce one.} That is worth more than the
+particular routine.
+
+\subsection{Two savings that follow from the structure, and one thing not to do}
+
+\paragraph{Eigendecompose once instead of iterating depths.} Where A2 holds,
+every notion's depth curve is $\sum_j c_j\lambda_j^{T}$ for a kernel of size
+$O(n)$--$O(n^2)$ on a reduced route. One decomposition gives every $T$ in $O(1)$
+and turns every $\varepsilon$-crossing into a solve rather than a scan, which
+retires the maximum-depth parameter and makes $\varepsilon\to0$ free. The mixed
+sector symmetrises under A6; the same-sign one should be checked rather than
+assumed and may need a non-symmetric decomposition.
+
+\paragraph{The basis conversion is a butterfly, not a matrix.} Moving between
+the permutation basis and the projector-label basis is $\bigotimes_i$ of one
+fixed $2\times2$, since the label state factorises over sites. All $2^n$ label
+overlaps therefore cost $O(n2^n)$, never $O(4^n)$. Any route that materialises a
+kernel matrix purely to extract row functionals is paying $4^n$ for an $n2^n$
+operation.
+
+\paragraph{Do not scan deep.} At large $T$ every notion is pure $\lambda_*^{T}$,
+so the informative depths all sit near the $\varepsilon$-crossing. Scanning to
+large depth buys nothing that the eigendecomposition would not give exactly, and
+it is where the floor traps of \S\ref{sec:floors} live.
 
 \section{Open questions}
 

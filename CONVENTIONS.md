@@ -1,0 +1,309 @@
+# CONVENTIONS — layout, formats, and the shared/family boundary
+
+*Living document. Short and current. Where code and data go, and what they are
+called. **How to actually do a piece of work is `PATTERN.md`** — this file is
+the furniture, that one is the method.*
+
+Three items are recommendations routed to the user, marked **[user]**;
+everything else is the working default. Per-file import verdicts for the source
+repo are in `SOURCE_INVENTORY.md` §5 and are not repeated here.
+
+---
+
+## 1. The shared/family boundary
+
+The design rests on one asymmetry, stated in full in `PATTERN.md` §1.4: the
+**dominant-eigenvector** approximation is a shared method with exactly one
+family-specific input (the mean map), while the **dominant-label**
+approximation is a per-family theorem that the shared layer can only *check*,
+never supply. Read that before applying the rules here.
+
+**Shared** — one implementation, never duplicated per family:
+
+- the label kernel and its sector structure, its Haar reference rows, its
+  stationary measures, and its assert-style sanity oracles
+- the nine notion functionals (§6)
+- general solvers over `2^n` (histories, dense `eigh`, ARPACK with a certified
+  bracket)
+- family-independent numerics: log-domain GEMM, blocked float32-safe
+  reductions, the boundary-stable `delta`-recursion near a repelling fixed point
+- the Koenigs toolkit, parameterized by a mean map
+- dominant-label *machinery*: argmax tables, handover depth, claim records
+- the correctness harness, the run budget/checkpoint tooling, the cache
+- reference values that are deliberately family-independent (§7)
+
+**Family-specific** — redone per family, in `families/<f>/`:
+
+- the layer rule: what one depth step is, as edge sets
+- symmetry-exploiting code to reach larger `n`
+- the mean map for the dominant-eigenvector route
+- the dominant-label claim, with its proof status and verified range
+- the asymptotic functional-form guess and any fitted constants
+- that family's theory/assumptions/algebra doc, and its reference values
+
+**The two tests to apply at the boundary.**
+
+1. *Does it enumerate families internally?* If yes it is misplaced — a family
+   registry is data, not a branch inside a solver (`SOURCE_INVENTORY.md` §6.9).
+2. *Would a second family re-implement it?* If yes it is shared, even when it
+   currently sits inside the most family-bound file we have. The log-domain
+   GEMM is the standing example.
+
+**A caution the auditor is already carrying** (`_agents/correctness-auditor/notes.md`):
+shared connectivity is not sameness. `brickwork/open_boundary` and `graphs/path`
+sit on the same graph and are different ensembles, because the layer rule
+differs. Never reuse family code across families on the grounds that the
+connectivity matches without checking the layer rule.
+
+## 2. Shared code layout
+
+Package name is `shared/` — chosen because `SOURCE_INVENTORY.md` §5 already
+uses it, so the Archivist's destination map is correct without rewriting.
+
+```
+shared/
+  kernels.py     label kernel, sectors, Haar rows, stationary measures, assert-oracles
+  notions.py     the nine notion functionals (§6), as pure readouts on K
+  solvers.py     general routes over 2^n: histories, dense eigh, ARPACK + certified bracket
+  numerics.py    log-domain GEMM, blocked reductions, boundary-stable delta-recursion
+  koenigs.py     dominant-eigenvector machinery, parameterized by a mean map
+  labels.py      dominant-label machinery: argmax tables, handover depth, LabelClaim
+  budget.py      cost estimate, heartbeat, checkpoint/resume, cheapest-first ordering
+  registry.py    family name -> layer generator. Data, populated by families.
+  store.py       cache and reference-value IO, explicit keys
+  reference/     family-independent reference values (JSON)
+tests/
+  conftest.py    fixtures, tolerances, family fixtures, slow marker
+```
+
+**When each appears.** A destination map, not a build order. Create a module
+when something needs it, not before.
+
+| needed before the first number | needed for the first approximation | needed for the second family |
+|---|---|---|
+| `kernels`, `notions`, `solvers`, `numerics`, `tests/conftest` | `labels`, `koenigs`, `budget`, `store` | `registry` |
+
+`numerics.py` is in the first column despite looking like an optimization: the
+log-domain GEMM must be extracted **on the way in**, or it lands in
+`families/perfect_matching/` and every later family re-implements it.
+
+**Dependency direction is one-way**: entry points -> solvers -> numerics/utilities.
+A solver importing from its caller is a defect, not a shortcut.
+
+**Where upstream work lands.** `SOURCE_INVENTORY.md` §5 assigns every source
+file to a destination category; this table binds those categories to modules, so
+the two documents compose without either repeating the other.
+
+| §5 destination category | module here |
+|---|---|
+| `shared/` — kernel core | `kernels.py` |
+| `shared/` — notions | `notions.py` |
+| `shared/` — solvers | `solvers.py` |
+| `shared/` — numerics | `numerics.py` |
+| `shared/` — asymptotics | `koenigs.py` (method only; the mean map goes family-side) |
+| `shared/` — symmetry | `kernels.py` if it is kernel structure, else the family |
+| `shared/` — test harness | `tests/` + `shared/reference/` |
+| `shared/` — profiling | `budget.py`; the prose goes to `OPTIMIZATIONS.md` |
+| `shared/` — infrastructure | `store.py`, `registry.py` |
+| `theory/` | unchanged — see `theory/README.md` |
+| `families/perfect_matching/` | unchanged — see `families/README.md` |
+
+§5's dominant-label machinery (`argmax_table`, `crossing_depths`) is the one
+piece with no §5 category of its own; it lands in `labels.py`.
+
+**Three imports need surgery on the way in**, per `SOURCE_INVENTORY.md` §5:
+the log-domain GEMM (extract upward out of `fast_architectures.py`), the notion
+functionals (separate from the hard-coded family menu), and `koenigs.py` (split
+method from mean map — the seam does not currently exist anywhere).
+
+## 3. What a family supplies
+
+A family folder's Python exposes this and nothing structural beyond it:
+
+| name | type | required |
+|---|---|---|
+| `layers(n, **kw)` | sequence of edge lists; one depth step | yes |
+| `mean_map(v, q)` | scalar map on the label density | for the eigenvector route |
+| `label_claim(sector)` | `LabelClaim` (below) | for the label route |
+| `routes()` | named exact/reduced routes with their validity ranges | yes |
+| `reference/*.json` | that family's reference values | yes |
+
+A `LabelClaim` carries: sector, the claimed dominant label, the certified
+handover depth, the verified range in `(n, T)`, the list of known exceptions,
+and a proof status tag. **The exceptions list is not optional** — see
+`PATTERN.md` §3, Phase 2 step 1, for why, and for the guard that consumes it.
+
+`routes()` exists so the harness can ask the question upstream can only answer
+by inspection: *which route produced this number*. We answer it by construction
+— the route name is a field on every recorded value.
+
+## 4. The 120s cap as architecture
+
+The cap shapes the shared layer; it is not something the shared layer works
+around.
+
+- **Every sweep is a checkpointed loop over instances ordered cheapest-first**,
+  never a monolith. A 120s window always yields some usable rows; the next
+  window resumes. Chaining short scripts is allowed; needing hours is not.
+- **Estimate before running.** `budget.py` gives every long entry point a cost
+  estimate and a dry-run mode, so a job that will not fit is known before it
+  starts rather than after 120s.
+- **Heartbeat and incremental write.** Partial results are on disk before the
+  process ends, however it ends.
+- **`cost_seconds` is a recorded field** on reference values (§7).
+- One inherited result breaks the cap and must never be re-run here: the tester
+  SDP certifying adaptive = parallel at `k=2` (~9 min, needs `cvxpy`). It is
+  recorded as an imported external certification, `regenerate: false`.
+
+## 5. Naming
+
+**Notions.** Five base notions, four of them with weak and strong versions —
+nine identifiers. Do not inherit "eight" as a count or a title; see
+`theory/convergence_notions.tex` §2.1, where the count is settled and closed.
+
+```
+anticoncentration
+spectral_gap_weak    spectral_gap_strong
+relative_weak        relative_strong
+additive_weak        additive_strong
+measurable_weak      measurable_strong
+```
+
+**Sectors.** `same` and `mixed`. Upstream's names, kept — already
+ensemble-agnostic.
+
+**Families.** Canonical names, the two-axis grid, and the alias table live in
+`families/README.md`. Translate on import; never propagate a source-repo name.
+
+**Modules.** A shared prefix must mean a shared concept. Upstream's
+`sector_t2` / `sector_kernels` name two unrelated things (an automorphism-group
+quotient, and the `(p,q)` representation sectors) — rename on import. Never name
+a folder for its provenance or for the agent that produced it.
+
+## 6. Testing and benchmark harness
+
+Greenfield, not a port: upstream has tests but no harness (its `conftest.py` is
+four lines of path munging, and every test file re-derives its own constants).
+
+Three tiers, all gated downward:
+
+1. **Exact oracle, small `n`.** All nine notions from the definitions, by two
+   independent routes. Nothing is trusted that is not gated against this.
+2. **Cross-route agreement.** Closed form vs. brute force vs. production route,
+   asserted on the *overlap* of the routes' declared validity ranges.
+3. **Negative tests.** The deliberately non-family counterexample ensemble that
+   shows which identities are general and which are not; plus every refuted
+   claim pinned as a test **in the refuted direction**. A suite containing only
+   passes does not show where the assumptions bind.
+
+`conftest.py` carries from the first test: `q` and tolerance fixtures in one
+place, family fixtures off the registry, seeded RNG, cache isolation, and a
+`slow` marker. Slow paths are gated by markers, never by ad-hoc env vars.
+
+**Assert-oracles are part of the physics, not the tests.** `kernels.py` ships
+`assert_conjugation_invariance` / `assert_sectors_complete` /
+`assert_inter_layer_local_invariance` / `assert_reversible` as callable checks,
+because they are what licenses the sector loop being a genuine supremum.
+
+**Validity is a code state.** A route outside its declared range raises. A
+deprecation is a guard that raises, not a docstring.
+
+## 7. Data formats
+
+**Text first. Every produced number is readable without code.**
+
+JSON for records, CSV for series a plot consumes. One reference file per family
+at `families/<f>/reference/*.json`; family-independent ones at
+`shared/reference/*.json`. Same schema in both places.
+
+Every record carries, without exception:
+
+| field | why it earns its place |
+|---|---|
+| `family`, `sector`, `notion`, `n`, `q`, `T` | identifies the instance |
+| `value` | the number |
+| `route` | *which route produced this* — answered by construction, not inspection |
+| `generated_by`, `code_version` | a stale value is detectable and reproducible |
+| `status` | `[V]` verified numerically / `[D]` derived / `[F]` fitted / `[I]` imported |
+| `tolerance` | the harness needs one, and it belongs with the value |
+| `cost_seconds` | makes the 120s cap visible in the data (§4) |
+
+**Cache keys are explicit**: `(function name, declared integer version, the
+argument tuple)`. Never a source hash, never a file location. If a function
+cannot be moved without invalidating results, the design is wrong. Nothing reads
+the cache to *establish* a result — only to skip work.
+
+**Nothing in the repo reads from a scratchpad path**, and nothing `exec`s a
+source file to import it.
+
+**Results.** `families/<f>/results/`, created with the first result. Proposed
+naming `<family>__<notion>__<sector>.<ext>`, with the plot's data series
+alongside it as JSON — the plot is a view, the series is the artifact. A
+proposal, feeding the user's open decision on results naming; not a ruling.
+
+## 8. Binary artifact policy **[user]**
+
+**Recommended: track no binaries. Track text.**
+
+| tracked | ignored |
+|---|---|
+| source, docs, reference JSON/CSV, plot scripts, plot data series | `.npy` `.npz` `.pkl`, `.cache/`, rendered `.png`/`.pdf` |
+
+Rationale, not inheritance. Upstream tracks 52 MB / 804 files deliberately —
+but **47 MB of it is one store** (`data/graph_connections/`) for an
+architecture-search/percolation activity that is not in our scope, and 775 of
+the 804 files are `.npy`. Two further reasons to diverge: some of their tracked
+stores predate their current solvers and may not be reproducible, which makes
+them evidence rather than data — and one of their tests gates against exactly
+such a pickle, so an unreproducible binary silently became an oracle. Our 120s
+cap also means nothing we produce *should* be expensive enough to need binary
+preservation; if something is, that is a signal, not a storage problem.
+
+**Escape hatch, deliberately narrow.** A value too expensive to regenerate gets
+promoted to a reference JSON record (§7), not tracked as a binary. If an array
+genuinely must be kept in binary, it sits under `reference/` with a companion
+`.json` carrying the same provenance fields, and needs the user's explicit
+sign-off. The default is no.
+
+## 9. Anti-patterns this structure exists to avoid
+
+The checklist is `SOURCE_INVENTORY.md` §6, and it is what to hold a design
+review against. The four with the most direct bearing here:
+
+- **The cache must never dictate file placement** (§6.1) — addressed by §7's
+  explicit keys.
+- **Split a module that does three jobs on the way in** (§6.5) — their file
+  boundaries are evidence about the physics, not a template.
+- **Duplicate physics deliberately and say so; never duplicate infrastructure**
+  (§6.3). Two independent implementations of a notion is a real cross-check;
+  two copies of a utility is drift.
+- **A result is not finished until it reaches the document that claims to
+  summarize the state of knowledge** (§6.7) — this repo's `_agents/` ->
+  living-document promotion rule, of which upstream is the cautionary case.
+
+## 10. Still open, routed to the user **[user]**
+
+Recommendations only; the taxonomy is the user's call and the architecture list
+is closed.
+
+**Star vs. bipartite — recommend star stays a leaf, no `bipartite` family.**
+A family here is a thing we can draw one convergence curve for. Brief §1's
+deliverable is a curve against system size, and `K(a,b)` has no canonical
+one-parameter size scaling — `a/b` is a free axis. The star fixes `a=1` and does
+have one, so complete bipartite is a **solver generality, not a family**.
+Reinforcing: upstream's star is not merely a case of its bipartite solver but a
+much cheaper *regime* of it — `a=1` takes the state count from `O(n^4)` to
+`O(n^2)` and total cost from `~n^7` to `~n^4`. Recommended handling: the
+`K(a,b)` stencil lands in `families/graphs/star/` specialized to `a=1` when star
+is activated. **Tradeoff:** if a balanced-bipartite family is ever activated,
+that one file moves up into shared solvers — a small move, and obvious when it
+arrives.
+
+**Reference values — recommend family-local data, shared reader, one schema**
+(§7). **Tradeoff:** JSON is bulkier and slower to load than a pickle; at the
+sizes the cap permits neither matters, and text is diffable, reviewable in a PR,
+and readable without our code.
+
+**Binary artifacts** — §8.
+
+**Results naming** — the proposal in §7, pending the user's decision.

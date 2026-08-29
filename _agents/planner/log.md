@@ -98,3 +98,98 @@ distributable package, so a generic name costs nothing.
 4. `open_boundary`/`periodic_boundary` are a second naming of `path`/`cycle` —
    the §6.2 alias hazard, inside our own taxonomy.
 5. The five-file family template needs a sixth entry, `reference/`.
+
+---
+
+## 2026-08-29 — Task P1 re-scope
+
+Manager relayed a user re-scope: `PATTERN.md` is a **procedural playbook** —
+tips for how agents complete tasks, per convergence notion — not a structure
+document. Old §3–§10 and §12 moved to a new `CONVENTIONS.md`; old §13 moved by
+the user to `_agents/correctness-auditor/notes.md`; old §11 is the seed of the
+new document.
+
+### Correction accepted
+My old §13.4 claimed brickwork open/periodic *are* the path/cycle graph
+families. Wrong: the graph families draw gates **sequentially, i.i.d.**;
+brickwork applies **alternating disjoint layers**. Same connectivity, different
+ensemble. The grid survives — the layer-rule column was already doing the work
+— but "same graph, therefore same object" is the error, and it is now seeded in
+the auditor's notes as a worked example. Noting for my own future spawns: I
+reached for the tidier claim (three axes collapse to two *and* two folders are
+redundant) when only the first half was supported. The grid was load-bearing;
+the redundancy claim was decoration on top of it, and decoration is where I
+stopped checking.
+
+### Inputs read this pass
+`theory/convergence_notions.tex` (394 lines, §1–3 and §5 filled),
+`theory/convergence_reductions.tex` (§1 landed mid-session while I was writing;
+§2 still TODO), `families/perfect_matching/theory.tex` (317 lines, six-document
+collation), `theory/belkin_2designs_summary.md`,
+`theory/eight_notions_plan_summary.md`, `_agents/correctness-auditor/notes.md`,
+corrected `families/README.md`.
+
+### The acceptance criterion drove the whole rewrite
+"A subagent should be able to follow the pattern without reading the theory
+documents." That inverts cite-don't-restate, so §1 of the new `PATTERN.md` is a
+facts sheet that states rather than cites. Everything in it is load-bearing for
+a step below it; I dropped several genuinely interesting facts (the `k>=3`
+adaptive gap, the Dalzell erratum, the cross-sector magnitude disagreement)
+because no step in the weak-relative-error playbook consumes them. A facts
+sheet that includes everything interesting stops being usable, which is the
+same failure mode as a summary that accumulates narrative.
+
+### Where I departed from the user's sketch, and why
+Five substantive changes, all flagged upward:
+
+1. **Phase 2.1 measures the dominant label; it does not guess it.** The argmax
+   table is nearly free (one extra `O(2^n)` reduction on a step already costing
+   `O(|E| 2^n)`). The guess shrinks to the *form in n*.
+2. **Parity split moves to Phase 1**, before any label search. Odd-Hamming-weight
+   labels are orthogonal to the dominant eigenspace and decay strictly faster;
+   searching without splitting finds an artifact.
+3. **Slope before amplitude** (2.5 before 2.6, reversing the sketch's 4-then-5).
+   Slope and amplitude errors are different diagnoses; the slope is cheaper
+   both to obtain and to check. The calibration case is decisive: both slopes
+   right to <1% while one amplitude needed a fitted constant of 20.1. Fitting
+   first would have hidden a correct slope inside a wrong amplitude.
+4. **Every check step gets a failure branch.** The sketch has checks but no
+   "what it means when it fails" — which is precisely where ablation belongs.
+   Ablation is therefore not a separate stage in the new document; it is the
+   failure branch of every check.
+5. **Phase 0 gate against the exact oracle** did not exist in the sketch. Added
+   because a kernel bug corrupts all nine notions *correlatedly*, so no later
+   cross-check catches it.
+
+Plus one outright bug in the sketch: step 4's "exact eigenvalue from Lanczos"
+collides with the recorded trap that the moment operator is **not symmetric** in
+the permutation basis. Lanczos assumes symmetry. The "or whatever" in the
+sketch is where the bug hides.
+
+### Dead ends this pass
+- Tried organising the playbook by *phase* with the notions as variants inside
+  each phase. Abandoned: the notions diverge at different phases (relative vs
+  additive diverge at the readout; the gap diverges by having no Phase 2 at
+  all), so a shared spine with per-notion deltas would have put the deltas in
+  four different places. One notion written straight through, plus a coverage
+  table naming where each other notion departs, is both shorter and honest.
+- Considered inlining the assumption-coverage table (A1/A1''/A2/A3/A5 per
+  family). Dropped from the facts sheet — no weak-relative-error step consumes
+  it — but kept the single actionable consequence (brickwork's PSD holds at
+  **odd depth only**) as a pointer in §8. That one *will* bite someone.
+
+### Least sure about
+- Whether §1's facts sheet is genuinely sufficient for a cold subagent. I
+  believe it is for weak relative error. The honest test is the first
+  Implementer who works a cell from it without opening `theory/`; if they open
+  it anyway, note *which* fact sent them there — that is the gap.
+- The residual-flat-vs-growing criterion (§7 rule 5) is mine, generalised from
+  two data points in one family (same-sign shrinking like `N^{-1/2}`, mixed flat
+  from `n ~ 2000`). It is a good heuristic and I have stated it as one, but it
+  is not established.
+- `families/README.md` still says "`open_boundary` *is* path connectivity"
+  inside the grid section while the alias table two sections below now says
+  "**not the same family**". Both are defensible read carefully — the first is
+  about connectivity, the second about family identity — but it is the exact
+  sentence shape the auditor is now told to watch for. Flagged upward; not mine
+  to edit.

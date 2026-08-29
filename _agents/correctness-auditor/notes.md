@@ -60,6 +60,22 @@ found wrong by the user** — which is the point of this file existing.
 
 ---
 
+## Incident: the corrected sentence outlived its correction
+
+Worth knowing, because it is a process failure rather than a physics one.
+
+When the user corrected item 4 above, the Manager edited `families/README.md`
+to match — but the edit silently failed to apply, and the superseded wording
+stayed live for two commits *while the corrected wording sat two sections below
+it in the same file*. It was caught by the Planner re-reading the file, not by
+the Manager who made the edit.
+
+Two things to carry from it:
+- **A file can contradict itself across sections and read fine locally.** Both
+  sentences were defensible in isolation; only together were they wrong.
+- **An edit that reports success is not a verified edit.** Check the resulting
+  text, not the exit status.
+
 ## Standing checklist beyond generic code review
 
 Per the layout doc, physics code needs more than logic review: known limiting

@@ -29,9 +29,9 @@ deliberate decision, not a side effect of finding one in a source repo.
 
 ## The grid behind the tree
 
-The folder tree flattens **two** axes — connectivity and layer rule. (Boundary
-condition is not a third: `open_boundary` *is* path connectivity and
-`periodic_boundary` *is* cycle connectivity.) The seven leaves are seven filled
+The folder tree flattens **two** axes — connectivity and layer rule. Boundary
+condition is not a third axis; it is a choice *within* connectivity, open
+selecting path and periodic selecting cycle. The seven leaves are seven filled
 cells of:
 
 | connectivity \ layer rule | edge-averaged | alternating disjoint | uniform random matching |
@@ -40,6 +40,16 @@ cells of:
 | cycle | `graphs/cycle` | `brickwork/periodic_boundary` | — |
 | complete | `graphs/complete` | — | `perfect_matching` |
 | star | `graphs/star` | — | — |
+
+**Sharing a row does not make two families the same.** `brickwork/open_boundary`
+and `graphs/path` sit on the same connectivity but are different ensembles: the
+graph families draw gates **sequentially and i.i.d.**, brickwork applies
+**alternating disjoint layers**. Morally very similar, genuinely distinct. The
+layer-rule column is what separates them and it is doing real work.
+
+Read the grid as: same row means same graph, same cell means same family.
+Nothing weaker than a shared cell licenses reusing one family's code for
+another.
 
 No folder tree can carry two axes — a tree has one nesting order — so the grid
 has to be a table whatever the folders look like. With it written down,

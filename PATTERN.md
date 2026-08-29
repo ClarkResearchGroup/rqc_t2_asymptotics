@@ -1,420 +1,542 @@
-# PATTERN — shared vs. family-specific structure
+# PATTERN — how to work a (family, notion) cell
 
-*Living document. Short and current. The design the shared layer is built to,
-and the order in which a family's work is done. Working notes are in
-`_agents/planner/log.md`; per-file import verdicts are in `SOURCE_INVENTORY.md`
-§5 and are not repeated here.*
+*Living document. A procedural playbook: the order to run numerical
+experiments in, the order to introduce approximations in, and how to tell at
+each step whether it worked. Layout, naming and data formats are in
+`CONVENTIONS.md`.*
 
-Status: first pass, written before any code exists. Four items are recommendations
-routed to the user, marked **[user]**; everything else is the working default.
+**This document is written to be self-sufficient.** Where a step depends on a
+theoretical fact, the fact is stated here rather than cited. You should be able
+to work a cell end to end without opening anything in `theory/`. That inverts
+this repo's usual cite-don't-restate rule, deliberately and only here — the
+reading has been done for you. Citations are given for going *deeper*, never
+for facts you need to proceed.
+
+Status: **weak relative error is written in full.** The coverage table below
+says which notions are not yet covered and what blocks each. A named gap is
+fine; a papered-over one is not.
 
 ---
 
-## 1. The thesis
+## 0. Facts you need before you start
 
-Every convergence notion in this project is a readout on **one object**: the
-label kernel `K^(p,q)(b,a)`, row-stochastic on `2^n` labels, in two sectors
-(`same`, `mixed`). Upstream's `tools/sector_kernels.py` already computes it with
-signature `(edges, q, sector)` and no ensemble anywhere inside it.
+### 0.1 There is one object, and every notion is a readout on it
 
-So the shared layer is: **build the kernel, read notions off it, and provide the
-machinery each approximation needs.** A family supplies its layer structure, its
-symmetry reductions, and one function.
+The **label kernel**
 
-## 2. The asymmetry the design is built on
+```
+K(b, a)  =  Tr[ Pi_a Phi(Pi_b) ] / Tr Pi_b
+```
 
-The two approximation techniques are **not** two instances of one thing, and the
-shared layer must not present them as such.
+is a row-stochastic `2^n x 2^n` Markov kernel on **labels** — bit strings
+`a in {0,1}^n`. Labels are bit strings because at `t = 2` the per-site
+commutant is 2-dimensional, spanned by identity and swap (Schur–Weyl).
+
+Write `R_b = K^T(b, .)` for a row at depth `T`, and `pi_b = K_Haar(b, .)` for
+its Haar reference row.
+
+Two **sectors** at `k = 2`:
+
+- **same-sign** `(2,0)`: `Pi_0 = (I+S)/2`, `Pi_1 = (I-S)/2` per site.
+- **mixed** `(1,1)`: `Pi_1 = |Om><Om|` (rank one), `Pi_0 = I - Pi_1`.
+
+**Weak** means the same-sign sector alone. **Strong** means the worse of the
+two. Weak notions are blind to the mixed sector.
+
+Two consequences that shape everything below:
+
+- **The stationary measures are not symmetric between sectors.** Mixed has one:
+  `pi(a) ~ (q^2-1)^#{i : a_i = 0}`, independent of `b`. Same-sign has **two** —
+  one per parity class of `|b|`. Reaching for "the" stationary measure is a
+  recurring source of error.
+- **A bug in `K` is a bug in all nine notions at once, and in a correlated
+  way.** So cross-checking one notion against another certifies almost nothing.
+  The kernel must be gated against an *independent* construction — one that
+  shares none of the closed forms, the factorisation, or the Haar reference.
+
+### 0.2 Weak relative error, precisely
+
+```
+eps_r  =  max over b, a  | R_b(a) / pi_b(a)  -  1 |,     same-sign sector
+```
+
+**It collapses to the diagonal `a = b`.** In the same-sign sector this collapse
+always holds, so what you actually evaluate is
+
+```
+eps_r  =  max over b  | K^T(b,b) / pi_b(b)  -  1 |
+```
+
+(The collapse is licensed by PSD vectorization of the moment operator. It holds
+unconditionally in same-sign; in the **mixed** sector it can fail, and there is
+a known ensemble where the off-diagonal beats the diagonal by 5.7x. That is a
+strong-notion problem, not yours — but never carry the collapse across.)
+
+An equivalent form you will meet in the paper: with
+`rho_a = (x)_i |psi(a_i)><psi(a_i)|`, `|psi(0)> = |00>`,
+`|psi(1)> = (|01> - |10>)/sqrt2`,
+
+```
+M  =  max_a  Tr[rho_a Phi_eps(rho_a)] / Tr[rho_a Phi_Haar(rho_a)]  -  1
+```
+
+**Parity, and why it comes first.** For labels of **odd** Hamming weight,
+`vec(rho_a)` is orthogonal to the dominant eigenspace, so odd labels decay
+strictly faster. The diagonal-dominance argument is applied within each parity
+class and only then combined: `eps = max(eps_even, eps_odd)`. **Split parity
+before you go looking for a dominant label**, or you will find an "odd dominant
+label" that is an artifact of not having split.
+
+### 0.3 The dominant-eigenvector approximation, general form
+
+With `lambda_i` the eigenvalues of `vec(Phi)` and `P_i` the eigenspace
+projectors,
+
+```
+M  =  max_a  sum_{i>0}  ( ||P_i vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2 )  lambda_i^s
+```
+
+At large depth only `lambda_1` survives:
+
+```
+log M  ~  s log lambda_1  +  max_a log( ||P_1 vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2 )
+```
+
+**The amplitude is a projection-norm ratio onto the dominant eigenspace** — not
+a free constant, and not the eigenvector by itself.
+
+**Why the amplitude is worth the trouble** (this is the project's entire
+premise, so it is worth being able to state): using only the spectral gap
+amounts to assuming the optimal experiment lies *entirely* in the dominant
+eigenspace, which straightens the "elbow" — the rapid early drop — out of the
+error curve. Empirically those drops are large and fast, meaning most of the
+dominant irrep's norm sits in eigenspaces with eigenvalues far below
+`lambda_1`. Sharper still: converting a gap to a TVD costs `sqrt(1/pi_min)`,
+which is `~2^n`, so a constant spectral gap only certifies `T = O(n)`. **The
+`O(log n)` truth lives in the amplitude, not the gap.**
+
+### 0.4 The two approximations are not symmetric — treat them differently
 
 | | dominant-eigenvector | dominant-label |
 |---|---|---|
 | what it is | a method | a per-family theorem |
-| shared part | the whole pipeline: mean map -> Koenigs/Schröder linearizer -> amplitude -> readout | only the *shape* of the argument |
-| family part | **exactly one object: the mean map** | the claim, its proof, its verified range, its exceptions |
-| upstream state | one file (`strong_pcg/koenigs.py`), method and PCG map fused with no seam | reimplemented per route in at least five places, proved separately where proved at all |
-| known failures | — | PCG same-sign has a documented `n=4` exception; `derivation.md` A6 is **false at large depth**; complete-graph collapse verified only to `N<=24`, two proof routes both incomplete |
+| shared | the whole pipeline: mean map -> Koenigs/Schröder linearizer -> amplitude -> readout | only the *shape* of the argument |
+| family | **exactly one object: the mean map** | the claim, its proof, its verified range, its exceptions |
+| known failures | — | changes identity at a crossover; false at large depth for at least one family; verified only to `N <= 24` for another |
 
-**Rule.** The shared layer provides machinery to *state and check* a
-dominant-label claim — full argmax tables, certified handover depth, recorded
-verified range and exceptions. It never provides the claim. No shared code path
-takes a label shortcut by default; a family opts in with a claim, and the call
-**refuses** outside that claim's verified range rather than extrapolating.
+**The operational consequence.** Shared code may compute argmax tables,
+handover depths and claim records — the machinery to *state and check* a
+dominant-label claim. It never supplies the claim. No shared route takes a
+label shortcut by default; a family opts in with a claim, and the call
+**refuses outside that claim's verified range** rather than extrapolating.
 
-## 3. The shared/family boundary
+### 0.5 Five conventions that silently produce wrong numbers
 
-**Shared** — one implementation, never duplicated per family:
+None of these is conditional on any assumption. Every one has produced a wrong
+number in the source work.
 
-- the label kernel and its sector structure, its Haar reference rows, its
-  stationary measures, and its assert-style sanity oracles
-- the nine notion functionals (§9)
-- general solvers over `2^n` (histories, dense `eigh`, ARPACK with a certified
-  bracket)
-- family-independent numerics: log-domain GEMM, blocked float32-safe reductions,
-  the boundary-stable `delta`-recursion near a repelling fixed point
-- the Koenigs toolkit, parameterized by a mean map
-- dominant-label *machinery* (argmax tables, handover depth, claim records)
-- the correctness harness, the run budget/checkpoint tooling, the cache
-- reference values that are deliberately family-independent (§10)
+1. **Direction.** Rows carry probability; columns do not. The transfer acts on
+   the right of a row vector: `R_{t+1} = R_t K`. A transposed applier
+   propagates columns, which are *not* probability vectors. Every **diagonal**
+   readout is blind to the difference — `diag(M^t) = diag((M^T)^t)` — so it
+   first appears the moment you keep a whole row. A TVD taken against the wrong
+   one is not inaccurate, it is meaningless. Name any applier for the direction
+   it carries.
 
-**Family-specific** — redone per family, in `families/<f>/`:
+2. **Support — this one is a weak-relative-error trap specifically.** Form
+   ratios only where `pi_b(a) > 0`, and test that with a **relative
+   tolerance**, never a bare `> 0`. A reference row computed from traces places
+   its exact zeros at `+/-1e-17`; a bare `> 0` admits them and the ratio is
+   noise. Upstream this produced a spurious `eps_r = 1.078` on an ensemble
+   whose true value is exactly `0`. Closed-form references have exact zeros and
+   are safe; computed ones are not.
 
-- the layer structure: what one depth step is, as edge sets
-- symmetry-exploiting code to reach larger `n`
-- the mean map for the dominant-eigenvector route
-- the dominant-label claim, with its proof status and verified range
-- the asymptotic functional-form guess and any fitted constants
-- that family's theory/assumptions/algebra doc, and its reference values
+3. **Class multiplicities.** Any lumped or symmetry-reduced route reports
+   numbers wrong by the class multiplicities if you forget them — **and wrong
+   plausibly.** This is the most dangerous item on the list, because
+   symmetry reduction is exactly what Phase 1.3 does to reach large `n`. A
+   reduced-route number that merely looks reasonable has not been checked.
 
-**The two tests to apply at the boundary.**
-1. *Does it enumerate families internally?* If yes it is misplaced — a family
-   registry is data, not a branch inside a solver (`SOURCE_INVENTORY.md` §6.9).
-2. *Would a second family re-implement it?* If yes it is shared, even when it
-   currently sits inside the most family-bound file we have. The log-domain GEMM
-   is the standing example.
+4. **The moment operator is not symmetric in the permutation basis**, even
+   though it comes from a Hermitian operator, because that basis is
+   non-orthogonal. **So do not reach for Lanczos or a symmetric eigensolver on
+   it.** Work in the orthogonal Hadamard/domain-wall basis, or use a
+   general non-symmetric solver. This is a recorded trap and it has bitten
+   before.
 
-## 4. Shared code layout
+5. **The mixed sector's all-ones row is not a row of the support measure.** The
+   all-ones label is the identity Pauli, which the global twirl fixes, so its
+   Haar reference is `delta_b`. A closed form returning the support measure
+   there is wrong by exactly `1.0`. Not a weak-notion problem, but you will
+   meet it the moment you go strong.
 
-Package name is `shared/` — chosen because `SOURCE_INVENTORY.md` §5 already
-uses it, so the Archivist's destination map is correct without rewriting.
+### 0.6 Normalization — settle it before you believe any slope
 
-```
-shared/
-  kernels.py     label kernel, sectors, Haar rows, stationary measures, assert-oracles
-  notions.py     the nine notion functionals (§9), as pure readouts on K
-  solvers.py     general routes over 2^n: histories, dense eigh, ARPACK + certified bracket
-  numerics.py    log-domain GEMM, blocked reductions, boundary-stable delta-recursion
-  koenigs.py     dominant-eigenvector machinery, parameterized by a mean map
-  labels.py      dominant-label machinery: argmax tables, handover depth, LabelClaim
-  budget.py      cost estimate, heartbeat, checkpoint/resume, cheapest-first ordering
-  registry.py    family name -> layer generator. Data, populated by families.
-  store.py       cache and reference-value IO, explicit keys
-  reference/     family-independent reference values (JSON)
-tests/
-  conftest.py    fixtures, tolerances, family fixtures, slow marker
-```
+At least three different exponent conventions are in play across the source
+material, and conflating them changes a slope by a factor of order `n`:
 
-**When each appears.** This is a destination map, not a build order. Create a
-module when something needs it, not before.
+- the paper uses `lambda_i^s` with **`s` = circuit size, i.e. gate count**;
+- the family asymptotics use `D(T) = A lambda_*^{2T}` with **`T` = layers**;
+- and one layer of a perfect-matching-style family is `n/2` gates.
 
-| needed before the first PCG number | needed for the first approximation | needed for the second family |
-|---|---|---|
-| `kernels`, `notions`, `solvers`, `numerics`, `tests/conftest` | `labels`, `koenigs`, `budget`, `store` | `registry` |
-
-`numerics.py` is in the first column despite looking like an optimization: the
-log-domain GEMM must be extracted **on the way in**, or it lands in
-`families/perfect_matching/` and every later family re-implements it.
-
-**Dependency direction is one-way**: entry points -> solvers -> numerics/utilities.
-A solver importing from its caller is a defect, not a shortcut.
-
-**Where upstream work lands.** `SOURCE_INVENTORY.md` §5 assigns every source
-file to a destination category; this table binds those categories to modules, so
-the two documents compose without either repeating the other.
-
-| §5 destination category | module here |
-|---|---|
-| `shared/` — kernel core | `kernels.py` |
-| `shared/` — notions | `notions.py` |
-| `shared/` — solvers | `solvers.py` |
-| `shared/` — numerics | `numerics.py` |
-| `shared/` — asymptotics | `koenigs.py` (method only; the mean map goes family-side) |
-| `shared/` — symmetry | `kernels.py` if it is kernel structure, else the family |
-| `shared/` — test harness | `tests/` + `shared/reference/` |
-| `shared/` — profiling | `budget.py`; the prose goes to `OPTIMIZATIONS.md` |
-| `shared/` — infrastructure | `store.py`, `registry.py` |
-| `theory/` | unchanged — see `theory/README.md` |
-| `families/perfect_matching/` | unchanged — see `families/README.md` |
-
-§5's dominant-label machinery (`argmax_table`, `crossing_depths`) is the one
-piece with no §5 category of its own; it lands in `labels.py`, per §2.
-
-**Three imports need surgery on the way in**, per `SOURCE_INVENTORY.md` §5:
-the log-domain GEMM (extract upward out of `fast_architectures.py`), the notion
-functionals (separate from the hard-coded family menu), and `koenigs.py` (split
-method from PCG mean map — the seam does not currently exist anywhere).
-
-## 5. What a family supplies
-
-A family folder's Python exposes this and nothing structural beyond it:
-
-| name | type | required |
-|---|---|---|
-| `layers(n, **kw)` | sequence of edge lists; one depth step | yes |
-| `mean_map(v, q)` | scalar map on the label density | for the eigenvector route |
-| `label_claim(sector)` | `LabelClaim` (below) | for the label route |
-| `routes()` | named exact/reduced routes with their validity ranges | yes |
-| `reference/*.json` | that family's reference values | yes |
-
-A `LabelClaim` carries: sector, the claimed dominant label, the certified
-handover depth, the verified range in `(n, T)`, the list of known exceptions,
-and a proof status tag. **The exceptions list is not optional.** PCG same-sign's
-`n=4` and A6's large-depth failure are the reason this field exists.
-
-`routes()` exists so the harness can ask the question upstream can only answer
-by inspection: *which route produced this number*. We answer it by construction
-— the route name is a field on every recorded value.
-
-## 6. Testing and benchmark harness
-
-Greenfield, not a port: upstream has tests but no harness (its `conftest.py` is
-four lines of path munging, and every test file re-derives its own constants).
-
-Three tiers, all gated downward:
-
-1. **Exact oracle, small `n`.** All nine notions from the definitions, by two
-   independent routes. Nothing is trusted that is not gated against this.
-2. **Cross-route agreement.** The three-way discipline — closed form vs. brute
-   force vs. production route — asserted on the *overlap* of the routes'
-   declared validity ranges. Generalize the shape, not the contents.
-3. **Negative tests.** The deliberately non-family counterexample ensemble that
-   shows which identities are general and which are not; plus every refuted
-   claim pinned as a test **in the refuted direction**. A suite containing only
-   passes does not show where the assumptions bind.
-
-`conftest.py` carries from the first test: `q` and tolerance fixtures in one
-place, family fixtures off the registry, seeded RNG, cache isolation, and a
-`slow` marker. Slow paths are gated by markers, never by ad-hoc env vars.
-
-**Assert-oracles are part of the physics, not the tests.** `kernels.py` ships
-`assert_conjugation_invariance` / `assert_sectors_complete` /
-`assert_inter_layer_local_invariance` / `assert_reversible` as callable checks,
-because they are what licenses the sector loop being a genuine supremum. The
-time-reversal-symmetry standing fact (brief §4) enters here as a **checked
-precondition**, never as an assumption baked into a kernel construction — see
-§13.1.
-
-**Validity is a code state.** A route outside its declared range raises. A
-deprecation is a guard that raises, not a docstring.
-
-## 7. The 120s cap as architecture
-
-The cap shapes the shared layer; it is not something the shared layer works
-around.
-
-- **Every sweep is a checkpointed loop over instances ordered cheapest-first**,
-  never a monolith. A 120s window always yields some usable rows; the next
-  window resumes. Chaining short scripts is allowed; needing hours is not.
-- **Estimate before running.** `budget.py` gives every long entry point a cost
-  estimate and a dry-run mode, so a job that will not fit is known before it
-  starts rather than after 120s.
-- **Heartbeat and incremental write.** Partial results are on disk before the
-  process ends, however it ends.
-- **`cost_seconds` is a recorded field** on reference values (§9), so "can we
-  regenerate this?" is answerable from the data.
-- One inherited result breaks the cap and must never be re-run here: the tester
-  SDP certifying adaptive = parallel at `k=2` (~9 min, needs `cvxpy`). It is
-  recorded as an imported external certification, `regenerate: false`.
-
-## 8. Naming conventions
-
-**Notions.** Use *five base notions, four of them with weak and strong versions*
-— nine identifiers. Do not inherit "eight" as a count or a title; the source's
-own table has nine rows under an eight-notion heading.
+The readout also differs by notion, and this changes the functional form rather
+than a constant:
 
 ```
-anticoncentration
-spectral_gap_weak    spectral_gap_strong
-relative_weak        relative_strong
-additive_weak        additive_strong
-measurable_weak      measurable_strong
+relative:            eps_r(t) = e^D - 1        (exponentiates; ~ D for small D)
+additive/measurable: Err(t)   = erf( sqrt(D/2) / 2 )   (error-functions)
+                     same D(t) = A lambda_*^{2t} in both
 ```
 
-**Sectors.** `same` and `mixed`. Upstream's names, kept — they are already
-ensemble-agnostic.
-
-**Families.** Canonical names and the alias table live in `families/README.md`.
-Translate on import; never propagate a source-repo name.
-
-**Modules.** A shared prefix must mean a shared concept. Upstream's
-`sector_t2` / `sector_kernels` name two unrelated things (an automorphism-group
-quotient, and the `(p,q)` representation sectors) — rename on import. Never name
-a folder for its provenance or for the agent that produced it.
-
-## 9. Data formats
-
-**Text first. Every produced number is readable without code.**
-
-JSON for records, CSV for series a plot consumes. One reference file per family
-at `families/<f>/reference/*.json`; family-independent ones at
-`shared/reference/*.json`. Same schema in both places.
-
-Every record carries, without exception:
-
-| field | why it earns its place |
-|---|---|
-| `family`, `sector`, `notion`, `n`, `q`, `T` | identifies the instance |
-| `value` | the number |
-| `route` | *which route produced this* — answered by construction, not inspection |
-| `generated_by`, `code_version` | a stale value is detectable and reproducible |
-| `status` | `[V]` verified numerically / `[D]` derived / `[I]` imported / `[R]` reconstruction |
-| `tolerance` | the harness needs one, and it belongs with the value, not in a test file |
-| `cost_seconds` | makes the 120s cap visible in the data (§7) |
-
-**Cache keys are explicit**: `(function name, declared integer version, the
-argument tuple)`. Never a source hash, never a file location. If a function
-cannot be moved without invalidating results, the design is wrong. Nothing reads
-the cache to *establish* a result — only to skip work.
-
-**Nothing in the repo reads from a scratchpad path**, and nothing `exec`s a
-source file to import it.
-
-**Results.** `families/<f>/results/`, created with the first result. Proposed
-naming `<family>__<notion>__<sector>.<ext>`, with the plot's data series
-alongside it as JSON — the plot is a view, the series is the artifact. This
-feeds the user's open decision on results naming; it is a proposal, not a
-ruling.
-
-## 10. Binary artifact policy **[user]**
-
-**Recommended: track no binaries. Track text.**
-
-| tracked | ignored |
-|---|---|
-| source, docs, reference JSON/CSV, plot scripts, plot data series | `.npy` `.npz` `.pkl`, `.cache/`, rendered `.png`/`.pdf` |
-
-Rationale, not inheritance. Upstream tracks 52 MB / 804 files deliberately —
-but **47 MB of it is one store** (`data/graph_connections/`) for an
-architecture-search/percolation activity that is not in our scope, and 775 of
-the 804 files are `.npy`. Two further reasons to diverge: some of their tracked
-stores predate their current solvers and may not be reproducible, which makes
-them evidence rather than data — and one of their tests gates against exactly
-such a pickle, so an unreproducible binary silently became an oracle. Our 120s
-cap also means nothing we produce *should* be expensive enough to need binary
-preservation; if something is, that is a signal, not a storage problem.
-
-**Escape hatch, deliberately narrow.** A value too expensive to regenerate gets
-promoted to a reference JSON record (§9), not tracked as a binary. If an array
-genuinely must be kept in binary, it sits under `reference/` with a companion
-`.json` carrying the same provenance fields, and needs the user's explicit
-sign-off. The default is no.
-
-## 11. The order of experiments and approximations
-
-The written pattern brief §6 asks for. Applies to every family.
-
-| stage | what | approximation introduced |
-|---|---|---|
-| 0 | Exact, tiny. Full `2^n`, both sectors, all nine notions from the definitions, `n` small. Gate against the shared oracle. | none |
-| 1 | Exact, symmetry-reduced. The family's own reduction to reach larger `n`. Gate against stage 0 on the overlap. | none |
-| 2 | Dominant-label. Full argmax table, handover depth, verified range, exceptions. Reduced-label routes unlock only inside that range. | first |
-| 3 | Dominant-eigenvector. Supply the mean map; take linearizer, `lambda_*`, amplitude, readout. Check *structure* — the slope `dT/d ln n` — before fitting anything. | second |
-| 4 | Ablation. Turn off one approximation step at a time against stage 1/2 to find which step costs the accuracy. | none — it removes them |
-| 5 | Fit only what survives ablation. Every fitted constant declared with the range it was fitted over. | — |
-| 6 | The deliverable: semi-empirical formula converging to the exact calculation as `n` grows (brief §1). | — |
-
-Five rules across the stages:
-
-1. **Never introduce two approximations in one step.** If accuracy degrades you
-   must be able to name which one.
-2. **Every stage is gated against the previous stage on the overlap**, and the
-   overlap must be non-empty before proceeding.
-3. **Stage 2 before stage 3.** The argmax table is nearly free from stage 1 —
-   the whole row is already computed, and keeping it costs one extra `O(2^n)`
-   reduction on a step that already costs `O(|E| 2^n)`. Doing it first also
-   means the eigenvector work runs on the *right* label.
-4. **Ablate before fitting.** A free constant introduced before stage 4 absorbs
-   the diagnosis and you learn nothing.
-5. **Each stage's cheapest instance must fit in 120s.** If it does not, that is
-   a speed problem for that stage — not a reason to skip to the next.
-
-## 12. Anti-patterns this structure exists to avoid
-
-The checklist is `SOURCE_INVENTORY.md` §6, and it is the thing to hold a design
-review against. The four with the most direct bearing here:
-
-- **The cache must never dictate file placement** (§6.1) — addressed by §9's
-  explicit keys.
-- **Split a module that does three jobs on the way in** (§6.5) — their file
-  boundaries are evidence about the physics, not a template.
-- **Duplicate physics deliberately and say so; never duplicate infrastructure**
-  (§6.3). Two independent implementations of a notion is a real cross-check;
-  two copies of a utility is drift.
-- **A result is not finished until it reaches the document that claims to
-  summarize the state of knowledge** (§6.7) — which is this repo's `_agents/` ->
-  living-document promotion rule, and upstream is the cautionary case for it.
-
-## 13. Review concerns — moved
-
-The planner's "where the brief or taxonomy is wrong" list now lives in
-`_agents/correctness-auditor/notes.md`, where Adam Auditor reads it on spawn.
-Those are claims to check, not instructions for doing a task, so they don't
-belong here.
-
-## 14. Recommendations routed to the user **[user]**
-
-Recommendations only. The taxonomy is the user's call and the architecture list
-is closed.
-
-### Q1 — Star vs. bipartite: **star stays a leaf; `bipartite` does not become a family.**
-
-A family here is *a thing we can draw one convergence curve for*. Brief §1's
-deliverable is a curve against system size, and `K(a,b)` has no canonical
-one-parameter size scaling — `a/b` is a free axis. The star fixes `a=1` and does
-have one. So complete bipartite is a **solver generality, not a family**.
-
-Reinforcing, from reading the upstream code: the star is not merely "a case of"
-the bipartite solver, it is a much cheaper *regime* of it — `a=1` collapses the
-state count from `O(n^4)` to `O(n^2)` and the whole cost from `~n^7` to `~n^4`.
-Carrying the generality is not free.
-
-Recommended handling: the `K(a,b)` stencil lands in `families/graphs/star/`
-specialized to `a=1` when star is activated, and `families/README.md`'s alias
-table gains a line recording that upstream implements the star as the degenerate
-`K(1,n-1)`. **Tradeoff:** if a balanced-bipartite family is ever activated, that
-one file has to move up into shared solvers. Cost of the move is small and the
-need for it is obvious when it arrives — which is the right shape of bet under
-"lightest thing that works".
-
-### Q2 — Three axes at one level: **accept the flattening, document the grid.**
-
-There are two axes, not three — boundary condition dissolves into connectivity
-(§13.4). The seven leaves are seven filled cells of a **connectivity x layer
-rule** grid:
-
-| connectivity \ layer rule | edge-averaged single gate | alternating disjoint layers | uniform random matching |
-|---|---|---|---|
-| path (open chain) | `graphs/path` | `brickwork/open_boundary` | — |
-| cycle (periodic chain) | `graphs/cycle` | `brickwork/periodic_boundary` | — |
-| complete | `graphs/complete` | — | `perfect_matching` |
-| star | `graphs/star` | — | — |
-
-Any tree with one root has one nesting order, so *no* restructuring can carry
-two axes — the grid has to be a table whatever the folders look like. Once the
-table exists, "is X a sibling of Y?" is answered mechanically (distinct cells
-are siblings) and folder paths become mere addresses. It also corroborates the
-user's settled ruling: `perfect_matching` and `graphs/complete` share
-connectivity and differ in layer rule, which is exactly why they are siblings.
-
-The payoff is not tidiness. The grid **is the registry schema** (§4): a family
-is specified to shared code by its coordinates, which is the fix for upstream's
-hard-coded family menu inside a solver.
-
-**Tradeoff:** restructuring instead would churn every path citation in
-`SOURCE_INVENTORY.md` §5, the family READMEs and `_agents/TASKS.md`, and still
-lose an axis. Recommend the table goes into `families/README.md` and the folder
-tree stays as it is.
-
-### Q3 — Reference values: **family-local data, shared reader, one JSON schema.**
-
-Location: `families/<f>/reference/*.json`, discovered by the shared harness at a
-fixed relative path. Family-independent values (the counterexample ensemble,
-Haar references, the inherited SDP certification) at `shared/reference/*.json`
-under the identical schema.
-
-Format and required fields are §9. The four fields that make this worth doing
-rather than hard-coding numbers in test files: `route` (answers "where did this
-number come from" by construction), `code_version` + `generated_by` (a stale
-value is detectable and reproducible), `status` (epistemic state legible at a
-glance), and `cost_seconds` (whether regenerating fits the cap).
-
-**Tradeoff:** JSON is bulkier than a pickle and slower to load. At the sizes the
-120s cap permits, neither matters — and text is diffable, reviewable in a PR,
-and readable in ten years without our code. If a value ever gets large enough
-for that tradeoff to bite, §10's escape hatch covers it.
-
-### Q4 — Binary artifacts: **track no binaries** — §10, with the rationale there.
+**The 30-second self-check.** Take your exact curve at the largest `n` you
+have. Over the depths where `eps_r` runs between about `1e-3` and `1e-1`, fit
+`ln eps_r` against `T`. Because `eps_r ~ D = A lambda_*^{2T}` there, the slope
+should be `2 ln lambda_*` per layer. If your measured slope is a *clean
+multiple* of what you predict — `2x`, `n/2 x`, `n x` — that is a convention
+mismatch, not physics. **Fix the convention. Never absorb it into a fitted
+constant.**
 
 ---
 
-*Re-run this document once the Archivist's port lands (brief §7): the shared
-layout above is asserted against a survey, not against ported code.*
+## Phase 0 — before any family work
+
+**Do:** confirm the shared route reproduces the small-`n` exact oracle, on this
+family, in the sector you are working, for all nine notions.
+
+**Done when:** the generic route and the definitions-only oracle agree to
+tolerance at small `n`, and the kernel's assert-oracles pass.
+
+**If it fails:** stop. Everything downstream inherits the error, and per §0.1 a
+kernel bug corrupts all nine notions in a correlated way, so nothing later will
+catch it. This is a shared-layer bug, not a family bug.
+
+*(No code paths yet — placeholders until `shared/` exists. The oracle and the
+non-family counterexample generator both exist upstream and are inbound; see
+`SOURCE_INVENTORY.md` §5.)*
+
+---
+
+## Phase 1 — get exact data far enough out
+
+The goal of this phase is **not** an approximation. It is a trustworthy exact
+curve that reaches far enough in `n` for asymptotic behaviour to be visible.
+No approximation is introduced anywhere in Phase 1.
+
+### 1.1 Run the generic route; find how far it reaches
+
+**Do:** run the general `2^n` route for this family across `n`, recording
+depth-to-reach-`eps` for `eps` in `{1e-1, 1e-2, 1e-3}`. Order instances
+cheapest-first and checkpoint, so a 120s window always yields rows.
+
+**Done when:** you know the largest `n` reachable inside the cap, and have the
+curve up to it. For orientation, the full `2^n` route reaches around `n ~ 12`
+(it exists to be obviously correct, not fast); a lumped pair-chain route
+reaches `n ~ 40`; a specialised `O(n)`-state chain reaches `n` in the
+thousands.
+
+**Don't:** scan to large depth. At large `T` every notion is pure
+`lambda_*^T` and tells you nothing new — the informative depths sit near the
+crossing. Deep scans burn the budget for no information.
+
+### 1.2 Ask whether the asymptotic regime has appeared
+
+**Do:** plot depth-to-reach-`eps` against `ln n`, one curve per `eps`. Fit the
+slope `dT / d ln n` over the largest half-decade of `n` you have.
+
+**Done when: the slopes for the three `eps` values agree.** That agreement is
+the test — a common slope is what "asymptotic" means operationally, and its
+common value is the number your formula will later have to reproduce.
+
+For calibration, a family where this worked: measured slopes came out
+`0.543, 0.537, 0.534` for the three `eps` (converging on a predicted `0.5457`)
+in one sector, and `2.679, 2.669, 2.662` (predicted `2.6733`) in the other.
+**Both confirmed to better than 1%.** That is the standard of agreement to aim
+at, and note the drift is monotone in `eps` — a small systematic residual, not
+scatter.
+
+**If the three slopes disagree**, there are exactly two diagnoses and they are
+easy to tell apart:
+- *You are not asymptotic yet.* Go to 1.3 and reach larger `n`.
+- *You have a normalization error.* Run the 30-second self-check in §0.6
+  first — it is much cheaper than the symmetry work, and a convention mismatch
+  looks exactly like "not asymptotic yet".
+
+**Also ask, before assuming:** do we *expect* straight-line scaling for this
+family at all? The slope differs by sector by a factor of ~5 in the calibration
+family above, so "no straight line" may mean you are looking at the wrong
+sector, not that the family misbehaves.
+
+### 1.3 If you cannot reach far enough: exploit the family's symmetry
+
+**Do:** find the family's symmetry and reduce. Two reductions worth looking for
+first, because they are what carried the calibration family from `n ~ 12` to
+`n ~ 8192`:
+- **Exchangeability.** If the ensemble is invariant under site permutations,
+  the transfer operator commutes with `S_n` and block-diagonalises by
+  Schur–Weyl: label curves then depend only on Hamming weight, and each
+  isotypic block has its own small solve instead of one `2^n` eigensolve.
+- **Lumpability.** Look for a coarse statistic the chain is a function of. In
+  the calibration family the chain lumps to a pair of occupation numbers, and
+  then further at the extremal weights to an `O(n)`-state chain.
+
+**Done when:** the reduced route agrees with 1.1 on the **overlap**, and the
+overlap is non-empty. Agreement on an empty overlap is not agreement.
+
+**If it fails — check the class multiplicities first.** Per §0.5 item 3, a
+lumped route that drops multiplicities is wrong *plausibly*. Suspect this
+before suspecting the physics.
+
+**Escalate:** this is the step to ask for correctness and speed audits. It is
+the highest-risk step in Phase 1 — it is where family-specific cleverness
+enters, and the auditor is already carrying "plausibly wrong numbers from
+symmetry reduction" as a standing checklist item.
+
+---
+
+## Phase 2 — build the semi-empirical formula
+
+Approximations start here, **one at a time**, each checked against the Phase 1
+exact curve before the next is introduced.
+
+### 2.1 Measure the dominant label — do not guess it
+
+**Do:** compute the full argmax table: which label attains the max, as a
+function of `(n, T)`, per parity class, across your whole exact range.
+
+**This is nearly free and you should not skip it.** The existing routes keep
+one number per label and throw the rest of the row away; keeping the whole row
+costs one extra `O(2^n)` reduction per depth on a step that already costs
+`O(|E| 2^n)`.
+
+**Guess only the *form* of the answer in `n`** — never the identity of the
+label at a given `n`, which you can simply measure. This is the single largest
+change from the informal version of this playbook: the guess is smaller and
+starts from data.
+
+**Done when:** you have argmax as a function of `(n, T)` over the exact range,
+per parity class.
+
+**Expect it to change identity with depth.** In one worked case the optimal
+label at depth 0 is all-ones, with multiplicative error `~3^n` times the
+collisional error at `q = 2`; the all-zeros collision label takes over only for
+`n >= 7` and at least 2 gates per site, and below that the source reports no
+general pattern at all. In another, the worst row is `h = n` (exactly tied with
+`h = 0`) for every even `n >= 6` — **but `n = 4` is a documented exception where
+`h = 2` wins by 34%.**
+
+### 2.2 Record the claim as an interval, with both ends
+
+**Do:** write down the dominant-label claim: sector, the claimed label, the
+handover depth past which it dominates, the verified range in `(n, T)`, the
+**exceptions**, and a status tag.
+
+**A dominant-label claim can fail at both ends, and usually does.** Early:
+crossover and small-`n` anarchy (§2.1). Late: in the calibration family the
+assumption that the max is attained at the extremal label is the one item in
+its derivation that is neither definition nor proof, and it is **false in the
+large-depth regime**. So the claim is an interval in `T`, never a bare
+statement.
+
+**Done when:** the claim is recorded with its exceptions list populated (an
+empty exceptions list is a claim you have not checked hard enough), and the
+code refuses to apply the shortcut outside the range rather than extrapolating.
+
+**Escalate:** if you want the claim *proved* rather than verified, that is a
+Theorist task. Note that for one family two proof routes were attempted and
+**neither was completed** — verified-to-a-range is the normal state here, not a
+placeholder for a proof that is about to arrive.
+
+### 2.3 Restrict to that label; check against exact
+
+**Do:** compute the curve using only the dominant label. Compare against
+Phase 1.
+
+**Done when:** the residual is stated **in layers of depth** — the deliverable's
+own currency — and is **flat or shrinking in `n`**.
+
+**This is the criterion that matters most, so use it everywhere below too:**
+
+> A residual that is flat or shrinking in `n` is a constant you can fit later.
+> A residual that **grows** in `n` is a structural error, and fitting it will
+> hide the bug rather than fix it.
+
+For calibration: a converged approximation in this project landed at `-0.004`
+layers of residual at `n = 8192`, shrinking like `N^{-1/2}`; the harder sector
+sat at `+1.2` to `+2.1` layers but **flat in `N`** from `n ~ 2000`, which is
+what made it a one-constant fit rather than a broken derivation.
+
+**If it fails:** go to 2.7 (ablate). Do not proceed to 2.4 with a known
+unexplained residual — you will not be able to attribute the next one.
+
+### 2.4 Find the dominant eigenvector numerically; check
+
+**Do:** get the dominant eigenvector numerically and form the amplitude — the
+**projection-norm ratio** `||P_1 vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2` of
+§0.3, at the dominant label. Check that keeping only the dominant eigenspace
+reproduces Phase 1.
+
+**Use a non-symmetric solver, or change basis first** — §0.5 item 4. A
+symmetric eigensolver on the permutation-basis operator is a real bug, not a
+performance note.
+
+**Done when:** the restriction reproduces the exact curve **at large depth**,
+by the residual criterion of 2.3.
+
+**Expect it to miss the early elbow, and do not treat that as failure.** The
+whole reason this project computes amplitudes is that the rapid early drop
+lives outside the dominant eigenspace (§0.3). Judge this step in the
+large-depth region only.
+
+### 2.5 Semi-empirical eigenvalue — do the slope before the amplitude
+
+**Do:** find a semi-empirical form for the dominant eigenvalue, **keeping the
+amplitude exact/numerical**. Check the slope `dT / d ln n` against 1.2.
+
+**Why this order** — this is a deliberate reordering of the informal sketch,
+which does the eigenvector first. A slope error and an amplitude error are
+different diagnoses, and the slope is both cheaper to obtain and cheaper to
+check. In the calibration family both slopes came out right to better than 1%
+while one sector's amplitude was off by a factor requiring a fitted constant of
+`20.1`. Had the constant been fitted first, a *correct* slope would have been
+hidden inside a *wrong* amplitude, and the ablation in 2.7 would have had
+nothing clean to find.
+
+**Done when:** the slope matches to ~1% with the amplitude still exact.
+
+**Watch for a recorded hazard:** in the calibration family two source documents
+give eigenvalue forms differing at `O(N^-2)` — `2/(q^2+1) + 1/N` versus
+`2/(q^2+1) + 1/(N-1)`. As *asymptotic* statements they do not conflict, which
+is how the discrepancy survived; at finite `N` they give different numbers and
+code must choose. Expect this class of near-tie, and record which you chose and
+why.
+
+### 2.6 Semi-empirical eigenvector, with the exact eigenvalue substituted back
+
+**Do:** guess a limiting form for the dominant eigenvector, compute its inner
+product with the dominant label to get the amplitude, and check — **with the
+exact eigenvalue from 2.4/2.5, not your semi-empirical one.**
+
+**This is the one-approximation-at-a-time rule in action**, and it is worth
+naming because the informal sketch already does it instinctively. Substituting
+both at once makes a failure unattributable.
+
+**Done when:** the residual criterion of 2.3 passes with the exact eigenvalue
+in place. Then, and only then, substitute the semi-empirical eigenvalue too and
+re-check.
+
+### 2.7 When a check fails: ablate before you fit
+
+**Do:** turn the approximations off one at a time, against the Phase 1 exact
+curve, and find which one costs the accuracy.
+
+**Do this before introducing any fitted constant.** A free parameter introduced
+earlier absorbs the diagnosis and you learn nothing.
+
+**Worked example, and the reason this step exists:** in the calibration family
+the ablation found the whole gap came from **the fluid closure, and only during
+the growth phase** — the erf readout and the Koenigs linearization were free.
+That is a specific, reportable finding. Without the ablation it would have been
+one unexplained constant.
+
+**Done when:** you can name the step responsible.
+
+### 2.8 Fit only what survives ablation
+
+**Do:** fit the residual. Then declare the fitted regime *with* the formula,
+every time it is quoted.
+
+**Done when:** the fitted constant is stable across the range — checked, not
+assumed. In the calibration family the constant drifts by `0.005` layers over
+`n = 2048 -> 8192`, which is what licenses calling it `N`-independent.
+
+**State the box explicitly:** which `q`, which `n` range, which `eps` range.
+The calibration family's box is `q = 2, 3`; `n = 16` to `8192`;
+`eps` in `[1e-3, 1e-1]`. **Nothing is validated outside the box**, and an
+asymptotic form quoted without the range it was fitted over is the single
+easiest thing in this project to misuse later.
+
+---
+
+## Phase 3 — deliver
+
+### 3.1 Simplify
+
+**Do:** take large-`n` limits, drop subleading terms, make the formula legible.
+
+**Done when:** it is as simple as it can be *while still reproducing the exact
+data to the residual you achieved in Phase 2*. Re-check after each
+simplification — a simplification is an approximation and gets the same
+one-at-a-time treatment.
+
+**Don't** simplify past the fitted regime and keep quoting the old accuracy.
+
+### 3.2 Plot
+
+**Do:** the deliverable is the semi-empirical formula converging to the exact
+calculation as `n` grows. Write the data series next to the plot as JSON — the
+plot is a view, the series is the artifact (`CONVENTIONS.md` §7).
+
+### 3.3 Write it up
+
+**Do:** fill in `families/<f>/theory.tex` — the formula, the convergence notion
+it is stated in, the fitted regime, the assumptions used and where each enters,
+and a status tag per claim (`[V]` verified / `[D]` derived / `[F]` fitted /
+`[I]` imported).
+
+**Also record what failed.** Refuted approaches go in the family's
+`working_notes.md` and the refuted claims get pinned as tests **in the refuted
+direction**. This is cheap and it prevents re-litigation — one family already
+carries five refuted approaches recorded this way, and each is a route nobody
+has to walk twice.
+
+---
+
+## Coverage — what this document covers, and what blocks the rest
+
+| notion | status | what blocks it |
+|---|---|---|
+| `relative_weak` | **written above** | — |
+| `relative_strong` | partial | Same shape, but the diagonal collapse is **not** licensed in the mixed sector, so 2.3's "restrict to the diagonal" becomes a full max over label *pairs* — and the all-ones row must be *included* there even though row functionals exclude it. Needs the reduced form and its cost from `theory/convergence_reductions.tex` §2, which is being written now. |
+| `additive_weak`, `additive_strong` | partial — **the best-evidenced next one** | The readout changes from an `l-infinity` ratio to an `l1` row functional, so the asymptotic form error-functions rather than exponentiating (§0.6), and 2.3's "restrict to one label" becomes a TVD over a whole row. A worked closed form of exactly this shape already exists for one family. Needs §2 of the reductions doc, and needs the direction/support/multiplicity conventions of §0.5 live in code — a row functional is where all three first bite. |
+| `measurable_weak`, `measurable_strong` | follow additive | At `k = 2` measurable **equals** additive, so these are the additive playbook unchanged. **This is a `k = 2` accident** — it fails at `k >= 3` and must never be quoted as a general fact. |
+| `spectral_gap_weak`, `spectral_gap_strong` | not written | Structurally different: no amplitude step at all, so Phase 2 collapses to 2.5. Also mostly a *warning* — converting a gap to a TVD costs `~2^n`, so the gap alone certifies only `T = O(n)` while the truth is `O(log n)`. Blocked on a decision about whether we want a per-family gap deliverable at all, given that. |
+| `anticoncentration` | not written | It is one entry of `K` (the all-zeros label), so it is a **lower** bound on the relative error and never an upper one — and the gap between them *is* the dominant-label question. So it is coupled to `relative_weak` rather than independent. Blocked on stating its regime first: below `n = 7` and 2 gates per site the source reports no general pattern. |
+
+---
+
+## Rules that cut across every step
+
+1. **Never introduce two approximations in one step.** If accuracy degrades you
+   must be able to name which one.
+2. **Ablate before fitting.** A constant introduced early absorbs the
+   diagnosis.
+3. **A dominant-label claim is an interval**, with both ends stated and an
+   exceptions list. Code refuses outside it rather than extrapolating.
+4. **Gate each stage against the previous one on the overlap**, and require the
+   overlap to be non-empty.
+5. **Residual flat or shrinking in `n` = fittable. Residual growing in `n` =
+   structural.** Do not fit a growing residual.
+6. **Cross-checking notions against each other certifies almost nothing** —
+   they are correlated through `K`. Gate against an independent construction.
+7. **Each stage's cheapest instance must fit in 120s.** If it does not, that is
+   a speed problem for that stage, not a reason to skip ahead.
+8. **Don't scan deep.** Large `T` is pure `lambda_*^T` in every notion; the
+   informative depths sit near the crossing.
+
+---
+
+## If you need more than this document
+
+- `CONVENTIONS.md` — layout, naming, data formats, the shared/family boundary.
+- `families/<f>/theory.tex` — that family's formulas, assumptions, verified
+  ranges, and refuted approaches.
+- `theory/convergence_notions.tex` — the definitions and the relations between
+  notions, with proofs. Go here for *why*, not for *what*.
+- `theory/convergence_reductions.tex` — what we evaluate instead of the
+  definitions, and the assumption that licenses each. §3 is the assumption
+  audit; the coverage table there says which assumptions hold for which family,
+  and **brickwork is the row to watch** — its PSD vectorization is proved at
+  **odd depth only**, so a diagonal-collapse or eigenspace argument used there
+  at even depth is outside the proved region.
+- `SOURCE_INVENTORY.md` §6 — the structural anti-patterns to hold a design
+  against.

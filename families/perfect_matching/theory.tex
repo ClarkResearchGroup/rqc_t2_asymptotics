@@ -1,6 +1,18 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+
+%% Shared macro block -- kept identical to theory/*.tex so this file can be
+%% \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\vectorize}{\operatorname{vec}}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{definition}[proposition]{Definition}
@@ -23,38 +35,283 @@
 %%
 %% Notation is fixed in theory/convergence_notions.tex Section 1.
 %% Cite it rather than redefining symbols.
+%%
+%% PROVENANCE: collated 2026-08-29 (Archivist, A2a) from six overlapping
+%% source documents in ../graph_t2_simplified:
+%%   pm_ensemble/pcg_notes.tex, pcg_formula.tex, derivation.md,
+%%   findings.md, strong_designs_code/pcg_measurable_2026-08-28.tex,
+%%   strong_designs_code/pcg_asymptotics_2026-08-29.md
+%% Those six overlap heavily and disagree in places; disagreements are
+%% recorded in this document rather than silently resolved.
+%% NOTHING HERE HAS BEEN RE-DERIVED OR RE-RUN BY US. Every number is a
+%% report of an upstream measurement. Status tags mark which is which.
 %% ===================================================================
 
 \section{The ensemble}
-% TODO: Define this family precisely -- interaction graph, gate placement
-% per layer, gate distribution, and the system-size parameter. Precise
-% enough that two people implementing from this text agree.
+
+\begin{definition}[Perfect-matching ensemble, PM / PCG]
+$n$ sites of local dimension $q$, $n$ even. \textbf{One layer} draws a perfect
+matching uniformly from all $(n-1)!!$ perfect matchings of the complete graph
+$K_n$, and applies to every matched pair an independent Haar-random gate on
+$\mathcal U(q^2)$. \textbf{Layers are i.i.d.\ across depth}, so the depth-$T$
+moment operator is the $T$-th power of the one-layer operator.
+\end{definition}
+
+Work is at $q=2$ throughout, with $q=3$ (and some $q=5$) as cross-checks.
+Resulting constants: the same-sign per-edge weights are $(p,r)=(0.9,0.1)$ at
+$q=2$ with $c=q/(q^2+1)$; the mixed-sector per-edge rule is $(3/5,1/5,1/5)$.
+
+\paragraph{Not the same as \texttt{graphs/complete}.} Both live on all-to-all
+connectivity. The distinction is \emph{layer structure}: a perfect-matching
+layer applies $n/2$ disjoint gates simultaneously, whereas the graph routes
+define a depth step as the edge-averaged single-gate map. Different transfer
+operators; sibling families, not nested.
 
 \section{Symmetries and structure}
-% TODO: What this family has that the general case does not, and what
-% each buys computationally -- this is what lets the code reach larger
-% system sizes, so state the symmetry and its consequence together.
-% Project-wide standing fact (brief section 4): the moment operator is
-% time-reversal symmetric. Note here how that specialises.
+
+\subsection*{Exchangeability}
+The ensemble is invariant under any permutation of sites, so the transfer
+operator commutes with $S_n$ and block-diagonalises by Schur--Weyl. Consequence:
+label curves depend only on Hamming weight $h$, and each isotypic block $A_j$ has
+an explicit closed form, giving one small solve per $j$ rather than a $2^n$
+eigensolve. \textbf{[VERIFIED]} upstream: $\operatorname{spec}=\bigcup_{j}
+\operatorname{spec}(A_j)$ to $10^{-15}$ at $n=6,8,10$, with multiplicities
+$\binom{n}{j}-\binom{n}{j-1}$.
+
+\subsection*{Lumpability}
+The chain lumps to the pair $(i,j)=(|A_T\cap B|,|A_T\setminus B|)$, and further,
+at the extremal weights, to an $O(n)$-state chain. This is what carries exact
+computation to $n\sim40$ and, in the specialised chains, to $n\sim1000$--$8192$.
+\textbf{[VERIFIED]} upstream.
+
+\subsection*{The rank collapse --- and what it is not}
+\begin{proposition}[Rank collapse]
+For a site-covering layer, $FK_M=K_M$. With per-gate detailed balance this
+forces $\varepsilon_{\bar a}(t)=\varepsilon_a(t)$: a label and its complement
+are \emph{exactly} tied from depth 1 on. Algebraically, $A(h)=A(N-h)$.
+\end{proposition}
+
+\textbf{This is not time-reversal symmetry.} See
+\texttt{theory/convergence\_reductions.tex} A1$'$. The family does satisfy
+time-reversal symmetry (A1) and PSD vectorization (A1$''$), but the label tie is
+not evidence of either --- it is the rank collapse. The upstream work warns
+against this confusion in five separate places; it is the single most repeated
+caveat in the source material.
+
+\subsection*{Each layer is an orthogonal projection}
+\begin{proposition}[Prop.~A]
+Each layer $K_M$ is an orthogonal projection in $L^2(\pi)$ --- the conditional
+expectation $\pi(\cdot\mid\text{wall class})$. Hence
+$\bar K=\mathbb E_M[K_M]$ is an average of orthogonal projections and is
+\textbf{PSD at every $n$ and $q$}.
+\end{proposition}
+
+\textbf{[VERIFIED]} upstream to machine precision (idempotence $\le2.2\times
+10^{-16}$, self-adjointness in $L^2(\pi)$ $\le3.5\times10^{-18}$) at $n=6,8$,
+$q=2,3,5$.
+
+\begin{remark}[This closes what the source notes still list as open]
+\label{rem:psd}
+\texttt{pcg\_notes.tex} lists ``non-negativity of the spectrum, observed at
+every size tested'' as open problem 4. Prop.~A settles it \emph{structurally},
+not numerically. This matters beyond bookkeeping: that document's
+Prop.~``spectral'' is marked \emph{proved} and concludes complete monotonicity
+of every label's error curve, which requires $\lambda\ge0$ --- i.e.\ requires
+exactly the problem the same document lists as open. Two of its ``rigorous''
+brackets (a crossing depth and an amplitude) rest on it. \textbf{The conclusions
+are fine} --- Prop.~A supplies the missing step --- \textbf{but the source
+document is internally inconsistent as written}, and Prop.~A appears nowhere in
+it. Anyone reading only \texttt{pcg\_notes.tex} will not find the justification
+for its own headline results.
+
+Note also that the general-theory route reaches the same place independently:
+the Belkin paper proves PSD vectorization for this family directly (a layer is a
+convex combination of tensor products of projectors) --- see
+\texttt{theory/belkin\_2designs\_summary.md} \S2. We have \emph{not} verified
+that these two statements are literally the same fact in different gauges;
+they concern $\bar K$ and $\operatorname{vec}\Phi$ respectively. Treat the
+agreement as corroboration, not as one proof.
+\end{remark}
+
+\subsection*{The mean map --- the family's one input to the shared machinery}
+The layer's mean map on the label density is the quadratic
+\begin{equation}\label{eq:meanmap}
+F(v)=\frac{v^2+q^2}{q^2+1},
+\end{equation}
+with an attracting fixed point $v=1$ of multiplier
+$\lambda_\infty=2/(q^2+1)$ and a \textbf{repelling} fixed point $v=q^2$ of
+multiplier $m=2q^2/(q^2+1)$.
+
+\eqref{eq:meanmap} \textbf{is the whole of what is family-specific in the
+dominant-eigenvector approximation.} The Koenigs linearizer built on it, the
+amplitude, and the readout are all shared machinery
+(\texttt{theory/convergence\_reductions.tex}, ``Numerical technique''). A
+different family supplies a different mean map and everything downstream
+re-runs unchanged. This is the cleanest shared/family seam in the project.
 
 \section{Empirical asymptotic formulas}
-% TODO: The claims. For each: the functional form, which convergence
-% notion it is stated in, the fitted regime (system sizes and depths it
-% was fitted on), and how well it fits.
-%
-% State the regime explicitly and always. An asymptotic form quoted
-% without the range it was fitted over is the single easiest thing in
-% this project to misuse later.
-%
-% Mark each claim's status: CONJECTURED / FITTED / DERIVED / VERIFIED.
+
+\subsection*{The closed form for the strong measurable error}
+
+\begin{equation}\label{eq:closedform}
+\operatorname{Err}_2^{(\bm s)}(T)=\operatorname{erf}\!\Big(\tfrac12\sqrt{D^{(\bm s)}(T)/2}\Big),
+\qquad D^{(\bm s)}=A^{(\bm s)}\lambda_*^{2T},
+\qquad A^{(\bm s)}=\frac{N\Lambda(v_{\bm s})^{2}}{q^{2}-1},
+\end{equation}
+with $\Lambda$ the Koenigs linearizer of \eqref{eq:meanmap}, evaluated at
+$v=q$ (same-sign, extremal label $h=0$, interior) and at $v=q^2(1-1/N)$ (mixed,
+extremal label the weight-one Pauli, \emph{approaching the repelling fixed
+point}).
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+& same-sign $(2,0)$ & mixed $(1,1)$ \\
+\midrule
+status & \textbf{[DERIVED, VERIFIED]} & \textbf{[FITTED]} --- one constant \\
+amplitude & $A=\gamma(q)N$ & $A=\kappa(q)\,N\Lambda(q^2(1-1/N))^2/(q^2-1)$ \\
+free parameters & \textbf{none} & $\kappa$: $20.1$ at $q=2$, $15.9$ at $q=3$ \\
+depth residual at $n=8192$ & $-0.004$ layers & $+1.2$ to $+2.1$ without $\kappa$ \\
+residual behaviour & $\to0$ like $N^{-1/2}$ & flat in $N$ from $n\gtrsim2000$ \\
+measured $dT/d\ln n$ & $0.543,0.537,0.534$ & $2.679,2.669,2.662$ \\
+predicted $dT/d\ln n$ & $0.5457$ & $2.6733$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Triples are $\epsilon=0.1,0.01,0.001$. \textbf{Both slopes confirmed to better
+than 1\%.} With $\kappa$, \eqref{eq:closedform} reproduces exact depths to
+$\pm0.5$ layers over three decades of $\epsilon$.
+
+\paragraph{Fitted regime --- quote this whenever the formula is quoted.}
+Exact chains at $q=2$ and $q=3$, $n=16$ to $8192$, $\epsilon\in[10^{-3},10^{-1}]$.
+$\kappa$ is $N$-independent over $n=2048\to8192$ (drift $0.005$ layers). The
+same-sign residual is one-signed and still shrinking at the largest size
+reached. \textbf{Nothing is validated outside this box.}
+
+\paragraph{$\kappa$ is the only free parameter in the whole picture.} An
+upstream ablation attributes the gap to the \emph{fluid closure during the
+growth phase} --- the erf readout and the Koenigs linearisation are free. Whether
+$\kappa$ is derivable from first principles is the most interesting open
+question this family carries.
+
+\subsection*{The subdominant eigenvalue --- a recorded discrepancy}
+\label{sec:lamstar}
+
+Two source documents state different formulas:
+\begin{align}
+\lambda_* &= \frac{2}{q^2+1}+\frac1N &&\text{(\texttt{pcg\_formula.tex})}\\
+\lambda_* &= \frac{2}{q^2+1}+\frac1{N-1}+O(N^{-2}) &&\text{(\texttt{pcg\_notes.tex}, and the asymptotics work)}
+\end{align}
+
+\textbf{Recorded, not silently resolved.} Our reading:
+
+\begin{itemize}
+\item The two differ by $\tfrac1{N-1}-\tfrac1N=\tfrac1{N(N-1)}=O(N^{-2})$ ---
+      \emph{exactly the order of the term the second form already discards}. As
+      \emph{asymptotic} statements they are therefore not in conflict at all,
+      which is probably why the discrepancy survived.
+\item They do give different numbers at finite $N$, so code must choose.
+\item \textbf{Use $1/(N-1)$.} It is what the newest asymptotics work uses, and
+      it is directly supported by measurement: the residual after subtracting
+      $2\mu+1/(N-1)$, times $N^2$, is $1.57$ at $n=64$ and $1.37$ at $n=256$ ---
+      consistent with a genuine $O(N^{-2})$ correction. An independent review
+      separately confirms the $1/(N-1)$ term is $q$-independent.
+\item Unreconciled: the two documents also claim different depth accuracies
+      ($0.006$ vs $0.02$ layers). We have not established whether those refer to
+      the same quantity, and they may not.
+\end{itemize}
+
+\subsection*{Dominant-label facts, with their verified ranges}
+
+These are the family's dominant-label theorems. \textbf{Each has a domain of
+validity and none is unconditional.}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+claim & status & verified range \\
+\midrule
+same-sign worst row is $h=n$, tied with $h=0$ & \textbf{[VERIFIED]} & every even $n\ge6$ \\
+\quad --- \textbf{$n=4$ is an exception}: $h=2$ wins by 34\% & \textbf{[VERIFIED]} & $n=4$ \\
+mixed worst row is the weight-one Pauli $h=1$ & \textbf{[VERIFIED]} & all $h$, even $n\le28$, $T\le25$ \\
+$\max_h A(h)$ attained at $h=0$ & \textbf{[FITTED]} & exhaustive only to $N=44$ \\
+$\varepsilon_r$ diagonal collapse, both sectors & \textbf{[VERIFIED]} & $n\le8$, $T\le8$ \\
+mixed sector dominates the additive error & \textbf{[VERIFIED]} & every $n$, $T$ measured \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Assumption A6 is the weak link.} The upstream derivation's assumption
+that the max over labels is attained at $k=0$ is the one item there that is
+neither definition nor proof, and it is \textbf{false in the large-depth
+regime}. Any use of the dominant-label reduction here must state its depth
+window.
 
 \section{Assumptions used}
-% TODO: The audit trail for this family. Every assumption these formulas
-% rest on, where it enters, and what breaks without it. Assumptions
-% inherited from the shared theory get cited, not restated.
+
+Inherited from shared theory, cited not restated
+(\texttt{theory/convergence\_reductions.tex} \S3): \textbf{A1} transposition
+invariance, \textbf{A1$''$} PSD vectorization, \textbf{A2} i.i.d.\ layers,
+\textbf{A3} local invariance, \textbf{A4} conjugation invariance of the gate
+set, \textbf{A5} inter-layer local invariance. \textbf{All six hold
+unconditionally for this family} --- it is the easiest row in the coverage
+table. A1$''$ has two independent proofs (Remark~\ref{rem:psd}).
+
+Family-specific, and \emph{not} inherited:
+\begin{itemize}
+  \item \textbf{F1. The mean map} \eqref{eq:meanmap}. Everything asymptotic
+        rests on it.
+  \item \textbf{F2. Dominant-label attainment} --- the table above, with its
+        ranges. False outside them.
+  \item \textbf{F3. The fluid closure} used in the mixed-sector amplitude. The
+        identified source of the missing $\kappa$; the one modelling step in the
+        derivation that is not exact.
+\end{itemize}
 
 \section{Open questions}
-% TODO: Keep current. Delete items as they resolve rather than marking
-% them resolved -- the history is in git and working_notes.md.
+
+%% Reconciled 2026-08-29 against ../graph_t2_simplified/pm_ensemble/fable_review/,
+%% a completed review whose results were never folded back upstream. The source
+%% documents' own open-problem lists are STALE and disagree with each other; two
+%% items below were closed there. Do not re-import an upstream list.
+
+\begin{enumerate}
+  \item \textbf{Bound the $\alpha_d$.} Genuinely open and untouched. The one
+        missing step for a formal label-independent bound by the original route.
+        A \emph{different} existence route exists (see item~6) that needs
+        neither the gap nor the amplitude, but it bypasses this rather than
+        solving it.
+  \item \textbf{Convergence to the Koenigs linearizer}, uniformly down to $h=0$.
+        Genuinely open and untouched.
+  \item \textbf{The worst-case label.} Still open. Partially addressed --- there
+        is now an exact finite-$N$ \emph{mechanism} for why the collision label
+        is the worst one, but the exhaustive verification range was not
+        extended beyond $N=44$.
+  \item \textbf{Derive $\kappa$}, the mixed-sector amplitude constant, from
+        first principles. Currently fitted. The most interesting question here.
+  \item \textbf{The kernel: how zeros distribute across degrees or blocks.}
+        Open. \emph{Note:} the rank half of this problem
+        ($\operatorname{rank}\bar K=2^{N-1}$) \textbf{is} closed, with an
+        explicit kernel basis --- but an upstream status line marks the whole
+        problem ``proved'', which overstates it. The combinatorial half is
+        untouched.
+  \item \textbf{The $\mu^j$ factorisation for $j\ge2$} --- qualitatively right,
+        not quantitative. Present in one source document's open list and
+        silently absent from another's.
+\end{enumerate}
+
+\paragraph{Closed, and recorded so they are not re-opened.}
+\emph{Non-negativity of the spectrum} --- closed by Prop.~A
+(Remark~\ref{rem:psd}), though still listed as open upstream.
+\emph{Rank of $\bar K$} --- closed, as above.
+
+\paragraph{Refuted approaches --- do not re-walk.}
+The Mehler / Ornstein--Uhlenbeck picture for the dominant eigenvector
+(tested, rejected); a Feshbach split on Fourier--Walsh degree (tested, fails);
+the repeat-pair mechanism (refuted --- residual is $O(1/N)$, not $O(1/N^2)$);
+a single map $\Phi$ across labels (labels do not collapse onto one curve); and
+the instanton route to $\gamma(q)$ (the two regimes are disjoint). Detail and
+citations in \texttt{working\_notes.md}.
 
 \end{document}

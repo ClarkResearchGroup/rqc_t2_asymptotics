@@ -1,6 +1,18 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+
+%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
+%% so fragments can be \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\vectorize}{\operatorname{vec}}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}[proposition]{Lemma}

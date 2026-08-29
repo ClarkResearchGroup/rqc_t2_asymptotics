@@ -17,4 +17,4 @@ to the right page.
 | Paper | Summary | Provenance |
 |---|---|---|
 | `belkin_2designs.tex` | `theory/belkin_2designs_summary.md` | the user's own work |
-| *(Mele et al., "Strong unitary designs in optimal depth and space")* | — | third-party; **cite, do not copy** |
+| *(Mele et al., "Strong unitary designs in optimal depth and space")* | `theory/mele_strong_summary.md` | third-party; **cite, do not copy** — full text stays in `../graph_t2_simplified` only |

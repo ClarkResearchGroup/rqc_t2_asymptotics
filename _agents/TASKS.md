@@ -72,9 +72,19 @@ what we rely on, where to find it, what it doesn't cover.
 - **`ideas/eight_notions_plan.md`** — the enumeration and Propositions 1–3.
 Check whether either summary already exists upstream before writing one.
 
-## T1 — Fill the two theory documents — READY, awaiting Anna's clearance — Theo Theorist
-Split since first written: `convergence_notions.tex` (definitions and relations)
-and `convergence_reductions.tex` (computed forms + the assumption audit).
-Theo's role definition is at `.claude/agents/theo-theorist.md`.
-**Gate:** Anna reports when enough theory has landed that Theo won't duplicate
-her import. She owns that call.
+## T1 — Write the reductions — ACTIVE — Theo Theorist
+**Re-scoped on Anna's clearance.** `convergence_notions.tex` §1–3, §5 and the
+assumption audit are already filled by her import; writing them again would
+duplicate. Theo's remaining work is `convergence_reductions.tex` **§1, §2, §4**
+— the reductions proper, plus numerical technique. That part needs judgement
+about equality-vs-bound that the Archivist correctly declined to make.
+
+## T4 — Compile the three `.tex` files once — TODO — unassigned
+Anna fixed missing `booktabs`/`bm`/macro definitions in all three by
+inspection; there is no LaTeX on this machine, so no build has been verified.
+
+## T5 — Independently check the Dalzell erratum — TODO — unassigned
+Upstream `WORKING_NOTES.md` finds two mis-transcriptions in Belkin's
+`app:dalzell_bounds` making the restated lower bound ~2x too strong (2.71x at
+N=32), and assesses that it changes no conclusion. **We have verified neither
+the erratum nor that assessment.** Recorded as unverified in the summary.

@@ -257,3 +257,93 @@ it is living tier and not mine to edit.
 Source repo verified unmodified at end of task: HEAD still `67ab9b8`, still 15
 dirty files (6 M + 9 ??), byte-identical status to the survey start. No script
 from that repo was executed at any point.
+
+## 2026-08-29 ~14:20 — Task A2a, theory import
+
+Source repo re-verified untouched throughout: HEAD `67ab9b8`, 15 dirty files.
+No script from it executed. Two read-only `Explore` sweeps used again.
+
+### The catch that justified the whole pass
+`theory/claude/additive_vs_measurable_2026-08-29.tex` — the file I was told was
+"mostly shared" and should be reconciled — **carries three claims its own
+successor document explicitly retracts**, with no pointer to the retraction:
+
+1. the cross-sector magnitude "30-500x" (corrected to O(1), asymptoting
+   1.79/2.79/3.31/5.12 at n=4,6,8,10);
+2. its squeeze-crossover table (corrected to n=4 never, n=6 at T=3, n=8 at T=4);
+3. its naming of the **star graph** as the likely same-sign-dominant case
+   (refuted: mixed dominates for linear, circle, complete and star at every
+   depth tested; the real witness is a constructed non-PCG ensemble).
+
+`ideas/eight_notions_plan.md` §5 is the merge document — it takes five items
+from the .tex and sends two corrections *back*, and the correction is the
+content of the source repo's most recent commit. The .tex was never updated.
+Importing it as-is would have propagated all three. Recorded in
+`convergence_notions.tex` Remark `rem:disagreement` rather than silently fixed.
+
+This is the §6.7 failure mode from A1 ("results that never flow back") biting
+on the exact file I was pointed at. Worth noting that the anti-pattern list
+earned its keep within one task of being written.
+
+### Belkin paper — the appendix nobody would find
+`app:psd_circuits` proves PSD (hence Hermitian) vectorization **architecture by
+architecture**, and it is the real location of "the moment operator is
+Hermitian". Two consequences neither of us had:
+- **brickwork gets it only at ODD depths** — a live restriction on two of our
+  seven family folders;
+- **PB is proved too**, by a conditioning-on-the-middle-layer argument, despite
+  its layers not being i.i.d. So "PB is the counterexample" is true of A2 and
+  **false** of A1''.
+
+Also: `eq:experimental_multerr_hermitian` is **not** a Hermiticity theorem — the
+label refers to the quadratic form `v(a)^T H v(a)`. It is Theorem 1, the
+dominant-label reduction. I nearly cited it as the TRS anchor; the label name is
+actively misleading and I have said so in the summary.
+
+### Distinction I introduced, flagged as mine
+Reading the appendix forced apart two things both called "time-reversal
+symmetry": **transposition invariance** (collapses 4^k orientation words to two
+sectors; free when layers are i.i.d.) and **PSD vectorization** (licenses the
+diagonal collapse; never free, proved per architecture). They are not equivalent
+and neither implies the other. Written up as A0/A1/A1'' in
+`convergence_reductions.tex`. **This split is my reading of the sources, not
+something any source states.** Theo should check it — if it is wrong, several
+downstream citations move.
+
+### Erratum found by cross-reference, not by reading
+Their `WORKING_NOTES.md` holds an erratum against `app:dalzell_bounds` of the
+Belkin paper: two mis-transcriptions making the restated lower bound ~2x too
+strong (2.71x at N=32). I had already drafted that appendix as a "sanity floor"
+in the summary. Corrected before publishing. Neither the erratum nor its
+"changes no conclusion" assessment has been independently checked by us.
+
+### Dead end
+Looked for a single upstream document defining "which sector dominates" as a
+theorem. There isn't one; it is an empirical statement in three places with
+different scopes, and a constructed counterexample. Left as an open question in
+`convergence_notions.tex` §5 rather than forced into a relation.
+
+### Open-problems staleness, quantified
+Of the six open problems in `pcg_notes.tex` §8: **one fully closed** (spectrum
+non-negativity — closed structurally by the review's Prop. A, still listed as
+open), **one half closed** (kernel rank yes, degree/block distribution no —
+and an upstream status line marks the whole thing "proved", which overstates
+it), **one partially addressed**, **one no longer "untouched"**, two genuinely
+open. Also: `pcg_notes.tex` and `findings.md` keep *different* open lists that
+were never reconciled with each other, let alone with the review.
+
+The sharpest consequence: `pcg_notes.tex`'s Prop. "spectral" is marked *proved*
+and concludes complete monotonicity, which needs the non-negativity that the
+same document lists as open — and two of its "rigorous" brackets rest on it.
+Prop. A supplies the missing step but appears nowhere in that document. Recorded
+in the family theory doc as Remark `rem:psd`.
+
+### Judgement call recorded
+`lam_* = 2/(q^2+1) + 1/N` vs `+ 1/(N-1)`: the two differ by `1/(N(N-1))`, which
+is **exactly the order of the term the second form already discards**. As
+asymptotic statements they are not in conflict at all — which is probably why
+the discrepancy survived unremarked. They do differ at finite N, so code must
+pick; recommended `1/(N-1)` on the strength of a measured O(N^-2) residual.
+Did not resolve the secondary puzzle that the two documents also claim
+different depth accuracies (0.006 vs 0.02 layers) — those may not be the same
+quantity, and I did not chase it.

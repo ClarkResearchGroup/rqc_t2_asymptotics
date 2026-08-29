@@ -14,7 +14,9 @@ picking a folder silently.
 |---|---|---|
 | `convergence_notions.tex` | the notions and how they relate — **definitions only** | skeleton |
 | `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | skeleton; assumption audit started |
-| `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | not yet written (Anna, A2a) |
+| `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | written (A2a) |
+| `mele_strong_summary.md` | finding aid for Mele et al. — third-party, summary only, never copied | written (A2a) |
+| `eight_notions_plan_summary.md` | finding aid for the upstream eight-notions plan; most of its content is already imported above | written (A2a); **source is not in `sources/` and is volatile — see its Handling section** |
 | `sources/` | full reference papers, deliberately not first-class | see `sources/README.md` |
 
 Large reference papers live in `sources/` with a short summary one level up. The

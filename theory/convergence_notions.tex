@@ -1,6 +1,18 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+
+%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
+%% so fragments can be \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\vectorize}{\operatorname{vec}}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
 \usepackage{hyperref}
 
 \newtheorem{proposition}{Proposition}
@@ -8,8 +20,7 @@
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
 
-\title{Notions of 2nd-Moment Convergence: Definitions, Relations,\\
-and Architecture Assumptions}
+\title{Notions of 2nd-Moment Convergence:\\ Definitions and Relations}
 \author{RQC 2nd-Moment Convergence-Rate Project}
 \date{}
 
@@ -17,7 +28,7 @@ and Architecture Assumptions}
 \maketitle
 
 \begin{abstract}
-A summary of the eight-or-nine notions of convergence-to-Haar used in this
+A summary of the notions of convergence-to-Haar used in this
 project, and of how they relate to one another. Almost none of this is new;
 the point is to have the relations written down in one place, in one notation,
 so that a rate proved or measured in one notion can be converted to another
@@ -29,17 +40,23 @@ actually compute with, and the assumptions licensing them, are in
 \end{abstract}
 
 %% =====================================================================
-%% STATUS: skeleton. Structure is fixed; content is not yet written.
+%% STATUS: Sections 1-3 and 5 filled 2026-08-29 (Archivist, A2a), imported
+%% from ../graph_t2_simplified/ideas/eight_notions_plan.md Parts 1-2 and
+%% restated in this document's notation. NOT re-derived or re-verified by
+%% us -- every proposition is a report of an upstream result, and the two
+%% proof sketches in Section 3 are abridged.
 %%
 %% This document is shared theory: family-independent only. Anything true
 %% only of one circuit family belongs in that family's own doc under
 %% families/<family>/, not here.
 %%
-%% The notion list below is a placeholder. The count ("eight or nine") is
-%% not yet settled, and ../graph_t2_simplified appears to contain an
-%% enumeration already ("eight-notions plan"). Fill Section 2 from that
-%% enumeration rather than inventing a parallel one -- two competing lists
-%% of notions would be worse than none.
+%% The notion count is SETTLED in Section 2.1 -- five base notions, four
+%% splitting weak/strong, nine quantities that the source labels as eight.
+%% Do not reopen it; do not inherit "eight" as a title.
+%%
+%% ONE RECORDED DISAGREEMENT between source documents survives, in
+%% Remark rem:disagreement. It is recorded rather than resolved, on
+%% purpose. Read it before quoting any cross-sector magnitude.
 %% =====================================================================
 
 \section{Setup and notation}
@@ -75,10 +92,11 @@ $2$-dimensional, spanned by identity and swap (Schur--Weyl). See
   \item \textbf{mixed} $(1,1)$: $\Pi_1=\ket{\Omega}\bra{\Omega}$ (rank one),
         $\Pi_0=I-\Pi_1$.
 \end{itemize}
-$(0,2)$ is \emph{not} a third sector, but only under assumption A4 below.
+$(0,2)$ is \emph{not} a third sector, but only under assumption A4 of
+\texttt{convergence\_reductions.tex}.
 \textbf{Weak} means the same-sign sector alone; \textbf{strong} means the worse
 of the two. Every strong notion is therefore a maximum over sectors, and
-inherits assumption A1 --- see \S4.
+inherits assumption A1 of \texttt{convergence\_reductions.tex}.
 
 \paragraph{Stationary measures.} Mixed: $\pi(\vec a)\propto(q^2-1)^{|\{i:a_i=0\}|}$,
 independent of $\vec b$. Same-sign: $\propto\operatorname{Tr}\Pi_{\vec a}$

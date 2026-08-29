@@ -72,3 +72,51 @@ Two `Explore` subagents did the noisy sweeps (`tools/`+`tests/`;
 no-execution instructions, while I did the four headline questions myself. That
 split worked well and kept file dumps out of the main context — worth repeating
 for A2. Both returned in ~3 minutes.
+
+## Task A2a — theory import — done 2026-08-29
+
+Wrote: `theory/belkin_2designs_summary.md`, `theory/mele_strong_summary.md`,
+`theory/eight_notions_plan_summary.md`; filled `theory/convergence_notions.tex`
+§1-3 and §5; filled the assumption audit in `theory/convergence_reductions.tex`;
+collated six upstream PCG documents into
+`families/perfect_matching/theory.tex`. Still no code ported.
+
+### Things a future spawn must know
+
+**Check for a retraction before importing any upstream document.** The one file
+I was told was "mostly shared" carried three claims its successor explicitly
+retracts, with no pointer to the retraction. The successor is
+`ideas/eight_notions_plan.md` §5, which is the merge document. **When the plan
+and the `.tex` disagree, the plan wins.** Generalise: in that repo the newest
+document in a lineage is authoritative and the older ones are not updated.
+
+**Upstream open-problems lists are stale AND mutually inconsistent.**
+`pcg_notes.tex` §8 and `findings.md` keep different lists that were never
+reconciled with each other. Never import either; reconcile against
+`fable_review/` first. Done once already — the result is in
+`families/perfect_matching/theory.tex` §5.
+
+**A0/A1/A1'' is my reading, not a source's.** No source separates transposition
+invariance from PSD vectorization; I did, after reading Belkin's
+`app:psd_circuits`. It resolved a real confusion but it is an interpretation.
+If Theo disputes it, several citations move. Do not treat it as inherited fact.
+
+**Label names in that paper can mislead.** `eq:experimental_multerr_hermitian`
+is Theorem 1 (the dominant-label reduction), not a Hermiticity result. I nearly
+mis-cited it.
+
+### The two remaining "did not chase" items
+- Whether Belkin's PSD-of-`vec(Phi)` and the review's PSD-of-`Kbar` are the same
+  fact in different gauges. They agree; I did not verify they are identical.
+- Why `pcg_formula.tex` and `pcg_notes.tex` claim different depth accuracies
+  (0.006 vs 0.02 layers) when their `lam_*` forms differ only at O(N^-2). May
+  not be the same quantity.
+
+### Convention learned
+`theory/sources/` holds full papers; every one gets a `<paper>_summary.md` one
+level up that is a **finding aid, not a précis** — what we rely on, where each
+result is, what it does not cover. Getting a reader to the right page is the
+whole job. Two of the three summaries point at stable artifacts; the
+eight-notions one points at a **live document in the volatile source repo**, and
+I have flagged that as a decision for the Manager rather than snapshotting it
+myself.

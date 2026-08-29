@@ -75,8 +75,14 @@ with no stated range is a defect, not a shorthand.
 %% exact and always needs one. Filing an approximation among the
 %% reductions is how it acquires the appearance of exactness.
 %%
-%% Section 6 (the other notions) is written FOR PERCY, to be turned into
-%% phase lists. It is deliberately schematic where Sections 2-5 are not.
+%% The "other notions" section is written FOR PERCY, to be turned into
+%% phase lists. It is deliberately schematic where the rest is not.
+%%
+%% ORDER OF SECTIONS. Setup, then DEV, then the CLUSTER section, then DL,
+%% then composition, then separability, then the other notions. The cluster
+%% material sits immediately after DEV and before DL on purpose: it is a
+%% correction to DEV's error term, not a separate topic, and a reader who
+%% takes DEV's rank-1 statement away without it will use a vacuous bound.
 %% =====================================================================
 
 \section{Setup, and the one equation everything comes from}
@@ -115,14 +121,16 @@ in this document is about the two ways it is made cheap.
 \toprule
  & what it does to \eqref{eq:master} & kind of operation \\
 \midrule
-dominant eigenvector (DEV) & truncates $\sum_{i\ge1}$ to $i=1$ & \textbf{truncation} \\
+dominant eigenvector (DEV) & truncates $\sum_{i\ge1}$ to $i\le r$ & \textbf{truncation} \\
 dominant label (DL)        & replaces $\max_{\vec a}$ by one $\vec a^*$ & \textbf{optimisation} \\
 \bottomrule
 \end{tabular}
 \end{center}
 \noindent That one is a truncation and the other an optimisation is the whole
 explanation of why they behave so differently, and \S\ref{sec:separable} is
-about that.
+about that. The rank $r$ is written as $r$ and not as $1$ deliberately: it is
+$1$ only when the dominant mode is isolated, and \S\ref{sec:cluster} is about
+the case where it is not.
 
 \subsection{Which readouts have the form \eqref{eq:master}, and which do not}
 \label{sec:whichreadouts}
@@ -195,8 +203,12 @@ the reference row, or in the sign convention --- and not a modelling error.
 \label{sec:dev}
 
 \begin{definition}[DEV]
-Replace \eqref{eq:master} by its leading term:
-$\widehat{\mathcal M}_{\rm DEV}(s)=\max_{\vec a}c_1(\vec a)\lambda_1^{\,s}$.
+Replace \eqref{eq:master} by its leading term. (Stated at rank $1$ throughout
+this section for readability; \S\ref{sec:cluster} replaces $1$ by the cluster
+rank $r$ everywhere, and that substitution is the default reading.)
+\[
+\widehat{\mathcal M}_{\rm DEV}(s)=\max_{\vec a}c_1(\vec a)\lambda_1^{\,s}.
+\]
 The surviving family-specific content is the \textbf{amplitude}
 $c_1(\vec a)$ --- the squared norm of label $\vec a$'s projection onto the
 dominant eigenspace, normalised by its projection onto the fixed space.
@@ -213,6 +225,15 @@ R(s)\;\le\;R_0\Big(\frac{\lambda_2}{\lambda_1}\Big)^{\!s},
 with $R_0=\max_{\vec a}\sum_{i\ge2}c_i(\vec a)/c_1(\vec a)$.
 \textbf{So DEV is a lower bound whose relative deficit decays geometrically at
 rate $\lambda_2/\lambda_1$}, which is the \emph{second} gap, not the first.
+\textbf{[DERIVED, under A1$''$ and A2.]}
+
+\textbf{Two ways \eqref{eq:devbound} stops applying, both of them live.} It
+assumes the readout is of the form \eqref{eq:master}; for the $\ell^1$ notions
+it is not (\S\ref{sec:whichreadouts}) and DEV is then a vector approximation
+with no sign control. And it is only informative while $\lambda_2/\lambda_1$ is
+bounded away from $1$; when the top of the spectrum is clustered it is true and
+vacuous. \S\ref{sec:cluster} is that case, and it is the one the priority
+family is in.
 
 \paragraph{The handover depth, and why it is not small.}
 \eqref{eq:devbound} is below a tolerance $\eta$ once
@@ -225,7 +246,8 @@ asymptotic decay sets in. Geometrically, most of the optimal label's norm sits
 in eigenspaces with eigenvalues far below $\lambda_1$, so a great deal decays
 away before the dominant mode is what remains. \textbf{Quote
 \eqref{eq:handover}, not ``DEV is valid at large depth''}: an unquantified
-``large'' is what lets a fit be taken inside the elbow.
+``large'' is what lets a fit be taken inside the elbow --- and, worse, it hides
+the case where ``large'' means $q^{n}$ (\S\ref{sec:cluster}).
 
 \paragraph{What is family-specific: exactly one object.} Nothing in the
 definition or in \eqref{eq:devbound} refers to a circuit family. A family enters
@@ -245,6 +267,457 @@ $\sum_ic_i\lambda_i^{s}$ rather than a product of distinct layer kernels.
 and then the conditioning ceiling of \texttt{numerics.tex} \S2 applies, which is
 the practical reason large-$n$ amplitude work is done in the stochastic gauge or
 in closed form rather than by \texttt{eigh}.
+
+\section{Rank one is the wrong rank when the top of the spectrum is clustered}
+\label{sec:cluster}
+
+\S\ref{sec:dev} bounded DEV's deficit by $R_0(\lambda_2/\lambda_1)^{s}$ and
+called the handover depth \eqref{eq:handover} ``not small''. Nothing said there
+excludes $\lambda_2/\lambda_1=1-\Theta(q^{-n})$. If that happens,
+\eqref{eq:handover} reads
+\[
+s\;\gtrsim\;\Theta\!\big(q^{\,n}\ln(R_0/\eta)\big),
+\]
+and every statement in \S\ref{sec:dev} becomes vacuous at every depth anyone
+will compute. This is not a hypothetical: \textbf{it is what happens in the
+mixed sector of this project's priority family}, and it is the single most
+consequential thing in this document.
+
+\textbf{The framework already predicts the failure} --- \eqref{eq:handover} is
+the prediction, and it is quantitatively right. What needs fixing is the prose
+around it. ``DEV is valid past the elbow'' and ``asymptotically only $\lambda_1$
+survives'' are both true and both useless here, because the depth at which they
+start being true is $q^{n}$.
+
+\subsection{The phenomenon, and the word that misdescribes it}
+\label{sec:notdegenerate}
+
+\paragraph{What is measured, in the mixed sector of \texttt{perfect\_matching}.}
+The top two eigenvalues of the mixed block are separated by a gap that closes
+exponentially. Computed in exact rational arithmetic and taken to $40$ digits
+(upstream \texttt{claude/exact\_split.py}), at $q=2$:
+
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$n$ & 16 & 24 & 32 & 48 & 64 & 96 \\
+\midrule
+$\lambda_1-\lambda_2$ & $1.48\text{e-}2$ & $3.41\text{e-}4$ & $3.96\text{e-}6$
+ & $2.51\text{e-}10$ & $1.00\text{e-}14$ & $8.66\text{e-}24$ \\
+$(\lambda_1-\lambda_2)\,q^{n}$ & 971 & $5.7\text{e}3$ & $1.70\text{e}4$
+ & $7.07\text{e}4$ & $1.85\text{e}5$ & $6.86\text{e}5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{[VERIFIED]}, $16\le n\le96$, $q=2$, exact arithmetic. The
+second row grows sub-exponentially --- upstream fits $\sim n^{3.3}$ over six
+points and does not claim it --- so the content is the factor $q^{-n}$ and not
+the polynomial. Meanwhile the gap from this pair \emph{down to the rest of the
+spectrum} is $0.20$--$0.24$ and does not move with $n$.
+
+\begin{remark}[``doubly degenerate'' is the wrong description, and it misdirects
+the fix]\label{rem:notdegenerate}
+Two places in the source repository describe the mixed sector's dominant
+eigenvalue as \emph{doubly degenerate to} $10^{-14}$. As numbers those readings
+are correct: they are \texttt{float64} measurements at the sizes that code runs,
+and $10^{-14}$ is exactly the exact-arithmetic gap at $n=64$. As a
+\emph{description} the word is wrong --- \textbf{the gap is strictly positive at
+every $n$, so the dominant eigenvalue is simple, and there is no degeneracy and
+no eigenspace to choose a basis in.}
+
+This is the project's recurring failure shape: a correct number carrying a wrong
+reason, where the reason is what a reader will generalise from.
+\emph{Degenerate} says the ambiguity is a free choice of basis --- pick one,
+nothing is lost. \emph{Clustered} says it is a \textbf{conditioning} statement,
+and the repair is different in kind: you must stop referring to the individual
+eigenvectors at all (\S\ref{sec:twogaps}). A reader who believes ``degenerate''
+goes looking for the missing eigenvector. It is not missing; at moderate $n$ it
+is perfectly well determined --- and rank one is still badly wrong
+(\S\ref{sec:twogaps}, the $n=32$ column). \textbf{The truncation error and the
+conditioning failure are two separate failures with the same cause, and the
+truncation error arrives first.}
+\end{remark}
+
+\subsection{Truncating at a cluster}
+
+\begin{definition}[cluster, inner and outer gap]\label{def:cluster}
+Order $\lambda_1\ge\lambda_2\ge\cdots\ge0$. For $r\ge1$ define the
+\textbf{inner splitting} and \textbf{outer gap} of the top-$r$ block,
+\[
+g_{\rm in}(r)=1-\frac{\lambda_r}{\lambda_1},\qquad
+g_{\rm out}(r)=1-\frac{\lambda_{r+1}}{\lambda_1}.
+\]
+Call the top $r$ modes a \textbf{cluster} when $g_{\rm in}\ll g_{\rm out}$.
+Rank-$1$ DEV is the case $r=1$, where $g_{\rm in}=0$ and
+$g_{\rm out}=1-\lambda_2/\lambda_1$ is the quantity in \eqref{eq:devbound}.
+\end{definition}
+
+\begin{proposition}[cluster truncation]\label{prop:cluster}
+\textbf{[DERIVED]} Assume \textbf{A1$''$} and \textbf{A2}, so that
+\eqref{eq:master} holds with $c_i\ge0$, $\lambda_i\ge0$. Fix the argmax label
+and put $\mathcal M_r(s)=\sum_{i\le r}c_i\lambda_i^{s}$. Then
+\begin{equation}\label{eq:clusterbound}
+\mathcal M_r(s)\;\le\;\mathcal M(s)\;\le\;\mathcal M_r(s)\,
+\Big(1+R_r\Big(\frac{1-g_{\rm out}(r)}{1-g_{\rm in}(r)}\Big)^{\!s}\Big),
+\qquad R_r=\frac{\sum_{i>r}c_i}{\sum_{i\le r}c_i},
+\end{equation}
+and the \emph{single-rate} estimate
+$\widetilde{\mathcal M}_r(s)=\big(\sum_{i\le r}c_i\big)\lambda_1^{s}$, which
+treats the whole cluster as one mode, satisfies
+\begin{equation}\label{eq:singlerate}
+\mathcal M_r(s)\;\le\;\widetilde{\mathcal M}_r(s)\;\le\;
+\frac{\mathcal M_r(s)}{(1-g_{\rm in}(r))^{s}},
+\qquad\text{relative error}\;\le\;1-(1-g_{\rm in})^{s}\;\approx\;s\,g_{\rm in}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The left inequality is the discarded terms being non-negative. For the right,
+$\sum_{i>r}c_i\lambda_i^{s}\le\big(\sum_{i>r}c_i\big)\lambda_{r+1}^{s}$ and
+$\mathcal M_r(s)\ge\big(\sum_{i\le r}c_i\big)\lambda_r^{s}$, so the ratio of the
+two is at most $R_r(\lambda_{r+1}/\lambda_r)^{s}$, which is the stated factor
+since $\lambda_{r+1}/\lambda_r=(1-g_{\rm out})/(1-g_{\rm in})$.
+\eqref{eq:singlerate} is termwise from
+$\lambda_r^{s}\le\lambda_i^{s}\le\lambda_1^{s}$ for $i\le r$.
+\end{proof}
+
+\noindent The exact factor is $\big((1-g_{\rm out})/(1-g_{\rm in})\big)^{s}$ and
+not $(1-g_{\rm out})^{s}$; the two agree to $e^{s\,g_{\rm in}}$, which is
+\eqref{eq:singlerate}'s error term again and is negligible exactly when the top
+$r$ modes really are a cluster. \textbf{At $r=1$, where $g_{\rm in}=0$, the
+factor is exactly $(1-g_{\rm out})^{s}=(\lambda_2/\lambda_1)^{s}$ and
+\eqref{eq:clusterbound} reduces to \eqref{eq:devbound}} --- which is the check
+that the generalisation is the right one.
+
+\noindent \textbf{Read \eqref{eq:clusterbound} as: truncating at rank $r$
+replaces the inner gap by the outer one in the error exponent.} Choosing $r$ is
+therefore choosing where to cut, and the only sensible place is at a large gap.
+Two consequences:
+
+\begin{itemize}
+  \item \textbf{The handover depth is set by the gap \emph{below the cut}}, so
+        the fix for a clustered top is not more depth --- it is a bigger $r$.
+        In the mixed sector, $r=2$ moves the exponent from
+        $g_{\rm out}(1)=\Theta(q^{-n})$ to $g_{\rm out}(2)\approx0.2$, i.e.\ from
+        a handover depth of $q^{n}$ to one of order ten.
+  \item \textbf{The cluster may be treated as exactly degenerate at accessible
+        depths.} \eqref{eq:singlerate} costs $s\,g_{\rm in}$, which at
+        $g_{\rm in}=\Theta(q^{-n})$ and any polynomial depth is beyond every
+        floor in \texttt{numerics.tex}. This is the one place where the word
+        ``degenerate'' \emph{is} legitimate --- as a controlled approximation
+        with the error term \eqref{eq:singlerate} attached, not as a description
+        of the spectrum.
+\end{itemize}
+
+\begin{proposition}[never cut inside a cluster]\label{prop:nocutinside}
+\textbf{[DERIVED for the direction, VERIFIED for the magnitude]} If $r$ is
+chosen with $\lambda_r\approx\lambda_{r+1}$ then $g_{\rm out}(r)\approx0$ and
+no bound above says anything. What actually happens then depends on which kind
+of readout is in force (\S\ref{sec:whichreadouts}), and the two cases differ by
+more than a constant:
+\begin{itemize}
+  \item For a \eqref{eq:master}-type readout, cutting inside a cluster is
+        \emph{merely loose}: \eqref{eq:clusterbound} still applies and by
+        Proposition~\ref{prop:signrule} the estimate is still a lower bound,
+        deficient by at most the factor $1+R_r$.
+  \item For an $\ell^1$ or signed-linear readout \eqref{eq:clusterbound} does
+        not apply at all, and cutting inside is \emph{catastrophic}. If
+        modes $r$ and $r{+}1$ carry nearly opposite coefficients and nearly
+        equal eigenvalues, their sum is small while each is large; discarding
+        one leaves an object too big by the cancellation ratio.
+\end{itemize}
+Measured, mixed sector, strong additive error: rank $3$ --- which breaks the
+\emph{second} pair --- is wrong by $3.9\times10^{5}$ relative at $n=64$, against
+rank $2$'s $-0.01$ layers. \textbf{Rule: truncate by clusters, never inside
+one.}
+\end{proposition}
+
+\subsection{The two gaps: which object is conditioned, and which is not}
+\label{sec:twogaps}
+
+\begin{proposition}[Davis--Kahan, two-gap form]\label{prop:dk}
+\textbf{[DERIVED --- standard, restated]} Let the kernel be perturbed by $E$.
+The rotation of an \emph{individual} eigenvector $u_i$ is bounded by
+$O(\|E\|/\delta_i)$ with $\delta_i$ the distance from $\lambda_i$ to the nearest
+\emph{other} eigenvalue; the rotation of the spectral \emph{projector} $P$ onto
+the top-$r$ block is bounded by $O(\|E\|/\delta)$ with $\delta$ the distance
+from the block to the \emph{rest} of the spectrum. Hence the sensitivity of
+$u_1$ is $\sim1/g_{\rm in}$ and that of $P$ is $\sim1/g_{\rm out}$.
+\end{proposition}
+
+Measured upstream, mixed sector, under a relative perturbation of $10^{-13}$:
+
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+$n$ & 16 & 24 & 32 & 48 & 64 \\
+\midrule
+inner gap $\lambda_1-\lambda_2$ & $1.5\text{e-}2$ & $3.4\text{e-}4$ & $4.0\text{e-}6$ & $2.5\text{e-}10$ & $1.1\text{e-}14$ \\
+gap to the rest of the spectrum & 0.13 & 0.17 & 0.20 & 0.22 & 0.23 \\
+rotation of $u_1$ & 0 & 0 & $3.7\text{e-}8$ & $2.0\text{e-}6$ & $3.0\text{e-}2$ \\
+$\|\delta P_{\rm top2}\|$ & $1.9\text{e-}13$ & $1.7\text{e-}13$ & $9.4\text{e-}14$ & $8.3\text{e-}14$ & $7.4\text{e-}14$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{[VERIFIED]}, $q=2$, $16\le n\le64$. The projector's error is
+flat in $n$ at the size of the perturbation; the eigenvector's is not. So
+\textbf{rank-$r$ truncation is right twice over: it is the better approximation
+(Prop.~\ref{prop:cluster}) and it is the better-conditioned computation
+(Prop.~\ref{prop:dk}), both by the same substitution of $g_{\rm out}$ for
+$g_{\rm in}$.}
+
+\begin{remark}[two exponentially large condition numbers, and they compound]
+\label{rem:compound}
+\textbf{[DERIVED --- standard]} \texttt{numerics.tex} \S2 records that the
+symmetrised gauge has condition number $\kappa=\sqrt{\pi_{\max}/\pi_{\min}}=
+e^{O(n)}$. That is a \emph{different} exponentially large number from
+$1/g_{\rm in}=q^{n}\cdot\mathrm{poly}$, and they do not substitute for each
+other --- they compose. A backward-stable eigensolve in a gauge of condition
+number $\kappa$ delivers a perturbation of relative size
+$O(\kappa\,\varepsilon_{\rm mach})$ to the chain, which
+Proposition~\ref{prop:dk} then amplifies by $1/g_{\rm in}$: the eigenvector
+error is $O(\kappa\,\varepsilon_{\rm mach}/g_{\rm in})$, a product of two
+exponentials.
+
+The cure happens to be the same on both sides --- \emph{do not form the
+ill-conditioned object}. For the gauge, build the symmetrised matrix as
+$S_{ij}=\sqrt{K_{ij}K_{ji}}$ rather than from $\pi$, or run subspace iteration
+with Rayleigh--Ritz in the stationary inner product and never form it at all.
+For the cluster, compute the projector, not the eigenvectors. Both are
+\texttt{numerics.tex} material and are cross-referenced there.
+\end{remark}
+
+\subsection{Why no $L^2$ bound can certify an amplitude}
+\label{sec:pointwise}
+
+An eigenvector accurate in $L^2(\pi)$ does \emph{not} give an accurate
+amplitude, and the obstruction is structural rather than a matter of the bound
+being loose. This matters beyond the clustered case: it applies to every
+amplitude this project computes.
+
+\begin{lemma}[pointwise amplification]\label{lem:pointwise}
+\textbf{[DERIVED]} Let $u,\hat u\in L^2(\pi)$ with
+$\|u-\hat u\|_{L^2(\pi)}\le\eta\|u\|_{L^2(\pi)}$. For a configuration $x$ define
+its \textbf{share of the norm}
+$\sigma(x)=u(x)^2\pi(x)/\|u\|^2_{L^2(\pi)}$. Then
+\begin{equation}\label{eq:pointamp}
+\frac{|\hat u(x)-u(x)|}{|u(x)|}\;\le\;\frac{\eta}{\sqrt{\sigma(x)}},
+\end{equation}
+and the bound is attained (put the whole perturbation on $x$).
+\end{lemma}
+
+\begin{proof}
+$|\hat u(x)-u(x)|\sqrt{\pi(x)}\le\|u-\hat u\|_{L^2(\pi)}\le\eta\|u\|$, while
+$|u(x)|\sqrt{\pi(x)}=\|u\|\sqrt{\sigma(x)}$. Divide.
+\end{proof}
+
+\begin{proposition}[$L^2$ methods are structurally unable to certify an
+amplitude read in the tail]\label{prop:l2blind}
+\textbf{[DERIVED]} Davis--Kahan, Rayleigh quotients and residual enclosures all
+bound an $L^2$ quantity. By \eqref{eq:pointamp} their consequence for a
+pointwise value at a configuration of share $\sigma$ is weaker by
+$\sigma^{-1/2}$. When $\sigma$ is exponentially small in $n$ --- which is the
+case whenever the extremal label sits in the tail of the stationary law --- no
+$L^2$-expressible bound reaches the amplitude at any useful accuracy.
+\end{proposition}
+
+\paragraph{The numbers, because the size of the effect is the point.}
+For \texttt{perfect\_matching}, the Koenigs profile matches the exact
+eigenvector to $1-|\cos|\approx0.16/N$ \textbf{[VERIFIED, $32\le n\le2048$]},
+i.e.\ an angle $\eta\approx\sqrt{2\cdot10^{-3}}\approx4.5\times10^{-2}$ at
+$n=128$. The mixed sector's extremal configuration carries a share of about
+$10^{-29}$. \eqref{eq:pointamp} then permits a relative error of
+$4.5\times10^{-2}/\sqrt{10^{-29}}\approx10^{13}$ in the amplitude --- which is
+the same order as the cancellation actually observed (\S\ref{sec:signature}).
+\textbf{So the eigenvector's measured $L^2$ accuracy and the amplitude's
+observed $10^{13}$ uncertainty are not in tension; the first never constrained
+the second.}
+
+\begin{remark}[the consequence for the main notion, not just for the mixed
+amplitude]\label{rem:amplitude_tail}
+This is not a footnote about one sector. \textbf{Every amplitude in this project
+is read at the extreme of the stationary law} --- that is what ``the worst
+label'' means --- so Proposition~\ref{prop:l2blind} applies to the
+relative-error notions too. It is the reason a closed-form amplitude must come
+from a \emph{pointwise} asymptotic, valid uniformly down to the extremal label,
+rather than from any $L^2$ approximation of the eigenvector, however good; and
+it is why ``the eigenvector is accurate to $10^{-3}$'' is not evidence for an
+amplitude and must never be quoted as though it were.
+\end{remark}
+
+\subsection{The signature of an unresolved cluster, and a cheap test for one}
+\label{sec:signature}
+
+\begin{proposition}[elevated, algebraically descending local rate]
+\label{prop:localrate}
+\textbf{[DERIVED]} Let $f(T)=a\lambda_1^{T}+b\lambda_2^{T}$ with
+$\lambda_2=\lambda_1(1-g)$, $g\ll1$, and $a,b$ of opposite sign with
+$|a+b|\ll|a|$. Write $b=-a(1+\epsilon_0)$. For $gT\ll1$,
+\[
+f(T)=a\lambda_1^{T}\big[1-(1+\epsilon_0)(1-g)^{T}\big]
+\;\approx\;a\lambda_1^{T}\,g\,(T-T_0),\qquad T_0=\epsilon_0/g,
+\]
+so the \textbf{local decay rate} is
+\begin{equation}\label{eq:localrate}
+\frac{f(T+1)}{f(T)}\;=\;\lambda_1\Big(1+\frac{1}{T-T_0}\Big)
+\;>\;\lambda_1 .
+\end{equation}
+It is \emph{elevated above} $\lambda_1$ and descends to it algebraically, like
+$1/T$, not geometrically. \textbf{A single exponential cannot have this shape},
+so a fit of one exponential to $f$ has a residual that grows rather than
+settling.
+\end{proposition}
+
+\noindent Three uses, in increasing order of how much they buy:
+
+\paragraph{(i) It explains an observation that had no mechanism.} Upstream
+reported the mixed sector's local decay rate at the design threshold as
+$\approx0.455$ against $\lambda_*\approx0.400$, ``descending to $\lambda_*$
+only for $T=\Theta(N)$''. \eqref{eq:localrate} is that shape.
+\textbf{The $\Theta(N)$ timescale is not predicted by it}: \eqref{eq:localrate}
+gives an elevation $1/(T-T_0)$ with $T_0=\epsilon_0/g$ a property of the
+\emph{initial coefficients}, so ``$\Theta(N)$'' is an empirical determination of
+$T_0$, not a consequence of the near-degeneracy. Recorded as observed, not
+derived. \textbf{[VERIFIED for the shape; the timescale is [FITTED].]}
+
+\paragraph{(ii) The cancellation magnitude is predicted, and the prediction
+holds over twelve decades.} The same model gives the ratio between one mode
+alone and the true value as
+\begin{equation}\label{eq:cancel}
+\frac{|a|\lambda_1^{T}}{|f(T)|}\;\approx\;\frac{1}{g\,T}
+\qquad (gT\gg\epsilon_0).
+\end{equation}
+Checked here against the upstream exact-arithmetic gaps and the measured
+cancellations at $T=14$ (this document's own computation; stdlib arithmetic,
+$\sim1$ s):
+
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+$n$ & 16 & 24 & 32 & 48 & 64 \\
+\midrule
+$g=(\lambda_1-\lambda_2)/\lambda_1$ & $3.09\text{e-}2$ & $7.68\text{e-}4$ & $9.14\text{e-}6$ & $5.96\text{e-}10$ & $2.41\text{e-}14$ \\
+predicted $1/(gT)$ & 2.31 & 93.1 & $7.8\text{e}3$ & $1.20\text{e}8$ & $2.97\text{e}12$ \\
+measured cancellation & 4.8 & $2.4\text{e}2$ & $2.3\text{e}4$ & $4.4\text{e}8$ & $1.2\text{e}13$ \\
+ratio & 2.08 & 2.58 & 2.94 & 3.67 & 4.05 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The residual is a single slowly growing factor: the last row is
+$0.52\sqrt{n}$ to within $3\%$ across all five points. \textbf{So the two-mode
+model accounts for the entire twelve-decade span of the cancellation, with one
+$O(\sqrt n)$ factor left over} --- which is as strong a confirmation of the
+mechanism as the available data can give. \textbf{[VERIFIED, $16\le n\le64$,
+$q=2$, $T=14$, five points.]} The $\sqrt n$ is a five-point fit and is
+\textbf{[FITTED]}; nothing here depends on it.
+
+\begin{remark}[a small correction to the source's own summary]
+The upstream prose says the cancellation is ``of the order of the inverse
+relative splitting'', $1/g$. Its own formula predicts $1/(gT)$, and the data
+prefer the formula: $1/g$ overshoots by a drifting factor $3.4$--$6.8$ over the
+same five points, where $1/(gT)$ undershoots by a factor $2.1$--$4.1$ that is
+itself a clean $\sqrt n$. Immaterial to any conclusion --- both are ``huge and
+exponential in $n$'' --- and recorded only because $1/g$ is depth-independent
+and $1/(gT)$ is not, so someone reading the prose would predict the wrong depth
+dependence.
+\end{remark}
+
+\paragraph{(iii) A diagnostic that needs two depths and no eigenvalues.}
+\textbf{[DERIVED]} Compute the local rate $r(T)=\mathcal M(T+1)/\mathcal M(T)$
+at two depths inside the asymptotic window. For a genuinely isolated dominant
+mode, $r$ is constant up to $O((\lambda_2/\lambda_1)^{T})$. For an unresolved
+cluster it is elevated and descends like \eqref{eq:localrate}. That
+distinguishes the two cases without computing a spectrum, and it is the cheap
+positive test to run when a single-exponential fit leaves a residual that
+\emph{grows} with $n$ rather than settling to a constant. This is the mechanism
+behind the standing heuristic ``residual flat in $n$ means a fittable constant,
+residual growing in $n$ means something structural''.
+
+\subsection{What survives, and the reframing it forces}
+\label{sec:reframing}
+
+\paragraph{Rank two is a dead end only for the two-amplitude parametrisation.}
+The cancellation \eqref{eq:cancel} says a closed form written as
+$c_1\lambda_1^{T}+c_2\lambda_2^{T}$ would need both amplitudes to $13$
+significant digits at $n=64$ and worse beyond. But \emph{cancellation is a
+property of a parametrisation, not of an object}: by Proposition~\ref{prop:dk}
+the spectral projector $P$ onto the pair is the thing that does not move.
+So the object to seek in closed form is
+\begin{equation}\label{eq:projform}
+\lambda_1^{\,T}\,\big\|P\,w_0\big\|,
+\end{equation}
+computed \emph{by projection}, never as a difference of two large amplitudes.
+\textbf{[CONJECTURED --- this is a proposal for the shape of a formula, not a
+result. Upstream flags it explicitly as not attempted.]} If it works it also
+answers, for this family, the ``is there a dominant-pair theorem'' question in
+\S\ref{sec:open}: the pair statement would be about $P$, not about two modes.
+
+\paragraph{The shared primitive is the dominant eigen\emph{space}.} Everything
+in \S\ref{sec:dev} and \S\ref{sec:compose} goes through verbatim with
+``dominant eigenvector'' replaced by ``spectral projector onto the top
+cluster'', $c_1$ by $\sum_{i\le r}c_i$, and $g_{\rm out}(1)$ by
+$g_{\rm out}(r)$. \textbf{That substitution should be the default reading of
+this document}, with rank one understood as the special case $r=1$ that is
+legitimate exactly when the top mode is isolated. The rank is a property of the
+family \emph{and of the sector}, and must be recorded per sector.
+
+\subsection{Which families and sectors this applies to}
+\label{sec:clusterscope}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+sector & top-of-spectrum structure & correct rank \\
+\midrule
+same-sign $(2,0)$, PM & isolated, gap $0.20$--$0.24$ & $r=1$; good to $0.05$ layers \\
+mixed $(1,1)$, PM & cluster of $2$, $g_{\rm in}=\Theta(q^{-n})$ & $r=2$; $r=1$ costs $+33$ layers at $n=64$ \\
+every other family & \textbf{not checked} & \textbf{unknown} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The rank-1 cost in the mixed sector is $+1.99$, $+11.51$, $+22.31$,
+$+33.41$ layers at $n=16,32,48,64$ \textbf{[VERIFIED]} --- growing roughly
+linearly in $n$, hence \textbf{not absorbable into a fitted constant}, which is
+what makes it a structural defect and not a calibration one. Rank $2$ is
+$-0.01$ layers flat over the same range. And the mixed sector is the one that
+sets the strong error at every $n$ and $T$ measured, so this is the operative
+case, not an edge case.
+
+\paragraph{Is the cluster shared, or is it PM's?} The mechanism proposed
+upstream is: the mixed block's spectrum is the union of the same-sign chain's
+two \emph{parity-block} spectra, and the two parity blocks' stationary laws
+differ only through the normalisers $q^{n}\pm1$, i.e.\ by a relative $O(q^{-n})$
+perturbation. Splitting this into what is shared and what is not:
+
+\begin{itemize}
+  \item \textbf{Shared, and unconditional:} the two parity classes' stationary
+        measures \emph{are} relative-$O(q^{-n})$ perturbations of one another
+        for every family, because $\pi$ is a shared object fixed by the sector
+        and not by the architecture (\texttt{numerics.tex} \S1).
+  \item \textbf{Not shared, and not proved:} that the mixed block's spectrum is
+        the union of the two parity-block spectra. This is verified for
+        \texttt{perfect\_matching} ($5\text{e-}16$ at $n=16$,
+        $2.5\text{e-}14$ at $n=32$) and has been checked for no other family.
+  \item \textbf{Not proved at all:} that close stationary measures force close
+        spectra. Two invariant subspaces of the same operator can carry
+        unrelated spectra; the closeness of the measures is suggestive and is
+        not an argument. \textbf{[CONJECTURED]}
+\end{itemize}
+
+\noindent So the honest statement is: \textbf{any family whose mixed sector
+decomposes into two parity blocks differing only by an $O(q^{-n})$ normaliser is
+a \emph{candidate} for the same cluster, and nobody has looked at a second
+one.} The cheap check for a new family is the two-depth local-rate diagnostic of
+\S\ref{sec:signature}(iii), which needs no spectrum; the confirming check is
+$\lambda_1-\lambda_2$ of the mixed block at three sizes, looking for $q^{-n}$.
+
+\paragraph{And the hazard is not specific to a pair.} A pair is the smallest
+cluster. Everything in this section is stated for general $r$ because the
+failure is ``$g_{\rm out}(1)$ is small'', not ``there are exactly two modes''.
 
 \section{The dominant-label approximation}
 \label{sec:dl}
@@ -354,6 +827,21 @@ in form. So a discrepancy between a closed form and an exact computation can be
 attributed: if it shrinks geometrically in depth it is DEV, and if it is flat in
 depth it is DL --- or it is neither, and something else is wrong.
 
+\begin{remark}[\eqref{eq:totalerr} inherits \eqref{eq:devbound}'s two
+hypotheses]\label{rem:totalerr_hyp}
+The DEV factor in \eqref{eq:totalerr} is \eqref{eq:devbound}, so it carries both
+of that bound's failure modes. For an $\ell^1$ readout the factor is not a
+factor at all --- there is no non-negative sum to truncate --- and the
+factorisation claim does not apply to notions \#5--\#8 as stated
+(\S\ref{sec:whichreadouts}). For a clustered top the factor is
+$1+R_0(1-\Theta(q^{-n}))^{s}\approx1+R_0$, i.e.\ it does not decay, and the
+``geometric versus flat'' attribution test below \emph{inverts}: an unresolved
+cluster produces a DEV error that looks flat in depth and would be misread as a
+DL error. Use the local-rate diagnostic (\S\ref{sec:signature}) to tell them
+apart. With DEV read at the cluster rank $r$ instead, \eqref{eq:totalerr} holds
+verbatim with $g_{\rm out}(r)$ in place of $\lambda_2/\lambda_1$.
+\end{remark}
+
 \begin{remark}[what \eqref{eq:totalerr} does not cover]
 It bounds the error of the \emph{approximation scheme}, given exact
 $\lambda_1$ and exact $c_1$. A family that then substitutes a fitted or
@@ -395,13 +883,23 @@ has no general method and no general error term.}
         rather than merely suggestive.
 \end{enumerate}
 
-\paragraph{One honest qualification.} That DEV needs only \emph{one}
-family-specific object is a fact about the exchangeable case, where a scalar
-mean map exists. For a family with a weak automorphism group the ``one object''
-is the operator itself, which is a much larger input. The separability claim is
-therefore: \textbf{DEV's family-specific input is always a single well-defined
-object supplied at one seam, but the size of that object varies by family.} The
-seam is what is shared, not the cheapness.
+\paragraph{Two honest qualifications.} \emph{First}, that DEV needs only
+\emph{one} family-specific object is a fact about the exchangeable case, where a
+scalar mean map exists. For a family with a weak automorphism group the ``one
+object'' is the operator itself, which is a much larger input. The separability
+claim is therefore: \textbf{DEV's family-specific input is always a single
+well-defined object supplied at one seam, but the size of that object varies by
+family.} The seam is what is shared, not the cheapness.
+
+\emph{Second}, and added when \S\ref{sec:cluster} was written: the family also
+has to supply \textbf{the rank}, per sector. Which rank makes DEV a truncation
+at a genuine gap is a spectral fact about that family's operator, it differs
+between the two sectors of the same family, and getting it wrong is not a loose
+constant --- it is an error growing linearly in $n$. That does not break the
+seam, because the rank is read off the same operator the seam already carries;
+it does mean \textbf{the shared layer must ask for it rather than assume $1$},
+and must record it alongside each family's verified range in the same way DL
+claims are recorded.
 
 \section{The other notions, for phase-list purposes}
 \label{sec:othernotions}
@@ -413,16 +911,24 @@ For each remaining notion: does the label step exist, does the amplitude step
 exist, what replaces them, what is the readout. Notion numbering is
 \texttt{convergence\_notions.tex} \S2.2.
 
+\textbf{Two things cut across every row and belong in every phase list.}
+(i) Wherever ``DEV'' appears below, read it at the family-and-sector's cluster
+rank, not at rank one (\S\ref{sec:reframing}); the rank is an input, and every
+phase list needs a phase that determines or asserts it. (ii) DEV means two
+different operations depending on the readout --- truncating a non-negative sum
+for \#1/\#3/\#4, approximating a vector for \#5--\#8 --- and only the first is
+a bound (\S\ref{sec:whichreadouts}).
+
 \begin{center}
 \begin{tabular}{llll}
 \toprule
 notion & label step & amplitude step & readout \\
 \midrule
-\#1 anticoncentration    & \textbf{deleted} (fixed $\vec 0$) & yes, unchanged & $e^{D}-1$ \\
+\#1 anticoncentration    & \textbf{deleted} (fixed $\vec 0$) & DEV & $e^{D}-1$ \\
 \#2/\#2$'$ spectral gap  & \textbf{none} & \textbf{none} & $\lambda_1$ itself \\
 \#3 relative, weak       & DL & DEV & $e^{D}-1$ \\
 \#4 relative, strong     & \textbf{max over \emph{pairs}} & DEV & $e^{D}-1$ \\
-\#5/\#6 additive         & DL, \emph{different argmax} & DEV, at $2T$ & $\operatorname{erf}$ \\
+\#5/\#6 additive         & DL, \emph{different argmax} & DEV \emph{on the vector}, at $2T$ & $\operatorname{erf}$ \\
 \#7/\#8 measurable       & \multicolumn{3}{l}{identical to \#5/\#6 --- no separate scheme exists} \\
 \bottomrule
 \end{tabular}
@@ -476,9 +982,22 @@ changes.
         decay rate; the whole separation between the notions is in the
         amplitude. Getting the depth argument wrong changes the asymptotic form
         (\texttt{numerics.tex} \S3).
+  \item \textbf{And DEV changes character, which the first two items do not say.}
+        \#5--\#8 read an $\ell^1$ norm, so by \S\ref{sec:whichreadouts} they are
+        \emph{not} of the form \eqref{eq:master}: DEV here approximates the
+        deviation \emph{vector} \eqref{eq:devexp} and then applies the readout,
+        rather than truncating a non-negative sum.
+        \textbf{Three consequences, none of them cosmetic.} DEV is no longer a
+        lower bound --- it can over-report, and in the mixed sector it does, by
+        $10^{13}$. \eqref{eq:totalerr}'s factorisation does not apply as written
+        (Remark~\ref{rem:totalerr_hyp}). And the standing check of
+        Proposition~\ref{prop:signrule} --- ``an estimate above the truth is a
+        bug'' --- is \emph{not} available on these notions, so a phase list for
+        \#5--\#8 needs a different guard than a phase list for \#3.
 \end{enumerate}
 \#7 and \#8 need no scheme of their own: they equal \#5 and \#6 at $k=2$, and
 that equality is a $k=2$ accident that must be quoted with its caveat.
+
 
 \paragraph{\#4 Relative, strong --- the one that is not simpler.}
 \textbf{This is the interesting finding, and it goes the other way.} In the
@@ -489,7 +1008,11 @@ the other notions do not:
   \item There is no ``dominant pair'' theorem for any family, proved or
         conjectured. DL has no analogue here, so the label step currently has no
         approximation at all --- only exhaustive evaluation, which is why this
-        notion's reach is a memory wall at $n\approx12$.
+        notion's reach is a memory wall at $n\approx12$. (Note the collision of
+        vocabulary: this ``pair'' is a pair of \emph{labels}, and is unrelated
+        to the near-degenerate pair of \emph{eigenvalues} in
+        \S\ref{sec:cluster}. Two different open problems, and conflating them
+        would be easy.)
   \item DEV still applies to the depth dependence, so the amplitude step
         survives unchanged. The scheme is therefore \emph{half} present:
         amplitude yes, label no.
@@ -502,23 +1025,58 @@ whether \#4 is reachable beyond $n\approx12$ depends entirely on its answer.
 \paragraph{Summary for the phase lists.} The user's prior --- that most notions
 should be much simpler --- \textbf{holds for \#1 and \#2/\#2$'$}, which delete
 steps outright; \textbf{is neutral for \#5--\#8}, which are \#3's structure with
-a different DL claim and a different readout; and \textbf{fails for \#4}, which
-is strictly harder and is missing an approximation rather than having a simpler
-one.
+a different DL claim, a different readout, and a DEV step that is no longer a
+bound; and \textbf{fails for \#4}, which is strictly harder and is missing an
+approximation rather than having a simpler one.
+
+\textbf{One correction to that summary, from \S\ref{sec:cluster}.} ``Simpler''
+above counts \emph{steps}, and the cluster rank is not a step --- it is an
+input to a step that every one of these notions shares. \#2/\#2$'$ look
+simplest of all and are the most exposed: a phase list that reports
+``$\lambda_1$'' without reporting whether $\lambda_2$ is $0.2$ away or
+$q^{-n}$ away has omitted the only thing that decides whether any other
+notion's amplitude is computable.
 
 \section{Open}
+\label{sec:open}
 
-\begin{itemize}
+Ordered by how much closing one would change what the project can compute.
+
+\begin{enumerate}
+  \item \textbf{Is the amplitude \eqref{eq:projform} --- a projector norm rather
+        than a difference of two amplitudes --- obtainable in closed form?}
+        \textbf{[CONJECTURED, not attempted.]} This is the one open item whose
+        answer changes what a formula can do rather than how well it is
+        certified. It is well posed precisely because $P$ is the conditioned
+        object (Prop.~\ref{prop:dk}) while the individual amplitudes are not.
+  \item \textbf{Does any family other than \texttt{perfect\_matching} have a
+        clustered mixed sector?} Nobody has looked. The mechanism argument in
+        \S\ref{sec:clusterscope} has one shared ingredient and two unproved
+        ones, so the answer is genuinely unknown, and a ``no'' would be as
+        informative as a ``yes'': it would tell us the shared layer may default
+        to rank one and only PM needs the exception.
+  \item \textbf{Do close stationary measures force close spectra?} The step
+        \S\ref{sec:clusterscope} could not make. As stated it is false in
+        general (two invariant subspaces of one operator can carry unrelated
+        spectra); what is wanted is the extra structure that makes it true here.
+        Closing this would turn item 2 from a survey into a theorem.
   \item \textbf{Is there a dominant-pair theorem for \#4, for any family?}
         Open, and it decides whether the strong relative error is computable
-        past $n\approx12$.
+        past $n\approx12$. Unrelated to items 1--3 despite the shared word
+        ``pair''.
   \item \textbf{Is $R_0$ in \eqref{eq:devbound} boundable a priori?} It controls
         the handover depth \eqref{eq:handover} and is currently observed rather
         than bounded. A bound would turn DEV from an asymptotic method into one
-        with a certificate at finite depth.
+        with a certificate at finite depth. \S\ref{sec:cluster} raises the
+        stakes: at rank one in a clustered sector, $R_0$ is the \emph{whole}
+        error, since the geometric factor never decays.
   \item \textbf{Does DL-amp imply DL-curve above a computable depth?} Believed
         yes and used as though proved. The handover depth is the object to
         bound, and it is not the same as \eqref{eq:handover}.
-\end{itemize}
+  \item \textbf{What is the $\sqrt n$ residual in \eqref{eq:cancel}?} Five
+        points, fitted, and nothing depends on it --- but a two-mode model that
+        explains twelve decades and leaves exactly one clean power is either
+        one term short of exact or lucky, and it is cheap to find out which.
+\end{enumerate}
 
 \end{document}

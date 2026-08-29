@@ -15,6 +15,7 @@ picking a folder silently.
 | `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written |
 | `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open |
 | `numerics.tex` | how to evaluate those forms without the floating point lying to you | written (T8); migrated out of `convergence_reductions.tex` §4 |
+| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs and where each assumption enters | written (T9/T9a) |
 | `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | written (A2a) |
 | `mele_strong_summary.md` | finding aid for Mele et al. — third-party, summary only, never copied | written (A2a) |
 | `eight_notions_plan_summary.md` | finding aid for the upstream eight-notions plan; most of its content is already imported above | written (A2a); **source is not in `sources/` and is volatile — see its Handling section** |
@@ -25,17 +26,23 @@ summary is what gets read and cited; the full text is for when the summary
 points at a specific result. Nobody should have to read a 100-page paper mostly
 about other things to work here.
 
-## Which of the three documents does a new fact go in?
+## Which of the four documents does a new fact go in?
 
 The split is only worth having if the next person can place a fact without
-asking. Three questions, in order — the first that answers yes wins:
+asking. Four questions, in order — the first that answers yes wins:
 
 1. **Does it say what a quantity *is*, or how two quantities relate?**
    → `convergence_notions.tex`. Definitions and relations, nothing else.
 2. **Does it say what we evaluate *instead of* a definition, and under what
    hypothesis?** → `convergence_reductions.tex`. Every entry there names the
    assumption licensing it, by label.
-3. **Would it still be true for a completely different Markov kernel with the
+3. **Is it about an object that is *not equal* to what it stands in for?**
+   → `approximations.tex`. An approximation always needs an error term and a
+   direction; a reduction with its assumption discharged needs neither. Filing
+   an approximation among the reductions is how it acquires the appearance of
+   exactness, which is the same failure the notions/reductions split guards
+   against, one level down.
+4. **Would it still be true for a completely different Markov kernel with the
    same structure?** → `numerics.tex`. Gauges, conditioning, floors,
    cancellation, overflow, and conventions whose violation produces a plausible
    wrong number rather than an error.
@@ -43,7 +50,12 @@ asking. Three questions, in order — the first that answers yes wins:
 Anything true of only one circuit family goes to `families/<f>/theory.tex`
 regardless of which box it would otherwise fall in — that test comes first.
 
-The boundary between 2 and 3 in one line: **reductions says *what* we compute
+The boundary between 3 and 4 in one line: an approximation's error term is
+mathematics and survives exact arithmetic; a conditioning ceiling is arithmetic
+and vanishes in exact arithmetic. Both can be exponential in `n` and they
+**compound** — `approximations.tex`'s "two gaps" subsection works one case through.
+
+The boundary between 2 and 4 in one line: **reductions says *what* we compute
 and *why that is allowed*; numerics says *how* to compute it and *when the
 arithmetic stops being trustworthy*.** A conditioning ceiling is numerics; the
 assumption that licenses the symmetrisation in the first place (A6) is

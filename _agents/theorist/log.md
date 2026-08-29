@@ -440,3 +440,136 @@ propagation), which catches a transposed applier, dropped class multiplicities,
 and a wrong reference row — all silent otherwise. Plus a retrofit for legacy
 diagonal curves whose rows were discarded. And it needs A6, which T6 shows fails
 for brickwork at even depth, so it is not universally available either.
+
+## 2026-08-29 — T9 / T9a, `theory/approximations.tex` finished
+
+Picked up the predecessor's 427-line draft rather than restarting. Read the
+new upstream note `theory/claude/eigenstructure_notes_2026-08-29.md` directly
+(read-only) before the Manager's correction arrived, and had independently
+reached the same conclusion: the "doubly degenerate" framing is wrong.
+
+### The retraction, and why I would have caught it anyway
+
+The Manager relayed the `fastchains.py:435-448` docstring as an *independent
+confirmation* of a doubly-degenerate top eigenvalue, then retracted. Two
+reasons it was never a confirmation, both visible without the retraction:
+
+1. `1e-14` is exactly the float64 resolution of a quantity that the exact
+   table gives as `1.0023e-14` at n=64. A number equal to the noise floor of
+   the tool that measured it is not evidence of a structural fact.
+2. The docstring was arguing *for* `sqrt(K_ij K_ji)` and *against* `eig`/`svd`
+   — i.e. it was a conditioning argument. A conditioning argument whose
+   conclusion is "degenerate" has already contradicted itself: degeneracy is a
+   basis ambiguity and costs nothing numerically.
+
+Recorded because this is the third instance of the project's standing shape
+(right number, wrong reason) and the first where the wrong reason came through
+the Manager. Standing correction applied: treat relayed framings as claims.
+
+### What I derived that was not in any source
+
+- **The sign rule (`prop:signrule`).** eq. (1) has `c_i >= 0`, so *no*
+  truncation can exceed the truth. Upstream's rank-1 mixed estimate exceeds
+  the truth by 1.2e13. That is therefore not an eigenvector error and not a
+  modelling error — it is a **proof that the mixed additive amplitude is not
+  of the form eq. (1)**. Chasing this down gave the missing §1.2: `l^1` and
+  signed-linear readouts (#5-#8) do not have a non-negative spectral
+  expansion, quadratic ones (#1/#3/#4) do. That distinction was nowhere in the
+  repo and it decides the *sign* of every DEV error term. The draft's abstract
+  asserted "both approximations under-report" flatly; it is true for DL
+  unconditionally and for DEV only on the quadratic notions.
+- **Cluster truncation with two gaps (`prop:cluster`, `prop:nocutinside`).**
+  Truncating at rank r replaces the *inner* gap by the *outer* one in the
+  error exponent. Corollary that cutting inside a cluster is merely loose in
+  the non-negative case and catastrophic in the signed case — which is the
+  one statement that explains both "rank 2 is essentially exact" and "rank 3
+  blows up by 3.9e5" from the same inequality.
+- **The pointwise-amplification lemma (`lem:pointwise`).** If `||u-u^||_{L2(pi)}
+  <= eta||u||` and x carries share `sigma` of the norm, the relative error at
+  x can be `eta/sqrt(sigma)`, attained. Makes T9a item 3's "structurally
+  unable" precise: Davis-Kahan / Rayleigh / residual enclosures are all L^2
+  statements and lose `sigma^{-1/2}`. Numbers: measured `1-|cos| ~ 0.16/N`
+  gives eta ~ 4.5e-2 at n=128; share 1e-29 permits a relative amplitude error
+  of 1e13 — **the same order as the observed cancellation**. So the
+  eigenvector accuracy and the amplitude uncertainty were never in tension.
+  The generalisation that made this worth a lemma: *every* amplitude in this
+  project is read at the extreme of the stationary law, so this applies to the
+  relative-error notions too, not just the mixed additive one. It is also why
+  PM's open question 2 (uniform Koenigs convergence down to h=0) is the one
+  that matters.
+
+### The one numerical check I ran (scratchpad, stdlib, ~1 s)
+
+The two-mode model predicts cancellation `= 1/(gT)`, not `1/g`. Against the
+upstream exact gaps and measured cancellations at T=14, n=16..64:
+
+| n | 16 | 24 | 32 | 48 | 64 |
+| measured/(1/(gT)) | 2.08 | 2.58 | 2.94 | 3.67 | 4.05 |
+
+Twelve decades explained, one residual factor left, and that factor is
+`0.52 sqrt(n)` to 3% on all five points. Also: `1/g` alone (what the upstream
+prose says) overshoots by a *drifting* 3.4-6.8x. Immaterial to conclusions —
+recorded because `1/g` is depth-independent and `1/(gT)` is not, so the prose
+version predicts the wrong depth dependence. Put in the doc as a small
+correction to the source's own summary, not as a finding.
+
+Calibration check done first: `lam_inf + 1/N + a2/N^2` with N = n (qubits, not
+2n) reproduces the exact 40-digit lam_1 to 3.6e-5 at n=32 and 1.0e-5 at n=96.
+
+### Not derived, and marked as such in the doc
+
+- **The Theta(N) timescale.** The two-mode model gives local rate
+  `lam(1 + 1/(T-T_0))` with `T_0 = eps_0/g` set by the *initial coefficients*.
+  So "descends to lam_* only at T = Theta(N)" is an empirical determination of
+  T_0, not a consequence of the near-degeneracy. Upstream states it as though
+  the mechanism implies it. It does not. Tagged [FITTED] for the timescale,
+  [VERIFIED] for the shape.
+- **Whether close stationary measures force close spectra.** This is the step
+  the "mechanism" needs and it is false as a general statement — two invariant
+  subspaces of one operator can carry unrelated spectra. What *is* shared and
+  unconditional is that the two parity classes' stationary measures differ by
+  a relative O(q^-n) for every family, since pi is a shared object. So the
+  cross-family prediction is a plausibility argument, tagged [CONJECTURED],
+  and no second family has been looked at.
+- **`||P w_0||` in closed form.** Upstream tags it [O] and not attempted; I
+  kept that tag. It is a proposal for the *shape* of a formula.
+
+### Placement calls
+
+- The general cluster theory (both propositions, Davis-Kahan two-gap,
+  pointwise lemma, sign rule, the local-rate diagnostic) is family-independent
+  and went in `theory/approximations.tex`. PM's numbers appear there only as
+  the witness that the hazard is real, always named as PM's, with a
+  §"Which families and sectors this applies to" saying no other family has
+  been checked.
+- PM's own eigenstructure — the exact gap table, the rank table with its layer
+  costs, the parity-block mechanism, the projector proposal for kappa, the
+  eigenvector accuracy — went to `families/perfect_matching/theory.tex` as a
+  new subsection that points *up* to the shared document for the argument and
+  explicitly says "do not restate the general argument here, do not move these
+  numbers up".
+- Section order inside `approximations.tex`: the cluster section sits between
+  DEV and DL, not at the end, because it is a correction to DEV's error term
+  rather than a separate topic. A reader who takes DEV's rank-1 statement away
+  without it walks off with a vacuous bound. Recorded in a source comment so
+  nobody "tidies" it to the back.
+
+### Things I changed in the draft that were not wrong, only unhedged
+
+- `eq:totalerr`'s "geometric versus flat" attribution test **inverts** under an
+  unresolved cluster: the DEV error then looks flat in depth and would be read
+  as a DL error. Added as a remark, with the local-rate diagnostic as the way
+  to tell them apart. This is the kind of thing that would have produced a
+  confident wrong attribution.
+- §"Why one is separable" gained a second qualification: the family must supply
+  **the rank, per sector**, not only the mean map. It differs between the two
+  sectors of the same family. This does not break the seam (the rank is read
+  off the operator the seam already carries) but the shared layer has to ask.
+
+### Noticed, not acted on
+
+`families/perfect_matching/theory.tex` uses the label **A6** for an upstream
+assumption ("the max over labels is attained at k=0") while shared **A6** is
+reversibility of the sector kernel. Two different assumptions, one label, in
+documents that cite each other. Reported to the Manager rather than renamed,
+since the family doc has another editor active in it.

@@ -195,7 +195,7 @@ growth phase} --- the erf readout and the Koenigs linearisation are free. Whethe
 $\kappa$ is derivable from first principles is the most interesting open
 question this family carries.
 
-\subsection*{The subdominant eigenvalue --- a recorded discrepancy}
+\subsection*{The subdominant eigenvalue --- which $1/N$ to use (settled)}
 \label{sec:lamstar}
 
 Two source documents state different formulas:
@@ -204,23 +204,160 @@ Two source documents state different formulas:
 \lambda_* &= \frac{2}{q^2+1}+\frac1{N-1}+O(N^{-2}) &&\text{(\texttt{pcg\_notes.tex}, and the asymptotics work)}
 \end{align}
 
-\textbf{Recorded, not silently resolved.} Our reading:
+They differ by $\tfrac1{N-1}-\tfrac1N=\tfrac1{N(N-1)}=O(N^{-2})$ ---
+\emph{exactly the order of the term the second form already discards}. As
+\emph{asymptotic} statements they are therefore not in conflict at all, which
+is probably why the discrepancy survived upstream unremarked. They do give
+different numbers at finite $N$, so code must choose.
 
+\paragraph{Use $1/(N-1)$, on two independent measurements that agree.}
 \begin{itemize}
-\item The two differ by $\tfrac1{N-1}-\tfrac1N=\tfrac1{N(N-1)}=O(N^{-2})$ ---
-      \emph{exactly the order of the term the second form already discards}. As
-      \emph{asymptotic} statements they are therefore not in conflict at all,
-      which is probably why the discrepancy survived.
-\item They do give different numbers at finite $N$, so code must choose.
-\item \textbf{Use $1/(N-1)$.} It is what the newest asymptotics work uses, and
-      it is directly supported by measurement: the residual after subtracting
-      $2\mu+1/(N-1)$, times $N^2$, is $1.57$ at $n=64$ and $1.37$ at $n=256$ ---
-      consistent with a genuine $O(N^{-2})$ correction. An independent review
-      separately confirms the $1/(N-1)$ term is $q$-independent.
-\item Unreconciled: the two documents also claim different depth accuracies
-      ($0.006$ vs $0.02$ layers). We have not established whether those refer to
-      the same quantity, and they may not.
+\item The residual $O(N^{-2})$ coefficient left after subtracting
+      $2\mu+1/(N-1)$ \emph{settles} rather than drifting: $+0.53$, $-0.25$,
+      $-0.69$ at $q=2,3,5$ (\texttt{pcg\_notes.tex}, Remark ``Which $1/N$ to
+      use''). Settling is the whole argument --- a drifting coefficient would
+      mean the $1/N$ term itself was wrong.
+\item A Richardson extrapolation of the exact lumped size chain over
+      $N=128\ldots2048$ at $q=2$ gives
+      $\lambda_1=\tfrac{2}{q^2+1}+a_1/N+a_2/N^2+\cdots$ with $a_1=1$ to
+      $10^{-6}$ and $a_2=1.5238(1)$. Since
+      $\tfrac1{N-1}=\tfrac1N+\tfrac1{N^2}+O(N^{-3})$, the $1/(N-1)$ form
+      \emph{absorbs exactly $1$ of that $1.524$}, leaving $0.524$ --- which is
+      the $+0.53$ above, to two digits, from a completely different
+      computation. This is why $1/(N-1)$ is the better finite-$N$ choice and
+      not merely the more recent one.
 \end{itemize}
+An independent review separately confirms the $1/(N-1)$ term is
+$q$-independent; note that the \emph{residual} coefficient is not
+($+0.53/{-0.25}/{-0.69}$ above), so do not carry $0.524$ to $q\neq2$.
+
+\paragraph{Correction, 2026-08-29.} An earlier draft of this subsection cited
+a third measurement --- residual $\times N^2$ equal to $1.57$ at $n=64$ and
+$1.37$ at $n=256$, from \texttt{pcg\_asymptotics\_2026-08-29.md} --- as the
+evidence. Discard it. That pair is $\approx3\times$ the other two and
+\emph{decreasing} in $n$, which no genuine $c/N^2$ residual does; and
+$a_2+a_3/N$ evaluates to $1.655$ at $n=64$ and $1.557$ at $n=256$, so the pair
+is consistent with $1/N$ having been subtracted and the column labelled
+$1/(N-1)$. The conclusion is unchanged and now rests on better evidence.
+
+\paragraph{The two depth accuracies are the same quantity, differently
+combined.} \texttt{pcg\_formula.tex} claims $0.006$ layers and
+\texttt{pcg\_notes.tex} $0.018$; both are the worst residual of the crossing
+depth to $\epsilon=10^{-2}$ over $48\le N\le4096$ at $q=2$. There is no
+disagreement. Both refer to the \emph{multiplicative} (relative) error curve
+$\epsilon(t)=\exp(\gamma(q)N\lambda_*^{\,t})-1$, inverted to
+\begin{equation}\label{eq:depthpcg}
+t(N,\epsilon)=\frac{\ln\!\big(\gamma(q)N/\ln(1+\epsilon)\big)}{\ln(1/\lambda_*)} ,
+\end{equation}
+\emph{not} to the erf readout \eqref{eq:closedform} for the strong measurable
+error --- do not transfer either figure to that formula. The $0.018$ figure is
+\eqref{eq:depthpcg} used \emph{as derived}: $\lambda_*$ with $1/(N-1)$, and
+$\ln(1+\epsilon)$ in the numerator. The $0.006$ figure is the cruder pairing,
+$\lambda_*$ with $1/N$ and $\epsilon$ in place of $\ln(1+\epsilon)$, which wins
+by \emph{error cancellation}: its two errors partly cancel against the $O(1/N)$
+deficit of the amplitude $\gamma(q)N$.
+
+\textbf{The operational rule is therefore a pairing rule, not a ranking.} Use
+$1/(N-1)$ for $\lambda_*$ as a spectral quantity, and when you do, use
+$\ln(1+\epsilon)$ with it and expect $0.018$ layers --- not $0.006$. Mixing
+$1/(N-1)$ with bare $\epsilon$ takes the accuracy of neither. The depth
+formula is accurate as a \emph{combination} and must not be decomposed into
+separately accurate pieces.
+
+\subsection*{The mixed sector's top pair is a cluster, and it sets the rank}
+\label{sec:pmcluster}
+
+\textbf{The general theory is shared and lives in
+\texttt{theory/approximations.tex} \S``Rank one is the wrong rank when the top
+of the spectrum is clustered''.} What is family-specific, and therefore here, is
+that \emph{this} family's mixed sector is in that regime, with these numbers.
+Do not restate the general argument from here; do not move these numbers up.
+
+\paragraph{The gap.} Exact rational arithmetic on the lumped size chain, roots
+to $40$ digits, $q=2$:
+
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$n$ & 16 & 24 & 32 & 48 & 64 & 96 \\
+\midrule
+$\lambda_1-\lambda_2$ (mixed) & $1.48\text{e-}2$ & $3.41\text{e-}4$ & $3.96\text{e-}6$ & $2.51\text{e-}10$ & $1.00\text{e-}14$ & $8.66\text{e-}24$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{[VERIFIED]}, $q=2$, $16\le n\le96$. The gap is strictly
+positive at every $n$: \textbf{the dominant eigenvalue is simple}, closing like
+$q^{-n}$ times a slowly growing factor. The gap from this pair down to the rest
+of the spectrum is $0.20$--$0.24$ and flat in $n$.
+
+\paragraph{Not ``doubly degenerate''.} Two places upstream
+(\texttt{rank\_truncation.py}, \texttt{strong\_pcg/fastchains.py:435--448})
+describe the mixed dominant eigenvalue as doubly degenerate to $10^{-14}$.
+Those are \texttt{float64} readings at the sizes that code runs and are correct
+as numbers --- $10^{-14}$ is the exact gap at $n=64$ --- but wrong as a
+description, and the wrong description points at the wrong repair. See the
+shared document's remark on this; it is one of the project's standing examples
+of a right number carrying a wrong reason.
+
+\paragraph{The rank, per sector. This is the family's input to the shared
+approximation scheme, alongside the mean map.}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+sector & top of spectrum & correct rank \\
+\midrule
+same-sign $(2,0)$ & isolated, gap $0.20$--$0.24$ & $r=1$, accurate to $0.05$ layers \\
+mixed $(1,1)$ & cluster of two, $g_{\rm in}=\Theta(q^{-n})$ & $r=2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Depth error against the exact strong additive error at
+$\epsilon=10^{-2}$, mixed sector \textbf{[VERIFIED]}: rank $1$ costs $+1.99$,
+$+11.51$, $+22.31$, $+33.41$ layers at $n=16,32,48,64$ --- \textbf{growing
+roughly linearly in $n$, so it cannot be absorbed into a fitted constant} ---
+while rank $2$ is $-0.01$ layers flat over the same range. Rank $3$, which
+breaks the \emph{second} pair, is wrong by $3.9\times10^{5}$ relative at $n=64$.
+\textbf{Truncate by pairs.} And the mixed sector is the one that sets the strong
+error at every $n$ and $T$ measured, so this is the operative case.
+
+\paragraph{Mechanism, verified for this family.} The mixed block's spectrum is
+exactly the union of the same-sign chain's two parity-block spectra:
+$\lambda_1(\text{mixed})=\lambda_2(\text{same, even})$ and
+$\lambda_2(\text{mixed})=\lambda_2(\text{same, odd})$, to $5\text{e-}16$ at
+$n=16$ and $2.5\text{e-}14$ at $n=32$ \textbf{[VERIFIED]}. So the top pair is
+one subleading eigenvalue from each of \emph{two different matrices}, whose
+stationary laws differ only through the normalisers $q^{n}\pm1$ --- a relative
+$O(q^{-n})$ perturbation. \textbf{[CONJECTURED]} that this is why the gap
+closes at that rate; nobody has proved that close stationary measures force
+close spectra, and in general they do not.
+
+\paragraph{Consequence for the mixed amplitude, and the open route.} Written as
+two amplitudes the pair is unusable: at $T=14$ the two modes taken separately
+are $1.05\times10^{12}$ each against a true $8.7\times10^{-2}$ at $n=64$, a
+cancellation of $1.2\times10^{13}$ \textbf{[VERIFIED]}. The escape --- flagged
+upstream as not attempted, and \textbf{[CONJECTURED]} here --- is that the two
+amplitudes are never needed separately: the spectral projector $P$ onto the pair
+is the well-conditioned object ($\|\delta P\|\sim10^{-13}$ flat in $n$ under a
+$10^{-13}$ perturbation, while $u_1$ itself rotates by $3.0\times10^{-2}$ at
+$n=64$), so the target is $\lambda_*^{T}\|Pw_0\|$ computed by projection.
+\textbf{This is the concrete proposal for deriving $\kappa$}, the one fitted
+constant in \eqref{eq:closedform}, and it is the most promising open item this
+family carries.
+
+\paragraph{The eigenvector's measured accuracy, and what it does \emph{not}
+certify.} The Koenigs profile matches the exact eigenvector to
+$1-|\cos|\approx0.16/N$ over $32\le n\le2048$ \textbf{[VERIFIED]}, confirming
+the eigenvector conjecture at that accuracy. \textbf{That is an $L^2(\pi)$
+statement and it certifies nothing about the amplitude}, which is a pointwise
+value at a configuration carrying $\sim10^{-29}$ of the norm; the shared
+document's pointwise-amplification lemma turns the measured $L^2$ accuracy into
+a permitted amplitude error of order $10^{13}$ --- the same order as the
+observed cancellation. This is exactly why open question~2 below (uniform
+convergence to the Koenigs linearizer \emph{down to} the extremal label) is the
+one that matters and why no $L^2$ check can close it.
 
 \subsection*{Dominant-label facts, with their verified ranges}
 
@@ -305,6 +442,10 @@ Family-specific, and \emph{not} inherited:
 \emph{Non-negativity of the spectrum} --- closed by Prop.~A
 (Remark~\ref{rem:psd}), though still listed as open upstream.
 \emph{Rank of $\bar K$} --- closed, as above.
+\emph{Which $1/N$ belongs in $\lambda_*$, and the $0.006$-vs-$0.018$ depth
+accuracies} --- both closed in \S\ref{sec:lamstar} (2026-08-29): $1/(N-1)$, on
+two agreeing measurements, and the two accuracies are one quantity in two
+pairings.
 
 \paragraph{Refuted approaches --- do not re-walk.}
 The Mehler / Ornstein--Uhlenbeck picture for the dominant eigenvector

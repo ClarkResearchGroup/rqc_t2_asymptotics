@@ -76,3 +76,48 @@ not flagged — and that instance is the more dangerous one:
 in a section, sweep the shared/common phases for the same instruction.** A
 document with a spine and per-case departures will carry a defect in both, and
 the spine copy is executed more often.
+
+
+## Why a fresh reader beats a better-informed one
+
+The Planner, on why his fact-checker found things he had not, having written the
+document and read the sources more than it had:
+
+> "That is what an inherited number does: it arrives with authority attached and
+> never gets tested against the text around it. … the fact-checker's real value
+> was not knowing the sources better than me — it was **reading the document as
+> a stranger, with nothing invested in any sentence.**"
+
+The instance: a figure sat eleven lines below an inequality that refutes it and
+one section above a rule that also refutes it. He had the refutation on the same
+screen and did not hold the number against it.
+
+This is now the top entry in "what has actually caught errors here", and it is
+cheap: **a reader with no stake in the text, told to check it against its
+sources, finds things the author cannot.** Spawn one against any document that
+has been written over a long session. Do not spawn the author to re-read their
+own work and expect the same yield.
+
+## Every failure branch presupposed the step ran
+
+The Implementer found Phase 0 had no branch for its prerequisite not existing.
+The Planner then read **every** `If it fails:` branch in the document:
+
+> "all of them diagnose a *wrong answer*, and every one presupposes the step ran
+> and returned something. So there was nothing to patch in Phase 0 — the branch
+> was missing from all of them."
+
+A whole category of failure was absent from a document specifically written to
+have a failure branch at every step. Worth remembering as an audit move: ask
+what *kind* of failure the branches cover, not whether branches exist.
+
+## The Planner caught himself reaching for the tidier claim
+
+On two unreconciled regime conditions that would have been clean to merge:
+nobody has checked whether they are the same condition, so he stated both, said
+they are unreconciled, told the reader to take the conjunction meanwhile, and
+named the cheap way to settle it. He flagged that this was the same pull he had
+recorded against himself earlier, and that he noticed it this time.
+
+The cost is real and he named it: the conjunction may be over-conservative. But
+it is wrong in the safe direction and cheap to correct once measured.

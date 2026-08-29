@@ -82,6 +82,23 @@ about equality-vs-bound that the Archivist correctly declined to make.
 ## T4 — Compile the three `.tex` files once — TODO — unassigned
 Anna fixed missing `booktabs`/`bm`/macro definitions in all three by
 inspection; there is no LaTeX on this machine, so no build has been verified.
+**Known hazard:** `convergence_reductions.tex` §3 contains four `\ref`/`\eqref`
+pointing at labels defined in `convergence_notions.tex` (`prop:add`, `prop:rel`,
+`prop:meas`, `eq:eigendecomp`). They render as `??` in a standalone build —
+expected, not a new bug. Either build as one master document or accept them.
+
+## T6 — Settle A1 for open-boundary brickwork — ACTIVE — Theo Theorist
+Compare the EO and OE orientation-word values for a depth-2 open brickwork at
+n=4. Theo's estimate: minutes of work. **It gates every strong notion in two of
+our seven family folders**, so it is the cheapest high-leverage item open.
+Currently recorded as UNESTABLISHED at even depth — no counterexample, but the
+licensing argument in §3 does not support it.
+
+## T7 — Close the depth-accuracy bullet in the family theory doc — TODO — Implementer
+`families/perfect_matching/theory.tex`: the 0.006-vs-0.02 figures are not a
+disagreement — same quantity, two combinations, the cruder winning by error
+cancellation. Add the rider that with `1/(N-1)` you must also use `ln(1+eps)`,
+giving 0.018 layers rather than 0.006.
 
 ## T5 — Independently check the Dalzell erratum — TODO — unassigned
 Upstream `WORKING_NOTES.md` finds two mis-transcriptions in Belkin's

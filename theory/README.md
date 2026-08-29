@@ -12,8 +12,8 @@ picking a folder silently.
 
 | File | Covers | Status |
 |---|---|---|
-| `convergence_notions.tex` | the notions and how they relate — **definitions only** | skeleton |
-| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | skeleton; assumption audit started |
+| `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written |
+| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2, 4 written (T1); §3 audit by A2a; §5 open |
 | `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | written (A2a) |
 | `mele_strong_summary.md` | finding aid for Mele et al. — third-party, summary only, never copied | written (A2a) |
 | `eight_notions_plan_summary.md` | finding aid for the upstream eight-notions plan; most of its content is already imported above | written (A2a); **source is not in `sources/` and is volatile — see its Handling section** |

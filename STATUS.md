@@ -23,7 +23,7 @@ it's empty, nothing is blocked on you. Answered items move out.
 |---|---|---|
 | 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
 | 9 | *(partly answered — item 4 was your correction; the rest are now claims in the auditor's notes.)* Percy's two brief criticisms: TRS as a checked precondition rather than a construction-time assumption, and the asymptotic guess being less family-specific than §6 implies. | nothing yet |
-| 10 | **Brickwork has a proved-region restriction**: Belkin's `app:psd_circuits` gives it the Hermiticity property **only at odd depths**. Constrains two of seven folders. Not a decision — but if you know a stronger result it changes what shared code may assume. | brickwork families |
+| 10 | **Brickwork got worse, and it's now the cheapest thing to fix.** Beyond the odd-depth restriction: Theo finds §3's licensing argument doesn't actually support brickwork at even depth — open-boundary loses three assumptions together there (periodic loses two). Recorded as **unestablished, not false**; nobody has a counterexample. He says one depth-2 run at n=4 settles it in minutes, and it gates every strong notion in two of seven folders. **I've assigned it to him.** | brickwork families |
 | 11 | **Two unverified inheritances**: the Dalzell erratum and its "changes no conclusion" judgement (T5), and nobody has compiled the `.tex` files (T4). Recorded as unverified rather than assumed fine. | nothing yet |
 | 12 | **Percy found a bug in your Phase 2 sketch.** Step 4's "exact eigenvalue from Lanczos or whatever" — Lanczos assumes symmetry, and the moment operator is **not symmetric in the permutation basis** (Hermitian operator, non-orthogonal basis; a recorded trap that has bitten before). The playbook now says use a non-symmetric solver or change basis first. Flagging because it was your step, not to action. | nothing |
 
@@ -58,7 +58,7 @@ finds them. Contents are stubs; the structure is the deliverable.
 | Anna Archivist | done (A1, A2a) | next: A2b code port, once `PATTERN.md` and the volatile dir allow |
 | Percy Planner | done (P1, P2) | next pass blocked on Theo's reductions §2 |
 | Iggy Implementer | not spawned | waits on structure + port |
-| Theo Theorist | **running** | T1 — the reductions (§1, §2, §4); Anna cleared and narrowed it |
+| Theo Theorist | **running** | T6 — settling A1 for open brickwork, plus three theory edits |
 | Adam Auditor | not spawned | notes seeded ahead of him at `_agents/correctness-auditor/notes.md` |
 | Sammy Speedster | not spawned | deferred until there's real code to review |
 

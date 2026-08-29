@@ -249,13 +249,24 @@ $\Lambda_{T+1-i}$ equal in distribution --- then at that depth:
 \end{enumerate}
 \end{lemma}
 
-\noindent\emph{Proof.} Write $W=X^\dagger\Lambda_{\rm mid}X$ with
-$X=\Lambda_{\lceil T/2\rceil}\cdots\Lambda_1$ (for even $T$, absorb the middle
-pair). Self-adjointness of each factor gives $W^\dagger=W$; positivity of
-$\Lambda_{\rm mid}$ gives $W=Y^\dagger Y\succeq0$ with
+\noindent\emph{Proof.} $W^\dagger=\Lambda_1^\dagger\cdots\Lambda_T^\dagger
+=\Lambda_1\cdots\Lambda_T$, which is the reversed word, which the palindrome
+hypothesis identifies with $W$: that is (1). For (2), put
+$X=\Lambda_{\lfloor T/2\rfloor}\cdots\Lambda_1$; then $W=X^\dagger X$ at even
+$T$ and $W=X^\dagger\Lambda_{\rm mid}X=Y^\dagger Y\succeq0$ at odd $T$, with
 $Y=\Lambda_{\rm mid}^{1/2}X$. For (3), $U=g_T\cdots g_1$ has
 $U^{\mathsf T}=g_1^{\mathsf T}\cdots g_T^{\mathsf T}$, distributed as the
-reversed word, which the palindrome hypothesis identifies with $W$. $\square$
+reversed word. $\square$
+
+\begin{remark}[correlated layers: condition first]
+The lemma is stated for a word of \emph{layer} moment operators, which presumes
+the layers independent. Where they are not, the same argument runs after
+conditioning on whatever makes the two halves independent and
+inversion-related --- which is exactly the middle-layer conditioning by which
+Belkin proves A1$''$ for permuted brickwork despite its layers being drawn from
+one another. So PB is not an exception to the mechanism; it is the mechanism
+applied conditionally.
+\end{remark}
 
 \paragraph{What it buys.}
 \begin{itemize}

@@ -149,8 +149,9 @@ the eigenbasis of the sector kernel,
 \begin{equation}\label{eq:devexp}
 w_T\;=\;\sum_{i\ge1}\gamma_i(\vec b)\,\lambda_i^{\,T}\,u_i .
 \end{equation}
-Under \textbf{A6} (reversibility --- see the A6 entry at the end of
-\texttt{convergence\_reductions.tex} \S2) the $u_i$ are orthogonal in $L^2(\pi)$, so
+Under \textbf{A6} (reversibility) and \textbf{A7} (the ergodic-class
+split, which is what makes ``$\pi$'' denote a single measure) --- see
+\texttt{convergence\_reductions.tex} \S3 the $u_i$ are orthogonal in $L^2(\pi)$, so
 \eqref{eq:devexp} exists with a genuine basis; without A6 there may be no
 eigenbasis at all and everything below is void.
 
@@ -953,10 +954,13 @@ worth writing once. It also turns out to prove something the rest of the shared
 theory currently cites without proof.
 
 \begin{lemma}[the reversible expansion]\label{lem:revexp}
-\textbf{[DERIVED]} Let $\cK$ be a sector kernel reversible with respect to its
-stationary measure $\pi$ (\textbf{A6}), with $L^2(\pi)$-orthonormal eigenvectors
-$u_0\equiv\mathbf 1,u_1,u_2,\dots$ and eigenvalues $1=\lambda_0>\lambda_1\ge
-\cdots$. Then for all labels $\vec a,\vec b$ and all depths $T$,
+\textbf{[DERIVED]} Fix a label $\vec b$ and work \emph{inside its ergodic
+class} (\textbf{A7}). Let $\pi=\pi_{\vec b}=\cK_{\rm Haar}(\vec b,\cdot)$ be
+that class's Haar reference row, let $\cK$ restricted to the class be reversible
+with respect to it (\textbf{A6}), and let $u_0\equiv\mathbf 1,u_1,u_2,\dots$ be
+$L^2(\pi)$-orthonormal eigenvectors with eigenvalues
+$1=\lambda_0>\lambda_1\ge\cdots$. Then for all labels $\vec a,\vec b$
+\emph{in that class} and all depths $T$,
 \begin{equation}\label{eq:revexp}
 \frac{\cK^{T}(\vec b,\vec a)}{\pi(\vec a)}-1
 \;=\;\sum_{i\ge1}\lambda_i^{\,T}\,u_i(\vec a)\,u_i(\vec b),
@@ -971,6 +975,38 @@ u_i(\vec a)u_i(\vec b)$, which is the spectral theorem for the self-adjoint
 operator $\cK$ on $L^2(\pi)$ written in kernel form. Subtract the $i=0$ term,
 which is $\pi(\vec a)$.
 \end{proof}
+
+\begin{remark}[why ``inside its ergodic class'' is in the hypothesis and not in
+the prose]\label{rem:classhyp}
+Both restrictions are load-bearing and neither is cosmetic.
+
+\textbf{$\pi$ must be named.} A sector carries \emph{two} ergodic classes and
+hence a two-parameter family of reversing measures, and the spectral theorem
+holds for every one of them. So ``reversible with respect to its stationary
+measure'' does not denote --- and an audit pass has already computed a wrong
+answer through exactly that gap, with the identity still holding to $10^{-15}$
+and the error curve pinned flat at every depth. The measure that makes
+$\eqref{eq:revexp}$'s left-hand side \emph{decay} is the Haar reference row and
+no other. See \texttt{convergence\_reductions.tex}, the remark attached to
+\texttt{lem:chi2}.
+
+\textbf{The class restriction is what makes $\lambda_0=1$ simple.} On the full
+sector kernel the unit eigenvalue has multiplicity $2$ (one per class), so
+subtracting only the $i=0$ term does not remove the whole unit eigenspace and
+the leftover does not decay. Restricted to one class it is simple, and
+subtracting it is exactly subtracting $\cK_{\rm Haar}(\vec b,\cdot)/\pi$.
+The same restriction is why a $\lambda_2$ used anywhere in this document must be
+the within-class one: read off the unrestricted sector kernel it is $1$, and
+every bound built on it is vacuous \emph{without erroring}.
+
+\textbf{Consequence for \S\ref{sec:cluster} that is worth stating separately.}
+The near-degenerate pair there is a pair of \emph{sub}-unit eigenvalues within
+one class. It is not the doubled unit eigenvalue described here, and the two
+must not be conflated: this one is exact, structural and removed by
+conditioning on a class; that one is approximate, closes like $q^{-n}$, and is
+removed by taking a cluster projector. Both are ``two eigenvalues that ought to
+be one'', which is precisely why saying so is worth the sentence.
+\end{remark}
 
 \noindent Three things follow immediately, and each is used below.
 
@@ -1293,11 +1329,11 @@ step & needs & what breaks without it \\
 \midrule
 depth curve is $\sum_ic_i\lambda_i^{s}$ & \textbf{A2}, \textbf{A5}, \textbf{A3}
  & no single $\cK$; there is a product, not a power \\
-expansion \eqref{eq:revexp}, $c_i=u_i^2$ & \textbf{A6}
- & no $L^2(\pi)$-orthonormal eigenbasis; \eqref{eq:cisu2} is void \\
+expansion \eqref{eq:revexp}, $c_i=u_i^2$ & \textbf{A6}\ +\ \textbf{A7}
+ & no eigenbasis (A6); no well-defined $\pi$ or simple $\lambda_0$ (A7) \\
 $\lambda_i\ge0$, so DEV is a bound & \textbf{A1$''$}
  & discarded terms alternate; a truncation bounds nothing \\
-diagonal collapse (Prop.~\ref{prop:collapse}) & \textbf{A1$''$}\ +\ \textbf{A6}
+diagonal collapse (Prop.~\ref{prop:collapse}) & \textbf{A1$''$}\ +\ \textbf{A6}\ +\ \textbf{A7}
  & \#4 stays a $4^n$ signed pair max \\
 DL, either version & \textbf{none shared}
  & --- it is a per-family theorem, never a shared assumption \\

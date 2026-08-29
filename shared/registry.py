@@ -60,8 +60,32 @@ CONNECTIVITIES = ('path', 'cycle', 'complete', 'star')
 #: work: `graphs/path` and `brickwork/open_boundary` share a connectivity and
 #: are different ensembles, because one draws gates sequentially and i.i.d.
 #: while the other applies alternating disjoint layers.
+#:
+#: HOW REAL: measured at n=4, q=2, `graphs/complete` against `perfect_matching`
+#: -- same graph, same six edges, different rule -- `||dK||_max = 0.81`, and the
+#: additive error differs by a factor rising from 2.6 at T=2 to 64 at T=12.  A
+#: different decay rate, not a different constant.  And it is silent: the wrong
+#: operator is row-stochastic, non-negative and has the same Haar limit, so
+#: every assert-oracle passes (correctness audit F3; `tests/test_layer_rules.py`
+#: pins it).  That is why a family must DECLARE its rule and why there is no
+#: default.
 LAYER_RULES = ('edge_averaged', 'alternating_disjoint',
                'uniform_random_matching')
+
+#: `layer_rule -> the shared applier that implements it`, as a dotted name.
+#: `None` means declared but not implemented.
+#:
+#: `shared.kernels.apply_layer` is general -- a mixture of simultaneous gate
+#: sets covers all three rules -- so what is missing for the other two is not
+#: an operator but the LAYER SPEC each one produces, which is family code.
+#: `alternating_disjoint` additionally needs depth-dependent layers (the
+#: depth-T kernel is an alternating product, not a power), which no caller
+#: here supports yet.
+LAYER_RULE_APPLIERS = {
+    'edge_averaged': 'shared.kernels.apply_row_transfer',
+    'alternating_disjoint': None,
+    'uniform_random_matching': 'shared.kernels.apply_layer',
+}
 
 #: `(connectivity, layer_rule) -> family folder`, relative to `families/`.
 #: The seven filled cells of a 4x3 grid; the five empty ones are empty on
@@ -117,12 +141,24 @@ ALIASES = {
     'perfect_matching': ('complete', 'uniform_random_matching'),
 }
 
-#: The names a family module must expose, per `CONVENTIONS.md` section 3.
-#: `layers` and `routes` are required of every family; the other two are
-#: required only by the approximation route that reads them, so they are
-#: checked when asked for and not at import.
-REQUIRED = ('layers', 'routes')
+#: The names a family module must expose, per `CONVENTIONS.md` section 3, plus
+#: `LAYER_RULE`.
+#:
+#: **`LAYER_RULE` is required and has no default.**  A family that has not
+#: declared its rule fails to resolve rather than quietly receiving
+#: edge-averaging, because receiving the wrong rule is numerically silent (see
+#: `LAYER_RULES`).  `load` checks the declaration against the family's
+#: coordinates, so the module and the grid cannot disagree.
+#:
+#: `layers` and `routes` are required of every family; `mean_map` and
+#: `label_claim` are required only by the approximation route that reads them,
+#: so they are checked when asked for and not at import.
+REQUIRED = ('LAYER_RULE', 'layers', 'routes')
 OPTIONAL = ('mean_map', 'label_claim')
+
+
+class LayerRuleNotImplemented(NotImplementedError):
+    """ The rule is on the grid's second axis but no applier is wired to it. """
 
 
 class FamilyNotImplemented(NotImplementedError):
@@ -180,6 +216,29 @@ def translate(name):
     return ALIASES[key]
 
 
+def applier_for(layer_rule):
+    """ The shared applier implementing `layer_rule`, imported by name.
+
+    Raises for a rule with no applier rather than falling back to one that
+    exists.  There is no sensible fallback: the three rules are three different
+    operators, and substituting one for another changes the decay rate while
+    leaving every structural check satisfied.
+    """
+    if layer_rule not in LAYER_RULE_APPLIERS:
+        raise KeyError(f'{layer_rule!r} is not one of the declared layer rules '
+                       f'{LAYER_RULES}')
+    dotted = LAYER_RULE_APPLIERS[layer_rule]
+    if dotted is None:
+        raise LayerRuleNotImplemented(
+            f'layer rule {layer_rule!r} has no applier wired to it. '
+            f'`shared.kernels.apply_layer` is general enough to express it; '
+            f'what is missing is the layer spec, which is family code. Do NOT '
+            f'substitute another rule -- the difference is a decay rate, and '
+            f'every oracle passes on the wrong one (audit F3).')
+    mod, _, fn = dotted.rpartition('.')
+    return getattr(importlib.import_module(mod), fn)
+
+
 def load(cell, require=REQUIRED):
     """ Import and return the family module for `cell`, checking its interface.
 
@@ -217,6 +276,13 @@ def load(cell, require=REQUIRED):
         raise AttributeError(
             f'{name} does not supply {missing}, which CONVENTIONS.md section 3 '
             f'requires of every family.')
+    declared = getattr(mod, 'LAYER_RULE', None)
+    if declared is not None and declared != cell[1]:
+        raise ValueError(
+            f'{name} declares LAYER_RULE={declared!r} but sits at grid cell '
+            f'{cell}, whose rule is {cell[1]!r}. One of the two is wrong, and '
+            f'the consequence of guessing is a different decay rate that every '
+            f'oracle accepts (audit F3).')
     return mod
 
 

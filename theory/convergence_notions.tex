@@ -357,9 +357,17 @@ T_\varepsilon\;\le\;
 \]
 \end{proposition}
 
-\noindent $\pi_{\min}$ is exponentially small in $n$ in \emph{both} sectors ---
+\noindent Here $\pi_{\vec b}$ is $\vec b$'s \emph{Haar reference row} and
+$\lambda_2$ the second-largest $|$eigenvalue$|$ \emph{within $\vec b$'s ergodic
+class} --- assumption A7 of \texttt{convergence\_reductions.tex} \S3. On the
+unrestricted sector kernel $\lambda_2=1$ and the bound is vacuous.
+$\pi_{\min}$ is exponentially small in $n$ in \emph{both} sectors ---
 $\sim q^{-2n}$ in the mixed sector, so $\sqrt{1/\pi_{\min}}\sim q^{n}=2^n$ at
-$q=2$; $\propto\big(\tfrac{q-1}{q+1}\big)^{n}$ in the same-sign sector. So
+$q=2$; and $\pi_{\min}=2\big(\tfrac{q-1}{2q}\big)^{n}/(1+q^{-n})$ within a
+parity block in the same-sign sector, giving the same $\sim q^{n}$. (This
+entry previously read $\propto((q-1)/(q+1))^{n}$, which is
+$\pi_{\min}/\pi_{\max}$ and not $\pi_{\min}$; the conclusion is unchanged, the
+quoted cost was low by $(2q/(q+1))^{n/2}$.) So
 $\tfrac12\ln(1/\pi_{\min})=\Theta(n)$ and \textbf{a constant spectral gap
 certifies only $T=O(n)$}, against the $O(\log n)$ that the additive and
 measurable notions actually achieve. \textbf{The $O(\log n)$ lives in the

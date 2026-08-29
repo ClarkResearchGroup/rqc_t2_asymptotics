@@ -4,14 +4,18 @@
 Family-independent numerics: arithmetic that is delicate for reasons having
 nothing to do with which circuit family is being studied.
 
-Right now that is one thing, the **log-domain matrix product**.  Everything in
-this repo that carries a depth history over more than ~35 sites carries it in
-logs, because the quantities span hundreds of nats: the mixed sector's
-stationary measure `log_pi` underflows float64 above n ~ 530, the all-zeros
-overlap is `e^{-O(N)}`, and the amplitude a label reads sits O(N) nats below the
-top of its own row.  A log-domain product done naively is either 50x too slow or
-quietly wrong, and both failure modes are documented below rather than left for
-the next person to rediscover.
+Two things so far, and they are two answers to one problem: **these quantities
+span hundreds of nats**.  The mixed sector's stationary measure underflows
+float64 above n ~ 530, the all-zeros overlap is `e^{-O(N)}`, and the amplitude a
+label reads sits O(N) nats below the top of its own row.
+
+    log_matmul               carry the history in logs
+    symmetrise_reversible    build the symmetrised gauge without ever forming
+                             the ratio of two such numbers
+
+Done naively, the first is either 50x too slow or quietly wrong and the second
+multiplies each entry's absolute error by up to 1e38.  Both failure modes are
+documented below rather than left for the next person to rediscover.
 
 WHY THIS IS SHARED CODE AND NOT PM CODE.  Upstream it is a private helper
 `_log_matmul` inside `tools/fast_architectures.py`, a 1165-line module about the
@@ -50,12 +54,16 @@ not FFT.  An FFT convolution sprays roundoff at 1e-15 across the whole plane,
 and in a log-domain setting that is indistinguishable from a genuine tiny
 coefficient -- the exact thing these routines are built to preserve.
 
-PROVENANCE.  Adapted from `_log_matmul` in `tools/fast_architectures.py` of
-`graph_t2_simplified` (read-only).  Adapted, not copied: it is lifted out of a
-family-specific module, the raise now has a working fallback in the same file
-instead of a docstring telling the caller to write one, and the dtype guard is
-new here (upstream carries the float32 measurement in a test file that this
-function never sees).
+PROVENANCE.  `log_matmul` is adapted from `_log_matmul` in
+`tools/fast_architectures.py` and `symmetrise_reversible` from the `symmetrise`
+step of `strong_pcg/fastchains.py`, both in `graph_t2_simplified` (read-only).
+Adapted, not copied: both are lifted out of family-specific modules; the
+`log_matmul` raise now has a working fallback in the same file instead of a
+docstring telling the caller to write one; the dtype guard is new here (upstream
+carries the float32 measurement in a test file that the function never sees);
+and `symmetrise_reversible` checks reversibility, which upstream assumes from
+context that does not travel.  `assert_reconstructed_row` is not from upstream
+at all -- it is this repo's correctness audit, and it is unvalidated.
 """
 
 import numpy as np
@@ -246,3 +254,83 @@ def log_matpow(A, t, guard=GUARD_NATS, fallback=False):
     for _ in range(t - 1):
         out = log_matmul(out, A, guard=guard, fallback=fallback)
     return out
+
+
+# --------------------------------------------------------------- the gauges
+def symmetrise_reversible(K, tol=1e-12):
+    """ `S_ij = sqrt(K_ij K_ji)`: the symmetrised gauge, built WITHOUT `pi`.
+
+    For a chain reversible against `pi`, the usual symmetrisation is
+    `S = D^{1/2} K D^{-1/2}` with `D = diag(pi)`, and detailed balance
+    (`pi_i K_ij = pi_j K_ji`) makes that exactly the geometric mean above.  The
+    two are the same matrix and are not the same computation.
+
+    WHY THE GEOMETRIC MEAN AND NOT `pi`.  `pi` spans `e^{-177}` at n=128, so
+    forming `sqrt(pi_i/pi_j)` explicitly multiplies each entry's ABSOLUTE error
+    by up to 1e38.  The condition number of the similarity is `e^{O(N)}`, and
+    past `N ~ 200` a dense non-symmetric solve returns pure noise in the
+    eigenvector tails -- which is exactly the part of the eigenvector that label
+    amplitudes read.  A geometric mean of two probabilities cannot blow up, and
+    `eigh` on the result is backward-stable.  So this is the constructive
+    counterpart to the conditioning argument in `theory/numerics.tex`: that says
+    the symmetrised form is ill-conditioned to *reach*; this is how to build it
+    anyway.
+
+    The other remedy for the same disease, for when the matrix is too big to
+    form at all, is subspace iteration with Rayleigh-Ritz in the stationary
+    inner product -- never forming the symmetrised matrix.  That one is a solver
+    and belongs in `shared/solvers.py`.
+
+    REVERSIBILITY IS CHECKED, not assumed: if `K_ij > 0` while `K_ji = 0` the
+    geometric mean silently returns a symmetric matrix that is not similar to
+    `K`, and its spectrum is simply a different set of numbers.
+    """
+    K = np.asarray(K, float)
+    if K.ndim != 2 or K.shape[0] != K.shape[1]:
+        raise ValueError('K must be square')
+    live, liveT = K > tol, K.T > tol
+    if (live != liveT).any():
+        i, j = np.argwhere(live != liveT)[0]
+        raise ValueError(
+            f'K is not reversible: K[{i},{j}] = {K[i, j]:.3e} but '
+            f'K[{j},{i}] = {K[j, i]:.3e}. The geometric mean would still '
+            f'return a symmetric matrix, and its spectrum would not be K\'s.')
+    return np.sqrt(np.maximum(K*K.T, 0.0))
+
+
+def assert_reconstructed_row(row, tol=1e-9):
+    """ A row that came back from a symmetrised solve must still be a measure.
+
+    The **positive** companion to a measured size ceiling, proposed by the
+    correctness audit (Class 2).  A ceiling is a remembered number, stated per
+    family, that goes stale when the readout changes; this needs nothing
+    remembered.  Tail noise from an ill-conditioned similarity is
+    sign-indefinite and does not sum to one, and both properties break before
+    the value being read looks wrong.
+
+    **Unvalidated.**  It has not yet been run against a case where the noise is
+    known to appear, because the object that noise happens on -- a lumped size
+    chain reaching `n ~ 200` -- does not exist in this repo yet; it is family
+    code and is still to be ported.  Treat a pass as "not yet refuted".
+
+    The third check the audit proposes -- that the tail amplitude sits above
+    the induced floor `eps_mach * kappa(D^{1/2}) * ||row||`, computed from the
+    *measured* dynamic range of the lumped measure -- is deliberately absent:
+    it needs the lumped multiplicities, which are family data.
+    """
+    row = np.asarray(row, float)
+    scale = float(np.max(np.abs(row)))
+    if scale == 0.0:
+        raise AssertionError('reconstructed row is identically zero')
+    worst = float(row.min())
+    if worst < -tol*scale:
+        raise AssertionError(
+            f'reconstructed row has a negative entry {worst:.3e} against scale '
+            f'{scale:.3e}. A probability vector does not; sign-indefinite tail '
+            f'noise from an ill-conditioned similarity does, and it is what '
+            f'breaks first.')
+    total = float(row.sum())
+    if abs(total - 1.0) > tol:
+        raise AssertionError(
+            f'reconstructed row sums to {total!r}, not 1. The symmetrised '
+            f'solve has lost mass; any amplitude read from it is not certified.')

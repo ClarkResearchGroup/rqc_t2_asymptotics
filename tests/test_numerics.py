@@ -158,3 +158,50 @@ def test_matpow_is_repeated_multiplication(rng, tol):
 def test_matpow_rejects_depth_zero():
     with pytest.raises(ValueError, match='depth 0'):
         nm.log_matpow(np.zeros((2, 2)), 0)
+
+
+# ------------------------------------------------------------- the gauges
+def _pm_kernel(sector, n=4, q=2):
+    """ A real reversible chain to symmetrise: one perfect-matching layer. """
+    from shared import kernels as K_
+    N = 1 << n
+    S = np.zeros((2,)*n + (N,))
+    for b in range(N):
+        S[tuple((b >> (n - 1 - i)) & 1 for i in range(n)) + (b,)] = 1.0
+    S = K_.apply_layer(S, [[(0, 1), (2, 3)], [(0, 2), (1, 3)],
+                           [(0, 3), (1, 2)]], q, sector)
+    out = np.zeros((N, N))
+    for a in range(N):
+        out[:, a] = S[tuple((a >> (n - 1 - i)) & 1 for i in range(n))]
+    return out
+
+
+@pytest.mark.parametrize('sector', ['same', 'mixed'])
+def test_symmetrised_gauge_preserves_the_spectrum(sector):
+    """ `sqrt(K_ij K_ji)` IS `D^{1/2} K D^{-1/2}`, without touching `pi`.
+
+    The check that matters is the spectrum, because the whole reason to
+    symmetrise is to reach it with `eigh` instead of `eig`.
+    """
+    K = _pm_kernel(sector)
+    S = nm.symmetrise_reversible(K)
+    assert np.abs(S - S.T).max() == 0.0
+    ev_sym = np.sort(np.linalg.eigvalsh(S))
+    ev_raw = np.sort(np.linalg.eigvals(K).real)
+    assert np.abs(ev_sym - ev_raw).max() < 1e-12
+
+
+def test_symmetrise_refuses_a_non_reversible_chain():
+    """ The geometric mean of a one-way transition is still symmetric -- and is
+    then similar to nothing.  Silence is the whole risk, so it raises. """
+    K = np.array([[0.5, 0.5], [0.0, 1.0]])
+    with pytest.raises(ValueError, match='not reversible'):
+        nm.symmetrise_reversible(K)
+
+
+def test_reconstructed_row_check_catches_noise_but_not_a_measure():
+    nm.assert_reconstructed_row(np.array([0.5, 0.25, 0.25]))
+    with pytest.raises(AssertionError, match='negative entry'):
+        nm.assert_reconstructed_row(np.array([1.2, -0.2]))
+    with pytest.raises(AssertionError, match='sums to'):
+        nm.assert_reconstructed_row(np.array([0.5, 0.4]))

@@ -482,10 +482,56 @@ def valid_rows(n, sector):
     return np.arange(N - 1) if sector == 'mixed' else np.arange(N)
 
 
-# ------------------------------------------------------------- the applier
-def apply_row_transfer(S, edges, q, sector, out=None):
-    """ One application of the edge-averaged transfer operator, either sector,
-    in the direction that CARRIES ROWS.
+# ------------------------------------------------------------- the appliers
+#
+# TWO appliers, because there are THREE layer rules and they are not the same
+# operator.  `families/README.md`'s grid has `edge_averaged`,
+# `alternating_disjoint` and `uniform_random_matching` as a whole axis, and the
+# axis is doing real work: `graphs/complete` and `perfect_matching` share a
+# connectivity and differ EXACTLY here.
+#
+# The distinction is worth stating in one place because getting it wrong is
+# silent.  A mixture over the edges of a matching is row-stochastic,
+# non-negative, and converges to the same Haar rows as the product over that
+# matching's gates -- so every assert-oracle in this module passes on the wrong
+# operator.  Measured at n=4, q=2 (correctness audit F3): `||dK||_max = 0.81`
+# same-sign and `0.40` mixed, with the additive error wrong by a factor rising
+# from 2.6 at T=2 to 64 at T=12.  A DIFFERENT DECAY RATE, not a different
+# constant, and nothing in the output announces it.
+def _spread(S, edges, q, sector, out):
+    """ Apply the per-edge transfer SIMULTANEOUSLY on a set of disjoint edges,
+    accumulating into `out`.  Internal; callers use `apply_layer`. """
+    K = edge_transfer(q, sector)
+    # nonzeros only: 8 of 16 terms same-sign, 9 mixed
+    terms = [(dst, src, K[dst, src]) for dst in range(4) for src in range(4)
+             if K[dst, src] != 0.0]
+    cur = S
+    for i, j in edges:
+        nxt = np.zeros_like(cur)
+        a = np.moveaxis(cur, (i, j), (0, 1))
+        o = np.moveaxis(nxt, (i, j), (0, 1))
+        for dst, src, w in terms:
+            o[dst >> 1, dst & 1] += w*a[src >> 1, src & 1]
+        cur = nxt
+    out += cur
+    return out
+
+
+def apply_layer(S, gatesets, q, sector, probs=None, out=None):
+    """ One layer, in the direction that CARRIES ROWS. The general applier.
+
+    `gatesets` is a MIXTURE of gate sets, each gate set a list of pairwise
+    disjoint edges applied SIMULTANEOUSLY:
+
+        edge_averaged            [[e] for e in edges]       -- graphs/*
+        alternating_disjoint     [matching]                 -- brickwork/*
+                                 (one deterministic set; alternate across depth)
+        uniform_random_matching  [m for m in matchings(n)]  -- perfect_matching
+
+    The outer list is averaged (uniformly, or by `probs`); the inner list is a
+    product.  Both are needed and neither reduces to the other: `[[e1, e2]]` is
+    one layer applying both gates, `[[e1], [e2]]` is one layer applying one of
+    them at random.  Those are different operators with different decay rates.
 
     S has shape (2,)*n + (L,): one column per label, sites leading, site 0 the
     leading axis.  A column that starts as the delta at b is K^t(b, .) after t
@@ -497,18 +543,59 @@ def apply_row_transfer(S, edges, q, sector, out=None):
     distinction never mattered for diagonal-ratio notions and matters for every
     row functional.  See `edge_transfer`.
     """
-    K = edge_transfer(q, sector)
+    gatesets = [list(g) for g in gatesets]
+    if not gatesets:
+        raise ValueError('a layer needs at least one gate set')
+    for g in gatesets:
+        seen = set()
+        for i, j in g:
+            if i == j or i in seen or j in seen:
+                raise ValueError(
+                    f'gate set {g} is not a set of disjoint edges. A gate set '
+                    f'is applied SIMULTANEOUSLY, so its edges must be '
+                    f'disjoint; a mixture goes in the outer list.')
+            seen.update((i, j))
+    if probs is None:
+        probs = np.full(len(gatesets), 1.0/len(gatesets))
+    probs = np.asarray(probs, float)
+    if abs(probs.sum() - 1.0) > 1e-12 or (probs < 0).any():
+        raise ValueError('gate-set probabilities must be non-negative and '
+                         'sum to 1')
+
     if out is None:
         out = np.zeros_like(S)
     else:
         out[...] = 0
-    # nonzeros only: 8 of 16 terms same-sign, 9 mixed
-    terms = [(dst, src, K[dst, src]) for dst in range(4) for src in range(4)
-             if K[dst, src] != 0.0]
-    for i, j in edges:
-        a = np.moveaxis(S, (i, j), (0, 1))
-        o = np.moveaxis(out, (i, j), (0, 1))
-        for dst, src, w in terms:
-            o[dst >> 1, dst & 1] += w*a[src >> 1, src & 1]
-    out /= len(edges)
+    for p, g in zip(probs, gatesets):
+        acc = np.zeros_like(S)
+        _spread(S, g, q, sector, acc)
+        out += p*acc
     return out
+
+
+def apply_row_transfer(S, edges, q, sector, out=None):
+    """ The EDGE-AVERAGED layer rule: one uniformly random edge per layer.
+
+    `graphs/*` only.  Thin wrapper on `apply_layer` with the mixture spelled
+    out, kept because the edge-averaged rule is common enough to deserve a
+    name -- but see the guard: an argument that is a matching on more than two
+    sites is refused rather than mixed over.
+
+    A perfect-matching layer is a PRODUCT over the matching's disjoint gates,
+    not a mixture over its edges, and `[(0,1), (2,3)]` is a plausible argument
+    for either reading.  Since the wrong reading is numerically silent (see the
+    section comment above), the ambiguous case raises and the caller says which
+    it means by calling `apply_layer` directly.
+    """
+    edges = [tuple(e) for e in edges]
+    sites = [s for e in edges for s in e]
+    if len(edges) > 1 and len(set(sites)) == len(sites):
+        raise ValueError(
+            f'{edges} is a MATCHING (pairwise disjoint, covering '
+            f'{len(set(sites))} sites), and this function would average over '
+            f'its edges rather than apply them together. If you want the '
+            f'matching layer call apply_layer(S, [edges], ...); if you really '
+            f'want the mixture call apply_layer(S, [[e] for e in edges], ...). '
+            f'Measured cost of the confusion at n=4: additive error wrong by '
+            f'2.6x at T=2, rising to 64x at T=12.')
+    return apply_layer(S, [[e] for e in edges], q, sector, out=out)

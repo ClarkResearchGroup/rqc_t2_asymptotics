@@ -99,8 +99,22 @@ reversible & yes, per parity block & yes (heat-bath) \\
 \bottomrule
 \end{tabular}
 \end{center}
-At $q=2$ both measures span a factor $3^{n}$ between their largest and smallest
-entries. That single number is the source of most of \S2.
+At $q=2$ both measures span a factor $3^{n}$ (same-sign, per block) and
+$3^{n-1}$ (mixed, on the support) between their largest and smallest entries.
+That single number is the source of most of \S2.
+
+\textbf{``Its stationary measure'' does not denote until a class is fixed, and
+that has already cost this project a wrong answer.} Each sector splits into two
+closed classes --- same-sign by parity, mixed into the absorbing all-ones label
+and its complement --- so the unit eigenvalue is doubly degenerate and there is
+a two-parameter family of stationary and of reversing measures. \textbf{Every
+$\pi$ in this document means one class's Haar reference row
+$\cK_{\rm Haar}(\vec b,\cdot)$, and every $\lambda_2$ means the within-class
+one}; read off the unrestricted sector kernel, $\lambda_2$ is $1$ and every
+bound built on it is vacuous without erroring. This is assumption \textbf{A7} of
+\texttt{convergence\_reductions.tex} \S3, added after an audit found the
+identities of \S3 holding perfectly against the wrong measure while the error
+curve sat flat at every depth.
 
 \paragraph{Reversibility is the structural property this document leans on.}
 $\pi(\vec a)\cK(\vec a,\vec b)=\pi(\vec b)\cK(\vec b,\vec a)$, equivalently
@@ -109,7 +123,9 @@ $\cK$ is self-adjoint in $L^2(\pi)$. It is what allows the symmetrisation of
 one layer of every architecture in this project, and \textbf{for a product of
 layers only under a condition} --- see the warning at the end of \S2.4. It is
 assumption \textbf{A6} of \texttt{convergence\_reductions.tex} \S3, which is
-where its per-family status is audited.
+where its per-family status is audited --- and it is reversibility \emph{with
+respect to the named measure above}, not with respect to whichever measure
+happens to be stationary.
 
 \paragraph{Three bases, routinely collapsed into two.} This is the distinction
 that goes wrong most often, so it is worth fixing before anything else.
@@ -173,14 +189,31 @@ the stationary measure:
 \kappa\big(D^{1/2}\big)=\sqrt{\pi_{\max}/\pi_{\min}}\;=\;e^{\Theta(n)} .
 \end{equation}
 \textbf{This is fixed entirely by the sector's stationary measure. Nothing about
-the architecture enters.} On the full label space the constant is explicit, and
-at $q=2$ it is the same in both sectors:
+the architecture enters.} Within one ergodic class the constant is explicit:
 \[
-\kappa=\Big(\tfrac{q+1}{q-1}\Big)^{n/2}\ \text{(same-sign)},
+\kappa=\Big(\tfrac{q+1}{q-1}\Big)^{n/2}\ \text{(same-sign, per parity block)},
 \qquad
-\kappa=(q^2-1)^{n/2}\ \text{(mixed)},
-\qquad\text{both } 3^{n/2}\ \text{at } q=2 .
+\kappa=(q^2-1)^{(n-1)/2}\ \text{(mixed, on the support)} ,
 \]
+which at $q=2$ is $3^{n/2}$ and $3^{(n-1)/2}$ --- \emph{nearly} the same in both
+sectors, and not exactly.
+
+\begin{remark}[two corrections to this formula, both from the Auditor's F9]
+The same-sign expression is confirmed against the measured
+$\pi_{\max}/\pi_{\min}$ at $n=4,6,8,10$. The mixed one previously read
+$(q^2-1)^{n/2}$, too large by $\sqrt{q^2-1}=1.73$ at $q=2$: on the support
+$\pi\propto(q^2-1)^{\#\{i\,:\,a_i=0\}}$ and the exponent ranges over $n-1$
+values, not $n$.
+
+The second correction matters more than the factor. \textbf{``On the full label
+space'' was the wrong domain}: the mixed sector's absorbing all-ones label
+carries $\pi=0$, so $\pi_{\min}=0$ and $\kappa$ is \emph{infinite} there. The
+formula is a statement about one ergodic class, and $\kappa$ is only defined
+once a class is fixed. Same-sign has the same structure for a different reason:
+its two parity blocks are separate classes and the expression is per block.
+The exhaustion column below is unchanged --- the mixed $q=3$ entry is $36$ under
+the corrected exponent, which is the number already printed.
+\end{remark}
 
 \begin{center}
 \begin{tabular}{lcc}

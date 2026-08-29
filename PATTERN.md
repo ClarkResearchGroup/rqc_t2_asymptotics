@@ -87,53 +87,192 @@ class and only then combined: `eps = max(eps_even, eps_odd)`. **Split parity
 before you go looking for a dominant label**, or you will find an "odd dominant
 label" that is an artifact of not having split.
 
-### 0.3 The dominant-eigenvector approximation, general form
+### 0.3 The spectral sum, and the rank you truncate at
 
 With `lambda_i` the eigenvalues of `vec(Phi)` and `P_i` the eigenspace
-projectors,
+projectors, and `c_i(a) = ||P_i vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2`,
 
 ```
-M  =  max_a  sum_{i>0}  ( ||P_i vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2 )  lambda_i^s
+M  =  max_a  sum_{i>=1}  c_i(a) lambda_i^s          exactly.
 ```
 
-At large depth only `lambda_1` survives:
+The `c_i` are non-negative, being ratios of squared norms. The `lambda_i` are
+non-negative because the vectorized moment operator is PSD — that is the same
+assumption `A1''` that licensed the diagonal collapse in §0.2, and it is doing
+a second job here.
+
+The approximation **truncates the sum at some rank `r`**, and the whole
+question is what `r` is. Write, for the top-`r` block,
 
 ```
-log M  ~  s log lambda_1  +  max_a log( ||P_1 vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2 )
+g_in(r)  = 1 - lambda_r     / lambda_1     the splitting *inside* the block
+g_out(r) = 1 - lambda_{r+1} / lambda_1     the gap *below the cut*
 ```
 
-**The amplitude is a projection-norm ratio onto the dominant eigenspace** — not
-a free constant, and not the eigenvector by itself.
+Then `M_r = sum_{i<=r} c_i lambda_i^s` satisfies `M_r <= M` and
 
-**Why the amplitude is worth the trouble** (this is the project's entire
+```
+M / M_r  <=  1 + R_r ((1 - g_out)/(1 - g_in))^s ,     R_r = sum_{i>r} c_i / sum_{i<=r} c_i
+```
+
+> **Truncating at rank `r` replaces the inner gap by the outer one in the error
+> exponent.** Choosing `r` is choosing where to cut, and the only sensible place
+> is at a large gap.
+
+**Quote the handover depth, not "valid at large depth".** The truncation is
+inside a tolerance `eta` once
+
+```
+s  >~  ln(R_r / eta) / g_out(r)
+```
+
+`R_r` is large in practice — that *is* the "elbow", the rapid early drop before
+the asymptotic decay, and it is large because most of the optimal label's norm
+sits in eigenspaces with eigenvalues far below `lambda_1`. An unquantified
+"large depth" is what lets a fit be taken inside the elbow, and worse, it hides
+the case where "large" means `q^n`.
+
+**Rank one is a claim about the spectrum, not a default.** If
+`lambda_2/lambda_1 = 1 - Theta(q^-n)` the handover depth is `Theta(q^n)` and
+every rank-1 statement is true and vacuous at every depth anyone will compute.
+This is not hypothetical. In the **mixed** sector of `perfect_matching` the top
+two eigenvalues are separated by `1.5e-2` at `n=16`, `4.0e-6` at `n=32`,
+`1.1e-14` at `n=64`, `8.7e-24` at `n=96` (exact rational arithmetic), while the
+gap from that *pair* down to the rest of the spectrum sits at `0.20`–`0.24` and
+does not move with `n`. Measured cost of taking `r = 1` there: `+1.99`, `+11.51`,
+`+22.31`, `+33.41` layers at `n = 16, 32, 48, 64`. That grows linearly in `n`,
+so **it cannot be absorbed into a fitted constant** — it is a structural defect,
+not a calibration one. Rank 2 is `-0.01` layers, flat over the same range.
+Rank 3, which breaks the *second* pair, is wrong by `3.9e5` relative at `n=64`.
+
+> **Truncate by clusters, never inside one.**
+
+The same-sign sector of `perfect_matching` is the other case: isolated top mode,
+gap `0.20`–`0.24`, `r = 1` good to `0.05` layers. **No other family has been
+checked in either sector.** So the rank is an input your family must supply per
+sector, and §2.4 is the step that determines it.
+
+**"Degenerate" is the wrong word and it misdirects the fix.** The gap is
+strictly positive at every finite `n`, so the dominant eigenvalue is simple and
+there is no eigenspace to choose a basis in. What is true is a *conditioning*
+statement: at `1e-13` relative perturbation and `n=64`, the eigenvector `u_1`
+rotates by `3.0e-2` while the projector onto the top pair moves by `7.4e-14` —
+flat in `n` at the size of the perturbation. Individual eigenvectors are
+conditioned by `1/g_in`; the cluster projector by `1/g_out`. So rank-`r`
+truncation is right twice over: better approximation *and* better-conditioned
+computation, by the same substitution of `g_out` for `g_in`. **At `r > 1`,
+compute the projector; never two amplitudes and a difference** — at `n=64` the
+two modes' contributions are `1.05e12` each and `8.7e-2` together.
+
+**The amplitude is the eigenvector squared at one label.** Under reversibility
+(`A6`), `K^T(b,a)/pi(a) - 1 = sum_{i>=1} lambda_i^T u_i(a) u_i(b)`, so on the
+diagonal `c_i(b) = u_i(b)^2`. This is worth knowing for a reason that is not
+convenience: **an `L2`-accurate eigenvector does not give an accurate
+amplitude.** If `sigma(b) = c_1(b) pi(b)` is the share of the norm carried at
+label `b`, an eigenvector accurate to relative `eta` in `L2(pi)` pins the
+amplitude only to relative `2 eta / sqrt(sigma(b))`. The worst label is by
+construction in the *tail* of `pi`, so `sigma` is exponentially small there. For
+`perfect_matching` the Koenigs profile matches the exact eigenvector to
+`~0.16/N`, and the mixed sector's extremal configuration carries `sigma ~ 1e-29`
+— which permits a relative amplitude error of `1e13`, the same order as the
+cancellation actually observed. **Davis–Kahan, Rayleigh quotients and residual
+enclosures all bound `L2` quantities and are therefore structurally unable to
+certify an amplitude.** "The eigenvector is accurate to `1e-3`" is not evidence
+for an amplitude and must never be quoted as though it were. A closed-form
+amplitude has to come from a *pointwise* asymptotic valid down to the extremal
+label.
+
+**Why the amplitude is worth the trouble at all** (this is the project's entire
 premise, so it is worth being able to state): using only the spectral gap
 amounts to assuming the optimal experiment lies *entirely* in the dominant
-eigenspace, which straightens the "elbow" — the rapid early drop — out of the
-error curve. Empirically those drops are large and fast, meaning most of the
-dominant irrep's norm sits in eigenspaces with eigenvalues far below
-`lambda_1`. Sharper still: converting a gap to a TVD costs `sqrt(1/pi_min)`,
-which is `~2^n`, so a constant spectral gap only certifies `T = O(n)`. **The
-`O(log n)` truth lives in the amplitude, not the gap.**
+eigenspace, which straightens the elbow out of the error curve. Sharper still:
+converting a gap to a TVD costs `sqrt(1/pi_min)`, which is `~2^n`, so a constant
+spectral gap only certifies `T = O(n)`. **The `O(log n)` truth lives in the
+amplitude, not the gap.**
 
-### 0.4 The two approximations are not symmetric — treat them differently
+### 0.4 The sign rule — a free correctness proof, on some notions only
 
-| | dominant-eigenvector | dominant-label |
+Both approximations **under-report**, and under-reporting is the direction that
+certifies a design which has not been certified. Restricting a max to one label
+is a lower bound with no hypothesis at all. Truncating the sum is a lower bound
+because the discarded terms are non-negative — which needs `A1''`, and needs the
+readout to be a non-negative spectral sum in the first place.
+
+> **On a quadratic readout, no truncation can exceed the truth. So an estimate
+> that comes in *above* the exact answer is not a bad approximation — it is a
+> proof that the amplitude is not of that form.**
+
+That is a type error, not a numerical one, and no improvement to the eigenvector
+will fix it: look at the applier direction, the reference row, or the sign
+convention. It costs nothing to check and it is strictly stronger than "the
+residual is too big".
+
+**It is not available on every notion, and the split is not cosmetic:**
+
+| notion | readout | non-negative spectral sum? |
 |---|---|---|
-| what it is | a method | a per-family theorem |
+| `anticoncentration`, `relative_weak` | one diagonal ratio / max of them | **yes**, under `A1''` |
+| `relative_strong` | max over label *pairs* | **only on the diagonal** — off-diagonal coefficients are products `u_i(a) u_i(b)` and are signed |
+| `additive_*`, `measurable_*` | `l1` row functional, or a signed linear functional | **no** — there is no expansion `sum_i c_i lambda_i^T` with any signs at all |
+| `spectral_gap_*` | no readout | n/a |
+
+The diagonal is exactly the locus on which the coefficients are squares, which
+is why the diagonal collapse and the sign rule are one fact rather than two:
+Cauchy–Schwarz on the expansion above gives
+`|K^T(b,a)/pi(a) - 1| <= sqrt(D(a) D(b)) <= max_b D(b)`, and the step is legal
+precisely because `A1''` makes the weights `lambda_i^T` non-negative.
+
+For the `l1` notions the *magnitude* of the error is still controlled by the
+same outer gap — what is lost is the direction, and with it this check. The
+additive playbook below says what to report in its place.
+
+### 0.5 The two approximations are not symmetric — treat them differently
+
+| | dominant-eigenspace | dominant-label |
+|---|---|---|
+| what it is | a **truncation** of a spectral sum | an **optimisation** over `2^n` labels |
+| error | controlled by a spectral ratio, `g_out(r)` | zero or unbounded; no small parameter |
 | shared | the whole pipeline: mean map -> Koenigs/Schröder linearizer -> amplitude -> readout | only the *shape* of the argument |
-| family | **exactly one object: the mean map** | the claim, its proof, its verified range, its exceptions |
-| known failures | — | changes identity at a crossover; false at large depth for at least one family; verified only to `N <= 24` for another |
+| family | the mean map (or the operator), **and the rank, per sector** | the claim, its proof, its verified range, its exceptions |
+| known failures | rank 1 assumed where the top is clustered: `+33` layers at `n=64` and growing | changes identity at a crossover; false at large depth for at least one family; verified only to `N <= 24` for another |
 
-**The operational consequence.** Shared code may compute argmax tables,
-handover depths and claim records — the machinery to *state and check* a
-dominant-label claim. It never supplies the claim. No shared route takes a
-label shortcut by default; a family opts in with a claim, and the call
-**refuses outside that claim's verified range** rather than extrapolating.
+That one is a truncation and the other an optimisation is the whole explanation
+of why they behave so differently, and the asymmetry is **permanent**:
+truncation is defined for every operator and its error is a spectral ratio;
+optimisation over `2^n` elements has no general method and no general error
+term. No amount of shared engineering turns the label step into a method,
+because the missing object is a proof about a specific function.
 
-### 0.5 Five conventions that silently produce wrong numbers
+**The order is forced, not conventional.** Apply the eigenspace step first and
+the label step second, with the label claim stated about the *amplitude*
+(`argmax_a c_1(a)`, depth-independent) rather than about the *curve*
+(`argmax_a sum_i c_i(a) lambda_i^s`, which moves with depth). Doing it the other
+way needs a strictly stronger and more fragile input for a strictly worse bound.
+Recording which of the two claims you hold matters: **a verified range
+established for one does not transfer to the other.**
 
-None of these is conditional on any assumption — except item 4, which says so
-explicitly. Every one has produced a wrong number in the source work.
+**The total error then factorises**, multiplicatively, into a label deficit
+`max_a c_1(a) / c_1(a*)` and a truncation deficit `1 + R_r (1-g_out)^s`, with no
+cross term. So a discrepancy is attributable: **shrinking geometrically in depth
+means the truncation; flat in depth means the label.** One caveat that inverts
+the test — with an unresolved cluster the truncation deficit does *not* decay,
+so it looks flat and would be misread as a label error. §2.4's local-rate
+diagnostic is what tells them apart.
+
+**The operational consequence.** Shared code may compute argmax tables, handover
+depths and claim records — the machinery to *state and check* a dominant-label
+claim. It never supplies the claim. **Nor does it supply the rank.** Those are
+the two inputs a shared implementation must ask each family for and refuse to
+default: the label claim because no method can supply it, the rank because it is
+a spectral fact that differs between two sectors of the same family. A shared
+route that silently defaults either one is not making a simplifying assumption;
+it is making an unrecorded family claim. A family opts in with a claim, and the
+call **refuses outside that claim's verified range** rather than extrapolating.
+
+### 0.6 Six conventions that silently produce wrong numbers
+
+None of these is conditional on any assumption — except items 4 and 6, which say
+so explicitly. Every one has produced a wrong number in the source work.
 
 1. **Direction.** Rows carry probability; columns do not. The transfer acts on
    the right of a row vector: `R_{t+1} = R_t K`. A transposed applier
@@ -201,7 +340,67 @@ explicitly. Every one has produced a wrong number in the source work.
    there is wrong by exactly `1.0`. Not a weak-notion problem, but you will
    meet it the moment you go strong.
 
-### 0.6 Normalization — settle it before you believe any slope
+6. **Carry the deviation, and reproject it every step. A route that skips the
+   reprojection looks *better* behaved than a correct one.** This is the one
+   item on the list whose failure mode passes the check that catches the
+   others, so it is worth the space.
+
+   *Carry the deviation.* Propagate `u = R_b/pi_b - 1` (or `w = R_b - pi` in
+   the additive gauge), not `R_b`. Every notion reads `u` directly:
+   `eps_r = max|u|`, `TVD = sum pi u^+`, and the diagonal entry is the
+   multiplicative error the legacy routes already compute. The point is that
+   the one subtraction against the reference happens **once, exactly, in the
+   initial condition**, instead of once per depth against an already-decayed
+   row. `R_b` and `pi` agree to `1e-12` by depth `~25`, so any functional of
+   the deviation read off `R_b` is a catastrophic cancellation. Measured at
+   `n=12`: the deviation route is clean from `1e6` down to `1.6e-12` at depth
+   60, freezing at `~20 eps_mach` **independently of `n`**, against the direct
+   route's `2^n eps_mach`, which dies near depth 35. That floor is what makes
+   an amplitude fit possible at all.
+
+   *Reproject every step.* Each gauge lives in a subspace the recursion
+   preserves exactly and floating point does not.
+
+   | gauge | carried | exact invariant | the one-line guard |
+   |---|---|---|---|
+   | additive | `w = R_b - pi` | `w . 1 = 0` | `w -= w.sum() * pi` |
+   | ratio | `u = R_b/pi - 1` | `<pi, u> = 0` | `u -= pi.dot(u)` |
+
+   Both are exact no-ops in exact arithmetic, which is why they get deleted as
+   micro-optimisations. They are not no-ops in floating point: `pi` is itself
+   known only to `eps_mach`, so each step injects an `O(eps_mach)` component
+   along the stationary direction, and **that component is multiplied by
+   `lambda = 1` every step — alone among the modes it never decays.** The
+   trajectory contracts normally until the true deviation reaches the size of
+   the injected component, then stops. Measured: it flattens around depth 30
+   regardless of `n`.
+
+   *Why no downstream check finds this.* The standing guard against a roundoff
+   floor is **floor and plateau together** — that `notion(T)/lambda_2^T` is flat
+   over a window — with the plateau treated as primary, because roundoff is not
+   monotone in depth and can drift back *above* a bare floor while remaining
+   pure noise (at `n=4`, depth 90, a fitted amplitude came back as `2.6e9` and
+   passed a floor check). A roundoff floor is noisy, so the plateau test fails
+   on it and the check works. **An un-projected stationary component is a clean
+   constant** — one eigenvector times one coefficient — so the curve flattens
+   smoothly and the plateau test *passes*.
+
+   > **A too-clean plateau is a symptom, not a reassurance.** Where you expect
+   > the floor to look like noise and it looks like a constant instead, suspect
+   > a surviving stationary component before you believe the number.
+
+   The guard has to be the projection itself. And note the two readings that
+   are invalid anywhere below the floor: **argmax labels and tie counts.** Every
+   class ties at roundoff, so a tie count read below the floor reports "all
+   classes are optimal" and a bare `argmax` reports index order as a finding.
+   Report a tie count beside every argmax and gate both on the floor **and** the
+   plateau.
+
+   *The conditional part:* the deviation recursion `u -> Mu` in the ratio gauge
+   uses reversibility (`A6`), so it is unavailable for brickwork at even depth,
+   the same restriction as item 4.
+
+### 0.7 Normalization — settle it before you believe any slope
 
 At least three different exponent conventions are in play across the source
 material, and conflating them changes a slope by a factor of order `n`:
@@ -259,11 +458,19 @@ No approximation is introduced anywhere in Phase 1.
 depth-to-reach-`eps` for `eps` in `{1e-1, 1e-2, 1e-3}`. Order instances
 cheapest-first and checkpoint, so a 120s window always yields rows.
 
-**Done when:** you know the largest `n` reachable inside the cap, and have the
-curve up to it. For orientation, the full `2^n` route reaches around `n ~ 12`
-(it exists to be obviously correct, not fast); a lumped pair-chain route
-reaches `n ~ 40`; a specialised `O(n)`-state chain reaches `n` in the
-thousands.
+**Done when:** you know the largest `n` reachable inside the cap, you have the
+curve up to it, **and the curve has passed floor-and-plateau at every `n` you
+keep** (§0.6 item 6). Exact data that has not passed that check is not exact
+data, whatever the route is labelled — and the deep tail, which is where the
+amplitude is read, is exactly the part the floor eats first. For orientation on
+reach, the full `2^n` route gets to around `n ~ 12` (it exists to be obviously
+correct, not fast); a lumped pair-chain route reaches `n ~ 40`; a specialised
+`O(n)`-state chain reaches `n` in the thousands.
+
+**If the plateau looks *too* clean:** you are probably missing the
+reprojection, not looking at a genuine floor — §0.6 item 6. Do not go on to 1.2
+with it. A surviving stationary component is a clean constant, so the slopes in
+1.2 will still fit, agree, and be wrong.
 
 **Don't:** scan to large depth. At large `T` every notion is pure
 `lambda_*^T` and tells you nothing new — the informative depths sit near the
@@ -288,7 +495,7 @@ scatter.
 **If the three slopes disagree**, there are exactly two diagnoses and they are
 easy to tell apart:
 - *You are not asymptotic yet.* Go to 1.3 and reach larger `n`.
-- *You have a normalization error.* Run the 30-second self-check in §0.6
+- *You have a normalization error.* Run the 30-second self-check in §0.7
   first — it is much cheaper than the symmetry work, and a convention mismatch
   looks exactly like "not asymptotic yet".
 
@@ -313,7 +520,7 @@ first, because they are what carried the calibration family from `n ~ 12` to
 **Done when:** the reduced route agrees with 1.1 on the **overlap**, and the
 overlap is non-empty. Agreement on an empty overlap is not agreement.
 
-**If it fails — check the class multiplicities first.** Per §0.5 item 3, a
+**If it fails — check the class multiplicities first.** Per §0.6 item 3, a
 lumped route that drops multiplicities is wrong *plausibly*. Suspect this
 before suspecting the physics.
 
@@ -329,6 +536,22 @@ symmetry reduction" as a standing checklist item.
 Approximations start here, **one at a time**, each checked against the Phase 1
 exact curve before the next is introduced.
 
+**The step order is an attribution order, not the composition order, and it is
+worth seeing why the two differ.** The composed formula applies the eigenspace
+truncation first and the label claim second, with the label claim stated about
+the *amplitude* (§0.5). The steps below go the other way round — label first —
+because 2.1 does not *assume* a label, it **measures** the curve argmax
+exhaustively over the exact range, and a measured restriction is an exact
+evaluation at a known label rather than an approximation. So 2.3 introduces no
+error you cannot see, and it isolates the truncation error for 2.5.
+
+The consequence to carry: **the formula you deliver rests on the amplitude
+argmax, and 2.1 measured the curve argmax.** 2.5 is where you check that the two
+coincide above the handover depth. If they do not, say in the write-up which
+claim the delivered formula rests on and over what range — this is the single
+easiest place to state a verified range for one claim and quietly use it for the
+other.
+
 ### 2.1 Measure the dominant label — do not guess it
 
 **Do:** compute the full argmax table: which label attains the max, as a
@@ -340,12 +563,17 @@ costs one extra `O(2^n)` reduction per depth on a step that already costs
 `O(|E| 2^n)`.
 
 **Guess only the *form* of the answer in `n`** — never the identity of the
-label at a given `n`, which you can simply measure. This is the single largest
-change from the informal version of this playbook: the guess is smaller and
+label at a given `n`, which you can simply measure. The guess is small, and it
 starts from data.
 
-**Done when:** you have argmax as a function of `(n, T)` over the exact range,
-per parity class.
+**Report a tie count beside every argmax, and gate both on the floor and the
+plateau** (§0.6 item 6). Argmax labels tie structurally in symmetric families,
+so a bare `argmax` reports index order as a finding; and below the floor every
+label ties at roundoff, so an ungated table says "all labels are optimal" in the
+one regime where that is guaranteed to be meaningless.
+
+**Done when:** you have argmax and its tie count as a function of `(n, T)` over
+the exact range, per parity class, everywhere above the floor.
 
 **Expect it to change identity with depth.** In one worked case the optimal
 label at depth 0 is all-ones, with multiplicative error `~3^n` times the
@@ -357,9 +585,24 @@ general pattern at all. In another, the worst row is `h = n` (exactly tied with
 
 ### 2.2 Record the claim as an interval, with both ends
 
-**Do:** write down the dominant-label claim: sector, the claimed label, the
-handover depth past which it dominates, the verified range in `(n, T)`, the
-**exceptions**, and a status tag.
+**Do:** write down the dominant-label claim: sector, **which of the two kinds of
+claim it is**, the claimed label, the handover depth past which it dominates,
+the verified range in `(n, T)`, the **exceptions**, and a status tag.
+
+**Two different claims are both called "the dominant label", and conflating them
+is the error this approximation actually produces.**
+
+- **amplitude claim** — `a*` maximises `c_1(a)`. Depth-**independent**: it is a
+  statement about one eigenvector. This is what closed forms are built on, and
+  it is the one the composition order of §0.5 wants.
+- **curve claim** — `a*` maximises the whole error curve `sum_i c_i(a) lambda_i^s`
+  at depth `s`. Depth-**dependent**, and the argmax genuinely moves. This is
+  what early-pruning routes use.
+
+They agree asymptotically, because `lambda_1` eventually dominates, and they
+disagree at exactly the depths where anything interesting happens. **A verified
+range established for one does not transfer to the other.** Record which you
+hold; a claim recorded without its kind is not usable by a shared gate.
 
 **A dominant-label claim can fail at both ends, and usually does.** Early:
 crossover and small-`n` anarchy (§2.1). Late: in the calibration family the
@@ -382,8 +625,17 @@ placeholder for a proof that is about to arrive.
 **Do:** compute the curve using only the dominant label. Compare against
 Phase 1.
 
-**Done when:** the residual is stated **in layers of depth** — the deliverable's
-own currency — and is **flat or shrinking in `n`**.
+**Check the sign first — it is free and it is a proof, not a diagnostic.**
+Restricting a max to one label is a lower bound with no hypothesis at all, so on
+this notion the restricted curve **cannot exceed the exact one at any depth**.
+If it does, stop: that is not a residual to be fitted or a label to be improved.
+It is a bug, and the three places it lives are the applier direction, the
+reference row, and the sign convention (§0.6 items 1, 2 and 5). See §0.4, and
+note that this check is *not* available on the additive and measurable notions.
+
+**Done when:** the estimate is at or below exact everywhere, and the residual is
+stated **in layers of depth** — the deliverable's own currency — and is **flat
+or shrinking in `n`**.
 
 **This is the criterion that matters most, so use it everywhere below too:**
 
@@ -396,43 +648,126 @@ layers of residual at `n = 8192`, shrinking like `N^{-1/2}`; the harder sector
 sat at `+1.2` to `+2.1` layers but **flat in `N`** from `n ~ 2000`, which is
 what made it a one-constant fit rather than a broken derivation.
 
-**If it fails:** go to 2.7 (ablate). Do not proceed to 2.4 with a known
+**A residual growing in `n` has a known mechanism, so check for it before
+assuming a novel one.** An unresolved cluster produces exactly this signature.
+With two near-equal modes carrying nearly opposite coefficients the survivor has
+the shape `lambda^T (delta + c eps T)`, whose local decay rate is
+`lambda (1 + 1/(T - T_0))` — elevated above `lambda` and descending to it like
+`1/T`, not geometrically. **A single exponential cannot have that shape**, so
+fitting one leaves a residual that grows rather than settling. Go to §2.4 and
+run the two-depth local-rate diagnostic, which costs no spectrum.
+
+**If it fails:** go to 2.8 (ablate). Do not proceed past 2.5 with a known
 unexplained residual — you will not be able to attribute the next one.
 
-### 2.4 Find the dominant eigenvector numerically; check
+### 2.4 Determine the truncation rank — do not default it to 1
 
-**Do:** get the dominant eigenvector numerically and form the amplitude — the
-**projection-norm ratio** `||P_1 vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2` of
-§0.3, at the dominant label. Check that keeping only the dominant eigenspace
-reproduces Phase 1.
+**Do:** establish, for this family **and this sector**, the rank `r` at which
+the top of the spectrum is a cluster (§0.3), and record it beside the
+dominant-label claim. Two tests, cheapest first.
 
-**Pick the gauge by conditioning, not by symmetry** — §0.5 item 4. Below the
+*The diagnostic, which needs no spectrum at all.* Compute the local rate
+`rho(T) = eps(T+1)/eps(T)` at two depths inside the asymptotic window — above
+the elbow, below the floor. An isolated dominant mode gives a constant, up to
+`O((lambda_2/lambda_1)^T)`. An unresolved cluster gives a rate **elevated above
+`lambda_1` and descending like `1/T`**. This is the positive test to run
+whenever a single-exponential fit leaves a residual that grows with `n`.
+
+*The confirming test.* Compute `lambda_1 - lambda_2` **within the parity block**
+at three sizes and look for `q^-n`. The block restriction is not an
+optimisation: the same-sign kernel has two stationary vectors, one per parity
+class, so the second eigenvalue of the unrestricted kernel is `1` and not the
+gap. Report `lambda_2/lambda_1`, not only `lambda_1` — `g_out(1)` is the single
+number that decides whether every step below may be taken at rank one, and the
+eigensolve already has it.
+
+**Done when:** `r` is recorded per sector with the gap numbers that justify it,
+and the code takes `r` as an input rather than defaulting to 1.
+
+**Where to expect trouble.** Same-sign has been isolated wherever anyone has
+looked. The one measured cluster is `perfect_matching`'s **mixed** sector, so it
+does not bite the weak notion — but the reason it might bite another family
+does. The proposed mechanism is that the mixed block's spectrum is the union of
+the two parity blocks' spectra, and those two blocks' stationary laws differ
+only through the normalisers `q^n ± 1`, a relative `O(q^-n)`. Of that, exactly
+one part is shared and unconditional: the two parity classes' stationary
+measures *are* `O(q^-n)` perturbations of one another for every family, because
+`pi` is fixed by the sector and not by the architecture. That the mixed spectrum
+is the union is verified for `perfect_matching` and checked for no other family;
+that close measures force close spectra is **not proved at all** and is false in
+general. So: any family whose mixed sector splits into two parity blocks
+differing by an `O(q^-n)` normaliser is a *candidate*, and nobody has looked at
+a second one.
+
+**If `r > 1`:** cut at the cluster boundary, never inside it, and carry the
+spectral **projector** rather than `r` separate amplitudes (§0.3). The cluster
+may then be treated as exactly degenerate at any accessible depth — that
+approximation costs `s * g_in`, which at `g_in = Theta(q^-n)` is below every
+numerical floor you have.
+
+**Escalate:** an `r > 1` sector is where a closed form stops being a sum of
+exponentials and becomes a projector norm. Nobody has written one. That is a
+Theorist question, not something to fit around.
+
+### 2.5 Restrict to the dominant eigenspace at that rank; check
+
+**Do:** get the top-`r` spectral projector numerically and form the amplitude —
+`sum_{i<=r} c_i(a)`, which at `r = 1` is the projection-norm ratio
+`||P_1 vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2` of §0.3 and, on the diagonal under
+reversibility, is just `u_1(a)^2`. Evaluate at the dominant label. Check that
+keeping only that block reproduces Phase 1.
+
+**Pick the gauge by conditioning, not by symmetry** — §0.6 item 4. Below the
 family's measured `n` ceiling, symmetrise and use `eigh`: it is valid, and it
 is strictly faster. Above the ceiling, stay in the stochastic gauge and use a
 general non-symmetric solver — the symmetrised solve will not error there, it
 will return plausible noise in the tails, which is precisely the part of the
 vector this step is about to read.
 
+**If you do build the symmetrised matrix, build it from the kernel, not from
+`pi`.** `S_ij = sqrt(K_ij K_ji)` equals `sqrt(pi_i/pi_j) K_ij` in exact
+arithmetic and not in floating point: the right-hand side never mentions `pi`,
+is a geometric mean of two probabilities each known to full relative accuracy,
+and cannot overflow. The literal form multiplies entries by ratios as large as
+`1e38`, which multiplies their absolute error by the same factor while leaving
+the relative error untouched — so the matrix still looks entirely plausible and
+the entries that end up small are the ones destroyed. Better still where only a
+few modes are wanted: run subspace iteration with Rayleigh–Ritz in the
+stationary inner product and never form `S` in any basis.
+
+**Two exponentially large condition numbers, and they compound.** The gauge's is
+`sqrt(pi_max/pi_min) = e^O(n)`; the cluster's is `1/g_in`. A backward-stable
+solve in a gauge of condition number `kappa` hands the chain a perturbation of
+size `kappa * eps_mach`, which the cluster then amplifies by `1/g_in`. Building
+`S` well fixes the first and does nothing about the second. The cure has the
+same shape on both sides: **do not form the ill-conditioned object** — build `S`
+without `pi`, and compute the projector rather than the eigenvectors.
+
 **Done when:** the restriction reproduces the exact curve **at large depth**,
-by the residual criterion of 2.3.
+by the residual criterion of 2.3; it is still at or below exact everywhere
+(§0.4); and `argmax_a c_1(a)` agrees with the curve argmax 2.1 measured, above
+the handover depth. Record the amplitude argmax as its own claim (2.2) if you
+are going to build on it.
 
 **Expect it to miss the early elbow, and do not treat that as failure.** The
 whole reason this project computes amplitudes is that the rapid early drop
-lives outside the dominant eigenspace (§0.3). Judge this step in the
-large-depth region only.
+lives outside the dominant eigenspace (§0.3). Judge this step above the
+**handover depth** `ln(R_r/eta) / g_out(r)`, and quote that depth rather than
+saying "large" — an unquantified "large depth" is how a fit gets taken inside
+the elbow. If the handover depth comes out exponential in `n`, you are at the
+wrong rank; go back to 2.4.
 
-### 2.5 Semi-empirical eigenvalue — do the slope before the amplitude
+### 2.6 Semi-empirical eigenvalue — do the slope before the amplitude
 
 **Do:** find a semi-empirical form for the dominant eigenvalue, **keeping the
 amplitude exact/numerical**. Check the slope `dT / d ln n` against 1.2.
 
-**Why this order** — this is a deliberate reordering of the informal sketch,
-which does the eigenvector first. A slope error and an amplitude error are
-different diagnoses, and the slope is both cheaper to obtain and cheaper to
+**Why this order.** A slope error and an amplitude error are different
+diagnoses, and the slope is both cheaper to obtain and cheaper to
 check. In the calibration family both slopes came out right to better than 1%
 while one sector's amplitude was off by a factor requiring a fitted constant of
 `20.1`. Had the constant been fitted first, a *correct* slope would have been
-hidden inside a *wrong* amplitude, and the ablation in 2.7 would have had
+hidden inside a *wrong* amplitude, and the ablation in 2.8 would have had
 nothing clean to find.
 
 **Done when:** the slope matches to ~1% with the amplitude still exact.
@@ -444,21 +779,31 @@ is how the discrepancy survived; at finite `N` they give different numbers and
 code must choose. Expect this class of near-tie, and record which you chose and
 why.
 
-### 2.6 Semi-empirical eigenvector, with the exact eigenvalue substituted back
+### 2.7 Semi-empirical amplitude, with the exact eigenvalue substituted back
 
-**Do:** guess a limiting form for the dominant eigenvector, compute its inner
-product with the dominant label to get the amplitude, and check — **with the
-exact eigenvalue from 2.4/2.5, not your semi-empirical one.**
+**Do:** guess a limiting form for the dominant eigenvector — or, at `r > 1`, for
+the cluster projector — evaluate it at the dominant label to get the amplitude,
+and check **with the exact eigenvalue from 2.5/2.6, not your semi-empirical
+one.**
 
-**This is the one-approximation-at-a-time rule in action**, and it is worth
-naming because the informal sketch already does it instinctively. Substituting
-both at once makes a failure unattributable.
+**This is the one-approximation-at-a-time rule in action.** Substituting both at
+once makes a failure unattributable.
+
+**An `L2`-accurate eigenvector is not evidence for an amplitude, and this is the
+step where that bites** (§0.3). The amplitude is a *pointwise* value at the
+extremal label, which sits in the tail of `pi` carrying an exponentially small
+share of the norm; an `L2` accuracy of `eta` pins it only to
+`2 eta / sqrt(sigma)`. So a limiting form justified by "it matches the
+eigenvector to `1e-3`" is not justified at all. **The guess has to be a
+pointwise asymptotic, valid uniformly down to the extremal label**, and the
+check has to be the residual against Phase 1 — not a norm distance between
+eigenvectors, which no amount of tightening can make sufficient.
 
 **Done when:** the residual criterion of 2.3 passes with the exact eigenvalue
 in place. Then, and only then, substitute the semi-empirical eigenvalue too and
 re-check.
 
-### 2.7 When a check fails: ablate before you fit
+### 2.8 When a check fails: ablate before you fit
 
 **Do:** turn the approximations off one at a time, against the Phase 1 exact
 curve, and find which one costs the accuracy.
@@ -474,7 +819,7 @@ one unexplained constant.
 
 **Done when:** you can name the step responsible.
 
-### 2.8 Fit only what survives ablation
+### 2.9 Fit only what survives ablation
 
 **Do:** fit the residual. Then declare the fitted regime *with* the formula,
 every time it is quoted.
@@ -531,9 +876,9 @@ has to walk twice.
 |---|---|---|
 | `relative_weak` | **written above** | — |
 | `relative_strong` | partial | Same shape, but the diagonal collapse is **not** licensed in the mixed sector, so 2.3's "restrict to the diagonal" becomes a full max over label *pairs* — and the all-ones row must be *included* there even though row functionals exclude it. Needs the reduced form and its cost from `theory/convergence_reductions.tex` §2, which is being written now. |
-| `additive_weak`, `additive_strong` | partial — **the best-evidenced next one** | The readout changes from an `l-infinity` ratio to an `l1` row functional, so the asymptotic form error-functions rather than exponentiating (§0.6), and 2.3's "restrict to one label" becomes a TVD over a whole row. A worked closed form of exactly this shape already exists for one family. Needs §2 of the reductions doc, and needs the direction/support/multiplicity conventions of §0.5 live in code — a row functional is where all three first bite. |
+| `additive_weak`, `additive_strong` | partial — **the best-evidenced next one** | The readout changes from an `l-infinity` ratio to an `l1` row functional, so the asymptotic form error-functions rather than exponentiating (§0.7), and 2.3's "restrict to one label" becomes a TVD over a whole row. A worked closed form of exactly this shape already exists for one family. Needs §2 of the reductions doc, and needs the direction/support/multiplicity conventions of §0.6 live in code — a row functional is where all three first bite. |
 | `measurable_weak`, `measurable_strong` | follow additive | At `k = 2` measurable **equals** additive, so these are the additive playbook unchanged. **This is a `k = 2` accident** — it fails at `k >= 3` and must never be quoted as a general fact. |
-| `spectral_gap_weak`, `spectral_gap_strong` | not written | Structurally different: no amplitude step at all, so Phase 2 collapses to 2.5. Also mostly a *warning* — converting a gap to a TVD costs `~2^n`, so the gap alone certifies only `T = O(n)` while the truth is `O(log n)`. Blocked on a decision about whether we want a per-family gap deliverable at all, given that. |
+| `spectral_gap_weak`, `spectral_gap_strong` | not written | Structurally different: no amplitude step at all, so Phase 2 collapses to the eigenvalue step alone. Also mostly a *warning* — converting a gap to a TVD costs `~2^n`, so the gap alone certifies only `T = O(n)` while the truth is `O(log n)`. Blocked on a decision about whether we want a per-family gap deliverable at all, given that. |
 | `anticoncentration` | not written | It is one entry of `K` (the all-zeros label), so it is a **lower** bound on the relative error and never an upper one — and the gap between them *is* the dominant-label question. So it is coupled to `relative_weak` rather than independent. Blocked on stating its regime first: below `n = 7` and 2 gates per site the source reports no general pattern. |
 
 ---
@@ -549,13 +894,23 @@ has to walk twice.
 4. **Gate each stage against the previous one on the overlap**, and require the
    overlap to be non-empty.
 5. **Residual flat or shrinking in `n` = fittable. Residual growing in `n` =
-   structural.** Do not fit a growing residual.
-6. **Cross-checking notions against each other certifies almost nothing** —
+   structural.** Do not fit a growing residual. An unresolved cluster is the
+   known mechanism for the growing case — check it with the two-depth
+   local-rate diagnostic (2.4) before reaching for a novel explanation.
+6. **Truncate by clusters, never inside one**, and never default the rank to 1.
+   The rank is an input, per family and per sector, like the dominant-label
+   claim.
+7. **On a quadratic readout, an estimate above the exact answer is a bug, not a
+   residual** (§0.4). Free, and stronger than any tolerance check. Not available
+   on the `l1` notions, which need `C/A` reported instead.
+8. **Cross-checking notions against each other certifies almost nothing** —
    they are correlated through `K`. Gate against an independent construction.
-7. **Each stage's cheapest instance must fit in 120s.** If it does not, that is
+9. **Each stage's cheapest instance must fit in 120s.** If it does not, that is
    a speed problem for that stage, not a reason to skip ahead.
-8. **Don't scan deep.** Large `T` is pure `lambda_*^T` in every notion; the
-   informative depths sit near the crossing.
+10. **Don't scan deep.** Large `T` is pure `lambda_*^T` in every notion; the
+    informative depths sit near the crossing.
+11. **Report a tie count beside every argmax, and gate both on the floor and the
+    plateau.** And treat a *too-clean* plateau as a symptom (§0.6 item 6).
 
 ---
 
@@ -566,8 +921,12 @@ has to walk twice.
   ranges, and refuted approaches.
 - `theory/convergence_notions.tex` — the definitions and the relations between
   notions, with proofs. Go here for *why*, not for *what*.
+- `theory/approximations.tex` — the two approximations: what each *is*, what
+  error each incurs, how they compose, and the cluster-rank material behind §0.3
+  and 2.4. Go here for the proofs of the bounds this document only states, and
+  for the open questions a family may run into.
 - `theory/numerics.tex` — how to evaluate those forms without the floating
-  point lying to you. §2 is the two gauges and the full version of §0.5 item
+  point lying to you. §2 is the two gauges and the full version of §0.6 item
   4; the rest covers floors, cancellation, and the log-domain product. Go here
   when a number is plausible but you cannot certify it.
 - `theory/convergence_reductions.tex` — what we evaluate instead of the

@@ -120,7 +120,7 @@ def test_module_name_is_derived_from_the_folder():
 
 
 # ------------------------------------------------ the interface contract
-def test_load_checks_the_family_interface(monkeypatch, tmp_path):
+def test_load_checks_the_family_interface(monkeypatch):
     """ A family missing `routes()` must fail at load, not mid-sweep.
 
     `routes()` is what lets a recorded value say which route produced it, which
@@ -134,11 +134,55 @@ def test_load_checks_the_family_interface(monkeypatch, tmp_path):
     mod = types.ModuleType(R.module_name(cell))
     mod.layers = lambda n: []
     monkeypatch.setitem(sys.modules, R.module_name(cell), mod)
-    with pytest.raises(AttributeError, match="\\['routes'\\]"):
+    with pytest.raises(AttributeError, match="'routes'"):
         R.load(cell)
 
     mod.routes = lambda: {}
+    with pytest.raises(AttributeError, match="'LAYER_RULE'"):
+        R.load(cell)
+
+    mod.LAYER_RULE = 'uniform_random_matching'
     assert R.load(cell) is mod
+
+
+def test_a_family_may_not_declare_a_rule_other_than_its_cells(monkeypatch):
+    """ The module and the grid cannot disagree.
+
+    This is the registry half of audit finding F3. A family that declares
+    `edge_averaged` while sitting in the matching column would get an operator
+    with a different decay rate, and every structural oracle would accept the
+    result.
+    """
+    import sys
+    import types
+    cell = R.translate('perfect_matching')
+    monkeypatch.setattr(R, 'ACTIVE', frozenset({cell}))
+    mod = types.ModuleType(R.module_name(cell))
+    mod.layers, mod.routes = (lambda n: []), (lambda: {})
+    mod.LAYER_RULE = 'edge_averaged'                 # wrong column
+    monkeypatch.setitem(sys.modules, R.module_name(cell), mod)
+    with pytest.raises(ValueError, match='LAYER_RULE'):
+        R.load(cell)
+
+
+# ------------------------------------------------------ the layer-rule axis
+def test_every_declared_rule_has_an_applier_entry():
+    assert set(R.LAYER_RULE_APPLIERS) == set(R.LAYER_RULES)
+
+
+def test_applier_for_resolves_the_implemented_rules():
+    from shared import kernels as K_
+    assert R.applier_for('edge_averaged') is K_.apply_row_transfer
+    assert R.applier_for('uniform_random_matching') is K_.apply_layer
+
+
+def test_an_unimplemented_rule_raises_rather_than_falling_back():
+    """ There is no sensible fallback: the three rules are three operators, and
+    substituting one changes the decay rate silently. """
+    with pytest.raises(R.LayerRuleNotImplemented, match='no applier'):
+        R.applier_for('alternating_disjoint')
+    with pytest.raises(KeyError, match='declared layer rules'):
+        R.applier_for('whatever')
 
 
 def test_an_active_cell_with_no_module_fails_loudly(monkeypatch):

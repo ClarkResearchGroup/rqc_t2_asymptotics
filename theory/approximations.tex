@@ -109,6 +109,72 @@ in this document is about the two ways it is made cheap.
         truncation bounds nothing.
 \end{itemize}
 
+\subsection{Which readouts have the form \eqref{eq:master}, and which do not}
+\label{sec:whichreadouts}
+
+\eqref{eq:master} is not the shape of every notion, and the difference decides
+the \emph{sign} of every error term in this document. It is worth two paragraphs
+because getting it wrong is invisible: both shapes decay like $\lambda_1^{s}$
+and both fit an exponential.
+
+Write $w_T=R_{\vec b}-\pi$ for the deviation row at depth $T$ and expand it in
+the eigenbasis of the sector kernel,
+\begin{equation}\label{eq:devexp}
+w_T\;=\;\sum_{i\ge1}\gamma_i(\vec b)\,\lambda_i^{\,T}\,u_i .
+\end{equation}
+Under \textbf{A6} (reversibility, \texttt{convergence\_reductions.tex}
+\S\ref{sec:a6} there) the $u_i$ are orthogonal in $L^2(\pi)$, so
+\eqref{eq:devexp} exists with a genuine basis; without A6 there may be no
+eigenbasis at all and everything below is void.
+
+\paragraph{Quadratic readouts give \eqref{eq:master}.} If the readout is a
+squared $L^2(\pi)$ norm of \eqref{eq:devexp}, orthogonality kills every cross
+term and $\chi^2_{\vec b}(T)=\sum_i\gamma_i^2\lambda_i^{2T}$, a sum of
+non-negative terms. The relative-error form \eqref{eq:master} is non-negative
+for a second and independent reason: \textbf{A1$''$} makes the vectorized moment
+operator PSD, so its $c_i$ are ratios of squared norms. Notions \#1, \#3, \#4
+are of this kind.
+
+\paragraph{$\ell^1$ and signed-linear readouts do not.} The additive and
+measurable notions read $\|w_T\|_1$. An $\ell^1$ norm is not a quadratic form,
+the modes do not decouple, and \textbf{there is no expansion of $\|w_T\|_1$ as
+$\sum_i c_i\lambda_i^{T}$ with any signs at all}. The same holds for a signed
+linear functional such as the mean offset $D_1=\langle f,w_T\rangle$ that
+upstream uses as the mixed-sector additive amplitude: that one \emph{is} a
+spectral sum, $\sum_i\langle f,u_i\rangle\gamma_i\lambda_i^{T}$, but with
+coefficients of either sign.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+notion & readout applied to \eqref{eq:devexp} & of form \eqref{eq:master}? & DEV's direction \\
+\midrule
+\#1 anticoncentration & one diagonal ratio & yes, under \textbf{A1$''$} & lower bound \\
+\#3 relative, weak    & max of diagonal ratios & yes, under \textbf{A1$''$} & lower bound \\
+\#4 relative, strong  & max over pairs & yes, under \textbf{A1$''$} & lower bound \\
+\#5--\#8 additive / measurable & $\|\cdot\|_1$, or $\langle f,\cdot\rangle$ & \textbf{no} & \textbf{uncontrolled} \\
+\#2, \#2$'$ spectral gap & --- (no readout) & n/a & n/a \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[the sign rule]\label{prop:signrule}
+\textbf{[DERIVED]} Let $\mathcal M(s)=\sum_{i\ge1}c_i\lambda_i^{s}$ with all
+$c_i\ge0$ and all $\lambda_i\ge0$ (the latter is \textbf{A1$''$}). Then every
+truncation $\mathcal M_r(s)=\sum_{i\le r}c_i\lambda_i^{s}$ satisfies
+$\mathcal M_r(s)\le\mathcal M(s)$, for every $r$ and every $s$: a truncation can
+never exceed the truth. Contrapositively --- and this is the useful direction
+--- \textbf{a truncation observed to over-report is a proof that the readout is
+not of the form \eqref{eq:master}.} It is a type error, not a numerical one, and
+no improvement to the eigenvector will fix it.
+\end{proposition}
+
+\noindent Proposition~\ref{prop:signrule} is the reason the two families of
+notion have to be discussed separately from here on. It also supplies a
+standing check that costs nothing: \textbf{on a \#1/\#3/\#4 route, a rank-$r$
+estimate exceeding the exact value at any depth is a bug} --- in the applier, in
+the reference row, or in the sign convention --- and not a modelling error.
+
 \paragraph{The two approximations, as operations on \eqref{eq:master}.}
 \begin{center}
 \begin{tabular}{lll}

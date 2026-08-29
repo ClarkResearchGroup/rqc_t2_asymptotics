@@ -307,3 +307,27 @@ and readable without our code.
 **Binary artifacts** — §8.
 
 **Results naming** — the proposal in §7, pending the user's decision.
+
+
+## Python environment
+
+**Pinned in `environment.yml` at the repo root.** The interpreter is a project
+decision, not whatever happened to be on PATH when the first script ran.
+
+Floor requirements, each for a reason rather than a preference:
+- `python >= 3.11`
+- `numpy >= 2.0` — `shared/kernels.py` uses `np.bitwise_count`, which is a 2.0 API
+- `pytest`
+- `scipy`
+- `mpmath`, `sympy` — reserved for exact-arithmetic verification. The upstream
+  eigenvalue series was settled in exact rationals to 40 digits; reproducing that
+  class of result needs them.
+
+Conda rather than uv/poetry because conda is the only environment manager present
+on this machine and the user already runs two installs. The source repo pins
+nothing at all — no `requirements.txt`, `environment.yml` or `pyproject.toml` —
+so there is no precedent being broken here, only one being set.
+
+**Creating or modifying the environment is the user's action, not an agent's.**
+Writing the spec file is a repo change; creating an env is a change to their
+machine. Agents propose the pin and stop there.

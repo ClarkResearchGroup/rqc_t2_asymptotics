@@ -749,3 +749,112 @@ multiplicities, which are family data.
 are there; the chain is not, and it is family code — upstream `fastchains.py`,
 still to be ported. Nothing in `shared/` will produce the noise this check is
 for.
+
+---
+
+# A3 — fixing C5's F13–F17 in `shared/` — 2026-08-29 ~18:45
+
+Raw record. Curated conclusions are in the docstrings of `shared/notions.py`
+and `shared/numerics.py`, which are living documents; carryover for a future
+spawn of me is in `notes.md`.
+
+## Every counterexample was rebuilt and every one reproduced Adam's numbers
+
+None of his scripts are in the repo — only the numbers in
+`families/perfect_matching/auditor_suggestions.md`. I rebuilt each from the
+description and compared before writing any fix, so that the tests pin measured
+behaviour rather than quoted behaviour.
+
+| finding | his number | mine |
+|---|---|---|
+| F13 parity-0 broadcast, `eps_a` at T=2,4,8,16 | `2.000000` flat | `2.000000` flat |
+| F13 true `eps_a` same depths | .921/.525/.169/.0176 (PM) | .810/.242/.0216/1.7e-4 (complete) |
+| F14 unit eigenvalues, single-edge layer, n=3/4 | 4 / 8 | 4 / 8 |
+| F14 `subdominant_modulus` there | `1.11e-16` | `1.11e-16` |
+| F16 Kolmogorov 0->1->2->0 | .0360 / .0040 | .0360 / .0040 |
+| F16 `eig sqrt(K.K^T)` | .89282, -.49282, 0, 0 | identical |
+| F17 rel. err at h=0, N=60/200/300/400 | 1.05e-12 / 3.00e-4 / 1.20e2 / 3.44e17 | 9.0e-13 / 1.17e-4 / 1.24e4 / 3.29e16 |
+| F17 `2eps||u||/|u_0|`, N=60/120/200 | 2.49e-12 / 1.39e-8 / 1.39e-3 | identical to 4 digits |
+| F17 propagated row through the gauge | `5.6e-17` | `5.55e-17`, every N |
+
+The F13 depth curve differs because he used PM layers and my test uses the
+edge-averaged complete graph (no family module needed). The flatness — which is
+the finding — is identical.
+
+## The one place my numbers do NOT reproduce his, and it is a finding
+
+F17's last two rows. He built `log C(N,h)` with `scipy.special.gammaln`; I used
+`math.lgamma` to keep `tests/` off scipy. A last-ulp difference, and past the
+crossover **both the measured error and the bound move by orders of magnitude**
+(bound `2.2e2 -> 2.2e1` at N=300, `7.4 -> 2.4e1` at N=400). Below the crossover
+the bound agrees to four digits.
+
+That is the sharper form of his own "a gate is not an estimate": where `u_i` is
+signal the bound is reproducible to every digit, and where `u_i` is noise
+**nothing about it is, including the bound**. So the tests assert properties —
+above all `bound <= rtol => err <= rtol`, swept over five tolerances at five
+sizes — and record his values as documentation rather than as assertions.
+
+## F13: a third rank-1 stand-in, sharper than the two he names
+
+His F13 counterexample (parity-0 measure broadcast) passes
+`assert_haar_reference` but is caught by `assert_no_leakage_off_support` when
+run through the whole collector, because odd-parity rows carry mass where that
+reference has none. So the *module* was not fully blind to it.
+
+The **trace measure** `mu(a) ~ Tr Pi_a` broadcast over every row is not caught
+by anything. It is rank 1, has full support, is row-stochastic, and pins
+`eps_a` at `1.0625` at every depth — which is the number in his own C1 notes
+for this incident. Measured at n=4, q=2: the entire collector passes it. Both
+are now in `tests/test_notions.py::test_haar_structure_refuses_a_rank_one_stand_in`.
+
+## Two guards I did NOT write, because they could not have fired
+
+Applying F17's fifth shape to my own fix.
+
+1. **Support-disjointness of the two same-sign Haar rows.** I wrote it, then
+   removed it: if `r0` gave mass to a row carrying `r1`, then `r0 @ H` mixes
+   the two and the idempotence clause has already failed. Implied, so a clause
+   for it is dead code that reads as a check.
+2. **A rank check by `svd`**, which is what he suggested. Replaced by "exactly
+   two distinct rows", which is the same statement, exact rather than
+   threshold-based, `O(4^n)` instead of `O(8^n)`, and needs no size guard.
+   Two DISTINCT probability vectors are automatically independent, so the
+   distinct-row count IS the rank.
+
+Every remaining clause is demonstrated firing in `tests/test_notions.py`,
+including the parity-split one, which needed a purpose-built rank-2 idempotent
+that splits the labels by low/high half instead of by parity.
+
+## The counterexample that cannot fail, now pinned as a positive fact
+
+Adam's methodological finding — a non-reversible birth--death chain proves
+nothing — has an exact reason my implementation makes visible: **a tridiagonal
+support graph is a tree, a tree carries no cycle, so `log(K_ij/K_ji)` is a
+potential difference automatically.** Every birth--death chain is reversible,
+whatever its rates. `test_the_cyclic_bias_chain_is_genuinely_non_reversible`
+pins both halves — the cyclic chain at >2 nats residual, a lopsided
+birth--death chain at <1e-14 — so nobody rebuilds the useless counterexample.
+
+## Tolerance separation for the F16 gate, measured rather than chosen
+
+`rev_tol = 1e-9` nats. The residual accumulates along the spanning path, so it
+grows like `N*eps`: 3.6e-15 at N=60, 2.8e-14 at N=400 on the surrogate, and
+~1e-16 on the PM layer kernels at n=4. A real violation is 2.2 nats. That is
+fourteen orders of separation, so the default is not fitted.
+
+## What broke, and what it says
+
+Only the callers of the four changed signatures. `families/perfect_matching/phase0.py`
+lines 151 and 153 now raise on `sector_collapse_licensed` — by design, and not
+mine to fix. It is not exercised by the suite, so this will surface when Iggy
+re-runs Phase 0 rather than as a red test. Reported to the Manager.
+
+## Suite cost, and a pre-existing hazard that is not mine
+
+188 passed, 2 skipped, **24.1 s** on a quiet machine. Re-run under load average
+212 (three other sessions live): 138 s, of which **94 s is one pre-existing
+test** — `test_kernels.py::test_inter_layer_local_invariance_holds[3]`, two
+6561x6561 matmuls at q=3. Unchanged by me and not in my brief; surfaced to the
+Manager as a Speed Auditor item. Worth recording that the 120s cap is a
+function of what else is running, not only of the script.

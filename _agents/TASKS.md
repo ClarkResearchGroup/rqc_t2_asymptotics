@@ -727,3 +727,28 @@ This keeps the "do not substitute a cheap proxy" instruction closed: `E_r` is no
 an L2-flavoured surrogate for an amplitude, it is an L2 *upper bound on an L1
 truncation residual*, which §0.3 permits — §0.3 forbids certifying an amplitude
 by an L2 quantity, and `E_r` certifies no amplitude.
+
+## P17 — Should A1 be a family declaration? — QUEUED (not on the plot's path) — Percy
+Anna's argument, which I endorse: **A1 is depth-dependent for brickwork, so no
+caller should be deciding it per call site**, and a family declaration
+(`def a1_holds(depth)` beside `LAYER_RULE` in `CONVENTIONS` §3's interface table)
+is the only place that fact has a single home. The auditor offered it as an
+alternative to the parameter; her view, and mine, is that it belongs **in
+addition** — the parameter keeps `notions.py` uncoupled from families, and the
+declaration stops each caller re-deciding.
+
+**Second instance of one pattern.** `LAYER_RULE` came from the same kind of
+finding: a per-call-site decision that should have been a per-family
+declaration. If a third appears, the family interface is under-specified
+generally and wants one pass rather than three patches.
+
+## Candidate, not actioned — a 94s test
+`tests/test_kernels.py::test_inter_layer_local_invariance_holds[3]` is two
+6561x6561 matmuls. Unloaded the whole suite is ~25s; measured at load average
+**212** it was 138s, with 94s in that one test. Question for whenever speed is
+looked at: does it need q=3 at full size? **No Speed Auditor spawned** — not on
+the path to the plot.
+
+**The general point is worth more than the test:** a 120s-cap breach measured
+under heavy contention may be the machine rather than the code. Measurements
+should say whether they were taken under load.

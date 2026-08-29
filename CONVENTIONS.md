@@ -326,7 +326,17 @@ and readable without our code.
 
 ## Python environment
 
-**Pinned in `environment.yml` at the repo root.** The interpreter is a project
+**Pinned in `environment.yml`, and the environment now EXISTS.**
+
+    /opt/miniconda3/envs/rqc-t2/bin/python
+
+Python 3.14.7, numpy 2.5.2. Full suite: **191 passed, 3 skipped, 13.3 s**, well
+inside the 120 s cap. Created 2026-08-29 by the user; agents still do not create
+or modify it.
+
+Every measurement taken before that date ran under `qaravan-env` — a borrowed
+interpreter belonging to an unrelated project. Numbers from before the switch
+should say so. The interpreter is a project
 decision, not whatever happened to be on PATH when the first script ran.
 
 Floor requirements, each for a reason rather than a preference:

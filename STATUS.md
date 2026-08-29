@@ -6,7 +6,7 @@ don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 
-**Last updated:** 2026-08-29 ~17:35 ET.
+**Last updated:** 2026-08-29 ~18:05 ET. Three agents running: Anna (port stage 2), Adam done and reporting, Percy (per-notion playbook).
 
 *Headline since you left: the near-degenerate-pair claim has been **retracted**
 upstream, and we were downstream of it. The mixed sector's dominant eigenvalue
@@ -28,11 +28,11 @@ it's empty, nothing is blocked on you. Answered items move out.
 
 | # | Decision | Blocking |
 |---|---|---|
-| 13 | **Create the conda env?** Anna recommends a dedicated `rqc-t2` env pinned by `environment.yml` — python ≥3.11, numpy ≥2.0 (`bitwise_count` is a 2.0 API), pytest, scipy, plus mpmath/sympy for exact-arithmetic checks. Right now the project's interpreter is `qaravan-env` because it was the only one on the machine with both numpy 2 and pytest — an inherited accident. **She'll write the spec file; creating the env is yours**, since that changes your machine rather than the repo. | reproducible test runs |
+| 13 | **Create the conda env?** `environment.yml` is being written with the pins. Creating the env is yours — it changes your machine, not the repo. Current interpreter is `qaravan-env` by accident, not choice. | reproducible runs |
+| 14 | **An agent ran `pip3 install --user numpy pytest`**, which the environment spec forbids, then **caught it, reverted it, and re-ran every number** — bit-identical, and disclosed unprompted. System interpreter is back to no numpy; the conda env was untouched. Flagging because an agent changed machine state, which I'd said was yours alone. No action needed unless you want the boundary enforced harder than by instruction. | nothing |
 | 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
-| 9 | Percy's two brief criticisms — TRS as a checked precondition, and the asymptotic guess being less family-specific than §6 implies. I accepted both. | nothing yet |
-| 10 | *(deprioritised — off-family.)* Brickwork loses assumptions at even depth; unestablished, not false. | brickwork families |
-| 12 | *(answered by you — the gauge choice is conditioning, not symmetry.)* Written into `theory/numerics.tex`. | done |
+| 9 | Percy's two brief criticisms — TRS as a checked precondition, and the asymptotic guess being less family-specific than §6 implies. Accepted. | nothing yet |
+| 10 | *(deprioritised — off-family.)* Brickwork at even depth: unestablished, not false. **Now partly settled** — Adam measured the reversibility residual at `1e-2`–`4e-2` at even depth against `≤3.8e-13` at odd, exactly as Theo predicted. | brickwork families |
 
 *Settled: PCG phase is a workflow test, not a pivot. TRS holds for PCG (proved
 in the Belkin paper); the label tie is not its instance. Theo spawns once Anna
@@ -63,10 +63,10 @@ finds them. Contents are stubs; the structure is the deliverable.
 |---|---|---|
 | Manfred Manager | alive | this session |
 | Anna Archivist | **running** | A2e done (found the retraction); now A2f + port stage 2 |
-| Percy Planner | done (P1, P2) | next pass blocked on Theo's reductions §2 |
+| Percy Planner | **running** | P4 — per-notion playbook; unblocked by the theory pass |
 | Iggy Implementer | not spawned | waits on structure + port |
-| Theo Theorist | **running** | finishing `approximations.tex`, then promoting the sweep findings |
-| Adam Auditor | **running** | C2 re-run with the corrected Haar reference, then C1's standing checks |
+| Theo Theorist | done (T8–T11) | `theory/` now ~4,100 lines across four documents |
+| Adam Auditor | done (C1, C2) | 12 findings filed; `lem:chi2` independently confirmed |
 | Sammy Speedster | not spawned | deferred until there's real code to review |
 
 Agents live only as long as this session. If the session ends, the roster is

@@ -148,11 +148,20 @@ def stage_notions():
         P = {s: dense.layer_matrix(n, q, s, g) for s in K_.SECTORS}
         cost = round(time.time() - t0, 3)
         for T in depths:
+            # `sector_collapse_licensed` has no default (audit F15) because
+            # A1 -- the reversed layer word having the same law -- is FALSE at
+            # even depth for brickwork, both boundary conditions.  It is True
+            # here for a reason specific to this family and stated in
+            # `README.md`: PM layers are i.i.d. across depth, so the reversed
+            # word is equal in distribution to the forward one.  A default
+            # would have carried brickwork's answer into PM's call.
             va = NO.notions_at_depth({s: A[s][T] for s in K_.SECTORS}, n, q,
-                                     period_kernels=P)
+                                     period_kernels=P,
+                                     sector_collapse_licensed=True)
             vb = NO.notions_at_depth(
                 {s: np.stack([B[s][T][b] for b in range(1 << n)])
-                 for s in K_.SECTORS}, n, q, period_kernels=P)
+                 for s in K_.SECTORS}, n, q, period_kernels=P,
+                sector_collapse_licensed=True)
             for name in NO.NOTIONS:
                 if name not in va:
                     continue

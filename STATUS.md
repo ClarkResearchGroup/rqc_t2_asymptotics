@@ -50,20 +50,31 @@ folder — it stays in the assumption audit trail as the standing counterexample
 
 ## The one thing that matters right now
 
-**A step-by-step ablation plot for perfect matching, same-sign sector.** Exact
-curve, then one approximation added per rung — dominant label, then rank `r`,
-then the semi-empirical eigenvector, then the semi-empirical eigenvalue, then
-simplification — each against the exact, so every approximation's cost is
-visible. That is brief §1's deliverable and it has never been produced once.
+**Breadth across notions before depth in any one.** The Implementer is producing
+exact curves for all nine convergence measures at small n, unoptimised, both
+sectors — then weak spectral gap, anticoncentration, weak relative, in that
+order.
 
-Everything else is subordinate to it until it exists. The Implementer is on it
-and is now explicitly free to use upstream's known PM results — the job is to
-make a messy known answer structured and checkable, not to rediscover it.
+The reasoning: reach work is the expensive, family-specific part, and it had
+been spent entirely on one notion while eight others were touched only at Phase
+0 depths. Exact small-n curves are cheap and are what everything else reads off
+— which notions are interesting for PM, where they cross, which never needed
+optimising at all. Optimising a notion before knowing whether it matters is the
+expensive mistake available here.
 
-Correctness auditing is **paused by decision**, not abandoned: `_agents/TASKS.md`
-still carries C15–C18, and they resume once there is a result whose correctness
-is load-bearing. Manager's note: I let the audit queue grow while nothing
-shipped. That was a misjudgement, not a plan.
+**The eventual deliverable is unchanged**: a rung-by-rung ablation plot — exact,
+then one approximation added at a time, each against the exact, so every
+approximation's cost is visible. It has still never been produced.
+
+**The Planner's main job is now the ordering**, not documentation: map the
+logical relationships among the nine notions well enough to say what should be
+computed in what order, and why. The first three are the user's; the rest is
+open, and the dependency graph is what settles it. `lambda_2/lambda_1` is
+upstream of every notion's rank step; anticoncentration is one kernel entry
+coupled to weak relative; measurable equals additive at k=2 only. Those are
+edges in a graph nobody has drawn.
+
+Correctness auditing stays **paused by decision** — C15–C18 filed, not cancelled.
 
 ## Where things are
 

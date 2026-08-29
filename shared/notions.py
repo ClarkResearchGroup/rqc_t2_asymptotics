@@ -541,6 +541,25 @@ def relative_error(pair_by_sector, strong, sector_collapse_licensed=None):
     return max(float(np.asarray(pair_by_sector[s]).max()) for s in sectors)
 
 
+def _winning_sector(mixed, same, tie_tol=TIE_TOL):
+    """ Which sector attains a strong notion: `'mixed'`, `'same'` or `'tie'`.
+
+    A BARE `>` REPORTS `'same'` ON AN EXACT TIE, which is a silent wrong answer
+    rather than a close call -- audit F20.  A tie here is not exotic: the two
+    sectors' label kernels are conjugate and share a spectrum, so the SPECTRAL
+    notions tie exactly by construction, and any family that is exactly Haar at
+    some `n` ties at zero in every notion.  Reporting `'same'` there would be
+    read as "the same-sign sector dominates", which is a claim about the
+    physics that nothing measured.
+
+    Same tolerance and same reasoning as `best_row`'s tie count: an argmax over
+    equals is arbitrary, so say so rather than pick.
+    """
+    if abs(mixed - same) <= tie_tol*max(abs(mixed), abs(same), 1.0):
+        return 'tie'
+    return 'mixed' if mixed > same else 'same'
+
+
 def _measurable_from_additive(value):
     """ The measurable (adaptive) error equals the additive error -- AT k=2.
 
@@ -642,17 +661,31 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
             _sectors_for(gaps, True, 'spectral gap', lic)
             out['spectral_gap_strong'] = max(gaps.values())
 
+    all_rows = np.arange(1 << n)
     for s in kernels:
         v, arg, ties = best_row(tvd[s], rows[s])
         out[f'tvd_{s}'] = v
         out[f'arg_additive_{s}'] = arg
         out[f'ties_additive_{s}'] = ties
-        out[f'relative_{s}'] = float(np.max(pair[s]))
-        out[f'arg_relative_{s}'] = int(np.argmax(pair[s]))
+        # THROUGH `best_row`, AND OVER EVERY ROW.  Both halves matter.  The
+        # module's own rule is that an argmax is never reported without a tie
+        # count (see `best_row`: upstream read all-zeros in one module and
+        # all-ones in another from the same numbers), and this was the one
+        # argmax in the file exempt from it -- audit F20.  The relative
+        # functional is where a tie is MOST expected: F12 found the pair
+        # maximum attained by a diagonal/off-diagonal tie rather than by
+        # diagonal dominance.  `all_rows` rather than `rows[s]` because
+        # `relative_error` maxes over every row (see its docstring), so a
+        # diagnostic on a different index set would name a label the reported
+        # value did not come from.
+        v, arg, ties = best_row(pair[s], all_rows)
+        out[f'relative_{s}'] = v
+        out[f'arg_relative_{s}'] = arg
+        out[f'ties_relative_{s}'] = ties
     if set(kernels) == set(K_.SECTORS) and lic is not False:
-        out['strong_sector_additive'] = (
-            'mixed' if out['tvd_mixed'] > out['tvd_same'] else 'same')
-        out['strong_sector_relative'] = (
-            'mixed' if out['relative_mixed'] > out['relative_same'] else 'same')
+        out['strong_sector_additive'] = _winning_sector(
+            out['tvd_mixed'], out['tvd_same'])
+        out['strong_sector_relative'] = _winning_sector(
+            out['relative_mixed'], out['relative_same'])
     out['floor'] = row_functional_floor(n)
     return out

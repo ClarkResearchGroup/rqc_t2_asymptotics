@@ -754,3 +754,331 @@ silently report `'same'`. Give them a `'tie'` value or a tolerance.
 - **`families/perfect_matching/` is a moving target** (the Implementer is
   building Phase 0 routes there for later promotion) and was out of scope for
   this pass by the Manager's instruction.
+
+---
+
+# Review C14/C17 (partial) — 2026-08-29, Adam Auditor
+
+**Interpreter: `/opt/miniconda3/envs/qaravan-env/bin/python` (3.12.9, numpy
+2.1.3, scipy 1.15.2).** The `rqc-t2` env does not exist yet — `conda env list`
+shows only `a-spyder-env`, `pennylane-env`, `pg-env`, `pgm-env`, `qaravan-env`,
+`test-env`. Everything below ran under `qaravan-env`.
+
+**Scope.** The Manager called a wind-down mid-pass. C14 (review the two
+objections to the brief) and C17 (is `shared/` PM-shaped?) are filed here.
+C15, C16 and C18 are partial and the partial results are recorded at the end of
+this section rather than left implicit. Nothing here required editing
+`shared/`; F21–F24 are for whoever owns `shared/` when the audit resumes.
+
+**Everything below is measured at `q = 2`, `n = 4` and `n = 6`, `q=2` only, and
+`T <= 3`.** No claim here has been checked above `n = 6`.
+
+### [correctness] F21 — `assert_reversible` cannot fail for any family, at any depth: it takes no family and no depth — OPEN
+**Where:** `shared/kernels.py`, `reversibility_residual` / `assert_reversible`.
+
+**Finding.** The signature is `assert_reversible(q, sector, parity=0, tol)`.
+The body builds `edge_kernel(q, sector)` — a `4x4` array that is a function of
+`(q, sector)` and nothing else — and checks detailed balance against
+`stationary(2, q, sector, parity)`. There is no `n`, no layer word, no depth,
+no family. **It is a constant-function check.** Its return value for a given
+`(q, sector, parity)` is the same number for `perfect_matching`,
+`graphs/star`, `brickwork/open_boundary` and any family not yet written, and it
+would be the same number if `layers()` were deleted.
+
+The docstring names the property it is protecting correctly — "detailed balance
+on the edge kernel is what makes every layer, and hence every depth,
+reversible" — and that sentence is a *theorem with a hypothesis*
+(`convergence_reductions.tex` A6, "Per family"): products over **disjoint**
+edges and convex combinations preserve reversibility, and **powers of a single
+reversible kernel** stay reversible, "so A6 is free wherever A2 holds". A2 is
+where the generality stops. A product of two *different* self-adjoint kernels is
+not self-adjoint, so for `brickwork/*` A6 holds only at the palindromic (odd)
+depths.
+
+**Measured, `n = 4`, `q = 2`, same-sign, open-boundary brickwork
+(`E = [(0,1),(2,3)]`, `O = [(1,2)]`), detailed-balance residual of the depth-`T`
+word against `stationary(4, 2, 'same', parity)` on its support:**
+
+| word | parity 0 | parity 1 |
+|---|---|---|
+| `K_E` (depth 1) | 1.39e-17 | 3.47e-18 |
+| `K_E K_O` (depth 2) | **3.335e-02** | **4.050e-02** |
+| `K_O K_E` (depth 2) | **3.335e-02** | **4.050e-02** |
+| `K_E K_O K_E` (depth 3) | 6.94e-18 | 1.30e-18 |
+
+and in the same process `assert_reversible(2, 'same', 0)` returned `2.78e-17`
+and `assert_reversible(2, 'same', 1)` returned `0.0` — **passing**, at the depth
+where A6 is false by 4e-2. The odd/even pattern is exactly
+`Lemma:palindrome`/`Lemma:period`; this is our own measurement of it rather than
+the inherited `2.3–39` figure.
+
+This is the F13/F16 shape one level up: a check named for an ensemble property,
+whose body tests a gate identity. It is also the fifth shape from the C5 notes —
+every clause is an identity on the caller — but the identity is over *families*
+rather than over one route, which is why it survived the pass that fixed F16.
+
+**Suggested fix.** Two functions, not one, and the name goes with the stronger.
+1. Rename the existing one `assert_edge_kernel_reversible(q, sector, parity)`
+   and put in its docstring that it establishes A6 **only under A2**, citing A2
+   by label.
+2. Add the function Percy asked for and the one A6 actually names:
+   `assert_reversible(K, pi, tol=1e-12)` taking the *depth-`T` kernel* and *the
+   Haar reference row's measure*, residual `max|pi[:,None]*K - (pi[:,None]*K).T|`
+   restricted to `pi > 0`. Call it from any route that symmetrises, that reads a
+   real spectrum, or that uses the gap-to-TVD conversion. Regression fixture is
+   the table above: it must return `<1e-15` on `K_E K_O K_E` and `>3e-2` on
+   `K_E K_O`, both at `n=4, q=2` — i.e. the same commit that adds the guard shows
+   it firing, per `CONVENTIONS.md`.
+3. Record the A6 status per family and depth-parity where `LAYER_RULE` is
+   recorded, not in a docstring — see F22.
+
+### [correctness] F22 — three per-family, per-depth assumption statuses have no home in the family contract; one of them is a bare boolean the caller invents — OPEN
+**Where:** `shared/registry.py` `REQUIRED`/`OPTIONAL`; `CONVENTIONS.md` §3;
+`shared/notions.py` `_sectors_for` / `notions_at_depth`.
+
+**Finding.** `LAYER_RULE` is required, has no default, and `registry.load`
+**cross-checks the declaration against the family's grid coordinates**, so the
+module and the taxonomy cannot disagree. That is the right pattern and it exists
+in exactly one place. The assumptions that vary across our seven declared
+families do not get it:
+
+| assumption | varies over our grid | where a family declares it | who checks it |
+|---|---|---|---|
+| A1 (sector collapse) | `brickwork/*`: **false at even depth** | nowhere | the caller passes `sector_collapse_licensed=True/False` per call |
+| A6 (reversibility of the depth-`T` word) | `brickwork/*`: **odd depths only** | nowhere | F21: nothing |
+| A1'' (diagonal collapse) | `brickwork/*`: **odd depths only** | nowhere | nothing; the string `A1''` does not occur in `shared/` or in `families/perfect_matching/` |
+
+F15's fix made A1 a required argument, which is a real improvement over a
+default — but it moved the failure from "silently wrong" to "whatever the caller
+asserts", and the caller is family code. For `brickwork/*` the correct value is a
+function of depth parity; for `brickwork/periodic_boundary` the correct value at
+even depth is `True` *for a different reason* (`convergence_reductions.tex` §3,
+footnote †: A1 is false as stated but the cycle's shift automorphism makes every
+functional here invariant). **A boolean cannot express "true, by a rescue
+argument that is a property of the functional and not of the ensemble", and the
+next reader has no way to tell that from "true, unconditionally".**
+
+**Suggested fix.** Extend `CONVENTIONS.md` §3's family contract and
+`registry.REQUIRED` with one entry:
+
+```python
+ASSUMPTIONS = {
+    'A1':   lambda T: True,          # or lambda T: T % 2 == 1
+    'A6':   lambda T: True,
+    'A1pp': lambda T: True,
+}
+```
+
+plus a free-text `ASSUMPTION_NOTES` keyed by the same labels, for the periodic
+rescue. Then `notions_at_depth(..., sector_collapse_licensed=...)` takes the
+predicate's value rather than a caller-invented literal, and `registry.load`
+rejects a family that omits a label the grid says varies. Precedent and rationale
+are `LAYER_RULE`'s, verbatim: a default makes the answer depend on which family
+happens to be active.
+
+### [correctness] F23 — `spectral_gap_weak` is per *period*, and nothing records how many layers a period is — OPEN
+**Where:** `shared/notions.py` `notions_at_depth`, `period_kernels` /
+`subdominant_modulus`.
+
+**Finding.** The `period_kernels` argument is correct and its docstring says why:
+"for an alternating family a period is two layers, and reading a gap off `K^T`
+would return `lam_2^T`". But the returned `spectral_gap_weak` /
+`spectral_gap_strong` / `gap_by_sector` carry **no field saying what a period
+is**. For `perfect_matching` and `graphs/*` one period is one layer; for
+`brickwork/*` one period is two layers, so the per-layer rate is
+`sqrt(spectral_gap_weak)`. Two families' `spectral_gap_weak` values are then not
+comparable, and the deliverable is a convergence curve *compared across
+families*.
+
+This is precisely the convention drift my brief names — "a clean factor of 2,
+`n/2` or `n` is convention, not physics, and must never be absorbed into a
+fitted constant" — arriving as a factor of 2 **in the exponent** rather than in
+the prefactor, which is the harder one to spot: both curves are straight lines
+on a log plot and only the slope differs.
+
+**Suggested fix.** `notions_at_depth` returns `layers_per_period` alongside
+`gap_by_sector`, sourced from the family module (a new `LAYERS_PER_PERIOD`
+integer in the §3 contract, `1` for every currently-declared cell except
+`brickwork/*` which is `2`), and any cross-family comparison or fit converts to
+a per-layer rate explicitly, `gap ** (1/layers_per_period)`. Not checkable today
+— `brickwork/*` has no code — so land it as a field with a value of 1 and a
+comment, not as a computation.
+
+### [correctness] F24 — the closed-form Haar reference is never gated against the family's own fixed point anywhere in `shared/`; the only gate that does it lives in PM's folder — OPEN
+**Where:** `shared/notions.py` `assert_haar_reference`;
+`families/perfect_matching/phase0.py` `stage_haar`.
+
+**Finding.** `assert_haar_reference` says so itself: "When `notions_at_depth`
+builds `H` itself the comparison is vacuous by construction." That is the path
+every family will use, since `haar=None` is the default. The non-vacuous check —
+run the ensemble to `T = 60` and compare against `haar_kernel` — is
+`stage_haar` in `families/perfect_matching/phase0.py`, i.e. family code, and it
+uses `families/perfect_matching/oracle.py`.
+
+So for the single most error-prone object in this project (four recorded
+incidents), the property "this family's chain actually converges to the closed
+form" is verified once, for one family, by code the second family cannot call.
+A7's own entry in `convergence_reductions.tex` is explicit that this is the
+weakest column in the assumption table, that every entry is a measurement at
+`n = 4,5`, and that `graphs/star` and `graphs/path` "inherit the row on the
+reasoning of the A7 entry, not on evidence".
+
+**Suggested fix.** Promote the check to `shared/`, parameterised by an applier
+rather than by a family:
+
+```python
+def assert_chain_converges_to_haar(apply_one_layer, n, q, sector, T=60, tol=1e-9)
+```
+
+propagating the `2^n` identity through `T` layers and comparing to
+`haar_kernel(n, q, sector)`. It is `O(T * 2^n * cost(layer))`, affordable to
+`n ~ 8`, and it is the one-line "known limiting case" from my C1 notes that
+would have caught all four recorded incidents. Then `PATTERN.md` Phase 0 tells
+each new family to call it, instead of each new family reimplementing
+`stage_haar`.
+
+### [correctness] F25 — `stage_reach`'s docstring claims an overlap gate the code does not run; the numbers do agree, and I checked by hand — OPEN
+**Where:** `families/perfect_matching/phase1.py` `stage_reach`.
+
+**Finding.** The docstring says it "gates against `stage_curve` on the `n = 8`
+overlap — `PATTERN.md` §1.3: agreement on an empty overlap is not agreement."
+The function never reads `stage_curve`'s rows and never compares anything. I ran
+the comparison by hand from `reference/phase1.json`: the 40 depths at `n = 8`
+agree to **exactly 0.0** relative difference, bit for bit. So the claim is true
+and the gate is absent, which is the worst combination — the next person to
+change `deviation.run` or the representative set has nothing that fails.
+
+Bit-identical agreement is itself the informative part: the weight-reduced route
+runs the *same* code on a subset of columns, so the overlap gate tests exactly
+one thing — that the max over the `n+1` representatives is the max over all
+`2^n` rows. That *is* the content of the reduction, and it is worth gating; but
+it is not an independent-route check and should not be described as one.
+
+**Suggested fix.** Make `stage_reach` load `reference/phase1.json`'s `curve`
+stage, assert the overlap is non-empty, assert equality on it, and record the
+residual as a row. Then reword the docstring to say what it tests — "the
+representative set attains the same max as all `2^n` rows at `n = 8`" — not
+"agrees with `stage_curve`", which reads as a route cross-check.
+
+---
+
+## C14 — the user's two objections to the brief, checked independently
+
+**(a) "Bake TRS into shared code from the start" is a hazard as written. UPHELD,
+and the codebase has already done the thing Percy warned about — twice before
+the policy was decided, and a third time in the fix for the first two.**
+
+Percy's argument was prospective. The evidence is not:
+
+| instance | claims | tests |
+|---|---|---|
+| F16 (fixed) `symmetrise_reversible` | reversibility is checked | the sparsity pattern |
+| F15 (fixed) `notions.py` | max over two sectors is a supremum | A4 only; A1 unnamed |
+| **F21 (new, open)** `assert_reversible` | "every layer, and hence every depth, is reversible" | a `4x4` gate identity independent of family and depth |
+
+F21 is the sharper instance, for the reason F13 was sharper than the others:
+`assert_reversible` is *itself the fix* for "reversibility was relied on and
+nowhere checked" (its docstring says so, citing `CONVENTIONS.md` §6). The repair
+for an unchecked assumption was a function that cannot check it. Measured: it
+passes at even brickwork depth where the residual is 4e-2.
+
+One refinement to Percy's recommendation, from what the code shows. He asked for
+`assert_reversible(K, pi)` **plus a recorded per-family status**. The second half
+is the load-bearing one and it is the half that did not get built (F22): A1, A6
+and A1'' all vary by family *and by depth parity*, and there is nowhere in the
+family contract for any of them. A checked precondition with no recorded status
+still leaves the caller inventing the answer, which is where
+`sector_collapse_licensed` is today.
+
+**(b) Brief §6 over-assigns the asymptotic guess to the family. UPHELD as a
+statement about the documents; NOT YET TESTABLE in code, because none of the
+code exists.**
+
+`shared/koenigs.py` has not been written; neither has `solvers.py`, `labels.py`,
+`budget.py` or `store.py`. So the question "is it assigned one way and
+implemented the other" has no answer yet — there is nothing implemented. What
+*can* be checked is whether the documents already reflect the Koenigs finding,
+and they half do:
+
+- `CONVENTIONS.md` §2 puts `koenigs.py` in `shared/`, "parameterized by a mean
+  map", and §2's surgery list says the method/mean-map seam "does not currently
+  exist anywhere" upstream. That is Percy's point, correctly landed.
+- `CONVENTIONS.md` §1's family-specific list still reads "**the asymptotic
+  functional-form guess** and any fitted constants". That is the
+  over-assignment, surviving one level down from the brief. Under the Koenigs
+  finding the functional *form* falls out of shared machinery; what is
+  family-specific is the mean map, the closure approximation, and the fitted
+  constants.
+
+**Suggested fix (documents only, no code):** change `CONVENTIONS.md` §1's bullet
+to "the mean map and the closure approximation, plus any fitted constants — the
+functional *form* comes from `shared/koenigs.py`, which is why the mean map is
+the seam", and add the same sentence to `PATTERN.md` §1.4, which is where the
+shared/family asymmetry is stated in full. Worth doing now rather than after
+`koenigs.py` exists: a boundary written into the module layout is much harder to
+move than one written into a bullet.
+
+---
+
+## What this pass did NOT check, and how far each got
+
+Recorded per my brief: an unchecked item reported as unchecked is useful; one
+reported as fine is a liability.
+
+- **C15 (reference files as oracles) — one third done.** What I established:
+  **nothing in the repo reads `reference/phase0.json` or `phase1.json`.**
+  `grep` for both filenames returns only the two writers and two prose
+  mentions. `write()` in both phase scripts does `blob[stage] = rows` and
+  rewrites — a re-run **replaces** a stage with no comparison and no diff, so a
+  changed number is visible only in `git diff`. So today they are not oracles,
+  they are regenerable logs; the Manager's concern is about the trajectory and
+  it is the right concern. Two concrete things I did find:
+  (i) `CODE_VERSION = 1` is a module-level literal in both scripts and has never
+  been incremented, so the field that `CONVENTIONS.md` §7 justifies as "a stale
+  value is detectable" cannot detect one;
+  (ii) every one of the 1266 rows is `status: "[V]"`, including
+  `depth_to_reach_*` and `argmax_label`, which are readouts of a curve rather
+  than independently verified quantities.
+  **Not done:** whether every row regenerates today (I ran no stage end to end),
+  and what a reviewer should do when a number legitimately changes.
+- **C16 (verification-size gap) — the ceiling question is answered; the
+  which-claims-rest-on-extrapolation question is not.** I ran the independent
+  construction at **`n = 6`** and it works: PM layer, depth 1, `q = 2`, one row,
+  **51.6 s same-sign / 40.0 s mixed**, agreeing with `shared.kernels.apply_layer`
+  to **1.1e-16** and **1.4e-17**, rows summing to 1 to 3e-16. So `n = 6` is
+  inside the cap at one (row, sector, depth) per invocation, exactly the
+  stage-per-invocation shape `phase0.stage_n6` already uses.
+  **The blocker was not time, it was memory, and it is one function.**
+  `test_independent_kernel.kernel` builds `P = [projector(...) for a in
+  range(2**n)]` — at `n = 6` that is 64 operators of 134 MB = **8.6 GB**. The
+  fix is a site-wise readout: contract the `4n`-leg operator against the two
+  one-site projectors axis by axis, `O(q^{4n} * n * 2)`, no `2^n` projectors
+  materialised. I wrote and validated it (agrees with `IK.kernel` at `n = 4` to
+  5.6e-16 both sectors); it is 15 lines and is the cheapest available raise of
+  the verification ceiling from 5 to 6. The hard wall above that is `q^{4n}`:
+  `n = 7` is 2.1 GB per operator and `n = 8` is 34 GB, so **6 is the ceiling for
+  even `n` at `q = 2`, not a budget choice.**
+  **Not done:** the list of claims resting on extrapolation from `n <= 6`, and
+  whether there is an error class that only appears above the ceiling. My
+  instinct — recorded as instinct, not a finding — is that the class to worry
+  about is dynamic range rather than structure: `SUPPORT_TOL`'s own comment says
+  its justification "does not survive to large `n`", and
+  `deviation.floor_estimate` grows as `3^n`, so both the mask and the floor are
+  `n`-dependent in a way that `n <= 6` cannot exercise.
+- **C18 (PATTERN.md's quantitative claims) — not started.** 1959 lines, not
+  swept. The one mechanism I would hand the next auditor: the Implementer's
+  finding (§1.1's `2^n` reach of `n ~ 12` is `n = 8` for PM because `(n-1)!!`
+  binds first) is a *cost-model* error, and `families/perfect_matching/
+  ensemble.py`'s `routes()` already states the correct model —
+  "cost is `(n-1)!! * (n/2) * 2^n` per depth; the double factorial is what
+  binds, not `2^n`". So the sweep to run is: every reach figure in `PATTERN.md`
+  against the `valid_n` and `note` fields of each family's `routes()`, which is
+  the machine-readable copy of the same claim. Also note
+  `convergence_reductions.tex` §2's consolidated reach table is explicitly
+  flagged "**We have re-run none of them**" — so `PATTERN.md` numbers inherited
+  from it carry that provenance and should say so.
+- **`shared/numerics.py`** — 482 lines, not read this pass.
+- **`families/perfect_matching/lumped.py`** — 419 lines, not read. It is the
+  `n ~ 40` route and therefore where C1 Class 1 (multiplicities) and Class 2
+  (symmetrised gauge) both live. **This is the highest-value unaudited file in
+  the repo** and the audit should resume there.

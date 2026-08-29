@@ -243,3 +243,94 @@ cross-check becomes a tautology the moment they do.
 - Whether `families/perfect_matching/ensemble.py` is mine or the Implementer's.
 - `CONVENTIONS.md` §3's family-interface table does not list `LAYER_RULE`,
   which `registry.load` now requires. Same one-row question, Planner's file.
+
+## Task A3 — fixing audit C5's F13–F17 in `shared/` — done 2026-08-29 ~18:50
+
+Changed `shared/notions.py`, `shared/numerics.py`, `tests/test_notions.py`,
+`tests/test_numerics.py`, `tests/test_witness.py`. Nothing imported from
+upstream this pass. Raw record in `log.md` under A3.
+
+### Things a future spawn of me must know
+
+**Rebuild every counterexample before fixing what it points at.** Adam's
+scripts are not in the repo, only his numbers. I rebuilt all four and every one
+reproduced — including F17's whole table to four digits. That cost ten minutes
+and bought two things I would not otherwise have: a sharper counterexample than
+the one he filed (below), and the discovery that his last two rows do not
+reproduce (below). **Reproducing another agent's numbers remains the strongest
+cross-check available here** — this is the second task where it paid.
+
+**F13 has a third stand-in that is strictly worse than the two on file.** The
+*trace measure* `mu(a) ~ Tr Pi_a` broadcast over every row is rank 1, fully
+supported, row-stochastic, and passes **every oracle in `notions.py`**, pinning
+`eps_a` at `1.0625` at all depths. His filed parity-0 broadcast is caught by
+`assert_no_leakage_off_support` once run through the collector. If someone asks
+"was the module really blind to F13", the honest answer is: to his example, no;
+to this one, yes.
+
+**A guard whose value stops being reproducible is the guard telling you
+something.** F17's `2 eps ||u||/|u_i|` agrees with Adam to four digits at
+N=60,120,200 and disagrees by an order of magnitude at N=300,400 — because he
+used `scipy.special.gammaln` and I used `math.lgamma`. That is not a discrepancy
+to reconcile; it is the *same fact the bound is about*, arriving in the bound.
+**Where `u_i` is noise, nothing computed from it reproduces, the bound
+included.** So assert properties (`bound <= rtol => err <= rtol`), never values,
+past a crossover. Generalises beyond this function.
+
+**Applying F17's own lesson removed two guards I had written.** Support-
+disjointness of the two same-sign Haar rows is implied by rank-2 + idempotence,
+so a clause for it could never fire; and an `svd` rank check is strictly worse
+than counting distinct rows, which is exact and `O(4^n)`. **Before adding a
+clause, write down what the caller actually passes and ask whether the clause
+is an identity on it.** Every remaining clause in `assert_haar_structure` is
+demonstrated firing in the test file, including one that needed a purpose-built
+rank-2 idempotent splitting labels by half instead of by parity.
+
+**A tree has no cycles, which is why a birth--death counterexample proves
+nothing.** Adam recorded that his first F16 counterexample was structurally
+incapable of refuting anything; the reason my implementation makes visible is
+that a tridiagonal support graph is a tree, so `log(K_ij/K_ji)` is a potential
+difference *automatically* and every birth--death chain is reversible whatever
+its rates. Pinned as a positive fact in the test file so nobody rebuilds it.
+
+**The Kolmogorov potential is `log pi`, obtained without ever forming `pi`.**
+Same trick as `symmetrise_reversible` itself, for the same reason. Worth
+knowing before anyone proposes computing `pi` to check reversibility.
+
+**When a name cannot honestly cover two strengths, split the function.**
+`assert_haar_reference` became `assert_haar_structure` (A7, necessary, no `q`)
+plus `assert_haar_reference` (sufficient, **gained `q`**, compares against the
+canonical construction). The signature change is the fix, not an accident of
+it: without `q` the function could only ever check necessary conditions while
+carrying a sufficient name.
+
+**`shared/notions.py` still knows nothing about families, and that was a live
+temptation.** Adam offered "read `a1_holds(depth)` off the family module through
+`registry.load`" as an alternative for F15. I took the argument form instead:
+coupling `notions.py` to `registry.py` would undo exactly the surgery that
+module represents (see the A2f note above). Whether A1 *also* belongs on the
+family interface table is surfaced to the Manager, not decided.
+
+**A required argument with no default breaks a live script, and that is the
+point.** `notions_at_depth` now requires `sector_collapse_licensed`.
+`families/perfect_matching/phase0.py:151,153` will raise until Iggy adds
+`=True`. It is not exercised by the suite, so it surfaces on his next run
+rather than as a red test — reported to the Manager rather than fixed by me.
+Same reasoning as `LAYER_RULE` having no default.
+
+**The 120s cap is a function of machine load, not only of the script.** The
+suite is 188 passed / 2 skipped / **24.1 s** quiet; the same suite took 138 s at
+load average 212 with three other sessions live, 94 s of it in ONE pre-existing
+test (`test_kernels.py::test_inter_layer_local_invariance_holds[3]`, two
+6561x6561 matmuls at q=3). Before reporting a cap breach, check `uptime`.
+
+### Open, surfaced to the Manager rather than decided
+- Whether `a1_holds(depth)` joins `LAYER_RULE` on the family interface
+  (`CONVENTIONS.md` §3 — Planner's file).
+- F18/F19 (`tests/test_witness.py`, TASKS C12, "Anna / Implementer") and F20
+  (`shared/notions.py`, TASKS C13, Implementer) are still OPEN. F20 is two
+  lines in a file that was mine this pass; I left it rather than cross into an
+  assignment.
+- `TASKS.md` C9/C10/C13 assign F13–F16 and F20 to the Implementer; the
+  Manager's live brief assigned F13–F17 to me. I followed the live brief. The
+  task file is stale on this point.

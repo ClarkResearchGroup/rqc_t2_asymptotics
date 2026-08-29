@@ -385,6 +385,61 @@ def test_ties_are_reported_and_are_real(q):
     assert counted == got['ties_additive_mixed']
 
 
+def test_every_argmax_is_reported_with_a_tie_count(q):
+    """ F20: `arg_relative_*` was a bare `np.argmax` in the same loop where
+    `arg_additive_*` carried a count, against the module's own stated rule.
+
+    The relative functional is where a tie is most expected -- F12 found the
+    pair maximum attained by a diagonal/off-diagonal TIE rather than by
+    diagonal dominance -- so an argmax read off it without a count is exactly
+    the reported case. Asserted here as a property of the OUTPUT SHAPE, not of
+    one instance: every `arg_*` key must have a matching `ties_*` key, so a
+    future diagnostic cannot be added without one.
+    """
+    n = 4
+    Ks = {s: dense_kernel(n, q, s, complete_edges(n), depth=2)
+          for s in K_.SECTORS}
+    got = NO.notions_at_depth(Ks, n, q, sector_collapse_licensed=True)
+    args = [k for k in got if k.startswith('arg_')]
+    assert len(args) == 4
+    for k in args:
+        assert k.replace('arg_', 'ties_') in got, k
+        assert got[k.replace('arg_', 'ties_')] >= 1
+
+    # And the count is real, over EVERY row -- `relative_error` maxes over all
+    # of them, so a diagnostic on `valid_rows` would name a label the reported
+    # value need not have come from.
+    _, pair, _ = NO.row_functionals(Ks['mixed'], K_.haar_kernel(n, q, 'mixed'))
+    top = pair.max()
+    counted = int(np.count_nonzero(pair >= top - NO.TIE_TOL*max(top, 1)))
+    assert counted == got['ties_relative_mixed']
+    assert abs(got['relative_mixed'] - top) < 1e-15
+
+
+def test_an_exactly_tied_sector_is_reported_as_a_tie(q):
+    """ The other half of F20: `strong_sector_*` decided with a bare `>` and so
+    reported `'same'` on an exact tie -- a claim about which sector dominates,
+    made where nothing dominates.
+
+    Demonstrated on the case where the tie is structural rather than lucky: at
+    n=2 one Haar two-site gate is an exact 2-design, so every notion is exactly
+    0 in both sectors and neither sector attains anything.
+    """
+    Ks = {s: dense_kernel(2, q, s, [(0, 1)]) for s in K_.SECTORS}
+    got = NO.notions_at_depth(Ks, 2, q, sector_collapse_licensed=True)
+    assert got['additive_strong'] < 1e-12, 'the premise: both sectors are 0'
+    assert got['strong_sector_additive'] == 'tie'
+    assert got['strong_sector_relative'] == 'tie'
+
+    # A genuine separation must still be reported as one, or the tolerance has
+    # swallowed the answer.
+    n = 4
+    Ks = {s: dense_kernel(n, q, s, complete_edges(n), depth=2)
+          for s in K_.SECTORS}
+    got = NO.notions_at_depth(Ks, n, q, sector_collapse_licensed=True)
+    assert got['strong_sector_additive'] in ('same', 'mixed')
+
+
 # --------------------------------------------------------- structural facts
 def test_measurable_equals_additive_at_k_two(q):
     """ Proposition 3, applied in exactly one place.  A k=2 accident: it fails

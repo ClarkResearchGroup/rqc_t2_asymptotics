@@ -48,6 +48,23 @@ folder — it stays in the assumption audit trail as the standing counterexample
 
 ---
 
+## The one thing that matters right now
+
+**A step-by-step ablation plot for perfect matching, same-sign sector.** Exact
+curve, then one approximation added per rung — dominant label, then rank `r`,
+then the semi-empirical eigenvector, then the semi-empirical eigenvalue, then
+simplification — each against the exact, so every approximation's cost is
+visible. That is brief §1's deliverable and it has never been produced once.
+
+Everything else is subordinate to it until it exists. The Implementer is on it
+and is now explicitly free to use upstream's known PM results — the job is to
+make a messy known answer structured and checkable, not to rediscover it.
+
+Correctness auditing is **paused by decision**, not abandoned: `_agents/TASKS.md`
+still carries C15–C18, and they resume once there is a result whose correctness
+is load-bearing. Manager's note: I let the audit queue grow while nothing
+shipped. That was a misjudgement, not a plan.
+
 ## Where things are
 
 Phase 0: **PM (PCG) ensemble bootstrap** — one family, one convergence notion,

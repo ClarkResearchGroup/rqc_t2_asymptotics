@@ -195,25 +195,30 @@ def pi_label(n, q, parity):
     return out
 
 
-def classes(n, h):
+def classes(n, h, drop=None):
     """ `(js, ks, mult)`: the parity block's classes and their multiplicities.
 
     Only classes with `j + k = h (mod 2)` exist -- parity is conserved, see the
     module docstring.  `mult[C] = C(h,j) C(n-h,k)`, the number of labels in the
     class, and `sum_C mult = 2^(n-1)`.
+
+    `drop` omits the class with that `(j, k)` and is the third Class-1
+    corruption: a DROPPED ORBIT, which the auditor's note separates from a
+    dropped multiplicity because it is a different bug needing a different
+    gate.  It is what `sum_C m(C) == 2^(n-1)` exists to catch.
     """
     g = n - h
     js, ks, mult = [], [], []
     for j in range(h + 1):
         for k in range(g + 1):
-            if (j + k - h) % 2 == 0:
+            if (j + k - h) % 2 == 0 and (j, k) != drop:
                 js.append(j)
                 ks.append(k)
                 mult.append(comb(h, j)*comb(g, k))
     return np.array(js), np.array(ks), np.array(mult, dtype=float)
 
 
-def reference(n, q, h, multiplicity=True, renormalise=False):
+def reference(n, q, h, multiplicity=True, renormalise=False, drop=None):
     """ `Pi[C] = m(C) pi(j+k)`: the Haar reference in MASS coordinates.
 
     The multiplicity appears here and nowhere else in the pipeline, which is
@@ -223,7 +228,7 @@ def reference(n, q, h, multiplicity=True, renormalise=False):
     survives the normalisation guard and is caught only by detailed balance and
     the full-space gate.
     """
-    js, ks, mult = classes(n, h)
+    js, ks, mult = classes(n, h, drop=drop)
     pi = pi_label(n, q, h % 2)
     Pi = pi[js + ks]*(mult if multiplicity else 1.0)
     if renormalise:
@@ -232,7 +237,7 @@ def reference(n, q, h, multiplicity=True, renormalise=False):
 
 
 # ------------------------------------------------------------- the pair chain
-def pair_layer_matrix(n, q, h, dp=None, per_class_density=False):
+def pair_layer_matrix(n, q, h, dp=None, per_class_density=False, drop=None):
     """ `L[C, C']` for query-row weight `h`: the lumped one-layer kernel.
 
     Row-stochastic on the parity block, `(h+1)(n-h+1)/2`-ish states.  `dp` is
@@ -246,7 +251,7 @@ def pair_layer_matrix(n, q, h, dp=None, per_class_density=False):
     if dp is None:
         dp = matching_dp(n, q)
     g = n - h
-    js, ks, mult = classes(n, h)
+    js, ks, mult = classes(n, h, drop=drop)
     idx = {(int(j), int(k)): i for i, (j, k) in enumerate(zip(js, ks))}
     L = np.zeros((len(js), len(js)))
     for i, (j, k) in enumerate(zip(js, ks)):

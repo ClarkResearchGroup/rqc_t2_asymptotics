@@ -79,7 +79,8 @@ def test_every_notion_is_zero_at_an_exact_two_design(q):
     0, and this test is what keeps it a tolerance.
     """
     Ks = {s: dense_kernel(2, q, s, [(0, 1)]) for s in K_.SECTORS}
-    got = NO.notions_at_depth(Ks, 2, q, period_kernels=Ks, sector_collapse_licensed=True)
+    got = NO.notions_at_depth(Ks, 2, q, period_kernels=Ks,
+                              sector_collapse_licensed=True)
     for key in ('anticoncentration', 'additive_weak', 'additive_strong',
                 'relative_weak', 'relative_strong', 'measurable_weak',
                 'measurable_strong'):
@@ -112,7 +113,8 @@ def test_strong_notions_refuse_a_missing_sector(q):
     """
     Ks = {'same': dense_kernel(2, q, 'same', [(0, 1)])}
     with pytest.raises(ValueError, match='maximum over sectors'):
-        NO.notions_at_depth(Ks, 2, q, check=False, sector_collapse_licensed=True)
+        NO.notions_at_depth(Ks, 2, q, check=False,
+                            sector_collapse_licensed=True)
 
 
 def test_subdominant_modulus_drops_every_near_unit_eigenvalue(q):

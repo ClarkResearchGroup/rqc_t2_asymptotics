@@ -68,8 +68,9 @@ PROVENANCE.  Adapted from `tools/eight_notions.py` of `graph_t2_simplified`
 (read-only).  Adapted, not copied: the architecture menu, the layer-kernel
 construction and the depth loop are all removed to other modules; the support
 mask is a tolerance; `assert_haar_structure`, `assert_haar_reference` and the
-structural-zero check are new; and the identifiers follow `CONVENTIONS.md` section 5 rather than
-upstream's `1_`..`8_` numbering, which encoded the count we do not inherit.
+structural-zero check are new; and the identifiers follow
+`CONVENTIONS.md` section 5 rather than upstream's `1_`..`8_` numbering,
+which encoded the count we do not inherit.
 """
 
 import numpy as np
@@ -213,7 +214,8 @@ def assert_haar_structure(H, n, sector, tol=1e-12):
     # idempotence above would already have failed -- so a separate clause for
     # it could never fire, which is the one shape this pass exists to remove.
     if sector == 'same':
-        parity = (np.bitwise_count(np.arange(N, dtype=np.int64)) & 1).astype(bool)
+        w = np.bitwise_count(np.arange(N, dtype=np.int64))
+        parity = (w & 1).astype(bool)
         if not ((first == ~parity).all() or (first == parity).all()):
             raise AssertionError(
                 'the same-sign sector\'s two Haar rows do not split by the '
@@ -424,7 +426,8 @@ def subdominant_modulus(K, tol=STATIONARY_TOL, unit_modes=2):
             f'Pass unit_modes=None only if you know the closed classes.')
     if near.size and np.abs(near - 1.0).max() > 1e-6:
         raise AssertionError(
-            f'a modulus-1 eigenvalue is not +1: {near[np.abs(near - 1).argmax()]!r}. '
+            f'a modulus-1 eigenvalue is not +1: '
+            f'{near[np.abs(near - 1).argmax()]!r}. '
             f'The drop above is by MODULUS, so a periodic chain\'s -1 would be '
             f'discarded as stationary and this function would report a decay '
             f'rate for a chain that oscillates forever.')

@@ -341,19 +341,66 @@ optimal label's projection onto the dominant eigenspace. This is the
 \textbf{dominant-eigenvector approximation} in general form; a family supplies
 the amplitude in closed form.
 
+\paragraph{Converting a gap into any other notion costs $\sqrt{1/\pi_{\min}}$.}
+This is the quantitative form of the looseness just described, and it is the
+relation between notion \#2 and notions \#5--\#8.
+
+\begin{proposition}[gap-to-error conversion]\label{prop:gap2tvd}
+For a sector kernel reversible with respect to its stationary measure
+(assumption A6 of \texttt{convergence\_reductions.tex}),
+\[
+\TVD(R_{\vec b},\pi_{\vec b})\;\le\;
+\tfrac12\sqrt{\tfrac{1-\pi_{\vec b}(\vec b)}{\pi_{\vec b}(\vec b)}}\;\lambda_2^{\,T},
+\qquad\text{hence}\qquad
+T_\varepsilon\;\le\;
+\frac{\ln\frac{1}{2\varepsilon}+\tfrac12\ln\frac{1}{\pi_{\min}}}{\ln(1/\lambda_2)} .
+\]
+\end{proposition}
+
+\noindent $\pi_{\min}$ is exponentially small in $n$ in \emph{both} sectors ---
+$\sim q^{-2n}$ in the mixed sector, so $\sqrt{1/\pi_{\min}}\sim q^{n}=2^n$ at
+$q=2$; $\propto\big(\tfrac{q-1}{q+1}\big)^{n}$ in the same-sign sector. So
+$\tfrac12\ln(1/\pi_{\min})=\Theta(n)$ and \textbf{a constant spectral gap
+certifies only $T=O(n)$}, against the $O(\log n)$ that the additive and
+measurable notions actually achieve. \textbf{The $O(\log n)$ lives in the
+amplitude, not in the gap} --- which is why this project computes amplitudes at
+all. Reached independently three times upstream.
+
+\textbf{Read the direction before quoting it.} This is an \emph{upper} bound on
+the error, hence a \emph{sufficient} depth: what is loose is the certificate,
+not the rate. It is not evidence that the gap is the wrong object, and measuring
+the gap more accurately cannot repair it. A matching lower bound would be a
+different and harder statement, and we do not have one.
+
 \paragraph{The readout changes the functional form, not just a constant.}
 The relative error is a pointwise functional of the top mode, so it
-exponentiates; the measurable error is an $\ell^1$ functional, so it
-error-functions:
-\begin{equation}
-\varepsilon_r(t)=e^{D}-1
-\qquad\longleftrightarrow\qquad
-\operatorname{Err}(t)=\operatorname{erf}\big(\tfrac12\sqrt{D/2}\big),
-\qquad D(t)=A\lambda_*^{2t}.
+exponentiates; the additive/measurable error is an $\ell^1$ functional, so it
+error-functions. Both read \emph{one} family
+\begin{equation}\label{eq:Dfamily}
+D(s)=A\lambda_*^{\,s},
 \end{equation}
-\textbf{Same one-parameter family $D(t)$, different readout.} This is the
-cleanest statement of how a rate in one notion converts to another, and it is
-the reason the two notions cannot be related by a constant factor.
+but \textbf{at different depth arguments}:
+\begin{equation}\label{eq:readouts}
+\varepsilon_r(t)=e^{D(t)}-1
+\qquad\longleftrightarrow\qquad
+\Err(T)=\operatorname{erf}\big(\tfrac12\sqrt{D(2T)/2}\big).
+\end{equation}
+\textbf{The measurable error at depth $T$ reads the family at depth $2T$.}
+Writing the two at the same argument is the available mistake, and it assigns
+the relative error the decay $\lambda_*^{2t}$ --- twice its true rate, and in
+contradiction with the fact that the two notions are measured to decay
+\emph{alike}. From \eqref{eq:readouts},
+$\varepsilon_r(t)\simeq A\lambda_*^{t}$ and
+$\Err(T)\simeq\sqrt{A/2\pi}\,\lambda_*^{T}$: same $\lambda_*$, and the entire
+depth separation between the notions sits in the amplitude.
+
+\textbf{The depth doubling is not a convention.} It is the $\chi^2$ identity of
+\texttt{convergence\_reductions.tex} Lemma~\texttt{lem:chi2}: the $\chi^2$
+divergence at depth $T$ \emph{equals} the diagonal ratio at depth $2T$, so
+$D(2T)\simeq\chi^2(T)$, and $\operatorname{erf}$ is the sharp Gaussian form of
+the Cauchy--Schwarz step in that lemma, sitting a factor $\sqrt{\pi/2}$ below
+it. \eqref{eq:readouts} is an asymptotic form with a regime --- many sites, small
+per-site deviation --- not an identity; see that document's \S4.1.
 
 %% Architecture assumptions have MOVED to convergence_reductions.tex.
 %% They live with the reductions because an assumption's job here is to

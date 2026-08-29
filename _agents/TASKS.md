@@ -105,3 +105,26 @@ Upstream `WORKING_NOTES.md` finds two mis-transcriptions in Belkin's
 `app:dalzell_bounds` making the restated lower bound ~2x too strong (2.71x at
 N=32), and assesses that it changes no conclusion. **We have verified neither
 the erratum nor that assessment.** Recorded as unverified in the summary.
+
+## T8 — Write the two-gauge explanation into reductions §4 — QUEUED — Theo Theorist
+Missing from our shared theory entirely. Symmetrized gauge
+(`D^{1/2} P D^{-1/2}` real symmetric, `eigh` valid, depth-halving available)
+vs. stochastic gauge (`A[h',h]` row-stochastic). **The choice is decided by
+conditioning, not symmetry:** the symmetrised form is `e^O(N)` and returns
+pure noise in the tails past `N ~ 200` — exactly where label amplitudes are
+read. Sources: `tools/spectral_t2.py` header, `pm_ensemble/findings.md` §2.2,
+`WORKING_NOTES.md` (depth halving).
+
+Open: whether `N ~ 200` is a general consequence or a PCG-specific measurement.
+If PCG-specific, the phenomenon is shared and the number goes family-side.
+
+## P3 — Correct the eigensolver step in `PATTERN.md` — BLOCKED on T8 — Percy Planner
+Current text says "use a non-symmetric solver or change basis first" — half
+right, and omits the half that decides it.
+
+## Survey lesson worth keeping
+Anna's inventory caught that two upstream scripts differed *by gauge*; it did
+not catch the explanation, which lives in a module docstring and a findings
+subsection. A file-level survey sees that a distinction exists without seeing
+what it means. Not a failure of A1 — a limit of surveys, worth remembering when
+scoping the next one.

@@ -280,35 +280,117 @@ applied conditionally.
         be expected to carry the other two properties with it.
 \end{itemize}
 
-\paragraph{Two live consequences, and a disagreement with \S3.}
+\subsection{A1 at even brickwork depth: settled, and what it costs}
+\label{sec:brickeven}
 
-\emph{(i) Brickwork's A1 is not established at even depth, contrary to the \S3
-coverage table.} \S3 gives brickwork \textbf{A1: yes} on the grounds that A1 is
-``automatic wherever A2 holds''. That justification does not reach brickwork:
-its layers are independent but \emph{not identically distributed}, the even and
-odd pairings being different. By Lemma~\ref{lem:palindrome} the reversed
-depth-$2m$ open-boundary brickwork is the $O$-first word, and for a path on an
-even number of sites the reflection $i\mapsto n+1-i$ maps the even pairing to
-itself rather than exchanging the two --- so the obvious rescue fails.
-\textbf{We record A1 for \texttt{brickwork/open\_boundary} at even depth as
-unestablished, not as false.} We have not constructed a counterexample and are
-not claiming one; what we are claiming is that the cited justification does not
-cover the case.
+%% T6, 2026-08-29. Computed by us: scratchpad/brickwork_a1.py, stdlib, ~1 s,
+%% n = 4 and 6, both boundary conditions, depths 2 and 3. The per-edge
+%% same-sign kernel is derived in that script from Schur-Weyl rather than
+%% imported, and self-checks against the upstream gate_weights (0.9, 0.1).
+%% This subsection REPLACES an earlier "unestablished" flag and also
+%% corrects a claim of ours about the periodic case. Detail in
+%% _agents/theorist/log.md.
 
-\emph{(ii) \texttt{brickwork/periodic\_boundary} keeps A1 at every depth, by a
-different argument.} On a cycle the shift $i\mapsto i+1$ \emph{does} exchange
-the even and odd pairings, so $U^{\mathsf T}$ is distributed as a globally
-relabelled copy of $U$. Every functional in this document is a maximum over all
-labels and is therefore invariant under a global site relabelling, so the sector
-collapse survives. \textbf{A1 need only hold up to a symmetry the functional is
-blind to} --- worth stating, because A1 as written in \S3 asks for strict
-equality of distributions and would refuse this case.
+\textbf{Computed by us}, not inherited: $n=4$ and $6$, both boundary
+conditions, depths $2$ and $3$, same-sign sector.
 
-\noindent Net effect on our taxonomy: \texttt{brickwork/open\_boundary} is
-restricted to \textbf{odd depth} for A1, A1$''$ and A6 together;
-\texttt{brickwork/periodic\_boundary} for A1$''$ and A6 only. Anything computed
-at even depth in those folders that uses R2, the diagonal collapse of \S\ref{sec:relweak}, or
-the $\chi^2$ bridge of \S\ref{sec:chi2} is outside the proved region.
+\begin{proposition}[A1 fails at even brickwork depth, both boundary conditions]
+\label{prop:brickeven}
+Each layer kernel is self-adjoint in $L^2(\pi)$, so the reversed word is
+\emph{exactly} the $L^2(\pi)$-adjoint of the forward word --- verified to
+$1.1\times10^{-16}$. A word that is not self-adjoint therefore differs from its
+reverse, so $U^{\mathsf T}$ is not distributed as $U$ and \textbf{A1 as stated
+in \S3 is false at even depth.} At odd depth the word is a palindrome, is its
+own adjoint, and A1 holds: at depth $3$ the forward and reversed kernels agree
+to $0$ exactly, with self-adjointness residual $\le7\times10^{-15}$.
+\end{proposition}
+
+\noindent This settles what \S3's ``automatic wherever A2 holds'' could not
+reach. Brickwork's layers are independent but \emph{not identically
+distributed}, so the i.i.d.\ argument never applied to it.
+
+\paragraph{What it costs is exactly the row functionals --- and only for open
+boundaries.} The $L^2(\pi)$-adjoint preserves the spectrum, every diagonal
+entry ($(K^*)(\vec b,\vec b)=K(\vec b,\vec b)$), and the pair-ratio multiset
+(which it transposes onto itself). Verified: traces of powers agree to
+$4\times10^{-16}$, diagonals to $0$, ratio multisets to $0$. \textbf{So notions
+\#1, \#2, \#2$'$, \#3 and \#4 are untouched} --- every one of them is a
+function of the spectrum, the diagonal, or the pair multiset, and all three are
+adjoint-invariant for free.
+
+The row $\ell^1$ functionals are not adjoint-invariant, and there the two
+boundary conditions separate:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+depth-$2$ word & $\max_{\vec b}\TVD$ forward / reversed & verdict \\
+\midrule
+open, $n=4$     & $0.41176$ / $0.63529$ & \textbf{differ, $1.54\times$} \\
+open, $n=6$     & $0.53077$ / $0.63692$ & \textbf{differ, $1.20\times$} \\
+periodic, $n=4$ & $0.23529$ / $0.23529$ & agree exactly \\
+periodic, $n=6$ & $0.24923$ / $0.24923$ & agree exactly \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The cycle is rescued by its shift automorphism $i\mapsto i+1$, which
+exchanges the even and odd pairings: the reversed kernel is the forward one with
+sites relabelled, so its rows are a \emph{permutation} of the forward rows and
+the max over rows is unchanged. That the rescue is a permutation and not an
+identity is visible in the data --- individual rows move by up to $0.15$ while
+the maximum does not move at all. The open chain has no such automorphism (for
+$n$ even the reflection $i\mapsto n+1-i$ maps the even pairing to itself rather
+than exchanging the two), and there the maximum genuinely moves, along with the
+argmax label: from $\vec b=0101$ to $\vec b=1001$ at $n=4$.
+
+\textbf{The general principle, now with a witness on both sides: A1 need only
+hold up to a symmetry the functional is blind to.} \S3's A1 asks for strict
+equality of distributions, which would condemn the cycle unnecessarily and would
+still not explain why the open chain is worse. The operative question is not
+whether $U^{\mathsf T}\sim U$ but whether the functional being computed is
+invariant under the discrepancy.
+
+\paragraph{The concrete cost, stated as a restriction.}
+For \texttt{brickwork/open\_boundary} at even depth, \textbf{R2 loses its
+licence, and with it notions \#6 and \#8} --- the strong additive and strong
+measurable errors. A route that reports ``max over two sectors'' from the
+forward ensemble is maximising over a strict subset of the orientation words:
+already \emph{within} the same-sign class two words give
+$\varepsilon_a=0.8235$ and $1.2706$ at $n=4$, depth~$2$. \textbf{The
+under-report is in the dangerous direction} --- it certifies a design that has
+not been certified.
+
+One honest qualification on the size of the final error. What we measured is
+that the same-sign class fails to collapse, by a factor $1.54$. Whether the
+\emph{reported strong number} is wrong by that much depends on whether the mixed
+sector dominates it, which we did not compute and which is an open question in
+general (\texttt{convergence\_notions.tex} \S5). \textbf{What is settled is that
+the premise of R2 is false there}; the magnitude of the consequence is not.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & A1 & A1$''$ & A6 \\
+\midrule
+\texttt{brickwork/open\_boundary}, odd depth   & yes & yes & yes \\
+\texttt{brickwork/open\_boundary}, even depth  & \textbf{no} & not proved & \textbf{no} \\
+\texttt{brickwork/periodic\_boundary}, odd depth  & yes & yes & yes \\
+\texttt{brickwork/periodic\_boundary}, even depth & \textbf{no}$^\dagger$ & not proved & \textbf{no} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent$^\dagger$ False as literally stated, but harmlessly so: the shift
+automorphism makes every functional in this document invariant under the
+discrepancy, verified above. Recorded as ``no'' rather than ``yes'' because the
+rescue is a property of the \emph{functional}, not of the ensemble, and a future
+functional that is not a max over all labels would not inherit it.
+
+\noindent Net: anything at even depth in those two folders that uses R2, the
+diagonal collapse of \S\ref{sec:relweak}, or the $\chi^2$ bridge of
+\S\ref{sec:chi2} is outside the proved region --- and for
+\texttt{open\_boundary} the R2 case is not merely unproved but false.
 
 \subsection{\#1 Anticoncentration}
 
@@ -395,7 +477,11 @@ the optimal experiment lies entirely in the dominant eigenspace'') and
 also the (c) entry for this notion; the promotion is a one-paragraph edit to
 that file and is flagged for whoever owns it.
 
-\emph{(d)} \textbf{A5} via R1. For \#2$'$, \textbf{A1} and \textbf{A4} via R2.
+\emph{(d)} \textbf{A5} via R1. For \#2$'$, \textbf{A1} and \textbf{A4} via R2 ---
+but \#2$'$ \textbf{survives A1's failure at even brickwork depth}, because the
+gap is a function of the spectrum and the spectrum is invariant under the
+$L^2(\pi)$-adjoint by which the reversed word differs from the forward one
+(\S\ref{sec:brickeven}).
 For \eqref{eq:gaptotvd}, \textbf{A6} (\S\ref{sec:a6}). A $\lambda_2^{T}$ extrapolation
 additionally needs \textbf{A2}, since without it there is no single $\cK$ whose
 powers the depth curve follows.
@@ -467,7 +553,9 @@ under-reporting direction. The family-side statement of the PCG case lives in
 
 \emph{(d)} \textbf{A1}, \textbf{A4} via R2; \textbf{A3}, \textbf{A5}.
 \textbf{Explicitly does not rest on A1$''$} --- that is the point of not
-collapsing.
+collapsing. Like \#2$'$, it \textbf{survives A1's failure at even brickwork
+depth}: the pair-ratio multiset is carried onto itself by the adjoint
+(\S\ref{sec:brickeven}), so the max over pairs is unchanged.
 
 \emph{(e)} Needs the whole $2^n\times2^n$ array: $2$\,GB of live float64 at
 $n=12$, so $n\approx12$ is the wall and it is a memory wall, not a time wall.
@@ -492,9 +580,16 @@ classical total variation distances.
 
 \emph{(d)} \textbf{A3} alone carries the equality; this is the only notion whose
 central identity needs nothing else. \textbf{A5} via R1. \#6 additionally needs
-\textbf{A1} and \textbf{A4} via R2. \textbf{It does not need A1$''$}, and this is
-worth holding onto: the additive and measurable notions are available at
-\emph{even} brickwork depths, where the relative error's diagonal route is not.
+\textbf{A1} and \textbf{A4} via R2. \textbf{It does not need A1$''$}, so the
+\emph{weak} notions \#5 and \#7 are available at even brickwork depths, where
+the relative error's diagonal route is not.
+
+\textbf{The strong ones are not.} \#6 is the notion A1's failure at even
+brickwork depth actually costs (\S\ref{sec:brickeven}): the row $\ell^1$
+functional is the one thing the $L^2(\pi)$-adjoint does not preserve, and for
+\texttt{brickwork/open\_boundary} the two orientation words within the
+same-sign class give $\varepsilon_a=0.8235$ and $1.2706$ at $n=4$, depth~$2$.
+Do not compute \#6 or \#8 at even depth in that folder.
 
 \emph{(e)} One extra $O(2^n)$ reduction per depth on a step already costing
 $O(|E|2^n)$ --- \textbf{the row functional is nearly free once the row is kept
@@ -536,7 +631,9 @@ the dimension table (\texttt{convergence\_notions.tex} \S3, remark following
 \texttt{prop:meas}) attached.
 
 \emph{(d)} \textbf{A3}; \textbf{A5} via R1; \#8 also \textbf{A1}, \textbf{A4}.
-Same list as \#5/\#6 --- which is the content of the proposition.
+Same list as \#5/\#6 --- which is the content of the proposition, and it
+carries the same even-depth restriction on \#8 for
+\texttt{brickwork/open\_boundary} (\S\ref{sec:brickeven}).
 
 \emph{(e)} Free.
 
@@ -702,39 +799,6 @@ the floor reports ``all classes are optimal'' and a bare \texttt{argmax} reports
 index order as a finding. Report a tie count alongside every argmax, and gate
 both on the floor \emph{and} the plateau check of \S\ref{sec:floors}.
 
-\subsection{Assumption introduced by this section}
-\label{sec:a6}
-
-%% A6 is NOT in Section 3. It is stated here in Section 3's format, by the
-%% Theorist, because Section 3 belongs to the Archivist and adding to it
-%% unilaterally would cut across that. It should be MOVED into Section 3.
-%% Until it is, this subsection is the audit entry and the citations in
-%% Sections 2.3 and 2.8 point here.
-
-\paragraph{A6. Sector reversibility.} The depth-$T$ sector kernel is reversible
-with respect to its stationary measure: $\pi(\vec a)\cK^{T}(\vec a,\vec b)
-=\pi(\vec b)\cK^{T}(\vec b,\vec a)$, equivalently $\cK^{T}$ is self-adjoint in
-$L^2(\pi)$.
-
-\emph{Used by:} the gap-to-error conversion \eqref{eq:gaptotvd} and the $\chi^2$
-bridge, Lemma~\ref{lem:chi2}. Both fail outright without it --- not by degrading,
-but by having no proof.
-
-\emph{Per family:} each per-edge sector kernel is reversible with respect to the
-site-product measure (same-sign per parity block; mixed by heat-bath). Products
-over disjoint edges and convex combinations over edge sets preserve this, so
-\emph{one layer} is reversible for every architecture here. \textbf{Powers of a
-single reversible kernel stay reversible} ($K$ self-adjoint $\Rightarrow K^T$
-self-adjoint), so A6 is free wherever A2 holds. \textbf{Products of two
-different self-adjoint kernels are not self-adjoint}, so for brickwork A6 holds
-exactly at the odd depths of Lemma~\ref{lem:palindrome} --- the same restriction
-as A1$''$, from the same cause.
-
-\emph{Status:} \textbf{this entry belongs in \S3 and is not yet there.} It is
-written here rather than inserted there because \S3 is the assumption audit and
-is maintained by the Archivist; a shared list edited by two hands silently is
-worse than one entry temporarily in the wrong section. Flagged for promotion.
-
 \section{Architecture assumptions}
 
 %% The audit trail. Every structural assumption the shared theory and shared
@@ -762,8 +826,9 @@ statement & reversed architecture has & $\operatorname{vec}(\Phi_\cE)\succeq0$ \
           & the same distribution     & (hence Hermitian) \\
 licenses  & ``max over two sectors'' is & the diagonal collapse of \\
           & the genuine supremum & the relative error \\
-free when & layers are i.i.d.\ (A2) & \emph{never automatic} --- proved \\
-          &                          & per architecture \\
+free when & all layers are \emph{identically} & \emph{never automatic} --- proved \\
+          & distributed (A2 suffices; & per architecture \\
+          & A2 alone does not) & \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -787,8 +852,20 @@ sectors'' as the genuine supremum, and every strong notion --- \#2$'$, \#4, \#6,
 \textbf{Without it:} the sector reduction is unlicensed and the strong notions
 must be re-derived over the full word set.
 
-\textbf{Per family:} automatic wherever A2 holds. Where A2 fails it must be
-established separately.
+\textbf{Per family:} automatic wherever \emph{every layer has the same
+distribution} --- for which A2 is sufficient. \textbf{A2 alone is not}: layers
+that are independent but not identically distributed give a reversed word that
+is a different ensemble. That is the brickwork case, where A1 is \emph{false} at
+even depth (Prop.~\ref{prop:brickeven}); the earlier reading of this entry as
+``automatic wherever A2 holds'' over-reached, and \S\ref{sec:brickeven} is the
+correction.
+
+\textbf{And A1 is stronger than what the reductions need.} What R2 requires is
+that the functional being computed cannot see the difference between the forward
+and reversed words. Where a site relabelling carries one to the other --- the
+cycle's shift, for periodic brickwork --- every max-over-labels functional is
+invariant and the sector collapse survives even though A1 itself is false. Check
+the functional, not only the ensemble.
 
 \subsection*{A1$''$. PSD vectorization (the diagonal collapse)}
 
@@ -856,6 +933,35 @@ Haar-gate architecture here; \textbf{false for a fixed gate set}, where the
 $T$-layer kernel is not a power of anything. Distinct from A2: A2 is about
 independence across layers, A5 about the twirl structure within one.
 
+\subsection*{A6. Sector reversibility}
+\label{sec:a6}
+
+%% Added by the Theorist (T1/T6), on the Manager's assignment. Cited by the
+%% gap-to-error conversion and the chi^2 bridge in Section 2.
+
+The depth-$T$ sector kernel is reversible with respect to its stationary
+measure: $\pi(\vec a)\cK^{T}(\vec a,\vec b)=\pi(\vec b)\cK^{T}(\vec b,\vec a)$,
+equivalently $\cK^{T}$ is self-adjoint in $L^2(\pi)$.
+
+\textbf{Used by:} the gap-to-error conversion \eqref{eq:gaptotvd} and the
+$\chi^2$ bridge (Lemma~\ref{lem:chi2}), which are the two reductions letting a
+spectral or diagonal route say anything about a row notion.
+
+\textbf{Without it:} both fail outright --- not by degrading, but by having no
+proof. Neither has a known substitute.
+
+\textbf{Per family:} each per-edge sector kernel is reversible with respect to
+the site-product measure (same-sign per parity block; mixed by heat-bath).
+Products over disjoint edges and convex combinations over edge sets preserve
+this, so \emph{one layer} is reversible for every architecture here. Powers of a
+single reversible kernel stay reversible ($K$ self-adjoint $\Rightarrow K^{T}$
+self-adjoint), \textbf{so A6 is free wherever A2 holds}. But a product of two
+\emph{different} self-adjoint kernels is not self-adjoint, so for brickwork A6
+holds exactly at the odd depths of Lemma~\ref{lem:palindrome} --- the same
+restriction as A1$''$, from the same cause. Measured directly at even depth
+(\S\ref{sec:brickeven}): self-adjointness residual $2.3$--$39$, against
+$\le7\times10^{-15}$ at odd depth.
+
 \subsection*{A1$'$. What is NOT an instance of A1 or A1$''$}
 
 Recorded because the mistake is available, and the upstream work warns against
@@ -891,15 +997,16 @@ is the point of the section: an assumption live in code but missing here is a
 bug in the table.
 
 \begin{center}
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \toprule
-family & A1 & A1$''$ & A2 & A3 & A5 \\
+family & A1 & A1$''$ & A2 & A3 & A5 & A6 \\
 \midrule
-\texttt{perfect\_matching}   & yes & yes & yes & yes & yes \\
-\texttt{graphs/*}            & yes & yes & yes & yes & yes \\
-\texttt{brickwork/*}         & yes & \textbf{odd depth only} & yes & yes & yes \\
+\texttt{perfect\_matching}   & yes & yes & yes & yes & yes & yes \\
+\texttt{graphs/*}            & yes & yes & yes & yes & yes & yes \\
+\texttt{brickwork/open\_boundary}   & \textbf{odd only}$^{\ast}$ & \textbf{odd only} & yes & yes & yes & \textbf{odd only} \\
+\texttt{brickwork/periodic\_boundary} & \textbf{odd only}$^{\dagger}$ & \textbf{odd only} & yes & yes & yes & \textbf{odd only} \\
 \midrule
-\emph{PB} (no folder; audit trail only) & \emph{separately} & yes & \textbf{no} & yes & yes \\
+\emph{PB} (no folder; audit trail only) & \emph{separately} & yes & \textbf{no} & yes & yes & \emph{not est.} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -907,11 +1014,30 @@ family & A1 & A1$''$ & A2 & A3 & A5 \\
 \noindent A4 is a property of the gate set rather than the architecture, and
 holds throughout because every family here uses Haar gates.
 
-\textbf{The brickwork entry is the one to watch.} A1$''$ is proved there only at
-odd depth, so any diagonal-collapse or eigenspace argument used in
-\texttt{families/brickwork/*} at even depth is outside the proved region. That
-restriction applies to two of our seven family folders and is easy to miss,
-because every other row is unconditional.
+\noindent$^{\ast}$ \textbf{False at even depth, not merely unproved}
+(Prop.~\ref{prop:brickeven}, measured). It costs notions \#6 and \#8 there;
+\#1, \#2, \#2$'$, \#3 and \#4 survive, because each is a function of the
+spectrum, the diagonal or the pair multiset and all three are preserved by the
+$L^2(\pi)$-adjoint that separates the forward and reversed words.
+
+\noindent$^{\dagger}$ Also false at even depth as literally stated, but
+\textbf{harmlessly}: the cycle's shift automorphism makes every functional in
+this document invariant under the discrepancy, verified to the printed digits.
+Recorded as a restriction rather than a ``yes'' because the rescue is a property
+of the functional, not of the ensemble.
+
+\textbf{The brickwork rows are the ones to watch}, and A6 now moves with them.
+A1$''$ is proved there only at odd depth, A6 fails at even depth for the same
+reason (Lemma~\ref{lem:palindrome}), and A1 is false at even depth outright. So
+any diagonal-collapse, eigenspace, $\chi^2$-bridge or sector-collapse argument
+used in \texttt{families/brickwork/*} at even depth is outside the proved
+region. That restriction applies to two of our seven family folders and is easy
+to miss, because every other row is unconditional.
+
+\textbf{Read the \S3 table together with \S\ref{sec:brickeven}}, which is where
+the per-notion consequences are worked out. The table says which assumption
+fails; it does not say which notion that costs, and for brickwork those are very
+different lists.
 
 %% TODO: add assumptions as they are introduced. Anything a shared solver
 %% relies on belongs here even if it feels too obvious to write down.
@@ -957,19 +1083,23 @@ measurements report ($\text{notion}(T)/\lambda_2^{T}$ plateaus for both, to
 $10^{-3}$ or better) and what makes ``the $O(\log n)$ lives in the amplitude''
 (\S\ref{sec:gap}) the operative statement.
 
-\begin{remark}[a correction to propose, not a disagreement about the
-mathematics]
-\texttt{convergence\_notions.tex} \S3.4 closes with the two readouts written at
-the same argument and with $D(t)=A\lambda_*^{2t}$. \textbf{Read literally that
-assigns the relative error the decay $\lambda_*^{2t}$ --- twice its true rate}
---- and contradicts the same document's own statement that the notions decay
-alike. The source note it was imported from carries both forms: a compressed
-one-line summary matching \S3.4, and, further down, the exact bridge
+\begin{remark}[where the compressed form came from --- corrected 2026-08-29]
+\texttt{convergence\_notions.tex} \S3.4 previously wrote the two readouts at the
+same argument, with $D(t)=A\lambda_*^{2t}$. Read literally that assigns the
+relative error the decay $\lambda_*^{2t}$, twice its true rate, contradicting
+the same document's own statement that the notions decay alike. \textbf{That
+section now carries \eqref{eq:Dfamily}--\eqref{eq:readouts} and the erroneous
+form is gone}; this remark records why the mistake was available, since it will
+be available again to the next person compressing the result.
+
+The upstream note carries \emph{both} forms: a one-line summary with the depth
+argument dropped, and, further down, the exact bridge
 $\Err^{\rm same}(T)=\operatorname{erf}\big(\tfrac12\sqrt{\tfrac12\ln(1+
 \varepsilon_r(2T))}\big)$, which has the $2T$ in it and forces
-\eqref{eq:Dfamily}--\eqref{eq:readouts}. \textbf{The one-liner is what
-propagated.} \eqref{eq:readouts} is the form to carry; the edit to \S3.4 is
-flagged for whoever owns that file rather than made here.
+\eqref{eq:readouts}. \textbf{The one-liner is what propagated} --- the summary
+travelled and the derivation did not. \texttt{families/perfect\_matching/}'s
+closed form is unaffected: it writes $D^{(\bm s)}(T)=A\lambda_*^{2T}$ as a
+function of the measurable error's own depth argument, which is correct.
 \end{remark}
 
 \paragraph{Regime, stated because the $\operatorname{erf}$ invites

@@ -16,10 +16,23 @@ siblings. Perfect Matching is the preferred literature name.*
 
 ## Needs you
 
-Nothing blocking right now.
+The running list of decisions waiting on you. This section is the contract: if
+it's empty, nothing is blocked on you. Answered items move out.
 
-*(Decisions I can't make alone land here. If this section is empty, the project
-is moving without you.)*
+| # | Decision | Blocking |
+|---|---|---|
+| 1 | **Spawn Percy Planner now?** A1 raised several structure questions he'd own (below). | shared tooling layout, A2 port |
+| 2 | **Import `belkin_2designs.tex` into our `theory/`?** It's your own paper, so unlike the third-party Mele draft there's no reason to only cite it — but confirm. | Anna's theory import |
+| 3 | **Star vs. bipartite.** Anna found the star's real implementation is a degenerate complete bipartite graph `K(1,n-1)`. We have no `bipartite` folder. Add one, or keep star as a leaf? | taxonomy |
+| 4 | **Taxonomy has three axes at one level** — connectivity, boundary condition, layer structure. This is why the PM/complete question arose and it will recur. Restructure, or accept and document? | taxonomy |
+| 5 | **Reference values for the test harness.** Shared harness, but family-specific exact values. `families/<f>/reference/`? | correctness harness |
+| 6 | **Permuted brickwork (PB)** is outside your closed list, but it's the known counterexample to i.i.d. layers — the case that reveals which shared assumptions are load-bearing. Worth a folder despite being out of scope? | taxonomy |
+| 7 | **Results naming**, for up to ~60 (family × notion) plots. Not urgent — no results yet. | first results |
+| 8 | **Binary artifact policy.** Upstream tracks 52 MB deliberately. Set ours consciously. | `PATTERN.md` |
+
+*Settled: PCG phase is a workflow test (not a pivot). TRS holds for PCG, proved
+in the Belkin paper; the label tie is not its instance. Theo spawns once Anna
+has imported enough theory to avoid duplicating work.*
 
 ---
 

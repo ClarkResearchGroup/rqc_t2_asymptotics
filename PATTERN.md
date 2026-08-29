@@ -333,35 +333,12 @@ review against. The four with the most direct bearing here:
   summarize the state of knowledge** (§6.7) — which is this repo's `_agents/` ->
   living-document promotion rule, and upstream is the cautionary case for it.
 
-## 13. Where I think the brief or the taxonomy is wrong
+## 13. Review concerns — moved
 
-1. **Brief §4, "bake time-reversal symmetry into shared code from the start",
-   is a hazard as written.** The most visible apparent instance in the PCG work
-   is a rank collapse, not TRS. A shared kernel construction that *assumes*
-   reversibility fails silently on the first family that is not reversible.
-   Recommend TRS enter shared code as `assert_reversible(K, pi)` plus a recorded
-   per-family status, never as a construction-time assumption. That is correct
-   whether or not the standing fact survives Theo's check (task T2), and costs
-   one function.
-2. **Brief §6's "reference values are family-specific" is not quite true.** The
-   most valuable negative-test material is deliberately *nobody's* family — the
-   counterexample ensemble exists precisely to not be one. Hence §9's two
-   locations under one schema.
-3. **Brief §6 over-assigns the asymptotic guess to the family.** The Koenigs
-   finding means the *search space* is shared: a family supplies a mean map and
-   the functional form falls out of shared machinery. The genuinely
-   family-specific part is narrower than the brief implies — the mean map and
-   the closure approximation, not the whole form.
-4. **"Boundary condition" is not a third axis** (§14, Q2). `open_boundary` is
-   path connectivity and `periodic_boundary` is cycle connectivity, so our own
-   taxonomy names two objects twice — the alias hazard of `SOURCE_INVENTORY.md`
-   §6.2, appearing inside our own tree rather than at the import boundary.
-   Belongs in the alias table.
-5. **The five-file family template is missing one entry.** A family cannot be
-   checked without its reference values, so the template gains `reference/`
-   alongside `results/` — created on first use, not pre-made. Nothing else needs
-   adding: `routes()` is code and belongs in the family's Python file, not a
-   sixth document.
+The planner's "where the brief or taxonomy is wrong" list now lives in
+`_agents/correctness-auditor/notes.md`, where Adam Auditor reads it on spawn.
+Those are claims to check, not instructions for doing a task, so they don't
+belong here.
 
 ## 14. Recommendations routed to the user **[user]**
 

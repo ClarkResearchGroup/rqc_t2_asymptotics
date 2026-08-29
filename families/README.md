@@ -63,8 +63,8 @@ propagate the old name.
 | `graphs/cycle` | `circle` |
 | `perfect_matching` | `PM`, `PCG`, `pm_ensemble` |
 | `graphs/star` | implemented upstream as the degenerate complete bipartite `K(1,n-1)` |
-| `brickwork/open_boundary` | path connectivity — a second naming of `graphs/path`'s graph |
-| `brickwork/periodic_boundary` | cycle connectivity — a second naming of `graphs/cycle`'s graph |
+| `brickwork/open_boundary` | shares path connectivity with `graphs/path` — **not the same family** |
+| `brickwork/periodic_boundary` | shares cycle connectivity with `graphs/cycle` — **not the same family** |
 
 `PM` and `PCG` are synonyms, both denoting the perfect-matching ensemble.
 **Perfect Matching is the name currently preferred in the literature**, which is

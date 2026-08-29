@@ -23,7 +23,7 @@ it's empty, nothing is blocked on you. Answered items move out.
 |---|---|---|
 | 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |
 | 9 | *(partly answered — item 4 was your correction; the rest are now claims in the auditor's notes.)* Percy's two brief criticisms: TRS as a checked precondition rather than a construction-time assumption, and the asymptotic guess being less family-specific than §6 implies. | nothing yet |
-| 10 | **Brickwork got worse, and it's now the cheapest thing to fix.** Beyond the odd-depth restriction: Theo finds §3's licensing argument doesn't actually support brickwork at even depth — open-boundary loses three assumptions together there (periodic loses two). Recorded as **unestablished, not false**; nobody has a counterexample. He says one depth-2 run at n=4 settles it in minutes, and it gates every strong notion in two of seven folders. **I've assigned it to him.** | brickwork families |
+| 10 | *(deprioritised by you — off-family.)* **Brickwork got worse.** Beyond the odd-depth restriction: Theo finds §3's licensing argument doesn't actually support brickwork at even depth — open-boundary loses three assumptions together there (periodic loses two). Recorded as **unestablished, not false**; nobody has a counterexample. He says one depth-2 run at n=4 settles it in minutes, and it gates every strong notion in two of seven folders. **I've assigned it to him.** | brickwork families |
 | 12 | ~~Lanczos bug in your sketch~~ — **you corrected this; I had it wrong.** Both bases exist: reversibility makes `D^{1/2} P D^{-1/2}` real symmetric, so symmetric eigensolvers are fine *in that gauge* (and buy a depth-halving trick). The real constraint is conditioning — the symmetrised form is `e^O(N)` and returns **pure noise in the tails past N~200**, which is exactly where label amplitudes are read. So the gauge choice is decided by conditioning, not symmetry, and it flips at the sizes this project targets. Queued to Theo as T8; Percy's playbook needs correcting after. | `PATTERN.md` Phase 2 |
 
 *Settled: PCG phase is a workflow test, not a pivot. TRS holds for PCG (proved
@@ -57,7 +57,7 @@ finds them. Contents are stubs; the structure is the deliverable.
 | Anna Archivist | **running** | A2b — the code port, plus a docstring sweep |
 | Percy Planner | done (P1, P2) | next pass blocked on Theo's reductions §2 |
 | Iggy Implementer | not spawned | waits on structure + port |
-| Theo Theorist | **running** | T6 — settling A1 for open brickwork, plus three theory edits |
+| Theo Theorist | **running** | T9/T10 — the approximation-scheme theory; brickwork deferred (off-family) |
 | Adam Auditor | **running** | C1–C4 — auditing theory and derived-here claims; C5 waits on the port |
 | Sammy Speedster | not spawned | deferred until there's real code to review |
 

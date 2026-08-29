@@ -326,3 +326,117 @@ error's own depth argument, which is correct.
   measurement on upstream hardware. Re-running them is a Speed Auditor task,
   not a theory task, and I have labelled them as unverified rather than
   quietly adopting them as ours.
+
+---
+
+## 2026-08-29 — T6, brickwork A1 at even depth: settled
+
+`scratchpad/brickwork_a1.py`, stdlib, ~1 s. n = 4 and 6, both boundary
+conditions, depths 2 and 3, same-sign sector. The per-edge kernel is **derived
+in the script from Schur–Weyl** rather than imported — `K_edge(b→a) =
+T_a(1+σ_bσ_a)/(2 D_{σ_b})` — and self-checks against the upstream
+`gate_weights` (it must give 0.9/0.1 at q=2; it does, and row sums are 1).
+Deriving rather than importing mattered: it is what made the detailed-balance
+ratio `r/p = s²` in T8 an independent confirmation instead of a restatement.
+
+**Result: A1 is FALSE at even depth, for both boundary conditions.** Mechanism,
+verified to 1.1e-16: each layer kernel is self-adjoint in L²(π), so the reversed
+word is *exactly the L²(π)-adjoint* of the forward word. A non-self-adjoint
+operator differs from its adjoint, so U^T is not distributed as U. At depth 3
+(palindrome) forward and reversed agree to 0 exactly and the self-adjointness
+residual is ≤7e-15 — Lemma `lem:palindrome` confirmed on both sides.
+
+**I had this wrong in two places and both are now corrected.** I recorded open
+boundary as "unestablished" (it is false) and periodic as "keeps A1 at every
+depth" (A1 is false there too — what survives is the *functional*, not the
+assumption). The corrected statement is sharper than either:
+
+The adjoint preserves the spectrum (traces of powers agree to 4e-16), every
+diagonal entry, and the pair-ratio multiset (it transposes the set onto itself).
+So **notions #1, #2, #2′, #3, #4 survive A1's failure for free** — every one is
+a function of the spectrum, a diagonal, or the pair multiset. The row ℓ¹
+functionals are the only things the adjoint does not preserve, so **the cost is
+exactly #6 and #8**, and only where no symmetry rescues them:
+
+| depth-2 word | max_b TVD fwd / rev |
+|---|---|
+| open, n=4 | 0.41176 / 0.63529 — differ, 1.54× |
+| open, n=6 | 0.53077 / 0.63692 — differ, 1.20× |
+| periodic, n=4 | 0.23529 / 0.23529 — agree exactly |
+| periodic, n=6 | 0.24923 / 0.24923 — agree exactly |
+
+The cycle's shift automorphism exchanges the two pairings, so the reversed
+kernel is the forward one relabelled: rows *permute*, the max does not move.
+That the rescue is a permutation is visible in the data — individual rows move
+by up to 0.15 while the maximum moves by 0. The open chain has no such
+automorphism and the argmax label itself moves, 0101 → 1001.
+
+**Qualification I was careful to keep.** What is measured is that the same-sign
+class fails to collapse, by 1.54×. Whether the *reported strong number* is wrong
+by that much depends on whether the mixed sector dominates it, which I did not
+compute and which is open in general. Settled: the premise of R2 is false.
+Not settled: the magnitude of the consequence.
+
+**The generalisable principle, now with witnesses on both sides:** A1 need only
+hold up to a symmetry the functional is blind to. §3's A1 asks for equality of
+distributions, which condemns the cycle unnecessarily and still does not explain
+why the open chain is worse. Written into the A1 entry.
+
+## 2026-08-29 — T8, the two gauges
+
+Read `tools/spectral_t2.py` header and `pm_ensemble/findings.md` §2.2 rather
+than working from the summary. Written up as §4.3.
+
+**Three bases, not two, and that is why the wrong version was available.** The
+permutation/cobasis is non-orthogonal and the moment operator is not symmetric
+in it (Belkin summary §6). That is true, and it is *not* the reason symmetric
+eigensolvers are dangerous — it is a fact about a third basis. The real choice
+is stochastic vs symmetrized, and it is decided by conditioning. Recording the
+distinction because the wrong summary was not false, just about the wrong
+object, which is the hardest kind of error to notice.
+
+### Q1 — is N ~ 200 general? **No. The phenomenon and the constant are shared; the crossover is not.**
+
+`scratchpad/gauge_cond.py`. The symmetrizer is diagonal, so
+κ(D^{1/2}) = sqrt(π_max/π_min) — fixed **entirely by the sector's stationary
+measure**, which is a shared object, with nothing about the architecture
+entering. Explicit shared constants: ((q+1)/(q−1))^{n/2} same-sign,
+(q²−1)^{n/2} mixed, both 3^{n/2} at q=2.
+
+Two conclusions worth more than the transcription:
+
+1. **Conditioning never binds on the full-space route.** At its reach n≈12,
+   κ = 730 and the induced floor is 1.6e-13 — comparable to the 2^n·eps floor
+   that route already carries. Exhaustion is at n≈66 (q=2). So the hazard is
+   purely a large-n, reduced-route problem.
+2. **I could not reproduce N ~ 200, and the failure is informative.** Applying
+   the shared formula to a binomially-weighted shell measure predicts n≈54 and
+   gives κ ≈ 4e59 at n=200 — wildly more pessimistic than observed. So the
+   formula is a **worst-case bound over the whole spectrum, not a predictor of
+   the crossover**: what degrades is the few eigenvector components a readout
+   actually touches, and for PCG rows h and N−h coincide, halving the effective
+   range. Written into §4.3 as an explicit "do not re-derive a family's
+   crossover from this formula — measure it". Better than silently letting
+   someone treat the bound as the answer.
+
+### Q2 — does this change the `lem:chi2` answer? **It sharpens it in the same direction.**
+
+No, the gauge hazard does not touch the lemma: the diagonal it needs comes from
+*propagation* in the stochastic gauge, which is the well-conditioned one. The
+hazard is specific to dense symmetric eigensolves.
+
+But working through it surfaced a stronger limitation I had missed, now in the
+(e) entry. The bridge reads depth 2T, and χ²(T) ~ λ^{2T} decays at twice the
+rate of ε_a(T) ~ λ^T, so **the bridge exhausts its numerical range at roughly
+half the depth of the direct row route** — and the deep tail it gives up first
+is exactly where the amplitudes are read.
+
+So the answer to "is a playbook step doing unnecessary work" is **no, and the
+playbook should gain a step rather than lose one.** The row functional costs one
+extra O(2^n) reduction on a step already costing O(|E|2^n) — replacing an exact
+value with a bound buys nothing and loses the tail. What the lemma is worth is
+a *free assertion* on any row route (both quantities come off the same
+propagation), which catches a transposed applier, dropped class multiplicities,
+and a wrong reference row — all silent otherwise. Plus a retrofit for legacy
+diagonal curves whose rows were discarded. And it needs A6, which T6 shows fails
+for brickwork at even depth, so it is not universally available either.

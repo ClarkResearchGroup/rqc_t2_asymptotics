@@ -711,8 +711,28 @@ computation in this document we have run ourselves.
 unconditional. Note it is \emph{within} a sector: it says nothing across
 sectors, for the same reason Prop.~\texttt{prop:squeeze} does not.
 
-\emph{(e)} Free wherever a diagonal route already exists --- at half the depth
-resolution, since it reads depth $2T$ to bound depth $T$.
+\emph{(e)} Free wherever a diagonal route already exists --- but with a range
+limit that matters more than the cost. It reads depth $2T$ to bound depth $T$,
+and $\chi^2(T)\sim C'\lambda_*^{2T}$ decays at twice the rate of
+$\varepsilon_a(T)\sim C\lambda_*^{T}$, so \textbf{the bridge exhausts its
+numerical range at roughly half the depth of the direct row route} --- and the
+deep tail it gives up first is exactly where the amplitudes are read
+(\S\ref{sec:floors}).
+
+\textbf{So this lemma is a gate and a retrofit, not a substitute for keeping the
+row.} Three uses, in order of value. (i) A \emph{free assertion} on any row
+route: both quantities fall out of the same propagation, so checking
+$\varepsilon_a(T)\le\sqrt{\varepsilon_r^{\rm diag}(2T)}$ costs nothing and
+catches a transposed applier (\S1), dropped class multiplicities
+(\S\ref{sec:lumped}) and a wrong reference row --- all of which are otherwise
+silent. (ii) A \emph{retrofit}: anywhere a diagonal curve already exists but the
+rows were discarded, it bounds the additive error with no recomputation.
+(iii) A genuine substitute only where the row is unavailable by construction.
+\textbf{It is not a reason to stop computing \#5--\#8 directly}: the row
+functional costs one extra $O(2^n)$ reduction on a step already costing
+$O(|E|2^n)$, so replacing an exact value with a bound would buy nothing and lose
+the deep tail. And it needs A6, which \S\ref{sec:brickeven} shows fails for
+brickwork at even depth.
 
 \subsection{Symmetry-reduced (lumped) routes}
 \label{sec:lumped}
@@ -1127,6 +1147,117 @@ passed a floor check. \textbf{Enforce the floor and the plateau together} ---
 that $\text{notion}(T)/\lambda_2^{T}$ is flat over a window --- and treat the
 plateau as the primary test, since it is the one that catches this. The same
 gate governs tie counts and argmaxes (\S\ref{sec:lumped}).
+
+\subsection{The two gauges, and why conditioning decides between them}
+\label{sec:gauge}
+
+%% T8. The commonly-repeated version of this -- "the moment operator is not
+%% symmetric in the permutation basis, so symmetric eigensolvers are a trap"
+%% -- is true of a different basis and is NOT the reason. The reason is
+%% conditioning, and it points the other way at small n.
+
+There are three bases in play and they are routinely collapsed into two. The
+\textbf{permutation (cobasis)} representation is non-orthogonal, and the moment
+operator is not symmetric in it even though it comes from a Hermitian operator
+--- a real trap, recorded in \texttt{belkin\_2designs\_summary.md} \S6, but
+\emph{not} the one that governs solver choice. The choice is between the other
+two.
+
+\paragraph{The stochastic gauge.} The row-stochastic kernel $\cK$ itself, acting
+on functions, with the constant as its $\lambda=1$ right eigenvector. This is
+the object \S1 and \S2 are written in.
+
+\paragraph{The symmetrized gauge.} $S=D^{1/2}\cK D^{-1/2}$ with
+$D=\operatorname{diag}(\pi)$. \textbf{This exists exactly because of A6.} In the
+Hadamard basis the same-sign chain conserves Hamming-weight parity and satisfies
+detailed balance against $\pi(x)\propto s^{|x|}$, $s=(q-1)/(q+1)$, separately
+within each parity sector: for a pair of sites flipping $00\leftrightarrow11$
+the balance condition is $\pi(x)\,r=\pi(y)\,p$ with $|y|=|x|+2$, and indeed
+$r/p=\big(\tfrac{q-1}{q+1}\big)^2$. \emph{Checked by us} against the per-edge
+kernel derived independently in \S\ref{sec:brickeven}: $r/p=0.1/0.9=1/9=s^2$ at
+$q=2$.
+
+\paragraph{What the symmetrized gauge buys.} $S$ is real symmetric, so a
+symmetric eigensolver returns real eigenvalues and an orthogonal basis with no
+non-normality, and \textbf{one diagonalisation yields every label at every
+depth} --- retiring both the per-label iteration and the symmetry
+canonicalisation those labels otherwise need. It also buys a genuine factor of
+two that the other gauge cannot have: since $S$ is symmetric,
+\[
+\langle l|S^{t}|l\rangle=\langle S^{a}l,\,S^{b}l\rangle \quad\text{for any } a+b=t,
+\]
+so keeping the current and previous vector gives depths $2k-1$ and $2k$ from the
+$k$-th matvec --- \textbf{$T$ depths for $T/2$ matvecs}, verified upstream to
+$2\times10^{-15}$. $S$ is still non-negative, so the no-cancellation property
+survives the change of gauge.
+
+\paragraph{What it costs, and this is what decides it.} The similarity is
+diagonal, so its condition number is
+\begin{equation}\label{eq:gaugecond}
+\kappa(D^{1/2})=\sqrt{\pi_{\max}/\pi_{\min}}\;=\;e^{\Theta(n)} ,
+\end{equation}
+fixed \emph{entirely by the sector's stationary measure} --- a shared object
+(\texttt{convergence\_notions.tex} \S1) --- with nothing about the architecture
+entering. On the full label space the constant is explicit and the same in both
+sectors at $q=2$:
+$\big(\tfrac{q+1}{q-1}\big)^{n/2}$ same-sign and $(q^2-1)^{n/2}$ mixed, both
+$3^{n/2}$ at $q=2$.
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $\kappa$ at $n{=}12$ & $n$ at which $\kappa>1/\varepsilon_{\rm mach}$ \\
+\midrule
+full $2^n$, same-sign, $q{=}2$ & $7.3\times10^{2}$ & $66$ \\
+full $2^n$, mixed, $q{=}3$     & --- & $36$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{So conditioning never binds on the full-space route}, whose
+reach is $n\approx12$ (\S2): there $\kappa=730$ and the induced noise floor is
+$1.6\times10^{-13}$, comparable to the $2^n\varepsilon_{\rm mach}$ floor that
+route already has. \textbf{The hazard is entirely a large-$n$, reduced-route
+problem} --- which is to say, it appears exactly where this project's
+interesting sizes are.
+
+\paragraph{The rule, stated the way that survives.}
+\textbf{The gauge is decided by conditioning, not by symmetry.} A symmetric
+eigensolver is perfectly legitimate --- in the symmetrized gauge, at small $n$,
+where it is also strictly faster because of the depth-halving above. It stops
+being legitimate at the sizes the reduced routes reach, and \textbf{it fails by
+returning plausible noise in the tails rather than by erroring}, which is
+precisely the part the label amplitudes read. Default to the stochastic gauge
+for anything that must reach large $n$ or read a tail; take the symmetrized
+gauge, and its factor of two, for small-$n$ whole-family sweeps.
+
+\textbf{Note the failure shape.} Silent, plausible, correctly-ordered numbers
+that are wrong --- the same shape as the dropped class multiplicities of
+\S\ref{sec:lumped}. Both are cases where the wrong answer passes every check a
+reader would think to apply, and both need a positive gate rather than
+inspection: there, the normalisation identity; here, a stated $n$ ceiling on any
+route that symmetrises.
+
+\paragraph{Where the crossover $n$ comes from --- and a caution about
+\eqref{eq:gaugecond}.} The measured crossover for the perfect-matching family's
+lumped Hamming-weight shell chain is $N\sim200$ at $q=2$, past which a dense
+eigensolve in the symmetrized gauge returns noise in the tails. \textbf{That
+number is a family-side measurement on a family-side chain and belongs in
+\texttt{families/perfect\_matching/}, not here.} The \emph{phenomenon} and the
+form \eqref{eq:gaugecond} are shared; the number is not, because a lumped
+measure carries class multiplicities and so has a different dynamic range from
+the label measure.
+
+\textbf{We could not reproduce $N\sim200$ from \eqref{eq:gaugecond}}, and the
+discrepancy is instructive rather than alarming. Applying it to a
+binomially-weighted shell measure $\pi(h)\propto\binom{n}{h}s^{h}$ predicts
+exhaustion near $n\approx54$ and gives $\kappa\approx4\times10^{59}$ at $n=200$
+--- vastly more pessimistic than what is observed. So \eqref{eq:gaugecond} is a
+\textbf{worst-case bound over the whole spectrum, not a predictor of the
+crossover}: what actually degrades is the handful of eigenvector components a
+given readout touches, and for that family rows $h$ and $n-h$ coincide, which
+halves the effective range. \textbf{Do not re-derive a family's crossover from
+\eqref{eq:gaugecond}} --- it will be far too conservative. Measure it.
 
 \subsection{Subtract against the reference once, not once per depth}
 

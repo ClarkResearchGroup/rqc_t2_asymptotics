@@ -87,7 +87,9 @@ pointing at labels defined in `convergence_notions.tex` (`prop:add`, `prop:rel`,
 `prop:meas`, `eq:eigendecomp`). They render as `??` in a standalone build —
 expected, not a new bug. Either build as one master document or accept them.
 
-## T6 — Settle A1 for open-boundary brickwork — ACTIVE — Theo Theorist
+## T6 — Settle A1 for open-boundary brickwork — DEFERRED — Theo Theorist
+**Deprioritised by the user.** PM is the priority family; brickwork is not.
+Cheap and high-leverage does not outrank on-family. Do it after T8–T10.
 Compare the EO and OE orientation-word values for a depth-2 open brickwork at
 n=4. Theo's estimate: minutes of work. **It gates every strong notion in two of
 our seven family folders**, so it is the cheapest high-leverage item open.
@@ -167,3 +169,25 @@ applied loosely.
 ## C5 — The port (A2b), once Anna lands it — BLOCKED
 Review ported code against the theory it claims to implement. Derivation-to-code
 mismatch is your stated speciality and the port is where it will appear.
+
+## T9 — Theory doc for the approximation scheme — TOP PRIORITY — Theo Theorist
+`PATTERN.md` explains, or at least implies, the dominant-eigenvector and
+dominant-label approximations for **weak relative error**. The theory behind it
+needs a careful writeup of its own: `theory/approximations.tex`.
+
+What it owes a reader: what each approximation *is*, when it is valid, what
+error it incurs, how the two compose into an asymptotic form, and where each
+assumption enters. Percy's structural finding should be made precise here —
+dominant-eigenvector is cleanly separable (method shared, one family-specific
+mean map), dominant-label is a per-family theorem with a verified range.
+
+## T10 — The equivalent pattern for the other notions — Theo Theorist
+At the theory level: what does the approximation scheme look like for each of
+the remaining notions? The user expects most to be **much simpler**. Percy's
+coverage analysis is the starting point — additive/measurable swap an
+l-infinity ratio for an l1 row functional; spectral gap has no amplitude step
+at all; anticoncentration is one entry of the kernel.
+
+## P4 — Turn T10 into instruction lists — BLOCKED on T10 — Percy Planner
+Once the theory for each notion exists, `PATTERN.md` gains a phase list per
+notion, the way weak relative error already has one.

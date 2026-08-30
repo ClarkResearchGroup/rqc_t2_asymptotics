@@ -30,10 +30,24 @@ siblings. Perfect Matching is the preferred literature name.*
 ## Needs you
 
 The running list of decisions waiting on you. This section is the contract: if
-it's empty, nothing is blocked on you. Answered items move out.
+it's empty, nothing is blocked on you.
 
-| # | Decision | Blocking |
+**Nothing is blocking.** Two agents are running and neither needs a decision to
+finish.
+
+| # | Decision | When it goes live |
 |---|---|---|
+| 7 | **Results naming**, for up to ~60 (family x notion) plots. Deferred twice as not urgent — **it becomes live tomorrow**, since plots are the next thing and a naming convention decided after the first batch is decided too late. | tomorrow |
+| — | **Tier 3's contents.** You've scoped it as assumptions, approximations, family-specific justification, ablation studies, detailed plots. Worth pinning down whether the ablation study lives in Tier 3 or gets its own tier, since it is the thing the figure already shows. | after Tier 2 lands |
+
+*Recently settled and moved out: the conda env exists (`rqc-t2`, and a TeX
+toolchain is in it); the `pip3` boundary incident is closed — disclosed,
+reverted, re-run bit-identical; brickwork at even depth is settled and went the
+bad way, with `additive_strong`/`measurable_strong` outside the licence there;
+both notion equivalences are proved generally; the summary table is agreed,
+written and compiling.*
+
+---|---|---|
 | 13 | **Create the conda env?** *Now load-bearing: it does not exist, so the Implementer is running under `qaravan-env` and has recorded that no number is attributable to the pinned environment.* `environment.yml` is being written with the pins. Creating the env is yours — it changes your machine, not the repo. Current interpreter is `qaravan-env` by accident, not choice. | reproducible runs |
 | 14 | **An agent ran `pip3 install --user numpy pytest`**, which the environment spec forbids, then **caught it, reverted it, and re-ran every number** — bit-identical, and disclosed unprompted. System interpreter is back to no numpy; the conda env was untouched. Flagging because an agent changed machine state, which I'd said was yours alone. No action needed unless you want the boundary enforced harder than by instruction. | nothing |
 | 7 | **Results naming** for ~60 (family × notion) plots. Not urgent. | first results |

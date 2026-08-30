@@ -5723,3 +5723,52 @@ lesson is the sharpest refinement yet of the day's running theme:
 
 Sign tests, magnitude floors and drift residuals are all properties of numbers. **A
 known value of the object is the only class of check a fixed point cannot satisfy.**
+
+## FABLE'S STRONG-SECTOR NOTES — arrived from the user; UNVERIFIED HERE
+Filed verbatim at `_agents/fable/strong-notes-2026-08-30.md`. **Written as a new
+document touching nothing else, per the concurrent-agents rule** — good citizenship,
+and it means nothing of ours moved. **Its numerics are its own session's scripts and
+none of it has been checked against our tree.** Recording the claims as claims.
+
+**It lands squarely on the one item the user has been carrying**, `relative_strong`,
+and it does so by *explaining the gap* rather than filling it:
+
+> **"The 'no amplitude' is now explained: the amplitude is `1/pi~(1)` itself; there
+> is no `O(n)` amplitude to find in this notion."**
+
+Our `STATUS.md` has recorded that `relative_strong` "has no closed-form amplitude"
+and that "its constant term is undetermined **by construction**." **If this holds, we
+were right that it is by construction, and wrong to file it as a gap.**
+
+Plus **a provable two-sided `Theta(n)`**: the lower bound gives our F-V slope
+`ln(q^2)/ln((q^2+1)/2)` **rigorously**, and the upper follows from any uniform mixed
+gap — **which would upgrade F-V from "derived slope, no amplitude" to a theorem with
+matching slope constants on both sides.**
+
+**THE RESONANCE:** `Pr[lone Pauli stays lone] = 2/(q^2+1) = lambda_inf` **exactly,
+every n and q.** Their `P(1->1) = 0.4` at q=2 matches our `lambda_inf`.
+
+**A WARNING THAT BEARS ON OUR OWN FITTING**, and it agrees with the readout clock
+from a different direction:
+> **Any chi^2/diagonal-based extraction at low weight measures the LOCALIZED physics
+> (`~q^{2n}` amplitudes), not the kappa-form. Kappa lives ONLY in the
+> `l^1`/bulk-displacement readout.**
+
+**AND A FALSIFIABLE kappa TARGET, which is what the user has wanted from the start.**
+The claim is that the GW offspring generating function is **affinely conjugate to the
+same quadratic `w -> w^2 + c^2`** that generates `Lambda` and `gamma(q)`, so the law
+of `W` is **the Poincare function of that map at its REPELLING fixed point** — *"not
+new data: the repelling-frame coordinate of the same holomorphic object."* Hence:
+
+> **Express 20.0876, and reproduce 15.9 at q=3, as an explicit functional of
+> `varphi`. Two constants, one candidate formula, no free parameters.**
+
+**A CAUTION I AM ATTACHING BEFORE ANYONE ACTS ON IT.** Its stated per-edge rule is
+`(3/5, 1/5, 1/5)`; our `gate_weights(2)` returns `p=0.9, r=0.1`. **Those are probably
+different objects — mixed-sector against same-sign — but "probably" is exactly the
+word today has punished.** `lambda_inf = 0.4` agrees, which is encouraging and is
+not the same as checking. **Name the object before importing any number from this
+file.** It also states `lambda_1^mix = lambda_inf + 1/n + ~1.55/n^2` and flags it as
+**NOT** identical to same-sign's `lambda_inf + 1/(n-1)` — our Theorist independently
+measured `lambda_1(n) = 2/(q^2+1) + 1/n` with a q-independent coefficient, **which is
+consistent and was measured on a different chain.**

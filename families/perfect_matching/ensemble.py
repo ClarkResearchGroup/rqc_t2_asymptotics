@@ -67,8 +67,52 @@ def routes():
                     'all (n-1)!! matchings',
             'valid_n': (2, 10),
             'exact': True,
-            'note': 'cost is (n-1)!! * (n/2) * 2^n per depth; the double '
-                    'factorial is what binds, not 2^n.',
+            'note': 'cost is (n-1)!! * (n/2) * 2^n per depth. THE DOUBLE '
+                    'FACTORIAL BINDS THIS ROUTE, NOT THE FAMILY -- '
+                    'dense_2n_recursive removes it exactly (speed audit SF1). '
+                    'Kept, and kept gated against the recursion at n=4,6,8,10 '
+                    '(phase0.recursion_gate), because that comparison is the '
+                    'only thing separating "we removed the enumeration" from '
+                    '"we replaced the ensemble": it takes ANY mixture, '
+                    'including a weighted one, and the recursion cannot.',
+        },
+        'dense_2n_recursive': {
+            'what': 'the same full 2^n one-period kernel, built by the '
+                    'conditional-uniformity recursion A_m[b,a] = (1/(m-1)) '
+                    'sum_j ek[b_0,b_j,a_0,a_j] A_{m-2}[b_rest,a_rest]; the '
+                    '(n-1)!! mixture is never enumerated',
+            'valid_n': (2, 14),
+            'exact': True,
+            'note': 'UNIFORM MEASURE ONLY -- the licence is conditional '
+                    'uniformity of the PM measure and there is no argument '
+                    'for a weighted mixture; the guard refuses one by name '
+                    'and by value (a weighted mixture differs by max|dK| '
+                    '4.5e-1 same / 3.8e-1 mixed at n=8, and is row-stochastic, '
+                    'non-negative and Haar-convergent, so no oracle catches '
+                    'the substitution). O(n 4^n), 1123x/1692x vs dense_2n at '
+                    'n=10, and BETTER conditioned (row-sum error 5.6e-16 flat '
+                    'to n=14 against 1.1e-14 and growing). No matrix-free '
+                    'apply exists, so 8*4^n bytes is unavoidable: n=14 is a '
+                    'MEMORY wall (2.00 GiB/layer; n=16 is 32.0 GiB), not a '
+                    'time one.',
+        },
+        'sn_rows': {
+            'what': 'the nine notions from the n+1 Hamming-weight '
+                    'representative query rows instead of all 2^n, on top of '
+                    'dense_2n_recursive; one sector resident at a time',
+            'valid_n': (2, 14),
+            'exact': True,
+            'note': 'licensed by S_n-invariance of the UNIFORM PM mixture -- '
+                    'both row functionals are constant on Hamming-weight '
+                    'classes, measured to <= 1.5e-11 at n=6,8,10 both '
+                    'sectors. Values gated key-by-key against dense_2n at '
+                    'n=6,8,10, T=1,4,8,12 (worst 3.2e-14 relative). Tie '
+                    'counts carry the class multiplicities C(n,w) explicitly; '
+                    'the argmax LABEL is not reproducible across routes (the '
+                    'full-space argmax is chosen among exact ties by '
+                    'roundoff) and the argmax WEIGHT is. Not portable to '
+                    'graphs/path, graphs/cycle or brickwork/*, which have no '
+                    'S_n.',
         },
         'pair_chain': {
             'what': 'lumped O(n^2)-state chain on (|a & b|, |a & ~b|) per '

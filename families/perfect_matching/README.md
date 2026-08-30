@@ -41,18 +41,35 @@ rather than a copy.
 | `oracle.py` | the definitions-only kernel, the Phase 0 gate's independent side |
 | `dense.py` | the generic `2^n` route — **family-independent, marked for promotion** to `shared/solvers.py` |
 | `deviation.py` | the additive-gauge deviation route — **family-independent, marked for promotion** to `shared/numerics.py` |
-| `lumped.py` | the two lumped chains: the `O(n^2)` pair chain (`n <= 40`) and the `O(n)` shell chain (`n <= 200`). Family-specific by construction. |
+| `recursion.py` | the `(n-1)!!`-free one-period layer. **Family-specific and must stay so** — the licence is a property of the *uniform* PM measure, and the measure guard is what enforces it. |
+| `spectral.py` | the subdominant modulus via the reversible gauge + ARPACK — **family-independent, marked for promotion** to `shared/notions.py`, alongside (not replacing) `subdominant_modulus` |
+| `rows.py` | the nine notions from the `n+1` `S_n`-representative rows. The `rows=` argument on `row_functionals` is **marked for promotion**; the `S_n` licence is family-specific. |
+| `lumped.py` | the two lumped chains: the `O(n^2)` pair chain (`n <= 80`) and the `O(n)` shell chain (`n <= 200`). Family-specific by construction. |
 | `ladder.py` | the ablation ladder, same-sign: one rung per approximation |
 | `phase0.py` / `phase1.py` / `phase13.py` / `all_notions.py` | the staged harnesses; every number in `reference/*.json` names the stage that made it |
 
-**Reach, measured, all inside the 120 s cap:**
+**Reach, measured, all inside the 120 s cap — and stated PER STAGE, because
+the four stages hit different walls at different `n`.** A reach recorded as one
+number is how this family's wall moved twice without anyone noticing.
 
-| route | reach | what binds |
-|---|---|---|
-| dense `2^n`, all nine notions, both sectors | `n = 8` | `(n-1)!!` matchings times `4^n` |
-| dense `2^n`, one notion, weight-reduced rows | `n = 10` | same |
-| pair chain (exact `eps_r`, every row) | **`n = 40`** | the `O(n^4)` DP |
-| shell chain (extremal row only) | **`n = 200`** tested | nothing yet |
+| stage | route | reach | what binds | cap-guarded? |
+|---|---|---|---|---|
+| kernel | `dense_2n` (enumerating) | `n = 10` | `(n-1)!!` matchings x `4^n`; 16 s/sector at `n=10` | yes (loop) |
+| kernel | `dense_2n_recursive` | **`n = 14`** | **memory**: `8*4^n` = 2.00 GiB/layer, 16x per size | yes (strided adds, ~0.1 s granularity) |
+| depth | `sn_rows` propagation | **`n = 14`** | same memory; `(n+1) x 2^n` blocks are free | yes (GEMM) |
+| gap | `notions.subdominant_modulus` (`dgeev`) | `n = 12` | one LAPACK call, 31 s/sector at `n=12`, ~1700-2200 s at `n=14` | **NO** — one atomic call, SF7 |
+| gap | `spectral.subdominant_modulus_reversible` | **`n = 14`** | memory | yes (ARPACK matvecs) |
+| readout | all nine notions, both sectors, 12 depths | **`n = 14`**, 33.2 s / 2.49 GB | memory | yes |
+| — | pair chain (exact `eps_r`, every row) | **`n = 80`** | the DP's `C(n+3,3)` count vectors — **memory**, not time | yes |
+| — | shell chain (extremal row only) | **`n = 200`** tested | nothing yet | yes |
+
+**`n = 16` is out, and it is a memory wall.** `8 * 4^16` = 32.0 GiB against 24
+GiB physical, and because the step is `16x` **no memory fraction moves it**:
+any fraction that admits `n = 14` refuses `n = 16`. There is no matrix-free
+apply on the recursion route — each summand needs `A_{n-2}` on a *different*
+site subset, so recursing on a vector re-expands to `(n-1)!!` — so `8 * 4^n`
+bytes is unavoidable here. Past `n = 14` the route is the lumped `pair_chain`,
+which trades per-label resolution.
 
 The lumped routes are stated in **mass coordinates** — class multiplicities
 appear only in the Haar reference, never in a readout. For a ratio readout the

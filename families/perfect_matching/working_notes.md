@@ -985,3 +985,226 @@ a structural check instead (environments balanced, no undefined `\ref`, every
 tabular row matching its declared column count) and it passes, but that is a
 substitute for a compile and not a compile. Reported per §0.8 rule 3 rather than
 worked around.
+
+---
+## 2026-08-29 — Iggy Implementer — SP1a: the n=8 -> n=14 unlock, all nine notions
+
+All numbers under the pinned `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7,
+numpy 2.5.2). Suite before and after: 201 passed, 4 skipped.
+
+### Headline
+
+**All nine notions, both sectors, T=1..12, at n=14 in 33.2 s / 2.49 GB peak
+RSS, 0 swaps** (`all_notions.sweep_fast_n14`). The Speed Auditor's estimate was
+46.5 s / 4.35 GB; the difference is that his run held both sectors' layers
+resident at once and mine frees each before building the next, which is the
+thing SF5 says to do on a machine that is 12.9 GB into swap.
+
+Values reproduce his to every digit he printed: `lam_1 = 0.498401229065` (both
+sectors), `add_weak(12) = 6.9491e-04`, `rel_weak(12) = 4.8996e-03`,
+`floor = 3.64e-12`. At n=10 the fast route reproduces the old full-matrix route
+to the printed digits as well (`add_weak(12) = 1.2864e-03`,
+`rel_weak(12) = 5.7162e-03`, `lam_1 = 0.549198384028`).
+
+### What landed, in SP1a's order
+
+**SF1 — `recursion.py`, the `(n-1)!!`-free layer.** New family route
+`dense_2n_recursive`, `valid_n (2, 14)`. Implemented as `(m-1) * |nz(ek)|`
+strided adds of `4^(m-2)` blocks into a `moveaxis` VIEW of the output, so
+nothing of size `4^m` is ever copied and the peak is one layer plus the
+previous level (`17/16 * 4^n * 8` bytes).
+
+Gate, `phase0.recursion_gate` + `recursion_gate_n10`, against the enumerating
+route it replaces:
+
+| n | q | same max\|dK\| | mixed max\|dK\| | enum -> rec |
+|---|---|---|---|---|
+| 2,4 | 2,3,5 | <= 1.1e-16 | <= 1.1e-16 | 1-3x |
+| 6 | 2,3 | <= 2.2e-16 | <= 1.1e-16 | 7-9x |
+| 8 | 2 | 5.6e-16 | 1.1e-15 | 84x / 91x |
+| 10 | 2 | 2.6e-15 | 1.2e-14 | **1123x / 1692x** |
+
+Row-sum error, my own measurement (the auditor reported it flat at 2.2e-16; on
+this interpreter it grows very slowly and is still an order better than the
+enumeration at n=10):
+
+| n | 2 | 4 | 6 | 8 | 10 | 12 | 14 |
+|---|---|---|---|---|---|---|---|
+| enumerating | 0 | 1.1e-16 | 2.2e-16 | 5.6e-16 | 1.1e-14 | over cap | — |
+| recursive | 0 | 1.1e-16 | 2.2e-16 | 2.2e-16 | 3.3e-16 | 4.4e-16 | 5.6e-16 |
+
+**The measure guard, and its teeth** (`phase0.recursion_teeth`). This is the
+house rule's case: the commit that adds a guard demonstrates it firing.
+`NonUniformMeasure` is refused **by name** (`measure='exp(-beta*span)'`) and
+**by value** (a `probs` vector for the enumerating route), and accepted for a
+genuinely uniform `probs` (bitwise identical to the plain call — a guard that
+rejects everything is not a guard). Measured cost of the substitution it
+prevents, `n=8, beta=1`, `exp(-beta*span)` over the same `(n-1)!!` matchings:
+
+| sector | uniform vs weighted max\|dK\| | scale max\|K\| | the WRONG kernel's row-sum err | min entry | dist to Haar at T=512 |
+|---|---|---|---|---|---|
+| same | **4.505e-01** | 6.561e-01 | 1.6e-15 | 0.0 | 7.2e-14 |
+| mixed | **3.820e-01** | 1.000e+00 | 1.2e-15 | 0.0 | 6.3e-13 |
+
+i.e. the wrong kernel is row-stochastic, non-negative and converges to the SAME
+Haar rows. Every structural oracle we own passes on it. That is this family's
+own C-series lesson in new code.
+
+*One correction to my own stage while writing it:* I first asserted the
+weighted kernel reaches Haar by T=64 and it does not — it is at 1.8e-5 there,
+because the span-weighted mixture mixes more slowly. The claim being made is
+about the LIMIT, not the rate; reading a not-yet-converged number as "it fails
+the Haar oracle" would have been the opposite of the stage's point. T=512.
+
+**SF2 — the gap hoisted out of the depth loop.** Done family-side in
+`stage_sweep`: `subdominant_modulus` is called once per `n` per sector and the
+three gap keys are injected, rather than passing `period_kernels` into all 13
+`notions_at_depth` calls. `cost_gap` now covers every eigensolve performed for
+that `n` instead of 1/13 of them. **The shared fix is still owed** — see
+"proposed shared changes" below; `notions_at_depth` should take `gaps=` as a
+value. The assembly is one function, `rows.gap_notions`, called from both the
+old and the new sweep, so the A1 licence check on the strong gap
+(`_sectors_for`) is not duplicated.
+
+**SF3 — `spectral.py`, `subdominant_modulus_reversible`.** Restrict to a closed
+class, gauge to `S = D^{1/2} K_C D^{-1/2}` matrix-free (scatter/apply/gather,
+no submatrix copy), ARPACK `eigsh(k=8)`. Gated against `subdominant_modulus` on
+the overlap:
+
+| n | sector | rev gauge | dense `dgeev` | \|d\| | speedup |
+|---|---|---|---|---|---|
+| 8 | same/mixed | 0.573609911122 | same | 6.7e-16 / 1.4e-15 | 2.7x / 5.5x |
+| 10 | same/mixed | 0.549198384028 | same | 1.7e-15 / 5.1e-15 | 39x / 58x |
+| 12 | same/mixed | 0.522418043965 | same | 3.3e-16 / **6.4e-14** | **60x / 147x** |
+| 14 | same/mixed | 0.498401229065 | not runnable | — | — |
+
+The n=12 mixed agreement of 6.4e-14 is the auditor's number to two digits.
+
+**`gap_teeth` — five corruptions, and the finding is that no guard dominates.**
+n=10, same-sign parity-0 class, truth `lam = 0.549198384028`:
+
+| corruption | support check | self-adjointness | unit-mode count | unguarded lam |
+|---|---|---|---|---|
+| clean | PASS | 1.2e-15 PASS | 1: PASS | 0.549198384 |
+| A gauge on the wrong index | PASS | **1.0e+00 CAUGHT** | 1: PASS | 0.549198384 (right!) |
+| B measure from the wrong `q` | PASS | **4.9e-01 CAUGHT** | 0: CAUGHT | 0.951857536 (off 4.0e-1) |
+| C the other sector's measure | **CAUGHT** | — | — | — |
+| D two closed classes merged | PASS | 2.9e-15 PASS | **2: CAUGHT** | 0.549198384 (right) |
+| E layer misses sites (frozen) | PASS | 7.7e-16 PASS | **8: CAUGHT** | no decay mode in the top-8 |
+
+Three things I did not expect and am recording rather than smoothing:
+
+1. **C is caught earlier than the auditor found, and by a third guard.** At
+   even `n` the all-ones label has EVEN parity, so it sits in the parity-0
+   class, and the mixed measure is exactly zero there — the support check in
+   `_gauge` fires before self-adjointness is reached. So there are three
+   complementary guards, not two.
+2. **The guard that fires is not the guard that predicts how wrong the number
+   is.** A and D fire loudly on a number that is right to 1e-15; E is silent in
+   the residual and returns no decay mode at all. Ranking the guards by how bad
+   the corruption "looks" would be exactly backwards.
+3. **On a corrupted (non-self-adjoint) operator ARPACK's symmetric mode is not
+   reproducible.** Case B returned 0.5485 on one run and 0.9962 on the next,
+   from the random start vector. `v0` is now pinned so the recorded value is
+   quotable; the non-reproducibility is itself part of the finding.
+
+**SF4 — `rows.py`, the `n+1`-representative readout.** Licence measured, not
+assumed: worst within-Hamming-class spread of both row functionals is 1.1e-15
+(n=6 same) to 1.5e-11 (n=10 mixed), over T=1,4,8,12. Values gated key-by-key
+against the full `2^n` route at n=6,8,10 x T=1,4,8,12: worst **3.2e-14
+relative**, on 4 sizes x 4 depths x ~25 keys.
+
+Two things the gate forced, both real:
+
+- **The argmax LABEL is not reproducible across routes and the argmax WEIGHT
+  is.** At n=6, T=1, mixed the full route reports label 59 and the row route
+  31 — both weight 5, both inside the 6-fold tie the tie count already
+  reports. The row functionals are *exactly* constant on weight classes, so the
+  full-space `argmax` is choosing among `C(n,w)` values that differ in the last
+  ulp and **which index wins is roundoff**. `PATTERN.md` rule 11 asks for a tie
+  count beside every argmax; on this family the count is the only reproducible
+  half, and the gate compares weights.
+- **The tie count is where the class multiplicities come back.** Every VALUE is
+  a max and carries no multiplicity; a count of tied representatives is not a
+  count of tied labels. `best_row_with_multiplicity` sums `C(n, w)` over the
+  tied weights. Checked against the full route: 2, 6, 12, 14, 20 all agree.
+
+**A check the row route gets for free and the full route does not.**
+`assert_reference_is_the_layers_fixed_point`: `h K = h` for every reference row.
+`shared.notions.assert_haar_reference` compares against `haar_kernel`, which at
+n=14 is the 2 GiB array this route exists to avoid — and its own docstring says
+the comparison is vacuous when the caller did not supply `haar=`. Checking the
+reference against the family's own layer is cheap (one `(R,2^n) x (2^n,2^n)`
+matmul), non-vacuous, and is what audit F24 says nothing in `shared/` does.
+Residuals 1.4e-16 to 8.1e-16 at n=6,8,10 both sectors.
+
+### The cost model was wrong in the direction that starts a job
+
+My own recorded model in `stage_sweep` was `C * (n-1)!! * (n/2) * 4^n * depths
+* sectors`, and the auditor is right that `cost_gap` named 1/13 of the
+eigensolve cost. Both are fixed. The new sweep's model is **per stage**, and
+the first version I wrote for it (`0.02 * 4^n / 4^10`) predicted 5 s at n=14
+against 33 s measured — an order out, and out in the admitting direction.
+Replaced with three separately-calibrated terms (build / propagate / gap),
+which predicts 20.4 s against 33.2 s actual (1.63x, inside `cap.check`'s 4x).
+
+Measured breakdown, `sweep_fast`:
+
+| n | build | gap | 12 depths x (n+1) rows x 2 sectors | nine notions | total | peak RSS |
+|---|---|---|---|---|---|---|
+| 10 | 0.04 s | 0.04 s | 0.11 s | 0.00 s | 0.2 s | 0.08 GB |
+| 12 | 0.60 s | 0.70 s | 0.80 s | 0.01 s | 2.2 s | 0.42 GB |
+| 14 | 11.77 s | 12.95 s | 7.39 s | 0.04 s | **33.2 s** | **2.49 GB** |
+
+### Which stage is cap-guarded, and it is not all of them
+
+SF7's point, now a property of the reach table. The kernel build is `(m-1) *
+|nz(ek)|` strided adds of `4^(m-2)` elements (~0.1 s granularity at n=14); the
+depth propagation is `(n+1, 2^n) x (2^n, 2^n)` GEMMs; the gap is ARPACK over
+matrix-free matvecs. **None of the three is a single large LAPACK call**, so
+`budget.hard_cap` bounds all of them tightly. The route they replace was
+exactly such a call: `dgeev` at N=4096 is 31 s here and would be 1700-2200 s at
+n=14, which the cap cannot interrupt. `gap_gate_n12` is therefore the last size
+at which the slow side of the gate can be run at all (64 s, and 62 s of it
+unenforced), and it is a separate stage so that boundary is stated rather than
+discovered.
+
+### Proposed shared changes — NOT made, per my scope
+
+`shared/` is not mine. Three patches are owed and all three are small; the
+family-side versions here are written to make each a MOVE rather than a
+rewrite, the way `dense.py` and `deviation.py` already are:
+
+1. `shared/notions.py:notions_at_depth` — take `gaps=None` as a VALUE and only
+   compute from `period_kernels` when `gaps` is not given (SF2). One comment
+   saying why, because the next person will re-add the convenience.
+2. `shared/notions.py:row_functionals` — a `rows=` argument so an `(R, 2^n)`
+   block can be passed; only the `diagonal` return needs it.
+   `families/perfect_matching/rows.py:row_functionals` is the wrapper to
+   delete when it lands.
+3. `shared/notions.py` — take `subdominant_modulus_reversible` from
+   `families/perfect_matching/spectral.py` **alongside, not replacing**,
+   `subdominant_modulus`. Nothing in that file is PM-specific; its two inputs
+   (A7's classes, A6's one-layer reversibility) are shared facts.
+
+One design decision in `spectral.py` that should survive the move, because it
+looks like a mistake: **the gauge is built from `pi`, not from the geometric
+mean `sqrt(K_ij K_ji)` that `PATTERN.md` 2.5 prefers.** The geometric-mean form
+is symmetric BY CONSTRUCTION, so `assert_gauge_self_adjoint` run against it is
+an identity and can never fail — the exact defect `CONVENTIONS.md` records
+("both its clauses were identities on the route that called it"). The overflow
+argument that motivates the geometric mean does not apply at
+`kappa(D^{1/2}) ~ 2e3`, so here the live guard is worth more than the better
+conditioning. A family with a large label-measure dynamic range must revisit
+that trade and will need a different guard.
+
+### Memory, and the band that turns a timing into a swap measurement
+
+`predict_bytes` is called before the allocation with the honest peak (one
+sector-layer + the sub-level + the row blocks = 2.17 GB at n=14) rather than
+with both sectors resident. It reports 27% of an **8.0 GB ceiling**, which is
+`1/3` of PHYSICAL — and SF5 measured availability at 5.60 GiB. 2.17 GB is
+comfortably below both, and `/usr/bin/time -l` reports **0 swaps** for the n=14
+run, so the 33.2 s is a time measurement and not a swap measurement. Anything
+this family plans in the 5.6-8.0 GiB band would not be, and that is SP1b's
+(Anna/Manager's) call on the base, not mine.

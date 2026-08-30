@@ -515,10 +515,34 @@ def stage_sweep_fast(sizes=(10, 12, 14), depths=DEPTHS, q=2):
     for n in sizes:
         reps = RW.representative_rows(n)
         nbytes = budget.dense_bytes((1 << n, 1 << n), float)
+        # THE COST MODEL IS PER STAGE, because the stages have different
+        # exponents and the previous single-`n` reach statement is exactly how
+        # this family's wall moved without anyone noticing.  All three
+        # constants are calibrated on the n=12 measurement, not fitted:
+        #   build       (n-1) * |nz(ek)| * 4^(n-2) strided adds, per sector
+        #   propagate   depths * (n+1) * 4^n       GEMM, per sector
+        #   gap         ~ARPACK matvecs * 4^n      per closed class
+        # The old model here was `0.02 * 4^n / 4^10`, which is 5 s at n=14
+        # against ~50 s measured -- an order out, and out in the direction
+        # that starts a job that will not fit.
+        C_BUILD, C_PROP, C_GAP = 1.2e-9, 1.1e-10, 2.6e-9
+        pred = 2*(C_BUILD*(n - 1)*(4.0**n)
+                  + C_PROP*len(depths)*(n + 1)*(4.0**n)
+                  + C_GAP*(4.0**n))
         tok = cap.predict(f'nine notions (fast route), n={n}',
-                          max(0.02*(4.0**n)/4.0**10, 0.05), ns=n)
-        budget.predict_bytes(f'one sector-layer at n={n}',
-                             2*nbytes, ns=n)      # layer + the next level's
+                          max(pred, 0.05), ns=n)
+        # The peak, stated as what is actually resident: ONE sector-layer
+        # (`4^n` doubles) plus the recursion's previous level (`4^(n-2)`, a
+        # sixteenth of it) plus the row blocks (`depths * (n+1) * 2^n` per
+        # sector, 24 MB at n=14 and negligible).  Holding both sectors at once
+        # would be 4.35 GB, which the 8.0 GB ceiling admits and this machine's
+        # measured 5.60 GiB AVAILABILITY does not (SF5) -- so the loop below
+        # frees each layer before building the next, and this number is the
+        # one it plans against.
+        blk = 2*len(depths)*(n + 1)*(1 << n)*8
+        budget.predict_bytes(f'peak resident at n={n} (one sector-layer + '
+                             f'sub-level + row blocks)',
+                             nbytes + nbytes//16 + blk, ns=n)
         t0 = time.time()
         tvd, pair, gaps, H = {}, {}, {}, {}
         cost_build = cost_prop = cost_gap = 0.0
@@ -615,7 +639,8 @@ STAGES = {'sweep': stage_sweep,
           'gap_gate_n12': stage_gap_gate_n12,
           'gap_teeth': stage_gap_teeth,
           'rows_gate': stage_rows_gate,
-          'sweep_fast': stage_sweep_fast}
+          'sweep_fast': lambda: stage_sweep_fast(sizes=(10, 12)),
+          'sweep_fast_n14': lambda: stage_sweep_fast(sizes=(14,))}
 
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:

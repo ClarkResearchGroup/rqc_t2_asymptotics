@@ -983,3 +983,21 @@ framing is the useful part: **"The prediction was not wrong about what it
 modelled; it did not model the stage that blew the cap"** — which arithmetic
 alone cannot catch, because the arithmetic was over the wrong set of runs. Fixed
 by deriving the cost model's call list from the stages.
+
+## THEO-A1 — a retracted claim survives in a second theory file — Theo (assigned)
+`theory/approximations.tex` still carries "do not infer the strong gap from the
+weak one", which `convergence_reductions.tex`'s `prop:sectorsim` **retracted**.
+The retraction swept `ORDERING.md` and `PATTERN.md` and missed this file, so
+**a reader of `approximations.tex` alone computes both sector gaps for no
+reason.**
+
+Worth asking while fixing it why the assumption-label system did not catch a
+retracted claim surviving in a sibling document — that is the failure the labels
+exist to prevent.
+
+## Deferred by the user, available on request — free-fermion info-gathering
+The user knows about the free-fermion result for linear graphs and does not want
+to deal with it yet. Their offer: *"If you want to do anything on it, you can ask
+Anna to go do some info-gathering on free fermions for linear graphs. There's
+lots already written."* **Not spawned** — it is non-PCG and PCG has priority.
+Spawn it when the path family comes back up.

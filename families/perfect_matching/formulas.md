@@ -21,9 +21,10 @@ table.
 **One qualitative fact worth reading before the table.** Eight of the nine
 notions converge in `T = Θ(log n)` layers. **`relative_strong` needs
 `T = Θ(n)`** — its depth slope is linear, `dT/dn → 1.5130` at `q=2`, against
-`dT/d ln n ≈ 2.67` for the next-slowest. At `n=64` that is 101 layers against
-16. The notions are not variations on one convergence rate; one of them is in a
-different complexity class.
+`dT/d ln n ≈ 2.67` for the next-slowest. Both measured upstream at `n = 36`,
+`eps = 0.01`: **`relative_strong` takes 59 layers where `additive_strong` /
+`measurable_strong` take 17.** The notions are not variations on one convergence
+rate; one of them is in a different complexity class.
 
 Numbering is the project's own (`theory/convergence_notions.tex` §2.2): nine
 items, `#2′` not `#2b`. Sizes are `n` sites, `N = n`; depth `T` in **layers**,
@@ -542,6 +543,16 @@ relative at `n=64`. **Truncate by pairs, never inside one.**
 > family is unchecked and unknown.** A shared implementation that silently
 > defaults the rank is not making a simplifying assumption; it is making an
 > unrecorded family claim.
+
+**And the exact degeneracies that set a rank floor here do not travel either —
+corrected 2026-08-29.** PM's odd-parity block has top-|λ| multiplicities
+**3, 6, 1 at `n = 4, 6, 8`**: `n`-dependent, `q`-independent, and **they split
+under a generic non-uniform matching distribution**. They are *exchangeability*
+degeneracies — what a large symmetry group buys — not a standing symmetry fact.
+**A non-exchangeable family reverts to the harder cluster arm, and no rank floor
+travels from PM to `graphs/path`.** (The rank must be at least the multiplicity,
+and `r=1` is excluded outright wherever the top is exactly degenerate — so this
+is a live constraint, not bookkeeping.)
 
 ### Why the two amplitudes cannot be written separately
 

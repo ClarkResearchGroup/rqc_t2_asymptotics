@@ -485,18 +485,23 @@ def stage_recursion_teeth():
         rowsum = float(np.abs(W.sum(axis=1) - 1.0).max())
         neg = float(min(0.0, W.min()))
         H = K_.haar_kernel(n, q, sector)
-        haar = float(np.abs(np.linalg.matrix_power(W, 64) - H).max())
+        # T=512, not 64: the span-weighted mixture mixes more slowly than the
+        # uniform one (1.8e-5 from Haar at T=64, same-sign), and the claim
+        # being made is about the LIMIT, not about the rate.  Reading a
+        # not-yet-converged number as "it fails the Haar oracle" would be the
+        # opposite of this stage's point.
+        haar = float(np.abs(np.linalg.matrix_power(W, 512) - H).max())
         for name, v in [('weighted_vs_uniform_max_abs_diff', d),
                         ('weighted_kernel_scale_max_abs', scale),
                         ('weighted_kernel_rowsum_error', rowsum),
                         ('weighted_kernel_most_negative_entry', neg),
-                        ('weighted_kernel_distance_to_haar_at_T64', haar)]:
+                        ('weighted_kernel_distance_to_haar_at_T512', haar)]:
             record(rows, n=n, q=q, sector=sector, T=1, notion=name, value=v,
                    route='weighted exp(-beta*span) mixture, dense_2n')
         print(f'{sector:5s}: uniform vs weighted max|dK| {d:.3e} on a '
               f'max|K| = {scale:.3e} scale; the WRONG kernel still has '
               f'rowsum error {rowsum:.1e}, min entry {W.min():.1e}, and '
-              f'reaches the SAME Haar rows to {haar:.1e} at T=64')
+              f'reaches the SAME Haar rows to {haar:.1e} at T=512')
         assert d > 1e-2, 'the corruption is too small to be a test'
         assert rowsum < EXACT and neg == 0.0 and haar < 1e-9, (
             'the weighted kernel was supposed to pass every structural oracle '

@@ -339,3 +339,32 @@ Worth watching for generally: with one family, every family-specific fact reads
 as a general one, and the correction is a quantifier rather than a value. The
 second family is the only instrument that detects it, which is an argument for
 starting a second family earlier than it feels justified.
+
+
+## Relay error 5: I collapsed "measured equal in a regime" into "identity"
+
+I told two agents that `anticoncentration == relative_weak` is an identity. **It
+is not.** The shared theory has it as a strict **one-sided lower bound**, never
+an upper one, and the gap is exactly the question of whether the all-zeros vector
+is the dominant label. The measured equality at n=6,8 for `T >= 3` is *the argmax
+coinciding* — and `T >= 3` is precisely the theory's own stated threshold, so the
+measurement is the theory's prediction rather than a stronger fact.
+
+Caught by the formula compiler, who verified it at source and **left that row
+empty rather than transporting a formula onto it** on the strength of my framing.
+
+Same shape as the earlier four: a measurement in a regime, forwarded as a
+structural fact. The regime was even stated in the thing I was summarising.
+
+**Five relay errors now, and they have one form: I drop the qualifier.**
+"Independently confirmed" for a float64 measurement at its own noise floor.
+"Doesn't guard what it claims" for a guard that works. `assert_reversible` "was
+fooled" when it was never consulted. `O(q^-n)` for a mechanism that was inferred.
+And "identity" for an equality that holds in a stated regime.
+
+The Planner diagnosed the identical shape in himself this session — four
+corrections, each a **missing quantifier** rather than a wrong value. That it
+shows up in both of us, on different material, suggests it is what summarising
+does rather than a personal habit. **The fix is structural: quote the source
+sentence, or send the pointer.** Both cost less than a paraphrase and neither can
+drop a qualifier.

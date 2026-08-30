@@ -529,3 +529,103 @@ atomic; its test measures a `6000x6000` GEMM under a `0.20 s` cap overshooting b
 matmul, so **the cap will not bound it and a size check before the call is
 required** — `2^n` cubed is `1.1e9` flops at `n = 10` and `7e10` at `n = 13`.
 Noted before the route is written, not after.
+
+## 2026-08-29 — Iggy Implementer (path) — the free-fermion spectrum: CONFIRMED, and it is the whole spectrum
+
+Relayed by the Manager from the Archivist's upstream sweep, explicitly as *his*
+inference rather than a measurement, with the conventions unreconciled and a
+request to check before building further. Checked. **It holds, exactly, and my
+one-wall closed form is the single-particle case of it.**
+
+### Conventions reconciled first, as asked
+
+```
+  mine (one-wall block):   lambda_j = 1 - (1 - 2c cos(j pi/n))/(n-1),  j = 1..n-1
+  upstream:                eps_k    =     (1 + 2c cos(k pi/N))/(N-1),  k = 1..N-1
+```
+
+`cos((n-k) pi/n) = -cos(k pi/n)`, so **as multisets over `k = 1..n-1` the two
+brackets are the same set**, and `eps_k = 1 - lambda_{n-k}`. Upstream's
+single-particle *energies* are my one-wall *decay rates*, relabelled `k -> n-k`.
+Nothing else differs; there is no sign or normalisation discrepancy once that
+relabelling is applied.
+
+### The statement, and it is exact
+
+Write `c = q/(q^2+1)` and the **single-particle band**
+
+```
+  e_k  =  ( 1 - 2 c cos(k pi / n) ) / (n - 1),        k = 1, ..., n-1
+```
+
+Then the spectrum of **one same-sign parity block** is exactly
+
+```
+  spec  =  { 1 - sum_{k in S} e_k  :  S subset of {1, ..., n-1} }
+```
+
+— all `2^{n-1}` subsets, which is exactly the block's dimension, so this is a
+bijection and not a containment. Free fermions: `S` is the set of occupied
+one-wall momenta, and `|S|` is the wall number of my triangular decomposition.
+
+**Measured, `max |sorted difference|` over the whole block spectrum:**
+
+| q | n = 4 | 6 | 8 | 10 | 12 |
+|---|---|---|---|---|---|
+| 2 | 8.9e-16 | 4.2e-15 | 4.4e-15 | 1.4e-14 | 2.9e-14 |
+| 3 | 5.6e-16 | 2.4e-15 | 6.6e-15 | 1.1e-14 | 2.6e-14 |
+
+`n = 5, 7, 9, 11` also run at `q = 2, 3`; `q = 4, 5, 7` run at `n = 6, 8, 10`
+(`<= 1.4e-14`). Block dimension reaches `2048` at `n = 12`, so this is a
+`2048`-eigenvalue multiset match, not a check of the top few.
+
+**Both sectors.** The mixed sector with the absorbing all-ones row and column
+deleted matches the **doubled** multiset with exactly one unit eigenvalue
+removed: `<= 2.4e-14` at `q = 2`, `n = 6, 8, 10`. *My first attempt at this row
+reported `6.1e-2` and was my bug, not a refutation* — I had truncated the
+doubled multiset at the small end instead of removing one eigenvalue `1`.
+Recorded because the wrong version looked like a clean refutation of the mixed
+half. The mixed residual does grow with `q` (`5.4e-12` at `q = 5`, `n = 10`
+against `2.4e-14` at `q = 2`), which is the mixed sector's own conditioning —
+its stationary measure has dynamic range `(q^2-1)^n` — and is worth watching
+before any `q >= 5` mixed number is quoted.
+
+**Verified range: `q in {2,3}` for `n = 4..12`; `q in {4,5,7}` for `n = 6,8,10`;
+same-sign parity block and mixed-minus-absorbing.** Not checked above `n = 12`,
+where the dense eigensolve stops being the affordable side.
+
+### What this does to the earlier entries
+
+- **It does not refute finding 3; it explains it.** I measured the top as a
+  continuum with `g_out(1) ~ 3 pi^2 c / (n^2(n-1))` and no cluster boundary to cut
+  at. **A subset-sum spectrum over a smooth single-particle band is exactly what
+  a continuum with no cluster boundary looks like.** The empirical finding is now
+  structural: `g_out(1) = (e_2 - e_1)/(1 - e_1)`, and the band is smooth in
+  `k pi/n` by construction.
+- **My "the closed form stops describing the ordered spectrum at `j = 3..7`"
+  table was the one-particle/two-particle boundary, not a limitation of the
+  formula.** The Manager guessed this and he is right: what interleaves there is
+  `|S| = 2`, and the formula covers it. The crossover table stands as a
+  measurement of *where the two-particle sector reaches the top of the spectrum*,
+  which is a more useful reading of the same numbers.
+- **`lambda_1 = 1 - e_1` needs no eigensolve at any `n`.** Neither does any other
+  eigenvalue. The spectrum of this family is `n-1` numbers and a subset rule.
+
+### What is now open, and it is the interesting part
+
+The **eigenvalues** are exact and free. The **amplitudes** are not yet: the
+eigenvectors are Slater determinants over the one-wall modes, and upstream's own
+note says implementing the determinant-formula label curves "would make linear
+graphs exact and polynomial at any `N`" — and that **they never implemented it**.
+So the remaining work is exactly the pointwise amplitude at the extremal label
+that §0.3 insists cannot be certified from an `L2`-accurate eigenvector, and the
+determinant formula is a *pointwise* object, which is the right shape.
+
+If that lands, this family's Phase 2 is not semi-empirical at all: exact and
+polynomial in `n`. **That is a different asymptotic class from `perfect_matching`,
+not a harder instance of it**, and it is why the wall-number route was worth
+checking before fitting anything.
+
+Upstream's note also says loops kill the structure, so this is **path-only** —
+`graphs/cycle` should NOT inherit it, which is consistent with the Theorist's
+finding that the parity-block isospectrality fails there.

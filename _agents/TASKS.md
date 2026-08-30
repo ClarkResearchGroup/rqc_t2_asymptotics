@@ -933,3 +933,23 @@ folders sit on the same `4^n` memory wall, and the four stages (kernel / depth /
 gap / readout) hit it at different `n`. Note especially that SF4's row reduction
 is licensed by `S_n`-invariance, which PM and `graphs/complete` have and
 `graphs/path`, `graphs/cycle` and both brickworks do **not**.
+
+## THEO-L1 — a false negative in the Theorist's own log — queued
+`_agents/theorist/log.md` line 153: *"every fixed graph in our taxonomy fails
+both lumping conditions."* The path Implementer's measurement contradicts it —
+**reflection is an exact lumping with `pi` constant on orbits** (relative spread
+exactly 0.0, n=4,6,8, both sectors), worth a factor of 2.
+
+Small in itself; the risk is that it is in his **memory file**, so the next
+family inherits a false negative that would stop them looking for a lumping they
+have.
+
+## PM-SWEEP — `working_notes.md` still carries both conventions — Iggy (PM)
+The banner I appended explains the clash and the Theorist confirmed it correct,
+but **the tables themselves are unswept**: `lambda_2` at line 394 and
+`lambda_1` at line 525 for the same number. The Planner rates this the
+highest-value remaining item in the convention sweep — above `shared/notions.py`
+— **because it is numbers rather than prose, and this file holds the anchor
+numbers everything else quotes.**
+
+Append-only file, so the fix is a correction entry, not a rewrite of the tables.

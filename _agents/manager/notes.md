@@ -275,3 +275,23 @@ sizes, and carry his numbers as **documentation rather than assertions**.
 Worth generalising: when two implementations of a numerical bound disagree
 exactly where the bound says precision fails, the disagreement is evidence for
 the bound. Pinning the numbers would have pinned the noise.
+
+
+## Relay error 4: I passed on a mechanism as fact
+
+I relayed to the Theorist, from the path Implementer, that "PM's parity blocks
+differ by `O(q^-n)`". Measured: they differ by **0.213 / 0.256 / 0.156** at
+n=4,6,8 — `O(1)`, not shrinking. So **PM's near-degenerate pair is not a
+parity-block splitting and must not be explained as one.**
+
+Different from the earlier three: I did not paraphrase badly, I forwarded
+another agent's mechanism *attribution* with the same confidence as their
+measurement. An attribution is a claim; a measurement is a datum. The
+Implementer had measured the path's isospectrality and *inferred* PM's
+splitting, and I carried the inference across without marking it as one.
+
+**Practice: when relaying, separate what was measured from what was concluded
+from it.** The Theorist did exactly this in the other direction — he recorded
+the `n^-3` connectivity claim as *a claim for `graphs/cycle` to falsify* rather
+than as a mechanism, explicitly because an attribution would be inherited by the
+next family where the measurement already says no.

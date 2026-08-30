@@ -839,3 +839,21 @@ His first spawn died mid-measurement having just reported **n=14 in 4.5 s /
 ceiling moves three sizes for *every* notion — cost is per-kernel, not
 per-notion — which is the highest-leverage number available.
 Recovered into `_agents/speed-auditor/notes.md`.
+
+## AUD-C20 — F28's n=8 multiplicity is seven, not six — Adam (queued)
+Theorist confirms 3/6/1 at n=4,6,8 as filed, but the n=8 **second** level
+`0.31687915` is **seven**-fold, stable at tolerances 1e-12 through 1e-6.
+
+Two things he found that outrank the correction: the multiplicities are
+**q-independent** (3, 6, {1,7} at q=2,3,5), so structural; and they are
+**exchangeability degeneracies** — break `S_n` with a generic non-uniform
+matching distribution, changing nothing else, and the n=6 six-fold top splits
+into six simple eigenvalues. **Exact degeneracy is what a large symmetry group
+buys and is not generic**, so a non-exchangeable family reverts to the *cluster*
+arm, which is the harder one. Left open honestly: 6 is not an `S_6` irrep
+dimension, so the n=6 top is an unexplained merger of isotypic levels.
+
+## SH1 — `shared/notions.py` docstrings — Anna (queued)
+`spectral_gap_strong` should say it is *provably* equal to
+`spectral_gap_weak`, so a future reader does not read the equality as evidence.
+`gap_by_sector`'s two entries can now never disagree.

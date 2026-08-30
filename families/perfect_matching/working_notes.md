@@ -21,6 +21,11 @@
 > `g_out(1) = 1 - lambda_2/lambda_1 = 0.5854`. **If you compute 0.4533 you
 > divided by the unit eigenvalue.**
 >
+> **Checked by the Theorist, 2026-08-29: this banner is correct as written**, and
+> the clash here is purely a start-index one — both conventions list repeats
+> separately and no multiplicity enters `0.5854` or `0.4533`. Recorded so the
+> next reader does not re-open it.
+>
 > One rider that is easy to lose: the strict ordering `1 > lambda_1` holds only
 > *after* restricting to a class. On the unrestricted kernel both sectors have
 > two closed classes, so the second eigenvalue is also 1. Index after you

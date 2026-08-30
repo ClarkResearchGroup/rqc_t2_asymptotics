@@ -35,6 +35,34 @@ for all nine at small `n` are **not nine tasks**. They are one eigensolve and
 one array per sector, plus seven `argmax`/`sum` reductions. Handing him an
 ordering for that rung would serialise work that is one pass.
 
+**Measured, and more sharply than stated.** `perfect_matching`, dense `2^n`,
+both sectors, `n = 4, 6, 8`:
+
+| n | build both kernels | one-period eigensolve | all nine × 12 depths |
+|---|---|---|---|
+| 4 | 0.05 s | 0.00 s | 0.07 s |
+| 6 | 0.97 s | 0.01 s | 0.57 s |
+| 8 | **30.35 s** | 0.83 s | 9.39 s |
+
+**Cost is per-kernel, not per-notion. No notion dies before any other — all nine
+live and die with the kernel, at `n = 8` together.** The E-branch (eigensolve)
+is under 3% of the kernel build and the whole R-branch is under a third of it.
+
+Two things follow, and the second is a correction to this document rather than a
+confirmation of it:
+
+1. **The reduction framing is stronger than a conceptual claim; it is the cost
+   model.** Anything that treats a notion as a schedulable unit of work is
+   mispricing it by the cost of the kernel.
+2. **Reach is therefore a property of the *route*, not of the notion**, and
+   several per-notion reach figures inherited into §2 were not well-formed
+   objects. See E5 and E8, both of which I had wrong for this reason.
+
+*Live and unconfirmed:* the Speed Auditor has an unreproduced `n = 14` in
+`4.5 s / 2.5 GB`, against this table's `n = 8` in `30 s`. If it holds, every
+reach figure in this document moves at once — which is exactly what "cost is
+per-kernel" predicts, and is the cheapest available test of that claim.
+
 **The real dependency chain lives entirely in the approximation rungs** — the
 ablation plot's second rung onward — and it runs through the spectral gap.
 That is why the user's instinct to put the gap first is right, and it is also
@@ -417,6 +445,49 @@ equals `max_b TVD`, Hölder one way and achievability exhibited at
 `#3` has, and it argues against putting the additive notions late merely because
 they are numbered after the relative ones.
 
+### E14. The reduction route is an availability filter on **ratio** readouts — and it is per-family, not per-notion
+
+Like E13, this reorders nothing and changes what the order *delivers*. Unlike
+E13 it is decided by the family's symmetry rather than by its layer rule.
+
+Reaching large `n` means leaving the dense `2^n` route, and there are three
+kinds of exit. **They do not all support the same notions.**
+
+| route | what it needs | supports |
+|---|---|---|
+| **aggregation** — exchangeability, lumpability | kernel lumpable | `l1` readouts (`#5`–`#8`) |
+| same, for a **ratio** readout | lumpable **and `π` constant on classes** | additionally `#1`, `#3`, `#4` |
+| **similarity transform** — a graded basis with a small top block | nothing aggregated | all nine; the hazard is elsewhere |
+
+**The second row is the finding.** Kernel lumpability alone gives you the class
+*masses*: `TVD` is still computable from the lumped chain and `ε_r` is not,
+because the ratio needs a per-label `π` the lumped state does not determine.
+`perfect_matching` has both conditions. **A family with only the first gets the
+additive notions and not the relative ones** — which would flip positions 4 and
+5 of the order below, since `#3` is what `#5` is currently a free reduction *on*
+(E7). Worth checking early: it is a property of `π`, not a measurement, and
+costs nothing.
+
+**A lumped ratio route also loses its cheap check.** `Σ_C P[C]/Π[C] ≠ 1`, so the
+normalisation guard that covers the `l1` route has no analogue and the full-space
+gate is the only one available. The notion that is harder to make available is
+also the one that is harder to verify once available.
+
+**On the third row, the question does not arise rather than being passed.**
+`graphs/path`'s route is a similarity transform — character basis, block
+lower-triangular in domain-wall number — so nothing is aggregated, every label's
+value stays individually recoverable, and the `π`-on-classes test has no subject.
+I had this queued as "check whether path passes it"; that was the wrong question,
+and *not applicable* is a different answer from *yes* in a way that matters,
+because the guard that comes with the test is also not applicable. Its hazard is
+the **conditioning of the transform** instead (Hadamard and free on the path,
+which is luck).
+
+**And its factor is small where it exists.** The path's only aggregation —
+reflection, `Aut(path) = ℤ₂` — does satisfy both lumping conditions and buys a
+factor of **2**. Reach is not going to come from a lumping there. Do not read
+"the family has a symmetry" as "the family has a route".
+
 ---
 
 ## 3. The recommended order
@@ -427,33 +498,43 @@ than the order itself.
 **Stage 0 — the sector kernel, both sectors, gated.** `PATTERN.md` Phase 0/0b.
 Not a notion. Nothing starts before it.
 
+**Position 2 has collapsed.** `#2′` was inserted here on the strength of an
+inference I had marked invalid; it is a theorem, `#2′ = #2`, and the eigensolve
+that produces one produces both (E3). Eight positions, not nine.
+
 | # | notion | why here | what it makes free |
 |---|---|---|---|
-| 1 | `#2` **spectral_gap_weak** | Root of every weak approximation rung. No label step, no amplitude step — the shortest path to a number the rest of the pipeline consumes. | `λ₁`, `g_out(1)`, `mult(λ₁)` per parity block → the DEV rung of #1, #3, #5, #7 |
-| 2 | `#2′` **spectral_gap_strong** | **Inserted.** Same eigensolve, mixed kernel. Not inheritable from #2 (E3). | The DEV rung of #4, #6, #8 — four notions, for one solve on a kernel that must exist anyway |
-| 3 | `#1` **anticoncentration** | Cheapest row route (`n ≈ 20`), and a warm-up for the row machinery every later notion needs, at sizes where errors are still visible by hand. | Nothing downstream — its value is diagnostic and its number is a lower bound (E5, E6) |
-| 4 | `#3` **relative_weak** | The fully worked playbook. **Run it by the whole-row route** (E7). | #1 free; #5 free; the argmax table that fixes #1's regime and settles §B |
-| 5 | `#5` **additive_weak** | One reduction on step 4's rows. Shortest assumption list in the set; available where #3 is not. | #7 identically |
-| 6 | `#7` **measurable_weak** | Identity. Emit with #5, caveat attached. | — |
-| 7 | `#6` **additive_strong** | Mixed rows. Needs #2′ for its rank (`r = 2` for PM). Excluded at even depth in `brickwork/open_boundary`. | #8 identically |
-| 8 | `#8` **measurable_strong** | Identity. Emit with #6. | — |
-| 9 | `#4` **relative_strong** | **Exact rung is free alongside 4–7** — same array. Only its *scheme* is last, and it is gated on a theory question (E11), not on compute. | Its array contains #3, #5, #6 wherever it reaches |
+| 1 | `#2` **and** `#2′` — **spectral_gap_weak/strong, one computation** | Root of every approximation rung, and the **go/no-go on whether Phase 2 has a valid functional form at all** (E2). No label step, no amplitude step. One eigensolve; the sectors are similar, so it serves both. | `λ₁`, `g_out(1)` *as a function of `n`*, `mult(λ₁)` per class → the rank decision for all seven other notions |
+| 2 | `#1` **anticoncentration** | Free with the kernel — an `O(1)` read of the all-zeros diagonal entry. Its reach advantage is real only at the **reduced** rung and on different machinery (E5). | Nothing downstream — its value is diagnostic and its number is a lower bound, tight for `T ≥ 3` (E5, E6) |
+| 3 | `#3` **relative_weak** | The fully worked playbook. **Run it by the whole-row route** (E7). Needs the family to satisfy both lumping conditions if it is on an aggregation route (E14). | #1 free; #5 free; the argmax table that fixes #1's regime and settles §B |
+| 4 | `#5` **additive_weak** | One reduction on step 3's rows. Shortest assumption list in the set; available where #3 is not — at even brickwork depth (E13) and on a lumping without constant `π` (E14). | #7 identically |
+| 5 | `#7` **measurable_weak** | Identity, measured at **exactly `0.0`** (E9). Emit with #5, caveat attached. | — |
+| 6 | `#6` **additive_strong** | Mixed rows. Needs a **mixed-sector eigenvector** for its rank and amplitude — not inheritable from position 1's, whatever the gap does (E3). Excluded at even depth in `brickwork/open_boundary`. | #8 identically |
+| 7 | `#8` **measurable_strong** | Identity, exactly `0.0`. Emit with #6. | — |
+| 8 | `#4` **relative_strong** | **Exact rung is free alongside 3–7** — same array, and it does *not* die earlier (E8). Only its *scheme* is last, gated on a theory question (E11), not on compute. | Its array contains #3, #5, #6 wherever it reaches |
 
 ### The reframing, which is the part worth keeping
 
 **That table is an ordering for the approximation rungs. The exact rung has a
 different graph, and it is almost entirely free.**
 
-At the exact rung, steps 3–9 are one array and seven reductions (§0). Steps 1–2
-are a separate code path that consumes nothing from them. So for the exact
-curves now in flight, the honest statement is:
+At the exact rung, steps 2–8 are one array and seven reductions (§0). Step 1 is
+a separate code path that consumes nothing from them. So for the exact curves
+now in flight, the honest statement is:
 
 - **Two parallel branches, E and R.** No edge between them at this rung.
 - **Within R, no order at all** — materialise `K^T`, then reduce seven ways.
-- **Within E, `#2` then `#2′`**, adjacent, neither inferred from the other.
+- **E is one solve**, not two. `#2` and `#2′` are the same number (E3).
 
 The ordering above starts binding at the **second** rung of the ablation plot,
 where DEV enters and every amplitude needs a number from E.
+
+**One qualification the measurement forces.** "E and R are parallel" is true of
+the *dependency* and slightly misleading about the *schedule*: both sit behind
+the kernel build, which is 30 s of the 40 s at `n = 8`, and E is 0.83 s of what
+remains. Parallelising a 2% branch against a 23% one buys nothing. The reason to
+run E first is not throughput — it is E2's go/no-go, which can tell a family its
+Phase 2 has the wrong shape before R's machinery is built.
 
 ---
 
@@ -466,42 +547,56 @@ parallel and costs exactly as much as a missed one.
    gap can be computed by one worker while rows are propagated by another.
 2. **`#3`, `#4`, `#5`, `#6` among themselves at the exact rung.** One array, four
    reductions. There is no first.
-3. **Weak versus strong within any base notion.** Different sector kernels,
-   parallel, and *neither may be inferred from the other* (E12) — which makes
-   them independent in both senses at once.
-4. **`#7`/`#8` are not schedulable.** They are relabels of `#5`/`#6`.
-5. **`#1` versus `#3` at the exact rung.** The containment (E5) means either
-   order works; the reach argument is what picks one, and it is an argument
-   about `n`, not about dependency.
+3. **Weak versus strong within any base notion**, for everything except the
+   spectrum. The gaps are one number (E3); the amplitudes, measures and labels
+   are independent and *may not be inferred from one another* (E12).
+4. **`#7`/`#8` are not schedulable.** They are relabels of `#5`/`#6`, at exactly
+   `0.0` cost (E9).
+5. **`#1` versus `#3` at the exact rung.** Containment (E5) means either order
+   works, and the reach argument that used to pick one does not exist at this
+   rung — they are simultaneous reads of the same array.
+6. **`#2` and `#2′`.** Not "parallel": the same computation. Nothing to
+   schedule.
 
 **The complete list of genuinely serial edges is short:**
 
 - `K` → everything (E1)
-- `#2` → the weak DEV rungs (E2)
-- `#2′` → the strong DEV rungs (E3)
+- `#2` → the rank decision for all seven other notions (E2) — and, where
+  `g_out(1)` decays in `n`, the finding that there is no rank
+- a **mixed-sector eigenvector** → the amplitude rungs of `#4, #6, #8` (E3).
+  Note this is no longer an edge from a *notion*: `#2′` supplies nothing, and
+  what the strong amplitudes need is a solve, not a number
 - `#2` spectrum + `#3` diagonal at `2T` → `#5`'s certified rung (E10)
 - A1″-in-mixed → `#4`'s scheme (E11) — and this one waits on theory, not compute
 
-Five edges. Everything else in the graph is containment, identity, or
-correlation.
+Still five, but one of them changed what it is an edge *from*. That is the
+revision's main structural effect: the gap edge to the strong notions became an
+**eigenvector** edge, and an eigenvector edge is satisfied by machinery rather
+than by a published number — so it cannot be discharged by reading someone
+else's deliverable.
 
 ---
 
-## 5. Two things this raises upward
+## 5. Three things this raises upward
 
-**1. The graph's root edge sits on the live eigenvalue-convention ambiguity
-(P14), which raises its priority.** Every serial edge in §4 except E1 passes
-through `g_out(1) = 1 − λ₂/λ₁`. That formula is exactly the one with two live
-readings in `PATTERN.md` — the textbook convention in its prose and the
-`theory/` convention in its formulas — giving `0.585` (intended) and `0.453`
-(textbook reading) at PM same-sign `n = 4`, **with neither erroring**. So the
-single most-depended-upon number in the project is the one whose convention is
-unsettled. P14 was already queued as important; this makes it a prerequisite for
-the second rung of the ablation plot rather than a tidy-up.
+**1. `PATTERN.md` has no functional form for a continuum, and that now blocks a
+family rather than being hypothetical.** Every serial edge in §4 except E1 runs
+through `g_out(1)`, and on `graphs/path` `g_out(1) → 0` like `n⁻³` with no
+cluster boundary at any rank. So the root edge fires correctly and its verdict
+is *the scheme below you does not apply*. `#3`, `#5`, `#7` for that family need
+a **scaling collapse** in the continuum's natural variable rather than an
+amplitude and a rate, and nobody has written that step. It is recorded as
+`PATTERN.md`'s largest known gap and as open question 3 there.
 
-`theory/README.md` records `theory/` and `families/perfect_matching/` as swept
-and `PATTERN.md` as not. The sweep is mine to do and it wants one pass, not a
-patch on either side.
+**This is a Theorist item, and it is upstream of the second family's Phase 2 in
+the way E2 is upstream of everything.** Until it exists, `graphs/path` can
+deliver its exact rung and its gap and cannot deliver a scheme.
+
+*(The eigenvalue-convention ambiguity that stood here as item 1 is resolved —
+P14 swept `PATTERN.md` to `theory/`'s indexing, with the worked `0.5854`/`0.4533`
+pair recorded in §0.6 item 7 and §A G3 so a future drift is visible. The
+remaining unswept consumer is `families/perfect_matching/working_notes.md`,
+which names the same number `λ₂` in its §1.1 and `λ₁` in its §2.4.)*
 
 **2. `rem:gapwindow` constrains what step 1 may claim, and the constraint is not
 about accuracy.** No large-`n` statement is visible at `n ≤ 10` for PM:
@@ -521,23 +616,80 @@ window can be matched at small `n` by the *wrong object* (`λ₂` alone reads
 
 This is the same shape as the recurring provenance failure: a near-right number
 under a wrong label. It bears on the ordering because `g_out(1)` is step 1's
-primary output and four notions consume it.
+primary output and seven notions consume it.
+
+**3. `PATTERN.md` rule 14 needed a third branch, and a second family found it
+the same way the first would have.** The prerequisite that "exists but in a
+place you may not take it from" — `cap.py` in another family's folder — closes
+import, copy and do-without with three individually correct rules. The
+Implementer reported rather than choosing; that report is the promotion signal.
+Fixed in `PATTERN.md`; noted here because it is the second time an ordering
+question turned out to be an infrastructure question wearing a schedule's
+clothes, and both times the tell was a step naming an artifact it did not own.
 
 ---
 
 ## 6. What would change this
 
-Predictions from the graph that the Implementer's cost-and-reach numbers can
-falsify. If one fails, the edge above it is wrong.
+### The previous round, scored
 
-| edge | prediction | what a miss means |
+| # | prediction | outcome |
 |---|---|---|
-| E7 | `#5` costs `#3` plus one `O(2^n)` reduction per depth, **if** rows were kept | the row-keeping decision is not where the cost is; re-derive E7 |
-| E8 | `#4` dies ~one size before `#3`, and it is a **time** wall, not memory | the `n ≈ 12` figure has a different cause again |
-| E5 | `#1` reaches ~`n ≈ 20`, `#3` ~`n ≈ 12` — a factor `2^n` apart | the single-row route is not actually single-row |
-| E10 | certifying `#5` at `T` needs the diagonal to `2T` | the `χ²` bridge is not being used where prop:l1computable says it is |
-| E9 | `#7`/`#8` cost **zero** | someone is recomputing an identity |
+| E9 | `#7`/`#8` cost **zero** | **CONFIRMED**, and stronger than predicted — *exactly* `0.0`, a relabel rather than a small measurement |
+| E8 | `#4` dies ~one size before `#3`; a time wall | **MISSED.** Cost is per-kernel; all nine cap at `n = 8` together |
+| E5 | `#1` at `n ≈ 20` against `#3` at `n ≈ 12`, a factor `2^n` apart | **MISSED.** The single-row route those figures describe does not exist in the code |
+| E7 | `#5` = `#3` + one `O(2^n)` reduction per depth, if rows kept | **not isolated.** Consistent with the cost table (all reductions together are a third of the kernel build), but nobody measured the whole-row/diagonal-only fork |
+| E10 | certifying `#5` at `T` needs the diagonal to `2T` | **untested** |
+| — | `#2′` **cannot** be inherited from `#2` | **REFUTED — and it was not on this list** |
 
-The reach figures are inherited from upstream and unverified by us. **A
-dependency that does not show up in his costs is worth knowing about**, and this
-table is the form in which to find out.
+**The miss that mattered was not in the prediction table, and that is the
+finding about the table.** My stated rule for choosing these five was *the edges
+whose failure would change the order* — and E3's failure collapsed a position,
+so it met the rule exactly. I left it out because I had written it up as
+**settled** ("the inference is not valid as stated") rather than as a claim.
+
+> **A claim you have marked settled stops being a candidate for your own
+> prediction list.** The list silently became "open questions I am tracking"
+> instead of "load-bearing claims that could be wrong", and those two sets differ
+> precisely on the claims most worth checking — the ones confident enough to have
+> been written as conclusions. Both of this round's refuted or corrected items
+> (E3, and E5/E8's reach figures) were stated as settled fact in the prose.
+>
+> **The rule for the list below: include every claim whose failure moves a
+> position, whether or not I currently believe it.** Three of the eight below are
+> things I expect to hold; they are there because if they did not, the order
+> changes.
+
+Two of the three misses have a common cause worth naming beyond the individual
+corrections: **an inherited figure keeps its authority and loses its
+provenance.** `n ≈ 20` / `n ≈ 12` and the "2 GB at `n = 12`" both came from
+upstream, were quoted here without an owner, and were each wrong in a way that
+left the conclusion standing — which is exactly why neither got re-checked.
+Treat any reach figure this document did not measure as unowned.
+
+### The revised graph's predictions
+
+Sharper than the last set, and each names the cheapest thing that would falsify
+it. `[gap]` items need one eigensolve; `[cost]` items ride on runs already
+scheduled.
+
+| # | edge | prediction | what a miss means |
+|---|---|---|---|
+| P1 | E3 `[gap]` | `gap_same == gap_mixed` to machine precision on **both brickwork cells at every depth**, *including even depth where `A1` fails* — the similarity conjugates mixtures, so it should not care | `M` does not conjugate a *mixture* over gate sets, only a single one. The theorem is narrower than E3 states and every family must re-check |
+| P2 | E3 `[gap]` | Transporting a same-sign eigenvector to mixed through `M` and comparing to a direct mixed solve gives relative error growing like `2.618ⁿ · ε_mach` — around `5e-13` at `n = 8`, visible by `n = 12` | the conditioning argument is wrong, transport is usable, and the surviving amplitude edge should be dropped along with the gap edge |
+| P3 | E2, D4 `[gap]` | `graphs/cycle` same-sign in-class `g_out(1)` **decays with `n`**, not flat — the continuum is a property of 1D connectivity, not of the path's boundary | the mechanism is boundary-specific, `PATTERN.md` §2.4's mechanism (i) is misattributed, and the brickwork prediction goes with it |
+| P4 | E2, D4 | `graphs/path`'s Phase 2 fails §2.3's residual criterion with a residual **growing in `n`**, and no ablation in §2.8 removes it | a single exponential does fit a continuum well enough in the quoted range; D4 is a caveat rather than a blocker, and the functional-form gap is not urgent |
+| P5 | §0 `[cost]` | If Sammy's `n = 14` reproduces, **all nine notions reach `n = 14`** — not a subset | cost is not purely per-kernel; there is a per-notion term the table did not resolve, and §0's central framing needs a cost caveat |
+| P6 | E5 | `#1 == #3` exactly for `T ≥ 3` **fails on `graphs/path`** — the identity is a consequence of PM's exchangeability, not of the containment | the tightness is general, `#1` is a proxy for `#3` past the crossover everywhere, and position 2 becomes genuinely free rather than merely cheap |
+| P7 | E14 | Reach in every `graphs/*` family comes from a **similarity transform**, not an aggregation; no aggregation there buys more than a constant factor | aggregations do generalise off the exchangeable families, and E14's third row is not the important one |
+| P8 | E7 | On the *reduced* routes, `#5` from `#3`'s kept rows still costs one `O(2ⁿ)` reduction per depth — the whole-row/diagonal-only fork survives leaving the dense route | the fork is an artifact of the dense route and E7's recommendation has no force where it matters |
+
+**P1 and P2 are the two halves of the same theorem and should be run together.**
+If P1 holds and P2 misses, the strong notions get much cheaper than this document
+says. If P1 misses, E3 is not a theorem about the grid and position 1 splits
+back into two.
+
+**P3 is the cheapest and the most consequential.** One eigensolve on
+`graphs/cycle`, three sizes, and it decides whether the continuum is a general
+fact about low-dimensional connectivity — in which case half the grid needs a
+functional form nobody has written — or a path-specific finding.

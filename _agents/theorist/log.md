@@ -1093,3 +1093,169 @@ mine to edit, recorded in the `%%` comment in `convergence_notions.tex` §1:
   cell corrected and the quotation demoted to a footnote.
 - Nothing has been done about `#4`'s pair-max scheme (still open from T10) and
   nothing here changes that.
+
+## 2026-08-29 — T15: three filed corrections + the Manager's two items
+
+Everything below was re-measured on `/opt/miniconda3/envs/rqc-t2/bin/python`
+(3.14.7, numpy 2.5.2, sympy) with **embeddings written from scratch** rather
+than through `shared/`, so the checks are independent of the code under audit.
+Scratch scripts under the session scratchpad; none is production.
+
+### Item 1 — the relative-error readout. Verdict: `theory/` was already right.
+
+I went looking for the `eps_r ~ D = A lam^{2t}` claim in all four documents and
+**it is not in any of them**. The l1-vs-l2 correction (log item 6, earlier
+today) already replaced it with the two-argument form. The wrong text lives in
+`PATTERN.md` §0.7 only — and §0.7 is contradicted by `PATTERN.md`'s own Phase 1,
+which carries the corrected form *and says* "use that form, not the relative
+one, in §0.7's 30-second slope self-check". So §0.7 is a stale block, not a
+disagreement.
+
+**Origin.** Upstream is self-consistent: `strong_designs_code/asymptotics.py`
+uses `D(T) = A lam^{2T}` only ever inside the additive `erf`, i.e. its `D` is
+our `D(2T)`; and `pcg_formula.depth_exp` gives the relative law explicitly as
+`log1p(eps_r) = gamma(q) N lam^T` — a *single* power with amplitude linear in
+`N`. The error was made in an upstream **one-line summary** that put `e^D - 1`
+next to `erf(sqrt(D/2)/2)` "with the same D"; the one-liner is what got
+imported into `convergence_notions.tex` §3.4, was corrected there, and had
+already been copied to `PATTERN.md` §0.7 before the correction.
+
+**What I could add rather than fix: the reconciliation, which is a real check.**
+The Implementer's `eps_r = c(n) sqrt(D)` and the doc's `eps_r ~ A lam^T` are the
+same statement with `c = sqrt(A)`, because his `D` is our `D(2T)`. Then
+`A = gamma(2) n` predicts, with **no fitting**:
+
+- `c(64) = 11.76` vs measured `11.54`; `c(200) = 20.78` vs `20.60` (1.9%, 0.9%,
+  improving with `n`);
+- `eps_r/Err = sqrt(2 pi A)` = `28.92`, `51.64` vs separately measured `29.46`,
+  `52.05` (1.8%, 0.8%, same direction);
+- `dT/dln n` = `1.0915` relative, `0.5457` additive — the family's two quoted
+  numbers, and their ratio of exactly 2 is `cor:sloperatio`, which holds for
+  *any* `A(n)`.
+
+Three independent measurements, two of them nobody had connected. That is a
+much better reason to believe `eq:readouts` than "we corrected it once".
+
+Wrote the corrected self-check into `numerics.tex` §3 (three tests, none of
+which is "compare a slope to a predicted constant") and `cor:sloperatio` into
+`convergence_notions.tex` §3.4. Flagged, but did not fix, `PATTERN.md` §0.7.
+
+### Item 2 — §2.2. The retraction, and the thing I nearly got wrong about it.
+
+Verified `(m (x) m) K_same = K_mixed (m (x) m)` symbolically (exact zero, all
+`q`) and then, independently, the *lift*: my own dense embedding, all edges,
+`n = 3,4,5`, `q = 2,3,5`; full PM layer `n = 4,6`, `q = 2,3` at `<= 1e-15`
+relative; unit-modulus multiplicity `2` in both sectors everywhere.
+
+**The near-miss.** My first instinct was to write "the two sectors are the
+same". They are not — a similarity is not an isometry. Everything spectral
+transfers and nothing metric does, and `convergence_notions.tex` §3.2 already
+contains a *proof* that the metric statement is false across sectors (the
+partial transpose is not positive). So the retraction had to be paired with a
+sentence saying where the theorem stops, or it would have licensed exactly the
+cross-sector ordering that §3.2 refutes. Added there.
+
+**And a new consequence I did not expect.** Same-sign is parity block-diagonal
+and is similar to mixed, so
+`spec(mixed) = spec(same,even) U spec(same,odd)`, exactly, every family
+(`prop:mixedparity`). That converts the path Implementer's "mixed subdominant is
+exactly two-fold" from an observation into a corollary, and predicts more than
+he measured: the path's parity blocks are isospectral as **full multisets**
+(`<= 6e-15`, `n = 4..8`, `q = 2,3`, two layer rules), so his *entire* mixed
+spectrum is two-fold.
+
+**A relayed number that is wrong, and worth catching before it propagates.**
+"PM's parity blocks differ by `O(q^-n)`" — they differ by `0.213 / 0.256 /
+0.156` at `n = 4,6,8`, `q = 2`. `O(1)` and not shrinking; tops `0.5467` against
+`0.3333`. So PM's near-degenerate pair (T9a) is **not** a parity-block
+splitting. Also tested whether isospectrality follows connectivity: it holds for
+path and for a single fixed matching, and fails for cycle, star, complete
+(i.i.d. rule) and the uniform PM mixture. **No mechanism.** Recorded as open
+rather than attributed, because an attribution would be inherited by
+`graphs/cycle`, where the measurement already says no.
+
+### Item 3 — `rem:exactdegen`. Confirmed F28, with one number different.
+
+Re-measured: odd-block top multiplicity `3 / 6 / 1` at `n = 4,6,8`. F28 says the
+`n=8` second level `0.31687915` is six-fold; I get **seven**, stable at
+tolerances `1e-12 .. 1e-6`. Reported.
+
+Two things worth more than the correction:
+
+- The multiplicities are **`q`-independent** (`q = 2,3,5` give `3,6,{1,7}`), so
+  they are structural.
+- They are **exchangeability degeneracies**. Replacing the uniform matching
+  distribution by a generic one — breaking `S_n`, changing nothing else —
+  splits the `n=6` six-fold top into six simple eigenvalues. So exact degeneracy
+  is what a large symmetry group buys, it is not generic, and **a
+  non-exchangeable family reverts to the *cluster* case, which is the harder
+  arm.** That is the sentence that matters for `graphs/path`, and it is the
+  reason this belongs in `theory/` and not in PM's folder.
+
+Left open honestly: `6` is not an `S_6` irrep dimension (`1,5,9,10,16`), so the
+`n=6` top is a merger of at least two isotypic levels that persists across `q`
+and that I cannot explain. Said so in the remark rather than rounding it to
+"by a symmetry".
+
+### Item 4 — the lumpability condition. The Implementer's claim is *not* general.
+
+He proposes: lumpability is not sufficient for a relative-error readout, it also
+needs `pi` constant on classes. **Directionally right, and not the condition.**
+Counterexample, built and checked: `pi = (0.2,0.3,0.5)`, classes `{0},{1,2}`,
+a reversible strongly-lumpable 3x3 kernel with `pi` *not* constant on `{1,2}` —
+the lumped route reproduces `eps_r` **and** `TVD` exactly at every depth.
+
+The sharp condition is that the **density** `h = R/pi` be class-constant.
+Two different mechanisms deliver it: symmetry (`Stab_G(b)`-orbits — PM's case,
+where `pi`-constancy is a *consequence*, which is why PM cannot tell the two
+apart), or lumpability + **reversibility** (A6 makes one lumpability check serve
+the forward and adjoint directions; without it the *time-reversed* kernel must
+be checked separately). Wrote as `lem:lumpreadout` with both bounds
+unconditional and one-sided.
+
+Two things I learned building the counterexamples:
+
+- The deficit is **always downward**, both readouts, by convexity. Which lines
+  up with the multiplicity-dropping result already in the doc: *every* lumping
+  defect this project has met under-reports, which is exactly why the `chi^2`
+  bridge (an upper bound) catches none of them.
+- The failure is a **wrong rate, not a wrong constant**. The lumped spectrum is
+  a sub-multiset of the full one, so a lumping that discards the dominant mode
+  deletes the decay rate. My first example reports `eps_r = 0` and `TVD = 0` at
+  every depth against a true `0.875 -> 1.4e-3`. I had expected an amplitude
+  error and went looking for one; it is worse than that.
+
+### The Manager's item 1 — indexing vs multiplicity. The user is half right, and
+it is the important half.
+
+The `0.5854`/`0.4533` symptom is **purely a start-index clash** — both
+conventions list repeats separately, and no multiplicity enters that pair of
+numbers. So the hypothesis does not explain the symptom that prompted the sweep.
+
+But it does explain the defect that produced a *wrong theorem*: our display
+opens `1 = lambda_0 > lambda_1` with a **strict** inequality, and that
+strictness is a hypothesis (unit eigenvalue simple), not notation. It is false
+on every unrestricted sector kernel here — multiplicity 2 in both — and is
+discharged only by A7. Three live errors are multiplicity claims wearing index
+clothing: the retracted gap claim, the rank rule, and the strictness itself.
+
+So: two defects travelling as one, and the actionable half is that **an index is
+not a place to put a multiplicity**. Written into §1 with the recommendation to
+report `(value, multiplicity)` pairs, which is also `ORDERING.md` E4's third
+field.
+
+I did **not** touch the Manager's banner in
+`families/perfect_matching/working_notes.md` (not mine to edit) — but on the
+reading above it is *correct as written*: `0.5854` is right, `0.4533` is the
+textbook misreading, and no multiplicity is involved. It should gain a second
+sentence saying that, so the next reader does not re-open it.
+
+### Not done
+
+- `PATTERN.md` §0.7, `ORDERING.md` E4, `shared/notions.py` docstrings — all
+  outside my write scope; reported.
+- No mechanism for parity-block isospectrality; no explanation of the `n=6`
+  six-fold. Both left as stated open questions, not smoothed over.
+- Nobody has read the relative and additive depth-slopes over a **common**
+  window of `n`, so `cor:sloperatio`'s factor-2 test has never actually been
+  run. That is the cheapest outstanding check in this area.

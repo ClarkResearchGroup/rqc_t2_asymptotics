@@ -3,26 +3,150 @@
 *Sammy Speedster: read this first on every spawn, and Adam's notes at
 `_agents/correctness-auditor/notes.md` after it.*
 
-## UNVERIFIED FRAGMENT, 2026-08-29 ~22:00 — the kernel ceiling may have moved
+---
 
-Your first spawn was killed mid-work by an API session limit and wrote no notes.
-This is the last thing it said, recovered from a task notification and **not
-independently confirmed**:
+## SP1, 2026-08-29 — the n=14 lead REPRODUCES. What it is, and what it costs.
 
-> "n=14 reached in 4.5 s / 2.5 GB (was: n=8 in 30 s). Let me check what the new
-> binding cost becomes end-to-end."
+**Environment:** `/opt/miniconda3/envs/rqc-t2/bin/python` 3.14.7, numpy 2.5.2,
+Apple M2, 8 cores, 24.0 GiB. **Load at the start of every run below was between
+2.5 and 8** (1-min average) and rose to 19–37 *during* the heavy runs — that
+rise is self-inflicted, BLAS spawns 8 threads and macOS counts runnable
+threads. No competing `python` process existed at any point (checked with `ps`).
+The one contention check that matters: dense GEMM ran at **202.7 / 190.5 / 189.8
+GFLOP/s at N = 4096 / 8192 / 16384**, i.e. flat, which is what a
+contention-free measurement looks like. Nothing below was taken at load 200.
 
-If that holds it is the most consequential number produced on this project. The
-exact route was capped at **n=8 for every notion** — the Implementer established
-that cost is per-kernel rather than per-notion, so *all nine* live and die with
-the kernel. Three more sizes changes what every phase can reach.
+### The construction, which is the finding
 
-**Treat it as a lead, not a result.** Reproduce it, say what construction
-produced it, and say what it gives up — the previous n=8 figure was
-`(n-1)!!` matchings times `4^n`, so a route reaching n=14 in 4.5 s is doing
-something structurally different and the difference is the finding. Also note
-2.5 GB at n=14 means memory becomes the binding constraint, as it already did
-for the lumped route, where a time-based reach named the wrong resource.
+Not an optimisation of the enumeration — a different algorithm. The layer
+operator for `uniform_random_matching` satisfies
 
-**Say whether it was measured under load.** The box has been over load average
-200 with several agents running.
+```
+A_m[b,a] = (1/(m-1)) sum_{j=1..m-1} ek[b_0,b_j,a_0,a_j] * A_{m-2}[b_rest, a_rest]
+```
+
+**Licence:** a uniform random perfect matching of `[m]` pairs site 0 with a
+uniform `j` in `{1..m-1}`, and *conditionally* the remainder is a uniform random
+perfect matching of the other `m-2` sites. The `{0,j}` gate and the remaining
+layer act on disjoint tensor factors, so the conditional layer operator
+factorises; `A_{m-2}` is the same tensor for every `j` by relabelling, which
+needs `ek[b_i,b_j,a_i,a_j] == ek[b_j,b_i,a_j,a_i]` (checked, `0.0`).
+
+Cost `sum_m (m-1)*|nz(ek)|*4^(m-2)` instead of `(n-1)!!*(n/2)*4^n`. The
+`(n-1)!!` never appears because **the mixture is never enumerated** — it is
+summed one site-pair at a time.
+
+### Reproduced, with the artifact
+
+`n=14, same-sign: 5.13 s, peak RSS 2.44 GB` against the predecessor's
+`4.5 s / 2.5 GB`. Exact: agrees with `dense.layer_matrix` (the enumerating
+route) to `max|dK| = 1.3e-15` at `n=8` and `2.8e-15 / 1.1e-14` at `n=10`, both
+sectors, and to `2.2e-16` at `q = 3, 5` as well.
+
+| n | enumerating route | recursion | speedup |
+|---|---|---|---|
+| 8 | 0.064 s | 0.0009 s | 74x |
+| 10 | 15.6 s | 0.011 s | **1403x** |
+| 12 | ~1700–3800 s (extrapolated; over the cap) | 0.245 s | >6000x |
+| 14 | ~1e5 s | 5.13 s | — |
+
+### The three things it gives up, stated because a speedup without a cost is uncharacterised
+
+1. **It is the uniform measure and nothing else.** The function's answer varies
+   with `(n, q, sector)` and *not* with the mixture — there is no argument that
+   could express a weighted matching ensemble. Measured: the same `(n-1)!!`
+   matchings weighted by `exp(-beta*span)` give a kernel differing from the
+   recursion's by `4.5e-1` on a `max|K| = 6.6e-1` scale at `n=8, beta=1`, and
+   the wrong kernel is row-stochastic, non-negative and has the same Haar rows.
+   This is Adam's third standing question ("what does the answer vary with?")
+   answered on a *fast route* rather than on a check.
+2. **It is a dense-matrix builder, not a matrix-free applier.** `A_n` is a
+   mixture whose summands each need `A_{n-2}` on a *different* site subset, so
+   recursing on a vector re-expands to `(n-1)!!`. There is therefore no cheap
+   `A @ v`, and `8*4^n` bytes is unavoidable on this route.
+3. **It does not transfer to another layer rule — and does not need to.**
+   Measured, `n=12`, dense depth-1 layer: `edge_averaged/path` 1.14 s,
+   `edge_averaged/complete` 5.71 s, `alternating_disjoint` 0.52 s, recursion
+   0.27 s. **PM was the only family in the grid carrying a super-exponential
+   prefactor**; the other two rules are `O(|E| * 4^n)` and `O(4^n)` already.
+   So the right statement for `graphs/path` is not "does the speedup transfer"
+   but "it never needed it" — after this, all seven family folders sit on the
+   same `4^n` wall.
+
+### And one thing it *gains*, which is the opposite of a cost
+
+**The recursion is better conditioned than the route it replaces.** Row-sum
+error: enumeration `5.6e-16` (n=8) -> `1.1e-14` (n=10), growing with the number
+of matchings summed; recursion **`2.2e-16` at every `n` from 2 to 14**, because
+each level sums only `m-1` terms and renormalises. Entries stay exactly
+non-negative. Extrapolated, the enumerating route would carry `~1e-13` at
+`n=12`, so the fast route is also the accurate one here. That is unusual on
+this project and worth saying out loud.
+
+## The general shape: the fast route moved the wall onto a *different* stage, and the cost record did not follow
+
+This is the transferable half and it is a near-copy of Adam's C14 lesson
+("record which term binds and at what size, not the leading asymptotic"), with
+the polarity flipped: he found a reach recorded at its asymptotic when a
+prefactor bound; I found a reach that **stayed** attached to a prefactor after
+the prefactor was removed.
+
+`all_notions.py`'s docstring says "the honest cost model is per-KERNEL, not
+per-notion". That was true when the kernel cost `(n-1)!!`. Measured end-to-end
+after the swap, `n=10`, nine notions, 12 depths, both sectors:
+
+```
+cost_kernels 0.43 s    cost_gap 1.05 s    cost_notions 14.12 s
+```
+
+The kernel is now **3%** of the run. Profiling says 90% of `cost_notions` is
+`np.linalg.eigvals` — `notions_at_depth` recomputes the **one-period** spectral
+gap once per depth (see PM finding SF2). The lesson to carry to the next family:
+
+> **When a stage gets 1000x faster, re-derive which stage binds — do not scale
+> the old model.** A cost model is a claim about a *ratio*, and a large speedup
+> invalidates it even when every term in it is still individually correct.
+
+## Memory is the binding resource now, and the ceiling is computed off the wrong number
+
+`8*4^n` bytes per sector-layer: `n=10` 8 MB, `n=12` 134 MB, `n=14` **2.15 GB**,
+`n=16` **34.4 GB**. The step is **16x per size**, so:
+
+- **n=14 is the wall on this machine, and it is a memory wall, not a time one**
+  (build 5.1 s vs 2.15 GB). n=16 is out by 4x on physical RAM alone.
+- **Because the step is 16x, `MEMORY_FRACTION` cannot change the reach on this
+  route.** Any fraction between `1/12` and `3/4` admits n=14 and refuses n=16.
+  The fraction *is* load-bearing for costs that grow smoothly — depth counts,
+  numbers of sectors held at once — and not for `n`.
+- **But the base it is a fraction OF is wrong.** `physical_memory_bytes()` reads
+  24.0 GiB, so the ceiling is 8.0 GiB. Measured on this machine mid-session:
+  free 0.01 GiB, inactive 5.56 GiB, **available 5.60 GiB**, swap used 12.93 GB
+  of 14.34 GB, and the compressor holding 48.2 GiB in 9.48 GiB. **The ceiling
+  currently admits a job 1.4x larger than the machine can hold.** See SF5.
+
+## Standing questions I now ask, in the order they are cheapest
+
+1. **Which resource binds, at which size?** Not the asymptotic, and not the
+   resource that bound last time. Say the size and say the resource.
+2. **What does this fast route's answer vary with?** Adam's C14 question,
+   applied to a route rather than a check. A route with no argument for the
+   ensemble measure can only ever produce one ensemble.
+3. **Is the guard's granularity finer than the call it guards?** `budget.hard_cap`
+   is exact on a Python loop and overshoots by the length of one BLAS/LAPACK
+   call otherwise — measured 5 s budget, `dgeev` at N=4096, **fired at 26.5 s**.
+   The Archivist measured 17x on a 6000x6000 GEMM. Same phenomenon.
+4. **Does the fast route give up precision, or gain it?** Ask rather than assume.
+   Here it gained, and I nearly wrote the opposite from habit.
+
+## Reusable numbers for this machine (Apple M2, 24 GiB, numpy 2.5.2)
+
+| operation | N=4096 (n=12) | N=16384 (n=14) |
+|---|---|---|
+| `A @ A` (dgemm, float64) | 0.68 s | 44 s (`~190 GFLOP/s`, flat) |
+| `np.linalg.eigvals` (dgeev) | 26.9 / 35.4 s | ~1700–2200 s (extrapolated `64x`) |
+| `np.linalg.eigvalsh` on the reversible gauge | 0.76 / 2.69 s | not run |
+| `eigsh(k=8)` matrix-free on the reversible gauge | 0.15 / 0.24 s | 17.6 s (both sectors) |
+| 12 depths x (n+1) representative rows | 0.22 s | 3.2 s |
+
+**`N -> 4N` per size step, so anything cubic is 64x per size step, not 8x.** I
+got this wrong once in this session and predicted 6.75 s for a 44 s matmul.

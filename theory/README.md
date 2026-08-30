@@ -12,10 +12,10 @@ picking a folder silently.
 
 | File | Covers | Status |
 |---|---|---|
-| `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written; §1 now fixes the eigenvalue indexing for all of `theory/` (T13) |
-| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open; §2.3 rebuilt (T14) — one mirror-square lemma, derived parity, A1''⇒A6 |
+| `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written; §1 fixes the eigenvalue indexing for all of `theory/` (T13) and now settles **indexing vs multiplicity** (T15); §3.4 carries `cor:sloperatio` |
+| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open; §2.3 rebuilt (T14); §2.2 **retracted and replaced** by `prop:sectorsim`/`prop:mixedparity`, §2.10 gains `lem:lumpreadout` (T15) |
 | `numerics.tex` | how to evaluate those forms without the floating point lying to you | written (T8); extended (T11) with the docstring-sweep promotions |
-| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs, where each assumption enters, and the scheme for each notion | written (T9/T9a, T10); `C/A` replaced by a computable bound and that bound then corrected — it was not an upper bound for `r >= 2` (finding 11) |
+| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs, where each assumption enters, and the scheme for each notion | written (T9/T9a, T10); `C/A` bound corrected (finding 11); `rem:exactdegen` re-measured and given a range, `rem:trichotomy` added — all three top-of-spectrum arms are now live across two families (T15) |
 | `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | written (A2a) |
 | `mele_strong_summary.md` | finding aid for Mele et al. — third-party, summary only, never copied | written (A2a) |
 | `eight_notions_plan_summary.md` | finding aid for the upstream eight-notions plan; most of its content is already imported above | written (A2a); **source is not in `sources/` and is volatile — see its Handling section** |
@@ -27,6 +27,12 @@ points at a specific result. Nobody should have to read a 100-page paper mostly
 about other things to work here.
 
 ## Two conventions that are fixed here and nowhere else
+
+*(A third thing is settled in `convergence_notions.tex` §1 and is not a
+convention: an **index cannot carry a multiplicity**. Both the textbook and our
+indexing list repeats separately; neither makes a multiplicity visible, and
+three of this project's errors were multiplicity claims dressed as index claims.
+Report spectra as (value, multiplicity) pairs.)*
 
 Both are cross-document, so neither can live in the document that happens to use
 it most. Changing either is a sweep, not an edit.

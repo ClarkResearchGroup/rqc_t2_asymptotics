@@ -42,13 +42,23 @@ EXEMPTIONS, written down rather than skipped (`PATTERN.md` rule 17).
     every step): it compares whole kernels entrywise, so there is no reference
     row to deviate from and no tail being read.*  This is the exemption
     section 0.8 rule 5 uses as its worked example.
-  * *The 120 s cap is imported from `families/perfect_matching/cap.py`, another
-    family's folder, because `shared/budget.py` does not exist yet and that
-    module is marked in its own docstring for promotion there.*  An import is
-    the lesser evil: copying it would be duplicated infrastructure, which
-    `CONVENTIONS.md` section 9 forbids outright, and going without means
-    reporting cap compliance from arithmetic, which is the failure the PM
-    Implementer recorded.  Delete the fallback when `shared.budget` lands.
+  * No exemption is needed for the 120 s cap any more.  This file was written
+    against `families/perfect_matching/cap.py` with a written exemption, because
+    the only working in-process cap lived in another family's folder;
+    `shared/budget.py` landed mid-run and the exemption is deleted rather than
+    left as residue.
+
+THE CAP FIRED HERE, IN PRODUCTION, ON THE FIRST FULL RUN -- recorded rather than
+quietly fixed, because `PATTERN.md` rule 15 says a guard never seen to fire has
+not been shown to be a guard, and this one has now been seen.  `stage_predict`
+covered the Phase 0 gate plan and **not** `stage_teeth`, which ran the oracle at
+`n = 6`: `q^(4n) = 134 MB` per label against `0.5 MB` at `n = 4`, times 64
+labels, times three depths, times two sectors.  So the prediction was not wrong
+about what it modelled -- it did not model the stage that blew the cap, which is
+the more common shape and the one arithmetic alone does not catch.  Fixed two
+ways: the prediction now covers every stage, and Phase 0b's oracle comparison
+runs at `n = 4` where the oracle is affordable, with `n = 6, 8` kept as a
+corruption-margin scaling record against the already-gated production route.
 """
 
 import json
@@ -67,10 +77,7 @@ from shared import kernels as K                                    # noqa: E402
 from shared import notions as N                                    # noqa: E402
 from families.graphs.path import ensemble                          # noqa: E402
 
-try:                                                               # noqa: E402
-    from shared import budget as cap                     # the promoted home
-except ImportError:                                       # see EXEMPTIONS above
-    from families.perfect_matching import cap             # noqa: E402
+from shared import budget as cap                                   # noqa: E402
 
 sys.path.insert(0, os.path.join(_ROOT, 'tests'))
 import test_independent_kernel as oracle                           # noqa: E402
@@ -203,14 +210,35 @@ def stage_predict():
         rows.append(dict(n=n, q=q, depths=list(depths),
                          oracle_state_mb=round(state_mb, 3),
                          oracle_twirls=work))
-    # measured on this machine, this interpreter: ~9e-6 s per twirl at n=4 q=2,
-    # scaling like q^(4n).  Sectors are run in the SAME process here because
-    # the whole plan is milliseconds; that is the opposite of the PM n=6 case
-    # (two sectors 170 s together, 88.6 s and 116.3 s apart) and it is a
-    # statement about size, not a repudiation of the split-by-sector rule.
-    est = sum(r['oracle_twirls']*9e-6*(r['q']**(4*r['n']))/(2**16)*2
-              for r in rows)
+    # THE ORACLE'S COST IS THE ONLY ONE THAT MATTERS, and it is
+    # `2^n` labels x depth x |mixture| twirls, each on a `q^(4n)` operator.
+    # Calibrated at ~1.4e-7 s per twirl per MB of state on this interpreter.
+    #
+    # **This function must cover every stage that calls the oracle, not just
+    # `PLAN`.**  The first version covered `stage_gate` only, predicted 1.0 s,
+    # and `stage_teeth` then ran the oracle at `n = 6` and hit the 120 s cap --
+    # the prediction was not wrong about what it modelled, it did not model the
+    # expensive stage.  `oracle_calls` below is the fix and it is derived from
+    # the stages rather than restated, so adding a stage that skips it is
+    # visible.  Sectors are run in the same process because the whole plan is
+    # now milliseconds; that is a statement about size, not a repudiation of
+    # PATTERN's split-by-sector rule, which applies when a sector is minutes.
+    for n, q, depths in _oracle_calls():
+        rows.append(dict(n=n, q=q, depths=list(depths), stage='beyond PLAN',
+                         oracle_state_mb=round(q**(4*n)*8/1e6, 3),
+                         oracle_twirls=(1 << n)*sum(depths)*(n - 1)))
+    est = sum(r['oracle_twirls']*r['oracle_state_mb']*1.4e-7 for r in rows)
     return rows, est
+
+
+def _oracle_calls():
+    """ Every `(n, q, depths)` an oracle is built at OUTSIDE `PLAN`.
+
+    Kept next to the stages that make the calls so the cost model cannot go
+    stale silently -- which is exactly how it went stale the first time.
+    """
+    return [(4, 2, (2, 4, 6)),                # stage_teeth, truth='oracle'
+            (4, 2, (1, 2, 3, 4, 6, 8))]       # stage_notions
 
 
 def stage_gate(verbose=True):
@@ -307,29 +335,40 @@ def stage_teeth(verbose=True):
     the blindness the gate exists to compensate for, on THIS family.
     """
     out = []
-    n, q = 6, 2
-    for sector in K.SECTORS:
-        for T in (2, 4, 6):
-            truth = oracle_kernel(n, q, sector, depth=T)
-
-            wrong_rule = production_kernel(n, q, sector, depth=T,
-                                           gatesets=brickwork_layers(n))
-            transposed = production_kernel(n, q, sector, depth=T,
-                                           transpose=True)
-            for name, bad in (('wrong_layer_rule', wrong_rule),
-                              ('transposed_applier', transposed)):
-                d = float(np.abs(bad - truth).max())
-                dd = float(np.abs(np.diag(bad) - np.diag(truth)).max())
-                rec = dict(n=n, q=q, sector=sector, T=T, corruption=name,
-                           full=d, diagonal=dd, tol=tol(n),
-                           caught_on_full=d > tol(n),
-                           caught_on_diagonal=dd > tol(n))
-                out.append(rec)
-                if verbose:
-                    print(f'  n={n} q={q} {sector:>5} T={T} {name:>18}: '
-                          f'full {d:.2e} {"CAUGHT" if rec["caught_on_full"] else "MISSED"}'
-                          f'   diagonal {dd:.2e} '
-                          f'{"CAUGHT" if rec["caught_on_diagonal"] else "MISSED"}')
+    q = 4 - 2                                   # q = 2
+    # `n = 4` is the real Phase 0b: the corrupted route is compared against the
+    # INDEPENDENT construction, which is what makes this the same comparison
+    # Phase 0 ran.  `n = 6, 8` are compared against the already-gated
+    # production route instead, and are labelled `truth='production'`: the
+    # oracle holds `q^(4n)` per label -- 0.5 MB at n=4, 134 MB at n=6 -- and it
+    # is what fired the cap on the first run of this file.  They are kept
+    # because how the margin SCALES is the interesting half, and a margin
+    # measured at one `n` is not a margin.
+    for n, truth_kind in ((4, 'oracle'), (6, 'production'), (8, 'production')):
+        for sector in K.SECTORS:
+            for T in (2, 4, 6):
+                truth = (oracle_kernel(n, q, sector, depth=T)
+                         if truth_kind == 'oracle'
+                         else production_kernel(n, q, sector, depth=T))
+                wrong_rule = production_kernel(n, q, sector, depth=T,
+                                               gatesets=brickwork_layers(n))
+                transposed = production_kernel(n, q, sector, depth=T,
+                                               transpose=True)
+                for name, bad in (('wrong_layer_rule', wrong_rule),
+                                  ('transposed_applier', transposed)):
+                    d = float(np.abs(bad - truth).max())
+                    dd = float(np.abs(np.diag(bad) - np.diag(truth)).max())
+                    rec = dict(n=n, q=q, sector=sector, T=T, corruption=name,
+                               truth=truth_kind, full=d, diagonal=dd,
+                               tol=tol(n), caught_on_full=d > tol(n),
+                               caught_on_diagonal=dd > tol(n))
+                    out.append(rec)
+                    if verbose:
+                        print(f'  n={n} q={q} {sector:>5} T={T} '
+                              f'{name:>18} vs {truth_kind:>10}: full {d:.2e} '
+                              f'{"CAUGHT" if rec["caught_on_full"] else "MISSED"}'
+                              f'   diagonal {dd:.2e} '
+                              f'{"CAUGHT" if rec["caught_on_diagonal"] else "MISSED"}')
 
     # A third tooth, for the OTHER gate in this file: the `T -> infinity gives
     # Haar` check of `stage_oracles`.  The corruption is the auditor's C1

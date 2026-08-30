@@ -410,8 +410,25 @@ def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
                                   value=fp, route='h K - h'))
         blocks_by_T = {s: RW.propagate(layers[s], rows, depths)
                        for s in K_.SECTORS}
-        full = {s: dense.kernel_at_depths(n, q, s, E.layers(n), depths)
+        # The full-route side is `matrix_power` of the SAME layer, not a
+        # re-application of the gate mixture.  What this stage gates is the ROW
+        # REDUCTION; the layer itself is gated by `phase0.recursion_gate` and
+        # the powering by the n=6 check just below.  Re-enumerating the
+        # mixture here costs 12 x 16 s at n=10 and would push the stage over
+        # the cap while testing something already tested.
+        full = {s: {T: np.linalg.matrix_power(layers[s], T) for T in depths}
                 for s in K_.SECTORS}
+        if n == 6:
+            ref = {s: dense.kernel_at_depths(n, q, s, E.layers(n), depths)
+                   for s in K_.SECTORS}
+            dp = max(float(np.abs(full[s][T] - ref[s][T]).max())
+                     for s in K_.SECTORS for T in depths)
+            print(f'         (powering the layer == applying the mixture T '
+                  f'times, to {dp:.2e} at n=6)')
+            out.append(_reach_row(n=n, notion='matrix_power_vs_apply_layer',
+                                  value=dp, route='dense_2n_recursive^T vs '
+                                  'dense_2n'))
+            assert dp < 1e-12
         gaps = {s: NO.subdominant_modulus(layers[s]) for s in K_.SECTORS}
         for T in depths:
             a = RW.notions_from_rows({s: blocks_by_T[s][T] for s in layers},

@@ -31,42 +31,42 @@ comparable; the depths in the per-cell files are not.
 
 \begin{center}
 \small
-\begin{tabular}{lllllll}
+\begin{tabular}{llllllll}
 \toprule
-& \multicolumn{2}{l}{\textbf{normalised gap}} & \textbf{anticoncentration}
+& \multicolumn{2}{l}{\textbf{normalised gap}} & $\widetilde\Lambda$ & \textbf{anticoncentration}
 & \textbf{relative} & \multicolumn{2}{l}{\textbf{measurable and additive}} \\
 \textbf{ensemble} & $\frac{(1-\lambda)n}{\text{gates/layer}}$
-& $\frac{-\ln\lambda\,\cdot n}{\text{gates/layer}}$ & \emph{$=$ relative weak}
+& $\frac{-\ln\lambda\,\cdot n}{\text{gates/layer}}$ & $\lambda^{n/g}$ & \emph{$=$ relative weak}
 & \textbf{strong} & weak & strong \\
 \midrule
 perfect matching
-  & $1.200$ & $\mathbf{1.833}$
+  & $1.200$ & $\mathbf{1.833}$ & $\tfrac{4}{25}=0.160$
   & $0.546\,\ln(2.159\,n/\varepsilon)$
   & $0.756\,n - 0.546\ln n + 0.546\ln\tfrac1\varepsilon + 1.46$
   & $0.546\,\ln(0.586\sqrt n/\varepsilon)$
   & $0.546\,\ln(\fitted{2.446}\,n^{2.449}/\varepsilon)$ \\[3pt]
 \texttt{graphs/complete}
-  & $1.200$ & $1.200$
+  & $1.200$ & $1.200$ & $e^{-6/5}=0.301$
   & $0.833\,\ln(0.75\,n/\varepsilon)$
   & \na & \na & \na \\[3pt]
 \texttt{graphs/star}
-  & $0.750$ & $0.750$
+  & $0.750$ & $0.750$ & $e^{-3/4}=0.472$
   & $1.333\,\ln(\,?\,/\varepsilon)$ \emph{\footnotesize amplitude not computed}
   & \na & \na & \na \\[3pt]
 \texttt{graphs/cycle}
-  & $0.400$ & $0.400$
+  & $0.400$ & $0.400$ & $e^{-2/5}=0.670$
   & $2.500\,\ln(\fitted{0.045}\,n^2/\varepsilon)$
   & \na & \na & \na \\[3pt]
 \texttt{graphs/path}
-  & $0.200$ & $0.200$
+  & $0.200$ & $0.200$ & $e^{-1/5}=0.819$
   & $5.000\,\ln(4.3/\varepsilon)$ \emph{\footnotesize $n\le10$}
   & \na & \na & \na \\[3pt]
 \texttt{brickwork/open}
-  & $0.360$ & $\mathbf{0.446}$
+  & $0.360$ & $\mathbf{0.446}$ & $\tfrac{16}{25}=0.640$
   & \emph{rate} $2.241$; \textbf{no $A\lambda^T$ form}
   & \na & \na & \na \\[3pt]
 \texttt{brickwork/periodic}
-  & $0.590$ & $\mathbf{0.893}$
+  & $0.590$ & $\mathbf{0.893}$ & $\tfrac{256}{625}=0.410$
   & \emph{rate} $1.120$; \textbf{no $A\lambda^T$ form}
   & \na & \na & \na \\
 \bottomrule
@@ -98,6 +98,34 @@ has spent the day cataloguing --- a statement that does not name its object.}
 coefficient} --- $(1-\lambda)\,n/(\text{gates per layer})$ is gap per gate times
 $n$, i.e.\ gap per unit of gates-per-site.  One invariant, and the right one:
 it is what makes the seven architectures comparable at all.
+
+\medskip
+\noindent
+\textbf{$\widetilde\Lambda = \lambda^{n/g}$ is the multiplicative form of the same
+invariant} ($g$ gates per unit of depth), and it is the one to report.  It is
+$\exp$ of minus the log column, so it carries the same content --- but it
+\textbf{separates the seven into two classes on sight}:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{exact rationals} --- gap $\Theta(1)$ per gate-per-site
+  & \textbf{exponentials} --- gap $\Theta(1/n)$ per unit \\
+\midrule
+perfect matching $\tfrac{4}{25}$, brickwork/open $\tfrac{16}{25}$,
+  & complete $e^{-6/5}$, star $e^{-3/4}$, \\
+brickwork/periodic $\tfrac{256}{625}$
+  & cycle $e^{-2/5}$, path $e^{-1/5}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The rationals are powers of $\tfrac{2}{q^2+1}$ and $\tfrac{2q}{q^2+1}$; at $q=2$,
+$\text{brickwork/open} / \text{perfect matching} = q^2$ exactly.  The exponentials
+are $e^{-n(1-\lambda)}$, the four families whose gap closes.  \emph{This is the
+column to quote: it is invariant, it is exact where exactness is available, and
+the split it shows is structural rather than a choice of units.}
 
 \medskip
 \noindent

@@ -2363,3 +2363,140 @@ little.
 - The `O(1/ln n)` vs `O(1/n)` question, which is the whole blocker and is an
   analytic question, not a numerical one.
 - q >= 4 carries the closed form only, as before.
+
+### T21 (2026-08-30) — Fable's §3 conjugacy: two thirds right, one sign wrong, target ill-posed
+
+Brief: test the conjugacy first (cheap, everything depends on it), then go for
+`20.0876` and `15.9` with no free parameters. Conclusions in
+`theory/approximations.tex` §`sec:twoframes`; code `_agents/theorist/t21/`.
+
+### The tension the manager asked me to resolve first, resolved
+
+"We have the full law of W to ten digits" and "the law of W is not new data,
+it is the repelling-frame coordinate" **are the same statement**, and it is the
+same `W`. Checked, not assumed: Fable's `f(s) = lam_inf s + (1-lam_inf)s^2` is
+character-for-character our `f(z) = (2z + (q^2-1)z^2)/(q^2+1)` (sympy), and its
+`varphi(u) = lim f^oT(1 - u M^-T)` agrees with our
+`phi(s) = lim f^ok(exp(-s/m^k))` to **1e-20** at `u = 1e-3 .. 1e8`, both q. The
+two seeds are two approximants of the same Poincare function. Its per-edge rule
+`(3/5,1/5,1/5)` is consistent with our `gate_weights(2) = (0.9, 0.1)`: Fable's
+row-1 form `2cx(1-x)+r` needs `r = (q-1)^2/(2(q^2+1))`, and our
+`r = (1-2c)/2` is that expression identically.
+
+**Both spellings of the underflow trap were guarded.** `varphi` has exactly the
+shape that bit me in T20b — `f(1) = 1` is a fixed point and the seed rounds to
+1 — so I asserted `E[W] = 1` on Fable's form as well as ours before comparing
+anything. Both return 1.0.
+
+### The conjugacy is real, and the identity offered as its evidence is vacuous
+
+All three quadratics conjugate to `w -> w^2 + c^2` with `c = q/(q^2+1)`, which
+is `shared/kernels.py::gate_coefficient`. Verified symbolically, all three rows,
+residual identically 0, and `s=1 |-> w_+ = m/2`.
+
+**But `lam_inf * Lambda_+ = 4c^2` is Vieta.** For `w^2+k` the fixed points
+multiply to `k` and the multipliers are `2w_pm`, so `lam*m = 4k` for *every*
+quadratic. It is satisfied by the whole one-parameter family and has not checked
+which member you are holding — the manager's warning, landing exactly on the
+piece of evidence the document leads with. The content is that the *same* `k`
+serves all three constructions, and that is `lem:pgfconjugacy`, already ours.
+
+Same shape for `tau = beta`: `tau = ln(1/p_1)/ln m` equals `alpha` *because*
+`p_1 = lam_inf`, which is `lem:pgfconjugacy`'s marginality and is the hypothesis
+of `prop:resonance`. So it restates the resonance rather than corroborating it.
+I measured it anyway in the one form that is not circular — the log-log slope of
+`phi` at large `s`, exponent read off rather than assumed: `alpha` to 1.3e-11
+(q=2), 1.9e-7 (q=3), the q=3 residual being the 1.78e-6 oscillation at the right
+size.
+
+### What the document was right about, and it is now a proved lemma
+
+`h := chi o phi` satisfies `h(ms) = lam h(s)` **exactly** — one line from the
+two functional equations — so `h(s)s^alpha` is exactly 1-periodic; matching
+`s -> 0` identifies it with `C_chi` and matching `s -> infty` gives
+`phi(s) ~ s^-alpha C_chi(log_m s)`. That **proves** T20b's ten-digit
+`C_kappa`-vs-`phi`-tail agreement, which I had only measured, and it says why
+two objects with no reason to agree do.
+
+Verified two ways beyond the mean, because a mean-only check is satisfied by
+every pair with that mean:
+
+- **phase-locked**, ten phases per period, half-period shift as discriminator:
+  aligned 1.2e-13, shifted 1.78e-6, oscillation 1.78e-6 (q=3). 1.5e7 of dynamic
+  range. q=2 is weaker (4.0e-12 vs 9.5e-11, ~23x) because the oscillation there
+  is nearly at the floor.
+- **exact, not asymptotic**: `h(s)s^alpha` agrees at `s, ms, m^2s, m^3s` to
+  5e-16 at `s = 0.05, 0.5, 2, 7, 40` — moderate `s`, where neither asymptotic
+  is in force.
+
+### Where it is wrong, and both errors are in the same bullet
+
+1. **The sign on `W`.** Fable: the time shift `Delta = log_m W` multiplies the
+   Koenigs displacement by `lam_inf^{-Delta} = W^{+beta}`. It is
+   `lam_inf^{+Delta} = W^{-alpha}`: being *ahead* on an orbit along which
+   `Lambda` *decreases* multiplies by `lam_inf^{+Delta}`. Cross-checked by the
+   effective-initial-condition route (`delta_0 ~ W/N` not `1/N`). The sign is
+   the whole of `prop:resonance`: `E[W^-alpha] = infty` gives an amplitude
+   linear in depth, `E[W^+alpha] < infty` gives a constant. **And the document
+   contradicts itself here** — its own §2(c) states `E[W^-beta] = infinity`.
+2. **"the moments the l^1 readout needs are finite".** `lem:readoutscale`: every
+   saturating readout needs the same divergent `E[W^-alpha]`; the readout enters
+   only through `ln L`, i.e. the origin. The chi^2 diagonal and the kappa
+   amplitude *are* different objects, but not for the reason offered. Right
+   conclusion, wrong reason, and the wrong reason is the load-bearing one.
+
+Also corrected: "the C_kappa oscillation and W's log-periodic tail modulation
+are the same 1-periodic function seen from two frames". Same period, same
+Fourier support, **different function**: residue matching gives
+`pi_k = Gamma(alpha+1+2 pi i k/ln m) Q_k`, and at q=3 that amplifies by 1.5e4 —
+W's left tail wobbles 1.4% peak-to-peak where `phi`'s modulation is 9e-7. So
+`sec:koenigsboundary`'s "write the row as a pure power, oscillation <= 1e-10"
+is a statement about `Pi` and does **not** transfer to anything governed by `Q`.
+Measured `|pi_2/pi_0| = 1e-14`, i.e. at the floor, so the k=1 factor is the
+whole correction.
+
+### The falsifiable target: refused, with the reason and the numbers
+
+`kappa := A/A_fluid = (a tau + b)^2` (`prop:resonance`). It is a function of
+depth. Over `n >= 256` — where a constant fit returns 20.145 and so reproduces
+the family's 20.0876 — the derived amplitude ranges 17.0 .. 86.7. And
+`kappa_exact(n)` diverges like `e^{1.15n}` (`rem:epsfirstdiverges`). **So no
+parameter-free functional of `phi` can equal 20.0876, and one that did would be
+evidence of a fresh constant.** I did not produce a formula.
+
+Ran the specific candidate anyway, because a number refutes better than an
+argument. `E[W^2alpha] = 2.7384439 / 2.4623949` at q=2/3 against 20.0876 / 15.9;
+times the width `sqrt(2 pi (q^2-1))`, 11.889 / 17.458. The bare moment falls
+with q as kappa does but by 11% against kappa's 26%; the width-normalised one
+rises, wrong direction outright.
+
+**The well-posed half of the target was already met and I should say so plainly
+rather than only refusing**: `a = C_chi ln m / Gamma(alpha)` with
+`C_chi = lim s^alpha phi(s)/Gamma(alpha+1)` *is* an explicit functional of
+`phi`, no free parameters, two q, ten digits. The open item is `b`'s finite-n
+approach, exactly as at the end of T20b. The obstruction has not moved.
+
+### Traps, with what caught them
+
+- **My first Mellin continuation returned `E[W^2] = -1.8e31`.** Putting the
+  `[0,1]` piece under `mp.quad` on the subtracted integrand `phi(u) - sum
+  mu_j(-u)^j/j!` loses every digit at 30 dps near `u = 1e-8`, where the true
+  remainder is 1e-32 and the terms are O(1). Caught by the gate that the
+  continuation must reproduce the exact integer-moment recursion when evaluated
+  a hair off an integer. The fix is to do that piece analytically: the whole
+  alternating sum `sum_j (-1)^j mu_j/(j!(z+j))`, no quadrature at all.
+  *A continuation is worth exactly the gate you put on it*, and the gate that
+  worked was the one comparing against an object built a different way.
+- I nearly reported the mean-only `C` agreement as confirmation of
+  `lem:twoframes`. It is not: it fixes one Fourier coefficient of a function.
+  The phase-locked version is the check with teeth, and the half-period shift is
+  what makes it a check at all.
+
+### Not done
+
+- `Q`, W's left-tail modulation, is **predicted** at 1.4% peak-to-peak (q=3)
+  via `eq:gammafactor` and is **not measured**. That is a genuine open
+  prediction and the cheapest remaining falsification of `lem:twoframes`.
+- Fable's §1 and §2 (mixed-sector Prop A', the chi^2/relative_strong route) are
+  the family agent's; I checked only §2(c) and §3 and only where they touch
+  `theory/`.

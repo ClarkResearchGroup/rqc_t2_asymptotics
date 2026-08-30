@@ -893,6 +893,308 @@ $\kappa_{\rm exact}(n)$ passes through $20.1$ near $n=17$ is a crossing of a
 divergent sequence, not a derivation of the constant.
 \end{remark}
 
+\subsection{Two frames of one map: what the law of $W$ adds, and what it does
+not}
+\label{sec:twoframes}
+
+%% T21.  Written against _agents/fable/strong-notes-2026-08-30.md sec.3, which
+%% proposes that the law of W is "the repelling-frame coordinate of the same
+%% holomorphic object" and asks for kappa as a functional of it.  Two of its
+%% three components are right and one is now PROVED here (lem:twoframes); the
+%% sign on W is wrong and that sign is the whole of prop:resonance.  Mechanism
+%% is family-independent; PCG constants are marked as such, as elsewhere in
+%% this section.
+
+Lemma~\ref{lem:pgfconjugacy} says the mean map and the offspring generating
+function are one quadratic in two coordinates. This subsection says what that
+buys and what it does not. It buys an \emph{exact} relation between the
+attracting-frame object ($\Lambda$, hence $\gamma$, $C_\kappa$) and the
+repelling-frame object ($\varphi(s)=\mathbb E[e^{-sW}]$, hence the whole law of
+$W$): Lemma~\ref{lem:twoframes}. It does not buy a constant amplitude, and the
+reason is a sign (Rem.~\ref{rem:signofW}).
+
+\begin{remark}[the normal form, and why $\lambda_\infty m=4c^2$ checks nothing]
+\label{rem:normalform}
+\textbf{[VERIFIED symbolically here]} Every quadratic is affinely conjugate to
+$w\mapsto w^2+k$ for a unique $k$, and two quadratics are conjugate iff their
+$k$ agree. In that form the fixed points are
+$w_\pm=\tfrac12\big(1\pm\sqrt{1-4k}\big)$ with multipliers $2w_\pm$, so
+\[
+\lambda_\infty\,m\;=\;(2w_-)(2w_+)\;=\;4w_-w_+\;=\;4k
+\]
+by Vieta, \textbf{for every quadratic whatsoever}. So an identity of the shape
+``$\lambda_\infty\Lambda_+=4c^2$'' is a property of the normal form and
+\emph{carries no information about which quadratic one is holding}: it is
+satisfied by the whole one-parameter family and therefore has not checked which
+member was used. The informative statement is the one that fixes $k$ across two
+different constructions, and that statement is
+Lemma~\ref{lem:pgfconjugacy}.
+
+For \texttt{perfect\_matching} the three quadratics in play all have $k=c^2$
+with $c=q/(q^2+1)$, \emph{the same-sign gate coefficient}
+(\texttt{shared/kernels.py::gate\_coefficient}, and $(p,r)=\big(\tfrac{1+2c}2,
+\tfrac{1-2c}2\big)=(0.9,0.1)$ at $q=2$):
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+object & map & conjugacy to $w\mapsto w^2+c^2$\\
+\midrule
+same-sign mean map & $F(v)=(v^2+q^2)/(q^2+1)$ & $w=v/(q^2+1)$\\
+mixed support mean map & $x'=(2x-x^2)q^2/(q^2+1)$ & $w=q^2(1-x)/(q^2+1)$\\
+offspring p.g.f. & $f(s)=\lambda_\infty s+(1-\lambda_\infty)s^2$
+  & $w=(1-\lambda_\infty)s+\lambda_\infty/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+each an identity in the variable, checked in \texttt{sympy}; and
+$s=1\mapsto w=q^2/(q^2+1)=m/2=w_+$, so the p.g.f.'s repelling fixed point maps
+to the repelling fixed point, as it must. \textbf{The third row is
+Lem.~\ref{lem:pgfconjugacy} restated invariantly and is not independent
+evidence for it.}
+\end{remark}
+
+\begin{lemma}[the two frames, and the exact connection between them]
+\label{lem:twoframes}
+\textbf{[DERIVED here, unconditional given the hypotheses of
+Lem.~\ref{lem:koenigsboundary}]} Let $f$ be an offspring generating function
+with $f(0)=p_0=0$, attracting fixed point $0$ of multiplier
+$\lambda=f'(0)=p_1$, repelling fixed point $1$ of multiplier $m=f'(1)>1$, and
+let $\alpha=\ln(1/\lambda)/\ln m$. Let
+\begin{itemize}\itemsep1pt
+\item $\chi$ be the Koenigs linearizer at the \emph{attracting} fixed point:
+      $\chi(f(z))=\lambda\chi(z)$, $\chi(z)=z+O(z^2)$;
+\item $\varphi$ be the Poincar\'e function at the \emph{repelling} fixed point:
+      $\varphi(0)=1$, $\varphi(ms)=f(\varphi(s))$, $\varphi'(0)=-1$ --- for the
+      supercritical branching process with p.g.f.\ $f$ this is
+      $\varphi(s)=\mathbb E[e^{-sW}]$, $W$ the martingale limit.
+\end{itemize}
+Then, writing $h:=\chi\circ\varphi$ on $s>0$:
+\begin{enumerate}\itemsep1pt
+\item[(i)] $h(ms)=\lambda\,h(s)$ \textbf{exactly}, at every $s$; hence
+  $\Pi(x):=h(m^{x})m^{\alpha x}$ is \emph{exactly} $1$-periodic.
+\item[(ii)] $\Pi=C_\chi$, the blow-up amplitude of
+  Lem.~\ref{lem:koenigsboundary} applied to $f$ at its repelling fixed point
+  ($\chi(1-\delta)=C_\chi(\log_m\delta)\,\delta^{-\alpha}(1+O(\delta))$),
+  \textbf{with the same phase}.
+\item[(iii)] $\varphi(s)=s^{-\alpha}\,\Pi(\log_m s)\,\big(1+O(s^{-\alpha})\big)$
+  as $s\to\infty$.
+\item[(iv)] $\varphi(s)=\chi^{-1}\!\big(s^{-\alpha}\Pi(\log_m s)\big)$ on
+  $s>0$: the law of $W$ is determined by $\chi$ together with $\chi$'s own
+  boundary data, and introduces \textbf{no constant that is not already a
+  constant of $\chi$}.
+\end{enumerate}
+\end{lemma}
+
+\emph{Proof.} (i) $h(ms)=\chi(\varphi(ms))=\chi(f(\varphi(s)))
+=\lambda\chi(\varphi(s))=\lambda h(s)$; the two functional equations are exact,
+so this is exact, and $m^{-\alpha}=\lambda$ makes $h(s)s^{\alpha}$ invariant.
+(ii) As $s\to0$, $\delta:=1-\varphi(s)=s+O(s^2)$ since $\mathbb E[W]=1$, so
+$h(s)s^{\alpha}=C_\chi(\log_m\delta)(\delta/s)^{-\alpha}(1+O(\delta))
+=C_\chi(\log_m s)+O(s)$. Two $1$-periodic functions of $\log_m s$ that differ by
+$O(s)$ along a full period as $s\to0$ are equal. (iii) As $s\to\infty$,
+$\varphi(s)\to0$ and $\chi(z)=z+O(z^2)$, so $h(s)=\varphi(s)(1+O(\varphi(s)))$;
+invert. (iv) is (i) plus the definition. \hfill$\square$
+
+\paragraph{Why this is the statement worth having.} It is the precise form of
+``the attracting$\leftrightarrow$repelling connection of one holomorphic
+object''. Two \emph{imprecise} forms should be resisted. $\varphi$ is
+\textbf{not} the analytic continuation of $\chi$ --- they are different
+functions, linearizing coordinates at two different fixed points, and (i) is
+what joins them. And ``the law of $W$ is not new data'' is true but nearly
+vacuous when said of the branching process, whose law \emph{is} $f$ by
+definition; the content is (iv), that the transfer runs through $\chi$
+explicitly and costs no new constant.
+
+\paragraph{[VERIFIED here] The connection, phase-locked.} A check that the two
+$1$-periodic functions have the same \emph{mean} is satisfied by every pair with
+that mean. So the check run is pointwise across a period, with a half-period
+shift as the discriminator: $\Pi$ evaluated in the repelling frame
+($\varphi(s)s^{\alpha}$ at $s\sim m^{30}$) against the attracting frame
+($\chi(1-\delta)\delta^{\alpha}$ through $\Lambda$ at $\delta\sim m^{-100}$),
+ten phases per period.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\texttt{perfect\_matching} & $q=2$ & $q=3$\\
+\midrule
+$\Pi$ (geometric mean) & $1.38378146816$ & $2.52166259194$\\
+oscillation of $\Pi$, peak-to-peak & $9.31\times10^{-11}$ & $1.78\times10^{-6}$\\
+max relative disagreement, aligned & $4.0\times10^{-12}$ & $1.2\times10^{-13}$\\
+same, after a half-period shift & $9.5\times10^{-11}$ & $1.78\times10^{-6}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+so at $q=3$ the test has $1.5\times10^{7}$ of dynamic range and the phase is
+resolved, not merely the mean. Separately, (i) is verified as an \emph{exact}
+statement rather than an asymptotic one: $h(s)s^{\alpha}$ agrees at
+$s,ms,m^2s,m^3s$ to $5\times10^{-16}$ at $s=0.05,0.5,2,7,40$ --- moderate $s$,
+where neither the $s\to0$ nor the $s\to\infty$ asymptotic is in force. This
+supersedes the mean-only ten-digit agreement recorded in
+\S\ref{sec:betaG}, of which it is the sharpened form.
+
+\begin{corollary}[the left-tail exponent of $W$ is $\alpha$, and this is not
+independent of the resonance]\label{cor:dubuc}
+By (iii) and a Mellin transfer, $\mathbb P(W\le w)=w^{\alpha}Q(\log_m w)(1+o(1))$
+with $Q$ $1$-periodic: Dubuc's exponent
+$\tau=\ln(1/p_1)/\ln m$ equals $\alpha=\ln(1/\lambda_\infty)/\ln m$
+\emph{because} $p_1=\lambda_\infty$, which is exactly
+Lem.~\ref{lem:pgfconjugacy}'s marginality and is the hypothesis of
+Prop.~\ref{prop:resonance}. \textbf{So ``$\tau=\alpha$'' is a restatement of the
+resonance, not corroboration of it}; it is worth measuring only in the form
+below, where the exponent is read off $\varphi$ rather than assumed.
+\textbf{[VERIFIED here, \texttt{perfect\_matching}]} the local slope
+$-\,\mathrm{d}\ln\varphi/\mathrm{d}\ln s$ over $s\in[10^{4},10^{17}]$ matches
+$\alpha$ to $1.3\times10^{-11}$ at $q=2$ and $1.9\times10^{-7}$ at $q=3$ --- the
+$q=3$ residual being the $1.78\times10^{-6}$ oscillation of $\Pi$, at the right
+size.
+\end{corollary}
+
+\begin{remark}[the two modulations are \emph{not} the same function, and the
+factor is explicit]\label{rem:gammafactor}
+\textbf{[DERIVED, unconditional]} It is tempting to read
+Lem.~\ref{lem:twoframes}(iii) plus Cor.~\ref{cor:dubuc} as saying that
+$C_\kappa$'s oscillation and $W$'s left-tail modulation are one $1$-periodic
+function seen twice. They are not. Matching residues of $\Gamma(z)\mathbb
+E[W^{-z}]$ at $z=\beta_k:=\alpha+2\pi ik/\ln m$ gives, for the Fourier
+coefficients of $\Pi$ and of $Q$,
+\begin{equation}\label{eq:gammafactor}
+\boxed{\;\pi_k=\Gamma\!\big(\alpha+1+2\pi i k/\ln m\big)\,Q_k\;}
+\end{equation}
+which is $\Gamma(\alpha+1)$ at $k=0$ --- the familiar normalisation --- and
+decays like $e^{-\pi^2|k|/\ln m}$ for $k\neq0$. \textbf{So the two modulations
+share a period and a Fourier support and nothing else.}
+\textbf{[VERIFIED here, \texttt{perfect\_matching}]}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $q=2$ & $q=3$\\
+\midrule
+$|\pi_1/\pi_0|$ (measured off $\varphi$) & $2.40\times10^{-11}$ & $4.45\times10^{-7}$\\
+$|\pi_2/\pi_0|$ & $8.3\times10^{-18}$ & $1.1\times10^{-14}$\\
+$\Gamma(\alpha+1)/|\Gamma(\alpha+1+2\pi i/\ln m)|$ & $1.73\times10^{6}$ & $1.52\times10^{4}$\\
+$|Q_1/Q_0|$, i.e.\ $W$'s left-tail modulation & $4.1\times10^{-5}$ & $6.7\times10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $q=3$ the left tail of $W$ wobbles by $1.4\%$ peak-to-peak where
+$\varphi$'s modulation is $9\times10^{-7}$: a factor of $1.5\times10^{4}$.
+\textbf{An amplitude read from the wrong frame therefore inherits an oscillation
+four orders of magnitude too small}, and \S\ref{sec:koenigsboundary}'s
+``$\le10^{-10}$ at $q=2$, write the row as a pure power'' is a statement about
+$C_\kappa$, i.e.\ about $\Pi$, and \emph{does not transfer} to any quantity
+governed by $Q$. This is a genuine second harmonic-free structure --- $|\pi_2|$
+is at the arithmetic floor --- so \eqref{eq:gammafactor} at $k=1$ is the whole
+correction.
+\end{remark}
+
+\begin{remark}[the sign of the exponent on $W$ is the whole content]
+\label{rem:signofW}
+\textbf{[DERIVED; this is the step Prop.~\ref{prop:resonance} rests on]} The
+per-trajectory factor is $W^{-\alpha}$, not $W^{+\alpha}$, and every conclusion
+of \S\ref{sec:koenigsresonance} and \S\ref{sec:readoutclock} turns on that sign.
+Two derivations, both one line, because the sign is easy to lose:
+\begin{itemize}\itemsep1pt
+\item \emph{Effective initial condition.} $h_t\approx Wm^t$, and the boundary
+  coordinate is $\delta_t\propto h_t/N$; so the realized orbit is the fluid
+  orbit started from $\delta_0\propto W/N$ rather than $\propto1/N$, and
+  $\Lambda=C_\kappa\delta^{-\alpha}$ gives
+  $\Lambda_{\rm real}=\Lambda_{\rm fluid}\cdot W^{-\alpha}$.
+\item \emph{Time shift.} The realized escape leads the mean path by
+  $\Delta=\log_m W$ layers. Being \emph{ahead} multiplies the Koenigs
+  displacement by $\lambda_\infty^{+\Delta}$ --- $\Lambda$ decreases along the
+  orbit, $\Lambda(F(v))=\lambda_\infty\Lambda(v)$ --- and
+  $\lambda_\infty^{+\log_m W}=W^{-\alpha}$. Taking the shift with the opposite
+  sign gives $W^{+\alpha}$ and is the available error.
+\end{itemize}
+\textbf{Why the sign decides everything.} $\mathbb E[W^{-\alpha}]=\infty$
+(logarithmically, Prop.~\ref{prop:resonance}) while $\mathbb E[W^{+\alpha}]$ is
+finite, as are all positive moments for bounded offspring. So the two signs are
+not two estimates of one number: one gives a divergence that must be cut off by
+the observation time and therefore an amplitude \emph{growing linearly in
+depth}, and the other gives a constant. \textbf{Any candidate amplitude built
+from a convergent positive moment of $W$ is therefore a candidate for a
+different, non-resonant row.}
+
+\textbf{And the readout does not change which moment.} It is natural to hope
+that the $\ell^1$/bulk-displacement readout, unlike the $\chi^2$ diagonal, needs
+only finite moments such as $\mathbb E[W^{2\alpha}]$. It does not:
+Lem.~\ref{lem:readoutscale} shows that \emph{every} saturating readout needs the
+same divergent $\mathbb E[W^{-\alpha}]$, and that the readout enters only
+through the saturation level $L$ inside $\ln L$ --- i.e.\ through the
+\emph{origin} of the linear function, never through its slope and never through
+which moment is required. The $\chi^2$ diagonal and the $\kappa$ amplitude
+\emph{are} different objects, but not for this reason.
+\end{remark}
+
+\begin{remark}[``express $\kappa$ as a functional of $\varphi$'': the target is
+ill-posed, and the well-posed part of it is already met]
+\label{rem:kappafunctional}
+\textbf{[VERIFIED here; the numbers are \texttt{perfect\_matching}'s]} Set out
+plainly, because it is the natural next request after Lem.~\ref{lem:twoframes}
+and it needs a firm answer.
+
+\emph{Ill-posed.} $\kappa$ is defined by $A^{\rm mixed}=\kappa
+N\Lambda^2/(q^2-1)$, i.e.\ $\kappa=A/A_{\rm fluid}$, and
+Prop.~\ref{prop:resonance} gives $A/A_{\rm fluid}=(a\tau+b)^2$. So $\kappa$
+is a function of depth, not a constant of the family: over the window
+$n\ge256$, on which a \emph{constant} fit to the exact depths returns $20.145$
+and so reproduces the family's $20.0876$, the derived amplitude ranges over
+$17.0\ldots86.7$ with geometric mean $42.7$; and
+$\kappa_{\rm exact}(n)$ diverges like $e^{1.15n}$
+(Rem.~\ref{rem:epsfirstdiverges}). \textbf{No functional of $\varphi$ with no
+free parameters can equal $20.0876$, because $20.0876$ is a property of a fit
+window and not of $\varphi$, of $f$, or of the family.} Reproducing it would be
+evidence of a fresh constant, not of a derivation.
+
+\emph{Refuted concretely.} The specific candidate --- a moment
+$\mathbb E[W^{2\alpha}]$ of the law of $W$, after the width normalisation
+$\sqrt{2\pi(q^2-1)}$ --- is computable and is wrong at both $q$ and wrong in the
+direction of its $q$-dependence:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & $q=2$ & $q=3$\\
+\midrule
+$\mathbb E[W^{\alpha}]$ & $1.2312264$ & $1.2569155$\\
+$\mathbb E[W^{2\alpha}]$ & $2.7384439$ & $2.4623949$\\
+$\mathbb E[W^{2\alpha}]\sqrt{2\pi(q^2-1)}$ & $11.889$ & $17.458$\\
+fitted $\kappa$ & $20.0876$ & $15.9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+None of the four rows can be rescued by a factor: the bare moment falls with
+$q$ as $\kappa$ does but by only $11\%$ against $\kappa$'s $26\%$, and the
+width-normalised one \emph{rises}, which is the wrong direction outright. The
+structural reason is that every positive moment of $W$ is an $O(1)$ number ---
+$\mathbb E[W^{s}]$ is bounded by the $s$-th moment of a bounded-offspring
+martingale limit --- so no such functional has the range to be an amplitude that
+is itself unbounded in depth. (Moments computed by Mellin continuation
+$\mathbb E[W^{s}]=M(-s)/\Gamma(-s)$,
+$M(z)=\sum_{j\ge0}(-1)^j\mu_j/(j!(z+j))+\int_1^\infty u^{z-1}\varphi$, gated
+three ways: against the exact integer-moment recursion
+$\mu_k(m^k-m)=(1-\lambda)\sum_{j=1}^{k-1}\binom kj\mu_j\mu_{k-j}$ off-integer to
+$6\times10^{-9}$, against the direct Laplace integral for negative moments to
+$12$ digits, and on the decay of $\mu_j/j!$.)
+
+\emph{The well-posed part, and it is already met.} The one constant of the
+amplitude that \emph{is} a constant of the family is the slope $a$, and it is
+already an explicit functional of $\varphi$ with no free parameters:
+\[
+a=\frac{C_\chi\ln m}{\Gamma(\alpha)},\qquad
+C_\chi=\frac{1}{\Gamma(\alpha+1)}\lim_{s\to\infty}s^{\alpha}\varphi(s)
+\quad\text{(the $k=0$ coefficient of $\Pi$)},
+\]
+agreeing with the attracting-frame value $C_\kappa(q^2-1)^{-\alpha-1}\ln
+m/\Gamma(\alpha)$ to ten digits at $q=2$ and to its own oscillation at $q=3$
+($0.6638553772$ and $0.9305300444$ against $0.6638553772$ and $0.9305310320$).
+The remaining constant is the \emph{origin} $b$, and \S\ref{sec:betaG} already
+expresses it as $\psi_0/\kappa_1+m_0/C$ with $m_0$ a functional of the law of
+$W$ --- so the programme ``the amplitude constants are functionals of
+$\varphi$'' is correct, is the programme of \S\ref{sec:koenigsresonance}--
+\S\ref{sec:betaG}, and its open item is unchanged: the finite-$n$ approach to
+$b$, not the law of $W$.
+\end{remark}
+
 \subsection{The readout sets the origin: why the $\ell^1$ rung is not a
 constant, and the clock that removes it}
 \label{sec:readoutclock}

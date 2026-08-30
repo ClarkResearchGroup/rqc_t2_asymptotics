@@ -66,6 +66,28 @@ brickwork defects.** That's a far more useful claim.*
 
 *Six of seven grid cells now have exact numerics.*
 
+*The session limit killed all nine agents at once around 08:10. Nothing was lost —
+the suite is **green at 201 passed** and every family's results are on disk — but
+they died mid-re-gate against a patched kernel layer, and **they left timing fields
+across four families showing regressions of up to 2.4x that never happened.** Eight
+agents were measuring at once. A quiet re-run reproduces the original time to
+within 2%. **The hazard was the timing:** a reader diffing those files would see a
+large regression immediately after a shared-layer patch — exactly where they'd
+believe it — and would read the patch as causing a regression it actually
+**reverses** (2.2-2.6x faster). Recorded, and the physics in those files is
+untouched.*
+
+*One open question I'm not resolving by assumption. The speed auditor found a
+**silent** dynamic-range wall at **n=2404** in the complete graph's weight chain —
+above it, the route reports a relative error of exactly `1.0` where the truth is
+astronomically larger, **without raising**, while time and memory sit idle. He says
+nothing published is affected because results stop at n=256. **But the complete
+graph's headline was measured at n=4096 and n=8192** — it's the number that turns
+upstream's `5/6` from fitted into derived, and I've relayed it to you twice. Either
+the tridiagonal eigensolve never touches that mask, or **our best result sits 3.4x
+past a silent wall.** Being checked now, and I'll tell you which it is regardless
+of which is more convenient.*
+
 *A correction, and it is mine: **I told you the tolerance bug reached inside
 numbers we had already published, and it does not.** The suite is **green again
 (201 passed)**, and the blast radius is **empty** — PM's fitted box is q=2, its

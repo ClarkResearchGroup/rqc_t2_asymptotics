@@ -2268,10 +2268,115 @@ are at the wrong rank; go back to 2.4.
 > one. If it does, say so — a `5`–`8%` plateau spread reported honestly is a
 > finding about the band; the same number reported as a fitted amplitude is not.
 
+### 2.5b Semi-empirical dominant *eigenvector* — as an object, before anything read off it
+
+**Do:** find a semi-empirical form for the dominant eigenvector `u_1` itself —
+or, at `r > 1`, for the cluster projector — as a **function on labels**, and
+check it as an eigenvector against the vector 2.5 solved numerically. No depth
+curve enters this step, and you read neither an eigenvalue nor an amplitude off
+it yet.
+
+**Why this comes before 2.6 and not after it.** Given a form for `u`, the
+eigenvalue is not a second guess: it falls out of the eigenvalue equation,
+readable off any component of `K u = lambda u` or from the Rayleigh quotient. So
+a derived eigenvector **collapses two semi-empirical objects into one** — one
+form, one failure mode, nothing to substitute in an order. That is a stronger
+result than getting the two separately, and it is why this step is worth
+attempting before the cheaper one.
+
+**Why it is a step at all, and not a clause inside 2.7.** 2.7 used to ask you to
+guess a limiting form for the eigenvector *and* evaluate it at the dominant
+label, in one instruction. The two are separable, and an agent who skips the
+form and guesses the amplitude directly has still nominally done 2.7. **Every
+family in this project did exactly that.** All seven cells carry a closed-form
+dominant **eigenvalue** — 2.6 is complete across the grid — and **not one carries
+a derived amplitude**. Two carry red fitted constants (`graphs/cycle` `0.04503`,
+`graphs/star` `0.40822`) obtained by measuring `A(n)`, fitting the constant, and
+then trying to **recognise the decimal**: `10c/(9 pi^2)` with `c = q/(q^2+1)`,
+and `1/sqrt 6`. The first reproduces `q = 2` to five significant figures and is
+**wrong by a factor of `3` at `q = 3`** (`0.033774` against a measured `0.1013`)
+— refuted, and recorded as refuted. The second agrees at `q = 2` to `7e-5` and
+**cannot be refuted at `q = 3`, which is worse**: a recognised decimal carries no
+`q`-dependence with it, so there is nothing to check except luck.
+
+**Where the eigenvalue is already known — which on this grid is everywhere — use
+it as a constraint on `u`, not as a step you have skipped past.** A candidate `u`
+must reproduce the known `lambda` through `(K u)(a) = lambda u(a)` **at every
+component**, not only at the label whose amplitude you want. That is a sharp,
+cheap check with many more equations than unknowns, and unlike a decimal
+recognition **it can fail** — which is the property to prefer. Where the
+eigenvalue is *not* yet known, the paragraph above applies instead and you get it
+from the same equation for free.
+
+**Done when — and this is a criterion on the eigenvector, not on a depth
+curve:** the form reproduces the solved `u_1` **pointwise**, at the relative
+accuracy you intend to claim for anything read off it, **uniformly over the label
+range down to and including the extremal label**; it satisfies the eigenvalue
+equation componentwise as above; and it is checked at three `q`, not to three
+digits at one.
+
+**An `L2`-accurate eigenvector is not evidence for an amplitude, and this is
+where that has to bite** (§0.3). The amplitude will be a *pointwise* value at the
+extremal label, which sits in the tail of `pi` carrying an exponentially small
+share of the norm; an `L2` accuracy of `eta` pins it only to
+`2 eta / sqrt(sigma)`. So a form justified by "it matches the eigenvector to
+`1e-3`" is not justified at all, and no tightening of a norm distance makes it
+so. **The guess has to be a pointwise asymptotic, valid uniformly down to the
+extremal label.** That requirement belongs here, at the step where the form is
+proposed, rather than at 2.7 where the number is read off — by then the form is
+fixed and the criterion has nothing left to reject.
+
+**Vary `q` before adding digits.** **Three `q` settle a closed form; three digits
+do not.** `q = 2` is where this problem's structures collide: `(q+1)/(q-1)` and
+`q^2-1` both read `3`; `2/(q^2+1)` and `q/(q^2+1)` both read `0.4`;
+`ln((q+1)/(q-1))` and `ln(q^2-1)` both read `1.0986`. **A form matching one `q`
+to five significant figures is not evidence** — this project has been wrong on
+exactly that basis four separate times in a single day, including an exponent
+that read as a clean `3/2` and is `2(1 - q^-2)`: `3^{3/2}`, `2^{16/9}`,
+`(5/3)^{15/8}` against measured `5.196`, `3.4297`, `2.6062`, so the `3/2` was
+itself a `q = 2` coincidence. The second and third `q` are cheap; the digits are
+not the check and never become one. **State the `q` a form was checked at every
+time you quote it, and state the `q` it was not checked at** — an unqualified
+closed form reads as `q`-general, which is a claim nobody made. **This rule is
+not local to this step**: it governs every closed form in Phase 2, and 2.6, 2.7
+and §A G4 invoke it by name.
+
+**If it lands you get more than one number, and that is the argument for paying
+the cost.** A form for the eigenvector gives **every label at once**, not just
+the extremal one: the eigenvalue follows from the eigenvalue equation, the
+amplitude follows by evaluation (2.7), the stabiliser facts §0.3 asks you to
+*measure* per label — `c_i(a*)`, which modes are live — become computable, and a
+dominant-label claim that moves (§0.6 item 2, `brickwork/*`) does not invalidate
+the work. A recognised decimal for one label gives none of that.
+
+**If it fails, guessing the amplitude directly is still allowed — and it is not
+the same claim.** Take the fallback in 2.7 knowingly, and **treat what comes back
+with more suspicion**, because the pointwise criterion above is exactly what a
+direct guess cannot be held to: nothing checks it but the depth curve it was
+fitted to. **Give the two different status tags** (§3.3): an amplitude *derived*
+by evaluating a form that passed this step's done-when is `[D]`; an amplitude
+guessed or recognised directly is `[F]` however clean the decimal looks, quoted
+with the `q` it was checked at. **A recognised decimal is a fit with the fit
+hidden**, and tagging it `[D]` because it shows no free parameter is the specific
+mistake this split exists to stop.
+
+**Worked example — the one cell that named this step instead of substituting for
+it.** `graphs/complete` records in its open items that its `A(n)` is fitted
+(`3(n+2)/4`), that the eigenvector of the tridiagonal weight chain is a
+**Hahn/Krawtchouk-type object**, that a pointwise asymptotic at the all-zeros
+label looks obtainable, and — in its own words — that **it must be pointwise, not
+`L2`**. That is this step, identified and left open, which is a different and
+better state than closed with a decimal. Read it before starting your own.
+
 ### 2.6 Semi-empirical eigenvalue — do the slope before the amplitude
 
 **Do:** find a semi-empirical form for the dominant eigenvalue, **keeping the
 amplitude exact/numerical**. Check the slope `dT / d ln n` against 1.2.
+
+**If 2.5b landed, you already have this — read `lambda` off the eigenvalue
+equation rather than guessing it again, and use this section only for its slope
+check against 1.2.** What follows is the case where the eigenvalue and the
+amplitude are *independent* guesses, which is where an ordering is needed at all.
 
 **Why this order.** A slope error and an amplitude error are different
 diagnoses, and the slope is both cheaper to obtain and cheaper to
@@ -2280,6 +2385,30 @@ while one sector's amplitude was off by a factor requiring a fitted constant of
 `20.1`. Had the constant been fitted first, a *correct* slope would have been
 hidden inside a *wrong* amplitude, and the ablation in 2.8 would have had
 nothing clean to find.
+
+**That argument is about the order of *semi-empirical substitutions*, and 2.5b
+does not retire it — it scopes it.** The ordering binds whenever the eigenvalue
+and the amplitude are two guesses that can fail independently, which is exactly
+the situation an agent taking 2.7's fallback is in: form for the amplitude, no
+form for the eigenvector, two objects and two failure modes. It does **not**
+bind when `lambda` was derived from a form for `u`, because then there is one
+object, one failure mode, and nothing to attribute between. **Both cases are
+live in this document** — do not read 2.5b as replacing this section, and do not
+read this section as requiring an independent eigenvalue guess you no longer
+need.
+
+**And that constant is still red, with the outcome this section warned about.**
+`20.1` is `kappa`, the calibration family's boundary-sector amplitude constant;
+it is `[F]` in the delivered table, and the Theorist has since established that
+**it is not a constant at all**. The derived amplitude it stands in for is a
+function of depth, running **`17.0` to `86.7` inside the very window over which
+a least-squares fit returns `20.1`** — geometric mean `42.7` over that window. A
+quantity varying `5x` across its own fit window has no significant digits; the
+digits it was quoted to record the arithmetic and not the object. **So the
+ordering in this section was right and was simply not carried through:** the
+amplitude was fitted, the fit returned a stable-looking number, and nothing
+downstream could tell that a stable fit had been taken over a moving quantity.
+The warning and the unresolved constant are the same number.
 
 **Done when:** the slope matches to ~1% with the amplitude still exact.
 
@@ -2290,25 +2419,35 @@ is how the discrepancy survived; at finite `N` they give different numbers and
 code must choose. Expect this class of near-tie, and record which you chose and
 why.
 
+**It is the same shape as the collisions in 2.5b, in the other variable.** There
+the rivals agree at one `q` and separate at the next; here they agree
+asymptotically in `N` and separate at finite `N`. So the resolution is the same
+one written there: **separate them in the variable they differ in, with a check
+that can fail** — never by taking more digits of the fit that cannot tell them
+apart.
+
 ### 2.7 Semi-empirical amplitude, with the exact eigenvalue substituted back
 
-**Do:** guess a limiting form for the dominant eigenvector — or, at `r > 1`, for
-the cluster projector — evaluate it at the dominant label to get the amplitude,
-and check **with the exact eigenvalue from 2.5/2.6, not your semi-empirical
-one.**
+**Do:** evaluate 2.5b's eigenvector form — or, at `r > 1`, its cluster projector
+— at the dominant label to get the amplitude, and check **with the exact
+eigenvalue from 2.5/2.6, not your semi-empirical one.**
 
 **This is the one-approximation-at-a-time rule in action.** Substituting both at
 once makes a failure unattributable.
 
-**An `L2`-accurate eigenvector is not evidence for an amplitude, and this is the
-step where that bites** (§0.3). The amplitude is a *pointwise* value at the
-extremal label, which sits in the tail of `pi` carrying an exponentially small
-share of the norm; an `L2` accuracy of `eta` pins it only to
-`2 eta / sqrt(sigma)`. So a limiting form justified by "it matches the
-eigenvector to `1e-3`" is not justified at all. **The guess has to be a
-pointwise asymptotic, valid uniformly down to the extremal label**, and the
-check has to be the residual against Phase 1 — not a norm distance between
-eigenvectors, which no amount of tightening can make sufficient.
+**The check here is the residual against Phase 1**, never a norm distance
+between eigenvectors. **An `L2`-accurate eigenvector is not evidence for an
+amplitude** (§0.3); the bound, and what the form has to be instead, are 2.5b's,
+because they are criteria on the form and not on the number read off it. If you
+have an amplitude in hand without a form that met them, you are in the fallback
+below and not in this paragraph.
+
+**The fallback: a direct guess, taken knowingly.** Where 2.5b did not land, you
+may still guess the amplitude on its own. It is a **weaker claim and carries a
+different tag** — `[F]`, not `[D]`, however closed the form looks — and it
+inherits 2.5b's *vary `q` before adding digits* in full: **checked at three `q`,
+with the `q` it was not checked at stated beside it.** The two red constants on
+this grid are what an unchecked one looks like six months later (2.5b).
 
 **Done when:** the residual criterion of 2.3 passes with the exact eigenvalue
 in place. Then, and only then, substitute the semi-empirical eigenvalue too and
@@ -2626,8 +2765,12 @@ projection. A gap deliverable without them is a number nobody downstream can use
 #### G4 Semi-empirical form for the eigenvalue
 
 **Do:** this is 2.6 and nothing else — guess a form for the gap in `n` and check
-it against the exact eigenvalues. There is no 2.1–2.3 and no 2.5/2.7, so there
-is nothing to ablate against and 2.8 collapses too.
+it against the exact eigenvalues. There is no 2.1–2.3 and no 2.5/2.5b/2.7, so
+there is nothing to ablate against and 2.8 collapses too. **2.5b deletes here
+for a reason worth stating**: this notion reads an eigen*value* and never
+evaluates an eigenvector at a label, so it has no amplitude and no pointwise
+criterion — which is also why nothing it establishes about the gap transfers to
+another notion's amplitude (G2).
 
 **Done when:** the residual criterion of 2.3 passes on `lambda_1(n)` itself,
 stated with the `n` range — **but convert it to layers before you judge it**,
@@ -2647,7 +2790,11 @@ the other side.
 **If it fails:** with one approximation in play the failure is in the form, and
 the near-tie hazard of 2.6 is live here in its purest version — two forms
 agreeing asymptotically and differing at finite `n`. Record which you chose and
-why.
+why, and settle it the way 2.5b says: **vary `q` before adding digits.** With no
+label, no amplitude and no ablation, a second `q` is the *only* check this notion
+has that can fail — the collisions listed there (`(q+1)/(q-1)` against `q^2-1`,
+`ln((q+1)/(q-1))` against `ln(q^2-1)`) are gap-shaped forms, so they are this
+notion's near-ties and not someone else's.
 
 #### The warning that is most of this notion
 
@@ -2712,7 +2859,15 @@ reaches `n ~ 20`.
 **Phase 2** is 2.4 through 2.9 with **2.1, 2.2 and 2.3 deleted**. 2.1 and 2.2
 delete cleanly — there is no argmax to measure and no claim to record. 2.3 does
 not; what it was checking reappears below as the gap to `relative_weak`. Done
-when is 2.5–2.9's, unchanged.
+when is 2.5–2.9's, 2.5b included, unchanged.
+
+**2.5b is not an optional refinement here — it is this notion's entire
+amplitude.** With the label fixed, `c_1(0) = u_1(0)^2` *is* the dominant
+eigenvector evaluated at one point, so a form for the eigenvector and a form for
+the amplitude are the same object, and a decimal recognised for `u_1(0)^2` is a
+form for nothing. This is the notion where the pointwise criterion is least
+avoidable and the `L2` temptation is largest, since the all-zeros label sits in
+the tail of `pi` at every family in the grid.
 
 **The deleted step is not free — it reappears as the gap between this notion and
 `relative_weak`.** Anticoncentration is one of the `4^n` pairs entering the
@@ -3220,7 +3375,11 @@ of how much:
 1. **Is the cluster amplitude — `lambda_1^T ||P w_0||`, computed by projection —
    obtainable in closed form?** It is well posed precisely because the projector
    is the conditioned object and the individual amplitudes are not. Not
-   attempted.
+   attempted — **2.5b is the step that attempts it**, and its `r > 1` clause is
+   this question written as an instruction. Note what the grid says about the
+   `r = 1` version of the same question: seven cells have a closed-form
+   eigenvalue and **none has a derived amplitude**, so the eigenvector is where
+   the unclosed work in Phase 2 actually sits.
 2. ~~**Does any family other than `perfect_matching` have a clustered mixed
    sector?**~~ ~~**Is a continuous top-of-spectrum universal to low-dimensional
    connectivity?**~~ **Both answered, and the second answer forced this
@@ -3392,6 +3551,13 @@ of how much:
     asserts a withdrawn claim and one that records the withdrawal are the same
     bytes — so writing history legitimately costs one `allow:` line, and that
     friction is the point.
+21. **Vary `q` before adding digits, and prefer the object to the number**
+    (§2.5b). Three `q` settle a closed form; three digits at one `q` settle
+    nothing, because `q = 2` is where this problem's structures collide. The
+    same rule in its constructive form: derive the **eigenvector**, and the
+    eigenvalue and the amplitude follow from it with one failure mode instead of
+    two — a recognised decimal is a fit with the fit hidden, and it takes `[F]`,
+    not `[D]`.
 
 ---
 

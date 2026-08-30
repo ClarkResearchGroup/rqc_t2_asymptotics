@@ -28,6 +28,22 @@ it's empty, nothing is blocked on you. Answered items move to *Settled* below.
 | 7 | **Results naming** for ~60 (family × notion) plots. Deferred three times; it goes live with the plots, and a convention decided after the first batch is decided too late. | today |
 | 18 | **Tier 3's contents**, and whether the ablation study belongs in it or earns its own tier — it is the thing the figure already shows. | after Tier 2 |
 
+### 18 — figures: I have been breaking a `[user]`-marked convention
+
+`CONVENTIONS.md` §8 says track no binaries — **rendered `.png` ignored** — with an
+escape hatch needing your sign-off. **I have tracked five PNGs since this
+afternoon without noticing.** The star agent followed my precedent and then
+correctly flagged the conflict rather than quietly matching it.
+
+There is now an argument that did not exist when §8 was written: you have decided
+figures sit **beside each formula in the per-family writeup**, so `theory.tex`
+will `\includegraphics` them and **the PDFs will not build from a clean checkout
+without them.** Either §8 is amended for `figures/`, or figures are generated at
+compile time from the tracked scripts and data.
+
+**Your call — the section is marked `[user]`.** Scripts and data series are tracked
+either way, so nothing is lost by untracking.
+
 ### 16 — the strong-relative issue, in full
 
 - **`relative_strong` is the only notion in a different complexity class** —

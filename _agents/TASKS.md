@@ -4096,3 +4096,146 @@ derived.** And the `Theta(N^{-1/2})` width used for the `l^1` saturation level i
 `prop:readoutclock` and **not proved in general.** **A family with a different width
 gets a different clock.** That is the assumption to carry into every other family
 rather than the formula.
+
+---
+# PM, 2026-08-30 — Iggy Implementer (second session on this family, after `535a4a4`)
+
+## F30's BLAST RADIUS ON PM IS **NOT** EMPTY — correcting the entry above it
+The previous PM entry records it as "empty ... the lumped and pair-chain routes
+call no support mask at all." **The second clause is true; the conclusion is
+not.** The lumped route has its own support test — `keep = Pi > 0` — on a
+reference with the same exponential dynamic range, and it fails by **underflow**
+rather than by a tolerance, which is why grepping for the mask found nothing.
+
+`Pi[k] = C(n,k) pi(k)` is a probability over classes, `O(1/n)` at its mode; its
+FACTOR `pi(k) ~ q^-2n` is a per-label probability. Forming the product in that
+order underflows the factor hundreds of sizes before the product would. Measured
+(`support_audit.py::stage_shell`), q=2, **at n=1024, a size `theory.tex` quotes
+as [V] here**: the superseded formation returned **307 of 513 even classes as
+exactly 0.0**, with **11% relative error in the 206 survivors.** First class lost
+at n=538.
+
+**No published number moved, and it is measured rather than argued** — the
+anticoncentration curve at n=200/512/1024 agrees between the two formations to
+**2.2e-16** over T<=40, because the lost classes sit 11.3 s.d. out in the
+equilibrium weight distribution (measured mass **1.1e-26**) and the readout is
+`k=0`. **That licenses the `k=0` readout and nothing else.** Repaired:
+`shell_reference` forms one big-integer division; `SHELL_REFERENCE_COMPLETE_TO
+= 536` and `assert_shell_reference_complete` are the stated ceiling and its gate.
+
+> **The generalisable half: F30 is a shape, not a line.** "Does this route call
+> `_support_mask`?" is the wrong search. The right one is "does this route
+> divide by, or test positivity of, a reference whose dynamic range is
+> exponential in `n`?" — and underflow reaches it before any tolerance does.
+> **Every family with a lumped or mass-coordinate route should run that search**;
+> ours was live at a published size and nothing downstream could have seen it.
+
+And `support_audit.py::stage_argmax` is what says it would have mattered: in the
+mixed sector at every `n=8,10,12`, both `q`, `T=4,6,10`, the relative-error max
+is attained at **exactly the minimum-pi label**. Deleting the smallest-pi shell
+under-reports `eps_r` by **3.6-9.2x**, two shells by **12.7-183x**, growing in n.
+
+## THE STABILISER MECHANISM AND PM'S PARITY STATEMENT ARE NOT YET RECONCILED
+Theo's entry says "the parity guess is refuted." `families/perfect_matching/
+theory.tex` §"the mixed sector's top pair" carries a **[VERIFIED]** statement
+that the mixed spectrum is the union of the same-sign chain's two **parity**
+block spectra — `lambda_1(mixed)=lambda_1(same,even)`, `lambda_2(mixed)=
+lambda_1(same,odd)`, to 5e-16 (n=16) and 2.5e-14 (n=32). Two block
+decompositions **can** label the same two numbers, so these need not conflict,
+but one is stated as a mechanism and the other refutes that mechanism by name.
+**Recorded as a disagreement in `working_notes.md`; neither deleted.**
+
+**The test that settles it is on EIGENVECTORS, not eigenvalues** — agreement of
+two numbers is what both claims already have. Nobody holds both chains: I hold
+the same-sign shell/pair chains, Theo holds the mixed `(h, 1{i0 in A})` chain.
+
+## LANDED FAMILY-SIDE FROM THEO: the exact finite-N mean map
+`theory.tex` §"the mean map" and `formulas.md` F-VI. `F_N(v) = F(v) +
+v(v-q^2)/((q^2+1)(N-1))`, **[D] his, not re-derived here**; its three
+consequences re-derived here symbolically, all exact with remainder 0. The one
+that reaches a formula: the mixed extremal label's **`delta = q^2/N` is now
+exact rather than an identification**, and §4's `n^p` rests on it. His trap
+carries a PM number now: `F_N'` at the attracting fixed point is **0.387302**
+against the measured `lambda_1 = 0.416033` at q=2, n=64 — 6.9% out.
+
+## INCIDENTAL, NOT CHASED
+`phase13.py::sweep` takes **185 s** end to end (n=4..80) and `cap.hard_cap()`
+did not interrupt it. It is inside the cap *per size* and checkpointed, so its
+docstring's promise holds — but the module total is not a capped number and
+should not be quoted as one.
+
+## THE BLAST RADIUS WAS NOT EMPTY — I relayed "empty" and it was wrong
+**A second instance existed and both of us missed it, for the same reason.** It
+fails by **UNDERFLOW, not by a tolerance**, so *searching for `_support_mask` found
+nothing.* In the lumped shell chain, `Pi[k] = C(n,k) * pi(k)` is `O(1/n)` at its
+mode, but its **factor** `pi(k) ~ q^{-2n}` underflows **hundreds of sizes earlier**,
+and `keep = Pi > 0` then drops the classes silently.
+
+**At n=1024 — a size `theory.tex` quotes as `[V]` — 307 of 513 even classes came
+back exactly 0.0, with 11% relative error in the 206 survivors.**
+
+**NO PUBLISHED NUMBER MOVES, AND THAT IS NOW MEASURED RATHER THAN ARGUED:** the
+anticoncentration curve at n=200/512/1024 agrees between the two formations to
+**2.2e-16** over T<=40, because the lost classes sit **11.3 standard deviations out**
+in the equilibrium weight distribution (mass **1.1e-26**) and the readout is `k=0`.
+**That licenses the `k=0` readout and nothing else.**
+
+**THE SEARCH I ENDORSED WAS THE WRONG SEARCH.** The generalisable form:
+
+> **"Does this route call `_support_mask`?" is the wrong question. "Does this route
+> divide by, or test positivity of, a reference whose dynamic range is exponential
+> in n?" is the right one.**
+
+**Every family with a lumped or mass-coordinate route should be run against the
+second question.** Queued for all five.
+
+**And the mechanism is measured, not asserted:** in the mixed sector at every
+n=8,10,12, both q, T=4,6,10, **the relative-error max is attained at exactly the
+minimum-`pi` label** — so **the first thing such a mask deletes is its own argmax.**
+Deleting one shell under-reports `eps_r` by **3.6-9.2x**, two shells by
+**12.7-183x**, growing in n.
+
+Repaired: `shell_reference` now forms **one big-integer division**;
+`SHELL_REFERENCE_COMPLETE_TO = 536` is the stated ceiling with
+`assert_shell_reference_complete` as its gate.
+
+**My record on this one claim, in order: over-reported ("fires inside published
+numbers"), then corrected to "empty", now corrected again to "live at a published
+size, but the published number is unaffected — measured."** The middle position was
+as unsupported as the first. **The lesson is not "check harder", it is that
+severity is a measurement and I kept treating it as a summary.**
+
+## TWO SESSIONS WORKED ONE FAMILY — my error
+A killed agent **resumed** and completed while its **replacement** was also running.
+Both worked `families/perfect_matching/`, and one committed the other's scripts
+inside its own commit. **No damage — the work was complementary and both reported
+honestly** — but it was luck, not design. **When resuming after a mass kill, check
+whether the task already has a live owner before spawning a replacement.**
+
+## "ONE-SIGNED" IS A PROPERTY OF THE FITTED FORM, NOT OF THE FAMILY
+Important qualifier on the convention I adopted this morning. With the **fitted
+affine amplitude** the residual is negative at every n in [16,1024] at both targets
+— under-reporting depth. **With the derived `gamma(q) n` it CROSSES ZERO between
+n=256 and n=512.** So "the residual is one-signed" must be stated **of a specific
+form**, or it becomes the next transplanted constant.
+
+## AN OPEN DISAGREEMENT HELD OPEN, CORRECTLY
+He did **not** delete `theory.tex`'s `[VERIFIED]` parity-union statement on the
+strength of the Theorist's "the parity guess is refuted" — **two block
+decompositions can label the same two eigenvalues.** Recorded as an open
+disagreement. **The test that settles it is on EIGENVECTORS, and nobody currently
+holds both chains.** That is the right handling of a conflict between two agents who
+are each right about their own object.
+
+## THE RETRACTION'S ARGUMENT, CONFIRMED WRONG FROM A SECOND DIRECTION
+Independently of the other PM session: the discard reason — *"the pair decreases in
+n, which no genuine `c/N^2` residual does"* — **is invalid.** Finite n measures
+`a_2 - 1 + a_3/n`, **and ours decreases too.** The pair remains unattributable, but
+**the stated reason for discarding it was never a valid one.** Two agents reached
+this independently.
+
+## A CAP THAT DOES NOT CAP THE MODULE
+`phase13.py::sweep` takes **185 s end to end and `cap.hard_cap()` did not interrupt
+it.** It is inside the cap **per size** and checkpointed, so its docstring's promise
+holds — **but the module total is not a capped number.** Worth knowing before the
+cap goes back to 120 s.

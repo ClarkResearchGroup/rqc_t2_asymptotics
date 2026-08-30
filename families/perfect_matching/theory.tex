@@ -803,6 +803,51 @@ with an attracting fixed point $v=1$ of multiplier
 $\lambda_\infty=2/(q^2+1)$ and a \textbf{repelling} fixed point $v=q^2$ of
 multiplier $m=2q^2/(q^2+1)$.
 
+\paragraph{The finite-$N$ mean map is exact, not asymptotic.} In the coordinate
+$v=q^2(1-h/N)$, with $h$ the Pauli support size, the mean map at finite $N$ is
+\begin{equation}\label{eq:meanmapN}
+F_N(v)\;=\;F(v)\;+\;\frac{v\,(v-q^2)}{(q^2+1)(N-1)} ,
+\end{equation}
+with \emph{no} remainder: \eqref{eq:meanmap} is its $N\to\infty$ limit and
+\eqref{eq:meanmapN} is the object itself. Three consequences follow at every
+$N$, and each is an equality rather than a leading order:
+\begin{itemize}\itemsep1pt
+\item the \textbf{repelling} fixed point is $v=q^2$ \emph{exactly} --- the
+      correction term carries a factor $(v-q^2)$ and vanishes there
+      identically, so nothing about the boundary analysis of \S4 moves with
+      $N$;
+\item the \textbf{attracting} fixed point is $v=(N-1)/N$ exactly, not $1$;
+\item the repelling multiplier is $m\big(1+\tfrac{1}{2(N-1)}\big)$ exactly,
+      with $m=2q^2/(q^2+1)$.
+\end{itemize}
+And the mixed sector's extremal label $h=1$ sits at $v=q^2(1-1/N)$, i.e.\
+$\delta=q^2/N$, which is \texttt{approximations.tex} \texttt{lem:koenigsboundary}
+case (i). \textbf{That $\delta$ is therefore exact rather than an
+identification}, which is what \eqref{eq:f-addstrong}'s $n^{p}$ rests on.
+
+\textbf{Provenance, because the two halves have different status.}
+\eqref{eq:meanmapN} is the Theorist's, derived from the matching combinatorics
+and verified symbolically by him on an independently built $(h,\,\mathbf{1}\{i_0
+\in A\})$ lumped chain gated against the full $2^n$ route at $n=4,6,8$ and
+$q=2,3$ to $4.3\times10^{-14}$: \textbf{[D] elsewhere}, not re-derived here. The
+three consequences above \textbf{are} re-derived here, symbolically, from
+\eqref{eq:meanmapN} --- all four identities exact, remainder $0$
+(\texttt{sympy}, this repo's pinned interpreter).
+
+\paragraph{Trap: $F_N'$ at the attracting fixed point is not $\lambda_1$.}
+\begin{equation}\label{eq:meanmapNtrap}
+F_N'\!\Big(\frac{N-1}{N}\Big)=\frac{2N-q^2-2}{(q^2+1)(N-1)}
+=\frac{2}{q^2+1}-\frac{q^2}{(q^2+1)(N-1)}+O(N^{-3}),
+\end{equation}
+whose finite-$N$ correction is \emph{negative} and \emph{$q$-dependent}, while
+\eqref{eq:rate}'s is $+1/(n-1)$, positive and $q$-independent. They are
+different quantities and the resemblance is the hazard: $E[h'\mid h]$ is
+quadratic in $h$, so the mean is not closed and linearising the mean map does
+not produce an eigenvalue. \textbf{At $q=2$, $n=64$: $F_N'$ gives $0.387302$ against the measured
+$\lambda_1=0.416033$} --- a $6.9\%$ error, both plausible, one of them not a
+decay rate. This is the same shape as \S1's $1/N$-versus-$1/(N-1)$ collision and
+lands on the same constant.
+
 \eqref{eq:meanmap} \textbf{is the whole of what is family-specific in the
 dominant-eigenvector approximation.} The Koenigs linearizer built on it, the
 amplitude, and the readout are all shared machinery
@@ -941,6 +986,71 @@ depth $\sim55$ and the guard cannot be validated at reachable sizes. In the
 ratio gauge it bites everywhere, because an unprojected constant never decays
 while the true $u$ does, so the two curves \emph{diverge} instead of merging.
 \textbf{[VERIFIED]}
+
+\subsection*{The reference's dynamic range --- a stated ceiling, and the one
+place it bit}
+\label{sec:dynrange}
+
+Audit F30 is about a support mask measured against the row maximum when what it
+has to clear is the reference's own \emph{dynamic range}, which is exponential
+in $n$. The shared repair is not this family's; what is this family's is where
+the same \emph{shape} lands here, and it lands in two places with two different
+verdicts.
+
+\paragraph{On the label-space routes: a hazard, not a corruption, and the
+crossing sizes are even.} $\pi_{\min}/\pi_{\max}$ is $((q-1)/(q+1))^{n}$ in the
+same-sign sector and $(q^2-1)^{-(n-1)}$ in the mixed one, both re-derived here
+and checked entrywise against \texttt{shared.kernels.stationary} to
+$\le8.9\times10^{-16}$ over $n=4$--$16$ at $q=2,3$
+(\texttt{support\_audit.py::stage\_range}). Against a $10^{-12}$ tolerance the
+first crossing is $n=26$, $27$, $40$, $15$ for $(q{=}2,\text{same})$,
+$(2,\text{mixed})$, $(3,\text{same})$, $(3,\text{mixed})$ --- but \textbf{a
+perfect matching of $K_n$ needs $n$ even}, so the first sizes \emph{this family
+can be at} are $26$, $28$, $40$, $\mathbf{16}$. The dense/row routes reach
+$n=14$, so the exposure is one step, in the $q=3$ mixed cell, and it is
+prospective: no recorded PM number at $q\neq2$ is above $n=6$. \textbf{The
+declaration in \texttt{rows.py} is the repair} --- being right by coincidence of
+default and being right by declaration are different states, and only the second
+survives a new $q$.
+
+\paragraph{The mechanism, measured here rather than argued.} At every
+$n=8,10,12$, both $q$, and $T=4,6,10$ in the mixed sector, the relative-error
+max is attained \emph{exactly at the minimum-$\pi$ label}
+($\pi(\arg\max)/\pi_{\max}$ equal to $\pi_{\min}/\pi_{\max}$ to
+$10^{-9}$). So the first label such a mask deletes is the argmax itself, not a
+bystander. Deleting the smallest-$\pi$ weight shell under-reports
+$\varepsilon_r$ by a factor $3.6$--$9.2$, and the two smallest by $12.7$--$183$,
+\textbf{growing with $n$} \textbf{[VERIFIED here]}, $q=2,3$, $n=8$--$12$.
+
+\paragraph{On the lumped shell chain the same shape was live, from underflow
+rather than from a tolerance.} $\Pi[k]=\binom{n}{k}\pi(k)$ is a probability over
+classes and is $O(1/n)$ near its mode; its \emph{factor}
+$\pi(k)=(q+1)^{n-k}(q-1)^{k}/Z$ is a per-label probability and is $\sim q^{-2n}$.
+Forming the product in that order underflows the factor hundreds of sizes before
+the product would, and \texttt{shell\_curve}'s \texttt{keep = Pi > 0} then drops
+the classes that underflowed. Measured at $n=1024$ --- a size this document
+quotes as \textbf{[V] here} --- the superseded formation returned
+\textbf{307 of 513 even classes as exactly $0.0$}, and the $206$ survivors
+carried up to \textbf{11\% relative error}. \texttt{shell\_reference} now forms
+the same expression as one big-integer division ($422$ of $513$ at $n=1024$),
+and \texttt{lumped.SHELL\_REFERENCE\_COMPLETE\_TO}$\,=536$ records the size past
+which the remainder is genuinely below the double range and no reordering helps:
+$\Pi[n]=1/Z\sim2q^{-2n}$.
+
+\textbf{No published number moved, and that is measured, not assumed.} The
+anticoncentration curve at $n=200,512,1024$ agrees between the two formations to
+$2.2\times10^{-16}$ over $T\le40$ (\texttt{support\_audit.py::stage\_shell},
+which refuses if it ever exceeds $10^{-13}$). The reason is specific and does
+not generalise: the lost classes sit $11.3$ standard deviations out in the
+equilibrium weight distribution (binomial, $p=1/4$; mean $256$, s.d.\ $13.86$ at
+$n=1024$, first lost class $w=412$) and carry a measured
+$1.1\times10^{-26}$ of the equilibrium mass, while the readout is the $k=0$
+entry, far from them. \textbf{That licenses the $k=0$
+readout and nothing else.} A readout that takes a \emph{max over classes} ---
+$\varepsilon_r$ on this chain --- is a max over a silently truncated set, which
+is F30 exactly; \texttt{assert\_shell\_reference\_complete} is the gate for it
+and the declared range is $n\le536$. The pair chain reaches $n=80$ and is far
+inside that.
 
 \section{Empirical asymptotic formulas}
 

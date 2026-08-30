@@ -1619,3 +1619,115 @@ of entry:
 in a committed reference file is exactly what a real regression looks like, and
 the only thing that distinguishes them is the tie count sitting beside it. That
 is the argument for the standing rule, met in the wild.
+
+---
+## 2026-08-30 — Iggy Implementer — the shell chain's own F30, and Theo's finite-N mean map
+
+Same-day, same family, **parallel session**: `535a4a4` landed the three repairs
+using `lamstar.py` / `residuals.py` / `support_audit.py` as I wrote them plus a
+`stage_additive` I did not. This entry is only what is *not* in that commit's
+notes. All numbers under `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7,
+numpy 2.5.2).
+
+### 1. F30's blast radius is NOT empty — it lands in `lumped.py`, from underflow
+
+The previous entry records the blast radius as "empty ... the lumped and
+pair-chain routes call no support mask at all". **The second half is true and
+the conclusion does not follow.** The lumped route has its own support test —
+`keep = Pi > 0` in `shell_curve`, `amplitude_from_eigenvector`,
+`lamstar.even_block` — and its reference has the same exponential dynamic range
+the shared mask was tripping over. It fails from *underflow* rather than from a
+tolerance, which is why grepping for the mask found nothing.
+
+`Pi[k] = C(n,k) pi(k)` is a probability over classes, `O(1/n)` near its mode.
+Its FACTOR `pi(k) = (q+1)^(n-k)(q-1)^k / Z` is a per-label probability, `~q^-2n`.
+Forming the product in that order underflows the factor hundreds of sizes before
+the product would. Measured (`support_audit.py::stage_shell`), q=2:
+
+| n | even classes | kept, superseded formation | kept, now | worst rel err in survivors |
+|---|---|---|---|---|
+| 200 | 101 | 101 | 101 | 2.2e-16 |
+| 512 | 257 | 257 | 257 | 3.3e-16 |
+| 1024 | 513 | **206** | 422 | **1.09e-01** |
+
+First class lost at **n = 538**; `SHELL_REFERENCE_COMPLETE_TO = 536` records it.
+`n = 1024` is a size `theory.tex` §2 quotes as **[V] here**.
+
+**No published number moves, and I measured it rather than arguing it.** The
+anticoncentration curve at n=200/512/1024 agrees between the two formations to
+**2.2e-16** over T<=40. The reason is specific: the lost classes sit ~11 sd out
+in the equilibrium weight distribution (binomial, p=1/4, mean 256, sd 13.86 at
+n=1024; first lost class w=412, i.e. 11.3 sd out) and carry a measured **1.1e-26**
+of the equilibrium mass, and the readout is `k = 0`, far from them.
+
+> **That licenses the `k=0` readout and nothing else.** A max over classes —
+> `eps_r` on this chain — would be a max over a silently truncated set, which is
+> F30 exactly. `assert_shell_reference_complete` is the gate; it is deliberately
+> NOT called from `shell_curve`, because calling it there would refuse a
+> computation measured to be correct.
+
+`shell_reference` now forms the expression as one big-integer division. Effects
+on the committed references: `reference/anticoncentration.json` moved in the
+last digit only (some `tolerance` fields to exactly 0.0 — the new formation is
+*more* accurate); `reference/phase13.json` moved in `cost_seconds` and nowhere
+else. `phase13 gate/teeth/shell/plateau/sweep` and `anticon gate` all pass.
+
+**Why this is the interesting half of the F30 task and the label-space half is
+not.** The label-space exposure is prospective — one step past a reach we cannot
+take. This one was live, at a published size, in a file the family owns, and
+`support_audit.py::stage_argmax` is what says it would have mattered: the
+relative-error max is attained at **exactly the minimum-pi label** at every
+(n, q, T) tested, so the first class such a truncation deletes is the argmax.
+
+### 2. Routed in from Theo-meanmap, landed in `theory.tex` §"The mean map"
+
+He rebuilt the mixed extremal-row chain independently — states `(h, 1{i0 in A})`,
+2n-1 of them, gated against the full `2^n` route at n=4,6,8 and q=2,3 to 4.3e-14
+— and reports the finite-N mean map in closed form, exactly:
+
+    F_N(v) = F(v) + v(v - q^2)/((q^2+1)(N-1)),   v = q^2(1 - h/N)
+
+**I did not re-derive `F_N`; I did re-derive its three consequences**, symbolically
+(`sympy`, pinned interpreter), and all four identities come back exact with
+remainder 0: repelling fixed point `v = q^2` exactly; attracting fixed point
+`(N-1)/N` exactly; repelling multiplier `m(1 + 1/(2(N-1)))` exactly; and
+`F_N'((N-1)/N) = (2N-q^2-2)/((q^2+1)(N-1))` in closed form, which is his
+asymptotic statement to `O(N^-3)`. The consequence that matters downstream is
+that the mixed extremal label's `delta = q^2/N` is now **exact rather than an
+identification**, and §4's `n^p` rests on it.
+
+**His trap is real and I have put a number on it.** `F_N'` at the attracting
+fixed point is NOT `lambda_1`: at q=2, n=64 it gives **0.387302** against the
+measured **0.416033**, 6.9% out, and the finite-N corrections have opposite
+signs (`-q^2/((q^2+1)(N-1))` against `+1/(n-1)`) and opposite q-dependence.
+`E[h'|h]` is quadratic, so the mean is not closed and linearising it does not
+give an eigenvalue. Same shape as §1's `1/N`-vs-`1/(N-1)` collision, landing on
+the same constant — two plausible O(1) numbers with nothing in the output to
+separate them.
+
+### 3. One tension recorded, not resolved
+
+Theo says the mixed doublet is indexed by **the stabiliser of the starting
+label** — the size-only chain is a strong lumping of his `(h,b)` chain and its
+subdominant equals ONE member of the pair to 2.8e-16 at n=16 (where the pair is
+still split by 1.5e-2, so the test resolves) — and that **"the parity guess is
+refuted"**. `theory.tex` §"the mixed sector's top pair" carries a **[VERIFIED]**
+statement that the mixed spectrum is the union of the same-sign chain's two
+*parity*-block spectra, `lambda_1(mixed) = lambda_1(same,even)` and
+`lambda_2(mixed) = lambda_1(same,odd)`, to 5e-16 at n=16 and 2.5e-14 at n=32.
+
+These need not conflict — two block decompositions can label the same two
+numbers — but one of them is stated as a mechanism and the other refutes that
+mechanism by name, and I have not checked them against each other. **Left as
+recorded disagreement**, per the rule this document's banner states, rather than
+deleting either. Whoever closes it should compare the two blocks' *eigenvectors*,
+not their eigenvalues: agreement of two numbers is what both claims already have.
+
+### 4. Also incidental
+
+`phase13.py::sweep` takes **185 s** end to end on this machine (n=4..80,
+checkpointed, writing after every size). It is inside the cap per size and over
+it in total, and `cap.hard_cap()` did not interrupt it. Not chased — the
+checkpointing means a 120 s window still yields rows, which is what its
+docstring promises — but the module's total is not a capped number and should
+not be quoted as one.

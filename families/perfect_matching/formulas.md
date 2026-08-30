@@ -952,6 +952,64 @@ invariant ensemble has the **same-sign** sector dominating at every depth.
 
 ---
 
+## F-VI · The mean map at finite `N` — exact, with a trap on its derivative
+
+Added 2026-08-30. The map `theory.tex` §"the mean map" gives as `F(v)` is the
+`N -> oo` limit of an object that is known in closed form at every `N`. In
+`v = q^2 (1 - h/N)`, `h` the Pauli support size:
+
+    F_N(v) = F(v) + v (v - q^2) / ((q^2+1)(N-1)),      F(v) = (v^2+q^2)/(q^2+1)
+
+**`[D]` — the Theorist's**, from the matching combinatorics, verified
+symbolically by him on an independently built `(h, 1{i0 in A})` lumped chain
+(2n−1 states) gated against the full `2^n` route at `n = 4,6,8`, `q = 2,3` to
+`4.3e-14`. **Not re-derived here.**
+
+Its three consequences **are** re-derived here (`sympy`, pinned interpreter,
+all four identities exact with remainder 0), and each is an equality at every
+`N`, not a leading order:
+
+| | value at finite `N` |
+|---|---|
+| repelling fixed point | `v = q^2` **exactly** (the correction carries a factor `(v−q^2)`) |
+| attracting fixed point | `v = (N−1)/N` exactly, not `1` |
+| repelling multiplier | `m (1 + 1/(2(N−1)))` exactly, `m = 2q^2/(q^2+1)` |
+
+Consequence downstream: the mixed extremal label `h = 1` sits at
+`v = q^2(1 − 1/N)`, i.e. **`delta = q^2/N` exactly** rather than by
+identification — which is what F-IV's `n^p` rests on.
+
+**TRAP, and it lands on the most-confused constant in this file.**
+
+    F_N'((N-1)/N) = (2N - q^2 - 2)/((q^2+1)(N-1))
+                  = 2/(q^2+1) - q^2/((q^2+1)(N-1)) + O(N^-3)
+
+is **not** `lam_*`. Its finite-`N` correction is *negative* and *`q`-dependent*;
+F-I's is `+1/(N−1)`, positive and `q`-independent. `E[h'|h]` is quadratic in
+`h`, so the mean is not closed and linearising the mean map does not produce an
+eigenvalue. **At `q=2, n=64`: `0.387302` against the measured `lam_* =
+0.416033`, 6.9% out** — two plausible `O(1)` numbers, same slot, nothing in the
+output to separate them. Same shape as F-I's `1/N`-vs-`1/(N−1)` collision.
+
+## The lumped shell chain's representation ceiling — `n <= 536`
+
+Added 2026-08-30, from audit F30's blast-radius check (`support_audit.py`).
+`Pi[k] = C(n,k) pi(k)` is representable far past the size at which its factor
+`pi(k) = (q+1)^(n−k)(q−1)^k / Z ~ q^-2n` is. `lumped.shell_reference` now forms
+the expression as one big-integer division; the superseded float product
+returned **307 of 513 even classes as exactly `0.0` at `n = 1024`**, with 11%
+relative error in the 206 survivors, and `keep = Pi > 0` dropped them silently.
+
+`lumped.SHELL_REFERENCE_COMPLETE_TO = 536` is the first size at which a class is
+genuinely below the double range (`Pi[n] = 1/Z ~ 2 q^-2n`) and no reordering
+helps. **No published number moved**: the anticoncentration curve at
+`n = 200, 512, 1024` agrees between the two formations to `2.2e-16` over
+`T <= 40`, because the lost classes sit 11.3 s.d. out in the equilibrium weight
+distribution (measured mass `1.1e-26`) and the readout is `k = 0`.
+**That licenses the `k = 0` readout and nothing else** — a max over classes on
+this chain above `n = 536` is F30 exactly; `assert_shell_reference_complete` is
+the gate.
+
 ## Traps for anyone evaluating these formulas
 
 **1 · Refining `lam_*` decalibrates the amplitudes.** `lam_*` is not a

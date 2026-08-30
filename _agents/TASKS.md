@@ -3363,3 +3363,92 @@ than when I filed it: the star's wall is dynamic range, not time or memory.
 
 Both were displaced from the auditor's queue **by my own addenda**. Re-queue them
 first, not last.
+
+## THE WALL TABLE — four declared reaches that no measurement supports
+Ten routes, each pushed past its declared `valid_n`:
+
+    PM dense_2n_recursive    declared 14     MEMORY          at 16
+    PM pair_chain            declared 40     MEMORY          at ~110
+    PM shell_chain           declared 1024   DYN RANGE(loud) at 1280
+    star reach route         declared 20     DYN RANGE(loud) at 512   [absent from routes()]
+    complete orbit_chain     declared 400    TIME (cap)      at ~230
+    complete weight_chain    declared 16384  DYN RANGE(SILENT) at 2404
+    cycle single_row         declared 20     TIME (cap)      at 20
+    path dense_2n curve      declared 12     TIME (cap)      at 11
+    path single-label route  DOES NOT EXIST  --              stopping point
+    brickwork all_labels     declared 13     recorded TIME; MEMORY first at 14
+
+**The serious one:** `complete/weight_chain` masks with `Pi > 1e-300`, and the
+all-zeros row's own reference mass **leaves its own support set at exactly n=2404**
+(bisected). Above that it reports `eps_r(T=1) = 1.000e+00` where the truth is
+~1e312 at n=2500 and ~1e2047 at n=16384. **It does not raise.** n=16384 runs in
+28.2 s and 0.099 GiB — **both other resources idle.** The reach declaration is
+**6.8x past the wall.**
+
+## OPEN QUESTION I AM NOT RESOLVING BY ASSUMPTION — n=8192 against n=2404
+Sammy writes "nothing published is affected (results stop at n=256)". **But the
+complete graph's headline result was measured ABOVE 2404**: `n(1-lambda_1) = 6/5 -
+(4/5)/n` is quoted at **n=4096 and n=8192**, and it is the number that turns
+upstream's `s_inf = 5/6` from a fitted extrapolation into a derived one.
+
+Two readings, and I do not know which holds: the `lambda_1` figures come from the
+**n+1-state symmetric tridiagonal eigensolve**, which may never touch
+`weight_chain`'s `Pi > 1e-300` mask — in which case Sammy is right and the two
+numbers are unrelated. Or they share the route, and **our best result sits 3.4x
+past a silent wall.** Routed to both agents; **not being resolved by whichever
+answer is more convenient**, which is the failure mode already recorded twice
+today.
+
+## "A dynamic-range wall is only a wall if the argmax is on the wrong side of it"
+The transferable half, and it answers the question I actually asked. **PM's shell
+chain loses 60% of its classes to silent underflow from n=538 and the answer
+survives** — its argmax sits at the one class that does not underflow. **Same
+resource, same silence, opposite consequence.** So *which side the argmax is on is
+a measurement, not a property of the route.*
+
+Therefore upstream's `log(1+error)` carry buys: **complete above 2404, star above
+512, PM above 1280 — and NOTHING for path, cycle, brickwork, or PM's dense route.**
+That is the precise scope of a piece of work we have been describing as
+open-ended.
+
+## ANOTHER GUARD AGREEING WITH ITSELF — second instance today
+`complete`'s `rtol=1e-12` mask **moves its own answer by 145.9x at n=400**, and
+`gate.py` applies **that same mask to both routes it compares**, so **the gate
+agrees with itself.** Structurally identical to `assert_no_leakage_off_support`
+sharing its constant with the mask it guards. **Two instances in one day makes it a
+class, not an incident:** *a comparison is only a check if the two sides can
+disagree.*
+
+## A WALL THAT WAS A STOPPING POINT, MEASURED RATHER THAN ARGUED
+`graphs/path` has **no single-label route** while `graphs/cycle` does — and their
+single-column per-layer costs are **identical**: 4.6/30.2/170.0/336.1/840.4 ms
+against 5.1/27.8/170.1/329.0/885.1 ms at n=16..22. **Third instance of a recorded
+stopping point being read as a reach**, after `FIGURE_MAX_N=22` and the star.
+
+## THE CORRECTION HAD PROPAGATED FURTHER THAN EITHER OF US KNEW
+"Dropping `m(C)` under-reports" is withdrawn in his notes — **and
+`families/graphs/complete/chains.py`'s module docstring states "always
+under-reports" as a standing fact.** Filed SP2-j. My relay put it in my summaries;
+it was also already load-bearing in a family's code.
+
+## PATCHES: landed with the cost stated in the same breath
+`shared/kernels.py` only. Transient peak **3.25x |S| -> 1.25x** (single-edge) and
+**5.00x -> 3.25x** (n/2-edge), flat in n; wall time **2.2-2.6x** on `graphs/*`;
+**`cycle amplitude(20)`: 143.2 s -> 39.3 s**, moving it from outside the standing
+cap to inside, `A` unchanged to every printed digit.
+**The cost is bit-identity** — gated over **194 cases before any timing**, worst
+3.55e-15, <=6.8e-15 relative at depth 12. Suite 201/4 before and after. **Stating
+the cost beside the win is what makes it a decision rather than a sale.**
+
+`SF2/SF3/SF4` **staged, not applied**, because `shared/notions.py` was under another
+hand all pass — code plus insertion points rather than a diff against a moving base.
+**SF3 reverses what he originally filed:** `symmetrise_reversible`'s Kolmogorov
+guard is **non-vacuous** where his self-adjointness objection had assumed none
+(6-12x measured, agreeing to 3.2e-14).
+
+## THE MEASURING INSTRUMENT CHANGED THE MEASUREMENT
+`matching_dp(80,2)`: **69.1 s under `tracemalloc`, 15.2 s clean** — same load, twice.
+He nearly filed the 69 s as evidence that **time** binds where **memory** does,
+**which would have inverted SP2-d.** Every number in his notes now says what the
+load was. Belongs beside the tolerance near-miss: **the profiler is part of the
+experiment.**

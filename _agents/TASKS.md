@@ -2235,3 +2235,49 @@ So the correct general statement, which neither family could have reached alone:
 and it subsumes the cycle's factor-of-2 (§A G3) and the star's Q1 as instances
 rather than as two separate patches. **Priority for whoever next owns `PATTERN.md`
 — this is a restructure, not a correction.**
+
+## F30 — THE TOLERANCE BUG REACHES INSIDE PM'S FITTED BOX. Found independently.
+A second auditor hit the same defect from the other end and made it sharper. The
+star found it empirically; F30 gives the mechanism and the reach.
+
+`SUPPORT_TOL` is measured against the **row max**. What it has to clear is the
+reference's **DYNAMIC RANGE**, which is exponential:
+`pi_min/pi_max = 3^-n` (same-sign, q=2), `8^-(n-1)` (mixed, q=3). So genuine
+support is silently discarded from **n = 26 / 27 / 15**.
+
+**The q=3 mixed case at n=15 is inside lumped-route reach AND INSIDE PM's stated
+fitted box.** So this is not a bug that only fires where the code is gated off —
+it fires **inside numbers we have already published**. That directly answers the
+(b) I put to Adam, and answers it the wrong way: the comfortable version was
+wrong.
+
+**The failure direction is knowable and bad:** it drops the smallest-`pi` labels —
+**exactly where `K/H` is largest** — so the max is taken over a set that excludes
+its own argmax. It **under-reports, plausibly**, with nothing raised.
+
+**Why it survived a previous fix:** it is the **opposite** of the `>0` incident
+already on record. A *relative* tolerance fixes that one and creates this one. The
+repair that closed the earlier bug is what installed this one — which is why "we
+already fixed the tolerance handling" was true and useless.
+
+**Blast radius: PM's fitted constants must be re-checked at q=3 mixed, n>=15.**
+
+## F31 — `stationary(n, ...)` allocates `2^n` with no guard
+Found by **getting the process killed at n=32 — a 34 GB request** — while measuring
+F30. `shared/budget.py` has `predict_bytes`/`memory_ceiling` precisely for this and
+this call site does not consult them.
+
+## THE COORDINATION FAILURE IS MINE, and it will recur
+The auditor reported that his **session-start snapshot was badly stale**:
+`TASKS.md` grew from ~300 to **2129 lines** while he worked, and he had not read
+C5, C14/C17, the adjudication section, or SP1. He filed F30/F31 sound on their own
+terms **without being able to check them against sections that already existed.**
+
+That is a consequence of how I am running this: one append-only file written by
+many agents and read once at spawn. It has now produced **two auditors
+independently finding the same defect** — which happened to be a useful
+confirmation, and next time will be wasted work or a contradiction. His own
+`str.replace`-landed-twice and F13 ID-collision errors are the same root: **a
+shared file mutating under a long task.** His two generalisations are right and I
+am adopting them project-wide: **re-read a shared file immediately before
+appending after any long task, and grep for ID collisions before assigning one.**

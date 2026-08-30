@@ -2535,3 +2535,122 @@ assigned completed work. **Fix: every resume brief must state what has changed
 since suspension, or explicitly instruct the agent to re-read the tree before
 acting.** Same root as the stale-`TASKS.md` failure — I am handing agents snapshots
 and calling them context.
+
+## BRICKWORK HAS A CLOSED-FORM GAP, AND THE SPECTRUM IS FREE-FERMIONIC
+Same-sign subdominant eigenvalue of **one period (2 layers)**:
+
+    open:      lambda_1 = [ (p - r) cos(pi/n) ]^2
+    periodic:  lambda_1 = [ (p - r) cos(pi/n) ]^4  =  lambda_1(open, same n)^2
+
+`(p,r) = shared.kernels.gate_weights(q)`, `p - r = 2q/(q^2+1)`. **`[V]`, agreement
+<= 2.9e-15** against the dense in-class eigensolve, both parity blocks separately,
+open q=2 n=3..12 / q=3 n=3..7, periodic q=2 n=4..12 even / q=3 n=4..8 even.
+**Not derived** — stored as `predicted_period_lam1` with its range, and `phase1.py`
+**checks it against the eigensolve rather than using it**, which is the right way
+round.
+
+The whole top band is `mu_j^2 = [(p-r) cos(j pi/n)]^2`, and `lambda_4 = lambda_1 *
+lambda_2` **exactly** at n=12 (0.286621502 both sides) — **the spectrum is free-
+fermionic.** Below n=11 a two-wall state intrudes at j=3.
+
+**The conjectured mechanism is unusually strong and belongs with Theo:** `p-r` is
+the single-gate wall-survival factor, `cos(pi/n)` a free-particle band factor, and
+the exponent **counts wall-gate crossings per period** — one wall terminates on the
+open chain's boundary (1 x 2 = 2); on a ring a wall **cannot terminate**, so the
+minimal configuration has two (2 x 2 = 4). That single sentence predicts **both**
+the measured `periodic = open^2` **and** that open's leader is a boundary label
+while periodic's is not — **two independent facts, both separately measured true.**
+A conjecture that predicts something it was not built to predict is worth a proof;
+it would make the family derived rather than fitted.
+
+## §2.4 MECHANISM (i): PRESENT, BUT THE WRONG HALF IS THE CARRYABLE HALF
+`1 - lambda_1` does **not** decay on brickwork — it goes to `1 - (p-r)^2 = 0.36`,
+an **O(1) gap**, against `graphs/path`'s O(1/n) **on the same connectivity.** But
+`g_out(1)` **does** decay: `1 - cos^2(2pi/n)/cos^2(pi/n) -> 3 pi^2/n^2`, with
+`n^2 g_out` climbing 16.0 -> 28.3 over n=4..12 toward `3 pi^2 = 29.608`.
+
+**And here is the link:** `PATTERN.md` quotes `graphs/path`'s
+`g_out(1) ~ 3 pi^2 c/(n^2(n-1))` — **same numerator, one power of n fewer, and the
+missing `1/(n-1)` is exactly the path's gates-per-layer factor.** Same dispersion,
+differing **only by the layer rule's gate count.** That is the depth-normalisation
+axis showing up as a clean factor between two cells that were never compared.
+**Open item: somebody on the path side should verify this from their end** — no
+live owner there right now.
+
+No legal truncation rank for either brickwork cell; **he did not fit an
+`amplitude x lambda^T`, correctly.**
+
+## THE DOMINANT-LABEL DEGENERACY AND THE SQUARE-ROOT REDUCTION ARE ONE FACT
+Measured exhaustively over all `2^n` labels: in **both** cells the argmax is an
+**exactly tied set of `2^floor(n/2)` labels, which is exactly one class of the
+even-bond wall statistic** — the same `2^(n/2)` object the Archivist's square-root
+reduction is built on. **The degeneracy and the reduction are the same fact**, which
+is why the reduction is lossless.
+
+- **open: the paper's claim is CONFIRMED**, and sharper than a bit string. Its
+  `[1 0 ... 0 1]` attains the max at ratio **exactly 1.000000 at every n=4..12
+  across the whole window.** Its prose — "antisymmetric at the endpoints,
+  symmetric in the bulk" — **is** the wall class; the bit string is one member of a
+  `2^floor(n/2)`-fold tie.
+- **periodic: REFUTED.** Class `(sym,...,sym)`, containing the all-zeros collision
+  label. The entangled-boundaries label is beaten by up to **16x** (1.000, 0.926,
+  0.260, 0.064, 0.254 at n=4..12). **Carrying the open leader across the boundary
+  condition is exact at n=4 and 94% low at n=10** — the worst possible shape for a
+  transplanted constant.
+- **Consequence: for periodic, `anticoncentration = relative_weak` EXACTLY** —
+  ratio `1.000000000` at every depth, n=6,8,10,12. §B says the gap between those
+  notions *is* the dominant-label question; here there is none. On open the same
+  ratio runs 0.09 -> 0.65 and climbing. **PER-CELL, NOT A BRICKWORK FACT** — and I
+  have mis-stated this equivalence's status once before, so it is recorded with the
+  qualifier attached rather than beside it.
+
+## THE PERIODIC CELL IS A CONTROL — three of four defects are OPEN-boundary defects
+This is the best methodological move of the shift: having two cells that differ in
+one property turns "PATTERN is wrong" into "PATTERN is wrong **for this class of
+cell**", which is a different and much more useful claim.
+
+1. **§2.4's local-rate diagnostic is unusable PER LAYER on the open chain.**
+   `rho(T)` spread `4.9e-1 .. 9.4e-2` at even n=4..12, against per-**period** spread
+   `2.0e-13 .. 3.2e-3`. The mode is perfectly isolated and the per-layer rate still
+   oscillates — **neither of §2.4's two branches**, and the available misreading is
+   "elevated and descending", i.e. **a cluster that is not there.** Fix is one
+   word: take the local rate per **period**. Even n only; **absent entirely on the
+   ring.**
+2. **§0.7's self-check 2 fails, and its stated failure branch is the wrong one.**
+   §0.7 calls it "the sharpest of the three" because "a mis-set depth unit tilts it
+   and nothing else does." Measured spread on open `4.3e-1 .. 8.9e-2` — but
+   **restricted to one depth parity: `1.2e-16, 4.5e-5, 9.4e-4, 2.8e-3, 1.1e-2`.**
+   **The depth unit is right; something else tilts it.** A reader following the
+   stated branch goes and fixes a convention that is correct. **SECOND FAMILY to
+   report §0.7's own check producing the hazard §0.7 warns about.**
+3. **§1.2 fails and NEITHER stated diagnosis is the reason.** Open slopes 6.360,
+   9.489, 12.168 (62% spread). Structural: `lambda_1` is still climbing, so
+   consecutive slopes **must** differ by `ln(10) d/dlnn[1/|ln lambda_layer|]`. Open
+   measures 3.129, 2.679 against 2.783 predicted; **the periodic cell, with a
+   cleaner n grid, measures 1.6251, 1.6281 against 1.6283 — 0.2%.** §1.2 needs a
+   third branch, *"lambda_1 has not stopped moving with n"*. **§0.7 states exactly
+   that caveat for its own check 3 and §1.2 does not inherit it** — the placement
+   failure again, now between two sections that both needed it.
+4. **A sawtooth bias of up to 0.71 layers** in depth-to-reach on the open chain
+   (0.67-0.71 at n=4 down to 0.05-0.23 at n=12; **exactly 0.0 on the ring**).
+   PATTERN's calibration family quotes residuals of `-0.004` and `+1.2` layers, so
+   **this is in the same currency and would be read as a modelling residual.**
+
+## Two structural confirmations, one of which widens a rider
+- **Diagonal collapse is exact at every depth of BOTH parities, n=4..12, both
+  cells — including the even depths where `A1''` and `A6` fail and it is
+  unlicensed.** That widens §0.2's rider considerably. Stated correctly as a
+  **GLOBAL** statement (max over `b`); **it does not hold row by row, which he
+  checked rather than inferred.**
+- **The periodic parity blocks are NOT isospectral** (`1.0e-1 .. 4.9e-2`), unlike
+  open (`5.7e-15`) and unlike `graphs/path`. The periodic **odd**-parity block's
+  top mode is **exactly two-fold degenerate** (`g_out(1) = 0.00e+00` at n=6,8,10) —
+  the ring's `+k/-k` pairing. It does not bite the weak notion because the even
+  block dominates, but **anything reading a mode there is reading an arbitrary
+  basis choice.**
+
+Reach: open all-label n=4..12 in **81 s** total; periodic n=4..12 even in 44 s.
+n=13 open reachable at ~2 min, deliberately off the default sweep. Square-root
+reduction untouched, as instructed. He is **not** proposing `curves.py` /
+`_phase1_driver.py` for `shared/` — three of their choices are brickwork facts and
+would be noise in a period-1 family. **Correct call; staging is not promotion.**

@@ -35,6 +35,23 @@ along an amplitude ratio of `3^(3/2)`, and the true exponent is `2(1-q^-2)` — 
 `3/2` was an artefact of `q=2`, where every 3 is `(q+1)/(q-1)` and `q^2-1` at once.
 Corrected everywhere and retracted to Theo, who had it as a hint.*
 
+*Brickwork came in last and landed a **closed-form gap in both cells** —
+`[(p-r)cos(pi/n)]^2` open, and **exactly its square** periodic — verified to
+`2.9e-15`. The spectrum is **free-fermionic** (the fourth eigenvalue is the product
+of the first two, to nine figures). The conjectured mechanism **counts wall
+crossings per period**: a wall terminates on the open chain's boundary but
+**cannot terminate on a ring**, so the ring needs two. That one sentence predicts
+the squaring relation *and* predicts which cell's leader is a boundary label —
+**two facts it wasn't built to predict, both measured true.** It's with Theo; a
+proof would make the family derived rather than fitted.*
+
+*It also did the best methodological thing of the shift: its two cells differ in
+one property, so the periodic cell works as a **control**, and three of the four
+playbook defects it found turn out to be **open-boundary defects rather than
+brickwork defects.** That's a far more useful claim.*
+
+*Six of seven grid cells now have exact numerics.*
+
 *One thing you should know before reading anything else as finished: **the test
 suite is red** — three witness tests, on an unmodified tree. It is the tolerance
 repair oscillating. The original `>0` fix installed the relative-tolerance bug; the

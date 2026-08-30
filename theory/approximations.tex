@@ -1085,6 +1085,130 @@ $n$-dependence of the origin is now derived rather than absorbed}, which is
 what removes the drift; the parameter count is the same as
 \S\ref{sec:koenigsresonance}'s.
 
+\subsection{The origin itself: $\beta_G$ is a determinate number, and half of
+it is confirmed}
+\label{sec:betaG}
+
+%% T20b.  The row's last fitted constant.  It is now derived; the readout half
+%% is confirmed against the chain at two q and the branching half is not yet,
+%% because the chain sizes needed are past our reach.  Both halves are stated
+%% separately on purpose.
+
+\begin{lemma}[the origin splits into a readout piece and a branching piece]
+\label{lem:betasplit}
+\textbf{[DERIVED]} Under Lem.~\ref{lem:readoutscale}, take Mellin transforms in
+$X$: $\int_0^\infty \mathbb E[G(XV)]X^{\sigma-1}dX=\widehat G(\sigma)\,
+\mathbb E[W^{\alpha\sigma}]$ with $V=W^{-\alpha}$. Both factors have a
+\emph{simple} pole at $\sigma=-1$ --- $\widehat G$ because $G(x)\sim\kappa_1x$
+at $0$, and $\mathbb E[W^{\alpha\sigma}]$ because $\nu=\alpha$
+(Lem.~\ref{lem:pgfconjugacy}) --- so the product has a double pole, which is the
+$X\ln(1/X)$ of \eqref{eq:satlog}. Reading the residue,
+\begin{equation}\label{eq:betasplit}
+\boxed{\;\beta_G=\frac{\psi_0}{\kappa_1}+\frac{m_0}{C}\;}\qquad
+\psi_0=\int_0^1\!\frac{G(u)-\kappa_1u}{u^{2}}du+\int_1^\infty\!\frac{G(u)}{u^{2}}du,
+\quad
+m_0=\lim_{a\to\alpha^-}\Big(\mathbb E[W^{-a}]-\frac{C\alpha}{\alpha-a}\Big).
+\end{equation}
+$\psi_0$ depends only on the \textbf{readout}; $m_0$ only on the \textbf{law of
+$W$}, and on all of it, not on its tail --- the tail is what $C$ already is.
+\end{lemma}
+
+\begin{proposition}[the effective profile of an $\ell^1$ readout is not the
+per-trajectory one]\label{prop:mixtureprofile}
+\textbf{[DERIVED; and it is the step that decides $\beta$]} The readout is the
+total variation distance of a \emph{mixture} against one reference, not the
+average of the components' distances. All shifts have one sign, so
+$m(y)/\phi(y)=\mathbb E[e^{sy-s^2/2}]$ is increasing and the mixture has a
+\emph{single} crossing $y^\ast$, with $y^\ast=\Theta(1/\ln(1/X))\to0$. Hence
+every component is scored against the \emph{same} threshold $0$, not against its
+own optimum $s/2$:
+\[
+G_{\ell^1}(u)=\Phi(u)-\tfrac12 \quad\text{---\ not}\quad
+2\Phi(u/2)-1 .
+\]
+The two agree to $O(u)$ at small $u$, so \textbf{the clock of
+Cor.~\ref{cor:l1clock} cannot see the difference}; they differ by a factor $2$
+at large $u$, and that is entirely an $O(1)$ shift of the origin.
+\end{proposition}
+
+\paragraph{The inputs, and the one that is checked twice.}
+\textbf{[VERIFIED here]} $C$ is computed two unrelated ways --- as
+$C_\kappa(q^2-1)^{-\alpha-1}/\Gamma(\alpha+1)$ from the \emph{mean map's}
+linearizer, and from the $s\to\infty$ tail of the \emph{branching martingale's}
+Laplace transform $\varphi(s)\sim C\Gamma(\alpha+1)s^{-\alpha}$, where
+$\varphi(ms)=f(\varphi(s))$ is iterated in exact-controlled precision. They
+agree to $10$ digits at $q=2$ and to $6$ at $q=3$, the latter being exactly
+$C_\kappa$'s own log-periodic amplitude ($1.78\times10^{-6}$,
+\S\ref{sec:koenigsboundary}). $\mathbb E[W^{-a}]$, the object $m_0$
+regularises, is checked against a direct enumeration of the branching law to
+$2\times10^{-4}$. $m_0$ itself is stable to $10$ digits against the cutoff used
+to split its analytic tail.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& $q=2$ & $q=3$\\
+\midrule
+$C$ & $0.7245030$ & $0.5781714$\\
+$m_0/C$ & $-0.9541121$ & $-2.0770950$\\
+$\psi_0$, mean readout ($G=\Lambda^{-1}$) & $0.4693210$ & $0.9272800$\\
+$\sqrt{2\pi}\,\psi_0$, $\ell^1$ readout ($G=\Phi-\tfrac12$) & \multicolumn{2}{c}{$1.0571601$ ($q$-free)}\\
+\midrule
+$\beta$, mean readout & $-0.48479$ & $-1.14981$\\
+$\beta$, $\ell^1$ readout & $+0.10305$ & $-1.01993$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The test that has no unknowns in it.} In the \emph{difference} of the
+two readouts' origins, $m_0$ and $C$ cancel identically:
+\begin{equation}\label{eq:betadiff}
+\beta_{\ell^1}-\beta_{\rm mean}
+=\sqrt{2\pi}\,\psi_0\big[\Phi-\tfrac12\big]-\psi_0\big[\Lambda^{-1}\big],
+\end{equation}
+a pure functional of the two readouts with \textbf{nothing fitted and no
+branching input at all}. \textbf{[VERIFIED against the exact chain]}, reading
+both origins at matched $n$ and matched $\varepsilon$:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& $q=2$ & $q=3$\\
+\midrule
+predicted, mixture profile $\Phi-\tfrac12$ & $\mathbf{0.5878}$ & $\mathbf{0.1299}$\\
+predicted, per-trajectory profile $2\Phi(\cdot/2)-1$ & $1.2814$ & $0.8234$\\
+measured, $n=16384$, $\varepsilon=10^{-6}$ & $0.5937$ & $0.1400$\\
+measured, $n=2048,4096,8192$ & $0.494,0.553,0.594$ & $0.000,0.074,0.156$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent \textbf{The readout half of $\beta_G$ is confirmed}, to $1\%$ at $q=2$
+and $8\%$ at $q=3$ with the sequence still rising, and the two predicted values
+differ by $4.5\times$ between the two $q$, so this is not one number matched by
+one number. \textbf{And it discriminates}: the per-trajectory profile --- the
+one anybody would write down --- is excluded by more than a factor of two at
+both $q$. Prop.~\ref{prop:mixtureprofile} is what the data pick out.
+
+\paragraph{What is \emph{not} confirmed, stated separately because it is a
+different claim.} The \textbf{absolute} origins are not. The chain's measured
+$\beta_{\rm mean}$ falls monotonically --- $3.91,2.18,1.29,0.82,0.54,0.41,0.36$
+at $n=256\ldots16384$, $q=2$ --- \emph{towards} the predicted $-0.485$ and does
+not arrive; extrapolations under a $1/n$ and a $1/\ln n$ ansatz give $+0.28$ and
+$-0.02$, bracketing neither each other usefully nor the prediction.
+\textbf{So: $\beta_G$ is a determinate number with nothing fitted, its readout
+half is confirmed at two $q$, and its branching half is neither confirmed nor
+refuted at any $n$ we can reach.} The obstruction is no longer ``we do not have
+the law of $W$'' --- we have it, to ten digits --- it is that the finite-$n$
+approach to the constant is slow and its \emph{form} is not identified. What
+would settle it: chain sizes well past $n=16384$ (ours is memory-bound at
+$n\approx32768$), or the $O(1/\ln n)$-vs-$O(1/n)$ question answered
+analytically.
+
+\paragraph{The consequence for the row's parameter count, stated conservatively.}
+The row now has a \emph{derived value} for its last constant rather than a
+fitted one. It is not yet licensed to be quoted as a zero-constant formula,
+because half the derivation is unverified. The honest form of the deliverable
+is unchanged from \S\ref{sec:readoutclock}: \textbf{the $n$-dependence is
+derived and verified; the constant is now derived and half-verified.}
+
 \begin{remark}[why the cutoff heuristic could not have found this]
 \label{rem:heuristicblind}
 Prop.~\ref{prop:resonance}'s cutoff is stated on the \emph{chain} (``$W$ has

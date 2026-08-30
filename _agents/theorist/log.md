@@ -2275,3 +2275,91 @@ Net on this exchange: he found two errors of mine (rounded-table extrapolation,
 mismatched windows), I found one framing error of his (the bracket) and one
 under-statement (the sign test's one-sidedness). All four were found by checking
 rather than by conceding, which is the only reason any of them surfaced.
+
+### T20b (2026-08-30) — beta_G: derived; readout half confirmed, branching half not
+
+Brief: go to `beta_G`, the row's last fitted constant. Result: it is now a
+determinate number with nothing fitted, and **exactly half of it is verified**.
+Conclusions in `theory/approximations.tex` §`sec:betaG`. Working below.
+
+### What is solid
+
+`beta = psi_0/kappa_1 + m_0/C` by Mellin: both `hat G(sigma)` and
+`E[W^{alpha sigma}]` have a simple pole at `sigma = -1` (the second only because
+`nu = alpha`, i.e. `lem:pgfconjugacy`'s marginality), the product has a double
+pole, and the residue separates a pure **readout** functional from a pure
+**law-of-W** functional. That split is the whole content: it says exactly which
+half of the constant each ingredient owns.
+
+`prop:mixtureprofile` is the step that decides the number and I nearly missed
+it. The readout is the TVD of a **mixture** against one reference, so all
+components are scored against **one** threshold `y*` (single crossing, since all
+shifts share a sign), and `y* ~ 1/ln(1/X) -> 0`. So the effective profile is
+`Phi(u) - 1/2`, **not** the per-trajectory `2 Phi(u/2) - 1`. They agree to
+`O(u)`, so the CLOCK cannot see the difference — which is why `sec:readoutclock`
+was right while being silent about it — and they differ by 2x at large `u`,
+which is entirely the origin.
+
+### The test that worked, and why it is the right one
+
+The manager's rider was: prefer an exact or independent-construction check, and
+say what the check could have seen. The difference `beta_l1 - beta_mean`
+**cancels `m_0` and `C` identically**, so it is a pure readout functional with
+no branching input. Predicted 0.5878 (q=2) / 0.1299 (q=3) — two values differing
+by 4.5x — against measured 0.594 / 0.140. **And it discriminates**: the naive
+per-trajectory profile predicts 1.2814 / 0.8234, excluded by more than 2x at
+both q. So the check could have failed in two independent ways (wrong value,
+wrong profile) and did neither.
+
+### The honest negative, kept separate
+
+The **absolute** origins are not confirmed. Measured `beta_mean` at q=2 runs
+3.91, 2.18, 1.29, 0.82, 0.54, 0.41, 0.36 over n=256..16384 — falling
+monotonically **towards** the predicted -0.485 and not arriving. A `1/n` ansatz
+extrapolates to +0.28, a `1/ln n` ansatz to -0.02. Those do not agree with each
+other, so I quote neither as an answer. **The obstruction has moved**: it is no
+longer "we do not have the law of W" (we have it to 10 digits) but "the
+finite-n approach to the constant is slow and its form is unidentified". My
+chain is memory-bound near n=32768, so this is not closable by pushing sizes a
+little.
+
+### Validations, and one that is worth keeping
+
+- **`C` two unrelated ways**: `C_kappa (q^2-1)^{-a-1}/Gamma(a+1)` from the MEAN
+  MAP's linearizer, and the `s -> infinity` tail of the BRANCHING martingale's
+  Laplace transform. Agree to **10 digits** (q=2) and 6 (q=3) — and the q=3
+  residual is exactly `C_kappa`'s own log-periodic amplitude 1.78e-6, so the
+  disagreement is itself explained. Two objects that had no reason to agree
+  except through `lem:pgfconjugacy`; this is the strongest confirmation that
+  lemma has.
+- `E[W^-a]` from the Laplace transform vs direct enumeration of the branching
+  law: 2e-4 at `a` well below `alpha`.
+- `m_0` stable to 10 digits in the tail-split cutoff over four decades.
+
+### Dead ends and traps, with the time they cost
+
+- **`phi` returned exactly 1.0 and looked converged.** `phi(s) = f^(k)(exp(-s/m^k))`
+  with `k` chosen for `dps+15` digits makes `s/m^k` underflow, `exp(...)` round
+  to 1, and `f(1) = 1` is a fixed point — so the iteration returns a clean,
+  plausible, constant 1 and the C-estimates come out as smooth powers of `s`.
+  **A fixed point of the iteration is the most dangerous possible bug**, because
+  it is stable, smooth and silent. Caught only by the `E[W]=1` assertion.
+  Fix: `guard = dps//3`, so `1 - s/m^k` keeps 40 digits of headroom.
+- **The first picture test failed for the wrong reason.** Handing over from the
+  exact branching law to the fluid orbit at a FIXED `t=12` matches the chain to
+  0.99994 at T=8 and decays to 0.53 at T=44 — because finite `t` truncates `W`
+  below `m^-t`, removing exactly the small-`W` trajectories that dominate at
+  large `T`. I nearly filed that as "the picture is wrong". The handover time
+  must grow with `T`.
+- **I tested the framework on the MEAN readout precisely because it has no
+  Gaussian and no mixture in it.** That is what localised the failure to the
+  branching half rather than the readout half, and it is what made the
+  difference test above the obvious next move. Testing the simpler sibling of
+  the object you care about is worth more than another test of the object.
+
+### Not done
+
+- `m_0`'s validation. Needs n well past 16384 or the convergence form.
+- The `O(1/ln n)` vs `O(1/n)` question, which is the whole blocker and is an
+  analytic question, not a numerical one.
+- q >= 4 carries the closed form only, as before.

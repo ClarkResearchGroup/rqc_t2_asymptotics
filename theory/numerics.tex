@@ -555,7 +555,16 @@ $q=5$, $n=64$ & $+8.3\times10^{-17}$ & $1.4\times10^{-35}$ & \textbf{passes} \\
 \end{center}
 \noindent \textbf{It caught three of seven.} The floor noise here is a few ulps
 of an eigenvalue of size $\sim0.1$ and lands positive about as often as
-negative, so \textbf{the test is close to a coin flip on the floor}. The last
+negative, so \textbf{the test is close to a coin flip on the floor}.
+\textbf{The integer is not transferable and the conclusion is.} ``Three of
+seven'' is a property of (construction, precision, run), not of the test: a
+second, independently built chain on the same quantity fires on two rows where
+this one passes, and returns $+2.6\times10^{-16}$ where this one returns
+$+8.3\times10^{-17}$ --- the recurring $8.3\times10^{-17}$ is an ulp pattern of
+one construction. Expect a different count elsewhere; expect ``near a coin
+flip, never a gate'' everywhere. \textbf{Quoting a rate without its
+construction is how it hardens into a constant}, which is the mismatched-window
+error of \S\ref{sec:floors} one axis over. The last
 row passes while being wrong by $5.9\times10^{18}$ relative. Hence, and this is
 the whole of how it must be stated:
 
@@ -576,10 +585,20 @@ coefficients grow with the window. On the same data at $q=2$, $n=64$: two
 independently built chains give $9.21\times10^{-15}$ and $8.60\times10^{-15}$
 against the exact $1.0023\times10^{-14}$ --- $8\%$ and $14\%$ wrong, both
 comfortably clearing a $5\times10^{-15}$ value floor and both sign-correct. Fed
-to a three-parameter fit whose coefficient norm grows $0.74\to1.74$ across the
-windows, a $1\%$ input error moves the answer by $0.011$ rising to $0.025$
-against a signal of $0.010$: the fit returned $1.216$ where the converged value
-is $1.010$. Two floors, three orders apart, are needed.
+to a three-parameter fit, they returned $1.216$ and $1.125$ where the exact
+input gives $1.0105$ and the converged value is $1.010$. Two floors, three
+orders apart, are needed.
+
+\textbf{State the sensitivity as the fit's own coefficient, not as a rule of
+thumb.} A least-squares fit of $L$ is a \emph{linear functional}
+$L=\mathbf c\cdot\mathbf y$ of $\mathbf y=-\ln(\text{split})$, so the excursion
+caused by one bad entry is an \emph{identity}, not an estimate: here $c_{64}
+=0.9345$ and $0.9345\ln(1/0.858)/\ln2=0.206$ reproduces the observed
+$1.2163-1.0105$ exactly. The coefficient norm grows $0.74\to1.74$ across the
+windows, which is \emph{why} headroom must grow with the window. ``A $1\%$
+error moves it by $0.025$'' is the same fact stated in a form that does not
+survive contact with a different fit; $\mathbf c$ does, and it is free ---
+every linear least squares already computes it.
 
 \begin{quote}
 \textbf{An extrapolation needs headroom above the floor, not merely to clear

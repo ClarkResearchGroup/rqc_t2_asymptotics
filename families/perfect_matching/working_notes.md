@@ -1208,3 +1208,154 @@ comfortably below both, and `/usr/bin/time -l` reports **0 swaps** for the n=14
 run, so the 33.2 s is a time measurement and not a swap measurement. Anything
 this family plans in the 5.6-8.0 GiB band would not be, and that is SP1b's
 (Anna/Manager's) call on the base, not mine.
+
+---
+## 2026-08-29 — Iggy Implementer — notion #1, `anticoncentration`, end to end
+
+`anticon.py`, four stages, each inside the cap: `gate` 11 s, `curve` 44 s,
+`regime` 33 s, `ladder` 46 s. Pinned interpreter. Suite 201 passed, 4 skipped.
+
+### The route was already built and nobody noticed
+
+In the shell chain the state is the Hamming-weight class of `a` for the query
+row `b = 0`, and **class `k = 0` is the single label `a = 0`, multiplicity
+`C(n,0) = 1`.** So `u[0] = P[0]/Pi[0] - 1` in the ratio gauge is exactly this
+notion, with no multiplicity in the readout — the one place in this family
+where a lumped route reads a *label* rather than a *class*. That is why
+`ORDERING.md` put it first on reach grounds: it goes to **n = 1024** where
+`relative_weak` needs the whole row.
+
+Gated against the full `2^n` route at n=4..14, T=1,2,4,8,12: worst **2.3e-14**
+relative. The two share only `gate_weights`.
+
+**And it moved a reach number.** The shell chain was recorded as "n = 200
+tested; no wall hit". The wall is at **n = 1024**, and it is a REPRESENTATION
+wall: `shell_reference` builds `C(n, n/2)` as a Python int and converts to
+float, and `C(1280, 640)` raises `OverflowError`. Third time this family has
+had a reach quoted without the resource that binds it.
+
+### F-VI, the formula
+
+    AC(n, T) ~= (c n + d) * lam_*(n)^T,   lam_* = 2/(q^2+1) + 1/(N-1)
+    q = 2:  c = 2.159056,  d = -4.0911     [F], least squares on n = 128..1024
+
+Box: q=2, n=64..1024, eps in [1e-3, 1e-1]. Amplitude's own relative error
+<= 3.9e-4 for n>=128, 3.6e-3 at n=64, and it **breaks down below that** —
+2.4e-2 at n=32, 4.7e-2 at n=16. Constants' stability: refitting on n>=256
+instead of n>=128 moves `c` by 6.1e-5 relative and `d` by 0.10.
+
+**The linear-in-n form is measured, not derived, and the q-law is open.**
+c = 2.159 / 5.156 / 14.29 at q = 2 / 3 / 5, so c/q^2 = 0.540 / 0.573 / 0.575 —
+not a constant, and I could not find a closed form. Escalating rather than
+fitting around it.
+
+### The ablation, run before the fit (rule 2), and it names the step
+
+Depth-to-reach in layers; E1 = rank-1 with exact A and exact lam_1, E2 adds
+lam_*, E3 adds the fitted amplitude and IS the delivered formula.
+
+| eps | rung | n=16 | 32 | 64 | 128 | 256 | 512 | 1024 |
+|---|---|---|---|---|---|---|---|---|
+| 1e-1 | E1-E0 | -0.052 | -0.191 | -0.108 | -0.077 | -0.070 | -0.062 | -0.056 |
+| 1e-1 | E3-E0 | -0.267 | -0.238 | -0.116 | -0.079 | -0.070 | -0.062 | -0.056 |
+| 1e-2 | E1-E0 | -0.017 | -0.039 | -0.014 | -0.009 | -0.007 | -0.007 | -0.006 |
+| 1e-2 | E3-E0 | -0.344 | -0.091 | -0.023 | -0.011 | -0.007 | -0.007 | -0.007 |
+| 1e-3 | E1-E0 | -0.005 | -0.007 | -0.002 | -0.001 | -0.001 | -0.001 | -0.001 |
+| 1e-3 | E3-E0 | -0.445 | -0.065 | -0.012 | -0.003 | -0.001 | -0.001 | -0.001 |
+
+Every rung is one-signed and shrinking in `n`. **At n>=256 the three rungs are
+indistinguishable: the entire residual is the rank-1 truncation, and both the
+semi-empirical eigenvalue and the fitted amplitude are free.** At n<=32 the
+eigenvalue rung is the largest single cost (-0.50 layers at n=16, eps=1e-3),
+which is `lam_*`'s O(N^-2) error at small N, not an amplitude defect.
+
+### The sign rule inverts in depth currency, and my own check fired on it
+
+`AC(T) = sum_{i>=1} u_i(0)^2 lam_i^T` has non-negative coefficients
+unconditionally (squares) and non-negative eigenvalues under A1'', so a rank-r
+truncation is <= exact at every depth. **A curve everywhere lower crosses `eps`
+EARLIER**, so on a depth-to-reach the correct direction is `T_est <= T_exact` —
+the opposite inequality to the one on the error.
+
+I wrote the assertion the other way round and it fired immediately on correct
+output (n=16, eps=0.1: E1 at 7.7191 layers against exact 7.7706). Cheapest
+possible demonstration that §0.4's rule has to be re-derived in whatever
+currency you are quoting. Recording it because the check firing on a correct
+number is exactly as informative as it firing on a wrong one, and only one of
+those gets written down by default.
+
+### The regime, SETTLED — `PATTERN.md` §B's open item closes
+
+§B records it in two currencies it calls unreconciled: a depth condition
+`T >= 3`, and a size-and-gate-count condition `n >= 7` with >= 2 gates per site.
+One PM layer is one gate per site, so "2 gates per site" is `T >= 2` here.
+Measured `T*(n)` = the first depth from which `AC == relative_weak` at every
+larger depth (n<=14 full `2^n` route, n>=16 pair chain over every query-row
+weight, T<=16):
+
+| n | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 24 | 32 | 48 | 64 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T* | — | 3 | 3 | 3 | 3 | **2** | 2 | 2 | 2 | 2 | 2 |
+
+**They are not the same condition, and each is right on half the range.**
+`T >= 3` is exact for 6<=n<=12 and conservative for n>=14; the gate-count
+reading `T >= 2` is exact for n>=14 and FALSE for 6<=n<=12. The size clause
+`n >= 7` is TOO STRONG here — n=6 already has T*=3. n=4 has no T*. So §B's
+recommended conjunction is safe over the whole range and strictly conservative
+at both ends, and this is an answer rather than "they are the same condition
+twice", which is what §B guessed and explicitly said not to assume.
+
+Consequence for the coincidence recorded in `theory.tex` §7: it extends from
+n=6,8 to n=64, and what it certifies sharpens — **below T*, anticoncentration
+is a strict lower bound**, so it certifies the extremal-label claim and the
+diagonal collapse only at and above T*. Never an upper bound on eps_r, at any
+depth.
+
+### A finding that contradicts `PATTERN.md` §0.6 item 4's rule of thumb
+
+2.5's amplitude is `u_1(0)^2`. I verified the identity against the plateau of
+`AC(T)/lam_1^T` at n=4..14 (agreement to the plateau's own drift), and then
+measured how far each eigenvector route survives. Relative error of `A` against
+the plateau, q=2:
+
+| n | 64 | 128 | 256 | 512 | 1024 |
+|---|---|---|---|---|---|
+| stochastic gauge, `np.linalg.eig` | 2.5e-13 | 1.8e-10 | **2.1e-3** | **1.0** (returned 7.9e26) | **1.0** |
+| symmetrised gauge, `np.linalg.eigh` | <=1e-13 | <=1e-11 | <=1e-11 | <=1e-11 | **1.0** (returned 7.1e74) |
+
+**The stochastic gauge fails FIRST — at n=256 — and the symmetrised gauge
+survives to n=512.** §0.6 item 4 says "stochastic gauge for anything that must
+reach large `n` or read a tail", and §2.5 repeats it. On this object that rule
+sends you to the worse route by a factor of two in `n`.
+
+My reading of why, offered as a mechanism and not a theorem: both routes carry
+the same `sqrt(Pi_max/Pi_min)` conditioning, but they place it differently. In
+the stochastic gauge the eigenvector *matrix* is ill-conditioned by that
+factor, so a backward-stable `eig` has its forward error amplified inside the
+solve. In the symmetrised gauge the eigensolve is on an orthogonal basis and
+the whole conditioning is a single final division by `sqrt(Pi[0])` — one
+exactly-representable scalar, no amplification. The symmetrised route then dies
+at n=1024 for a different and simpler reason: `v_1(0) = sqrt(A Pi[0])` is
+~1e-63 at n=512 and ~1e-127 at n=1024, and an entry that small in a unit vector
+is below what `eigh` resolves.
+
+**Neither is the production route.** The amplitude is taken from the plateau,
+which reads no eigenvector, is clean to n=1024, and is what §0.3 says to do
+anyway — an L2-accurate eigenvector cannot certify a pointwise amplitude at a
+label in the tail of `pi`, and `k=0` is the extreme tail. Reported upward as a
+`PATTERN.md` defect: the rule of thumb is stated flat and is wrong here.
+
+### One accuracy question that had to be answered rather than defaulted
+
+The plateau still carries the second mode, decaying like `(lam_2/lam_1)^T`, so
+the amplitude wants `T` as large as possible; the ratio gauge's roundoff floor
+is `~20 eps_mach` INDEPENDENT of `n`. So `Tmax` is chosen per `n` by running
+the curve down to 1e-13 rather than fixed. A fixed `Tmax = 40` leaves a **4e-7**
+residual at n=16 and is wasteful at n=512; choosing it brings the drift to
+<= 6.4e-8 everywhere and <= 1.3e-11 for n>=64. **The drift is reported with
+every amplitude and IS its error bar** — and it is what the gate against the
+eigenvector route is toleranced on. A fixed 1e-8 tolerance there rejected a
+CORRECT pair at n=14: the plateau and the eigenvector disagreed by 3.8e-7,
+which was the plateau's own drift at the time and not a discrepancy. After the
+adaptive `Tmax` the drift is 2.1e-9 and the disagreement 2.4e-8, and the gate
+is toleranced at 20x the measured drift rather than at a constant.

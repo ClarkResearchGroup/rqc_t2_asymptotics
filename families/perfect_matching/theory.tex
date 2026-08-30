@@ -368,6 +368,147 @@ growth phase} --- the erf readout and the Koenigs linearisation are free. Whethe
 $\kappa$ is derivable from first principles is the most interesting open
 question this family carries.
 
+\subsection*{Anticoncentration --- the formula, the ablation, and the regime}
+\label{sec:anticon}
+
+\texttt{PATTERN.md}~\S B: this is the relative-error playbook with the label
+step deleted. The query label is all-zeros by definition, so steps 2.1--2.3 do
+not exist and what is left is the rank, the amplitude and the eigenvalue.
+
+\begin{equation}\label{eq:anticon}
+\operatorname{AC}(n,T)\;=\;\frac{K^T(0,0)}{\pi_0(0)}-1
+\;\simeq\;A(n)\,\lambda_*(n)^{T},
+\qquad
+A(n)=c\,n+d,
+\qquad
+\lambda_*=\frac{2}{q^2+1}+\frac{1}{N-1},
+\end{equation}
+with, at $q=2$, $c=2.159056$ and $d=-4.0911$. \textbf{[FITTED]} --- two
+constants, least squares on the exact amplitudes over $n=128$--$1024$.
+
+\paragraph{Fitted regime --- quote this whenever \eqref{eq:anticon} is quoted.}
+$q=2$; $n=64$--$1024$; $\epsilon\in[10^{-3},10^{-1}]$. The amplitude's own
+relative error is $\le3.9\times10^{-4}$ for $n\ge128$ and $3.6\times10^{-3}$ at
+$n=64$; \textbf{the two-constant form breaks down below that} --- $2.4\%$ at
+$n=32$ and $4.7\%$ at $n=16$ --- and must not be quoted there. Refitting on
+$n\ge256$ instead of $n\ge128$ moves $c$ by $6.1\times10^{-5}$ relative and $d$
+by $0.10$, which is what licenses calling them $n$-independent.
+\textbf{Nothing is validated outside this box.}
+
+\paragraph{The ablation says which step costs what, and the answer is: only the
+truncation, and only at small $n$.} Depth-to-reach in layers, $q=2$, each rung
+turning on exactly one approximation (E1 rank-1 with exact amplitude and exact
+$\lambda_1$; E2 substitutes $\lambda_*$; E3 substitutes the fitted amplitude
+too, i.e.\ E3 \emph{is} \eqref{eq:anticon}):
+
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$n$ & $16$ & $32$ & $64$ & $128$ & $256$ & $512$ & $1024$\\
+\midrule
+\multicolumn{8}{l}{$\epsilon=10^{-1}$}\\
+E1$-$E0 & $-0.052$ & $-0.191$ & $-0.108$ & $-0.077$ & $-0.070$ & $-0.062$ & $-0.056$\\
+E2$-$E0 & $-0.327$ & $-0.209$ & $-0.111$ & $-0.078$ & $-0.070$ & $-0.062$ & $-0.056$\\
+E3$-$E0 & $-0.267$ & $-0.238$ & $-0.116$ & $-0.079$ & $-0.070$ & $-0.062$ & $-0.056$\\
+\multicolumn{8}{l}{$\epsilon=10^{-2}$}\\
+E1$-$E0 & $-0.017$ & $-0.039$ & $-0.014$ & $-0.009$ & $-0.007$ & $-0.007$ & $-0.006$\\
+E3$-$E0 & $-0.344$ & $-0.091$ & $-0.023$ & $-0.011$ & $-0.007$ & $-0.007$ & $-0.007$\\
+\multicolumn{8}{l}{$\epsilon=10^{-3}$}\\
+E1$-$E0 & $-0.005$ & $-0.007$ & $-0.002$ & $-0.001$ & $-0.001$ & $-0.001$ & $-0.001$\\
+E3$-$E0 & $-0.445$ & $-0.065$ & $-0.012$ & $-0.003$ & $-0.001$ & $-0.001$ & $-0.001$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every rung's residual is \textbf{one-signed and shrinking in $n$}, which is
+\texttt{PATTERN.md}~2.3's criterion for a constant that may legitimately be
+fitted. \textbf{At $n\ge256$ the three rungs are indistinguishable}: the whole
+residual is the rank-1 truncation and both the semi-empirical eigenvalue and
+the fitted amplitude are free. At $n\le32$ the eigenvalue rung is the largest
+single cost ($-0.50$ layers at $n=16$, $\epsilon=10^{-3}$), which is
+$\lambda_*$'s $O(N^{-2})$ error at small $N$ and not a defect of the amplitude.
+\textbf{[VERIFIED here]}, $n=16$--$1024$.
+
+\paragraph{The sign is a proof and it inverts in depth currency.}
+$\operatorname{AC}(T)=\sum_{i\ge1}u_i(0)^2\lambda_i^T$ has non-negative
+coefficients unconditionally (they are squares) and non-negative eigenvalues
+under $A1''$, so a rank-$r$ truncation is $\le$ exact \emph{at every depth}. A
+curve everywhere lower crosses $\epsilon$ \emph{earlier}, so the correct
+direction on a depth-to-reach is $T_{\rm est}\le T_{\rm exact}$ --- the
+opposite inequality to the one on the error itself. Every entry above is
+negative; the check is live and fired once, on correct output, when it was
+written in the wrong currency.
+
+\paragraph{The amplitude is $u_1(0)^2$, and reading it from an eigenvector is
+the wrong route past $n\sim128$.} Under $A6$ and $A7$ the amplitude is the
+dominant eigenvector squared at the all-zeros label, and that identity is
+verified here against the plateau of $\operatorname{AC}(T)/\lambda_1^T$ to the
+plateau's own drift at $n=4$--$14$. It is \textbf{not} how the numbers above
+are produced. Measured, $q=2$, against the plateau:
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+$n$ & $64$ & $128$ & $256$ & $512$ & $1024$\\
+\midrule
+stochastic gauge, \texttt{eig} & $2.5\times10^{-13}$ & $1.8\times10^{-10}$ & $2.1\times10^{-3}$ & $1.0$ & $1.0$\\
+symmetrised gauge, \texttt{eigh} & $\le10^{-13}$ & $\le10^{-11}$ & $\le10^{-11}$ & $\le10^{-11}$ & $1.0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(Relative error of $A$; ``$1.0$'' means the route returned a number of order
+$10^{26}$ or larger.) \textbf{The stochastic gauge fails first, at $n=256$, and
+the symmetrised gauge survives to $n=512$} --- the opposite order to the rule of
+thumb in \texttt{PATTERN.md}~\S0.6 item 4, which sends a tail-reading route to
+the stochastic gauge. See \S\ref{sec:open}; the plateau route, which reads no
+eigenvector at all, is the one used and it is clean to $n=1024$.
+
+\paragraph{$\lambda_1$ from the plateau, and its own accuracy.} The plateau is
+run down to $10^{-13}$ rather than to a fixed depth, because the ratio gauge's
+roundoff floor is $\sim20\epsilon_{\rm mach}$ \emph{independent of $n$} while
+the residual second mode decays like $(\lambda_2/\lambda_1)^T$. A fixed
+$T_{\max}=40$ leaves a $4\times10^{-7}$ residual in the amplitude at $n=16$;
+choosing $T_{\max}$ per $n$ brings the plateau drift to $\le6.4\times10^{-8}$
+everywhere and $\le10^{-11}$ for $n\ge64$. The drift is reported with every
+amplitude and \emph{is} its error bar.
+
+\subsection*{Anticoncentration's regime, settled by measurement}
+\label{sec:anticonregime}
+
+\texttt{PATTERN.md}~\S B records the regime in two currencies it calls
+unreconciled --- a depth condition $T\ge3$, and a size-and-gate-count condition
+$n\ge7$ with at least two gates per site --- and says the argmax table settles
+it. One PM layer applies exactly one gate per site, so ``two gates per site''
+is $T\ge2$ here. Measured: $T^*(n)$, the first depth from which the exact
+anticoncentration equals the exact weak relative error at every larger depth.
+
+\begin{center}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+$n$ & $4$ & $6$ & $8$ & $10$ & $12$ & $14$ & $16$ & $24$ & $32$ & $48$ & $64$\\
+$T^*$ & --- & $3$ & $3$ & $3$ & $3$ & $2$ & $2$ & $2$ & $2$ & $2$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{They are not the same condition, and each is right on half the range.}
+$T\ge3$ is exact for $6\le n\le12$ and \emph{conservative} for $n\ge14$;
+$T\ge2$ (the gate-count reading) is exact for $n\ge14$ and \emph{false} for
+$6\le n\le12$. The size clause $n\ge7$ is \emph{too strong} for this family:
+$n=6$ already has $T^*=3$. $n=4$ has no $T^*$ --- it is the documented
+exception, where the weight-two row wins at every depth. So the conjunction
+\texttt{PATTERN.md} recommends is safe over the whole range and strictly
+conservative at both ends. \textbf{[VERIFIED here]}, $q=2$, $n=4$--$64$,
+$T\le16$; $n\le14$ on the full $2^n$ route, $n\ge16$ on the pair chain over
+every query-row weight.
+
+This also extends \S\ref{sec:coincide}'s third coincidence from $n=6,8$ to
+$n=64$, and \textbf{sharpens what it certifies}: below $T^*$ anticoncentration
+is a strict lower bound on the relative error, so it certifies the
+extremal-label claim and the diagonal collapse only at and above $T^*$. It is
+never an upper bound on $\epsilon_r$, at any depth.
+
 \subsection*{The subdominant eigenvalue --- which $1/N$ to use (settled)}
 \label{sec:lamstar}
 
@@ -819,6 +960,7 @@ brickwork at even depth, and it is the same property that makes A1 true here ---
 so the two are one fact about this family, not two.
 
 \section{Open questions}
+\label{sec:open}
 
 %% Reconciled 2026-08-29 against ../graph_t2_simplified/pm_ensemble/fable_review/,
 %% a completed review whose results were never folded back upstream. The source

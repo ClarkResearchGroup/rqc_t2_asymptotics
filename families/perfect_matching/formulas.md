@@ -3,20 +3,20 @@
 Compiled 2026-08-29. Scope: every asymptotic formula this project has obtained
 for the PM/PCG family, across all nine convergence notions.
 
-**Headline: there are four complete asymptotic formulas, not nine — plus one
-partial result and one empty row.** The four cover seven of the nine notions:
-four directly, three more through identities that are *proved* rather than
-observed. `relative_strong` has a **derived depth slope but no amplitude**.
-`anticoncentration` has **nothing** — though its approximation scheme exists and
-has simply never been instantiated here, which makes it the cheapest hole in the
-table.
+**Updated 2026-08-29: the empty row is filled by F-VI.** There are now **five**
+complete asymptotic formulas covering **eight** of the nine notions — five
+directly, three more through identities that are *proved* rather than observed.
+(The formula labels run F-I…F-IV and F-VI; F-V is `relative_strong`'s partial
+slope result and is unchanged.)
+`relative_strong` remains the one partial result: a **derived depth slope but no
+amplitude**.
 
 | | count |
 |---|---|
-| notions with a **complete** asymptotic formula | **7 of 9** |
-| **distinct** formulas behind those seven | **4** |
+| notions with a **complete** asymptotic formula | **8 of 9** |
+| **distinct** formulas behind those eight | **5** |
 | notions with a **partial** result (slope, no amplitude) | 1 (`relative_strong`) |
-| notions with **nothing** | 1 (`anticoncentration`) |
+| notions with **nothing** | **0** |
 
 **One qualitative fact worth reading before the table.** Eight of the nine
 notions converge in `T = Θ(log n)` layers. **`relative_strong` needs
@@ -37,7 +37,7 @@ here, unlike `brickwork/*`). `q = 2` unless stated.
 
 | # | Notion | Sector | Have a formula? | Status | Free params | Verified range | Whose numbers |
 |---|---|---|---|---|---|---|---|
-| 1 | `anticoncentration` | same | **No** — scheme exists, never instantiated | — | — | exact only, `n≤8`, `T≤12` | ours |
+| 1 | `anticoncentration` | same | **Yes** — `A(n) λ_*^T`, `A = cn + d` (**F-VI**) | `[F]` | 2 (`c`, `d`) | `q=2`, `n=64..1024`, `eps∈[1e-3,1e-1]` | ours |
 | 2 | `spectral_gap_weak` | same | **Yes** — λ\* (**F-I**) | [C] form, [V] here | none (2-term) | `n=64,200` ours; `N=128..2048` upstream | both |
 | 2′ | `spectral_gap_strong` | both | **Yes** — *identical to #2, by theorem* | [D] `prop:sectorsim` | none | all `n`, all `q`, exact | ours |
 | 3 | `relative_weak` | same | **Yes** — ε_r (**F-II**) | [D] upstream; rate + amplitude [V] here | none | `48≤N≤4096` upstream; `n=64,200` ours | mostly upstream |
@@ -694,51 +694,75 @@ directions in `n`.
 
 ---
 
-## The one notion with nothing
-
-### #1 · `anticoncentration` — the scheme exists and has never been instantiated
+## #1 · `anticoncentration` — filled 2026-08-29
 
 `anticoncentration` is the all-zeros diagonal entry, `K^T(0⃗,0⃗)/π(0⃗) − 1`. Its
 approximation scheme is strictly *simpler* than #3's: the label step is
 **deleted**, because the label is fixed at `0⃗`. It needs only an amplitude,
-`u_1(0⃗)²`, and the `e^D − 1` readout. **No PM instantiation exists** — no
-amplitude has been computed, and nothing in `reference/*.json` goes beyond the
-exact `n ≤ 8` sweep. **This is the cheapest missing entry in the table.**
+`u_1(0⃗)²`, and the eigenvalue.
 
-**It is a one-sided bound on #3, not an identity — correcting a claim that
-circulates in this family's own notes.** The shared theory is explicit:
+**F-VI.**
 
-> "So it is a *lower bound* on the relative error, never an upper one, and the
-> gap between them is exactly the question of whether `0⃗` is the dominant
-> label. It is not, in general. At depth 0 the optimal label is `1⃗`, with error
-> `~3^n` times the collisional error at `q=2`; the collision probability takes
-> over only for `n ≥ 7` and at least 2 gates per site. … **Any argument routing a
-> rate through anticoncentration must state its depth and size regime.**"
+    AC(n, T)  ≈  A(n) · λ_*(n)^T,     A(n) = c·n + d,     λ_* = 2/(q²+1) + 1/(N−1)
 
-What we measured is the numerical *coincidence* that follows when `0⃗` is in fact
-the argmax. Verified here on `reference/all_notions.json`:
+with `c = 2.159056`, `d = −4.0911` at `q = 2`. **`[F]` — two fitted constants,
+least squares on the exact amplitudes over `n = 128..1024`.**
+
+**Box: `q = 2`; `n = 64..1024`; `eps ∈ [1e-3, 1e-1]`.** Nothing is validated
+outside it. The delivered formula's depth residual is **−0.011 layers at
+`n = 128` and −0.007 at `n = 1024`** (`eps = 1e-2`), one-signed and shrinking
+in `n`. The two-constant amplitude **breaks down below `n = 64`** — 2.4%
+relative at `n = 32`, 4.7% at `n = 16` — and must not be quoted there.
+
+**The ablation names the responsible step** (`theory.tex` §Anticoncentration):
+at `n ≥ 256` the rank-1 truncation is the *entire* residual and both the
+semi-empirical eigenvalue and the fitted amplitude are free; at `n ≤ 32` the
+eigenvalue rung dominates, which is `λ_*`'s `O(N⁻²)` error at small `N`.
+
+**The linear-in-`n` amplitude is measured, not derived, and its `q`-law is
+open.** `c = 2.159, 5.156, 14.29` at `q = 2, 3, 5`, so `c/q² = 0.540, 0.573,
+0.575` — not a constant. Escalated rather than fitted around.
+
+**Route:** the shell chain's `k = 0` class, which is the single label `a = 0`
+with multiplicity `C(n,0) = 1` — the one place in this family where a lumped
+route reads a label rather than a class, and why this notion reaches `n = 1024`
+where `relative_weak` needs the whole row. Gated against the full `2^n` route at
+`n = 4..14` to `2.3e-14` relative.
+
+### It is a one-sided bound on #3, and the regime is now settled
+
+The shared theory is explicit that this is a **lower** bound on the relative
+error, never an upper one, and that the gap is exactly the question of whether
+`0⃗` is the dominant label. `PATTERN.md` §B recorded the regime in two
+**unreconciled currencies** — a depth condition `T ≥ 3`, and a
+size-and-gate-count condition `n ≥ 7` with at least 2 gates per site — and asked
+for the argmax table. One PM layer is one gate per site, so "2 gates per site"
+is `T ≥ 2` here. **Measured** (`anticon.py::regime`), `T*(n)` = the first depth
+from which `anticoncentration == relative_weak` at every larger depth:
+
+| n | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 24 | 32 | 48 | 64 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `T*` | — | 3 | 3 | 3 | 3 | **2** | 2 | 2 | 2 | 2 | 2 |
+
+**They are not the same condition, and each is right on half the range.**
+`T ≥ 3` is exact for `6 ≤ n ≤ 12` and conservative for `n ≥ 14`; the gate-count
+reading `T ≥ 2` is exact for `n ≥ 14` and **false** for `6 ≤ n ≤ 12`. The size
+clause `n ≥ 7` is **too strong** for this family — `n = 6` already has `T* = 3`.
+So the conjunction `PATTERN.md` recommends is safe over the whole range and
+strictly conservative at both ends. `[VERIFIED here]`, `q=2`, `n=4..64`,
+`T ≤ 16`; `n ≤ 14` on the full `2^n` route, `n ≥ 16` on the pair chain over
+every query-row weight.
+
+This extends the coincidence recorded below from `n = 6, 8` to `n = 64`, and
+sharpens what it certifies: **below `T*` anticoncentration is a strict lower
+bound**, so it certifies the extremal-label claim and the diagonal collapse only
+at and above `T*`. The earlier per-depth table stands:
 
 | n | T=1 | T=2 | T ≥ 3 |
 |---|---|---|---|
 | 4 | rel. diff 0.817 | 0.724 | → **0.566**, never equal |
 | 6 | 0.773 | 0.245 | **bitwise 0.0**, T = 3..12 |
 | 8 | 0.798 | 0.088 | **0.0** at T = 3,4,5,8,9,10; `≤ 2.7e-15` at T = 6,7,11,12 |
-
-*(The `n=8` non-zeros are float64 round-off, not failures. But "exactly 0.0", as
-it is written elsewhere in this family, is bitwise true at `n=6` and at 6 of 10
-depths at `n=8`.)*
-
-The equality onset at `T ≥ 3` is exactly the shared theory's stated threshold —
-the argmax label is `0⃗` only for `T ≥ 3`, so **a squeeze argument fed by an
-anticoncentration curve is wrong at precisely the shallow depths where the
-crossovers live.** Our `n=6` result sits just below the theory's `n ≥ 7`
-collision threshold; recorded as measured, not explained.
-
-**Why this gives us no formula.** The coincidence is a numerical observation at
-two sizes, not a theorem — unlike the identities behind #2′, #7 and #8, which are
-proved. Our all-notions route stops at `n = 8`, so it has never been tested where
-the asymptotics live. **Transporting F-II onto `anticoncentration` for large `n`
-would be exactly the move this compilation exists to avoid.**
 
 **The `n=4` exception, and an unresolved number.** At `n=4` the extremal row is
 `0.658535` of the maximum on the weak relative readout at `T=16` — a weight-2 row
@@ -754,8 +778,10 @@ family's readouts differ from one another by factors of exactly this size.
 
 ## The three identities that *do* carry
 
-These are why seven notions are covered by four formulas. Each is proved; none is
-merely observed. **Contrast #1 above, which is none of these.**
+These are why eight notions are covered by five formulas. Each is proved; none
+is merely observed. **Contrast the anticoncentration/`relative_weak`
+coincidence above, which is none of these — it is a measured argmax agreement
+inside a measured regime, and it is one-sided outside it.**
 
 ### #7 = #5 and #8 = #6 · `measurable_* ≡ additive_*`
 

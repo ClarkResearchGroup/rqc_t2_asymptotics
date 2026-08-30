@@ -108,29 +108,54 @@ def shell_curve(n, q, depths):
     return {T: float(u[T][0]) for T in depths}, drift
 
 
-def rate_and_amplitude(n, q, Tmax=40, window=4):
-    """ `(lambda_1, A, plateau_drift, floor_ok)` from the exact curve.
+def rate_and_amplitude(n, q, target=1e-13, window=4, Tcap=200):
+    """ `(lambda_1, A, plateau_drift, Tmax)` from the exact curve.
 
-    2.5's amplitude WITHOUT reading an eigenvector.  `PATTERN.md` section 0.3
-    is explicit that an `L2`-accurate eigenvector does not pin a pointwise
-    amplitude at the extremal label -- and this label is the extremal one -- so
-    the amplitude is taken as the plateau of `eps(T)/lambda^T`, which is a
-    property of the curve rather than of a mode.  `stage_gate` checks the two
-    against each other at small `n`, where the eigenvector route is trustworthy.
+    2.5's amplitude WITHOUT reading an eigenvector, and after measurement that
+    is the RIGHT way round here rather than a convenience -- see
+    `amplitude_from_eigenvector`, which is the gate and not the production
+    route.  `PATTERN.md` section 0.3 warns that an `L2`-accurate eigenvector
+    does not pin a pointwise amplitude at a label in the tail of `pi`, and
+    `k = 0` is the extreme tail; the plateau is a property of the curve and has
+    no eigenvector in it.
 
-    FLOOR AND PLATEAU, BOTH, always.  `floor_ok` says the window sits above
-    `row_functional_floor`; `plateau_drift` is the relative movement of the
-    extracted amplitude across the window.  A *too-clean* plateau is a symptom,
-    not a reassurance (section 0.6 item 6) -- but here the reprojection is on,
-    and `stage_curve` reports the drift so the two can be told apart.
+    **`Tmax` IS CHOSEN, NOT FIXED, AND THAT IS THE WHOLE ACCURACY QUESTION.**
+    The plateau still carries the second mode, decaying like
+    `(lambda_2/lambda_1)^T`, so the amplitude wants `T` as large as possible --
+    and the ratio gauge's roundoff floor is `~20 eps_mach`, INDEPENDENT of `n`
+    (`working_notes.md`, Phase 1.3), so "as large as possible" means running the
+    curve down to `target` and stopping. A fixed `Tmax = 40` leaves a `4e-7`
+    residual at `n = 16` and is wasteful at `n = 512`. The returned
+    `plateau_drift` is the amplitude's error bar and must be quoted with it.
+
+    FLOOR AND PLATEAU, BOTH, always (section 0.6 item 6). `target` is the floor
+    half; `plateau_drift` is the plateau half. A *too-clean* plateau is a
+    symptom rather than a reassurance -- the reprojection is on in
+    `lumped.run`, and its pre-projection drift is the guard that says so.
     """
-    depths = list(range(1, Tmax + 1))
-    c, _ = shell_curve(n, q, depths)
-    v = np.array([c[T] for T in depths])
+    lam = 1.0/(1.0 + 1.0)                       # provisional, replaced below
+    Tmax = 40
+    for _ in range(3):
+        depths = list(range(1, Tmax + 1))
+        c, _ = shell_curve(n, q, depths)
+        v = np.array([c[T] for T in depths])
+        ok = np.flatnonzero(v > target)
+        if ok.size < window + 2:
+            Tmax = max(window + 3, int(ok.size))
+            depths = list(range(1, Tmax + 1))
+            v = v[:Tmax]
+            break
+        top = int(ok[-1]) + 1                   # last depth above the target
+        if top == Tmax and Tmax < Tcap:
+            Tmax = min(Tcap, 2*Tmax)
+            continue
+        Tmax = top
+        v = v[:Tmax]
+        break
     lam = v[-1]/v[-2]
     A = v[-1]/lam**Tmax
     A0 = v[-1 - window]/lam**(Tmax - window)
-    return lam, A, abs(A/A0 - 1.0), bool(v[-1] > NO.row_functional_floor(n))
+    return lam, A, abs(A/A0 - 1.0), Tmax
 
 
 def amplitude_from_eigenvector(n, q):
@@ -202,13 +227,13 @@ def stage_gate(sizes=(4, 6, 8, 10, 12, 14), depths=(1, 2, 4, 8, 12), q=2):
             record(out, n=n, T=T, value=c[T], route='shell_chain',
                    tolerance=abs(full - c[T]))
         # 2.5's identity, checked rather than assumed: A = u_1(0)^2.
-        lam_p, A_p, _, _ = rate_and_amplitude(n, q)
+        lam_p, A_p, drift_p, _ = rate_and_amplitude(n, q)
         lam_v, A_v = amplitude_from_eigenvector(n, q)
         dl = abs(lam_p - lam_v)/lam_v
         da = abs(A_p - A_v)/A_v
         print(f'n={n:2d}: shell chain vs the full 2^n route, worst relative '
               f'over T={list(depths)}: {worst:.2e} | plateau vs eigenvector: '
-              f'lambda_1 {dl:.1e}, A = u_1(0)^2 {da:.1e}')
+              f'lambda_1 {dl:.1e}, A = u_1(0)^2 {da:.1e} (drift {drift_p:.1e})')
         record(out, n=n, notion='amplitude_plateau_vs_eigenvector',
                value=da, route='shell_chain plateau vs eigh')
         record(out, n=n, notion='lambda_plateau_vs_eigenvector',
@@ -218,15 +243,22 @@ def stage_gate(sizes=(4, 6, 8, 10, 12, 14), depths=(1, 2, 4, 8, 12), q=2):
                 f'the shell chain\'s k=0 entry is not this notion at n={n}: '
                 f'{worst:.3e}. The two share only `gate_weights`, so a '
                 f'disagreement is the lumping or the reference, not roundoff.')
-        if max(dl, da) > 1e-8:
+        # THE TOLERANCE IS THE MEASURED PLATEAU DRIFT, not a constant. The
+        # plateau still carries the second mode; the eigenvector does not. So
+        # the two agree only to the drift, and a fixed tolerance here would
+        # either pass vacuously or fail on a correct pair -- it did the second
+        # at n=14 with a 1e-8 constant, on a 3.8e-7 drift.
+        if max(dl, da) > max(20*drift_p, 1e-12):
             raise AssertionError(
                 f'the plateau amplitude and u_1(0)^2 disagree at n={n} by '
-                f'{da:.3e}. 2.5 says they are the same object under A6+A7; if '
-                f'they are not, the rank is not 1 or the reference is wrong.')
+                f'{da:.3e}, against a plateau drift of {drift_p:.3e}. 2.5 says '
+                f'they are the same object under A6+A7; a disagreement well '
+                f'above the drift means the rank is not 1 or the reference is '
+                f'wrong.')
     write(out, 'gate')
 
 
-def stage_curve(q=2, Tmax=40):
+def stage_curve(q=2):
     """ Phase 1: the exact curve, its rate and its amplitude, as far as the
     route goes.
 
@@ -241,23 +273,24 @@ def stage_curve(q=2, Tmax=40):
                       768, 1024)
     tok = cap.predict('anticoncentration rate + amplitude, n<=1024', 45.0)
     print(f'{"n":>5} {"lambda_1":>14} {"A":>16} {"A/n":>10} '
-          f'{"plateau drift":>14}  slope')
+          f'{"drift":>14} {"Tmax":>4}  slope')
     prev = None
     for n in sizes:
         t0 = time.time()
-        lam, A, drift, ok = rate_and_amplitude(n, q, Tmax=Tmax)
+        lam, A, drift, Tmax = rate_and_amplitude(n, q)
         slope = '' if prev is None else f'{(A - prev[1])/(n - prev[0]):.7f}'
-        print(f'{n:5d} {lam:14.10f} {A:16.6f} {A/n:10.6f} {drift:14.1e}  '
-              f'{slope}')
+        print(f'{n:5d} {lam:14.10f} {A:16.6f} {A/n:10.6f} {drift:14.1e} '
+              f'{Tmax:5d}  {slope}')
         for name, v in (('lambda_1', lam), ('amplitude', A),
                         ('plateau_drift', drift)):
             record(out, n=n, notion=f'anticoncentration_{name}', value=v,
                    route='shell_chain', cost_seconds=round(time.time() - t0, 3),
                    tolerance=None if name != 'amplitude' else drift)
-        if not ok:
+        if drift > 1e-5:
             raise AssertionError(
-                f'the curve at n={n}, T={Tmax} is at or below the roundoff '
-                f'floor; an amplitude read there is noise.')
+                f'the amplitude plateau at n={n} has not settled: it moves '
+                f'{drift:.2e} over the last {4} layers, so the second mode is '
+                f'still in it and the number is not an amplitude.')
         prev = (n, A)
     cap.check(tok)
     write(out, 'curve')
@@ -335,10 +368,24 @@ def stage_regime(q=2):
     write(out, 'regime')
 
 
-#: The fitted amplitude, `q = 2`.  See `stage_ladder` for the box and
-#: `theory.tex` for the status tag.  TWO constants, both fitted, and the fit is
-#: what survives the ablation below -- it is introduced last, per rule 2.
-AMP_FIT_Q2 = (2.15930, -4.34)
+#: The fitted amplitude, `q = 2`: `A(n) = c n + d`.  Least squares on
+#: `stage_curve`'s exact amplitudes over `n = 128..1024`.  TWO constants, both
+#: fitted, introduced LAST -- rule 2, ablate before fitting; `stage_ladder`
+#: turns the two approximations on one at a time before this appears.
+#:
+#: THE BOX, and nothing is validated outside it: `q = 2`, `n = 64..1024`,
+#: `eps` in `[1e-3, 1e-1]`. Relative error of the amplitude itself: `<= 3.9e-4`
+#: for `n >= 128`, `3.6e-3` at `n = 64`, and it breaks down below that --
+#: `2.4e-2` at `n = 32` and `4.7e-2` at `n = 16`, so the two-constant form is
+#: NOT adequate at small `n` and must not be quoted there. Stability of the
+#: constants (2.9, checked rather than assumed): refitting on `n >= 256`
+#: instead of `n >= 128` moves `c` by `6.1e-5` relative and `d` by `0.10`.
+#:
+#: **The linear-in-`n` form is measured, not derived, and its `q`-law is
+#: OPEN.** `c` is `2.159`, `5.156`, `14.29` at `q = 2, 3, 5`, so `c/q^2` is
+#: `0.540, 0.573, 0.575` -- not a constant, and no closed form has been found.
+#: Escalated to the Theorist rather than fitted around.
+AMP_FIT_Q2 = (2.159056, -4.0911)
 
 
 def lam_star(n, q):
@@ -375,15 +422,22 @@ def stage_ladder(q=2, epss=(1e-1, 1e-2, 1e-3)):
     c, d = AMP_FIT_Q2
     sizes = (16, 32, 64, 128, 256, 512, 1024)
     tok = cap.predict('anticoncentration ablation ladder', 45.0)
+    # ONE curve per `n`, not one per (n, eps).  The shell chain at n=1024 costs
+    # ~13 s to build, so rebuilding it inside the eps loop is 3x the work and
+    # took this stage over the cap -- measured, at the last cell.
+    tab = {}
+    for n in sizes:
+        lam, A, drift, _ = rate_and_amplitude(n, q)
+        cur, _ = shell_curve(n, q, list(range(1, 61)))
+        v = np.array([cur[T] for T in range(1, 61)])
+        tab[n] = (lam, A, v)
     print('depth-to-reach, in layers; residual is the rung minus E0')
     for eps in epss:
         print(f'\neps = {eps:g}')
         print(f'{"n":>5} {"E0 exact":>10} {"E1 rank1":>10} {"E2 lam*":>10} '
               f'{"E3 fitted":>10} | {"E1-E0":>8} {"E2-E0":>8} {"E3-E0":>8}')
         for n in sizes:
-            lam, A, drift, ok = rate_and_amplitude(n, q)
-            cur, _ = shell_curve(n, q, list(range(1, 61)))
-            v = np.array([cur[T] for T in range(1, 61)])
+            lam, A, v = tab[n]
             # E0: linear interpolation in log(eps) between bracketing depths,
             # the same convention `phase13` uses, so the numbers compose.
             i = int(np.argmax(v < eps))
@@ -399,15 +453,30 @@ def stage_ladder(q=2, epss=(1e-1, 1e-2, 1e-3)):
                 record(out, n=n, notion=f'depth_to_reach_{name}', value=val,
                        route='shell_chain', tolerance=eps,
                        status='[V]' if name == 'E0_exact' else '[F]')
-            # section 0.4: a truncation cannot exceed the exact answer, so its
-            # depth-to-reach cannot come in SHORT.
-            if t1 < t0 - 1e-6:
+            # SECTION 0.4'S SIGN RULE, AND IT INVERTS IN DEPTH CURRENCY.
+            # `anticoncentration(T) = sum_{i>=1} u_i(0)^2 lambda_i^T` has
+            # non-negative coefficients unconditionally (they are squares) and
+            # non-negative eigenvalues under A1'', so a rank-1 truncation is
+            # <= exact AT EVERY DEPTH. A curve that is everywhere lower
+            # crosses `eps` EARLIER, so the depth-to-reach comes in SHORT, not
+            # long: the correct direction is `t1 <= t0`.
+            #
+            # I wrote this check the other way round first and it fired on
+            # correct output at n=16 (7.7191 against 7.7706), which is the
+            # cheapest possible demonstration that the rule has to be
+            # re-derived in whatever currency you are quoting -- "the estimate
+            # cannot exceed the truth" and "the estimate cannot exceed the
+            # truth's depth" are opposite inequalities. Under-reporting the
+            # depth is also the dangerous direction: it manufactures a design
+            # certificate.
+            if t1 > t0 + 1e-6:
                 raise AssertionError(
                     f'the rank-1 estimate exceeds exact at n={n}, eps={eps}: '
-                    f'E1 reaches at {t1:.4f} layers against exact {t0:.4f}. On '
-                    f'a quadratic readout that is a type error, not a '
-                    f'residual -- look at the applier direction, the reference '
-                    f'row and the sign convention.')
+                    f'E1 needs {t1:.4f} layers against exact {t0:.4f}, i.e. '
+                    f'the estimated ERROR curve sits above the exact one. On a '
+                    f'quadratic readout that is a type error, not a residual '
+                    f'-- look at the applier direction, the reference row and '
+                    f'the sign convention.')
     cap.check(tok)
     write(out, 'ladder')
 

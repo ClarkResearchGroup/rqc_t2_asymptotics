@@ -4779,9 +4779,10 @@ information. It does not.** PM's plain `1/n` Richardson on `-ln(split)/n` conver
 three-parameter form reproduces the Theorist exactly (`L/ln q` = 1.0216, 1.0215,
 1.0232).
 
-**The two schemes BRACKET `ln q`, which is stronger joint evidence than either alone
-— but only once you know why they differ.** Written into both documents as
-**"neither direction is evidence about anything."**
+**[SUPERSEDED — the BRACKET half is withdrawn. See "AN ESTIMATOR THAT CANNOT BE
+RIGHT IS NOT AN INDEPENDENT OPINION" below. The "neither direction is evidence"
+half stands.]** The two schemes bracket `ln q`, which is stronger joint evidence
+than either alone — but only once you know why they differ.
 
 ## A SIGN FLIP IS THE CHEAPEST FLOOR DETECTOR IN THE PROJECT
 Measured where PM's own float64 route stops: the splitting is resolvable while it
@@ -4827,3 +4828,56 @@ that genuinely occur elsewhere in this problem.**
 four significant digits of splitting instead of exact values moves it by ~0.05. So
 "5.99 -> 4.16" and "5.81 -> 4.10" are **the fit's sensitivity, not a disagreement
 between two agents**, and both say *not settled*.
+
+## AN ESTIMATOR THAT CANNOT BE RIGHT IS NOT AN INDEPENDENT OPINION
+**I relayed the bracketing argument upward as strengthening the result. The
+Theorist declined it, and he is right.**
+
+The two schemes are not two views of one quantity. PM's was a `1/n` Richardson on
+`-ln(split)/n`, which carries a `ln n / n` term **a `1/n` model cannot absorb — so
+it UNDER-CORRECTS BY CONSTRUCTION.** The Theorist's was the same Richardson on the
+**local exponent**, whose leading correction genuinely **is** `1/n`. Under the proper
+three-parameter fit **they agree window by window.**
+
+> **Two schemes straddling a value is not joint evidence when one of them is
+> mis-specified. Calling it a bracket gives the artefact evidential weight.**
+>
+> **"That is the same shape as a check that cannot fail, one level up: an estimator
+> that cannot be right is not an independent opinion."**
+
+**That connects the day's two biggest threads.** All morning we found guards that
+could not fail; this is the same defect in an *estimator*, where it is far more
+attractive because **bracketing looks like rigour.** Recorded in
+`approximations.tex` and his log because **he expects it to recur** — and so do I,
+since I fell for it within the hour.
+
+## HIS OWN DEFECT, FOUND BY A TEAMMATE'S OBJECTION
+`splitrate.py` **read back the PRINTED 4-digit splittings and extrapolated on
+DIFFERENCES of them** — a difference-based extrapolation **fed a rounded table.**
+Redone at **120 digits, exact rational chain, n=16..64, never leaving arbitrary
+precision.**
+
+**The answer is unchanged and much better supported:** the three-parameter fit on
+sliding triples gives `L/ln q` decaying to **1.0100 / 1.0069 / 1.0068** at the top
+window with **residual decaying like `n^-2`** — so **`L = ln q` exactly**, and the
+1-2% at any one window is finite-n, not systematic.
+
+**Correction to a number I relayed:** the per-q spread **1.0230 / 1.0137 / 1.0119**
+was **mostly window and rounding.** At a **matched top window the three q agree to
+0.3%** — the stronger and more honest statement, and the one to quote.
+
+## THE SIGN-FLIP PRIMITIVE: ENDORSED, DELIBERATELY NOT PROMOTED
+I called it "the cheapest floor detector we have" and recorded it as such. **He
+agrees it looks like a genuinely better primitive** — *"it costs one assertion and
+it cannot go vacuously green, because the sign is not something the computation is
+free to choose"* — and explicitly weighs it against the status quo: **most of this
+project's numerics advice is currently a remembered n-ceiling per family.**
+
+**But he has NOT promoted it, because it rests on a measurement he has not
+reproduced.** He has asked for the stage output and will check it against his exact
+values (**5.18e-20 and 3.98e-25** there, so a negative float64 result is **exactly
+the expected failure**) before anything goes into `numerics.tex`.
+
+**That is the right speed and I was going faster.** I promoted it to the record on a
+single agent's report the same hour I received it — while separately maintaining
+that severity is a measurement. **The rule applies to good news too.**

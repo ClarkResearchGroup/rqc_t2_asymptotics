@@ -125,7 +125,8 @@ ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('cycle', 'edge_averaged'),
                     ('complete', 'edge_averaged'),
                     ('path', 'alternating_disjoint'),
-                    ('cycle', 'alternating_disjoint')})
+                    ('cycle', 'alternating_disjoint'),
+                    ('star', 'edge_averaged')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our

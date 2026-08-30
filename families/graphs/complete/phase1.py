@@ -65,14 +65,14 @@ def row_curve(n, h, q, sector, eps_stop=1e-5, tmax=None, reproject=True):
     below `eps_stop` -- `PATTERN.md` rule 10: large `T` is pure `lambda_*^T` and
     the informative depths sit near the crossing.
     """
-    W = chains.orbit_transition(n, h, q, sector)
+    W = chains.orbit_transition_sparse(n, h, q, sector)
     Pi = chains.reference_masses(n, h, q, sector)
     sup = Pi > 1e-300
     w = chains.initial_masses(n, h) - Pi
     tmax = tmax if tmax is not None else 200*max(n, 4)
     Ts, ers, tvds = [], [], []
     for T in range(1, tmax + 1):
-        w = w @ W
+        w = W.T @ w                       # mass-carrying: w_{t+1} = w_t W
         if reproject:
             w -= w.sum()*Pi
         er = float(np.abs(w[sup]/Pi[sup]).max())
@@ -181,7 +181,13 @@ def stage_floor(verbose=True):
     q = 2
     for n in (8, 16):
         for sector in ('same', 'mixed'):
-            h = n
+            # NOT `h = n` in the mixed sector: that is the absorbing all-ones
+            # label, whose Haar reference is `delta_b`, so its deviation is
+            # IDENTICALLY zero at every depth and the stage would be vacuous
+            # there.  That exact zero is itself a check (`PATTERN.md` 0.6 item
+            # 5: include the row and assert it contributes 0) and is recorded
+            # by `stage_allones` rather than silently skipped.
+            h = n if sector == 'same' else n - 1
             T1, e1, _ = row_curve(n, h, q, sector, eps_stop=0.0,
                                   tmax=40*n, reproject=True)
             T2, e2, _ = row_curve(n, h, q, sector, eps_stop=0.0,
@@ -202,6 +208,87 @@ def stage_floor(verbose=True):
                       f'(ratio {e2[-1]/max(e1[-1], 1e-300):.1f}x); tail '
                       f'flatness {rec["tail_flatness_with"]:.2f} vs '
                       f'{rec["tail_flatness_without"]:.2f}')
+    return out
+
+
+def stage_allones(verbose=True):
+    """ `PATTERN.md` 0.6 item 5, as a standing assertion rather than an
+    exclusion: the mixed sector's all-ones row is the identity Pauli, its Haar
+    reference is `delta_b` and not the support measure, and it must contribute
+    EXACTLY zero to every functional.  Including it and asserting zero converts
+    the one label where a closed form is most likely to be wrong from a masked
+    case into a test. """
+    out = []
+    for n in (6, 8, 12, 16):
+        T, er, tv = row_curve(n, n, 2, 'mixed', eps_stop=-1.0, tmax=20)
+        rec = dict(n=n, q=2, sector='mixed', h=n, depths=int(T[-1]),
+                   max_eps_r=float(er.max()), max_tvd=float(tv.max()))
+        out.append(rec)
+        if verbose:
+            print(f'  n={n} mixed all-ones row over T=1..{T[-1]}: '
+                  f'max eps_r {er.max():.1e}, max TVD {tv.max():.1e}')
+        assert er.max() == 0.0 and tv.max() == 0.0, \
+            'the mixed all-ones row does not contribute exactly zero'
+    return out
+
+
+def stage_amplitude(ns, verbose=True):
+    """ Floor-and-plateau (`PATTERN.md` 0.6 item 6 / 1.1), and the amplitude.
+
+    `eps_r(T)/lambda_1^T` must be FLAT over a window for the curve to be exact
+    data at all, and its plateau value is the amplitude `A(n)` that `PATTERN.md`
+    2.7 wants a form for.  Both come out of one pass; the plateau is treated as
+    primary because a roundoff floor is not monotone and can drift back above a
+    bare floor while being pure noise.
+
+    Reported on the SAME-SIGN sector at `h = 0` -- the measured dominant label
+    for `n >= 8` (`sweep_n`'s argmax table) and the anticoncentration label by
+    definition, so one curve serves both notions here.
+    """
+    from families.graphs.complete import spectral
+    out = []
+    for n in ns:
+        lam1 = spectral.weight_chain_gap(n, 2, 0)
+        T, er, _ = row_curve(n, 0, 2, 'same', eps_stop=1e-9)
+
+        def plateau(lo, hi):
+            win = np.flatnonzero((er < hi) & (er > lo))
+            if win.size < 5:
+                return None
+            A = er[win]/lam1**T[win]
+            return dict(window_T=[int(T[win[0]]), int(T[win[-1]])],
+                        window_eps=[hi, lo], amplitude=float(A.mean()),
+                        plateau_spread=float((A.max() - A.min())/A.mean()))
+        # TWO windows, and the pair is the finding.  The shallow one is the
+        # `eps in [1e-4, 1e-1]` band PATTERN.md 0.7's self-check names; the deep
+        # one is above the roundoff floor and below the elbow.  They differ
+        # because `g_out(1) = 0.42/n` is SMALL, so the handover depth
+        # `ln(R/eta)/ln(lambda_1/lambda_2)` is `O(n)` -- the subleading mode is
+        # still worth percent at the depths the shallow band covers.  Reporting
+        # only the shallow number would hand back an amplitude contaminated by
+        # lambda_2 and call it a plateau.
+        shallow, deep = plateau(1e-4, 1e-1), plateau(1e-9, 1e-6)
+        if deep is None:
+            continue
+        rec = dict(n=n, q=2, sector='same', h=0, lambda_1=lam1,
+                   shallow=shallow, deep=deep,
+                   amplitude=deep['amplitude'],
+                   amplitude_over_n=deep['amplitude']/n,
+                   handover_depth=float(np.log(1e4)/np.log(
+                       lam1/spectral.class_spectrum(
+                           n, n//2, 2, 'same',
+                           spectral.class_masks(n, n//2, 'same')
+                           ['parity_block_even'], k=3)[2])))
+        out.append(rec)
+        if verbose:
+            print(f'  n={n:>3}: lam_1 {lam1:.9f}  A = {rec["amplitude"]:.4f}'
+                  f'  A/n = {rec["amplitude_over_n"]:.5f}  plateau spread '
+                  f'{deep["plateau_spread"]:.1e} deep (T={deep["window_T"]}) '
+                  f'vs {shallow["plateau_spread"]:.1e} shallow '
+                  f'(T={shallow["window_T"]}); handover depth '
+                  f'{rec["handover_depth"]:.0f}')
+        assert deep['plateau_spread'] < 1e-3, \
+            'eps_r/lambda_1^T is not flat: this is not clean exact data'
     return out
 
 
@@ -243,6 +330,12 @@ def main():
                                    curves=rows, floor=floor), f, indent=1)
         print('\nthe reprojection guard, demonstrated')
         floor = stage_floor()
+        print('\nthe mixed all-ones row contributes exactly zero')
+        allones = stage_allones()
+        floor = floor + allones
+        print('\nfloor-and-plateau, and the amplitude A(n)')
+        amp = stage_amplitude([8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256])
+        floor = floor + amp
     finally:
         cap.clear_cap()
         with open(path, 'w') as f:

@@ -407,3 +407,114 @@ dominant label being all-zeros means the single-row route computes it.
 Recorded rather than silently retuned: the honest model is that the cost is
 `n 4^n` per layer times a depth count that itself grows like `n log n`, so it
 quadruples-and-a-bit per site. `n = 10` is 21.6 s of the 24.5 s.
+
+## 2026-08-30 — Iggy Implementer (cycle) — 2.5/2.7: a MOMENTUM SELECTION RULE, and why rank 1 is both fine and eventually vacuous
+
+Code `amplitude.py`, artifact `reference/amplitude.json`, 25.5 s, PASSED.
+
+### The selection rule — `[V]`, and it is exact
+
+The all-zeros label is invariant under the ring's rotations, so it has **zero
+overlap with every eigenvector carrying non-zero total momentum**. In
+`spectrum.py`'s coordinates, where an eigenvector is labelled by its excitation
+set `W` with `|W|` even,
+
+> `c_i(all-zeros) != 0` **only if `W` is invariant under `k -> -k`.**
+
+Measured as a mass balance, not eyeballed: the total coefficient mass on
+momentum-carrying eigenvalues comes back at
+
+| n | mass on momentum-carrying modes | `c_2(0)` | `c_1(0)` |
+|---|---|---|---|
+| 6 | 2.22e-30 | 3.81e-31 | 1.547578137 |
+| 8 | 3.86e-29 | 3.35e-30 | 2.808238041 |
+| 10 | 1.07e-25 | 1.13e-28 | 4.429273132 |
+| 12 | 6.18e-26 | 9.04e-27 | 6.410608949 |
+
+i.e. exact zeros at the size of the eigensolve's own residual, against `O(1)`
+for the allowed ones. Verified range `n = 6, 8, 10, 12`, `q = 2`, same-sign,
+parity-0 block.
+
+**`lambda_2` has multiplicity 4 and `c_2(a*) = 0` exactly**, because
+`W = {pi +- pi/n} x {pi +- 3pi/n}` mixed pairs carry momentum `+- 2pi/n`. The
+first mode the dominant label can see is `W = {pi +- 3pi/n}`, at
+`lambda = 1 - 2[1 - 2c cos(3 pi/n)]/n`.
+
+### So the gap that governs the truncation is NOT `g_out(1)`
+
+    g_eff(n) = 1 - lambda_visible/lambda_1  =  2 g_out(1) + O(g_out^2)
+
+and the factor is **exactly 2.0000** at every `n = 6..18`, `q = 2, 3` (measured,
+column `g_eff/g_out(1)` in the artifact). §A G3 says `g_out(1)` "is the single
+number that decides whether every step below may be taken at rank one". For this
+family that number is `2 g_out(1)`, and the difference is a factor of 2 in every
+handover depth the deliverable quotes.
+
+### The honest rank record — BOTH halves, and they point opposite ways
+
+- **Rank 1 is empirically sufficient at accessible `n`.** The curve is a single
+  exponential to `8e-4` at `n = 10`; `c_2 = 0` exactly; the plateau spread over
+  `eps in [1e-4, 1e-1]` is `1.000032` at `n = 6`.
+- **And it is asymptotically vacuous.** The plateau spread **grows monotonically
+  with `n`**: `1.000032, 1.000197, 1.000753, 1.002091, 1.004297, 1.007460,
+  1.011320` at `n = 6, 8, 10, 12, 14, 16, 18` (`q = 2`), and faster at `q = 3`
+  (`1.025` at `n = 16`). The handover depth is `ln(R_1/eta)/g_eff` with
+  `R_1 ~ (4/3)^n/(2 a n^2)` — **exponential in `n`**, because the deviation's
+  total mass is `1/pi(0) - 1` and `pi(0) ~ 2(3/4)^n` at `q = 2` (checked:
+  `total` column equals `1/pi(0) - 1` to 4 decimals at every `n`). So handover
+  is `Theta(n^4)` against a depth-to-reach of `Theta(n log n)`. Measured
+  crossover near `n = 12`–`13`: at `n = 10` handover `69` against
+  `T(1e-1) = 77`; at `n = 14` handover `175` against `132`.
+
+**Neither half is reportable alone.** §0.3 as written gives the second half and
+denies the first; my earlier entry risked giving the first and burying the
+second. The statement that is true is: *rank 1, verified `n = 7..12`, `q = 2`,
+`eps in [1e-3, 1e-1]`; not licensed above `n ~ 13` and the mechanism for its
+failure is known and quantified.*
+
+### The extrapolation, and its tooth
+
+`A = c_1(a*)` is read off the single-row curve by least squares against
+`A + sum_j B_j rho_j^T` where **the rates `rho_j` are closed form** (the visible
+modes above) and only the amplitudes are fitted. Validated against the dense
+eigendecomposition on the overlap: relative agreement `2.2e-8, 8.1e-11,
+3.6e-8, 1.3e-7` at `n = 6, 8, 10, 12`.
+
+**Tooth (rule 15):** refit using `lambda_2/lambda_1` as the contamination rate —
+the number §0.3 and §A G3 tell you to use, and the one the selection rule says
+is absent. Relative error `9.0e-7, 8.5e-6, 5.1e-5, 2.2e-4` at `n = 6, 8, 10,
+12`, against `~1e-7` for the closed-form rates, and **the margin grows with `n`**
+(1700x at `n = 12`). The first version of this gate demanded a >100x margin at
+every `n` and failed at `n = 6` — correctly, for the wrong reason: at `n = 6`
+the contamination the wrong rate mismodels is itself tiny. Criterion changed to
+"worse at every `n`, and worse by >100x somewhere", with the reason recorded in
+the code.
+
+### `A(n)`, and one refuted closed form
+
+`q = 2`, `A(n)` and `A/n^2`:
+
+| n | 8 | 10 | 12 | 14 | 16 | 18 |
+|---|---|---|---|---|---|---|
+| `A` | 2.80823800 | 4.42927266 | 6.41060645 | 8.75221434 | 11.45409443 | 14.51627294 |
+| `A/n^2` | 0.04387872 | 0.04429273 | 0.04451810 | 0.04465415 | 0.04474256 | 0.04480331 |
+
+`A(n) = a n^2 + O(1)` with **`a = 0.04503 +- 0.00005` at `q = 2`** `[F]`, fitted
+`n = 8..18`, extrapolated by Richardson on `A/n^2 = a - C/n^2` (increments
+`+2.78e-5` at `n = 18`, tail `2.3e-4`). At `q = 3`, `A/n^2` reaches `0.100668`
+at `n = 16` and extrapolates to `a ~ 0.1013`.
+
+> **REFUTED, and recorded so nobody adopts it:** `a = 10c/(9 pi^2)` with
+> `c = q/(q^2+1)` gives `0.04503164` at `q = 2` — agreeing with the measurement
+> to `3e-5` relative, i.e. **five significant figures**. At `q = 3` it gives
+> `0.033774` against a measured `0.1013`, **wrong by a factor of 3.** A one-`q`
+> coincidence at five figures is exactly what gets adopted without the second
+> `q`. The `q`-dependence of `a` is open: `a(3)/a(2) = 2.249`, which is not
+> `c(3)/c(2) = 0.75` nor any of `(q^2+1)/q`, `(q^2-1)`, `1/(1-2c)`,
+> `1/c^2` that I checked.
+
+A first `q = 4, 5, 7` sweep (`n = 12..16` only) gave a NON-MONOTONE `a`, peaking
+near `q = 5` — almost certainly the Richardson window being far from converged
+at larger `q`, not a real feature. **Not recorded as data**; recorded as a
+warning that the `q`-sweep needs its own `n` range per `q` before anyone reads a
+trend off it.

@@ -89,7 +89,7 @@
    "n": 12,
    "plateau_spread": 1.0020914764493352,
    "q": 2,
-   "seconds": 0.18
+   "seconds": 0.17
   },
   {
    "A": 7.53637671825677,
@@ -102,7 +102,7 @@
    "n": 13,
    "plateau_spread": 1.003102632058344,
    "q": 2,
-   "seconds": 0.34
+   "seconds": 0.3
   },
   {
    "A": 8.752214335485025,
@@ -115,7 +115,7 @@
    "n": 14,
    "plateau_spread": 1.004296517563796,
    "q": 2,
-   "seconds": 0.57
+   "seconds": 0.53
   },
   {
    "A": 10.058119238679055,
@@ -128,7 +128,7 @@
    "n": 15,
    "plateau_spread": 1.0058790663069117,
    "q": 2,
-   "seconds": 1.14
+   "seconds": 0.96
   },
   {
    "A": 11.454094426693374,
@@ -141,7 +141,7 @@
    "n": 16,
    "plateau_spread": 1.0074599794969372,
    "q": 2,
-   "seconds": 2.35
+   "seconds": 2.47
   },
   {
    "A": 12.940143645112283,
@@ -154,7 +154,7 @@
    "n": 17,
    "plateau_spread": 1.0093801430352205,
    "q": 2,
-   "seconds": 4.47
+   "seconds": 4.27
   },
   {
    "A": 14.516272943328055,
@@ -167,7 +167,7 @@
    "n": 18,
    "plateau_spread": 1.011319634362532,
    "q": 2,
-   "seconds": 12.6
+   "seconds": 11.35
   }
  ],
  "amplitude_q3": [
@@ -273,7 +273,7 @@
    "n": 13,
    "plateau_spread": 1.017219525256909,
    "q": 3,
-   "seconds": 0.16
+   "seconds": 0.17
   },
   {
    "A": 19.692714872798845,
@@ -299,7 +299,7 @@
    "n": 15,
    "plateau_spread": 1.0227166673073453,
    "q": 3,
-   "seconds": 0.72
+   "seconds": 0.53
   },
   {
    "A": 25.77092236157448,
@@ -312,22 +312,22 @@
    "n": 16,
    "plateau_spread": 1.0253697420824517,
    "q": 3,
-   "seconds": 1.16
+   "seconds": 1.37
   }
  ],
  "budget": {
-  "actual_seconds": 27.969,
+  "actual_seconds": 25.525,
   "predicted_seconds": 90.0,
-  "ratio": 0.311,
+  "ratio": 0.284,
   "verdict": "ok",
   "what": "graphs/cycle amplitude"
  },
  "code_version": 1,
- "cost_seconds": 27.969,
+ "cost_seconds": 25.525,
  "family": "graphs/cycle",
  "generated_by": "families/graphs/cycle/amplitude.py",
  "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
- "passed": false,
+ "passed": true,
  "sector": "same",
  "selection": [
   {
@@ -412,5 +412,6 @@
    "wrong_rates": 6.409210518675787,
    "wrong_rel": 0.00021762083198717148
   }
- ]
+ ],
+ "teeth_margin": 104839.68447494632
 }

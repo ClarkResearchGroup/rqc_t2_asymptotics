@@ -121,6 +121,35 @@ def routes():
             'note': 'the two parity blocks are NOT isospectral here (unlike '
                     'graphs/path), so both must be solved and maximised over. '
                     'The mixed sector is free by the sector similarity (G2) '
-                    'for the eigenVALUE only.',
+                    'for the eigenVALUE only. SUPERSEDED for eigenvalues by '
+                    'free_fermion_closed_form; kept because it is what gates '
+                    'that closed form and it is the only route here that '
+                    'produces an eigenVECTOR.',
+        },
+        'free_fermion_closed_form': {
+            'what': 'lambda(W) = 1 - sum_{k in W} eps_k over even-size subsets '
+                    'W of n levels eps_k = [1 + 2c cos(theta_k)]/n, momenta '
+                    'periodic for one parity block and antiperiodic for the '
+                    'other; see families/graphs/cycle/spectrum.py',
+            'valid_n': (4, None),
+            'exact': True,
+            'note': 'no eigensolve at any n. VERIFIED eigenvalue by '
+                    'eigenvalue against dense_2n at n=4..12, q=2 and q=3, '
+                    'both blocks, worst deviation 7.1e-15. Gives every '
+                    'eigenvalue and no eigenvector, so the spectral-gap '
+                    'notions are closed form and the amplitude is not.',
+        },
+        'single_row_all_zeros': {
+            'what': 'propagate the deviation of the ALL-ZEROS row only, '
+                    'additive gauge with reprojection every step; see '
+                    'families/graphs/cycle/amplitude.py',
+            'valid_n': (4, 20),
+            'exact': True,
+            'note': 'this is anticoncentration exactly, at every n. It is '
+                    'ALSO the max-over-labels weak relative error, but only '
+                    'inside the recorded dominant-label claim (n = 7..10, '
+                    'q = 2, T >= 3n); outside it the number is a LOWER BOUND '
+                    'and must be labelled one. Reach is set by time, not '
+                    'memory: the state is 8 MiB at n=20.',
         },
     }

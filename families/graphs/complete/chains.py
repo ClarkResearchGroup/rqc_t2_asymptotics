@@ -115,7 +115,6 @@ def orbit_transition(n, h, q, sector):
     (region, bit) categories.  `gate.py` checks the result against the dense
     `2^n` route rather than trusting this derivation.
     """
-    from shared.kernels import gate_weights
     rows, cols, vals, S = _orbit_triples(n, h, q, sector)
     W = np.zeros((S, S))
     np.add.at(W, (rows, cols), vals)

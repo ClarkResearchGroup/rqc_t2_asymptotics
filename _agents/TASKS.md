@@ -1906,3 +1906,61 @@ separate measured field, which is the right call under the current API.
 `eps_a = 0.8235` the playbook records as one of the two orientation-word values
 (the other 1.2706). **So the sector-reduced route returns the smaller one**, and
 the under-report is confirmed in the certificate-manufacturing direction.
+
+## SH5 — `shared/notions.py::row_functionals` HAS THE SAME DEFECT — real bug
+It uses `support = H > SUPPORT_TOL*max(H, axis=1)` — the same **relative** form
+that produced three fake results on the star. So **the dense `2^n` route carries
+it above n ~ 25 at q=2**, and is **invisible below that — which is exactly the
+range where the dense route gets gated.**
+
+*Gated precisely where the bug cannot show.* For a closed-form reference the fix
+is the **exact-zero test**; §0.6 item 2 already says closed forms are safe.
+
+## PLAN-D17 — the §1.2 replacement criterion, measured and free
+§1.2's "done when the three slopes agree" is now **unsatisfiable on three
+families** (path D9, cycle D14, star this) for three different reasons. The star
+supplies the generalisation that works:
+
+> **The three eps curves must be PARALLEL WITH THE SPACING THE EIGENVALUE
+> PREDICTS: `dT per decade = ln(10)/ln(1/lambda_1)`.**
+
+It **reduces to §1.2's version exactly when `lambda_1` is n-independent** — the
+calibration family — and it takes `lambda_1` from an **independent eigensolve**,
+so it is a real cross-check rather than a self-consistency test.
+
+Measured on the star at n = 16, 32, 128, 256, 448: predicted 46.59, 95.44, 390.06,
+783.02, 1372.48 against measured 46.37, 95.25, 389.31, 781.51, 1369.81 — **0.19%
+relative, FLAT in n, nothing fitted.**
+
+## CORRECTION to the speed audit: "dropping m(C) under-reports" is NOT general
+Measured on the star it **OVER-reports in same-sign** (0.645 against 0.609 at n=8)
+and **under-reports in mixed** (0.579 against 0.602). **The direction is not a
+guard.** Only **detailed balance** is, and the audit's *second* clause — "passes
+every upper-bound assertion" — is the load-bearing half. I recorded the direction
+as general; it is not.
+
+## The star's third wall, correctly named: n ~ 512, not n ~ 20
+n=512 raises `DynamicRangeExceeded` — an `OverflowError` subclass **whose message
+names the resource** — at smallest positive reference mass **1.113e-308**. n=448
+finishes in **24 s** with the largest object `O(n^2)` doubles, so neither time nor
+memory is close.
+
+**Off by 25x**, in the same direction and for the same reason as
+`FIGURE_MAX_N = 22`: **a recorded stopping point read as a reach.** Upstream's
+`log(1+error)` carry would move this wall **and nothing else**, and remains the
+only thing that would.
+
+## Q2 ANSWERED — upstream's claim survives a 20x window and gains a closed form
+`T_2design - T_anticoncentration`, q=2, same-sign, eps=1e-2: gap/n = 2.0203
+(n=40), 2.1447 (128), 2.1713 (256), **2.1824 (n=448, 24 s)** — monotone, still
+rising.
+
+Multiplying by `ln(1/lambda_1)` **from the independent lumped eigensolve** gives a
+log-amplitude-ratio converging by Richardson to **1.6480** against
+`(3/2) ln 3 = 1.647918`. So
+
+    A_2design / A_anticoncentration -> 3^(3/2) = 5.19615
+    gap -> 2 n ln 3 = 2.19722 n
+
+`[FITTED]`, q=2, n=68..448. Since `3 = (q+1)/(q-1)`, the natural guess off q=2 is
+`((q+1)/(q-1))^(3/2)` — **not measured, do not quote.**

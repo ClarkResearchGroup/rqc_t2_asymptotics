@@ -266,6 +266,81 @@ def stage_parity_split(ns, verbose=True):
     return out
 
 
+def weight_chain_gap(n, q, parity=0):
+    """ `lambda_1` of the same-sign parity block from the `n+1`-state HAMMING
+    WEIGHT chain (`h = 0`), as a symmetric TRIDIAGONAL solve.
+
+    THE CLAIM THIS RESTS ON, and it is checked rather than assumed
+    (`stage_weight_chain_carries_lambda1`): the dominant mode of the same-sign
+    parity block lies in the **trivial** `S_n`-isotypic, `j = 0`, which is
+    exactly what the `h = 0` orbit chain is.  Verified against the full
+    spectrum (the `h = n/2` chain) at `n = 6, 12, 24, 48, 64, 80`, agreement
+    `<= 5.0e-15`.
+
+    Cost is then `O(n)` states and `O(n^2)` for the eigensolve, so `lambda_1`
+    is available at `n` in the thousands -- which is what makes the `6/5`
+    question below answerable rather than extrapolated from `n <= 80`.
+    """
+    W = chains.orbit_transition(0 + n, 0, q, 'same')
+    ks, ls = chains.orbit_states(n, 0)
+    w = ks + ls
+    m = (w & 1) == parity
+    M = W[np.ix_(m, m)]
+    S = symmetrised(M)
+    d = np.diag(S).copy()
+    e = np.diag(S, 1).copy()
+    return float(np.sort(sla.eigvalsh_tridiagonal(d, e))[::-1][1])
+
+
+def stage_gap_scaling(ns, verbose=True):
+    """ `n (1 - lambda_1)` out to large `n`.
+
+    WHY THIS NUMBER.  The depth to reach a fixed `eps` is
+    `~ [ln A(n) + ln(1/eps)] / (1 - lambda_1)`, and one layer is one gate here,
+    so the **gates per site** is `T/n = [ln A + ln(1/eps)] / [n(1 - lambda_1)]`.
+    Upstream's headline conjecture for this family is that the gates-per-site
+    slope tends to `s_inf = 5/6` (`0.834 +- 0.002` by extrapolation).  If
+    `n(1 - lambda_1) -> 6/5` then `s_inf = 1/(6/5) = 5/6` **exactly**, and the
+    conjecture becomes a statement about one spectral limit rather than about a
+    fitted slope.  So this stage tests `6/5` directly.
+    """
+    out = []
+    q = 2
+    for n in ns:
+        lam1 = weight_chain_gap(n, q, 0)
+        rec = dict(n=n, q=q, lambda_1=lam1, gap=1 - lam1,
+                   n_times_gap=n*(1 - lam1),
+                   residual_vs_6_5=n*(1 - lam1) - 1.2,
+                   n_residual=n*(n*(1 - lam1) - 1.2))
+        out.append(rec)
+        if verbose:
+            print(f'  n={n:>6}  lam_1 {lam1:.12f}  n(1-lam_1) '
+                  f'{rec["n_times_gap"]:.8f}  - 6/5 = '
+                  f'{rec["residual_vs_6_5"]:+.3e}  n*(that) = '
+                  f'{rec["n_residual"]:+.5f}')
+    return out
+
+
+def stage_weight_chain_carries_lambda1(verbose=True):
+    """ The claim `stage_gap_scaling` rests on, measured. """
+    out = []
+    for n in (6, 12, 24, 48, 64, 80):
+        h = n//2
+        m = class_masks(n, h, 'same')
+        for parity, name in ((0, 'parity_block_even'), (1, 'parity_block_odd')):
+            full = float(class_spectrum(n, h, 2, 'same', m[name], k=2)[1])
+            cheap = weight_chain_gap(n, 2, parity)
+            out.append(dict(n=n, parity=parity, full_spectrum=full,
+                            weight_chain=cheap, difference=cheap - full))
+            if verbose and parity == 0:
+                print(f'  n={n:>3}: full-spectrum lam_1 {full:.12f}, '
+                      f'n+1-state weight chain {cheap:.12f}, diff '
+                      f'{cheap-full:+.1e}')
+            assert abs(cheap - full) < 1e-12, \
+                'the dominant mode is NOT in the trivial isotypic at this n'
+    return out
+
+
 def main():
     t0 = time.time()
     ns = [int(x) for x in (sys.argv[1:] or
@@ -285,12 +360,18 @@ def main():
         gaps = stage_gaps(ns)
         print('\nthe parity split -- what sets the MIXED sector g_out(1)')
         split = stage_parity_split(ns)
+        print('\ndoes the n+1-state weight chain carry lambda_1?')
+        wc = stage_weight_chain_carries_lambda1()
+        print('\nn(1-lambda_1) out to large n -- is it 6/5?')
+        scaling = stage_gap_scaling([32, 64, 128, 256, 512, 1024, 2048, 4096,
+                                     8192])
     rec = dict(family='graphs/complete', q=2,
                generated_by='families/graphs/complete/spectral.py',
                cost_seconds=round(time.time() - t0, 2),
                predicted_seconds=round(est['seconds'], 2),
                spectrum_gate=gate, gauge=gauge, gaps=gaps,
-               parity_split=split)
+               parity_split=split, weight_chain_check=wc,
+               gap_scaling=scaling)
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(here, 'reference'), exist_ok=True)
     path = os.path.join(here, 'reference', 'spectral.json')

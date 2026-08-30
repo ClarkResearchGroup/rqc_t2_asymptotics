@@ -133,6 +133,36 @@ together; given none, they never have to be.** When auditing, look for content
 that is *about* a labelled assumption without naming it — those are the
 statements that have never been checked against their siblings.
 
+## A constant that equals a tolerance is a bug
+
+The sharpest near-miss this project has produced, and the agent caught it
+himself. A **relative** support tolerance `Pi > 1e-12*Pi.max()` deletes genuine
+support once `pi_min/pi_max = 3^-n` drops below `1e-12` — n > ~25 at q=2. At n=40
+it kept **363 of 414** same-parity orbits.
+
+**What it produced, all three fake:** a leader-label crossover; a breakdown of the
+same-sign diagonal collapse at n~52; and a **refutation of the very upstream claim
+he had been sent to test** — the gap peaking near n=30 then falling.
+
+> **Nothing raised. The numbers moved smoothly. Every shape was one `PATTERN.md`
+> documents as real.**
+
+**What caught it:** reading *where* the max was attained. The winning orbit's
+`Pi/Pi_max` was **2.4e-12, 2.6e-12, 3.2e-12** at three different n — pinned to his
+tolerance rather than to anything physical.
+
+**The rule, and it generalises past support masks:**
+
+> **When a max is reported, report where it was attained in the reference measure
+> — `pi(argmax)/pi_max` — not only the label. A constant that equals a tolerance
+> is a bug.**
+
+**And the misreading underneath it is worth its own line.** §0.6 item 2 prescribes
+a relative test *because a reference row computed from traces has inexact zeros*,
+and says in the same paragraph that **closed-form references have exact zeros and
+are safe.** His was a closed form. He took the right rule from the wrong half of
+the paragraph — which is the placement failure class again, inside a single item.
+
 ## Standing checklist beyond generic code review
 
 Per the layout doc, physics code needs more than logic review: known limiting

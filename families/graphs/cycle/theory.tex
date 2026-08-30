@@ -13,48 +13,278 @@
 \maketitle
 
 %% ===================================================================
-%% Family-specific theory. Standalone, but written so it can be
-%% \input into a master document later.
-%%
-%% SCOPE RULE: only what is true of THIS family. Anything that
-%% generalises belongs in ../../theory/, not duplicated here. When a
-%% result here turns out to hold for other families, move it up and
-%% leave a one-line pointer -- do not leave a copy behind.
-%%
-%% Notation is fixed in theory/convergence_notions.tex Section 1.
-%% Cite it rather than redefining symbols.
+%% Family-specific theory.  SCOPE RULE: only what is true of THIS
+%% family.  Notation is fixed in theory/convergence_notions.tex Sec 1.
+%% Status tags: [V] verified / [D] derived / [F] fitted / [I] imported.
 %% ===================================================================
 
 \section{The ensemble}
-% TODO: Define this family precisely -- interaction graph, gate placement
-% per layer, gate distribution, and the system-size parameter. Precise
-% enough that two people implementing from this text agree.
+
+Sites $0,\dots,n-1$ on a closed ring; edge set
+$E=\{(i,i+1): 0\le i<n-1\}\cup\{(n-1,0)\}$, so $|E|=n$.  One layer draws a
+\emph{single} edge uniformly from $E$ and applies one Haar two-site gate to it
+(\texttt{LAYER\_RULE = edge\_averaged}).  Gates are i.i.d.\ across depth, so the
+depth-$T$ kernel is the $T$-th power of the one-layer kernel.  System-size
+parameter $n\ge 3$; local dimension $q$.
+
+\textbf{One layer is one gate}, so the paper's circuit-size variable $s$ and the
+layer count $T$ coincide and there is no gates-per-layer factor to reconcile
+(\texttt{PATTERN.md} \S0.7).  This is the only normalisation difference from
+\texttt{graphs/path}, which averages over $n-1$ edges rather than $n$.
+
+Distinguished from \texttt{brickwork/periodic\_boundary} by \emph{scheduling},
+not by the graph: that cell applies alternating disjoint layers on the same
+edges.  The substitution is run as a deliberate corruption in
+\texttt{phase0.py} and is caught by $1.7\times10^{-1}$ to $6.1\times10^{-1}$ on
+the full kernel.
 
 \section{Symmetries and structure}
-% TODO: What this family has that the general case does not, and what
-% each buys computationally -- this is what lets the code reach larger
-% system sizes, so state the symmetry and its consequence together.
-% Project-wide standing fact (brief section 4): the moment operator is
-% time-reversal symmetric. Note here how that specialises.
+
+\subsection{What the ring does \emph{not} give}
+
+The automorphism group is dihedral of order $2n$, so $\mathrm{Stab}(b)$ is
+trivial for generic $b$ and there is \textbf{no per-row reduction}: states per
+row remain $2^n$.  Measured orbit count at $n=6$: $64$ of $64$.  The only saving
+is in the \emph{number} of distinct rows ($\sim 2^n/2n$ bracelets).  This is a
+genuine structural difference from \texttt{graphs/complete} ($S_n$) and
+\texttt{graphs/star} ($S_{n-1}$), which do reduce to $O(n^3)$ per depth.
+
+\subsection{What it does give: two free-fermion rings \texttt{[V]}}
+
+\begin{proposition}[Closed-form same-sign spectrum]
+Let $c=q/(q^2+1)$ and
+\[
+  \varepsilon_k \;=\; \frac{1+2c\cos\theta_k}{n},
+  \qquad
+  \theta_k=\begin{cases}
+    2\pi k/n & \text{(periodic)}\\
+    (2k+1)\pi/n & \text{(antiperiodic)}
+  \end{cases}\quad k=0,\dots,n-1 .
+\]
+Then $\sum_k\varepsilon_k=1$ for both boundary conditions, and the spectrum of
+the same-sign layer kernel restricted to the parity block $p$ of the Hamming
+weight $|a|$ is exactly
+\[
+  \Big\{\, \lambda(W)=1-\sum_{k\in W}\varepsilon_k \;:\; W\subseteq\{0,\dots,n-1\},\
+  |W|\ \text{even} \,\Big\},
+\]
+with the momenta taken \emph{antiperiodic} iff $p\equiv n \pmod 2$ and
+\emph{periodic} otherwise.
+\end{proposition}
+
+$W$ is the set of excited modes --- domain walls --- and $|W|$ is even because a
+wall on a ring has no end to fall off.  $W=\varnothing$ gives the unit
+eigenvalue, one per block, so the same-sign kernel has unit multiplicity $2$, as
+the two-closed-class structure requires.
+
+\textbf{Status \texttt{[V]}.}  Verified eigenvalue by eigenvalue against the
+dense $2^n$ route: $n=4,\dots,12$, $q=2$ and $q=3$, both parity blocks, all
+$2^{n-1}$ eigenvalues per block.  Worst absolute deviation $7.1\times10^{-15}$
+(at $n=12$; the residual tracks the size of the object).  Parity leakage
+$0.0$ exactly.  Code \texttt{spectrum.py}, artifact
+\texttt{reference/spectrum.json}.
+
+By the sector similarity (\texttt{PATTERN.md} \S A G2) the mixed sector has the
+identical spectrum with identical multiplicities, so this is
+\texttt{spectral\_gap\_strong} as well as \texttt{spectral\_gap\_weak}.
+\textbf{The eigensolver is retired on this family.}
+
+\begin{remark}[The occupied-set form is not uniform in $n$]
+Written over the occupied set $S=W^{c}$, so $\lambda=\sum_{k\in
+S}\varepsilon_k$, the condition reads $|S|\equiv n \pmod 2$.  ``Even-cardinality
+subset sums'' is therefore exactly right at even $n$ and wrong at every odd $n$
+--- measured error $2.0\times10^{-2}$ to $7.1\times10^{-2}$ at $n=5,7,9,11$
+while agreeing to $3\times10^{-16}$ at $n=4,6,8,10$.  A verification run only at
+even $n$ certifies a rule that is wrong half the time.  Preserved as the
+\texttt{occupied\_parity} corruption in \texttt{spectrum.py}.
+\end{remark}
+
+\subsection{The momentum selection rule \texttt{[V]}}
+
+The all-zeros label $a^\ast=0^n$ is invariant under the ring's rotations, hence
+has zero overlap with every eigenvector of non-zero total momentum:
+\[
+  c_i(0^n)\neq 0 \quad\Longrightarrow\quad W \text{ is invariant under } k\mapsto -k .
+\]
+Verified as a mass balance at $n=6,8,10,12$, $q=2$: total coefficient mass on
+momentum-carrying eigenvalues $2.2\times10^{-30}$, $3.9\times10^{-29}$,
+$1.1\times10^{-25}$, $6.2\times10^{-26}$, against $O(1)$ on the allowed ones.
+Code \texttt{amplitude.py}.
 
 \section{Empirical asymptotic formulas}
-% TODO: The claims. For each: the functional form, which convergence
-% notion it is stated in, the fitted regime (system sizes and depths it
-% was fitted on), and how well it fits.
-%
-% State the regime explicitly and always. An asymptotic form quoted
-% without the range it was fitted over is the single easiest thing in
-% this project to misuse later.
-%
-% Mark each claim's status: CONJECTURED / FITTED / DERIVED / VERIFIED.
+
+Throughout: same-sign sector, $c=q/(q^2+1)$, dominant parity block $p=0$.
+
+\subsection{Spectral gap \texttt{[D]} from the proposition, \texttt{[V]} to $n=12$}
+
+\[
+  \boxed{\;\lambda_1(n,q) \;=\; 1-\frac{2\bigl[\,1-2c\cos(\pi/n)\,\bigr]}{n}\;}
+  \qquad\text{multiplicity } 1,
+\]
+\[
+  \lambda_2(n,q) \;=\; 1-\frac{\bigl[1-2c\cos(\pi/n)\bigr]+\bigl[1-2c\cos(3\pi/n)\bigr]}{n}
+  \qquad\text{multiplicity } 4 .
+\]
+Attained in the parity-$0$ block at every $n$, because the modes nearest
+$\theta=\pi$ are $\pi\pm\pi/n$, which are odd multiples of $\pi/n$ at even $n$
+(antiperiodic) and even multiples at odd $n$ (periodic).  Verified range
+$n=4,\dots,12$, $q\in\{2,3\}$; \texttt{[D]} beyond that from the proposition.
+
+\textbf{The ring removes two wall modes where the path removes one.}  With
+$1-\lambda_1(\text{path},N)=[1-2c\cos(\pi/N)]/(N-1)$ the ratio of gaps is
+exactly $2(N-1)/N$, which is $1.8$ at $N=10$.  The empirically noticed
+``$\sim\!1.8\times$'' is this identity.
+
+\subsection{Second gap: a continuum at the top \texttt{[D]}}
+
+\[
+  g_{\mathrm{out}}(1)=1-\frac{\lambda_2}{\lambda_1}
+  =\frac{4c\,\sin(2\pi/n)\sin(\pi/n)}{\,n-2+4c\cos(\pi/n)\,}
+  \;\sim\;\frac{8\pi^2 c}{n^3}.
+\]
+Values at $q=2$ (\texttt{[V]} to $n=12$): $3.6130\!\times\!10^{-1}$,
+$2.0828\!\times\!10^{-1}$, $1.2864\!\times\!10^{-1}$,
+$8.4259\!\times\!10^{-2}$, $5.7896\!\times\!10^{-2}$,
+$4.1366\!\times\!10^{-2}$, $3.0522\!\times\!10^{-2}$,
+$2.3133\!\times\!10^{-2}$, $1.7934\!\times\!10^{-2}$ at $n=4,\dots,12$.
+
+\textbf{But the gap that governs truncation at the dominant label is twice
+this.}  By the selection rule $c_2(a^\ast)=0$ exactly, and the first visible
+mode is $W=\{\pi\pm3\pi/n\}$, so
+\[
+  g_{\mathrm{eff}}(n)=1-\frac{1-2[1-2c\cos(3\pi/n)]/n}{\lambda_1}
+  = 2\,g_{\mathrm{out}}(1)+O(g_{\mathrm{out}}^2),
+\]
+with the factor measured at $2.0000$ for every $n=6,\dots,18$ and $q\in\{2,3\}$.
+
+\subsection{Weak relative error \texttt{[F]}}
+
+\[
+  \varepsilon_r(T)\;\simeq\;A(n)\,\lambda_1(n,q)^{T},
+  \qquad A(n)=a\,n^{2}+O(1),
+  \qquad a=0.04503\pm0.00005 \ \ (q=2).
+\]
+$A(n)=c_1(a^\ast)$ is the dominant eigenvector squared at the all-zeros label.
+Fitted over $n=8,\dots,18$ at $q=2$; at $q=3$, $A/n^2=0.100668$ at $n=16$
+extrapolating to $a\approx0.1013$.  \textbf{The $q$-dependence of $a$ is open}
+(\S5).
+
+Fit quality: $\varepsilon_r(T)/\lambda_1^T$ has spread $1.0001$--$1.0008$ over
+the whole window $10^{-3}\le\varepsilon_r\le10^{-1}$ at $n=7,\dots,10$
+(55--95 depths wide), and \texttt{PATTERN.md} \S2.4's local-rate diagnostic
+approaches $\lambda_1$ \emph{from below, geometrically}: at $n=10$,
+$\rho(T)/\lambda_1-1 = -1.02\!\times\!10^{-1}, -8.95\!\times\!10^{-4},
+-1.75\!\times\!10^{-4}, -4.20\!\times\!10^{-5}, -1.12\!\times\!10^{-5},
+-3.11\!\times\!10^{-6}$ at $T=20,\dots,120$.
+
+\subsection{Dominant label \texttt{[V]}, with its exceptions}
+
+\textbf{Curve claim.}  For $q=2$, same-sign, the weak-relative-error argmax is
+the \textbf{all-zeros label, uniquely} (tie count $1$), for $n=7,\dots,10$ and
+$T\ge 3n$.  \textbf{Exceptions:} $n=4,5,6$, where the argmax is a weight-$2$
+orbit label with tie count $2$, $5$, $3$.  Not verified for $n>10$ or $q\ne2$.
+The additive (TVD) argmax agrees at every $n\ge7$ and settles \emph{earlier}
+($T=9,9,10,11$).
+
+Consequence: \texttt{relative\_weak} $=$ \texttt{anticoncentration} for this
+family inside that range, so the single-row route computes the max-over-labels
+quantity rather than a lower bound on it.
+
+The diagonal collapse is \emph{measured} exact: $\max_{b,a}/\max_{b}$ over the
+block is $1.000000$ at every $n=4,\dots,10$ and every depth.
+
+\subsection{Depth to reach, and the right variable \texttt{[D]}}
+
+$T_\varepsilon(n)=[\ln A(n)+\ln(1/\varepsilon)]/\ln(1/\lambda_1)$ with
+$n\ln(1/\lambda_1)\to 2(1-2c)$, so $T_\varepsilon=\Theta(n\log n)$ and
+$dT/d\ln n$ \emph{grows linearly in $n$} with an $\varepsilon$-dependent
+coefficient --- measured $69.0$, $110.3$, $151.4$ for
+$\varepsilon=10^{-1},10^{-2},10^{-3}$ at $n\le10$.  In gates per site
+$\tau=T/n$,
+\[
+  \frac{d\tau_\varepsilon}{d\ln n}\;\longrightarrow\;\frac{1}{1-2c}
+  \;=\;\frac{q^2+1}{(q-1)^2},
+\]
+the same limit for all $\varepsilon$: $5$ at $q=2$, $2.5$ at $q=3$.  Measured
+$6.95, 8.74, 10.53$ at $n=7,\dots,10$ --- not yet converged, and the closed form
+says why ($n\ln(1/\lambda_1)=0.490$ at $n=10$ against its limit $0.400$, the
+correction being $2c\pi^2/n^2$).
 
 \section{Assumptions used}
-% TODO: The audit trail for this family. Every assumption these formulas
-% rest on, where it enters, and what breaks without it. Assumptions
-% inherited from the shared theory get cited, not restated.
+
+\begin{itemize}
+\item \textbf{A7} (which $\pi$): asserted as a positive gate, not remembered ---
+  $\mathrm{rank}\,K_{\mathrm{Haar}}=2$, idempotent to $1.4\times10^{-17}$,
+  absorbing to $1.1\times10^{-16}$, both sectors, $n=3,4,5$, $q=2,3$.  Every
+  spectral statement above is \emph{within} a parity block.
+\item \textbf{A6} (reversibility): holds for one layer; the layer word is a
+  single letter here, so it holds at every depth.  Detailed balance residual
+  $1.4\times10^{-17}$ at $T=5$.  Used for the symmetrised eigensolve and for
+  $c_i(b)=u_i(b)^2$.
+\item \textbf{A1$''$, A2, A3, A5}: inherited from the shared audit; the depth
+  curve is a power of one kernel because the layer is depth-independent.
+\item \textbf{Gauge}: the symmetrised matrix is built as $\sqrt{K_{ij}K_{ji}}$,
+  never from $\pi$.  The curve is propagated in the \emph{additive} deviation
+  gauge, which uses \texttt{apply\_layer} in the direction it is written for ---
+  chosen because this family's transposed-applier blindness on the diagonal is
+  exactly $0.0$ (\S6), so no tolerance could catch the transpose.
+\end{itemize}
 
 \section{Open questions}
-% TODO: Keep current. Delete items as they resolve rather than marking
-% them resolved -- the history is in git and working_notes.md.
+
+\begin{enumerate}
+\item \textbf{The $q$-dependence of the amplitude constant $a$.}
+  $a(3)/a(2)=2.249$, which is none of $c(3)/c(2)$, $(q^2+1)/q$, $q^2-1$,
+  $1/(1-2c)$, $1/c^2$.  \emph{Refuted, do not retry:} $a=10c/(9\pi^2)$, which
+  reproduces $q=2$ to $3\times10^{-5}$ (five significant figures) and is wrong
+  by a factor of $3$ at $q=3$.
+\item \textbf{A closed form for $c_1(0^n)$.}  The selection rule says it is an
+  overlap with a single zero-momentum two-fermion state; the free-fermion
+  structure should make it computable, and $A\sim a n^2$ is currently fitted.
+\item \textbf{Rank~1's expiry.}  It is verified sufficient for $n\le12$ and
+  provably vacuous asymptotically: handover depth
+  $\ln(R_1/\eta)/g_{\mathrm{eff}}=\Theta(n^4)$ (since
+  $R_1\sim(4/3)^n/(2an^2)$ and $1/g_{\mathrm{eff}}=\Theta(n^3)$) against a
+  depth-to-reach of $\Theta(n\log n)$.  Measured crossover near $n=12$--$13$.
+  What replaces it is \texttt{PATTERN.md}'s named open branch (a scaling
+  collapse in $j\pi/n$), and this family supplies the natural variable in closed
+  form.
+\item \textbf{The mixed sector's eigenvectors.}  The spectrum transports for
+  free; the eigenvector does not ($\mathrm{cond}\,m^{\otimes n}=2.618^n$).
+  Nothing above has been run in the mixed sector.
+\item \textbf{Momentum block-diagonalisation.}  Designed upstream, never built.
+  Its \emph{spectral} half is now superseded by the proposition above; what it
+  would still buy is eigenvectors/amplitudes at large $n$.  Worth re-scoping
+  before building.
+\end{enumerate}
+
+\section{Refuted, so nobody re-walks it}
+
+\begin{enumerate}
+\item \textbf{\texttt{graphs/path}'s parameters do not transfer}, and the three
+  recorded refutations are all \emph{consequences} of the proposition rather
+  than obstacles to it: the parity blocks are not isospectral because they are
+  different boundary conditions; the spectrum is not a subset-sum family because
+  it is the \emph{union} of two of them (single-level-set reconstruction fails
+  at every $n=4,\dots,10$); multiplicities are not all even because the periodic
+  set contains the self-paired momenta $\theta=0$ and, at even $n$,
+  $\theta=\pi$.
+\item \textbf{$a=10c/(9\pi^2)$} --- see \S5(1).
+\item \textbf{Even-cardinality occupied-set subset sums} --- correct at even
+  $n$, wrong at odd $n$; see Remark 3.
+\item \textbf{A $q$-sweep of $a$ on a fixed $n$ window.}  Running $q=2,3,4,5,7$
+  over $n=12,\dots,16$ gives a non-monotone $a$ peaking near $q=5$.  That is the
+  Richardson window being unconverged at larger $q$, not a feature; the $n$
+  range has to be chosen per $q$.
+\end{enumerate}
+
+\section{Numbers a reader will want and would otherwise re-measure}
+
+Phase 0b corruption margins (full kernel / diagonal), $q=2$:
+\texttt{wrong\_layer\_rule} $1.67$--$6.05\times10^{-1}$ / caught;
+\texttt{dropped\_wraparound\_edge} $1.43$--$3.41\times10^{-1}$ / caught;
+\texttt{transposed\_applier} $9.82\times10^{-2}$--$4.53\times10^{-1}$ /
+\textbf{exactly $0.0$ on 22 of 24 rows}.  \texttt{perfect\_matching} records
+$7.8\times10^{-16}$ there; on the cycle the diagonal is bit-identical.
 
 \end{document}

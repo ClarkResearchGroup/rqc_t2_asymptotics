@@ -418,3 +418,149 @@ that, which is exactly where the dense route gets gated. I have not touched
   `n = 60`. In *relaxation times* (`1/(1-lambda_1) ~ 4n/3`) it is a constant
   `~1.66`, so "widens" is a statement about layers and not about mixing times —
   worth saying which, since the deliverable's currency is layers.
+
+## 2026-08-30 — Iggy Implementer (star), Q2 and the third wall
+
+Data: `results/phase1_large.json` (`n = 68..224`), `results/phase1_xl.json`
+(`n = 256..448`). `h_set = 'subset'` for `n > 60` — the max over rows is taken
+over `h in {0,1,2,n/2,n-3,n-2,n-1}`, a **documented restriction of the max**
+recorded in every row of the JSON, not a silent default. The full max over all
+`n` values of `h` was taken for `n <= 60` and the leader was `(0, n-1)` at every
+one of them, which is why the subset contains `n-1`.
+
+### The third wall, located and named
+
+`n = 512` raises `phase1.DynamicRangeExceeded`: the smallest positive reference
+mass reaches `1.113e-308`. `n = 448` completes in `24 s`.
+
+| n | min positive `Pi` | `1/Pi` at the leader's own orbit |
+|---|---|---|
+| 440 | `2.48e-265` | `1.34e+264` |
+| 500 | `1.87e-301` | `1.79e+300` |
+| 512 | `1.11e-308` | overflow |
+
+`Pi[(cb,h,0)] ~ 2 * 3^-h / (4/3)^n`, so the ratio gauge starts at
+`1/Pi ~ 10^(0.6 n)` and float64 runs out near `n ~ 500`.
+
+> **The star's float64 dynamic-range wall is `n ~ 512`, not `n ~ 20`.** The
+> archivist's brief carries upstream's "star's orbit route overflows past
+> `n ~ 20`"; whatever that route was carrying, it was not this. **Off by 25x**,
+> in the same direction and for the same reason as `FIGURE_MAX_N = 22` — a
+> recorded stopping point read as a reach.
+>
+> It is *the same resource*, correctly named. The fix upstream `TODO.md` item 7
+> proposes (carry `log(1+error)` end to end) would move this wall and nothing
+> else, and it is still unimplemented. **Time is not binding here** (`24 s` at
+> `n = 448`) and **memory is not binding** (the largest object is `O(n^2)`
+> doubles).
+
+The guard is `phase1.DynamicRangeExceeded`, which subclasses `OverflowError` and
+says in its message that the resource is dynamic range and not time or memory.
+It fired on its first encounter, which is the only evidence that it is a guard.
+
+### Q2 — upstream's claim survives, and now has a rate
+
+Upstream's `star_comparison` says the anticoncentration/2-design gap **widens**
+with `n`, on `n <= 22`. Extended to `n = 448`, `q = 2`, same-sign, `eps = 1e-2`:
+
+| n | `T_2design` | `T_anticonc` | gap | gap/n |
+|---|---|---|---|---|
+| 40 | 468.68 | 387.86 | 80.81 | 2.0203 |
+| 68 | 853.92 | 711.36 | 142.56 | 2.0965 |
+| 128 | 1727.54 | 1453.01 | 274.53 | 2.1447 |
+| 224 | 3201.35 | 2715.83 | 485.52 | 2.1675 |
+| 320 | 4732.11 | 4035.63 | 696.48 | 2.1765 |
+| 448 | 6832.26 | 5854.53 | 977.74 | 2.1824 |
+
+**It widens, linearly in `n`, monotonically, over a window 20x theirs.**
+`gap/n` is still rising at `n = 448`.
+
+**And the limit is a closed form.** Multiply the gap by `ln(1/lambda_1)` — with
+`lambda_1` taken from the independent lumped eigensolve, not from these curves —
+and it is the log of an amplitude ratio:
+
+| n | `gap * ln(1/lambda_1)` | `= ln(A_2design / A_anti)` |
+|---|---|---|
+| 68 | 1.594390 | 4.925 |
+| 128 | 1.620563 | 5.056 |
+| 256 | 1.634525 | 5.127 |
+| 384 | 1.639051 | 5.150 |
+| 448 | 1.640332 | 5.157 |
+
+Richardson-extrapolating in `1/n` from `n = 384, 448` gives `1.6480`.
+**`(3/2) ln 3 = 1.647918`.** So
+
+```
+A_2design / A_anticoncentration  ->  3^{3/2} = 5.19615   [q = 2]
+gap = T_2design - T_anticonc     ->  2 n ln 3 = 2.19722 n
+```
+
+**[FITTED]**, `q = 2`, same-sign, `eps in [1e-3, 1e-1]`, `n = 68..448`;
+measured `2.1824 n` at `n = 448`, i.e. `0.7%` low and converging from below.
+`3 = (q+1)/(q-1) = 1/s`, so the natural guess off `q = 2` is
+`((q+1)/(q-1))^{3/2}` — **not measured, do not quote it.**
+
+Combined with `1 - lambda_1 -> 3/(4n)`:
+
+```
+T(eps) ~ (4n/3) [ ln A(n) + ln(1/eps) ],     A(n) ~ c n
+```
+
+so the depth-to-reach grows like `n ln n`, not like `ln n`.
+
+### PATTERN.md defect #4 (star): §1.2's convergence test cannot pass here
+
+§1.2 says: plot depth-to-reach against `ln n`, fit `dT / d ln n` per `eps`, and
+**"Done when: the slopes for the three `eps` values agree."** Measured on the
+star over `n = 112..448`:
+
+| `eps` | `dT / d ln n` | `dT / dn` |
+|---|---|---|
+| `1e-1` | 3047.0 | 12.885 |
+| `1e-2` | 3762.1 | 15.898 |
+| `1e-3` | 4489.5 | 18.962 |
+
+They do not agree and **they never will**, in either variable. That is not a
+failure of the family: `T = (4n/3)(ln A + ln(1/eps))`, so the three curves are
+separated by an additive `(4n/3) ln 10` that grows with `n`. §1.2's two named
+diagnoses ("not asymptotic yet" / "normalisation error") are both wrong, and
+the step sends you to §1.3 to reach larger `n`, which makes the disagreement
+*worse*.
+
+**The generalisation that does work, and it is the same test:**
+
+> The three `eps` curves must be **parallel with the spacing the eigenvalue
+> predicts**: `Delta T` per decade of `eps` `= ln(10) / ln(1/lambda_1)`.
+
+That is family-agnostic — it reduces to §1.2's version exactly when `lambda_1`
+is `n`-independent, which is the calibration family — and it uses `lambda_1`
+from an independent eigensolve, so it is a real cross-check rather than a
+consistency condition on one curve. Measured on the star:
+
+| n | `lambda_1` (lumped eigensolve) | predicted `dT`/decade | measured `1e-1 -> 1e-2` | measured `1e-2 -> 1e-3` | rel err |
+|---|---|---|---|---|---|
+| 16 | 0.951777240 | 46.588 | 45.583 | 46.373 | `4.6e-3` |
+| 32 | 0.976163191 | 95.442 | 93.686 | 95.254 | `2.0e-3` |
+| 128 | 0.994114281 | 390.063 | 382.841 | 389.310 | `1.9e-3` |
+| 256 | 0.997063680 | 783.022 | 768.458 | 781.505 | `1.9e-3` |
+| 448 | 0.998323721 | 1372.477 | 1346.893 | 1369.814 | `1.9e-3` |
+
+`0.19%`, flat in `n`, with nothing fitted. That is the "asymptotic regime has
+appeared" evidence §1.2 wants, in a form this family can produce.
+
+### Verified ranges, collected
+
+| claim | status | range |
+|---|---|---|
+| `1 - lambda_1 = 3/(4n) + O(n^-2)` | [F] | `q=2`, same-sign, trivial isotypic, `n = 4..1024` |
+| trivial-isotypic spectrum is a ladder, `1-lambda_2 = 2(1-lambda_1)` | [F] | same, `n = 32..1024` (4 digits at `n=1024`) |
+| leader label `(cb,h) = (0, n-1)`, tie count 1 | [V] curve claim | `q=2`, same-sign, `n = 12..60` full max; `n = 68..448` over the documented `h` subset |
+| same-sign diagonal collapse is exact | [V] | `q=2`, `n = 6..60`, `eps = 1e-1..1e-3` |
+| mixed spectrum = union of the two same-sign parity blocks | [V] | `q=2`, `n = 4..18` |
+| even/odd `lambda_1` split is `~2^-n`, not `1/n^2` | [V] | `q=2`, `n = 4..48` |
+| `gap -> 2 n ln 3`, amplitude ratio `-> 3^{3/2}` | [F] | `q=2`, same-sign, `eps in [1e-3,1e-1]`, `n = 68..448` |
+| float64 dynamic-range wall at `n ~ 512` | [V] | `q=2`, ratio gauge, this route |
+
+**Nothing here is measured off `q = 2`.** Every constant above contains a `3`
+that is `(q+1)/(q-1)` or `q^2-1` in disguise, and none of those identifications
+has been tested.

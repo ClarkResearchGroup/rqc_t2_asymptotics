@@ -3245,9 +3245,11 @@ is 4.25x = 8.5 GiB — still at the ceiling, so n=14 wants the single-label rout
 or a chunked driver, not a rerun.
 
 ## SP2-e2 — `graphs/complete/orbit_chain`'s `valid_n` 400 is 1.7x past the cap — Iggy (complete)
-Measured max-over-all-rows sweep: 0.13 / 0.68 / 5.31 / 20.76 / **67.87 s** at
-n = 25 / 50 / 100 / 150 / 200, memory 0.110 GiB at n=200. The 120 s cap binds at
-**n ≈ 230**. Chaining short scripts is fine and is the right answer here — but
+Measured max-over-all-rows sweep: 0.13 / 0.68 / 5.31 / 20.76 / **67.87** /
+**136.09 s** at n = 25 / 50 / 100 / 150 / 200 / 250, the last two at load
+3.6-5.0; memory 0.141 GiB at n=250. The cap is **bracketed by measurement, not
+extrapolated**: n=200 is inside it and n=250 is outside it, so it binds near
+**n = 230**. Chaining short scripts is fine and is the right answer here — but
 `valid_n (2, 400)` currently reads as "one script reaches 400", and it does not.
 
 ## SP2-f — `graphs/path` has no single-label route and that is a stopping point — Percy / Iggy (path)

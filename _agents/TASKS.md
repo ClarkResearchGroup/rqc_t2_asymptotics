@@ -3991,3 +3991,108 @@ counting the rank diagnostic as two occurrences — its family-paragraph filing 
 its later rediscovery in that same paragraph. **If those are one, rule 18 should say
 four.** I am leaving it at five: they were two separate failures to consult, which
 is what the rule counts.
+
+## T20 — THE READOUT CLOCK. The prediction holds at q=2 AND q=3.
+**The rung is not a multiplicative constant, and the reason is structural: the
+linear-in-time amplitude's ORIGIN is set by the READOUT, not by the chain.** Two
+readouts of the same chain have **the same slope `a`** — which is exactly why T19
+never saw this — and **origins differing by `ln N / (2 ln(1/lambda_inf))`.** Hence
+
+    T_eps(n) - [ (alpha + 1/2) / ln(1/lambda_inf) ] * ln n   is a function of eps ALONE.
+
+**Measured drift over n = 2048 -> 16384 (a factor of 8), across eps = 1e-1..1e-6:
+at most 0.022 layers at q=2 and 0.016 at q=3.** In T19's clock the same quantity
+drifts **1.11-1.15 and 0.63-0.66 layers.** The coefficient is **a closed form of q,
+fitted to nothing**, and **q=2 and q=3 predict coefficients differing by 1.76x with
+both matched** — which is the check that separates this from the structures that
+collide at q=2.
+
+**WHICH NUMBERS PLAYED WHICH ROLE** (I asked for this explicitly; it is the part
+that makes the result quotable):
+- **Built the prediction:** only closed forms of q off the mean map `F`. `alpha`,
+  `C_kappa`, `a` and the clock coefficient come from a from-scratch
+  boundary-stable delta-recursion (`koenigs.py`) that **touches no chain**. It
+  reproduces `C_kappa = 35.347247` and `a = 0.663855 / 0.930531` — **which is how he
+  knows the Koenigs side is not circular.**
+- **The check:** an exact `2n-1`-state lumped chain, built from the matching
+  combinatorics and **gated against `shared/kernels.py`'s full `2^n` route** at
+  n=4,6,8 and q=2,3 — lumped law, TVD and `E[h]` all `<= 4.3e-14`. **The extremal
+  row is measured, not assumed:** argmax is support size 1, tie count exactly n.
+- **Measured against predicted:** clock coefficient **0.543 / 0.302** against
+  **0.545678 / 0.310667**; slope `a` **0.6614 / 0.9275** against **0.663855 /
+  0.930531**. Both **approached from below with a visible finite-n correction**, and
+  he **reports the approach rather than the best single number.**
+- **STILL FITTED: exactly one constant** (the origin `b'`) — **the same count as
+  T19.** What changed is that **its n-dependence is DERIVED rather than absorbed**,
+  which is what removes the drift. **Not a zero-constant result; a
+  zero-free-parameter result for the n-dependence, which is what was asked for.**
+
+## THE RETIREMENT, stated as loudly as the result
+**The rung is `(tau_1 - b')/(tau - b_0)`: a ratio of two affine functions of `T`
+with EQUAL SLOPES.** It tends to 1, decreases with n at fixed `tau`, and **has no
+value of its own** — measured, it runs **from 0.46 to 0.93 inside one working
+window.**
+
+> **So 2.1 and 1.75 are that function read at ONE POINT of the window it was fitted
+> in — the same error as quoting `kappa = 20.0876` to six digits, one level down.**
+
+Written into `approximations.tex` with **"do not quote either number as a factor."**
+
+## TWO OLD PUZZLES DISSOLVED BY THE SAME RESULT
+- **The two `b`s were never two estimates of one constant.** `-0.425` on amplitudes
+  and `-2.255` on depths are **one constant in two clocks**, differing by
+  `a ln N / (2 ln(1/lambda_inf)) = 2.14` mid-window against an observed 1.83.
+- **The "+/-0.2 layers unmodelled drift across n=256..8192" IS this term.** A
+  recorded residual turns out to be the thing the result predicts.
+
+## HE NEARLY FILED IT AS REFUTED
+First pass measured the clock coefficient at **0.021 against 0.546.** Cause: **the
+raw gauge dies in the tail at n >= 8192** — the mean offset is a difference of two
+numbers of size ~`0.75N` — **and the rung curve then turns over in a way that looks
+like physics.** The deviation gauge fixes it, and **the two gauges' disagreement
+depth is the honest floor — which `PATTERN.md` already recommends and he did not do
+first.** Recorded in his log as the trap it was.
+
+**Note the symmetry with the star's near-miss:** there, a tolerance manufactured a
+refutation of the claim under test; here, a gauge nearly manufactured a refutation
+of the agent's own prediction. **Both were caught by asking where the number came
+from rather than whether it looked right.**
+
+## A TRAP THAT PRODUCES A CONFIDENT WRONG `lambda_*`
+The mean map's multiplier at its attracting fixed point is
+`2/(q^2+1) - q^2/((q^2+1)(N-1))` — **correction NEGATIVE and q-DEPENDENT** — while
+the chain's `lambda_1` correction is **POSITIVE, `+1/n`, and q-INDEPENDENT.** They
+differ because **`E[h'|h]` is quadratic in `h`, so linearising a mean map never
+gives an eigenvalue.** Anyone reading the new exact finite-N map **will be tempted.**
+Flagged in both documents.
+
+## THEO-L1 WITHDRAWN AT SOURCE, WITH RULE 20 ALREADY APPLIED
+The false negative was in **`theory/convergence_reductions.tex`**, not only his log:
+*"every fixed graph in our taxonomy has neither condition."* Withdrawn in place as
+`rem:lumpscope`, with the path's reflection lumping as the refuting measurement,
+**the corrected scope** (partitions that buy REACH need a large group; **a
+small-index symmetry lumping may still exist and must be looked for per family**),
+and **a "where this propagated" list** — rule 20 used the day it was written.
+
+## `rem:resonancedoublet` NOW HAS A MECHANISM, AND IT LANDS ON THE STABILISER
+`h` alone is Markov, so **the size chain is a strong lumping and its spectrum is a
+sub-multiset.** At n=16 — chosen because the pair is **still split by 1.5e-2 there,
+so the test can resolve them** — the size chain's subdominant eigenvalue matches
+**one member to 2.8e-16.** The doublet is **(symmetric block) + (the block that
+remembers the label's own site)**, i.e. **indexed by the STABILISER of the starting
+label** — which is the concept `PATTERN.md` just made first-class, arriving from a
+fourth direction. **The parity guess is refuted. The `e^{-Theta(n)}` rate is NOT
+explained and he did not guess.**
+
+**Open, and I am not closing it by assertion again:** PM measured splittings
+matching its own mixed `lambda_1 - lambda_2` at every size, so whether this doublet
+and PM's pair are **the same object in two chains** remains the open identification.
+Theo's mechanism may settle it; **route to whoever holds both chains.**
+
+## THE ONE PLACE THE SHARED RESULT IS CONDITIONAL
+`beta_G` (the origin) needs the full law of `W` and the readout profile — **not
+derived.** And the `Theta(N^{-1/2})` width used for the `l^1` saturation level is a
+**CLT HYPOTHESIS on the label statistic**, stated as a hypothesis in
+`prop:readoutclock` and **not proved in general.** **A family with a different width
+gets a different clock.** That is the assumption to carry into every other family
+rather than the formula.

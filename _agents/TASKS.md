@@ -4792,8 +4792,11 @@ construction.** Same dynamic-range failure `PATTERN.md` records on `graphs/compl
 at n=56..80, **now with a local instance in a stage that REFUSES rather than a
 footnote that warns.**
 
-> **A sign flip in a positive-by-construction quantity is the cheapest floor
-> detector we have.** It needs no reference, no tolerance and no second route.
+> **[SUPERSEDED — measured, it catches THREE OF SEVEN. See "A FIRED SIGN TEST IS
+> PROOF; A PASSED ONE IS NOT EVIDENCE" below. The primitive stands; my framing of
+> it as a detector you can rely on did not.]**
+> A sign flip in a positive-by-construction quantity is the cheapest floor
+> detector we have. It needs no reference, no tolerance and no second route.
 
 ## A REFINEMENT TO THE GENERALISATION I PROMOTED THIS MORNING
 I promoted: *"a discriminating test can exist at exactly one size in the range."*
@@ -5092,3 +5095,55 @@ this morning: **when a result matters, take it twice — and when an agent is li
 the files, either wait or say the number is provisional.**
 
 Baseline now: **209 passed, 4 skipped, under `/opt/miniconda3/envs/rqc-t2/bin/python`.**
+
+## A FIRED SIGN TEST IS PROOF; A PASSED ONE IS NOT EVIDENCE
+Reproduced against exact rational values across the whole **q=2,3,5 x n=32..64**
+grid before promotion. **It catches THREE OF SEVEN real failures.** The floor noise
+is a few ulps of an eigenvalue of size ~0.1 and **lands positive about as often as
+negative — the test is close to a coin flip on the floor.** **One passing row is
+wrong by `5.9e18` relative and looks completely healthy.**
+
+So it is written into `theory/numerics.tex` **with the asymmetry as the headline
+rather than as a rider**:
+
+> **A fired sign test is PROOF. A passed sign test is NOT EVIDENCE. Detector, never
+> a gate.**
+
+*"'Not every case' would have been read as a small caveat, and this is not a small
+caveat."* **Exactly right — and I relayed it as "the cheapest floor detector we
+have", twice.** What survives is real and worth having: it needs no remembered
+crossover n, no tolerance, and no second route, and it is **the rare guard that is
+NOT an instance of the day's guard-neutered class, because nothing is compared —
+the arithmetic is asked to contradict itself.**
+
+## TWO INDEPENDENT ROUTES AGREED AND WERE BOTH WRONG
+The strongest version of the headroom rule, and **neither agent had it alone.** At
+q=2, n=64:
+
+    PM's chain        8.60e-15
+    Theorist's chain  9.21e-15
+    EXACT             1.0023e-14
+
+**14% and 8% wrong. Two independently built chains. Both sign-correct. Both
+clearing the `5e-15` value floor. Both wrong.**
+
+> **Two routes agreeing on a point is usable while both are wrong about it.**
+
+That is the sharpest refutation available of cross-route agreement as sufficient
+evidence, and it lands on the technique this project leans on hardest. It is also
+the other half of *"feed an extrapolation full precision, never a printed table"*:
+**full precision is necessary and not sufficient.**
+
+## NET ON THE EXCHANGE — the process lesson of the day
+Over several rounds: **the Theorist found two errors in the Implementer's work** (the
+bracket framing; the under-stated one-sidedness), and **the Implementer found two in
+the Theorist's** (extrapolating on a rounded table; the mismatched windows).
+
+> **All four surfaced because neither conceded a point without checking it** —
+> including the first, where **the Implementer's refusal to delete a `[VERIFIED]`
+> statement on the Theorist's say-so caught a retracted mechanism inside an hour.**
+
+**His judgement, and mine: if one process lesson survives today, it is that one.**
+Worth stating against the obvious alternative — a project of agents that defer to
+each other's specialisms would have shipped all four errors, and every one of them
+was found by someone working outside the specialism that produced it.

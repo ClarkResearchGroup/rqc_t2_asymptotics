@@ -800,11 +800,44 @@ say so explicitly. Every one has produced a wrong number in the source work.
    against normalisation checks in general**: the check that missed computes the
    distance from `1` of a vector it normalised two lines earlier, so it could
    only ever return round-off (§C). **Two things that are *not* guards.**
-   The direction is not: "dropping `m(C)` always under-reports" is **withdrawn**
-   — measured on `graphs/star` at `n = 8` it **over-reports** in same-sign
-   (`0.645` against `0.609`) and under-reports in mixed (`0.579` against
-   `0.602`) (§C Phase 1b). And a one-sided assertion is not: the drop passes the
-   `chi^2` bridge at every depth (§C).
+   The direction is not — **and neither is the retraction of the direction,
+   which is the half that kept regenerating.** "Dropping `m(C)` always
+   under-reports" was withdrawn on counterexamples, and the withdrawal was
+   itself unqualified: **the phrase names two different corruptions, and they
+   move the TVD in opposite directions.** Measured on `perfect_matching`'s pair
+   chain, `q = 2`, same-sign, `T = 4`, every query row, `n = 4, 6, 8`:
+
+   | the corruption | ratio to truth | direction |
+   |---|---|---|
+   | **density coordinates** — per-representative values summed with no reweighting, every class term divided by `m(C)` | `0.155`–`0.762` | **under**, 21/21 |
+   | **mass coordinates** — `m` dropped from the reference only, then renormalised | `4.0`–`31.5` | **over**, 21/21 |
+
+   The two differ by exactly `m(C)`, and the termwise proof in
+   `convergence_reductions.tex` `rem:onesided` is **correct for the first**
+   (`|P - Pi|/m <= |P - Pi|`, since `m >= 1`) while **every counterexample that
+   withdrew it was the second.** Both sides were locally right. So the usable
+   statement is neither the bare claim nor its bare denial: **the direction is a
+   property of which corruption, and a claim about a direction that does not
+   name its coordinate is not yet a claim.** Do not reach for it as a guard in
+   either direction; the guard is detailed balance.
+
+   > **This is the third density-vs-mass collapse in this item's history** —
+   > the normalisation sum's coordinate above, this direction claim, and the
+   > walls of item 2 — and they are one failure with three faces. **A
+   > multiplicity is a change of coordinates, so any statement about a lumped
+   > quantity that does not say which coordinate it is in has a free factor of
+   > `m(C)` in it.** That is enough to flip a sign, move a wall, or make a clean
+   > route fail its own check. Name the coordinate in the same sentence as the
+   > quantity, every time.
+
+   And a one-sided assertion is not a guard either, **for a reason that needs no
+   direction at all**: the `chi^2` bridge is Cauchy–Schwarz between two
+   quantities formed from the **same `(P, Pi)` pair**, so it holds for every
+   normalised `Pi > 0` and never uses the fact that `Pi` is the *correct*
+   reference. Corrupt `Pi` and both sides move together. Measured on the
+   **over**-reporting corruption at `n = 8` — where a direction argument gives
+   the wrong sign — it passes at every `h` and every `T in {2,4,8}`, 27 of 27
+   (§C, where this is one reason with the wrong-reference-row case).
 
    **Run the normalisation sum beside it — and get its coordinate right before
    you write it down, because `m(C)` belongs in that sum exactly once.**
@@ -2857,35 +2890,45 @@ is shorter than it looks like it should be.** An earlier version of this step
 claimed the bridge also catches dropped class multiplicities and a wrong
 reference row. Both are false, and the shared theory now says so:
 
-- **Dropped multiplicities: uncatchable.** A lumped route that drops `m(C)`
-  passes the assertion, measured on `perfect_matching` at `n = 4`, same-sign:
-  true `TVD = 1.1866e-1`, multiplicity-dropped `6.9218e-2`, assertion **passes**
-  at `T = 2, 4, 6, 8`.
+- **Dropped multiplicities and a wrong reference row are ONE reason, not two,
+  and writing them as two is what let a direction argument in.** The bridge
+  `TVD <= 0.5*sqrt(chi^2)` is **Cauchy–Schwarz between two quantities formed
+  from the same `(P, Pi)` pair**, so it holds for *every* normalised `Pi > 0`
+  and **never uses the fact that `Pi` is the correct reference.** Corrupt `Pi`
+  and both sides move together; the inequality survives intact and reports
+  nothing. Anything that transforms `P` and `Pi` consistently is invisible to
+  it **by construction**.
 
-  **Do not carry the *direction* as the reason, which is how this was first
-  recorded here.** "Dropping `m(C)` always under-reports, and an under-report
-  satisfies an upper bound trivially" is false: measured on `graphs/star` it
-  **over-reports** in same-sign (`0.645` against `0.609` at `n = 8`) and
-  under-reports in mixed (`0.579` against `0.602`). **The direction is not a
-  guard.** What is load-bearing is the other clause — it passes the upper-bound
-  assertion either way — and the guard that does fire is **detailed balance**,
-  measured catching a dropped class multiplicity at `1.5e-1` where the
-  normalisation check misses it at `3.3e-16`.
-- **A wrong reference row: invisible when both sides use it.** The wrong
-  reference this project has actually produced three times — a reversing or
-  stationary measure in place of the Haar row — sits on *both* sides of the
-  inequality, which survives intact. The bridge would catch an arbitrary wrong
-  row, which is not the failure mode on record.
+  *Measured, on both members.* A lumped route that drops `m(C)` passes at
+  `perfect_matching`, `n = 4`, same-sign — true `TVD = 1.1866e-1` against
+  `6.9218e-2`, at `T = 2, 4, 6, 8` — **and passes at `n = 8` on the
+  over-reporting corruption too, 27 of 27 over every `h` and `T in {2,4,8}`**,
+  which is the case a direction argument gets backwards. The wrong reference row
+  this project has actually produced three times — a reversing or stationary
+  measure in place of the Haar row — sits on both sides likewise. The bridge
+  would catch an *arbitrary* wrong row, which is not the failure mode on record.
+
+  **Do not carry the direction as the reason, which is how this was first
+  recorded here, and do not carry the bare retraction either.** "Dropping
+  `m(C)` always under-reports, and an under-report satisfies an upper bound
+  trivially" is false as stated — but so is "the direction is withdrawn", and
+  §0.6 item 3 now carries the measured version: the direction is a property of
+  **which corruption**, under in density coordinates and over in mass
+  coordinates, `21/21` each way. The reason above needs none of it. The guard
+  that does fire is **detailed balance**, catching a dropped class multiplicity
+  at `1.5e-1` where the normalisation check misses it at `3.3e-16`.
 
 **So run the multiplicity guards separately, and §0.6 item 3 says which, where
 and in what coordinate**: detailed balance, plus the normalisation sum **on the
-propagated mass, before the reprojection**, in the **normalised** form
-`|<Pi, u>| / max|u|`. Taken there it fires immediately — `8.0e-1` at `T = 1` on
-all four lumping corruptions — and the normalised form stays flat at
-`1.8e-1`–`8.6e-1` corrupted against `4.5e-16` clean over `T = 1..80`, where the
-**absolute** form expires: it falls under `1e-12` from `T = 49` and a fixed
-tolerance then passes a live corruption. And use `A7`'s rank-2 identity as the
-positive gate on the reference.
+propagated mass, before the reprojection**, in **both** of its forms. Taken
+there it fires immediately — `8.0e-1` at `T = 1` on all four lumping
+corruptions. Keep both because each goes blind where the other sees: the
+**absolute** form carries the amplification that catches a small deviation but
+expires with it (under `1e-12` from `T = 49`, after which a fixed tolerance
+passes a live corruption), while the **normalised** form stays flat at
+`1.8e-1`–`8.6e-1` corrupted against `4.5e-16` clean over `T = 1..80` and gives
+part of that amplification back. §0.6 item 3 has the measured regimes. And use
+`A7`'s rank-2 identity as the positive gate on the reference.
 
 > **This bullet previously said `3.3e-16` and `0.768` were the same check on the
 > same case, differing only in placement. That is false twice over: two
@@ -3324,15 +3367,31 @@ of how much:
     before you file the retraction, and at every hit ask the second question:
     not "is this sentence still true" but **"was anything concluded here because
     of it"**. "Dropping `m(C)` always under-reports" was filed as one occurrence
-    and was in **four**, and in `gate.py` it had been used to argue that the
-    `chi^2` bridge's uselessness was a **theorem** — a live conclusion resting on
-    a dead premise, which the retraction as filed would have left standing.
-    **A retraction that only deletes the sentence leaves the argument.** Two
-    riders. **Docstrings and comments count as places**, and they are the half
-    no test fails on. And **check whether the withdrawn half was load-bearing**:
-    here it was not — the conclusion survives on its other clause (the drop
-    passes the upper-bound assertion in *either* direction), so the fix was to
-    re-ground it, not to delete it. Say which of the two happened.
+    and was in **fourteen files, five of them live assertions** — including
+    `gate.py`, where it argued that the `chi^2` bridge's uselessness was a
+    **theorem**, and `phase13.py`, where it justified making a gate *optional*.
+    Live conclusions resting on a dead premise, which the retraction as filed
+    would have left standing. **A retraction that only deletes the sentence
+    leaves the argument.** Three riders, each of which cost something here.
+    **Docstrings and comments count as places**, and they are the half no test
+    fails on. **Check whether the withdrawn half was load-bearing** — here it
+    was not, so the fix was to re-ground the conclusion rather than delete it;
+    say which of the two happened. And **a retraction can be wrong in exactly
+    the way a claim can: by not naming its object.** This one withdrew a
+    *direction* without saying which corruption, so the replacement was as
+    unqualified as the original, propagated as well, and left both sides locally
+    right and neither usable (§0.6 item 3). **Write the replacement to the
+    standard you are holding the original to.**
+
+    **And give it a mechanism, because the obligation on its own did not
+    work.** `_agents/withdrawn-claims.md` registers each withdrawn claim with
+    its pattern, what is true instead, and whether its dependents were
+    re-grounded or deleted; `tests/test_withdrawn_claims.py` goes red when a
+    registered phrase appears where it did not before. It is a tripwire on
+    **reappearance**, not a detector of wrong statements — an occurrence that
+    asserts a withdrawn claim and one that records the withdrawal are the same
+    bytes — so writing history legitimately costs one `allow:` line, and that
+    friction is the point.
 
 ---
 

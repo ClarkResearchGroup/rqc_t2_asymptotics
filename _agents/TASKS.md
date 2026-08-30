@@ -2332,3 +2332,55 @@ Hahn/Krawtchouk-type object; a **pointwise** asymptotic at the all-zeros label l
 obtainable, and it must be pointwise, not `L^2`); a proof of `n(1-lambda_1) -> 6/5`,
 which turns `5/6` from `[F]` into `[D]`; the mixed sector's rank-2 projector
 amplitude (rank settled, splitting measured, no scheme built); and relative_strong.
+
+## §0.7'S OWN SELF-CHECK PRODUCES THE FALSE POSITIVE §0.7 EXISTS TO PREVENT
+All three readings run (`families/graphs/complete/readouts.py`, 0.5 s). Reading 1
+**passes exactly** — both `ln eps_r` and `ln eps_a` have depth slope `ln lambda_1`
+to six decimals at n=8..128. **One power, not two.**
+
+**Defect 1 — reading 2 is off by EXACTLY 2, and the PREDICTION is the wrong half.**
+`eps_r/eps_a` is **flat in T to 7.2e-9** at n=128, so the functional form is right,
+but its value is 12.4476 against `sqrt(2 pi A) = 24.7624` — ratio to prediction
+0.5256, 0.5103, 0.5053, 0.5036, **0.5027**, converging to `1/2` like `O(1/n)`.
+
+He applied §0.7's own rule — *"if a slope comes out a clean multiple of a
+prediction, check the prediction before touching the convention"* — and the
+convention was not his to bend: it is **§C's, written out**. So the two sections
+of the same document disagree: **§0.7's `Err` is TVD, §C's `eps_a` is 2 TVD, and
+both documents use them as the same object.** Correct statement:
+`eps_r/eps_a = sqrt(2 pi A)/2`, i.e. `eps_r/TVD = sqrt(2 pi A)`. **The factor of 2
+reaches a reported quantity.**
+
+**Defect 2 — reading 3 has NO VALID INSTANCE on four of the seven grid cells.**
+Measured `dT/dlnn` ratio drifts **UP** — 1.338, 1.239, 1.273, 1.300, 1.313 — not
+toward 2. The reason is in §0.7 two paragraphs earlier:
+
+    dT/dlnn = (dC/dlnn)/g + (C + ln(1/eps)) d(1/g)/dlnn
+
+and the predicted 2 comes from **the first term alone**, requiring `lambda_*` to
+have stopped moving with n. **On every `graphs/*` family one layer is one gate**,
+so `g ~ 1.2/n` and `d(1/g)/dlnn ~ n/1.2` — **the second term never stops
+dominating, at any n.** Two-term expression: 1.388 predicted against 1.313
+measured at n=128/1e-3, 1.211 against 1.180 at 1e-6.
+
+**So this is not "not converged yet."** §0.7 calls reading 3 "a convergence
+diagnostic rather than an identity", but on a one-gate-per-layer family the
+condition is **never met at any n**. An implementer who ran it and reported the
+drifting ratio **would be reporting a convention bug that does not exist** — which
+is precisely the dangerous shape §0.7 was written to warn about, **arriving inside
+§0.7's own check.**
+
+**THE REPAIRED DIAGNOSTIC — take the difference, not the ratio.** `g` is common to
+both readouts, so it cancels:
+
+    (T_rel(eps) - T_add(eps)) * (-ln lambda_1) = ln(eps_r/Err)   exactly, no
+                                                 condition on lambda_*
+
+Measured at n=128: **2.522093, 2.521526, 2.521525** at eps = 1e-3, 1e-6, 1e-9 —
+**eps-independent across three decades.** Residual against `ln[sqrt(2 pi A)/2]`:
++0.0500, +0.0204, +0.0105, +0.0053 at n=16..128, clean `O(1/n)`. This also settles
+Defect 1 independently, since it is eps-free.
+
+Also: §C Phase 1b's `chi^2` bridge holds at every depth and n with ~21% slack, flat
+in n — **recorded with its scope, which is that it catches a transposed applier and
+nothing else.**

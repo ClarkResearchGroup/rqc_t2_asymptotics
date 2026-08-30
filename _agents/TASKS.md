@@ -6078,3 +6078,49 @@ ordering was right and simply was not carried through.
 is `2n` states and reversible and it has **two** measured labels whose ratio
 (`3^{3/2}`) is a constraint any candidate form must satisfy — a check that can
 fail. Then every other family.
+
+## §2.5b LANDED — and four corrections came back, two of them to me
+`PATTERN.md` a99abe7, +184/-18. **Numbered 2.5b and placed BEFORE 2.6**, not
+between 2.6 and 2.7: **2.5 is where the eigenvector is obtained numerically, so
+the form-fitting step belongs against it.** He **declined to renumber** 2.7-2.9,
+and the reason is right — nine in-file references plus citations in families'
+`theory.tex` would be left **valid-looking and pointing at different steps**,
+which is rule 18's failure mode exactly. An honest restructure is one deliberate
+pass with the family files swept in the same commit, not an insertion.
+
+**§2.6 is scoped, not retired.** Its ordering argument is now explicitly about the
+order of *independent* semi-empirical substitutions — still binding for anyone in
+2.7's fallback, moot when `lambda` came from `u`.
+
+## MY "BOTH FAIL AT q=3" WAS WRONG FOR THE STAR, AND THE TRUTH IS WORSE
+`10c/(9 pi^2)` gives **0.033774 against a measured 0.1013** at q=3 — the cycle's
+candidate is genuinely **refuted**, and its file says so.
+
+**`1/sqrt6` is NOT refuted at q=3.** At q=3,4 the star's construction gives
+`1/c^2 = 3.5208, 2.6274`, which fit no companion form — **so there is no q=3
+prediction to be wrong.**
+
+> **A recognised decimal carries no q-dependence, so it CANNOT FAIL.**
+
+That is the sharper form of my own point and I stated it as its opposite. **Not
+refuted is worse than refuted here**, and it is now in 2.5b in those terms.
+
+## THE STAR'S OWN CORROBORATION IS ONE COINCIDENCE SEEN TWICE
+Its notes support `1/sqrt6` partly because the paired `c_lead = 3/sqrt2` is
+*"exactly consistent"* with it — **their ratio being `3^{3/2}` identically.**
+
+**But `3^{3/2}` is the amplitude-ratio exponent this project found to be
+`((q+1)/(q-1))^{2(1-q^-2)}` — a q=2 artefact**, since at q=2 both `(q+1)/(q-1)`
+and `q^2-1` read 3. **So two constants agreeing through a relation that is itself
+a q=2 accident have told us nothing the first one did not.** One coincidence, not
+two. Relayed to the live star agent; left out of `PATTERN.md` as family-specific.
+
+## AND A NUMBER OF MINE
+`kappa` is **20.0876**, not 20.145 — 20.145 is what a *constant fit* returns over
+n>=256, which is a different object from the published constant. I used the fit
+value in a brief as though it were the constant.
+
+**Residual he left deliberately:** §2.6's heading still reads *"do the slope before
+the amplitude"* though a step that can supply the slope now precedes it. **Headings
+are how family files cite**, so the body's first paragraph carries the correction
+instead. Correct call, and the same reasoning as declining the renumber.

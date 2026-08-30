@@ -2553,6 +2553,9 @@ open q=2 n=3..12 / q=3 n=3..7, periodic q=2 n=4..12 even / q=3 n=4..8 even.
 **checks it against the eigensolve rather than using it**, which is the right way
 round.
 
+**[CORRECTED 2026-08-30 — see "THE MULTISET MATCH" below. The momentum range was
+wrong (path's `1..n-1`, not `1..floor(n/2)`), and "a two-wall state intrudes" was
+the wrong framing: nothing intrudes, the ORDERING is simply not by j.]**
 The whole top band is `mu_j^2 = [(p-r) cos(j pi/n)]^2`, and `lambda_4 = lambda_1 *
 lambda_2` **exactly** at n=12 (0.286621502 both sides) — **the spectrum is free-
 fermionic.** Below n=11 a two-wall state intrudes at j=3.
@@ -3107,3 +3110,69 @@ than a failure.** Four cases now: isolated / symmetry-protected / tight-isolated
 cluster / continuum. The cycle's `g_eff = 2 g_out(1)` is an **instance** in G3, and
 the path's reflection is folded in as the **third** stabiliser instance (D11 was
 the same mechanism, never filed as one).
+
+
+## THE MULTISET MATCH — the strong form, and q=3 is in it
+The nonzero spectrum of one parity block of the period operator is **exactly**
+
+    { prod_{j in S} mu_j^2 : S subset {1, ..., floor(n/2)} },  each multiplicity ONE
+
+with `mu_j = (p-r) cos(j pi/n)`, and **every other eigenvalue of the block is 0**.
+**q=2 AND q=3, n=4..12, both parity blocks, max difference <= 5.0e-13, every
+multiplicity confirmed 1**, block dimension 2048 at n=12. The gap closed form is
+just the `S = {1}` case.
+
+**This answers the Theorist's objection properly.** It is no longer a rule fitted to
+two points predicting those two points: the multiset match tests `E = 2|S|` at
+`|S| = 0..floor(n/2)` **simultaneously** — six wall numbers at n=12, two q, both
+blocks. **The periodic `E=4` is now secondary evidence, not primary.** Lead with the
+product multiset, never the cosine.
+
+## THE NEAR-MISS: a check satisfied by a FAMILY of objects
+He first copied `graphs/path`'s momentum range `j = 1..n-1`. That gives `2^(n-1)`
+subsets against a `2^(n-1)`-dimensional block — **the cardinality matches exactly,
+and so does the TOP EIGENVALUE** — while the multiset disagrees by 0.3. **A
+top-few comparison passes it.** The right range is `j = 1..floor(n/2)`: the halved
+Brillouin zone of a **two-site unit cell**.
+
+> **A check satisfied by a FAMILY of objects has not checked WHICH MEMBER you
+> used.**
+
+Which is why `spectrum.py` compares whole multisets. Note the shape: the wrong
+answer agreed on **dimension and on the leading eigenvalue** — the two things
+anyone would check first.
+
+## THE DISCRIMINATING TABLE — honest, and it does NOT settle everything
+`stage_exponent` runs every competing reading of the layer word against measured
+`lambda_1` at q=2,3 and n=8,10,12:
+
+    twice the wall number      E = 2          <= 1.2e-15    SURVIVES
+    layers per period          E = 2          <= 1.2e-15    SURVIVES
+    the wall number            E = 1          1.8e-1..2.5e-1  rejected
+    covering layers per period E = 1          1.8e-1..2.5e-1  rejected
+    gates per layer            E = floor(n/2) 2.1e-1..3.8e-1  rejected
+    gates per period           E = n-1        2.9e-1..5.4e-1  rejected
+
+**Two readings survive, and this cell's `lambda_1` alone cannot separate them** —
+recorded as the honest state in `theory.tex` and the docstring rather than resolved
+by preference. **What separates them is the product structure:** "layers per
+period" predicts every eigenvalue is a single `mu_j^2` with **no products at all**,
+which the multiset refutes.
+
+**Evidence kept stratified, which is the right discipline:** the exponent RULE
+`E = 2|S|` is `[V]` on open; the exponent VALUE 4 is `[V]` on periodic; the
+MECHANISM is `[C]`, **not derived, and used nowhere.**
+
+## A NEGATIVE RESULT: THE RING IS NOT THE CHAIN
+The product form **fails** on `periodic_boundary`, as do both natural ring variants
+(`mu_j^4` products; momenta `2j pi/n`). **Not just the values — the cardinalities
+are wrong and the multiplicities are not all 1**, with 2s and 4s appearing, which
+is what a `+k/-k` degeneracy should give. `lambda_1 = mu_1^4` is unaffected and
+stands.
+
+Two footholds, recorded without embroidery: at n=10 odd block,
+`0.175465010 = mu_2^4` exactly, and `0.268086680 = mu_1^4 * 2c` exactly — fourth
+powers of the same `mu_j`, **sometimes with an extra factor of `2c` for which he
+has no wall-crossing reading and did not invent one.** `periodic/theory.tex` claims
+only `lambda_1` and should keep doing so until this is settled. **A negative result
+with two exact footholds is worth more than a story that covers them.**

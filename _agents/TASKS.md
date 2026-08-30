@@ -6204,3 +6204,31 @@ anticoncentration label is `23%` off. That is a shape, not a number, and it is
 the whole argument for the step being pointwise.
 
 Suite `217 passed / 4 skipped`, unchanged.
+
+## THE PRIMARY FIGURE, decided: exact against the asymptotic form, swept in n
+The user's call, and it replaces what I proposed. **One plot per written-out
+arbitrary-q formula, sitting beside that formula in the Tier-2 section — not in
+the summary table.** Horizontal axis `n` or `log n`. It should say *"the
+approximation is good"* directly. **The adjacent-pair local-rate plot is
+SECONDARY**, and further detail plots are for when an approximation turns out to
+be BAD — not standard equipment.
+
+**Note the axis change from what I had proposed:** my plots swept **depth**; these
+sweep **n**. The formulas are asymptotic in n, so the approach in n is the thing to
+show. Depth-swept plots answer a different question and are the fallback.
+
+Template built at `figures/form_star_gap.png` (script `figures/formfig.py`) on the
+star's boxed gap. Design decisions worth keeping:
+- **Plot `n(1-lambda_1)`, not `1-lambda_1`.** The raw quantity collapses toward
+  zero and shows nothing; scaled, the constant is a horizontal line and the
+  `O(n^-2)` correction is visible as the approach to it.
+- **One series per q, all on one axes.** Four q here, converging onto four
+  different horizontal lines.
+- **The legend carries the form's value and the final relative error** (0.06 to
+  0.09% at n=1024), so the figure states how good rather than merely looking good.
+
+**And the reason the all-q overlay is not decoration:** a single-q version of this
+plot would look exactly as convincing, and that is precisely the trap that killed
+both red constants. **Plotting every q on one axes IS the vary-q check, made
+visible.** A form that is a q=2 coincidence cannot survive this figure, which is
+the property the two recognised decimals lacked.

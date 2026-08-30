@@ -50,7 +50,7 @@ perfect matching
   & \na & \na & \na \\[3pt]
 \texttt{graphs/star}
   & $1-\tfrac{0.75}{n}$
-  & $1.333\,\ln(A/\varepsilon)$
+  & $1.333\,\ln(\,?\,/\varepsilon)$ \emph{\footnotesize amplitude not computed}
   & \na & \na & \na \\[3pt]
 \texttt{graphs/cycle}
   & $1-\tfrac{0.4}{n}$
@@ -58,26 +58,38 @@ perfect matching
   & \na & \na & \na \\[3pt]
 \texttt{graphs/path}
   & $1-\tfrac{0.2}{n}$
-  & $5.000\,\ln(A/\varepsilon)$
+  & $5.000\,\ln(4.3/\varepsilon)$ \emph{\footnotesize $n\le10$}
   & \na & \na & \na \\[3pt]
 \texttt{brickwork/open}
   & $0.64$ \emph{per period}
-  & $2.241\,\ln(A/\varepsilon)$
+  & \emph{rate} $2.241$; \textbf{no $A\lambda^T$ form}
   & \na & \na & \na \\[3pt]
 \texttt{brickwork/periodic}
   & $0.41$ \emph{per period}
-  & $1.120\,\ln(A/\varepsilon)$
+  & \emph{rate} $1.120$; \textbf{no $A\lambda^T$ form}
   & \na & \na & \na \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent
-$A$ unadorned means the coefficient is established and \textbf{the amplitude is
-not}, so the row gives the scaling and not the constant.  \na\ means the notion
-has not been computed for that ensemble.  \textbf{The two brickwork blanks in the
-amplitude are a result, not a gap}: neither cell admits a legal rank-1
-truncation, so no $A\lambda^T$ was fitted, deliberately.  Red is fitted.
+\textbf{Read the anticoncentration column carefully: its entries are four
+different kinds of statement.}  \texttt{path}'s amplitude \emph{is} measured
+($5.67, 4.46, 4.21, 4.31$ at $n=4,6,8,10$ --- flat, so $\Theta(1)$, but only to
+$n=10$).  \texttt{star}'s is simply \textbf{not computed}; its own file records
+``no amplitude claim.''  \textbf{Both brickwork cells have no $A\lambda^T$ form at
+all} --- \texttt{rem:rank} proves there is \emph{no legal truncation rank}, so the
+number quoted is the eventual \emph{rate} and there is no amplitude to find.  That
+is a result, not a gap.  \na\ means the notion has not been computed.  Red is
+fitted.
+
+\medskip
+\noindent
+\emph{An earlier draft of this table wrote a bare $A$ in all four of those cells.
+That collapsed ``measured and flat'', ``not computed'' and ``the form does not
+apply'' into one symbol, and in the brickwork rows it asserted a functional form
+the family's own file disproves.  Recorded because it is the failure this project
+has spent the day cataloguing --- a statement that does not name its object.}
 
 \section*{What the common unit shows}
 
@@ -99,8 +111,9 @@ until the depths are divided.
 \medskip
 \noindent
 \textbf{2.\ The ordering is not the one the raw depths suggest.}  Best to worst,
-gates per site: perfect matching $0.55$, complete $0.83$, brickwork/periodic
-$1.12$, star $1.33$, brickwork/open $2.24$, cycle $2.50$, path $5.00$.  A
+gates per site (rates, so this ordering is amplitude-free): perfect matching
+$0.55$, complete $0.83$, brickwork/periodic $1.12$, star $1.33$, brickwork/open
+$2.24$, cycle $2.50$, path $5.00$.  A
 \emph{ring of brickwork beats a star}, and the path is an order of magnitude off
 the perfect matching --- both statements that the per-layer numbers hide,
 because a path layer is one gate and a matching layer is $n/2$.

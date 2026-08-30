@@ -1223,3 +1223,39 @@ substitutes a per-label rate gets a wrong number with no error.**
    similarity is unconditional; the conclusion is not — #2' is "worst sector",
    so it needs **A4** for `{same, mixed}` to be the complete sector list.
    Without A4 there is a third sector `(0,2)` the similarity says nothing about.
+
+## AUD-C21 — unit-test the SDP on small examples — QUEUED, not priority
+User: *"at some point we may want to set up unit tests verifying that SDP matches
+on small examples, if we haven't already."*
+
+**Why it matters:** after the tautological measurement was withdrawn, our
+independent evidence for `measurable_* == additive_*` is **empty**. The whole
+weight is upstream's proof plus their SDP certification, and we have neither
+re-derived nor re-run either.
+
+**What we already have that is adjacent** (so this is smaller than it looks):
+- `tests/witness.py` — the non-PCG locally-invariant ensemble, ours, 30 tests.
+  Upstream certified on an ensemble of exactly this character, so the object the
+  SDP would be run against already exists here.
+- Upstream's `verify_identities.py` separately verifies **Prop 1** (parallel cone
+  value = `2 max_b TVD`) at machine precision, both sectors, importing no
+  `strong_pcg` code. That is the layer *underneath* the SDP and is the cheaper
+  thing to port first.
+
+**The obstacle is a recorded decision, not effort.** `environment.yml` lists
+`cvxpy` under **DELIBERATELY ABSENT**, and says why: it is needed only by the
+tester SDP, that run takes ~9 minutes, it therefore breaks the 120s cap, and
+*"adding cvxpy would invite exactly that."* So this task cannot start without
+revisiting that exclusion.
+
+Two ways through, and the choice is the user's:
+- **A genuinely small instance.** Upstream's certification is n=2 sites, T=1 and
+  2, and takes 9 min *in total*; a single depth at n=2 may fit the cap. Nobody
+  has measured one depth alone.
+- **Slow-marked**, like `test_inter_layer_local_invariance_holds[3]` — out of the
+  default path, run on demand. That is the established pattern for an expensive
+  check that changes rarely.
+
+**Sequence I would suggest when it comes up:** port `verify_identities.py`'s
+Prop 1 check first — no `cvxpy`, no cap problem, and it gives us *some* owned
+evidence in this area. Then decide about the SDP proper.

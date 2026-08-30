@@ -1390,12 +1390,30 @@ are the content:
          =\max_{\rm parity}\lambda_1(\cK^{\rm same}_{\rm parity})$
         exactly, which is the previous bullet's deliverable. \textbf{Notions
         \#2 and \#2$'$ are one number}, and \#2$'$ costs nothing beyond \#2.
-        \emph{Hypothesis, since this is the bullet's only one:}
-        Prop.~\texttt{prop:sectorsim} carries no assumption label but does
-        require the family's layers to be built from the per-edge kernels with
-        \emph{sector-independent} mixing weights --- discharged taxonomy-wide by
-        construction, and a family whose gate distribution differed between
-        sectors would fall outside it.
+        \emph{Hypotheses, corrected T17 --- there are two, not none.}
+        (i) The \emph{similarity} is unconditional, but it requires the
+        family's layers to be built from the \textbf{Haar} $k=2$ per-edge
+        kernels with \emph{sector-independent} mixing weights. Which edges, in
+        which simultaneous sets, with which weights, at which depth is
+        unrestricted (re-verified against ragged mixtures over different site
+        subsets); the \emph{gate set} is not, and
+        Prop.~\texttt{prop:sectorsim}'s earlier ``any gate set'' has been
+        struck. Discharged taxonomy-wide by construction; a family whose gate
+        distribution differed between sectors would fall outside it.
+        (ii) The \emph{conclusion} $\#2'=\#2$ additionally needs \textbf{A4}
+        (conjugation invariance), because $\#2'$ is a maximum over sectors and
+        A4 is what makes $\{$same, mixed$\}$ the complete sector list.
+
+        \textbf{And the equality is about the \emph{whole-sector}
+        subdominant.} The \emph{per-label in-class} $\lambda_1$ --- the
+        quantity the gap-to-$\TVD$ conversion uses --- is \textbf{not}
+        sector-invariant: on \texttt{perfect\_matching} at $n=6$, $q=2$, an
+        odd-parity label's same-sign rate is $0.328$ against $0.584$ in the
+        mixed sector, because the mixed sector's single ergodic class carries
+        both parity blocks' spectra. See
+        \texttt{convergence\_reductions.tex} Rem.~\texttt{rem:gaprecipe}, which
+        also records that all three gap recipes in live use agree, and fail
+        together.
 
         \textbf{Do not widen this into ``the mixed sector need never be
         computed.''} The similarity is not an isometry: everything spectral

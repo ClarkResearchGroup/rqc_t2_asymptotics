@@ -349,6 +349,18 @@ leg. The memory $\Xi_1$ lives on $(X_1,Y_1,X_2)$: two copies of $V_1^{T}$
 (commutant $\operatorname{span}\{I\}$). So $\Xi_1=\xi\otimes I_{Y_1}$, which is
 the parallel cone. Confirmed by solving the tester SDP directly.
 
+\noindent\textbf{The argument is sector-blind, and that is what settles the
+weak (same-sign) case.} For \emph{any} $k=2$ orientation word the memory
+$\Xi_1$ carries two $X$ legs and exactly one $Y$ leg; A3's \emph{independence}
+of the two sides makes the commutant dimension factorise, giving
+$2\times1=2$ for the same-sign word ($\operatorname{span}\{I,S\}$ on $X$) and
+$2\times1=2$ for the mixed word ($\operatorname{span}\{I,\ket\Omega\bra\Omega\}$
+on $X$) --- a single copy of the fundamental \emph{or} the antifundamental has
+commutant $\operatorname{span}\{I\}$ either way. The sector chooses which
+$2$-dimensional $X$-commutant appears and nothing else. Worked in full, with an
+upstream code comment that appears to deny it and its reconciliation, in
+\texttt{convergence\_reductions.tex} \S2, entry \#7/\#8 (Rem.~\texttt{rem:measstale}).
+
 \begin{remark}[this is a $k=2$ accident --- do not quote it for $t>2$]
 The whole argument turns on $\dim_Y=1$, i.e.\ on $k-1=1$. Exactly:
 \begin{center}
@@ -680,6 +692,21 @@ per-site deviation --- not an identity; see \texttt{numerics.tex} \S3.
   \item \textbf{The cross-sector ratio's growth in $n$.} It is $O(1)$ at every
         reachable size but grows; whether it is bounded is unknown. See
         Remark~\ref{rem:disagreement}.
+  \item \textbf{Is ``worst sector'' the right definition of a \emph{strong}
+        notion for an \emph{adaptive} tester?} \S2.2 defines every strong
+        notion as a maximum over sectors, i.e.\ over query words. For the
+        parallel notions (\#6) that is provably right: a parallel tester fixes
+        its word up front, and a maximum dominates any classical mixture. For
+        an adaptive tester, one that chooses its \emph{second} query's
+        conjugation from the first query's outcome is not literally covered by
+        any single-word SDP, and \textbf{we cannot prove from the sources that
+        it gains nothing} --- a branch-wise convexity argument looks right and
+        is \emph{not closed}; recorded as unproven (T17). \textbf{This does not
+        touch \#8$=$\#6.} Both notions aggregate over words identically, so
+        Prop.~\ref{prop:meas} applied word by word gives the equality with no
+        slack whatever the right aggregation turns out to be; what is open is
+        whether \#6 and \#8 \emph{together} undercount a strong adaptive
+        distinguisher. The same question applies verbatim to \#2$'$ and \#4.
   \item \textbf{Notions beyond $k=2$.} Everything here uses the
         $2$-dimensional local commutant. Nothing in this document survives to
         $t>2$ unexamined, and Prop.~\ref{prop:meas} demonstrably does not.

@@ -1577,3 +1577,136 @@ written with universal scope.
 - Whether the `c(n)` route's 1-2% bias is finite-depth or finite-`n` is
   undetermined; two more sizes would settle it and I did not have them.
 
+
+---
+
+## T17 (2026-08-29) — evidence audit of the two claimed equivalences
+
+Question from the user, framed as *evidence* not truth: for
+`#2' == #2` and `#7 == #5 / #8 == #6`, is it (a) proved generally,
+(b) proved for PCG, or (c) measured for PCG. Verdicts: **(a) and (a)**.
+Conclusions are in the `.tex`; what follows is the working, including what
+went nowhere.
+
+### Scripts (scratchpad, not kept)
+`sim1.py` sympy exact per-edge identity; `sim2.py` from-scratch embedding +
+ragged-mixture lift; `sim3.py` recipe comparison across six families;
+`sim4.py` per-label in-class lambda_1 across sectors. All under the 120 s cap
+(each ~1 s). `sim2.py` deliberately re-implements `gateset_kernel` rather than
+importing `shared/kernels.py`, so the check is independent of the code it
+checks.
+
+### (1) The gap equivalence
+
+**The suspicious step turned out to be sound, for a better reason than the
+one stated.** The doc's proof said "M_n factorises site-wise, so it conjugates
+k_e (x) I into k'_e (x) I for each edge separately; products and convex
+combinations of conjugates are conjugates of the products and combinations".
+That is right but it undersells itself: site-wise factorisation is used
+*exactly once*, on a single edge. Everything after is that `x -> M x M^-1` is
+an algebra homomorphism, and a homomorphism cannot see which sites a mixture
+component touched. That is why the "different site subsets" worry evaporates:
+there is no per-component structure left for it to attach to.
+
+Adversarial check anyway (n=4..7, q=2,3,5): three composed layers, each a
+4-component convex mixture with unequal random weights over random *partial*
+matchings of random size 0..n/2. Ragged, non-covering, different subsets per
+component. Relative residual 2e-16..7e-15.
+
+**Dead end 1.** I spent time trying to construct a *gate set* that breaks the
+identity, to see whether "any gate set" in the proposition was salvageable.
+Every construction I could reach either (i) is a 2-design and so gives the
+identical 4x4 pair (2-designs share second moments, so the label kernel is
+unchanged — Clifford included), or (ii) breaks A5 and has no Markov label
+kernel at all (fixed gate sets), or (iii) leaves the k=2 commutant structure
+(O(q) instead of U(q)) and so leaves the label space. So I have **no
+counterexample** to "any gate set", and I struck the phrase anyway: the proof
+does not supply it, and an unsupported clause in a proposition is the exact
+mechanism this project keeps getting bitten by. Recorded as *unproven in both
+directions*, not as false.
+
+**Dead end 2.** I looked for a family where the two sectors' unit eigenspaces
+differ in *count*, which is what the retracted paragraph asserted. There is
+none and there cannot be: the similarity forces equal unit multiplicity, and
+the non-site-covering pathology raises it to 4 in *both* sectors
+simultaneously. What the sectors differ in is the *decomposition*, not the
+count — same-sign splits 128/128 by parity at n=8, mixed splits 1/255 by
+absorption. Both are two closed classes. Worth stating because "different
+decomposition" reads as "different multiplicity" and that is how the retracted
+error was made.
+
+**The real find, and it was not what was asked.** Whole-sector subdominant:
+sector-invariant, provably. Per-label in-class lambda_1 (what `eq:gaptotvd`
+actually uses): **not** sector-invariant, and by a lot. PM n=6 q=2, odd-parity
+label sees 0.328 same-sign against 0.584 mixed — factor 1.78 in rate. Cause is
+structural, not numerical: in the same-sign sector a label's class is its own
+parity block; in the mixed sector there is one class and by `prop:mixedparity`
+it carries *both* blocks' spectra. `notions.py` already flagged the two
+quantities as different (audit F5); nobody had noticed the second one is also
+sector-dependent. This is the substitution that produces a wrong sufficient
+depth with no assertion failure, so it went into `rem:gaprecipe`.
+
+### (2) measurable == additive
+
+**The chain.py contradiction.** `git log -L115,120` on
+`pm_ensemble/strong_designs_code/strong_pcg/chain.py` is what settles it, and
+plain `git log` does not: the "in the same-sign sector equality is open"
+paragraph was *added in commit 46763d5*, whose subject is "settle measurable =
+additive at k=2" and which introduces Prop 3 and `tester_sdp.py`. Before it the
+docstring was one line (207e13a). The same commit's `README.md` says the
+opposite explicitly. So: **unswept, never stale** — the timestamps clear it and
+the line-level log convicts it.
+
+I had four hypotheses from the user; the answer is a fifth. Not "different
+quantities" (same quantity), not "Prop 3 has a hypothesis the same-sign sector
+fails" (checked — the proof never mentions sectors), not "the comment predates
+the proposition" (it does not), not "the proposition is narrower than it looks"
+(it is not). It is an intra-commit sweep miss.
+
+**Independent check of the load-bearing step.** I did not want to take "the
+Y-commutant is span{I}" on faith for the same-sign word. The clean way is the
+character integral: with V_1, V_2 *independent* (this is exactly what A3 buys,
+and it is the only place independence is used),
+`dim comm = (int |chi_X(V_1)|^2)(int |chi_Y(V_2)|^2)`, so the commutant
+dimension factorises across the two sides *exactly* rather than by the usual
+"commutant of a tensor product contains the tensor product of commutants"
+inequality, which would not have been enough. Then same-sign word gives 2 x 1
+and mixed word gives 2 x 1, and a single copy of the fundamental *or* the
+antifundamental has commutant span{I} either way. The sector only chooses which
+2-dimensional X-commutant appears.
+
+Same count reproduces the k>=3 table independently: 3 X copies give
+dim im C[S_3] = 1+4 = 5 at q=2 and 1+4+1 = 6 at q>=3; 2 Y copies give 2; so
+10 and 12, matching the plan. So the k=2 caveat is not a hedge — it is the
+exact condition dim_Y = 1 <=> k-1 = 1.
+
+Feasibility also closes exactly (Theta = xi (x) I_{Y1Y2}; Tr_{X2}Xi_1 forces
+Xi_0 = Tr_{X2} xi so Tr xi = 1; Xi_1 >= 0 iff xi >= 0), so the twirled adaptive
+cone *is* the parallel cone, not merely equal in value. Worth having: an
+equality of values would leave room for the argmax to differ, which matters if
+anyone ever wants the optimal tester rather than the optimal value.
+
+**Our own evidence is empty, and this is the part worth remembering.**
+`measurable_* - additive_* = 0.0` at n<=8, T<=12 is `_measurable_from_additive`
+returning its argument. A tautology that *looks* exactly like a strong
+measured confirmation — exact zero, wide range, both sectors — and would
+survive Prop 3 being false. Nothing in the number is wrong; the mistake is
+purely that it was read as evidence. Same shape as the cross-sector gap
+agreement check that `rem:simnotfree` already calls vacuous. **Two vacuous
+"agreement" checks now, from different causes.** If a third appears, the
+general rule is worth writing: a check that compares two quantities computed
+through the same line of code certifies the line, not the theorem.
+
+**Open, and deliberately left open.** Prop 3 is per-word; #6 and #8 are both
+"worst sector", i.e. a max over words. For parallel testers max-over-words is
+provably right (the word is fixed up front, and max >= any mixture). For
+adaptive testers, one branching its second query's conjugation on the first
+outcome is not covered by any single-word SDP. I sketched the branch-wise
+convexity argument — value = sum_o Tr[T_0^(o)(S_E^{w(o)} - S_Haar^{w(o)})] with
+the T_0^(o) sub-normalised — and could not close it, because the branch weights
+depend on the strategy and the bound I want needs them to be a genuine convex
+combination. **Not closed.** Recorded as an open item in
+`convergence_notions.tex` §5 rather than asserted either way. It does not touch
+#8 == #6: both sides aggregate identically, so the equality holds whatever the
+right aggregation is. It touches whether #6 and #8 *together* undercount, and
+the same question applies verbatim to #2' and #4.

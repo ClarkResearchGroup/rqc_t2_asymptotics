@@ -768,27 +768,6 @@ algebraic and geometric multiplicities}, and, \textbf{given A4}
 \]
 \end{proposition}
 
-\paragraph{Two clauses of that statement are doing different amounts of work,
-and an earlier wording blurred them (T17).} \textbf{(i) ``Any gate set'' was
-wrong and is now removed.} \eqref{eq:sectorsim} is an identity of the
-\emph{Haar} $k=2$ per-edge kernel. A different gate set gives a different
-$4\times4$ pair $(k^{\rm same}_e,k^{\rm mixed}_e)$ and the identity would have
-to be re-checked from scratch; nothing in the proof supplies it. What genuinely
-generalises is the \emph{combinatorics} --- which edges, in which sets, with
-which weights, at which depth --- because that enters only through linear
-combinations and products, and $x\mapsto M_nxM_n^{-1}$ is linear and
-multiplicative. The discharge paragraph below always said this correctly
-(``layers built from these per-edge kernels''), so for a day the proposition
-contradicted its own hypothesis two paragraphs later. This is the
-right-conclusion/wrong-reason shape the document exists to catch, caught here
-on our own text. \textbf{(ii) The similarity is unconditional; the conclusion
-$\#2'=\#2$ is not.} $\#2'$ is defined as the \emph{worst sector}, so it needs
-the sector list to be complete, which is A4 --- discharged taxonomy-wide only
-because Haar is closed under complex conjugation, and asserted rather than
-assumed in \texttt{shared/kernels.py}. Point the machinery at a gate set that
-is not conjugation-closed and there is a third sector $(0,2)$ about which
-\eqref{eq:sectorsim} says nothing.
-
 \emph{Proof.} \eqref{eq:sectorsim} is a $4\times4$ identity in $q$, checked
 symbolically with exact rational arithmetic (residual the exact zero matrix, not
 a tolerance). $M_n$ factorises site-wise, so it conjugates $k_e\otimes I$ into
@@ -804,6 +783,49 @@ uniform perfect-matching layer at $q=2,3$ and $n=4,6$ the relative residual of
 \eqref{eq:sectorsimlift} is $\le10^{-15}$, the $|$spectrum$|$ multisets match to
 $7\times10^{-16}$, and \textbf{the unit-modulus multiplicity is $2$ in both
 sectors} at every $(q,n)$ tried.
+
+\emph{Re-verified here against the hardest available shape} (T17), again on a
+from-scratch embedding: the concern was that ``it factorises, therefore it
+generalises'' is an \emph{argument} rather than a computation, and that a
+mixture whose components act on \emph{different site subsets} might escape it.
+It does not. At $n=4,5,6,7$ and $q=2,3,5$, with each of three composed layers a
+$4$-component convex mixture with unequal random weights over random
+\emph{partial} matchings of random sizes $0..\lfloor n/2\rfloor$ --- ragged,
+non-site-covering, different subsets in every component --- the relative
+residual of \eqref{eq:sectorsimlift} is $2\times10^{-16}$ to $7\times10^{-15}$
+and the spectrum multisets agree to $4\times10^{-15}$. \textbf{Why no such
+mixture can escape:} the step is not that $M_n$ factorises and therefore
+something generalises, it is that conjugation by \emph{one fixed} invertible
+matrix --- the same $M_n$ for every edge, layer and depth --- is an algebra
+homomorphism of the whole $2^n\times2^n$ matrix algebra. Site-wise
+factorisation is used \emph{once}, to establish
+$M_n(k_e\otimes I)M_n^{-1}=k'_e\otimes I$ for a single edge (on the two sites
+of $e$ it acts as $m\otimes m$; on every other site as $mIm^{-1}=I$). After
+that, mixtures are linear combinations and depths are products, and a
+homomorphism preserves both without ever seeing which sites a component
+touched.
+
+\paragraph{Two clauses of that statement are doing different amounts of work,
+and an earlier wording blurred them (T17).} \textbf{(i) ``Any gate set'' was
+wrong and is now removed.} \eqref{eq:sectorsim} is an identity of the
+\emph{Haar} $k=2$ per-edge kernel. A different gate set gives a different
+$4\times4$ pair $(k^{\rm same}_e,k^{\rm mixed}_e)$ and the identity would have
+to be re-checked from scratch; nothing in the proof supplies it. What genuinely
+generalises is the \emph{combinatorics} --- which edges, in which sets, with
+which weights, at which depth --- because that enters only through linear
+combinations and products, and $x\mapsto M_nxM_n^{-1}$ is linear and
+multiplicative. The discharge paragraph below always said this correctly
+(``layers built from these per-edge kernels''), so until this correction the
+proposition contradicted its own hypothesis a few lines further down. This is the
+right-conclusion/wrong-reason shape the document exists to catch, caught here
+on our own text. \textbf{(ii) The similarity is unconditional; the conclusion
+$\#2'=\#2$ is not.} $\#2'$ is defined as the \emph{worst sector}, so it needs
+the sector list to be complete, which is A4 --- discharged taxonomy-wide only
+because Haar is closed under complex conjugation, and asserted rather than
+assumed in \texttt{shared/kernels.py}. Point the machinery at a gate set that
+is not conjugation-closed and there is a third sector $(0,2)$ about which
+\eqref{eq:sectorsim} says nothing.
+
 
 \begin{proposition}[the mixed spectrum is the two same-sign parity blocks,
 stacked]\label{prop:mixedparity}
@@ -971,6 +993,80 @@ document's standing rule is to measure the ceiling, and for this transport
 nobody has. Note also that it is a \emph{conditioning} ceiling, so it vanishes
 in exact arithmetic, unlike a truncation error, and it compounds with rather
 than replaces the truncation error of \texttt{approximations.tex}. Auditor F27.
+\end{remark}
+
+\begin{remark}[which ``the gap'' --- every recipe in live use agrees, and the
+one quantity that does \emph{not}]\label{rem:gaprecipe}
+\textbf{[VERIFIED here]} (T17.) Prop.~\ref{prop:sectorsim} equates
+\emph{spectra}; a deliverable is a spectrum plus a \emph{recipe} for which
+eigenvalue to read, and the two sectors carry structurally different invariant
+decompositions, so the recipes are not literally the same operation. Measured
+across all six families of the taxonomy (\texttt{perfect\_matching},
+\texttt{graphs/path}, \texttt{graphs/cycle}, \texttt{graphs/complete},
+\texttt{graphs/star}, \texttt{brickwork}) at $n=4,6$, $q=2$:
+
+\begin{itemize}
+  \item The unit-eigenvalue multiplicity is \textbf{$2$ in both sectors, at
+        every family and size} --- same-sign by its two parity blocks, mixed by
+        $\{\vec 1\}$ absorbing plus its closed complement. That the mixed
+        complement \emph{is} closed is unconditional and worth stating: no
+        mixed edge row except $11$ puts any weight on $11$, so $\vec1$ is
+        unreachable from every other label and $\cK^{\rm mixed}$ is exactly
+        block-diagonal as $\cK_{\rm rest}\oplus(1)$.
+  \item Three recipes --- (i) $\max$ over same-sign parity blocks of the
+        within-block subdominant, (ii) delete the mixed absorbing row and
+        column and take the subdominant of the complement, (iii) largest
+        non-unit $|$eigenvalue$|$ of the whole sector kernel, which is what
+        \texttt{shared/notions.py::subdominant\_modulus} computes --- return
+        the \emph{same number to all printed digits} in both sectors, at every
+        family and size. Each removes exactly one unit eigenvalue per closed
+        class, which is why they coincide.
+  \item \textbf{They also fail together.} On a deliberately broken layer rule
+        ($n=4$ with site $3$ never touched) the unit multiplicity rises to $4$
+        in \emph{both} sectors --- similarity forces that too --- and recipes
+        (i) and (ii) both return the vacuous $1.0$ while the true largest
+        non-unit is $0.600000$ in both. So $\#2'=\#2$ survives even the
+        ill-posedness. \texttt{subdominant\_modulus} asserts the dropped count
+        is $2$ and therefore raises here rather than reporting $1$, which is
+        that assertion earning its place.
+\end{itemize}
+
+\textbf{The quantity that is \emph{not} sector-invariant, and it is in live
+use.} Not $\#2/\#2'$, but the \textbf{per-label in-class} $\lambda_1$ that
+\eqref{eq:gaptotvd} below bounds a $\TVD$ by (A7, \S\ref{sec:a7}). In the
+same-sign sector a label's ergodic class is its \emph{own parity block}; in the
+mixed sector every non-absorbing label sits in \emph{one} class, which by
+Prop.~\ref{prop:mixedparity} carries \emph{both} parity blocks' spectra.
+Measured, $q=2$, as (same-sign even / same-sign odd / mixed):
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+family & same, even & same, odd & mixed \\
+\midrule
+\texttt{perfect\_matching} $n=4$ & $0.546667$ & $0.333333$ & $0.546667$ \\
+\texttt{perfect\_matching} $n=6$ & $0.584000$ & $0.328000$ & $0.584000$ \\
+\texttt{graphs/cycle} $n=6$      & $0.897607$ & $0.866667$ & $0.897607$ \\
+\texttt{graphs/star} $n=6$       & $0.884474$ & $0.856592$ & $0.884474$ \\
+\texttt{graphs/path} $n=6$       & $0.938564$ & $0.938564$ & $0.938564$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+An odd-parity label's same-sign rate on \texttt{perfect\_matching} is $0.333$
+against the mixed sector's $0.547$ --- a factor $1.64$ in \emph{rate}, hence a
+materially different sufficient depth out of \eqref{eq:gaptotvd}. The $\max$
+over labels coincides, necessarily, because it \emph{is} the largest non-unit
+eigenvalue; the per-label value does not. (\texttt{graphs/path} agrees only
+because its parity blocks are isospectral, which is the path-only corollary
+above and must not be generalised.)
+
+\textbf{So the standing warning is:} $\#2'=\#2$ is a statement about the
+\textbf{whole-sector} subdominant. \texttt{shared/notions.py} already records
+that the per-label in-class $\lambda_1$ is a \emph{different} quantity from
+\texttt{subdominant\_modulus} (audit F5); what was not on record, and is the
+sharper half, is that it is also \emph{sector-dependent}. Reading
+``the gap is sector-independent'' and then substituting a per-label rate into
+\eqref{eq:gaptotvd} produces a wrong sufficient depth with no error and no
+assertion failure.
 \end{remark}
 
 \paragraph{(c$'$) Converting a gap to any other notion is a bound, and a bad
@@ -1272,6 +1368,26 @@ supremum over \emph{adaptive} testers and the additive error a supremum over
 parallel one by $33$--$48\%$, so the collapse is a theorem about this particular
 objective, certified independently by solving the tester SDP.
 
+\textbf{What the certification actually covers, stated so the template's
+evidence column can be filled honestly.} \texttt{tester\_sdp.py} solves the
+tester (co-strategy) SDP at $n=2$ \emph{sites}, depths $T=1,2$, in
+\textbf{both} sectors, on a \emph{deliberately non-PCG} locally invariant
+ensemble ($\cE_T=V_TGV_{T-1}G\cdots GV_0$ with each $V_i$ a product of
+independent single-site Haar unitaries and $G$ one fixed entangling gate);
+adaptive $=$ parallel $=2\max_{\vec b}\TVD$ to $10^{-6}$. Non-vacuity is gated
+two ways: the cone reproduces
+$\tfrac12\|\mathrm{id}-\mathcal D\|_\diamond=3/4$ exactly at $k=1$, and on a
+generic Hermitian objective the adaptive cone strictly beats the parallel one
+by $33$--$48\%$. Underneath it, Prop.~\ref{prop:add}'s parallel-cone value is
+separately verified in \texttt{verify\_identities.py}, both sectors, several
+depths, same ensemble, machine precision, importing no PCG code.
+\textbf{So the certification is narrow in size and broad where it matters}:
+both sectors, and an ensemble chosen to satisfy A3 while \emph{failing}
+PCG-specific facts --- the same file pins a mixed-sector counterexample to the
+diagonal collapse, so it is demonstrably not a friendly ensemble. It takes
+$\sim9$ minutes and is inherited as a recorded external certification, not
+re-run here (120\,s cap).
+
 \textbf{The $k=2$ caveat travels with the statement, always.} The proof turns on
 the tester memory carrying $k-1=1$ copy of the output leg, whose per-site
 commutant is then $\operatorname{span}\{I\}$. At $k\ge3$ it is
@@ -1280,6 +1396,103 @@ parallel one, and \textbf{additive $\ne$ measurable again}. Never quote
 ``measurable $=$ additive'' as a general fact; quote it as a $k=2$ accident with
 the dimension table (\texttt{convergence\_notions.tex} \S3, remark following
 \texttt{prop:meas}) attached.
+
+\paragraph{The proof is \emph{sector-blind}, which is why a same-sign carve-out
+cannot be right.} \textbf{[DERIVED here]} (T17.) The load-bearing step is a
+commutant dimension count on the tester's memory $\Xi_1$, which for \emph{any}
+$k=2$ orientation word lives on $(X_1,Y_1,X_2)$ --- \textbf{two $X$ legs and
+exactly one $Y$ leg}. A3 supplies \emph{independent} single-site Haar on the
+two sides, so the group is $U(q)^n\times U(q)^n$ and the commutant dimension
+\emph{factorises exactly}, by the character integral
+\[
+\dim\operatorname{comm}
+=\Big(\!\int\!|\chi_X(V_1)|^2\Big)\Big(\!\int\!|\chi_Y(V_2)|^2\Big)
+=\dim\operatorname{comm}(X\text{-rep})\cdot\dim\operatorname{comm}(Y\text{-rep}).
+\]
+Now read off both sectors. Same-sign word $(U,U)$: the $X$ legs carry two copies
+of one rep, commutant $\operatorname{span}\{I,S\}$, dimension $2$; $Y_1$ carries
+\emph{one} copy, dimension $1$. Mixed word $(U,U^*)$: the $X$ legs carry one
+copy and one conjugate, commutant $\operatorname{span}\{I,\ket{\Omega}\bra{\Omega}\}$,
+dimension $2$; $Y_1$ carries one copy \emph{or} one conjugate --- dimension $1$
+either way, since a single copy of the fundamental and of the antifundamental
+both have commutant $\operatorname{span}\{I\}$. Both give
+$\Xi_1=\xi\otimes I_{Y_1}$, which \emph{is} the parallel cone.
+\textbf{The sector never enters the argument}: the two words differ only in
+which $2$-dimensional $X$-commutant appears, and the proof uses only
+$\dim_Y=1$.
+
+Feasibility closes exactly, not merely in value:
+$\Theta=\Xi_1\otimes I_{Y_2}=\xi_{X_1X_2}\otimes I_{Y_1Y_2}$;
+$\operatorname{Tr}_{X_2}\Xi_1=\Xi_0\otimes I_{Y_1}$ forces
+$\Xi_0=\operatorname{Tr}_{X_2}\xi$, so $\operatorname{Tr}\Xi_0=1$ gives
+$\operatorname{Tr}\xi=1$; and $\Xi_1\succeq0\iff\xi\succeq0$. So the twirled
+adaptive cone \emph{is} the parallel cone, and parallel $\subseteq$ adaptive is
+free.
+
+The same count reproduces the $k\ge3$ table independently: at $k=3$ the memory
+carries three $X$ copies (dimension of the image of $\mathbb{C}[S_3]$, which is
+$1+4=5$ at $q=2$ and $1+4+1=6$ at $q\ge3$) and \emph{two} $Y$ copies
+(dimension $2$), giving $10$ and $12$ --- the numbers in
+\texttt{convergence\_notions.tex} \S3's table. The collapse condition is
+exactly $\dim_Y=1\iff k-1=1$.
+
+\begin{remark}[an upstream code comment that contradicts this, reconciled ---
+and it is \emph{not} stale in the way it looks]\label{rem:measstale}
+\texttt{graph\_t2\_simplified}'s
+\texttt{pm\_ensemble/strong\_designs\_code/strong\_pcg/chain.py}, in
+\texttt{additive\_error}'s docstring, says: ``The diamond norm is the supremum
+over PARALLEL experiments, so against the MEASURABLE (adaptive) error this is a
+lower bound in general. The two coincide in the mixed sector, where Prop.~2 of
+Schuster et al.\ is itself an adaptive-comb statement; \textbf{in the same-sign
+sector equality is open}.'' Taken at face value that unsettles
+Prop.~\ref{prop:meas} for the sector our weak notions live in.
+
+\textbf{It does not, and the resolution is worth recording because the obvious
+diagnosis is wrong.} The natural guess is ``the comment predates the
+proposition''. It does not: \texttt{git log -L115,120} on that file shows the
+paragraph was \textbf{added in commit \texttt{46763d5}} --- whose subject line
+is \emph{``settle measurable = additive at k=2''} and which is the commit that
+introduced Prop.~3, \texttt{tester\_sdp.py} and \texttt{verify\_identities.py}.
+Before it, the docstring was a single line. So the staleness is
+\emph{intra}-commit: the author expanded a one-line docstring and wrote the
+pre-Prop-3 framing into the expansion. The \emph{same commit}'s
+\texttt{README.md} says the opposite in as many words --- ``That holds in
+\textbf{both} sectors, not just the mixed one, and \texttt{tester\_sdp.py}
+solves the SDP head-on to confirm it'' --- and its commit message lists the
+\texttt{README}/\texttt{.tex} relabelling explicitly. The sweep hit the prose
+and missed the docstring.
+
+\textbf{What is nonetheless true in the comment} is historical, and is the
+reason Prop.~3 was written: \emph{before} it, the mixed sector had an
+independent justification (Schuster's Prop.~2 is itself an adaptive-comb
+statement) and the same-sign sector had none --- the upstream plan says so
+directly, ``the same-sign column no longer needs the missing
+\texttt{strong\_irrep\_reduction} note $\dots$ it is a theorem with a proof and
+a numerical check''. Prop.~3 is precisely what closed the same-sign case, and
+the sector-blind count above is why it had to.
+
+\emph{Why this is filed here rather than dismissed.} A timestamp comparison
+would have cleared the comment as stale and moved on; the line-level log is
+what shows it was never stale at all, only unswept, which is a different and
+more likely failure to recur. Anyone re-reading that docstring will hit the same
+apparent contradiction, and this remark is the back-link
+(\texttt{README.md}, ``the rule is forward-only'').
+\end{remark}
+
+\paragraph{Our own measured evidence for this equality is \emph{empty}, and the
+number that looks like evidence is not.} \textbf{[CORRECTION, T17.]} It has been
+reported that \texttt{measurable\_*} $-$ \texttt{additive\_*} is measured at
+exactly $0.0$ on \texttt{perfect\_matching}, $n\le8$, $T\le12$. That measurement
+is \textbf{tautological and carries no information}:
+\texttt{shared/notions.py::\_measurable\_from\_additive} is \texttt{return
+value}, the identity function, and both measurable notions are routed through
+it. A zero difference there would survive Prop.~\ref{prop:meas} being false.
+This is not a criticism of the design --- applying the identity in one
+annotated place is exactly right for the $k\ge3$ changeover --- but the figure
+must never appear in an evidence column. \textbf{The entire weight of
+\#7$=$\#5 and \#8$=$\#6 rests on the upstream proof and its SDP
+certification}, itemised in (c) above; we have contributed the sector-blindness
+argument and nothing measured.
 
 \emph{(d)} \textbf{A3}; \textbf{A5} via R1; \#8 also \textbf{A1}, \textbf{A4}.
 Same list as \#5/\#6 --- which is the content of the proposition, and it

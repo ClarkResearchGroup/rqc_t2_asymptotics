@@ -277,10 +277,45 @@ governs.
 > **Truncate by clusters, never inside one.** On every readout — but for two
 > different reasons, and only one of them is survivable.
 
-The same-sign sector of `perfect_matching` is the other case: isolated top mode,
-gap `0.20`–`0.24`, `r = 1` good to `0.05` layers. **No other family has been
-checked in either sector.** So the rank is an input your family must supply per
-sector, and §2.4 is the step that determines it.
+**There are three cases, not two, and the third breaks the rule above rather
+than failing it.**
+
+| top of the spectrum | `g_out(1)` | handover depth | what to do |
+|---|---|---|---|
+| **isolated** — PM same-sign | `0.20`–`0.24`, flat in `n` | `O(1)` | `r = 1`. Good to `0.05` layers. |
+| **exponentially tight pair** — PM mixed | `1 - Theta(q^-n)` | `Theta(q^n)` | `r = 2`. The pair is tight *and isolated*: `g_out` from the pair down is again `0.20`–`0.24`, so there is a boundary to cut at. |
+| **polynomially tight continuum** — `graphs/path` same-sign | `~ 3 pi^2 c / (n^2(n-1))`, `2.21e-1` at `n=4` decaying to `1.30e-2` at `n=10` | `Theta(n^3)`, against a depth-to-reach of `Theta(n)` | **no legal rank.** See below. |
+
+The third case is not a tighter version of the second, and the second's remedy
+does not transfer. In PM's mixed sector the near-degenerate pair is *isolated*
+from everything under it, which is what makes `r = 2` a cut rather than a guess.
+On the path there is **no cluster boundary anywhere**: `lambda_3` is as close to
+`lambda_2` as `lambda_2` is to `lambda_1`, all the way down, because a 1D chain's
+spectral density is continuous at the top — level spacing `O(n^-3)` against a
+gap of `O(n^-1)`. "Truncate by clusters, never inside one" therefore admits no
+legal cut below `r ~ n`, and rank 1 is *true* and, at the depths any deliverable
+is quoted at, **vacuous** — the same hazard as case 2 in polynomial rather than
+exponential form, which is why it is easy to read past. The diagnostic ratio to
+quote is `(lambda_1 - lambda_2)/(1 - lambda_1)`: how much faster the second mode
+decays *per relaxation time*. At `q = 2` on the path it is `~29.6/n^2`, i.e.
+`0.30` at `n = 10` and shrinking. A second mode that decays 30% faster per
+relaxation time is not a subleading correction.
+
+> **When the top of the spectrum is a continuum, the answer is not a sum of a
+> few exponentials, and fitting one is the error — not a loose fit, the wrong
+> functional form.** Rank selection is the wrong question; there is no rank.
+> What the deliverable wants is a **scaling collapse** in the natural variable
+> of the continuum (for a 1D chain, `j pi / n`), not an amplitude times
+> `lambda_1^T`. §2.7 assumes the "amplitude x eigenvalue^T" shape and does not
+> supply this branch — see the note there. This is `PATTERN.md`'s largest known
+> gap, and it is open.
+
+**Which case you are in is a property of the connectivity as much as the
+sector** (§2.4). Expect the third case wherever the family is low-dimensional
+and locally connected: `graphs/path`, `graphs/cycle`, and both brickwork cells
+are the standing prediction. **So the rank is an input your family must supply
+per sector, `r = 1` is a claim and not a default, and §2.4 is the step that
+determines it — including determining that no `r` exists.**
 
 **"Degenerate" is the wrong word and it misdirects the fix.** The gap is
 strictly positive at every finite `n`, so the dominant eigenvalue is simple and
@@ -605,6 +640,15 @@ material, and conflating them changes a slope by a factor of order `n`:
 - the family asymptotics use `D(T) = A lambda_*^{2T}` with **`T` = layers**;
 - and one layer of a perfect-matching-style family is `n/2` gates.
 
+**The gates-per-layer factor is a property of the layer rule, and it is
+sometimes `1`.** For the `graphs/*` families the edge-averaged layer applies
+**one gate**, so `s` and `T` coincide and there is nothing to reconcile. Read
+the list above as "find your family's factor", not as "there is a factor of
+order `n` somewhere" — on a one-gate layer rule a reader who assumes the latter
+goes looking for a discrepancy that does not exist, and the danger is finding
+one. Get the factor from the family's `LAYER_RULE`, not from the shape of the
+first three bullets.
+
 The readout also differs by notion, and this changes the functional form rather
 than a constant:
 
@@ -701,9 +745,27 @@ So, as a standing rule:
 > useful output, and it is useful precisely because nothing in the numbers can
 > tell you the same thing.
 
+**There is a third case, and it is the one that traps you.** The prerequisite
+**exists, but not somewhere you are allowed to take it from** — the working
+implementation lives in another family's folder. Every route out is forbidden by
+a rule that is individually right: importing it is the cross-family dependency
+the taxonomy exists to prevent; copying it is duplicated *infrastructure*, which
+`CONVENTIONS.md` §9 forbids outright; and going without means reporting
+compliance from arithmetic, which is the failure mode that produced the rule in
+the first place. **Measured instance:** `shared/budget.py` did not exist and the
+only working `120 s` in-process cap was `families/perfect_matching/cap.py`.
+
+> **Do not pick the least-bad option. Report the three-way block and stop.** The
+> response is the same as for a missing prerequisite, and for a sharper reason:
+> the artifact existing in the wrong place is *evidence that it should be
+> promoted*, and that is a decision above the step. Name the artifact, its
+> current location, and the three rules that close the routes. A second family
+> hitting the same wall is the strongest promotion signal the project gets, and
+> it is only legible if the first one reported instead of quietly copying.
+
 The corollary for whoever writes the next step: a step that names an artifact is
-making a claim that the artifact exists, and it owes the reader a branch for the
-case where it does not.
+making a claim that the artifact exists **and is reachable from where the step
+runs**, and it owes the reader a branch for each half.
 
 **4. A gate that has never been seen to fail has not been shown to be a gate.
 Break something on purpose.**
@@ -912,12 +974,47 @@ first, because they are what carried the calibration family from `n ~ 12` to
   the calibration family the chain lumps to a pair of occupation numbers, and
   then further at the extremal weights to an `O(n)`-state chain.
 
+  *Lumpability of the kernel is not sufficient for a relative-error readout.*
+  It also needs **`pi` constant on classes**. Kernel lumpability alone gives you
+  the class *masses*, and a `TVD` is still computable from the lumped chain
+  while `eps_r` is not — the ratio needs a per-label `pi` that the lumped state
+  does not determine. `perfect_matching` has both conditions; a family with only
+  the first gets the additive notions and not the relative ones. Check the
+  second explicitly, and note that a lumped **ratio** route also loses the cheap
+  normalisation guard (`sum_C P[C]/Pi[C] != 1`), so it needs the full-space gate
+  instead.
+
+- **A conserved statistic of a *transformed* coordinate.** The first two are
+  both **state-space aggregations**; this one is not, and a family can have the
+  third while failing both of the others. Change basis, and look for a grading
+  the layer operator respects — if the operator is block *triangular* in that
+  grading with a small top block, the top of the spectrum is an `O(n)` solve
+  and nothing has been aggregated at all. Worked instance: on `graphs/path` the
+  same-sign edge kernel conserves `a_i XOR a_j`, so in the character basis the
+  layer is block lower-triangular in **domain-wall number**, and the `lambda_1`
+  eigenspace of the full `2^n` kernel lies in the span of the `2n` characters
+  with at most one wall — verified against the dense solve to `2.9e-15` on the
+  projector, `n = 4..10`, `q = 2`.
+
+  **Its standing check is the conditioning of the transform, not multiplicities**
+  — there are no classes, so the multiplicity guard below has nothing to guard
+  and cannot fire. The transform is a change of basis you introduce, so its
+  condition number multiplies every error in the reduced solve; on the path it
+  is Hadamard and `cond = 1`, which is luck rather than a property of the
+  method. **Report `cond` of the transform beside any number obtained this way.**
+  An ill-conditioned basis change is the exact analogue of the multiplicity bug
+  — plausibly wrong numbers, no assertion violated.
+
 **Done when:** the reduced route agrees with 1.1 on the **overlap**, and the
 overlap is non-empty. Agreement on an empty overlap is not agreement.
 
-**If it fails — check the class multiplicities first.** Per §0.6 item 3, a
-lumped route that drops multiplicities is wrong *plausibly*. Suspect this
-before suspecting the physics.
+**If it fails — check the reduction's own standing guard first**, which depends
+on which of the three you took. For an aggregation (exchangeability,
+lumpability): **class multiplicities**, per §0.6 item 3 — a lumped route that
+drops them is wrong *plausibly*, and this is the auditor's standing checklist
+item. For a similarity route: **the condition number of the transform.** Suspect
+either before suspecting the physics. Taking the wrong one of the two wastes the
+step: the multiplicity guard on a similarity route is vacuously green.
 
 **Escalate:** this is the step to ask for correctness and speed audits. It is
 the highest-risk step in Phase 1 — it is where family-specific cleverness
@@ -1082,10 +1179,34 @@ below may be taken at rank one, and the eigensolve already has it.
 **Done when:** `r` is recorded per sector with the gap numbers that justify it,
 and the code takes `r` as an input rather than defaulting to 1.
 
-**Where to expect trouble.** Same-sign has been isolated wherever anyone has
-looked. The one measured cluster is `perfect_matching`'s **mixed** sector, so it
-does not bite the weak notion — but the reason it might bite another family
-does. The proposed mechanism is that the mixed block's spectrum is the union of
+**Where to expect trouble — there are two independent mechanisms, and they hit
+different sectors.** Check both; neither implies the other.
+
+**(i) A continuous spectral density at the top — a fact about the
+*connectivity*, and it hits the *weak* notion.** In a low-dimensional, locally
+connected family the top of the spectrum is a continuum rather than a set of
+levels: on `graphs/path` the level spacing is `O(n^-3)` while the gap is
+`O(n^-1)`, so in-class `g_out(1)` **decays with `n`** — `2.21e-1` at `n = 4` to
+`1.30e-2` at `n = 10`, same-sign, both parity blocks identical. There is no
+cluster boundary at any rank (§0.3, third case), so this is not "clustered at
+`r = 2`"; it is a family for which no rank is legal. **Expect it for
+`graphs/path`, `graphs/cycle` and both brickwork cells** — that is a prediction
+from the connectivity, not a measurement, and `graphs/cycle` is the cheapest
+place to falsify it.
+
+**(ii) Near-isospectral parity blocks — a fact about the *measures*, and it hits
+the mixed sector.** This is `perfect_matching`'s story and is described below.
+
+*Do not read (ii) as the general case.* The sentence that used to stand here —
+"same-sign has been isolated wherever anyone has looked" — was true of the one
+family checked and sent the second family's implementer to look in the wrong
+sector first. He found the same-sign continuum anyway, because this step's other
+instruction (report `lambda_2/lambda_1` per sector) made him compute it. **Run
+both sectors before forming an expectation about either.**
+
+Mechanism (ii), stated in full. `perfect_matching`'s one measured cluster is its
+**mixed** sector, so it does not bite the weak notion — but the reason it might
+bite another family does. The proposed mechanism is that the mixed block's spectrum is the union of
 the two parity blocks' spectra, and those two blocks' stationary laws differ
 only through the normalisers `q^n ± 1`, a relative `O(q^-n)`. Of that, exactly
 one part is shared and unconditional: the two parity classes' stationary
@@ -1103,6 +1224,25 @@ may then be treated as exactly degenerate at any accessible depth — that
 approximation costs `s * g_in`, which at `g_in = Theta(q^-n)` is below every
 numerical floor you have.
 
+*Near-degenerate and exactly degenerate are different objects, and they trade in
+opposite directions.* `perfect_matching`'s mixed pair is **near**-degenerate,
+`g_in = Theta(q^-n)`. `graphs/path`'s mixed top mode is **exactly** two-fold,
+`g_out(1) <= 1.8e-14` at every `n = 4..10` — it is the path's two same-sign
+parity blocks, which are exactly isospectral (whole spectrum, max difference
+`1.2e-14`), reappearing through the sector similarity once the absorbing label
+is removed. Exact degeneracy is the **easy** case for truncation, since treating
+the cluster as degenerate costs nothing rather than `s * g_in`; it is the
+**impossible** case for reading an eigenvector, because the individual vectors
+are defined only up to a rotation within the eigenspace and any quantity read
+off one member is a property of that arbitrary choice. Only `P_r`-measurable
+quantities are well posed. This is `approximations.tex` `rem:exactdegen`'s
+situation arriving in a second family and in a sector that dominates.
+
+**If no `r` is legal** — the continuum case, mechanism (i) above — stop here and
+do not pick one anyway. There is no cut, and §2.5–§2.7's shape does not apply.
+Record the decaying `g_out(1)` with its `n`-dependence and escalate; the missing
+branch is named in §0.3 and is open.
+
 **Escalate:** an `r > 1` sector is where a closed form stops being a sum of
 exponentials and becomes a projector norm. Nobody has written one. That is a
 Theorist question, not something to fit around.
@@ -1114,6 +1254,17 @@ Theorist question, not something to fit around.
 `||P_1 vec(rho_a)||^2 / ||P_0 vec(rho_a)||^2` of §0.3 and, on the diagonal under
 reversibility, is just `u_1(a)^2`. Evaluate at the dominant label. Check that
 keeping only that block reproduces Phase 1.
+
+**Solve in the sector you are reporting. Do not transport the eigenvector from
+the other one.** The two sectors' kernels are similar (§A G2), so the
+eigen*values* are shared exactly and one solve serves both. **That does not
+extend to this step.** The conjugation is `M = m^{(x)n}` with
+`cond(M) = 2.618^n` at `q = 2` — `2.2e3` at `n = 8`, `5.6e26` at `n = 64` — so a
+mixed-sector eigenvector obtained by pushing a same-sign one through `M` is
+accurate at exactly the sizes where you could have solved directly and worthless
+at the sizes this step exists for. It will not error; it will degrade smoothly
+with `n`, which is the failure mode this section is built to catch. **The
+eigenvalue is free from one solve; the eigenvector is not.**
 
 **Pick the gauge by conditioning, not by symmetry** — §0.6 item 4. Below the
 family's measured `n` ceiling, symmetrise and use `eigh`: it is valid, and it
@@ -1202,6 +1353,24 @@ eigenvectors, which no amount of tightening can make sufficient.
 **Done when:** the residual criterion of 2.3 passes with the exact eigenvalue
 in place. Then, and only then, substitute the semi-empirical eigenvalue too and
 re-check.
+
+> **This step assumes the answer has the shape `amplitude x lambda_1^T`. Check
+> that it does before you fit.** That shape presupposes a finite rank — a few
+> modes above a gap. Where the top of the spectrum is a **continuum** (§0.3,
+> third case; §2.4 mechanism (i)) there is no rank, the sum does not collapse to
+> a few terms at any depth a deliverable is quoted at, and a single-exponential
+> fit is not a loose fit but the **wrong functional form**. The residual will
+> grow with `n`, and §0.8 rule 5 will correctly tell you something is wrong
+> while §2.8's ablation list contains nothing that can be turned off to fix it —
+> because the defect is in the ansatz, not in an approximation you applied.
+>
+> **`PATTERN.md` has no branch for this and that is a known gap, not an
+> omission you should route around.** What the deliverable wants there is a
+> **scaling collapse** in the continuum's natural variable — for a 1D chain, the
+> mode index scaled as `j pi / n` — rather than an amplitude and a rate. Nobody
+> has written that step. Report the decaying `g_out(1)` with its `n`-dependence,
+> say which family, and escalate to the Theorist. Do not fit an exponential and
+> record the residual as a calibration problem.
 
 ### 2.8 When a check fails: ablate before you fit
 
@@ -1950,17 +2119,29 @@ dominant-label claim, and the **cluster rank per sector**. Both appear in every
 notion's playbook; neither has a shared source. A route that supplies its own
 default for either is making an unrecorded family claim.
 
-**Three open questions that would change what a family can compute**, in order
+**Four open questions that would change what a family can compute**, in order
 of how much:
 
 1. **Is the cluster amplitude — `lambda_1^T ||P w_0||`, computed by projection —
    obtainable in closed form?** It is well posed precisely because the projector
    is the conditioned object and the individual amplitudes are not. Not
    attempted.
-2. **Does any family other than `perfect_matching` have a clustered mixed
-   sector?** Nobody has looked. A "no" would be as informative as a "yes": it
-   would license rank one as a default with `perfect_matching` as the exception.
-3. **Is there a dominant-pair theorem for `relative_strong`, for any family?**
+2. ~~**Does any family other than `perfect_matching` have a clustered mixed
+   sector?**~~ **Answered, and worse than the question allowed for.**
+   `graphs/path` is clustered in **both** sectors: mixed is *exactly* two-fold
+   degenerate (`g_out(1) <= 1.8e-14`, `n = 4..10`), and same-sign is a
+   continuum with `g_out(1)` decaying like `n^-3`. So rank one is not a default
+   with `perfect_matching` as the exception — it is a per-family, per-sector
+   claim with **two** families checked and neither matching the other. The
+   question that replaces it: **is a continuous top-of-spectrum universal to
+   low-dimensional connectivity?** Predicted yes for `graphs/cycle` and both
+   brickwork cells (§2.4 mechanism (i)); `graphs/cycle` is the cheapest test.
+3. **What is the deliverable's functional form when the top of the spectrum is
+   a continuum?** §2.7's `amplitude x lambda_1^T` ansatz does not apply, no
+   rank is legal, and nothing in this document supplies a replacement. This is
+   the largest known gap in the playbook and it blocks a family that has
+   already started.
+4. **Is there a dominant-pair theorem for `relative_strong`, for any family?**
    It decides whether that notion is computable past the memory wall at all.
 
 ---
@@ -2003,7 +2184,11 @@ of how much:
 14. **A missing prerequisite is not a failed check** (§0.8 rule 3). If the
     module, oracle, reference or family-supplied input a step names does not
     exist, you have no gate rather than a failing gate. Report what was missing
-    and stop; do not default it and do not read its absence as a result.
+    and stop; do not default it and do not read its absence as a result. **Same
+    response in the third case — it exists, but only in a place you are not
+    allowed to take it from.** Import, copy and do-without are all forbidden by
+    rules that are individually right; report the three-way block rather than
+    choosing the least-bad. Wanting it twice is what promotes it to `shared/`.
 15. **Break your own gate on purpose** (§0.8 rule 4, Phase 0b). A check never
     seen to fail has not been shown to be a check. Record the margin it caught
     by, on the full object and on the diagonal — the second column is where the

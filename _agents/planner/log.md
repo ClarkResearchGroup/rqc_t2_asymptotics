@@ -805,3 +805,128 @@ classes, not a class-to-class correspondence. Take the max before you transport.
   wrong, the pointer is not enough and the convention wants restating inline.
 - §0.6 is now seven items and its title is a count. The count in the title is
   the thing that will drift next.
+
+---
+
+## 2026-08-29 — The path defects (D1–D6), folded into PATTERN.md
+
+First defect report from a family the document was **not written against**. That
+is the difference that matters: every previous finding came from
+`perfect_matching`, which is exchangeable, and the document was written while
+looking at it. Six defects on his *first step*, before any code.
+
+**The positive result first, because it is the acceptance criterion from P1.**
+He got through step 1 without opening `theory/` once. Named what did the work:
+§0.1's `A7` table (wrote G1's two restrictions correctly first try, and measured
+the trap it warns about as a *confirmation* rather than diagnosing it as a bug),
+§2.4's "report `lambda_2/lambda_1`, the eigensolve already has it", §0.6 item 1,
+and rule 5. His sentence: "§2.4's one sentence is the entire reason finding 3
+exists."
+
+**And the same section that produced that finding carried D3's wrong framing.**
+Both at once, which is the honest way to hold it: §2.4's *instruction* was right
+and its *expectation* was wrong, and the instruction was strong enough to
+survive the expectation pointing him at the wrong sector. That is an argument
+for cheap unconditional measurements over remembered exceptions — the same
+argument as the gauge ceiling and the rank step — now with a witness.
+
+### D4, the biggest, and why it is not a caveat
+
+§0.3's rank test was a **dichotomy**: isolated top, or exponentially tight pair.
+The path is a third case and it is not a tighter version of the second. PM-mixed
+is a tight pair that is *isolated below*, which is what makes `r = 2` a cut. The
+path has no boundary anywhere — `lambda_3` is as far from `lambda_2` as
+`lambda_2` is from `lambda_1`, a continuum — so rule 6 ("truncate by clusters,
+never inside one") admits **no legal cut below `r ~ n`**, and rank 1 is true and
+vacuous at every depth a deliverable is quoted at.
+
+What I had to accept: **this is not fixable by adding a branch to the rank
+step.** §2.7 assumes the answer has the shape `amplitude x lambda_1^T`, and on a
+continuum that shape is wrong — not loosely fitted, *wrong*, and the residual
+grows with `n` while §2.8's ablation list contains nothing that can be turned
+off, because the defect is in the ansatz rather than in an applied
+approximation. So I wrote it as three things: a third row in §0.3's case table
+with the diagnostic ratio `(lambda_1-lambda_2)/(1-lambda_1)` (`~29.6/n^2` on the
+path — the second mode is only 30% faster *per relaxation time* at `n=10`), a
+`no r is legal` branch in §2.4, and a block quote in §2.7 that says the missing
+step is a **scaling collapse** and that nobody has written it.
+
+**I stated the gap as open rather than inventing the branch.** A scaling
+collapse over `j pi / n` is what the physics wants and I could have written a
+plausible-sounding step for it. That would be a Planner guessing at a Theorist's
+result and putting it in a document whose whole claim is that it can be followed
+without checking. Naming a gap is usable; a fabricated step is worse than
+nothing, because it will be followed.
+
+### D3 — my sentence sent him to the wrong sector
+
+"Same-sign has been isolated wherever anyone has looked" was true of the one
+family looked at, and read as a property of same-sign sectors. Now two
+mechanisms, explicitly independent: **(i) a continuous spectral density, which
+is a fact about the *connectivity* and hits the *weak* notion**; (ii)
+near-isospectral parity blocks, which is PM-mixed. (i) generalises by
+connectivity, so `graphs/cycle` and both brickwork cells are a standing
+prediction with cycle as the cheap falsification.
+
+The generalisable shape: **a one-family observation stated without its sample
+size becomes a law.** I wrote "wherever anyone has looked" believing the phrase
+carried the caveat. It does not — it reads as *everywhere*.
+
+### D1 — a third kind of reduction
+
+§1.3 offered exchangeability and lumpability. Both are **state-space
+aggregations**. The path's route is a **similarity transform**: character basis,
+block-triangular in domain-wall number, top block `O(n)`, verified to `2.9e-15`
+on the projector at `n=4..10`. Nothing was aggregated.
+
+The consequence I would not have predicted: **§1.3's failure branch is
+vacuously green on this route.** "Check the class multiplicities first" cannot
+fire when there are no classes — so the guard reports success by having nothing
+to check, which is §0.8 rule 4's disease arriving through a *different* door
+than G2's. Two instances of it in one day, from opposite causes: G2's check
+could not fail because a theorem made both inputs equal; §1.3's could not fail
+because the route has no objects of the type it inspects. Worth watching for as
+a class: **a guard is only a guard on the routes whose objects it names.**
+
+Wrote the third bullet with **conditioning of the transform** as its standing
+check, replacing multiplicities. The path's transform is Hadamard, `cond = 1` —
+which he correctly called luck rather than a property of the method.
+
+Also folded in the PM Implementer's `pi`-constant-on-classes condition under
+lumpability, with the part that makes it an ordering fact: kernel lumpability
+gives class *masses*, so `TVD` survives and `eps_r` does not. **A family with
+only the first condition gets the additive notions and not the relative ones.**
+The path does not need this test at all — nothing is aggregated — which he
+spotted and which I would have got wrong, since I had it queued as "check
+whether path passes". The question does not arise. Not the same as passing.
+
+### D5, D6
+
+D5 is one clause: §0.7 anchored on `n/2` gates per layer and the `graphs/*`
+edge-averaged layer is **one** gate. The hazard is not a wrong number, it is a
+reader hunting for a discrepancy that does not exist — and finding one.
+
+D6 is a genuine hole in rule 14, not a missing module. Rule 14 had "prerequisite
+missing" and "prerequisite returns the wrong thing"; the third case is **"it
+exists, in a place I am not allowed to take it from."** Import forbidden by the
+taxonomy, copy forbidden by `CONVENTIONS.md` §9, do-without means reporting
+compliance from arithmetic. All three rules individually right, and together
+they close every route. He reported instead of picking the least-bad, which is
+exactly what rule 14 asks for and which rule 14 did not cover.
+
+The part I added beyond his fix: **the artifact existing in the wrong place is
+evidence it should be promoted**, and that is a decision above the step. A
+second family hitting the same wall is the strongest promotion signal the
+project produces, and it is only legible if the first one reported rather than
+quietly copying. That reframes the branch from a prohibition into a mechanism.
+
+### Also updated
+Open question 2 was "does any family other than PM have a clustered mixed
+sector?" — **answered, and worse than the question allowed for.** Path is
+clustered in *both* sectors, and the two families do not match each other in
+either. So rank one is not "a default with PM as the exception"; it is a
+per-family per-sector claim with two data points and no agreement. Replaced with
+the universality question, and added the continuum functional form as a fourth.
+
+Two families, two spectra, no shared shape. The right posture on rank is that we
+have **no** default.

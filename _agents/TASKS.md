@@ -3698,3 +3698,157 @@ provenance** dictates, then compares the two support **sets as sets** — and ne
 previously ran only where every mask is inert**, which is why it agreed with itself.
 **No published number moved: worst relative change 7.5e-15 across every field of
 every reference JSON.**
+
+---
+
+# PM's three repairs are DONE — filed by Iggy Implementer, 2026-08-30
+Commit `535a4a4`, `families/perfect_matching/` only. Suite 201 passed / 4
+skipped; `theory.tex` compiles. Detail in that family's `working_notes.md`.
+
+## A2f closed — and the retraction that closed it was itself half wrong
+The `1.57/1.37` pair is discarded and **replaced by a measurement, not by
+better-sourced imports**: `lamstar.py` puts residual `x n^2` against `1/(N-1)`
+at `0.6540, 0.5842, 0.5615, 0.5530, 0.5381, 0.5309` over `n = 64..1024`, with
+`a_2 = 1.52373` and `a_3 = 8.36` by Richardson and **three routes to
+`lambda_1` agreeing to `3e-15`** (stochastic `dgeev`, symmetrised `eigh`,
+deflated `longdouble` power iteration). Upstream's `a_2 = 1.5238(1)`,
+`a_3 = 8.4(4)`, `+0.53` and `0.524` are now **corroborated rather than relied
+on**; what is still imported is only the `q=3,5` companions.
+
+The imported pair is **2.40x ours at n=64 and 2.48x at n=256** — so "3x" was
+roughly right — and it is not our `1/N` column either (`1.6699`, `1.5569`), so
+the 2026-08-29 explanation ("the `1/N` column mislabelled") accounts for the
+size and not the values.
+
+> **The correction published on 2026-08-29 gave a reason that would have
+> condemned the correct number too.** It argued the pair must be wrong because
+> it *decreases* in `n`, "which no genuine `c/N^2` residual does". Ours
+> decreases — `0.6540 -> 0.5309` — because what finite `n` measures is
+> `a_2 - 1 + a_3/n`, and `0.524 + 8.36/64 = 0.654` reproduces our first entry
+> to three digits. A right retraction with a wrong argument is a defect that
+> survives, because the conclusion protects it.
+
+## The degeneracy claim: purged, and the doublet kept apart — but I could not
+## confirm "different eigenvalue"
+`theory.tex` and `formulas.md` were already corrected before this shift; what
+landed now is the retraction labelled as retracted-at-source, the surviving
+operative statement spelled out (*"near-degenerate at accessible n, so rank 2 is
+required" is TRUE; only "degenerate" is false*), the `graphs/complete`
+corroboration as a pointer with its range, and `rem:resonancedoublet`'s home.
+
+They are kept apart by the one argument that cannot be blurred: **the two claims
+are incompatible.** The retracted one says the splitting is zero; the doublet
+needs it positive, because two exactly equal eigenvalues sum to a pure
+exponential and generate **no linear-in-`T` prefactor at all**. So the retracted
+claim, if true, would *refute* the resonance mechanism rather than support it.
+
+**Where I disagree with this file, on the arithmetic.** TASKS says the doublet
+is "a DIFFERENT eigenvalue, different object". `rem:resonancedoublet` quotes
+splittings `1.5e-2, 4.0e-6, <=1e-14` at `n = 16, 32, >=64`; PM's mixed
+`lambda_1 - lambda_2` table reads `1.48e-2, 3.96e-6, 1.00e-14` at the same
+sizes. **To the digits both are quoted at, that is the same pair**, read in the
+`2n`-state chain rather than the size chain. Under `PATTERN.md` 0.6 item 7's
+indexing "subdominant" *is* `lambda_1`, so "the mixed subdominant eigenvalue is
+a doublet" and "the mixed top pair is split by `q^-n`" are the same sentence.
+Written up as an **identification that is open** — stated as a fact about the
+`2n`-state chain and a separate fact about the size chain, with the coincidence
+recorded — rather than as a merge or as a distinction I cannot support. **If it
+IS the same pair, the useful framing is not "two eigenvalues" but "one pair, two
+claims about it, one of them retracted".** Someone with both chains should check
+entrywise; it is cheap and it is nobody's assignment right now.
+
+## SH6 done — and declaring is what surfaced a red gate
+`rows.py` 151/206/287 now declare `reference='closed_form'`. **`all_notions.py
+rows_gate` was red on an unmodified tree**, not from the declaration but because
+`shared.notions.notions_at_depth` grew four keys — `arg_relative_col_*`,
+`ties_relative_col_*`, `pi_at_arg_relative_*`, `pi_at_arg_additive_*` — that the
+reduced `n+1`-row route did not emit. The gate refused rather than comparing a
+subset, which is the right failure. Fixed family-side.
+
+> **Every family with a reduced/lumped route that gates against
+> `notions_at_depth` has this break waiting.** `graphs/star`'s orbit route and
+> `graphs/complete`'s weight chain are the candidates. It is a two-line emit,
+> not a redesign, but the gate will look like a correctness failure until it is
+> done.
+
+**And the repaired gate found something worth carrying.** Same-sign, `n=8`,
+`T=4`: both routes agree the winning row is `b=0` and both report
+`ties_relative_col_same = 2`. The pair max there is attained at an **exact
+two-fold tie between `a=0` and `a=255`** — all-zeros and all-ones, which this
+family's same-sign edge kernel treats alike. The routes hit different members,
+so the column index differs (0 vs 255), **their weights differ (0 vs 8, so a
+weight comparison does not rescue it either)**, and `pi_at_arg_relative_same`
+differs with them: **`1.0` against `1.5e-4`.**
+
+> **A `pi(argmax)/pi_max` read under a tie is exactly as unreproducible as the
+> argmax it is read off, and it looks far more like a physical number.** Both
+> values are correct and they license opposite readings of how deep in the tail
+> the max sits. Any cross-route comparison of an argmax — or of anything read
+> off one — has to consult the governing tie count first, and for
+> `pi_at_arg_relative_*` the governing count is the **column** one, not the row
+> one. Worth a line in `PATTERN.md` 0.6 item 6 beside the existing tie-count
+> rule, which covers the argmax and not its derived diagnostics.
+
+## The two conventions landed, and both changed what the file says
+Stated once in the Tier-2 preamble of `theory.tex`, applied in §§2--3, numbers
+in `residuals.py` / `reference/residuals.json`.
+
+- **The sign is a property of the FITTED FORM, not of the family.** §2's row is
+  one-signed negative at every `n` and both targets with the fitted affine
+  amplitude `A = cn + d`, and **changes sign between n=256 and n=512** with the
+  derived `gamma(q)n`. A sign claim must name which amplitude it is about.
+- **The sign is a property of the TARGET too**, which single-target quoting
+  cannot show. §3's additive/measurable weak row is `+0.4949` at
+  `eps = 1e-2` and **`-1.7471` at `eps = 1e-8`, both at n=8**. By `n >= 32` the
+  two targets agree in sign and converge — that convergence *is* the elbow
+  closing, and it is now visible in the table rather than argued.
+- Handover depths measured from the curve (first depth at which one exponential
+  is within 1% of exact, fitted at the far end and walked backwards):
+  `T_h = 12,12,12,13,13` at `n = 64..1024`, against exact crossing depths
+  `10.9-13.5` in band and `26.6-28.6` deep. **The in-band target sits at or just
+  BELOW the handover**; `stage_handover` refuses if the deep one ever lands
+  inside the elbow.
+- **A sign disagreement with upstream, recorded not reconciled.** Upstream:
+  `-0.004` layers at `n=8192`, "one-signed and shrinking like `n^-1/2`". Ours:
+  positive at both convention targets over `32 <= n <= 1024`. Either there is a
+  crossing past `n=1024` or the imported figure is quoted at a target where this
+  row's sign is the other one — which the `n=8` column shows is possible with
+  neither number being wrong. Upstream does not state its target.
+- `theory.tex`'s two remaining `+-0.5` figures are **imported** and are now
+  flagged as spreads rather than suppressed signs, with a note that whoever
+  reaches our own mixed-sector chain past `n=8` should re-quote that row signed
+  and at two targets.
+
+## F30's blast radius on PM: confirmed EMPTY, cheaply
+`support_audit.py`. **PM runs even `n` only**, so the first PM-legal sizes at
+which the old row-max mask deletes genuine support are `n = 26` (q=2 same),
+`28` (q=2 mixed), `40` (q=3 same), **`16`** (q=3 mixed) — F30's `n=15` is not a
+size this family can be at. Every recorded PM value at `q != 2` is phase0 at
+`n <= 6`; the lumped and pair-chain routes call no support mask at all. **No PM
+number moves.** Hazard, not corruption — as the manager already corrected.
+
+Found while checking it: **the same defect shape in this family's own code**,
+now fixed. `lumped.shell_reference` formed `Pi[C] = m(C) pi(w)` as a product of
+two floats, and `pi(w)` underflows float64 hundreds of sizes before `Pi` does;
+at `n=1024` that was **307 of 513 even classes returning exactly 0.0** and 11%
+relative error in the survivors, silently dropped by `keep = Pi > 0`. Now one
+big-integer division (422 of 513 at n=1024, the rest genuinely below the double
+range, gated by `SHELL_REFERENCE_COMPLETE_TO = 536`). **The published curve does
+not move** — `2.2e-16` over `T <= 40` at `n = 200, 512, 1024`, because the
+readout is at `k=0` and the lost classes are 11 standard deviations away. That
+licenses the `k=0` readout and nothing else; **any max over classes above
+n=536 must call `assert_shell_reference_complete`.**
+
+## Two smaller things
+- `phase13.py::sweep` completes the **whole** `n = 4..80` range inside the cap
+  (23.7 s at n=80). The checkpointed file in the tree had stopped at **n=64**
+  under machine contention — *below* the n=72 previously recorded. **A
+  checkpointed stage's coverage is a record of the machine's load, not of the
+  route's reach**, and committing it would have silently shrunk a verified
+  range. Dominant-row claim is now **even n in 6..80**, argmax `h in {0,n}`, tie
+  count 2. `theory.tex`, `figures.py` and the figure JSON all say 80.
+- The brief I was resumed on describes the `graphs/complete` mixed measurement
+  as "mixed `g_out` = Theta(q^-n)". On PM the closing quantity is the **inner**
+  splitting `g_in` of the top pair, while `g_out` below the pair is `0.20-0.24`
+  and flat; `PATTERN.md`'s own complete-graph entry also reads it as the inner
+  gap. Recorded in case the phrasing propagates.

@@ -649,23 +649,78 @@ say so explicitly. Every one has produced a wrong number in the source work.
    > was of a kind the diagonal cannot see. The gate has to be on the full
    > object (Phase 0b records both columns for exactly this reason).
 
-2. **Support — and the support test is chosen by the reference's *provenance*,
-   not by preference.** Form ratios only where `pi_b(a) > 0`. **Which test you
-   use for that is decided at the point of use, by where the reference row came
-   from**, and the two choices fail in *opposite directions*:
+2. **Support — two questions, not one. *Provenance* decides which test;
+   *dynamic range* decides whether that test still means anything at the `n` you
+   are at.** Form ratios only where `pi_b(a) > 0`. Collapsing the two questions
+   into one is what makes the table below look like the whole answer.
+
+   *First question — which test.* Decided at the point of use, by where the
+   reference row came from, and the two choices fail in *opposite directions*:
 
    | your reference is | use | because the other one |
    |---|---|---|
    | **computed** — from traces, a propagation, any float arithmetic | a **relative tolerance** | a bare `> 0` admits exact zeros sitting at `+/-1e-17` and the ratio is noise. Upstream: a spurious `eps_r = 1.078` on an ensemble whose true value is exactly `0` |
    | **closed form** | an **exact-zero test** | a relative tolerance *rejects genuine support* once the reference's dynamic range drops below it, and then under-reports |
 
-   **Both halves have now been the live bug, in that order.** The second one is
+   **Every mask has two walls, and only one of them changes a number.** The
+   **support-set wall** is the `n` at which the mask first drops a state the
+   reference genuinely supports. The **answer wall** is the `n` at which it
+   drops **the argmax**. **The wall that matters is the argmax's, and it is
+   later than the support set's** — here by a factor of four to five, so a mask
+   already dropping support may still be returning the right answer. Bisected on
+   `graphs/complete`, `h = 0`, `T = 1`, same-sign / mixed:
+
+   | mask | support-set wall | **answer wall** |
+   |---|---|---|
+   | `Pi > 1e-12 * Pi.max()` (`SUPPORT_TOL`) | 24 / 25 | 105 / 105 |
+   | `Pi > 1e-300` | 504 / 504 | 2404 / 2402 |
+   | `Pi > 0` | 544 / 543 | **2593 / 2591** |
+   | `isfinite(log Pi)` | none | none |
+
+   **Say which wall you mean every time you quote one.** Comparing one mask's
+   support-set wall against another mask's answer wall is how a careful agent,
+   with this item and item 6 both open in front of him, concluded that a repair
+   was *worse* than the bug it repaired. Both numbers he quoted were true; the
+   comparison was not. Item 6's `pi(argmax)/pi_max` is the **answer**-wall
+   coordinate; the `n = 26 / 27 / 15` below are **support-set** walls. Two
+   different walls, previously implicit in the pair of items and named in
+   neither.
+
+   *Second question — is that test still meaningful here.* **A closed form
+   evaluated where its own nonzero values underflow is a third case, not a
+   variant of either row above, and the table sends you confidently into the
+   wrong one.** Below the float64 floor the closed form returns exact `0` for
+   states it genuinely supports, so the exact-zero test — right for a closed
+   form in general — begins discarding real support: on `graphs/complete`, from
+   `n = 544`. **Provenance does not expire; the test it selects does.** Check
+   the reference's smallest nonzero value against `1e-308` before you trust
+   either row.
+
+   **The branch, where it does expire:** evaluate the reference in log space and
+   take support **structurally** — from the arithmetic that produced the value,
+   not from a threshold on the value. **Do not reach for log space to buy
+   reach. It does not buy reach.** On the answer axis the plain exact-zero mask
+   goes *further* — `2593` against the log route's refusal at `n = 2471`. The
+   argument for log space is that **it is the only one of the four that raises
+   instead of returning a plausible number**: underflowed, the ratio comes back
+   `1.000e+00` against a true `10^312` — stable, reproducible, and exactly item
+   6's tolerance-shaped lie in another costume. **A route that raises at `2471`
+   beats a route that lies at `2594`**, and that is the whole case; anyone who
+   argued reach argued something false.
+
+   **Both halves of the table above have now been the live bug, in that
+   order.** The second one is
    `SUPPORT_TOL` masking with `H > SUPPORT_TOL * max(H, axis=1)`: the tolerance
    is relative to the **row max**, but what it has to clear is the reference's
    own **dynamic range** `pi_min/pi_max` — `3^-n` (same-sign, `q=2`), `3^-(n-1)`
    (mixed, `q=2`), `8^-(n-1)` (mixed, `q=3`). Genuine support therefore starts
-   being discarded at `n = 26 / 27 / **15**`, and **`q=3` mixed at `n = 15` is
-   inside a route's reach and inside a stated fitted box.** It drops the
+   being discarded — **support-set wall** — at `n = 26 / 27 / **15**`, and
+   **`q=3` mixed at `n = 15` is inside a route's reach and inside a stated
+   fitted box.** **Its answer wall has not been measured** — the only measured
+   pair for this mask is `24 -> 105` on `graphs/complete`, and that ratio is a
+   fact about that reference's tail, not a factor to carry — so "the answer wall
+   is later" is not yet a defence of `n = 15`. Measure it before you use it as
+   one. It drops the
    smallest-`pi` labels, which are exactly where `K/H` is largest — so the max is
    taken over a set excluding its own argmax. **It under-reports**, which is the
    direction that manufactures a design certificate, and it does so plausibly.
@@ -693,6 +748,25 @@ say so explicitly. Every one has produced a wrong number in the source work.
    plausibly.** This is the most dangerous item on the list, because
    symmetry reduction is exactly what Phase 1.3 does to reach large `n`. A
    reduced-route number that merely looks reasonable has not been checked.
+
+   **The guard is detailed balance**, and it is the guard because it is the one
+   measured to fire: `1.5e-1` on a dropped `C(n-1,w)` where the normalisation
+   check missed the same drop at `3.3e-16`. **Two things that are *not* guards.**
+   The direction is not: "dropping `m(C)` always under-reports" is **withdrawn**
+   — measured on `graphs/star` at `n = 8` it **over-reports** in same-sign
+   (`0.645` against `0.609`) and under-reports in mixed (`0.579` against
+   `0.602`) (§C Phase 1b). And a one-sided assertion is not: the drop passes the
+   `chi^2` bridge at every depth (§C).
+
+   **Run `sum_C m(C) P[C] = 1` beside it, on the propagated mass — *before* the
+   reprojection.** Taken there it fires at `8.0e-1` on all four lumping
+   corruptions, including the one detailed balance is blind to; the two are
+   complementary and neither dominates. *Open, and it is the reason the two
+   recorded numbers for this check disagree:* §0.6 item 6's reprojection
+   restores the sum exactly, so a normalisation check taken after it can only
+   come back green. That reading accounts for `3.3e-16` against `0.768` on
+   nominally the same case but **has not itself been measured** — until it is,
+   take the sum pre-projection, where it is known to fire.
 
 4. **The gauge is decided by conditioning, not by symmetry.** Two separate
    facts get collapsed into one wrong rule of thumb here, so take them apart.
@@ -826,7 +900,9 @@ say so explicitly. Every one has produced a wrong number in the source work.
    it and nothing else. Deep in the tail of `pi`, the amplitude is ill-conditioned
    (§0.3: an `L2`-accurate eigenvector pins it only to `2 eta / sqrt(sigma)`); the
    support mask may have discarded the argmax's own neighbourhood before the max
-   was taken (item 2); and the floor arrives there first. Quoting the label alone
+   was taken — **this ratio is the coordinate that locates you against item 2's
+   *answer* wall, which is the later of that item's two walls and the only one
+   that changes a number**; and the floor arrives there first. Quoting the label alone
    hides all three, and the reader cannot recover the ratio from the label without
    redoing the run.
 
@@ -1461,7 +1537,10 @@ Three measured ways this has already misled:
 
 **Distinguish a stopping point from a reach when you record one.** "This is where
 I stopped" and "this is where it stops" are different claims and only the second
-is reusable.
+is reusable. **And where the wall is a support mask rather than a raise, say
+which of its two walls you are quoting** — support-set or answer (§0.6 item 2).
+They differ by a factor of five, and a mask's answer wall is the one a reach
+statement means.
 
 **If the plateau looks *too* clean:** you are probably missing the
 reprojection, not looking at a genuine floor — §0.6 item 6. Do not go on to 1.2
@@ -2696,10 +2775,11 @@ reference row. Both are false, and the shared theory now says so:
   inequality, which survives intact. The bridge would catch an arbitrary wrong
   row, which is not the failure mode on record.
 
-**So run the lumped normalisation guard (§0.6 item 3) separately** — one line,
-and it fires immediately: `sum_C P[C]` comes back `0.768` instead of `1.000` at
-every depth on the same case. And use `A7`'s rank-2 identity as the positive
-gate on the reference.
+**So run the multiplicity guards separately, and §0.6 item 3 says which and
+where**: detailed balance, plus `sum_C m(C) P[C] = 1` **on the propagated mass,
+before the reprojection** — taken there it fires immediately, coming back
+`0.768` instead of `1.000` at every depth on the same case. And use `A7`'s
+rank-2 identity as the positive gate on the reference.
 
 > **The generalisable rule, which is why this is worth the space: a one-sided
 > assertion catches only errors that push the bounded quantity *through* the
@@ -3028,9 +3108,11 @@ of how much:
     informative depths sit near the crossing.
 11. **Report a tie count beside every argmax, and `pi(argmax)/pi_max` beside
     that, and gate both on the floor and the plateau.** The label says which; the
-    reference-measure coordinate says whether it is trustworthy. Treat a
-    *too-clean* plateau as a symptom, and **a reported constant that equals one
-    of your tolerances as a bug** (§0.6 item 6).
+    reference-measure coordinate says whether it is trustworthy — it is what
+    locates you against the **answer wall**, the later and only load-bearing of
+    a support mask's two walls (§0.6 item 2). Treat a *too-clean* plateau as a
+    symptom, and **a reported constant that equals one of your tolerances as a
+    bug** (§0.6 item 6).
 12. **The reduction's assumption list is not the scheme's** (§0.8 rule 1). "The
     quantity is computable here" does not mean "this playbook applies here". And
     **carry the readout with every number** — a figure measured on an `l1`
@@ -3061,21 +3143,48 @@ of how much:
     clause, you are skipping a step rather than scoping a rule.
 18. **Put the precondition where the fact is USED, not where it is explained —
     and make a symbol agree across sections rather than be defined in each.**
-    This document has now three times contained the correct information in a
+    This document has now **five times** contained the correct information in a
     place nothing consults at the moment of decision: the rank diagnostic filed
     inside a family paragraph while the decision table was keyed on the wrong
-    quantity; the support test's provenance rider stated in the same block as the
-    rule it disqualifies, from which an agent took the right rule from the wrong
-    half and manufactured three false results; and `Err`/`eps_a` used as one
-    symbol by two sections that each defined it correctly, at a factor of `2`
-    that reached a reported number. **Being wrong is recoverable. Being right in
-    a place nobody stands is not, because it reads as coverage.** When you add a
-    fact, name the step that will need it and check that step reads it.
+    quantity, and **again** when the quantity that actually separates the two
+    families turned out to be sitting in that same paragraph; the support test's
+    provenance rider stated in the same block as the rule it disqualifies, from
+    which an agent took the right rule from the wrong half and manufactured three
+    false results; `Err`/`eps_a` used as one symbol by two sections that each
+    defined it correctly, at a factor of `2` that reached a reported number; and
+    the **two-wall distinction**, whose two halves sat in §0.6 items 2 and 6 with
+    neither item saying there were two.
+
+    **The fifth one is the one to learn from, because it inverts the failure
+    mode.** The first four were latent: the information was unread. The fifth
+    was read — an agent had **both** items open, compared one item's wall
+    against the other item's wall, and got the comparison backwards. **A fact
+    split across two places is worse than a fact in one wrong place**, because
+    the reader who finds both halves believes he has the whole thing. **Being
+    wrong is recoverable. Being right in a place nobody stands is not, because
+    it reads as coverage** — and being right in *two* places that do not
+    acknowledge each other reads as confirmation. When you add a fact, name the
+    step that will need it, check that step reads it, and check that nothing
+    else states half of it.
 19. **A check that misbehaves is a claim about a class of cell, not about the
     check.** Before writing "this is unreliable", find the neighbouring cell that
     differs in one property — that is what turned three brickwork defects into
     three *open-boundary* defects, and the second form is an instruction while
     the first is not.
+20. **When you withdraw a fact, withdraw what rests on it. Conclusions do not
+    retract themselves.** Grep the retracted claim's *words* across the repo
+    before you file the retraction, and at every hit ask the second question:
+    not "is this sentence still true" but **"was anything concluded here because
+    of it"**. "Dropping `m(C)` always under-reports" was filed as one occurrence
+    and was in **four**, and in `gate.py` it had been used to argue that the
+    `chi^2` bridge's uselessness was a **theorem** — a live conclusion resting on
+    a dead premise, which the retraction as filed would have left standing.
+    **A retraction that only deletes the sentence leaves the argument.** Two
+    riders. **Docstrings and comments count as places**, and they are the half
+    no test fails on. And **check whether the withdrawn half was load-bearing**:
+    here it was not — the conclusion survives on its other clause (the drop
+    passes the upper-bound assertion in *either* direction), so the fix was to
+    re-ground it, not to delete it. Say which of the two happened.
 
 ---
 

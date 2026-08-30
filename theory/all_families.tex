@@ -41,7 +41,7 @@ comparable; the depths in the per-cell files are not.
 & \multicolumn{2}{l}{\textbf{normalised gap}} & $\widetilde\Lambda$ & \textbf{anticoncentration}
 & \textbf{relative} & \multicolumn{2}{l}{\textbf{measurable and additive}} \\
 \textbf{ensemble} & $\frac{(1-\lambda)n}{\text{gates/layer}}$
-& $\frac{-\ln\lambda\,\cdot n}{\text{gates/layer}}$ & $\lambda^{n/g}$ & \emph{$=$ relative weak}
+& $\frac{-\ln\lambda\,\cdot n}{\text{gates/layer}}$ & $\lambda^{n/g}$ & \emph{$=$ rel.\ weak? see $\S$D}
 & \textbf{strong} & weak & strong \\
 \midrule
 perfect matching
@@ -224,6 +224,45 @@ row is now a label claim, not a memory wall.}
 coefficient $0.833 = 5/6$ is $1/\lim_n n(1-\lambda_1)$, and $6/5$ was measured
 directly to $n=8192$.  Upstream conjectured $5/6$ from a fitted slope; in this
 unit it is the entry itself.
+
+\section*{D. ``$=$ relative weak'' is FALSE on two cells and unstated on a third}
+
+The anticoncentration column's header read ``$=$ relative weak'' for all seven
+rows.  \textbf{That was mine, and it is a claim transplanted from perfect matching
+across the whole grid.}  What each cell's own file actually says:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{cell} & \textbf{status} & \textbf{where} \\
+\midrule
+perfect matching & merge, \emph{measured}, $T\ge T^*$ ($T^*=3$ for $n\le12$, $2$ for $n\ge14$)
+  & summary table \\
+\texttt{graphs/complete} & merge, \emph{measured} $n\ge8$; $n=6$ a stated exception
+  & \texttt{theory.tex}:232 \\
+\texttt{graphs/cycle} & merge, stated & \texttt{theory.tex}:189 \\
+\texttt{brickwork/periodic} & merge, \emph{exactly} --- ratio $1.000000000$
+  & \texttt{theory.tex}:164 \\
+\midrule
+\texttt{graphs/star} & \textbf{DO NOT MERGE} --- gap $\to 2\ln3$ gates per site
+  & measured 2026-08-30 \\
+\texttt{brickwork/open} & \textbf{DO NOT MERGE} --- anticoncentration is a
+  \emph{strict lower bound}, ratio $0.09\to0.65$ & \texttt{theory.tex}:267 \\
+\midrule
+\texttt{graphs/path} & \textbf{not addressed anywhere} & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+\textbf{The question the split poses.}  Anticoncentration is the relative error at
+one distinguished label; relative weak is the max over labels.  They coincide
+exactly when that distinguished label \emph{is} the argmax.  The two cells that
+fail are the two whose leader is not the collision label --- the star's
+$(0,n{-}1)$ and open brickwork's $(\text{anti},\text{sym},\dots,\text{anti})$.
+\emph{Offered as the shape of the answer, not as the answer}: the four merging
+cells have not been checked against it, and ``stated'' is not ``measured'' for
+two of them.
 
 \section*{C. The star's amplitude is not $1/\pi$, and the hypothesis was mine}
 

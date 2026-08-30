@@ -3,6 +3,11 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{booktabs}
 \usepackage{bm}
+\usepackage{xcolor}
+\usepackage{multirow}
+%% \fitted marks a FITTED constant. Everything unmarked is derived.
+\providecommand{\fitted}[1]{\textcolor{red}{#1}}
+\providecommand{\ditto}{\ensuremath{''}}
 
 %% Shared macro block -- kept identical to theory/*.tex so this file can be
 %% \input into a master document without collision.
@@ -51,6 +56,80 @@
 %% reading this document: if a number does not name its provenance,
 %% that is a defect, not a default.
 %% ===================================================================
+
+%% ===================================================================
+%% THE SUMMARY TABLE.  Leads the document deliberately: it is the only
+%% thing a reader comparing families across the grid needs at a glance.
+%%
+%% Every entry is written out at q = 2 with the large-n scaling
+%% extracted, so it can be read without decoding a symbol, opening
+%% another file, or compiling anything.
+%%
+%% RED = FITTED.  Everything not in red is derived.  This family has
+%% exactly one fitted constant.
+%% ===================================================================
+
+\section*{Summary: depth to reach $\varepsilon$}
+
+All rows share the prefactor $1/\ln(1/\lambda_*) = 1.0914$, so the whole
+content is the argument of the logarithm.  At $q=2$, large $n$:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\multicolumn{2}{l}{\textbf{notion}} & \textbf{depth to reach $\varepsilon$} \\
+\midrule
+\multicolumn{2}{l}{spectral gap}
+  & $\lambda_* = 0.4 + O(1/n)$ \quad\emph{(not a depth)} \\[2pt]
+\multicolumn{2}{l}{anticoncentration}
+  & $T = 1.0914\,\ln\!\big(2.159\,n/\varepsilon\big) + o(1)$ \\[2pt]
+\midrule
+\multirow{2}{*}{relative}
+  & weak   & \ditto \quad\emph{(identical above $T^*$; see below)} \\
+  & strong & $T = 1.0914\,\ln\!\big(4^{\,n}/\varepsilon\big) + O(1)$ \\
+\midrule
+\multirow{2}{*}{measurable and additive}
+  & weak   & $T = 1.0914\,\ln\!\big(0.5862\,\sqrt{n}/\varepsilon\big) + o(1)$ \\
+  & strong & $T = 1.0914\,\ln\!\big(\fitted{2.4458}\,n^{2.4495}/\varepsilon\big) + O(1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Red marks the one fitted constant in this family.}
+$\fitted{2.4458} = \sqrt{\kappa}\cdot 0.545714$ with
+$\kappa(2)=20.0876$ fitted upstream on exact chains at $q=2,3$ over
+$n=16\ldots8192$.  Every other prefactor is derived: $0.4 = 2/(q^2+1)$,
+$2.159 = \gamma(2)$, $0.5862 = \sqrt{\gamma(2)/2\pi}$, $4 = q^2$, and the
+exponent $2.4495 = \alpha + \tfrac12$.
+
+\medskip
+\noindent\textbf{Reading the table.}
+\begin{itemize}\itemsep2pt
+\item \emph{Weak} is the same-sign sector alone; \emph{strong} is the max over
+      sectors.  For this family the mixed sector realises that max at every $n$
+      and $T$ measured --- a verified range, not part of the definition.
+\item The ditto is exact: anticoncentration equals relative weak for
+      $T \ge T^*(n)$, measured $T^*=3$ for $6\le n\le 12$ and $T^*=2$ for
+      $n\ge 14$, and is a strict \emph{lower} bound below it.
+\item Rows merge for different reasons.  Measurable $=$ additive and
+      strong gap $=$ weak gap are \textbf{proved generally}; anticoncentration
+      $=$ relative weak is \textbf{measured}.
+\item $o(1)$ means the gap to exact visibly closes with $n$; $O(1)$ means it
+      flattens to a constant.  The strong measurable/additive $O(1)$ is a
+      \textbf{proved floor} of $\pm0.44$ layers --- no constant can do better,
+      because the residual is $\varepsilon$-dependent and $\kappa$ is not.
+\item \textbf{Normalisation.}  All rows are $\max_b \TVD$, the half
+      normalisation.  Writing them in $\varepsilon_a$ instead \emph{doubles
+      every prefactor} and changes nothing else.
+\item \textbf{Trap.}  In the strong row $2.4458$ and $2.4495$ agree to three
+      significant figures and sit adjacent.  Swapping prefactor and exponent
+      costs $0.026$ layers at $n=1000$ --- invisible over three decades, while
+      turning a derived exponent into a fitted constant and back.
+\item \emph{Relative strong} merges with nothing, has no closed-form amplitude,
+      and is the only notion needing $T = \Theta(n)$ rather than
+      $\Theta(\ln n)$: $59$ layers against $17$ at $n=36$, $\varepsilon=0.01$.
+      Its constant term is undetermined by construction, not by drift.
+\end{itemize}
 
 \section{The ensemble}
 

@@ -621,13 +621,29 @@ so much faster here than F-II's does.
 
 1. **No amplitude.** There is no closed form for the constant term; only the
    slope in `n` is determined.
-2. **The `ln(1/eps)` coefficient has not converged.** Fitted at `1.52` for
-   `n ≤ 36` and `1.35` at `n ~ 1000`, against a predicted `1/ln(1/lam_*) →
-   1.0914`. The excess is the local decay rate sitting at `≈0.455` rather than
-   `lam_*` at reachable depths. Expected to keep falling toward `1.09`, slowly.
+2. **No `ln(1/eps)` coefficient either — and the pair this item used to quote
+   is WITHDRAWN.** This item previously read "fitted at `1.52` for `n ≤ 36` and
+   `1.35` at `n ~ 1000`". **Both numbers belong to the additive/measurable
+   mixed row (F-IV), not to this one** — upstream's
+   `eight_notions_plan.md:681` fits `T^add ≈ 2.32 ln n + 1.52 ln(1/eps) + 1.9`
+   and quotes an independent `2.630 ln n + 1.352 ln(1/eps)` from `n ~ 1000`,
+   both explicitly *additive*. Traced and retracted in
+   `theory/approximations.tex` `rem:relstrongremainder` (T18); inherited here
+   verbatim, and now removed. **The decisive check is a range check and needs
+   no arithmetic: there is no `n ~ 1000` strong-relative measurement anywhere**
+   — this notion is memory-bound at `n = 64` — so a number quoted at a size the
+   notion was never evaluated at falsifies itself. What survives the withdrawal
+   is `1.28`, from a two-parameter fit over `n = 12..32` whose *other*
+   parameter has since moved from `1.40` to the derived `1.512942` (worth ~2.4
+   layers across that window against the fit's own 1.07-layer residual), so
+   `1.28` is not separable and **cannot be quoted either**.
 
-So the usable form is `T(n, eps) ≈ 1.5130·n + c(eps)`, with `c` not determined
-and its `eps`-dependence still drifting.
+So the usable form is `T(n, eps) ≈ 1.5129·n + c(eps)`, with `c` **not
+determined**. (`ln(q^2)/ln((q^2+1)/2)` evaluates to `1.512942`; `1.5130` as
+written elsewhere in this file is that number rounded up in the fifth digit, not
+a second constant.) And the reason is structural, not drift: this row is `Θ(n)` and
+not `Θ(ln n)`, so it **has no closed-form amplitude to determine**. "Not
+characterised" is the whole of what is known.
 
 ### Why this coexists with "no dominant-pair theorem"
 

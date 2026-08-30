@@ -131,6 +131,396 @@ exponent $2.4495 = \alpha + \tfrac12$.
       Its constant term is undetermined by construction, not by drift.
 \end{itemize}
 
+%% ===================================================================
+%% TIER 2.  The detailed formula list: every row of the summary table
+%% written at general q, with the finite-n corrections that are known.
+%%
+%% SCOPE.  Formulas, evaluations, corrections, ranges, status. Nothing
+%% about WHY a formula holds or WHAT it assumes -- that is Sections 2-9
+%% below, and mixing the two makes this list unreadable.
+%%
+%% SYMBOL RULE.  Anything with an explicit closed form is written out,
+%% every time, however verbose. A symbol is reserved for something with
+%% no explicit form: the Koenigs linearizer Lambda and its two readings
+%% gamma(q), C_kappa(q); and kappa(q), fitted, so with no form by
+%% construction. That is the whole list. In particular the boundary
+%% exponent alpha DOES have a closed form -- lem:koenigsboundary gives
+%% it as ln(1/lam_inf)/ln(m), which is
+%% ln((q^2+1)/2) / ln(2q^2/(q^2+1)) -- so it is written out, and the
+%% mixed row's exponent p = alpha + 1/2 is an expression, not a number.
+%%
+%% Numbers are from families/perfect_matching/formulas.md, which is
+%% canonical; the Koenigs boundary material is theory/approximations.tex
+%% (sec:koenigsboundary, lem:koenigsboundary).
+%% ===================================================================
+
+\section*{The formulas, at general $q$}
+
+$n$ sites of local dimension $q$ ($N=n$ for this family), depth $T$ in layers,
+one layer $=$ one period. \textbf{Every $\varepsilon$ below is
+$\max_b\TVD(R_b,\pi_b)$, the half normalisation};
+$\varepsilon_a=2\max_b\TVD$ doubles every prefactor and changes nothing else.
+Status tags: \textbf{[D]} derived, \textbf{[F]} fitted, \textbf{[V]} verified,
+\textbf{[C]} conjectured; \fitted{red} marks a fitted constant.
+
+\paragraph{The symbols, and why there are only these.}
+Everything with an explicit closed form is written out, every time. A symbol is
+reserved for something that has none.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+& what it is & $q=2$ & $q=3$ \\
+\midrule
+$\Lambda$ & the Koenigs linearizer of the mean map
+            $F(v)=\frac{v^2+q^2}{q^2+1}$ & \multicolumn{2}{l}{---} \\
+          & at its attracting fixed point $v=1$, i.e.\ the solution of
+          & & \\
+          & $\Lambda(F(v))=\frac{2}{q^2+1}\Lambda(v)$ with $\Lambda'(1)=1$
+          & & \\[3pt]
+$\gamma(q)$ & $\Lambda$ read in the interior, $\Lambda(q)^2/(q^2-1)$
+            & $2.159339733$ & $5.157079553$ \\[3pt]
+$C_\kappa(q)$ & $\Lambda$'s blow-up amplitude at the \emph{repelling}
+              & $35.347247$ & $5991.7988$ \\
+              & fixed point $v=q^2$; see \S4 & & \\[3pt]
+$\kappa(q)$ & the family's one fitted constant; see \S4
+            & \fitted{$20.0876$} & \fitted{$15.9$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent $\Lambda$ is defined by a functional equation and $\gamma$, $C_\kappa$
+are two values of it: \textbf{no closed form is known for any of the three}, and
+for $\gamma$ that is a checked statement rather than an absence of effort --- a
+PSLQ search to $190$ digits over degree $\le12$ with coefficients $\le10^{12}$
+found no relation. $\kappa$ is fitted, so it has no form by construction.
+\textbf{Everything else that could have been a symbol is not one}: the decay
+rate, the depth prefactor, the mixed row's exponent and its finite-$n$
+correction all have closed forms and are written out where they occur.
+$\gamma(5)=14.310534720$ and
+$C_\kappa(4)=6.891497\times10^{5}$, $C_\kappa(5)=5.640891\times10^{7}$ are also
+on record.
+
+\paragraph{One structural fact the list uses throughout.} All five formulas are
+one family $D(s)=A\,\lambda^{s}$ read at two different arguments: the relative
+readout is $\varepsilon_r(t)=e^{D(t)}-1$ and the additive/measurable readout is
+$\Err(T)=\operatorname{erf}\big(\tfrac12\sqrt{D(2T)/2}\big)$. \textbf{The
+measurable error at depth $T$ reads the family at depth $2T$}, which is why the
+relative rows carry $A$ and the additive rows carry $\sqrt A$, and why
+$dT_{\rm rel}/d\ln n=2\,dT_{\rm add}/d\ln n$ for \emph{every} amplitude law.
+
+%% -------------------------------------------------------------------
+\subsection*{1. The decay rate}
+\label{sec:f-rate}
+
+Shared by every row below.
+
+\begin{equation}\label{eq:rate}
+\lambda(n,q)\;=\;\frac{2}{q^2+1}+\frac{1}{n-1}+O(n^{-2}),
+\end{equation}
+and every depth-to-reach in \S\S2--5 has the form
+\begin{equation}\label{eq:depthform}
+T_\varepsilon
+=\frac{\ln\big(X(n)/\varepsilon\big)}
+      {\ln\Big(\dfrac{2}{q^2+1}+\dfrac{1}{n-1}\Big)^{\!-1}}
+\;\xrightarrow[n\to\infty]{}\;
+\frac{1}{\ln\frac{q^2+1}{2}}\;\ln\!\Big(\frac{X(n)}{\varepsilon}\Big),
+\end{equation}
+with only the argument $X(n)$ changing from row to row.
+
+\textbf{At $q=2$:} the limit is $2/5=0.4$, and
+$1/\ln\frac{5}{2}=1.0913567$ --- the prefactor quoted in the summary table.
+At finite $n$, $\lambda=0.4158730159$ ($n=64$) and $0.4050251256$ ($n=200$),
+giving prefactors $1.1398$ and $1.1064$ --- the finite-$n$ prefactor is
+\emph{larger} than its limit, and by $4.4\%$ at $n=64$.
+\textbf{At $q=3$:} the limit is $0.2$
+and $1/\ln 5=0.6213349$.
+
+\textbf{Finite $n$, next order.} The expansion is in $1/n$, not $1/(n-1)$:
+$\lambda=\frac{2}{q^2+1}+\frac{a_1}{n}+\frac{a_2}{n^2}+\cdots$ with $a_1=1$ to
+$10^{-6}$ and $a_2=\fitted{1.5238(1)}$ at $q=2$ (Richardson extrapolation of the
+exact lumped size chain, $n=128$--$2048$; \textbf{upstream}). $a_2$ is
+$q$-dependent --- the residual coefficient is $+0.53$, $-0.25$, $-0.69$ at
+$q=2,3,5$ --- so \textbf{do not carry $a_2$ to $q\neq2$}, even though the
+$1/(n-1)$ term itself is $q$-independent. $a_3=8.4(4)$ is poorly determined.
+Neither $32/21=1.523810$ (inside the bar) nor $\pi/6+1=1.523599$
+(off by $\sim2\times10^{-4}$, apparently excluded) is claimed.
+
+\textbf{Pairing.} $\gamma$ and $\kappa$ were calibrated against the
+$1/(n-1)$ form. Substituting the more accurate three-term $1/n$ form improves
+$\lambda$ and \emph{decalibrates every amplitude below}; it is one change, not
+two.
+
+\textbf{Verified range.} $q=2$: ours at $n=64$ and $200$, where the shell
+chain's subdominant modulus exceeds \eqref{eq:rate} by factors $1.000384$ and
+$1.000035$ --- improving like $n^{-2}$, which is the form's own stated error
+bar. Upstream, $n=128$--$2048$ for $a_2$.
+
+\textbf{Status.} \textbf{[C]} as a form, \textbf{[V]} here at $q=2$ in the
+two-term version; $a_2$ \textbf{[F]}, upstream. The spectral gap (weak) is this
+number, and the strong gap equals it exactly, at every $n$ and $q$, by
+\texttt{prop:sectorsim} of \texttt{theory/convergence\_reductions.tex}
+\textbf{[D]}.
+
+%% -------------------------------------------------------------------
+\subsection*{2. Anticoncentration, and relative weak}
+\label{sec:f-anticon}
+
+One amplitude, two readouts.
+
+\begin{align}
+\operatorname{AC}(n,T)&=\frac{\cK^T(\vec0,\vec0)}{\pi_{\vec0}(\vec0)}-1
+\;\simeq\;\gamma(q)\,n\,\lambda^{T},
+\label{eq:f-ac}\\[2pt]
+\varepsilon_r(t)&=\exp\!\big(\gamma(q)\,n\,\lambda^{t}\big)-1 ,
+\label{eq:f-relweak}
+\end{align}
+with $\lambda$ from \eqref{eq:rate}. Inverted, \eqref{eq:f-ac} is
+\eqref{eq:depthform} with $X(n)=\gamma(q)\,n$, and \eqref{eq:f-relweak} is the
+same with $\varepsilon$ replaced by $\ln(1+\varepsilon)$:
+\[
+t=\frac{\ln\big(\gamma(q)\,n\,/\ln(1+\varepsilon)\big)}
+       {\ln\Big(\dfrac{2}{q^2+1}+\dfrac{1}{n-1}\Big)^{\!-1}} .
+\]
+\textbf{That substitution is not optional}: $\lambda$ with $1/(n-1)$ paired with $\ln(1+\varepsilon)$ is worth
+$0.018$ layers, $\lambda$ with $1/n$ paired with bare $\varepsilon$ is worth
+$0.006$, and the two halves mixed take the accuracy of neither.
+
+\textbf{At $q=2$:} $T_\varepsilon=1.0914\,\ln\big(2.1593\,n/\varepsilon\big)$.
+\textbf{At $q=3$:} $T_\varepsilon=0.62133\,\ln\big(5.1571\,n/\varepsilon\big)$.
+
+\textbf{Finite $n$.} The measured amplitude is affine, not linear:
+$A(n)=c\,n+d$ with $c=2.159056$ and $d=\fitted{-4.0911}$ at $q=2$, least
+squares on the exact amplitudes over $n=128$--$1024$. \textbf{Only $d$ is a new
+constant.} The fitted $c=2.159056$ recovers $\gamma(2)=2.159339733$ to
+$1.3\times10^{-4}$ relative, so it is $\gamma$ and not an independent
+parameter; the same holds at $q=3$ ($5.156$ against $5.157079553$,
+$2.1\times10^{-4}$) and $q=5$ ($14.29$ against $14.310534720$,
+$1.4\times10^{-3}$). In depth, $d$ is worth
+$\ln\!\big(1+d/(\gamma(q)\,n)\big)\big/\ln(1/\lambda)\approx-2.068/n$ layers
+at $q=2$.
+
+\textbf{Verified range.} Anticoncentration \textbf{[V] here}: $q=2$,
+$n=64$--$1024$, $\varepsilon\in[10^{-3},10^{-1}]$; depth residual $-0.011$
+layers at $n=128$ and $-0.007$ at $n=1024$ ($\varepsilon=10^{-2}$), one-signed
+and shrinking. \textbf{The affine amplitude breaks down below $n=64$} ---
+$2.4\%$ relative at $n=32$, $4.7\%$ at $n=16$ --- and must not be quoted there.
+Relative weak: $0.018$ layers worst-case over $48\le n\le4096$ at $q=2$,
+\textbf{upstream}; the rate and the amplitude are each \textbf{[V] here} at
+$n=64,200$, the amplitude to $-0.025\%$ and $-0.079\%$ through the flat ratio
+$\varepsilon_r/\Err\to\sqrt{2\pi\gamma(q)\,n}$ --- a parameter-free prediction,
+since $\gamma(q)n$ carries no free constant. On our own route the asymptotic
+$n$-slope has \emph{not} appeared by $n=200$: measured $dT/d\ln n=0.951$,
+$0.916$, $0.874$ at $\varepsilon=10^{-1},10^{-2},10^{-3}$ against $1.0914$.
+
+\textbf{The two rows coincide above a measured depth.}
+$\operatorname{AC}=\varepsilon_r^{\rm weak}$ for all $T\ge T^*(n)$, with
+$T^*=3$ for $6\le n\le12$ and $T^*=2$ for $n\ge14$; below $T^*$ anticoncentration
+is a strict \emph{lower} bound. \textbf{[V] here}, $q=2$, $n=4$--$64$,
+$T\le16$. At $n=4$ there is no such depth: a weight-$2$ row wins by $51.9\%$.
+
+\textbf{Status.} \eqref{eq:f-relweak} \textbf{[D]} upstream, rate and amplitude
+\textbf{[V]} here; \eqref{eq:f-ac} \textbf{[F]} in its finite-$n$ form (one
+genuine constant, $d$), \textbf{[V]} here.
+
+%% -------------------------------------------------------------------
+\subsection*{3. Measurable and additive, weak}
+\label{sec:f-addweak}
+
+Same amplitude as \S2, read through the erf readout.
+
+\begin{equation}\label{eq:f-addweak}
+\Err(T)=\operatorname{erf}\!\Big(\tfrac12\sqrt{D(2T)/2}\Big),\qquad
+D(s)=\gamma(q)\,n\,\lambda^{s},
+\end{equation}
+so in the small-$\varepsilon$ limit $\Err(T)\simeq\sqrt{\gamma(q)n/2\pi}\;
+\lambda^{T}$ and \eqref{eq:depthform} applies with
+\begin{equation}\label{eq:f-addweakX}
+X(n)=\sqrt{\frac{\gamma(q)\,n}{2\pi}} .
+\end{equation}
+
+\textbf{At $q=2$:} $\sqrt{\gamma(2)/2\pi}=0.5862334$, so
+$T_\varepsilon=1.0914\,\ln\big(0.58623\sqrt n/\varepsilon\big)$.
+\textbf{At $q=3$:} $\sqrt{\gamma(3)/2\pi}=0.9059662$ and the prefactor is
+$0.62133$.
+
+\textbf{$n$-slope.} $dT/d\ln n=\tfrac12/\ln\frac{q^2+1}{2}=0.5456783$ at $q=2$;
+measured $0.543$, $0.537$, $0.534$ at $\varepsilon=10^{-1},10^{-2},10^{-3}$.
+\textbf{Confirmed to better than $1\%$} --- this slope has converged, unlike
+\S2's.
+
+\textbf{Finite $n$.} None beyond \eqref{eq:rate}'s. The whole residual is
+$-0.004$ layers at $n=8192$, one-signed and shrinking like $n^{-1/2}$
+(\textbf{upstream}); on our own chain the total cost against exact is $+0.755$
+($n=8$), $+0.133$ ($32$), $+0.043$ ($128$), $+0.032$ ($200$) layers.
+
+\textbf{Verified range.} $n=8$--$200$ ours, $n=16$--$8192$ upstream,
+$\varepsilon\in[10^{-3},10^{-1}]$, $q=2$ (and $q=3$ upstream). Cross-validated
+against an independent implementation at $n=32,64,128$, agreeing to
+$\le1.2\times10^{-13}$ layers everywhere except a $2.4\times10^{-8}$ at $n=32$
+on two rungs, which is open and unchased. Measurable weak equals additive weak at $k=2$ by
+\texttt{prop:meas}; measured difference exactly $0.0$, bitwise, for every even
+$n\le8$ and every $T\le12$.
+
+\textbf{Status.} \textbf{[D, V]}. \textbf{No free parameter anywhere} --- the
+only row in the family of which that is true.
+
+%% -------------------------------------------------------------------
+\subsection*{4. Measurable and additive, strong}
+\label{sec:f-addstrong}
+
+Same readout as \eqref{eq:f-addweak}, different amplitude, and this is the
+sector that sets the strong error at every $n$ and $T$ measured. The extremal
+label is the weight-one Pauli, at $v=q^2(1-1/n)$: the linearizer is read a
+distance $\delta=q^2/n$ from the \emph{repelling} fixed point $v=q^2$, not in
+the interior.
+
+\begin{equation}\label{eq:f-addstrongA}
+D(s)=A\,\lambda^{s},\qquad
+A=\frac{\kappa(q)\,n\,\Lambda\big(q^2(1-1/n)\big)^{2}}{q^2-1}.
+\end{equation}
+The boundary blow-up lemma (\texttt{theory/approximations.tex},
+\texttt{lem:koenigsboundary}) evaluates $\Lambda$ there, and its exponent is
+forced: it is $\ln\frac{q^2+1}{2}$, the log of the reciprocal limiting decay
+rate, over $\ln\frac{2q^2}{q^2+1}$, the log of $F$'s multiplier at the
+repelling fixed point. Both are explicit, so the whole row is:
+\begin{equation}\label{eq:f-addstrong}
+\boxed{\;
+X(n)=c\,n^{p},\qquad
+p=\frac12+\frac{\ln\frac{q^2+1}{2}}{\ln\frac{2q^2}{q^2+1}},\qquad
+c=\frac{\sqrt{\kappa(q)}\;C_\kappa(q)\;q^{-(2p-1)}}{\sqrt{2\pi(q^2-1)}}\;}
+\end{equation}
+in \eqref{eq:depthform}, with an $O(1)$ remainder. The lemma in the notation of
+\eqref{eq:f-addstrong}, with $\delta=q^2-v$, reads
+\begin{equation}\label{eq:f-blowup}
+\Lambda(q^2-\delta)=C_\kappa(q)\,\delta^{-(p-1/2)}\big(1+g_1\delta+O(\delta^2)\big),
+\qquad
+g_1=-\frac{(p-\tfrac12)(q^2+1)}{2q^2(q^2-1)} ,
+\end{equation}
+which is where the $n^{p}$ comes from: at $\delta=q^2/n$ the squared linearizer
+contributes $n^{2p-1}$ on top of the explicit $n$ in
+\eqref{eq:f-addstrongA}. \textbf{The exponent is written out and is derived};
+the prefactor is where $\kappa$ enters and is the only fitted thing here.
+
+\textbf{At $q=2$:} $p=2.449540$, the $\kappa$-free part of the prefactor is
+$C_\kappa q^{-(2p-1)}/\sqrt{2\pi(q^2-1)}=0.545714$, and with
+$\kappa(2)=\fitted{20.0876}$,
+\[
+c=\fitted{2.4458},\qquad
+T_\varepsilon=1.0914\,\ln\!\Big(\frac{\fitted{2.4458}\;n^{2.449540}}{\varepsilon}\Big)+O(1).
+\]
+\textbf{At $q=3$:} $p=3.238133$, $\kappa$-free part $2.06101$, and with
+$\kappa(3)=\fitted{15.9}$, $c=\fitted{8.22}$ --- \emph{three significant
+figures only, because $\kappa(3)$ carries three}; computed here from
+\eqref{eq:f-addstrong}, not quoted upstream. $p=3.883383$ at $q=4$ and
+$4.422382$ at $q=5$.
+
+\textbf{$n$-slope.} $dT/d\ln n=p/\ln\frac{q^2+1}{2}=2.673321$ at $q=2$;
+measured $2.679$, $2.669$, $2.662$. Better than $1\%$. ($2.011965$ at $q=3$.)
+
+\textbf{Finite $n$.} The $g_1\delta$ term of \eqref{eq:f-blowup}, at
+$\delta=q^2/n$ --- \textbf{the $q^2$ cancels}, so the correction carries no
+explicit $q^2$ scale. In log-amplitude it is
+$-\frac{(q^2+1)\ln\frac{q^2+1}{2}}{2(q^2-1)\ln\frac{2q^2}{q^2+1}}\cdot\frac1n$,
+i.e.\ $-1.624616/n$, $-1.711333/n$, $-1.917250/n$, $-2.124624/n$ at
+$q=2,3,4,5$; \textbf{in layers of depth the $\ln\frac{q^2+1}{2}$ cancels
+against \eqref{eq:depthform}'s prefactor} and it is exactly
+\begin{equation}\label{eq:f-strongfinite}
+\Delta T=-\frac{q^2+1}{2(q^2-1)\,\ln\frac{2q^2}{q^2+1}}\cdot\frac1n
+=-\frac{1.773036}{n}\ \ (q=2),\qquad -\frac{1.063311}{n}\ \ (q=3).
+\end{equation}
+Once the power $n^{p}$ is extracted the remainder \emph{vanishes} at this rate.
+
+\textbf{$C_\kappa$ is a number only up to an oscillation.} It is $1$-periodic in
+$\log\delta/\log\frac{2q^2}{q^2+1}$; taking the geometric mean over one period, the peak-to-peak
+relative amplitude is $\le10^{-10}$ ($q=2$), $1.78\times10^{-6}$ ($3$),
+$4.90\times10^{-5}$ ($4$), $2.68\times10^{-4}$ ($5$) --- at most
+$1.5\times10^{-4}$ layers even at $q=5$, and $\sim10^{-10}$ layers at $q=2$.
+\textbf{The row may be written as a pure power}, with that as the envelope.
+
+\textbf{Verified range --- read this before quoting anything here.}
+$n=16$--$8192$, $q=2,3$, $\varepsilon\in[10^{-3},10^{-1}]$.
+\textbf{These are upstream numbers entirely}; our own mixed-sector computation
+reaches $n\le8$. With $\kappa$, exact depths are reproduced to $\pm0.5$ layers
+over three decades of $\varepsilon$. $\kappa$ carries \textbf{no uncertainty},
+and not because it is sharp: the residual it absorbs is flat in $n$ (drift
+$0.005$--$0.01$ layers over $n=2048\to8192$) but \emph{not} in $\varepsilon$
+($+1.225$, $+1.761$, $+2.104$ layers at $n=8192$ for
+$\varepsilon=0.1,0.01,0.001$), so one constant provably cannot represent it.
+Measurable strong equals additive strong at $k=2$ by \texttt{prop:meas};
+difference exactly $0.0$ for $n\le8$, $T\le12$.
+
+\textbf{Trap.} $c=\fitted{2.4458}$ and $p=2.4495$ agree to three significant
+figures and sit adjacent, one a prefactor and one an exponent. Swapping them
+costs $0.008$ layers at $n=10$ and $0.026$ at $n=1000$ --- invisible over three
+decades --- while turning a derived exponent into a fitted constant and back.
+
+\textbf{Status.} \textbf{[F]} --- one constant, $\kappa(q)$. The exponent $p$
+and the finite-$n$ correction \eqref{eq:f-strongfinite} are \textbf{[D]}; the
+evidence is \textbf{[V] upstream only}.
+
+%% -------------------------------------------------------------------
+\subsection*{5. Relative strong --- a slope, and no amplitude}
+\label{sec:f-relstrong}
+
+The one row in a different complexity class: $T=\Theta(n)$, not $\Theta(\ln n)$.
+Its argument in \eqref{eq:depthform} is $X(n)=q^{2n}$, i.e.
+
+\begin{equation}\label{eq:f-relstrong}
+T_\varepsilon\;=\;\frac{1}{\ln\frac{q^2+1}{2}}\,
+\ln\!\Big(\frac{q^{2n}}{\varepsilon}\Big)+O(1)
+\;=\;\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}\;n\;+\;O(1),
+\qquad
+\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}=1.512942\ \ (q=2).
+\end{equation}
+
+\textbf{At $q=2$:} slope $1.512942$ (quoted as $1.5130$ upstream and in the
+summary table --- the same number, rounded up in the fifth digit).
+\textbf{At $q=3$:} $1.365212$.
+
+\textbf{There is no amplitude, and the reason is structural.} The $O(1)$ in
+\eqref{eq:f-relstrong} is \textbf{undetermined by construction, not by drift}:
+a $\Theta(n)$ row has no closed-form amplitude to determine. The usable form is
+$T(n,\varepsilon)\approx1.5129\,n+c(\varepsilon)$ with $c$ unknown and its
+$\varepsilon$-dependence unresolved. \textbf{No $\ln(1/\varepsilon)$ coefficient
+should be quoted for this row}: the pair once carried here was withdrawn as
+belonging to \S4 (\texttt{theory/approximations.tex},
+\texttt{rem:relstrongremainder}), and the $1.28$ that survives the withdrawal
+came from a two-parameter fit whose other parameter has since moved from $1.40$
+to $1.512942$, so it is not separable either.
+
+\textbf{Finite $n$.} Two corrections nearly cancel in the local slope --- the
+controlling atom decays at \eqref{eq:rate}'s finite-$n$ rate rather than at
+$2/(q^2+1)$, and its amplitude falls like a power of $n$ --- so the
+\emph{local} slope is already $\approx1.50$ by $n\approx50$ against the
+$1.512942$ asymptote. That is why this slope converges faster than \S2's does.
+
+\textbf{Verified range --- upstream entirely.} Exact strong crossings to
+$\varepsilon=0.01$, in layers, $q=2$:
+
+\begin{center}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+$n$ & $12$ & $16$ & $20$ & $24$ & $28$ & $32$ & $36$ & $48$ & $64$\\
+\midrule
+$T$ & $26$ & $31$ & $36$ & $42$ & $48$ & $53$ & $59$ & $77$ & $101$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Exhaustive over $n=12$--$36$, extended to $48$ and $64$. Ours reaches
+$n\le8$ only, both sectors, $T\le12$, where the local decay ratio is still
+rising at the edge of the window ($0.4955\to0.5670$ over $T=6$--$12$ at $n=8$):
+\textbf{no rate, let alone an amplitude, can be read off at our sizes}. The
+mixed sector realises the strong max at every $n$ and $T$ measured --- a
+verified range, not part of the definition.
+
+\textbf{Status.} \textbf{[D]} for the slope, from the singleton-survival
+mechanism, which reproduces the constant exactly rather than fitting near it;
+it supersedes a \fitted{$1.384\,n$} that upstream calls a short-window artifact.
+\textbf{The amplitude has no status because it has no formula.}
+
+
 \section{The ensemble}
 
 \begin{definition}[Perfect-matching ensemble, PM / PCG]

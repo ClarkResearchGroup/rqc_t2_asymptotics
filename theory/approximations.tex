@@ -114,6 +114,13 @@ $\varepsilon$'' is that spread, essentially exactly --- it is the model-class
 defect measured, not the accuracy of a converged fit}, and it cannot be improved
 by refitting. Improving it requires an $\varepsilon$-dependent term, i.e.\ a
 correction to the readout $F$ or to the $D(2T)$ form, not a better constant.
+
+\textbf{Update (T19): that term has been found, and it is in $D(2T)$.}
+\S\ref{sec:koenigsresonance} shows this $\kappa$ is not a constant at all but
+$(a\tau+b)^2$ with $\tau=T-\log_mN$, with $a$ in closed form; substituting it
+drops the $\varepsilon$-span from $0.90$ to $0.11$ layers at no cost in fitted
+parameters. Lemma~\ref{lem:kappaeps} is unaffected --- it is a statement about
+constants and it is what made the search for a non-constant term the right move.
 \end{remark}
 
 %% =====================================================================
@@ -464,6 +471,14 @@ and at $q=2$, with $\kappa(2)=20.0876$,
 T_\varepsilon^{\rm mixed}=1.0914\,\ln\!\Big(\frac{2.4458\;n^{2.4495}}{\varepsilon}\Big)+O(1).
 \]
 
+\textbf{Superseded in one factor (T19).} The exponent, $C_\kappa$, $\lambda_\ast$
+and the $\sqrt{2\pi}$ normalisation above all stand; the $\sqrt\kappa$ inside
+$c$ does not. \S\ref{sec:koenigsresonance} shows $\kappa$ is
+$(a\tau+b)^2$, $\tau=T-\log_mN$, so the row is \emph{implicit} in $T$ --- which
+is exactly why no explicit $c$ reproduced the $\varepsilon$-dependence. Read
+\eqref{eq:mixedrow} as the leading $n$-scaling with a slowly varying prefactor,
+never as a closed-form depth.
+
 \textbf{Two independent checks that this is the right formula.} (a) Its
 $n$-slope is $(\alpha+\tfrac12)/\ln(1/\lambda_\infty)=2.673321$, which equals
 \texttt{koenigs.py}'s \texttt{slope\_mixed}
@@ -499,6 +514,211 @@ says, and the failure mode is that this sentence sounds like a statement of
 uniformity when it is a statement of the opposite.
 \end{remark}
 
+\subsection{Resonance at the repelling fixed point: when the amplitude constant
+is really a growing function}
+\label{sec:koenigsresonance}
+
+%% T19.  Written because the ONE fitted constant in the perfect_matching summary
+%% table sits on the row of sec:koenigsboundary, and it turns out not to be a
+%% constant.  The mechanism is family-independent -- it is a property of any
+%% mean map that doubles as an offspring generating function -- so it lives
+%% here; the numbers are PCG's and are marked as such, as in
+%% sec:koenigsboundary above.
+
+Lemma~\ref{lem:koenigsboundary} treats the extremal label as sitting at a
+\emph{deterministic} point $\delta=\Theta(1/N)$ from the repelling fixed point
+and reads $\Lambda$ there. That is the fluid (mean-map) closure. It is exact
+once the label's weight is $\Theta(N)$, and it is \emph{wrong at $O(1)$ weight},
+which is where a label at distance $\Theta(1/N)$ from $v_\ast$ starts and where
+it spends the first $\log_m N$ layers of its life. This subsection is about what
+replaces the closure there, and the answer is not a constant.
+
+\paragraph{The branching phase, and why its generating function is the mean map
+again.} While the extremal label has weight $h\ll N$ the layer acts on each
+marked site independently, so $h$ is a supercritical branching process with some
+offspring law $\xi$ and $\mathbb E\xi=m$, the repelling multiplier. Write
+$f(z)=\mathbb E z^{\xi}$ for its generating function, $p_1=f'(0)=\mathbb
+P(\xi=1)$.
+
+\begin{lemma}[the offspring generating function is the mean map, conjugated]
+\label{lem:pgfconjugacy}
+\textbf{[DERIVED, unconditional given the stated hypothesis]} Suppose the mean
+map $F$ is the push-forward of the offspring law to the density coordinate ---
+i.e.\ $F$ and $f$ are the same quadratic read in two coordinates. Then $f$ and
+$F$ are affinely conjugate, by the map sending $f$'s attracting fixed point $0$
+to $F$'s attracting fixed point and $f$'s repelling fixed point $1$ to $v_\ast$.
+Consequently $f$'s Koenigs linearizer at $0$ is $\Lambda$ transported by that
+affine map, and \textbf{$p_1=f'(0)=\lambda_\infty$ automatically}.
+
+For \texttt{perfect\_matching} the hypothesis holds and the conjugacy is
+explicit: with $\mu=1/(q^2+1)$ a marked site survives alone with probability
+$2\mu$ and doubles otherwise, so
+$f(z)=\big(2z+(q^2-1)z^2\big)/(q^2+1)$, and with $v=1+(q^2-1)z$,
+\[
+F\big(1+(q^2-1)z\big)=1+(q^2-1)f(z),\qquad
+F(v)=\frac{v^2+q^2}{q^2+1},
+\]
+an identity in $z$. Hence $\chi(z)=\Lambda\big(1+(q^2-1)z\big)/(q^2-1)$ and the
+boundary constants are related by
+$C_\chi=C_\kappa\,(q^2-1)^{-\alpha-1}$.
+\end{lemma}
+
+\begin{remark}[what the conjugacy costs if it fails]
+The hypothesis is that \emph{one} quadratic describes both ends: the linear
+growth of a weight-$O(1)$ label and the saturating relaxation of a
+weight-$\Theta(N)$ one. That is what makes $p_1=\lambda_\infty$ an identity
+rather than a coincidence. A family whose mean map is not the offspring
+generating function must check $p_1$ against $\lambda_\infty$ by hand;
+Prop.~\ref{prop:resonance} below is stated so that it can be.
+\end{remark}
+
+\begin{proposition}[the resonance, and the linear-in-time amplitude]
+\label{prop:resonance}
+\textbf{[DERIVED, sketch at one step; VERIFIED to five digits, see below]} Let
+$W=\lim_t h_t/m^t$ be the martingale limit of the branching phase. The fluid
+amplitude of a trajectory that reaches weight $\Theta(N)$ carrying martingale
+value $W$ is the deterministic one times $W^{-\alpha}$, so the correct amplitude
+is the fluid amplitude times $\mathbb E[W^{-\alpha}]$. Now
+\[
+\mathbb P(W\le w)\ \sim\ \frac{C_\chi}{\Gamma(\alpha+1)}\,w^{\nu},
+\qquad \nu=\frac{\ln(1/p_1)}{\ln m},
+\]
+so $\mathbb E[W^{-\alpha}]$ is finite iff $\nu>\alpha$, i.e.\ iff
+$p_1<\lambda_\infty$. Under Lemma~\ref{lem:pgfconjugacy} $p_1=\lambda_\infty$
+\emph{exactly}, so $\nu=\alpha$: the expectation is \textbf{logarithmically
+divergent}, the marginal case. It is cut off by the observation time --- a
+trajectory with martingale value $W$ needs $\log_m(N/W)$ layers to finish
+growing, so only $W\gtrsim m^{-\tau}$ has relaxed by depth $T$, where
+\[
+\tau:=T-\log_m N .
+\]
+Hence, writing $A_{\rm fluid}=N\Lambda(v_\ast-q^2/N)^2/(q^2-1)$ for the
+amplitude of Lemma~\ref{lem:koenigsboundary},
+\begin{equation}\label{eq:resonantamp}
+\boxed{\;A(N,T)=A_{\rm fluid}(N)\cdot\big(a\,\tau+b\big)^2,
+\qquad a=\frac{C_\chi\ln m}{\Gamma(\alpha)}
+=\frac{C_\kappa\,(q^2-1)^{-\alpha-1}\ln m}{\Gamma(\alpha)}\;}
+\end{equation}
+with $a$ a pure function of the map and $b$ a crossover constant, \textbf{not}
+derived here.
+\end{proposition}
+
+\emph{Proof sketch, and which step is the sketch.} The tail exponent and the
+Mellin form are exact: with $h_0=1$,
+$\mathbb E[h_t^{-\alpha}]=\Gamma(\alpha)^{-1}\int_0^\infty
+s^{\alpha-1}f^{(t)}(e^{-s})\,ds$, and $\lambda_\infty^{-t}f^{(t)}(e^{-s})\to
+\chi(e^{-s})\sim C_\chi s^{-\alpha}$ as $s\to0$ by
+Lemma~\ref{lem:koenigsboundary} applied to $f$ at its repelling fixed point
+$z=1$. The integrand is therefore $\asymp C_\chi/s$ on
+$m^{-t}\lesssim s\lesssim1$ and $O(\lambda_\infty^{-t})$ below, giving
+$\lambda_\infty^{-t}\mathbb E[h_t^{-\alpha}]
+=\big(C_\chi\ln m/\Gamma(\alpha)\big)\,t+\text{const}+o(1)$. \emph{The step that
+is a sketch} is the transfer of that $t$-linear growth to the finite-$N$ chain
+with $t\mapsto\tau$: it uses the cutoff heuristic above rather than a uniform
+error bound, and it is what fixes the \emph{origin} of the linear function, i.e.\
+$b$. The slope $a$ does not depend on it. \hfill$\square$
+
+\begin{remark}[the spectral shadow: a near-degenerate pair, forced]
+\label{rem:resonancedoublet}
+A linear-in-$T$ prefactor cannot come from a Jordan block, since a reversible
+chain is diagonalisable over $\mathbb R$. So if
+$\delta_T=(aT+b)\lambda^T$ holds over a window of length $L$, the chain must
+carry \emph{two} eigenvalues within $O(1/L)$ of $\lambda$; that implication is
+elementary and it is the only direction claimed here.
+\textbf{[VERIFIED, \texttt{perfect\_matching}, $q=2$]} The mixed-sector support
+chain's subdominant eigenvalue is such a pair, split by
+$1.5\times10^{-2},\,4.0\times10^{-6},\,\le10^{-14}$ at $n=16,32,\ge64$ --- i.e.\
+$e^{-\Theta(n)}$, consistent with a window $L=e^{\Theta(n)}$.
+\textbf{The mechanism of the splitting is not established here}; a natural guess
+is the two parity blocks of the intertwined same-sign chain
+(\texttt{convergence\_reductions.tex} \S2.2, \texttt{prop:mixedparity}), but a
+direct probe on the $m$-parity of the two top eigenvectors did \emph{not}
+confirm it, and the claim is recorded as open rather than asserted.
+\end{remark}
+
+\paragraph{The consequence for a [FITTED] amplitude constant, and it is the
+general one.} By \eqref{eq:resonantamp} the ``constant'' $\kappa$ that
+Rem.~\ref{rem:kappaunc} discusses is $(a\tau+b)^2$ evaluated somewhere in the
+fitted window. It therefore \emph{cannot} be constant, its apparent constancy is
+the narrowness of the window in $\tau$, and the $\varepsilon$-spread that
+Lem.~\ref{lem:kappaeps} proves un-absorbable is exactly the variation of
+$(a\tau+b)^2$ across the $\varepsilon$ window at fixed $n$. \textbf{This closes
+the loop opened by Lem.~\ref{lem:kappaeps}}: that lemma said a constant cannot
+carry the observed $\varepsilon$-dependence and that only a correction to the
+readout or to $D(2T)$ could; \eqref{eq:resonantamp} is that correction, and it
+sits in $D(2T)$.
+
+\paragraph{Numbers, \texttt{perfect\_matching}, and the size of the improvement.}
+\textbf{[VERIFIED here, from an independent rebuild of the mixed support-size
+chain; family-specific and belongs in \texttt{families/perfect\_matching/}]}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+$q$ & $2$ & $3$ & $4$ & $5$ \\
+\midrule
+$a=C_\kappa(q^2-1)^{-\alpha-1}\ln m/\Gamma(\alpha)$
+ & $0.663855$ & $0.930531$ & $1.040988$ & $1.088201$ \\
+$a$ measured on the chain & $0.6643(5)$ & $0.926(5)$ & --- & --- \\
+$b$ measured on the amplitude & $-0.425(5)$ & $-0.926(5)$ & --- & --- \\
+$b$ fitted on the depths & $-2.255$ & $-2.505$ & $-2.641$ & $-2.745$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The slope is confirmed two independent ways: against
+$\lambda_\infty^{-t}\mathbb E[h_t^{-\alpha}]$ for the \emph{pure branching
+process} (no chain, no $N$: $0.663804$ against $0.663855$ at $q=2$), and against
+$\sqrt{A(n,T)/A_{\rm fluid}(n)}$ for the finite-$n$ chain, whose local slope
+runs $0.437,0.528,0.588,0.622,0.642,0.652,0.658,0.661$ at
+$n=64,\dots,8192$ and Richardson-extrapolates to $0.6643$.
+$q=4,5$ carry the closed form only: upstream guards its $q\ge4$ sector kernels
+and nothing here re-derives what licenses them.
+
+Depth residuals against the \emph{exact} chain, $n=256\dots8192$ and
+$\varepsilon=10^{-1},10^{-2},10^{-3}$, each model carrying \textbf{one} fitted
+constant:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{$q=2$} & \multicolumn{2}{c}{$q=3$}\\
+& rms & $\varepsilon$-span & rms & $\varepsilon$-span \\
+\midrule
+$A=\kappa A_{\rm fluid}$, best $\kappa$ & $0.376$ & $0.902$ & $0.215$ & $0.508$\\
+$A=(a\tau+b)^2A_{\rm fluid}$, $a$ derived, best $b$ & $\mathbf{0.094}$ & $\mathbf{0.106}$ & $\mathbf{0.047}$ & $\mathbf{0.065}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+in layers. \textbf{The $\varepsilon$-span --- the quantity
+Lem.~\ref{lem:kappaeps} proves no constant can reduce --- falls by $8.5\times$
+at $q=2$ and $7.8\times$ at $q=3$}, and the fitted-parameter count is unchanged.
+Two honest deductions: the two $b$'s in the table above disagree ($-0.425$ from
+the amplitude, $-2.255$ from the depths) because the depth fit also absorbs the
+$\ell^1$-law rung that the amplitude fit does not see, so \emph{$b$ is a
+container for two different things and is not yet a single derived number}; and
+a residual drift of $\pm0.2$ layers across $n=256\to8192$ survives the new form
+and is unmodelled.
+
+\begin{remark}[the limits do not commute, and the other order diverges]
+\label{rem:epsfirstdiverges}
+It is natural to hope that taking $\varepsilon\to0$ \emph{first} at fixed $n$ --
+where the deep tail is the exact $c_1(b_\ast)\lambda_1(n)^T$, with no fluid or
+Koenigs step -- and only then $n\to\infty$ would produce the amplitude constant
+with no fit. \textbf{It does not, and the reason is
+Prop.~\ref{prop:resonance}.} At fixed $n$ the linear-in-$T$ regime persists
+until $T\sim1/(\lambda_1-\lambda_2)=e^{\Theta(n)}$
+(Rem.~\ref{rem:resonancedoublet}), so
+$\kappa_{\rm exact}(n):=\lim_{T\to\infty}A(n,T)/A_{\rm fluid}(n)$ exists at every
+finite $n$ but \emph{diverges} with $n$:
+\textbf{[VERIFIED, $q=2$]}
+$0.0114,\,0.137,\,7.84,\,706,\,6.9\times10^{4},\,7.5\times10^{6}$ at
+$n=8,12,16,20,24,28$, growing like $e^{1.15n}\approx(\lambda_1-\lambda_2)^{-2}$,
+with the limit reached only at $T=79,\dots,1.7\times10^{5}$ respectively.
+\textbf{So $\lim_{n}\lim_{\varepsilon}=\infty$ while $\lim_{\varepsilon}\lim_{n}$
+is the finite fitted number}: the order of limits is not a refinement here, it is
+the difference between a finite answer and no answer. That
+$\kappa_{\rm exact}(n)$ passes through $20.1$ near $n=17$ is a crossing of a
+divergent sequence, not a derivation of the constant.
+\end{remark}
+
 \subsection{Which rows' remainders vanish, and which are floors}
 \label{sec:remainders}
 
@@ -510,12 +730,17 @@ uniformity when it is a statement of the opposite.
 \toprule
 row & remainder & ground \\
 \midrule
-additive/measurable, mixed & $+O(1)$
-& \textbf{Proved floor.} Lem.~\ref{lem:kappaeps} with the measured
-$\varepsilon$-span: no $\kappa$ beats $\pm0.44$ layers, the fit used leaves
-$\pm0.47$ (Rem.~\ref{rem:kappaunc}). The \emph{linearizer's} own contribution is
-only $-1.7731/n$ layers (below), so the floor is entirely the readout model, not
-the asymptotics. \\
+additive/measurable, mixed & $+O(1)$ \emph{for the constant-$\kappa$ model;}
+$\pm0.2$ measured for \eqref{eq:resonantamp}
+& \textbf{Proved floor, within its model class, and now escaped.}
+Lem.~\ref{lem:kappaeps} with the measured $\varepsilon$-span: no $\kappa$ beats
+$\pm0.44$ layers, the fit used leaves $\pm0.47$ (Rem.~\ref{rem:kappaunc}). The
+\emph{linearizer's} own contribution is only $-1.7731/n$ layers (below), so the
+floor is entirely the readout model, not the asymptotics. \textbf{T19:} the
+floor binds only for an amplitude \emph{constant}; \S\ref{sec:koenigsresonance}
+replaces the constant by $(a\tau+b)^2$ with $a$ derived, and the
+$\varepsilon$-span falls to $0.11$ layers ($q=2$). What survives is an
+unmodelled $\pm0.2$-layer drift in $n$. \\
 relative, weak & $+o(1)$
 & \textbf{Derived below}; vanishes like $(\ln n+\ln(1/\varepsilon))/n$. \\
 relative, strong & \textbf{not characterised}

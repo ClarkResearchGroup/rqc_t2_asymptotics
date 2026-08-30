@@ -1046,3 +1046,103 @@ of a guard that is vacuously green rather than passing.
   result.
 - §5 now has three items and one is a Theorist escalation. `ORDERING.md` is not
   a place to park theory requests; if a fourth appears, they want their own home.
+
+---
+
+## 2026-08-29 — Three relayed items: §0.7 stale, E4's reason, multiplicity-in-index
+
+### §0.7 — the check was not disputed, it was *stale*
+
+I had been carrying this as a possible disagreement between `PATTERN.md` and
+`theory/`. It is not: `theory/` never held the wrong relation — an earlier sweep
+had already replaced it — and `PATTERN.md`'s own Phase 1 carried the corrected
+form 1100 lines below, *explicitly telling the reader to use it in §0.7's
+self-check*. So the document contained its own correction and a pointer to it,
+and the stale block still won, because §0 is read first and read alone.
+
+**That is the same failure as the P14 convention**, and it is now twice in one
+document: the correct statement existed, in the same file, and never met the
+wrong one because readers arrive at one of them and stop. Placement beats
+correctness. I wrote "a licence stated below the step it licenses has not been
+stated" in P7; the general form is broader — **a correction stated below the
+thing it corrects has not been made.**
+
+The replacement is the Theorist's three tests, lifted from `numerics.tex`
+`par:selfcheck`, and the shape I most want kept is that **none of them compares
+a slope to a predicted constant**. Test 2 (`eps_r/Err` flat in `T`) is the
+sharpest precisely because it needs no independent `lambda_*` — a mis-set depth
+unit tilts it and nothing else does. Ordered it first in the list even though
+the Theorist has it second, because it is the one that works when you are least
+sure of everything else.
+
+**The rule that generalises, and it is the reason this defect was expensive:**
+
+> A self-check whose failure branch is "your convention is wrong" is dangerous
+> exactly when its own prediction is wrong, because that branch is always
+> available and always plausible.
+
+The old check ran against a *correct* curve, reported a clean factor of 2, and
+sent the reader to fix a convention that was not broken. A clean factor is
+evidence about the **pair**, and there is nothing in the check that makes the
+half you wrote yesterday the reliable half. Wrote it as: *if a slope comes out a
+clean multiple of a prediction, check the prediction before touching the
+convention.*
+
+Also recorded the outstanding item: `cor:sloperatio`'s factor-2 test has never
+been run, because nobody has read the two depth-slopes over a **common window of
+n**. Cheapest thing available in that section.
+
+Origin worth keeping for the archivist's sake: upstream is self-consistent. The
+error was in an upstream **one-line summary** that put `e^D - 1` beside
+`erf(sqrt(D/2)/2)` "with the same D". It was imported, corrected at the import
+site, and had already been copied onward before the correction landed. **A
+summary is a lossy copy that travels faster than its source**, so a correction
+applied at the import site does not reach what the import already spawned.
+
+### E4 — conclusion right, reason wrong, and the reason is what travels
+
+I had `lambda_1 = lambda_2 = lambda_3` as a **standing** symmetry fact. Measured
+multiplicities are `3, 6, 1` at `n = 4, 6, 8` — `n`-dependent, not standing —
+and the `n=8` *second* level is seven-fold. `q`-independent (`3, 6, {1,7}` at
+`q = 2, 3, 5`), hence structural. And they are **exchangeability** degeneracies:
+break `S_n` with a generic non-uniform matching distribution and the `n=6`
+six-fold top splits into six simple eigenvalues.
+
+**Exact degeneracy is what a large symmetry group buys, and it is not generic.**
+A non-exchangeable family reverts to the *cluster* arm, which is the harder one.
+**No rank floor travels from PM to `graphs/path`** — and the path proves it in
+both directions at once: same-sign a continuum, mixed an exact two-fold arriving
+through the sector similarity rather than through `S_n`.
+
+The conclusion (carry `mult` as a third field) is unchanged and better founded.
+A fixed exception is something a reader can hold in their head; an `n`-dependent
+multiplicity is not, so the field went from tidy to necessary.
+
+Noting the pattern in my own errors this round, because it is one pattern:
+**I generalise from the single family I have.** "Same-sign has been isolated
+wherever anyone has looked" (D3), "`#1` reaches `n≈20`" (E5), "unequal unit
+multiplicities" (E3), and now "`lambda_1=lambda_2=lambda_3` at n=4 and 6" — four
+instances, all PM, all stated without the sample size attached. The correction
+in each case was not a different number but **the missing quantifier**.
+
+### The convention question — half right, and the important half
+
+The user hypothesised the eigenvalue clash was about *multiplicity* conventions
+rather than indexing. Verdict: the `0.5854`/`0.4533` symptom is a pure
+start-index clash, so the hypothesis does not explain what prompted the sweep
+and the sweep was correctly scoped — **but it explains the defect that produced
+a wrong theorem.** My display opened `1 = lambda_0 > lambda_1` strictly, and
+strictness is a *hypothesis* (unit eigenvalue simple, i.e. `A7`), not notation.
+
+I found this independently during the sweep and wrote "notation is not exempt
+from the assumption index". The Theorist reached the same place and added the
+count: **three live errors have been multiplicity claims in index clothing** —
+the retracted gap claim, the rank rule, and the strictness. That is a class, not
+a coincidence, and I had it as a one-off.
+
+Actionable form now in §0.6 item 7: **an index is not a place to put a
+multiplicity; report `(value, multiplicity)` pairs.** Which is E4's third field,
+arrived at from the other end — the graph wanted the field for a
+degeneracy-handling reason and the convention wants it for a notation reason.
+When two independent lines of argument land on the same field, that is the
+strongest signal available that the field is real.

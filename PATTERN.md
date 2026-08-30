@@ -618,6 +618,18 @@ say so explicitly. Every one has produced a wrong number in the source work.
    kernel `lambda_1 = 1` and every gap statement is vacuous rather than wrong
    (§A G1, §2.4). **Index after you restrict, never before.**
 
+   **An index is not a place to put a multiplicity. Report `(value,
+   multiplicity)` pairs.** Both conventions list repeats separately, so the
+   index tells you *where you are in the list* and says nothing about how many
+   eigenvalues share that value — and writing `lambda_0 > lambda_1` smuggles in
+   the claim that the unit eigenvalue is **simple**, which is a hypothesis
+   (`A7`), not notation. That smuggling is not a one-off: **three live errors in
+   this project have been multiplicity claims in index clothing** — the
+   retracted cross-sector gap claim (§A G2), the rank rule (§0.3, §2.4), and the
+   strictness above. Carry `mult` as a field beside every eigenvalue you report;
+   it is free from the same eigensolve and it is the field that makes the
+   hypothesis visible.
+
    **In prose, say "subdominant".** It is the one name no convention can
    invert, and it is what `shared/notions.py` already calls the function:
    `subdominant_modulus`.
@@ -637,7 +649,7 @@ At least three different exponent conventions are in play across the source
 material, and conflating them changes a slope by a factor of order `n`:
 
 - the paper uses `lambda_i^s` with **`s` = circuit size, i.e. gate count**;
-- the family asymptotics use `D(T) = A lambda_*^{2T}` with **`T` = layers**;
+- the family asymptotics use `D(s) = A lambda_*^s` with **`T` = layers**;
 - and one layer of a perfect-matching-style family is `n/2` gates.
 
 **The gates-per-layer factor is a property of the layer rule, and it is
@@ -650,21 +662,69 @@ one. Get the factor from the family's `LAYER_RULE`, not from the shape of the
 first three bullets.
 
 The readout also differs by notion, and this changes the functional form rather
-than a constant:
+than a constant. **Write the depth arguments out — the two readouts are not
+evaluated at the same one:**
 
 ```
-relative:            eps_r(t) = e^D - 1        (exponentiates; ~ D for small D)
-additive/measurable: Err(t)   = erf( sqrt(D/2) / 2 )   (error-functions)
-                     same D(t) = A lambda_*^{2t} in both
+one-parameter family:   D(s) = A lambda_*^s
+
+relative:               eps_r(t) = e^{D(t)}  - 1
+additive/measurable:    Err(T)   = erf( sqrt( D(2T) / 2 ) / 2 )
 ```
 
-**The 30-second self-check.** Take your exact curve at the largest `n` you
-have. Over the depths where `eps_r` runs between about `1e-3` and `1e-1`, fit
-`ln eps_r` against `T`. Because `eps_r ~ D = A lambda_*^{2T}` there, the slope
-should be `2 ln lambda_*` per layer. If your measured slope is a *clean
-multiple* of what you predict — `2x`, `n/2 x`, `n x` — that is a convention
-mismatch, not physics. **Fix the convention. Never absorb it into a fitted
-constant.**
+> **The `l1` (row) readout at depth `T` reads the family at depth `2T`.**
+> Writing the two at a common argument is the available mistake, and it gives
+> the pointwise-ratio notion **twice its true decay rate**. The doubling is not
+> a convention: it is the `chi^2` identity of §C Phase 1b —
+> `chi^2_b(T) = K^{2T}(b,b)/pi(b) - 1` — so getting it wrong changes an
+> asymptotic form, not a constant.
+
+Consequently **both readouts decay at the same rate and the whole separation
+between them is in the amplitude**:
+
+```
+eps_r(t) ~ A lambda_*^t          Err(T) ~ sqrt(A / 2 pi) lambda_*^T
+```
+
+**The 30-second self-check — three readings, and none of them is "compare a
+slope to a predicted constant".** Take your exact curve at the largest `n` you
+have, over the depths where the error runs between about `1e-3` and `1e-1`
+(above §0.6 item 6's floor, below the pre-asymptotic knee):
+
+1. **Both readouts have depth slope `ln lambda_*` — one power, not two.** Fit
+   `ln eps_r` and `ln Err` against `T` separately; both come out at
+   `ln lambda_*`.
+2. **`eps_r / Err` is flat in `T`**, at `sqrt(2 pi A)`. **This is the sharpest
+   of the three**, because it needs no independent value of `lambda_*` — a
+   mis-set depth unit tilts it and nothing else does. Run this one first.
+3. **The two depth-to-reach slopes stand in the ratio exactly `2`**,
+   `dT_eps/d ln n` on the relative readout being twice the additive one, for
+   **any** amplitude law `A(n)`, because the additive readout sees `sqrt(A)`.
+   This one holds only insofar as `lambda_*` has stopped moving with `n`, so at
+   finite `n` it is a convergence diagnostic rather than an identity — and the
+   two slopes must be read over a **common window of `n`** or the comparison
+   means nothing. *Nobody has run this yet; it is the cheapest outstanding
+   check in this section.*
+
+Measured on `perfect_matching`: predicted against measured `c = 11.76, 20.78`
+vs `11.54, 20.60`, and `eps_r/Err = sqrt(2 pi A) = 28.92, 51.64` vs
+`29.46, 52.05` — all `1`–`2%` and improving with `n`, with nothing fitted.
+
+**What this replaces, and the general rule is worth more than the factor of
+two.** An earlier form of this check gave `eps_r ~ D` and `Err = erf(...)` *with
+the same `D = A lambda_*^{2t}` in both*, and told you to expect
+`ln eps_r` to have slope `2 ln lambda_*`. Run against a **correct** `eps_r`
+curve it reports a clean factor of `2` and sends you to fix a convention that is
+not broken. On PM at `n = 64` and `n = 200`, `eps_r/D` moves by three orders of
+magnitude over `T = 12 -> 20` while `eps_r/sqrt(D)` is constant to `0.3%`.
+
+> **A self-check whose failure branch is "your convention is wrong" is dangerous
+> exactly when its own prediction is wrong** — that branch is always available
+> and always plausible, so the check cannot distinguish its own error from
+> yours. **If a slope comes out a clean multiple of a prediction, check the
+> prediction before touching the convention.** A clean factor is evidence about
+> the *pair*, and the half of the pair you wrote yesterday is not automatically
+> the reliable one.
 
 ### 0.8 Right number, wrong use — five failures no step can catch
 
@@ -1825,8 +1885,9 @@ exactly, so the `chi^2` at depth `T` *is* the diagonal ratio at depth `2T`.
 
 Consequently `eps_r(t) ~ A lambda_*^t` and `Err(T) ~ sqrt(A/2pi) lambda_*^T`:
 **same rate, and the whole separation between the two notions is in the
-amplitude.** Use that form, not the relative one, in §0.7's 30-second slope
-self-check.
+amplitude.** §0.7's self-check is built on this form; it used to be built on the
+common-argument version, which is why that section now leads with the depth
+arguments written out.
 
 **And the `erf` has a regime.** It is an asymptotic form, not an identity: it
 needs many sites with small per-site deviation so the log-ratio is a sum of many

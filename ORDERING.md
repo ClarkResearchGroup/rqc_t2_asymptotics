@@ -206,18 +206,44 @@ The gap step's output must be **per ergodic class**, and must carry
 **`mult(λ₁)`** alongside `λ₁` and `λ₂/λ₁`. That third field is free from the same
 eigensolve and prevents a class of downstream garbage that no precision repairs.
 
-Why: `approximations.tex` `rem:exactdegen` records that the same-sign **odd**
-parity block of `perfect_matching` has `λ₁ = λ₂ = λ₃` at `n = 4` and `n = 6` —
-an *exact* degeneracy, by symmetry, not a closing cluster. There, `g_out(1) = 0`
-exactly, `r = 1` is excluded outright, every DEV bound is vacuous **exactly**
-rather than nearly, and the individual eigenvectors are genuinely undefined —
-any quantity read off one member is a property of an arbitrary rotation. Only
-`P_r`-measurable quantities are well posed. The signature tests do not flag this
-as slow decay; they see no decay at all.
+Why: `perfect_matching`'s same-sign **odd** parity block has an *exact*
+top-level degeneracy — `g_out(1) = 0` exactly, `r = 1` excluded outright, every
+DEV bound vacuous **exactly** rather than nearly, and the individual
+eigenvectors genuinely undefined, since any quantity read off one member is a
+property of an arbitrary rotation within the eigenspace. Only `P_r`-measurable
+quantities are well posed there. The signature tests do not flag this as slow
+decay; they see no decay at all.
 
-It does not currently bite because the odd block never dominates for that
-family. **The multiplicity field is what makes that a statement about which
-block is read, rather than a lucky escape.**
+**Correction to the reason, which changes what travels.** I had this as a
+standing symmetry fact — "`λ₁ = λ₂ = λ₃` at `n = 4` and `n = 6`". Measured, the
+top multiplicities are **3, 6, 1** at `n = 4, 6, 8`, so it is **`n`-dependent,
+not standing**, and at `n = 8` the *second* level is **seven**-fold (stable
+across tolerances `1e-12` to `1e-6`). They are **`q`-independent** — `3, 6,
+{1,7}` at `q = 2, 3, 5` — hence structural rather than numerical.
+
+And they are **exchangeability degeneracies**: break `S_n` with a generic
+non-uniform matching distribution, changing nothing else, and the `n = 6`
+six-fold top splits into six simple eigenvalues.
+
+> **Exact degeneracy is what a large symmetry group buys, and it is not
+> generic.** A non-exchangeable family reverts to the **cluster** arm — the
+> harder one, since a cluster has to be located rather than read off a character
+> table. **No rank floor travels from `perfect_matching` to `graphs/path`**, and
+> the path's own numbers bear that out in both directions at once (§E2):
+> same-sign a continuum, mixed an *exact* two-fold degeneracy arriving through
+> the sector similarity rather than through `S_n`.
+
+(Left open honestly: `6` is not an `S_6` irrep dimension, so the `n = 6` top is
+an unexplained merger of isotypic levels.)
+
+**The conclusion is unchanged and better founded: carry `mult(λ₁)` as a third
+field.** It was already the right call when the degeneracy looked like a fixed
+exception; it is more clearly right now that the multiplicity is `n`-dependent,
+because a field that varies with `n` is one nobody can carry in their head. This
+is also the general form the Theorist has now settled in
+`convergence_notions.tex` §1 — **an index is not a place to put a multiplicity;
+report `(value, multiplicity)` pairs** — so E4's third field and that convention
+are the same instruction reached from two directions.
 
 ### E5. `#3` →C `#1` — containment holds and is *tighter* than stated; the reach argument that used to pick the order is gone
 

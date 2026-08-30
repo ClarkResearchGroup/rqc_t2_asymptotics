@@ -1392,3 +1392,41 @@ rate"* is a **misreading of a 1/T law**: the contraction ratio approaches
 T=60 gives 0.4247 against the law's 0.4231. Nothing downstream breaks, but the
 phrase `Theta(N)` is what makes the `T->infinity` route look *impossible* rather
 than merely irrelevant.
+
+# Decisions taken on the Archivist's behalf, 2026-08-30 overnight
+
+She named three she would not take. Taking them so the shift is not blocked:
+
+**1. `graphs/complete` gets BOTH routes.** The all-zeros tridiagonal chain
+(`O(N)`/depth, N=16384 in 7.4 s) *and* the `S_a x S_b` stencil (`~N^4`, N=256).
+They are different objects with different licences and the handover between them
+is **verified only to N<=24, unproven generally**. Her stated trap — *"porting
+only the cheap one and calling it the family's error"* — is exactly what a single
+route would do.
+
+**2. Momentum block-diagonalisation is NOT the cycle's first task**, but it is
+named as the answer if the exact route stalls on memory. It is designed in prose
+upstream, never built, and is the only thing on file that materially moves that
+family's reach (N=15 -> N=20 inside the memory cap).
+
+**3. YES, the `ErrorOverflow` / log-space-carry discipline belongs in `shared/`.**
+One guard, three upstream copies, and **the one binding resource our repo has no
+vocabulary for** — `shared/budget.py` knows time and memory only. Queued, not
+tonight.
+
+## SH2 — a third resource for `shared/budget.py` — queued
+`predict_bytes` / `memory_ceiling` cover memory; the cap covers time. **Neither
+covers float64 dynamic range**, which is what actually kills star's orbit route
+near n~20 and complete's near n~500. Upstream guards it with `ErrorOverflow` at
+`log_err >= 700` and its fix — carry `log(1+error)` end to end — is unimplemented
+there too.
+
+The failure mode is why it matters: **not loud.** `inf/inf` is NaN, threshold
+comparisons go False, and crossing detection silently reports the wrong depth,
+measured wrong at n>=1536.
+
+## SP-fix — `shared.kernels._spread` allocates per edge — queued
+A fresh `zeros_like` per edge means a full-row-set layer at n=14 peaks near **3x**
+its 2.15 GB array and **will swap on this machine.** Measured availability
+mid-session is 6.3 GiB against an 8.0 GiB ceiling — the ceiling is again above
+what the machine holds.

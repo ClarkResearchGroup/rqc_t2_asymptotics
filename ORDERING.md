@@ -492,15 +492,19 @@ factor of **2**. Reach is not going to come from a lumping there. Do not read
 
 ## 3. The recommended order
 
-The user's first three stand. One insertion, and one reframing that matters more
-than the order itself.
+**The user's first three stand, and now stand unmodified.** My one insertion has
+been removed: `#2′` went in at position 2 on the strength of an inference I had
+marked invalid, and it is a theorem the other way — `#2′ = #2`, one eigensolve
+for both (E3). Eight positions, not nine, and the sequence is `#2`, `#1`, `#3`
+exactly as proposed.
 
 **Stage 0 — the sector kernel, both sectors, gated.** `PATTERN.md` Phase 0/0b.
 Not a notion. Nothing starts before it.
 
-**Position 2 has collapsed.** `#2′` was inserted here on the strength of an
-inference I had marked invalid; it is a theorem, `#2′ = #2`, and the eigensolve
-that produces one produces both (E3). Eight positions, not nine.
+What changed underneath the order matters more than the order did. Position 1's
+job is no longer "supply a constant to the amplitude steps" but "decide whether
+the amplitude steps apply at all" (E2), and that is the difference between a
+cheap prerequisite and the step that can save a family its entire Phase 2.
 
 | # | notion | why here | what it makes free |
 |---|---|---|---|

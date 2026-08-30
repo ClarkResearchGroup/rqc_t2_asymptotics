@@ -930,3 +930,119 @@ the universality question, and added the continuum functional form as a fourth.
 
 Two families, two spectra, no shared shape. The right posture on rank is that we
 have **no** default.
+
+---
+
+## 2026-08-29 — ORDERING.md revised: the gap edge falls, an eigenvector edge replaces it
+
+### The miss, and the thing about it I want to keep
+
+I predicted `#2′` could not be inherited from `#2`. It can; it is a theorem. My
+premise was refuted **by the evidence I had cited in the same sentence** — a
+full *multiset* match includes the unit eigenvalues, so "equal spectra with
+unequal unit multiplicities" contradicted its own citation one clause later.
+
+The structural half I wrote is true (different unit eigenspaces, `128/128`
+against `1/255` at `n=8`). The invalid step was one implication: *structurally
+different eigenspaces* to *different multiplicity*. Both are 2. **Different
+subspaces of equal dimension is the ordinary case**, and I treated a difference
+in *description* as a difference in *number* — which is the same class as P1's
+"same graph, therefore same object", now in its spectral form.
+
+### The prediction table did not contain the prediction that failed
+
+This is the process finding and it is worth more than the correction.
+
+My stated inclusion rule for §6 was *"the edges whose failure would change the
+order"*. E3's failure collapsed a position, so it met the rule exactly. I left it
+out because I had written it as **settled** rather than as a claim.
+
+> A claim you have marked settled stops being a candidate for your own
+> prediction list.
+
+The list had silently become "open questions I am tracking" rather than
+"load-bearing claims that could be wrong" — and those sets differ precisely on
+the claims confident enough to have been written as conclusions, which are the
+ones worth testing. Both of this round's failures (E3; E5/E8's reach figures)
+were stated as settled fact in the prose and absent from the list.
+
+My own P13 note said: *"if Iggy's numbers contradict something not on that list,
+I picked wrong."* It did, and I had named the failure mode without it changing
+what I put on the list. **Anticipating a failure mode is not a control for it.**
+The new list's rule is mechanical instead of judgemental: every claim whose
+failure moves a position, believed or not. Three of the eight are things I
+expect to hold.
+
+### The second miss: reach is not a property of a notion
+
+E5 and E8 both priced *notions*. The cost table prices *kernels*: `30.35 s` to
+build at `n=8` against `9.39 s` for all nine readouts, and no notion dies before
+any other. My `n ≈ 20` for `#1` against `n ≈ 12` for `#3` described a **single-row
+route that does not exist in the code** — `#1` is an `O(1)` read of one diagonal
+entry *given* the kernel, not a cheaper way to avoid building it.
+
+So the whole `#1`-before-`#3` argument evaporated at the exact rung: no reach
+advantage, and no machinery warm-up either, because it is literally the same code
+path. What survives is at the *reduced* rung and on different machinery — shell
+chain `n=200` against pair chain `n=40`, a factor of 5 in `n` rather than `2^n`.
+
+Common cause with the "2 GB at `n=12`" slip, and worth stating as a rule:
+**an inherited figure keeps its authority and loses its provenance.** Both were
+upstream numbers quoted here without an owner, and both were wrong in ways that
+left the conclusion standing — which is exactly why neither got re-checked.
+
+### What I kept, and this was the part I was warned not to lose
+
+The eigen*value* is free from one solve; the eigen*vector* is not.
+`cond(m^{⊗n}) = 2.618^n` — I reproduced `2.21e3` at `n=8` and `5.63e26` at
+`n=64`. So `#4`, `#6`, `#8` still have an `[N]` edge into their amplitude rungs,
+and **it is no longer an edge from a notion**: `#2′` supplies nothing, and what
+the strong amplitudes need is a *solve*, not a published number. That is the
+revision's main structural effect — an edge that cannot be discharged by reading
+someone else's deliverable.
+
+Also wrote down that `gap_by_sector`'s two entries can now never disagree. A
+check that cannot fail, *derived* into that state rather than built that way.
+
+### E2 got stronger, from the path family rather than from the theorem
+
+The most useful thing in this pass and it came from D4. I had `λ₂/λ₁` as an
+*input* to the amplitude rung — the number that picks `r`. It is the **go/no-go
+on whether the approximation rung has a valid functional form at all**. On
+`graphs/path` `g_out(1)` decays like `n^-3` with no cluster boundary at any
+rank, so the verdict is not "a different `r`" but "no legal `r`, and §2.7's
+`amplitude × λ₁^T` shape does not apply to this family".
+
+One eigensolve, three sizes, and a family learns its Phase 2 needs a functional
+form nobody has written — **before** building the row machinery for it. That is
+the largest single saving in the graph and it exists only if the gap goes first.
+So the user's instinct on position 1 was better than my justification for it.
+
+Also: **read `g_out(1)` as a function of `n`, never at one `n`.** At `n=4`,
+PM's `0.585` and path's `0.221` both look like healthy gaps. The finding is
+entirely in the trend.
+
+### E14, new — and the question that does not arise
+
+Folded in the two lumping conditions as an availability filter on **ratio**
+readouts: kernel lumpability gives class masses, so `TVD` survives and `ε_r`
+does not, and a family with only the first condition gets the additive notions
+and not the relative ones. That would swap positions 3 and 4, since `#5` is
+currently a free reduction *on* `#3`.
+
+I had queued "check whether path passes the π-on-classes test". **Wrong
+question.** Path's route is a similarity transform; nothing is aggregated, so
+the test has no subject. *Not applicable* differs from *yes* in a way that
+matters, because the guard attached to the test is also not applicable — its
+hazard is the conditioning of the transform instead. Second instance in one day
+of a guard that is vacuously green rather than passing.
+
+### Least sure about
+- Eight predictions is more than five and I have no evidence the longer list is
+  better. It is mechanically selected rather than curated, which is the point;
+  if half of them turn out untestable in practice, the rule is too loose.
+- P6 (`#1 == #3` fails on path) is the one I would most like to be wrong about,
+  which is a bad reason to include it and a good reason to watch how I read the
+  result.
+- §5 now has three items and one is a Theorist escalation. `ORDERING.md` is not
+  a place to park theory requests; if a fourth appears, they want their own home.

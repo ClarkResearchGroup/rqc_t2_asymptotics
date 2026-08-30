@@ -139,6 +139,18 @@ SUPPORT_TOL = 1e-12
 #: tolerance of `1e-12`, which is the whole tell.
 PINNED_MARGIN = 100.0
 
+#: The smallest positive float64 a reference entry can carry.  A CLOSED-FORM
+#: reference is masked with `H > 0` -- no tolerance anywhere -- but its own
+#: nonzero values underflow to exactly `0.0` past some size, and those labels
+#: are then dropped by the same `H > 0`.  `PATTERN.md` 0.6 item 2 calls this a
+#: THIRD branch: correct provenance, expired test.  This constant is what
+#: `assert_max_not_pinned_to_tolerance` compares against on the closed-form
+#: branch, and its whole value is that it is NOT `SUPPORT_TOL` -- a guard
+#: calibrated to the same constant as the thing it guards is one check, not two
+#: (audit SH5), and one whose band an earlier guard already refuses is not a
+#: check at all (audit C18/F35).
+UNDERFLOW_FLOOR = 1e-308
+
 #: The two kinds of Haar reference a caller can hold, and the caller is the
 #: only one who knows which.  It **cannot be read off `H`**: a closed form at
 #: large `n` and a traced row both have entries far below their row max, and
@@ -497,31 +509,61 @@ def reference_mass_ratio(H, rows, labels):
 
 def assert_max_not_pinned_to_tolerance(pi_ratio, what, tol=SUPPORT_TOL,
                                        margin=PINNED_MARGIN):
-    """ Refuse a max attained where the support tolerance decides the answer.
+    """ Refuse a max attained where a tolerance, rather than the physics,
+    decides the answer.  `tol` is the tolerance in question and the CALLER
+    supplies it, because which constant is deciding depends on the branch.
 
-    APPLIES TO THE TRACED BRANCH ONLY, and the restriction is the point.  On a
-    traced reference the mask has a tolerance in it, and a winner sitting on
-    that tolerance is reporting the tolerance.  On a CLOSED-FORM reference
-    there is no tolerance in the mask at all, and a winner deep in the tail is
-    expected physics rather than a symptom -- `PATTERN.md` section 0.3 says so
-    outright: "the worst label is by construction in the tail of `pi`".
-    Asserting there would refuse the correct answer.
+    WHAT THIS CAN FIRE ON, per branch, measured (audit C18/F35).
 
-    So this is called from the traced branch, and on the closed-form branch the
-    ratio is REPORTED and not asserted on.  Report either way: the number is
-    the diagnostic, and it costs one lookup.
+    `tol=UNDERFLOW_FLOOR`, the CLOSED-FORM branch -- **this is the live one.**
+    That branch masks with `H > 0`, which has no tolerance in it, so a winner
+    deep in the tail is expected physics (`PATTERN.md` 0.3: "the worst label is
+    by construction in the tail of `pi`") and asserting against `SUPPORT_TOL`
+    there would refuse the correct answer.  What is NOT expected physics is a
+    winner sitting on the *double range*: past the size where the closed form's
+    own small values underflow, `H > 0` silently drops them, and the max is
+    then taken over a set whose smallest members were deleted by float64 rather
+    than by the formula.  `perfect_matching`'s shell reference lost 307 of 513
+    classes that way at `n = 1024`, and `SHELL_REFERENCE_COMPLETE_TO = 536` is
+    that family's hand-maintained ceiling for exactly this; this is the check
+    that needs no remembered ceiling.  Fires at `pi/pi_max <= 1e-306`; silent
+    at `1e-100`, and silent on every reference in this repo
+    (`(q^2-1)^-n >= 1e-19` at `n <= 14`, `q <= 5`).
+
+    `tol=SUPPORT_TOL`, the TRACED branch -- **this call is subsumed and is no
+    longer made.**  `_support_mask` calls `assert_support_gap` first, which
+    refuses the whole band `(tol/margin, tol*margin)` this would fire on;
+    below `tol` the column is masked, `dev = 0` there, and it cannot be the
+    argmax of a row with any deviation at all.  Measured: the star incident
+    this function was written for (`pi/pi_max = 2.4e-12`) is refused by
+    `assert_support_gap`, and over 20 000 random rows with log-uniform dynamic
+    range the gap gate refused 9 781 while this assertion refused **0**.  A
+    guard whose band an earlier guard in the same call already refuses is not
+    defence in depth; `pair_functional` now says so in a comment rather than
+    calling it and looking checked.
+
+    WHAT IT CANNOT FIRE ON, either way: a row whose max is `0` (`pi_ratio` is
+    filtered on `value > 0` by the caller), and any reference whose argmax is
+    simply deep in the tail without being near a representability limit -- that
+    is `PATTERN.md` 0.3's expected case and refusing it would be the bug.
     """
     r = float(np.min(np.abs(np.asarray(pi_ratio, float))))
     if 0.0 < r <= margin*tol:
+        floor = (' -- the float64 underflow floor, so the labels that should '
+                 'have competed with this one have been deleted by the double '
+                 'range and not by the formula, and the max is over a silently '
+                 'truncated set') if tol <= 1e-300 else ''
         raise AssertionError(
             f'the {what} maximum is attained at a label carrying '
             f'pi/pi_max = {r:.3e} in the reference measure, within a factor '
-            f'{margin:g} of the support tolerance {tol:.1e}. That is a max '
-            f'pinned to the tolerance rather than to the physics: the star '
-            f'family read 2.4e-12, 2.6e-12 and 3.2e-12 at three different n '
-            f'against the same 1e-12 and got a leader-label crossover, a '
-            f'broken diagonal collapse and a refuted upstream claim, all '
-            f'three fake. A constant that equals a tolerance is a bug.')
+            f'{margin:g} of {tol:.1e}{floor}. That is a max pinned to a '
+            f'constant rather than to the physics: the star family read '
+            f'2.4e-12, 2.6e-12 and 3.2e-12 at three different n against the '
+            f'same 1e-12 and got a leader-label crossover, a broken diagonal '
+            f'collapse and a refuted upstream claim, all three fake. A '
+            f'constant that equals a tolerance is a bug. If this is a closed '
+            f'form, evaluate the reference in log space or cap the route at '
+            f'the size where its smallest nonzero value is representable.')
 
 
 def pair_functional(K, H, reference, tie_tol=TIE_TOL):
@@ -547,9 +589,18 @@ def pair_functional(K, H, reference, tie_tol=TIE_TOL):
         dev >= (value - tie_tol*np.maximum(np.abs(value), 1.0))[:, None],
         axis=1)
     at = reference_mass_ratio(H, np.arange(H.shape[0]), col)
-    if reference == 'traced':
-        assert_max_not_pinned_to_tolerance(at[value > 0] if (value > 0).any()
-                                           else at, 'pair-ratio')
+    live = at[value > 0] if (value > 0).any() else at
+    if reference == 'closed_form':
+        # The live pinning check.  NOT `SUPPORT_TOL`: this branch's mask is
+        # `H > 0` and has no tolerance in it, so the only constant that can be
+        # deciding the answer here is the double range.  See
+        # `assert_max_not_pinned_to_tolerance` for what each branch can fire on.
+        assert_max_not_pinned_to_tolerance(live, 'pair-ratio',
+                                           tol=UNDERFLOW_FLOOR)
+    # No `SUPPORT_TOL` call on the 'traced' branch: `_support_mask` has already
+    # run `assert_support_gap`, which refuses the entire band such a call would
+    # fire on (0 firings in 20 000 constructed rows, audit C18/F35). Leaving it
+    # here would read as a second check and be none.
     return value, col, at, ties
 
 

@@ -2226,7 +2226,7 @@ Two corrections to how §0.6 item 3 and §C currently describe it, both measured
   the repo that says so; promote its sentence into `PATTERN.md` verbatim rather
   than re-deriving it.
 
-### [correctness] F33 — the pre-projection drift is computed at every call and discarded at every call site — OPEN
+### [correctness] F33 — the pre-projection drift is computed at every call and discarded at every call site — APPLIED 2026-08-30
 
 **Where:** `families/perfect_matching/phase13.py:75` `pair_curve` returns
 `(curve, drift, guards)`; the four call sites are `phase13.py:160`
@@ -2255,6 +2255,44 @@ table gains the column that makes C3 a three-guard case. Assert it at
 run, so it belongs in `run`, not in `assert_lumping`). Measured separation:
 `4.5e-16` clean against `1.8e-1 .. 8.6e-1` corrupted, flat over `T = 1..80` at
 `n = 8`, `q = 2`, same-sign — the only box it has been checked in.
+
+**APPLIED, and my own suggested form was half wrong.** Landed in
+`lumped.py` (`DRIFT_TOL`, `drift_residuals`, `assert_no_drift`) and
+`phase13.pair_curve` (`check=True` by default; `stage_teeth` passes
+`check=False` because it wants residuals, not exceptions). All four discard
+sites go through `pair_curve`, so one edit reaches `phase13.py:160,227,387` and
+`anticon.py:357` together. `stage_teeth` now reports `drift_abs`/`drift_rel`
+and they fire on **all four** corruptions, C3 included; its printed conclusion
+is corrected.
+
+**THE CORRECTION, and it matters more than the wiring.** F33 recommended the
+scale-free form `|<Pi,u>|/max|u|` *because* the absolute one expires. That
+treats the two as one guard with a better normalisation, and they are not one
+guard:
+
+| | `abs = max_T \|<Pi,u_T>\|` | `rel = max_T \|<Pi,u_T>\|/max\|u_T\|` |
+|---|---|---|
+| amplification over `stationary`'s `Pi.max()` norm | `1/Pi[start]` | gives most of it back |
+| behaviour in depth | decays with the deviation | flat on a gross corruption, slow on a small one |
+| planted `eps = 1e-6` on the synthetic chain | `1.0e-6`, **fires** | `7.0e-13`, **never fires** |
+| same chain, `eps = 1e-3`, at `T = 120` | `1.8e-15`, **expired** | `1.2e-11`, **still fires** |
+
+Each has a regime where it is the only one above tolerance, so **both** are
+computed, reported and asserted. My "install the scale-free form" was the right
+half of a two-part answer, and the half that would have been installed alone is
+the one that misses a small violation. `tests/test_drift_guard.py` pins one
+case of each direction with a clean control for both, on a **synthetic**
+reversible chain that imports no family — the property is general and pinning it
+on PM's API would be the accidental-coupling failure this project has had twice.
+
+**And the false-alarm control, which the original finding did not ask for.**
+Clean pair chain, worst over every `h`, `T = 1..16`: `drift_abs` =
+`1.8e-15 / 3.9e-15 / 7.5e-15` at `n = 16 / 32 / 64`, i.e. growing like
+`~1.2e-16 n`, reaching `1e-12` near `n ~ 8500`; `drift_rel` = `1.5e-16` and
+flat. So the tolerance has a factor ~8 of headroom at `n = 1024` and **is not
+verified above `n = 64`** — recorded in the guard's own docstring, because a
+guard that fires on a correct route at a size nobody has tried is the other way
+to lose.
 
 ### [correctness] F34 — §0.6 item 3's normalisation formula is written in the wrong coordinate for the route it points at — OPEN
 
@@ -2286,7 +2324,7 @@ convention, not physics" in miniature: the two conventions differ by exactly
 `sum_C m(C) P[C] = 1`. They are the same check and they are not the same
 expression; `lumped.py` uses the first."*
 
-### [correctness] F35 — `assert_max_not_pinned_to_tolerance` cannot fire on its only call path — OPEN
+### [correctness] F35 — `assert_max_not_pinned_to_tolerance` cannot fire on its only call path — APPLIED 2026-08-30
 
 **Where:** `shared/notions.py:498` `assert_max_not_pinned_to_tolerance`, called
 from `pair_functional:550` under `if reference == 'traced'` only.
@@ -2327,6 +2365,28 @@ different number from `SUPPORT_TOL`. Assert `value > margin*row_functional_floor
 beside the existing clause and the function becomes live on both branches,
 including `'closed_form'`, where today it is not called at all. Whichever is
 chosen, the same commit must show it firing.
+
+**APPLIED**, by the second option in the fix: the dead `SUPPORT_TOL` call on
+the `'traced'` branch is **removed** and replaced by a comment naming
+`assert_support_gap` as the live gate, and the function is now called on the
+**`'closed_form'`** branch against a new constant it shares with nothing,
+`notions.UNDERFLOW_FLOOR = 1e-308`.
+
+That makes it live on the branch every family actually uses, and it catches a
+failure nothing in `shared/` checked: a closed-form reference masked with
+`H > 0` past the size where its own small values underflow, so the max is taken
+over a set whose lightest members were deleted by the double range rather than
+by the formula. That is `PATTERN.md` 0.6 item 2's **third branch**, and it is
+`perfect_matching`'s `SHELL_REFERENCE_COMPLETE_TO = 536` — a hand-maintained
+per-family ceiling — turned into a per-call assertion that needs no remembered
+number.
+
+Demonstrated firing at `pi/pi_max = 1e-307`; **silent** at `1e-100`, which is
+the control that matters, because `PATTERN.md` 0.3 says the worst label is
+*supposed* to be deep in the tail and a guard that refused that would refuse the
+right answer. Silent on every reference this repo builds (smallest kept
+`pi/pi_max` is `6.3e-7` at `n=14, q=2` mixed and `3.8e-13` at `n=10, q=5`
+mixed). Both halves pinned in `tests/test_notions.py`.
 
 ### [correctness] F36 — "the answer wall is later than the support-set wall" is false on the label-space reference; measured for `q=3` mixed — OPEN
 

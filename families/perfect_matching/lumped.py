@@ -85,6 +85,12 @@ REPROJECTION.  `<Pi, u> = 0` exactly; `u -= Pi.dot(u)` every step
 alongside the curve, because after projecting, `sum_C P[C] = 1` is an identity
 and the auditor's normalisation guard would be vacuous at depth -- the drift is
 what still carries information.
+
+    sum_C P[C] - 1   (after the projection)  ==  (sum_C Pi[C] - 1)(1 - <Pi,u>)
+
+verified to `3.3e-16`, audit C18/F32.  `assert_no_drift` is the guard that
+consumes the pre-projection number; before C18 `run` computed it and every
+caller discarded it, which reads as though the check existed.
 """
 
 from math import comb, factorial
@@ -458,6 +464,119 @@ def lumping_residuals(L, Pi, mult, n):
                 stationary=float(np.abs(Pi @ L - Pi).max()/Pi.max()),
                 balance=float(np.abs(F - F.T).max()/max(np.abs(F).max(),
                                                         1e-300)))
+
+
+#: Both drift forms are compared against this.  It is the same `1e-12` as
+#: `assert_lumping`'s and that is deliberate: the drift is not a new property,
+#: it is guards 3 and 4 read in a different norm (see `assert_no_drift`), so a
+#: different constant would be a second opinion about the same thing.
+DRIFT_TOL = 1e-12
+
+
+def drift_residuals(drift, curve, depths):
+    """ `(abs, rel)`: the two forms of the pre-projection drift, worst over
+    depth.  `curve[i] = max_C |u|` at `depths[i]`, which `pair_curve` already
+    has, so this costs nothing.
+
+    THEY ARE NOT INTERCHANGEABLE AND THE MANAGER'S BRIEF FOR C18 ASSUMED THEY
+    WERE -- my own report put the two facts in adjacent bullets and invited it.
+    Measured, `n = 8`, `q = 2`, same-sign:
+
+      abs = max_T |<Pi,u_T>|          amplified by `1/Pi[start]` relative to
+                                      `lumping_residuals['stationary']`, which
+                                      divides by `Pi.max()`.  DECAYS with the
+                                      deviation: `8.0e-1` at `T=1` on C3,
+                                      `8.5e-13` by `T=49`.  Meaningful only if
+                                      the depth set reaches shallow depth --
+                                      which is why it is taken as a max over
+                                      the depths run, not per depth.
+      rel = max_T |<Pi,u_T>|/max|u_T| flat on a GROSS corruption (C3: `8.6e-1`
+                                      at `T=1`, `3.6e-1` at `T=80`) and merely
+                                      slow-decaying on a small one (a factor
+                                      `60` over 120 depths where `abs` falls by
+                                      `5.7e11`), so it is the form that still
+                                      works for a route reading only deep
+                                      depths.  It gives up part of the
+                                      `1/Pi[start]` amplification in exchange.
+
+    So they are sensitive in complementary depth windows and both are returned.
+    `tests/test_drift_guard.py::test_neither_drift_form_can_replace_the_other`
+    pins one case of each direction -- an `eps` only `abs` sees, and a depth at
+    which only `rel` is still above tolerance -- with a clean control for both.
+    """
+    a = r = 0.0
+    for i, T in enumerate(depths):
+        d = abs(float(drift[T]))
+        a = max(a, d)
+        m = abs(float(curve[i]))
+        r = max(r, d/m if m > 0.0 else 0.0)
+    return a, r
+
+
+def assert_no_drift(drift, curve, depths, what='pair chain', tol=DRIFT_TOL):
+    """ The propagated-mass normalisation guard, taken where it is still alive.
+
+    WHAT THIS CAN FIRE ON, measured rather than asserted (`PATTERN.md` 0.8
+    rule 4; audit C18/F32/F33).  `n = 8`, `q = 2`, same-sign, worst over query
+    rows `h = 0..8` and `T = 1..80`, on `phase13.stage_teeth`'s own corruptions:
+
+      | case                                   |   abs   |   rel   |
+      | C0 clean (THE CONTROL)                 | 7.8e-16 | 6.3e-16 |
+      | C1 reference without `m(C)`            | 4.4e-01 | 2.8e-01 |
+      | C2 per-class density transition        | 8.5e-01 | 3.0e-01 |
+      | C3 `m(C)` dropped AND renormalised     | 8.0e-01 | 8.6e-01 |
+      | C4 one orbit dropped                   | 4.9e-01 | 1.9e-01 |
+
+    and a planted stationarity violation of size `eps` moved onto the start
+    class at `h = 8` (`Pi[start] = 3.04e-5`, `Pi.max() = 6.21e-1`), where the
+    point is the NORM and not the property:
+
+      | eps   | stationary | balance |  abs    |  rel    |
+      | 1e-6  |  4.9e-11   | 6.7e-11 | 1.0e-06 | 4.3e-07 |
+      | 1e-9  |  4.9e-14 * | 6.7e-14 *| 1.0e-09 | 4.4e-10 |     * PASSES 1e-12
+
+    WHAT IT CANNOT FIRE ON, by construction, so nobody reads its silence as
+    more than it is.  `<Pi, u_0> = 1 - sum_C Pi[C]` and
+    `<Pi, L^t u_0> = <Pi L^t, u_0>`, so this is identically zero whenever
+    `sum_C Pi[C] = 1` (guard 3) and `Pi L = Pi` (guard 4) hold EXACTLY.  It is
+    those two guards read dynamically and weighted by `1/Pi[start]`; it adds a
+    norm, not a property.  Taken AFTER the reprojection it adds neither --
+    there it is `(sum_C Pi[C] - 1)(1 - <Pi,u>)`, which is guard 3 rescaled.
+
+    THE FALSE-ALARM CONTROL, because a guard that fires on a correct route at
+    a size nobody has tried is the other way to lose.  Clean pair chain, worst
+    over every query-row weight, `T = 1..16`, at the sizes `anticon.py` runs:
+
+      | n  | drift_abs | drift_rel |
+      | 16 |  1.8e-15  |  1.7e-16  |
+      | 32 |  3.9e-15  |  1.6e-16  |
+      | 64 |  7.5e-15  |  1.5e-16  |
+
+    `drift_abs` grows about linearly (`~1.2e-16 * n`), `drift_rel` does not.
+    Extrapolated, `abs` reaches `1e-12` near `n ~ 8500` -- so the tolerance has
+    roughly a factor 8 of headroom at `n = 1024` and IS NOT VERIFIED above
+    `n = 64`.  If a route ever takes the pair chain past that, re-measure this
+    column before trusting the pass; `rel` is the form that does not care.
+
+    Verified range: `n = 8` for the corruption and planted tables, `q = 2`,
+    same-sign, `T <= 80`, plus `T <= 600` for the clean control at `n = 8`
+    (where `max|u|` reaches `5.9e-145` without a roundoff floor, so `rel` stays
+    at `~1e-16`; this gauge has no additive floor because nothing is subtracted
+    after the initial condition) and `n <= 64` for the table just above.
+    Nothing here is checked at another `q` or in the mixed sector.
+    """
+    a, r = drift_residuals(drift, curve, depths)
+    if max(a, r) > tol:
+        raise AssertionError(
+            f'{what}: the propagated mass leaves 1 before the reprojection -- '
+            f'max_T |<Pi,u>| = {a:.3e}, max_T |<Pi,u>|/max|u| = {r:.3e}, '
+            f'tolerance {tol:.1e}. `<Pi,u>` is identically zero when '
+            f'sum_C Pi[C] = 1 and Pi L = Pi, so one of those is false in the '
+            f'norm this readout actually uses -- which is 1/Pi[start] times '
+            f'sharper than the Pi.max()-relative residual `assert_lumping` '
+            f'checks. Do NOT take this sum after the reprojection: there it is '
+            f'(sum_C Pi[C] - 1)(1 - <Pi,u>) and cannot fail (audit C18/F32).')
+    return a, r
 
 
 # ------------------------------------------------------------------- the run

@@ -491,3 +491,39 @@ def test_additive_error_decays_with_depth(q):
         assert 0.0 <= got['additive_strong'] < prev
         assert got['additive_strong'] >= got['additive_weak']
         prev = got['additive_strong']
+
+
+# ------------------------------------------- the pinning guard, C18/F35
+def test_pinned_guard_fires_on_the_underflow_floor_and_not_on_a_deep_tail():
+    """ `assert_max_not_pinned_to_tolerance` on the branch where it is LIVE.
+
+    Before audit C18 this guard was called only on the `'traced'` branch, where
+    `assert_support_gap` refuses the whole band it fires on first -- 0 firings
+    in 20 000 constructed rows.  It is now called on the `'closed_form'` branch
+    against `UNDERFLOW_FLOOR`, a constant no mask shares, and both halves are
+    pinned here: it must fire on a max sitting on the double range and it must
+    NOT fire on a max merely deep in the tail, which `PATTERN.md` 0.3 says is
+    the expected place for it.
+    """
+    deep = np.array([[1.0, 1e-3, 1e-100]])
+    val, col, at, _ = NO.pair_functional(deep*np.array([[1, 1, 1e3]]), deep,
+                                        'closed_form')
+    assert int(col[0]) == 2 and at[0] == pytest.approx(1e-100)
+
+    floored = np.array([[1.0, 1e-3, 1e-307]])
+    with pytest.raises(AssertionError, match='pinned to a constant'):
+        NO.pair_functional(floored*np.array([[1, 1, 1e3]]), floored,
+                          'closed_form')
+
+
+def test_pinned_guard_is_silent_on_every_reference_this_repo_builds():
+    """ THE FALSE-ALARM CONTROL for the test above.  The new call is on the
+    branch every family uses, so it has to be shown silent there -- the
+    smallest kept `pi/pi_max` on these is `6.3e-7` to `3.8e-13`, and the guard
+    fires at `1e-306`. """
+    for n, q, sector in ((10, 2, 'mixed'), (8, 5, 'mixed'), (10, 2, 'same')):
+        H = K_.haar_kernel(n, q, sector)
+        rows = K_.valid_rows(n, sector)[:8]
+        Km = H[rows].copy()
+        Km[:, 0] *= 3.0                      # a deviation somewhere legitimate
+        NO.pair_functional(Km, H[rows], 'closed_form')

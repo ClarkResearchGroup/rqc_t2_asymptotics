@@ -72,7 +72,7 @@ def write(rows, stage):
     print(f'wrote {len(rows)} rows to {OUT} under stage {stage!r}')
 
 
-def pair_curve(n, q, h, depths, dp=None, reproject=True, **kw):
+def pair_curve(n, q, h, depths, dp=None, reproject=True, check=True, **kw):
     """ `(curve, drift, guards)` for one query-row weight, from the pair chain.
 
     `curve[i]` is `max_C |P[C]/Pi[C] - 1|` at `depths[i]` -- the weak relative
@@ -80,6 +80,12 @@ def pair_curve(n, q, h, depths, dp=None, reproject=True, **kw):
     The lumping gives the whole row for free, so this route never needs the
     diagonal collapse of `PATTERN.md` section 0.2 as a licence; it computes the
     pair max directly.
+
+    `check=True` runs `lumped.assert_no_drift` on the PRE-projection drift.  It
+    defaults on because before audit C18 this function RETURNED that number and
+    all four call sites unpacked it as `_` -- the guard was computed, correct,
+    documented, and had no effect on anything.  `check=False` is for
+    `stage_teeth`, which wants the residual rather than the exception.
     """
     drop = kw.pop('drop', None)
     L = LU.pair_layer_matrix(n, q, h, dp, drop=drop, **kw.pop('L_kw', {}))
@@ -88,8 +94,13 @@ def pair_curve(n, q, h, depths, dp=None, reproject=True, **kw):
     guards = LU.lumping_residuals(L, Pi, mult, n)
     start = int(np.where((js == h) & (ks == 0))[0][0])
     u, drift = LU.run(L, Pi, start, depths, reproject=reproject)
-    return ([float(np.abs(u[T]).max()) for T in depths],
-            [drift[T] for T in depths], guards)
+    curve = [float(np.abs(u[T]).max()) for T in depths]
+    guards['drift_abs'], guards['drift_rel'] = LU.drift_residuals(
+        drift, curve, depths)
+    if check:
+        LU.assert_no_drift(drift, curve, depths,
+                           what=f'pair chain (n={n}, h={h})')
+    return curve, [drift[T] for T in depths], guards
 
 
 # ---------------------------------------------------------------------- gate
@@ -195,6 +206,14 @@ def stage_teeth():
                                                            and the full gate
       C4  one orbit dropped from the class list         -> `sum_C m(C)`
 
+    Since audit C18 the table also carries `drift_abs` / `drift_rel`, the
+    PRE-projection propagated-mass sum.  It fires on ALL FOUR, C3 included, so
+    the old printed conclusion ("the two cheap guards pass on it") understated
+    the case: C3 is a three-guard case.  Taken AFTER the reprojection the same
+    sum is `(sum_C Pi[C] - 1)(1 - <Pi,u>)` and reads `1.0000000000000000` on
+    C3 at every depth -- one guard disarming another, which is why the
+    placement is named here and in `lumped.assert_no_drift`.
+
     C3 is the one that matters.  The auditor's Class-1 note says the
     normalisation guard does not cover a ratio route, because the
     multiplicities cancel between `P[C]` and `Pi[C]`; C3 is that case built
@@ -222,9 +241,9 @@ def stage_teeth():
     for name, kw in cases.items():
         curves, worst = [], {k: 0.0 for k in
                              ('cover', 'rowsum', 'pisum', 'stationary',
-                              'balance')}
+                              'balance', 'drift_abs', 'drift_rel')}
         for h in range(n + 1):
-            c, _, g = pair_curve(n, 2, h, depths, dp, **kw)
+            c, _, g = pair_curve(n, 2, h, depths, dp, check=False, **kw)
             curves.append(c)
             for k in worst:
                 worst[k] = max(worst[k], abs(g[k]))
@@ -247,7 +266,9 @@ def stage_teeth():
             print(f'{"":38s}{k:12s} {v:.3e}')
     print('\nread the C3 row twice: it is wrong by a plausible amount, it '
           'under-reports\nnowhere an upper bound could see, and the two cheap '
-          'guards pass on it.')
+          'REFERENCE guards pass on it -- what catches it is detailed balance '
+          'and\nthe PRE-projection drift. Post-projection the same sum is an '
+          'identity (C18).')
     write(rows, 'teeth')
 
 

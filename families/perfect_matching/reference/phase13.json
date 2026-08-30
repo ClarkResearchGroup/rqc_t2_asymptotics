@@ -695,7 +695,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.37,
+   "cost_seconds": 0.36,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase13.py",
    "n": 8,
@@ -28201,6 +28201,8 @@
    "guards": {
     "balance": 1.3112997536511076e-16,
     "cover": 0.0,
+    "drift_abs": 7.809378884109826e-16,
+    "drift_rel": 6.311551481696289e-16,
     "pisum": 1.1102230246251565e-16,
     "rowsum": 2.220446049250313e-16,
     "stationary": 3.3399082412500365e-16
@@ -28225,6 +28227,8 @@
    "guards": {
     "balance": 0.46153846153846156,
     "cover": 0.0,
+    "drift_abs": 0.44306335881045034,
+    "drift_rel": 0.38460792868264604,
     "pisum": 0.8492647058823529,
     "rowsum": 2.220446049250313e-16,
     "stationary": 0.5725714285714285
@@ -28232,7 +28236,9 @@
    "guards_fired": [
     "pisum",
     "stationary",
-    "balance"
+    "balance",
+    "drift_abs",
+    "drift_rel"
    ],
    "n": 8,
    "notion": "teeth_C1_pi_no_multiplicity",
@@ -28253,6 +28259,8 @@
    "guards": {
     "balance": 0.46153846153846156,
     "cover": 0.0,
+    "drift_abs": 0.849264705882353,
+    "drift_rel": 0.4206376406318814,
     "pisum": 1.1102230246251565e-16,
     "rowsum": 0.9176808979591837,
     "stationary": 0.9642857142857144
@@ -28260,7 +28268,9 @@
    "guards_fired": [
     "rowsum",
     "stationary",
-    "balance"
+    "balance",
+    "drift_abs",
+    "drift_rel"
    ],
    "n": 8,
    "notion": "teeth_C2_density_transition",
@@ -28281,13 +28291,17 @@
    "guards": {
     "balance": 0.4615384615384616,
     "cover": 0.0,
+    "drift_abs": 0.79997619047619,
+    "drift_rel": 1.4770072422237286,
     "pisum": 4.440892098500626e-16,
     "rowsum": 2.220446049250313e-16,
     "stationary": 0.5725714285714286
    },
    "guards_fired": [
     "stationary",
-    "balance"
+    "balance",
+    "drift_abs",
+    "drift_rel"
    ],
    "n": 8,
    "notion": "teeth_C3_pi_no_multiplicity_renormalised",
@@ -28308,6 +28322,8 @@
    "guards": {
     "balance": 1.3112997536511076e-16,
     "cover": 0.21875,
+    "drift_abs": 0.4927486867704281,
+    "drift_rel": 0.23593975289203356,
     "pisum": 0.6205009727626459,
     "rowsum": 0.7359428571428572,
     "stationary": 0.5016
@@ -28316,7 +28332,9 @@
     "cover",
     "rowsum",
     "pisum",
-    "stationary"
+    "stationary",
+    "drift_abs",
+    "drift_rel"
    ],
    "n": 8,
    "notion": "teeth_C4_dropped_orbit",

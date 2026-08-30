@@ -1161,3 +1161,108 @@ same as a missing assumption label, and for the same reason.
   site untouched — the answer wall vanished, because the row never mixes there.
   That is not a legal layer at odd `n`. Same trap as C5's non-reversible
   birth--death chain: *verify the object could have exhibited the effect.*
+
+## C18b — installing the three guards, and the correction I had to make to my own fix
+
+*2026-08-30, same interpreter. Written because the install found something the
+audit did not, which is the argument for the auditor doing the install.*
+
+### Two normalisations of one guard are two guards, not one guard done better
+
+The finding I filed said: the propagated-mass drift expires with depth
+(`8.0e-1` at `T=1`, under `1e-12` from `T=49`), so install the scale-free form
+`|<Pi,u>|/max|u|`, which is flat. The Manager repeated it back as the
+instruction. **Both of us were treating the choice as a normalisation detail,
+and it is not.** Building the synthetic witness refuted it in one run:
+
+| planted `eps` on the lightest state | `abs` | `rel` |
+|---|---|---|
+| `1e-6` | `1.0e-6` **fires** | `7.0e-13` **never fires** |
+| `1e-3`, read at `T=120` | `1.8e-15` **expired** | `1.2e-11` **still fires** |
+
+The reason is structural and generalises past this guard: **`abs` carries the
+`1/pi[start]` amplification that makes the drift sharper than the
+`pi.max()`-relative stationarity residual; dividing by `max|u|` gives most of
+that amplification back in exchange for depth-independence.** You cannot have
+both in one number, because the amplification *is* the initial deviation's size
+and the depth-independence is exactly the removal of it.
+
+> **When a guard's tolerance seems wrong, check whether the repair trades away
+> the sensitivity that justified the guard.** A normalisation that fixes a
+> guard's behaviour in one variable almost always costs it sensitivity in
+> another, and the cost is invisible if you only re-run the case that motivated
+> the change. Re-run the case that motivated the *guard*.
+
+Same shape as SH5's eighth (a fix that installs its own mirror), one level down:
+there the two failures were inverses, here the two *fixes* are. The resolution
+is the same — do not choose, compute both — and it cost two extra lines.
+
+### The install is where the audit gets checked
+
+I found this only because the Manager asked me to install rather than to file.
+Three things the filing missed and the install caught:
+
+- **the two forms are not interchangeable** (above);
+- **no false-alarm control existed.** My finding quoted the separation on
+  corrupted routes and never asked what the guard reads on a *correct* route at
+  the sizes the family actually runs. Measured: `drift_abs` grows like
+  `1.2e-16 n` (`1.8e-15 / 3.9e-15 / 7.5e-15` at `n = 16/32/64`), so the `1e-12`
+  tolerance has ~8x headroom at `n=1024` and is unverified past `n=64`. A guard
+  filed without that number is a guard filed without knowing when it starts
+  lying;
+- **the "flat in depth" claim was scoped wrong.** `rel` is flat on a *gross*
+  corruption (C3: `8.6e-1 -> 3.6e-1` over `T=1..80`) and merely slow-decaying on
+  a small one (a factor `60` over 120 depths, against `5.7e11` for `abs`). I had
+  measured only gross corruptions and written the general sentence.
+
+> **A finding is a hypothesis about what a fix would do. Installing it is the
+> experiment.** Where an audit can land its own fix cheaply, it should, because
+> the filing-only workflow never tests the recommendation.
+
+### Making a dead guard live: re-point it at a constant nothing else owns
+
+`assert_max_not_pinned_to_tolerance` could not fire because `assert_support_gap`
+refuses its whole band first. The repair that worked was neither "delete it" nor
+"call it earlier": it was to notice that the guard's *content* — a max attained
+where a constant rather than the physics decides it — is true of **more than one
+constant**, and that the branch where it was dead (`traced`, cut at
+`SUPPORT_TOL`) is not the branch where the content is unguarded.
+
+On the `closed_form` branch the mask is `H > 0` and there is no tolerance at all
+— which is why the original docstring said asserting there would refuse the
+right answer, and that is correct *for `SUPPORT_TOL`*. But that branch has its
+own constant, unnamed and unchecked: **the float64 underflow floor.** Past the
+size where a closed form's own small values underflow, `H > 0` deletes them, and
+the max is over a truncated set. That is `PATTERN.md` 0.6 item 2's third branch,
+and it is PM's `SHELL_REFERENCE_COMPLETE_TO = 536` — a remembered, hand-
+maintained, per-family ceiling — expressed as a per-call assertion instead.
+
+> **A guard that cannot fire is usually pointed at the wrong constant, not at
+> the wrong property.** List every constant that could decide the answer on the
+> path in question — including the ones nobody chose, like the double range —
+> and check which of them has no guard. The unowned constants are where the
+> silent failures are, precisely because nobody wrote them down to be reviewed.
+
+And the control is half the work: it fires at `pi/pi_max = 1e-307` and is
+**silent at `1e-100`**, which it must be, because §0.3 says the worst label is
+*supposed* to be deep in the tail. A guard for "pinned to a constant" that
+cannot tell that from "deep in the tail" would refuse every correct answer this
+project produces.
+
+### Routine, not exceptional: every guard landed this round carries its own witness
+
+The Manager's framing — *treating a check's silence as information without
+asking what the check could see* — is now implemented as a docstring convention
+rather than a habit. Each guard installed here carries, in the source:
+
+1. **WHAT THIS CAN FIRE ON**, as a measured table with the case names;
+2. **THE CONTROL** — the clean case, at the sizes the route actually runs;
+3. **WHAT IT CANNOT FIRE ON, by construction** — for the drift, the algebraic
+   statement that it is identically zero when guards 3 and 4 hold exactly, so
+   its silence is never read as an independent confirmation;
+4. **the verified range**, with what was *not* checked named explicitly.
+
+(3) is the one that is new and is the direct answer to the Manager's point. A
+guard that states its own blind spot cannot have its silence over-read, and it
+is the cheapest possible protection against the seven-instance class — because
+the next reader does not have to re-derive what the check could see.

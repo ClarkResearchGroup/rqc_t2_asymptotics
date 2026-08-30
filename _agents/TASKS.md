@@ -5147,3 +5147,151 @@ the Theorist's** (extrapolating on a rounded table; the mismatched windows).
 Worth stating against the obvious alternative — a project of agents that defer to
 each other's specialisms would have shipped all four errors, and every one of them
 was found by someone working outside the specialism that produced it.
+
+# C18b — the three guards are installed. One correction to my own fix — Adam Auditor, 2026-08-30
+
+Suite **209 passed / 4 skipped** (was 201/4; +8 new tests, none of the existing
+ones touched). PM `phase13 teeth` and `gate` both re-run clean.
+
+## C18-1 DONE — the drift guard is wired in, and my recommended FORM was half wrong
+
+Landed: `lumped.DRIFT_TOL / drift_residuals / assert_no_drift`, and
+`phase13.pair_curve(check=True)` by default. **All four discard sites go
+through `pair_curve`**, so one edit reaches `phase13.py:160,227,387` and
+`anticon.py:357` at once; `stage_teeth` passes `check=False` because it wants
+residuals rather than exceptions, and its table now carries
+`drift_abs`/`drift_rel`. Both fire on **all four** corruptions — C3 is now a
+three-guard case and the stage's printed conclusion says so.
+
+**THE CORRECTION, and I would rather it were read than the wiring.** I
+recommended the scale-free form `|<Pi,u>|/max|u|` *because* the absolute one
+expires, and the brief repeated that back. **They are not one guard with two
+normalisations.** `abs` carries the `1/Pi[start]` amplification that makes the
+drift sharper than the `Pi.max()`-relative stationarity residual; dividing by
+`max|u|` gives most of that back in exchange for depth-independence. Measured on
+a synthetic reversible chain:
+
+| planted `eps` on the lightest state | `abs` | `rel` |
+|---|---|---|
+| `1e-6` | `1.0e-6` **fires** | `7.0e-13` **never fires** |
+| `1e-3`, read at `T = 120` | `1.8e-15` **expired** | `1.2e-11` **still fires** |
+
+Each is the only one above tolerance in a regime the other misses, so **both**
+are computed, reported and asserted. Installing only the form I recommended
+would have shipped a guard that misses a small stationarity violation — the
+exact case that was the argument for having the guard at all.
+
+Two more things the install caught that the filing had not:
+
+- **No false-alarm control existed.** Clean pair chain, worst over every `h`,
+  `T = 1..16`: `drift_abs` = `1.8e-15 / 3.9e-15 / 7.5e-15` at `n = 16/32/64`,
+  growing like `~1.2e-16 n` and reaching `1e-12` near `n ~ 8500`. So ~8x
+  headroom at `n = 1024`, and **not verified above `n = 64`** — in the guard's
+  own docstring, since a guard that fires on a correct route at an untried size
+  is the other way to lose.
+- **"`rel` is flat in depth" was scoped wrong.** Flat on a *gross* corruption
+  (C3: `8.6e-1 -> 3.6e-1` over `T = 1..80`), slow-decaying on a small one (a
+  factor `60` over 120 depths against `5.7e11` for `abs`). I had measured only
+  gross corruptions and written the general sentence.
+
+The demonstration is `tests/test_drift_guard.py` — **synthetic**, importing no
+family, because the property is general and pinning it on PM's API is the
+accidental-coupling failure this suite has already had twice. One case of each
+direction, plus a clean control for both, plus a test that the post-projection
+form is dead (so it cannot be reinstalled by accident).
+
+## C18-6 DONE — the pinning guard now fires, by being re-pointed rather than moved
+
+`assert_max_not_pinned_to_tolerance`'s dead `SUPPORT_TOL` call on the
+`'traced'` branch is **removed** (replaced by a comment naming
+`assert_support_gap` as the live gate, so it does not read as a check), and the
+function is now called on the **`'closed_form'`** branch against a new constant
+it shares with nothing: `notions.UNDERFLOW_FLOOR = 1e-308`.
+
+**Why that branch, given the old docstring said asserting there would refuse the
+right answer** — that is true of `SUPPORT_TOL`, and `closed_form` has its own
+constant that nobody had written down: the **float64 underflow floor**. Past the
+size where a closed form's own small values underflow, `H > 0` deletes them and
+the max is taken over a truncated set. That is `PATTERN.md` 0.6 item 2's third
+branch, and it is PM's `SHELL_REFERENCE_COMPLETE_TO = 536` — a remembered,
+hand-maintained, per-family ceiling — expressed as a per-call assertion needing
+no remembered number.
+
+Fires at `pi/pi_max = 1e-307`; **silent at `1e-100`**, which is the control that
+matters (§0.3: the worst label is *supposed* to be deep in the tail, and a guard
+that cannot tell that from "sitting on the double range" would refuse every
+correct answer we produce). Silent on every reference this repo builds. Both
+halves pinned in `tests/test_notions.py`.
+
+**Generalisable:** a guard that cannot fire is usually pointed at the wrong
+*constant*, not at the wrong *property*. List every constant that could decide
+the answer on that path — including the ones nobody chose — and check which has
+no guard.
+
+## C18-4 STILL OPEN — star, and it is not a threshold problem
+
+Reported, not edited, per instruction: F37 in
+`families/graphs/star/auditor_suggestions.md`, and messaged to the star agent.
+**Stated plainly there and here: no tolerance change repairs this.**
+`gate_reduced.py:158` is `bad = bad/bad.sum()` and `:167` is
+`abs(bad.sum() - 1.0)`; the value is the round-off of a division for every
+finite non-zero input, at any tolerance. The repair is to record (a) the
+un-renormalised reference sum and (b) the **pre**-reprojection propagated-mass
+sum, and to rename the key so it says which object and which placement.
+
+## C18-2 / C18-3 STILL OPEN — Percy, and one number sent directly
+
+§0.6 item 3's `sum_C m(C) P[C] = 1` is in the **density** coordinate;
+`lumped.py` carries **mass** coordinates, where the clean route returns
+**13.57** at `n=8, h=4`. Sent to Percy with the coordinate it should be in. The
+§0.6 item 2 two-wall edit (F36/F38) is unchanged and still his.
+
+## GUARD DOCSTRING CONVENTION, adopted this round and worth making general
+
+Every guard landed here carries, in the source: (1) **what it can fire on**, as
+a measured table with case names; (2) **the control**, at the sizes the route
+runs; (3) **what it cannot fire on, by construction** — for the drift, the
+algebra showing it is identically zero when guards 3 and 4 hold exactly; and
+(4) the **verified range**, with what was not checked named. (3) is the direct
+answer to "treating a check's silence as information without asking what the
+check could see": a guard that states its own blind spot cannot have its silence
+over-read.
+
+## "CANNOT GO VACUOUSLY GREEN" WAS FALSE — the sign test is a coin flip on the floor
+Correcting my own entry two above. I promoted the sign-flip floor detector with
+"it cannot go vacuously green, because the sign is not something the computation
+is free to choose." Theo reproduced it independently on his weight chain and
+measured the truth: over q=2,3,5 x n=32..64 it catches **three of seven** real
+failures. Floor noise is a few ulps of an eigenvalue of size ~0.1 and lands
+positive about as often as negative. The worst passing row is **q=5 n=64:
+float64 `+8.3e-17` against a truth of `1.4e-35` — wrong by 5.9e18 relative, with
+the correct sign.**
+
+> **A fired sign test is proof. A passed sign test is not evidence. Detector,
+> never a gate — pair it with a magnitude floor.**
+
+My hedge ("catches the case, not every case") was a true sentence doing the work
+of a false one: it reads as a small caveat where the fact is near-blindness.
+**When a guard's hit rate is measurable, quote the rate, not an adjective.**
+Landed in both PM documents and in `theory/numerics.tex` §`sec:signfloor`.
+
+Worth keeping from Theo on why it is still worth having: it is the rare guard
+that is **not** an instance of "a check comparing two quantities through the same
+line certifies the line" — nothing is compared, the arithmetic is asked to
+contradict itself, so it needs no reference route, no tolerance and no ceiling.
+
+## THE HEADROOM RULE, CORROBORATED ON TWO CHAINS AND THEN ATTRIBUTED EXACTLY
+At q=2 n=64 the exact splitting is `1.0023e-14`; PM's shell chain reads
+`8.60e-15` (-14.2%) and Theo's weight chain `9.21e-15` (-8.1%). **Both
+sign-correct, both clearing the 5e-15 value floor, both wrong.** Two routes
+agreeing a point is *usable* while both being wrong about it is a much stronger
+form of the argument than one route disagreeing with exact arithmetic, which
+looks like that route's defect.
+
+Isolated: holding n=48,56 fixed and substituting only n=64 gives L/ln q =
+**1.2163 / 1.1246 / 1.0105** for ours / his / exact, against the full-precision
+1.0100. **The whole discrepancy is one input**, and the attribution is exact, not
+plausible — the fit's coefficient on that entry is 0.9345 and
+`0.9345*ln(1/0.858)/ln 2 = 0.206` is precisely the observed gap. The sensitivity
+model is linear in `y = -ln(split)`, so it is an identity rather than a rule of
+thumb.

@@ -27,6 +27,14 @@ caught it by asking **where** the max was attained and finding the answer pinned
 his tolerance rather than to anything physical. The rule he proposed off it is now
 project-wide, and I think it is the most valuable single output of the shift.*
 
+*Since that was written: **the star's gap has a closed form too**, where upstream
+records none — `1 - lambda_1 = (1-q^-2)/n + O(n^-2)`, five significant figures at
+four values of `q`, nothing fitted. That makes it **three of four graph families
+with an exact rate.** It also **overturned a guess I had relayed to you**: I passed
+along an amplitude ratio of `3^(3/2)`, and the true exponent is `2(1-q^-2)` — the
+`3/2` was an artefact of `q=2`, where every 3 is `(q+1)/(q-1)` and `q^2-1` at once.
+Corrected everywhere and retracted to Theo, who had it as a hint.*
+
 *Also: **two believed walls were not walls.** The star's was thought to be `n~20`;
 it is `n~512`, where `n=448` finishes in 24 seconds. Same error as
 `FIGURE_MAX_N=22` — a recorded stopping point read as a reach. Twice now.*

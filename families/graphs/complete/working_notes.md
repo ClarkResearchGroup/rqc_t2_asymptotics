@@ -339,3 +339,602 @@ eigensolve on it. **Killed at 600 s.** The prediction it printed covered
 within a day. The prediction was not wrong about what it modelled; it did not
 model the stage that blew the cap. Now `predict()` derives from every stage and
 the gauge sizes are bounded with the reason written at the constant.
+
+## 2026-08-30 — Iggy Implementer (complete) — Phase 1: exact curves to n=256, and 5/6 EXPLAINED
+
+`phase1.py`, **36.8 s** for everything below: all `n+1` rows, both sectors,
+`n = 4..64`, plus a single-row amplitude sweep to `n = 256`.
+
+**The optimisation that made it possible.** The lumped kernel has **at most 9
+nonzeros per row at every `n`** — the steps are `(0,0), (±2,0), (0,±2), (±1,±1)`
+in same-sign and `(0,0), (±1,0), (0,±1), (±1,∓1)` in mixed. A dense matvec at
+n=64 does `1089^2 = 1.2e6` multiplies to accomplish `9*1089 = 1.0e4` of work.
+Going to CSR is a measured **100x** and is the whole difference between reaching
+n=32 and reaching n=256. The dense prediction for the n<=64 sweep was 3409 s;
+the sparse run took 7.7 s.
+
+### 1.1 — depth to reach, both sectors (relative error, max over all n+1 rows)
+
+| n | same `T(1e-1/1e-2/1e-3)` | mixed `T(1e-1/1e-2/1e-3)` | same `T/n` at 1e-3 |
+|---|---|---|---|
+| 8 | 29.1 / 47.5 / 65.9 | 75.5 / 93.7 / 112.0 | 8.234 |
+| 16 | 69.5 / 100.1 / 131.4 | 279.7 / 311.1 / 342.4 | 8.214 |
+| 32 | 151.2 / 211.1 / 272.6 | 1128.0 / 1189.7 / 1251.4 | 8.517 |
+| 48 | 240.6 / 330.7 / 422.8 | 2561.4 / 2653.7 / 2746.1 | 8.808 |
+| 64 | 334.9 / 455.1 / 577.8 | 4581.8 / 4704.8 / 4827.9 | 9.028 |
+
+**The two sectors scale differently, and it is not a constant.** Same-sign is
+`Theta(n log n)` layers; **mixed is `Theta(n^2)`**. Mechanism: the mixed
+dominant row is `h = n-1`, whose own reference mass is `~3/4^n`, so its initial
+relative deviation is `~4^n/3` and `ln A ~ n ln 4`, against a gap `~1.2/n`. So
+`T ~ (n ln 4/1.2) n = 1.16 n^2` — predicted 4776 at n=64 against **4828**
+measured. The mixed sector is not the same curve with a worse constant.
+
+### 2.1 — the argmax table, with tie counts. Every tie count is 1
+
+**Same-sign.** `argmax h = n` (all-ones) at n=4 and n=6; **`argmax h = 0`
+(all-zeros) for every `n = 8, 12, 16, 20, 24, 32, 40, 48, 64`**, tie count 1
+throughout. So for `n >= 8` the relative-error curve and the anticoncentration
+curve are the **same curve** (they agree to the last digit in the table above).
+
+`PATTERN.md` section B records the crossover as "the all-zeros collision label
+takes over only for `n >= 7`". Measured here: **`n >= 8`, with `n = 6` a
+definite exception** (all-ones wins there). Upstream verified the handover to
+`N <= 24`; this is `n = 8..64` and it is the same answer.
+
+**Mixed.** `argmax h = n-1` at every `n >= 4`, tie count 1. Never all-zeros,
+never all-ones (the all-ones row contributes exactly 0 — see below).
+
+**The ADDITIVE argmax is a different label, and it separates at n=20.**
+`PATTERN.md` section C 2.1–2.2 says the additive argmax is empirically a
+different label and that reusing the relative claim is "the single most likely
+error in reusing this playbook". Measured, mixed sector, at the depth where
+`eps_r = 1e-2`:
+
+| n | 8 | 12 | 16 | 20 | 24 | 32 | 40 | 48 | 64 |
+|---|---|---|---|---|---|---|---|---|---|
+| relative argmax `h` | 7 | 11 | 15 | 19 | 23 | 31 | 39 | 47 | 63 |
+| additive argmax `h` | 7 | 11 | 15 | **6** | **7** | **9** | **11** | **13** | **17** |
+
+The additive argmax is **`h = n/4 + 1` exactly** for `n = 20..64` (6, 7, 9, 11,
+13, 17). In the same-sign sector the two agree (both `h = 0` for `n >= 8`).
+**So `graphs/complete` is a family where the two claims coincide in one sector
+and diverge in the other**, which is the cleanest possible demonstration that
+they are different claims. Tie count 1 in every cell.
+
+### The two standing guards, demonstrated rather than asserted
+
+**Reprojection (0.6 item 6).** Same curve with the reprojection removed:
+
+| n | sector | floor with | floor without | tail flatness with | without |
+|---|---|---|---|---|---|
+| 8 | same | 1.188e-17 | 6.311e-17 | 2.32 | 0.95 |
+| 16 | same | **5.557e-20** | **1.054e-15** | **1.38** | **0.00** |
+
+`19000x` at n=16 — and the second pair of columns is the finding: the
+un-reprojected tail flatness is **0.00**, a perfectly clean constant, where the
+correct route's is 1.38, i.e. noise. *A too-clean plateau is a symptom.* This is
+`PATTERN.md`'s claim reproduced as a measurement on this family.
+
+**The mixed all-ones row (0.6 item 5).** Included, not excluded, and asserted to
+contribute exactly zero: `max eps_r = 0.0e+00` and `max TVD = 0.0e+00` over
+T=1..20 at n=6, 8, 12, 16. Bit-exact, because its Haar reference is `delta_b`.
+
+### Floor and plateau, the amplitude, and a structural caveat about the elbow
+
+`eps_r(T)/lambda_1^T` on the same-sign `h = 0` row (the dominant label for
+`n >= 8`), in **two** windows:
+
+| n | `lambda_1` | `A` | `A/n` | plateau spread, deep `[1e-9,1e-6]` | shallow `[1e-4,1e-1]` | handover depth |
+|---|---|---|---|---|---|---|
+| 8 | 0.882437615 | 3.7845 | 0.4731 | 3.1e-10 | 5.5e-04 | 89 |
+| 16 | 0.929558369 | 14.6818 | 0.9176 | 6.8e-05 | 8.5e-02 | 287 |
+| 32 | 0.963386875 | 25.9782 | 0.8118 | 2.4e-06 | 8.1e-02 | 659 |
+| 64 | 0.981457397 | 49.6950 | 0.7765 | 9.6e-07 | 6.0e-02 | 1396 |
+| 128 | 0.990675280 | 97.5898 | 0.7624 | 6.8e-07 | 5.4e-02 | 2869 |
+| 256 | 0.995324885 | 193.5432 | 0.7560 | 5.8e-07 | 5.2e-02 | 5816 |
+
+**The amplitude is linear:** `A/n -> 0.75`, and `n(A/n - 3/4)` runs 1.695, 1.624,
+1.590, 1.559, **1.544** at n=64..256 — converging to `3/2`. So
+
+> **`A(n) = (3/4)(n + 2) + O(1/n)`**, `[F]` fitted, verified `n = 32..256`,
+> `q = 2`, same-sign, `h = 0`. At n=256: predicted 193.500 vs measured 193.543.
+
+**The caveat is the two windows.** The shallow band is exactly the `eps` band
+`PATTERN.md` 0.7 says to run the self-check in and exactly the band the
+deliverable is quoted in — and there the plateau spread is **5–8%, not 1e-6**.
+The handover depth `ln(R/eta)/ln(lambda_1/lambda_2)` (at `R/eta = 1e4`) is
+**~2.2x the depth to reach `1e-3`, at every `n` from 32 to 256**. So:
+
+> **For `graphs/complete`, the deliverable's own `eps` band sits INSIDE the
+> elbow, by a factor of ~2.2 in depth, at every `n`.** The single-exponential
+> form is a lower bound there (quadratic readout, 0.4's sign rule) and it is
+> low by ~5%. Fitting `A` in the deliverable band would have returned a
+> contaminated amplitude and a plateau test that *fails* — which is the honest
+> outcome, and it is why both windows are reported.
+
+### **5/6 IS NOT A FIT. It is `1/lim n(1-lambda_1)`, and that limit is 6/5**
+
+The dominant mode lives in the **trivial `S_n`-isotypic**, so `lambda_1` of the
+same-sign parity block comes off the `n+1`-state **Hamming-weight chain** as a
+symmetric **tridiagonal** solve. Checked against the full spectrum (the `h=n/2`
+chain) at `n = 6, 12, 24, 48, 64, 80`: agreement `<= 2.7e-15`. Cost `O(n^2)`, so:
+
+| n | 64 | 128 | 256 | 512 | 1024 | 2048 | 4096 | 8192 |
+|---|---|---|---|---|---|---|---|---|
+| `n(1-lambda_1)` | 1.18672658 | 1.19356416 | 1.19682941 | 1.19842621 | 1.19921594 | 1.19960867 | 1.19980451 | **1.19990230** |
+| `n[n(1-lam_1) - 6/5]` | -0.8495 | -0.8238 | -0.8117 | -0.8058 | -0.8029 | -0.8014 | -0.8007 | **-0.80036** |
+
+> **`n(1 - lambda_1) = 6/5 - (4/5)/n + O(n^-2)`**, verified `q = 2`,
+> `n = 32..8192`. Equivalently `1 - lambda_1 = 18/(5(3n+2)) + O(n^-3)`.
+
+Now put it with the amplitude. One layer is one gate, so gates-per-site is `T/n`:
+
+```
+eps_r(T) = A(n) lambda_1^T        =>        T/n = [ln A(n) + ln(1/eps)] / [n(1-lambda_1)]
+A(n) ~ (3/4) n   =>   d(T/n)/d ln n  ->  1 / (6/5)  =  5/6
+```
+
+**So upstream's conjectured `s_inf = 5/6` is exactly `1/lim n(1-lambda_1)`, and
+it needs the amplitude to be LINEAR in `n` — which it is, measured, `A ~ 3n/4`.**
+Both halves are now measured independently of any slope fit: the gap to n=8192
+and the amplitude to n=256. Upstream's `0.834 +- 0.002` was an extrapolation of
+a fitted slope; this is the same number from the spectrum.
+
+**And the plateau warning is confirmed and sharpened.** Measured local slope
+`d(T/n)/d ln n` on the same-sign 1e-3 curve:
+
+| n range | 8→12 | 12→16 | 16→20 | 20→24 | 24→32 | 32→40 | 40→48 | 48→64 |
+|---|---|---|---|---|---|---|---|---|
+| local slope | +0.081 | **-0.185** | +0.198 | +0.456 | +0.612 | +0.699 | +0.738 | **+0.766** |
+
+**Over `n <= 20` the slope is ~0 and at one point NEGATIVE.** It reaches 0.766 by
+n=64 and is heading for 5/6 = 0.8333. The Archivist's warning ("the published
+`N <= 20` window is a plateau, not the asymptotics") is confirmed, and in a
+stronger form than it was stated: upstream quotes 0.2–0.4 over `N <= 20` where
+this notion gives ~0. *The difference is probably the notion/`eps` — mine is the
+relative error to `1e-3`, and the two should not be compared without saying so.*
+**Nothing here may be fitted on `n <= 20`.**
+
+## 2026-08-30 — Iggy Implementer (complete) — Phase 2.5/2.6/2.7/2.9: the composed formula
+
+`amplitude.py`, **0.5 s**.
+
+### 2.5 — the amplitude argmax and the curve argmax COINCIDE here
+
+The dominant mode is in the trivial `S_n`-isotypic, so `u_1` is a function of
+Hamming weight and the whole label-space eigenvector is the `n+1`-vector
+`v(h) = phi_1(h)/sqrt(Pi[h])` off the tridiagonal weight chain. Then
+`c_1(b) = v(|b|)^2` and `A_b = |v(|b|)| max_h |v(h)|`, so both argmaxes are
+`argmax_h |v(h)|`.
+
+**Measured: `argmax_h |v(h)| = 0` (all-zeros), tie count 1, at every
+`n = 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256`.** And `max_h |v| = |v(0)|`,
+so `A = c_1(0) = v(0)^2` exactly.
+
+The *curve* argmax (measured exhaustively in `phase1.py`) is also `h = 0` for
+`n = 8..64`. **So for `graphs/complete` same-sign the two claims agree — but
+they are still two claims with two verified ranges**: amplitude `n = 8..256`,
+curve `n = 8..64`, both with `n = 4, 6` as exceptions.
+
+### 2.7 — the eigenvector amplitude against the exact curve, in layers
+
+| n | `A` from eigenvector | `A` from exact curve | ratio | residual |
+|---|---|---|---|---|
+| 16 | 14.681598 | 14.681832 | 0.999984 | +0.0002 layers |
+| 64 | 49.694976 | 49.694983 | 0.99999986 | +0.0000 layers |
+| 256 | 193.543202 | 193.543218 | 0.99999992 | +0.0000 layers |
+
+Exact, as it must be — this is a consistency check on the expansion, not a fit.
+**The fitted form `3(n+2)/4` residual, in layers:**
+
+| n | 8 | 12 | 16 | 24 | 32 | 48 | 64 | 96 | 128 | 192 | 256 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| layers | **-5.47** | -0.59 | +1.15 | +0.77 | +0.50 | +0.29 | +0.21 | +0.134 | +0.098 | +0.064 | **+0.048** |
+
+**Shrinking in `n`, like `12.5/n` layers** (`0.048*256 = 12.2`,
+`0.098*128 = 12.6`, `0.21*64 = 13.4`). `PATTERN.md` 2.3's criterion: a residual
+flat or shrinking in `n` is a constant you can fit; this one is shrinking, so it
+is not hiding a structural defect. `n = 8` at `-5.47` layers is the small-`n`
+anarchy, and it is the same `n` at which the argmax changes identity.
+
+### 2.6 + 2.9 — the fully semi-empirical formula
+
+```
+eps_r(T)  =  A(n) lambda_1(n)^T        [same-sign, all-zeros label]
+A(n)      =  (3/4)(n + 2)                                        [F] n = 32..256
+lambda_1  =  1 - 6/(5n) + 4/(5n^2)                               [F] n = 32..8192
+```
+
+Depth to reach `eps`, formula minus exact, **in layers**:
+
+| n | `lam_semi/lam_exact - 1` | residual at `1e-3` | of which the eigenvalue fit | residual at `1e-8` |
+|---|---|---|---|---|
+| 16 | -1.54e-03 | -3.914 | -2.694 | -7.103 |
+| 32 | -1.10e-04 | -1.329 | -0.797 | -2.200 |
+| 64 | -1.23e-05 | -0.629 | -0.380 | -0.994 |
+| 128 | -1.47e-06 | -0.354 | -0.192 | -0.482 |
+| 256 | **-1.79e-07** | **-0.264** | -0.099 | **-0.241** |
+
+Two things to read off, and the second is the one to carry:
+
+1. **The residual shrinks in `n` at both targets** — `-3.9 -> -0.26` layers over
+   `n = 16..256` at `1e-3`. Against a depth-to-reach of ~2600 layers at n=256
+   that is `0.01%`. The eigenvalue fit contributes `-0.099` of the `-0.264`;
+   the rest is the amplitude fit plus the elbow.
+2. **The sign is negative at every `n`, and that is not noise.** The truncation
+   is a lower bound on `eps_r` (quadratic readout, `PATTERN.md` 0.4), so the
+   formula reaches any target *sooner* than the truth and therefore
+   **under-reports the depth required**. That is the direction that certifies a
+   design which has not been certified. It is small and shrinking here, but it
+   must be quoted with the formula rather than as an error bar.
+
+**Two targets are reported on purpose.** `1e-3` is the deliverable's band and it
+sits inside the elbow for this family; `1e-8` is above the handover depth, where
+the residual is what the two fits are actually worth. Quoting only the first
+blames the fits for the elbow; quoting only the second quotes an accuracy nobody
+can use.
+
+**Box:** `q = 2`; same-sign sector; all-zeros label; `n = 32..256` for the
+amplitude, `n = 32..8192` for the eigenvalue; `eps` in `[1e-8, 1e-3]`. Nothing
+outside the box is validated. `n <= 20` is inside the pre-asymptotic plateau and
+nothing was fitted there.
+
+## 2026-08-30 — Iggy Implementer (complete) — PATTERN.md §0.7's three readings, run in full
+
+`readouts.py`, **0.5 s**, same-sign sector, all-zeros row (the measured argmax
+for `n >= 8`, so one row legitimately serves both readouts). `eps_r = max_a
+|R_b(a)/pi_b(a) - 1|`; `eps_a = 2 TVD_b = sum_O |P[O] - Pi[O]|`, which is §C's
+definition (`TVD = sum (R-pi)^+`, `eps_a = 2 max_b TVD`).
+
+§0.7 says of reading 3: *"Nobody has run this yet; it is the cheapest
+outstanding check in this section."* All three are run here.
+
+### Reading 1 — PASSES exactly. One power, not two
+
+Fitting `ln eps_r` and `ln eps_a` against `T` separately over
+`eps_r in [1e-10, 1e-8]`, both come out at `ln lambda_1` to **six decimals** at
+every `n = 8..128`. E.g. n=64: `ln lam_1 = -0.018717`, relative slope
+`-0.018717`, additive slope `-0.018717`.
+
+### Reading 2 — the RATIO IS FLAT, and its value is exactly HALF the prediction
+
+`eps_r/eps_a` over the deep window, and its spread:
+
+| n | 16 | 32 | 64 | 96 | 128 |
+|---|---|---|---|---|---|
+| `eps_r/eps_a` | 5.0483 | 6.5193 | 8.9287 | 10.8305 | 12.4476 |
+| spread in `T` | 4.1e-06 | 3.6e-08 | 1.1e-08 | 8.3e-09 | **7.2e-09** |
+| `sqrt(2 pi A)` | 9.6045 | 12.7760 | 17.6704 | 21.5078 | 24.7624 |
+| ratio to prediction | 0.5256 | 0.5103 | 0.5053 | 0.5036 | **0.5027** |
+
+**Flat in `T` to `7e-9` — so the form is right — and off by a clean factor of
+exactly 2, converging to `1/2` like `O(1/n)`.**
+
+§0.7's own rule applies and I followed it: *"If a slope comes out a clean
+multiple of a prediction, check the prediction before touching the convention."*
+My convention is not free-floating — it is §C's, written out above. So the
+prediction is what is wrong, and §0.7's `Err` denotes **TVD**, not
+`eps_a = 2 max_b TVD`. See the repaired diagnostic below, which settles it
+independently.
+
+### Reading 3 — FAILS, and it is structurally unavailable to this whole row of the grid
+
+`dT/d ln n` on the two readouts, predicted to stand in the ratio exactly 2:
+
+| n window | at `eps=1e-3` | at `eps=1e-6` |
+|---|---|---|
+| 8→12 | 1.338 | 1.190 |
+| 16→24 | 1.239 | 1.132 |
+| 32→48 | 1.273 | 1.153 |
+| 64→96 | 1.300 | 1.172 |
+| 96→128 | **1.313** | **1.180** |
+
+Not 2, and drifting **up** slowly with `n` rather than converging. **The reason
+is in §0.7 itself, two paragraphs earlier.** With `T(eps) = [C + ln(1/eps)]/g`,
+`g = -ln lambda_1`, `C_rel = ln A` and `C_add = (1/2)ln A + const`,
+
+```
+dT/d ln n  =  (dC/d ln n)/g  +  (C + ln(1/eps)) * d(1/g)/d ln n
+```
+
+and the predicted ratio of 2 comes from the **first term alone**. It needs the
+second to vanish, i.e. `lambda_*` to have stopped moving with `n`. **For every
+`graphs/*` family one layer is one gate, so `g ~ 1.2/n` and
+`d(1/g)/d ln n ~ n/1.2` — the second term never stops dominating.** Predicted
+ratio from the two-term expression at n=128, `eps=1e-3`: `1.388` against
+`1.313` measured; at `eps=1e-6`: `1.211` against `1.180`.
+
+§0.7 says reading 3 "holds only insofar as `lambda_*` has stopped moving with
+`n`, so at finite `n` it is a convergence diagnostic rather than an identity."
+**On a one-gate-per-layer family that condition is never met at any `n`** — the
+gap goes to zero like `1/n` for ever. So this is not "not converged yet"; it is
+a check that is unavailable to `graphs/path`, `graphs/cycle`, `graphs/star` and
+`graphs/complete` **by construction**, and reporting a drifting ratio from it
+would look like a normalisation bug.
+
+### The repaired diagnostic — and it settles the factor of 2
+
+The `g` in the denominator is **common to both readouts**, so take the
+difference rather than the ratio:
+
+```
+(T_rel(eps) - T_add(eps)) * (-ln lambda_1)  =  ln (eps_r/Err)     exactly
+```
+
+for every `eps` and every `n`, with **no requirement on `lambda_*`**. Measured:
+
+| n | measured | vs `ln sqrt(2 pi A)` | vs `ln[sqrt(2 pi A)/2]` |
+|---|---|---|---|
+| 16 | 1.6191 | -0.6431 | +0.0500 |
+| 32 | 1.8748 | -0.6728 | +0.0204 |
+| 64 | 2.1893 | -0.6826 | +0.0105 |
+| 128 | 2.5215 | **-0.6878** | **+0.0053** |
+
+And it is **independent of `eps` across three decades**: at n=128 the measured
+value is 2.522093, 2.521526, 2.521525 at `eps = 1e-3, 1e-6, 1e-9`.
+
+`ln 2 = 0.693`. The residual against §0.7's form is `-ln 2` and converging;
+against the halved form it is `+0.0053` and **halving with each doubling of
+`n`**, i.e. `O(1/n) -> 0`. Settled.
+
+> **`eps_r / eps_a = sqrt(2 pi A) / 2`**, where `eps_a = 2 max_b TVD_b`.
+> Equivalently `eps_r/TVD = sqrt(2 pi A)`, i.e. §0.7's `Err` is **TVD**, not
+> `eps_a`. Verified `q = 2`, same-sign, all-zeros label, `n = 16..128`,
+> `eps in [1e-9, 1e-3]`, residual `O(1/n)`.
+
+**Two proposals for `PATTERN.md`, neither of which I can make** (§0.7 is not
+mine): reconcile `Err` in §0.7 with `eps_a` in §C, which differ by exactly 2;
+and add the difference form above as the diagnostic to use when `lambda_*` moves
+with `n`, naming the one-gate-per-layer families as the case where reading 3 has
+no valid instance.
+
+### §C Phase 1b — the `chi^2` bridge holds, with the slack recorded
+
+`max over T of eps_a(T)/sqrt(chi2_diag(2T))`, which must be `<= 1`:
+
+| n | 8 | 16 | 32 | 64 | 96 | 128 |
+|---|---|---|---|---|---|---|
+| worst ratio | 0.7987 | 0.7590 | 0.7819 | 0.7899 | 0.7925 | **0.7939** |
+
+Holds at every depth and every `n`, with **~21% slack, flat in `n`**. The
+diagonal ratio needs no special handling here: `b`'s own orbit `(h,0)` has
+multiplicity `C(h,h)C(n-h,0) = 1`, so its class mass *is* the per-label
+probability. Recorded with its scope: this catches a transposed applier and
+nothing else — it provably cannot catch a dropped multiplicity (under-report
+satisfies an upper bound) and is blind to a wrong reference on both sides.
+`gate.py` runs the positive guards for those.
+
+### The convention the §0.7 defect report stands on, gated
+
+Because that report asserts a factor-of-two defect in a living document, the
+convention it argues from must be the project's and not mine. `readouts.py`
+stage `definition_gate` compares my mass-carrying `eps_a = sum_O |P[O] - Pi[O]|`
+and `eps_r = max_O |P[O]/Pi[O] - 1|` against `shared.notions.row_functionals`
+computed on the **dense `2^n` route** (`tvd = sum (K-H)^+`, `eps_a = 2 max_b
+tvd`), all-zeros query row, `n = 6, 8`, both sectors, `T = 1..6`:
+
+| n | sector | additive | relative |
+|---|---|---|---|
+| 6 | same | 3.4e-15 | 4.4e-15 |
+| 6 | mixed | 4.4e-16 | 2.7e-15 |
+| 8 | same | 3.9e-15 | 7.5e-15 |
+| 8 | mixed | 1.2e-15 | 2.0e-15 |
+
+So the factor of 2 is not in my readout.
+
+## 2026-08-30 — Iggy Implementer (complete) — SP2-a/SP2-b/SP2-j, and the priority question first
+
+### The question that touched a published result: n=4096/8192 against the n=2404 wall
+
+**Answer: independent routes. The headline stands.** `n(1-lambda_1) = 6/5 -
+(4/5)/n` is quoted at n=4096 and n=8192 and the masking bug's answer wall is at
+n=2404, so this had to be settled before anything was touched.
+
+The mask lives in `phase1.row_curve` and `readouts.curves` — the depth
+propagation. The eigenvalue comes from `spectral.stage_gap_scaling` ->
+`spectral.weight_chain_gap`, whose whole call graph is
+
+    chains.orbit_transition -> chains._orbit_triples -> shared.kernels.gate_weights
+    chains.orbit_states
+    spectral.symmetrised            (S_ij = sqrt(W_ij W_ji))
+    scipy.linalg.eigvalsh_tridiagonal
+
+`_orbit_triples` builds the kernel from `gate_weights(q)` and integer pair
+counts. `symmetrised` builds the gauge **from the kernel, not from `pi`**. So no
+reference measure is ever formed and there is no support test to get wrong.
+
+*Evidence rather than reading.* Monkeypatched `log_reference_masses`,
+`reference_masses`, `structural_support`, `max_log_ratio`, `relative_error_row`,
+`tvd`, `propagate`, `log_multiplicities`, `initial_masses` to raise on call, then
+ran `weight_chain_gap` at n=256, 4096, 8192. **Zero tripwires fired**, all three
+completed, values reproduce `reference/spectral.json` bit-for-bit.
+
+Route independence is necessary and not sufficient, so the number itself was
+checked three more ways:
+
+1. **A posteriori certificate.** For real symmetric `S` the nearest eigenvalue to
+   `rho = u'Su` is within `||Su - rho u||`. Measured `5.65e-16 / 3.79e-16 /
+   4.34e-16` at n=256/4096/8192 — so `n(1-lambda_1)` at n=8192 is pinned to
+   `3.6e-12`. Block row-stochasticity `2.22e-16` at all three.
+2. **Cross-gauge, cross-solver.** ARPACK on the *unsymmetrised* sparse stochastic
+   block agrees: `1.11e-16` (n=32), `2.65e-14` (256), `3.48e-13` (4096),
+   `1.58e-12` (8192) — the last being ARPACK's own `tol=0` convergence, not
+   production's error. This is the axis `PATTERN.md` 0.6 item 4 warns about, and
+   this family's symmetrisation is the safe form of it.
+3. **The Richardson series is smooth through the largest n.** With
+   `n(1-lambda_1) = 6/5 - (4/5)/n + c/n^2`, the fitted `c` runs
+
+   | n | 32 | 64 | 128 | 256 | 512 | 1024 | 2048 | 4096 | 8192 |
+   |---|---|---|---|---|---|---|---|---|---|
+   | c | -3.4611 | -3.1679 | -3.0448 | -2.9877 | -2.9602 | -2.9467 | -2.9400 | -2.9367 | -2.9356 |
+
+   monotone, geometric, `-> ~-2.935`. A corrupted large-n value would not sit on
+   it. The residual against the two-term form at n=8192 is `-4.374e-8`, which is
+   **1.2e4 times the certified error** — so it is real structure, and the quoted
+   form should be read as two terms of a series with a live `-2.94/n^2` under it,
+   not as a fit with an unexplained residual.
+
+**Recorded for whoever maintains `spectral.py`:** the safety is *structural*, not
+a matter of where the sweep stops. Switch `symmetrised` to the literal
+`D^{1/2} K D^{-1/2}` form and it evaporates, without anything in the code saying
+so. That is now in the route note in `ensemble.py`.
+
+### A RETRACTION: my own "the naive fix is worse" was comparing two different things
+
+My last line before being killed was: *"the naive repair (exact-zero mask) has an
+**earlier** wall than the bug — n=538, not 2404 — so it has to be the log
+support."* **That is withdrawn.** It compared the exact-zero mask's *support-set*
+wall against the absolute mask's *answer* wall.
+
+A mask has **two** walls and they are not the same number:
+
+- **support-set wall** — first n at which it discards *any* structurally
+  supported state. A defect in the object.
+- **ANSWER wall** — first n at which it discards the **argmax**. A defect in the
+  number. *Only this one changes an answer.*
+
+Bisected, q=2, h=0, T=1, same / mixed:
+
+| mask | support-set wall | ANSWER wall |
+|---|---|---|
+| `Pi > 1e-12*Pi.max()` | 24 / 25 | **105 / 105** |
+| `Pi > 1e-300` | 504 / 504 | **2404 / 2402** |
+| `Pi > 0` (exact zero) | 544 / 543 | **2593 / 2591** |
+| `isfinite(log Pi)` | none | none |
+
+So on the axis that changes a number the exact-zero mask is **better** than the
+absolute mask it would replace, by 189 in n, not worse by a factor of four. Both
+of my numbers were true and the comparison was still wrong; it survived a review
+because each half checked out on its own.
+
+**The general form, which is the transferable part and is the speed auditor's,
+not mine:** *a dynamic-range wall is only a wall if the argmax is on the wrong
+side of it, and which side is a measurement.* `perfect_matching`'s shell chain
+loses 60% of its classes to silent underflow from n=538 and its answer survives,
+because its argmax sits at the one class that does not underflow. On this family
+the argmax is the home class `(0,0)`, whose reference mass is `~10^(-0.125n)` —
+the **smallest in the row** — so here every mask on the linear `Pi` eventually
+removes exactly the state carrying the answer.
+
+### So what is the case for the log route?
+
+Not reach. Between n=2471 and n=2593 it reaches *less* far than an exact-zero
+mask would. The case is:
+
+- it has **no support wall of either kind**, so the object is never wrong;
+- its remaining wall is on a **different resource** — the representability of the
+  *answer*, `eps_r ~ 10^(0.125n)`, bisected at **n=2471 (same) / 2470 (mixed)**;
+- and there it **raises `DynamicRangeExceeded` naming the resource**, where every
+  linear mask returns a plausible number. Measured symptom of the old code:
+  n=2400 -> `3.208e+299` (correct), n=2500 -> `1.000e+00` against `10^312`,
+  n=3000 -> `1.000e+00` against `10^374`.
+
+**A guard that raises beats one that silently returns 1.0.** That is the whole
+argument, and it does not need the reach claim I had built it on.
+
+### The fix, and the regression check on it
+
+`chains.structural_support` (`isfinite(log Pi)`), `chains.max_log_ratio` (ratio by
+log subtraction, and with `detail=True` it returns the argmax and
+`log(Pi[argmax]/Pi_max)` — `PATTERN.md` 0.6 item 6's coordinate), and
+`chains.relative_error_row(w, log_pi, sup, n)` which raises above
+`LOG_RANGE_NATS = 709.78`. Signature **changed**, not defaulted, so no caller
+keeps the old behaviour by not being updated. `detailed_balance_residual`'s
+`Pi > 0` moved to the same convention — inert at the n it runs at, fixed because
+two support conventions in one module is how the gate came to validate a mask
+production did not use.
+
+**No published number moved.** Re-ran phase1 (n=4..64 sweep + n<=256 single row),
+readouts, spectral, amplitude and diffed every field of the reference JSONs:
+
+| file | worst relative change |
+|---|---|
+| `phase0.json` | 0 |
+| `spectral.json` | 0 |
+| `reduced_gate.json` | 0 |
+| `amplitude.json` | 1.4e-5 (a residual sitting at 3.07e-10 layers) |
+| `phase1.json` | 1.0e-5 (a plateau spread sitting at 3.06e-10) |
+| `readouts.json` | 4.4e-16 -> 0.0 (a machine-zero becoming exact) |
+
+Direct `eps_r` comparison, old mask against new route, h=0 same-sign, T=1:
+
+| n | 8 | 16 | 32 | 64 | 128 | 256 |
+|---|---|---|---|---|---|---|
+| relative diff | 9.1e-16 | 9.1e-16 | 1.9e-15 | 1.9e-15 | 3.7e-15 | 7.5e-15 |
+
+i.e. the difference between dividing and subtracting-in-logs, and nothing else.
+
+### `gate.py`: the two sides can now disagree, and there are teeth at sizes that bite
+
+`stage_compare` gave **both** routes the same `rtol = 1e-12` mask, so the gate
+agreed with itself about a mask whose answer wall is n=105. Now each side gets
+the test its own reference's provenance dictates (`PATTERN.md` 0.6 item 2):
+relative tolerance for the dense `Hrow`, which is *traced from the kernel*;
+structural support for `Pi`, which is a *closed form*. Then the two support sets
+are compared **as sets** — dense aggregated to orbits, with `any == all` asserted
+so the aggregation is itself checked. Plus the positive count gate in logs,
+`logsumexp(log m over support) == log(class size)`, which is `PATTERN.md` 0.6
+item 2's provenance-independent gate and fires at any n.
+
+That still runs at n=6,8 where every mask is inert, so `stage_support_walls` is
+new: it carries the query row one step at n = 8, 64, 104, 105, 400, 543, 544,
+2403, 2404, 2470, 2471, 3000 in both sectors and records, per retired mask,
+whether it keeps the argmax and whether it keeps all of the support. It asserts
+the structural convention keeps the argmax everywhere, the count gate, and that
+`relative_error_row` **raises** above the representability wall rather than
+returning a number. 0.16 s for the whole gate.
+
+Sample of what it prints (same-sign):
+
+    n=  105  eps_r = 10^  12.8  pi(argmax)/pi_max = 8.48e-13  repr    rel:DROP abs:K exa:K
+    n= 2404  eps_r = 10^ 300.0  pi(argmax)/pi_max = 2.36e-299 repr    rel:DROP abs:DROP exa:K
+    n= 3000  eps_r = 10^ 374.5  pi(argmax)/pi_max = 0.00e+00  RAISES  rel:DROP abs:DROP exa:DROP
+
+`pi(argmax)/pi_max = 0.00e+00` at n=3000 is the honest reading: the argmax's own
+reference mass has underflowed while the log route still knows where it is.
+
+### SP2-j — "always under-reports" removed from four places
+
+It was in `chains.py`'s module docstring, `theory.tex`'s "Class masses, not
+representatives" remark, `optimizations.md`, and `gate.py` twice (the
+`under_report_factor` field name and `stage_teeth`'s docstring, which used the
+claim to argue the chi^2 bridge's uselessness was a theorem). All four now say
+the direction is measured, not assumed: **1.4x–3.1x downward at every instance
+measured on this family** (n=6, both sectors, h=0,2,3, T=1..6), against
+`graphs/star` at n=8 where it goes **up** in same-sign (0.645 v 0.609). The
+field is now `true_over_corrupted` with a separate `direction` string. Detailed
+balance is the guard; the normalisation guard is what `stage_teeth` asserts,
+because that one is direction-blind.
+
+### `ensemble.routes()` — one name was covering two routes
+
+`weight_chain` covered both the depth propagation and the eigensolve, whose walls
+differ by a factor of five and sit on different resources. **That ambiguity is
+exactly what made the priority question above a question rather than a lookup.**
+Split:
+
+| route | valid_n | wall | measured |
+|---|---|---|---|
+| `weight_chain_curve` | (2, 2470) | dynamic range, **raises** | n=16384 in 28.2 s / 0.099 GiB — time and memory both idle |
+| `weight_chain_spectrum` | (2, 12000) | memory, `(n+1)^2` dense | 0.11/0.43/0.90 s and 0.31/1.21/2.39 GiB at n=4096/8192/12000 |
+
+`orbit_chain` also corrected, 400 -> 230 (SP2-e2): the all-rows sweep measures
+0.13/0.68/5.31/20.76/67.87/136.09 s at n=25/50/100/150/200/250, so the 120 s cap
+is **bracketed** — n=200 inside, n=250 outside — not extrapolated.
+
+### One thing `PATTERN.md` does not cover, reported rather than routed around
+
+§0.6 item 2 picks the support test by the reference's provenance: relative
+tolerance for computed, exact-zero for closed form. **It has no branch for a
+closed form evaluated at a size where its own nonzero values underflow**, which
+on this family starts at n=544 and is a third case, not a variant of either. The
+item's own decision table sends you to the exact-zero test and that test is
+wrong there. Also: the item, and 0.6 item 6, together contain everything needed
+to see that a mask has two walls — item 2 is about the support set and item 6's
+`pi(argmax)/pi_max` is about the argmax — but neither says they are different
+walls with different values, and I got the comparison backwards with both items
+in front of me. A one-line statement in item 2 that *the wall that matters is the
+argmax's, and it is later than the support set's* would have prevented it.
+
+Neither is mine to write. Filed for the Planner.

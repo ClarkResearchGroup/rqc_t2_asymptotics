@@ -101,22 +101,59 @@ def routes():
             'what': 'per-query-row lumped chain on the (h+1)(n-h+1) orbits of '
                     'Stab(b) = S_h x S_{n-h}, carrying CLASS MASSES; one row '
                     'per Hamming weight h of b',
-            'valid_n': (2, 400),
+            'valid_n': (2, 230),
             'exact': True,
             'note': 'O(n^2) states per row, O(n^3) for all rows, per depth. '
                     'Exact by strong lumpability (gated against dense_2n at '
                     'n = 6, 8, both sectors, depths 1..6). This is the '
-                    'max-over-labels route.',
+                    'max-over-labels route. The wall is TIME (the 120 s cap), '
+                    'BRACKETED not extrapolated: the all-rows sweep measures '
+                    '0.13/0.68/5.31/20.76/67.87/136.09 s at n = '
+                    '25/50/100/150/200/250, so n=200 is inside the cap and '
+                    'n=250 is outside it (SP2-e2). Memory is idle at 0.141 '
+                    'GiB. Chaining short scripts reaches further and is the '
+                    'right answer; this field says what ONE script does.',
         },
-        'weight_chain': {
+        # ONE NAME USED TO COVER THE TWO ROUTES BELOW, and their walls differ by
+        # a factor of five on different resources.  That ambiguity cost real
+        # time: when the absolute-mask bug was found in the CURVE, the family's
+        # headline `n(1-lambda_1)` at n=4096/8192 came from the SPECTRUM and the
+        # shared name made it impossible to tell from the registry whether the
+        # published number was affected.  It was not -- the eigensolve builds
+        # its gauge from the kernel (`sqrt(W_ij W_ji)`) and never forms `Pi` at
+        # all -- but the registry should have said so.
+        'weight_chain_curve': {
             'what': 'the h=0 (all-zeros query label) orbit chain, which '
-                    'collapses to the n+1-state Hamming-weight chain: '
-                    'tridiagonal in steps of 2 (same-sign) or 1 (mixed)',
-            'valid_n': (2, 16384),
+                    'collapses to the n+1-state Hamming-weight chain '
+                    '(tridiagonal in steps of 2 same-sign, 1 mixed), '
+                    'PROPAGATED IN DEPTH to give eps_r(T) and TVD(T)',
+            'valid_n': (2, 2470),
             'exact': True,
             'note': 'O(n) states per depth. This is the ANTICONCENTRATION / '
-                    'single-label curve, NOT the max over labels. The '
-                    'handover between the two is a claim with a verified '
-                    'range -- see theory.tex.',
+                    'single-label curve, NOT the max over labels; the handover '
+                    'between the two is a claim with a verified range -- see '
+                    'theory.tex. The wall is DYNAMIC RANGE and it is on the '
+                    'ANSWER, not the reference: eps_r ~ 10^(0.125 n) leaves '
+                    'float64 at n = 2471 (same) / 2470 (mixed), bisected, and '
+                    'the route RAISES chains.DynamicRangeExceeded there. Time '
+                    'and memory are both idle (n=16384 in 28.2 s, 0.099 GiB), '
+                    'so this reach is bought back only by carrying '
+                    'log(1+error) end to end.',
+        },
+        'weight_chain_spectrum': {
+            'what': 'lambda_1 of the same-sign parity block off the SAME '
+                    'n+1-state chain, as a symmetric tridiagonal eigensolve '
+                    '(spectral.weight_chain_gap). No depth propagation.',
+            'valid_n': (2, 12000),
+            'exact': True,
+            'note': 'Measured 0.11/0.43/0.90 s and 0.31/1.21/2.39 GiB at n = '
+                    '4096/8192/12000. The wall is MEMORY -- the (n+1)^2 dense '
+                    'build -- growing as n^2, so the 8 GiB ceiling binds near '
+                    'n ~ 21000 (extrapolated from the measured n^2 law; '
+                    'n=12000 is the largest MEASURED). It shares no dynamic '
+                    'range with weight_chain_curve: the gauge is built from '
+                    'the kernel as sqrt(W_ij W_ji), never from pi, so no '
+                    'reference measure is ever formed. lambda_1 at n=8192 '
+                    'carries an a-posteriori residual certificate of 4.3e-16.',
         },
     }

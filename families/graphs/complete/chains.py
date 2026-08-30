@@ -34,12 +34,20 @@ it the family's error is the trap the Archivist flagged.
 CARRY CLASS MASSES, NEVER PER-STATE PROBABILITIES.  `P[(k,l)]` here is the total
 probability of the orbit, `sum_{a in O} K^T(b,a)`, and `TVD = (1/2) sum_O |P[O]
 - Pi[O]|` is then exact.  Dropping the multiplicity `m(k,l) = C(h,k) C(n-h,l)`
-divides each class term by `m`, which **always under-reports** the TVD and
-therefore **passes every upper-bound assertion** (correctness audit C1 Class 1;
-`perfect_matching` measured 1.1866e-1 true against 6.9218e-2 dropped, with the
-chi^2 bridge passing at every depth).  The guards that do fire are here and are
-run by `gate.py`: total mass 1 at every depth, `sum_O m(O) = 2^n`, and detailed
-balance of the lumped kernel against the lumped reference.
+divides each class term by `m` and **passes every upper-bound assertion**
+(correctness audit C1 Class 1; `perfect_matching` measured 1.1866e-1 true against
+6.9218e-2 dropped, with the chi^2 bridge passing at every depth).  The guards
+that do fire are here and are run by `gate.py`: total mass 1 at every depth,
+`sum_O m(O) = 2^n`, and **detailed balance** of the lumped kernel against the
+lumped reference -- that last one is the guard.
+
+*An earlier version of this paragraph said the corruption "always under-reports".
+**That is withdrawn** (SP2-j; it was the speed auditor's claim and he retracted
+it).  It under-reports on this family at every instance measured -- 1.4x to 3.1x,
+`n = 6`, both sectors, `gate.py` stage `teeth` -- but it is not a theorem: on
+`graphs/star` at `n = 8` it **over-reports** in same-sign (0.645 against 0.609)
+while under-reporting in mixed (0.579 against 0.602).  **The direction is not a
+guard.  Do not reason from it.***
 
 MULTIPLICITIES ARE CARRIED IN LOGS.  `C(n, n/2)` overflows float64 at `n ~ 1030`
 and `pi(a)` underflows at the same sizes, while their product `Pi[O]` is an
@@ -48,7 +56,94 @@ failure the Archivist named as this project's unnamed third resource: it is
 silent (`inf * 0 = nan`, comparisons go False, crossing detection reports the
 wrong depth).  So `reference_masses` builds `log m + log pi` and exponentiates
 once.
+
+THE SUPPORT TEST IS TAKEN ON THE LOGS, AND A MASK HAS **TWO** WALLS THAT ARE NOT
+THE SAME NUMBER.  This is SP2-a/SP2-b, and the distinction below is the whole
+content -- an earlier version of this docstring got the argument backwards by
+comparing one kind of wall against the other.
+
+  * the **support-set wall** -- the first `n` at which the mask discards a
+    structurally supported state, any state.  A defect in the object.
+  * the **ANSWER wall** -- the first `n` at which the mask discards the
+    **argmax**.  A defect in the number.
+
+*Only the second changes an answer.*  A dynamic-range wall is only a wall if the
+argmax is on the wrong side of it, and **which side is a measurement, not a
+property of the route**: `perfect_matching`'s shell chain loses 60% of its
+classes to silent underflow from `n = 538` and its answer survives, because its
+argmax sits at the one class that does not underflow.  On this family the argmax
+sits at the home class `(k,l) = (0,0)`, whose reference mass is
+`~10^(-0.125 n)` -- the **smallest** in the row -- so here the two walls are far
+apart and the argmax is on the wrong side of all three of them eventually.
+
+Bisected, `q = 2`, `h = 0`, `T = 1`, same-sign / mixed:
+
+  | mask                    | support-set wall | ANSWER wall  |
+  |-------------------------|------------------|--------------|
+  | `Pi > rtol*Pi.max()`, rtol=1e-12 | 24 / 25 | **105 / 105** |
+  | `Pi > 1e-300`           | 504 / 504        | **2404 / 2402** |
+  | `Pi > 0` (exact zero)   | 544 / 543        | **2593 / 2591** |
+  | `isfinite(log Pi)`      | **none**         | **none**     |
+
+All three linear masks fail SILENTLY at their answer wall: the max is taken over
+a set excluding the label the row starts at, and `eps_r` collapses.  Confirmed
+for the absolute mask: `n = 2400` reports `3.208e+299` (correct), `n = 2500`
+reports `1.000e+00` against a truth of `10^312`, `n = 3000` reports `1.000e+00`
+against `10^374`.  The relative mask under-reports by **145.9x at n = 400** with
+the argmax sitting at `Pi/Pi_max = 2.3e-49`, and its corruption begins at
+**n = 105**, not at 400.
+
+**A RETRACTION, because it was this file's stated reason for the log route.**
+The earlier text said the exact-zero mask "is worse than what it replaces, by a
+factor of four in `n`" -- 538 against 2404.  **That compared the exact-zero
+mask's SUPPORT-SET wall against the absolute mask's ANSWER wall.**  Measured
+like against like, the exact-zero mask's answer wall is **2593**, i.e. *better*
+than the absolute mask's 2404, and the "obvious fix is worse" claim is
+withdrawn.  It was a plausible wrong answer of exactly the kind this project
+keeps producing, and it survived because both numbers were true.
+
+`PATTERN.md` 0.6 item 2's rule ("closed-form references have exact zeros and are
+safe; computed ones are not") is still incomplete for a third reason, which the
+retraction does not touch: it does not cover a closed form evaluated at a size
+where its own *nonzero* values underflow.  On this family that begins at
+`n = 544` and it is a support-set defect from there, whatever it does to the
+answer.
+
+**The convention here, and the honest case for it.**  Structural support is
+`isfinite(log Pi)`, taken on the log array, where a structural zero is `-inf`
+exactly and an underflowed small mass is an ordinary finite number; the ratio is
+formed as `exp(log|w| - log Pi)`, by subtraction.  That has **no support wall of
+either kind**.  What remains is the representability of the ANSWER --
+`1/Pi[home] ~ 10^(0.125 n)` leaves float64 at **n = 2471 (same) / 2470
+(mixed)**, bisected -- and there `DynamicRangeExceeded` is raised **with the
+resource named**.  So the case for it is not that it reaches further than the
+exact-zero mask on the answer axis; between `n = 2471` and `n = 2593` it reaches
+*less* far, and stops.  The case is that **it is the only one of the four that
+tells you**, and that above 2471 the exact-zero mask returns `inf` (silent
+downstream: `inf/inf` is NaN, comparisons go False) before going silently wrong
+at 2593.  A guard that raises beats one that returns `1.0`.
+
+This is neither a time nor a memory wall: `n = 16384` runs in 28.2 s and
+0.099 GiB, both other resources idle.  Moving it needs `log(1 + error)` carried
+end to end, which is not done here.
 """
+
+
+#: Natural logs.  `exp(709.78)` is the largest finite float64, so a ratio whose
+#: log exceeds this is not representable.  Named as a constant because the
+#: number is a property of the REPRESENTATION and not of this family.
+LOG_RANGE_NATS = 709.78
+
+
+class DynamicRangeExceeded(OverflowError):
+    """ The float64 dynamic range, which is a third binding resource beside
+    time and memory and has been misnamed as one of those three times in this
+    project.
+
+    Raised rather than returning `inf`, because the downstream failure is
+    silent: `inf/inf` is NaN, threshold comparisons go False, and crossing
+    detection reports the wrong depth instead of erroring.
+    """
 
 import numpy as np
 from scipy.special import gammaln
@@ -253,11 +348,19 @@ def detailed_balance_residual(n, h, q, sector):
     """ `max |Pi_O W[O,O'] - Pi_O' W[O',O]|`, restricted to the support of the
     reference.  THE guard for this route: `PATTERN.md` and the correctness
     audit both single out detailed balance as what catches a mass/multiplicity
-    slip, because an upper-bound assertion provably cannot. """
+    slip, because an upper-bound assertion provably cannot.
+
+    Support is `structural_support`, not `Pi > 0`: the latter is wall 3 of the
+    module docstring and starts discarding structurally supported states at
+    `n = 538`.  It is inert at the sizes this is called at and is fixed here
+    anyway, because a support convention that differs between two functions of
+    one module is how `gate.py` came to validate a mask production does not use
+    (SP2-b). """
     W = orbit_transition(n, h, q, sector)
-    Pi = reference_masses(n, h, q, sector)
+    log_pi = log_reference_masses(n, h, q, sector)
+    Pi = np.exp(log_pi)
     A = Pi[:, None]*W
-    sup = Pi > 0
+    sup = structural_support(log_pi)
     M = A[np.ix_(sup, sup)]
     return float(np.abs(M - M.T).max())
 
@@ -307,15 +410,102 @@ def tvd(P, Pi):
     return 0.5*float(np.abs(P - Pi).sum())
 
 
-def relative_error_row(P, Pi, logm, rtol=1e-12):
-    """ `max_a |R_b(a)/pi_b(a) - 1|` over one row, from class masses.
+def structural_support(log_pi):
+    """ The support of the Haar reference, EXACTLY, at any `n`.
 
-    The ratio is `P[O]/Pi[O]` -- the multiplicities cancel, which is exactly why
-    a lumped RATIO route has no cheap normalisation guard and needs the
-    full-space gate instead (audit C1 Class 1).  Support is tested with a
-    RELATIVE tolerance, never a bare `> 0` (`PATTERN.md` 0.6 item 2): a computed
-    reference puts its exact zeros at `+-1e-17` and a bare mask turns them into
-    noise.
+    Taken on the log array, where a structural zero is `-inf` and an underflowed
+    small mass is an ordinary finite number.  Every mask formed on the linear
+    `Pi` conflates those two above some `n` -- see the module docstring for the
+    three walls and where each starts.  This one has no wall.
     """
-    sup = Pi > rtol*Pi.max()
-    return float(np.abs(P[sup]/Pi[sup] - 1.0).max())
+    return np.isfinite(log_pi)
+
+
+def support_gate(n, h, sector, log_pi, logm=None):
+    """ The POSITIVE support gate of `PATTERN.md` 0.6 item 2, in logs.
+
+    That item asks for `support.sum(axis=1) == the known class size` -- a check
+    that fires at **any** `n` rather than only above the size where some
+    tolerance starts biting.  Here the states are orbits, so the count is
+    `sum_{O in support} m(O)`, and both the count and `m` overflow float64 near
+    `n = 1030`.  Doing it in logs is what makes it available at the sizes where
+    it is needed, which is the entire point of the item.
+
+    Returns `(log_count, log_expected, nats_of_disagreement)`.  The caller
+    asserts; this returns, so `gate.py` can record the residual.
+
+    Expected class sizes, one per case of `A7` (`PATTERN.md` 0.1):
+      * same-sign -- one parity block of `{0,1}^n`, `2^(n-1)` labels;
+      * mixed, `b != all-ones` -- the complement of the absorbing label,
+        `2^n - 1`;
+      * mixed, `b == all-ones` -- the reference is `delta_b`, so **1**.  This is
+        `PATTERN.md` 0.6 item 5, and including the row here rather than
+        excluding it is what that item asks for.
+    """
+    logm = log_multiplicities(n, h) if logm is None else logm
+    sup = structural_support(log_pi)
+    from scipy.special import logsumexp
+    lc = float(logsumexp(logm[sup])) if sup.any() else -np.inf
+    if sector == 'same':
+        le = (n - 1)*np.log(2.0)
+    elif sector == 'mixed':
+        le = 0.0 if h == n else float(np.log(2.0**n - 1.0)) if n < 1000 \
+            else n*np.log(2.0)
+    else:
+        raise ValueError(sector)
+    return lc, float(le), abs(lc - float(le))
+
+
+def max_log_ratio(w, log_pi, sup=None, detail=False):
+    """ `max_O log |w[O] / Pi[O]|`, in nats, over the structural support.
+
+    In logs so the quotient is formed by SUBTRACTION.  `1/Pi[home]` reaches
+    `1e299` at `n = 2400` on this family, so the linear quotient is a real
+    constraint and not a hypothetical one.
+
+    With `detail=True` returns `(nats, argmax_index, log(Pi[argmax]/Pi_max))`.
+    **That third field is the one to report** (`PATTERN.md` 0.6 item 6): a
+    dynamic-range wall is only a wall if the argmax is on the wrong side of it,
+    and which side is a MEASUREMENT.  On `perfect_matching`'s shell chain 60% of
+    the classes underflow and the answer survives, because its argmax sits at
+    the one class that does not; on this family the argmax sits at the home
+    class, which is the SMALLEST reference mass in the row, so every mask on the
+    linear `Pi` removes exactly the state that carries the answer.  Same
+    resource, same silence, opposite consequence.
+    """
+    sup = structural_support(log_pi) if sup is None else sup
+    idx = np.flatnonzero(sup)
+    with np.errstate(divide='ignore'):
+        lr = np.log(np.abs(np.asarray(w, float)[sup])) - log_pi[sup]
+    j = int(np.argmax(lr))
+    m = float(lr[j])
+    if not detail:
+        return m
+    return m, int(idx[j]), float(log_pi[idx[j]] - log_pi[sup].max())
+
+
+def relative_error_row(w, log_pi, sup=None, n=None):
+    """ `max_a |R_b(a)/pi_b(a) - 1|` over one row, from the class-mass DEVIATION
+    `w = P - Pi` and the LOG reference.
+
+    The ratio is `w[O]/Pi[O]` -- the multiplicities cancel, which is exactly why
+    a lumped RATIO route has no cheap normalisation guard and needs the
+    full-space gate instead (audit C1 Class 1).
+
+    **Signature changed at SP2-b.** It used to take `(P, Pi, logm, rtol=1e-12)`
+    and mask with `Pi > rtol*Pi.max()`, which under-reported by 146x at n=400 by
+    masking out its own argmax.  It now takes the deviation and the log
+    reference, and it raises rather than returning a plausible number when the
+    ratio leaves float64.  Changed rather than defaulted, so no caller keeps the
+    old behaviour by not being updated.
+    """
+    m = max_log_ratio(w, log_pi, sup)
+    if m >= LOG_RANGE_NATS:
+        raise DynamicRangeExceeded(
+            f'the relative error is exp({m:.1f}) and float64 stops at '
+            f'exp({LOG_RANGE_NATS}). This is the DYNAMIC RANGE resource -- not '
+            f'time and not memory'
+            + (f'; at n={n} this route needs log(1+error) carried end to end'
+               if n else '')
+            + '. The value in nats is available from `max_log_ratio`.')
+    return float(np.exp(m))

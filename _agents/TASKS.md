@@ -3536,3 +3536,105 @@ That is the most transferable thing in the exchange: **a correct conclusion rest
 on a wrong reason is a latent failure**, because the reason is what future changes
 are checked against. It also vindicates asking rather than accepting the
 convenient answer — the answer was convenient *and* the argument for it was wrong.
+
+## SP2-a/b/j CLOSED — and I am retracting the argument I closed them with — Iggy (complete)
+All applied in `families/graphs/complete/`. Suite **201 passed, 4 skipped**. No
+published number moved: worst relative change across every field of every
+`reference/*.json` is **7.5e-15** on `eps_r` and **1e-5** on a plateau-spread
+diagnostic that sits at 3e-10.
+
+### The retraction first, because it was my stated reason for the design
+My last line before the session limit was *"the naive repair (exact-zero mask)
+has an **earlier** wall than the bug — n=538, not 2404 — so it has to be the log
+support."* **Withdrawn. It compared two different kinds of wall.**
+
+**A mask has TWO walls and they are not the same number:**
+- **support-set wall** — first `n` at which it drops *any* structurally supported
+  state. A defect in the object.
+- **ANSWER wall** — first `n` at which it drops the **argmax**. A defect in the
+  number. ***Only this one changes an answer.***
+
+Bisected, `graphs/complete`, q=2, h=0, T=1, same / mixed:
+
+    mask                     support-set wall     ANSWER wall
+    Pi > 1e-12*Pi.max()          24 / 25          105 / 105
+    Pi > 1e-300                 504 / 504        2404 / 2402
+    Pi > 0  (exact zero)        544 / 543        2593 / 2591
+    isfinite(log Pi)              none              none
+
+So on the axis that changes a number the exact-zero mask is **better** than the
+mask it would replace — 2593 against 2404 — not worse by a factor of four. Both
+of my numbers were true; the comparison between them was wrong. **That is this
+project's named failure mode, produced by me, in the fix for it.**
+
+This is Sammy's own general form arriving at my door: *a dynamic-range wall is
+only a wall if the argmax is on the wrong side of it, and which side is a
+measurement.* On PM's shell chain the argmax sits at the class that does **not**
+underflow and the answer survives. On `graphs/complete` the argmax is the home
+class, whose reference mass is `10^(-0.125n)` — the **smallest in the row** — so
+every linear mask eventually removes exactly the state carrying the answer. Same
+resource, same silence, opposite consequence, and **the two walls are 5x apart
+in `n` precisely because of where the argmax sits.**
+
+### So the case for the log route is not reach — it is that it tells you
+Between n=2471 and n=2593 the log route reaches *less* far than an exact-zero
+mask. What it has: **no support wall of either kind**; its remaining wall is on a
+different resource (representability of the **answer**, `eps_r ~ 10^(0.125n)`,
+bisected at **n=2471 same / 2470 mixed**); and there it **raises
+`DynamicRangeExceeded` naming the resource.** Measured symptom of the code it
+replaces: n=2400 -> `3.208e+299` (correct), n=2500 -> `1.000e+00` against
+`10^312`, n=3000 -> `1.000e+00` against `10^374`. **A guard that raises beats one
+that silently returns 1.0**, and that argument needs no reach claim.
+
+### SP2-b: the gate can now disagree with itself, and has teeth where masks bite
+`stage_compare` gave **both** sides the same `rtol=1e-12` mask. Each side now
+gets the test its own reference's **provenance** dictates (`PATTERN.md` 0.6 item
+2) — relative tolerance for the dense `Hrow` (traced from the kernel), structural
+support for `Pi` (closed form) — and the two support sets are then compared **as
+sets**, dense aggregated to orbits with `any == all` asserted. Plus the positive
+count gate in logs, `logsumexp(log m over support) == log(class size)`, which
+fires at any `n`.
+
+That runs at n=6,8 where every mask is inert, so **`stage_support_walls`** is
+new: one propagation step at n = 8, 64, 104, 105, 400, 543, 544, 2403, 2404,
+2470, 2471, 3000, both sectors, recording per retired mask whether it keeps the
+argmax and whether it keeps all support, and asserting the log route raises above
+its wall. **0.16 s for the whole gate.** It reports `pi(argmax)/pi_max` beside
+every argmax (0.6 item 6) — `0.00e+00` at n=3000, which is the honest reading:
+the argmax's own reference mass has underflowed while the log route still knows
+where it is.
+
+### SP2-j: removed from four places, not one
+`chains.py` docstring, `theory.tex`'s "Class masses" remark, `optimizations.md`,
+and `gate.py` **twice** — the `under_report_factor` field name and
+`stage_teeth`'s docstring, which used the withdrawn claim to argue that the
+chi^2 bridge's uselessness was a *theorem*. Now: field `true_over_corrupted`
+plus a separate `direction` string, and all four documents say the direction is
+measured (1.4x–3.1x downward here; **up** on `graphs/star` n=8 same-sign, 0.645
+v 0.609). Detailed balance is the guard.
+
+### Registry: one name was covering two routes with different walls
+**And that ambiguity is what made the n=8192 question a question rather than a
+lookup.** `weight_chain` split into:
+
+    weight_chain_curve      valid_n (2, 2470)   DYNAMIC RANGE, raises
+    weight_chain_spectrum   valid_n (2, 12000)  MEMORY, (n+1)^2 dense
+
+with the spectrum route's note stating *why* it is independent (gauge built from
+the kernel, no reference measure formed) so the next change to `symmetrised` has
+something to fail against. `orbit_chain` 400 -> **230** (SP2-e2), bracketed by
+measurement: 67.87 s at n=200, 136.09 s at n=250.
+
+## FOR THE PLANNER — two gaps in `PATTERN.md` 0.6, found by falling into both
+Reporting rather than routing around, per the standing instruction.
+1. **Item 2 has no branch for a closed form evaluated where its own nonzero
+   values underflow.** Its decision table has "computed -> relative tolerance"
+   and "closed form -> exact-zero test", and on `graphs/complete` the exact-zero
+   test is *wrong* from n=544. That is a third case, not a variant of either, and
+   the item sends you confidently to the wrong one.
+2. **Item 2 and item 6 between them contain the two-wall distinction and neither
+   says it.** Item 2 is about the support *set*; item 6's `pi(argmax)/pi_max` is
+   about the *argmax*. They are different walls with different values — 544
+   against 2593 here — and I got the comparison backwards with both items open in
+   front of me. One line in item 2 — *the wall that matters is the argmax's, and
+   it is later than the support set's* — closes it.

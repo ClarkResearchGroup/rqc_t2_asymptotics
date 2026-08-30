@@ -3,7 +3,7 @@
  "q": 2,
  "generated_by": "families/graphs/complete/phase0.py",
  "predicted_seconds": 7.8650784,
- "cost_seconds": 26.31,
+ "cost_seconds": 27.65,
  "gate": [
   {
    "n": 3,

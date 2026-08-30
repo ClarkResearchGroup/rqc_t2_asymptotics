@@ -64,10 +64,35 @@ def row_curve(n, h, q, sector, eps_stop=1e-5, tmax=None, reproject=True):
     Returns `(T array, eps_r array, tvd array)`, stopping once `eps_r` drops
     below `eps_stop` -- `PATTERN.md` rule 10: large `T` is pure `lambda_*^T` and
     the informative depths sit near the crossing.
+
+    SUPPORT IS STRUCTURAL AND THE RATIO IS FORMED IN LOGS (SP2-a).  This used to
+    mask with `sup = Pi > 1e-300`, an absolute floor.  The all-zeros row's own
+    reference mass is `~10^(-0.125 n)`, so **the home state left its own support
+    set at n = 2404** and the max was then taken over a set excluding the label
+    the row starts at: reported `eps_r(T=1) = 1.000e+00` against a truth of
+    `~1e312`, silently.  The three masks that all have this shape, and where
+    each one's wall is, are in `chains.py`'s module docstring; the convention
+    here is `chains.structural_support` plus `chains.relative_error_row`, which
+    RAISES `DynamicRangeExceeded` above `n ~ 2470` instead of returning `1.0`.
+
+    Note what the guard is protecting.  Not "no underflow" -- `Pi` underflows in
+    the tail from `n = 538` and the propagation is unharmed, because the omitted
+    reprojection there is `O(eps_mach)` times an already-negligible mass.  What
+    it protects is that **the argmax and its neighbourhood are representable**,
+    and on this family the argmax sits at the SMALLEST reference mass in the
+    row, which is the worst possible place for it (`chains.max_log_ratio`'s docstring
+    contrasts `perfect_matching`, where it sits at the largest and the same
+    underflow is harmless).
     """
     W = chains.orbit_transition_sparse(n, h, q, sector)
-    Pi = chains.reference_masses(n, h, q, sector)
-    sup = Pi > 1e-300
+    log_pi = chains.log_reference_masses(n, h, q, sector)
+    Pi = np.exp(log_pi)
+    sup = chains.structural_support(log_pi)
+    lc, le, d = chains.support_gate(n, h, sector, log_pi)
+    if d > 1e-9:
+        raise AssertionError(
+            f'support gate failed at n={n} h={h} {sector}: the reference is '
+            f'supported on exp({lc:.6f}) labels, the class has exp({le:.6f})')
     w = chains.initial_masses(n, h) - Pi
     tmax = tmax if tmax is not None else 200*max(n, 4)
     Ts, ers, tvds = [], [], []
@@ -75,7 +100,7 @@ def row_curve(n, h, q, sector, eps_stop=1e-5, tmax=None, reproject=True):
         w = W.T @ w                       # mass-carrying: w_{t+1} = w_t W
         if reproject:
             w -= w.sum()*Pi
-        er = float(np.abs(w[sup]/Pi[sup]).max())
+        er = chains.relative_error_row(w, log_pi, sup, n=n)
         Ts.append(T)
         ers.append(er)
         tvds.append(0.5*float(np.abs(w).sum()))

@@ -448,6 +448,36 @@ over only for $n\ge7$ and at least $2$ gates per site. Below that the source
 paper reports no general pattern. \textbf{Any argument routing a rate through
 anticoncentration must state its depth and size regime.}
 
+\paragraph{The bound is one-sided, and a measured coincidence of the two is not
+an identity.} Stated once here in the form that blocks the available error,
+because the error has now been made twice in this project.
+
+\textbf{$\#1\le\#3$ is the whole of the relation.} There is \emph{no} reverse
+bound, conditional or otherwise: nothing in this document, and nothing in
+\texttt{convergence\_reductions.tex}, ever bounds $\varepsilon_r$ above by the
+anticoncentration entry. The two are equal exactly when $\vec 0$ attains the
+maximum over labels, which is a property of a \emph{particular} family, size and
+depth, established only by measuring it there.
+
+\textbf{Where it is measured equal, that is the argmax coinciding.} For
+\texttt{perfect\_matching} the two agree at $n=6,8$ for $T\ge3$. Three things
+that observation does not license:
+\emph{(i)} it is not an identity of notions --- it is $\arg\max=\vec 0$ at those
+$(n,T)$;
+\emph{(ii)} ``$T\ge3$'' is a \emph{lower}-side statement. What is established is
+that $\vec 0$ is \textbf{not} the argmax for $T<3$; that it \textbf{is} for every
+$T\ge3$ is measured at two sizes on one family, not proved, and there is no
+mechanism forcing the argmax to stay put as $n$ grows;
+\emph{(iii)} even at the sizes where it holds, substituting \#1 for \#3 changes
+the notion's \emph{status}, from a max over $4^n$ labels to one matrix element,
+and the substitution has to be re-earned for each family.
+
+\textbf{The practical rule.} Use \#1 to \emph{lower}-bound \#3 --- that direction
+is free and unconditional. To \emph{upper}-bound \#3 you need the max over
+labels; an anticoncentration curve substituted there under-reports, and by
+\texttt{approximations.tex} headline H1 under-reporting is the direction that
+certifies a design that has not been certified.
+
 \subsection{Decay rate versus amplitude}
 
 For an ensemble whose vectorized moment operator is PSD (A1$''$), with
@@ -561,14 +591,62 @@ $1/\ln(1/\lambda_\infty)=1.0915$ and $1/(2\ln(1/\lambda_\infty))=0.5457$. Three
 independent measurements agree with $A=\gamma(2)n$ and with each other, which is
 the reason to trust \eqref{eq:readouts} rather than merely to have adopted it:
 the Implementer's $\varepsilon_r=c(n)\sqrt{D(2T)}$ with $c=11.54$ at $n=64$ and
-$20.60$ at $n=200$ requires $c=\sqrt A$, predicting $11.76$ and $20.78$ ($1.9\%$
-and $0.9\%$ high, and improving with $n$); and the separately measured
-$\varepsilon_r/\TVD=29.46$ and $52.05$ against the predicted
-$\sqrt{2\pi A}=28.92$ and $51.64$ ($1.8\%$, $0.8\%$, same direction, same
-improvement). \textbf{Linearity of $A$ in $n$ is a
+$20.60$ at $n=200$ requires $c=\sqrt A$, predicting $11.756$ and $20.781$
+($1.84\%$ and $0.87\%$ high, improving with $n$); and, far more sharply, the
+ratio check of the next paragraph. \textbf{Linearity of $A$ in $n$ is a
 \texttt{perfect\_matching} fact and is not licensed here for any other family};
 what is shared is that $\varepsilon_r$ and $\Err$ read \emph{the same} $A$, at
 the first and the half power.
+
+\paragraph{The ratio $\varepsilon_r/\TVD$ is the amplitude test, and it should be
+the stated check.} \textbf{[DERIVED, shared]} Cor.~\ref{cor:sloperatio} gives
+$\varepsilon_r/\Err\simeq\sqrt{2\pi A}$ \emph{constant in depth}, so the ratio
+isolates the amplitude with the decay divided out. That makes it a better test
+of an amplitude law than anything read through a depth: a depth-to-reach
+compresses the amplitude logarithmically (an $x\%$ error in $A$ becomes
+$\ln(1+x)/\ln(1/\lambda_*)$ layers), whereas the ratio carries $A$ at the half
+power and undivided. The check needs \emph{no fitted constant}: given a claimed
+$A(n)$ it predicts a number.
+
+\textbf{[VERIFIED, \texttt{perfect\_matching}]} With $A=\gamma(2)n$,
+$\gamma(2)=2.15934$, and no fitting whatever:
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & $\sqrt{2\pi\gamma(2)n}$ & measured $\varepsilon_r/\TVD$ & relative \\
+\midrule
+$n=64$  & $29.467$ & $29.46$ & $-0.025\%$ \\
+$n=200$ & $52.091$ & $52.05$ & $-0.079\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent That is \textbf{two orders of magnitude} better than the $c(n)$ route
+above, on the same two sizes, and it is the sharpest confirmation of $\gamma(q)$
+this project has.
+
+\textbf{Two things this forces us to say, neither of which is decoration.}
+\emph{(i) The two routes disagree about $A$, and the ratio route is the one to
+believe.} Solving each for $A$: the ratio gives $138.13$ and $431.18$, against
+$\gamma(2)n=138.20$ and $431.87$; the $c(n)$ route gives $c^2=133.17$ and
+$424.36$ --- a $3.7\%$ and $1.6\%$ shortfall in the same quantity. They cannot
+both be unbiased. \textbf{$c(n)$ carries a residual bias of order $1$--$2\%$ and
+must not be quoted as confirming $\gamma$}; the discrepancy is one-sided and
+shrinking in $n$, which is the signature of a finite-$n$ or finite-depth
+correction in the fitted $c$, not of an error in $\gamma$.
+\emph{(ii) The ratio's own residual does not improve with $n$} ($-0.025\%$ then
+$-0.079\%$), unlike the $c(n)$ route's, and $0.079\%$ is about eight times the
+precision to which $52.05$ is quoted. So the agreement is excellent and its
+$n$-trend is \emph{not} evidence of convergence; do not advertise it as such.
+
+\textbf{[CORRECTION, 2026-08-29.]} This paragraph previously gave the predicted
+ratios as $28.92$ and $51.64$ and reported $1.8\%$/$0.8\%$ agreement ``same
+direction, same improvement''. Those two numbers are $\sqrt{2\pi}\,c_{\rm
+meas}$ --- built from the \emph{measured} $c(n)$, not from $\gamma(q)n$ --- so
+what was labelled a prediction was a consistency check between two measurements,
+and it was the weaker of the two available tests. The parameter-free numbers are
+the ones tabulated above. Found by the formula compiler.
 
 \textbf{The depth doubling is not a convention.} It is the $\chi^2$ identity of
 \texttt{convergence\_reductions.tex} Lemma~\texttt{lem:chi2}: the $\chi^2$

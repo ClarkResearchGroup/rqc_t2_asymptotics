@@ -45,6 +45,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import scipy.sparse.linalg as SLA
 
 from shared import kernels as K_
 from shared import budget
@@ -266,21 +267,30 @@ def stage_gap_gate_n12(q=2):
 
 
 def stage_gap_teeth(n=10, q=2):
-    """ Teeth for SF3's two guards -- and the point is that NEITHER SUFFICES.
+    """ Teeth for SF3's guards -- and the point is that NO ONE OF THEM SUFFICES.
 
-    Three corruptions, on the same-sign parity-0 class, against the truth from
-    the clean route:
+    Four corruptions of the same-sign parity-0 class, against the truth from
+    the clean route.  Which guard catches which is the whole content:
 
-      A  the gauge applied to the wrong index (a bug the speed auditor wrote)
-      B  the mixed sector's measure used for a same-sign class
-      C  the two parity blocks merged into one class, with the trace measure
-         that reverses the merged kernel
+      A  the gauge applied to the wrong index (a bug the speed auditor wrote):
+         every entry of `sqrt(pi)` is a legitimate value attached to the wrong
+         label, so the array is positive, normalised and the right length.
+      B  a measure of the right STRUCTURE and the wrong `q` -- the Class-3
+         shape, a nearly-right reference.
+      C  the mixed sector's measure used for a same-sign class, which is the
+         corruption the speed auditor reported.
+      D  the two parity blocks merged into one class, gauged by the trace
+         measure that genuinely reverses the merged kernel.
 
     A and B are caught by the self-adjointness residual and are invisible to
-    the unit-mode count.  C is the reverse: the merged operator is *perfectly*
-    self-adjoint, because the trace measure really does reverse the whole
-    same-sign kernel, and only the unit-mode count sees it.  B is the dangerous
-    one -- it moves the answer by ~1e-6, which is a plausible number.
+    the unit-mode count.  D is the reverse: the merged operator is *perfectly*
+    self-adjoint -- the trace measure really does reverse the whole same-sign
+    kernel -- and only the unit-mode count sees it.  C is caught earlier still,
+    by the support check inside `_gauge`, and the reason is worth recording
+    rather than engineering around: at even `n` the all-ones label has EVEN
+    parity, so it lies in the parity-0 class, and the mixed measure is exactly
+    zero there.  Three guards, three different corruptions, no ordering
+    between them.
     """
     out = []
     K = recursion.layer_matrix_recursive(n, q, 'same')
@@ -293,43 +303,78 @@ def stage_gap_teeth(n=10, q=2):
     trace = (float(q)**n)*((q + 1)/2.0)**(n - w)*((q - 1)/2.0)**w
     trace = trace/trace.sum()
 
+    wrong_index = np.zeros(1 << n)
+    wrong_index[idx0] = np.asarray(pi0)[idx0][::-1]
+
+    # E: a layer that does not cover every site.  A DIFFERENT KERNEL, not a
+    # different gauge -- the one corruption here where the count guard stands
+    # between us and a number that is not merely wrong but reassuring.
+    frozen = dense.layer_matrix(n, q, 'same', [[(0, 1)]])
+
     cases = [('clean', idx0, pi0, 1),
-             ('A_gauge_wrong_index', idx0, None, 1),
-             ('B_other_sectors_measure', idx0, K_.stationary(n, q, 'mixed'), 1),
-             ('C_classes_merged', np.arange(1 << n), trace, 1)]
+             ('A_gauge_wrong_index', idx0, wrong_index, 1),
+             ('B_measure_from_wrong_q', idx0,
+              K_.stationary(n, q + 1, 'same', 0), 1),
+             ('C_other_sectors_measure', idx0,
+              K_.stationary(n, q, 'mixed'), 1),
+             ('D_classes_merged', np.arange(1 << n), trace, 1),
+             ('E_layer_misses_sites', idx0, pi0, 1)]
     for name, idx, pi, want in cases:
-        if name == 'A_gauge_wrong_index':
-            # `s` reversed: every entry is a legitimate sqrt(pi) value, just
-            # attached to the wrong label.  Nothing about the array announces
-            # it -- it is positive, normalised, and the right length.
-            pi = np.zeros(1 << n)
-            pi[idx] = np.asarray(pi0)[idx][::-1]
-        op, _ = SPEC._gauge(K, idx, pi)
+        # EVERY GUARD IS RUN AND REPORTED, and the unguarded eigenvalue is
+        # computed alongside them.  Short-circuiting on the first failure
+        # would hide which guards are blind to which corruption, and the
+        # unguarded number is the thing the guards exist to stop being
+        # believed -- "how wrong, and how plausibly" is the column that makes
+        # this a measurement rather than a pass/fail.
+        support, adj, resid, cnt, lam_s, err = 'PASS', '-', None, '-', 'n/a', None
+        M = frozen if name == 'E_layer_misses_sites' else K
         try:
-            resid = SPEC.assert_gauge_self_adjoint(op)
-            adj = 'PASS'
-        except AssertionError as e:
-            resid = float(str(e).split('residual ')[1].split()[0])
-            adj = 'CAUGHT'
-        try:
-            lam, _, nunit, _ = SPEC._class_spectrum(
-                K, idx, pi, SPEC.DEFAULT_K, SPEC.STATIONARY_TOL,
-                unit_modes_expected=want)
-            cnt, lam_s = 'PASS', f'{lam:.9f}'
-            err = abs(lam - truth)
-        except AssertionError as e:
-            cnt, lam_s, err = 'CAUGHT', 'n/a', None
-            if 'self-adjoint' in str(e):
-                cnt = 'n/a (self-adjointness fired first)'
-        print(f'{name:26s} self-adjointness {resid:8.1e} {adj:6s} | '
-              f'unit-mode count {cnt:32s} | lam {lam_s}'
-              + ('' if err is None else f'  (err {err:.1e})'))
+            op, sq = SPEC._gauge(M, idx, pi)
+        except AssertionError:
+            support = 'CAUGHT'
+            op = None
+        if op is not None:
+            try:
+                resid = SPEC.assert_gauge_self_adjoint(op)
+                adj = 'PASS'
+            except AssertionError as e:
+                resid = float(str(e).split('residual ')[1].split()[0])
+                adj = 'CAUGHT'
+            # A FIXED `v0`, because on a corrupted (non-self-adjoint)
+            # operator ARPACK's symmetric mode is not solving the problem it
+            # thinks it is and the number it returns depends on the random
+            # start vector: an earlier run of this stage reported 0.5485 for
+            # case B and this one 0.9962.  That non-reproducibility is itself
+            # part of the finding, and pinning `v0` is what makes the recorded
+            # value quotable.
+            v0 = np.ones(op.shape[0])/np.sqrt(op.shape[0])
+            ev = np.sort(np.abs(SLA.eigsh(op, k=SPEC.DEFAULT_K, which='LM',
+                                          return_eigenvectors=False,
+                                          v0=v0, tol=0.0)))[::-1]
+            nunit = int(np.count_nonzero(
+                np.abs(ev - 1.0) <= SPEC.STATIONARY_TOL))
+            cnt = f'{nunit} unit mode(s): ' + ('PASS' if nunit == want
+                                               else 'CAUGHT')
+            below = ev[ev < 1 - SPEC.STATIONARY_TOL]
+            if below.size:
+                err = abs(float(below.max()) - truth)
+                lam_s = f'{below.max():.9f}'
+        print(f'{name:24s} support {support:6s} | self-adj '
+              f'{"    n/a" if resid is None else f"{resid:7.1e}"} {adj:6s} | '
+              f'{cnt:24s} | lam {lam_s:11s}'
+              + ('' if err is None else f'  (off by {err:.1e})'))
         out.append(_reach_row(n=n, sector='same', notion=f'teeth_{name}',
                               value=resid, route='deliberate corruption',
-                              tolerance=None))
+                              tolerance=err))
     print(f'\ntruth lam = {truth:.12f}')
-    print('A and B are caught ONLY by self-adjointness; C ONLY by the '
-          'unit-mode count. Complementary, not ranked.')
+    print('Read the last two columns together. No guard dominates: A is seen '
+          'only by self-adjointness, C only by the support check, D and E '
+          'only by the unit-mode count. And the guard that fires is not the '
+          'one that predicts how wrong the number is -- A and D fire loudly '
+          'on a number that is right to 1e-15, while E is silent in the '
+          'residual and returns no decay mode at all in the top-8 window '
+          '-- the honest form of the "1e-16, converges in one layer" failure '
+          '`subdominant_modulus` was written against.')
     write({'gap_teeth': out})
 
 
@@ -381,15 +426,37 @@ def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
                     raise AssertionError(f'key {k!r} missing from one route '
                                          f'at n={n}, T={T}')
                 x, y = a[k], b[k]
+                # RELATIVE, not absolute.  `relative_mixed` is ~4.2e3 at
+                # n=8, T=1, so an absolute 6.4e-12 there is 1.5e-15 relative --
+                # comparing the two on one absolute scale would fail a correct
+                # route on the largest-valued notion and pass a wrong one on
+                # the smallest.
+                def _rel(u, v):
+                    return abs(u - v)/max(1.0, abs(u), abs(v))
                 if isinstance(x, dict):
-                    d = max(abs(x[i] - y[i]) for i in x)
+                    d = max(_rel(x[i], y[i]) for i in x)
                 elif isinstance(x, str):
                     d = 0.0 if x == y else 1.0
+                elif k.startswith('arg_'):
+                    # THE ARGMAX LABEL IS NOT WELL DEFINED HERE AND THE WEIGHT
+                    # IS.  Every row functional is exactly constant on Hamming-
+                    # weight classes, so the full-space `argmax` is choosing
+                    # among C(n, w) values that differ only in the last ulp,
+                    # and which index wins is roundoff: at n=6, T=1, mixed, the
+                    # full route reports label 59 and this route reports 31 --
+                    # both weight 5, both in the same 6-fold tie the tie count
+                    # already reports.  Comparing the labels would be comparing
+                    # rounding, so the comparison is on the weight, which is
+                    # the physical content.  `PATTERN.md` rule 11 asks for a
+                    # tie count beside every argmax; this family is the case
+                    # where the count is the ONLY reproducible half.
+                    d = 0.0 if (bin(int(x)).count('1')
+                                == bin(int(y)).count('1')) else float('inf')
+                elif isinstance(y, (int, np.integer)) and not isinstance(
+                        y, bool):
+                    d = 0.0 if int(x) == int(y) else float('inf')
                 else:
-                    d = abs(float(x) - float(y))
-                    if isinstance(y, (int, np.integer)) and not isinstance(
-                            y, bool):
-                        d = 0.0 if int(x) == int(y) else float('inf')
+                    d = _rel(float(x), float(y))
                 if d > worst:
                     worst, where = d, k
             print(f'         T={T:2d}: worst key disagreement {worst:.2e}'

@@ -1099,16 +1099,49 @@ n, which on such a family is pure wasted work — larger n *increases* the sprea
 `[T(eps1) - T(eps2)]/ln(eps2/eps1)` onto `1/(-ln lambda_1)`, per n. Passes to
 2.3e-3 at n=4..10. It needs no amplitude.
 
-## PLAN-D9b — the hazard in the deliverable's own currency
-Second mode's surviving weight at `T_reach(1e-3)`, path:
+## PLAN-D9b — the hazard in the deliverable's own currency **[CORRECTED]**
+**The first table was wrong by three orders of magnitude and the Implementer
+caught it himself.** Corrected, second mode's residual at `T_reach(1e-3)`:
 
-| n | 4 | 8 | 10 | 16 | 20 | 32 | 64 |
-|---|---|---|---|---|---|---|---|
-| residual | 0.0% | 0.3% | **1.7%** | **16%** | **30%** | **62%** | **89%** |
+| n | 6 | 8 | 10 | 11 | 12 |
+|---|---|---|---|---|---|
+| true, measured | 2.5e-8 | 1.1e-6 | **1.8e-5** | 6.1e-5 | 1.7e-4 |
+| originally filed | 2.7e-4 | 3.5e-3 | 1.8e-2 | 3.2e-2 | 5.1e-2 |
 
-**A rank-1 Phase 2 fit validated on n<=10 would look excellent — 1.7% — and be
-wrong by a factor of order one at n=32.** `g_out = Theta(n^-3)` while
-`T_reach = Theta(n)`, so their product decays like `n^-2`.
+Model beyond measurement, marked **[D] not [V]**: 3e-3 at n=16, 9.6e-2 at n=32,
+2.5e-1 at n=64 — and it runs *low* against measurement by 1.5-20x where both
+exist, since it drops k=5,7,...
+
+**The conclusion survives and strengthens.** `g_out * T_reach` still decays like
+`n^-2`, so rank 1 still fails eventually; only the crossover moves. And at
+n<=12 the residual is **<=1.7e-4 — perfect by any standard this project
+applies — while the same fit is wrong by ~10% at n=32.** The family looks well
+behaved exactly where it can be checked, *more* so than first reported.
+
+## PLAN-D11 — a ratio of decay rates is not a residual — Percy
+The error's reusable form, and it is a defect in two playbook sections.
+
+The Implementer filed `exp(-g_out * T_reach)` as the residual. That is the ratio
+of **decay rates with the amplitudes discarded**. The true residual is
+`sum_{i>=2} c_i(b*) lam_i^T / (c_1(b*) lam_1^T)`, and here the amplitudes decide
+it: the dominant label `10...01` is **reflection-symmetric**, the one-wall
+eigenfunction goes like `sin(k pi (j+1)/n)` which is reflection-*anti*symmetric
+for even k, so **`u_k(b*) = 0` exactly for every even k** — measured
+`|u_2(b*)| = 8.7e-15` against `|u_1(b*)| = 2.08`, and `c_2/c_1 ~ 1e-29`
+throughout n=6..12. The real competitor is k=3.
+
+> `g_out` says how fast the competitor dies relative to the survivor. It says
+> nothing about **whether the competitor was ever there** — and on a symmetric
+> label, a symmetry can zero it exactly.
+
+**§0.3 and §2.4 both frame the rank question in terms of `g_out` alone.** On this
+family that framing is off by `1e3`, and the fix is one extra quantity the
+eigensolve already has.
+
+**Caught by §2.8's "ablate before fitting"** — the ablation disagreed with the
+table. *"Had I fitted first, a constant would have absorbed the factor and the
+diagnosis with it"* — which is what §2.8 exists to prevent, now demonstrated on a
+real error rather than argued.
 
 The Implementer's framing is the general warning: *the hazard is not that the
 family is badly behaved, it is that **the family looks well behaved exactly

@@ -43,8 +43,18 @@ Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
 - **The top of the spectrum is a continuum, not an isolated mode.**
   `g_out(1) ~ 3*pi^2*c/(n^2(n-1))` — decaying, against `perfect_matching`'s
   `0.20`–`0.24` flat in `n`. There is no cluster boundary at any rank, so no
-  rank floor travels here from PM and `PATTERN.md` §2.7's
-  `amplitude x lambda_1^T` shape does not apply to this family.
+  rank floor travels here from PM.
+  **But read `theory.tex` Rem. 12 before acting on that.** Rank 1's *measured*
+  residual at the dominant label is `1.8e-5` at `n=10` and `1.7e-4` at `n=12` —
+  fine at every size reachable now — because the dominant label is
+  reflection-symmetric and the `k=2` mode vanishes there exactly. The competitor
+  is `k=3`, and the modelled crossover is `n ~ 20`–`32`. An earlier version of
+  this file quoted `1.7%` at `n=10`; that was a ratio of decay *rates* with the
+  amplitudes discarded and was wrong by `1e3`.
+- **The trap this family is a worked example of:** the residual is invisible at
+  every size Phase 1 can reach and reaches `10%` by `n ~ 32`. A rank-1 fit
+  validated on `n <= 12` would pass every check available and be wrong later.
+  Recorded before any fit exists.
 - **`A6` holds at every depth** (i.i.d. layers), which is what licenses the
   relative-error readout on any lumped route here — not the constancy of `pi`
   on classes.

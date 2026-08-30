@@ -926,3 +926,58 @@ even parity `10...01`, odd parity the single endpoint — which is §2.5's other
 
 *Nothing here is coded as a shortcut yet, so there is no route to refuse outside
 the range. When one is written it must refuse rather than extrapolate.*
+
+## 2026-08-29 — Iggy Implementer (path) — CORRECTION: my hazard table was wrong by 1e3, and how it was caught
+
+**The number I filed was wrong and I found it myself, by running §2.8's ablation
+before fitting anything.** Recording the mechanism because the wrong version is
+the plausible one and I will make it again otherwise.
+
+**What I did.** I reported the second mode's residual at the deliverable depth as
+`exp(-g_out(1) * T_reach)` — `1.7%` at `n=10` rising to `89%` at `n=64`. That is
+the ratio of the **decay rates** `lambda_2^T / lambda_1^T` **with the amplitudes
+discarded.**
+
+**What is true.** The residual is
+`sum_{i>=2} c_i(b*) lambda_i^T / (c_1(b*) lambda_1^T)`. Measured at
+`T_reach(1e-3)`, even-parity block, at `b* = 10...01`:
+
+| n | 6 | 8 | 10 | 11 | 12 |
+|---|---|---|---|---|---|
+| true residual | 2.5e-8 | 1.1e-6 | 1.8e-5 | 6.1e-5 | 1.7e-4 |
+| what I filed | 2.7e-4 | 3.5e-3 | 1.8e-2 | 3.2e-2 | 5.1e-2 |
+| overstated by | 1.1e4 | 3.3e3 | 1.0e3 | 5.3e2 | 2.9e2 |
+
+**Why.** `b* = 10...01` is **reflection-symmetric**, and the one-wall
+eigenfunction for momentum `k` goes like `sin(k pi (j+1)/n)`, which is
+reflection-**anti**symmetric for even `k`. **So `u_k(b*) = 0` exactly for every
+even `k`** — measured `|u_2(b*)| = 8.7e-15` against `|u_1(b*)| = 2.08` and
+`|u_3(b*)| = 1.34` at `n=10`, and `c_2/c_1 ~ 1e-29` throughout `n=6..12`. The
+competing mode is **`k=3`**, not `k=2`, and `lambda_3` is further down.
+
+**What survives.** The qualitative conclusion is unchanged: rank 1 fails
+eventually, because `g_out * T_reach` still decreases like `n^-2`. What moves is
+the crossover — corrected model
+`(c_3/c_1)(lambda_3/lambda_1)^{T_reach}` with `c_3/c_1 ~ 0.34`, giving `3e-3` at
+`n=16`, `1.5e-2` at `n=20`, `9.6e-2` at `n=32`, `2.5e-1` at `n=64`. **[D], a
+model, not a measurement**: it drops `k=5,7,...` and runs low against the
+measurement by `1.5`–`20x` where both exist. Order of magnitude only.
+
+**And the methodological sentence gets stronger, not weaker.** At `n<=12` the
+residual is `<=1.7e-4` — perfect by any standard this project applies — and the
+same fit is wrong by `10%` at `n=32`. The family looks well behaved exactly
+where it can be checked, more so than I said.
+
+**The general lesson, which is the reusable part:** *a ratio of decay rates is
+not a residual.* `g_out` tells you how fast the competitor dies relative to the
+survivor; it says nothing about whether the competitor was ever there. The check
+is **whether the competing mode has any amplitude at the label you evaluate at**,
+and on a symmetric label a symmetry can zero it exactly. `PATTERN.md` §0.3 and
+§2.4 both frame the rank question in terms of `g_out` alone; on this family that
+framing is off by `1e3`, in the conservative direction, and the correction is one
+extra quantity the eigensolve already has. Filed as **D11**.
+
+*How it was caught:* §2.8 says ablate before fitting. The ablation is what
+disagreed with my table. Had I fitted first, a constant would have absorbed the
+factor and the diagnosis with it — which is exactly what §2.8 exists to prevent,
+demonstrated on a real error rather than argued.

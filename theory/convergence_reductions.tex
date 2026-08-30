@@ -701,9 +701,15 @@ so $|R_{\vec 0}(\vec 0)/\pi_{\vec 0}(\vec 0)-1|\le\varepsilon_r$
 \textbf{unconditionally --- a lower bound, never an upper one}, and the gap is
 exactly the question of whether $\vec 0$ is the dominant label. It is not, in
 general (\texttt{convergence\_notions.tex} \S3.3). Two specific ways this bites:
-the argmax label is $\vec 0$ only for $T\ge3$, so a squeeze argument fed by an
-anticoncentration curve is wrong at exactly the shallow depths where the
-crossovers live; and at depth $0$ the optimal label is $\vec 1$.
+the argmax label is $\vec 0$ \emph{only} for $T\ge3$ --- read that as the
+one-sided statement it is, namely that $\vec 0$ is \textbf{not} the argmax below
+$T=3$; that it \emph{is} the argmax above is measured at $n=6,8$ on one family
+and is not a theorem --- so a squeeze argument fed by an anticoncentration curve
+is wrong at exactly the shallow depths where the crossovers live; and at depth
+$0$ the optimal label is $\vec 1$. \textbf{There is no reverse bound at any
+depth}: $\varepsilon_r$ is never bounded above by the anticoncentration entry,
+and a measured agreement is the argmax coinciding, not an identity
+(\texttt{convergence\_notions.tex} \S3.3).
 
 \emph{(d)} \textbf{A5} via R1; \textbf{A3} for the kernel to exist at all.
 Otherwise unconditional. It does \emph{not} need A1, A1$''$ or A2.
@@ -814,6 +820,28 @@ family is exactly two-fold}, not only its subdominant. That is a sharper and
 falsifiable prediction; a family route that finds a simple mixed eigenvalue
 anywhere on a path has a bug.
 
+\textbf{That corollary is path-only and must not travel.} Its hypothesis is the
+isospectrality of the two same-sign parity blocks, which is a \emph{measured
+property of one family}, not part of Prop.~\ref{prop:mixedparity}. On
+\texttt{graphs/cycle} it is false --- the blocks differ by $2.0\times10^{-1}$
+falling to $2.2\times10^{-2}$ over $n=4..12$ --- and correspondingly the cycle
+has odd multiplicities in both sectors ($8$ of $22$, $16$ of $67$, $48$ of $166$
+clusters). \textbf{A simple eigenvalue is a bug on a path and is normal on a
+cycle.} Carrying the corollary as though it were the theorem is the failure this
+document's citation rule exists to prevent, so it is stated here in the negative
+as well as the positive.
+
+\textbf{The cycle is, however, the theorem's best independent confirmation.}
+\textbf{[VERIFIED]} On \texttt{graphs/cycle}, $n=4..12$, same-sign in-class,
+the two sectors return \emph{identical} cluster counts and \emph{identical}
+odd-multiplicity counts at every size ($22/22$, $67/67$, $166/166$). That is
+Prop.~\ref{prop:mixedparity} holding on a family with \emph{none} of the path's
+special structure --- no parity-block isospectrality, no free-fermion
+subset-sum, no uniform even multiplicity --- which is a much stronger test than
+confirming it where everything is degenerate anyway. The proposition and the
+corollary now have visibly different reach, which is the point of separating
+them.
+
 \textbf{The mechanism relayed with it is not right, and the difference matters.}
 It was reported that ``\texttt{perfect\_matching}'s parity blocks differ by
 $O(q^{-n})$''. They do not: measured, $\max|\operatorname{spec}_{\rm
@@ -826,10 +854,20 @@ Nor is the isospectrality a consequence of $1$D connectivity: measured at $q=2$,
 $n=4,5,6$, the parity blocks are isospectral for the path (both rules) and for a
 single fixed perfect matching, and \textbf{not} isospectral for the cycle, the
 star, the complete graph under an i.i.d.\ single-edge rule, or the uniform
-perfect-matching mixture. \textbf{We do not have the mechanism.} It is recorded
-as an open question rather than attributed, because an attribution here would be
-inherited by \texttt{graphs/cycle} --- for which the measurement above already
-says the answer is no.
+perfect-matching mixture. \textbf{We have no \emph{shared} mechanism}, and it is
+recorded as an open question rather than attributed, because an attribution here
+would be inherited by \texttt{graphs/cycle} --- for which the measurement above
+already says the answer is no.
+
+\emph{Partial progress, deliberately not imported.} A mechanism for the
+\texttt{graphs/path} case specifically has since been found (domain-wall grading:
+the parity involution is complementation $A\mapsto\bar A$ in the character basis,
+and the only moves whose sign differs between the two blocks lower the wall
+number, hence sit strictly below the diagonal blocks). It is
+\textbf{family-specific} --- it uses a grading that a general graph does not have
+--- so it belongs in \texttt{families/graphs/path/theory.tex} and not here; the
+derivation is parked in \texttt{\_agents/theorist/log.md} pending the user's
+decision on non-PCG work. Nothing above depends on it.
 
 \paragraph{This is unconditional --- and here is the hypothesis that is
 nonetheless doing work.} Prop.~\ref{prop:sectorsim} carries \textbf{no
@@ -1236,8 +1274,9 @@ hypothesis and holds only past a few layers --- but it routes around that
 proposition entirely and is therefore a genuine cross-check rather than a
 restatement. \textbf{Two conditions on using it}, both of which have caught
 people: it needs the \emph{max-over-labels} weak relative error, not an
-anticoncentration curve (the all-zeros label is the argmax only for $T\ge3$,
-which is exactly the crossover region); and its premise is a measured
+anticoncentration curve (the all-zeros label is \emph{not} the argmax below
+$T=3$, which is exactly the crossover region; that it is the argmax above $T=3$
+is measured, not proved); and its premise is a measured
 inequality, not a theorem, holding from $T=3$ at $n=6$ and $T=4$ at $n=8$ and
 \emph{never} at $n=4$ out to $T=12$.
 

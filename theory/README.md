@@ -12,10 +12,10 @@ picking a folder silently.
 
 | File | Covers | Status |
 |---|---|---|
-| `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written; §1 fixes the eigenvalue indexing for all of `theory/` (T13) and now settles **indexing vs multiplicity** (T15); §3.4 carries `cor:sloperatio` |
-| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open; §2.3 rebuilt (T14); §2.2 **retracted and replaced** by `prop:sectorsim`/`prop:mixedparity`, §2.10 gains `lem:lumpreadout` (T15) |
+| `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written; §1 fixes the eigenvalue indexing for all of `theory/` (T13) and now settles **indexing vs multiplicity** (T15); §3.4 carries `cor:sloperatio` and, new (T16), the parameter-free `eps_r/TVD = sqrt(2 pi A)` amplitude check; §3.3 now states the anticoncentration bound as strictly one-sided |
+| `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open; §2.3 rebuilt (T14); §2.2 **retracted and replaced** by `prop:sectorsim`/`prop:mixedparity`, §2.10 gains `lem:lumpreadout` (T15); T16 adds the back-link list and the widened citation rule to `rem:gapretraction`, and scopes the `prop:mixedparity` corollary away from the cycle |
 | `numerics.tex` | how to evaluate those forms without the floating point lying to you | written (T8); extended (T11) with the docstring-sweep promotions |
-| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs, where each assumption enters, and the scheme for each notion | written (T9/T9a, T10); `C/A` bound corrected (finding 11); `rem:exactdegen` re-measured and given a range, `rem:trichotomy` added — all three top-of-spectrum arms are now live across two families (T15) |
+| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs, where each assumption enters, and the scheme for each notion | written (T9/T9a, T10); `C/A` bound corrected (finding 11); `rem:exactdegen` re-measured and given a range, `rem:trichotomy` added — all three top-of-spectrum arms are now live across two families (T15); T16 corrects the retracted strong-gap bullet and adds `lem:kappaeps`/`rem:kappaunc` on what a [FITTED] amplitude constant can absorb |
 | `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | written (A2a) |
 | `mele_strong_summary.md` | finding aid for Mele et al. — third-party, summary only, never copied | written (A2a) |
 | `eight_notions_plan_summary.md` | finding aid for the upstream eight-notions plan; most of its content is already imported above | written (A2a); **source is not in `sources/` and is volatile — see its Handling section** |
@@ -116,6 +116,22 @@ The case that shows it matters: the relative error's diagonal collapse holds for
 PCG and in the same-sign sector, but is false in general, with a known
 counterexample beating the diagonal by 5.7×. That is a family theorem in the
 shape of a reduction, and the citation rule is what catches it.
+
+**Two extensions of the rule, added 2026-08-29 after it failed to catch
+something.** A retracted claim survived in `approximations.tex` for a day after
+being swept out of `ORDERING.md` and `PATTERN.md`, and had the two documents
+asserting opposite things about the same theorem. Diagnosis and fix:
+
+- **The rule is forward-only.** A reduction names its assumption; no assumption
+  names its dependants, and a retraction has to travel backwards. So a retracted
+  claim now carries a **"where this propagated" list** at the retraction site
+  (`rem:gapretraction` is the worked instance).
+- **The rule's scope missed the shape.** It bound "every reduction in
+  `convergence_reductions.tex` §2"; the survivor was a *warning* — "do not infer
+  X from Y" — in a different file. A negative inference claim is theorem-shaped
+  and harder to justify than the implication it forbids, so: **a claim that some
+  inference is unavailable cites its ground exactly as a reduction cites its
+  assumption, in any file in `theory/`.**
 
 ## On `convergence_notions.tex`
 

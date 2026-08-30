@@ -64,6 +64,58 @@ established. Untagged sentences are definitions or arithmetic. \textbf{Nothing
 is tagged [DERIVED] on the strength of a numerical check}, and a [FITTED] claim
 with no stated range is a defect, not a shorthand.
 
+\paragraph{What a [FITTED] amplitude constant can and cannot absorb.} One more
+requirement on [FITTED], because this project has a live case where the headline
+accuracy figure is not an accuracy figure.
+
+\begin{lemma}[an amplitude constant shifts depth by an amount independent of the
+threshold]\label{lem:kappaeps}
+\textbf{[DERIVED, unconditional]} Let a readout have the form
+$F\big(A\lambda_*^{2T}\big)$ with $F$ strictly monotone, and let $T_\varepsilon$
+be the depth at which it first reaches $\varepsilon$, so that
+\[
+T_\varepsilon=\frac{\ln A-\ln F^{-1}(\varepsilon)}{2\ln(1/\lambda_*)} .
+\]
+Replacing $A$ by $\kappa A$ changes $T_\varepsilon$ by
+\[
+\Delta T=\frac{\ln\kappa}{2\ln(1/\lambda_*)},
+\]
+\textbf{the same for every $\varepsilon$}, whatever $F$ is. Consequently, if the
+measured depth residual at fixed $n$ varies across a window of $\varepsilon$ by a
+span $\sigma$ layers, then \emph{no} choice of $\kappa$ brings the residual below
+$\sigma/2$ layers on that window, and the least-squares value is the one that
+splits the difference rather than one the data determined to a precision.
+\end{lemma}
+
+\begin{proof}
+$F$ and $\varepsilon$ enter only through $F^{-1}(\varepsilon)$, and $\kappa$ only
+through $\ln A$; the two are additively separated. The floor is the minimax of a
+constant against a set of spread $\sigma$.
+\end{proof}
+
+\begin{remark}[the consequence for how such a constant is reported, with the
+project's instance]\label{rem:kappaunc}
+The honest uncertainty on a $\kappa$ of this kind is \textbf{not} a standard
+error and does not shrink with more data: it is the \emph{span of the residual
+over the $\varepsilon$ window it was fitted on}, which is a statement about the
+model class, not about sampling noise. It should be quoted where the constant is
+defined, next to the fitted range, or the next reader will read the fit spread as
+an accuracy.
+
+\textbf{[VERIFIED, \texttt{perfect\_matching}, upstream numbers restated]} The
+mixed-sector amplitude carries exactly one such constant, $\kappa(2)=20.09$. Its
+residual is flat in $n$ (drift $0.005$--$0.01$ layers over $n=2048\to8192$) but
+\emph{not} in $\varepsilon$: $+1.225$, $+1.761$, $+2.104$ layers at $n=8192$ for
+$\varepsilon=10^{-1},10^{-2},10^{-3}$. By Lemma~\ref{lem:kappaeps} the span
+$0.879$ layers is un-absorbable, giving a floor of $\pm0.44$ layers for any
+$\kappa$ at all, and the unweighted-mean fit actually used leaves $\pm0.47$.
+\textbf{So the family's quoted ``$\pm0.5$ layers over three decades of
+$\varepsilon$'' is that spread, essentially exactly --- it is the model-class
+defect measured, not the accuracy of a converged fit}, and it cannot be improved
+by refitting. Improving it requires an $\varepsilon$-dependent term, i.e.\ a
+correction to the readout $F$ or to the $D(2T)$ form, not a better constant.
+\end{remark}
+
 %% =====================================================================
 %% SCOPE. This document is about the two APPROXIMATIONS -- objects that
 %% are not equal to what they approximate. It is deliberately separate
@@ -1301,10 +1353,21 @@ no DL claim to prove. The amplitude step is unchanged: it is $c_1(\vec
 dominant eigenvector squared at the all-zeros label, nothing more. \textbf{Strictly simpler than \#3, by exactly one step.} The
 deleted step is not free, though --- it reappears as the gap between \#1 and
 \#3, which is precisely the question of whether $\vec 0$ is the dominant label.
-So \#1 is a lower bound on \#3, unconditionally, and \textbf{the two are not
-independent notions but the same computation with and without DL}. A phase list
-for \#1 is a phase list for \#3 with the argmax phase removed and a
-depth-regime caveat added in its place.
+So \#1 is a lower bound on \#3, unconditionally. A phase list for \#1 is a phase
+list for \#3 with the argmax phase removed and a depth-regime caveat added in its
+place.
+
+\textbf{The bound is one-sided and there is no reverse.} \#1 never bounds \#3
+above, at any depth, under any hypothesis. Where the two are measured equal ---
+\texttt{perfect\_matching} at $n=6,8$ for $T\ge3$ --- that is the argmax
+coinciding at those sizes and depths, not an identity of notions, and ``$T\ge3$''
+is established on its lower side only (below $3$ the argmax is provably elsewhere;
+above $3$ it is measured, at two sizes, on one family). Do not write ``\#1 $=$
+\#3''; see \texttt{convergence\_notions.tex} \S3.3, which states the rule. This
+paragraph previously ended ``the two are not independent notions but the same
+computation with and without DL'', which is true of the \emph{scheme} and was
+read as an identity of the \emph{notions}; the sentence has been removed rather
+than qualified.
 
 \paragraph{\#2, \#2$'$ Spectral gap --- no label step, no amplitude step.}
 Both steps are absent: there is no label, and the amplitude is exactly what this

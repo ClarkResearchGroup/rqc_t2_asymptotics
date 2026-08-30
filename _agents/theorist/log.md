@@ -1412,3 +1412,168 @@ Two things this does not kill, and one it makes easier:
 obstruction, and I did not find the formula. Anyone resuming should start from
 the triangular dressing, not from the undressed determinants.
 
+
+---
+
+## 2026-08-29 — T16: the cross-document contradiction, two PCG items, one relay correction
+
+All four items are arithmetic or textual on existing numbers. No new runs except
+one 2 s free-fermion verification (previous entry) and one arithmetic script.
+
+### 1. `approximations.tex` vs `prop:sectorsim`. Fixed, and the diagnosis is the part worth keeping.
+
+The surviving text was the notion-\#2$'$ bullet: "Do not infer the strong gap
+from the weak one... Compute both." Replaced by the positive statement,
+`lambda_1(mixed) = max_parity lambda_1(same,parity)` exactly, cited to
+`prop:sectorsim` **and** `prop:mixedparity` (the old bullet cited nothing), with
+`prop:sectorsim`'s one real hypothesis spelled out inline (layers built from the
+per-edge kernels with sector-independent mixing weights).
+
+I added a guard the Manager did not ask for and that I think is the more likely
+next error: **"the strong gap is free" must not widen into "the mixed sector need
+never be computed."** The similarity is not an isometry; \#4 still needs the
+mixed sector. \#2$'$ is the only strong notion this makes free. Without that
+sentence the fix trades one over-generalisation for another.
+
+**Why the citation rule missed it.** Two independent gaps, both fixable in the
+rule rather than by vigilance:
+
+1. **Forward-only.** Reductions name assumptions; assumptions name no
+   dependants. Retractions travel backwards along links that did not exist.
+   Fix: `rem:gapretraction` now carries a "where this propagated" list, and that
+   is now the convention.
+2. **Scope missed the shape.** The rule binds "every reduction in
+   `convergence_reductions.tex` §2". The survivor was a *warning* in a *different
+   file*. But "do not infer X from Y" is theorem-shaped — asserting no
+   implication holds is strictly harder than asserting the implication — and it
+   was sitting uncited in a bulleted warnings list, where uncited looks normal.
+   Fix: the rule now covers **negative inference claims in any `theory/` file**.
+
+Both written into `theory/README.md` as well, because the rule is stated there.
+
+### 2. The `eps_r/TVD` check — the Manager is right, and my own numbers were the wrong ones.
+
+`convergence_notions.tex` §3.4 had "predicted `sqrt(2 pi A)` = 28.92 and 51.64
+vs measured 29.46 and 52.05 (1.8%, 0.8%, same direction, same improvement)".
+**Those "predictions" were not predictions.** `28.92 = sqrt(2 pi) * 11.54` and
+`51.64 = sqrt(2 pi) * 20.60` — built from the *measured* `c(n)`. So I had
+labelled a consistency check between two measurements as a parameter-free test,
+and it was the weaker of the two tests available. My own error, from the T15
+entry; the Manager caught it via the formula compiler.
+
+The parameter-free numbers, `A = gamma(2) n`, `gamma(2) = 2.15934`, nothing
+fitted: `sqrt(2 pi A)` = **29.467** vs 29.46 (**-0.025%**) and **52.091** vs
+52.05 (**-0.079%**). Three orders of magnitude better than I had recorded.
+
+**Two things fell out that are worth more than the correction:**
+
+- **The two routes disagree about `A` and cannot both be unbiased.** Solving
+  each: ratio route gives `A = 138.13, 431.18` against `gamma n = 138.20,
+  431.87`; the `c(n)` route gives `c^2 = 133.17, 424.36`. A **3.7% and 1.6%**
+  shortfall in the same quantity. One-signed and shrinking in `n` — the
+  signature of a finite-`n`/finite-depth correction in the fitted `c`, not an
+  error in `gamma`. So **`c(n)` must not be quoted as confirming `gamma`**;
+  it was, by me, in T15.
+- **The ratio's own residual does not improve with `n`** (0.025% -> 0.079%),
+  opposite to the `c(n)` route, and 0.079% is ~8x the precision `52.05` is
+  quoted to, so it is not rounding. Excellent agreement, but its `n`-trend is
+  *not* evidence of convergence and I said so in the doc rather than letting
+  "improving with n" survive from the old text.
+
+Also stated the *reason* the ratio is the better test, which is shared and not
+PCG: `eps_r/Err = sqrt(2 pi A)` is **constant in depth**, so it isolates the
+amplitude with the decay divided out, whereas a depth-to-reach compresses an
+`x%` amplitude error to `ln(1+x)/ln(1/lam_*)` layers.
+
+### 3. `kappa`'s missing uncertainty. Generalised into a lemma, and the headline turns out to be the defect.
+
+The family docs already carry the honest note; the Manager wanted it in the
+theory. What is shared is not the number but the impossibility, so I wrote
+`lem:kappaeps` in `approximations.tex`:
+
+> for a readout `F(A lam^{2T})` with `F` strictly monotone, replacing `A -> kappa A`
+> shifts `T_eps` by `ln kappa / (2 ln(1/lam_*))` — **the same for every `eps`,
+> whatever `F` is**, because `F` and `eps` enter only through `F^{-1}(eps)` and
+> `kappa` only through `ln A`, additively separated. Hence if the residual spans
+> `sigma` layers across an `eps` window, **no** `kappa` gets below `sigma/2`.
+
+Then the arithmetic, which I had not expected to be this clean. PCG's residuals
+at `n=8192` are `+1.225, +1.761, +2.104` layers. Span `0.879`; minimax floor
+`+/-0.4395`; the unweighted-mean fit actually used leaves `+/-0.472`.
+**The family's quoted "+/-0.5 layers over three decades of eps" is that spread,
+essentially exactly.** So the headline accuracy figure is not an accuracy: it is
+the model-class defect measured, and no refit can improve it. Improving it needs
+an `eps`-dependent term — a correction to `F` or to the `D(2T)` form — not a
+better constant. Recorded in `rem:kappaunc`.
+
+I did **not** touch `families/perfect_matching/` (not mine); the family text is
+already honest, it just did not know the floor was provable.
+
+### 4. The `anticoncentration == relative_weak` relay error. The theory said it; it did not say it *sharply*.
+
+Checked all three places. `convergence_notions.tex` §3.3 and
+`convergence_reductions.tex` §2.1(c) both state "lower bound, never an upper
+one". So the shared theory was not wrong. **But two phrasings invited exactly
+the Manager's collapse and I have removed both:**
+
+- **The `T>=3` phrasing.** Both files said "the argmax label is `0` only for
+  `T>=3`". Grammatically that asserts the negative (fails below 3) while
+  *implying* the positive (holds at and above 3) as though universal. It is a
+  measurement at `n=6,8` on one family. Rewritten everywhere as the one-sided
+  statement it is, with "that it *is* the argmax above is measured, not proved"
+  attached.
+- **`approximations.tex`'s "the two are not independent notions but the same
+  computation with and without DL".** True of the *scheme*, and read as an
+  identity of the *notions*. **Deleted rather than qualified** — a sentence whose
+  only failure mode is being read correctly-about-the-wrong-object does not
+  improve with a rider.
+
+Added a standing paragraph to `convergence_notions.tex` §3.3 stating the rule
+positively: `#1 <= #3` is the whole relation, there is no reverse bound
+conditional or otherwise, a measured equality is the argmax coinciding at those
+`(n,T)`, and substituting an anticoncentration curve where the max-over-labels
+is meant **under-reports**, which by H1 is the direction that certifies a design
+that has not been certified.
+
+### 5. Cycle absorption (small, as instructed)
+
+Into `convergence_reductions.tex` §2.2:
+- the "entire mixed spectrum is two-fold" corollary is explicitly scoped
+  **path-only**, with the cycle counterexample attached (blocks differ
+  `2.0e-1 -> 2.2e-2`; odd multiplicities `8/22, 16/67, 48/166`). Stated in the
+  negative as well as the positive: *a simple eigenvalue is a bug on a path and
+  normal on a cycle*.
+- the cycle is recorded as `prop:mixedparity`'s **best independent
+  confirmation** — identical cluster and odd-multiplicity counts in both sectors
+  at every `n=4..12`, on a family with none of the path's special structure.
+  Confirming a theorem where everything is degenerate anyway is a weak test;
+  this is not.
+- "we do not have the mechanism" downgraded to "no *shared* mechanism", with a
+  pointer to the parked path derivation and an explicit note that it is
+  family-specific and was deliberately not imported.
+
+### 6. False negative in this log, corrected
+
+Line ~153 said "every fixed graph in our taxonomy fails both lumping
+conditions". Wrong: it generalised from the *Hamming-weight* partition (which
+does fail, 0.33-0.51 residual) to *all* partitions. The path's **reflection** is
+an exact lumping (`<=1.1e-16`, `pi` spread exactly 0 on orbits). Marked in place
+with a pointer, since the log is append-only and a correction only at the end
+would not be seen by someone reading the original.
+
+Worth naming the shape: the true statement was about the partitions that buy
+*reach*, and I wrote it as a statement about all lumpings. **A negative result is
+only as general as the search that produced it**, and mine had searched one
+partition. This is the same defect as item 4's `T>=3` — a measured non-existence
+written with universal scope.
+
+### Not done / open
+
+- The `theory/` documents still have no LaTeX build (T4). I added a `\ref` to
+  `cor:sloperatio` within `convergence_notions.tex` (same file, safe) and
+  deliberately used prose pointers rather than new cross-file `\ref`s.
+- `cor:sloperatio`'s factor-2 test over a common window of `n` is **still** the
+  cheapest outstanding check in this area and still nobody has run it.
+- Whether the `c(n)` route's 1-2% bias is finite-depth or finite-`n` is
+  undetermined; two more sizes would settle it and I did not have them.
+

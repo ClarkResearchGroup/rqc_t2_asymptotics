@@ -275,12 +275,54 @@ $1/(-\ln\lambda_1)$, which holds to $2.3\times10^{-3}$.
 \begin{remark}[The hazard is that the family looks well behaved where it can be checked]
 \label{rem:invisible}
 Since $g_{\text{out}}(1)=\Theta(n^{-3})$ while $T_{\text{reach}}=\Theta(n)$, the
-product \emph{decreases} like $n^{-2}$. The second mode's surviving weight
-$\exp(-g_{\text{out}}(1)\,T_{\text{reach}}(10^{-3}))$ is $0.0\%$ at $n=4$,
-$1.7\%$ at $n=10$, $16\%$ at $n=16$, $62\%$ at $n=32$, $89\%$ at $n=64$.
-\textbf{A rank-1 fit validated on $n\le10$ would look excellent and be wrong by a
-factor of order one at $n=32$.} The continuum does not announce itself in the
-range Phase 1 reaches.
+product $g_{\text{out}}(1)\,T_{\text{reach}}$ \emph{decreases} like $n^{-2}$, so
+rank~1 must eventually fail. \textbf{But the rate ratio is not the residual, and
+substituting one for the other overstates the effect by three orders of
+magnitude here} --- see the correction below. The residual is
+$\sum_{i\ge2}c_i(b^\ast)\lambda_i^T \big/ c_1(b^\ast)\lambda_1^T$, and the
+amplitudes matter:
+
+\begin{center}
+\begin{tabular}{l|ccccc|cccc}
+$n$ & 6 & 8 & 10 & 11 & 12 & 16 & 20 & 32 & 64\\\hline
+residual & 2.5e-8 & 1.1e-6 & 1.8e-5 & 6.1e-5 & 1.7e-4 & 3e-3 & 1.5e-2 & 9.6e-2 & 2.5e-1\\
+ & \multicolumn{5}{c|}{\emph{[V]}, measured} & \multicolumn{4}{c}{\emph{[D]}, model below}
+\end{tabular}
+\end{center}
+
+\textbf{The competitor is mode $k=3$, not $k=2$.} The dominant label
+$b^\ast=10\cdots01$ is reflection-symmetric, and the one-wall eigenfunction for
+momentum $k$ goes like $\sin(k\pi(j+1)/n)$, which is reflection-\emph{anti}symmetric
+for even $k$. So $u_k(b^\ast)=0$ exactly for every even $k$: measured
+$|u_2(b^\ast)|=8.7\times10^{-15}$ against $|u_1(b^\ast)|=2.08$ and
+$|u_3(b^\ast)|=1.34$ at $n=10$, and $c_2(b^\ast)/c_1(b^\ast)\sim10^{-29}$ at
+$n=6..12$. The extrapolation above is
+$(c_3/c_1)\,(\lambda_3/\lambda_1)^{T_{\text{reach}}}$ with $c_3/c_1\approx0.34$
+(measured $1.70,0.45,0.42,0.37$ at $n=6,8,10,12$, mildly decreasing); it is a
+\emph{model}, it drops $k=5,7,\dots$, and it runs low against the measurement by
+a factor $1.5$--$20$ in the range where both exist. Treat the $n\ge16$ column as
+an order of magnitude.
+
+\textbf{The methodological point, which is not about paths.} A rank-1 fit
+validated on $n\le12$ would show a residual of $10^{-4}$ or better --- perfect by
+any standard this project applies --- and be wrong by $10\%$ at $n=32$.
+\emph{The hazard is not that the family is badly behaved; it is that the family
+looks well behaved exactly where it can be checked.} That is a warning about
+method rather than about this connectivity, and it is recorded here
+\textbf{before any fit exists}, which is the only time such a warning is worth
+anything.
+\end{remark}
+
+\begin{remark}[Correction, kept because the wrong version is the plausible one]
+An earlier version of this remark reported the residual as
+$\exp(-g_{\text{out}}(1)\,T_{\text{reach}})$ --- $1.7\%$ at $n=10$ rising to
+$89\%$ at $n=64$. That is the ratio of the \emph{rates}
+$\lambda_2^T/\lambda_1^T$ with the \emph{amplitudes} discarded, and it
+overstates the residual by $1.0\times10^3$ at $n=10$ (measured $1.8\times10^{-5}$).
+The error was found by running the \S2.8 ablation before fitting anything, which
+is the only reason it did not reach a fitted constant. \emph{A ratio of decay
+rates is not a residual; the check is whether the competing mode has any
+amplitude at the label you are evaluating at.}
 \end{remark}
 
 \subsection{The dominant label, and the amplitude}
@@ -376,10 +418,41 @@ reproduces the exact curve'' passing, by agreement rather than by construction.
   object, which is the shape \texttt{PATTERN.md} \S0.3 demands --- an
   $L^2$-accurate eigenvector cannot certify an amplitude at the extremal label,
   which sits in the tail of $\pi$.
-\item \textbf{What functional form replaces ``amplitude $\times\lambda_1^T$''?}
-  With a continuum top, a single exponential is the wrong shape and fitting one
-  is the error \texttt{PATTERN.md} rule 5 warns about. A scaling collapse over
-  $k\pi/n$ is the natural candidate. Not attempted.
+\item \textbf{What functional form replaces ``amplitude $\times\lambda_1^T$''
+  once $n$ is large enough for the continuum to bite?} \emph{This is the live
+  question and the family was set down in front of it.} Stated so whoever
+  resumes need not re-derive the plan:
+
+  \emph{Where it stands.} At the sizes reachable now the question is not yet
+  live --- rank~1 is good to $1.7\times10^{-4}$ at $n=12$
+  (Rem.~\ref{rem:invisible}), so a rank-1 Phase 2 would pass every check
+  available. The model says the residual reaches $10^{-2}$ near $n=20$ and
+  $10^{-1}$ near $n=32$.
+
+  \emph{What I would have measured, and why it needs no fitted constant.} The
+  exact curve at the dominant label is
+  $\varepsilon_r(T)=\sum_{S}c_S(b^\ast)\bigl(1-\sum_{k\in S}e_k\bigr)^{T}$ over
+  subsets $S$, with the $e_k$ already exact (Prop.~\ref{prop:ff}) and
+  $c_S(b^\ast)$ the squared eigenvector value. Every ingredient is a computed
+  quantity, so the truncation to $|S|\le m$ is an \emph{ablation}, not a fit:
+  increase $m$, report the residual in layers against the exact curve, and read
+  off how $m$ must grow with $n$. Two things make it cheap and one makes it
+  informative. Cheap: reflection symmetry kills every even-$k$ one-wall mode at
+  $b^\ast$ exactly, so the surviving one-particle terms are $k=1,3,5,\dots$;
+  and the subsets that matter at $T\sim n$ have $\sum_{k\in S}e_k\lesssim 1/T$,
+  i.e.\ $|S|\lesssim5$, so the sum is over a small low-energy sector rather than
+  over $2^{n-1}$ subsets. Informative: with $T\sim n$ and $e_k\sim k^2/n^3$, the
+  combination $T\sum e_k$ depends on $n$ only through $k\pi/n$, which is what
+  makes a \textbf{scaling collapse} the natural candidate shape --- and a
+  collapse is falsifiable without a free parameter, unlike a fitted exponential.
+
+  \emph{What would have to come from the Theorist rather than from measurement:}
+  whether $c_S(b^\ast)$ has a closed form. The eigenvectors are Slater
+  determinants over the one-wall modes, so a determinant formula is the obvious
+  candidate and upstream says implementing it ``would make linear graphs exact
+  and polynomial at any $N$'' --- and that they never did. \textbf{Do not fit a
+  single exponential to bridge this gap};
+  Rem.~\ref{rem:invisible} is the reason, and rule 5 is the rule.
 \item \textbf{A1} --- see \S4.
 \item \textbf{Does the continuum recur on \texttt{graphs/cycle} and the brickwork
   cells?} A cheap falsification for whoever activates them.

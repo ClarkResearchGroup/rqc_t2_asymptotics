@@ -3452,3 +3452,35 @@ He nearly filed the 69 s as evidence that **time** binds where **memory** does,
 **which would have inverted SP2-d.** Every number in his notes now says what the
 load was. Belongs beside the tolerance near-miss: **the profiler is part of the
 experiment.**
+
+## THE REFERENCE FILES RECORDED CONTENTION AND CALLED IT COST
+When the session limit killed all nine agents, they were mid-re-gate against
+Sammy's changed `shared/kernels.py`, and they left **timing fields across four
+families showing large regressions**: `graphs/path` phase0 **36.2 s -> 87.5 s**
+(its own ratio field going 0.939 -> 2.269, i.e. flagging itself as 2.3x over its
+cost model), cycle spectrum 7.7 -> 15.2, and others at 36.6 -> 67.5 and 52.6 -> 83.4.
+
+**Those regressions are not real.** Sammy's own table has `graphs/path` full row
+set at **2.6 / 2.4 / 2.2x FASTER** (39.4/213.1/902.3 -> 15.4/88.2/404.4). Re-run on
+a quiet machine just now: **37.7 s, ratio 0.98x, "ok"** — the original number. The
+87.5 s was **eight agents re-gating simultaneously.**
+
+> **A reference file that stores a timing stores the load it was measured under.**
+> Physics in these files is reproducible; timings are not, and they sit in the same
+> artifact with nothing distinguishing them.
+
+Consequence, and it is the dangerous part: **a future reader diffing these sees a
+2.4x regression that never happened**, immediately after a shared-layer patch —
+i.e. exactly where they would believe it. **This would have been read as Sammy's
+patch causing a regression it in fact reverses.**
+
+**Design item:** either timing fields carry the load average they were taken under
+(Sammy already does this in his notes, and it is why his numbers survived and the
+families' did not), or they come out of the committed artifact. **Filed as SP3.**
+Remaining suspect timings, not yet re-measured on a quiet machine: cycle
+`spectrum`/`amplitude`, complete `spectral`/`phase1`/`reduced_gate`, both brickwork
+`phase0`s. **Their physics is unaffected — only the cost fields.**
+
+This is the load-average sibling of the profiler finding from the same shift:
+`matching_dp(80,2)` measured **69.1 s under `tracemalloc` and 15.2 s clean.**
+**Twice in one day the measuring apparatus produced the number.**

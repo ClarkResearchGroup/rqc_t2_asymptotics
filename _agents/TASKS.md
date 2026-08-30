@@ -1431,7 +1431,7 @@ its 2.15 GB array and **will swap on this machine.** Measured availability
 mid-session is 6.3 GiB against an 8.0 GiB ceiling — the ceiling is again above
 what the machine holds.
 
-## PLAN-D7 CONFIRMED ON A SECOND FAMILY — Percy, raise its priority
+## PLAN-D7 CONFIRMED ON THREE FAMILIES — Percy, this is now the top playbook item
 Phase 0b names *"an edge-averaged mixture over the same edges"* as **the**
 wrong-layer-rule corruption. The path Implementer found that is the **correct**
 rule for his family, making the stage a no-op. **The cycle Implementer has now
@@ -1455,3 +1455,38 @@ A transposed applier is invisible to the diagonal at **exactly 0.00e+00 on 22 of
 24 rows** (2.22e-16 on the other two). PM records 7.8e-16. So on the cycle the
 diagonal is **bit-identical**, and the honest statement is stronger than "no
 tolerance will catch it" — there is nothing to catch.
+
+## D7, third independent confirmation — `graphs/complete`
+Every graph family that has run Phase 0b has found the named corruption inert,
+because **edge-averaging is their own rule**. Three measured — path, cycle,
+complete — and `star` shares the rule, so **inert on four of seven cells.**
+
+Each implementer invented a working replacement unprompted, and they are *not the
+same corruption*, which is the useful part:
+
+| family | live wrong rule | caught, full / diagonal |
+|---|---|---|
+| cycle | `brickwork/periodic_boundary` | 1.7e-1..6.1e-1 / also on diagonal |
+| cycle | `dropped_wraparound_edge` = `graphs/path` on n sites | 1.4e-1..3.4e-1 |
+| complete | `uniform_random_matching` = `perfect_matching` | 2.8e-1..5.8e-1 / 1.0e-1..5.8e-1 |
+
+So the general form is **the layer rule from a different cell of the grid on the
+same connectivity** — and which cell that is depends on the family, which is
+precisely why naming one instance was wrong.
+
+## §0.6 item 1: bit-exact on two families, not merely at machine epsilon
+Transposed-applier blindness on the diagonal: **exactly 0.0e+00** at n=6 and n=8
+for `complete` (4.4e-16 at n=4), and **exactly 0.00e+00 on 22 of 24 rows** for
+`cycle`. PM records 7.8e-16. The honest statement is not "no tolerance will catch
+it" but **"there is nothing to catch."**
+
+## A cost model borrowed across families is not a cost model
+`graphs/complete`'s Phase 0 cost 26.3 s against a predicted 7.9 s — **3.3x low** —
+because `SEC_PER_TWIRL_MB` was transplanted from `graphs/path` without
+re-measuring. Path's mixture is `n-1` edges; complete's is `C(n,2)`, so per-twirl
+overhead amortises differently.
+
+Harmless tonight under the 600s cap. **Not harmless at 120s**, and it is the same
+shape as every other cross-family transplant this project has caught: the thing
+transferred was fitted on one family's structure. Worth a line in `PATTERN.md`
+where the cost model is introduced.

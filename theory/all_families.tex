@@ -41,7 +41,7 @@ comparable; the depths in the per-cell files are not.
 perfect matching
   & $\lambda_*=0.4$
   & $0.546\,\ln(2.159\,n/\varepsilon)$
-  & $0.757\,n + 0.546\ln\tfrac1\varepsilon$
+  & $0.756\,n - 0.546\ln n + 0.546\ln\tfrac1\varepsilon + 1.46$
   & $0.546\,\ln(0.586\sqrt n/\varepsilon)$
   & $0.546\,\ln(\fitted{2.446}\,n^{2.449}/\varepsilon)$ \\[3pt]
 \texttt{graphs/complete}
@@ -115,7 +115,19 @@ column rather than a footnote.
 
 \medskip
 \noindent
-\textbf{4.\ The complete graph's $5/6$ is exactly a gates-per-site slope.}  Its
+\textbf{4.\ The strong row is no longer amplitude-free, and its remainder is not
+$O(1)$.}  Measured this afternoon: the mixed argmax is a weight-1 diagonal and
+$C\,\tilde\pi(1)\to1$ in both coordinates, giving
+$T = 1.512942\,n - 1.091357\ln n + 1.091357\ln\frac1\varepsilon + 2.9289 + o(1)$
+--- to $0.015$ layers at $n=1024$, and reproducing nine exhaustive upstream
+crossings from an unrelated route.  \textbf{Caveat that must travel with this
+entry:} the $2^n$ argmax claim licensing it is verified only for $n\le10$,
+$T\le12$, $q\le3$, while the row is quoted at $n=1024$.  \emph{The wall on this
+row is now a label claim, not a memory wall.}
+
+\medskip
+\noindent
+\textbf{5.\ The complete graph's $5/6$ is exactly a gates-per-site slope.}  Its
 coefficient $0.833 = 5/6$ is $1/\lim_n n(1-\lambda_1)$, and $6/5$ was measured
 directly to $n=8192$.  Upstream conjectured $5/6$ from a fitted slope; in this
 unit it is the entry itself.

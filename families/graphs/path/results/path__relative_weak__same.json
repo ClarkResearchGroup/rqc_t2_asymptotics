@@ -118,5 +118,25 @@
   "q": 2,
   "route": "dense_2n_deviation",
   "sector": "same"
+ },
+ {
+  "T_reach_0.001": 310.7499023880656,
+  "T_reach_0.01": 225.26902896487556,
+  "T_reach_0.1": 140.14742337751915,
+  "collapse_ratio_max": 1.0,
+  "cost_seconds": 21.948,
+  "eps_at_max_depth": 9.79869308598964e-05,
+  "floor": 2.2737367544323206e-13,
+  "floor_margin": 100.0,
+  "lambda_1_closed_form": 0.9734272458929025,
+  "last_usable_depth": 397,
+  "max_depth_run": 397,
+  "min_eps_kept": 9.79869308598964e-05,
+  "n": 10,
+  "plateau_relative_drift_last20": 7.814837022726691e-07,
+  "plateau_scaled_median": 4.312008989077327,
+  "q": 2,
+  "route": "dense_2n_deviation",
+  "sector": "same"
  }
 ]

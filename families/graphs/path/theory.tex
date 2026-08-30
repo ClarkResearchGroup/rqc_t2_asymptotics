@@ -231,6 +231,58 @@ transfer to the cycle (measured false there), and upstream reports that loops
 destroy the free-fermion structure, so Prop.~\ref{prop:ff} is path-only.
 \end{remark}
 
+\subsection{The exact depth curve, and how depth-to-reach scales}
+
+\emph{[V]}, same-sign, $q=2$, $n=4..10$, all $2^n$ rows, additive deviation
+gauge with reprojection, floor-and-plateau passed at every $n$ kept
+(\texttt{phase1.py}; series in
+\texttt{results/path\_\_relative\_weak\_\_same.json}).
+
+\begin{proposition}[Depth-to-reach collapses onto the closed-form rate]
+\label{prop:reach}
+\[
+   T_{\text{reach}}(\varepsilon,n) \;=\; \frac{\ln\bigl(A(n)/\varepsilon\bigr)}{-\ln\lambda_1(n)},
+   \qquad \lambda_1 = 1-e_1 ,
+\]
+with $A(n)$ flat: $5.67, 4.46, 4.21, 4.31$ at $n=4,6,8,10$.
+\end{proposition}
+
+Tested in the form that does not need $A$: $\alpha(n) :=
+[T(10^{-3})-T(10^{-1})]/\ln 100$ must equal $1/(-\ln\lambda_1)$. Measured against
+the closed form, relative error $7.2\times10^{-7}$ / $1.1\times10^{-4}$ /
+$7.5\times10^{-4}$ / $2.3\times10^{-3}$ at $n=4,6,8,10$. So $T_{\text{reach}}$ is
+$\Theta(n)$ layers, and one layer is one gate.
+
+\emph{Measured, and worth recording as a positive for \textbf{A1}$''$:} the
+maximum over label \emph{pairs} equals the maximum over the diagonal to
+$1.0000$ at every $n$ and every depth in this range, i.e.\ the diagonal collapse
+is exact here. \emph{[V]}, $n=4..10$, $q=2$, all depths to $\varepsilon<10^{-4}$.
+
+\begin{remark}[Why \texttt{PATTERN.md} \S1.2's three-slope test cannot pass here]
+The three slopes $dT/d\ln n$ come out $124.3, 201.3, 278.6$ --- relative spread
+$0.766$ against the $\sim\!0.01$ the step asks for --- and neither diagnosis it
+offers is the cause. The regime \emph{is} asymptotic and there is no
+normalisation error (one layer is one gate, so $s=T$). By
+Prop.~\ref{prop:reach}, consecutive $\varepsilon$ decades must differ in slope by
+$\ln 10 \cdot d[1/(-\ln\lambda_1)]/dn = 5\ln 10 = 11.51$; measured $11.83$ and
+$11.88$. \textbf{The test presumes the $\varepsilon$-dependence of
+$T_{\text{reach}}$ is $n$-independent, which needs a $\Theta(1)$ gap; ours is
+$\Theta(1/n)$.} The invariant that does work is the collapse of
+$[T(\varepsilon_1)-T(\varepsilon_2)]/\ln(\varepsilon_2/\varepsilon_1)$ onto
+$1/(-\ln\lambda_1)$, which holds to $2.3\times10^{-3}$.
+\end{remark}
+
+\begin{remark}[The hazard is that the family looks well behaved where it can be checked]
+\label{rem:invisible}
+Since $g_{\text{out}}(1)=\Theta(n^{-3})$ while $T_{\text{reach}}=\Theta(n)$, the
+product \emph{decreases} like $n^{-2}$. The second mode's surviving weight
+$\exp(-g_{\text{out}}(1)\,T_{\text{reach}}(10^{-3}))$ is $0.0\%$ at $n=4$,
+$1.7\%$ at $n=10$, $16\%$ at $n=16$, $62\%$ at $n=32$, $89\%$ at $n=64$.
+\textbf{A rank-1 fit validated on $n\le10$ would look excellent and be wrong by a
+factor of order one at $n=32$.} The continuum does not announce itself in the
+range Phase 1 reaches.
+\end{remark}
+
 \section{Assumptions used}
 
 \begin{itemize}

@@ -712,3 +712,124 @@ fire where there are no classes. Second check-that-cannot-fail found in a day,
 from the opposite cause to `assert_reversible`'s (that one is constant in its
 arguments; this one has no object to name). Worth carrying because my route is
 what exposed it.
+
+## 2026-08-29 — Iggy Implementer (path) — Phase 1.1 / 1.2: the informative failure, and it is sharper than I predicted
+
+`families/graphs/path/phase1.py`. `n = 4..10`, `q = 2`, same-sign, all `2^n`
+rows, exact, no approximation. 25.8 s against a predicted 27.8 s (0.93x).
+Curve in `results/path__relative_weak__same.json`, record in `results/phase1.json`.
+
+**Gauge choice, and it went the other way from the obvious reading.** §0.6
+item 6 offers two gauges and the usual reason to pick the additive one is that
+the ratio gauge needs `A6` — but `A6` holds at every depth here, so that argument
+is unavailable. I picked additive anyway, for a different reason: the ratio-gauge
+recursion is `u -> K u` with `K` acting on **functions**, and
+`shared.kernels.apply_layer` carries **rows**. Using it there would have needed a
+transposed applier, which is §0.6 item 1's error and is measured on this family
+at exactly `0.00e+00` on every diagonal readout. The additive recursion
+`w_{t+1} = w_t K` is the row direction, needs only `pi K = pi`, and reuses the
+audited applier. *Reaching for the conditionally-licensed gauge and writing a new
+applier to use it would have traded a real assumption for a silent bug.*
+
+### 1.1 — the curve
+
+| n | T(1e-1) | T(1e-2) | T(1e-3) | plateau drift (last 20) | pair/diag |
+|---|---|---|---|---|---|
+| 4 | 25.81 | 40.54 | 55.26 | 1.3e-11 | 1.0000 |
+| 6 | 59.91 | 96.22 | 132.54 | 2.0e-09 | 1.0000 |
+| 8 | 98.57 | 159.10 | 219.72 | 4.7e-08 | 1.0000 |
+| 10 | 140.15 | 225.27 | 310.75 | 7.8e-07 | 1.0000 |
+
+Floor-and-plateau passed at every `n` kept. **The diagonal collapse is exact
+here** — the max over label *pairs* equals the max over the diagonal to
+`1.0000` at every `n` and every depth, which is a measured positive for `A1''`
+in this sector and means the pair max cost nothing to compute honestly.
+
+### 1.2 — the three slopes disagree by 77x what the step allows, and neither of its two diagnoses is the cause
+
+```
+  eps=1e-1: dT/d ln n = 124.26 (r=0.9849)   dT/dn = 19.13 (r=0.9991)
+  eps=1e-2: dT/d ln n = 201.25 (r=0.9858)   dT/dn = 30.96 (r=0.9993)
+  eps=1e-3: dT/d ln n = 278.58 (r=0.9861)   dT/dn = 42.84 (r=0.9994)
+  relative spread 0.766 in both coordinates; PATTERN 1.2 wants ~0.01
+```
+
+§1.2 says there are "exactly two diagnoses and they are easy to tell apart":
+not asymptotic yet, or a normalisation error. **It is neither.** I ran §0.7's
+30-second self-check first, as instructed, and there is no convention mismatch —
+one layer is one gate here, so `s` and `T` coincide and there is no factor to
+find. And it is not "not asymptotic yet": the curve is a *clean* single
+exponential at the exact closed-form rate. Test:
+
+```
+   T_reach(eps, n)  =  ln( A(n) / eps ) / ( -ln lambda_1(n) )
+```
+
+so `alpha(n) := [T(1e-3) - T(1e-1)] / ln(100)` must equal `1/(-ln lambda_1)`:
+
+| n | alpha measured | `1/(-ln lambda_1)` closed form | rel. err | A(n) |
+|---|---|---|---|---|
+| 4 | 6.3944 | 6.3944 | 7.2e-07 | 5.67 |
+| 6 | 15.7701 | 15.7718 | 1.1e-04 | 4.46 |
+| 8 | 26.3077 | 26.3274 | 7.5e-04 | 4.21 |
+| 10 | 37.0459 | 37.1303 | 2.3e-03 | 4.31 |
+
+**The asymptotic regime is fully present and the rate is exactly the closed form
+`lambda_1 = 1 - e_1`. The test fails anyway.**
+
+### Why it must fail, and why more `n` cannot fix it — D9
+
+`T_reach` depends on `eps` through `ln(1/eps) / (-ln lambda_1(n))`, and
+`-ln lambda_1 ~ (1-2c)/(n-1) = 0.2/(n-1)` at `q=2`. So the slope for each `eps`
+differs from the next decade's by
+
+```
+   ln(10) * d[ 1/(-ln lambda_1) ]/dn  =  ln(10) * 5  =  11.51   per decade
+```
+
+**Measured separations: 11.83 and 11.88.** The slopes are *supposed* to differ,
+by a computable amount, and the gap between them **grows** with `n`.
+
+> **§1.2's three-slope test presumes that the `eps`-dependence of `T_reach` is
+> `n`-independent — an additive constant. That holds when the gap is
+> `Theta(1)`, as it is for `perfect_matching`. It is false whenever the gap
+> carries an `n`-dependence, and then the test cannot pass however asymptotic
+> the family is.**
+
+The invariant that does work, and it is free: **`[T(eps_1) - T(eps_2)]/ln(eps_2/eps_1)`
+must equal `1/(-ln lambda_1)`, per `n`.** That is a *collapse*, not an agreement
+of slopes, and it passes here to `2.3e-3`. Filed as **D9** — the most
+consequential of my defects so far, because the step's own failure branch sends
+you to §1.3 to reach larger `n`, which on this family is pure wasted work.
+
+### The part that matters for Phase 2, and it is invisible at every `n` Phase 1 can reach
+
+Rank 1 is **fine at these sizes and fails at deliverable sizes.** With
+`A ~ 4.3` fixed, `T_reach(1e-3) ~ ln(4300)/(-ln lambda_1)` and the second mode's
+surviving weight at that depth is `exp(-g_out(1) * T_reach)`:
+
+| n | 4 | 8 | 10 | 16 | 20 | 32 | 64 |
+|---|---|---|---|---|---|---|---|
+| `g_out(1) * T_reach(1e-3)` | 12.0 | 5.8 | 4.1 | 1.8 | 1.2 | 0.48 | 0.12 |
+| 2nd-mode residual | 0.0% | 0.3% | **1.7%** | **16%** | **30%** | **62%** | **89%** |
+
+Because `g_out(1) ~ n^-3` while `T_reach ~ n`, the product **decreases** like
+`n^-2`. So:
+
+> **A rank-1 Phase 2 fit validated on `n <= 10` would look excellent — 1.7%
+> residual at `n = 10` — and be wrong by a factor of order 1 at `n = 32`.** The
+> continuum does not announce itself in the range Phase 1 can reach, and the
+> plateau drift (`1.3e-11` at `n=4` rising to `7.8e-7` at `n=10`) is the only
+> visible trace of it.
+
+This is the same fact as my earlier finding 3, now in the deliverable's own
+currency, and it is a sharper statement of the hazard than "the top is a
+continuum": **the hazard is that the family looks well-behaved exactly where it
+can be checked.** Recorded before any fit exists, per rule 2.
+
+### Not yet done
+
+Phase 2.1 (argmax table over the exact range with tie counts) and the
+pointwise-relative amplitude check at the argmax label. The Phase 0 sighting
+(`n=4`: label 11 with 2 ties at `T<=2`, label 9 with 1 tie from `T=3`) is a
+sample, not the table.

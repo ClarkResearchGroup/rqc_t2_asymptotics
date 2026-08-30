@@ -1853,3 +1853,185 @@ pattern. Add the time analogue for the two calls that are known to be atomic and
 cubic: refuse `eigvals`/`eigvalsh` above a measured `N` rather than starting one.
 The calibration is in this file: `dgeev` at 26.9 s for N=4096 and `N -> 4N` per
 size step is `~64x`, so `N = 8192` is already ~7 minutes.
+
+---
+
+### [speed] SF8 — S2 (`direction='function'` on `apply_layer`) is NOT worth building, and the floor that motivates it does not exist in the form claimed — OPEN (verdict)
+
+**Where:** task `S2` in `_agents/TASKS.md`; `families/perfect_matching/deviation.py`
+module docstring and `floor_estimate`; `working_notes.md` §1.3.
+
+**What I was asked.** Whether to build a function-direction applier so the
+full-space route can carry the *ratio* gauge, whose floor is flat in `n`, rather
+than the *additive* gauge, whose floor is `eps_mach * ((q+1)/(q-1))^n = eps * 3^n`.
+
+**Verdict: no.** Three independent reasons, any one sufficient, in increasing
+order of interest.
+
+**(1) The 1.2e-2 number is from a route S2 does not touch.** `working_notes.md`
+§1.3 says it itself: the `n = 24` floor of `1.2e-2` is in **mass coordinates on
+the lumped pair chain**, where `Pi_max/Pi_min` carries class multiplicities —
+and "**S2 would not change `lumped.py`**; it would change `deviation.py`, which
+is the full-space route." Both halves are right. The premise and the fix are
+about different routes, and the sentence connecting them is the only thing
+holding the task together.
+
+**(2) On the route S2 *would* change, the floor is unreachable by five orders of
+magnitude in memory.** Full-space additive floor `eps * 3^n` against the memory
+that route needs:
+
+| n | `eps * 3^n` | `8 * 4^n` for the layer |
+|---|---|---|
+| 14 | 1.06e-09 | 0.002 TiB |
+| 16 | 9.56e-09 | 0.031 TiB |
+| 20 | 7.74e-07 | 8 TiB |
+| 24 | 6.27e-05 | 2.05e+03 TiB |
+| **27** | **1.69e-03** | **1.31e+05 TiB** |
+
+The floor first crosses the `1e-3` level `PATTERN.md` §1.1 asks a depth-to-reach
+at around **n = 27**, where the layer alone is 131,000 TiB. With SF1 the
+full-space route reaches n = 14, where the floor is `1.06e-09` — **six orders
+below** the level anyone reads.
+
+**(3) The floor is not `eps * pi_max/pi_min` in the first place, and this is the
+part worth keeping.** I built a genuine function-direction propagation (`u ->
+K u`, using SF1's dense layer, which *is* the function direction) and ran it
+against the shipped additive `deviation.run`, plus the reversibility detour
+`((pi*u) K)/pi`, on the same rows to `T = 70`:
+
+- All three curves agree, and **none of them plateaus at all** — at `n = 12` the
+  signal is still on the exponential at `T = 70`, down at `2.4e-19`, three orders
+  **below** the predicted absolute floor of `1.18e-10`.
+- Worst **entry-wise relative** disagreement between the additive gauge and the
+  function-direction gauge: `1.2e-14` (n=8), `8.0e-14` (n=10), `3.3e-13` (n=12),
+  including at the label of **minimum** `pi`, through `T = 60`, both sectors.
+- Gated against the shipped code rather than my own: `deviation.run` vs the
+  function-direction gauge, `T = 1..30`, `<= 6.9e-15` relative at n=8.
+
+**Why, stated as a proof rather than an observation, because it is the reusable
+part.** `w(a) = pi(a) u(a)`, and by reversibility
+`(wK)(a') = pi(a') * sum_a u(a) K(a', a)`. **Every summand carries the factor
+`pi(a')`.** So the roundoff in entry `a'` is `eps * pi(a') * max|u|` — relative
+to `pi(a')`, not to `pi_max`. There is no cross-scale cancellation to lose, and
+the additive gauge is *automatically relatively accurate on a reversible chain*.
+`eps * pi_max/pi_min` is the floor for a chain that is **not** reversible;
+reversibility is a standing project fact, and the bound was derived without it.
+
+**And a cost to S2 that has not been priced.** `apply_layer` is the function
+whose misuse is this project's F3 incident — a mixture read as a product —
+serious enough that `apply_row_transfer` was split off and made to *refuse* a
+matching argument. Adding a second orthogonal axis (`direction=`) to that
+signature doubles the ways a caller can mean the wrong thing, on the one
+function where meaning the wrong thing is silent.
+
+**Suggested fix.** Close S2 as WON'T-BUILD with the reason recorded, and make
+two corrections that outlive it:
+1. `deviation.floor_estimate`'s docstring should say it is a bound for a
+   **non-reversible** chain and is measured **~10 orders conservative** here
+   (`1.18e-10` predicted, `~1e-20` absolute measured at n=12, T=30). The
+   recorded "conservative by ~4x" is a different, much smaller claim than what I
+   measure; someone gating on it as an *estimate* rather than a *refusal* will
+   discard good data. Adam's C5 distinction applies exactly: **record whether a
+   bound is a gate or an error bar.** This one is a gate, and a very loose one.
+2. The module docstring's "**this route's floor grows with `n` and the ratio
+   gauge's does not**" is the sentence that generated the task. It is true of the
+   *bound* and false of the *route*: measured, both gauges' relative accuracy is
+   flat in `n` to within a factor of 30 over n=8..12.
+
+**What I could not check.** Everything above is the full-space label kernel with
+a reversible layer. I did **not** re-derive the lumped route's mass-coordinate
+floor, so `1.2e-2` at n=24 there stands as measured — and the summands there
+carry `Pi(C')` including the multiplicity, so the same argument may or may not
+apply. If someone wants that, it is a separate measurement on `lumped.py` and it
+is the one that would actually change a reach.
+
+---
+
+### [speed] SF9 — the independent-verification ceiling: a site-wise readout gives 9x and 8.6 GB -> 1.16 GB, and buys 14x the coverage at n=6 — OPEN
+
+**Where:** `tests/test_independent_kernel.py:kernel`,
+`P = [projector(n, q, sector, a) for a in range(N)]` and the
+`for a in range(N): trace_product(P[a], Y, n)` loop.
+
+**Finding.** Adam's C16 is that production sizes outrun independently-verified
+sizes and the gap widens. He diagnosed the blocker correctly — `2^n`
+materialised projectors, `q^{4n}` reals each, 8.6 GB at n=6 — and proposed a
+site-wise readout. I built it and it does more than remove the memory: the
+`2^n` **`trace_product` calls per row** are each a full `q^{4n}` contraction, and
+they go too.
+
+`Tr[Pi_a Y]` for **all** `2^n` labels at once, contracting one site at a time and
+keeping the label bit as an output axis; `O(n * q^{4n})` work, peak memory one
+operator:
+
+```python
+P = np.stack([_site_projector(q, sector, 0), _site_projector(q, sector, 1)])
+Z, m, nlab = Y, n, 0
+for s in range(n):
+    ax = [nlab, nlab + m, nlab + 2*m, nlab + 3*m]      # a_s, b_s, c_s, d_s
+    Z = np.transpose(Z, [i for i in range(Z.ndim) if i not in ax] + ax)
+    Z = np.einsum('...abcd,zcdab->...z', Z, P, optimize=True)
+    Z = np.moveaxis(Z, -1, nlab)                       # labels stay in site order
+    nlab += 1; m -= 1
+return Z.reshape(-1)
+```
+
+**Validated**, against `IK.kernel` at n=2,3,4 (`0.0` / `0.0` / `2.1e-17` and
+`5.6e-17`, both sectors) and against `shared.kernels` at n=5,6,7
+(`2.2e-16 / 1.1e-16 / 7.8e-16`). **The `moveaxis` is load-bearing** — without
+it the label axes accumulate at the tail and the *next* site contracts the wrong
+legs, which I hit: it produced a plausible, block-structured, wrong answer
+(`0.525` off at n=2) rather than an exception.
+
+**Measured**, PM layer, one row, depth 1, `q=2`, same-sign:
+
+| | shipped route | site-wise |
+|---|---|---|
+| n=6 wall time | **51.6 s** (Adam's measurement) | **5.75 s** |
+| n=6 peak RSS | **8.6 GB** | **1.16 GB** |
+
+Split at n=6: build `Pi_b` 0.26 s, `apply_layer` 5.45 s, readout **0.031 s**.
+The readout is now 0.5% of the row.
+
+**Which term binds now, and at what size.** Not the readout, and not `2^n`:
+
+| n | operator (`8*q^{4n}`) | build `Pi_b` | one twirl | readout | est. one edge-averaged layer |
+|---|---|---|---|---|---|
+| 5 | 0.008 GiB | 0.014 s | 0.005 s | 0.002 s | 0.1 s |
+| 6 | 0.125 GiB | 0.265 s | 0.082 s | 0.036 s | 1.2 s |
+| 7 | **2.000 GiB** | 4.424 s | 2.533 s | 0.639 s | **53.2 s** |
+| 8 | **32.0 GiB** | — | — | — | out on RAM |
+
+**n=7 is now reachable** for one row at depth 1 (~58 s), but it peaked at
+**5.90 GB**, which is above this machine's *measured available* 5.60 GiB (SF5) —
+it will swap, and a wall time taken there is the swap. n=8 is out by 4x on
+physical RAM. **PM has no odd `n`, so for this family the independent gate's
+ceiling stays n=6.**
+
+**The recommendation is therefore not "go to n=7" — it is "spend the 9x on
+coverage".** Measured in one window:
+
+> n=6, PM layer, same-sign, **7 rows (one per Hamming weight) x depths 1 AND 2**:
+> **80.4 s, 1.04 GB**, agreeing with `shared.kernels` to **4.4e-16** (depth 1)
+> and **2.2e-16** (depth 2).
+
+That is **14 row-depth pairs where the shipped route affords 1**, and it includes
+the depth-2 comparison Adam names as the thing that tests A5. It directly closes
+the C16 gap for PM at n=6 rather than moving it one size.
+
+**Suggested fix.**
+1. Replace `kernel`'s readout with the site-wise contraction. Keep the function
+   signature and keep `test_rows_are_probability_vectors` — the row-defect check
+   still works, and is now free.
+2. Extend the n=6 gate from one row to the `n+1` weight representatives at
+   depths 1 and 2, and record the wall time in the test so the next person can
+   see the budget.
+3. **Do not also `apply_layer`-optimise it, and this is the important half.**
+   The obvious next 2.2x is prefix-sharing the PM mixture (matchings that agree
+   on site 0's partner share a twirl: 45 twirls become 20 at n=6). It is exact
+   common-subexpression elimination and I am recommending **against** it: it
+   makes the oracle's control flow the same shape as SF1's recursion, and the
+   oracle's entire value is that it shares nothing with what it gates. This is
+   `CONVENTIONS.md`'s "any refactor that lets it import a helper from `shared/`
+   destroys the only property it has", one step earlier — the refactor does not
+   have to import anything to converge on the same idea.

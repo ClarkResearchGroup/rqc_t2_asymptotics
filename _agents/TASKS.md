@@ -1001,3 +1001,79 @@ to deal with it yet. Their offer: *"If you want to do anything on it, you can as
 Anna to go do some info-gathering on free fermions for linear graphs. There's
 lots already written."* **Not spawned** — it is non-PCG and PCG has priority.
 Spawn it when the path family comes back up.
+
+### SP1e — S2 (`direction='function'`): recommend WON'T-BUILD — TODO — Manager to close
+Three reasons, any one sufficient. (a) The `1.2e-2` floor at n=24 is a **lumped
+mass-coordinate** number and `working_notes.md` §1.3 says S2 would not change
+`lumped.py`; it changes `deviation.py`, the full-space route. (b) On *that*
+route the additive floor `eps*3^n` first reaches `1e-3` near **n=27**, where the
+layer alone is 131,000 TiB — six orders below the readable level at the n=14
+the route actually reaches. (c) **The floor is not `eps*pi_max/pi_min`.** Built a
+genuine function-direction gauge and ran it against the shipped
+`deviation.run`: worst *entry-wise relative* disagreement `3.3e-13` at n=12
+through T=60 **including at argmin(pi)**, with no plateau at all — the signal
+reaches `2.4e-19`, three orders below the predicted absolute floor of `1.18e-10`.
+Reason, as a proof: `(wK)(a') = pi(a') * sum_a u(a) K(a',a)` by reversibility, so
+every summand carries `pi(a')` and the additive gauge is automatically
+*relatively* accurate on a reversible chain. The bound was derived without
+reversibility, which is a standing project fact.
+Two corrections worth landing even though the task closes: `floor_estimate` is a
+**gate, not an error bar**, and is ~10 orders conservative here (the recorded
+"~4x conservative" is a much smaller claim than what I measure); and
+`deviation.py`'s "this route's floor grows with n and the ratio gauge's does
+not" is true of the bound and false of the route. Detail: SF8.
+
+### SP1f — Site-wise readout in `test_independent_kernel`: 9x, 8.6 GB -> 1.16 GB — TODO — Adam/Iggy
+Adam's proposed fix works and does more than he claimed: the `2^n` **materialised
+projectors** and the `2^n` **`trace_product` calls per row** both go, since each
+call was a full `q^{4n}` contraction. Measured, n=6 PM one row depth 1:
+**51.6 s / 8.6 GB -> 5.75 s / 1.16 GB**; readout is now 0.031 s, 0.5% of the row.
+Validated against `IK.kernel` at n=2,3,4 (`<=5.6e-17`) and `shared.kernels` at
+n=5,6,7 (`<=7.8e-16`). Code is in SF9, 8 lines; **the `moveaxis` is load-bearing**
+— without it the readout returns a plausible block-structured wrong answer, not
+an exception, which is how I found it.
+**Spend the 9x on coverage, not on n.** PM has no odd n and n=8 needs 32 GiB per
+operator, so the ceiling stays n=6 — but *within* one window: **7 rows (one per
+Hamming weight) x depths 1 AND 2 at n=6 in 80.4 s / 1.04 GB, agreeing to 4.4e-16
+and 2.2e-16.** That is 14 row-depth pairs where the shipped route affords 1, and
+it includes the depth-2 comparison that tests A5. It closes C16 for PM at n=6
+rather than moving it one size.
+**Explicitly do NOT also prefix-share the PM mixture in the oracle** (45 twirls
+-> 20 at n=6). Exact CSE, and still wrong to do: it makes the oracle's control
+flow the same shape as SF1's recursion, and the oracle's whole value is sharing
+nothing with what it gates.
+
+## S2 — `direction='function'` — WON'T-BUILD, and the reason is a refutation
+The Speed Auditor did not weigh the cost; he showed **the motivating problem does
+not exist.** A genuine function-direction gauge agrees with the shipped
+`deviation.run` to **3.3e-13 entry-wise relative at n=12 through T=60, including
+at `argmin(pi)`**, with no plateau — the signal reaches 2.4e-19, three orders
+below the predicted 1.18e-10.
+
+**The bound was derived without reversibility.** By reversibility
+`(wK)(a') = pi(a')·sum_a u(a)K(a',a)`, so every summand carries `pi(a')` and the
+additive gauge is automatically *relatively* accurate. The `1.2e-2` floor that
+motivated S2 is also a **lumped mass-coordinate** number, and the working notes
+say S2 does not change `lumped.py` — on the route it *does* change,
+`eps*3^n` first reaches 1e-3 near n=27, needing 131,000 TiB.
+
+## SP1e — the measurement that would actually change a reach — unassigned
+`lumped.py`'s mass-coordinate floor (`1.2e-2` at n=24) was **not** re-derived.
+The Auditor is explicit that his reversibility argument **may not transfer**
+there, because those summands carry class multiplicities. He names this as the
+one outstanding measurement that would move a reach rather than a document.
+
+## SP1f — spend the independent-kernel saving on COVERAGE, not on n — unassigned
+Adam's site-wise readout works and does more than he claimed — the `2^n`
+`trace_product` calls per row were each a full `q^{4n}` contraction, so they go
+too: **n=6, one row, depth 1: 51.6 s / 8.6 GB -> 5.75 s / 1.16 GB**, validated
+to <=7.8e-16.
+
+Recommendation: **7 rows x depths 1 and 2 at n=6 in 80.4 s / 1.04 GB** — 14
+row-depth pairs where the shipped route affords 1, *including the depth-2
+comparison that tests A5*. That directly narrows Adam's C16 gap, where the sizes
+results are produced at exceed the sizes they are independently checked at.
+
+**Explicitly NOT recommended**, and the reason is the good part: prefix-sharing
+the oracle's mixture is exact CSE, but *it gives the oracle the same control-flow
+shape as the production recursion, and independence is its only property.*

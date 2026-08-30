@@ -150,3 +150,71 @@ gap once per depth (see PM finding SF2). The lesson to carry to the next family:
 
 **`N -> 4N` per size step, so anything cubic is 64x per size step, not 8x.** I
 got this wrong once in this session and predicted 6.75 s for a 44 s matmul.
+
+---
+
+## SP1 continued — the gauge/floor question (S2) and the verification ceiling
+
+### A bound derived without a standing structural fact is a bound about a different object
+
+The additive gauge's floor is recorded everywhere as `eps_mach * pi_max/pi_min`
+= `eps * 3^n`, and a shared-layer change (S2) was proposed to escape it.
+Measured, it is wrong by **~10 orders of magnitude** — the actual entry-wise
+relative error of the additive gauge against a genuine function-direction gauge
+is `3.3e-13` at n=12 through T=60, *including at the label of minimum `pi`*, and
+the curve never plateaus at all.
+
+The reason is one line of algebra that the bound omits. `w(a) = pi(a) u(a)`, so
+by **reversibility** `(wK)(a') = pi(a') * sum_a u(a) K(a', a)` — every summand
+carries `pi(a')`, there is no cross-scale cancellation, and the error is
+relative to `pi(a')` rather than to `pi_max`. `eps * pi_max/pi_min` is correct
+for a chain that is **not** reversible.
+
+**Generalise it:** this project has a small set of standing structural facts
+(reversibility, `S_n`-invariance for two families, the two ergodic classes,
+sector similarity). **A floor, condition number or cost bound derived without
+naming which of them it used is describing a more general object than the one we
+have**, and the gap is not a factor — here it is ten orders. Before acting on a
+bound, ask *which standing fact would sharpen this, and was it used?*
+
+Corollary I now apply: **a bound is a gate or an error bar, never both** (Adam's
+C5). `floor_estimate` is a fine refusal and a catastrophic estimate, exactly like
+his `rel_bound` at N=400 that reported 7.4 for a truth of 3.4e17.
+
+### Removing the binding term reveals the second one, and it is rarely the asymptotic
+
+Twice in one session, in the same shape:
+
+| route | recorded blocker | actual blocker after the fix |
+|---|---|---|
+| PM kernel | `(n-1)!!` matchings | `4^n` bytes at n=14, then the *depth* and *gap* stages |
+| independent kernel | `2^n` materialised projectors (8.6 GB) | `apply_layer`'s temporaries at `q^{4n}`, 2.0 GiB at n=7 |
+
+In both cases the term that bound *after* the fix was not the leading asymptotic
+and not the one in the docstring. Adam recorded the same lesson from the
+opposite direction (C14: a `2^n` prefactor bound where he had recorded `q^{4n}`).
+**Three instances is a class: on this project the recorded blocker is reliably
+one term stale.** Re-measure the split after every fix, not the total.
+
+### Do not take a speedup that costs independence
+
+`test_independent_kernel`'s PM mixture can be prefix-shared — matchings agreeing
+on site 0's partner share a twirl, 45 -> 20 at n=6, exact CSE, no new identity.
+**I recommended against it.** The oracle's entire value is that it shares nothing
+with what it gates, and prefix-sharing gives its control flow the same shape as
+the production recursion (SF1). `CONVENTIONS.md` warns that letting the oracle
+import a shared helper destroys its only property; the sharper version is that
+the refactor **does not have to import anything** to converge on the same idea.
+
+**Standing question for a speed auditor, which is not a speed question:** *does
+this optimisation make two things that are supposed to be independent resemble
+each other?* If yes, the speedup is a cost.
+
+### My own instance of the project's signature failure
+
+My site-wise readout accumulated its label axes at the tail instead of the front,
+so the second site contracted the wrong legs. It did not raise. It returned a
+**block-structured, plausibly-normalised, wrong** answer — `0.525` off at n=2 —
+and I only caught it because I had gated it against `IK.kernel` at n=2 before
+believing any timing. Write the gate before the benchmark, always: a fast wrong
+number is the easiest thing in the world to produce and the hardest to notice.

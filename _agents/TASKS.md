@@ -2384,3 +2384,51 @@ Defect 1 independently, since it is eps-free.
 Also: §C Phase 1b's `chi^2` bridge holds at every depth and n with ~21% slack, flat
 in n — **recorded with its scope, which is that it catches a transposed applier and
 nothing else.**
+
+## RECONCILING "CONNECTIVITY" vs "SYMMETRY" — they are answers to different questions
+Two families now state what looks like opposite conclusions, and I am recording the
+reconciliation rather than leaving the summaries to be read side by side.
+
+- **complete says:** the continuum is a **connectivity fact, not a layer-rule
+  fact** — its `g_out` *per gate* is 0.19 against PM's 0.20-0.24.
+- **star says:** the mechanism is **not geometry**; a star is not 1D, its
+  `g_out(1)` decays exactly as the path's does, and it is still rank-1-legal. The
+  discriminator is `(lambda_1-lambda_2)/(1-lambda_1)` and the operative fact is the
+  **label's stabiliser**.
+
+**Both hold, and they compose.** complete rules out the **axis**: the difference is
+not carried by the layer rule. star rules out the **mechanism**: it is not
+dimensionality or geometry. What remains is the reconciliation —
+
+> **The relevant data IS carried by the connectivity, because a graph's
+> automorphism group is a fact about the graph. But the operative feature is that
+> automorphism group and how it acts on the label being propagated — not the
+> graph's dimensionality.**
+
+So "connectivity, not layer rule" survives as a statement about *which axis of the
+grid matters*, and is wrong only if read as "geometry is the mechanism." **I
+propagated it in the second sense and that was my error, not either family's.**
+Cycle and star then agree exactly: cyclic group and symmetric group, momentum-
+carrying and standard-rep modes, both annihilated by a label their symmetry fixes.
+
+## The mixed-sector `q^-n` gap: CONFIRMED IN A SECOND FAMILY, and now measured
+complete measures **mixed `g_out = Theta(q^-n)`, verified n<=48, r=2 required.**
+This is the claim I once relayed as a mechanism when it was an inference — it is now
+measured in a second family, so the qualifier can finally come off, and I am noting
+*why* it can: **two independent measurements, not a better argument.**
+
+## TWO NEW TEST FAILURES FROM AN IN-FLIGHT `shared/notions.py` EDIT
+`test_every_argmax_is_reported_with_a_tie_count[2]` and `[3]` fail against an
+uncommitted +317/-31 edit adding `arg_relative_col_same` / `arg_relative_col_mixed`.
+The test asserts `len(args) == 4` and gets 6.
+
+**That test is doing exactly its job** — it exists to stop an `arg_*` key being
+added without a matching `ties_*` key, which is the discipline that made
+complete's own argmax claims quotable. The fix is `ties_relative_col_*` beside the
+new keys, or a **deliberate** count update. **Not a fixture to be relaxed.** Note
+the contrast with the registry test: same superficial shape (a test went red when
+the project moved), opposite correct response.
+
+## complete: SHIFT CLOSED, and it never needed the raised cap
+Whole set re-runs in ~**75 s**, longest single script 37 s — **inside the standing
+120 s cap**, so nothing in this family used tonight's 600 s.

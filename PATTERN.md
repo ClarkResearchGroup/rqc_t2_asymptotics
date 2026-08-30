@@ -135,6 +135,25 @@ class. Where all three hold this is an equality; where any fails, the diagonal i
 a subset of the pairs and the diagonal route is a **lower bound of unknown
 tightness** — the direction that certifies a design which has not been certified.
 
+> **The collapse is a statement about the GLOBAL max, not about any row. If you
+> are about to test it, test the right thing.** The theorem is
+> `max over (b,a) = max over b on the diagonal`. The *rowwise* version — each
+> row's max lying on its own diagonal — is a different and **false** claim:
+> measured false by up to `0.19` at `n = 4` on `perfect_matching`, where the
+> global equality holds to `1.2e-15`. The line that controls this is §0.4's
+> Cauchy–Schwarz step, `|K^T(b,a)/pi(a) - 1| <= sqrt(D(a) D(b)) <= max_b D(b)`,
+> which bounds the global max and says **nothing** about any individual row —
+> and nothing in §0.4's title ("the sign rule — a free correctness proof")
+> advertises that it is also where the collapse is justified. **Go read that line
+> before writing the test.**
+
+*A measurement that does not overturn the warning, recorded so it is not read as
+one.* On `graphs/cycle` the same-sign collapse is numerically **exact** —
+`pair/diag = 1.000000` at every `n = 4..10`, every depth, both parity blocks.
+That is an observation on one family; "same-sign, therefore collapsed" is still
+not a licence, and the brickwork rider below is the reason why a small-`n`
+observation of exactness is specifically untrustworthy here.
+
 Three riders, and they do not all point the same way.
 
 - **`A1''` is sufficient but not necessary in same-sign.** On a non-PCG witness
@@ -149,11 +168,21 @@ Three riders, and they do not all point the same way.
 - **Brickwork is the family to watch.** `A1''` is proved at **odd depth only**,
   so the diagonal route is unlicensed there at even depth — and `A6` fails there
   too (the layer word is not a palindrome, §0.6 item 4), so two of the three
-  conditions are gone at once. A small-`n` verification is actively misleading:
-  the collapse is numerically *exact* at even brickwork depth where it is
-  unlicensed. And the max there is attained by a diagonal/off-diagonal **tie**
-  rather than by the diagonal dominating, so any collapse argmax needs a tie
-  count beside it.
+  conditions are gone at once. **A small-`n` verification is therefore actively
+  misleading, and the measurement is now broader than the rider used to
+  admit:** the collapse is numerically **exact at every depth of both parities in
+  both brickwork cells** — including the even depths where `A1''` and `A6` fail
+  and it is formally unlicensed. Checked as the **global** statement (max over
+  `b`) and explicitly **not** row by row, which is the distinction §0.4's line
+  makes and the one a verifier most often skips. And the max there is attained by
+  a diagonal/off-diagonal **tie** rather than by the diagonal dominating, so any
+  collapse argmax needs a tie count beside it.
+
+  > **An unlicensed thing being exact everywhere you can measure is the worst
+  > available evidential situation**, not a reassurance: the licence is what you
+  > would need in order to extrapolate, and the numbers are precisely what cannot
+  > supply it. Record the exactness as a measurement with its range, and keep the
+  > licence question open.
 
 An equivalent form you will meet in the paper: with
 `rho_a = (x)_i |psi(a_i)><psi(a_i)|`, `|psi(0)> = |00>`,
@@ -236,8 +265,8 @@ sits in eigenspaces with eigenvalues far below `lambda_1`. An unquantified
 "large depth" is what lets a fit be taken inside the elbow, and worse, it hides
 the case where "large" means `q^n`.
 
-**Rank one is a claim about the spectrum, not a default.** If
-`lambda_2/lambda_1 = 1 - Theta(q^-n)` the handover depth is `Theta(q^n)` and
+**Rank one is a claim about the spectrum *and about the label*, not a default.**
+If `lambda_2/lambda_1 = 1 - Theta(q^-n)` the handover depth is `Theta(q^n)` and
 every rank-1 statement is true and vacuous at every depth anyone will compute.
 This is not hypothetical. In the **mixed** sector of `perfect_matching` the top
 two eigenvalues are separated by `1.48e-2` at `n=16`, `3.96e-6` at `n=32`,
@@ -277,29 +306,145 @@ governs.
 > **Truncate by clusters, never inside one.** On every readout — but for two
 > different reasons, and only one of them is survivable.
 
-**There are three cases, not two, and the third breaks the rule above rather
-than failing it.**
+**Which rank is legal is decided by two facts about two different objects, and
+`g_out(1)` is neither of them.**
 
-| top of the spectrum | `g_out(1)` | handover depth | what to do |
-|---|---|---|---|
-| **isolated** — PM same-sign | `0.20`–`0.24`, flat in `n` | `O(1)` | `r = 1`. Good to `0.05` layers. |
-| **exponentially tight pair** — PM mixed | `1 - Theta(q^-n)` | `Theta(q^n)` | `r = 2`. The pair is tight *and isolated*: `g_out` from the pair down is again `0.20`–`0.24`, so there is a boundary to cut at. |
-| **polynomially tight continuum** — `graphs/path` same-sign | `~ 3 pi^2 c / (n^2(n-1))`, `2.21e-1` at `n=4` decaying to `1.30e-2` at `n=10` | `Theta(n^3)`, against a depth-to-reach of `Theta(n)` | **no legal rank.** See below. |
+- **the spectrum** — the modes below the cut must decay faster than the survivor
+  *relative to the timescale the deliverable is quoted on*;
+- **the amplitudes** — those modes must actually be **present at the label you
+  propagate**. A mode with `c_i(a*) = 0` contaminates nothing, whatever its
+  eigenvalue.
 
-The third case is not a tighter version of the second, and the second's remedy
-does not transfer. In PM's mixed sector the near-degenerate pair is *isolated*
-from everything under it, which is what makes `r = 2` a cut rather than a guess.
-On the path there is **no cluster boundary anywhere**: `lambda_3` is as close to
+Both halves have been got wrong here, on four families, and the first was got
+wrong by the document itself.
+
+#### The spectral half — a scale-free ratio, never `g_out(1)`
+
+```
+D(r)  =  ln( lambda_r / lambda_next ) / ln( 1 / lambda_1 )
+```
+
+`lambda_next` is the largest eigenvalue below the block **that has non-zero
+amplitude at the label you propagate** — with no symmetry in play, `lambda_{r+1}`
+(the amplitude half is below). `D` is how much faster the first live discarded
+mode decays **per
+relaxation time of the survivor**, so it is the exponent by which the truncation
+residual sits below the tolerance at the depth where the leading term reaches it:
+
+```
+residual / leading  ~  (c_next / c_1) * eps^{D}     at T_reach(eps)     [DERIVED]
+```
+
+> **Rank `r` is legal iff `D(r) = Theta(1)`.** `D >= 1` puts the first discarded
+> mode below the tolerance itself. `D -> 0` means it is not suppressed at any
+> depth anyone will quote, however healthy `g_out` looks.
+
+**There is a difference form, and it is the small-gap limit — do not
+interchange them.** As the gap closes,
+
+```
+D(1)  ->  (lambda_1 - lambda_2) / (1 - lambda_1)
+```
+
+and that is the form worth quoting **where the gap is closing**, which is most of
+this grid. **It is not equal to `D` where the gap is `O(1)`**: at
+`perfect_matching` same-sign `n = 4` the difference form reads `0.706` and `D`
+itself reads `1.458` — a factor of two, both plausible, neither erroring. This is
+the same trap §0.3 already flags one paragraph up between `ln(lambda_1/
+lambda_{r+1})` and `g_out(r)`, and it bites in the same place, so: **the
+difference form is a convenience for a closing gap; the log form is the
+definition.** Only the log form carries the depth-unit invariance below, so when
+you compare across families or across layer rules, compare `D`.
+
+**`g_out(1)` cannot separate the cases it is asked to separate, and that is
+arithmetic rather than bad luck.** It is a **per-layer** ratio, while the gap
+`1 - lambda_1` is `Theta(1/n)` across most of this grid — so **every family with
+a closing gap has a decaying `g_out(1)`.** Measured decaying on `graphs/path`,
+`graphs/cycle`, `graphs/star` and `graphs/complete` alike, of which two are
+rank-1-**legal** and two are not. A `g_out` quoted without the gap it sits on is
+not a fact.
+
+`D` is **exactly invariant under a change of the depth unit** — sending every
+`lambda_i -> lambda_i^alpha` leaves a ratio of logarithms alone — which is what
+makes it comparable across the grid, where a `graphs/*` layer applies **one**
+gate and a perfect-matching layer applies `n/2` (§0.7). That invariance is the
+same repair as dividing `g_out` by the gates per layer, obtained without having
+to know the factor: `graphs/complete`'s `g_out` **per gate** is `0.19`–`0.34`
+against `perfect_matching`'s `0.20`–`0.24` — one isolated top seen through two
+layer rules — while their raw per-layer `g_out(1)` look nothing alike.
+
+#### The amplitude half — the label's stabiliser
+
+**The subleading eigenvector can be annihilated exactly by the symmetry of the
+label being propagated, and then the gap that governs truncation is not the
+spectral gap.** Three families reached this independently, from three different
+groups:
+
+| family | symmetry | what `lambda_2` carries | the label | `c_2(a*)` |
+|---|---|---|---|---|
+| `graphs/star` | `S_{n-1}` on the leaves | the **standard representation**, `(n-2)`-fold | any leaf-symmetric label | `0` |
+| `graphs/cycle` | `Z_n` rotation | momentum `+-2pi/n`, 4-fold | all-zeros, rotation-invariant | `0`; measured mass on momentum-carrying modes `2.2e-30` to `6.2e-26`, `n = 6..12` |
+| `graphs/path` | reflection | `sin(k pi (j+1)/n)`, antisymmetric at even `k` | `10...01`, reflection-symmetric | `0`; `abs(u_2(b*)) = 8.7e-15` against `abs(u_1(b*)) = 2.08`, `c_2/c_1 ~ 1e-29`, `n = 6..12` |
+
+Symmetric group, cyclic group, reflection group: one mechanism. **A mode whose
+eigenvector is not fixed by the stabiliser of `a*` has exactly zero amplitude
+there** — zero, not small — so it cannot be what limits the truncation.
+
+> **The legal rank depends on the label's stabiliser, not on the spectrum
+> alone.** Two families whose `lambda_2` sits at the same distance behave
+> differently according to whether the label being propagated is fixed by the
+> symmetry that carries `lambda_2`.
+
+**The filter rescues, or it does not, and that is a second question with its own
+answer.** It says *which* modes are live; the spacing among the live ones still
+has to give `D = Theta(1)`. Three outcomes, all measured:
+
+- **Rescued.** `graphs/star`: the `(n-2)`-fold multiplet is invisible, the live
+  competitor gives `D -> 1`, and rank 1 is legal — while the raw `g_out(1)` of
+  the same block falls `1.24e-1 -> 3.79e-3` over `n = 4..18` and would have
+  condemned it.
+- **Not rescued.** `graphs/path`: removing every even `k` leaves `k = 3`, and the
+  odd-`k` levels are as continuous as the whole set was. The filter changes the
+  competitor's identity and not the verdict — but it changes the *residual* by
+  `1e3`, which is what was actually filed wrong.
+- **Partly.** `graphs/cycle`: the filter doubles the governing gap **exactly**
+  (`g_eff = 2 g_out(1)`, factor `2.0000` at every `n = 6..18`, both `q`) without
+  lifting `D` to `Theta(1)`. Every handover depth on that family moves by a
+  factor of 2, and the spectral verdict still says no legal rank while the exact
+  curve is a single exponential to `8e-4` — see the fourth row below.
+
+**Measure `c_i(a*)`; do not infer it from the group theory.** The group theory
+tells you what to expect and gives you the mechanism to report; the measurement
+is a projection the eigensolve already affords. Where the amplitude comes back as
+a floor value rather than an exact zero — the `1e-25` and `1e-29` above — quote
+the number, because `0` and `1e-25` license different claims.
+
+#### The four cases
+
+| top of the spectrum | live `D(1)` | handover | what to do | worked instance |
+|---|---|---|---|---|
+| **isolated** | `Theta(1)` | `O(1)` relaxation times | `r = 1` | PM same-sign, `D = 1.46` at `n = 4` (`0.71` in the difference form — its gap is `O(1)`, so the two forms differ); `graphs/complete`, `~1/3` and flat to `n = 80` |
+| **symmetry-protected** | `Theta(1)` *after* the stabiliser filter, while the raw ratio decays | `O(1)` | `r = 1`, and **record the stabiliser as part of the claim** — it is a claim about the label, so it does not transfer to another label | `graphs/star`, `-> 1` (`0.9992` at `n = 1024`, and `0.9992/0.9997/0.9999/0.9999` at `q = 2..5`), trivial isotypic |
+| **tight, isolated cluster** | `-> 0` at `r = 1`, `Theta(1)` at `r = 2` | `Theta(q^n)` at `r = 1` | `r = 2`, cutting at the cluster boundary | PM mixed; `graphs/complete` mixed, where `lambda_1(mixed) = lambda_1(same,even)` and `lambda_2(mixed) = lambda_1(same,odd)` **exactly at every `n`**, so the inner gap *is* the parity-block splitting: `3.64e-2` at `n=8`, `5.40e-6` at `24`, `7.85e-13` at `48` |
+| **continuum** | `-> 0` at every `r`, live modes included | `Theta(n^3)` against a depth-to-reach `Theta(n)` | **no legal rank.** See below | `graphs/path`, `~29.6/n^2` — `0.30` at `n = 10` and shrinking |
+
+**The third case is not a tighter version of the fourth, and its remedy does not
+transfer.** In PM's mixed sector the near-degenerate pair is *isolated* from
+everything under it, which is what makes `r = 2` a cut rather than a guess. On
+the path there is **no cluster boundary anywhere**: `lambda_3` is as close to
 `lambda_2` as `lambda_2` is to `lambda_1`, all the way down, because a 1D chain's
-spectral density is continuous at the top — level spacing `O(n^-3)` against a
-gap of `O(n^-1)`. "Truncate by clusters, never inside one" therefore admits no
-legal cut below `r ~ n`, and rank 1 is *true* and, at the depths any deliverable
-is quoted at, **vacuous** — the same hazard as case 2 in polynomial rather than
-exponential form, which is why it is easy to read past. The diagnostic ratio to
-quote is `(lambda_1 - lambda_2)/(1 - lambda_1)`: how much faster the second mode
-decays *per relaxation time*. At `q = 2` on the path it is `~29.6/n^2`, i.e.
-`0.30` at `n = 10` and shrinking. A second mode that decays 30% faster per
-relaxation time is not a subleading correction.
+spectral density is continuous at the top — level spacing `O(n^-3)` against a gap
+of `O(n^-1)`. "Truncate by clusters, never inside one" therefore admits no legal
+cut below `r ~ n`, and rank 1 is *true* and, at the depths any deliverable is
+quoted at, **vacuous** — the same hazard as case 3 in polynomial rather than
+exponential form, which is why it is easy to read past.
+
+*Two riders on the third case's numbers, both measured.* `graphs/complete`'s
+mixed splitting is verified to `n <= 48`; at `n = 56, 64, 80` it reads `2.8e-15`,
+`3.7e-15`, `-6.7e-16` — the float64 floor, with the sign gone negative. That is
+**dynamic range**, the resource neither the time cap nor the memory ceiling
+names, arriving early and quietly. And the mixed-sector mechanism §2.4 calls a
+*candidate* with one family checked now has its second family and confirms.
 
 > **When the top of the spectrum is a continuum, the answer is not a sum of a
 > few exponentials, and fitting one is the error — not a loose fit, the wrong
@@ -310,12 +455,31 @@ relaxation time is not a subleading correction.
 > supply this branch — see the note there. This is `PATTERN.md`'s largest known
 > gap, and it is open.
 
-**Which case you are in is a property of the connectivity as much as the
-sector** (§2.4). Expect the third case wherever the family is low-dimensional
-and locally connected: `graphs/path`, `graphs/cycle`, and both brickwork cells
-are the standing prediction. **So the rank is an input your family must supply
-per sector, `r = 1` is a claim and not a default, and §2.4 is the step that
-determines it — including determining that no `r` exists.**
+**That blockquote is a statement about the spectrum, and on one family it is
+already too strong about the readout.** `graphs/cycle` has a derived continuum
+(`g_out ~ 8 pi^2 c / n^3`, closed form, no eigensolve) and **its exact curve is a
+single exponential to `8e-4`** — local rate flat to `1.0001`–`1.0008` over a
+55–95 depth window at `n = 7..10`. The stabiliser is why: what survives at `a*`
+decays at `~0.932`/layer where `lambda_2/lambda_1 = 0.9695`, so the modes at the
+top of the continuum are not the modes present at the label. Record that case as
+it stands — **no legal rank by the spectral test; rank 1 empirically sufficient
+to `8e-4` over `n = 7..10`; mechanism identified, not proved** — and do not
+upgrade either half into the other.
+
+**Which case you are in is decided by two independent inputs, and you must check
+both.** *Connectivity* fixes the **spectral density**: low-dimensional and
+locally connected gives a continuum at the top, which is why `graphs/path` and
+`graphs/cycle` have one and `graphs/star` and `graphs/complete` do not. The star
+settles that a decaying raw `g_out` is not *itself* evidence of a continuum — not
+that connectivity stopped being the mechanism. *The label's stabiliser* then
+fixes **which of that density is live.** Both brickwork cells remain a standing
+prediction for a continuum, unchecked.
+
+**So the rank is an input your family must supply — per sector, and per the label
+whose stabiliser you are relying on.** `r = 1` is a claim and not a default, §2.4
+is the step that determines it, including determining that no `r` exists, and a
+rank recorded without the label it was established for is not reusable at another
+label.
 
 **"Degenerate" is the wrong word and it misdirects the fix.** The gap is
 strictly positive at every finite `n`, so the dominant eigenvalue is simple and
@@ -431,7 +595,9 @@ depths and claim records — the machinery to *state and check* a dominant-label
 claim. It never supplies the claim. **Nor does it supply the rank.** Those are
 the two inputs a shared implementation must ask each family for and refuse to
 default: the label claim because no method can supply it, the rank because it is
-a spectral fact that differs between two sectors of the same family. A shared
+a fact about the spectrum **and the label** — differing between two sectors of
+one family, and between two labels of one sector whenever a symmetry annihilates
+a top mode (§0.3, §2.4). A shared
 route that silently defaults either one is not making a simplifying assumption;
 it is making an unrecorded family claim. A family opts in with a claim, and the
 call **refuses outside that claim's verified range** rather than extrapolating.
@@ -441,25 +607,86 @@ call **refuses outside that claim's verified range** rather than extrapolating.
 None of these is conditional on any assumption — except items 4, 6 and 7, which
 say so explicitly. Every one has produced a wrong number in the source work.
 
-1. **Direction.** Rows carry probability; columns do not. The transfer acts on
-   the right of a row vector: `R_{t+1} = R_t K`. A transposed applier
-   propagates columns, which are *not* probability vectors. Every **diagonal**
-   readout is blind to the difference — `diag(M^t) = diag((M^T)^t)` — so it
-   first appears the moment you keep a whole row. **Measured on
-   `perfect_matching`, `n = 4`, `q = 2`, `T = 4`: transposing the applier moves
-   the full kernel by `6.2e-1` and the diagonal by `7.8e-16`.** That is the
-   blindness, quantified — not "small", but at machine epsilon, so no tolerance
-   anywhere will ever catch it on a diagonal readout. A TVD taken against the
-   wrong one is not inaccurate, it is meaningless. Name any applier for the direction
-   it carries.
+1. **Direction — and, underneath it, diagonal blindness, which has more than one
+   mechanism.** Rows carry probability; columns do not. The transfer acts on the
+   right of a row vector: `R_{t+1} = R_t K`. A transposed applier propagates
+   columns, which are *not* probability vectors. A TVD taken against the wrong
+   one is not inaccurate, it is **meaningless**. Name any applier for the
+   direction it carries.
 
-2. **Support — this one is a weak-relative-error trap specifically.** Form
-   ratios only where `pi_b(a) > 0`, and test that with a **relative
-   tolerance**, never a bare `> 0`. A reference row computed from traces places
-   its exact zeros at `+/-1e-17`; a bare `> 0` admits them and the ratio is
-   noise. Upstream this produced a spurious `eps_r = 1.078` on an ensemble
-   whose true value is exactly `0`. Closed-form references have exact zeros and
-   are safe; computed ones are not.
+   Every **diagonal** readout is blind to the difference —
+   `diag(M^t) = diag((M^T)^t)`, an identity — so it first appears the moment you
+   keep a whole row. Measured, full kernel against diagonal:
+
+   | family | full kernel moves by | diagonal moves by |
+   |---|---|---|
+   | `perfect_matching`, `n=4`, `T=4` | `6.2e-1` | `7.8e-16` |
+   | `graphs/cycle` | — | **exactly `0.00e+00` on 22 of 24 rows** (`2.22e-16` on the other two) |
+   | `graphs/complete` | — | **exactly `0.0` at `n = 6` and `n = 8`** (`4.4e-16` at `n = 4`) |
+   | `graphs/star` | — | **exactly `0.0` at `n = 6` and `n = 8`** |
+
+   **So the honest statement is stronger than "no tolerance will catch it": on
+   three families there is nothing to catch.** The PM figure at machine epsilon
+   is the *weak* form of this fact, not the general one.
+
+   **A second, structurally different corruption lives in the same blind spot,
+   and only one family can exhibit it.** A `wrong_cycle_phase` on brickwork —
+   starting on the odd half-layer, `t0 = 1` — moves the full kernel by
+   `1.5e-1`–`6.5e-1` at **even** depth and the diagonal by **exactly `0.0`**.
+   Mechanism: at even depth the two words are `(K_e K_o)^{T/2}` and
+   `(K_o K_e)^{T/2}`, which are conjugate. Verified `n = 4, 6, 8`, `q = 2`,
+   `T = 2, 4`, both sectors. At **odd** depth the diagonal does see it
+   (`4.3e-2`–`9.6e-1`), so the blindness is depth-parity-dependent — and
+   **`brickwork/*` is the only cell with a phase to get wrong**, which is why
+   nobody else will find this and why the shared conclusion has to be carried
+   rather than rediscovered.
+
+   > **Do not read this item as "transposition is the mechanism". It is one
+   > mechanism of at least two.** The diagonal is a lossy readout with a whole
+   > kernel of corruptions in it, and the two known members are not variants of
+   > each other. **"The diagonal check caught nothing" is never evidence about
+   > the kernel** — it is evidence only that whatever went wrong, if anything,
+   > was of a kind the diagonal cannot see. The gate has to be on the full
+   > object (Phase 0b records both columns for exactly this reason).
+
+2. **Support — and the support test is chosen by the reference's *provenance*,
+   not by preference.** Form ratios only where `pi_b(a) > 0`. **Which test you
+   use for that is decided at the point of use, by where the reference row came
+   from**, and the two choices fail in *opposite directions*:
+
+   | your reference is | use | because the other one |
+   |---|---|---|
+   | **computed** — from traces, a propagation, any float arithmetic | a **relative tolerance** | a bare `> 0` admits exact zeros sitting at `+/-1e-17` and the ratio is noise. Upstream: a spurious `eps_r = 1.078` on an ensemble whose true value is exactly `0` |
+   | **closed form** | an **exact-zero test** | a relative tolerance *rejects genuine support* once the reference's dynamic range drops below it, and then under-reports |
+
+   **Both halves have now been the live bug, in that order.** The second one is
+   `SUPPORT_TOL` masking with `H > SUPPORT_TOL * max(H, axis=1)`: the tolerance
+   is relative to the **row max**, but what it has to clear is the reference's
+   own **dynamic range** `pi_min/pi_max` — `3^-n` (same-sign, `q=2`), `3^-(n-1)`
+   (mixed, `q=2`), `8^-(n-1)` (mixed, `q=3`). Genuine support therefore starts
+   being discarded at `n = 26 / 27 / **15**`, and **`q=3` mixed at `n = 15` is
+   inside a route's reach and inside a stated fitted box.** It drops the
+   smallest-`pi` labels, which are exactly where `K/H` is largest — so the max is
+   taken over a set excluding its own argmax. **It under-reports**, which is the
+   direction that manufactures a design certificate, and it does so plausibly.
+
+   **The positive gate, which is provenance-independent and is the thing to
+   write:** assert `support.sum(axis=1)` equals the known class size — `2^(n-1)`
+   same-sign, `2^n - 1` mixed. `O(2^n)`, one line, and it fails loudly at **any**
+   `n` rather than only above the size where the tolerance starts biting.
+
+   > **Read this item as a decision, not as a paragraph.** Its earlier form
+   > stated the relative-tolerance rule and the closed-forms-are-safe rider in
+   > one block, and an agent took the right rule from the wrong half of it and
+   > **manufactured three false results, one of them a refutation of the very
+   > claim he had been sent to test.** The information was present and the
+   > decision was somewhere else. Where a rule has a precondition, the
+   > precondition belongs where the rule is *applied*.
+
+   **And note where each defect is invisible.** The relative-tolerance bug shows
+   only above `n ~ 15`–`27`, which is above where the dense route is gated — it
+   is masked precisely in the range where anything checks it. That is the
+   argument for the count assertion rather than for a better tolerance.
 
 3. **Class multiplicities.** Any lumped or symmetry-reduced route reports
    numbers wrong by the class multiplicities if you forget them — **and wrong
@@ -587,11 +814,47 @@ say so explicitly. Every one has produced a wrong number in the source work.
    Report a tie count beside every argmax and gate both on the floor **and** the
    plateau.
 
+   **Report where the max was attained *in the reference measure*, not only which
+   label attained it.** One number does it:
+
+   ```
+   pi(argmax) / pi_max
+   ```
+
+   **A label is an identifier; this is the coordinate that says whether the
+   number is trustworthy**, and three separate hazards in this document read off
+   it and nothing else. Deep in the tail of `pi`, the amplitude is ill-conditioned
+   (§0.3: an `L2`-accurate eigenvector pins it only to `2 eta / sqrt(sigma)`); the
+   support mask may have discarded the argmax's own neighbourhood before the max
+   was taken (item 2); and the floor arrives there first. Quoting the label alone
+   hides all three, and the reader cannot recover the ratio from the label without
+   redoing the run.
+
+   > **A constant that equals a tolerance is a bug.** If a reported max sits at
+   > your `SUPPORT_TOL`, your floor, or `eps_mach` times something, you are
+   > reading the tolerance and not the physics — and it will look like a clean,
+   > stable, reproducible number while you do. This is the same shape as the
+   > too-clean plateau above: **stability is not evidence when the thing you are
+   > stable at is a parameter you chose.**
+
    *The conditional part:* the deviation recursion `u -> Mu` in the **ratio**
    gauge uses reversibility (`A6`), so it is unavailable for brickwork at even
    depth, the same restriction as item 4. The **additive** gauge is not
    conditional — `w_{t+1} = w_t K` follows from `pi K = pi` alone — so that is
    the gauge to carry where `A6` fails.
+
+   **But do not read the `A6` clause as the only reason to prefer the additive
+   gauge, because on a reversible family it points the wrong way.** `A6` holds at
+   every depth on `graphs/path`, so that argument was unavailable there and the
+   ratio gauge looked licensed. The second reason is unconditional and is about
+   direction: **the ratio recursion acts on functions while `apply_layer` carries
+   rows**, so reaching for it means writing a transposed applier — item 1's
+   error, which on that family is invisible at **exactly `0.00e+00`** on every
+   diagonal readout. *"Reaching for the conditionally-licensed gauge and writing
+   a new applier to use it would have traded a real assumption for a silent
+   bug."* Deriving the function-direction step from reversibility gives
+   `Ku = ((pi*u)K)/pi` — this gauge plus a multiply-and-divide by `pi` every
+   step, strictly worse.
 
 7. **Eigenvalue indexing — the gap is `lambda_1`, not `lambda_2`.** This
    document is on `theory/`'s convention throughout
@@ -661,6 +924,44 @@ goes looking for a discrepancy that does not exist, and the danger is finding
 one. Get the factor from the family's `LAYER_RULE`, not from the shape of the
 first three bullets.
 
+**Two facts live in this section that three other sections need. They are named
+here so those sections can point at one statement rather than each carrying half
+of it** — that split is exactly how §1.2 came to be missing a caveat this section
+had already written down.
+
+**(N1) For an alternating family the depth unit is the PERIOD, not the layer.**
+Anything read per layer on such a family oscillates with depth parity, and the
+oscillation is not small. Measured on `brickwork/open_boundary`:
+
+| read | per layer | per period |
+|---|---|---|
+| `eps_r/Err` spread (reading 2 below) | `4.3e-1` down to `8.9e-2` | `1.2e-16, 4.5e-5, 9.4e-4, 2.8e-3, 1.1e-2` |
+| local rate `rho(T)` (§2.4) | spread `4.9e-1` down to `9.4e-2` | spread `2.0e-13` to `3.2e-3` |
+| depth-to-reach | sawtooth bias up to **`0.71` layers** | — |
+
+**The sawtooth is the dangerous one**, because `0.71` layers is the currency this
+document judges residuals in — the calibration family quotes `-0.004` and `+1.2`
+layers — so a per-layer read of depth-to-reach on an alternating family
+manufactures a modelling residual out of a depth convention. **Read per period,
+everywhere.**
+
+**(N2) Has `lambda_1` stopped moving with `n`?** Several checks below and in §1.2
+compare quantities across `n` and are valid only once it has. Where it has not,
+consecutive `eps` decades' slopes **must** differ by
+`ln(10) * d/d ln n [ 1 / ln(1/lambda_1) ]` — that is a prediction, not a failure,
+and a check that assumes otherwise has **no valid instance** rather than a loose
+one. Affected: reading 3 below, and §1.2, which now carries it as its third
+branch.
+
+**Both of these are properties of a *cell*, not of a family, and that is what
+makes them actionable.** `brickwork/*`'s two cells differ in one property and
+separate them cleanly: every number in (N1) is **open-boundary**, and on
+`brickwork/periodic_boundary` the depth-to-reach sawtooth is **exactly `0.0`**.
+**"This check fails on this class of cell" is an instruction; "this check is
+unreliable" is not.** When you find a check misbehaving, look for the
+neighbouring cell that differs in one property before you write the finding —
+that is what turned three brickwork defects into three open-boundary defects.
+
 The readout also differs by notion, and this changes the functional form rather
 than a constant. **Write the depth arguments out — the two readouts are not
 evaluated at the same one:**
@@ -686,29 +987,112 @@ between them is in the amplitude**:
 eps_r(t) ~ A lambda_*^t          Err(T) ~ sqrt(A / 2 pi) lambda_*^T
 ```
 
+> **`Err` here is `max_b TVD`. §C's deliverable `eps_a` is `2 max_b TVD`. They
+> are not the same symbol and this document has used them as though they were.**
+> Every formula in this section is written on `Err`; every formula in §C is
+> written on `eps_a`; the factor between them is exactly `2` and it reaches a
+> reported number. **Write which one you are in beside any ratio you quote**, and
+> convert at the point of use rather than at the point of definition:
+>
+> ```
+> eps_r / Err    =  sqrt(2 pi A)          the half (TVD) normalisation
+> eps_r / eps_a  =  sqrt(2 pi A) / 2      §C's normalisation
+> ```
+>
+> Two families have now measured this and **they agree with each other** —
+> `perfect_matching` reported `eps_r/Err` and `graphs/complete` reported
+> `eps_r/eps_a`, and the factor `2` between their headline numbers was the
+> symbol, not the physics. The same trap is recorded family-side: naively
+> inverting `eps_a = 2 erf(...)` doubles every prefactor and reads as a
+> modelling error.
+
 **The 30-second self-check — three readings, and none of them is "compare a
 slope to a predicted constant".** Take your exact curve at the largest `n` you
 have, over the depths where the error runs between about `1e-3` and `1e-1`
-(above §0.6 item 6's floor, below the pre-asymptotic knee):
+(above §0.6 item 6's floor, below the pre-asymptotic knee).
+
+> **Read these with the premise that the untrustworthy part is the *diagnosis*,
+> not the measurement.** Every one of the three has now been run on a family it
+> was wrong about, and in each case the number was right and the branch the
+> reader was sent down was not: reading 2 has been tilted by a depth *parity*
+> while its stated branch names the depth *unit*; reading 3 had no valid instance
+> on four of seven cells; and reading 2's predicted level was off by a factor of
+> `2` that was a symbol collision inside this document. **Each reading below
+> therefore carries what else can tilt it.** Where a reading disagrees with its
+> prediction, work down that list before touching a convention — and if the
+> disagreement is a clean small integer, suspect a definition first.
 
 1. **Both readouts have depth slope `ln lambda_*` — one power, not two.** Fit
    `ln eps_r` and `ln Err` against `T` separately; both come out at
-   `ln lambda_*`.
-2. **`eps_r / Err` is flat in `T`**, at `sqrt(2 pi A)`. **This is the sharpest
-   of the three**, because it needs no independent value of `lambda_*` — a
-   mis-set depth unit tilts it and nothing else does. Run this one first.
-3. **The two depth-to-reach slopes stand in the ratio exactly `2`**,
-   `dT_eps/d ln n` on the relative readout being twice the additive one, for
-   **any** amplitude law `A(n)`, because the additive readout sees `sqrt(A)`.
-   This one holds only insofar as `lambda_*` has stopped moving with `n`, so at
-   finite `n` it is a convergence diagnostic rather than an identity — and the
-   two slopes must be read over a **common window of `n`** or the comparison
-   means nothing. *Nobody has run this yet; it is the cheapest outstanding
-   check in this section.*
+   `ln lambda_*`. *Measured on `graphs/complete`: both to six decimals at
+   `n = 8..128`.* This reading is clean on every family that has run it.
+2. **`eps_r / Err` is flat in `T`**, at `sqrt(2 pi A)` — or `sqrt(2 pi A)/2` if
+   what you divided by was `eps_a`. It needs no independent value of `lambda_*`,
+   which is what makes it cheap. **Three things tilt it, and the depth unit is
+   only one:**
+
+   - **the depth *parity*.** On an alternating family, read per layer, this
+     reading tilts even when the unit is right — `brickwork/open_boundary`
+     spreads `4.3e-1` down to `8.9e-2` per layer against
+     `1.2e-16, 4.5e-5, 9.4e-4, 2.8e-3, 1.1e-2` **restricted to one parity**.
+     (N1). **Restrict to one parity before you conclude anything**; the old text
+     here said a mis-set depth unit tilts it "and nothing else does", which sent
+     a reader to correct a convention that was right.
+   - **the normalisation.** `Err` against `eps_a` is a factor of `2` and it is a
+     collision inside this document, not a property of your family — measured on
+     `graphs/complete`, level `12.4476` against a predicted `24.7624`, ratio
+     `0.5256, 0.5103, 0.5053, 0.5036, 0.5027` over `n = 16..128`, converging to
+     `1/2` like `O(1/n)`, while the *shape* was flat in `T` to `7.2e-9`.
+   - **the depth unit**, the original reason.
+
+   **So read the flatness as the check and the level as a second, weaker
+   reading.** The shape has been right on every family that has run it; the level
+   has been wrong twice, both times for reasons that were not the family's.
+3. **Take the depth-to-reach *difference*, not the ratio of slopes.** With
+   `g = ln(1/lambda_*)` common to both readouts,
+
+   ```
+   [ T_rel(eps) - T_add(eps) ] * g  =  ln( eps_r / <the additive quantity you used> )
+   ```
+
+   **exactly, at every `n`, with no condition on `lambda_*` and no dependence on
+   `eps`.** `g` cancels because it is the same `g`. Run it at three `eps` and the
+   three answers must agree — *measured on `graphs/complete` at `n = 128`:
+   `2.522093, 2.521526, 2.521525` at `eps = 1e-3, 1e-6, 1e-9`* — and then compare
+   the common value against `ln(sqrt(2 pi A)/2)`: residual `+0.0500, +0.0204,
+   +0.0105, +0.0053` at `n = 16..128`, clean `O(1/n)`. Being `eps`-free it also
+   settles reading 2's factor without any argument about conventions.
+
+> **What reading 3 replaces, and why the old form was worse than loose.** It used
+> to say the two depth-to-reach **slopes** `dT/d ln n` stand in the ratio exactly
+> `2`, hedged as "a convergence diagnostic rather than an identity at finite
+> `n`". **That hedge is wrong in kind, not in degree.** Writing
+> `T_eps(n) = [C(n) + ln(1/eps)] / g(n)` with `C = ln A`,
+>
+> ```
+> dT/d ln n  =  (dC/d ln n)/g  +  (C + ln(1/eps)) * d(1/g)/d ln n
+> ```
+>
+> and the predicted `2` comes from the **first term alone** — it needs `lambda_*`
+> to have stopped moving with `n`, which is **(N2)** above and is the same
+> condition §1.2's third branch turns on. On a **one-gate-per-layer** family
+> `g ~ 1.2/n`,
+> so `d(1/g)/d ln n ~ n/1.2` and the second term never stops dominating **at any
+> `n`**. Measured on `graphs/complete`, the ratio drifts *up* — `1.338, 1.239,
+> 1.273, 1.300, 1.313` — never toward `2`; the two-term expression predicts
+> `1.388` against `1.313`, and `1.211` against `1.180` at `eps = 1e-6`. **So the
+> ratio form has no valid instance on the four `graphs/*` cells**, and an
+> implementer who ran it and reported the drift would be reporting a convention
+> bug that does not exist — the exact failure this section was written to
+> prevent, arriving inside this section's own check. **A check that manufactures
+> the error it screens for is worse than no check**, because it spends the
+> credibility of whoever ran it. The difference form has no such condition, which
+> is why it is now the reading and the ratio is the footnote.
 
 Measured on `perfect_matching`: predicted against measured `c = 11.76, 20.78`
 vs `11.54, 20.60`, and `eps_r/Err = sqrt(2 pi A) = 28.92, 51.64` vs
-`29.46, 52.05` — all `1`–`2%` and improving with `n`, with nothing fitted.
+`29.46, 52.05` — all `1`–`2%` and improving with `n`, with nothing fitted, **in
+the `Err = max_b TVD` normalisation.**
 
 **What this replaces, and the general rule is worth more than the factor of
 two.** An earlier form of this check gave `eps_r ~ D` and `Err = erf(...)` *with
@@ -890,6 +1274,33 @@ the prediction exceeds the cap, that is a result — report it rather than start
 the job. *(`CONVENTIONS.md` §4 assigns this to a `budget.py`. It does not exist
 yet; do the arithmetic by hand and do not wait for it — §0.8 rule 3.)*
 
+**Derive the prediction's call list from the stage list, mechanically. Do not
+write it by hand.** Two agents on two families within one day printed a
+prediction that covered a *different* stage from the one that blew the cap — one
+modelled the gate plan while the teeth stage ran the oracle at `n = 6` (`134 MB`
+per label against `0.5 MB` at `n = 4`); the other printed a prediction while a
+gauge stage ran a general eigensolve at `n = 128, 256` and was killed at `600 s`.
+The framing that generalises is the first implementer's: **"the prediction was
+not wrong about what it modelled; it did not model the stage that blew the
+cap."** No amount of care in the arithmetic catches that, because the arithmetic
+was over the wrong set of runs. **Two sightings makes it a class, and the fix is
+structural: enumerate the stages, then cost each one.**
+
+**And do not transplant another family's cost constants.** `graphs/complete`'s
+Phase 0 cost `26.3 s` against a predicted `7.9 s` — **`3.3x` low** — because a
+per-twirl constant was carried over from `graphs/path` without re-measuring:
+path's mixture is `n-1` edges, complete's is `C(n,2)`, and the per-twirl overhead
+amortises differently. Harmless under a `600 s` cap and **not harmless at
+`120 s`**. This is the same shape as every other cross-family transplant this
+project has caught: what transferred had been fitted on the other family's
+structure. **Re-measure the constant on your own family, or predict without it
+and say the prediction is order-of-magnitude.**
+
+**Say whether the measurement was taken under load.** A cap breach measured under
+heavy contention may be the machine rather than the code — one suite measured at
+load average `212` ran `138 s` against `~25 s` unloaded. A wall-time number
+without a load figure beside it cannot be acted on.
+
 **Do:** confirm the shared route reproduces the small-`n` exact oracle, on this
 family, in the sector you are working, for all nine notions. **Then corrupt the
 route deliberately and confirm the oracle rejects it** — see below; that half is
@@ -934,10 +1345,49 @@ document where "it passed" is worth least.
 **Do:** feed the same comparison two deliberate corruptions and confirm it
 rejects both.
 
-- **The wrong layer rule** — an edge-averaged mixture over the same edges. Same
-  graph, different ensemble: this is the mixture-vs-product distinction, and it
-  is the corruption that a taxonomy mistake would actually produce.
-- **A transposed applier** — §0.6 item 1.
+- **The wrong layer rule** — and this names a **shape**, not an instance: *the
+  layer rule from a different cell of the grid, on the same connectivity.* Same
+  graph, different ensemble; this is the mixture-vs-product distinction, and it
+  is the corruption a taxonomy mistake would actually produce. **Which cell
+  supplies it depends on your family, and you must pick one that is not your own
+  rule.**
+- **A transposed applier** — §0.6 item 1. On `brickwork/*` add the **wrong cycle
+  phase** (`t0 = 1`), which is a second, independent mechanism for the same
+  blindness and exists only there.
+
+> **This step used to name "an edge-averaged mixture over the same edges" as
+> *the* wrong layer rule. For every `graphs/*` family that is the CORRECT rule**,
+> so the corruption was a no-op and the teeth stage **passed while testing
+> nothing** — inert on four of seven cells, measured independently on three of
+> them. A teeth stage failing to fire is the worst possible instance of the class
+> it was written to fix. Four implementers each invented a working replacement
+> unprompted, and **they are four different corruptions**, which is exactly why
+> naming one was wrong:
+
+| family | live wrong rule | caught, full kernel |
+|---|---|---|
+| `graphs/cycle` | `brickwork/periodic_boundary` | `1.7e-1`–`6.1e-1` (also on the diagonal) |
+| `graphs/cycle` | `dropped_wraparound_edge` = `graphs/path` on `n` sites | `1.4e-1`–`3.4e-1` |
+| `graphs/complete` | `uniform_random_matching` = `perfect_matching` | `2.8e-1`–`5.8e-1` (diagonal `1.0e-1`–`5.8e-1`) |
+| `graphs/star` | **the sweep** — all `n-1` spokes as a sequential product in one layer | `5.3e-1`–`7.5e-1` |
+| `brickwork/*` | `edge_averaged_same_edges` = `graphs/path` on the same edges | `2.7e-1`–`7.3e-1` (also on the diagonal) |
+
+**`brickwork/*` is the confirming case**: there the originally-named instance is
+live and catches correctly. It is not a fifth counterexample — it is the cell the
+old wording was written from, which is how an instance got mistaken for a shape.
+
+**The star's row is worth reading twice.** It had no same-connectivity grid cell
+to borrow from — matching number 1, no such coordinate — so its substitute is the
+gates-per-layer hazard of §0.7 instead. **When no other cell shares your
+connectivity, the corruption still exists; it is just not a neighbour.**
+
+> **A corruption need not be applicable at every `n`, and a teeth stage that
+> assumes it is will silently skip.** A periodic brickwork is a proper 2-colouring
+> of the ring's edges, which exists **only for even `n`** — so `graphs/cycle`'s
+> first corruption runs at even `n` only, while its second has no such
+> restriction. **Record the `n` range each corruption actually ran on**, beside
+> the margin it caught by. A tooth that was skipped and a tooth that fired look
+> identical in a green summary.
 
 **Done when:** both are rejected, and **you have recorded the margin by which
 each was caught, on the full kernel and on the diagonal alone.** The two columns
@@ -945,11 +1395,13 @@ are the point, not decoration.
 
 **Why both columns.** The transposed applier is caught by `6.2e-1` on the full
 kernel and by `7.8e-16` on the diagonal — measured on `perfect_matching` at
-`n = 4`, `q = 2`, `T = 4`. That second number is machine epsilon: **no tolerance
-will ever catch a transposed applier on a diagonal readout**, on any family, at
-any `n`. So the corruption run does not merely confirm the gate works; it
-measures the blindness the gate exists to compensate for, and it converts §0.6
-item 1 from a claim into a number for your family.
+`n = 4`, `q = 2`, `T = 4`. That second number is machine epsilon, and on three
+other families the same column comes back **exactly `0.0`** (§0.6 item 1). **No
+tolerance will ever catch a transposed applier on a diagonal readout**, on any
+family, at any `n` — on most of the grid there is nothing to catch. So the
+corruption run does not merely confirm the gate works; it measures the blindness
+the gate exists to compensate for, and it converts §0.6 item 1 from a claim into
+a number for your family.
 
 **If a corruption is *not* caught:** the gate is inert and everything it has
 certified is uncertified. Treat that exactly as a Phase 0 failure — stop — and
@@ -957,9 +1409,12 @@ look first at whether the oracle shares something with the route that it should
 not (§0.1: it may share the moment tensor and the minimal projectors, and
 nothing built on them).
 
-**Cost:** about 15 lines, and family-independent — the corruptions are properties
-of the applier and the layer rule, not of the family. Write it once for the
-shared layer and every family inherits it.
+**Cost:** about 15 lines. **The harness is shared; the corruptions are not.** The
+transposed applier is a property of the applier and every family inherits it
+unchanged. The wrong layer rule is a property of *your* cell's position in the
+grid, and the last agent to write it as inheritable produced a stage that passed
+while testing nothing on four of seven cells. Write the harness once; **pick the
+wrong rule per family, and record which cell you took it from.**
 
 ---
 
@@ -984,10 +1439,38 @@ reach, the full `2^n` route gets to around `n ~ 12` (it exists to be obviously
 correct, not fast); a lumped pair-chain route reaches `n ~ 40`; a specialised
 `O(n)`-state chain reaches `n` in the thousands.
 
+**A reach is not one number. State it per stage, and name the resource that
+binds.** The orientation figures above are the *kernel* stage's, and the four
+stages — kernel, depth loop, gap, readout — hit their walls at different `n`.
+Three measured ways this has already misled:
+
+- **The prefactor may not be `2^n`.** For `perfect_matching` the full route stops
+  at `n = 8`, not `n ~ 12`, because the binding cost was the `(n-1)!!` matchings
+  in the mixture (`10395` at `n = 12`), not the state space. Right mechanism,
+  wrong number — and once a recursion removed the enumeration, the *kernel*
+  became free while the **sweep** still died at `n = 12`.
+- **The binding resource differs across the grid.** `brickwork/*`'s all-label
+  route binds on **time** at `n = 13` while sitting comfortably inside memory;
+  `graphs/path`, which shares its connectivity, binds on memory. **Do not carry
+  "memory is the wall" across the layer-rule axis.**
+- **There is a third resource and neither the cap nor the memory ceiling names
+  it.** `graphs/star` raises on **float64 dynamic range** at `n ~ 512` — smallest
+  positive reference mass `1.113e-308` — while `n = 448` finishes in `24 s` with
+  the largest object `O(n^2)` doubles. That wall had been recorded as `n ~ 20`,
+  off by `25x`, because a stopping point had been read as a reach.
+
+**Distinguish a stopping point from a reach when you record one.** "This is where
+I stopped" and "this is where it stops" are different claims and only the second
+is reusable.
+
 **If the plateau looks *too* clean:** you are probably missing the
 reprojection, not looking at a genuine floor — §0.6 item 6. Do not go on to 1.2
 with it. A surviving stationary component is a clean constant, so the slopes in
-1.2 will still fit, agree, and be wrong.
+1.2 will still fit, agree, and be wrong. *Measured demonstration, so this stops
+being a warning:* `graphs/complete` at `n = 16`, same-sign — floor `5.6e-20`
+**with** reprojection against `1.05e-15` without (a factor `19000`), and tail
+flatness `1.38` with against **`0.00`** without. The un-reprojected tail is a
+perfectly clean constant.
 
 **Don't:** scan to large depth. At large `T` every notion is pure
 `lambda_*^T` and tells you nothing new — the informative depths sit near the
@@ -995,31 +1478,100 @@ crossing. Deep scans burn the budget for no information.
 
 ### 1.2 Ask whether the asymptotic regime has appeared
 
-**Do:** plot depth-to-reach-`eps` against `ln n`, one curve per `eps`. Fit the
-slope `dT / d ln n` over the largest half-decade of `n` you have.
+**Do:** plot depth-to-reach-`eps` against `ln n`, one curve per `eps`. Then check
+the **spacing between the curves**, per `n`, against the eigenvalue.
 
-**Done when: the slopes for the three `eps` values agree.** That agreement is
-the test — a common slope is what "asymptotic" means operationally, and its
-common value is the number your formula will later have to reproduce.
+**Done when: the `eps` curves are parallel with the spacing the eigenvalue
+predicts.**
 
-For calibration, a family where this worked: measured slopes came out
-`0.543, 0.537, 0.534` for the three `eps` (converging on a predicted `0.5457`)
-in one sector, and `2.679, 2.669, 2.662` (predicted `2.6733`) in the other.
-**Both confirmed to better than 1%.** That is the standard of agreement to aim
-at, and note the drift is monotone in `eps` — a small systematic residual, not
-scatter.
+```
+dT per decade  =  ln(10) / ln(1 / lambda_1)
+```
 
-**If the three slopes disagree**, there are exactly two diagnoses and they are
-easy to tell apart:
-- *You are not asymptotic yet.* Go to 1.3 and reach larger `n`.
-- *You have a normalization error.* Run the 30-second self-check in §0.7
-  first — it is much cheaper than the symmetry work, and a convention mismatch
-  looks exactly like "not asymptotic yet".
+with `lambda_1` taken from an **independent** source — an eigensolve, or better a
+closed form. That independence is the point: it makes this a cross-check between
+the curve and the operator rather than a self-consistency test on the curve.
+
+**Quote it per decade, and check each decade separately.** A deviation confined
+to the **shallow** decade (`1e-1 -> 1e-2`) **locates the elbow**; it is not a
+failure and it is a diagnosis the old slope test could not make at all. A
+deviation in the deep decade is a real disagreement.
+
+**It holds identically on the additive readout**, with the same predicted
+spacing — which is §0.7's "both readouts decay at the same rate and the whole
+separation is in the amplitude", measured directly. Run both; agreement between
+them is free evidence.
+
+Measured, nothing fitted:
+
+| family | `lambda_1` from | window | agreement |
+|---|---|---|---|
+| `graphs/star` | independent lumped eigensolve | `n = 16, 32, 128, 256, 448`: predicted `46.59, 95.44, 390.06, 783.02, 1372.48` against measured `46.37, 95.25, 389.31, 781.51, 1369.81` | **`0.19%`, flat in `n`** |
+| `graphs/cycle` | its **closed form** — shares no code with the curve | deep decade `1e-2 -> 1e-3`, `n = 4, 7, 8, 9, 10`: `9.405, 27.695, 34.138, 40.577, 46.979` | **`-0.00%` at every `n`** |
+| `graphs/cycle`, additive readout | same | same | within `0.03%` at every `n` |
+| `graphs/cycle`, shallow decade | same | `n = 5, 6` | `-2.2%`, `-3.3%` — **the elbow, correctly located** |
+
+**What this replaces, and why the replacement was not optional.** The criterion
+here used to be *"the slopes `dT/d ln n` for the three `eps` values agree"*. That
+is **unsatisfiable** on any family whose gap carries `n`-dependence, which is
+four of seven cells:
+
+- `T_reach` depends on `eps` through `ln(1/eps)/ln(1/lambda_1)`, so consecutive
+  decades' slopes **must** differ by `ln(10) * d[1/ln(1/lambda_1)]/d ln n`. On
+  `graphs/path` that is `5 ln 10 = 11.51` predicted against measured separations
+  `11.83` and `11.88` — **and the spread grows with `n`.**
+- **The old failure branch made it worse**, sending you to §1.3 to reach larger
+  `n`, which on such a family is pure wasted work in the wrong direction.
+- Three families hit this for three different reasons (`graphs/path`,
+  `graphs/cycle`, `graphs/star`) before it was fixed.
+
+**The new criterion reduces to the old one exactly when `lambda_1` is
+`n`-independent** — the calibration family, whose measured slopes were
+`0.543, 0.537, 0.534` against a predicted `0.5457` in one sector and
+`2.679, 2.669, 2.662` against `2.6733` in the other, both better than `1%`. So
+nothing is lost where the old test worked; it is recovered as a special case.
+
+**Get the depth variable from the family's `LAYER_RULE` before you fit anything
+in it** (§0.7, and this section and that one must agree — they did not). For a
+**one-gate-per-layer** family the closed form is
+`T_eps(n) = [ln A(n) + ln(1/eps)] / ln(1/lambda_1)` with
+`ln(1/lambda_1) ~ 2(1-2c)/n`, so `T = Theta(n log n)` and `dT/d ln n` **grows
+linearly in `n`** with an `eps`-dependent coefficient — measured `69.0 / 110.3 /
+151.4` at `eps = 1e-1 / 1e-2 / 1e-3`. In those units nothing can converge. **The
+variable that works is gates per site, `tau = T/n`**, in which
+`d tau / d ln n -> 1/(1-2c) = (q^2+1)/(q-1)^2` — `5` at `q = 2`, `2.5` at
+`q = 3`, the same limit for all three `eps`.
+
+**If the spacing disagrees with the prediction**, in the deep decade, there are
+**three** diagnoses:
+- *`lambda_1` has not stopped moving with `n`* — §0.7 (N2), and **this is the
+  branch that was missing.** It is not a defect and it is not "not asymptotic
+  yet" in the sense that more `n` would fix: while `lambda_1` is still climbing,
+  consecutive decades' slopes are *required* to differ by
+  `ln(10) * d/d ln n [ 1/ln(1/lambda_1) ]`, and the right response is to check
+  that prediction rather than to chase agreement. Measured on
+  `brickwork/open_boundary`: raw slopes `6.360, 9.489, 12.168` — a `62%` spread —
+  against separations `3.129` and `2.679` where the two-term prediction gives
+  `2.783`. On `brickwork/periodic_boundary`, with a cleaner `n` grid,
+  `1.6251` and `1.6281` against `1.6283` predicted — **`0.2%`.** §0.7 had stated
+  this caveat for its own reading 3 and this section did not inherit it; it is
+  now one statement in one place and both sections point at it.
+- *You have a normalization error.* Run the 30-second self-check in §0.7 — it is
+  much cheaper than the symmetry work. Note that reading 3 there is the
+  **difference** form; the old ratio-of-slopes form has no valid instance on a
+  one-gate-per-layer family and will manufacture a failure. And on an alternating
+  family, read per **period** (N1) — a per-layer read carries a sawtooth of up to
+  `0.71` layers, which is larger than the residuals this project treats as
+  findings.
+- *`lambda_1` is not what you think it is.* The spacing is a statement about the
+  operator, so a disagreement accuses the eigensolve as readily as the curve —
+  check which class and which restriction it was computed under (§A G1).
 
 **Also ask, before assuming:** do we *expect* straight-line scaling for this
-family at all? The slope differs by sector by a factor of ~5 in the calibration
-family above, so "no straight line" may mean you are looking at the wrong
-sector, not that the family misbehaves.
+family at all? The slope differs by sector by a factor of `~5` in the calibration
+family, and on `graphs/complete` the two sectors scale differently in kind —
+same-sign `Theta(n log n)`, mixed `Theta(n^2)` — so "no straight line" may mean
+you are looking at the wrong sector, not that the family misbehaves.
 
 ### 1.3 If you cannot reach far enough: exploit the family's symmetry
 
@@ -1118,14 +1670,25 @@ costs one extra `O(2^n)` reduction per depth on a step that already costs
 label at a given `n`, which you can simply measure. The guess is small, and it
 starts from data.
 
-**Report a tie count beside every argmax, and gate both on the floor and the
-plateau** (§0.6 item 6). Argmax labels tie structurally in symmetric families,
-so a bare `argmax` reports index order as a finding; and below the floor every
-label ties at roundoff, so an ungated table says "all labels are optimal" in the
-one regime where that is guaranteed to be meaningless.
+**Report a tie count beside every argmax, and `pi(argmax)/pi_max` beside it, and
+gate both on the floor and the plateau** (§0.6 item 6). Argmax labels tie
+structurally in symmetric families, so a bare `argmax` reports index order as a
+finding; below the floor every label ties at roundoff, so an ungated table says
+"all labels are optimal" in the one regime where that is guaranteed to be
+meaningless; and the label alone does not say how deep in the tail of `pi` the
+max was attained, which is what decides whether the amplitude read there is
+conditioned at all.
 
-**Done when:** you have argmax and its tie count as a function of `(n, T)` over
-the exact range, per parity class, everywhere above the floor.
+**A tie decided below your own precision is a tie, and it will not announce
+itself.** `graphs/star`'s even/odd `lambda_1` split closes **geometrically**,
+`1.478e-1` at `n = 4`, `8.125e-6` at `n = 20`, `4.4e-14` at `n = 48` — an
+inherited leader rule whose *sign* is right at every measured `n` and whose
+margin is below any float64 readout by `n = 48`. The tie count is what makes that
+visible, in a place nobody expected to need it.
+
+**Done when:** you have argmax, its tie count, and `pi(argmax)/pi_max` as a
+function of `(n, T)` over the exact range, per parity class, everywhere above the
+floor.
 
 **Expect it to change identity with depth.** In one worked case the optimal
 label at depth 0 is all-ones, with multiplicative error `~3^n` times the
@@ -1162,6 +1725,24 @@ assumption that the max is attained at the extremal label is the one item in
 its derivation that is neither definition nor proof, and it is **false in the
 large-depth regime**. So the claim is an interval in `T`, never a bare
 statement.
+
+**And it does not transfer across a boundary condition, even within one
+connectivity and one layer rule.** Worked, because the shape of the failure is
+the dangerous one: the inherited leader label for brickwork — the
+entangled-boundaries bit string — is **confirmed** for
+`brickwork/open_boundary`, attaining the max at ratio exactly `1.000000` at every
+`n`, and **refuted** for `brickwork/periodic_boundary`, where it is beaten by up
+to `16x`. Carried across the boundary condition it is **exact at `n = 4` and
+`94%` low at `n = 10`** — agreeing perfectly at the size where anyone would spot
+check it and degrading smoothly afterwards, which is the worst possible profile
+for a transplanted claim. **Record the boundary condition as part of the claim,
+in the same line as the label.**
+
+*And note the tie, because the confirmation is weaker than it reads.* The open
+cell's leader is one member of a `2^floor(n/2)`-fold tie. The claim "this label
+attains the max" is true; the claim "this is *the* dominant label" is not, and a
+route that picks a representative from a tie is picking, not measuring
+(§2.1, rule 11).
 
 **Done when:** the claim is recorded with its exceptions list populated (an
 empty exceptions list is a claim you have not checked hard enough), and the
@@ -1214,55 +1795,126 @@ unexplained residual — you will not be able to attribute the next one.
 
 ### 2.4 Determine the truncation rank — do not default it to 1
 
-**Do:** establish, for this family **and this sector**, the rank `r` at which
-the top of the spectrum is a cluster (§0.3), and record it beside the
-dominant-label claim. Two tests, cheapest first.
+**Do:** establish, for this family, **this sector**, and **the label you are
+propagating**, the rank `r` at which the top of the spectrum is a cluster (§0.3),
+and record it beside the dominant-label claim. **Three tests, in this order** —
+the order is not just cost, it is that each one answers a question the next one
+cannot.
 
-*The diagnostic, which needs no spectrum at all.* Compute the local rate
-`rho(T) = eps(T+1)/eps(T)` at two depths inside the asymptotic window — above
-the elbow, below the floor. An isolated dominant mode gives a constant, up to
-`O((lambda_2/lambda_1)^T)`. An unresolved cluster gives a rate **elevated above
-`lambda_1` and descending like `1/T`**. This is the positive test to run
-whenever a single-exponential fit leaves a residual that grows with `n`.
+*1. The local-rate diagnostic, which needs no spectrum at all.* Compute the local
+rate `rho(T) = eps(T+1)/eps(T)` **per period, not per layer** (§0.7 (N1)) at two
+depths inside the asymptotic window — above the elbow, below the floor. An
+isolated dominant mode gives a constant, up to `O((lambda_2/lambda_1)^T)`. An
+unresolved cluster gives a rate **elevated above `lambda_1` and descending like
+`1/T`**. Run this whenever a single-exponential fit leaves a residual that grows
+with `n`.
 
-*The confirming test.* Compute `lambda_1 - lambda_2` **within the ergodic class**
-at three sizes and look for `q^-n`. The restriction is not an optimisation: each
-sector has **two** closed classes (`A7`, §0.1), so the subdominant eigenvalue of
-the unrestricted kernel is `1` and not the gap. **The two sectors need different
-restrictions** — parity blocks of `|b|` in same-sign, the complement of the
-absorbing all-ones label in mixed, which has no parity blocks at all. §A G1 has
-both, and this step is most often run in the mixed sector, which is the one where
-the same-sign recipe silently returns `1`. Report `lambda_2/lambda_1`, not only
-`lambda_1` — `g_out(1)` is the single number that decides whether every step
-below may be taken at rank one, and the eigensolve already has it.
+> **"Per period" is one word and it is the difference between this diagnostic
+> working and inventing a cluster.** On `brickwork/open_boundary` the dominant
+> mode is perfectly isolated, and read **per layer** `rho(T)` still oscillates —
+> spread `4.9e-1` down to `9.4e-2` at even `n`, against `2.0e-13` to `3.2e-3` per
+> period. The per-layer signal matches **neither** of the two branches above, and
+> the misreading available to a reader who has only those two branches is
+> "elevated and descending" — a cluster that is not there. Open boundary only;
+> `brickwork/periodic_boundary` does not show it, and no non-alternating family
+> can.
 
-**Done when:** `r` is recorded per sector with the gap numbers that justify it,
+> **This test is first because it is the only one that sees the amplitudes.** It
+> is measured on the curve, so what it reports is the structure that is *live at
+> your label*, and it will therefore sometimes disagree with a spectrum-only
+> test. **That disagreement is a finding, not a failure of the diagnostic.** On
+> `graphs/cycle` the spectrum says continuum while this diagnostic says isolated
+> — `rho(T)/lambda_1 - 1` approaches from **below**, geometrically
+> (`-1.02e-1` down to `-3.11e-6` over `T = 20..120`), where a cluster gives
+> elevated-and-descending. The diagnostic was right about the readout, and test 2
+> is what explains it.
+
+*2. The stabiliser filter — which modes are live at your label.* Compute
+`c_i(a*)` for the top few `i` (§0.3's amplitude half; the projection is already
+in the eigensolve). A mode whose eigenvector is not fixed by the stabiliser of
+`a*` has **exactly** zero amplitude there and cannot limit the truncation. On
+`graphs/star` this promotes rank 1 from illegal to legal; on `graphs/cycle` it
+doubles the governing gap exactly; on `graphs/path` it changes the competitor's
+identity, leaves the verdict alone, and moves the residual by `1e3`. **Record the
+stabiliser you relied on** — it is part of the rank claim, and the claim does not
+transfer to a label with a different stabiliser.
+
+*3. The scale-free ratio, on the live modes.* Report
+`D(1) = ln(lambda_1/lambda_next) / ln(1/lambda_1)`, whose closing-gap form is
+`(lambda_1 - lambda_2)/(1 - lambda_1)`, with `lambda_next` the largest **live**
+eigenvalue below the cut. Rank 1 is legal iff this is `Theta(1)` across your `n`
+range. Compute it **within the ergodic class**: the restriction is not an
+optimisation — each sector has **two** closed classes (`A7`, §0.1), so the
+subdominant eigenvalue of the unrestricted kernel is `1` and not the gap. **The
+two sectors need different restrictions** — parity blocks of `|b|` in same-sign,
+the complement of the absorbing all-ones label in mixed, which has no parity
+blocks at all. §A G1 has both, and this step is most often run in the mixed
+sector, which is the one where the same-sign recipe silently returns `1`.
+
+> **Do not decide this on `g_out(1)`.** It is a per-layer ratio against a
+> `Theta(1/n)` gap, so it decays on every family here — including the two that
+> are rank-1-legal — and it separates nothing (§0.3). Report it if you like, as a
+> companion to `D` and with the gap it sits on beside it; never as the criterion.
+
+**Done when:** `r` is recorded **per sector and per stabiliser**, with `D(1)` at
+three or more sizes and the `c_i(a*)` that justify which `lambda_next` was used,
 and the code takes `r` as an input rather than defaulting to 1.
 
-**Where to expect trouble — there are two independent mechanisms, and they hit
-different sectors.** Check both; neither implies the other.
+**Where to expect trouble — there are three independent mechanisms, and they hit
+different sectors.** Check all three; none implies another.
 
 **(i) A continuous spectral density at the top — a fact about the
 *connectivity*, and it hits the *weak* notion.** In a low-dimensional, locally
 connected family the top of the spectrum is a continuum rather than a set of
 levels: on `graphs/path` the level spacing is `O(n^-3)` while the gap is
-`O(n^-1)`, so in-class `g_out(1)` **decays with `n`** — `2.21e-1` at `n = 4` to
-`1.30e-2` at `n = 10`, same-sign, both parity blocks identical. There is no
-cluster boundary at any rank (§0.3, third case), so this is not "clustered at
-`r = 2`"; it is a family for which no rank is legal. **Expect it for
-`graphs/path`, `graphs/cycle` and both brickwork cells** — that is a prediction
-from the connectivity, not a measurement, and `graphs/cycle` is the cheapest
-place to falsify it.
+`O(n^-1)`, so `D(1)` **decays with `n`** — `~29.6/n^2`, same-sign, both parity
+blocks identical. There is no cluster boundary at any rank (§0.3, fourth case),
+so this is not "clustered at `r = 2`"; it is a family for which no rank is legal.
+On `graphs/cycle` the same continuum is now **derived** rather than predicted:
+`g_out ~ 8 pi^2 c / n^3` in closed form, from a closed form for all `2^n`
+same-sign eigenvalues. **`brickwork/*` has it too, and it is the case that shows
+why the criterion had to change**, because the half you would carry across from
+`graphs/path` is the wrong half:
+
+| | `1 - lambda_1` | `g_out(1)` | `D(1)` |
+|---|---|---|---|
+| `graphs/path` | `O(1/n)` | `~ 3 pi^2 c / (n^2 (n-1))`, i.e. `n^-3` | `~29.6/n^2` |
+| `brickwork/*` | **does not decay** — `O(1)`, `0.36` at `q = 2` | `~ 3 pi^2 / n^2` | `~ n^-2` |
+
+**Read the two `g_out` columns and you see different physics; read the two `D`
+columns and you see one dispersion through two layer rules.** The `g_out`
+expressions share a numerator and differ by exactly one power of `n`, and that
+`1/(n-1)` **is** the path's gates-per-layer factor (§0.7) — a `graphs/*` layer
+applies one gate where a brickwork layer applies `~n/2`. In `D` that factor
+cancels against the same factor in `1 - lambda_1`, which is why both land at
+`n^-2` and why the two cells become comparable at all. `graphs/cycle` lands there
+too. **The 1D continuum's signature is `D ~ n^-2`, and it is invisible in raw
+`g_out`, which reads `n^-2` on one of these cells and `n^-3` on another.**
+
+`graphs/star` and `graphs/complete` do **not** have a continuum, so this is a
+property of low-dimensional connectivity and not of a closing gap — the
+distinction mechanism (iii) exists to keep you from collapsing.
 
 **(ii) Near-isospectral parity blocks — a fact about the *measures*, and it hits
-the mixed sector.** This is `perfect_matching`'s story and is described below.
+the mixed sector.** `perfect_matching`'s story, in full below, and it now has a
+second family.
 
-*Do not read (ii) as the general case.* The sentence that used to stand here —
-"same-sign has been isolated wherever anyone has looked" — was true of the one
-family checked and sent the second family's implementer to look in the wrong
-sector first. He found the same-sign continuum anyway, because this step's other
-instruction (report `lambda_2/lambda_1` per sector) made him compute it. **Run
-both sectors before forming an expectation about either.**
+**(iii) The subleading mode is annihilated by the label's stabiliser — a fact
+about the *symmetry*, and it hits whichever sector carries the symmetric label.**
+Measured on three families from three different groups (§0.3's amplitude half).
+This is the mechanism that decides whether (i) actually bites: `graphs/star` has
+a decaying raw `g_out(1)` and is rank-1-**legal**, because its `lambda_2` is an
+`(n-2)`-fold multiplet in the standard representation of `S_{n-1}` and every
+leaf-symmetric label has exactly zero amplitude on it. **A spectral test alone
+would have condemned it.**
+
+*Do not read any one of these as the general case.* The sentence that used to
+stand here — "same-sign has been isolated wherever anyone has looked" — was true
+of the one family checked and sent the second family's implementer to look in the
+wrong sector first. He found the same-sign continuum anyway, because this step's
+other instruction (report the spacing per sector) made him compute it. **Run both
+sectors before forming an expectation about either**, and run the stabiliser
+filter before believing a verdict from the spectrum.
 
 Mechanism (ii), stated in full. `perfect_matching`'s one measured cluster is its
 **mixed** sector, so it does not bite the weak notion — but the reason it might
@@ -1271,12 +1923,25 @@ the two parity blocks' spectra, and those two blocks' stationary laws differ
 only through the normalisers `q^n ± 1`, a relative `O(q^-n)`. Of that, exactly
 one part is shared and unconditional: the two parity classes' stationary
 measures *are* `O(q^-n)` perturbations of one another for every family, because
-`pi` is fixed by the sector and not by the architecture. That the mixed spectrum
-is the union is verified for `perfect_matching` and checked for no other family;
-that close measures force close spectra is **not proved at all** and is false in
-general. So: any family whose mixed sector splits into two parity blocks
-differing by an `O(q^-n)` normaliser is a *candidate*, and nobody has looked at
-a second one.
+`pi` is fixed by the sector and not by the architecture. That close measures
+force close spectra is **not proved** and is false in general — so any family
+whose mixed sector splits into two parity blocks differing by an `O(q^-n)`
+normaliser is a *candidate*, and the candidacy has to be measured.
+
+**Two families have now been measured and both confirm, so run the check rather
+than the prediction.** That the mixed spectrum is the union of the two parity
+blocks' spectra was verified for `perfect_matching`, proved generally by the
+Theorist as `prop:mixedparity`, and independently confirmed on `graphs/star` at
+`n = 4..18`. The sharper form, measured on `graphs/complete`:
+`lambda_1(mixed) = lambda_1(same, even)` and
+`lambda_2(mixed) = lambda_1(same, odd)` **exactly, at every `n`** — so the mixed
+`g_out` *is* the parity-block splitting and is `Theta(q^-n)`: `3.64e-2` at
+`n = 8`, `5.40e-6` at `24`, `7.85e-13` at `48`. Mixed is therefore §0.3's third
+case there, `r = 2` **required** and `r = 1` true and vacuous, with a legal cut
+because the pair is tight *and* isolated. **Verified to `n <= 48`**; at
+`n = 56, 64, 80` the splitting reads `2.8e-15`, `3.7e-15`, `-6.7e-16` — the
+float64 floor with the sign gone negative, which is dynamic range and not
+physics.
 
 **If `r > 1`:** cut at the cluster boundary, never inside it, and carry the
 spectral **projector** rather than `r` separate amplitudes (§0.3). The cluster
@@ -1298,10 +1963,19 @@ off one member is a property of that arbitrary choice. Only `P_r`-measurable
 quantities are well posed. This is `approximations.tex` `rem:exactdegen`'s
 situation arriving in a second family and in a sector that dominates.
 
-**If no `r` is legal** — the continuum case, mechanism (i) above — stop here and
-do not pick one anyway. There is no cut, and §2.5–§2.7's shape does not apply.
-Record the decaying `g_out(1)` with its `n`-dependence and escalate; the missing
-branch is named in §0.3 and is open.
+**If no `r` is legal** — the continuum case, mechanism (i) above, **and only
+after mechanism (iii) has been checked and did not rescue it** — stop here and do
+not pick one anyway. There is no cut, and §2.5–§2.7's shape does not apply.
+Record `D(1)` with its `n`-dependence, the `c_i(a*)` that fixed which
+`lambda_next` it used, and escalate; the missing branch is named in §0.3 and is
+open.
+
+**And record what the local-rate diagnostic said, whichever way it went.** Where
+test 1 says isolated and test 3 says continuum, you have `graphs/cycle`'s
+situation: no legal rank by the spectral test, rank 1 empirically sufficient to
+`8e-4` over `n = 7..10`, mechanism identified and not proved. **That is a
+reportable state, not an unresolved one** — write it in three clauses like that
+and do not round it to either verdict.
 
 **Escalate:** an `r > 1` sector is where a closed form stops being a sum of
 exponentials and becomes a projector norm. Nobody has written one. That is a
@@ -1368,6 +2042,18 @@ actually measured in the isolated case. Quote that depth rather than saying
 and this depth goes into the write-up. If it comes out exponential in `n`, you
 are at the wrong rank; go back to 2.4.
 
+> **Compare the handover depth against the depths you are actually quoting at,
+> and be prepared for the answer.** On `graphs/complete` the handover depth is
+> **`~2.2x` the depth-to-reach-`1e-3`, at every `n` from 32 to 256** — so the
+> band this project has committed to, `eps` in `[1e-3, 1e-1]`, sits **inside the
+> elbow**, and fitting an amplitude there returns a plateau spread of `5`–`8%`
+> rather than the `1e-6` a converged fit gives. **Any family whose `D(1)` is
+> `O(1/n)` has this shape**, so this is a statement about the deliverable and not
+> about one cell. It pairs with §1.2's per-decade rule from the other side: the
+> shallow decade is where the elbow shows, and here the elbow reaches the deep
+> one. If it does, say so — a `5`–`8%` plateau spread reported honestly is a
+> finding about the band; the same number reported as a fitted amplitude is not.
+
 ### 2.6 Semi-empirical eigenvalue — do the slope before the amplitude
 
 **Do:** find a semi-empirical form for the dominant eigenvalue, **keeping the
@@ -1417,7 +2103,7 @@ re-check.
 > **This step assumes the answer has the shape `amplitude x lambda_1^T`. Check
 > that it does before you fit.** That shape presupposes a finite rank — a few
 > modes above a gap. Where the top of the spectrum is a **continuum** (§0.3,
-> third case; §2.4 mechanism (i)) there is no rank, the sum does not collapse to
+> fourth case; §2.4 mechanism (i)) there is no rank, the sum does not collapse to
 > a few terms at any depth a deliverable is quoted at, and a single-exponential
 > fit is not a loose fit but the **wrong functional form**. The residual will
 > grow with `n`, and §0.8 rule 5 will correctly tell you something is wrong
@@ -1428,9 +2114,16 @@ re-check.
 > omission you should route around.** What the deliverable wants there is a
 > **scaling collapse** in the continuum's natural variable — for a 1D chain, the
 > mode index scaled as `j pi / n` — rather than an amplitude and a rate. Nobody
-> has written that step. Report the decaying `g_out(1)` with its `n`-dependence,
-> say which family, and escalate to the Theorist. Do not fit an exponential and
-> record the residual as a calibration problem.
+> has written that step. Report the decaying `D(1)` with its `n`-dependence and
+> the `c_i(a*)` that fixed which mode it was measured against, say which family,
+> and escalate to the Theorist. Do not fit an exponential and record the residual
+> as a calibration problem.
+>
+> **Check §2.4's mechanism (iii) before you conclude you are here.** A decaying
+> raw `g_out` is not evidence of a continuum — `graphs/star` has one and is
+> rank-1-legal — and the difference is whether the modes closing the gap are
+> present at your label. Reaching this branch without having run the stabiliser
+> filter means escalating a family that may not need it.
 
 ### 2.8 When a check fails: ablate before you fit
 
@@ -1519,7 +2212,7 @@ reduction, because these license the *approximation of* the reduced form.
 | diagonal collapse | `A1''` + `A6` + `A7` | `relative_strong` stays a `4^n` signed pair max |
 | gap -> TVD conversion (§A) | `A6` + `A7` | `A7` twice over: for `pi_b` to denote, and for `lambda_1` to be the gap rather than `1` |
 | the dominant-label claim | **nothing shared** | it is a per-family theorem; no method supplies it |
-| the cluster rank `r` | **nothing shared** | a per-family, *per-sector* spectral fact |
+| the cluster rank `r` | **nothing shared** | a per-family, *per-sector*, *per-stabiliser* fact — about the spectrum **and** the amplitudes at your label |
 
 **`A7` is the row every other row stands on**, and it is the one most easily read
 past, because its content sounds like bookkeeping. It is not: its failure mode is
@@ -1660,32 +2353,61 @@ their own sector's solve; only the gap is free.**
 > cross-sector check that actually has two independent inputs (§0.8: a check
 > must be shown able to fail).
 
-#### G3 Report `lambda_2/lambda_1` within the class, not only the gap
+#### G3 Report the scale-free spacing, within the class and at a named label
 
-**This is the step that makes the notion worth computing.**
+**This is the step that makes the notion worth computing** — and it is the step
+this document had keyed on the wrong quantity, so read it rather than reusing
+what you remember of it.
 
-**Do:** report the top **two** non-unit eigenvalues **within the class** — the
-same restriction G1 established, which means parity blocks in same-sign and the
-complement of the absorbing label in mixed — and their ratio, per sector, at
-three or more sizes, and check the difference against `q^-n`.
+**Do:** report, per sector, at three or more sizes:
 
-**Done when:** `g_out(1) = 1 - lambda_2/lambda_1` is reported alongside the gap,
-per sector, with the sizes it was measured at, and with the restriction it was
-computed under named.
+1. the top **two** non-unit eigenvalues **within the class** — the same
+   restriction G1 established: parity blocks in same-sign, the complement of the
+   absorbing label in mixed — each with its **multiplicity** (§0.6 item 7);
+2. `c_i(a*)` for those modes at the label the downstream notion propagates, so
+   the next reader knows which of them are **live**;
+3. `D(1) = ln(lambda_1/lambda_next) / ln(1/lambda_1)` on the live modes, whose
+   closing-gap form is `(lambda_1 - lambda_2)/(1 - lambda_1)`;
+4. `g_out(1) = 1 - lambda_2/lambda_1` as a **companion**, never on its own.
+
+**Done when:** all four are reported with the sizes they were measured at, the
+restriction they were computed under **named**, and the label whose stabiliser
+item 2 used **named**. A spacing number without its restriction and its label is
+not reusable, and this notion exists to be reused.
+
+**Why `D` and not `g_out(1)`, in one line each.** `g_out(1)` is a per-layer ratio
+against a `Theta(1/n)` gap, so it decays on every family in this grid — including
+`graphs/star` and `graphs/complete`, which are rank-1-legal — and it therefore
+separates nothing (§0.3). `D` is invariant under the depth unit, so it compares
+across layer rules; and it is computed on the live modes, so it answers the
+question the rank step actually asks.
 
 *Worked, so a drift is visible rather than silent.* `perfect_matching`,
 same-sign, even parity block, `n = 4`: `lambda_1 = 0.546667`,
-`lambda_2 = 0.226667`, so **`g_out(1) = 0.5854`**. If your code returns
-**`0.4533`** you have divided the subdominant eigenvalue by the unit one — the
-textbook indexing, §0.6 item 7 — and the number is a different quantity, not a
-worse estimate of this one. Both are plausible `O(1)` gaps and neither errors,
-so this line is the only thing that separates them.
+`lambda_2 = 0.226667`, so `g_out(1) = 0.5854` and **`D(1) = 1.458`** — with the
+difference form reading `0.706`, because this family's gap is `O(1)` and the two
+forms coincide only as it closes (§0.3). Quote `D` and say which form any
+companion number is in. If your `g_out` comes back **`0.4533`** you have divided the
+subdominant eigenvalue by the unit one — the textbook indexing, §0.6 item 7 —
+and the number is a different quantity, not a worse estimate of this one. Both
+are plausible `O(1)` gaps and neither errors, so this line is the only thing that
+separates them.
+
+**Item 2 is not bookkeeping, and the cycle is why it is in this step.** On
+`graphs/cycle` the all-zeros label is rotation-invariant while `lambda_2` (of
+multiplicity 4) carries momentum `+-2pi/n`, so `c_2(a*) = 0` **exactly** —
+measured mass on the momentum-carrying modes `2.2e-30` to `6.2e-26` at
+`n = 6..12`. The gap that governs truncation there is `g_eff = 2 g_out(1)`,
+**factor `2.0000` at every `n = 6..18` and both `q`** — a factor of two in every
+handover depth downstream. The single number was the right idea; the wrong
+eigenvalue was being read. `graphs/star` is the same mechanism with `S_{n-1}` in
+place of `Z_n`, and there it moves rank 1 from illegal to legal.
 
 **If it is omitted:** you have withheld the only quantity the rest of the
-pipeline needs from this notion. `g_out(1)` is what decides whether **every
-other notion's** amplitude step may be taken at rank one (§0.3, 2.4). It is free
-— the same eigensolve already has it — and there is no other cheap source for
-it. A gap deliverable without it is a number nobody downstream can use.
+pipeline needs from this notion. This spacing is what decides whether **every
+other notion's** amplitude step may be taken at rank one (§0.3, §2.4). Items 1
+and 3 are free — the same eigensolve already has them — and item 2 is one
+projection. A gap deliverable without them is a number nobody downstream can use.
 
 #### G4 Semi-empirical form for the eigenvalue
 
@@ -1723,6 +2445,18 @@ class** (`A7` — the bound is false with either read globally, and vacuous with
 ```
 TVD(R_b, pi_b)  <=  (1/2) sqrt( (1 - pi_b(b)) / pi_b(b) )  lambda_1^T
 ```
+
+> **The `lambda_1` in that bound is a PER-LABEL, IN-CLASS rate, and G2's
+> sector-independence does not apply to it.** G2's theorem is about the
+> **whole-sector subdominant** — the max over classes. Substituting it here, on
+> the strength of "the gap is sector-independent", **gives a wrong number with no
+> error anywhere.** Measured on `perfect_matching`: `0.546667` (same, even),
+> **`0.333333`** (same, odd), `0.546667` (mixed) at `n = 4`; `0.584000`,
+> **`0.328000`**, `0.584000` at `n = 6`. For an odd-parity label that is a factor
+> **`1.64` in rate** and a materially different sufficient depth. The max over
+> labels coincides across sectors, which is exactly why the substitution looks
+> safe and why the failure is confined to per-label statements. **Take the rate
+> from `b`'s own class, every time.**
 
 so the conversion costs `sqrt(1/pi_min)`, and `pi_min` is exponentially small in
 **both** sectors: `~q^-2n` in mixed, and `2((q-1)/2q)^n / (1 + q^-n)` within a
@@ -1785,25 +2519,46 @@ shallow depths where the crossovers live. At depth `0` the optimal label is
 all-**ones**, with multiplicative error `~3^n` times the collisional error at
 `q = 2`.
 
-**State the regime before quoting it — and the regime is recorded in two
-currencies that this project has not reconciled.** The source gives:
+**State the regime before quoting it. It is now settled, and neither inherited
+currency was right as stated.**
 
-- a **depth** condition: the argmax is all-zeros only for `T >= 3`;
-- a joint **size-and-gate-count** condition: the all-zeros collision label takes
-  over for `n >= 7` and at least 2 gates per site, and **below that the source
-  reports no general pattern at all**.
+```
+size:   n >= 8,  with n = 6 a definite exception
+depth:  T >= 3n gates per site   —  NOT T >= 3 layers
+```
 
-These are plausibly the same depth condition twice — "2 gates per site" is a
-depth measure, and `T >= 3` layers may be its restatement — but **nobody has
-checked that, so do not assume it and do not quote either as though it were the
-whole regime.** Until it is settled, treat the regime as the *conjunction*:
-quote this notion only at `n >= 7`, `T >= 3`, and at least 2 gates per site.
-That is conservative in the safe direction.
+- **Size.** Measured on `graphs/complete`: the argmax is `h = n` at `n = 4` and
+  `n = 6`, and `h = 0` for every `n = 8..64` with **tie count 1**. The inherited
+  `n >= 7` is close and not right; `n = 6` is not merely unchecked, it is an
+  exception. `graphs/cycle` independently reproduces a crossing, at `n >= 7` with
+  exceptions at `n = 4, 5, 6`. **Quote `n >= 8`** — it is the conservative
+  reading and the one carrying a tie count.
+- **Depth.** Measured on `graphs/cycle`: the argmax settles at `T = 24, 26, 27,
+  30` for `n = 7, 8, 9, 10` — **about three gates per site**, and the constant is
+  `3`, not the inherited `2`. The inherited `T >= 3` **layers** is the same
+  condition written in the units of an `n/2`-gate layer, and is off by a factor
+  of `n` for every `graphs/*` family.
 
-**And you do not have to wait for it.** §2.1's argmax table is nearly free, it
-is exactly the measurement that settles this, and measuring it on your own
-family costs less than reading the two conditions carefully. This is a stating
-problem rather than a research one.
+> **This is §0.7's depth normalisation hiding inside a cross-cutting threshold,
+> which is the worst place for it.** A gates-per-layer factor is visible when it
+> sits beside a `LAYER_RULE`; inside a bare inequality quoted across the grid it
+> is invisible, and it silently becomes a factor of `n`. **Any threshold in this
+> document stated as a bare depth is owed its units** — convert it through your
+> family's `LAYER_RULE` before you apply it, exactly as §0.7 says and §1.2 now
+> does.
+
+**Where the crossover lands, this notion and `relative_weak` are the same
+curve**, and that is worth knowing before you compute both: on `graphs/cycle` the
+dominant label for the parity-0 block is all-zeros, uniquely (tie count 1), at
+`n = 7..10` and stable from `T >= 3n`, so §B's cheap single-row route computes
+the max-over-labels quantity rather than a lower bound *inside that range*.
+`graphs/complete` reports the same from `n >= 8`. Outside the range it is a lower
+bound again, and the exceptions are real: weight-2 orbits with tie counts `2, 5,
+3` at `n = 4, 5, 6` on the cycle.
+
+**Measure it on your own family rather than inheriting any of the above.** §2.1's
+argmax table is nearly free and is exactly the measurement that settles it — the
+two numbers in the box are what two families found, not a law.
 
 **Where this notion is unusually available — and read the scope of that
 carefully.** *Evaluating* it needs `A5` (via the layer decomposition) and `A3`,
@@ -1889,6 +2644,14 @@ amplitude.** §0.7's self-check is built on this form; it used to be built on th
 common-argument version, which is why that section now leads with the depth
 arguments written out.
 
+> **`Err` above is `max_b TVD`. This section's deliverable `eps_a` is `2 max_b
+> TVD`.** The two symbols named the same object in two sections of this document
+> and the factor `2` reached a reported ratio (§0.7). So: `eps_r/Err =
+> sqrt(2 pi A)` and `eps_r/eps_a = sqrt(2 pi A)/2`. **Say which normalisation any
+> ratio you quote is in, in the same line as the number.** If a row is ever
+> rewritten from `max_b TVD` into `eps_a`, every prefactor doubles and nothing
+> else changes — which reads as a modelling error and is not one.
+
 **And the `erf` has a regime.** It is an asymptotic form, not an identity: it
 needs many sites with small per-site deviation so the log-ratio is a sum of many
 small terms and the CLT applies. Checked on a product of two-state reversible
@@ -1903,17 +2666,30 @@ large.
 **Done when:** it holds at every depth above the floor. Both quantities fall out
 of the same propagation, so it costs nothing.
 
+**Expect slack, and record how much.** Measured on `graphs/complete`: the bound
+holds at every depth and every `n` with about **21% slack, flat in `n`**. A
+one-sided assertion with stable slack is doing its job; slack that *drifts* with
+`n` is telling you something the assertion itself will never fire on.
+
 **If it fails:** you have a transposed applier. **That is the whole list, and it
 is shorter than it looks like it should be.** An earlier version of this step
 claimed the bridge also catches dropped class multiplicities and a wrong
 reference row. Both are false, and the shared theory now says so:
 
-- **Dropped multiplicities: provably uncatchable.** A lumped route that drops
-  `m(C) >= 1` replaces the class term by itself over `m(C)`, so it **always
-  under-reports** the TVD — and an under-report satisfies an upper bound
-  trivially. Measured on `perfect_matching` at `n = 4`, same-sign: true
-  `TVD = 1.1866e-1`, multiplicity-dropped `6.9218e-2`, and the assertion
-  **passes** at `T = 2, 4, 6, 8`.
+- **Dropped multiplicities: uncatchable.** A lumped route that drops `m(C)`
+  passes the assertion, measured on `perfect_matching` at `n = 4`, same-sign:
+  true `TVD = 1.1866e-1`, multiplicity-dropped `6.9218e-2`, assertion **passes**
+  at `T = 2, 4, 6, 8`.
+
+  **Do not carry the *direction* as the reason, which is how this was first
+  recorded here.** "Dropping `m(C)` always under-reports, and an under-report
+  satisfies an upper bound trivially" is false: measured on `graphs/star` it
+  **over-reports** in same-sign (`0.645` against `0.609` at `n = 8`) and
+  under-reports in mixed (`0.579` against `0.602`). **The direction is not a
+  guard.** What is load-bearing is the other clause — it passes the upper-bound
+  assertion either way — and the guard that does fire is **detailed balance**,
+  measured catching a dropped class multiplicity at `1.5e-1` where the
+  normalisation check misses it at `3.3e-16`.
 - **A wrong reference row: invisible when both sides use it.** The wrong
   reference this project has actually produced three times — a reversing or
   stationary measure in place of the Haar row — sits on *both* sides of the
@@ -2168,17 +2944,22 @@ argmax needs a tie count.
 
 | notion | status | what is open |
 |---|---|---|
-| `relative_weak` | **full playbook**, Phases 0–3 | Nothing blocking. The rank step (2.4) has been exercised on one family in one sector; `R_0` in the handover depth is observed rather than bounded, so the handover depth is measured, not certified. |
-| `anticoncentration` | **full**, §B | Only its *regime* is unstated, and it is recorded in two unreconciled currencies — a depth condition (`T >= 3`) and a size-and-gate-count condition (`n >= 7`, 2 gates per site). §B says to take the conjunction meanwhile and to settle it by measurement. A stating problem, not research. |
-| `spectral_gap_weak`, `spectral_gap_strong` | **full**, §A. The two are **one computation** — the sectors are similar (G2), so the strong gap is the weak gap for every family, depth and `n`. | Whether we want a per-family gap *deliverable* at all, given that it cannot be converted into another notion's number. Unaffected either way: G3's `lambda_2/lambda_1` is a prerequisite for every other notion and should be computed regardless of that decision. |
+| `relative_weak` | **full playbook**, Phases 0–3 | The rank step (2.4) has now been exercised on **seven** cells, and it was **re-keyed** as a result: the criterion is `D(1)` on the live modes, not `g_out(1)`. What is open is one level down — whether the *stabiliser filter* can be stated as a theorem rather than measured per label, and `R_0` in the handover depth is observed rather than bounded, so the handover depth is measured, not certified. |
+| `anticoncentration` | **full**, §B | Its regime is **settled** and neither inherited currency was right: `n >= 8` with `n = 6` a definite exception, and `T >= 3n` gates per site rather than `T >= 3` layers. What is open is whether the crossover size is family-dependent — two families measured `8` and `7`. |
+| `spectral_gap_weak`, `spectral_gap_strong` | **full**, §A. The two are **one computation** — the sectors are similar (G2), so the strong gap is the weak gap for every family, depth and `n`. | Whether we want a per-family gap *deliverable* at all, given that it cannot be converted into another notion's number. Unaffected either way: G3's spacing report is a prerequisite for every other notion and should be computed regardless. **G3 now asks for four things, not one** — the top two eigenvalues with multiplicities, `c_i(a*)`, `D(1)`, and `g_out(1)` as a companion — because the single number it used to ask for was the wrong one. |
 | `additive_weak`, `measurable_weak` | **full**, §C | `C/A` is derived but has been reported on no family yet, so its typical size is unknown — **and how to compute `C` at all is an open hole, not a detail**; see §C 2.3b. (The `chi^2` bridge's coverage is no longer disputed: settled in the auditor's favour, with mechanism and a measured witness, and §C now states the settled scope.) |
 | `additive_strong`, `measurable_strong` | **full**, §C, with one folder excluded | `brickwork/open_boundary` at even depth is outside the licence and the under-report is in the dangerous direction. Not a gap in the playbook — a restriction the playbook states. |
 | `relative_strong` | **deliberately not a phase list**, §D | The real one. There is **no dominant-pair theorem for any family**, so the label step has no approximation and the reach is capped by a memory wall — **whose location is itself open**, the recorded `n ~ 12` resting on an arithmetic slip now with the Theorist (§D). §D gives the same-sign half, the exhaustive mixed half, and the reframing (ask whether `A1''` holds in the mixed sector, not whether a dominant-pair theorem exists). Closing this is a research item, not an implementation one. |
 
 **Two things this document asks families for and will not default.** The
-dominant-label claim, and the **cluster rank per sector**. Both appear in every
-notion's playbook; neither has a shared source. A route that supplies its own
-default for either is making an unrecorded family claim.
+dominant-label claim, and the **cluster rank — per sector and per stabiliser**.
+Both appear in every notion's playbook; neither has a shared source. A route that
+supplies its own default for either is making an unrecorded family claim. **Note
+what changed in the second one:** the rank was a per-sector spectral fact and is
+now a per-sector, per-*label* fact, because the modes that limit a truncation are
+the ones present at the label being propagated. A rank recorded without its label
+is not reusable at another label — see `brickwork/*`, where a dominant-label
+claim that is exact on one cell is `94%` low on its neighbour.
 
 **Four open questions that would change what a family can compute**, in order
 of how much:
@@ -2188,20 +2969,28 @@ of how much:
    is the conditioned object and the individual amplitudes are not. Not
    attempted.
 2. ~~**Does any family other than `perfect_matching` have a clustered mixed
-   sector?**~~ **Answered, and worse than the question allowed for.**
-   `graphs/path` is clustered in **both** sectors: mixed is *exactly* two-fold
-   degenerate (`g_out(1) <= 1.8e-14`, `n = 4..10`), and same-sign is a
-   continuum with `g_out(1)` decaying like `n^-3`. So rank one is not a default
-   with `perfect_matching` as the exception — it is a per-family, per-sector
-   claim with **two** families checked and neither matching the other. The
-   question that replaces it: **is a continuous top-of-spectrum universal to
-   low-dimensional connectivity?** Predicted yes for `graphs/cycle` and both
-   brickwork cells (§2.4 mechanism (i)); `graphs/cycle` is the cheapest test.
+   sector?**~~ ~~**Is a continuous top-of-spectrum universal to low-dimensional
+   connectivity?**~~ **Both answered, and the second answer forced this
+   document's rank machinery to be rebuilt.** Seven cells are measured. The
+   continuum *is* a low-dimensional-connectivity fact — present on
+   `graphs/path`, `graphs/cycle` and both `brickwork/*` cells, absent on
+   `graphs/star` and `graphs/complete` — but a **decaying `g_out(1)` is not
+   evidence for it**, because `g_out(1)` decays on all six. What replaces the
+   question: **can the stabiliser filter be stated as a theorem?** Three families
+   found `c_2(a*) = 0` by three different groups (`S_{n-1}`, `Z_n`, reflection),
+   which is enough to make the mechanism certain and not enough to make it
+   predictable — nobody can currently say, before measuring, which of a family's
+   top modes its dominant label annihilates.
 3. **What is the deliverable's functional form when the top of the spectrum is
-   a continuum?** §2.7's `amplitude x lambda_1^T` ansatz does not apply, no
-   rank is legal, and nothing in this document supplies a replacement. This is
-   the largest known gap in the playbook and it blocks a family that has
-   already started.
+   a continuum?** §2.7's `amplitude x lambda_1^T` ansatz does not apply and
+   nothing in this document supplies a replacement. **Still the largest known gap
+   — but it is now narrower than it was.** `graphs/cycle` has a derived continuum
+   *and* an exact curve that is a single exponential to `8e-4`, because the
+   continuum is not live at its label. So the branch is needed only where the
+   continuum survives the stabiliser filter, and on the one family where that has
+   been checked in detail it did not. **Whether the ansatz fails in practice is
+   now a separate question from whether the spectrum is continuous**, and the
+   second no longer implies the first.
 4. **Is there a dominant-pair theorem for `relative_strong`, for any family?**
    It decides whether that notion is computable past the memory wall at all.
 
@@ -2222,8 +3011,12 @@ of how much:
    known mechanism for the growing case — check it with the two-depth
    local-rate diagnostic (2.4) before reaching for a novel explanation.
 6. **Truncate by clusters, never inside one**, and never default the rank to 1.
-   The rank is an input, per family and per sector, like the dominant-label
-   claim.
+   The rank is an input — per family, per sector, **and per the label whose
+   stabiliser you relied on** — like the dominant-label claim. **Decide it on
+   `D(1) = ln(lambda_1/lambda_next)/ln(1/lambda_1)` computed on the modes that
+   are live at your label, never on `g_out(1)`**, which decays on every family in
+   this grid including the rank-1-legal ones and therefore separates nothing
+   (§0.3, §2.4).
 7. **On a quadratic readout, an estimate above the exact answer is a bug, not a
    residual** (§0.4). Free, and stronger than any tolerance check. Not available
    on the `l1` notions, which need `C/A` reported instead.
@@ -2233,8 +3026,11 @@ of how much:
    a speed problem for that stage, not a reason to skip ahead.
 10. **Don't scan deep.** Large `T` is pure `lambda_*^T` in every notion; the
     informative depths sit near the crossing.
-11. **Report a tie count beside every argmax, and gate both on the floor and the
-    plateau.** And treat a *too-clean* plateau as a symptom (§0.6 item 6).
+11. **Report a tie count beside every argmax, and `pi(argmax)/pi_max` beside
+    that, and gate both on the floor and the plateau.** The label says which; the
+    reference-measure coordinate says whether it is trustworthy. Treat a
+    *too-clean* plateau as a symptom, and **a reported constant that equals one
+    of your tolerances as a bug** (§0.6 item 6).
 12. **The reduction's assumption list is not the scheme's** (§0.8 rule 1). "The
     quantity is computable here" does not mean "this playbook applies here". And
     **carry the readout with every number** — a figure measured on an `l1`
@@ -2253,13 +3049,33 @@ of how much:
 15. **Break your own gate on purpose** (§0.8 rule 4, Phase 0b). A check never
     seen to fail has not been shown to be a check. Record the margin it caught
     by, on the full object and on the diagonal — the second column is where the
-    blindness is.
+    blindness is — and record **which `n` the corruption actually ran at**, since
+    a skipped tooth and a fired tooth look identical in a green summary. **A
+    corruption is specified as a shape, never as an instance**: the instance that
+    is live on your cell is inert on someone else's, measured on four of seven.
 16. **Estimate cost before running, and split by sector** (rule 9 as a step, in
     Phase 0). A prediction over the cap is a result to report, not a job to
     start.
 17. **A rule you cannot obey where you are needs a written exemption, not a
     silent skip** (§0.8 rule 5). If you cannot state the exemption in one
     clause, you are skipping a step rather than scoping a rule.
+18. **Put the precondition where the fact is USED, not where it is explained —
+    and make a symbol agree across sections rather than be defined in each.**
+    This document has now three times contained the correct information in a
+    place nothing consults at the moment of decision: the rank diagnostic filed
+    inside a family paragraph while the decision table was keyed on the wrong
+    quantity; the support test's provenance rider stated in the same block as the
+    rule it disqualifies, from which an agent took the right rule from the wrong
+    half and manufactured three false results; and `Err`/`eps_a` used as one
+    symbol by two sections that each defined it correctly, at a factor of `2`
+    that reached a reported number. **Being wrong is recoverable. Being right in
+    a place nobody stands is not, because it reads as coverage.** When you add a
+    fact, name the step that will need it and check that step reads it.
+19. **A check that misbehaves is a claim about a class of cell, not about the
+    check.** Before writing "this is unreliable", find the neighbouring cell that
+    differs in one property — that is what turned three brickwork defects into
+    three *open-boundary* defects, and the second form is an instruction while
+    the first is not.
 
 ---
 

@@ -3176,3 +3176,182 @@ powers of the same `mu_j`, **sometimes with an extra factor of `2c` for which he
 has no wall-crossing reading and did not invent one.** `periodic/theory.tex` claims
 only `lambda_1` and should keep doing so until this is settled. **A negative result
 with two exact footholds is worth more than a story that covers them.**
+
+---
+
+# SP2 — filed by Sammy Speedster, 2026-08-30. Per-family walls, resource named.
+
+Full table and method in `_agents/speed-auditor/notes.md` section SP2. Load
+average 2.6-10.6 across the pass with one competing `pytest` at ~1 core for the
+first third; every number there says whether it was taken under load. **Nothing
+was measured at load 200.**
+
+Headline: **four of ten routes carry a `valid_n` that no measurement supports.**
+`valid_n` is the field `CONVENTIONS.md` §3 makes every recorded number cite, so
+a stale one is a provenance claim, not a comment.
+
+## SP2-a — `graphs/complete/weight_chain` reports 1.0 where the truth is 1e2047 — TOP — Iggy (complete)
+**The most serious thing in this pass.** `phase1.row_curve` masks with
+`sup = Pi > 1e-300`. The all-zeros row's own reference mass is `~10^(-0.125n)`,
+so **the home state leaves its own support set at exactly n=2404** (bisected: in
+at 2403, out at 2404). Above that the max is taken over a set excluding the
+label the row starts at.
+
+    n=2400  reported eps_r(T=1) = 3.208e+299   truth 3.564e+299
+    n=2500  reported eps_r(T=1) = 1.000e+00    truth ~1e312
+    n=16384 reported eps_r(T=1) = 1.000e+00    truth ~1e2047
+
+It does not raise, and n=16384 runs in **28.2 s / 0.099 GiB** — both other
+resources idle. Declared `valid_n` is **(2, 16384), i.e. 6.8x past the wall.**
+No published number is affected (`reference/phase1.json` stops at n=256).
+
+Two fixes, and they are different: (i) drop `valid_n` to 2400 **and** raise a
+named error above it, the way `graphs/star/phase1.py::DynamicRangeExceeded`
+already does — star is the model here and complete should copy it verbatim;
+(ii) if the reach is wanted, carry `log(1+error)`, which is the *only* thing that
+moves this wall.
+
+## SP2-b — the same family's `rtol=1e-12` mask moves the answer by 146x — Iggy (complete)
+`chains.relative_error_row` masks `Pi > 1e-12*Pi.max()`. Measured against an
+exact-zero mask, h=0, same-sign, q=2: **145.9x at n=400** (T=1198) and 15.1x at
+n=200; still 2.10x at the deeper T=4793. The argmax sits at `pi/pi_max = 2.3e-49`,
+far below the mask. `gate.py` applies the *same* mask to both routes it compares,
+so the gate agrees with itself and is blind to it — and it runs at n=6,8 where
+the mask is inert. **Two support conventions in one family, and the gate
+validates the one production does not use.** This is Adam's F30 shape, family
+side, and it bites well inside the recorded range.
+
+## SP2-c — `graphs/star/ensemble.routes()` is 22x below the family's own reach — Iggy (star)
+`routes()` tops out at `matrix_free_2n`, `valid_n (2, 20)`. `phase1.py` reaches
+**n=448 in 24.0 s** (`results/phase1_xl.json`) and names its wall
+(`DynamicRangeExceeded` at 1.113e-308, n=512). **The reach route is not in the
+table at all.** Add it, with `valid_n (2, 511)` and the resource named in the note.
+
+## SP2-d — `perfect_matching`'s `pair_chain` note names the wrong resource — Iggy (PM)
+`routes()` says `valid_n (2, 40)`, note "n=48 exceeds the 120 s cap".
+Measured: n=48 all row weights x 24 depths = **41.8 s**; `matching_dp(80, 2)` =
+**15.2 s / 1.78 GiB**. The family's own `phase13.py` already runs it to n=80 and
+says *"Upper limit is MEMORY, not time"* — correct, and `routes()` contradicts it.
+Memory reaches the 8 GiB ceiling near **n=110**. Raise `valid_n` to 80 (measured)
+and fix the note.
+
+## SP2-e — `brickwork`'s "all inside the 8 GiB ceiling" is false at n=14 — Iggy (brickwork)
+`apply_layer`'s transient peak for a single `n/2`-edge gate set is **5.00x |S|**,
+measured flat at n=8,10,12. At n=14, `|S| = 2.0 GiB`, so the live working set is
+**12 GiB** against an 8.0 GiB ceiling and ~6 GiB availability. **The recorded
+101 s at n=14 is therefore a swap measurement**, which is consistent with its
+being 1.5x above the n=12 -> n=13 trend. After the allocation fix landed below it
+is 4.25x = 8.5 GiB — still at the ceiling, so n=14 wants the single-label route
+or a chunked driver, not a rerun.
+
+## SP2-f — `graphs/path` has no single-label route and that is a stopping point — Percy / Iggy (path)
+Not a resource wall. `graphs/cycle` has exactly this route (`amplitude.py`,
+n=20); the path's single-column per-layer cost is **measured identical to the
+cycle's** (4.6 / 30.2 / 170.0 / 336.1 / 840.4 ms at n=16/18/20/21/22). The path's
+production `phase1.run` stops at **n=10** because the full-row-set curve costs
+~108 s of layers at n=11 and ~530 s at n=12 — a cap wall on a route the family
+does not need. The path is the only `graphs/*` cell with no reduced route.
+
+## SP2-g — `shared/kernels.py` allocation fix: LANDED — Sammy
+`_spread` allocated `np.zeros_like` per edge and `apply_layer` a full-size `acc`
+per gate set plus a `p*acc` temporary. Transient peak **3.25x |S| -> 1.25x** for
+single-edge gate sets and **5.00x -> 3.25x** for `n/2`-edge sets. Wall time
+**2.2-2.6x** on `graphs/*` full-row-set layers, 1.4-1.8x single-column, 1.3x PM,
+1.0-1.1x brickwork (memory is brickwork's win, not time). End to end,
+`graphs/cycle` `amplitude(20)`: **143.2 s (load 8-10) -> 39.3 s (load 5.6-8.4)**,
+`A = 17.938803` unchanged to every digit printed.
+
+**What it gives up: bit-identity.** Folding the mixture weight into the per-term
+coefficient reassociates the sum. Gated before any timing over 194 cases (five
+families, n=4..7, q=2 and 3, both sectors, uniform and random mixture weights,
+both brickworks, plus an `out=`-reuse depth-2 case): worst `|old-new| = 3.55e-15`,
+bit-identical in 48/194; on real depth-12 kernels `<= 6.8e-15` relative with the
+row-sum conditioning unchanged. `apply_layer(..., out=S)` is now refused by name.
+Suite **201 passed, 4 skipped** before and after.
+
+## SP2-h — SF2/SF3/SF4 are STAGED, NOT APPLIED — Anna / whoever owns notions.py
+`_agents/speed-auditor/staged/sf2_sf3_sf4_notions.py`. `shared/notions.py` was
+uncommitted and under an active hand for the whole pass (63 insertions at 03:56,
+a full rewrite at 04:00, 329 in the tree), so the code and insertion points are
+staged rather than diffed. Three changes to what I originally filed, all of them
+made by other people's objections:
+
+- **SF2 takes a `GapSet`, not a dict.** Both auditors objected independently: a
+  bare dict lets a caller pass a gap computed under a rank-1 assumption (the
+  Haar limit here is a rank-2 projector) and cannot say how many layers a period
+  is (A2 fails across a brickwork period). The only constructor is
+  `one_period_gaps`, which runs `subdominant_modulus` with its unit-mode
+  assertion intact. This also closes **F23** as a side effect, because `period`
+  becomes a required field.
+- **SF3 uses `numerics.symmetrise_reversible`, reversing what I filed.** I said
+  to build the gauge from `pi` so the self-adjointness guard could fire. That
+  argument is moot: `symmetrise_reversible` guards the geometric-mean form with
+  **Kolmogorov's criterion**, which is non-vacuous and validated in the refuted
+  direction. Measured on `graphs/path` depth-1, q=2, same-sign: **2.7x / 11.4x /
+  11.8x / 6.3x** at n=8/10/11/12, agreeing to `3.2e-14`. Non-monotone and taken
+  under load — read it as "roughly an order of magnitude", not as a curve.
+- **SF4 touches no support mask.** The `rows=` argument changes only the
+  `diagonal` return, plus a one-line block gate (`assert_row_block_is_rows`)
+  that catches the index-mapping slip and the reference mix-up together.
+
+## SP2-i — a general correction to my own method, worth one line in CONVENTIONS
+**Do not take a wall time under `tracemalloc`.** `matching_dp(80, 2)` measured
+**69.1 s** instrumented and **15.2 s** clean, twice, at the same load. I nearly
+filed the 69 s as evidence that time bound where memory does — which would have
+inverted SP2-d.
+
+## SP2-j — my own withdrawn claim is now inside family code — Iggy (complete)
+`families/graphs/complete/chains.py`'s module docstring says dropping the class
+multiplicity *"**always under-reports** the TVD"*. That is my error, propagated.
+Measured on the star at n=8 it **over-reports** in same-sign (0.645 v 0.609) and
+under-reports in mixed (0.579 v 0.602). The load-bearing clause is the next one
+— it passes every upper-bound assertion, and only **detailed balance** catches
+it, which that docstring already says correctly.
+
+## VERIFIED: brickwork IS path/cycle connectivity under a different LAYER RULE
+Checked the registry directly rather than taking it on report. `GRID` is **7**,
+`ACTIVE` is **7**, suite **201 passed / 4 skipped**. The cells:
+
+    ('path',     'alternating_disjoint') -> brickwork/open_boundary
+    ('path',     'edge_averaged')        -> graphs/path
+    ('cycle',    'alternating_disjoint') -> brickwork/periodic_boundary
+    ('cycle',    'edge_averaged')        -> graphs/cycle
+    ('complete', 'uniform_random_matching') -> perfect_matching
+    ('complete', 'edge_averaged')        -> graphs/complete
+    ('star',     'edge_averaged')        -> graphs/star
+
+So the seven-cells milestone stands — the two new ACTIVE entries were already
+declared cells, not additions.
+
+**And this closes the brickwork/path question properly.** Their `g_out(1)`s share a
+numerator `3 pi^2` and differ by exactly the path's gates-per-layer factor **because
+they are literally the same connectivity under a different layer rule** — a
+*controlled* comparison, the grid's second axis doing exactly what it was built to
+do. That is also the cleanest possible demonstration of why `D` had to be
+depth-unit invariant: **these two cells cannot be compared on any quantity that is
+not.** The user made this distinction early — brickwork open/periodic are not the
+path and cycle graphs, which draw gates sequentially i.i.d. — and the registry now
+carries it structurally.
+
+## The driver's guard pins upstream's own corruption
+`apply_cycle` **rejects the confusable spelling `apply_layer(S, [even, odd], ...)`,
+which AVERAGES the two half-layers instead of alternating them** — precisely
+upstream's pinned corruption. A guard that rejects the wrong-but-plausible call is
+worth more than one that validates the right one. `LAYER_RULE_APPLIERS
+['alternating_disjoint'] = None` with a comment that **the two keys mean different
+things**.
+
+## STILL UNWORKED, and both are mine to re-queue
+**SH4** — re-raised by brickwork, and it is the one place the shared API is known
+wrong: `notions_at_depth`'s single `sector_collapse_licensed` flag conflates
+**"does A1 hold?"** with **"does this functional care?"**, and periodic brickwork is
+the case that separates them (A1 false at even depth, strong notions nonetheless
+correct because the max over labels is unmoved by the shift automorphism). He
+answered the *documented* question and recorded the rescue separately, which is the
+only honest move under the current API — but it means a correct number is being
+withheld by a flag that asks the wrong question.
+**SH2** — log-space/dynamic-range discipline in `shared/`, now better motivated
+than when I filed it: the star's wall is dynamic range, not time or memory.
+
+Both were displaced from the auditor's queue **by my own addenda**. Re-queue them
+first, not last.

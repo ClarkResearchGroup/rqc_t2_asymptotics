@@ -102,3 +102,86 @@ in for the Haar row. Residual against the wrong reference **2.98e-01** (same) an
 **rank 1** where Haar has rank 2. Caught on both.
 
 Record: `families/graphs/complete/reference/phase0.json`.
+
+## 2026-08-30 — Iggy Implementer (complete) — the reduced route, GATED
+
+`chains.py` (route) + `gate.py` (its gate). **0.05 s** for the whole gate; the
+dense side at n=8 is what costs, and it is under a second.
+
+### The reduction, stated so it can be checked rather than believed
+
+The layer averages over ALL `C(n,2)` edges, so it commutes with `S_n` (measured
+in `phase0.py` at `0.0e+00 .. 1.1e-16`). Therefore:
+- `delta_b` is `Stab(b) = S_h x S_{n-h}`-invariant, so `K^T(b,.)` is constant on
+  `Stab(b)`-orbits at every depth. An orbit is `(k,l)`: `k` = `|a ∩ b|`,
+  `l` = `|a ∩ b^c|`. **`(h+1)(n-h+1)` states.**
+- `K` commutes with `Stab(b)`, so the orbit process is **strongly lumpable** and
+  its transition matrix is exact.
+- Only **`n+1` distinct rows**, one per `h`.
+
+So label-resolved quantities for the whole family cost `O(n^3)` per depth.
+`h=0` collapses to the `n+1`-state **Hamming-weight chain** (`O(n)` per depth) —
+that is the anticoncentration/single-label curve and NOT the max over labels.
+
+**`orbit_transition` is derived by counting pairs**, from the 4x4 edge kernel:
+each of the `C(n,2)` edges is classified by its two endpoints' (region, bit),
+four categories `B1,B0,Z1,Z0`. Not read off a dense matrix, so the gate below is
+a real comparison of two constructions rather than a restatement.
+
+### The gate — reduced vs dense `2^n`, n=6 and n=8, both sectors, depths 1..6, all h
+
+Worst over `h = 0..n` and `T = 1..6`:
+
+| n | sector | `W` | masses | within-orbit spread | TVD | eps_r (relative) | tol |
+|---|---|---|---|---|---|---|---|
+| 6 | same | 3.3e-16 | 1.9e-15 | 4.2e-17 | 7.8e-16 | 4.4e-15 | 9.1e-13 |
+| 6 | mixed | 3.3e-16 | 6.7e-16 | 2.8e-17 | 3.3e-16 | 1.8e-15 | 9.1e-13 |
+| 8 | same | 7.8e-16 | 2.1e-15 | 4.2e-17 | 8.9e-16 | 5.6e-15 | 3.6e-12 |
+| 8 | mixed | 7.8e-16 | 2.0e-15 | 1.7e-17 | 1.1e-15 | 4.8e-15 | 3.6e-12 |
+
+**The within-orbit spread column is the licence, measured**: `<= 4.2e-17`. If the
+dense row were not constant on orbits the lumping would be illegal however well
+the masses agreed.
+
+**A tolerance-scale finding, recorded because it looked like a route failure.**
+The first run failed at `n=8, same, h=8, T=1` with `4.55e-12` against
+`tol(8) = 3.6e-12`. It was `eps_r`, compared ABSOLUTELY: both routes give
+`eps_r = 3288.6` and they differ by `4.5e-12`, i.e. a **relative** `1.4e-15`.
+The masses are probabilities `<= 1`; `eps_r` is their ratio to a reference whose
+smallest supported class mass is `3.0e-5` at n=8, so the same absolute error
+lands `3.3e3` times larger. An absolute tolerance on `eps_r` is a tolerance on a
+different object. Fixed by comparing `eps_r` relatively and everything else
+absolutely, with the mechanism written at the assert. **The tolerance was
+diagnosed, not loosened** — and the amplification factor `1/Pi_min` is the thing
+to carry, not a constant.
+
+### Structure, from the same run
+
+- `sum_O m(O) = 2^n` to `2.3e-13` (n=8), for every `h`, both sectors.
+- **Detailed balance of the lumped chain against the lumped reference:
+  `<= 4.2e-17` (same), `<= 1.7e-16` (mixed)**, every `h`, n=6 and 8. This is THE
+  guard for a mass-carrying lumped route.
+- **Weight bandwidth `|w - w'|`: exactly 2 in same-sign, exactly 1 in mixed**,
+  every `h`, both sizes. Confirms upstream's "exactly tridiagonal, decoupled
+  even-h and odd-h chains" for same-sign — and records that **the mixed sector
+  is tridiagonal in steps of ONE and therefore does NOT decouple by parity.**
+  Upstream's tridiagonality statement is same-sign only; do not carry it across.
+
+### Teeth on this gate — multiplicities dropped (audit C1 Class 1)
+
+Ran the reduced route carrying per-representative values instead of class masses,
+n=6, q=2, `h = 0, 2, 3`, both sectors, T=1..6:
+
+| sector | h | T | true TVD | dropped | under-report | mass sum |
+|---|---|---|---|---|---|---|
+| same | 0 | 2 | 4.6552e-01 | 2.4850e-01 | 1.87x | 0.8283 |
+| same | 3 | 6 | 1.4822e-01 | 4.7203e-02 | **3.14x** | 0.2884 |
+| mixed | 0 | 6 | 1.2588e-01 | 4.3122e-02 | 2.92x | 0.3373 |
+| mixed | 3 | 2 | 6.7400e-01 | 3.2318e-01 | 2.09x | 0.4215 |
+
+Always an **under-report** (1.4x to 3.1x), as the direction argument requires —
+so no upper-bound assertion can catch it, and the under-report is the direction
+that manufactures design certificates. **The normalisation guard `sum_O P[O] = 1`
+fires at every single instance**, at 0.83 down to 0.29. That is the guard.
+
+Records: `families/graphs/complete/reference/reduced_gate.json`.

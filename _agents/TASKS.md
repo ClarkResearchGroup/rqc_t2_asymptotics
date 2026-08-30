@@ -1490,3 +1490,64 @@ Harmless tonight under the 600s cap. **Not harmless at 120s**, and it is the sam
 shape as every other cross-family transplant this project has caught: the thing
 transferred was fitted on one family's structure. Worth a line in `PATTERN.md`
 where the cost model is introduced.
+
+# THE CYCLE IS SOLVED SPECTRALLY — the Theorist's prediction landed
+
+All `2^n` same-sign eigenvalues in closed form, verified eigenvalue-by-eigenvalue
+at n=4..12, **q=2 and q=3**, both parity blocks, worst deviation **7.1e-15**.
+
+    lambda(W) = 1 - sum_{k in W} eps_k,    |W| EVEN
+    eps_k     = [1 + 2c cos(theta_k)]/n,   c = q/(q^2+1)
+    periodic      theta_k = 2 pi k / n
+    antiperiodic  theta_k = (2k+1) pi / n
+    parity block p gets antiperiodic iff p == n (mod 2)
+
+`|W|` even because **a wall on a ring has no end to fall off.** Both BCs sum to 1,
+so the empty set is the unit eigenvalue, one per block — unit multiplicity 2,
+exactly as G2 requires.
+
+**Closed forms, every n>=4, every q, dominant block always parity 0:**
+
+    lambda_1 = 1 - 2[1 - 2c cos(pi/n)]/n                              (mult 1)
+    lambda_2 = 1 - [1-2c cos(pi/n)]/n - [1-2c cos(3pi/n)]/n           (mult 4)
+    g_out(1) = 4c sin(2pi/n) sin(pi/n) / (n - 2 + 4c cos(pi/n))  ~  8 pi^2 c / n^3
+
+**So `g_out ~ n^-3` is now DERIVED, not measured**, and by G2 this is
+`spectral_gap_strong` too. **The eigensolver is retired on the cycle**, as on the
+path.
+
+## Three consequences
+
+**1. The 1.8x against the path is exact, not empirical.** `1 - lambda_1` is
+`2[1-2c cos(pi/n)]/n` against the path's `[1-2c cos(pi/N)]/(N-1)` — ratio exactly
+`2(N-1)/N`. **The path removes one wall mode, the ring removes two.** The
+"walls come in even numbers" mechanism, offered as explanation-not-result, is now
+a result.
+
+**2. All three path refutations were correct measurements and are explained.**
+Blocks not isospectral = **different boundary conditions on the same ring**.
+Subset-sum "fails" = the spectrum is the **union of two** subset-sum families over
+two different level sets, so it is not one. Multiplicities not all even = the
+periodic set contains the non-degenerate momenta `theta = 0` and (at even n) `pi`,
+whose excitations are unpaired. **What was refuted was the path's *parameters*,
+not the free-fermion picture.**
+
+**3. Archivist decision 2 needs re-scoping.** The momentum block-diagonalisation
+was held as the answer if the cycle's exact route stalled on memory. **Its
+spectral half is now free at any n in closed form with no eigensolve at all.**
+What it is still needed for is **eigenvectors/amplitudes at large n**, which this
+does not give. Re-scope before anyone builds it.
+
+## The near-miss, and it is the project's signature failure caught mid-act
+Written over the **occupied** set `S` the condition is `|S| == n (mod 2)`. So
+*"even-cardinality subset sums"* is **exactly right at even n and wrong at every
+odd n.** He tried that form first: **3e-16 at n=4,6,8,10 and 2.0e-2 to 7.1e-2 at
+n=5,7,9,11.**
+
+**A gate run only at even n would have certified a rule that is wrong half the
+time.** It is now preserved as a tooth (`occupied_parity`) that is **deliberately
+inert at even n and fires at odd n** — a guard whose whole point is the range it
+does not cover.
+
+Same shape as the Theorist's own truncation bound, which was verified at the one
+rank where it degenerates to something already correct.

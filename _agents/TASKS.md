@@ -5471,3 +5471,100 @@ auditor's filed findings rather than trusting the commit messages.** Three of hi
 four items had already landed while he worked. **Checking before acting was the
 right call and it is the second time today an agent has avoided duplicated or
 conflicting work by re-reading first.**
+
+# THE WITHDRAWN-CLAIMS REGISTRY IS BUILT — and the seeded claim was not simply false
+
+Adam Auditor, 2026-08-30. `_agents/withdrawn-claims.md` +
+`tests/withdrawn_registry.py` + `tests/test_withdrawn_claims.py`.
+Suite **217 passed / 4 skipped** (was 209/4; +8).
+
+## Is it over-engineering? No, and the count settles it
+
+The Manager asked me to say if it was. **Fourteen files**, not five or six —
+the scan found copies of WC1 in `theory/convergence_reductions.tex`, two PM
+modules, `formulas.md`, the theorist's log, and ten places recording the
+history. Two of the live ones (`lumped.py`, `phase13.py`) had **never been
+found by a grep**, because the phrase wraps mid-line in one and is written
+`always **under**-reports` in the other. Need pulled.
+
+## What it does, and — more usefully — what it cannot do
+
+**It is a tripwire on reappearance**: a registered phrase turning up in a new
+file, or more often in an old one. It **cannot** distinguish asserting a
+withdrawn claim from recording that it was withdrawn — same bytes — and it must
+not be made strict enough to stop people writing history. The test is therefore
+named `test_no_new_copies_of_a_withdrawn_claim`, not for the stronger property.
+Naming a check for what it does not do is our C5 shape and would be poor taste
+in the tool built to catch the others.
+
+Design decisions, each with its cost stated in the source: **per-file counts**
+rather than per-occurrence hashes (robust to reflow; the hole is that swapping a
+history mention for a live assertion inside one file passes); **counts may fall
+freely** (fixing one is not a failure); **normalisation collapses newlines and
+strips markdown/TeX emphasis** (without which two of the five live copies are
+invisible — pinned as a control test); the **mechanism excludes itself** rather
+than being allow-listed, so the baseline does not churn with its own prose; and
+a **`live` allow entry must name a task**, so a known-defective copy can be
+recorded but not parked.
+
+## TWO OF YOUR FIVE SEEDS CANNOT BE PATTERN-MATCHED, and that is the honest answer
+
+- **"cannot go vacuously green" (sign detector) — the seed was mis-stated.**
+  That phrase is **still true and still asserted**, correctly, in the same
+  paragraph that records the withdrawal. What was withdrawn is the *conclusion*
+  — that a detector with those properties is therefore complete. Registering the
+  phrase would fire on true sentences immediately. Recorded as
+  `kind: dependent, status: manual`. **A dependent withdrawal generally has no
+  phrase of its own, because what was wrong was an inference.**
+- **the doubly-degenerate mixed dominant eigenvalue.** "Doubly degenerate" is
+  **true** of the *unit* eigenvalue — the Haar limit is a rank-2 projector — and
+  is stated correctly in at least three live places. It is withdrawn only of the
+  *mixed dominant* one. Recorded `status: manual`.
+
+> **A phrase can only be enforced if it is false in every context it appears
+> in.** Two of five seeds fail that, so roughly 60% of rule 20 is automatable by
+> claim count. The 40% is a property of the claims, not a gap in the tool.
+
+## THE SEEDED CLAIM ITSELF IS NOT SIMPLY FALSE — F39, and it changes the fix
+
+"Dropping `m(C)` always under-reports" names **two corruptions** that move the
+TVD in **opposite** directions. PM pair chain, `q=2`, same-sign, `T=4`, every
+`h`, `n = 4/6/8`:
+
+- **density coordinates** (every class term divided by `m(C)`) — **under**, 21/21,
+  ratio `0.155`–`0.762`;
+- **mass coordinates** (`m` dropped from the reference, renormalised — what
+  `phase13` builds and what star and complete measured) — **over**, 21/21, ratio
+  `4.0`–`31.5`.
+
+So `rem:onesided`'s proof is **correct for the corruption it describes** and the
+counterexamples that withdrew it are a **different object**. The retraction threw
+away a true theorem because it was tested against the wrong corruption. Same
+density-vs-mass confusion as F34 — **third instance today**.
+
+**The conclusion survives on a clause needing no direction**, and this is what to
+propagate: the bridge is Cauchy--Schwarz between two quantities formed from the
+**same `(P, Pi)` pair**, so it holds for every normalised `Pi > 0` and never uses
+`Pi` being correct. Measured on the **over**-reporting corruption at `n=8`, the
+bridge passes 27 of 27. Same mechanism as §C's *wrong reference row* bullet.
+
+## TASKS
+
+- **WC1-c / WC1-d — Iggy (PM), and `phase13.py` first.** `phase13.py:24-26`
+  uses the claim to justify making a gate **optional**, and `phase13` builds the
+  corruption that takes the forbidden direction 21/21 times. `lumped.py`'s copy
+  is load-bearing in its own sentence. Re-ground with the both-sides reason;
+  do not delete the conclusion. Messaged.
+- **WC1-b — Iggy (PM).** `formulas.md` §5 says "always under-reports, never
+  over-reports". Both of that file's numbers are right and they are **different
+  readouts**: on one corruption `eps_r` under-reports and the TVD over-reports.
+  Say which.
+- **WC1-e / WC1-a — Theo.** `convergence_reductions.tex` `rem:onesided` and the
+  theorist's log are the source the other three inherited from; until the `.tex`
+  is corrected this keeps regenerating. **Do not delete the direction argument —
+  scope it to density coordinates, where it is a proof**, and add the
+  both-sides reason as the general one. I have not touched `theory/`.
+- **Anyone withdrawing anything from now on.** Add a block to
+  `_agents/withdrawn-claims.md` and run `python tests/withdrawn_registry.py` to
+  get the `allow:` lines. It takes about a minute and it is the difference
+  between a retraction and a search.

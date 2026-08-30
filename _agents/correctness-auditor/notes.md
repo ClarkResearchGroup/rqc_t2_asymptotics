@@ -275,14 +275,34 @@ reference.
 classes without reweighting. The result is positive, decays, has the right order
 of magnitude and fits an exponential.
 
-**Direction, which is the part that was missing:** dropping `m(C) >= 1` always
-**under**-reports the TVD, because it divides each `|P[C] - Pi[C]|` by `m(C)`.
-That is a proof, not an observation, and it has a consequence: **no upper-bound
-assertion can ever catch this class.** In particular the chi-squared bridge
-cannot, though §2.8 of the reductions doc claims it does — verified at `n = 4`,
-true TVD `1.1866e-1` against multiplicity-dropped `6.9218e-2`, assertion passing
-at every depth. Under-reporting is also the dangerous direction: it manufactures
-design certificates.
+**Direction — I wrote this as a proof and it is a proof about *one of two*
+corruptions. Corrected 2026-08-30 (WC1); do not re-derive the original.** The
+phrase "dropping `m(C)`" names two different things and they move the TVD in
+**opposite** directions:
+
+| | what is dropped | measured, PM, `T=4`, `n=4/6/8`, every `h` |
+|---|---|---|
+| **A. density coordinates** | per-representative values summed with no reweighting, i.e. every class term divided by `m(C)` | **always under-reports**, 21/21, ratio `0.155`–`0.762` |
+| **B. mass coordinates** | `m` dropped from the **reference** only, renormalised (`phase13`'s C1/C3; what star and complete measured) | **always over-reports**, 21/21, ratio `4.0`–`31.5` |
+
+A is what I proved and it is correct *for A*: `|P-Pi|/m <= |P-Pi|` termwise
+since `m >= 1`. The counterexamples that got the claim withdrawn — star's
+`0.645` against `0.609`, complete's under-reports — are **B**, a different
+object. So the right statement is neither "always under-reports" nor "the
+direction is not a guard": it is *which corruption are you talking about*, and
+the two differ by exactly `m(C)` — the same density-vs-mass coordinate
+confusion as F34. Third instance in one day.
+
+**The conclusion survives on a clause that needs no direction at all**, and this
+is what to keep: the one-sided bridge `TVD <= 0.5*sqrt(chi^2)` is
+Cauchy--Schwarz between two quantities formed from **the same `(P, Pi)` pair**,
+so it holds for *every* normalised `Pi > 0` whatsoever and never uses the fact
+that `Pi` is the correct reference. Measured: on corruption B at `n = 8`, which
+over-reports by up to `31x`, the bridge passes at every `h` and every
+`T in {2,4,8}` — 27 of 27. **No upper-bound assertion can catch a wrong
+reference in either direction, because the wrong reference is on both sides of
+the inequality.** That is the same mechanism §C already states for the wrong
+reference row, so the two bullets are one reason.
 
 **The standing check** is the one already in the theory doc, and I confirmed it
 fires: **assert `sum_C P[C] == 1` and `sum_C Pi[C] == 1` at every depth** (not
@@ -757,10 +777,13 @@ So on a ratio route the surviving cheap guards are **detailed balance** and
 detailed balance is blind to a dropped orbit (`1.3e-16` on C4), and
 cover/rowsum/pisum are blind to a renormalised dropped multiplicity. Neither
 family alone covers the ratio route; the union does. What still stands unchanged
-from C1: **no upper bound can catch a dropped multiplicity**, because dropping
-`m` under-reports — C3 reports `0.270–0.286` of the true `eps_r` at every depth
-and reaches `1e-2` **2.35 layers early**, which is the certificate-manufacturing
-direction.
+from C1: **no upper bound can catch a dropped multiplicity** — but *not*
+because of the direction, which is corruption-dependent (see the Class 1 entry,
+corrected 2026-08-30). The reason is that the corrupted reference sits on both
+sides of the inequality. On the `eps_r` readout C3 reports `0.270–0.286` of the
+truth at every depth and reaches `1e-2` **2.35 layers early**, which is the
+certificate-manufacturing direction *for that readout*; the TVD on the same
+corruption moves the other way.
 
 **The general lesson, which is why this belongs here and not only in the family
 file:** *"normalisation" is not one guard.* Every conserved quantity has a copy
@@ -1266,3 +1289,93 @@ rather than a habit. Each guard installed here carries, in the source:
 guard that states its own blind spot cannot have its silence over-read, and it
 is the cheapest possible protection against the seven-instance class — because
 the next reader does not have to re-derive what the check could see.
+
+## C18c — the registry, and what building it taught that auditing had not
+
+*2026-08-30. Built at the Manager's request after the withdrawn direction claim
+turned up in fourteen files. `_agents/withdrawn-claims.md`,
+`tests/withdrawn_registry.py`, `tests/test_withdrawn_claims.py`.*
+
+### A retraction is a search, and the search has a shape
+
+Rule 20 ("withdraw what rests on a withdrawn fact") is an obligation with no
+mechanism, and the cost of that is measurable: one retraction, fourteen copies,
+every one found by accident. **Two of the live copies had never been found by a
+grep** — one wraps mid-phrase, one is written `always **under**-reports` — which
+is why the scanner normalises the *whole file* (collapse all whitespace, strip
+markdown/TeX emphasis) rather than working line by line. That is pinned as a
+control test, because a scanner that missed them would have gone green over the
+whole tree.
+
+### The thing I got wrong, and it is the same shape as everything else this week
+
+I set out to *enforce* "this withdrawn claim must not appear". That is not
+checkable. **An occurrence that asserts a withdrawn claim and one that records
+its withdrawal are the same bytes**, and several agents deliberately keep the
+history because "this was believed, and here is why it was wrong" carries
+weight. So the check is a tripwire on *reappearance* and is named for that.
+
+> **Before naming a check, write the two inputs it must separate and confirm
+> they differ in the bytes it can see.** If they do not, the check is a
+> tripwire, and calling it a verifier is the C5 shape — in the tool built to
+> catch the C5 shape.
+
+### Two of five seeded claims could not be pattern-matched, for two different reasons
+
+Worth separating, because they generalise differently:
+
+- **`dependent` withdrawals have no phrase.** "Cannot go vacuously green" is
+  *still true* and still correctly asserted; what was withdrawn was the
+  inference that a detector with that property is complete. **Inferences are not
+  quoted verbatim the way claims are**, so there is nothing to grep. Record them
+  for the reader and stop.
+- **`unqualified` claims are true somewhere.** "Doubly degenerate" is true of
+  the *unit* eigenvalue and withdrawn of the *mixed dominant* one, and both
+  appear in live text. **A phrase can only be enforced if it is false in every
+  context it appears in.**
+
+About 60% of rule 20 is automatable by claim count. Saying so is more useful
+than a pattern that fires on true sentences — and the Manager explicitly asked
+to be told if the honest answer was "cannot be automated cleanly", which for two
+of his own five seeds it was.
+
+### The retraction was itself wrong, and that is the sharpest finding of the day
+
+"Dropping `m(C)` always under-reports" was withdrawn on the strength of star and
+complete measuring the *other* direction. But the phrase names **two
+corruptions**: density coordinates (every class term divided by `m(C)`) —
+**under**, 21/21 — and mass coordinates (`m` dropped from the reference, then
+renormalised) — **over**, 21/21, by `4.0`–`31.5x`. The theory document's proof is
+correct for the first; the counterexamples are the second.
+
+> **A retraction can be as wrong as the claim, and in the same way: by not
+> naming the object.** The original claim did not say which corruption, so the
+> refutation did not have to either, and both sides were locally right. Before
+> withdrawing a claim, check that the counterexample is about the same object
+> the claim was — otherwise you delete a theorem and keep the confusion.
+
+This is the third instance today of density-vs-mass coordinates being read as
+physics (F34, F39, and my own C1 note). **`m(C)` is the single most productive
+source of wrong numbers in this project**, and it is productive precisely
+because both coordinate systems are internally consistent.
+
+### And the conclusion survived on a better clause than the one it lost
+
+"No upper-bound assertion can catch a dropped multiplicity" is still true. The
+direction argument is replaced by: the bridge is Cauchy--Schwarz between two
+quantities formed from **the same `(P, Pi)` pair**, so it holds for every
+normalised `Pi > 0` and never uses `Pi` being correct — measured on the
+*over*-reporting corruption, 27 of 27. This is the same mechanism §C already
+gives for a wrong reference row, so two bullets become one reason.
+
+> **When re-grounding, prefer the reason that makes two findings one.** A repair
+> that merges cases is more likely to be the real mechanism than one that adds a
+> special case — and it halves what the next reader has to carry.
+
+### The tripwire fired on me within the hour
+
+Writing this round's TASKS.md entry pushed `_agents/TASKS.md` from 4 mentions to
+7 and the suite went red. That is the design working: a new mention of a
+withdrawn claim should be a deliberate act, and the fix is one line. Recorded
+because a tool whose first red is on its author is better evidence than any
+argument I could make for it.

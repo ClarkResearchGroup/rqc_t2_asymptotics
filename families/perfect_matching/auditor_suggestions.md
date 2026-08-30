@@ -103,11 +103,26 @@ transposed applier, dropped class multiplicities and a wrong reference row".
 - *transposed applier* — **caught.**  `eps_a` from columns is `2.9`–`3.7`
   against a bound of `0.39`–`0.0098`; the assertion is violated at every depth.
 - *dropped class multiplicities* — **not caught, and provably cannot be.**
-  Dropping `m(C) >= 1` replaces `|P[C]-Pi[C]|` by `|P[C]-Pi[C]|/m(C)`, so a
-  multiplicity-dropping route always **under**-reports the TVD, and an
-  under-report trivially satisfies an upper bound.  Measured: true TVD
-  `1.1866e-1`, multiplicity-dropped `6.9218e-2`, assertion passes at
-  `T = 2,4,6,8`.
+  Measured: true TVD `1.1866e-1`, multiplicity-dropped `6.9218e-2`, assertion
+  passes at `T = 2,4,6,8`.
+
+  **The REASON given here was wrong and is corrected 2026-08-30 (registry
+  `WC1`); the conclusion is unchanged.** I wrote that dropping `m` always
+  under-reports, so an under-report trivially satisfies an upper bound. That is
+  a proof about *density* coordinates (every class term divided by `m(C)`) and
+  the number quoted above is one. In **mass** coordinates — which is what
+  `lumped.py` carries and what `phase13`'s C1/C3 build — dropping `m` from the
+  reference **over**-reports, measured 21/21 at `n = 4,6,8`, every `h`, by
+  factors `4.0`–`31.5`. The direction is a property of the corruption, not of
+  the class.
+
+  The clause that survives needs no direction: the bridge
+  `TVD <= 0.5*sqrt(chi^2)` is Cauchy--Schwarz between two quantities formed
+  from **the same `(P, Pi)` pair**, so it holds for every normalised `Pi > 0`
+  and never uses the fact that `Pi` is the right reference. Measured on the
+  over-reporting corruption at `n = 8`: the bridge passes at every `h` and
+  `T in {2,4,8}`, 27 of 27. That is the same mechanism as the *wrong reference
+  row* bullet immediately below, so the two are one reason.
 - *wrong reference row* — **not caught** for the wrong reference this project
   has actually produced three times (a reversing/stationary measure in place of
   the Haar row): both sides are computed against the same wrong `pi`, and F1
@@ -2482,3 +2497,71 @@ supports it with one family's numbers. Both halves need editing:
 general claim in `PATTERN.md` is supportable. It is not about PM, whose blast
 radius is separately established as empty — PM runs even `n` only, so `q=3` mixed
 first bites at `n=16`, and no recorded PM value is at `q != 2` above `n = 6`.)*
+
+### [correctness] F39 — five live copies of the withdrawn direction claim, and the claim is not simply false — OPEN
+
+**Where:** `families/perfect_matching/lumped.py` module docstring (~line 33),
+`families/perfect_matching/phase13.py:24-26`,
+`families/perfect_matching/formulas.md` §5, `_agents/theorist/log.md`, and
+`theory/convergence_reductions.tex` `rem:onesided`. Registered as `WC1` in
+`_agents/withdrawn-claims.md`; tasks `WC1-a` .. `WC1-e`.
+
+**Finding, and the first half is a correction to the retraction itself.** The
+phrase "dropping `m(C)` always under-reports" names **two different
+corruptions**, and they move the TVD in **opposite** directions. Measured on
+PM's pair chain, `q=2`, same-sign, `T=4`, every query row `h`:
+
+| corruption | `n=4` | `n=6` | `n=8` | direction |
+|---|---|---|---|---|
+| **A. density coordinates** — per-representative values summed with no reweighting, i.e. every class term divided by `m(C)` | ratio `0.583`–`0.762` | `0.275`–`0.609` | `0.155`–`0.571` | **under**, 21/21 |
+| **B. mass coordinates** — `m` dropped from the **reference** only, renormalised (`phase13`'s C1/C3; what star and complete measured) | `4.0`–`26.0` | `6.1`–`31.3` | `7.0`–`31.5` | **over**, 21/21 |
+
+So the theory document's proof is **correct for A** — `|P-Pi|/m <= |P-Pi|`
+termwise since `m >= 1` — and the counterexamples that got it withdrawn
+(`graphs/star`'s `0.645` against `0.609`; `graphs/complete`) are **B**. Neither
+"always under-reports" nor "the direction is withdrawn" is right. The right
+statement is *which corruption*, and the two differ by exactly `m(C)` — the same
+density-vs-mass confusion as F34, **third instance in one day**.
+
+**Why the copies matter individually, in descending order of consequence:**
+
+- **`phase13.py:24-26`** is the worst and I would fix it first. It reads: *"the
+  auditor's Class 1 proof says a dropped multiplicity always under-reports, so
+  the direction that would let an upper-bound assertion catch it is exactly the
+  direction it never takes"* — and it is the stated reason a gate is
+  **optional**. `phase13` builds corruption **B**, which takes that direction
+  21/21 times. The justification is inverted for the route it is about.
+- **`lumped.py` (~line 33)** is load-bearing in its own sentence and is in the
+  file whose entire design is mass coordinates, i.e. corruption B.
+- **`formulas.md` §5** states it hardest — *"a lumped route always
+  under-reports, never over-reports"* — and pairs it with the `eps_r` readout,
+  where C3 genuinely does report `0.270`–`0.286` of the truth. **Both are true
+  of that file's own numbers and they are different readouts:** on the same
+  corruption the `eps_r` readout under-reports and the TVD over-reports. That is
+  worth saying explicitly rather than picking one.
+- **`_agents/theorist/log.md`** and **`convergence_reductions.tex`
+  `rem:onesided`** are the source the other three inherited from. Until the
+  `.tex` is corrected the retraction will keep regenerating — it already has,
+  fourteen times.
+
+**Suggested fix — re-ground, do not delete (rule 20).** The conclusion *"no
+upper-bound assertion can catch a dropped multiplicity"* is **still true**, and
+the surviving reason is stronger and needs no direction at all:
+
+> the bridge `TVD <= 0.5*sqrt(chi^2)` is Cauchy--Schwarz between two quantities
+> formed from **the same `(P, Pi)` pair**, so it holds for *every* normalised
+> `Pi > 0` and never uses the fact that `Pi` is the correct reference.
+
+Measured on corruption **B** at `n=8` — which over-reports by up to `31.5x`, so
+the direction argument gives the wrong sign — the bridge **passes at every `h`
+and every `T in {2,4,8}`, 27 of 27**. This is the same mechanism §C already
+gives for the *wrong reference row* bullet, so the two bullets collapse into
+one reason. Concretely, in each file: strike "always under-reports ... so",
+keep "no upper-bound assertion can catch it", and give it the both-sides
+reason. In `phase13.py` the gate should stop being optional on that ground.
+
+**Verified range.** `q = 2`, same-sign, `n = 4, 6, 8`, `T = 4` for the direction
+table and `T in {2,4,8}` for the bridge, PM's pair chain only. **Not** checked in
+the mixed sector, at other `q`, on the shell chain, or on any other family — the
+star and complete figures quoted above are those families' own measurements, not
+mine.

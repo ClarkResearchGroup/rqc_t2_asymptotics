@@ -29,14 +29,56 @@ siblings. Perfect Matching is the preferred literature name.*
 
 ## Needs you
 
-The running list of decisions waiting on you. This section is the contract: if
-it's empty, nothing is blocked on you.
+**One decision, and it is a real fork.** Everything else is clean: all five
+documents compile, 201 tests pass.
 
-**Nothing is blocking.** Two agents are running and neither needs a decision to
-finish.
+### The strong row changed shape overnight, and it conflicts with your table rule
 
-| # | Decision | When it goes live |
+`kappa` is **not a constant.** The eps-first limit *diverges* — `kappa_exact(n)`
+runs `0.011 -> 7.5e6` over n=8..28, roughly `e^{1.15n}`. So the limits do not
+commute, in the opposite direction from the hopeful one, and the fitted
+`20.08757449614136` records least-squares arithmetic rather than a measured
+constant. The derived amplitude **varies 5x inside its own fit window.**
+
+What replaced it is a derived *form* with one fitted **time origin**:
+
+    A(n,T) = A_fluid(n) * (a*tau + b)^2,   tau = T - log_m N
+    a = 0.663855  at q=2  -- CLOSED FORM, confirmed two independent ways
+    b                     -- fitted, a crossover constant, not derived
+
+**It breaks the floor `lem:kappaeps` proved no constant could reduce**: eps-span
+0.902 -> 0.106 at q=2 (**8.5x**) and 0.508 -> 0.065 at q=3, with the parameter
+count unchanged. That is exactly the thing you said you wanted and a better
+constant could never give.
+
+**The cost, and the decision:** the amplitude now depends on `T`, so
+depth-to-reach is **implicit** — `T` appears in `lambda^{2T}` and again inside
+`(a*tau+b)^2`. The clean written-out row and the better model now pull against
+each other.
+
+| option | |
+|---|---|
+| **(a)** Tier 1 keeps the explicit constant-`kappa` row; the derived form lives in Tier 2 | table stays readable at a glance; the headline number stays one we know is arithmetic |
+| **(b)** Tier 1 takes the new form | honest, but adds a log-log term to one row and breaks the shared-shape property that made the table work |
+
+**And the red ink's meaning has changed either way.** It currently marks "the one
+fitted constant". The row now has a *derived functional form with a fitted time
+origin* — which is a different and better thing, and the marking should probably
+say so.
+
+*Also on the record, unquotable-as-better-than-it-is: a leftover factor 2.1 at
+q=2 is the l^1-law rung and is NOT derived; `b` differs (-0.425 vs -2.255)
+depending on whether it is fitted on amplitudes or depths, so it is currently a
+container for two things.*
+
+### Still live from before
+
+| # | | when |
 |---|---|---|
+| 7 | **Results naming** for ~60 (family x notion) plots — deferred twice, goes live with plots | today |
+| — | **Tier 3's contents**, and whether the ablation study belongs in it or gets its own tier | after Tier 2 |
+
+---|---|---|
 | 7 | **Results naming**, for up to ~60 (family x notion) plots. Deferred twice as not urgent — **it becomes live tomorrow**, since plots are the next thing and a naming convention decided after the first batch is decided too late. | tomorrow |
 | — | **Tier 3's contents.** You've scoped it as assumptions, approximations, family-specific justification, ablation studies, detailed plots. Worth pinning down whether the ablation study lives in Tier 3 or gets its own tier, since it is the thing the figure already shows. | after Tier 2 lands |
 

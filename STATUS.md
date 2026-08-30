@@ -6,144 +6,56 @@ don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 
-**Last updated:** 2026-08-30 ~06:00 ET, after the overnight shift.
+**Last updated:** 2026-08-30 ~10:00 ET.
 
-*The overnight shift did what you asked and more: **exact numerics are running on
-all four graph families and on brickwork**, and three of them produced closed
-forms rather than fits. The **cycle's entire same-sign spectrum is exact** —
-every one of the `2^n` eigenvalues, with the periodic/antiperiodic parity split
-Theo predicted, verified eigenvalue-by-eigenvalue to `7e-15` across two `q`. Its
-eigensolver is retired. The **complete graph's `s_inf = 5/6` is now explained
-rather than fitted**: it is exactly `1/lim n(1-lambda_1)`, and both that limit and
-the amplitude were measured independently of any slope fit. The **star answers Q2
-over a window 20x upstream's** and hands back a closed amplitude ratio of
-`3^(3/2)`.*
+## The headline: you asked for a zero-free-parameter prediction. Here it is.
 
-*But the thing I most want you to see is a **near-miss**. The star agent produced
-three results — including a refutation of the very upstream claim he had been sent
-to test — that were **entirely an artefact of his own tolerance**. Nothing raised.
-The numbers moved smoothly. Every shape was one the playbook documents as real. He
-caught it by asking **where** the max was attained and finding the answer pinned to
-his tolerance rather than to anything physical. The rule he proposed off it is now
-project-wide, and I think it is the most valuable single output of the shift.*
+**The rung was never a constant.** That is why it resisted derivation for two days.
+The linear-in-time amplitude's **slope** is the same for every readout — which is
+exactly why the earlier work never saw this — but its **ORIGIN is set by the
+readout's saturation level.** A mean-offset readout saturates at `Theta(1)`; an
+`l^1`/TVD readout saturates at the `Theta(N^{-1/2})` width of the stationary label
+distribution. So the two origins differ by `ln N / (2 ln(1/lambda_inf))`, and
 
-*Since that was written: **the star's gap has a closed form too**, where upstream
-records none — `1 - lambda_1 = (1-q^-2)/n + O(n^-2)`, five significant figures at
-four values of `q`, nothing fitted. That makes it **three of four graph families
-with an exact rate.** It also **overturned a guess I had relayed to you**: I passed
-along an amplitude ratio of `3^(3/2)`, and the true exponent is `2(1-q^-2)` — the
-`3/2` was an artefact of `q=2`, where every 3 is `(q+1)/(q-1)` and `q^2-1` at once.
-Corrected everywhere and retracted to Theo, who had it as a hint.*
+    T_eps(n) - [(alpha + 1/2)/ln(1/lambda_inf)] * ln n   is a function of eps ALONE.
 
-*Update on brickwork, since I under-sold it to you as "two data points": **the
-whole spectrum is now an exact multiset.** Every nonzero eigenvalue of a parity
-block is a product of `mu_j^2` over subsets of the halved Brillouin zone, each with
-multiplicity **one** — **q=2 and q=3, both parity blocks, n=4..12, agreement
-5e-13**, at block dimension 2048. So the exponent rule is tested at **six wall
-numbers simultaneously**, not at two points. The `cos` is not the evidence; the
-**product structure** is.*
+**The coefficient is a closed form of `q` fitted to nothing.** Measured drift across
+a factor of **8** in n (2048 -> 16384), over `eps = 1e-1..1e-6`: **at most 0.022
+layers at q=2 and 0.016 at q=3.** In the old clock the same quantity drifts
+**1.11-1.15**. And `q=3` sits beside `q=2` throughout, with the two derived
+coefficients **1.76x apart and both matched** — which is the check that rules out
+another q=2 coincidence.
 
-*Two honest limits kept in the documents: **two readings of the layer word still
-survive** on the gap alone, separated only by the product structure — and **the
-ring is not the chain**, the product form failing on the periodic cell in
-cardinality and multiplicity both. Two exact footholds recorded there, with a
-leftover factor he had no reading for **and did not invent one for.***
+**Being precise about what this is, since the distinction is the whole point:**
+*exactly one constant is still fitted* — the origin — **the same count as before.**
+What changed is that **its n-dependence is derived rather than absorbed.** That is
+the zero-free-parameter prediction of the behaviour in a limit that you asked for,
+and it is not the same as a formula with no constants in it.
 
-*Brickwork came in last and landed a **closed-form gap in both cells** —
-`[(p-r)cos(pi/n)]^2` open, and **exactly its square** periodic — verified to
-`2.9e-15`. The spectrum is **free-fermionic** (the fourth eigenvalue is the product
-of the first two, to nine figures). The conjectured mechanism **counts wall
-crossings per period**: a wall terminates on the open chain's boundary but
-**cannot terminate on a ring**, so the ring needs two. That one sentence predicts
-the squaring relation *and* predicts which cell's leader is a boundary label —
-**two facts it wasn't built to predict, both measured true.** It's with Theo; a
-proof would make the family derived rather than fitted.*
+**And "2.1 at q=2, 1.75 at q=3" is retired explicitly.** The rung is a ratio of two
+affine functions of `T` **with equal slopes** — it tends to 1, it has no value of
+its own, and it runs **0.46 to 0.93 inside a single working window.** Those two
+numbers were that function read at one point of the window it was fitted in — *the
+same error as quoting `kappa = 20.0876` to six digits, one level down.* The document
+now says **do not quote either number as a factor.**
 
-*It also did the best methodological thing of the shift: its two cells differ in
-one property, so the periodic cell works as a **control**, and three of the four
-playbook defects it found turn out to be **open-boundary defects rather than
-brickwork defects.** That's a far more useful claim.*
+**Two old puzzles dissolved on the way:** the two `b`s were never two estimates of
+one constant — they are **one constant in two clocks** — and the `+/-0.2 layers of
+unmodelled drift` we had recorded across n=256..8192 **is exactly this term.**
 
-*Six of seven grid cells now have exact numerics.*
+*He nearly filed the whole thing as refuted: the first pass measured the coefficient
+at 0.021 against 0.546, because the raw gauge dies in the tail at n >= 8192 **in a
+way that looks like physics.** A cross-gauge check the playbook already recommends
+fixed it — and he recorded that he hadn't done it first.*
 
-*The session limit killed all nine agents at once around 08:10. Nothing was lost —
-the suite is **green at 201 passed** and every family's results are on disk — but
-they died mid-re-gate against a patched kernel layer, and **they left timing fields
-across four families showing regressions of up to 2.4x that never happened.** Eight
-agents were measuring at once. A quiet re-run reproduces the original time to
-within 2%. **The hazard was the timing:** a reader diffing those files would see a
-large regression immediately after a shared-layer patch — exactly where they'd
-believe it — and would read the patch as causing a regression it actually
-**reverses** (2.2-2.6x faster). Recorded, and the physics in those files is
-untouched.*
+**The one place it is conditional, and it should travel with the formula rather
+than behind it:** the `Theta(N^{-1/2})` width is a **CLT hypothesis on the label
+statistic**, stated as a hypothesis and not proved in general. **A family with a
+different width gets a different clock.**
 
-*That open question is **resolved, and the headline stands.** The n=4096 and n=8192
-figures do **not** pass through the masked route — established by monkeypatching
-every reference and mask entry point to raise, then running all three sizes with
-**zero tripwires fired** and values reproducing bit-for-bit. The number was then
-checked separately: a different solver in a different gauge agrees to `1.6e-12`,
-and a **rigorous residual certificate** puts `n(1-lambda_1)` at n=8192 within
-`3.6e-12`. **`s_inf = 5/6` stays derived. Nothing to withdraw.***
+---
 
-*The reason it was worth asking: **the auditor's conclusion was right and his
-argument for it was wrong.** "Results stop at n=256" — they don't; the route is
-safe for a structural reason instead. **If someone later changes how that matrix is
-symmetrised, the safety evaporates and the stated reason wouldn't flag it.** A
-correct conclusion resting on a wrong reason is a latent failure, because the reason
-is what future changes get checked against.*
-
-*One bonus: the residual against our two-term form is `12000x` the certified error,
-so there's a **real third term**, `-2.935/n^2`. The formula is right as far as it
-goes and we now know what's behind it.*
-
-*A correction, and it is mine: **I told you the tolerance bug reached inside
-numbers we had already published, and it does not.** The suite is **green again
-(201 passed)**, and the blast radius is **empty** — PM's fitted box is q=2, its
-lumped and pair-chain routes call no support mask at all, and every recorded PM
-value off q=2 is tiny-n. The n=15 crossover is real but it is a **hazard, not a
-corruption**, and those are different claims. I took a severity estimate from one
-report and passed it to you as a finding.*
-
-*The auditor who checked it named the trap better than I can: **he nearly let the
-alarming answer through unchecked, because checking it felt like complacency.**
-That is the mirror of the rule we already had, and the harder half — a scary claim
-resists verification in a way a comfortable one doesn't.*
-
-*Two further corrections to things I told you, both caught by the playbook keeper
-rather than by me. **The rank diagnostic I quoted — `(lam1-lam2)/(1-lam1)` — is
-only the small-gap LIMIT of the real quantity.** On PM at n=4 it reads 0.706
-against the correct form's 1.458: a factor of two, both plausible, neither
-erroring, **on the priority family.** Nobody hit it because every family it was
-measured on has a closing gap. The right quantity is
-`D = ln(lam_r/lam_next)/ln(1/lam_1)`, and it has a property the ratio lacks —
-**it is exactly invariant under a change of depth unit**, so it compares across
-layer rules. That is the gates-per-layer repair, obtained without needing the
-factor.*
-
-*And **my "reversal" over-corrected.** The star refutes `g_out(1)` as *evidence*
-for a continuum; it does not refute connectivity as the *mechanism*. The continuum
-sits on exactly the four low-dimensional cells. The clean statement is:
-**connectivity fixes the spectral density, the stabiliser fixes which of it is
-live** — two facts about two objects, which I had collapsed into one.*
-
-*The process fault underneath is worth more than either: **I append corrections
-without marking what they correct**, so in a file agents read at different times,
-the wrong version is what some of them find. Now marked at the point of error.*
-
-*And a conclusion I reported to you has been **reversed**. I told you the continuum
-question came down to **connectivity**. It does not — it comes down to
-**symmetry**. The star's `g_out(1)` decays exactly as the path's does, and a star
-isn't 1D, yet it is rank-1-legal. The star and the cycle then turned out to be
-telling the same story from opposite geometries: **the subleading eigenvector is
-annihilated by the label's own symmetry** — standard rep of `S_{n-1}` against a
-leaf-symmetric label on one, momentum against a rotation-invariant label on the
-other. So the legal rank depends on **the label's stabiliser**, not on the
-spectrum. Percy is restructuring the playbook around it; that's a missing concept
-rather than a wrong number.*
-
-*Also: **two believed walls were not walls.** The star's was thought to be `n~20`;
-it is `n~512`, where `n=448` finishes in 24 seconds. Same error as
-`FIGURE_MAX_N=22` — a recorded stopping point read as a reach. Twice now.*
+*Everything below is the running record of the shift.*
 
 ---
 

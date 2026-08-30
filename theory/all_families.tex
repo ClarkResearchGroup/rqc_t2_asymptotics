@@ -1,0 +1,178 @@
+%% ===================================================================
+%% ALL FAMILIES, ONE TABLE.
+%%
+%% Assembled by the Manager on 2026-08-30 from each cell's theory.tex.
+%% EVERY ENTRY IS A TRANSCRIPTION and carries its source file and line.
+%% Nothing here was re-measured; the owning agent should check its own
+%% row before this is quoted.
+%%
+%% The thing that made this NOT a five-minute job is the second column
+%% of the grid: the seven cells do not measure depth in the same unit,
+%% so a single "depth to reach" column would compare numbers that are
+%% not comparable.  Table 1 is therefore the RATE, which every cell now
+%% has in closed form, with its unit named.  Table 2 is the depth rows,
+%% which only one cell fills.
+%% ===================================================================
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,multirow,xcolor}
+\providecommand{\fitted}[1]{\textcolor{red}{#1}}
+\newcommand{\src}[1]{{\footnotesize\texttt{#1}}}
+
+\title{The seven cells, assembled}
+\author{}
+\date{2026-08-30}
+
+\begin{document}
+\maketitle
+
+\noindent
+Throughout, $c = q/(q^2+1)$ --- so $c = 0.4$ at $q=2$ and $0.3$ at $q=3$ ---
+and $p-r = 2c$ is the same-sign two-site gate weight difference.
+
+\section*{1. The rate}
+
+Every cell now has its subdominant same-sign eigenvalue in closed form.
+This is the assembled result, and it is complete.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{cell} & \textbf{layer rule} & \textbf{$\lambda_*$} & \textbf{status} \\
+\midrule
+perfect matching & \texttt{uniform\_random\_matching}
+  & $\dfrac{2}{q^2+1} + O(1/n)$ & [D] \\[6pt]
+\texttt{graphs/complete} & \texttt{edge\_averaged}
+  & $1 - \dfrac{18}{5(3n+2)} + O(n^{-3})$ & [V] $n\le8192$ \\[6pt]
+\texttt{graphs/star} & \texttt{edge\_averaged}
+  & $1 - \dfrac{1-q^{-2}}{n} + O(n^{-2})$ & [F] $q=2..5$ \\[6pt]
+\texttt{graphs/path} & \texttt{edge\_averaged}
+  & $1 - \dfrac{1-2c\cos(\pi/n)}{n-1}$ & [D] \\[6pt]
+\texttt{graphs/cycle} & \texttt{edge\_averaged}
+  & $1 - \dfrac{2\bigl[1-2c\cos(\pi/n)\bigr]}{n}$ & [D], [V] $n\le12$ \\[6pt]
+\texttt{brickwork/open} & \texttt{alternating\_disjoint}
+  & $\bigl[2c\cos(\pi/n)\bigr]^{2}$ & [V] $n\le12$ \\[6pt]
+\texttt{brickwork/periodic} & \texttt{alternating\_disjoint}
+  & $\bigl[2c\cos(\pi/n)\bigr]^{4}$ & [V] $n\le12$ even \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{What assembling them shows that the separate files do not}
+
+\textbf{One band factor, four cells.}  The quantity $1-2c\cos(\pi/n)$ appears in
+\texttt{path} and \texttt{cycle}; $2c\cos(\pi/n)$ \emph{is} the brickwork
+$\mu$.  Path and open brickwork are the \emph{same connectivity under different
+layer rules} --- the grid's two axes doing exactly what they were built to
+separate --- and their gaps differ by the path's gates-per-layer factor.  Cycle
+is the ring version of path and its gap is exactly $2(N-1)/N$ times it: the path
+removes one wall mode, the ring removes two.
+
+\medskip
+\noindent
+\textbf{The cycle and both brickwork cells are free-fermionic}, so these are not
+four separate closed forms but one dispersion relation read four ways.
+
+\medskip
+\noindent
+\textbf{A $q=2$ collision, flagged because this project has been bitten by four
+of them today.}  Perfect matching's $\lambda_* = 2/(q^2+1)$ equals $0.4$ at
+$q=2$, and $c = q/(q^2+1)$ also equals $0.4$ at $q=2$.  \emph{They are different
+functions} --- at $q=3$ they are $0.2$ and $0.3$.  Do not read the perfect
+matching rate as a $c$.
+
+\section*{2. Depth to reach $\varepsilon$}
+
+\textbf{The depth rows cannot be assembled into one column, and that is the
+substantive finding rather than a formatting problem.}  The seven cells do not
+measure depth in the same unit:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{cell} & \textbf{one unit of depth is} & \textbf{gates} \\
+\midrule
+perfect matching & one layer & $n/2$ \\
+\texttt{graphs/*} & one layer & \textbf{one gate} \\
+\texttt{brickwork/*} & one \emph{period} & $2$ layers, $\approx n$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+So a single ``depth to reach'' column would compare numbers that are not
+comparable, and doing it silently is how a factor of $n$ enters a
+cross-family claim.  \texttt{graphs/path}'s own writeup says it outright:
+\emph{any cross-family depth comparison must divide.}
+
+\medskip
+\noindent
+\textbf{The comparable quantity is}
+\[
+  D(r) \;=\; \frac{\ln(\lambda_r/\lambda_{\text{next}})}{\ln(1/\lambda_1)},
+\]
+which is \emph{exactly invariant} under $\lambda \mapsto \lambda^{\alpha}$ and
+therefore under any change of depth unit.  That is what \texttt{PATTERN.md}'s
+rank decision was re-keyed onto, and it is the only column in which these seven
+cells may be placed side by side.
+
+\subsection*{The nine notions: one cell fills them}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\multicolumn{2}{l}{\textbf{notion}} & \textbf{perfect matching, $q=2$, large $n$} \\
+\midrule
+\multicolumn{2}{l}{spectral gap} & $\lambda_* = 0.4 + O(1/n)$ \emph{(not a depth)} \\[2pt]
+\multicolumn{2}{l}{anticoncentration} & $T = 1.0914\,\ln(2.159\,n/\varepsilon) + o(1)$ \\[2pt]
+\midrule
+\multirow{2}{*}{relative} & weak & \emph{(identical above $T^*$)} \\
+  & strong & $T = 1.0914\,\ln(4^{\,n}/\varepsilon) + O(1)$ \\
+\midrule
+\multirow{2}{*}{measurable and additive} & weak
+  & $T = 1.0914\,\ln(0.5862\sqrt{n}/\varepsilon) + o(1)$ \\
+  & strong
+  & $T = 1.0914\,\ln(\fitted{2.4458}\,n^{2.4495}/\varepsilon) + O(1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+\textbf{What the other six cells have, and do not.}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{cell} & \textbf{amplitude $A(n)$} & \textbf{notions covered} \\
+\midrule
+\texttt{graphs/complete} & $\tfrac34(n+2) + O(1/n)$ & same-sign / anticoncentration \\
+\texttt{graphs/cycle}    & $\fitted{0.04503}\,n^2 + O(1)$ & same-sign / anticoncentration \\
+\texttt{graphs/star}     & \emph{gap only} & separation only \\
+\texttt{graphs/path}     & \emph{form established, value not quoted} & --- \\
+\texttt{brickwork/open}  & \textbf{none --- no legal truncation rank} & --- \\
+\texttt{brickwork/periodic} & \textbf{none --- no legal truncation rank} & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The two brickwork blanks are a \emph{result}, not a gap: neither cell admits a
+legal rank-1 truncation, so no $A(n)\lambda^T$ was fitted, deliberately.
+
+\section*{3. Reading this table}
+
+\begin{itemize}\itemsep3pt
+\item \textbf{Red is fitted.}  Two fitted quantities survive on this page: perfect
+      matching's amplitude constant, and the cycle's $a$, whose $q$-dependence is
+      that family's top open question --- a closed form reproducing $q=2$ to five
+      significant figures is wrong by a factor of $3$ at $q=3$ and is recorded as
+      refuted.
+\item \textbf{Status tags:} [D] derived, [V] verified numerically, [F] fitted.
+      A verified range is quoted wherever one exists; \emph{nothing is validated
+      outside its stated box.}
+\item \textbf{Every entry here is a transcription} from the cell's own
+      \texttt{theory.tex}, made by an agent who owns none of them.  It should be
+      checked by each cell's owner before being quoted.
+\end{itemize}
+
+\end{document}

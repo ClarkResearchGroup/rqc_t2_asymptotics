@@ -1848,3 +1848,127 @@ deliberate single-point-of-application design, the other is a theorem proved
 after the check was written — which is why one rule beats two warnings. The
 operational form is a question rather than a prohibition: *what would have to
 change for this to fail?* And the tag is `[GUARD]`, not `[VERIFIED]`.
+
+---
+
+## T19 (2026-08-30) — the mixed row's `kappa` is not a constant; the other order of limits diverges
+
+Brief: take `eps -> 0` first, then `n -> infinity`, and see whether it derives
+`kappa(2) = 20.0876`. **It does not, and the reason is worth more than the
+constant would have been.** Conclusions in `theory/approximations.tex`
+§`sec:koenigsresonance`; working, dead ends and the numbers below.
+
+### Code (scratchpad, not kept)
+
+`mixed.py` rebuilds the mixed-sector support-size chain and the boundary-stable
+Koenigs linearizer **from scratch** — I re-derived the internal-edge law, the
+two-stage factorisation `|A'| = K + Bin(K, 1-2mu)` with `K = |A| - c`, and the
+`delta`-recursion — so agreement with upstream is evidence, not tautology.
+Gates all pass: `gamma(2) = 2.1593397` (13 digits), `C_kappa(2) = 35.347247`,
+row-stochastic to 2e-14, reversible w.r.t. `pi_supp` to 1e-14 **relative**,
+`E[m'|m] = (2-2mu)(m - m(m-1)/(2(N-1)))` reproducing upstream's `(3N+1)/4` fixed
+point. And the depth it produces at `n=8192, eps_a=0.1` is **27.931** against
+upstream's ablation `E0 = 27.93`. Same object.
+
+### What is actually true
+
+1. **`kappa` is `(a tau + b)^2`**, `tau = T - log_m N`. Measured
+   `sqrt(kappa)(n,T)` is affine in `T` with slope converging to `0.6643` in `n`
+   (0.437, 0.528, 0.588, 0.622, 0.642, 0.652, 0.658, 0.661 at n = 64..8192).
+2. **The slope is closed-form**: `a = C_kappa (q^2-1)^{-alpha-1} ln m / Gamma(alpha)`
+   `= 0.663855` at `q=2`, `0.930531` at `q=3`. Two independent confirmations:
+   the pure branching process's `lam^-t E[h_t^-alpha]` has slope `0.663804`
+   (no chain, no `N`), and the finite-`n` chain extrapolates to `0.6643`.
+3. **Why**: the mean map `F(v) = (v^2+q^2)/(q^2+1)` and the offspring pgf
+   `f(z) = (2z + (q^2-1)z^2)/(q^2+1)` are *affinely conjugate*, `v = 1+(q^2-1)z`
+   — I checked the identity symbolically by hand and it is exact. So `f'(0)`,
+   the probability a weight-one label does not grow, **is** `lambda_inf`. That
+   makes the Schroeder tail exponent equal `alpha` exactly and
+   `E[W^-alpha]` logarithmically divergent. **The marginality is forced, not
+   coincidental**, and it is the whole content of `kappa`.
+4. **The reordering diverges.** `kappa_exact(n) = lim_T A(n,T)/A_fluid(n)` exists
+   at every finite `n` but runs 0.0114, 0.137, 7.84, 706, 6.9e4, 7.5e6 at
+   n = 8,12,16,20,24,28 — `~e^{1.15n}`. It is reached only at
+   `T = 79 ... 1.7e5`, i.e. at `T ~ 1/(lam_1-lam_2)` with the top pair split by
+   `e^{-Theta(n)}`. So `lim_n lim_eps = infinity`.
+5. **The improvement is real and parameter-neutral.** One fitted constant each,
+   same data (`n = 256..8192` x three `eps`, against the exact chain):
+   `kappa` model rms 0.376 layers / `eps`-span 0.902; `(a tau + b)` model rms
+   **0.094** / span **0.106**. At `q=3`: 0.215/0.508 -> 0.047/0.065.
+
+### Where I was wrong on the way, and the traps
+
+- **I first believed the reordering would work**, on the manager's reasoning
+  (the label rides into the singular point, so read the exact eigenvector
+  instead). The eigen route is not merely hard, it is *answering a different
+  question*: the exact top eigenpair governs `T ~ e^{Theta(n)}`, and the depths
+  of interest are `T ~ 2.67 ln n`. The pointwise-exact object is exact about a
+  regime nobody is in.
+- **`eigh` cannot supply the amplitude at all** and it looks like it can. The
+  modal coefficient is `u_1(1)/sqrt(pi_1)` with `pi_1 ~ q^{-2n}`; `u_1(1)` is
+  below `eps_mach * ||u||`, so it is pure noise while the eigenvalues next to it
+  are good to 1e-14. A route that returns *some* number from a well-conditioned
+  decomposition. The forward deviation propagation is the only stable route.
+- **Upstream's "the mixed sector needs `T = Theta(N)` to reach its asymptotic
+  rate" is a misreading of a `1/T` law.** The contraction ratio approaches
+  `lam_1 (1 + 1/T)`, `N`-independent; their `n=64, T=60 -> 0.4247` and
+  `T~1500 -> lam_*` are both exactly that law (predicted 0.4231 and 0.4163).
+  Reported to the manager as a family-side correction, not edited.
+- **`A(T) ~ T^2` looks like a Jordan block and cannot be one.** The chain is
+  reversible. It is a near-degenerate pair with coefficients `~ +/- e^{cn}` and
+  splitting `~ e^{-cn}`, whose product is `O(1)`. The elementary direction —
+  linear-in-`T` over a window `L` forces two eigenvalues within `O(1/L)` — is
+  the only one I claim.
+- **Dead end: the doublet's mechanism.** I expected the two parity blocks of the
+  intertwined same-sign chain (`prop:mixedparity`). The `m`-parity overlaps of
+  the two top eigenvectors do not confirm it (n=64 gives 0.000 and -0.874, and
+  the rotated pair gives -0.437 twice — no clean parity labelling). Recorded as
+  open in `rem:resonancedoublet` rather than asserted. This is the same shape as
+  the `h <-> N-h` trap in my brief: a right-looking mechanism available for a
+  right conclusion.
+- **Two different `b`'s.** Fitting `b` on the amplitude gives `-0.425`; fitting
+  it on the depths gives `-2.255`. Both are "the" crossover constant and they
+  differ because the depth fit also swallows the `ell^1`-law rung (ablation E1,
+  +0.69 layers) that the amplitude never sees. Said so in the section. A single
+  derived `b` would need the crossover done properly and I did not do it.
+- **The free-slope check cuts slightly against me and is reported.** Fitting
+  `a` and `b` together on depths prefers `a = 0.579`, 13% below the derived
+  `0.6639`, for an rms of 0.067 against 0.094. The *amplitude* measurement is
+  the cleaner test of `a` (it does not involve the readout) and it gives
+  0.6643. So the depth fit's preference is the readout error leaking into `a`,
+  but I have not proved that and the 13% is on the record.
+
+### Not done
+
+- `b` is not derived. The parameter count is unchanged, not reduced; what
+  changed is that the fitted parameter is now a *time origin* rather than an
+  amplitude, and the `eps`-dependence is carried by the derived part.
+- A `+/-0.2`-layer drift in `n` survives the new form across `n=256..8192`.
+- `q = 4,5` carry the closed form only. My size chain runs there, but upstream
+  guards its `q>=4` sector kernels deliberately and nothing here re-derives what
+  licenses them, so I did not quote measured numbers at those `q`.
+
+### T19 addendum — the manager's same-sign result, and the `20.0876` target
+
+The interior/boundary localisation the manager measured (`c = gamma(q)` to
+1.3e-4 / 2.1e-4 / 1.4e-3 at q = 2,3,5, nothing fitted) is *explained* by
+`prop:resonance`, not merely consistent with it: an interior extremal label has
+weight `Theta(N)` from layer one, so there is no `O(1)`-weight phase, no
+martingale `W`, and nothing for the resonance to act on. Only the boundary label
+has a branching phase, and a branching phase under `lem:pgfconjugacy` is always
+resonant. Added to the section.
+
+The closed-form `Delta T = -(q^2+1)/(2(q^2-1) ln m)/n` is right and is already
+implied by `lem:koenigsboundary`: `alpha/ln(1/lam_inf) = 1/ln m` by definition,
+so the `alpha` cancels by construction rather than by luck. Recorded with the
+derivation of the cancellation, since "a clean cancellation" is the kind of
+observation that gets re-derived from scratch every time it is quoted without it.
+
+**On `20.08757449614136` as a sharp target: it is not one, and I want this on
+the record before someone tries to hit it.** Fitting a constant to my exact
+depths on `n >= 256` returns `20.145`, so the fit reproduces — but the derived
+amplitude, with `b` taken from the amplitude rather than from the depths, has
+geometric mean **42.7** over that window and ranges 17.0 to 86.7 *inside* it.
+A number that varies by a factor of 5 across the window it is fitted on has no
+digits. The residual factor 2.1 (q=2) / 1.75 (q=3) between derived and
+depth-fitted is the `ell^1`-law rung, and it is not derived.

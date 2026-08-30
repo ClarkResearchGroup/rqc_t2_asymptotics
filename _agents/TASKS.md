@@ -1318,3 +1318,77 @@ cross-family depth comparison must divide.
 Also queued and not spawned: **free-fermion info-gathering** for linear graphs,
 which the user offered earlier — *"there's lots already written."* Same
 principle, same agent, and it should probably be one task rather than two.
+
+# KAPPA IS NOT A CONSTANT — the derivation attempt, and what it produced
+
+**The brief's test failed, cleanly and informatively.** Taking eps->0 first at
+fixed n does not give a constant: **it diverges.** `kappa_exact(n)` runs
+0.0114, 0.137, 7.84, 706, 6.9e4, 7.5e6 at n = 8..28 — roughly `e^{1.15n}` — and
+is only reached at `T = 79 ... 1.7e5`. So `lim_n lim_eps = infinity` while
+`lim_eps lim_n` is the finite fitted number. **The limits do not commute, in the
+opposite direction from the hopeful one.** That `kappa_exact(n)` passes 20.1
+near n=17 is a divergent sequence crossing a value, not a derivation.
+
+**What the failure produced instead.** The mean map and the branching phase's
+offspring generating function are **affinely conjugate** — an exact identity —
+so `f'(0)`, the probability a weight-one label does not grow in a layer, **is**
+`lambda_inf`. That forces the Schroeder tail exponent to equal `alpha` exactly,
+making `E[W^{-alpha}]` logarithmically divergent: **the marginal case, not a
+coincidence.** Cut off by observation time:
+
+    A(n,T) = A_fluid(n) * (a*tau + b)^2,     tau = T - log_m N
+    a = C_kappa (q^2-1)^{-alpha-1} ln m / Gamma(alpha)
+      = 0.663855 (q=2), 0.930531 (q=3)
+
+`a` confirmed two independent ways: **0.663804** from the pure branching process
+with no chain and no N, and **0.6643** from the finite-n chain over n=64..8192.
+`b` is a crossover constant and is **not** derived.
+
+**The payoff: the floor `lem:kappaeps` proved no constant could reduce is
+broken.** Same data, same parameter count — one fitted constant each:
+
+| | rms (layers) | **eps-span** |
+|---|---|---|
+| q=2, constant kappa | 0.376 | **0.902** |
+| q=2, derived form | 0.094 | **0.106** |
+| q=3, constant kappa | 0.215 | 0.508 |
+| q=3, derived form | 0.047 | 0.065 |
+
+**8.5x and 7.8x on the eps-span.** What changed is that the fitted parameter is
+now a **time origin** and the eps-dependence is carried by the derived part —
+which is exactly why a constant could never do it.
+
+**It also explains the same-sign result rather than leaving it observed.** An
+interior extremal label has weight `Theta(N)` from layer one — no `O(1)`-weight
+phase, no martingale, **nothing for the resonance to act on**. That is *why*
+`c = gamma(q)` needs nothing fitted at three q, and why only the boundary label
+needs a constant.
+
+## Three things NOT to overstate — the Theorist's own caveats
+1. **It does not reproduce 20.0876.** The derived amplitude has geometric mean
+   **42.7** over the fit window and ranges **17.0-86.7 inside it**. *A number
+   varying 5x across its own fit window has no significant digits* —
+   `20.08757449614136` records least-squares arithmetic. The leftover factor
+   **2.1 (q=2) / 1.75 (q=3) is the l^1-law rung (ablation E1) and is not
+   derived.**
+2. `b` is **-0.425** fitted on the amplitude and **-2.255** fitted on the
+   depths, because the depth fit also swallows that rung. It is currently a
+   container for two things.
+3. Fitting `a` and `b` together on depths prefers **a = 0.579, 13% below** the
+   derived 0.663855. The amplitude measurement is the cleaner test and gives
+   0.6643, but the 13% is on the record.
+
+## DECISION FOR THE MORNING — the summary table's shape
+The strong row's amplitude now depends on `T`, so **depth-to-reach becomes
+implicit**: `T` appears in `lambda^{2T}` and again inside `(a*tau+b)^2`. The
+clean written-out row conflicts with the better model. Options: keep Tier 1's
+explicit form with the improvement in Tier 2; or change Tier 1's shape and
+accept a log-log term. **User's call — it is their readability requirement.**
+
+## PM-F6 — a family-side correction, not made
+Upstream's *"the mixed sector needs `T = Theta(N)` to reach its asymptotic
+rate"* is a **misreading of a 1/T law**: the contraction ratio approaches
+`lambda_1(1 + 1/T)`, **N-independent**. Their own numbers confirm it — n=64 at
+T=60 gives 0.4247 against the law's 0.4231. Nothing downstream breaks, but the
+phrase `Theta(N)` is what makes the `T->infinity` route look *impossible* rather
+than merely irrelevant.

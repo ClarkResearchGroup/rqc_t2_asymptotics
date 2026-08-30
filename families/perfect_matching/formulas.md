@@ -567,9 +567,23 @@ wherever float64 reaches (`lamstar.py::stage_parity_split`):
 | q=3 | 6.905e-4 | 8.096e-7 | 4.721e-10 | 1.955e-13 | 6.604e-17 |
 | q=5 | 8.279e-6 | 3.188e-10 | 5.102e-15 | 5.176e-20 | 3.976e-25 |
 
-Fit `−ln(split) = nL − a ln n − ln C` gives `L/ln q` = **1.0216, 1.0215,
-1.0232** at q=2,3,5 on the largest usable triples, decreasing toward 1.
-**[VERIFIED]**, exact, `16 <= n <= 48`.
+**`L = ln q`.** Fit `−ln(split) = nL − a ln n − ln C` on sliding triples, exact
+chain, 120-digit eigensolve, n=16..64:
+
+| `L/ln q` on triple | 16,24,32 | 24,32,40 | 32,40,48 | 40,48,56 | 48,56,64 |
+|---|---|---|---|---|---|
+| q=2 | 1.1050 | 1.0391 | 1.0216 | 1.0141 | 1.0100 |
+| q=3 | 1.0415 | 1.0208 | 1.0132 | 1.0093 | 1.0069 |
+| q=5 | 1.0242 | 1.0154 | 1.0111 | 1.0085 | 1.0068 |
+
+Residual `L/ln q − 1` decays like `n^-2` (fitted exponent 3.4, 2.7, 2.4, 2.2
+across successive windows). **[VERIFIED]**, exact, `16 <= n <= 64`.
+
+> **Read this table down a column, never across the diagonal.** At a *matched*
+> top window the three `q` agree to 0.3% — one constant. Three numbers read off
+> three *different* windows, one per `q`, look like a `q`-dependent constant and
+> are not. An earlier draft of this entry quoted exactly that (1.0216 / 1.0215 /
+> 1.0232, largest window each `q` could reach) and the agreement was luck.
 
 **Three `q` is what settles it.** At q=2 the rivals `ln((q+1)/(q−1))` and
 `ln(q²−1)` both read 1.0986 and collide; at q=3 and q=5 all three separate and
@@ -580,18 +594,46 @@ Fit `−ln(split) = nL − a ln n − ln C` gives `L/ln q` = **1.0216, 1.0215,
 a third low and still moving.** At q=2 that 0.4605 sits **0.5% from
 `½ln(1/lam_inf) = 0.4581`** and near `½ln(q²−1) = 0.5493`, both of which occur
 elsewhere in this problem. A slowly converging exponent invites a wrong closed
-form *more* than a noisy one does, because it looks precise. Also: the approach
-direction is a property of the extrapolation scheme — plain `1/n` Richardson
-comes up from below (0.887×ln q), the three-parameter fit down from above.
+form *more* than a noisy one does, because it looks precise.
 
-**Prefactor NOT identified; `a` must not be quoted.** It drifts 5.81 → 4.10 over
-n=16..48 at q=2. `C n^a q^-n` is a fitting form, not an established one.
+**A convergence direction is a property of the scheme, and two schemes
+straddling a value are NOT a bracket.** Plain `1/n` Richardson on `−ln(split)/n`
+comes up from below (0.887×ln q); the same Richardson on the *local* exponent
+comes down from above. The first is **mis-specified** — `−ln(split)/n` carries
+an `a ln n / n` term a `1/n` model cannot absorb, so it under-corrects by
+construction — while `d/dn[−ln split] = L − a/n` makes the second correctly
+specified. Under the three-parameter fit the two agree window by window (1.0216
+vs 1.0226 at q=2, [32,40,48]).
+
+> **Two schemes straddling a value is not joint evidence when one of them is
+> mis-specified — calling it a bracket gives the artefact evidential weight.**
+> That is a check that cannot fail, one level up.
+
+**Prefactor NOT identified; `a` must not be quoted.** It drifts 5.81 → 3.73 over
+n=16..64 at q=2 and is input-sensitive (4-digit input moves `a` by ~0.05,
+`L/ln q` by ~0.001). `C n^a q^-n` is a fitting form, not an established one.
 **`[OPEN]`: the rate is measured, not derived.**
 
-**Our float64 chain stops at a splitting of ~5e-15**, and past that it returns
-noise and then **negative** values (q=5, n=40,48: `-1.4e-17`, `-1.2e-16` for a
-quantity positive by construction). The sign flip is the tell; the stage refuses
-those points rather than reporting agreement it cannot see.
+**Two floors, three orders apart.** A single splitting is resolvable in float64
+while it exceeds `~5e-15`; past that the stage returns noise and then
+**negative** values (q=5, n=40,48: `-1.4e-17`, `-1.2e-16` against exact
+`5.18e-20`, `3.98e-25`). **A sign flip in a quantity positive by construction is
+the tell** — no reference route, no remembered ceiling, no tolerance, and it
+cannot go vacuously green. It is not complete: q=5, n=56 gives `+2.6e-16`,
+a floor value that happens to be positive.
+
+**An extrapolation needs three orders more headroom than a value does.** The fit
+is `L = c·y` with `max|c| = 0.74, 0.99, 1.24, 1.49, 1.74` across the five
+windows, so a 1% error in one splitting moves `L/ln q` by 0.011 → 0.025, while
+the signal `L/ln q − 1` is only 0.010 at the top window. Demonstrated: our q=2
+n=64 splitting reads `8.60e-15`, which *clears* the 5e-15 value floor, and the
+[48,56,64] fit still returns **1.2163** against the exact 1.0100.
+`lamstar.FIT_FLOOR = 1e-12` is the separate, stricter gate; with it our route
+reports fits at q=2 only and refuses every window at q=3 and q=5.
+
+> **A difference-based extrapolation must be fed full precision and needs
+> headroom above the floor, not merely to clear it.** Never extrapolate on a
+> printed table.
 
 **Read at `n=16` on purpose:** that is the only size where the pair is still
 split enough (1.5e-2) for the identification to discriminate. By `n>=32` the two

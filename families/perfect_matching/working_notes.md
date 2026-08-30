@@ -1850,3 +1850,75 @@ collision was.
 Landed in `theory.tex` §"the mixed sector's top pair" and `formulas.md` F-IV.
 The `[CONJECTURED]` label now sits only on the **mechanism** — why close
 stationary measures force close spectra — not on the rate.
+
+### 8. My "they bracket" framing was wrong, and the correction is the better rule
+
+Theo pushed back on §7's closing line and he is right. I had written that my
+from-below 1/n Richardson and his from-above one *bracket* `ln q`, "which is
+better joint evidence than either alone". It is not evidence at all.
+
+Under `S(n) = -ln(split) = nL - a ln n - ln C`:
+
+- **my estimator**, a 1/n Richardson on `e_n = S(n)/n = L - (a ln n + ln C)/n`,
+  is fed a term the 1/n model **cannot absorb**, so it under-corrects *by
+  construction*;
+- **his**, the same Richardson on the *local* exponent, has
+  `d/dn[S] = L - a/n` exactly, so its leading correction genuinely is `1/n` and
+  it is correctly specified.
+
+Under the proper three-parameter fit the two agree window by window: 1.0216 vs
+1.0226 at q=2, [32,40,48].
+
+> **Two schemes straddling a value is not joint evidence when one of them is
+> mis-specified — calling it a bracket gives the artefact evidential weight.**
+
+That is the same shape as a check that cannot fail, one level up: an estimator
+that cannot be right is not an independent opinion. **The half of my objection
+that survives** is the one he kept: a convergence *direction* is a property of
+the scheme and must never be reported as a finding. The half that does not is
+"and therefore the two together are stronger".
+
+### 9. I quoted three numbers off three different windows — the same error class
+
+§7 and the first draft of `theory.tex` gave `L/ln q = 1.0216, 1.0215, 1.0232` at
+q=2,3,5 "on the largest usable triples". Those are **different windows**:
+[32,40,48], [24,32,40], [16,24,32], because each `q` runs out of float64 at a
+different `n`. Three numbers agreeing to 0.2% off mismatched windows is luck,
+and read as a `q`-independent constant it is the right conclusion by the wrong
+route. Theo's full-precision matched-window table is now in both documents with
+**"read down a column, never across the diagonal"** beside it. At a matched top
+window the three `q` agree to 0.3% — the same conclusion, obtained honestly.
+
+### 10. Two floors, three orders apart — extending our own chain to n=56,64
+
+`stage_parity_split` now runs to n=64 and carries **two** floors.
+
+`VALUE_FLOOR = 5e-15`: the resolution limit of a single splitting. Below it the
+difference of two eigenvalues equal to all 16 digits returns noise and then
+negative values. **A sign flip in a positive-by-construction quantity is the
+cheapest floor detector in the project** — no reference route, no remembered
+ceiling, no tolerance, and it cannot go vacuously green. **It is not complete**,
+and the stage now demonstrates that: q=5 at n=56 gives `+2.6e-16`, a floor value
+that happens to be positive, and without `VALUE_FLOOR` it entered the usable set
+and formed a nonsense triple [24,32,56] returning `L/ln q = -1.36`. The sign test
+catches *the* case, not *every* case.
+
+`FIT_FLOOR = 1e-12`, three orders stricter, because **an extrapolation needs
+headroom above the floor rather than merely to clear it.** The fit is a linear
+functional `L = c·y` whose coefficients grow with the window: `max|c| = 0.74,
+0.99, 1.24, 1.49, 1.74` on the five triples, so a 1% relative error in one
+splitting moves `L/ln q` by 0.011 rising to 0.025 — against a signal
+`L/ln q - 1` of 0.010 at the top window.
+
+**Demonstrated, and this is the useful part:** our q=2 n=64 splitting reads
+`8.60e-15`, which **clears** the 5e-15 value floor, and the [48,56,64] fit still
+returns **1.2163** against the exact **1.0100**, with `a` jumping 3.87 → 11.15.
+So the failure at the top window is not a sign flip and not obviously noise — it
+is a smooth, plausible, wrong number, which is this project's stated failure
+mode arriving in the guard I had just written. With both floors in place our
+route reports fits at q=2 only and refuses every window at q=3 and q=5, which is
+the honest reach: **we can gate his values at three q and extrapolate at one.**
+
+Windows our float64 chain does reproduce at full precision: [16,24,32],
+[24,32,40], [32,40,48] to four digits (1.1050, 1.0391, 1.0216) and [40,48,56] to
+1.0138 against his 1.0141.

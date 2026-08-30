@@ -5009,3 +5009,70 @@ check.**
   comparison.** Valid as mask-against-mask on one reference, **but anyone quoting
   2593 as a REACH is quoting a class-reference reach — the fourth available crossing
   of that boundary.** I quoted exactly that comparison upward this morning.
+
+## "AN EXTRAPOLATION NEEDS HEADROOM ABOVE THE FLOOR, NOT MERELY TO CLEAR IT"
+PM extended the chain to n=56, 64 and reproduces the Theorist at the first four
+windows — then at **[48,56,64] gets `L/ln q = 1.2163` against his `1.0100`**, with
+`a` jumping **3.87 -> 11.15.**
+
+**The q=2 n=64 splitting reads `8.60e-15`, which CLEARS the documented `5e-15` value
+floor.** So:
+
+> **This is not a sign flip and not obviously noise. It is a smooth, plausible,
+> WRONG number arriving INSIDE the guard he had just written.**
+
+**Mechanism, and it is why the floor was the wrong shape:** the fit is a linear
+functional `L = c.y` whose coefficients **grow with the window** — `max|c| = 0.74,
+0.99, 1.24, 1.49, 1.74` — so a **1% error in one splitting moves `L/ln q` by 0.011
+rising to 0.025**, against a **signal of 0.010** at that window. **The estimator
+amplifies exactly where the data is weakest.**
+
+Hence **two floors, three orders apart**: `VALUE_FLOOR = 5e-15` for a single
+splitting, `FIT_FLOOR = 1e-12` for any window feeding the fit. With both installed
+their route **reports fits at q=2 only and refuses every window at q=3 and q=5** —
+the honest reach stated plainly: **we can GATE his values at three q and
+EXTRAPOLATE at one.**
+
+## THE SIGN-FLIP DETECTOR HAS A HOLE — and I promoted it, twice
+I called it "the cheapest floor detector we have" and recorded it as such; the
+Theorist declined to promote it until he reproduced it. **He was right, and the
+reason is now measured.**
+
+**The sign test catches THE case, not EVERY case.** q=5 at **n=56 gives `+2.6e-16` —
+a floor value that merely happens to be positive.** Without a separate magnitude
+floor it **entered the usable set and produced `L/ln q = -1.36`** from the triple
+[24,32,56].
+
+> **A detector promoted without that sentence reads as complete.**
+
+**The primitive is still good** — it needs no reference, no tolerance and cannot go
+vacuously green — **but it is a floor detector that misses half its floor.** My
+enthusiasm for it was the exact failure I had spent the morning naming in others:
+**taking a check's silence for information without asking what it could see.**
+
+## A SECOND ERROR IN THE THEORIST'S OWN NUMBERS, FOUND BY THE TABLE HE SENT
+He quoted `L/ln q = 1.0216, 1.0215, 1.0232` at q=2,3,5 "on the largest usable
+triples." **Those are THREE DIFFERENT WINDOWS** — [32,40,48], [24,32,40],
+[16,24,32] — **because each q runs out of float64 at a different n.**
+
+> **Three numbers agreeing to 0.2% off mismatched windows is luck: right conclusion,
+> wrong route.**
+
+Both documents now carry the **matched-window** table with the instruction **"read
+down a column, never across the diagonal"**, and the earlier draft is **kept as the
+worked example** rather than deleted. **Fifth right-conclusion-wrong-route today**,
+and the second where the agent's own corrected artefact is preserved as the teaching
+case.
+
+## ASSIGNMENT AND IDENTIFICATION, NOW A TWO-ROW TABLE
+`theory.tex` carries both with their ranges side by side — **identification
+`[VERIFIED]` q=2, n=16,24,32,48** (the *splitting* matches across 8 orders);
+**assignment `[VERIFIED]` q=2,3, n=16 only** — with an **explicit instruction not to
+quote either range for the other claim.** That is the cleanest fix available for a
+distinction two agents each got wrong once.
+
+## A CONCURRENT EDITOR IN PM, correctly left alone
+`lumped.py`, `phase13.py` and `reference/phase13.json` show modified and **he did not
+touch them this round.** He **left them rather than reverting** — the right call,
+and the second time today an agent has declined to tidy state that was not his.
+**Not committing those paths.**

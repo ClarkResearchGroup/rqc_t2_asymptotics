@@ -244,11 +244,36 @@ def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2):
 #: not as a source of numbers.  Where float64 cannot reach them, the stage says
 #: so and refuses to use them, rather than reporting agreement it cannot see.
 EXACT_SPLITTING = {
-    2: (1.482e-2, 3.410e-4, 3.958e-6, 3.428e-8, 2.510e-10),
-    3: (6.905e-4, 8.096e-7, 4.721e-10, 1.955e-13, 6.604e-17),
-    5: (8.279e-6, 3.188e-10, 5.102e-15, 5.176e-20, 3.976e-25),
+    2: (1.482e-2, 3.410e-4, 3.958e-6, 3.428e-8, 2.510e-10, None, None),
+    3: (6.905e-4, 8.096e-7, 4.721e-10, 1.955e-13, 6.604e-17, None, None),
+    5: (8.279e-6, 3.188e-10, 5.102e-15, 5.176e-20, 3.976e-25, None, None),
 }
-SPLIT_SIZES = (16, 24, 32, 40, 48)
+SPLIT_SIZES = (16, 24, 32, 40, 48, 56, 64)
+
+#: Smallest splitting a WINDOW may contain and still have its fit reported.
+#: This is NOT the resolution floor of a single splitting, which is `~5e-15`
+#: (`stage_parity_split`) -- it is three orders above it, and the gap between
+#: the two numbers is the finding.  The three-parameter fit is a linear
+#: functional `L = c . y` of `y_i = -ln(split_i)` whose coefficients GROW with
+#: the window: `max|c|` is `0.74, 0.99, 1.24, 1.49, 1.74` on the five triples,
+#: so a `1%` relative error in one splitting moves `L/ln q` by `0.011` rising to
+#: `0.025`.  At the top window the quantity being measured, `L/ln q - 1`, is
+#: itself only `0.010`.  **A difference-based extrapolation needs headroom above
+#: the floor, not merely to clear it.**  Demonstrated: our `n=64` splitting at
+#: `q=2` reads `8.60e-15`, which CLEARS the `5e-15` resolution floor, and the
+#: `[48,56,64]` fit still comes back at `1.216` against the exact `1.010`.
+FIT_FLOOR = 1e-12
+
+#: The resolution floor of a SINGLE splitting on this chain in float64,
+#: measured (`stage_parity_split`): below it the difference of two eigenvalues
+#: equal to all 16 digits returns first noise and then NEGATIVE values.  Used
+#: where there is no exact value to gate against -- absent a reference we cannot
+#: check accuracy, so the floor is the only thing left.  Without this, `q=5`
+#: `n=56` (`+2.6e-16`, a floor value that merely happens to be positive) enters
+#: the usable set and forms a nonsense triple with `n=24, 32`.
+#: **A positive floor value is not detectable by the sign test**; that test
+#: catches the case, not every case.
+VALUE_FLOOR = 5e-15
 
 
 def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
@@ -283,7 +308,7 @@ def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
     and neither approach direction is a fact about the family.
     """
     from math import log
-    tok = cap.predict('lamstar.parity_split: both blocks, 3 q, 5 sizes', 1.0,
+    tok = cap.predict('lamstar.parity_split: both blocks, 3 q, 7 sizes', 1.0,
                       ns=max(sizes))
     out = []
     for q in qs:
@@ -294,17 +319,23 @@ def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
             ev = block_subdominant(n, q, 0)
             od = block_subdominant(n, q, 1)
             sp = ev - od
-            ok = sp > 0 and abs(sp/exact - 1.0) < agree
+            ok = sp > 0 and (abs(sp/exact - 1.0) < agree if exact is not None
+                             else sp >= VALUE_FLOOR)
             if ok:
                 usable.append((float(n), sp))
             record(out, n=n, q=q, value=sp, sector='same',
                    route='lambda_1(even) - lambda_1(odd), float64',
-                   tolerance=(abs(sp/exact - 1.0) if sp > 0 else None),
+                   tolerance=(abs(sp/exact - 1.0)
+                              if (sp > 0 and exact is not None) else None),
                    status='[V]' if ok else '[FLOOR]',
                    cost_seconds=round(time.time() - t0, 3))
+            ex = 'n/a  ' if exact is None else f'{exact:.4e}'
+            rel = ('SIGN FLIP' if sp <= 0 else
+                   ('no exact value; %s VALUE_FLOOR'
+                    % ('above' if sp >= VALUE_FLOOR else 'BELOW'))
+                   if exact is None else 'rel %.1e' % abs(sp/exact - 1.0))
             print(f'  n={n:3d} even={ev:.12f} odd={od:.12f} '
-                  f'split={sp:12.4e} exact={exact:.4e} '
-                  + ('rel %.1e' % abs(sp/exact - 1.0) if sp > 0 else 'SIGN FLIP')
+                  f'split={sp:12.4e} exact={ex} {rel}'
                   + ('' if ok else '   <- float64 floor, not used'))
         if len(usable) < 3:
             print(f'  fewer than 3 usable sizes at q={q}: no exponent reported')
@@ -314,12 +345,20 @@ def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
         for i in range(len(nn) - 2):
             A = np.array([[nn[i+j], -np.log(nn[i+j]), -1.0] for j in range(3)])
             L, a, lnC = np.linalg.solve(A, np.array(y[i:i+3]))
+            sens = float(np.abs(np.linalg.inv(A)[0]).max())
+            small = min(usable[i+j][1] for j in range(3))
+            ok = small >= FIT_FLOOR
             record(out, n=nn[i+2], q=q, value=L/log(q), sector='same',
+                   status='[V]' if ok else '[BELOW FIT_FLOOR]',
                    route=f'3-param fit L/ln q on n={nn[i]:.0f},{nn[i+1]:.0f},'
                          f'{nn[i+2]:.0f}', tolerance=a)
             print(f'    fit on n={nn[i]:.0f},{nn[i+1]:.0f},{nn[i+2]:.0f}: '
-                  f'L = {L:.6f} = {L/log(q):.4f} x ln q,  a = {a:.3f} '
-                  f'(NOT settled -- do not quote)')
+                  f'L/ln q = {L/log(q):.4f},  a = {a:.3f} '
+                  f'(a NOT settled -- do not quote); sensitivity max|c|='
+                  f'{sens:.2f}, so 1% on one split moves L/ln q by '
+                  f'{sens*0.01/log(q):.4f}'
+                  + ('' if ok else f'   <- REFUSED: smallest split {small:.1e} '
+                                   f'< FIT_FLOOR {FIT_FLOOR:.0e}'))
         raw = -log(usable[-1][1])/usable[-1][0]
         record(out, n=usable[-1][0], q=q, value=raw/log(q), sector='same',
                route='RAW -ln(split)/n as a fraction of ln q')

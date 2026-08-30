@@ -2432,3 +2432,38 @@ the project moved), opposite correct response.
 ## complete: SHIFT CLOSED, and it never needed the raised cap
 Whole set re-runs in ~**75 s**, longest single script 37 s — **inside the standing
 120 s cap**, so nothing in this family used tonight's 600 s.
+
+## THE SCALE-FREE DIAGNOSTIC SEPARATES ALL THREE FAMILIES — arrived at twice, independently
+`(lambda_1 - lambda_2)/(1 - lambda_1)`:
+
+    path      ~ 29.6/n^2  -> 0      rank 1 illegal asymptotically
+    complete  ~ 0.35      constant  rank 1 legal
+    star      -> 1                  rank 1 legal
+
+**Star and complete proposed this quantity independently**, from opposite
+directions — star because `g_out(1)` failed to separate cases it should, complete
+because its own raw `g_out` decays like `0.42/n` **while its gap does too.** That
+is the strongest evidence yet that it, not `g_out(1)`, is what §2.4 and G3 should
+be keyed on: **two families reached for it without knowing the other had.**
+
+It also confirms my reconciliation above rather than complicating it. complete's
+"connectivity, not layer rule" is stated *using this diagnostic* — in PM's gate
+units complete's `g_out` is 0.19 against PM's 0.20-0.24, so the layer rule is not
+the axis. Star's "not geometry" is about the mechanism. **No conflict; one
+diagnostic, two questions.**
+
+## THE SIGN, SAID PLAINLY: it certifies uncertified designs
+complete's phrasing is sharper than mine and should be the one that reaches the
+writeup. The residual is negative at every n, so the formula **under-reports the
+required depth** — meaning a reader who trusts it **stops the circuit early and
+certifies a design that is not one.** That is the practical stake in refusing to
+render a one-signed residual as `+-`, and it is why the sign belongs in the
+formula's statement rather than in a caption.
+
+## Method note worth generalising: he GATED the claim before making it
+Before asserting the §0.7 factor of 2, complete checked his own readouts against
+`shared.notions.row_functionals` and got agreement to **8e-15**. So the factor-of-2
+finding is not "my number disagrees with the document" — it is **"my number agrees
+with the shared implementation, and both disagree with the document."** That is
+what makes it actionable rather than a dispute. **Ask for this gating whenever a
+family reports a discrepancy against `PATTERN.md`.**

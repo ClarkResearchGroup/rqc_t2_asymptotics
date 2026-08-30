@@ -1,5 +1,32 @@
 # Working notes — Perfect matching (PM / PCG)
 
+> ## CONVENTION CORRECTION — appended 2026-08-29, read before quoting any number
+>
+> **This file uses both eigenvalue conventions for the same quantity.** It is
+> the file other documents quote anchor numbers from, so the collision is
+> recorded here rather than left for a reader to trip over. Nothing below is
+> rewritten — the entries stand as written.
+>
+> `0.546666667` at n=4 appears as **`lambda_2`** in §1.1's table (the textbook
+> convention, indexing from the unit eigenvalue) and as **`lambda_1`** in §2.4's
+> table (the project convention, indexing the non-unit spectrum from 1). They
+> are the same number.
+>
+> **The project convention is §2.4's**, settled in
+> `theory/convergence_notions.tex` §1 and now applied throughout `PATTERN.md`:
+> the non-unit spectrum is indexed from 1, so the gap deliverable is
+> `lambda_1`, and prose says "subdominant".
+>
+> So at PM same-sign n=4: `lambda_1 = 0.546667`, `lambda_2 = 0.226667`,
+> `g_out(1) = 1 - lambda_2/lambda_1 = 0.5854`. **If you compute 0.4533 you
+> divided by the unit eigenvalue.**
+>
+> One rider that is easy to lose: the strict ordering `1 > lambda_1` holds only
+> *after* restricting to a class. On the unrestricted kernel both sectors have
+> two closed classes, so the second eigenvalue is also 1. Index after you
+> restrict, never before.
+
+
 *Long, append-only, timestamped, messy. This file exists so the short documents
 can stay short.*
 

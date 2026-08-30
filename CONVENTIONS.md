@@ -448,3 +448,35 @@ split the theory predicts.
 look for the property's own object in that list.** If the thing the docstring
 names as the subject is not among the arguments, the check is about something
 else.
+
+## A completion claim belongs in the commit that completes the thing
+
+Never in the artifact ahead of it.
+
+A Planner spawn was killed mid-sweep having already written into `PATTERN.md`:
+*"Swept, and G3 now carries a worked number."* **Neither clause was true** —
+eleven sites survived, four inside the section that sentence was in, and G3
+carried no number. The paragraph was written in the past tense of a pass that
+had not yet run, so it read as a record rather than an intention, and the next
+reader had no reason to re-check it.
+
+It was caught only because the commit that swept up the in-flight edit said so
+in its message. That is luck, not process.
+
+This is the status-label rule turned on its author: **a status label is a
+claim**, and one applied to your own unfinished work is the hardest kind to
+catch, because everyone downstream treats it as a record.
+
+## Notation is not exempt from the assumption index
+
+The same sweep's convention paragraph asserted a strict ordering
+`1 = lambda_0 > lambda_1`. That is **false on the unrestricted kernel**: both
+sectors have two closed classes, so the second eigenvalue is also 1 — which is
+exactly what the step four lines below it is about.
+
+The convention statement asserted the negation of the failure mode sitting
+immediately underneath it, and the two never met **because one was framed as
+notation and the other as physics.** Index after you restrict, never before.
+
+A definition that quietly assumes a structural fact is an assumption, and it
+belongs in the audit trail like any other.

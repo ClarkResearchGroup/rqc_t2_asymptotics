@@ -5996,3 +5996,37 @@ clean rate, clean amplitude at every n, decaying at 0.5065 where the largest
 non-trivial eigenvalue is 0.4795, **caught only by a direct non-negative-arithmetic
 power**; and an underflow returning depth-to-reach **807 against a true 1158**,
 whose **only tell was two sizes giving nearly the same answer.**
+
+## DECIDED: NO CURVE FITTING. Adjacent-pair local rates instead.
+The user's call, and it **dissolves the elbow decision rather than answering it** —
+with no fit there is no window to get wrong. The recipe: **2-point fits on adjacent
+depths, then look at how the parameters move with depth** (Richardson, curvature,
+whatever is sane). Implemented at `figures/local.py`.
+
+    lam_local(T) = eps(T+1)/eps(T)        A_local(T) = eps(T)/lam_local(T)^T
+
+**It reproduces the DERIVED gap to six digits, with no fitting anywhere.** PM,
+n=256, q=2: the local-rate plateau reads **0.4039300**, against
+`2/(q^2+1) + 1/n + a_2/n^2 = 0.4039295` using the Theorist's `1/n` and PM's own
+`a_2 = 1.52373`. **Difference 5e-7.** So the `1/n` *and* the `1/n^2` terms are both
+visible in a quantity nobody fitted.
+
+**THREE THINGS THE PICTURE SHOWS THAT A FIT HIDES.**
+1. **The elbow becomes visible directly**, as the local rate still *moving*: 0.3948
+   at T=10, 0.4038 at T=15 — i.e. it has not converged anywhere inside the
+   deliverable band. That is the elbow, with no model and no window.
+2. **The plateau has TWO ends.** Below, the elbow; **above, the float64 floor** —
+   the local rate turns back UP past T~32 (0.403934, 0.403940, 0.403956...). *This
+   morning's "headroom above the floor, not merely clearing it", arriving in a
+   different measurement.* Anyone reading "take the plateau" needs both bounds.
+3. **Richardson does NOT help here, and is worse than the raw local rate.** It
+   converges from **above** and is further from the limit at every T in the
+   plateau (0.403965 against 0.403929 at T=20), and it diverges at both ends. Same
+   diagnosis as this morning's bracket retraction: **a Richardson in the wrong
+   variable is mis-specified**, and the correction in the elbow region is not
+   `1/T`-shaped. **Report it, do not lean on it.**
+
+**Consequence for the deliverable:** the two-target convention is superseded for
+its original purpose. Residuals-against-a-fit stop being the unit; the reportable
+object is **the local rate and its approach**. The `STATUS.md` decision item is
+closed.

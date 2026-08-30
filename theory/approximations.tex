@@ -629,11 +629,116 @@ elementary and it is the only direction claimed here.
 chain's subdominant eigenvalue is such a pair, split by
 $1.5\times10^{-2},\,4.0\times10^{-6},\,\le10^{-14}$ at $n=16,32,\ge64$ --- i.e.\
 $e^{-\Theta(n)}$, consistent with a window $L=e^{\Theta(n)}$.
-\textbf{The mechanism of the splitting is not established here}; a natural guess
-is the two parity blocks of the intertwined same-sign chain
-(\texttt{convergence\_reductions.tex} \S2.2, \texttt{prop:mixedparity}), but a
-direct probe on the $m$-parity of the two top eigenvectors did \emph{not}
-confirm it, and the claim is recorded as open rather than asserted.
+The parity guess is \textbf{refuted}: a direct probe on the $m$-parity of the two
+top eigenvectors did not confirm it ($n=64$ gives overlaps $0.000$ and $-0.874$,
+the rotated pair $-0.437$ twice).
+
+\textbf{[T20 --- the pair now has a located home and a mechanism, both
+measured]} On the exact $2n-1$-state lumping of the mixed extremal row to
+$(h,\mathbf 1\{i_0\in A\})$, $h$ the support size and $i_0$ the label's initial
+site (\S\ref{sec:readoutclock}), the subdominant eigenvalue is exactly this
+pair, split by $1.48\times10^{-2}$, $3.96\times10^{-6}$, $\le3\times10^{-15}$ at
+$n=16,32,\ge64$ ($q=2$; $q=3$ gives $6.9\times10^{-4}$, $1.1\times10^{-8}$,
+$\le1.4\times10^{-14}$) --- reproducing the figures above on an independently
+built chain. \textbf{And the two members are identified --- by parity, and the parity guess
+above is reinstated.} \emph{[This paragraph replaces a wrong mechanism that
+stood here for one hour on 2026-08-30; the retraction is
+Rem.~\ref{rem:stabiliserretraction}.]} The $S_n$-symmetric lumping of the mixed
+sector is the \emph{size} chain on $h=0,\dots,n$; the intertwiner
+$m^{\otimes n}$ of \texttt{prop:sectorsim} is site-wise and therefore
+$S_n$-equivariant, so it restricts to a similarity between that chain and the
+same-sign \emph{weight} chain, whose two parity blocks never mix. Measured, on
+a weight chain built independently of both the mixed chain and of
+\texttt{families/perfect\_matching}'s shell and pair chains:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+$n=16$ & $q=2$ & $q=3$\\
+\midrule
+same-sign \textbf{even} block $\lambda_1$ & $0.479546093092$ & $0.267207807858$\\
+mixed doublet, upper                       & $0.479546093092$ & $0.267207807858$\\
+same-sign \textbf{odd} block $\lambda_1$  & $0.464725536981$ & $0.266517316821$\\
+mixed doublet, lower                       & $0.464725536981$ & $0.266517316821$\\
+\midrule
+splitting, i.e.\ the resolution of the test & $1.48\times10^{-2}$ & $6.9\times10^{-4}$\\
+whole-multiset agreement                    & $1.6\times10^{-14}$ & $1.3\times10^{-11}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The comparison is made at $n=16$ \emph{because that is where the pair
+is still resolved}; at $n\ge64$ both members agree with everything and any such
+test is vacuous. \textbf{So the doublet is (same-sign even block)
+$\oplus$ (same-sign odd block), transported by $m^{\otimes n}$}, and the
+$e^{-\Theta(n)}$ closing is the two parity blocks' tops converging --- a
+statement about one chain's two blocks, which is where a mechanism for the rate
+should now be looked for.
+
+\textbf{The rate is now measured, and it is $q^{-n}$ --- at three $q$, so the
+$q=2$ coincidences are broken.} \textbf{[VERIFIED here, exact rational
+construction of the weight chain, eigensolve at 80 digits, $n=16\dots48$]} The
+$1/n$ extrapolant of the local exponent $-\Delta\ln(\text{split})/\Delta n$
+converges to $\ln q$ from above: $1.0230$, $1.0137$, $1.0119$ times $\ln q$ at
+$q=2,3,5$, the sequence of extrapolants itself decreasing. This confirms
+upstream's ``gap closing like $q^{-N}$'', which was a $q=2$ statement, and
+extends it to $q=3,5$ --- where $\ln q$ is well separated from
+$\ln\frac{q+1}{q-1}$ and $\ln(q^2-1)$, which collide with each other at $q=2$.
+
+\textbf{A trap in that measurement, and it is why the extrapolation is not
+optional.} The raw exponent $-\ln(\text{split})/n$ at $n=48$ is $0.461$,
+$0.776$, $1.171$ --- \textbf{$27$--$33\%$ below $\ln q$} --- and even the local
+exponent is $11$--$13\%$ below. Quoted directly, either would look like a
+different and cleanly wrong constant. The prefactor is a growing power whose
+exponent is \textbf{still drifting} ($5.99\to4.16$ at $q=2$ over the range), so
+it is \textbf{not identified and must not be quoted}.
+\textbf{The rate is still not derived}, only measured.
+
+\textbf{Why the earlier direct probe missed it.} T19 tested the $m$-parity of
+the two top eigenvectors \emph{of the mixed chain} and found none. That is
+consistent with the table above and is not evidence against it:
+$m^{\otimes n}$ is not a permutation of labels, so a parity that is clean in the
+same-sign weight coordinate has no reason to be clean in the mixed size
+coordinate. \textbf{A negative probe in the wrong coordinate was recorded as a
+negative result about the mechanism}, and it cost the mechanism a day.
+
+\textbf{Two things this must not be confused with.} (i) The \emph{dominant}
+mixed eigenvalue's ``double degeneracy'', which is \textbf{retracted and stays
+retracted} (T9a): different eigenvalue, different object. (ii) The mean map's
+multiplier at its attracting fixed point, which is \textbf{not} this
+$\lambda_1$: for \texttt{perfect\_matching} the exact finite-$N$ mean map has
+multiplier $\lambda_\infty-q^2/\big((q^2+1)(N-1)\big)$ --- correction
+\emph{negative} and $q$-dependent --- while the chain's measured
+$\lambda_1=\lambda_\infty+1/n+O(n^{-2})$ has a \emph{positive},
+\textbf{$q$-independent} $1/n$ (measured $n(\lambda_1-\lambda_\infty)=1.0030$
+at $q=2$, $1.0015$ at $q=3$, $n=512$). They differ because the mean is not
+closed: $\mathbb E[h'\mid h]$ is \emph{quadratic} in $h$, so linearising the
+mean map does not produce an eigenvalue. Quoting one for the other is a
+plausible wrong number, which is why it is written here.
+\end{remark}
+
+\begin{remark}[retracted: the ``stabiliser'' mechanism, and the check that
+licensed it]\label{rem:stabiliserretraction}
+\textbf{[RETRACTED 2026-08-30, same day it was written.]} The paragraph above
+briefly read: the doublet is (symmetric block) $\oplus$ (the block remembering
+the starting label's site), \emph{indexed by the stabiliser}. \textbf{That is
+false.} Both members lie in the size chain: at $n=16$, $q=2$ its top two are
+$0.479546093092$ and $0.464725536981$, which are the doublet. The
+stabiliser-complement block contributes nothing to the top pair.
+
+\textbf{The evidence that licensed it was satisfied by a family of objects.}
+The size chain's $\lambda_1$ was compared against \emph{both} members, matched
+one to $2.8\times10^{-16}$, and the other was inferred to lie elsewhere. The
+size chain's $\lambda_2$ was never asked for --- and it is the other member.
+This is \texttt{theory/README.md}'s standing question (``what would have to
+change for this to fail?'') going unasked: nothing would, because a
+sub-multiset containing one member is not evidence about the second.
+Same shape as the brickwork closed form that matched the right cardinality and
+the right top eigenvalue while being wrong.
+
+\textbf{Where it propagated:} nowhere. It was reported to the Manager and to
+the \texttt{perfect\_matching} owner, who \emph{declined to delete the parity
+statement on its account} --- correctly, and that refusal is what surfaced it
+within the hour. Nothing in \S\ref{sec:readoutclock} depends on it: the
+readout-clock result uses the chain, not the doublet's labelling.
 \end{remark}
 
 \paragraph{The consequence for a [FITTED] amplitude constant, and it is the
@@ -695,7 +800,9 @@ the amplitude, $-2.255$ from the depths) because the depth fit also absorbs the
 $\ell^1$-law rung that the amplitude fit does not see, so \emph{$b$ is a
 container for two different things and is not yet a single derived number}; and
 a residual drift of $\pm0.2$ layers across $n=256\to8192$ survives the new form
-and is unmodelled.
+and is unmodelled. \textbf{Both are settled in \S\ref{sec:readoutclock} (T20)}:
+the two $b$'s are one constant read in two \emph{clocks} that differ by
+$\ln N/(2\ln(1/\lambda_\infty))$, and that same term is the drift.
 
 \paragraph{Why the interior rows need no constant, and this is now measured.}
 An extremal label in the \emph{interior} of the linearizer's domain has weight
@@ -725,6 +832,13 @@ and the depth-fitted one is the $\ell^1$-law rung that the amplitude does not
 see, and it is \textbf{not derived here}. The honest summary is that the
 \emph{form} is derived and the \emph{offset} is not.
 
+\textbf{Reading (ii) is superseded in its \emph{shape}, T20.} There is no
+multiplicative $\ell^1$ rung: \S\ref{sec:readoutclock} shows the rung is
+$(\tau_1-b')/(\tau-b_0)$, a ratio of two affine functions of $T$ with equal
+slopes, so $2.1$ and $1.75$ are that function read at one point of the window
+--- the same error as quoting $\kappa$, one level down. \textbf{Do not quote
+either number as a factor.}
+
 \begin{remark}[the limits do not commute, and the other order diverges]
 \label{rem:epsfirstdiverges}
 It is natural to hope that taking $\varepsilon\to0$ \emph{first} at fixed $n$ --
@@ -745,6 +859,211 @@ is the finite fitted number}: the order of limits is not a refinement here, it i
 the difference between a finite answer and no answer. That
 $\kappa_{\rm exact}(n)$ passes through $20.1$ near $n=17$ is a crossing of a
 divergent sequence, not a derivation of the constant.
+\end{remark}
+
+\subsection{The readout sets the origin: why the $\ell^1$ rung is not a
+constant, and the clock that removes it}
+\label{sec:readoutclock}
+
+%% T20.  Prop:resonance fixes the SLOPE of the linear-in-time amplitude and
+%% leaves its ORIGIN to a cutoff heuristic.  The heuristic cannot see the
+%% readout at all, and the origin is exactly what the readout sets.  Mechanism
+%% is family-independent (it needs only a resonant Koenigs boundary row and a
+%% saturating readout); the constants are PCG's and are marked as such.
+
+Prop.~\ref{prop:resonance} derives the slope $a$ of the linear-in-time amplitude
+and says explicitly that the step fixing its \emph{origin} is a sketch --- a
+cutoff heuristic, ``only $W\gtrsim m^{-\tau}$ has relaxed by depth $T$''. That
+heuristic has no readout in it. This subsection shows the origin is set
+\emph{by the readout}, that two readouts of the same chain therefore have
+\emph{different} origins differing by a computable amount, and that this is the
+whole content of the ``$\ell^1$-law rung''.
+
+\begin{lemma}[the saturation level enters the origin and nothing else]
+\label{lem:readoutscale}
+\textbf{[DERIVED, unconditional given the stated tail]} Let $W>0$ have
+$\mathbb P(W\le w)=Cw^{\nu}(1+o(1))$ as $w\to0$ with $\nu=\alpha$ (the marginal
+case forced by Lem.~\ref{lem:pgfconjugacy}). Let the readout be
+$g_L(u)=L\,G(u/L)$ for a fixed profile $G$ with $G(x)\to x$ as $x\to0$ and
+$G$ bounded, and let the per-trajectory deviation be $XW^{-\alpha}$. Then as
+$X/L\to0$
+\begin{equation}\label{eq:satlog}
+\mathbb E\big[g_L(XW^{-\alpha})\big]
+ \;=\;X\,C\Big(\ln\frac LX+\beta_G\Big)+o(X),
+\end{equation}
+where $\beta_G$ depends on the profile $G$ and on the law of $W$ away from $0$,
+but \textbf{not on $L$ and not on $X$}.
+\end{lemma}
+
+\emph{Proof.} $\mathbb E[g_L(XW^{-\alpha})]=L\,\mathbb E[G(cW^{-\alpha})]$ with
+$c=X/L$. Substituting $w=c^{1/\alpha}u$ and using
+$dF(w)=C\alpha w^{\alpha-1}dw(1+o(1))$ near $0$, the near region contributes
+$C\alpha c\int^{\,\cdot}G(u^{-\alpha})u^{\alpha-1}du$; the integrand is
+$\asymp u^{-1}$ at large $u$ because $G(x)\sim x$ at small $x$, which is the
+\emph{only} place the divergence lives, and it is cut off at $u\asymp1$ by
+$G$'s boundedness. That gives $Cc(\ln(1/c)+\text{const}(G))$. The far region
+($w=\Theta(1)$) contributes $c\,\mathbb E[W^{-\alpha}\mathbf 1_{W>w_0}]$, a
+constant times $c$. Multiplying by $L$ gives \eqref{eq:satlog}. The exponent
+$\nu=\alpha$ is what makes the near-region integrand exactly $u^{-1}$; for
+$\nu>\alpha$ there is no logarithm and no resonance. \hfill$\square$
+
+\begin{proposition}[two readouts, one slope, two origins]
+\label{prop:readoutclock}
+\textbf{[DERIVED from Lem.~\ref{lem:readoutscale}]} Write $X=\Lambda_0
+\lambda_\infty^{T}$ for the fluid deviation of the boundary label. Then for
+\emph{every} saturating readout, the amplitude ratio
+$\mathbb E[g_L]/X$ is \textbf{affine in $T$ with slope}
+$C\ln(1/\lambda_\infty)=a$ --- the same $a$ as
+Prop.~\ref{prop:resonance}, independent of the readout --- and with
+\textbf{origin}
+\[
+T_0(L)\;=\;\frac{\ln(1/\Lambda_0)+\ln L+\beta_G}{\ln(1/\lambda_\infty)}\cdot(-1)
+\quad\text{shifted so that}\quad
+T_0(L)-T_0(L')=\frac{\ln(L'/L)}{\ln(1/\lambda_\infty)} .
+\]
+Consequently the ratio of the two readouts is
+\begin{equation}\label{eq:rungratio}
+\boxed{\;\frac{\mathbb E[g_{L'}]}{\mathbb E[g_{L}]}
+ =\frac{T-T_0(L')}{T-T_0(L)}\;}
+\end{equation}
+--- \textbf{a ratio of two affine functions of $T$ with equal slopes}, hence
+$\to1$ as $T\to\infty$ at fixed $n$, and \textbf{not a constant in any regime}.
+\end{proposition}
+
+\paragraph{The two levels, and where the $\sqrt N$ comes from.} A
+\emph{mean-offset} readout ($D_1$, the signed linear functional of
+\S\ref{sec:whichreadouts}) saturates when the trajectory has not yet relaxed at
+all, i.e.\ at $L_{\rm mean}=\Theta(1)$ in the mean coordinate. An
+\emph{$\ell^1$/TVD} readout saturates when the shift becomes resolvable against
+the width of the stationary label distribution, i.e.\ at
+$L_{\ell^1}=\Theta(\sigma)$ where $\sigma$ is that width. Whenever the label
+statistic is a sum over $N$ sites with a CLT --- \textbf{which is a hypothesis,
+and is the one thing here that is not automatic} --- $\sigma=\Theta(N^{-1/2})$
+in the mean coordinate and
+\[
+T_0(L_{\ell^1})-T_0(L_{\rm mean})
+=\frac{\tfrac12\ln N+O(1)}{\ln(1/\lambda_\infty)} .
+\]
+
+\begin{corollary}[the $\ell^1$ clock, and it is the row's own $n$-slope]
+\label{cor:l1clock}
+The $\ell^1$ amplitude is a function of
+\[
+\tau_1\;:=\;T-\frac{\alpha+\tfrac12}{\ln(1/\lambda_\infty)}\,\ln N
+\;=\;\tau-\frac{\ln N}{2\ln(1/\lambda_\infty)},
+\qquad \tau=T-\log_mN,
+\]
+using $1/\ln m=\alpha/\ln(1/\lambda_\infty)$. \textbf{The coefficient of $\ln N$
+is exactly \eqref{eq:mixedrow}'s own $n$-slope}, so $\tau_1$ is ``depth minus
+the depth the $n$-scaling law predicts''.
+\end{corollary}
+
+\begin{corollary}[the row's explicit $n$-dependence is $n^{\alpha+1/2}$ and
+nothing more]\label{cor:ncollapse}
+Since $N^{\alpha+1/2}\lambda_\infty^{T}=\lambda_\infty^{\tau_1}$ identically,
+\[
+\varepsilon
+=\frac{a\,(\tau_1-b')}{\sqrt{2\pi}}\,c_0\,\lambda_\infty^{\tau_1}
+\qquad\Longrightarrow\qquad
+\boxed{\;T_\varepsilon(n)-\frac{\alpha+\tfrac12}{\ln(1/\lambda_\infty)}\ln n
+\ \text{ is a function of }\varepsilon\ \textbf{alone}.\;}
+\]
+So \eqref{eq:mixedrow}'s $n$-scaling is \emph{restored} as exact in the limit,
+even though \S\ref{sec:koenigsresonance} is right that the prefactor is not a
+constant: what is not constant is the $\varepsilon$-dependence, not the
+$n$-dependence. The residual ``$\pm0.2$ layers across $n=256\to8192$, unmodelled''
+recorded in \S\ref{sec:koenigsresonance} \textbf{was this term}, and it is
+$0.5457\ln(32)=1.9$ layers of clock over that range.
+\end{corollary}
+
+\paragraph{The ``leftover factor $2.1$ / $1.75$'' framing is retired.}
+\S\ref{sec:koenigsresonance} recorded the gap between the derived amplitude and
+the depth-fitted one as a \emph{multiplicative} $\ell^1$-law rung, $2.1$ at
+$q=2$ and $1.75$ at $q=3$. By \eqref{eq:rungratio} \textbf{there is no such
+multiplier}: the rung is $\big[(\tau_1-b')\big/(\tau-b_0)\big]$, which
+\begin{itemize}
+  \item $\to1$ as $T\to\infty$ at fixed $n$ (measured below: it runs from
+        $0.46$ to $0.93$ inside one working window);
+  \item \emph{decreases} with $n$ at fixed $\tau$, by $\ln N/(2\ln(1/\lambda_
+        \infty))$ layers of clock;
+  \item has no value of its own --- $2.1$ and $1.75$ are that function read at
+        one point of the window they were fitted in, \textbf{exactly as
+        $\kappa=20.0876$ was}. The same error, one level down, and it is now
+        withdrawn in the same words.
+\end{itemize}
+This also resolves the two $b$'s of \S\ref{sec:koenigsresonance}: they differ by
+$a\ln N/(2\ln(1/\lambda_\infty))$ evaluated in the middle of the fitting window,
+which is $2.14$ against the measured $-2.255-(-0.425)=-1.83$ in $b$-units. They
+were never two estimates of one constant; \textbf{they are the same constant in
+two different clocks}.
+
+\paragraph{Numbers, \texttt{perfect\_matching}, and which is measured and which
+is predicted.} \textbf{[VERIFIED here; constants family-specific and belong in
+\texttt{families/perfect\_matching/}]} The chain used is an exact $2n$-state
+lumping of the mixed extremal row to $(h,\mathbf 1\{0\in A\})$, $h$ the Pauli
+support size, licensed by the $S_n$-invariance of the layer ensemble
+(\texttt{convergence\_reductions.tex} \S2.10) and \textbf{gated against the full
+$2^n$ route of \texttt{shared/kernels.py}} at $n=4,6,8$ and $q=2,3$: lumped
+distribution, TVD and $\mathbb E[h]$ all agree to $\le4.3\times10^{-14}$.
+It is run in the deviation gauge, cross-checked against the raw gauge, and every
+figure below is inside the depth at which the two agree to $10^{-4}$.
+\emph{Nothing in the prediction was fitted to this chain}: $\alpha$, $a$,
+$C_\kappa$ and the clock coefficient are closed forms of $q$ computed from
+$F$ alone.
+\begin{center}
+\begin{tabular}{lccl}
+\toprule
+quantity & $q=2$ & $q=3$ & status \\
+\midrule
+$\tfrac{d}{d\ln N}\big[T_0(L_{\ell^1})-T_0(L_{\rm mean})\big]
+ =\tfrac{1}{2\ln(1/\lambda_\infty)}$
+ & $0.545678$ & $0.310667$ & \textbf{predicted} \\
+\quad measured, $n=4096\dots16384$ & $0.543$ & $0.302$ & measured \\
+slope $a$ on the $\ell^1$ readout & $0.663855$ & $0.930531$ & \textbf{predicted}\\
+\quad measured at $n=16384$ & $0.6614$ & $0.9275$ & measured \\
+slope $a$ on the mean readout, $n=16384$ & $0.6681$ & $0.9364$ & measured \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent and the sharp test, Cor.~\ref{cor:ncollapse}, with
+$S=(\alpha+\tfrac12)/\ln(1/\lambda_\infty)$: the drift of
+$T_\varepsilon(n)-S\ln n$ over $n=2048\to16384$, in layers, against the same
+quantity in \S\ref{sec:koenigsresonance}'s clock $\tau$:
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$\varepsilon$ & $10^{-1}$ & $10^{-2}$ & $10^{-3}$ & $10^{-4}$ & $10^{-5}$ & $10^{-6}$\\
+\midrule
+$q=2$, clock $\tau_1$ (this section) & $+0.012$ & $-0.000$ & $-0.009$ & $-0.015$ & $-0.019$ & $-0.022$\\
+$q=2$, clock $\tau$ (\S\ref{sec:koenigsresonance}) & $+1.147$ & $+1.135$ & $+1.126$ & $+1.120$ & $+1.115$ & $+1.112$\\
+$q=3$, clock $\tau_1$ & $+0.016$ & $-0.001$ & $-0.007$ & $-0.009$ & $-0.013$ & $-0.014$\\
+$q=3$, clock $\tau$ & $+0.662$ & $+0.645$ & $+0.639$ & $+0.637$ & $+0.634$ & $+0.632$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent \textbf{$q=2$ and $q=3$ predict clock coefficients differing by
+$1.76\times$ and both are matched}, which is the check that separates this from
+the several structures that coincide at $q=2$.
+
+\paragraph{What is still fitted, and the count is unchanged.} One constant:
+$\beta_G$ of \eqref{eq:satlog}, equivalently the origin $b'$ in the $\tau_1$
+clock. It needs the full law of $W$ (not only its tail) \emph{and} the readout
+profile $G$, and neither is done here. \textbf{What changed is that the
+$n$-dependence of the origin is now derived rather than absorbed}, which is
+what removes the drift; the parameter count is the same as
+\S\ref{sec:koenigsresonance}'s.
+
+\begin{remark}[why the cutoff heuristic could not have found this]
+\label{rem:heuristicblind}
+Prop.~\ref{prop:resonance}'s cutoff is stated on the \emph{chain} (``$W$ has
+relaxed by depth $T$'') and is therefore a single statement for all readouts.
+Lem.~\ref{lem:readoutscale} says the cutoff is a property of the
+\emph{readout}, and the two readouts we compute differ in it by $\sqrt N$. A
+heuristic that gets the slope right and is structurally unable to see the
+origin will look like it works, because the slope is what any log--linear plot
+displays. \textbf{The right conclusion was available from the wrong argument},
+which is this project's standing failure mode; what separated them here was
+asking the derivation for a number it had not been used to produce.
 \end{remark}
 
 \subsection{Which rows' remainders vanish, and which are floors}

@@ -1876,13 +1876,42 @@ fails, \eqref{eq:lumpunder} \emph{is} a direction, downward.
 it has no assumption label in \S3 because it is not a shared assumption.} It is
 a hypothesis to be discharged per family, in that family's document. The
 exchangeable case ($G=S_n$, giving weight classes and an $(i,j)$ lattice) holds
-for the perfect-matching family; \textbf{every fixed graph in our taxonomy has
-neither condition}, its row functionals are not class functions of $|\vec b|$,
-and it needs $G=\operatorname{Aut}(\Gamma)$ orbit machinery instead. Note the
-standing upstream warning that the relevant group is
+for the perfect-matching family; a fixed graph does \emph{not} have it, its row
+functionals are not class functions of $|\vec b|$, and it needs
+$G=\operatorname{Aut}(\Gamma)$ orbit machinery instead. Note the standing
+upstream warning that the relevant group is
 $\operatorname{Stab}(\text{label})$, not $\operatorname{Aut}(\Gamma)$.
 \textbf{The reach figures in the \S2 cost table for the lumped route are
 therefore not available to most of our families.}
+
+\begin{remark}[a false negative that was here, and the scope it should have
+had]\label{rem:lumpscope}
+This paragraph read \textbf{``every fixed graph in our taxonomy has neither
+condition''}. \textbf{That is false and is withdrawn.} It generalised from the
+\emph{Hamming-weight} partition --- which does fail on a fixed graph, measured
+residual $0.33$--$0.51$ --- to \emph{every} partition. \texttt{graphs/path}'s
+\textbf{reflection} partition is an exact strong lumping, measured
+$\le1.1\times10^{-16}$ with $\pi$'s relative spread on orbits exactly $0$ at
+$n=4,6,8$ in both sectors, and it is worth a factor of $2$.
+
+\textbf{Ground for the corrected statement}, per \texttt{theory/README.md}'s
+rule that a claim that some inference is unavailable cites its ground exactly as
+a reduction cites its assumption: what fails on a fixed graph is the
+\emph{exchangeable} hypothesis $G=S_n$, and that failure is a statement about
+one group, not about the existence of a lumping. The correct reading, and the
+only one supported: \textbf{the partitions that buy \emph{reach} (a polynomial
+state count) need a large group and are unavailable on a fixed graph; a
+small-index symmetry lumping may still exist, is worth a constant factor, and
+must be looked for per family.} A negative result is only as general as the
+search that produced it, and the search behind the withdrawn sentence had
+examined one partition.
+
+\textbf{Where this propagated:} \texttt{\_agents/theorist/log.md} line
+$\sim$153 (corrected in place); nothing in \texttt{families/} or
+\texttt{shared/} cites it. The risk it carried was not a wrong number --- it
+was a \emph{stopped search}: a wrong negative in a memory file is inherited by
+every later reader and fails no check.
+\end{remark}
 
 \emph{(e)} $O(n^2)$ states for the exchangeable case, reaching $n\approx36$--$40$
 in seconds. For a graph with a weak automorphism group there is no saving, which

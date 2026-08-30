@@ -2094,3 +2094,64 @@ progress.** The established fix is the one already applied to its neighbour: a
 **synthetic** coordinate that cannot rot, rather than a real cell held back from
 ACTIVE to keep a test alive. Routed to the auditor; correctly reported and not
 self-fixed by the family agent, whose cell it is not.
+
+## CORRECTION TO MY OWN FILING: the registry test is NOT fixture rot
+I logged `test_declared_but_unimplemented_raises_its_own_error` as "fixture-rot
+instance four" and routed it as such. **Wrong, and the distinction matters.** The
+test derives its fixture as *every inactive cell* and asserts that list is
+non-empty **on purpose**, so that the terminal case fails **loudly rather than
+passing vacuously**. It had already been rewritten once, after going red when
+`perfect_matching` was activated, and the author chose loud-on-empty **deliberately
+at that point.** It has now done exactly what it was built to do.
+
+The other three were fixtures that happened to name a moving target. This one is a
+**designed tripwire that fired on schedule.** Filing a working alarm as rot is how
+a project learns to silence its alarms.
+
+**Decision (mine): the tripwire has served its purpose — all seven declared cells
+are now implemented, which is a milestone worth recording rather than a state to
+be papered over.** Convert the test to a **synthetic** declared-but-unimplemented
+coordinate so it keeps testing the error path permanently, and record the
+seven-of-seven milestone in the commit that does it. **Do not hold a real family
+out of ACTIVE to keep a test green** — that would let the suite dictate the
+project's state.
+
+## THE STAR'S q DEPENDENCE — and it overturns the guess I relayed
+Both constants were fitted at q=2, **where every 3 is `(q+1)/(q-1)` and `q^2-1` at
+once.** Now separated at four values of q.
+
+**The gap, and upstream records "no closed form for lambda_1" for this family:**
+
+    1 - lambda_1 = (1 - q^-2)/n + O(n^-2)
+
+`n(1-lambda_1)` Richardson-extrapolated against `(q^2-1)/q^2`: **0.750003 /
+0.888888 / 0.937497 / 0.959997** at q=2,3,4,5 against 0.75 / 0.888889 / 0.9375 /
+0.96 — **five significant figures at four q with nothing fitted.** Only just short
+of `[D]`. The `O(n^-2)` term reads as a shift `(1-q^-2)/(n-d)` with d = 0.58, 0.86,
+0.93, 0.96 rising to 1; **no form fitted for d** — the open item.
+
+**The depth gap:** `T_2design - T_anticoncentration -> 2 n ln((q+1)/(q-1)) =
+2n ln(1/s)`, relative 2.4e-4 / 8.5e-5 / 5.2e-5 at q=2,3,4. **At q=3,4 the leader
+label is ASSUMED, not measured** — measured only at q=2, and every JSON row says
+which.
+
+**MY RELAYED GUESS WAS WRONG.** I forwarded `((q+1)/(q-1))^(3/2)` as the natural
+continuation of the amplitude ratio. It is not: `(q^2-1)^(3/2)` would give 22.6 at
+q=3 against a measured 3.43, and the true form is
+`((q+1)/(q-1))^(2(1-q^-2))` — 3^(3/2), 2^(16/9), (5/3)^(15/8), measured 5.196,
+3.4297, 2.6062. **The `3/2` at q=2 was itself a q=2 coincidence.**
+
+**Standing instruction from this: QUOTE THE DEPTH GAP, NOT THE AMPLITUDE RATIO.**
+The gap has the simpler form, it is the deliverable's currency, and it does not
+carry the `(1-q^-2)` that made `3^(3/2)` look like a clean exponent.
+
+**The ladder is universal in q:** `(lambda_1-lambda_2)/(1-lambda_1)` = 0.9992,
+0.9997, 0.9999, 0.9999 at n=1024, q=2..5. Rank 1 legal at every q tested for
+leaf-symmetric labels.
+
+**Explicitly not done, so nobody assumes it:** mixed-sector depth curves at large n
+(spectrum only); the amplitude claim as opposed to the curve claim for the leader
+label; the standard-representation block, which sets the rank for labels that are
+*not* leaf-symmetric; and any derivation of where `(1-q^-2)/n` comes from — the
+lumped chain is 2n states and reversible, so a closed form looks reachable and
+would retire the eigensolver here as it was on the path.

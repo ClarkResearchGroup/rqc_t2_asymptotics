@@ -4413,3 +4413,54 @@ rather than merely raised: **that is enough for the LABEL claim and NOT enough f
 the AMPLITUDE, so `kappa` remains ENTIRELY UPSTREAM.** Worth stating plainly in any
 summary of where the deliverable stands — raising a reach number is not the same as
 covering a claim.
+
+## THE e^{-Theta(n)} RATE IS MEASURED AT THREE q — and upstream's claim extends
+`split = lambda_1(even) - lambda_1(odd)`, **exact rational construction** (every row
+sum asserted `== 1` exactly, **not to a tolerance**), eigensolve at **80 digits** —
+**double precision is blind past n=32**:
+
+    n =        16        24        32        40        48
+    q=2   1.482e-2  3.410e-4  3.958e-6  3.428e-8  2.510e-10
+    q=3   6.905e-4  8.096e-7  4.721e-10 1.955e-13 6.604e-17
+    q=5   8.279e-6  3.188e-10 5.102e-15 5.176e-20 3.976e-25
+
+The `1/n` extrapolant of the local exponent converges to **`ln q` from above**:
+**1.0230 / 1.0137 / 1.0119** times `ln q` at q=2/3/5. **So upstream's "gap closing
+like `q^-N`" is confirmed and, more usefully, EXTENDED OFF q=2** — at q=2 the two
+rival candidates `ln((q+1)/(q-1))` and `ln(q^2-1)` **both read 1.0986 and collide
+with each other**; at q=3 and q=5 all three separate and **`ln q` wins each time.**
+The q=2-collision caution paying out **as a confirmation rather than a catch.**
+
+## A SLOWLY CONVERGING EXPONENT IS MORE DANGEROUS THAN A NOISY ONE
+**The warning he put in front of the good number, and it belongs in front of ours
+too.** The raw exponent `-ln(split)/n` at n=48 is **0.461 / 0.776 / 1.171 — 27-33%
+BELOW `ln q`** — and the *local* exponent is still 11-13% low. **At q=2 the raw
+0.461 sits within half a percent of `ln(1/lambda_inf)/2 = 0.458`, a number that
+genuinely appears elsewhere in this problem.**
+
+> **The unextrapolated number is not merely imprecise — it is close to a plausible
+> WRONG closed form. A slowly converging exponent invites a wrong identification
+> more than a noisy one does, BECAUSE IT LOOKS PRECISE.**
+
+Recorded in the document beside the result rather than as a footnote to it. **This
+is the same family of error as the rung read at one point of its window and
+`kappa = 20.0876` to six digits** — a number that has not finished moving, quoted at
+the precision it displays rather than the precision it has.
+
+**Not identified and explicitly NOT quoted: the prefactor.** Its exponent drifts
+**5.99 -> 4.16 across n=16..48** at q=2 and has not settled, so `C n^a q^-n` is
+**not established.** Declining to name the prefactor is the right call and worth
+noting as one.
+
+## THE GENERALISATION THAT DIAGNOSES BOTH OF TODAY'S RETRACTIONS
+From the Implementer, and better than either specific claim it came from:
+
+> **A discriminating test can exist at exactly ONE SIZE in the range — and the
+> range's TOP END is where it goes vacuous.**
+
+It explains his own wrong reason ("these numbers agree everywhere" was a statement
+about his sizes) **and** the Theorist's retracted mechanism (**checked at a size
+where everything matches**). Two agents, opposite errors, one diagnosis. **The
+instinct to test at the largest reachable n is exactly backwards when what you need
+is separation** — go to the size where the thing you are distinguishing is still
+distinguishable, and say why you chose it.

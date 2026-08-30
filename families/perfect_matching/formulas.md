@@ -557,6 +557,42 @@ chain — matches each doublet member to one parity block's subdominant at `n=16
 | same-sign **odd** `lam_1` = mixed doublet lower | 0.464725536981 | 0.266517316821 |
 | splitting at that size | 1.48e-2 | 6.9e-4 |
 
+**The closing RATE is `q^-n`, measured at three `q` (2026-08-30).** Exact
+rational arithmetic, 80-digit eigensolve, gated against our float64 chain
+wherever float64 reaches (`lamstar.py::stage_parity_split`):
+
+| `lam_1(even) − lam_1(odd)` | n=16 | 24 | 32 | 40 | 48 |
+|---|---|---|---|---|---|
+| q=2 | 1.482e-2 | 3.410e-4 | 3.958e-6 | 3.428e-8 | 2.510e-10 |
+| q=3 | 6.905e-4 | 8.096e-7 | 4.721e-10 | 1.955e-13 | 6.604e-17 |
+| q=5 | 8.279e-6 | 3.188e-10 | 5.102e-15 | 5.176e-20 | 3.976e-25 |
+
+Fit `−ln(split) = nL − a ln n − ln C` gives `L/ln q` = **1.0216, 1.0215,
+1.0232** at q=2,3,5 on the largest usable triples, decreasing toward 1.
+**[VERIFIED]**, exact, `16 <= n <= 48`.
+
+**Three `q` is what settles it.** At q=2 the rivals `ln((q+1)/(q−1))` and
+`ln(q²−1)` both read 1.0986 and collide; at q=3 and q=5 all three separate and
+`ln q` wins each time.
+
+**TRAP — do not quote the raw exponent.** `−ln(split)/n` at the largest usable
+`n` is 0.4605 / 0.7316 / 1.0283, i.e. **66.4% / 66.6% / 63.9% of `ln q` — about
+a third low and still moving.** At q=2 that 0.4605 sits **0.5% from
+`½ln(1/lam_inf) = 0.4581`** and near `½ln(q²−1) = 0.5493`, both of which occur
+elsewhere in this problem. A slowly converging exponent invites a wrong closed
+form *more* than a noisy one does, because it looks precise. Also: the approach
+direction is a property of the extrapolation scheme — plain `1/n` Richardson
+comes up from below (0.887×ln q), the three-parameter fit down from above.
+
+**Prefactor NOT identified; `a` must not be quoted.** It drifts 5.81 → 4.10 over
+n=16..48 at q=2. `C n^a q^-n` is a fitting form, not an established one.
+**`[OPEN]`: the rate is measured, not derived.**
+
+**Our float64 chain stops at a splitting of ~5e-15**, and past that it returns
+noise and then **negative** values (q=5, n=40,48: `-1.4e-17`, `-1.2e-16` for a
+quantity positive by construction). The sign flip is the tell; the stage refuses
+those points rather than reporting agreement it cannot see.
+
 **Read at `n=16` on purpose:** that is the only size where the pair is still
 split enough (1.5e-2) for the identification to discriminate. By `n>=32` the two
 members agree with each other to `4e-6` and the comparison is vacuous.

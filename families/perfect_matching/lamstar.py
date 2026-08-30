@@ -90,6 +90,32 @@ def even_block(n, q=2):
     return W[np.ix_(keep, keep)], Pi[keep]
 
 
+def parity_block(n, q, parity):
+    """ `L` restricted to one parity block of the same-sign weight chain.
+
+    `even_block` above is `parity=0` with its reference; this is the pair of
+    them, and the ODD block is what the closing-gap measurement needs.  `A7`:
+    these are two closed classes with two different stationary measures, so
+    "the" subdominant eigenvalue does not denote until the block is fixed.
+    """
+    W = LU.shell_layer_matrix(n, q)
+    pi = LU.pi_label(n, q, parity)
+    keep = pi > 0
+    return W[np.ix_(keep, keep)], pi[keep]
+
+
+def block_subdominant(n, q, parity):
+    """ `lambda_1` of one parity block, stochastic gauge. """
+    L, _ = parity_block(n, q, parity)
+    w = np.sort(np.abs(np.linalg.eigvals(L)))[::-1]
+    if abs(w[0] - 1.0) > 1e-9:
+        raise AssertionError(
+            f'the {"even" if parity == 0 else "odd"} parity block at n={n}, '
+            f'q={q} has top eigenvalue {w[0]!r}, not 1 -- it is not stochastic '
+            f'and nothing below is a Markov spectrum.')
+    return float(w[1])
+
+
 def subdominant(n, q=2, route='stochastic'):
     """ `lambda_1` of the shell chain, in the requested gauge.
 
@@ -212,7 +238,99 @@ def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2):
     write(out, 'residual')
 
 
-STAGES = {'gate': stage_gate, 'residual': stage_residual}
+#: The exact-rational splittings the Theorist measured at 80 digits
+#: (`_agents/theorist/t20/splitting.py`), by `q` then by `n = 16,24,32,40,48`.
+#: Held here as the object `stage_parity_split` GATES OUR OWN ROUTE AGAINST --
+#: not as a source of numbers.  Where float64 cannot reach them, the stage says
+#: so and refuses to use them, rather than reporting agreement it cannot see.
+EXACT_SPLITTING = {
+    2: (1.482e-2, 3.410e-4, 3.958e-6, 3.428e-8, 2.510e-10),
+    3: (6.905e-4, 8.096e-7, 4.721e-10, 1.955e-13, 6.604e-17),
+    5: (8.279e-6, 3.188e-10, 5.102e-15, 5.176e-20, 3.976e-25),
+}
+SPLIT_SIZES = (16, 24, 32, 40, 48)
+
+
+def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
+    """ The two parity blocks' subdominant eigenvalues, and how fast they close.
+
+    THE MIXED DOUBLET IS THIS DIFFERENCE (`theory.tex`, "the mixed sector's top
+    pair"): `lambda_1(mixed) = lambda_1(same, even)` and
+    `lambda_2(mixed) = lambda_1(same, odd)`, so the doublet's closing gap is a
+    same-sign quantity and this chain can measure it.
+
+    **WHAT THIS STAGE IS FOR IS THE FLOOR, NOT THE RATE.**  The rate is settled
+    in exact rational arithmetic elsewhere; float64 on this chain cannot see it
+    past a splitting of `~5e-15`, and past that it returns first noise and then
+    NEGATIVE values -- at `q=5, n=40,48` the difference of two eigenvalues that
+    are equal to all 16 digits comes back as `-1.4e-17` and `-1.2e-16`.  So what
+    this stage contributes is the RANGE over which our own route can gate an
+    exact-arithmetic claim, measured rather than assumed, and a live instance of
+    the failure mode `PATTERN.md` calls dynamic range arriving early and quietly.
+    A sign flip in a quantity that is positive by construction is the tell.
+
+    **AND IT CONFIRMS THE PARITY IDENTIFICATION AT FOUR SIZES, NOT ONE.**  The
+    identification was made at `n=16` because that is where the ASSIGNMENT
+    (which member is which block) resolves.  The SPLITTING is a different test
+    and does not go vacuous: matching `2.51e-10` at `n=48` between the mixed
+    size chain (upstream, exact) and this chain's two parity blocks is not
+    something a wrong pairing produces.
+
+    The reported exponent is a **three-parameter** fit
+    `-ln(split) = n L - a ln n - ln C`, because a plain `1/n` Richardson on
+    `-ln(split)/n` mis-models the `ln n / n` term and converges to `L` from
+    BELOW while this one converges from ABOVE.  Both are reported: they bracket,
+    and neither approach direction is a fact about the family.
+    """
+    from math import log
+    tok = cap.predict('lamstar.parity_split: both blocks, 3 q, 5 sizes', 1.0,
+                      ns=max(sizes))
+    out = []
+    for q in qs:
+        print(f'--- q={q}, ln q = {log(q):.6f}')
+        usable = []
+        for n, exact in zip(sizes, EXACT_SPLITTING[q]):
+            t0 = time.time()
+            ev = block_subdominant(n, q, 0)
+            od = block_subdominant(n, q, 1)
+            sp = ev - od
+            ok = sp > 0 and abs(sp/exact - 1.0) < agree
+            if ok:
+                usable.append((float(n), sp))
+            record(out, n=n, q=q, value=sp, sector='same',
+                   route='lambda_1(even) - lambda_1(odd), float64',
+                   tolerance=(abs(sp/exact - 1.0) if sp > 0 else None),
+                   status='[V]' if ok else '[FLOOR]',
+                   cost_seconds=round(time.time() - t0, 3))
+            print(f'  n={n:3d} even={ev:.12f} odd={od:.12f} '
+                  f'split={sp:12.4e} exact={exact:.4e} '
+                  + ('rel %.1e' % abs(sp/exact - 1.0) if sp > 0 else 'SIGN FLIP')
+                  + ('' if ok else '   <- float64 floor, not used'))
+        if len(usable) < 3:
+            print(f'  fewer than 3 usable sizes at q={q}: no exponent reported')
+            continue
+        y = [-log(s) for _, s in usable]
+        nn = [n for n, _ in usable]
+        for i in range(len(nn) - 2):
+            A = np.array([[nn[i+j], -np.log(nn[i+j]), -1.0] for j in range(3)])
+            L, a, lnC = np.linalg.solve(A, np.array(y[i:i+3]))
+            record(out, n=nn[i+2], q=q, value=L/log(q), sector='same',
+                   route=f'3-param fit L/ln q on n={nn[i]:.0f},{nn[i+1]:.0f},'
+                         f'{nn[i+2]:.0f}', tolerance=a)
+            print(f'    fit on n={nn[i]:.0f},{nn[i+1]:.0f},{nn[i+2]:.0f}: '
+                  f'L = {L:.6f} = {L/log(q):.4f} x ln q,  a = {a:.3f} '
+                  f'(NOT settled -- do not quote)')
+        raw = -log(usable[-1][1])/usable[-1][0]
+        record(out, n=usable[-1][0], q=q, value=raw/log(q), sector='same',
+               route='RAW -ln(split)/n as a fraction of ln q')
+        print(f'    raw -ln(split)/n at n={usable[-1][0]:.0f} is {raw:.4f} = '
+              f'{raw/log(q)*100:.1f}% of ln q -- quoting it is a third low')
+    cap.check(tok)
+    write(out, 'parity_split')
+
+
+STAGES = {'gate': stage_gate, 'residual': stage_residual,
+          'parity_split': stage_parity_split}
 
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:

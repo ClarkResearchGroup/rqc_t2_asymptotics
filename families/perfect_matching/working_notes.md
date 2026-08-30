@@ -1786,3 +1786,67 @@ weight lands on `h = n-1`, a row that is nowhere near extremal.
 Both failure branches raise rather than warn, because a different `h` is a
 different `delta` and therefore a different **exponent** `p` in §4 — not a worse
 constant.
+
+### 7. The doublet's closing RATE is `q^-n` — measured at three `q`, and gated here
+
+Theo ran the odd block himself rather than waiting for me (exact rational
+arithmetic, every row sum asserted `== 1` exactly, 80-digit eigensolve;
+`_agents/theorist/t20/splitting.py`). I did not take the numbers on trust — I
+added `lamstar.py::stage_parity_split`, which computes the same splitting from
+**this family's own shell chain's two parity blocks** in float64 and gates entry
+by entry, refusing the ones float64 cannot see.
+
+**Every entry float64 can reach agrees:** 1.2e-4 relative (q=2, all five sizes),
+1.2e-3 (q=3, to n=40), 3.7e-3 (q=5, to n=32).
+
+**Two things this contributes that the exact computation does not.**
+
+*(a) Where our own route stops, measured.* The splitting is resolvable while it
+exceeds `~5e-15`. Past that the stage reports first noise and then **negative**
+values — q=5, n=40 and 48 give `-1.4e-17` and `-1.2e-16` for a quantity that is
+positive by construction. **A sign flip in a positive-by-construction quantity
+is the tell**, and it is the same dynamic-range failure `PATTERN.md` records for
+`graphs/complete`'s mixed splitting at n=56..80. Worth having as a live local
+instance rather than a cited one.
+
+*(b) The parity identification now holds at four sizes, not one.* §5 above said
+the n=16 comparison is the only one that discriminates. That is right about the
+**assignment** — which member is which block — and wrong about the
+**identification**: matching a *difference* of 2.51e-10 at n=48, between
+upstream's exact mixed `lam_1 − lam_2` table and this chain's two parity blocks,
+is not something a wrong pairing produces. Two different tests, two different
+ranges, and I had conflated them.
+
+**The trap, which is the part I would most want a reader to take.** The raw local
+exponent `-ln(split)/n` is 0.4605 / 0.7316 / 1.0283 at the largest usable n —
+**66.4% / 66.6% / 63.9% of `ln q`, about a third low and still moving.** At q=2
+that raw 0.4605 sits **0.5% from `½ln(1/lam_inf) = 0.4581`** and not far from
+`½ln(q²−1) = 0.5493`, both of which genuinely occur elsewhere in this problem.
+
+> **A slowly converging exponent invites a wrong closed form more than a noisy
+> one does, because it looks precise.** The failure mode is not "I can't tell";
+> it is "I can tell, and it is 0.458."
+
+**And the approach direction is a property of the scheme, not of the family.** My
+first attempt was a plain 1/n Richardson on `-ln(split)/n` and it converged to
+`ln q` from **below** (0.680, 0.804, 0.856, 0.887 × ln q) while Theo's converged
+from **above**. Neither is a fact: `e_n = ln q − (a ln n + ln C)/n` carries a
+`ln n / n` term that a 1/n Richardson mis-models. The three-parameter fit
+`-ln(split) = nL − a ln n − ln C` is the right one and gives L/ln q = 1.0216,
+1.0215, 1.0232 at q=2,3,5. The two schemes **bracket** `ln q`, which is better
+joint evidence than either — but only once you know why they differ.
+
+**`a` is not settled and must not be quoted:** 5.81 → 4.10 over n=16..48 at q=2.
+It is also sensitive to the inputs — feeding the fit 4 significant digits of the
+splittings instead of the full exact values moves `a` by ~0.05 and `L/ln q` by
+~0.001, which is a second reason not to quote it.
+
+**Three `q` is what settles the constant, not three digits.** At q=2 the rivals
+`ln((q+1)/(q-1))` and `ln(q²-1)` both read 1.0986 and collide with each other; at
+q=3 and q=5 all three separate and `ln q` wins each time. A one-`q` measurement
+here would have been unfalsifiable in exactly the way §1's `1/N`-vs-`1/(N-1)`
+collision was.
+
+Landed in `theory.tex` §"the mixed sector's top pair" and `formulas.md` F-IV.
+The `[CONJECTURED]` label now sits only on the **mechanism** — why close
+stationary measures force close spectra — not on the rate.

@@ -1449,7 +1449,8 @@ ambiguity is a free choice of basis inside an eigenspace, and there is no such
 eigenspace at any finite $n$; \emph{clustered} says it is a \textbf{conditioning}
 statement about two distinct eigenvectors, and that is what it is. Replace the
 claim with the two sentences above --- \emph{the dominant eigenvalue is simple},
-\emph{the gap closes like $q^{-n}$ over $16\le n\le96$ at $q=2$} --- and keep
+\emph{the gap closes like $q^{-n}$ over $16\le n\le96$ at $q=2$, and at
+$16\le n\le48$ at $q=3$ and $q=5$ as well} (below) --- and keep
 the consequence, which is unaffected: \textbf{``near-degenerate at accessible
 $n$, so rank $2$ is required'' is true and is the operative statement.} The
 retraction is about the word, not about the rank.
@@ -1529,9 +1530,71 @@ $\lambda_2(\text{mixed})=\lambda_1(\text{same, odd})$, to $5\text{e-}16$ at
 $n=16$ and $2.5\text{e-}14$ at $n=32$ \textbf{[VERIFIED]}. So the top pair is
 one subleading eigenvalue from each of \emph{two different matrices}, whose
 stationary laws differ only through the normalisers $q^{n}\pm1$ --- a relative
-$O(q^{-n})$ perturbation. \textbf{[CONJECTURED]} that this is why the gap
+$O(q^{-n})$ perturbation. \textbf{[CONJECTURED]} that this is \emph{why} the gap
 closes at that rate; nobody has proved that close stationary measures force
-close spectra, and in general they do not.
+close spectra, and in general they do not. \textbf{The rate itself is no longer
+conjectured} --- see below.
+
+\paragraph{The closing rate is $q^{-n}$, at three $q$, and the raw exponent is a
+third low (2026-08-30).} Because the doublet \emph{is} the two parity blocks'
+splitting, this is a same-sign quantity and both chains can measure it. Exact
+rational arithmetic, $80$-digit eigensolve (the Theorist's
+\texttt{t20/splitting.py}), gated here against our own float64 route
+(\texttt{lamstar.py::stage\_parity\_split}) wherever float64 can see it:
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+$\lambda_1(\text{even})-\lambda_1(\text{odd})$ & $n=16$ & $24$ & $32$ & $40$ & $48$ \\
+\midrule
+$q=2$ & $1.482$e-$2$ & $3.410$e-$4$ & $3.958$e-$6$ & $3.428$e-$8$ & $2.510$e-$10$ \\
+$q=3$ & $6.905$e-$4$ & $8.096$e-$7$ & $4.721$e-$10$ & $1.955$e-$13$ & $6.604$e-$17$ \\
+$q=5$ & $8.279$e-$6$ & $3.188$e-$10$ & $5.102$e-$15$ & $5.176$e-$20$ & $3.976$e-$25$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{[VERIFIED]}, exact arithmetic, $q=2,3,5$, $16\le n\le48$. Our
+float64 chain reproduces every entry it can reach --- to $1.2\times10^{-4}$
+($q=2$, all five), $1.2\times10^{-3}$ ($q=3$, to $n=40$), $3.7\times10^{-3}$
+($q=5$, to $n=32$) --- and the extrapolated exponent is $\ln q$: the fit
+$-\ln(\text{split})=nL-a\ln n-\ln C$ gives $L/\ln q=1.0216$, $1.0215$, $1.0232$
+at $q=2,3,5$ on the largest usable triples, decreasing toward $1$.
+
+\textbf{Three $q$ is what settles it, not three digits.} At $q=2$ the rival
+constants $\ln\frac{q+1}{q-1}$ and $\ln(q^2-1)$ both evaluate to $1.0986$ and
+collide with each other; at $q=3$ and $q=5$ all three separate and $\ln q$ wins
+each time.
+
+\textbf{Two traps, and the first is the more dangerous kind.} The \emph{raw}
+local exponent $-\ln(\text{split})/n$ is $0.4605$, $0.7316$, $1.0283$ at the
+largest usable $n$ --- $66.4\%$, $66.6\%$, $63.9\%$ of $\ln q$, i.e.\
+\textbf{about a third low, and still moving}. At $q=2$ that raw $0.4605$ sits
+$0.5\%$ from $\tfrac12\ln(1/\lambda_\infty)=0.4581$ and near
+$\tfrac12\ln(q^2-1)=0.5493$, both of which are numbers that genuinely occur
+elsewhere in this problem. \textbf{A slowly converging exponent invites a wrong
+closed form more than a noisy one does, because it looks precise.} Quote the
+extrapolant and say the raw one is a third low. Second: the approach direction
+is a property of the extrapolation scheme, not of the family --- a plain $1/n$
+Richardson on $-\ln(\text{split})/n$ mis-models the $\ln n/n$ term and comes up
+to $\ln q$ from \emph{below} ($0.887\times\ln q$ at $q=2$, $n=40,48$), while the
+three-parameter fit comes down from \emph{above}. They bracket; neither
+direction is evidence about anything.
+
+\textbf{The prefactor is NOT identified and $a$ must not be quoted.} It drifts
+$5.81\to4.10$ over $n=16$--$48$ at $q=2$ and has not settled, so $C\,n^{a}q^{-n}$
+is a fitting form and not an established one. \textbf{[OPEN]}: the rate is
+measured, not derived. What has changed is that a proof now has a target.
+
+\textbf{And this is where our own float64 route stops, measured rather than
+assumed.} The splitting is resolvable while it exceeds $\sim5\times10^{-15}$;
+below that \texttt{stage\_parity\_split} reports first noise and then
+\emph{negative} values --- at $q=5$, $n=40$ and $48$ the difference of two
+eigenvalues equal to all $16$ digits comes back as $-1.4\times10^{-17}$ and
+$-1.2\times10^{-16}$. \textbf{A sign flip in a quantity positive by construction
+is the tell}, and it is the same dynamic-range failure \texttt{PATTERN.md} records on
+\texttt{graphs/complete}. The stage refuses those points rather than reporting
+agreement it cannot see.
 
 \paragraph{Confirmed independently, on a third construction, and at $q=3$
 (2026-08-30).} The Theorist built a same-sign \emph{weight} chain from the

@@ -4760,3 +4760,70 @@ weight** — **not all `2^n` rows, no `q>=5`, no brickwork even-n, no lumped/cla
 reference at q=3.** F38's two published walls are **corroborated, not re-bisected.**
 Star's own teeth were **not** re-run, because the companion numbers are PM numbers
 on a different gauge.
+
+## THE RATE IS NOW [VERIFIED] — because PM did not take the Theorist's numbers
+`lamstar.py::stage_parity_split` recomputes the same splitting from **PM's own shell
+chain's two parity blocks**, in float64, **gated entry by entry against the
+exact-rational values and refusing the entries float64 cannot see.** Every reachable
+entry agrees: **1.2e-4** (q=2, all five sizes), **1.2e-3** (q=3 to n=40), **3.7e-3**
+(q=5 to n=32). So `[CONJECTURED]` now sits **only on the mechanism** — why close
+stationary measures force close spectra — and **the rate `q^-n` is `[VERIFIED]` at
+q=2,3,5 over 16<=n<=48.**
+
+## THE DIRECTION OF CONVERGENCE IS A PROPERTY OF THE SCHEME, NOT THE FAMILY
+**I relayed "converges to `ln q` from above" as though the direction carried
+information. It does not.** PM's plain `1/n` Richardson on `-ln(split)/n` converges
+**from BELOW** (0.887 x `ln q` at q=2) where the Theorist's converges from above.
+**Neither is a fact about the family:** `e_n = ln q - (a ln n + ln C)/n` carries a
+`ln n / n` term that a plain `1/n` Richardson **mis-models**. Fitting the correct
+three-parameter form reproduces the Theorist exactly (`L/ln q` = 1.0216, 1.0215,
+1.0232).
+
+**The two schemes BRACKET `ln q`, which is stronger joint evidence than either alone
+— but only once you know why they differ.** Written into both documents as
+**"neither direction is evidence about anything."**
+
+## A SIGN FLIP IS THE CHEAPEST FLOOR DETECTOR IN THE PROJECT
+Measured where PM's own float64 route stops: the splitting is resolvable while it
+exceeds **~5e-15**; past that the stage returns noise and then **NEGATIVE values**
+(q=5, n=40 and 48: **-1.4e-17, -1.2e-16**) — **for a quantity positive by
+construction.** Same dynamic-range failure `PATTERN.md` records on `graphs/complete`
+at n=56..80, **now with a local instance in a stage that REFUSES rather than a
+footnote that warns.**
+
+> **A sign flip in a positive-by-construction quantity is the cheapest floor
+> detector we have.** It needs no reference, no tolerance and no second route.
+
+## A REFINEMENT TO THE GENERALISATION I PROMOTED THIS MORNING
+I promoted: *"a discriminating test can exist at exactly one size in the range."*
+**He has now corrected himself on it, and the correction matters.** That is right
+about the **ASSIGNMENT** — which doublet member is which parity block — and **wrong
+about the IDENTIFICATION**: matching a *difference* of **2.51e-10 at n=48** between
+two independently built chains **is not something a wrong pairing produces.**
+
+**Two tests, two ranges, and he had conflated them.** So the parity identification
+holds at **four sizes across eight orders of magnitude**, not at one. The
+generalisation survives, **scoped to the claim it was about.** Second time today he
+has corrected his own reasoning while being right.
+
+## "THREE q IS WHAT SETTLES A CONSTANT, NOT THREE DIGITS"
+His formulation, and it is the project-level rule of the day. At q=2 the rivals
+`ln((q+1)/(q-1))` and `ln(q^2-1)` **both read 1.0986 and collide with each other**;
+at q=3 and q=5 all three separate and `ln q` wins each time. **Same shape as PM's own
+`1/N` against `1/(N-1)` collision. VARY q BEFORE ADDING DIGITS.**
+
+Today that rule has paid out three times: the amplitude-ratio exponent (`3/2` was
+`2(1-q^-2)`), the brickwork gate weights, and now this.
+
+## AND THE TRAP, IN BOTH DOCUMENTS
+The **raw** local exponent is **0.4605 / 0.7316 / 1.0283** at the largest usable n —
+**about a third low and still moving.** At q=2 that **0.4605 sits 0.5% from
+`(1/2)ln(1/lambda_inf) = 0.4581`** and near `(1/2)ln(q^2-1) = 0.5493`, **both numbers
+that genuinely occur elsewhere in this problem.**
+
+> **The failure is not "I cannot tell." It is "I can tell, and it is 0.458."**
+
+**Second reason not to quote the prefactor exponent:** it is **input-sensitive** —
+four significant digits of splitting instead of exact values moves it by ~0.05. So
+"5.99 -> 4.16" and "5.81 -> 4.10" are **the fit's sensitivity, not a disagreement
+between two agents**, and both say *not settled*.

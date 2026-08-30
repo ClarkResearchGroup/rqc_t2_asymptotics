@@ -6124,3 +6124,83 @@ value in a brief as though it were the constant.
 the amplitude"* though a step that can supply the slope now precedes it. **Headings
 are how family files cite**, so the body's first paragraph carries the correction
 instead. Correct call, and the same reasoning as declining the renumber.
+
+## 2.5b ON `graphs/star` — DONE — Iggy Implementer
+**The form, and it is derived rather than fitted.** With `y = |a|/n`,
+`ybar = (q-1)/(2q)`, `S(y) = y p + (1-y) r`, `c_b` the hub bit:
+
+```
+u_1(a) = sqrt(n) [ G(y) + c_b H(y)/(n-1) ] (1 + O(1/n))
+G(y)   = (y-ybar)/sqrt(ybar(1-ybar))  x  [1 + 2q(y-ybar)/(q^2-1)]^{-1/q^2}
+H(y)   = -2 S(y) G'(y)/(1/2 + S(y))
+```
+
+**A degree-1 Krawtchouk mode times a tilt**, plus the hub's back-reaction. One
+approximation (`G` smooth on scale `1/n`), **no free constant**: the
+normalisation is fixed by `int G^2 dpi = 1`, the exponent by smoothness at the
+node. Verified `q = 2,3,4,5`, `n = 16..448`, both parity blocks, **pointwise**.
+
+**The three constraints, in the order sent.** (1) Componentwise eigenvalue
+equation: relative rate deviation `5.2e-2` at `n=256`, `~13/n`, flat in `n`.
+(2) `u_1(0,n-1)/u_1(0,0) -> -s^{-(1-q^-2)} = -3^{3/4}`: `3.8e-3` at `n=448`,
+`q=2`; `1.3e-3`, `6.8e-4` at `q=3,4`. (3) Pointwise residual at the two labels:
+`1.5e-3` and `3.2e-4` at `n=448`, `q=2`, both `~1/n`, and `6.9e-3` as a max over
+**all** components. No `L2` distance is used anywhere.
+
+**What falls out, nothing fitted:**
+```
+c_anti(q)   = s ((q+1)/q)^{2/q^2}      -> 1/sqrt6 at q=2
+c_leader(q) = (1/s) ((q-1)/q)^{2/q^2}  -> 3/sqrt2 at q=2
+ratio       = s^{-2(1-q^-2)}
+n(1-lam_j) -> j(1-q^-2),   u_j -> He_j(sqrt(n) G)/sqrt(j!)
+A(0,n-1) - A(1,n-1) -> (4/q)((q-1)/q)^{2/q^2} = sqrt2 at q=2   [the LEADER]
+```
+**So the star's two red constants are retired**, and `theory.tex` §3.1 and §3.2
+move from `[F]` to `[D]`: the gap constant `1-q^-2` and the ladder come out of
+the same ODE, quantised by smoothness at the node. `G` is the Koenigs linearizer
+— every top mode is a polynomial in the same coordinate.
+
+**The leader label is now derived, not measured**, and the sign is carried by the
+hub term: the hub-free profile predicts `-4.94` for that margin, i.e. it picks
+the all-ones label. Measured `1.4122 / 1.2209 / 0.9675` at `n=448`, `q=2,3,4`
+against `sqrt2 / 1.2184 / 0.9647`.
+
+### THE ONE THING I WOULD PUT IN 2.5b, and it is about constraint 1
+**A form can fail the componentwise eigenvalue test by an `O(1)` factor and still
+be the correct pointwise amplitude form.** The star's hub is a *fast* coordinate
+— every gate touches it — so its back-reaction is `O(1/n)` in the eigenvector and
+`O(1)` in the *equation*, the rate itself being `O(1/n)`. Measured: the hub-free
+profile is off by a factor `4.9-7.3`, **flat in `n`**, at every `q`, while its
+amplitudes are right to `1/n`. Constraint 1 as sent would have rejected a correct
+amplitude form. Suggested sentence: *"if the componentwise rate is off by a
+constant factor that does not move with `n`, look for a fast coordinate before
+you doubt the profile."* Any family with a hub, a boundary, or a site of degree
+`Theta(n)` has the same structure.
+
+### THE EVEN-ODD EFFECT — ours and the paper's are NOT the same thing
+Upstream (`_agents/archivist/graph-families-upstream-2026-08-30.md`) records
+three claims in one sentence. They separate:
+- `lam_1(even) > lam_1(odd)` — **confirmed**, `n = 4..48`.
+- *"gap closing like `1/n^2`"* — **refuted** (already), and now with a closed
+  form for the replacement: a parity block is the product measure `pi`
+  **conditioned on the parity of `|a|`**, and that costs `(1-2 ybar)^n = q^-n`.
+  Measured ratio per two units of `n` at `n=24`: `0.2590 / 0.1129 / 0.0639`
+  against `q^-2 = 0.25 / 0.1111 / 0.0625`, `q = 2,3,4`. `theory.tex`'s "ratio
+  ~0.53" is `q^-1` at `q=2`; the `q`-dependence is the new content.
+- *"leader = heaviest even-parity label, set by `n`'s parity"* — **this is a
+  description of the small-`n` regime, not a distinct effect.** The true margin
+  is a positive constant (`sqrt2` at `q=2`) against amplitudes of size `0.4n`,
+  so at `n = 6..11` it is a large relative perturbation and the ordering flips;
+  by `n = 12` it does not. **Do not merge our parity observation with the
+  paper's rule, and do not carry the `q^-n` block splitting as if it were
+  either** — that is a third object again and it is not what sets the leader.
+
+**Files:** `families/graphs/star/eigenvector.py` (13.2 s),
+`results/eigenvector.json`, `theory.tex` §4 (the ingredients as boxed forms),
+`working_notes.md`. **One figure**, `figures/star_tilt.png` + `star_tilt.py`:
+the tilt equals `1` exactly where `pi` lives, which is why the `L2` overlap with
+the plain Krawtchouk mode is `1 - 1.2e-3` while the pointwise value at the
+anticoncentration label is `23%` off. That is a shape, not a number, and it is
+the whole argument for the step being pointwise.
+
+Suite `217 passed / 4 skipped`, unchanged.

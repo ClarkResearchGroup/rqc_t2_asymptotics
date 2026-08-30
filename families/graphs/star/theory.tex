@@ -106,7 +106,9 @@ used.
 \begin{equation}
   \boxed{\;1-\lambda_1 \;=\; \frac{1-q^{-2}}{n} \;+\; O(n^{-2})\;}
 \end{equation}
-\textbf{[F]}, trivial isotypic block, $q=2,3,4,5$, $n=16..1024$.  Richardson
+\textbf{[F]} when measured; \textbf{[D]} as of \S\ref{sec:ingredients}.4, which
+derives $1-q^{-2}$ from the eigenvector.  Trivial isotypic block, $q=2,3,4,5$,
+$n=16..1024$.  Richardson
 extrapolation of $n(1-\lambda_1)$ in $1/n$ from $n=256,1024$ gives
 $0.750003$, $0.888888$, $0.937496$, $0.960000$ against
 $(q^2-1)/q^2 = 3/4,\,8/9,\,15/16,\,24/25$ --- five significant figures at four
@@ -124,7 +126,9 @@ $0.9992,\,0.9997,\,0.9999,\,0.9999$ at $q=2,3,4,5$.  So
   \qquad
   \frac{\lambda_1-\lambda_2}{1-\lambda_1} \to 1 \quad\text{(does not)}.
 \end{equation}
-\textbf{[F]}, $n=32..1024$.  \emph{Rank 1 is legal here}: the second mode decays
+\textbf{[F]} when measured; \textbf{[D]} as of \S\ref{sec:ingredients}.4, where
+the ladder is $n(1-\lambda_j)\to j(1-q^{-2})$.  $n=32..1024$.
+\emph{Rank 1 is legal here}: the second mode decays
 twice as fast per relaxation time.  See Remark~\ref{rem:gout}.
 
 \subsection{The dominant label}
@@ -134,13 +138,25 @@ $\varepsilon\in[10^{-3},10^{-1}]$: full max over all $h$ for $n=12..60$; over a
 documented subset $h\in\{0,1,2,n/2,n-3,n-2,n-1\}$ for $n=68..448$.
 \textbf{Exception:} for $n=6..11$ the leader alternates between $(1,n-1)$ and
 $(0,n-1)$ --- the heaviest \emph{even-parity} label, which is upstream's rule.
-The parity alternation stops at $n=12$.  No amplitude claim is recorded.
+The parity alternation stops at $n=12$.
+
+\textbf{The amplitude claim is now recorded, and it is \emph{derived} rather
+than measured} (\S4.3): $A(0,n-1)-A(1,n-1)\to(4/q)\bigl(\frac{q-1}q\bigr)^{2/q^2}
+>0$, a positive constant in $n$, so the amplitude argmax is $(0,n-1)$ and not
+the heavier all-ones label $(1,n-1)$.  The margin is set entirely by the hub
+term $H$ of \S4.2 and the hub-free profile gets its \emph{sign} wrong.
+Measured/derived $=1.0014$ at $q=2$, $0.9980$ at $q=3$, $1.0030$ at $q=4$
+($n=448$).  \textbf{[D]+[V]} $n=32..448$, $q=2,3,4$.
 
 \subsection{Depth to reach, and the anticoncentration/2-design gap}
 \begin{equation}
   T(\varepsilon)\;\sim\;\frac{4n}{3}\Bigl[\ln A(n)+\ln\frac1\varepsilon\Bigr],
-  \qquad A(n)\sim c\,n,
+  \qquad A(n)\sim c\,n,\quad
+  c=s\Bigl(\tfrac{q+1}q\Bigr)^{2/q^2}\ \text{(anticonc.)},\ \
+  \tfrac1s\Bigl(\tfrac{q-1}q\Bigr)^{2/q^2}\ \text{(rel.\ weak)},
 \end{equation}
+with $c=0.4082483$ and $2.1213203$ at $q=2$ --- both \textbf{derived} in
+\S\ref{sec:ingredients}, not fitted.
 so depth-to-reach grows like $n\ln n$, not like $\ln n$.  The two readouts
 differ only in their amplitude, so their depth curves are parallel and separated
 by a gap independent of $\varepsilon$:
@@ -230,6 +246,211 @@ wall for families with small automorphism groups.  \texttt{graphs/complete} and
 nobody has checked.
 \end{remark}
 
+\section{The ingredients, as explicit forms}
+\label{sec:ingredients}
+
+\S3 gives composite results.  This section gives the family-specific objects
+they are built out of, so that a reader can check them or reuse the route
+without reading the code.  \emph{Shared} ingredients are pointed at, not
+restated: the same-sign stationary measure and the two gate weights
+$(p,r)=\texttt{shared/kernels.gate\_weights}(q)$ are fixed by the sector and $q$
+and live in \texttt{theory/}; nothing below re-derives them.  Everything here is
+same-sign sector, and everything is measured by
+\texttt{families/graphs/star/eigenvector.py} into
+\texttt{results/eigenvector.json}.
+
+\subsection{The lumped kernel: the $2n$-state chain}
+State $(c,w)$: hub bit $c$, leaf weight $w\in\{0,\dots,m\}$, $m=n-1$.  One layer
+draws a leaf uniformly, so it carries a $1$ with probability $w/m$, and the gate
+acts on the pair (hub, leaf).  All transitions:
+\begin{equation}
+\boxed{
+\begin{aligned}
+(0,w)\ &\to\ (0,w)\ \ \tfrac{m-w}m p+\tfrac{w}{2m}, &
+(0,w)\ &\to\ (1,w{+}1)\ \ \tfrac{m-w}m r, &
+(0,w)\ &\to\ (1,w{-}1)\ \ \tfrac{w}{2m},\\
+(1,w)\ &\to\ (1,w)\ \ \tfrac wm r+\tfrac{m-w}{2m}, &
+(1,w)\ &\to\ (0,w{-}1)\ \ \tfrac wm p, &
+(1,w)\ &\to\ (0,w{+}1)\ \ \tfrac{m-w}{2m}.
+\end{aligned}}
+\end{equation}
+\textbf{[V]} against the dense $2^n$ route, $2.2\times10^{-16}$, $n=6,8$.  The
+class mass of $(c,w)$ carries the multiplicity $\binom{m}{w}$ --- that binomial
+is the star's class structure and is the $m(C)$ of \texttt{PATTERN.md} \S0.6
+item 3; the per-label $\pi$ it multiplies is the shared object.  Every
+transition changes $|a|=c+w$ by $0$ or $\pm2$, which is the parity conservation
+of \S5.
+
+\textbf{The hub is a FAST coordinate and the leaf weight is a SLOW one.}  Every
+layer touches the hub; the leaf weight moves by at most one out of a range $n$.
+That separation is the whole mechanism below, and it is a fact about the star's
+degree sequence rather than about $t=2$.
+
+\subsection{The dominant eigenvector}
+Write $y=|a|/n$, $\bar y=\frac{q-1}{2q}=\frac s{1+s}$ (the mean of $y$ under
+$\pi$), and $S(y)=yp+(1-y)r$.  In \textbf{density} (per-label) coordinates with
+the eigenbasis orthonormal in $L^2(\pi)$ of the label's \emph{own parity block}
+(\textbf{A7} --- the two blocks have different $\lambda_1$ and the wrong one is a
+silent factor of exactly $2$),
+\begin{equation}
+\boxed{\;
+u_1(a)\;=\;\sqrt n\,\Bigl[\,G(y)\;+\;\frac{c_b}{n-1}\,H(y)\Bigr]\bigl(1+O(n^{-1})\bigr),
+\qquad
+H(y)=\frac{-2S(y)}{\tfrac12+S(y)}\,G'(y),}
+\end{equation}
+\begin{equation}
+\boxed{\;
+G(y)\;=\;\underbrace{\frac{y-\bar y}{\sqrt{\bar y(1-\bar y)}}}_{\text{degree-1 Krawtchouk}}
+\;\times\;\underbrace{\Bigl[1+\frac{2q(y-\bar y)}{q^2-1}\Bigr]^{-1/q^2}}_{\Psi(y),\ \text{the tilt}} \;}
+\end{equation}
+\textbf{[D]} from \S\ref{sec:derivation}, with no fitted constant;
+\textbf{[V]} pointwise, $q=2,3,4,5$, $n=16..448$, both parity blocks.
+
+\textbf{The tilt is the entire content.}  $\Psi(\bar y)=1$, so the form agrees
+with the plain linear mode exactly where $\pi$ puts its mass --- which is why the
+$L^2$ overlap with that mode tends to $1$ ($1.2\times10^{-3}$ at $n=256$) while
+the pointwise values at the two ends are off by $23\%$ at $q=2$.  Figure
+\texttt{figures/star\_tilt.png} is that statement.  This family is therefore a
+worked instance of \texttt{PATTERN.md} \S0.3's warning that an $L^2$-accurate
+eigenvector is not evidence for an amplitude, and the check below is
+\emph{pointwise} throughout.
+
+\textbf{Verified how, in the order \texttt{PATTERN.md} \S2.5b asks for.}
+\begin{enumerate}
+\item \emph{The eigenvalue equation at every component.}  The local rate
+  $[(Qu)(x)-u(x)]/u(x)$ against the exact $\lambda_1$, at every state away from
+  the node $y=\bar y$ (where a relative rate is $0/0$): relative deviation
+  $\le5.2\times10^{-2}$ at $n=256$ and $\propto1/n$, with $n\times$ deviation
+  flat at $8$--$13$ over $n=32..256$, $q=2,3,4,5$, both blocks.
+  \textbf{Dropping $H$ fails this test} --- the deviation is then a factor
+  $4.9$--$7.3$, flat in $n$ --- \emph{while remaining the correct amplitude
+  form}, because the fast coordinate's back-reaction is $O(n^{-1})$ in the
+  eigenvector and $O(1)$ in the equation.
+\item \emph{The ratio.}  $u_1(0,n{-}1)/u_1(0,0)\to-s^{-(1-q^{-2})}$, i.e.
+  $-3^{3/4}$ at $q=2$; measured $-2.2709$ against $-2.2795$ at $n=448$
+  ($3.8\times10^{-3}$), $1.3\times10^{-3}$ at $q=3$, $6.8\times10^{-4}$ at
+  $q=4$.
+\item \emph{The pointwise residual at the two labels}, $q=2$: $1.5\times10^{-3}$
+  at $(0,0)$ and $3.2\times10^{-4}$ at $(0,n{-}1)$ at $n=448$, both $\propto1/n$
+  from $n=16$.  Max over \emph{all} components, $6.9\times10^{-3}$.  At $q=3,4,5$
+  the same at $n=448$: $(1.3,3.1,5.3)\times10^{-4}$ and
+  $(2.1,2.5,2.8)\times10^{-3}$.
+\end{enumerate}
+
+\subsection{The amplitude, and the leader label}
+$A(b)=c_1(b)=u_1(b)^2$, so the form gives the amplitude at \emph{every} label:
+\begin{equation}
+\boxed{\;\frac{A(a)}n\;\longrightarrow\;G(|a|/n)^2\;}
+\end{equation}
+and in particular, with $s=\frac{q-1}{q+1}$,
+\begin{equation}
+\boxed{
+\begin{aligned}
+\frac{A_{\text{anticonc}}}n&\to s\Bigl(\frac{q+1}q\Bigr)^{2/q^2}
+ =\tfrac1{\sqrt6}=0.4082483\ (q{=}2),\
+ 0.5330085\ (q{=}3),\ 0.6169714\ (q{=}4),\\
+\frac{A_{\text{rel.weak}}}n&\to \frac1s\Bigl(\frac{q-1}q\Bigr)^{2/q^2}
+ =\tfrac3{\sqrt2}=2.1213203\ (q{=}2),\
+ 1.8276735\ (q{=}3),\ 1.6077977\ (q{=}4),
+\end{aligned}}
+\end{equation}
+whose ratio is $s^{-2(1-q^{-2})}$, reproducing \S3.4 exactly.  \textbf{[D]},
+nothing fitted; \textbf{[V]} against the measured $A/n$ of \S3.4 and
+\texttt{results/amplitude.json}: $0.409471/0.533151/0.616588$ and
+$2.111624/1.823341/1.604623$ at $n=448$, $q=2,3,4$ --- relative
+$3.0\times10^{-3}$ and $4.6\times10^{-3}$ at $q=2$, falling like $1/n$.
+
+\textbf{This retires the recognised decimal.}  $1/\sqrt6$ and $3/\sqrt2$ were
+read off the $q=2$ decimals and could not be checked, because a recognised
+decimal carries no $q$-dependence (\texttt{PATTERN.md} \S2.5b).  They were also
+not two pieces of evidence: their ratio is $3^{3/2}$ identically, and $3^{3/2}$
+is itself a $q=2$ artefact of $s^{-2(1-q^{-2})}$.  Both now come out of one
+$q$-dependent object that is checked at four $q$ and at every label.
+
+The \textbf{leader label} then follows rather than being measured
+(\S3.3): expanding the two candidates,
+\begin{equation}
+\boxed{\;A(0,n{-}1)-A(1,n{-}1)\;\longrightarrow\;\frac4q\Bigl(\frac{q-1}q\Bigr)^{2/q^2}
+\;=\;\sqrt2\ (q{=}2),\ 1.2184\ (q{=}3),\ 0.9647\ (q{=}4)\;>\;0.}
+\end{equation}
+Measured $1.4122/1.2209/0.9675$ at $n=448$.  \textbf{The hub term decides it}:
+$\frac4q(\cdot)=2G(1)G'(1)\frac q{q^2+q+1}$ where $\frac q{q^2+q+1}$ is exactly
+the excess of $H$'s coefficient over $1$, and the hub-free profile predicts
+$-4.94$ --- the \emph{wrong sign}.  So the all-ones label $(1,n{-}1)$, which is
+heavier, is not the argmax, and the reason is the fast coordinate.
+
+\subsection{The whole top of the spectrum, and \S3.1--3.2 upgraded to [D]}
+Smoothness of $G$ at the node quantises the ODE of \S\ref{sec:derivation}: the
+exponent there is $\theta N(\bar y)/D'(\bar y)$ and must be a positive integer.
+Hence
+\begin{equation}
+\boxed{\;n(1-\lambda_j)\;\longrightarrow\;j\,(1-q^{-2}),
+\qquad u_j\;\longrightarrow\;\frac{\mathrm{He}_j\bigl(\sqrt n\,G(y)\bigr)}{\sqrt{j!}}\;}
+\end{equation}
+$\mathrm{He}_j$ the probabilists' Hermite polynomial.  \textbf{[D]};
+\textbf{[V]} $j=1,2,3$, $q=2,3,4,5$, $n=128..448$: $n(1-\lambda_j)$ reads
+$0.75097,\,1.50052,\,2.24861$ at $q=2$, $n=448$, and the eigenvectors match
+$\mathrm{He}_j(\sqrt nG)$ pointwise to $1.2$--$2.2\times10^{-2}$ at $n=448$,
+$\propto1/n$.
+
+Two things \S3.1 and \S3.2 had as \textbf{[F]} are therefore now
+\textbf{[D]}: the gap constant $1-q^{-2}$, and the equally spaced ladder
+$1-\lambda_2=2(1-\lambda_1)$.  $G$ is the Koenigs/Schr\"oder linearizer of
+\texttt{PATTERN.md} \S0.5 --- every mode at the top of the spectrum is a
+polynomial in the \emph{same} coordinate $\sqrt n\,G(y)$, and $j=1$ is the one
+the amplitude reads.
+
+\subsection{Where it comes from}
+\label{sec:derivation}
+Five lines, one approximation, no free constant.  Write $u(c,k)$ with $k=|a|$,
+$y=k/n$, and put $u(0,\cdot)=F(y)$, $u(1,\cdot)=F(y)+H(y)/m$.  Insert into
+$Qu=\lambda u$ with $\lambda=1-\theta/n$ and expand to order $1/n$ ---
+\textbf{the one approximation is that $F$ is smooth on the scale $1/n$}, which is
+what the $\sqrt n$ scaling of the eigenvector makes self-consistent.  The two
+rows give two linear equations in $(H,F')$; their sum eliminates $F$ and
+determines $H$ (the adiabatic elimination of the fast hub), and substituting back
+leaves
+\begin{equation}
+  \frac{F'(y)}{F(y)}\;=\;\theta\,\frac{N(y)}{D(y)},\qquad
+  N(y)=\tfrac12+S(y),\qquad
+  D(y)=y^2p-(1-y)^2r,
+\end{equation}
+with $D$ vanishing at $y=\bar y$ --- the equilibrium point, where $F$ must
+vanish.  Partial fractions in $D=\frac{[2qy-q+1][2y+q-1]}{2(q^2+1)}$ give
+$\ln F=\ln[2qy-q+1]-q^{-2}\ln[2y+q-1]+\text{const}$, which is $G$; requiring the
+exponent at $\bar y$ to be a positive integer gives $\theta=j(1-q^{-2})$; and the
+constant is fixed by $\int G^2\,d\pi=1$, i.e. by $G'(\bar y)=1/\sqrt{\bar
+y(1-\bar y)}$, with no freedom left.
+
+\textbf{Why the exponent is $1/q^2$ and not something that reads the same at
+$q=2$.}  $1/q^2=1-\theta$, and at $q=2$ it is $1/4$ while $\theta=3/4$; the two
+readings differ by $8.5\%$--$11\%$ in $c_{\text{anti}}$ at $q=2,3,4$ and the
+wrong one is refuted at every $q$ tested (\texttt{eigenvector.py} tooth (c)).
+This is the ambiguity \S3.4 had to spend a second $q$ on, met a second time and
+settled the same way.
+
+\subsection{What the form does not do}
+\begin{itemize}
+\item \textbf{It is leading order in $1/n$, and the $1/n$ term is not derived.}
+  The residual is $\propto1/n$ everywhere it was checked, so $A(n)=cn+O(1)$ with
+  $c$ closed form and the $O(1)$ open --- \S3.4's fitted $+0.56$ and $-4.37$ are
+  that term and remain \textbf{[F]}.
+\item \textbf{The $O(n^{-2})$ shift $d(q)$ of \S3.1 is still open.}  It is the
+  same missing order.
+\item \textbf{It is the trivial $S_{n-1}$ isotypic block only.}  The standard
+  representation's $(n-2)$-fold multiplet (\S2.3) is invisible to the lumped
+  chain and is untouched here; the rank claim continues to rest on the label's
+  stabiliser.
+\item \textbf{Same-sign only.}  The mixed sector's spectrum is the union of the
+  two same-sign parity blocks (\S5), so the eigenvalues transfer; the
+  eigenvectors and the $1/\tilde\pi$-scale amplitudes behind
+  \texttt{relative\_strong} do not, and that entry stays open.
+\item \textbf{Not proved.}  The smoothness ansatz is an ansatz.  What is
+  established is that one two-parameter-free form reproduces the eigenvalue
+  equation componentwise, the eigenvalue ladder, both amplitudes, their ratio,
+  the leader margin and its sign, at $q=2,3,4,5$ over $n=16..448$.
+\end{itemize}
+
 \section{Assumptions used}
 
 \begin{itemize}
@@ -280,6 +501,7 @@ nobody has checked.
 \end{itemize}
 
 \section{Structural facts}
+\label{sec:structural}
 
 \begin{remark}[The mixed spectrum is the union of the two same-sign parity blocks]
 Exactly, $n=4..18$: at $n=9$, mixed $\lambda_1=0.91805083$ is the even block's
@@ -339,13 +561,18 @@ this repo had recorded for the star; that figure and
   gap is $2n\ln\frac{q+1}{q-1}$, measured at $q=2,3,4,5$.  What remains open is
   the $O(n^{-2})$ shift $d(q) = 0.58,\,0.86,\,0.93,\,0.96$, which rises to $1$
   and has no fitted form.
-\item Where does $3/(4n)$ come from?  The lumped chain is $2n$ states and
-  reversible; a closed form for its subdominant eigenvalue looks reachable and
-  would retire the eigensolver on this family as it was retired on the path.
-\item The \emph{amplitude} claim (as opposed to the curve claim) for the leader
-  label has not been recorded: $\arg\max_a c_1(a)$ needs the dominant
-  eigenvector of the orbit chain, which is cheap.  \texttt{PATTERN.md} \S0.5
-  wants the composed formula to rest on the amplitude claim.
+\item \textbf{Resolved 2026-08-30:} $3/(4n)$ is $g_{\mathrm{out}}(1)$ for
+  $n(1-\lambda_j)\to j(1-q^{-2})$, derived in \S\ref{sec:ingredients}.4 from the
+  dominant eigenvector.  The eigensolver is retired for the top of the trivial
+  isotypic block: $\lambda_j$, $u_j$ and both amplitudes are closed form.  What
+  remains open is the $O(n^{-1})$ correction to $u_1$, which is the same missing
+  order as the $d(q)$ of item 1.
+\item \textbf{Resolved 2026-08-30:} the amplitude claim is recorded and
+  \emph{derived} --- $\arg\max_a c_1(a)=(0,n-1)$ with margin
+  $\frac4q(\frac{q-1}q)^{2/q^2}>0$ over the heavier all-ones label
+  (\S\ref{sec:ingredients}.3).  What remains open is the amplitude argmax over
+  labels that are \emph{not} leaf-symmetric, which the lumped chain cannot see
+  (item 4).
 \item The standard-representation block --- reachable as the $h=1$ orbit chain
   minus the trivial block --- has not been characterised.  It is what sets the
   rank for labels that are \emph{not} leaf-symmetric.

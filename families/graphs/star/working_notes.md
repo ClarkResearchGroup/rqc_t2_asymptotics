@@ -1240,3 +1240,222 @@ six digits on both labels.
   form I tried, and section 3.4 of `theory.tex` already had to spend a second `q`
   to kill a base-3 ambiguity on this exact family. **A two-constant coincidence
   at one `q` is the shape of thing this family has been wrong about before.**
+
+## 2026-08-30 — Iggy Implementer (star): the dominant EIGENVECTOR, `PATTERN.md` 2.5b. It is a Krawtchouk mode times a tilt, and the amplitude falls out
+
+New file `eigenvector.py`, results in `results/eigenvector.json`, figure
+`figures/star_tilt.png`. Runs in **13.2 s**. Promoted into `theory.tex` §4.
+
+**The form.** `y = |a|/n`, `ybar = (q-1)/(2q)`, `S(y) = y p + (1-y) r` with
+`(p,r) = shared.kernels.gate_weights(q)`, `c_b` the hub bit:
+
+```
+u_1(a) = sqrt(n) [ G(y) + c_b H(y)/(n-1) ] (1 + O(1/n))
+
+G(y) = (y - ybar)/sqrt(ybar(1-ybar))  x  [1 + 2q(y-ybar)/(q^2-1)]^{-1/q^2}
+H(y) = -2 S(y) G'(y) / (1/2 + S(y))
+```
+
+Derived from the `2n` lumped chain, not fitted. **One approximation** (`G` smooth
+on scale `1/n`), **no free constant**: the normalisation is fixed by
+`int G^2 dpi = 1` and the exponent by requiring `G` smooth at the node.
+
+### How it was found, which is the part that transfers
+
+The hub is a **fast** coordinate (every gate touches it) and the leaf weight is
+**slow** (moves by `<=1` out of a range `n`). Write `u(0,k) = F(y)`,
+`u(1,k) = F + H/m`, insert into `Qu = lam u` with `lam = 1 - theta/n`, expand to
+`O(1/n)`. Two rows, two unknowns `(H, F')`. Their **sum** kills `F` and gives `H`
+— that is the adiabatic elimination — and substituting back leaves a first-order
+ODE
+
+```
+F'/F = theta N(y)/D(y),   N = 1/2 + S,   D = y^2 p - (1-y)^2 r
+```
+
+`D` factorises as `[2qy-q+1][2y+q-1]/(2(q^2+1))` and vanishes at `y = ybar`,
+which is the equilibrium point where `F` must vanish. Partial fractions give
+`ln F = ln[2qy-q+1] - (1/q^2) ln[2y+q-1]`.
+
+**The eigenvalue is not an input, it is quantised out.** For `F` to be smooth at
+`ybar` the exponent `theta N(ybar)/D'(ybar)` must be a positive integer, and
+`N(ybar) = q^2/(q^2+1)`, `D'(ybar) = (q^2-1)/(q^2+1)`, so
+`theta_j = j(q^2-1)/q^2 = j(1-q^-2)`. **That derives §3.1's gap constant and
+§3.2's ladder, both of which were `[F]`.**
+
+### The three constraints, in the order asked for
+
+**1. The eigenvalue equation at every component.** Local rate
+`[(Qu)-u]/u` against the exact `lambda_1`, every state away from the node:
+
+| | n=32 | 64 | 128 | 256 |
+|---|---|---|---|---|
+| two-component form, q=2 | 3.2e-1 | 2.0e-1 | 1.0e-1 | 5.2e-2 |
+| `n x` that | 10.3 | 12.6 | 13.1 | 13.4 |
+| **hub-free** form, q=2 | **5.57** | **5.76** | **6.53** | **7.00** |
+
+So the two-component form passes at `O(1/n)` and **the hub-free one fails by a
+factor of ~7, flat in `n`** — at `q=2,3,4,5` alike.
+
+> **This is the finding I would carry to the other six cells.** The hub term is
+> `O(1/n)` in the eigenvector and `O(1)` in the *equation*, because the rate
+> itself is `O(1/n)`. So a form that omits a fast coordinate's back-reaction
+> **fails the componentwise eigenvalue test while still being the correct
+> pointwise amplitude form** — the two tests are not testing the same thing, and
+> the coordinator's ordering (equation first) would have rejected a correct
+> amplitude form if I had stopped at the scalar profile. Run the equation test
+> at the order the eigenvalue lives at, and if it fails by an `O(1)` factor that
+> does not move with `n`, suspect a missing fast coordinate before suspecting
+> the profile.
+
+**2. The ratio.** `u_1(0,n-1)/u_1(0,0) -> -s^{-(1-q^-2)}`, i.e. `-3^{3/4}` at
+`q=2`. Measured at `n=448`: `-2.270893` vs `-2.279507` (`3.8e-3`); `1.3e-3` at
+`q=3`, `6.8e-4` at `q=4`. Note the two labels are in **different parity blocks**,
+so this is an A7 statement as much as a ratio statement.
+
+**3. Pointwise residual `|u_exact/u_form - 1|`.** Never an L2 distance.
+
+| q | label | n=16 | 32 | 64 | 128 | 256 | 448 |
+|---|---|---|---|---|---|---|---|
+| 2 | `(0,0)` | 8.1e-2 | 2.8e-2 | 1.2e-2 | 5.5e-3 | 2.7e-3 | 1.5e-3 |
+| 2 | `(0,n-1)` | 3.2e-3 | 1.5e-3 | 1.6e-3 | 9.9e-4 | 5.4e-4 | 3.2e-4 |
+| 2 | max over ALL states | 1.9e-1 | 1.1e-1 | 4.6e-2 | 2.4e-2 | 1.2e-2 | 6.9e-3 |
+| 3 | `(0,0)` / `(0,n-1)` | | | | | | 1.3e-4 / 2.1e-3 |
+| 4 | `(0,0)` / `(0,n-1)` | | | | | | 3.1e-4 / 2.5e-3 |
+| 5 | `(0,0)` / `(0,n-1)` | | | | | | 5.3e-4 / 2.8e-3 |
+
+All `1/n`, **uniformly down to the extremal label** — the asymptotic does not
+degrade at `y = 0` or `y = 1`, and it does not need to, because the chain's
+transition rates already vanish at the boundary (`w/m` and `(m-w)/m`), so there
+is no boundary layer to match.
+
+### What falls out with nothing fitted
+
+```
+A(a)/n -> G(|a|/n)^2
+c_anti(q)   = s ((q+1)/q)^{2/q^2}      = 1/sqrt6 (q=2), 0.5330085, 0.6169714
+c_leader(q) = (1/s) ((q-1)/q)^{2/q^2}  = 3/sqrt2 (q=2), 1.8276735, 1.6077977
+ratio       = s^{-2(1-q^-2)}
+```
+
+against measured `0.409471 / 0.533151 / 0.616588` and
+`2.111624 / 1.823341 / 1.604623` at `n = 448`, `q = 2,3,4` — agreeing to `1/n`.
+
+**So `1/sqrt6` was right, and it was right by luck.** The point is not that the
+decimal is confirmed; it is that it is now a *consequence* of an object with
+`q`-dependence in it, checked at four `q` and at every label rather than at one
+label at one `q`. Percy's correction lands: `3/sqrt2` was never independent
+corroboration, because `c_lead/c_anti = 3^{3/2}` identically and `3^{3/2}` is the
+`q=2` reading of `s^{-2(1-q^-2)}`. One coincidence seen twice.
+
+**And the tilt exponent is exactly where a `q=2` collision was waiting.**
+`1/q^2 = 1/4` at `q=2` and the plausible alternative `1-q^-2 = 3/4` is a
+different number there — but both are "an exponent built from `q^2`", and only
+varying `q` distinguishes the *pair* `(1/q^2, 2/q^2)` from `(theta, 2 theta)`.
+Tooth (c) in `eigenvector.py` plants the wrong one: it is off by `8.5%`, `10.9%`
+and `9.6%` in `c_anti` at `q = 2,3,4`. Recorded because this family has now hit
+the same shape three times (§3.4's base-3, the `1/sqrt6`, this).
+
+### The leader label, derived rather than measured
+
+Expanding the two candidates one step apart in `|a|`:
+
+```
+A(0,n-1) - A(1,n-1) -> (4/q) ((q-1)/q)^{2/q^2}  =  sqrt2 (q=2), 1.2184, 0.9647
+```
+
+measured `1.412203 / 1.220931 / 0.967532` at `n = 448` (`1.4e-3`, `2.0e-3`,
+`3.0e-3`). Positive, so **the argmax is `(0,n-1)` and not the heavier all-ones
+label `(1,n-1)`**, and `theory.tex` §3.3's `[V]`-by-measurement claim now has a
+mechanism. **The hub-free form gets the sign wrong** (`-4.94`): the margin is
+`2 G(1) G'(1) q/(q^2+q+1)` and `q/(q^2+q+1)` is exactly the excess of `H`'s
+coefficient over `1`. This is the sharpest test in the file — a difference of two
+nearly equal measured numbers, which is precisely what an `O(1/n)` term has to
+get right to predict at all.
+
+### The even-odd effect: what the paper says, and what we have
+
+The user flagged a subtle even-odd effect discussed in the Belkin paper, and
+warned not to assume ours is the same one. **What upstream records**
+(`_agents/archivist/graph-families-upstream-2026-08-30.md`): *"Leader is the
+heaviest even-parity label, which one set by n's parity, driven by
+`lam_1(even) > lam_1(odd)` at n=6..11 with the gap closing like `1/n^2`."*
+
+Three separate statements there, and they do not all survive:
+
+- **`lam_1(even) > lam_1(odd)`: confirmed**, `n = 4..48` (already in `theory.tex`).
+- **"closing like `1/n^2`": refuted**, already, and now with a closed form for the
+  replacement. `pi` makes the `n` label bits i.i.d. Bernoulli(`ybar`); a parity
+  block is that product measure **conditioned on the parity of `|a|`**, and
+  conditioning a product measure on a parity perturbs it by
+  `(1-2 ybar)^n = q^{-n}`. So the two blocks are the same chain to `O(q^-n)` —
+  which is *why one `G` serves both* — and the splitting must decay like `q^-n`.
+  Measured ratio per two units of `n`, at `n = 24`: `0.2590 / 0.1129 / 0.0639`
+  against `q^-2 = 0.25 / 0.1111 / 0.0625`, converging from above, `q = 2,3,4`.
+  **`theory.tex`'s "geometric with ratio ~0.53" is `q^{-1}` at `q=2`**, and the
+  new content is the `q`-dependence, which one `q` could not have shown.
+- **"the heaviest even-parity label" as the leader rule: this is where ours and
+  the paper's differ, and I would not merge them.** Upstream's rule selects by
+  *parity of `n`*; ours selects `(0,n-1)` at every `n >= 12` by an amplitude
+  margin that is a positive **constant**. Both are consistent with `n = 6..11`
+  because at those `n` the margin `sqrt2` is not yet large against the `O(1/n)`
+  corrections — `A ~ 0.4 n` is `2.4` at `n = 6`, so a margin of `1.41` is a
+  *large* relative perturbation there and the ordering can and does flip. **So
+  our alternation at `n = 6..11` is a small-`n` artefact of two competitors whose
+  amplitudes differ at `O(1)` against amplitudes of size `O(n)`, and the paper's
+  parity rule is a description of that regime.** It is not a distinct effect and
+  it is not asymptotic. The `q^-n` block splitting is a *third* thing again and
+  is not what sets the leader.
+
+### The whole top of the spectrum, free
+
+`stage_ladder`: `n(1-lam_j) -> j(1-q^-2)` and `u_j -> He_j(sqrt(n) G(y))/sqrt(j!)`,
+`He` the probabilists' Hermite polynomial. Verified `j = 1,2,3`, `q = 2,3,4,5`,
+`n = 128..448`: `0.75097, 1.50052, 2.24861` at `q=2, n=448`, and pointwise
+`1.2e-2 / 1.5e-2 / 1.6e-2` against the Hermite forms, `~1/n`.
+
+So `G` is the **Koenigs/Schröder linearizer** `PATTERN.md` §0.5 names: every mode
+at the top is a polynomial in the same coordinate `sqrt(n) G(y)`, and `j=1` is
+the one the amplitude reads. The eigensolver is retired for this block.
+
+### Guards, and the teeth
+
+- **gate**: `reduced.assert_lumped` at `n = 6, 8` — the dense `2^n` route, which
+  shares no lumping, no closed-form reference and no parity restriction.
+  `2.2e-16`.
+- **tooth (a), A7**: normalise `u_1` against the whole sector's stationary
+  measure instead of the parity block's own. `A` moves by `2.0000` and the
+  pointwise residual goes `9.9e-4 -> 0.414`. Caught.
+- **tooth (b), tilt dropped** (i.e. the plain degree-1 Krawtchouk mode, which is
+  the natural guess and is `L2`-accurate to `1.2e-3`): pointwise error `0.183`
+  at `n=64`, `0.183` at `n=128`, `0.183` at `n=256` — **does not decay**. Caught,
+  and it is the tooth that distinguishes this form from the obvious one.
+- **tooth (c), wrong tilt exponent**: above.
+
+### What I could not do
+
+- **No `1/n` correction.** Everything here is leading order; the residual is
+  `O(1/n)` everywhere and the coefficient is not derived. `A(n) = cn + O(1)` with
+  `c` closed form and the `O(1)` still `[F]` (`+0.56`, `-4.37`), and §3.1's
+  `d(q)` is the same missing order.
+- **Trivial isotypic only.** The `(n-2)`-fold standard-representation multiplet
+  is invisible to the `2n` chain; nothing here touches the rank for labels that
+  are not leaf-symmetric.
+- **Same-sign only.** The mixed sector's eigen*values* transfer (they are the
+  union of the two same-sign blocks) but the eigenvectors do not, and
+  `relative_strong`'s `1.800 n^2` vs the derived `1.848 n^2` is untouched.
+- **Not proved.** The smoothness ansatz is an ansatz. What is established is that
+  one form with no free constant reproduces the eigenvalue equation
+  componentwise, the eigenvalue ladder, both amplitudes, their ratio, the leader
+  margin and its sign, at `q = 2,3,4,5` over `n = 16..448`.
+
+### `PATTERN.md` note (not a defect — a suggestion for 2.5b)
+
+2.5b's constraint order (equation, ratio, pointwise) is right, but on this family
+the *first* constraint is the one that needs a caveat: a form can fail it by an
+`O(1)` factor and still be the correct amplitude form, if the family has a fast
+coordinate whose back-reaction is `O(1/n)`. The star's hub is one; a family with
+a hub, a boundary, or any site of degree `Theta(n)` will have the same structure.
+Worth one sentence in the step: **"if the componentwise rate is off by a constant
+factor that does not move with `n`, look for a fast coordinate before you doubt
+the profile."**

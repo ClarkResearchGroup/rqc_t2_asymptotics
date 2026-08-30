@@ -1,8 +1,10 @@
 # Star graph
 
 **Status:** Phase 0 gated; Phase 1 exact to `n = 448` (same-sign) and to
-`n = 40` for **all nine notions in both sectors**; two semi-empirical forms
-fitted. Active in `shared.registry`.
+`n = 40` for **all nine notions in both sectors**. The dominant **eigenvector**
+has a closed form (`PATTERN.md` 2.5b), and the eigenvalue ladder, both
+amplitudes, their ratio and the leader label follow from it with nothing fitted.
+Active in `shared.registry`.
 **Aliases elsewhere:** upstream calls it `star` too.
 
 ## Definition
@@ -32,9 +34,11 @@ zero amplitude. `PATTERN.md` §2.4 has no slot for that; see `theory.tex` §2.3.
 
 | | | verified at |
 |---|---|---|
-| gap | `1 - lambda_1 = (1 - q^-2)/n + O(n^-2)` | `q = 2,3,4,5`, `n = 16..1024` |
-| top of spectrum | equally spaced ladder, `1 - lambda_2 = 2(1 - lambda_1)`; **rank 1 is legal** | `q = 2,3,4,5`, `n = 32..1024` |
-| leader label | `(hub bit, leaf weight) = (0, n-1)`, tie count 1 | `q = 2`, `n = 12..60` full max |
+| **dominant eigenvector** | `u_1(a) = sqrt(n)[G(y) + c_b H(y)/(n-1)]`, `y = \|a\|/n` — the degree-1 Krawtchouk mode times a tilt `[1 + 2q(y-ybar)/(q^2-1)]^{-1/q^2}`, plus the hub's back-reaction. **Derived, no fitted constant** | `q = 2,3,4,5`, `n = 16..448`, pointwise |
+| **amplitude** | `A(a)/n -> G(\|a\|/n)^2`; `A_anti/n -> s((q+1)/q)^{2/q^2} = 1/sqrt6` and `A_lead/n -> (1/s)((q-1)/q)^{2/q^2} = 3/sqrt2` at `q=2` | `q = 2,3,4`, `n = 16..448` |
+| gap | `1 - lambda_1 = (1 - q^-2)/n + O(n^-2)`, and the whole ladder `n(1-lambda_j) -> j(1-q^-2)` — **derived from the eigenvector** | `q = 2,3,4,5`, `n = 16..1024` |
+| top of spectrum | equally spaced ladder; `u_j -> He_j(sqrt(n) G)/sqrt(j!)`, so `G` is the Koenigs linearizer; **rank 1 is legal** | `q = 2,3,4,5`, `n = 32..1024` |
+| leader label | `(hub bit, leaf weight) = (0, n-1)`, tie count 1 — and **derived**: `A(0,n-1) - A(1,n-1) -> (4/q)((q-1)/q)^{2/q^2} > 0` | `q = 2`, `n = 12..60` full max; margin at `q = 2,3,4`, `n = 32..448` |
 | anticoncentration/2-design gap | `-> 2 n ln((q+1)/(q-1))` | `q = 2,3,4`, `n = 64..448` |
 | binding resource | **float64 dynamic range at `n ~ 512`** — not time (`24 s` at `n = 448`), not memory | `q = 2` |
 | `relative_strong` | `Theta(n^2)` layers, against `Theta(n)` for every other notion — **and no `PATTERN.md` §D memory wall here** | `q = 2`, `n = 6..40` |
@@ -43,6 +47,19 @@ zero amplitude. `PATTERN.md` §2.4 has no slot for that; see `theory.tex` §2.3.
 The two closed forms agree with the measurement to `5e-6` and `2e-4` relative
 respectively, with nothing fitted. The leader label is `q = 2` only, and the
 depth gap at `q = 3, 4` assumes it.
+
+**The amplitude constants are derived, not recognised.** `1/sqrt6` and `3/sqrt2`
+were originally read off the `q = 2` decimals; they now come out of one
+`q`-dependent object checked at four `q` and at every label at once. See
+`theory.tex` §4 for the form, the derivation and its three checks — the
+eigenvalue equation at every component, the ratio `u_1(0,n-1)/u_1(0,0)`, and the
+pointwise residual (never `L2`: `PATTERN.md` §0.3). The whole of §4 costs
+`13.2 s` in `eigenvector.py`.
+
+**The tilt is why an `L2` check would have passed a wrong form.** It equals `1`
+at `y = ybar`, where `pi` puts all its mass, so the exact eigenvector's `L2`
+overlap with the *plain* Krawtchouk mode is `1 - 1.2e-3` while its pointwise
+value at the anticoncentration label is `23%` off. `figures/star_tilt.png`.
 
 **`relative_strong` escapes §D's memory wall because of the automorphism group,
 not because of anything about the notion.** §D's `4^n` pair max collapses under
@@ -74,6 +91,9 @@ from the amplitude is Phase 2 and is **open**.
   curves, the four same-sign notions with argmax and tie count, the two closed
   forms, the three walls). Regenerate only when the physics changes, never to
   make a test pass.
+- `results/eigenvector.json` — the eigenvector form's three checks at
+  `q = 2,3,4,5`, `n = 16..448`, plus the derived ladder, the leader margin, the
+  parity splitting and the closed forms themselves.
 - `results/` — every number above, as JSON. `phase1.json` is `n = 6..60` with
   the **full** max over all leaf weights; `phase1_large.json` (`68..224`) and
   `phase1_xl.json` (`256..448`) take the max over a documented `h` subset,
@@ -91,6 +111,8 @@ from the amplitude is Phase 2 and is **open**.
 | `phase1.py` | exact depth curves in the ratio deviation gauge |
 | `qdep.py` | the `q` dependence of both closed forms |
 | `notions_all.py` | **all nine notions, both sectors**, gated against dense `2^n` at `n = 6, 8, 10` |
+| `amplitude.py` | the amplitude `A = u_1(b)^2`, measured, two independent routes |
+| `eigenvector.py` | **`PATTERN.md` 2.5b**: the closed-form eigenvector, its three checks, the derived ladder, the derived leader margin, and four teeth. `13.2 s` |
 
 **Run order:** `phase0.py`, `gate_reduced.py`, then `spectrum.py` / `phase1.py` /
 `notions_all.py`.

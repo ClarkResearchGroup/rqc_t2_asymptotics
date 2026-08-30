@@ -5076,3 +5076,19 @@ distinction two agents each got wrong once.
 touch them this round.** He **left them rather than reverting** — the right call,
 and the second time today an agent has declined to tidy state that was not his.
 **Not committing those paths.**
+
+## A SUITE RUN DURING A LIVE EDIT IS NOT A SUITE RESULT
+Twice in five minutes I read a red suite — first `1 failed`, then `2 failed` — while
+the auditor was actively writing `shared/notions.py` and `tests/test_notions.py`.
+Re-run once he landed: **209 passed, 4 skipped, stable across two consecutive
+runs.** Both "failures" were **mid-write states of files being edited as I read
+them.**
+
+**Fourth apparatus-artefact of the day**, after the contention timings, the
+profiler, and the wrong interpreter. **The pattern across all four is the same: I
+measured something while it was moving and reported the measurement rather than the
+motion.** The standing correction is cheap and I should have been applying it since
+this morning: **when a result matters, take it twice — and when an agent is live in
+the files, either wait or say the number is provisional.**
+
+Baseline now: **209 passed, 4 skipped, under `/opt/miniconda3/envs/rqc-t2/bin/python`.**

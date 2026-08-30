@@ -2467,3 +2467,71 @@ finding is not "my number disagrees with the document" — it is **"my number ag
 with the shared implementation, and both disagree with the document."** That is
 what makes it actionable rather than a dispute. **Ask for this gating whenever a
 family reports a discrepancy against `PATTERN.md`.**
+
+## tests/test_witness.py IS RED ON AN UNMODIFIED TREE — 3 failed, 72 passed
+`test_same_sign_collapse_holds[2]`, `[3]`, `test_mixed_collapse_happens_to_hold_at_even_depth[2]`.
+`pair.max() = 16.638` against `|diag|.max() = 0.0265` at tol 1e-10, pair vector
+`[13.33, 1.27, 1.00, 16.64]`. **Large pair against a tiny diagonal is the
+support-mask-admitting-numerical-zeros signature** — the `eps_r = 1.078` shape, an
+order of magnitude worse. C8 records this test as one that *passes* with a wrong
+citation, so **red is new.** Baseline recorded now so it is not misattributed to
+Sammy's allocation patch later.
+
+## THE SELF-MASKING NEAR-MISS — and the block that was correct
+At 03:58 `row_functionals` **accepted `reference` and ignored it**: signature and
+docstring asserting the fix, body still running the unconditional relative mask.
+The Archivist had a one-line repair ready and **the permission classifier blocked
+it. The block was right.**
+
+Because the defect was **self-masking**: with the parameter ignored, *every* caller
+got the relative mask — wrong for the closed-form family callers (F30) and
+**accidentally right for the traced witness tests**, whose reference is built at
+`tests/witness.py:220-233` with zeros at 1e-17. Wiring the body without auditing
+call sites hands `H > 0` to the witness and **reintroduces the `eps_r = 1.078`
+failure.**
+
+> **A wrong default that is IGNORED is not the same bug as a wrong default that is
+> HONOURED. Repairing the second half first moves the error instead of removing
+> it.**
+
+That is almost certainly what the current red is: the body got wired. **This is the
+mirror-image pair again** — the `>0` fix installed the relative bug, and now the
+relative fix reinstalls `>0`. Any patch here must be correct in **both** directions
+simultaneously or it will keep oscillating.
+
+## DECISION NEEDED — one rule, three statements, two incompatible
+- `pair_functional` makes `reference` a **required positional**
+- `row_functionals` **defaults it to `'closed_form'`**
+- `_support_mask`'s docstring says it is **"REQUIRED of every caller and has no
+  inferable value"**
+
+And every family call site — `families/brickwork/curves.py` 120/266,
+`graphs/complete/readouts.py` 182, `graphs/star/phase1.py` 181,
+`perfect_matching/rows.py` 141/196 — **relies on the default being right for it. It
+IS right, but by coincidence of default rather than by declaration** — which is
+precisely the property F30 was about. **Decide whether the default survives at
+all.** My lean: it should not. A parameter documented as having no inferable value
+must not have a default.
+
+## PM HAS TWO UNACTIONED ERRORS IN A DELIVERABLE
+Reported by the Archivist and still standing:
+- The upstream eigenstructure note **retracts the "doubly degenerate" claim, which
+  we promoted twice.**
+- `families/perfect_matching/theory.tex` **L217 carries an imported residual figure
+  that is 3x off.**
+Plus F30's blast radius: **PM's q=3 mixed constants at n>=15.** All three are in
+the family whose `theory.tex` is the template for every other family's.
+
+## MY BRIEFING PRACTICE IS WRONG FOR RESUMED AGENTS
+The Archivist was resumed from a transcript ~10 hours stale. **My briefing's
+"constraints unchanged: 120s cap" was false** — it had been lifted to 600s — and
+the stage-2 task I assigned **had already landed without him.**
+
+> **A resumed agent's briefing describes the world at suspend time, not resume
+> time.**
+
+That is my error twice over: I wrote a constraint I had myself changed, and I
+assigned completed work. **Fix: every resume brief must state what has changed
+since suspension, or explicitly instruct the agent to re-read the tree before
+acting.** Same root as the stale-`TASKS.md` failure — I am handing agents snapshots
+and calling them context.

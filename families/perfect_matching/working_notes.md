@@ -1359,3 +1359,66 @@ CORRECT pair at n=14: the plateau and the eigenvector disagreed by 3.8e-7,
 which was the plateau's own drift at the time and not a discrepancy. After the
 adaptive `Tmax` the drift is 2.1e-9 and the disagreement 2.4e-8, and the gate
 is toleranced at 20x the measured drift rather than at a constant.
+
+---
+## 2026-08-29 — Iggy Implementer — the ladder and the figure at the new reach
+
+`ladder.py::table` extended from n<=200 to **n<=1024** (23 s), and
+`figures.py::ladder` with it (37 s). The extension is the shell chain's, not
+the dense route's: n=200 was simply the largest size anyone had run, and the
+real wall is n=1024 (`C(n, n/2)` overflows float64 in `shell_reference`).
+
+**The convergence claim is materially stronger.** Total departure of the
+delivered formula from exact, in layers: +0.0318 at n=200 (the old right-hand
+edge) down to **+0.0123 at n=1024**. Five more sizes of our own exact curve.
+
+**And the overlap with upstream widens from three sizes to six** — 32, 64, 128,
+256, 512, 1024 — because 256/512/1024 moved out of `INHERITED_ONLY` and into
+the overlap. Agreement on E0: **2.89e-12 layers** worst over all six (it was
+1.1e-13 over three; the growth is with `n`, not a disagreement). Worst rung
+2.38e-08, still driven by n=32, unchanged.
+
+Per-rung increments at the new sizes (cost of the ONE approximation each rung
+adds, layers):
+
+| n | E1 | E2 | E3 | E4 | E5 |
+|---|---|---|---|---|---|
+| 200 | +0.0005 | -0.0031 | -0.0581 | +0.0155 | +0.0770 |
+| 256 | +0.0019 | -0.0033 | -0.0469 | +0.0136 | +0.0615 |
+| 512 | +0.0032 | -0.0031 | -0.0254 | +0.0089 | +0.0326 |
+| 1024 | +0.0040 | -0.0020 | -0.0138 | +0.0068 | +0.0173 |
+
+E3 (the fluid closure) remains the largest single cost at every size, which
+reproduces upstream's own conclusion out to five times further in `n`.
+
+**One thing the extension exposed, worth flagging rather than smoothing.** The
+E1 increment CHANGES SIGN near n~180 and then grows in magnitude: -0.2234 at
+n=8, +0.0005 at n=200, +0.0040 at n=1024. `PATTERN.md` rule 5 says a residual
+growing in `n` is structural. Here the successive differences are shrinking
+(+0.0014, +0.0006, +0.0007, +0.0007, +0.0001), so it is **saturating at ~0.004
+layers rather than growing without bound** — but it is not the monotone
+shrink-to-zero the other rungs show, and it would not have been visible at
+n<=200. Recorded; not chased.
+
+### The figure now carries a range statement it did not need before
+
+Every curve in the ladder is the **extremal row `b = 0`**, and
+`phase13.py::sweep` measures that row to be the argmax over row weight only for
+even `n` in **6..72** — the pair chain, the only route that sees every row,
+does not reach further. At n<=200 that was almost the whole plot; at n<=1024 it
+is a fifth of it.
+
+So the figure and its JSON now say, in the footnote and in a
+`dominant_row_claim` block: above n=72 the exact curve is the extremal row's
+TVD, and calling it `additive_weak` (a max over rows) EXTRAPOLATES the claim.
+**The ablation is unaffected** — every rung approximates the same row, so
+panels (b) and (c) are valid at any `n`; what is range-limited is the identity
+of that row's TVD with the notion. That distinction is the whole content of the
+note, and extending the plot without it would have been the cheapest possible
+way to lose a verified range.
+
+Two render defects fixed on the way, both of the "a plot makes it easy to be
+careless" kind this family has already recorded once:
+`\textbf{}` inside a `fig.text` renders literally under mathtext, and the
+lengthened footnote overflowed the canvas width before it was split across
+three lines and given `bottom=0.21`.

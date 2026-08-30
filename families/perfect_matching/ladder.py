@@ -214,7 +214,8 @@ def ladder(n, q=2, tmax=TMAX):
     return dict(zip(RUNGS, (e0, e1, e2, e3, e4, e5)))
 
 
-def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200), q=2):
+def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
+                    256, 384, 512, 768, 1024), q=2):
     """ The rung-by-rung table, in LAYERS OF DEPTH to `eta`.
 
     Two things are printed beside each rung and neither is decoration: the

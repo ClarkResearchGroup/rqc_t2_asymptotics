@@ -59,10 +59,17 @@ RESULTS = HERE/'results'
 #: Sizes we compute ourselves.  Upper end is the shell chain's, not the pair
 #: chain's: the ladder is evaluated at the extremal row, which is exactly what
 #: the shell chain carries.
-OURS = (8, 16, 24, 32, 40, 64, 96, 128, 160, 200)
+#: EXTENDED 2026-08-29 from 200 to 1024. The shell chain's real wall is
+#: `n = 1024` -- `C(n, n/2)` overflows float64 in `shell_reference` at 1280 --
+#: not the `n = 200` that was merely the largest size anyone had run. Five more
+#: sizes of OUR OWN exact curve is five more rungs of genuine comparison, and
+#: the overlap with upstream widens from three points to six.
+OURS = (8, 16, 24, 32, 40, 64, 96, 128, 160, 200, 256, 384, 512, 768, 1024)
 
-#: Upstream's ladder sizes, replotted only where they go beyond ours.
-INHERITED_ONLY = (256, 512, 1024, 2048, 4096, 8192)
+#: Upstream's ladder sizes, replotted only where they go beyond ours. Three of
+#: these (256, 512, 1024) moved into the OVERLAP when `OURS` was extended, so
+#: they are no longer inherited-only -- and that is the point of the extension.
+INHERITED_ONLY = (2048, 4096, 8192)
 
 
 def collect():
@@ -93,8 +100,8 @@ def stage_ladder():
     if not overlap:
         raise AssertionError('no overlap between our sizes and upstream\'s; '
                              'the agreement annotation would be vacuous')
-    worst = max(abs(ours[n][r] - up[n][r]) for n in overlap
-                for r in LD.RUNGS)
+    worst, worst_n = max((abs(ours[n][r] - up[n][r]), n) for n in overlap
+                         for r in LD.RUNGS)
     # E0 quoted SEPARATELY from the worst rung.  They are two different
     # numbers -- 1.1e-13 on the exact curve, 2.4e-8 driven by n=32 on the
     # approximating rungs -- and the Manager's sanity check is against the
@@ -113,7 +120,7 @@ def stage_ladder():
     # that however good the agreement is.  At n=8 the formula is visibly wrong
     # (+1.9 layers); by n=200 the two curves are not separable by eye.  That
     # progression IS the deliverable.
-    shown = (8, 32, 200)
+    shown = (8, 32, 1024)
     shades = ('#c44e52', '#8172b2', '#4c72b0')
     T = np.arange(1, LD.TMAX + 1)
     for c, n in zip(shades, shown):
@@ -148,9 +155,10 @@ def stage_ladder():
     ax[1].set_ylabel('departure from exact  (layers of depth)')
     ax[1].set_title('(b) every rung converges to the exact curve', fontsize=10)
     ax[1].legend(fontsize=7, ncol=1, loc='lower left', framealpha=0.9)
-    ax[1].annotate(f'overlap $n={overlap[0]},{overlap[1]},{overlap[2]}$:\n'
+    ax[1].annotate(f'overlap $n={overlap[0]}$--${overlap[-1]}$ '
+                   f'({len(overlap)} sizes):\n'
                    f'E0 exact: {worst_e0:.0e} layers\n'
-                   f'worst rung: {worst:.0e} layers (n=32)\n'
+                   f'worst rung: {worst:.0e} layers (n={worst_n})\n'
                    '(both series coincide at this scale)',
                    xy=(overlap[1], 0.0), xytext=(0.30, 0.80),
                    textcoords='axes fraction', fontsize=7,
@@ -169,7 +177,7 @@ def stage_ladder():
     ax[2].axhline(0.0, color='k', lw=1.2)
     ax[2].set_xscale('log')
     ax[2].set_xlabel('$n$')
-    ax[2].set_ylabel('cost of the ONE approximation this rung adds  (layers)')
+    ax[2].set_ylabel('cost of the ONE approximation added  (layers)')
     ax[2].set_title('(c) the ablation: E3, the fluid closure, dominates',
                     fontsize=10)
     ax[2].legend(fontsize=7, loc='lower right', framealpha=0.9)
@@ -181,21 +189,24 @@ def stage_ladder():
                  fontsize=10.5)
     # subplots_adjust, NOT tight_layout: the annotation boxes and the long
     # legends make tight_layout collapse the axes to slivers here.
-    fig.subplots_adjust(left=0.055, right=0.99, top=0.84, bottom=0.175,
+    fig.subplots_adjust(left=0.055, right=0.99, top=0.84, bottom=0.21,
                         wspace=0.28)
     # A figure-level footnote, not an in-axes box: it qualifies the whole
     # figure, and inside panel (b) it sat behind the legend, which is how a
     # documented exception gets lost in the pretty version.
-    fig.text(0.5, 0.018,
-             'The ladder is evaluated at the extremal row $b=0$, which '
-             '`phase13.py::sweep` MEASURES to be the argmax over row weight '
-             '(tie count 2 -- $h=0$ and $h=n$ are the same row) for every even '
-             '$n$ from 6 to 72.\n'
+    fig.text(0.5, 0.012,
+             'EVERY CURVE HERE IS THE EXTREMAL ROW $b=0$. That row is MEASURED '
+             'to be the argmax over row weight (tie count 2 -- $h=0$ and $h=n$ '
+             'are the same row) for every even $n$ from 6 to 72;\n'
+             'the pair chain, the only route that sees every row, does not '
+             'reach further. Above $n=72$, calling E0 "additive_weak" (a max '
+             'over rows) EXTRAPOLATES that claim -- the ablation in (b) and '
+             '(c) is unaffected, since every rung approximates the same row.\n'
              '$n=4$ is the documented exception, where a weight-2 row wins by '
              '51.9% on the weak relative readout at $T=16$; the ladder '
              'therefore starts at $n=8$ rather than cropping the exception '
              'silently.',
-             ha='center', fontsize=7.2, color='0.25',
+             ha='center', va='bottom', fontsize=6.8, color='0.25',
              bbox=dict(boxstyle='round', fc='#ffe8e8', ec='0.75', lw=0.6))
     RESULTS.mkdir(parents=True, exist_ok=True)
     png = RESULTS/'perfect_matching__additive_weak__same.png'
@@ -217,7 +228,22 @@ def stage_ladder():
                     'recomputed'),
         exceptions=['n=4: the extremal row is not the argmax (weight-2 row '
                     'wins by 51.9% on relative_weak at T=16), so the ladder '
-                    'starts at n=8'],
+                    'starts at n=8',
+                    'n>72: every curve is the EXTREMAL ROW b=0. That row is '
+                    'MEASURED to be the argmax over row weight only for even '
+                    'n in 6..72 (phase13.py::sweep); the pair chain, the only '
+                    'route that sees every row, does not reach further. Above '
+                    'n=72, calling E0 `additive_weak` extrapolates the '
+                    'dominant-row claim. The ablation is unaffected -- every '
+                    'rung approximates the same row.'],
+        dominant_row_claim=dict(
+            claim='argmax over row weight h is {0, n}, tie count 2, and h=0 '
+                  'and h=n are the same row (the same-sign edge kernel sends '
+                  '00 and 11 to the same distribution)',
+            kind='curve claim (depth-dependent argmax), not an amplitude claim',
+            verified_range='even n in 6..72, T=16, q=2',
+            exceptions=['n=4'],
+            status='[V]'),
         generated_by='families/perfect_matching/figures.py', code_version=1)
     (RESULTS/'perfect_matching__additive_weak__same.json').write_text(
         json.dumps(series, indent=1, sort_keys=True, default=float) + '\n')

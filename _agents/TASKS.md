@@ -4314,3 +4314,18 @@ unchanged.**
 
 Better posed now: the `e^{-Theta(n)}` closing rate is a question about **one chain's
 two parity blocks converging**, not about two different chains.
+
+**His own summary of the pair of errors is better than mine and should be the
+version that survives:**
+
+> **"Both of my errors on this remark are the same error: treating a check's
+> SILENCE as information without asking what the check could SEE."**
+
+The vacuous sub-multiset check and the parity probe run in the wrong coordinate are
+**one failure mode, not two.** One read a match as confirming something it could not
+address; the other read a null as refuting something it could not detect. **Both
+took the absence of a complaint for a result.** That is the sharpest statement this
+project has of why guards, gauges and probes all need their *scope* recorded beside
+their outcome — and it unifies today's three "guard defeated by another guard"
+findings with today's two "false negative in a memory file" findings under a single
+question: **what could this check have seen?**

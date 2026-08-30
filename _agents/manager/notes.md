@@ -457,3 +457,32 @@ The general form, and it is a good addition to the "what wrong inputs does this
 check also accept?" family: **a measurement taken downstream of an identity
 measures the identity.** Ask what would have to change for the number to come out
 different.
+
+
+## I committed code that had never been run, and the commit made it look verified
+
+Commit `3542da9` — my report-recovery commit — swept in the cycle family's
+`ensemble.py` and `phase0.py`. Neither had ever been executed; there was no
+`reference/phase0.json`. So a previous instance "got further than activating the
+registry cell" **on paper and no further in verified numbers**, and my commit is
+what created that impression.
+
+Third instance of the same shape: `git add -A` across a repo where several agents
+are mid-write. The first two produced misleading *messages*; this one produced a
+misleading *state*, which is worse — a committed file reads as finished work.
+
+**Practice, now firm: when I sweep, say so in the message, and never let a sweep
+be the thing that first records another agent's in-progress code.** Agents commit
+their own work; my sweeps are for recovery only, and a recovery commit should say
+what is unrun.
+
+## Also: I relayed a spectrum without knowing what object it was on
+
+I passed upstream's ring N=4 spectrum `{0, .217157, .5 x4, .782843, 1}` to the
+cycle Implementer as "the N=4 ring spectrum". It is a **parity block** — 8 of 16
+labels — not the whole same-sign kernel. So `0.782843` is already the A7-restricted
+`lambda_1`, which is a different claim from the one I made.
+
+He caught it and it cost nothing, but it is the sixth relay error and the same
+form as the others: **I forwarded a number without its object.** A spectrum is
+not self-describing.

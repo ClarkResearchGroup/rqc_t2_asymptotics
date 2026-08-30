@@ -1430,3 +1430,28 @@ A fresh `zeros_like` per edge means a full-row-set layer at n=14 peaks near **3x
 its 2.15 GB array and **will swap on this machine.** Measured availability
 mid-session is 6.3 GiB against an 8.0 GiB ceiling — the ceiling is again above
 what the machine holds.
+
+## PLAN-D7 CONFIRMED ON A SECOND FAMILY — Percy, raise its priority
+Phase 0b names *"an edge-averaged mixture over the same edges"* as **the**
+wrong-layer-rule corruption. The path Implementer found that is the **correct**
+rule for his family, making the stage a no-op. **The cycle Implementer has now
+found the same thing independently.** Two of seven cells confirmed inert, and the
+other two `graphs/*` cells share the rule — so it is inert on **four of seven**,
+measured on two.
+
+Both implementers found a working replacement without being told to:
+**the layer rule from a different cell of the grid on the same connectivity.**
+Cycle used `brickwork/periodic_boundary` (caught 1.7e-1..6.1e-1) and its own
+third corruption, `dropped_wraparound_edge` = `graphs/path` on n sites (caught
+1.4e-1..3.4e-1).
+
+**A structural detail worth carrying:** a periodic brickwork is a proper
+2-colouring of the ring's edges, which **exists only for even n** — so that
+corruption runs at even n only. `graphs/path` has no such restriction. A teeth
+stage that assumes every corruption applies at every n will silently skip.
+
+## §0.6 item 1 is stronger on the cycle than on PM — Percy
+A transposed applier is invisible to the diagonal at **exactly 0.00e+00 on 22 of
+24 rows** (2.22e-16 on the other two). PM records 7.8e-16. So on the cycle the
+diagonal is **bit-identical**, and the honest statement is stronger than "no
+tolerance will catch it" — there is nothing to catch.

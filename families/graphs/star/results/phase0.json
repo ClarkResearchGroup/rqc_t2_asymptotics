@@ -1,0 +1,201 @@
+{
+ "phase0_pass": true,
+ "predicted_seconds": 0.8657043456,
+ "q": 2,
+ "stages": {
+  "asserts": [
+   {
+    "H2_minus_H": 1.1102230246251565e-16,
+    "HK_minus_H": 1.1102230246251565e-16,
+    "KH_minus_H": 1.1102230246251565e-16,
+    "haar_rank": 2,
+    "sector": "same"
+   },
+   {
+    "H2_minus_H": 1.6653345369377348e-16,
+    "HK_minus_H": 1.3877787807814457e-17,
+    "KH_minus_H": 1.3877787807814457e-17,
+    "haar_rank": 2,
+    "sector": "mixed"
+   }
+  ],
+  "gate": [
+   {
+    "depth": 1,
+    "max_abs_diff": 2.220446049250313e-16,
+    "pass": true,
+    "sector": "same",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "depth": 2,
+    "max_abs_diff": 3.3306690738754696e-16,
+    "pass": true,
+    "sector": "same",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "depth": 3,
+    "max_abs_diff": 3.3306690738754696e-16,
+    "pass": true,
+    "sector": "same",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "depth": 1,
+    "max_abs_diff": 1.1102230246251565e-16,
+    "pass": true,
+    "sector": "mixed",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "depth": 2,
+    "max_abs_diff": 1.1102230246251565e-16,
+    "pass": true,
+    "sector": "mixed",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "depth": 3,
+    "max_abs_diff": 1.1102230246251565e-16,
+    "pass": true,
+    "sector": "mixed",
+    "tol": 2.2737367544323206e-13
+   }
+  ],
+  "teeth": [
+   {
+    "caught_on_diagonal": true,
+    "caught_on_full": true,
+    "corruption": "sweep_layer_rule",
+    "depth": 2,
+    "margin_diagonal": 0.3817555555555553,
+    "margin_full_kernel": 0.5346000000000001,
+    "reference": "oracle",
+    "sector": "same",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "caught_on_diagonal": false,
+    "caught_on_full": true,
+    "corruption": "transposed_applier",
+    "depth": 2,
+    "margin_diagonal": 3.3306690738754696e-16,
+    "margin_full_kernel": 0.3377777777777779,
+    "reference": "oracle",
+    "sector": "same",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "caught_on_diagonal": true,
+    "caught_on_full": true,
+    "corruption": "sweep_layer_rule",
+    "depth": 2,
+    "margin_diagonal": 0.5091555555555555,
+    "margin_full_kernel": 0.5091555555555555,
+    "reference": "oracle",
+    "sector": "mixed",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "caught_on_diagonal": false,
+    "caught_on_full": true,
+    "corruption": "transposed_applier",
+    "depth": 2,
+    "margin_diagonal": 8.326672684688674e-17,
+    "margin_full_kernel": 0.34666666666666673,
+    "reference": "oracle",
+    "sector": "mixed",
+    "tol": 2.2737367544323206e-13
+   },
+   {
+    "caught_on_diagonal": true,
+    "caught_on_full": true,
+    "corruption": "sweep_layer_rule",
+    "depth": 2,
+    "margin_diagonal": 0.5381084000000003,
+    "margin_full_kernel": 0.5381084000000003,
+    "reference": "production",
+    "sector": "same",
+    "tol": 9.094947017729282e-13
+   },
+   {
+    "caught_on_diagonal": false,
+    "caught_on_full": true,
+    "corruption": "transposed_applier",
+    "depth": 2,
+    "margin_diagonal": 0.0,
+    "margin_full_kernel": 0.21120000000000005,
+    "reference": "production",
+    "sector": "same",
+    "tol": 9.094947017729282e-13
+   },
+   {
+    "caught_on_diagonal": true,
+    "caught_on_full": true,
+    "corruption": "sweep_layer_rule",
+    "depth": 2,
+    "margin_diagonal": 0.6717440000000002,
+    "margin_full_kernel": 0.6717440000000002,
+    "reference": "production",
+    "sector": "mixed",
+    "tol": 9.094947017729282e-13
+   },
+   {
+    "caught_on_diagonal": false,
+    "caught_on_full": true,
+    "corruption": "transposed_applier",
+    "depth": 2,
+    "margin_diagonal": 0.0,
+    "margin_full_kernel": 0.33599999999999997,
+    "reference": "production",
+    "sector": "mixed",
+    "tol": 9.094947017729282e-13
+   },
+   {
+    "caught_on_diagonal": true,
+    "caught_on_full": true,
+    "corruption": "sweep_layer_rule",
+    "depth": 2,
+    "margin_diagonal": 0.6195462024848979,
+    "margin_full_kernel": 0.6195462024848979,
+    "reference": "production",
+    "sector": "same",
+    "tol": 3.637978807091713e-12
+   },
+   {
+    "caught_on_diagonal": false,
+    "caught_on_full": true,
+    "corruption": "transposed_applier",
+    "depth": 2,
+    "margin_diagonal": 0.0,
+    "margin_full_kernel": 0.15346938775510208,
+    "reference": "production",
+    "sector": "same",
+    "tol": 3.637978807091713e-12
+   },
+   {
+    "caught_on_diagonal": true,
+    "caught_on_full": true,
+    "corruption": "sweep_layer_rule",
+    "depth": 2,
+    "margin_diagonal": 0.7477448620408162,
+    "margin_full_kernel": 0.7477448620408162,
+    "reference": "production",
+    "sector": "mixed",
+    "tol": 3.637978807091713e-12
+   },
+   {
+    "caught_on_diagonal": false,
+    "caught_on_full": true,
+    "corruption": "transposed_applier",
+    "depth": 2,
+    "margin_diagonal": 0.0,
+    "margin_full_kernel": 0.3314285714285713,
+    "reference": "production",
+    "sector": "mixed",
+    "tol": 3.637978807091713e-12
+   }
+  ]
+ }
+}

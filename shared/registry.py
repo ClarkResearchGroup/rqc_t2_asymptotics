@@ -113,7 +113,8 @@ GRID = {
 #: purpose -- see `active()`.
 ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('path', 'edge_averaged'),
-                    ('cycle', 'edge_averaged')})
+                    ('cycle', 'edge_averaged'),
+                    ('complete', 'edge_averaged')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our

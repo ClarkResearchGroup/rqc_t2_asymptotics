@@ -97,7 +97,12 @@ import time
 import numpy
 
 #: `README.md`: no script runs longer than 120 s, project-wide.
-CAP_SECONDS = 120.0
+#: OVERNIGHT LIFT, 2026-08-30: 120 -> 600 by explicit user decision, to get
+#: exact numerics across the whole grid in one shift.  This is a temporary
+#: budget, not a change of policy: the 120s design constraint is what forced
+#: the (n-1)!! recursion, the lumped chains and the ARPACK gauge, and every one
+#: of those is a result the cap produced.  Restore 120.0 when the shift ends.
+CAP_SECONDS = 600.0
 
 #: Fire the in-process alarm slightly early, so the harness reports the
 #: overrun itself rather than being killed by something outside it with no

@@ -482,6 +482,19 @@ A definition that quietly assumes a structural fact is an assumption, and it
 belongs in the audit trail like any other.
 
 
+## The cap is 600s OVERNIGHT ONLY (2026-08-30) — restore 120s after
+
+Raised by explicit user decision, to get exact numerics across the whole grid
+in one shift. **This is a temporary budget, not a change of policy.**
+
+The 120s constraint is what forced the `(n-1)!!` recursion, the lumped chains
+and the ARPACK gauge — every one of those is a result the cap produced, not a
+workaround for it. A standing 600s would have bought none of them.
+
+The user's rider, which is the operative instruction while it is lifted:
+*"try not to run expensive stuff until at least a little effort has gone into
+thinking about ways to make the code fast."* **Think first, then spend.**
+
 ## Compiling the documents
 
     /opt/miniconda3/envs/rqc-t2/bin/tectonic -X compile --outdir <dir> <file>.tex

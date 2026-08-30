@@ -60,8 +60,12 @@ def test_the_cap_is_disarmed_even_when_it_fired():
 
 def test_hard_cap_refuses_to_raise_the_project_cap():
     """ Shared code is not where a family quietly buys itself more time. """
+    # Derived from the constant, not a literal: this test previously pinned
+    # 600, which stopped being above the cap the moment the cap was raised.
+    # Same failure the auditor fixed in test_registry.py -- a fixture that is
+    # the thing most likely to change.
     with pytest.raises(ValueError, match='not raised'):
-        budget.hard_cap(600)
+        budget.hard_cap(budget.CAP_SECONDS * 2)
     budget.clear_cap()
 
 
@@ -83,7 +87,8 @@ def test_a_short_cap_keeps_its_whole_budget():
 # ------------------------------------------------- the prediction, both ways
 def test_predict_refuses_a_job_it_already_knows_will_not_fit():
     with pytest.raises(budget.CapExceeded, match='prediction IS the result'):
-        budget.predict('a sweep nobody should start', 400.0, ns=20)
+        budget.predict('a sweep nobody should start',
+                       budget.CAP_SECONDS * 4, ns=20)
 
 
 def test_check_calls_a_large_miss_a_cost_model_defect():

@@ -52,20 +52,18 @@ brickwork defects.** That's a far more useful claim.*
 
 *Six of seven grid cells now have exact numerics.*
 
-*One thing you should know before reading anything else as finished: **the test
-suite is red** — three witness tests, on an unmodified tree. It is the tolerance
-repair oscillating. The original `>0` fix installed the relative-tolerance bug; the
-relative fix is now reinstalling `>0`, because the broken parameter was
-**self-masking** — wrong for the closed-form callers and *accidentally right* for
-the traced witness tests. An agent had a one-line repair ready and the permission
-classifier blocked it; **the block was correct.** Adam has it, with instructions
-that any patch must be right in both directions at once or it will keep swinging.*
+*A correction, and it is mine: **I told you the tolerance bug reached inside
+numbers we had already published, and it does not.** The suite is **green again
+(201 passed)**, and the blast radius is **empty** — PM's fitted box is q=2, its
+lumped and pair-chain routes call no support mask at all, and every recorded PM
+value off q=2 is tiny-n. The n=15 crossover is real but it is a **hazard, not a
+corruption**, and those are different claims. I took a severity estimate from one
+report and passed it to you as a finding.*
 
-*And **PM — the template family — has been carrying three known errors nobody
-actioned**: a residual figure `3x` off at `theory.tex` L217, a "doubly degenerate"
-claim that upstream retracted and we promoted twice, and F30's reach into its q=3
-mixed constants. It has an owner again now. That the template was the least-tended
-document is a failure of my sequencing, not of anyone's work.*
+*The auditor who checked it named the trap better than I can: **he nearly let the
+alarming answer through unchecked, because checking it felt like complacency.**
+That is the mirror of the rule we already had, and the harder half — a scary claim
+resists verification in a way a comfortable one doesn't.*
 
 *And a conclusion I reported to you has been **reversed**. I told you the continuum
 question came down to **connectivity**. It does not — it comes down to

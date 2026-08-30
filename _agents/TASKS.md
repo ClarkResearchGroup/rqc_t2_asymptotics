@@ -3638,3 +3638,63 @@ Reporting rather than routing around, per the standing instruction.
    against 2593 here — and I got the comparison backwards with both items open in
    front of me. One line in item 2 — *the wall that matters is the argmax's, and
    it is later than the support set's* — closes it.
+
+## THE TWO-WALL DISTINCTION — a retraction, and I relayed the wrong version
+His pre-kill line, which I passed upward: *"the exact-zero mask has an earlier wall
+(538) than the bug it repairs (2404)."* **Retracted. It compared two different
+kinds of wall.** A mask has a **support-set wall** (it drops some supported state)
+and an **ANSWER wall** (it drops the **argmax**) — **and only the second changes a
+number.** Bisected, h=0, T=1, same/mixed:
+
+    mask                      support-set      ANSWER
+    Pi > 1e-12*Pi.max()          24 / 25       105 / 105
+    Pi > 1e-300                 504 / 504     2404 / 2402
+    Pi > 0                      544 / 543     2593 / 2591
+    isfinite(log Pi)              none           none
+
+**So the naive fix is BETTER than what it replaces on the axis that matters** —
+2593 against 2404. **Both his numbers were true; the comparison was wrong.**
+
+**And the case for the log route is therefore NOT reach.** Between 2471 and 2593 it
+reaches **less far**. The case is that **it is the only one of the four that RAISES
+instead of returning 1.0.** That is a much better argument than the one we had, and
+it survives the correction.
+
+## THE PLACEMENT FAILURE CAUSED AN ERROR THIS TIME — fifth instance, and the worst
+> **"§0.6 items 2 and 6 between them contain the two-wall distinction and neither
+> states it. I got the comparison backwards with both in front of me."**
+
+Item 2 is about the **support set**; item 6's `pi(argmax)/pi_max` is about the
+**argmax**. The distinction is *implicit in the pair* and stated in neither. The
+previous four instances were latent; **this one produced a wrong comparison by a
+careful agent who had both items open.** One line in item 2 closes it: *the wall
+that matters is the argmax's, and it is later than the support set's.*
+
+Second gap: **§0.6 item 2 has no branch for a closed form evaluated where its own
+nonzero values underflow** — its table sends you to the exact-zero test, which is
+wrong here from n=544.
+
+## A WITHDRAWN CLAIM WAS LOAD-BEARING IN AN ARGUMENT
+"Always under-reports" was in **four** places, not the one I filed — including
+`gate.py` **twice**, where it had been used **to argue that the chi^2 bridge's
+uselessness was a theorem.** A withdrawn fact does not just sit there wrong; it has
+conclusions resting on it, and those conclusions outlive the retraction unless
+someone goes looking.
+
+## THE ROOT CAUSE OF MY OWN AMBIGUITY, FIXED AT THE SOURCE
+`weight_chain` split into **`weight_chain_curve`** (2470, dynamic range) and
+**`weight_chain_spectrum`** (12000, memory). **"One name over two walls is what made
+the priority question a question rather than a lookup."** `orbit_chain` 400 -> 230,
+bracketed by measurement. That is the right response to an ambiguity: not a better
+answer, a name that cannot be ambiguous.
+
+## The fix, and nothing moved
+Structural support and ratio by **log subtraction**; `DynamicRangeExceeded` above
+n=2471/2470, **naming the resource**. Old symptom confirmed: n=2400 -> 3.208e+299
+(correct), n=2500 -> **1.000e+00 against 10^312**.
+`gate.stage_compare` now gives each side the support test **its own reference's
+provenance** dictates, then compares the two support **sets as sets** — and new
+`stage_support_walls` exercises the retired masks up to n=3000 in 0.16 s. **The gate
+previously ran only where every mask is inert**, which is why it agreed with itself.
+**No published number moved: worst relative change 7.5e-15 across every field of
+every reference JSON.**

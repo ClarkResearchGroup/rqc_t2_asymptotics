@@ -1932,6 +1932,9 @@ Measured on the star at n = 16, 32, 128, 256, 448: predicted 46.59, 95.44, 390.0
 783.02, 1372.48 against measured 46.37, 95.25, 389.31, 781.51, 1369.81 — **0.19%
 relative, FLAT in n, nothing fitted.**
 
+## [SUPERSEDED 2026-08-30 — this correction is ITSELF wrong: the axis is DENSITY vs
+## MASS COORDINATES, not same-sign vs mixed. See "A RETRACTION CAN BE WRONG THE SAME
+## WAY A CLAIM IS" below.]
 ## CORRECTION to the speed audit: "dropping m(C) under-reports" is NOT general
 Measured on the star it **OVER-reports in same-sign** (0.645 against 0.609 at n=8)
 and **under-reports in mixed** (0.579 against 0.602). **The direction is not a
@@ -5568,3 +5571,70 @@ bridge passes 27 of 27. Same mechanism as §C's *wrong reference row* bullet.
   `_agents/withdrawn-claims.md` and run `python tests/withdrawn_registry.py` to
   get the `allow:` lines. It takes about a minute and it is the difference
   between a retraction and a search.
+
+## A RETRACTION CAN BE WRONG THE SAME WAY A CLAIM IS: BY NOT NAMING THE OBJECT
+**The withdrawn claim I have propagated all day was withdrawn incorrectly**, and my
+own record of the withdrawal named the wrong axis. *"Dropping `m(C)` always
+under-reports"* names **two corruptions that move the TVD in OPPOSITE
+DIRECTIONS.** PM pair chain, q=2, same-sign, T=4, every `h`:
+
+    density coordinates (each class term divided by m(C))   UNDER  21/21  ratio 0.155-0.762
+    mass coordinates    (m dropped from the reference,
+                         renormalised — what phase13 builds,
+                         what star and complete measured)   OVER   21/21  ratio 4.0-31.5
+
+**`rem:onesided`'s proof is CORRECT for the first. Every counterexample that
+withdrew it is the SECOND.** So the original claim was right about its object, the
+refutation was right about a different object, and **neither named which.**
+
+> **A retraction can be wrong the same way a claim is: by not naming the object.**
+
+**I recorded the axis as same-sign against mixed** — on the star's numbers, which
+happened to differ that way. **It is density against mass coordinates.** Marked
+superseded above. **Third instance today of density-vs-mass being read as physics.**
+
+**And the conclusion survives on a better clause than either:** the bridge is
+Cauchy-Schwarz between two quantities formed from **the same `(P, Pi)` pair**, so it
+holds for **every normalised `Pi > 0` and never uses `Pi` being correct** — measured
+on the *over*-reporting corruption, **27 of 27.** That merges §C's two bullets into
+one reason.
+
+**Worst live copy, and it is not documentation:** **`phase13.py:24-26` uses the claim
+to justify making a GATE OPTIONAL — in a file that builds the corruption taking the
+forbidden direction 21/21 times.** A wrong claim disabled a guard. Then `lumped.py`,
+`formulas.md` §5, the theorist's log, and **`convergence_reductions.tex`'s
+`rem:onesided` — the source the rest inherited from, which is why it kept
+regenerating.** Referred to their owners.
+
+## THE REGISTRY: FOURTEEN FILES, NOT SIX — and two were ungreppable
+I guessed five or six. **Fourteen**, and **two of the live ones had never been found
+by any grep**: `lumped.py` **wraps the phrase mid-line**, and the auditor's own notes
+wrote it `always **under**-reports` — **markdown emphasis inside the word.** So the
+scanner **normalises whole files** (collapsing whitespace, stripping markdown and
+TeX emphasis) rather than working line by line, **with that pinned as a control
+test, because a line-oriented scanner would have gone green over the entire tree.**
+
+**It fired on him within the hour** — his own `TASKS.md` entry took a count 4->7 and
+the suite went red. **Better evidence for the thing than any argument for it.**
+
+## TWO OF MY FIVE SEEDS CANNOT BE PATTERN-MATCHED, FOR DIFFERENT REASONS
+- **"cannot go vacuously green" — my seed was mis-stated.** That phrase is **still
+  true and still correctly asserted**, in the same paragraph that records the
+  withdrawal. What was withdrawn is **the INFERENCE that a detector with those
+  properties is complete.** **A dependent withdrawal has no phrase of its own**,
+  because inferences are not quoted verbatim.
+- **"doubly degenerate" is TRUE of the UNIT eigenvalue** (rank-2 Haar projector —
+  three live correct uses) and withdrawn only of the **mixed dominant** one.
+
+> **A phrase can only be enforced if it is false in EVERY context it appears in.**
+
+**~60% of rule 20 is automatable by claim count. The remaining 40% is a property of
+the claims, not a gap in the tool.** That is the honest scope of the mechanism and
+he stated it before I could ask.
+
+**And he named the test for what it does NOT do** —
+`test_no_new_copies_of_a_withdrawn_claim`, a tripwire on reappearance rather than
+the stronger property — because **an occurrence that ASSERTS a withdrawn claim and
+one that RECORDS its withdrawal are the same bytes.** *"Naming a check for what it
+doesn't do is our C5 shape, and committing that in the tool built to catch the
+others would be poor taste."*

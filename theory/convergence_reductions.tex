@@ -860,6 +860,31 @@ similarity in its own first sentence, and a full multiset match \emph{includes}
 the unit eigenvalues. Found by the Auditor (F26); the wrong version had already
 propagated to \texttt{ORDERING.md} E3, which is why the retraction is stated
 rather than the paragraph quietly rewritten.
+
+\paragraph{Where this claim propagated, so a future retraction has somewhere to
+look.} \texttt{ORDERING.md} E3 (swept), \texttt{PATTERN.md} (swept), and
+\textbf{\texttt{approximations.tex}, ``the map, per notion'', notion
+\#2/\#2$'$, which the sweep missed and which still carried the retracted text for a day
+after the retraction} (found by the formula compiler, corrected 2026-08-29).
+The corrected statement is the positive one: $\lambda_1(\cK^{\rm mixed})
+=\max_{\rm parity}\lambda_1(\cK^{\rm same}_{\rm parity})$, so \#2$'$ is free
+given \#2.
+
+\paragraph{Why the citation rule did not catch it, which is the durable part.}
+Two gaps, and both are fixable in the rule rather than by being more careful.
+\textbf{(1) The rule is forward-only.} Every reduction names the assumption
+licensing it; no assumption or proposition names the places depending on it. A
+retraction propagates along \emph{back}-links, and we had none --- hence the
+paragraph above, which is the back-link this remark was missing.
+\textbf{(2) The rule's scope excluded the shape the error took.} As written it
+binds ``every reduction in \S2 of this file''. The surviving text was a
+\emph{warning} --- ``do not infer $X$ from $Y$'' --- in a \emph{different} file.
+But a negative inference claim is theorem-shaped: it asserts that no implication
+holds, which is strictly harder to justify than the implication it forbids.
+\textbf{So the rule is hereby widened: a claim that some inference is
+\emph{unavailable} cites its ground exactly as a reduction cites its assumption,
+in any file in \texttt{theory/}.} The retracted bullet cited nothing, which
+under the widened rule is visible on inspection rather than only on collision.
 \end{remark}
 
 \begin{remark}[two things that must \emph{not} be inherited from

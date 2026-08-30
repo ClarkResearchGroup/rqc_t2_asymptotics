@@ -1315,9 +1315,41 @@ are the content:
         blocks. The same-sign kernel has two stationary vectors, so the
         second-largest eigenvalue of the unrestricted kernel is $1$, not the
         gap.
-  \item \textbf{Do not infer the strong gap from the weak one.} The sectors
-        share a spectrum but have different unit-eigenvalue multiplicities, so
-        equal spectra do not give equal gaps. Compute both.
+  \item \textbf{The strong gap \emph{equals} the weak gap. Do not compute
+        both.} Licensed by \texttt{convergence\_reductions.tex}
+        Prop.~\texttt{prop:sectorsim}: the two sectors' label kernels are
+        similar by the explicit invertible $M_n=m^{\otimes n}$, hence have
+        identical spectra \emph{with identical multiplicities} --- the unit
+        multiplicity is $2$ in either sector, so deleting the unit eigenspace
+        deletes the same two entries. With
+        Prop.~\texttt{prop:mixedparity} this sharpens to
+        $\lambda_1(\cK^{\rm mixed})
+         =\max_{\rm parity}\lambda_1(\cK^{\rm same}_{\rm parity})$
+        exactly, which is the previous bullet's deliverable. \textbf{Notions
+        \#2 and \#2$'$ are one number}, and \#2$'$ costs nothing beyond \#2.
+        \emph{Hypothesis, since this is the bullet's only one:}
+        Prop.~\texttt{prop:sectorsim} carries no assumption label but does
+        require the family's layers to be built from the per-edge kernels with
+        \emph{sector-independent} mixing weights --- discharged taxonomy-wide by
+        construction, and a family whose gate distribution differed between
+        sectors would fall outside it.
+
+        \textbf{Do not widen this into ``the mixed sector need never be
+        computed.''} The similarity is not an isometry: everything spectral
+        transfers and nothing metric does
+        (\texttt{convergence\_notions.tex} \S3.2). Notion \#4 still genuinely
+        needs the mixed sector, and \#2$'$ is the \emph{only} strong notion this
+        bullet makes free.
+
+        \textbf{[RETRACTION, 2026-08-29.]} This bullet previously read ``Do not
+        infer the strong gap from the weak one. The sectors share a spectrum but
+        have different unit-eigenvalue multiplicities, so equal spectra do not
+        give equal gaps. Compute both.'' That is the claim retracted at
+        \texttt{convergence\_reductions.tex} Rem.~\texttt{rem:gapretraction} ---
+        the unit multiplicity is $2$ either way --- and it survived here because
+        the earlier sweep reached \texttt{ORDERING.md} and \texttt{PATTERN.md}
+        and not this file. Cost of the survival: a reader of this file alone
+        computes both sector gaps for no reason.
   \item Converting a gap to any other notion costs $\sqrt{1/\pi_{\min}}\sim2^n$,
         so a constant gap certifies only $T=O(n)$ against an $O(\log n)$ truth
         (\texttt{convergence\_notions.tex} \S3.4). \textbf{This notion cannot be

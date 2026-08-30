@@ -1077,3 +1077,51 @@ results are produced at exceed the sizes they are independently checked at.
 **Explicitly NOT recommended**, and the reason is the good part: prefix-sharing
 the oracle's mixture is exact CSE, but *it gives the oracle the same control-flow
 shape as the production recursion, and independence is its only property.*
+
+## PLAN-D9 — §1.2's three-slope test CANNOT PASS on a family with an n-dependent gap — Percy, TOP
+The most consequential playbook defect found so far, and it is structural rather
+than a wording fix.
+
+`T_reach` depends on eps through `ln(1/eps)/(-ln lambda_1)`, and on the path
+`-ln lambda_1 ~ 0.2/(n-1)`. So consecutive eps decades' slopes **must** differ by
+`ln(10) * d[1/(-ln lambda_1)]/dn = 5 ln 10 = 11.51`. **Measured separations:
+11.83 and 11.88**, and the gap *grows* with n.
+
+> §1.2's three-slope test presumes the eps-dependence of `T_reach` is
+> n-independent — an additive constant. That holds for a `Theta(1)` gap, as PM
+> has. **It is false whenever the gap carries n-dependence, and then the test
+> cannot pass however asymptotic the family is.**
+
+**And the failure branch makes it worse:** it sends you to §1.3 to reach larger
+n, which on such a family is pure wasted work — larger n *increases* the spread.
+
+**The replacement invariant is free and already validated**: the collapse of
+`[T(eps1) - T(eps2)]/ln(eps2/eps1)` onto `1/(-ln lambda_1)`, per n. Passes to
+2.3e-3 at n=4..10. It needs no amplitude.
+
+## PLAN-D9b — the hazard in the deliverable's own currency
+Second mode's surviving weight at `T_reach(1e-3)`, path:
+
+| n | 4 | 8 | 10 | 16 | 20 | 32 | 64 |
+|---|---|---|---|---|---|---|---|
+| residual | 0.0% | 0.3% | **1.7%** | **16%** | **30%** | **62%** | **89%** |
+
+**A rank-1 Phase 2 fit validated on n<=10 would look excellent — 1.7% — and be
+wrong by a factor of order one at n=32.** `g_out = Theta(n^-3)` while
+`T_reach = Theta(n)`, so their product decays like `n^-2`.
+
+The Implementer's framing is the general warning: *the hazard is not that the
+family is badly behaved, it is that **the family looks well behaved exactly
+where it can be checked.*** Recorded before any fit exists.
+
+## PLAN-D10 — §0.6 item 6 gives the wrong reason to prefer the additive gauge
+Its stated reason is that the ratio gauge needs A6. **A6 holds at every depth on
+the path**, so that argument was unavailable and the ratio gauge looked licensed.
+The Implementer chose additive anyway for a different reason: the ratio recursion
+acts on **functions** while `apply_layer` carries **rows**, so using it needs a
+transposed applier — §0.6 item 1's error, measured on this family at exactly
+**0.00e+00** on every diagonal readout.
+
+*"Reaching for the conditionally-licensed gauge and writing a new applier to use
+it would have traded a real assumption for a silent bug."* The item needs that
+clause; the A6 reason alone points the wrong way on a reversible family.

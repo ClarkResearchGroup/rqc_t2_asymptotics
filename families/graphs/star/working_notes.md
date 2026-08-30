@@ -714,3 +714,529 @@ numbers rather than words: §0.6 item 1 (a transposed applier is `0.0` on a star
 diagonal readout at `n = 6, 8` and `1.5e-1`–`3.5e-1` on the full kernel) and
 §0.6 item 5 (the mixed all-ones row is `TVD = 0.0` exactly with `delta_b` and
 `0.9999847` with the support measure at `n = 8`).
+
+## 2026-08-30 — Iggy Implementer (star), F37 applied: the normalisation column above was the round-off of a division
+
+Adam's F37 (`auditor_suggestions.md`, review C18; task C18-4). **Correcting the
+teeth table two entries above, and conclusion 1 with it.** The finding is right
+and the argument is arithmetic rather than empirical, so there was nothing to
+re-measure before agreeing: `gate_reduced.py` normalised the corrupted reference
+one line before asking whether it summed to one, and `abs((x/x.sum()).sum() - 1)`
+is `O(eps_mach)` for every finite non-zero `x`. The `0.0` and `3.3e-16` in that
+column are a division's round-off. **No tolerance repairs it.**
+
+Three things changed in `gate_reduced.py`, and one of them is a physics
+correction rather than a bookkeeping one.
+
+**(i) The corruption was two corruptions.** It rebuilt the closed form without
+multiplicities, which in the **mixed** sector also silently restored the
+absorbing all-ones orbit that `orbit_haar` zeroes. So the mixed rows above were
+"multiplicity dropped **and** the `PATTERN.md` 0.6 item 5 reference bug", and
+the two were not separable in the number. Now built as `Pi/mult` — exactly
+`m(C)` forgotten and nothing else — so the mixed `tvd_bad` moved.
+
+**(ii) Two variants, because they are two corruptions.** Dropped-and-not-
+renormalised (PM's C1) and dropped-and-renormalised (PM's C3). The old row was
+C3, the strictly nastier one, wearing C1's label. Plus a `control_correct_reference`
+row, which the table above did not have at these `n`.
+
+**The corrected table.** `q = 2`, `depth = 4`, `h = 2`, `cb = 0`, from
+`results/gate_reduced.json`:
+
+| reference | sector | `reference_mass_defect` | detailed balance | `tvd_good` | `tvd_bad` |
+|---|---|---|---|---|---|
+| control | same | `2.2e-16` | `1.9e-17` | 0.60875 | 0.60875 |
+| `m(C)` dropped, raw | same | **`6.7e-01`** | **`6.3e-2`** | 0.60875 | 0.62392 |
+| `m(C)` dropped, renormalised | same | `5.6e-16` | **`6.3e-2`** | 0.60875 | 0.64477 |
+| control | mixed | `1.1e-16` | `5.7e-17` | 0.60169 | 0.60169 |
+| `m(C)` dropped, raw | mixed | **`7.1e-01`** | **`1.9e-1`** | 0.60169 | 0.55158 |
+| `m(C)` dropped, renormalised | mixed | `0.0` | **`1.9e-1`** | 0.60169 | 0.57884 |
+
+(`n = 6` reads `4.3e-1` / `4.9e-1` on the raw rows, same shape.)
+
+**Conclusion 1 above is superseded.** It said normalisation never fires on the
+multiplicity bug. The correct statement is: *normalisation fires at `6.7e-1`–
+`7.1e-1` on a dropped multiplicity that has not been renormalised, and is
+`O(eps_mach)` — arithmetically, not marginally — on one that has. Detailed
+balance fires at `6.3e-2`–`1.9e-1` on both.* The old sentence's conclusion was
+true of the case it named and was not evidenced by the number quoted for it.
+Conclusion 2 (the sign of the error is not always an under-report) survives and
+is now cleaner: at `n = 8` same-sign the renormalised drop reads `0.645` against
+the true `0.609`, an **over**-report.
+
+**(iii) The propagated-mass guard does not exist on this route, and that is a
+result rather than a gap.** Adam asked for `abs(w.sum())` taken *before* the
+reprojection, on the strength of PM's C3 reading `8.0e-1` there. Measured here
+and then derived: `orbit_chain` is row-stochastic in the class-**mass**
+coordinate, so `w -> w Q` conserves `w.sum()` exactly, and the reprojection
+`w -= w.sum()*ref` multiplies it by `(1 - B)` with `B = ref.sum()`. Hence
+
+```
+    |w.sum()|  =  |1 - B|^k        pre-reprojection after k applications
+```
+
+**identically** — verified to `3.1e-16` over `n = 6, 8`, both sectors, all three
+references, `depth = 4`. Measured instance, `n = 8` same-sign, raw drop:
+`0.674, 0.454, 0.306, 0.206`, geometric in `0.674 = |1 - B|`. So the
+pre-reprojection mass sum is a **rescaling of the reference's own defect**, not
+an independent guard: exactly `0` when `B = 1`, and *decaying* rather than
+accumulating when `B != 1`. PM's `8.0e-1` is a ratio-gauge number, whose
+invariant is `<pi, u> = 0` rather than a mass sum, and it does not transfer.
+Recorded as the blind spot rather than dropped — "this guard is structurally
+inert in this gauge" is the half worth keeping.
+
+**(iv) The teeth are now part of the gate**, not a printout beside it. Each
+corruption is asserted against the guard that should see it **and** against the
+guard that should be blind to it — the renormalised drop is asserted to leave
+`reference_mass_defect` below `1e-12`, so that silence is pinned as a property
+rather than re-read as a pass. Demonstrated able to fail: swapping the two
+multiplicity labels takes the classifier from `18/18` to `10/18`, rejecting
+exactly the eight multiplicity rows.
+
+**Names.** `normalisation_bad` -> `reference_mass_defect` (object: the
+reference; placement: as supplied), with
+`propagated_mass_{pre,post}_reprojection_max` for the other object and the two
+placements. Both distinctions decide the value, and the old name carried
+neither.
+
+**Not changed, and it is not mine:** the `3.3e-16` inherited into `PATTERN.md`
+§0.6 item 3 and §2.8/§C. That figure came from this file; its replacement is the
+table above. Reported upward rather than edited — `PATTERN.md` is the Planner's
+(C18-2).
+
+## 2026-08-30 — Iggy Implementer (star), all nine notions, both sectors
+
+`notions_all.py`; `results/notions_all.json`, `results/notions_all_curves.json`,
+`reference/notions_all.json`. **66 s**, well inside the cap. `phase1.py` ran the
+same-sign sector only — four of the nine — so the five that need the mixed
+sector were ungated and unrecorded. They are both now.
+
+**Gate — PASS.** All nine, orbit route against the dense `2^n` route through
+`shared.notions.notions_at_depth`, `n = 6, 8, 10`, `q = 2`, depths `1..6`, both
+sectors. Worst relative discrepancy over the whole set: `1.7e-15`. `A1` is run
+both ways so the weak notions are visibly unmoved by the declaration.
+
+### The result that is not bookkeeping: `relative_strong` has no memory wall here
+
+`PATTERN.md` §D says the mixed half of `relative_strong` is a max over `4^n`
+label **pairs** with no dominant-pair theorem, so the only route is exhaustive
+evaluation of the whole `2^n x 2^n` array, and the wall is **memory**.
+
+On the star that array is `S_1 x S_{n-1}`-invariant, so the pair max collapses to
+`2n` distinct rows times `2(h+1)(n-h)` orbits — `O(n^3)` numbers, not `4^n`. The
+reduction is legal **for a ratio readout** because `pi` is constant on orbits
+(`PATTERN.md` 1.3: kernel lumpability alone is not sufficient), so `R_b/pi_b` is
+orbit-constant and the ratio of class masses equals the ratio of per-label
+values with the multiplicities cancelling. **So this family computes
+`relative_strong` exactly at `n = 40`, against §D's `n ~ 12`-ish memory wall, and
+without any dominant-pair claim** — the max is taken over every orbit pair, not
+assumed to sit anywhere.
+
+Generalisation, stated so it is not over-read: this is not a solution to §D. It
+works because the star has a large automorphism group. `graphs/path` and
+`graphs/cycle` have `O(1)` and `O(n)` automorphisms and get nothing like it;
+`graphs/complete` and `perfect_matching` have `S_n` and should get **more**.
+The right statement is *the §D wall is a wall for families with small
+automorphism groups*, and nobody has checked that against the `S_n` families.
+
+### The nine, at `q = 2` — depth to reach `1e-2`
+
+| n | anti | rel_weak | add_weak | rel_strong | add_strong |
+|---|---|---|---|---|---|
+| 6 | 41.70 | 49.67 | 42.78 | 80.77 | 52.55 |
+| 12 | 97.20 | 113.36 | 88.35 | 278.85 | 126.69 |
+| 24 | 214.88 | 260.04 | 194.84 | 1063.14 | 283.37 |
+| 40 | 387.86 | 468.68 | 343.35 | 2905.79 | 502.05 |
+
+`measurable_* = additive_*` at `k = 2`; `spectral_gap_strong = spectral_gap_weak`
+by §A G2. The mixed sector attains **both** strong notions at every `n = 6..40`.
+
+**The strong and weak relative errors have different exponents, and that is the
+headline.** Fitted over `n = 20..40`:
+
+```
+relative_weak    T(1e-2) = 12.94 n - 49.97      r = 0.99995   (linear)
+relative_strong  T(1e-2) =  1.800 n^2 + 25.9    r = 0.9999998 (quadratic)
+additive_strong  T(1e-2) = 13.59 n - 42.3       r = 0.99997   (linear)
+```
+
+So on this family `relative_strong` is not `relative_weak` with a sector max
+tacked on: it is a **different power of `n`**. Everything else on the list is
+`Theta(n)`.
+
+**Leading-order derivation of the `n^2`, with nothing fitted.** The mixed
+sector's reference is the support measure, so the depth-0 deviation at the
+worst row is `1/pi_min - 1` with `pi_min = (q^2-1)/(q^{2n}-1)`, i.e.
+`~q^{2n}/(q^2-1)`; the gap is `1 - lambda_1 = (1 - q^-2)/n`. Hence
+
+```
+T(eps)  ~  n [ 2n ln q - ln(q^2 - 1) + ln(1/eps) ] / (1 - q^-2)
+        =  1.848 n^2 + 4.68 n            at q = 2, eps = 1e-2      [D]
+```
+
+against the measured `1.800 n^2 + 25.9`. The **ratio measured/predicted rises
+monotonically `0.854 -> 0.924` over `n = 6..40`** — converging towards 1 from
+below, which is the sign a leading-order form should have here, and it is
+recorded rather than fitted. `PATTERN.md` 2.6 says slope before amplitude and
+2.8 says ablate before fitting; the residual is a *finite-`n` gap correction*
+plus an *amplitude* and those have not been separated. **No constant fitted.**
+This is the Phase 2 entry point for the strong notions and it is open.
+
+### Two things I got wrong first, both of the "plausible wrong answer" kind
+
+**(1) A common read depth manufactured a finding.** The first version read every
+diagnostic at `relative_strong`'s `1e-2` crossing. At `n = 24` that is depth
+`1063`, where the **additive** error has decayed to `~1e-100`; `_winning_sector`'s
+`max(|m|, |s|, 1.0)` tolerance then calls the two sectors a `tie`, and the table
+read *"the sectors tie from `n = 24`"*. Nothing was below a floor check, because
+nothing was checked against a floor — the value was simply read at the wrong
+depth. `PATTERN.md` rule 11 covers argmax **labels**; a strong notion's winner is
+an argmax over **sectors** and inherits the rule verbatim. Fixed: every
+diagnostic is now read at its own notion's crossing depth, and the value at that
+depth is recorded beside it so the read is auditable. With that, the winner is
+`mixed` for both strong notions at every `n`.
+
+**(2) The depth budget was the weak notion's.** `phase1.py` uses `Tmax = 20n + 40`,
+right for a notion starting at `O(1)`. `relative_*` starts at `~q^{2n}`, so its
+crossing is `O(n^2)`, and `20n + 40` returned `None` for `relative_strong` from
+`n = 14` — which reads as *"the notion does not converge"* rather than *"the scan
+was too short"*. `PATTERN.md` rule 10 ("don't scan deep") is right and is about
+the *asymptotic* regime; it does not say how far the pre-asymptotic regime
+reaches, and on this family the two notions' answers differ by a factor of `n`.
+
+### PATTERN.md defect: Phase 0's tolerance is on the wrong scale for a ratio notion
+
+Phase 0 says *"use a small multiple of `shared.notions.row_functional_floor(n) =
+2^n * eps_mach`"*, and justifies it with measured **entrywise kernel** residuals
+(`3.0e-15` at `n = 4`, `1.9e-14` at `n = 6`). That is the right scale for a
+kernel entry or a TVD — both `O(1)`. **It is the wrong scale for the
+relative-error notions, whose size in the pre-asymptotic regime is `~1/pi_min ~
+q^{2n}`.**
+
+Measured, and it is a rejection of two correct routes rather than a near miss:
+
+| n | T | `relative_strong` | abs diff | rel diff | prescribed abs tol | verdict |
+|---|---|---|---|---|---|---|
+| 8 | 5 | `1.217e4` | `3.64e-12` | `3.0e-16` | `3.64e-12` | exactly on the line |
+| 10 | 1 | `3.185e5` | `5.82e-11` | `1.8e-16` | `1.46e-11` | **REJECTED** |
+| 10 | 5 | `1.947e5` | `2.91e-11` | `1.1e-15` | `1.46e-11` | **REJECTED** |
+| 10 | 6 | `1.840e5` | `2.91e-11` | `8.4e-16` | `1.46e-11` | **REJECTED** |
+
+Under two ULP, on both routes, and the rule rejects it. **This is not the
+accumulation Phase 0 already warns about** ("a fixed `1e-12` starts failing
+around `n = 12` for reasons that are pure accumulation"): that mechanism makes
+the absolute residual *grow*, and it is quoted as arriving at `n ~ 12`. This one
+arrives at `n = 10` and is the absolute residual staying at a few ULP **of a
+number that is itself exponentially large**. Scaling the tolerance with `2^n`
+does not help, because the object grows like `q^{2n}`.
+
+The fix here is a two-armed tolerance,
+`d <= max(64 * 2^n * eps_mach, 64 * eps_mach * |value|)` — the absolute floor
+where the notion is `O(1)` (every `l1` notion), the relative arm where it is not
+(every ratio notion). Worst relative discrepancy over `n = 6, 8, 10`, both
+sectors, depths `1..6`, all seven depth-dependent notions: **`1.7e-15`**, so the
+relative arm carries ~8x headroom. `notions_all.py` records
+`rejected_by_absolute_rule` on every row, so the defect stays visible in the data
+and not only in prose. **Reported for `PATTERN.md`; not edited — that file is the
+Planner's.**
+
+### The diagonal collapse is numerically EXACT in the mixed sector here
+
+`max over pairs / max over diagonal = 1.0` — **bit-exact, difference `0.0e+00`** —
+at **every** depth `T = 1..1.6n^2+20n+60`, both sectors, `n = 6, 8, 12, 16, 20`,
+`q = 2`.
+
+**This is a measurement and not a licence, and the distinction is the whole
+point.** `PATTERN.md` 0.2 says the collapse needs `A1'' + A6 + A7` and that "in
+the mixed sector it genuinely fails" (5.7x on a non-PCG witness ensemble); §D
+records that at even brickwork depth the collapse is numerically exact exactly
+where it is *unlicensed*, and calls a small-`n` verification of it "actively
+misleading". This family is a third instance of that shape. Nothing here is
+computed **using** the collapse — `relative_weak` and `relative_strong` are both
+full orbit-pair maxima and `A1''` is never invoked — so the equality is an
+output, which is the only way it is safe to have.
+
+**The mechanism, which makes it unsurprising rather than deep.** The pair max is
+attained at `b`'s own orbit `(cb, h, 0)`, which is a **singleton** (multiplicity
+`C(h,h) C(n-1-h,0) = 1`) and therefore carries the smallest reference mass of any
+orbit in the row. The deviation ratio `|R_b/pi_b - 1|` is largest where `pi_b` is
+smallest, and that is the diagonal. So on the star the collapse is a statement
+about **orbit sizes**, not about `A1''`, and it would survive `A1''` failing.
+That also predicts where it would break: a family whose worst label does not sit
+in a singleton orbit.
+
+`tie_count_pair` is `1` throughout, so this is not an argmax read off a tie.
+
+## 2026-08-30 — Iggy Implementer (star), F39 lands on the F37 entry above
+
+Adam took star's over-report (`0.645` against `0.609`, `n = 8` same-sign) and
+measured both corruptions separately on `perfect_matching`. The direction is a
+property of the **coordinate**, not of the family:
+
+- **density** coordinates (per-representative values, every class term divided
+  by `m(C)`): **under**-reports, 21/21 at `n = 4, 6, 8`, every `h`;
+- **mass** coordinates (`m(C)` dropped from the reference and renormalised —
+  **what `gate_reduced.py` builds and what the table above measured**):
+  **over**-reports, 21/21.
+
+So the star row is the mass-coordinate case and its over-report is the rule
+there, not an anomaly of this family. Filed by him as F39 / `WC1`. Recorded
+here in `gate_reduced.py::_carry`'s docstring with the coordinate named, since
+the previous wording said "on this family" where the truth is "in this
+coordinate" — a family attribution for a coordinate fact is exactly the kind of
+claim that outlives its evidence.
+
+The reason the `chi^2` bridge passes under both, per his measurement: it is
+Cauchy–Schwarz between two quantities formed from the **same `(P, Pi)` pair**,
+so it holds for every normalised `Pi > 0` and never uses `Pi` being correct.
+That covers this family's row without needing a direction argument at all.
+
+## 2026-08-30 — Iggy Implementer (star): the amplitude, measured. `A ~ c n`, and the star stays in the `O(log n)` class
+
+New file `amplitude.py`, results in `results/amplitude.json`. This fills the one
+`?` in `theory/all_families.tex`'s anticoncentration column and retires this
+family's *"No amplitude claim is recorded"*.
+
+**The question I was sent to answer**, stated as it was put to me: the star's
+leader label `(0, n-1)` sits at the **smallest** per-label reference mass in the
+row (`pi(b*)/pi_max = 3^-(n-1)`), and on `perfect_matching`'s `relative_strong`
+an argmax in that position has amplitude `1/pi~`, exponential in `n`, which is
+what makes that row `Theta(n)` gates per site. **If the star's amplitude were
+`1/pi(b*)` the star would be a second `Theta(n)` cell.** It is not.
+
+### The numbers
+
+`A(b) = c_1(b) = u_1(b)^2`, the dominant eigenvector squared at the label, with
+`u` in **density** (per-label function) coordinates and the eigenbasis
+orthonormal in `L2(pi)` **of `b`'s own parity block** (`A7` — the two blocks have
+different `lambda_1`, `0.93613` and `0.93460` at `n = 12`, and using the wrong
+one is a silent error). Both labels read here sit in **singleton** classes
+(`m = C(n-1,0) = C(n-1,n-1) = 1`), so for these two labels the per-label and
+class-mass coordinates coincide numerically — a property of these two labels,
+not a general permission.
+
+```
+A_anticoncentration(n)  =  0.4082 n + 0.56       [FITTED]  q=2, n=16..448
+A_relative_weak(n)      =  2.1214 n - 4.37       [FITTED]  q=2, n=16..448
+```
+
+`A/n`, and its Richardson extrapolation in `1/n` (consecutive pairs):
+
+| n | 16 | 32 | 64 | 128 | 256 | 384 | 448 |
+|---|---|---|---|---|---|---|---|
+| `A_anti/n` | 0.476602 | 0.430987 | 0.417922 | 0.412745 | 0.410420 | 0.409679 | 0.409471 |
+| one Richardson step | | 0.403496 | 0.407323 | 0.408040 | 0.408199 | 0.408220 | 0.408220 |
+| `A_lead/n` | 1.809270 | 1.974752 | 2.051178 | 2.086930 | 2.104285 | 2.109998 | 2.111624 |
+| one Richardson step | | 2.129967 | 2.123164 | 2.121749 | 2.121424 | 2.121379 | 2.121379 |
+
+At the other `q`, `n = 16..256`:
+
+| q | `c_anti` | `c_leader` | `c_leader/c_anti` | `((q+1)/(q-1))^{2(1-q^-2)}` |
+|---|---|---|---|---|
+| 2 | 0.40822 | 2.12138 | 5.19651 | 5.196152 |
+| 3 | 0.53295 | 1.82772 | 3.42946 | 3.428976 |
+| 4 | 0.61706 | 1.60778 | 2.60614 | 2.605952 |
+
+**The last two columns are the check that matters and it was not available
+before.** The amplitude *ratio* was previously obtained only as
+`(depth gap) x ln(1/lambda_1)` from crossing depths at `n = 68..448`
+(section 3.4 of `theory.tex`). Here it comes out of two eigenvector components
+at one depth-free eigensolve, sharing no arithmetic with that route, and the two
+agree to `7e-5`, `1.4e-4`, `6e-5` relative at `q = 2, 3, 4`. **Two independent
+routes to `3^{3/2}`.**
+
+### The scaling, which is the actual deliverable
+
+```
+ln A(n) / n :  0.127 (n=16)  0.0514 (64)  0.0182 (256)  0.0116 (448)   -> 0
+```
+
+`ln A = ln n + ln c + o(1)`, so `ln A = Theta(log n)` and **gates per site is**
+
+```
+T(eps)/n  =  1.333 [ ln(0.408 n) + ln(1/eps) ]        anticoncentration
+          =  1.333 [ ln(2.121 n) + ln(1/eps) ]        relative_weak
+```
+
+both `O(log n)`. **The star is NOT a second `relative_strong`.**
+
+### The discriminating form, since `ln A / n -> 0` alone is the weak statement
+
+`ln A/n -> 0` rules out `A = e^{Theta(n)}` but the strong-sector agent's
+discipline on `perfect_matching` is the right one: quote `A * pi(argmax)`,
+because that is what separates `1/pi` from `n/pi` and from anything polynomial.
+Measured, `q = 2`, same-sign, both coordinates equal here (singleton classes):
+
+| n | 16 | 64 | 128 | 256 | 448 |
+|---|---|---|---|---|---|
+| `A_anti * pi(0)` | `1.53e-1` | `5.40e-7` | `1.08e-14` | `2.18e-30` | `3.91e-54` |
+| `A_lead * pi(b*)` | `4.04e-8` | `2.32e-36` | `1.38e-74` | `2.41e-151` | `1.07e-266` |
+
+Both go to **zero**, geometrically — `10^{-0.125 n}` and `10^{-0.60 n}`, which
+are exactly `pi(0) ~ 2 (3/4)^n` and `pi(b*) ~ 2 (1/4)^n` times a linear factor.
+So the amplitude is **not** `1/pi(argmax)` and not `n/pi(argmax)`: it is
+`Theta(n)` outright, and `A * pi` inherits the whole of `pi`. On PM's
+`relative_strong` the same quantity tends to `1`. **Same shaped question, opposite
+answer, and the star's answer is the one that keeps it in the `O(log n)` class.**
+
+### Why `A` is linear in `n` — mechanism, measured, not proved
+
+Under `pi(a) ~ s^|a|` the `n` bits are i.i.d. Bernoulli(`p`), `p = s/(1+s)`, so
+the **centred Hamming weight** `f(a) = |a| - np` normalised in `L2(pi)` has
+`f(0)^2 = np/(1-p) = n s` and `f(b*)^2 -> n/s`. Those are `A_lin`, and they are
+linear in `n` for the elementary reason that a centred weight is `O(sqrt n)` from
+the mean at a typical label and `O(n)` at an extreme one, over a standard
+deviation of `O(sqrt n)`.
+
+Measured overlap `|<u_1, f>_pi|` and `A/A_lin`:
+
+| q | overlap, n=64 | overlap, n=256 | `A_anti/A_lin`, n=64 | n=256 |
+|---|---|---|---|---|
+| 2 | 0.995261 | 0.998819 | 1.25377 | 1.23126 |
+| 3 | 0.993815 | 0.998451 | 1.06891 | 1.06654 |
+| 4 | 0.993127 | 0.998282 | 1.02428 | 1.02718 |
+| 8 | 0.992407 | 0.998106 | 0.99277 | 1.00092 |
+| 16 | 0.992220 | 0.998060 | 0.98701 | 0.99709 |
+
+So `c(q) -> s = (q-1)/(q+1)` from above as `q -> infinity`, and the linear mode
+is the exact leading term only there. At `q = 2` it is 23% off.
+
+> **This table is `PATTERN.md` 0.3's amplitude warning, made quantitative on a
+> label that is NOT in the tail.** `1 - overlap` falls like `0.3/n` — the
+> eigenvector converges to `f` in `L2(pi)` — while `A/A_lin` converges to
+> `1.231`, not to `1`. **A `1.2e-3` `L2` error and a `23%` amplitude error, at
+> `pi_max`.** The document's statement of the hazard is about the *tail* label,
+> where `sigma(b)` is exponentially small; this instance says the hazard does not
+> need the tail. It is worth carrying because the tail version is easy to read as
+> "so use a label with heavy `pi`", which does not help.
+
+### The elbow — where `A lambda_1^T` is actually usable, and what it costs in band
+
+Signed residual `r(T) = (eps_exact(T) - A lambda_1^T)/eps_exact(T)`, positive
+everywhere (`PATTERN.md` 0.4: a rank-1 truncation of a non-negative spectral sum
+cannot exceed the truth — `resid_min > 0` at every depth of every row run, worst
+`1.1e-7`, so the free check passes rather than being skipped).
+
+`T_handover(eta)` is **measured**: the largest depth at which `|r| > eta`, plus
+one. Deliverable band `eps in [1e-3, 1e-1]`.
+
+| n | label | `T_hand@1e-1` | `T_reach@1e-1` | `T_hand@1e-2` | `T_reach@1e-2` | `T_hand@1e-3` | `T_reach@1e-3` |
+|---|---|---|---|---|---|---|---|
+| 16 | `(0,0)` | 81 | 89.2 | 136 | 134.5 | 189 | 180.9 |
+| 32 | `(0,0)` | 178 | 206.4 | 275 | 299.9 | 372 | 395.1 |
+| 64 | `(0,0)` | 410 | 474.0 | 607 | 664.0 | 801 | 857.2 |
+| 128 | `(0,0)` | 939 | 1070.3 | 1335 | 1453.0 | 1726 | 1842.3 |
+| 256 | `(0,0)` | 2119 | 2382.2 | 2913 | 3150.6 | 3697 | 3932.1 |
+
+**The whole deliverable band sits above the handover at every `n >= 32`.**
+`n = 16` is the exception and it is a real one: at the tight end the target
+`1e-2` is reached at `T = 134.5` against a handover of `136`, and `1e-3` at
+`180.9` against `189` — **the `n = 16` in-band targets sit inside the elbow**, by
+about 5%. Say `n >= 32` when quoting the form.
+
+Signed residual at the two targets asked for, `q = 2`, label `(0,0)`:
+
+| n | `r` at `T_reach(1e-2)` (in band) | `r` at `1.2 T_hand(1e-3)` (above handover) |
+|---|---|---|
+| 16 | `+1.063e-2` | `+1.91e-4` |
+| 32 | `+5.466e-3` | `+1.65e-4` |
+| 64 | `+5.061e-3` | `+1.48e-4` |
+| 128 | `+4.988e-3` | `+1.30e-4` |
+| 256 | `+4.966e-3` | `+1.14e-4` |
+
+Positive means the rank-1 form **under**-reports, which is the certifying
+direction. In band it under-reports by `0.50%`, flat in `n` from `n = 32`. In
+layers that is
+
+```
+T_reach_exact - T_reach_rank1  =  +0.21, +0.23, +0.43, +0.85, +1.69 layers
+                                  at n = 16, 32, 64, 128, 256   (eps = 1e-2)
+```
+
+which **grows linearly in `n` and is therefore constant in the deliverable's own
+unit**: `+0.0066` gates per site at `1e-2`, `+0.064` at `1e-1`, `+0.0007` at
+`1e-3`, flat to three digits over `n = 32..256`. Against `1.333 ln(A/eps) ~ 12.3`
+gates per site at `n = 256`, that is `0.05%`. **The `A lambda^T` form is quotable
+in band; the correction is a constant and it is negligible.**
+
+### `PATTERN.md` defect #5 (star): 0.3's handover formula is not usable here
+
+0.3 gives `s >~ ln(R_r/eta)/ln(lambda_1/lambda_{r+1})`. Measured against the
+measured handover, `q = 2`, `eta = 1e-2`:
+
+| n | label | formula | measured | ratio |
+|---|---|---|---|---|
+| 16 | `(0,0)` | 145 | 136 | 1.07 |
+| 64 | `(0,0)` | 1606 | 607 | 2.6 |
+| 256 | `(0,0)` | 24803 | 2913 | 8.5 |
+| 256 | `(0,n-1)` | 119556 | 3467 | 34.5 |
+
+The formula is right at `n = 16` and **diverges from the truth as `n` grows**,
+by a factor that is itself growing. Mechanism: `R_1 = (1/pi(b) - 1 - c_1)/c_1` is
+`2.6e53` at `n = 448` — it is dominated by modes with **tiny** eigenvalues, which
+are gone after `O(1)` layers, and the formula charges the entire tail at
+`lambda_2`'s decay rate. So it is an upper bound whose looseness is exponential
+in `n` on any family whose `R_1` is exponential, which is any family whose worst
+label sits in the tail of `pi` — i.e. most of this grid.
+
+**Not proposing a replacement formula**; proposing that the handover be
+**measured** (it costs one propagation you have already run) and that 0.3 say the
+formula is an upper bound that degrades, rather than the thing to quote. As
+written, 0.3 asks for the handover depth "in a deliverable", and on this family
+following it would have reported `24803` where the truth is `2913`, and would
+have declared the deliverable band unreachable when the band is comfortably
+inside it.
+
+### What gates this
+
+`amplitude.py` runs in `3.7 s` (once measured at `37 s` under machine load; both
+far inside the cap). Six guards, each asserting a **known value of the object**
+rather than a property of the numbers:
+
+- **G1** `sum_C m(C) == 2^n`, exact.
+- **G2** the two home masses against closed forms
+  `1/pi_par(a) = Z_par/s^{c+w}` with `Z_even/odd = ((1+s)^n +- (1-s)^n)/2` —
+  `6.8e-16` relative. This is the guard that hits `A7`.
+- **G3** detailed balance, row-stochasticity and normalisation on the restricted
+  block: `2.2e-17`, `2.2e-16`, `1.1e-16`.
+- **G4** route E (eigensolve) against route P (propagation, no eigenvector
+  anywhere): `2e-6` to `5e-5`, limited by route P's own plateau drift, over
+  `n = 16..448`, both labels.
+- **G5** the sign rule at every depth.
+- **G6** both diagonal curves against the **dense `2^n` route** at `n = 6, 8`,
+  depths `1..6`: worst `1.7e-15` over 24 points. Independent construction — no
+  lumping, no closed-form reference, no parity restriction.
+
+**The teeth.** `stage_teeth` plants `A7` itself: the whole sector's stationary
+measure used as the reference in place of the parity block's. G2 goes
+`6.8e-16 -> 1.0` and the reported amplitude moves by exactly `2.0000` at both
+labels — the factor the correctness auditor's C1 class 3 predicts at `q = 2`. The
+propagation oracles are all blind to it, which is the point.
+
+**And one independent tie-in I did not plan.** `stage_reach` reproduces
+`phase1.py`'s crossing depths exactly — `1453.01` and `1727.54` at `n = 128`,
+`eps = 1e-2` — from the parity-restricted lumped chain, where `phase1.py` uses
+the `Stab(b)` orbit chain. Different reduction, different gauge bookkeeping, same
+six digits on both labels.
+
+### What I could not check
+
+- **`q = 3, 4` reach only `n = 256`**, and the leader label at those `q` is still
+  *assumed*, not measured (unchanged from section 3.4 — `amplitude.py` reads the
+  amplitude at `(0, n-1)`, it does not re-establish that `(0, n-1)` is the
+  argmax at `q != 2`). The amplitude *argmax* it does compute over both parity
+  blocks agrees, `(0, n-1)` with label tie count `1`, at `q = 2, 3, 4` and every
+  `n` run — but that is the **amplitude** claim, not the **curve** claim, and
+  `PATTERN.md` 0.5 says a range for one does not transfer to the other.
+- **No `n > 448`.** Route E's block carries a minimum class mass `~10^{-0.6n}`,
+  so the float64 dynamic-range wall at `n ~ 512` is the same wall this family
+  already records, and `amplitude.py` refuses above it rather than returning a
+  number. A log-space route would go further; nothing here needs it.
+- **No closed form for `c(q)`.** `c(2) = 0.40822` and `1/sqrt 6 = 0.4082483`
+  agree to `7e-5`, and the paired guess `c_lead = 3/sqrt 2 = 2.1213203` against a
+  measured `2.12138` is equally close and **exactly consistent** with them, since
+  their ratio is `3^{3/2}` identically. It is still not promoted: at `q = 3, 4`
+  the same construction gives `1/c^2 = 3.5208, 2.6274`, which fit no companion
+  form I tried, and section 3.4 of `theory.tex` already had to spend a second `q`
+  to kill a base-3 ambiguity on this exact family. **A two-constant coincidence
+  at one `q` is the shape of thing this family has been wrong about before.**

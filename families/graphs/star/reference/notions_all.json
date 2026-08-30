@@ -1,0 +1,407 @@
+{
+ "A1_licensed": true,
+ "A1_status": "[D] derived: the edge_averaged layer word is a single repeated letter, hence a palindrome at every depth; no orientation-word sweep exists to make it [V]",
+ "code_version": 1,
+ "family": "graphs/star",
+ "gaps": [
+  {
+   "mixed_complement_g_out_1": 0.03152346697935737,
+   "mixed_complement_lambda_1": 0.8844738837812878,
+   "mixed_vs_same_max_lambda_1": 0.0,
+   "n": 6,
+   "q": 2,
+   "same_diagnostic_ratio": 0.36839318139836374,
+   "same_g_out_1": 0.048117908588166336,
+   "same_parity0_lambda_1": 0.8844738837812878,
+   "same_parity1_lambda_1": 0.8565922005118045,
+   "spectral_gap_strong": 0.8844738837812878,
+   "spectral_gap_strong_source": "G2 similarity (m^{ox n}); NOT an independent measurement",
+   "spectral_gap_weak": 0.8844738837812878
+  },
+  {
+   "mixed_complement_g_out_1": 0.017120422957340953,
+   "mixed_complement_lambda_1": 0.909865010246136,
+   "mixed_vs_same_max_lambda_1": 0.0,
+   "n": 8,
+   "q": 2,
+   "same_diagnostic_ratio": 0.23563799057056622,
+   "same_g_out_1": 0.023343273591709512,
+   "same_parity0_lambda_1": 0.909865010246136,
+   "same_parity1_lambda_1": 0.8942877364366372,
+   "spectral_gap_strong": 0.909865010246136,
+   "spectral_gap_strong_source": "G2 similarity (m^{ox n}); NOT an independent measurement",
+   "spectral_gap_weak": 0.909865010246136
+  },
+  {
+   "mixed_complement_g_out_1": 0.005553145519574976,
+   "mixed_complement_lambda_1": 0.9249044091262312,
+   "mixed_vs_same_max_lambda_1": 1.5543122344752192e-15,
+   "n": 10,
+   "q": 2,
+   "same_diagnostic_ratio": 0.15454491309130053,
+   "same_g_out_1": 0.01254793625223416,
+   "same_parity0_lambda_1": 0.9249044091262327,
+   "same_parity1_lambda_1": 0.9197682803506584,
+   "spectral_gap_strong": 0.9249044091262327,
+   "spectral_gap_strong_source": "G2 similarity (m^{ox n}); NOT an independent measurement",
+   "spectral_gap_weak": 0.9249044091262327
+  },
+  {
+   "mixed_complement_g_out_1": 0.00164112483485368,
+   "mixed_complement_lambda_1": 0.9361339982400645,
+   "mixed_vs_same_max_lambda_1": 8.881784197001252e-16,
+   "n": 12,
+   "q": 2,
+   "same_diagnostic_ratio": 0.11467249424162912,
+   "same_g_out_1": 0.007823317743849367,
+   "same_parity0_lambda_1": 0.9361339982400636,
+   "same_parity1_lambda_1": 0.9345976854868007,
+   "spectral_gap_strong": 0.9361339982400636,
+   "spectral_gap_strong_source": "G2 similarity (m^{ox n}); NOT an independent measurement",
+   "spectral_gap_weak": 0.9361339982400636
+  }
+ ],
+ "gate_residuals": [
+  {
+   "abs_floor": 9.094947017729282e-13,
+   "depth": 1,
+   "n": 6,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 4.440892098500626e-16,
+   "worst_relative": 2.8323799998311064e-16
+  },
+  {
+   "abs_floor": 9.094947017729282e-13,
+   "depth": 2,
+   "n": 6,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 5.684341886080802e-14,
+   "worst_relative": 2.8336699332406777e-16
+  },
+  {
+   "abs_floor": 9.094947017729282e-13,
+   "depth": 3,
+   "n": 6,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 1.1368683772161603e-13,
+   "worst_relative": 5.578940952071915e-16
+  },
+  {
+   "abs_floor": 9.094947017729282e-13,
+   "depth": 4,
+   "n": 6,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 2.2737367544323206e-13,
+   "worst_relative": 1.269165593680223e-15
+  },
+  {
+   "abs_floor": 9.094947017729282e-13,
+   "depth": 5,
+   "n": 6,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 1.1368683772161603e-13,
+   "worst_relative": 1.2012177216788367e-15
+  },
+  {
+   "abs_floor": 9.094947017729282e-13,
+   "depth": 6,
+   "n": 6,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 1.1368683772161603e-13,
+   "worst_relative": 1.3630510525097854e-15
+  },
+  {
+   "abs_floor": 3.637978807091713e-12,
+   "depth": 1,
+   "n": 8,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 2.7284841053187847e-12,
+   "worst_relative": 5.01651793586833e-16
+  },
+  {
+   "abs_floor": 3.637978807091713e-12,
+   "depth": 2,
+   "n": 8,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 1.3642420526593924e-12,
+   "worst_relative": 4.390058552206936e-16
+  },
+  {
+   "abs_floor": 3.637978807091713e-12,
+   "depth": 3,
+   "n": 8,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 1.1368683772161603e-12,
+   "worst_relative": 7.931029098469434e-16
+  },
+  {
+   "abs_floor": 3.637978807091713e-12,
+   "depth": 4,
+   "n": 8,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 1.8189894035458565e-12,
+   "worst_relative": 8.828624872632179e-16
+  },
+  {
+   "abs_floor": 3.637978807091713e-12,
+   "depth": 5,
+   "n": 8,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 3.637978807091713e-12,
+   "worst_relative": 1.3736627779598122e-15
+  },
+  {
+   "abs_floor": 3.637978807091713e-12,
+   "depth": 6,
+   "n": 8,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 1.8189894035458565e-12,
+   "worst_relative": 1.7428012876593006e-15
+  },
+  {
+   "abs_floor": 1.4551915228366852e-11,
+   "depth": 1,
+   "n": 10,
+   "pass": true,
+   "rejected_by_absolute_rule": [
+    "relative_strong"
+   ],
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 5.820766091346741e-11,
+   "worst_relative": 2.220477813470518e-16
+  },
+  {
+   "abs_floor": 1.4551915228366852e-11,
+   "depth": 2,
+   "n": 10,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 7.275957614183426e-12,
+   "worst_relative": 5.65018947659064e-16
+  },
+  {
+   "abs_floor": 1.4551915228366852e-11,
+   "depth": 3,
+   "n": 10,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 1.0913936421275139e-11,
+   "worst_relative": 7.819193883374965e-16
+  },
+  {
+   "abs_floor": 1.4551915228366852e-11,
+   "depth": 4,
+   "n": 10,
+   "pass": true,
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 3.637978807091713e-12,
+   "worst_relative": 8.633689929438041e-16
+  },
+  {
+   "abs_floor": 1.4551915228366852e-11,
+   "depth": 5,
+   "n": 10,
+   "pass": true,
+   "rejected_by_absolute_rule": [
+    "relative_strong"
+   ],
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 2.9103830456733704e-11,
+   "worst_relative": 1.1421519049031147e-15
+  },
+  {
+   "abs_floor": 1.4551915228366852e-11,
+   "depth": 6,
+   "n": 10,
+   "pass": true,
+   "rejected_by_absolute_rule": [
+    "relative_strong"
+   ],
+   "rel_tol": 1.4210854715202004e-14,
+   "worst": 2.9103830456733704e-11,
+   "worst_relative": 8.384581757908205e-16
+  }
+ ],
+ "generated_by": "families/graphs/star/notions_all.py",
+ "notions_by_n_depth": {
+  "n10_T1": {
+   "additive_strong": 1.9999713897432234,
+   "additive_weak": 1.9998854472140764,
+   "anticoncentration": 6.998780673677792,
+   "measurable_strong": 1.9999713897432234,
+   "measurable_weak": 1.9998854472140764,
+   "relative_strong": 318455.1111111112,
+   "relative_weak": 87295.00000000001
+  },
+  "n10_T2": {
+   "additive_strong": 1.9992389671697308,
+   "additive_weak": 1.9984527439024389,
+   "anticoncentration": 6.287777947128652,
+   "measurable_strong": 1.9992389671697308,
+   "measurable_weak": 1.9984527439024389,
+   "relative_strong": 290838.3209876543,
+   "relative_weak": 48496.7777777778
+  },
+  "n10_T3": {
+   "additive_strong": 1.991548530148058,
+   "additive_weak": 1.987513746334311,
+   "anticoncentration": 5.67947561441439,
+   "measurable_strong": 1.991548530148058,
+   "measurable_weak": 1.987513746334311,
+   "relative_strong": 265799.0979423868,
+   "relative_weak": 27373.30123456792
+  },
+  "n10_T4": {
+   "additive_strong": 1.967950176238593,
+   "additive_weak": 1.933628048780487,
+   "anticoncentration": 5.143678004185262,
+   "measurable_strong": 1.967950176238593,
+   "measurable_weak": 1.933628048780487,
+   "relative_strong": 242974.67327541532,
+   "relative_weak": 15570.97783264747
+  },
+  "n10_T5": {
+   "additive_strong": 1.937539790048203,
+   "additive_weak": 1.8402947154471536,
+   "anticoncentration": 4.665815900077495,
+   "measurable_strong": 1.937539790048203,
+   "measurable_weak": 1.8402947154471536,
+   "relative_strong": 222134.23274961475,
+   "relative_weak": 8923.974861149218
+  },
+  "n10_T6": {
+   "additive_strong": 1.9190107121637339,
+   "additive_weak": 1.732947858966004,
+   "anticoncentration": 4.2371984451694775,
+   "measurable_strong": 1.9190107121637339,
+   "measurable_weak": 1.732947858966004,
+   "relative_strong": 203093.91698492214,
+   "relative_weak": 5160.27883443242
+  },
+  "n6_T1": {
+   "additive_strong": 1.992673992673993,
+   "additive_weak": 1.982142857142857,
+   "anticoncentration": 1.567901234567902,
+   "measurable_strong": 1.992673992673993,
+   "measurable_weak": 1.982142857142857,
+   "relative_strong": 1145.6000000000001,
+   "relative_weak": 335.0
+  },
+  "n6_T2": {
+   "additive_strong": 1.8989010989010995,
+   "additive_weak": 1.8692307692307693,
+   "anticoncentration": 1.3624691358024696,
+   "measurable_strong": 1.8989010989010995,
+   "measurable_weak": 1.8692307692307693,
+   "relative_strong": 970.8800000000002,
+   "relative_weak": 200.60000000000005
+  },
+  "n6_T3": {
+   "additive_strong": 1.8251730989010997,
+   "additive_weak": 1.4982857142857144,
+   "anticoncentration": 1.1940148148148158,
+   "measurable_strong": 1.8251730989010997,
+   "measurable_weak": 1.4982857142857144,
+   "relative_strong": 825.5129600000004,
+   "relative_weak": 122.64800000000002
+  },
+  "n6_T4": {
+   "additive_strong": 1.7101574189011,
+   "additive_weak": 1.3686685714285716,
+   "anticoncentration": 1.049719308641977,
+   "measurable_strong": 1.7101574189011,
+   "measurable_weak": 1.3686685714285716,
+   "relative_strong": 702.9573632000005,
+   "relative_weak": 75.98432000000001
+  },
+  "n6_T5": {
+   "additive_strong": 1.5783907373010997,
+   "additive_weak": 1.244252571428572,
+   "anticoncentration": 0.9242479565432111,
+   "measurable_strong": 1.5783907373010997,
+   "measurable_weak": 1.244252571428572,
+   "relative_strong": 599.1071498240004,
+   "relative_weak": 47.700108799999995
+  },
+  "n6_T6": {
+   "additive_strong": 1.4434375904154737,
+   "additive_weak": 1.1022939154285718,
+   "anticoncentration": 0.8145131633777791,
+   "measurable_strong": 1.4434375904154737,
+   "measurable_weak": 1.1022939154285718,
+   "relative_strong": 510.9061232230404,
+   "relative_weak": 30.41622579200001
+  },
+  "n8_T1": {
+   "additive_strong": 1.999542229343099,
+   "additive_weak": 1.9985294117647054,
+   "anticoncentration": 3.5124828532235934,
+   "measurable_strong": 1.999542229343099,
+   "measurable_weak": 1.9985294117647054,
+   "relative_strong": 19347.42857142857,
+   "relative_weak": 5438.999999999999
+  },
+  "n8_T2": {
+   "additive_strong": 1.990753032730602,
+   "additive_weak": 1.9846181906614784,
+   "anticoncentration": 3.12569860866157,
+   "measurable_strong": 1.990753032730602,
+   "measurable_weak": 1.9846181906614784,
+   "relative_strong": 17207.51020408163,
+   "relative_weak": 3107.571428571428
+  },
+  "n8_T3": {
+   "additive_strong": 1.9248340581368732,
+   "additive_weak": 1.905882352941176,
+   "anticoncentration": 2.799694745387865,
+   "measurable_strong": 1.9248340581368732,
+   "measurable_weak": 1.905882352941176,
+   "relative_strong": 15324.382040816325,
+   "relative_weak": 1808.632653061224
+  },
+  "n8_T4": {
+   "additive_strong": 1.901803654138539,
+   "additive_weak": 1.7641913908420508,
+   "anticoncentration": 2.515053115614262,
+   "measurable_strong": 1.901803654138539,
+   "measurable_weak": 1.7641913908420508,
+   "relative_strong": 13654.372278217408,
+   "relative_weak": 1063.5271137026236
+  },
+  "n8_T5": {
+   "additive_strong": 1.8564008576846804,
+   "additive_weak": 1.5852431997773295,
+   "anticoncentration": 2.263018638073182,
+   "measurable_strong": 1.8564008576846804,
+   "measurable_weak": 1.5852431997773295,
+   "relative_strong": 12169.471069340156,
+   "relative_weak": 631.8797667638481
+  },
+  "n8_T6": {
+   "additive_strong": 1.7946605746393507,
+   "additive_weak": 1.486869188948508,
+   "anticoncentration": 2.038507604944471,
+   "measurable_strong": 1.7946605746393507,
+   "measurable_weak": 1.486869188948508,
+   "relative_strong": 10847.797592907715,
+   "relative_weak": 380.13442065805907
+  }
+ },
+ "q": 2,
+ "route": "stab_orbit_chain, gated entry by entry against dense 2^n",
+ "status": "[V] for the seven depth-dependent notions; the two spectral gaps are [V] for weak and [D] for strong (A G2 similarity)",
+ "tolerance": "max(64*2^n*eps_mach, 64*eps_mach*|value|) -- see REL_TOL",
+ "what": "All nine notions for graphs/star, BOTH sectors, at the sizes and depths where the reduced route was gated against the dense 2^n route. Regenerate only when the physics changes."
+}

@@ -1,6 +1,7 @@
 # Star graph
 
-**Status:** Phase 0 gated, Phase 1 exact to `n = 448`, two semi-empirical forms
+**Status:** Phase 0 gated; Phase 1 exact to `n = 448` (same-sign) and to
+`n = 40` for **all nine notions in both sectors**; two semi-empirical forms
 fitted. Active in `shared.registry`.
 **Aliases elsewhere:** upstream calls it `star` too.
 
@@ -36,10 +37,28 @@ zero amplitude. `PATTERN.md` §2.4 has no slot for that; see `theory.tex` §2.3.
 | leader label | `(hub bit, leaf weight) = (0, n-1)`, tie count 1 | `q = 2`, `n = 12..60` full max |
 | anticoncentration/2-design gap | `-> 2 n ln((q+1)/(q-1))` | `q = 2,3,4`, `n = 64..448` |
 | binding resource | **float64 dynamic range at `n ~ 512`** — not time (`24 s` at `n = 448`), not memory | `q = 2` |
+| `relative_strong` | `Theta(n^2)` layers, against `Theta(n)` for every other notion — **and no `PATTERN.md` §D memory wall here** | `q = 2`, `n = 6..40` |
+| strong-notion sector | **mixed** attains both strong notions at every size | `q = 2`, `n = 6..40` |
 
 The two closed forms agree with the measurement to `5e-6` and `2e-4` relative
 respectively, with nothing fitted. The leader label is `q = 2` only, and the
 depth gap at `q = 3, 4` assumes it.
+
+**`relative_strong` escapes §D's memory wall because of the automorphism group,
+not because of anything about the notion.** §D's `4^n` pair max collapses under
+`S_1 x S_{n-1}` to `O(n^3)` orbit pairs, and the collapse is legal for a *ratio*
+readout because `pi` is constant on orbits. Read that as *"the §D wall is a wall
+for families with small automorphism groups"* — `graphs/complete` and
+`perfect_matching` carry `S_n` and should do at least as well; nobody has
+checked. No dominant-pair claim is made or needed: the max is taken over every
+orbit pair.
+
+Leading-order form, **derived, nothing fitted**, for the `n^2`:
+`T(eps) ~ n[2n ln q - ln(q^2-1) + ln(1/eps)]/(1 - q^-2)`, giving
+`1.848 n^2 + 4.68 n` at `q = 2, eps = 1e-2` against a measured
+`1.800 n^2 + 25.9`. The measured/predicted ratio rises `0.854 -> 0.924` over
+`n = 6..40` — converging from below. Separating the finite-`n` gap correction
+from the amplitude is Phase 2 and is **open**.
 
 ## Files
 
@@ -49,6 +68,8 @@ depth gap at `q = 3, 4` assumes it.
 - `working_notes.md` — the long append-only record, including the four
   `PATTERN.md` defects found and one bug that nearly became a reported result.
 - `auditor_suggestions.md` — correctness and speed findings.
+- `reference/notions_all.json` — the nine notions, both sectors, at the gated
+  sizes and depths only, with the gate residuals beside them.
 - `reference/reference.json` — pinned reference values (lumped spectrum, row
   curves, the four same-sign notions with argmax and tie count, the two closed
   forms, the three walls). Regenerate only when the physics changes, never to
@@ -69,13 +90,24 @@ depth gap at `q = 3, 4` assumes it.
 | `gate_reduced.py` | the reduced route vs the dense `2^n` route, and three teeth |
 | `phase1.py` | exact depth curves in the ratio deviation gauge |
 | `qdep.py` | the `q` dependence of both closed forms |
+| `notions_all.py` | **all nine notions, both sectors**, gated against dense `2^n` at `n = 6, 8, 10` |
 
-**Run order:** `phase0.py`, `gate_reduced.py`, then `spectrum.py` / `phase1.py`.
+**Run order:** `phase0.py`, `gate_reduced.py`, then `spectrum.py` / `phase1.py` /
+`notions_all.py`.
 Nothing in the last two should be believed without the first two having passed —
 this family produced a plausible wrong answer once already (`working_notes.md`,
 "a bug I nearly reported as a result").
 
 ## Notes
 
-The `120 s` project cap is never approached: the longest script here is `46 s`
-(`spectrum.py` to `n = 18`) and `phase1.py` reaches `n = 448` in `24 s`.
+The `120 s` project cap is never approached: the longest script here is `66 s`
+(`notions_all.py` to `n = 40`, both sectors), then `46 s` (`spectrum.py` to
+`n = 18`); `phase1.py` reaches `n = 448` in `24 s`.
+
+**One `PATTERN.md` defect is live and is not ours to fix:** Phase 0's tolerance
+rule is an *absolute* `2^n eps_mach`, which is the right scale for a kernel entry
+or a TVD and the wrong one for the relative-error notions, whose size is
+`~q^{2n}`. It **rejects two correct routes** at `n = 10` on `relative_strong` at
+a relative discrepancy of `1.8e-16`. `notions_all.py` uses a two-armed tolerance
+and records `rejected_by_absolute_rule` on every row so the defect stays in the
+data. Detail in `working_notes.md`.

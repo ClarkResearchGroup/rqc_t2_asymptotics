@@ -100,6 +100,35 @@ def routes():
                     'dense layer is never the object. At n=20 the state is '
                     '8 MiB where the dense layer would be 8192 GiB.',
         },
+        'stab_orbit_chain': {
+            'what': 'the Stab(b) orbit chain of reduced.py: states (c, u, v) '
+                    '= (hub bit, ones among b\'s h marked leaves, ones among '
+                    'the other n-1-h), 2(h+1)(n-h) states, 2n distinct rows. '
+                    'THE ROUTE EVERY PHASE 1 AND NINE-NOTION NUMBER COMES '
+                    'FROM.',
+            'valid_n': (2, 448),
+            'exact': True,
+            'note': 'legal for a RATIO readout, not only an additive one, '
+                    'because pi is constant on orbits -- kernel lumpability '
+                    'alone would give the class masses and not the per-label '
+                    'pi the ratio needs (PATTERN.md 1.3). Gated entry by entry '
+                    'against dense_2n by gate_reduced.py at n=6,8 and by '
+                    'notions_all.py at n=6,8,10, both sectors. The wall is '
+                    'float64 DYNAMIC RANGE, not time and not memory: the '
+                    'smallest positive reference mass is 1.11e-308 at n=512, '
+                    'and row_curve raises DynamicRangeExceeded below 1e-290. '
+                    'Above n=60 the max over leaf weights is taken over a '
+                    'documented h subset, recorded as h_set in every row.',
+        },
+        'lumped_2n_chain': {
+            'what': 'the h=0 case of the above: (hub bit, leaf weight), 2n '
+                    'states. This IS the trivial S_{n-1} isotypic block.',
+            'valid_n': (2, 1024),
+            'exact': True,
+            'note': 'gives lambda_1 of the full block correctly and NOT '
+                    'lambda_2: that level lives in the standard representation '
+                    'and is invisible here. Do not read a rank off it.',
+        },
         'definitions_oracle': {
             'what': 'K(b,a) = Tr[Pi_a Phi(Pi_b)]/Tr Pi_b propagated on the '
                     'full (q^2)^n two-copy operator, via the invariant-theory '

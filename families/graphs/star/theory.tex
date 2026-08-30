@@ -182,6 +182,54 @@ predicts, $\Delta T$ per decade $= \ln 10/\ln(1/\lambda_1)$, to $0.19\%$ flat in
 $n$ over $n=16..448$, with nothing fitted and with $\lambda_1$ taken from an
 independent eigensolve.  \textbf{[V]}.
 
+\subsection{The strong notions, and why \texttt{relative\_strong} is a
+different power of $n$}
+Both strong notions are attained by the \textbf{mixed} sector at every
+$n=6..40$, $q=2$, read at each notion's own $10^{-2}$ crossing depth.  Fitted
+over $n=20..40$, depth to reach $\varepsilon=10^{-2}$:
+\[
+\begin{aligned}
+\texttt{relative\_weak}   &= 12.94\,n - 49.97 &&(r = 0.99995)\\
+\texttt{additive\_strong} &= 13.59\,n - 42.3  &&(r = 0.99997)\\
+\texttt{relative\_strong} &= 1.800\,n^2 + 25.9&&(r = 0.9999998)
+\end{aligned}
+\]
+so \texttt{relative\_strong} is not \texttt{relative\_weak} with a sector max
+tacked on --- it is $\Theta(n^2)$ where everything else on the list is
+$\Theta(n)$.  \textbf{[V]} for the measurement, $q=2$, $n=6..40$.
+
+The exponent is \emph{derived}, with nothing fitted.  The mixed sector's
+reference is the support measure, so the depth-$0$ deviation at the worst row is
+$1/\pi_{\min}-1$ with $\pi_{\min}=(q^2-1)/(q^{2n}-1)$; with the gap
+$1-\lambda_1=(1-q^{-2})/n$ of \S3.1,
+\[
+  T(\varepsilon)\ \sim\ \frac{n\,[\,2n\ln q-\ln(q^2-1)+\ln(1/\varepsilon)\,]}
+                             {1-q^{-2}}
+  \ =\ 1.848\,n^2+4.68\,n \quad (q=2,\ \varepsilon=10^{-2}).
+\]
+\textbf{[D]}.  Measured/predicted rises monotonically $0.854\to0.924$ over
+$n=6..40$, converging on $1$ from below.  Separating the finite-$n$ gap
+correction from the amplitude has \emph{not} been done and no constant is
+fitted; that is the Phase~2 entry point for these notions and it is open.
+
+\begin{remark}[\texttt{relative\_strong} has no memory wall on this family]
+\texttt{PATTERN.md} \S D caps that notion by a \emph{memory} wall: its mixed
+half is a maximum over $4^n$ label pairs with no dominant-pair theorem, so the
+only route is the whole $2^n\times2^n$ array.  Here that array is
+$S_1\times S_{n-1}$-invariant, so the pair max collapses to $2n$ distinct rows
+times $2(h+1)(n-h)$ orbits, i.e.\ $O(n^3)$ numbers.  The collapse is legal for
+a \emph{ratio} readout because $\pi$ is constant on orbits, so $R_b/\pi_b$ is
+orbit-constant and the ratio of class masses equals the ratio of per-label
+values with the multiplicities cancelling --- kernel lumpability alone would not
+suffice (\texttt{PATTERN.md} \S1.3).  Computed exactly to $n=40$, with no
+dominant-pair claim: the maximum is taken over every orbit pair.
+
+The generalisation is about the \emph{group}, not the notion: the \S D wall is a
+wall for families with small automorphism groups.  \texttt{graphs/complete} and
+\texttt{perfect\_matching} carry $S_n$ and should do at least as well, and
+nobody has checked.
+\end{remark}
+
 \section{Assumptions used}
 
 \begin{itemize}
@@ -200,8 +248,32 @@ independent eigensolve.  \textbf{[V]}.
 \item \textbf{A1${}''$} is \emph{not} used.  The orbit route carries the whole
   row, so the max over label pairs is computed directly and the diagonal
   collapse is never invoked.  Separately, the collapse is measured to be exact
-  on this family ($\varepsilon_r/\text{diagonal}=1.0$ to the last bit,
-  $n=6..60$) --- recorded as a measurement, not taken as a licence.
+  on this family --- $\varepsilon_r/\text{diagonal}=1.0$ to the last bit
+  (difference exactly $0$), \textbf{in both sectors}, at every depth
+  $T=1..1.6n^2{+}20n{+}60$, $n=6,8,12,16,20$, and same-sign to $n=60$.  Recorded
+  as a measurement, never as a licence: \texttt{PATTERN.md} \S0.2 says the
+  collapse genuinely fails in the mixed sector on a witness ensemble, and \S D
+  records it holding numerically at even brickwork depth where it is
+  \emph{unlicensed}.  This is a third instance of that shape.
+
+  The mechanism here makes it unsurprising rather than deep, and predicts where
+  it would break: the pair max is attained at $b$'s own orbit $(c_b,h,0)$, whose
+  multiplicity is $\binom{h}{h}\binom{n-1-h}{0}=1$, so it carries the smallest
+  reference mass in the row --- and $|R_b/\pi_b-1|$ is largest where $\pi_b$ is
+  smallest.  So on the star the collapse is a statement about \emph{orbit
+  sizes}, not about A1${}''$, and it would survive A1${}''$ failing.  A family
+  whose worst label does not sit in a singleton orbit would break it.  Tie count
+  is $1$ throughout, so this is not an argmax read off a tie.
+\item \textbf{A1} (transposition invariance) is \emph{declared}, \texttt{True},
+  \textbf{[D]} --- it has no shared source and \texttt{shared/notions.py}
+  refuses a default.  Every layer is one Haar gate on one uniformly drawn spoke
+  drawn i.i.d.\ across depth, so the depth-$T$ layer word is a single repeated
+  letter and is trivially a palindrome; the mechanism that makes A1 fail for
+  brickwork at even depth --- a non-palindromic word --- cannot arise on an
+  \texttt{edge\_averaged} rule at any depth.  \textbf{[D] and not [V]}: no
+  orientation-word sweep exists in this repo to measure it against.  The four
+  strong notions inherit that status.  The declaration is run both ways in
+  \texttt{notions\_all.py}, so the weak notions are visibly unmoved by it.
 \item \textbf{A2, A3, A5}: one gate set per layer drawn i.i.d.\ across depth, so
   the depth-$T$ kernel is a power and the spectral sum is a sum of
   $\lambda_i^T$.
@@ -277,8 +349,19 @@ this repo had recorded for the star; that figure and
 \item The standard-representation block --- reachable as the $h=1$ orbit chain
   minus the trivial block --- has not been characterised.  It is what sets the
   rank for labels that are \emph{not} leaf-symmetric.
-\item The mixed sector's depth curves have not been run at large $n$; only its
-  spectrum has.
+\item \textbf{Resolved 2026-08-30:} the mixed sector's depth curves are run to
+  $n=40$ and all nine notions are gated in both sectors
+  (\texttt{notions\_all.py}).  What remains open is the \emph{amplitude} behind
+  \texttt{relative\_strong}'s $1.800\,n^2$ against the derived $1.848\,n^2$ ---
+  the ratio converges on $1$ from below and nobody has separated the finite-$n$
+  gap correction from the amplitude.  \texttt{PATTERN.md} \S2.8 forbids fitting
+  it before that ablation.
+\item Does \texttt{relative\_strong}'s escape from \texttt{PATTERN.md} \S D's
+  memory wall transfer to the $S_n$ families?  The argument used here is purely
+  about the automorphism group, so \texttt{graphs/complete} and
+  \texttt{perfect\_matching} should do at least as well.  If they do, \S D's
+  wall is a statement about families with small automorphism groups rather than
+  about the notion, and its $n\sim12$ figure needs the qualifier.
 \end{enumerate}
 
 \end{document}

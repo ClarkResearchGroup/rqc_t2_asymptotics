@@ -30,7 +30,12 @@ $n-1$ gates (open) or $n$ (periodic).  Dividing by $n$ is what makes the rows
 comparable; the depths in the per-cell files are not.
 
 \begin{center}
-\small
+% The table was 168pt overfull before the additive/measurable columns were
+% filled and 240pt after. `compiles' is not `fits on the page' -- the same
+% substitution this project already caught once, with `structurally checked'
+% standing in for `renders'. Tightened here rather than left to the reader.
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{llllllll}
 \toprule
 & \multicolumn{2}{l}{\textbf{normalised gap}} & $\widetilde\Lambda$ & \textbf{anticoncentration}
@@ -48,37 +53,55 @@ perfect matching
 \texttt{graphs/complete}
   & $1.200$ & $1.200$ & $e^{-6/5}=0.301$
   & $0.833\,\ln(0.75\,n/\varepsilon)$
-  & \na & \na & \na \\[3pt]
+  & \na & $0.833\,\ln(1.52/\varepsilon)^{a}$
+  & $0.833\,\ln(38.2/\varepsilon)^{b}$ \\[3pt]
 \texttt{graphs/star}
   & $0.750$ & $0.750$ & $e^{-3/4}=0.472$
-  & $1.333\,\ln(\,?\,/\varepsilon)$ \emph{\footnotesize amplitude not computed}
+  & $1.333\,\ln(\fitted{0.408}\,n/\varepsilon)^{d}$
   & \na & \na & \na \\[3pt]
 \texttt{graphs/cycle}
   & $0.400$ & $0.400$ & $e^{-2/5}=0.670$
   & $2.500\,\ln(\fitted{0.045}\,n^2/\varepsilon)$
-  & \na & \na & \na \\[3pt]
+  & \na & $2.500\,\ln(1.73/\varepsilon)^{a}$
+  & $2.500\,\ln(20.9/\varepsilon)^{b}$ \\[3pt]
 \texttt{graphs/path}
   & $0.200$ & $0.200$ & $e^{-1/5}=0.819$
-  & $5.000\,\ln(4.3/\varepsilon)$ \emph{\footnotesize $n\le10$}
-  & \na & \na & \na \\[3pt]
+  & $5.000\,\ln(2.30/\varepsilon)^{a,c}$
+  & \na & $5.000\,\ln(1.76/\varepsilon)^{a}$
+  & $5.000\,\ln(27.8/\varepsilon)^{b}$ \\[3pt]
 \texttt{brickwork/open}
   & $0.360$ & $\mathbf{0.446}$ & $\tfrac{16}{25}=0.640$
-  & \emph{rate} $2.241$; \textbf{no $A\lambda^T$ form}
+  & \emph{rate} $2.241^{\,e}$
   & \na & \na & \na \\[3pt]
 \texttt{brickwork/periodic}
   & $0.590$ & $\mathbf{0.893}$ & $\tfrac{256}{625}=0.410$
-  & \emph{rate} $1.120$; \textbf{no $A\lambda^T$ form}
+  & \emph{rate} $1.120^{\,e}$
   & \na & \na & \na \\
 \bottomrule
 \end{tabular}
+
+\smallskip
+{\footnotesize\raggedright
+$^{a}$ measured, $n\le10$ only.\quad
+$^{b}$ amplitude \emph{at $n=10$}; the $n$-dependence is steep and is
+\textbf{not identified} --- see \S A.\quad
+$^{c}$ \textbf{corrected}: this cell previously held the relative-weak
+amplitude --- see \S B.\quad
+$^{d}$ \textbf{measured 2026-08-30}: $A(n)=c\,n$, $A/n\to0.4082$ over $n=16..448$,
+argmax $(0,n-1)$ with tie count $1$.  $c(2)$ agrees with $1/\sqrt6$ to $7\times10^{-5}$
+and is \textbf{not promoted} --- at $q=3,4$ the same construction fits no companion
+form.\quad
+$^{e}$ \textbf{no $A\lambda^T$ form exists} (\texttt{rem:rank} proves no legal
+truncation rank), so the number is the eventual \emph{rate} and there is no
+amplitude to find. That is a result, not a gap.\par}
 \end{center}
 
 \noindent
 \textbf{Read the anticoncentration column carefully: its entries are four
 different kinds of statement.}  \texttt{path}'s amplitude \emph{is} measured
 ($5.67, 4.46, 4.21, 4.31$ at $n=4,6,8,10$ --- flat, so $\Theta(1)$, but only to
-$n=10$).  \texttt{star}'s is simply \textbf{not computed}; its own file records
-``no amplitude claim.''  \textbf{Both brickwork cells have no $A\lambda^T$ form at
+$n=10$).  \texttt{star}'s is \textbf{now measured} and \textbf{refutes the hypothesis it was
+sent to test} --- see \S C.  \textbf{Both brickwork cells have no $A\lambda^T$ form at
 all} --- \texttt{rem:rank} proves there is \emph{no legal truncation rank}, so the
 number quoted is the eventual \emph{rate} and there is no amplitude to find.  That
 is a result, not a gap.  \na\ means the notion has not been computed.  Red is
@@ -201,6 +224,122 @@ row is now a label claim, not a memory wall.}
 coefficient $0.833 = 5/6$ is $1/\lim_n n(1-\lambda_1)$, and $6/5$ was measured
 directly to $n=8192$.  Upstream conjectured $5/6$ from a fitted slope; in this
 unit it is the entry itself.
+
+\section*{C. The star's amplitude is not $1/\pi$, and the hypothesis was mine}
+
+The star's leader label $(0,n-1)$ sits at the \emph{smallest} per-label reference
+mass in its row, $\pi(b^*)/\pi_{\max}=3^{-(n-1)}$.  On perfect matching's
+\texttt{relative\_strong} an argmax in exactly that position has amplitude
+$1/\tilde\pi$, exponential in $n$, and that is what puts that row in the
+$\Theta(n)$ class.  \textbf{So the star looked like a second $\Theta(n)$ cell.}
+
+Measured: it is not.  $A(n)=c\,n$ with $A/n \to 0.4082$ over $n=16..448$, and
+$\ln A(n)/n \to 0$ ($0.127$ at $n=16$, $0.0116$ at $n=448$), which rules out
+$A=e^{\Theta(n)}$.  \textbf{The star stays logarithmic in gates per site}, and the
+table's complexity-class claim survives.
+
+\emph{The same argmax position gives an exponential amplitude on one family and a
+linear one on another.}  Sitting at the smallest reference mass is therefore not
+sufficient for the $\Theta(n)$ class --- which is worth more than the confirmation
+would have been, and is exactly why the hypothesis was sent as a hypothesis.
+
+\section*{A. The four new cells, and what their amplitude is not}
+
+The \textbf{measurable and additive} columns for \texttt{complete},
+\texttt{cycle} and \texttt{path} come from
+\texttt{families/graphs/notions\_sweep.py}: the dense $2^n$ route, $q=2$,
+$n=4,6,8,10$, both sectors, $A1$ declared \texttt{[D]} true (an
+\texttt{edge\_averaged} layer word is a single repeated letter, hence a
+palindrome at every depth).  \texttt{measurable} and \texttt{additive} were
+compared at every stored depth --- \textbf{8558 paired values, 0 disagreements}
+--- which is the $k=2$ accident holding, and is not a general fact.
+
+\textbf{The coefficient in these cells is not new.}  It is
+$1/[(-\ln\lambda)\,n/g]$, i.e.\ the reciprocal of the gap column, which is
+already closed form for all seven ensembles.  \emph{Only the amplitude is
+new}, and the amplitude is the whole of what was missing.
+
+\paragraph{Weak: the amplitude is $\Theta(1)$, and that is a surprise.}
+Across $n=4\to10$, $\sqrt n$ grows $1.581\times$.  The measured additive-weak
+amplitude grows by $0.936\times$ (\texttt{complete}), $1.084\times$
+(\texttt{cycle}) and $0.875\times$ (\texttt{path}).  It is flat.
+\textbf{Perfect matching's published entry carries $0.586\sqrt n$}, so on this
+evidence the graph families sit in a different width class.
+
+\emph{Recorded as a question, not a result.}  \texttt{numerics.tex} \S1 states
+that the stationary measure is fixed by sector and $q$ with ``nothing about the
+architecture'' entering, which argues the power of $n$ ought to be common
+across families --- so a genuine $\Theta(1)$-versus-$\Theta(\sqrt n)$ split
+would be surprising and is worth a theorist rather than another sweep.  The
+alternative is that $n\le10$, with the rate still $12$--$38\%$ short of its own
+large-$n$ value, is simply too early to see it.
+
+\paragraph{Strong: steep, and the form is NOT identified.}
+Fitting $A_s$ against candidate shapes, flattest wins:
+$A_s/2^{n/2}$ is flat to $1.06\times$ for \texttt{cycle} and $1.09\times$ for
+\texttt{path}, against $1.38\times$ and $1.49\times$ for perfect matching's
+$n^{2.449}$; \texttt{complete} fits neither, lying between $2^{n/2}$ and
+$3^{n/2}$.
+
+\textbf{This does not license writing $2^{n/2}$ into the table.}  Over
+$n=4\to10$, $2^{n/2}$ grows $8\times$ and $n^{2.449}$ grows $9.4\times$: the
+two shapes are \emph{nearly degenerate on the only range we have}, and a
+$1.06\times$ residual against a $1.38\times$ one is not enough to separate an
+exponential from a high power.  The cells therefore quote the measured
+amplitude \textbf{at $n=10$} and name no $n$-dependence at all.
+
+The distinction is not cosmetic.  If the amplitude is exponential then
+$T_\varepsilon\sim\text{coeff}\times(n/2)\ln q$ is $\Theta(n)$, and
+\texttt{additive\_strong} for these families joins the complexity class
+\texttt{STATUS.md} currently records \texttt{relative\_strong} as the
+\emph{only} member of.  If it is polynomial it stays $\Theta(\ln n)$ with
+perfect matching.  \textbf{Settling it needs $n\ge12$}, which the dense route
+cannot reach --- it walls at $n=10$, with $n=12$ roughly $23\times$ the
+per-depth cost --- so it needs a per-family symmetry reduction of the kind
+\texttt{graphs/star} built to reach $n=28$.
+
+\section*{B. A correction: \texttt{path}'s anticoncentration cell held the
+relative-weak amplitude}
+
+The previous entry read $5.000\ln(4.3/\varepsilon)$, supported by ``measured
+$5.67, 4.46, 4.21, 4.31$ at $n=4,6,8,10$ --- flat, so $\Theta(1)$''.  Those
+four numbers reproduce, to about $1\%$, the \textbf{relative-weak} amplitude
+($5.68, 4.50, 4.30, 4.48$).  They are nothing like the
+\textbf{anticoncentration} amplitude on the same runs ($0.51, 1.05, 1.66,
+2.30$), which is not flat.
+
+The mechanism is not subtle once separated.  \texttt{anticoncentration} is
+\emph{one entry} of the kernel, $K^T(0,0)/K_{\rm Haar}(0,0)-1$ at the all-zeros
+label; \texttt{relative\_weak} is the \emph{max over labels}.  The two coincide
+exactly when the argmax \emph{is} the all-zeros label, and not otherwise.
+Measured at depth $30$, ratio relative-weak / anticoncentration:
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & $n=6$ & $n=8$ & $n=10$ \\
+\midrule
+\texttt{complete} & $1.087$ & $\mathbf{1.000}$ & $\mathbf{1.000}$ \\
+\texttt{cycle}    & $1.157$ & $\mathbf{1.000}$ & $\mathbf{1.000}$ \\
+\texttt{path}     & $4.393$ & $3.175$ & $\mathbf{2.957}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+So the column head's ``$=$ relative weak'' is \textbf{family-dependent}: exact
+for \texttt{complete} and \texttt{cycle} from $n=8$, and false for
+\texttt{path}, where the two differ by a factor of three and are not
+converging.  \texttt{shared/notions.py} flags the same phenomenon in its own
+docstring --- ``a family can have an anticoncentration depth that separates
+from its 2-design depth --- the star graph does'' --- so \texttt{path} is a
+second instance of a known effect, not a new one.
+
+\emph{The number was not wrong; it was in the wrong column.}  That is the same
+failure this document already catalogues one section above --- a statement that
+does not name its object --- appearing again, in the cell added to warn about
+it.  Since \texttt{anticoncentration} is a \emph{lower} bound on relative error
+and never an upper one, the mislabelling ran in the direction that
+\textbf{understates} the depth to anticoncentrate.
 
 \section*{Provenance}
 

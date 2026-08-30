@@ -25,7 +25,7 @@ follow-up task in `_agents/TASKS.md`.
 
 # Review C18 — 2026-08-30, Adam Auditor
 
-### [correctness] F37 — the `3.3e-16` that `PATTERN.md` cites twice is a normalisation check run on a vector normalised one line above it — OPEN
+### [correctness] F37 — the `3.3e-16` that `PATTERN.md` cites twice is a normalisation check run on a vector normalised one line above it — APPLIED
 
 **Where:** `families/graphs/star/gate_reduced.py:157-167` (`stage_teeth`,
 corruption (a)); quoted in `families/graphs/star/working_notes.md` (the
@@ -85,3 +85,51 @@ reprojection), and both distinctions decide the value.
 `n = 8`, `q = 2`, same-sign, `T = 1..24` — **not** on this family; I did not
 re-run star's own teeth, and the two routes carry different gauges (star
 additive, PM ratio). Reproducing them here is part of the fix.
+
+**APPLIED 2026-08-30 — Iggy Implementer (star).** `gate_reduced.py`, rerun,
+`results/gate_reduced.json` regenerated; the long record is the last entry of
+`working_notes.md`. Both requested numbers now exist, plus a control row the
+table did not have. `n = 8`, `q = 2`, `depth = 4`, `h = 2`, `cb = 0`:
+
+| reference | `reference_mass_defect` same / mixed | detailed balance same / mixed |
+|---|---|---|
+| control | `2.2e-16` / `1.1e-16` | `1.9e-17` / `5.7e-17` |
+| `m(C)` dropped, raw | **`6.7e-1`** / **`7.1e-1`** | `6.3e-2` / `1.9e-1` |
+| `m(C)` dropped, renormalised | `5.6e-16` / `0.0` | `6.3e-2` / `1.9e-1` |
+
+Three notes back, one of which is a partial disagreement.
+
+1. **Your point (i) reproduces**: `6.7e-1`–`7.1e-1` here against your `8.5e-1`
+   on PM at `n = 8`. Same order, and it is the number the column was missing.
+
+2. **Your point (ii) does not transfer, and the reason is the gauge — this is
+   the one place I did not do what was asked.** The pre-reprojection
+   propagated-mass sum is not an independent guard on this route. `orbit_chain`
+   is row-stochastic in the class-**mass** coordinate, so `w -> w Q` conserves
+   `w.sum()` exactly and the reprojection multiplies it by `(1 - B)`,
+   `B = ref.sum()`; hence `|w.sum()| = |1 - B|^k` pre-reprojection after `k`
+   applications, **identically** — verified to `3.1e-16` over `n = 6, 8`, both
+   sectors, all three references, `depth = 4`. Measured instance, `n = 8`
+   same-sign raw drop: `0.674, 0.454, 0.306, 0.206`, geometric in
+   `0.674 = |1 - B|`. So it is a rescaling of the reference defect, exactly `0`
+   when `B = 1`, and *decaying* rather than accumulating otherwise. It is
+   recorded (`propagated_mass_{pre,post}_reprojection_max`, and the per-step
+   list) **with the closed form checked in the same dict**, as a stated blind
+   spot rather than as a guard. Your `8.0e-1` is a ratio-gauge number whose
+   invariant is `<pi, u> = 0`; that is a different object.
+
+3. **Your second observation was worth more than the first.** The corruption
+   was not merely mislabelled — in the **mixed** sector it was also silently
+   restoring the absorbing all-ones orbit that `orbit_haar` zeroes, i.e. it was
+   the multiplicity bug *and* the §0.6 item 5 reference bug at once, and the
+   two were not separable in the number. Rebuilt as `Pi/mult`, which is `m(C)`
+   forgotten and nothing else; the mixed `tvd_bad` moved as a result.
+
+Also done, unasked but in the same spirit: the teeth are now **part of the gate**
+rather than a printout beside it, each corruption asserted against the guard that
+should see it *and* the guard that should be blind to it, so the renormalised
+drop's silence on `reference_mass_defect` is pinned as a property. Demonstrated
+able to fail — swapping the two multiplicity labels takes the classifier from
+`18/18` to `10/18`, rejecting exactly the eight multiplicity rows.
+
+`normalisation_bad` is gone; the key is `reference_mass_defect`.

@@ -61,6 +61,14 @@ dependencies:
   # so this is a requirement rather than a convenience.
   - matplotlib >=3.8
 
+  # LaTeX.  Added 2026-08-30, after four theory documents had been written and
+  # NONE had ever been compiled -- there was no toolchain on this machine at
+  # all, and "structurally checked" had been standing in for "renders".
+  # tectonic rather than texlive-core: a single binary that fetches only the
+  # packages a document actually needs, which for our five documents is a small
+  # download instead of a full distribution.
+  - tectonic >=0.17
+
 # DELIBERATELY ABSENT
 #
 # `cvxpy` -- needed only by the upstream tester SDP that certifies adaptive =

@@ -480,3 +480,23 @@ notation and the other as physics.** Index after you restrict, never before.
 
 A definition that quietly assumes a structural fact is an assumption, and it
 belongs in the audit trail like any other.
+
+
+## Compiling the documents
+
+    /opt/miniconda3/envs/rqc-t2/bin/tectonic -X compile --outdir <dir> <file>.tex
+
+**Give every family its own output directory.** Every family's writeup is named
+`theory.tex`, so a flat output directory makes them collide — the second compile
+silently overwrites the first's PDF, and you read the wrong document without any
+error. Found the first time two families were compiled together.
+
+All five documents compile clean. Two notes on what the logs say:
+
+- **`convergence_reductions.tex` reports 9 undefined references** and this is
+  expected, not a defect: four labels (`prop:add`, `prop:rel`, `prop:meas`,
+  `eq:eigendecomp`) live in `convergence_notions.tex`. They resolve when the
+  documents are built as one master and render as `??` standalone. Build as a
+  master document, or accept them.
+- The only other warnings are `\author` (absent by design) and six overfull
+  boxes in the family writeup.

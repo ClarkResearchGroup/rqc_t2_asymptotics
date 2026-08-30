@@ -662,39 +662,72 @@ say so explicitly. Every one has produced a wrong number in the source work.
    | **computed** — from traces, a propagation, any float arithmetic | a **relative tolerance** | a bare `> 0` admits exact zeros sitting at `+/-1e-17` and the ratio is noise. Upstream: a spurious `eps_r = 1.078` on an ensemble whose true value is exactly `0` |
    | **closed form** | an **exact-zero test** | a relative tolerance *rejects genuine support* once the reference's dynamic range drops below it, and then under-reports |
 
-   **Every mask has two walls, and only one of them changes a number.** The
-   **support-set wall** is the `n` at which the mask first drops a state the
-   reference genuinely supports. The **answer wall** is the `n` at which it
-   drops **the argmax**. **The wall that matters is the argmax's, and it is
-   later than the support set's** — here by a factor of four to five, so a mask
-   already dropping support may still be returning the right answer. Bisected on
-   `graphs/complete`, `h = 0`, `T = 1`, same-sign / mixed:
+   **Every mask has two walls, and the gap between them is not a property of
+   the mask.** The **support-set wall** is the `n` at which the mask first drops
+   a state the reference genuinely supports. The **answer wall** is the `n` at
+   which it drops **the argmax**, and it is the one that changes a number.
+   **What sets the gap between them is which coordinate the reference is indexed
+   by, and the gap collapses to zero whenever the mask's cut quantity and the
+   argmax's identity are the same object.**
 
-   | mask | support-set wall | **answer wall** |
-   |---|---|---|
-   | `Pi > 1e-12 * Pi.max()` (`SUPPORT_TOL`) | 24 / 25 | 105 / 105 |
-   | `Pi > 1e-300` | 504 / 504 | 2404 / 2402 |
-   | `Pi > 0` | 544 / 543 | **2593 / 2591** |
-   | `isfinite(log Pi)` | none | none |
+   *Per-label reference — the two walls coincide, and there is no margin.* On a
+   per-label `pi`, the argmax of a row's ratio **is that row's own home label**,
+   and `SUPPORT_TOL` cuts on `pi(a)/pi_max` — **the same quantity**. The mask
+   therefore reaches the argmax at the instant it reaches the support set.
+   Measured on `kernels.haar_kernel(n, 3, 'mixed')`:
 
-   **Say which wall you mean every time you quote one.** Comparing one mask's
-   support-set wall against another mask's answer wall is how a careful agent,
-   with this item and item 6 both open in front of him, concluded that a repair
-   was *worse* than the bug it repaired. Both numbers he quoted were true; the
-   comparison was not. Item 6's `pi(argmax)/pi_max` is the **answer**-wall
-   coordinate; the `n = 26 / 27 / 15` below are **support-set** walls. Two
-   different walls, previously implicit in the pair of items and named in
-   neither.
+   | reference | mask | support-set wall | **answer wall** |
+   |---|---|---|---|
+   | **per-label** `pi(a)` | `SUPPORT_TOL` | **15** | **15** |
+
+   Generic, not a coincidence of one `(q, tol)`: scaling the tolerance, mixed is
+   **exactly equal** at every `(q, tol)`, and same-sign **exactly one larger**,
+   by parity. **Ratio `1.00`–`1.13`, not four to five.** At `n = 15` the
+   `h = 14` row's own argmax is deleted and its `eps_r` falls
+   `2.2648e13 -> 2.4511e10` — **924x low** — with the outer max over rows `9.08x`
+   low, rising to `57.8x` at `T = 16`.
+
+   *Class-mass reference — the walls do separate, by a factor of four to five.*
+   Bisected on `graphs/complete`, `h = 0`, `T = 1`, same-sign / mixed. Here the
+   reference is indexed by **class**: the mask cuts on class mass while the
+   argmax is a class, so the cut quantity and the argmax's identity are
+   different objects and a mask can discard light classes for a long time before
+   it reaches the heavy one.
+
+   | reference | mask | support-set wall | **answer wall** |
+   |---|---|---|---|
+   | **class-mass** `Pi(C)` | `Pi > 1e-12 * Pi.max()` (`SUPPORT_TOL`) | 24 / 25 | 105 / 105 |
+   | | `Pi > 1e-300` | 504 / 504 | 2404 / 2402 |
+   | | `Pi > 0` | 544 / 543 | **2593 / 2591** |
+   | | `isfinite(log Pi)` | none | none |
+
+   **And do not carry that separation's stated reason either.** The
+   measurement's own docstring explains it by calling the home class "the
+   smallest in the row", which its own two numbers refute: the home class is
+   `10^-2.266` at `n = 24` while the row's lightest class is `10^-13.717`. The
+   `24 -> 105` is a measured fact about that reference's tail; the mechanism
+   offered for it is not established.
+
+   **So say which wall you mean every time you quote one — and say which
+   coordinate the reference is indexed by, because the ratio between the walls
+   does not survive a change of coordinate.** The version of this table
+   installed here on the morning of 2026-08-30 put a class-reference wall and a
+   label-reference wall in one column and concluded there was a factor of four
+   in hand where there is none. Both numbers in it were true; the comparison was
+   not. Item 6's `pi(argmax)/pi_max` is the **answer**-wall coordinate; on a
+   per-label reference it is *also* the support-set coordinate, which is exactly
+   why the two walls meet there — so the `n = 26 / 27 / 15` below are **both**
+   walls, not the earlier of two.
 
    *Second question — is that test still meaningful here.* **A closed form
    evaluated where its own nonzero values underflow is a third case, not a
-   variant of either row above, and the table sends you confidently into the
-   wrong one.** Below the float64 floor the closed form returns exact `0` for
+   variant of either row of the provenance table, and that table sends you
+   confidently into the wrong one.** Below the float64 floor the closed form returns exact `0` for
    states it genuinely supports, so the exact-zero test — right for a closed
    form in general — begins discarding real support: on `graphs/complete`, from
    `n = 544`. **Provenance does not expire; the test it selects does.** Check
    the reference's smallest nonzero value against `1e-308` before you trust
-   either row.
+   either row of it.
 
    **The branch, where it does expire:** evaluate the reference in log space and
    take support **structurally** — from the arithmetic that produced the value,
@@ -708,22 +741,22 @@ say so explicitly. Every one has produced a wrong number in the source work.
    beats a route that lies at `2594`**, and that is the whole case; anyone who
    argued reach argued something false.
 
-   **Both halves of the table above have now been the live bug, in that
+   **Both halves of the provenance table have now been the live bug, in that
    order.** The second one is
    `SUPPORT_TOL` masking with `H > SUPPORT_TOL * max(H, axis=1)`: the tolerance
    is relative to the **row max**, but what it has to clear is the reference's
    own **dynamic range** `pi_min/pi_max` — `3^-n` (same-sign, `q=2`), `3^-(n-1)`
    (mixed, `q=2`), `8^-(n-1)` (mixed, `q=3`). Genuine support therefore starts
-   being discarded — **support-set wall** — at `n = 26 / 27 / **15**`, and
-   **`q=3` mixed at `n = 15` is inside a route's reach and inside a stated
-   fitted box.** **Its answer wall has not been measured** — the only measured
-   pair for this mask is `24 -> 105` on `graphs/complete`, and that ratio is a
-   fact about that reference's tail, not a factor to carry — so "the answer wall
-   is later" is not yet a defence of `n = 15`. Measure it before you use it as
-   one. It drops the
+   being discarded — at `n = 26 / 27 / **15**`, and **`q=3` mixed at `n = 15` is
+   inside a route's reach and inside a stated fitted box.** **Its answer wall
+   has now been measured and is the same `n = 15`** — this is a per-label
+   reference, so by the paragraph above the two walls had to coincide. There is
+   no margin here and there never was one; "the answer wall is later" was never
+   available as a defence of `n = 15`. It drops the
    smallest-`pi` labels, which are exactly where `K/H` is largest — so the max is
    taken over a set excluding its own argmax. **It under-reports**, which is the
-   direction that manufactures a design certificate, and it does so plausibly.
+   direction that manufactures a design certificate, and it does so plausibly:
+   `924x` low on the `h = 14` row, `9.08x` on the outer max, `57.8x` by `T = 16`.
 
    **The positive gate, which is provenance-independent and is the thing to
    write:** assert `support.sum(axis=1)` equals the known class size — `2^(n-1)`
@@ -751,22 +784,58 @@ say so explicitly. Every one has produced a wrong number in the source work.
 
    **The guard is detailed balance**, and it is the guard because it is the one
    measured to fire: `1.5e-1` on a dropped `C(n-1,w)` where the normalisation
-   check missed the same drop at `3.3e-16`. **Two things that are *not* guards.**
+   check missed the same drop at `3.3e-16` — though **that miss is not evidence
+   against normalisation checks in general**: the check that missed computes the
+   distance from `1` of a vector it normalised two lines earlier, so it could
+   only ever return round-off (§C). **Two things that are *not* guards.**
    The direction is not: "dropping `m(C)` always under-reports" is **withdrawn**
    — measured on `graphs/star` at `n = 8` it **over-reports** in same-sign
    (`0.645` against `0.609`) and under-reports in mixed (`0.579` against
    `0.602`) (§C Phase 1b). And a one-sided assertion is not: the drop passes the
    `chi^2` bridge at every depth (§C).
 
-   **Run `sum_C m(C) P[C] = 1` beside it, on the propagated mass — *before* the
-   reprojection.** Taken there it fires at `8.0e-1` on all four lumping
-   corruptions, including the one detailed balance is blind to; the two are
-   complementary and neither dominates. *Open, and it is the reason the two
-   recorded numbers for this check disagree:* §0.6 item 6's reprojection
-   restores the sum exactly, so a normalisation check taken after it can only
-   come back green. That reading accounts for `3.3e-16` against `0.768` on
-   nominally the same case but **has not itself been measured** — until it is,
-   take the sum pre-projection, where it is known to fire.
+   **Run the normalisation sum beside it — and get its coordinate right before
+   you write it down, because `m(C)` belongs in that sum exactly once.**
+   `sum_C m(C) P[C] = 1` is the form for a route carrying a **per-representative**
+   mass. A route already in **class-mass** coordinates has the multiplicity in
+   the state, and the form there is `sum_C P[C] = 1`. In
+   `families/perfect_matching/lumped.py` the reference is
+   `Pi[C] = m(C) pi(j+k)` and `m` appears nowhere else in the pipeline by
+   design, so it is the second case — and `sum_C m(C) P[C]` counts the
+   multiplicity twice: measured, the **clean** route returns **13.57**. Name
+   your route's coordinate first; the check is worthless in the other one and
+   fails on correct data.
+
+   **Take it on the propagated mass, *before* the reprojection.** Taken there it
+   fires at `8.0e-1` on all four lumping corruptions, including the one detailed
+   balance is blind to; the two are complementary and neither dominates. **The
+   reason the placement matters is now measured, and it is stronger than "the
+   reprojection makes it green":** post-reprojection the quantity is an
+   **identity**,
+
+   ```
+   sum_C P[C] - 1  ==  (sum_C Pi[C] - 1) * (1 - <Pi, u>)      verified to 3.3e-16
+   ```
+
+   — the *reference's* normalisation error times a scalar. It therefore carries
+   **zero information about the propagated state** and is inert exactly when the
+   guard above it passes. On the corruption §C calls the decisive one it reads
+   `1.0000000000000000` at every depth. That, and not a placement subtlety,
+   is what `3.3e-16` was measuring (§C, which also had the two families
+   confused).
+
+   **Write it in the normalised form, because the absolute one expires.**
+   Pre-reprojection the sum's deviation *is* `<Pi, u>`, so as an absolute number
+   it decays with the very deviation it is watching: `8.0e-1` at `T = 1`, under
+   `1e-12` from `T = 49` — a fixed tolerance stops seeing a live corruption at
+   depth, silently. Prescribe
+
+   ```
+   |<Pi, u>| / max|u|
+   ```
+
+   measured `4.5e-16` clean against `1.8e-1`–`8.6e-1` corrupted, and **flat over
+   `T = 1..80`**.
 
 4. **The gauge is decided by conditioning, not by symmetry.** Two separate
    facts get collapsed into one wrong rule of thumb here, so take them apart.
@@ -901,8 +970,10 @@ say so explicitly. Every one has produced a wrong number in the source work.
    (§0.3: an `L2`-accurate eigenvector pins it only to `2 eta / sqrt(sigma)`); the
    support mask may have discarded the argmax's own neighbourhood before the max
    was taken — **this ratio is the coordinate that locates you against item 2's
-   *answer* wall, which is the later of that item's two walls and the only one
-   that changes a number**; and the floor arrives there first. Quoting the label alone
+   *answer* wall, the one of that item's two walls that changes a number** — and
+   on a per-label reference it is the very quantity the mask cuts on, so there
+   the two walls are the same `n` and this ratio locates you against both; and
+   the floor arrives there first. Quoting the label alone
    hides all three, and the reader cannot recover the ratio from the label without
    redoing the run.
 
@@ -1538,9 +1609,12 @@ Three measured ways this has already misled:
 **Distinguish a stopping point from a reach when you record one.** "This is where
 I stopped" and "this is where it stops" are different claims and only the second
 is reusable. **And where the wall is a support mask rather than a raise, say
-which of its two walls you are quoting** — support-set or answer (§0.6 item 2).
-They differ by a factor of five, and a mask's answer wall is the one a reach
-statement means.
+which of its two walls you are quoting** — support-set or answer (§0.6 item 2) —
+**and which coordinate the reference is indexed by**, because that is what
+decides whether they differ at all. A reach statement means the **answer** wall;
+on a class-mass reference it can sit a factor of five beyond the support-set
+wall, and on a per-label reference the two are the same `n` and there is no
+margin to quote.
 
 **If the plateau looks *too* clean:** you are probably missing the
 reprojection, not looking at a genuine floor — §0.6 item 6. Do not go on to 1.2
@@ -2775,11 +2849,39 @@ reference row. Both are false, and the shared theory now says so:
   inequality, which survives intact. The bridge would catch an arbitrary wrong
   row, which is not the failure mode on record.
 
-**So run the multiplicity guards separately, and §0.6 item 3 says which and
-where**: detailed balance, plus `sum_C m(C) P[C] = 1` **on the propagated mass,
-before the reprojection** — taken there it fires immediately, coming back
-`0.768` instead of `1.000` at every depth on the same case. And use `A7`'s
-rank-2 identity as the positive gate on the reference.
+**So run the multiplicity guards separately, and §0.6 item 3 says which, where
+and in what coordinate**: detailed balance, plus the normalisation sum **on the
+propagated mass, before the reprojection**, in the **normalised** form
+`|<Pi, u>| / max|u|`. Taken there it fires immediately — `8.0e-1` at `T = 1` on
+all four lumping corruptions — and the normalised form stays flat at
+`1.8e-1`–`8.6e-1` corrupted against `4.5e-16` clean over `T = 1..80`, where the
+**absolute** form expires: it falls under `1e-12` from `T = 49` and a fixed
+tolerance then passes a live corruption. And use `A7`'s rank-2 identity as the
+positive gate on the reference.
+
+> **This bullet previously said `3.3e-16` and `0.768` were the same check on the
+> same case, differing only in placement. That is false twice over: two
+> families, two objects, two placements**, and it is measured now rather than
+> inferred.
+>
+> - **Placement is real, and worse than "the reprojection makes it green".**
+>   Post-reprojection the quantity is an **identity** —
+>   `sum_C P[C] - 1 == (sum_C Pi[C] - 1)(1 - <Pi, u>)`, verified to `3.3e-16`.
+>   It is the *reference's* normalisation error rescaled, so it carries **zero
+>   information about the propagated state** and is inert exactly when the guard
+>   above it passes. On the corruption this section itself calls decisive it
+>   reads `1.0000000000000000` at every depth.
+> - **The other half was never placement.** A different family computes
+>   `abs(bad.sum() - 1)` two lines after `bad = bad/bad.sum()`
+>   (`graphs/star/gate_reduced.py`, lines 167 and 158). It is measuring the
+>   round-off of its own division and **cannot return anything else** — which is
+>   also why the `3.3e-16` quoted against detailed balance's `1.5e-1` above is
+>   not evidence that a normalisation check is weak.
+>
+> **Two checks that behave alike are not thereby the same check.** Both came
+> back at machine epsilon; one was an identity and the other was a tautology,
+> and the shared symptom is what let them be filed as one case with a
+> placement disagreement between them.
 
 > **The generalisable rule, which is why this is worth the space: a one-sided
 > assertion catches only errors that push the bounded quantity *through* the
@@ -3109,8 +3211,10 @@ of how much:
 11. **Report a tie count beside every argmax, and `pi(argmax)/pi_max` beside
     that, and gate both on the floor and the plateau.** The label says which; the
     reference-measure coordinate says whether it is trustworthy — it is what
-    locates you against the **answer wall**, the later and only load-bearing of
-    a support mask's two walls (§0.6 item 2). Treat a *too-clean* plateau as a
+    locates you against the **answer wall**, the load-bearing one of a support
+    mask's two walls — and on a per-label reference the *only* one, since there
+    the mask cuts on this same ratio and the two walls coincide (§0.6 item 2).
+    Treat a *too-clean* plateau as a
     symptom, and **a reported constant that equals one of your tolerances as a
     bug** (§0.6 item 6).
 12. **The reduction's assumption list is not the scheme's** (§0.8 rule 1). "The
@@ -3166,6 +3270,22 @@ of how much:
     acknowledge each other reads as confirmation. When you add a fact, name the
     step that will need it, check that step reads it, and check that nothing
     else states half of it.
+
+    **And the sixth is the fifth's own repair, which is the part that should
+    worry you.** In one day a support/answer wall ratio was carried across a
+    boundary it does not cross **three times, each time by someone who had just
+    been corrected on the previous one**: an implementer compared the two walls
+    *within a family* and concluded a repair was worse than the bug; the fix for
+    that was nearly carried *between families*; and the table written to prevent
+    both then carried it *between reference types*, putting a class-mass wall
+    and a per-label wall in one column (§0.6 item 2). **A failure that survives
+    two corrections is not a mistake, it is the shape of the fact** — here, that
+    a ratio between two walls is meaningless without the coordinate the
+    reference is indexed by, which none of the three quotations carried. When
+    you write the fix for a comparison error, **name the boundary the quantity
+    does not cross**, not just the instance that crossed it; an illustration
+    chosen to demonstrate a distinction is exactly where the distinction gets
+    violated next.
 19. **A check that misbehaves is a claim about a class of cell, not about the
     check.** Before writing "this is unreliable", find the neighbouring cell that
     differs in one property — that is what turned three brickwork defects into

@@ -2179,3 +2179,46 @@ relative `O(q^-n)`) is the **right order** and he was right that it is not a
 proof — close stationary measures do not force close spectra. But it now agrees
 with a measured exponent at three q rather than one, which makes it worth
 pushing on.
+
+### T20 addendum 3 — the rate redone at full precision; both extrapolation schemes corrected
+
+**A defect in my own analysis, found by Iggy's objection.** `splitrate.py` read
+the *printed 4-digit* splittings back in and extrapolated on differences of
+them. Redone: exact rational chain, 120-dps eigensolve, `n = 16..64`, values
+never leaving mpmath (`splitrate2.py`).
+
+Three-parameter fit `-ln(split) = nL - a ln n - ln C` on sliding triples,
+`L/ln q`:
+
+    triple      16,24,32  24,32,40  32,40,48  40,48,56  48,56,64
+    q=2          1.1050    1.0391    1.0216    1.0141    1.0100
+    q=3          1.0415    1.0208    1.0132    1.0093    1.0069
+    q=5          1.0242    1.0154    1.0111    1.0085    1.0068
+
+Residual `L/ln q - 1` decays like `n^-2` (fitted exponent 3.4, 2.7, 2.4, 2.2 ->
+2). **So `L = ln q` and the 1-2% at any one window is finite-n, not a
+systematic.** My earlier per-q spread (1.0230 / 1.0137 / 1.0119) was mostly
+window and rounding: at a *matched* top window the three q agree to 0.3%.
+
+**The "direction of convergence" is scheme, not physics — and the bracketing
+framing is wrong.** Iggy reported convergence from *below* and I from *above*,
+and he proposed that the two bracket `ln q`, which would be stronger joint
+evidence. It is not, and the reason is specific: his scheme was a `1/n`
+Richardson on `-ln(split)/n`, which carries `a ln n/n`, and a `1/n` model
+cannot absorb a `ln n/n` term, so it **under-corrects by construction**. Mine
+was the same Richardson on the **local** exponent, whose leading correction
+genuinely is `1/n` (`d/dn[-ln split] = L - a/n` exactly under the model). Under
+the proper three-parameter fit both give the same number window by window
+(1.0216 vs 1.0226 at q=2, [32,40,48]).
+
+> **Two schemes straddling a value is not joint evidence when one is
+> mis-specified.** It is one measurement and one artefact, and calling it a
+> bracket promotes the artefact. Same shape as a check that cannot fail, one
+> level up: an *estimator* that cannot be right is not an independent opinion.
+
+Both of us were still right to refuse the direction as a finding, for different
+reasons, and that part goes in the document.
+
+`a` also moves by ~0.05 on 4-digit input — a second reason not to quote it, and
+the general lesson that a difference-based extrapolation must be fed full
+precision and not a printed table.

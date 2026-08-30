@@ -675,21 +675,53 @@ should now be looked for.
 
 \textbf{The rate is now measured, and it is $q^{-n}$ --- at three $q$, so the
 $q=2$ coincidences are broken.} \textbf{[VERIFIED here, exact rational
-construction of the weight chain, eigensolve at 80 digits, $n=16\dots48$]} The
-$1/n$ extrapolant of the local exponent $-\Delta\ln(\text{split})/\Delta n$
-converges to $\ln q$ from above: $1.0230$, $1.0137$, $1.0119$ times $\ln q$ at
-$q=2,3,5$, the sequence of extrapolants itself decreasing. This confirms
-upstream's ``gap closing like $q^{-N}$'', which was a $q=2$ statement, and
-extends it to $q=3,5$ --- where $\ln q$ is well separated from
-$\ln\frac{q+1}{q-1}$ and $\ln(q^2-1)$, which collide with each other at $q=2$.
+construction of the weight chain (every row sum asserted $=1$ exactly, not to a
+tolerance), eigensolve at $120$ digits, $n=16\dots64$]} Fitting the
+three-parameter form $-\ln(\text{split})=nL-a\ln n-\ln C$ on sliding triples,
+$L/\ln q$ runs
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+triple $n=$ & $16,24,32$ & $24,32,40$ & $32,40,48$ & $40,48,56$ & $48,56,64$\\
+\midrule
+$q=2$ & $1.1050$ & $1.0391$ & $1.0216$ & $1.0141$ & $\mathbf{1.0100}$\\
+$q=3$ & $1.0415$ & $1.0208$ & $1.0132$ & $1.0093$ & $\mathbf{1.0069}$\\
+$q=5$ & $1.0242$ & $1.0154$ & $1.0111$ & $1.0085$ & $\mathbf{1.0068}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+with the residual $L/\ln q-1$ decaying like $n^{-2}$ (fitted exponent
+$3.4,2.7,2.4,2.2$ over successive windows, approaching $2$). So $L=\ln q$, and
+the $1$--$2\%$ seen at any single window is a finite-$n$ artefact rather than a
+systematic. This confirms upstream's ``gap closing like $q^{-N}$'', which was a
+$q=2$ statement, and extends it to $q=3,5$ --- where $\ln q$ is well separated
+from $\ln\frac{q+1}{q-1}$ and $\ln(q^2-1)$, which collide with each other at
+$q=2$.
+
+\textbf{Do not read a direction of convergence off this.} An earlier draft
+reported the extrapolant approaching $\ln q$ ``from above'' and a parallel
+analysis reported ``from below''. \emph{Neither is a fact about the family.}
+The from-below scheme was a $1/n$ Richardson applied to $-\ln(\text{split})/n$,
+which carries a $\ln n/n$ term that a $1/n$ model cannot absorb, so it
+systematically under-corrects; the from-above scheme was the same Richardson
+applied to the \emph{local} exponent, whose leading correction genuinely is
+$1/n$. Once both are replaced by the three-parameter fit above they agree
+window by window ($1.0216$ against $1.0226$ at $q=2$, $n=32,40,48$).
+\textbf{Two schemes straddling a value is not joint evidence when one of them
+is mis-specified} --- it is one measurement and one artefact, and reporting it
+as a bracket would give the artefact evidential weight.
 
 \textbf{A trap in that measurement, and it is why the extrapolation is not
 optional.} The raw exponent $-\ln(\text{split})/n$ at $n=48$ is $0.461$,
 $0.776$, $1.171$ --- \textbf{$27$--$33\%$ below $\ln q$} --- and even the local
 exponent is $11$--$13\%$ below. Quoted directly, either would look like a
 different and cleanly wrong constant. The prefactor is a growing power whose
-exponent is \textbf{still drifting} ($5.99\to4.16$ at $q=2$ over the range), so
-it is \textbf{not identified and must not be quoted}.
+exponent is \textbf{still drifting} ($5.81\to3.73$ at $q=2$ over $n=16\dots64$),
+so it is \textbf{not identified and must not be quoted}. It is also
+input-sensitive: feeding the fit $4$ significant digits instead of the exact
+values moves $a$ by $\sim0.05$ and $L/\ln q$ by $\sim0.001$, which is a second
+reason not to quote it and a reminder that a difference-based extrapolation must
+be fed full precision, not a printed table.
 \textbf{The rate is still not derived}, only measured.
 
 \textbf{Why the earlier direct probe missed it.} T19 tested the $m$-parity of

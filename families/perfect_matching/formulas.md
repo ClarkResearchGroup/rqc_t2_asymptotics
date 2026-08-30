@@ -3,11 +3,27 @@
 Compiled 2026-08-29. Scope: every asymptotic formula this project has obtained
 for the PM/PCG family, across all nine convergence notions.
 
-**Headline: there are four distinct asymptotic formulas, not nine.** They cover
-seven of the nine notions — four directly, three more through identities that
-are *proved* rather than observed. Two notions have no asymptotic formula:
-`relative_strong` (the approximation scheme does not exist, for any family) and
-`anticoncentration` (the scheme exists and has never been instantiated here).
+**Headline: there are four complete asymptotic formulas, not nine — plus one
+partial result and one empty row.** The four cover seven of the nine notions:
+four directly, three more through identities that are *proved* rather than
+observed. `relative_strong` has a **derived depth slope but no amplitude**.
+`anticoncentration` has **nothing** — though its approximation scheme exists and
+has simply never been instantiated here, which makes it the cheapest hole in the
+table.
+
+| | count |
+|---|---|
+| notions with a **complete** asymptotic formula | **7 of 9** |
+| **distinct** formulas behind those seven | **4** |
+| notions with a **partial** result (slope, no amplitude) | 1 (`relative_strong`) |
+| notions with **nothing** | 1 (`anticoncentration`) |
+
+**One qualitative fact worth reading before the table.** Eight of the nine
+notions converge in `T = Θ(log n)` layers. **`relative_strong` needs
+`T = Θ(n)`** — its depth slope is linear, `dT/dn → 1.5130` at `q=2`, against
+`dT/d ln n ≈ 2.67` for the next-slowest. At `n=64` that is 101 layers against
+16. The notions are not variations on one convergence rate; one of them is in a
+different complexity class.
 
 Numbering is the project's own (`theory/convergence_notions.tex` §2.2): nine
 items, `#2′` not `#2b`. Sizes are `n` sites, `N = n`; depth `T` in **layers**,
@@ -24,7 +40,7 @@ here, unlike `brickwork/*`). `q = 2` unless stated.
 | 2 | `spectral_gap_weak` | same | **Yes** — λ\* (**F-I**) | [C] form, [V] here | none (2-term) | `n=64,200` ours; `N=128..2048` upstream | both |
 | 2′ | `spectral_gap_strong` | both | **Yes** — *identical to #2, by theorem* | [D] `prop:sectorsim` | none | all `n`, all `q`, exact | ours |
 | 3 | `relative_weak` | same | **Yes** — ε_r (**F-II**) | [D] upstream; rate + amplitude [V] here | none | `48≤N≤4096` upstream; `n=64,200` ours | mostly upstream |
-| 4 | `relative_strong` | mixed wins | **No** — no dominant-pair theorem, any family | — | — | exact only, `n≤8`, `T≤12` | ours |
+| 4 | `relative_strong` | mixed wins | **Partial** — depth slope, no amplitude (**F-V**) | [D] slope + mechanism | none in the slope | `n=12..64` **upstream only** | upstream |
 | 5 | `additive_weak` | same | **Yes** — erf (**F-III**) | **[D, V]** | **none** | `n=8..200` ours; `16..8192` upstream | **ours + upstream** |
 | 6 | `additive_strong` | mixed | **Yes** — erf (**F-IV**) | **[F]** | **κ(q), one** | `n=16..8192` **upstream only** | upstream |
 | 7 | `measurable_weak` | same | **Yes** — *identical to #5, k=2* | [D] `prop:meas` | none | diff exactly `0.0`, `n≤8`, `T≤12` | ours |
@@ -32,19 +48,24 @@ here, unlike `brickwork/*`). `q = 2` unless stated.
 
 `[C]` conjectured · `[F]` fitted · `[D]` derived · `[V]` verified.
 
-**Read the table this way.** Four rows carry a formula of their own — **#2, #3,
-#5, #6**. Rows **#2′, #7, #8** are those same formulas under a second name, and
-the re-labelling is a theorem in each case, so they are genuinely covered. Rows
-**#1** and **#4** are empty, for two *different* reasons that matter:
+**Read the table this way.** Four rows carry a complete formula of their own —
+**#2, #3, #5, #6**. Rows **#2′, #7, #8** are those same formulas under a second
+name, and the re-labelling is a theorem in each case, so they are genuinely
+covered. The last two rows are the interesting ones, and they are short for
+*different* reasons:
 
-> **#4 has no approximation scheme.** There is no dominant-pair theorem for any
-> family, proved or conjectured. This is a hole in the shared machinery, not in
-> this family's work.
+> **#4 has a slope and no amplitude, reached by a route the shared theory does
+> not supply.** There is no dominant-pair theorem for any family, proved or
+> conjectured — so the *label step* has no approximation and the reach is a
+> memory wall at `n ≈ 12`. Upstream got an asymptotic result anyway, by
+> exhaustive exact computation to `n=64` plus an identified mechanism. **The
+> shared theory's "no theorem" and upstream's derived slope are both true**; see
+> F-V.
 >
 > **#1 has a scheme and nobody has run it.** Its label step is *deleted* (the
 > label is fixed at `0⃗`), so it is strictly simpler than #3 — it needs only an
-> amplitude, `u_1(0⃗)^2`. No PM instantiation exists. This is the cheapest
-> missing entry in the table.
+> amplitude, `u_1(0⃗)²`, and the `e^D − 1` readout. No PM instantiation exists.
+> **The cheapest missing entry in the table.**
 
 **The single most important qualifier here** is the "whose numbers" column on
 **#6**. `additive_strong`/`measurable_strong` are the notions that actually set
@@ -98,23 +119,43 @@ modulus against `lam_*`:
 Ratio improves like `N^-2`, which is the form's own stated error bar.
 `[VERIFIED here]`.
 
-### `1/N` vs `1/(N−1)` — both statements are true, about different things
+### `1/N` vs `1/(N−1)` — three true statements that have been confused
 
 As *asymptotic* statements the two forms differ by `1/(N(N−1)) = O(N^-2)`,
-exactly the order the second already discards, so **they do not conflict at
-all** — which is how the discrepancy survived upstream unremarked. At *finite*
-`N` they differ, and `1/(N−1)` is **2.9× better** at `n=64`. It is better
-because it absorbs exactly `1` of `a_2 = 1.5238`, leaving `0.524` — which
-independently matches the `+0.53` residual measured a completely different way.
+exactly the order the second already discards, so **they do not conflict at all**
+— which is how the discrepancy survived upstream unremarked. At *finite* `N` they
+differ, and code must choose. Three separate comparisons exist in the material,
+and they have different answers because **they compare different things**:
 
-**`1/N` remains the natural expansion variable; `1/(N−1)` is the better
-finite-`N` evaluation.** Use `1/(N−1)` here, because the amplitudes in F-II,
-F-III and F-IV were calibrated against that choice.
+| comparison | winner | margin |
+|---|---|---|
+| `1/(N−1)` vs **two-term** `1/N` | **`1/(N−1)`** | 2.9× at `n=64` (ours) |
+| `1/(N−1)` vs **three-term** `1/N + a_2/N²` | **three-term `1/N`** | 9× (`N=128`), 33× (512), **131×** (2048) — upstream |
+| natural expansion variable | **`1/N`** | `1/(N−1)` implicitly sets `a_2 = 1`, carrying an error `(a_2−1)/N² = 0.524/N²` |
 
-*(A third measurement once cited as evidence — residual × N² of `1.57` at `n=64`
-and `1.37` at `n=256` — was **discarded**: that pair is ~3× the other two and
-*decreasing* in `n`, which no genuine `c/N²` residual does. The conclusion did
-not change; the evidence did.)*
+All three are correct. `1/(N−1)` beats the *truncated* `1/N` form because it
+absorbs exactly `1` of `a_2 = 1.5238`, leaving `0.524` — which independently
+matches the `+0.53` residual measured a completely different way. It **loses** to
+the three-term form for exactly the same reason: absorbing `1` when the true
+coefficient is `1.5238` leaves `0.524/N²` on the table, which an explicit `a_2`
+does not.
+
+> **The operational choice here remains `1/(N−1)`, and not because it is the most
+> accurate eigenvalue form.** It is because `gamma(q)` and `kappa(q)` were
+> *calibrated against it*. Switching to the three-term form improves the
+> eigenvalue and **decalibrates every amplitude downstream**. See trap 1.
+
+*(A third measurement once cited as our evidence — residual × N² of `1.57` at
+`n=64` and `1.37` at `n=256` — was **discarded**: that pair is ~3× the other two
+and *decreasing* in `n`, which no genuine `c/N²` residual does. The conclusion
+did not change; the evidence did.)*
+
+**On `a_2` itself.** `a_2 = 1.5238(1)` (quoted elsewhere upstream with a `2e-4`
+uncertainty); `a_3 = 8.4(4)`, poorly determined — its Richardson column drifts.
+Two closed-form candidates were checked: `32/21 = 1.523810` sits **inside** the
+error bar, `π/6 + 1 = 1.523599` is ~`2e-4` off and **looks excluded**.
+**Neither is claimed**, and upstream marks this open — one more digit would
+settle it.
 
 ### What this notion cannot do
 
@@ -146,15 +187,49 @@ It matters in exactly one place: the derived quantity
 `g_out(1) = 1 − lambda_2/lambda_1`. **If you compute `0.4533` you divided by the
 unit eigenvalue; the intended value is `0.5854`.**
 
-The working-notes banner asserting the project convention is §2.4's is the
-compiler's own unverified appendix and is with the Theorist. The user has
-suggested the clash may be about **multiplicity conventions** rather than
-indexing. **Not resolved here.** Two documents are recorded as *not yet swept*
-onto the settled convention: **`PATTERN.md`** (textbook convention in prose, this
-one in its formulas — the two readings of G3 differ numerically without either
-erroring) and **`shared/notions.py`**, whose module docstring still describes
-`spectral_gap_weak` as `|lam_2|`. Both are known and reported; do not silently
-fix one side.
+**Settled during this compilation — and not the way the hypothesis suggested.**
+The Planner and Theorist closed this while this document was being written. The
+verdict, recorded in `PATTERN.md` §0.6 item 7 and the planner log:
+
+> **The `0.5854`/`0.4533` symptom is a pure start-index clash.** The user's
+> hypothesis that it was about *multiplicity* conventions **does not explain
+> that symptom.**
+
+But the hypothesis was productive anyway, and the general rule it produced is
+now standing project policy:
+
+> **An index is not a place to put a multiplicity. Report `(value,
+> multiplicity)` pairs.** Both conventions list repeats separately, so an index
+> tells you *where you are in the list* and says nothing about how many
+> eigenvalues share that value — and writing `lambda_0 > lambda_1` strictly
+> smuggles in the claim that the unit eigenvalue is **simple**, which is a
+> hypothesis (**A7**), not notation. **Three live errors in this project have
+> been multiplicity claims in index clothing**: the retracted cross-sector gap
+> claim, the rank rule, and that strictness.
+
+Supporting facts gathered here, which are consistent with the verdict:
+
+1. The contested number is **`41/75` exactly, and it is *simple*** —
+   multiplicity 1 — in both the same-sign shell kernel and the mixed `h=1`
+   kernel at `n=4`. No degeneracy at the subdominant eigenvalue is in play.
+2. The doubling is at the **unit** eigenvalue: multiplicity two, one per parity
+   class, and **both** must be dropped. Upstream's `subdominant_eigenvalue`
+   therefore drops *every* eigenvalue within tolerance of modulus 1, "rather
+   than exactly one".
+3. Upstream's own naming is fixed and is a third reading again: "`lam_1` =
+   dominant non-unit eigenvalue of the size chain = `lam_2` of the same-sign
+   even-parity block" — its code restricts to the even block, sorts descending,
+   and takes index `[1]`, i.e. *within a block* there is one unit eigenvalue.
+
+So the symbol does different work depending on whether the object is **the
+sector kernel** (two unit modes) or **one parity block** (one). **The numeric
+deliverable is unaffected either way.**
+
+**Still not swept:** **`shared/notions.py`**, whose module docstring describes
+`spectral_gap_weak` as `|lam_2|`. Known and reported; not this file's to change.
+
+**In prose, say "subdominant".** It is the one name no convention can invert,
+and it is what the function is already called.
 
 **A rider that is easy to lose.** The strict ordering `1 > lambda_1` holds only
 *after* restricting to an ergodic class. On the unrestricted sector kernel
@@ -179,8 +254,26 @@ t(N, eps) = ln( gamma(q) * N / ln(1 + eps) ) / ln( 1 / lam_* )
 
 `gamma(q) = Lam(q)^2/(q^2 − 1)`, `Lam` the Koenigs linearizer of the mean map
 `F(v) = (v² + q²)/(q² + 1)` at `v = q`. Computed from `ladder.py::log_Lam`:
-**`gamma(2) = 2.159339733126026`**, **`gamma(3) = 5.1570795532410925`**.
+**`gamma(2) = 2.159339733126026`**, **`gamma(3) = 5.1570795532410925`** —
+matching upstream's independently computed values digit for digit.
 `A = gamma(q)·n` is **a `perfect_matching` fact only** — not a shared one.
+
+**`gamma(q)` is a mathematical constant, not a fit** — computed upstream to 25
+digits by four equivalent definitions. **It has no known closed form**: a PSLQ
+search to 190 digits over degree ≤ 12 with coefficients ≤ `1e12` found nothing.
+Do not go looking for one without checking that record first.
+
+**Implementation note.** Upstream's standalone `pcg_formula.py` (stdlib only)
+implements *this* formula and its per-label amplitude, and **nothing else** — it
+has no notion of sectors, TVD, erf, or `kappa`. Its `Lam` cannot be evaluated
+near the repelling fixed point, so **it cannot produce F-IV's mixed-sector
+amplitude**. Our `ladder.py::log_Lam` has the same restriction, and raises rather
+than returning a wrong number.
+
+**One convention difference to carry across.** `pcg_formula.py` uses `1/N` in
+`lam`, while the Family-B pipeline that `kappa` belongs to uses `1/(N−1)`. That
+is the pairing rule below, not an inconsistency — but it does mean the two
+upstream files disagree on `lam_*` by design.
 
 **Status** `[DERIVED]` upstream; the decay **rate** and the **amplitude** are
 each `[VERIFIED here]`, independently.
@@ -311,6 +404,25 @@ shown. The functional forms of E2–E5 (`F`, `Lam`, `lam_inf`, `lam_*`, the erf
 readout, the amplitude `N·Lam(v)²/(q²−1)`) are **inherited from upstream and
 restated, not re-derived**; the numbers they produce are regenerated here.
 
+### The amplitude `A = gamma(q)N` is confirmed on our own chain, to 0.03%
+
+The two readouts stand in the ratio `eps_r/Err → sqrt(2*pi*A)`, flat in `T` —
+which is a **parameter-free** prediction, since `A = gamma(q)N` has no free
+constant. Against our own measured ratio (`theory.tex` §7, same instance, same
+depths):
+
+| n | `A = gamma(q)N` | predicted `sqrt(2πA)` | measured `eps_r/TVD` | error |
+|---|---|---|---|---|
+| 64 | 138.1977 | 29.4673 | 29.46 | **−0.025%** |
+| 200 | 431.8679 | 52.0913 | 52.05 | **−0.079%** |
+
+**This is the strongest own-route evidence the family has for `gamma(q)`** —
+sharper by two orders of magnitude than the `c(n)` route in F-II (−1.87% /
+−0.89%), and it tests the amplitude directly rather than through a depth. Both
+figures are one-signed. *(Computed during this compilation, from the ratio
+already recorded in `theory.tex` §7 and `gamma(2)` from `ladder.py` — arithmetic
+on existing numbers, not a new run.)*
+
 **Cross-validation against an independent implementation** — the strongest single
 validation the family has. Ours against upstream's, `n = 32, 64, 128`, sharing no
 code, differences in layers:
@@ -359,11 +471,25 @@ amplitude as written.
 
 **Status** **`[FITTED]`** — one constant.
 
-**Free parameters** **`kappa(q)`: `20.1` at `q=2`, `15.9` at `q=3`.** Fitted on
-exact chains at `q = 2,3`, `n = 16..8192`, `eps ∈ [1e-3, 1e-1]`. `kappa` is
-`N`-independent over `n = 2048 → 8192` (drift `0.005` layers). **Without
-`kappa` the depth residual is `+1.2` to `+2.1` layers**, flat in `N` from
-`n ≳ 2000` — which is what licenses absorbing it into a constant at all.
+**Free parameters** **`kappa(q)`: `20.1` at `q=2` (full precision
+`20.08757449614136`), `15.9` at `q=3`.** Fitted on exact chains at `q = 2,3`,
+`n = 16..8192`, `eps ∈ [1e-3, 1e-1]`.
+
+**How it was fitted, because the method carries a caveat that the value does
+not.** For each `n ≥ 256` and each `eps ∈ {0.1, 0.01, 0.001}`, upstream converts
+the depth residual to log-amplitude units,
+`resid = (T_meas − T_pred)·2·ln(1/lam_*(n))`, and takes
+`log_kappa = mean(resid)` — an unweighted average, all weights 1.0.
+
+> **No uncertainty is quoted for `kappa`, and the reason matters.** The residual
+> is flat in `n` (drift `0.005–0.01` layers over `n = 2048 → 8192`) but **it is
+> not flat in `eps`**: `+1.225, +1.761, +2.104` layers at `n = 8192` for
+> `eps = 0.1, 0.01, 0.001`. Upstream says so explicitly — **one constant cannot
+> absorb the whole residual, and the least-squares fit splits the difference
+> across the three `eps`.** So `kappa` is not a constant that the data
+> determined to some precision; it is a constant that is being asked to cover a
+> systematic `eps`-dependence it cannot represent. That is the honest reading of
+> the `±0.5 layers` headline.
 
 **`kappa` is the only free parameter in the whole picture.** An upstream ablation
 attributes the gap to the **fluid closure during the growth phase** (assumption
@@ -444,9 +570,58 @@ loss that may grow with `n` matters here.
 
 ---
 
-## The two notions with no formula
+## F-V · Strong relative error — #4 · **partial: a slope, no amplitude**
 
-### #4 · `relative_strong` — the scheme does not exist
+**This notion is in a different complexity class from the other eight.** Its
+depth grows **linearly in `n`**, not logarithmically:
+
+```
+dT_rel/dn  ->  ln(q^2) / ln( (q^2+1)/2 )  =  1.5130     (q = 2)
+```
+
+**Mechanism, and it is the reason this counts as derived rather than fitted.**
+The controlling object is the *singleton-survival atom*: the depth at which
+`(2mu)^T` falls below `eps · pi({v}) ~ eps · q^{-2n}`, with `2mu = lam_inf =
+2/(q²+1)`. Solving gives `dT/dn = 2 ln q / ln(1/lam_inf)`, which is the closed
+form above. The mechanism reproduces the constant exactly — this is not a curve
+fit that happened to land near a nice number.
+
+**Status** `[DERIVED]` for the slope. **It supersedes a `[FITTED]` `1.384n`,
+which upstream calls a short-window artifact** — that fit already under-predicts
+`n=64` by 3.5 layers. The fit moves to `1.450n` over `n = 12..64` and `1.484n`
+over `n = 28..64`, converging on `1.5130`.
+
+**Free parameters** None in the slope.
+
+**Verified range — `n = 12..36` exhaustively, extended to `n = 48, 64`.
+Upstream numbers entirely.** Strong crossings to `eps = 0.01`, in layers:
+
+| n | 12 | 16 | 20 | 24 | 28 | 32 | 36 | 48 | 64 |
+|---|---|---|---|---|---|---|---|---|---|
+| T | 26 | 31 | 36 | 42 | 48 | 53 | 59 | 77 | 101 |
+
+Two finite-`n` corrections roughly cancel in the local slope — the atom actually
+decays at `lam_*(n)` rather than `2mu` (worth `+`), and its amplitude falls like
+a power of `n` (worth `−`) — so **the local slope is ≈1.50 already by `n ≈ 50`**
+against the `1.5130` asymptote. That near-cancellation is why the slope converges
+so much faster here than F-II's does.
+
+**What is missing, and why this is "partial" rather than "yes":**
+
+1. **No amplitude.** There is no closed form for the constant term; only the
+   slope in `n` is determined.
+2. **The `ln(1/eps)` coefficient has not converged.** Fitted at `1.52` for
+   `n ≤ 36` and `1.35` at `n ~ 1000`, against a predicted `1/ln(1/lam_*) →
+   1.0914`. The excess is the local decay rate sitting at `≈0.455` rather than
+   `lam_*` at reachable depths. Expected to keep falling toward `1.09`, slowly.
+
+So the usable form is `T(n, eps) ≈ 1.5130·n + c(eps)`, with `c` not determined
+and its `eps`-dependence still drifting.
+
+### Why this coexists with "no dominant-pair theorem"
+
+Both statements are true and they are about different things, which is worth
+being precise about because they look contradictory:
 
 > "There is no *dominant pair* theorem for any family, proved or conjectured. DL
 > has no analogue here, so the label step currently has no approximation at all
@@ -454,42 +629,61 @@ loss that may grow with `n` matters here.
 > wall at `n ≈ 12`."
 > — `theory/approximations.tex`
 
-**This is a hole in the shared machinery, not in this family's work.** The
-shared theory names it a genuine research question and recommends scoping it
-separately. *(Vocabulary trap: this "pair" is a pair of **labels**, and is
-unrelated to the near-degenerate pair of **eigenvalues** in F-IV. Two different
-open problems, and conflating them would be easy.)*
+The shared theory is describing the **approximation scheme**: there is no
+*reduction* that lets you skip the max over `2^n` label pairs. Upstream did not
+find one. It **evaluated exhaustively** to `n = 64` on a lumped relative route
+and then identified the mechanism controlling the answer. That yields an
+asymptotic slope without ever supplying the missing label step.
 
-What we have instead is an **exact computation at small `n`**, which is not an
-asymptotic formula:
+*(Vocabulary trap: this "pair" is a pair of **labels**, unrelated to the
+near-degenerate pair of **eigenvalues** in F-IV. Two different open problems, and
+conflating them would be easy.)*
+
+**The dominant pair is in fact known empirically for PM**: the argmax is the
+mixed sector's weight-one singleton, and `eps_r = w_T(1,0)/pi({v})` read off the
+`h=1` deviation trajectory reproduces the lumped route's strong crossings
+exactly. That is a per-family fact — precisely the kind the shared theory says
+must be a per-family theorem and never a shared assumption.
+
+**And there is a second route, licensed here but not in general.** Wherever the
+diagonal collapse holds, **#4 becomes #3 with a sector max** — label step, sign,
+and free check all return together. The collapse needs **A1″ + A6 + A7**, and
+*all three hold unconditionally for this family*. So for PM the useful question
+is not "is there a dominant-pair theorem" but "does A1″ hold in the mixed
+sector", and it does.
+
+> **The blocker on #4 for PM is therefore not the label step. It is the
+> mixed-sector *relative* amplitude — the same missing object as `kappa` in
+> F-IV, in a different readout.** That makes #4 a genuinely reachable target
+> here in a way it is not for families where A1″ fails.
+
+*(Two cautions on that route. The shared theory's "never assume the collapse in
+the mixed sector" is about a constructed non-PCG witness where A1″ fails, not
+about PM. And where the collapse is unlicensed, a diagonal route
+**under-reports** — the dangerous direction.)*
+
+### What is ours on this notion: `n ≤ 8` only
 
 - Exact, both sectors, `n ≤ 8`, `T ≤ 12`, `q = 2`, dense `2^n` route.
 - The **mixed** sector wins at every `n` and depth tested.
-- It is **the slowest notion by a long way**: `1.303246` at `n=8, T=12`, against
+- **It is the slowest notion by a long way**: `1.303246` at `n=8, T=12`, against
   `5.05e-3` for `relative_weak` at the same point — a factor of **258**.
-- **Its decay rate has not settled at reachable depths.** The local ratio at
+- **Its decay rate has not settled at the depths we reach.** The local ratio at
   `n=8` is still *rising* at the edge of the window — `0.4955, 0.5220, 0.5399,
   0.5516, 0.5591, 0.5639, 0.5670` at `T = 6..12` — while `relative_weak` has
-  plateaued on `lam_1 = 0.5736099` by `T=12`. **We cannot read even an
-  exponential rate off this notion, let alone an amplitude.**
+  plateaued on `lam_1 = 0.5736099` by `T=12`. **We cannot read an exponential
+  rate off this notion at our sizes, let alone an amplitude.**
 
-**But the PM-specific situation is better than the general one, and this is
-worth stating precisely.** Wherever the diagonal collapse is licensed, **#4
-becomes #3 with a sector max** — the label step, the sign, and the free check all
-return together. The collapse needs **A1″ + A6 + A7**, and *all three hold
-unconditionally for this family*. So the useful question is not "is there a
-dominant-pair theorem" but "does A1″ hold in the mixed sector", and **for PM it
-does**.
+A consistency check between the two scales, worth recording because it confirms
+the linear/logarithmic split is real rather than a units artifact: our
+`relative_weak` reaches `eps = 0.01` at **11.8 layers at `n = 200`**, while
+upstream's `relative_strong` needs **101 layers at `n = 64`**. Same readout
+family, same `q`, depths differing by an order of magnitude in opposite
+directions in `n`.
 
-> So for PM the blocker on #4 is **not** the label step. It is that the
-> mixed-sector *relative* amplitude has never been computed — the same missing
-> object as `kappa` in F-IV, in a different readout. That makes #4 a genuinely
-> reachable target here in a way it is not for families where A1″ fails.
+---
 
-*(Two cautions on that route. The shared theory's warning "never assume the
-collapse in the mixed sector" is about a constructed non-PCG witness where A1″
-fails, not about PM. And where the collapse is unlicensed, a diagonal route
-**under-reports** — the dangerous direction.)*
+## The one notion with nothing
 
 ### #1 · `anticoncentration` — the scheme exists and has never been instantiated
 
@@ -716,14 +910,25 @@ absorbed the old truncation error. **Refining `lam_*` and refitting the
 amplitudes is one change, not two**, and doing half of it will move the depth
 residuals in a way that looks like a bug in the port.
 
-**2 · `PATTERN.md` §0.7's self-check is wrong for this family.** It gives
-`eps_r = e^D − 1 ≈ D` and `Err = erf(sqrt(D/2)/2)` with "the same
-`D(t) = A lam_*^{2t}` in both", and says the slope of `ln eps_r` against `T`
-should be `2 ln lam_*`. **On this family it is `ln lam_*`.** The two readouts
-share one exponential and differ through `sqrt(A)` against `A`; the two lines
-cannot both hold at one argument. Run as written on a *correct* curve, that
-self-check reports a clean factor of two and directs you to fix a convention that
-is not broken.
+**2 · `PATTERN.md` §0.7's self-check — RESOLVED during this compilation; use the
+new one.** The old block gave `eps_r ≈ D` and `Err = erf(sqrt(D/2)/2)` with "the
+same `D(t) = A lam_*^{2t}` in both", and said the slope of `ln eps_r` should be
+`2 ln lam_*`. **On this family it is `ln lam_*`** — run as written on a *correct*
+curve it reported a clean factor of two and directed the reader to fix a
+convention that was not broken. §0.7 has since been replaced with three tests
+that do not compare a slope to a predicted constant:
+
+1. Both readouts have depth slope `ln lam_*` — **one** power, not two.
+2. **`eps_r/Err` is flat in `T`, at `sqrt(2*pi*A)`. Run this one first** — it
+   needs no independent value of `lam_*`, so a mis-set depth unit tilts it and
+   nothing else does. (This is the test used above to confirm `gamma(q)` to
+   0.03%.)
+3. The two depth-to-reach slopes stand in the ratio exactly `2`.
+
+The general lesson recorded with it is worth carrying: **a self-check whose
+failure branch is "your convention is wrong" is dangerous exactly when its own
+prediction is wrong. If a slope is a clean multiple of a prediction, check the
+prediction first.**
 
 **3 · `eps_r` cannot certify a strong design.** `additive ≤ relative` holds
 **within** a sector (`TVD_b ≤ ½ε_r`, a factor of two better than the imported
@@ -759,30 +964,37 @@ before quoting any cross-sector magnitude.**
 
 ---
 
-## What would move the count above four
+## What would move the count
 
 Roughly in order of how much each would change the picture.
 
 1. **Derive `kappa`** (F-IV's one fitted constant) via the spectral-projector
    route: the target is `lam_*^T·||P w_0||` computed by projection onto the top
    **pair**, which is well-conditioned where the individual eigenvectors are not.
-   Turns the *operative* formula from `[FITTED]` to `[DERIVED]`.
+   Turns the *operative* formula from `[FITTED]` to `[DERIVED]`. Note that a
+   single constant provably cannot absorb the residual's `eps`-dependence, so
+   this is not merely a tidier version of the fit — it is the fix for a known
+   defect in it.
 2. **Compute the mixed sector on our own route past `n = 8`.** #6/#8 are
    currently an entirely inherited asymptotic claim, and they are the notions
-   that set the strong error. **The largest provenance hole in the table.**
+   that set the strong error. **The largest provenance hole in the table** — and
+   #4's slope is inherited on the same terms.
 3. **Instantiate #1.** The scheme exists, the label step is deleted, and it needs
-   one amplitude (`u_1(0⃗)²`). **The cheapest missing entry**, and it would also
-   settle whether the measured `#1 = #3` coincidence survives past `n = 8`.
-4. **Take #4 through the diagonal collapse.** For PM the collapse *is* licensed
-   (A1″ + A6 + A7 all hold), so #4 reduces to #3 with a sector max — leaving the
-   mixed-sector relative amplitude as the only missing piece. That is the same
-   object as item 1, in a different readout, so 1 and 4 may be one task.
+   one amplitude (`u_1(0⃗)²`). **The cheapest missing entry**, and the only way
+   to take the "complete formula" count from 7 to 8. It would also settle whether
+   the measured `#1 = #3` coincidence survives past `n = 8`.
+4. **Finish #4** — get the amplitude, and push far enough that the `ln(1/eps)`
+   coefficient converges on `1.0914`. For PM the diagonal collapse *is* licensed
+   (A1″ + A6 + A7 all hold), so #4 reduces to #3 with a sector max, leaving the
+   mixed-sector relative amplitude as the only missing piece. **That is the same
+   object as item 1 in a different readout, so 1 and 4 may be one task.**
 5. **Derive `c` in `eps_r = c·sqrt(nD)`** (F-II), and push `n` far enough for
    `dT/d ln n` to actually reach `1.0914`.
 
-A **dominant-pair theorem** for #4 in general would take the count to five
-formulas over eight notions — but that is a shared-theory research item, not a
-family task.
+A general **dominant-pair theorem** would make #4 *computable* past the `n ≈ 12`
+memory wall rather than merely *characterised* — but that is a shared-theory
+research item, not a family task, and F-V shows the asymptotics can be reached
+without it.
 
 ---
 

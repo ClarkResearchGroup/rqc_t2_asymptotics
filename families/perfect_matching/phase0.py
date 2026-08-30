@@ -32,7 +32,7 @@ from shared import kernels as K_
 from shared import notions as NO
 
 from . import cap
-from . import dense, oracle
+from . import dense, oracle, recursion
 from . import ensemble as E
 
 HERE = Path(__file__).resolve().parent
@@ -354,11 +354,164 @@ def stage_crosscheck():
     write(rows, 'crosscheck')
 
 
+def _recursion_gate(cases, stage):
+    """ SF1's gate: the recursion against the route it replaces, entrywise.
+
+    KEEPING `dense_2n` AND GATING AGAINST IT IS THE WHOLE POINT.  The recursion
+    changes what is computed from "average this explicit list of `(n-1)!!`
+    matchings" to "assume the conditional law of a uniform matching", and the
+    only thing standing between *we removed the enumeration* and *we replaced
+    the ensemble* is a comparison against a route that still enumerates.  So
+    `ensemble.layers` and `dense.layer_matrix` stay, and this stage is the
+    reason they stay.
+
+    Two columns are recorded, not one: the entrywise difference (the gate) and
+    each route's own row-sum error (the conditioning claim in
+    `recursion.py`'s docstring).  A speed claim that also claims better
+    conditioning has to show the second column.
+    """
+    rows = []
+    for n, q in cases:
+        for sector in K_.SECTORS:
+            t0 = time.time()
+            R = recursion.layer_matrix_recursive(n, q, sector)
+            t_rec = time.time() - t0
+            t0 = time.time()
+            D = dense.layer_matrix(n, q, sector, E.layers(n))
+            t_enum = time.time() - t0
+            d = float(np.abs(R - D).max())
+            rs_r = float(np.abs(R.sum(axis=1) - 1.0).max())
+            rs_d = float(np.abs(D.sum(axis=1) - 1.0).max())
+            record(rows, n=n, q=q, sector=sector, T=1,
+                   notion='recursive_vs_enumerating_max_abs_diff', value=d,
+                   route='dense_2n_recursive vs dense_2n',
+                   cost_seconds=round(t_rec, 4))
+            record(rows, n=n, q=q, sector=sector, T=1,
+                   notion='rowsum_error_recursive', value=rs_r,
+                   route='dense_2n_recursive', cost_seconds=round(t_rec, 4))
+            record(rows, n=n, q=q, sector=sector, T=1,
+                   notion='rowsum_error_enumerating', value=rs_d,
+                   route='dense_2n', cost_seconds=round(t_enum, 4))
+            print(f'n={n:2d} q={q} {sector:5s}: max|dK| {d:.2e} | rowsum '
+                  f'rec {rs_r:.2e} enum {rs_d:.2e} | {t_enum:8.3f}s -> '
+                  f'{t_rec:7.4f}s  ({t_enum/max(t_rec, 1e-9):7.1f}x)')
+            # The tolerance scales with the object (`PATTERN.md` Phase 0): a
+            # fixed 1e-12 starts firing around n=12 for pure accumulation.
+            tol = 64*NO.row_functional_floor(n)
+            if d > tol:
+                raise AssertionError(
+                    f'recursion disagrees with the enumerating route at '
+                    f'n={n} q={q} {sector}: {d:.3e} > {tol:.3e}. This is the '
+                    f'gate that separates "removed the enumeration" from '
+                    f'"replaced the ensemble" -- do not widen it.')
+    write(rows, stage)
+
+
+def stage_recursion_gate():
+    """ `n = 2..8`, `q = 2, 3, 5`: the cheap half of SF1's gate. """
+    _recursion_gate([(2, 2), (2, 3), (2, 5), (4, 2), (4, 3), (4, 5),
+                     (6, 2), (6, 3), (8, 2)], 'recursion_gate')
+
+
+def stage_recursion_gate_n10():
+    """ `n = 10, q = 2`: the expensive half, its own stage because the
+    enumerating side is ~16 s per sector and the cap is per script. """
+    _recursion_gate([(10, 2)], 'recursion_gate_n10')
+
+
+def stage_recursion_teeth():
+    """ Teeth for the measure guard: reject a non-uniform mixture, and MEASURE
+    what accepting one would have cost.
+
+    `PATTERN.md` section 0.8 rule 4 and `CONVENTIONS.md`'s house rule: the
+    commit that adds a guard either demonstrates it firing or marks it
+    unvalidated.  This is exactly the case that rule exists for, because the
+    wrong answer here is invisible to everything else we own.
+
+    The corruption is a plausible neighbouring family rather than a random
+    perturbation: the same `(n-1)!!` matchings weighted by `exp(-beta * span)`,
+    `span = sum |i - j|`, which is what a geometry-biased matching ensemble
+    would look like.  Four things are recorded:
+
+      1. the guard rejects it, by NAME and by VALUE;
+      2. how far the uniform kernel is from the weighted one -- the cost of the
+         substitution the guard prevents;
+      3. that every structural oracle we own passes on the WRONG kernel:
+         row-stochastic, non-negative, same Haar rows in the `T -> infinity`
+         limit.  This is the column that makes the guard necessary rather than
+         decorative;
+      4. that the guard is not vacuous -- handing it the genuinely uniform
+         `probs` vector is accepted and reproduces the plain call bitwise.
+    """
+    rows, n, q, beta = 8, 8, 2, 1.0
+    rows = []
+    g = E.layers(n)
+    span = np.array([sum(abs(i - j) for i, j in m) for m in g], float)
+    w = np.exp(-beta*span)
+    w = w/w.sum()
+    uni = np.full(len(g), 1.0/len(g))
+
+    # (1) rejected by name, and by value
+    for what, kw in [('by_name', dict(measure='exp(-beta*span)')),
+                     ('by_value', dict(probs=w))]:
+        try:
+            recursion.layer_matrix_recursive(n, q, 'same', **kw)
+        except recursion.NonUniformMeasure as e:
+            print(f'guard rejected {what}: {type(e).__name__}')
+            record(rows, n=n, q=q, sector='same', T=1,
+                   notion=f'measure_guard_rejects_{what}', value=1.0,
+                   route='dense_2n_recursive')
+        else:
+            raise AssertionError(
+                f'the measure guard did NOT reject the weighted mixture '
+                f'({what}). It is the only thing between this route and a '
+                f'silently different ensemble.')
+
+    # (4) not vacuous: the uniform probs vector is accepted, bitwise identical
+    same_as_plain = float(np.abs(
+        recursion.layer_matrix_recursive(n, q, 'same', probs=uni)
+        - recursion.layer_matrix_recursive(n, q, 'same')).max())
+    record(rows, n=n, q=q, sector='same', T=1,
+           notion='measure_guard_accepts_uniform_probs_max_abs_diff',
+           value=same_as_plain, route='dense_2n_recursive')
+    assert same_as_plain == 0.0
+
+    for sector in K_.SECTORS:
+        R = recursion.layer_matrix_recursive(n, q, sector)
+        W = dense.layer_matrix(n, q, sector, g, probs=w)
+        d = float(np.abs(R - W).max())
+        scale = float(np.abs(W).max())
+        # (3) every structural oracle passes on the WRONG kernel
+        rowsum = float(np.abs(W.sum(axis=1) - 1.0).max())
+        neg = float(min(0.0, W.min()))
+        H = K_.haar_kernel(n, q, sector)
+        haar = float(np.abs(np.linalg.matrix_power(W, 64) - H).max())
+        for name, v in [('weighted_vs_uniform_max_abs_diff', d),
+                        ('weighted_kernel_scale_max_abs', scale),
+                        ('weighted_kernel_rowsum_error', rowsum),
+                        ('weighted_kernel_most_negative_entry', neg),
+                        ('weighted_kernel_distance_to_haar_at_T64', haar)]:
+            record(rows, n=n, q=q, sector=sector, T=1, notion=name, value=v,
+                   route='weighted exp(-beta*span) mixture, dense_2n')
+        print(f'{sector:5s}: uniform vs weighted max|dK| {d:.3e} on a '
+              f'max|K| = {scale:.3e} scale; the WRONG kernel still has '
+              f'rowsum error {rowsum:.1e}, min entry {W.min():.1e}, and '
+              f'reaches the SAME Haar rows to {haar:.1e} at T=64')
+        assert d > 1e-2, 'the corruption is too small to be a test'
+        assert rowsum < EXACT and neg == 0.0 and haar < 1e-9, (
+            'the weighted kernel was supposed to pass every structural oracle '
+            '-- if it does not, this stage is measuring something else')
+    write(rows, 'recursion_teeth')
+
+
 STAGES = {'asserts': stage_asserts, 'kernels': stage_kernels,
           'notions': stage_notions, 'haar': stage_haar,
           'n6_same': lambda: stage_n6('same'),
           'n6_mixed': lambda: stage_n6('mixed'),
-          'teeth': stage_teeth, 'crosscheck': stage_crosscheck}
+          'teeth': stage_teeth, 'crosscheck': stage_crosscheck,
+          'recursion_gate': stage_recursion_gate,
+          'recursion_gate_n10': stage_recursion_gate_n10,
+          'recursion_teeth': stage_recursion_teeth}
 
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:

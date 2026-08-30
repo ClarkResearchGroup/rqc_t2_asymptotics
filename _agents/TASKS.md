@@ -953,3 +953,33 @@ highest-value remaining item in the convention sweep — above `shared/notions.p
 numbers everything else quotes.**
 
 Append-only file, so the fix is a correction entry, not a rewrite of the tables.
+
+## PLAN-D7 — Phase 0b's teeth corruption is INERT on four of seven cells — Percy
+Phase 0b names *"an edge-averaged mixture over the same edges"* as **the**
+wrong-layer-rule corruption. **For `graphs/path` edge-averaging is the RIGHT
+rule**, so that corruption is a no-op there and the stage would have **passed
+while testing nothing**.
+
+It names an instance where it means a shape, and the named instance is inert on
+the four `graphs/*` cells. The Implementer's suggested wording: *"the layer rule
+from a different cell of the grid on the same connectivity."*
+
+This is a teeth stage — the thing whose whole purpose is that a gate has been
+seen to fire — failing to fire on more than half the grid. Same family as the
+two checks-that-cannot-fail found yesterday, and worse, because this one was
+written *as* the fix for that class.
+
+## PLAN-D8 — the cap cannot bound an atomic BLAS call, and a live route is one — Percy
+`shared/budget.py`'s SIGALRM lands between bytecodes, so one `dgemm` is atomic.
+The path's character-basis route is exactly one large matmul (`H @ K @ H`) —
+1.1e9 flops at n=10, 7e10 at n=13. Needs a **size check before the call**, not a
+timer around it. Reach tables should say which stage is cap-guarded; the
+Implementer noted this *before* writing the route.
+
+## Recorded: the cap fired in production and the prediction was not wrong
+`stage_predict` modelled the gate plan and not `stage_teeth`, which ran the
+oracle at n=6 (134 MB per label against 0.5 MB at n=4). The Implementer's
+framing is the useful part: **"The prediction was not wrong about what it
+modelled; it did not model the stage that blew the cap"** — which arithmetic
+alone cannot catch, because the arithmetic was over the wrong set of runs. Fixed
+by deriving the cost model's call list from the stages.

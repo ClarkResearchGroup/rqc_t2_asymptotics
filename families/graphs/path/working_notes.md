@@ -629,3 +629,86 @@ checking before fitting anything.
 Upstream's note also says loops kill the structure, so this is **path-only** —
 `graphs/cycle` should NOT inherit it, which is consistent with the Theorist's
 finding that the parity-block isospectrality fails there.
+
+## 2026-08-29 — Iggy Implementer (path) — `graphs/cycle`: measured, not built
+
+Requested by the Manager as the go/no-go for half the grid. **Cycle is not my
+family and nothing was written into `families/graphs/cycle/`** — this is a
+measurement I ran because I own the machinery and because the prediction being
+tested is mine. It is recorded here so it is not lost; whoever activates that
+cell should re-derive rather than inherit it, and it belongs in their folder.
+Same-sign sector, in-class (even-parity block), `q = 2`, one eigensolve per
+size, 12.9 s total. `edge_averaged` on `n` edges `(i, i+1 mod n)`.
+
+### The verdict: the continuum recurs. My prediction survives one test.
+
+| n | path `1-lam_1` | path `g_out(1)` | cycle `1-lam_1` | cycle `g_out(1)` |
+|---|---|---|---|---|
+| 4 | 1.448e-1 | 2.205e-1 | 2.172e-1 | 3.613e-1 |
+| 6 | 6.144e-2 | 6.240e-2 | 1.024e-1 | 1.286e-1 |
+| 8 | 3.727e-2 | 2.573e-2 | 6.522e-2 | 5.790e-2 |
+| 10 | 2.657e-2 | 1.297e-2 | 4.783e-2 | 3.052e-2 |
+| 12 | 2.066e-2 | 7.419e-3 | 3.788e-2 | 1.793e-2 |
+
+`n = 5, 7, 9, 11` also run. Local exponent `-d ln g_out / d ln n` over successive
+pairs: **path `3.13 -> 3.06`, cycle `2.47 -> 2.93`** — both heading to `3`, the
+cycle from below. `g_out * n^3` tends to `~12.8` on the path and `~31` on the
+cycle, so the *scaling* is shared and the *constant* is not (cycle `~2.4x`
+path's).
+
+The number that decides whether rank 1 is usable, `(lam_1-lam_2)/(1-lam_1)`:
+path `1.30, 0.95, 0.67, 0.48, 0.35` and cycle `1.30, 1.13, 0.83, 0.61, 0.46` at
+`n = 4, 6, 8, 10, 12`. Both fall below `1` by `n ~ 7-8` and keep falling.
+**So `graphs/cycle` has the same problem the path has: no cluster boundary at any
+rank, and `PATTERN.md` §2.7's `amplitude x lambda_1^T` shape does not apply.**
+
+**Status: a second data point, not a law.** Two of seven cells. The brickwork
+cells share the two connectivities and are untested; a connectivity mechanism has
+already been refuted once on this project for a neighbouring property (below), so
+this is worth exactly what two measurements are worth.
+
+### Three things that are path-specific, and the cycle kills all three
+
+Useful because they sharpen what the shared mechanism can be — it is *not* the
+free-fermion structure and it is *not* the degeneracy.
+
+| property | path | cycle |
+|---|---|---|
+| parity blocks isospectral | `<= 1.2e-14` (exact) | **2.0e-1, 8.5e-2, 4.0e-2, 2.2e-2** at `n=4,6,8,10` — not exact |
+| free-fermion subset-sum spectrum | `<= 1.4e-14` | **9.8e-2, 5.7e-2, 3.8e-2** at `n=6,8,10` — fails |
+| every multiplicity even | 0 odd out of 378 at `n=10` | **8/22, 16/67, 48/166** odd at `n=6,8,10` — fails |
+
+The first confirms the Theorist (isospectrality is not a connectivity fact); the
+second confirms upstream (loops kill the free-fermion structure); the third
+follows from the first via `prop:mixedparity`. **So "a simple eigenvalue is a
+bug" is path-only and must not travel.**
+
+*Structural reason for the second and third, offered as explanation not as
+result:* domain walls on a cycle always come in even numbers — there are no ends
+to fall off — so there is no one-wall sector at all, the lowest non-trivial
+sector is two walls, and the block-triangular ladder that makes the path's
+spectrum a subset sum does not close the same way. Consistent with the cycle's
+gap being `~1.8x` the path's at every `n`. Not verified as a mechanism.
+
+*Free consistency check, taken while there:* the cycle's same and mixed sectors
+give **identical** cluster counts and identical odd-multiplicity counts at every
+`n` (`22/22`, `67/67`, `166/166`), which is the sector-similarity theorem holding
+on a family whose spectrum has none of the path's special structure.
+
+### Recorded correction to the Theorist's log
+
+His notes say "every fixed graph in our taxonomy fails both lumping conditions."
+My reflection measurement is a counterexample on the path: an exact
+strong lumping (residual `<= 1.1e-16`, `n = 4..8`, both sectors) with `pi`
+constant on classes (spread exactly `0`). Worth a factor of 2 and no more — but a
+false negative in that sentence would stop the next family looking. Routed to him
+by the Manager; noted here so the counterexample has a home.
+
+### Carried forward from the Planner: a guard is only a guard on the routes whose objects it names
+
+My D1 has a consequence I had not drawn: §1.3's failure branch, "check the class
+multiplicities first", is **vacuously green on a similarity route** — it cannot
+fire where there are no classes. Second check-that-cannot-fail found in a day,
+from the opposite cause to `assert_reversible`'s (that one is constant in its
+arguments; this one has no object to name). Worth carrying because my route is
+what exposed it.

@@ -753,17 +753,41 @@ Then, as an identity in $q$ on the $4\times4$ edge kernels of
 \begin{equation}\label{eq:sectorsim}
 (m\otimes m)\,k^{\rm same}_e(q)\;=\;k^{\rm mixed}_e(q)\,(m\otimes m),
 \end{equation}
-and consequently, for \textbf{every} edge $e$, every layer word $W$ (any gate
-set, any convex mixture over gate sets, any depth, any $n$, ragged or not),
+and consequently, for \textbf{every} edge $e$, every layer word $W$ (any set of
+simultaneous disjoint edges, any convex mixture over such sets --- \emph{whose
+components may act on different site subsets and need not cover the sites} ---
+any depth, any $n$, ragged or not),
 \begin{equation}\label{eq:sectorsimlift}
 \cK^{\rm mixed}(W)\;=\;M_n\,\cK^{\rm same}(W)\,M_n^{-1}.
 \end{equation}
 Hence the two sector kernels have identical spectra \emph{with identical
-algebraic and geometric multiplicities}, and
+algebraic and geometric multiplicities}, and, \textbf{given A4}
+(\S\ref{sec:a4}, so that $\{$same, mixed$\}$ is the complete sector list),
 \[
 \textbf{\#2}'=\textbf{\#2}\quad\text{exactly, for every family in the taxonomy.}
 \]
 \end{proposition}
+
+\paragraph{Two clauses of that statement are doing different amounts of work,
+and an earlier wording blurred them (T17).} \textbf{(i) ``Any gate set'' was
+wrong and is now removed.} \eqref{eq:sectorsim} is an identity of the
+\emph{Haar} $k=2$ per-edge kernel. A different gate set gives a different
+$4\times4$ pair $(k^{\rm same}_e,k^{\rm mixed}_e)$ and the identity would have
+to be re-checked from scratch; nothing in the proof supplies it. What genuinely
+generalises is the \emph{combinatorics} --- which edges, in which sets, with
+which weights, at which depth --- because that enters only through linear
+combinations and products, and $x\mapsto M_nxM_n^{-1}$ is linear and
+multiplicative. The discharge paragraph below always said this correctly
+(``layers built from these per-edge kernels''), so for a day the proposition
+contradicted its own hypothesis two paragraphs later. This is the
+right-conclusion/wrong-reason shape the document exists to catch, caught here
+on our own text. \textbf{(ii) The similarity is unconditional; the conclusion
+$\#2'=\#2$ is not.} $\#2'$ is defined as the \emph{worst sector}, so it needs
+the sector list to be complete, which is A4 --- discharged taxonomy-wide only
+because Haar is closed under complex conjugation, and asserted rather than
+assumed in \texttt{shared/kernels.py}. Point the machinery at a gate set that
+is not conjugation-closed and there is a third sector $(0,2)$ about which
+\eqref{eq:sectorsim} says nothing.
 
 \emph{Proof.} \eqref{eq:sectorsim} is a $4\times4$ identity in $q$, checked
 symbolically with exact rational arithmetic (residual the exact zero matrix, not
@@ -1843,6 +1867,7 @@ and hypothesis (i) of Theorem~1 of \texttt{belkin\_2designs.tex}. Everything in
 \textbf{false for fixed gate sets}.
 
 \subsection*{A4. Conjugation invariance of the gate set}
+\label{sec:a4}
 
 What makes $(0,2)$ a relabelling of $(2,0)$ rather than a third sector to
 compute. It is a property of the \emph{gate set}, not of the architecture, and

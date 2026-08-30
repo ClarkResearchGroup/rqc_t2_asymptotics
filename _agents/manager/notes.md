@@ -417,3 +417,43 @@ say in the message that the commit sweeps concurrent work.** I have been doing
 the second inconsistently and the first not at all. Agents now commit their own
 work, which is what actually fixes it; my sweeps should be the exception rather
 than the default.
+
+
+## A new failure mode: intra-commit staleness
+
+The `chain.py` caveat that contradicted Proposition 3 — "in the same-sign sector
+equality is open" — was **added in the same commit as the proposition**
+(`46763d5`, subject line *"settle measurable = additive at k=2"*). The author
+expanded a one-line docstring during that commit and wrote the **pre-proposition
+framing into the expansion**, while the same commit's README says the opposite in
+as many words.
+
+**Timestamps cannot reveal this.** The Theorist needed `git log -L115,120` — a
+line-level history — and says he would not have caught it otherwise.
+
+Our catalogue already had "a correction stated below the thing it corrects has
+not been made" and "a status label applied to your own in-flight work". This is
+the sharpest version: **a document going stale inside the commit that updates
+it.** File-level history shows the file was touched by the right commit, so every
+ordinary check passes.
+
+Worth remembering when auditing an inherited claim: *the commit that introduced a
+result is not evidence that everything in it reflects the result.*
+
+## Withdrawn: our own evidence for one equivalence was tautological
+
+I reported "measurable − additive measured at **exactly 0.0**, PM, n<=8, T<=12"
+as category-(c) evidence. It is **not evidence at all**:
+`shared/notions.py::_measurable_from_additive` is `return value`, the identity
+function, with a docstring saying so. **A zero difference there would survive the
+proposition being false.**
+
+That is not a design fault — routing the identity through one annotated line is
+right, and it is where the k>=3 changeover will go. But the number must never
+appear in an evidence column, and **our repo's independent evidence for that
+equivalence is empty**: the whole weight rests on upstream.
+
+The general form, and it is a good addition to the "what wrong inputs does this
+check also accept?" family: **a measurement taken downstream of an identity
+measures the identity.** Ask what would have to change for the number to come out
+different.

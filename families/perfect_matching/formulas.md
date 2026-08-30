@@ -502,10 +502,22 @@ F3); the erf readout and the Koenigs linearisation are free.
 - *In `dT/d ln n`:* predicted `2.6733`; measured `2.679, 2.669, 2.662`.
   Better than 1%.
 
+**The exponent `p` rests on a dominant-label claim, and that claim now has our
+own range.** `p` comes from `delta = q^2/N`, i.e. `v = q^2(1-h/N)` at `h = 1` —
+so **a different `h` is a different exponent, not a worse constant.** Measured
+here (`extremal_row.py`): exhaustive over all `n+1` weight classes, `q = 2,3`,
+even `n = 8,10,12`, `T = 4,8,12`, argmax Pauli support `h = 1` every time, tie
+count over all `2^n` labels exactly `n = C(n, n-1)`. Note the label convention
+inverts — in the mixed sector `a_i = 1` is the *identity* Pauli, so `h = n - |a|`
+and the weight-one Pauli has **Hamming weight `n-1`**. And `delta = q^2/N` is
+exact at finite `N`, not asymptotic, by F-VI.
+
 **Verified range — the entry to be careful about.** `n = 16..8192`, `q = 2,3`,
-`eps ∈ [1e-3, 1e-1]`. **These are upstream numbers.** Our own mixed-sector
-computation reaches `n ≤ 8` only. **Nothing is validated outside the upstream
-box, and we have not independently entered it.**
+`eps ∈ [1e-3, 1e-1]`. **The amplitude numbers are upstream.** Our own
+mixed-sector computation reaches `n ≤ 12` measured (`n ≤ 14` by route), which is
+enough for the label claim above and **not** enough for the amplitude.
+**Nothing about `kappa` is validated outside the upstream box, and we have not
+independently entered it.**
 
 ### Rank 2, not rank 1 — and the reason is not degeneracy
 
@@ -532,6 +544,28 @@ Cost of getting the rank wrong, in layers, at `eps = 1e-2`:
 |---|---|---|---|---|
 | rank 1 | +1.99 | +11.51 | +22.31 | +33.41 |
 | rank 2 | −0.01 | −0.01 | −0.01 | −0.01 |
+
+**The parity mechanism is confirmed, and a rival is retracted (2026-08-30).**
+A third construction — a same-sign *weight* chain built from the matching
+combinatorics, independent of PM's shell/pair chains and of the mixed `(h,b)`
+chain — matches each doublet member to one parity block's subdominant at `n=16`,
+`q=2` **and** `q=3`; whole-multiset agreement `1.6e-14` / `1.3e-11`.
+
+| n=16 | q=2 | q=3 |
+|---|---|---|
+| same-sign **even** `lam_1` = mixed doublet upper | 0.479546093092 | 0.267207807858 |
+| same-sign **odd** `lam_1` = mixed doublet lower | 0.464725536981 | 0.266517316821 |
+| splitting at that size | 1.48e-2 | 6.9e-4 |
+
+**Read at `n=16` on purpose:** that is the only size where the pair is still
+split enough (1.5e-2) for the identification to discriminate. By `n>=32` the two
+members agree with each other to `4e-6` and the comparison is vacuous.
+Mechanism `[D]` elsewhere: `prop:sectorsim`'s intertwiner is **site-wise**, hence
+`S_n`-equivariant, so it restricts to a similarity between the mixed *size* chain
+and the same-sign *weight* chain, whose parity blocks never mix. A competing
+"indexed by the label's stabiliser" account was proposed and **retracted**; the
+check that licensed it compared the size chain's `lam_1` to both members and
+never asked for its `lam_2`, which is the other member.
 
 Rank 1's error **grows roughly linearly in `n`, so it cannot be absorbed into a
 fitted constant.** Rank 3 — which breaks the *second* pair — is wrong by `3.9e5`

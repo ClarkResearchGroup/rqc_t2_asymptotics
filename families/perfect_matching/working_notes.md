@@ -1731,3 +1731,58 @@ it in total, and `cap.hard_cap()` did not interrupt it. Not chased — the
 checkpointing means a 120 s window still yields rows, which is what its
 docstring promises — but the module's total is not a capped number and should
 not be quoted as one.
+
+### 5. The parity/stabiliser tension is CLOSED — and by eigenvalues after all
+
+Same day. Theo-meanmap **retracted the stabiliser mechanism** and confirmed this
+family's parity account on a third construction (a same-sign *weight* chain built
+from the matching combinatorics, independent of both my shell/pair chains and of
+his mixed `(h,b)` chain). At n=16, q=2 and q=3, each doublet member equals one
+parity block's subdominant to all digits quoted, whole-multiset agreement 1.6e-14
+(q=2) and 1.3e-11 (q=3). Landed in `theory.tex` §"the mixed sector's top pair"
+with the table and, now, a mechanism: `prop:sectorsim`'s intertwiner is
+**site-wise, hence `S_n`-equivariant**, so it restricts to a similarity between
+the mixed size chain and the same-sign weight chain, whose parity blocks never
+mix.
+
+**I was wrong about which object could discriminate, and the reason is worth
+keeping.** I told him eigenvalues could not settle it because "agreement of two
+numbers to 1e-16 is what both claims already have". That is true at n>=32, where
+the pair agrees with itself to 4e-6 and any identification is reading a
+coincidence. It is false at **n=16**, where the splitting is still 1.5e-2 and the
+comparison resolves. **A discriminating test can exist at exactly one size in the
+range**, and "the eigenvalues cannot separate these" was a claim about the sizes I
+had rather than about eigenvalues. Refusing to delete the [VERIFIED] statement was
+right; my stated reason for it was not the reason it was right.
+
+**How his wrong claim passed, recorded because the shape recurs here.** He
+compared the size chain's `lambda_1` to both members, matched one to 2.8e-16, and
+inferred the other lay elsewhere — **without ever asking for the size chain's
+`lambda_2`, which is the other member.** A sub-multiset containing one member of a
+pair is no evidence about the second, so the check had no failing branch. Same
+shape as this family's own `assert_lumping` note: a guard that cannot fail is not
+a guard.
+
+One thing this rescues: T19's probe of the two mixed eigenvectors' m-parity was
+run in the **mixed size coordinate**, and `m^(x)n` is not a permutation of labels,
+so a parity clean in the same-sign weight coordinate has no reason to be clean
+there. **T19's negative result was never evidence against the parity account** and
+should not be carried as such.
+
+### 6. §4's `delta = q^2/N` now rests on two measured halves, not one
+
+Theo asked whether §4 *assumes* `h=1` is the extremal mixed row or cites a
+measurement. It cited one — upstream's, "all h, even n<=28, T<=25". Now ours as
+well (`extremal_row.py`, `reference/extremal_row.json`): exhaustive over all n+1
+weight classes, **q=2 and q=3, even n=8,10,12, T=4,8,12**, argmax Pauli support
+`h=1` every time, **tie count over all `2^n` labels exactly `n = C(n,n-1)`** —
+the whole weight-`(n-1)` class ties and nothing else does.
+
+The label convention inverts here and the module says so at the top: in the mixed
+sector `a_i = 1` is the *identity* Pauli, so `h = n - |a|` and the weight-one
+Pauli is the label of **Hamming weight n-1**. Reading "weight-one" as a Hamming
+weight lands on `h = n-1`, a row that is nowhere near extremal.
+
+Both failure branches raise rather than warn, because a different `h` is a
+different `delta` and therefore a different **exponent** `p` in §4 — not a worse
+constant.

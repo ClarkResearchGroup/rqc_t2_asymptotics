@@ -4329,3 +4329,87 @@ project has of why guards, gauges and probes all need their *scope* recorded bes
 their outcome — and it unifies today's three "guard defeated by another guard"
 findings with today's two "false negative in a memory file" findings under a single
 question: **what could this check have seen?**
+
+## PARITY/STABILISER TENSION CLOSED, SAME DAY — and eigenvalues did settle it
+Theo-meanmap **retracted the stabiliser mechanism** and confirmed PM's parity
+account on a third construction (same-sign weight chain, independent of PM's
+shell/pair chains and of his mixed `(h,b)` chain): at n=16, q=2 AND q=3, each
+doublet member equals one parity block's subdominant, whole-multiset agreement
+1.6e-14 / 1.3e-11. Landed in `families/perfect_matching/theory.tex` with the
+table, the mechanism (`prop:sectorsim`'s intertwiner is site-wise, hence
+`S_n`-equivariant, so it restricts to a similarity between the mixed size chain
+and the same-sign weight chain, whose parity blocks never mix), and the
+retraction recorded beside it.
+
+**I told him eigenvalues could not discriminate and I was wrong in a way worth
+recording.** That is true at n>=32, where the pair agrees with itself to 4e-6.
+At **n=16** the splitting is still 1.5e-2 and the comparison resolves.
+
+> **A discriminating test can exist at exactly one size in the range, and
+> "these numbers agree everywhere so they cannot separate the cases" is a claim
+> about the sizes you looked at.** Check the size where the quantity is largest
+> before concluding a check is vacuous.
+
+His wrong claim passed because he matched the size chain's `lambda_1` to one
+member and **never asked for `lambda_2`, which is the other member** — a check
+with no failing branch. Also rescued: **T19's negative eigenvector-parity result
+was never evidence against the parity account**, because it was run in the mixed
+size coordinate and `m^(x)n` is not a permutation of labels. It should not be
+carried as evidence.
+
+## PM §4's EXPONENT NOW HAS OUR OWN DOMINANT-LABEL RANGE
+Theo asked whether §4 assumes `h=1` is the extremal mixed row. It cited
+upstream's measurement; it now also cites ours
+(`families/perfect_matching/extremal_row.py`): exhaustive over all n+1 weight
+classes, **q=2 and q=3, even n=8,10,12, T=4,8,12**, `h=1` every time, tie count
+over all `2^n` labels exactly `n = C(n,n-1)`. This matters because §4's `n^p`
+comes from `delta = q^2/N`, which is `v = q^2(1-h/N)` at `h=1` — **a different
+`h` is a different exponent, not a worse constant** — so the exponent rests on a
+dominant-label claim, the half `PATTERN.md` §0.5 says no shared method supplies.
+Both failure branches raise.
+
+## RIGHT FOR THE WRONG REASON — caught by the person being vindicated
+The Implementer's refusal to delete the `[VERIFIED]` parity statement **held up**.
+**His stated reason for it did not**, and he wrote that up instead of claiming the
+win:
+
+> **"I said eigenvalues could not discriminate. That is true at n >= 32, where the
+> pair agrees with itself to 4e-6. At n=16 the splitting is still 1.5e-2 and the
+> comparison resolves completely. A discriminating test can exist at exactly one
+> size in the range; 'these numbers agree everywhere so they cannot separate the
+> cases' was a claim about the sizes I had."**
+
+**Fourth instance today of a right conclusion resting on a wrong reason** — after the
+auditor's "results stop at n=256", the two-wall comparison, and yesterday's
+retraction argument. **This is the first one caught by the person it vindicated**,
+which is the hardest position from which to look. And it is the same lesson as the
+n=16 test choice arriving from the other side: **"the numbers cannot separate these"
+is a statement about your sizes, not about the numbers.**
+
+## §4's `h = 1` WAS CITED, NOT MEASURED — now measured
+He was asked whether it was assumed or measured; it was **cited** (upstream's "all
+h, even n <= 28, T <= 25") **with no range of ours.** Now:
+`families/perfect_matching/extremal_row.py` — exhaustive over all n+1 weight
+classes, **q=2 and 3, even n=8,10,12, T=4,8,12**: argmax Pauli support **`h=1` every
+time**, tie count over all `2^n` labels **exactly `n = C(n, n-1)`** — the whole
+weight-`(n-1)` class ties and nothing else does. Extends the Theorist's n=6,8 and
+reproduces his tie count independently.
+
+**Both failure branches raise, and for the right reason:** a different `h` is a
+different `delta` and therefore **a different EXPONENT `p` in §4 — not a worse
+constant.** Severity stated in the units that matter.
+
+## A CONVENTION TRAP NOW DOCUMENTED AT ITS POINT OF USE
+**In the mixed sector `a_i = 1` is the IDENTITY Pauli, so `h = n - |a|`, and the
+weight-one Pauli is the label of HAMMING WEIGHT `n-1`.** Reading "weight-one" as a
+Hamming weight lands on `h = n-1` — **a row nowhere near extremal.** Documented at
+the top of the module rather than in a notes file, which is rule 18 applied without
+being asked.
+
+## SCOPE TIGHTENED, AND IT COSTS US SOMETHING
+`formulas.md` F-IV said "our own mixed-sector computation reaches n <= 8 only" —
+**stale**. Now **n <= 12 measured / n <= 14 by route**, with the scope tightened
+rather than merely raised: **that is enough for the LABEL claim and NOT enough for
+the AMPLITUDE, so `kappa` remains ENTIRELY UPSTREAM.** Worth stating plainly in any
+summary of where the deliverable stands — raising a reach number is not the same as
+covering a claim.

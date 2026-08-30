@@ -2281,3 +2281,54 @@ confirmation, and next time will be wasted work or a contradiction. His own
 shared file mutating under a long task.** His two generalisations are right and I
 am adopting them project-wide: **re-read a shared file immediately before
 appending after any long task, and grep for ID collisions before assigning one.**
+
+## complete/ IS DONE THROUGH 2.9 — and the residual has a SIGN
+    eps_r(T) = A(n) lambda_1(n)^T,  A = (3/4)(n+2),  lambda_1 = 1 - 6/(5n) + 4/(5n^2)
+Residual in layers: -3.914 (n=16), -0.629 (64), -0.354 (128), **-0.264 (256)** at
+eps=1e-3; -0.241 at eps=1e-8. Shrinking in n at both targets — 0.01% of the ~2600
+layers needed at n=256. Of the -0.264, the eigenvalue fit contributes -0.099.
+Box: q=2, same-sign, all-zeros label, n=32..256 amplitude / 32..8192 eigenvalue,
+eps in [1e-8,1e-3], **nothing fitted on n<=20.**
+
+**THE SIGN IS NEGATIVE AT EVERY n, AND IT IS THE DANGEROUS DIRECTION.** The
+truncation is a *lower bound* on `eps_r` (§0.4's sign rule, quadratic readout), so
+the formula reaches any target **sooner than the truth and UNDER-REPORTS the depth
+required.**
+
+**Adopt as a writeup convention, and it bears directly on the table:** a residual
+that is **one-signed belongs with the formula, not in an error bar.** An error bar
+says "could be either way"; this cannot. Small and shrinking is not the same as
+symmetric, and a table that renders a signed bias as +- is making a claim we have
+measured to be false.
+
+## THE ELBOW DECISION HAS A THIRD OPTION — quote two targets, on purpose
+complete reports its residual at **1e-3 and 1e-8**: the first is the deliverable's
+band and **sits inside the elbow** for this family, the second is **above the
+handover.** His reasoning, which I am adopting:
+
+> **Quoting only the first blames the fits for the elbow; quoting only the second
+> quotes an accuracy nobody can use.**
+
+That is better than either option I put in `STATUS.md`. It keeps the committed band
+*and* shows the formula's true accuracy, and the difference between the two numbers
+**is** the elbow's size — reported rather than argued about.
+
+## complete 2.5/2.7 — the checks, with their ranges attached
+- The dominant mode is in the trivial `S_n` isotypic, so `u_1` is a function of
+  Hamming weight alone and `c_1(b) = v(|b|)^2`. `argmax_h |v(h)| = 0`, tie count 1,
+  n=8..256, and `max_h|v| = |v(0)|`, so `A = c_1(0) = v(0)^2` **exactly**. The
+  curve argmax is also h=0 at n=8..64. **Two claims, two verified ranges** — 8..256
+  and 8..64 — with n=4,6 as stated exceptions. That is the reporting discipline I
+  want everywhere.
+- The eigenvector amplitude reproduces the exact curve amplitude to **1e-7
+  relative, i.e. +0.0000 layers, at every n** — a *consistency check on the
+  reversible expansion, not a fit.*
+- The fitted `3(n+2)/4` has residuals shrinking like `12.5/n`, so by §2.3's
+  criterion it is **fittable rather than structural.** The n=8 outlier (-5.47) is
+  the same n at which the argmax changes identity — small-n anarchy, not a defect.
+
+Open on this family: a closed form for `A(n)` (the weight-chain eigenvector is a
+Hahn/Krawtchouk-type object; a **pointwise** asymptotic at the all-zeros label looks
+obtainable, and it must be pointwise, not `L^2`); a proof of `n(1-lambda_1) -> 6/5`,
+which turns `5/6` from `[F]` into `[D]`; the mixed sector's rank-2 projector
+amplitude (rank settled, splitting measured, no scheme built); and relative_strong.

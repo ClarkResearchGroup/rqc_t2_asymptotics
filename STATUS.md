@@ -78,7 +78,14 @@ fitting an amplitude anywhere in `eps in [1e-3, 1e-1]` returns a plateau spread 
 **5-8% instead of 1e-6**. This is not a complete-graph quirk: **any family whose
 `g_out` is `O(1/n)` has this shape**, which is most of the grid.
 
-Two ways out, and it is your call which the table promises:
+**A third option arrived while I was writing this, and I think it is better than
+either of mine:** quote the residual at **two** targets — one inside the band, one
+above the handover. Quoting only the in-band number blames the fits for the elbow;
+quoting only the deep number advertises an accuracy nobody can use. The gap between
+them **is** the elbow, reported rather than argued about. The complete graph already
+does this (`-0.264` layers at 1e-3 against `-0.241` at 1e-8), and it costs nothing.
+
+The original two, if you'd rather the table promise one number:
 - **Quote the deep decade only** (1e-2 -> 1e-3), where the numbers are clean and
   the new criterion matches to 0.00% — but the band narrows.
 - **Keep the band and carry the spread**, reporting both windows honestly.

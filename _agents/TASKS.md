@@ -2155,3 +2155,83 @@ label; the standard-representation block, which sets the rank for labels that ar
 *not* leaf-symmetric; and any derivation of where `(1-q^-2)/n` comes from — the
 lumped chain is 2n states and reversible, so a closed form looks reachable and
 would retire the eigensolver here as it was on the path.
+
+---
+
+# F30 — `SUPPORT_TOL` masks genuine support at large `n` — Adam Auditor, 2026-08-30
+
+Raised out of order, from Sammy's collision query on `row_functionals`.
+Detail in `families/perfect_matching/auditor_suggestions.md` F30.
+
+`shared/notions.py:313` masks the reference's support with
+`H > SUPPORT_TOL*max(H, axis=1)`. The tolerance is relative to the **row max**;
+what it has to clear is the reference's own **dynamic range**, which is
+`pi_min/pi_max = 3^-n` (same-sign, `q=2`), `3^-(n-1)` (mixed, `q=2`),
+`8^-(n-1)` (mixed, `q=3`). So genuine support starts being discarded at
+`n = 26 / 27 / **15**`. Closed forms verified against `stationary()` at
+`n = 4..22`.
+
+**`q=3` mixed at `n=15` is the live one** — inside lumped-route reach, and `q=3`
+is inside PM's stated fitted box. It drops the smallest-`pi` labels, which are
+exactly where `K/H` is largest, so the max is taken over a set excluding its own
+argmax: it **under-reports**, the dangerous direction, and plausibly.
+
+**Not the `>0` defect on record** — that one *admitted* numerical zeros
+(`eps_r = 1.078`); this one *rejects* true support. Same parameter, opposite
+direction; a relative tolerance fixes only the first.
+
+Fix: assert `support.sum(axis=1)` equals the known class size (`2^(n-1)`
+same-sign, `2^n - 1` mixed). `O(2^n)`, and it fails loudly at any `n`.
+
+**Sequencing:** the line is inside `row_functionals`, which Sammy's SF4 patch
+also touches. The two changes are orthogonal — his adds a `rows=` path, this
+changes the mask — and should not be merged by one hand. I have told him so.
+
+## Q1 ANSWERED — AND IT REVERSES WHAT I RECORDED. Not connectivity: SYMMETRY.
+I had this filed as "the continuum question is about connectivity, not layer
+rule." **That answer is wrong**, and the star kills it cleanly.
+
+The star's `g_out(1)` decays with n **exactly as the path's and cycle's do**
+(1.24e-1 at n=4 to 3.79e-3 at n=18) — and a star is **not 1D**, so "1D level
+spacing" cannot be the mechanism. The star is nonetheless **rank-1-legal.**
+
+**The reason is structural and kills `g_out(1)` as a criterion outright:**
+`g_out(1)` is a *per-layer* ratio while the gap is `Theta(1/n)`, so **ANY family
+with a closing gap has a decaying `g_out(1)`.** It cannot separate cases because
+it is not measuring the thing that varies.
+
+**The quantity that does separate them:**
+
+    (lambda_1 - lambda_2) / (1 - lambda_1)
+      -> 1        on the star   (mode 2 decays twice as fast per relaxation time)
+      ~ 29.6/n^2 -> 0  on the path
+
+And the placement failure again, in its sharpest form yet: **`PATTERN.md` already
+contains this quantity — but only inside its path paragraph**, while the decision
+table, §2.4 and §A G3 are all keyed on `g_out(1)`. The right quantity was in the
+document, filed where nothing consults it.
+
+## THE UNIFICATION: two families, opposite geometries, ONE mechanism
+The star's mechanism is the **automorphism group, not the geometry**: the full
+block's `lambda_2` is an `(n-2)`-fold multiplet in the **standard representation
+of `S_{n-1}`**, and is therefore **invisible to leaf-symmetric labels.**
+
+**That is the same fact the cycle reported, in different clothes.** On the cycle
+`c_2(a*) = 0` *exactly* because `lambda_2` carries momentum `+-2pi/n` while the
+all-zeros label is rotation-invariant. Star: symmetric group, standard rep,
+leaf-symmetric label. Cycle: cyclic group, momentum-carrying mode,
+rotation-invariant label. **Both say: the subleading eigenvector is annihilated by
+the label's own symmetry, so the gap that governs truncation is not the spectral
+gap.**
+
+So the correct general statement, which neither family could have reached alone:
+
+> **The legal rank depends on the LABEL'S STABILISER, not on the spectrum.**
+> Two families with `lambda_2` at the same distance behave differently according
+> to whether the label being propagated is fixed by the symmetry that carries
+> `lambda_2`.
+
+**§2.4 has no slot for the label's stabiliser at all.** That is the defect to fix,
+and it subsumes the cycle's factor-of-2 (§A G3) and the star's Q1 as instances
+rather than as two separate patches. **Priority for whoever next owns `PATTERN.md`
+— this is a restructure, not a correction.**

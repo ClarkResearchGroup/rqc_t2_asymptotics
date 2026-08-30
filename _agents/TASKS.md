@@ -1178,3 +1178,48 @@ does not apply — **and the live guard is worth more than the conditioning.**
 
 That is this project's own rule turned on the playbook's own recommendation:
 choosing a worse-conditioned form because the better one makes a check vacuous.
+
+## VERDICT — #2' == #2 is (a) PROVED GENERALLY. Template may use one row.
+Scope: any family whose layers are built from the **Haar k=2 per-edge kernel**
+with sector-independent mixing weights — every cell of our grid — at any n, any
+q, any depth, **any ragged mixture**. Assumption: **A4 only**, discharged
+taxonomy-wide because Haar is closed under conjugation.
+
+**Why the per-edge -> per-family step is sound**, which was my stated doubt:
+conjugation by a single fixed invertible `M_n = m^{(x)n}` is an **algebra
+homomorphism** on the whole `2^n x 2^n` matrix algebra. Once the identity holds
+per edge, products *and arbitrary linear combinations* follow — so a mixture
+over gate sets acting on **different site subsets** is just a linear combination
+and the subsets cannot matter.
+
+Checked adversarially, from scratch, importing nothing from `shared/`: depth-3
+products of random 4-component convex mixtures over **random partial matchings
+of random sizes, deliberately ragged, deliberately not site-covering**, n=4..7,
+q=2,3,5. Residual 2e-16 to 7e-15; spectrum multisets agree to 4e-15.
+
+### TEMPLATE CONSEQUENCE — the row must name the quantity
+**The equality is for the WHOLE-SECTOR subdominant.** It **fails** for the
+*per-label in-class* `lambda_1` that `eq:gaptotvd` bounds a TVD by — in
+same-sign a label's ergodic class is its parity block, while in mixed every
+non-absorbing label sits in one class carrying both blocks' spectra:
+
+| | same,even | same,odd | mixed |
+|---|---|---|---|
+| PM n=4 | 0.546667 | **0.333333** | 0.546667 |
+| PM n=6 | 0.584000 | **0.328000** | 0.584000 |
+
+For an odd-parity label that is a factor **1.64 in rate** — a materially
+different sufficient depth. The max over labels coincides, which is why #2/#2'
+are unaffected. **Anyone who reads "the gap is sector-independent" and
+substitutes a per-label rate gets a wrong number with no error.**
+
+## THEO-P1 — two wording defects in `prop:sectorsim`, self-caught, conclusion unaffected
+1. It claims the lift holds for **"any gate set"** — overreach, and the costume
+   problem exactly. The identity is a property of the **Haar k=2 per-edge
+   kernel**; what generalises is *any set of edges, any distribution over
+   layers*. Its own discharge paragraph three paragraphs later says the right
+   thing, so **the proposition contradicts its own hypothesis statement.**
+2. It concludes "#2' = #2 for every family" with **no assumption label**. The
+   similarity is unconditional; the conclusion is not — #2' is "worst sector",
+   so it needs **A4** for `{same, mixed}` to be the complete sector list.
+   Without A4 there is a third sector `(0,2)` the similarity says nothing about.

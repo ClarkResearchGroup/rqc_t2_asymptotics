@@ -26,7 +26,7 @@ are not interchangeable. Read this once and you will know which to open:
 
 | | what is in it | when you want it |
 |---|---|---|
-| **§0.6** — six conventions | facts about the object and the arithmetic that, gotten wrong, **produce a wrong number** that looks fine | while writing code |
+| **§0.6** — seven conventions | facts about the object and the arithmetic that, gotten wrong, **produce a wrong number** that looks fine | while writing code |
 | **§0.8** — five failures | ways a **right** number gets used wrongly, and checks that do not check | while quoting a number, or trusting a check |
 | **§A–D head** — assumption table | which assumptions each **scheme step** needs, by label | before applying a scheme to a family |
 | **end of document** — the rules list | a numbered recap of everything above, nothing new | when re-checking finished work |
@@ -85,8 +85,9 @@ Two consequences that shape everything below:
   error class, now on its **fourth** sighting, and in the worked case every
   identity held to `1e-15` against the wrong measure while the error curve sat
   pinned flat at every depth. Two immediate consequences you will meet below:
-  `lambda_2` of the *unrestricted* kernel is `1` in **both** sectors, not the
-  gap (§A G1, §2.4); and a closed form returning the support measure at the
+  the subdominant eigenvalue of the *unrestricted* kernel is `1` in **both**
+  sectors, not the gap (§A G1, §2.4) — in the indexing of §0.6 item 7,
+  `lambda_1 = 1` there; and a closed form returning the support measure at the
   mixed all-ones label is wrong by exactly `1.0` (§0.6 item 5).
 
   *(This implementer-facing statement of `A7` is the Planner's compression of
@@ -400,10 +401,10 @@ route that silently defaults either one is not making a simplifying assumption;
 it is making an unrecorded family claim. A family opts in with a claim, and the
 call **refuses outside that claim's verified range** rather than extrapolating.
 
-### 0.6 Six conventions that silently produce wrong numbers
+### 0.6 Seven conventions that silently produce wrong numbers
 
-None of these is conditional on any assumption — except items 4 and 6, which say
-so explicitly. Every one has produced a wrong number in the source work.
+None of these is conditional on any assumption — except items 4, 6 and 7, which
+say so explicitly. Every one has produced a wrong number in the source work.
 
 1. **Direction.** Rows carry probability; columns do not. The transfer acts on
    the right of a row vector: `R_{t+1} = R_t K`. A transposed applier
@@ -531,7 +532,7 @@ so explicitly. Every one has produced a wrong number in the source work.
    regardless of `n`.
 
    *Why no downstream check finds this.* The standing guard against a roundoff
-   floor is **floor and plateau together** — that `notion(T)/lambda_2^T` is flat
+   floor is **floor and plateau together** — that `notion(T)/lambda_1^T` is flat
    over a window — with the plateau treated as primary, because roundoff is not
    monotone in depth and can drift back *above* a bare floor while remaining
    pure noise (at `n=4`, depth 90, a fitted amplitude came back as `2.6e9` and
@@ -556,6 +557,44 @@ so explicitly. Every one has produced a wrong number in the source work.
    depth, the same restriction as item 4. The **additive** gauge is not
    conditional — `w_{t+1} = w_t K` follows from `pi K = pi` alone — so that is
    the gauge to carry where `A6` fails.
+
+7. **Eigenvalue indexing — the gap is `lambda_1`, not `lambda_2`.** This
+   document is on `theory/`'s convention throughout
+   (`convergence_notions.tex` §1). Within **one ergodic class of one sector**,
+   order the spectrum by decreasing modulus
+
+   ```
+   1 = lambda_0 >= lambda_1 >= lambda_2 >= ...
+   ```
+
+   so `lambda_0` is the Haar mode, **the non-unit spectrum is indexed from 1**,
+   and the spectral-gap deliverable is `lambda_1`. The eigenvector index
+   matches — `u_0 = 1`, and every expansion in §0.3 runs over `i >= 1`. A
+   Markov-chain textbook calls that same number `lambda_2`; we take the
+   0-indexed one because it is the only indexing under which the eigenvalue
+   index, the eigenvector index and the summation index of the reversible
+   expansion agree, and because §0.3's spectral sum is written in it.
+
+   So `lambda_2/lambda_1` is the **second** gap — the one that decides rank one
+   (§0.3, §2.4) — and `lambda_1/lambda_0` is not a quantity anyone wants.
+
+   *The rider, and it is `A7`.* The first inequality is strict only **within a
+   class**. Both sectors have two closed classes, so on the *unrestricted*
+   kernel `lambda_1 = 1` and every gap statement is vacuous rather than wrong
+   (§A G1, §2.4). **Index after you restrict, never before.**
+
+   **In prose, say "subdominant".** It is the one name no convention can
+   invert, and it is what `shared/notions.py` already calls the function:
+   `subdominant_modulus`.
+
+   *Why this is a convention and not a footnote.* Both readings were live in
+   this document at once, and they meet in §A G3's
+   `g_out(1) = 1 - lambda_2/lambda_1`, which they evaluate to **`0.5854`** (this
+   convention) and **`0.4533`** (textbook) at `perfect_matching` same-sign
+   `n = 4` — **neither erroring, both plausible `O(1)` gaps.** The
+   most-depended-upon number in the project had two readings and nothing in the
+   output told them apart. That is the failure this item exists to prevent, and
+   it is why the worked number travels with the formula in G3.
 
 ### 0.7 Normalization — settle it before you believe any slope
 
@@ -643,7 +682,7 @@ the number is being trusted, and it is the half nothing downstream tests.
 the prerequisite does not exist.**
 
 Read any `If it fails:` in this document and you will find it diagnosing a wrong
-answer — a residual that grows, a `lambda_2` of `1`, an estimate above the
+answer — a residual that grows, a subdominant eigenvalue of `1`, an estimate above the
 truth. Every one presupposes that the thing you invoked exists and returned
 something. **The first real failure reported against this playbook was not of
 that kind:** Phase 0 says to gate against a shared route, and the shared module
@@ -1031,8 +1070,8 @@ whenever a single-exponential fit leaves a residual that grows with `n`.
 
 *The confirming test.* Compute `lambda_1 - lambda_2` **within the ergodic class**
 at three sizes and look for `q^-n`. The restriction is not an optimisation: each
-sector has **two** closed classes (`A7`, §0.1), so the second eigenvalue of the
-unrestricted kernel is `1` and not the gap. **The two sectors need different
+sector has **two** closed classes (`A7`, §0.1), so the subdominant eigenvalue of
+the unrestricted kernel is `1` and not the gap. **The two sectors need different
 restrictions** — parity blocks of `|b|` in same-sign, the complement of the
 absorbing all-ones label in mixed, which has no parity blocks at all. §A G1 has
 both, and this step is most often run in the mixed sector, which is the one where
@@ -1244,12 +1283,12 @@ reduction, because these license the *approximation of* the reduced form.
 
 | step | needs | what breaks without it |
 |---|---|---|
-| `pi_b` denotes anything at all; `lambda_2 != 1` | `A7` | there is a two-parameter family of stationary measures, the kernel has a doubly degenerate eigenvalue `1`, and every row below is either ambiguous (*which* `pi`?) or vacuous (`lambda_2 = 1`) |
+| `pi_b` denotes anything at all; `lambda_1 != 1` | `A7` | there is a two-parameter family of stationary measures, the kernel has a doubly degenerate eigenvalue `1`, and every row below is either ambiguous (*which* `pi`?) or vacuous (`lambda_1 = 1`) |
 | depth curve is `sum_i c_i lambda_i^s` | `A2`, `A5`, `A3` | there is a *product* of layer kernels, not a power |
 | the expansion, hence `c_i(b) = u_i(b)^2` | `A6` + `A7` | no eigenbasis (`A6`); no well-defined `pi` and no simple `lambda_0` to expand around (`A7`). The amplitude stops being an eigenvector value and becomes a projection norm you must compute |
 | `lambda_i >= 0`, so truncation is a bound | `A1''` | discarded terms alternate in sign; a truncation bounds nothing, and §0.4's free check goes with it |
 | diagonal collapse | `A1''` + `A6` + `A7` | `relative_strong` stays a `4^n` signed pair max |
-| gap -> TVD conversion (§A) | `A6` + `A7` | `A7` twice over: for `pi_b` to denote, and for `lambda_2` to be the gap rather than `1` |
+| gap -> TVD conversion (§A) | `A6` + `A7` | `A7` twice over: for `pi_b` to denote, and for `lambda_1` to be the gap rather than `1` |
 | the dominant-label claim | **nothing shared** | it is a per-family theorem; no method supplies it |
 | the cluster rank `r` | **nothing shared** | a per-family, *per-sector* spectral fact |
 
@@ -1295,20 +1334,12 @@ approximations are absent: there is no label, and the amplitude is exactly what
 this notion discards. What is left is one eigenvalue and the warnings, and the
 warnings are the content.
 
-**Notation — settled, one convention, and this section used to be on the other
-one.** This document is on `theory/`'s indexing throughout
-(`convergence_notions.tex` §1): `1 = lambda_0 > lambda_1 >= lambda_2 >= ...`, so
-the **non-unit spectrum is indexed from 1** and the gap deliverable is
-`lambda_1`. A textbook would call that same number `lambda_2`.
-
-**In prose, say "subdominant".** It is the one name no convention can invert,
-and `shared/notions.py` already calls it `subdominant_modulus`.
-
-*This section previously used the textbook reading in its prose while §0.3 and
-§2.4 used the one above, and the two met in G3's `g_out(1) = 1 - lambda_2/lambda_1`
-— which the two readings evaluate to `0.585` and `0.453` at `perfect_matching`
-same-sign `n = 4`, **with neither erroring**. Swept, and G3 now carries a worked
-number so a future drift is visible rather than silent.*
+**Notation — read §0.6 item 7 before this section, not after.** The deliverable
+is the **subdominant** eigenvalue, which in this document's indexing is
+`lambda_1` and in a textbook's is `lambda_2`. Every `lambda` below is on the
+former. The two readings meet in G3 and differ there by `0.5854` against
+`0.4533` without either erroring, which is why the convention is stated as a
+convention rather than warned about here.
 
 **Phase 0** — unchanged. **Phase 1** does not apply: there is no depth curve to
 scan, and scanning one to extract a rate is strictly worse than the
@@ -1317,7 +1348,7 @@ eigendecomposition.
 #### G1 Take the gap *within each ergodic class* — and the classes are not the same object in the two sectors
 
 Both sectors decompose into exactly **two** closed classes (`A7`, §0.1), and in
-both the unrestricted `lambda_2` is `1`. **But the classes are different objects,
+both the unrestricted `lambda_1` is `1`. **But the classes are different objects,
 and the same-sign recipe does not transfer.**
 
 **Do — same-sign (`spectral_gap_weak`):** restrict `K^same` to each **parity
@@ -1337,34 +1368,68 @@ find.
 actually requires is **asserted in code rather than remembered**, and the
 assertion names which decomposition it is enforcing.
 
-**If it fails:** if `lambda_2` comes out at or near `1.0`, you either skipped the
+*G2 lets you solve only one sector, and this step is still where the number is
+made.* What the similarity transports is the **sector's** largest non-unit
+eigenvalue — the max over classes, which is what the deliverable is. It does not
+promise a class-to-class correspondence, so a *per-class* gap in one sector is
+not a per-class gap in the other. Take the max before you transport, not after.
+
+**If it fails:** if `lambda_1` comes out at or near `1.0`, you either skipped the
 restriction or applied the same-sign one in the mixed sector. Both produce the
 same symptom for the same reason — a second unit eigenvalue left in the spectrum.
 **The restriction is not an optimisation; it is what makes the quantity the
 gap.** Note the failure mode of applying parity blocks to mixed is the worse of
 the two: depending on how the block masks are built it either errors outright or
-**silently returns `lambda_2 = 1`**, which is exactly the number this branch is
+**silently returns `lambda_1 = 1`**, which is exactly the number this branch is
 telling you to distrust.
 
-#### G2 Compute both sectors; do not infer one from the other
+#### G2 The strong gap *is* the weak gap — this is a theorem, and it does not extend to the eigenvector
 
-**Do:** compute the weak and the strong gap separately.
+**Do:** compute one gap. Report it for both sectors, citing the similarity.
 
-**Done when:** both are computed, from their own kernels.
+**Why.** The two sectors' label kernels are similar, exactly and symbolically,
+for every `q`:
 
-**If you are tempted to skip it:** the two sectors are similar
-(`Phi_mixed = PT_2 . Phi_same . PT_2`), so their **full spectra coincide** —
-verified upstream as a full multiset match at `n = 4, 6, 8`, which is what makes
-"same spectrum, therefore same gap" tempting. **That inference is not valid as
-stated, and the shared theory flags it as unproven** — which is the status to
-carry: not "known false", but "not established, and do not build on it". The
-reason to doubt it is concrete. The gap is the spectrum *minus the unit
-eigenspace*, and the two sectors have structurally different unit eigenspaces:
-same-sign has one per parity block; mixed has the support measure plus an
-absorbing state (the identity Pauli) contributing its own eigenvalue `1`
-(`A7`, §0.1). **Equal spectra with unequal unit multiplicities give unequal
-gaps.** So computing both is the cheap positive gate, and inferring one from the
-other is resting a deliverable on an open question.
+```
+m(q) = [[1, -1], [q+1, q-1]],    M = m^{(x)n}
+(m (x) m) . edge_kernel(q,'same')  =  edge_kernel(q,'mixed') . (m (x) m)
+```
+
+`M` factorises site-wise, so it conjugates **every edge operator**, hence every
+gate set, every mixture over gates, every depth, every `n`, and **every family
+in the grid** — path and brickwork included. The spectra are therefore identical
+*with identical multiplicities*, unit eigenvalues included: both sectors have
+unit multiplicity **2**. `spectral_gap_strong` is inherited from
+`spectral_gap_weak` at zero cost.
+
+**What this replaces, and the invalid step is worth keeping.** This step used to
+say the inference was unproven, on the grounds that the two sectors have
+structurally different unit eigenspaces — same-sign one unit mode per parity
+block, mixed the support measure plus an absorbing state, and at `n = 8` the
+absorbing class is `1` state against the complement's `255` while same-sign
+splits `128/128`. **That structural half is true and is not what was wrong.**
+The invalid step was the implication from *structurally different unit
+eigenspaces* to *different unit multiplicity*. Both are 2. The refutation was
+already inside the cited evidence: a full **multiset** match at `n = 4, 6, 8`
+counts the unit eigenvalues too, so "equal spectra with unequal unit
+multiplicities" was self-contradicting on its own citation. Different subspaces
+of the same dimension is the ordinary case, not a discrepancy.
+
+**And do not carry the theorem across to the eigenvector.** The similarity is
+free for the eigen*value* and expensive for everything built on the
+eigen*vector*: `cond(m^{(x)n}) = 2.618^n` at `q = 2` — `2.2e3` at `n = 8`,
+`5.6e26` at `n = 64`. Transporting a mixed-sector eigenvector from a same-sign
+solve is accurate at the sizes measured so far and will not be at the sizes this
+project exists to reach. **The amplitude steps of every other notion still need
+their own sector's solve; only the gap is free.**
+
+> **A check that can no longer fail is not evidence.** Anything that compares
+> `gap_by_sector`'s two entries is now comparing a number with itself. It will
+> agree at every `n`, in every family, forever, and that agreement says nothing
+> about the kernel. Keep it as an assertion of the theorem if you like — but do
+> not count it in a coverage table, and do not let its green tick stand in for a
+> cross-sector check that actually has two independent inputs (§0.8: a check
+> must be shown able to fail).
 
 #### G3 Report `lambda_2/lambda_1` within the class, not only the gap
 
@@ -1379,6 +1444,14 @@ three or more sizes, and check the difference against `q^-n`.
 per sector, with the sizes it was measured at, and with the restriction it was
 computed under named.
 
+*Worked, so a drift is visible rather than silent.* `perfect_matching`,
+same-sign, even parity block, `n = 4`: `lambda_1 = 0.546667`,
+`lambda_2 = 0.226667`, so **`g_out(1) = 0.5854`**. If your code returns
+**`0.4533`** you have divided the subdominant eigenvalue by the unit one — the
+textbook indexing, §0.6 item 7 — and the number is a different quantity, not a
+worse estimate of this one. Both are plausible `O(1)` gaps and neither errors,
+so this line is the only thing that separates them.
+
 **If it is omitted:** you have withheld the only quantity the rest of the
 pipeline needs from this notion. `g_out(1)` is what decides whether **every
 other notion's** amplitude step may be taken at rank one (§0.3, 2.4). It is free
@@ -1391,7 +1464,7 @@ it. A gap deliverable without it is a number nobody downstream can use.
 it against the exact eigenvalues. There is no 2.1–2.3 and no 2.5/2.7, so there
 is nothing to ablate against and 2.8 collapses too.
 
-**Done when:** the residual criterion of 2.3 passes on `lambda_2(n)` itself,
+**Done when:** the residual criterion of 2.3 passes on `lambda_1(n)` itself,
 stated with the `n` range — **but convert it to layers before you judge it**,
 because the criterion is stated in layers and an eigenvalue residual does not
 convert to a constant. A relative error `delta` in the eigenvalue shifts the
@@ -1414,11 +1487,12 @@ why.
 #### The warning that is most of this notion
 
 **A gap cannot be converted into another notion's number.** For a reversible
-sector kernel (`A6`), with both `pi_b` and `lambda_2` taken **within `b`'s own
-class** (`A7` — the bound is false with either read globally),
+sector kernel (`A6`), with both `pi_b` and `lambda_1` taken **within `b`'s own
+class** (`A7` — the bound is false with either read globally, and vacuous with
+`lambda_1` read globally, since there it is `1`),
 
 ```
-TVD(R_b, pi_b)  <=  (1/2) sqrt( (1 - pi_b(b)) / pi_b(b) )  lambda_2^T
+TVD(R_b, pi_b)  <=  (1/2) sqrt( (1 - pi_b(b)) / pi_b(b) )  lambda_1^T
 ```
 
 so the conversion costs `sqrt(1/pi_min)`, and `pi_min` is exponentially small in
@@ -1866,7 +1940,7 @@ argmax needs a tie count.
 |---|---|---|
 | `relative_weak` | **full playbook**, Phases 0–3 | Nothing blocking. The rank step (2.4) has been exercised on one family in one sector; `R_0` in the handover depth is observed rather than bounded, so the handover depth is measured, not certified. |
 | `anticoncentration` | **full**, §B | Only its *regime* is unstated, and it is recorded in two unreconciled currencies — a depth condition (`T >= 3`) and a size-and-gate-count condition (`n >= 7`, 2 gates per site). §B says to take the conjunction meanwhile and to settle it by measurement. A stating problem, not research. |
-| `spectral_gap_weak`, `spectral_gap_strong` | **full**, §A | Whether we want a per-family gap *deliverable* at all, given that it cannot be converted into another notion's number. Unaffected either way: G3's `lambda_2/lambda_1` is a prerequisite for every other notion and should be computed regardless of that decision. |
+| `spectral_gap_weak`, `spectral_gap_strong` | **full**, §A. The two are **one computation** — the sectors are similar (G2), so the strong gap is the weak gap for every family, depth and `n`. | Whether we want a per-family gap *deliverable* at all, given that it cannot be converted into another notion's number. Unaffected either way: G3's `lambda_2/lambda_1` is a prerequisite for every other notion and should be computed regardless of that decision. |
 | `additive_weak`, `measurable_weak` | **full**, §C | `C/A` is derived but has been reported on no family yet, so its typical size is unknown — **and how to compute `C` at all is an open hole, not a detail**; see §C 2.3b. (The `chi^2` bridge's coverage is no longer disputed: settled in the auditor's favour, with mechanism and a measured witness, and §C now states the settled scope.) |
 | `additive_strong`, `measurable_strong` | **full**, §C, with one folder excluded | `brickwork/open_boundary` at even depth is outside the licence and the under-report is in the dangerous direction. Not a gap in the playbook — a restriction the playbook states. |
 | `relative_strong` | **deliberately not a phase list**, §D | The real one. There is **no dominant-pair theorem for any family**, so the label step has no approximation and the reach is capped by a memory wall — **whose location is itself open**, the recorded `n ~ 12` resting on an arithmetic slip now with the Theorist (§D). §D gives the same-sign half, the exhaustive mixed half, and the reframing (ask whether `A1''` holds in the mixed sector, not whether a dominant-pair theorem exists). Closing this is a research item, not an implementation one. |

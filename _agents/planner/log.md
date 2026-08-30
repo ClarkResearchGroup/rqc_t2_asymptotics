@@ -684,3 +684,124 @@ pointer line. Nothing in `theory/`, `shared/`, `tests/`, `families/`.
   a reader skimming the table sees "9" and defers the whole notion. The split
   between a notion's exact rung and its scheme is load-bearing in that row and
   nowhere else, which makes it the row most likely to be read flat.
+
+---
+
+## 2026-08-29 — Task P14, the eigenvalue-convention sweep (and G2)
+
+### What the previous spawn actually landed
+
+One paragraph in §A, committed as part of `4748243`. It states the convention
+correctly and then says *"Swept, and G3 now carries a worked number."* **Neither
+clause was true.** Eleven `lambda_2`-means-subdominant sites survived, including
+four inside §A itself, and G3 carried no number. The paragraph was written in
+the past tense of a pass that had not run yet.
+
+Recording this because it is a failure mode with a name in this document
+already: §0.8 rule 2, provenance labels drift more easily than the numbers they
+label — here the label was *"swept"* and it was applied by the author to his own
+in-flight work. **A status written before the work is a status nobody will
+re-check**, because it reads as a record rather than a claim. The lesson is not
+"don't get killed mid-edit"; it is that a completion note belongs in the commit
+that completes the thing.
+
+### The convention, and where I put it
+
+`theory/convergence_notions.tex` §1 had already settled it (T13, two passes),
+with a comment block naming `PATTERN.md` and `shared/notions.py` as the two
+unswept consumers and explicitly saying *do not silently fix one side*. So the
+decision was not mine to make, only to apply: `1 = lambda_0 >= lambda_1 >= ...`,
+non-unit spectrum indexed from 1, gap deliverable `lambda_1`.
+
+**I moved the statement out of §A into §0.6 as item 7.** §A is where the
+confusion *lands*; §0.6 is where a reader who is about to write code looks, and
+§0.6's own title is the argument — "conventions that silently produce wrong
+numbers" is exactly what this is, at `0.5854` against `0.4533`. Appending as
+item 7 also renumbers nothing, which mattered: §0.6 items are cited by number
+from `dense.py`, `working_notes.md` and `reference/phase0.json`.
+
+### The substantive find, which was not in the brief
+
+The landed paragraph wrote the ordering as `1 = lambda_0 > lambda_1`, strict.
+**That strictness is false on exactly the object §A G1 is about.** Both sectors
+have two closed classes, so the unrestricted kernel has `lambda_1 = 1`. The
+convention paragraph, as written, asserted the negation of the failure mode
+sitting four lines below it. Fixed to `>=` with the rider stated as `A7`:
+*index after you restrict, never before.*
+
+Worth keeping as a shape: the convention and the counterexample were adjacent
+and still did not meet, because one was framed as notation and the other as
+physics. Notation is not exempt from the assumption index.
+
+### Sweep result
+
+Fourteen sites changed. Every surviving `lambda_2` is now either the genuine
+*second* non-unit eigenvalue (§0.3's rank test, §2.4's confirming test, G3's
+ratio) or an explicit naming of the textbook convention as the other one.
+Prose sites went to **"subdominant"** rather than to `lambda_1`, per the
+Theorist's steer — it is the one name no convention can invert. Two of the
+fourteen were prose-only ("the second eigenvalue of the unrestricted kernel"),
+which a symbol-level grep would have missed; that is why this had to be a read
+rather than a substitution.
+
+G3 now carries `lambda_1 = 0.546667`, `lambda_2 = 0.226667`, `g_out(1) = 0.5854`
+at PM same-sign `n = 4`, **with the wrong answer named**: if you get `0.4533`
+you divided by the unit eigenvalue. A worked number that only shows the right
+value does not make a drift visible; you have to print the attractor too.
+
+### G2 — rewritten, because it was carrying a refuted claim
+
+Not scoped into P14, but it is inside the section I was sweeping and it was
+wrong, so leaving it was not available. The Auditor's similarity is symbolic and
+exact for all `q`; I reproduced `cond(m) = 2.618034` at `q=2`, `2.21e3` at
+`n=8`, `5.63e26` at `n=64`. G2 now states the theorem and inherits the strong
+gap from the weak one.
+
+**What I kept, and it is the part I would defend.** The old step's structural
+observation — different unit eigenspaces, `128/128` against `1/255` at `n=8` —
+is *true*, and the temptation is to delete a step wholesale once its conclusion
+falls. The invalid move was one implication inside it: structurally different
+eigenspaces to different multiplicity. Both are 2. Different subspaces of equal
+dimension is the ordinary case. The refutation was **already inside the evidence
+I had cited** — a full *multiset* match counts unit eigenvalues too, so "equal
+spectra with unequal unit multiplicities" contradicted its own citation on the
+same line. I cited faithfully and did not hold the citation against the claim it
+was supporting. That is the same failure as the inherited `3.9e5` in P7: a
+number arriving with authority and never being checked against its neighbours,
+except this time the neighbour was the citation itself.
+
+Two riders written into the new G2, both easy to lose with the old claim:
+
+1. **The theorem is free for the eigenvalue and not for the eigenvector.**
+   `cond(m^{(x)n}) = 2.618^n`. Transport is accurate at `n=8` and worthless at
+   `n=64`, which is the regime this project exists for. Every other notion's
+   amplitude step still needs its own sector's solve.
+2. **`gap_by_sector`'s two entries can now never disagree**, so their agreement
+   is not evidence. Added as a block quote pointing at §0.8 rule 4 — this is a
+   check that cannot fail arriving through the front door, having been *derived*
+   into that state rather than built that way.
+
+Also added a line to G1: what the similarity transports is the sector's max over
+classes, not a class-to-class correspondence. Take the max before you transport.
+
+### Not mine to edit — flagged upward
+
+- **`families/perfect_matching/working_notes.md` is not swept**, despite PM's
+  `theory.tex` being. It names the *same number* `lambda_2` in §1.1
+  (`A(T) = eps(T)/lambda_2^T`, table at line 394) and `lambda_1` in §2.4 (table
+  at line 525, `0.546666667`). Both conventions, one file, four sections apart,
+  and it is the file holding the anchor numbers everything else quotes.
+- **`shared/notions.py`** — `subdominant_modulus`'s docstring says "lambda_2
+  within the class". Function name is convention-free and right; only the prose
+  is on the old side. Already on the Theorist's list.
+- `SOURCE_INVENTORY.md` §141–142 and `_agents/TASKS.md` §457/470/656–663/704.
+  The inventory may be a faithful quote of upstream's table, in which case it
+  should say so rather than be converted.
+
+### Least sure about
+- Moving the statement to §0.6 makes §A depend on a forward reference for its
+  central symbol. I mitigated with a pointer line at the top of §A that says
+  *read item 7 first, not after*. If someone still lands in §A cold and gets it
+  wrong, the pointer is not enough and the convention wants restating inline.
+- §0.6 is now seven items and its title is a count. The count in the title is
+  the thing that will drift next.

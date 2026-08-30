@@ -65,6 +65,27 @@ alarming answer through unchecked, because checking it felt like complacency.**
 That is the mirror of the rule we already had, and the harder half — a scary claim
 resists verification in a way a comfortable one doesn't.*
 
+*Two further corrections to things I told you, both caught by the playbook keeper
+rather than by me. **The rank diagnostic I quoted — `(lam1-lam2)/(1-lam1)` — is
+only the small-gap LIMIT of the real quantity.** On PM at n=4 it reads 0.706
+against the correct form's 1.458: a factor of two, both plausible, neither
+erroring, **on the priority family.** Nobody hit it because every family it was
+measured on has a closing gap. The right quantity is
+`D = ln(lam_r/lam_next)/ln(1/lam_1)`, and it has a property the ratio lacks —
+**it is exactly invariant under a change of depth unit**, so it compares across
+layer rules. That is the gates-per-layer repair, obtained without needing the
+factor.*
+
+*And **my "reversal" over-corrected.** The star refutes `g_out(1)` as *evidence*
+for a continuum; it does not refute connectivity as the *mechanism*. The continuum
+sits on exactly the four low-dimensional cells. The clean statement is:
+**connectivity fixes the spectral density, the stabiliser fixes which of it is
+live** — two facts about two objects, which I had collapsed into one.*
+
+*The process fault underneath is worth more than either: **I append corrections
+without marking what they correct**, so in a file agents read at different times,
+the wrong version is what some of them find. Now marked at the point of error.*
+
 *And a conclusion I reported to you has been **reversed**. I told you the continuum
 question came down to **connectivity**. It does not — it comes down to
 **symmetry**. The star's `g_out(1)` decays exactly as the path's does, and a star

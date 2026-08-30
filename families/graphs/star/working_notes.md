@@ -1459,3 +1459,65 @@ a hub, a boundary, or any site of degree `Theta(n)` will have the same structure
 Worth one sentence in the step: **"if the componentwise rate is off by a constant
 factor that does not move with `n`, look for a fast coordinate before you doubt
 the profile."**
+
+## 2026-08-30 — Iggy Implementer (star): F40/F41 land mid-task, and the eigenvector form predicts the auditor's crossover
+
+Adam filed F40 and F41 while I was working 2.5b, both on `theory.tex` §3.3 — the
+paragraph I had just edited. Applied the parts that are corrections of fact;
+recorded here what is not applied and why.
+
+**They do not conflict with the derived leader margin, and it took a minute to
+see why.** My `A(0,n-1) - A(1,n-1) -> (4/q)((q-1)/q)^{2/q^2} > 0` is the
+**amplitude** claim, depth-independent. F40/F41 are about the **curve** claim.
+`PATTERN.md` §0.5 says a range for one does not transfer to the other; on this
+family the two **select different labels at large depth**, which is a stronger
+statement than the document's and is worth having as an instance.
+
+**And the two objects I derived today predict the crossover the auditor
+measured**, which is the check that made me confident both are right:
+
+```
+T_cross = ln[A(0,n-1)/A(1,n-1)] / ln[lam_even/lam_odd]
+predicted   87.8   139.7   245.8   533.9      n = 10, 12, 14, 16
+measured     83     138     246     534       (F40, dense 2^n)
+```
+
+Both inputs closed form: numerator `-> (4/q)((q-1)/q)^{2/q^2}/A = Theta(1/n)`,
+denominator `= Theta(q^-n)` (today's parity-splitting result). So
+`T_cross = Theta(q^n/n)` — inside the band at `n = 10, 12`, out of it by `n = 14`,
+never back. That is F41(b)'s "roughly `1.9^n`" with the base identified as `q`.
+
+**Applied to `theory.tex` §3.3** (rewritten as §\ref{sec:leader}):
+- F41(a): the alternating coordinate at `n=6..11` is `c_b`, not the parity; `|b|`
+  is constantly even there and the *parity* alternation **starts** at `n=12`.
+  The old sentence said the reverse.
+- F41(c): `belkin_2designs.tex:587` states the **odd** rule; "which is upstream's
+  rule" is deleted from the even-parity band, and the rule's actual range is
+  recorded (even `n >= 12` only, false at `n = 5..11` and at odd `n >= 13`).
+- F41(b) + F40: the crossover is stated with its mechanism, its closed form, and
+  the predicted-vs-measured table above; the curve claim now carries
+  "**at `eps = 1e-2`**" rather than a two-decade band it was not measured over.
+
+**Not applied, and left OPEN for whoever takes it:** F40's suggested fix 1
+(`phase1.py:244-251` recording the runner-up label and its ratio at all three
+`eps` targets) and fix 3 (`T_cross(n)` as a recorded quantity). Both are right
+and both are instrumentation changes to a different file than the one this task
+was scoped to. Note that fix 3 is now **cheaper than the auditor costed it**: it
+does not need a scan, because `T_cross` is the closed-form ratio above, needing
+two amplitudes and two eigenvalues from one `2n` eigensolve per parity.
+
+**One thing worth flagging about F40's tie-count point, because it generalises.**
+`tie_count_pair` reads 1 while the runner-up is at `0.99937` of the leader.
+`TIE_TOL = 1e-12` is answering "are these bitwise equal", and the question the
+argmax needs answered is "is this argmax robust". That is the same shape as this
+file's own remark that the even/odd `lambda_1` margin is `1e-14` by `n=48` and
+the tie count is still 1. **A tie count at a fixed absolute tolerance is not a
+robustness statement about an argmax**, and on this family there are now two
+independent places where it reads 1 next to a near-degeneracy. The number that
+would say the useful thing is the runner-up ratio, which is F40's fix 1.
+
+**And the paper asked for exactly this.** `belkin_2designs.tex:587`, last
+sentence of the paragraph: *"It may be possible to understand these results more
+clearly by determining the dominant eigenvectors of the star graph."* Recorded
+because it says the step the user inserted today was the source's own open
+question, not an invention of the playbook.

@@ -6232,3 +6232,44 @@ plot would look exactly as convincing, and that is precisely the trap that kille
 both red constants. **Plotting every q on one axes IS the vary-q check, made
 visible.** A form that is a q=2 coincidence cannot survive this figure, which is
 the property the two recognised decimals lacked.
+
+### Addendum to 2.5b/star: F40 and F41 landed mid-task and are partly applied
+Adam filed both on `theory.tex` §3.3 while I was rewriting it. **They do not
+conflict with the derived leader margin**, and the reason is worth carrying:
+mine is the **amplitude** claim (depth-independent), theirs is the **curve**
+claim. On this family the two **select different labels at large depth** —
+stronger than `PATTERN.md` §0.5's "a range for one does not transfer".
+
+**The two objects derived today predict the crossover the auditor measured:**
+```
+T_cross = ln[A(0,n-1)/A(1,n-1)] / ln[lam_even/lam_odd]
+predicted  87.8  139.7  245.8  533.9     n = 10, 12, 14, 16
+measured    83    138    246    534      (F40, dense 2^n, independent)
+```
+numerator `Theta(1/n)` from the derived margin, denominator `Theta(q^-n)` from
+the derived parity splitting, so `T_cross = Theta(q^n/n)` — F41's "roughly
+`1.9^n`" with the base identified as `q`.
+
+**Applied:** F41(a) the alternating coordinate at `n=6..11` is `c_b`, not the
+parity (the old sentence stated the reverse); F41(c) the attribution — the paper
+states the **odd** rule at `belkin_2designs.tex:587` and "which is upstream's
+rule" is deleted from the even band, with the rule's real range recorded;
+F41(b)+F40 the crossover with its closed form and the table above, and the curve
+claim now carries "at `eps = 1e-2`".
+
+**Left OPEN:** F40 fixes 1 and 3 — instrumentation in `phase1.py`, a different
+file than this task was scoped to. **Fix 3 is now cheaper than costed**:
+`T_cross` is the closed-form ratio above, not a scan.
+
+**One general point from F40's tie-count observation.** `tie_count_pair` reads 1
+while the runner-up is at `0.99937` of the leader, because `TIE_TOL = 1e-12`
+answers "bitwise equal" and the argmax needs "robust". Second instance on this
+family (the even/odd `lambda_1` margin is `1e-14` by `n=48`, tie count still 1).
+**A tie count at a fixed absolute tolerance is not a robustness statement about
+an argmax** — the runner-up *ratio* is. If that is general, it belongs in
+`PATTERN.md` beside the tie-count requirement rather than in one family's notes.
+
+**Conventions tension, flagged not decided:** `CONVENTIONS.md` §8 lists rendered
+`.png` as *ignored*, with an escape hatch needing the user's sign-off — but
+`figures/` already tracks three PNGs. I followed the existing practice and
+tracked `star_tilt.png`. Someone should reconcile §8 with what `figures/` does.

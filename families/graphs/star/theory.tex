@@ -131,22 +131,83 @@ the ladder is $n(1-\lambda_j)\to j(1-q^{-2})$.  $n=32..1024$.
 \emph{Rank 1 is legal here}: the second mode decays
 twice as fast per relaxation time.  See Remark~\ref{rem:gout}.
 
-\subsection{The dominant label}
-The leader is $(c_b,h)=(0,n-1)$: hub $0$, every leaf $1$, so $|b|=n-1$.
-\textbf{[V]} as a \emph{curve} claim (\texttt{PATTERN.md} \S2.2), tie count $1$,
-$\varepsilon\in[10^{-3},10^{-1}]$: full max over all $h$ for $n=12..60$; over a
-documented subset $h\in\{0,1,2,n/2,n-3,n-2,n-1\}$ for $n=68..448$.
-\textbf{Exception:} for $n=6..11$ the leader alternates between $(1,n-1)$ and
-$(0,n-1)$ --- the heaviest \emph{even-parity} label, which is upstream's rule.
-The parity alternation stops at $n=12$.
+\subsection{The dominant label --- and the amplitude claim and the curve claim
+part company here}
+\label{sec:leader}
 
-\textbf{The amplitude claim is now recorded, and it is \emph{derived} rather
-than measured} (\S4.3): $A(0,n-1)-A(1,n-1)\to(4/q)\bigl(\frac{q-1}q\bigr)^{2/q^2}
->0$, a positive constant in $n$, so the amplitude argmax is $(0,n-1)$ and not
-the heavier all-ones label $(1,n-1)$.  The margin is set entirely by the hub
-term $H$ of \S4.2 and the hub-free profile gets its \emph{sign} wrong.
-Measured/derived $=1.0014$ at $q=2$, $0.9980$ at $q=3$, $1.0030$ at $q=4$
-($n=448$).  \textbf{[D]+[V]} $n=32..448$, $q=2,3,4$.
+\texttt{PATTERN.md} \S0.5 keeps these two apart and says a range verified for one
+does not transfer to the other.  On the star they do not merely have different
+ranges: \textbf{they select different labels at large depth}, and the mechanism
+is \S\ref{sec:structural}'s two parity blocks.
+
+\textbf{The amplitude claim} (depth-independent, $\arg\max_a c_1(a)$) is
+$(0,n-1)$, and it is \textbf{derived} in \S\ref{sec:ingredients}.3:
+\[
+  A(0,n{-}1)-A(1,n{-}1)\;\longrightarrow\;\tfrac4q\bigl(\tfrac{q-1}q\bigr)^{2/q^2}
+  \;=\;\sqrt2\ (q{=}2),\ 1.2184\ (q{=}3),\ 0.9647\ (q{=}4)\;>\;0,
+\]
+measured $1.4122/1.2209/0.9675$ at $n=448$.  \textbf{[D]}+\textbf{[V]},
+$n=32..448$, $q=2,3,4$.  The margin is a \emph{constant} against amplitudes of
+size $\Theta(n)$, and the hub-free profile gets its sign wrong.
+
+\textbf{The curve claim} (depth-dependent) is $(0,n-1)$ \textbf{at
+$\varepsilon=10^{-2}$}: tie count $1$, full max over all $h$ for $n=12..60$, over
+a documented subset $h\in\{0,1,2,n/2,n-3,n-2,n-1\}$ for $n=68..448$.
+\textbf{[V]}, $q=2$.  \emph{Read the $\varepsilon$ off that sentence}: the claim
+was measured at one $\varepsilon$ and is false over part of the band
+$[10^{-3},10^{-1}]$ at $n=10$ and $n=12$ (auditor F40).
+
+\textbf{Why the curve leader crosses over, and only at even $n$.}  $(0,n-1)$ has
+$|b|=n-1$ and $(1,n-1)$ has $|b|=n$, so \emph{the two candidates live in
+different parity blocks}, and the even block's $\lambda_1$ is always the larger
+(\S\ref{sec:structural}).  For \textbf{even} $n$ the amplitude leader $(0,n-1)$
+sits in the odd, faster-decaying block and must be overtaken at
+\[
+  T_{\mathrm{cross}}=\frac{\ln\bigl[A(0,n{-}1)/A(1,n{-}1)\bigr]}
+                          {\ln\bigl[\lambda_1^{\mathrm{even}}/\lambda_1^{\mathrm{odd}}\bigr]}\,;
+\]
+for \textbf{odd} $n$ it sits in the even block and is never overtaken.
+Predicted from the two objects of \S\ref{sec:ingredients} against the auditor's
+independently measured crossover:
+\[
+\begin{array}{lcccc}
+n & 10 & 12 & 14 & 16\\
+\text{predicted} & 87.8 & 139.7 & 245.8 & 533.9\\
+\text{measured (dense }2^n\text{, F40)} & 83 & 138 & 246 & 534
+\end{array}
+\]
+Both inputs are closed form: the numerator is
+$\tfrac4q(\tfrac{q-1}q)^{2/q^2}/A$, hence $\Theta(1/n)$, and the denominator is
+the block splitting, which is $\Theta(q^{-n})$ (\S\ref{sec:structural}).  So
+\textbf{$T_{\mathrm{cross}}=\Theta(q^n/n)$}: it is inside the deliverable band at
+$n=10,12$, leaves it between $n=12$ and $n=14$, and never returns.  No published
+number moves --- the depth gap of \S3.4 is measured at $n=68..448$, where
+$T_{\mathrm{cross}}\sim2^{68}$.
+
+\textbf{The $n=6..11$ band, with the right coordinate named.}  The leader is
+$(1,n-1)$ at even $n$ and $(0,n-1)$ at odd $n$, so $|b|$ is $6,6,8,8,10,10$ ---
+\textbf{constantly even}.  \emph{What alternates there is the hub bit $c_b$, not
+the parity}, and the parity of $|b|$ starts alternating at $n=12$, where $c_b$
+stops.  (An earlier version of this paragraph said the reverse; the two
+coordinates are not interchangeable, because the parity of $|b|$ selects both the
+reference measure and the decay rate.)
+
+\textbf{The paper states the opposite rule, and it is right only where the
+crossover has already happened.}  \texttt{theory/sources/belkin\_2designs.tex}
+line 587: \emph{``The parity of the center qubit depends on $n$; it should be
+chosen so that $\vec a$ is odd.''}  That is the \textbf{odd} rule.  Measured at
+$\varepsilon=10^{-2}$, $q=2$, dense $2^n$: the leader has \textbf{even} $|b|$ at
+every $n=5..11$, so the rule is false there; at $n\ge12$ the leader $(0,n-1)$ has
+$|b|=n-1$, which is odd for even $n$ (agrees) and even for odd $n$ (disagrees, at
+$n=13,15,\dots,39$ in this family's own data).  \textbf{The rule holds for even
+$n\ge12$ only}, and the crossover above is why: past $T_{\mathrm{cross}}$ the
+even label wins back, so the paper's rule is a statement about a finite window
+whose upper end grows like $q^n$.  Do not attribute the even-parity rule to
+upstream; it is ours and it is the $n\le11$ regime.
+
+The same page ends: \emph{``It may be possible to understand these results more
+clearly by determining the dominant eigenvectors of the star graph.''}
+\S\ref{sec:ingredients} does that.
 
 \subsection{Depth to reach, and the anticoncentration/2-design gap}
 \begin{equation}

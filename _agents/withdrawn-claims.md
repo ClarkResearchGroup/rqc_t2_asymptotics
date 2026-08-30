@@ -68,7 +68,7 @@ pattern: always under-?reports
 replaced_by: the direction is a property of WHICH corruption, not of the class. Density coordinates (per-representative values summed with no reweighting, every class term divided by m(C)) always UNDER-report - measured 21/21 at n=4,6,8, ratio 0.155-0.762. Mass coordinates (m dropped from the reference only, then renormalised - phase13's C1/C3, and what star and complete measured) always OVER-report - 21/21, ratio 4.0-31.5. The two differ by exactly m(C).
 dependents: re-grounded
 allow: PATTERN.md 3 retraction
-allow: _agents/TASKS.md 7 history
+allow: _agents/TASKS.md 9 history
 allow: _agents/correctness-auditor/notes.md 4 retraction
 allow: _agents/speed-auditor/notes.md 1 history
 allow: _agents/theorist/log.md 1 live WC1-a

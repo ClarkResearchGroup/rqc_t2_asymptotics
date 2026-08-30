@@ -5638,3 +5638,88 @@ the stronger property — because **an occurrence that ASSERTS a withdrawn claim
 one that RECORDS its withdrawal are the same bytes.** *"Naming a check for what it
 doesn't do is our C5 shape, and committing that in the tool built to catch the
 others would be poor taste."*
+
+## THE REGISTRY FIRED ON ME WITHIN MINUTES OF LANDING
+My own entry recording the retraction-of-the-retraction took `_agents/TASKS.md` from
+**7 to 9** occurrences and turned the suite red. Fixed the way it is designed to be
+fixed — **one `allow:` line, classified `history`.** Second author it has caught in
+under two hours, **both of them people who had just been told about it.** That is a
+better argument for the mechanism than anything either of us wrote in favour of it.
+
+## beta_G IS DERIVED. HALF OF IT IS VERIFIED. Reported as two claims.
+**The last fitted constant in the headline row is no longer fitted.** By Mellin,
+`beta = psi_0/kappa_1 + m_0/C`, where both factors have a simple pole at
+`sigma = -1` — the second **only because `nu = alpha`**, which is
+`lem:pgfconjugacy`'s marginality — so the product has a **double pole** whose
+residue **separates a pure readout functional from a pure law-of-W functional.**
+That split is the substance: **it says which half of the constant each ingredient
+owns.**
+
+**The step that decides the number, and he nearly missed it:** the readout is the
+total-variation distance of a **MIXTURE against one reference**, not the average of
+the components' distances. All shifts share a sign, so the mixture has a **single
+crossing `y*`, and `y* -> 0`** — every component is scored against **the same
+threshold, not its own optimum.** The effective profile is `Phi(u) - 1/2`, **not**
+`2 Phi(u/2) - 1`. The two **agree to `O(u)` — which is exactly why the clock result
+could not see this and was right anyway** — and **differ by 2x at large `u`, which
+is entirely the origin.**
+
+**CONFIRMED, and the check was built so it could fail.** Per the rider I sent: the
+**DIFFERENCE** of the two readouts' origins **cancels `m_0` and `C` identically**,
+so it is a **pure readout functional with no branching input at all.**
+
+    predicted, mixture profile        0.5878 (q=2)   0.1299 (q=3)
+    predicted, per-trajectory profile 1.2814         0.8234
+    measured, n=16384, eps=1e-6       0.5937         0.1400
+
+**Two predicted values 4.5x apart, both matched, converging** — and **it
+discriminates**: the per-trajectory profile, *the one anybody would write down*, is
+**excluded by more than a factor of two at both q.** The check could have failed in
+two independent ways and did neither.
+
+**NOT CONFIRMED: the ABSOLUTE origins.** `beta_mean` at q=2 runs 3.91, 2.18, 1.29,
+0.82, 0.54, 0.41, **0.36** over n=256..16384 — falling monotonically **toward** the
+predicted **-0.485 and not arriving.** A `1/n` ansatz extrapolates to **+0.28**, a
+`1/ln n` ansatz to **-0.02**. **They disagree with each other, so he quotes neither
+and does not call it agreement.**
+
+## THE OBSTRUCTION MOVED — which is the outcome I asked for if it resisted
+> **It is no longer "we need the full law of `W` rather than its tail" — we HAVE the
+> full law, to ten digits, validated three ways. It is that the finite-n approach to
+> the constant is SLOW and its FORM is UNIDENTIFIED.**
+
+What would settle it: chain sizes well past n=16384 (**memory-bound near 32768**),
+**or** the `O(1/ln n)`-against-`O(1/n)` question answered analytically. **"The second
+is a proper question, not a bigger computation."**
+
+**Framing he wrote and I endorse:** *the n-dependence is derived and verified; the
+constant is now derived and half-verified.* **Not "zero-constant formula."** The
+parameter count improves from **"one fitted" to "one derived, half-checked."**
+
+## THE CHECK-DESIGN RIDER PAID FOR ITSELF
+Two of three validations are **exact or independent-construction rather than second
+float64 routes**. `C` computed **both** from the mean map's Koenigs linearizer **and**
+from the branching martingale's Laplace tail — **two objects with no reason to agree
+except through `lem:pgfconjugacy`** — agreeing to **10 digits at q=2 and 6 at q=3**,
+where **the q=3 residual is exactly `C_kappa`'s own log-periodic amplitude,
+1.78e-6.** That is now **the strongest confirmation that lemma has**, and he says he
+would not have built it that way without the rider.
+
+## A FIXED POINT OF YOUR OWN ITERATION IS THE MOST DANGEROUS ARITHMETIC BUG AVAILABLE
+His Laplace transform **returned exactly 1.0 and looked converged.**
+`phi(s) = f^(k)(exp(-s/m^k))` with `k` chosen for too many digits makes `s/m^k`
+underflow, `exp(...)` round to **1**, and **`f(1) = 1` is a FIXED POINT of the
+iteration.** So it returns a **clean, smooth, stable, silent wrong answer** — and the
+derived constants came out as **tidy powers of `s`**, which is what made it
+plausible.
+
+> **Nothing oscillates, nothing overflows, nothing is negative.** Every floor
+> detector this project has built is blind to it.
+
+**Caught by an `E[W] = 1` assertion he had written for other reasons.** And the
+lesson is the sharpest refinement yet of the day's running theme:
+
+> **Assert a known VALUE OF THE OBJECT, not a property of the numbers.**
+
+Sign tests, magnitude floors and drift residuals are all properties of numbers. **A
+known value of the object is the only class of check a fixed point cannot satisfy.**

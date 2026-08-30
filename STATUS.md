@@ -48,24 +48,39 @@ folder — it stays in the assumption audit trail as the standing counterexample
 
 ---
 
-## Definition of done for PCG, and what comes after
+## Where this stands, 2026-08-30 overnight
 
-The user's completion criteria for this family:
+**PCG is the only active family.** Path is paused by decision; its findings are
+on disk and legible cold.
 
-1. **The graph** — the ablation ladder as an actual plot. The *table* exists
-   (E0 exact through E5, n = 8 to 200, every increment shrinking in n). The plot
-   does not. matplotlib is in the environment now.
-2. **The writeup** — `families/perfect_matching/theory.tex`, the formula with
-   the assumptions used to reach it.
-3. **Sammy Speedster instantiated.**
+**The summary table is written, TeXed, and compiles.** Nine notions in five
+rows, every entry readable without decoding a symbol, red on the one fitted
+constant. `families/perfect_matching/theory.tex` leads with it.
 
-**Then the next family is the linear graph** — our `graphs/path`. Note the alias:
-"linear" is upstream's name and ours is `path`; `families/README.md` carries the
-translation, and this is exactly the import boundary that table exists for.
+**A TeX toolchain now exists** (`tectonic`, in the `rqc-t2` env). All five
+documents compile. Before today **nothing in this project had ever been
+compiled**, and "structurally checked" had been standing in for "renders"
+across four documents.
 
-**Deferred by the user:** a semistandard template for the writeup. Worth having
-before the second family's writeup rather than after, since the point of a
-template is comparability across families — but explicitly not now.
+### Running overnight
+
+- **Deriving `kappa`** — the family's *one* fitted constant, and the only red
+  ink in the table. The user's method: small-eps limit first, then large-n. The
+  suspicion is that `kappa` absorbs a **non-commutation of limits**, since the
+  mixed sector's extremal label rides into the repelling fixed point as N grows
+  while the same-sign label — which needs no fitted constant — reads the
+  linearizer in the interior. Falsifiable target: **derive 20.0876**, and
+  reproduce `kappa(3) = 15.9`.
+- **Tier 2 of the writeup** — one subsection per formula, general `q`, finite-n
+  corrections. Symbol rule: *anything with a closed form is written out*, so only
+  `gamma(q)` and `kappa(q)` should survive as symbols. A candidate closed form
+  for `alpha` turned up while briefing it and is being verified.
+
+### Tomorrow, per the user
+
+**Plots.** And before any work on the graph families, **ask the Archivist first**
+— they are expected to be PCG modulo a depth normalisation (one gate per layer
+rather than ~n/2), so that is gathering rather than deriving.
 
 ## Where things are
 

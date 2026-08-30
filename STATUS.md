@@ -48,10 +48,32 @@ at 0.021 against 0.546, because the raw gauge dies in the tail at n >= 8192 **in
 way that looks like physics.** A cross-gauge check the playbook already recommends
 fixed it — and he recorded that he hadn't done it first.*
 
-**The remaining fitted constant now has an owner.** Theo is deriving it — it needs
-the full law of `W` rather than its tail. If it comes out, the claim strengthens
-cleanly; if it resists, the deliverable is a sharp statement of what it would take,
-**not an approximation with a fresh constant in it.**
+**The remaining constant is now DERIVED — and exactly half of it is verified.** I am
+giving you both halves because they are different claims.
+
+*Derived:* a Mellin double pole splits it into **a pure readout functional plus a
+pure law-of-`W` functional** — which is the substance, because it says which half of
+the constant each ingredient owns.
+
+*Verified:* the **difference** of the two readouts' origins **cancels the
+law-of-`W` part identically**, so that half is checkable with **no branching input
+at all.** Predicted **0.5878 / 0.1299** at q=2/3 against measured **0.5937 /
+0.1400** — and it **discriminates**: the profile anybody would naturally write down
+predicts 1.2814 / 0.8234 and is **excluded by more than a factor of two.** The check
+could have failed two independent ways and did neither.
+
+*Not verified:* the **absolute** origins. They fall monotonically **toward** the
+predicted value across n=256..16384 **without arriving**, and two ansätze for the
+approach (`1/n`, `1/ln n`) extrapolate to +0.28 and −0.02 — **they disagree, so he
+quotes neither.**
+
+**So the honest parameter count moves from "one fitted" to "one derived,
+half-checked" — not to "zero constants".** And the obstruction moved, which is what
+I asked for if it resisted: it is **no longer "we need the full law of `W`"** — we
+have that, to ten digits, validated three ways. It is that **the finite-n approach
+is slow and its FORM is unidentified.** Settling it needs either sizes past n=16384
+or the `O(1/ln n)`-vs-`O(1/n)` question answered analytically — **a proper question,
+not a bigger computation.**
 
 **The one place it is conditional, and it should travel with the formula rather
 than behind it:** the `Theta(N^{-1/2})` width is a **CLT hypothesis on the label

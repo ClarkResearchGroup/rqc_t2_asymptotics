@@ -670,7 +670,8 @@ say so explicitly. Every one has produced a wrong number in the source work.
    by, and the gap collapses to zero whenever the mask's cut quantity and the
    argmax's identity are the same object.**
 
-   *Per-label reference — the two walls coincide, and there is no margin.* On a
+   *Per-label reference, `SUPPORT_TOL` — the two walls coincide, and there is no
+   margin.* On a
    per-label `pi`, the argmax of a row's ratio **is that row's own home label**,
    and `SUPPORT_TOL` cuts on `pi(a)/pi_max` — **the same quantity**. The mask
    therefore reaches the argmax at the instant it reaches the support set.
@@ -686,6 +687,17 @@ say so explicitly. Every one has produced a wrong number in the source work.
    `h = 14` row's own argmax is deleted and its `eps_r` falls
    `2.2648e13 -> 2.4511e10` — **924x low** — with the outer max over rows `9.08x`
    low, rising to `57.8x` at `T = 16`.
+
+   **The scope of that row, since scope is the whole lesson of this item:**
+   `q in {2,3,4}`, `n <= 15`, `T <= 16`, two layer rules, **one query row per
+   weight** — not all `2^n` rows, no `q >= 5`, no brickwork even depth, no
+   lumped or class reference at `q = 3`. And the coincidence argument is about
+   **this mask**: `SUPPORT_TOL` is the one whose cut quantity is literally
+   `pi(a)/pi_max`. **Do not extend the row to `Pi > 0` or `Pi > 1e-300` on a
+   per-label reference** — those cut on absolute magnitude, which is a different
+   object from the ratio the argmax is selected by, so the collapse has to be
+   re-argued or re-measured rather than inherited. Extending it is the same move
+   this item exists to stop.
 
    *Class-mass reference — the walls do separate, by a factor of four to five.*
    Bisected on `graphs/complete`, `h = 0`, `T = 1`, same-sign / mixed. Here the

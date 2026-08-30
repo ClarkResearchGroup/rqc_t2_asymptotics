@@ -2438,6 +2438,12 @@ argmax for row `b` is its **home label** `a = b`, whose reference ratio is the
 genuine label is the first `n` at which some row's home label is deleted. The
 two walls are not two measurements of a tail shape; they are the same inequality.
 
+**Bounded to `SUPPORT_TOL`, per Percy (`e7db4c3`), and the bound is right.** The
+coincidence argument needs a mask that cuts on `pi/pi_max`. `Pi > 0` and
+`Pi > 1e-300` cut on **absolute** magnitude, so for those the collapse would
+have to be re-argued and I have not done it — the `2404`/`2593` answer walls in
+the table above are theirs and are not covered by anything here.
+
 Confirmed as a property of the reference, not of the family, by scaling the
 tolerance down so both walls are reachable (label-space reference,
 `edge_averaged`, `T` searched over `1,2,4,8`):

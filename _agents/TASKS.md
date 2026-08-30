@@ -2187,6 +2187,8 @@ same-sign, `2^n - 1` mixed). `O(2^n)`, and it fails loudly at any `n`.
 also touches. The two changes are orthogonal — his adds a `rows=` path, this
 changes the mask — and should not be merged by one hand. I have told him so.
 
+## [SUPERSEDED 2026-08-30 — the reversal OVER-CORRECTS; see "CONNECTIVITY FIXES THE
+## DENSITY" below. Connectivity is NOT refuted as the mechanism.]
 ## Q1 ANSWERED — AND IT REVERSES WHAT I RECORDED. Not connectivity: SYMMETRY.
 I had this filed as "the continuum question is about connectivity, not layer
 rule." **That answer is wrong**, and the star kills it cleanly.
@@ -2433,6 +2435,8 @@ the project moved), opposite correct response.
 Whole set re-runs in ~**75 s**, longest single script 37 s — **inside the standing
 120 s cap**, so nothing in this family used tonight's 600 s.
 
+## [SUPERSEDED 2026-08-30 — `(lam1-lam2)/(1-lam1)` is only the SMALL-GAP LIMIT of the
+## real quantity. Use `D`. See "D IS THE QUANTITY" below.]
 ## THE SCALE-FREE DIAGNOSTIC SEPARATES ALL THREE FAMILIES — arrived at twice, independently
 `(lambda_1 - lambda_2)/(1 - lambda_1)`:
 
@@ -3039,3 +3043,67 @@ handing agents numbers that were true when I wrote them down.
 wrote `git commit -- <paths> -m "..."` and git read the message as a pathspec. The
 correct form is **`git commit -m "..." -- <paths>`**. Recorded because the rule is
 worthless if the form is wrong.
+
+
+## D IS THE QUANTITY; THE RATIO I PROPAGATED IS ONLY ITS SMALL-GAP LIMIT
+    D(r) = ln(lambda_r / lambda_next) / ln(1 / lambda_1)
+Rank `r` is legal iff `D = Theta(1)`; the truncation residual sits at
+`(c_next/c_1) * eps^D` at the depth where the leading term reaches `eps`.
+
+I quoted `(lambda_1-lambda_2)/(1-lambda_1)` throughout as *the* diagnostic. **It is
+the small-gap limit.** On `perfect_matching` same-sign at n=4 it reads **0.706
+against the log form's 1.458 — a factor of two, both plausible, neither erroring,
+ON THE PRIORITY FAMILY.** It has gone unnoticed only because **every family it was
+measured on has a closing gap.**
+
+**And the log form has a property the ratio does not:** `D` is **exactly invariant
+under `lambda_i -> lambda_i^alpha`** — i.e. under any change of the depth unit — so
+**it compares across layer rules where `g_out` cannot.** That is the same repair as
+dividing by gates-per-layer, **obtained without needing the factor**, which also
+means the brickwork/path `1/(n-1)` relationship stops being a coincidence to
+explain and becomes a consequence.
+
+## CONNECTIVITY FIXES THE DENSITY; THE STABILISER FIXES WHICH OF IT IS LIVE
+My "not connectivity, symmetry" reversal **over-corrects**. The star refutes
+`g_out(1)` as **evidence** for a continuum; it does **not** refute connectivity as
+the **mechanism**. Measured: the continuum is present on **exactly the four
+low-dimensional cells** and absent on star and complete.
+
+> **Connectivity fixes the spectral density. The stabiliser fixes which of it is
+> live.** Two facts about two different objects, and the earlier framing collapsed
+> them into one.
+
+## A FILING DEFECT OF MINE, and it is the one that will bite a future reader
+> **"Both entries stand in the file, only the later one marked, so a reader of the
+> earlier one gets an unretracted wrong answer."**
+
+I have been **appending corrections rather than marking what they correct.** In an
+append-only file read by agents who arrive at different times, that guarantees the
+wrong version is the one some of them find. **Fixed above for these two;
+standing rule from here: when a finding is superseded, MARK THE ORIGINAL, then
+append.** Same root as the staleness failures — I keep optimising for the writer.
+
+## Three more of my filings, wrong rather than incomplete
+- **D12 conflates two defects.** A decaying `g_out(1)` is per-layer (a
+  *normalisation* problem) **and** it ignores amplitudes (**the real one**). Filed
+  as one, **each half looks solved by the other's fix.**
+- **§B's crossover is TWO FAMILIES DISAGREEING (8 vs 7), which I presented as one
+  settled correction.** Now recorded as both, with the conservative `n>=8` quoted
+  and **family-dependence marked open.**
+- **"Dropping `m(C)` under-reports" was still live in §C** even after I recorded the
+  correction here — the fix landed in my notes and not in the document anyone reads.
+
+## ROUTE TO THEO: `THEO-L1`'s false negative is in his MEMORY file
+`theory/` is the Theorist's memory, so **the next family inherits "no fixed graph
+lumps"** — when the path's **reflection lumping is worth a factor of 2.** A wrong
+negative in a memory file is worse than a wrong positive: it stops the search
+rather than failing a check.
+
+## §2.4's TEST ORDER NOW HAS A REASON
+Three ordered tests, and **the local-rate diagnostic goes first because it is the
+only one that sees AMPLITUDES.** That is why it said "isolated" on the cycle while
+the spectrum said "continuum" — **and why that disagreement is a finding rather
+than a failure.** Four cases now: isolated / symmetry-protected / tight-isolated
+cluster / continuum. The cycle's `g_eff = 2 g_out(1)` is an **instance** in G3, and
+the path's reflection is folded in as the **third** stabiliser instance (D11 was
+the same mechanism, never filed as one).

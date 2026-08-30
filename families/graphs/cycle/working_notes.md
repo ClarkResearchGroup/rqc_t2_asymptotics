@@ -518,3 +518,57 @@ near `q = 5` — almost certainly the Richardson window being far from converged
 at larger `q`, not a real feature. **Not recorded as data**; recorded as a
 warning that the `q`-sweep needs its own `n` range per `q` before anyone reads a
 trend off it.
+
+## 2026-08-30 — Iggy Implementer (cycle) — PLAN-D17's §1.2 replacement, confirmed on a fourth family with a closed-form `lambda_1`
+
+The star's proposed replacement for §1.2 — *"the three eps curves must be
+parallel with the spacing the eigenvalue predicts,
+`dT per decade = ln(10)/ln(1/lambda_1)`"* — tested here with `lambda_1` taken
+from the **closed form** (`spectrum.py`), which is a stronger independent source
+than an eigensolve because it is verified against the dense route and shares no
+code with the curve.
+
+`q = 2`, same-sign, relative readout:
+
+| n | predicted | measured `1e-1 -> 1e-2` | measured `1e-2 -> 1e-3` | rel (shallow) | rel (deep) |
+|---|---|---|---|---|---|
+| 4 | 9.405 | 9.380 | 9.405 | -0.27% | **-0.00%** |
+| 5 | 15.137 | 14.809 | 15.126 | -2.17% | -0.07% |
+| 6 | 21.316 | 20.623 | 21.274 | -3.25% | -0.20% |
+| 7 | 27.695 | 27.694 | 27.695 | -0.00% | **-0.00%** |
+| 8 | 34.138 | 34.135 | 34.138 | -0.01% | **-0.00%** |
+| 9 | 40.577 | 40.570 | 40.577 | -0.02% | **-0.00%** |
+| 10 | 46.979 | 46.964 | 46.979 | -0.03% | **-0.00%** |
+
+**Nothing fitted, agreement to 0.03% on the deep decade at every `n`.** The only
+deviations of any size are on the *shallow* decade at `n = 5, 6`, which is the
+elbow — so the criterion is not merely satisfied, it **locates the elbow**, which
+§1.2's slope test cannot do. That is a second argument for the replacement
+beyond "it is satisfiable".
+
+**And it holds identically on the additive readout** (`max_b TVD`): predicted
+spacing the same, measured within `0.03%` at every `n` on the deep decade. That
+is §0.7's "both readouts decay at the same rate and the whole separation is in
+the amplitude", measured directly rather than inferred, on a family where the
+rate is a closed form.
+
+Recommendation to whoever edits `PATTERN.md`: quote the criterion **per decade
+and per readout**, and say that a deviation confined to the shallow decade is the
+elbow rather than a failure. Both facts fall out of this table and neither is in
+PLAN-D17 as written.
+
+## 2026-08-30 — Iggy Implementer (cycle) — one shared-layer breakage, reported not fixed
+
+`tests/test_registry.py::test_declared_but_unimplemented_raises_its_own_error`
+**fails** on the current tree:
+
+    AssertionError: every declared cell is now ACTIVE, so there is nothing left
+    for this test to pin and it would pass vacuously.
+
+All seven declared cells are now in `ACTIVE` (brickwork's activation was the
+last one). The test's own docstring anticipates this and says the choice is
+between deleting it deliberately and keeping a cell inactive on purpose — i.e.
+**it is a decision, not a bug**, and it is in `tests/`, which is not mine.
+Reported rather than touched (`PATTERN.md` rule 14 / §0.8 rule 3). Nothing in
+`families/graphs/cycle/` depends on it, and my cell has been active since before
+this shift.

@@ -2114,3 +2114,311 @@ instead, since at those sizes there is always a lumped one.
 
 *(Filed as an aside to F30, not from a systematic pass over `kernels.py` — the
 same missing guard may be on other `2^n` allocators in that module.)*
+
+---
+
+# Review C18 — 2026-08-30, Adam Auditor. Two guards asked whether they guard.
+
+**Interpreter:** `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+**Verified range of everything below:** `n = 8`, `q = 2`, same-sign, `T = 1..80`
+for the lumping findings; `n = 13,14,15`, `q = 3,4`, mixed and same-sign,
+`T = 1..16`, three layer rules for the support-wall finding. Nothing here is
+checked outside those boxes and I say so again inside each entry.
+
+### [correctness] F32 — `PATTERN.md` §C's contradiction is PLACEMENT, confirmed by measurement; the post-reprojection normalisation check is algebraically inert — OPEN
+
+**Where:** `PATTERN.md` §0.6 item 3 (the "*Open, ...*" paragraph) and §2.8/§C
+(the `3.3e-16` sentence); `families/perfect_matching/lumped.py:464` `run`.
+
+**Finding.** Percy's suspected reconciliation is **right**, and it is now
+measured rather than reasoned. `n = 8`, `q = 2`, same-sign, worst over query
+rows `h = 0..8` and depths `T = 1..24`, the five `phase13::teeth` cases:
+
+| case | `\|<Pi,u>\|` PRE | `\|<Pi,u>\|` POST | `\|sum_C P[C] - 1\|` PRE | POST | `sum_C Pi[C]` |
+|---|---|---|---|---|---|
+| C0 clean | 7.809e-16 | 3.500e-17 | 6.661e-16 | 3.331e-16 | 1.000000000 |
+| C1 `Pi` without `m` | 4.431e-01 | 3.437e-01 | 8.867e-01 | 8.810e-01 | 0.150735294 |
+| C2 density transition | 8.493e-01 | **2.391e-16** | 8.493e-01 | **2.220e-16** | 1.000000000 |
+| C3 `m` dropped **and renormalised** | 8.000e-01 | **3.593e-16** | 8.000e-01 | **8.882e-16** | 1.000000000 |
+| C4 dropped orbit | 4.927e-01 | 3.058e-01 | 6.205e-01 | 6.205e-01 | 0.379499027 |
+
+The PRE column reproduces F29's `4.4e-1 / 8.5e-1 / 8.0e-1 / 4.9e-1` exactly. The
+POST column is the finding: **on C3 — the one corruption `pisum` is blind to
+(`4.4e-16`) and the one §C calls "the case that matters" — the check taken after
+the reprojection reads `1.0000000000000000` at every depth.** Per-depth, `h=0`:
+PRE `0.667437, 0.810743, 0.891717, 0.937939, ...`; POST `1.0` to the last bit at
+all eight depths.
+
+**The exact mechanism, so nobody has to re-measure it.** With `u -= <Pi,u>` and
+`S = sum_C Pi[C]`,
+
+```
+sum_C P[C] - 1   (post-projection)   ==   (S - 1) * (1 - <Pi,u>_pre)
+```
+
+verified to `3.3e-16` over C1/C3/C4 x `h in {0,3,8}` x `T = 1..12`. So after the
+reprojection the propagated-mass check **contains no information about the
+propagated state at all** — it is guard 3 (`sum_C Pi[C] = 1`) rescaled by a
+factor that is `1 + O(drift)`. Where guard 3 passes it is identically zero; where
+guard 3 fires, guard 3 already fired. **Taken after the reprojection it is not a
+weak check, it is not a check.**
+
+Two corrections to how §0.6 item 3 and §C currently describe it, both measured:
+
+1. **"the two are complementary and neither dominates" is right, but not for the
+   reason implied, and the reason matters.** The pre-projection drift is
+   `<Pi, u_t>`, and `<Pi, u_0> = 1 - S` while `<Pi, L^t u_0> = <Pi L^t, u_0>` —
+   so it **cannot** fire where guard 3 (`sum_C Pi[C] = 1`) and guard 4
+   (`Pi L = Pi`) both hold exactly. It is not a fifth independent property; it is
+   guards 3 and 4 read **dynamically, in a different norm**. That norm is the
+   whole value: `lumping_residuals['stationary']` divides by `Pi.max()`, and the
+   drift divides by `Pi[start]`. Planted a stationarity violation of size `eps`
+   on the start class (`n=8`, `h=8`, `Pi[start]=3.04e-5`, `Pi.max()=6.21e-1`,
+   row-stochasticity preserved):
+
+   | `eps` | guard 4 `stationary` | `balance` | **PRE mass** |
+   |---|---|---|---|
+   | 1e-3 | 4.899e-08 | 6.657e-08 | 1.000e-03 |
+   | 1e-6 | 4.899e-11 | 6.657e-11 | 1.000e-06 |
+   | **1e-9** | **4.903e-14 (PASSES 1e-12)** | **6.657e-14 (PASSES)** | **1.000e-09 (FIRES)** |
+
+   A factor `Pi.max/Pi[start] = 2.0e4` at `n=8, h=8` and `1.4e2` at `h=4`, and it
+   grows with `n` like the reference's dynamic range. **That** is why the
+   pre-projection check earns its place — not because it sees a property the
+   others cannot, but because it sees the same property in the norm the deviation
+   gauge actually reads. Say that, or the next reader will delete it as redundant
+   with guard 4 and be half right.
+
+2. **The absolute form of the check EXPIRES with depth and the doc says "at every
+   depth".** `sum_C P[C] - 1` is proportional to the deviation, which decays. On
+   C3, worst over `h`: `8.0e-1` at `T=1`, `6.7e-3` at `T=8`, `9.2e-7` at `T=24`,
+   and it **falls under `1e-12` at `T = 49`** — after which a corrupted route
+   passes. The scale-free form does not expire:
+
+   | `\|<Pi,u>\|/max\|u\|`, worst over `h` | T=1 | T=8 | T=24 | T=40 | T=80 |
+   |---|---|---|---|---|---|
+   | C0 clean | 3.4e-16 | 3.3e-16 | 3.9e-16 | 3.7e-16 | 4.3e-16 |
+   | C1 | 1.9e-1 | 2.2e-1 | 2.8e-1 | 2.8e-1 | 2.8e-1 |
+   | C2 | 3.0e-1 | 3.0e-1 | 3.0e-1 | 3.0e-1 | 3.0e-1 |
+   | C3 | 8.6e-1 | 4.8e-1 | 3.6e-1 | 3.6e-1 | 3.6e-1 |
+   | C4 | 1.9e-1 | 1.8e-1 | 1.8e-1 | 1.8e-1 | 1.8e-1 |
+
+   Fifteen orders of separation, flat in `T`, verified `T = 1..80` at `n = 8`.
+
+**Suggested fix**, three edits, none of them a threshold change:
+
+- `PATTERN.md` §0.6 item 3: replace the "*Open, and it is the reason the two
+  recorded numbers disagree*" paragraph with the settled statement — the two
+  numbers are **two different checks on two different objects** (see F37 in
+  `families/graphs/star/auditor_suggestions.md`: the
+  `3.3e-16` is a *reference* sum taken on an explicitly renormalised vector, on
+  `graphs/star`, not this route), and **separately**, taken after the
+  reprojection the propagated-mass check is the identity above. Keep the
+  instruction (sum pre-projection); delete the "open" marker; add the norm
+  argument from (1) and the scale-free form from (2).
+- `PATTERN.md` §2.8/§C: the sentence "the normalisation check misses it at
+  `3.3e-16`" must name **which** normalisation check (`sum_C Pi[C]`, on the
+  reference) and **which** case (`graphs/star`, multiplicity dropped **and
+  renormalised**). As written it reads as the propagated-mass check on this
+  route, which is the opposite of true. Drop "on the same case" — it is two
+  cases in two families.
+- `lumped.py:464` `run`'s docstring is already correct and is the only place in
+  the repo that says so; promote its sentence into `PATTERN.md` verbatim rather
+  than re-deriving it.
+
+### [correctness] F33 — the pre-projection drift is computed at every call and discarded at every call site — OPEN
+
+**Where:** `families/perfect_matching/phase13.py:75` `pair_curve` returns
+`(curve, drift, guards)`; the four call sites are `phase13.py:160`
+(`curve, _, _`), `:227` (`c, _, g` — **`stage_teeth` itself**), `:387`
+(`c, _, _`) and `families/perfect_matching/anticon.py:357` (`cur, _, _`).
+
+**Finding.** `lumped.run` does the right thing — it reports `<Pi,u>` from before
+the projection, precisely because after it the number is vacuous. **Nothing
+consumes it.** `grep -rn drift families/ shared/ tests/` returns `lumped.py`
+only. So the only normalisation number that reaches
+`reference/phase13.json` is `guards['pisum']`, which is `sum_C Pi[C]` on the
+**reference** — exactly the guard C3 was built to defeat, and it reads
+`4.44e-16` on C3 in the stored file today. The route has the good guard and
+records the disarmed one.
+
+This is not hypothetical damage: `stage_teeth`'s printed conclusion is "the two
+cheap guards pass on it [C3]". With the drift consumed, C3 has a *third* guard
+firing at `8.0e-1` and the sentence changes.
+
+**Suggested fix.** In `pair_curve`, after `LU.run`, compute
+`drift_rel = max_T |drift[T]| / max_T max|u_T|` and put it in the `guards` dict
+next to `cover/rowsum/pisum/stationary/balance`; `stage_teeth`'s
+`worst`/`fired` machinery then picks it up with no other change, and its own
+table gains the column that makes C3 a three-guard case. Assert it at
+`1e-12` in `assert_lumping`'s sibling position (it needs `L`, `Pi` **and** the
+run, so it belongs in `run`, not in `assert_lumping`). Measured separation:
+`4.5e-16` clean against `1.8e-1 .. 8.6e-1` corrupted, flat over `T = 1..80` at
+`n = 8`, `q = 2`, same-sign — the only box it has been checked in.
+
+### [correctness] F34 — §0.6 item 3's normalisation formula is written in the wrong coordinate for the route it points at — OPEN
+
+**Where:** `PATTERN.md` §0.6 item 3 and §2.8/§C both say to run
+`sum_C m(C) P[C] = 1` on the propagated mass.
+
+**Finding.** `lumped.py` carries **mass coordinates** on purpose — its module
+docstring is explicit that `P[C] = sum_{a in C} R_b(a)`, so the multiplicity is
+already inside `P[C]` and appears exactly once, in `Pi`. Applied literally to
+the **clean** PM route the doc's formula returns, at `n = 8`, `h = 4`:
+
+```
+T=1  sum_C P[C] = 1.000000000000   sum_C m(C) P[C] = 13.566571
+T=2  sum_C P[C] = 1.000000000000   sum_C m(C) P[C] = 13.422338
+T=3  sum_C P[C] = 1.000000000000   sum_C m(C) P[C] = 12.815417
+T=4  sum_C P[C] = 1.000000000000   sum_C m(C) P[C] = 12.463736
+```
+
+i.e. **the prescribed check is a false alarm on a correct route** and would be
+"fixed" by dividing the multiplicity back out — which is the C3 corruption
+arriving through the front door. The formula is right only for a route carrying
+per-representative *densities*. This is the brief's "a clean factor of `m` is
+convention, not physics" in miniature: the two conventions differ by exactly
+`m(C)` and the doc names neither.
+
+**Suggested fix.** State the coordinate in the same sentence as the formula:
+*"in **mass** coordinates (`P[C] = sum_{a in C} R_b(a)`) run `sum_C P[C] = 1`; in
+**density** coordinates (`P[C] = R_b(a)` for a representative `a`) run
+`sum_C m(C) P[C] = 1`. They are the same check and they are not the same
+expression; `lumped.py` uses the first."*
+
+### [correctness] F35 — `assert_max_not_pinned_to_tolerance` cannot fire on its only call path — OPEN
+
+**Where:** `shared/notions.py:498` `assert_max_not_pinned_to_tolerance`, called
+from `pair_functional:550` under `if reference == 'traced'` only.
+
+**Finding.** Same shape as F32: **something upstream in the same call has already
+guaranteed its result.** On the `'traced'` branch, `_support_mask` calls
+`assert_support_gap(H)` first, which refuses whenever any entry has
+`pi/pi_max` in `(tol/margin, tol*margin) = (1e-14, 1e-10)`. The pinning
+assertion fires when the argmax's `pi/pi_max` lies in `(0, margin*tol] =
+(0, 1e-10]`. Split that interval:
+
+- `(1e-10, ...)` — not pinned, nothing to catch;
+- `(1e-14, 1e-10)` — **`assert_support_gap` has already refused**;
+- `(0, 1e-12]` — those columns are masked out, so `ratio` is set to `1` and
+  `dev = 0` there; such a column can only be the argmax when the whole row's
+  deviation is zero, and the call site filters those rows out with `at[value > 0]`.
+
+Measured: the **star incident the docstring cites as its reason for existing**
+(`pi/pi_max = 2.4e-12`) is refused by `assert_support_gap`, not by this
+function; and over 20 000 random `(K, H)` rows with log-uniform dynamic range,
+`assert_support_gap` refused 9 781 and **this assertion refused 0**.
+
+The property is still enforced — by the earlier gate — so no number is wrong.
+What is wrong is that the repo now contains a guard that has never fired and
+cannot, sitting under a docstring that says it is what catches the star
+incident. Per `PATTERN.md` §0.8 rule 4 that is an unvalidated guard, and per
+the C5 note a guard that cannot fire is not defence in depth.
+
+**Suggested fix.** Two options, both concrete; I recommend the second.
+(a) Mark it explicitly as subsumed by `assert_support_gap`, keep it as a
+belt-and-braces for the case where someone loosens `PINNED_MARGIN` on the gap
+gate but not here, and say in the docstring that it has never been observed to
+fire. (b) **Re-point it at the constant it does not share.** The pinning failure
+has a second flavour that nothing checks: a max attained where the *deviation*
+is at the roundoff floor rather than where the *reference* is at the support
+tolerance — `row_functional_floor(n)` is already in this module and is a
+different number from `SUPPORT_TOL`. Assert `value > margin*row_functional_floor(n)`
+beside the existing clause and the function becomes live on both branches,
+including `'closed_form'`, where today it is not called at all. Whichever is
+chosen, the same commit must show it firing.
+
+### [correctness] F36 — "the answer wall is later than the support-set wall" is false on the label-space reference; measured for `q=3` mixed — OPEN
+
+**Where:** `PATTERN.md` §0.6 item 2, the two-wall block and the
+`"Its answer wall has not been measured"` sentence.
+
+**Finding — the requested measurement, and it goes the other way.** For the
+`SUPPORT_TOL` mask on `kernels.haar_kernel(n, 3, 'mixed')`, the **answer wall is
+`n = 15`, identical to the support-set wall.** Not four to five times later.
+Not one size later.
+
+Method: rows `b` of every weight `0..n-1`, `H = kernels.haar_row`, truth from
+`notions.pair_functional(K, H, 'closed_form')` (the exact-zero mask), compared
+against the same computation under `H > SUPPORT_TOL*rowmax`; `K` propagated with
+`kernels.apply_layer`. Layer `edge_averaged` (all `C(n,2)` pairs):
+
+| n | genuine support deleted | rows whose **argmax** is deleted | outer max, truth -> masked |
+|---|---|---|---|
+| 13 | none (only the all-ones label, `pi = 0`) | 0 / 13 | 2.737e+11 -> 2.737e+11 |
+| 14 | none | 0 / 14 | 2.492e+12 -> 2.492e+12 |
+| **15** | **15 labels of weight 14** | **1 / 15** (the `h=14` row) | **2.265e+13 -> 2.494e+12, 9.08x low** |
+
+At `n=15` the `h=14` row's own argmax sits at `pi/pi_max = 2.27e-13` and its
+`eps_r` falls from `2.2648e13` to `2.4511e10` — **924x low at `T=1`** — while the
+outer max over rows falls 9.08x. Depth `T = 1,2,4,8,16`: `9.08x, 10.3x, 13.2x,
+21.8x, 57.8x`. Under-reporting at every depth, which is the
+certificate-manufacturing direction.
+
+**The mechanism, and it is why the two walls coincide rather than nearly
+coincide.** In the mixed sector the per-label reference is monotone in `|a|`
+(`pi(a)/pi_max = (q^2-1)^{-|a|}`, `n`-independent), and the pair functional's
+argmax for row `b` is its **home label** `a = b`, whose reference ratio is the
+*same quantity* the mask cuts on. So the first `n` at which the mask deletes any
+genuine label is the first `n` at which some row's home label is deleted. The
+two walls are not two measurements of a tail shape; they are the same inequality.
+
+Confirmed as a property of the reference, not of the family, by scaling the
+tolerance down so both walls are reachable (label-space reference,
+`edge_averaged`, `T` searched over `1,2,4,8`):
+
+| q | sector | tol | support-set wall | answer wall |
+|---|---|---|---|---|
+| 2 | same | 1e-3 | 8 | 9 |
+| 2 | same | 1e-5 | 12 | 13 |
+| 2 | mixed | 1e-3 | 8 | **8** |
+| 2 | mixed | 1e-5 | 12 | **12** |
+| 3 | same | 1e-3 | 10 | 11 |
+| 3 | mixed | 1e-3 | 5 | **5** |
+| 3 | mixed | 1e-5 | 7 | **7** |
+| 4 | mixed | 1e-3 | 4 | **4** |
+| 4 | mixed | 1e-5 | 6 | **6** |
+
+Mixed: equal, always. Same-sign: **exactly one larger**, always — the parity
+restriction, since only labels of `|b|`'s parity carry support. A ratio of
+`1.00` to `1.13`, against the `4`–`5` the document generalises from
+`graphs/complete`.
+
+Layer dependence, `n=15`, `q=3`, mixed, `T=1..16`: `edge_averaged` and a
+two-set near-matching mixture both hit the wall at `n=15` (`9.08x`–`57.8x` and
+`2.31x`–`9.78x` under-report respectively). A gate set that does not cover every
+site (7 disjoint pairs at odd `n`) never reaches the tail at all and shows
+nothing — not a legal family layer at `n=15`, recorded so the null result is not
+mistaken for a counterexample.
+
+**Verified range and what I did NOT check.** `q in {2,3,4}`, both sectors,
+`n <= 15` at `q=3` mixed and `n <= 14` in the scaled-tolerance scan, `T <= 16`,
+two genuine layer rules, one query row per weight (not all `2^n` rows). I did
+not check `q >= 5`, brickwork at even `n`, or any *class*-space (lumped)
+reference — and the last is the point of the next paragraph.
+
+**Suggested fix.** §0.6 item 2 currently states the two-wall rule generally and
+supports it with one family's numbers. Both halves need editing:
+
+1. **Say which reference each pair of numbers is about.** The `24 -> 105` pair is
+   measured on `graphs/complete`'s **lumped class** reference `Pi[C] = m(C)pi(C)`;
+   the `26 / 27 / 15` support walls are on the **per-label** reference
+   `pi(a)`. Those differ by the class multiplicities `C(n,w)`, which is exactly
+   the object §0.6 item 3 is about — so the item currently compares a wall on one
+   object with a wall on another, in the same table. That is the same
+   like-against-like error the item's own retraction paragraph warns about, one
+   level up.
+2. **Replace "it is later than the support set's — here by a factor of four to
+   five" with the measured statement:** *on a **class** reference the walls can be
+   far apart (`24 -> 105` on `graphs/complete`), because class mass mixes `pi`
+   with a multiplicity and the argmax's class need not be the lightest; on the
+   **per-label** reference they coincide (mixed) or differ by one (same-sign),
+   because the argmax is the home label and the mask cuts on the home label's own
+   ratio. The ratio is a property of the reference's coordinates, not a factor to
+   carry.* Then `q=3` mixed at `n=15` needs no separate caveat: its answer wall
+   **is** `15`.
+
+*(Scope note, so nobody re-opens a closed question: this is about whether the
+general claim in `PATTERN.md` is supportable. It is not about PM, whose blast
+radius is separately established as empty — PM runs even `n` only, so `q=3` mixed
+first bites at `n=16`, and no recorded PM value is at `q != 2` above `n = 6`.)*

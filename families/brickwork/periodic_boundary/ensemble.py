@@ -49,10 +49,16 @@ ASSUMPTIONS rather than its edges:
     conditions, `n = 4` and `n = 6`.
   * **But the consequence for `additive_strong` / `measurable_strong` does not
     bite here**, because this cell has a shift automorphism that makes the
-    reversed kernel a *relabelling* of the forward one: individual rows move by
-    up to `0.15` while the MAX over labels does not move at all.  That is a
-    property of the FUNCTIONAL (a max over all labels) and not of the ensemble
-    -- a future functional that is not such a max would not inherit it.
+    reversed kernel a *relabelling* of the forward one: individual rows move
+    while the MAX over labels does not move at all.  That is a property of the
+    FUNCTIONAL (a max over all labels) and not of the ensemble -- a future
+    functional that is not such a max would not inherit it.  **Measured here**
+    (`phase0.py`, `stage_shift`): the permutation residual
+    `|K_rev - P K_fwd P^T|` is `0.00e+00` to `5.6e-17` and every notion moves by
+    `0`, while individual rows move by up to `4.0e-1` -- at `n = 4, 6, 8`,
+    `q = 2`, `T = 1..4`.  (`PATTERN.md` section C quotes `0.15` for the row
+    movement; that is a smaller number than anything measured here, presumably
+    at one `(n, T)`, and the movement grows with `n` and shrinks with depth.)
   * **`A1''` holds at ODD depth**, and `A6` (palindromic word) at odd depth.
     Different assumptions from `A1`, same safe half of the depths, which is
     exactly the coincidence that gets them conflated.  Kept as three separate
@@ -193,3 +199,97 @@ def routes():
                     'where n=3 and n=5 are both available.',
         },
     }
+
+
+# --------------------------------------------------------- the family claims
+#
+# `CONVENTIONS.md` section 3: the family supplies its claims, the shared layer
+# only checks them.  Both are `[V]` over a stated range and neither is derived.
+
+def predicted_period_lam1(n, q=2):
+    """ **CLOSED FORM for the same-sign subdominant eigenvalue of ONE PERIOD.**
+
+        lambda_1(one period = 2 layers)  =  [ (p - r) cos(pi/n) ]^4
+
+    with `(p, r) = shared.kernels.gate_weights(q)`, so `p - r = 2q/(q^2+1)`.
+
+    **Note the exponent: 4 here, 2 in `brickwork/open_boundary`, at the SAME
+    `n` and the SAME `q`.**  Equivalently
+
+        lambda_1(periodic, n)  =  lambda_1(open, n)^2
+
+    exactly -- the ring's per-PERIOD rate is the chain's per-period rate
+    squared.  That relation is measured, not assumed, and it is the sharpest
+    single statement separating the two cells.
+
+    **Status `[V]`, verified numerically, NOT derived.**  Agreement with the
+    dense in-class eigensolve is `<= 1.4e-15` absolute at every point below:
+
+        q = 2:  n = 4, 6, 8, 10, 12
+        q = 3:  n = 4, 6, 8
+
+    within the EVEN-parity block of `|b|`, which is the block attaining the max.
+    **The two parity blocks are NOT isospectral here** -- unlike the open cell
+    and unlike `graphs/path` -- and the odd block's top eigenvalue is
+    **exactly two-fold degenerate** (`g_out(1) = 0.00e+00` at `n = 6, 8, 10`),
+    which is the ring's translation symmetry pairing momenta `+k` and `-k`.
+    `PATTERN.md` section 2.4's note applies verbatim: an exactly degenerate top
+    mode is the EASY case for truncation and the IMPOSSIBLE case for reading an
+    eigenvector, so only `P_r`-measurable quantities are well posed there.
+
+    Nothing is verified at `q > 3`, at `n > 12`, at odd `n` (which this cell
+    refuses), or in any other convergence notion.
+
+    *Conjectured mechanism, unused:* `p - r` is the single-gate wall-survival
+    factor and the exponent counts wall-gate crossings per period.  A ring's
+    minimal domain-wall configuration has TWO walls (a wall cannot terminate),
+    each crossing one gate in each of the two layers: `2 x 2 = 4`.  On the open
+    chain a single wall terminates on the boundary: `1 x 2 = 2`.  Derivation is
+    a Theorist question, and it is the same question that explains why the open
+    cell's leader is a boundary label and this cell's is not.
+    """
+    from shared import kernels as _K
+    import math
+    p, r = _K.gate_weights(q)
+    return ((p - r)*math.cos(math.pi/n))**4
+
+
+#: **DOMINANT-LABEL CLAIM**, `PATTERN.md` section 2.2, recorded as data.
+#:
+#: Which KIND: a **curve claim**, measured exhaustively over all `2^n` labels.
+#: No amplitude claim is recorded.
+#:
+#: **THE LEADER IS NOT THE ONE THE PAPER NAMES, AND THAT IS THE POINT OF HAVING
+#: TWO CELLS.**  The paper's entangled-boundaries label `[1 0 ... 0 1]` leads on
+#: the open chain; here it is beaten, and by a margin that GROWS with `n`:
+#: measured `eps_r(eb)/eps_r(max)` at `T = 14, q = 2` is `1.000` at `n = 4`,
+#: `0.926` at `n = 6`, `0.260` at `n = 8`, `0.064` at `n = 10`.  Anyone porting
+#: the open cell's leader across the boundary condition gets a number that looks
+#: fine at `n = 4` and is wrong by 16x at `n = 10`.
+#:
+#: The leader here is the **all-symmetric even-bond wall class**, of which the
+#: all-zeros collision label is a member.  So on this cell the `anticoncentration`
+#: notion -- which fixes all-zeros by definition -- and `relative_weak` are
+#: measured to coincide, which is `PATTERN.md` section B's "gap between the two
+#: notions" being zero.  That is a family finding, not a general one.
+LABEL_CLAIM = {
+    'sector': 'same',
+    'kind': 'curve',
+    'statistic': 'even-bond wall class: (sym, sym, ..., sym)',
+    'representative': 'a = [0 0 ... 0] (the all-zeros collision label)',
+    'tie_count': '2^(n/2), exactly tied',
+    'verified_n': (4, 10),
+    'verified_T': (14, 14),
+    'q': (2,),
+    'status': '[V] measured. NOT stated anywhere upstream -- the paper writes '
+              'that the periodic case follows "by a similar strategy" and does '
+              'not carry it out.',
+    'exceptions': [
+        'n = 4: the tie set coincides with the open cell\'s, so the two cells '
+        'agree at n = 4 and the contrast only appears from n = 6.',
+        'Verified at one depth (T = 14) so far; the open cell is verified over '
+        'T = 4..20 and this one is not. Do not quote a T range for it.',
+        'Below the roundoff floor every label ties; gate on floor AND plateau.',
+        'Not checked at q = 3.',
+    ],
+}

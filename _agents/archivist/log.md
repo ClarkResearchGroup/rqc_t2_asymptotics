@@ -1052,3 +1052,90 @@ I initially expected memory to bind, by analogy with `graphs/path`'s spectral
 route (my A1 survey's table). It does not: time binds at n=13 (all-label) and
 n=26 (single-label), both while inside `budget.predict_bytes`. Same
 connectivity, other layer rule, other wall. Recorded in notes.md.
+
+---
+
+# Sammy's shared/ patch request — state check, 2026-08-30 ~04:00
+
+Resumed with stale context (my transcript predates the overnight shift). Ground
+truth re-established before answering. **My repo picture was ~10h out of date**:
+stage 2 landed without me (`shared/notions.py` 39 KB, `registry.py`,
+`numerics.py`, `budget.py` all exist), the cap was lifted to 600s for an
+overnight shift (`49f405c`, `a8b7087`), and seven families now have code.
+
+## The tree is being written to WHILE I READ IT
+
+- 03:56 `git status`: `shared/notions.py` modified, 63 insertions / 15 deletions,
+  **all docstring and constant text**, no body changes.
+- 03:58 read of the body: `row_functionals(K, H, reference='closed_form')`
+  accepted `reference` and **ignored it**, still doing the unconditional
+  relative mask `H > SUPPORT_TOL*max(H, axis=1)`. Signature and docstring
+  asserted the F30 fix; body did not implement it.
+- 04:00:00 file rewritten by another session. 04:00:07 my re-read: now
+  `row_functionals` -> `_row_functionals_detail` -> `pair_functional` ->
+  `_support_mask(H, reference)`. Diff is now **314 lines**, not 78.
+
+So the defect I found was real at 03:58 and was fixed at 04:00 by someone else.
+**I did not apply my patch** — a one-line `_support_mask` substitution, which
+would have collided head-on with that write. It was blocked by the permission
+classifier before I could run it, which on this occasion was the right outcome.
+
+## Why the one-line fix would have been wrong anyway
+
+Worth keeping, because the reasoning survives the incident. At 03:58 every
+caller passed `(K, H)` positionally and took the `'closed_form'` default. Wiring
+the body to `_support_mask` without auditing call sites would have handed
+`H > 0` to `tests/test_witness.py`, whose reference is **traced** —
+`witness.py:220-233` builds `K[b,a] = Tr[Pi_a M(Pi_b)]/Tr Pi_b`, a float
+contraction with zeros at 1e-17. That is exactly the mask that manufactured the
+upstream `eps_r = 1.078`. **The defect was masking itself**: the ignored
+parameter meant every caller silently got the relative mask, which is wrong for
+the closed-form family callers (that is F30) and accidentally right for the
+traced test caller. Fixing the body alone moves the error rather than removing
+it. The author of the 04:00 write saw this — all six `test_witness.py` sites now
+declare `reference='traced'` explicitly.
+
+## Call-site audit as of 04:00 (F30 blast radius, for whoever owns it)
+
+Declared `reference='traced'`: `tests/test_witness.py` 82, 113, 131, 140, 153,
+205 — correct, the witness is traced.
+Taking the `'closed_form'` default: `families/brickwork/curves.py` 120, 266;
+`families/graphs/complete/readouts.py` 182; `families/graphs/star/phase1.py`
+181; `families/perfect_matching/rows.py` 141, 196; `tests/test_notions.py` 214,
+215, 352, 381, 412; `tests/test_layer_rules.py` 91. All of these build `H` from
+`kernels.haar_kernel` or an orbit closed form, so the default is right for them
+— but it is right by *coincidence of default*, not by declaration.
+**Open question for the owner:** `pair_functional` makes `reference` a required
+positional; `row_functionals` gives it a default. `_support_mask`'s own docstring
+says it is "REQUIRED of every caller of the public functions and has no
+inferable value". The two public entry points disagree about the module's
+central rule. Not mine to settle — flagged.
+
+## Test baseline, measured, so nobody attributes these to a later patch
+
+`pytest tests/test_notions.py tests/test_witness.py -q` under
+`/opt/miniconda3/envs/qaravan-env`: **3 failed, 72 passed in 4.87s**, on a tree
+I had not modified.
+
+    FAILED test_witness.py::test_same_sign_collapse_holds[2]
+    FAILED test_witness.py::test_same_sign_collapse_holds[3]
+    FAILED test_witness.py::test_mixed_collapse_happens_to_hold_at_even_depth[2]
+
+Shape of the first: `pair.max()` = 16.638 against `|diag|.max()` = 0.0265,
+tolerance 1e-10; the pair vector is `[13.33, 1.27, 1.00, 16.64]`. Large pair
+values against a tiny diagonal is the signature of a support mask admitting
+near-zero reference entries — the `eps_r = 1.078` shape, an order of magnitude
+worse. Whether the 04:00 write caused this or merely inherited it I did not
+establish; `_agents/TASKS.md` C8 discusses `test_same_sign_collapse_holds` as a
+test that **passes** with a wrong citation, which suggests red is a change.
+Reported to Sammy and flagged; not chased, because the file is under another
+session's hand this minute.
+
+## Answers given to Sammy
+
+1. `notions.py` — do not touch, hand diffs. Uncommitted and being written live.
+   `kernels.py` — clean at HEAD (mtime 2026-08-29 17:44), no edits of mine.
+2. Ordering question is moot: F30's mask work landed at 04:00 while he waited.
+   His `rows=` still goes second-to-nothing / first-among-his-own, and now
+   threads through `_row_functionals_detail` rather than `row_functionals`
+   directly — the refactor at 04:00 moved the single-pass computation there.

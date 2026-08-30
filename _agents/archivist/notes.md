@@ -530,3 +530,47 @@ A1/A6/A1'' the `LAYER_RULE` treatment) is a brickwork-forced fix.
   `solvers.py`. Planner's file.
 - `families/README.md` still has no `brickwork_open`/`brickwork_periodic` rows.
   Carried from A2f; now blocking a family that has a route.
+
+## Interruption note — resumed with stale context, 2026-08-30 ~04:00
+
+**Read this before believing anything you remember about the repo.** I was
+resumed from a transcript that predated the overnight shift by ~10 hours. Every
+structural fact I "knew" was wrong: A2b stage 2 had landed without me
+(`shared/notions.py`, `registry.py`, `numerics.py`, plus a `budget.py` I had
+never heard of), seven families had code, and the 120s cap had been deliberately
+lifted to 600s for the overnight shift (`49f405c`, `a8b7087`) — while my own
+briefing still said "constraints unchanged: 120s". **A resumed spawn's briefing
+describes the world at suspend time, not at resume time.** Run `git log`,
+`git status` and `ls` before acting on any remembered state, and treat a
+briefing's "unchanged" as a claim to check.
+
+**The tree can change under you mid-task.** `shared/notions.py` was rewritten by
+another session at 04:00:00 while I was reading it — I re-read at 04:00:07 and
+the uncommitted diff had gone from 78 lines to 314. A defect I found at 03:58
+(`row_functionals` accepting a `reference` argument and ignoring it) was fixed by
+someone else two minutes later. I had a one-line patch ready and it was blocked
+by the permission classifier; that block was correct, and I should have checked
+mtime before reaching for the edit rather than after.
+
+**Do not "just fix" a shared file you own without an ownership check.** Owning a
+file at write time is not owning it forever. In a live multi-session repo the
+question is not "is this mine?" but "is anyone's hand on it right now?" — mtime
+and `git status` answer that in two seconds. The correct move when a file is
+warm is to hand over a diff and a written diagnosis, which is what I did.
+
+**Reasoning worth keeping even though the bug is gone.** The ignored-parameter
+defect was *self-masking*: because the body ignored `reference`, every caller got
+the relative mask — wrong for the closed-form family callers (F30) and
+accidentally right for the traced witness tests. Fixing the body alone would have
+moved the error onto the witness rather than removing it, reintroducing the
+upstream `eps_r = 1.078` shape. **A wrong default that is ignored is not the same
+bug as a wrong default that is honoured, and repairing the second half first
+makes things worse.** Generalisable: when an argument is accepted but unused,
+audit call sites before wiring it.
+
+**Still open and not mine to settle:** `pair_functional` makes `reference`
+required; `row_functionals` defaults it to `'closed_form'`; `_support_mask`'s
+docstring says it is "REQUIRED of every caller of the public functions and has no
+inferable value". Three statements of one rule, two of them incompatible. Every
+family call site currently relies on the default being right for it, which it is
+— by coincidence rather than declaration. Flagged to the Manager.

@@ -218,3 +218,106 @@ def routes():
                     '0.5 MB at n=4 q=2, 8 MB at n=5 q=2, 4.3 MB at n=3 q=3.',
         },
     }
+
+
+# --------------------------------------------------------- the family claims
+#
+# `CONVENTIONS.md` section 3: a family supplies its claims and the shared layer
+# only checks them.  Two are recorded here.  Both are `[V]` -- verified
+# numerically over a stated range -- and NEITHER is derived.  The range is part
+# of the claim; quoting either outside it is `PATTERN.md` section 2.9's error.
+
+def predicted_period_lam1(n, q=2):
+    """ **CLOSED FORM for the same-sign subdominant eigenvalue of ONE PERIOD.**
+
+        lambda_1(one period = 2 layers)  =  [ (p - r) cos(pi/n) ]^2
+
+    with `(p, r) = shared.kernels.gate_weights(q)`, so `p - r = 2q/(q^2+1)`
+    (`0.8` at `q = 2`, `0.6` at `q = 3`).
+
+    **Status `[V]`, verified numerically, NOT derived.**  Agreement with the
+    dense in-class eigensolve is `<= 5e-16` absolute at every point below:
+
+        q = 2:  n = 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
+        q = 3:  n = 3, 4, 5, 6, 7
+
+    within each parity block of `|b|` separately, and **the two parity blocks
+    are isospectral to `6e-15`** over the same range, so the max over closed
+    classes is the same number.  Nothing is verified at `q > 3`, at `n > 12`,
+    or in any other convergence notion.
+
+    **This is the `S = {1}` case of a stronger, separately verified statement.**
+    With `mu_j = (p - r) cos(j pi / n)` for `j = 1..floor(n/2)` -- note the
+    range is `floor(n/2)`, the halved Brillouin zone of a two-site unit cell,
+    NOT `n-1` as in `graphs/path` -- the whole NONZERO spectrum of one parity
+    block is exactly `{ prod_{j in S} mu_j^2 : S subset {1..floor(n/2)} }`,
+    each with multiplicity ONE, everything else `0`.  Whole-multiset match,
+    both parity blocks, `q = 2` and `q = 3`, `n = 4..12`, `<= 5.0e-13`.
+    Re-runnable and asserted in `spectrum.py`.  **Consequence, and it is the
+    one that matters: `g_out(1) = 1 - cos^2(2 pi/n)/cos^2(pi/n) -> 3 pi^2/n^2`,
+    which DECAYS.  See `theory.tex`.**
+
+    *Do not read the ordering as being by `j`.*  The band members and the
+    multi-wall products interleave: at `n = 8` the third largest eigenvalue is
+    `mu_1^2 mu_2^2`, a genuine two-wall state.  `lambda_2 = mu_2^2` holds for
+    `n = 5..12` but `lambda_3 = mu_3^2` does not below `n = 11`.
+
+    *A mechanism, offered as a conjecture and used nowhere.*  `p - r` is the
+    single-gate wall-survival factor, `cos(j pi/n)` a free-particle band factor,
+    and the exponent counts wall-gate crossings per period: a wall hopping off
+    an even bond lands on an odd one, so one wall crosses one gate in each of
+    the two layers.  **Status of the pieces, kept apart because they have
+    different evidence.**  The exponent RULE `E = 2|S|` is `[V]` -- the multiset
+    match above tests it at `|S| = 0..floor(n/2)` simultaneously, and
+    `spectrum.py::stage_exponent` records that this rejects the competing
+    "layers per period" reading, which the leading eigenvalue alone does not.
+    The exponent VALUE `4` on the periodic cell is `[V]` there.  The MECHANISM
+    that explains both is `[C]`, is not derived, and is not used.  Derivation is
+    a Theorist question.
+    """
+    from shared import kernels as _K
+    import math
+    p, r = _K.gate_weights(q)
+    return ((p - r)*math.cos(math.pi/n))**2
+
+
+#: **DOMINANT-LABEL CLAIM**, `PATTERN.md` section 2.2, recorded as data.
+#:
+#: Which KIND: this is a **curve claim** measured exhaustively -- the argmax of
+#: `eps_r(T)` over all `2^n` labels -- not an amplitude claim.  A verified range
+#: for one does not transfer to the other, and no amplitude claim is recorded
+#: here yet.
+#:
+#: The claim is NOT a bit string.  The argmax is attained by an exactly tied set
+#: of `2^floor(n/2)` labels, and the set is exactly one class of the even-bond
+#: WALL statistic (`families.brickwork.curves.wall_class`): the first and last
+#: even bonds antisymmetric, every interior even bond symmetric.  A bare argmax
+#: reports index order.
+#:
+#: The paper's entangled-boundaries experiment `[1 0 ... 0 1]` is a MEMBER of
+#: that set at every point checked, attaining the max exactly (ratio `1.0`).
+#: The all-zeros collision label is NOT (it is the leader in the periodic cell,
+#: which is the contrast worth carrying).
+LABEL_CLAIM = {
+    'sector': 'same',
+    'kind': 'curve',
+    'statistic': 'even-bond wall class: (anti, sym, ..., sym, anti)',
+    'representative': 'a = [1 0 0 ... 0 0 1] (the paper\'s entangled boundaries)',
+    'tie_count': '2^floor(n/2), exactly tied',
+    'verified_n': (4, 12),
+    'verified_T': (4, 20),
+    'q': (2,),
+    'status': '[V] measured, never proved -- same status it has upstream',
+    'exceptions': [
+        'n = 4: the tie set is all four weight-2 labels except 0011 and 1100, '
+        'so "the" dominant label does not denote; the entangled-boundaries '
+        'label is one of four.',
+        'Below the roundoff floor every label ties and the table is '
+        'meaningless; gate on floor AND plateau (measured floor at n=6: '
+        'eps_r drops below 2^n*eps_mach at depth 92).',
+        'Not checked at T < 4, where PATTERN 2.1 warns the argmax changes '
+        'identity with depth and where the all-ones label leads at depth 0.',
+        'Not checked at q = 3 -- the tie structure is a q-independent '
+        'PREDICTION, not a measurement.',
+    ],
+}

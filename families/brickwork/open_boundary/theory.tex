@@ -5,56 +5,328 @@
 \newtheorem{proposition}{Proposition}
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
+\newtheorem{claim}[proposition]{Claim}
 
-\title{Brickwork — open boundary: Empirical Formulas and Assumptions}
+\title{Brickwork --- open boundary: Empirical Formulas and Assumptions}
 \date{}
 
 \begin{document}
 \maketitle
 
-%% ===================================================================
-%% Family-specific theory. Standalone, but written so it can be
-%% \input into a master document later.
-%%
-%% SCOPE RULE: only what is true of THIS family. Anything that
-%% generalises belongs in ../../theory/, not duplicated here. When a
-%% result here turns out to hold for other families, move it up and
-%% leave a one-line pointer -- do not leave a copy behind.
-%%
+%% Family-specific theory.  SCOPE RULE: only what is true of THIS family.
 %% Notation is fixed in theory/convergence_notions.tex Section 1.
-%% Cite it rather than redefining symbols.
-%% ===================================================================
 
 \section{The ensemble}
-% TODO: Define this family precisely -- interaction graph, gate placement
-% per layer, gate distribution, and the system-size parameter. Precise
-% enough that two people implementing from this text agree.
 
-\section{Symmetries and structure}
-% TODO: What this family has that the general case does not, and what
-% each buys computationally -- this is what lets the code reach larger
-% system sizes, so state the symmetry and its consequence together.
-% Project-wide standing fact (brief section 4): the moment operator is
-% time-reversal symmetric. Note here how that specialises.
+Sites $0,\dots,n-1$ on an \emph{open} chain.  One \emph{layer} applies Haar
+two-site gates simultaneously to a set of pairwise disjoint bonds; the layers
+alternate deterministically with period two:
+\[
+  E_{\text{even}} = \{(0,1),(2,3),\dots\},\qquad
+  E_{\text{odd}}  = \{(1,2),(3,4),\dots\}.
+\]
+Depth $t$ applies $E_{\text{even}}$ for $t$ even and $E_{\text{odd}}$ for $t$
+odd, so the depth-$T$ label kernel is the ordered product
+\begin{equation}\label{eq:altprod}
+  K^{(T)} \;=\; \cdots K_{\text{odd}} K_{\text{even}} K_{\text{odd}}
+  K_{\text{even}} \qquad (T \text{ factors}),
+\end{equation}
+and \textbf{there is no single $K$ of which this is a power}.  This is the only
+family in the project's grid with that property; every other cell's layer is a
+mixture.  Sites $0$ and $n-1$ are idle in every odd layer, which is the entire
+difference from \texttt{brickwork/periodic\_boundary} and, as
+Section~\ref{sec:sym} argues, the reason the two cells have different
+exponents and different dominant labels.
+
+\paragraph{Layer rule, and what this family is not.}
+The rule is \texttt{alternating\_disjoint}.  \texttt{graphs/path} sits on the
+same connectivity with the \texttt{edge\_averaged} rule --- one uniformly random
+bond per layer --- and is a different ensemble.  Measured from that cell's
+Phase~0b: substituting this layer word moves the full kernel by
+$\|\Delta K\|_{\max} = 4.6\times 10^{-1}$ at $n=6$, $q=2$, $T=6$.
+
+\paragraph{Gates per layer (the $s$ versus $T$ factor).}
+An even layer applies $\lfloor n/2\rfloor$ gates, an odd layer
+$\lfloor (n-1)/2 \rfloor$, averaging $(n-1)/2$ over a period.  \textbf{All
+depths below are in layers}; multiply by $(n-1)/2$ for the paper's circuit-size
+variable $s$.
+
+\section{Symmetries and structure}\label{sec:sym}
+
+\paragraph{Time-reversal symmetry is depth-dependent here, and this is the only
+family where that is so.}  The project-wide standing fact --- moment operators
+are time-reversal symmetric --- specialises as follows.  A period-two layer word
+is a palindrome at \emph{odd} length only, so
+\begin{center}
+\begin{tabular}{lll}
+\textbf{assumption} & \textbf{holds at} & \textbf{what it licenses} \\
+\hline
+$A1$ (transposition invariance) & odd depth & the $16 \to 2$ orientation-word
+collapse, hence all four strong notions \\
+$A1''$ (PSD vectorization) & odd depth & the diagonal collapse, non-negative
+truncation, the sign rule \\
+$A6$ (reversibility of $K^{(T)}$) & odd depth & the symmetrised gauge, the
+ratio deviation gauge, the $\chi^2$ bridge \\
+\end{tabular}
+\end{center}
+These are three \emph{different} assumptions with three different proofs that
+happen to agree on which half of the depths is safe.  They are kept as three
+separate predicates in \texttt{ensemble.py} for that reason.  Note also that the
+parity is \emph{opposite} to the i.i.d.\ families', where $A1''$ is free at even
+depth.
+
+$A6$'s failure is measured rather than inherited: detailed balance of
+$K^{(T)}$ within each closed class is $\le 10^{-17}$ at $T=3$ and
+$1.0$--$1.3\times 10^{-2}$ (same-sign) / $1.7$--$3.7\times 10^{-3}$ (mixed) at
+$T=4$, over $n=3,4,5$ at $q=2$ and $n=3$ at $q=3$.  \texttt{[V]}
+
+$A1$'s failure costs \texttt{additive\_strong} and \texttt{measurable\_strong}
+at even depth \emph{in this folder}, and the reduced value \textbf{under-reports}
+--- the direction that certifies a design which has not been certified.  At
+$n=4$, $T=2$ the two same-sign orientation words give $\varepsilon_a = 0.8235$
+and $1.2706$, and the sector-reduced route returns $0.8235294117647058$.
+\texttt{[V]}
+
+\paragraph{Even-bond wall classes.}  Write the label $a\in\{0,1\}^n$ in terms of
+its even bonds: bond $(2i,2i+1)$ is \emph{symmetric} if $a_{2i}=a_{2i+1}$ and
+\emph{antisymmetric} otherwise.  This $\lfloor n/2\rfloor$-bit statistic is the
+coordinate in which both this family's dominant-label claim and its exact
+$2^{n/2}$ state-space reduction are stated.  Every measured argmax tie set is a
+single wall class.
 
 \section{Empirical asymptotic formulas}
-% TODO: The claims. For each: the functional form, which convergence
-% notion it is stated in, the fitted regime (system sizes and depths it
-% was fitted on), and how well it fits.
-%
-% State the regime explicitly and always. An asymptotic form quoted
-% without the range it was fitted over is the single easiest thing in
-% this project to misuse later.
-%
-% Mark each claim's status: CONJECTURED / FITTED / DERIVED / VERIFIED.
+
+\begin{claim}[Spectral gap, closed form]\label{cl:gap}
+In the same-sign sector, within each parity block of $|b|$, the subdominant
+eigenvalue of \emph{one period} $($two layers$)$ is
+\begin{equation}\label{eq:gap}
+  \lambda_1 \;=\; \bigl[(p-r)\cos(\pi/n)\bigr]^{2},
+  \qquad p-r = \frac{2q}{q^2+1},
+\end{equation}
+with $(p,r)$ the Hadamard-basis same-sign gate weights.
+\end{claim}
+\noindent\textbf{Status \texttt{[V]}} --- verified numerically, \emph{not}
+derived.  Absolute agreement with the dense in-class eigensolve is
+$\le 1.2\times 10^{-15}$ at $q=2$, $n=3,\dots,12$ and $\le 4.6\times10^{-16}$ at
+$q=3$, $n=3,\dots,7$, in both parity blocks, which are isospectral to
+$5.7\times10^{-15}$ over the same range.  \textbf{Fitted regime: $q\in\{2,3\}$,
+$3 \le n \le 12$, same-sign sector, spectral-gap notion only.}  Nothing is
+validated outside that box.
+
+\begin{claim}[Free-fermion product spectrum]\label{cl:band}
+Put $\mu_j = (p-r)\cos(j\pi/n) = 2c\cos(j\pi/n)$ for
+$j = 1,\dots,\lfloor n/2\rfloor$.  Then the \emph{nonzero} spectrum of one
+parity block of the period operator is exactly
+\[
+  \Bigl\{\ \prod_{j\in S}\mu_j^{2}\ :\ S \subseteq \{1,\dots,\lfloor n/2\rfloor\}\ \Bigr\},
+\]
+each value with \textbf{multiplicity one}; every remaining eigenvalue of the
+block is $0$.
+\end{claim}
+\noindent\textbf{Status \texttt{[V]}}, and this is a whole-multiset match on the
+nonzero part rather than a check of the top few.  Maximum difference between the
+sorted measured values and the sorted prediction, with every measured
+multiplicity confirmed to be $1$:
+\begin{center}
+\begin{tabular}{c|ccccccccc}
+$q$ & $n=4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$\\\hline
+$2$ & $1.1$e$-15$ & $1.7$e$-14$ & $7.8$e$-16$ & $2.7$e$-13$ & $5.0$e$-13$ &
+$4.9$e$-13$ & $4.0$e$-13$ & $4.9$e$-13$ & $4.9$e$-13$\\
+$3$ & $1.3$e$-15$ & $4.9$e$-13$ & $8.9$e$-16$ & $4.4$e$-13$ & $4.4$e$-13$ &
+$4.7$e$-13$ & $5.0$e$-13$ & $4.9$e$-13$ & $4.4$e$-13$
+\end{tabular}
+\end{center}
+\textbf{Verified range: $q\in\{2,3\}$, $4\le n\le 12$, \emph{both} parity
+blocks} (block dimension $2048$ at $n=12$).  Re-runnable as
+\texttt{families/brickwork/open\_boundary/spectrum.py}, $36$\,s, which asserts
+the match rather than printing it.  Claim~\ref{cl:gap} is the $S=\{1\}$ case.
+
+\begin{remark}[The Brillouin zone is halved, and getting that wrong gives the
+right cardinality with the wrong contents]
+The momenta run to $\lfloor n/2 \rfloor$, not to $n-1$ as in
+\texttt{graphs/path}: a brickwork period has a two-site unit cell.  The first
+form tried here ran $j$ to $n-1$, matched the block dimension exactly --- $2^{n-1}$
+subsets against a $2^{n-1}$-dimensional block --- and disagreed with the measured
+multiset by $0.3$.  That is why the check above is a whole-multiset comparison
+and not a comparison of the top few eigenvalues, which the wrong form also
+passes at $j=1$.
+\end{remark}
+
+\begin{remark}[Which reading of the layer word this selects, and which it does
+not]\label{rem:exponent}
+Write $\lambda_1 = \mu^{E}$ with $\mu = (p-r)\cos(\pi/n)$ and ask what rule
+fixes $E$.  Measured at $q\in\{2,3\}$, $n=8,10,12$
+(\texttt{spectrum.py}, \texttt{stage\_exponent}), with residuals:
+\begin{center}
+\begin{tabular}{lll}
+\textbf{reading} & $E$ & \textbf{residual on $\lambda_1$}\\\hline
+twice the wall number & $2$ & $\le 1.2\times10^{-15}$ \quad\emph{survives}\\
+layers per period & $2$ & $\le 1.2\times10^{-15}$ \quad\emph{survives}\\
+the wall number & $1$ & $1.8$--$2.5\times10^{-1}$ \quad rejected\\
+covering layers per period & $1$ & $1.8$--$2.5\times10^{-1}$ \quad rejected\\
+gates per layer & $\lfloor n/2\rfloor$ & $2.1$--$3.8\times10^{-1}$ \quad rejected\\
+gates per period & $n-1$ & $2.9$--$5.4\times10^{-1}$ \quad rejected\\
+\end{tabular}
+\end{center}
+\textbf{Two readings survive on $\lambda_1$ alone, and this cell's leading
+eigenvalue cannot separate them.}  What separates them is
+Claim~\ref{cl:band}: ``layers per period'' predicts every eigenvalue is a
+single $\mu_j^2$ and \emph{no products at all}, and the product structure holds
+for $|S| = 0,1,\dots,\lfloor n/2\rfloor$ --- six wall numbers at $n=12$ --- so it
+is rejected directly rather than by appeal to the other cell.  A second, weaker
+separation comes from \texttt{brickwork/periodic\_boundary}, where the same
+$\lambda_1$ has $E=4$.
+
+\emph{Stated carefully, because the temptation is to over-read it:} what is
+established is the exponent \emph{rule} $E = 2|S|$ on this cell, and the
+\emph{value} $E=4$ on the periodic cell.  The \emph{mechanism} --- that $E$ counts
+wall--gate crossings, one per layer per wall, because a wall hopping off an even
+bond lands on an odd one --- is a story consistent with both and is
+\texttt{[C]}.  It has not been derived and this document does not use it.
+\end{remark}
+
+\begin{remark}[Consequence: there is no legal truncation rank]\label{rem:rank}
+From~\eqref{eq:gap} and Claim~\ref{cl:band},
+\[
+  g_{\mathrm{out}}(1) \;=\; 1 - \frac{\cos^2(2\pi/n)}{\cos^2(\pi/n)}
+  \;\longrightarrow\; \frac{3\pi^2}{n^2},
+\]
+which \emph{decays}.  (Note $\lambda_2 = \mu_2^2$ but $\lambda_3$ need not be
+$\mu_3^2$: the products of Claim~\ref{cl:band} interleave with the one-wall
+band, and at $n=8$ the third largest eigenvalue is $\mu_1^2\mu_2^2$.  The
+ordering is not by $j$.)  Measured $n^2 g_{\mathrm{out}}$: $16.0, 21.3, 24.0, 25.5,
+26.5, 27.2, 27.6, 28.0, 28.3$ at $n=4,\dots,12$, climbing monotonically toward
+$3\pi^2 = 29.608$.  So the top of the spectrum is a \emph{continuum} in the
+sense of the playbook's third case, the handover depth grows like $n^2$ against
+a depth-to-reach growing like $\ln n$, and no rank $r$ is legal.  No
+``amplitude~$\times\ \lambda_1^T$'' form is fitted in this document.
+
+\emph{But note what does \emph{not} happen}: $1-\lambda_1$ does not decay.  It
+converges to $1-(p-r)^2 = 0.36$ at $q=2$.  \texttt{graphs/path}, on the same
+connectivity, has $1-\lambda_1 = O(1/n)$.  A prediction of continuum behaviour
+made from the \emph{connectivity} is therefore half right here, and the half
+that fails is the relaxation rate.
+\end{remark}
+
+\begin{remark}[The same one-wall band as \texttt{graphs/path}; the layer rule
+decides whether it enters additively or multiplicatively]\label{rem:path}
+\texttt{graphs/path} proves (its \texttt{theory.tex} Prop.~1, \texttt{[V]} for
+$q\in\{2,3\}$, $n=4..12$, whole-multiset match) a free-fermion spectrum built on
+the single-particle band
+\[
+  e_k = \frac{1 - 2c\cos(k\pi/n)}{n-1},\qquad c = \frac{q}{q^2+1},
+\]
+with its block spectrum $\{1-\sum_{k\in S} e_k\}$ over all subsets $S$.  Our
+band is $\mu_j = (p-r)\cos(j\pi/n) = 2c\cos(j\pi/n)$ --- \textbf{the same $c$
+and the same momenta $j\pi/n$ on the same open chain} --- and our spectrum is a
+\emph{product} over occupied momenta rather than a sum.  That is exactly the
+layer rule: an edge-\emph{averaged} layer is a generator, so occupations add; a
+\emph{product} layer applies a gate to every wall at once, so occupations
+multiply.
+
+The two forms agree where they must.  Theirs gives
+$g_{\mathrm{out}}(1) = (e_2-e_1)/\lambda_1 \to 3\pi^2 c/(n^2(n-1))$, which is
+the figure their document records; ours gives
+$1-\cos^2(2\pi/n)/\cos^2(\pi/n) \to 3\pi^2/n^2$.  The ratio is exactly
+$c/(n-1)$ --- one gate drawn from $n-1$ bonds with weight $c$, which is that
+family's gates-per-layer factor and nothing else.  \textbf{So the same
+connectivity carries the same dispersion, and the entire difference between the
+two cells is the normalisation of Section~1.}  \textbf{Status \texttt{[C]} for
+the identification} --- both sides are \texttt{[V]} separately and the bridge
+between them is an observation, not a derivation.
+\end{remark}
+
+\begin{claim}[Dominant label: the paper's entangled-boundaries experiment]
+\label{cl:label}
+In the same-sign sector the maximum of $\varepsilon_r$ over all $2^n$ labels is
+attained by an exactly tied set of $2^{\lfloor n/2\rfloor}$ labels, which is
+exactly one even-bond wall class: \emph{first and last even bonds
+antisymmetric, every interior even bond symmetric}.  The paper's experiment
+$a = [1\,0\,\cdots\,0\,1]$ is a member of that class and attains the maximum
+exactly.
+\end{claim}
+\noindent\textbf{Kind: this is a \emph{curve} claim} --- the argmax of the depth
+curve, measured exhaustively --- \textbf{not an amplitude claim}, and no
+amplitude claim is recorded here.  \textbf{Status \texttt{[V]}, measured, never
+proved} --- the same status it carries upstream, where it is written ``we find
+empirically that the optimal experiment always corresponds to\ldots''.
+\textbf{Verified range: $4 \le n \le 12$, $4 \le T \le 20$, $q=2$; ratio
+$\varepsilon_r(\text{entangled boundaries})/\varepsilon_r(\max) = 1.000000$ at
+every point.}  Exceptions, which are part of the claim: at $n=4$ the tie set is
+four labels and ``the'' dominant label does not denote; below the roundoff floor
+every label ties; $T<4$ is unchecked, and the argmax is known to change identity
+at shallow depth in other families; $q=3$ is unchecked, so the
+$q$-independence of the tie structure is a prediction and not a measurement.
+
+\begin{remark}[The degeneracy \emph{is} the state-space reduction]
+$2^{\lfloor n/2\rfloor}$ is not a coincidence: the argmax tie set is one wall
+class, and the wall classes are exactly the classes on which the post-layer
+state is constant --- the same object the exact $2^{n/2}$ reduction is built on.
+\end{remark}
+
+\begin{remark}[Anticoncentration is a strict lower bound here]
+The all-zeros collision label does \emph{not} attain the maximum.  Measured
+$\texttt{anticoncentration}/\texttt{relative\_weak}$ over
+$\varepsilon_r \in [10^{-3},10^{-1}]$: $0.09$--$0.13$ $(n=4)$, $0.24$--$0.28$
+$(6)$, $0.39$--$0.43$ $(8)$, $0.52$--$0.56$ $(10)$, $0.61$--$0.65$ $(12)$.
+Climbing towards $1$ but not there, so the gap between the two notions is real
+on this cell --- roughly a factor $1.5$ at $n=12$.  \emph{On
+\texttt{brickwork/periodic\_boundary} the same ratio is exactly $1$ from $n=6$.}
+\end{remark}
 
 \section{Assumptions used}
-% TODO: The audit trail for this family. Every assumption these formulas
-% rest on, where it enters, and what breaks without it. Assumptions
-% inherited from the shared theory get cited, not restated.
+
+\begin{itemize}
+\item \textbf{$A5$, $A3$, $A2$} --- the label reduction and the layer
+  decomposition.  Used throughout; inherited, not restated.
+\item \textbf{$A7$} --- which $\pi$.  Every spectral statement above is
+  \emph{within one parity block of $|b|$}.  Indexing before restricting gives
+  $\lambda_1 = 1$ and makes every gap statement vacuous.  Asserted in code:
+  $\operatorname{rank} K_{\mathrm{Haar}} = 2$, idempotent, absorbing.
+\item \textbf{$A1''$, $A6$} --- \emph{not} used.  Claim~\ref{cl:gap} and
+  Claim~\ref{cl:band} are properties of the spectrum, which is invariant under
+  the $L^2(\pi)$-adjoint by which the reversed word differs from the forward
+  one, so they survive the even-depth failure.  Claim~\ref{cl:label} is a
+  measured argmax over the full pair functional and assumes no collapse.
+  Nothing in this document is read off a symmetrised gauge or a ratio-gauge
+  deviation recursion, both of which need $A6$.
+\item \textbf{$A1$} --- used only to decide whether the four strong notions may
+  be \emph{computed}, per depth, via \texttt{ensemble.a1\_holds}.  At even depth
+  they are withheld rather than returned wrong.
+\end{itemize}
+
+\paragraph{Observed but unlicensed.}  The diagonal collapse
+$\max_{b,a}|K^{(T)}(b,a)/\pi_b(a)-1| = \max_b |K^{(T)}(b,b)/\pi_b(b)-1|$ holds
+\emph{exactly} at every depth of both parities and every $n=4,\dots,12$,
+including the even depths where $A1''$ and $A6$ both fail and it is
+unlicensed.  It is recorded as an observation and is \textbf{not used}.  Note
+it is the global statement (max over $b$); it does not hold row by row.
 
 \section{Open questions}
-% TODO: Keep current. Delete items as they resolve rather than marking
-% them resolved -- the history is in git and working_notes.md.
+
+\begin{enumerate}
+\item \textbf{Derive~\eqref{eq:gap}.}  Conjectured mechanism, offered and not
+  used: $p-r$ is the single-gate wall-survival factor, $\cos(\pi/n)$ a
+  free-particle band factor, and the exponent counts wall--gate crossings per
+  period.  One wall terminates on the open boundary and crosses one gate in each
+  of the two layers, giving $2$; a ring's minimal configuration has two walls,
+  giving $4$, which is the measured periodic exponent.  The same sentence
+  predicts that this cell's leader is a boundary label and the ring's is not,
+  and both are measured true.
+\item \textbf{What replaces ``amplitude $\times\ \lambda^T$'' when there is no
+  rank?}  Remark~\ref{rem:rank} closes off the usual route.  The playbook's own
+  suggestion is a scaling collapse in the continuum's natural variable
+  $j\pi/n$, and nobody has written that step.
+\item \textbf{Prove Claim~\ref{cl:label}}, or at least the weaker statement that
+  the argmax is constant on wall classes.
+\item \textbf{The paper's semi-empirical $f(n,q,\varepsilon)$ with its
+  $\alpha,\beta$ in closed form has not been checked against this data.}  It is
+  written out upstream; checking it is the obvious next step and it is not done.
+\item \textbf{$n \ge 13$, and the exact $2^{n/2}$ reduction.}  The all-label
+  route binds on \emph{time} at $n=13$ ($\approx 2$ min).  Whether the wall
+  reduction re-applies on the open chain, where the odd layer is not covering,
+  is open --- and it is the load-bearing unknown for reaching the paper's
+  $n=50$.
+\end{enumerate}
 
 \end{document}

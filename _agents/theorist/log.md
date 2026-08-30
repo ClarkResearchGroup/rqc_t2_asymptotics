@@ -1972,3 +1972,210 @@ geometric mean **42.7** over that window and ranges 17.0 to 86.7 *inside* it.
 A number that varies by a factor of 5 across the window it is fitted on has no
 digits. The residual factor 2.1 (q=2) / 1.75 (q=3) between derived and
 depth-fitted is the `ell^1`-law rung, and it is not derived.
+
+---
+
+## T20 (2026-08-30) — the readout sets the origin; the `ell^1` rung is not a constant
+
+Brief: finish `v = q^2(1 - h/N)`, say what it makes the rung, and test the
+prediction against an object that did not produce it. Conclusions in
+`theory/approximations.tex` §`sec:readoutclock` and the amended
+`rem:resonancedoublet`; the false negative fix is `rem:lumpscope` in
+`convergence_reductions.tex`. Working, dead ends and provenance below.
+
+### The coordinate, finished
+
+`v = q^2(1 - h/N)` (h = mixed-sector Pauli support size) makes the finite-N mean
+map **exact**, verified symbolically:
+
+    F_N(v) = F(v) + v(v - q^2)/((q^2+1)(N-1)),   F(v) = (v^2+q^2)/(q^2+1)
+
+Three exact-at-every-N consequences: the repelling fixed point is `v = q^2`
+exactly (the correction vanishes there identically); the attracting fixed point
+is exactly `(N-1)/N`; the repelling multiplier is exactly `m(1 + 1/(2(N-1)))`.
+And `h=1` sits at `v = q^2(1-1/N)`, so `lem:koenigsboundary`'s `delta = q^2/N`
+is now exact rather than an identification. `E_pi[h] = N(q^2-1)/q^2` is the
+`v = 1` point, which is why the coordinate is the natural one.
+
+**This is family-specific and went to Iggy (PM), not into `theory/`.**
+
+### What it makes the rung: not a multiplicative constant
+
+The derivation is `lem:readoutscale`. Per trajectory the deviation is
+`X W^{-alpha}` with `X` the fluid deviation and `W` the branching martingale;
+`P(W<=w) ~ C w^alpha` **with the exponent equal to alpha**, which is
+`lem:pgfconjugacy`'s marginality. For any saturating readout
+`g_L(u) = L G(u/L)`,
+
+    E[g_L(X W^-alpha)] = X C (ln(L/X) + beta_G) + o(X)
+
+with `beta_G` independent of `L` and `X`. So the **slope** in T is
+`C ln(1/lam_inf) = a` for **every** readout — the same `a` as
+`prop:resonance`, which is why the T19 measurement did not notice — and the
+**origin** depends on the readout only through `ln L`.
+
+Mean-offset readout saturates at `L = Theta(1)`; the `ell^1`/TVD readout
+saturates at the width of the stationary size distribution,
+`Theta(N^{-1/2})`. Hence origins differ by `ln N/(2 ln(1/lam_inf))` and
+
+    tau_1 = T - (alpha+1/2) ln N / ln(1/lam_inf)
+
+is the `ell^1` clock — **and its coefficient is `eq:mixedrow`'s own n-slope**,
+so `tau_1` is "depth minus the depth the scaling law predicts". Therefore
+`T_eps(n) - S ln n` is a function of `eps` alone, and the rung is
+`(tau_1-b')/(tau-b_0)`: two affine functions of T with equal slopes, ratio
+-> 1, no constant value anywhere. **2.1 and 1.75 are that function read at one
+point of the window, exactly as `kappa = 20.0876` was.**
+
+### The chain, and which number played which role
+
+Built here from the matching combinatorics: states `(h, 1{i0 in A})`, `2n-1`
+physical. **Gated against `shared/kernels.py`'s full `2^n` route** at n=4,6,8,
+q=2,3 — lumped law, TVD and `E[h]` all `<= 4.3e-14`. Extremal row **measured**,
+not assumed: argmax over rows is support size 1 with tie count exactly n at
+n=6,8, q=2,3, T=4,8,12.
+
+- **Used to build the prediction:** nothing from the chain. `alpha`, `a`,
+  `C_kappa` and the clock coefficient are closed forms of `q` off `F`.
+  `C_kappa = 35.347247` (q=2) and `a = 0.663855 / 0.930531` reproduce T19's
+  table from a from-scratch delta-recursion, which is how I know the Koenigs
+  side is not circular.
+- **Measured on the chain:** the clock coefficient `0.543 / 0.302` against
+  derived `0.545678 / 0.310667`; the slope `a` on the `ell^1` readout
+  `0.6614 / 0.9275` against derived `0.663855 / 0.930531`; the depth collapse
+  `<= 0.022` layers over n=2048..16384 against `1.15` in the T19 clock.
+- **Predicted, then tested:** all of the above. Nothing was fitted to the chain
+  except the single origin `b'`, which was already the single fitted constant.
+
+### Two numerical traps, both cost time
+
+1. **The raw gauge dies in the tail and the death is not obvious.** `M` is a
+   difference of two numbers `~ 0.75 N`; at n>=8192 the rung curve turns over
+   past `eps ~ 1e-7` and looks like physics. Re-running in the **deviation
+   gauge** (propagate `d = p - pi`, `pi` invariant to 2e-11 relative) fixes it,
+   and the honest floor indicator is the depth at which the two gauges stop
+   agreeing — which is the thing `PATTERN.md` already recommends and which I
+   did not do first. With the bad tail in, the measured clock coefficient came
+   out `0.021` against derived `0.546` and I nearly filed the prediction as
+   refuted.
+2. **`match_matrix`'s lgamma form loses 3.4e-12 on a row sum at K=2046.**
+   Renormalising the rows (they are exactly probability distributions) takes
+   the mass drift from 4e-11 to 5e-15.
+
+### Where I was wrong on the way
+
+- **I expected the rung to be a *saturation* correction of size O(1) with no
+  n-dependence**, i.e. still a constant, just the wrong one. The `ln N` is the
+  whole content and it was invisible until I asked what `L` was in *units*.
+  The units mistake is worth naming: I first set `L_mean = q^2-1` and
+  `L_TVD = sigma_v` in **different** coordinates and got a spurious `-ln N`
+  in the *mean* offset, which would have contradicted T19's n-independent `b`.
+  Putting both in one coordinate made the `ln N` cancel for the mean and
+  survive for the `ell^1` — and that cancellation is itself a check.
+- **The parity guess for the doublet is dead**, as T19 recorded. The live
+  mechanism is the **stabiliser** split: `h` alone is Markov, so the size chain
+  is a strong lumping and its spectrum is a sub-multiset of the `(h,b)` chain's;
+  measured at n=16, where the pair is *still split by 1.5e-2*, the size chain's
+  subdominant eigenvalue matches one member to 2.8e-16. Resolving the pair
+  before identifying it is the whole force of that check — at n>=64 both members
+  agree with everything and the test would have been vacuous.
+- **`F_N'` at the attracting fixed point is not `lambda_1`** and I checked
+  rather than assumed: `-q^2/((q^2+1)(N-1))` against the measured `+1/n`,
+  q-independent. Opposite sign, different q-dependence. The mean is not closed
+  (`E[h'|h]` is quadratic), so linearising a mean map never gives an eigenvalue.
+  This one would have produced a confident wrong `lambda_*`.
+
+### Not done
+
+- `beta_G` is not derived. It needs the full law of `W` (Schroeder function,
+  not just its tail) **and** the readout profile `G`. Parameter count unchanged
+  at one; what changed is that the n-dependence of the origin is derived.
+- The `e^{-Theta(n)}` splitting rate of the doublet is not explained. Both
+  blocks agree with `lam_inf + 1/n` to every order I can see; why they agree
+  beyond all orders is open and I did not invent a reason.
+- `q >= 4` carries the closed form only, for the same reason as T19.
+- The `Theta(N^{-1/2})` width is a **CLT hypothesis** on the label statistic. It
+  holds here and is stated as a hypothesis in `prop:readoutclock`, not proved
+  in general. A family whose label statistic has a different width gets a
+  different clock, and that is the one place the shared result is conditional.
+
+### T20 addendum, same day — the stabiliser mechanism is RETRACTED
+
+`rem:resonancedoublet`'s mechanism, written an hour earlier, is wrong. Both
+doublet members are in the size chain: at n=16, q=2 its top two are
+`0.479546093092` and `0.464725536981`, which are exactly the pair. The
+stabiliser-complement block contributes nothing to the top.
+
+**How the wrong one passed.** I compared the size chain's `lambda_1` against
+both members, matched one to 2.8e-16, and inferred the other was elsewhere.
+**I never asked for the size chain's `lambda_2`.** A sub-multiset containing one
+member is no evidence at all about the second, so the check could not have
+failed — my own standing question, unasked, on my own result, the same day I
+quoted the rule at someone else. Same shape as the brickwork form that matched
+cardinality and top eigenvalue while being wrong.
+
+**What is true.** Iggy's parity statement, which he declined to delete on the
+strength of my claim, is right, and I confirmed it on a *third* construction —
+a same-sign weight chain built here, independent of both my mixed chain and of
+his shell/pair chains. At n=16 (chosen because the pair is still split by
+1.5e-2 at q=2 and 6.9e-4 at q=3, so the test resolves):
+
+    same-sign even lam_1  0.479546093092 = mixed doublet upper   (q=2)
+    same-sign odd  lam_1  0.464725536981 = mixed doublet lower
+    same-sign even lam_1  0.267207807858 = mixed doublet upper   (q=3)
+    same-sign odd  lam_1  0.266517316821 = mixed doublet lower
+
+whole multiset to 1.6e-14 / 1.3e-11. Mechanism: the `S_n`-symmetric lumping of
+the mixed sector is the size chain; `m^(x)n` is site-wise hence
+`S_n`-equivariant, so it restricts to a similarity with the same-sign weight
+chain, whose parity blocks never mix.
+
+**And this rescues T19's dead end.** T19 probed the `m`-parity of the mixed
+chain's two top *eigenvectors* and found none, and I recorded the parity guess
+as unconfirmed. That probe was **in the wrong coordinate**: `m^(x)n` is not a
+permutation of labels, so a parity clean in the same-sign weight coordinate has
+no reason to be clean in the mixed size coordinate. A negative probe in the
+wrong coordinate was filed as a negative result about the mechanism. **Both of
+my errors on this remark are the same error** — treating a check's silence as
+information without asking what the check could see.
+
+Nothing in §`sec:readoutclock` depends on the doublet's labelling; the T20
+headline is unaffected. Code: `_agents/theorist/t20/parity.py`.
+
+### T20 addendum 2 — the doublet's closing RATE, measured at three q
+
+Ran it rather than asking Iggy to rebuild machinery I already had. Same-sign
+weight chain built in **exact rational arithmetic** (Fractions; every row sum
+asserted `== 1` exactly, not to a tolerance), eigensolve at 80 digits,
+`n = 16..48`, `q = 2,3,5`. Code `_agents/theorist/t20/splitting.py`,
+`splitrate.py`.
+
+    q=2  split  1.48e-2  3.41e-4  3.96e-6  3.43e-8  2.51e-10   (n=16,24,32,40,48)
+    q=3         6.91e-4  8.10e-7  4.72e-10 1.96e-13 6.60e-17
+    q=5         8.28e-6  3.19e-10 5.10e-15 5.18e-20 3.98e-25
+
+**The rate is `q^-n`.** The `1/n` extrapolant of the local exponent converges to
+`ln q` from above — `1.0230 / 1.0137 / 1.0119` times `ln q` at q=2/3/5, with the
+extrapolant sequence itself decreasing. Confirms upstream's `q^-N`, which was a
+q=2 statement, and extends it to q=3,5 **where `ln q` is well separated from
+`ln((q+1)/(q-1))` and `ln(q^2-1)` — and those two collide with each other at
+q=2**, which is exactly the collision my brief warned about.
+
+**Why the extrapolation is not optional, and this is the part worth keeping.**
+The raw `-ln(split)/n` at n=48 is `0.461 / 0.776 / 1.171` against
+`ln q = 0.693 / 1.099 / 1.609` — **27-33% low**. The *local* exponent is still
+11-13% low. Either, quoted directly, is a clean-looking wrong constant, and at
+q=2 the raw 0.461 is not far from `ln(q^2-1)/2 = 0.549` or `ln(1/lam_inf)/2 =
+0.458`, both of which are numbers that appear elsewhere in this problem.
+**A slowly converging exponent invites a wrong closed form more than a noisy
+one does**, because it looks precise.
+
+The prefactor is a growing power with exponent drifting `5.99 -> 4.16` (q=2)
+across the range — **not identified, not quoted**. The rate is measured, not
+derived; the open item is unchanged in kind and now has a target.
+
+Iggy's lead (the two blocks' stationary normalisers differ by `q^n +- 1`, a
+relative `O(q^-n)`) is the **right order** and he was right that it is not a
+proof — close stationary measures do not force close spectra. But it now agrees
+with a measured exponent at three q rather than one, which makes it worth
+pushing on.

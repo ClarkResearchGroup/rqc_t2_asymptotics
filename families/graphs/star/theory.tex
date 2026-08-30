@@ -7,54 +7,278 @@
 \newtheorem{remark}[proposition]{Remark}
 
 \title{Star graph: Empirical Formulas and Assumptions}
-\date{}
+\date{2026-08-30}
 
 \begin{document}
 \maketitle
 
 %% ===================================================================
-%% Family-specific theory. Standalone, but written so it can be
-%% \input into a master document later.
-%%
-%% SCOPE RULE: only what is true of THIS family. Anything that
-%% generalises belongs in ../../theory/, not duplicated here. When a
-%% result here turns out to hold for other families, move it up and
-%% leave a one-line pointer -- do not leave a copy behind.
-%%
-%% Notation is fixed in theory/convergence_notions.tex Section 1.
-%% Cite it rather than redefining symbols.
+%% Family-specific theory.  SCOPE RULE: only what is true of THIS
+%% family.  Notation is fixed in theory/convergence_notions.tex Sec. 1.
+%% Status tags: [V] verified / [D] derived / [F] fitted / [I] imported.
 %% ===================================================================
 
 \section{The ensemble}
-% TODO: Define this family precisely -- interaction graph, gate placement
-% per layer, gate distribution, and the system-size parameter. Precise
-% enough that two people implementing from this text agree.
+
+Sites $0,\dots,n-1$ with site $0$ the \emph{hub} and sites $1,\dots,n-1$ the
+\emph{leaves}.  The interaction graph is the star $K_{1,n-1}$: the $n-1$ spokes
+$(0,i)$, and no leaf--leaf edge.
+
+One layer draws \textbf{one spoke uniformly} from the $n-1$ and applies one Haar
+two-site gate to it; gates are i.i.d.\ across depth, so the depth-$T$ kernel is
+the $T$-th power of the one-layer kernel.  The layer rule is
+\texttt{edge\_averaged} (axis~2 of the grid in \texttt{families/README.md}).
+
+\textbf{One layer is one gate.}  So the paper's circuit-size variable $s$ and
+the layer count $T$ coincide and there is no gates-per-layer factor to reconcile
+(\texttt{PATTERN.md} \S0.7).  The plausible alternative --- one \emph{sweep} of
+all $n-1$ spokes per layer --- is a different ensemble with $n-1$ gates per
+layer, and is used as a deliberate corruption in \texttt{phase0.py}, where it is
+caught at $5.3\times10^{-1}$ to $7.5\times10^{-1}$ on the full kernel.
+
+\textbf{The grid has no \texttt{alternating\_disjoint} cell on this
+connectivity}, and that is a fact about the star rather than an omission: a star
+has matching number~$1$, so an alternating-disjoint layer on it is a single
+deterministic gate.
 
 \section{Symmetries and structure}
-% TODO: What this family has that the general case does not, and what
-% each buys computationally -- this is what lets the code reach larger
-% system sizes, so state the symmetry and its consequence together.
-% Project-wide standing fact (brief section 4): the moment operator is
-% time-reversal symmetric. Note here how that specialises.
+
+\subsection{The automorphism group is $S_1\times S_{n-1}$}
+
+The hub is fixed and the leaves are freely interchangeable.  This is the only
+family in the grid with a non-trivial automorphism group that is not $S_n$
+(\texttt{complete} has $S_n$; \texttt{path} a reflection; \texttt{cycle} a
+dihedral group with trivial generic point stabiliser).  Measured: the layer
+commutes with the full leaf symmetry to $3.3\times10^{-16}$, and rows are
+constant on $\mathrm{Stab}(b)$-orbits to $9.7\times10^{-17}$ after 5 layers
+(speed audit, $n=6$, $q=2$, both sectors).
+
+\subsection{Two consequences, and they are different objects}
+
+\textbf{(i) Strong lumpability to $(\text{hub bit},\ \text{leaf weight})$}, a
+$2n$-state chain, which is exactly the \emph{trivial} $S_{n-1}$ isotypic block
+of the $2^n$ kernel.  \textbf{[V]} residual $\le 3.3\times10^{-16}$ against the
+dense route, $n=4..12$, both sectors.  Reversibility w.r.t.\ the class masses
+$C(n-1,w)s^{c+w}$, $s=(q-1)/(q+1)$, holds to $1.4\times10^{-16}$ relative.
+Lumpability alone is not enough for a relative readout; $\pi$ constant on
+classes is also needed, and it is, since $\pi(a)\propto s^{|a|}$ and $|a|=c+w$.
+
+\textbf{(ii) The general $\mathrm{Stab}(b)$ orbit chain.}  For $b$ with hub bit
+$c_b$ and leaf weight $h$, $\mathrm{Stab}(b)=S_h\times S_{n-1-h}$ and its orbits
+are indexed by $(c,u,v)$: hub bit, ones among $b$'s $h$ marked leaves, ones among
+the other $n-1-h$.  That is $2(h+1)(n-h)=O(n^2)$ states, with $2n$ distinct rows
+up to automorphism, hence $O(n^3)$ state-updates per depth for the whole family.
+\textbf{[V]} against the dense $2^n$ route on TVD, class masses and the Haar
+reference at $n=6,8$, both sectors, all $2n$ rows, depths $1..6$: worst
+$5.6\times10^{-16}$.
+
+$b$'s own orbit $(c_b,h,0)$ is a \textbf{singleton}, so every diagonal readout
+is multiplicity-free on the reduced route.
+
+\subsection{The truncation rank is a property of the label's stabiliser}
+
+This is the structural fact that distinguishes this family from an $S_n$-exchangeable one.
+Same-sign, even-parity block, $q=2$, $n=12$:
+\[
+\begin{array}{lll}
+\text{full }2^n\text{ block:} & \lambda_1 = 0.93613400\ (\times1), &
+  \lambda_2 = 0.92881032\ (\times 10)\\
+\text{lumped }2n\text{ chain:} & \lambda_1 = 0.93613400\ (\times1), &
+  \lambda_2 = 0.89065723\ (\times 1)
+\end{array}
+\]
+$\lambda_1$ is the same eigenvalue; $\lambda_2$ is not.  The full block's second
+level has multiplicity exactly $n-2$ for $n=4..13$ --- the dimension of the
+standard representation of $S_{n-1}$ --- and \textbf{a leaf-symmetric label has
+exactly zero amplitude on it}.  So $g_{\mathrm{out}}(1)$ read off the full block
+is a gap to modes that the labels of interest cannot see.
+\texttt{PATTERN.md} \S2.4 asks for a rank ``per family and per sector'' and has
+no slot for a rank that depends on the label.
 
 \section{Empirical asymptotic formulas}
-% TODO: The claims. For each: the functional form, which convergence
-% notion it is stated in, the fitted regime (system sizes and depths it
-% was fitted on), and how well it fits.
-%
-% State the regime explicitly and always. An asymptotic form quoted
-% without the range it was fitted over is the single easiest thing in
-% this project to misuse later.
-%
-% Mark each claim's status: CONJECTURED / FITTED / DERIVED / VERIFIED.
+
+Same-sign sector, edge-averaged layer, one gate per layer.  The two boxed forms
+are measured at $q=2,3,4$ (and the gap also at $q=5$); the leader label and
+everything in \S2 are measured at $q=2$ only, and are marked where they are
+used.
+
+\subsection{The spectral gap}
+\begin{equation}
+  \boxed{\;1-\lambda_1 \;=\; \frac{1-q^{-2}}{n} \;+\; O(n^{-2})\;}
+\end{equation}
+\textbf{[F]}, trivial isotypic block, $q=2,3,4,5$, $n=16..1024$.  Richardson
+extrapolation of $n(1-\lambda_1)$ in $1/n$ from $n=256,1024$ gives
+$0.750003$, $0.888888$, $0.937496$, $0.960000$ against
+$(q^2-1)/q^2 = 3/4,\,8/9,\,15/16,\,24/25$ --- five significant figures at four
+values of $q$, with nothing fitted.  The $O(n^{-2})$ term reads as a shift,
+$(1-q^{-2})/(n-d)$ with $d = 0.58,\,0.86,\,0.93,\,0.96$; no form fitted for $d$.
+Upstream records ``no closed form for $\lambda_1$'' for this family.
+
+\subsection{The top of the spectrum is an equally spaced ladder}
+Within the trivial isotypic block, $1-\lambda_2 = 2(1-\lambda_1)$ to four digits
+at $n=1024$, at every $q$ tested --- $(\lambda_1-\lambda_2)/(1-\lambda_1)$ is
+$0.9992,\,0.9997,\,0.9999,\,0.9999$ at $q=2,3,4,5$.  So
+\begin{equation}
+  g_{\mathrm{out}}(1) = 1-\frac{\lambda_2}{\lambda_1} \sim \frac{3}{4n}
+  \quad\text{(decays)},
+  \qquad
+  \frac{\lambda_1-\lambda_2}{1-\lambda_1} \to 1 \quad\text{(does not)}.
+\end{equation}
+\textbf{[F]}, $n=32..1024$.  \emph{Rank 1 is legal here}: the second mode decays
+twice as fast per relaxation time.  See Remark~\ref{rem:gout}.
+
+\subsection{The dominant label}
+The leader is $(c_b,h)=(0,n-1)$: hub $0$, every leaf $1$, so $|b|=n-1$.
+\textbf{[V]} as a \emph{curve} claim (\texttt{PATTERN.md} \S2.2), tie count $1$,
+$\varepsilon\in[10^{-3},10^{-1}]$: full max over all $h$ for $n=12..60$; over a
+documented subset $h\in\{0,1,2,n/2,n-3,n-2,n-1\}$ for $n=68..448$.
+\textbf{Exception:} for $n=6..11$ the leader alternates between $(1,n-1)$ and
+$(0,n-1)$ --- the heaviest \emph{even-parity} label, which is upstream's rule.
+The parity alternation stops at $n=12$.  No amplitude claim is recorded.
+
+\subsection{Depth to reach, and the anticoncentration/2-design gap}
+\begin{equation}
+  T(\varepsilon)\;\sim\;\frac{4n}{3}\Bigl[\ln A(n)+\ln\frac1\varepsilon\Bigr],
+  \qquad A(n)\sim c\,n,
+\end{equation}
+so depth-to-reach grows like $n\ln n$, not like $\ln n$.  The two readouts
+differ only in their amplitude, so their depth curves are parallel and separated
+by a gap independent of $\varepsilon$:
+\begin{equation}
+  \boxed{\;T_{\text{2-design}}-T_{\text{anticonc}}\;\longrightarrow\;
+  2n\,\ln\frac{q+1}{q-1}\;=\;2n\ln\frac1s\;}
+\end{equation}
+\textbf{[F]}, $\varepsilon\in[10^{-3},10^{-1}]$, same-sign; $q=2$ over
+$n=68..448$ and $q=3,4$ over $n=64..256$.  Richardson extrapolation of
+$\mathrm{gap}/n$ in $1/n$ from $n=128,256$ gives $2.19776$, $1.38642$,
+$1.02170$ against $2\ln 3 = 2.197225$, $2\ln 2=1.386294$, $2\ln(5/3)=1.021651$
+--- relative errors $2.4\times10^{-4}$, $9.4\times10^{-5}$,
+$4.8\times10^{-5}$.  \emph{At $q=3,4$ the leader label $(0,n-1)$ was assumed,
+not measured; it is measured only at $q=2$.}
+
+The amplitude ratio is the derived quantity, being the gap times
+$\ln(1/\lambda_1)$:
+\begin{equation}
+  \frac{A_{\text{2-design}}}{A_{\text{anticoncentration}}}
+  \;=\;\Bigl(\frac{q+1}{q-1}\Bigr)^{2(1-q^{-2})}
+  \;=\;3^{3/2}=5.196\ (q{=}2),\quad 2^{16/9}=3.427\ (q{=}3),\quad
+  (5/3)^{15/8}=2.606\ (q{=}4),
+\end{equation}
+measured $3.4297$ and $2.6062$ at $q=3,4$.  \textbf{Quote the depth gap, not
+the amplitude ratio}: the gap has the simpler form and is the deliverable's
+currency, and at $q=2$ alone the ratio's base $3$ is $(q+1)/(q-1)$ and $q^2-1$
+at once --- an ambiguity that only a second $q$ resolves ($(q^2-1)^{3/2}$ would
+be $22.6$ at $q=3$ against a measured $3.43$).
+
+\textbf{This settles a question upstream left open}: its \texttt{star\_comparison}
+claims the gap widens with $n$ on the evidence of $n\le22$.  It does, linearly,
+monotonically, over a window $20\times$ larger.  In \emph{relaxation times} the
+gap is the constant $(3/2)\ln 3$, so ``widens'' is a statement about layers ---
+which is the deliverable's currency --- and not about mixing times.
+
+\subsection{The convergence diagnostic}
+The three $\varepsilon$ curves are parallel with the spacing the eigenvalue
+predicts, $\Delta T$ per decade $= \ln 10/\ln(1/\lambda_1)$, to $0.19\%$ flat in
+$n$ over $n=16..448$, with nothing fitted and with $\lambda_1$ taken from an
+independent eigensolve.  \textbf{[V]}.
 
 \section{Assumptions used}
-% TODO: The audit trail for this family. Every assumption these formulas
-% rest on, where it enters, and what breaks without it. Assumptions
-% inherited from the shared theory get cited, not restated.
+
+\begin{itemize}
+\item \textbf{A7} (which $\pi$, and the two closed classes).  Asserted, not
+  assumed: $\mathrm{rank}\,K_{\mathrm{Haar}}=2$ with
+  $K K_{\mathrm{Haar}}=K_{\mathrm{Haar}}K=K_{\mathrm{Haar}}^2=K_{\mathrm{Haar}}$
+  to $1.7\times10^{-16}$ at $n=4$, both sectors.  Within each restricted class
+  $\lambda_0=1$ has multiplicity $1$, $n=4..18$.  The same-sign restriction is
+  the Hamming-weight parity block (leak $\le10^{-12}$); the mixed one is the
+  complement of the absorbing all-ones label.
+\item \textbf{A6} (reversibility) enters the symmetrised eigensolve and the
+  ratio deviation gauge.  Asserted per class on a \emph{relative} detailed-balance
+  residual $\le10^{-12}$.  The absolute form is not a tolerance here: the mixed
+  support measure is $\sim(q^2-1)^{n-|a|}$ and an unnormalised residual grows
+  like $3^n$.
+\item \textbf{A1${}''$} is \emph{not} used.  The orbit route carries the whole
+  row, so the max over label pairs is computed directly and the diagonal
+  collapse is never invoked.  Separately, the collapse is measured to be exact
+  on this family ($\varepsilon_r/\text{diagonal}=1.0$ to the last bit,
+  $n=6..60$) --- recorded as a measurement, not taken as a licence.
+\item \textbf{A2, A3, A5}: one gate set per layer drawn i.i.d.\ across depth, so
+  the depth-$T$ kernel is a power and the spectral sum is a sum of
+  $\lambda_i^T$.
+\end{itemize}
+
+\section{Structural facts}
+
+\begin{remark}[The mixed spectrum is the union of the two same-sign parity blocks]
+Exactly, $n=4..18$: at $n=9$, mixed $\lambda_1=0.91805083$ is the even block's
+$\lambda_1$ and mixed $\lambda_2=0.90899302$ is the odd block's.  This is
+\texttt{PATTERN.md} \S2.4 mechanism (ii) --- \texttt{perfect\_matching}'s story
+--- \textbf{arriving in a second family}, which the document says had been
+checked nowhere else.  \textbf{[V]}
+\end{remark}
+
+\begin{remark}[But the split is geometric, not $1/n^2$]
+The even-minus-odd $\lambda_1$ difference is $1.478\times10^{-1}$ at $n=4$,
+$1.558\times10^{-2}$ at $n=8$, $8.125\times10^{-6}$ at $n=20$ and
+$4.4\times10^{-14}$ at $n=48$ --- geometric with ratio $\approx0.53$ per unit
+$n$, i.e.\ $\sim2^{-n}$.  \textbf{Upstream's ``gap closing like $1/n^2$'', from
+$n=6..11$, does not survive extension to $n=20$.}  Consequence for the leader
+rule it supports: the even block does win at every $n$ measured, so the sign is
+right, but by $n=48$ the margin is $10^{-14}$ --- a tie at float64, and a tie
+count belongs beside the argmax.  \textbf{[V]} $n=4..48$.
+\end{remark}
+
+\begin{remark}[$g_{\mathrm{out}}(1)$ is not the number that decides rank one]
+\label{rem:gout}
+The star's $g_{\mathrm{out}}(1)$ decays with $n$ exactly as the path's and the
+cycle's do, \emph{and a star is not one-dimensional} --- so ``1D level spacing''
+cannot be the mechanism and a decaying $g_{\mathrm{out}}(1)$ is not diagnostic of
+low-dimensional connectivity.  The reason is trivial once seen:
+$g_{\mathrm{out}}$ is a per-layer ratio and the gap is $\Theta(1/n)$, so any
+family with a closing gap has a decaying $g_{\mathrm{out}}$.  The quantity that
+separates the cases is the one \texttt{PATTERN.md} \S0.3 already names,
+$(\lambda_1-\lambda_2)/(1-\lambda_1)$ --- the separation per relaxation time,
+which is the deliverable's own currency:
+\[
+\begin{array}{lcc}
+ & \text{path} & \text{star (trivial isotypic)}\\
+g_{\mathrm{out}}(1) & \text{decays},\ \sim n^{-3} & \text{decays},\ \sim 3/(4n)\\
+(\lambda_1-\lambda_2)/(1-\lambda_1) & \sim29.6/n^2\to0 & \to 1\\
+\text{rank 1} & \text{illegal} & \text{legal}
+\end{array}
+\]
+\end{remark}
+
+\begin{remark}[Which resource binds]
+Time does not: $n=448$ completes in $24\,\mathrm{s}$.  Memory does not: the
+largest object is $O(n^2)$ doubles.  \textbf{Float64 dynamic range does}, at
+$n\approx512$, where the smallest positive reference mass reaches
+$1.1\times10^{-308}$ ($\pi_{(c_b,h,0)}\sim2\cdot3^{-h}/(4/3)^n$, so the ratio
+gauge starts at $1/\pi\sim10^{0.6n}$).  \textbf{Not $n\approx20$}, which is what
+this repo had recorded for the star; that figure and
+\texttt{FIGURE\_MAX\_N} $=22$ are both stopping points read as reaches.
+\textbf{[V]}
+\end{remark}
 
 \section{Open questions}
-% TODO: Keep current. Delete items as they resolve rather than marking
-% them resolved -- the history is in git and working_notes.md.
+
+\begin{enumerate}
+\item \textbf{Resolved 2026-08-30:} the gap constant is $1-q^{-2}$ and the depth
+  gap is $2n\ln\frac{q+1}{q-1}$, measured at $q=2,3,4,5$.  What remains open is
+  the $O(n^{-2})$ shift $d(q) = 0.58,\,0.86,\,0.93,\,0.96$, which rises to $1$
+  and has no fitted form.
+\item Where does $3/(4n)$ come from?  The lumped chain is $2n$ states and
+  reversible; a closed form for its subdominant eigenvalue looks reachable and
+  would retire the eigensolver on this family as it was retired on the path.
+\item The \emph{amplitude} claim (as opposed to the curve claim) for the leader
+  label has not been recorded: $\arg\max_a c_1(a)$ needs the dominant
+  eigenvector of the orbit chain, which is cheap.  \texttt{PATTERN.md} \S0.5
+  wants the composed formula to rest on the amplitude claim.
+\item The standard-representation block --- reachable as the $h=1$ orbit chain
+  minus the trivial block --- has not been characterised.  It is what sets the
+  rank for labels that are \emph{not} leaf-symmetric.
+\item The mixed sector's depth curves have not been run at large $n$; only its
+  spectrum has.
+\end{enumerate}
 
 \end{document}

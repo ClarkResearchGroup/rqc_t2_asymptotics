@@ -564,3 +564,153 @@ appeared" evidence §1.2 wants, in a form this family can produce.
 **Nothing here is measured off `q = 2`.** Every constant above contains a `3`
 that is `(q+1)/(q-1)` or `q^2-1` in disguise, and none of those identifications
 has been tested.
+
+## 2026-08-30 — Iggy Implementer (star), the q dependence: both constants close
+
+The `3`s in the two fitted forms were `(q+1)/(q-1)` or `q^2-1` in disguise and
+nobody had looked. One lumped-chain run per `q` settles the first; three
+restricted depth-curve runs settle the second. `assert_lumped` re-run and passing
+at `q = 3, 4, 5` (`n = 7`, residuals `<= 2.2e-16`).
+
+### The gap: `1 - lambda_1 = (1 - q^-2)/n + O(n^-2)`
+
+`n(1 - lambda_1)`, trivial isotypic, even parity block:
+
+| q | n=16 | n=64 | n=256 | n=1024 | Richardson (1/n) from 256,1024 | `(q^2-1)/q^2` |
+|---|---|---|---|---|---|---|
+| 2 | 0.771564 | 0.756640 | 0.751698 | 0.750427 | **0.750003** | 0.750000 |
+| 3 | 0.937778 | 0.900933 | 0.891884 | 0.889637 | **0.888888** | 0.888889 |
+| 4 | 0.994486 | 0.951273 | 0.940913 | 0.938351 | **0.937496** | 0.937500 |
+| 5 | 1.020561 | 0.974544 | 0.963600 | 0.960898 | **0.960000** | 0.960000 |
+
+Five significant figures at four values of `q`, nothing fitted. **[F], and only
+just short of [D]** — the form is exact to the precision of the extrapolation.
+
+```
+1 - lambda_1  =  (1 - q^-2)/n  +  O(n^-2)          [F]  q = 2,3,4,5;  n = 16..1024
+```
+
+The `O(n^-2)` term reads as a shift, `1 - lambda_1 ~ (1-q^-2)/(n - d)` with
+`d = 0.58, 0.86, 0.93, 0.96` at `q = 2,3,4,5` — rising to 1, no form fitted.
+
+The **ladder** is universal in `q`: `(lambda_1 - lambda_2)/(1 - lambda_1)` is
+`0.9992, 0.9997, 0.9999, 0.9999` at `n = 1024`, `q = 2,3,4,5`. So rank 1 is legal
+at every `q` tested, for leaf-symmetric labels.
+
+### The gap between the two notions: `2n ln((q+1)/(q-1))`
+
+Restricted to `h in {0, n-1}` — **the leader claim `(0, n-1)` is assumed at
+`q = 3, 4`, measured only at `q = 2`.** Recorded as an assumption, not a
+measurement.
+
+| q | gap/n at n=128 | at n=256 | Richardson | `2 ln((q+1)/(q-1))` | rel err |
+|---|---|---|---|---|---|
+| 2 | 2.14474 | 2.17125 | **2.19776** | 2.197225 | `2.4e-4` |
+| 3 | 1.36158 | 1.37400 | **1.38642** | 1.386294 | `9.4e-5` |
+| 4 | 1.00534 | 1.01352 | **1.02170** | 1.021651 | `4.8e-5` |
+
+```
+T_2design(eps) - T_anticoncentration(eps)  ->  2 n ln( (q+1)/(q-1) )
+                                            =  2 n ln(1/s),   s = (q-1)/(q+1)
+```
+**[F]**, `eps = 1e-2`, `q = 2,3,4`, `n = 68..448` (`q=2`) / `64..256` (`q=3,4`),
+same-sign. Independent of `eps` by construction — the two curves are parallel.
+
+**This resolves the ambiguity I flagged earlier.** At `q = 2` the amplitude
+ratio `3^{3/2}` had `3 = (q+1)/(q-1)` and `3 = q^2-1` indistinguishable. It is
+the **first**: `(q^2-1)^{3/2}` would be `22.6` at `q = 3` against a measured
+`3.43`. The amplitude ratio is then the *derived* quantity,
+
+```
+A_2design / A_anticoncentration  =  ((q+1)/(q-1))^{2(1 - q^-2)}
+```
+`= 3^{3/2} = 5.196` at `q=2`, `2^{16/9} = 3.427` at `q=3` (measured `3.4297`),
+`(5/3)^{15/8} = 2.606` at `q=4` (measured `2.6062`).
+
+**Say the depth gap, not the amplitude ratio.** The depth gap has the simpler
+form and is the deliverable's currency; the amplitude ratio is its product with
+`ln(1/lambda_1)` and inherits the `(1-q^-2)`. Quoting the amplitude ratio as
+primary is what made `3^{3/2}` look like a coincidence at `q = 2`.
+
+## 2026-08-30 — Iggy Implementer (star), a test I turned red and did not fix
+
+Activating `('star','edge_averaged')` in `shared.registry.ACTIVE` — my own cell,
+and the last of the seven declared ones to come online — turns
+`tests/test_registry.py::test_declared_but_unimplemented_raises_its_own_error`
+red. Nothing is broken: the test derives its fixture as "every inactive cell"
+and asserts the list is non-empty, precisely so that the empty case is **loud
+rather than silently vacuous**. Its own message says the two options:
+
+> *"Delete it deliberately, or keep a cell inactive on purpose — do not leave
+> it green on an empty list."*
+
+**Neither is mine to take.** `tests/` is shared, deleting a shared test is not a
+family decision, and keeping my own family inactive to keep a test green would
+misrepresent the family. So this is the three-way block of `PATTERN.md` §0.8
+rule 3, in the form where the right response is to report and stop. Reported to
+`main`.
+
+`200 passed, 4 skipped, 1 failed` — the failure is this and only this. Full
+suite run at `2026-08-30` after the registry change.
+
+Worth noting *why* this is a good failure: the test was written after an earlier
+version of itself went red when `perfect_matching` was activated, and the author
+deliberately chose to make the terminal case fail loudly rather than pass on an
+empty list. It did exactly what it was built to do, on the first occasion it
+could. That is the fourth guard on this family to be seen firing rather than
+merely passing.
+
+## 2026-08-30 — Iggy Implementer (star), provenance cleanup
+
+`results/phase1.json` was committed in `c7906aa` carrying the **buggy
+relative-support-mask** numbers for `n = 6..22` (correct there, since the mask
+only bites above `n ~ 25`, but produced by code that is wrong above it and
+therefore of a provenance nobody could distinguish later). It has been
+regenerated with the fixed code and now holds `n = 6..60` with the **full** max
+over all `2n` rows. `phase1_full.json`, an interim duplicate under the fixed
+code, is deleted rather than left as a second copy with a different name.
+
+`PATTERN.md` §0.8 rule 2 is the reason this is written down rather than just
+done: the numbers in the file did not change for `n <= 22`, so nothing
+downstream could have detected the difference — the thing that changed is the
+label on them.
+
+Layout now:
+
+| file | `n` | max over rows |
+|---|---|---|
+| `results/phase1.json` | 6..60 | **all** `2n` rows |
+| `results/phase1_large.json` | 68..224 | documented `h` subset, `h_set` in every row |
+| `results/phase1_xl.json` | 256..448 | documented `h` subset |
+| `reference/reference.json` | 6..12 | pinned values, all rows |
+
+### `PATTERN.md` defects found on this family, collected
+
+1. **Phase 0b's named corruption is inert here**, as it was on the path — and
+   the path's substitution (`alternating_disjoint` on the same connectivity) is
+   *unavailable* on a star, which has matching number 1 and no such grid cell.
+   The general shape the document wants is "a different layer rule on the same
+   connectivity, **or, where no such cell exists, the same edge set under a
+   different gates-per-layer convention**".
+2. **`g_out(1)` is the wrong primary number for the rank decision.** It decays
+   for any family with a closing gap, so it cannot separate the star (rank 1
+   legal) from the path (no legal rank). The document already names the right
+   quantity, `(lambda_1-lambda_2)/(1-lambda_1)`, but only inside the path
+   paragraph, while the three-case table, §2.4's "Done when" and §A G3's "the
+   single number that decides rank one" are all on `g_out(1)`.
+3. **§2.4 asks for a rank per family and per sector.** On a family whose
+   automorphism group is not `S_n`, the rank is a property of the **label's
+   stabiliser** as well: the star's full-block `lambda_2` is an `(n-2)`-fold
+   standard-rep multiplet that leaf-symmetric labels cannot see.
+4. **§1.2's "Done when: the three `eps` slopes agree" cannot be satisfied** on a
+   family whose gap is `Theta(1/n)`, in either `dT/dn` or `dT/d ln n`, and both
+   of its named diagnoses are wrong there. The generalisation that works is the
+   same test: the curves must be parallel with spacing
+   `ln 10 / ln(1/lambda_1)` per decade — reducing to §1.2's version exactly when
+   `lambda_1` is `n`-independent.
+
+Two further things the document is right about and this family confirms with
+numbers rather than words: §0.6 item 1 (a transposed applier is `0.0` on a star
+diagonal readout at `n = 6, 8` and `1.5e-1`–`3.5e-1` on the full kernel) and
+§0.6 item 5 (the mixed all-ones row is `TVD = 0.0` exactly with `delta_b` and
+`0.9999847` with the support measure at `n = 8`).

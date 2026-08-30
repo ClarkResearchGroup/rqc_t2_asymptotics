@@ -1,13 +1,13 @@
 {
  "budget": {
-  "actual_seconds": 7.696,
-  "predicted_seconds": 200.0,
-  "ratio": 0.038,
-  "verdict": "COST MODEL MISS",
+  "actual_seconds": 15.238,
+  "predicted_seconds": 25.0,
+  "ratio": 0.61,
+  "verdict": "ok",
   "what": "graphs/cycle spectrum closed form"
  },
  "code_version": 1,
- "cost_seconds": 7.696,
+ "cost_seconds": 15.238,
  "family": "graphs/cycle",
  "g_out": [
   {

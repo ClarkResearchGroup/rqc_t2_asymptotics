@@ -91,3 +91,59 @@ n=2593 it reaches *less* far. The case is that it is the only convention of the
 four that **tells you**, and that a guard which raises beats one that returns
 1.0. The docstring now carries both wall kinds in one table so the comparison
 cannot be made wrong again by reading one column.
+
+---
+
+# Review C18 — 2026-08-30, Adam Auditor
+
+### [correctness] F38 — the two-wall mechanism sentence contradicts this file's own two numbers; the argmax class is not the smallest — OPEN
+
+**Where:** `families/graphs/complete/chains.py:76-78` (module docstring): *"On
+this family the argmax sits at the home class `(k,l) = (0,0)`, whose reference
+mass is `~10^(-0.125 n)` — **the smallest in the row** — so here the two walls
+are far apart."* Inherited verbatim into `PATTERN.md` §0.6 item 2.
+
+**Finding.** The parenthetical is false, and it is false in the direction that
+inverts the explanation. If the home class were the smallest in the row it would
+be the **first** class the relative mask deletes, and the answer wall would equal
+the support-set wall — not sit 4.4x later. The file's own pair of numbers
+(`24` and `105`) already says it cannot be the smallest.
+
+Measured from `chains.log_reference_masses(n, h=0, q=2, 'same')`:
+
+| n | `log10 Pi(home)/Pi_max` | smallest supported class | its `log10 Pi/Pi_max` |
+|---|---|---|---|
+| 24 | **-2.266** | `k = 24` | **-13.717** |
+| 25 | -2.385 | `k = 24` | -12.438 |
+| 105 | **-12.072** | `k = 104` | **-59.671** |
+| 106 | -12.194 | `k = 106` | -62.769 |
+
+Both published walls are **confirmed** by this: the lightest class crosses
+`1e-12` at `n ~ 24` (support-set wall) and the home class crosses it at
+`n ~ 105` (answer wall). The `10^(-0.125 n)` figure for the home class is also
+confirmed (`-0.094 n` at `n=24`, `-0.115 n` at `n=105`). Only the words "the
+smallest in the row" are wrong, and they are the words that carry the mechanism.
+
+**Why it matters outside this file.** `PATTERN.md` §0.6 item 2 generalises the
+`24 -> 105` gap into *"the answer wall is later than the support set's — here by
+a factor of four to five"*, and a reader who takes the stated mechanism with it
+concludes the gap is generic. It is not: on the **per-label** reference the
+argmax **is** the extreme-`pi` label (its own home label), and the two walls
+coincide — measured, `q=3` mixed, answer wall `= support wall = 15`; see F36 in
+`families/perfect_matching/auditor_suggestions.md`. The gap here is a property of
+the **class** reference, where `Pi[C] = m(C) pi(C)` mixes a multiplicity into the
+mass and moves the argmax's class off the bottom of the spectrum. That is the
+correct mechanism and it explains both families at once.
+
+**Suggested fix.** Replace "the smallest in the row" with the measured
+statement — *"whose reference mass is `~10^(-0.125 n)`, well above the row's
+lightest class at `~10^(-0.57 n)`; the walls are far apart on this family
+**because** the argmax's class is not the lightest one, which is a property of
+the class-mass coordinates and does not transfer to a per-label reference"* —
+and add the table above, or two rows of it. `PATTERN.md` §0.6 item 2 needs the
+same correction; F36 carries the wording for it.
+
+**Verified range.** `q = 2`, same-sign, `h = 0`, `n in {24, 25, 105, 106}`, via
+this family's own `log_reference_masses`. I did not re-bisect either wall and I
+did not check the mixed sector or `h > 0`; the published walls are taken as
+given and are *corroborated* by, not derived from, the table above.

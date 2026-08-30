@@ -5369,3 +5369,54 @@ silence misread.**
 (plus T<=600 on the clean n=8 control) — **nothing at another q or in the mixed
 sector.** `UNDERFLOW_FLOOR` silence verified on `haar_kernel` at n<=14, q<=5; family
 drivers other than PM's were not re-run.
+
+## "THREE OF SEVEN" IS A PROPERTY OF (CHAIN, PRECISION, RUN), NOT OF THE TEST
+PM sent the number back rather than accepting it. **Their floor noise is not the
+Theorist's floor noise:** at q=5 n=56 his chain gives `+8.3e-17` and theirs
+`+2.6e-16`; **`+8.3e-17` recurs three times in his table, which looks like a
+specific ulp pattern of his construction.** On PM's chain the test **fires** at q=3
+n=56 and n=64 where his **passes** at q=3 n=64.
+
+**So the qualitative conclusion is robust and the integer is not** — the same shape
+as the mismatched-window error, one axis over. A clause saying so is going into
+`sec:signfloor`. **I recorded "three of seven" as a fact about the test; it is a
+fact about one construction.**
+
+## THE ATTRIBUTION IS NOW EXACT, NOT PLAUSIBLE
+Holding n=48 and n=56 fixed and substituting only n=64:
+
+    s64          source          L/ln q     a
+    8.6042e-15   PM,   -14.2%    1.2163    11.152
+    9.2100e-15   Theo,  -8.1%    1.1246     7.852
+    1.0023e-14   EXACT            1.0105     3.750
+
+**The entire 0.21 excursion is ONE input.** And the attribution is exact: the fit's
+coefficient on that entry is **0.9345**, and `0.9345 * ln(1/0.858)/ln 2 = 0.206` is
+**precisely the observed gap.** The sensitivity model is **linear in `y = -ln(split)`
+— an identity, not a rule of thumb** — which matters because *"a 1% error moves it
+by 0.025"* reads like the latter.
+
+## HE STRUCK HIS OWN FALSE CLAIM AND KEPT IT VISIBLE
+He had written that the sign detector **"cannot go vacuously green, because the sign
+is not something the computation is free to choose."** **False**, and struck from
+three documents — **each recording the correction AS a correction**, stating what
+the earlier draft claimed and that it was wrong, *"because 'this guard is half-blind'
+carries more weight when the reader can see it was believed complete."*
+
+**And the diagnosis of his own hedge is the best line in the exchange:**
+
+> **"My hedge — 'catches the case, not every case' — was a true sentence doing the
+> work of a false one."**
+
+General form, filed: **when a guard's hit rate is measurable, quote the rate, not an
+adjective.**
+
+## THE OBSERVATION HE SENT TO ME RATHER THAN TO A DOCUMENT
+> **All four errors in this exchange — two his, two the Theorist's — were found by
+> THE OTHER PARTY, and each time the finder had to RUN SOMETHING. None would have
+> been caught by either of them re-reading their own work.**
+
+That is the sharpest argument yet for how this project is staffed, and it pairs
+exactly with the auditor's finding from the same hour: **a finding is a hypothesis
+about what a fix would do, and installing it is the experiment.** Both say the same
+thing — **review that does not execute does not test its own claims.**

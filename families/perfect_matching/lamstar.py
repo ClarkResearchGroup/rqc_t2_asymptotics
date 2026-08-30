@@ -259,9 +259,15 @@ SPLIT_SIZES = (16, 24, 32, 40, 48, 56, 64)
 #: so a `1%` relative error in one splitting moves `L/ln q` by `0.011` rising to
 #: `0.025`.  At the top window the quantity being measured, `L/ln q - 1`, is
 #: itself only `0.010`.  **A difference-based extrapolation needs headroom above
-#: the floor, not merely to clear it.**  Demonstrated: our `n=64` splitting at
-#: `q=2` reads `8.60e-15`, which CLEARS the `5e-15` resolution floor, and the
-#: `[48,56,64]` fit still comes back at `1.216` against the exact `1.010`.
+#: the floor, not merely to clear it.**  Demonstrated ON TWO INDEPENDENTLY BUILT
+#: CHAINS AT ONCE: at `q=2, n=64` the exact splitting is `1.0023e-14`, our shell
+#: chain reads `8.60e-15` (`-14.2%`) and the Theorist's weight chain `9.21e-15`
+#: (`-8.1%`).  Both are sign-correct, both CLEAR the `5e-15` value floor, and
+#: both are wrong; substituted into the `[48,56,64]` fit with the other two
+#: entries held fixed they give `1.2163`, `1.1246`, `1.0105` against the
+#: full-precision `1.0100`.  The attribution is exact rather than plausible --
+#: the fit's coefficient on that entry is `0.9345`, and
+#: `0.9345*ln(1/0.858)/ln 2 = 0.206` is the observed gap.
 FIT_FLOOR = 1e-12
 
 #: The resolution floor of a SINGLE splitting on this chain in float64,
@@ -271,8 +277,16 @@ FIT_FLOOR = 1e-12
 #: check accuracy, so the floor is the only thing left.  Without this, `q=5`
 #: `n=56` (`+2.6e-16`, a floor value that merely happens to be positive) enters
 #: the usable set and forms a nonsense triple with `n=24, 32`.
-#: **A positive floor value is not detectable by the sign test**; that test
-#: catches the case, not every case.
+#: **THE SIGN TEST IS NEAR A COIN FLIP ON THE FLOOR, AND THIS CONSTANT IS THE
+#: GATE, NOT THAT.**  Floor noise is a few ulps of an eigenvalue of size `~0.1`
+#: and lands positive about as often as negative.  Measured independently by the
+#: Theorist over `q = 2,3,5` and `n = 32..64`: the sign test catches **three of
+#: seven** real failures, and the worst row it PASSES is `q=5, n=64` -- float64
+#: `+8.3e-17` against a truth of `1.4e-35`, wrong by `5.9e18` relative, with the
+#: correct sign.
+#:
+#:     A fired sign test is proof.  A passed sign test is not evidence.
+#:     Detector, never a gate.
 VALUE_FLOOR = 5e-15
 
 

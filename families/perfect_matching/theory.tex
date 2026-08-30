@@ -1631,24 +1631,50 @@ noise and then \emph{negative} values --- at $q=5$, $n=40$ and $48$ the
 difference of two eigenvalues equal to all $16$ digits comes back as
 $-1.4\times10^{-17}$ and $-1.2\times10^{-16}$ against exact values of
 $5.18\times10^{-20}$ and $3.98\times10^{-25}$. \textbf{A sign flip in a quantity
-positive by construction is the tell} --- it needs no reference route, no
-remembered ceiling and no tolerance, and it cannot go vacuously green, because
-the sign is not something the computation is free to choose. (It is not
-complete: at $q=5$, $n=56$ the floor value is $+2.6\times10^{-16}$, positive and
-useless. The sign test catches the case, not every case.)
+positive by construction is a floor detector that costs one assertion} --- it
+compares nothing, so it needs no reference route, no tolerance and no remembered
+ceiling; it asks the arithmetic to contradict itself.
 
-\textbf{But an extrapolation needs three orders more headroom than a value
+\begin{quote}
+\textbf{But a fired sign test is proof and a passed sign test is not evidence.
+Detector, never a gate.}
+\end{quote}
+
+\noindent \textbf{An earlier draft of this paragraph said the test ``cannot go
+vacuously green''. That is false and the correction is the point.} The floor
+noise is a few ulps of an eigenvalue of size ${\sim}0.1$ and lands positive
+about as often as negative, so on the floor the test is close to a coin flip.
+Measured over $q=2,3,5$ and $n=32$--$64$ (the Theorist's independent
+reproduction on his weight chain): it catches \textbf{three of seven} real
+failures, and among the four it passes is $q=5$, $n=64$, where float64 returns
+$+8.3\times10^{-17}$ against a truth of $1.4\times10^{-35}$ --- wrong by
+$5.9\times10^{18}$ relative, with the correct sign. \textbf{Pair it with a
+magnitude floor}: \texttt{lamstar.VALUE\_FLOOR}$\,=5\times10^{-15}$ is that
+pairing here.
+
+\paragraph{And an extrapolation needs three orders more headroom than a value
 does.} The three-parameter fit is a linear functional $L=c\cdot y$ of
 $y_i=-\ln(\text{split}_i)$ whose coefficients \emph{grow} with the window:
 $\max|c|=0.74,\,0.99,\,1.24,\,1.49,\,1.74$ on the five triples, so a $1\%$
 relative error in one splitting moves $L/\ln q$ by $0.011$ rising to $0.025$ ---
 while the quantity being measured, $L/\ln q-1$, is itself only $0.010$ at the top
-window. Demonstrated: our $q=2$, $n=64$ splitting reads $8.60\times10^{-15}$,
-which \emph{clears} the $5\times10^{-15}$ value floor, and the $[48,56,64]$ fit
-still comes back at $1.2163$ against the exact $1.0100$.
-\texttt{lamstar.FIT\_FLOOR}$\,=10^{-12}$ is the separate, stricter gate this
-implies, and with it our route reports fits at $q=2$ only and refuses every
-window at $q=3$ and $q=5$.
+window.
+
+\textbf{Demonstrated, on two independently built chains at once.} At $q=2$,
+$n=64$ the exact splitting is $1.0023\times10^{-14}$; our shell chain reads
+$8.60\times10^{-15}$ ($-14.2\%$) and the Theorist's weight chain reads
+$9.21\times10^{-15}$ ($-8.1\%$). \textbf{Both are sign-correct, both clear the
+$5\times10^{-15}$ value floor, and both are wrong} --- which is a sharper
+statement than either chain could make alone, since one route disagreeing with
+exact arithmetic looks like that route's defect. Substituted into the
+$[48,56,64]$ fit with the $n=48,56$ entries held fixed, those three values give
+$L/\ln q=1.2163$, $1.1246$ and $1.0105$ respectively, against the full-precision
+answer $1.0100$. \textbf{So the whole discrepancy is attributable to one input},
+and the attribution is exact rather than plausible: the fit's coefficient on the
+$n=64$ entry is $0.9345$, and $0.9345\cdot\ln(1/0.858)/\ln 2=0.206$ is precisely
+the $1.2163-1.0105$ observed. \texttt{lamstar.FIT\_FLOOR}$\,=10^{-12}$ is the
+separate, stricter gate this implies, and with it our route reports fits at
+$q=2$ only and refuses every window at $q=3$ and $q=5$.
 
 \begin{quote}
 \emph{A difference-based extrapolation must be fed full precision and needs

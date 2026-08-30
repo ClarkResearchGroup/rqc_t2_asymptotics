@@ -172,7 +172,7 @@
  "parity_split": [
   {
    "code_version": 1,
-   "cost_seconds": 0.293,
+   "cost_seconds": 0.303,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 16,
@@ -214,7 +214,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 0.012,
+   "cost_seconds": 0.014,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 40,
@@ -438,7 +438,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 0.03,
+   "cost_seconds": 0.031,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 64,
@@ -550,7 +550,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 0.018,
+   "cost_seconds": 0.017,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 48,

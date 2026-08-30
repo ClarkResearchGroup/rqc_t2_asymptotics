@@ -1922,3 +1922,66 @@ the honest reach: **we can gate his values at three q and extrapolate at one.**
 Windows our float64 chain does reproduce at full precision: [16,24,32],
 [24,32,40], [32,40,48] to four digits (1.1050, 1.0391, 1.0216) and [40,48,56] to
 1.0138 against his 1.0141.
+
+### 11. "It cannot go vacuously green" was false — the sign test is a coin flip on the floor
+
+§10 and the first draft of `theory.tex` said the sign-flip detector "cannot go
+vacuously green, because the sign is not something the computation is free to
+choose". **That is wrong**, and Theo's independent reproduction on his weight
+chain quantifies how wrong: over q=2,3,5 × n=32..64 the test catches **three of
+seven** real failures.
+
+| | float64 | truth | verdict |
+|---|---|---|---|
+| q=5 n=48 | 0.0 | 4.0e-25 | PASSES |
+| q=3 n=64 | +8.3e-17 | 5.2e-24 | PASSES |
+| q=5 n=56 | +8.3e-17 | 2.5e-30 | PASSES |
+| q=5 n=64 | +8.3e-17 | 1.4e-35 | PASSES (**5.9e18 relative**) |
+
+The floor noise is a few ulps of an eigenvalue of size ~0.1 and lands positive
+about as often as negative. My "not complete — catches the case, not every case"
+was a true sentence doing the work of a false one: it reads as a small caveat
+where the fact is that the test is near a coin flip.
+
+> **A fired sign test is proof. A passed sign test is not evidence. Detector,
+> never a gate.**
+
+Both PM documents now lead with that asymmetry instead of with the detector's
+virtues, and name `VALUE_FLOOR = 5e-15` as the pairing the gap requires. Theo's
+`numerics.tex` §`sec:signfloor` carries the same, with the reason it is worth
+having anyway: it is the rare guard that is **not** an instance of "a check
+comparing two quantities through the same line certifies the line" — nothing is
+compared, the arithmetic is asked to contradict itself.
+
+### 12. The headroom finding, corroborated and then made exact
+
+Theo's weight chain reads the q=2 n=64 splitting as `9.21e-15` where our shell
+chain reads `8.60e-15`, against the exact `1.0023e-14`. **Two independently
+built chains, both sign-correct, both clearing the 5e-15 value floor, both
+wrong** (−8.1% and −14.2%). That is a sharper statement than ours alone: one
+route disagreeing with exact arithmetic looks like that route's defect; two
+routes agreeing a point is *usable* while both being wrong about it is the
+argument.
+
+I then isolated it. Holding the n=48 and n=56 entries fixed at our values and
+substituting only n=64:
+
+| s64 | source | L/ln q | a |
+|---|---|---|---|
+| 8.6042e-15 | ours, float64 (−14.2%) | **1.2163** | 11.152 |
+| 9.2100e-15 | Theo's weight chain, float64 (−8.1%) | **1.1246** | 7.852 |
+| 1.0023e-14 | exact | **1.0105** | 3.750 |
+
+against his full-precision [48,56,64] answer of 1.0100. **So the whole
+discrepancy is one input, and the attribution is exact rather than plausible:**
+the fit's coefficient on the n=64 entry is 0.9345, and
+`0.9345 · ln(1/0.858) / ln 2 = 0.206` is precisely the observed 1.2163 − 1.0105.
+The sensitivity model is linear in `y = -ln(split)` and therefore not an
+estimate — worth saying, because "a 1% error moves it by 0.025" reads like a
+rule of thumb and is not one.
+
+Net on this exchange with Theo: he found two errors of mine (the bracket framing;
+"cannot go vacuously green"), I found two of his (extrapolating on a printed
+4-digit table; quoting three q off three different windows). All four surfaced
+because neither side conceded a point without checking it, and each of the four
+became a rule in a living document rather than a correction in a log.

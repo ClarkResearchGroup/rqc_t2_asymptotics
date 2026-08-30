@@ -617,19 +617,38 @@ n=16..64 at q=2 and is input-sensitive (4-digit input moves `a` by ~0.05,
 **Two floors, three orders apart.** A single splitting is resolvable in float64
 while it exceeds `~5e-15`; past that the stage returns noise and then
 **negative** values (q=5, n=40,48: `-1.4e-17`, `-1.2e-16` against exact
-`5.18e-20`, `3.98e-25`). **A sign flip in a quantity positive by construction is
-the tell** — no reference route, no remembered ceiling, no tolerance, and it
-cannot go vacuously green. It is not complete: q=5, n=56 gives `+2.6e-16`,
-a floor value that happens to be positive.
+`5.18e-20`, `3.98e-25`). A sign flip in a quantity positive by construction is a
+floor detector that costs one assertion — it compares nothing, so it needs no
+reference route, no tolerance and no remembered ceiling.
+
+> **A fired sign test is proof. A passed sign test is not evidence. Detector,
+> never a gate — pair it with a magnitude floor.**
+
+An earlier draft of this entry said the test "cannot go vacuously green".
+**That is false.** Floor noise is a few ulps of an eigenvalue of size ~0.1 and
+lands positive about as often as negative, so on the floor the test is close to
+a coin flip: measured over q=2,3,5 × n=32..64 it catches **three of seven** real
+failures, and among the four it passes is q=5 n=64, where float64 returns
+`+8.3e-17` against a truth of `1.4e-35` — **wrong by 5.9e18 relative, with the
+correct sign.** `lamstar.VALUE_FLOOR = 5e-15` is the pairing that gap needs.
 
 **An extrapolation needs three orders more headroom than a value does.** The fit
 is `L = c·y` with `max|c| = 0.74, 0.99, 1.24, 1.49, 1.74` across the five
 windows, so a 1% error in one splitting moves `L/ln q` by 0.011 → 0.025, while
-the signal `L/ln q − 1` is only 0.010 at the top window. Demonstrated: our q=2
-n=64 splitting reads `8.60e-15`, which *clears* the 5e-15 value floor, and the
-[48,56,64] fit still returns **1.2163** against the exact 1.0100.
-`lamstar.FIT_FLOOR = 1e-12` is the separate, stricter gate; with it our route
-reports fits at q=2 only and refuses every window at q=3 and q=5.
+the signal `L/ln q − 1` is only 0.010 at the top window.
+
+**Demonstrated on two independently built chains at once.** At q=2, n=64 the
+exact splitting is `1.0023e-14`; our shell chain reads `8.60e-15` (−14.2%) and
+the Theorist's weight chain reads `9.21e-15` (−8.1%). **Both sign-correct, both
+clearing the 5e-15 value floor, both wrong** — sharper than either chain alone,
+since one route disagreeing with exact arithmetic looks like that route's
+defect. Substituted into the [48,56,64] fit with n=48,56 held fixed, the three
+values give `L/ln q` = **1.2163 / 1.1246 / 1.0105** against the full-precision
+1.0100. The attribution to one input is exact, not plausible: the fit's
+coefficient on the n=64 entry is 0.9345 and `0.9345·ln(1/0.858)/ln 2 = 0.206`
+is precisely the observed 1.2163 − 1.0105. `lamstar.FIT_FLOOR = 1e-12` is the
+separate, stricter gate; with it our route reports fits at q=2 only and refuses
+every window at q=3 and q=5.
 
 > **A difference-based extrapolation must be fed full precision and needs
 > headroom above the floor, not merely to clear it.** Never extrapolate on a

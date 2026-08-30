@@ -836,18 +836,34 @@ say so explicitly. Every one has produced a wrong number in the source work.
    is what `3.3e-16` was measuring (§C, which also had the two families
    confused).
 
-   **Write it in the normalised form, because the absolute one expires.**
-   Pre-reprojection the sum's deviation *is* `<Pi, u>`, so as an absolute number
-   it decays with the very deviation it is watching: `8.0e-1` at `T = 1`, under
-   `1e-12` from `T = 49` — a fixed tolerance stops seeing a live corruption at
-   depth, silently. Prescribe
+   **Write *both* forms of it. They are not one guard under two normalisations,
+   and each is the only one above tolerance in a regime the other misses.**
 
    ```
-   |<Pi, u>| / max|u|
+   abs = max_T |<Pi, u_T>|                 rel = max_T |<Pi, u_T>| / max|u_T|
    ```
 
-   measured `4.5e-16` clean against `1.8e-1`–`8.6e-1` corrupted, and **flat over
-   `T = 1..80`**.
+   `abs` keeps the full `1/Pi[start]` amplification over the stationarity
+   residual's `Pi.max()`-relative one — it fires at `1.0e-6` on a planted
+   deviation of that size where `rel` reads `7.0e-13` and never fires — but it
+   **expires with the deviation it is watching**: `8.0e-1` at `T = 1`, under
+   `1e-12` from `T = 49`, so a route reading only deep depths watches a live
+   corruption go quiet. `rel` is **flat in depth** — `4.5e-16` clean against
+   `1.8e-1`–`8.6e-1` corrupted over `T = 1..80`, and still firing at `1.2e-11`
+   at `T = 120` where `abs` has decayed to `1.8e-15` — but it gives back part of
+   the amplification and so misses the small planted case. **Assert both**, each
+   as a max over the depths you ran rather than per depth, against **one**
+   tolerance: the drift is not a new property, it is the reference's
+   normalisation and stationarity read in a different norm, so a second constant
+   would be a second opinion about the same thing.
+
+   > **The general shape, because this is the second time it has come up in this
+   > item alone: two forms of a check that differ by a normalisation are two
+   > checks whenever the normaliser is itself a moving quantity.** `max|u|`
+   > decays, so dividing by it converts an expiring check into a flat one and a
+   > sensitive one into a blunter one. Ask which regime each form is blind in
+   > before you keep only one — and if a report puts the two facts in adjacent
+   > bullets without saying that, expect the next reader to pick one.
 
 4. **The gauge is decided by conditioning, not by symmetry.** Two separate
    facts get collapsed into one wrong rule of thumb here, so take them apart.

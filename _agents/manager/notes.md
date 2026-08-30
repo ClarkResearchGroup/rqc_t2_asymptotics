@@ -295,3 +295,47 @@ from it.** The Theorist did exactly this in the other direction — he recorded
 the `n^-3` connectivity claim as *a claim for `graphs/cycle` to falsify* rather
 than as a mechanism, explicitly because an attribution would be inherited by the
 next family where the measurement already says no.
+
+
+## The prediction list did not contain the prediction that failed
+
+The Planner committed five falsifiable predictions so his dependency graph could
+be wrong. Two failed this round and **neither was on the list.** His diagnosis is
+better than the correction:
+
+> "My stated rule for choosing the five was 'the edges whose failure would change
+> the order'. E3's failure collapsed a position, so it met the rule exactly. I
+> left it out because I had written it as SETTLED rather than as a claim. The
+> list had quietly become 'open questions I am tracking' instead of 'load-bearing
+> claims that could be wrong' — and **those sets differ precisely on the claims
+> confident enough to have been written as conclusions.**"
+
+And the part that generalises furthest:
+
+> "My own P13 note said 'if Iggy's numbers contradict something not on that list,
+> I picked wrong'. It did, and naming the failure mode did not change what I put
+> on the list. **Anticipating a failure mode is not a control for it.**"
+
+His fix is mechanical rather than judgemental: every claim whose failure moves a
+position goes on the list, believed or not. Eight now, three of which he expects
+to hold.
+
+**Apply this to any list I keep by judgement.** A list filtered by "is this
+uncertain?" systematically omits exactly the confident claims that do the most
+damage when wrong — and writing down that you know this does not fix it.
+
+## One agent's errors had one shape, and he found it himself
+
+Four of the Planner's corrections this round were the same mistake:
+generalising from the single family he had, with the sample size not attached.
+"Isolated wherever anyone has looked", "#1 reaches n~20", "unequal unit
+multiplicities", "λ₁=λ₂=λ₃ at n=4 and 6" — all PM, all stated as laws.
+
+> "In every case the correction was not a different number but **the missing
+> quantifier**. Worth watching me for it while `graphs/path` is the only
+> counterweight."
+
+Worth watching for generally: with one family, every family-specific fact reads
+as a general one, and the correction is a quantifier rather than a value. The
+second family is the only instrument that detects it, which is an argument for
+starting a second family earlier than it feels justified.

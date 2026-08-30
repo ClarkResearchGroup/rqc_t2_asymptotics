@@ -3244,6 +3244,12 @@ being 1.5x above the n=12 -> n=13 trend. After the allocation fix landed below i
 is 4.25x = 8.5 GiB — still at the ceiling, so n=14 wants the single-label route
 or a chunked driver, not a rerun.
 
+## SP2-e2 — `graphs/complete/orbit_chain`'s `valid_n` 400 is 1.7x past the cap — Iggy (complete)
+Measured max-over-all-rows sweep: 0.13 / 0.68 / 5.31 / 20.76 / **67.87 s** at
+n = 25 / 50 / 100 / 150 / 200, memory 0.110 GiB at n=200. The 120 s cap binds at
+**n ≈ 230**. Chaining short scripts is fine and is the right answer here — but
+`valid_n (2, 400)` currently reads as "one script reaches 400", and it does not.
+
 ## SP2-f — `graphs/path` has no single-label route and that is a stopping point — Percy / Iggy (path)
 Not a resource wall. `graphs/cycle` has exactly this route (`amplitude.py`,
 n=20); the path's single-column per-layer cost is **measured identical to the

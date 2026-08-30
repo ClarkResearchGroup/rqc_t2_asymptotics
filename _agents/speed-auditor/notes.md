@@ -294,7 +294,13 @@ chain against the dense `2^n` route on TVD at n=6 and n=8, both sectors, depths
 
 **And carry class MASSES, not per-state probabilities times a multiplicity.**
 `TVD = (1/2) sum_C |P[C] - Pi[C]|` is exact on class masses; dropping `m(C)` is
-C1 Class 1, which **under-reports and passes every upper-bound assertion**.
+C1 Class 1. **CORRECTED 2026-08-30 — I wrote "under-reports"; the direction is
+NOT a guard.** Measured on the star at n=8, dropping `m(C)` **over-reports** in
+same-sign (0.645 against 0.609) and **under-reports** in mixed (0.579 against
+0.602). The load-bearing clause is the second one: it **passes every upper-bound
+assertion** and every normalisation check (3.3e-16). What catches it is
+**detailed balance** (1.5e-1 on the star). I relayed the direction as a general
+fact and it was propagated as one; it is not.
 
 ### Two things already visible for the memory item
 - `shared.kernels._spread` allocates a fresh `zeros_like` **per edge**, so a
@@ -302,3 +308,148 @@ C1 Class 1, which **under-reports and passes every upper-bound assertion**.
   on this machine.**
 - The memory ceiling is **again above measured availability**: 8.0 GiB ceiling
   against 6.3 GiB available.
+
+---
+
+# SP2, 2026-08-30 — THE PER-FAMILY WALL TABLE, WITH THE BINDING RESOURCE NAMED
+
+**Conditions.** `/opt/miniconda3/envs/rqc-t2/bin/python`, Apple M2, 8 cores,
+24 GiB. Load average ran **2.6 to 10.6** across the pass, with one competing
+`pytest` holding ~1 core of 8 for the first third. **Nothing here was taken at
+load 200.** Every row below says whether it was taken under load; where a number
+matters and was taken under contention, both readings are given.
+
+## The method, in one line
+
+For each route, push *past* the declared `valid_n` and record which of **time,
+memory, dynamic range** fails first — then say whether the declared number came
+from a resource or from someone stopping.
+
+## The table
+
+| family / route | declared `valid_n` | **binds on** | at | the measurement |
+|---|---|---|---|---|
+| `perfect_matching` / `dense_2n_recursive` | 14 | **MEMORY** | n=16 | 2.44 GB peak at n=14 in 5.13 s; step is exactly 16x, so n=16 is 32 GiB against 24 GiB physical. n=15 does not exist (PM needs even n). |
+| `perfect_matching` / `pair_chain` | **40** | **MEMORY** | n≈110 | `matching_dp(80,2)` = **15.2 s / 1.78 GiB**. The declared 40 with the note "n=48 exceeds the 120 s cap" is **contradicted by the family's own `phase13.py`**, which runs the same chain to n=80 and says memory. Measured n=48 = 41.8 s for all row weights x 24 depths. **routes() is stale by 2x.** |
+| `perfect_matching` / `shell_chain` | 1024 | **DYNAMIC RANGE (loud)** | n=1280 | `comb(n,k)` -> float raises `OverflowError: int too large to convert to float` at n=1280. Build at n=1024 is 12.4 s / 0.10 GiB. **But a SILENT underflow starts at n=538** (below: it does not move the answer). |
+| `graphs/star` / (the reach route is **not in `routes()`**) | routes() says **20** | **DYNAMIC RANGE (loud, named)** | n=512 | n=448 in **24.0 s** (`results/phase1_xl.json`), n=512 raises `phase1.DynamicRangeExceeded` at smallest positive reference mass 1.113e-308. `ensemble.routes()` tops out at `matrix_free_2n` n=20 — **22x below the demonstrated reach, and the route that reaches it is not listed at all.** |
+| `graphs/complete` / `orbit_chain` (max over rows) | 400 | **TIME (the 120 s cap)** | n≈230 | 0.13 / 0.68 / 5.31 / 20.76 / **67.87** s at n=25/50/100/150/**200**, i.e. `~n^4.1` over the last step. Memory 0.110 GiB at n=200 — nowhere. |
+| `graphs/complete` / `weight_chain` (single label) | **16384** | **DYNAMIC RANGE (SILENT)** | **n=2404** | see below — this is the serious one |
+| `graphs/cycle` / `single_row_all_zeros` | 20 | **TIME (the cap)** | n=20-21 | n=20 was **143.2 s under load 8-10**, and **39.3 s after the `apply_layer` fix at load 5.6-8.4**; per-layer isolated 170 ms at n=20, 329 ms at n=21. State 8 MiB. Dynamic range nowhere: `pi_min ~ 3^-n` underflows near n=645. |
+| `graphs/path` / `dense_2n` (the eps_r curve, all rows) | 12 | **TIME (the cap)** | n=11 | measured ms/layer 41.2 / 235.6 / 1028.4 / 5155.7 at n=10/11/12/13; the curve needs 397 depths at n=10 growing ~58 per size, so n=11 is ~108 s of layers alone and n=12 is ~530 s. Production `phase1.run` stops at **n=10** (21.9 s). Memory does not bind until n=14. |
+| `graphs/path` / a single-label route | **does not exist** | — | — | **This is a stopping point, not a wall.** `graphs/cycle` has exactly this route (`amplitude.py`) and reaches n=20 with an 8 MiB state; the path's per-layer single-column cost is measured **identical to the cycle's** (4.6/30.2/170.0/336.1/840.4 ms at n=16/18/20/21/22). The path is the only `graphs/*` cell with no reduced route. |
+| `brickwork/*` / `all_labels_cycle` | 13 (open), 12 (periodic) | recorded **TIME**; **actually MEMORY first** | n=14 | the note says "101 s at n=14 for T=8, all inside the 8 GiB ceiling". Measured: `apply_layer`'s transient peak for a single `n/2`-edge gate set is **5.00x |S|**, flat at n=8,10,12 — so n=14 needs `6 x 2.0 GiB = 12 GiB` live against an 8.0 GiB ceiling and ~6 GiB availability. **The 101 s is a swap measurement.** After the allocation fix it is 4.25x = 8.5 GiB, still at the ceiling. |
+
+## The one that matters: `graphs/complete/weight_chain` returns 1.0 for 1e2047
+
+`phase1.row_curve` masks with `sup = Pi > 1e-300`. The all-zeros query row's own
+reference mass is `Pi[home] ~ 10^(-0.125 n)`, so **at n = 2404 the home state
+leaves its own support set** (bisected exactly: in at 2403, out at 2404). Above
+that the max is taken over a set that **excludes the label the row starts at**,
+which is where the relative error lives.
+
+| n | reported `eps_r(T=1)` | truth, from the log reference |
+|---|---|---|
+| 2400 | 3.208e+299 | 3.564e+299 |
+| 2500 | **1.000e+00** | ~1e312 |
+| 4000 | **1.000e+00** | ~1e499 |
+| 16384 | **1.000e+00** | ~1e2047 |
+
+It does not raise. It runs n=16384 in **28.2 s / 0.099 GiB** — comfortably inside
+both other resources — and returns a number that is wrong by two thousand orders
+of magnitude. The declared `valid_n` is **16384, i.e. 6.8x past the wall.**
+No recorded result uses it (`reference/phase1.json` stops at n=256), so nothing
+published is wrong; the reach declaration is.
+
+Separately, `chains.relative_error_row`'s `rtol=1e-12` **relative** mask (used by
+`gate.py`) moves the same family's answer by **145.9x at n=400** and 15.1x at
+n=200 against an exact-zero mask, because the argmax sits at `pi/pi_max = 2.3e-49`.
+`gate.py` applies the same mask to *both* routes it compares, so the gate agrees
+with itself and cannot see it — and it runs at n=6,8 where the mask is inert.
+
+## The generalisation, which is the transferable half
+
+> **A dynamic-range wall is only a wall if the ARGMAX is on the wrong side of
+> it. Which side it is on is a measurement, not a deduction — and the same
+> resource, in two families, gave opposite answers.**
+
+- `perfect_matching/shell_chain`: 307 of 513 supported classes (60%) have
+  underflowed to exact zero by n=1024, silently, starting at **n=538**. Measured,
+  it **does not matter**: the argmax is at class k=0 at every n and depth tried
+  (n=256, 512, 640; T=1,4,16,64), and `Pi[0] = 2.31e-128` at n=1024, far above
+  the floor. The route's answer survives to the loud OverflowError at n=1280.
+- `graphs/complete/weight_chain`: the argmax **is** the home class and the home
+  class **is** what underflows. Same resource, same silence, and the answer is
+  destroyed.
+
+So "carry `log(1+error)` end to end" — upstream's unimplemented fix, which moves
+a dynamic-range wall and nothing else — buys:
+- **`graphs/complete/weight_chain`: everything above n=2404** (currently wrong);
+- **`graphs/star`: n=512 upward** (currently refused, loudly and correctly);
+- **`perfect_matching/shell_chain`: n=1280 upward**, but only after the
+  `comb -> float` conversion is also fixed, and it buys nothing below that;
+- **nothing at all** for `graphs/path`, `graphs/cycle`, `brickwork/*` or PM's
+  `dense_2n_recursive`, whose walls are time and memory at n <= 20.
+
+## Two of my own methods corrected in this pass
+
+1. **Never time under `tracemalloc`.** `matching_dp(80,2)` measured **69.1 s**
+   with tracemalloc active and **15.2 s** without, twice, at the same load —
+   a 4.5x instrumentation cost on allocation-heavy code. I nearly filed the 69 s
+   as evidence that time binds where memory does.
+2. **"Dropping `m(C)` under-reports" is withdrawn** — see the correction inline
+   above. The direction is not a guard; the second clause is. It is repeated as a
+   general fact in `families/graphs/complete/chains.py`'s module docstring
+   ("**always under-reports**"), which is my error propagated into family code.
+
+## And the standing question this pass adds
+
+5. **Did the declared reach come from a resource, or from someone stopping?**
+   Four of the ten routes above have a `valid_n` that no measurement supports:
+   `pair_chain` (40 against a measured 110), `star`'s whole table (20 against a
+   demonstrated 448), `weight_chain` (16384 against a wall at 2404), and
+   `graphs/path`'s missing single-label route. `valid_n` is the field
+   `CONVENTIONS.md` makes every recorded number cite, so a stale one is not a
+   comment — it is a provenance claim.
+
+## `apply_layer` allocation: measured, landed, and what it gives up
+
+`shared/kernels.py::_spread` allocated `np.zeros_like` **per edge** and
+`apply_layer` allocated a full-size `acc` **per gate set** plus a `p*acc`
+temporary. Transient peak, measured with `tracemalloc` at n=8,10,11,12 (flat in
+`n`, so structural):
+
+| gate-set shape | before | after |
+|---|---|---|
+| 1 edge (`graphs/*`) | **3.25x |S|** | **1.25x** |
+| `n/2` edges (`brickwork/*`, PM) | **5.00x |S|** | **3.25x** |
+
+Fix: the **last edge of a gate set writes straight into `out`** with the mixture
+weight folded into its coefficient (`out` is an accumulator starting at zero, so
+that is exactly the operation), and intermediate edges ping-pong **two** reusable
+buffers. A single-edge gate set now allocates nothing at all.
+
+Wall time, ms/layer, no tracemalloc, load 5-10:
+
+| case | n | before | after | speedup |
+|---|---|---|---|---|
+| `graphs/path`, full row set | 10/11/12 | 39.4 / 213.1 / 902.3 | 15.4 / 88.2 / 404.4 | **2.6 / 2.4 / 2.2x** |
+| `graphs/path`, single column | 18/20/22 | 37.2 / 176.8 / 808.9 | 24.7 / 100.9 / 583.5 | 1.5 / 1.8 / 1.4x |
+| `brickwork/open`, full | 10/12 | 18.5 / 428.9 | 18.9 / 382.5 | 1.0 / 1.1x |
+| `perfect_matching`, full | 8 | 116.7 | 87.1 | 1.3x |
+
+End to end: `graphs/cycle` `amplitude(20)` goes **143.2 s -> 39.3 s** with
+`A = 17.938803` unchanged to every digit printed — but the 143.2 s was taken at
+load 8-10 with a competing `pytest` and the 39.3 s at load 5.6-8.4, so the
+honest claim is *"1.75x per layer, and n=20 moves from over the cap to inside
+it"*, both measured.
+
+**What it gives up, stated because a speedup without a cost is uncharacterised:
+bit-identity.** Folding `p` into the per-term coefficient reassociates the sum,
+so results are no longer bit-reproducible against the old applier. Measured over
+194 cases (5 graph/PM families x n=4..7 x q=2,3 x both sectors x uniform and
+random weights, plus both brickworks and an `out=`-reuse depth-2 case): worst
+`|old-new|` **3.55e-15**, bit-identical in 48/194. On real depth-12 kernels the
+relative disagreement is **<= 6.8e-15** and the row-sum conditioning is
+unchanged (`3.4e-15` against `3.2e-15` at n=10). Suite green before and after:
+**201 passed, 4 skipped**.

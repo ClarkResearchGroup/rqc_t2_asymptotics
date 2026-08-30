@@ -528,22 +528,70 @@ def valid_rows(n, sector):
 # same-sign and `0.40` mixed, with the additive error wrong by a factor rising
 # from 2.6 at T=2 to 64 at T=12.  A DIFFERENT DECAY RATE, not a different
 # constant, and nothing in the output announces it.
-def _spread(S, edges, q, sector, out):
+def _spread(S, edges, q, sector, out, scale=1.0, scratch=None):
     """ Apply the per-edge transfer SIMULTANEOUSLY on a set of disjoint edges,
-    accumulating into `out`.  Internal; callers use `apply_layer`. """
+    accumulating `scale *` the result into `out`.  Internal; callers use
+    `apply_layer`.
+
+    ALLOCATION, WHICH IS THE BINDING RESOURCE ON THIS ROUTE AND NOT A DETAIL.
+    Every array here is `8 * 4^n` bytes for a full row set -- 2.00 GiB at
+    `n = 14` -- so the count of live temporaries multiplies the family's memory
+    wall directly.  Measured before this was written (speed audit, 2026-08-30),
+    `apply_layer`'s transient peak was **3.25x |S| for single-edge gate sets**
+    (`graphs/*`) and **5.00x |S| for `n/2`-edge gate sets** (`brickwork/*`,
+    `perfect_matching`), flat in `n` at `n = 8, 10, 11, 12` in both cases, so
+    structural rather than a fringe effect.  On `graphs/path` at `n = 13` that
+    was 4.07 GiB of peak RSS against a 0.5 GiB object.
+
+    Two changes remove it, both value-neutral:
+
+      1. **The LAST edge writes straight into `out`, with `scale` folded in.**
+         `out` is an accumulator over gate sets, so it starts at zero and each
+         gate set adds -- which is exactly the operation the last edge performs.
+         A single-edge gate set therefore needs no temporary at all, which is
+         the `graphs/*` case.
+      2. **Intermediate edges ping-pong two reusable buffers** supplied by the
+         caller, instead of `np.zeros_like` per edge.  At most two are ever
+         live, whatever `len(edges)`.
+
+    `scratch` is a list the caller owns; buffers are created lazily, so a
+    single-edge family never allocates one.  `S` is never written.
+    """
     K = edge_transfer(q, sector)
     # nonzeros only: 8 of 16 terms same-sign, 9 mixed
     terms = [(dst, src, K[dst, src]) for dst in range(4) for src in range(4)
              if K[dst, src] != 0.0]
+    edges = list(edges)
+    if not edges:
+        # no gate at all: the identity on this factor.  Kept explicit because
+        # the loop below would otherwise write `scale*S` through the `last`
+        # branch and read and write the same buffer.
+        out += scale*S if scale != 1.0 else S
+        return out
+    if scratch is None:
+        scratch = []
     cur = S
-    for i, j in edges:
-        nxt = np.zeros_like(cur)
+    for k, (i, j) in enumerate(edges):
+        last = (k == len(edges) - 1)
+        if last:
+            # accumulate into `out` directly: no zeroing, no temporary, and the
+            # mixture weight folded into the coefficient.
+            o = np.moveaxis(out, (i, j), (0, 1))
+            a = np.moveaxis(cur, (i, j), (0, 1))
+            for dst, src, w in terms:
+                o[dst >> 1, dst & 1] += (scale*w)*a[src >> 1, src & 1]
+            return out
+        while len(scratch) < 2:
+            scratch.append(np.empty_like(S))
+        nxt = scratch[k & 1]
+        if nxt is cur:                      # never read and write one buffer
+            nxt = scratch[(k + 1) & 1]
+        nxt.fill(0.0)
         a = np.moveaxis(cur, (i, j), (0, 1))
         o = np.moveaxis(nxt, (i, j), (0, 1))
         for dst, src, w in terms:
             o[dst >> 1, dst & 1] += w*a[src >> 1, src & 1]
         cur = nxt
-    out += cur
     return out
 
 
@@ -595,11 +643,20 @@ def apply_layer(S, gatesets, q, sector, probs=None, out=None):
     if out is None:
         out = np.zeros_like(S)
     else:
+        if out is S:
+            raise ValueError(
+                'out is S: this applier reads every entry of S for every gate '
+                'set, so writing the result over it would return a kernel '
+                'that is neither the old one nor the new one and would not '
+                'raise. Pass a different buffer.')
         out[...] = 0
+    # ONE scratch pair for the whole layer, created lazily inside `_spread`,
+    # and the mixture weight folded into the last edge's coefficient rather
+    # than applied to a full-sized accumulator afterwards.  See `_spread`:
+    # this is what takes the transient peak from 3.25x/5.00x |S| to 0x/2x.
+    scratch = []
     for p, g in zip(probs, gatesets):
-        acc = np.zeros_like(S)
-        _spread(S, g, q, sector, acc)
-        out += p*acc
+        _spread(S, g, q, sector, out, scale=p, scratch=scratch)
     return out
 
 

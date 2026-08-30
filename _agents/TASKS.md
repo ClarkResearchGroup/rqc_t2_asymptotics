@@ -1690,3 +1690,76 @@ happen to agree on which half of the depths is safe — *and that coincidence is
 what will get them conflated.* **Brickwork is the only family in the grid where
 either is depth-dependent**, so it is the only place the conflation can be
 caught.
+
+# THE RANK MACHINERY KEYS ON THE WRONG QUANTITY — one defect, three families, three routes
+
+D11 (path), D12 (star) and this (cycle) are **the same defect** reached three
+independent ways, and together they are conclusive:
+
+> **A vanishing `g_out` is a fact about the SPECTRUM. Whether rank 1 is legal is a
+> fact about the AMPLITUDES at one label.** `PATTERN.md` §0.3 treats them as the
+> same fact. They coincide only when every mode near the top has amplitude at the
+> dominant label.
+
+- **path (D11):** `g_out` is a ratio of decay *rates*; the residual needs the
+  amplitudes, and reflection symmetry zeroes every even-`k` mode at the dominant
+  label. The filed residual was wrong by `1e3`.
+- **star (D12):** `g_out` decays **and rank 1 is legal**. `g_out` is a per-layer
+  ratio while the gap is `Theta(1/n)`, so *every* closing-gap family has decaying
+  `g_out`. The right quantity is `(lam1-lam2)/(1-lam1)`.
+- **cycle (now):** `g_out ~ 8 pi^2 c/n^3` **derived**, no cluster boundary at any
+  rank — **and the exact curve is a single exponential to 8e-4**, spread
+  1.0001-1.0008 over a 55-95 depth window at n=7..10. §2.4's *own* local-rate
+  diagnostic says **isolated**: `rho(T)/lam_1 - 1` approaches from **below**,
+  geometrically (-1.02e-1 down to -3.11e-6 at T=20..120), where §2.4 says a
+  cluster gives a rate elevated **above**, descending like `1/T`.
+
+**Mechanism on the cycle:** contamination decays at ~0.932/layer where
+`lam_2/lam_1 = 0.9695`, so **`c_2(a*)` is zero or near-zero at the dominant
+label.** Honest record as written: *no legal rank by the spectral test; rank 1
+empirically sufficient to 8e-4 over n=7..10; mechanism identified, not proved.*
+
+So §0.3's *"there is no rank, and fitting an exponential is the wrong functional
+form, not a loose fit"* is **too strong**: right about the spectrum, wrong about
+this family's readout.
+
+## PLAN-D14 — §1.2's success criterion is UNREACHABLE for every `graphs/*` family
+Measured slopes 69.0 / 110.3 / 151.4 at eps = 1e-1 / 1e-2 / 1e-3. **Neither of
+§1.2's two diagnoses**, and the closed form says why:
+
+    T_eps(n) = [ln A(n) + ln(1/eps)] / ln(1/lam_1),   ln(1/lam_1) ~ 2(1-2c)/n
+
+so `T = Theta(n log n)` and `dT/d ln n` grows **linearly in n with an
+eps-dependent coefficient**. **The three slopes can never agree in those units,
+at any n, for any one-gate-per-layer family.** §1.2's first branch would have sent
+him into §1.3's symmetry work chasing a convergence that does not exist.
+
+**The variable that works is gates per site**, `tau = T/n`:
+`d tau/d ln n -> 1/(1-2c) = (q^2+1)/(q-1)^2` — **the same limit for all three
+eps**, = 5 at q=2, 2.5 at q=3.
+
+**§0.7 already says to get the gates-per-layer factor from the family's
+`LAYER_RULE`; §1.2 does not. The two sections need to agree.** That is the fix.
+
+## §B's unreconciled regime — SETTLED, and neither currency was right as stated
+- The **size** condition reproduces exactly and independently: `n >= 7`, with
+  `n = 6` the exception.
+- The **depth** condition is `T >= 3n` — **~3 gates per site**, measured 24/7,
+  26/8, 27/9, 30/10. **Not `T >= 3` layers, which is off by a factor of n.**
+
+So the two currencies are **not** the same condition; the gates-per-site one is
+right, the layer one is an artifact of an `n/2`-gate layer, and **the value for
+the cycle is 3, not 2.**
+
+## Two measurements that contradict standing warnings — recorded, not glossed
+- **§C warns the curve argmax and the additive argmax differ.** Here they
+  **agree at every n>=7 and the additive one settles EARLIER** (T=9,9,10,11).
+- **§0.2 says "same-sign, therefore collapsed" is not a licence.** For this family
+  the diagonal collapse is **exact**: pair/diag = 1.000000 at every n=4..10 and
+  every depth, both blocks.
+
+Dominant label, parity-0 block, `[V]`: **all-zeros, uniquely (tie count 1)**,
+n=7..10, stable from `T >= 3n`. **Exceptions at n=4,5,6** — weight-2 orbits with
+tie counts 2, 5, 3. So `relative_weak == anticoncentration` for the cycle at
+n>=7 above handover, and §B's cheap single-row route computes the
+max-over-labels quantity rather than a lower bound, inside that range.

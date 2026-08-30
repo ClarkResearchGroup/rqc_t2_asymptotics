@@ -254,3 +254,63 @@ Dropped the class multiplicity `C(n-1, w)` from the stationary masses — the
 Confirms the speed audit's claim in the direction it was made: **detailed
 balance catches it, normalisation does not** (the bad measure is still a
 probability vector).
+
+## 2026-08-30 — Iggy Implementer (star), the reduced-route gate
+
+`gate_reduced.py`; data in `results/gate_reduced.json`. Run **before** any
+reduced number was recorded, per the speed audit's instruction.
+
+`reduced.orbit_chain(n, q, sector, h)` — the general `Stab(b)` orbit chain,
+`2(h+1)(n-h)` states `(c, u, v)` = (hub bit, ones among `b`'s `h` marked leaves,
+ones among the other `n-1-h`). `lumped_chain` is its `h = 0` case.
+
+**Gate — PASS. 336 rows**: `n in {6, 8}` x both sectors x all `2n` distinct `b`
+x depths `1..6`.
+
+| quantity | worst over all 336 | tolerance |
+|---|---|---|
+| `TVD` reduced vs dense `2^n` | `5.55e-16` | `9.1e-13` / `3.6e-12` |
+| closed-form Haar reference vs `shared.kernels.haar_row` lumped | `1.11e-16` | same |
+| class masses, entry by entry, at depth 4 | `5.00e-16` | same |
+
+The entry-by-entry mass comparison is there because a TVD is a scalar and can
+agree by cancellation; that one cannot.
+
+**Teeth — three corruptions, all rejected, and the columns are the point.**
+
+| n | sector | corruption | good TVD | corrupted TVD | detailed balance | normalisation |
+|---|---|---|---|---|---|---|
+| 6 | same | multiplicity dropped from reference | 0.50646 | 0.56429 | `4.4e-2` | **`0.0`** |
+| 8 | same | multiplicity dropped | 0.60875 | 0.64477 | `6.3e-2` | **`3.3e-16`** |
+| 6 | mixed | multiplicity dropped | 0.46923 | 0.49405 | `1.3e-1` | **`0.0`** |
+| 8 | mixed | multiplicity dropped | 0.60169 | 0.57886 | `1.9e-1` | **`0.0`** |
+| 6 | same | transposed reduced chain | 0.50646 | 0.41353 | — | `Q^T` row sums off by `0.96` |
+| 8 | mixed | transposed reduced chain | 0.60169 | 0.48321 | — | off by `0.69` |
+| 6 | mixed | all-ones reference = support measure | **`0.0`** | **`0.999756`** | — | — |
+
+Three things worth carrying out of that table.
+
+1. **Normalisation never fires on the multiplicity bug** (`0.0`, `3.3e-16`) —
+   the multiplicity-free measure is still a probability vector. Detailed balance
+   fires at `4e-2`–`1.9e-1`. That is the speed audit's claim confirmed in the
+   direction it was made.
+2. **But "dropping `m(C)` under-reports" is not right in general.** It
+   *over*-reports in the same-sign sector (`0.564` vs `0.506` at `n=6`;
+   `0.645` vs `0.609` at `n=8`) and under-reports in mixed at `n=8` (`0.579` vs
+   `0.602`). The sign depends on whether the measure's mass is being moved
+   toward or away from the classes the deviation sits on. So **the direction is
+   not a guard** — only detailed balance is. Worth correcting upstream in
+   `_agents/speed-auditor/notes.md`, whose wording is "under-reports and passes
+   every upper-bound assertion"; the second half is the load-bearing half.
+3. **`PATTERN.md` §0.6 item 5 measured on this family.** With the correct
+   reference `delta_b`, the mixed sector's all-ones row has `TVD = 0.0` exactly
+   at every depth (it is absorbing). Substituting the support measure gives
+   `0.999756` at `n=6` and `0.9999847` at `n=8` — i.e. `1 - q^{-n}`, "wrong by
+   exactly 1.0" in the limit. Including the row rather than excluding it is what
+   makes this a test instead of a masked case, exactly as the document argues.
+
+**A transposed reduced chain is caught for free here**, unlike a transposed
+applier on the dense route: `Q^T` is not row-stochastic (row sums off by `0.69`
+to `0.96`), so `assert_lumped`'s cheapest check rejects it before any physics.
+That is a property of the *reduced* representation, not of the family, and it is
+a reason to prefer the reduced route for anything diagonal.

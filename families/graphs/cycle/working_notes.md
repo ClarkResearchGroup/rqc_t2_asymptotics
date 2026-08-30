@@ -234,3 +234,176 @@ My first `cap.predict` for this script was `200 s` against an actual `7.7 s`
 (0.04x, verdict COST MODEL MISS). Corrected to `25 s` in place, with the model
 written down. Over-prediction is the safe direction but it is still a miss, and
 a prediction nobody re-checks is how a cost model goes stale.
+
+## 2026-08-30 — Iggy Implementer (cycle) — Phase 1.1/1.2/2.1: exact curve, argmax table, and two PATTERN gaps
+
+Code `curve.py`, artifact `reference/curve_same_n4_10.json`, 24.5 s for
+`n = 4..10`, same-sign, `q = 2`, all `2^n` labels kept, additive deviation
+gauge with reprojection every step.
+
+Guards, per depth, every `n`: parity leakage **0.0e+00** exactly (the blocks are
+closed, asserted not assumed); reprojection residual `1.7e-16` at `n=4` to
+`1.3e-14` at `n=10`, i.e. tracking `2^n eps_mach` as it should.
+
+### The numbers
+
+| n | `lambda_1` | T(1e-1) | T(1e-2) | T(1e-3) | T(1e-3)/n | plateau spread | pair/diag |
+|---|---|---|---|---|---|---|---|
+| 4 | 0.782843 | 13.6 | 23.0 | 32.4 | 8.10 | 1.0051 | 1.000000 |
+| 5 | 0.858885 | 19.1 | 33.9 | 49.0 | 9.81 | 1.0425 | 1.000000 |
+| 6 | 0.897607 | 27.0 | 47.6 | 68.9 | 11.48 | 1.0820 | 1.000000 |
+| 7 | 0.920221 | 36.8 | 64.5 | 92.2 | 13.17 | 1.0001 | 1.000000 |
+| 8 | 0.934776 | 49.5 | 83.6 | 117.7 | 14.72 | 1.0002 | 1.000000 |
+| 9 | 0.944834 | 63.0 | 103.6 | 144.2 | 16.02 | 1.0004 | 1.000000 |
+| 10 | 0.952169 | 77.4 | 124.3 | 171.3 | 17.13 | 1.0008 | 1.000000 |
+
+### THE DIAGONAL COLLAPSE IS EXACT HERE — measured, not assumed
+
+`pair/diag = 1.000000` at **every** `n = 4..10` and **every** depth in the scan,
+where `pair` is the max over all ordered pairs `(b,a)` inside a parity block and
+`diag` the max over `a = b`. §0.2 calls the collapse a licence (`A1'' + A6 +
+A7`) and warns that "same-sign, therefore collapsed" is not one. For
+`graphs/cycle` it is measured to hold, verified range `n = 4..10`, `q = 2`,
+same-sign, `T = 1` to `T(1e-4)`, both parity blocks.
+
+### 2.1/2.2 — THE DOMINANT LABEL IS ALL-ZEROS FROM n = 7, UNIQUELY
+
+Curve argmax in the dominant (parity-0) block, with tie counts, above the floor:
+
+| n | argmax | ties | stable from |
+|---|---|---|---|
+| 4 | `0101` | 2 | T=17 |
+| 5 | `01001` | 5 | T=48 |
+| 6 | `001001` | 3 | T=42 |
+| 7 | `0000000` | **1** | T=24 |
+| 8 | `00000000` | **1** | T=26 |
+| 9 | `000000000` | **1** | T=27 |
+| 10 | `0000000000` | **1** | T=30 |
+
+**Claim (curve claim, §2.2's second kind), `[V]`:** for `graphs/cycle`, same-sign,
+`q = 2`, the weak-relative-error argmax is the **all-zeros label, uniquely (tie
+count 1)**, verified for `n = 7..10` and `T >= 3n`. **Exceptions, and the list is
+not empty:** `n = 4, 5, 6`, where the argmax is a weight-2 or weight-2-orbit
+label with a tie count of 2, 5 and 3 respectively — the small-`n` anarchy §2.1
+tells you to expect. Not verified for `n > 10` or for `q != 2`. The additive
+(TVD) argmax agrees at every `n >= 7`, and settles **earlier** (`T = 9, 9, 10,
+11`) — which is the opposite of §C's warning that the two argmaxes differ, so
+that warning does not bite here and I am recording the disagreement with it.
+
+**Consequence: `relative_weak == anticoncentration` for this family at
+`n >= 7`.** §B says the gap between the two "is the dominant-label question";
+here the answer is that the gap is exactly zero above the handover depth, so §B's
+cheap single-row route computes the max-over-labels quantity and not just a
+lower bound on it — inside the recorded range.
+
+### §B's UNRECONCILED REGIME, SETTLED FOR THIS FAMILY — and the two currencies are NOT the same condition
+
+§B records the all-zeros regime in two currencies it says nobody has reconciled:
+a **depth** condition `T >= 3` and a **size-and-gate-count** condition `n >= 7`
+with at least 2 gates per site. For `graphs/*` one layer is one gate, so
+"2 gates per site" is `T >= 2n`.
+
+Measured here: the size condition is **`n >= 7`, reproduced exactly and
+independently** — `n = 6` is an exception and `n = 7` is not. The depth
+condition is **`T >= 3n`**, i.e. ~3 gates per site (`24/7, 26/8, 27/9, 30/10`),
+**not** `T >= 3` layers, which is off by a factor of `n` and is satisfied at
+depths where the argmax is still churning. So:
+
+> **The two currencies are not the same condition.** The gates-per-site one is
+> the right one; the layer one is an artifact of a family whose layer is `n/2`
+> gates. And the gates-per-site value for `graphs/cycle` is **3, not 2**.
+
+This is a stating problem §B asked to be settled by measurement, and it is now
+settled on one family. Verified range `n = 7..10`, `q = 2`, same-sign.
+
+### PATTERN GAP 1 — §1.2's "the three slopes agree" is UNREACHABLE for this family, and it is not a normalisation error
+
+`dT/d ln n` over the largest half-decade: **69.0, 110.3, 151.4** for
+`eps = 1e-1, 1e-2, 1e-3`. Wildly disagreeing, and §1.2 offers exactly two
+diagnoses — not asymptotic yet, or a normalisation error. **It is neither, and
+the closed form says why.** Depth-to-reach is
+
+    T_eps(n) = [ln A(n) + ln(1/eps)] / ln(1/lambda_1(n))
+
+and `ln(1/lambda_1) ~ 2(1 - 2c)/n`, so `T_eps` is `Theta(n log n)` and
+`dT/d ln n` grows **linearly in `n`, with a coefficient that depends on `eps`**.
+The three slopes can never agree in these units, at any `n`, for any
+`graphs/*` family. Running §1.3's symmetry work on this signal — which is what
+§1.2's first diagnosis tells you to do — would be chasing a convergence that
+does not exist.
+
+**The variable that does work is gates per site, `tau = T/n`:**
+
+    tau_eps(n) = [ln A(n) + ln(1/eps)] / (n ln(1/lambda_1(n))),
+    n ln(1/lambda_1) -> 2(1 - 2c) = (q-1)^2/(q^2+1) * 2 ... = 0.4 at q = 2
+
+so with `A(n) ~ alpha n^2` (below), `d tau/d ln n -> 2/(2(1-2c)) = 1/(1-2c) =
+(q^2+1)/(q-1)^2`, **the same limit for all three `eps`**. That is `5` at `q = 2`
+and `2.5` at `q = 3`. Measured at `n = 7..10`: `6.95, 8.74, 10.53` for the three
+`eps` — still spread, and the closed form says exactly why (`n ln(1/lambda_1)`
+is `0.490` at `n = 10` against its limit `0.400`, the correction being
+`2 c pi^2/n^2`). So at `n <= 10` the family is genuinely not asymptotic, but
+**the diagnostic §1.2 hands you cannot see that**, because it is stated in units
+in which nothing converges.
+
+**Reportable as a `PATTERN.md` defect:** §1.2 owes the `graphs/*` row a
+normalised depth variable, the same way §0.7 owes it the one-gate layer rule.
+§0.7 already says "get the factor from the family's `LAYER_RULE`" — §1.2 does
+not, and the two sections need to agree.
+
+### PATTERN GAP 2 — the continuum is in the SPECTRUM and NOT in the READOUT
+
+§2.4 mechanism (i) predicts a continuous top of spectrum for `graphs/cycle`, and
+§0.3's third case says that where that happens "the answer is not a sum of a few
+exponentials, and fitting one is the error — not a loose fit, the wrong
+functional form", with no legal rank at any `r`.
+
+**Half of that is confirmed and half of it is refuted, on this family, for the
+weak relative error.**
+
+*Confirmed:* `g_out(1) = 4c sin(2pi/n) sin(pi/n)/(n - 2 + 4c cos(pi/n))
+~ 8 pi^2 c/n^3`, decaying, derived in closed form (`spectrum.py`) rather than
+measured. There is no cluster boundary and **no legal rank `r`** in the sense of
+§0.3.
+
+*Refuted for this readout:* the exact curve **is** a single exponential to
+`0.08%`. `eps_r(T)/lambda_1^T` has spread `1.0001`–`1.0008` over the whole
+window `1e-3 <= eps_r <= 1e-1` at `n = 7..10` (that window is 55–95 depths
+wide), and §2.4's own local-rate diagnostic is unambiguous:
+`rho(T) = eps(T+1)/eps(T)` approaches `lambda_1` **from below, geometrically**
+— at `n = 10`, `rho/lambda_1 - 1` runs `-1.02e-1, -8.95e-4, -1.75e-4, -4.20e-5,
+-1.12e-5, -3.11e-6` at `T = 20..120`. §2.4 says an unresolved cluster gives a
+rate **elevated above** `lambda_1` and descending like `1/T`. This is the
+isolated signature, not the cluster signature.
+
+**The mechanism, and it is the thing §0.3 does not allow for:** the continuum
+is real but the dominant label does not couple to it. The contamination decays
+at about `0.932` per layer at `n = 10` where `lambda_2/lambda_1 = 0.9695`, so
+`c_2(a*)` is zero or nearly zero at the all-zeros label and the first mode that
+actually contributes is further down. **A vanishing `g_out(1)` is a statement
+about the spectrum; whether a rank-1 truncation is legal is a statement about
+the amplitudes at one label, and §0.3 conflates them.** The two coincide only
+when every mode near the top has an amplitude at the dominant label.
+
+So the honest rank record for this family is: **no legal rank by §0.3's
+spectral test; rank 1 empirically sufficient to `8e-4` relative for
+`relative_weak` and `anticoncentration` over `n = 7..10`, `q = 2`, in the window
+`eps in [1e-3, 1e-1]`, with the mechanism (`c_2(a*) ~ 0`) identified but not yet
+proved.** Both halves have to travel together; either alone is misleading.
+
+### The amplitude, first look
+
+`A(n) = lim eps_r(T)/lambda_1^T` read off the plateau: `2.778, 1.733, 1.700,
+2.133, 2.808, 3.574, 4.429` at `n = 4..10`. Non-monotone through the small-`n`
+anarchy, then clean: `ln A` against `ln n` has slope `2.061, 2.046, 2.036` over
+`n = 7..10` and `A/n^2` runs `0.0435, 0.0439, 0.0441, 0.0443`. **`A(n) ~ alpha
+n^2` with `alpha` around `0.045` and still rising** — `[F]`, four points, not
+yet a claim. Extending this is the next job and it is cheap, because the
+dominant label being all-zeros means the single-row route computes it.
+
+### Two cost-model misses, both over-predictions
+
+`curve.py` predicted `120 s` against `24.5 s` (0.20x, COST MODEL MISS).
+Recorded rather than silently retuned: the honest model is that the cost is
+`n 4^n` per layer times a depth count that itself grows like `n log n`, so it
+quadruples-and-a-bit per site. `n = 10` is 21.6 s of the 24.5 s.

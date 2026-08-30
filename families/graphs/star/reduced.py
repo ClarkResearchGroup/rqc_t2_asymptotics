@@ -216,11 +216,22 @@ def orbit_chain(n, q, sector, h):
     """
     if not 0 <= h <= n - 1:
         raise ValueError(f'leaf weight h={h} out of range for n={n}')
+    return orbit_chain_sparse(n, q, sector, h).toarray()
+
+
+def orbit_chain_sparse(n, q, sector, h):
+    """ `orbit_chain` as CSR.  Each state has at most 16 outgoing terms
+    regardless of `n`, so the sparse form is what makes the `O(n^3)`-per-depth
+    cost claim true; the dense form above exists for the gate and the small-`n`
+    eigensolves and is the SAME matrix, built by the same loop. """
+    import scipy.sparse as sp
+    if not 0 <= h <= n - 1:
+        raise ValueError(f'leaf weight h={h} out of range for n={n}')
     T = edge_transition(q, sector)
     idx, states = orbit_index(n, h)
     N = len(states)
     m = n - 1
-    Q = np.zeros((N, N))
+    rows_, cols_, data_ = [], [], []
     for (c, u, v) in states:
         row = idx(c, u, v)
         moves = ((u/m, 1, 'u'), ((h - u)/m, 0, 'u'),
@@ -239,8 +250,12 @@ def orbit_chain(n, q, sector, h):
                         v2 = v - lb + lb2
                         if not 0 <= v2 <= n - 1 - h:
                             continue
-                    Q[row, idx(c2, u2, v2)] += p*T[2*c + lb, 2*c2 + lb2]
-    return Q
+                    w = p*T[2*c + lb, 2*c2 + lb2]
+                    if w != 0.0:
+                        rows_.append(row)
+                        cols_.append(idx(c2, u2, v2))
+                        data_.append(w)
+    return sp.csr_matrix((data_, (rows_, cols_)), shape=(N, N))
 
 
 def orbit_multiplicity(n, h):

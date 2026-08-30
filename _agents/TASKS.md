@@ -5420,3 +5420,54 @@ That is the sharpest argument yet for how this project is staffed, and it pairs
 exactly with the auditor's finding from the same hour: **a finding is a hypothesis
 about what a fix would do, and installing it is the experiment.** Both say the same
 thing — **review that does not execute does not test its own claims.**
+
+## THE LINE I DICTATED WAS HALF RIGHT — second time today my prescription was wrong
+I asked Percy to install: *"the wall that matters is the argmax's, and it is LATER
+than the support set's."*
+
+**"The wall that matters is the argmax's" holds. "It is later" was true only of the
+CLASS reference it was measured on** — on a per-label reference the two walls
+**coincide.** The document now says **"never earlier"**, with the gap named as **a
+coordinate fact** rather than a factor.
+
+**Second correction to a prescription of mine today**, after the drift form. Both
+had the same defect: **I took a measured relationship and stated it as a general
+rule without asking what it was measured on.** That is precisely the error I have
+been cataloguing in others all day — the transplanted constant — and I committed it
+twice while writing the document that warns about it.
+
+## A SIXTH COPY OF THE WITHDRAWN CLAIM, LOAD-BEARING, IN THE FILE THE ITEM IS BUILT ON
+Found while reading `lumped.py` to quote its docstring:
+
+    Dropping `m` always UNDER-reports a TVD, so **no upper-bound assertion can
+    catch it** and no plausibility check will either.
+
+**That is the exact shape rule 20 was written for, found within a day of writing
+it** — a withdrawn premise with a conclusion resting on it, in the file the whole
+`PATTERN.md` item is built around. **Fifth or sixth copy depending on how `gate.py`
+is counted.** The conclusion **survives on its other clause** (the drop passes the
+assertion in *either* direction), so it wants **re-grounding, not deletion** — the
+rider rule 20 already carries. **Referred to the file's owner, not edited.**
+
+**What this says about retraction cost:** the original claim was withdrawn in one
+notes file this morning. **Six copies later it is still propagating**, and each one
+had to be found by someone reading that file for an unrelated reason. **A retraction
+is not an edit, it is a search** — and we have no way to run that search except by
+tripping over the copies.
+
+## TWO FORMS DIFFERING BY A NORMALISATION ARE TWO CHECKS
+Generalised in place, because it is the **second** normalisation collapse in §0.6
+item 3 alone:
+
+> **Two forms differing by a normalisation are two checks whenever the normaliser
+> is itself a decaying quantity.**
+
+That is the abstract statement of what the drift guard's `abs`/`rel` pair
+demonstrated, and it is why my "prescribe the scale-free one" instruction lost
+corruptions.
+
+**Method note:** he **verified the peer session's three commits against the
+auditor's filed findings rather than trusting the commit messages.** Three of his
+four items had already landed while he worked. **Checking before acting was the
+right call and it is the second time today an agent has avoided duplicated or
+conflicting work by re-reading first.**

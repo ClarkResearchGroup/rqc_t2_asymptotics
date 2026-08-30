@@ -69,7 +69,8 @@ def block_index(n, parity):
                     == parity)[0]
 
 
-def block_curve(n, q, parity, max_depth, verbose=False):
+def block_curve(n, q, parity, max_depth, stop_below=None,
+                verbose=False):
     """ Exact same-sign depth curve for one parity block, all labels kept.
 
     Returns one record per depth.  `rel_pair` is the max over ORDERED pairs
@@ -126,7 +127,7 @@ def block_curve(n, q, parity, max_depth, verbose=False):
         if verbose and T % 20 == 0:
             print(f'    n={n} p={parity} T={T:>3} rel_pair {rel_pair:.3e} '
                   f'rel_diag {rel_diag:.3e} leak {leak:.1e}')
-        if rel_pair < 1e-4:
+        if stop_below is not None and rel_pair < stop_below:
             break
     return out
 
@@ -171,10 +172,19 @@ def stage_curve(ns, q=2, max_depth=400, verbose=True):
     rows, summary = [], []
     for n in ns:
         t0 = time.time()
-        per = {}
-        for parity in (0, 1):
-            per[parity] = block_curve(n, q, parity, max_depth, verbose)
-            rows.extend(per[parity])
+        # Block 0 is the dominant one at every n (`spectrum.py`), so it is the
+        # one that sets the depth range; block 1 is then run to exactly that
+        # depth rather than to its own stopping rule.  Running each to its own
+        # rule truncates the COMBINED curve at the faster block's length, which
+        # silently cut the n=4 scan off above 1e-3 the first time this ran.
+        per = {0: block_curve(n, q, 0, max_depth, stop_below=1e-4,
+                              verbose=verbose)}
+        L = len(per[0])
+        per[1] = block_curve(n, q, 1, L, stop_below=None, verbose=verbose)
+        assert per[0][-1]['rel_pair'] >= per[1][-1]['rel_pair'], (
+            'block 1 outlives block 0; the dominant-block assumption in '
+            'spectrum.py is wrong at this n')
+        rows.extend(per[0]); rows.extend(per[1])
         lam1 = spectrum.lambda_1(n, q)
 
         # eps_r = max over the two parity classes, depth by depth.
@@ -200,8 +210,9 @@ def stage_curve(ns, q=2, max_depth=400, verbose=True):
         if verbose:
             print(f'  n={n:>2} lam1={lam1:.6f} depths={T_max} '
                   f'T(1e-1,1e-2,1e-3)='
-                  f'{s["T_rel_0.1"]:.1f},{s["T_rel_0.01"]:.1f},'
-                  f'{s["T_rel_0.001"]:.1f}  '
+                  + ','.join('--' if s[f'T_rel_{e:g}'] is None
+                             else f'{s[f"T_rel_{e:g}"]:.1f}'
+                             for e in EPS_TARGETS) + '  '
                   f'plateau spread {s["plateau_rel"]["spread"]:.4f}  '
                   f'pair/diag {s["collapse_ratio"]:.4f}  '
                   f'leak {s["max_leak"]:.1e}  [{s["seconds"]}s]')

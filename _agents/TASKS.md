@@ -1618,3 +1618,75 @@ hazard. Caught at 5.3e-1 to 7.5e-1.
   the direction it was made.
 - **Transposed applier: exactly 0.0 on the diagonal** at n=6 and n=8. Third
   family, bit-exact.
+
+# BRICKWORK — the route exists, and the driver is ten lines
+
+Full report: `_agents/archivist/brickwork-upstream-2026-08-30.md`.
+
+**Upstream respects the alternation in exactly one place:**
+`eight_notions.py::brickwork_layers` returns a 2-cycle and `notions_curve`
+applies `Ks[t % len(Ks)]`, pinned by a test whose last line asserts
+`not allclose(K0 @ K1, avg @ avg)`. It is dense `2^n x 2^n` at MAX_N=12 —
+**our `apply_layer` already beats it, `O(n 4^n)` against `O(8^n)`.** The only
+missing piece is the **depth-cycle driver**, and
+`registry.LAYER_RULE_APPLIERS['alternating_disjoint'] is None` already names it.
+
+**The 50-qubit figure is not reproducible and never was** — the tensor-network
+library was deleted **six days before the initial commit**. But it is **one
+label, not a max over labels** (the entangled-boundaries `[1 0 ... 0 1]`), and the
+semi-empirical formula is already written out in closed form for open BC.
+
+**Resources, measured tonight with our own code, q=2:**
+
+| route | reach | **binds on** |
+|---|---|---|
+| all-label | 2.85 s n=12, 14.5 s n=13, **101 s n=14** | **TIME, at n=13** (inside 8 GiB) |
+| single-label | 13.7 s at n=24 | **n=26 inside the 120s cap** |
+| dynamic range | min non-zero entry `0.1^(n-1)`, underflows n~307 | **not a factor** |
+
+**The binding resource is TIME — opposite to `graphs/path`, which shares its
+connectivity.** Do not let anyone carry "memory is the wall" across the
+layer-rule axis.
+
+## Decisions taken
+
+1. **Both cells, driver first.** The driver serves both and the single-label
+   route reaches n~26 nearly free, so there is no reason to choose. **Open gets
+   the first curve** because it has a published closed form to check against;
+   periodic follows immediately.
+2. **Square-root route: not yet.** Land the driver first — her recommendation and
+   the right one, since the square-root route needs the driver to validate
+   against anyway.
+3. **`apply_cycle` goes in `shared/kernels.py`**, beside `apply_layer`.
+   `solvers.py` does not exist and this is not the task that should create it.
+4. **`families/README.md` rows: added**, with the `periodic=True` trap recorded.
+
+## Two findings she was not asked for, both of which move the ceiling
+
+**The archived MPS route was archived for a reason that does not apply here.**
+`mps_t2.py` says ARCHIVED / *"90-700x slower than dense CSR"* — and **the entire
+penalty is the `sum_e` over the edge average.** A brickwork half-layer is a
+product of disjoint gates, i.e. a **bond-1 MPO**, and pays none of it. *Anyone
+reading only the STATUS line concludes the opposite of the truth.* Measured bond:
+open n=16 peaks at **18** at T=8 then **decays to 6** by T=24 — peak is early, so
+the eps=0.01 crossing is on the cheap side of it.
+
+**A square-root reduction, verified exactly.** After any **covering** layer the
+state is exactly determined by `2^(n/2)` wall numbers — within-class spread
+**0.00e+00** at n=6,8,10. Periodic's two layers are both perfect matchings, so it
+re-applies **every** layer: **n=48 at today's n=24 cost, exact, inside the cap.**
+Primitives exist upstream inside the PB file (`_ring_half_layer`,
+`_ring_mpo_tensors`).
+
+**Two honest unknowns on it, left UNCLEAR:** open's odd layer leaves two sites
+idle so it is **not covering** and the reduction does not obviously re-apply —
+and open is the cell the figure is about. And the readout normalisation is
+exactly what made upstream refuse to ship PBFE. Her cheap gate: build at n=10,12
+and demand 1e-13 against the single-label route.
+
+## The conflation this family is built to cause
+**A1 is false at EVEN depth; A1'' holds at ODD.** Different assumptions that
+happen to agree on which half of the depths is safe — *and that coincidence is
+what will get them conflated.* **Brickwork is the only family in the grid where
+either is depth-dependent**, so it is the only place the conflation can be
+caught.

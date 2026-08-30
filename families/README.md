@@ -74,7 +74,8 @@ propagate the old name.
 | `perfect_matching` | `PM`, `PCG`, `pm_ensemble` |
 | `graphs/star` | implemented upstream as the degenerate complete bipartite `K(1,n-1)` |
 | `brickwork/open_boundary`, `brickwork/periodic_boundary` | upstream's single `brickwork` maps to **both** of these cells. `registry.translate('brickwork')` refuses to guess — resolve it by hand at every import. |
-| `brickwork/open_boundary` | shares path connectivity with `graphs/path` — **not the same family** |
+| `brickwork/open_boundary` | shares path connectivity with `graphs/path` — **not the same family**. Upstream has no unqualified name for it; see below. |
+| `brickwork_open`, `brickwork_periodic` | our names. **Upstream's bare `brickwork` means PERIODIC** — `periodic=True` is its default and `architectures()` calls it bare — while the Belkin paper's 50-qubit figure is the **open** one. `registry.translate('brickwork')` refuses the bare name, and that refusal is doing real work. |
 | `brickwork/periodic_boundary` | shares cycle connectivity with `graphs/cycle` — **not the same family** |
 
 `PM` and `PCG` are synonyms, both denoting the perfect-matching ensemble.

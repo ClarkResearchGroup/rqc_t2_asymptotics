@@ -960,3 +960,95 @@ Left UNCLEAR deliberately: whether their `spectral_history` object (2^n per
 parity block) is the same object as our exact kernel. If ours is 4^n every
 size in §1 shifts and the corroboration evaporates. One `assert K.shape`
 settles it and it is Sammy's to run, not mine to guess.
+
+# A6 — brickwork search — 2026-08-30, raw record
+
+Upstream baseline: HEAD `91ae5a1`, dirty paths all under
+`pm_ensemble/strong_designs_code/`, `ideas/`, `theory/claude/` — none brickwork.
+Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python`. Cap 600s tonight.
+`uptime` load 1.7 -> 10.0 across the measurement runs (noted per §3 of the
+curated file; the two heaviest rows were taken at the low end).
+
+## Search path, in order (including the dead ends)
+
+1. `grep -ril brickwork` over `*.py|*.md|*.tex|*.json` -> 16 files.
+2. `tools/fast_architectures.py` — read first because the brief named PB as the
+   lead. Confirmed PB/PBFE correlate layers. **Not a dead end after all**: its
+   `_ring_half_layer` / `_ring_mpo_tensors` are plain-brickwork primitives.
+3. `tools/eight_notions.py` — the hit. `brickwork_layers`, `notions_curve`.
+4. `tests/test_eight_notions.py:133` — the pinning test the brief quoted.
+5. Hunt for the 50-qubit figure: `grep brickwork_nscaling` -> only prose.
+   `FIG_REPRODUCTION_STATUS.md` "not attempted yet"; `WORKING_NOTES.md`
+   "does not exist in this repo at all".
+   `git ls-tree -r 30b46f7 | grep -i 'brick|tensor|tn_'` -> EMPTY.
+   `find data -iname '*brick*'` -> empty. `ls plots*/figures | grep brick` ->
+   empty. Conclusion: gone, pre-dating version control.
+6. `theory/belkin_2designs.tex` L413-475 — the entangled-boundaries label and
+   the closed-form alpha/beta. This is where "one label, not a max" came from.
+7. `grep -il 'mps|matrix product|bond dimension'` -> `tools/mps_t2.py`,
+   `ideas/mps_shared_background.md`. Read both.
+8. `tools/figure_common.py:73` FIGURE_MAX_N — no brickwork key. Recorded.
+9. `grep 'class ErrorOverflow'` -> bipartite/sector/complete_graph only.
+
+## Dead ends / things checked that produced nothing
+- `plots/fig_fast_anticoncentration.py`, `plots/fig_complete_extended.py` —
+  match `brickwork` only in prose comments about the paper.
+- `pm_ensemble/*`, `ideas/prompt_tester_reduction.md` — brickwork mentioned as
+  contrast only.
+- `mps_t2` has NO mixed-sector object (`grep sector` -> 3 hits, all about
+  Hamming *parity* inside the same sector). Its "parity" is not our sector.
+- `pb_chain(periods=2)` (the PBFE primitive the `KINDS` comment points at)
+  raises `NotImplementedError`. Not a route to anything.
+
+## Raw measurement output
+
+Scripts (scratchpad, not in repo): `bw.py`, `bw2.py`, `bw3.py`, `bw4.py`.
+All use `shared.kernels.apply_layer` with `[cyc[t % 2]]` as a single-gate-set
+layer, q=2, sector 'same'.
+
+```
+periodic=False: ||K_odd K_even - Kbar^2||_max = 0.334935      (n=6)
+periodic=True : ||K_odd K_even - Kbar^2||_max = 0.178605      (n=6)
+
+full-label T=8 open   n= 8   0.01s  0.0005 GiB  min|nz| 1.000e-07
+                      n=10   0.12s  0.0078 GiB  min|nz| 1.000e-09
+                      n=12   2.85s  0.1250 GiB  min|nz| 1.000e-11
+                      n=13  14.48s  0.5000 GiB  min|nz| 1.000e-12
+                      n=14 101.15s  2.0000 GiB  min|nz| 1.000e-13
+   -> min|nz| = 0.1^(n-1) exactly = r^(n-1), r = (1-2c)/2 at q=2.
+
+1-label T=10 open     n=12   0.003s    0.031 MiB
+                      n=14   0.007s    0.125 MiB
+                      n=16   0.024s    0.500 MiB
+                      n=18   0.121s    2.000 MiB
+                      n=20   0.619s    8.000 MiB
+                      n=22   3.247s   32.000 MiB
+                      n=24  13.735s  128.000 MiB
+
+max eff. Schmidt rank over all cuts, rtol 1e-10, label 100...001:
+ open  n=12  T=2:4  T=4:16 T=8:14 T=12:10 T=16:8  T=20:6  T=24:6   cap 64
+ open  n=16  T=2:4  T=4:15 T=8:18 T=12:14 T=16:10 T=20:8  T=24:6   cap 256
+ per.  n=12  T=2:16 T=4:16 T=8:14 T=12:12 T=16:10 T=20:6  T=24:6   cap 64
+ per.  n=16  T=2:16 T=4:32 T=8:26 T=12:19 T=16:12 T=20:12 T=24:8   cap 256
+
+wall reduction, S(x)/prod_g w(v_g,s_g) constant on wall classes?
+ (w(0,0)=p=0.9, w(0,1)=r=0.1, w(1,*)=0.5)
+ n= 6 per=True  after even layer 0.00e+00 / 8 classes   after odd 2.22e-16 / 8
+ n= 8 per=True  after even layer 0.00e+00 / 16          after odd 3.08e-16 / 16
+ n=10 per=True  after even layer 0.00e+00 / 32          after odd 4.56e-16 / 32
+ n= 6/8/10 per=False after even layer 0.00e+00 / 2^(n/2); odd layer not
+   covering, classes undefined -> not tested (the open-BC unknown).
+```
+
+Derivation behind the wall test, so it is reproducible without me: the gate
+sends both `v=0` inputs to `p|00> + r|11>` and both `v=1` inputs to
+`(|01>+|10>)/2`, so the OUTPUT of a covering layer depends on the input only
+through its wall pattern, and factorises as `f(walls(x)) * prod_g w(v_g, s_g)`.
+Dividing out `prod w` is therefore the exact test, and it returns 0.0 rather
+than 1e-16 because the two are literally the same floating-point product.
+
+## The one thing I would have got wrong without checking
+I initially expected memory to bind, by analogy with `graphs/path`'s spectral
+route (my A1 survey's table). It does not: time binds at n=13 (all-label) and
+n=26 (single-label), both while inside `budget.predict_bytes`. Same
+connectivity, other layer rule, other wall. Recorded in notes.md.

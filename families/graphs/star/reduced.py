@@ -180,3 +180,137 @@ def assert_lumped(n, q, sector, tol=1e-12):
     out['vs_dense'] = float(np.abs(Q - Qd).max())
     assert lump <= tol and out['vs_dense'] <= tol, out
     return out
+
+
+# ---------------------------------------------------------------------------
+# The general Stab(b) orbit chain.  `lumped_chain` above is its `h = 0` case.
+# ---------------------------------------------------------------------------
+#
+# A label `b` is fixed by `Stab(b) = S_h x S_{n-1-h}` acting on the leaves,
+# where `h = |b restricted to leaves|`.  The orbits of that group on labels are
+# indexed by `(c, u, v)`: `c` the hub bit, `u` the number of 1s among the `h`
+# leaves where `b` is 1, `v` the number among the `n-1-h` leaves where `b` is 0.
+# That is `2(h+1)(n-h)` states -- `O(n^2)` -- and `2n` distinct `b` up to
+# automorphism, so `O(n^3)` per depth for the whole family.
+#
+# `h = 0` collapses to the `2n`-state chain and `h = 1` gives `4(n-1)` states,
+# whose spectrum is the trivial isotypic UNION the standard rep -- which is how
+# the full block's `lambda_2` is reached without touching `2^n`.
+
+def orbit_index(n, h):
+    """ `(c, u, v) -> flat index`, and the inverse as a list. """
+    m1, m2 = h + 1, n - h
+    def idx(c, u, v):
+        return (c*m1 + u)*m2 + v
+    states = [(c, u, v) for c in (0, 1) for u in range(m1) for v in range(m2)]
+    return idx, states
+
+
+def orbit_chain(n, q, sector, h):
+    """ The `2(h+1)(n-h)` orbit chain for rows whose leaf weight is `h`.
+
+    One layer picks a leaf uniformly from `n-1`; the probability it is a
+    `b`-marked leaf currently carrying a 1 is `u/(n-1)`, marked carrying 0 is
+    `(h-u)/(n-1)`, unmarked carrying 1 is `v/(n-1)`, unmarked carrying 0 is
+    `(n-1-h-v)/(n-1)`.  Nothing else about the configuration enters.
+    """
+    if not 0 <= h <= n - 1:
+        raise ValueError(f'leaf weight h={h} out of range for n={n}')
+    T = edge_transition(q, sector)
+    idx, states = orbit_index(n, h)
+    N = len(states)
+    m = n - 1
+    Q = np.zeros((N, N))
+    for (c, u, v) in states:
+        row = idx(c, u, v)
+        moves = ((u/m, 1, 'u'), ((h - u)/m, 0, 'u'),
+                 (v/m, 1, 'v'), ((n - 1 - h - v)/m, 0, 'v'))
+        for p, lb, which in moves:
+            if p <= 0.0:
+                continue
+            for c2 in (0, 1):
+                for lb2 in (0, 1):
+                    u2, v2 = u, v
+                    if which == 'u':
+                        u2 = u - lb + lb2
+                        if not 0 <= u2 <= h:
+                            continue
+                    else:
+                        v2 = v - lb + lb2
+                        if not 0 <= v2 <= n - 1 - h:
+                            continue
+                    Q[row, idx(c2, u2, v2)] += p*T[2*c + lb, 2*c2 + lb2]
+    return Q
+
+
+def orbit_multiplicity(n, h):
+    """ `|orbit(c,u,v)| = C(h,u) C(n-1-h,v)`.  This is the number the lumped
+    route reports wrong by if it is dropped (`PATTERN.md` 0.6 item 3). """
+    from math import comb
+    _, states = orbit_index(n, h)
+    return np.array([comb(h, u)*comb(n - 1 - h, v) for (c, u, v) in states],
+                    float)
+
+
+def orbit_haar(n, q, sector, cb, h):
+    """ The Haar reference row of `b`'s OWN class (`A7`), as CLASS MASSES.
+
+    same-sign: `b`'s class is the parity block of `|b| = cb + h`; the measure is
+    `pi(a) ~ s^{|a|}` with `s = (q-1)/(q+1)`, so the mass of orbit `(c,u,v)` is
+    `C(h,u) C(n-1-h,v) s^{c+u+v}` on labels of the right parity and 0 off it.
+
+    mixed: the all-ones label is absorbing and is its own class, with Haar row
+    `delta_b` -- NOT the support measure, which would be wrong by exactly 1.0
+    (`PATTERN.md` 0.6 item 5).  For every other `b` the reference is the support
+    measure `pi(a) ~ (q^2-1)^{#zeros}` on the complement, and the all-ones orbit
+    carries mass 0 there.  The all-ones orbit is INCLUDED in the vector rather
+    than excluded, so a row functional exercises the reference at the one label
+    where a closed form is most likely to be wrong.
+    """
+    idx, states = orbit_index(n, h)
+    mult = orbit_multiplicity(n, h)
+    w = np.zeros(len(states))
+    if sector == 'same':
+        s = (q - 1.0)/(q + 1.0)
+        par = (cb + h) % 2
+        for k, (c, u, v) in enumerate(states):
+            if (c + u + v) % 2 == par:
+                w[k] = mult[k]*s**(c + u + v)
+    else:
+        allones = (h == n - 1 and cb == 1)
+        if allones:
+            w[idx(1, h, 0)] = 1.0
+            return w
+        for k, (c, u, v) in enumerate(states):
+            if c == 1 and u == h and v == n - 1 - h:
+                continue                      # the absorbing label: mass 0
+            w[k] = mult[k]*(q*q - 1.0)**(n - (c + u + v))
+    return w/w.sum()
+
+
+def orbit_start(n, h, cb):
+    """ The delta at `b` itself, in orbit coordinates: `(cb, h, 0)`. """
+    idx, states = orbit_index(n, h)
+    p = np.zeros(len(states))
+    p[idx(cb, h, 0)] = 1.0
+    return p
+
+
+def orbit_tvd_curve(n, q, sector, cb, h, depths):
+    """ `TVD(R_b, pi_b)` at each depth in `depths`, from the orbit chain.
+
+    Carries the DEVIATION `w = P - Pi` and reprojects `w -= w.sum()*Pi` every
+    step (`PATTERN.md` 0.6 item 6, additive gauge -- the unconditional one).
+    `TVD = (1/2) sum_C |w(C)|` is exact on class masses, which is why masses and
+    not per-state probabilities are what the chain carries.
+    """
+    Q = orbit_chain(n, q, sector, h)
+    Pi = orbit_haar(n, q, sector, cb, h)
+    w = orbit_start(n, h, cb) - Pi
+    out, dmax = {}, max(depths)
+    for t in range(1, dmax + 1):
+        w = w @ Q
+        w -= w.sum()*Pi
+        if t in depths:
+            out[t] = 0.5*float(np.abs(w).sum())
+    return out

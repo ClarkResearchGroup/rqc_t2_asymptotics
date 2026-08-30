@@ -1763,3 +1763,76 @@ n=7..10, stable from `T >= 3n`. **Exceptions at n=4,5,6** — weight-2 orbits wi
 tie counts 2, 5, 3. So `relative_weak == anticoncentration` for the cycle at
 n>=7 above handover, and §B's cheap single-row route computes the
 max-over-labels quantity rather than a lower bound, inside that range.
+
+# ANSWERED: the continuum is CONNECTIVITY, not the layer rule
+
+`graphs/complete` is **all-to-all with the graph layer rule**, so it separates the
+two explanations directly. Verified q=2, n=4..80, both parity blocks.
+
+**Raw `g_out(1)` decays** — 0.3366 (n=4) to 0.0052 (n=80) — *which naively looks
+like `graphs/path`.* **It is not.** Both `1-lambda_1` and `g_out` decay like
+`1/n` **together**: `n(1-lambda_1) -> 1.19` (plausibly 6/5) and
+`n*g_out -> 0.417`. So the scale-free diagnostic
+`(lam_1-lam_2)/(1-lam_1) -> ~0.35`, **plausibly 1/3 — a CONSTANT.** On the path
+the same diagnostic is `~29.6/n^2 -> 0`.
+
+| family | connectivity | `(lam1-lam2)/(1-lam1)` | rank 1 |
+|---|---|---|---|
+| path | 1D | `-> 0` | **no legal rank** |
+| cycle | 1D | `-> 0` | no legal rank *by the spectral test* |
+| star | not 1D | `-> 1` | **legal** |
+| complete | all-to-all | `-> ~1/3` | **legal** |
+
+**So it is connectivity.** And this is the **fourth independent confirmation that
+`g_out` alone is the wrong diagnostic** (D11 path, D12 star, D14 cycle, this) —
+raw `g_out` decays on *every* family here, and it separates nothing.
+
+**The `1/n` is pure depth normalisation.** In PM's units,
+`g_out_per_gate = 1-(lam_2/lam_1)^(n/2)`: 0.3403 (n=8), 0.2267 (16), 0.2003 (32),
+0.1904 (64), **0.1885 (80)**. PM's measured band is **0.20-0.24 flat**. *Same
+graph, different layer rule, same isolated top once gates are divided out.*
+
+**Caveat, and it is the interesting half:** `g_out_per_gate` is **still falling**
+(0.34 -> 0.19), so *"complete = PM modulo depth normalisation" is leading-order,
+not an identity* — precisely the Archivist's caveat that `n/2` complete layers are
+independent edges that **may collide** where a PM layer is disjoint.
+
+## PM's mixed-sector mechanism (ii): confirmed in a second family
+`lambda_1(mixed) = lambda_1(same, even)` and `lambda_2(mixed) = lambda_1(same, odd)`
+**exactly, at every n.** So the mixed `g_out` **is** the parity-block splitting,
+and it is `Theta(q^-n)`: 3.64e-2 (n=8), 5.40e-6 (24), 7.85e-13 (48), per-unit-n
+ratio rising 1.87 -> 1.945 toward q=2.
+
+`PATTERN.md` §2.4 calls this family a *candidate* and says nobody had looked at a
+second. **This is the second and it confirms.** Consequence: mixed is **case 2**,
+`r=2` **required**, `r=1` true and vacuous — and the pair is **tight AND
+isolated**, so there *is* a legal cut.
+
+**Verified range n<=48.** At n=56, 64, 80 it reads 2.8e-15, 3.7e-15, **-6.7e-16**
+— the float64 floor with the **sign gone negative**. *The unnamed third resource
+arriving early and quietly.*
+
+## Two structural facts that must not be carried across
+- **Weight bandwidth is exactly 2 in same-sign and exactly 1 in MIXED.** Upstream's
+  *"exactly tridiagonal, decoupled even-h/odd-h chains"* is a **same-sign**
+  statement; the mixed chain steps by one and **does not decouple by parity.**
+- **The whole distinct `2^n` spectrum comes off one `(n/2+1)^2` matrix** — `K`
+  commutes with `S_n` and `{0,1}^n` carries only two-row irreps, so the
+  `Stab(b)`-invariant blocks give every distinct value once. Measured mismatch
+  **0.0e+00** at n=6 and n=8, both sectors. That is why n=80 costs a second.
+
+## §0.6 item 4's gauge rule is backwards a SECOND time
+`|symmetrised eigh - stochastic eigvals|` on the top 4, mixed: 3.9e-15 (n=8) to
+9.5e-9 (n=32), `~1.6^n`. **The degrading side is the STOCHASTIC solve** —
+eigenvalue error `kappa(V) eps` with `kappa = sqrt(pi_max/pi_min)`, while `eigh`
+on a symmetric matrix is unconditional. §0.6 item 4's ceiling is about eigenvector
+**tails** — opposite direction, different readout. PM's Implementer found the same
+rule backwards on a different object.
+
+## PLAN-D15 — "predict every stage" is a class, not a lesson
+`spectral.py`'s first version ran a gauge stage at n=128,256 (16641 states, 2.2 GB,
+general eigensolve) and was **killed at 600 s**, because *the prediction it printed
+covered a different stage.* **Identical failure to `families/graphs/path/phase0.py`
+— different family, different agent, within a day.** Two sightings makes it a
+class: **`predict()` must be derived from the stage list**, and that belongs in
+`PATTERN.md` Phase 0 rather than being relearned per implementer.

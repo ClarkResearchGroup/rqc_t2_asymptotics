@@ -129,12 +129,24 @@ def stage_gate(verbose=True):
     return out
 
 
+#: Sizes for the gauge comparison.  BOUNDED, and the bound is the point: the
+#: stochastic half uses a general (non-symmetric) `eigvals`, which is ~10x an
+#: `eigh` and has no structure to exploit.  The first version of this file ran
+#: it at n = 128 and 256 -- (n/2+1)^2 = 4225 and 16641 states, i.e. a 2.2 GB
+#: dense matrix and a general eigensolve on it -- and was killed at 600 s.  The
+#: prediction printed by `main` covered `stage_gaps` only and not this stage.
+#: That is `graphs/path`'s recorded failure repeated on this family: the
+#: prediction was not wrong about what it modelled, it did not model the stage
+#: that blew the cap.  `predicted_seconds` below now derives from every stage.
+GAUGE_NS = (8, 16, 24, 32)
+
+
 def stage_gauge(verbose=True):
     """ Measure the `n` at which the symmetrised solve parts company with the
     stochastic one, rather than remembering a ceiling (audit C1 Class 2). """
     out = []
     q = 2
-    for n in (8, 16, 32, 64, 128, 256):
+    for n in GAUGE_NS:
         h = n//2
         for sector in ('same', 'mixed'):
             for name, mask in class_masks(n, h, sector).items():
@@ -183,15 +195,87 @@ def stage_gaps(ns, verbose=True):
     return out
 
 
+#: Measured on this machine: seconds per (states^3) for `eigh` and for the
+#: general `eigvals`.  Calibrated, not guessed -- see `working_notes.md`.
+SEC_PER_EIGH = 1.2e-10
+SEC_PER_EIGVALS = 1.4e-9
+
+
+def predict(ns):
+    """ Wall time for EVERY stage, including the ones outside `ns`. """
+    def states(n):
+        return ((n//2) + 1)*(n - n//2 + 1)
+    # stage_gate: two n, two sectors, one general eigvals on the 2^n kernel and
+    # one on the orbit chain
+    t = sum(2*(SEC_PER_EIGVALS*(1 << n)**3 + SEC_PER_EIGVALS*states(n)**3)
+            for n in (6, 8))
+    # stage_gauge: symmetric + general solve per class per sector
+    g = sum(3*(SEC_PER_EIGH + SEC_PER_EIGVALS)*states(n)**3 for n in GAUGE_NS)
+    # stage_gaps: one eigh per class per sector
+    p = sum(3*SEC_PER_EIGH*states(n)**3 for n in ns)
+    mx = max(states(n) for n in list(ns) + list(GAUGE_NS) + [8])
+    return dict(seconds=t + g + p, max_states=mx, max_mb=mx*mx*8/1e6,
+                detail=(f'gate {t:.1f} s, gauge {g:.1f} s '
+                        f'(n <= {max(GAUGE_NS)}), gaps {p:.1f} s '
+                        f'(n <= {max(ns)})'))
+
+
+def stage_parity_split(ns, verbose=True):
+    """ `lambda_1(even block) - lambda_1(odd block)` in the SAME-SIGN sector.
+
+    WHY THIS IS THE RIGHT PLACE TO MEASURE IT.  The mixed sector's top two
+    eigenvalues ARE these two numbers (G2's similarity, seen per class), so the
+    mixed sector's `g_out(1)` is set by this split.  But reading the split off
+    the mixed block means subtracting two nearly equal eigenvalues of one
+    matrix; reading it off the two same-sign parity blocks means comparing the
+    top eigenvalue of two SEPARATE symmetric matrices, each accurate to
+    `eps * ||M||`.  Same number, one route conditioned by the split itself and
+    one not.
+
+    Also reports the gate-normalised gap `1 - (lambda_2/lambda_1)^(n/2)`: this
+    family applies ONE gate per layer where `perfect_matching` applies `n/2`, so
+    a comparison of the two at equal `T` compares `T` gates against `Tn/2`
+    (`PATTERN.md` 0.7).  The normalised number is the one that may be set beside
+    PM's measured `g_out(1) = 0.20-0.24`.
+    """
+    out = []
+    q = 2
+    for n in ns:
+        h = n//2
+        m = class_masks(n, h, 'same')
+        ev_e = class_spectrum(n, h, q, 'same', m['parity_block_even'], k=3)
+        ev_o = class_spectrum(n, h, q, 'same', m['parity_block_odd'], k=3)
+        split = float(ev_e[1] - ev_o[1])
+        g_out = float(1 - ev_e[2]/ev_e[1])
+        rec = dict(n=n, q=q,
+                   lambda_1_even=float(ev_e[1]), lambda_1_odd=float(ev_o[1]),
+                   parity_split=split,
+                   relative_split=split/float(ev_e[1]),
+                   gap_even=float(1 - ev_e[1]),
+                   g_out_1_same_even=g_out,
+                   n_times_g_out=n*g_out,
+                   n_times_gap=n*float(1 - ev_e[1]),
+                   per_relaxation=float((ev_e[1] - ev_e[2])/(1 - ev_e[1])),
+                   g_out_1_per_gate=float(1 - (ev_e[2]/ev_e[1])**(n/2)))
+        out.append(rec)
+        if verbose:
+            print(f'  n={n:>4}  lam_1(even) {ev_e[1]:.12f}  lam_1(odd) '
+                  f'{ev_o[1]:.12f}  split {split:.3e}  n(1-lam_1) '
+                  f'{rec["n_times_gap"]:.4f}  n*g_out {rec["n_times_g_out"]:.4f}'
+                  f'  g_out per GATE {rec["g_out_1_per_gate"]:.4f}')
+    return out
+
+
 def main():
     t0 = time.time()
     ns = [int(x) for x in (sys.argv[1:] or
                            ['4', '6', '8', '10', '12', '16', '20', '24', '32',
-                            '40', '48', '64'])]
-    print('PREDICT: the orbit chain at h=n/2 has (n/2+1)^2 states; the '
-          f'largest here is n={max(ns)} -> {(max(ns)//2+1)**2} states, one '
-          'eigh per class per sector. Cubic in the state count, so '
-          f'~{((max(ns)//2+1)**2/1000)**3*1.0:.2f} s for the largest solve.')
+                            '40', '48', '56', '64'])]
+    est = predict(ns)
+    print(f'PREDICT (every stage, PATTERN.md rule 16): {est["detail"]}\n'
+          f'  total ~{est["seconds"]:.0f} s against the {cap.CAP_SECONDS:.0f} s '
+          f'cap; largest dense block {est["max_states"]} states = '
+          f'{est["max_mb"]:.1f} MB')
     with cap.capped():
         print('\nGATE: does the h=n/2 orbit chain carry the whole spectrum?')
         gate = stage_gate()
@@ -199,10 +283,14 @@ def main():
         gauge = stage_gauge()
         print('\nG1 + G3: gaps within each ergodic class')
         gaps = stage_gaps(ns)
+        print('\nthe parity split -- what sets the MIXED sector g_out(1)')
+        split = stage_parity_split(ns)
     rec = dict(family='graphs/complete', q=2,
                generated_by='families/graphs/complete/spectral.py',
                cost_seconds=round(time.time() - t0, 2),
-               spectrum_gate=gate, gauge=gauge, gaps=gaps)
+               predicted_seconds=round(est['seconds'], 2),
+               spectrum_gate=gate, gauge=gauge, gaps=gaps,
+               parity_split=split)
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(here, 'reference'), exist_ok=True)
     path = os.path.join(here, 'reference', 'spectral.json')

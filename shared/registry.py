@@ -111,10 +111,21 @@ GRID = {
 #: `ACTIVE` is the set a sweep over "every family we can run" should iterate;
 #: `GRID` is the set a taxonomy question should consult.  They are separate on
 #: purpose -- see `active()`.
+#:
+#: The two `alternating_disjoint` cells are active while
+#: `LAYER_RULE_APPLIERS['alternating_disjoint']` is still `None`, and that is
+#: consistent rather than an oversight: `ACTIVE` says the family module exists
+#: and satisfies the interface, `LAYER_RULE_APPLIERS` says a SHARED applier is
+#: wired to the rule.  Brickwork's depth-cycle driver lives at
+#: `families/brickwork/cycle_driver.py` pending promotion to
+#: `shared.kernels.apply_cycle`; until it is promoted, `applier_for` correctly
+#: refuses, and its refusal message already names this exact gap.
 ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('path', 'edge_averaged'),
                     ('cycle', 'edge_averaged'),
-                    ('complete', 'edge_averaged')})
+                    ('complete', 'edge_averaged'),
+                    ('path', 'alternating_disjoint'),
+                    ('cycle', 'alternating_disjoint')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our

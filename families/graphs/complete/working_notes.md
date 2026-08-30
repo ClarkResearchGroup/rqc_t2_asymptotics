@@ -185,3 +185,157 @@ that manufactures design certificates. **The normalisation guard `sum_O P[O] = 1
 fires at every single instance**, at 0.83 down to 0.29. That is the guard.
 
 Records: `families/graphs/complete/reference/reduced_gate.json`.
+
+## 2026-08-30 — Iggy Implementer (complete) — THE HEADLINE: g_out(1), both sectors, n = 4..80
+
+`spectral.py`, **1.47 s** for everything below (predicted 1 s). Reach is `n = 80`
+inside a second, and it is not near any wall.
+
+### The route: the whole distinct `2^n` spectrum off one `O(n^2)` matrix
+
+`K` commutes with `S_n`, and `{0,1}^n` as an `S_n`-set is `(+)_h M^{(n-h,h)}`, so
+**only two-row irreps appear**. `S^{(n-j,j)}` sits in `M^{(n-h,h)}` iff
+`j <= min(h, n-h)`, with multiplicity one because `(S_n, S_h x S_{n-h})` is a
+Gelfand pair. So the `Stab(b)`-invariant subspace is `K`-invariant and
+`spec(K|W_b) = ∪_{j <= min(h,n-h)} spec(B_j)`, each value once. **At
+`h = floor(n/2)` every distinct eigenvalue of the `2^n` kernel appears in an
+orbit chain of `(n/2+1)^2` states.**
+
+Measured, not asserted (`stage_gate`): the dense `2^n` kernel at n=6 (64 states)
+has **15** distinct eigenvalues and the 16-state orbit chain has the same 15,
+worst mismatch **0.0e+00**; at n=8 (256 states) **24** distinct against the
+25-state chain's 24, worst mismatch **0.0e+00**. Both sectors.
+
+Multiplicities are lost this way and the distinct values are not — recorded
+because `PATTERN.md` 0.6 item 7 asks for `(value, multiplicity)` pairs; the
+multiplicity is `dim S^{(n-j,j)} = C(n,j) - C(n,j-1)` from the branching rule.
+
+### A7's restrictions, per sector, asserted in code
+
+- same-sign: the two **parity blocks of `|a|`**. In orbit coordinates `|a|=k+l`
+  and the chain moves it by 0 or ±2, so it is a mask.
+- mixed: the **absorbing all-ones label** (orbit `(h, n-h)`) and its complement;
+  delete that one row and column. No parity decomposition exists in this sector.
+Both restrictions carry an assert that `lambda_0 = 1` and `lambda_1 < 1`.
+
+### SAME-SIGN — `g_out(1)` decays like `1/n`, and that is the DEPTH NORMALISATION, not a continuum
+
+| n | `lambda_1` (even) | `lambda_2` | `g_out(1)` | `n(1-lambda_1)` | `n*g_out` | `(lam1-lam2)/(1-lam1)` |
+|---|---|---|---|---|---|---|
+| 4 | 0.753729 | 0.500000 | 0.3366 | 0.9851 | 1.3465 | 1.030 |
+| 8 | 0.882438 | 0.795293 | 0.0988 | 0.9405 | 0.7900 | 0.741 |
+| 16 | 0.929558 | 0.900156 | 0.0316 | 1.1271 | 0.5061 | 0.417 |
+| 32 | 0.963387 | 0.950020 | 0.0139 | 1.1716 | 0.4440 | 0.365 |
+| 64 | 0.981457 | 0.975002 | 0.0066 | 1.1867 | 0.4209 | 0.348 |
+| 80 | 0.985131 | — | 0.0052 | 1.1895 | 0.4166 | ~0.350 |
+
+**Read the last three columns, not the third.** Both `1 - lambda_1` and
+`g_out(1)` decay like `1/n`, and they decay **together**:
+
+- `n(1 - lambda_1) -> 1.19` and still creeping up at n=80. Plausibly `6/5`.
+- `n * g_out(1) -> 0.417` and still creeping down.
+- `(lambda_1 - lambda_2)/(1 - lambda_1)` — `PATTERN.md` 0.3's diagnostic, "how
+  much faster the second mode decays per relaxation time" — **converges to
+  ~0.35, plausibly 1/3. It is a CONSTANT.**
+
+**This is not the path's third case.** On `graphs/path` the same diagnostic is
+`~29.6/n^2` and goes to zero: the top of the spectrum is a continuum and no rank
+is legal. Here it is flat. **`graphs/complete`'s same-sign top of spectrum is
+ISOLATED in the only scale-free sense there is, and `r = 1` is legal.**
+
+### The headline the family was scoped to answer
+
+The question: is `g_out` flat like `perfect_matching`'s (⟹ the path/cycle
+continuum is about **connectivity**) or decaying like `graphs/path`'s (⟹ it is
+about the **layer rule**)?
+
+**The answer is that the raw comparison was miscalibrated, and once it is
+calibrated the answer is: connectivity.** `graphs/complete` and
+`perfect_matching` sit on the same graph `K_n`; the only difference is that a PM
+layer is `n/2` gates and a `graphs/*` layer is **one** (`PATTERN.md` 0.7). So
+complete's relaxation time in *layers* is `n/2` times PM's, and its raw `g_out`
+per layer must decay like `1/n` for that reason alone. Convert to PM's units —
+`g_out_per_gate = 1 - (lambda_2/lambda_1)^(n/2)`:
+
+| n | 8 | 16 | 24 | 32 | 48 | 64 | 80 |
+|---|---|---|---|---|---|---|---|
+| `g_out(1)` per GATE | 0.3403 | 0.2267 | 0.2076 | 0.2003 | 0.1936 | 0.1904 | 0.1885 |
+
+**PM's measured band is `0.20`–`0.24`, flat in `n`.** Complete lands at `0.19`,
+drifting down by `0.002` per doubling of `n` from n=32. Same graph, different
+layer rule, **same isolated top of spectrum once the gate count is divided out.**
+
+So: the `graphs/path` / `graphs/cycle` continuum is a fact about the
+**connectivity** (a 1D chain's spectral density is continuous at the top), not
+about the one-gate layer rule. `graphs/complete` is the control that separates
+them, and it comes down on the connectivity side. **Verified range: `q = 2`,
+`n = 4..80`, same-sign sector, both parity blocks.**
+
+*Caveat, stated because it is the interesting half:* `g_out_per_gate` is not
+constant — it falls from 0.34 to 0.19 over n=8..80 and is still falling. So the
+statement "complete = PM modulo the depth normalisation" is **leading-order and
+not an identity**, which is exactly what the Archivist's caveat predicted (a PM
+layer is a *disjoint* matching; `n/2` complete layers are `n/2` independent
+edges that may **collide**).
+
+### MIXED — a near-degenerate top pair, `g_out(1) = Theta(2^-n)`. This is PM's mechanism (ii), in a SECOND family
+
+`lambda_1(mixed) = lambda_1(same, even block)` and
+`lambda_2(mixed) = lambda_1(same, odd block)`, exactly, at every `n` — G2's
+sector similarity seen per class. So the mixed sector's `g_out(1)` **is** the
+gap between the two same-sign parity blocks, and it collapses:
+
+| n | 8 | 12 | 16 | 20 | 24 | 28 | 32 | 40 | 48 |
+|---|---|---|---|---|---|---|---|---|---|
+| `lam_1(even) - lam_1(odd)` | 3.64e-2 | 6.16e-3 | 7.20e-4 | 6.58e-5 | 5.40e-6 | 4.18e-7 | 3.11e-8 | 1.61e-10 | 7.85e-13 |
+
+Ratio per unit `n`: 1.87 (n=20->24), 1.90, 1.91, 1.935 (32->40), **1.945**
+(40->48) — rising toward `q = 2`. **`Theta(q^-n)`, and the split is measured, not
+assumed.** `PATTERN.md` 2.4 mechanism (ii) says: "any family whose mixed sector
+splits into two parity blocks differing by an `O(q^-n)` normaliser is a
+*candidate*, and nobody has looked at a second one." **This is the second one,
+and it confirms.**
+
+Consequences, in `PATTERN.md`'s own vocabulary:
+- **The mixed sector of `graphs/complete` is case 2 (exponentially tight pair),
+  not case 1 and not case 3.** `r = 2` is required; `r = 1` is true and vacuous.
+- The pair is **tight and isolated**: `g_out` from the pair *down* is the
+  same-sign `g_out`, i.e. `0.42/n` per layer / `0.19` per gate, so there IS a
+  boundary to cut at.
+- Treating the pair as exactly degenerate costs `s * g_in = s * O(2^-n)`, below
+  every numerical floor here.
+
+**Verified range for the split: `q = 2`, `n = 4..48`.** At `n >= 56` the split is
+`2.8e-15`, `3.7e-15`, and **`-6.7e-16` at n=80** — i.e. it has reached the
+float64 floor and the sign has gone negative. That is the floor, not a physical
+crossing, and n=56 upward must not be quoted. This is the third-resource failure
+the Archivist named, arriving early and quietly; the cure if the exponent is ever
+wanted past n=48 is exact/extended arithmetic, not a bigger matrix.
+
+### Gauge — measured, not remembered (audit C1 Class 2)
+
+`|symmetrised eigh - stochastic eigvals|` on the top 4, mixed sector,
+complement-of-absorbing restriction: **3.9e-15 (n=8), 2.4e-13 (16), 1.3e-11 (24),
+9.5e-9 (32)** — growing roughly `1.6^n`. Same-sign is flat at `1e-15 .. 7e-15`
+over the same range.
+
+**And the divergence is the STOCHASTIC solve degrading, not the symmetrised
+one.** `eigh` on a real symmetric matrix returns eigenvalues accurate to
+`eps ||M||` unconditionally; a general `eigvals` in the stochastic gauge has
+eigenvalue error `~ kappa(V) eps` with `kappa(V) = sqrt(pi_max/pi_min) = e^O(n)`.
+So for **eigenvalues** the symmetrised gauge is the accurate one and the
+stochastic one is the ceiling. `PATTERN.md` 0.6 item 4's ceiling is about
+eigenvector **tails**, which is the opposite direction and a different readout —
+**carry the readout with the number.** `S_ij = sqrt(W_ij W_ji)` is built from the
+kernel, never from `pi`.
+
+### A cap incident, recorded rather than fixed quietly
+
+The first version of `spectral.py` ran the gauge stage at `n = 128, 256`:
+`(n/2+1)^2` = 4225 and 16641 states, a **2.2 GB** dense matrix and a general
+eigensolve on it. **Killed at 600 s.** The prediction it printed covered
+`stage_gaps` and not `stage_gauge` — the *identical* failure recorded in
+`families/graphs/path/phase0.py`, on a different family, by a different agent,
+within a day. The prediction was not wrong about what it modelled; it did not
+model the stage that blew the cap. Now `predict()` derives from every stage and
+the gauge sizes are bounded with the reason written at the constant.

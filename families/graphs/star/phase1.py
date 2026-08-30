@@ -53,7 +53,43 @@ from shared import notions as N                                    # noqa: E402
 from shared import budget as cap                                   # noqa: E402
 from families.graphs.star import ensemble, reduced                 # noqa: E402
 
-SUPPORT_REL_TOL = 1e-12          # PATTERN.md 0.6 item 2: relative, never `> 0`
+#: THE SUPPORT TEST IS THE EXACT-ZERO ONE HERE, AND THAT IS NOT A RELAXATION.
+#: `PATTERN.md` 0.6 item 2 says to test support with a RELATIVE tolerance rather
+#: than a bare `> 0` -- and says why in the same breath: *"a reference row
+#: computed from traces places its exact zeros at +/-1e-17; closed-form
+#: references have exact zeros and are safe."*  `reduced.orbit_haar` is a closed
+#: form whose off-parity entries are assigned exactly `0.0`, so it is the safe
+#: case, and the relative test is the WRONG one for it.
+#:
+#: MEASURED COST OF GETTING THIS BACKWARDS, because I did, and it produced a
+#: plausible wrong answer rather than an error.  With a relative tolerance of
+#: `1e-12` the mask starts deleting GENUINE support once
+#: `pi_min/pi_max ~ ((q-1)/(q+1))^n` falls below it, i.e. `n > ~25` at `q = 2`.
+#: At `n = 40` it kept 363 of the 414 same-parity orbits, and the reported pair
+#: max was attained at an orbit with `Pi/Pi_max = 2.4e-12` -- sitting ON the
+#: cliff.  The number changed, the leader label changed, and nothing raised.
+#:
+#: `shared.notions.row_functionals` uses the same relative form
+#: (`H > SUPPORT_TOL * max(H)`), so the DENSE route has the same defect above
+#: `n ~ 25`.  It is invisible below that, which is exactly where the dense route
+#: can be gated.  Reported upward as a shared-layer finding; not patched here.
+SUPPORT_REL_TOL = 0.0            # exact zeros: see above
+
+#: The star's float64 dynamic-range budget, which is the resource this family
+#: actually runs out of (archivist 2026-08-30: our repo has no vocabulary for
+#: it).  `Pi[(cb, h, 0)] ~ 2 * 3^-h / (4/3)^n`, so the ratio gauge starts at
+#: `1/Pi ~ 10^(0.6 n)` and overflows float64 near `n ~ 510`.  Asserted, with the
+#: resource NAMED, rather than left to produce `inf/inf = nan` and a silent
+#: wrong crossing depth.
+PI_MIN_FLOOR = 1e-290
+
+
+class DynamicRangeExceeded(OverflowError):
+    """ The reference measure has reached the bottom of float64.
+
+    NOT a time wall and NOT a memory wall.  Raised so that a run which hits it
+    says so instead of returning NaN-poisoned thresholds.
+    """
 
 #: Above this `n` the max over rows is taken over a DOCUMENTED SUBSET of leaf
 #: weights rather than all `n` of them -- the middle `h` cost `O(n^2)` states
@@ -69,6 +105,11 @@ def row_curve(n, q, sector, cb, h, depths):
     Pi = reduced.orbit_haar(n, q, sector, cb, h)
     idx, _ = reduced.orbit_index(n, h)
     home = idx(cb, h, 0)
+    if Pi[Pi > 0].min() < PI_MIN_FLOOR:
+        raise DynamicRangeExceeded(
+            f'n={n} h={h}: smallest positive reference mass '
+            f'{Pi[Pi > 0].min():.3e} is below the float64 floor. This is the '
+            f'DYNAMIC RANGE resource, not time and not memory.')
     supp = Pi > SUPPORT_REL_TOL*Pi.max()
     if not supp[home]:
         # the mixed sector's absorbing all-ones row: Pi = delta_b, and the row
@@ -168,9 +209,11 @@ def depth_to_reach(curve, key, eps):
 def main():
     q = 2
     nmax = int(sys.argv[1]) if len(sys.argv) > 1 else 24
+    NMIN = int(os.environ.get('NMIN', 6))
     NS = [n for n in list(range(6, 41)) + [44, 48, 52, 56, 60, 68, 80, 96,
-                                           112, 128, 160, 192, 224, 256]
-          if n <= nmax]
+                                           112, 128, 160, 192, 224, 256, 320,
+                                           384, 448, 512]
+          if NMIN <= n <= nmax]
     outdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'results')
     os.makedirs(outdir, exist_ok=True)
 
@@ -187,7 +230,7 @@ def main():
             t0 = time.time()
             # depth budget: the gap is ~3/(4n), so the relaxation time is ~4n/3;
             # 12 relaxation times reaches well below 1e-3 at every n tested.
-            Tmax = int(np.ceil(16*n)) + 20
+            Tmax = int(np.ceil(20*n)) + 40
             depths = list(range(1, Tmax + 1))
             subset = None if n <= NFULL else 'subset'
             c = family_curve(n, q, 'same', depths, subset=subset)

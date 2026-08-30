@@ -1,0 +1,206 @@
+[
+ {
+  "Tmax": 1400,
+  "additive_weak@0.001": 818.8054961872507,
+  "additive_weak@0.01": 612.9228395105669,
+  "additive_weak@0.1": 406.86020607206723,
+  "anticoncentration@0.001": 916.8403824913812,
+  "anticoncentration@0.01": 711.3615522472226,
+  "anticoncentration@0.1": 509.36057795964274,
+  "argmax_diagonal": [
+   0,
+   67
+  ],
+  "argmax_pair": [
+   0,
+   67
+  ],
+  "collapse_ratio": 1.0,
+  "h_set": "subset",
+  "h_values": [
+   0,
+   1,
+   2,
+   34,
+   65,
+   66,
+   67
+  ],
+  "n": 68,
+  "relative_weak@0.001": 1059.412831962977,
+  "relative_weak@0.01": 853.9239672504447,
+  "relative_weak@0.1": 651.8277066990637,
+  "seconds": 0.38010597229003906,
+  "tie_count_pair": 1
+ },
+ {
+  "Tmax": 1640,
+  "additive_weak@0.001": 974.4757144206201,
+  "additive_weak@0.01": 731.7603955646241,
+  "additive_weak@0.1": 488.8201158461948,
+  "anticoncentration@0.001": 1097.605926297048,
+  "anticoncentration@0.01": 855.3658421934822,
+  "anticoncentration@0.1": 617.2132052261079,
+  "argmax_diagonal": [
+   0,
+   79
+  ],
+  "argmax_pair": [
+   0,
+   79
+  ],
+  "collapse_ratio": 1.0,
+  "h_set": "subset",
+  "h_values": [
+   0,
+   1,
+   2,
+   40,
+   77,
+   78,
+   79
+  ],
+  "n": 80,
+  "relative_weak@0.001": 1266.5881118212862,
+  "relative_weak@0.01": 1024.3385083653611,
+  "relative_weak@0.1": 786.0953847151761,
+  "seconds": 0.4191768169403076,
+  "tie_count_pair": 1
+ },
+ {
+  "Tmax": 1960,
+  "additive_weak@0.001": 1183.3141951581938,
+  "additive_weak@0.01": 891.4848979346954,
+  "additive_weak@0.1": 599.3720259921214,
+  "anticoncentration@0.001": 1342.3903289491568,
+  "anticoncentration@0.01": 1051.131819152148,
+  "anticoncentration@0.1": 764.7769763517143,
+  "argmax_diagonal": [
+   0,
+   95
+  ],
+  "argmax_pair": [
+   0,
+   95
+  ],
+  "collapse_ratio": 1.0,
+  "h_set": "subset",
+  "h_values": [
+   0,
+   1,
+   2,
+   48,
+   93,
+   94,
+   95
+  ],
+  "n": 96,
+  "relative_weak@0.001": 1546.5673901994817,
+  "relative_weak@0.01": 1255.2998014442371,
+  "relative_weak@0.1": 968.8585942152419,
+  "seconds": 0.5904130935668945,
+  "tie_count_pair": 1
+ },
+ {
+  "Tmax": 2280,
+  "additive_weak@0.001": 1393.964084725572,
+  "additive_weak@0.01": 1053.018280852401,
+  "additive_weak@0.1": 711.73118799088,
+  "anticoncentration@0.001": 1590.8027051217891,
+  "anticoncentration@0.01": 1250.5234580806334,
+  "anticoncentration@0.1": 915.9662403270737,
+  "argmax_diagonal": [
+   0,
+   111
+  ],
+  "argmax_pair": [
+   0,
+   111
+  ],
+  "collapse_ratio": 1.0,
+  "h_set": "subset",
+  "h_values": [
+   0,
+   1,
+   2,
+   56,
+   109,
+   110,
+   111
+  ],
+  "n": 112,
+  "relative_weak@0.001": 1830.162648078524,
+  "relative_weak@0.01": 1489.8746077597248,
+  "relative_weak@0.1": 1155.2337833403192,
+  "seconds": 0.7881069183349609,
+  "tie_count_pair": 1
+ },
+ {
+  "Tmax": 2600,
+  "additive_weak@0.001": 1606.1607272648587,
+  "additive_weak@0.01": 1216.096877606141,
+  "additive_weak@0.1": 825.6345994024309,
+  "anticoncentration@0.001": 1842.3115983594582,
+  "anticoncentration@0.01": 1453.0101877459506,
+  "anticoncentration@0.1": 1070.2505052970162,
+  "argmax_diagonal": [
+   0,
+   127
+  ],
+  "argmax_pair": [
+   0,
+   127
+  ],
+  "collapse_ratio": 1.0,
+  "h_set": "subset",
+  "h_values": [
+   0,
+   1,
+   2,
+   64,
+   125,
+   126,
+   127
+  ],
+  "n": 128,
+  "relative_weak@0.001": 2116.8471972535913,
+  "relative_weak@0.01": 1727.537205042788,
+  "relative_weak@0.1": 1344.6958219650658,
+  "seconds": 1.0320749282836914,
+  "tie_count_pair": 1
+ },
+ {
+  "Tmax": 3240,
+  "additive_weak@0.001": 2034.4515188300702,
+  "additive_weak@0.01": 1546.1488731649067,
+  "additive_weak@0.1": 1057.334607891224,
+  "anticoncentration@0.001": 2353.1295009270843,
+  "anticoncentration@0.01": 1865.7812613420706,
+  "anticoncentration@0.1": 1386.616264313255,
+  "argmax_diagonal": [
+   0,
+   159
+  ],
+  "argmax_pair": [
+   0,
+   159
+  ],
+  "collapse_ratio": 1.0,
+  "h_set": "subset",
+  "h_values": [
+   0,
+   1,
+   2,
+   80,
+   157,
+   158,
+   159
+  ],
+  "n": 160,
+  "relative_weak@0.001": 2698.003814210107,
+  "relative_weak@0.01": 2210.6472628253055,
+  "relative_weak@0.1": 1731.403124634656,
+  "seconds": 1.9135029315948486,
+  "tie_count_pair": 1
+ }
+]

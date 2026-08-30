@@ -35,6 +35,17 @@ along an amplitude ratio of `3^(3/2)`, and the true exponent is `2(1-q^-2)` — 
 `3/2` was an artefact of `q=2`, where every 3 is `(q+1)/(q-1)` and `q^2-1` at once.
 Corrected everywhere and retracted to Theo, who had it as a hint.*
 
+*And a conclusion I reported to you has been **reversed**. I told you the continuum
+question came down to **connectivity**. It does not — it comes down to
+**symmetry**. The star's `g_out(1)` decays exactly as the path's does, and a star
+isn't 1D, yet it is rank-1-legal. The star and the cycle then turned out to be
+telling the same story from opposite geometries: **the subleading eigenvector is
+annihilated by the label's own symmetry** — standard rep of `S_{n-1}` against a
+leaf-symmetric label on one, momentum against a rotation-invariant label on the
+other. So the legal rank depends on **the label's stabiliser**, not on the
+spectrum. Percy is restructuring the playbook around it; that's a missing concept
+rather than a wrong number.*
+
 *Also: **two believed walls were not walls.** The star's was thought to be `n~20`;
 it is `n~512`, where `n=448` finishes in 24 seconds. Same error as
 `FIGURE_MAX_N=22` — a recorded stopping point read as a reach. Twice now.*

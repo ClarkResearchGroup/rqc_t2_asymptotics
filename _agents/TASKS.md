@@ -6030,3 +6030,51 @@ visible in a quantity nobody fitted.
 its original purpose. Residuals-against-a-fit stop being the unit; the reportable
 object is **the local rate and its approach**. The `STATUS.md` decision item is
 closed.
+
+## A NEW PLAYBOOK STEP: the dominant EIGENVECTOR, before any amplitude
+The user's call, inserted between 2.6 and 2.7. **The diagnosis that motivates it:**
+2.7 already says *"guess a limiting form for the dominant eigenvector ... evaluate
+it at the dominant label"* — and it **bundles** the two, so an agent who skips
+straight to guessing the amplitude has still nominally done 2.7.
+
+**Every family did exactly that.** All seven cells have a closed-form dominant
+**eigenvalue** — 2.6 is complete across the grid — and **not one has a derived
+amplitude.** The two red constants were obtained by measuring `A(n)`, fitting the
+constant, then trying to **recognise the decimal**: `10c/9pi^2` (cycle, five
+significant figures at q=2, wrong by 3x at q=3) and `1/sqrt6` (star, 7e-5 at q=2,
+no companion form at q=3 or 4). **A recognised decimal carries no q-dependence
+with it, so there is nothing to check except luck.**
+
+**The new step's shape:** find a semi-empirical form for the eigenvector *as an
+object*, with a done-when about the eigenvector rather than a depth curve. If it
+lands, the amplitude falls out — and it gives **every label at once**, not just
+the extremal one, which is the argument for paying the cost. If it fails,
+**guessing the amplitude directly stays allowed but carries more suspicion, and a
+different status tag**: the two are not the same claim.
+
+**2.7's existing warning belongs in the new step**, since it is a criterion on the
+eigenvector and not on the amplitude read off it: **an `L2`-accurate eigenvector
+is not evidence for an amplitude.** The amplitude is a *pointwise* value at a
+label in the tail of `pi`, so `L2` accuracy `eta` pins it only to
+`2 eta / sqrt(sigma)`. **The guess must be a pointwise asymptotic valid uniformly
+down to the extremal label.**
+
+**Two rules folded in that the document does not yet carry:**
+- **Vary q before adding digits — three q settles a constant, not three digits.**
+  Nowhere in `PATTERN.md`, and it is the rule that would have caught both reds.
+- **`graphs/complete` is the worked example of the step being NAMED rather than
+  substituted for** — its open items identify its eigenvector as a
+  Hahn/Krawtchouk-type object needing a *pointwise* asymptotic, "not `L2`".
+
+**And the sting worth recording:** 2.6's own rationale for slope-before-amplitude
+cites the calibration family where *"both slopes came out right to better than 1%
+while one sector's amplitude was off by a factor requiring a fitted constant of
+20.1."* **That constant is `kappa`, it is still red in the delivered table, and the
+Theorist established today that it is not a constant at all.** The document warned
+about this outcome using the very number that remains unresolved — evidence the
+ordering was right and simply was not carried through.
+
+**Dispatched:** the step to Percy; the star first as the template, since its chain
+is `2n` states and reversible and it has **two** measured labels whose ratio
+(`3^{3/2}`) is a constraint any candidate form must satisfy — a check that can
+fail. Then every other family.

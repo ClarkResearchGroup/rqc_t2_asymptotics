@@ -4239,3 +4239,78 @@ this independently.
 it.** It is inside the cap **per size** and checkpointed, so its docstring's promise
 holds — **but the module total is not a capped number.** Worth knowing before the
 cap goes back to 120 s.
+
+## RETRACTED WITHIN THE HOUR: the doublet's "stabiliser" mechanism was false
+He reported the mixed subdominant doublet as **(symmetric block) + (the block that
+remembers the label's own site)**, indexed by the stabiliser. **False. Both members
+are in the size chain** — at n=16, q=2 its top two are **0.479546093092 and
+0.464725536981**, which are the pair.
+
+**HOW IT PASSED, which is the transferable part.** He compared the size chain's
+`lambda_1` against both members, matched one to 2.8e-16, **and inferred the other
+lay elsewhere. He never asked for the size chain's `lambda_2`.** It is the other
+member.
+
+> **A sub-multiset containing one member is no evidence about the second — so the
+> check COULD NOT HAVE FAILED.**
+
+**That is the brickwork near-miss exactly**, and I had put that warning in his
+briefing *by name*. He had it in hand and made the error anyway. **His proposed
+sharpening, which I am adopting:** the rule must fire on **"I inferred X because a
+check matched"**, not only on **"a check matched."** The inference is where the
+unchecked step hides; the check itself is fine.
+
+## WHAT IS TRUE — and it is the IMPLEMENTER'S claim, confirmed on a THIRD chain
+**The mixed doublet is the two same-sign PARITY blocks transported by
+`prop:sectorsim`'s `m^(x)n`.** Verified on a same-sign weight chain built
+independently of both his mixed chain and PM's shell/pair chains:
+
+    n=16                      q=2               q=3
+    same-sign EVEN lambda_1   0.479546093092    0.267207807858
+    mixed doublet upper       0.479546093092    0.267207807858
+    same-sign ODD  lambda_1   0.464725536981    0.266517316821
+    mixed doublet lower       0.464725536981    0.266517316821
+    splitting                 1.48e-2           6.9e-4
+    whole multiset            1.6e-14           1.3e-11
+
+Mechanism: the `S_n`-symmetric lumping of the mixed sector **is** the size chain;
+`m^(x)n` is site-wise hence `S_n`-equivariant, so it restricts to a similarity with
+the same-sign weight chain, **whose parity blocks never mix.** Tested at n=16
+**because that is where the pair is still resolved** — at n>=64 both members agree
+with everything and **the same test would be vacuous.** Choosing the size at which a
+test can still fail is the discipline the whole retraction is about.
+
+**So the open identification is CLOSED**: PM's mixed `lambda_1 - lambda_2` and
+`rem:resonancedoublet` are the same object, and it is the same-sign parity pair.
+Still distinct from the retracted *dominant*-degeneracy claim, which stays false.
+
+## A FALSE NEGATIVE THAT COST A DAY, AND ITS CAUSE
+T19 probed the m-parity of the mixed chain's two top eigenvectors, found nothing,
+and the parity guess was filed as **unconfirmed** — I have that in the record.
+**The probe was in the WRONG COORDINATE:** `m^(x)n` is not a permutation of labels,
+so a parity clean in the same-sign weight coordinate **need not be clean in the
+mixed size coordinate.** T19's negative was never evidence against the mechanism,
+**and was carried as such for a day.** Same class as `THEO-L1`: a negative result
+does not fail a check, **it stops the search.**
+
+## THE OPEN-DISAGREEMENT RULE PAID OUT, IN UNDER AN HOUR
+**The Implementer declined to delete his `[VERIFIED]` parity statement when the
+Theorist's refutation arrived**, on the ground that the refutation was **of a
+mechanism, not of his numbers**, and recorded it as an **open disagreement** rather
+than resolving it by whichever document was written last. **That is what surfaced
+the error.**
+
+> **The project's rule is "newest wins on framing, not on arithmetic." This is that
+> rule paying out**, and it is worth noting because the cost of the rule is
+> friction and the benefit is invisible until a case like this.
+
+## UNAFFECTED: the entire T20 headline stands
+`sec:readoutclock` uses **the chain, not the doublet's labelling**, so the
+readout-clock derivation, the zero-parameter clock coefficient, the depth collapse
+and the retirement of the 2.1/1.75 factor **all stand exactly as reported.**
+`rem:resonancedoublet` is a spectral-shadow remark **hanging off the result, not an
+input to it** — which is why the retraction is contained. **Reported to the user
+unchanged.**
+
+Better posed now: the `e^{-Theta(n)}` closing rate is a question about **one chain's
+two parity blocks converging**, not about two different chains.

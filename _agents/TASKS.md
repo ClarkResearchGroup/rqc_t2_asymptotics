@@ -6273,3 +6273,70 @@ an argmax** — the runner-up *ratio* is. If that is general, it belongs in
 `.png` as *ignored*, with an escape hatch needing the user's sign-off — but
 `figures/` already tracks three PNGs. I followed the existing practice and
 tracked `star_tilt.png`. Someone should reconcile §8 with what `figures/` does.
+
+## THE STAR'S EIGENVECTOR IS DERIVED — and it produces the constants
+With `y=|a|/n`, `ybar=(q-1)/2q`, `S(y)=y p+(1-y) r`, `c_b` the hub bit:
+
+    u_1(a) = sqrt(n) [ G(y) + c_b H(y)/(n-1) ] (1 + O(1/n))
+    G(y)   = (y-ybar)/sqrt(ybar(1-ybar)) * [1 + 2q(y-ybar)/(q^2-1)]^{-1/q^2}
+    H(y)   = -2 S(y) G'(y) / (1/2 + S(y))
+
+**A degree-1 Krawtchouk mode times a tilt, plus the hub's back-reaction**, derived
+by **adiabatic elimination of the hub** — a *fast* coordinate, since every gate
+touches it. **One approximation, no free constant**: normalisation fixed by
+`int G^2 dpi = 1`, exponent fixed by smoothness at the node.
+
+**The constants fall out**, checked at four q and at every label:
+
+    c_anti   = s((q+1)/q)^{2/q^2}      -> 1/sqrt6 at q=2   (measured 0.409471)
+    c_leader = (1/s)((q-1)/q)^{2/q^2}  -> 3/sqrt2 at q=2   (measured 2.111624)
+
+> **So `1/sqrt6` was right BY LUCK.** Percy's and my objection was correct in
+> method — the `3/sqrt2` corroboration WAS one coincidence seen twice — and the
+> answer happened to be true anyway. **`[F] -> [D]`.**
+
+**And the derived ratio reproduces this morning's correction exactly:**
+`c_leader/c_anti = s^{-2(1-q^-2)}`, which at q=2 is `3^{3/2}` — so the true
+exponent is `2(1-q^-2)`, as the amplitude-ratio work found, and the `3/2` was the
+q=2 artefact. Two independent routes, same correction.
+
+**More that came free:** `n(1-lambda_j) -> j(1-q^-2)` with `u_j ->
+He_j(sqrt n G)/sqrt(j!)` — **`G` is the Koenigs linearizer**, tying this to the
+shared theory. And `A(0,n-1) - A(1,n-1) -> (4/q)((q-1)/q)^{2/q^2} = sqrt2 > 0`,
+which **DERIVES the leader label** that was previously only measured.
+
+## MY CONSTRAINT ORDERING WOULD HAVE REJECTED THE CORRECT FORM
+I sent three constraints and said to use the **eigenvalue equation componentwise
+first, because it is cheapest and kills wrong forms fastest.**
+
+> **A form can fail that constraint by an `O(1)` factor and still be the correct
+> amplitude form.** The hub-free profile is off by **4.9-7.3x, flat in n, at every
+> q** — while its **amplitudes are right to `1/n`.** The rate is `O(1/n)`, so a
+> fast coordinate's back-reaction is `O(1/n)` in the eigenvector and **`O(1)` in
+> the equation.**
+
+**His sentence, to go into 2.5b:** *"if the componentwise rate is off by a constant
+factor that does not move with n, look for a fast coordinate before you doubt the
+profile."* **Fix this before the other six families run it** — the defect is in the
+step, not in his family.
+
+## EVEN-ODD: three different things, and we misattributed the paper
+- `lambda_1(even) > lambda_1(odd)` — confirmed.
+- **The splitting is `Theta(q^-n)`, DERIVED**: a parity block is `pi` conditioned
+  on the parity of `|a|`, costing `(1-2 ybar)^n = q^-n`. Measured 0.2590 / 0.1129
+  / 0.0639 against `q^-2` = 0.25 / 0.1111 / 0.0625. Upstream's `1/n^2` was already
+  refuted; **the q-dependence is new.**
+- **The paper states the ODD rule; our `theory.tex` attributed the EVEN rule to
+  it.** Fixed. That is a misattribution we would not have found without the user's
+  caution to read the source first.
+
+## TWO AGENTS' WORK MET IN THE MIDDLE
+The auditor's F40/F41 landed mid-task on the same paragraph. **His derived objects
+PREDICT the auditor's measured crossover:**
+`T_cross = ln[A(0,n-1)/A(1,n-1)] / ln[lam_e/lam_o]` gives **87.8 / 139.7 / 245.8 /
+533.9 against measured 83 / 138 / 246 / 534**, so `T_cross = Theta(q^n / n)`. The
+amplitude claim and the curve claim, derived and measured independently, agreeing.
+
+**And the source paper's own closing line on that page:** *"It may be possible to
+understand these results more clearly by determining the dominant eigenvectors of
+the star graph."* **The step the user added is the one the paper asked for.**

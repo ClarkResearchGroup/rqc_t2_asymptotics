@@ -5815,7 +5815,8 @@ That was not obvious from a section sitting among same-sign material.
 **The argmax over all `2^n x 2^n` mixed pairs is a weight-1 diagonal**, tie
 count 1, at `n = 4,6,8,10` (`q=2`), `n = 4,6,8` (`q=3`), `T <= 12`; mixed beats
 same-sign by `8.1x` to `7.9e4`. **The amplitude is `1/pi~(1)` with `pi~` the
-CLASS mass**: `C * pi~(1) = 1 - a_q/n`, `a_2 = 4.17`, `a_3 = 6.15`, measured
+CLASS mass**: `C * pi~(1) = 1 - a_q/n`, `a_2 = 4.168` (flat to four digits), `a_3 ~ 6.2`
+(still drifting, `6.03 -> 6.23`), measured
 `0.96744 -> 0.99593` over `n = 128..1024` at `q=2`. Flatness of
 `log10 eps - s log10 lam_1`: `2e-10` decades at `n = 1024` — **Fable's "four
 decimals" is an understatement**, though the LABEL curve needs `s >~ 4 log2 n`,

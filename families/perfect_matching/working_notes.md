@@ -2083,7 +2083,8 @@ sharpened from a sector statement to a label statement.**
 per-label measure, `eps(s) = C lam_1^s` with
 
 ```
-C * pi~(1) = 1 - a_q/n ,     a_2 = 4.17 ,  a_3 = 6.15
+C * pi~(1) = 1 - a_q/n ,     a_2 = 4.168 (flat to 4 digits, n = 128..1024)
+                            a_3 ~ 6.2   (drifting, 6.03 -> 6.23 over that range)
 ```
 
 measured in BOTH coordinates and agreeing to 5 decimals:

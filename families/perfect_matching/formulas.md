@@ -765,7 +765,7 @@ all `2^n x 2^n` label pairs, tie count 1, at `n = 4,6,8,10` (`q=2`) and
 **class mass** of that class:
 
 ```
-eps(s)   = C · lam_1(n)^s ,      C · pi~(1) = 1 - a_q/n ,   a_2 = 4.17, a_3 = 6.15
+eps(s)   = C · lam_1(n)^s ,      C · pi~(1) = 1 - a_q/n ,   a_2 = 4.168, a_3 ~ 6.2
 T_eps(n) = ln(C/eps) / ln(1/lam_1(n))                                    [exact]
          = 1.512942 n - 1.091357 ln n + 1.091357 ln(1/eps) + 2.9289 + o(1)  [q=2]
          = 1.365212 n - 0.621335 ln n + 0.621335 ln(1/eps) + 2.9492 + o(1)  [q=3]
@@ -776,7 +776,9 @@ The general form of the last two: slope `ln(q^2)/ln((q^2+1)/2)`, `ln n` and
 `K_q = 2 ln q/(lam_inf ln^2(1/lam_inf)) - ln(q^2-1)/ln(1/lam_inf)`.
 
 **Status** `[VERIFIED here]` for the amplitude and the depth form,
-`128 <= n <= 1024`, `q = 2, 3`. **Free parameters:** one, `a_q`, and it enters
+`128 <= n <= 1024`, `q = 2, 3`. **Free parameters:** one, `a_q`. `a_2 = 4.168` is flat to four digits over
+`n = 128..1024`; `a_3` is still drifting (`6.03 -> 6.23`) and must be quoted
+as `~6.2` with that range. It enters
 at order `1/n` only — it does not reach any of the three leading terms above.
 
 **Accuracy**, `eps = 1`, measured against the three-term asymptotic:

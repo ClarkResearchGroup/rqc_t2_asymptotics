@@ -31,41 +31,42 @@ comparable; the depths in the per-cell files are not.
 
 \begin{center}
 \small
-\begin{tabular}{llllll}
+\begin{tabular}{lllllll}
 \toprule
-& \textbf{spectral gap} & \textbf{anticoncentration} & \textbf{relative}
-& \multicolumn{2}{l}{\textbf{measurable and additive}} \\
-\textbf{ensemble} & \emph{(a rate, not a depth)} & \emph{$=$ relative weak}
+& \multicolumn{2}{l}{\textbf{normalised gap}} & \textbf{anticoncentration}
+& \textbf{relative} & \multicolumn{2}{l}{\textbf{measurable and additive}} \\
+\textbf{ensemble} & $\frac{(1-\lambda)n}{\text{gates/layer}}$
+& $\frac{-\ln\lambda\,\cdot n}{\text{gates/layer}}$ & \emph{$=$ relative weak}
 & \textbf{strong} & weak & strong \\
 \midrule
 perfect matching
-  & $\lambda_*=0.4$
+  & $1.200$ & $\mathbf{1.833}$
   & $0.546\,\ln(2.159\,n/\varepsilon)$
   & $0.756\,n - 0.546\ln n + 0.546\ln\tfrac1\varepsilon + 1.46$
   & $0.546\,\ln(0.586\sqrt n/\varepsilon)$
   & $0.546\,\ln(\fitted{2.446}\,n^{2.449}/\varepsilon)$ \\[3pt]
 \texttt{graphs/complete}
-  & $1-\tfrac{1.2}{n}$
+  & $1.200$ & $1.200$
   & $0.833\,\ln(0.75\,n/\varepsilon)$
   & \na & \na & \na \\[3pt]
 \texttt{graphs/star}
-  & $1-\tfrac{0.75}{n}$
+  & $0.750$ & $0.750$
   & $1.333\,\ln(\,?\,/\varepsilon)$ \emph{\footnotesize amplitude not computed}
   & \na & \na & \na \\[3pt]
 \texttt{graphs/cycle}
-  & $1-\tfrac{0.4}{n}$
+  & $0.400$ & $0.400$
   & $2.500\,\ln(\fitted{0.045}\,n^2/\varepsilon)$
   & \na & \na & \na \\[3pt]
 \texttt{graphs/path}
-  & $1-\tfrac{0.2}{n}$
+  & $0.200$ & $0.200$
   & $5.000\,\ln(4.3/\varepsilon)$ \emph{\footnotesize $n\le10$}
   & \na & \na & \na \\[3pt]
 \texttt{brickwork/open}
-  & $0.64$ \emph{per period}
+  & $0.360$ & $\mathbf{0.446}$
   & \emph{rate} $2.241$; \textbf{no $A\lambda^T$ form}
   & \na & \na & \na \\[3pt]
 \texttt{brickwork/periodic}
-  & $0.41$ \emph{per period}
+  & $0.590$ & $\mathbf{0.893}$
   & \emph{rate} $1.120$; \textbf{no $A\lambda^T$ form}
   & \na & \na & \na \\
 \bottomrule
@@ -90,6 +91,34 @@ That collapsed ``measured and flat'', ``not computed'' and ``the form does not
 apply'' into one symbol, and in the brickwork rows it asserted a functional form
 the family's own file disproves.  Recorded because it is the failure this project
 has spent the day cataloguing --- a statement that does not name its object.}
+
+\medskip
+\noindent
+\textbf{The normalised gap is exactly the reciprocal of the gates-per-site
+coefficient} --- $(1-\lambda)\,n/(\text{gates per layer})$ is gap per gate times
+$n$, i.e.\ gap per unit of gates-per-site.  One invariant, and the right one:
+it is what makes the seven architectures comparable at all.
+
+\medskip
+\noindent
+\textbf{Two conventions, and they are not interchangeable here.}  Depth-to-reach
+contains $-\ln\lambda$, not $1-\lambda$; the two agree only as $\lambda\to1$.
+Measured, they agree \emph{exactly} for the four ensembles whose per-unit
+$\lambda$ is $1-O(1/n)$, and differ for the three whose per-unit $\lambda$ is
+$O(1)$ --- \textbf{perfect matching by $1.53\times$, brickwork/periodic by
+$1.51\times$, brickwork/open by $1.24\times$} (bold above).  Those are exactly the
+ensembles that do a lot of work per unit of depth.  \emph{Use $-\ln\lambda$ for
+anything that becomes a depth; $1-\lambda$ is the standard mixing statistic and is
+fine as a gap, provided the column says which.}
+
+\medskip
+\noindent
+\textbf{One coincidence, flagged rather than asserted.}  Under $1-\lambda$,
+perfect matching and \texttt{graphs/complete} both read exactly $1.200$.  Under
+$-\ln\lambda$ they read $1.833$ and $1.200$ and do not coincide.  \emph{The
+agreement is a property of the convention, not of the ensembles}, and this project
+has spent the day on numbers that agreed for reasons that were not the stated
+ones.
 
 \section*{What the common unit shows}
 

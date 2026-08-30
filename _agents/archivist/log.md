@@ -921,3 +921,42 @@ decorative.
 
 **Not done, and not mine:** `families/perfect_matching/cap.py` is still a live
 second copy — duplicate infrastructure, `CONVENTIONS` §9. Iggy's folder.
+
+## A5 — targeted upstream sweep: profiling, speed, bandwidth — 2026-08-29 ~23:00
+
+Deliverable: `_agents/speed-auditor/upstream-performance-record.md` (working
+tier, for Sammy; promotion target is our empty root `OPTIMIZATIONS.md`, which
+is his file). Source at HEAD `91ae5a1`, read-only, nothing copied.
+
+Files swept: `OPTIMIZATIONS.md` (955 lines, all of it), `TODO.md` items 8-11,
+`WORKING_NOTES.md` §§ "Full orbit search", "Two performance changes", "MPS
+profiling", "per-graph time budget"; docstrings of `tools/curves.py`,
+`tools/eight_notions.py`, `tools/eight_notions_reference.py`,
+`tools/sector_kernels.py`, `tools/multiplicative_errors_t2.py`,
+`tools/parity_t2.py`, `tools/mps_t2.py`, `tools/fast_architectures.py`,
+`pm_ensemble/strong_designs_code/strong_pcg/{reduced_notions,fastchains}.py`.
+
+**The docstring sweep out-yielded OPTIMIZATIONS.md again.** The single most
+load-bearing number for SP1 is a comment on a constant
+(`eight_notions.MAX_N = 12`), and the cost model that corroborates n=14 is a
+docstring in `curves.py` — neither appears in the 955-line optimizations
+document. Third time this pattern has held.
+
+**Arithmetic checked, not quoted.** Two of their stated ceilings do not
+reproduce from their own stated formulas:
+- `eight_notions.MAX_N = 12` says "two 2^n x 2^n f64 arrays = 2 GB at n=12,
+  8 GB at n=13". Actual: 0.25 GB and 1.00 GB. **8x conservative**; their
+  numbers are one array at n=14/n=15. Their cap should have been n=13-14.
+- Their `spectral_seconds` predicts 600 s at n=14 where Sammy measures 4.5 s.
+  130x. Almost certainly a build-vs-solve comparison, not a speedup.
+The 2.5 GB figure is 1.25x one dense 2^14 f64 array (2.00 GB) and 0.4x three
+(6.00 GB), which is the arithmetic that decides which.
+
+Dead end worth recording: I looked for a bandwidth *benchmark* upstream and
+there is none. The 10 GB/s figure in §5.2 is inferred from a single profile
+line (343 us on a 2 MB array), not measured with a tool. Quoted as such.
+
+Left UNCLEAR deliberately: whether their `spectral_history` object (2^n per
+parity block) is the same object as our exact kernel. If ours is 4^n every
+size in §1 shifts and the corroboration evaporates. One `assert K.shape`
+settles it and it is Sammy's to run, not mine to guess.

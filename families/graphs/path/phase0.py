@@ -89,6 +89,11 @@ import test_independent_kernel as oracle                           # noqa: E402
 #: quoting one number in two phases is the point.
 TOL_MULTIPLE = 64.0
 
+#: Seconds per (oracle twirl x MB of oracle state).  Measured, not guessed
+#: -- see `stage_predict`.  A cost model nobody calibrated is the thing
+#: that let this file hit the cap on its first run.
+SEC_PER_TWIRL_MB = 8.6e-3
+
 
 def tol(n):
     return TOL_MULTIPLE*N.row_functional_floor(n)
@@ -212,7 +217,8 @@ def stage_predict():
                          oracle_twirls=work))
     # THE ORACLE'S COST IS THE ONLY ONE THAT MATTERS, and it is
     # `2^n` labels x depth x |mixture| twirls, each on a `q^(4n)` operator.
-    # Calibrated at ~1.4e-7 s per twirl per MB of state on this interpreter.
+    # CALIBRATED AGAINST A MEASURED RUN, not guessed: the full file took 38.5 s
+    # on this interpreter over 4.49e3 twirl-MB, giving `8.6e-3 s` per twirl-MB.
     #
     # **This function must cover every stage that calls the oracle, not just
     # `PLAN`.**  The first version covered `stage_gate` only, predicted 1.0 s,
@@ -227,7 +233,8 @@ def stage_predict():
         rows.append(dict(n=n, q=q, depths=list(depths), stage='beyond PLAN',
                          oracle_state_mb=round(q**(4*n)*8/1e6, 3),
                          oracle_twirls=(1 << n)*sum(depths)*(n - 1)))
-    est = sum(r['oracle_twirls']*r['oracle_state_mb']*1.4e-7 for r in rows)
+    est = sum(r['oracle_twirls']*r['oracle_state_mb']*SEC_PER_TWIRL_MB
+              for r in rows)
     return rows, est
 
 
@@ -252,7 +259,7 @@ def stage_gate(verbose=True):
                 d = float(np.abs(a - b).max())
                 dd = float(np.abs(np.diag(a) - np.diag(b)).max())
                 rec = dict(n=n, q=q, sector=sector, T=T, full=d, diagonal=dd,
-                           tol=tol(n), passed=d < tol(n))
+                           tol=tol(n), passed=bool(d < tol(n)))
                 out.append(rec)
                 if verbose:
                     print(f'  n={n} q={q} {sector:>5} T={T}: '
@@ -360,8 +367,8 @@ def stage_teeth(verbose=True):
                     dd = float(np.abs(np.diag(bad) - np.diag(truth)).max())
                     rec = dict(n=n, q=q, sector=sector, T=T, corruption=name,
                                truth=truth_kind, full=d, diagonal=dd,
-                               tol=tol(n), caught_on_full=d > tol(n),
-                               caught_on_diagonal=dd > tol(n))
+                               tol=tol(n), caught_on_full=bool(d > tol(n)),
+                               caught_on_diagonal=bool(dd > tol(n)))
                     out.append(rec)
                     if verbose:
                         print(f'  n={n} q={q} {sector:>5} T={T} '
@@ -392,8 +399,8 @@ def stage_teeth(verbose=True):
                         residual_against_wrong_reference=seen,
                         limit_tol=limit_tol(n2, Tm),
                         rank_of_wrong_reference=rank_bad,
-                        caught_by_decay_check=seen > limit_tol(n2, Tm),
-                        caught_by_rank2_check=rank_bad != 2))
+                        caught_by_decay_check=bool(seen > limit_tol(n2, Tm)),
+                        caught_by_rank2_check=bool(rank_bad != 2)))
         if verbose:
             print(f'  n={n2} q={q2} {sector:>5} wrong Haar reference '
                   f'(stationary measure): |K^{Tm} - ref| = {seen:.2e} '

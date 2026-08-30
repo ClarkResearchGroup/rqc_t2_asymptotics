@@ -857,3 +857,79 @@ dimension, so the n=6 top is an unexplained merger of isotypic levels.
 `spectral_gap_strong` should say it is *provably* equal to
 `spectral_gap_weak`, so a future reader does not read the equality as evidence.
 `gap_by_sector`'s two entries can now never disagree.
+
+## SP1 — RESULT: the n=14 lead REPRODUCES — Sammy — DONE, four follow-ups filed
+`n=14, same-sign: 5.13 s / 2.44 GB peak RSS` (predecessor: 4.5 s / 2.5 GB).
+Load 2.5–8 at start of every run, no competing `python`, GEMM flat at ~190
+GFLOP/s across a 64x work increase — not a contention artifact.
+
+**The construction is the finding, and it is not an optimisation of the
+enumeration.** A uniform random perfect matching pairs site 0 with a uniform
+`j`, and *conditionally* the rest is a uniform random PM of the other `n-2`
+sites — disjoint tensor factors, so the conditional layer factorises and the
+sub-layer is the same tensor for every `j`. `(n-1)!! * (n/2) * 4^n` becomes
+`O(n * 4^n)`; **the mixture is never enumerated.** Exact (`1.3e-15` vs the
+enumerating route at n=8, `1.1e-14` at n=10, both sectors, and `q`-general),
+and *better* conditioned than the route it replaces — row-sum error `2.2e-16`
+flat in `n` against `1.1e-14` and growing.
+
+**But the wall moved rather than receding, and the reach must now be stated per
+stage.** With a free kernel, `all_notions.stage_sweep` still dies at **n=12**:
+it recomputes the one-period spectral gap once per depth (26 dense `eigvals`
+per `n` where 2 are needed), and it holds `12 depths x 2 sectors x 4^n` = 48 GiB
+at n=14. Full nine-notion sweep at **n=14 in 46.5 s / 4.35 GB** is reachable
+once the gap is hoisted, done in the reversible gauge (149–186x), and the depth
+loop carries the `n+1` `S_n`-representative rows instead of `K^T`.
+
+Findings SF1–SF7 in `families/perfect_matching/auditor_suggestions.md`;
+cross-family tricks in `OPTIMIZATIONS.md`; patterns in
+`_agents/speed-auditor/notes.md`.
+
+### SP1a — Land the recursion + the three downstream fixes — TODO — Iggy
+In this order, because each is worth less without the one before it:
+1. **SF1** the recursion, as a new PM route `dense_2n_recursive`, `valid_n
+   (2,14)`, **keeping `dense_2n` as its gate at n=4,6,8,10** — that gate is the
+   only thing separating "we removed the enumeration" from "we replaced the
+   ensemble", and it costs 16 s.
+2. **SF2** hoist the spectral gap out of `notions_at_depth`'s per-depth path,
+   and fix `cost_gap`, which currently records 1/13 of the eigensolve cost.
+3. **SF3** `subdominant_modulus_reversible` alongside (not replacing)
+   `subdominant_modulus`, gated on the overlap `n<=12`. Assert **both**
+   self-adjointness and the per-class unit-mode count — measured, each is blind
+   to a corruption the other catches.
+4. **SF4** a `rows=` argument on `shared.notions.row_functionals` so a query-row
+   block can be passed instead of a square `K`. Name the `S_n` licence at the
+   call site; it is family-specific and `graphs/path` does not have it.
+
+### SP1b — `MEMORY_FRACTION` is not the problem; the base is — TODO — Anna/Manager
+The Manager asked me to tune `1/3`. Measured mid-session: physical 24.0 GiB ->
+ceiling 8.0 GiB, but **available is 5.60 GiB** (free 0.01 + inactive 5.56), swap
+12.93 GB used of 14.34 GB, compressor holding 48.2 GiB in 9.48 GiB. The ceiling
+admits a job **1.43x larger than the machine can hold**, and the 5.6–8.0 GiB
+band is admitted *and* swaps — which disarms `predict_bytes`'s own warning that
+a wall time measured past the ceiling is the swap. Recommend reading
+availability (`vm_stat` on Darwin, `MemAvailable` on Linux) with physical as a
+fallback, saying which was used, and **recording availability at the top of every
+capped run for a few days** before naming a new fraction. I decline to guess a
+number I have one sample of.
+
+### SP1c — `hard_cap` is exact on a loop and overshoots by one LAPACK call — TODO — unassigned
+Measured, 5.00 s budget: pure-Python loop fires at **5.00 s**; `dgeev` at
+N=4096 fires at **26.54 s** (5.3x — the full length of the call); `dgemm` at
+N=4096 finishes first. Matches the Archivist's 17x GEMM measurement; the
+overshoot grows as `N^3`, so at n=14 a single `eigvals` would exceed the cap by
+15–18x and need a manual kill. Not a defect in the module — its docstring says
+this — but its stated reason ("the largest single array op is a 441x441 matvec")
+is no longer true of PM. Wants the *time* analogue of `predict_bytes`: refuse an
+`eigvals` above a measured `N` rather than starting one. Calibration is in SF7.
+
+### SP1d — Reach statements must be per stage, before `graphs/path` writes its own — TODO — Percy
+PM's reach was recorded as one `n` and that is why the wall moved without anyone
+noticing. Measured: `edge_averaged` is `O(|E| * 4^n)` and `alternating_disjoint`
+is `O(n * 4^n)` — **`(n-1)!!` was the grid's only super-exponential prefactor**,
+so SF1 does not transfer to `graphs/path` and does not need to. What *does* need
+saying in `families/README.md` next to the layer-rule axis: after SF1 all seven
+folders sit on the same `4^n` memory wall, and the four stages (kernel / depth /
+gap / readout) hit it at different `n`. Note especially that SF4's row reduction
+is licensed by `S_n`-invariance, which PM and `graphs/complete` have and
+`graphs/path`, `graphs/cycle` and both brickworks do **not**.

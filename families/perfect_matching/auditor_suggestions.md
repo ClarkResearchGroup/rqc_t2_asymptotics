@@ -1413,3 +1413,443 @@ he is right to record it: it is the mirror of C3, and the pair together is the
 argument for keeping guards that no readout justifies. Filed as a pattern in
 `_agents/correctness-auditor/notes.md` rather than as a finding, because there
 is nothing to fix.
+
+---
+
+# Review SP1 — 2026-08-29, Sammy Speedster (speed auditor)
+
+**Method and environment.** Everything below ran on
+`/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2), Apple M2,
+8 cores, 24.0 GiB. **Load state, stated because it has misled this project
+before:** the 1-minute load average was 2.5–8 at the start of every run and rose
+to 19–37 *during* the heavy ones; that rise is self-inflicted (BLAS opens 8
+threads). No competing `python` process existed at any point. The contention
+control is that dense GEMM held **202.7 / 190.5 / 189.8 GFLOP/s at N = 4096 /
+8192 / 16384** — flat across a 64x work increase, which is what an uncontended
+measurement looks like. **Nothing here was measured at load 200.** One caveat
+that is real: the machine was 12.93 GB into swap for the whole session (SF5).
+
+**What this review is.** It reproduces and characterises the `n = 14` kernel
+lead, then follows the wall to wherever it moved. Scripts are in the session
+scratchpad and are not repo artifacts; every number below is a single-command
+re-run of code short enough to paste, and the reproduction instructions are in
+each finding.
+
+---
+
+### [speed] SF1 — the `(n-1)!!` enumeration is removable exactly, and PM's exact reach goes n=8 -> n=14 — OPEN
+
+**Where:** `families/perfect_matching/ensemble.py:layers`, consumed by
+`dense.layer_matrix`; the reach claim in `ensemble.routes()['dense_2n']`
+(`valid_n: (2, 10)`, `'cost is (n-1)!! * (n/2) * 2^n per depth; the double
+factorial is what binds'`), and `all_notions.SIZES = (2, 4, 6, 8)`.
+
+**Finding.** The mixture never has to be enumerated. Write `A_m` for the
+`uniform_random_matching` layer operator on `m` sites and `ek` for the two-site
+edge kernel; then
+
+```
+A_m[b, a] = (1/(m-1)) * sum_{j=1..m-1} ek[b_0, b_j, a_0, a_j] * A_{m-2}[b_rest, a_rest]
+```
+
+**Licence, stated where the step is rather than below it.** A uniform random
+perfect matching of `[m]` pairs site 0 with a *uniform* `j` in `{1..m-1}`, and
+**conditionally** the remainder is a uniform random perfect matching of the
+other `m-2` sites. The `{0,j}` gate set and the layer on the rest act on
+disjoint tensor factors, so the conditional layer operator factorises as a
+tensor product; and `A_{m-2}` is the *same* tensor for every `j` by relabelling,
+which requires `ek[b_i,b_j,a_i,a_j] == ek[b_j,b_i,a_j,a_i]` — measured `0.0`
+exactly, both sectors, `q=2`.
+
+Cost becomes `sum_m (m-1) * |nz(ek)| * 4^(m-2)`, i.e. `O(n * 4^n)`, against
+`(n-1)!! * (n/2) * 4^n`.
+
+**Exactness, gated against the route it replaces** (`dense.layer_matrix` with
+`E.layers(n)`), `max|dK|`:
+
+| n | same | mixed |
+|---|---|---|
+| 2 | 0.0 | 0.0 |
+| 4 | 5.6e-17 | 5.6e-17 |
+| 6 | 2.2e-16 | 1.1e-16 |
+| 8 | 8.9e-16 | 1.3e-15 |
+| 10 | 2.8e-15 | 1.1e-14 |
+
+and at `q = 3` and `q = 5` (`n = 4, 6`) to `<= 2.2e-16`. The recursion is
+`q`-general: `q` enters only through `ek`.
+
+**Speedup, with the instance:**
+
+| n | `dense.layer_matrix` (enumerating) | recursion | speedup |
+|---|---|---|---|
+| 8 | 0.064 s / 0.077 s | 0.0009 s / 0.0010 s | 74x / 77x |
+| 10 | 15.61 s / 16.59 s | 0.011 s / 0.017 s | **1403x / 966x** |
+| 12 | over the 120 s cap | 0.245 s | — |
+| 14 | — | **5.13 s, 2.44 GB peak RSS** | — |
+
+**What it gives up — three things, and none of them is precision.**
+
+1. **The measure.** The recursion has no argument for the mixture, so it can
+   only ever be the *uniform* PM ensemble. Weighting the same `(n-1)!!`
+   matchings by `exp(-beta * span)` (a plausible geometry-biased family) gives
+   `max|K_weighted - K_recursion| = 4.5e-1` at `n=8, beta=1` on a `max|K| =
+   6.6e-1` scale, and the weighted kernel is row-stochastic, non-negative, and
+   has the same Haar rows — so every structural oracle passes on either. If a
+   weighted-matching family is ever activated, this route is silently the wrong
+   ensemble for it. It should be named `pm_layer_matrix_uniform`, or take the
+   measure as an argument that only accepts `'uniform'`.
+2. **Matrix-free application.** `A_n` is a mixture whose summands each need
+   `A_{n-2}` on a *different* site subset, so recursing on a vector re-expands
+   to `(n-1)!!`. There is no cheap `A @ v` on this route, and therefore no
+   escape from `8 * 4^n` bytes (SF4). The route past `n=14` remains the lumped
+   `pair_chain`, which trades per-label resolution.
+3. **Other layer rules.** Nothing transfers — and nothing needs to. See SF6.
+
+**What it gains, which I nearly failed to check because habit says a fast route
+loses precision.** Row-sum error of the produced kernel: enumeration `5.6e-16`
+(n=8) -> `1.1e-14` (n=10), growing with the number of matchings summed;
+recursion **`2.2e-16` at every `n` from 2 to 14**, flat, because each level sums
+`m-1` terms and renormalises. Minimum entry exactly `0.0` in both. Extrapolating
+the enumeration to `n=12` gives `~1e-13`. **The fast route is also the better
+conditioned one.**
+
+**Suggested fix.**
+1. Land the recursion as a route in `families/perfect_matching/` (it is
+   family-specific: the licence is a property of the uniform PM measure).
+   Register it in `routes()` as e.g. `dense_2n_recursive`, `exact: True`,
+   `valid_n: (2, 14)`, with the memory note from SF4 in its `note` field.
+2. **Keep `dense_2n` and keep it gated against the new route** at `n = 4, 6, 8,
+   10`. That gate is the only thing standing between "we removed the
+   enumeration" and "we replaced the ensemble", and it is cheap (16 s at n=10).
+3. Correct `routes()['dense_2n']['note']` — "the double factorial is what binds,
+   not `2^n`" is now true only of that route, not of the family.
+4. Raise `all_notions.SIZES`, but see SF2/SF3 first: the sweep as written does
+   **not** reach n=14 even with a free kernel.
+
+---
+
+### [speed] SF2 — `notions_at_depth` recomputes the one-period spectral gap once per depth: 13 dense eigensolves where 1 is needed — OPEN
+
+**Where:** `shared/notions.py:657`, inside `notions_at_depth`:
+
+```python
+    if period_kernels is not None:
+        gaps = {s: subdominant_modulus(P) for s, P in period_kernels.items()}
+```
+
+and the caller `families/perfect_matching/all_notions.py:stage_sweep`, which
+already computes `gaps` itself at `t1..t2` and then passes the *same*
+`period_kernels` into all 12 depth calls plus the withheld-branch call.
+
+**Finding.** The spectral gap is a property of the one-period kernel — the
+module says so, and it is why `period_kernels` is a separate argument. It does
+not depend on `T`. As written, `stage_sweep` performs **26 dense nonsymmetric
+`eigvals` per `n` (2 for `cost_gap` + 24 inside the depth loop), where 2 are
+needed.** Profiled at `n = 10`: `eigvals` is **3.145 s of 3.476 s (90%)** of
+three `notions_at_depth` calls.
+
+Measured end-to-end, nine notions, 12 depths, both sectors, with SF1's kernel:
+
+| n | cost_kernels | cost_gap | cost_notions | total |
+|---|---|---|---|---|
+| 8 | 0.02 s | 0.03 s | 0.46 s | 0.51 s |
+| 10 | 0.43 s | 1.05 s | **14.12 s** | 15.59 s |
+
+`cost_notions` is 91% of the run and is 90% spectral gap. Hoisting the gap out
+of the depth loop:
+
+| n | 12 depths as written | 12 depths, gap hoisted | speedup |
+|---|---|---|---|
+| 8 | 0.50 s | 0.13 s | 3.8x |
+| 10 | 13.76 s | 2.47 s | 5.6x |
+| 12 | ~330 s (2 x 26.9/35.4 s x 13) | ~65 s | ~5x |
+
+**The second half of this finding is a reporting defect and it is the part that
+travels.** `stage_sweep` records `cost_gap` as the 2 eigensolves it does itself
+and books the other 24 to `cost_notions`. So the field named for the eigensolve
+reports **1/13 of the eigensolve cost**, and the recorded reach attributes the
+run to the wrong stage. That is the same class as the `n=40`-that-was-`n=72`
+incident: a cost record naming the wrong resource. It is also why
+`all_notions.py`'s docstring claim — "eight of the nine notions are `O(4^n)`
+reductions on them and are free relative to building them" — reads as true and
+is now false: at `n=10` the notions cost **33x** the kernels.
+
+**Suggested fix.** In `notions_at_depth`, accept the gaps as a value
+(`gaps=None` computed only if `period_kernels` is given *and* `gaps` is not), or
+have `stage_sweep` compute them once and pass them. Either way, add a one-line
+comment saying *why* — the gap is per period, not per depth — because the next
+person will re-add the convenience. And re-derive `cost_gap` so it covers every
+eigensolve performed for that `n`.
+
+---
+
+### [speed] SF3 — the spectral gap does not need `dgeev`: the layer is exactly reversible on each closed class, and ARPACK in that gauge is 149-186x faster — OPEN
+
+**Where:** `shared/notions.py:subdominant_modulus`, `raw = np.linalg.eigvals(...)`.
+
+**Finding.** `eigvals` computes the *entire* nonsymmetric spectrum of a
+`2^n x 2^n` matrix to get one number. Measured: **26.9 s (same) / 35.4 s (mixed)
+at n=12**, and `N -> 4N` per size step makes that `~1700-2200 s` at n=14 — the
+single largest cost in the project and, on its own, 15-18x the 120 s cap.
+
+The PM layer kernel is **exactly reversible on each closed class**, so
+`S = D^{1/2} K D^{-1/2}` is symmetric there and its eigenvalues are `K`'s.
+Measured symmetry residual of the gauged operator: **`1.0e-17`** at every `n`
+tested, both sectors. Closed classes are the two parity blocks (same-sign) and
+the complement of the all-ones label (mixed) — `stationary()` already supplies
+the right measure for each.
+
+| n, sector | `eigvals` (as written) | `eigvalsh` on the gauge | `eigsh(k=4/8)` matrix-free | agreement |
+|---|---|---|---|---|
+| 10 same | 0.503 s | 0.037 s (13.8x) | 0.009 s (**55x**) | 4.4e-16 |
+| 10 mixed | 0.712 s | 0.063 s (11.3x) | 0.013 s (**53x**) | 6.0e-15 |
+| 12 same | 26.938 s | 0.756 s (35.6x) | 0.145 s (**186x**) | 1.3e-15 |
+| 12 mixed | 35.361 s | 2.688 s (13.2x) | 0.238 s (**149x**) | 6.4e-14 |
+| 14 both | ~1700-2200 s (est.) | not run | **17.6 s measured** | — |
+
+**The conditioning question, answered rather than waved at.** Adam's Class 2
+says the symmetrised gauge returns noise in the tails past a measured ceiling.
+It does not bite here, for two independent reasons, and both should be recorded
+so nobody re-litigates it: (a) `kappa(D^{1/2})` on the *label* measure is
+`8.1e1 / 2.4e2 / 7.3e2` at `n = 8 / 10 / 12` — it grows like `3^{n/2}`, so it is
+`~2.2e3` at n=14, nothing like the `e^{Theta(N)}` of the shell chain; and (b)
+Adam's own C5 correction says the failure is in the **eigenvector** route, not
+the gauge — and `subdominant_modulus` returns a **modulus, not a mode**, by
+explicit design. This is the case the two-gauge argument was written to allow.
+
+**Two guards, and I built the counterexamples rather than asserting they fire.**
+`n=10`, same-sign parity-0 block, truth `lam2 = 0.549198384`:
+
+| route | self-adjointness residual | unit modes found | `lam2` |
+|---|---|---|---|
+| clean | 7.4e-16 | 1 | 0.549198384 (err 3.3e-16) |
+| gauge applied to the wrong index (a bug I actually wrote) | **1.1e+00** | 0 | 0.814647070 |
+| mixed-sector measure used for the same sector | **1.1e+00** | 1 | 0.549197356 (err **1.0e-06**) |
+| parity blocks merged (wrong closed class) | 3.5e-16 | **2** | 0.549198384 |
+
+Read the last two rows together. The wrong-reference corruption is Adam's
+Class 3 exactly — it moves the answer by `1e-6`, which is *plausible* — and the
+residual catches it loudly. The wrong-class corruption is **invisible** to the
+residual and is caught only by the unit-mode count. **The two guards are
+complementary, not ranked**, and the unit-mode count is the one
+`subdominant_modulus` already has (F14) — it must survive the rewrite. Note the
+cost: with `eigsh(k)` the count can only see up to `k` near-unit modes, so F14's
+guard weakens from exact to "detects up to `k-1` spurious unit modes per class".
+`k=8` keeps it comfortably above the `2^{#frozen sites}` it exists to catch.
+
+**Suggested fix.** Add `subdominant_modulus_reversible(K, n, q, sector, k=8)`
+alongside — not replacing — `subdominant_modulus`, gated against it on the
+overlap `n <= 12` where both run. **Name it for what it verifies:** it returns
+the subdominant modulus *given* reversibility on a supplied class decomposition,
+and it must assert both (self-adjointness residual, and the unit-mode count per
+class) rather than assume either. The class decomposition is `shared` — it is
+A7's two ergodic classes, not PM's.
+
+---
+
+### [speed] SF4 — the reach is now a MEMORY reach: `8*4^n` bytes, 16x per size, and n=14 is the wall — OPEN
+
+**Where:** any route that materialises the `2^n x 2^n` layer;
+`dense.kernel_at_depths`, which materialises one per depth.
+
+**Finding.** With SF1 the kernel build at n=14 costs **5.13 s and 2.15 GB**. The
+time is comfortable; the bytes are not. Per sector-layer, float64:
+
+| n | one layer | 12 depths x 2 sectors (what `stage_sweep` holds) |
+|---|---|---|
+| 10 | 8.4 MB | 0.19 GiB |
+| 12 | 134 MB | 3.00 GiB |
+| 14 | **2.00 GiB** | **48.0 GiB** |
+| 16 | **32.0 GiB** | 768 GiB |
+
+Two consequences.
+
+1. **`stage_sweep` as written cannot reach n=14 even with a free kernel** — it
+   needs 48 GiB for the depth stack, and 44 s *per matmul* for the depth
+   propagation (measured; 12 depths x 2 sectors = ~970 s). Its wall is n=12,
+   at ~3 GiB and ~65 s with SF2 and SF3 applied.
+2. **n=16 is out by 4x on physical RAM**, so `n=14` is the last size for any
+   dense-layer route on this machine, and it is a memory wall. Because the step
+   is `16x`, **`MEMORY_FRACTION` cannot move it**: any fraction between `1/12`
+   and `3/4` admits n=14 and refuses n=16.
+
+**The route that does reach n=14, measured end to end.** Drop the `2^n x 2^n`
+depth stack and carry only the `n+1` Hamming-weight representative rows. That is
+licensed by the `S_n`-invariance of the uniform PM mixture, and I checked the
+licence rather than assuming it: **both row functionals are constant on Hamming
+weight classes** — max spread within a class `<= 7.3e-12` over `T = 1..8`,
+`n = 6, 8, 10`, both sectors — and `max over all 2^n rows == max over the n+1
+representatives` to `5.6e-16` (tvd) and `7.3e-12` (pair).
+
+All nine notions, both sectors, depths 1..12, with SF1 + this + SF3:
+
+| n | build | 12 depths x (n+1) rows x 2 sectors | gap | **total** | peak RSS |
+|---|---|---|---|---|---|
+| 10 | 0.03 s | 0.03 s | 0.03 s | **0.09 s** | 0.08 GB |
+| 12 | 1.35 s | 2.24 s | 0.93 s | **4.51 s** | 0.42 GB |
+| 14 | 16.24 s | 12.60 s | 17.62 s | **46.47 s** | 4.35 GB |
+
+The n=10 values are identical to the as-written full-matrix route
+(`add_weak(T=12) = 1.286357e-03`, `rel_weak = 5.716173e-03`, `lam2 =
+0.549198384028`, all to the digits printed). At n=14: `lam2_same = lam2_mixed =
+0.498401229065`, `add_weak(12) = 6.949144e-04`, `rel_weak(12) = 4.899587e-03`,
+`floor(n) = 3.64e-12`.
+
+Peak RSS at n=14 is 4.35 GB only because both sectors' layers are resident at
+once; the row arrays are `15 * 2^n` and free. Processing sectors sequentially
+and combining the row functionals afterwards halves it to ~2.4 GB.
+
+**Suggested fix.** A row-restricted readout is the change that matters, and it
+is small: `row_functionals(K, H)` assumes a square `K` (it reads `K[d,d]` with
+`d = arange(K.shape[0])`). Give it a `rows=` argument carrying the row labels,
+so it can be handed an `(R, 2^n)` block. Everything downstream already maxes
+over rows. **Name the licence at the call site** — "max over `n+1`
+representatives, licensed by `S_n`-invariance of the uniform PM mixture,
+verified n<=10" — because it is family-specific: `graphs/complete` has it,
+`graphs/path`, `graphs/cycle` and both brickworks do **not**.
+
+**And call `budget.predict_bytes` before the allocation, not `hard_cap` after.**
+At n=14 the row route plans 4.3 GiB against the 8.0 GiB ceiling and is admitted;
+`stage_sweep` plans 48 GiB and is refused, with the resource named. That is the
+new module doing exactly the job it was added for, on a real instance.
+
+---
+
+### [speed] SF5 — the memory ceiling is a fraction of PHYSICAL RAM on a machine that is 12.9 GB into swap; measured availability is 5.6 GiB against an 8.0 GiB ceiling — OPEN
+
+**Where:** `shared/budget.py`, `MEMORY_FRACTION = 1/3` and
+`physical_memory_bytes()` / `memory_ceiling()`.
+
+**Finding.** The Manager asked me to tune `MEMORY_FRACTION`. My answer is that
+the fraction is not the problem and the **base** is. Measured on this machine
+mid-session, between my own runs:
+
+```
+physical                24.00 GiB      -> ceiling 8.00 GiB
+free                     0.01 GiB
+inactive                 5.56 GiB
+speculative + purgeable  0.02 GiB
+--------------------------------      AVAILABLE  5.60 GiB
+wired                    2.78 GiB
+compressor occupies      9.48 GiB, holding 48.2 GiB uncompressed
+swap                    12.93 GB used of 14.34 GB
+```
+
+So the ceiling currently admits a job **1.43x larger than the machine can hold
+without swapping**, and `vm.swapusage` says the swap file has 1.4 GB of headroom
+left. The Archivist's rationale for `1/3` — concurrent sessions, plus workspace
+and a copy for a dense factorisation — is exactly right as *reasoning*; it is
+just applied to a number that does not describe this machine's state.
+
+**Why this matters more than the usual "the estimate is loose".** The refusal
+message says "do not report a wall time measured past it, because past it the
+machine is swapping and the timing is the swap." That warning is currently
+disarmed for the band 5.6–8.0 GiB: a job in that band is admitted *and* swaps,
+and its wall time is the swap. Every timing this project records in that band is
+suspect and the guard says it is fine.
+
+**Suggested fix, in order of value.**
+1. **Read availability, not physical.** `free + inactive + purgeable +
+   speculative` from `vm_stat` on Darwin, `MemAvailable` from `/proc/meminfo` on
+   Linux. Keep `physical_memory_bytes()` as the fallback and say in the
+   docstring which one was used, because the two differ by 4.3x here.
+2. **Keep `MEMORY_FRACTION` and keep it at `1/3` of *availability*.** On today's
+   numbers that is 1.87 GiB, which would refuse my n=14 row route — so it wants
+   to be higher against availability than against physical. I do not have enough
+   samples of the machine's idle state to name the right value, and I would
+   rather say that than guess: **record availability at the top of every capped
+   run for a few days and set the fraction from the distribution.** That is a
+   cheap standing measurement and it is the only thing that turns this from a
+   guess into a number.
+3. **Report the margin, always.** `predict_bytes` already returns the ceiling;
+   have callers log `planned / available`, so an unexpected slowdown can be
+   attributed to swap after the fact instead of being mistaken for contention.
+
+**Not a criticism of the module.** Adding the memory half is the single most
+useful thing that happened to the budget this session, and SF4 is a live
+instance of it refusing the right job for the right reason.
+
+---
+
+### [speed] SF6 — `(n-1)!!` was the grid's only super-exponential prefactor; nothing about SF1 transfers to `graphs/path`, and nothing needs to — OPEN
+
+**Where:** the `LAYER_RULE` axis in `families/README.md` /
+`shared/registry.py`; relevant to `graphs/path`, which is starting now.
+
+**Finding.** The question "does the PM speedup transfer to the other layer
+rules" has a cleaner answer than yes-or-no: **the other rules never carried the
+cost.** Depth-1 dense layer build, same `n`, same machine, same applier:
+
+| n | `edge_averaged` / path (`\|E\|=n-1`) | `edge_averaged` / complete (`\|E\|=n(n-1)/2`) | `alternating_disjoint` (one gate set) | `uniform_random_matching` (SF1) |
+|---|---|---|---|---|
+| 8 | 0.002 s | 0.006 s | 0.001 s | 0.001 s |
+| 10 | 0.045 s | 0.239 s | 0.023 s | 0.014 s |
+| 12 | 1.139 s | 5.710 s | 0.521 s | 0.245 s |
+
+`edge_averaged` is `O(|E| * 4^n)` and `alternating_disjoint` is `O(n * 4^n)`;
+neither has a factorial. So after SF1, **all seven family folders sit on the same
+`4^n` wall**, and PM is no longer the expensive one — it is now the *cheapest*
+build in the grid, because the recursion bypasses the generic
+`apply_layer` + `as_kernel` path (which materialises `S` at `4^n` **and** the
+output kernel at `4^n`, and loops over `2^n` columns in Python; measured peak RSS
+1.00 GiB at n=12 against the recursion's 0.19 GiB).
+
+**What this means for `graphs/path`, concretely.**
+- Do **not** port SF1. Its licence is conditional uniformity of the *matching
+  measure*; a path family has no matching measure. This is the
+  same-graph-therefore-same-object hazard one level down: same *speedup*,
+  therefore same applicability.
+- Do port SF2, SF3 and SF4's row idea — all three are about the kernel's
+  spectral structure and the readout, not about the ensemble. **With one
+  caveat that is the reason this bullet exists:** SF4's `n+1`-representative
+  reduction is licensed by `S_n`-invariance, which `graphs/path` does **not**
+  have. Its symmetry group is reflection only, order 2, so the row reduction is
+  `2^n / 2` rows, i.e. nothing. A path family reaches n=14 for the *kernel*
+  (SF1 is not needed) and for the *gap* (SF3), and stays at `2^n` rows for the
+  readout unless someone finds a different reduction.
+- `graphs/path`'s reach statement should therefore be written per *stage*
+  (kernel / depth / gap / readout) from the start, not as one `n`. PM's was
+  written as one `n` and it is why the wall moved without anyone noticing.
+
+**Suggested fix.** Record the per-stage cost model in
+`families/README.md` next to the layer-rule axis, since it is a property of the
+axis rather than of any family, and put the measured table above into
+`OPTIMIZATIONS.md`.
+
+---
+
+### [speed] SF7 — `budget.hard_cap` overshoots by the length of one LAPACK call, and the new dense route is made of exactly those — OPEN (validated, not a defect in the module)
+
+**Where:** `shared/budget.py:hard_cap`; its docstring already states this
+limitation. This finding is the measurement, and the fact that PM's routes have
+crossed the line where it starts to bite.
+
+**Finding.** The docstring's reasoning was "everything in this family is a loop
+over many small operations — the largest single array op in `lumped.py` is a
+`441 x 441` matvec, so the granularity is milliseconds here." That is no longer
+true of PM. Measured, `n=12` matrix, 5.00 s budget:
+
+| call | outcome |
+|---|---|
+| `np.linalg.eigvals` (LAPACK `dgeev`, N=4096) | **cap fired at 26.54 s** — a 5.3x overshoot, the full length of the call |
+| `A @ A` (BLAS `dgemm`, N=4096) | finished in 0.75 s, cap did not fire |
+| pure-Python loop | cap fired at 5.00 s, exact |
+
+This matches the Archivist's 17x on a 6000x6000 GEMM: the overshoot is the
+duration of the atomic call, so it grows as `N^3`. At n=14 a single `dgeev`
+would run ~1700-2200 s past a 120 s cap — **the cap would be 15-18x exceeded and
+the process would have to be killed by hand**, which is the failure the module
+was built to end.
+
+**Good news that should be recorded with it:** SF1's kernel build is *not* one
+large call — it is `(m-1) * |nz(ek)|` strided adds of `4^{m-2}` elements, so at
+n=14 the granularity is ~0.1 s and the cap bounds it tightly. The three stages
+differ, and the reach table should say which stage is cap-guarded and which is
+not.
+
+**Suggested fix.** Nothing in `hard_cap` — it does what it says. The fix is a
+size check *before* the call, and `predict_bytes` already establishes the
+pattern. Add the time analogue for the two calls that are known to be atomic and
+cubic: refuse `eigvals`/`eigvalsh` above a measured `N` rather than starting one.
+The calibration is in this file: `dgeev` at 26.9 s for N=4096 and `N -> 4N` per
+size step is `~64x`, so `N = 8192` is already ~7 minutes.

@@ -368,3 +368,74 @@ nobody reads the marker as doubt about the test.
   Manager's live brief assigned them to me. I followed the live brief. **The
   task file is stale on this point** — when TASKS.md and a live Manager message
   disagree, the message wins, same as the newest-document-wins rule.
+
+## Tasks A4 (promote the cap) and A5 (performance sweep) — done 2026-08-29 ~23:00
+
+Landed `shared/budget.py` + `tests/test_budget.py` (commit 6789279) and
+`_agents/speed-auditor/upstream-performance-record.md`. Raw record in `log.md`
+under A4/A5.
+
+### Things a future spawn of me must know
+
+**A promotion is not a move, and the test is what tells you which changes are
+needed.** `cap.py` -> `shared/budget.py` looked like `git mv`. Writing the
+first test found that `hard_cap(0.3)` under the inherited rule armed the timer
+at **-4.7 s** — i.e. never — because the 5 s margin was subtracted
+unconditionally. Nobody would have noticed: the PM call sites all pass no
+argument. **The bug only exists once the module has a second kind of caller,
+which is exactly what promotion creates.** Three of the four changes I made on
+the way in came from asking "who calls this now that did not before".
+
+**Measure the limitation the docstring states.** The inherited docstring said
+SIGALRM does not interrupt one BLAS call. True, and now a number: a 6000x6000
+GEMM under a 0.20 s cap overshoots to **3.34 s, factor 17**, pinned as a
+slow-marked test. A stated limitation is a claim; this repo's own house rule
+about gates applies to it. Cost five minutes.
+
+**`predict_bytes` exists because the time cap cannot see the binding resource.**
+On this project the report has said "time" while the constraint was memory at
+least three times now. `shared/budget.dense_bytes` + `predict_bytes` refuse
+before allocating, against `MEMORY_FRACTION = 1/3` of `os.sysconf`-measured RAM
+(24.0 GiB here -> 8.0 GiB). **`MEMORY_FRACTION` is the one number in that module
+I chose rather than inherited** — surfaced to the Manager, not settled.
+
+**The docstring sweep beat the 955-line optimizations document, again — third
+time.** The number that decides SP1 is a comment on a constant
+(`tools/eight_notions.py:52`, `MAX_N = 12`) and the corroborating cost model is
+a `curves.py` docstring. Neither is in `OPTIMIZATIONS.md`. **When a task names
+a document as "the obvious start", read it, then assume the load-bearing half
+is in module docstrings.** This is now a rule, not an observation.
+
+**Check a stated ceiling against its own stated formula before quoting it.**
+Two upstream ceilings do not reproduce:
+- "two 2^n x 2^n f64 arrays = 2 GB at n=12" is **0.25 GB**. 8x conservative;
+  their numbers are one array at n=14/15. So their `MAX_N = 12` is unfounded
+  and should not be treated as a wall to beat.
+- their `spectral_seconds` predicts **600 s at n=14** where our Speed Auditor
+  measures **4.5 s**. 130x apart, so the two are almost certainly not the same
+  operation (build vs build-plus-solve).
+This is the same shape as the A2e finding that newest-wins does not extend to
+arithmetic. Generalised: **a number in a docstring is evidence about intent,
+not about the machine.** Recompute it; it costs one line.
+
+**The useful byte table, since it comes up constantly.** One dense `2^n x 2^n`
+float64: 0.12 GB at n=12, 0.50 at 13, **2.00 at 14**, 8.00 at 15, 32.0 at 16.
+Multiply by copies live at once (an `eigh` is three: matrix, vectors, LAPACK
+workspace) and by 2 for complex128. On 24 GB shared with several sessions,
+**n=14 is the last comfortable single-kernel size**.
+
+**Upstream's own measurement-hygiene paragraph is worth more than most of their
+tricks.** They reported a 3.4x that was 1.05x — cold file caches on the first
+configuration only, plus the machine heating across an ordered sweep; the same
+contamination read n=16 at 138 s cold against 34.5 s warm. Interleave repeats,
+warm caches, pin threads to 1, use `process_time`, record `uptime`. Given our
+box has been over load 200, this applies to us harder than to them.
+
+### Open, surfaced rather than decided
+- `MEMORY_FRACTION = 1/3` — needs Sammy's measurements to tune, if it is tuned.
+- `CONVENTIONS` §4 promises `budget.py` will also carry heartbeat,
+  checkpoint/resume and cheapest-first ordering. I ported neither those nor
+  invented them; PM checkpoints inline. Planner's call.
+- Whether their `spectral_history` (2^n per parity block) is the same object as
+  our exact kernel. If ours is 4^n, the whole n=14 corroboration evaporates.
+  Marked UNCLEAR in the record; one `assert K.shape` settles it.

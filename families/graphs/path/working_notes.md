@@ -354,3 +354,178 @@ failure the PM Implementer recorded. **No step in `PATTERN.md` covers "the
 prerequisite exists but in a place I am not allowed to take it from"**, which is
 a third case beside rule 14's "missing" and "returns the wrong thing".
 Reported upward; not resolved here.
+
+## 2026-08-29 — Iggy Implementer (path) — three corrections to the entry above
+
+Append, not rewrite. The entry of earlier today stands as a record of what I
+measured; three things I *said around* those measurements were wrong, and the
+measurements are unaffected by all three.
+
+**C1 — "PM's two parity blocks differ by `O(q^-n)`" is false and was not mine to
+assert.** I took it from `PATTERN.md` §2.4's proposed mechanism and used it as
+the contrast for the path's exact isospectrality. Measured by the Theorist:
+PM's parity-block tops are `0.213 / 0.256 / 0.156` at `n = 4, 6, 8` against a
+`0.5467` / `0.3333` pair — `O(1)` and not shrinking. **So PM's near-degenerate
+pair is not a parity-block splitting**, and the sentence "PM's two blocks differ
+by `O(q^-n)` and the path's do not differ at all" must not be quoted. What
+survives: the path's two same-sign parity blocks are exactly isospectral as full
+multisets (`1.8e-15 .. 1.2e-14`, `n = 4..10`, `q = 2`), measured here, still
+true. The PM half of the comparison is withdrawn.
+
+**C2 — `pi` constant on classes is not the sharp condition for a relative-error
+readout, and it is not what licenses mine.** I inherited the framing from the PM
+Implementer's parting note and repeated it. The Theorist's counterexample:
+`pi = (0.2, 0.3, 0.5)`, classes `{0}, {1,2}`, a reversible strongly-lumpable
+`3x3` kernel with `pi` badly non-constant on `{1,2}`, whose lumped route
+reproduces **both** `eps_r` and TVD exactly at every depth. The sharp condition
+is that the **density `h = R/pi`** be class-constant, and two mechanisms deliver
+it: **symmetry** (`Stab_G(b)`-orbits, PM's case, where `pi`-constancy is a
+*consequence* — which is exactly why PM cannot tell the two apart), or
+**lumpability plus reversibility** (`lem:lumpreadout`,
+`convergence_reductions.tex` §2.10).
+  For this family that is not a technicality: I measured `A6` holding at
+**every** depth (detailed balance of `K^5` at `<= 1.7e-17`, both sectors, because
+layers are i.i.d. and each is reversible w.r.t. the same `pi`), so the path sits
+in the **second** mechanism. **Reversibility is what licenses the reflection
+lumping's `eps_r` readout, not the `pi`-constancy I reported.** The `pi`-spread
+measurement (exactly `0.00e+00` on reflection orbits) is correct and is now a
+by-product rather than the licence.
+  Two by-products worth keeping: every lumping defect **under-reports**, by
+convexity, for both readouts — which is *why* the `chi^2` bridge catches none of
+them; and the failure is **a wrong rate, not a wrong constant**, because the
+lumped spectrum is a sub-multiset of the full one, so a lumping that discards the
+dominant mode deletes the decay rate outright.
+
+**C3 — isospectrality of the parity blocks is not a connectivity fact, so my
+`graphs/cycle` prediction is a claim to falsify and not a mechanism.** The
+Theorist: it holds for the path *and* for a single fixed matching, and **fails
+for cycle, star, complete and the uniform PM mixture.** So the `n^-3` continuum
+statement I offered for `graphs/cycle` and the brickwork cells is recorded as a
+**prediction awaiting falsification**, with its reasoning (1D level spacing
+against an `O(n^-1)` gap) attached so it is cheap to kill. It is not licensed by
+anything measured here, and the cycle measurement already says the *isospectral*
+half of it is wrong there.
+
+## 2026-08-29 — Iggy Implementer (path) — the Theorist's prediction, tested
+
+`prop:mixedparity`: `spec(mixed) = spec(same, even) u spec(same, odd)` exactly,
+every family. Combined with the path's isospectral parity blocks it predicts
+that **every** mixed eigenvalue is two-fold, not only the subdominant — so *a
+simple mixed eigenvalue anywhere on a path is a bug*. Tested in the falsifiable
+form: cluster the spectrum and require every multiplicity to be **even**.
+
+| q | n | clusters | multiplicities present | odd-multiplicity clusters |
+|---|---|---|---|---|
+| 2 | 4 | 8 | {2} | **0** |
+| 2 | 6 | 30 | {2,4} | **0** |
+| 2 | 8 | 108 | {2,4,6} | **0** |
+| 2 | 10 | 378 | {2,4,6,8,12} | **0** |
+| 3 | 10 | 378 | {2,4,6,8,12} | **0** |
+
+`n = 5, 7, 9` and `q = 3` at every `n` also run; identical picture, zero odd
+multiplicities anywhere. **And it holds in the same-sign sector too**, with the
+identical multiplicity multiset at every `(q, n)` — which it must, the two
+sectors being similar, and which is a free consistency check on the similarity.
+
+**Not a tolerance artifact.** The cluster count at `n = 10`, `q = 2` is `378` for
+every clustering tolerance from `1e-13` to `1e-5` — eight orders of magnitude,
+both sectors, zero odd multiplicities throughout. Max intra-pair split is
+`2.4e-14` (`q=2`) / `5.9e-14` (`q=3`) at `n = 10`.
+
+Verified range: `q in {2,3}`, `n = 4..10`, both sectors. Prediction **confirmed
+and strengthened** — multiplicities reach 12, so the doubling is a floor rather
+than the whole story.
+
+## 2026-08-29 — Iggy Implementer (path) — Phase 0 and Phase 0b: PASSED
+
+`families/graphs/path/phase0.py`, record in `reference/phase0.json`. 36.2 s
+against a predicted 38.6 s (ratio 0.94). Interpreter
+`/opt/miniconda3/envs/rqc-t2/bin/python`.
+
+**Phase 0 — production vs the independent construction** (`tests/test_independent_kernel.py`,
+which is family-general and takes a `gatesets` mixture, so no second oracle was
+written): `|dK|_max <= 7.7e-15` over `n=3,4 (q=2)`, `n=3 (q=3)`, `n=5 (q=2)`,
+both sectors, depths 1–3, against tolerances `1.1e-13 .. 4.5e-13`. The `q=3`
+case is there to catch a `q=2` baked into a gate constant.
+
+**Assert-oracles.** `rank K_Haar = 2` with `K_Haar^2 = K_Haar` and
+`K K_Haar = K_Haar = K_Haar K` to `<= 1.7e-16`; `|K^Tmix - K_Haar| <= 1.7e-14`;
+detailed balance of `K^5` `<= 1.7e-17`.
+
+**Phase 0b — the teeth. Every corruption caught; the margins are the output.**
+
+| corruption | full kernel | diagonal alone |
+|---|---|---|
+| wrong layer rule (`alternating_disjoint` on the same path edges) | 2.15e-1 .. 5.90e-1 | **1.98e-1 .. 5.88e-1 — also caught** |
+| transposed applier | 1.67e-1 .. 3.72e-1 | **0.00e+00 at n=6,8; 5.6e-17 at n=4 — MISSED** |
+| stationary measure as the Haar reference | 2.98e-1 (same) / 1.00e+00 (mixed) | rank 1 against 2 — caught twice over |
+| the whole path as one simultaneous gate set | `apply_layer` disjointness guard **FIRED** | — |
+
+`n = 4` against the oracle; `n = 6, 8` against the already-gated production route
+(the oracle is `134 MB` per label at `n = 6`) and labelled as such.
+
+Two things worth having from that table. **The transposed applier is exactly
+invisible to the diagonal on this family** — `0.00e+00`, not merely small — so
+§0.6 item 1 is now a measured number for `graphs/path` and not an inherited
+claim. And **the wrong-layer-rule corruption *is* visible on the diagonal here**,
+at `2.0e-1` to `5.9e-1`, which is the opposite of the transposed applier and
+means the two corruptions are not redundant: they probe different blindnesses.
+
+**The first corruption had to be redesigned for this family, and the redesign is
+the finding.** `PATTERN.md` Phase 0b names "an edge-averaged mixture over the
+same edges" as *the* wrong-layer-rule corruption. For `graphs/path`
+edge-averaging is the RIGHT rule, so that corruption is a no-op here and the
+stage would have passed while testing nothing. The wrong rule on this
+connectivity is `alternating_disjoint` — `brickwork/open_boundary`. **Phase 0b
+names an instance where it means a shape**, and the named instance is inert on
+four of the seven cells of the grid. Filed as defect D7.
+
+**The cap fired, in production, on the first full run — recorded rather than
+quietly fixed.** `stage_predict` modelled the Phase 0 gate plan and not
+`stage_teeth`, which then ran the oracle at `n = 6` (`134 MB` per label against
+`0.5 MB` at `n = 4`, times 64 labels, times three depths, times two sectors) and
+hit the 120 s cap from inside `np.einsum`. **The prediction was not wrong about
+what it modelled; it did not model the stage that blew the cap** — which is the
+more common shape and the one arithmetic alone does not catch, since the
+arithmetic was over the wrong set of runs. Fixed two ways: the cost model now
+derives its call list from the stages (`_oracle_calls`), and the oracle
+comparison in Phase 0b moved to `n = 4`. `shared/budget.py` landed
+mid-debugging, so the written exemption for importing another family's `cap.py`
+was deleted rather than left as residue.
+
+**A tolerance that had to be diagnosed rather than loosened.** The
+`T -> infinity gives Haar` check failed at `1.2e-13` against `tol(3) = 1.1e-13`.
+It is not non-convergence: the residual **doubles at every doubling of `T`**
+(`n=3 same`: `4.0e-15` at `T=128` through `1.2e-13` at `T=4096`), because
+`matrix_power` squares repeatedly and squaring a row-stochastic `K` carrying
+absolute error `E` gives `KE + EK`, again `O(|E|)` per row — so the error grows
+like `T * eps_mach`, linearly in depth. A fixed large power makes the check fail
+for accumulation rather than for the failure it exists for. Fixed by taking `T`
+from the measured subdominant modulus and scaling the tolerance with it.
+  *An assert I wrote and removed, kept as a comment because the wrong version is
+  the plausible one:* I also asserted the residual had plateaued by `T/2`,
+  reasoning that a chain which had not finished mixing could pass by being run
+  longer. Wrong, and it failed immediately — a wrong reference gives an `O(1)`
+  residual at **every** depth (measured above: `2.98e-1` / `1.00e+00`), so
+  running longer cannot make one look right and the assert had nothing to catch.
+
+**First Phase 2.1 sighting, free from Phase 0.** At `n=4, q=2` the weak
+relative-error argmax is label `11` (binary `1011`) with **2 ties** at `T = 1, 2`
+and label `9` (`1001`) with **1 tie** from `T = 3` on. So the dominant label
+changes identity with depth on this family too, exactly as §2.1 says to expect,
+and the tie count changes with it. `eps_r` runs `13.67, 7.00, 4.53, 3.54, 2.35,
+1.66` at `T = 1,2,3,4,6,8`.
+
+**D7 (new PATTERN defect).** Phase 0b names one corruption instance where it
+means a shape. Suggested wording: *"the layer rule from a different cell of the
+grid on the same connectivity"*, with the edge-averaged mixture given as the
+instance for `perfect_matching` and `alternating_disjoint` as the instance for
+`graphs/path` and `graphs/cycle`.
+
+**D8 (new, from `shared/budget.py`'s own slow-marked test).** The cap does not
+bound a single long BLAS call — SIGALRM lands between bytecodes and one GEMM is
+atomic; its test measures a `6000x6000` GEMM under a `0.20 s` cap overshooting by
+`17x`. My character-basis route computes `H @ K @ H`, which is exactly one large
+matmul, so **the cap will not bound it and a size check before the call is
+required** — `2^n` cubed is `1.1e9` flops at `n = 10` and `7e10` at `n = 13`.
+Noted before the route is written, not after.

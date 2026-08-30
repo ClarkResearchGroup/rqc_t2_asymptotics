@@ -23,4 +23,89 @@ produce a useful data point inside it, that's a speed problem to fix here — no
 a reason to raise the cap. Watch for the cap being worked around (chunking a
 long job into short scripts *is* allowed; silently needing hours is not).
 
-Nothing recorded yet.
+## Measured on: Apple M2, 8 cores, 24.0 GiB, `rqc-t2` (Python 3.14.7, numpy 2.5.2)
+
+Every entry below carries the instance. **`N -> 4N` per size step**, so anything
+cubic is `64x` per size step, not `8x` — this caught the author out once.
+
+### The one-period quantity computed once per depth
+**What:** hoist the spectral gap (and the Haar reference) out of the depth loop.
+**Why it works:** the gap is a property of ONE period; `K^T`'s gap is `lam_2^T`,
+which is why `period_kernels` is a separate argument in the first place. Nothing
+about it varies with `T`.
+**Applies to:** every family. It is a property of the readout, not the ensemble.
+**Speedup:** PM, nine notions, 12 depths, both sectors — 0.50 s -> 0.13 s at n=8
+(3.8x), 13.76 s -> 2.47 s at n=10 (5.6x), ~330 s -> ~65 s at n=12. 90% of
+`notions_at_depth` at n=10 was `np.linalg.eigvals`, called 24 times per `n` to
+produce 2 distinct numbers.
+**Costs:** nothing. See PM `auditor_suggestions.md` SF2 — including the half of
+it that is a reporting defect: `cost_gap` currently names 1/13 of the eigensolve.
+
+### The subdominant modulus in the reversible gauge, matrix-free
+**What:** `eigsh(k=8)` on `D^{1/2} K D^{-1/2}` restricted to each closed class,
+as a `LinearOperator`, instead of `np.linalg.eigvals` on the whole `2^n` block.
+**Why it works:** the label kernel is exactly reversible on each ergodic class
+(A7's two classes), so the gauged operator is symmetric — measured residual
+`1.0e-17` for PM at every `n` tested. And `subdominant_modulus` returns a
+MODULUS, not a mode, so Adam's Class 2 (eigenvector tails going to noise) does
+not apply: his own C5 correction locates that failure in the eigenvector route.
+`kappa(D^{1/2})` on the label measure grows like `3^{n/2}` — `7.3e2` at n=12 —
+nowhere near the shell chain's `e^{Theta(N)}`.
+**Applies to:** every family whose layer kernel is reversible, which is all of
+them under the standing TRS fact — but that fact is a *checked precondition*,
+so the route must assert self-adjointness rather than assume it.
+**Speedup:** PM at n=12 — 26.9 s -> 0.145 s same-sign (**186x**), 35.4 s ->
+0.238 s mixed (**149x**), agreeing to `6.4e-14`. At n=14 it is 17.6 s for both
+sectors against an extrapolated 1700-2200 s, i.e. it is the difference between
+having a spectral gap at n=14 and not.
+**Costs:** two, both real. (1) With `k` modes you can only *count* up to `k`
+near-unit eigenvalues, so `subdominant_modulus`'s F14 guard ("a frozen site
+multiplies the unit eigenspace") weakens from exact to "detects up to `k-1`
+spurious modes per class"; `k=8` keeps it well above the `2^{#frozen}` it exists
+for. (2) It needs the closed-class decomposition to be *right*, and the
+self-adjointness residual is **blind** to a wrong one — measured: merging the
+two parity blocks gives residual `3.5e-16` and is caught only by the unit-mode
+count. Assert both; they are complementary, not ranked.
+
+### Carrying representative rows instead of the full `K^T`
+**What:** propagate an `(R, 2^n)` block of query rows through the layer instead
+of forming `K^T` as a `2^n x 2^n` matrix at every depth.
+**Why it works:** every notion is a max over query rows, and if the ensemble is
+invariant under a group acting on labels, the row functionals are constant on
+orbits — so `R` = the number of orbits.
+**Applies to:** as a *technique*, everywhere. The *size of R* is family-specific
+and is where it can go wrong: PM and `graphs/complete` are `S_n`-invariant so
+`R = n+1`; `graphs/path`, `graphs/cycle` and both brickworks are not, and get
+`R ~ 2^n / |group|`, i.e. nothing. **Check the group before quoting a reduction.**
+**Speedup:** PM at n=14 — 12 depths x 15 rows x 2 sectors in 12.6 s and no
+`4^n`-per-depth storage, against 12 dense matmuls at 44 s each (~970 s) and
+48 GiB. Values identical to the full-matrix route at n=10.
+**Costs:** the licence has to be verified per family, and it is not free to
+verify. For PM: row functionals constant within a Hamming-weight class to
+`7.3e-12` over `T=1..8`, `n=6,8,10`, both sectors; `max over 2^n rows == max
+over n+1 representatives` to `5.6e-16` (tvd) / `7.3e-12` (pair). Also
+`shared.notions.row_functionals` assumes a square `K` today, so this needs a
+`rows=` argument before it can be used.
+
+### Not here, deliberately: the PM matching recursion
+`(n-1)!!` -> `O(n * 4^n)` for the `uniform_random_matching` layer, taking PM's
+exact reach from n=8 to n=14. It is **family-specific** — the licence is
+conditional uniformity of the uniform PM measure — and the measured table shows
+the other two layer rules never carried a factorial at all, so there is nothing
+to promote. See `families/perfect_matching/auditor_suggestions.md` SF1 and SF6.
+
+### Layer-rule cost model, so nobody re-measures it
+Depth-1 dense layer build, float64, one sector:
+
+| n | `edge_averaged`/path | `edge_averaged`/complete | `alternating_disjoint` | `uniform_random_matching` (recursion) |
+|---|---|---|---|---|
+| 8 | 0.002 s | 0.006 s | 0.001 s | 0.001 s |
+| 10 | 0.045 s | 0.239 s | 0.023 s | 0.014 s |
+| 12 | 1.139 s | 5.710 s | 0.521 s | 0.245 s |
+
+`edge_averaged` is `O(|E| * 4^n)`, `alternating_disjoint` is `O(n * 4^n)`.
+**After the PM recursion, all seven family folders sit on the same `4^n` wall**
+and the reach is a MEMORY reach: `8 * 4^n` bytes is 2.00 GiB at n=14 and
+32.0 GiB at n=16. The step is `16x` per size, so no plausible memory ceiling
+changes which side of it you land on — but a ceiling *does* decide how many
+depths and sectors you may hold at once. See SF4/SF5.

@@ -197,9 +197,9 @@ def stage_ladder():
     fig.text(0.5, 0.012,
              'EVERY CURVE HERE IS THE EXTREMAL ROW $b=0$. That row is MEASURED '
              'to be the argmax over row weight (tie count 2 -- $h=0$ and $h=n$ '
-             'are the same row) for every even $n$ from 6 to 72;\n'
+             'are the same row) for every even $n$ from 6 to 80;\n'
              'the pair chain, the only route that sees every row, does not '
-             'reach further. Above $n=72$, calling E0 "additive_weak" (a max '
+             'reach further. Above $n=80$, calling E0 "additive_weak" (a max '
              'over rows) EXTRAPOLATES that claim -- the ablation in (b) and '
              '(c) is unaffected, since every rung approximates the same row.\n'
              '$n=4$ is the documented exception, where a weight-2 row wins by '
@@ -229,11 +229,11 @@ def stage_ladder():
         exceptions=['n=4: the extremal row is not the argmax (weight-2 row '
                     'wins by 51.9% on relative_weak at T=16), so the ladder '
                     'starts at n=8',
-                    'n>72: every curve is the EXTREMAL ROW b=0. That row is '
+                    'n>80: every curve is the EXTREMAL ROW b=0. That row is '
                     'MEASURED to be the argmax over row weight only for even '
-                    'n in 6..72 (phase13.py::sweep); the pair chain, the only '
+                    'n in 6..80 (phase13.py::sweep); the pair chain, the only '
                     'route that sees every row, does not reach further. Above '
-                    'n=72, calling E0 `additive_weak` extrapolates the '
+                    'n=80, calling E0 `additive_weak` extrapolates the '
                     'dominant-row claim. The ablation is unaffected -- every '
                     'rung approximates the same row.'],
         dominant_row_claim=dict(
@@ -241,7 +241,7 @@ def stage_ladder():
                   'and h=n are the same row (the same-sign edge kernel sends '
                   '00 and 11 to the same distribution)',
             kind='curve claim (depth-dependent argmax), not an amplitude claim',
-            verified_range='even n in 6..72, T=16, q=2',
+            verified_range='even n in 6..80, T=16, q=2',
             exceptions=['n=4'],
             status='[V]'),
         generated_by='families/perfect_matching/figures.py', code_version=1)

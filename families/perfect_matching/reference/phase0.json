@@ -3,7 +3,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": null,
@@ -63,7 +63,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.002,
+   "cost_seconds": 0.003,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": null,
@@ -93,7 +93,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.794,
+   "cost_seconds": 1.733,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": null,
@@ -108,7 +108,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 7.273,
+   "cost_seconds": 8.083,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": null,
@@ -153,7 +153,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 7.26,
+   "cost_seconds": 8.614,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": null,
@@ -727,7 +727,7 @@
   {
    "T": 60,
    "code_version": 1,
-   "cost_seconds": 0.009,
+   "cost_seconds": 0.017,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 2,
@@ -757,7 +757,7 @@
   {
    "T": 60,
    "code_version": 1,
-   "cost_seconds": 2.516,
+   "cost_seconds": 4.72,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 2,
@@ -772,7 +772,7 @@
   {
    "T": 60,
    "code_version": 1,
-   "cost_seconds": 2.561,
+   "cost_seconds": 4.188,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 2,
@@ -787,7 +787,7 @@
   {
    "T": 60,
    "code_version": 1,
-   "cost_seconds": 5.979,
+   "cost_seconds": 6.734,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -802,7 +802,7 @@
   {
    "T": 60,
    "code_version": 1,
-   "cost_seconds": 5.786,
+   "cost_seconds": 5.523,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2115,7 +2115,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2130,7 +2130,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2145,7 +2145,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2155,12 +2155,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2170,12 +2170,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2185,12 +2185,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2200,12 +2200,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2220,7 +2220,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2235,7 +2235,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2250,7 +2250,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2265,7 +2265,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2280,7 +2280,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2295,7 +2295,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2310,7 +2310,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2325,7 +2325,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2340,7 +2340,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2355,7 +2355,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2370,7 +2370,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2385,7 +2385,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2400,7 +2400,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2415,7 +2415,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2425,12 +2425,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2440,12 +2440,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2455,12 +2455,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2470,12 +2470,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2485,12 +2485,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.7125925925925922
+   "value": 0.7125925925925924
   },
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2505,7 +2505,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2520,7 +2520,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2535,7 +2535,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2545,12 +2545,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.36037124183006525
+   "value": 0.3603712418300653
   },
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2565,7 +2565,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2580,7 +2580,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2595,7 +2595,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2605,12 +2605,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.36037124183006525
+   "value": 0.3603712418300653
   },
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2625,7 +2625,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2640,7 +2640,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2655,7 +2655,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2670,7 +2670,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2685,7 +2685,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2695,12 +2695,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2710,12 +2710,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2725,12 +2725,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2740,12 +2740,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2755,12 +2755,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.3067372510288062
+   "value": 0.30673725102880645
   },
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2775,7 +2775,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2790,7 +2790,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2805,7 +2805,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2815,12 +2815,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.19700294553376885
+   "value": 0.1970029455337689
   },
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2835,7 +2835,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2850,7 +2850,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2865,7 +2865,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2875,12 +2875,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.19700294553376885
+   "value": 0.1970029455337689
   },
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2895,7 +2895,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2910,7 +2910,7 @@
   {
    "T": 3,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2925,7 +2925,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2935,12 +2935,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.05881258666666689
+   "value": 0.058812586666666666
   },
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2955,7 +2955,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2965,12 +2965,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2980,12 +2980,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -2995,12 +2995,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3010,12 +3010,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3030,7 +3030,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3045,7 +3045,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3060,7 +3060,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3075,7 +3075,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3090,7 +3090,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3105,7 +3105,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3115,12 +3115,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.24216947450980386
+   "value": 0.24216947450980394
   },
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3135,7 +3135,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3150,7 +3150,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3165,7 +3165,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3175,12 +3175,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.24216947450980386
+   "value": 0.24216947450980394
   },
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3195,7 +3195,7 @@
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3205,12 +3205,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.032150880711111274
+   "value": 0.03215088071111105
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3225,7 +3225,7 @@
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3235,12 +3235,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3250,12 +3250,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3265,12 +3265,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3280,12 +3280,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3295,12 +3295,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.0771504604181068
+   "value": 0.07715046041810658
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3315,7 +3315,7 @@
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3325,12 +3325,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.774748286419753
+   "value": 0.7747482864197532
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3345,7 +3345,7 @@
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3355,12 +3355,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.05887323581195819
+   "value": 0.058873235811958136
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3375,7 +3375,7 @@
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3385,12 +3385,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.1323859793986928
+   "value": 0.13238597939869282
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3405,7 +3405,7 @@
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3415,12 +3415,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.05887323581195819
+   "value": 0.058873235811958136
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3435,7 +3435,7 @@
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3445,12 +3445,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.1323859793986928
+   "value": 0.13238597939869282
   },
   {
    "T": 5,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3465,7 +3465,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3475,12 +3475,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.017575814788740818
+   "value": 0.017575814788740596
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3495,7 +3495,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3505,12 +3505,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3520,12 +3520,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3535,12 +3535,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3550,12 +3550,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.5466666666666676
+   "value": 0.5466666666666666
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3570,7 +3570,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3585,7 +3585,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3600,7 +3600,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3615,7 +3615,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3625,12 +3625,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.032184035577203673
+   "value": 0.032184035577203646
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3645,7 +3645,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3655,12 +3655,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.07237100207128534
+   "value": 0.0723710020712855
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3675,7 +3675,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3685,12 +3685,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.032184035577203673
+   "value": 0.032184035577203646
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3705,7 +3705,7 @@
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -3715,12 +3715,12 @@
    "sector": null,
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.07237100207128534
+   "value": 0.0723710020712855
   },
   {
    "T": 6,
    "code_version": 1,
-   "cost_seconds": 2.569,
+   "cost_seconds": 4.038,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/phase0.py",
    "n": 4,
@@ -4848,7 +4848,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.2974663200000001
+   "value": 0.2974663200000003
   },
   {
    "T": 4,
@@ -4893,7 +4893,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 7.771561172376096e-16
+   "value": 8.881784197001252e-16
   },
   {
    "T": 4,
@@ -4923,7 +4923,7 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.2710773254320986
+   "value": 0.27107732543209867
   },
   {
    "T": 4,
@@ -4938,7 +4938,7 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 0.06063381333333323
+   "value": 0.06063381333333334
   },
   {
    "T": 4,
@@ -4953,7 +4953,7 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "value": 5.551115123125783e-17
+   "value": 1.1102230246251565e-16
   }
  ]
 }

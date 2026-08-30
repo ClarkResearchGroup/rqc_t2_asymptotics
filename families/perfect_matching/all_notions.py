@@ -159,9 +159,17 @@ def stage_sweep(sizes=SIZES, depths=DEPTHS, q=2):
                     status='[V]', tolerance=v['floor'],
                     cost_seconds=cost['cost_kernels'],
                     generated_by=GENERATED_BY, code_version=CODE_VERSION))
+            # `pi_at_arg_*` and the column argmax travel WITH the labels, not
+            # separately: `PATTERN.md` 0.6 item 6 asks for the attainment in
+            # the reference measure beside every reported max, and a label
+            # recorded without it cannot be placed later without re-running.
             for k in ('arg_relative_same', 'ties_relative_same',
+                      'arg_relative_col_same', 'ties_relative_col_same',
+                      'pi_at_arg_relative_same', 'pi_at_arg_additive_same',
                       'arg_additive_same', 'ties_additive_same',
                       'arg_relative_mixed', 'ties_relative_mixed',
+                      'arg_relative_col_mixed', 'ties_relative_col_mixed',
+                      'pi_at_arg_relative_mixed', 'pi_at_arg_additive_mixed',
                       'arg_additive_mixed', 'ties_additive_mixed',
                       'strong_sector_additive', 'strong_sector_relative'):
                 if k in v:
@@ -378,6 +386,32 @@ def stage_gap_teeth(n=10, q=2):
     write({'gap_teeth': out})
 
 
+
+def _tie_count_for(key, a, b):
+    """ The tie count that governs `key`, worst over the two routes, or 0.
+
+    An argmax and anything read off it (`pi_at_arg_*`) are single-valued only
+    when the max is attained once.  This says which tie count to consult:
+
+      `arg_additive_S`, `pi_at_arg_additive_S`   -> `ties_additive_S`
+      `arg_relative_S`                           -> `ties_relative_S`
+      `arg_relative_col_S`, `pi_at_arg_relative_S` -> `ties_relative_col_S`
+
+    The last line is the one that is easy to get wrong: `pi_at_arg_relative_*`
+    places the winning COLUMN in the reference measure, so it is governed by
+    the column tie count and not by the row one.
+    """
+    for pre, tie in (('arg_relative_col_', 'ties_relative_col_'),
+                     ('pi_at_arg_relative_', 'ties_relative_col_'),
+                     ('arg_relative_', 'ties_relative_'),
+                     ('arg_additive_', 'ties_additive_'),
+                     ('pi_at_arg_additive_', 'ties_additive_')):
+        if key.startswith(pre):
+            t = tie + key[len(pre):]
+            return max(int(a.get(t, 0) or 0), int(b.get(t, 0) or 0))
+    return 0
+
+
 def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
     """ SF4's gate: the `n+1`-row route against the full `2^n` route, key by
     key, plus the `S_n` licence it rests on.
@@ -454,6 +488,26 @@ def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
                     d = max(_rel(x[i], y[i]) for i in x)
                 elif isinstance(x, str):
                     d = 0.0 if x == y else 1.0
+                elif _tie_count_for(k, a, b) > 1:
+                    # AN ARGMAX INSIDE A TIE IS NOT A REPRODUCIBLE NUMBER, and
+                    # neither is anything read off it.  `PATTERN.md` 0.6 item 6:
+                    # a bare argmax under a tie reports index order as a
+                    # finding.  Measured here, same-sign n=8 T=4: the winning
+                    # row is b=0 on both routes, and its pair max is attained
+                    # at an EXACT 2-fold tie between a=0 and a=255 -- the
+                    # all-zeros and all-ones labels, which this family's
+                    # same-sign edge kernel treats alike.  The two routes hit
+                    # different members, so the column index differs (0 vs 255),
+                    # their WEIGHTS differ (0 vs 8, so the weight comparison
+                    # below does not rescue it either), and
+                    # `pi_at_arg_relative_same` differs with them (1.0 vs
+                    # 1.5e-4) because the two tied labels sit at opposite ends
+                    # of the reference measure.  Nothing is wrong; the quantity
+                    # is not single-valued.  THE TIE COUNTS THEMSELVES ARE
+                    # COMPARED, as ordinary integer keys, so what is checked is
+                    # that both routes see the same tie -- which is the
+                    # reproducible half.
+                    d = 0.0
                 elif k.startswith('arg_'):
                     # THE ARGMAX LABEL IS NOT WELL DEFINED HERE AND THE WEIGHT
                     # IS.  Every row functional is exactly constant on Hamming-
@@ -594,9 +648,17 @@ def stage_sweep_fast(sizes=(10, 12, 14), depths=DEPTHS, q=2):
                         cost_seconds=cost['cost_kernels'],
                         generated_by=GENERATED_BY,
                         code_version=CODE_VERSION))
+            # `pi_at_arg_*` and the column argmax travel WITH the labels, not
+            # separately: `PATTERN.md` 0.6 item 6 asks for the attainment in
+            # the reference measure beside every reported max, and a label
+            # recorded without it cannot be placed later without re-running.
             for k in ('arg_relative_same', 'ties_relative_same',
+                      'arg_relative_col_same', 'ties_relative_col_same',
+                      'pi_at_arg_relative_same', 'pi_at_arg_additive_same',
                       'arg_additive_same', 'ties_additive_same',
                       'arg_relative_mixed', 'ties_relative_mixed',
+                      'arg_relative_col_mixed', 'ties_relative_col_mixed',
+                      'pi_at_arg_relative_mixed', 'pi_at_arg_additive_mixed',
                       'arg_additive_mixed', 'ties_additive_mixed',
                       'strong_sector_additive', 'strong_sector_relative'):
                 if k in v:

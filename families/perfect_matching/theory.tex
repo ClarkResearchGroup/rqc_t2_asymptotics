@@ -118,6 +118,20 @@ exponent $2.4495 = \alpha + \tfrac12$.
       flattens to a constant.  The strong measurable/additive $O(1)$ is a
       \textbf{proved floor} of $\pm0.44$ layers --- no constant can do better,
       because the residual is $\varepsilon$-dependent and $\kappa$ is not.
+      \textbf{That $\pm$ is a half-width of an $\varepsilon$-spread, which is the
+      one thing a $\pm$ may legitimately be here}; it is not a residual.
+\item \textbf{Residuals are quoted signed, and at two targets.}  A residual
+      measured one-signed is written with its sign and never as $\pm$, because
+      the sign says whether the row \emph{under}-reports the depth a design needs
+      --- and under-reporting certifies a design that has not been certified.
+      Each is quoted at $\varepsilon=10^{-2}$ (in band) and $\varepsilon=10^{-8}$
+      (above the measured handover depth); \textbf{the gap between the two is the
+      elbow.}  Stated in full at the head of the next section and applied in
+      \S\S2--3, where it changes what those rows say twice: \textbf{the sign is
+      a property of the fitted form, not of the family} (\S2's row is one-signed
+      with its fitted amplitude and changes sign in $n$ with its derived one),
+      and \textbf{it is a property of the target too} (\S3's row is $+0.49$ in
+      band and $-1.75$ deep at $n=8$).
 \item \textbf{Normalisation.}  All rows are $\max_b \TVD$, the half
       normalisation.  Writing them in $\varepsilon_a$ instead \emph{doubles
       every prefactor} and changes nothing else.
@@ -162,6 +176,38 @@ $\max_b\TVD(R_b,\pi_b)$, the half normalisation};
 $\varepsilon_a=2\max_b\TVD$ doubles every prefactor and changes nothing else.
 Status tags: \textbf{[D]} derived, \textbf{[F]} fitted, \textbf{[V]} verified,
 \textbf{[C]} conjectured; \fitted{red} marks a fitted constant.
+
+\paragraph{How a residual is quoted here, and it is two rules.} Both were
+settled after the first draft of this document and are applied throughout it;
+this family's file is the template the other families' are built from, so they
+are stated once, here, rather than re-argued per row. Numbers for both come
+from \texttt{residuals.py} and \texttt{reference/residuals.json}.
+
+\begin{itemize}\itemsep2pt
+\item \textbf{A one-signed residual is written with its sign, never as
+      $\pm$.} A $\pm$ asserts the error could go either way; where we have
+      measured that it cannot, that assertion is false, and it hides the only
+      part a reader needs. The sign is what says whether the formula
+      \emph{over}-reports the depth a design needs (conservative) or
+      \emph{under}-reports it --- and under-reporting means a reader who trusts
+      the formula stops the circuit early and \textbf{certifies a design that is
+      not one}. The convention arrived from \texttt{graphs/complete}, whose
+      residual is negative at every $n$; the sign is measured per row here and
+      is \emph{not} the same for every row of this family (\S2).
+      \textbf{The sign is a property of the fitted form, not of the family}:
+      \S2's row is one-signed negative with the fitted affine amplitude and
+      changes sign in $n$ with the derived amplitude, so a sign claim must name
+      which amplitude it is about.
+\item \textbf{Every residual is quoted at two targets: one inside the
+      deliverable's $\varepsilon$ band, one above the handover depth.} Here
+      that is $\varepsilon=10^{-2}$ and $\varepsilon=10^{-8}$. Quoting only the
+      in-band number charges the elbow to the fits; quoting only the deep number
+      advertises an accuracy nobody can use. \textbf{The gap between the two
+      \emph{is} the elbow}, reported rather than argued about. The deep target
+      is legitimate only because the handover depth is measured
+      (\S\ref{sec:f-anticon}, and \texttt{residuals.py::stage\_handover}, which
+      refuses if the deep target lands inside the elbow).
+\end{itemize}
 
 \paragraph{The symbols, and why there are only these.}
 Everything with an explicit closed form is written out, every time. A symbol is
@@ -237,27 +283,39 @@ giving prefactors $1.1398$ and $1.1064$ --- the finite-$n$ prefactor is
 and $1/\ln 5=0.6213349$.
 
 \textbf{Finite $n$, next order.} The expansion is in $1/n$, not $1/(n-1)$:
-$\lambda=\frac{2}{q^2+1}+\frac{a_1}{n}+\frac{a_2}{n^2}+\cdots$ with $a_1=1$ to
-$10^{-6}$ and $a_2=\fitted{1.5238(1)}$ at $q=2$ (Richardson extrapolation of the
-exact lumped size chain, $n=128$--$2048$; \textbf{upstream}). $a_2$ is
-$q$-dependent --- the residual coefficient is $+0.53$, $-0.25$, $-0.69$ at
-$q=2,3,5$ --- so \textbf{do not carry $a_2$ to $q\neq2$}, even though the
-$1/(n-1)$ term itself is $q$-independent. $a_3=8.4(4)$ is poorly determined.
-Neither $32/21=1.523810$ (inside the bar) nor $\pi/6+1=1.523599$
-(off by $\sim2\times10^{-4}$, apparently excluded) is claimed.
+$\lambda=\frac{2}{q^2+1}+\frac{a_1}{n}+\frac{a_2}{n^2}+\frac{a_3}{n^3}+\cdots$
+with $a_1=1$ to $10^{-6}$ and, at $q=2$,
+\[
+a_2=\fitted{1.52373},\qquad a_3=\fitted{8.36}
+\qquad\textbf{[V] here},\ \text{Richardson on the exact shell chain,}\
+n=64\ldots1024,
+\]
+against upstream's $a_2=1.5238(1)$, $a_3=8.4(4)$ over $n=128$--$2048$: these
+are now \textbf{measured here} and agree with the imported pair, rather than
+being taken from it (\S\ref{sec:lamstar}, \texttt{lamstar.py}). $a_2$ is
+$q$-dependent --- the residual coefficient $a_2-1$ is $+0.53$, $-0.25$, $-0.69$
+at $q=2,3,5$, of which \textbf{only $q=2$ is ours} --- so \textbf{do not carry
+$a_2$ to $q\neq2$}, even though the $1/(n-1)$ term itself is $q$-independent.
+Neither $32/21=1.523810$ nor $\pi/6+1=1.523599$ is claimed; our $a_2$ still
+sits between them and does not separate them.
 
 \textbf{Pairing.} $\gamma$ and $\kappa$ were calibrated against the
 $1/(n-1)$ form. Substituting the more accurate three-term $1/n$ form improves
 $\lambda$ and \emph{decalibrates every amplitude below}; it is one change, not
 two.
 
-\textbf{Verified range.} $q=2$: ours at $n=64$ and $200$, where the shell
-chain's subdominant modulus exceeds \eqref{eq:rate} by factors $1.000384$ and
-$1.000035$ --- improving like $n^{-2}$, which is the form's own stated error
-bar. Upstream, $n=128$--$2048$ for $a_2$.
+\textbf{Verified range.} $q=2$, $n=64$--$1024$, ours: the shell chain's
+subdominant eigenvalue exceeds \eqref{eq:rate} by $1.00038$ ($n=64$) down to
+$1.0000013$ ($n=1024$), improving like $n^{-2}$, which is the form's own stated
+error bar. \textbf{The excess is positive at every $n$ measured} --- the
+two-term form under-states $\lambda$, hence over-states the decay and
+\emph{under}-states the depth --- so it is quoted signed, per the convention
+above, and never as $\pm$. Full table in \S\ref{sec:lamstar}. Upstream,
+$n=128$--$2048$.
 
 \textbf{Status.} \textbf{[C]} as a form, \textbf{[V]} here at $q=2$ in the
-two-term version; $a_2$ \textbf{[F]}, upstream. The spectral gap (weak) is this
+two-term version; $a_2,a_3$ \textbf{[F]} and now \textbf{[V] here} at $q=2$,
+\textbf{[F] upstream} at $q=3,5$. The spectral gap (weak) is this
 number, and the strong gap equals it exactly, at every $n$ and $q$, by
 \texttt{prop:sectorsim} of \texttt{theory/convergence\_reductions.tex}
 \textbf{[D]}.
@@ -313,6 +371,59 @@ since $\gamma(q)n$ carries no free constant. On our own route the asymptotic
 $n$-slope has \emph{not} appeared by $n=200$: measured $dT/d\ln n=0.951$,
 $0.916$, $0.874$ at $\varepsilon=10^{-1},10^{-2},10^{-3}$ against $1.0914$.
 
+\textbf{The residual, at two targets and with its sign.} Depth residual
+$T_{\rm formula}-T_{\rm exact}$ in layers, against the exact shell-chain curve,
+$q=2$, \textbf{[V] here} (\texttt{residuals.py::stage\_two\_targets}):
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+$n$ & $16$ & $32$ & $64$ & $128$ & $256$ & $512$ & $1024$ \\
+\midrule
+affine $A=c\,n+d$, $\varepsilon=10^{-2}$
+  & $-0.3440$ & $-0.0911$ & $-0.0229$ & $-0.0110$ & $-0.0073$ & $-0.0068$ & $-0.0065$ \\
+\ditto\ \hfill $\varepsilon=10^{-8}$
+  & $-0.9990$ & $-0.0895$ & $-0.0158$ & $-0.0030$ & $-0.0006$ & $-0.0001$ & $-0.0001$ \\
+derived $A=\gamma(q)n$, $\varepsilon=10^{-2}$
+  & $-0.1784$ & $-0.0182$ & $+0.0115$ & $+0.0058$ & $+0.0011$ & $-0.0026$ & $-0.0043$ \\
+\ditto\ \hfill $\varepsilon=10^{-8}$
+  & $-0.8334$ & $-0.0166$ & $+0.0186$ & $+0.0137$ & $+0.0078$ & $+0.0041$ & $+0.0021$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{With the affine amplitude the residual is negative at every
+$n$ and at both targets}, so it is written signed and never as $\pm$: the
+formula reaches every target sooner than the truth and therefore
+\emph{under-reports the depth}, the direction that certifies an uncertified
+design. That is \texttt{PATTERN.md}~\S0.4's sign rule in depth currency, and it
+is forced --- on a
+quadratic readout no truncation can exceed the truth, so the modelled curve sits
+below the exact one and crosses $\varepsilon$ earlier.
+
+\textbf{With the derived amplitude $\gamma(q)n$ the residual is \emph{not}
+one-signed}: it is positive at $n=64$--$256$ in band and crosses zero between
+$n=256$ and $n=512$. So ``the residual is one-signed'' is a claim about a
+\emph{formula}, not about this family, and the two amplitudes of one row do not
+share it. The sign survives the crossing only because the fitted $d<0$ moves the
+whole curve; nothing about the exact chain changed.
+
+\textbf{The gap between the two targets is the elbow, and it closes.} At $n=16$
+the deep residual is $3\times$ the in-band one; by $n=256$ the ordering has
+inverted and the deep residual is an order of magnitude \emph{smaller}. Quoting
+either alone misreports the model: only the in-band number would charge the
+elbow to the fit, only the deep number would advertise $10^{-4}$ layers. The
+deep target is above the handover: measured rank-1 handover depth (the first
+depth at which a single exponential is within $1\%$ of the exact curve, walked
+backwards from the far end of the curve) is $T_h=12,12,12,13,13$ at
+$n=64,128,256,512,1024$, against exact crossing depths of $10.9$--$13.5$ at
+$\varepsilon=10^{-2}$ and $26.6$--$28.6$ at $\varepsilon=10^{-8}$
+\textbf{[V] here}. \textbf{The in-band target sits at or just below the
+handover and the deep one is a factor of two above it} --- which is exactly why
+the two disagree, and why a single quoted residual for this row would be
+meaningless without saying which side of $T_h$ it was read on.
+
 \textbf{The two rows coincide above a measured depth.}
 $\operatorname{AC}=\varepsilon_r^{\rm weak}$ for all $T\ge T^*(n)$, with
 $T^*=3$ for $6\le n\le12$ and $T^*=2$ for $n\ge14$; below $T^*$ anticoncentration
@@ -349,12 +460,45 @@ measured $0.543$, $0.537$, $0.534$ at $\varepsilon=10^{-1},10^{-2},10^{-3}$.
 \textbf{Confirmed to better than $1\%$} --- this slope has converged, unlike
 \S2's.
 
-\textbf{Finite $n$.} None beyond \eqref{eq:rate}'s. The whole residual is
-$-0.004$ layers at $n=8192$, one-signed and shrinking like $n^{-1/2}$
-(\textbf{upstream}); on our own chain the total cost against exact is $+0.755$
-($n=8$), $+0.133$ ($32$), $+0.043$ ($128$), $+0.032$ ($200$) layers.
+\textbf{Finite $n$.} None beyond \eqref{eq:rate}'s. The total departure of the
+delivered formula from exact, $T_{\rm formula}-T_{\rm exact}$ in layers
+(\texttt{ladder.py}'s top rung against its bottom rung, \textbf{[V] here},
+\texttt{residuals.py::stage\_additive}):
 
-\textbf{Verified range.} $n=8$--$200$ ours, $n=16$--$8192$ upstream,
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+$n$ & $8$ & $32$ & $128$ & $200$ & $512$ & $1024$ \\
+\midrule
+$\varepsilon=10^{-2}$ (in band)      & $+0.4949$ & $+0.0668$ & $+0.0199$ & $+0.0135$ & $+0.0060$ & $+0.0034$ \\
+$\varepsilon=10^{-8}$ (deep)         & $-1.7471$ & $+0.0037$ & $+0.0131$ & $+0.0090$ & $+0.0037$ & $+0.0019$ \\
+$\varepsilon=0.05$ (upstream's)      & $+0.7548$ & $+0.1334$ & $+0.0431$ & $+0.0318$ & $+0.0163$ & $+0.0123$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{Positive is the safe direction} --- the formula asks for more
+depth than the truth needs, so a reader who trusts it over-builds rather than
+certifying an uncertified design --- and it is positive at every size in band
+and at every size but one deep. \textbf{The exception is the finding, and it is
+what quoting two targets is for}: at $n=8$ the deep residual is $-1.75$ layers
+while the in-band one is $+0.49$. \textbf{The sign of this row is
+target-dependent at small $n$}, so ``one-signed'' is not a property of the row
+--- it is a property of the row at a stated $\varepsilon$, and $n=8$ is where
+the elbow is wide enough for the two targets to straddle zero. By $n\ge32$ the
+two targets agree in sign and converge on each other, which is the elbow closing.
+
+\textbf{And the imported figure disagrees in sign, which is open.} Upstream
+reports $-0.004$ layers at $n=8192$, ``one-signed and shrinking like
+$n^{-1/2}$''. Ours is positive at both convention targets over $32\le n\le1024$
+and shrinking towards zero from above. Either there is a crossing beyond
+$n=1024$, or the figure is quoted at a target where this row's sign is the other
+one --- which the $n=8$ column shows is possible without either number being
+wrong. \textbf{Recorded rather than reconciled}; the target upstream used is not
+stated and our chain stops at $n=1024$.
+
+\textbf{Verified range.} $n=8$--$1024$ ours, $n=16$--$8192$ upstream,
 $\varepsilon\in[10^{-3},10^{-1}]$, $q=2$ (and $q=3$ upstream). Cross-validated
 against an independent implementation at $n=32,64,128$, agreeing to
 $\le1.2\times10^{-13}$ layers everywhere except a $2.4\times10^{-8}$ at $n=32$
@@ -442,7 +586,14 @@ $1.5\times10^{-4}$ layers even at $q=5$, and $\sim10^{-10}$ layers at $q=2$.
 $n=16$--$8192$, $q=2,3$, $\varepsilon\in[10^{-3},10^{-1}]$.
 \textbf{These are upstream numbers entirely}; our own mixed-sector computation
 reaches $n\le8$. With $\kappa$, exact depths are reproduced to $\pm0.5$ layers
-over three decades of $\varepsilon$. $\kappa$ carries \textbf{no uncertainty},
+over three decades of $\varepsilon$ --- \textbf{an imported $\pm$, and the one
+row of this document where the sign convention above cannot be applied}: the
+underlying residuals are not ours to re-read, and the $\varepsilon$-spread
+below shows the quantity genuinely straddles zero once $\kappa$ is chosen, so
+the $\pm$ is a spread rather than a suppressed sign. \textbf{Anyone who reaches
+our own mixed-sector chain past $n=8$ should re-quote this row signed and at two
+targets, as \S2 is.}
+$\kappa$ carries \textbf{no uncertainty},
 and not because it is sharp: the residual it absorbs is flat in $n$ (drift
 $0.005$--$0.01$ layers over $n=2048\to8192$) but \emph{not} in $\varepsilon$
 ($+1.225$, $+1.761$, $+2.104$ layers at $n=8192$ for
@@ -823,7 +974,8 @@ predicted $dT/d\ln n$ & $0.5457$ & $2.6733$ \\
 
 Triples are $\epsilon=0.1,0.01,0.001$. \textbf{Both slopes confirmed to better
 than 1\%.} With $\kappa$, \eqref{eq:closedform} reproduces exact depths to
-$\pm0.5$ layers over three decades of $\epsilon$.
+$\pm0.5$ layers over three decades of $\epsilon$ --- imported, and a spread
+rather than a suppressed sign; see the rider in \S4.
 
 \paragraph{Fitted regime --- quote this whenever the formula is quoted.}
 Exact chains at $q=2$ and $q=3$, $n=16$ to $8192$, $\epsilon\in[10^{-3},10^{-1}]$.
@@ -1014,34 +1166,78 @@ An independent review separately confirms the $1/(N-1)$ term is
 $q$-independent; note that the \emph{residual} coefficient is not
 ($+0.53/{-0.25}/{-0.69}$ above), so do not carry $0.524$ to $q\neq2$.
 
-\paragraph{Now evidenced on our own route, not inherited.} $\lambda_2$ of this
-repo's shell chain against the two candidate forms, $q=2$
-\textbf{[VERIFIED here]}:
+\paragraph{Now evidenced on our own route, not inherited.} The subdominant
+eigenvalue $\lambda_1$ of this repo's shell chain against the two candidate
+forms, $q=2$, \textbf{[V] here} (\texttt{lamstar.py::stage\_residual}; the
+indexing is \texttt{PATTERN.md} \S0.6 item 7's, so this is the number older
+notes in this family call $\lambda_2$):
 
 \begin{center}
-\begin{tabular}{lrrr}
+\begin{tabular}{lrrrr}
 \toprule
-$n$ & $\lambda_2$ (ours) & $\lambda_2/\lambda_*$ with $1/(N-1)$ & with $1/N$ \\
+$n$ & $\lambda_1$ (ours) & $\lambda_1/\lambda_*$ with $1/(N-1)$ & with $1/N$
+    & residual $\times n^2$ vs $1/(N-1)$ \\
 \midrule
-$64$  & $0.416032679$ & $1.000384$ & $1.00098$ \\
-$200$ & $0.405039163$ & $1.000035$ & --- \\
+$64$   & $0.4160326787$ & $1.00038392$ & $1.00098088$ & $0.6540$ \\
+$128$  & $0.4079096734$ & $1.00008742$ & $1.00023828$ & $0.5842$ \\
+$200$  & $0.4050391633$ & $1.00003466$ & $1.00009670$ & $0.5615$ \\
+$256$  & $0.4039300064$ & $1.00002089$ & $1.00005882$ & $0.5530$ \\
+$512$  & $0.4019590000$ & $1.00000511$ & $1.00001462$ & $0.5381$ \\
+$1024$ & $0.4009780234$ & $1.00000126$ & $1.00000364$ & $0.5309$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent The ratio improves like $N^{-2}$, which is the conjecture's own
-stated error bar, and the $1/N$ variant is three times worse at $n=64$. So the
-choice recorded above on two upstream measurements is now also the choice our
-own chain makes, from a third and independent direction.
+\noindent The ratio improves like $N^{-2}$ --- the conjecture's own stated error
+bar --- and the $1/N$ variant's deficit is $2.55$--$2.89\times$ ours, climbing
+towards the $a_2/(a_2-1)=2.909$ the coefficients below force. So the
+choice recorded above on two upstream measurements is the choice our own chain
+makes, from a third and independent direction.
 
-\paragraph{Correction, 2026-08-29.} An earlier draft of this subsection cited
-a third measurement --- residual $\times N^2$ equal to $1.57$ at $n=64$ and
-$1.37$ at $n=256$, from \texttt{pcg\_asymptotics\_2026-08-29.md} --- as the
-evidence. Discard it. That pair is $\approx3\times$ the other two and
-\emph{decreasing} in $n$, which no genuine $c/N^2$ residual does; and
-$a_2+a_3/N$ evaluates to $1.655$ at $n=64$ and $1.557$ at $n=256$, so the pair
-is consistent with $1/N$ having been subtracted and the column labelled
-$1/(N-1)$. The conclusion is unchanged and now rests on better evidence.
+\textbf{And the residual coefficient itself is now ours.} Richardson on
+consecutive sizes of the same data gives
+$\lambda_1=\tfrac25+a_1/n+a_2/n^2+a_3/n^3+\cdots$ with
+\[
+a_2=1.52373,\qquad a_3=8.36
+\]
+on the top pair $n=800,1024$, with $a_2$ climbing
+$1.5211,1.5225,1.5232,1.5235,1.5237$ on the pairs below it,
+so the residual left after subtracting the $1/(N-1)$ form is
+$a_2-1=0.5237$ --- \textbf{measured here}, against $+0.53$
+(\texttt{pcg\_notes.tex}) and $0.524$ (the eigenstructure note) upstream, and
+against upstream's $a_2=1.5238(1)$, $a_3=8.4(4)$. \textbf{The two upstream
+figures this subsection used to rest on are now corroborated rather than
+imported}; what remains imported is only their $q=3,5$ companions
+($-0.25$, $-0.69$), which our chain has not been run at.
+Three routes to $\lambda_1$ --- non-symmetric \texttt{dgeev} in the stochastic
+gauge, \texttt{eigh} in the symmetrised gauge, and a deflated
+\texttt{longdouble} power iteration reprojected every step --- agree to
+$3\times10^{-15}$ relative at $n=64,200,512,1024$
+(\texttt{lamstar.py::stage\_gate}), which is the error bar on the table above.
+
+\paragraph{Correction, 2026-08-30. The figure that used to be here was
+imported, wrong by a factor of $2.4$, and the argument for discarding it was
+also wrong.} An earlier draft cited a third measurement --- residual
+$\times N^2$ equal to $1.57$ at $n=64$ and $1.37$ at $n=256$, from
+\texttt{pcg\_asymptotics\_2026-08-29.md} --- as the evidence for $1/(N-1)$.
+\textbf{Discard the figure.} Our own column above reads $0.6540$ at $n=64$ and
+$0.5530$ at $n=256$, so the imported pair is $2.40$ and $2.48$ times ours; it is
+also not our $1/N$ column ($1.6699$ and $1.5569$), so ``the $1/N$ column
+mislabelled'' --- the explanation offered on 2026-08-29 --- accounts for the
+size but not for the values, and no subtraction convention on this chain
+reproduces the pair. It is unattributed, and it is discarded on that ground.
+
+\textbf{The 2026-08-29 draft also gave a reason that does not survive its own
+replacement}, and it is worth keeping as an instance rather than deleting: it
+argued the pair must be wrong because it \emph{decreases} in $n$, ``which no
+genuine $c/N^2$ residual does.'' \textbf{A genuine residual here decreases in
+exactly that way} --- ours runs $0.6540\to0.5309$ over $n=64$--$1024$, because
+what is measured at finite $n$ is $a_2-1+a_3/n$ with $a_3\approx8.4$, and
+$0.524+8.36/64=0.654$ reproduces the first entry to three digits. A correct
+retraction was published with an argument that would have condemned the correct
+number too. \textbf{The lesson is the one \texttt{PATTERN.md} \S0.8 states: the
+replacement for an imported number is a measurement, not a better argument
+about somebody else's.}
 
 \paragraph{The two depth accuracies are the same quantity, differently
 combined.} \texttt{pcg\_formula.tex} claims $0.006$ layers and
@@ -1101,19 +1297,74 @@ $\lambda_1-\lambda_2$ (mixed) & $1.48\text{e-}2$ & $3.41\text{e-}4$ & $3.96\text
 \end{tabular}
 \end{center}
 
-\noindent \textbf{[VERIFIED]}, $q=2$, $16\le n\le96$. The gap is strictly
-positive at every $n$: \textbf{the dominant eigenvalue is simple}, closing like
-$q^{-n}$ times a slowly growing factor. The gap from this pair down to the rest
-of the spectrum is $0.20$--$0.24$ and flat in $n$.
+\noindent \textbf{[VERIFIED]}, $q=2$, $16\le n\le96$, exact rational arithmetic.
+The gap is strictly positive at every $n$: \textbf{the dominant eigenvalue is
+simple, and what is true is that the gap closes like $q^{-n}$} times a slowly
+growing factor. The gap from this pair down to the rest of the spectrum is
+$0.20$--$0.24$ and flat in $n$.
 
-\paragraph{Not ``doubly degenerate''.} Two places upstream
+\textbf{Second family, same mechanism.} The same closing --- mixed sector, inner
+splitting of the top pair going like $q^{-n}$ while the gap below the pair stays
+$O(1)$ --- is now independently measured on \texttt{graphs/complete},
+\textbf{[V]} there for $n\le48$; above $n\approx56$ it reaches the
+\texttt{float64} floor and the sign of the measured splitting goes negative, so
+that family's range stops where its arithmetic does and ours continues because
+it is rational. \textbf{Rank $2$ is required in practice on both.} Numbers and
+mechanism live in that family's file; this is a pointer, not a copy.
+
+\paragraph{Not ``doubly degenerate'' --- retracted upstream, and we promoted it
+twice before catching it.} Two places upstream
 (\texttt{rank\_truncation.py}, \texttt{strong\_pcg/fastchains.py:435--448})
-describe the mixed dominant eigenvalue as doubly degenerate to $10^{-14}$.
-Those are \texttt{float64} readings at the sizes that code runs and are correct
-as numbers --- $10^{-14}$ is the exact gap at $n=64$ --- but wrong as a
-description, and the wrong description points at the wrong repair. See the
-shared document's remark on this; it is one of the project's standing examples
-of a right number carrying a wrong reason.
+describe the mixed dominant eigenvalue as \emph{doubly degenerate to}
+$10^{-14}$; the claim is retracted at source and is \textbf{false}. Those are
+\texttt{float64} readings at the sizes that code runs and are correct as numbers
+--- $10^{-14}$ is the exact gap at $n=64$ --- but wrong as a description, and
+the wrong description points at the wrong repair: \emph{degenerate} says the
+ambiguity is a free choice of basis inside an eigenspace, and there is no such
+eigenspace at any finite $n$; \emph{clustered} says it is a \textbf{conditioning}
+statement about two distinct eigenvectors, and that is what it is. Replace the
+claim with the two sentences above --- \emph{the dominant eigenvalue is simple},
+\emph{the gap closes like $q^{-n}$ over $16\le n\le96$ at $q=2$} --- and keep
+the consequence, which is unaffected: \textbf{``near-degenerate at accessible
+$n$, so rank $2$ is required'' is true and is the operative statement.} The
+retraction is about the word, not about the rank.
+
+\paragraph{A doublet that is real, and is a different claim about the same
+numbers. Do not merge it with the paragraph above.}
+\texttt{theory/approximations.tex}, \texttt{rem:resonancedoublet}, needs a pair
+of eigenvalues within $O(1/L)$ of each other to license the linear-in-$T$
+prefactor $(aT+b)\lambda^{T}$ of its resonance proposition --- a reversible
+chain is diagonalisable, so a Jordan block is unavailable and the linear factor
+has to come from a near-degenerate pair with large opposite coefficients. The
+Theorist's exact $2n$-state lumped chain for the \emph{mixed extremal row}
+(agreeing with the full $2^{n}$ route to $10$ digits and reaching $n=2048$)
+locates that pair: \textbf{the mixed subdominant eigenvalue is a doublet in that
+chain}, and the shadow that was recorded as open now has a home.
+
+\textbf{The two statements are incompatible, not variants}, which is the safe
+way to keep them apart:
+\begin{itemize}\itemsep2pt
+\item the retracted claim says the splitting is \textbf{zero} (an eigenspace);
+\item the doublet claim needs the splitting to be \textbf{positive and small},
+      because two exactly equal eigenvalues sum to a pure exponential and
+      generate no linear-in-$T$ factor at all.
+\end{itemize}
+\textbf{So the retracted claim, if it were true, would refute the resonance
+mechanism rather than support it.} Anything that reads as though the doublet
+vindicates ``doubly degenerate'' is the merge, and is wrong.
+
+\textbf{One identification is open and is recorded rather than assumed.} The
+splittings \texttt{rem:resonancedoublet} quotes ($1.5\times10^{-2}$,
+$4.0\times10^{-6}$, $\le10^{-14}$ at $n=16,32,\ge64$) agree with this section's
+$\lambda_1-\lambda_2$ table to the digits both are quoted at, so the doublet is
+almost certainly \emph{this} pair read in a second chain rather than a third
+eigenvalue. \textbf{It has not been checked entrywise across the two chains, and
+until it is, the doublet is stated as a fact about the $2n$-state chain and this
+table as a fact about the size chain.} The mechanism of the splitting is open in
+both: the natural guess --- the two parity blocks of the intertwined same-sign
+chain --- reproduces the \emph{spectrum} exactly here (next paragraph) but a
+direct probe on the $m$-parity of the two top eigenvectors did \emph{not}
+confirm it upstream, and it is recorded as open there.
 
 \paragraph{The rank, per sector. This is the family's input to the shared
 approximation scheme, alongside the mean map.}
@@ -1465,7 +1716,8 @@ so the two are one fact about this family, not two.
 \emph{Which guard catches a dropped multiplicity on a ratio readout} ---
 detailed balance, not normalisation (Prop.~\ref{prop:balance}).
 \emph{Whether the same-sign extremal-row claim survives past $n=10$} --- yes,
-verified to $n=72$, with the tie explained as one row counted twice.
+verified to $n=80$ (the pair chain's memory wall; the whole sweep now runs
+inside the cap), with the tie explained as one row counted twice.
 \emph{Whether the $1/(N-1)$ choice is visible on our own chain} --- yes,
 \S\ref{sec:lamstar}.
 

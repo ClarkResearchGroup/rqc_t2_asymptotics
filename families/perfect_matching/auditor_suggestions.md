@@ -2035,3 +2035,82 @@ the C16 gap for PM at n=6 rather than moving it one size.
    `CONVENTIONS.md`'s "any refactor that lets it import a helper from `shared/`
    destroys the only property it has", one step earlier — the refactor does not
    have to import anything to converge on the same idea.
+
+---
+
+# Spot check — 2026-08-30, Adam Auditor
+
+One finding, raised out of order: Sammy flagged `row_functionals` as contested
+between us before applying a speed patch to it, I looked at the mask to answer
+him, and this fell out.  **I was not editing `shared/` and have no pending edit
+there** — the collision he was avoiding does not exist, but the line he named
+does have a defect, and it is not the one on record.
+
+### [correctness] F30 — `SUPPORT_TOL` is measured against the wrong scale, and discards genuine support — OPEN
+**Where:** `shared/notions.py:313` in `row_functionals`:
+`support = H > SUPPORT_TOL*np.max(H, axis=1, keepdims=True)`, with
+`SUPPORT_TOL = 1e-12`.
+
+**Finding.** The tolerance is relative — which is right, and is what
+`PATTERN.md` §0.5 item 2 asks for — but it is relative to the **row maximum**,
+while the thing it must separate from roundoff is the reference's own **dynamic
+range**.  Those are different scales, and the reference's range is exponential
+in `n`:
+
+| | `pi_min/pi_max` | first `n` where genuine support is masked |
+|---|---|---|
+| `q=2` same-sign | `((q-1)/(q+1))^n = 3^-n` | **26** |
+| `q=2` mixed | `(q^2-1)^-(n-1) = 3^-(n-1)` | **27** |
+| `q=3` same-sign | `2^-n` | 40 |
+| `q=3` mixed | `8^-(n-1)` | **15** |
+
+Closed forms verified against `stationary()` to all digits at `n = 4..22`
+(`q=2`) and `n = 8` (`q=3`).  Past those sizes the mask silently drops the
+smallest-`pi` labels — which are exactly the labels where `K/H` is largest, so
+the max is taken over a set that excludes its own argmax.  It **under-reports**
+the relative error, the dangerous direction, and it does so plausibly: the
+number stays positive, decays, and fits an exponential.
+
+`q=3` mixed at `n = 15` is the one that matters now — that is inside lumped-route
+reach, and `q=3` is in the perfect-matching family's stated fitted box
+(`families/perfect_matching/theory.tex`: `q = 2, 3`).
+
+**This is not the same defect as the `> 0` mask on record.**  That one *admitted*
+numerical zeros (`eps_r = 1.078` on an ensemble whose truth is 0).  This one
+*rejects* true support.  Same parameter, opposite direction, and a relative
+tolerance fixes only the first.
+
+**Suggested fix.** Mask against the row's own smallest legitimate value rather
+than its largest: for a closed-form reference the exact zeros are exact, so
+`H > 0` is correct *and* safe there and no tolerance is needed at all; for a
+computed reference, compare against `row_functional_floor(n)` (already in this
+module, `2^n * eps`) scaled by the row sum, not against `max(H)`.  Either way,
+assert `support.sum(axis=1)` equals the known class size — `2^(n-1)` same-sign,
+`2^n - 1` mixed — which turns a silent truncation into a failure.  That assert
+is `O(2^n)` and would have caught this at any `n`.
+**Note for the speed audit:** this line is inside `row_functionals`, which
+Sammy's SF4 patch also touches.  The two changes are orthogonal (his adds a
+`rows=` path, this changes the mask) and should not be merged by one hand.
+
+### [correctness] F31 — `stationary(n, ...)` has no size guard and will take the machine down — OPEN
+**Where:** `shared/kernels.py:407` `stationary`, and by inheritance
+`haar_row` / `haar_kernel`.
+
+**Finding.** It allocates `2^n` float64 unconditionally.  I called
+`stationary(32, 2, 'same', 0)` while measuring F30 and the process was killed
+(exit 137) — that is a 34 GB request, and `haar_kernel(32, ...)` would ask for
+`2^n x 2^n`.  Nothing in the signature or the docstring says where the wall is,
+and the caller that trips it is not doing anything unreasonable: `n = 32` is an
+ordinary size for the *reduced* routes this project is built to reach, and the
+label-space functions are the natural thing to reach for.
+
+**Suggested fix.** Raise above a stated ceiling rather than allocating —
+`CONVENTIONS.md` §6, "validity is a code state; a route outside its declared
+range raises".  `n <= 24` is `128 MB` for a vector and is already past the
+`n ~ 20` reach of any full-space route in the §2 cost table; `haar_kernel`
+wants a tighter one (`n <= 14` is `2.1 GB`, which the reductions doc already
+names as the wall).  The message should say which route the caller wants
+instead, since at those sizes there is always a lumped one.
+
+*(Filed as an aside to F30, not from a systematic pass over `kernels.py` — the
+same missing guard may be on other `2^n` allocators in that module.)*

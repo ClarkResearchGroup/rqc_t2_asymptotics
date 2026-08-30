@@ -137,8 +137,18 @@ def row_functionals(Kblock, Hblock, rows):
     reads `K[i, i]`, and the entry wanted is `K[i, rows[i]]`.  This is SF4's
     `rows=` argument, implemented outside `shared/` until it can be promoted
     into it.
+
+    **`reference='closed_form'` IS DECLARED, NOT LEFT TO THE DEFAULT** (audit
+    F30).  Every reference this family hands in comes from `haar_block` above,
+    i.e. from `shared.kernels.haar_row` -- a closed form whose zeros are exact
+    -- so the support test is `H > 0` and no tolerance is involved.  Leaving it
+    undeclared was correct here only because the two masks happen to agree at
+    `q = 2, n <= 14`; at `q = 3` mixed they part company at `n = 16`, and this
+    family's fitted box names `q = 3`.  `support_audit.py` measures the range.
+    A declaration that is right by declaration and one that is right by
+    coincidence are different states, and only the first survives a new `q`.
     """
-    tvd, pair, _ = NO.row_functionals(Kblock, Hblock)
+    tvd, pair, _ = NO.row_functionals(Kblock, Hblock, reference='closed_form')
     K = np.asarray(Kblock, float)
     H = np.asarray(Hblock, float)
     i = np.arange(K.shape[0])
@@ -193,7 +203,7 @@ def assert_row_functionals_constant_on_weight(n, q, sector, layer, depths,
         K = K @ np.asarray(layer, float)
         if t not in depths:
             continue
-        tvd, pair, _ = NO.row_functionals(K, H)
+        tvd, pair, _ = NO.row_functionals(K, H, reference='closed_form')
         for f in (tvd, pair):
             for wt in range(n + 1):
                 v = f[w == wt]
@@ -274,7 +284,7 @@ def notions_from_rows(blocks, H, rows, n, q, gaps=None,
     lic = sector_collapse_licensed
     tvd, pair, diag, vrows = {}, {}, {}, {}
     for s, B in blocks.items():
-        NO.assert_no_leakage_off_support(B, H[s])
+        NO.assert_no_leakage_off_support(B, H[s], reference='closed_form')
         tvd[s], pair[s], diag[s] = row_functionals(B, H[s], rows)
         vrows[s] = valid_block_rows(n, s)
 
@@ -308,11 +318,43 @@ def notions_from_rows(blocks, H, rows, n, q, gaps=None,
         out[f'tvd_{s}'] = v
         out[f'arg_additive_{s}'] = arg
         out[f'ties_additive_{s}'] = ties
+        # `pi(argmax)/pi_max` for the TVD's max, which is a max over QUERY
+        # ROWS: the winner's own label is the one to place, in its own
+        # reference row.  On the reduced route the reference row lives at the
+        # BLOCK INDEX and the label is the column, so this is
+        # `H[i, arg]/max(H[i])` where `H[i]` is representative `i`'s row --
+        # the same number the full route writes as `H[b, b]/max(H[b])`.
+        vr = np.asarray(vrows[s], int)
+        ia = int(vr[int(np.argmax(np.asarray(tvd[s], float)[vr]))])
+        out[f'pi_at_arg_additive_{s}'] = float(
+            NO.reference_mass_ratio(np.asarray(H[s], float), [ia], [arg])[0])
         v, arg, ties = best_row_with_multiplicity(pair[s], all_block_rows,
                                                   rows, n)
         out[f'relative_{s}'] = v
         out[f'arg_relative_{s}'] = arg
         out[f'ties_relative_{s}'] = ties
+        # THE ATTAINMENT OF THE PAIR MAX, three keys, matching
+        # `shared.notions.notions_at_depth` key for key.  The pair max is a max
+        # over PAIRS, so the label attaining it is the COLUMN, not the query
+        # row, and it carries its own tie count -- ties among columns inside
+        # the winning row are invisible to `ties_relative_*`, which counts
+        # rows.  `pi_at_arg_relative_*` is the coordinate that says whether the
+        # number is trustworthy (`PATTERN.md` 0.6 item 6): deep in the tail of
+        # the reference, the amplitude is ill-conditioned, and a constant equal
+        # to a tolerance is a bug.
+        #
+        # `reference='closed_form'` is DECLARED here for the same reason as in
+        # `row_functionals` above: `haar_block` is a closed form with exact
+        # zeros.  A second pass over the ratio array, which the shared route
+        # avoids by fusing; here the block is `(n+1) x 2^n` rather than
+        # `2^n x 2^n`, so the pass is `2^n`-cheap and not worth fusing for.
+        _, col_s, at_s, ties_s = NO.pair_functional(
+            np.asarray(blocks[s], float), np.asarray(H[s], float),
+            'closed_form')
+        i = int(np.argmax(np.asarray(pair[s], float)))
+        out[f'arg_relative_col_{s}'] = int(col_s[i])
+        out[f'ties_relative_col_{s}'] = int(ties_s[i])
+        out[f'pi_at_arg_relative_{s}'] = float(at_s[i])
     if set(blocks) == set(K_.SECTORS) and lic is not False:
         out['strong_sector_additive'] = _winning_sector(out['tvd_mixed'],
                                                         out['tvd_same'])

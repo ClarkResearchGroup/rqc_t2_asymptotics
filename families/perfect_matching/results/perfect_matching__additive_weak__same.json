@@ -2,7 +2,7 @@
  "code_version": 1,
  "computed_here": {
   "1024": {
-   "E0 exact": 6.472850391897892,
+   "E0 exact": 6.472850391897893,
    "E1 product law": 6.47682551329216,
    "E2 Gaussian readout": 6.474863607720172,
    "E3 fluid closure": 6.4611128541458065,
@@ -11,7 +11,7 @@
   },
   "128": {
    "E0 exact": 5.406080937527389,
-   "E1 product law": 5.401603331042828,
+   "E1 product law": 5.401603331042825,
    "E2 Gaussian readout": 5.399808425670494,
    "E3 fluid closure": 5.314414111933078,
    "E4 Koenigs linearisation": 5.333286512150379,
@@ -27,14 +27,14 @@
   },
   "160": {
    "E0 exact": 5.512454494986592,
-   "E1 product law": 5.5109647337101695,
-   "E2 Gaussian readout": 5.508257214139356,
+   "E1 product law": 5.510964733710174,
+   "E2 Gaussian readout": 5.508257214139368,
    "E3 fluid closure": 5.43781608531189,
    "E4 Koenigs linearisation": 5.454982403850652,
    "E5 lam_inf -> lam_*": 5.549443953988542
   },
   "200": {
-   "E0 exact": 5.621954226181101,
+   "E0 exact": 5.621954226181102,
    "E1 product law": 5.6224765810800035,
    "E2 Gaussian readout": 5.6193384547696805,
    "E3 fluid closure": 5.561241661503633,
@@ -58,7 +58,7 @@
    "E5 lam_inf -> lam_*": 5.772911728289554
   },
   "32": {
-   "E0 exact": 4.866889399210688,
+   "E0 exact": 4.866889399210689,
    "E1 product law": 4.800643797608941,
    "E2 Gaussian readout": 4.828368090584753,
    "E3 fluid closure": 4.538140805104791,
@@ -92,14 +92,14 @@
   "64": {
    "E0 exact": 5.103445210450988,
    "E1 product law": 5.080154935031368,
-   "E2 Gaussian readout": 5.086498796566417,
+   "E2 Gaussian readout": 5.086498796566425,
    "E3 fluid closure": 4.929569849301732,
    "E4 Koenigs linearisation": 4.95518607191276,
    "E5 lam_inf -> lam_*": 5.1749514724319
   },
   "768": {
    "E0 exact": 6.319703855472749,
-   "E1 product law": 6.323601275181954,
+   "E1 product law": 6.32360127518195,
    "E2 Gaussian readout": 6.321076747563414,
    "E3 fluid closure": 6.303333036364661,
    "E4 Koenigs linearisation": 6.311025112541442,
@@ -107,7 +107,7 @@
   },
   "8": {
    "E0 exact": 4.975371756485449,
-   "E1 product law": 4.751959361404287,
+   "E1 product law": 4.751959361404288,
    "E2 Gaussian readout": 4.991021512572198,
    "E3 fluid closure": 3.744383310839198,
    "E4 Koenigs linearisation": 3.8202936868396837,
@@ -115,7 +115,7 @@
   },
   "96": {
    "E0 exact": 5.27458785148557,
-   "E1 product law": 5.264386681475162,
+   "E1 product law": 5.2643866814751705,
    "E2 Gaussian readout": 5.264780919411926,
    "E3 fluid closure": 5.155338229646815,
    "E4 Koenigs linearisation": 5.176411491050492,
@@ -129,12 +129,12 @@
   ],
   "kind": "curve claim (depth-dependent argmax), not an amplitude claim",
   "status": "[V]",
-  "verified_range": "even n in 6..72, T=16, q=2"
+  "verified_range": "even n in 6..80, T=16, q=2"
  },
  "eta": 0.05,
  "exceptions": [
   "n=4: the extremal row is not the argmax (weight-2 row wins by 51.9% on relative_weak at T=16), so the ladder starts at n=8",
-  "n>72: every curve is the EXTREMAL ROW b=0. That row is MEASURED to be the argmax over row weight only for even n in 6..72 (phase13.py::sweep); the pair chain, the only route that sees every row, does not reach further. Above n=72, calling E0 `additive_weak` extrapolates the dominant-row claim. The ablation is unaffected -- every rung approximates the same row."
+  "n>80: every curve is the EXTREMAL ROW b=0. That row is MEASURED to be the argmax over row weight only for even n in 6..80 (phase13.py::sweep); the pair chain, the only route that sees every row, does not reach further. Above n=80, calling E0 `additive_weak` extrapolates the dominant-row claim. The ablation is unaffected -- every rung approximates the same row."
  ],
  "family": "perfect_matching",
  "generated_by": "families/perfect_matching/figures.py",
@@ -221,7 +221,7 @@
   512,
   1024
  ],
- "overlap_E0_disagreement_layers": 2.8919089345436078e-12,
+ "overlap_E0_disagreement_layers": 2.892797112963308e-12,
  "overlap_max_disagreement_layers": 2.3839555218785335e-08,
  "provenance": "E0 and E1 computed by families/perfect_matching/lumped.py; E2-E5 functional forms inherited from graph_t2_simplified strong_pcg/koenigs.py and regenerated here; the inherited_upstream block is replotted from their ablation_results.json, not recomputed",
  "q": 2,

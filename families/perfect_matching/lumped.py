@@ -327,17 +327,84 @@ def shell_layer_matrix(n, q):
     return W
 
 
+#: The largest `n` at which `shell_reference` returns EVERY even class as a
+#: positive float64.  Measured (`support_audit.py::stage_shell`): the first
+#: class is lost at `n = 538`, and by `n = 1024` only 422 of 513 survive.  Past
+#: this size `Pi[k]` for the largest `k` is genuinely below the double range --
+#: `Pi[n] = 1/Z ~ 2 q^{-2n}` -- so this is a REPRESENTATION ceiling, not a
+#: formation bug, and it cannot be fixed by reordering.  What CAN be fixed by
+#: reordering is everything below it; see the docstring.
+SHELL_REFERENCE_COMPLETE_TO = 536
+
+
 def shell_reference(n, q, multiplicity=True, renormalise=False):
     """ `Pi[k] = C(n,k) pi(k)` on the even-parity block.  `b = 0` has `|b| = 0`,
     so the block is the even one; the odd block is a different chain with a
-    different reference (`A7`). """
-    pi = pi_label(n, q, 0)
-    mult = np.array([comb(n, k) if k % 2 == 0 else 0.0 for k in range(n + 1)],
-                    dtype=float)
-    Pi = pi*(mult if multiplicity else (mult > 0).astype(float))
+    different reference (`A7`).
+
+    **FORMED AS ONE BIG-INTEGER DIVISION, NOT AS A PRODUCT OF TWO FLOATS**, and
+    the difference is 216 classes at `n = 1024`.  `Pi[k]` is a probability over
+    `k` and is `O(1/n)` near its mode; its FACTOR `pi(k) = (q+1)^(n-k)(q-1)^k/Z`
+    is a per-label probability and is `~q^{-2n}`.  So `pi` underflows float64
+    hundreds of sizes before `Pi` does, and multiplying an underflowed `pi` by
+    `C(n,k)` gives `0.0` for a class whose true mass is `1e-3`.  Measured on the
+    superseded formation at `n = 1024`: 307 of 513 even classes returned exactly
+    `0.0`, and the 206 survivors carried up to **11% relative error** from
+    subnormal `pi`.  `shell_curve`'s `keep = Pi > 0` then silently drops the
+    zeros -- the same shape as audit F30 in `shared/`, arriving from underflow
+    rather than from a tolerance, in this family's own code.
+
+    **No published number moved.**  `support_audit.py::stage_shell` re-runs the
+    anticoncentration curve at `n = 200, 512, 1024` under both formations and
+    they agree to `2.2e-16` over `T <= 40`: the dropped classes sit `11`
+    standard deviations out in the equilibrium weight distribution and carry
+    `e^-60` of the dynamics, and the readout is at `k = 0`, far from them.  That
+    is a MEASUREMENT, not a reassurance -- it licenses the `k = 0` readout and
+    nothing else.  **Any readout that maxes over classes** (`eps_r` on this
+    chain) **is not licensed above `SHELL_REFERENCE_COMPLETE_TO`**, because a max
+    over a silently truncated class set is the F30 failure exactly; call
+    `assert_shell_reference_complete` there.
+
+    `multiplicity=False` is the deliberate Class-1 corruption `phase13.py::teeth`
+    watches the guards fire on, and is left on the superseded formation on
+    purpose: a corruption that also changed the arithmetic would be testing two
+    things.
+    """
+    if not multiplicity:
+        pi = pi_label(n, q, 0)
+        mult = np.array([1.0 if k % 2 == 0 else 0.0 for k in range(n + 1)])
+        Pi = pi*mult
+    else:
+        Z = ((2*q)**n + 2**n)//2          # the even block's normaliser
+        Pi = np.zeros(n + 1)
+        for k in range(0, n + 1, 2):
+            Pi[k] = (comb(n, k)*(q + 1)**(n - k)*(q - 1)**k)/Z
     if renormalise:
         Pi = Pi/Pi.sum()
     return Pi
+
+
+def assert_shell_reference_complete(n, Pi, what='shell chain'):
+    """ Every even class is present, or refuse.
+
+    `CONVENTIONS.md` section 6: validity is a code state, and a route outside
+    its declared range raises.  The declared range here is
+    `SHELL_REFERENCE_COMPLETE_TO`, measured rather than derived, and this is the
+    gate for the readouts that need it -- anything taking a max or an argmax
+    over classes.  It is NOT called by `shell_curve`, which reads `k = 0` only
+    and is verified unaffected at `n = 1024`.
+    """
+    want = n//2 + 1
+    got = int(np.count_nonzero(np.asarray(Pi, float) > 0.0))
+    if got < want:
+        raise AssertionError(
+            f'the {what} reference at n={n} has {got} positive classes out of '
+            f'{want}: {want - got} have underflowed float64 and `Pi > 0` will '
+            f'drop them. A max over classes is then a max over a SUBSET, and '
+            f'the classes lost are the smallest-pi ones -- where the ratio is '
+            f'largest. This route is complete only to '
+            f'n = {SHELL_REFERENCE_COMPLETE_TO}.')
+    return got
 
 
 # ------------------------------------------------------------------- the gates

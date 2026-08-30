@@ -77,16 +77,24 @@ believe it — and would read the patch as causing a regression it actually
 **reverses** (2.2-2.6x faster). Recorded, and the physics in those files is
 untouched.*
 
-*One open question I'm not resolving by assumption. The speed auditor found a
-**silent** dynamic-range wall at **n=2404** in the complete graph's weight chain —
-above it, the route reports a relative error of exactly `1.0` where the truth is
-astronomically larger, **without raising**, while time and memory sit idle. He says
-nothing published is affected because results stop at n=256. **But the complete
-graph's headline was measured at n=4096 and n=8192** — it's the number that turns
-upstream's `5/6` from fitted into derived, and I've relayed it to you twice. Either
-the tridiagonal eigensolve never touches that mask, or **our best result sits 3.4x
-past a silent wall.** Being checked now, and I'll tell you which it is regardless
-of which is more convenient.*
+*That open question is **resolved, and the headline stands.** The n=4096 and n=8192
+figures do **not** pass through the masked route — established by monkeypatching
+every reference and mask entry point to raise, then running all three sizes with
+**zero tripwires fired** and values reproducing bit-for-bit. The number was then
+checked separately: a different solver in a different gauge agrees to `1.6e-12`,
+and a **rigorous residual certificate** puts `n(1-lambda_1)` at n=8192 within
+`3.6e-12`. **`s_inf = 5/6` stays derived. Nothing to withdraw.***
+
+*The reason it was worth asking: **the auditor's conclusion was right and his
+argument for it was wrong.** "Results stop at n=256" — they don't; the route is
+safe for a structural reason instead. **If someone later changes how that matrix is
+symmetrised, the safety evaporates and the stated reason wouldn't flag it.** A
+correct conclusion resting on a wrong reason is a latent failure, because the reason
+is what future changes get checked against.*
+
+*One bonus: the residual against our two-term form is `12000x` the certified error,
+so there's a **real third term**, `-2.935/n^2`. The formula is right as far as it
+goes and we now know what's behind it.*
 
 *A correction, and it is mine: **I told you the tolerance bug reached inside
 numbers we had already published, and it does not.** The suite is **green again

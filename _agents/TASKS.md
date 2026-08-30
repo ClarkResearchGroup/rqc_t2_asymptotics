@@ -3484,3 +3484,55 @@ Remaining suspect timings, not yet re-measured on a quiet machine: cycle
 This is the load-average sibling of the profiler finding from the same shift:
 `matching_dp(80,2)` measured **69.1 s under `tracemalloc` and 15.2 s clean.**
 **Twice in one day the measuring apparatus produced the number.**
+
+## RESOLVED: n=8192 IS INDEPENDENT OF THE MASKED ROUTE. THE HEADLINE STANDS.
+The two routes never meet. The bug lives in `sup = Pi > 1e-300` at
+`complete/phase1.py:70` and `readouts.py:66` — the **depth-propagation readout**.
+The eigenvalue figures come from `spectral.stage_gap_scaling ->
+spectral.weight_chain_gap`, whose call graph builds the kernel from
+`gate_weights(q)` and integer pair counts and **never forms a reference measure at
+all**. `symmetrised` builds its gauge from the **KERNEL** (`sqrt(W_ij W_ji)`), not
+from `pi`, so there is no `Pi` to mask.
+
+**Why the ambiguity existed at all, which is worth knowing:** "weight_chain" is the
+`ensemble.py` **route name, not a function.** Same name, different object — which
+is exactly what made two readings plausible to both of us.
+
+**Established by evidence, not by reading the call graph.** He monkeypatched **every**
+reference/mask entry point in `chains` — `log_reference_masses`, `reference_masses`,
+`structural_support`, `max_log_ratio`, `relative_error_row`, `tvd`, `propagate`,
+`log_multiplicities`, `initial_masses` — to raise on call, then ran at n=256, 4096,
+8192. All three completed, **zero tripwires fired**, values reproducing
+`reference/spectral.json` **bit for bit.**
+
+**And he then checked the NUMBER, which is a separate question from the route:**
+- **Cross-gauge, cross-solver:** ARPACK on the *unsymmetrised* sparse stochastic
+  block agrees to 1.1e-16 at n=32 and 1.6e-12 at n=8192 — the latter being ARPACK's
+  own convergence, not production's error. That is the independence axis §0.6 item
+  4 warns about, exercised deliberately.
+- **A rigorous certificate, not a comparison:** for symmetric `S` the nearest true
+  eigenvalue to the Rayleigh quotient lies within the residual norm. Measured
+  `||Su - rho u||` = 5.7e-16 / 3.8e-16 / 4.3e-16, so **n(1-lambda_1) at n=8192 is
+  certified to 3.6e-12.**
+- **The series is smooth through the largest n:** fitted `c` in
+  `6/5 - (4/5)/n + c/n^2` runs -3.461 ... -2.9356 over n=32..8192, monotone and
+  geometric. **A corrupted large-n value would not sit on that curve.**
+
+**A real third term, worth having:** the residual against the quoted two-term form
+at n=8192 is **-4.4e-8 — 12000x the certified error**, so it is **structure, not
+noise.** The two-term form is correct as far as it goes and there is a genuine
+`-2.935/n^2` behind it.
+
+## THE AUDITOR WAS RIGHT BY THE WRONG ROUTE — and the wrong route protects nothing
+His "nothing published is affected because results stop at n=256" reached the
+correct conclusion. But `spectral.py` **does** reach n=8192; it is safe for a
+**structural** reason — kernel-gauge symmetrisation — not because of where a sweep
+stops.
+
+> **If someone later switches `symmetrised` to the `D^{1/2} K D^{-1/2}` form, the
+> safety evaporates and the stated reason would not have flagged it.**
+
+That is the most transferable thing in the exchange: **a correct conclusion resting
+on a wrong reason is a latent failure**, because the reason is what future changes
+are checked against. It also vindicates asking rather than accepting the
+convenient answer — the answer was convenient *and* the argument for it was wrong.

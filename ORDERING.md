@@ -723,3 +723,27 @@ back into two.
 `graphs/cycle`, three sizes, and it decides whether the continuum is a general
 fact about low-dimensional connectivity — in which case half the grid needs a
 functional form nobody has written — or a path-specific finding.
+
+
+## Why anticoncentration goes before weak relative — the user's reason
+
+Recorded because it is cleaner than the two arguments already in this document
+and it is the one to give an Implementer.
+
+**It is an easier warm-up for weak relative.** Same machinery, same readout, same
+row functionals — with the label step deleted, because the label is known to be
+all-zeros. So it exercises the whole route on a problem where the hardest step is
+absent, and a failure there is unambiguous.
+
+The two arguments this document already gives are both true and both weaker as
+guidance:
+
+- **Reach** — it never needs the full row, so it goes further.
+- **Certification** — it coincides with weak relative exactly when the extremal-
+  label claim holds, so it is a free `O(1)` check on the assumption weak relative
+  rests on.
+
+The certification argument is the one that makes the ordering *load-bearing*
+rather than merely convenient: doing the cheap notion first checks the expensive
+one's central assumption for almost nothing. But "easier warm-up" is what tells
+someone why to start there, and it is what a reader will act on.

@@ -486,3 +486,20 @@ labels — not the whole same-sign kernel. So `0.782843` is already the A7-restr
 He caught it and it cost nothing, but it is the sixth relay error and the same
 form as the others: **I forwarded a number without its object.** A spectrum is
 not self-describing.
+
+
+## A test fixture that is the thing most likely to change — THIRD instance
+
+`test_an_active_cell_with_no_module_fails_loudly` named `star` as its example of
+an active-cell-with-no-module. Star got a module tonight and the test began
+failing for a reason unrelated to the behaviour it pins.
+
+Third time: the auditor fixed `perfect_matching` in the sibling test, I fixed a
+literal cap in `test_budget`, and now this. **Every one of them broke at the
+moment the project made progress**, which is the worst possible time for a false
+alarm — it trains people to ignore the suite exactly when it is most likely to be
+telling the truth.
+
+Fixed with a **synthetic** coordinate that will never exist as a folder, so it
+cannot rot as families come online. The general rule, now earned three times:
+**a fixture should be chosen so that the project succeeding cannot break it.**

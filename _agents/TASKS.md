@@ -1836,3 +1836,73 @@ covered a different stage.* **Identical failure to `families/graphs/path/phase0.
 — different family, different agent, within a day.** Two sightings makes it a
 class: **`predict()` must be derived from the stage list**, and that belongs in
 `PATTERN.md` Phase 0 rather than being relearned per implementer.
+
+# BRICKWORK stage 1 green — and four findings that reach past the family
+
+## SH3 — route `apply_cycle` into `shared/kernels.py`
+Written and working at `families/brickwork/cycle_driver.py` (**staging** — both
+brickwork cells need it, so it sits at `families/brickwork/` rather than
+duplicated). Signature:
+
+    apply_cycle(S, layer_cycle, q, sector, depth, t0=0, probs=None, out=None)
+
+`t0` is **not decoration** — composing two depth segments without carrying the
+phase is wrong for this family.
+
+**The guard that earns its keep:** `layer_cycle` is nested **three deep**
+(`cycle -> layer -> gateset -> edge`), and the confusable spelling
+`apply_layer(S, [even, odd], ...)` **averages** the two half-layers instead of
+alternating them — *which is exactly the corruption the family's own teeth stage
+tests.* It raises on that shape.
+
+When it lands, point `LAYER_RULE_APPLIERS['alternating_disjoint']` at it (its
+comment already names this gap) and delete the staging file.
+
+## Audit F21 confirmed EIGHT times, not once
+`shared.kernels.reversibility_residual` takes `(q, sector, parity)` — no n, no
+layer word, no depth — and returns **3e-17, passing, at every even depth where A6
+is genuinely false here.** Measured detailed balance of `K^(T)` itself: `~1e-17`
+at T=3 against **1.03e-2, 1.30e-2, 9.41e-3** (same) and **3.66e-3, 3.25e-3,
+1.74e-3** (mixed) at T=4, across n=3,4,5 and q=2,3.
+
+The recorded instance was a **single point**. This is eight, spanning two q and
+three n, **with the shared check flat at machine epsilon across all of them.**
+
+## D7's FIFTH confirmation — and brickwork is where the named corruption is LIVE
+`edge_averaged_same_edges` (= `graphs/path` on the same edges) is caught at
+2.7e-1..7.3e-1 on the full kernel **and** on the diagonal. So the general form —
+*the layer rule from a different cell of the grid on the same connectivity* — is
+right, and the **named instance is correct here and wrong on four other cells.**
+
+*Percy may want brickwork as the **confirming** case rather than a fifth
+counterexample.*
+
+## PLAN-D16 — §0.6 item 1 has a SECOND mechanism, and only brickwork exhibits it
+A `wrong_cycle_phase` corruption (start on the odd layer, `t0=1`) moves the full
+kernel by **1.5e-1..6.5e-1** at even depth and the diagonal by **exactly 0.0**. At
+**odd** depth the diagonal *does* see it (4.3e-2..9.6e-1).
+
+**Mechanism:** at even depth the two words are `(K_e K_o)^{T/2}` and
+`(K_o K_e)^{T/2}` — **conjugate**, so their diagonals coincide. Verified n=4,6,8,
+q=2, T=2,4, both sectors. **No other family has a phase to get wrong.**
+
+The playbook currently reads as though **transposition is the mechanism** for
+diagonal blindness. It is one of at least two.
+
+## SH4 — `sector_collapse_licensed` answers two different questions
+Documented as *"does A1 hold?"* and **used** to decide whether the four strong
+notions are computed. **`brickwork/periodic_boundary` separates them:** A1 is
+false at even depth there too, **but the max over labels is unmoved by the shift
+automorphism, so the strong notions are correct.**
+
+Answering the documented question honestly **withholds numbers that are right**;
+answering `True` **declares an assumption that is false.** It wants two flags —
+`a1_holds` and `max_over_labels_invariant_under_reversal` — or an explicit third
+state. He answered the documented question and recorded the periodic rescue as a
+separate measured field, which is the right call under the current API.
+
+## The A1 failure reproduced from a route that knows nothing about orientation words
+`additive_weak` at n=4, q=2, T=2 comes out **0.8235294117647058** — *exactly* the
+`eps_a = 0.8235` the playbook records as one of the two orientation-word values
+(the other 1.2706). **So the sector-reduced route returns the smaller one**, and
+the under-report is confirmed in the certificate-manufacturing direction.

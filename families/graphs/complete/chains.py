@@ -80,6 +80,28 @@ def log_multiplicities(n, h):
     return _logcomb(h, k) + _logcomb(n - h, l)
 
 
+def orbit_transition_sparse(n, h, q, sector):
+    """ `orbit_transition` as CSR.  The lumped kernel has **at most 9 nonzeros
+    per row** whatever `n` is -- the steps are `(0,0)`, `(+-2,0)`, `(0,+-2)`,
+    `(+-1,+-1)` in same-sign and `(0,0)`, `(+-1,0)`, `(0,+-1)`, `(+-1,-+1)` in
+    mixed -- so a dense matvec at `n = 64` does `1089^2 = 1.2e6` multiplies to
+    accomplish `9*1089 = 1.0e4` of work.  100x, exactly, and it is the whole
+    reason the depth sweep reaches `n = 96` rather than `n = 32`.
+
+    Kept as a separate function rather than a flag on the dense one: the
+    spectral route needs the dense array and the depth route needs this, and a
+    silent `.toarray()` inside one of them is how a 2.2 GB allocation happens.
+    """
+    from scipy import sparse
+    rows, cols, vals, S = _orbit_triples(n, h, q, sector)
+    M = sparse.csr_matrix((vals, (rows, cols)), shape=(S, S))
+    rs = np.asarray(M.sum(axis=1)).ravel()
+    if not np.allclose(rs, 1.0, atol=1e-13):
+        raise AssertionError(f'lumped kernel is not row-stochastic: '
+                             f'max |rowsum-1| = {np.abs(rs-1).max():.2e}')
+    return M
+
+
 def orbit_transition(n, h, q, sector):
     """ The exact lumped kernel `W[(k,l), (k',l')] = sum_{a' in O'} K(a, a')`
     for any `a` in orbit `(k,l)`.  Row-stochastic, `O(n^2) x O(n^2)`, with at
@@ -94,10 +116,26 @@ def orbit_transition(n, h, q, sector):
     `2^n` route rather than trusting this derivation.
     """
     from shared.kernels import gate_weights
+    rows, cols, vals, S = _orbit_triples(n, h, q, sector)
+    W = np.zeros((S, S))
+    np.add.at(W, (rows, cols), vals)
+    rs = W.sum(axis=1)
+    if not np.allclose(rs, 1.0, atol=1e-13):
+        raise AssertionError(f'lumped kernel is not row-stochastic: '
+                             f'max |rowsum-1| = {np.abs(rs-1).max():.2e}')
+    return W
+
+
+def _orbit_triples(n, h, q, sector):
+    """ The lumped kernel as COO triples.  Shared by the dense and sparse
+    builders so the sparse one never allocates an `S x S` array -- at n = 128
+    that is 143 MB and at n = 256 it is 2.2 GB, which is how the first version
+    of `spectral.py` was killed at the cap. """
+    from shared.kernels import gate_weights
     ks, ls = orbit_states(n, h)
     S = ks.size
     E = n*(n - 1)/2.0
-    W = np.zeros((S, S))
+    rows, cols, vals = [], [], []
 
     def idx(k, l):
         return k*(n - h + 1) + l
@@ -159,12 +197,10 @@ def orbit_transition(n, h, q, sector):
             add(0, 0, c2(b1) + c2(z1) + b1*z1)
 
         for j, w in row.items():
-            W[s, j] += w/E
-    rs = W.sum(axis=1)
-    if not np.allclose(rs, 1.0, atol=1e-13):
-        raise AssertionError(f'lumped kernel is not row-stochastic: '
-                             f'max |rowsum-1| = {np.abs(rs-1).max():.2e}')
-    return W
+            rows.append(s)
+            cols.append(j)
+            vals.append(w/E)
+    return (np.array(rows), np.array(cols), np.array(vals), S)
 
 
 def log_reference_masses(n, h, q, sector):

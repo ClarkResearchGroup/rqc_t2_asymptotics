@@ -314,3 +314,107 @@ applier on the dense route: `Q^T` is not row-stochastic (row sums off by `0.69`
 to `0.96`), so `assert_lumped`'s cheapest check rejects it before any physics.
 That is a property of the *reduced* representation, not of the family, and it is
 a reason to prefer the reduced route for anything diagonal.
+
+## 2026-08-30 — Iggy Implementer (star), Phase 1, and a bug I nearly reported as a result
+
+`phase1.py`. Data: `results/phase1_full.json` (all `h`, `n = 6..60`).
+
+Route: the orbit chain in the **ratio deviation gauge**, `U -> Q U` with
+`U -= <Pi, U>` every step (`PATTERN.md` 0.6 item 6; `A6` gives `u -> K u`).
+`relative_weak` here is the **true max over label pairs**, not the diagonal
+collapse — the orbit route carries the whole row, so the `4^n` pair max is free
+and `A1''` is never invoked.
+
+### Verification at the depths the notion is actually read
+
+Depths `1..6` are not where a Phase 1 curve is read, so the gate was re-run at
+the crossing depths. Reduced vs dense `2^n`, same-sign, `q=2`:
+
+| n | T | value | relative difference |
+|---|---|---|---|
+| 8 | 93 | `1.05e-3` | `6.1e-12` |
+| 10 | 120 | `9.73e-4` | `8.3e-12` |
+| 12 | 148 | `9.57e-4` | `5.2e-12` |
+| 16 | 208 | `9.69e-4` | `5.2e-12` |
+| 20 | 269 | `9.81e-4` | `1.8e-11` |
+
+(`n = 12, 16, 20` propagate the single leader row densely rather than the whole
+kernel.) All three functionals — pair, diagonal, `TVD` — agree. **The relative
+error grows like `~T * eps_mach`, which is what the deviation gauge is supposed
+to give and is `1e-11` where a `1e-3` notion is read.**
+
+### THE BUG. I produced a plausible wrong answer and it looked like a result.
+
+First pass used a **relative** support tolerance, `Pi > 1e-12 * Pi.max()`,
+citing `PATTERN.md` 0.6 item 2. That is the wrong half of item 2. The item says
+to use a relative test *because* "a reference row computed from traces places
+its exact zeros at `+/-1e-17`" — and says in the same paragraph that
+**"closed-form references have exact zeros and are safe."** `orbit_haar` is a
+closed form. The safe case is the one I applied the unsafe-case remedy to.
+
+Consequence: once `pi_min/pi_max ~ ((q-1)/(q+1))^n = 3^-n` falls below `1e-12`,
+i.e. `n > ~25` at `q = 2`, the mask deletes **genuine support**. At `n = 40` it
+kept 363 of 414 same-parity orbits and the reported pair max was attained at an
+orbit with `Pi/Pi_max = 2.4e-12` — sitting *on* the cliff.
+
+What it produced, and why it was so convincing:
+
+| | with the relative mask (WRONG) | with exact zeros (right) |
+|---|---|---|
+| leader label, `n = 12..60` | drifts: `(0,n-1)` to `(0,21)` to `(0,20)` ... to `(0,0)` at `n>=52` | `(0, n-1)` at every `n`, tie count 1 |
+| diagonal collapse ratio | `1.000` to `n=48`, then `1.02`, `1.07` | exactly `1.0` at every `n` |
+| gap `T_2design - T_anti` at `1e-2` | rises to `41.2` at `n=30`, then **falls** to `20.4` at `n=60` | rises monotonically to `124.9` at `n=60` |
+
+I was one step from reporting three findings — a leader-rule crossover, a
+breakdown of the same-sign diagonal collapse at `n ~ 52`, and a **refutation of
+upstream's "the gap widens with n"** — all of which were my own support mask.
+Every one of them was a *plausible* shape: crossovers are documented in
+`PATTERN.md` 2.1, the collapse is documented as unlicensed, and the refutation
+was the thing I had been sent to look for. **Nothing raised, no assertion fired,
+and the numbers moved smoothly.**
+
+What caught it was not a check. It was reading the argmax's *location*: the
+winning orbit's `Pi/Pi_max` was `2.4e-12`, `2.6e-12`, `3.2e-12` at three
+different `n` — i.e. pinned to the tolerance rather than to anything physical. A
+constant that equals a tolerance is a bug.
+
+> **Proposed rule, offered upward:** when a max is reported, report **where** it
+> was attained in the reference measure (`pi(argmax)/pi_max`), not only the
+> label. If that number tracks a tolerance you have set, the max is the
+> tolerance's.
+
+**This is also a shared-layer finding.** `shared.notions.row_functionals` uses
+`support = H > SUPPORT_TOL * max(H, axis=1)`, the same relative form, so the
+**dense route has the same defect above `n ~ 25`** at `q = 2` — invisible below
+that, which is exactly where the dense route gets gated. I have not touched
+`shared/`. Proposal in the message to `main`.
+
+### The corrected Phase 1 numbers
+
+`q = 2`, same-sign, all `2n` rows evaluated, `n = 6..60`, `eps = 1e-2`:
+
+| n | `T_2design` | `T_anticonc` | gap | argmax `(cb,h)` | ties | pair/diag |
+|---|---|---|---|---|---|---|
+| 12 | 113.36 | 97.20 | 16.16 | `(0,11)` | 1 | 1.0 |
+| 20 | 209.94 | 173.92 | 36.02 | `(0,19)` | 1 | 1.0 |
+| 30 | 336.93 | 278.31 | 58.62 | `(0,29)` | 1 | 1.0 |
+| 40 | 468.68 | 387.86 | 80.81 | `(0,39)` | 1 | 1.0 |
+| 48 | 576.62 | 478.13 | 98.49 | `(0,47)` | 1 | 1.0 |
+| 60 | 741.88 | 616.94 | 124.94 | `(0,59)` | 1 | 1.0 |
+
+- **Leader label: `(cb, h) = (0, n-1)`** — hub `0`, every leaf `1`, so
+  `|b| = n-1`. Strict (tie count 1) at every `n` from 12 to 60. At `n = 6..11`
+  it alternates `(1,n-1)`/`(0,n-1)`, i.e. the heaviest **even**-parity label,
+  which is upstream's rule; from `n = 12` it is `(0,n-1)` regardless of parity.
+  **[V]** `q=2`, same-sign, curve claim (not amplitude claim), `n = 6..60`,
+  `eps = 1e-1..1e-3`.
+- **The same-sign diagonal collapse is exact on this family**: pair max equals
+  diagonal max to the last bit at every `n = 6..60` and every depth checked. So
+  `A1''` is not needed here — but note the collapse being *numerically exact*
+  is not a licence (`PATTERN.md` 0.2's brickwork warning), and I did not need to
+  take it, since the orbit route gives the pair max for free.
+- **The gap widens, linearly in `n`**, `~2.21` layers per site at large `n`.
+  Upstream's `star_comparison` claim survives extension from `n<=22` to
+  `n = 60`. In *relaxation times* (`1/(1-lambda_1) ~ 4n/3`) it is a constant
+  `~1.66`, so "widens" is a statement about layers and not about mixing times —
+  worth saying which, since the deliverable's currency is layers.

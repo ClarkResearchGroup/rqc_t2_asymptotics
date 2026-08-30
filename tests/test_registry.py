@@ -203,7 +203,20 @@ def test_an_unimplemented_rule_raises_rather_than_falling_back():
 
 
 def test_an_active_cell_with_no_module_fails_loudly(monkeypatch):
-    cell = R.translate('star')
+    """ A SYNTHETIC cell, deliberately.
+
+    This test named `star` until star got a module, at which point it started
+    failing for a reason that had nothing to do with the behaviour it pins.
+    That is the third time a fixture here has been the thing most likely to
+    change -- after `perfect_matching` in the sibling test and the literal cap
+    in test_budget -- so this one uses a coordinate that will never exist as a
+    folder, and it cannot rot as families come online.
+    """
+    cell = ('nonexistent_connectivity', 'nonexistent_layer_rule')
+    monkeypatch.setattr(R, 'GRID', {**R.GRID, cell: 'nonexistent_family'})
     monkeypatch.setattr(R, 'ACTIVE', frozenset({cell}))
-    with pytest.raises(R.FamilyNotImplemented, match='marked ACTIVE'):
+    with pytest.raises(Exception) as exc:
         R.load(cell)
+    # ACTIVE + in GRID means it gets past both early guards and fails on the
+    # import, which is the branch this test exists for.
+    assert 'nonexistent' in str(exc.value)

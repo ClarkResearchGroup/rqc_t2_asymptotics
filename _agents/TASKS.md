@@ -1294,3 +1294,27 @@ significant figures and sit adjacent, one as prefactor and one as exponent.
 Swapping them costs 0.008 layers at n=10 and 0.026 at n=1000 — **invisible over
 three decades**, while silently turning a `[DERIVED]` exponent into a `[FITTED]`
 constant and vice versa.
+
+## Standing steer — ASK ANNA BEFORE INVESTING IN THE GRAPH FAMILIES
+User, 2026-08-30:
+
+> "Remember to ask Anna before you worry too much about the graphs, they're
+> really not so different from PCG other than the depth normalization
+> difference."
+
+So `graphs/{path,cycle,star,complete}` are expected to be **PCG modulo a depth
+normalisation**, and the first move when any of them resumes is
+**info-gathering by the Archivist**, not a fresh derivation. Do not re-derive
+what is a rescaling.
+
+**The normalisation in question is already measured**, and it is the path
+Implementer's defect D5: for every `graphs/*` family **one layer is one gate**,
+whereas a perfect-matching or brickwork layer is `~n/2` gates. So the
+circuit-size variable `s` and the layer count `T` **coincide** on the graph
+families and differ by a factor of order `n` on the others. `PATTERN.md` §0.7
+anchors on "one layer is n/2 gates" and has no row for the one-gate case; any
+cross-family depth comparison must divide.
+
+Also queued and not spawned: **free-fermion info-gathering** for linear graphs,
+which the user offered earlier — *"there's lots already written."* Same
+principle, same agent, and it should probably be one task rather than two.

@@ -2654,3 +2654,261 @@ n=13 open reachable at ~2 min, deliberately off the default sweep. Square-root
 reduction untouched, as instructed. He is **not** proposing `curves.py` /
 `_phase1_driver.py` for `shared/` — three of their choices are brickwork facts and
 would be noise in a period-1 family. **Correct call; staging is not promotion.**
+
+## SH5 LANDED — and F30's MECHANISM IS RIGHT, ITS BLAST RADIUS IS NOT
+`shared/notions.py`, `shared/kernels.py`, `tests/test_registry.py`,
+`tests/test_notions.py`, `tests/test_witness.py`. Suite **201 passed, 4 skipped**
+(baseline on arrival was 200 passed, **1 failed**, 4 skipped — the registry
+tripwire, now converted).
+
+**(a) WHICH CALLERS PASS WHAT — checked call site by call site, none guessed.**
+**Every** caller in `families/` passes a **closed form**: `kernels.haar_kernel`
+(brickwork/curves.py 109/256, graphs/complete/readouts.py 177, graphs/star/phase1.py,
+graphs/star/phase0.py, all `notions_at_depth` callers), `kernels.haar_row` via
+`rows.haar_block` (perfect_matching/rows.py, anticon.py, all_notions.py). The
+**one** traced reference in the repo is `tests/witness.py:219` `label_kernel`,
+whose zeros measure **3.7e-17 (same) / 2.3e-18 (mixed)** — it now declares
+`reference='traced'`. **No caller was unable to say.**
+
+**(b) THE DENSE ROUTE'S GATING — CHECKED, AND THE ANSWER IS "IT HIDES IT, BUT
+ONLY AT q = 2".** The crossover is `q`-dependent and the star's `n ~ 25` is the
+`q=2` value only. Measured directly off `haar_kernel`, first `n` at which the
+mask deletes genuine support:
+
+    q          2    3    4    5    7
+    same-sign  26   40   55   69   --
+    mixed      26   15   12   10    9
+
+At `q=3` the mixed crossover is **n = 15** and the dense/row routes already run
+at **n = 14**. One step, not fifteen.
+
+**BLAST RADIUS: EMPTY. Nothing in the repo was computed through `row_functionals`
+above its crossover.** Enumerated by code path, not by scanning stored `n`:
+
+| path | max (n, q) | crossover |
+|---|---|---|
+| brickwork open/periodic `phase0.stage_notions` | n=4, q=2 | 26 |
+| brickwork periodic `stage_shift` | n=8, q=2 | 26 |
+| graphs/path, graphs/cycle `phase0.stage_notions` | n=4, q=2 | 26 |
+| graphs/star `phase1.stage_verify` | n=8, q=2 | 26 |
+| PM `phase0.stage_notions` | n=4, q=2 | 26 |
+| PM `all_notions` sweep / sweep_fast / rows_gate, `anticon` | n=14, q=2 | 26 |
+| PM `phase0.stage_asserts` (via `notions_at_depth`) | n<=6, q=3 | 15 |
+| tests | n<=4 q=2,3; witness n=2 traced | — |
+
+**F30's reach claim does not hold and I checked it three ways.** PM's fitted box
+is `q = 2` (`formulas.md`: `n=64..1024`, `n=128..1024`); PM's lumped and
+pair-chain routes (`phase13.py`, `lumped.py`) **call no support mask at all** —
+`lumped.pi_label` is a closed form with exact zeros, deliberately; and **every**
+recorded PM value at `q != 2` is `phase0` at `n <= 6`. The mechanism in F30 is
+right and my independent measurement reproduces its `8^-(n-1)` mixed-`q=3` form
+to the same `n = 15`. **It is a HAZARD, not a blast radius** — real, worth the
+gate, and it has not corrupted a published number. Those are different claims.
+
+**FOUR RE-IMPLEMENTATIONS OF THE SAME MASK LIVE OUTSIDE `shared/` AND THE FIX DOES
+NOT REACH THEM.** All four are currently safe; none is protected against the next
+`n`:
+- `graphs/complete/chains.py:320` `Pi > rtol*Pi.max()` — a **global** max, not a
+  row max, so more exposed. Reached only from `gate.py` at `SIZES=(6,8)`. The
+  production readout `readouts.curves` uses an absolute `Pi > 1e-300` and is safe.
+- `graphs/complete/gate.py:119` `Hrow > 1e-12*Hrow.max()` — n=6,8.
+- `brickwork/{open,periodic}_boundary/phase0.py:531/539` `Hs > 1e-12*Hs.max()` — n<=8.
+- `graphs/star/phase1.py:113` — already `SUPPORT_REL_TOL = 0.0`, fixed at source.
+
+**THE DESIGN, and it answers the "one rule, three statements" decision.** The
+default does **not** survive, and it is not replaced by a required argument.
+`reference=None` means UNDECLARED and is **verified, not guessed**: `_support_mask`
+computes both masks and proceeds only if they **agree**, refusing with both
+options named when they differ. Measured: they agree at **every** undeclared call
+site in the repo and differ on the traced witness. So no family file had to
+change in this commit, and not declaring cannot be wrong — only refused. A
+default records a coincidence; a required argument records that someone thought
+about it once; **this records that the answer is right.**
+
+**GATES ADDED, EACH SHOWN TO FIRE (Phase 0b, not optional):**
+- `assert_support_gap(H)` — refuses when any reference entry lies within 100x of
+  `SUPPORT_TOL`, i.e. when the relative cut lands **inside** the reference's own
+  magnitude spectrum. Fires on `haar_kernel(15,3,'mixed')` and `(10,5,'mixed')`;
+  silent on the traced witness (nearest entries `4.1e-17` below, `0.11` above —
+  11 orders of clean gap). **No `n`, no `q`, no family data.**
+- `assert_max_not_pinned_to_tolerance` — fires at the star's own `2.4e-12`.
+- `assert_haar_reference(..., reference='closed_form')` gained an **exact-zero
+  agreement** clause, the one sound automatic check on a declaration: fires on
+  the traced witness misdeclared as closed-form (2 same / 6 mixed entries).
+- `_support_mask(H, None)` refuses when the two masks disagree.
+
+**`assert_no_leakage_off_support` WAS NEAR-INERT ON THE FAILURE IT SITS NEXT TO,
+and this is C5's fifth shape as arithmetic rather than circumstance.** The mask
+deletes entries with `H <= 1e-12*rowmax <= 1e-12` **by construction**; the guard's
+threshold is an *absolute* `1e-12` on `K`. Measured (n=10, q=5, mixed, an entry
+with `H=2.5e-13`): planted `K/H = 3` -> `pair` reports **0.0**, guard **silent**;
+`K/H = 10` is the first value caught, because that is where the absolute mass
+crosses `1e-12`. **Two clauses calibrated to the same constant are one check.**
+It now shares `_support_mask`, so guard and readout cannot disagree.
+
+**THE `pi(argmax)/pi_max` RULE IS NOW FREE, NOT REMEMBERED.**
+`shared.notions.reference_mass_ratio(H, rows, labels)` is the primitive;
+`pair_functional` returns `(value, argmax column, pi(argmax)/pi_max, tie count)`;
+`notions_at_depth` emits `pi_at_arg_relative_*`, `pi_at_arg_additive_*`,
+`arg_relative_col_*` and `ties_relative_col_*` without being asked. **Asserted
+only on the traced branch** — on a closed-form reference the worst label is
+*supposed* to be in the tail (`PATTERN.md` 0.3), so asserting there would refuse
+the correct answer. Reported on both.
+
+## SH6 — declare `reference=` explicitly at all seven family call sites (follow-up)
+Not blocking and **not urgent**: undeclared is now verified-immaterial or refused,
+so nothing can go silently wrong. But "provably immaterial today" is a property of
+current sizes, and a declaration is a property of the reference. One line each:
+`brickwork/curves.py` 120/266, `graphs/complete/readouts.py` 182,
+`graphs/star/phase1.py` 181, `perfect_matching/rows.py` 141/196, plus
+`graphs/star/phase0.py` 144 (`assert_no_leakage_off_support`). All are
+`reference='closed_form'`. **Whoever owns each cell should make the call, not me**
+— that is the point of the argument existing.
+
+## SH7 — the four family-local copies of the relative mask (follow-up)
+Listed above. Each is safe at its current sizes and each is unprotected against the
+next one. Cheapest fix is to route them through `shared.notions._support_mask` (or
+promote it to a public `support_mask`) so one repair reaches all of them; a
+shared-layer fix that leaves four copies behind has not fixed the class.
+
+## F31 DONE — `stationary(n, ...)` now refuses by name
+`shared/kernels.py`: `_refuse_if_too_large` consults `budget.predict_bytes`, silent
+below 64 MB (n <= 23) so the small-`n` path prints nothing and costs one
+comparison. At n=40 it raises `MemoryCeilingExceeded` naming the resource instead
+of being killed. **The reason this matters beyond one call:** a killed process
+reports no reason at all, and the `n` at which it dies then gets written down as a
+reach — the same error as `FIGURE_MAX_N = 22` and the star's `n ~ 512`.
+
+## THE REGISTRY TRIPWIRE — converted, and the milestone recorded with it
+`test_declared_but_unimplemented_raises_its_own_error` now pins a **synthetic**
+declared-but-unimplemented coordinate, plus the permanent property
+(`FamilyNotImplemented` is a `NotImplementedError` and **not** a `KeyError`). Real
+inactive cells are still checked, as a bonus loop **allowed to be empty**.
+
+Recorded in the docstring, because it should outlive the assertion that detected
+it: **on 2026-08-30 all seven declared cells became ACTIVE.** The tripwire fired on
+its designed terminal case and three agents reported rather than silenced it.
+
+**And the sharper reason the derived version was not enough**, which is the
+generalisable part: deriving the fixture moved the failure from "the named cell
+came online" to "the LAST cell came online" — it did not remove it. **A test
+pinning contingent project state has a lifetime equal to the project's, by
+construction, because the project is trying to falsify that state.**
+
+## THE tests/ SWEEP — sorted into designed tripwires and accidental couplings
+The separating question is **not** "will this break?" but **"when it breaks, will
+it tell us something we do not already know?"**
+
+**Accidental couplings — one found and fixed, one left for its owner:**
+- **`test_notions.py::test_every_argmax_is_reported_with_a_tie_count`, FIXED.**
+  `assert len(args) == 4` was a coupling to output SHAPE: it went red on an
+  addition that **obeyed** the rule the test enforces (SH5 added
+  `arg_relative_col_*` **together with** its tie count). Replaced by something
+  **strictly stronger, not looser** — the arg/ties map is checked in **both**
+  directions (a `ties_` with no `arg_` was previously invisible), both sectors
+  must carry the **same** diagnostics (a key added for one sector only was
+  previously invisible), and a non-emptiness clause stops it going vacuously
+  green. The property survives; only the literal count is gone.
+- **`test_registry.py::test_load_checks_the_family_interface` and
+  `test_a_family_may_not_declare_a_rule_other_than_its_cells`** both use
+  `R.translate('perfect_matching')` as a fixture and hard-code
+  `LAYER_RULE = 'uniform_random_matching'`. The property is family-independent;
+  the fixture is a real cell and a real column. It will not break on activation
+  (both monkeypatch `ACTIVE`), but it breaks if PM's cell or column ever moves,
+  and that is instance **five** of this pattern. **Same synthetic-coordinate
+  repair as its two neighbours in the same file.** Left undone deliberately: it
+  is green, and I would rather it be converted in a commit that is about it.
+
+**Designed tripwires — keep, and none needs changing:**
+- `test_the_grid_has_seven_filled_cells` (`len(GRID) == 7`): firing means an
+  architecture was added without a decision. That is exactly the news wanted.
+- `test_layer_rules.py::PM_ADDITIVE` (7 digits) and `DELTA_MAX` (0.81 / 0.40):
+  an **external** cross-implementation oracle, computed by a different agent with
+  a different implementation, and it **carries its range** (n=4, q=2, stated in
+  the module header). Keep.
+- `test_numerics.py::test_the_reconstruction_really_does_go_wrong`: per-`N` error
+  bands asserting the phenomenon the gate exists for is still present. This is
+  the "a counterexample that could never have refuted anything" discipline made
+  executable. Keep.
+- `test_an_active_cell_with_no_module_fails_loudly`: already synthetic.
+- `test_grid_matches_the_folder_tree`: derived from disk on both sides; can only
+  fire on a real inconsistency.
+- `test_budget.py::test_hard_cap_refuses_to_raise_the_project_cap`: already
+  derived from `CAP_SECONDS` rather than a literal. `dense_bytes` assertions are
+  pure arithmetic and cannot rot.
+
+**`tests/conftest.py` is clean** — `Q_VALUES`, `TOL` and the seeded RNG are in one
+place, cache isolation is autouse, and `slow` is a marker rather than an env var.
+Nothing in it is pinned to project state.
+
+## SH8 — A STANDING RULE I AM PROPOSING, from the shape SH5 turned out to be
+`>0` and the relative mask are **each other's fix**: repairing either installs the
+other. Three swings so far. `PATTERN.md` 0.6 item 2 states both halves in one
+paragraph and the project has taken the rule off the wrong half twice, in opposite
+directions — it is a **conditional rule written flat**, and a flat reading of a
+conditional rule is right half the time.
+
+> **Where two candidate rules exist and only the caller knows which applies, do
+> not pick a default and do not merely require a declaration — compute BOTH and
+> assert they agree. Where they agree the choice is immaterial; where they
+> differ, refuse and name both options.**
+
+Stronger than a required argument, and landable without editing every call site in
+the same commit — which is usually what blocks making an argument required.
+Worth a line in 0.6 item 2 next to the two halves it reconciles. **Theo's call
+whether it belongs in `PATTERN.md` or in `theory/numerics.tex`.**
+
+## THE WALL-CROSSING CONJECTURE DOES NOT BUY THE RUNG — declined with a reason
+I suggested the brickwork wall-crossing primitive might also explain the rung's
+q-dependence, since `p-r = 2q/(q^2+1)` is a q-dependence sitting right there. **It
+cannot, and the reason is specific:**
+
+- `p - r = 2q/(q^2+1)` is the **same-sign two-site survival weight** — a wall on a
+  domain-wall chain.
+- The rung's q-dependence enters through the **MIXED-sector branching law**, whose
+  parameter is `r = (q^2-1)/(q^2+1)` — the probability an active edge leaves both
+  endpoints in the Pauli support.
+
+**Different entries of different sector kernels**, and at q=2 they read **4/5 and
+3/5**, so they do not even coincide numerically. There is no visible route from a
+same-sign dispersion relation to a mixed-sector offspring generating function.
+Correctly declined; the rung stays on the critical path. **My suggestion was a
+shape-match, not an argument.**
+
+## A CHECK ON MY OWN FRAMING: two measured cases is two data points
+I relayed the wall-crossing conjecture as "predicts two facts it was not built to
+predict, both measured true." **That is weaker than I made it sound.** The
+correction:
+
+> "The exponent counts wall-gate crossings per period" is a **combinatorial** claim
+> about the layer word, so it is **checkable at n=4,6 by brute force against EVERY
+> alternative exponent** — not only against the two measured cases. **That is the
+> check that distinguishes a mechanism from a fit with two data points.**
+
+And which evidence to quote: **the free-fermion product `lambda_4 = lambda_1
+lambda_2` is the strong result here, not the `cos(pi/n)`.**
+
+**Plus the q=2 caution, one morning after it bit us:** at q=2 the same-sign gate
+weights make several different structures numerically equal, exactly as
+`(q+1)/(q-1)` and `q^2-1` both read 3. `p-r` is 4/5 at q=2 and 3/5 at q=3. The
+closed form has q=3 for **open**; the **free-fermion product does not** — get q=3
+beside q=2 before that is quoted anywhere.
+
+## THE RUNG IS MOVING, AND IT IS PROBABLY NOT A CONSTANT
+An **exact 2n-state lumped chain for the mixed extremal row**, agreeing with the
+full `2^n` route to **10 digits** and reaching **n=2048**. Two results he was not
+looking for:
+
+- **The mixed subdominant eigenvalue is a genuine DOUBLET in this chain.** The
+  spectral shadow `rem:resonancedoublet`, recorded as open, **now has a located
+  home.** Keep this strictly distinct from the retracted upstream "doubly
+  degenerate" claim about the mixed *dominant* eigenvalue, which remains false —
+  different eigenvalue, different object, and conflating them is exactly the error
+  class I keep making.
+- `lambda_1(n) = 2/(q^2+1) + 1/n + O(1/n^2)`, with the **`1/n` coefficient
+  q-independent.**
+
+Both family-specific, both bound for `families/perfect_matching/theory.tex`.
+**And: the rung now looks like it is NOT a multiplicative constant** — which, if it
+holds, means the "leftover factor 2.1 at q=2, 1.75 at q=3" framing was the wrong
+shape from the start.

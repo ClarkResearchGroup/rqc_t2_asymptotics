@@ -401,10 +401,29 @@ def test_every_argmax_is_reported_with_a_tie_count(q):
           for s in K_.SECTORS}
     got = NO.notions_at_depth(Ks, n, q, sector_collapse_licensed=True)
     args = [k for k in got if k.startswith('arg_')]
-    assert len(args) == 4
+    ties = [k for k in got if k.startswith('ties_')]
+    # THE PROPERTY IS THE PAIRING, IN BOTH DIRECTIONS.  The literal
+    # `len(args) == 4` that stood here was an accidental coupling to the output
+    # SHAPE: it went red when SH5 added the pair functional's COLUMN argmax
+    # (`arg_relative_col_*`) *together with* its tie count, i.e. on an addition
+    # that obeyed the rule this test exists to enforce.  What replaces it is
+    # STRICTLY STRONGER, not looser, in three ways -- the map is checked in
+    # both directions (a `ties_` with no `arg_` was previously invisible), the
+    # two sectors must carry the SAME diagnostics (a key added for one sector
+    # only was previously invisible), and the non-emptiness clause stops it
+    # ever going vacuously green.
+    assert args and ties, (args, ties)
+    assert sorted(k.replace('arg_', '', 1) for k in args) == \
+        sorted(k.replace('ties_', '', 1) for k in ties)
+    per_sector = {}
     for k in args:
-        assert k.replace('arg_', 'ties_') in got, k
-        assert got[k.replace('arg_', 'ties_')] >= 1
+        stem, _, s = k.rpartition('_')
+        per_sector.setdefault(s, set()).add(stem)
+    assert set(per_sector) == set(K_.SECTORS), sorted(per_sector)
+    assert len(set(map(frozenset, per_sector.values()))) == 1, per_sector
+    for k in args:
+        assert k.replace('arg_', 'ties_', 1) in got, k
+        assert got[k.replace('arg_', 'ties_', 1)] >= 1
 
     # And the count is real, over EVERY row -- `relative_error` maxes over all
     # of them, so a diagnostic on `valid_rows` would name a label the reported

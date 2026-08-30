@@ -801,3 +801,219 @@ arithmetic was wrong and the conclusion ("caught only by detailed balance") did
 not depend on it — which is exactly why it would have travelled. **When a
 finding quotes a percentage, say whether it is the ratio or the shortfall, and
 prefer the factor.** `3.7x low` cannot be misread; `27%` was.
+
+---
+
+## Incident, 2026-08-30: I committed the "edit that reports success" error myself
+
+Recorded because it is already in this file as someone else's incident, two
+sections up, and I walked into it anyway.
+
+Filing one finding, I used `s.replace(anchor, block+anchor)` with no count. The
+anchor — a `## What I could not check, and why` heading — occurred **twice**,
+because the file had grown three review sections since I last read it. The block
+landed twice. The `print` at the end reported success and a finding count, and
+the count was wrong in a way I nearly did not look at (it said 32 where the file
+had 31, because it was also counting the entry-format template). Caught by
+grepping the file, not by the exit status. Same shape, and the same fix: **check
+the resulting text, not the return value.**
+
+Two additions to that older entry, both from this instance:
+
+- **An anchor you remember is not an anchor you have.** After any long task,
+  re-read a shared file before appending to it. Three other agents had written
+  into this one while I worked; my mental model of it was hours stale.
+- **Check for ID collisions before assigning one.** My "F13" was already taken
+  by an earlier review. `grep -o '^### \[correctness\] F[0-9]*' | sort -V |
+  uniq -d` is the whole check, it costs nothing, and a duplicate ID makes every
+  later cross-reference ambiguous — which is worse than the duplicate text,
+  because the text is obvious and the ambiguity is not.
+
+The general form, and it is the same one this whole file is about: **a
+write-then-report is not a verification, in code or in prose.** I have been
+applying that to other people's numerics all week and not to my own edits.
+
+---
+
+## SH5 — the mirror-pair, and the eighth shape: a fix that installs its own mirror
+
+*Written 2026-08-30 after wiring `reference=` through `shared/notions.py`.
+Interpreter: `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).*
+
+### The eighth shape: two failures that are each other's fix
+
+**Shape.** Two defects `A` and `B` are *inverses*. The repair for `A` is the
+installation of `B`, and the repair for `B` is the reinstallation of `A`. Every
+individual repair is correct, well-motivated and locally checkable; the system
+oscillates.
+
+**The instance, and it is now on its third swing.**
+
+| | the mask | what it deletes | what it admits | measured cost |
+|---|---|---|---|---|
+| `A` | `H > 0` | nothing | traced roundoff zeros at `1e-17` | spurious `eps_r = 1.078` on an ensemble whose truth is `0` |
+| `B` | `H > 1e-12*rowmax` | genuine support once `pi_min/pi_max < 1e-12` | nothing | 363 of 414 orbits kept at `n=40`; three fake star results |
+
+`PATTERN.md` §0.6 item 2 contains **both halves in one paragraph** and the
+project has now taken the rule off the wrong half twice, in opposite
+directions. The paragraph is not wrong; it is a *conditional* rule written as a
+flat one, and a flat reading of a conditional rule is right half the time.
+
+**The general repair, and it is the transferable part.** When two failures are
+inverses, no single default is correct — the *condition* is data the callee does
+not have. Three options, in increasing strength:
+
+1. **A default.** Records a coincidence. It was right here, and right *by
+   coincidence of default rather than by declaration*, which is the thing being
+   fixed.
+2. **A required argument.** Records that someone thought about it once. Better,
+   and my own C14 note already says so.
+3. **An undeclared value that is *verified immaterial*.** What I landed:
+   `reference=None` computes **both** masks and proceeds only if they agree,
+   refusing with both options named when they differ. This records that the
+   answer is *right*, not that someone chose. Measured: the two masks agree at
+   every undeclared call site in the repo and differ on the traced witness —
+   so the check is neither vacuous nor noisy.
+
+> **Where two candidate rules exist and the caller knows which applies, do not
+> pick — compute both and assert they agree. Where they agree the choice is
+> immaterial and no declaration is needed; where they differ, refuse.** This is
+> strictly stronger than a required argument and it can be landed without
+> editing every call site in the same commit, which is usually what blocks (2).
+
+### A guard calibrated to the same constant as the thing it guards is one check, not two
+
+New instance of C5's fifth shape, and the sharpest yet because it is arithmetic
+rather than circumstance. `assert_no_leakage_off_support` sat directly above
+`row_functionals`, was written *specifically* to catch "the mask hides the
+largest error", and could not:
+
+- the mask deletes entries with `H <= 1e-12*rowmax`, and `rowmax <= 1`, so every
+  deleted entry has `H <= 1e-12` **by construction**;
+- the guard's own threshold is an *absolute* `1e-12` on `K`;
+- so it is blind to any relative error up to `1e-12/H[b,a]`, which on a deep
+  tail entry is unbounded.
+
+Measured, `n=10`, `q=5`, mixed, at an entry with `H = 2.5e-13`: planted
+`K/H = 3` -> `pair` reports **`0.0`** and the guard is **silent**; `K/H = 10` is
+the first value it catches, because that is where the absolute mass crosses
+`1e-12`. Two clauses calibrated to the same constant do not compose into two
+checks.
+
+> **Standing question, fourth in the list: does this guard's threshold share a
+> constant with the thing it guards? If so, subtract the two and see what range
+> of error is structurally invisible.** The other three are C1's "what wrong
+> inputs does it also accept", C5's "necessary or sufficient", C14's "what does
+> its answer vary with".
+
+### The crossover is `q`-dependent, and "n ~ 25" is the `q = 2` number only
+
+I measured the first `n` at which the relative mask deletes genuine support from
+`kernels.haar_kernel`, directly, rather than inheriting the star's figure. The
+dynamic range is `((q+1)/(q-1))^n` same-sign and `(q^2-1)^n` mixed:
+
+| q | 2 | 3 | 4 | 5 | 7 |
+|---|---|---|---|---|---|
+| same-sign | 26 | 40 | 55 | 69 | — |
+| **mixed** | 26 | **15** | **12** | **10** | **9** |
+
+**The mixed sector at `q >= 3` is a different problem from the one that was
+reported.** At `q = 3` the crossover is `n = 15` and the dense/row routes in
+this repo already run at `n = 14`: one step, not fifteen. A "safe margin"
+computed at `q = 2` and carried to `q = 5` is off by a factor of three in `n`.
+
+> **When a threshold is compared against a quantity that is exponential in two
+> parameters, quote the crossover as a table over both. A single number is the
+> value at whichever parameter the finder happened to be using**, and it will be
+> read as the value everywhere. Same class as C1's "record which term binds",
+> one level up.
+
+### Blast radius: how to bound one, and why "which route" beats "which n"
+
+The question "has anything been computed above the crossover" is not answered by
+scanning stored `n` values, because a large `n` in a JSON says nothing about
+which code produced it. What answers it is **the set of code paths that reach
+the defect**, enumerated statically, each with its own maximal `(n, q, sector)`
+taken from the driver that calls it. Four steps, reusable:
+
+1. `grep` every call site of the defective function, **including transitive
+   ones** (here `notions_at_depth` and a family's `notions_from_rows` wrapper);
+2. for each, read the driver's size loop — not the file's largest `n`;
+3. **`grep` for re-implementations of the same expression outside the shared
+   layer.** This is the step that pays: I found four independent copies of the
+   relative mask in family code, and one of them (`graphs/complete/chains.py`)
+   is on the lumped route that reaches `n = 256`. It is safe — the production
+   readout uses an absolute `Pi > 1e-300` floor and the relative copy runs only
+   at `n = 6, 8` — but nothing about the shared-layer fix would have touched it;
+4. only then check the stored values, and use them to *corroborate*, not to
+   decide.
+
+**A shared-layer fix does not shrink a blast radius that has copies.** Enumerate
+the copies before quoting a radius, and say which copies the fix does not reach.
+
+### On contradicting another agent's finding
+
+A parallel finding (`F30`) had the mechanism exactly right — including the
+`8^-(n-1)` mixed-`q=3` form, which my independent measurement reproduces to the
+same `n = 15` — and the **reach** wrong: it reported the defect as firing
+"inside PM's stated fitted box". PM's fitted box is `q = 2` (`n = 64..1024`),
+PM's lumped and pair-chain routes call no support mask at all, and every
+recorded PM value at `q != 2` is `phase0` at `n <= 6`.
+
+Two things to carry:
+
+- **A hazard is not a blast radius.** "This would be wrong if run at `q=3`,
+  `n>=15`" is true and important; "this is wrong in numbers we have published"
+  is a different claim needing a different check, and only the second one
+  invalidates work. Say which one you have.
+- **The uncomfortable answer is not automatically the checked one.** My brief
+  told me not to let a comfortable answer through unchecked. The symmetric rule
+  is worth stating because I nearly skipped it: an *alarming* answer arriving
+  from a credible source is also unchecked until you check it, and it is harder
+  to check because doing so looks like complacency.
+
+### A test that goes red when the project advances: two kinds, opposite responses
+
+Both look identical from a distance. The question that separates them is **"when
+it breaks, will it be telling us something we do not already know?"**
+
+- **Designed tripwire.** `test_declared_but_unimplemented_raises_its_own_error`
+  asserted the inactive-cell list was non-empty *on purpose*, so the terminal
+  case would fail loudly rather than pass vacuously. It fired on 2026-08-30 when
+  brickwork's activation put all seven cells in `ACTIVE`. It worked. **But
+  deriving a fixture from project state only moves the failure from "the named
+  cell came online" to "the LAST cell came online" — it does not remove it.** A
+  test pinning contingent state has a lifetime equal to the project's, by
+  construction, because the project is trying to falsify that state. Repair:
+  make the coordinate **synthetic**, which changes *what is pinned* from state
+  to the permanent property.
+- **Accidental coupling.** `test_every_argmax_is_reported_with_a_tie_count`
+  asserted `len(args) == 4` and went red on an addition that **obeyed** the rule
+  it enforces. The property (every `arg_*` has a `ties_*`) is permanent; the
+  count was a coupling to output shape. Repair: assert the property, in both
+  directions, plus non-emptiness — strictly stronger, and it cannot rot.
+
+> **Deriving a fixture buys time. Making it synthetic is what changes what is
+> pinned.** And a test that fires on a *correct* change is the accidental kind
+> however deliberate its docstring sounds.
+
+### Method note, adopted: gate against the shared implementation before the document
+
+From the complete-graph agent, and it is now in my checklist. He got agreement
+to `8e-15` against `shared.notions.row_functionals` **before** asserting that
+`PATTERN.md` §0.7 is off by a factor of two. That turns the finding from "one
+agent and the document disagree" into "the code and the document disagree",
+which is a different and much stronger claim — and it is cheap.
+
+### Standing checklist additions from this pass
+
+- **Report `pi(argmax)/pi_max` beside every max, always.** Now free:
+  `shared.notions.reference_mass_ratio(H, rows, labels)`, and
+  `notions_at_depth` emits `pi_at_arg_relative_*` and `pi_at_arg_additive_*`
+  without being asked. Assert on it only where a tolerance exists (the traced
+  branch) — on a closed-form reference the worst label is *supposed* to be in
+  the tail (`PATTERN.md` §0.3), so asserting there refuses the right answer.
+- **Does this guard share a constant with the thing it guards?**
+- **Quote a crossover as a table over every parameter it depends on.**
+- **Enumerate re-implementations before quoting a blast radius.**
+- **Gate against the shared implementation before contradicting a document.**

@@ -100,30 +100,52 @@ def test_unknown_names_raise():
         R.translate('pbfe')                 # upstream has it; we do not
 
 
-def test_declared_but_unimplemented_raises_its_own_error():
+def test_declared_but_unimplemented_raises_its_own_error(monkeypatch):
     """ Distinguishable from `KeyError`, because the responses differ: an
     unknown name is a typo, this is a recorded scope decision.
 
-    RANGES OVER EVERY INACTIVE CELL RATHER THAN NAMING ONE.  This test
-    previously pinned the property on `perfect_matching` -- the one cell
-    `registry.py`'s own docstring names as the first to activate -- and it went
-    red the moment the Implementer activated it, as intended.  Nothing was
-    wrong with the behaviour or with the assertion; the *fixture* was the thing
-    most likely to change, so the test raised a false alarm at exactly the
-    moment the project made progress.  Deriving the fixture keeps it pinning
-    the same property as families come online, and the empty case is made loud
-    rather than silently vacuous.
+    A SYNTHETIC CELL, for the same reason as
+    `test_an_active_cell_with_no_module_fails_loudly` below, and it took two
+    tries to get here.
+
+    Version 1 named `perfect_matching`, the one cell `registry.py`'s docstring
+    says will activate first, and went red when it did.  Version 2 derived the
+    fixture as *every inactive cell* and asserted the list was non-empty, so
+    the terminal case would fail loudly rather than pass vacuously.  It did
+    exactly that, on 2026-08-30, when brickwork's activation put **all seven
+    declared cells in ACTIVE** -- the tripwire firing on its designed terminal
+    case, three agents reporting it rather than silencing it, and the project
+    reaching full grid coverage.  Recorded here because that milestone should
+    outlive the assertion that detected it.
+
+    Version 2's flaw is not that it rotted; it is that deriving the fixture
+    moved the failure from "the named cell came online" to "the LAST cell came
+    online" without removing it.  A test pinning "some cell is unimplemented"
+    has a lifetime equal to the project's, BY CONSTRUCTION, because the fact it
+    pins is contingent project state and the project is trying to falsify it.
+
+    What this pins instead is the permanent property: a cell that is declared
+    in `GRID` but absent from `ACTIVE` raises `FamilyNotImplemented`, which is
+    a `NotImplementedError` and not a `KeyError`.  The coordinate is synthetic,
+    so no real family can ever grow into it and no activation can retire it.
+    The real inactive cells, however many there are, are checked too -- but as
+    a bonus loop that is allowed to be empty, never as the fixture.
     """
-    inactive = [c for c in R.cells() if c not in R.active()]
-    assert inactive, (
-        'every declared cell is now ACTIVE, so there is nothing left for this '
-        'test to pin and it would pass vacuously. Delete it deliberately, or '
-        'keep a cell inactive on purpose -- do not leave it green on an empty '
-        'list.')
-    for cell in inactive:
-        with pytest.raises(R.FamilyNotImplemented, match='no code'):
-            R.load(cell)
+    cell = ('unimplemented_connectivity', 'unimplemented_layer_rule')
+    assert cell not in R.GRID and cell not in R.ACTIVE
+    monkeypatch.setattr(R, 'GRID', {**R.GRID, cell: 'unimplemented_family'})
+    # ACTIVE deliberately NOT patched: declared, not active, is the state.
+    with pytest.raises(R.FamilyNotImplemented, match='no code'):
+        R.load(cell)
     assert issubclass(R.FamilyNotImplemented, NotImplementedError)
+    assert not issubclass(R.FamilyNotImplemented, KeyError), (
+        'the whole point is that this is distinguishable from the typo case')
+
+    # Every REAL inactive cell must behave the same way. Allowed to be empty --
+    # as of 2026-08-30 it is, and that is a milestone rather than a failure.
+    for real in (c for c in R.cells() if c not in R.active()):
+        with pytest.raises(R.FamilyNotImplemented, match='no code'):
+            R.load(real)
 
 
 def test_active_is_a_subset_of_the_grid():
@@ -211,6 +233,12 @@ def test_an_active_cell_with_no_module_fails_loudly(monkeypatch):
     change -- after `perfect_matching` in the sibling test and the literal cap
     in test_budget -- so this one uses a coordinate that will never exist as a
     folder, and it cannot rot as families come online.
+
+    The sibling test above now uses the same device, for a sharper reason: its
+    intermediate "derive the fixture from every inactive cell" version moved
+    the failure to the last activation instead of removing it.  Deriving a
+    fixture from project state buys time; making it synthetic is what changes
+    WHAT IS PINNED from contingent state to the permanent property.
     """
     cell = ('nonexistent_connectivity', 'nonexistent_layer_rule')
     monkeypatch.setattr(R, 'GRID', {**R.GRID, cell: 'nonexistent_family'})

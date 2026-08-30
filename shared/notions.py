@@ -51,7 +51,11 @@ true value is exactly 0; and an audit that used the stationary measure as the
 Haar limit when the Haar limit is a rank-2 projector onto
 `span{I^(x)n, S^(x)n}`, not a rank-1 object.  All three produce plausible
 numbers.  `assert_haar_reference` is here because of them, and the support mask
-below is a tolerance rather than `> 0` for the same reason.
+below is chosen BY THE KIND OF REFERENCE THE CALLER HOLDS for the same reason:
+`H > 0` for a closed form, whose zeros are exact, and a relative tolerance for a
+traced one, whose zeros are not.  A single fixed rule is wrong for one of the two
+and has been wrong for both in this project -- see `SUPPORT_TOL` and
+`REFERENCES`.
 
 TWO ASSUMPTIONS ARE LOAD-BEARING HERE AND BOTH ARE NAMED, which they were not.
 **A7** (the Haar limit is a rank-2 projector, two closed classes per sector) is
@@ -67,8 +71,10 @@ about one assumption, given one name, must eventually be read together.
 PROVENANCE.  Adapted from `tools/eight_notions.py` of `graph_t2_simplified`
 (read-only).  Adapted, not copied: the architecture menu, the layer-kernel
 construction and the depth loop are all removed to other modules; the support
-mask is a tolerance; `assert_haar_structure`, `assert_haar_reference` and the
-structural-zero check are new; and the identifiers follow
+mask is chosen by the caller's declared reference kind; `assert_haar_structure`,
+`assert_haar_reference`, `assert_support_gap`,
+`assert_max_not_pinned_to_tolerance` and the structural-zero check are new; and
+the identifiers follow
 `CONVENTIONS.md` section 5 rather than upstream's `1_`..`8_` numbering,
 which encoded the count we do not inherit.
 """
@@ -92,20 +98,62 @@ NOTIONS = (
 #: reported with a tie count.
 TIE_TOL = 1e-12
 
-#: Support mask for the pair-ratio functional: an entry of the reference counts
-#: as support if it exceeds this fraction of its row's largest entry.
+#: Support mask for the pair-ratio functional ON A **TRACED** REFERENCE ONLY:
+#: an entry counts as support if it exceeds this fraction of its row's largest
+#: entry.  `_support_mask` applies it only when the caller declares
+#: `reference='traced'`; a `closed_form` reference gets the exact test `H > 0`.
 #:
-#: NOT `H > 0`.  A bare positivity mask admits numerical zeros, and upstream
-#: recorded exactly that: PCG at n=2 is exactly Haar, so its relative error is
-#: exactly 0, and `> 0` returned 1.078.  The tolerance is safe here because the
-#: legitimate dynamic range of a reference row on the dense 2^n route is modest
-#: -- (q^2-1)^n, about 5e5 at n=12, q=2 -- so 1e-12 sits far below every real
-#: entry and far above every numerical zero.  **That reasoning does not survive
-#: to large n**: the mixed stationary measure spans e^{-177} at n=128, where
-#: this mask would discard genuine support.  It is sound only for the dense
-#: route, which is capped near n=12 anyway; the large-n routes are log-domain
-#: and never form `H` densely.
+#: WHY IT IS NOT THE DEFAULT ANY MORE, and this is a live bug that was found
+#: rather than reasoned about.  `PATTERN.md` section 0.6 item 2 prescribes a
+#: relative test **because a reference row computed from traces places its exact
+#: zeros at +/-1e-17** -- upstream, a bare `> 0` on such a row manufactured
+#: `eps_r = 1.078` on an ensemble whose true value is exactly 0.  The same
+#: paragraph says, of the other case, "closed-form references have exact zeros
+#: and are safe".  Taking the rule off the wrong half of that paragraph is what
+#: produced the star family's three fake results (auditor notes, "A constant
+#: that equals a tolerance is a bug"): at n=40 the mask kept **363 of 414**
+#: same-parity orbits, the leader label moved, a same-sign collapse appeared to
+#: break at n~52, and an upstream claim appeared to be refuted -- with nothing
+#: raised, because the numbers moved smoothly.
+#:
+#: WHERE THE CLIFF IS, MEASURED, and it is NOT "n ~ 25" in general.  The mask
+#: starts deleting genuine support once a reference row's own dynamic range
+#: `pi_min/pi_max` falls below this tolerance.  That range is
+#: `((q+1)/(q-1))^n` same-sign and `(q^2-1)^n` mixed, so the crossover depends
+#: on `q` and the mixed sector is far more exposed.  First `n` at which
+#: `haar_kernel` loses genuine support to this mask, measured:
+#:
+#:     q      2      3      4      5      7
+#:     same   26    40+    55+    69+    (never inside any route's reach)
+#:     mixed  26     15     12     10      9
+#:
+#: `n ~ 25` is the `q = 2` number and only the `q = 2` number.  At `q = 3` the
+#: mixed crossover is `n = 15`, and the dense/row routes in this repo already
+#: run at `n = 14` -- one step, not fifteen.  Quote the range with the claim.
 SUPPORT_TOL = 1e-12
+
+#: A reported max whose winning label sits within this factor of `SUPPORT_TOL`
+#: in the reference measure is pinned to the tolerance, not to the physics.
+#: See `assert_max_not_pinned_to_tolerance`; the star's winner had
+#: `pi/pi_max = 2.4e-12, 2.6e-12, 3.2e-12` at three different `n` against a
+#: tolerance of `1e-12`, which is the whole tell.
+PINNED_MARGIN = 100.0
+
+#: The two kinds of Haar reference a caller can hold, and the caller is the
+#: only one who knows which.  It **cannot be read off `H`**: a closed form at
+#: large `n` and a traced row both have entries far below their row max, and
+#: only the caller knows whether those entries are structural or roundoff.
+#:
+#:   closed_form  built from a formula (`kernels.haar_row`/`haar_kernel`,
+#:                `rows.haar_block`, a family's own `orbit_haar`).  Its zeros
+#:                are EXACT, so the support test is `H > 0` and there is no
+#:                tolerance anywhere in the mask.
+#:   traced       computed as `Tr[Pi_a M(Pi_b)]/Tr Pi_b` or any other
+#:                floating-point contraction.  Its zeros are at +/-1e-17, so the
+#:                support test must be relative -- and is then gated by
+#:                `assert_support_gap`, which refuses when the cut lands inside
+#:                the reference's own magnitude spectrum instead of in a gap.
+REFERENCES = ('closed_form', 'traced')
 
 #: Eigenvalues within this of modulus 1 are treated as stationary modes rather
 #: than as decay modes.  See `subdominant_modulus` -- there is more than one
@@ -227,7 +275,7 @@ def assert_haar_structure(H, n, sector, tol=1e-12):
                 'plausible curve against it.')
 
 
-def assert_haar_reference(H, n, q, sector, tol=1e-12):
+def assert_haar_reference(H, n, q, sector, tol=1e-12, reference=None):
     """ Check that `H` really IS the Haar reference kernel for `(n, q, sector)`.
 
     A SUFFICIENT condition, and now the name is accurate: it runs
@@ -253,6 +301,25 @@ def assert_haar_reference(H, n, q, sector, tol=1e-12):
     """
     assert_haar_structure(H, n, sector, tol=tol)
     want = K_.haar_kernel(n, q, sector)
+    if reference == 'closed_form':
+        # THE ONE SOUND AUTOMATIC CHECK ON A `reference` DECLARATION, and it
+        # exists only on this branch.  Nothing about `H` alone distinguishes a
+        # structural entry at 3^-n from a roundoff zero at 1e-17 -- but a
+        # caller who ALSO hands us `H` lets us compare its zero SET against the
+        # canonical one, and a traced reference misdeclared as closed-form has
+        # a strictly smaller zero set (its zeros are at +/-1e-17, not at 0).
+        # Measured: the traced witness reference has 6 exact zeros same-sign
+        # and 0 mixed against the canonical 8 and 6, so this fires on it.
+        miss = int(np.count_nonzero((want == 0.0) & (np.asarray(H) != 0.0)))
+        if miss:
+            raise AssertionError(
+                f'reference="closed_form" was declared, but {miss} entries '
+                f'that are structurally zero in the canonical reference are '
+                f'non-zero here -- so this reference does NOT have exact '
+                f'zeros and the `H > 0` support test would admit its roundoff. '
+                f'It looks traced. Declare reference="traced" and take the '
+                f'relative test (PATTERN.md 0.6 item 2), or find out why a '
+                f'closed form has fuzzy zeros.')
     d = float(np.abs(np.asarray(H, float) - want).max())
     if d > tol:
         b, a = np.unravel_index(int(np.abs(H - want).argmax()), want.shape)
@@ -264,8 +331,8 @@ def assert_haar_reference(H, n, q, sector, tol=1e-12):
             f'plausible non-decaying curve.')
 
 
-def assert_no_leakage_off_support(K, H, tol=1e-12):
-    """ Where the reference is structurally zero, the kernel must be too.
+def assert_no_leakage_off_support(K, H, reference=None, tol=1e-12):
+    """ Where the reference has no support, the kernel must have no mass.
 
     The pair-ratio functional is masked to the reference's support, so an entry
     with `H = 0` and `K > 0` -- an infinite relative error -- would be silently
@@ -274,8 +341,22 @@ def assert_no_leakage_off_support(K, H, tol=1e-12):
     is how "harmless by structure" stays true after someone changes the layer
     rule: for a family whose layers do mix the blocks, the masking would hide
     the largest error in the problem.
+
+    **IT TAKES `reference` BECAUSE IT MUST USE THE SAME SUPPORT DEFINITION THE
+    READOUT USES.**  It previously hard-coded the relative form while claiming
+    to be about *structural* zeros, and the mismatch made it near-inert on the
+    exact failure it sits next to: an entry the relative mask deletes has
+    `H <= 1e-12*rowmax <= 1e-12` by construction, and this guard's threshold is
+    an absolute `1e-12`, so any deviation small enough in ABSOLUTE terms passes
+    however large it is in RELATIVE terms -- which is what the masked functional
+    reads.  Measured (n=10, q=5, mixed, an entry with `H = 2.5e-13`): a planted
+    `K/H = 3` passes silently and `pair` reports `0.0`; only `K/H >= 10` trips
+    it, because that is where the absolute mass crosses `1e-12`.  Two clauses
+    calibrated to the same constant do not compose into two checks.  With
+    `reference='closed_form'` the off-support set is now exactly the structural
+    zeros and the constant is a numerical-zero allowance for `K` alone.
     """
-    off = H <= SUPPORT_TOL*np.max(H, axis=1, keepdims=True)
+    off = ~_support_mask(H, reference)
     bad = float(np.max(np.where(off, K, 0.0))) if off.any() else 0.0
     if bad > tol:
         raise AssertionError(
@@ -285,9 +366,216 @@ def assert_no_leakage_off_support(K, H, tol=1e-12):
             f'this family\'s layers mix the invariant blocks.')
 
 
+# ------------------------------- support, and where a max was attained
+def _support_mask(H, reference):
+    """ Which entries of the reference count as support.  ONE definition, used
+    by `row_functionals` and by `assert_no_leakage_off_support`, because a guard
+    that disagrees with the readout it guards is not a guard.
+
+    `reference=None` MEANS THE CALLER DID NOT DECLARE, AND IS NOT A DEFAULT
+    ANSWER.  Nothing about `H` distinguishes a structural entry at `3^-n` from
+    a roundoff zero at `1e-17`, so this function cannot pick for the caller.
+    What it can do -- exactly, cheaply, and without any family data -- is check
+    whether the choice MATTERS for this particular `H`:
+
+        if the two masks agree, the declaration is immaterial here and there is
+        nothing to declare; if they differ, the caller is being asked to pick
+        between the two failures on record and must say which reference it has.
+
+    That is strictly stronger than a default, which records a coincidence, and
+    strictly stronger than a bare required argument, which records that someone
+    thought about it once. This records that the answer is right.  It is also
+    the only version that could be landed without editing `families/` in the
+    same commit: it makes every undeclared call site either provably immaterial
+    or loud, today, and the declarations can follow.
+
+    Measured on this repo: the two masks agree at EVERY undeclared call site
+    (all of them supply `kernels.haar_kernel`/`haar_row`/`rows.haar_block` at
+    `q = 2`, `n <= 14`), and they differ on `tests/witness.py`'s traced
+    reference, which declares `reference='traced'`.  So the check is neither
+    vacuous nor noisy: it is silent exactly where the choice does not matter.
+    """
+    H = np.asarray(H, float)
+    if reference == 'closed_form':
+        return H > 0.0
+    if reference == 'traced':
+        assert_support_gap(H)
+        return H > SUPPORT_TOL*np.max(H, axis=1, keepdims=True)
+    if reference is None:
+        exact = H > 0.0
+        rel = H > SUPPORT_TOL*np.max(H, axis=1, keepdims=True)
+        if np.array_equal(exact, rel):
+            return exact
+        b, a = np.unravel_index(int(np.argmax(exact != rel)), H.shape)
+        hi = H[b].max()
+        raise ValueError(
+            f'this reference has {int(np.count_nonzero(exact != rel))} entries '
+            f'on which the exact support test `H > 0` and the relative one '
+            f'`H > {SUPPORT_TOL:.0e}*rowmax` DISAGREE (worst: row {b}, column '
+            f'{a}, H = {H[b, a]:.3e}, pi/pi_max = {H[b, a]/hi if hi else 0:.3e}'
+            f'), so which one is right decides the answer and only you know. '
+            f'Pass reference="closed_form" if H came from a formula -- its '
+            f'zeros are exact and those entries are GENUINE SUPPORT, which the '
+            f'relative test would delete (three fake star-family results). '
+            f'Pass reference="traced" if H was computed from traces -- its '
+            f'zeros are at 1e-17 and those entries are ROUNDOFF, which the '
+            f'exact test would admit (a spurious eps_r = 1.078 upstream). '
+            f'These are the two halves of PATTERN.md 0.6 item 2 and this '
+            f'project has now been wrong in both directions.')
+    raise ValueError(
+        f'reference={reference!r}: say which kind of Haar reference you hold, '
+        f'one of {REFERENCES}, or None to have this function verify that the '
+        f'choice is immaterial for your H.')
+
+
+def assert_support_gap(H, tol=SUPPORT_TOL, margin=PINNED_MARGIN):
+    """ THE GATE THAT MAKES THE RELATIVE MASK SAFE, and it needs no family data.
+
+    A relative support test is only meaningful when the cut it makes lands in a
+    GAP of the reference's own magnitude spectrum -- roundoff zeros far below,
+    structural entries far above, nothing near the tolerance.  When the
+    reference's dynamic range grows past the tolerance the cut lands inside the
+    distribution instead, and the mask then deletes genuine support **smoothly
+    and silently**: at n=40 the star kept 363 of 414 same-parity orbits and the
+    reported leader had `pi/pi_max = 2.4e-12` against a `1e-12` tolerance.
+
+    So: refuse when any positive entry of any row lies within `margin` of the
+    threshold on either side.  This is a REFUSAL, not an error estimate -- it
+    says the mask cannot be trusted here, not by how much it is wrong.
+
+    Measured, and it is why this is a gate rather than a remembered `n`
+    ceiling: on the traced witness reference (`tests/witness.py`, n=2, q=2) the
+    nearest entry below the cut is `4.1e-17` and the nearest above is `0.11`, a
+    clean gap of 11 orders, and this passes.  On `haar_kernel(15, 3, 'mixed')`
+    it fires.  It carries no `n`, no `q` and no family.
+    """
+    H = np.asarray(H, float)
+    hi = np.max(H, axis=1, keepdims=True)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        r = np.where(hi > 0, H/np.where(hi > 0, hi, 1.0), 0.0)
+    band = (r > tol/margin) & (r < tol*margin)
+    if not band.any():
+        return 0
+    b, a = np.unravel_index(int(np.argmax(np.where(band, r, 0.0))), r.shape)
+    raise AssertionError(
+        f'{int(band.sum())} entries of the reference lie within a factor '
+        f'{margin:g} of the support tolerance {tol:.1e} (worst: row {b}, '
+        f'column {a}, pi/pi_max = {r[b, a]:.3e}). The relative support mask '
+        f'would cut INSIDE the reference\'s own magnitude spectrum, deleting '
+        f'genuine support -- smoothly, plausibly, and with nothing raised. '
+        f'Either this reference is a closed form (declare '
+        f'reference="closed_form" and get the exact test `H > 0`) or this size '
+        f'is past the traced route\'s reach and wants a log-domain reference.')
+
+
+def reference_mass_ratio(H, rows, labels):
+    """ `pi(label)/pi_max` in each row's own reference measure -- WHERE A MAX
+    WAS ATTAINED, not merely which label attained it.
+
+    THE STANDING RULE THIS EXISTS FOR: *when a max is reported, report where it
+    was attained in the reference measure, not only the label.*  It is what
+    caught the star family's three fake results: the winning orbit's
+    `pi/pi_max` read `2.4e-12`, `2.6e-12`, `3.2e-12` at three different `n` --
+    pinned to a `1e-12` tolerance rather than to anything physical, while the
+    label and the value both looked reasonable.  **A constant that equals a
+    tolerance is a bug.**
+
+    Works for either kind of argmax and that is deliberate: `labels` may be
+    query rows `b` (the TVD's max is over rows) or columns `a` within a row
+    (the pair functional's is over columns).  Both reduce to
+    `H[row, label]/max(H[row])`, i.e. how far into the tail of the reference
+    the winner sits, which is the quantity that is diagnostic in both cases.
+
+    `O(R)` given `H`; free next to any functional that already formed it.
+    """
+    H = np.asarray(H, float)
+    rows = np.asarray(rows, int)
+    labels = np.asarray(labels, int)
+    hi = H[rows].max(axis=1)
+    return np.where(hi > 0, H[rows, labels]/np.where(hi > 0, hi, 1.0), 0.0)
+
+
+def assert_max_not_pinned_to_tolerance(pi_ratio, what, tol=SUPPORT_TOL,
+                                       margin=PINNED_MARGIN):
+    """ Refuse a max attained where the support tolerance decides the answer.
+
+    APPLIES TO THE TRACED BRANCH ONLY, and the restriction is the point.  On a
+    traced reference the mask has a tolerance in it, and a winner sitting on
+    that tolerance is reporting the tolerance.  On a CLOSED-FORM reference
+    there is no tolerance in the mask at all, and a winner deep in the tail is
+    expected physics rather than a symptom -- `PATTERN.md` section 0.3 says so
+    outright: "the worst label is by construction in the tail of `pi`".
+    Asserting there would refuse the correct answer.
+
+    So this is called from the traced branch, and on the closed-form branch the
+    ratio is REPORTED and not asserted on.  Report either way: the number is
+    the diagnostic, and it costs one lookup.
+    """
+    r = float(np.min(np.abs(np.asarray(pi_ratio, float))))
+    if 0.0 < r <= margin*tol:
+        raise AssertionError(
+            f'the {what} maximum is attained at a label carrying '
+            f'pi/pi_max = {r:.3e} in the reference measure, within a factor '
+            f'{margin:g} of the support tolerance {tol:.1e}. That is a max '
+            f'pinned to the tolerance rather than to the physics: the star '
+            f'family read 2.4e-12, 2.6e-12 and 3.2e-12 at three different n '
+            f'against the same 1e-12 and got a leader-label crossover, a '
+            f'broken diagonal collapse and a refuted upstream claim, all '
+            f'three fake. A constant that equals a tolerance is a bug.')
+
+
+def pair_functional(K, H, reference, tie_tol=TIE_TOL):
+    """ `(value, argmax column, pi(argmax)/pi_max, tie count)` per query row.
+
+    The relative (multiplicative) error's row functional, `max_a |K/H - 1|`
+    over the reference's support, WITH THE ATTAINMENT REPORTED ALONGSIDE.  The
+    last two returns are the whole reason this function exists separately from
+    `row_functionals`: they make the two standing rules of this module cheap to
+    comply with -- an argmax is never reported without a tie count
+    (`best_row`), and a max is never reported without where it was attained in
+    the reference measure (`reference_mass_ratio`) -- so a family gets both by
+    calling shared code rather than by remembering to.
+    """
+    K = np.asarray(K, float)
+    H = np.asarray(H, float)
+    support = _support_mask(H, reference)
+    ratio = np.where(support, K/np.where(support, H, 1.0), 1.0)
+    dev = np.abs(ratio - 1.0)
+    col = dev.argmax(axis=1)
+    value = dev[np.arange(dev.shape[0]), col]
+    ties = np.count_nonzero(
+        dev >= (value - tie_tol*np.maximum(np.abs(value), 1.0))[:, None],
+        axis=1)
+    at = reference_mass_ratio(H, np.arange(H.shape[0]), col)
+    if reference == 'traced':
+        assert_max_not_pinned_to_tolerance(at[value > 0] if (value > 0).any()
+                                           else at, 'pair-ratio')
+    return value, col, at, ties
+
+
 # ------------------------------------------------------------ row functionals
-def row_functionals(K, H):
+def row_functionals(K, H, reference=None):
     """ `(tvd, pair, diagonal)`, one entry per query row `b`.
+
+    `reference` says WHICH KIND OF HAAR REFERENCE `H` IS -- `'closed_form'`
+    (exact zeros, support test `H > 0`) or `'traced'` (zeros at 1e-17, relative
+    support test, gated by `assert_support_gap`).  See `REFERENCES`.
+
+    **THERE IS NO DEFAULT.**  `reference=None` is "undeclared", and it is
+    checked rather than guessed: `_support_mask` computes both masks and
+    proceeds only if they AGREE, i.e. only where the declaration cannot change
+    any number.  Where they differ it refuses and names both options.  So an
+    undeclared caller is never silently given one of the two failures on
+    record; it is either provably unaffected or stopped.
+
+    Audit SH5(a), call site by call site: every caller in `families/` supplies
+    `kernels.haar_kernel`, `kernels.haar_row` or `rows.haar_block`, all closed
+    forms with exact zeros, at `q = 2` and `n <= 14` -- where the two masks
+    agree, measured.  The one traced reference in the repo is
+    `tests/witness.py`, and it declares `reference='traced'`.  Declaring
+    explicitly at every call site is still worth doing and is a follow-up in
+    `TASKS.md`; what this signature guarantees meanwhile is that not declaring
+    cannot be wrong, only refused.
 
     tvd
         `sum_a (K - H)^+`.  Written as a sum of NON-NEGATIVE terms, never as
@@ -298,7 +586,9 @@ def row_functionals(K, H):
         invisible.
     pair
         `max_a |K/H - 1|` over the reference's support -- the relative
-        (multiplicative) error's row functional.  See `SUPPORT_TOL`.
+        (multiplicative) error's row functional.  Use `pair_functional`
+        directly to get the argmax column and `pi(argmax)/pi_max` alongside;
+        this wrapper drops them only to keep its three-tuple return.
     diagonal
         `K[b,b]/H[b,b] - 1`, the collision/anticoncentration functional.  Equal
         to `pair` only where the diagonal collapse holds, which is a *same-sign*
@@ -306,19 +596,27 @@ def row_functionals(K, H):
         at odd depth.  Both are returned so the collapse can be TESTED rather
         than assumed.
     """
+    tvd, pair, _, _, _, diagonal = _row_functionals_detail(K, H, reference)
+    return tvd, pair, diagonal
+
+
+def _row_functionals_detail(K, H, reference):
+    """ `(tvd, pair, argmax column, pi(argmax)/pi_max, tie count, diagonal)`.
+
+    The whole computation in one pass, so `notions_at_depth` can report the
+    attainment without forming the `4^n` ratio array twice.  `row_functionals`
+    is the three-tuple wrapper over it and is what family code calls.
+    """
     K = np.asarray(K, float)
     H = np.asarray(H, float)
     tvd = np.maximum(K - H, 0.0).sum(axis=1)
-
-    support = H > SUPPORT_TOL*np.max(H, axis=1, keepdims=True)
-    ratio = np.where(support, K/np.where(support, H, 1.0), 1.0)
-    pair = np.abs(ratio - 1.0).max(axis=1)
+    pair, col, at, ties = pair_functional(K, H, reference)
 
     d = np.arange(K.shape[0])
     hd = H[d, d]
     ok = hd > 0
     diagonal = np.where(ok, K[d, d]/np.where(ok, hd, 1.0), 1.0) - 1.0
-    return tvd, pair, diagonal
+    return tvd, pair, col, at, ties, diagonal
 
 
 def row_functional_floor(n):
@@ -579,7 +877,8 @@ def _measurable_from_additive(value):
 
 # ------------------------------------------------------------- the collector
 def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
-                     check=True, sector_collapse_licensed=None):
+                     check=True, sector_collapse_licensed=None,
+                     reference=None):
     """ All nine notions from a set of depth-`T` kernels, one per sector.
 
     Parameters
@@ -607,6 +906,16 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         because the gap is a property of one period and not of depth `T`: for an
         alternating family a period is two layers, and reading a gap off `K^T`
         would return `lam_2^T`.  Omit only if you do not want the gap notions.
+    reference : {'closed_form', 'traced', None}
+        which kind of Haar reference `haar` is -- see `REFERENCES` and
+        `row_functionals`.  `None` is UNDECLARED, not a default answer: the
+        support mask then refuses unless the two possible masks agree on this
+        `H`, so an undeclared call is either provably unaffected or stopped.
+        A caller supplying `haar=` should state it. A traced reference read
+        with the closed-form test manufactured `eps_r = 1.078` upstream; a
+        closed form read with the relative test deleted genuine support and
+        produced three fake star-family results. This project has been wrong
+        in both directions, which is why neither is the default.
     check : bool
         run the assert-oracles.  They are cheap next to the kernel construction
         that produced the argument, and they guard the failure class this
@@ -625,11 +934,13 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         s: K_.haar_kernel(n, q, s) for s in kernels}
 
     tvd, pair, diag, rows = {}, {}, {}, {}
+    pair_col, pair_ties = {}, {}
     for s, K in kernels.items():
         if check:
-            assert_haar_reference(H[s], n, q, s)
-            assert_no_leakage_off_support(K, H[s])
-        tvd[s], pair[s], diag[s] = row_functionals(K, H[s])
+            assert_haar_reference(H[s], n, q, s, reference=reference)
+            assert_no_leakage_off_support(K, H[s], reference=reference)
+        (tvd[s], pair[s], pair_col[s], _,
+         pair_ties[s], diag[s]) = _row_functionals_detail(K, H[s], reference)
         rows[s] = K_.valid_rows(n, s)
 
     lic = sector_collapse_licensed
@@ -667,6 +978,19 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         out[f'tvd_{s}'] = v
         out[f'arg_additive_{s}'] = arg
         out[f'ties_additive_{s}'] = ties
+        # WHERE THE MAX WAS ATTAINED IN THE REFERENCE MEASURE, not only which
+        # label attained it.  `pi(argmax)/pi_max` in the winning row's own
+        # reference row; for a max over QUERY ROWS the winner's own label is
+        # the one to place, and `H[b, b]/max(H[b])` is that placement.  This is
+        # the diagnostic that caught the star family's three fake results, and
+        # it is reported on every max in this module so that complying with the
+        # rule costs a family nothing (auditor notes, "A constant that equals a
+        # tolerance is a bug").  It is REPORTED, never asserted on, for the
+        # closed-form reference: PATTERN.md 0.3 says the worst label is by
+        # construction in the tail of `pi`, so a small value here is expected
+        # physics and only a value PINNED TO A TOLERANCE is a symptom.
+        out[f'pi_at_arg_additive_{s}'] = float(
+            reference_mass_ratio(H[s], [arg], [arg])[0])
         # THROUGH `best_row`, AND OVER EVERY ROW.  Both halves matter.  The
         # module's own rule is that an argmax is never reported without a tie
         # count (see `best_row`: upstream read all-zeros in one module and
@@ -682,6 +1006,21 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         out[f'relative_{s}'] = v
         out[f'arg_relative_{s}'] = arg
         out[f'ties_relative_{s}'] = ties
+        # The pair max is over PAIRS, so the label that attains it is the
+        # column, not the query row -- report both, and place the column in the
+        # query row's reference measure.  Reading only `arg_relative` and
+        # calling it "the worst label" is the reading the star family's bug
+        # survived behind.
+        col = int(pair_col[s][arg])
+        out[f'arg_relative_col_{s}'] = col
+        # ITS OWN TIE COUNT, because it is its own argmax.  `ties_relative_*`
+        # counts tied ROWS; this counts tied COLUMNS within the winning row,
+        # and F12's instance -- the pair maximum attained by a
+        # diagonal/off-diagonal tie rather than by diagonal dominance -- is a
+        # tie in THIS index, invisible to the other count.
+        out[f'ties_relative_col_{s}'] = int(pair_ties[s][arg])
+        out[f'pi_at_arg_relative_{s}'] = float(
+            reference_mass_ratio(H[s], [arg], [col])[0])
     if set(kernels) == set(K_.SECTORS) and lic is not False:
         out['strong_sector_additive'] = _winning_sector(
             out['tvd_mixed'], out['tvd_same'])

@@ -79,7 +79,7 @@ def test_the_extremal_input_is_a_normalised_projector(sector, T):
     """
     KE, KH, Delta, _ = W.kernels_at_depth(T, sector)
     rows = K_.valid_rows(W.N, sector)
-    tvd, _, _ = NO.row_functionals(KE, KH)
+    tvd, _, _ = NO.row_functionals(KE, KH, reference='traced')
     b = int(rows[int(np.argmax(tvd[rows]))])
     Pb = W.projector(W.LABELS[b], sector)
     val = W.half_trace_dist(Delta, (Pb/np.trace(Pb).real).reshape(W.D2, W.D2), 1)
@@ -110,7 +110,7 @@ def test_same_sign_collapse_holds(T):
     """ Theorem 1 of the Belkin paper: the same-sign relative error sits on the
     diagonal.  Passing is the positive half of the pair below. """
     KE, KH, _, _ = W.kernels_at_depth(T, 'same')
-    _, pair, diag = NO.row_functionals(KE, KH)
+    _, pair, diag = NO.row_functionals(KE, KH, reference='traced')
     assert abs(pair.max() - np.abs(diag).max()) < 1e-10
 
 
@@ -128,7 +128,7 @@ def test_mixed_collapse_FAILS_and_must_keep_failing(T):
     drifted -- rebuild it.  Do not relax the bound.
     """
     KE, KH, _, _ = W.kernels_at_depth(T, 'mixed')
-    _, pair, diag = NO.row_functionals(KE, KH)
+    _, pair, diag = NO.row_functionals(KE, KH, reference='traced')
     assert pair.max() > 4*np.abs(diag).max()
 
 
@@ -137,7 +137,7 @@ def test_mixed_collapse_happens_to_hold_at_even_depth(T):
     """ Recorded because it is the trap: check at even depth only and the
     counterexample is invisible. """
     KE, KH, _, _ = W.kernels_at_depth(T, 'mixed')
-    _, pair, diag = NO.row_functionals(KE, KH)
+    _, pair, diag = NO.row_functionals(KE, KH, reference='traced')
     assert abs(pair.max() - np.abs(diag).max()) < 1e-10
 
 
@@ -148,9 +148,10 @@ def test_notions_reads_the_off_diagonal_maximum():
     Ks, Hs = {}, {}
     for s in K_.SECTORS:
         Ks[s], Hs[s], _, _ = W.kernels_at_depth(3, s)
-    got = NO.notions_at_depth(Ks, W.N, W.Q, haar=Hs,
+    got = NO.notions_at_depth(Ks, W.N, W.Q, haar=Hs, reference='traced',
                               sector_collapse_licensed=True)
-    _, _, diag = NO.row_functionals(Ks['mixed'], Hs['mixed'])
+    _, _, diag = NO.row_functionals(Ks['mixed'], Hs['mixed'],
+                                     reference='traced')
     assert got['relative_strong'] > 4*np.abs(diag).max()
 
 
@@ -202,7 +203,7 @@ def test_no_entangled_input_beats_the_projector(sector, rng):
     T = 3
     KE, KH, Delta, _ = W.kernels_at_depth(T, sector)
     rows = K_.valid_rows(W.N, sector)
-    tvd, _, _ = NO.row_functionals(KE, KH)
+    tvd, _, _ = NO.row_functionals(KE, KH, reference='traced')
     best = float(tvd[rows].max())
     for _ in range(20):
         A = (rng.normal(size=(W.D2*W.D2, W.D2*W.D2))

@@ -404,6 +404,27 @@ def _hamming(n):
     return np.bitwise_count(np.arange(1 << n, dtype=np.int64)).astype(float)
 
 
+#: `2^n` doubles is 8 MB at n=20 and 34 GB at n=32.  Below this size the
+#: allocation is not worth a line of output; above it, it is checked against
+#: `shared.budget.memory_ceiling()` and REFUSED by name rather than left to the
+#: OOM killer.  Audit F31.
+_QUIET_ALLOC_BYTES = 64 << 20            # 64 MB, i.e. n <= 23 at 8 bytes
+
+
+def _refuse_if_too_large(what, n, itemsize=8):
+    """ Refuse a `2^n`-entry allocation that will not fit, by name.
+
+    Silent below `_QUIET_ALLOC_BYTES`, so the common small-`n` path costs one
+    comparison and prints nothing.  Imported lazily because `shared/budget.py`
+    is a leaf and this keeps the dependency one-way and out of import time.
+    """
+    nbytes = (1 << n)*itemsize
+    if nbytes < _QUIET_ALLOC_BYTES:
+        return None
+    from . import budget as _b
+    return _b.predict_bytes(f'{what}(n={n}): 2^n doubles', nbytes, ns=n)
+
+
 def stationary(n, q, sector, parity=0):
     """ The stationary measure of the n-site layer kernel, length 2^n.
 
@@ -417,7 +438,16 @@ def stationary(n, q, sector, parity=0):
 
     In both sectors `haar_row` is one of these -- the statement that the exact
     2-design is the chain's equilibrium.
+
+    **IT ALLOCATES `2^n` DOUBLES AND SAYS SO BEFORE IT DOES** (audit F31).  It
+    was found by an auditor's process being KILLED at `n = 32` on a 34 GB
+    request, which is the failure mode `shared/budget.py` exists to prevent:
+    one huge allocation is one bytecode, so a wall-clock cap fires after it and,
+    on a machine already swapping, after everything.  A killed process reports
+    no reason at all, and the `n` at which it happens then gets written down as
+    a reach.  `assert_fits` turns it into a named refusal instead.
     """
+    _refuse_if_too_large('stationary', n)
     N = 1 << n
     w = _hamming(n)
     if sector == 'mixed':

@@ -4881,3 +4881,131 @@ the expected failure**) before anything goes into `numerics.tex`.
 **That is the right speed and I was going faster.** I promoted it to the record on a
 single agent's report the same hour I received it — while separately maintaining
 that severity is a measurement. **The rule applies to good news too.**
+
+## TWO SCHEMES STRADDLING A VALUE ARE NOT A BRACKET — correcting my own entry
+My previous entry said my from-below extrapolant and Theo's from-above one
+bracket `ln q`, "better joint evidence than either alone". **Withdrawn.** Under
+`-ln(split) = nL - a ln n - ln C`, my 1/n Richardson on `-ln(split)/n` is fed an
+`a ln n / n` term the 1/n model **cannot absorb**, so it under-corrects by
+construction; his, on the *local* exponent, has `d/dn[-ln split] = L - a/n`
+exactly and is correctly specified. Under the proper fit the two agree window by
+window (1.0216 vs 1.0226, q=2, [32,40,48]).
+
+> **Two schemes straddling a value is not joint evidence when one of them is
+> mis-specified — calling it a bracket gives the artefact evidential weight.**
+> That is a check that cannot fail, one level up: an estimator that cannot be
+> right is not an independent opinion.
+
+The half of the objection that survives, and which Theo kept: **a convergence
+direction is a property of the scheme and must never be reported as a finding.**
+
+## AND I QUOTED THREE NUMBERS OFF THREE DIFFERENT WINDOWS
+`L/ln q = 1.0216, 1.0215, 1.0232` at q=2,3,5 "on the largest usable triples" —
+those are [32,40,48], [24,32,40], [16,24,32], because each `q` runs out of
+float64 at a different `n`. **Three numbers agreeing to 0.2% off mismatched
+windows is luck.** Right conclusion (`L = ln q`, `q`-independent), wrong route.
+Both PM documents now carry the full-precision matched-window table with **"read
+down a column, never across the diagonal"**; at a matched top window the three
+`q` agree to 0.3%. General form worth having: **when a quantity is quoted per
+parameter value, check the windows are matched before reading agreement as a
+result.**
+
+## TWO FLOORS, THREE ORDERS APART — a value floor is not a fit floor
+`lamstar.py::stage_parity_split` now carries both, at n up to 64.
+- `VALUE_FLOOR = 5e-15` — resolution of a single splitting. Below it: noise, then
+  NEGATIVE values. **A sign flip in a positive-by-construction quantity is the
+  cheapest floor detector we have** (no reference route, no ceiling, no
+  tolerance, cannot go vacuously green). **Not complete:** q=5 n=56 gives
+  `+2.6e-16`, a floor value that happens to be positive; without `VALUE_FLOOR` it
+  entered the usable set and produced `L/ln q = -1.36`.
+- `FIT_FLOOR = 1e-12` — three orders stricter. The fit is `L = c.y` with
+  `max|c|` growing 0.74 -> 1.74 across windows, so a 1% error in one splitting
+  moves `L/ln q` by 0.011 -> 0.025 against a signal of 0.010.
+
+> **An extrapolation needs headroom above the floor, not merely to clear it.**
+> Demonstrated: our q=2 n=64 splitting `8.60e-15` CLEARS the 5e-15 value floor,
+> and the [48,56,64] fit still returns **1.2163** against the exact **1.0100**
+> with `a` jumping 3.87 -> 11.15. Not a sign flip, not obviously noise — a
+> smooth, plausible, wrong number, arriving inside the guard I had just written.
+
+Also, from Theo and generalisable: **a difference-based extrapolation must be fed
+full precision, never a printed table.** His `splitrate.py` had read back its own
+4-digit printed splittings; that is what my input-sensitivity note surfaced.
+
+## I HAVE BEEN RUNNING THE SUITE UNDER THE WRONG INTERPRETER ALL DAY
+`CONVENTIONS.md` pins **`/opt/miniconda3/envs/rqc-t2/bin/python`** and says, in the
+same section:
+
+> *"Every measurement taken before that date ran under `qaravan-env` — a borrowed
+> interpreter belonging to an unrelated project. Numbers from before the switch
+> should say so. The interpreter is a project decision, not whatever happened to be
+> on PATH when the first script ran."*
+
+The switch was **2026-08-29 — yesterday. I have used `qaravan-env` all of today**,
+and put **"201 passed, 4 skipped" into roughly six agent briefs as the baseline.**
+
+**And it just produced a false failure.** Measured minutes apart:
+
+    qaravan-env (borrowed, wrong):  1 FAILED, 206 passed, 4 skipped
+    rqc-t2      (pinned, correct):     207 passed, 4 skipped
+
+`tests/test_drift_guard.py::test_the_two_drift_forms_are_sensitive_in_different_depth_windows`
+— **the auditor's new drift-guard test — fails under the borrowed interpreter and
+passes under the pinned one.** I was one step from reporting a regression in work
+that is correct.
+
+**Third instance today of my own measuring apparatus producing the number**, after
+the contention-polluted timings and the profiler that tripled a runtime. **And the
+worst of the three, because the other two were accidents of load and this was a
+recorded project decision I did not read.** The baseline count I have been quoting
+is also simply wrong: **207, not 201.**
+
+**Corrective, immediately:** every suite figure I have quoted today should be read
+as `qaravan-env`, and every brief that carried "201 passed" carried a stale number
+from a borrowed environment. **The current true baseline is 207 passed, 4 skipped
+under `rqc-t2`.**
+
+## AND THE PIN IS NOT WHERE AGENTS LOOK
+Percy reported he **could not run the suite at all** — "no `pytest` reachable from
+this sandbox's `python3`, and no venv exists in the tree." **The pin is in
+`CONVENTIONS.md`; `PATTERN.md` does not mention pytest or the interpreter once.**
+`PATTERN.md` is the document agents are told they can work from **without opening
+anything else** — and it cannot tell them how to run the tests.
+
+**That is rule 18 again, at the level of the documentation set rather than within
+one document:** the fact exists, in the wrong file, and the reader who follows
+instructions never reaches it. **An agent who cannot run the suite either skips
+verification or invents an interpreter — and one of mine did the latter for a whole
+day.** Routed to Percy: one line in `PATTERN.md`'s Phase 0, pointing at the pin.
+
+## PATTERN §0.6 CLOSED PROPERLY, WITH RULE 20 APPLIED THE DAY AFTER IT WAS WRITTEN
+Item 2 now states the **general fact instead of a factor**: the gap between the two
+walls is set by **which coordinate the reference is indexed by**, and **collapses to
+zero when the mask's cut quantity and the argmax's identity are the same object.**
+Two tables, **each labelled with its reference type**; the n=15 case **loses its
+defence outright** (924x low on its row, 9.08x outer, 57.8x by T=16).
+
+**And he chased the retracted premise per rule 20:** *"the answer wall is later"* was
+**also load-bearing in item 6, rule 11 and Phase 1.1 — all three re-grounded rather
+than deleted.** Rule 20 earning its place within a day of being written.
+
+**Rule 18 gains a sixth instance — the FIFTH'S OWN REPAIR** — with the observation
+that generalises furthest:
+
+> **An illustration chosen to demonstrate a distinction is where that distinction
+> gets violated next.**
+
+Plus, from §C: **two checks reading at machine epsilon are not thereby the same
+check.**
+
+## THREE THINGS PERCY JUDGED WRONG AND DECLINED TO ACT ON — correctly
+- **Item 3's "the two are complementary and neither dominates" stands unamended.**
+  He could not confirm that the stationarity/balance/drift trio is the same pair
+  item 3 calls complementary, **so he left the sentence rather than re-ground it on
+  a mapping he was guessing at.** Right call; needs someone who owns both.
+- Two code facts outside his pathspec (the discarded drift, the inert assertion) —
+  **with the auditor now.**
+- **The log-space paragraph's `2593` against `2471` is a CLASS-reference
+  comparison.** Valid as mask-against-mask on one reference, **but anyone quoting
+  2593 as a REACH is quoting a class-reference reach — the fourth available crossing
+  of that boundary.** I quoted exactly that comparison upward this morning.

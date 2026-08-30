@@ -1158,3 +1158,23 @@ transposed applier — §0.6 item 1's error, measured on this family at exactly
 *"Reaching for the conditionally-licensed gauge and writing a new applier to use
 it would have traded a real assumption for a silent bug."* The item needs that
 clause; the A6 reason alone points the wrong way on a reversible family.
+
+# Three shared patches owed after the n=14 unlock — Anna (queued)
+All three are **moves, not rewrites** — the family-side versions are written as
+`dense.py`/`deviation.py` are.
+
+- **SF2** `notions_at_depth` should take `gaps=` as a value.
+- **SF4** `row_functionals` needs a `rows=` argument (only its `diagonal` return
+  needs it).
+- **SF3** `spectral.py::subdominant_modulus_reversible` moves to
+  `shared/notions.py` **alongside — not replacing —** `subdominant_modulus`.
+
+**One decision in `spectral.py` that looks like a mistake and must survive the
+move.** The gauge is built from `pi`, **not** from `PATTERN.md` §2.5's preferred
+`sqrt(K_ij K_ji)`. Reason: that form is **symmetric by construction**, so the
+self-adjointness guard against it is an identity and can never fire.
+`kappa(D^{1/2}) ~ 2e3` here, so the overflow argument the preference rests on
+does not apply — **and the live guard is worth more than the conditioning.**
+
+That is this project's own rule turned on the playbook's own recommendation:
+choosing a worse-conditioned form because the better one makes a check vacuous.

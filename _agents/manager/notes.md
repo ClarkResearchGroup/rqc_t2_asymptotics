@@ -396,3 +396,24 @@ checked that assumption for almost nothing; doing it second meant we established
 the assumption the expensive way and found the cheap check afterwards. **A
 cheap notion that certifies an expensive one belongs first for that reason
 alone**, and that is a general argument, not a PM one.
+
+
+## I swept another agent's in-flight files into a commit that did not describe them
+
+Twice now. Commit 798e544, titled for the cycle/free-fermion results, also
+carried the PM Implementer's `recursion.py`, `spectral.py`, `rows.py` and
+`phase0.py` mid-write. He found it and reported it; I did not notice either time.
+
+This is `CONVENTIONS.md`'s in-flight-edit hazard **from the manager's side**. The
+convention was written about an author claiming completion in an artifact ahead
+of the commit; the mirror image is a manager committing `git add -A` across a
+repo where five agents are writing, so files land under a message about something
+else. The git history then says the wrong thing about who did what and when — and
+this project has already had one case where a commit message was the only thing
+that revealed a false completion claim.
+
+**Practice: when several agents are live, either commit only paths I touched, or
+say in the message that the commit sweeps concurrent work.** I have been doing
+the second inconsistently and the first not at all. Agents now commit their own
+work, which is what actually fixes it; my sweeps should be the exception rather
+than the default.

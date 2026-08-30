@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+`anticoncentration` for `perfect_matching`: Phase 1, the ablation ladder, and
+the semi-empirical formula.
+
+    python -m families.perfect_matching.anticon gate
+    python -m families.perfect_matching.anticon curve
+    python -m families.perfect_matching.anticon regime
+    python -m families.perfect_matching.anticon ladder
+
+`PATTERN.md` section B: **the relative-error playbook with the label step
+deleted.**  The query label is all-zeros by definition, so 2.1, 2.2 and 2.3
+are gone -- there is no argmax to measure and no dominant-label claim to
+record.  What is left is 2.4 (the rank), 2.5 (the amplitude, which under `A6`
+and `A7` is `u_1(0)^2` and nothing more), 2.6 (the eigenvalue), and 2.7-2.9.
+
+    anticoncentration(T)  =  K^T(0, 0) / pi_0(0)  -  1,   same-sign sector
+
+THE ROUTE IS ALREADY BUILT AND THAT IS THE POINT.  In the shell chain
+(`lumped.shell_layer_matrix`) the state is the Hamming-weight class of `a` for
+the query row `b = 0`, and the class `k = 0` is the single label `a = 0`, with
+multiplicity `C(n,0) = 1`.  So `u[0] = P[0]/Pi[0] - 1` in the ratio gauge is
+*exactly* this notion, with no multiplicity in it anywhere -- the one place in
+this family where a lumped route reads a single label rather than a class.  The
+notion therefore inherits the shell chain's reach for free, which is why
+`ORDERING.md` puts it first: it reaches further than `relative_weak` because it
+never needs the whole row.
+
+**THIS IS A LOWER BOUND ON `relative_weak`, NEVER AN UPPER ONE.**
+`|R_0(0)/pi_0(0) - 1| <= eps_r` unconditionally -- anticoncentration is one of
+the `4^n` pairs the relative error maximises over -- and **the size of that gap
+IS the dominant-label question**.  Do not transport `relative_weak`'s formula
+onto this notion on the strength of the measured equality; the equality is the
+argmax coinciding inside a regime, which `stage_regime` below measures.
+
+WHAT LICENSES *EVALUATING* IT is `A5` and `A3` and nothing else -- not `A1`,
+not `A1''`, not `A2`.  What licenses the *scheme* below is `A2` (so the depth
+curve is a power), `A6` + `A7` (so the amplitude is `u_1(0)^2`) and `A1''` (so
+the truncation is a lower bound and section 0.4's free check applies).  All
+five hold for this family; they are listed apart because this is the notion
+where the two lists differ most, and a reader carrying this file to
+`brickwork/*` at even depth can compute the number and cannot approximate it.
+"""
+
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from shared import kernels as K_
+from shared import notions as NO
+
+from . import cap
+from . import lumped as LU
+from . import recursion, rows as RW
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE/'reference'/'anticoncentration.json'
+CODE_VERSION = 1
+GENERATED_BY = 'families/perfect_matching/anticon.py'
+
+
+def record(rows, **kw):
+    row = dict(family='perfect_matching', notion='anticoncentration',
+               sector='same', q=2, n=None, T=None, value=None, route=None,
+               status='[V]', tolerance=None, cost_seconds=None,
+               generated_by=GENERATED_BY, code_version=CODE_VERSION)
+    row.update(kw)
+    rows.append(row)
+
+
+def write(rows, stage):
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    blob = json.loads(OUT.read_text()) if OUT.exists() else {}
+    blob[stage] = rows
+    OUT.write_text(json.dumps(blob, indent=1, sort_keys=True,
+                              default=float) + '\n')
+    print(f'wrote {len(rows)} rows to {OUT} under stage {stage!r}')
+
+
+def shell_curve(n, q, depths):
+    """ `{T: anticoncentration(T)}` from the shell chain, ratio gauge.
+
+    The deviation is carried and reprojected every step (`PATTERN.md` section
+    0.6 item 6); `lumped.run` does both, and the pre-projection drift it
+    returns is the guard.  The state space is restricted to the even-parity
+    weights, which is `A7`: `b = 0` has `|b| = 0`, so its Haar reference is the
+    EVEN block's stationary measure and the odd block is a different chain with
+    a different reference.
+    """
+    from math import comb
+    W = LU.shell_layer_matrix(n, q)
+    Pi = LU.shell_reference(n, q)
+    keep = Pi > 0
+    L = W[np.ix_(keep, keep)]
+    P = Pi[keep]
+    # `mult[C] = C(n, k)` on the even weights, and it is the multiplicity that
+    # `assert_lumping`'s cover check wants -- NOT ones.  The class this notion
+    # reads, `k = 0`, is the one class whose multiplicity is 1, which is
+    # exactly why the notion is a single label and needs no multiplicity in
+    # its readout; every other class does, and the guard is what says so.
+    mult = np.array([comb(n, k) for k in range(0, n + 1, 2)], dtype=float)
+    LU.assert_lumping(L, P, mult, n, what='shell chain')
+    u, drift = LU.run(L, P, 0, depths)
+    return {T: float(u[T][0]) for T in depths}, drift
+
+
+def rate_and_amplitude(n, q, Tmax=40, window=4):
+    """ `(lambda_1, A, plateau_drift, floor_ok)` from the exact curve.
+
+    2.5's amplitude WITHOUT reading an eigenvector.  `PATTERN.md` section 0.3
+    is explicit that an `L2`-accurate eigenvector does not pin a pointwise
+    amplitude at the extremal label -- and this label is the extremal one -- so
+    the amplitude is taken as the plateau of `eps(T)/lambda^T`, which is a
+    property of the curve rather than of a mode.  `stage_gate` checks the two
+    against each other at small `n`, where the eigenvector route is trustworthy.
+
+    FLOOR AND PLATEAU, BOTH, always.  `floor_ok` says the window sits above
+    `row_functional_floor`; `plateau_drift` is the relative movement of the
+    extracted amplitude across the window.  A *too-clean* plateau is a symptom,
+    not a reassurance (section 0.6 item 6) -- but here the reprojection is on,
+    and `stage_curve` reports the drift so the two can be told apart.
+    """
+    depths = list(range(1, Tmax + 1))
+    c, _ = shell_curve(n, q, depths)
+    v = np.array([c[T] for T in depths])
+    lam = v[-1]/v[-2]
+    A = v[-1]/lam**Tmax
+    A0 = v[-1 - window]/lam**(Tmax - window)
+    return lam, A, abs(A/A0 - 1.0), bool(v[-1] > NO.row_functional_floor(n))
+
+
+def amplitude_from_eigenvector(n, q):
+    """ `(lambda_1, u_1(0)^2)` from a dense symmetric solve on the shell chain.
+
+    2.5's identity in its literal form, and it is here ONLY as a gate on the
+    plateau route, at `n <= 14`.  Two reasons it is not the production route:
+
+      * `PATTERN.md` section 0.3 -- an `L2`-accurate eigenvector does not pin a
+        POINTWISE amplitude at a label in the tail of `pi`, and `k = 0` is the
+        extreme tail (`Pi[0] ~ 2 (3/4)^n`);
+      * `PATTERN.md` section 0.6 item 4 -- this symmetrises, and the shell
+        chain's measured gauge ceiling is `N ~ 200`, past which a dense solve
+        returns plausible noise in exactly these tails rather than erroring.
+
+    So the gate runs where the eigenvector is trustworthy and the plateau
+    carries the large-`n` numbers. `u_1(0)^2 = v_1(0)^2 / Pi[0]` with `v_1` the
+    unit-norm eigenvector of `D^{1/2} L D^{-1/2}`, which is the L2(Pi)
+    normalisation `anticoncentration(T) = sum_{i>=1} u_i(0)^2 lambda_i^T`
+    wants.
+    """
+    from math import comb
+    W = LU.shell_layer_matrix(n, q)
+    Pi = LU.shell_reference(n, q)
+    keep = Pi > 0
+    L = W[np.ix_(keep, keep)]
+    P = Pi[keep]
+    mult = np.array([comb(n, k) for k in range(0, n + 1, 2)], dtype=float)
+    LU.assert_lumping(L, P, mult, n, what='shell chain')
+    s = np.sqrt(P)
+    S = s[:, None]*L/s[None, :]
+    resid = float(np.abs(S - S.T).max())
+    if resid > 1e-12:
+        raise AssertionError(
+            f'the gauged shell chain is not self-adjoint ({resid:.3e}); the '
+            f'measure and the chain do not match.')
+    w, V = np.linalg.eigh(0.5*(S + S.T))
+    order = np.argsort(-np.abs(w))
+    w, V = w[order], V[:, order]
+    if abs(w[0] - 1.0) > 1e-10:
+        raise AssertionError(f'the top eigenvalue is {w[0]!r}, not 1')
+    return float(abs(w[1])), float(V[0, 1]**2/P[0])
+
+
+# --------------------------------------------------------------- the stages
+def stage_gate(sizes=(4, 6, 8, 10, 12, 14), depths=(1, 2, 4, 8, 12), q=2):
+    """ The shell chain's `k = 0` entry IS this notion: gate it on the overlap.
+
+    Against `shared.notions.anticoncentration` on the full `2^n` kernel, which
+    shares with the shell chain only `gate_weights` -- not the layer, not the
+    lumping, not the reference.  Non-empty overlap asserted by construction
+    (the sizes are the full route's whole reach).
+
+    Also gates 2.5's identity `A = u_1(0)^2` against the plateau amplitude at
+    the sizes where an eigenvector is trustworthy, so the cheaper plateau route
+    used at large `n` is not resting on itself.
+    """
+    out = []
+    for n in sizes:
+        c, _ = shell_curve(n, q, depths)
+        L = recursion.layer_matrix_recursive(n, q, 'same')
+        reps = RW.representative_rows(n)
+        H = RW.haar_block(n, q, 'same', reps)
+        blocks = RW.propagate(L, reps, depths)
+        worst = 0.0
+        for T in depths:
+            full = NO.anticoncentration(blocks[T][0:1], H[0:1])
+            worst = max(worst, abs(full - c[T])/max(1.0, abs(full)))
+            record(out, n=n, T=T, value=c[T], route='shell_chain',
+                   tolerance=abs(full - c[T]))
+        # 2.5's identity, checked rather than assumed: A = u_1(0)^2.
+        lam_p, A_p, _, _ = rate_and_amplitude(n, q)
+        lam_v, A_v = amplitude_from_eigenvector(n, q)
+        dl = abs(lam_p - lam_v)/lam_v
+        da = abs(A_p - A_v)/A_v
+        print(f'n={n:2d}: shell chain vs the full 2^n route, worst relative '
+              f'over T={list(depths)}: {worst:.2e} | plateau vs eigenvector: '
+              f'lambda_1 {dl:.1e}, A = u_1(0)^2 {da:.1e}')
+        record(out, n=n, notion='amplitude_plateau_vs_eigenvector',
+               value=da, route='shell_chain plateau vs eigh')
+        record(out, n=n, notion='lambda_plateau_vs_eigenvector',
+               value=dl, route='shell_chain plateau vs eigh')
+        if worst > 64*NO.row_functional_floor(n):
+            raise AssertionError(
+                f'the shell chain\'s k=0 entry is not this notion at n={n}: '
+                f'{worst:.3e}. The two share only `gate_weights`, so a '
+                f'disagreement is the lumping or the reference, not roundoff.')
+        if max(dl, da) > 1e-8:
+            raise AssertionError(
+                f'the plateau amplitude and u_1(0)^2 disagree at n={n} by '
+                f'{da:.3e}. 2.5 says they are the same object under A6+A7; if '
+                f'they are not, the rank is not 1 or the reference is wrong.')
+    write(out, 'gate')
+
+
+def stage_curve(q=2, Tmax=40):
+    """ Phase 1: the exact curve, its rate and its amplitude, as far as the
+    route goes.
+
+    **The shell chain's reach is `n = 1024`, and it is a REPRESENTATION wall,
+    not a time one.**  `shell_reference` builds `C(n, k)` as a Python int and
+    converts to float; `C(1280, 640)` exceeds `float64`'s range and raises
+    `OverflowError`.  Recorded as measured, because the previous entry for this
+    route said "n = 200 tested, no wall hit" and a reach quoted without the
+    resource that binds it is how this family's wall moved twice already.
+    """
+    out, sizes = [], (8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512,
+                      768, 1024)
+    tok = cap.predict('anticoncentration rate + amplitude, n<=1024', 45.0)
+    print(f'{"n":>5} {"lambda_1":>14} {"A":>16} {"A/n":>10} '
+          f'{"plateau drift":>14}  slope')
+    prev = None
+    for n in sizes:
+        t0 = time.time()
+        lam, A, drift, ok = rate_and_amplitude(n, q, Tmax=Tmax)
+        slope = '' if prev is None else f'{(A - prev[1])/(n - prev[0]):.7f}'
+        print(f'{n:5d} {lam:14.10f} {A:16.6f} {A/n:10.6f} {drift:14.1e}  '
+              f'{slope}')
+        for name, v in (('lambda_1', lam), ('amplitude', A),
+                        ('plateau_drift', drift)):
+            record(out, n=n, notion=f'anticoncentration_{name}', value=v,
+                   route='shell_chain', cost_seconds=round(time.time() - t0, 3),
+                   tolerance=None if name != 'amplitude' else drift)
+        if not ok:
+            raise AssertionError(
+                f'the curve at n={n}, T={Tmax} is at or below the roundoff '
+                f'floor; an amplitude read there is noise.')
+        prev = (n, A)
+    cap.check(tok)
+    write(out, 'curve')
+
+
+def stage_regime(q=2):
+    """ **Settle the regime.**  `PATTERN.md` section B records it in two
+    unreconciled currencies and says the argmax table is what settles it.
+
+    The two currencies:
+      * a DEPTH condition -- the argmax is all-zeros only for `T >= 3`;
+      * a SIZE-AND-GATE-COUNT condition -- all-zeros takes over for `n >= 7`
+        and at least 2 gates per site, with no general pattern below that.
+    One PM layer applies exactly one gate per site, so "2 gates per site" is
+    `T >= 2` in this family's currency and the two conditions are `T >= 3` and
+    `T >= 2`.  Section B says to quote the conjunction meanwhile.
+
+    What is measured here is `T*(n)`, the first depth at which the exact
+    anticoncentration equals the exact `relative_weak` -- i.e. at which the
+    all-zeros diagonal entry attains the pair max.  Both sides are exact and
+    both come from routes gated in this family: the full `2^n` route at
+    `n <= 14`, and the pair chain (max over every query-row weight and every
+    label class) at larger `n`.
+    """
+    out = []
+    print(f'{"n":>4} {"T*":>4}   anticoncentration vs relative_weak, by depth')
+    for n in (4, 6, 8, 10, 12, 14):
+        depths = list(range(1, 13))
+        L = {s: recursion.layer_matrix_recursive(n, q, s)
+             for s in K_.SECTORS}
+        reps = RW.representative_rows(n)
+        H = {s: RW.haar_block(n, q, s, reps) for s in K_.SECTORS}
+        blk = {s: RW.propagate(L[s], reps, depths) for s in K_.SECTORS}
+        star, marks = None, []
+        for T in depths:
+            v = RW.notions_from_rows({s: blk[s][T] for s in K_.SECTORS}, H,
+                                     reps, n, q, sector_collapse_licensed=True)
+            a, r = v['anticoncentration'], v['relative_weak']
+            eq = abs(a - r) <= 1e-12*max(1.0, abs(r))
+            marks.append('=' if eq else '.')
+            if eq and star is None:
+                star = T
+            elif not eq:
+                star = None
+            record(out, n=n, T=T, notion='anticoncentration_over_relative_weak',
+                   value=a/r, route='dense_2n_recursive + sn_rows')
+        # T* is the first depth from which equality holds for EVERY depth
+        # above it, not merely the first depth at which it holds.  A single
+        # coincidence low down is not a regime boundary.
+        run = [i for i in range(len(depths))
+               if all(m == '=' for m in marks[i:])]
+        star = depths[run[0]] if run else None
+        print(f'{n:4d} {str(star):>4}   ' + ''.join(marks))
+        record(out, n=n, notion='anticoncentration_handover_depth',
+               value=star, route='dense_2n_recursive + sn_rows')
+    print()
+    print(f'{"n":>4} {"T*":>4}   pair chain (every query-row weight)')
+    from . import phase13
+    for n in (16, 24, 32, 48, 64):
+        depths = list(range(1, 17))
+        dp = LU.matching_dp(n, q)
+        rel = np.zeros(len(depths))
+        for h in range(n + 1):
+            cur, _, _ = phase13.pair_curve(n, q, h, depths, dp=dp)
+            rel = np.maximum(rel, np.array(cur))
+        anti, _ = shell_curve(n, q, depths)
+        marks = ['=' if abs(anti[T] - rel[i]) <= 1e-10*max(1.0, rel[i])
+                 else '.' for i, T in enumerate(depths)]
+        run = [i for i in range(len(depths))
+               if all(m == '=' for m in marks[i:])]
+        star = depths[run[0]] if run else None
+        print(f'{n:4d} {str(star):>4}   ' + ''.join(marks))
+        record(out, n=n, notion='anticoncentration_handover_depth',
+               value=star, route='pair_chain vs shell_chain')
+    write(out, 'regime')
+
+
+#: The fitted amplitude, `q = 2`.  See `stage_ladder` for the box and
+#: `theory.tex` for the status tag.  TWO constants, both fitted, and the fit is
+#: what survives the ablation below -- it is introduced last, per rule 2.
+AMP_FIT_Q2 = (2.15930, -4.34)
+
+
+def lam_star(n, q):
+    """ The semi-empirical eigenvalue, `2/(q^2+1) + 1/(N-1)`.
+
+    The `1/(N-1)` variant, not `1/N`: measured on this family's own shell chain
+    the two give ratios `1.000384` and `1.00098` at `n = 64` against the exact
+    `lambda_1`, and the `1/(N-1)` form's error improves like `N^-2`, which is
+    the conjecture's own stated error bar.  `PATTERN.md` 2.6 names this
+    near-tie as a standing hazard; the choice is recorded with the evidence
+    rather than inherited (`working_notes.md`, 2026-08-29).
+    """
+    return 2.0/(q*q + 1.0) + 1.0/(n - 1.0)
+
+
+def stage_ladder(q=2, epss=(1e-1, 1e-2, 1e-3)):
+    """ 2.8's ablation, then 2.9's fit -- **in that order, which is the rule.**
+
+    Four rungs, each turning on exactly one approximation, measured in LAYERS
+    of depth-to-reach, which is the deliverable's own currency:
+
+      E0  exact                          the shell-chain curve
+      E1  rank-1 truncation              A exact (plateau), lambda_1 exact
+      E2  + semi-empirical eigenvalue    A exact, lambda = lam_star(n, q)
+      E3  + fitted amplitude             A = c n + d, lambda = lam_star
+
+    E1's sign is a free correctness proof and not a diagnostic (section 0.4):
+    anticoncentration is a quadratic readout, so a truncation **cannot exceed
+    the exact answer at any depth**.  An E1 curve above E0 would be a bug in
+    the applier direction, the reference row or the sign convention -- not a
+    residual to be fitted.  Asserted below.
+    """
+    out = []
+    c, d = AMP_FIT_Q2
+    sizes = (16, 32, 64, 128, 256, 512, 1024)
+    tok = cap.predict('anticoncentration ablation ladder', 45.0)
+    print('depth-to-reach, in layers; residual is the rung minus E0')
+    for eps in epss:
+        print(f'\neps = {eps:g}')
+        print(f'{"n":>5} {"E0 exact":>10} {"E1 rank1":>10} {"E2 lam*":>10} '
+              f'{"E3 fitted":>10} | {"E1-E0":>8} {"E2-E0":>8} {"E3-E0":>8}')
+        for n in sizes:
+            lam, A, drift, ok = rate_and_amplitude(n, q)
+            cur, _ = shell_curve(n, q, list(range(1, 61)))
+            v = np.array([cur[T] for T in range(1, 61)])
+            # E0: linear interpolation in log(eps) between bracketing depths,
+            # the same convention `phase13` uses, so the numbers compose.
+            i = int(np.argmax(v < eps))
+            t0 = i + (np.log(v[i - 1]) - np.log(eps))/(np.log(v[i - 1])
+                                                       - np.log(v[i]))
+            t1 = np.log(A/eps)/np.log(1.0/lam)
+            t2 = np.log(A/eps)/np.log(1.0/lam_star(n, q))
+            t3 = np.log((c*n + d)/eps)/np.log(1.0/lam_star(n, q))
+            print(f'{n:5d} {t0:10.4f} {t1:10.4f} {t2:10.4f} {t3:10.4f} | '
+                  f'{t1 - t0:8.4f} {t2 - t0:8.4f} {t3 - t0:8.4f}')
+            for name, val in (('E0_exact', t0), ('E1_rank1', t1),
+                              ('E2_lam_star', t2), ('E3_fitted', t3)):
+                record(out, n=n, notion=f'depth_to_reach_{name}', value=val,
+                       route='shell_chain', tolerance=eps,
+                       status='[V]' if name == 'E0_exact' else '[F]')
+            # section 0.4: a truncation cannot exceed the exact answer, so its
+            # depth-to-reach cannot come in SHORT.
+            if t1 < t0 - 1e-6:
+                raise AssertionError(
+                    f'the rank-1 estimate exceeds exact at n={n}, eps={eps}: '
+                    f'E1 reaches at {t1:.4f} layers against exact {t0:.4f}. On '
+                    f'a quadratic readout that is a type error, not a '
+                    f'residual -- look at the applier direction, the reference '
+                    f'row and the sign convention.')
+    cap.check(tok)
+    write(out, 'ladder')
+
+
+STAGES = {'gate': stage_gate, 'curve': stage_curve,
+          'regime': stage_regime, 'ladder': stage_ladder}
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2 or sys.argv[1] not in STAGES:
+        raise SystemExit(f'usage: anticon.py <{"|".join(STAGES)}>')
+    cap.hard_cap()
+    STAGES[sys.argv[1]]()

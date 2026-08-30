@@ -218,3 +218,87 @@ so the second site contracted the wrong legs. It did not raise. It returned a
 and I only caught it because I had gated it against `IK.kernel` at n=2 before
 believing any timing. Write the gate before the benchmark, always: a fast wrong
 number is the easiest thing in the world to produce and the hardest to notice.
+
+
+## The graph families are NOT 4^n families — two corrections, 2026-08-30
+
+*Recovered from a report that survived only as a message when the shift's Speed
+Auditor was killed by a session limit. Conditions: load average 2.18, no
+competing python, 6.3 GiB available of 24 GiB physical, swap 11.45/12.29 GB.
+**Not under load.***
+
+**Confirmed as briefed.** Edge-averaged layer = uniform mixture over `|E|`
+two-site kernels, `O(|E| 4^n)`, **no combinatorial prefactor**. Depth-1 dense
+build: at n=12, path 1.09s, cycle 1.09s, star 1.02s, complete 5.94s.
+complete/path = **5.4x against an `|E|` ratio of 6.0x** — so complete's `O(n^2)`
+edges cost exactly their edge count and nothing more, and star's hub structure
+costs nothing at all. **No new algorithm is needed for the build.**
+
+### CORRECTION 1 — SF6's "all seven family folders sit on the same 4^n wall" is WITHDRAWN
+
+The dense layer is **almost entirely zeros**: nnz per column = `|E| + 1`,
+*exactly*, at n=10 and n=12, both sectors. path at n=12 is **0.29% dense**;
+complete **1.64%**. So the layer is a sum of `|E|` two-site terms with
+`(|E|+1) 2^n` nonzeros — and unlike PM **it has a cheap matrix-free apply.**
+
+*(PM's recursion is a dense-matrix **builder**; its `A@v` re-expands to
+`(n-1)!!`. That asymmetry is the whole difference.)*
+
+Measured single-row single-layer matrix-free:
+
+| | n=14 | n=16 | n=18 | n=20 |
+|---|---|---|---|---|
+| path | 1.5 ms | 4.9 ms | 24.7 ms | 162 ms |
+| complete | 13.6 ms | 66 ms | 303 ms | 1549 ms |
+
+**At n=20 the state vector is 8 MiB where the dense layer would be 8192 GiB.**
+So anything needing only `A@v` — **the spectral gap via ARPACK above all** — was
+never on a `4^n` wall for these families. **Do not materialise a dense layer to
+get a gap.**
+
+### CORRECTION 2 — the n+1-row reduction DOES transfer, to complete and star
+
+The rider "licensed by `S_n`-invariance, which path, cycle and brickwork do not
+have" is right about path and cycle and **omits the two families that do have
+it.** Verified at n=6, q=2, both sectors:
+
+- the layer commutes with the **full graph automorphism group** —
+  `||P^T A P - A|| <= 3.3e-16` for all four families (`S_n` complete,
+  `S_{n-1}` star, dihedral cycle, reflection path);
+- so `K^T(b,.)` and the Haar row are **exactly constant on the orbits of
+  `Stab(b)`** — max within-orbit spread `9.7e-17` after 5 layers;
+- and complete is **strongly lumpable by Hamming weight**: residual `3.3e-16` at
+  n=6, `9.99e-16` at n=8, both sectors.
+
+| family | distinct rows | states per row | per depth |
+|---|---|---|---|
+| **complete** | `n+1` | `(h+1)(n-h+1) = O(n^2)` | **`O(n^3)`** |
+| **star** | `2n` | `2(h+1)(n-h) = O(n^2)` | **`O(n^3)`** |
+| cycle | ~`2^n/2n` bracelets | `2^n` — `Stab(b)` **trivial** for generic b | — |
+| path | ~`2^n/2` | `2^n` — reflection only | — |
+
+Orbit counts at n=6, max over b, of 64 states: **complete 16, star 24, cycle 64,
+path 64.**
+
+**So complete and star are not `4^n` families at all. Their exact reach is
+polynomial — n in the hundreds, not n=14** — and the grid cell should be built on
+the reduced chain with the dense `2^n` route kept only as the small-n gate.
+Cycle and path get no per-row reduction; their saving is only in the *number* of
+distinct rows.
+
+### The gate to run before any timing
+
+*A fast wrong number is the cheapest thing to produce here.* **Gate the reduced
+chain against the dense `2^n` route on TVD at n=6 and n=8, both sectors, depths
+1..6, before recording a single reduced-route number.**
+
+**And carry class MASSES, not per-state probabilities times a multiplicity.**
+`TVD = (1/2) sum_C |P[C] - Pi[C]|` is exact on class masses; dropping `m(C)` is
+C1 Class 1, which **under-reports and passes every upper-bound assertion**.
+
+### Two things already visible for the memory item
+- `shared.kernels._spread` allocates a fresh `zeros_like` **per edge**, so a
+  full-row-set layer at n=14 peaks near **3x** its 2.15 GB array and **will swap
+  on this machine.**
+- The memory ceiling is **again above measured availability**: 8.0 GiB ceiling
+  against 6.3 GiB available.

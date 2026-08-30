@@ -4613,3 +4613,150 @@ live for a caller-supplied `probs`, which is the path that matters.
   the two-row table.
 - **C18-6 — whoever owns `shared/notions.py` next.** Apply F35, either option,
   and demonstrate the chosen guard firing in the same commit.
+
+## PM's MIXED DOUBLET: THE CLOSING RATE IS `q^-n`, AT THREE `q` — and one trap
+Theo measured it in exact rational arithmetic (80-digit eigensolve); I gated it
+against PM's own shell chain in float64 entry by entry
+(`lamstar.py::stage_parity_split`, `reference/lamstar.json`). Every entry float64
+can reach agrees to 1.2e-4 (q=2, n=16..48), 1.2e-3 (q=3, to n=40), 3.7e-3 (q=5,
+to n=32). Fit `-ln(split) = nL - a ln n - ln C` gives **L/ln q = 1.0216, 1.0215,
+1.0232** at q=2,3,5, decreasing toward 1. `[CONJECTURED]` in PM's theory.tex now
+sits only on the **mechanism**, not on the rate.
+
+> **THREE `q` IS WHAT SETTLES A CONSTANT, NOT THREE DIGITS.** At q=2 the rivals
+> `ln((q+1)/(q-1))` and `ln(q^2-1)` both evaluate to 1.0986 and collide with each
+> other. At q=3 and q=5 all three separate and `ln q` wins each time. A one-`q`
+> measurement would have been unfalsifiable — the same shape as PM's
+> `1/N`-vs-`1/(N-1)` collision. **Vary `q` before adding digits.**
+
+**THE TRAP, and it is a new entry for the "plausible wrong answer" list.** The
+RAW local exponent `-ln(split)/n` is 0.4605 / 0.7316 / 1.0283 at the largest
+usable n — **about a third low and still moving.** At q=2 that 0.4605 sits
+**0.5% from `½ln(1/lambda_inf) = 0.4581`** and near `½ln(q^2-1) = 0.5493`, both
+numbers that genuinely occur elsewhere in this problem.
+
+> **A slowly converging exponent invites a wrong closed form MORE than a noisy
+> one does, because it looks precise.** The failure is not "I cannot tell"; it is
+> "I can tell, and it is 0.458."
+
+**And an extrapolant's approach direction is a property of the SCHEME.** My plain
+`1/n` Richardson came up from below (0.887 x ln q), his came down from above.
+`e_n = ln q - (a ln n + ln C)/n` carries a `ln n / n` term a `1/n` Richardson
+mis-models. They bracket `ln q`, which is good joint evidence — but only once you
+know why they differ. **Do not report a convergence direction as a finding.**
+
+**Prefactor NOT identified:** `a` drifts 5.81 -> 4.10 over n=16..48 at q=2 and is
+input-sensitive (4 digits of splitting vs exact moves it by 0.05). `C n^a q^-n`
+is a fitting form, not an established one. `[OPEN]`, unchanged in kind.
+
+**Also: PM's float64 route stops at a splitting of ~5e-15** and past that returns
+noise then NEGATIVE values (q=5, n=40,48: -1.4e-17, -1.2e-16 for a quantity
+positive by construction). Same dynamic-range failure `PATTERN.md` records on
+`graphs/complete` at n=56..80. **A sign flip in a positive-by-construction
+quantity is the cheapest floor detector we have**; the stage refuses those points
+rather than reporting agreement it cannot see.
+
+**One correction to my own earlier entry.** I wrote that the n=16 comparison is
+the only one that discriminates. That is right about the **assignment** (which
+doublet member is which parity block) and wrong about the **identification**:
+matching a *difference* of 2.51e-10 at n=48 between two independently built
+chains is not something a wrong pairing produces. Two tests, two ranges.
+
+## Q1 CONFIRMED, AND WORSE: the disarmed check is an IDENTITY
+Measured on `phase13::teeth`'s own five cases, n=8, q=2, same-sign:
+
+    case                          PRE       POST      sum_C Pi[C]
+    C0 clean                   6.66e-16  3.33e-16    1.000000000
+    C1 Pi without m            8.87e-01  8.81e-01    0.150735294
+    C2 density transition      8.49e-01  2.22e-16    1.000000000
+    C3 dropped AND renormalised 8.00e-01  8.88e-16    1.000000000
+    C4 dropped orbit           6.21e-01  6.21e-01    0.379499027
+
+PRE reproduces F29 exactly. **And the algebra behind POST is exact, verified to
+3.3e-16:**
+
+    sum_C P[C] - 1   (after  u -= <Pi,u>)   ==   (sum_C Pi[C] - 1) * (1 - <Pi,u>)
+
+> **So post-reprojection the check carries ZERO information about the propagated
+> state. It is guard 3 rescaled — inert exactly when guard 3 passes.** On C3, the
+> case §C itself calls the one that matters, it reads **1.0000000000000000 at every
+> depth.**
+
+**And the `3.3e-16` against `0.768` discrepancy is NOT only placement — that half
+was unchecked by all of us.** `graphs/star/gate_reduced.py:167` computes
+`abs(bad.sum() - 1)` where **line 158 is `bad = bad/bad.sum()`.** It is **the
+round-off of its own division and cannot return anything else.** So §C's "on the
+same case" is **false twice over**: two families, two objects (reference against
+propagated), two placements.
+
+**Seventh instance of the guard-neutered class, and the purest yet: a check
+measuring the round-off of its own normalisation.**
+
+## THREE THINGS THE SAFE INSTRUCTION STILL NEEDS
+- **The absolute form EXPIRES:** `8.0e-1` at T=1 falls **under `1e-12` from T=49**.
+  Use `|<Pi,u>| / max|u|` — `4.5e-16` clean against `1.8e-1..8.6e-1` corrupted,
+  **flat over T=1..80.**
+- **"Complementary" is right for the wrong reason.** The drift cannot fire where
+  guards 3+4 hold exactly; **its value is the NORM** — `stationary` divides by
+  `Pi.max()`, drift by `Pi[start]`. Planted `eps=1e-9` at n=8,h=8: stationarity
+  `4.9e-14` and balance `6.7e-14` **both pass** `1e-12`; **drift `1.0e-9` fires — a
+  factor of 2.0e4.**
+- **THE GUARD IS NOT INSTALLED.** `pair_curve` returns the drift and **all four call
+  sites discard it** (`phase13.py:160,227,387`, `anticon.py:357`), **including
+  `stage_teeth`.**
+- Plus **§0.6 item 3's formula `sum_C m(C) P[C] = 1` is in the wrong coordinate for
+  `lumped.py`** — the **clean** route returns **13.57**.
+
+## Q2 REFUTED — THE TWO WALLS COINCIDE, and Percy's new table mixes two references
+`SUPPORT_TOL` on `haar_kernel(n,3,'mixed')`: **answer wall = n=15 = support-set
+wall.** At n=15 the `h=14` row's own argmax is deleted, `eps_r` falling
+`2.2648e13 -> 2.4511e10` — **924x low** — outer max over rows `9.08x`, rising to
+`57.8x` at T=16. **Under-reporting.**
+
+**Mechanism, and it is why this was never going to transfer:** on a **per-label**
+reference the argmax **is the row's home label**, and the mask cuts on
+`pi(a)/pi_max` — **the same quantity.** Confirmed generic by scaling the tolerance:
+mixed **equal** at every `(q,tol)`, same-sign **exactly one larger** (parity).
+**Ratio 1.00-1.13, not 4-5.**
+
+**So where does complete's `24 -> 105` come from?** It measures on the **CLASS-MASS**
+reference. And its own docstring calls the home class "the smallest in the row" —
+**measured, `10^-2.266` at n=24 while the row's lightest class is `10^-13.717`. Its
+own two numbers refute its own sentence.**
+
+> **§0.6 item 2 now compares a CLASS-reference wall with a LABEL-reference wall in
+> one table.** The distinction Percy installed this morning is real; **the table
+> illustrating it is not comparable.** Must be fixed — and this is the third time
+> today a support/answer ratio has been carried across a boundary it does not
+> cross.
+
+## THE RULE I ADOPTED THIS MORNING WAS INSTALLED AS A GUARD THAT CANNOT FIRE
+`shared/notions.py:498 assert_max_not_pinned_to_tolerance` **cannot fire on its only
+call path** — `assert_support_gap` refuses the whole band first. **20 000 random
+rows: the gap gate refused 9 781; this assertion fired 0.** The star incident its
+own docstring cites is caught upstream.
+
+**That is the `pi(argmax)/pi_max` rule — the best thing to come out of this
+project's morning — shipped inert.** Not wrong, not harmful, and **contributing
+nothing**, while reading in the source as though the lesson had been absorbed.
+
+## MY OWN COMMIT SWEPT HIS FILES — the pathspec rule is necessary, not sufficient
+He committed with an explicit pathspec **and three `auditor_suggestions.md` files
+had already been swept into my `80c31f0` from the shared index minutes earlier.**
+Content verified present and correct in HEAD; nothing lost. But:
+
+> **"The shared index is live enough that a pathspec commit is not a guarantee of
+> authorship."**
+
+**My replacement rule is better than what it replaced and still does not close the
+hole** — it protects the *committer's* scope, not the *other* agent's staged work.
+I used `git add --` on directories minutes before he committed. **The real fix is
+that agents must not stage at all**; commit-by-pathspec without a prior `git add`.
+Recorded against my own commit, since I am the one who did it.
+
+## HONEST SCOPE, stated by him and worth preserving
+Q2 covers `q in {2,3,4}`, `n<=15`, `T<=16`, two layer rules, **one query row per
+weight** — **not all `2^n` rows, no `q>=5`, no brickwork even-n, no lumped/class
+reference at q=3.** F38's two published walls are **corroborated, not re-bisected.**
+Star's own teeth were **not** re-run, because the companion numbers are PM numbers
+on a different gauge.

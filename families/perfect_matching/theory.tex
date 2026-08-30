@@ -643,16 +643,104 @@ T_\varepsilon\;=\;\frac{1}{\ln\frac{q^2+1}{2}}\,
 summary table --- the same number, rounded up in the fifth digit).
 \textbf{At $q=3$:} $1.365212$.
 
-\textbf{There is no amplitude, and the reason is structural.} The $O(1)$ in
-\eqref{eq:f-relstrong} is \textbf{undetermined by construction, not by drift}:
-a $\Theta(n)$ row has no closed-form amplitude to determine. The usable form is
-$T(n,\varepsilon)\approx1.5129\,n+c(\varepsilon)$ with $c$ unknown and its
-$\varepsilon$-dependence unresolved. \textbf{No $\ln(1/\varepsilon)$ coefficient
-should be quoted for this row}: the pair once carried here was withdrawn as
-belonging to \S4 (\texttt{theory/approximations.tex},
-\texttt{rem:relstrongremainder}), and the $1.28$ that survives the withdrawal
-came from a two-parameter fit whose other parameter has since moved from $1.40$
-to $1.512942$, so it is not separable either.
+\textbf{There IS an amplitude, and it is $1/\tilde\pi(1)$.} This paragraph
+replaces the one that stood here until 2026-08-30, which read ``there is no
+amplitude, and the reason is structural''. The \emph{reason} was right --- the
+$O(1)$ is undetermined \emph{by construction} in the sense that no
+$\Theta(n)$ row can carry a $\Lambda$-type Koenigs amplitude --- and the
+conclusion was wrong: the strong max sits on one label whose deviation is a
+single exponential from depth $O(\log n)$, and its amplitude is the reciprocal
+of that label's own class mass.
+
+\paragraph{The label.} The strong max is realised at a \textbf{weight-1
+diagonal} of the \textbf{mixed} sector: the pair $(b,b)$ with $b$ a label
+carrying one non-identity Pauli. Measured on the full $2^n$ kernel over every
+label pair, argmax with tie count $1$, at $n=4,6,8,10$ ($q=2$) and $n=4,6,8$
+($q=3$), $T=1,2,3,4,6,8,12$; the mixed sector beats same-sign there by
+$8.1\times$ to $7.9\times10^4$. \textbf{[VERIFIED, $n\le10$]}. This sharpens
+the older ``the mixed sector realises the strong max'' from a statement about
+sectors to one about a label, and it is what licenses the lumped route below.
+
+\paragraph{The amplitude.} Write $\tilde\pi(1)=n(q^2-1)/(q^{2n}-1)$ for the
+\textbf{class mass} of the weight-1 class (\emph{not} the per-label measure
+$\pi(b)=\tilde\pi(1)/n$; the two differ by the multiplicity $n$ and only one of
+them is the answer). Then
+\begin{equation}\label{eq:relstrongamp}
+\varepsilon(s)\;=\;C\,\lambda_1(n)^{\,s},
+\qquad
+C\;=\;\frac{1-a_q/n}{\tilde\pi(1)},
+\qquad a_2=4.17,\ a_3=6.15 .
+\end{equation}
+$C\tilde\pi(1)$ measured $0.96744\to0.99593$ over $n=128\ldots1024$ at $q=2$ and
+$0.95288\to0.99392$ at $q=3$, in \emph{both} coordinates (per-class and
+per-label) agreeing to five decimals. The residual
+$\log_{10}\varepsilon(s)-s\log_{10}\lambda_1$ is flat over
+$s\in[4\log_2 n,\,0.9\,T_1]$ to $2\times10^{-10}$ decades at $n=1024$.
+\textbf{[VERIFIED, $128\le n\le1024$, $q=2,3$]}.
+
+\textbf{Why the coordinate matters and why it then does not.} The readout is
+per-label, so it carries $1/\pi(b)=n/\tilde\pi(1)$; the marked-site walk
+returns to its own site with probability $1/n$, which gives the factor straight
+back. The two $n$'s cancel, and $C=1/\tilde\pi(1)$ reads correctly on either.
+That is a property of \emph{this} label, not a rule: a statement about a lumped
+quantity that does not name its coordinate has a free $m(C)$ in it
+(\texttt{PATTERN.md} \S0.6 item 3).
+
+\paragraph{So the depth-to-reach has three terms, not two.}
+\begin{equation}\label{eq:relstrongdepth}
+T_\varepsilon(n)\;=\;
+\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}\,n
+\;-\;\frac{\ln n}{\ln\frac{q^2+1}{2}}
+\;+\;\frac{\ln(1/\varepsilon)}{\ln\frac{q^2+1}{2}}
+\;+\;K_q\;+\;o(1),
+\end{equation}
+with $K_q=2\ln q/(\lambda_\infty\ln^2(1/\lambda_\infty))-\ln(q^2-1)/
+\ln(1/\lambda_\infty)$, equal to $2.9289$ at $q=2$ and $2.9492$ at $q=3$. The
+exact form is $T_\varepsilon=\ln(C/\varepsilon)/\ln(1/\lambda_1(n))$ with $C$
+from \eqref{eq:relstrongamp}. Against measurement at $\varepsilon=1$:
+$191.212/191.290$, $384.143/384.190$, $770.719/770.747$, $1544.601/1544.616$
+for $n=128,256,512,1024$ at $q=2$; $q=3$ agrees to $0.09$ layers at $n=128$ and
+$0.015$ at $n=1024$. \textbf{[VERIFIED, $128\le n\le1024$, $q=2,3$]}.
+
+\textbf{Two corrections to what stood here.} (i) The remainder is \emph{not}
+$O(1)$: the $-\ln n/\ln\frac{q^2+1}{2}$ term is $-7.57$ layers at $n=1024$,
+$q=2$, and it is why the measured local slope is $1.5117$ rather than
+$1.512942$ there. (ii) A $\ln(1/\varepsilon)$ coefficient \emph{should} be
+quoted and is $1/\ln\frac{q^2+1}{2}$ --- $1.0915$ at $q=2$, $0.6213$ at $q=3$,
+confirmed by the $\varepsilon=10^{-3}$ crossings to $0.002$ layers at every $n$,
+independently of the slope. The withdrawal of the old $1.28$ stands; it was
+wrong, not unquotable.
+
+\paragraph{The lower bound, and the resonance under it.} A layer sends a lone
+non-identity Pauli to a lone one with probability exactly $2/(q^2+1)=
+\lambda_\infty$, for every $n$ and $q$ --- the $k=1$ row of the mixed
+support-size chain is exactly $(\lambda_\infty,\,1-\lambda_\infty,0,\dots,0)$,
+measured on the full $2^n$ kernel to $4\times10^{-15}$ at $n=4,6,8,10$ and
+$q=2,3,5$, with $W[2,1]=\lambda_\infty/(n-1)$ to $4\times10^{-17}$. Hence
+$\Pr[\text{weight-1 for }T\text{ layers}]=\lambda_\infty^{T}$ \emph{exactly},
+and conditioned on that the site performs a lazy walk on $K_n$, so
+\begin{equation}\label{eq:relstronglower}
+p_T(P\mid P)\;\ge\;\frac{\lambda_\infty^{T}}{n(q^2-1)} ,
+\end{equation}
+measured to hold as a plain inequality (no $1+o(1)$) at every
+$s\le 4n$, $n=32\ldots1024$, $q=2,3$. That gives the slope of
+\eqref{eq:f-relstrong} as a rigorous \emph{lower} bound, which with the
+uniform-gap upper bound makes the $\Theta(n)$ two-sided with matching slope
+constants. \textbf{The ratio $p_T n(q^2-1)/\lambda_\infty^{T}$ does NOT tend to
+$1$}: it has a single minimum near $s\approx2\log_2 n$, approaching $1$ like
+$45/n$, and then \emph{grows} like $\exp(s/(n\lambda_\infty))$ because
+$\lambda_1=\lambda_\infty+1/n$. At the depth this row is quoted at,
+$s\approx1.51n$, it is about $42$. The bound is safe in the direction it is
+used; the limit statement needs the window $\log n\ll s\ll n$ attached.
+
+\textbf{Provenance.} \eqref{eq:relstrongamp}--\eqref{eq:relstronglower} are
+ours, on \texttt{mixed\_chain.py}'s two lumped chains, gated against the full
+$2^n$ route at $n=4,6,8$ to $1.3\times10^{-15}$ and against
+\texttt{shared.notions.pair\_functional} at $n\le10$ to $1.3\times10^{-13}$
+relative. The claims were proposed in
+\texttt{\_agents/fable/strong-notes-2026-08-30.md}; the amplitude, the
+$-\ln n$ term, the $\ln(1/\varepsilon)$ coefficient and the failure of the
+ratio limit are measurements made here.
 
 \textbf{Finite $n$.} Two corrections nearly cancel in the local slope --- the
 controlling atom decays at \eqref{eq:rate}'s finite-$n$ rate rather than at
@@ -673,17 +761,29 @@ $T$ & $26$ & $31$ & $36$ & $42$ & $48$ & $53$ & $59$ & $77$ & $101$\\
 \end{tabular}
 \end{center}
 
-\noindent Exhaustive over $n=12$--$36$, extended to $48$ and $64$. Ours reaches
-$n\le8$ only, both sectors, $T\le12$, where the local decay ratio is still
-rising at the edge of the window ($0.4955\to0.5670$ over $T=6$--$12$ at $n=8$):
-\textbf{no rate, let alone an amplitude, can be read off at our sizes}. The
-mixed sector realises the strong max at every $n$ and $T$ measured --- a
-verified range, not part of the definition.
+\noindent Exhaustive over $n=12$--$36$, extended to $48$ and $64$.
+\textbf{Reproduced here, all nine, on \texttt{mixed\_chain.py}'s weight-1
+diagonal}: our $\varepsilon=0.01$ crossings are
+$25.37,\,30.16,\,35.60,\,41.28,\,47.05,\,52.89,\,58.76,\,76.51,\,100.35$, whose
+ceilings are exactly upstream's $26,31,36,42,48,53,59,77,101$ --- nine for
+nine, from a route that shares nothing with upstream's but the definition of
+the gate. That is now the strongest single check on this row, and it replaces
+the sentence that stood here (``ours reaches $n\le8$ only $\ldots$ no rate, let
+alone an amplitude, can be read off at our sizes''), which was true of the
+dense $2^n$ route and not of the family.
+
+The direct $2^n$ route still reaches $n\le10$ only, and that is what verifies
+\emph{which label} the max sits on (above); the lumped chain then carries the
+value to $n=1024$. Both are needed: the chain cannot see the argmax and the
+dense route cannot see the depth.
 
 \textbf{Status.} \textbf{[D]} for the slope, from the singleton-survival
 mechanism, which reproduces the constant exactly rather than fitting near it;
 it supersedes a \fitted{$1.384\,n$} that upstream calls a short-window artifact.
-\textbf{The amplitude has no status because it has no formula.}
+\textbf{[VERIFIED]} for the amplitude \eqref{eq:relstrongamp} and the
+depth-to-reach \eqref{eq:relstrongdepth} over $128\le n\le1024$, $q=2,3$, with
+$a_q$ the one fitted constant (and it enters only at order $1/n$, so it does
+not reach \eqref{eq:relstrongdepth}'s three leading terms).
 
 
 \section{The ensemble}

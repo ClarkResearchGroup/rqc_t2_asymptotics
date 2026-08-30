@@ -15,7 +15,7 @@ amplitude**.
 |---|---|
 | notions with a **complete** asymptotic formula | **8 of 9** |
 | **distinct** formulas behind those eight | **5** |
-| notions with a **partial** result (slope, no amplitude) | 1 (`relative_strong`) |
+| notions with a **partial** result (slope, no amplitude) | **0** — `relative_strong`'s amplitude was filled 2026-08-30 (**F-V**) |
 | notions with **nothing** | **0** |
 
 **One qualitative fact worth reading before the table.** Eight of the nine
@@ -41,7 +41,7 @@ here, unlike `brickwork/*`). `q = 2` unless stated.
 | 2 | `spectral_gap_weak` | same | **Yes** — λ\* (**F-I**) | [C] form, [V] here | none (2-term) | `n=64,200` ours; `N=128..2048` upstream | both |
 | 2′ | `spectral_gap_strong` | both | **Yes** — *identical to #2, by theorem* | [D] `prop:sectorsim` | none | all `n`, all `q`, exact | ours |
 | 3 | `relative_weak` | same | **Yes** — ε_r (**F-II**) | [D] upstream; rate + amplitude [V] here | none | `48≤N≤4096` upstream; `n=64,200` ours | mostly upstream |
-| 4 | `relative_strong` | mixed wins | **Partial** — depth slope, no amplitude (**F-V**) | [D] slope + mechanism | none in the slope | `n=12..64` **upstream only** | upstream |
+| 4 | `relative_strong` | mixed wins | **Yes** — slope, `ln n` term and amplitude (**F-V**) | [D] slope + mechanism; [V] amplitude | 1 (`a_q`, at order `1/n` only) | `n=128..1024`, `q=2,3`; argmax `n<=10`; upstream's `n=12..64` reproduced | ours + upstream |
 | 5 | `additive_weak` | same | **Yes** — erf (**F-III**) | **[D, V]** | **none** | `n=8..200` ours; `16..8192` upstream | **ours + upstream** |
 | 6 | `additive_strong` | mixed | **Yes** — erf (**F-IV**) | **[F]** | **κ(q), one** | `n=16..8192` **upstream only** | upstream |
 | 7 | `measurable_weak` | same | **Yes** — *identical to #5, k=2* | [D] `prop:meas` | none | diff exactly `0.0`, `n≤8`, `T≤12` | ours |
@@ -55,13 +55,17 @@ name, and the re-labelling is a theorem in each case, so they are genuinely
 covered. The last two rows are the interesting ones, and they are short for
 *different* reasons:
 
-> **#4 has a slope and no amplitude, reached by a route the shared theory does
-> not supply.** There is no dominant-pair theorem for any family, proved or
-> conjectured — so the *label step* has no approximation and the reach is a
-> memory wall at `n ≈ 12`. Upstream got an asymptotic result anyway, by
-> exhaustive exact computation to `n=64` plus an identified mechanism. **The
-> shared theory's "no theorem" and upstream's derived slope are both true**; see
-> F-V.
+> **#4's label step is now supplied by a MEASUREMENT, not by a theorem, and
+> that distinction is the whole of what is still open.** There is no
+> dominant-pair theorem for any family, proved or conjectured. What we have
+> instead (2026-08-30) is the argmax *measured exhaustively* over all `2^n x 2^n`
+> pairs at `n ≤ 10` — it is the weight-1 mixed diagonal, with tie count 1 — plus
+> a lumped chain that evaluates exactly that pair to `n = 1024`. So the reach is
+> no longer a `n ≈ 12` memory wall; **the wall moved to the label claim**, which
+> is verified to `n ≤ 10` and assumed above it. **The shared theory's "no
+> theorem" and F-V's amplitude are both true, and the gap between them is the
+> `n ≤ 10` verified range on the argmax — say so whenever the amplitude is
+> quoted at `n = 1024`.**
 >
 > **#1 has a scheme and nobody has run it.** Its label step is *deleted* (the
 > label is fixed at `0⃗`), so it is strictly simpler than #3 — it needs only an
@@ -712,7 +716,11 @@ loss that may grow with `n` matters here.
 
 ---
 
-## F-V · Strong relative error — #4 · **partial: a slope, no amplitude**
+## F-V · Strong relative error — #4 · **slope, amplitude, and a `ln n` term**
+
+*Rewritten 2026-08-30. Everything below the `Verified range` table used to say
+"no amplitude"; the amplitude is now measured and is `1/pi~(1)`. The
+superseded text is in `working_notes.md`, 2026-08-30 §5.*
 
 **This notion is in a different complexity class from the other eight.** Its
 depth grows **linearly in `n`**, not logarithmically:
@@ -748,33 +756,72 @@ a power of `n` (worth `−`) — so **the local slope is ≈1.50 already by `n �
 against the `1.5130` asymptote. That near-cancellation is why the slope converges
 so much faster here than F-II's does.
 
-**What is missing, and why this is "partial" rather than "yes":**
+**THE AMPLITUDE, and the label it belongs to.**
 
-1. **No amplitude.** There is no closed form for the constant term; only the
-   slope in `n` is determined.
-2. **No `ln(1/eps)` coefficient either — and the pair this item used to quote
-   is WITHDRAWN.** This item previously read "fitted at `1.52` for `n ≤ 36` and
-   `1.35` at `n ~ 1000`". **Both numbers belong to the additive/measurable
-   mixed row (F-IV), not to this one** — upstream's
-   `eight_notions_plan.md:681` fits `T^add ≈ 2.32 ln n + 1.52 ln(1/eps) + 1.9`
-   and quotes an independent `2.630 ln n + 1.352 ln(1/eps)` from `n ~ 1000`,
-   both explicitly *additive*. Traced and retracted in
-   `theory/approximations.tex` `rem:relstrongremainder` (T18); inherited here
-   verbatim, and now removed. **The decisive check is a range check and needs
-   no arithmetic: there is no `n ~ 1000` strong-relative measurement anywhere**
-   — this notion is memory-bound at `n = 64` — so a number quoted at a size the
-   notion was never evaluated at falsifies itself. What survives the withdrawal
-   is `1.28`, from a two-parameter fit over `n = 12..32` whose *other*
-   parameter has since moved from `1.40` to the derived `1.512942` (worth ~2.4
-   layers across that window against the fit's own 1.07-layer residual), so
-   `1.28` is not separable and **cannot be quoted either**.
+The strong max sits on a **weight-1 diagonal of the mixed sector** — the pair
+`(b,b)` with `b` carrying one non-identity Pauli. Measured as the argmax over
+all `2^n x 2^n` label pairs, tie count 1, at `n = 4,6,8,10` (`q=2`) and
+`n = 4,6,8` (`q=3`), `T <= 12`. With `pi~(1) = n(q^2-1)/(q^{2n}-1)` the
+**class mass** of that class:
 
-So the usable form is `T(n, eps) ≈ 1.5129·n + c(eps)`, with `c` **not
-determined**. (`ln(q^2)/ln((q^2+1)/2)` evaluates to `1.512942`; `1.5130` as
-written elsewhere in this file is that number rounded up in the fifth digit, not
-a second constant.) And the reason is structural, not drift: this row is `Θ(n)` and
-not `Θ(ln n)`, so it **has no closed-form amplitude to determine**. "Not
-characterised" is the whole of what is known.
+```
+eps(s)   = C · lam_1(n)^s ,      C · pi~(1) = 1 - a_q/n ,   a_2 = 4.17, a_3 = 6.15
+T_eps(n) = ln(C/eps) / ln(1/lam_1(n))                                    [exact]
+         = 1.512942 n - 1.091357 ln n + 1.091357 ln(1/eps) + 2.9289 + o(1)  [q=2]
+         = 1.365212 n - 0.621335 ln n + 0.621335 ln(1/eps) + 2.9492 + o(1)  [q=3]
+```
+
+The general form of the last two: slope `ln(q^2)/ln((q^2+1)/2)`, `ln n` and
+`ln(1/eps)` coefficients both `1/ln((q^2+1)/2)`, and
+`K_q = 2 ln q/(lam_inf ln^2(1/lam_inf)) - ln(q^2-1)/ln(1/lam_inf)`.
+
+**Status** `[VERIFIED here]` for the amplitude and the depth form,
+`128 <= n <= 1024`, `q = 2, 3`. **Free parameters:** one, `a_q`, and it enters
+at order `1/n` only — it does not reach any of the three leading terms above.
+
+**Accuracy**, `eps = 1`, measured against the three-term asymptotic:
+
+| n | 128 | 256 | 512 | 1024 |
+|---|---|---|---|---|
+| measured `T*`, `q=2` | 191.212 | 384.143 | 770.719 | 1544.601 |
+| asymptotic | 191.290 | 384.190 | 770.747 | 1544.616 |
+
+**Three corrections to what this item used to say.**
+
+1. **"No amplitude" is withdrawn.** The reason given for it — a `Θ(n)` row has
+   no closed-form amplitude to determine — was about a *Koenigs/`Λ`-type*
+   amplitude and remains correct; it does not imply there is no constant. The
+   constant is `1/pi~(1)`, i.e. the reciprocal of the extremal label's own
+   class mass, and it is not fitted.
+2. **The remainder is not `O(1)`.** There is a `-ln n/ln((q^2+1)/2)` term,
+   `-7.57` layers at `n = 1024, q = 2`. It is why the measured local slope is
+   `1.5117` at `n = 1024` and not `1.512942`, and why the old "two corrections
+   roughly cancel" reading of the fast convergence is incomplete: one of the
+   two is this `ln n`, which never goes away.
+3. **A `ln(1/eps)` coefficient should be quoted after all**, and it is
+   `1/ln((q^2+1)/2)` = `1.0915` at `q=2`, `0.6213` at `q=3` — confirmed by the
+   `eps = 1e-3` crossings to `0.002` layers at every `n`, independently of the
+   slope. **The withdrawal of `1.52`/`1.35`/`1.28` stands unchanged**: those
+   were the additive row's constants and a non-separable two-parameter fit
+   respectively. `1.28` was wrong, not unquotable.
+
+**THE LOWER BOUND, and the resonance under it.** One layer sends a lone
+non-identity Pauli to a lone one with probability exactly `2/(q^2+1) =
+lam_inf`, every `n` and `q`: the `k=1` row of the mixed support-size chain is
+exactly `(lam_inf, 1-lam_inf, 0, ..., 0)`, and `W[2,1] = lam_inf/(n-1)`.
+Measured on the full `2^n` kernel to `4e-15` at `n = 4,6,8,10`, `q = 2,3,5`.
+Hence `Pr[weight-1 for T layers] = lam_inf^T` **exactly**, and
+
+```
+p_T(P|P) · n(q^2-1) / lam_inf^T  >=  1      at every s <= 4n, n = 32..1024, q = 2,3
+```
+
+as a plain inequality, no `1+o(1)` — so `1.512942 n` is a **rigorous lower**
+bound on the slope, and with a uniform mixed gap the `Θ(n)` is two-sided with
+matching constants. **That ratio does NOT tend to 1**: it dips to `1 + 45/n`
+near `s ≈ 2 log2 n` and then grows like `exp(s/(n lam_inf))`, reaching `≈ 42`
+at the depth this row is quoted at. Use the inequality; do not quote the limit
+without the window `log n << s << n`.
 
 ### Why this coexists with "no dominant-pair theorem"
 
@@ -820,17 +867,30 @@ the mixed sector" is about a constructed non-PCG witness where A1″ fails, not
 about PM. And where the collapse is unlicensed, a diagonal route
 **under-reports** — the dangerous direction.)*
 
-### What is ours on this notion: `n ≤ 8` only
+### What is ours on this notion: `n ≤ 10` dense, `n ≤ 1024` lumped
 
-- Exact, both sectors, `n ≤ 8`, `T ≤ 12`, `q = 2`, dense `2^n` route.
-- The **mixed** sector wins at every `n` and depth tested.
+- **Dense `2^n`, exact, both sectors, `n ≤ 10`, `T ≤ 12`, `q = 2,3`.** This is
+  what establishes *which label* the max sits on — the weight-1 mixed diagonal,
+  tie count 1 — and the chain cannot see that.
+- **`mixed_chain.py`'s marked-site chain, `n ≤ 1024`.** This is what carries the
+  *value*. Gated against the dense route at `n = 4,6,8` (`1.3e-15` on the
+  kernel, `1.3e-13` relative on the readout at `n ≤ 10`).
+- **It reproduces upstream's nine exhaustive crossings.** `eps = 0.01`,
+  `q = 2`: ours `25.37, 30.16, 35.60, 41.28, 47.05, 52.89, 58.76, 76.51,
+  100.35` at `n = 12,16,20,24,28,32,36,48,64`, whose ceilings are exactly
+  upstream's `26,31,36,42,48,53,59,77,101` — **nine for nine**, from a route
+  sharing nothing with upstream's but the definition of the gate. That is the
+  strongest single check on this row.
+- The **mixed** sector wins at every `n`, `T` and `q` tested, by `8.1x` to
+  `7.9e4`.
 - **It is the slowest notion by a long way**: `1.303246` at `n=8, T=12`, against
   `5.05e-3` for `relative_weak` at the same point — a factor of **258**.
-- **Its decay rate has not settled at the depths we reach.** The local ratio at
-  `n=8` is still *rising* at the edge of the window — `0.4955, 0.5220, 0.5399,
-  0.5516, 0.5591, 0.5639, 0.5670` at `T = 6..12` — while `relative_weak` has
-  plateaued on `lam_1 = 0.5736099` by `T=12`. **We cannot read an exponential
-  rate off this notion at our sizes, let alone an amplitude.**
+- **The old sentence "we cannot read an exponential rate off this notion at our
+  sizes, let alone an amplitude" was about the dense route and is retired.** It
+  was true: the `n=8` local ratio `0.4955 -> 0.5670` over `T = 6..12` is still
+  rising. The lumped chain has no such limit — the residual
+  `log10 eps - s log10 lam_1` is flat to `2e-10` decades over
+  `s in [4 log2 n, 0.9 T*]` at `n = 1024`.
 
 A consistency check between the two scales, worth recording because it confirms
 the linear/logarithmic split is real rather than a units artifact: our

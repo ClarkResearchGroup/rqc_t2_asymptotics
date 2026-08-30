@@ -45,6 +45,7 @@ rather than a copy.
 | `spectral.py` | the subdominant modulus via the reversible gauge + ARPACK — **family-independent, marked for promotion** to `shared/notions.py`, alongside (not replacing) `subdominant_modulus` |
 | `rows.py` | the nine notions from the `n+1` `S_n`-representative rows. The `rows=` argument on `row_functionals` is **marked for promotion**; the `S_n` licence is family-specific. |
 | `lumped.py` | the two lumped chains: the `O(n^2)` pair chain (`n <= 80`) and the `O(n)` shell chain (`n <= 200`). Family-specific by construction. |
+| `mixed_chain.py` | the **mixed** sector's two lumped chains: the `O(n)` Pauli-support-size chain and the `O(n)` marked-site `(k, s)` chain, which is the coordinate a PER-LABEL diagonal is visible in. Gated against the full `2^n` route at `n = 4,6,8`. This is where `relative_strong` is computed. |
 | `anticon.py` | notion #1 end to end: Phase 1 to `n = 1024`, the ablation ladder, the fitted formula, and the regime measurement that settles `PATTERN.md` §B's two currencies |
 | `ladder.py` | the ablation ladder, same-sign: one rung per approximation |
 | `phase0.py` / `phase1.py` / `phase13.py` / `all_notions.py` | the staged harnesses; every number in `reference/*.json` names the stage that made it |
@@ -62,7 +63,8 @@ number is how this family's wall moved twice without anyone noticing.
 | gap | `spectral.subdominant_modulus_reversible` | **`n = 14`** | memory | yes (ARPACK matvecs) |
 | readout | all nine notions, both sectors, 12 depths | **`n = 14`**, 33.2 s / 2.49 GB | memory | yes |
 | — | pair chain (exact `eps_r`, every row) | **`n = 80`** | the DP's `C(n+3,3)` count vectors — **memory**, not time | yes |
-| — | shell chain (extremal row only) | **`n = 1024`** | **representation**: `C(n, n/2)` overflows `float64` in `shell_reference`; `n = 1280` raises | yes |
+| — | shell chain (extremal row only) | **`n = 1024`** | **representation**: `C(n, n/2)` overflows `float64` in `shell_reference`; `n = 1280` raises |
+| — | mixed weight / marked-site chains | **`n = 1024`** | build is `0.5 s` at `n = 1024`; the readout's window is `s <= 0.9 T*`, past which the ratio gauge floors — `diagonal_curve` returns the index where it did | yes |
 
 **`n = 16` is out, and it is a memory wall.** `8 * 4^16` = 32.0 GiB against 24
 GiB physical, and because the step is `16x` **no memory fraction moves it**:

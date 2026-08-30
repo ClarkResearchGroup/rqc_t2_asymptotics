@@ -1985,3 +1985,285 @@ Net on this exchange with Theo: he found two errors of mine (the bracket framing
 4-digit table; quoting three q off three different windows). All four surfaced
 because neither side conceded a point without checking it, and each of the four
 became a rule in a living document rather than a correction in a log.
+
+## 2026-08-30 — Fable's strong-sector notes, checked against our tree
+
+`_agents/fable/strong-notes-2026-08-30.md` arrived from another session with
+none of its numerics run here. New code: `mixed_chain.py`, the mixed sector's
+two lumped chains — nothing in this tree had one, which is why the mixed claims
+had nothing to be checked against. Everything below is measured on our
+`shared.kernels` mixed edge kernel and gated against the full `2^n` route.
+
+### 0. The object first — which per-edge rule is which
+
+Fable's header says its numerics come from "the `(3/5, 1/5, 1/5)` per-edge rule".
+**That is `shared.kernels.edge_kernel(2, 'mixed')`, verbatim** — rows `00/01/10`
+are `(w0, w1, w1, 0)` with `w0 = (q^2-1)/(q^2+1) = 3/5` and `w1 = 1/(q^2+1) =
+1/5`; the shared docstring already calls it "the `(3/5, 1/5, 1/5)` support rule".
+It is **not** `gate_weights(2) = (0.9, 0.1)`, which is the SAME-SIGN `(p, r)`.
+
+**A correction to a message received while this was running.** The claim reached
+me that the two are "consistent, with its `r` identically our `(1-2c)/2`". They
+are not the same number: `(1-2c)/2 = 0.1` at `q = 2` and the mixed rule's `1/5`
+is `0.2`. What is true is that Fable's document uses BOTH objects, in different
+sections: its §3 first row (`phi(x) = 2cx(1-x) + r`) is the same-sign mean map
+and its `r` *is* our `(1-2c)/2`; its header rule and all of §§1–2 are the mixed
+edge kernel. Two rules, two sections, one document. `1/5 = 0.1` is exactly the
+import this caution existed to stop.
+
+`c = q/(q^2+1) = 0.4` and `w1 = c/q = 0.2` are also different objects that
+happen to differ by a factor of `q`; do not let `0.4` in two places do any work.
+
+### 1. THE RESONANCE — verified exactly, on the full kernel
+
+`W[1,1]` extracted from the **full `2^n` mixed label kernel** (production
+`dense.layer_matrix` over the `(n-1)!!` matching mixture), lumped by Pauli
+support size `k(a) = #{i : a_i = 0}`:
+
+| | `q=2` | `q=3` | `q=5` |
+|---|---|---|---|
+| `W[1,1] - 2/(q^2+1)`, `n = 4..10` | `<= 4.0e-15` | `<= 2.0e-15` | `<= 1.1e-16` |
+| `W[1,2] - (1 - 2/(q^2+1))` | `<= 7.8e-16` | `<= 7.8e-16` | `<= 3.3e-16` |
+| `W[1,k]` for `k >= 3`, and `W[1,0]` | **exactly `0.0`** | exactly `0.0` | exactly `0.0` |
+| `W[2,1] - 2/((q^2+1)(n-1))` | `<= 4.2e-17` | `<= 2.1e-17` | `<= 1.2e-17` |
+
+Range `n = 4, 6, 8, 10` at `q = 2, 3, 5` (the dense route's cost is
+`q`-independent, so the third column is free). `P(1->1) = 0.4` and
+`P(2->1) = 0.4/(n-1)` at `q = 2` are both reproduced.
+
+**The `k = 1` row is exactly two-term**, which is the real content: it is what
+makes Fable's eigen-identity an identity rather than a measurement (§4 below).
+
+**Strong lumpability by support size, measured not assumed.** The largest
+disagreement between two labels of the same `k` about where the layer sends
+them: `5.6e-17` (`n=4`) to `5.1e-15` (`n=10`), all `q`. So the support-size
+chain is an exact factor **from any start**, not only from symmetric ones.
+
+**Could this check have come out otherwise?** `lam_inf` in our tree is
+`F'(1)` for the mean map `F(v) = (v^2+q^2)/(q^2+1)` (`ladder.py`), and I
+evaluated it by central difference on `ladder.F` rather than retyping the
+formula: `0.40000000007` against the kernel's `2 w1 = 0.4` (`6.7e-11`, the
+difference quotient's own error). The two are different constructions, and the
+fixed point they belong to is not even the same one — `F'(1)` is the multiplier
+at the **attracting** fixed point `v = 1` (the bulk, `k = n(1-1/q^2)`), while
+`k = 1` sits at `v = q^2(1-1/n)`, next to the **repelling** fixed point, where
+the local multiplier is `Lam_+ = 2q^2/(q^2+1)`. So the resonance really is a
+coincidence across the two ends of the map, not a restatement.
+
+*(Warned, and avoided: `lam_inf * Lam_+ = 4c^2` is Vieta and cannot discriminate
+between members of that quadratic family, so it is not evidence for anything.)*
+
+**And our mean map turns out to be the mixed one.** `theory.tex`
+\eqref{eq:meanmapN}'s `F_N` reproduces `q^2(1 - E[k'|k]/n)` from the mixed
+weight chain to `8e-16` (`n=8`) and `3.7e-15` (`n=64`), `q = 2, 3`, over every
+`k >= 1`; `F` alone (no finite-`N` term) is off by `1.1e-1` at `n = 8`. So the
+"Pauli support size `h`" in that section is literally the mixed sector's `k`,
+and the family's one input to the shared Koenigs machinery is a mixed-sector
+object. Recorded because it was not obvious from the section, which sits among
+same-sign material.
+
+### 2. THE WEIGHT-1 CHI-SQUARED DIAGONAL *IS* `relative_strong` — verified
+
+Two separate statements, both checked.
+
+**(a) The max is attained there.** `shared.notions.pair_functional` over ALL
+`2^n x 2^n` mixed pairs (`valid_rows`, i.e. the all-ones row excluded):
+the argmax is a **weight-1 diagonal** `(b, b)` with `k(b) = 1`, at every
+`n = 4, 6, 8, 10` (`q=2`), `n = 4, 6, 8` (`q=3`), `T = 1, 2, 3, 4, 6, 8, 12`,
+with tie count `1` (no off-diagonal ties). And the mixed sector beats same-sign
+by `8.1x` (`n=4,q=2`) to `7.9e4` (`n=8,q=3`), so `strong = mixed` throughout.
+**That is our own `theory.tex` §5's "the mixed sector realises the strong max"
+sharpened from a sector statement to a label statement.**
+
+**(b) Its value.** `marked_layer_matrix` reproduces the full kernel's
+`relative_strong` to `<= 1.3e-13` relative at every `(q, n, T)` above.
+
+**(c) The amplitude, and its coordinate.** With
+`pi~(1) = n(q^2-1)/(q^{2n}-1)` the CLASS mass and `pi(b) = pi~(1)/n` the
+per-label measure, `eps(s) = C lam_1^s` with
+
+```
+C * pi~(1) = 1 - a_q/n ,     a_2 = 4.17 ,  a_3 = 6.15
+```
+
+measured in BOTH coordinates and agreeing to 5 decimals:
+
+| `q=2` | `n=128` | `256` | `384` | `512` | `768` | `1024` |
+|---|---|---|---|---|---|---|
+| `C_class * pi~(1)` | `0.96744` | `0.98373` | `0.98915` | `0.99186` | `0.99458` | `0.99593` |
+| `C_label * pi(b) * n` | `0.96743` | `0.98372` | `0.98915` | `0.99186` | `0.99458` | `0.99593` |
+| flatness of `log10 eps - s log10 lam_1`, class, `s in [4, 0.9T*]` | `4.5e-4` | `2.0e-4` | `1.3e-4` | `9.6e-5` | `6.3e-5` | `4.7e-5` |
+| same, label, `s in [4 log2 n, 0.9T*]` | `1.4e-7` | `1.5e-8` | `5.5e-9` | `1.8e-9` | `6.6e-10` | `2.1e-10` |
+
+`q=3` runs `0.95288 -> 0.99392` with flatness `5.0e-5 -> 4.5e-6` (class) and
+`2.3e-7 -> 2.4e-10` (label).
+
+**So the amplitude is `1/pi~(1)` — with `pi~` the CLASS mass — in both
+coordinates**, and that is not a triviality: the per-LABEL readout picks up a
+factor `n` from `pi(b) = pi~(1)/n` and gives it straight back as the `1/n`
+return probability of the marked-site walk (§3). The two `n`'s cancelling is
+the whole reason a mass-coordinate constant reads correctly on a density-
+coordinate readout here, and it is a coincidence of this label, not a rule.
+
+**Fable's "flat to four decimals in log10 from `T=2` to `T=120` at `n=128..1024`"
+is confirmed and is an understatement** — the label curve is flat to `2e-10`
+decades. The `T=2` start is right for the class curve; the LABEL curve needs
+`s >~ 4 log2 n` (the marked-site walk has to uniformise first), and quoting
+`T=2` for it would be wrong by `1.2` decades at `n=256`.
+
+**And "`ln C / n -> ln(q^2)`" is the weak form of this.** It is true, but it
+cannot distinguish `1/pi~(1)` from `n/pi~(1)`: both are `q^{2n}` up to a factor
+of `n`. `C * pi~(1) -> 1` is the statement that discriminates, and it does.
+
+### 3. THE TWO-SIDED `Theta(n)` — the lower bound holds, "-> 1" needs a window
+
+`R(s) = n * M^s[(1,1),(1,1)] / lam_inf^s`, i.e. Fable's
+`p_T(P|P) n(q^2-1)/lam_inf^T` (the `q^2-1` cancels: given the support, the
+Pauli is uniform, so `p_T = M^T[(1,1),(1,1)]/(q^2-1)`).
+
+| `q=2` | `s=1` | `4` | `8` | `16` | `32` | `64` | min over `s` |
+|---|---|---|---|---|---|---|---|
+| `n=128` | `64.0` | `9.48` | `1.73` | `1.33` | `1.81` | `3.39` | `1.2658` at `s=12` |
+| `n=512` | `256.0` | `33.4` | `3.12` | `1.081` | `1.160` | `1.356` | `1.0812` at `s=16` |
+| `n=1024` | `512.0` | `65.4` | `5.11` | `1.052` | `1.077` | `1.164` | `1.0448` at `s=18` |
+
+**`R(s) >= 1` at every `s` and every `n` measured** (`q = 2, 3`,
+`n = 32..1024`, `s` to `4n`), so the lower bound
+`p_T >= lam_inf^T/(n(q^2-1))` holds as a **plain inequality with no `(1+o(1))`
+needed** — which is stronger than the claim and is what the proposition wants.
+
+**But `R(s) -> 1` is false as a limit in `s`.** `R` has a single minimum near
+`s ~ 2 log2 n` and then **grows exponentially**, because
+`M^s[(1,1),(1,1)] ~ lam_1^s/n` and `(lam_1/lam_inf)^s = exp(s/(n lam_inf))`.
+The window is `log n << s << n`. At the depth the deliverable is quoted at —
+`s ~ 1.51 n` — `R` is about `e^{1.51/0.4} = 42`, not `1`. **The `1/n` in the
+bound comes from the marked-site walk uniformising** (`Q^s(i,i) = 1/n +
+(1-1/n)((n-2)/(2(n-1)))^s`, a lazy walk on `K_n` that mixes at rate `1/2`),
+which is why `s >~ 2 log2 n` is needed on the left; the right end is the
+`1/n` gap between `lam_1` and `lam_inf`. `inf_s R(s) -> 1` at about `45/n`.
+
+**Verdict:** the lower-bound proposition is sound and its constants are right.
+The suggested check "should be clean" is clean only inside a two-sided window,
+and the window must be stated with it.
+
+### 4. THE EIGEN-IDENTITY AND `lam_1^mix`
+
+**The identity is an identity, so its residual measures the eigensolver.**
+`g(1)(lam - lam_inf) = (1 - lam_inf) g(2)` is the `k=1` row of the weight chain
+rearranged, and §1 shows that row is exactly `(lam_inf, 1-lam_inf, 0, ..., 0)`.
+A `2e-13` residual therefore certifies that Fable's eigenvector solves Fable's
+matrix. **The checkable content is `W[1,1] = lam_inf`, which is §1.**
+
+**`lam_1^mix` reproduces exactly.** `(lam_1 - lam_inf) n` on our weight chain:
+`1.0260914 / 1.0124382 / 1.0060816 / 1.0030080` at `n = 64/128/256/512` against
+Fable's `1.0261 / 1.0124 / 1.0061 / 1.0030`. Range `n = 32..1024`, `q = 2`.
+
+**`a_2 = 1.55` is our own `a_2 = 1.5238`, under-extrapolated.** Raw
+`((lam_1-lam_inf)n - 1)n` runs `1.8686, 1.6699, 1.5921, 1.5569, 1.5401, 1.5346,
+1.5319` over `n = 32..1024`; one Richardson step gives `1.6036 -> 1.5303`.
+`formulas.md` F-I has `a_2 = 1.5238(1)` from `N = 128..2048`. Same constant.
+
+**The claim that the mixed `lam_1` is "not identical to same-sign's" is wrong,
+and the reason it looks right is a formula our own `formulas.md` already flags.**
+Fable compares against `lam_inf + 1/(n-1)`; our same-sign `lam_1` is *not* that
+either (F-I's "`1/N` vs `1/(N-1)` — three true statements that have been
+confused"). Measured directly:
+
+```
+lam_1(mixed weight chain)  -  lam_1(same-sign shell chain, even block)
+    <= 2.7e-14   at n = 32, 64, 128, 256, 512, 768, 1024   (q = 2)
+    <= 2.4e-10   at n = 32, and <= 2.1e-13 for n = 64..256 (q = 3, 5)
+```
+
+The `n=32, q=3` residual is `+2.4e-10` against even and `-2.4e-10` against odd,
+i.e. eigensolver noise on the near-degenerate parity pair, not a difference.
+**So the mixed and same-sign subdominant eigenvalues are the same number at
+every `n`** — the `graphs/complete` fact `PATTERN.md` §0.3 records
+(`lam_1(mixed) = lam_1(same, even)` exactly at every `n`) holds here too. This
+is a second family for that mechanism.
+
+### 5. `relative_strong` NOW HAS AN AMPLITUDE, AND A `ln(1/eps)` COEFFICIENT
+
+Combining §2 and §4: `eps(s) = C lam_1(n)^s` with `C = (1-a_q/n)/pi~(1)` gives
+
+```
+T_eps(n) = [ ln(1/pi~(1)) + ln(1 - a_q/n) - ln eps ] / ln(1/lam_1(n))      EXACT
+         = ln(q^2)/ln((q^2+1)/2) * n  -  ln n / ln((q^2+1)/2)
+             +  ln(1/eps) / ln((q^2+1)/2)  +  K_q  +  o(1)
+K_q = [ 2 ln q / (lam_inf ln^2(1/lam_inf)) ] - ln(q^2-1)/ln(1/lam_inf)
+    = 2.9289 (q=2),  2.9492 (q=3)
+```
+
+Measured against the three-term asymptotic, `eps = 1`:
+
+| `q=2` | `n=128` | `256` | `512` | `1024` |
+|---|---|---|---|---|
+| measured `T*` | `191.212` | `384.143` | `770.719` | `1544.601` |
+| asymptotic | `191.290` | `384.190` | `770.747` | `1544.616` |
+
+`q=3`: `174.592/174.682`, `348.948/348.998`, `698.034/698.062`,
+`1396.605/1396.620`. The `eps = 1e-3` crossings match the exact form to
+`0.002` layers at every `n`, both `q` — which is the `ln(1/eps)` coefficient
+`1/ln((q^2+1)/2) = 1.0915 (q=2), 0.6213 (q=3)` confirmed independently of the
+slope.
+
+**Consequences for `theory.tex` §5.** (i) "No amplitude, undetermined **by
+construction**" — the "by construction" was right and the "no amplitude" was
+not: it is `1/pi~(1)`. (ii) The remainder is **not `O(1)`**: there is a
+`-ln n/ln((q^2+1)/2)` term, `-7.57` layers at `n = 1024, q = 2`, which is why
+the local slope reads `1.5117` against `1.512942` at `n = 1024`. (iii) A
+`ln(1/eps)` coefficient **should** be quoted, and it is `1.0915` at `q = 2`.
+The withdrawal of the old `1.28` stands; `1.28` was wrong, not unquotable.
+
+### 6. Fable §1 corollaries that are cheap and check out
+
+`Prop A'`'s PSD: the full `2^n` mixed layer kernel's minimum eigenvalue is
+`-9.5e-17` (`n=4`) to `-2.9e-16` (`n=8`), `q = 2, 3` — no negative eigenvalue
+above round-off. Exact lumping: §1's `5e-15`. Two closed classes with `k = 0`
+absorbing and `W[k,0] = 0` for `k >= 1`: exact zeros.
+
+**Not reached:** the cycle decomposition and its principal angles (§1, its own
+experiment 1); the monotone coupling (§1); the Dubuc tail exponent and the
+`W`-law (§2c, §3, §4.3) — the Theorist's round covers §3.
+
+### 7. TWO WRONG NUMBERS OF MY OWN, AND WHAT CAUGHT THEM
+
+**(a) `delta_1 - Pi` where `delta_1 - Pi[1]*ones` was meant.** The ratio gauge
+propagates in the FUNCTION direction, so the vector to subtract is the constant
+FUNCTION times a scalar, not the stationary MEASURE. The wrong version produced
+a smooth curve with a clean exponential rate and a clean amplitude at every `n`
+— and it decayed at `0.5065` where the operator's largest non-trivial
+eigenvalue is `0.4795`. **Nothing about the numbers was suspicious.** It was
+caught by comparing against a direct non-negative-arithmetic power of the same
+chain at `n = 16`, where that route still works — a known value of the object.
+Now `mixed_chain.assert_diagonal_curve`, `n = 12..32`, `q = 2, 3, 5`, agreeing
+to `8.3e-13` in `log10`.
+
+**(b) An underflow that returned a plausible depth-to-reach.** Without
+rescaling, `u[i0] ~ lam_1^s` underflows near `s = 790` at `q = 2`, and the
+`eps = 1` crossing came back as `807` and `806` at `n = 768` and `1024` against
+true values of `1158` and `1545`. Two sizes in a row returning nearly the same
+number is the only thing that looked odd; the numbers themselves were the right
+order of magnitude. `diagonal_curve` now carries a decade counter and returns
+the index at which the curve stopped moving, and the analysis window is capped
+at `0.9 T*`.
+
+**A third hazard, present and NOT a bug, recorded so nobody 'fixes' it.** For
+`n >= 768` at `q = 2`, `Pi[1] = 1e-459` is exactly `0.0` in float64, so the
+`- Pi[i0]*ones` subtraction is a no-op — and the curve is still right, because
+`W[k,1] ~ q^{-2k}` underflows too and annihilates the eigenvalue-1 component
+by a different route. **The answer is right for a reason other than the one the
+code states.** Below `n ~ 512` the constant component survives and the curve
+floors at `eps ~ 1` a little past `T*` instead; that is why the window is
+`0.9 T*` and not "until it stops moving".
+
+### 8. What the checks here could NOT have seen
+
+The full-kernel gates reach `n = 10` (`dense_2n`, and `q`-independent in cost);
+everything above `n = 10` rests on two lumped chains that are gated only at
+`n = 4, 6, 8`. Both gates are against the same `shared.kernels` edge kernel, so
+a defect in `edge_kernel(q,'mixed')` itself would pass every check in this
+entry. The `2^n` argmax statement (§2a) is `n <= 10`, `T <= 12`, `q <= 3`: it is
+what licenses reading `relative_strong` off the weight-1 diagonal at `n = 1024`,
+and **it has not been checked anywhere near there.** `q = 5` appears only in §1
+and §4.

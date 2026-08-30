@@ -424,3 +424,132 @@ will get them conflated. They are different assumptions with different proofs.
 `F22` (give A1/A6/A1'' the `LAYER_RULE` treatment — required slot, no default)
 is the fix, and brickwork is the family that forces it: it is the only family
 in the grid where these are depth-dependent at all.
+
+---
+
+## 6. R5 — the square-root reduction. The best lead here, and it is HALF-known
+
+The brief's "known lead" was PB, with the correct warning that PB correlates its
+layers. That warning stands. **But PB's reduction has a piece inside it that is
+about plain brickwork, and the file says so in its own header:**
+
+`tools/fast_architectures.py`, opening docstring:
+
+> "**The state is 2^(N/2), for any sampled matching sequence.** After a layer of
+> Haar gates covering every site, each pair sits in the two-dimensional
+> permutation space, so the Hadamard-basis state is **exactly** constant on the
+> pair-wall classes of the *current* matching. … one only has to re-express
+> between consecutive pair bases, and **since `M_t u M_{t+1}` is a disjoint
+> union of even cycles that re-expression is a brickwork half-layer on each
+> cycle.**"
+
+Read that last clause the other way round. **PB's per-realisation engine is
+built out of a brickwork half-layer.** For plain periodic brickwork with the
+fixed matchings `M_even`, `M_odd`, the union `M_even u M_odd` is not "a disjoint
+union of even cycles" in general — **it is exactly ONE cycle of length n.** So
+plain periodic brickwork is the degenerate case of that engine with the random
+permutation replaced by the identity. The primitives are already written:
+`_ring_half_layer` (line 1084, *"One brickwork half-layer on a ring of L
+super-sites"*) and `_ring_mpo_tensors` (line 443, *"the 2x2 bond matrices of one
+brickwork half-layer"* — a **bond-dimension-2 MPO**, exactly what §4 wants).
+
+### I verified the reduction rather than quoting it
+
+Exact, in our `shared.kernels`, `q=2`, entangled-boundaries label. Take the
+state after a covering layer, divide out the per-pair factor
+`w(0,0)=p, w(0,1)=r, w(1,·)=1/2`, and ask whether the quotient is constant on
+pair-wall classes:
+
+| n | BC | rel. spread within a wall class, after the EVEN layer | classes | after the ODD layer |
+|---|---|---|---|---|
+| 6 | periodic | **0.00e+00** | 8 = 2^3 | 2.2e-16 |
+| 8 | periodic | **0.00e+00** | 16 = 2^4 | 3.1e-16 |
+| 10 | periodic | **0.00e+00** | 32 = 2^5 | 4.6e-16 |
+| 6/8/10 | open | **0.00e+00** (even layer is still covering) | 2^(n/2) | n/a — see below |
+
+**Exact, not approximate.** So `brickwork/periodic_boundary`'s state space is
+`2^(n/2)`, not `2^n`, from depth 1 onward.
+
+### What that is worth: the reach SQUARES
+
+R3 measured 13.7 s at `2^24`. A `2^(n/2)` route hits `2^24` at **n = 48**, and
+`2^26` (≈60 s) at **n = 52**. That is the paper's 50-qubit figure, on this
+laptop, inside the 120 s cap, with no MPS and no truncation — **exact**.
+Compose it with §4's small bond and it goes further still, but it does not need
+to.
+
+### The two things that are genuinely UNCLEAR, and I am leaving them that way
+
+1. **The open boundary breaks the covering hypothesis, and I do not know by how
+   much.** Open brickwork's odd layer leaves sites `0` and `n-1` idle, so it is
+   not a covering layer and the wall reduction does not re-apply after it
+   (that is why the table's last column is `n/a` for open — the odd matching is
+   not a perfect matching, so the classes are not defined). My *guess* is that
+   the two idle sites keep their site-basis freedom and the state is
+   `2^(n/2) x 4`-ish rather than `2^n`, which would still be a square-root
+   route. **I did not test it and it should not be assumed.** And the open case
+   is the one the paper's figure is about, so this is the load-bearing unknown.
+2. **The readout normalisation.** `fast_architectures` refuses to ship PBFE for
+   exactly this reason: *"its label lives in the fixed even-layer pair basis
+   rather than the site basis, so it carries a different initial normalization,
+   and **that has not been validated**."* Our label is a site-basis label too.
+   The reduction above is a statement about the state *after* layer 1, so the
+   first layer must be applied in the site basis and the multiplicative-error
+   readout must come back to it. **Cheap validation, and it should gate the
+   whole route:** build R5 at n=10 and 12 and demand agreement with R3 to 1e-13
+   at every depth. If it does not agree, the normalisation is where it is wrong,
+   and upstream has already told us so.
+
+### And the dynamic-range warning that comes attached — read it before building R5
+
+`pb_chain`'s docstring, on the lumped version of this same object:
+
+> "an earlier **linear** version renormalized by its own maximum every position
+> and **silently lost every entry more than ~745 nats below that maximum — 84k
+> dead cells at N = 2048**, row 0 (the tracked amplitude's own feed) among
+> them. … float64 linear runs died right around **m ~ 1000**; log space has no
+> such edge."
+
+§3 concluded brickwork is a three-resource family, and that stands **for the
+routes that exist**. R5 is the one that would change it: a lumped wall chain
+with a running rescale is a `log`-space object, and if R5 is built it becomes
+the fourth family hitting the guard the Manager has queued for `shared/`. The
+threshold is `m ~ 1000`, i.e. `n ~ 2000` — far past where anyone will run, so
+**this is a design note, not a blocker.** Build R5 in log space from the start
+and it never arises; build it linear and it is silent when it does.
+
+---
+
+## 7. Verdicts, per file
+
+| upstream file | verdict | why |
+|---|---|---|
+| `tools/eight_notions.py` `brickwork_layers` | **PORT the spec, adapted** | 8 lines, both BCs. Split the `periodic` flag into our two family modules; do not carry the default. |
+| `tools/eight_notions.py` `notions_curve` | **DO NOT PORT** | Fuses driver + eight notions + argmax + sector loop. Take the two-line `t % len(cycle)` idea; `shared/notions.py` already owns the rest. |
+| `tests/test_eight_notions.py::test_brickwork_is_an_alternating_product_not_a_power` | **PORT, adapted** | Pins the exact trap. Ours should assert against `apply_layer`'s mixture form, which is the shape our code can get wrong. |
+| `tools/mps_t2.py` compress / canonicalise / `ChiExceeded` / Z2 blocks | **CANDIDATE, later** | Genuinely reusable primitives; needs a task and a decision. Not tonight. |
+| `tools/mps_t2.py` `layer_mpo`, `_split_gate`, `apply_layer_shared` | **DO NOT PORT** | Exist to handle the edge *average*. Wrong layer rule. |
+| `tools/fast_architectures.py` `_ring_half_layer`, `_ring_mpo_tensors` | **UNCLEAR — best lead** | Genuinely brickwork primitives inside a PB file. Gated on §6's two unknowns. |
+| `tools/fast_architectures.py` everything else (`pb_chain`, `sample_curves`, `KINDS`) | **DO NOT PORT** | PB/PBFE correlate their layers. Different ensemble; upstream says it also breaks the 16-orientation-word collapse. |
+| `theory/belkin_2designs.tex` §`sec:brickwork` (`eq:brickwork_formula_template`, `alpha`, `beta`) | **PORT to `families/brickwork/open_boundary/theory.tex`** | The semi-empirical formula, in closed form, already written. Open BC only; periodic has a method and no formula. |
+| `tools/figure_common.py` `FIGURE_MAX_N` | **DO NOT PORT** | No brickwork key, and it is a record of where cluster runs stopped. |
+
+## 8. Decisions I did not take
+
+1. **Which cell gets code first.** Everything above points at
+   `brickwork/periodic_boundary` being *easier* (both layers are perfect
+   matchings; the wall reduction applies cleanly; §6) while
+   `brickwork/open_boundary` is the one with a published formula, a published
+   figure, and the entangled-boundaries label (§2). **The cheap one and the
+   valuable one are different cells.** Manager's call.
+2. **Whether R5 is attempted at all**, given that R3 already reaches n≈26 with
+   ten lines of driver. R5 is a real piece of work gated on two unknowns; R3 is
+   nearly free. My recommendation: **land R3 + the driver first**, because R5's
+   validation (§6.2) needs an R3 to check against anyway.
+3. **Where the alternating driver lives.** `LAYER_RULE_APPLIERS
+   ['alternating_disjoint']` wants a dotted name, so something like
+   `shared.kernels.apply_cycle`. But a cycle driver is arguably a *solver*
+   concern, and `solvers.py` does not exist yet. Planner's file.
+4. **`families/README.md`'s alias table still lacks the two brickwork rows** —
+   carried forward unresolved from my A2f note, and now blocking a family that
+   has a route. One row each.

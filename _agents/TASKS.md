@@ -1551,3 +1551,70 @@ does not cover.
 
 Same shape as the Theorist's own truncation bound, which was verified at the one
 rank where it degenerates to something already correct.
+
+# PLAN-D12 — `g_out(1)` IS THE WRONG DIAGNOSTIC. Top playbook item.
+
+The star's `g_out(1)` **does** decay — 1.24e-1 at n=4 to 3.79e-3 at n=18 — **and
+the star is rank-1-LEGAL.** A star is not 1D, so "1D level spacing" cannot be the
+mechanism, and **a decaying `g_out(1)` is not diagnostic of anything.**
+
+| | path | star, trivial isotypic |
+|---|---|---|
+| `g_out(1)` | decays `~n^-3` | decays `~3/(4n)` |
+| `(lam1-lam2)/(1-lam1)` | `~29.6/n^2 -> 0` | **`-> 1`** (0.9992 at n=1024) |
+| rank 1 | **no legal rank** | **LEGAL** |
+
+**Why:** `g_out(1)` is a *per-layer ratio* while the gap itself is `Theta(1/n)`, so
+**any family with a closing gap has a decaying `g_out(1)`.** The star's second mode
+decays exactly twice as fast per relaxation time; the path's decays `1+29.6/n^2`
+times as fast. `g_out(1)` cannot tell those apart.
+
+**`PATTERN.md` keys its three-case table, §2.4's "Done when", and §A G3's "the
+single number that decides rank one" on `g_out(1)`.** And it **already names the
+right quantity** — it calls `(lam1-lam2)/(1-lam1)` *"the diagnostic ratio to
+quote"* — but only inside the path paragraph.
+
+**Third time the document has had the right thing in the wrong place.** Proposed:
+make the diagnostic ratio primary, demote `g_out(1)` to a companion. *A `g_out(1)`
+without the gap it sits on is not a fact.* The path's verdict stands — it has not
+been re-measured — but `g_out(1)`'s decay is no longer evidence for it.
+
+## PLAN-D13 — the truncation rank can be a property of the LABEL'S STABILISER
+On the star, `lambda_2` of the full `2^n` block has multiplicity exactly `n-2`:
+the **standard representation of `S_{n-1}`**. `lambda_1` lives in the trivial
+isotypic; the `(n-2)`-fold `lambda_2` lives in the standard rep, **on which every
+leaf-symmetric label has exactly zero amplitude.**
+
+So `r` is not only per-family and per-sector — here it is **per stabiliser**.
+§2.4 has no slot for that.
+
+## PM-F7 — a leader rule decided at 1e-14 is a tie
+Upstream says the star's even/odd `lambda_1` split closes like `1/n^2` over
+n=6..11. Extended to **n=48** it is **geometric, ~`2^-n`**: 1.478e-1 (n=4),
+8.125e-6 (n=20), **4.4e-14 (n=48)**.
+
+Their leader rule's *sign* is right — the even block wins at every measured n —
+but by n=48 the margin is **below any float64 readout**. **A leader rule decided
+at 1e-14 is a tie and needs a tie count beside it**, which is rule 11 arriving in
+a place nobody expected it.
+
+## D7, fourth family — and the path's substitution does not exist here
+`star` also finds the named corruption inert. The path substituted
+`alternating_disjoint` on the same connectivity; **that is unavailable on a star**
+— matching number 1, no such grid cell. He substituted **the sweep** (all `n-1`
+spokes as a sequential product in one layer), which is §0.7's gates-per-layer
+hazard. Caught at 5.3e-1 to 7.5e-1.
+
+**Four families, four different replacements.** The fix cannot name an instance.
+
+## Confirmations worth recording
+- **`spec(mixed) = spec(same,even) (+) spec(same,odd)` confirmed on the star**,
+  n=4..18. `PATTERN.md` says it had been checked for `perfect_matching` and no
+  other family; the Theorist proved it generally as `prop:mixedparity`. This is
+  independent confirmation on a third structure.
+- **The multiplicity guard fires where normalisation does not**: dropping the
+  class multiplicity `C(n-1,w)` is caught by **detailed balance at 1.5e-1** and
+  **missed by normalisation at 3.3e-16**. The speed audit's claim confirmed in
+  the direction it was made.
+- **Transposed applier: exactly 0.0 on the diagonal** at n=6 and n=8. Third
+  family, bit-exact.

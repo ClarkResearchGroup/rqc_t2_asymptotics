@@ -439,3 +439,94 @@ box has been over load 200, this applies to us harder than to them.
 - Whether their `spectral_history` (2^n per parity block) is the same object as
   our exact kernel. If ours is 4^n, the whole n=14 corroboration evaporates.
   Marked UNCLEAR in the record; one `assert K.shape` settles it.
+
+## Task A6 — the brickwork search — done 2026-08-30 (600s cap night)
+
+Deliverable: `_agents/archivist/brickwork-upstream-2026-08-30.md` (curated,
+555 lines). Raw record in `log.md` under A6. Nothing copied from upstream.
+Companion: `_agents/archivist/graph-families-upstream-2026-08-30.md` (A1-recovered).
+
+### Things a future spawn of me must know
+
+**Upstream DOES have a plain-brickwork route and it does honour the
+alternation** — `tools/eight_notions.py::brickwork_layers` (a 2-cycle) +
+`notions_curve`'s `P = P @ Ks[t % len(Ks)]`, pinned by
+`tests/test_eight_notions.py::test_brickwork_is_an_alternating_product_not_a_power`.
+It is dense `2^n x 2^n`, `MAX_N = 12`. **Our `apply_layer` already beats it**
+(`O(n 4^n)` vs `O(8^n)`); the only missing piece is a depth-cycle driver, which
+`registry.LAYER_RULE_APPLIERS['alternating_disjoint'] is None` already names.
+
+**`periodic=True` is upstream's DEFAULT and `architectures()` calls it bare.**
+So upstream's unqualified `'brickwork'` is our *periodic* cell, and the paper's
+figure is the *open* one. `registry.translate('brickwork')` raising is the
+guard for exactly this and it is doing real work.
+
+**The paper's 50-qubit figure is not reproducible upstream and never was.**
+Both `FIG_REPRODUCTION_STATUS.md` and `WORKING_NOTES.md` say so
+("the brickwork machinery does not exist in this repo at all"); I confirmed no
+file, no `data/`, no figure, and **nothing in git history** — the tensor-network
+library was deleted 2026-08-16, six days before the initial commit. Gone.
+**Generalisation: `git log -S` only reaches back to the first commit, and in a
+repo whose history starts mid-project that is a much weaker instrument than it
+feels.** Check the initial commit's own tree before concluding "it was
+never there".
+
+**The 50-qubit figure is ONE LABEL, not a max over labels** — the
+entangled-boundaries label `a = 100...001`. That is the entire reason it is
+cheap, and it took reading the paper's own §Results to see it. **Before
+budgeting a route, find out whether the published number was a max or a single
+label. It is a 2^n factor.**
+
+**A route archived for a stated reason may not be archived for YOUR reason.**
+`tools/mps_t2.py` says ARCHIVED / "90-700x slower than dense CSR" — and the
+entire penalty is the `sum_e` over the edge average. **Brickwork's layer is a
+product of disjoint gates, i.e. a bond-1 MPO, and pays none of it.** An
+implementer who reads only the STATUS line concludes the opposite of the truth.
+Same shape as `FIGURE_MAX_N`: a recorded limit is a fact about the run that
+recorded it. Read *why*, always.
+
+**Measure the thing the whole route depends on rather than extrapolating a
+docstring.** I measured brickwork's Schmidt rank directly (max eff. rank at
+rtol 1e-10: open n=16 peaks at **18** at T=8 then DECAYS to 6 by T=24; periodic
+peaks 32). Bond peaks EARLY and shrinks as the state relaxes, so the eps=0.01
+crossing depth is on the cheap side of the peak. Two sizes only — n=18/20 cost
+0.1 s and 0.6 s and would settle it.
+
+**The square-root reduction is real and I verified it: after ANY covering
+layer, the state is EXACTLY determined by `2^(n/2)` wall numbers** (relative
+spread within a wall class = **0.00e+00** at n=6,8,10, both BCs). Periodic
+brickwork's two layers are both perfect matchings, so this re-applies every
+layer -> `2^(n/2)` state -> n=48 at today's n=24 cost. **Open brickwork's odd
+layer leaves two sites idle and is NOT covering, so the reduction does not
+obviously re-apply — and open is the cell the paper's figure is about.** Left
+UNCLEAR on purpose.
+
+**Brickwork does NOT make it four `ErrorOverflow` families.** Measured: the
+row representation stays a probability vector, min non-zero entry is exactly
+`r^(n-1) = 0.1^(n-1)` at q=2, underflowing at **n ~ 307**. All three upstream
+`ErrorOverflow` copies live in the star/complete sector solvers, which
+brickwork never touches. **Caveat: if R5 (the wall chain) is ever built, it
+does hit it** — `pb_chain` records a linear version silently losing 84k cells
+at N=2048. Build R5 in log space from the start.
+
+**The binding resource for brickwork is TIME, not memory — the opposite of
+`graphs/path`, which shares its connectivity.** Measured with our own
+`apply_layer`, q=2, open BC: all-label T=8 is 2.85 s at n=12, 14.5 s at n=13,
+**101 s at n=14** while still inside `budget.predict_bytes`' 8 GiB. Single
+label T=10: 13.7 s at n=24, so **n=26 inside the 120 s cap**. Do not carry
+"memory is the wall" across the layer-rule axis.
+
+**A1 (false at EVEN brickwork depth) and A1'' (holds at ODD brickwork depth)
+are different assumptions that happen to agree on which half of the depths is
+safe.** That coincidence is what will get them conflated. Brickwork is the only
+family in the grid where either is depth-dependent, which is why F22 (give
+A1/A6/A1'' the `LAYER_RULE` treatment) is a brickwork-forced fix.
+
+### Open, surfaced to the Manager rather than decided
+- Which brickwork cell gets code first — the **cheap** one (periodic) and the
+  **valuable** one (open, has the published formula and figure) are different.
+- Whether R5 (wall reduction) is attempted at all, given R3 reaches n~26 free.
+- Where `apply_cycle` lives: `shared/kernels.py` or the not-yet-existing
+  `solvers.py`. Planner's file.
+- `families/README.md` still has no `brickwork_open`/`brickwork_periodic` rows.
+  Carried from A2f; now blocking a family that has a route.

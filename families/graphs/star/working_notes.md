@@ -76,3 +76,181 @@ available. It is caught at `5.3e-1`–`7.5e-1`. So the general shape the documen
 should name is "the layer rule from a different cell on the same connectivity,
 **or, where no such cell exists, the same edge set under a different
 gates-per-layer convention**".
+
+## 2026-08-30 — Iggy Implementer (star), Q1: the `g_out` measurement
+
+Files: `spectrum.py` (matrix-free `2^n` route), `reduced.py` (the `S_{n-1}`
+lumping). Data: `results/spectrum.json`, `results/spectrum_large.json`,
+`results/lumped_spectrum.json`.
+
+### Route and its gate
+
+Matrix-free symmetrised apply, `S v = D^{-1/2}((D^{1/2} v) K)`, using only the
+row-carrying applier. Gated against a **nonsymmetric dense `eig` in the
+stochastic gauge with no `pi` anywhere**, at `n = 5, 6, 8, 10`, all three
+classes: max eigenvalue difference `1.1e-14` at `n=10`, and the stochastic-gauge
+spectrum is real to `3.8e-15` (so `A6` is doing what it should).
+
+Class restrictions asserted, not remembered (`PATTERN.md` A G1): same-sign
+Hamming-weight-parity leak `<= 1e-12`; mixed all-ones row off-diagonal
+`<= 1e-12`; relative detailed balance per class `<= 1e-12`.
+
+**One false alarm worth recording.** The detailed-balance assertion was first
+written on an *absolute* residual and it fired at `n = 10` in the mixed sector
+with `1.82e-12`. That was pure scale, not a bug: the mixed support measure is
+`~(q^2-1)^{n-|a|}`, so an unnormalised residual grows like `3^n`. Same shape as
+`PATTERN.md` Phase 0's "the tolerance is not a constant" but in a *different*
+quantity — that paragraph is about `2^n * eps_mach` accumulation and says
+nothing about a reference measure whose own dynamic range is exponential. Fixed
+by normalising `pi` within the class and dividing by `max|F|`.
+
+### The answer, and it is not the expected one
+
+`q = 2`, same-sign, even-parity block. Full `2^n` block, `n = 4..18`:
+
+| n | `lambda_1` | `lambda_2` (distinct) | mult | `g_out(1)` | `(lam1-lam2)/(1-lam1)` |
+|---|---|---|---|---|---|
+| 4 | 0.81446604 | 0.71343747 | 2 | 1.240e-1 | 0.545 |
+| 6 | 0.88447388 | 0.84191485 | 4 | 4.812e-2 | 0.326 |
+| 8 | 0.90986501 | 0.88862578 | 6 | 2.334e-2 | 0.236 |
+| 10 | 0.92490441 | 0.91329877 | 8 | 1.255e-2 | 0.155 |
+| 13 | 0.94079322 | 0.93462872 | 11 | 6.553e-3 | 0.104 |
+| 18 | 0.95719601 | 0.95356654 | >=6 | 3.792e-3 | 0.085 |
+
+(`mult` at `n >= 14` is truncated by `k = 10` in ARPACK and is not a
+measurement; below that it is exactly `n - 2`.)
+
+**So `g_out(1)` decays with `n` on the star, just as it does on the path and the
+cycle.** `1.24e-1` at `n=4` down to `3.79e-3` at `n=18`.
+
+> **A star is not 1D. So "1D level spacing" cannot be the mechanism, and a
+> decaying `g_out(1)` is not diagnostic of low-dimensional connectivity.**
+> Verified range: `q=2`, same-sign, both parity blocks, `n = 4..18`.
+
+### What is actually going on — and the mechanism is the automorphism group
+
+`lambda_2` of the full block has multiplicity exactly `n - 2` for `n = 4..13`.
+That is the dimension of the **standard representation of `S_{n-1}`**. The star's
+automorphism group is `S_1 x S_{n-1}`, so the block decomposes by isotypic
+component, and:
+
+- `lambda_1` lives in the **trivial** isotypic — i.e. in the `2n`-state lumped
+  chain on `(hub bit, leaf weight)`;
+- `lambda_2` (the `(n-2)`-fold level) lives in the **standard** rep, on which
+  every leaf-symmetric label has **exactly zero amplitude**.
+
+The full-block `g_out(1)` is therefore measuring a gap to modes that half the
+labels of interest cannot see. Within the trivial isotypic, using the lumped
+`2n`-state chain (gated below), the same quantities out to `n = 1024`:
+
+| n | `lambda_1` | `n(1-lambda_1)` | `g_out(1)` | `(lam1-lam2)/(1-lam1)` |
+|---|---|---|---|---|
+| 4 | 0.8144660377 | 0.74214 | 7.722e-1 | 3.390 |
+| 8 | 0.9098650102 | 0.72108 | 8.706e-2 | 0.879 |
+| 16 | 0.9517772396 | 0.77156 | 4.234e-2 | 0.836 |
+| 32 | 0.9761631906 | 0.76278 | 2.353e-2 | 0.963 |
+| 64 | 0.9881774987 | 0.75664 | 1.178e-2 | 0.985 |
+| 128 | 0.9941142813 | 0.75337 | 5.879e-3 | 0.993 |
+| 256 | 0.9970636803 | 0.75170 | 2.935e-3 | 0.9966 |
+| 512 | 0.9985334927 | 0.75085 | 1.466e-3 | 0.9983 |
+| 1024 | 0.9992671616 | 0.75043 | 7.328e-4 | 0.9992 |
+
+**Two findings, and the second is the one that matters.**
+
+1. **`lambda_1 = 1 - 3/(4n) + O(n^-2)` at `q = 2`.** `n(1-lambda_1)` is
+   `0.75043` at `n = 1024` and monotone to `3/4`; the correction fits
+   `1 - lambda_1 ~ 3/(4(n - 0.58))` to 4 digits over `n = 32..1024`. Upstream
+   records "no closed form for `lam_1`" — this is a candidate. **[FITTED]**,
+   `q = 2`, same-sign, trivial isotypic, `n = 4..1024`. The `q` dependence is
+   **not** measured; do not quote it off `q = 2`.
+
+2. **The trivial-isotypic spectrum is an equally spaced ladder with spacing
+   equal to the gap.** `1 - lambda_2 = 2(1 - lambda_1)` to 4 digits at
+   `n = 1024`, so `g_out(1) ~ 3/(4n)` *decays* while
+   `(lambda_1 - lambda_2)/(1 - lambda_1) -> 1`.
+
+### PATTERN.md defect #2 (star), and it is the big one
+
+`PATTERN.md` section 0.3 and section 2.4 make `g_out(1)` **the** number that
+decides whether rank 1 is legal, and its three-case table is keyed on it
+("`0.20`–`0.24` flat in `n`" = isolated; "decays with `n`" = continuum, no legal
+rank). On the star those two numbers give **opposite verdicts**:
+
+| | path (from `PATTERN.md`) | star, trivial isotypic (measured here) |
+|---|---|---|
+| `g_out(1)` | decays, `~n^-3` | decays, `~3/(4n)` |
+| `(lam1-lam2)/(1-lam1)` | `~29.6/n^2 -> 0` | `-> 1` |
+| verdict on rank 1 | no legal rank | **rank 1 is legal** |
+
+`g_out(1)` is a per-*layer* ratio and the gap itself is `Theta(1/n)`, so *any*
+family with a closing gap has a decaying `g_out(1)` — including one whose modes
+are perfectly resolved in the only currency the deliverable is quoted in
+(layers, i.e. relaxation times). The star's second mode decays **twice as fast
+per relaxation time**; the path's decays `1 + 29.6/n^2` times as fast. Those are
+not the same situation and `g_out(1)` cannot tell them apart.
+
+`PATTERN.md` already has the right quantity — section 0.3 calls
+`(lambda_1 - lambda_2)/(1 - lambda_1)` "the diagnostic ratio to quote" — but
+only inside the path paragraph, while the decision table, the three-case
+taxonomy, section 2.4's "Done when", and section A G3's "the single number that
+decides whether every step below may be taken at rank one" are all on
+`g_out(1)`. **Proposed: make the diagnostic ratio the primary number and
+demote `g_out(1)` to a companion.** A `g_out(1)` reported without the gap it
+sits on is not a fact.
+
+*Caveat on my own claim, stated because it is exactly the shape of thing that
+gets over-read:* I have shown the two numbers disagree **qualitatively on the
+star's trivial isotypic**. I have **not** re-measured the path, so "the path's
+verdict would change too" is not claimed — the path's diagnostic ratio does go
+to zero, so its verdict stands. What changes is that `g_out(1)`'s decay is no
+longer evidence for that verdict.
+
+### Structural facts recorded
+
+- **The mixed sector's spectrum is the union of the two same-sign parity
+  blocks' spectra**, exactly: at `n = 9`, mixed `lambda_1 = 0.91805083` = even
+  block's `lambda_1`, mixed `lambda_2 = 0.90899302` = odd block's `lambda_1`.
+  Verified `n = 4..18`. This is `PATTERN.md` section 2.4 mechanism (ii) —
+  `perfect_matching`'s story — **arriving in a second family**, which the
+  document says nobody had looked for. It is the second sighting.
+- **But the split is polynomial here, not exponential.** even-minus-odd
+  `lambda_1`: `1.478e-1` at `n=4`, `1.558e-2` at `n=8`, `8.125e-6` at `n=20`,
+  `4.4e-14` at `n=48`, and at machine noise from `n >= 48`. That is faster than
+  any power of `n`; it looks geometric with ratio `~0.53` per unit `n`, i.e.
+  `~2^-n`, not the `1/n^2` upstream reports. **Upstream's "gap closing like
+  `1/n^2`, measured at `n = 6..11`" does not survive extension to `n = 20`.**
+  Verified range for my claim: `q=2`, `n = 4..48`, trivial isotypic.
+  *(Consequence: the even block wins at every `n` I measured, so upstream's
+  "heaviest even-parity label" leader rule has the right sign — but the margin
+  it rests on is `1e-14` by `n = 48`, i.e. below any float64 readout. A leader
+  rule decided by a `1e-14` difference is a tie, and `PATTERN.md` section 0.6
+  item 6 says a tie count must be reported beside every argmax.)*
+- `A7` witness: `lambda_0 = 1` with multiplicity **1** within each restricted
+  class, in all three classes, `n = 4..18`. Unrestricted it is 2. The
+  restriction is what makes the quantity a gap.
+- `G2` (the strong gap is the weak gap) holds numerically: `max` over same-sign
+  classes of `lambda_1` equals the mixed sector's `lambda_1` at every `n`, to
+  `1e-14`.
+
+### The lumped route and its gate
+
+`reduced.lumped_chain(n, q, sector)` — `2n` states `(hub bit, leaf weight)`,
+built analytically from the two-site edge transition, **not** by orbit-summing a
+dense matrix. Gated against the dense `2^n` route at `n = 4..12`, both sectors:
+strong-lumpability residual `<= 3.3e-16`, `|Q_reduced - Q_from_dense| <=
+3.3e-16`, row-stochasticity `<= 2.2e-16`, relative detailed balance `<= 1.4e-16`.
+
+**Teeth on the reduction's own guard** (`PATTERN.md` section 0.8 rule 4).
+Dropped the class multiplicity `C(n-1, w)` from the stationary masses — the
+`section 0.6 item 3` bug — and checked what fires:
+
+| n | masses | detailed balance | normalisation |
+|---|---|---|---|
+| 6 | correct | `4.3e-17` | `0.0` |
+| 6 | **multiplicity dropped** | **`1.5e-1`** | `1.1e-16` |
+| 10 | correct | `3.8e-17` | `0.0` |
+| 10 | **multiplicity dropped** | **`1.6e-1`** | `3.3e-16` |
+
+Confirms the speed audit's claim in the direction it was made: **detailed
+balance catches it, normalisation does not** (the bad measure is still a
+probability vector).

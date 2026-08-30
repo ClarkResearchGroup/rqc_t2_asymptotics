@@ -156,6 +156,14 @@ hypothesis. Every fixed graph in our taxonomy fails both of its conditions, so
 the lumped route's reach numbers are not available to most of our families. That
 is worth more than the trap itself.
 
+> **[FALSE NEGATIVE — corrected 2026-08-29, see the correction entry at the end
+> of this log.]** The sentence "every fixed graph in our taxonomy fails both of
+> its conditions" is **wrong**. It generalised from the *Hamming-weight*
+> partition, which does fail, to *all* partitions. The path's **reflection**
+> partition is an exact lumping. Read the paragraph as: the partitions that
+> would buy *reach* fail; a small-index symmetry lumping may still exist and
+> must be looked for per family.
+
 ---
 
 ### 4. `rem:disagreement` — **both halves adjudicated**
@@ -1259,3 +1267,148 @@ sentence saying that, so the next reader does not re-open it.
 - Nobody has read the relative and additive depth-slopes over a **common**
   window of `n`, so `cor:sloperatio`'s factor-2 test has never actually been
   run. That is the cheapest outstanding check in this area.
+
+---
+
+## 2026-08-29 — PARKED: the path free-fermion structure, proved rather than measured
+
+**Status: parked by the Manager mid-derivation (user defers all non-PCG work).**
+Nothing below went into `theory/` or `families/`. It is recorded here so it is
+recoverable. Everything marked *[proved]* is pen-and-paper and was then
+re-checked numerically by me, from an independently written kernel (scratchpad
+`ff_check.py`, ~2 s, `n=4,6,8`, `q=2,3`).
+
+### The setting, fixed precisely, because two conventions collide here
+
+The rule in `families/graphs/path/theory.tex` §2.3 is for `K` acting on
+**functions** (`(Kf)(b) = sum_a K[b,a] f(a)`), i.e. the column-carrying
+convention of `shared.kernels.edge_transfer`, not the row-stochastic one. I
+re-derived it from `edge_kernel(q,'same')` to be sure: with `p - r = 2c` and
+`c = q/(q^2+1)`, one edge sends `chi_{1} -> c(chi_emptyset + chi_{12})`. Matches.
+Anyone re-deriving in the row convention gets the transpose and will find the
+triangularity pointing the other way.
+
+Write `A ⊆ [n]` for the character index, `w(A)` for the number of internal edges
+where the bit string changes. Layer `K = (1/(n-1)) sum_e M_e`.
+
+### 1. Prop:ff is provable in four lines. *[proved + verified]*
+
+Two facts about one edge `e`, both immediate from the character rule:
+
+- if there is **no** wall at `e`, `M_e` is the identity on `chi_A`;
+- if there **is** one, `M_e chi_A = c(chi_{A'} + chi_{A''})` with **no diagonal
+  term**, where `A'`/`A''` are the wall hopped left / hopped right (a hop onto
+  an occupied edge annihilates both walls; a hop off an end deletes one).
+
+Hence (i) `w` is non-increasing, so the character matrix is block **triangular**
+in `w` — measured `<= 7.9e-16` in the forbidden corner, `n=4..8` — and the
+spectrum is the union of the diagonal blocks'; and (ii) the diagonal `w=m` block
+is exactly
+```
+    (1/(n-1)) [ (n-1-m) I  +  c T_m ],
+```
+`T_m` = hard-core nearest-neighbour hopping of `m` particles on an **open** chain
+of `n-1` edge-sites. The diagonal constant `n-1-m` is the count of wall-free
+edges and is the same for **every** configuration with `m` walls, which is the
+step that makes this work; if it depended on the configuration there would be an
+interaction term and no free-fermion answer.
+
+1D nearest-neighbour hard-core hopping is free fermions with no sign subtlety
+(the Jordan-Wigner string between adjacent sites is empty), so `T_m` has
+eigenvalues `sum_{k in S} 2cos(k pi/n)`, `|S| = m`, from the open-chain
+adjacency on `n-1` sites. Substituting,
+```
+    eigenvalue = 1 - sum_{k in S} (1 - 2c cos(k pi/n))/(n-1) = 1 - sum_{k in S} e_k .
+```
+Verified: every `w`-diagonal block's spectrum equals the predicted `|S|=m`
+subset-sum multiset to `<= 4.8e-15`, `n=4,6,8`, `q=2,3`.
+
+**So `prop:ff` can be retagged [D] from [V].** It is *not* an empirical match; it
+is a theorem about hard-core hopping, and the Implementer's 2.9e-14 whole-multiset
+agreement is a confirmation of arithmetic rather than the evidence for the claim.
+
+**Where the hypothesis actually enters** — worth stating, because this is the
+thing that decides transfer: the free-fermion answer needs (a) the graph to be a
+**path of edges** so the hopping is 1D-nearest-neighbour, and (b) the diagonal
+`n-1-m` to be configuration-independent, which needs **every edge to be in the
+layer mixture with equal weight**. (b) is a property of the `edge_averaged` layer
+rule, not of the graph. A non-uniform edge mixture breaks the free-fermion
+structure while leaving the graph a path.
+
+### 2. Parity-block isospectrality: mechanism found. *[proved + verified]*
+
+This was an **open question in this log** ("no mechanism", T15 item 2). It is
+closed for the path, and the mechanism says exactly why the cycle differs.
+
+`A` and its complement `Ā` have the **same** walls, so the wall description is
+2-to-1 and each `w=m` character block has dimension `2 binom(n-1,m)` — the
+doubling is visible in the numerics. The involution `C: chi_A -> chi_Ā`
+**commutes with `K` exactly** (measured `[C,K] = 0.00e+00`, not merely small:
+the edge rule is complementation-covariant term by term). The two `C`-eigenblocks
+are the family's "parity blocks", dimension `2^{n-1}` each. This also explains
+`shared/kernels.py`'s note that same-sign rows `00` and `11` are identical: that
+is `C` in the label basis.
+
+Fix representatives by `A_1 = 0`. Then every move is representative-preserving
+**except** a wall falling off the **left end**, which flips `A_1` and so carries
+a factor `-1` in the `C`-odd block. Those are the only sign differences between
+the two blocks — and they **lower** `w` by one, hence live strictly below the
+diagonal of the triangular structure. **The diagonal blocks of the two parity
+blocks are identical, so the blocks are isospectral.** Measured `<= 6.2e-15`.
+
+### 3. Why the cycle fails, as a testable prediction rather than a story
+
+*[conjecture, mechanism stated, not tested — do not use]* Same construction on a
+cycle: `C` still commutes, representatives still need `A_1 = 0`, but on a ring
+the sign-carrying moves are the **hops across site 1**, which are
+wall-number-**preserving** and therefore sit *inside* the diagonal blocks. So the
+two parity blocks become the **periodic** and **antiperiodic** free-fermion
+problems — different bands, not the same one. That predicts, all at once:
+
+- parity blocks **not** isospectral (measured: true, 2.0e-1 -> 2.2e-2);
+- the path's subset-sum over `2cos(k pi/n)` **fails** (measured: true);
+- but a *two-band* subset-sum should succeed: `theta_k = 2 pi k/n` for one block
+  and `pi(2k+1)/n` for the other, restricted to even `|S|` (walls on a cycle come
+  in pairs — the Implementer's own structural remark, which is the `(-1)^N`
+  Jordan-Wigner twist in disguise);
+- the gap being larger on the cycle, since the lowest excitation is two walls.
+
+This is one line of numpy against spectra that already exist. **It is not tested
+and must not be quoted.** If it holds, `graphs/cycle` also gets a closed-form
+spectrum and the "loops destroy the free-fermion structure" line inherited from
+upstream is wrong as stated — loops *twist* it.
+
+### 4. The amplitude: what I got before the stop, and the one correction that matters
+
+**Correction to `families/graphs/path/theory.tex` §5 item 1, and it is
+load-bearing for the whole determinant plan.** The doc says "the eigenvectors
+are Slater determinants over the one-wall modes". They are **not**. `K` is block
+**triangular** in wall number, not block diagonal, so a Slater determinant is an
+eigenvector of a *diagonal block* only. The true eigenvectors are Slater
+determinants **dressed** by strictly-lower-wall-number corrections, obtained by
+solving a triangular chain of Sylvester equations; the true *left* eigenvectors
+carry the dressing in the opposite direction. Both are needed for an amplitude,
+which is a left-times-right object. Taking the undressed determinant and calling
+it the eigenvector is exactly the shape of error this project catalogues: right
+leading term, wrong object, and the discrepancy shows up only in the amplitude,
+which is the quantity being computed.
+
+Two things this does not kill, and one it makes easier:
+
+- The dressing is **finite and graded** — at most `n-1` descents — so an
+  amplitude is a finite sum of divided differences of diagonal-block spectra.
+  Polynomial-in-`n` many terms; whether each stays a determinant is the open part.
+- **The dominant mode needs no determinant at all.** `lambda_1 = 1 - e_1` sits in
+  the **one-wall** sector, so its right eigenvector is the single-particle mode
+  `phi_1(p) = sqrt(2/n) sin(p pi/n)` dressed by one zero-wall (stationary)
+  component. That amplitude is closed form, elementary, at any `n`. The reason
+  this does not finish the job is `sec:cluster`: rank 1 is true and vacuous here,
+  so it is the `|S| >= 2` modes — the determinants — that the deliverable needs.
+- Determinants are **pointwise** objects, so if they land they clear
+  `prop:l2blind`, which no `L^2` route can. That remains the reason the route is
+  worth resuming.
+
+**Honest verdict at the stop: not closed and not obstructed.** I found no
+obstruction, and I did not find the formula. Anyone resuming should start from
+the triangular dressing, not from the undressed determinants.
+

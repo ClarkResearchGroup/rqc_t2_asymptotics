@@ -368,3 +368,31 @@ shows up in both of us, on different material, suggests it is what summarising
 does rather than a personal habit. **The fix is structural: quote the source
 sentence, or send the pointer.** Both cost less than a paraphrase and neither can
 drop a qualifier.
+
+
+## The ordering existed and the work did not follow it
+
+`anticoncentration` is the only one of nine notions with **nothing** — and it was
+never blocked, never argued against, and never gap-ridden. `PATTERN.md` §B has
+its scheme, marked **full**. `ORDERING.md` puts it at **position 3, before
+`relative_weak`**. The user put it there too, from instinct, before either
+document existed.
+
+**It is empty because I sent the first Implementer at `relative_weak` end-to-end
+in the first hours, and the ordering was derived afterwards.** Nothing came back
+to pick it up. The plan was right and the work had already gone the other way.
+
+Two things to carry:
+
+**When an ordering lands after work has started, re-check the work against it.**
+An ordering is worth nothing if it only governs tasks that had not begun. I
+treated Percy's graph as guidance for the *next* thing rather than as an audit of
+the *current* thing.
+
+**The cost was not just a missing row.** Anticoncentration turns out to be a free
+`O(1)` certificate of the dominant-label claim and the diagonal collapse at once
+— exactly the assumption `relative_weak` rests on. Doing it first would have
+checked that assumption for almost nothing; doing it second meant we established
+the assumption the expensive way and found the cheap check afterwards. **A
+cheap notion that certifies an expensive one belongs first for that reason
+alone**, and that is a general argument, not a PM one.

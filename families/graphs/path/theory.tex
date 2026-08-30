@@ -283,6 +283,63 @@ factor of order one at $n=32$.} The continuum does not announce itself in the
 range Phase 1 reaches.
 \end{remark}
 
+\subsection{The dominant label, and the amplitude}
+
+\emph{[V]} over the box stated. Same-sign, $q=2$, site 0 leftmost.
+
+\begin{proposition}[Dominant label --- curve claim \emph{and} amplitude claim]
+\label{prop:label}
+The weak relative error is attained at the \textbf{two-endpoint label
+$10\cdots01$} in the even-parity class (tie count $1$), and at a
+\textbf{single-endpoint label} $0\cdots01$ / $10\cdots0$ in the odd-parity class
+(tie count $2$, the reflection pair). Even parity attains the maximum over the
+two. The curve argmax and the amplitude argmax coincide above the handover depth.
+\end{proposition}
+
+\textbf{Verified range:} $n=4..9$, $T\ge T_{\text{hand}}(n)$ with
+$T_{\text{hand}} = 2,5,10,25,25,25$ at $n=4,\dots,9$, measured to $T=200$ or
+until $\varepsilon_r<10^{-4}$. \textbf{Exceptions (the shallow end):} below
+$T_{\text{hand}}$ the argmax is all-ones or a near-all-ones label with tie counts
+up to $7$; $n=8$ and $n=9$ sit at all-ones through $T=3$. \emph{No late-depth
+exception in the measured range}, unlike the calibration family. Not checked at
+$q\ne2$ and not above $n=9$; no proof. \emph{Both kinds of claim are recorded
+because they coincide here; a range established for one still does not transfer
+to the other elsewhere.}
+
+\textbf{The tie count is load-bearing, not decoration.} At $n=8$ odd parity a
+bare argmax reports $00000001$ at $T=50$ and $10000000$ at $T=200$ --- the same
+reflection pair, no crossover. A table without tie counts would record a
+spurious late-depth change of identity.
+
+\subsection{The amplitude is certifiable pointwise here, and \S0.3 says why}
+
+The rank-1 amplitude is $c_1(b^\ast) = u_1(b^\ast)^2$, computed from the
+$2n$-character wall block. Checked \emph{pointwise-relatively} at the argmax
+label (not as an absolute entrywise difference, which certifies nothing about a
+tail value): relative error $5.6\times10^{-16}$ to $2.1\times10^{-14}$,
+$n=4..10$, both parities. \emph{[V]}
+
+\textbf{Why it passes is the family fact.} $\sigma(b^\ast)=c_1(b^\ast)\pi(b^\ast)$,
+the share of the $L^2(\pi)$ norm at the extremal label, is
+$0.375, 0.174, 0.093, 0.054$ at $n=4,6,8,10$ --- decaying like $1/n$, \emph{not}
+exponentially. \texttt{PATTERN.md} \S0.3 records $\sigma\sim10^{-29}$ for
+\texttt{perfect\_matching}'s mixed sector, which is what permits a relative
+amplitude error of $10^{13}$ there. \textbf{The path's extremal label is not in
+the deep tail of $\pi$}, so the $2\eta/\sqrt{\sigma}$ amplification is
+$O(\sqrt n)$ rather than $e^{O(n)}$. That is a property of this family and must
+be re-measured before the same conclusion is drawn anywhere else.
+
+\emph{The check is not vacuous:} the relative error taken as a maximum over
+\emph{all} labels does blow up, to $10^1$--$10^2$, at labels where the
+eigenfunction has a node --- which is why it must be read at the argmax.
+
+\textbf{Cross-check closing the loop with Prop.~\ref{prop:reach}.} $c_1(b^\ast)$
+(even parity) is $5.666, 4.462, 4.213, 4.312$ at $n=4,6,8,10$; the amplitude
+$A(n)$ extracted independently from the propagated curve is
+$5.67, 4.46, 4.21, 4.31$. The two routes share no code --- a propagated deviation
+curve and a $2n$-character eigenvector --- so this is \S2.5's ``restriction
+reproduces the exact curve'' passing, by agreement rather than by construction.
+
 \section{Assumptions used}
 
 \begin{itemize}

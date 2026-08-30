@@ -51,6 +51,7 @@ from shared import notions as NO
 
 from . import cap
 from . import dense, ensemble as E
+from . import recursion, rows as RW, spectral as SPEC
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE/'reference'/'all_notions.json'
@@ -108,20 +109,33 @@ def stage_sweep(sizes=SIZES, depths=DEPTHS, q=2):
               for s in K_.SECTORS}
         P = {s: dense.layer_matrix(n, q, s, gs) for s in K_.SECTORS}
         t1 = time.time()
+        # THE GAP IS HOISTED, and `cost_gap` is now every eigensolve performed
+        # for this `n` rather than 1/13 of them (SF2).  `notions_at_depth`
+        # recomputes `subdominant_modulus(P[s])` on every call it is given
+        # `period_kernels` for, which inside a depth loop is 26 dense
+        # nonsymmetric eigensolves per `n` where 2 are needed -- profiled at
+        # 3.145 s of 3.476 s (90%) at n=10.  The gap is a property of ONE
+        # PERIOD and does not depend on T, which is exactly why
+        # `period_kernels` is a separate argument in the first place; passing
+        # it per depth is the convenience that costs the run.  Do not re-add
+        # it.  The recorded `cost_gap` naming 1/13 of its own cost is the same
+        # class of defect as the reach that said n=40 and meant n=72: a cost
+        # record naming the wrong resource.
         gaps = {s: NO.subdominant_modulus(P[s]) for s in K_.SECTORS}
+        gapv = RW.gap_notions(gaps, A1_LICENSED)
         t2 = time.time()
         per_depth = {}
         for T in depths:
             v = NO.notions_at_depth({s: Ks[s][T] for s in K_.SECTORS}, n, q,
-                                    period_kernels=P,
                                     sector_collapse_licensed=A1_LICENSED)
+            v.update(gapv)
             per_depth[T] = v
         t3 = time.time()
 
         # the withheld branch, run once per n so it is not dead code
         wv = NO.notions_at_depth({s: Ks[s][depths[0]] for s in K_.SECTORS},
-                                 n, q, period_kernels=P,
-                                 sector_collapse_licensed=False)
+                                 n, q, sector_collapse_licensed=False)
+        wv.update(RW.gap_notions(gaps, False))
         withheld = sorted(set(NO.NOTIONS) - set(wv))
 
         budget = cap.check(tok)

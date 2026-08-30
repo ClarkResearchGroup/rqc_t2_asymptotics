@@ -833,3 +833,96 @@ Phase 2.1 (argmax table over the exact range with tie counts) and the
 pointwise-relative amplitude check at the argmax label. The Phase 0 sighting
 (`n=4`: label 11 with 2 ties at `T<=2`, label 9 with 1 tie from `T=3`) is a
 sample, not the table.
+
+## 2026-08-29 — Iggy Implementer (path) — the amplitude check I owed, and 2.1/2.2
+
+### The pointwise-relative check at the argmax label. It passes, and it is not vacuous.
+
+I owed this: my earlier "the wall block reproduces the eigenspace to `3e-15`"
+was an *absolute* entrywise comparison, and §0.3 is right that absolute
+agreement says nothing about relative accuracy at a label in the tail of `pi`.
+Redone properly — normalise both eigenvectors in `L2(pi)` within one parity
+block, fix the sign, and take the **relative** difference **at the argmax
+label**, `q=2`:
+
+| n | parity | argmax `b*` | `c_1(b*)` | `sigma(b*)` | rel. err at `b*` |
+|---|---|---|---|---|---|
+| 4 | even | `1001` | 5.666 | 3.75e-1 | 5.6e-16 |
+| 6 | even | `100001` | 4.462 | 1.74e-1 | 1.2e-14 |
+| 8 | even | `10000001` | 4.213 | 9.34e-2 | 3.3e-15 |
+| 10 | even | `1000000001` | 4.312 | 5.39e-2 | 8.6e-15 |
+| 10 | odd | `0000000001` | 3.172 | 1.19e-1 | 4.4e-15 |
+
+**And the reason it passes is worth more than the fact that it does.**
+`sigma(b*) = c_1(b*) pi(b*)`, the share of the `L2(pi)` norm carried at the
+extremal label, runs `0.375, 0.249, 0.174, 0.126, 0.093, 0.071, 0.054` at
+`n = 4..10` — **decaying like `1/n`, not exponentially.** For
+`perfect_matching`'s mixed sector §0.3 records `sigma ~ 1e-29`, which is what
+permits a relative amplitude error of `1e13` there. **The path's extremal label
+is not in the deep tail of `pi`**, so the `2 eta / sqrt(sigma)` amplification is
+`O(sqrt n)` rather than `e^{O(n)}`, and an eigenvector accurate in `L2` happens
+to be enough here. That is a property of this family, not a repeal of §0.3, and
+it should be re-measured on any family before the same conclusion is drawn.
+
+*The check is not vacuous:* the max relative error over **all** labels does blow
+up — `1.6e1`, `3.2e2` at some `n` — at labels where the eigenfunction has a node
+and `u_dense(a) ~ 0`, where relative error is meaningless. Which is precisely why
+the check has to be taken **at the argmax**, not as a max over labels, and why
+reporting the max would have looked like a failure.
+
+**Consistency that closes the loop with Phase 1.** `c_1(b*)` for even parity is
+`5.666, 4.870, 4.462, 4.272, 4.213, 4.235, 4.312` at `n = 4..10`; Phase 1's
+independently-extracted amplitude `A(n) = eps * lambda_1^{-T_reach}` is
+`5.67, 4.87, 4.46, 4.27, 4.21, 4.24, 4.31`. **Identical.** So the rank-1
+amplitude reproduces the exact curve's amplitude — §2.5's "Done when", by two
+routes that share no code (a propagated deviation curve and a `2n`-character
+eigenvector).
+
+### 2.1 — the curve argmax table, with tie counts
+
+Gated on the floor, per parity class, `q = 2`, `n = 4..9`, depths
+`1,2,3,5,10,25,50,100,200`. Site 0 is the leftmost bit.
+
+The structure is clean and the same at every `n`:
+
+- **even parity:** shallow depth gives all-ones or a near-all-ones label with a
+  large tie count (up to `x7` at `n=9`); the argmax then migrates to
+  **`10...01`** — the two-endpoint label, `2^{n-1}+1` — with **tie count 1**,
+  and stays there.
+- **odd parity:** settles on **a single-endpoint label**, `0...01` / `10...0`,
+  with **tie count 2** — the reflection pair.
+
+Handover depth (where the identity stops moving): `T ~ 2` at `n=4` rising to
+`T ~ 25` at `n=9` for even parity, `T ~ 10..50` for odd.
+
+**The tie count is doing real work here and PATTERN is right to demand it.** At
+`n=8` odd parity the bare argmax reports `00000001` at `T=50` and `10000000` at
+`T=200`. Those are the same tie pair and the label has not changed; a table
+without the tie count would record a spurious late-depth crossover. Same at
+`n=9`.
+
+**The curve argmax and the amplitude argmax agree above the handover depth** —
+even parity `10...01`, odd parity the single endpoint — which is §2.5's other
+"Done when" condition. Even parity wins the max over parities at every `n`
+(`c_1 = 4.31` against `3.17` at `n=10`), so the delivered
+`eps_r = max(eps_even, eps_odd)` is attained at `10...01`.
+
+### 2.2 — the claim, as an interval with both ends
+
+> **Claim (curve claim AND amplitude claim; they coincide here, and both are
+> recorded).** Same-sign sector, `q = 2`. The weak relative error is attained at
+> the **two-endpoint label `10...01`** in the even-parity class, tie count 1, and
+> at a **single-endpoint label** in the odd-parity class, tie count 2 (reflection
+> pair). Even parity attains the max over the two.
+> **Verified range:** `n = 4..9`, `T >= T_hand(n)` with
+> `T_hand = 2, 5, 10, 25, 25, 25` at `n = 4..9`; measured to `T = 200`
+> (`n >= 7`) or until `eps_r < 1e-4`.
+> **Exceptions, and they are the shallow-depth end:** below `T_hand` the argmax
+> is all-ones or a near-all-ones label with tie counts up to 7 — `n=8` sits at
+> all-ones `11111111` through `T=3`, and `n=9` through `T=3`. There is **no**
+> late-depth exception in the measured range, unlike the calibration family.
+> **Status: [V] over that box only.** Not checked at `q != 2`, not above `n = 9`,
+> and no proof.
+
+*Nothing here is coded as a shortcut yet, so there is no route to refuse outside
+the range. When one is written it must refuse rather than extrapolate.*

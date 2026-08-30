@@ -104,29 +104,19 @@ You said you would think about it today. What is on the table:
   corrected 1.40 -> 1.512942, so it cannot be quoted either.
 - Its slope **is** derived: `ln(q^2)/ln((q^2+1)/2) = 1.512942` at q=2.
 
-### NEW, AND IT IS ABOUT THE DELIVERABLE, NOT A FAMILY
+### CLOSED — the elbow. You ruled out curve fitting, which dissolves it.
 
-**The eps band we committed to sits inside the elbow.** On the complete graph the
-handover depth is **~2.2x the depth-to-reach-1e-3 at every n from 32 to 256**, so
-fitting an amplitude anywhere in `eps in [1e-3, 1e-1]` returns a plateau spread of
-**5-8% instead of 1e-6**. This is not a complete-graph quirk: **any family whose
-`g_out` is `O(1/n)` has this shape**, which is most of the grid.
+No fit, no window to get wrong. The replacement is adjacent-pair local rates —
+`lam(T) = eps(T+1)/eps(T)` — and watching how they move with depth. **It
+reproduces the derived gap to six digits with nothing fitted** (PM n=256: plateau
+0.4039300 against `2/(q^2+1) + 1/n + a_2/n^2 = 0.4039295`), so both the `1/n` and
+the `1/n^2` terms fall out of a quantity nobody fitted.
 
-**A third option arrived while I was writing this, and I think it is better than
-either of mine:** quote the residual at **two** targets — one inside the band, one
-above the handover. Quoting only the in-band number blames the fits for the elbow;
-quoting only the deep number advertises an accuracy nobody can use. The gap between
-them **is** the elbow, reported rather than argued about. The complete graph already
-does this (`-0.264` layers at 1e-3 against `-0.241` at 1e-8), and it costs nothing.
-
-The original two, if you'd rather the table promise one number:
-- **Quote the deep decade only** (1e-2 -> 1e-3), where the numbers are clean and
-  the new criterion matches to 0.00% — but the band narrows.
-- **Keep the band and carry the spread**, reporting both windows honestly.
-
-There is a real consolation either way: the replacement criterion below **locates
-the elbow** rather than merely tolerating it, so we can say per family where the
-band goes bad instead of guessing.
+Two things worth keeping from it: **the plateau has an upper end as well as a
+lower one** — the local rate turns back up at the float64 floor — and
+**Richardson is worse than the raw local rate here**, converging from the wrong
+side, because the correction in the elbow region is not `1/T`-shaped. Reported,
+not leaned on.
 
 ### The overnight decision, still open
 

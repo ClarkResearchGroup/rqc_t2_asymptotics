@@ -2051,3 +2051,46 @@ its demonstration.
 complete's lumped kernel has **at most 9 nonzeros per row at every n**. CSR
 instead of dense is a measured **100x** and is the difference between reaching
 n=32 and n=256 (dense prediction 3409 s against a 7.7 s sparse run).
+
+## THE CYCLE IS SOLVED IN CLOSED FORM — Theo's prediction lands
+Every one of the `2^n` same-sign eigenvalues is
+
+    lambda(W) = 1 - sum_{k in W} eps_k ,  |W| even,  eps_k = [1 + 2c cos(theta_k)]/n
+
+with **periodic momenta for one parity block and antiperiodic for the other**,
+assignment `p == n (mod 2)` — which is the Theorist's predicted boundary-condition
+split, confirmed eigenvalue-by-eigenvalue against the dense route at n=4..12, q=2
+and q=3, both blocks, worst deviation **7.1e-15**. So
+
+    lambda_1 = 1 - 2[1 - 2c cos(pi/n)]/n
+
+and **the eigensolver is retired for this family.**
+
+The `~1.8x` gap ratio against the path is not empirical either: it is the exact
+identity `2(N-1)/N`. **The path removes one wall mode; the ring removes two.**
+
+## §B's DEPTH CONDITION IS IN THE WRONG UNITS — T >= 3n, not T >= 3
+Settled on the cycle: §B's *size* condition `n >= 7` reproduces exactly and
+independently, but its depth condition is **`T >= 3n` — three gates per site — not
+`T >= 3` layers.** This is the depth-normalisation difference between
+one-gate-per-layer graph families and layered brickwork, landing inside a
+cross-cutting condition where it is invisible. A factor of n in a threshold.
+
+## A NEAR-MISS PRESERVED AS A DELIBERATELY INERT TOOTH
+The occupied-set form of the cycle spectrum ("even-cardinality subset sums") is
+right to **3e-16 at even n and wrong by 2e-2..7e-2 at odd n.** Kept in the code as
+a tooth that is inert at even n precisely so the parity trap cannot be re-entered
+silently. Same shape as the star's tolerance near-miss: **a form that is exactly
+right on the half of the domain you happen to test first.**
+
+## DECISION ROUTED — tests/test_registry.py, fixture rot instance FOUR
+`test_declared_but_unimplemented_raises_its_own_error` now fails: brickwork's
+activation made **all seven cells ACTIVE**, so there is nothing left for the test
+to pin and it would otherwise pass vacuously. Its own docstring anticipated this
+and framed it as a decision.
+
+**Fourth instance, and the fourth to break at the moment the project made
+progress.** The established fix is the one already applied to its neighbour: a
+**synthetic** coordinate that cannot rot, rather than a real cell held back from
+ACTIVE to keep a test alive. Routed to the auditor; correctly reported and not
+self-fixed by the family agent, whose cell it is not.

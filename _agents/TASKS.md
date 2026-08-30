@@ -1964,3 +1964,90 @@ log-amplitude-ratio converging by Richardson to **1.6480** against
 
 `[FITTED]`, q=2, n=68..448. Since `3 = (q+1)/(q-1)`, the natural guess off q=2 is
 `((q+1)/(q-1))^(3/2)` — **not measured, do not quote.**
+
+## PLAN-D17 CONFIRMED ON A FOURTH FAMILY — and it does more than I wrote
+Cycle tested it with `lambda_1` from its **closed form** — stronger than an
+eigensolve, since it shares no code with the curve. q=2, same-sign, deep decade
+1e-2 -> 1e-3, nothing fitted: **-0.00% at every n = 4,7,8,9,10** (9.405, 27.695,
+34.138, 40.577, 46.979). Better than the star's 0.19%.
+
+Two upgrades to fold in, neither of which I stated:
+
+**(1) Quote it PER DECADE, because it LOCATES THE ELBOW.** The only deviations of
+size (-2.2%, -3.3% at n=5,6) sit on the *shallow* decade 1e-1 -> 1e-2. So a
+deviation confined to the shallow decade **is the elbow, not a failure** — a
+diagnosis §1.2's slope test cannot make at all.
+
+**(2) It holds identically on the ADDITIVE readout**, same predicted spacing,
+within 0.03% at every n. That is §0.7's "both readouts decay at the same rate and
+the whole separation is in the amplitude", **measured directly on a family whose
+rate is closed form.**
+
+## §A G3 IS WRONG BY A FACTOR OF 2 ON THE CYCLE — momentum selection
+G3 says `g_out(1)` "is the single number that decides whether every step below may
+be taken at rank one." On the cycle the all-zeros label is rotation-invariant, so
+`c_i(a*) != 0` only if the excitation set is invariant under `k -> -k`. Mass on
+momentum-carrying modes: **2.2e-30, 3.9e-29, 1.1e-25, 6.2e-26** at n=6,8,10,12 —
+`c_2(a*) = 0` **exactly**, since `lambda_2` has multiplicity 4 and carries
+momentum `+-2pi/n`. So the gap that governs truncation is `g_eff = 2 g_out(1)`,
+**factor 2.0000 at every n=6..18 and both q** — a factor of 2 in every handover
+depth. The single number is the right idea; the wrong eigenvalue is being read.
+
+## A REFUTED CLOSED FORM, recorded so nobody re-adopts it
+Cycle amplitude `A(n) = a n^2 + O(1)`, `a = 0.04503 +- 0.00005` at q=2 `[F]`.
+`a = 10c/(9 pi^2)` reproduces q=2 to **3e-5 — five significant figures — and is
+wrong by a factor of 3 at q=3.** Five figures at one q is not evidence. The
+q-dependence of `a` is that family's top open question.
+
+## THE ELBOW SWALLOWS THE DELIVERABLE'S OWN EPS BAND — general, not family-specific
+On complete, handover depth `ln(R/eta)/ln(lam_1/lam_2)` is **~2.2x the
+depth-to-reach-1e-3 at every n from 32 to 256**. So the band we have committed to,
+eps in [1e-3, 1e-1], sits **inside** the elbow. Fitting an amplitude there returns
+a plateau spread of **5-8% instead of 1e-6**.
+
+**Any family whose `g_out` is O(1/n) has this shape.** That is a statement about
+the deliverable, not about one cell, and it pairs with D17(1): the shallow decade
+is where the elbow shows.
+
+## complete: s_inf = 5/6 EXPLAINED rather than fitted
+Upstream's conjectured `s_inf = 5/6` (extrapolated 0.834 +- 0.002 from a fitted
+slope) is **exactly `1 / lim_n n(1 - lambda_1)`**, measured directly:
+
+    n(1-lambda_1) = 6/5 - (4/5)/n + O(n^-2)     q=2, n = 32..8192
+    equivalently  1-lambda_1 = 18/(5(3n+2)) + O(n^-3)
+
+Affordable because the dominant mode sits in the **trivial S_n isotypic**, so
+`lambda_1` comes off the n+1-state Hamming-weight chain as a symmetric tridiagonal
+solve — checked against the full spectrum at n=6..80, agreement <= 2.7e-15.
+Amplitude `A(n) = (3/4)(n+2) + O(1/n)`; at n=256 predicted 193.500 against
+measured 193.543. **Both inputs measured independently of any slope fit.**
+
+## complete: NOTHING MAY BE FITTED ON n <= 20
+Local slope `d(T/n)/dlnn`: **+0.081, -0.185**, +0.198, +0.456, +0.612, +0.699,
++0.738, +0.766. Over n<=20 it is ~zero and **at one point negative**, against
+upstream's quoted 0.2-0.4 in that window — likely a different notion or eps, and
+**the two must not be compared without saying so.**
+
+## Three more measured playbook corrections from complete
+- **§B's crossover is n>=8, not n>=7**, with n=6 a definite exception (argmax h=n
+  at n=4,6; h=0 for every n=8..64, tie count 1). So relative_weak and
+  anticoncentration are the same curve for n>=8.
+- **§C's warning, measured:** the additive argmax is a *different label* and
+  separates at n=20 — mixed additive argmax is `h = n/4 + 1` exactly (6,7,9,11,13,
+  17 at n=20,24,32,40,48,64) against the relative argmax's `n-1`. They coincide in
+  same-sign. The two claims are different claims.
+- **The two sectors scale differently**, not by a constant: same-sign
+  `Theta(n log n)`, mixed `Theta(n^2)`, because the mixed dominant row `h=n-1` has
+  reference mass ~`3/4^n` so `ln A ~ n ln 4`. Predicted 4776 layers at n=64,
+  measured 4828.
+
+## "A too-clean plateau is a symptom" — reproduced as a measurement
+complete, n=16 same-sign: floor **5.6e-20 with reprojection against 1.05e-15
+without (19000x)**, tail flatness 1.38 with against **0.00 without**. The
+un-reprojected tail is a *perfectly clean constant*. The playbook's warning now has
+its demonstration.
+
+## SPEED, worth promoting to shared: CSR on the lumped kernel
+complete's lumped kernel has **at most 9 nonzeros per row at every n**. CSR
+instead of dense is a measured **100x** and is the difference between reaching
+n=32 and n=256 (dense prediction 3409 s against a 7.7 s sparse run).

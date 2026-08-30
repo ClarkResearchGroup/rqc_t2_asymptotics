@@ -2912,3 +2912,130 @@ Both family-specific, both bound for `families/perfect_matching/theory.tex`.
 **And: the rung now looks like it is NOT a multiplicative constant** — which, if it
 holds, means the "leftover factor 2.1 at q=2, 1.75 at q=3" framing was the wrong
 shape from the start.
+
+## SH5 LANDED — AND THE BLAST RADIUS IS EMPTY. NOTHING PUBLISHED IS CORRUPT.
+Suite **201 passed / 4 skipped**. F30's *mechanism* is right; **its blast radius is
+not**, checked three ways:
+- **PM's fitted box is q=2** (`formulas.md`: n=64..1024, n=128..1024).
+- **PM's lumped and pair-chain routes call no support mask at all** —
+  `lumped.pi_label` is a closed form with exact zeros, deliberately, with a comment
+  saying so.
+- **Every recorded PM value at q!=2 is phase0 at n<=6.**
+
+The n=15 figure is real and independently reproduced, **but it is a HAZARD, not a
+BLAST RADIUS, and those are different claims.**
+
+**I AMPLIFIED THE ALARMING VERSION WITHOUT CHECKING IT.** I told the user PM's
+constants "need re-checking" and that the bug "fires inside numbers we have already
+published." Neither was established — I took a severity claim from one report and
+passed it on as a finding. **This is my dropped-qualifier error class again**, in
+its most consequential form yet, because the qualifier I dropped was the one
+separating *could* from *did*.
+
+**And the auditor names the trap exactly:**
+
+> **"I nearly let the alarming answer through unchecked because checking it looked
+> like complacency."**
+
+That is the **mirror of "don't let a comfortable answer through unchecked"**, and it
+is the harder one, because verifying a scary claim feels like minimising it. **Both
+directions get checked. Record it as a pair.**
+
+## (b) ANSWERED: the gating hides it at q=2 ONLY, and the crossover is q-dependent
+First n at which the mask deletes genuine support, measured off `haar_kernel`:
+
+    same-sign   26 / 40 / 55 / 69     q = 2/3/4/5
+    mixed       26 / 15 / 12 / 10
+
+**At q=3 the mixed crossover is n=15 and the dense/row routes already run at
+n=14 — one step, not fifteen.** "n ~ 25" was the q=2 number all along.
+
+## THE DESIGN IS BETTER THAN MY DECISION — accepted
+I ruled that the default does not survive and the argument becomes required. He did
+neither, because required would have meant **editing seven family files owned by
+live agents.** Instead `reference=None` means **UNDECLARED and is VERIFIED rather
+than guessed**: `_support_mask` computes **both** masks and proceeds **only if they
+agree**, refusing with both options named when they differ. Measured: they agree at
+every undeclared call site and differ on the traced witness.
+
+> **A default records a coincidence. A required argument records that someone
+> thought about it once. This records that the answer is right.**
+
+So not declaring **cannot be wrong, only refused**; no family file changed; and SH6
+(declare explicitly at the seven sites) becomes a real follow-up owned by the cell
+owners rather than a blocker. **Adopting his design over mine** — and the reasoning
+about not editing live-owned files is the part I should have supplied in the
+instruction.
+
+## SH7 — FOUR RE-IMPLEMENTATIONS OF THE SAME MASK LIVE OUTSIDE `shared/`
+`graphs/complete/chains.py:320` (**a global max, not a row max — more exposed**),
+`graphs/complete/gate.py:119`, `brickwork/{open,periodic}_boundary/phase0.py:531/539`.
+All safe at current sizes, **none protected against the next one.** His words, and
+they are the argument for auditing by behaviour rather than by file:
+**"this is the part I would not have found by patching `shared/` alone."**
+complete's production large-n readout uses an absolute `Pi > 1e-300` and is safe,
+**which is why n=256 was never affected.**
+
+## A GUARD MADE INERT BY SHARING A CONSTANT WITH WHAT IT GUARDS
+`assert_no_leakage_off_support` sat directly above the exact failure and was
+near-inert. The arithmetic is the whole point: the mask deletes entries with
+`H <= 1e-12*rowmax <= 1e-12` **by construction**, and the guard's threshold is an
+absolute `1e-12` on `K`. Measured at n=10 q=5 mixed, H=2.5e-13: **a planted
+`K/H = 3` gives pair 0.0 with the guard silent; `K/H = 10` is the first value
+caught.**
+
+> **Two clauses calibrated to the same constant are one check.**
+
+That generalises well past this file and belongs in the auditor's standing list.
+
+## The reported-max rule is now FREE, and correctly scoped
+`reference_mass_ratio` is a primitive; `pair_functional` returns
+value/column/pi-ratio/tie-count; `notions_at_depth` emits `pi_at_arg_*` and
+`arg_relative_col_*`/`ties_relative_col_*` **unasked.** Asserted **only on the
+traced branch** — because on a closed-form reference **the worst label is SUPPOSED
+to be in the tail (§0.3), so asserting there would refuse the right answer.** A rule
+applied without its scope would have become the next false alarm.
+
+Gates added, **each shown to fire, each with a control**: `assert_support_gap`
+(fires on `haar_kernel(15,3,mixed)` and `(10,5,mixed)`, silent on the traced witness
+which has 11 orders of clean gap), `assert_max_not_pinned_to_tolerance` (fires at
+the star's own 2.4e-12), an exact-zero-agreement clause in `assert_haar_reference`,
+and the undeclared-disagreement refusal.
+
+## The two tests, resolved the two different ways they needed
+- **Registry:** converted to a synthetic coordinate, with the milestone in the
+  docstring — **all seven cells ACTIVE as of 2026-08-30, tripwire fired on its
+  designed terminal case.**
+- **`test_notions`:** `ties_relative_col_*` added, and the literal count replaced
+  with something **strictly stronger, not looser** — the arg/ties map checked in
+  **both** directions (a `ties_` with no `arg_` was previously invisible), and both
+  sectors required to carry the same diagnostics (a key added for one sector only
+  was previously invisible). **Keeping it.**
+- **Instance five found and deliberately LEFT**: two registry tests hard-code
+  `perfect_matching` and `uniform_random_matching` as fixtures for a
+  family-independent property. Green, and he would rather they be converted in a
+  commit that is about them. **Agreed — a correct fix bundled into an unrelated
+  commit is how the next person loses the reason.**
+
+## THE GIT INDEX IS SHARED STATE — MY INSTRUCTION WAS UNSOUND
+**Another agent's `git commit` swept his staged index into `874120f` under their
+message.** So "stage only the paths you touched" **does not protect anyone if
+someone else commits**, and I have been issuing it as though it did. This is the
+same root as the three in-flight `git add -A` sweeps already on record.
+
+**New standing rule, replacing it: agents commit with explicit pathspecs —
+`git commit -- <paths>` — which commits those paths regardless of what is in the
+index.** Never `git add` followed by a bare `git commit`.
+
+**Also mine: SH2 and SH4 were displaced from his queue by my own addenda and remain
+unworked.** I stuffed a queue and then treated it as a queue.
+
+**Footnote, and it is the fourth staleness instance from me this shift:** the
+"201 passed" baseline I gave in his brief **was already stale by one family
+activation** — on arrival the suite was 200 passed / 1 failed / 4 skipped. I keep
+handing agents numbers that were true when I wrote them down.
+
+**Second footnote:** the first time I tried to apply my own new pathspec rule I
+wrote `git commit -- <paths> -m "..."` and git read the message as a pathspec. The
+correct form is **`git commit -m "..." -- <paths>`**. Recorded because the rule is
+worthless if the form is wrong.

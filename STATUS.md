@@ -29,35 +29,58 @@ siblings. Perfect Matching is the preferred literature name.*
 
 ## Needs you
 
-**One decision, and it is a real fork.** Everything else is clean: all five
-documents compile, 201 tests pass.
+### REMINDER YOU ASKED FOR: the strong-relative issue
 
-### The strong row changed shape overnight, and it conflicts with your table rule
+You said you would think about it today. What is on the table:
 
-`kappa` is **not a constant.** The eps-first limit *diverges* — `kappa_exact(n)`
-runs `0.011 -> 7.5e6` over n=8..28, roughly `e^{1.15n}`. So the limits do not
-commute, in the opposite direction from the hopeful one, and the fitted
-`20.08757449614136` records least-squares arithmetic rather than a measured
-constant. The derived amplitude **varies 5x inside its own fit window.**
+- **`relative_strong` is the only notion in a different complexity class** —
+  `T = Theta(n)` where the other eight are `Theta(ln n)`. 59 layers against 17
+  at n=36, eps=0.01.
+- **It merges with nothing** in the summary table, has **no closed-form
+  amplitude**, and **no dominant-pair theorem exists for any family** — so its
+  constant term is undetermined *by construction, not by drift*.
+- Its two quoted eps-coefficients were **withdrawn**: 1.52/1.35 belong to the
+  mixed additive row (upstream's slip, inherited through our canonical file into
+  my reporting). The surviving 1.28 is not separable from a co-parameter since
+  corrected 1.40 -> 1.512942, so it cannot be quoted either.
+- Its slope **is** derived: `ln(q^2)/ln((q^2+1)/2) = 1.512942` at q=2.
 
-What replaced it is a derived *form* with one fitted **time origin**:
+### The overnight decision, still open
 
-    A(n,T) = A_fluid(n) * (a*tau + b)^2,   tau = T - log_m N
-    a = 0.663855  at q=2  -- CLOSED FORM, confirmed two independent ways
-    b                     -- fitted, a crossover constant, not derived
+The strong row's amplitude now depends on `T`, so depth-to-reach is **implicit**
+and your written-out-and-readable rule pulls against the better model. Both
+options are below in the shift log. **The red ink's meaning has changed either
+way** — it marks "one fitted constant", and the row now carries a derived form
+with a fitted time origin.
 
-**It breaks the floor `lem:kappaeps` proved no constant could reduce**: eps-span
-0.902 -> 0.106 at q=2 (**8.5x**) and 0.508 -> 0.065 at q=3, with the parameter
-count unchanged. That is exactly the thing you said you wanted and a better
-constant could never give.
+### Live from before
 
-**The cost, and the decision:** the amplitude now depends on `T`, so
-depth-to-reach is **implicit** — `T` appears in `lambda^{2T}` and again inside
-`(a*tau+b)^2`. The clean written-out row and the better model now pull against
-each other.
+| # | | when |
+|---|---|---|
+| 7 | **Results naming** for ~60 (family x notion) plots — deferred twice, goes live with plots | today |
+| — | **Tier 3's contents**, and whether the ablation study earns its own tier | after Tier 2 |
 
-| option | |
+## The overnight shift, 2026-08-30
+
+**Cap lifted 120s -> 600s**, temporary, recorded as such. Two tests pinned
+literals above the old cap and below the new one; fixed by deriving them from
+the constant — the same defect the auditor fixed in `test_registry.py`.
+
+**Six agents running:**
+
+| | |
 |---|---|
+| Speed Auditor | cost model for the graph families, **reporting first** so the implementers are not running blind |
+| Archivist | finding the **brickwork** code (you flagged she may not know where it is) + the graph-family gather you asked for |
+| Implementer (cycle) | exact numerics; carries a **testable prediction** — the cycle's parity blocks may be the periodic/antiperiodic free-fermion problems |
+| Implementer (star) | exact numerics; **the cheapest test of whether the continuum is about connectivity** — a star is not 1D |
+| Implementer (complete) | exact numerics; **all-to-all with the graph layer rule**, so it separates connectivity from layer rule directly |
+| Theorist | the `ell^1` rung and `b` — the two quantities the kappa result left underived, and probably one unknown |
+
+Every implementer was told to do structure first and **hold expensive runs until
+the Speed Auditor reports**, per your rider.
+
+---|---|
 | **(a)** Tier 1 keeps the explicit constant-`kappa` row; the derived form lives in Tier 2 | table stays readable at a glance; the headline number stays one we know is arithmetic |
 | **(b)** Tier 1 takes the new form | honest, but adds a log-log term to one row and breaks the shared-shape property that made the table work |
 

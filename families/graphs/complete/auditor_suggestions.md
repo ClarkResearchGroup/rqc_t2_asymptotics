@@ -147,3 +147,79 @@ same correction; F36 carries the wording for it.
 this family's own `log_reference_masses`. I did not re-bisect either wall and I
 did not check the mixed sector or `h > 0`; the published walls are taken as
 given and are *corroborated* by, not derived from, the table above.
+
+---
+
+# Review C20 — 2026-08-30, Adam Auditor
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Dense `2^n` route, same-sign, closed-form reference; readout gated bitwise
+(`0.000e+00`) against `shared.notions.anticoncentration` and
+`shared.notions.relative_error(..., strong=False)` before use.*
+
+### [correctness] F43 — the Dominant-label proposition carries an `n` range and NO depth range, and is false at every `n` in its range below a measured `T*(n)`; the `n` threshold is also `q=2`-only — OPEN
+
+**Where:** `families/graphs/complete/theory.tex:229-235`
+(`\begin{proposition}[Dominant label]\emph{[V]}`), and the sentence it licenses:
+*"So for `n>=8` the `relative_weak` and `anticoncentration` curves are the same
+curve."* Inherited by `theory/all_families.tex` §D as "merge, measured `n>=8`;
+`n=6` a stated exception" and by `PATTERN.md:3356`.
+
+**Finding, part 1 — the missing depth range is not vacuous.** The proposition
+says the same-sign `arg\max_b` is the all-zeros label *"for every
+`n=8,12,16,20,24,32,40,48,64`, tie count 1 throughout"*, with no `T` quantifier
+at all, and then concludes the two curves coincide. Measured `T*(n)` = the first
+live depth from which the merge holds at every larger live depth
+(`q=2`, `T=1..200`, live = `relative_weak > 1e3 * row_functional_floor(n)`):
+
+| `n` | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|
+| `T*` | never | never | never | 16 | **18** | 19 | 21 |
+
+At `n=8, T=10` — well inside the live range — the ratio
+`anticoncentration/relative_weak` is `0.4259`, i.e. **anticoncentration is
+`2.3x` low**, and the argmax pair is `(255,255)`, the all-ones label, tie count
+1. At `n=10, T=20` the ratio is `0.9948`, still not the merge. The proposition
+is true for `n>=7` **and `T>=T*(n)`** and false for every `n` in its range below
+that. It reads today as an `n`-only statement and is quoted that way downstream.
+
+**Part 2 — the `n=4` and `n=6` exceptions are not depth-transient, and one of
+them is misdescribed.** At `n=4` and `n=6` the merge holds at **no** live depth
+at all (`0/106` and `0/174`), with the ratio settling to `0.2466` (`n=4`) and
+`0.9204` (`n=6`) and the argmax pinned at the all-ones label. The file's
+`n=4,6` exception is therefore correct; what it does not say is that at `n=6`
+the deficit is a stable `8.0%` at every depth, not a shallow-depth artefact.
+`n=5` is not in the file and also never merges (ratio `-> 0.64`).
+
+**Part 3 — `n>=8` is a `q=2` number.** Measured at `q=3`, dense, `T=1..150`:
+
+| `n` | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|
+| `T*`, `q=2` | never | never | never | 16 | 18 |
+| `T*`, `q=3` | never | **7** | **8** | **9** | **10** |
+
+So at `q=3` the threshold is `n>=5`, not `n>=8`, and `T*` at `n=8` is `10`
+rather than `18`. Both thresholds move by roughly a factor `2` between `q=2`
+and `q=3`, in the same direction. Neither is stated with a `q`.
+
+**Why this matters beyond bookkeeping.** `theory/convergence_notions.tex:470`
+makes the merge *"a property of a particular family, size and depth,
+established only by measuring it there"*, and `PATTERN.md:3356` currently
+records the regime as **settled** on the strength of this cell and `cycle`. It
+is settled at `q=2`, above a `T*` neither cell tabulated, and it is a different
+regime at `q=3`.
+
+**Suggested fix.**
+
+1. Add the `T` quantifier to the proposition: `arg\max_b = \vec 0` for `n>=7`
+   and `T >= T*(n)` with the table above, and say `T*` was measured on
+   `n=4..10` and is *unmeasured* at the larger `n` in the proposition's own list
+   (`n=12..64`) — the argmax there was presumably read at one depth, and F40 in
+   `families/graphs/star/auditor_suggestions.md` is the same defect biting on a
+   different cell.
+2. Add `q` to the verified range and the `q=3` row.
+3. Report `pi(argmax)/pi_max` next to the argmax: it is `1.000` when the
+   all-zeros label wins (that label *is* `pi_max` in the parity-0 block) and
+   `1.5e-4` (`n=8`) / `1.7e-5` (`n=10`) when the all-ones label wins. That one
+   number distinguishes the two regimes at a glance and costs nothing —
+   `shared.notions.pair_functional` already returns it.

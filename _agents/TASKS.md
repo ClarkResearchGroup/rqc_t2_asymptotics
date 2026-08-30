@@ -6340,3 +6340,100 @@ amplitude claim and the curve claim, derived and measured independently, agreein
 **And the source paper's own closing line on that page:** *"It may be possible to
 understand these results more clearly by determining the dominant eigenvectors of
 the star graph."* **The step the user added is the one the paper asked for.**
+
+---
+
+## C20 — the anticoncentration/relative_weak merge, per cell — Adam Auditor, 2026-08-30
+
+Nine findings filed, `F40`–`F48`. **Filing does not notify anyone**; the owners
+are named per item. Everything measured on the dense `2^n` route,
+`/opt/miniconda3/envs/rqc-t2/bin/python`, readout gated **bitwise**
+(`0.000e+00`) against `shared.notions` before being used against any document.
+
+### The grid, replacing the transplanted column header
+
+`anticoncentration == relative_weak`, `q=2`, live depths only
+(`relative_weak > 1e3 x row_functional_floor(n)`). `T*` = first live depth from
+which it holds at every larger live depth.
+
+| cell | verdict | status | verified range | argmax pair | ties | `pi(arg)/pi_max` |
+|---|---|---|---|---|---|---|
+| `perfect_matching` | merge, `T>=T*`; **never at `n=4`** | **measured** (own `T*` table) + reproduced here | `q=2`, `n=4..64`, `T<=16` | `(0,0)`, complement-tied | 4 | `1.000` |
+| `graphs/complete` | merge, `n>=7` **and `T>=T*(n)`** | measured; **no `T` range in the file** | `q=2` `n=4..10` `T<=200`; `q=3` `n=4..8` | `(0,0)` | 1 | `1.000` |
+| `graphs/cycle` | merge, `n>=7` and `T>=T*(n)`; **`T>=3n` is false at `n=7,8`** | measured `[V]`, **not** "stated" | as above | `(0,0)` | 1 | `1.000` |
+| `brickwork/periodic` | merge at **every** live `T`, no `T*`; **not at `n=4`** | measured + reproduced `n=6,8,10` | `q=2`, `T=1..150` | `(0,0)` | 1 | `1.000` |
+| `graphs/star` | **never**, any `n`, any live `T` | measured here, `q=2` **and** `q=3` | `q=2` `n=4..10` `T<=200`; `q=3` `n=4..8` | `(b,b)`, heaviest even-`|b|` | 1 | `3^{-(n-1)}`/`3^{-n}` |
+| `graphs/path` | **never** | measured here — **cell was unaddressed** | as star | `(b,b)`, both endpoints anti | 1 | `s^2 = 0.111` |
+| `brickwork/open` | **never** | own file + reproduced | `q=2` `n=4..10` | **off-diagonal**, e.g. `(257,513)` | 512 | `0.111` |
+
+Measured `T*(n)`, and **both thresholds move with `q`** — every recorded value
+in the repo is `q=2`:
+
+| | `n=4` | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|
+| `complete`, `q=2` | — | — | — | 16 | 18 | 19 | 21 |
+| `complete`, `q=3` | — | **7** | **8** | **9** | **10** | | |
+| `cycle`, `q=2` | — | — | — | 24 | 26 | 27 | 30 |
+| `cycle`, `q=3` | — | **9** | **11** | **12** | **14** | | |
+
+### Findings, by owner
+
+- **`graphs/star`** — `F40` (argmax measured at one depth, claimed over two
+  decades; leader crosses over inside the window at `n=10,12`) **APPLIED in
+  `theory.tex`, STILL OPEN in `phase1.py:244-251`**; `F41` (the parity/`c_b`
+  coordinate swap and the reversed attribution to the Belkin paper) **APPLIED**;
+  `F47` (*"differ only in their amplitude, so their curves are parallel"* is
+  refuted by the same subsection's crossover result — measured drift `1.32`
+  layers, `7.8%`, at `n=12` inside `[1e-3,1e-1]`) **OPEN**; `F48`
+  (`Theta(q^{-n})` corroborated at `q=2,3,4`; the quoted `0.53` is a finite-`n`
+  artefact of a ratio converging to `1/q`) **OPEN**.
+- **`graphs/cycle`** — `F42`: `T >= 3n` is measured false at `n=7` (`T=21,22,23`,
+  ratio `0.890/0.928/0.965`) and `n=8` (`T=24,25`); `T*` is `24,26,27,30`. Both
+  thresholds are `q=2`-only. **OPEN**.
+- **`graphs/complete`** — `F43`: the Dominant-label proposition has an `n` range
+  and no `T` range, and is false below `T*(n)` at every `n` in it (`n=8, T=10`
+  under-reports by `2.3x`). `n>=8` is a `q=2` number; at `q=3` it is `n>=5`.
+  **OPEN**.
+- **`graphs/path`** — `F44`: the merge is **false** here at every `n=4..10` and
+  every live `T`, `q=2` and `q=3`; leader is the two-endpoints antisymmetric
+  label, `|b|=2`, tie count 1. The cell was unaddressed; now measured. **OPEN**
+  (informational — nothing in the family asserted otherwise).
+- **`brickwork/periodic_boundary`** — `F46`: `cl:anti` reproduces and holds
+  **wider** than claimed (every live `T`, not just the `eps` window); the `n=4`
+  exception reproduces at `0.129600`. **OPEN** (widen the range, add `q`).
+- **`perfect_matching`** — `F45`: the "unresolved number" at `n=4` is resolved.
+  `PATTERN.md:1913`'s `34%` **is** this family's stored `0.3414650817849785`
+  (`= 1 - 0.658535`) to ten digits — reproduced, not discrepant. `PATTERN.md`'s
+  *sentence* is still wrong: `h=2` wins by `51.9%`, and `34%` is the loser's
+  shortfall. **OPEN**.
+
+### For the Manager — `theory/all_families.tex`, his file, corrections sent separately
+
+`graphs/path` is listed in §D as *"not addressed anywhere"* while **§B of the
+same document measures it** (ratio `4.393/3.175/2.957` at depth 30). `cycle` is
+listed "stated" and is `[V]`. `perfect_matching`'s `n=4` and
+`brickwork/periodic`'s `n=4` exceptions are dropped when their cells' claims
+enter the table. `complete`'s "`n>=8`" and `cycle`'s "`T>=3n`" both need a `q`.
+
+### The mechanism hypothesis: verified, and it is a tautology
+
+`ratio == 1 <=> the argmax pair is (0,0)`: **4620/4621** live points, seven
+cells x `n in {4,6,8,10}` x `q in {2,3}` x `T=1..150`, the one exception at the
+roundoff boundary. **The count certifies almost nothing** — the two are equal by
+definition whenever `(0,0)` attains the max and the entry is above Haar. The
+only non-definitional content is the sign clause, measured separately:
+`0` live depths with `anticoncentration <= 0`.
+
+The substantive replacement, offered as a hypothesis with its exceptions named:
+**the merging cells are exactly the vertex-transitive connectivities**
+(`K_n` twice, `C_n`, the ring) **and the failing cells are exactly the three
+with a distinguished site** (hub, endpoints, endpoints). Four–three, and it
+matches `belkin_2designs.tex:587`'s own sentence — *"optimal experiments involve
+entangled states near edges of the geometry and product states in the bulk"*.
+It is a large-`(n,T)` statement, false at small `n` in three of the four merging
+cells, and unproved.
+
+**And `graphs/path` is a second instance of the `brickwork/open` effect, not of
+the star's** — same label (`|b|=2`, `pi/pi_max = 0.111`), different from the
+star's (`3^{-(n-1)}`). §B calls it "a second instance of a known effect" citing
+the star; the reference measure says otherwise.

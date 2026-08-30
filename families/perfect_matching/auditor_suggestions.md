@@ -2571,3 +2571,76 @@ table and `T in {2,4,8}` for the bridge, PM's pair chain only. **Not** checked i
 the mixed sector, at other `q`, on the shell chain, or on any other family — the
 star and complete figures quoted above are those families' own measurements, not
 mine.
+
+---
+
+# Review C20 — 2026-08-30, Adam Auditor
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Dense `2^n` route via `shared.kernels.apply_layer` on `ensemble.layers(n)`,
+same-sign, closed-form reference; readout gated bitwise (`0.000e+00`) against
+`shared.notions`.*
+
+**Context.** This cell's `anticoncentration == relative_weak` record
+(`formulas.md:940-990`, `theory.tex:111-113`) is the best-documented of the
+seven — a `T*(n)` table over `n=4..64` with the `n=4` case written as `—`
+meaning *never*, an explicit verified range (`q=2`, `T<=16`), and the
+lower-side-only reading spelled out. Independently reproduced here at
+`n = 4, 6, 8`: merge exact from `T=3` at `n=6,8`, and at **no** depth at `n=4`.
+No finding against the claim.
+
+### [correctness] F45 — the "unresolved number" at `n=4` is resolved: `PATTERN.md` §2.1's `34%` is this file's own `0.3414650817849785`, to ten digits. It is not a discrepancy; it is a complement — OPEN
+
+**Where:** `families/perfect_matching/formulas.md:980-990` (*"We have reproduced
+the exception and not the number... Recorded as an open discrepancy, not
+resolved in either direction."*) and `PATTERN.md:1913` (*"`n = 4` is a
+documented exception where `h = 2` wins by 34%"*).
+
+**Finding.** There are **three** numbers in play at `n=4, T=16` and they are
+three descriptions of two objects. Measured:
+
+| quantity | value |
+|---|---|
+| `relative_weak` = `max` over pairs `(b,a)` of `|K/H-1|` | `9.6601e-5`, argmax pair `(5,5)`, a weight-2 label |
+| row-`0` max, `max_a |K(0,a)/H(0,a)-1|` | `6.3615e-5` |
+| `anticoncentration` = `K(0,0)/H(0,0)-1` | `4.1893e-5` |
+| **row ratio** `row0max / relative_weak` | **`0.658534918`** |
+| **anticoncentration ratio** `anticoncentration / relative_weak` | **`0.433669336`** |
+
+So:
+
+* `0.658535` in `formulas.md` is the **row** ratio, and the file names it
+  correctly (*"the extremal row is `0.658535` of the maximum"*);
+* `-0.3414650817849785` in `reference/phase13.json` is `1 - 0.658535`, the
+  **shortfall of that row**;
+* `PATTERN.md`'s `34%` is that same shortfall, `0.341465`, to every digit
+  `PATTERN.md` quotes. **The number was reproduced; nobody recognised it because
+  it is written as the complement of the number this file stores.**
+* the file's own per-depth table row `4 | ... T >= 3 -> 0.566` is
+  `1 - 0.433669`, the shortfall of the **anticoncentration** ratio — a different
+  object, correctly recorded, sitting forty lines from the other one.
+
+`PATTERN.md`'s *sentence*, however, is wrong in the way the ratio/shortfall
+inversion always is: it says *"`h = 2` wins by 34%"*, but `h=2` beats the
+`h=0` row by `1/0.658535 - 1 = 51.9%` — which is the figure `formulas.md`
+already quotes. `34%` is how far the `h=0` row falls **short**, not how far
+`h=2` wins by. Same shape as the auditor's own note *"a number described by its
+complement is a wrong number — prefer the factor"*.
+
+**Suggested fix.**
+
+1. `formulas.md:980-990` — close the open discrepancy: state that `PATTERN.md`'s
+   `34%` is `1 - 0.658535 = 0.341465`, i.e. this family's stored deficit, and
+   that the reproduction was exact. Keep the retraction of the *sentence*: the
+   winner's margin is `51.9%` (a factor `1.519`), not `34%`.
+2. Wherever either number travels, name which of the two ratios it is. The two
+   differ by a factor `1.519` **because the diagonal collapse fails in row `0`
+   at `n=4`** — `row0max = 6.36e-5` against `diagonal = 4.19e-5` — so
+   "the `n=4` exception" is two exceptions (the row is not the argmax, and
+   within that row the diagonal is not the row max) and only one of them is what
+   the anticoncentration claim is about.
+3. Ask the Manager to carry the `n=4` exception into
+   `theory/all_families.tex` §D, which currently records this cell as
+   "merge, MEASURED, `T >= T*`, with `T*=3` for `n<=12` and `2` for `n>=14`" —
+   dropping the `—` that this file's own table puts in the `n=4` column.
+   (Filed to him separately.)

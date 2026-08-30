@@ -133,3 +133,311 @@ able to fail — swapping the two multiplicity labels takes the classifier from
 `18/18` to `10/18`, rejecting exactly the eight multiplicity rows.
 
 `normalisation_bad` is gone; the key is `reference_mass_defect`.
+
+---
+
+# Review C20 — 2026-08-30, Adam Auditor — the anticoncentration/relative_weak merge, and the star's parity behaviour
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Every number below is from the dense `2^n` route, same-sign, gated bitwise
+(`0.000e+00` relative disagreement) against `shared.notions.anticoncentration`
+and `shared.notions.relative_error(..., strong=False)` before any claim is made
+against a document. Depths are counted live only where
+`relative_weak > 1e3 * shared.notions.row_functional_floor(n)`.*
+
+**First, the headline for this cell, and it is a confirmation:**
+`anticoncentration` **does not** equal `relative_weak` on the star, at **any**
+`n = 4,6,8,10` and **any** live depth `T = 1..200` at `q=2`, nor at
+`n = 4..8`, `T = 1..150` at `q=3`. Measured ratio
+`anticoncentration/relative_weak` at the deepest live depth: `0.128` (n=4),
+`0.376` (6), `0.473` (8), `0.427` (10) at `q=2`. The `DO NOT MERGE` verdict in
+`theory/all_families.tex` §D is correct and is now measured over a range rather
+than at one point. The argmax pair is on the diagonal, tie count 1, and sits at
+`pi(argmax)/pi_max = 3^{-(n-1)}` or `3^{-n}` — deep in the tail, as
+`PATTERN.md` §0.3 says it should be.
+
+The two findings below are about the *leader label*, not about the merge.
+
+### [correctness] F40 — the dominant-label claim is measured at ONE depth and asserted over a two-decade window, and the leader changes identity inside that window at `n=10` and `n=12` — OPEN
+
+**Where:** `families/graphs/star/theory.tex:131-137` (the claim) and
+`families/graphs/star/phase1.py:244-251` (the measurement).
+
+**Finding.** `phase1.py` records `argmax_pair`, `tie_count_pair`,
+`argmax_diagonal` and `collapse_ratio` at exactly one depth — the comment says
+so: `# the argmax at the depth where relative_weak ~ 1e-2`,
+`tk = int(round(rec['relative_weak@0.01']))`. `theory.tex` then states the
+result as a curve claim over `\varepsilon\in[10^{-3},10^{-1}]`. **The claim's
+range is two decades wider than the measurement's, and the extra range is where
+it is false.**
+
+Measured, over **all `2n` orbit representatives `(c_b,h)`** (not only the two
+candidates), by propagating those rows and taking
+`max_a |K(b,a)/H(b,a) - 1|` on the closed-form reference:
+
+| `n` | window `[1e-1 .. 1e-3]` | leader for the lower `T` | leader for the higher `T` | crossover `T` | `eps` at crossover |
+|---|---|---|---|---|---|
+| 10 | `T = 63..120` | `(0,9)`, `T<=82` | `(1,9)`, `T>=83` | **83, inside** | `1.80e-2` |
+| 12 | `T = 80..148` | `(0,11)`, `T<=137` | `(1,11)`, `T>=138` | **138, inside** | `1.88e-3` |
+| 14 | `T = 98..178` | `(0,13)` throughout | `(1,13)`, `T>=246` | 246, outside | `1.97e-5` |
+| 16 | `T = 116..208` | `(0,15)` throughout | `(1,15)`, `T>=534` | 534, outside | `9.35e-11` |
+
+**Control:** the `n=10` crossover reproduces the full `2^n` dense scan's value
+`T = 83` exactly, so the representative-row reduction is not what is producing
+it.
+
+`phase1.json` records `(1,9)` at `n=10` and `(0,11)` at `n=12`. Both are
+correct **at `eps = 1e-2`** and both are wrong over part of the window
+`theory.tex` claims:
+
+* `n=10`: `(0,9)` leads for `T = 63..82`, i.e. `eps` from `1e-1` down to
+  `1.95e-2` — the whole upper half of the window in log-`eps`;
+* `n=12`: `(1,11)` leads for `T = 138..148`, i.e. `eps` from `1.88e-3` down to
+  `9.7e-4`. **`n=12` is the smallest `n` of the claim's own stated range
+  `n=12..60`.**
+
+**The tie count is not protecting this, and that is the sharper half.**
+`tie_count_pair` is 1 at every depth, and it is 1 because `TIE_TOL = 1e-12`
+cannot see the actual margin: at `n=12, T=137` the runner-up is `0.99937` of
+the leader, and at `T=138` the new leader's runner-up is `0.99916`. A `6e-4`
+near-degeneracy is reported as `tie count 1`, and the leader claim rests
+entirely on it. This is the same shape as `theory.tex`'s own remark that the
+even/odd `lambda_1` margin is `1e-14` by `n=48` — a tie count at `1e-12`
+answers a different question from "is this argmax robust".
+
+**Suggested fix, three parts, all mechanical:**
+
+1. `phase1.py:244-251` — record `argmax_pair`, `tie_count_pair`, the runner-up
+   label and **the runner-up's ratio to the leader** at *each* of the three
+   `eps` targets (`1e-1`, `1e-2`, `1e-3`), and store the depth each was taken
+   at. The runner-up ratio is the number that makes the near-tie visible; the
+   tie count at `1e-12` cannot.
+2. `theory.tex:131-134` — restate as *"the leader is `(0,n-1)` at
+   `\varepsilon=10^{-2}` for `n=12..60`"*, and add the crossover depth as its
+   own measured row (the table above). A claim over a window needs the window
+   scanned, not one point in it.
+3. Add `T_cross(n)` to the family's recorded quantities: it is cheap (two rows,
+   `0.6 s` at `n=12`, `21 s` at `n=16`) and it is the number that says how far
+   the leader claim can be pushed. It leaves the window between `n=12` and
+   `n=14`.
+
+**What this does NOT affect.** The gap claim `T_2design - T_anticonc -> 2n
+ln((q+1)/(q-1))` is verified at `n=68..448`, where `T_cross` is astronomically
+beyond any live depth, so no published gap number moves. The exposure is
+`phase1`'s `n = 6..16` rows and any statement quoting `(0,n-1)` as *the* leader
+across the window at those sizes.
+
+### [correctness] F41 — "the parity alternation stops at `n=12`" names the wrong coordinate and states the reverse of the data; and "which is upstream's rule" attributes the opposite parity to the source — OPEN
+
+**Where:** `families/graphs/star/theory.tex:135-137`.
+
+> **Exception:** for `n=6..11` the leader alternates between `(1,n-1)` and
+> `(0,n-1)` --- the heaviest *even-parity* label, which is upstream's rule.
+> The parity alternation stops at `n=12`.
+
+Three separate defects, and they need separating because they have different
+fixes.
+
+**(a) The alternation that stops at `n=12` is in `c_b`, not in the parity — and
+the parity alternation STARTS at `n=12`.** Read straight off
+`results/phase1.json`'s own `argmax_pair` column:
+
+| band | `c_b` | `|b| = c_b + h` | parity of `|b|` |
+|---|---|---|---|
+| `n=6..11` | `1,0,1,0,1,0` — **alternates** | `6,6,8,8,10,10` | `0,0,0,0,0,0` — **constant even** |
+| `n=12..40` | `0` — **constant** | `n-1` | `1,0,1,0,...` — **alternates** |
+
+So the sentence attaches the word "parity" to the band where the parity is
+constant, and asserts that the parity alternation stops at the `n` where it
+begins.
+
+**(b) The two coordinates are not interchangeable, because the parity of `|b|`
+selects the reference AND the decay rate.** `shared/kernels.stationary` returns
+a different measure per parity block, and the blocks have different `lambda_1`.
+Measured here, one-layer same-sign kernel restricted to each parity block:
+
+| `n` | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|
+| `lambda_1` even | `0.8844738838` | `0.8993700656` | `0.9098650102` | `0.9180508263` | `0.9249044091` |
+| `lambda_1` odd | `0.8565922005` | `0.8765862895` | `0.8942877364` | `0.9089930178` | `0.9197682804` |
+| `ln(even/odd)` | `3.20e-2` | `2.57e-2` | `1.73e-2` | `9.92e-3` | `5.57e-3` |
+
+(The `n=8` difference `1.558e-2` and the `n=9` values reproduce this file's own
+Remark on the geometric split, so this is the same object it already records.)
+
+**The even block always wins.** Consequence, and it is the mechanism of F40:
+for **even** `n >= 12` the claimed leader `(0,n-1)` has `|b| = n-1` **odd**, so
+it lives in the **faster-decaying** block and *must* be overtaken at some finite
+depth — which it is, at `T_cross` in F40's table. For **odd** `n >= 13` the same
+`(0,n-1)` has `|b| = n-1` **even**, lives in the slower block, and is never
+overtaken. **So the star has a leader crossover at even `n` and none at odd
+`n`.** That is a genuine even/odd structure in `n`, it is what makes F40's table
+even-`n`-only, and the file does not have it.
+
+Sanity check of the mechanism rather than the conclusion:
+`T_cross ~ ln(A_odd/A_even)/ln(lambda_even/lambda_odd)`. `1/ln(lam_e/lam_o)` is
+`31, 58, 180` at `n = 6,8,10` against measured `T_cross = 25, 49, 83`, implying
+amplitude ratios `2.2, 2.3, 1.6` — `O(1)`, as it must be. Since
+`lambda_even - lambda_odd ~ 0.53^n` (this file's own measurement), `T_cross`
+grows roughly like `1.9^n`, which is why it exits the window between `n=12` and
+`n=14` and never returns.
+
+**(c) The attribution is backwards.** `theory/sources/belkin_2designs.tex:587`:
+
+> For the star, the optimal experiment generally involves preparing the
+> entangled (antisymmetric) state on all of the points of the star. **The parity
+> of the center qubit depends on `n`; it should be chosen so that `\vec a` is
+> odd.**
+
+That is the **odd** rule. `theory.tex:136` calls the **even** rule "upstream's
+rule". The conventions are aligned, checked two ways, so this is not a
+convention mismatch: `belkin_2designs.tex:536` has `a_i = 1` = singlet =
+antisymmetric (ours), and `:549` says odd Hamming weight decays faster, which is
+exactly the even-block-dominates result measured in (b).
+
+Measured at the paper's own target `eps = 0.01`, dense `2^n`, `q=2`:
+
+| `n` | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|
+| leader `(c_b,h)` | `(0,4)` | `(1,5)` | `(0,6)` | `(1,7)` | `(0,8)` | `(1,9)` |
+| `|b|` | 4 | 6 | 6 | 8 | 8 | 10 |
+| parity | even | even | even | even | even | even |
+
+So at `n = 5..10` the leader is the **even** label at every `n` and the paper's
+rule is measured **false** there. At `n >= 12`, `phase1.json`'s `(0,n-1)` has
+`|b| = n-1`, which is **odd for even `n`** (agrees with the paper) and **even
+for odd `n`** (disagrees with the paper, at `n = 13,15,...,39` in this family's
+own committed data). The paper's rule therefore holds for **even `n >= 12`
+only**, on everything reachable here.
+
+**Suggested fix.** Replace the two sentences with three statements that each
+name their object:
+
+1. `n=6..11`: the leader is the heaviest **even-parity** label; the coordinate
+   that alternates is `c_b`, not the parity.
+2. `n>=12`: the leader is `(0,n-1)` **at `eps=1e-2`**; the parity of `|b|` now
+   alternates with `n`, and for even `n` this label sits in the faster-decaying
+   block, with the crossover depth of F40.
+3. Cite `belkin_2designs.tex:587` for the **odd** rule, and record that it is
+   measured to hold for even `n>=12` and measured false at `n=5..11` and at odd
+   `n>=13`. Delete "which is upstream's rule" from the even-parity band.
+
+**One thing deliberately NOT merged.** This even/odd effect (two parity blocks,
+different `lambda_1`, hence a depth-dependent leader) is **not** the same defect
+as reading an amplitude against the sector's stationary measure instead of the
+label's own parity block's. They share a cause — the same-sign sector has two
+closed classes — and they are different failures: the first is a real spectral
+crossover that a correct computation exhibits, the second is a wrong reference
+object that changes a number by a factor `~2` with nothing to show for it
+(C1 Class 3). Evidence that the crossover is the spectral one and not a
+reference error: the crossover depth is *predicted* by the measured block
+`lambda_1` ratio to within the `O(1)` amplitude factor, at three sizes, and the
+`n=10` value is reproduced by the full `2^n` route which never forms a block
+reference at all. **A reference-object error would not move with `n` like
+`1/ln(lam_e/lam_o)`.**
+
+---
+
+## Status update on F40 / F41, same session — the file moved under me while I wrote
+
+`families/graphs/star/theory.tex` was rewritten during this review and now
+contains `\subsection{The dominant label --- and the amplitude claim and the
+curve claim part company here}`, which cites F40 by name and derives
+`T_cross` in closed form (predicted `87.8 / 139.7 / 245.8 / 533.9` against my
+measured `83 / 138 / 246 / 534` at `n=10,12,14,16`). Re-read before scoring, per
+this project's own recorded incident about corrected sentences.
+
+* **F41 — APPLIED, and improved on.** All three parts: the coordinate is named
+  correctly (`c_b` alternates below `n=12`, the parity above it), the block
+  mechanism is derived rather than measured, and the attribution to upstream is
+  removed with the paper's line quoted. Nothing left open.
+* **F40 — APPLIED IN THE DOCUMENT, STILL OPEN IN THE INSTRUMENT.** The prose now
+  reads *"the curve claim is `(0,n-1)` **at `\varepsilon=10^{-2}`**"* and states
+  where it is false. But `phase1.py:244-251` is unchanged: it still records
+  `argmax_pair`, `tie_count_pair`, `argmax_diagonal` and `collapse_ratio` at the
+  single depth `tk = round(rec['relative_weak@0.01'])`. **The next run
+  regenerates a `phase1.json` that cannot see what the document now says.**
+  Suggested fix (1) of F40 stands on its own: emit the argmax at each of the
+  three `eps` targets, with the depth it was taken at and the runner-up's ratio
+  to the leader. The tie count cannot substitute — at `n=12, T=137` the
+  runner-up is `0.99937` of the leader and `tie_count_pair` is `1`.
+
+### [correctness] F47 — "the two readouts differ only in their amplitude, so their depth curves are parallel" is refuted by this subsection's own crossover result, and measurably drifts by `1.3` layers at `n=12` inside the deliverable band — OPEN
+
+**Where:** `families/graphs/star/theory.tex`, `\subsection{Depth to reach, and
+the anticoncentration/2-design gap}`, the sentence immediately before the boxed
+`T_2design - T_anticonc -> 2n ln((q+1)/(q-1))`.
+
+**Finding.** Three paragraphs earlier the same section establishes that the
+`relative_weak` leader `(0,n-1)` and the `anticoncentration` label `\vec 0` lie
+in **different parity blocks**, with different `lambda_1`. Two curves with
+different rates are not parallel, and their depth gap is not
+`\varepsilon`-independent: it drifts by `ln(lambda_1^{even}/lambda_1^{odd})` per
+layer until the crossover, after which both readouts sit in the even block and
+the gap does become constant.
+
+Measured (row propagation over all `2n` orbit representatives, `q=2`,
+log-linear interpolation for the crossing depth):
+
+| `eps` | `n=12` gap | `n=16` gap |
+|---|---|---|
+| `1e-1` | `16.921` | `26.227` |
+| `1e-2` | `16.163` | `26.492` |
+| `1e-3` | `15.613` | `26.461` |
+| `1e-4` | `15.602` | `26.360` |
+| `1e-6` | `15.599` | `26.132` |
+
+At `n=12` the gap moves **`1.32` layers, `7.8%`, across `\varepsilon\in
+[10^{-3},10^{-1}]`** — the band the boxed claim names — and then goes flat to
+`0.1%` (`15.613, 15.602, 15.599`) from `\varepsilon=10^{-3}` down. **The depth
+at which it flattens is `T_cross = 138`**, this section's own number. So the
+data confirms the mechanism and refutes the justification in the same table.
+
+**No published number moves.** The boxed claim is `[F]` at `n=68..448`, where
+the block splitting is `~q^{-68}` and the drift is zero in float64. The defect
+is the *reason*, and it is this project's signature failure appearing inside the
+paragraph rewritten to fix the previous instance of it: the section proves the
+two labels are in different blocks, then asserts one rate two paragraphs later.
+
+**Suggested fix.** Replace *"The two readouts differ only in their amplitude"*
+with *"Above `T_cross(n)` both readouts are led by even-`|b|` labels and share a
+rate, so the gap is `\varepsilon`-independent there; below `T_cross` it drifts
+by `ln(lambda_1^{even}/lambda_1^{odd})` per layer — measured `1.3` layers,
+`7.8%`, over `\varepsilon\in[10^{-3},10^{-1}]` at `n=12`. The `[F]` range
+`n=68..448` is entirely above `T_cross`, so the boxed constant is unaffected."*
+That is one clause and it makes the claim's own range do the work.
+
+### [correctness] F48 — `Theta(q^{-n})` for the block splitting is CORRECT and is now checked at three `q`; the `0.53` it was read off is a finite-`n` artefact and should not be quoted as the rate — OPEN (corroboration plus one number)
+
+**Where:** `families/graphs/star/theory.tex`, `\begin{remark}[But the split is
+geometric, not $1/n^2$]` (*"geometric with ratio `\approx 0.53` per unit `n`,
+i.e. `~2^{-n}`"*), now load-bearing because F41's `T_cross = Theta(q^n/n)`
+depends on the denominator being `Theta(q^{-n})`.
+
+**Finding.** Measured `lambda_1^{even} - lambda_1^{odd}` on the one-layer
+same-sign kernel, per parity block, `n=4..12`, and the ratio between successive
+`n`:
+
+| `n` | 8 | 9 | 10 | 11 | 12 | limit |
+|---|---|---|---|---|---|---|
+| ratio, `q=2` | `0.6837` | `0.5815` | `0.5670` | `0.5528` | `0.5411` | `0.5 = 1/q` |
+| ratio, `q=3` | `0.3664` | `0.3554` | `0.3492` | `0.3455` | `0.3431` | `0.3333 = 1/q` |
+| ratio, `q=4` | `0.2649` | `0.2603` | `0.2577` | `0.2561` | `0.2549` | `0.2500 = 1/q` |
+
+`Theta(q^{-n})` is right, at three values of `q`, approached from above at every
+one. **This matters because at `q=2` alone `0.53` and `1/q = 0.5` are not
+distinguishable**, and this project's standing rule is that a form which is a
+`q=2` coincidence must be checked at a second `q` before it carries weight —
+the same discipline that resolved `3^{3/2}` versus `(q^2-1)^{3/2}` in this
+file's own depth-gap section.
+
+**The one correction.** `0.53` is not the rate; it is the ratio at `n \approx
+11`, still `8%` above its limit, and the convergence is slow (`0.5411` at
+`n=12`). Quoting it as "the ratio" under-states the splitting at large `n` by a
+compounding factor — `(0.53/0.50)^{36} = 8.2x` by `n=48`. The file's own
+`4.4e-14` at `n=48` should be checked against `q^{-n}` rather than `0.53^n`.
+
+**Suggested fix.** Write the remark as *"geometric with ratio `-> 1/q`,
+verified `q=2,3,4` at `n=4..12`; the finite-`n` ratio is `0.5411` at `n=12`,
+`q=2`, approaching from above"*. Then `T_cross = Theta(q^n/n)` rests on a
+measured `q`-law rather than on one `q`'s numerical coincidence.

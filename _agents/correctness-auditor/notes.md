@@ -1379,3 +1379,193 @@ Writing this round's TASKS.md entry pushed `_agents/TASKS.md` from 4 mentions to
 withdrawn claim should be a deliberate act, and the fix is one line. Recorded
 because a tool whose first red is on its author is better evidence than any
 argument I could make for it.
+
+---
+
+## C20 — the merge audit. A tenth shape, and the mechanism hypothesis that was a tautology
+
+*2026-08-30, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Assignment: establish per cell whether `anticoncentration == relative_weak` is
+measured, derived, asserted or inherited. Everything below was measured on the
+dense `2^n` route, gated bitwise against `shared.notions` before being used
+against any document.*
+
+### The tenth shape: a claim whose stated range is wider than the range it was measured on — and the excess is where it is false
+
+Not "an unstated range" (that shape is already in this file, and it is the
+cheap one). This is a range that **is** stated, is wider than the measurement,
+and looks fully specified.
+
+**The instance (F40).** `graphs/star`'s `phase1.py:244-251` records the argmax at
+exactly one depth — the comment says so, `# the argmax at the depth where
+relative_weak ~ 1e-2` — and `theory.tex:131-134` states the result over
+`eps in [1e-3, 1e-1]`, two decades. Measured, the leader changes identity
+**inside** that window at `n=10` (`T=83`, window `63..120`) and at `n=12`
+(`T=138`, window `80..148`), and `n=12` is the smallest `n` of the claim's own
+range. It leaves the window between `n=12` and `n=14` and never returns
+(crossover `83, 138, 246, 534` at `n=10,12,14,16` against window tops
+`120, 148, 178, 208`).
+
+**Why it survives review.** Every ingredient is present and correct: a range, a
+status tag `[V]`, a tie count, an exception clause. The defect is *arithmetic
+between two ranges* — the measurement's and the claim's — and nothing in the
+file puts them next to each other.
+
+> **Standing question, sixth in the list: what range was this measured on, and
+> is it the range the sentence states? Write both down and subtract.** A claim
+> that names its range is not a claim that was checked on it.
+
+The three earlier questions were: what wrong inputs does this also accept (C1);
+necessary or sufficient (C5); what does its answer vary with (C14); does it
+share a constant with the thing it guards (SH5); has an earlier line already
+forced the answer (C18). This one is about documents rather than guards, and it
+is the first of the six that a grep can be taught: *find every `[V]` whose
+verified range has more free variables than the script that produced it*.
+
+### A tie count at `1e-12` cannot see the near-degeneracy the claim rests on
+
+Corollary of F40 and worth its own line, because this file already argues hard
+for tie counts and this is their blind spot. At `graphs/star` `n=12, T=137` the
+runner-up label is `0.99937` of the leader; at `T=138` the new leader's
+runner-up is `0.99916`. `TIE_TOL = 1e-12` reports **tie count 1** at both. The
+count is correct and it is answering a different question from the one the
+reader asks of it.
+
+> **Report the runner-up's ratio to the leader beside the tie count.** The tie
+> count says "is this argmax exactly degenerate"; the runner-up ratio says "is
+> this argmax robust", and it is the second one that a dominant-label claim
+> needs. Free — it is one extra `argsort` on a vector already formed.
+
+The two numbers separate cleanly on the same family: `graphs/star`'s own remark
+that the even/odd `lambda_1` margin is `1e-14` by `n=48` is a case where the
+tie count is the right instrument; the leader claim at `n=12` is a case where
+it is not.
+
+### The mechanism hypothesis was a tautology, and verifying it was still worth one fact
+
+The Manager offered: *anticoncentration and relative weak coincide exactly when
+the distinguished label IS the argmax*, as "the shape of the answer, not the
+answer". Measured across seven cells x `n in {4,6,8,10}` x `q in {2,3}` x
+`T=1..150`: **4620/4621 live points agree**, the single exception being at the
+roundoff boundary (`relw/floor = 2.3e6`, discrepancy `1.7e-8`).
+
+**And the count certifies almost nothing**, because
+`anticoncentration = K(0,0)/H(0,0) - 1` and `relative_weak = max|K/H - 1|` are
+equal **by definition** whenever `(0,0)` attains the max and the entry is above
+Haar. The only non-definitional content is the sign clause — that
+`K(0,0) >= H(0,0)`, which is not obviously true and which I measured separately
+(`0` live depths with `anticoncentration <= 0`, four families x three `n`).
+
+This is C1's generative question in a new place. *What set of wrong inputs does
+this check also accept?* — here, all of them: the identity holds for any matrix
+whatsoever. **A hypothesis that restates two definitions cannot be refuted by
+data, and 4621 confirmations of it are 4621 confirmations of nothing.**
+
+> **Before measuring a proposed mechanism, try to derive it. If it falls out of
+> the definitions in one line, the measurement is a spelling check and the real
+> question is one level down.**
+
+The real question was *when is `(0,0)` the argmax*, and that one does have
+content. What the data says, offered as a hypothesis with its exceptions named:
+
+| cell | connectivity | merges? |
+|---|---|---|
+| `perfect_matching` | `K_n`, vertex-transitive | yes, `T>=T*`, not at `n=4` |
+| `graphs/complete` | `K_n`, vertex-transitive | yes, `n>=7` and `T>=T*(n)` |
+| `graphs/cycle` | `C_n`, vertex-transitive | yes, `n>=7` and `T>=T*(n)` |
+| `brickwork/periodic` | ring, translation-invariant | yes, every live `T`, not at `n=4` |
+| `graphs/star` | hub distinguished | **never** |
+| `graphs/path` | endpoints distinguished | **never** |
+| `brickwork/open` | endpoints distinguished | **never** |
+
+Four-three, and it matches `belkin_2designs.tex:587`'s own sentence —
+*"optimal experiments involve entangled states near edges of the geometry and
+product states in the bulk"*. **Where there is no edge there is no boundary
+label to beat the collision label.** Two caveats that must travel: it is a
+large-`(n,T)` statement, false at small `n` in three of the four merging cells;
+and it is unproved.
+
+### `T*` and the size threshold are BOTH strongly `q`-dependent, and every recorded value is `q=2`
+
+Measured `T*(n)` = first live depth from which the merge holds at every larger
+live depth:
+
+| | `n=4` | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|
+| `complete`, `q=2` | never | never | never | 16 | 18 | 19 | 21 |
+| `complete`, `q=3` | never | **7** | **8** | **9** | **10** | — | — |
+| `cycle`, `q=2` | never | never | never | 24 | 26 | 27 | 30 |
+| `cycle`, `q=3` | never | **9** | **11** | **12** | **14** | — | — |
+
+The size threshold moves from `n>=8` to `n>=5` (`complete`) and `n>=7` to
+`n>=5` (`cycle`); `T*` roughly halves. `PATTERN.md:3356` records the regime as
+**settled** — *"`n >= 8` with `n = 6` a definite exception, and `T >= 3n` gates
+per site"* — and both halves are `q=2` statements. This is SH5's crossover-table
+rule arriving on a completely different quantity: **a threshold quoted without
+the parameter it moves with will be read as the value everywhere.**
+
+`cycle`'s `T >= 3n` is additionally **false at `q=2`** at the bottom of its own
+verified `n` range: `T* = 24 > 21 = 3n` at `n=7`, and `26 > 24` at `n=8`. Five
+`(n,T)` points inside the declared-safe region under-report `relative_weak` by
+up to `11%`, in the certificate-manufacturing direction.
+
+### A "second instance of a known effect" can be the SAME instance wearing a different label
+
+`theory/all_families.tex` §B calls `graphs/path`'s anticoncentration/2-design
+separation *"a second instance of a known effect, not a new one"*, citing
+`shared/notions.py`'s docstring about the star. Measured, the path's argmax is
+the **two-endpoints antisymmetric label** (`|b|=2`, tie count 1,
+`pi/pi_max = s^2`), which is **the same label `brickwork/open_boundary`
+reports**, not the star's (heaviest even-parity, `pi/pi_max = 3^{-(n-1)}`). So
+the path is a second instance of the *open brickwork* effect and a different
+mechanism from the star's — the two look alike only because both are "the
+collision label does not win".
+
+> **Two cells failing the same claim are not evidence of the same mechanism.
+> Ask where each one's max is attained in the reference measure before grouping
+> them.** `pi(argmax)/pi_max` separates these three instantly: `0.111` (path,
+> open brickwork) against `1.7e-5` (star). Same verdict, different physics.
+
+This is the seeded item 4 again — "same graph, therefore same object" — in its
+weakest and most seductive form: *same negative result, therefore same reason*.
+
+### Reading the source before deciding what the source said
+
+The user's caution ("there is a subtle even-odd effect, discussed in detail in
+the Belkin paper; find what it says before concluding") paid for itself twice,
+in opposite directions.
+
+- `graphs/star`'s `theory.tex:136` says the leader is *"the heaviest
+  even-parity label, **which is upstream's rule**"*. The paper
+  (`belkin_2designs.tex:587`) says *"it should be chosen so that `\vec a` is
+  **odd**"*. Opposite parity, and the conventions **are** aligned (checked two
+  ways: `:536` has `a_i=1` = singlet = antisymmetric, and `:549` says odd
+  Hamming weight decays faster, which is our even-block-dominates measurement).
+  Measured at the paper's own target `eps=0.01`, the leader is the even label at
+  every `n=5..10`, so the paper's rule is false there and true for even
+  `n>=12` — it is the **large-`n` window** rule, and the file attached it to the
+  **small-`n`** band.
+- The same sentence says *"the parity alternation stops at `n=12`"*. From the
+  family's own `phase1.json`: in `n=6..11` the parity of `|b|` is **constant**
+  (even at every `n`) and the hub coordinate `c_b` alternates; from `n=12` the
+  hub is constant and the **parity** alternates. The alternation named does not
+  stop at `n=12`; it starts there.
+
+> **When a document attributes a rule to a source, open the source at the line
+> and read the rule.** Both defects here are in one sentence, both are about
+> *which* alternation and *whose* rule, and neither is visible without the
+> source open. This is the label-as-collision-detector argument applied to
+> citations: an attribution is a label, and it only collides with the thing it
+> names if someone puts them on the same page.
+
+**And I did not merge two effects that coincide.** The star's parity-block
+`lambda_1` split (`0.88447/0.85659` at `n=6` down to `0.92490/0.91977` at
+`n=10`, geometric at `~0.53^n`) is the mechanism of the depth crossover:
+`1/ln(lam_even/lam_odd) = 31, 58, 180` at `n=6,8,10` against measured
+`T_cross = 25, 49, 83`, i.e. `O(1)` amplitude ratios, and the `n=10` value is
+reproduced by the full `2^n` route which forms no block reference at all. That
+is **not** the same defect as reading an amplitude against the sector's
+stationary measure instead of the block's (C1 Class 3, a wrong reference object
+worth a silent factor `2`). Same cause — two closed classes — two different
+failures. The discriminator that settled it: **a reference-object error does not
+move with `n` like `1/ln(lam_e/lam_o)`.**

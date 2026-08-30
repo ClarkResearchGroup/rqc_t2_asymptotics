@@ -6,24 +6,30 @@ don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 
-**Last updated:** 2026-08-29 ~18:40 ET.
+**Last updated:** 2026-08-30 ~06:00 ET, after the overnight shift.
 
-*The bootstrap has reached its point: **the first Implementer is running.**
-`PATTERN.md` promised that an Implementer could follow it without opening
-`theory/`. Nobody had tested that. Iggy is the test, and he's been asked to
-record every place the playbook came up short — that feedback is worth as much
-as the code.*
+*The overnight shift did what you asked and more: **exact numerics are running on
+all four graph families and on brickwork**, and three of them produced closed
+forms rather than fits. The **cycle's entire same-sign spectrum is exact** —
+every one of the `2^n` eigenvalues, with the periodic/antiperiodic parity split
+Theo predicted, verified eigenvalue-by-eigenvalue to `7e-15` across two `q`. Its
+eigensolver is retired. The **complete graph's `s_inf = 5/6` is now explained
+rather than fitted**: it is exactly `1/lim n(1-lambda_1)`, and both that limit and
+the amplitude were measured independently of any slope fit. The **star answers Q2
+over a window 20x upstream's** and hands back a closed amplitude ratio of
+`3^(3/2)`.*
 
-*Headline since you left: the near-degenerate-pair claim has been **retracted**
-upstream, and we were downstream of it. The mixed sector's dominant eigenvalue
-is simple at every finite n, with a gap closing like `q^{-N}` — exact rational
-arithmetic, 40 digits. What looked like independent confirmation was a float64
-measurement: right as a number, wrong as a description. Corrected everywhere and
-relayed to Theo mid-document.*
+*But the thing I most want you to see is a **near-miss**. The star agent produced
+three results — including a refutation of the very upstream claim he had been sent
+to test — that were **entirely an artefact of his own tolerance**. Nothing raised.
+The numbers moved smoothly. Every shape was one the playbook documents as real. He
+caught it by asking **where** the max was attained and finding the answer pinned to
+his tolerance rather than to anything physical. The rule he proposed off it is now
+project-wide, and I think it is the most valuable single output of the shift.*
 
-*Resolved since last update: `PM` and `PCG` are synonyms for the
-perfect-matching ensemble, so `perfect_matching/` and `graphs/complete/` are
-siblings. Perfect Matching is the preferred literature name.*
+*Also: **two believed walls were not walls.** The star's was thought to be `n~20`;
+it is `n~512`, where `n=448` finishes in 24 seconds. Same error as
+`FIGURE_MAX_N=22` — a recorded stopping point read as a reach. Twice now.*
 
 ---
 
@@ -44,6 +50,23 @@ You said you would think about it today. What is on the table:
   my reporting). The surviving 1.28 is not separable from a co-parameter since
   corrected 1.40 -> 1.512942, so it cannot be quoted either.
 - Its slope **is** derived: `ln(q^2)/ln((q^2+1)/2) = 1.512942` at q=2.
+
+### NEW, AND IT IS ABOUT THE DELIVERABLE, NOT A FAMILY
+
+**The eps band we committed to sits inside the elbow.** On the complete graph the
+handover depth is **~2.2x the depth-to-reach-1e-3 at every n from 32 to 256**, so
+fitting an amplitude anywhere in `eps in [1e-3, 1e-1]` returns a plateau spread of
+**5-8% instead of 1e-6**. This is not a complete-graph quirk: **any family whose
+`g_out` is `O(1/n)` has this shape**, which is most of the grid.
+
+Two ways out, and it is your call which the table promises:
+- **Quote the deep decade only** (1e-2 -> 1e-3), where the numbers are clean and
+  the new criterion matches to 0.00% — but the band narrows.
+- **Keep the band and carry the spread**, reporting both windows honestly.
+
+There is a real consolation either way: the replacement criterion below **locates
+the elbow** rather than merely tolerating it, so we can say per family where the
+band goes bad instead of guessing.
 
 ### The overnight decision, still open
 

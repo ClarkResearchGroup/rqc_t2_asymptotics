@@ -2908,10 +2908,9 @@ looking for:
 
 - **The mixed subdominant eigenvalue is a genuine DOUBLET in this chain.** The
   spectral shadow `rem:resonancedoublet`, recorded as open, **now has a located
-  home.** Keep this strictly distinct from the retracted upstream "doubly
-  degenerate" claim about the mixed *dominant* eigenvalue, which remains false —
-  different eigenvalue, different object, and conflating them is exactly the error
-  class I keep making.
+  home.** **[CORRECTED 2026-08-30 — I then asserted this was a DIFFERENT eigenvalue
+  from the retracted claim. That was my assertion, not a measurement, and PM's
+  numbers do not support it. See "THE DOUBLET IDENTIFICATION IS OPEN" below.]**
 - `lambda_1(n) = 2/(q^2+1) + 1/n + O(1/n^2)`, with the **`1/n` coefficient
   q-independent.**
 
@@ -3852,3 +3851,79 @@ n=536 must call `assert_shell_reference_complete`.**
   splitting `g_in` of the top pair, while `g_out` below the pair is `0.20-0.24`
   and flat; `PATTERN.md`'s own complete-graph entry also reads it as the inner
   gap. Recorded in case the phrasing propagates.
+
+## THE DOUBLET IDENTIFICATION IS OPEN — I asserted a distinction I had not measured
+I wrote, and relayed upward, that the mixed **subdominant** doublet is *a different
+eigenvalue* from the retracted "doubly degenerate" claim about the **dominant** one.
+**PM measured it and cannot confirm that.**
+
+    rem:resonancedoublet splittings   1.5e-2 / 4.0e-6 / <=1e-14   at n=16, 32, >=64
+    PM mixed lambda_1 - lambda_2      1.48e-2 / 3.96e-6 / 1.00e-14  at the same n
+
+**Under the settled indexing, "subdominant" IS `lambda_1`** — so these look like
+**the same pair seen in two chains.** He has written it up as an **open
+identification**: not merged, not asserted distinct. That is the right call and it
+is the opposite of what I did.
+
+**My error, and it is the recurring one in a new costume:** I was guarding against
+conflating two things, and the guard itself became an unmeasured claim. **"These are
+distinct" needs evidence exactly as much as "these are the same."**
+
+**What DOES hold, and it is stronger than either:** the two claims are
+**incompatible**, because exactly equal eigenvalues sum to a pure exponential and
+generate **no linear-in-T prefactor** — so the retracted claim would *refute* the
+resonance mechanism. That argument cannot be blurred, and it does the separating
+work I was trying to do by assertion.
+
+## A RIGHT RETRACTION WITH AN ARGUMENT THAT WOULD HAVE CONDEMNED THE RIGHT NUMBER
+The 2026-08-29 retraction of the imported residual pair said it must be wrong
+**because it decreases in n, "which no genuine `c/N^2` residual does."** **Ours
+decreases too.** Finite n measures `a_2 - 1 + a_3/n`, and `0.524 + 8.36/64 = 0.654`
+reproduces our own first entry to three digits.
+
+**The retraction's conclusion was right and its reason would have rejected the
+correct value.** Third instance today of *right conclusion, wrong argument* — after
+the auditor's "results stop at n=256" and the two-wall comparison. **A wrong reason
+attached to a right answer is not harmless: it is what the next person reuses.**
+
+The figure is now **measured here** (`families/perfect_matching/lamstar.py`):
+residual x n^2 against `1/(N-1)` at 0.6540 -> 0.5309 over n=64..1024, `a_2 =
+1.52373`, `a_3 = 8.36`, three routes to `lambda_1` agreeing to 3e-15. Upstream's
+`+0.53` / `a_2 = 1.5238(1)` are **corroborated**; only the q=3,5 companions remain
+imported. The imported pair was 2.40x/2.48x ours — **"3x off" was roughly right.**
+
+## BROADCAST: every family with a reduced route has this break waiting
+Declaring the reference surfaced that PM's `all_notions rows_gate` was **red on an
+unmodified tree**: `shared.notions.notions_at_depth` **grew four keys that the
+reduced n+1-row route does not emit.** Fixed family-side for PM. **Every family
+gating a reduced route against `notions_at_depth` has the identical break queued
+behind it** — cycle, star, complete, brickwork. Tell each family agent on next
+spawn rather than letting four of them rediscover it.
+
+## THE `pi(argmax)/pi_max` RULE HAS A TIE SUBTLETY
+The repaired gate found: same-sign n=8 T=4, **both routes agree** the winning row is
+`b=0` and **both report `ties_relative_col_same = 2`** — the max is an exact tie
+between `a=0` and `a=255`, weights 0 and 8. So `pi_at_arg_relative_same` reads
+**1.0 on one route and 1.5e-4 on the other. Both correct**, and they are opposite
+readings of how deep in the tail the max sits.
+
+**Resolution: for `pi_at_arg_relative_*` the governing tie count is the COLUMN
+count, not the row count.** The rule I adopted this morning is right and **needed
+this qualifier to be usable** — a tie makes "where was the max attained" ambiguous
+unless you say which index you are asking about.
+
+## A CHECKPOINT'S COVERAGE RECORDS THE LOAD, NOT THE ROUTE
+`phase13 sweep` in the tree had **stopped at n=64, below the n=72 already on
+record.** Re-running completed the **whole n=4..80 range in 23.7 s.** Contention,
+not reach — **and committing it would have SILENTLY SHRUNK A VERIFIED RANGE.**
+
+This is the sibling of the timing-contention finding from this morning and the
+**worse** of the two: a polluted timing misleads a reader, a truncated checkpoint
+**destroys a claim's support.** Dominant-row claim now stands at n=6..80.
+
+## ANOTHER OF MY RELAYS, CORRECTED: `g_out` is not the inner splitting
+I briefed PM that the complete graph measured "mixed `g_out = Theta(q^-n)`." **On PM
+the closing quantity is the INNER splitting; `g_out` below the pair is 0.20-0.24
+and flat** — and `PATTERN.md`'s own complete entry reads it as the inner gap too.
+I collapsed two spectral quantities into one name while relaying. Same class as the
+`weight_chain` ambiguity: **the name was doing work the object could not.**

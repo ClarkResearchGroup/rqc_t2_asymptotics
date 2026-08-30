@@ -35,6 +35,20 @@ along an amplitude ratio of `3^(3/2)`, and the true exponent is `2(1-q^-2)` — 
 `3/2` was an artefact of `q=2`, where every 3 is `(q+1)/(q-1)` and `q^2-1` at once.
 Corrected everywhere and retracted to Theo, who had it as a hint.*
 
+*Update on brickwork, since I under-sold it to you as "two data points": **the
+whole spectrum is now an exact multiset.** Every nonzero eigenvalue of a parity
+block is a product of `mu_j^2` over subsets of the halved Brillouin zone, each with
+multiplicity **one** — **q=2 and q=3, both parity blocks, n=4..12, agreement
+5e-13**, at block dimension 2048. So the exponent rule is tested at **six wall
+numbers simultaneously**, not at two points. The `cos` is not the evidence; the
+**product structure** is.*
+
+*Two honest limits kept in the documents: **two readings of the layer word still
+survive** on the gap alone, separated only by the product structure — and **the
+ring is not the chain**, the product form failing on the periodic cell in
+cardinality and multiplicity both. Two exact footholds recorded there, with a
+leftover factor he had no reading for **and did not invent one for.***
+
 *Brickwork came in last and landed a **closed-form gap in both cells** —
 `[(p-r)cos(pi/n)]^2` open, and **exactly its square** periodic — verified to
 `2.9e-15`. The spectrum is **free-fermionic** (the fourth eigenvalue is the product

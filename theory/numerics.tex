@@ -366,6 +366,27 @@ where to start looking. \textbf{Measure the ceiling; do not compute it from this
 formula.}
 \end{remark}
 
+\paragraph{A second exponential ceiling, from the sector conjugation --- bound
+only, ceiling not measured.} \texttt{convergence\_reductions.tex}
+Prop.~\texttt{prop:sectorsim} shows the mixed and same-sign label kernels are
+similar via $M_n=m^{\otimes n}$, $m=\big(\begin{smallmatrix}1&-1\\
+q+1&q-1\end{smallmatrix}\big)$. That makes the \emph{spectrum} transportable for
+free, and it is tempting to transport an eigenvector too. Do not, above small
+$n$: $\kappa(M_n)=\kappa(m)^n$, which at $q=2$ is $2.618^n$ ---
+$4.7\times10^{1}$, $2.2\times10^{3}$, $4.9\times10^{6}$, $2.4\times10^{13}$,
+$5.6\times10^{26}$ at $n=4,8,16,32,64$. Measured residuals for the transported
+subdominant eigenvector are $7\times10^{-16}$, $1.5\times10^{-15}$,
+$8\times10^{-15}$ at $n=4,6,8$, i.e.\ the degradation is visible and on
+schedule.
+
+\textbf{Per Remark~\ref{rem:crossover}, treat $2.618^n$ the way you treat
+\eqref{eq:gaugecond}: it says the ceiling is exponential and roughly where to
+start looking, and it is not the crossover.} No crossover has been measured for
+this transport, so \textbf{no route may currently rely on it}; the honest
+statement is ``eigenvalue free at every $n$, eigenvector unvalidated above
+$n=8$''. The distinction matters because the eigenvalue route is exactly the one
+that will be used, and its correctness does not depend on any of this.
+
 \section{The $\ell^1$-vs-$\ell^2$ readout, and the depth argument}
 
 One decaying mode drives every notion. What differs is the readout, and the
@@ -388,7 +409,53 @@ the pointwise-ratio notion twice its true decay rate.
 
 Consequently $\varepsilon_r(t)\simeq A\lambda_*^{t}$ and
 $\Err(T)\simeq\sqrt{A/2\pi}\,\lambda_*^{T}$: \textbf{same rate, and the whole
-separation between the two notions is in the amplitude}.
+separation between the two notions is in the amplitude}. The relative readout
+sees $A$; the additive one sees $\sqrt A$. Everything in the next paragraph
+follows from that one asymmetry.
+
+\paragraph{The slope self-check, in the form that does not misfire.}
+\label{par:selfcheck}
+The question a reader actually has here is ``is my depth axis in the right
+units?''. Run the check at the largest $n$ available, over the depths where the
+error runs between roughly $10^{-3}$ and $10^{-1}$ --- above the floor of \S4
+and below the pre-asymptotic knee --- and read \emph{three} things:
+\begin{enumerate}
+  \item \textbf{Both readouts have the same depth slope, and it is one power of
+        $\lambda_*$.} Fit $\ln\varepsilon_r$ and $\ln\Err$ against $T$
+        separately; both slopes are $\ln\lambda_*$. \textbf{Not
+        $2\ln\lambda_*$}, for either.
+  \item \textbf{Their ratio is flat in $T$}: $\varepsilon_r/\Err\simeq
+        \sqrt{2\pi A}$, constant in depth at fixed $n$. This is the sharper of
+        the three, because it needs no independent value of $\lambda_*$ --- a
+        mis-set depth unit tilts it and nothing else does.
+  \item \textbf{The two depth-to-reach slopes stand in the ratio $2$.}
+        $dT_\varepsilon/d\ln n$ read off the relative readout is twice the one
+        read off the additive readout, \emph{whatever} the amplitude law $A(n)$
+        is, because the additive readout sees $\sqrt A$
+        (\texttt{convergence\_notions.tex} \S3.4,
+        Cor.~\texttt{cor:sloperatio} there). This one holds only to the extent that $\lambda_*$ has stopped
+        moving with $n$; at finite $n$ it is a convergence diagnostic rather
+        than an identity, and the two slopes must be read over a
+        \emph{common} window of $n$ for the comparison to mean anything.
+\end{enumerate}
+
+\textbf{The check this replaces, and why the replacement matters more than the
+factor of two.} An earlier form of this check --- still live in
+\texttt{PATTERN.md} \S0.7 at the time of writing --- gave
+$\varepsilon_r\approx D$ and $\Err=\operatorname{erf}(\sqrt{D/2}/2)$ ``with the
+same $D=A\lambda_*^{2t}$ in both'' and told the reader to expect
+$\ln\varepsilon_r$ to have slope $2\ln\lambda_*$. Run on a \emph{correct}
+$\varepsilon_r$ curve it reports a clean factor of $2$ and instructs the reader
+to go and fix a convention that is not broken. \textbf{A self-check whose
+failure branch is ``your convention is wrong'' is dangerous exactly when its
+prediction is wrong}, because the branch is always available and always
+plausible. So: \textbf{if a slope comes out a clean multiple of a prediction,
+check the prediction against \eqref{eq:readouts} before touching the
+convention.} Measured on \texttt{perfect\_matching} at $n=64$ and $n=200$,
+$\varepsilon_r/D$ moves by three orders of magnitude over $T=12\to20$ while
+$\varepsilon_r/\sqrt D$ is constant to $0.3\%$ --- so on that family the slope
+is $\ln\lambda_*$ and the old check misfires (\texttt{families/perfect\_matching/theory.tex}
+\S\texttt{sec:readout}).
 
 \paragraph{The depth doubling is not a convention.} It is an identity. For a
 reversible kernel,

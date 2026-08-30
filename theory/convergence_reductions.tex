@@ -731,18 +731,160 @@ stationary distributions, one per parity block
 unrestricted kernel is $1$, not the gap. The block restriction is not an
 optimisation; it is what makes the quantity the gap.
 
-\paragraph{The strong gap does not follow from the weak one, and the shared
-spectrum does not close the argument.} The two sectors are similar
-($\Phi_{\rm mixed}=\mathrm{PT}_2\circ\Phi_{\rm same}\circ\mathrm{PT}_2$,
-\texttt{convergence\_notions.tex} \S3.2), so their \emph{full} spectra coincide
---- verified upstream as a full multiset match at $n=4,6,8$. It is tempting to
-conclude \#2$'=$\#2 and get the strong gap free. \textbf{That inference is not
-valid as stated, and we flag it as unproven.} The gap is the spectrum
-\emph{minus the unit eigenspace}, and the two sectors have structurally
-different unit eigenspaces: same-sign has one per parity block, mixed has the
-support measure plus an absorbing state (the identity Pauli), which contributes
-its own eigenvalue $1$. Equal spectra with unequal unit multiplicities give
-unequal gaps. \textbf{Compute both sectors; do not infer one from the other.}
+\paragraph{\#2$'=$\#2 identically: the two sectors' label kernels are similar,
+by an explicit per-site conjugation.} \textbf{This paragraph replaces one that
+said the opposite}; the retraction is recorded in
+Remark~\ref{rem:gapretraction} because the wrong version was cited elsewhere.
+
+\begin{proposition}[sector similarity]\label{prop:sectorsim}
+\textbf{[DERIVED]}\textbf{[VERIFIED]} Put
+\[
+m(q)=\begin{pmatrix}1&-1\\ q+1&q-1\end{pmatrix},\qquad \det m=2q\neq0,
+\qquad M_n=m^{\otimes n}.
+\]
+Then, as an identity in $q$ on the $4\times4$ edge kernels of
+\texttt{shared/kernels.py},
+\begin{equation}\label{eq:sectorsim}
+(m\otimes m)\,k^{\rm same}_e(q)\;=\;k^{\rm mixed}_e(q)\,(m\otimes m),
+\end{equation}
+and consequently, for \textbf{every} edge $e$, every layer word $W$ (any gate
+set, any convex mixture over gate sets, any depth, any $n$, ragged or not),
+\begin{equation}\label{eq:sectorsimlift}
+\cK^{\rm mixed}(W)\;=\;M_n\,\cK^{\rm same}(W)\,M_n^{-1}.
+\end{equation}
+Hence the two sector kernels have identical spectra \emph{with identical
+algebraic and geometric multiplicities}, and
+\[
+\textbf{\#2}'=\textbf{\#2}\quad\text{exactly, for every family in the taxonomy.}
+\]
+\end{proposition}
+
+\emph{Proof.} \eqref{eq:sectorsim} is a $4\times4$ identity in $q$, checked
+symbolically with exact rational arithmetic (residual the exact zero matrix, not
+a tolerance). $M_n$ factorises site-wise, so it conjugates $k_e\otimes I$ into
+$k'_e\otimes I$ for each edge separately; products and convex combinations of
+conjugates are conjugates of the products and combinations, which gives
+\eqref{eq:sectorsimlift}. Similar matrices have equal characteristic and equal
+minimal polynomials. \hfill$\square$
+
+\emph{Independently verified here}, on an embedding written from scratch rather
+than through \texttt{shared/}: \eqref{eq:sectorsim} lifted to \emph{all} edges
+at $n=3,4,5$ and $q=2,3,5$ (max residual $<10^{-10}$ relative); on the full
+uniform perfect-matching layer at $q=2,3$ and $n=4,6$ the relative residual of
+\eqref{eq:sectorsimlift} is $\le10^{-15}$, the $|$spectrum$|$ multisets match to
+$7\times10^{-16}$, and \textbf{the unit-modulus multiplicity is $2$ in both
+sectors} at every $(q,n)$ tried.
+
+\begin{proposition}[the mixed spectrum is the two same-sign parity blocks,
+stacked]\label{prop:mixedparity}
+\textbf{[DERIVED]}\textbf{[VERIFIED]} The same-sign kernel preserves the parity
+of $|\vec b|$ (unconditional, \S\ref{sec:gap}(c)), so it is block-diagonal with
+blocks $\cK^{\rm same}_{\rm even}$, $\cK^{\rm same}_{\rm odd}$. Combining that
+with Prop.~\ref{prop:sectorsim},
+\begin{equation}\label{eq:mixedparity}
+\operatorname{spec}\big(\cK^{\rm mixed}\big)
+\;=\;\operatorname{spec}\big(\cK^{\rm same}_{\rm even}\big)
+\;\uplus\;\operatorname{spec}\big(\cK^{\rm same}_{\rm odd}\big)
+\qquad\text{as multisets, exactly.}
+\end{equation}
+\textbf{Corollary.} The mixed spectrum is \emph{uniformly two-fold degenerate}
+if and only if the two same-sign parity blocks are isospectral; and if the
+blocks differ by $\delta$ in some eigenvalue, the corresponding mixed pair is
+split by exactly $\delta$. \textbf{A degeneracy or near-degeneracy in the mixed
+sector is therefore never a mixed-sector fact} --- it is a statement about the
+two same-sign parity blocks, and it should be diagnosed there.
+\end{proposition}
+
+\emph{Verified here} to $\le8\times10^{-16}$ on \texttt{perfect\_matching}
+($n=4,6$) and on three different path layer rules --- i.i.d.\ single edge, a
+left-to-right sweep, and a two-layer brickwork --- at $n=4,5,6$ and $q=2,3$.
+(The sweep rule shows $10^{-9}$--$10^{-6}$ residuals: that is the
+\emph{eigensolve} on a strongly non-normal product, not the identity, since the
+brickwork rule is the same product in a different order and returns
+$10^{-15}$.)
+
+\paragraph{What that settles for \texttt{graphs/path}, and one relayed number
+that is wrong.} \textbf{[VERIFIED here]} The \texttt{graphs/path} Implementer
+reports the mixed in-class subdominant eigenvalue \emph{exactly} two-fold
+($g_{\rm out}\le1.8\times10^{-14}$). Prop.~\ref{prop:mixedparity} says why, and
+says more: measured here, the path's two same-sign parity blocks are isospectral
+as \textbf{full multisets} to $\le6\times10^{-15}$ at $n=4,5,6,7,8$, $q=2,3$,
+under both layer rules --- so \textbf{the entire mixed spectrum of a path
+family is exactly two-fold}, not only its subdominant. That is a sharper and
+falsifiable prediction; a family route that finds a simple mixed eigenvalue
+anywhere on a path has a bug.
+
+\textbf{The mechanism relayed with it is not right, and the difference matters.}
+It was reported that ``\texttt{perfect\_matching}'s parity blocks differ by
+$O(q^{-n})$''. They do not: measured, $\max|\operatorname{spec}_{\rm
+even}-\operatorname{spec}_{\rm odd}|$ is $0.213$, $0.256$, $0.156$ at $n=4,6,8$
+($q=2$) and $0.120$, $0.144$, $0.072$ at $q=3$ --- $O(1)$, not shrinking, with
+the tops $0.5467$ against $0.3333$ at $n=4$. \textbf{So
+\texttt{perfect\_matching}'s near-degenerate pair (\texttt{approximations.tex},
+T9a) is \emph{not} a parity-block splitting and must not be explained as one.}
+Nor is the isospectrality a consequence of $1$D connectivity: measured at $q=2$,
+$n=4,5,6$, the parity blocks are isospectral for the path (both rules) and for a
+single fixed perfect matching, and \textbf{not} isospectral for the cycle, the
+star, the complete graph under an i.i.d.\ single-edge rule, or the uniform
+perfect-matching mixture. \textbf{We do not have the mechanism.} It is recorded
+as an open question rather than attributed, because an attribution here would be
+inherited by \texttt{graphs/cycle} --- for which the measurement above already
+says the answer is no.
+
+\paragraph{This is unconditional --- and here is the hypothesis that is
+nonetheless doing work.} Prop.~\ref{prop:sectorsim} carries \textbf{no
+assumption label}, because it is an identity of the edge kernels rather than a
+property of an ensemble: nothing about A1, A2, A6 or A7 is used, and it survives
+every place those fail, brickwork at even depth included. What it \emph{does}
+require is that the family's layers be built from these per-edge kernels with
+mixing weights that do not depend on the sector. Every family in our taxonomy is
+of that form --- they differ only in edge sets and in the distribution over
+layers --- so the hypothesis is discharged taxonomy-wide by construction.
+\textbf{A family whose gate distribution differed between sectors would fall
+outside it}, and would have to say so.
+
+\begin{remark}[what was said before, and the step that was
+invalid]\label{rem:gapretraction}
+This subsection previously read: ``the gap is the spectrum minus the unit
+eigenspace, and the two sectors have structurally different unit eigenspaces
+--- same-sign one per parity block, mixed the support measure plus an absorbing
+state --- so equal spectra with unequal unit multiplicities give unequal gaps.
+Compute both sectors; do not infer one from the other.'' \textbf{The structural
+half of that is true.} The two sectors really do carry different invariant
+coordinate decompositions --- a $128/128$ parity split against a $1/255$
+absorbing split at $n=8$. \textbf{The inference is the error}: \emph{different
+unit eigenspaces} $\Rightarrow$ \emph{different unit multiplicity}. A matrix may
+carry several unrelated invariant decompositions; the count of unit eigenvalues
+is $2$ either way. The paragraph also contradicted itself, since it asserted the
+similarity in its own first sentence, and a full multiset match \emph{includes}
+the unit eigenvalues. Found by the Auditor (F26); the wrong version had already
+propagated to \texttt{ORDERING.md} E3, which is why the retraction is stated
+rather than the paragraph quietly rewritten.
+\end{remark}
+
+\begin{remark}[two things that must \emph{not} be inherited from
+Prop.~\ref{prop:sectorsim}]\label{rem:simnotfree}
+\textbf{(1) A cross-sector agreement check is now vacuous.} Any guard that
+compares the two sectors' gaps and passes cannot fail, for any family, any $n$,
+any $q$. Keep the field if it is free, but agreement is not evidence of
+anything.
+
+\textbf{(2) The eigen\emph{value} is free from one solve; the
+eigen\emph{vector} is not.} $\kappa(M_n)=\kappa(m)^n$, and at $q=2$
+$\kappa(m)=2.618$, so $\kappa(M_n)=4.7\times10^{1}$, $2.2\times10^{3}$,
+$4.9\times10^{6}$, $2.4\times10^{13}$, $5.6\times10^{26}$ at
+$n=4,8,16,32,64$. Transporting a subdominant eigenvector across sectors through
+$M_n$ is accurate at $n\lesssim16$ and is noise at the sizes this project cares
+about. \textbf{Prop.~\ref{prop:sectorsim} is a theorem about spectra and must
+not be read as one about modes}, and the strong notions' amplitude rung
+(\#4, \#6, \#8) reads modes. The conditioning statement is recorded in
+\texttt{numerics.tex} \S2.6 (``Where the crossover $n$ comes from''), where it
+is flagged as a \emph{computed} bound with \textbf{no measured ceiling} --- that
+document's standing rule is to measure the ceiling, and for this transport
+nobody has. Note also that it is a \emph{conditioning} ceiling, so it vanishes
+in exact arithmetic, unlike a truncation error, and it compounds with rather
+than replaces the truncation error of \texttt{approximations.tex}. Auditor F27.
+\end{remark}
 
 \paragraph{(c$'$) Converting a gap to any other notion is a bound, and a bad
 one.} For a sector kernel reversible with respect to $\pi_{\vec b}$ (A6), with
@@ -1329,11 +1471,105 @@ apply to a ratio route} --- $\sum_C P[C]/\Pi[C]\ne1$ --- so a route computing
 \#3 or \#4 on lumped states has no analogous cheap check and needs the
 full-space gate instead.
 
+\paragraph{Lumpability of the kernel is not enough for \emph{either} readout,
+and the deficit is one-sided.} This is the condition the PM Implementer's F4
+points at; the sharp form is not quite the one he states, and the difference
+matters for a non-exchangeable family.
+
+\begin{lemma}[what a lumped route can and cannot read]\label{lem:lumpreadout}
+\textbf{[DERIVED]}\textbf{[VERIFIED]} Let the classes $C$ partition the labels,
+let the kernel be \emph{strongly lumpable} in the Kemeny--Snell sense
+($\sum_{\vec a\in D}\cK(\vec b,\vec a)$ constant over $\vec b\in C$, for all
+$C,D$), so that the class masses $P[C]$ evolve autonomously and exactly. Write
+$h(\vec a)=R_{\vec b}(\vec a)/\pi_{\vec b}(\vec a)$ for the density and
+$\Pi[C]=\sum_{\vec a\in C}\pi_{\vec b}(\vec a)$. Then, \emph{unconditionally},
+\begin{equation}\label{eq:lumpunder}
+\max_C\Big|\frac{P[C]}{\Pi[C]}-1\Big|\;\le\;\varepsilon_r,
+\qquad
+\tfrac12\sum_C\big|P[C]-\Pi[C]\big|\;\le\;\TVD ,
+\end{equation}
+so \textbf{a lumped route under-reports both notions, never over-reports}. Both
+are equalities \textbf{iff $h$ is constant on every class}. In particular
+$h$~class-constant $\Rightarrow$ the $\TVD$ is exact, but not conversely: the
+$\TVD$ needs only that $R_{\vec b}-\pi_{\vec b}$ have constant \emph{sign} on
+each class, so the relative readout is the strictly harder of the two.
+\end{lemma}
+
+\emph{Proof.} $P[C]/\Pi[C]=\sum_{\vec a\in C}\big(\pi(\vec
+a)/\Pi[C]\big)h(\vec a)$ is a convex combination of the within-class densities,
+so $|P[C]/\Pi[C]-1|\le\max_{\vec a\in C}|h(\vec a)-1|$, with equality iff $h$ is
+constant on $C$. The $\TVD$ line is the triangle inequality inside each class.
+\hfill$\square$
+
+\paragraph{Two sufficient conditions, and they are different mechanisms.}
+\begin{itemize}
+  \item \textbf{(S1) Symmetry.} If the classes are the orbits of
+        $\operatorname{Stab}_G(\vec b)$ for a group $G$ preserving the ensemble,
+        then $R_{\vec b}$ and $\pi_{\vec b}$ are \emph{separately} constant on
+        classes by equivariance, hence so is $h$. \textbf{Nothing extra needs
+        checking.} This is what \texttt{perfect\_matching}'s exchangeable route
+        has, and it is why that family cannot distinguish the two conditions
+        below from each other.
+  \item \textbf{(S2) Lumpability plus reversibility.} If $\cK$ is
+        $\pi$-reversible (\textbf{A6}, \S\ref{sec:a6}) and strongly lumpable,
+        then class-constant \emph{densities} are preserved by a layer --- the
+        computation $(\cK h)(\vec b)=\sum_D h_D\sum_{\vec a\in D}\cK(\vec b,\vec
+        a)$ is constant on $C$ by the lumpability condition itself --- so it is
+        enough that $h_0$ be class-constant, which holds whenever the starting
+        label $\vec b$ is its own class. Without reversibility the condition is
+        that the \emph{time-reversed} kernel be strongly lumpable, which is a
+        second, independent check. \textbf{So A6 is what lets one lumpability
+        check serve both directions}, the same role it plays for the ratio gauge
+        in \texttt{numerics.tex} \S2.
+\end{itemize}
+
+\paragraph{What is \emph{not} the condition: ``$\pi$ constant on classes''.}
+\textbf{[VERIFIED here]} It is sufficient in company with $R$ class-constant,
+and it is what holds for \texttt{perfect\_matching} --- but it is
+\textbf{not necessary}, so it must not be imported as the general licence. A
+three-state counterexample: $\pi=(0.2,0.3,0.5)$, classes $\{0\},\{1,2\}$,
+\[
+\cK=\begin{pmatrix}0.6&0.15&0.25\\ 0.1&0.4&0.5\\ 0.1&0.3&0.6\end{pmatrix},
+\]
+which is reversible (detailed-balance residual exactly $0$) and strongly
+lumpable, with $\pi$ \emph{not} constant on the class $\{1,2\}$. Started at
+state $0$, the lumped route reproduces both $\varepsilon_r$ and the $\TVD$
+\emph{exactly} at every depth. The licence there is (S2), not $\pi$-constancy.
+
+\textbf{And the failure, when it comes, is a wrong rate and not a wrong
+constant.} A strongly lumpable chain with no second licence:
+$\pi=(4,8,3)/15$, classes $\{0,1\},\{2\}$,
+$\cK=\big(\begin{smallmatrix}0.5&0.3&0.2\\ 0.1&0.7&0.2\\
+0.4&0.4&0.2\end{smallmatrix}\big)$, started at state $0$. It is strongly
+lumpable and \emph{not} reversible; its lumped kernel has rank $1$, so the
+lumped route reports $\varepsilon_r=0$ and $\TVD=0$ at \textbf{every} depth
+while the true $\varepsilon_r$ runs $0.875\to1.4\times10^{-3}$ over $T=1\dots8$
+decaying at $\lambda_*=0.4$. The lumped spectrum is $\{1,0\}$; the full one is
+$\{1,0.4,0\}$. \textbf{The lumped kernel's spectrum is a sub-multiset of the
+full one, so a lumping that discards the dominant mode does not degrade the
+amplitude --- it deletes the rate}, which is this project's deliverable. A
+second example ($4$ states, two classes of two) reports a decay of $0.1$ per
+layer against a true $0.2$: same failure, less obvious.
+
+\paragraph{Consequence for the guards, and it lines up with what is already
+known.} \eqref{eq:lumpunder} is one-sided in the same direction as the
+multiplicity-dropping error of \S\ref{sec:chi2} --- both
+\emph{under}-report. \textbf{Every lumping defect this project has met so far
+under-reports}, which is precisely why a one-sided upper-bound assertion such as
+the $\chi^2$ bridge cannot catch any of them, and why the normalisation and
+mass-conservation gates (which are two-sided) are the ones that fire. Do not
+expect a bound to serve as a guard against a lumping.
+
 \emph{(c)} \textbf{Equality when the lumping is exact, otherwise not a bound in
 any direction} --- an inexact lumping does not approximate the answer, it
-computes a different quantity. Exactness requires \emph{strong lumpability}: the
-row must be constant on classes, which needs the layer to commute with $G$
-\emph{and} the start to be $\operatorname{Stab}_G(\vec b)$-invariant.
+computes a different quantity. \textbf{``Exact'' here means
+Lemma~\ref{lem:lumpreadout}'s condition, $h$ constant on classes, not merely
+strong lumpability of the kernel.} Under the symmetry route (S1) that needs the
+layer to commute with $G$ \emph{and} the start to be
+$\operatorname{Stab}_G(\vec b)$-invariant. Note that ``not a bound in any
+direction'' applies to an \emph{inexact} lumping --- a mis-specified class
+structure. Where the class structure is right and only the readout condition
+fails, \eqref{eq:lumpunder} \emph{is} a direction, downward.
 
 \emph{(d)} \textbf{This is an architecture property, not a kernel property, and
 it has no assumption label in \S3 because it is not a shared assumption.} It is

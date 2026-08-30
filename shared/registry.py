@@ -111,7 +111,8 @@ GRID = {
 #: `ACTIVE` is the set a sweep over "every family we can run" should iterate;
 #: `GRID` is the set a taxonomy question should consult.  They are separate on
 #: purpose -- see `active()`.
-ACTIVE = frozenset({('complete', 'uniform_random_matching')})
+ACTIVE = frozenset({('complete', 'uniform_random_matching'),
+                    ('path', 'edge_averaged')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our

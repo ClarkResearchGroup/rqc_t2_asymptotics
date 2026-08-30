@@ -392,14 +392,69 @@ opposite in sign to the cluster's:
         exactly, not nearly. The \S\ref{sec:signature} tests do not flag this as
         a slow decay; they see no decay at all in the deficit.
 \end{itemize}
-\textbf{This is observed, not hypothetical}: the same-sign \emph{odd} parity
-block of \texttt{perfect\_matching} has $\lambda_1=\lambda_2=\lambda_3$ at $n=4$
-and $n=6$ (Implementer, Phase 1.2; the measurement and its $n$-range belong in
-that family's notes, not here). It does not disturb that family's deliverable
-because the odd block never dominates --- but the rank rule above is what makes
-that a statement about \emph{which block is read} rather than a lucky escape,
-and any route that does read an odd-block eigenvector is reading one vector out
-of a $3$-dimensional eigenspace.
+\textbf{This is observed, not hypothetical}, and the observation has a range
+that an earlier version of this remark did not carry. Measured on the one-period
+\texttt{perfect\_matching} layer at $q=2$, same-sign sector, odd parity block,
+top non-unit $|\lambda|$ in this document's indexing:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$n$ & top non-unit $|\lambda|$ & its multiplicity & next level (multiplicity) \\
+\midrule
+$4$ & $0.33333333$ & $\mathbf{3}$ & --- \\
+$6$ & $0.32800000$ & $\mathbf{6}$ & $0.11466667$ ($9$) \\
+$8$ & $0.41714286$ & $\mathbf{1}$ --- \emph{simple} & $0.31687915$ ($7$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent So the claim is right at $n=4$, \textbf{understated at $n=6$}
+(six-fold, so the rank rule demands $r\ge6$ there, not $r\ge3$), and
+\textbf{false at $n=8$}, where the odd block's top is simple and the degeneracy
+has moved off the top. \textbf{The range is $n=4,6$; $n=8$ is a counterexample
+to the top-of-block form of the statement.} Whatever pins the top of the odd
+block, it stops doing so at $n=8$; the phrase ``$g_{\rm in}=0$ at every $n$, by
+a symmetry'' above is the definition of an exact degeneracy and is \emph{not} a
+claim that this family's odd block has one at every $n$. Auditor F28; the
+$n=4,6$ numbers are the Implementer's (Phase 1.2), the $n=8$ row and the
+multiplicities are re-measured independently here. \emph{One number differs from
+F28 as filed}: the $n=8$ second level $0.31687915$ has multiplicity $\mathbf7$,
+not $6$, stable under tolerances $10^{-12}$ to $10^{-6}$.
+
+The even block, which is the one actually read, is unaffected: its top non-unit
+is \textbf{simple} at $n=4,6,8$ ($0.5466667$, $0.5840000$, $0.57360991$), and
+$0.417<0.574$ at $n=8$, so the odd block still never dominates. \textbf{That is
+the condition under which an error of this kind survives}, which is the reason
+to state the range rather than the conclusion.
+
+\paragraph{Where these degeneracies come from, and the reason to check it before
+the next family.} \textbf{[VERIFIED here]} The multiplicities above are
+\emph{independent of $q$} --- $3,6,\{1,7\}$ at $n=4,6,8$ for $q=2$, $3$ and $5$
+alike, with only the eigenvalues moving --- so they are structural, not
+numerical coincidences. And they are \textbf{degeneracies of the site-permutation
+symmetry}: replacing the uniform distribution over perfect matchings by a
+generic non-uniform one, which breaks $S_n$ while leaving the family and the
+kernel otherwise intact, \textbf{splits the $n=6$ odd block's six-fold top into
+six simple eigenvalues} ($0.4102$, $0.3748$, $0.3468$, $0.3366$, \dots). So:
+
+\begin{itemize}
+  \item \textbf{Exact degeneracy is what exchangeability buys}, and it is
+        \emph{not} generic. A family without a large symmetry group generically
+        has a simple top and the rank rule costs nothing; the relevant failure
+        there reverts to the \emph{cluster} of Def.~\ref{def:cluster}, which is
+        the harder case, not the easier one.
+  \item Therefore \textbf{do not carry a rank floor from \texttt{perfect\_matching}
+        to \texttt{graphs/path} or any other non-exchangeable family}, in either
+        direction: not the number, and not the expectation that there is one.
+        The rank rule ``$r\ge$ multiplicity'' is correct everywhere; what is
+        family-specific is the multiplicity, and it is $1$ by default.
+  \item One caveat, left open rather than guessed: $6$ is not the dimension of
+        any $S_6$ irreducible ($1,5,9,10,16$), so the $n=6$ six-fold top is a
+        merger of at least two isotypic levels, which persists across $q$ and
+        which we have not explained. Recorded because ``it is a symmetry
+        degeneracy'' does not by itself predict $6$.
+\end{itemize}
 \end{remark}
 
 \subsection{Truncating at a cluster}
@@ -738,10 +793,60 @@ sector & top-of-spectrum structure & correct rank \\
 same-sign $(2,0)$, PM & isolated; gap $0.20$--$0.24$ at $n=32$--$64$,
                         $0.32$--$0.38$ at $n=4$--$8$ & $r=1$; good to $0.05$ layers \\
 mixed $(1,1)$, PM & cluster of $2$, $g_{\rm in}=\Theta(q^{-n})$ & $r=2$; $r=1$ costs $+33$ layers at $n=64$ \\
+same-sign $(2,0)$, path & \textbf{continuum}; in-class $g_{\rm out}(1)\sim n^{-3}$ & \textbf{no rank works} --- see below \\
+mixed $(1,1)$, path & every level \textbf{exactly} $2$-fold, $g_{\rm out}\le1.8\text{e-}14$ & $r$ even, and $r=1$ vacuous \\
 every other family & \textbf{not checked} & \textbf{unknown} \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\begin{remark}[all three arms of the trichotomy are now live, in two different
+families]\label{rem:trichotomy}
+Remarks~\ref{rem:notdegenerate} and \ref{rem:exactdegen} distinguish three
+top-of-spectrum structures, and until now this project had examples of two. It
+now has all three, which is what makes the distinction worth the space:
+
+\begin{itemize}
+  \item \textbf{Isolated.} \texttt{perfect\_matching} same-sign. $r=1$ is right
+        and cheap.
+  \item \textbf{Exactly degenerate}, $g_{\rm in}=0$ by a symmetry.
+        \texttt{perfect\_matching}'s same-sign odd block at $n=4,6$
+        (\texttt{rem:exactdegen}); and, in a much stronger form,
+        \texttt{graphs/path}'s \emph{entire} mixed spectrum, every level exactly
+        two-fold. For the path this is not an empirical degeneracy: it follows
+        from \texttt{convergence\_reductions.tex}
+        Prop.~\texttt{prop:mixedparity} plus the measured isospectrality of the
+        path's two same-sign parity blocks. \textbf{The repair is the easy one}
+        --- take $r$ at least the multiplicity, use only $P_r$-measurable
+        quantities, and the single-rate treatment is then exact rather than
+        approximate.
+  \item \textbf{Cluster / continuum}, $g_{\rm in}>0$ but shrinking.
+        \texttt{perfect\_matching}'s mixed pair, $g_{\rm in}=\Theta(q^{-n})$;
+        and now \texttt{graphs/path}'s same-sign sector, where the in-class
+        $g_{\rm out}(1)$ falls as $n^{-3}$ ($2.21\text{e-}1$ at $n=4$ to
+        $1.30\text{e-}2$ at $n=10$) against \texttt{perfect\_matching}
+        same-sign's $0.20$--$0.24$ \emph{flat} in $n$. \textbf{This is the hard
+        arm and the path is the worse instance of it.} Raising the rank does not
+        help: the Implementer reports $\lambda_3$ as close to $\lambda_2$ as
+        $\lambda_2$ is to $\lambda_1$, so there is no cluster boundary to cut
+        at, and ``rank $1$ is true and vacuous in the regime a deliverable is
+        quoted in'' is the correct description. \S\ref{sec:twogaps}'s conclusion
+        --- stop referring to individual eigenvectors --- is not a mitigation
+        here, it is the whole method.
+\end{itemize}
+
+\textbf{And a claim for the next family to falsify, marked as a claim.} The
+\texttt{graphs/path} Implementer attributes the continuum to \emph{connectivity}
+--- $1$D level spacing $O(n^{-3})$ against a gap $O(n^{-1})$ --- and predicts it
+recurs in \texttt{graphs/cycle} and in both brickwork cells. That mechanism is
+plausible and is \textbf{not} established here; it is recorded so that
+\texttt{graphs/cycle} can refute it cheaply. Note that the \emph{separate}
+question of parity-block isospectrality is already known \textbf{not} to follow
+connectivity --- it holds for the path and fails for the cycle
+(\texttt{convergence\_reductions.tex}, after
+Prop.~\texttt{prop:mixedparity}) --- so the two path findings have two different
+mechanisms and only one of them is even conjecturally about geometry.
+\end{remark}
 
 \begin{remark}[the $0.20$--$0.24$ window is a large-$n$ figure, and there is a
 small-$n$ coincidence waiting for it]\label{rem:gapwindow}
@@ -750,7 +855,9 @@ The same-sign row's number is inherited from upstream
 $0.20$--$0.24$)''), where it is the \emph{absolute} gap
 $\lambda_1-\lambda_2$ and is the same number as the mixed row's pair-to-rest
 gap, because for \texttt{perfect\_matching} the mixed block's spectrum is
-verified to be the union of the two same-sign parity blocks' (below). Both are
+the union of the two same-sign parity blocks' --- which is now a
+theorem, \texttt{convergence\_reductions.tex} Prop.~\texttt{prop:mixedparity},
+holding for every family rather than a \texttt{perfect\_matching} measurement. Both are
 therefore \textbf{$n=32$--$64$ measurements}.
 
 At the sizes reachable in this repo they do not hold, and the way they fail is

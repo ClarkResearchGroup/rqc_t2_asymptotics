@@ -19,6 +19,7 @@
 \newtheorem{lemma}[proposition]{Lemma}
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
+\newtheorem{corollary}[proposition]{Corollary}
 
 \title{Notions of 2nd-Moment Convergence:\\ Definitions and Relations}
 \author{RQC 2nd-Moment Convergence-Rate Project}
@@ -121,6 +122,56 @@ and because the spectral sum in \texttt{approximations.tex} is written in it.
 textbook would call $\lambda_2$ and what \texttt{shared/notions.py} calls
 \texttt{subdominant\_modulus}. Prefer that name in prose: it is
 convention-free.
+
+\paragraph{Is the clash an \emph{indexing} convention or a \emph{multiplicity}
+convention? Both, and they are two defects that have been travelling as one.}
+The question was put by the user, and the answer changes what has to be written
+down, so it is settled here rather than in a log.
+
+\begin{itemize}
+  \item \textbf{Repeated eigenvalues are listed separately, in both
+        conventions.} Ours and the textbook's are both
+        \emph{with-multiplicity} lists --- that is what the ``$\ge$'' above
+        means --- differing only in where the index starts. So the symptom that
+        prompted the sweep is \textbf{purely a start-index clash}: at
+        \texttt{perfect\_matching} same-sign $n=4$, $g_{\rm out}(1)=1-\lambda_2/\lambda_1$
+        reads $1-0.226667/0.546667=0.5854$ here and
+        $1-0.546667/1=0.4533$ on the textbook indexing. No multiplicity is
+        involved in that pair of numbers. \textbf{The user's hypothesis does not
+        explain that symptom.}
+  \item \textbf{It does explain the more serious defect, which is the one that
+        produced a wrong theorem.} The display above opens with $\lambda_0=1$
+        \emph{strictly} greater than $\lambda_1$. \textbf{That strictness is a
+        hypothesis, not a notational choice}: it asserts that the unit
+        eigenvalue is simple, which is false for every unrestricted sector
+        kernel in this project --- the same-sign kernel has one unit eigenvalue
+        per parity block and the mixed kernel has the support measure plus an
+        absorbing state, \emph{two} in each case. The hypothesis is discharged
+        only by A7, i.e.\ by restricting to one ergodic class, which is why that
+        restriction is named in the first line and why
+        the gap-to-$\TVD$ bound of Prop.~\ref{prop:gap2tvd} goes vacuous
+        without it.
+  \item \textbf{So: an index is not a place to record a multiplicity, and this
+        project has repeatedly tried to make it one.} Three live cases, none of
+        which is an indexing question: the retracted claim that the two sectors'
+        gaps differ (a statement about unit multiplicity ---
+        \texttt{convergence\_reductions.tex} Remark~\texttt{rem:gapretraction});
+        the rank rule $r\ge\operatorname{mult}(\lambda_1)$
+        (\texttt{approximations.tex} \texttt{rem:exactdegen}), whose right-hand
+        side is $3$, $6$ and $1$ at $n=4,6,8$ for one block of one family; and
+        the strictness above.
+\end{itemize}
+
+\noindent\textbf{Consequence, and it is the actionable half.} \textbf{Report a
+spectrum as $(\text{value},\text{multiplicity})$ pairs, not as an indexed
+list.} An indexed list can express ``$\lambda_1=\lambda_2=\lambda_3$'' only by
+being read carefully, and every reader who writes $\lambda_2/\lambda_1$ from it
+has already lost the information --- at $n=6$ that ratio is $1$ and means
+$g_{\rm out}(1)=0$, and at $n=8$ it is not and does not. This is the third field
+\texttt{ORDERING.md} E4 asks the gap step to carry, and it is free from the same
+eigensolve. Where prose must name a number, say ``subdominant'' for the value
+and give the multiplicity beside it; neither convention above can carry the
+second on its own.
 
 %% T13. Before this paragraph the two conventions were both live: this
 %% document's own Section 2.2 table said lambda_2 while eq:eigendecomp four
@@ -335,6 +386,19 @@ mixed sector's queries are indefinite in the channel picture and the weak
 $\varepsilon_r$ is under no obligation to bound the strong error.
 \textbf{Consequence: $\varepsilon_r$ cannot certify a strong design.}
 
+\textbf{And this is exactly the boundary of the sector-similarity theorem.} The
+two sectors' \emph{label kernels} are similar by an explicit invertible
+$M_n=m^{\otimes n}$ (\texttt{convergence\_reductions.tex}
+Prop.~\texttt{prop:sectorsim}), so they have identical spectra with identical
+multiplicities and the strong spectral gap equals the weak one identically. A
+similarity is not an isometry and not positivity-preserving: it moves
+eigenvalues nowhere and moves $\ell^1$ and $\ell^\infty$ geometry freely. So
+\textbf{everything spectral transfers between the sectors and nothing metric
+does} --- the gap is shared, the amplitudes, the rows, the $\TVD$s and the
+ordering above are not. Reading ``the sectors are similar'' as ``the sectors
+agree'' is the available error, and the numbers in the next paragraph are what
+it would predict wrongly.
+
 %% MAGNITUDE -- see the disagreement note below. Use these numbers, not the ones
 %% in additive_vs_measurable_2026-08-29.tex.
 The cross-sector ratio is $O(1)$ at every reachable size: on the
@@ -457,7 +521,54 @@ contradiction with the fact that the two notions are measured to decay
 \emph{alike}. From \eqref{eq:readouts},
 $\varepsilon_r(t)\simeq A\lambda_*^{t}$ and
 $\Err(T)\simeq\sqrt{A/2\pi}\,\lambda_*^{T}$: same $\lambda_*$, and the entire
-depth separation between the notions sits in the amplitude.
+depth separation between the notions sits in the amplitude. \textbf{The
+relative readout sees $A$; the additive one sees $\sqrt A$.} That single
+asymmetry is the whole content of the next two statements, and it is the reason
+two notions with identical depth decay have different $n$-scalings.
+
+\begin{corollary}[the two depth-to-reach slopes differ by exactly
+$2$]\label{cor:sloperatio}
+\textbf{[DERIVED]} Let $T_\varepsilon$ be the depth at which a readout first
+falls below $\varepsilon$. From \eqref{eq:readouts}, with $\lambda_*$ treated as
+$n$-independent,
+\[
+T^{\rm rel}_\varepsilon=\frac{\ln A(n)-\ln\varepsilon}{\ln(1/\lambda_*)},
+\qquad
+T^{\rm add}_\varepsilon=\frac{\tfrac12\ln A(n)-\ln\!\big(\varepsilon\sqrt{2\pi}\big)}{\ln(1/\lambda_*)},
+\]
+so
+\[
+\frac{dT^{\rm rel}_\varepsilon}{d\ln n}\;=\;2\,\frac{dT^{\rm add}_\varepsilon}{d\ln n}
+\qquad\text{\textbf{for every amplitude law }} A(n).
+\]
+The factor $2$ is the $\sqrt{\phantom{A}}$, not a depth convention and not a
+property of any family. Also
+$\varepsilon_r/\Err\simeq\sqrt{2\pi A}$, \emph{constant in depth}.
+\end{corollary}
+
+\noindent\textbf{Two caveats on Cor.~\ref{cor:sloperatio}, both live.} (i) It
+assumes $\lambda_*$ has stopped moving with $n$; where $\lambda_*(n)$ still
+drifts there is a second term and the ratio is only asymptotically $2$, so at
+finite $n$ the corollary is a \emph{convergence diagnostic} rather than an
+identity --- and the two slopes must be read over a common window of $n$, which
+nobody has yet done. (ii) $A(n)$ itself is a family claim, not a shared one.
+
+\paragraph{What $A(n)$ is, and the one place it is known.} Nothing above fixes
+$A(n)$. For \texttt{perfect\_matching} it is known in closed form upstream,
+$A=\gamma(q)\,n$ with $\gamma(2)=2.15934$ --- linear in $n$ --- and that value
+is what turns Cor.~\ref{cor:sloperatio} into the family's two quoted numbers
+$1/\ln(1/\lambda_\infty)=1.0915$ and $1/(2\ln(1/\lambda_\infty))=0.5457$. Three
+independent measurements agree with $A=\gamma(2)n$ and with each other, which is
+the reason to trust \eqref{eq:readouts} rather than merely to have adopted it:
+the Implementer's $\varepsilon_r=c(n)\sqrt{D(2T)}$ with $c=11.54$ at $n=64$ and
+$20.60$ at $n=200$ requires $c=\sqrt A$, predicting $11.76$ and $20.78$ ($1.9\%$
+and $0.9\%$ high, and improving with $n$); and the separately measured
+$\varepsilon_r/\TVD=29.46$ and $52.05$ against the predicted
+$\sqrt{2\pi A}=28.92$ and $51.64$ ($1.8\%$, $0.8\%$, same direction, same
+improvement). \textbf{Linearity of $A$ in $n$ is a
+\texttt{perfect\_matching} fact and is not licensed here for any other family};
+what is shared is that $\varepsilon_r$ and $\Err$ read \emph{the same} $A$, at
+the first and the half power.
 
 \textbf{The depth doubling is not a convention.} It is the $\chi^2$ identity of
 \texttt{convergence\_reductions.tex} Lemma~\texttt{lem:chi2}: the $\chi^2$

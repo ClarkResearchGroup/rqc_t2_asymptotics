@@ -90,23 +90,88 @@ want a per-family gap *deliverable* is a presentation question; `λ₂/λ₁` mu
 computed regardless, because four other notions' amplitude rungs are downstream
 of it.
 
-### E3. `#2′` → the DEV rung of `#4, #6, #8` **[N]** — and it is *not* inherited from `#2`
-Same eigensolve, mixed kernel, restricted to the class (delete the absorbing
-all-ones row and column, take the subdominant eigenvalue of the complement).
+**The edge is stronger than I wrote it, and `graphs/path` is why.** I framed
+`λ₂/λ₁` as an *input* to the DEV rung — the number that picks `r`. It is more
+than that: it is the **go/no-go on whether the approximation rung has a valid
+functional form for this family at all**, and it is the cheapest object that can
+tell you.
 
-**The available mistake is skipping this edge.** The two sectors are similar
-(`Φ_mixed = PT₂ ∘ Φ_same ∘ PT₂`) and their *full* spectra coincide — verified as
-a full multiset match at `n = 4, 6, 8`. It is tempting to conclude `#2′ = #2`.
-The inference is invalid: the gap is the spectrum *minus the unit eigenspace*,
-and the two sectors have structurally different unit eigenspaces (same-sign, one
-per parity block; mixed, the support measure plus an absorbing state). **Equal
-spectra with unequal unit multiplicities give unequal gaps.**
-(`convergence_reductions.tex` §2.2(c), which flags the inference as unproven
-rather than merely unmade.)
+On `perfect_matching` same-sign, `g_out(1)` is `0.585, 0.658, 0.592` — flat, and
+the answer is "`r = 1`, proceed". On `graphs/path` same-sign it **decays like
+`n⁻³`**, `2.21e-1` at `n = 4` to `1.30e-2` at `n = 10`, and `λ₃` is as far from
+`λ₂` as `λ₂` is from `λ₁` — a continuum with no cluster boundary. The answer
+there is not a different `r`. It is **no legal `r`**, and therefore that `#3`,
+`#5` and `#7`'s scheme rung does not have the shape `amplitude × λ₁^T` for this
+family (`PATTERN.md` §0.3 third case, §2.7). Path's mixed sector is separately
+*exactly* two-fold degenerate (`g_out(1) ≤ 1.8e-14` at every `n = 4..10`), which
+is a different object again from PM's near-degeneracy at `O(q⁻ⁿ)`: exact
+degeneracy is the easy case for truncation and the impossible case for reading
+an eigenvector.
 
-So `#2′` is **M** to `#2` and **N** to four notions. It costs one eigensolve on a
-kernel that has to exist anyway, and it unblocks every strong notion's
-amplitude. Delaying it delays four notions to save nothing.
+**So the practical content of position 1 is not "supply a constant to step 4".
+It is "find out whether steps 4 onward are the right steps".** One eigensolve,
+three sizes, and a family learns that its Phase 2 needs a functional form nobody
+has written — *before* building the row machinery for it. That is the largest
+single saving available anywhere in this graph, and it is only available if the
+gap goes first.
+
+**Read `g_out(1)` as a function of `n`, never at one `n`.** At `n = 4` alone,
+PM's `0.585` and the path's `0.221` are both `O(1)` numbers that look like
+healthy gaps. The whole finding is in the trend.
+
+### E3. `#2′` **equals** `#2` — a theorem — and what survives is an *amplitude* edge, not a gap edge
+
+**The gap half is settled and the edge is gone.** The two sectors' label kernels
+are similar, exactly and symbolically, for every `q`:
+
+```
+m(q) = [[1, −1], [q+1, q−1]],    M = m^{⊗n}
+(m ⊗ m) · edge_kernel(q,'same')  =  edge_kernel(q,'mixed') · (m ⊗ m)
+```
+
+`M` factorises site-wise, so it conjugates **every edge operator** — hence every
+gate set, every mixture over gates, every depth, every `n`, and **every family
+in the grid**, `graphs/path` included. Spectra coincide *with multiplicities*,
+unit eigenvalues included: both sectors have unit multiplicity `2`. So
+`#2′ = #2` for every family we will ever run, and `#2′` costs nothing.
+
+The measurement was on the Implementer's table before the proof arrived —
+`spectral_gap_weak == spectral_gap_strong` to `4.2e-15` at `n = 4, 6, 8`, filed
+under notions that carry no independent information. **The theorem is what turns
+"this family, three sizes" into "every family, every `n`",** which is the
+difference between a coincidence to re-check per family and a fact to quote.
+
+**What stood here before, and the shape of the error.** This step asserted the
+inference *invalid*, on the grounds that the two sectors have structurally
+different unit eigenspaces — same-sign one unit mode per parity block; mixed the
+support measure plus an absorbing state, `128/128` against `1/255` at `n = 8`.
+**That structural half is true and is not what was wrong.** The invalid step was
+the implication from *structurally different unit eigenspaces* to *different
+unit multiplicity*. Both are 2, and different subspaces of equal dimension is
+the ordinary case rather than a discrepancy. The refutation sat inside the
+evidence cited in the same sentence: a full **multiset** match counts the unit
+eigenvalues too, so "equal spectra with unequal unit multiplicities" contradicted
+its own citation one clause later.
+
+**The edge that survives, and it is the one easy to lose along with the gap.**
+`#4`, `#6` and `#8` still need a **mixed-sector eigensolve** — for the
+eigen*vector*, not the eigen*value*. The similarity does not transport vectors
+usably: `cond(m^{⊗n}) = 2.618^n` at `q = 2`, which is `2.2e3` at `n = 8` and
+`5.6e26` at `n = 64`. Transporting a mixed eigenvector through `M` from a
+same-sign solve is accurate at every size measured so far and worthless at the
+sizes this project exists to reach. **The eigenvalue is free from one solve; the
+eigenvector is not.**
+
+So the surviving edge is **[N]: a mixed-sector eigenvector → the DEV rung of
+`#4, #6, #8`** — and no *notion* supplies it any more, because `#2` already
+supplied the only number `#2′` had.
+
+> **`gap_by_sector`'s two entries can now never disagree.** Anything comparing
+> them is comparing a number with itself: it will agree at every `n`, in every
+> family, forever. Keep it as an assertion of the theorem if you like, but do
+> not count it in a coverage table and do not let its green tick stand in for a
+> cross-sector check — this is a check that cannot fail, arriving through the
+> front door (`PATTERN.md` §0.8 rule 4).
 
 ### E4. `#2`'s per-block output → the rank rule **[N]**, and the schema needs a third field
 The gap step's output must be **per ergodic class**, and must carry
@@ -126,16 +191,45 @@ It does not currently bite because the odd block never dominates for that
 family. **The multiplicity field is what makes that a statement about which
 block is read, rather than a lucky escape.**
 
-### E5. `#3` →C `#1`, and the reach runs the other way
-`#1` is one entry of the same array `#3` maxes over — the diagonal at `b = a = 0̄`,
-same sector. So an exhaustive `#3` yields `#1` at zero marginal cost, and `#1` is
-a **lower bound on `#3`, unconditionally, never an upper one**.
+### E5. `#3` →C `#1` — containment holds and is *tighter* than stated; the reach argument that used to pick the order is gone
 
-**`#1` before `#3` is therefore justified by reach and by machinery, not by
-dependency.** #1 is a single-row propagation reaching `n ≈ 20`; #3 needs all
-`2^n` rows and reaches `n ≈ 12`. Those are the two real reasons to do it first,
-and both are good ones — it exercises the row machinery #3–#8 all need, at
-`2^n`-free cost, at sizes where a wrong answer is still visible by hand.
+**Containment, unchanged.** `#1` is one entry of the same array `#3` maxes over —
+the diagonal at `b = a = 0̄`, same sector. An exhaustive `#3` yields `#1` at zero
+marginal cost, and `#1` is a **lower bound on `#3`, unconditionally, never an
+upper one**.
+
+**The bound is tight more often than I said.** Measured:
+`anticoncentration == relative_weak` **exactly, for `T ≥ 3`, at `n = 6` and
+`n = 8`** — and at **no depth at all** at `n = 4`. Past the crossover `#1` is not
+a loose lower bound on `#3`; it *is* `#3`. This is the same crossover as E6 seen
+from the value side rather than the argmax side, and the two agree on `T ≥ 3`,
+which is the first independent confirmation either has.
+
+**What I got wrong: I justified `#1` before `#3` by reach, and the reach numbers
+described a route nobody has.** I wrote `n ≈ 20` for `#1` against `n ≈ 12` for
+`#3` — inherited from upstream — on a picture of `#1` as a single-row
+propagation that never materialises `K`. **There is no single-row route in the
+measured code.** Everything in the nine-notion table goes through one shared
+full-kernel build; `#1` is an `O(1)` read of the all-zeros diagonal entry *given*
+that kernel; all nine reach `n = 8` together. So there is no reach advantage at
+that rung, and no machinery warm-up either — it is literally the same code path.
+
+**The correction is a category, not a number: reach is a property of the
+*route*, not of the notion.** Per-notion reach figures are not well-formed
+objects, and asking "which notion reaches further" invites exactly the mistake I
+made. The measured routes for `perfect_matching`:
+
+| route | reach | what it computes |
+|---|---|---|
+| dense `2^n`, all nine, both sectors | `n = 8` | everything, together |
+| dense `2^n`, one notion, weight-reduced columns | `n = 10` | one notion — a *column-count* reduction, not a lumping |
+| pair chain, every row | `n = 40` | exact `ε_r` → `#3` |
+| shell chain, extremal row only | `n = 200` tested | the extremal row → `#1` |
+
+**The `#1`-before-`#3` reach argument survives, but only at the reduced rung and
+at a fraction of its claimed size**: `200` against `40` on two different pieces
+of machinery, not `20` against `12` by one being cheaper than the other. At the
+exact rung there is no argument left and the two are simultaneous.
 
 ### E6. `#3`'s argmax table → `#1`'s **regime statement** **[N, backwards in time]**
 `#1`'s number ships early; `#1`'s *interpretation* is fixed later. The gap
@@ -171,24 +265,41 @@ route is an optimisation for a notion that is not the only consumer of the array
 
 ### E8. `#4` →C `#3, #5, #6` — but it cannot be the base
 An exhaustive `#4` materialises the full `2^n × 2^n` array per sector, which
-contains every other row-branch notion. Tempting as a base. It is not one:
-`#4` dies earliest. The binding constraint is **time, not memory** — every row
-must be propagated, `2^n` of them, at `O(|E| 2^n)` per layer, so the route is
-`O(|E| 4^n T)` against the single-label route's `O(|E| 2^n T)`. That one factor
-of `2^n` is the entire difference between `n ≈ 20` and `n ≈ 12`.
+contains every other row-branch notion. Tempting as a base.
+
+**Correction, from the same measurement that broke E5: `#4` does not die
+earliest.** The exact route materialises every row for *every* notion, so `#4`
+costs what the others cost and all nine cap at `n = 8` together. I had `#4`
+dying one size early on the strength of a `2^n`-times-cheaper single-label route
+for the others; that route is not in the code, so there is nothing for `#4` to
+be expensive *relative to*. This is the same category error as E5 — a cost
+attributed to a notion when it belongs to a route.
+
+The conclusion survives with a different reason under it. **`#4` cannot be the
+base not because it dies first, but because it supplies nothing** — at the exact
+rung it is one more reduction on an array the kernel build already paid for, and
+waiting for it gates seven notions behind a scheme that is itself gated on an
+open theory question (E11).
 
 (The recorded "2 GB at `n = 12`" was arithmetically wrong —
 `2^12 × 2^12 × 8 B = 134 MB`; the 2.1 GB point is `n = 14`. Corrected in
 `convergence_reductions.tex` §2 #4(e). **The reach figure survived its own
-justification**, which is why it is worth restating that the cause is the time
-cap.)
+justification** — and has now outlived its replacement too, which is the second
+time that number has been right for a wrong reason. Treat any inherited reach
+figure as unowned until someone measures it here.)
 
 So: **read `#4` off the array wherever the array exists; never wait for `#4` to
 produce the array.**
 
-### E9. `#5 →I #7`, `#6 →I #8`
+### E9. `#5 →I #7`, `#6 →I #8` — **measured, and the cost is exactly zero**
 Not edges and not computations. `ε_m = ε_a` at `k = 2`, proved by twirling the
 tester and confirmed against the tester SDP. Emit them together with `#5`/`#6`.
+
+**Confirmed:** `measurable_weak ≡ additive_weak` and
+`measurable_strong ≡ additive_strong` at **exactly `0.0` difference**, because
+the conversion is the identity at `k = 2`. Not a measurement that came out
+small — a relabel. This is the one prediction in §6 that came back clean, and
+the reason it is worth having confirmed rather than assumed is the next clause.
 
 **The caveat travels with the statement, always.** It is a `k = 2` accident
 turning on the tester memory carrying `k − 1 = 1` copy of the output leg. At
@@ -244,11 +355,43 @@ attained at `(0101, 1111)` *and* on the diagonal; at PM `n = 4`, `T = 4`, at
 `(1001, 0110)`. A route reporting a bare argmax reports index order as a
 finding.
 
-### E12. Weak ↔ strong, every base notion **[~ correlated only]**
-Never an inference, in either direction. Two non-inferences are already on
-record — `#2 ↛ #2′` (E3) and `#3`'s collapse `↛ #4`'s — and both were reached by
-the same plausible-sounding route. The general form: **the two sectors share
-structure and share code; they do not share numbers.**
+### E12. Weak ↔ strong, every base notion — **one quantity transfers, by theorem; nothing else does**
+
+This step used to say "never an inference, in either direction", on two
+examples. **One of them has been proved in the affirmative** (E3: the gaps are
+equal, for every family and every `n`), so the rule as stated was false and the
+example I led with was the counterexample.
+
+The repair is not to weaken the rule to a hedge. It is that the rule was never
+about sectors sharing numbers — it was about **which** numbers, and the answer
+turns out to be sharp:
+
+- **The spectrum transfers.** Similar kernels, `M = m^{⊗n}` (E3). Eigenvalues
+  and multiplicities, exactly, for all `q`, all depths, all families.
+- **Nothing built on an eigenvector transfers.** `cond(M) = 2.618^n`. The same
+  similarity that makes the eigenvalue free makes the eigenvector unusable, and
+  it degrades with exactly the `n` we are trying to increase.
+- **Nothing built on the *measure* transfers.** The stationary measures differ
+  between sectors, the ergodic classes are different objects (`A7`), and `#3`'s
+  diagonal collapse `↛ #4`'s — still open, still not to be assumed.
+
+So: **the two sectors share a spectrum. They do not share amplitudes, measures
+or labels.** That is a stronger statement than the one it replaces and it is the
+one to carry to `graphs/path`, where the similarity holds and nothing else about
+the family is exchangeable.
+
+Worth naming the failure, because it is cheap to repeat: I had a *correct*
+general caution and I illustrated it with the one instance that was about to
+become a theorem. **A rule demonstrated on its hardest-looking example is a rule
+resting on that example.** Both of my illustrations came from the same
+plausible-sounding route, which felt like two witnesses and was one.
+
+Related and independently true: whether the mixed sector is always the dominant
+one is **open**. It dominates for `linear`, `circle`, `complete`, `star` and
+`perfect_matching` at every depth tested, but a constructed locally invariant
+ensemble has the same-sign sector dominating at every depth. Anything that
+assumes "mixed wins" is assuming — and note this is *not* rescued by E3, since
+equal spectra say nothing about which sector's amplitude is larger.
 
 Related and independently true: whether the mixed sector is always the dominant
 one is **open**. It dominates for `linear`, `circle`, `complete`, `star` and

@@ -884,3 +884,40 @@ should be read before concluding otherwise.
 **Final state: 191 passed, 3 skipped.** 115 s at load average 74; ~23 s
 expected quiet (the same suite ran 24.1 s quiet before the slow marker removed
 its largest default item).
+
+---
+
+## A4 — promote `cap.py` -> `shared/budget.py` — 2026-08-29 ~22:30
+
+Landed `shared/budget.py` + `tests/test_budget.py`. Suite 201 passed / 4
+skipped / 9.7 s (was 191/3). `--runslow` on the new file: 11 passed, 5.1 s.
+
+**API is byte-compatible with `families/perfect_matching/cap.py`.** Same names,
+same defaults: `CAP_SECONDS=120`, `MARGIN_SECONDS=5`, `TOLERANCE_FACTOR=4`,
+`NOISE_SECONDS=1`, `CapExceeded`, `hard_cap`, `remaining`, `predict`, `check`.
+All six PM call sites use `hard_cap()` with no argument, so the shim below is
+exact:
+
+    from shared.budget import *              # noqa: F401,F403 -- promoted
+
+**Four deliberate changes on the way in**, all reasoned in the docstring:
+1. `predict_bytes` / `dense_bytes` / `memory_ceiling` — NEW. The gap the time
+   cap structurally cannot cover, and the one the path family needs.
+   `MEMORY_FRACTION = 1/3` of measured physical RAM (`os.sysconf` gives 24.0 GiB
+   here, so 8.0 GiB) — the one number in the module I chose rather than
+   inherited; surfaced to the Manager.
+2. `clear_cap` / `capped` — an armed `setitimer` outliving its caller fires
+   inside unrelated code. Harmless in a one-shot script; not in a test suite,
+   which is exactly what the promotion exposes it to.
+3. `hard_cap(seconds > 120)` raises `ValueError`. Shared code is not where a
+   family quietly raises the project cap.
+4. The 5 s margin is not subtracted below `2*MARGIN`. `hard_cap(0.3)` under the
+   old rule armed at `-4.7 s` — i.e. never. Found writing the test.
+
+**Measured the stated limitation rather than repeating it.** `6000x6000` GEMM
+under a `0.20 s` cap: **overshoot 3.34 s, factor 17**. Pinned as a passing
+`@pytest.mark.slow` test. This is the number that says a dense-route cap is
+decorative.
+
+**Not done, and not mine:** `families/perfect_matching/cap.py` is still a live
+second copy — duplicate infrastructure, `CONVENTIONS` §9. Iggy's folder.

@@ -48,6 +48,11 @@ at 0.021 against 0.546, because the raw gauge dies in the tail at n >= 8192 **in
 way that looks like physics.** A cross-gauge check the playbook already recommends
 fixed it — and he recorded that he hadn't done it first.*
 
+**The remaining fitted constant now has an owner.** Theo is deriving it — it needs
+the full law of `W` rather than its tail. If it comes out, the claim strengthens
+cleanly; if it resists, the deliverable is a sharp statement of what it would take,
+**not an approximation with a fresh constant in it.**
+
 **The one place it is conditional, and it should travel with the formula rather
 than behind it:** the `Theta(N^{-1/2})` width is a **CLT hypothesis on the label
 statistic**, stated as a hypothesis and not proved in general. **A family with a

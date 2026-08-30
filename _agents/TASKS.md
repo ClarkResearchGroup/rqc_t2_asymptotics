@@ -3927,3 +3927,67 @@ the closing quantity is the INNER splitting; `g_out` below the pair is 0.20-0.24
 and flat** — and `PATTERN.md`'s own complete entry reads it as the inner gap too.
 I collapsed two spectral quantities into one name while relaying. Same class as the
 `weight_chain` ambiguity: **the name was doing work the object could not.**
+
+## §0.6 CLOSED — and the sharpest statement of the placement failure yet
+`PATTERN.md` cf28bb4: item 2 now opens as **two questions** — provenance decides
+*which* test, dynamic range decides *whether that test still means anything at your
+n* — with the support-set/answer wall block and the measured table sitting **at the
+decision table**, not at the end of the item and not in item 6. Item 6 names
+`pi(argmax)/pi_max` as the **answer-wall coordinate**, so the distinction is stated
+from both ends. The closed-form-underflow case is a **third branch**, not a variant:
+correct provenance, **expired test**, wrong from n=544, checkable in one line
+(smallest nonzero reference value against 1e-308).
+
+**Rule 18's new inversion, which is the best formulation we have of this failure:**
+
+> **A fact split across two places is worse than a fact in one wrong place, because
+> the reader who finds both halves believes he has the whole thing.**
+
+**New rule 20 — when you withdraw a fact, withdraw what rests on it** — built on the
+`gate.py` case, with the rider that *there* the conclusion survived on its other
+clause, so the fix was to **re-ground rather than delete, and you must say which
+happened.**
+
+## A THIRD GUARD NEUTERED BY ANOTHER GUARD — and this one is still open
+**§C contradicts itself inside a single bullet.** It says the normalisation check
+**misses** a dropped multiplicity at `3.3e-16` where detailed balance catches at
+`1.5e-1` — then four lines later says to run it because it **fires immediately**,
+`0.768` against `1.000`, **"on the same case."** Both cannot be true of one check on
+one case.
+
+**The likely reconciliation is PLACEMENT, and if it holds it is serious:** F29 has
+`sum_C P[C] = 1` on the **propagated, pre-projection** mass firing at `8.0e-1` on
+**all four** corruptions, including one detailed balance is blind to. But **§0.6
+item 6's reprojection restores the sum exactly** — so **the same check taken after
+reprojection can only ever come back green.** One of §0.6's own items would be
+**silently disarming another.**
+
+Percy wrote the instruction that is safe under either reading (take the sum
+**pre-projection**, run both guards, they are complementary) and **marked the
+explanation open and not itself measured.** Correct call. **Needs confirming by
+someone with the lumped route.**
+
+**Third instance today of guards defeating each other**, after
+`assert_no_leakage_off_support` sharing its constant with the mask it guards, and
+`gate.py` applying one mask to both sides of its own comparison. **That is a class
+now, and it has a shape: a check is only a check if something upstream has not
+already guaranteed its result.**
+
+## PERCY CAUGHT HIMSELF MAKING THE COMPLETE AGENT'S ERROR IN REVERSE
+His first draft carried the `24 -> 105` support-to-answer ratio **across families**.
+**The answer wall for the `SUPPORT_TOL` mask has been measured on ONE reference
+only, and that ratio is a fact about that reference's tail.** So *"its answer wall
+is later"* is **not yet a defence of q=3 mixed at n=15** — and that is the one case
+sitting inside a stated fitted box. The document now says so and **asks for the
+measurement instead of assuming the ratio transfers.**
+
+Note the symmetry: the complete agent compared a support wall to an answer wall
+*within* a family; Percy nearly transported an answer/support ratio *between*
+families. **Same distinction, two different ways to get it wrong, both caught by the
+person who made them.**
+
+**Bookkeeping, honestly flagged:** the "fifth instance" count for rule 18 required
+counting the rank diagnostic as two occurrences — its family-paragraph filing and
+its later rediscovery in that same paragraph. **If those are one, rule 18 should say
+four.** I am leaving it at five: they were two separate failures to consult, which
+is what the rule counts.

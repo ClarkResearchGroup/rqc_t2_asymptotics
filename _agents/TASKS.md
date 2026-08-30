@@ -832,3 +832,10 @@ one task only because it came from one pass.
 
 Blocks nothing. **The audit queue stays paused** — C15, C16, C18 remain filed
 and `families/perfect_matching/lumped.py` is still the resumption point.
+
+## SP1 — Reproduce and characterise the n=14 kernel result — TOP — Sammy
+His first spawn died mid-measurement having just reported **n=14 in 4.5 s /
+2.5 GB, against n=8 in 30 s**. Unverified. If it holds, the exact route's
+ceiling moves three sizes for *every* notion — cost is per-kernel, not
+per-notion — which is the highest-leverage number available.
+Recovered into `_agents/speed-auditor/notes.md`.

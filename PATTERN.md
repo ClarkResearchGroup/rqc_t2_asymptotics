@@ -1295,11 +1295,20 @@ approximations are absent: there is no label, and the amplitude is exactly what
 this notion discards. What is left is one eigenvalue and the warnings, and the
 warnings are the content.
 
-**Notation collision, settle it first.** In this notion the deliverable is
-`lambda_2(K)` — the largest **non-unit** eigenvalue, i.e. the gap. In §0.3's
-indexing that same number is `lambda_1`, because §0.3 indexes the non-unit
-spectrum from 1. Fix one convention in your code and name it; the two meet in
-step G3 and that is where the confusion lands.
+**Notation — settled, one convention, and this section used to be on the other
+one.** This document is on `theory/`'s indexing throughout
+(`convergence_notions.tex` §1): `1 = lambda_0 > lambda_1 >= lambda_2 >= ...`, so
+the **non-unit spectrum is indexed from 1** and the gap deliverable is
+`lambda_1`. A textbook would call that same number `lambda_2`.
+
+**In prose, say "subdominant".** It is the one name no convention can invert,
+and `shared/notions.py` already calls it `subdominant_modulus`.
+
+*This section previously used the textbook reading in its prose while §0.3 and
+§2.4 used the one above, and the two met in G3's `g_out(1) = 1 - lambda_2/lambda_1`
+— which the two readings evaluate to `0.585` and `0.453` at `perfect_matching`
+same-sign `n = 4`, **with neither erroring**. Swept, and G3 now carries a worked
+number so a future drift is visible rather than silent.*
 
 **Phase 0** — unchanged. **Phase 1** does not apply: there is no depth curve to
 scan, and scanning one to extract a rate is strictly worse than the

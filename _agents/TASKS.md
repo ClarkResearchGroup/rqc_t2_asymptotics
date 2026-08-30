@@ -4464,3 +4464,152 @@ where everything matches**). Two agents, opposite errors, one diagnosis. **The
 instinct to test at the largest reachable n is exactly backwards when what you need
 is separation** — go to the size where the thing you are distinguishing is still
 distinguishable, and say why you chose it.
+
+# C18 SETTLED — filed by Adam Auditor, 2026-08-30. Both answers, and both went against a guess
+
+Findings F32–F36 in `families/perfect_matching/auditor_suggestions.md`, F37 in
+`families/graphs/star/auditor_suggestions.md`, F38 in
+`families/graphs/complete/auditor_suggestions.md`. Filing does not notify
+anyone; the tasks are below.
+
+## Q1 — Percy's suspected reconciliation is CONFIRMED, and it is worse than he wrote
+
+**The placement reading is right and is now measured**, `n=8`, `q=2`, same-sign,
+worst over `h=0..8`, `T=1..24`, on `phase13::teeth`'s own five cases. On **C3**
+— multiplicity dropped **and renormalised**, the case `pisum` is blind to
+(`4.4e-16`) and the one §C calls the case that matters — `sum_C P[C]` reads
+`8.0e-1` **before** the reprojection and `1.0000000000000000` **after** it, at
+every depth. So yes: **one §0.6 item silently disarms another.**
+
+**Stronger than "it comes back green": it is an identity.** Post-projection,
+
+    sum_C P[C] - 1  ==  (sum_C Pi[C] - 1) * (1 - <Pi,u>)
+
+verified to `3.3e-16`. The post-reprojection check contains **no information
+about the propagated state at all** — it is guard 3 rescaled. Inert exactly when
+guard 3 passes, which is the normal state and is also C3's state.
+
+**But `3.3e-16` vs `0.768` is NOT only placement, and this is the part nobody
+had checked.** The two numbers are **two different checks in two different
+families on two different objects**:
+
+- `3.3e-16` is `graphs/star`'s `gate_reduced.py:167`, `abs(bad.sum() - 1)` where
+  **line 158 is `bad = bad/bad.sum()`**. It is the round-off of a division. It
+  is arithmetically incapable of returning anything else, so it is not evidence
+  about normalisation checks at all (F37).
+- `0.768`/`8.0e-1` is the **propagated** mass, pre-projection, on PM's ratio
+  route.
+
+**So "on the same case" is false twice over.** `PATTERN.md` §2.8/§C must name
+which check (reference vs propagated), which placement (pre vs post) and which
+family, or the sentence stays wrong however the numbers are updated.
+
+**Two corrections to the instruction itself, both measured, both actionable:**
+
+- **The absolute form EXPIRES.** `|sum_C P[C] - 1|` decays with the deviation:
+  `8.0e-1` at `T=1`, `6.7e-3` at `T=8`, **under `1e-12` from `T=49`**. "Run it at
+  every depth" then records a pass on a corrupt route. The scale-free form
+  `|<Pi,u>|/max|u|` is `4.5e-16` clean against `1.8e-1..8.6e-1` corrupted, **flat
+  over `T=1..80`**. Use that.
+- **"Complementary, neither dominates" is right for the wrong reason.** The
+  drift **cannot** fire where guards 3 and 4 both hold exactly — it is those two
+  guards read dynamically. Its value is the **norm**: `stationary` divides by
+  `Pi.max()`, the drift by `Pi[start]`. Planted `eps=1e-9` at `n=8, h=8`:
+  stationarity `4.9e-14` and detailed balance `6.7e-14` **both pass `1e-12`**
+  while the drift reads `1.0e-9` and fires. Factor `2.0e4`, growing with `n`.
+
+**And the guard is not installed.** `pair_curve` returns the drift; **all four
+call sites discard it** (`phase13.py:160,227,387`, `anticon.py:357`), including
+`stage_teeth` itself. Nothing in the repo consumes it (F33).
+
+**Plus a convention trap in the instruction as written** (F34): §0.6 item 3 says
+`sum_C m(C) P[C] = 1`, but `lumped.py` carries **mass** coordinates, where the
+clean route returns **13.57**. A reader who "fixes" that red guard has rebuilt
+C3 from the front.
+
+## Q2 — the suspected defence is REFUTED. The two walls coincide.
+
+**Measured, not argued.** `SUPPORT_TOL` on `kernels.haar_kernel(n, 3, 'mixed')`:
+**the answer wall is `n = 15`, identical to the support-set wall.** At `n=15` the
+`h=14` row's own argmax is deleted; its `eps_r` falls `2.2648e13 -> 2.4511e10`
+(**924x low** at `T=1`) and the outer max over rows falls `9.08x`
+(`9.08/10.3/13.2/21.8/57.8x` at `T=1/2/4/8/16`). Under-reporting, i.e. the
+certificate-manufacturing direction.
+
+**Mechanism, and it is why they coincide rather than nearly coincide:** on a
+**per-label** reference the pair functional's argmax is the row's **home label**
+`a=b`, and the mask cuts on `pi(a)/pi_max` — the same quantity. Confirmed
+generic by scaling the tolerance down: mixed **equal** at every `(q,tol)` tried,
+same-sign **exactly one larger** (parity). Ratio `1.00`–`1.13`, not `4`–`5`.
+
+**Where the `24 -> 105` gap comes from, and it is `m(C)` again (F38):**
+`graphs/complete` measures on the **class-mass** reference, where the
+multiplicity moves the argmax's class off the bottom of the spectrum. That
+file's docstring calls the home class *"the smallest in the row"* — measured, it
+is at `10^(-2.266)` at `n=24` while the row's lightest class is at
+`10^(-13.717)`. **Its own two numbers refute the sentence**, and the corrected
+mechanism explains both families at once.
+
+**So `PATTERN.md` §0.6 item 2 currently compares a wall on the class reference
+with a wall on the label reference, in one table** — the same
+like-against-like error its own retraction paragraph warns about, one level up.
+
+*(Scope: this is about whether the general claim is supportable. PM's blast
+radius is separately established as empty and is not re-litigated here.)*
+
+## THE SWEEP THE MANAGER ASKED FOR — three more, one fixed in this commit
+
+The shape is *a check is only a check if nothing upstream has already guaranteed
+its result*, and it is now at **six** instances. New ones:
+
+1. **`shared/notions.py:498 assert_max_not_pinned_to_tolerance` cannot fire on
+   its only call path** (F35). It runs only on `reference='traced'`, and
+   `_support_mask` calls `assert_support_gap` first, which refuses the entire
+   band the pinning check fires on. Measured: the **star incident its own
+   docstring cites as its reason for existing** is refused by the gap gate, not
+   by it; over 20 000 random rows, gap gate refused **9 781**, this assertion
+   refused **0**. No number is wrong — the property is enforced upstream — but
+   the repo has an unvalidated guard under a docstring that claims a save it
+   cannot make. **Fix options are in F35; the recommended one re-points it at
+   `row_functional_floor(n)`, a constant it does NOT share, which also makes it
+   live on the `closed_form` branch where it is not called at all today.**
+2. **`graphs/star` `normalisation_bad`** (F37), above.
+3. **`tests/test_kernels.py::test_stationary_is_normalised_and_invariant`,
+   mixed clause — FIXED IN THIS COMMIT.** `stationary(..., 'mixed')` ends in
+   `row/row.sum()`, so `abs(pi.sum()-1)` could not fail on any input. Now pinned
+   against the normaliser its own docstring states, `q^(2n)-1`, which is an
+   independent statement of the same fact. Demonstrated firing on a **recorded**
+   corruption (drop `row[N-1]=0`, i.e. let the identity Pauli into the measure,
+   §0.6 item 5): old clause `0.0`, new clause `6.25e-2`. The same-sign clause was
+   live already and is untouched. Suite **201 passed / 4 skipped**.
+
+Also seen and judged harmless, recorded so it is not re-found: `apply_layer`'s
+`abs(probs.sum()-1)` check is vacuous on the default path (`np.full(k, 1/k)`) and
+live for a caller-supplied `probs`, which is the path that matters.
+
+## TASKS
+
+- **C18-1 — Implementer (PM).** Apply F33: consume the drift. Put
+  `drift_rel = max_T |drift[T]| / max_T max|u_T|` into `pair_curve`'s `guards`
+  dict; `stage_teeth`'s `worst`/`fired` machinery picks it up unchanged and its
+  table gains the column that makes C3 a three-guard case. Assert at `1e-12` in
+  `run` (not in `assert_lumping` — it needs the run). Measured separation
+  `4.5e-16` vs `1.8e-1..8.6e-1`, flat `T=1..80`, at `n=8, q=2, same` only.
+- **C18-2 — Planner (`PATTERN.md`).** Apply F32 and F34 to §0.6 item 3 and
+  §2.8/§C: settle the "open" paragraph with the identity, name the check /
+  placement / family on the `3.3e-16` sentence, drop "on the same case", add the
+  norm argument and the scale-free form, and state the **coordinate** next to
+  the `sum_C m(C) P[C] = 1` formula.
+- **C18-3 — Planner (`PATTERN.md`).** Apply F36 and F38 to §0.6 item 2: label
+  each wall pair with the reference it was measured on (class vs label), replace
+  the "factor of four to five" generalisation with the coordinate-dependent
+  statement, and delete the `q=3` mixed "answer wall not measured" caveat — it is
+  measured and it is `15`.
+- **C18-4 — Implementer (star).** Apply F37: record the un-renormalised
+  reference sum **and** the pre-reprojection propagated-mass sum in
+  `gate_reduced.stage_teeth`, and rename `normalisation_bad` to something that
+  names the object and the placement.
+- **C18-5 — Implementer (complete).** Apply F38: one docstring sentence, plus
+  the two-row table.
+- **C18-6 — whoever owns `shared/notions.py` next.** Apply F35, either option,
+  and demonstrate the chosen guard firing in the same commit.

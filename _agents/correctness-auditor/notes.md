@@ -1017,3 +1017,147 @@ which is a different and much stronger claim — and it is cheap.
 - **Quote a crossover as a table over every parameter it depends on.**
 - **Enumerate re-implementations before quoting a blast radius.**
 - **Gate against the shared implementation before contradicting a document.**
+
+---
+
+## C18 — the ninth shape, and it is now the most common one in this repo
+
+*Written 2026-08-30 after settling `PATTERN.md` §C's self-contradiction and the
+`q=3` mixed support wall. Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python`
+(3.14.7, numpy 2.5.2). Everything below was measured; where I only argued, I
+say so.*
+
+### The ninth shape: a check is only a check if nothing upstream has already guaranteed its result
+
+The Manager named it before I confirmed it, and he was right that it is a class:
+three instances in one day (`assert_no_leakage_off_support` sharing its constant
+with the mask it guards; `gate.py` applying one mask to both sides of its own
+comparison; and §C's normalisation check). This pass found **three more**, which
+makes six, and they are not variants of C5's fifth shape — that one is *"the
+caller's input makes each clause an identity"*. This one is *"an earlier line, in
+the same call or the same file, has already forced the answer"*. The difference
+matters because the fix is different: C5's fix is to change the clause, this
+one's fix is to **move the check** or **remove the guarantee**.
+
+| instance | what guarantees the result | measured |
+|---|---|---|
+| `sum_C P[C] = 1` **after** the reprojection (F32) | `u -= <Pi,u>` forces `<Pi,u> = 0` whenever `sum_C Pi[C] = 1` | C3 reads `8.0e-1` pre, `1.0000000000000000` post, every depth |
+| star's `normalisation_bad` (F37) | `bad = bad/bad.sum()` **one line above** | `3.3e-16`, and it cannot be anything else |
+| `assert_max_not_pinned_to_tolerance` (F35) | `assert_support_gap` refuses the whole band it fires on, earlier in the same call | 0 of 20 000 random rows reach it; 9 781 refused upstream |
+| `test_stationary_is_normalised_and_invariant`, mixed clause | `stationary` returns `row/row.sum()` | plant the recorded `row[N-1]=0` bug: old clause `0.0`, new clause `6.25e-2` |
+| `assert_no_leakage_off_support` (SH5) | shares `1e-12` with the mask | planted `K/H = 3` invisible |
+| `gate.py` (upstream) | same mask on both sides | agreed with itself |
+
+**The diagnostic, and it is a fifth standing question to ask of every guard:**
+
+> **Write down the line that produces this check's input. Then ask what values
+> that line can produce.** If the guard's predicate is true for all of them, the
+> guard is inert — whatever its threshold, whatever its name, however many
+> incidents its docstring cites.
+
+Three refinements that cost me time and are worth carrying:
+
+1. **Inertness is usually conditional, and the condition is another guard.**
+   F32's post-projection check is not unconditionally dead: it is dead exactly
+   when `sum_C Pi[C] = 1`, i.e. exactly when guard 3 passes. So the two guards
+   are fine *individually* and the system oscillates between them — the eighth
+   shape (a fix that installs its own mirror) and this one are the same animal
+   seen from two ends. **State the condition, not the verdict:** "inert whenever
+   guard 3 passes" is actionable; "inert" invites someone to delete it.
+2. **Get the algebra, not the table.** The five-row measurement table was worth
+   an hour; the one line
+   `sum_C P[C] - 1 = (sum_C Pi[C] - 1)(1 - <Pi,u>)` (post-projection, verified
+   `3.3e-16`) is worth more, because it says *why* and it covers corruptions
+   nobody has built. Where a guard looks inert, try to derive the identity that
+   makes it so — it is usually two lines and it converts a suspicion into a
+   theorem.
+3. **A guard being implied by another does not make it redundant — check the
+   NORM.** I nearly filed the pre-projection drift as subsumed by
+   `Pi L = Pi`, and it is subsumed *as a property*: `<Pi, L^t u_0> = <Pi L^t,
+   u_0>`, so it cannot fire where guards 3 and 4 hold exactly. But
+   `lumping_residuals['stationary']` divides the residual by `Pi.max()` and the
+   drift divides it by `Pi[start]`. Planted `eps = 1e-9` on the start class at
+   `n=8, h=8`: stationarity `4.9e-14` and detailed balance `6.7e-14` **both pass
+   the `1e-12` tolerance** while the drift reads `1.0e-9` and fires — a factor
+   `Pi.max/Pi[start] = 2.0e4`, growing with the reference's dynamic range.
+   **Two guards on the same property in different norms are two guards.** The
+   question is never "is this implied" but "is this implied *at this
+   tolerance*".
+
+### A guard on a decaying quantity expires, and the doc that says "at every depth" is wrong twice over
+
+Absolute `|sum_C P[C] - 1|` on the corrupted route decays with the deviation:
+`8.0e-1` at `T=1`, `6.7e-3` at `T=8`, `9.2e-7` at `T=24`, **under `1e-12` from
+`T = 49`**. So "run it at every depth" is the right instruction and the wrong
+implementation — past the expiry depth a corrupted route passes it at every
+remaining depth, which is worse than not running it, because the pass is
+recorded.
+
+The fix generalises past this case: **divide a guard by the scale of the thing
+it is watching.** `|<Pi,u>|/max|u|` is `4.5e-16` clean and `1.8e-1 .. 8.6e-1`
+corrupted, **flat over `T = 1..80`** — fifteen orders of separation with no
+expiry. Same move as SH5's `rel_bound`, and the same warning applies: it is a
+**refusal**, not an error estimate.
+
+> **Before writing a tolerance, ask whether the quantity it bounds decays. If it
+> does, the tolerance encodes a depth you did not mean to choose.**
+
+### Two walls, and the ratio between them belongs to the COORDINATES
+
+The Planner asked whether `graphs/complete`'s `24 -> 105` support-to-answer
+ratio transfers to another family's reference. It does not, and the reason is
+sharper than "different tail":
+
+- On a **per-label** reference the pair functional's argmax is the row's own
+  **home label** `a = b`, and the mask cuts on `pi(a)/pi_max` — *the same
+  quantity*. So the first `n` at which any genuine label is deleted is the first
+  `n` at which some row's argmax is deleted. Measured: mixed sector, the two
+  walls are **equal** at every `(q, tol)` tried; same-sign they differ by
+  **exactly one** (the parity restriction). `q=3` mixed, `SUPPORT_TOL`:
+  **answer wall `= 15 =` support wall**, `9.08x`–`57.8x` under-report at
+  `T = 1..16`.
+- On a **class-mass** reference `Pi[C] = m(C) pi(C)` the multiplicity moves the
+  argmax's class off the bottom of the spectrum, and the walls separate. On
+  `graphs/complete` the home class sits at `10^(-0.125n)` while the row's
+  lightest class is at `10^(-0.57n)` — measured `-2.266` against `-13.717` at
+  `n=24`. That file's docstring says the home class is *"the smallest in the
+  row"*, which would force the walls to coincide; its own two numbers refute it.
+
+**So the ratio is a fact about whether the readout's argmax lives at the extreme
+of the reference — which is a property of the coordinates the route carries, not
+of the family.** Same content as C1 Class 1 (`m(C)` is the whole difference
+between two coordinate systems) arriving on a completely different question, and
+this is the second time this project has compared a quantity computed on class
+masses with one computed on label masses and read the difference as physics.
+
+> **When two numbers about "the reference" disagree, first ask whether they are
+> about the per-label measure or the per-class mass. They differ by `m(C)`, and
+> `m(C)` is exactly the object §0.6 item 3 exists to protect.**
+
+### And the formula in the playbook was in the other coordinate all along
+
+`PATTERN.md` §0.6 item 3 says to run `sum_C m(C) P[C] = 1`. Applied literally to
+`lumped.py`, which carries **mass** coordinates on purpose, the **clean** route
+returns `13.57` at `n=8, h=4`. A reader who trusts the doc sees a red guard on a
+correct route, divides `m` back out to fix it — and has just built the C3
+corruption from the front. A missing coordinate name in a formula is worth the
+same as a missing assumption label, and for the same reason.
+
+### Method notes from this pass
+
+- **Reproducing the disputed number is the cheapest way to find out what it was
+  a number *of*.** `3.3e-16` turned out to be `graphs/star`'s *reference* sum on
+  a vector normalised one line above; `0.768` was PM's *propagated* mass
+  pre-projection. Two families, two objects, two placements — and `PATTERN.md`
+  said "on the same case". **Grep the constant before arguing about the claim;**
+  `grep -rn '3\.3e-16'` answered in one command what the prose could not.
+- **A returned diagnostic that no call site consumes is not installed.** PM's
+  `lumped.run` returns the pre-projection drift *and says in its docstring why*;
+  all four call sites unpack it as `_`. The guard existed, was correct, was
+  documented, and had no effect on anything. **After finding a guard, grep its
+  return value, not only its definition.**
+- **A null result from a degenerate object is not a counterexample.** Testing
+  layer-independence at `n = 15` I used seven disjoint pairs, which leaves one
+  site untouched — the answer wall vanished, because the row never mixes there.
+  That is not a legal layer at odd `n`. Same trap as C5's non-reversible
+  birth--death chain: *verify the object could have exhibited the effect.*

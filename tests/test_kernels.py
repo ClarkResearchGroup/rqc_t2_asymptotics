@@ -141,8 +141,30 @@ def test_conj_sector_has_no_closed_form():
 
 # ---------------------------------------------------- stationary / Haar rows
 def test_stationary_is_normalised_and_invariant(q, tol):
-    pi = K.stationary(2, q, 'mixed')
+    """ CAUTION, AND IT IS THE POINT OF THE FIRST TWO LINES.
+
+    `stationary(..., 'mixed')` ends in `row/row.sum()`, so `abs(pi.sum() - 1)`
+    is `O(eps_mach)` for ANY row it could possibly build -- the clause that used
+    to stand here could not fail, on any input, ever (audit C18).  A check whose
+    result something upstream has already guaranteed is not a check.
+
+    So the mixed sector is pinned against the normaliser its own docstring
+    states, `q^(2n) - 1`, which is an INDEPENDENT statement of the same fact.
+    Demonstrated firing: drop the `row[N-1] = 0` line (i.e. let the identity
+    Pauli into the measure, `PATTERN.md` 0.6 item 5, a recorded upstream
+    failure) and the sum-to-one clause still reports exactly `0.0` while this
+    one reports `6.25e-2` at q=2, n=2.
+
+    The same-sign clause below was live already: it divides by a closed-form
+    `D(D+/-1)/2` rather than by its own sum, so asserting the sum is a real
+    check on that normaliser.
+    """
+    n = 2
+    pi = K.stationary(n, q, 'mixed')
     k = K.edge_kernel(q, 'mixed')
+    w = np.array([bin(a).count('1') for a in range(1 << n)])
+    want = np.where(w < n, (q*q - 1.0)**(n - w), 0.0)/(q**(2*n) - 1.0)
+    assert np.abs(pi - want).max() < tol['exact']
     assert abs(pi.sum() - 1) < tol['exact']
     assert np.abs(pi @ k - pi).max() < tol['exact']
 

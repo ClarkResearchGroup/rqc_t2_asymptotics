@@ -512,6 +512,87 @@ reports ``all classes are optimal'' and a bare \texttt{argmax} reports index
 order as a finding. Report a tie count alongside every argmax and gate both on
 the floor \emph{and} the plateau.
 
+\subsection{The cheapest floor detector: a sign that the computation is not free
+to choose}
+\label{sec:signfloor}
+
+\textbf{[VERIFIED here; reproduced independently of the route that found it]}
+Every floor rule above this one needs something remembered --- a measured
+crossover $n$, a tolerance, or a second route to disagree with. There is one
+that needs none of the three.
+
+\begin{quote}
+\textbf{If a computed quantity is positive by construction, assert its sign.} A
+negative value is a \emph{proof} that the floor has been reached, it costs one
+assertion, and it cannot go vacuously green --- because the sign is not
+something the computation is free to choose.
+\end{quote}
+
+\noindent It is the rare guard that is \emph{not} an instance of
+\texttt{theory/README.md}'s ``a check comparing two quantities through the same
+line of code certifies the line''. Nothing is compared; the arithmetic is asked
+to contradict itself.
+
+\paragraph{But it is one-sided, and the asymmetry is larger than it looks.}
+Measured on a difference of two top eigenvalues that is positive by
+construction (\texttt{perfect\_matching}'s same-sign parity splitting), float64
+against an exact rational construction eigensolved at $120$ digits,
+$q=2,3,5$, $n=32\dots64$:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+& float64 & truth & sign test \\
+\midrule
+$q=3$, $n=48$ & $-2.8\times10^{-16}$ & $6.6\times10^{-17}$ & \textbf{fires} \\
+$q=3$, $n=56$ & $-2.2\times10^{-16}$ & $1.9\times10^{-20}$ & \textbf{fires} \\
+$q=5$, $n=40$ & $-2.8\times10^{-17}$ & $5.2\times10^{-20}$ & \textbf{fires} \\
+$q=5$, $n=48$ & $\;\;\,0.0$          & $4.0\times10^{-25}$ & \textbf{passes} \\
+$q=3$, $n=64$ & $+8.3\times10^{-17}$ & $5.2\times10^{-24}$ & \textbf{passes} \\
+$q=5$, $n=56$ & $+8.3\times10^{-17}$ & $2.5\times10^{-30}$ & \textbf{passes} \\
+$q=5$, $n=64$ & $+8.3\times10^{-17}$ & $1.4\times10^{-35}$ & \textbf{passes} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent \textbf{It caught three of seven.} The floor noise here is a few ulps
+of an eigenvalue of size $\sim0.1$ and lands positive about as often as
+negative, so \textbf{the test is close to a coin flip on the floor}. The last
+row passes while being wrong by $5.9\times10^{18}$ relative. Hence, and this is
+the whole of how it must be stated:
+
+\begin{quote}
+\textbf{A fired sign test is proof. A passed sign test is not evidence.} It is
+a detector, never a gate, and it must be paired with a magnitude floor.
+\end{quote}
+
+\noindent \emph{Ground for that negative half}, per this project's rule that a
+claim that some inference is unavailable cites its ground: the four passing
+rows above, whose errors run to eighteen orders of magnitude.
+
+\paragraph{And clearing a floor is not enough for an extrapolation.}
+\textbf{[VERIFIED, two independent routes]} A magnitude floor set where the
+\emph{values} become unusable is still too loose where the values are
+\emph{extrapolated}, because a fit is a linear functional of them whose
+coefficients grow with the window. On the same data at $q=2$, $n=64$: two
+independently built chains give $9.21\times10^{-15}$ and $8.60\times10^{-15}$
+against the exact $1.0023\times10^{-14}$ --- $8\%$ and $14\%$ wrong, both
+comfortably clearing a $5\times10^{-15}$ value floor and both sign-correct. Fed
+to a three-parameter fit whose coefficient norm grows $0.74\to1.74$ across the
+windows, a $1\%$ input error moves the answer by $0.011$ rising to $0.025$
+against a signal of $0.010$: the fit returned $1.216$ where the converged value
+is $1.010$. Two floors, three orders apart, are needed.
+
+\begin{quote}
+\textbf{An extrapolation needs headroom above the floor, not merely to clear
+it.}
+\end{quote}
+
+\noindent This is the other half of ``feed a difference-based extrapolation full
+precision, never a printed table'' (\S\ref{sec:floors}): full precision is
+necessary and not sufficient, because the \emph{sizes} must also sit far enough
+above the floor. Both halves were learned by getting them wrong --- the first by
+extrapolating on a four-digit table, the second by fitting inside a guard that
+had just been written and that the bad point cleared.
+
 \section{Carry the deviation, not the state}
 \label{sec:deviation}
 

@@ -2222,3 +2222,56 @@ reasons, and that part goes in the document.
 `a` also moves by ~0.05 on 4-digit input — a second reason not to quote it, and
 the general lesson that a difference-based extrapolation must be fed full
 precision and not a printed table.
+
+### T20 addendum 4 — reproduced the sign-flip detector before promoting it, and it is weaker than reported
+
+Iggy sent his `stage_parity_split` output and asked nothing further; I said I
+would reproduce before touching `numerics.tex`, so I did — same weight chain,
+float64, against my exact rational + 120-dps values (`floor.py`).
+
+**The detector is real and it fires.** q=3 n=48/56 and q=5 n=40 return negative
+values for a quantity positive by construction.
+
+**But my reproduction is more pessimistic than his report, and the difference
+changes how it must be written.** He wrote "the sign test catches the case, not
+every case". Measured over the whole grid it catches **three of seven**:
+
+    q=5 n=48   float64  0.0          truth 4.0e-25   PASSES
+    q=3 n=64   float64 +8.3e-17      truth 5.2e-24   PASSES
+    q=5 n=56   float64 +8.3e-17      truth 2.5e-30   PASSES
+    q=5 n=64   float64 +8.3e-17      truth 1.4e-35   PASSES  (5.9e18 relative)
+
+The floor noise is a few ulps of an eigenvalue of size ~0.1 and lands positive
+about as often as negative, so **the test is near a coin flip on the floor**.
+"Catches the case, not every case" reads as a small caveat; "catches three of
+seven, and passes on a value wrong by eighteen orders" does not. Promoted with
+the asymmetry as the headline rather than as a rider:
+
+> **A fired sign test is proof. A passed sign test is not evidence.**
+> Detector, never a gate.
+
+It is also the rare guard that is *not* an instance of "a check comparing two
+quantities through the same line certifies the line" — nothing is compared, the
+arithmetic is asked to contradict itself. That is why it is worth having at all.
+
+**His headroom finding corroborated from my side.** At q=2 n=64 his shell chain
+reads 8.60e-15 and mine reads 9.21e-15 against the exact 1.0023e-14 — 14% and
+8% wrong, **two independently built chains, both sign-correct, both clearing a
+5e-15 value floor**. Two routes agreeing that a point is usable while both being
+wrong about it is the strongest form of his argument and neither of us had it
+alone. `An extrapolation needs headroom above the floor, not merely to clear
+it` is his sentence and it is now in `numerics.tex` §`sec:signfloor` as the
+other half of my "never a printed table" rule: full precision is necessary and
+not sufficient, the *sizes* must also clear the floor by orders.
+
+**And he caught a second error of mine that I had not seen.** My "L/ln q =
+1.0230, 1.0137, 1.0119 at q=2,3,5" was read off three *different* windows,
+because each q leaves float64 at a different n — three numbers agreeing to 0.2%
+off mismatched windows is luck. The matched-window table is the claim.
+**Read down a column, never across the diagonal.** That is the same defect as
+quoting a rate from an unconverged window, one axis over.
+
+Net on this exchange: he found two errors of mine (rounded-table extrapolation,
+mismatched windows), I found one framing error of his (the bracket) and one
+under-statement (the sign test's one-sidedness). All four were found by checking
+rather than by conceding, which is the only reason any of them surfaced.

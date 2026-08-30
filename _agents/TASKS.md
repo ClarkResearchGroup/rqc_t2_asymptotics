@@ -1259,3 +1259,38 @@ Two ways through, and the choice is the user's:
 **Sequence I would suggest when it comes up:** port `verify_identities.py`'s
 Prop 1 check first — no `cvxpy`, no cap problem, and it gives us *some* owned
 evidence in this area. Then decide about the SDP proper.
+
+## PM-F5 — `formulas.md` F-V carries two withdrawn numbers — needs a family-side edit
+The Theorist could not make it (family-side constraint). **`formulas.md` is now
+the canonical file, so a known-false number in it is the worst place for one.**
+
+`1.52 at n<=36, 1.35 at n~1000` are quoted as `relative_strong`'s eps-coefficient.
+They belong to the **additive/measurable mixed** row. Upstream's slip, traced to
+`pcg_asymptotics_2026-08-29.md:379`, which opens a sentence about the relative row
+and then quotes the additive numbers — its own next clause says "the same
+*mixed-sector* crossover".
+
+**The falsification needs no arithmetic:** there is no n~1000 strong-relative
+measurement anywhere. That notion's exact pair maximum runs n = 12..36 plus 48
+and 64 and is memory-bound far below 10^3; the n~1000 route computes the mixed
+additive quantity. *A number quoted at a size the notion was never evaluated at
+is the cheapest possible falsification of an inherited fit.*
+
+What survives is `1.28` from a two-parameter fit whose **other** parameter has
+since been corrected 1.40 -> 1.5130 — worth ~2.4 layers across that window
+against the fit's own 1.07-layer residual — so it is not separable either.
+**Status: not characterised**, and the row is Theta(n) with no closed-form
+amplitude, so its constant is undetermined *by construction, not by drift*.
+
+## Two traps for the summary table's footnotes
+**Normalisation.** Our rows are in the **half** normalisation (`max_b TVD`, what
+`chain.additive_error` returns). Naively inverting `eps_a = 2 erf(...)` gives
+`1.1725 sqrt(n)` — exactly **twice** the correct `0.586 sqrt(n)`. *If any row is
+ever written in `eps_a` rather than `max_b TVD`, every prefactor doubles and
+nothing else changes* — which would read as a modelling error.
+
+**The mixed row's own trap.** `c = 2.4458` and `p = 2.4495` agree to three
+significant figures and sit adjacent, one as prefactor and one as exponent.
+Swapping them costs 0.008 layers at n=10 and 0.026 at n=1000 — **invisible over
+three decades**, while silently turning a `[DERIVED]` exponent into a `[FITTED]`
+constant and vice versa.

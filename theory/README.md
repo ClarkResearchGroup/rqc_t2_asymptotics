@@ -15,7 +15,7 @@ picking a folder silently.
 | `convergence_notions.tex` | the notions and how they relate — **definitions only** | §§1–3, 5 written; §1 fixes the eigenvalue indexing for all of `theory/` (T13) and now settles **indexing vs multiplicity** (T15); §3.4 carries `cor:sloperatio` and, new (T16), the parameter-free `eps_r/TVD = sqrt(2 pi A)` amplitude check; §3.3 now states the anticoncentration bound as strictly one-sided; T17 adds the sector-blindness half of `prop:meas`'s proof and a new open item on whether "worst sector" is the right definition of a *strong* notion for an *adaptive* tester |
 | `convergence_reductions.tex` | the rearranged forms the code evaluates, and the assumptions licensing them | §§1, 2 written (T1); §3 audit by A2a + A6; §5 open; §2.3 rebuilt (T14); §2.2 **retracted and replaced** by `prop:sectorsim`/`prop:mixedparity`, §2.10 gains `lem:lumpreadout` (T15); T16 adds the back-link list and the widened citation rule to `rem:gapretraction`, and scopes the `prop:mixedparity` corollary away from the cycle; **T17** re-verifies `prop:sectorsim` against ragged mixtures over different site subsets, strikes its "any gate set" overreach, adds its missing **A4** citation, adds `rem:gaprecipe` (every gap recipe in live use agrees --- and the per-label in-class `lambda_1` does *not*) and `rem:measstale` (upstream's contradicting code comment, reconciled) |
 | `numerics.tex` | how to evaluate those forms without the floating point lying to you | written (T8); extended (T11) with the docstring-sweep promotions |
-| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs, where each assumption enters, and the scheme for each notion | written (T9/T9a, T10); `C/A` bound corrected (finding 11); `rem:exactdegen` re-measured and given a range, `rem:trichotomy` added — all three top-of-spectrum arms are now live across two families (T15); T16 corrects the retracted strong-gap bullet and adds `lem:kappaeps`/`rem:kappaunc` on what a [FITTED] amplitude constant can absorb |
+| `approximations.tex` | the two approximations — dominant eigenvector, dominant label — what each costs, where each assumption enters, and the scheme for each notion | written (T9/T9a, T10); `C/A` bound corrected (finding 11); `rem:exactdegen` re-measured and given a range, `rem:trichotomy` added — all three top-of-spectrum arms are now live across two families (T15); T16 corrects the retracted strong-gap bullet and adds `lem:kappaeps`/`rem:kappaunc` on what a [FITTED] amplitude constant can absorb; **T18** adds §`sec:koenigsboundary` (the linearizer at the repelling fixed point — where a *power of n* enters an amplitude, with its `O(1/N)` correction derived) and §`sec:remainders` (which rows' remainders vanish: mixed `+O(1)` is a proved floor, relative-weak is now `+o(1)` derived, relative-strong is **not characterised** and two numbers are withdrawn from it) |
 | `belkin_2designs_summary.md` | finding aid for the Belkin paper — what we rely on and where it is | written (A2a) |
 | `mele_strong_summary.md` | finding aid for Mele et al. — third-party, summary only, never copied | written (A2a) |
 | `eight_notions_plan_summary.md` | finding aid for the upstream eight-notions plan; most of its content is already imported above | written (A2a); **source is not in `sources/` and is volatile — see its Handling section** |
@@ -132,6 +132,40 @@ asserting opposite things about the same theorem. Diagnosis and fix:
   and harder to justify than the implication it forbids, so: **a claim that some
   inference is unavailable cites its ground exactly as a reduction cites its
   assumption, in any file in `theory/`.**
+
+## A check can certify a line of code instead of a theorem
+
+**A check comparing two quantities computed through the same line of code
+certifies the line, not the theorem.** Written at two instances rather than
+three, on the Manager's call: both are already in the record, the rule is
+cheap, and the failure is silent by construction.
+
+The two, and they have *different causes*, which is why one rule is worth more
+than two warnings:
+
+- **`measurable_* − additive_* = 0.0`**, PCG, `n ≤ 8`, `T ≤ 12`.
+  `shared/notions.py::_measurable_from_additive` is `return value`. The zero is
+  a tautology and would survive Prop. 3 being false. Cause: *one expression,
+  deliberately routed through one place* — which is the right design, and is
+  exactly what makes the check vacuous.
+- **The cross-sector spectral-gap agreement check** (`rem:simnotfree`). Cannot
+  fail for any family, any `n`, any `q`, because the two sectors' kernels are
+  similar. Cause: *a theorem*, proved after the check was written.
+
+Why it is worth a rule and not a note. Both produce the strongest-looking
+possible evidence — exact zero, wide range, both sectors — and both are
+*designed* to. A vacuous check is not a bug anyone will find by reading the
+check; it is found only by asking what would have to be true for it to fail.
+So the standing question, asked when a check is written and again when its
+result is quoted as evidence:
+
+> **What would have to change for this to fail?** If the answer is "an edit to
+> the same line that computes both sides", or "a theorem that is already
+> proved", the check is a regression guard on the code and must never be
+> reported in an evidence column.
+
+Keep such checks — they are usually free and they do guard the line. Label them
+`[GUARD]`, not `[VERIFIED]`.
 
 ## On `convergence_notions.tex`
 

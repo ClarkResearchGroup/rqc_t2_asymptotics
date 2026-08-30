@@ -1710,3 +1710,141 @@ combination. **Not closed.** Recorded as an open item in
 #8 == #6: both sides aggregate identically, so the equality holds whatever the
 right aggregation is. It touches whether #6 and #8 *together* undercount, and
 the same question applies verbatim to #2' and #4.
+
+---
+
+## T18 (2026-08-29) — the mixed row, two remainders, and one mis-attribution
+
+### The mixed row: it can be written out
+
+`p = alpha + 1/2 = 2.449540`, `c = 2.4458` at q=2:
+
+    T = 1.0914 ln( 2.4458 n^2.4495 / eps ) + O(1)
+
+Derivation: `A^mixed = kappa N Lam(q^2(1-1/N))^2/(q^2-1)`; the extremal label
+sits at `delta = q^2/N` from the *repelling* fixed point, where
+`Lam ~ C_kappa delta^-alpha`, so `A ~ [kappa C^2 q^-4a/(q^2-1)] N^{1+2a}` and
+`f = sqrt(A/2pi) = c n^{a+1/2}` with `c = sqrt(kappa) C_kappa q^-2a /
+sqrt(2 pi (q^2-1))`.
+
+**Normalisation trap, and I nearly got it wrong.** The manager's same-sign row
+is `0.586 sqrt(n)`, and `sqrt(2A/pi)` (the naive inversion of
+`eps_a = 2 erf(sqrt(A lam^2T/2)/2)`) gives `1.1725 sqrt(n)` — exactly twice.
+The rows are written in the HALF normalisation, `max_b TVD`, not `eps_a`.
+Confirmed against upstream's own table (`claude_pcg_measurable_asymptotics`
+S3.4, column `sqrt(gamma/2pi) = 0.58623`). So `f = sqrt(A/(2 pi))`. Had I
+matched `sqrt(2A/pi)` the mixed row would have been a factor 2 out and would
+have looked fine next to nothing.
+
+**Two independent confirmations of the exponent**, worth more than either:
+(a) `(a+1/2)/ln(1/lam_inf) = 2.673321` equals `koenigs.slope_mixed =
+1/ln(m) + 0.5/ln(1/lam_inf)` to all digits — algebraically distinct routes (one
+through the amplitude, one through the growth-then-relax two-phase picture);
+(b) upstream's own S3.4 table already carries `alpha+1/2 = 2.44954` in a column.
+So the exponent was never missing; only the *prefactor* was, and upstream writes
+it only as `C'_kappa(q)` and `C''`, never numerically. That is the actual gap I
+closed.
+
+**C_kappa cross-check.** My from-scratch reimplementation of the delta-recursion
+returns `C_kappa(2) = 35.34723285`, identical to `koenigs.py`. Independent in the
+sense that matters (I re-derived the recursion from `Lam(F(v)) = lam_inf Lam(v)`),
+not in the sense of using a different algorithm — the algorithm is forced.
+
+### The 1/N correction, derived rather than fitted
+
+I first *measured* `n(1 - Lam_exact/Lam_asym) -> 1.6234` and only then went
+looking for the closed form. Matching `Lam = C d^-a (1 + g1 d)` through the
+delta-recursion gives `g1 = a F''(v*)/(2 m (1-m))`, hence at `delta = q^2/N`
+
+    correction = - alpha (q^2+1) / (2 (q^2-1) N)          [the q^2 CANCELS]
+
+= 1.624616/n at q=2, against measured 1.623325 / 1.624294 / 1.624536 at
+n=256/1024/4096. **I got the lemma wrong on the first write** — dropped the `m`
+in the denominator, giving `2.599/n` against a measured `1.624/n`. The
+measurement caught it. Recording this because the wrong version is the one that
+looks right dimensionally and the error is a single factor of `m` in a place a
+reader will not re-derive.
+
+### The oscillation: negligible, and a measurement trap inside it
+
+Log-periodic p-to-p in `G = Lam d^a`: `<=1e-10 / 1.78e-6 / 4.90e-5 / 2.68e-4` at
+q=2/3/4/5 — worst case 1.5e-4 layers of depth. **The row is writable as a pure
+power.**
+
+But: `koenigs.py`'s docstring table says `<1e-10` at q=2 while its own DEFAULT
+arguments (`u0=-30`) return `1.83e-7`. Both are right. At u0=-30, delta ~ 7.5e-7
+and `g1 delta ~ 3e-7`, which varies across a period because delta does — so the
+"log-periodic amplitude" measured there is mostly the *analytic* O(delta) tail.
+At u0=-60 it drops to 9.6e-11. At q>=3 the genuine periodic part dominates and
+the two agree. **Not an upstream error** — the table is the converged value — but
+the default does not reproduce the table it is next to, at exactly one q.
+
+### Dead end
+
+Tried to find a closed form for `kappa(2) = 20.0876`. `e^3 = 20.08554` is close
+(0.01%) and is the kind of thing that would be satisfying and wrong; the fitted
+value has a `+-0.47`-layer slack corresponding to a factor ~2.4 on kappa, so
+*any* constant in [8, 48] is inside the bar and `e^3` is not evidence of
+anything. Dropped. Recorded so nobody else spends the same twenty minutes.
+
+### relative_weak: o(1), and there is nothing to fit
+
+    T(n,eps) = ln(gamma(2) n / eps) / ln(1/lam_*(n)),   lam_* = 0.4 + 1/(n-1)
+
+One constant, and calibrating it on a SINGLE point (n=200, eps=1e-2) returns
+2.1549 against `gamma(2) = 2.159340` — 0.2%. So zero free parameters in
+practice. Reproduces all 15 measured depths (n=40..200 x three eps) to <=0.019
+layers at eps=1e-2,1e-3 (0.13 at eps=1e-1, where `e^D - 1` bites), against
+0.16-0.88 for the `lam_inf` form. Local slopes n=128->200: model
+0.9529/0.9083/0.8637 vs measured 0.9507/0.9162/0.8743, asymptote 1.0914.
+
+**So the "un-converged leading coefficient" is not one.** Remainder is
+`Theta((ln n + ln(1/eps))/n)` — 0.19 layers at n=200, eps=1e-3. It is
+*eps-dependent*, which is why it tilts the apparent slope; a wrong leading
+coefficient would not, being eps-independent. **That eps-spread is the
+diagnostic** for telling the two apart at accessible n, which is the trap the
+manager named. Worth promoting as a general test.
+
+### relative_strong: not characterised, and two numbers withdrawn
+
+`1.52 at n<=36, 1.35 at n~1000` are the **additive/measurable mixed** row's
+coefficients, not relative_strong's:
+- `eight_notions_plan.md:681`: `T^add ~ 2.32 ln n + 1.52 ln(1/eps) + 1.9`
+- `:684` and `pcg_measurable_2026-08-28.tex:224`: "the package's independent
+  `2.630 ln n + 1.352 ln(1/eps)` from n~1000"
+- the *relative* row in the same fit: `1.40 n + 1.28 ln(1/eps) + 2.0`
+
+Migration mechanism: `pcg_asymptotics_2026-08-29.md:379` opens "Similarly, the
+fitted ln(1/eps) coefficient — 1.52 ..., 1.35 ..." inside a paragraph about the
+relative row, then quotes the additive numbers. Its own next clause gives it
+away ("the same *mixed-sector* crossover"). `families/perfect_matching/
+formulas.md` F-V item 2 inherited it verbatim; the manager inherited it from
+there.
+
+**The check that settles it is a range check and needs no arithmetic.** There is
+no n~1000 strong-relative number anywhere: that notion's exact pair max runs
+n=12..36 plus 48 and 64, and is memory-bound far below 1e3. The n~1000 route is
+`fastchains.py` on the mixed additive quantity. *A number quoted at a size the
+notion was never evaluated at* is the cheapest falsification available and it
+should be the first thing tried on any inherited fit. I spent longer than I
+should have modelling the drift before noticing the size was impossible.
+
+What is left after the withdrawal is `1.28` from a two-parameter fit over
+n=12..32 whose other parameter has since moved 1.40 -> 1.5130, worth ~2.4 layers
+across that window against the fit's own 1.07-layer residual. Not separable.
+And the row is `Theta(n)` not `Theta(ln n)`, so it has no closed-form amplitude
+at all: its constant term is undetermined *by construction*, not by drift.
+Status: **not characterised**, and that is the whole of what is known.
+
+Also checked and negative: the `lam_*(n)` mechanism that fully explains
+relative_weak accounts for ~1% of the claimed relative_strong excess at n=1000
+(1.0914 -> 1.0943 against a claimed 1.35), so even if the numbers had belonged
+to this notion, the explanation would not have transferred.
+
+### The rule, written at two instances
+
+Put in `theory/README.md`. The two instances have different causes — one is a
+deliberate single-point-of-application design, the other is a theorem proved
+after the check was written — which is why one rule beats two warnings. The
+operational form is a question rather than a prohibition: *what would have to
+change for this to fail?* And the tag is `[GUARD]`, not `[VERIFIED]`.

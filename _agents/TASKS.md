@@ -5295,3 +5295,77 @@ plausible — the fit's coefficient on that entry is 0.9345 and
 `0.9345*ln(1/0.858)/ln 2 = 0.206` is precisely the observed gap. The sensitivity
 model is linear in `y = -ln(split)`, so it is an identity rather than a rule of
 thumb.
+
+## MY PRESCRIBED FORM WAS HALF WRONG, and installing it is what showed that
+I told the auditor to prescribe the **normalised** drift form and drop the absolute
+one, on the ground that the absolute form expires. Measured:
+
+    planted eps on lightest state      abs                rel
+    1e-6                          1.0e-6  FIRES      7.0e-13  NEVER FIRES
+    1e-3, read at T=120           1.8e-15 EXPIRED    1.2e-11  STILL FIRES
+
+> **"Installing only the form I recommended would have shipped a guard that misses
+> a small stationarity violation — the exact case that was the argument for the
+> guard existing."**
+
+**They are not one guard with two normalisations.** `abs` carries the `1/Pi[start]`
+amplification that makes the drift sharper than the `Pi.max()`-relative stationarity
+residual; dividing by `max|u|` **gives most of that back in exchange for
+depth-independence.** Both are asserted now. **My instruction would have traded away
+the sensitivity that justified the guard.**
+
+**Two more things the INSTALL caught that the FILING had not:**
+- **There was no false-alarm control.** Clean `drift_abs` grows like `~1.2e-16 n`
+  (1.8e-15 / 3.9e-15 / 7.5e-15 at n=16/32/64), **~8x headroom at n=1024,
+  UNVERIFIED above n=64** — now in the docstring rather than assumed.
+- **"rel is flat in depth" was scoped wrong.** Flat on a *gross* corruption,
+  slow-decaying on a *small* one (factor 60 over 120 depths against `5.7e11` for
+  `abs`). **"I had measured only gross corruptions and written the general
+  sentence."**
+
+## THE INERT GUARD WAS POINTED AT THE WRONG CONSTANT, NOT THE WRONG PROPERTY
+`assert_max_not_pinned_to_tolerance` now fires — **by re-pointing.** The dead
+`SUPPORT_TOL` call on the traced branch is **removed** and replaced by a comment
+naming the live gate, **so it no longer reads as a check.** The function is called on
+the **`closed_form`** branch against **`UNDERFLOW_FLOOR = 1e-308`.**
+
+The old docstring's *"asserting on closed-form would refuse the right answer"* is
+true **of `SUPPORT_TOL`** — but that branch **has its own deciding constant nobody
+had written down: the float64 underflow floor.** Past the size where a closed form's
+small values underflow, `H > 0` deletes them and the max is over a truncated set.
+
+**And that is PM's `SHELL_REFERENCE_COMPLETE_TO = 536` — a remembered per-family
+ceiling — turned into a per-call assertion.** Fires at `pi/pi_max = 1e-307`,
+**silent at 1e-100** (the control that matters), silent on every reference this repo
+builds.
+
+> **A guard that cannot fire is usually pointed at the WRONG CONSTANT, not the wrong
+> property. The unowned constants are where the silent failures are — precisely
+> because nobody wrote them down to be reviewed.**
+
+## THE PROCESS FINDING, and it changes how I should use an auditor
+> **"A finding is a hypothesis about what a fix would do, and installing it is the
+> experiment. The filing-only workflow never tests the recommendation — all three of
+> the above only surfaced because you asked me to install rather than file."**
+
+**All three corrections above — my wrong form, the missing control, the mis-scoped
+claim — were invisible at filing time and appeared at install time.** The standing
+arrangement here has been that the auditor audits and files while someone else
+applies. **That arrangement systematically never tests its own recommendations.**
+
+## A DOCSTRING CONVENTION WORTH MAKING PROJECT-WIDE
+Every guard he landed carries: **(1)** what it can fire on, as a *measured* table
+with case names; **(2)** the control at the sizes the route actually runs;
+**(3) what it CANNOT fire on, BY CONSTRUCTION** — for the drift, the algebra showing
+it is identically zero when guards 3 and 4 hold exactly; **(4)** the verified range,
+**with what was not checked named.**
+
+**(3) is the direct structural answer to over-reading silence** — the failure that
+unified today's seven neutered guards, two false negatives, one vacuous check and one
+mis-specified estimator. **A guard that documents its own blind spot cannot have its
+silence misread.**
+
+**Scope, stated by him unprompted:** drift verified at q=2, same-sign, n<=64, T<=80
+(plus T<=600 on the clean n=8 control) — **nothing at another q or in the mixed
+sector.** `UNDERFLOW_FLOOR` silence verified on `haar_kernel` at n<=14, q<=5; family
+drivers other than PM's were not re-run.

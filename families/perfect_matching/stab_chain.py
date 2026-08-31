@@ -33,8 +33,15 @@ WHY THE `(j, i)` CHAIN IS EXACT -- the lumpability argument in full
 `mixed_chain.py`'s header proves the `h = 1` case in three lines.  Here is the
 same argument at general `h`, written out because the object it lumps is one
 index wider and because "exact lumpability must be proved, not assumed".
-Steps (L1)-(L5); **(L1) and (L2) are the two I am handing to the Theorist**,
-and the reasons are given with them.
+
+**(L1) and (L2) are now PROVED, not asserted here.**  They are
+`theory/convergence_reductions.tex` `lem:equivariance` (Theorist, 2026-08-31,
+commit `76fe0b0`), clauses (1) and (3), together with `lem:gramcollapse` for
+the pair-to-diagonal step.  They were written as "handing this to the
+Theorist" in the first version of this file and he had proved them the same
+afternoon; the statements below are kept because a reader of this file should
+not have to open `theory/` to know what the code is entitled to, but the
+LICENCE is the lemma and not this docstring.
 
 Fix a query label `b` in the MIXED sector and write `B = supp(b) = {i : b_i =
 0}` for its PAULI SUPPORT (the label convention inverts: `a_i = 1` is the
@@ -48,11 +55,10 @@ sites permutes matchings bijectively and preserves the uniform measure), and
 the label kernel of a fixed matching is a product over its edges of one
 site-symmetric edge kernel (`recursion.assert_edge_kernel_site_symmetric`), so
 relabelling sites carries the matching's kernel to the relabelled matching's
-kernel.  **THEORIST:** this is the step that makes everything below a
-corollary, and it is stated nowhere in `theory/` that I could find.  It is
-routine, but it is also the load-bearing hypothesis of `mixed_chain.py`'s
-`(k,s)` lumping, of `rows.py`'s `n+1`-representative reduction and of this
-file, so it deserves a numbered proposition rather than three docstrings.
+kernel.  It is the load-bearing hypothesis of `mixed_chain.py`'s `(k,s)`
+lumping, of `rows.py`'s `n+1`-representative reduction and of this file, and it
+now has a numbered proposition rather than three docstrings:
+`lem:equivariance` (1), which also carries it to every depth `T`.
 
 **(L2) A `G`-invariant kernel is STRONGLY lumpable on `G`-orbits.**  Let
 `G <= S_n` act on labels with `K(ga, ga') = K(a,a')`, and let `O` be a
@@ -60,12 +66,11 @@ file, so it deserves a numbered proposition rather than three docstrings.
 `sum_{a'' in O} K(a', a'') = sum_{a'' in O} K(ga, g a'') = sum_{a'' in O}
 K(a, a'')`, using that `a'' -> g a''` permutes `O`.  So the orbit-to-orbit sum
 does not depend on the representative, which IS strong lumpability, and the
-lumped chain's powers are the powers of the lumped chain
-(`M^T` lumps `K^T`).  **THEORIST:** standard (Kemeny-Snell 6.3; Burke-
-Rosenblatt), and I am not re-proving a textbook theorem in a docstring.  What I
-want written down is the *statement with the hypothesis we actually have*
-(invariance under a subgroup, orbits of that subgroup, and the consequence for
-POWERS, which is the half that is not immediate from the one-step identity).
+lumped chain's powers are the powers of the lumped chain (`M^T` lumps `K^T`).
+Standard (Kemeny-Snell), and the half that is NOT immediate from the one-step
+identity -- the consequence for POWERS, and the fact that `R_b` is constant on
+`Stab(b)`-orbits at every `T`, which is what makes the ROW readout exact and
+not merely the class masses -- is `lem:equivariance` (3).
 
 **(L3) The relevant subgroup and its orbits.**  Take `G = Stab(b) = S_B x
 S_{B^c}`, which fixes `b`.  Two labels `a, a'` are in the same `G`-orbit iff

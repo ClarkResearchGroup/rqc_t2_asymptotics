@@ -240,39 +240,91 @@ def stage_additive(sizes=(8, 32, 128, 200, 512, 1024), q=2):
 
     `eta = 0.05` is kept as the third column because it is the target the
     upstream ablation is quoted at and the overlap comparison lives there.
+
+    **THE UNIT (2026-08-31).**  `ladder()`'s rungs are TVD and the notion is
+    `2 TVD` (`prop:add`), so this stage used to cross TVD curves at a target it
+    labelled `additive_weak`.  It now crosses `ladder_notion()`'s curves --
+    `NOTION_PER_TVD` applied in `ladder.py`, once, and never here.
+
+    **How much the numbers move, MEASURED rather than argued.**  The residual
+    is a DIFFERENCE of two depths at the same target, and doubling both curves
+    shifts both crossings by `ln2` over their own local rates.  Those rates are
+    close but not equal (E5 is a clean exponential, E0 is not), so the residual
+    does move: worst `0.1124` layers, **at `n = 8`**, falling to `0.0008` at
+    `n = 1024, eps = 1e-2` and `0.0000` at `n >= 200, eps = 1e-8`.  It is
+    largest at `eta = 0.05`, where it is still `0.0063` at `n = 1024`.  Do not read "it is a difference, so the unit cancels" as a
+    licence to skip the correction -- the cancellation is asymptotic and the
+    smallest size is where the residual itself is largest, so the correction is
+    biggest exactly where the number is.  The old values are kept under
+    `additive_tvd`.
+
+    `previous_value` is on every corrected row, so the size of the move is
+    readable from the record rather than from this paragraph.
     """
     from . import ladder as LD
+    stored = {(r['n'], r['eps']): r['value']
+              for r in (json.loads(OUT.read_text()).get('additive', ())
+                        if OUT.exists() else ())
+              if r.get('n') is not None}
     tok = cap.predict('residuals.additive: 6 sizes to n=1024', 45.0,
                       ns=max(sizes))
-    out = []
+    out, tvd_out = [], []
     etas = (1e-2, 1e-8, 0.05)
-    print(f'{"n":>5} ' + ' '.join(f'{"eta=%g" % e:>12}' for e in etas))
-    signs = set()
+    print(f'{"n":>5} ' + ' '.join(f'{"eps=%g" % e:>12}' for e in etas)
+          + f' {"vs TVD unit":>12}')
+    signs, moved = set(), 0.0
     for n in sizes:
         t0 = time.time()
-        L = LD.ladder(n, q)
+        L = LD.ladder(n, q)                       # TVD, for the kept rows
+        # NOT `ladder_notion(n, q)`: that would rebuild the same chain a
+        # second time and this stage is the one nearest the 120 s cap (55 s).
+        LN = {r: LD.NOTION_PER_TVD*v for r, v in L.items()}
         Ts = list(range(1, LD.TMAX + 1))
         row = []
         for eta in etas:
-            d0 = LD.crossing_depth(Ts, list(L[LD.RUNGS[0]]), eta)
-            d5 = LD.crossing_depth(Ts, list(L[LD.RUNGS[-1]]), eta)
+            d0 = LD.crossing_depth(Ts, list(LN[LD.RUNGS[0]]), eta)
+            d5 = LD.crossing_depth(Ts, list(LN[LD.RUNGS[-1]]), eta)
             r = None if (d0 is None or d5 is None) else d5 - d0
+            t0v = LD.crossing_depth(Ts, list(L[LD.RUNGS[0]]), eta)
+            t5v = LD.crossing_depth(Ts, list(L[LD.RUNGS[-1]]), eta)
+            rt = None if (t0v is None or t5v is None) else t5v - t0v
             row.append(r)
+            if r is not None and rt is not None:
+                moved = max(moved, abs(r - rt))
             if r is not None and eta in (1e-2, 1e-8):
                 signs.add(r < 0)
             record(out, n=n, q=q, eps=eta, value=r,
-                   notion='additive_weak', route='depth residual, E5 - E0',
+                   notion='additive_weak', unit=LD.LAYERS,
+                   eps_unit=LD.NOTION_UNIT,
+                   route='depth residual, E5 - E0, both in notion units',
+                   previous_value=stored.get((n, eta)),
+                   previous_eps_unit=LD.TVD_UNIT,
+                   cost_seconds=round(time.time() - t0, 3))
+            record(tvd_out, n=n, q=q, eps=eta, value=rt,
+                   notion='additive_weak_tvd', unit=LD.LAYERS,
+                   eps_unit=LD.TVD_UNIT,
+                   route='depth residual, E5 - E0, both in TVD units',
+                   note='the values this stage recorded under '
+                        'notion="additive_weak" before 2026-08-31, kept with '
+                        'the unit made explicit. The NOTION is 2*TVD; see the '
+                        '"additive" section.',
                    cost_seconds=round(time.time() - t0, 3))
         print(f'{n:5d} ' + ' '.join(
-            ('%12s' % 'n/a') if r is None else f'{r:+12.4f}' for r in row))
+            ('%12s' % 'n/a') if r is None else f'{r:+12.4f}' for r in row)
+            + f' {moved:12.2e}')
     cap.check(tok)
     verdict = ('one-signed NEGATIVE' if signs == {True} else
                'one-signed POSITIVE' if signs == {False} else
                'NOT one-signed over the two in-convention targets')
     print(f'  additive weak: {verdict}')
-    record(out, notion='additive_weak', route='sign verdict, E5 - E0',
-           value=None, tolerance=verdict)
+    print(f'  worst |notion-unit residual - TVD-unit residual|: {moved:.2e} '
+          f'layers -- the residual is a difference of two depths, so the unit '
+          f'nearly cancels out of it. The LABEL did not.')
+    record(out, notion='additive_weak', unit=None,
+           eps_unit=LD.NOTION_UNIT,
+           route='sign verdict, E5 - E0', value=None, tolerance=verdict)
     write(out, 'additive')
+    write(tvd_out, 'additive_tvd')
 
 
 STAGES = {'two_targets': stage_two_targets, 'handover': stage_handover,

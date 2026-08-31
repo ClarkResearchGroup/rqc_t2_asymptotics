@@ -269,8 +269,27 @@ def marked_reference(n, q):
 
 
 def _big_log10(x):
-    """ `log10` of a Python int of arbitrary size. """
-    d = len(str(x))
+    """ `log10` of a Python int of arbitrary size.
+
+    THE BINARY BRANCH IS A REACH FIX, NOT A STYLE POINT, and it is a FALLBACK
+    on purpose.  The decimal path needs `str(x)`, and CPython refuses that
+    past 4300 digits (`sys.set_int_max_str_digits`, PEP 674).  The reference
+    normaliser here is `q^{2n} - 1`, which crosses 4300 digits at
+    `q = 5, n = 3072` -- inside the reach this family declares for the marked
+    chain, so before this branch existed `q = 5` raised at `n = 4096` while
+    `q = 2` and `q = 3` did not.  It is entered ONLY where the decimal path
+    raises, so every value any earlier stage recorded is reproduced bitwise
+    rather than merely to tolerance.
+
+    `x.bit_length() - 1 = floor(log2 x)`, so `x >> b` is in `[1, 2)` and the
+    division is exact-in-range; the two branches agree to `1.5e-15` relative
+    where both run (`addstrong_deep.gate_biglog10`).
+    """
+    try:
+        d = len(str(x))
+    except ValueError:                      # > sys.get_int_max_str_digits()
+        b = x.bit_length() - 1
+        return b*log10(2.0) + log10(x/(1 << b))
     return (d - 1) + log10(x/10**(d - 1))
 
 
@@ -430,9 +449,12 @@ def assert_diagonal_curve(n, q, smax=40, tol=1e-9):
 
 
 # --------------------------------------------------------------- the stage
-#: The 15 sizes `theory_revised.tex` `sec:rv-relstrong`'s figure is drawn on.
-RELSTRONG_SIZES = (8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512,
-                   768, 1024)
+#: The sizes `theory_revised.tex` `sec:rv-relstrong`'s figure is drawn on.
+#: `4, 6, 10` added 2026-08-31, same reason as `ADDSTRONG_SIZES`: `n <= 12` is
+#: where the dense `2^n` route can check the claim, and those points cost
+#: milliseconds.
+RELSTRONG_SIZES = (4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256,
+                   384, 512, 768, 1024)
 
 #: Targets.  `eps = 1` is not a deliverable -- it is the GATE coordinate:
 #: `sec:f-relstrong` quotes measured crossings there at four sizes, so it is
@@ -503,9 +525,20 @@ def relstrong_curves(n, q=2, smax=None):
             'label': diagonal_curve(M, Pm, lm, i11, smax)}
 
 
+#: The unit fields every row here carries.  `unit` is the unit of `value`;
+#: `eps_unit` is the unit the TARGET is in.  Two fields, not one, because on a
+#: depth-to-reach row the value is layers and the threshold is the notion, and
+#: the value's unit is the half nobody was confused about.  `ladder.py` is
+#: where that confusion actually cost a number.
+LAYERS = 'layers (depth)'
+ADDITIVE_UNIT = 'diamond = 2*max_b TVD = additive_strong (prop:add)'
+RELATIVE_UNIT = 'max over pairs |K/K_Haar - 1| (relative_strong)'
+
+
 def record(rows, **kw):
     row = dict(family='perfect_matching', notion='relative_strong',
                sector='mixed', q=2, n=None, T=None, value=None, route=None,
+               unit=LAYERS, eps_unit=RELATIVE_UNIT,
                status='[V]', tolerance=None, cost_seconds=None,
                generated_by=GENERATED_BY, code_version=CODE_VERSION)
     row.update(kw)
@@ -548,13 +581,16 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
     THE TWO COORDINATES.  `class` and `label` differ by the multiplicity
     `m(1) = n`, and `sec:f-relstrong` claims the amplitude `1/pi~(1)` reads
     correctly on either.  Measured here: they agree to `<= 3.2e-9` layers at
-    every target for `n >= 24`, and differ by `5.1e-3 / 1.7e-4 / 5.4e-6`
-    layers at `eps = 1` for `n = 8 / 12 / 16`.  That is the transient, not the
-    amplitude -- the curves themselves differ by up to `2.1` decades at small
-    `s` -- and the gap shrinks exponentially in `n` because the crossing depth
-    grows linearly while the transient decays geometrically.  **So the "both
-    coordinates agree" claim holds on `n >= 24` and is FALSE at `n = 8` at the
-    tolerance one would naively use; the range is part of the claim.**
+    every target for `n >= 24`, and differ by `2.9e-1 / 3.6e-2 / 5.1e-3 /
+    9.0e-4 / 1.7e-4 / 5.4e-6` layers at `eps = 1` for
+    `n = 4 / 6 / 8 / 10 / 12 / 16`.  That is the transient, not the amplitude
+    -- the curves themselves differ by up to `2.1` decades at small `s` -- and
+    the gap shrinks exponentially in `n` because the crossing depth grows
+    linearly while the transient decays geometrically.  **So the "both
+    coordinates agree" claim holds on `n >= 24`, is FALSE at `n = 8` at the
+    tolerance one would naively use, and is out by 0.29 LAYERS at `n = 4`; the
+    range is part of the claim.**  `n = 4, 6, 10` were added on 2026-08-31 and
+    did not weaken the claim -- they measured where it starts.
     """
     # 8 s, MEASURED (6.1 s on the 15 sizes, 2026-08-31), not guessed.  The
     # first estimate here was 40 s and `cap.check` reported it as a COST MODEL
@@ -707,9 +743,15 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
 # `-3.6e-14` at `n = 4096, T = 110`; that is a measured identity here, and it
 # is why `sum P - 1` is one of the three terms in the floor below.
 
-#: The 16 sizes the `sec:rv-addstrong` figure is drawn on.
-ADDSTRONG_SIZES = (8, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768,
-                   1024, 2048, 4096)
+#: The sizes the `sec:rv-addstrong` figure is drawn on.
+#:
+#: `4, 6, 10, 12` were added on 2026-08-31 at the user's request.  They are the
+#: sizes at which `ADDSTRONG_GATE_SIZES` verifies the label claim, so they are
+#: the only points on the panel where the recorded value IS `additive_strong`
+#: rather than a lower bound on it -- the load-bearing points, not the small-n
+#: decoration.  Cost: `0.02 s` for all four together.
+ADDSTRONG_SIZES = (4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384,
+                   512, 768, 1024, 2048, 4096)
 
 #: The two deliverable targets, as in every other section-2 panel.
 ADDSTRONG_EPSS = (1e-2, 1e-4)
@@ -761,7 +803,15 @@ ADDSTRONG_QUOTED = {(8, 1): 1.9973449301899757,
 #: sizes the gate can run at, hence the verified range of the label claim.
 #: `n = 2` is in the file and is EXCLUDED from the relative gate because the
 #: recorded value is exactly `0.0` there; it is gated as an exact zero instead.
-ADDSTRONG_GATE_SIZES = (4, 6, 8, 14)
+#:
+#: `n = 10, 12` were ADDED on 2026-08-31.  They were never missing from the
+#: `2^n` route's REACH -- `all_notions.STAGES['sweep_fast']` has always been
+#: `sizes=(10, 12)` -- they were missing from the FILE, because that stage
+#: replaced the whole `sweep_fast` section instead of merging, so running
+#: `sweep_fast_n14` erased them.  `all_notions._merge_fast` is the fix; this
+#: list is the consequence, and the label claim's verified range grew from
+#: 4 sizes to 6 without any new physics.
+ADDSTRONG_GATE_SIZES = (4, 6, 8, 10, 12, 14)
 
 #: Detailed-balance tolerance for this route, WIDENED from the `1e-12` the
 #: relative-strong route uses, and the widening is measured rather than
@@ -1028,16 +1078,16 @@ def _addstrong_gate_reference(tol=1e-11):
     """ GATE 1, and it is the one that matters: the curve against every
     `additive_strong` value `reference/all_notions.json` records.
 
-    60 cells -- `sweep` at `n = 4, 6, 8` and `sweep_fast` at `n = 14`, all
-    `T = 1..12` -- produced by the `dense_2n` / `dense_2n_recursive + sn_rows`
+    72 cells -- `sweep` at `n = 4, 6, 8` and `sweep_fast` at `n = 10, 12, 14`,
+    all `T = 1..12` -- produced by the `dense_2n` / `dense_2n_recursive + sn_rows`
     routes, which share with this one only the definition of the object.  Plus
     `n = 2`, gated as an EXACT ZERO because the recorded value there is `0.0`
     and a relative test on it does not denote.
 
-    Measured worst relative discrepancy `1.12e-13` (at `n = 8`, `T = 12`); the
-    gate is at `1e-11`, two decades of headroom.  The `sum|P-Pi|` form of the
-    same readout comes in at `1.66e-13`, which is the number to expect if the
-    positive part is ever swapped back.
+    Measured worst relative discrepancy `1.38e-13` (at `n = 10`, `T = 12`);
+    the gate is at `1e-11`, two decades of headroom.  It was `1.12e-13` at
+    `n = 8` before `n = 10, 12` were persisted -- adding sizes moved the worst
+    cell, which is what widening a gate is supposed to be able to do.
     """
     blob = json.loads((HERE/'reference'/'all_notions.json').read_text())
     rec = {(r['n'], r['T']): r['value']
@@ -1181,6 +1231,7 @@ def _addstrong_rows(rows, cur, epss, section_note):
         t, status, margin = addstrong_crossing(cur, eps)
         for notion in ('additive_strong', 'measurable_strong'):
             record(rows, n=n, notion=notion, value=t, eps=eps,
+                   unit=LAYERS, eps_unit=ADDITIVE_UNIT,
                    route='mixed_marked_chain/addstrong_curve',
                    readout='depth_to_reach_exact',
                    label='weight-one mixed Pauli, (k,s) = (1,1)',
@@ -1246,10 +1297,12 @@ def stage_additive_strong(ns=ADDSTRONG_SIZES, q=2, epss=ADDSTRONG_EPSS):
 
     note = ('exact 2*max_b TVD at the weight-one mixed Pauli; equals '
             'additive_strong within the label claim\'s verified range '
-            '(q=2, n<=14, T<=12) and is a LOWER BOUND on it outside')
+            '(q=2, n in {4,6,8,10,12,14}, T<=12) and is a LOWER BOUND on it '
+            'outside')
     rows = []
     for name in ('density', 'double'):
         record(rows, n=64, notion='additive_strong', value=mult[name], eps=None,
+               unit='detailed-balance residual (unitless)', eps_unit=None,
                route='mixed_marked_chain/assert_detailed_balance',
                readout='detailed_balance_residual', tolerance=ADDSTRONG_DB_TOL,
                corruption=f'class multiplicity in {name} coordinates',
@@ -1259,6 +1312,7 @@ def stage_additive_strong(ns=ADDSTRONG_SIZES, q=2, epss=ADDSTRONG_EPSS):
                     f'is what justifies ADDSTRONG_DB_TOL being 1e-10')
     for n, (h, w, a) in sorted(bridge.items()):
         record(rows, n=n, notion='additive_strong', value=w, eps=None,
+               unit='slack ratio (unitless)', eps_unit=None,
                route='mixed_marked_chain/addstrong_curve + diagonal_curve',
                readout='chi2_bridge_slack', tolerance=None,
                status='[V] the bound holds; the SLACK is the datum',
@@ -1298,6 +1352,7 @@ def stage_additive_strong(ns=ADDSTRONG_SIZES, q=2, epss=ADDSTRONG_EPSS):
             f'refusal band is {FLOOR_MARGIN}x, so this stage has not shown '
             f'that its floor guard can fire.')
     record(rows, n=nb, notion='additive_strong', value=None, eps=probe,
+           unit=LAYERS, eps_unit=ADDITIVE_UNIT,
            route='mixed_marked_chain/addstrong_curve',
            readout='depth_to_reach_exact', floored_from=cur['floored_from'],
            floor=cur['floor'], floor_stationarity=cur['floor_stationarity'],
@@ -1339,6 +1394,7 @@ def stage_additive_strong(ns=ADDSTRONG_SIZES, q=2, epss=ADDSTRONG_EPSS):
                 f'separate, so this stage has NOT demonstrated that its '
                 f'direction is checked.')
         record(rows, n=nc, notion='additive_strong', value=tb, eps=eps,
+               unit=LAYERS, eps_unit=ADDITIVE_UNIT,
                route='mixed_marked_chain/addstrong_curve',
                readout='depth_to_reach_exact', floored_from=bad['floored_from'],
                floor=bad['floor'], floor_stationarity=bad['floor_stationarity'],

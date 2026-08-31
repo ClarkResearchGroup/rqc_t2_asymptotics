@@ -622,7 +622,52 @@
  "residual": [
   {
    "code_version": 1,
-   "cost_seconds": 0.315,
+   "cost_seconds": 0.328,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/lamstar.py",
+   "n": 4,
+   "note": "panel point; EXCLUDED from the Richardson extrapolation -- a 1/n asymptotic fit run at n=4 is not a measurement",
+   "notion": "spectral_gap_weak",
+   "q": 2,
+   "route": "shell_chain/stochastic",
+   "sector": "same",
+   "status": "[V]",
+   "tolerance": null,
+   "value": 0.5466666666666664
+  },
+  {
+   "code_version": 1,
+   "cost_seconds": 0.0,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/lamstar.py",
+   "n": 6,
+   "note": "panel point; EXCLUDED from the Richardson extrapolation -- a 1/n asymptotic fit run at n=4 is not a measurement",
+   "notion": "spectral_gap_weak",
+   "q": 2,
+   "route": "shell_chain/stochastic",
+   "sector": "same",
+   "status": "[V]",
+   "tolerance": null,
+   "value": 0.5840000000000002
+  },
+  {
+   "code_version": 1,
+   "cost_seconds": 0.001,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/lamstar.py",
+   "n": 10,
+   "note": "panel point; EXCLUDED from the Richardson extrapolation -- a 1/n asymptotic fit run at n=4 is not a measurement",
+   "notion": "spectral_gap_weak",
+   "q": 2,
+   "route": "shell_chain/stochastic",
+   "sector": "same",
+   "status": "[V]",
+   "tolerance": null,
+   "value": 0.5491983840283025
+  },
+  {
+   "code_version": 1,
+   "cost_seconds": 0.016,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 64,
@@ -664,7 +709,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 0.064,
+   "cost_seconds": 0.065,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 128,
@@ -706,7 +751,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 0.171,
+   "cost_seconds": 0.182,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 200,
@@ -748,7 +793,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.313,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 256,
@@ -790,7 +835,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 0.887,
+   "cost_seconds": 0.913,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 400,
@@ -832,7 +877,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 1.655,
+   "cost_seconds": 1.743,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 512,
@@ -874,7 +919,7 @@
   },
   {
    "code_version": 1,
-   "cost_seconds": 5.779,
+   "cost_seconds": 6.163,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 800,
@@ -884,7 +929,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 0.4012523971622218
+   "value": 0.40125239716222133
   },
   {
    "code_version": 1,
@@ -898,7 +943,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 1.5341838219214143
+   "value": 1.5341838216371972
   },
   {
    "code_version": 1,
@@ -912,11 +957,11 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 0.5329322574658402
+   "value": 0.5329322571816231
   },
   {
    "code_version": 1,
-   "cost_seconds": 13.127,
+   "cost_seconds": 13.272,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/lamstar.py",
    "n": 1024,
@@ -926,7 +971,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 0.400978023431463
+   "value": 0.4009780234314624
   },
   {
    "code_version": 1,
@@ -940,7 +985,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 1.5318976697162725
+   "value": 1.5318976690759882
   },
   {
    "code_version": 1,
@@ -954,7 +999,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 0.530920152609724
+   "value": 0.5309201519694398
   },
   {
    "code_version": 1,
@@ -1108,7 +1153,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 1.5236547576915227
+   "value": 1.5236547569020307
   },
   {
    "code_version": 1,
@@ -1122,7 +1167,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 8.423251383913074
+   "value": 8.42325178813294
   },
   {
    "code_version": 1,
@@ -1136,7 +1181,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 1.523732840412195
+   "value": 1.5237328385002422
   },
   {
    "code_version": 1,
@@ -1150,7 +1195,7 @@
    "sector": "same",
    "status": "[V]",
    "tolerance": null,
-   "value": 8.36078520737585
+   "value": 8.360786509564377
   }
  ]
 }

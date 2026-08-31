@@ -197,7 +197,18 @@ def stage_gate(sizes=(64, 200, 512, 1024), q=2):
     write(out, 'gate')
 
 
-def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2):
+#: Sizes carried for the `lambda_*` PANEL but deliberately kept OUT of the
+#: Richardson extrapolation below.  Added 2026-08-31 at the user's request:
+#: `n <= 12` is where the dense `2^n` route can check anything, so the panel
+#: wants them -- but a two-point `a_2 + a_3/n` fit run on `n = 4, 6` is an
+#: asymptotic extrapolation evaluated where the asymptotics do not hold, and
+#: it would land in the same `residual` section as the real fits.  So they are
+#: recorded as `lambda_1` values and as nothing else.
+SMALL_SIZES = (4, 6, 10)
+
+
+def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2,
+                   small=SMALL_SIZES):
     """ The residual coefficient, both conventions, ours.
 
     Reports, at each `n`:
@@ -216,6 +227,17 @@ def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2):
     out, seen = [], []
     print(f'{"n":>5} {"lambda_1":>16} {"a2_eff(1/N)":>13} '
           f'{"a2_eff(1/(N-1))":>16}')
+    # The small sizes first, as `lambda_1` ONLY -- they are panel points, not
+    # extrapolation points, and `seen` (which drives the Richardson pairs
+    # below) deliberately never sees them.
+    for n in sorted(small):
+        t0 = time.time()
+        lam = subdominant(n, q)
+        record(out, n=n, q=q, value=lam, route='shell_chain/stochastic',
+               cost_seconds=round(time.time() - t0, 3),
+               note='panel point; EXCLUDED from the Richardson extrapolation '
+                    '-- a 1/n asymptotic fit run at n=4 is not a measurement')
+        print(f'{n:5d} {lam:16.13f} {"(panel only)":>13} {"":>16}')
     for n in sizes:
         t0 = time.time()
         lam = subdominant(n, q)

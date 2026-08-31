@@ -37,11 +37,24 @@ Run this file to print the table of final relative errors.
 """
 import json
 import math
+import sys
 
 import numpy as np
 
 ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
 REF = f'{ROOT}/families/perfect_matching/reference'
+
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+# THE ONE PHYSICS IMPORT IN THIS FILE, and it is deliberate.  `eq:zero`'s
+# amplitude needs the BOUNDARY-STABLE Koenigs linearizer at `q^2(1-1/n)`, which
+# is a 20-line two-phase recursion with a documented failure mode if the phases
+# are merged.  Re-typing it here would be duplicating physics for the sake of a
+# rule about self-containment -- `CONVENTIONS.md` section 9 says duplicate
+# physics deliberately as a cross-check and never duplicate infrastructure, and
+# a second copy of one recursion is the second thing, not the first.  The
+# family owns it; this file calls it.
+from families.perfect_matching import addstrong_deep as AD   # noqa: E402
 
 #: gamma(q) = Lambda(q)^2/(q^2-1), the Koenigs linearizer read in the
 #: interior.  theory.tex "The symbols" table; no closed form is known.
@@ -172,6 +185,12 @@ def addweak_residual(q=2):
     formula, E5) against its bottom rung (exact, E0), in layers, at the three
     targets the subsection quotes.  Form is the constant 0.
 
+    UNIT: both rungs are crossed in the NOTION's unit (`2 TVD`, prop:add) as
+    of 2026-08-31.  The residual is a DIFFERENCE of two depths so the unit
+    nearly cancels out of it -- but not entirely: the move is 0.1124 layers at
+    n=8 and 0.0008 at n=1024.  `previous_value` is on every row.  The old
+    TVD-unit residuals are kept under `residuals.json:additive_tvd`.
+
     Measurable weak equals additive weak at k=2 by prop:meas, and the measured
     difference is exactly 0.0 bitwise for every even n <= 8 and every T <= 12,
     so this figure carries the measurable-weak row too -- by a proposition
@@ -228,11 +247,77 @@ def ac_depth_form(n, eps, q=2):
     return math.log(GAMMA[q] * n / eps) / math.log(1.0 / lam_form(n, q))
 
 
-def addweak_depth_form(n, eps, q=2):
-    """eq:rv-addweakdepth.
-    T = ln( Lambda/sqrt(2 pi (q^2-1)) * sqrt(n)/eps ) / ln(1/lambda_*)."""
+def addweak_depth_form(n, eps, q=2, unit='diamond'):
+    """eq:rv-addweakdepth, IN THE NOTION'S UNIT.
+
+        T = ln( 2 * Lambda/sqrt(2 pi (q^2-1)) * sqrt(n)/eps )
+            / ln(1/lambda_*)
+
+    THE FACTOR 2 IS THE NOTION'S, and it was missing here until 2026-08-31.
+    `PATTERN.md` section 0.7 writes the additive closure as
+    `Err(T) ~ sqrt(A/2pi) lambda_*^T` with `Err = max_b TVD`, and `prop:add`
+    makes the additive error `2 max_b TVD`.  So the amplitude of the NOTION is
+    `2 sqrt(A/2pi)` and the depth is `ln2/ln(1/lambda_*)` = 0.7565 layers
+    deeper asymptotically at q=2 (0.4307 at q=3).  The recorded exact data in
+    `ladder.json:additive_weak_depth` moved into notion units in the same
+    change, so form and data are in one unit again -- and the RESIDUAL between
+    them is almost unchanged, which is why nothing downstream looked wrong.
+
+    `unit='tvd'` returns the old expression.  It is kept, and named, because
+    `ladder.json:additive_weak_depth_tvd` is recorded in that unit and a
+    residual has to be taken against a form in the same one.
+
+    THE AMPLITUDE'S VERIFIED RANGE IS NOT THE DATA'S RANGE.  The `2 sqrt(gamma
+    n / 2 pi)` amplitude is verified over `n = 32..512` at q=2 (ratio 0.954 ->
+    0.9965); at `n = 8` it is 52% low and at `n = 16` 20% low.  See
+    `ladder.AMPLITUDE_EXCEPTIONS` -- `addweak_depth` puts that ledger on its
+    returned dict rather than leaving it in a docstring.
+    """
+    if unit not in ('diamond', 'tvd'):
+        raise ValueError(f'unit={unit!r}: one of "diamond" (the notion, '
+                         f'2*TVD) or "tvd" (its half)')
     amp = LAMBDA[q] / math.sqrt(2.0 * math.pi * (q * q - 1))
+    if unit == 'diamond':
+        amp *= 2.0
     return math.log(amp * math.sqrt(n) / eps) / math.log(1.0 / lam_form(n, q))
+
+
+def addstrong_zero_form_eps(n, T, q=2):
+    """`eq:zero` as an eps: the strong-additive error predicted at depth `T`,
+    WITH NO FITTED CONSTANT.  `None` where `tau_1 <= 0`.
+
+        eps = 2a(q) tau_1 Lambda(q^2(1-1/n)) sqrt(n/(2 pi (q^2-1)))
+              lambda_*(n,q)^T
+        tau_1 = T - S(q) ln n,   S = (alpha + 1/2)/ln(1/lambda_inf)
+
+    Delegates to `families.perfect_matching.addstrong_deep`, which owns the
+    boundary-stable Koenigs linearizer and the constants.  `2a = 1.327711` and
+    `S = 2.673321` at q=2; `1.861062 / 2.011965` at q=3;
+    `2.176762 / 1.724160` at q=5.
+    """
+    return AD.zero_form_eps(n, T, q)
+
+
+def addstrong_zero_depth_form(n, eps, q=2):
+    """`eq:zero` as a DEPTH -- solve the implicit equation above for `T`.
+
+    THIS SUPERSEDES `addstrong_depth_form`, which implements
+    `epsilon_scaling.tex` eq:current.  Two differences that matter to a figure:
+
+    * eq:current has no amplitude at all (it boxes the power `n^{alpha+1/2}`
+      with an `O(1)` remainder), so its residual is `O(1)`-sized BY
+      CONSTRUCTION -- `-1.31` layers at n=4096, eps=1e-1.  This one's residual
+      at the same cell is `-0.27`, and at `eps = 1e-20` it is `-0.0008`.
+    * **NEVER add eq:current's `-(q^2+1)/(2(q^2-1) ln m)/n` on top of this
+      one.**  The exact `Lambda(q^2(1-1/n))` already contains that finite-`n`
+      correction; adding it applies the same term twice.  (Theo, T23.)
+
+    `None` where the row has no content at that `(n, eps)` -- i.e. where the
+    solution would sit at `tau_1 <= 0`.  A `None` is better than a number here:
+    the row is an asymptotic statement on the divergent branch and returning a
+    negative `eps` below the offset is the kind of thing that gets plotted.
+    """
+    return AD.zero_form_depth(n, eps, q)
 
 
 def addstrong_depth_form(n, eps, q=2):
@@ -377,9 +462,9 @@ def relweak_depth(q=2, epss=(1e-2, 1e-4)):
     return out
 
 
-def addweak_depth(q=2, epss=(1e-2, 1e-4)):
+def addweak_depth(q=2, epss=(1e-2, 1e-4), unit='diamond'):
     """Section 2, eq:rv-addweakdepth.  Exact additive-weak depth-to-reach on
-    15 sizes, n = 8..1024, from the same-sign shell chain's exact law.
+    19 sizes, n = 4..1024, from the same-sign shell chain's exact law.
 
     ONE SERIES, TWO NOTIONS.  Measurable weak IS this quantity at k=2 by
     prop:meas -- an equality, not an approximation -- so the reference section
@@ -387,23 +472,60 @@ def addweak_depth(q=2, epss=(1e-2, 1e-4)):
     `additive_weak`.  A figure that drew two lines here would be drawing one
     number twice and inviting the reader to see agreement as evidence.
 
-    VERIFIED RANGE: residual +0.495 layers at n=8, +0.0035 at n=1024
-    (eps=1e-2); worst |residual| over the whole sweep 0.495 layers.
+    THE UNIT.  Both the data and the form are the NOTION, `eps_a = 2 max_b
+    TVD` (`prop:add`).  Before 2026-08-31 both were the TVD while the data was
+    labelled `additive_weak`; the residual was therefore right and the level
+    was `ln2/ln(1/lambda_*)` = 0.76 layers low.  `unit='tvd'` selects the
+    kept-as-recorded TVD rows and the TVD form, for anyone reconciling against
+    a number quoted before that date.
+
+    TWO THINGS ON THE RETURNED DICT THAT THE CAPTION NEEDS.
+
+    `label_claim_exceptions` -- `n = 4` is in the sweep and its curve is a
+    LOWER BOUND, not the notion: the ladder is evaluated at the extremal row
+    `h = 0`, which at `n = 4` is not the argmax.  It is swept because `n <= 12`
+    is where the dense route can check anything at all, and flagged rather than
+    cropped.
+
+    `amplitude_exceptions` / `amplitude_verified_range` -- the FORM's
+    amplitude, `2 sqrt(gamma n/2pi)`, is verified over `n = 32..512` at q=2.
+    At `n = 8` it is 52% low (ratio 0.479) because the interior Koenigs value
+    is 4.3x under-built there.  So the small-`n` residual is not the form being
+    scored badly by good data; it is the form making no claim.
+
+    VERIFIED RANGE, REMEASURED in notion units (eps=1e-2): residual `+0.3825`
+    layers at n=8, `+0.0026` at n=1024, and `+10.35` at n=4.  The n=4 number
+    is not a score of the form twice over -- it is a lower-bound point AND it
+    is far below the amplitude's verified range -- so read the panel from
+    n = 32 rightwards and read n = 4..16 as the range's left edge.
     """
-    byeps = {}
-    for r in _load('ladder', 'additive_weak_depth'):
-        if r['notion'] == 'additive_weak' and r['q'] == q:
+    if unit not in ('diamond', 'tvd'):
+        raise ValueError(f'unit={unit!r}: "diamond" (the notion) or "tvd"')
+    from families.perfect_matching import ladder as LD
+    section, notion = (('additive_weak_depth', 'additive_weak')
+                       if unit == 'diamond' else
+                       ('additive_weak_depth_tvd', 'additive_weak_tvd'))
+    byeps, excepted = {}, []
+    for r in _load('ladder', section):
+        if r['notion'] == notion and r['q'] == q:
             byeps.setdefault(r['eps'], {})[r['n']] = r['value']
-    return _depth_series(
-        byeps, addweak_depth_form, q,
+            if r.get('label_claim_holds') is False:
+                excepted.append(r['n'])
+    out = _depth_series(
+        byeps, lambda n, e, qq: addweak_depth_form(n, e, qq, unit=unit), q,
         'additive / measurable weak (depth)', '[V] exact; form [D]',
-        "reference/ladder.json:additive_weak_depth notion='additive_weak'"
+        f"reference/ladder.json:{section} notion='{notion}'"
         " (measurable_weak is the same rows, equal by prop:meas)", epss=epss)
+    out['unit'] = (LD.NOTION_UNIT if unit == 'diamond' else LD.TVD_UNIT)
+    out['label_claim_exceptions'] = sorted(set(excepted))
+    out['amplitude_exceptions'] = LD.AMPLITUDE_EXCEPTIONS
+    out['amplitude_verified_range'] = LD.AMPLITUDE_VERIFIED_RANGE
+    return out
 
 
 def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
     """Section 2, eq:rv-relstrongdepth.  Exact relative-strong depth-to-reach
-    on 15 sizes, n = 8..1024, from the mixed-sector weight chain.
+    on 18 sizes, n = 4..1024, from the mixed-sector weight chain.
 
     THE ONLY ROW IN A DIFFERENT COMPLEXITY CLASS: T = Theta(n), not
     Theta(ln n), so this is the one of the four that wants log-log axes.
@@ -420,7 +542,9 @@ def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
     `coordinate` -- 'class' (weight chain at k=1, class mass) or 'label'
     (marked chain at (1,1), per-label mass).  They differ by the multiplicity
     m(1)=n and sec:f-relstrong says it cancels; measured, they agree to
-    3.2e-9 layers for n >= 24 and differ by 5.1e-3 layers at n=8, eps=1.
+    3.2e-9 layers for n >= 24 and differ by 2.9e-1 / 3.6e-2 / 5.1e-3 layers at
+    eps=1 for n = 4 / 6 / 8.  **The n=4 gap is 0.29 LAYERS**, so the "both
+    coordinates agree" claim has a left edge and it is inside this panel.
     The default is 'class' because that is the coordinate the amplitude
     1/pi~(1) is stated in.
 
@@ -428,7 +552,7 @@ def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
     out here.  It is in the file on purpose and must never reach a figure.
 
     VERIFIED RANGE: residual -2.93 layers at n=8, +0.0023 at n=1024
-    (eps=1e-2).
+    (eps=1e-2).  n = 4, 6, 10 joined the sweep on 2026-08-31; 18 sizes now.
     """
     rows = [r for r in _load('mixed_chain', 'relative_strong')
             if r['notion'] == 'relative_strong' and r['q'] == q
@@ -452,7 +576,13 @@ def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
 
 def addstrong_depth(q=2, epss=(1e-2, 1e-4), section='additive_strong'):
     """Section 2, eq:rv-addstrongdepth.  Exact additive-strong depth-to-reach
-    on 16 sizes, n = 8..4096, from the mixed sector's marked (k,s) chain.
+    on 20 sizes, n = 4..4096, from the mixed sector's marked (k,s) chain.
+
+    **THE FORM THIS IS SUBTRACTED FROM IS SUPERSEDED.**  `addstrong_depth_form`
+    is `epsilon_scaling.tex` eq:current; the current box is eq:zero and the
+    accessor for it is `addstrong_zero_depth` below.  This one is kept because
+    the numbers quoted in `sec:f-addstrong` are against eq:current and a
+    residual has to be taken against the form it was quoted against.
 
     ONE SERIES, TWO NOTIONS, as with `addweak_depth`: measurable strong IS
     this quantity at k=2 by prop:meas, recorded under its own notion name in
@@ -475,10 +605,13 @@ def addstrong_depth(q=2, epss=(1e-2, 1e-4), section='additive_strong'):
 
     THE LABEL CLAIM IS PART OF THE NUMBER.  The route propagates one label,
     the weight-one mixed Pauli.  It equals `additive_strong` only inside that
-    label claim's verified range -- q=2, n = 4, 6, 8, 14, T = 1..12, checked
-    against `all_notions.json`'s argmax, tie count and winning sector -- and
-    is a LOWER BOUND outside it.  n = 2 is a recorded exception (the argmax
-    there has Pauli support 2 and the two sectors tie).
+    label claim's verified range -- q=2, **n = 4, 6, 8, 10, 12, 14**,
+    T = 1..12, checked against `all_notions.json`'s argmax, tie count and
+    winning sector -- and is a LOWER BOUND outside it.  n = 2 is a recorded
+    exception (the argmax there has Pauli support 2 and the two sectors tie).
+    `n = 10, 12` joined the range on 2026-08-31: they were always inside the
+    dense route's reach and were being erased from `all_notions.json` by a
+    stage that replaced its section instead of merging.
 
     `refusals` lists any crossing the floor guard declined, with the floor it
     was measured against.  It is EMPTY on both sweeps; the emptiness is the
@@ -504,8 +637,102 @@ def addstrong_depth(q=2, epss=(1e-2, 1e-4), section='additive_strong'):
     out['floor'] = {r['n']: r['floor'] for r in rows}
     out['floored_from'] = {r['n']: r['floored_from'] for r in rows}
     out['label'] = 'weight-one mixed Pauli, (k,s) = (1,1)'
-    out['label_claim_range'] = 'q=2, n in {4,6,8,14}, T=1..12; ' \
+    out['label_claim_range'] = 'q=2, n in {4,6,8,10,12,14}, T=1..12; ' \
                                'lower bound outside it; n=2 is an exception'
+    out['label_claim_sizes'] = (4, 6, 8, 10, 12, 14)
+    out['form'] = 'eq:current (SUPERSEDED by eq:zero -- see ' \
+                  'addstrong_zero_depth)'
+    return out
+
+
+# ---------------------------- the zero-free-parameter strong-additive row ---
+def addstrong_zero_depth(q=2, epss=(1e-2, 1e-4), section=None):
+    """**The zero-free-parameter strong-additive depth row** (`eq:zero`),
+    exact data against the form, `q = 2, 3, 5`, `eps` down to `1e-20`,
+    `n = 4..4096`.
+
+    Source: `reference/addstrong_deep.json:deep_q{2,3,5}`, written by
+    `families/perfect_matching/addstrong_deep.py`.  Same chain and same label
+    as `addstrong_depth`, in the DEVIATION gauge with a per-step mass
+    projection, so the accuracy is relative rather than absolute and a crossing
+    at `1e-20` costs what a crossing at `1e-2` costs.  Gated against
+    `addstrong_depth`'s own route on their overlap (`n = 32..1024`,
+    `eps = 1e-1..1e-9`): worst gap `3.4e-5` layers, `1.21x` the OLD route's own
+    floor-implied uncertainty, i.e. the disagreement is the old route's floor.
+
+    SHAPE: the standard `*_depth` shape (`n`, `y`, `form`, `curves`, `forms`,
+    `resid`, `epss`), plus:
+
+      `tau1`        {eps: (n, T - S ln n)} -- the row's own variable
+      `scored`      {eps: (n, bool)} -- is `n >= FORM_MIN_N = 32`?  Below it
+                    the row is an `n -> infinity` statement that makes no
+                    claim, and its residual is +95 layers at n=4.  A figure
+                    that plots the unscored sizes as though they were scores
+                    of the form is reporting an asymptotic range as an error.
+      `label_claim_verified`  {eps: (n, bool)} -- `q == 2 and n in
+                    {4,6,8,10,12,14}`.  **At `q = 3` and `q = 5` this is FALSE
+                    everywhere**: the `2^n` route never recorded those `q`, so
+                    nothing has checked that the weight-one mixed Pauli is the
+                    additive argmax there and every `q != 2` value is a LOWER
+                    BOUND on the notion.  That is the sharpest open gap in the
+                    multi-`q` panel and it must be in the caption.
+      `unit`        the notion, `2 max_b TVD`, at every `q`.
+
+    MEASURED RESIDUALS (`T_form - T_exact`, layers), nothing fitted:
+
+        q=2   n=4096:  -0.2742 (1e-1)  -0.0144 (1e-9)  -0.0008 (1e-20)
+        q=3   n=4096:  +0.0732 (1e-1)  +0.0230 (1e-9)  +0.0166 (1e-20)
+        q=5   n=4096:  +0.1822 (1e-1)  +0.0482 (1e-9)  +0.0314 (1e-20)
+
+    and at fixed `eps = 1e-20` the residual falls monotonically in `n` from
+    `+0.947 -> -0.001` (q=2), `+0.942 -> +0.017` (q=3), `+1.310 -> +0.031`
+    (q=5) over `n = 32..4096`.
+    """
+    section = f'deep_q{q}' if section is None else section
+    rows = [r for r in _load('addstrong_deep', section)
+            if r['notion'] == 'additive_strong' and r['q'] == q
+            and r.get('corruption') is None
+            and r['readout'] == 'depth_to_reach_exact']
+    if not rows:
+        raise ValueError(
+            f'reference/addstrong_deep.json:{section} has no additive_strong '
+            f'rows at q={q}. The stage that writes it is '
+            f'`addstrong_deep.py sweep{q}`; an empty cut is a stage that did '
+            f'not run, not a figure with no data.')
+    byeps = {}
+    for r in rows:
+        byeps.setdefault(r['eps'], {})[r['n']] = r['value']
+    out = _depth_series(
+        byeps, addstrong_zero_depth_form, q,
+        'additive / measurable strong (depth), zero-parameter row',
+        '[V] exact; form [D], nothing fitted',
+        f"reference/addstrong_deep.json:{section} notion='additive_strong' "
+        f"(measurable_strong is the same rows, equal by prop:meas)",
+        epss=epss)
+    tau1, scored, verified = {}, {}, {}
+    by = {(r['n'], r['eps']): r for r in rows}
+    claim = (4, 6, 8, 10, 12, 14)
+    for eps in out['curves']:
+        ns = out['curves'][eps][0]
+        tau1[eps] = (ns, np.array([by[(int(k), eps)]['tau1'] for k in ns]))
+        scored[eps] = (ns, np.array([by[(int(k), eps)]['form_scored']
+                                     for k in ns]))
+        verified[eps] = (ns, np.array([q == 2 and int(k) in claim
+                                       for k in ns]))
+    out['tau1'] = tau1
+    out['scored'] = scored
+    out['label_claim_verified'] = verified
+    out['form_min_n'] = AD.FORM_MIN_N
+    out['unit'] = AD.UNIT
+    out['label'] = 'weight-one mixed Pauli, (k,s) = (1,1)'
+    out['label_claim_range'] = (
+        'q=2, n in {4,6,8,10,12,14}, T=1..12 (mixed_chain.'
+        'assert_additive_label_claim); LOWER BOUND everywhere else, and that '
+        'includes EVERY q=3 and q=5 row'
+        if q == 2 else
+        f'NONE at q={q}: the 2^n route recorded additive_strong only at q=2, '
+        f'so every value here is a LOWER BOUND on the notion')
+    out['consts'] = AD.constants(q)
     return out
 
 
@@ -513,7 +740,8 @@ ALL = {'rate': rate, 'anticon_amplitude': anticon_amplitude,
        'relweak_residual': relweak_residual, 'addweak_residual': addweak_residual,
        'anticon_depth': anticon_depth, 'relweak_depth': relweak_depth,
        'addweak_depth': addweak_depth, 'relstrong_depth': relstrong_depth,
-       'addstrong_depth': addstrong_depth}
+       'addstrong_depth': addstrong_depth,
+       'addstrong_zero_depth': addstrong_zero_depth}
 
 #: The five depth series `theory_revised.tex` section 2's figures are drawn
 #: from, in the order the section presents them, plus the `lambda_*` panel.
@@ -589,6 +817,36 @@ def _report_section2():
         print(f"   src {d['src']}\n")
 
 
+def _report_zero_row():
+    """The zero-free-parameter strong-additive row, all three q, deep in eps.
+
+    Printed separately from `_report_section2` because it is a DIFFERENT FORM
+    for a row that section already has: `addstrong_depth` is eq:current and
+    this is eq:zero, and putting them in one list invites reading two residuals
+    against one box.
+    """
+    print('\nperfect_matching: the ZERO-FREE-PARAMETER strong-additive row '
+          '(eq:zero), q = 2, 3, 5\n')
+    for q in (2, 3, 5):
+        d = addstrong_zero_depth(q, epss=(1e-2, 1e-5, 1e-10, 1e-20))
+        c = d['consts']
+        print(f"q={q}  2a={c['two_a']:.6f}  S={c['S']:.6f}  "
+              f"alpha={c['alpha']:.6f}   n={d['n'][0]:.0f}..{d['n'][-1]:.0f} "
+              f"({len(d['n'])} pts)   {d['status']}")
+        print(f"   unit: {d['unit']}")
+        print(f"   label claim: {d['label_claim_range']}")
+        for eps in sorted(d['resid'], reverse=True):
+            n, r = d['resid'][eps]
+            sc = dict(zip(d['scored'][eps][0], d['scored'][eps][1]))
+            big = np.array([v for k, v in zip(n, r) if sc[k]])
+            print(f'   eps={eps:<8g} T_exact {d["curves"][eps][1][0]:8.4f} .. '
+                  f'{d["curves"][eps][1][-1]:8.4f}   resid {r[0]:+9.4f} at '
+                  f'n={n[0]:.0f} (UNSCORED), {r[-1]:+8.4f} at n={n[-1]:.0f}, '
+                  f'worst over n>={d["form_min_n"]} {np.abs(big).max():.4f}')
+        print(f"   src {d['src']}\n")
+
+
 if __name__ == '__main__':
     _report()
     _report_section2()
+    _report_zero_row()

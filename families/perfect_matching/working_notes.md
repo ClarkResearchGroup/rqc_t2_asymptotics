@@ -2629,3 +2629,226 @@ Memory: `0.62 GB` planned at `n = 4096` against an `8 GB` ceiling
   requirement attaches to the truncated estimate; a route that does not
   truncate has nothing to report there. Saying so rather than reporting a
   zero.
+
+---
+
+## 2026-08-31 — the zero-parameter strong-additive row, and a unit that was wrong
+
+*Iggy. Three things: a new deep-`eps` route and its gates, a real unit error in
+the recorded `additive_weak` rows, and a destructive-write bug in
+`all_notions.py` that had been quietly shrinking a verified range.*
+
+### 1. `addstrong_deep.py` — the deviation gauge, and what it buys
+
+New module. Same chain as `mixed_chain.stage_additive_strong`
+(`marked_layer_matrix`, weight-one mixed Pauli), different **gauge**: propagate
+`d = P - Pi` with a per-step mass projection `d -= sum(d)*Pi` and `1e-100`
+rescaling. Accuracy becomes relative rather than absolute, so a crossing at
+`eps = 1e-20` costs what a crossing at `1e-2` costs. The old route's measured
+floor (`2.4e-12` at `n = 4096`) stops being the binding constraint; it survives
+as `mixed_chain`'s guard and as this module's overlap gate.
+
+The row (`epsilon_scaling.tex` eq:zero), **nothing fitted**:
+
+    eps = 2a(q) tau_1 Lam(q^2(1-1/n)) sqrt(n/(2 pi (q^2-1))) lam_*(n,q)^T
+    tau_1 = T - S ln n,  S = (alpha+1/2)/ln(1/lam_inf)
+
+Constants reproduced independently of `_agents/theorist/t20/koenigs.py` (the
+boundary-stable branch is ported into the family as `log_Lam_boundary`, gated
+against `ladder.log_Lam` on the overlap `1 < v < q^2/2` — worst `4.4e-15`):
+
+| q | alpha | C_kappa | 2a | S |
+|---|---|---|---|---|
+| 2 | 1.949540 | 35.3472 | **1.327711** | **2.673321** |
+| 3 | 2.738133 | 5991.80 | **1.861062** | **2.011965** |
+| 5 | 3.922382 | 5.64107e7 | **2.176762** | **1.724160** |
+
+*(Fable's `_agents/fable/t23/README.md` quotes `S = 1.091421` at `q = 3`. That
+is a typo in the README; `koenigs.constants(3)` gives `2.011965`, which is what
+the task brief also states and what this module reproduces.)*
+
+**Measured residuals `T_form - T_exact`, layers, nothing fitted:**
+
+| q | eps | n=32 | n=4096 |
+|---|---|---|---|
+| 2 | 1e-2 | +1.241 | -0.110 |
+| 2 | 1e-9 | +1.044 | -0.014 |
+| 2 | 1e-20 | +0.947 | **-0.0008** |
+| 3 | 1e-20 | +0.942 | **+0.017** |
+| 5 | 1e-20 | +1.310 | **+0.031** |
+
+`q = 5` has never been persisted for this family before. It behaves exactly like
+`q = 2` and `q = 3`: monotone in `n`, monotone in `1/eps`, tending to zero in
+both. That is the sharpest available test of the arbitrary-`q` claim and it
+passes.
+
+### 2. The gates, and one tolerance that was never derived
+
+| gate | what | measured |
+|---|---|---|
+| 0 | ported boundary Koenigs vs `ladder.log_Lam` on their overlap, q=2,3,5 | 4.4e-15 |
+| 0b | `mixed_chain._big_log10` decimal vs binary branch | 1.6e-16 rel |
+| **1** | **vs `mixed_chain.addstrong_curve` on 54 overlap cells** (n=32..1024, eps=1e-1..1e-9) | **worst 3.4e-5 layers** |
+| 2 | vs the `2^n` route in `all_notions.json`, 36 cells | 1.5e-13 rel |
+| 3 | float64 vs mpmath dps=50, same matrix, eps to 1e-18 | 7.1e-15 layers |
+
+**Gate 1's tolerance is derived, and the first version of it was not.** The mass
+gauge's curve is known to an absolute `floor`, so at target `eps` its crossing
+is uncertain by `dT = floor/(eps*g)`, `g = ln(1/lam_*)`. Fable's script used
+`3*(floor/eps)/ln10`, which is the same quantity with `g` replaced by `1` — a
+factor `1/g = 1.12` at `q = 2`. **It FAILED here at `n = 128, eps = 1e-9` by
+3%**: measured gap `1.670e-5` against a bound of `1.618e-5`. Against the derived
+`dT = 1.385e-5` the gap is `1.21x`, comfortably inside a `3x` margin. A
+tolerance nobody derived, failing by 3%, is indistinguishable from a real
+disagreement — that is why it is now written as an expression with `g` in it.
+
+### 3. The floor guard in this gauge, and a check that named the wrong cause
+
+A deviation gauge has no absolute floor to refuse against. What round-off does
+instead is **flatten** the curve, so the guard is the plateau test
+(`PATTERN.md` 0.6 item 6): `plateau_ratio` = late-window rate / early-window
+rate over the stretch past the deepest crossing. Measured clean: `1.000000` at
+`n = 4..10`, `1.0021` at `n >= 32` (the `tau_1` prefactor, real). With the mass
+projection switched off (`deep_curve(project=False)`, control C) the curve stops
+at `~1e-15`, `|sum d|/sum|d|` goes to exactly `1.0` — the whole surviving
+deviation IS the stationary mode — and the plateau ratio collapses to `0.0000`.
+Both guards fire; the corruption is recorded as a control row.
+
+**The first version of this guard was `rate/ln(1/lam_*)` and it was wrong in
+kind.** At `n = 4` that reads `1.95` and raised, with a message saying the curve
+had floored. It has not: `n = 4` decays perfectly cleanly, at a rate the
+*asymptotic row* does not predict. Two questions were in one check — *has it
+floored* and *does the row hold here* — and the failure branch named the wrong
+one. They are now `plateau_ratio` (asserted at every `n`) and
+`expected_rate` (recorded at every `n`, asserted only at `n >= FORM_MIN_N = 32`,
+with `form_scored` on every row so a figure can render the difference).
+
+`expected_rate` is also *not* `ln(1/lam_*)`: the row carries a factor linear in
+`tau_1`, so the log-slope is `ln lam_* + 1/tau_1` and the window-integrated
+expectation is `g - ln(tau_1(hi)/tau_1(lo))/(hi-lo)`. With that term in, the
+measured ratio is `1.0000`–`1.0002` at `n >= 32` and the tolerance is `0.5%`
+instead of the `2%` a guard missing a `1.7%` term needed.
+
+### 4. THE UNIT BUG. `additive_weak` was recorded as a TVD.
+
+`theory/convergence_notions.tex` `prop:add` derives
+`(1/2)||Phi_E - Phi_Haar||_diamond = max_b TVD`, so **additive error = 2 max_b
+TVD = the diamond-norm distance**, which is what `shared/notions.py::
+additive_error` computes. `ladder.py`'s `E0` rung is `sum_a (P-Pi)^+` — a TVD —
+and `stage_depth` crossed it at `eps` and wrote the answer under
+`notion='additive_weak'`.
+
+Verified against the repo's own independent route: at `n = 8, q = 2`,
+`all_notions.json:sweep`'s `additive_weak` is `2 x ladder E0` to `1e-15` at
+`T = 1..6`. So the correct number was already in the repository under the
+correct name; only one stage's label was wrong.
+
+**No internal check could fire.** `residuals.py::stage_additive` reports
+`E5 - E0`, TVD against TVD, and that residual is right. Every check in the
+family compared the family against itself, and the family was internally
+consistent in the wrong unit. The only object that could catch it is the SHARED
+definition, which is not a curve and so was in none of those comparisons.
+
+**Size of the error, and it is NOT the asymptotic `ln2/ln(1/lam_*)`.** The shift
+is `ln2` over the curve's *local* rate. Measured, `q = 2`, `eps = 1e-2`:
+
+    n     4      8     16     32     64    128    256   1024
+    +1.148 +1.247 +0.962 +0.839 +0.795 +0.776 +0.766 +0.759
+
+against an asymptotic `0.7565`. **A reader who used the asymptotic value at
+`n = 8` would still be half a layer out**, so `correction_layers` is on every
+corrected row and is not to be recomputed from `lam_*`.
+
+**What was done.** The rungs stay TVD — an ablation's content is the increment
+between rungs, which is unit-free. `ladder_notion()` is the six curves times
+`NOTION_PER_TVD = 2` and is the only place the factor is applied.
+`stage_depth` and `residuals.stage_additive` now cross the notion.
+
+**Two unit fields, not one, and this is the part worth carrying to other
+families.** On a depth-to-reach row the VALUE is layers and the TARGET is the
+notion, so a single `unit` field cannot say which it means — and "layers" is the
+half nobody was ever confused about. Every record now carries `unit` (the unit
+of `value`) and `eps_unit` (the unit `eps` is in). A row with an `eps` and no
+`eps_unit` is exactly the row this pass had to fix.
+
+**Records that changed meaning, and what was kept:**
+
+| section | before | now |
+|---|---|---|
+| `ladder.json:additive_weak_depth` | TVD crossing, labelled `additive_weak` | the notion; `previous_value` + `previous_eps_unit` on every row; `code_version` 2 |
+| `ladder.json:additive_weak_depth_tvd` | — | **new**: the old values, unchanged, under `notion='additive_weak_tvd'` with `eps_unit` = TVD |
+| `residuals.json:additive` | `E5-E0` in TVD units | in notion units; worst move **0.1124 layers at n=8**, 0.0008 at n=1024 |
+| `residuals.json:additive_tvd` | — | **new**: the old values, labelled |
+| `ladder.json:same_sign_ladder` | values right, `eps` absent | values unchanged (80/90 bitwise, 10 at 1.2e-14 from the pre-existing `lumped.py` ULP drift); `eps = 2*ETA = 0.1` and `eps_unit` now written out |
+
+*"The residual is a difference of two depths so the unit cancels" is true
+asymptotically and false where it matters*: the move is largest at `n = 8`,
+which is where the residual itself is largest.
+
+`tests/test_pm_additive_unit.py` is the check that would have caught it: it
+evaluates `shared.notions.additive_error` on the full `2^n` route and asserts
+the ratio to `ladder`'s rung is `2` — **and asserts it is not `1`**, plus a
+tripwire on `additive_error` itself, so "the family agrees with itself" can
+never again stand in for the definition.
+
+### 5. `n = 8` in the exceptions ledger — the same-sign weak AMPLITUDE
+
+`ladder.AMPLITUDE_EXCEPTIONS` / `AMPLITUDE_VERIFIED_RANGE`, surfaced on
+`pm_series.addweak_depth()`. The claim is that the same-sign weak-additive
+amplitude is `2 sqrt(gamma n/2pi)` — the Gaussian mean-shift, **with** the
+notion's 2. Theo's measurement of `amplitude/(2 sqrt(gamma n/2pi))` at `q = 2`:
+
+    n      8     16     32     64    128    256    512
+    0.479  0.797  0.954  0.974  0.986  0.993  0.9965
+
+**`n = 8` is 52% low and is below the row's verified range** (`n = 32..512`).
+Mechanism identified, not guessed: `u_1(0)^2/(gamma n) = 0.23` there, i.e. the
+interior Koenigs value is **4.3x under-built**, which near-exactly cancels the
+notion's `2^2` in `D`-units and lands within 4% of a no-factor-2 closure. That
+coincidence is why `n = 8` was once read as evidence that the notion carried no
+`2`; the ratio to the no-2 closure is `0.96, 1.59, 1.91, ..., 1.99` and is not
+flat. One size, one accident.
+
+### 6. `all_notions.stage_sweep_fast` was ERASING a verified range
+
+`write` does `old.update(blob)`, which replaces a whole top-level key, and
+`STAGES['sweep_fast']` is `sizes=(10,12)` while `STAGES['sweep_fast_n14']` is
+`sizes=(14,)`. **Whichever ran last left only its own sizes in the file.** That
+is why `all_notions.json:sweep_fast` held `n = 14` alone and the `n = 10, 12`
+argmax rows — the evidence that licenses the mixed-sector label claim — were
+missing. Not "never run": erased.
+
+`_merge_fast` merges on `(notion, n, T, q)`. After re-running, the additive
+label claim's verified range is `n in {4, 6, 8, 10, 12, 14}`, 72 cells, up from
+4 sizes / 48 cells, **with no new physics**. Measured argmax at the new sizes:
+label 511 / `h = 1` / ties 10 at `n = 10`; label 2047 / `h = 1` / ties 12 at
+`n = 12`; mixed sector wins at both, every `T = 1..12`. The `2^n`-route gate's
+worst cell moved from `n = 8` (1.12e-13) to `n = 10` (1.38e-13) — a gate
+widening and still two decades inside its `1e-11`.
+
+`tests/test_pm_depth_series.py` pinned the old range as a TUPLE and failed when
+it widened. That is the test working; it was updated to the new tuple rather
+than loosened to an inequality.
+
+### 7. Sizes added, and one claim whose left edge is now visible
+
+`n = 4, 6, 10, 12` added to `ladder.stage_depth`, `mixed_chain`'s two strong
+sweeps, and the deep sweep; `n = 4, 6, 10` to `lamstar.stage_residual` (as
+panel-only `lambda_1` values, deliberately **excluded** from the Richardson
+extrapolation — a `1/n` asymptotic fit run at `n = 4` is not a measurement).
+`n = 4` is flagged `label_claim_holds=False` in the ladder rows: the extremal
+row `h = 0` is not the argmax there, so that curve is a lower bound.
+
+The addition made one existing claim's left edge measurable.
+`relative_strong`'s class-vs-label coordinate agreement was recorded as
+`3.2e-9` for `n >= 24` and `5.1e-3` at `n = 8`; at the new sizes it is
+`3.6e-2` at `n = 6` and **`2.9e-1` at `n = 4`** — 0.29 LAYERS. The claim was
+never wrong; its range now has a measured bottom.
+
+### 8. Reach: `q = 5` at `n = 4096` used to raise
+
+`mixed_chain._big_log10` used `len(str(x))`, and CPython refuses `str()` past
+4300 digits. `q^{2n}-1` crosses that at `q = 5, n = 3072` — inside this
+family's declared reach — so `q = 5` raised at `n = 4096` while `q = 2, 3` did
+not. A `bit_length` fallback, entered only where the decimal path raises, so
+every previously recorded value is reproduced bitwise rather than to tolerance.

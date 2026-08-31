@@ -214,8 +214,13 @@ def stage_ladder():
 
     series = dict(
         family='perfect_matching', notion='additive_weak', sector='same', q=2,
-        eta=LD.ETA, rungs=list(LD.RUNGS),
-        readout='per-sector TVD; depth in layers to eta',
+        eta=LD.ETA, eps=LD.NOTION_PER_TVD*LD.ETA, rungs=list(LD.RUNGS),
+        unit=LD.LAYERS, eps_unit=LD.NOTION_UNIT, rung_unit=LD.TVD_UNIT,
+        readout='depth in layers; the RUNGS are TVD and eta=0.05 is a TVD '
+                'target, so each depth is equally "TVD reaches 0.05" and '
+                '"the NOTION reaches 2*eta = 0.1" -- one number, two readings, '
+                'and the second is the notion (prop:add). See ladder.py '
+                '"THE UNIT".',
         computed_here={str(n): ours[n] for n in ours},
         inherited_upstream={str(n): up[n] for n in sorted(up)},
         overlap=overlap, overlap_max_disagreement_layers=worst,

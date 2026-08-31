@@ -43,21 +43,78 @@ reports the same ladder for `n = 32..8192`; our own exact route reaches
 the OVERLAP where both exist is `n = 32, 64, 128`.  `table` prints upstream's
 column beside ours on that overlap and leaves it blank outside it.
 
-READOUT, carried with the numbers (`PATTERN.md` section 0.8 rule 1).  This
-ladder is the **additive** notion -- per-sector TVD against the Haar row, with
-the depth quoted at `eta = 0.05` because `eps_a = 2 max_sector TVD` and
-upstream's ladder is thresholded there.  It is NOT the weak relative error that
-`phase1.py` and `phase13.py` sweep.  The two have different functional forms in
-the same `D` (`PATTERN.md` section 0.7), and section 0.4's sign rule is NOT
-available here: an `l1` readout has no non-negative spectral expansion, so a
-rung coming in above exact is not by itself a proof of a bug.
+READOUT, carried with the numbers (`PATTERN.md` section 0.8 rule 1).  It is
+NOT the weak relative error that `phase1.py` and `phase13.py` sweep.  The two
+have different functional forms in the same `D` (`PATTERN.md` section 0.7), and
+section 0.4's sign rule is NOT available here: an `l1` readout has no
+non-negative spectral expansion, so a rung coming in above exact is not by
+itself a proof of a bug.
+
+THE UNIT, AND IT WAS RECORDED WRONG UNTIL 2026-08-31.  Read this before
+quoting anything out of `reference/ladder.json`.
+
+    `ladder()`'s six rungs are TVD.                 (rung curves)
+    the NOTION is 2 x TVD.                          (`prop:add`)
+
+`prop:add` of `theory/convergence_notions.tex` derives, rather than assumes,
+`(1/2)||Phi_E - Phi_Haar||_diamond = max_b TVD`, so the additive error IS the
+diamond-norm distance and IS `2 max_b TVD` -- which is exactly what
+`shared/notions.py::additive_error` computes.  Every rung here is a TVD:
+`E0` is `sum_a (P - Pi)^+` and `E2`--`E5` are `erf(sqrt(D/2)/2)`, which
+`PATTERN.md` section 0.7 states on `Err = max_b TVD` and not on `eps_a`.
+
+`stage_depth` nevertheless crossed the TVD curve at `eps` and wrote the answer
+under `notion='additive_weak'`.  That is short by `ln2` divided by the curve's
+local decay rate, which is `ln2/ln(1/lam_*) -> 0.7565` layers asymptotically at
+`q = 2` (`0.4307` at `q = 3`) and MORE than that at finite `n`, where the
+crossing has not reached the asymptotic slope.  **Measured shift, this stage,
+`q = 2`, `eps = 1e-2`: `+1.148` at n=4, `+1.247` at n=8, `+0.839` at n=32,
+`+0.759` at n=1024** -- so a reader who took the asymptotic `0.7565` as the
+correction at small `n` would still be `0.5` layers out.  The shift is on every
+corrected row as `correction_layers`; do not recompute it from `lam_*`.
+
+No internal check could fire on the original defect:
+`residuals.py::stage_additive` compares `E5 - E0`, TVD against TVD, so its
+residual is right while both its inputs carry the wrong label.  The family
+therefore held two rows in two units under one name.
+
+WHAT WAS DONE ABOUT IT, so nothing that cites a number finds it silently moved:
+
+  * the rungs stay in TVD.  They are an ablation, and an ablation's content is
+    the INCREMENT between rungs, which is unit-free.  Doubling them would put
+    the factor in six places instead of one.
+  * `ladder_notion()` is the same six curves times `NOTION_PER_TVD = 2`, and it
+    is the ONLY place the factor is applied.
+  * every stage records TWO unit fields explicitly -- `unit` (the unit of
+    `value`, here `layers`) and `eps_unit` (the unit the TARGET is in) -- and
+    no `additive_weak` row is a TVD any more.  One `unit` field is not enough
+    on a depth-to-reach row: the value is layers and the threshold is the
+    notion, and "layers" is the half that was never in doubt.
+    `stage_depth`'s corrected rows carry `previous_value` and
+    `previous_eps_unit` beside the new value, and `code_version` moved to 2.
+  * the old TVD crossings are kept -- same numbers, under
+    `additive_weak_depth_tvd` and `notion='additive_weak_tvd'`, so a reader
+    who has one of them in hand can still find it and see what it is.
+  * `tests/test_pm_additive_unit.py` ties `E0` to
+    `shared/notions.py::additive_error` on the full `2^n` route.  That is the
+    check that would have caught this and did not exist.
+
+`ETA = 0.05` was never wrong: its comment already said "eps_a = 0.1, so
+eps_a/2 per sector", i.e. the factor 2 applied at the TARGET.  `stage_table`
+therefore keeps its values unchanged and simply records `eps = 2*ETA = 0.1`
+with `eps_unit` naming the notion.  The convention was in the file; it just
+was not in `stage_depth`.
 
 LABEL CLAIM.  The ladder is evaluated at the extremal row `h = 0`.
 `phase13.py::sweep` MEASURES that row to be the argmax over `h`, with tie count
 2 (`h = 0` and `h = n`, which are the same row -- the same-sign edge kernel
 sends `00` and `11` to the same distribution, so `R_b = R_{b^c}`), for every
-even `n` from 6 to 40.  `n = 4` is the documented exception and is excluded
-here rather than silently averaged over.
+even `n` from 6 to 40.  `n = 4` is the documented exception: `DOMINANT_ROW_
+EXCEPTIONS` names it, `stage_depth` now SWEEPS it (a size the dense route can
+check is worth having on the panel) and flags every row it writes there
+`label_claim_holds=False` with `LOWER BOUND` in `status`.  `stage_table` still
+starts at `n = 8`, because an ablation increment at a size where the bottom
+rung is not the notion is not a cost of an approximation.
 """
 
 import json
@@ -75,6 +132,66 @@ from .phase1 import crossing_depth
 #: upstream's per-sector threshold: eps_a = 0.1, so eps_a/2 per sector.
 ETA = 0.05
 TMAX = 60
+
+#: `prop:add`: the additive error is `2 max_b TVD`, the diamond-norm distance.
+#: THE ONLY PLACE THIS FACTOR IS APPLIED is `ladder_notion`.  It is a named
+#: constant rather than a literal `2` so that `grep NOTION_PER_TVD` finds every
+#: site -- the defect this fixes was one call site that did not have it.
+NOTION_PER_TVD = 2.0
+
+#: The two unit strings that go on records.  Written out rather than implied:
+#: `PATTERN.md` section 0.7 records that `Err = max_b TVD` and
+#: `eps_a = 2 max_b TVD` were one symbol in two of ITS OWN sections and the
+#: factor reached a reported number.
+TVD_UNIT = 'TVD = (1/2)||.||_diamond = additive_weak/2'
+NOTION_UNIT = 'diamond = 2*max_b TVD = additive_weak (prop:add)'
+
+#: TWO UNIT FIELDS, NOT ONE, and the distinction is the whole bug.  On a
+#: depth-to-reach row the VALUE is in layers and the TARGET is in the notion's
+#: unit, so a single `unit` field cannot say which of the two it means -- and
+#: "the value is in layers" is the useless half.  Every record this family
+#: writes therefore carries:
+#:
+#:     unit      the unit of `value`        e.g. 'layers'
+#:     eps_unit  the unit `eps` is in       e.g. NOTION_UNIT
+#:
+#: A row with `eps` and no `eps_unit` is exactly the row this pass had to fix.
+LAYERS = 'layers (depth)'
+
+#: The same-sign weak AMPLITUDE claim's exceptions ledger.  `CONVENTIONS.md`
+#: section 3: "the exceptions list is not optional".
+#:
+#: The claim: the same-sign weak-additive amplitude is
+#: `2 sqrt(gamma(q) n / 2 pi)` -- the plain Gaussian mean-shift, WITH the
+#: notion's factor 2 -- which is what `addweak_depth_form` inverts.
+#:
+#: Measured (Theo, T23 `samesign_chain.py`), `amplitude / (2 sqrt(gamma n/2pi))`
+#: at `q = 2`: 0.479 (n=8), 0.797 (16), 0.954 (32), 0.974 (64), 0.986 (128),
+#: 0.993 (256), 0.9965 (512).  Deficit `~ 1/n`.
+#:
+#: **`n = 8` is 52% low and is BELOW the row's verified range**, and the
+#: mechanism is identified rather than guessed: the amplitude's CONTENT is not
+#: asymptotic there, `u_1(0)^2/(gamma n) = 0.23`, i.e. the interior Koenigs
+#: value is 4.3x under-built.  That near-exactly cancels the notion's `2^2` in
+#: `D`-units and lands within 4% of a no-factor-2 closure -- which is why
+#: `n = 8` was once read as evidence that the notion carried no 2.  It is one
+#: size and one accident: `amp / (no-2 closure)` is 0.96, 1.59, 1.91, ... 1.99
+#: over the same sizes, and is not flat.
+AMPLITUDE_EXCEPTIONS = (
+    dict(n=8, q=2, ratio=0.479,
+         what='same-sign weak-additive amplitude / 2*sqrt(gamma n/2pi)',
+         why='the interior Koenigs value is 4.3x under-built at n=8 '
+             '(u_1(0)^2/(gamma n) = 0.23), so the amplitude is 52% low; the '
+             'DECAY RATE at n=8 is fine (0.5736 = lam_1(8) = 0.57361)',
+         status='[V] measured, Theo T23 samesign_chain.py'),
+)
+
+#: The verified range of that amplitude claim, as a pair, so a consumer can
+#: refuse outside it rather than extrapolate (`PATTERN.md` section 0.5).
+AMPLITUDE_VERIFIED_RANGE = dict(
+    q=2, n_min=32, n_max=512, ratio_at_n_min=0.954, ratio_at_n_max=0.9965,
+    note='n = 8 and n = 16 are BELOW the range (0.479, 0.797); q = 3 reaches '
+         '0.9885 at n = 512. The claim is asymptotic and the approach is ~1/n.')
 RUNGS = ('E0 exact', 'E1 product law', 'E2 Gaussian readout',
          'E3 fluid closure', 'E4 Koenigs linearisation', 'E5 lam_inf -> lam_*')
 
@@ -197,7 +314,12 @@ def density_star(q):
 
 
 def ladder(n, q=2, tmax=TMAX):
-    """ `{rung: TVD curve over T = 1..tmax}` for the same-sign extremal row. """
+    """ `{rung: TVD curve over T = 1..tmax}` for the same-sign extremal row.
+
+    **TVD, NOT THE NOTION.**  `E0` is `sum_a (P-Pi)^+` and `E2`--`E5` are
+    `erf(sqrt(D/2)/2)`, which `PATTERN.md` 0.7 writes on `Err = max_b TVD`.
+    The notion is `2x` this -- see `ladder_notion` and the module docstring.
+    """
     ks, Pi, P = exact_law(n, q, tmax)
     T = np.arange(1, tmax + 1)
     e0 = np.array([float(np.maximum(P[t] - Pi, 0.0).sum()) for t in T])
@@ -216,6 +338,24 @@ def ladder(n, q=2, tmax=TMAX):
     return dict(zip(RUNGS, (e0, e1, e2, e3, e4, e5)))
 
 
+def ladder_notion(n, q=2, tmax=TMAX):
+    """ The same six rungs in the NOTION's unit: `eps_a = 2 TVD` (`prop:add`).
+
+    THE ONLY PLACE `NOTION_PER_TVD` IS APPLIED.  Anything that wants a number
+    called `additive_weak` or `measurable_weak` goes through here; anything
+    that wants a rung of the ablation uses `ladder()`.  The two are one
+    multiplication apart and the whole defect this function exists to prevent
+    was that multiplication happening in zero places while the LABEL happened
+    in one.
+
+    The INCREMENTS between rungs are not unit-free in layers -- a depth-to-
+    reach shifts by `ln2/ln(1/lam_*)` and a DIFFERENCE of two such depths at
+    the same target shifts by zero, so `stage_table`'s increment column is
+    identical in both units.  That is why the ablation can stay in TVD.
+    """
+    return {r: NOTION_PER_TVD*v for r, v in ladder(n, q, tmax).items()}
+
+
 def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
                     256, 384, 512, 768, 1024), q=2):
     """ The rung-by-rung table, in LAYERS OF DEPTH to `eta`.
@@ -226,6 +366,17 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
     rung. `PATTERN.md` section 2.3's criterion applies to the increments: flat
     or shrinking in `n` is a constant that may later be fitted; GROWING in `n`
     is a structural error and fitting it hides the bug.
+
+    THE UNIT, AND THIS STAGE'S VALUES DID NOT MOVE.  The rungs are TVD and the
+    target `ETA = 0.05` is a TVD target, so each depth here is equally "the
+    depth at which the TVD reaches 0.05" and "the depth at which the NOTION
+    reaches `2*ETA = 0.1`" -- the same number under both readings.  The rows
+    are recorded in the notion's unit with `eps = 2*ETA` written out, and no
+    value moved by more than `1.2e-14` layers on the re-run: 80 of 90 bitwise,
+    the other 10 carrying the same `lumped.py` ULP drift `stage_depth`'s gate
+    already records.  `stage_depth` is where the factor was genuinely missing.
+    `tvd_target` is carried beside `eps` so the conversion is on the row rather
+    than in this docstring.
     """
     up = {}
     try:
@@ -250,13 +401,19 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
         for r in RUNGS:
             rows.append(dict(family='perfect_matching', notion='additive_weak',
                              sector='same', q=q, n=n, T=None, value=d[r],
+                             eps=NOTION_PER_TVD*ETA, unit=LAYERS,
+                             eps_unit=NOTION_UNIT,
+                             tvd_target=ETA, rung_unit=TVD_UNIT,
+                             readout='depth_to_reach; the rung curve is a TVD '
+                                     'and the target is its half, so the '
+                                     'depth is the NOTION reaching eps',
                              route=('shell_chain' if r in RUNGS[:2]
                                     else 'koenigs_form_regenerated'),
                              rung=r, status='[V]' if r in RUNGS[:2] else '[D]',
                              tolerance=None, cost_seconds=None,
                              upstream=None if ref is None else ref[r],
                              generated_by='families/perfect_matching/ladder.py',
-                             code_version=1))
+                             code_version=2))
         out.append((n, d))
     print('\nincrements (cost of the ONE approximation each rung adds, layers)')
     print(f'{"n":>5} ' + ' '.join(f'{r.split()[0]:>9}' for r in RUNGS[1:]))
@@ -270,10 +427,29 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
     print(f'\nwrote {len(rows)} rows to {p}')
 
 
-#: The 15 sizes the `sec:rv-addweak` depth figure is drawn on -- the same list
-#: `stage_table` sweeps, so the two stages read one curve at two targets.
-DEPTH_SIZES = (8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
+#: The sizes the `sec:rv-addweak` depth figure is drawn on.
+#:
+#: `8..1024` are `stage_table`'s list, so the two stages read one curve at two
+#: targets.  `4, 6, 10, 12` were ADDED on 2026-08-31 at the user's request,
+#: because `n <= 12` is where the dense `2^n` route actually verifies the
+#: dominant-label claim -- those are the load-bearing points of the panel, not
+#: its decoration.  They are also the cheapest sizes in the sweep.
+#:
+#: **`n = 4` is the family's documented dominant-row exception** and is
+#: therefore in the sweep with `label_claim_holds=False`: the ladder is
+#: evaluated at the extremal row `h = 0`, which at `n = 4` is NOT the argmax
+#: (a weight-2 row wins by 51.9% on the weak relative readout at `T = 16`), so
+#: its value is a LOWER BOUND on `additive_weak` rather than the notion.  It
+#: is recorded rather than dropped, per `PATTERN.md` 2.2 -- an exception that
+#: is silently cropped stops being an exception and becomes a shorter range.
+DEPTH_SIZES = (4, 6, 8, 10, 12, 16, 24, 32, 40, 64, 96, 128, 160, 200,
                256, 384, 512, 768, 1024)
+
+#: Sizes at which the extremal row `h = 0` is NOT the measured argmax over row
+#: weight, so a curve read there is a lower bound on the notion.  Measured by
+#: `phase13.py::sweep` for every even `n` in `6..40`; `n = 4` is the exception
+#: it found.
+DOMINANT_ROW_EXCEPTIONS = (4,)
 
 
 def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
@@ -294,37 +470,75 @@ def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
     the `route` field saying so -- one series, not two, and the figure caption
     has to say that rather than draw two lines.
 
+    **THE UNIT, AND THIS IS THE ROW THAT MOVED (2026-08-31).**  Until now this
+    stage crossed the TVD curve `ladder()['E0 exact']` at `eps` and wrote the
+    answer under `notion='additive_weak'`.  The notion is `2 TVD` (`prop:add`),
+    so every recorded depth was short by `ln2/ln(1/lam_*)` -- `0.771` layers at
+    `n = 8`, `0.7585` at `n = 1024`, `q = 2`.  It now crosses
+    `ladder_notion()['E0 exact']`, and the change is made VISIBLE on each row
+    rather than only in this docstring:
+
+      `value`          the corrected depth, the notion reaching `eps`
+      `unit`           `NOTION_UNIT`
+      `previous_value` what this cell said before, with `previous_unit`
+      `code_version`   2
+
+    The old numbers are not deleted.  They are re-recorded as their own rows
+    under `additive_weak_depth_tvd` with `notion='additive_weak_tvd'`, so a
+    reader holding one can still find it and see what it is.  What is NOT
+    kept is `additive_weak` as a name for a TVD.
+
     THE GATE, and it is free: the same curves crossed at `ETA` must reproduce
-    `ladder.json:same_sign_ladder`'s `E0 exact` column.  Asserted at `1e-9`
-    layers rather than bitwise, and the bitwise count is printed -- 12 of 15
-    reproduce exactly and three (`n = 32, 200, 1024`) are one ULP away,
-    because `lumped.py` changed after those records were written
-    (`working_notes.md`, 2026-08-31).
+    `ladder.json:same_sign_ladder`'s `E0 exact` column.  **That gate stays on
+    the TVD curve at the TVD target**, because `same_sign_ladder` records a
+    rung of an ablation and the rungs are TVD by construction; crossing the
+    doubled curve at `ETA` would fail for a correct reason and read as an
+    incorrect one.  Asserted at `1e-9` layers rather than bitwise, and the
+    bitwise count is printed -- 12 of 15 reproduce exactly and three
+    (`n = 32, 200, 1024`) are one ULP away, because `lumped.py` changed after
+    those records were written (`working_notes.md`, 2026-08-31).
+
+    THE SECOND GATE, new, and it is the one that ties the unit down: the
+    corrected depth at `eps` must equal the TVD depth at `eps/2` to `1e-12`
+    layers.  Those are two different computations of one number (double the
+    curve, or halve the target) and agreeing is what says the factor went in
+    once.
     """
     p = Path(__file__).resolve().parent/'reference'/'ladder.json'
+    blob0 = json.loads(p.read_text()) if p.exists() else {}
     stored = {r['n']: r['value']
-              for r in json.loads(p.read_text())['same_sign_ladder']
-              if r['rung'] == 'E0 exact'}
+              for r in blob0['same_sign_ladder'] if r['rung'] == 'E0 exact'}
+    prev = {(r['n'], r['eps']): r['value']
+            for r in blob0.get('additive_weak_depth', ())
+            if r['notion'] == 'additive_weak'}
     tok = cap.predict(f'additive-weak depth-to-reach, {len(ns)} sizes', 60.0,
                       ns=ns[-1])
-    rows, bitwise, worst = [], 0, 0.0
+    rows, tvd_rows, bitwise, worst, half = [], [], 0, 0.0, 0.0
     Ts = list(range(1, TMAX + 1))
     print(f'{"n":>5} ' + ' '.join(f'{f"eps={e:g}":>14}' for e in epss)
-          + f' {"vs table":>12}')
+          + f' {"shift":>9} {"vs table":>12}')
     for n in ns:
         t0 = time.time()
-        e0 = list(ladder(n, q)['E0 exact'])
+        L = ladder(n, q)
+        e0 = list(L['E0 exact'])
+        e0n = [NOTION_PER_TVD*v for v in e0]
         cost = round(time.time() - t0, 3)
-        d = {}
+        d, shift = {}, 0.0
         for eps in epss:
-            t = crossing_depth(Ts, e0, eps)
-            if t is None:
+            t = crossing_depth(Ts, e0n, eps)
+            t_tvd = crossing_depth(Ts, e0, eps)
+            if t is None or t_tvd is None:
                 raise AssertionError(
-                    f'the exact same-sign TVD at n={n} never reaches '
-                    f'eps={eps:g} within T={TMAX} (it ends at {e0[-1]:.3e}). '
-                    f'Raise TMAX; do not record a refusal, this curve has no '
-                    f'floor at these targets.')
+                    f'the exact same-sign curve at n={n} never reaches '
+                    f'eps={eps:g} within T={TMAX} (notion ends at '
+                    f'{e0n[-1]:.3e}). Raise TMAX; do not record a refusal, '
+                    f'this curve has no floor at these targets.')
+            # GATE 2: doubling the curve and halving the target are the same
+            # operation.  Two routes to one number; agreeing says the factor
+            # went in exactly once.
+            half = max(half, abs(t - crossing_depth(Ts, e0, 0.5*eps)))
             d[eps] = t
+            shift = max(shift, t - t_tvd)
             # ONE curve, TWO notions.  `prop:meas` is an equality at k=2, so
             # recording `measurable_weak` as a separate computation would be
             # two implementations of one object -- and then the figure could
@@ -332,42 +546,72 @@ def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
             for notion in ('additive_weak', 'measurable_weak'):
                 rows.append(dict(
                     family='perfect_matching', notion=notion, sector='same',
-                    q=q, n=n, T=None, value=t, eps=eps,
-                    route='shell_chain/exact_law',
+                    q=q, n=n, T=None, value=t, eps=eps, unit=LAYERS,
+                    eps_unit=NOTION_UNIT, route='shell_chain/exact_law',
                     readout='depth_to_reach_exact', rung='E0 exact',
-                    Tmax=TMAX,
-                    status='[V]' if notion == 'additive_weak' else '[D, V]',
+                    rung_unit=TVD_UNIT, Tmax=TMAX,
+                    previous_value=prev.get((n, eps)),
+                    previous_eps_unit=TVD_UNIT,
+                    correction_layers=t - t_tvd,
+                    label_claim_holds=n not in DOMINANT_ROW_EXCEPTIONS,
+                    status=('[V]' if notion == 'additive_weak' else '[D, V]')
+                    + ('' if n not in DOMINANT_ROW_EXCEPTIONS else
+                       ' LOWER BOUND: h=0 is not the argmax at this n'),
                     equals_by=None if notion == 'additive_weak' else 'prop:meas',
                     tolerance=eps, cost_seconds=cost,
                     generated_by='families/perfect_matching/ladder.py',
-                    code_version=1))
+                    code_version=2))
+                tvd_rows.append(dict(
+                    family='perfect_matching', notion=notion + '_tvd',
+                    sector='same', q=q, n=n, T=None, value=t_tvd, eps=eps,
+                    unit=LAYERS, eps_unit=TVD_UNIT,
+                    route='shell_chain/exact_law',
+                    readout='depth_to_reach_exact', rung='E0 exact',
+                    Tmax=TMAX, status='[V]', tolerance=eps,
+                    cost_seconds=cost, equals_by=None,
+                    note='THE HALF of the notion. These are the values this '
+                         'stage recorded under notion="additive_weak" before '
+                         '2026-08-31; kept, with the unit made explicit, so '
+                         'nothing that cites one of them finds it gone. The '
+                         'notion is 2x this -- see additive_weak_depth.',
+                    generated_by='families/perfect_matching/ladder.py',
+                    code_version=2))
         ref = stored.get(n)
         mark = ''
         if ref is not None:
-            g = crossing_depth(Ts, e0, ETA)
+            g = crossing_depth(Ts, e0, ETA)     # TVD curve, TVD target
             gap = abs(g - ref)
             worst = max(worst, gap)
             bitwise += (g == ref)
             mark = 'bitwise' if g == ref else f'{gap:12.2e}'
         print(f'{n:5d} ' + ' '.join(f'{d[e]:14.10f}' for e in epss)
-              + f' {mark:>12}')
+              + f' {shift:+9.4f} {mark:>12}')
     over = sorted(set(stored) & set(ns))
     if not over:
         raise AssertionError('no overlap with same_sign_ladder; the gate '
                              'cannot fire and must not be reported as passed')
-    print(f'\ngate: {len(over)} sizes against same_sign_ladder E0 at '
-          f'eta={ETA} -- {bitwise} bitwise identical, worst gap '
-          f'{worst:.2e} layers')
+    print(f'\ngate 1: {len(over)} sizes against same_sign_ladder E0 at '
+          f'eta={ETA}, TVD curve vs TVD target -- {bitwise} bitwise '
+          f'identical, worst gap {worst:.2e} layers')
     if worst > 1e-9:
         raise AssertionError(
             f'the depth stage disagrees with the recorded ablation by '
             f'{worst:.2e} layers at eta={ETA}. Same curve, same target: this '
             f'is a change in the route, not a tolerance question.')
+    print(f'gate 2: crossing 2*E0 at eps vs crossing E0 at eps/2 -- worst '
+          f'{half:.2e} layers')
+    if half > 1e-12:
+        raise AssertionError(
+            f'doubling the curve and halving the target disagree by '
+            f'{half:.2e} layers. They are the same operation; a disagreement '
+            f'means the factor of 2 is being applied somewhere else too.')
     blob = json.loads(p.read_text()) if p.exists() else {}
     blob['additive_weak_depth'] = rows
+    blob['additive_weak_depth_tvd'] = tvd_rows
     p.write_text(json.dumps(blob, indent=1, sort_keys=True) + '\n')
     print(f'wrote {len(rows)} rows to {p} under stage '
-          f"'additive_weak_depth'")
+          f"'additive_weak_depth' (unit: the NOTION) and {len(tvd_rows)} "
+          f"under 'additive_weak_depth_tvd' (unit: TVD, the old values)")
     cap.check(tok)
 
 

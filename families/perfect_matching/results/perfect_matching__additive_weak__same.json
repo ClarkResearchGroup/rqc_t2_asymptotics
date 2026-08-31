@@ -131,6 +131,8 @@
   "status": "[V]",
   "verified_range": "even n in 6..80, T=16, q=2"
  },
+ "eps": 0.1,
+ "eps_unit": "diamond = 2*max_b TVD = additive_weak (prop:add)",
  "eta": 0.05,
  "exceptions": [
   "n=4: the extremal row is not the argmax (weight-2 row wins by 51.9% on relative_weak at T=16), so the ladder starts at n=8",
@@ -225,7 +227,8 @@
  "overlap_max_disagreement_layers": 2.3839555218785335e-08,
  "provenance": "E0 and E1 computed by families/perfect_matching/lumped.py; E2-E5 functional forms inherited from graph_t2_simplified strong_pcg/koenigs.py and regenerated here; the inherited_upstream block is replotted from their ablation_results.json, not recomputed",
  "q": 2,
- "readout": "per-sector TVD; depth in layers to eta",
+ "readout": "depth in layers; the RUNGS are TVD and eta=0.05 is a TVD target, so each depth is equally \"TVD reaches 0.05\" and \"the NOTION reaches 2*eta = 0.1\" -- one number, two readings, and the second is the notion (prop:add). See ladder.py \"THE UNIT\".",
+ "rung_unit": "TVD = (1/2)||.||_diamond = additive_weak/2",
  "rungs": [
   "E0 exact",
   "E1 product law",
@@ -234,5 +237,6 @@
   "E4 Koenigs linearisation",
   "E5 lam_inf -> lam_*"
  ],
- "sector": "same"
+ "sector": "same",
+ "unit": "layers (depth)"
 }

@@ -541,6 +541,37 @@ def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
     write({'rows_gate': out})
 
 
+def _merge_fast(rows_out, reach):
+    """ Merge this run's `sweep_fast` rows into what is already stored, rather
+    than replacing the section.
+
+    **THIS WAS A LATENT DESTRUCTIVE BUG AND IT HAD ALREADY FIRED.**  `write`
+    does `old.update(blob)`, which replaces a whole top-level key, and
+    `STAGES['sweep_fast']` runs `sizes=(10, 12)` while
+    `STAGES['sweep_fast_n14']` runs `sizes=(14,)`.  Whichever ran last left
+    only its own sizes in the file -- which is exactly why `sweep_fast` held
+    `n = 14` alone and the `n = 10, 12` argmax evidence, the evidence that
+    licenses the mixed-sector label claim, was missing.  It was not that the
+    stage had never been run; it was that running the other one erased it.
+
+    Merging is keyed on `(notion, n, T, q)`.  Rows THIS RUN produced win, so
+    re-running a size refreshes it; sizes this run did not touch are kept
+    untouched, and the count of each is printed rather than assumed.
+    """
+    p = OUT
+    old = json.loads(p.read_text()) if p.exists() else {}
+    prev = old.get('sweep_fast', [])
+    key = lambda r: (r['notion'], r['n'], r['T'], r['q'])   # noqa: E731
+    mine = {key(r) for r in rows_out}
+    kept = [r for r in prev if key(r) not in mine]
+    reach_all = dict(old.get('reach_fast', {}))
+    reach_all.update({str(k): v for k, v in reach.items()})
+    print(f'  sweep_fast: {len(rows_out)} rows from this run at '
+          f'n={sorted({r["n"] for r in rows_out})}, {len(kept)} kept at '
+          f'n={sorted({r["n"] for r in kept})}')
+    return {'sweep_fast': kept + rows_out, 'reach_fast': reach_all}
+
+
 def stage_sweep_fast(sizes=(10, 12, 14), depths=DEPTHS, q=2):
     """ The nine notions at `n = 14`: SF1 + SF2 + SF3 + SF4 together.
 
@@ -669,7 +700,7 @@ def stage_sweep_fast(sizes=(10, 12, 14), depths=DEPTHS, q=2):
                         tolerance=None, cost_seconds=None,
                         generated_by=GENERATED_BY,
                         code_version=CODE_VERSION))
-        write({'sweep_fast': rows_out, 'reach_fast': reach})
+        write(_merge_fast(rows_out, reach))
         print(f'\nn={n}  build {cost["cost_kernels"]:6.2f}s | gap '
               f'{cost["cost_gap"]:6.2f}s | {len(depths)} depths x '
               f'{len(reps)} rows x 2 sectors {cost["cost_depths"]:6.2f}s | '

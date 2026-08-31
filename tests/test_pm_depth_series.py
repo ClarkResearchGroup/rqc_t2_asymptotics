@@ -52,13 +52,23 @@ def _section(fname, name):
 HOUSE = ('family', 'sector', 'notion', 'n', 'q', 'T', 'value', 'route',
          'generated_by', 'code_version', 'status', 'tolerance', 'cost_seconds')
 
+# Counts, not ranges.  A count is what catches a stage that half-ran; an
+# inequality is what lets one quietly shrink.  The 2026-08-31 pass added
+# n = 4, 6, 10, 12 to three sweeps (they are where the dense 2^n route can
+# check the label claims) and split the additive-weak rows into a NOTION
+# section and a kept TVD one, so every count here moved -- deliberately.
 SECTIONS = (('anticoncentration', 'depth', 43*2),
-            ('ladder', 'additive_weak_depth', 15*2*2),
-            ('mixed_chain', 'relative_strong', 15*3*2 + 1),
-            # 16 sizes x 2 targets x 2 notions, + 2 multiplicity controls,
+            ('ladder', 'additive_weak_depth', 19*2*2),
+            ('ladder', 'additive_weak_depth_tvd', 19*2*2),
+            ('mixed_chain', 'relative_strong', 18*3*2 + 1),
+            # 20 sizes x 2 targets x 2 notions, + 2 multiplicity controls,
             # + 4 chi^2-bridge slack rows, + 1 floor probe, + 2 transposed
-            ('mixed_chain', 'additive_strong', 16*2*2 + 2 + 4 + 1 + 2),
-            ('mixed_chain', 'additive_strong_eps', 3*9*2))
+            ('mixed_chain', 'additive_strong', 20*2*2 + 2 + 4 + 1 + 2),
+            ('mixed_chain', 'additive_strong_eps', 3*9*2),
+            # 14 sizes x 20 targets x 2 notions, per q
+            ('addstrong_deep', 'deep_q2', 14*20*2),
+            ('addstrong_deep', 'deep_q3', 14*20*2),
+            ('addstrong_deep', 'deep_q5', 14*20*2))
 
 
 # ------------------------------------------------------------------ tier 1
@@ -80,8 +90,12 @@ def test_appended_not_rewritten(fname, name, count):
     stage must not disturb what other work already depends on. """
     blob = json.loads((REF/f'{fname}.json').read_text())
     prior = {'anticoncentration': ('curve', 'gate', 'ladder', 'regime'),
-             'ladder': ('same_sign_ladder',),
-             'mixed_chain': ('relative_strong',)}[fname]
+             # `additive_weak_depth_tvd` is the notion-unit correction's
+             # receipt: the values `additive_weak_depth` held before
+             # 2026-08-31, kept so nothing that cites one finds it gone.
+             'ladder': ('same_sign_ladder', 'additive_weak_depth_tvd'),
+             'mixed_chain': ('relative_strong',),
+             'addstrong_deep': ('gates',)}[fname]
     for k in prior:
         assert k in blob and blob[k], f'{fname}:{k} lost'
 
@@ -152,12 +166,15 @@ def test_anticoncentration_equals_relative_weak_except_at_n4():
 def test_accessors_carry_the_sizes_the_captions_claim():
     assert len(S.anticon_depth()['n']) == 43
     assert len(S.relweak_depth()['n']) == 39
-    assert len(S.addweak_depth()['n']) == 15
-    assert len(S.addstrong_depth()['n']) == 16
+    assert len(S.addweak_depth()['n']) == 19
+    assert len(S.addweak_depth(unit='tvd')['n']) == 19
+    assert len(S.addstrong_depth()['n']) == 20
     assert len(S.addstrong_depth(epss=EPS9,
                                  section='additive_strong_eps')['n']) == 3
+    for q in (2, 3, 5):
+        assert len(S.addstrong_zero_depth(q)['n']) == 14
     rs = S.relstrong_depth()
-    assert len(rs['n']) == 15
+    assert len(rs['n']) == 18
     assert rs['refusals'] == [], (
         'a crossing is now refused; the sec:rv-relstrong caption says "every '
         'crossing is below its round-off floor" and would no longer be true')
@@ -264,10 +281,18 @@ def test_the_additive_label_claim_holds_and_keeps_its_exception():
     """ The route propagates ONE label.  `PATTERN.md` section C 2.1: the
     additive argmax is a different claim from the relative one and does not
     inherit its range, so the claim is read out of `all_notions.json` and
-    raised on.  Both directions: it holds at n = 4, 6, 8, 14, and n = 2 is
-    still the exception (Pauli support 2, sectors tie). """
+    raised on.  Both directions: it holds at n = 4, 6, 8, 10, 12, 14, and
+    n = 2 is still the exception (Pauli support 2, sectors tie).
+
+    THE RANGE IS PINNED AS A TUPLE, NOT AS A LOWER BOUND, and when it widened
+    on 2026-08-31 this test failed -- correctly.  n = 10 and 12 were always
+    inside the dense route's reach; they were being ERASED from
+    `all_notions.json` because `stage_sweep_fast` replaced its section instead
+    of merging, so whichever of the two `sweep_fast` stages ran last won.
+    `all_notions._merge_fast` is the fix.  Widening this tuple to an
+    inequality would have made the same test unable to notice the reverse. """
     claim = MC.assert_additive_label_claim()
-    assert claim['sizes'] == (4, 6, 8, 14) and claim['count'] == 48
+    assert claim['sizes'] == (4, 6, 8, 10, 12, 14) and claim['count'] == 72
     blob = json.loads((REF/'all_notions.json').read_text())
     arg = {(r['n'], r['T']): r['value'] for r in blob['sweep']
            if r['notion'] == 'arg_additive_mixed' and r['q'] == 2}

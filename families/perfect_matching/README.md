@@ -47,7 +47,8 @@ rather than a copy.
 | `lumped.py` | the two lumped chains: the `O(n^2)` pair chain (`n <= 80`) and the `O(n)` shell chain (`n <= 200`). Family-specific by construction. |
 | `mixed_chain.py` | the **mixed** sector's two lumped chains: the `O(n)` Pauli-support-size chain and the `O(n)` marked-site `(k, s)` chain, which is the coordinate a PER-LABEL diagonal is visible in. Gated against the full `2^n` route at `n = 4,6,8`. This is where `relative_strong` **and** `additive_strong` / `measurable_strong` are computed; `stage_relative_strong` writes the first on 15 sizes in **both** coordinates, `stage_additive_strong` the second on 16 sizes to `n = 4096`, and `stage_additive_strong_eps` the same at nine `eps` targets. |
 | `anticon.py` | notion #1 end to end: Phase 1 to `n = 1024`, the ablation ladder, the fitted formula, the regime measurement that settles `PATTERN.md` §B's two currencies, and `stage_depth`'s 43-size depth-to-reach |
-| `ladder.py` | the ablation ladder, same-sign: one rung per approximation; `stage_depth` reads its bottom rung at the two targets §2 quotes |
+| `ladder.py` | the ablation ladder, same-sign: one rung per approximation. **The rungs are TVD; the NOTION is `2 x TVD` (`prop:add`) and `ladder_notion()` is the one place that factor is applied.** `stage_depth` reads the bottom rung at the two targets §2 quotes, in the notion's unit. |
+| `addstrong_deep.py` | `additive_strong` deep in `eps` (to `1e-20`), `n = 4..4096`, **`q = 2, 3, 5`**, in the DEVIATION gauge with per-step mass projection, against the zero-free-parameter row `eq:zero`. Gated on the overlap against `mixed_chain`'s absolute-gauge route. |
 | `phase0.py` / `phase1.py` / `phase13.py` / `all_notions.py` | the staged harnesses; every number in `reference/*.json` names the stage that made it |
 
 **Reach, measured, all inside the 120 s cap — and stated PER STAGE, because
@@ -93,10 +94,36 @@ checkout. Two of them were drawn from a scratch directory until 2026-08-31;
 | `lambda_*` | `anticon.py curve` + `lamstar.py residual` | `anticoncentration.json:curve`, `lamstar.json:residual` | `rate` |
 | anticoncentration, 43 sizes `n=4..1024` | `anticon.py depth` | `anticoncentration.json:depth` | `anticon_depth` |
 | relative weak, 39 sizes `n=4..80` | `phase13.py sweep` | `phase13.json:sweep` | `relweak_depth` |
-| additive = measurable weak, 15 sizes `n=8..1024` | `ladder.py depth` | `ladder.json:additive_weak_depth` | `addweak_depth` |
-| additive = measurable strong, 16 sizes `n=8..4096` | `mixed_chain.py additive_strong` | `mixed_chain.json:additive_strong` | `addstrong_depth` |
+| additive = measurable weak, 19 sizes `n=4..1024` | `ladder.py depth` | `ladder.json:additive_weak_depth` | `addweak_depth` |
+| additive = measurable strong, 20 sizes `n=4..4096` | `mixed_chain.py additive_strong` | `mixed_chain.json:additive_strong` | `addstrong_depth` |
 | the same at nine `eps`, 3 sizes | `mixed_chain.py additive_strong_eps` | `mixed_chain.json:additive_strong_eps` | `addstrong_depth(epss=..., section='additive_strong_eps')` |
-| relative strong, 15 sizes `n=8..1024` | `mixed_chain.py relative_strong` | `mixed_chain.json:relative_strong` | `relstrong_depth` |
+| **the zero-parameter row, 14 sizes x 20 targets x `q = 2, 3, 5`** | `addstrong_deep.py sweep{2,3,5}` | `addstrong_deep.json:deep_q{2,3,5}` | `addstrong_zero_depth(q)` |
+| relative strong, 18 sizes `n=4..1024` | `mixed_chain.py relative_strong` | `mixed_chain.json:relative_strong` | `relstrong_depth` |
+
+**The unit, and it was recorded wrong until 2026-08-31.** `prop:add` derives
+`(1/2)||Phi_E - Phi_Haar||_diamond = max_b TVD`, so the **additive error is
+`2 max_b TVD`, the diamond-norm distance** — which is what
+`shared/notions.py::additive_error` computes and what `all_notions.json` has
+always held. `ladder.py`'s `E0` rung is a TVD, and `stage_depth` recorded its
+crossing under `notion='additive_weak'`: short by `ln2` over the curve's local
+rate, **`+1.247` layers at `n = 8` and `+0.759` at `n = 1024`** (`q = 2`,
+`eps = 1e-2`; the asymptotic `ln2/ln(1/lambda_*) = 0.7565` is the wrong number
+to use at small `n`, by half a layer). No check in the family could fire,
+because `residuals.py` compared TVD against TVD and was right.
+
+Every record now carries **two** unit fields — `unit` for the unit of `value`
+(layers, on a depth row) and `eps_unit` for the unit the *target* is in. One
+field cannot express the distinction, and the target's unit is the half that
+was wrong. The old TVD values are kept, labelled, under
+`ladder.json:additive_weak_depth_tvd` and `residuals.json:additive_tvd`, so
+nothing that cites one finds it gone. `tests/test_pm_additive_unit.py` ties the
+rung to the shared definition, in both directions.
+
+**The same-sign weak AMPLITUDE has its own verified range and `n = 8` is below
+it.** `2 sqrt(gamma n/2pi)` is verified over `n = 32..512` at `q = 2` (ratio
+`0.954 -> 0.9965`); at `n = 8` the ratio is **`0.479`**, because the interior
+Koenigs value is `4.3x` under-built there. `ladder.AMPLITUDE_EXCEPTIONS` holds
+it and `pm_series.addweak_depth()` returns it.
 
 Three things a reader of those numbers needs and will not infer:
 
@@ -115,9 +142,14 @@ Three things a reader of those numbers needs and will not infer:
 - **`additive_strong` past `n = 14` is a LOWER BOUND, not the notion.** The
   route propagates one label, the weight-one mixed Pauli. It *equals*
   `additive_strong` only inside that label claim's verified range —
-  `q = 2`, `n in {4, 6, 8, 14}`, `T = 1..12`, checked against
+  `q = 2`, `n in {4, 6, 8, 10, 12, 14}`, `T = 1..12`, checked against
   `all_notions.json`'s argmax, tie count and winning sector, with `n = 2` a
-  recorded exception. That claim is the **additive** argmax and is **not**
+  recorded exception. **`n = 10, 12` joined that range on 2026-08-31 without
+  any new physics**: they were always inside the dense route's reach, and
+  `all_notions.stage_sweep_fast` was replacing its whole section instead of
+  merging, so running the sibling `sweep_fast_n14` stage erased them.
+  **At `q = 3` and `q = 5` the range is EMPTY** — the `2^n` route never ran
+  there — so every `q != 2` value in `addstrong_deep.json` is a lower bound. That claim is the **additive** argmax and is **not**
   `extremal_row.py`'s, which is the relative-strong one; `PATTERN.md` §C 2.1
   says the two do not transfer.
 - **The additive route's floor is measured, not modelled**, and an

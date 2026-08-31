@@ -2634,3 +2634,113 @@ than the proxy. Scripts in the session scratchpad; the numbers are in sec:gauge.
 **Not checked, and flagged as such in the document.** Fable's mechanism for the
 same-sign mode (E_pi|u_1| sqrt(2pi) -> 2, corr(u_1, (w-mu)/sigma) -> -1). The
 amplitude ratio is measured directly, so nothing in sec:samesign rests on it.
+
+---
+
+## T23 — the Gram step, the S_n reduction, and the general-h (j,i) chain
+
+Three proofs written. Where they landed:
+
+- `theory/convergence_reductions.tex` §`sec:gramcollapse` (new, after
+  `sec:a1ppkernel`): `lem:gramcollapse`, `cor:gramgaterule`,
+  `rem:rowvsglobal`, `rem:witnessreconciled`, `rem:witnesssamesign`.
+- `theory/convergence_reductions.tex` §`sec:lumped`: `lem:equivariance`,
+  inserted immediately after the unproved `(b)` it proves. `(S1)` and `(d)`
+  now cite it.
+- `sec:relstrong` (c) and `sec:relweak` (c) now cite `cor:gramgaterule`;
+  the A1'' assumption section gains a "what it buys, exactly" bullet.
+
+### The symmetrisation check the Manager asked me to check rather than reproduce
+
+**It holds, and it holds identically rather than up to a constant.** With
+`S_T = D^{1/2} K_Delta D^{-1/2}` the matrix of `Delta_T` in the orthonormal
+commutant basis, and `u_T = K_Delta / pi`, the relation is
+
+    u_T|_C  =  Z_C * D^{-1/2} S_T|_C D^{-1/2},
+
+a symmetric congruence by an invertible diagonal. So `u_T` — the array
+`shared/notions.py::pair_functional` actually forms, `|K/H - 1|` before the
+`abs` — is ITSELF the Gram matrix, not a reweighting of one. In the
+Cauchy--Schwarz step the prefactor `sqrt(t_b t_a)/Z_C` appears on both sides and
+cancels. Had it not, the equality would have degraded to a bound carrying
+`max sqrt(t_b t_a)/min(...) = 3^n` at q=2, i.e. to nothing.
+
+Checked without going through the gauge at all (`scratchpad/ucheck.py`): `u_T`
+built as `(K-H)/H` from the shipped kernels is symmetric to 5.5e-12, has
+`lam_min >= -3.5e-10`, `min_b u(b,b) >= -2.7e-15`, and
+`|u(b,a)| - sqrt(u_bb u_aa) <= +1.5e-11`. PM, both sectors, q=2,3, n=6,8,
+T=1..12. The drift with n is the `e^{Theta(n)}` gauge conditioning.
+
+### What I got wrong in the inherited numbers, and it is one row of a table
+
+The auditor's witness table (`_agents/correctness-auditor/notes.md` ~l.1630)
+records **witness same-sign `lam_min = +8.605e-2` (PSD)**. Re-measured: the
+same-sign sector has TWO parity blocks and +8.605e-2 is the TOP eigenvalue of
+one of them. Blocks: parity 0 (labels 00,11) `{0, +8.605e-2}` PSD; parity 1
+(labels 01,10) `{-7.855e-2, 0}` NOT PSD. So the witness same-sign sector is not
+PSD either, and its ratio is 1.00 anyway — an instance of
+`rem:collapse_nonnec`, not of a two-directional detector. The table's
+conclusion that `eigvalsh` "separates every case anyone has met, in both
+directions" is withdrawn in `rem:witnesssamesign`.
+
+Worse, the surviving case is **vacuous**: that non-PSD block is 2x2 with equal
+weights, so `u = [[2a-1, 1-2a],[1-2a, 2a-1]]` has constant modulus and
+pairmax = diagmax identically, for every ensemble. Nothing could have made it
+fail. The witness has therefore never tested the same-sign collapse against a
+negative eigenvalue at all.
+
+Positive control that DOES work (`scratchpad/wit3.py`): project the single
+negative eigenvalue out of the witness's mixed `Delta` and re-propagate —
+4.84/1.00/5.10/1.00/4.63/1.00 becomes 1.00 at every T=1..6. The mechanism is
+confirmed by deletion, not by inference.
+
+### The general-h (j,i) chain: it generalises, and the transition law is explicit
+
+PM-specific, so it does NOT go in `theory/`. It belongs in
+`families/perfect_matching/theory.tex`, which I must not edit today (Iggy and
+William are live there). Sent to Iggy; recorded here so it is not lost.
+
+Correctness is `lem:equivariance`(3): `Stab_{S_n}(b) = S_h x S_{n-h}` orbits are
+strongly lumpable because the layer measure is `S_n`-invariant, and `(h,0)` is
+the singleton `{b}`, so `M^T[(h,0),(h,0)] = K^T(b,b)` with no multiplicity.
+
+The explicit kernel. Blocks `A = supp(a) & S` (size j), `B = supp(a) \ S` (i),
+`C = S \ supp(a)` (h-j), `D = rest` (n-h-i), `S = supp(b)`. For a uniform
+perfect matching the four-block pairing profile `m` (six cross counts `m_uv`,
+`u<v`, plus within-block counts `k_u = r_u/2`) has
+
+    N(m) = prod_u size_u! / ( prod_{u<v} m_uv! * prod_u 2^{k_u} k_u! ),
+    P(m) = N(m)/(n-1)!!
+
+**The transition depends on the profile only through three numbers**, not six:
+
+    t2 = k_A + m_AC     touched edges with BOTH ends in S
+    t1 = m_AB + m_AD + m_BC    touched edges with ONE end in S
+    t0 = k_B + m_BD     touched edges with NEITHER end in S
+
+(an edge is touched iff at least one end is in `A u B`; edges inside `C u D` are
+fixed by the mixed edge kernel). Per touched edge, with `w0 = (q^2-1)/(q^2+1)`,
+`w1 = 1/(q^2+1)`, `w0 + 2 w1 = 1`, the `(dj, di)` law is
+
+    t2-type: (2,0) w.p. w0 ; (1,0) w.p. 2 w1
+    t1-type: (1,1) w.p. w0 ; (1,0) w.p. w1 ; (0,1) w.p. w1
+    t0-type: (0,2) w.p. w0 ; (0,1) w.p. 2 w1
+
+and `(j',i')` is the independent sum. States `(h+1)(n-h+1) = O(n^2)`.
+`h=1` reproduces `mixed_chain.py`'s `(k,s)` under `(j,i) = (s, k-s)`: `t2 = 0`
+always (S has one site), `t1 = 1` when `j=1`, and `t0` is `cross_pair_law`.
+
+Gated (`scratchpad/ji.py`, ~60 s): against the full `2^n` mixed kernel at
+n=6,8, q=2,3, EVERY h=1..n-1, and n=10, q=2,3, h=1,2,3,n/2 —
+strong-lumpability residual <= 3.1e-16, closed-form vs empirical lumped kernel
+<= 3.1e-16, `max_T |M^T[(h,0),(h,0)] - K^T(b,b)| <= 3.1e-16` over T=1..12, row
+sums to 6.7e-16, and detailed balance against
+`Pi[(j,i)] ~ C(h,j) C(n-h,i) (q^2-1)^{j+i}` to 2.8e-17 — so the chain is
+reversible and the ratio gauge propagates in the function direction, same as
+`mixed_chain.py`.
+
+**What I could not prove.** Nothing new is claimed about WHICH label is
+extremal. `lem:equivariance` reduces that max from `2^n` to `n+1` exactly and
+says nothing about where it lands; the `h=1` claim remains a measurement with a
+range, and the auditor's Rayleigh ceiling for it is loose by a factor of order
+`n` (recorded above, do not re-derive).

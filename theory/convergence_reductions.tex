@@ -18,6 +18,7 @@
 \newtheorem{lemma}[proposition]{Lemma}
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
+\newtheorem{corollary}[proposition]{Corollary}
 
 \title{Convergence Notions: Computational Reductions\\ and the Assumptions
 Licensing Them}
@@ -573,6 +574,238 @@ Weingarten in the script.
         classes are closed (A7) --- one more place where naming the measure is
         the whole content.
 \end{itemize}
+
+
+\subsubsection*{The pair max \emph{equals} the diagonal max: the Gram step}
+\label{sec:gramcollapse}
+
+%% T23. DERIVED HERE, with the measurement ranges re-run by us rather than
+%% inherited (scratchpad gram.py / ucheck.py / wit3.py, ~40 s total). This is
+%% the lemma that sec:relstrong (c) and sec:relweak (c) should cite for a
+%% gate-rule family; before it, the conclusion was asserted in one file,
+%% measured in another and forbidden in a third.
+
+Proposition~\ref{prop:a1ppkernel} put A1$''$ on the label kernel. What it does
+\emph{not} yet say is what A1$''$ buys for the notion that is actually
+evaluated. \texttt{approximations.tex} Prop.~\texttt{prop:collapse} gives the
+inequality half through the reversible eigen-expansion; the statement below is
+the same fact reached without diagonalising anything, and it adds the three
+things that expansion leaves open --- that the relation is an \textbf{equality},
+that the $\pi$-weights \textbf{cancel identically} so it is an equality in the
+normalisation the notion is defined in, and that it is a statement about the
+\textbf{global} pair max and not the per-row one.
+
+\begin{lemma}[Gram collapse]\label{lem:gramcollapse}
+\textbf{[DERIVED]} Fix a sector, a depth $T$, and one of the sector's closed
+classes $C$ (\textbf{A7}). Write $t_{\vec a}=\operatorname{Tr}\Pi_{\vec a}$,
+$Z_C=\sum_{\vec c\in C}t_{\vec c}$, $\pi_C(\vec a)=t_{\vec a}/Z_C$, and
+\[
+u_T(\vec b,\vec a)\;=\;\frac{\cK^{T}(\vec b,\vec a)}{\pi_C(\vec a)}-1 ,
+\qquad \vec b,\vec a\in C .
+\]
+Assume \textbf{A3} and \textbf{A5} (so $\Phi$ lives on the local commutant and
+$\cK$ carries it), \textbf{A7}, and \textbf{A1$''$ at depth $T$}. Then
+\begin{enumerate}
+  \item $u_T|_{C\times C}$ is symmetric and positive semidefinite --- a
+        \textbf{Gram matrix}, $u_T(\vec b,\vec a)=\langle w_{\vec b},w_{\vec
+        a}\rangle$ --- and in particular $u_T(\vec b,\vec b)\ge0$;
+  \item $|u_T(\vec b,\vec a)|\le\sqrt{u_T(\vec b,\vec b)\,u_T(\vec a,\vec a)}$
+        for every pair in $C$;
+  \item \textbf{with equality of the maxima:}
+        \[
+        \max_{\vec b,\vec a\in C}\big|u_T(\vec b,\vec a)\big|
+        \;=\;\max_{\vec b\in C}u_T(\vec b,\vec b)
+        \qquad\text{at every $n$, every $q$ and every $T$.}
+        \]
+\end{enumerate}
+No further hypothesis is needed: \textbf{A6} is implied by A1$''$
+(Prop.~\ref{prop:a1ppkernel}) and is not an extra assumption here.
+\end{lemma}
+
+\begin{proof}
+Let $D=\operatorname{diag}(t_{\vec a})$ and let $M$ be the matrix of
+$\Delta_T=\Phi_\cE^{T}-\Phi_{\rm Haar}$ in the orthonormal commutant basis
+$e_{\vec a}=\operatorname{vec}(\Pi_{\vec a})/\sqrt{t_{\vec a}}$. A1$''$ at depth
+$T$ is $\Delta_T\succeq0$, and $M$ is the matrix of a PSD operator in an
+orthonormal basis of an invariant subspace (A3, A5), so $M\succeq0$; hence so is
+$M^{\mathsf T}=D^{1/2}\cK_{\Delta,T}D^{-1/2}=:S_T$ by
+\eqref{eq:vecgauge}. \textbf{A principal submatrix of a PSD matrix is PSD}, so
+$S_T|_{C\times C}\succeq0$ --- and note this step uses no invariance of $C$ at
+all, only that $C$ is a set of basis indices.
+
+On $C$ the Haar reference row is $\cK_{\rm Haar}(\vec b,\vec a)=\pi_C(\vec
+a)=t_{\vec a}/Z_C$ (that is A7, and it is the only place A7 enters), so
+$\cK_{\Delta,T}(\vec b,\vec a)=\pi_C(\vec a)\,u_T(\vec b,\vec a)$ and
+\begin{equation}\label{eq:gramgauge}
+S_T(\vec b,\vec a)
+=\sqrt{t_{\vec b}}\;\frac{t_{\vec a}}{Z_C}u_T(\vec b,\vec a)\;
+ \frac{1}{\sqrt{t_{\vec a}}}
+=\frac{\sqrt{t_{\vec b}t_{\vec a}}}{Z_C}\,u_T(\vec b,\vec a),
+\qquad\text{i.e.}\qquad
+u_T\big|_{C}=Z_C\,D^{-1/2}S_T\big|_{C}D^{-1/2}.
+\end{equation}
+The right-hand side is a \emph{symmetric congruence by an invertible diagonal},
+which preserves symmetry and positive semidefiniteness. So $u_T|_C\succeq0$;
+factoring $S_T|_C=X^{\mathsf T}X$ with columns $x_{\vec b}$ gives
+$u_T(\vec b,\vec a)=\langle w_{\vec b},w_{\vec a}\rangle$ with
+$w_{\vec b}=\sqrt{Z_C/t_{\vec b}}\;x_{\vec b}$. That is (1), and (2) is
+Cauchy--Schwarz on those vectors.
+
+For (3), ``$\le$'' is (2) followed by $u_T(\vec a,\vec a)\le\max_{\vec c}u_T(\vec
+c,\vec c)$. ``$\ge$'' is \textbf{set inclusion}: the pairs $(\vec b,\vec b)$ lie
+in the index set of the left-hand max, and $u_T(\vec b,\vec b)=|u_T(\vec b,\vec
+b)|$ by the non-negativity in (1). \end{proof}
+
+\paragraph{The $\pi$-weights cancel identically, and that is why (3) is an
+equality and not a bound.} This is the step to check rather than to assume,
+because it is where an exactness claim would quietly become something weaker.
+Substituting \eqref{eq:gramgauge} into the Cauchy--Schwarz inequality for $S_T$,
+\[
+\frac{\sqrt{t_{\vec b}t_{\vec a}}}{Z_C}\big|u_T(\vec b,\vec a)\big|
+\;\le\;
+\sqrt{\frac{t_{\vec b}u_T(\vec b,\vec b)}{Z_C}\cdot
+      \frac{t_{\vec a}u_T(\vec a,\vec a)}{Z_C}}
+\;=\;\frac{\sqrt{t_{\vec b}t_{\vec a}}}{Z_C}\sqrt{u_T(\vec b,\vec b)u_T(\vec
+a,\vec a)},
+\]
+and the prefactor is \emph{the same on both sides}. \textbf{So the inequality is
+on $u_T$ itself, in exactly the normalisation \texttt{shared/notions.py} defines
+the notion in} --- $\max$ over pairs of $|\cK^{T}/\cK_{\rm Haar}-1|$,
+\texttt{relative\_error} via \texttt{pair\_functional} --- and not on a
+$\pi$-reweighted surrogate of it. Had a weight survived, (3) would have degraded
+to a bound with a $\max_{\vec b,\vec a}\sqrt{t_{\vec b}t_{\vec a}}/\min(\cdot)$
+in it, which at $q=2$ is $(q^2-1)^{n}=3^n$ and would have made the reduction
+useless. \textbf{[VERIFIED]} directly, without going through the gauge at all:
+$u_T$ built as \texttt{(K - H)/H} from the shipped kernels is symmetric to
+$5.5\times10^{-12}$, has $\lambda_{\min}\ge-3.5\times10^{-10}$, has
+$\min_{\vec b}u_T(\vec b,\vec b)\ge-2.7\times10^{-15}$, and satisfies (2) with
+slack $\ge-1.5\times10^{-11}$ --- \texttt{perfect\_matching}, both sectors,
+$q=2,3$, $n=6,8$, $T=1\dots12$ (T23; the drift is the $e^{\Theta(n)}$ gauge
+conditioning of \texttt{numerics.tex} \S2, and is the reason this is a check at
+small $n$ and a proof at large $n$).
+
+\begin{corollary}[for a gate-rule i.i.d.\ family the collapse is unconditional
+in $n$, $q$ and $T$]\label{cor:gramgaterule}
+\textbf{[DERIVED]} Let the layer be a mixture over gate sets of tensor products
+of independent Haar gates on disjoint supports, and let the layers be i.i.d.\
+(\textbf{A2}). Then $\Delta\succeq0$ (Prop.~\ref{prop:haarlayerpsd}), so
+$\Delta_T=\Delta^{T}\succeq0$ at \emph{every} depth including odd
+(Prop.~\ref{prop:iidparity}), so Lemma~\ref{lem:gramcollapse}(3) holds at every
+depth. Taking the max over the sector's classes --- pairs straddling two classes
+are outside the reference's support and contribute $0$ --- the sector's
+\textbf{global} pair max equals its \textbf{global} diagonal max.
+\end{corollary}
+
+\textbf{This is not a perfect-matching theorem, and filing it as one would be
+the seeded error.} The hypothesis is ``mixture of Haar tensor products on
+disjoint supports, i.i.d.\ across depth'', which is
+\texttt{perfect\_matching} \emph{and} all four \texttt{graphs/*} cells --- five
+of our seven folders --- at every depth. \texttt{brickwork/*} fails A2, so the
+corollary does not apply; there the collapse is available at odd depth through
+Lemma~\ref{lem:palindrome}(2) instead, by a different argument with the opposite
+parity (\S\ref{sec:parity}). \textbf{Same collapse, different licence} --- and
+citing this corollary in \texttt{families/brickwork/*} would be citing a theorem
+whose A2 hypothesis is violated.
+
+\textbf{[VERIFIED], and the range travels with the claim.}
+\texttt{perfect\_matching}, both sectors, $q=2,3,5$, $n=4,6,8$ (dense route) and
+$n=10$ (recursive route), $T=1\dots20$: the $\pi$-symmetrised one-layer
+deviation has $\lambda_{\min}\ge-1.9\times10^{-15}$ (PSD) and asymmetry
+$\le4.4\times10^{-16}$, and \textbf{global pair max $/$ global diagonal max is
+$1$ with residual exactly $0.0$} --- not to twelve digits, to the last bit, at
+every one of those $(q,n,\text{sector},T)$ points. (T23, re-measured by us; the
+one-layer $\lambda_{\min}$ is read per parity block in the same-sign sector,
+because the sector has two.)
+
+\begin{remark}[the \textbf{per-row} max is a different claim and it is
+\textbf{false}]\label{rem:rowvsglobal}
+\textbf{This is a non-claim, recorded as one.} Lemma~\ref{lem:gramcollapse}(3)
+is a statement about $\max_{\vec b,\vec a}$. It says \emph{nothing} about
+$\max_{\vec a}$ at fixed $\vec b$, and that per-row statement is false here:
+\texttt{perfect\_matching}, $n=10$, mixed sector, \textbf{$1013$ of $1024$ rows
+attain their own maximum strictly off the diagonal} at every $T=2\dots20$ (and
+$11$ of $1024$ at $T=1$), identically at $q=2,3,5$. Same-sign, $q=2$: $1002$ of
+$1024$ at every $T=5\dots20$. The global max sits on a diagonal at all of those
+depths regardless. \textbf{[VERIFIED]} T23. (The same-sign count \emph{is}
+$q$-dependent and non-monotone --- at $q=5$ it runs $0,0,0,0,420,762,\dots$ and
+returns to $0$ by $T=18$, where the deviation is at the numerical floor and
+every label ties; quote the mixed row, which is stable, or quote a depth.)
+
+A Gram matrix guarantees the global statement and gives no control at all on a
+fixed row --- $|\langle w_{\vec b},w_{\vec a}\rangle|$ can exceed
+$\|w_{\vec b}\|^2$ freely whenever $\|w_{\vec a}\|>\|w_{\vec b}\|$, which is the
+generic case for a row that is not the extremal one.
+
+\texttt{shared/notions.py::relative\_error} is a \emph{global} max
+(\texttt{max()} over the whole $2^n\times2^n$ array), so it is the true one.
+\textbf{Two entries in this repo read as being about ``the diagonal collapse''
+and are about different claims}: the row-wise reading is what the auditor's
+$n=4$ same-sign ``the collapse fails in row $0$'' observation is, and it is not
+a counterexample to anything stated here. Per \texttt{theory/README.md}: when a
+claim is about a max, write down which index set the max runs over before
+deciding whether a counterexample is one.
+\end{remark}
+
+\begin{remark}[reconciling this with \texttt{shared/notions.py}'s
+docstring, which is right]\label{rem:witnessreconciled}
+\texttt{shared/notions.py} states that there is \emph{no} diagonal collapse in
+the mixed sector and that \texttt{relative\_strong} cannot be read off diagonal
+entries, citing \texttt{tests/witness.py}. \textbf{Both that docstring and
+Corollary~\ref{cor:gramgaterule} are correct, and they do not overlap}: the
+docstring is a statement about the \emph{general} case, which is where
+\texttt{shared/} lives, and the corollary needs a \emph{gate-rule} hypothesis
+that the witness is built to violate. The module must keep taking the max over
+pairs. A family that has discharged A2 and Prop.~\ref{prop:haarlayerpsd} may
+read the diagonal in \emph{its own} route; \texttt{shared/} may not.
+
+\textbf{The witness is the negative control, and it fails in exactly the
+predicted pattern.} Its mixed sector's $\pi$-symmetrised one-layer deviation has
+spectrum $\{-7.856\times10^{-2},\,0,\,+8.605\times10^{-2}\}$ --- \emph{not} PSD
+--- and its global pair max over diagonal max runs
+\[
+4.84\;/\;1.00\;/\;5.10\;/\;1.00\;/\;4.63\;/\;1.00
+\qquad (T=1\dots6).
+\]
+The excess is odd powers of the negative eigenvalue: $\Delta_T=\Delta^{T}$
+(Prop.~\ref{prop:iidparity}), so at even $T$ every eigenvalue is a square, A1$''$
+holds, and Lemma~\ref{lem:gramcollapse} applies and gives exactly $1.00$.
+\textbf{[VERIFIED]} by deletion rather than by inference: projecting the single
+negative eigenvalue out of $\Delta$ and re-propagating gives
+$1.00/1.00/1.00/1.00/1.00/1.00$ over the same $T=1\dots6$ (T23). \textbf{So the
+$5\times$ that \texttt{shared/notions.py} cites has a mechanism and a
+one-line detector} --- \texttt{eigvalsh} of the $\pi$-symmetrised deviation ---
+rather than being an unexplained observation.
+\end{remark}
+
+\begin{remark}[a correction to the auditor's witness table, and a vacuous
+check inside it]\label{rem:witnesssamesign}
+\textbf{[VERIFIED here; corrects \texttt{\_agents/correctness-auditor/notes.md}
+$\sim$l.1630.]} That table records the witness's \emph{same-sign} sector as
+$\lambda_{\min}=+8.605\times10^{-2}$, i.e.\ PSD, and concludes that a one-line
+\texttt{eigvalsh} ``separates every case anyone has met, in both directions''.
+Re-measured: the same-sign sector has \textbf{two} parity blocks, and
+$+8.605\times10^{-2}$ is the \emph{top} eigenvalue of one of them. Block
+spectra: parity~$0$ (labels $00,11$) $\{0,+8.605\times10^{-2}\}$, PSD; parity~$1$
+(labels $01,10$) $\{-7.855\times10^{-2},0\}$, \textbf{not} PSD. So the witness's
+same-sign sector is \emph{not} PSD either, its pair/diagonal ratio is
+$1.00$ at $T=1\dots6$ anyway, and it is therefore an instance of
+Remark~\ref{rem:collapse_nonnec} (sufficient, not necessary) --- not of a
+detector that works in both directions. The ``both directions'' claim is
+withdrawn; A1$''$ remains sufficient and remains not known to be necessary.
+
+\textbf{And the case that appears to survive is vacuous}, which is why the error
+was invisible. The witness's non-PSD block is $2\times2$ with equal weights
+$t_{01}=t_{10}=3$, so $\pi=(\tfrac12,\tfrac12)$ and the block kernel is
+$\big(\begin{smallmatrix}a&1-a\\1-a&a\end{smallmatrix}\big)$; then
+$u=\big(\begin{smallmatrix}2a-1&1-2a\\1-2a&2a-1\end{smallmatrix}\big)$ has
+\emph{constant modulus}, so pair max $=$ diagonal max identically, for every
+ensemble and every $a$. Per \texttt{theory/README.md}'s standing question --- what
+would have to change for this to fail? --- nothing can: it is a
+\texttt{[GUARD]} on the $2\times2$ shape, never evidence about the collapse.
+\textbf{The witness's only non-vacuous same-sign block is the PSD one}, so the
+witness has never tested the collapse against a negative eigenvalue in the
+same-sign sector at all.
+\end{remark}
 
 \subsection{A1 at even brickwork depth: settled, and what it costs}
 \label{sec:brickeven}
@@ -1176,6 +1409,16 @@ mixed sector's absorbing row has Haar reference $\delta_{\vec b}$, not a
 stationary measure, so it is excluded from that argument and contributes $0$ to
 the pair max; handle it separately rather than feeding it to the expansion.
 
+\textbf{And the collapse is an \emph{equality}, not an upper bound.}
+Lemma~\ref{lem:gramcollapse} is the same fact reached without diagonalising
+anything, and it closes the second direction by set inclusion: the diagonal
+pairs are pairs, and the Gram diagonal is non-negative, so
+$\max_{\rm pairs}=\max_{\rm diag}$ exactly. \textbf{Reading the collapse as
+``$\le$, hence a conservative depth'' is therefore wrong in both halves} --- it
+is not a bound, and it is not conservative. Cor.~\ref{cor:gramgaterule}
+discharges its hypothesis outright for every gate-rule i.i.d.\ family, at every
+depth including odd.
+
 \begin{remark}[the collapse at even depth is free for an i.i.d.\ family]
 \label{rem:collapse_even}
 Combining that proof with Prop.~\ref{prop:iidparity}: under \textbf{A2} with a
@@ -1275,13 +1518,36 @@ $T$ on that ensemble is not luck --- it tracks hypothesis~(ii), i.e.\ A1$''$,
 which that ensemble satisfies only at even $T$.
 
 \textbf{This is the case the whole citation rule exists for.} ``The relative
-error is the max over the diagonal'' is true for the perfect-matching family
-(where it is a theorem, because each sector's vectorization is independently a
-convex combination of projectors) and true in the same-sign sector generally.
-Stated without its hypothesis it is a family theorem wearing the costume of a
-general reduction, and the failure it produces is silent and in the
-under-reporting direction. The family-side statement of the PCG case lives in
+error is the max over the diagonal'' is true for the perfect-matching family and
+is true in the same-sign sector wherever A1$''$ holds. Stated without its
+hypothesis it is a family theorem wearing the costume of a general reduction,
+and the failure it produces is silent and in the under-reporting direction. The
+family-side statement of the PCG case lives in
 \texttt{families/perfect\_matching/theory.tex} and stays there.
+
+\textbf{That sentence now has a proof to cite, and its scope is wider than
+``perfect matching''.} It is Corollary~\ref{cor:gramgaterule} via
+Lemma~\ref{lem:gramcollapse}, licensed by \textbf{A2} together with
+Prop.~\ref{prop:haarlayerpsd} (whence \textbf{A1$''$}), plus \textbf{A7} for the
+reference row and \textbf{A3}/\textbf{A5} for the kernel form. It is an
+\emph{equality} at every $n$, $q$ and $T$ --- not a conservative upper bound
+producing a conservative depth --- and it covers every gate-rule i.i.d.\ family,
+i.e.\ \texttt{perfect\_matching} and all of \texttt{graphs/*}. It does
+\textbf{not} cover \texttt{brickwork/*} (A2 fails) and it does \textbf{not}
+cover an ensemble handed to us as a moment operator, which is the general case
+\texttt{shared/} must serve. Two precisions ride with the citation and are stated
+at the lemma: it is the \textbf{global} pair max, not the per-row one
+(Rem.~\ref{rem:rowvsglobal}, where the per-row claim is false at $n=10$ in
+$1013$ of $1024$ rows), and it does not contradict
+\texttt{shared/notions.py}'s ``no diagonal collapse in the mixed sector''
+(Rem.~\ref{rem:witnessreconciled}, where the two are reconciled and the
+witness's $5\times$ is given its mechanism).
+
+\textbf{So (b) above stands unchanged.} The reduction this document licenses for
+the strong relative error is still the full pair max, because \texttt{shared/}
+serves families that do not have A2. What changes is that a \emph{family} route
+which has discharged A2 may compute the diagonal instead and report an equality,
+citing Cor.~\ref{cor:gramgaterule} rather than measuring the ratio.
 
 \emph{(d)} \textbf{A1}, \textbf{A4} via R2; \textbf{A3}, \textbf{A5}.
 \textbf{Explicitly does not rest on A1$''$} --- that is the point of not
@@ -1728,6 +1994,114 @@ outer maximisation collapses onto $G$-orbits of $\vec b$, and the row from
 $\vec b$ lumps onto the orbits $C$ of $\operatorname{Stab}_G(\vec b)$ acting on
 $\vec a$, with multiplicities $m(C)=|C|$.
 
+
+%% T23. DERIVED HERE. (b) above was stated without proof and is load-bearing
+%% twice: families/perfect_matching/extremal_row.py rests on the OUTER half
+%% and mixed_chain.py on the INNER half. The two halves are one lemma and it
+%% is four lines, which is exactly why nobody had written it.
+
+\begin{lemma}[site equivariance, and the two reductions it
+licenses]\label{lem:equivariance}
+\textbf{[DERIVED]} Let $G\le S_n$ act on sites and suppose the \emph{layer
+measure is $G$-invariant}: the gate-set distribution is carried to itself by the
+induced action $M\mapsto\sigma M$, and every gate uses the same
+(Haar, dimension $q^2$) letter. Assume \textbf{A3} and \textbf{A5}, so the layer
+acts on labels through $\cK$, and \textbf{A7}, so each closed class $C$ carries
+the reference $\pi_C\propto\operatorname{Tr}\Pi$. Then for every $\sigma\in G$,
+every depth $T$ and either sector:
+\begin{enumerate}
+  \item \textbf{(equivariance)} $\cK^{T}(\sigma\vec b,\sigma\vec a)=\cK^{T}(\vec
+        b,\vec a)$ and $\pi_{C(\sigma\vec b)}(\sigma\vec a)=\pi_{C(\vec b)}(\vec
+        a)$, hence $u_T(\sigma\vec b,\sigma\vec a)=u_T(\vec b,\vec a)$ for the
+        ratio $u_T$ of Lemma~\ref{lem:gramcollapse};
+  \item \textbf{(outer reduction)} $\vec b\mapsto u_T(\vec b,\vec b)$ is
+        constant on $G$-orbits, so the max over $2^n$ labels is \emph{exactly} a
+        max over one representative per orbit; and the argmax is a union of
+        \emph{whole} orbits, so a tie count read over representatives must be
+        multiplied back up by the orbit sizes before it is reported;
+  \item \textbf{(inner lumping)} for each fixed $\vec b$, the partition of
+        labels into $\operatorname{Stab}_G(\vec b)$-orbits is \emph{strongly
+        lumpable} in the Kemeny--Snell sense, and $R_{\vec b}=\delta_{\vec
+        b}\cK^{T}$ is constant on those orbits at every $T$ --- so
+        Lemma~\ref{lem:lumpreadout}'s readout condition holds and both readouts
+        are exact. Moreover $\{\vec b\}$ is itself an orbit, so a
+        \emph{per-label} diagonal readout $\cK^{T}(\vec b,\vec b)$ is a lumped
+        class-to-class entry with multiplicity $1$ and needs no correction.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write one layer as $\cK(\vec b,\vec a)=\mathbb E_M[\kappa_M(\vec b,\vec a)]$
+with $\kappa_M$ a product over the gates of $M$ of the two-site letter, and
+$\times1$ on untouched sites. A site permutation relabels a gate without
+changing it, so $\kappa_{\sigma M}(\sigma\vec b,\sigma\vec a)=\kappa_M(\vec
+b,\vec a)$; $G$-invariance of the layer measure makes $M\mapsto\sigma M$
+measure-preserving, so
+$\cK(\sigma\vec b,\sigma\vec a)=\mathbb E_M[\kappa_{\sigma M}(\sigma\vec
+b,\sigma\vec a)]=\mathbb E_M[\kappa_M(\vec b,\vec a)]=\cK(\vec b,\vec a)$.
+Powers follow by reindexing the intermediate sum, $\cK^{T}(\sigma\vec
+b,\sigma\vec a)=\sum_{\vec c}\cK^{T-1}(\sigma\vec b,\vec c)\cK(\vec c,\sigma\vec
+a)=\sum_{\vec c'}\cK^{T-1}(\vec b,\vec c')\cK(\vec c',\vec a)$ with $\vec
+c=\sigma\vec c'$. For the reference: $\operatorname{Tr}\Pi_{\vec a}$ is a product
+over sites of a per-site trace, hence depends only on the \emph{multiset} of
+site letters and is $G$-invariant; and each closed class is cut out by a
+$G$-invariant condition (the parity of $|\vec a|$ in the same-sign sector,
+$\vec a\ne$ the identity Pauli in the mixed one), so $Z_C$ is too. That is (1),
+and (2) is (1) at $\vec a=\vec b$.
+
+For (3): let $D$ be a $\operatorname{Stab}_G(\vec b)$-orbit, and let $\vec
+x'=g\vec x$ with $g\in\operatorname{Stab}_G(\vec b)$. Then
+$\sum_{\vec a\in D}\cK(\vec x',\vec a)=\sum_{\vec a\in D}\cK(g\vec x,\vec a)
+=\sum_{\vec a\in D}\cK(\vec x,g^{-1}\vec a)=\sum_{\vec a'\in g^{-1}D}\cK(\vec
+x,\vec a')=\sum_{\vec a'\in D}\cK(\vec x,\vec a')$, the last step because $D$ is
+a $\operatorname{Stab}$-orbit and $g$ is in the stabiliser. That is strong
+lumpability. And $R_{\vec b}(g\vec a)=\cK^{T}(\vec b,g\vec a)=\cK^{T}(g^{-1}\vec
+b,\vec a)=\cK^{T}(\vec b,\vec a)$ since $g$ fixes $\vec b$.
+\end{proof}
+
+\textbf{Nothing in that proof is about a particular architecture}; what is about
+the architecture is \emph{which $G$ is available}, and that is (d) below.
+Note also that (3) is the strong-lumpability half, which
+Lemma~\ref{lem:lumpreadout} assumes and (S1) below does not prove --- (S1)
+proves the readout condition. A route that \emph{propagates} a lumped chain
+needs both, and now has both.
+
+\paragraph{The instance in use: $G=S_n$, which is
+\texttt{perfect\_matching} and no other cell.}
+The uniform measure on the perfect matchings of $K_n$ is $S_n$-invariant, since
+$\sigma$ carries perfect matchings to perfect matchings bijectively. So
+Lemma~\ref{lem:equivariance} applies with $G=S_n$, and:
+\begin{itemize}
+  \item \textbf{Outer.} The $S_n$-orbits on $\{0,1\}^n$ are the $n+1$
+        Hamming-weight classes, so
+        $\max_{\vec b\in\{0,1\}^n}u_T(\vec b,\vec b)$ is \emph{exactly}
+        $\max_{w=0}^{n}u_T(\vec b_w,\vec b_w)$ over $n+1$ representatives ---
+        a $2^n\to n+1$ reduction with no error term. This is what
+        \texttt{families/perfect\_matching/extremal\_row.py} rests on, and its
+        measured tie count of exactly $n=\binom{n}{n-1}$ is (2)'s
+        multiply-back-up rule confirming that the whole weight-$(n-1)$ class
+        ties and no other class does.
+  \item \textbf{Inner.} $\operatorname{Stab}_{S_n}(\vec b)=S_{\operatorname{supp}
+        \vec b}\times S_{\operatorname{supp}\vec b^{\,c}}\cong S_h\times S_{n-h}$
+        with $h=|\operatorname{supp}\vec b|$, and its orbits on labels are indexed
+        by the pair
+        \[
+        (j,i)=\big(|\operatorname{supp}\vec a\cap\operatorname{supp}\vec b|,\;
+                   |\operatorname{supp}\vec a\setminus\operatorname{supp}\vec b|\big),
+        \qquad 0\le j\le h,\quad 0\le i\le n-h,
+        \]
+        so there are $(h+1)(n-h+1)=O(n^2)$ classes, of sizes
+        $\binom{h}{j}\binom{n-h}{i}$. The class $(h,0)$ is the singleton
+        $\{\vec b\}$, which is why the \emph{per-label} diagonal is readable off
+        this chain directly. \textbf{$h=1$ is
+        \texttt{families/perfect\_matching/mixed\_chain.py}'s $(k,s)$ chain}
+        under $(j,i)=(s,k-s)$; the general-$h$ chain is one index wider.
+        \textbf{The explicit general-$h$ transition matrix is a family fact and
+        belongs in \texttt{families/perfect\_matching/theory.tex}}, not here ---
+        it needs the four-block pairing law of a uniform perfect matching, which
+        mentions matchings and therefore fails this document's test.
+\end{itemize}
+
 \paragraph{The rule. Carry masses, never representatives.}
 Define the lumped state and reference as \emph{class masses}
 \[
@@ -1808,9 +2182,12 @@ constant on $C$. The $\TVD$ line is the triangle inequality inside each class.
         $\operatorname{Stab}_G(\vec b)$ for a group $G$ preserving the ensemble,
         then $R_{\vec b}$ and $\pi_{\vec b}$ are \emph{separately} constant on
         classes by equivariance, hence so is $h$. \textbf{Nothing extra needs
-        checking.} This is what \texttt{perfect\_matching}'s exchangeable route
-        has, and it is why that family cannot distinguish the two conditions
-        below from each other.
+        checking} --- and this is now proved rather than asserted:
+        Lemma~\ref{lem:equivariance}(3), which supplies the strong lumpability
+        of the kernel as well, so a route that \emph{propagates} the lumped
+        chain is covered too. This is what \texttt{perfect\_matching}'s
+        exchangeable route has, and it is why that family cannot distinguish the
+        two conditions below from each other.
   \item \textbf{(S2) Lumpability plus reversibility.} If $\cK$ is
         $\pi$-reversible (\textbf{A6}, \S\ref{sec:a6}) and strongly lumpable,
         then class-constant \emph{densities} are preserved by a layer --- the
@@ -1875,7 +2252,7 @@ fails, \eqref{eq:lumpunder} \emph{is} a direction, downward.
 \emph{(d)} \textbf{This is an architecture property, not a kernel property, and
 it has no assumption label in \S3 because it is not a shared assumption.} It is
 a hypothesis to be discharged per family, in that family's document. The
-exchangeable case ($G=S_n$, giving weight classes and an $(i,j)$ lattice) holds
+exchangeable case ($G=S_n$, giving weight classes and the $(j,i)$ lattice of Lemma~\ref{lem:equivariance}) holds
 for the perfect-matching family; a fixed graph does \emph{not} have it, its row
 functionals are not class functions of $|\vec b|$, and it needs
 $G=\operatorname{Aut}(\Gamma)$ orbit machinery instead. Note the standing
@@ -2061,6 +2438,12 @@ have it structurally, which is the more useful form for a new family:
         kernel, symmetrised in the $\operatorname{Tr}\Pi$ gauge, is symmetric
         (that is A6) with non-negative spectrum. In particular
         \textbf{A1$''\Rightarrow$A6}.
+  \item \textbf{What it buys, exactly}: Lemma~\ref{lem:gramcollapse}. A1$''$
+        makes the ratio matrix $\cK^{T}/\pi-1$ a \emph{Gram matrix} in the
+        notion's own normalisation, so the \textbf{global} pair max
+        \emph{equals} the \textbf{global} diagonal max --- an equality, at
+        every $n$, $q$ and $T$, not an upper bound. It says nothing about a
+        per-row max, which is false here (Rem.~\ref{rem:rowvsglobal}).
 \end{itemize}
 
 \noindent The inherited per-architecture table, with line numbers, in

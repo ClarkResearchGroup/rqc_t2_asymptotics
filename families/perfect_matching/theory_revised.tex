@@ -178,7 +178,7 @@ With $\Lambda$ as above and $\lambda_*$ from \eqref{eq:rate}, the depth to
 reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-acdepth}
     \boxed{T(n,q,\varepsilon)\;=\;
-      \frac{\ln\!\left(\dfrac{n\,\Lambda(q)^{2}}{(q^{2}-1)\,\varepsilon}\right)}
+      \frac{\ln\!\left(\dfrac{\Lambda(q)^{2}}{q^{2}-1}\;\cdot\;\dfrac{n}{\varepsilon}\right)}
            {\ln\big(1/\lambda_*(n,q)\big)}}
     \;+\;o(1)
 \end{gather}
@@ -190,8 +190,8 @@ and the relative error (weak) is the same.
 The depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-addweakdepth}
     \boxed{T(n,q,\varepsilon)\;=\;
-      \frac{\ln\!\left(\dfrac{\Lambda(q)}{\varepsilon}
-                       \sqrt{\dfrac{n}{2\pi(q^{2}-1)}}\right)}
+      \frac{\ln\!\left(\dfrac{\Lambda(q)}{\sqrt{2\pi(q^{2}-1)}}\;\cdot\;
+                       \dfrac{\sqrt{n}}{\varepsilon}\right)}
            {\ln\big(1/\lambda_*(n,q)\big)}}
     \;+\;o(1)
 \end{gather}
@@ -224,8 +224,8 @@ every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 The depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-relstrongdepth}
     \boxed{T(n,q,\varepsilon)\;=\;
-      \frac{\ln\!\left(\dfrac{q^{\,2n\,+\,(q^{2}+1)/\ln\frac{q^{2}+1}{2}}}
-                            {n\,(q^{2}-1)\,\varepsilon}\right)}
+      \frac{\ln\!\left(\dfrac{q^{\,(q^{2}+1)/\ln\frac{q^{2}+1}{2}}}{q^{2}-1}\;\cdot\;
+                       \dfrac{q^{\,2n}}{n\,\varepsilon}\right)}
            {\ln\frac{q^{2}+1}{2}}}
     \;+\;o(1)
 \end{gather}

@@ -91,14 +91,14 @@
   & $1.0914\,\ln\!\big(2.159\,n/\varepsilon\big) + o(1)$ \\[2pt]
 \midrule
 \multirow{3}{*}{weak}
-  & additive   & $1.0914\,\ln\!\big(0.5862\,\sqrt{n}/\varepsilon\big) + o(1)$ \\
+  & additive   & $1.0914\,\ln\!\big(1.172\,\sqrt{n}/\varepsilon\big) + o(1)$ \\
   & measurable & same as additive \\
   & relative   & same as anticoncentration \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & $1.0914\,\ln\!\big(n^{2.4495}/\varepsilon\big) + O(1)$ \\
+  & additive   & $1.0914\,\ln\!\big(0.7907\,n^{2.4495}\ln(1/\varepsilon)/\varepsilon\big) + o(1)$ \\
   & measurable & same as additive \\
-  & relative   & $1.0914\,\ln\!\big(4^{\,n}/\varepsilon\big) + O(1)$ \\
+  & relative   & $1.0914\,\ln\!\big(14.64\cdot4^{\,n}/(n\varepsilon)\big) + o(1)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -171,6 +171,28 @@ flat-normalised, where $\langle\psi_*|\psi_*\rangle\ne1$.
 \begin{equation}\label{eq:rate}
 \boxed{\lambda_*(n,q)\;=\;\frac{2}{q^2+1}+\frac{1}{n-1}}+O(n^{-2})
 \end{equation}
+
+
+Exact against \eqref{eq:rate}: Figure~\ref{fig:pmrate}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_lamstar.png}
+\caption{\emph{Left:} the exact shell-chain $\lambda_1$ (dots) against
+\eqref{eq:rate} (line), $q=2$, 21 sizes $n=4$--$1024$, unioned from two
+independent routes --- \texttt{anticon.py}'s shell chain and
+\texttt{lamstar.py}'s stochastic shell chain --- which agree to
+$1.8\times10^{-12}$ on the five sizes they share. \emph{Right:}
+$|\lambda_{*,\mathrm{form}}-\lambda_{*,\mathrm{exact}}|$, log scale. The form
+is stated for $n\ge64$ and the visible miss below $n\approx24$ is the
+$O(n^{-2})$ term the box drops; the right panel puts that term at $n^{-2.11}$
+over $n\ge32$, falling from $3.1\times10^{-2}$ at $n=8$ to $5.1\times10^{-7}$
+at $n=1024$. $n=4,6,10$ are recorded as panel-only $\lambda_1$ values and are
+deliberately excluded from \texttt{lamstar.py}'s Richardson extrapolation: a
+$1/n$ asymptotic fit evaluated at $n=4$ is not a measurement of the $1/n$
+coefficient, and admitting it would put a number that is not one into the same
+column as the ones that are.}
+\label{fig:pmrate}
+\end{figure}
 \subsection{Anticoncentration and Relative Error (Weak)}
 \label{sec:rv-ac}
 
@@ -184,13 +206,43 @@ reach $\varepsilon$ is
 \end{gather}
 and the relative error (weak) is the same.
 
+
+Exact against \eqref{eq:rv-acdepth}: Figure~\ref{fig:pmacrw}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_ac_relweak.png}
+\caption{\emph{Left:} depth to reach $\varepsilon$ against
+\eqref{eq:rv-acdepth} (lines), $q=2$, at $\varepsilon=10^{-2}$ and $10^{-4}$.
+Big translucent disks are anticoncentration, 43 sizes $n=4$--$1024$, exact from
+the same-sign shell chain; small opaque dots are relative error (weak), 39
+sizes $n=4$--$80$, exact from the pair chain. The dots sit at a \emph{subset}
+of the disks' sizes, so a dot inside a disk means both notions were computed
+and agree, and a disk with the dot outside it can only mean they differ.
+\textbf{On this figure the big translucent marker is a notion}; on
+Figures~\ref{fig:pmaddweak}, \ref{fig:pmaddstrong} and \ref{fig:pmrelstrong}
+the same marker means a size at which that row's dominant-label claim is not
+verified. No figure carries both meanings, and neither series here is
+assumption-dependent: \texttt{phase13.json:sweep} records the argmax at every
+even $n=4$--$80$, i.e.\ at every size either series is drawn at.
+\emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale, drawn for both series.
+The two agree at every shared size to below $1.5\times10^{-14}$ layers except
+$n=4$ --- the one size at which the argmax label is never $(0,0)$ --- where
+they differ by $1.39$ layers at $\varepsilon=10^{-2}$ and $1.38$ at $10^{-4}$,
+and that is the one bare disk in the figure. \textbf{Right of $n=80$ the
+figure carries no relative-error evidence: the points there are
+anticoncentration alone, and the row's claim that the two coincide is not
+tested at any of them.}}
+\label{fig:pmacrw}
+\end{figure}
+
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:rv-addweak}
 
 The depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-addweakdepth}
     \boxed{T(n,q,\varepsilon)\;=\;
-      \frac{\ln\!\left(\dfrac{\Lambda(q)}{\sqrt{2\pi(q^{2}-1)}}\;\cdot\;
+      \frac{\ln\!\left(\dfrac{2\,\Lambda(q)}{\sqrt{2\pi(q^{2}-1)}}\;\cdot\;
                        \dfrac{\sqrt{n}}{\varepsilon}\right)}
            {\ln\big(1/\lambda_*(n,q)\big)}}
     \;+\;o(1)
@@ -199,6 +251,39 @@ The measurable error (weak) is the same quantity, exactly and at every $n$ and
 every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 (\texttt{prop:meas}).
 
+
+Exact against \eqref{eq:rv-addweakdepth}: Figure~\ref{fig:pmaddweak}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_addweak_form.png}
+\caption{\emph{Left:} depth to reach $\varepsilon$ (markers) against
+\eqref{eq:rv-addweakdepth} (lines), $q=2$, at $\varepsilon=10^{-2}$ and
+$10^{-4}$, 19 sizes $n=4$--$1024$, exact from the same-sign shell chain. One
+series, not two: measurable weak \emph{is} this quantity by \texttt{prop:meas},
+not an approximation to it, so drawing a second curve would be drawing one
+number twice. Both axes are in the notion's unit --- the additive error is
+$2\operatorname{TVD}$ by \texttt{convergence\_notions.tex} \texttt{prop:add},
+and the recorded crossings are of $2\times$ the chain's total-variation
+readout. \emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale: $+0.38$ layers at $n=8$,
+worst $0.21$ over $n\ge16$, and $+0.003$ at $n=1024$. \textbf{Big translucent
+markers are sizes at which the dominant-row claim is not verified}, i.e.\
+$n>14$. The chain propagates the single row $h=0$ while the notion is a
+maximum over rows, and the claim that $h=0$ attains it has to be read off the
+\emph{additive} readout's own argmax --- \texttt{all\_notions.json}
+\texttt{arg\_additive\_same} / \texttt{ties\_additive\_same}, which give argmax
+$0$ with tie count $2$ at $n=6,8,10,12,14$. \textbf{It must not be inherited
+from \texttt{phase13.json}'s \texttt{argmax\_h}}, which reaches $n=80$ but
+measures the \emph{relative} functional; \texttt{PATTERN.md} \S C~2.1 forbids
+that transfer, and the two readouts genuinely disagree at $n=4$. There the
+additive argmax is a weight-$2$ label with tie count $6$ --- a verified
+\emph{exception} rather than a gap, and the leftmost point, $+10.4$ layers off
+the form. Outside the verified range the plotted number is a lower bound on
+the notion. \textbf{This range is stated independently of
+\S\ref{sec:rv-addstrong}'s} even though the two coincide.}
+\label{fig:pmaddweak}
+\end{figure}
+
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:rv-addstrong}
 
@@ -206,17 +291,97 @@ With
 \begin{gather}
     \alpha(q)=\frac{\ln\frac{q^{2}+1}{2}}{\ln\frac{2q^{2}}{q^{2}+1}}
 \end{gather}
-the depth to reach $\varepsilon$ is
+and $\Lambda$ the Koenigs linearizer of \S\ref{sec:eigenspace}, the depth to
+reach $\varepsilon$ solves
 \begin{gather}\label{eq:rv-addstrongdepth}
-    \boxed{T(n,q,\varepsilon)\;=\;
-      \frac{\ln\big(n^{\,\alpha(q)+1/2}/\varepsilon\big)}
-           {\ln\big(1/\lambda_*(n,q)\big)}
-      \;-\;\frac{q^{2}+1}{2\,(q^{2}-1)\,\ln\frac{2q^{2}}{q^{2}+1}}\cdot\frac1n}
-    \;+\;O(1)
+    \boxed{\varepsilon\;=\;2a(q)\,\tau_1\;
+      \Lambda\!\big(q^{2}(1-1/n)\big)\,
+      \sqrt{\frac{n}{2\pi(q^{2}-1)}}\;\;\lambda_*(n,q)^{T},
+      \qquad
+      \tau_1=T-\frac{\alpha(q)+\tfrac12}{\ln(1/\lambda_\infty)}\,\ln n}
 \end{gather}
+with
+\begin{gather}
+    a(q)=\frac{C_\kappa(q)\,\ln\frac{2q^{2}}{q^{2}+1}}
+              {(q^{2}-1)^{\alpha(q)+1}\,\Gamma\big(\alpha(q)\big)} ,
+\end{gather}
+and no fitted constant. Solving explicitly,
+\begin{gather}\label{eq:rv-addstrongexplicit}
+    \boxed{T(n,q,\varepsilon)\;=\;
+      \frac{\ln\!\left(K(q)\;\cdot\;
+            \dfrac{n^{\,\alpha(q)+1/2}\,\ln(1/\varepsilon)}{\varepsilon}\right)}
+           {\ln\big(1/\lambda_*(n,q)\big)}}
+    \;+\;o(1),
+    \qquad
+    K(q)=\frac{2a(q)\,C_\kappa(q)\,q^{-2\alpha(q)}}
+              {\sqrt{2\pi(q^{2}-1)}\;\ln(1/\lambda_\infty)} .
+\end{gather}
+Both are asymptotic along the joint path $n\to\infty$, $\varepsilon\to0$; neither
+remainder vanishes in either direction taken alone.
 The measurable error (strong) is the same quantity, exactly and at every $n$ and
 every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 (\texttt{prop:meas}).
+
+
+Exact against \eqref{eq:rv-addstrongdepth}: Figure~\ref{fig:pmaddstrong}, and
+across $q$: Figure~\ref{fig:pmaddstrongq}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_addstrong.png}
+\caption{\emph{Left:} depth to reach $\varepsilon$ (markers) against
+\eqref{eq:rv-addstrongdepth} solved for $T$ (lines), $q=2$, at
+$\varepsilon=10^{-2}$ and $10^{-4}$, 20 sizes $n=4$--$4096$, exact from the
+mixed sector's marked $(k,s)$ chain on the weight-one Pauli. No constant in
+the line is fitted to any depth. \emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale. \textbf{The residual
+plateaus rather than descending, and that is correct}: the row is asymptotic
+along the \emph{joint} path $n\to\infty$, $\varepsilon\to0$, and neither limit
+alone sends it to zero. At fixed $n=4096$ it runs $-0.274$ layers at
+$\varepsilon=10^{-1}$ to $-0.014$ at $10^{-9}$ and $-0.0008$ at $10^{-20}$; at
+fixed $\varepsilon=10^{-9}$ it runs $+0.131$ at $n=256$ to $-0.014$ at
+$n=4096$. A reader who expects the
+right panel to fall to zero in either direction is expecting something the row
+does not claim. \textbf{Big translucent markers are sizes at which the
+dominant-label claim is not verified}, i.e.\ every size above $n=12$: the
+claim that the propagated weight-one mixed Pauli attains the additive strong
+maximum is checked against the full $2^{n}$ label-pair kernel at
+$n\in\{4,6,8,10,12,14\}$ only, $72$ cells, $T=1$--$12$; $n=2$ is an explicit
+exception, where the argmax has Pauli support $2$ and the two sectors tie. The
+figure reads that set from \texttt{addstrong\_depth}'s
+\texttt{label\_claim\_sizes} rather than repeating it, so the marking cannot
+drift from the records. Outside it the plotted number is a \emph{lower bound}
+on the notion. \textbf{This range is
+stated independently of \S\ref{sec:rv-relstrong}'s} and neither inherits the
+other's, though they presently coincide.}
+\label{fig:pmaddstrong}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_addstrong_q.png}
+\caption{The same row across $q$, at the single target
+$\varepsilon=10^{-9}$. \textbf{Colour carries $q$ here and $\varepsilon$ on
+every other figure in this section.} \emph{Left:} depth to reach $\varepsilon$
+(markers) against \eqref{eq:rv-addstrongdepth} solved for $T$ (lines), 14 sizes
+$n=4$--$4096$, $q=2,3,5$. Nothing in any of the three lines is fitted: $2a(q)$
+and $(\alpha+\frac12)/\ln(1/\lambda_\infty)$ are computed from the Koenigs
+constants at each $q$. \emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, \textbf{drawn only over $n\ge32$}.
+Below that the row is an $n\to\infty$ statement that makes no claim --- its
+residual reaches $+95$ layers at $n=4$ --- so those points appear on the left,
+where they are measurements, and not on the right, which is a scoreboard. At
+$n=4096$ the residual is $-0.014$ ($q=2$), $+0.023$ ($q=3$) and $+0.048$
+($q=5$); at $\varepsilon=10^{-20}$ it falls monotonically over $n=32$--$4096$,
+$+0.947\to-0.001$, $+0.942\to+0.017$ and $+1.310\to+0.031$ respectively.
+\textbf{Every $q\ne2$ point is a lower bound on the notion, not the notion.}
+The dense $2^{n}$ label-pair route has never run at $q=3$ or $q=5$, so nothing
+has checked there that the propagated weight-one mixed Pauli attains the
+additive strong maximum; the verified range at those $q$ is empty, and the
+whole of both series is drawn big and translucent for that reason and not
+because of anything about the fit. At $q=2$ the claim holds at
+$n\in\{4,6,8,10,12,14\}$, which is the five leftmost blue points.}
+\label{fig:pmaddstrongq}
+\end{figure}
 
 \subsection{Relative Error (Strong)}
 \label{sec:rv-relstrong}
@@ -229,6 +394,46 @@ The depth to reach $\varepsilon$ is
            {\ln\frac{q^{2}+1}{2}}}
     \;+\;o(1)
 \end{gather}
+
+
+Exact against \eqref{eq:rv-relstrongdepth}: Figure~\ref{fig:pmrelstrong}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_relstrong.png}
+\caption{\emph{Left, log--log:} depth to reach $\varepsilon$ (dots) against
+\eqref{eq:rv-relstrongdepth} (lines), $q=2$, at $\varepsilon=10^{-2}$ and
+$10^{-4}$, 18 sizes $n=4$--$1024$, exact from the mixed-sector weight chain
+(\texttt{mixed\_chain.diagonal\_curve}) in the class coordinate. Every
+crossing is below its round-off floor, so no size was refused. The class and
+label coordinates differ by the multiplicity $m(1)=n$, which the row says
+cancels; measured, they agree to $3.2\times10^{-9}$ layers for $n\ge24$ and
+$5.1\times10^{-3}$ at $n=8$, but to only $3.6\times10^{-2}$ at $n=6$ and
+$0.29$ layers at $n=4$. The claim was never wrong --- its range now has a
+measured bottom, and $n=4$ is a visibly special size for this row as it is for
+anticoncentration. On these axes a
+$\Theta(n)$ law is a line of slope $1$; the bend below $n\approx32$ is the
+$-\ln n$ term, and the two $\varepsilon$ merge as $n$ grows because
+$\varepsilon$ enters additively and $T$ does not. \emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale, falling below $0.1$
+layers from $n=96$ at $\varepsilon=10^{-2}$ and from $n=192$ at
+$\varepsilon=10^{-4}$. At $n=1024$ it is $0.002$ layers at $\varepsilon=10^{-2}$
+and $0.011$ at $10^{-4}$, on a depth of about $1550$.
+\textbf{Big translucent markers are sizes at which the diagonal collapse is not
+verified}, i.e.\ every size above $n=12$. This row needs
+\emph{two} claims and has neither for free:
+\texttt{shared/notions.py::relative\_error} records that no diagonal collapse
+is licensed in the mixed sector, so both that the maximum over every label pair
+sits on the weight-one diagonal at all, and that $h=1$ is the extremal class
+among diagonals, are established by dense $2^{n}$ enumeration --- contiguously
+at $n=2,4,6,8,10,12$ at $q=2$ (the $n=10,12$ records computed by
+\texttt{all\_notions.stage\_sweep\_fast} and pending persistence into
+\texttt{reference/}), with $q=3$ additionally at $n=8,10,12$.
+\textbf{So the data span two orders of magnitude in $n$ and the licence for
+reading it as the notion spans one decade at the bottom}, and the figure is
+drawn to make that difference visible rather than to hide it. This range is
+stated independently of \S\ref{sec:rv-addstrong}'s.}
+\label{fig:pmrelstrong}
+\end{figure}
 
 
 \section{The ensemble}
@@ -2092,8 +2297,23 @@ so in the small-$\varepsilon$ limit $\Err(T)\simeq\sqrt{\gamma(q)n/2\pi}\;
 X(n)=\sqrt{\frac{\gamma(q)\,n}{2\pi}} .
 \end{equation}
 
+\textbf{$\Err$ here is the $\operatorname{TVD}$, not the notion.} The
+additive/measurable error is $2\operatorname{TVD}$ by
+\texttt{convergence\_notions.tex} \texttt{prop:add}, so every depth in this
+subsection --- and the whole residual table below, which is
+$\operatorname{TVD}$ against $\operatorname{TVD}$ and correct as such --- is
+$\ln2$ over the curve's \emph{local} decay rate short of the notion it is filed
+under. That is not a constant: at $q=2$, $\varepsilon=10^{-2}$ it is $+1.148$
+layers at $n=4$, $+1.247$ at $n=8$, $+0.839$ at $n=32$ and $+0.759$ at
+$n=1024$, approaching $\ln2/\ln(1/\lambda_\infty)=0.7565$ only as
+$n\to\infty$. \S\ref{sec:rv-addweak}'s box carries the $2$; this one does not.
+The correction is on every row as \texttt{correction\_layers} in
+\texttt{reference/ladder.json}, and the superseded values are kept there under
+notion \texttt{additive\_weak\_depth\_tvd}.
+
 \textbf{At $q=2$:} $\sqrt{\gamma(2)/2\pi}=0.5862334$, so
-$T_\varepsilon=1.0914\,\ln\big(0.58623\sqrt n/\varepsilon\big)$.
+$T_\varepsilon^{\operatorname{TVD}}=1.0914\,\ln\big(0.58623\sqrt
+n/\varepsilon\big)$.
 \textbf{At $q=3$:} $\sqrt{\gamma(3)/2\pi}=0.9059662$ and the prefactor is
 $0.62133$.
 
@@ -2320,9 +2540,10 @@ of that label's own class mass.
 \paragraph{The label.} The strong max is realised at a \textbf{weight-1
 diagonal} of the \textbf{mixed} sector: the pair $(b,b)$ with $b$ a label
 carrying one non-identity Pauli. Measured on the full $2^n$ kernel over every
-label pair, argmax with tie count $1$, at $n=4,6,8,10$ ($q=2$) and $n=4,6,8$
-($q=3$), $T=1,2,3,4,6,8,12$; the mixed sector beats same-sign there by
-$8.1\times$ to $7.9\times10^4$. \textbf{[VERIFIED, $n\le10$]}. This sharpens
+label pair, argmax with tie count $C(n,n-1)=n$ --- the whole weight-$(n-1)$
+class and nothing else --- at even $n=4$--$12$ ($q=2$), $T=1,2,4,8,12$, with a
+spot check at $n=14$; the mixed sector beats same-sign at every one.
+\textbf{[VERIFIED, even $n\le12$, $q=2$]}. This sharpens
 the older ``the mixed sector realises the strong max'' from a statement about
 sectors to one about a label, and it is what licenses the lumped route below.
 

@@ -160,13 +160,15 @@ The two findings below are about the *leader label*, not about the merge.
 
 ### [correctness] F40 — the dominant-label claim is measured at ONE depth and asserted over a two-decade window, and the leader changes identity inside that window at `n=10` and `n=12` — OPEN
 
-**Where:** `families/graphs/star/theory.tex:131-137` (the claim) and
+**Where:** `families/graphs/star/theory_working_notes.tex`, the dominant-label
+subsection (`sec:leader`, "The dominant label --- and the amplitude claim and
+the curve claim") (the claim) and
 `families/graphs/star/phase1.py:244-251` (the measurement).
 
 **Finding.** `phase1.py` records `argmax_pair`, `tie_count_pair`,
 `argmax_diagonal` and `collapse_ratio` at exactly one depth — the comment says
 so: `# the argmax at the depth where relative_weak ~ 1e-2`,
-`tk = int(round(rec['relative_weak@0.01']))`. `theory.tex` then states the
+`tk = int(round(rec['relative_weak@0.01']))`. `theory_working_notes.tex` then states the
 result as a curve claim over `\varepsilon\in[10^{-3},10^{-1}]`. **The claim's
 range is two decades wider than the measurement's, and the extra range is where
 it is false.**
@@ -188,7 +190,7 @@ it.
 
 `phase1.json` records `(1,9)` at `n=10` and `(0,11)` at `n=12`. Both are
 correct **at `eps = 1e-2`** and both are wrong over part of the window
-`theory.tex` claims:
+`theory_working_notes.tex` claims:
 
 * `n=10`: `(0,9)` leads for `T = 63..82`, i.e. `eps` from `1e-1` down to
   `1.95e-2` — the whole upper half of the window in log-`eps`;
@@ -201,7 +203,7 @@ correct **at `eps = 1e-2`** and both are wrong over part of the window
 cannot see the actual margin: at `n=12, T=137` the runner-up is `0.99937` of
 the leader, and at `T=138` the new leader's runner-up is `0.99916`. A `6e-4`
 near-degeneracy is reported as `tie count 1`, and the leader claim rests
-entirely on it. This is the same shape as `theory.tex`'s own remark that the
+entirely on it. This is the same shape as `theory_working_notes.tex`'s own remark that the
 even/odd `lambda_1` margin is `1e-14` by `n=48` — a tie count at `1e-12`
 answers a different question from "is this argmax robust".
 
@@ -212,7 +214,8 @@ answers a different question from "is this argmax robust".
    `eps` targets (`1e-1`, `1e-2`, `1e-3`), and store the depth each was taken
    at. The runner-up ratio is the number that makes the near-tie visible; the
    tie count at `1e-12` cannot.
-2. `theory.tex:131-134` — restate as *"the leader is `(0,n-1)` at
+2. The dominant-label claim in `theory_working_notes.tex` (`sec:leader`) —
+   restate as *"the leader is `(0,n-1)` at
    `\varepsilon=10^{-2}` for `n=12..60`"*, and add the crossover depth as its
    own measured row (the table above). A claim over a window needs the window
    scanned, not one point in it.
@@ -229,7 +232,9 @@ across the window at those sizes.
 
 ### [correctness] F41 — "the parity alternation stops at `n=12`" names the wrong coordinate and states the reverse of the data; and "which is upstream's rule" attributes the opposite parity to the source — OPEN
 
-**Where:** `families/graphs/star/theory.tex:135-137`.
+**Where:** `families/graphs/star/theory_working_notes.tex`, the dominant-label
+subsection (`sec:leader`, "The dominant label --- and the amplitude claim and
+the curve claim"), its "Exception" paragraph on the parity alternation.
 
 > **Exception:** for `n=6..11` the leader alternates between `(1,n-1)` and
 > `(0,n-1)` --- the heaviest *even-parity* label, which is upstream's rule.
@@ -289,7 +294,7 @@ grows roughly like `1.9^n`, which is why it exits the window between `n=12` and
 > of the center qubit depends on `n`; it should be chosen so that `\vec a` is
 > odd.**
 
-That is the **odd** rule. `theory.tex:136` calls the **even** rule "upstream's
+That is the **odd** rule. That Exception paragraph calls the **even** rule "upstream's
 rule". The conventions are aligned, checked two ways, so this is not a
 convention mismatch: `belkin_2designs.tex:536` has `a_i = 1` = singlet =
 antisymmetric (ours), and `:549` says odd Hamming weight decays faster, which is
@@ -340,7 +345,7 @@ reference at all. **A reference-object error would not move with `n` like
 
 ## Status update on F40 / F41, same session — the file moved under me while I wrote
 
-`families/graphs/star/theory.tex` was rewritten during this review and now
+`families/graphs/star/theory_working_notes.tex` was rewritten during this review and now
 contains `\subsection{The dominant label --- and the amplitude claim and the
 curve claim part company here}`, which cites F40 by name and derives
 `T_cross` in closed form (predicted `87.8 / 139.7 / 245.8 / 533.9` against my
@@ -364,7 +369,7 @@ this project's own recorded incident about corrected sentences.
 
 ### [correctness] F47 — "the two readouts differ only in their amplitude, so their depth curves are parallel" is refuted by this subsection's own crossover result, and measurably drifts by `1.3` layers at `n=12` inside the deliverable band — OPEN
 
-**Where:** `families/graphs/star/theory.tex`, `\subsection{Depth to reach, and
+**Where:** `families/graphs/star/theory_working_notes.tex`, `\subsection{Depth to reach, and
 the anticoncentration/2-design gap}`, the sentence immediately before the boxed
 `T_2design - T_anticonc -> 2n ln((q+1)/(q-1))`.
 
@@ -409,7 +414,7 @@ That is one clause and it makes the claim's own range do the work.
 
 ### [correctness] F48 — `Theta(q^{-n})` for the block splitting is CORRECT and is now checked at three `q`; the `0.53` it was read off is a finite-`n` artefact and should not be quoted as the rate — OPEN (corroboration plus one number)
 
-**Where:** `families/graphs/star/theory.tex`, `\begin{remark}[But the split is
+**Where:** `families/graphs/star/theory_working_notes.tex`, `\begin{remark}[But the split is
 geometric, not $1/n^2$]` (*"geometric with ratio `\approx 0.53` per unit `n`,
 i.e. `~2^{-n}`"*), now load-bearing because F41's `T_cross = Theta(q^n/n)`
 depends on the denominator being `Theta(q^{-n})`.
@@ -446,7 +451,7 @@ measured `q`-law rather than on one `q`'s numerical coincidence.
 
 ## Resolutions — 2026-08-30, William Writer (star writeup)
 
-Applied while getting the writeup into deliverable shape. `theory.tex` compiles
+Applied while getting the writeup into deliverable shape. `theory_working_notes.tex` compiles
 (`tectonic`), zero overfull boxes; suite `217 passed / 4 skipped` unchanged.
 
 ### F47 — APPLIED
@@ -477,7 +482,7 @@ separation at small `n` is your finding made visible.
 
 ### F48 — APPLIED, and the status tag moved
 
-`0.53` no longer appears in `theory.tex`. The remark is now *"the split is
+`0.53` no longer appears in `theory_working_notes.tex`. The remark is now *"the split is
 geometric, and the rate is `1/q`"*, **[D] + [V]**: derived, because under `pi`
 the `n` label bits are i.i.d. Bernoulli(`ybar`) and conditioning a product
 measure on a parity perturbs it by `(1 - 2 ybar)^n`, which is exactly `q^-n`
@@ -513,7 +518,8 @@ ratio above `1/q`.
 
 Still **applied in the document, open in the instrument**, and I did not touch
 `phase1.py` — the instrument is the Implementer's. What changed is that the gap
-is now recorded in three places instead of nought: `theory.tex` Remark 1 (a
+is now recorded in three places instead of nought: `theory_working_notes.tex`'s
+first remark (a
 named remark immediately after the curve claim, with the `0.99937` runner-up and
 the `TIE_TOL = 1e-12` reason), `README.md`'s Notes section, and the `phase1.py`
 row of `README.md`'s code table. A re-run that regenerates `results/phase1.json`
@@ -522,13 +528,13 @@ script rather than only in a review file.
 
 ### F41 — verified applied, not assumed
 
-Checked rather than taken on trust, per the handover. `theory.tex` names `c_b`
+Checked rather than taken on trust, per the handover. `theory_working_notes.tex` names `c_b`
 as the coordinate that alternates below `n=12` and the parity of `|b|` as the
 one that starts alternating there; it quotes `belkin_2designs.tex:587` for the
 **odd** rule and says explicitly *"Do not attribute the even-parity rule to
 upstream; it is ours and it is the `n <= 11` regime."* All correct.
 
-Swept for stale copies in `theory.tex`, `README.md`, `optimizations.md`,
+Swept for stale copies in `theory_working_notes.tex`, `README.md`, `optimizations.md`,
 `reference/` and `figures/`: **none survive**. The stale sentences in
 `working_notes.md` (the `n=6..11` entry saying *"which is upstream's rule"*, and
 the original `~0.53` entry) are inside dated append-only entries that later

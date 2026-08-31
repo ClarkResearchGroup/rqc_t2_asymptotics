@@ -36,8 +36,9 @@ this file.*
 
 ### [correctness] F42 — the merge's stated depth condition `T >= 3n` is measured FALSE at `n=7` and `n=8`, and its `n` and `T` thresholds are both quoted at `q=2` only — OPEN
 
-**Where:** `families/graphs/cycle/theory.tex:181-191` (Dominant label `[V]`, and
-the "Consequence" sentence); inherited by `PATTERN.md:3356`
+**Where:** `families/graphs/cycle/theory_working_notes.tex`, the Dominant label
+subsection `[V]` and the "Consequence" sentence that follows it; inherited by
+`PATTERN.md:3356`
 (*"`T >= 3n` gates per site rather than `T >= 3` layers"*) and by
 `theory/all_families.tex` §D, which records this cell as "merge, **stated**".
 
@@ -87,7 +88,8 @@ must be quoted as a table over both, or it will be read as the value everywhere.
 
 **Suggested fix.**
 
-1. Replace `T >= 3n` in `theory.tex:184-185` with the measured `T*` table above
+1. Replace `T >= 3n` in the Dominant label subsection's "Consequence" sentence
+   (`theory_working_notes.tex`) with the measured `T*` table above
    (`24, 26, 27, 30` at `n=7..10`), or with a condition that is true on the
    whole range — `T >= 3n + 3` is the smallest simple one that holds at `n=7..10`
    and should be labelled as fitted-to-four-points, not derived.

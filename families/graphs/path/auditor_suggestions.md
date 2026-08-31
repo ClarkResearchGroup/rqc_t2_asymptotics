@@ -69,7 +69,7 @@ convention (`9, 33, 129, 513` at `n = 4,6,8,10`), `|b| = 2`, **tie count 1** for
 is not the collision label.
 
 **This is the same label `brickwork/open_boundary` reports** (its
-`theory.tex:250-256`: *"preparing an antisymmetric state on the two endpoints of
+`theory_working_notes.tex`, on the dominant label: *"preparing an antisymmetric state on the two endpoints of
 the line and a symmetric state in the bulk"*, and
 `belkin_2designs.tex:432` for the source). It is worth saying explicitly that
 the two cells agree on the label while differing in the layer rule, because

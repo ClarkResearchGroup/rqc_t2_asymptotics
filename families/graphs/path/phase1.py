@@ -76,7 +76,9 @@ def lambda_1(n, q):
     """ The subdominant eigenvalue IN CLOSED FORM -- no eigensolve, at any `n`.
 
     `1 - e_1` with `e_k = (1 - 2c cos(k pi/n))/(n-1)`, `c = q/(q^2+1)`; the
-    `|S| = 1` case of the free-fermion spectrum in `theory.tex` Prop. 1.
+    `|S| = 1` case of the free-fermion spectrum -- the proposition of that name
+    in `theory_working_notes.tex` (`prop:ff`); the eigenvalue itself is boxed in
+    `theory.tex` under "Dominant eigenspace".
     Verified there as a whole-multiset match to `2.9e-14` for `q in {2,3}`,
     `n = 4..12`.  Used here only to normalise the plateau test, so the curve
     itself never depends on it.

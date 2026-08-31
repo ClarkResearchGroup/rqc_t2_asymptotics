@@ -68,7 +68,8 @@ support sets are then compared as sets, with the dense one aggregated to orbits
 and `any == all` asserted. Plus the positive count gate, in logs.
 
 ### [correctness] SP2-j — "always under-reports" is inside family code — APPLIED
-**Where:** `chains.py` module docstring; also `theory.tex` Remark "Class masses,
+**Where:** `chains.py` module docstring; also `theory_working_notes.tex`, the
+Remark "Class masses,
 not representatives", `optimizations.md`, and `gate.py`'s `under_report_factor`
 field and `stage_teeth` docstring.
 **Finding:** dropping the class multiplicity was stated to always under-report
@@ -159,8 +160,8 @@ Dense `2^n` route, same-sign, closed-form reference; readout gated bitwise
 
 ### [correctness] F43 — the Dominant-label proposition carries an `n` range and NO depth range, and is false at every `n` in its range below a measured `T*(n)`; the `n` threshold is also `q=2`-only — OPEN
 
-**Where:** `families/graphs/complete/theory.tex:229-235`
-(`\begin{proposition}[Dominant label]\emph{[V]}`), and the sentence it licenses:
+**Where:** `families/graphs/complete/theory_working_notes.tex`, the
+`\begin{proposition}[Dominant label]\emph{[V]}`, and the sentence it licenses:
 *"So for `n>=8` the `relative_weak` and `anticoncentration` curves are the same
 curve."* Inherited by `theory/all_families.tex` §D as "merge, measured `n>=8`;
 `n=6` a stated exception" and by `PATTERN.md:3356`.

@@ -30,7 +30,9 @@ the amplitude and costs a factor of `~7` in the componentwise residual (stage B)
 WHERE IT COMES FROM.  Not fitted: derived from the `2n`-state lumped chain by
 adiabatic elimination of the hub bit, which turns `K u = lambda u` into a first
 order ODE for `G` with `theta = n(1 - lambda_1) = 1 - q^-2` as the eigenvalue
-input.  The derivation is in `theory.tex` section 4; it introduces exactly one
+input.  The derivation is in `theory_working_notes.tex`, the subsection deriving
+the dominant eigenvector from the `2n`-state lumped chain ("Where it comes
+from"); it introduces exactly one
 approximation (`G` smooth on the scale `1/n`) and no free constant.
 
 WHAT FALLS OUT, with no fitting anywhere:
@@ -88,7 +90,8 @@ def constants(q):
     p, r = K.gate_weights(q)              # (q+1)^2/(2(q^2+1)), (q-1)^2/(2(q^2+1))
     return {'s': s, 'p': p, 'r': r,
             'ybar': (q - 1.0)/(2.0*q),    # = s/(1+s)
-            'theta': 1.0 - q**-2.0,       # n(1-lambda_1), `theory.tex` 3.1
+            'theta': 1.0 - q**-2.0,       # n(1-lambda_1); `theory.tex`'s
+                                          # eigenvalue form n(1-lambda_j)=j(1-q^-2)
             'tilt_exp': 1.0/q**2,         # = 1 - theta
             'tilt_slope': 2.0*q/(q*q - 1.0)}
 
@@ -326,7 +329,7 @@ def stage_parity(qs, ns):
     blocks are the same chain to `O(q^-n)` -- which is why one `G` serves both,
     and it predicts the splitting decays like `q^-n`.
 
-    `theory.tex` records the splitting as "geometric with ratio ~0.53 per unit
+    `theory_working_notes.tex` records the splitting as "geometric with ratio ~0.53 per unit
     `n`" at `q=2` and refutes upstream's `1/n^2`.  `q^-n` is the closed form for
     that `0.53`, and it is checked here at three `q` rather than one.
     """
@@ -358,7 +361,7 @@ def stage_ladder(qs, ns, jmax=3):
     Schroeder linearizer of `PATTERN.md` 0.5: every mode at the top is a
     polynomial in the SAME coordinate, and `j=1` is the amplitude-carrying one.
 
-    This DERIVES two things `theory.tex` had as `[F]`: the gap constant
+    This DERIVES two things `theory_working_notes.tex` had as `[F]`: the gap constant
     `1-q^-2`, and the equally spaced ladder `1-lambda_2 = 2(1-lambda_1)`.
     """
     rows = []

@@ -1,0 +1,461 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+
+\title{Path graph: Empirical Formulas and Assumptions}
+\date{}
+
+\begin{document}
+\maketitle
+
+%% ===================================================================
+%% Family-specific theory.  SCOPE RULE: only what is true of THIS
+%% family.  Notation is fixed in theory/convergence_notions.tex Sec. 1.
+%% Status tags: [V] verified numerically / [D] derived / [F] fitted /
+%% [I] imported.  Every claim carries the range it was checked on.
+%% ===================================================================
+
+\section{The ensemble}
+
+Sites $0,\dots,n-1$ on an \emph{open} chain; the interaction graph is the path
+with edge set $E=\{(i,i+1): 0\le i<n-1\}$, $|E|=n-1$.
+
+\textbf{One layer draws a single edge uniformly from $E$ and applies one Haar
+two-site gate to it.} Gates are i.i.d.\ across depth, so the depth-$T$ label
+kernel is the $T$-th power of the one-layer kernel. The layer rule is
+\texttt{edge\_averaged} (axis 2 of the registry grid), declared in
+\texttt{ensemble.py} with no default.
+
+\begin{remark}[What this family is not]
+\texttt{brickwork/open\_boundary} sits on \emph{the same connectivity} and is a
+different family: it applies alternating disjoint layers rather than drawing
+gates sequentially and i.i.d. Same row of the grid, different cell. Measured
+cost of the confusion, i.e.\ of substituting that rule over the same edges:
+$\|\Delta K\|_{\max}$ between $0.22$ and $0.59$ over $n\in\{4,6,8\}$, $T\in\{2,4,6\}$,
+both sectors, and \emph{it is visible on the diagonal too} ($0.20$ to $0.59$).
+Recorded in \texttt{reference/phase0.json}, stage \texttt{teeth}. Upstream calls
+this family \texttt{linear}; translate on import.
+\end{remark}
+
+\begin{remark}[One layer is one gate]
+For every \texttt{graphs/*} family a layer is a single gate, whereas a
+perfect-matching or brickwork layer is $\sim n/2$. So the circuit-size variable
+$s$ and the layer count $T$ \emph{coincide} here and there is no factor of order
+$n$ to reconcile between them. Any cross-family depth comparison must divide.
+\end{remark}
+
+\section{Symmetries and structure}
+
+\subsection{What the path does \emph{not} have}
+
+$\operatorname{Aut}(\text{path})=\mathbb{Z}_2$ (reflection $i\mapsto n-1-i$), so
+there is no exchangeability and the perfect-matching family's
+$S_h\times S_{n-h}$ reduction has no analogue. Concretely:
+
+\begin{itemize}
+\item \textbf{Hamming weight is not a lumping.} \emph{[V]} The Kemeny--Snell
+  strong-lumpability residual for the weight partition is $0.33$--$0.51$ at
+  $n=4..8$, $q=2$, both sectors --- $O(1)$ and growing in $n$. Witness at $n=4$:
+  the weight of $0101$ (three mixed edges) never moves, that of $0011$ moves at
+  every step.
+\item \textbf{Reflection is a lumping}, residual $\le 1.1\times10^{-16}$ at
+  $n=4..8$, both sectors \emph{[V]}, and it buys a factor of $2$. Not a route to
+  reach.
+\end{itemize}
+
+\subsection{Reversibility holds at every depth}
+
+\emph{[V]} Every layer is reversible with respect to the sector's stationary
+measure and the layers are i.i.d., so $K^T$ is reversible for all $T$: detailed
+balance residual of $K^5$ is $\le 1.7\times10^{-17}$ at $n=4,6,8$, both sectors,
+$q=2,3$. Assumption \textbf{A6} is therefore available at every depth here,
+unlike brickwork, where the layer word fails to be a palindrome at even depth.
+
+This matters for more than the symmetrised gauge. By \texttt{lem:lumpreadout}
+of \texttt{convergence\_reductions.tex} \S2.10, a lumped route supports a
+\emph{relative-error} readout when the density $h=R/\pi$ is class-constant, and
+two mechanisms deliver that: symmetry (stabiliser orbits) or lumpability plus
+reversibility. \textbf{The path is in the second case}: it is reversibility, not
+the constancy of $\pi$ on reflection orbits, that licenses the readout. ($\pi$
+\emph{is} constant on those orbits --- relative spread exactly $0$ --- but that
+is a by-product here, not the licence.)
+
+\subsection{The domain-wall transform, and free fermions}
+
+\emph{[D], and \emph{[V]} as stated below.} The same-sign edge kernel conserves
+$a_i\oplus a_j$. On the characters $\chi_A(a)=(-1)^{|A\cap a|}$, one edge
+$e=(i,j)$ acts as
+\[
+  \chi_A \mapsto \chi_A \quad (A\cap e\in\{\emptyset,e\}), \qquad
+  \chi_A \mapsto c\,(\chi_{A\setminus i}+\chi_{A\cup j}) \quad (A\cap e=\{i\}),
+\]
+with $c=q/(q^2+1)$. Reading $A$ as a bit string and putting a \emph{domain wall}
+on each edge where $A$ changes value, this is a wall hopping to either neighbour
+with weight $c$, annihilating on contact and falling off the open ends. Wall
+number is non-increasing, so $H K H/2^n$ is \textbf{block lower triangular} in
+wall number: measured $\le 7.0\times10^{-16}$ above the diagonal, $q=2$,
+$n=4..10$ \emph{[V]}.
+
+The transform is Hadamard, so $\kappa=1$ and the reduction costs no
+conditioning --- which is the standing hazard of a similarity-based reduction and
+is the one this family happens not to pay.
+
+\section{Empirical asymptotic formulas}
+
+\subsection{The spectrum is exact and in closed form}
+
+\begin{proposition}[Free-fermion spectrum]\label{prop:ff}
+Let $c=q/(q^2+1)$ and define the single-particle band
+\[
+  e_k \;=\; \frac{1-2c\cos(k\pi/n)}{n-1},\qquad k=1,\dots,n-1 .
+\]
+Then the spectrum of one same-sign parity block is exactly
+\[
+  \operatorname{spec} \;=\; \Bigl\{\, 1-\textstyle\sum_{k\in S} e_k \;:\; S\subseteq\{1,\dots,n-1\} \,\Bigr\},
+\]
+all $2^{n-1}$ subsets, which is the block's dimension --- so this is a bijection.
+$|S|$ is the wall number and $S$ the set of occupied one-wall momenta.
+\end{proposition}
+
+\textbf{Status \emph{[V]}, and this is a whole-multiset match rather than a check
+of the top few.} Maximum difference between the sorted measured block spectrum
+and the sorted prediction:
+
+\begin{center}
+\begin{tabular}{c|ccccc}
+$q$ & $n=4$ & $6$ & $8$ & $10$ & $12$ \\\hline
+$2$ & $8.9$e$-16$ & $4.2$e$-15$ & $4.4$e$-15$ & $1.4$e$-14$ & $2.9$e$-14$ \\
+$3$ & $5.6$e$-16$ & $2.4$e$-15$ & $6.6$e$-15$ & $1.1$e$-14$ & $2.6$e$-14$
+\end{tabular}
+\end{center}
+
+\textbf{Verified range:} $q\in\{2,3\}$ for $n=4..12$ (block dimension $2048$ at
+$n=12$); $q\in\{4,5,7\}$ for $n=6,8,10$, all $\le1.4\times10^{-14}$. Nothing is
+checked above $n=12$, where the dense eigensolve stops being affordable.
+
+\emph{Provenance, kept with the claim.} The one-wall ($|S|=1$) case was derived
+here from the edge kernel; the many-wall generalisation is upstream's
+exhaustively verified free-fermion result for the \texttt{linear} graph, relayed
+and then checked independently against our kernel. Upstream's $\varepsilon_k$
+relates to ours by $k\mapsto n-k$: $\varepsilon_k = e_{n-k}$, since
+$\cos((n-k)\pi/n)=-\cos(k\pi/n)$. Upstream never implemented the label curves it
+licenses.
+
+\subsection{Consequences}
+
+\emph{[D] from Prop.~\ref{prop:ff}, \emph{[V]} where a number is quoted.}
+
+\begin{itemize}
+\item \textbf{The subdominant eigenvalue, in closed form at any $n$:}
+  $\lambda_1 = 1-e_1 = 1-\bigl(1-2c\cos(\pi/n)\bigr)/(n-1)$, and the gap is
+  $1-\lambda_1=e_1$. \emph{No eigensolve is needed at any $n$.} At $q=2$:
+  $0.85522847$, $0.93856406$, $0.96272909$, $0.97342725$ at $n=4,6,8,10$
+  \emph{[V]}, matching a direct in-class eigensolve to $\le5.3\times10^{-15}$
+  over $q\in\{2,3,4\}$, $n=4..10$.
+\item \textbf{The gap scales as $e_1 \sim (1-2c)/(n-1)$}, i.e.\ $\Theta(1/n)$ in
+  layers --- and one layer is one gate, so $\Theta(n)$ gates to relax at fixed
+  $\varepsilon$, per site $\Theta(1)$.
+\item \textbf{The two same-sign parity blocks are exactly isospectral} as full
+  multisets: $1.8$e$-15$ to $1.2$e$-14$ at $n=4..10$, $q=2$, equal dimension
+  $2^{n-1}$ \emph{[V]}. \emph{This is not a connectivity fact} --- it holds for
+  the path and for a single fixed matching and fails for cycle, star, complete
+  and the uniform perfect-matching mixture.
+\item \textbf{Every eigenvalue has even multiplicity, in both sectors.} With
+  \texttt{prop:mixedparity} ($\operatorname{spec}(\text{mixed}) =
+  \operatorname{spec}(\text{same,even}) \uplus \operatorname{spec}(\text{same,odd})$)
+  the isospectrality above doubles the whole spectrum, so \emph{a simple
+  eigenvalue anywhere on a path is a bug}. \emph{[V]}: zero odd-multiplicity
+  clusters out of $378$ at $n=10$, for every clustering tolerance from
+  $10^{-13}$ to $10^{-5}$; multiplicities reach $12$. Checked $q\in\{2,3\}$,
+  $n=4..10$, both sectors.
+\item \textbf{Mixed-sector restriction.} Deleting the absorbing all-ones row and
+  column leaves the doubled multiset with exactly one unit eigenvalue removed:
+  $\le2.4\times10^{-14}$ at $q=2$, $n=6,8,10$ \emph{[V]}. The residual grows with
+  $q$ ($5.4\times10^{-12}$ at $q=5$, $n=10$), which is that sector's own
+  conditioning --- its stationary measure has dynamic range $(q^2-1)^n$ --- and
+  is a caution before quoting any $q\ge5$ mixed number.
+\end{itemize}
+
+\subsection{The top of the spectrum is a continuum, not an isolated mode}
+
+\textbf{This is the family's defining difference from \texttt{perfect\_matching}
+and it decides what the approximation scheme can be.} \emph{[V]}, in-class
+(parity block), $q=2$:
+
+\begin{center}
+\begin{tabular}{c|ccccccc}
+$n$ & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\\hline
+$1-\lambda_1$ & 1.45e-1 & 8.82e-2 & 6.14e-2 & 4.65e-2 & 3.73e-2 & 3.10e-2 & 2.66e-2\\
+$g_{\text{out}}(1)$ & 2.21e-1 & 1.10e-1 & 6.24e-2 & 3.88e-2 & 2.57e-2 & 1.79e-2 & 1.30e-2
+\end{tabular}
+\end{center}
+
+where $g_{\text{out}}(1)=1-\lambda_2/\lambda_1=(e_2-e_1)/(1-e_1)$. Against
+\texttt{perfect\_matching}'s same-sign $g_{\text{out}}=0.20$--$0.24$
+\emph{flat in $n$}, this \emph{decays}, as
+$g_{\text{out}}(1)\sim 3\pi^2 c/\bigl(n^2(n-1)\bigr)$ --- predicted
+$1.316\times10^{-2}$ against measured $1.297\times10^{-2}$ at $n=10$. The ratio
+that decides usability is
+\[
+  \frac{\lambda_1-\lambda_2}{1-\lambda_1}\;\sim\;\frac{3\pi^2 c}{n^2(1-2c)}
+  \;=\;\frac{29.6}{n^2}\ \ (q=2),
+\]
+so at $n=10$ the second mode decays only $30\%$ faster than the first per
+relaxation time. The handover depth grows like $n^3$ while depth-to-reach
+$\varepsilon=10^{-1}$ grows like $n$.
+
+\begin{remark}[Consequences for the scheme]
+Rank $1$ is \emph{true} and, at the depths a deliverable is quoted at,
+\emph{vacuous}. Rank $2$ does not rescue it: $\lambda_3$ is as close to
+$\lambda_2$ as $\lambda_2$ is to $\lambda_1$, so there is no cluster boundary at
+which to cut and \texttt{PATTERN.md} rule 6 admits no legal cut below
+$r\sim n$. Prop.~\ref{prop:ff} explains why: a subset-sum spectrum over a smooth
+single-particle band \emph{is} a continuum with no cluster boundary.
+\textbf{No rank floor should travel from \texttt{perfect\_matching} to this
+family.} Independent confirmation from the opposite direction: PM's exact
+degeneracies are exchangeability degeneracies, and a non-exchangeable family
+reverts to the cluster arm.
+\end{remark}
+
+\begin{remark}[A prediction, offered to be falsified]
+The mechanism proposed for the continuum is the connectivity --- a 1D chain has a
+continuous spectral density at the top, giving level spacing $O(n^{-3})$ against
+a gap $O(n^{-1})$ --- so \texttt{graphs/cycle} and both brickwork cells should
+show it too. \textbf{This is a claim awaiting falsification, not a mechanism
+established here.} Note that the \emph{isospectrality} half does \emph{not}
+transfer to the cycle (measured false there), and upstream reports that loops
+destroy the free-fermion structure, so Prop.~\ref{prop:ff} is path-only.
+\end{remark}
+
+\subsection{The exact depth curve, and how depth-to-reach scales}
+
+\emph{[V]}, same-sign, $q=2$, $n=4..10$, all $2^n$ rows, additive deviation
+gauge with reprojection, floor-and-plateau passed at every $n$ kept
+(\texttt{phase1.py}; series in
+\texttt{results/path\_\_relative\_weak\_\_same.json}).
+
+\begin{proposition}[Depth-to-reach collapses onto the closed-form rate]
+\label{prop:reach}
+\[
+   T_{\text{reach}}(\varepsilon,n) \;=\; \frac{\ln\bigl(A(n)/\varepsilon\bigr)}{-\ln\lambda_1(n)},
+   \qquad \lambda_1 = 1-e_1 ,
+\]
+with $A(n)$ flat: $5.67, 4.46, 4.21, 4.31$ at $n=4,6,8,10$.
+\end{proposition}
+
+Tested in the form that does not need $A$: $\alpha(n) :=
+[T(10^{-3})-T(10^{-1})]/\ln 100$ must equal $1/(-\ln\lambda_1)$. Measured against
+the closed form, relative error $7.2\times10^{-7}$ / $1.1\times10^{-4}$ /
+$7.5\times10^{-4}$ / $2.3\times10^{-3}$ at $n=4,6,8,10$. So $T_{\text{reach}}$ is
+$\Theta(n)$ layers, and one layer is one gate.
+
+\emph{Measured, and worth recording as a positive for \textbf{A1}$''$:} the
+maximum over label \emph{pairs} equals the maximum over the diagonal to
+$1.0000$ at every $n$ and every depth in this range, i.e.\ the diagonal collapse
+is exact here. \emph{[V]}, $n=4..10$, $q=2$, all depths to $\varepsilon<10^{-4}$.
+
+\begin{remark}[Why \texttt{PATTERN.md} \S1.2's three-slope test cannot pass here]
+The three slopes $dT/d\ln n$ come out $124.3, 201.3, 278.6$ --- relative spread
+$0.766$ against the $\sim\!0.01$ the step asks for --- and neither diagnosis it
+offers is the cause. The regime \emph{is} asymptotic and there is no
+normalisation error (one layer is one gate, so $s=T$). By
+Prop.~\ref{prop:reach}, consecutive $\varepsilon$ decades must differ in slope by
+$\ln 10 \cdot d[1/(-\ln\lambda_1)]/dn = 5\ln 10 = 11.51$; measured $11.83$ and
+$11.88$. \textbf{The test presumes the $\varepsilon$-dependence of
+$T_{\text{reach}}$ is $n$-independent, which needs a $\Theta(1)$ gap; ours is
+$\Theta(1/n)$.} The invariant that does work is the collapse of
+$[T(\varepsilon_1)-T(\varepsilon_2)]/\ln(\varepsilon_2/\varepsilon_1)$ onto
+$1/(-\ln\lambda_1)$, which holds to $2.3\times10^{-3}$.
+\end{remark}
+
+\begin{remark}[The hazard is that the family looks well behaved where it can be checked]
+\label{rem:invisible}
+Since $g_{\text{out}}(1)=\Theta(n^{-3})$ while $T_{\text{reach}}=\Theta(n)$, the
+product $g_{\text{out}}(1)\,T_{\text{reach}}$ \emph{decreases} like $n^{-2}$, so
+rank~1 must eventually fail. \textbf{But the rate ratio is not the residual, and
+substituting one for the other overstates the effect by three orders of
+magnitude here} --- see the correction below. The residual is
+$\sum_{i\ge2}c_i(b^\ast)\lambda_i^T \big/ c_1(b^\ast)\lambda_1^T$, and the
+amplitudes matter:
+
+\begin{center}
+\begin{tabular}{l|ccccc|cccc}
+$n$ & 6 & 8 & 10 & 11 & 12 & 16 & 20 & 32 & 64\\\hline
+residual & 2.5e-8 & 1.1e-6 & 1.8e-5 & 6.1e-5 & 1.7e-4 & 3e-3 & 1.5e-2 & 9.6e-2 & 2.5e-1\\
+ & \multicolumn{5}{c|}{\emph{[V]}, measured} & \multicolumn{4}{c}{\emph{[D]}, model below}
+\end{tabular}
+\end{center}
+
+\textbf{The competitor is mode $k=3$, not $k=2$.} The dominant label
+$b^\ast=10\cdots01$ is reflection-symmetric, and the one-wall eigenfunction for
+momentum $k$ goes like $\sin(k\pi(j+1)/n)$, which is reflection-\emph{anti}symmetric
+for even $k$. So $u_k(b^\ast)=0$ exactly for every even $k$: measured
+$|u_2(b^\ast)|=8.7\times10^{-15}$ against $|u_1(b^\ast)|=2.08$ and
+$|u_3(b^\ast)|=1.34$ at $n=10$, and $c_2(b^\ast)/c_1(b^\ast)\sim10^{-29}$ at
+$n=6..12$. The extrapolation above is
+$(c_3/c_1)\,(\lambda_3/\lambda_1)^{T_{\text{reach}}}$ with $c_3/c_1\approx0.34$
+(measured $1.70,0.45,0.42,0.37$ at $n=6,8,10,12$, mildly decreasing); it is a
+\emph{model}, it drops $k=5,7,\dots$, and it runs low against the measurement by
+a factor $1.5$--$20$ in the range where both exist. Treat the $n\ge16$ column as
+an order of magnitude.
+
+\textbf{The methodological point, which is not about paths.} A rank-1 fit
+validated on $n\le12$ would show a residual of $10^{-4}$ or better --- perfect by
+any standard this project applies --- and be wrong by $10\%$ at $n=32$.
+\emph{The hazard is not that the family is badly behaved; it is that the family
+looks well behaved exactly where it can be checked.} That is a warning about
+method rather than about this connectivity, and it is recorded here
+\textbf{before any fit exists}, which is the only time such a warning is worth
+anything.
+\end{remark}
+
+\begin{remark}[Correction, kept because the wrong version is the plausible one]
+An earlier version of this remark reported the residual as
+$\exp(-g_{\text{out}}(1)\,T_{\text{reach}})$ --- $1.7\%$ at $n=10$ rising to
+$89\%$ at $n=64$. That is the ratio of the \emph{rates}
+$\lambda_2^T/\lambda_1^T$ with the \emph{amplitudes} discarded, and it
+overstates the residual by $1.0\times10^3$ at $n=10$ (measured $1.8\times10^{-5}$).
+The error was found by running the \S2.8 ablation before fitting anything, which
+is the only reason it did not reach a fitted constant. \emph{A ratio of decay
+rates is not a residual; the check is whether the competing mode has any
+amplitude at the label you are evaluating at.}
+\end{remark}
+
+\subsection{The dominant label, and the amplitude}
+
+\emph{[V]} over the box stated. Same-sign, $q=2$, site 0 leftmost.
+
+\begin{proposition}[Dominant label --- curve claim \emph{and} amplitude claim]
+\label{prop:label}
+The weak relative error is attained at the \textbf{two-endpoint label
+$10\cdots01$} in the even-parity class (tie count $1$), and at a
+\textbf{single-endpoint label} $0\cdots01$ / $10\cdots0$ in the odd-parity class
+(tie count $2$, the reflection pair). Even parity attains the maximum over the
+two. The curve argmax and the amplitude argmax coincide above the handover depth.
+\end{proposition}
+
+\textbf{Verified range:} $n=4..9$, $T\ge T_{\text{hand}}(n)$ with
+$T_{\text{hand}} = 2,5,10,25,25,25$ at $n=4,\dots,9$, measured to $T=200$ or
+until $\varepsilon_r<10^{-4}$. \textbf{Exceptions (the shallow end):} below
+$T_{\text{hand}}$ the argmax is all-ones or a near-all-ones label with tie counts
+up to $7$; $n=8$ and $n=9$ sit at all-ones through $T=3$. \emph{No late-depth
+exception in the measured range}, unlike the calibration family. Not checked at
+$q\ne2$ and not above $n=9$; no proof. \emph{Both kinds of claim are recorded
+because they coincide here; a range established for one still does not transfer
+to the other elsewhere.}
+
+\textbf{The tie count is load-bearing, not decoration.} At $n=8$ odd parity a
+bare argmax reports $00000001$ at $T=50$ and $10000000$ at $T=200$ --- the same
+reflection pair, no crossover. A table without tie counts would record a
+spurious late-depth change of identity.
+
+\subsection{The amplitude is certifiable pointwise here, and \S0.3 says why}
+
+The rank-1 amplitude is $c_1(b^\ast) = u_1(b^\ast)^2$, computed from the
+$2n$-character wall block. Checked \emph{pointwise-relatively} at the argmax
+label (not as an absolute entrywise difference, which certifies nothing about a
+tail value): relative error $5.6\times10^{-16}$ to $2.1\times10^{-14}$,
+$n=4..10$, both parities. \emph{[V]}
+
+\textbf{Why it passes is the family fact.} $\sigma(b^\ast)=c_1(b^\ast)\pi(b^\ast)$,
+the share of the $L^2(\pi)$ norm at the extremal label, is
+$0.375, 0.174, 0.093, 0.054$ at $n=4,6,8,10$ --- decaying like $1/n$, \emph{not}
+exponentially. \texttt{PATTERN.md} \S0.3 records $\sigma\sim10^{-29}$ for
+\texttt{perfect\_matching}'s mixed sector, which is what permits a relative
+amplitude error of $10^{13}$ there. \textbf{The path's extremal label is not in
+the deep tail of $\pi$}, so the $2\eta/\sqrt{\sigma}$ amplification is
+$O(\sqrt n)$ rather than $e^{O(n)}$. That is a property of this family and must
+be re-measured before the same conclusion is drawn anywhere else.
+
+\emph{The check is not vacuous:} the relative error taken as a maximum over
+\emph{all} labels does blow up, to $10^1$--$10^2$, at labels where the
+eigenfunction has a node --- which is why it must be read at the argmax.
+
+\textbf{Cross-check closing the loop with Prop.~\ref{prop:reach}.} $c_1(b^\ast)$
+(even parity) is $5.666, 4.462, 4.213, 4.312$ at $n=4,6,8,10$; the amplitude
+$A(n)$ extracted independently from the propagated curve is
+$5.67, 4.46, 4.21, 4.31$. The two routes share no code --- a propagated deviation
+curve and a $2n$-character eigenvector --- so this is \S2.5's ``restriction
+reproduces the exact curve'' passing, by agreement rather than by construction.
+
+\section{Assumptions used}
+
+\begin{itemize}
+\item \textbf{A6 (reversibility)} --- holds at \emph{every} depth
+  (\S2.2, \emph{[V]}). Licenses the diagonal collapse, the ratio-gauge deviation
+  recursion, the $\chi^2$ bridge, the symmetrised gauge, and the lumped
+  relative-error readout.
+\item \textbf{A7 (which $\pi$)} --- two closed classes per sector, verified as
+  the rank-2 Haar projector: $\operatorname{rank}K_{\text{Haar}}=2$ with
+  idempotence and absorption $\le1.7\times10^{-16}$, $n=3,4,5$, $q=2,3$, both
+  sectors \emph{[V]}. In the character basis these are the two zero-wall states
+  $\chi_\emptyset$ and $\chi_{[n]}$.
+\item \textbf{A4 (conjugation invariance)}, \textbf{A5 (inter-layer local
+  invariance)} --- asserted via \texttt{shared.kernels}; A5 additionally tested
+  by the depth-2 comparison against the full two-copy oracle \emph{[V]}.
+\item \textbf{A1 (transposition invariance)} --- \emph{declared \emph{[D]}, not
+  verified.} Every layer is one i.i.d.\ Haar gate, so the depth-$T$ layer word is
+  a single repeated letter and is trivially a palindrome; the mechanism that
+  makes A1 fail for brickwork at even depth is absent, and detailed balance of
+  $K^5$ corroborates that the reversed word is the forward word. \textbf{No
+  orientation-word sweep exists in this repo to measure it against}, so the four
+  strong notions inherit the \emph{[D]} status. Open for the Theorist.
+\end{itemize}
+
+\section{Open questions}
+
+\begin{enumerate}
+\item \textbf{The amplitude.} The eigen\emph{values} are exact and free
+  (Prop.~\ref{prop:ff}); the eigen\emph{vectors} are Slater determinants over the
+  one-wall modes. Upstream notes that implementing the determinant-formula label
+  curves ``would make linear graphs exact and polynomial at any $N$'' and
+  \textbf{that they never implemented it}. If it lands, this family's Phase 2 is
+  not semi-empirical at all. The determinant formula is a \emph{pointwise}
+  object, which is the shape \texttt{PATTERN.md} \S0.3 demands --- an
+  $L^2$-accurate eigenvector cannot certify an amplitude at the extremal label,
+  which sits in the tail of $\pi$.
+\item \textbf{What functional form replaces ``amplitude $\times\lambda_1^T$''
+  once $n$ is large enough for the continuum to bite?} \emph{This is the live
+  question and the family was set down in front of it.} Stated so whoever
+  resumes need not re-derive the plan:
+
+  \emph{Where it stands.} At the sizes reachable now the question is not yet
+  live --- rank~1 is good to $1.7\times10^{-4}$ at $n=12$
+  (Rem.~\ref{rem:invisible}), so a rank-1 Phase 2 would pass every check
+  available. The model says the residual reaches $10^{-2}$ near $n=20$ and
+  $10^{-1}$ near $n=32$.
+
+  \emph{What I would have measured, and why it needs no fitted constant.} The
+  exact curve at the dominant label is
+  $\varepsilon_r(T)=\sum_{S}c_S(b^\ast)\bigl(1-\sum_{k\in S}e_k\bigr)^{T}$ over
+  subsets $S$, with the $e_k$ already exact (Prop.~\ref{prop:ff}) and
+  $c_S(b^\ast)$ the squared eigenvector value. Every ingredient is a computed
+  quantity, so the truncation to $|S|\le m$ is an \emph{ablation}, not a fit:
+  increase $m$, report the residual in layers against the exact curve, and read
+  off how $m$ must grow with $n$. Two things make it cheap and one makes it
+  informative. Cheap: reflection symmetry kills every even-$k$ one-wall mode at
+  $b^\ast$ exactly, so the surviving one-particle terms are $k=1,3,5,\dots$;
+  and the subsets that matter at $T\sim n$ have $\sum_{k\in S}e_k\lesssim 1/T$,
+  i.e.\ $|S|\lesssim5$, so the sum is over a small low-energy sector rather than
+  over $2^{n-1}$ subsets. Informative: with $T\sim n$ and $e_k\sim k^2/n^3$, the
+  combination $T\sum e_k$ depends on $n$ only through $k\pi/n$, which is what
+  makes a \textbf{scaling collapse} the natural candidate shape --- and a
+  collapse is falsifiable without a free parameter, unlike a fitted exponential.
+
+  \emph{What would have to come from the Theorist rather than from measurement:}
+  whether $c_S(b^\ast)$ has a closed form. The eigenvectors are Slater
+  determinants over the one-wall modes, so a determinant formula is the obvious
+  candidate and upstream says implementing it ``would make linear graphs exact
+  and polynomial at any $N$'' --- and that they never did. \textbf{Do not fit a
+  single exponential to bridge this gap};
+  Rem.~\ref{rem:invisible} is the reason, and rule 5 is the rule.
+\item \textbf{A1} --- see \S4.
+\item \textbf{Does the continuum recur on \texttt{graphs/cycle} and the brickwork
+  cells?} A cheap falsification for whoever activates them.
+\end{enumerate}
+
+\end{document}

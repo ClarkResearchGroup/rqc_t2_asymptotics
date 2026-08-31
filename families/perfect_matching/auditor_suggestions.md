@@ -2644,3 +2644,470 @@ complement is a wrong number — prefer the factor"*.
    "merge, MEASURED, `T >= T*`, with `T*=3` for `n<=12` and `2` for `n>=14`" —
    dropping the `—` that this file's own table puts in the `n=4` column.
    (Filed to him separately.)
+
+
+---
+
+# Review C21 — 2026-08-31, Adam Auditor. Scope audit of the strong-notion
+# single-label / single-diagonal reduction
+
+**Assignment (from the user, via the Manager).** The perfect-matching *strong*
+notions are computed from one entry of a lumped mixed-sector chain, while the
+quantity they are supposed to equal is a max over all label pairs. How far does
+that propagate, would anything catch it if the argmax moved, and what should the
+epistemic labels be.
+
+**Environment.** `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2),
+`PYTHONPATH` at the repo root. Every number below was measured this session on
+the dense `2^n` route or on the family's own chains; where I only argued, I say
+so. Nothing here was run above `n = 14` on an all-label route (`n = 512` on the
+class-lumped proxy).
+
+**The single most important sentence in this review.** *The reduction splits
+into two halves with completely different epistemic status, and the project
+treats them as one.* Half A ("the pair max sits on the **diagonal**") is a
+**theorem**, unconditional in `n`, `q` and `T`, and I give the proof and its
+scope below. Half B ("that diagonal is the **weight-one** one") is a genuine
+measured claim with a genuine range, and it is the only thing at risk. Framing
+the finding as "the strong notions rest on an `n <= 10` assumption" is
+pessimistic by one half and imprecise about the other.
+
+## What checked out, measured this session
+
+Recorded because a verification that is not written down gets redone.
+
+- **The diagonal the chain reads IS the full pair max**, exactly. `label`
+  coordinate of `mixed_chain.relstrong_curves` against
+  `reference/extremal_row.json`'s `eps_r at the extremal row` (a max over all
+  `2^n` columns): ratio `1.000000000` at `n = 8, 10, 12`, `q = 2, 3`,
+  `T = 4, 8, 12` -- 18 of 18 cells. Independently, on the dense route,
+  `pairmax / diag(h=1)` is `1.00000000` at `n = 8, 10`, `q = 2, 3`, every
+  `T = 1..40`, and `pairmax` is attained at `(b, b)` with `h(b) = 1` at
+  `n = 12` and `n = 14`, `q = 2`, `T = 1..12`.
+- **The `class` coordinate is NOT that quantity at small `(n, T)`** and is a
+  strict under-report: `141.4` against `206.3` at `n = 8, T = 4` (`1.46x`),
+  `1.30e7` against `2.72e7` at `n = 12, q = 3, T = 4` (`2.09x`). It converges
+  to it at the crossing depths, which is what `stage_relative_strong`'s gate 2
+  measures and states the range of. No action -- recorded so that nobody reads
+  the `class` rows as the notion at shallow depth.
+- **`sec:f-relstrong`'s sector ratio is exactly right.** "the mixed sector
+  beats same-sign by `8.1x` to `7.9e4`": over its own stated grid (`q=2`,
+  `n=4,6,8,10`; `q=3`, `n=4,6,8`; `T=1,2,3,4,6,8,12`) I measure min `8.114` at
+  `(n,q,T) = (4,2,1)` and max `7.91e4` at `(8,3,2)`. Reproduced, not assumed.
+- **The additive label claim extends further than the repo records it.**
+  Measured fresh: the mixed additive argmax has `h = 1`, the mixed sector wins,
+  at `n = 8, 10`, **`q = 3`** (never recorded here at all), `T = 1..30`; and at
+  `q = 2`, `n = 8, 10`, `T = 1..50` -- i.e. past `T = 12`, up to the roundoff
+  floor, which announces itself as the tie count jumping from 1 to `n`.
+
+### [correctness] F46 The mixed diagonal collapse for this family is a THEOREM. Three files treat it as unlicensed or as an `n <= 10` measurement — OPEN
+
+**Where:** `shared/notions.py:875-889` (`relative_error` docstring);
+`theory/convergence_reductions.tex` `sec:relstrong` (c);
+`families/perfect_matching/theory.tex` `sec:f-relstrong`, "The label"
+paragraph; `families/perfect_matching/mixed_chain.py` `stage_relative_strong`
+(cites no assumption for the collapse at all).
+
+**Finding.** `relative_error`'s docstring says flatly
+
+> "There is NO diagonal collapse in the mixed sector: `relative_strong` cannot
+> be read off diagonal entries."
+
+`convergence_reductions.tex` `sec:relstrong` (c) says the opposite for this
+family -- *"true for the perfect-matching family (where it is a theorem,
+because each sector's vectorization is independently a convex combination of
+projectors)"* -- and gives no proof. `sec:f-relstrong` treats it as a
+measurement, `[VERIFIED, n<=10]`. The family route cites neither. Four
+statements, no shared label, and they have never had to meet on a page
+(auditor notes: *a label is a collision detector*).
+
+**The theorem, five lines, and it is unconditional in `n`, `q` and `T`.**
+
+1. One PM layer's moment operator is `E_M [ ox_{e in M} P_e ]`, an average over
+   perfect matchings of a tensor product of **orthogonal** projectors, hence
+   self-adjoint PSD on the Hilbert--Schmidt space.
+2. The layer word is that one operator repeated (i.i.d. layers), so
+   `Phi^T` is PSD for **every** `T`, even and odd.
+3. `{Pi_b}` is an orthogonal basis of the commutant with
+   `Tr Pi_b = (q^2-1)^{h(b)} ~ pi(b)`, so the pi-symmetrised label kernel
+   `S(b,a) = <Pi_b, Phi^T Pi_a> / sqrt(Tr Pi_b Tr Pi_a)` is the **Gram matrix**
+   of `Phi^{T/2}` on an orthonormal set. Symmetric, PSD.
+4. `Phi_Haar` is the spectral projector at eigenvalue 1 of a PSD contraction, so
+   `Phi^T - Phi_Haar` is PSD too, and
+   `u_T(b,a) = K^T(b,a)/H(b,a) - 1 = sum_{i>=2} lam_i^T f_i(b) f_i(a)`.
+5. A PSD matrix satisfies `|u(b,a)| <= sqrt(u(b,b) u(a,a)) <= max_c u(c,c)`.
+   **So the max over pairs equals the max over the diagonal.**
+
+**Measured, both directions, so this is not an argument standing alone.**
+
+| object | `lam_min` of the pi-symmetrised **one-layer** kernel | global pairmax / global diagmax |
+|---|---|---|
+| PM mixed, `q=2,3,5`, `n=4..10` | `-3e-15 .. -4e-17` (PSD to roundoff) | `1.000000000000` at every `T=1..20` |
+| PM same-sign, same grid | `-2e-16 .. -4e-17` | `1.000000000000` at every `T=1..20` |
+| `tests/witness.py` same-sign | `+8.605e-2` (PSD) | `1.0000` at `T=1..6` |
+| `tests/witness.py` **mixed** | **`-7.856e-2` (NOT PSD)** | `4.835 / 1.000 / 5.103 / 1.000 / 4.628 / 1.000` at `T=1..6` |
+
+The witness's `~5x` counterexample -- the very number `relative_error`'s
+docstring rests on -- is **odd powers of a negative eigenvalue**, and it
+disappears at even `T` exactly as the theorem predicts. The mechanism is
+identified, not merely consistent.
+
+**The distinction that makes the two docstrings compatible, and it is
+load-bearing: the theorem is about the GLOBAL pair max, not the per-row max.**
+Up to `1013` of `1024` rows have their own row max off the diagonal at
+`n = 10` -- which is F45's `n=4` same-sign observation, generalised, and is
+*not* a counterexample to anything `relative_strong` computes, because
+`relative_strong` is a global max.
+
+**Suggested fix.**
+
+1. `shared/notions.py:885` -- replace the flat sentence with the conditional
+   one, and name the condition: *"the global pair max equals the global
+   diagonal max whenever the depth-`T` moment operator is PSD self-adjoint;
+   sufficient are (i) an i.i.d. layer word with a PSD layer (measured
+   `lam_min >= -3e-15` for PM, both sectors, `q=2,3,5`, `n<=10`, and derivable
+   from the layer being a convex combination of tensor products of orthogonal
+   projectors), (ii) `T` even with a self-adjoint layer, (iii) A1'' (a
+   mirror-square word). NOT available for an alternating layer word at odd
+   depth -- a product of two PSD operators need not be PSD. The per-ROW max is
+   a different statement and is false: up to 99% of rows attain their own max
+   off the diagonal."*
+2. Add `shared/kernels.assert_layer_psd(L, pi, tol)` -- one `eigvalsh` -- and
+   call it in `mixed_chain.relstrong_curves` next to `assert_detailed_balance`,
+   which is the guard it belongs beside. It is **not** vacuous: it fires on
+   `tests/witness.py`'s mixed layer at `-7.9e-2`, which is a real object in
+   this repo, and that is its recorded witness.
+3. `theory.tex` `sec:f-relstrong` -- the "diagonal" half of the label
+   paragraph becomes **`[D]`**, unconditional in `n`, `q`, `T`, with the
+   five-line proof or a pointer to it. **Only the "weight-one" half keeps a
+   verified range**, and it should be stated as its own sentence (see F47).
+4. `convergence_reductions.tex` `sec:relstrong` (c) -- the claim is right, the
+   argument sketch is right, and it needs the Gram step written out plus the
+   scope clause "i.i.d. layer word", because as it stands the sentence would
+   also be read onto brickwork, where it is false at odd depth. (Theo's file;
+   routed, not edited.)
+
+### [correctness] F47 `relative_strong` has no label-claim gate at all, and its evidence is in a JSON nothing reads — OPEN
+
+**Where:** `families/perfect_matching/mixed_chain.py`
+`stage_relative_strong` (lines 543-684); `reference/extremal_row.json`;
+`tests/test_pm_depth_series.py`.
+
+**Finding.** `stage_additive_strong` opens with
+`assert_additive_label_claim()`. `stage_relative_strong` has no counterpart.
+Its three gates are: the four written crossings (`RELSTRONG_QUOTED`), the two
+coordinates agreeing, and the transposed-applier control. **None of the three
+can see the label claim**, and gate 1 cannot in principle: `RELSTRONG_QUOTED`
+was copied out of `sec:f-relstrong`, whose numbers were produced by the same
+identification, so it gates arithmetic drift against a number that shares the
+assumption. That is the ninth shape in my notes -- *a check is only a check if
+nothing upstream has already guaranteed its result* -- one level up, at the
+level of the reference rather than the code.
+
+I checked the natural candidates and **nothing in the repo would catch a moved
+argmax at `n > 14`. Stating that plainly is the most important line in this
+review.**
+
+| candidate catcher | why it cannot fire |
+|---|---|
+| `RELSTRONG_QUOTED` (gate 1) | the document's numbers came from this identification |
+| gate 2, class vs label coordinate | both coordinates read the **same** `k=1` state; a moved argmax moves both identically |
+| gate 3, transposed applier | tests the applier direction; blind to which state is read |
+| `strong >= weak` | asserted in `tests/test_notions.py:346,492` for **additive** only, on the dense route at `n <= 8`; there is no such assertion anywhere on the lumped route, and `relative_weak` (same-sign) is `250x`--`5e5x` smaller than `relative_strong`, so the inequality has three to six orders of slack and could not bind even if it were asserted |
+| tie counts | recorded only where an all-label sweep ran, i.e. `n <= 14` |
+| `chi^2` bridge | relates the additive diagonal to the relative diagonal -- both from the same assumption -- and `mixed_chain` itself records it as vacuous above `n ~ 32` |
+| `_addstrong_gate_multiplicity` | detailed balance; blind to which state is read |
+| the roundoff floor / plateau guards | a wrong-label curve is a perfectly clean exponential |
+
+And `reference/extremal_row.json`, which is the actual evidence for the
+relative claim, **is read by no code in the repo** (`grep -rn extremal_row
+--include='*.py'` returns only its own generator). *After finding a guard, grep
+its return value, not only its definition* -- here, after finding evidence,
+grep its consumer.
+
+**Suggested fix.** Add `assert_relative_label_claim()` to `mixed_chain.py`,
+called first in `stage_relative_strong`, shaped exactly like
+`assert_additive_label_claim` and reading **two** files because the evidence is
+split:
+
+```python
+def assert_relative_label_claim():
+    """ [V] q=2: n=4,6,8 (all_notions 'sweep': arg_relative_mixed,
+        arg_relative_col_mixed EQUAL and h=1; ties_relative_mixed == n;
+        strong_sector_relative == 'mixed'), T=1..12;
+        n=14 ('sweep_fast': ROW argmax h=1 and sector mixed only -- the
+        column diagnostics are NOT recorded there, so n=14 verifies the
+        weight-one half and not the diagonal half);
+        q=2,3: n=8,10,12, T=4,8,12 (extremal_row.json, h==1, ties==n).
+        EXCEPTION n=2: h=2 and the sectors tie.
+        The DIAGONAL half is [D] and needs no range -- see F46. """
+```
+plus a `tests/test_pm_depth_series.py` test in the shape of
+`test_the_additive_label_claim_holds_and_keeps_its_exception`.
+
+**And say what the assert is and is not.** Like its additive twin it re-reads a
+stored file, so it is a **tripwire on the recorded evidence**, not a check at
+the `n` the numbers are used. Name it accordingly and put the sentence *"this
+cannot fire at `n > 14`; the reduction there is an extrapolation"* in the
+docstring, so its silence is never read as coverage. (Same reason
+`assert_additive_label_claim` should carry it: it is silent by construction at
+every `n` in `ADDSTRONG_SIZES` except `8`.)
+
+### [correctness] F48 `sec:f-addstrong` cites a RELATIVE-error measurement as the verification of the ADDITIVE label claim — OPEN
+
+**Where:** `families/perfect_matching/theory.tex` `sec:f-addstrong`,
+the paragraph beginning "Both halves of that `delta` are now facts".
+
+**Finding.** The text reads:
+
+> "$h=1$ is the extremal row **[VERIFIED here]**: exhaustive over all $n+1$
+> weight classes, $q=2$ and $q=3$, even $n=8,10,12$, $T=4,8,12$ ... (`extremal_row.py`)."
+
+`extremal_row.py` computes `NO.pair_functional`, records
+`notion='relative_strong'`, and its docstring says it exists for the
+relative-strong row. It is **not** a measurement of the additive argmax.
+`PATTERN.md` section C 2.1 forbids this transfer by name -- *"a dominant-label
+claim proved for `relative_weak` does not transfer"*, *"the additive argmax is
+empirically a different label"* -- `mixed_chain.py:704-707` says in a comment
+that it is checking against `all_notions.json` "NOT against `extremal_row.py`,
+which measures the relative-strong argmax", and
+`working_notes.md:2463` already records someone making this exact mistake once.
+Third occurrence of one confusion; the conclusion is right both times, which is
+what lets it survive (the project's signature failure).
+
+**The imported range is wrong in both directions, which is the actionable part.**
+The two claims' evidence sets are not nested:
+
+| | `n` | `q` | `T` |
+|---|---|---|---|
+| additive, actual evidence (`all_notions.json`) | 4, 6, 8, **14** | **2 only** | 1..12 |
+| relative, actual evidence (`extremal_row.json`) | 8, 10, **12** | **2 and 3** | 4, 8, 12 |
+
+So `sec:f-addstrong` currently claims `q=3` coverage for the additive claim
+that the repo does not have, and drops the `n=14` coverage that it does have.
+`sec:f-addstrong` then quotes `kappa(3)`, `c(3)` and `p` at `q = 3, 4, 5`, all
+of which rest on `delta = q^2/n` at `h = 1`.
+
+**Suggested fix.**
+
+1. Replace the citation with `reference/all_notions.json`
+   (`arg_additive_mixed` / `ties_additive_mixed` / `strong_sector_additive`)
+   and the exact range `q=2`, `n=4,6,8,14`, `T=1..12`, exception `n=2`.
+2. State that the additive claim at `q >= 3` is **not verified in this repo**,
+   or run it. I ran it: the mixed additive argmax has `h=1`, tie count `n`, and
+   the mixed sector wins, at `q=3`, `n=8,10`, `T=1..30` (above the floor), and
+   at `q=2` out to `T=50`. That is 20 minutes of `extremal_row.py`-shaped work
+   to make a recorded row; until it is recorded, the sentence should say
+   `q = 2` only.
+3. `extremal_row.py` is a good file and its stage should gain a sibling
+   `stage_argmax_row_additive` computing `TVD` instead of `pair_functional` on
+   the same `n+1` representative rows -- same licence, same cost, and it is
+   what would have prevented this.
+
+### [correctness] F49 The recorded tie count on the relative-strong argmax is the COLUMN count, and it is quoted as if it were the label-pair count — OPEN
+
+**Where:** `families/perfect_matching/theory.tex` `sec:f-relstrong`,
+"argmax with tie count $1$"; `shared/notions.py` `notions_at_depth`
+(`ties_relative_col_*` vs `ties_relative_*`).
+
+**Finding.** Measured over all `2^n x 2^n` label pairs, the number of pairs
+attaining the relative max is exactly `n`: **4, 6, 8, 10** at `n = 4, 6, 8, 10`
+(`q=2` and `q=3`, `T = 1,2,3,4,6,8,12`, 56 of 56 cells). The `1` in the
+document is `ties_relative_col_mixed`, the tie count among **columns within the
+winning row**, which is a different and also correct number. The recorded
+`ties_relative_mixed` is `n`.
+
+This is the class-multiplicity slip `rows.py` warns about in its own docstring
+(*"Getting it wrong would say '2 labels are optimal' where 6 are"*), and it
+matters here because the whole point of the claim is that the extremal object
+is a **class** -- which is what licenses the `S_{n-1}` lumping. A tie count of
+`1` says the opposite.
+
+**Suggested fix.** `sec:f-relstrong`: "argmax with tie count `n = C(n, n-1)`
+over all label pairs -- the whole weight-one class and nothing else -- and tie
+count `1` among the columns of the winning row." Both numbers, both named. The
+additive paragraph already gets this right (`ties == n`, asserted); make the
+two paragraphs say the same thing.
+
+### [correctness] F50 The extrapolation is in DEPTH as well as in `n`, and for `relative_strong` the depth factor is the larger one. No document says so — OPEN
+
+**Where:** all four affected documents.
+
+**Finding.** Every discussion of this reduction I found -- the brief, both
+`theory.tex` sections, `epsilon_scaling.tex` `sec:code`, the status
+board -- states the range as an `n` range. The label claim's evidence is also
+bounded in `T`, at `T <= 12` (`all_notions`) or `T in {4,8,12}`
+(`extremal_row`), and the numbers are read far outside it:
+
+| row | verified `T` | `T` at which the recorded numbers are read | factor |
+|---|---|---|---|
+| `relative_strong` | `<= 12` | `12.5` (`n=8`) to **`1545`** (`n=1024`, `eps=1`); `1.51n + O(log n)` | up to **129x** |
+| `additive_strong` | `<= 12` | `18.6` (`n=256`, `eps=0.1`) to `~48` (`n=4096`, `eps=1e-9`) | up to **4x** |
+| `additive_strong`, Fable T23 | `<= 12` | `tau_1` to `~80`, i.e. `T ~ 100` at `n=4096`, `eps=1e-30` | up to **8x** |
+
+`PATTERN.md` 2.2 is explicit that a dominant-label claim *"is an interval in `T`,
+never a bare"* statement, and that it *"can fail at both ends, and usually
+does"* -- with the recorded late-end failure being *"the assumption that the max
+is attained at the extremal label ... is false in the large-depth regime"* in
+the calibration family. That is precisely the regime `relative_strong` operates
+in.
+
+**What I measured about it, and the direction is reassuring.** The margin
+`d(h=1)/d(h=2)` on the exact per-label diagonal **plateaus in `T` and grows in
+`n`**: `12.8, 19.9, 31.0, 46.7` at `n = 8, 10, 12, 14` (`q=2`, plateau value,
+reached by `T ~ 8` and flat to `T = 40`). Roughly `n^2`. On the class-lumped
+proxy, which reaches the operating depths, `d1/d2` is `67, 329, 1400, 5754,
+23309, 93800` at `n = 16, 32, 64, 128, 256, 512`, and `k = 1` is the argmax at
+every `k = 1..6` and every depth tried including `T = 179` at `n = 128` and
+`T = 1.4n`. **Nothing trends towards a crossover; everything trends away from
+one.**
+
+**Suggested fix.** Every place the range is quoted, quote it as `(n, T, q)`,
+not `n`. Concretely: `sec:f-relstrong` "**[V]** `q = 2`: `n <= 14`, `T <= 12`;
+`q = 3`: `n <= 12`, `T in {4,8,12}`. Used at `T` up to `1.51n`; the
+extrapolation in `T` is larger than the one in `n`."
+
+### [correctness] F51 The `[V]` on 144 recorded rows does not say what it is conditional on, and the caveat that exists is on the wrong rows — OPEN
+
+**Where:** `families/perfect_matching/reference/mixed_chain.json`, all three
+stages; `families/perfect_matching/mixed_chain.py` `record()` /
+`_addstrong_rows()` / `stage_relative_strong`.
+
+**Finding.** Three tiers of caveat quality in one file, and they are inversely
+related to how far the numbers are extrapolated:
+
+| stage | result rows | `status` | `note` |
+|---|---|---|---|
+| `additive_strong` | 64 | `[V]` / `[V] (= additive_strong by prop:meas at k=2)` | **carries it**: "equals `additive_strong` within the label claim's verified range (`q=2, n<=14, T<=12`) and is a LOWER BOUND on it outside" |
+| `additive_strong_eps` | 54, `n` to 4096, `eps` to `1e-9` | same | **omits it** -- the note is about the eps axis only, although `stage_additive_strong_eps` does call `assert_additive_label_claim` |
+| `relative_strong` | 90, `n` to 1024 | `[V]` | **empty** -- no note at all, and no label-claim gate anywhere in the stage (F47) |
+
+`PATTERN.md` section C 2.1's own rule is *"Anything reported past the largest
+`n` at which an all-label sweep was actually run is a lower bound and must be
+labelled one."* By that rule 144 of 208 recorded rows are mislabelled, and the
+one stage that gets it right puts it in `note` where no consumer reads it,
+while `status` -- the field the status board and every downstream reader use --
+says `[V]`.
+
+**Suggested fix.** Two fields, both machine-readable, on every row of all three
+stages:
+
+```python
+identification='weight-one mixed Pauli, exact where the label claim holds'
+identification_range=dict(q=2, n_max=14, T_max=12,
+                          also=dict(q=3, n_max=12, T=(4, 8, 12)),
+                          exception='n=2: h=2, sectors tie')
+status='[V | label claim]'   # or '[V]' inside the range
+```
+and `status='[V | label claim]'` for every row outside `n <= 14, T <= 12`.
+The literal string is a suggestion; what is not negotiable is that the
+conditionality reaches `status`, because that is the field that travels.
+
+### [correctness] F52 Proposed epistemic labels, and the two status-board cells — OPEN
+
+**Where:** `status/status.json` (`perfect_matching.data`), and every claim
+listed below.
+
+**Finding.** `status.json`'s schema is `data{notion: [max_n, converged?]}`.
+`relative_strong` reads `[1024, true]` and `additive_strong` /
+`measurable_strong` read `[4096, true]`, with no field in the schema that could
+express "the identification was verified to 14". The board is not wrong under
+its own schema -- `_note` says the colour is "can we see convergence to a clean
+asymptotic form yet" -- but a reader takes green at 4096 as "checked at 4096",
+and one number cannot carry both facts.
+
+**Suggested labels, claim by claim.** `[D]` derived / `[V]` verified /
+`[F]` fitted / `[I]` imported-or-open.
+
+| claim | now | proposed | range qualifier |
+|---|---|---|---|
+| global pair max = global diagonal max, PM, both sectors | `[V, n<=10]` | **`[D]`** | none needed -- unconditional in `n, q, T` for an i.i.d. layer word (F46) |
+| the per-ROW max is on the diagonal | implied | **false**, and should be recorded as an explicit non-claim | up to 99% of rows violate it |
+| the diagonal argmax is the weight-one label, relative | `[V, n<=10]` | **`[V]`** | `q=2`: `n<=14`, `T<=12`; `q=3`: `n<=12`, `T in {4,8,12}`; exception `n=2` |
+| the row argmax is the weight-one label, additive | `[V]` | **`[V]`** | `q=2`: `n<=14`, `T<=12`; exception `n=2`. **`q>=3` unverified in-repo** (F48) |
+| mixed sector attains the strong max | `[V]` | **`[V]`** | same ranges; measured `251x`--`5e5x` margin at `n=8,10` |
+| `mixed_chain.json:relative_strong`, 90 rows, `n=8..1024` | `[V]` | **`[V \| label claim]`** | value is exact; identification is `n<=14, T<=12` |
+| `mixed_chain.json:additive_strong` + `_eps`, 118 rows, `n=8..4096` | `[V]` | **`[V \| label claim]`** | same |
+| `eq:relstrongamp`, `eq:relstrongdepth` | `[VERIFIED, 128<=n<=1024]` | **`[V \| label claim]`**, plus `[F]` on `a_q` | the `[V]` is of the *formula against the curve*; the *curve* is the notion only under the label claim |
+| `eq:rv-addstrongdepth` / `sec:rv-addstrong` | unlabelled | **`[D \| label claim]`** | no status or range appears in section 2 at all -- see below |
+| `epsilon_scaling.tex` `sec:measurement` table | `[V]` | **`[V \| label claim (1)]`** | its own `sec:code` (1) states the range correctly; the table does not inherit it |
+| `_agents/fable/t23` "Evidence (all `[V]`)" | `[V]` | **`[V \| label claim]`** | `n` to 4096, `eps` to `1e-30`, i.e. `T ~ 100` against a claim verified at `T <= 12` |
+
+**Two placement defects, both the shape my notes call "a licence stated below
+the step it licenses has not been stated":**
+
+- `theory.tex` **"Asymptotic forms in full"** (`sec:rv-addstrong`, `sec:rv-relstrong`)
+  presents boxed formulas with **no status tag and no range**, deferring both
+  to `sec:f-*` fifteen hundred lines below. The summary table in section 1 has
+  neither either. A reader stops at the box.
+- `epsilon_scaling.tex` `sec:code` states claim (1) with a **perfect** range
+  (`[V]`, `q=2`, `n=4,6,8,14`, `T=1..12`, and the `n=2` exception) -- it is the
+  best-labelled statement of this claim anywhere in the repo -- and
+  `sec:measurement`, 750 lines earlier, carries a bare `[V]`. The correct fact
+  is present and the reader will not have reached it.
+
+**Suggested fix for the board.** Add a sibling key rather than overloading
+`data`:
+
+```json
+"perfect_matching": {
+  "data": { "relative_strong": [1024, true], "additive_strong": [4096, true] },
+  "identified_to": {
+    "relative_strong":  [14, 12, "q=2; q=3 to n=12, T in {4,8,12}"],
+    "additive_strong":  [14, 12, "q=2 only; q>=3 unverified"],
+    "measurable_strong":[14, 12, "= additive_strong by prop:meas at k=2"]
+  }
+}
+```
+and one line in `_note` or a new `_identified_to` key: *"`data` is how far the
+VALUE was computed; `identified_to` is how far the value was verified to BE the
+notion. They differ by a factor of 73 in `n` and 129 in `T` on the strong rows,
+and the second is the one a claim rests on."*
+
+**Two cheap gates that would make the extrapolation a measurement instead**,
+both proposed with their costs because a proposal without a cost is a wish:
+
+1. **The class-lumped `k`-margin, available today, no new derivation.**
+   `MC.diagonal_curve(W, Pi, lg, k, smax)` already accepts any `k`; running
+   `k = 1..6` and asserting `k = 1` is the argmax costs `6x` the existing
+   weight-chain sweep -- **2.9 s at `n = 16..512` for all six `k` and all
+   depths**, measured. It is a *proxy* (class coordinate, so it merges `(k,s)`
+   and is a strict under-report at shallow depth), and it would only catch a
+   gross move. It is still the only check in this list that reaches the depths
+   and sizes the numbers are read at, and the margin it reports -- `67` at
+   `n=16` growing to `93800` at `n=512` -- is a number worth recording whether
+   or not it is ever asserted on.
+2. **The exact per-label diagonal at `h >= 2`, at any `n`, `O(n^2)` states.**
+   For a row `b` with `h(b) = h`, `Stab(b) = S_h x S_{n-h}` and its orbits on
+   labels are the pairs `(j, i) = (|supp a n supp b|, |supp a \ supp b|)`. That
+   is the same lumping argument `marked_layer_matrix` already uses at `h = 1`
+   (where it is `(k, s)`), one index wider. `3(n-1)` states at `h = 2`. This
+   turns the *whole* label claim from an `n <= 14` measurement into an
+   all-`n` one, for both notions. **I did not build it** -- the transition law
+   needs the joint matching statistics of two marked sites, which is more than
+   an audit should land unreviewed -- and I estimate it at a day, gated against
+   the dense route at `n = 8, 10, 12`.
+
+## What I could not check, and why
+
+- **I could not bound the weight-one claim rigorously, and the natural bound
+  fails.** At even `T`, `u_T(b,b) = sum_{i>=2} lam_i^T f_i(b)^2 <=
+  lam_2^T (1/pi(b) - 1)`, and since `pi(h=2)/pi(h=1) = q^2-1`, this looked like
+  it would give `h=1` dominance with a factor-`3` margin at `q=2`. **It does
+  not.** Measured, `lam_2^T (1/pi(h=2) - 1) / d(h=1)` is `0.96` at `T=1` and
+  climbs through `3.8` at `T=4` to `7.2` at `T=14` (`n=8`, `q=2`), and its
+  asymptote is `n / ((q^2-1)(1 - a_q/n))` -- **loose by a factor of order `n`**,
+  because it charges the whole mass `1/pi(b)` to the top mode. So the argmax
+  half of the claim is not bounded, only measured, and I could not close it.
+  Recorded so nobody re-derives the same dead end.
+- **I did not run any all-label sweep above `n = 14`**, and I do not believe
+  one is affordable: `4^n` is 2.1 GB at `n = 14` and 34 GB at `n = 16`, and the
+  `(n+1) x 2^n` row-block route (which is what I used at `n = 12, 14`) still
+  needs the `4^n` layer resident. `n = 14` took `9.2 s` to build.
+- **I did not check `q = 5` at all** beyond confirming the layer is PSD there
+  (`n <= 8`). Every large-`n` PM series in this repo is `q = 2`
+  (`status.json:_q_caveat`), so this is a hazard and not a blast radius.
+- **I did not re-derive Fable's T23 constants or Theo's `lem:kappaeps`.** My
+  scope was the identification underneath them, and I take their arithmetic as
+  given; F52's proposed relabelling of their rows is about what the numbers are
+  numbers *of*, not about whether they are right.

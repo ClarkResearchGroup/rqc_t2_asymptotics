@@ -76,7 +76,8 @@ and that ambiguity is what made it a question rather than a lookup whether the
    confirmed in a second family.
 
 4. **The dominant eigenvector, in closed form** (`PATTERN.md` 2.5b,
-   `theory.tex` §5). With `y = |a|/n`, `s = (q-1)/(q+1)`, `ybar = (q-1)/2q`:
+   `theory.tex`, "Dominant eigenspace"). With `y = |a|/n`, `s = (q-1)/(q+1)`,
+   `ybar = (q-1)/2q`:
 
        u_1(a) = sqrt(n) G(y),   G(y) = [(y-ybar)/sqrt(ybar(1-ybar))] * Psi(y),
        Psi(y) = (q^2-1)/(q(2y+q-1))          [a degree-1 Krawtchouk mode x a Moebius tilt]
@@ -114,7 +115,11 @@ and that ambiguity is what made it a question rather than a lookup whether the
 - `amplitude.py` — Phase 2.5–2.9: the amplitude from the dominant eigenvector,
   the amplitude-vs-curve argmax check, and the composed semi-empirical formula
   with its residual in layers.
-- `theory.tex` — the claims, with status tags and verified ranges.
+- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
+  the same rows written out at arbitrary `q`.
+- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
+  derivations, structural facts, assumptions, open questions and refuted list
+  that the two sections above are drawn from.
 - `optimizations.md`, `working_notes.md`, `auditor_suggestions.md`,
   `reference/*.json`.
 

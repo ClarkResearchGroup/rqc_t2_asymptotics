@@ -167,9 +167,14 @@ def _draw(axL, axR, n, y, f, c, big, right=None):
     keep = np.ones_like(n, bool) if right is None else right
     for ax, v, m in ((axL, y, np.ones_like(n, bool)), (axR, r, keep)):
         n, y, f = n, y, f  # names kept stable for the masked draws below
-        big_m, small_m = (big & m), ((~big) & m)
-        if big_m.any():
-            ax.plot(n[big_m], v[big_m], 'o', color=c, ms=FS.BIG_MS,
+        # The disk is drawn at EVERY point, not only the unverified ones, so
+        # the series reads as one continuous curve and the verified subset is
+        # the dots sitting INSIDE disks.  Drawing them mutually exclusively
+        # broke the series visually at the edge of the verified range, which
+        # is a property of our evidence and not of the data.
+        small_m = (~big) & m
+        if m.any():
+            ax.plot(n[m], v[m], 'o', color=c, ms=FS.BIG_MS,
                     alpha=FS.HALO_ALPHA, zorder=3)
         if small_m.any():
             ax.plot(n[small_m], v[small_m], '.', color=c, ms=FS.MS, zorder=4)
@@ -401,7 +406,7 @@ SECTION2 = (fig_lamstar, fig_ac_relweak, fig_addweak, fig_addstrong,
 
 # ======================================================================
 # LEGACY.  The four figures of the archived detail subsections at the end
-# of theory_revised.tex (sec:f-rate-detail, sec:f-anticon, sec:f-addweak,
+# of theory.tex (sec:f-rate-detail, sec:f-anticon, sec:f-addweak,
 # sec:f-addstrong).  They predate the conventions above and deliberately
 # keep the old single-panel scaled-to-a-constant style, because that is the
 # style the surrounding text describes.  DELETE THIS BLOCK when that

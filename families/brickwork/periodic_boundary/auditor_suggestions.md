@@ -34,8 +34,8 @@ same-sign, closed-form reference; readout gated bitwise (`0.000e+00`) against
 
 ### [correctness] F46 — `Claim cl:anti` reproduces and is stated **narrower** than it holds; the `n=4` exception is real and is the thing that gets dropped when the claim travels — OPEN (widen the range; nothing here is wrong)
 
-**Where:** `families/brickwork/periodic_boundary/theory.tex:164-178`
-(`\begin{claim}[anticoncentration = relative_weak, exactly]`).
+**Where:** `families/brickwork/periodic_boundary/theory_working_notes.tex`, the
+`\begin{claim}[anticoncentration = relative_weak, exactly]` (`cl:anti`).
 
 **Finding, part 1 — reproduced, and over a wider range than claimed.** The
 claim is stated for *"every depth of the window `eps_r in [1e-3, 1e-1]`, for

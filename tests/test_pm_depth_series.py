@@ -1,5 +1,5 @@
 """
-The four depth-to-reach series behind `theory_revised.tex` section 2, and the
+The four depth-to-reach series behind `theory.tex`'s "Asymptotic forms in full", and the
 negative tests that show their gates can fire.
 
 WHY THIS FILE EXISTS.  Two of the four series existed only as scratch scripts

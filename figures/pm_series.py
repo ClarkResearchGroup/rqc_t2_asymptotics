@@ -17,7 +17,7 @@ Each function returns a dict with a fixed shape:
     ylab, name, status, q, src   strings for the caption
 
 THE FIVE `*_depth` ACCESSORS DEVIATE FROM THAT SHAPE, DELIBERATELY, and they
-are the ones section 2 of `theory_revised.tex` is drawn from.  A
+are the ones `theory.tex`'s "Asymptotic forms in full" is drawn from.  A
 depth-to-reach has no scaling that turns it into a constant -- the deliverable
 is stated in LAYERS and the comparison is a curve, not a level -- so for them:
 
@@ -214,7 +214,7 @@ def addweak_residual(q=2):
 
 
 # ==========================================================================
-# theory_revised.tex section 2 -- the four depth-to-reach series
+# theory.tex, "Asymptotic forms in full" -- the four depth-to-reach series
 # ==========================================================================
 # Every accessor below reads a persisted reference section and does no
 # physics.  The stages that produced them, in order:
@@ -743,8 +743,9 @@ ALL = {'rate': rate, 'anticon_amplitude': anticon_amplitude,
        'addstrong_depth': addstrong_depth,
        'addstrong_zero_depth': addstrong_zero_depth}
 
-#: The five depth series `theory_revised.tex` section 2's figures are drawn
-#: from, in the order the section presents them, plus the `lambda_*` panel.
+#: The five depth series the figures of `theory.tex`'s "Asymptotic forms in full"
+#: are drawn from, in the order that section presents them, plus the
+#: `lambda_*` panel.
 SECTION2 = ('rate', 'anticon_depth', 'relweak_depth', 'addweak_depth',
             'addstrong_depth', 'relstrong_depth')
 
@@ -789,7 +790,7 @@ def _report():
 
 def _report_section2():
     """The section-2 depth-to-reach panels, in layers, against their forms."""
-    print('\nperfect_matching, theory_revised.tex section 2: '
+    print('\nperfect_matching, theory.tex "Asymptotic forms in full": '
           'depth-to-reach against the boxed forms\n')
     for j, name in enumerate(('anticon_depth', 'relweak_depth',
                               'addweak_depth', 'addstrong_depth',

@@ -18,8 +18,10 @@ text is in `git log -p STATUS.md`.
 
 ## Overnight, 2026-08-31 — read this first
 
-**Six `theory_revised.tex` files exist** (star, complete, cycle, path, both
-brickwork cells) in the house style you set on PM tonight, all compiling clean.
+**All seven families now have a two-section `theory.tex`** (PM, star, complete,
+cycle, path, both brickwork cells) in the house style you set on PM tonight, all
+compiling clean. Each family's previous `theory.tex` is preserved beside it as
+`theory_working_notes.tex`.
 `STYLE_RESULTS.md` holds the eleven rules distilled from your line edits. **Most
 rows are blank, deliberately.**
 

@@ -1305,7 +1305,8 @@ recommended conjunction is safe over the whole range and strictly conservative
 at both ends, and this is an answer rather than "they are the same condition
 twice", which is what §B guessed and explicitly said not to assume.
 
-Consequence for the coincidence recorded in `theory.tex` §7: it extends from
+Consequence for the coincidence recorded in `theory.tex`'s "Coincidences
+between notions, with their ranges": it extends from
 n=6,8 to n=64, and what it certifies sharpens — **below T*, anticoncentration
 is a strict lower bound**, so it certifies the extremal-label claim and the
 diagonal collapse only at and above T*. Never an upper bound on eps_r, at any
@@ -1531,7 +1532,8 @@ COLUMN count, not the row count** — it places the winning column.
 
 ### 4. Two writeup conventions landed, this file being the template
 
-Both in `theory.tex`: stated once in the Tier-2 preamble, applied in §§2-3.
+Both in `theory.tex`: stated once in the Tier-2 preamble, applied in the `q=2`
+summary table and the arbitrary-`q` forms that follow it.
 
 **One-signed residuals are written signed, never as `+-`.** Measured
 (`residuals.py`, `reference/residuals.json`), anticoncentration/relative weak,
@@ -1651,7 +1653,8 @@ the product would. Measured (`support_audit.py::stage_shell`), q=2:
 | 1024 | 513 | **206** | 422 | **1.09e-01** |
 
 First class lost at **n = 538**; `SHELL_REFERENCE_COMPLETE_TO = 536` records it.
-`n = 1024` is a size `theory.tex` §2 quotes as **[V] here**.
+`n = 1024` is a size `theory.tex`'s "Asymptotic forms in full" quotes as
+**[V] here**.
 
 **No published number moves, and I measured it rather than arguing it.** The
 anticoncentration curve at n=200/512/1024 agrees between the two formations to
@@ -2072,7 +2075,7 @@ the argmax is a **weight-1 diagonal** `(b, b)` with `k(b) = 1`, at every
 `n = 4, 6, 8, 10` (`q=2`), `n = 4, 6, 8` (`q=3`), `T = 1, 2, 3, 4, 6, 8, 12`,
 with tie count `1` (no off-diagonal ties). And the mixed sector beats same-sign
 by `8.1x` (`n=4,q=2`) to `7.9e4` (`n=8,q=3`), so `strong = mixed` throughout.
-**That is our own `theory.tex` §5's "the mixed sector realises the strong max"
+**That is our own `theory.tex`'s "the mixed sector realises the strong max"
 sharpened from a sector statement to a label statement.**
 
 **(b) Its value.** `marked_layer_matrix` reproduces the full kernel's
@@ -2208,7 +2211,8 @@ Measured against the three-term asymptotic, `eps = 1`:
 `1/ln((q^2+1)/2) = 1.0915 (q=2), 0.6213 (q=3)` confirmed independently of the
 slope.
 
-**Consequences for `theory.tex` §5.** (i) "No amplitude, undetermined **by
+**Consequences for `theory.tex`'s "the mixed sector realises the strong max".**
+(i) "No amplitude, undetermined **by
 construction**" — the "by construction" was right and the "no amplitude" was
 not: it is `1/pi~(1)`. (ii) The remainder is **not `O(1)`**: there is a
 `-ln n/ln((q^2+1)/2)` term, `-7.57` layers at `n = 1024, q = 2`, which is why
@@ -2271,7 +2275,7 @@ and §4.
 
 ## 2026-08-31 — Iggy Implementer — section 2's four figures get data that lives in the repo
 
-`theory_revised.tex` §2 carried four figures, and **two of them were drawn from
+`theory.tex`'s "Asymptotic forms in full" carried four figures, and **two of them were drawn from
 a scratch directory**. `CONVENTIONS.md` §7 says nothing in the repo reads from
 a scratchpad path; a document that cannot be rebuilt from a clean checkout is
 the same defect one indirection out. Three stages now persist all four.
@@ -2364,7 +2368,7 @@ becomes false the test says so, because then the comment above is wrong.
 
 All four inside `3.5e-4`, i.e. inside the document's own rounding.
 
-`theory_revised.tex` claims the class-mass and per-label coordinates agree.
+`theory.tex` claims the class-mass and per-label coordinates agree.
 **They do, with a range, and the range is not the range of the sweep.**
 Measured worst gap over the three targets:
 
@@ -2617,7 +2621,7 @@ Memory: `0.62 GB` planned at `n = 4096` against an `8 GB` ceiling
   and its `\textbf{[V] upstream only}` evidence tag are now false. That
   subsection also invites the correction explicitly ("anyone who reaches our
   own mixed-sector chain past `n = 8` should re-quote this row signed and at
-  two targets, as §2 is"). **Not edited here** — `theory_revised.tex` is being
+  two targets, as the arbitrary-`q` forms section is"). **Not edited here** — `theory.tex` is being
   written concurrently; flagged to whoever holds it.
 - `q = 3` is untouched. Every number above is `q = 2`.
 - The route is one label. Everything past `n = 14` is a lower bound on

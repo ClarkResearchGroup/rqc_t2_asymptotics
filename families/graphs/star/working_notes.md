@@ -1040,7 +1040,8 @@ At the other `q`, `n = 16..256`:
 **The last two columns are the check that matters and it was not available
 before.** The amplitude *ratio* was previously obtained only as
 `(depth gap) x ln(1/lambda_1)` from crossing depths at `n = 68..448`
-(section 3.4 of `theory.tex`). Here it comes out of two eigenvector components
+(`theory_working_notes.tex`, "Depth to reach, and the anticoncentration/2-design
+gap"). Here it comes out of two eigenvector components
 at one depth-free eigensolve, sharing no arithmetic with that route, and the two
 agree to `7e-5`, `1.4e-4`, `6e-5` relative at `q = 2, 3, 4`. **Two independent
 routes to `3^{3/2}`.**
@@ -1237,14 +1238,16 @@ six digits on both labels.
   measured `2.12138` is equally close and **exactly consistent** with them, since
   their ratio is `3^{3/2}` identically. It is still not promoted: at `q = 3, 4`
   the same construction gives `1/c^2 = 3.5208, 2.6274`, which fit no companion
-  form I tried, and section 3.4 of `theory.tex` already had to spend a second `q`
+  form I tried, and `theory_working_notes.tex`'s depth-to-reach subsection
+  already had to spend a second `q`
   to kill a base-3 ambiguity on this exact family. **A two-constant coincidence
   at one `q` is the shape of thing this family has been wrong about before.**
 
 ## 2026-08-30 — Iggy Implementer (star): the dominant EIGENVECTOR, `PATTERN.md` 2.5b. It is a Krawtchouk mode times a tilt, and the amplitude falls out
 
 New file `eigenvector.py`, results in `results/eigenvector.json`, figure
-`figures/star_tilt.png`. Runs in **13.2 s**. Promoted into `theory.tex` §4.
+`figures/star_tilt.png`. Runs in **13.2 s**. Promoted into the explicit-forms
+section now in `theory_working_notes.tex` ("The ingredients, as explicit forms").
 
 **The form.** `y = |a|/n`, `ybar = (q-1)/(2q)`, `S(y) = y p + (1-y) r` with
 `(p,r) = shared.kernels.gate_weights(q)`, `c_b` the hub bit:
@@ -1366,7 +1369,8 @@ A(0,n-1) - A(1,n-1) -> (4/q) ((q-1)/q)^{2/q^2}  =  sqrt2 (q=2), 1.2184, 0.9647
 
 measured `1.412203 / 1.220931 / 0.967532` at `n = 448` (`1.4e-3`, `2.0e-3`,
 `3.0e-3`). Positive, so **the argmax is `(0,n-1)` and not the heavier all-ones
-label `(1,n-1)`**, and `theory.tex` §3.3's `[V]`-by-measurement claim now has a
+label `(1,n-1)`**, and the dominant-label subsection's (`sec:leader`)
+`[V]`-by-measurement claim now has a
 mechanism. **The hub-free form gets the sign wrong** (`-4.94`): the margin is
 `2 G(1) G'(1) q/(q^2+q+1)` and `q/(q^2+q+1)` is exactly the excess of `H`'s
 coefficient over `1`. This is the sharpest test in the file — a difference of two
@@ -1383,7 +1387,8 @@ heaviest even-parity label, which one set by n's parity, driven by
 
 Three separate statements there, and they do not all survive:
 
-- **`lam_1(even) > lam_1(odd)`: confirmed**, `n = 4..48` (already in `theory.tex`).
+- **`lam_1(even) > lam_1(odd)`: confirmed**, `n = 4..48` (already in
+  `theory_working_notes.tex`).
 - **"closing like `1/n^2`": refuted**, already, and now with a closed form for the
   replacement. `pi` makes the `n` label bits i.i.d. Bernoulli(`ybar`); a parity
   block is that product measure **conditioned on the parity of `|a|`**, and
@@ -1392,7 +1397,7 @@ Three separate statements there, and they do not all survive:
   which is *why one `G` serves both* — and the splitting must decay like `q^-n`.
   Measured ratio per two units of `n`, at `n = 24`: `0.2590 / 0.1129 / 0.0639`
   against `q^-2 = 0.25 / 0.1111 / 0.0625`, converging from above, `q = 2,3,4`.
-  **`theory.tex`'s "geometric with ratio ~0.53" is `q^{-1}` at `q=2`**, and the
+  **`theory_working_notes.tex`'s "geometric with ratio ~0.53" is `q^{-1}` at `q=2`**, and the
   new content is the `q`-dependence, which one `q` could not have shown.
 - **"the heaviest even-parity label" as the leader rule: this is where ours and
   the paper's differ, and I would not merge them.** Upstream's rule selects by
@@ -1462,7 +1467,8 @@ the profile."**
 
 ## 2026-08-30 — Iggy Implementer (star): F40/F41 land mid-task, and the eigenvector form predicts the auditor's crossover
 
-Adam filed F40 and F41 while I was working 2.5b, both on `theory.tex` §3.3 — the
+Adam filed F40 and F41 while I was working 2.5b, both on the dominant-label
+subsection (`sec:leader`) — the
 paragraph I had just edited. Applied the parts that are corrections of fact;
 recorded here what is not applied and why.
 
@@ -1487,7 +1493,7 @@ denominator `= Theta(q^-n)` (today's parity-splitting result). So
 `T_cross = Theta(q^n/n)` — inside the band at `n = 10, 12`, out of it by `n = 14`,
 never back. That is F41(b)'s "roughly `1.9^n`" with the base identified as `q`.
 
-**Applied to `theory.tex` §3.3** (rewritten as §\ref{sec:leader}):
+**Applied to the dominant-label subsection** (rewritten as §\ref{sec:leader}):
 - F41(a): the alternating coordinate at `n=6..11` is `c_b`, not the parity; `|b|`
   is constantly even there and the *parity* alternation **starts** at `n=12`.
   The old sentence said the reverse.
@@ -1521,3 +1527,100 @@ sentence of the paragraph: *"It may be possible to understand these results more
 clearly by determining the dominant eigenvectors of the star graph."* Recorded
 because it says the step the user inserted today was the source's own open
 question, not an invention of the playbook.
+
+---
+
+## 2026-08-30 (evening) — `additive_weak` / `measurable_weak`, from the eigenvector
+
+`PATTERN.md` 2.5b's payoff claim, cashed a second time on this family: the
+2.5b eigenvector gives the amplitude at any label, so the additive readout's
+amplitude follows from it rather than being fitted off the depth curve.
+
+**The derivation, in one paragraph.** `PATTERN.md` §C's rank-`r` `l1` estimate is
+`eps_a(T) = 2 lam_1^T max_b ||(sum_{i<=r} u_i(b) u_i)^+||_{L1(pi)}`, which at
+`r = 1` is `2 lam_1^T |u_1(b)| E_pi[(u_1)^+]`. Both factors are values of the
+closed-form eigenvector: `|u_1(b*)| -> sqrt(c_lead n)` is the *same* constant
+`relative_weak` uses at the *same* label, and `E_pi[(u_1)^+] -> 1/sqrt(2 pi)`
+because `|a| ~ Binomial(n, ybar)` under the same-sign `pi` and
+`u_1 = sqrt(n) G(|a|/n)` with `G(ybar) = 0`, `G'(ybar) = 1/sqrt(ybar(1-ybar))`,
+`Psi(ybar) = 1` — so `u_1 -> N(0,1)` and `E[Z^+] = 1/sqrt(2 pi)`. Hence
+`eps_a -> sqrt(2 c_lead n/pi) lam_1^T`. Nothing fitted, `q`-dependence carried
+structurally, checked at `q = 2,3,4,5`.
+
+**The `erf` closure is a second route to the same constant and I used it as a
+check, not as an input.** `PATTERN.md` §C's closure gives
+`sqrt(2A/pi) lam^T` with `A = u_1(b)^2`; the rank-1 `l1` truncation gives
+`2|u_1(b)| E_pi[(u_1)^+] lam^T`. The two agree **iff** `E_pi[(u_1)^+] =
+1/sqrt(2 pi)`, i.e. iff `u_1` is asymptotically standard normal under `pi` —
+which is exactly the concentration hypothesis the closure rests on. So §2.8's
+"third approximation" is here a *measurement*: `0.399568/0.398394/0.399261/
+0.398862` at `n = 448`, `q = 2,3,4,5`, against `0.3989423`.
+
+**What the ablation says, and it is the reason not to fit anything.** Layers
+moved in `T_a(1e-2)`, `q = 2`, one approximation at a time:
+
+| n | exact | +rank 1 | +Gaussian | +amplitude | +eigenvalue |
+|---|---|---|---|---|---|
+| 32 | 268.4 | -0.01 | -0.92 | +1.48 | +7.90 |
+| 256 | 2559.5 | +0.01 | -0.94 | +1.37 | +9.57 |
+
+Rank 1 costs nothing (`<= 0.11` layers at every `q` and `n` at `eps <= 1e-2`).
+The Gaussian and amplitude terms are **flat in `n`** — they are the `O(1/n)`
+corrections to two quantities times a depth `~ n` — and they partly cancel, so
+a single fitted constant would have absorbed both *and* looked good. Only the
+eigenvalue term grows, like `ln n`, and it is the known `O(n^-2)` shift `d(q)`.
+That is why the residual is not a calibration.
+
+**Two things I nearly got wrong.**
+
+1. *The additive argmax is not the relative argmax and I checked rather than
+   assumed.* It is `h = n-1` at every `(q, n, eps)` with `n >= 8`; the hub bit
+   oscillates, and it oscillates because the two candidates sit in different
+   parity blocks. The additive crossover is at `T_cross/2` — the `l1` readout at
+   depth `T` reads the family at `2T` — and the recorded `n = 10` argmax does
+   flip from `(0,9)` to `(1,9)` between `eps = 1e-2` and `1e-3`, at a predicted
+   `43.9`. The hub bit does not matter for the form: the two differ by
+   `<0.5` layers at every `n`, in closed form.
+2. *A plausible wrong number, caught by a residual gate.* Computing `C` for
+   `PATTERN.md` §C 2.3b needs the deep modes of the `2n` chain. Above `n ~ 32`
+   the stochastic-gauge dense solve returns noise there — eigen-residual
+   `5e-4` at `n = 40`, `1.6e12` at `n = 64` — and at `n = 64` the *recomputed*
+   `A` came back `21.08` against a true `4.62`. Nothing raised. `C/A` is now
+   reported for `n <= 32` and refused above it. The symmetrised `eigh` gauge is
+   no better: `sym_res = 1.1e-16` and the eigenvectors are still garbage,
+   because the conditioning is `sqrt(pi_max/pi_min) = 3^(n/2)` and not the
+   symmetry (`PATTERN.md` 0.6 item 4 — this is that item's measured crossover
+   for this family, `n ~ 32`, on the *tail-reading* route; the propagation
+   route's dynamic-range wall at `n ~ 512` is a different resource and a
+   different number).
+
+**`C/A` where it is computable is enormous and the bound is loose**:
+`2.56e3 / 2.80e5 / 3.99e7` at `n = 16, 24, 32`. Taken literally it would demand
+`T >~ ln(C/A)/g_out`, far past `T_a`, while the measured rank-1 cost is `0.01`
+layers. `C` sums absolute values over modes whose eigenvalues sit far below
+`lambda_2`, so it charges the whole tail at `lambda_2`'s rate. Recorded as a
+family-side datum on that open item, not as a resolution of it.
+
+**F40 fixed in the instrument.** `phase1.py` now records, at each of the three
+`eps` and for both readouts, the argmax, the runner-up label, the runner-up's
+ratio to the leader, and the depth it was read at. Regenerated
+`results/phase1.json` (`n = 6..60`, `26 s`); every previously recorded value is
+bit-identical, and the `n = 12` crossover is now visible in the file.
+`phase1_large.json` / `phase1_xl.json` were not regenerated — `T_cross ~ 2^68`
+there.
+
+**`PATTERN.md` defects found this session: none.** §2.5b and §C between them
+carried every fact I needed — the `l1` rank-`r` formula, the `2T` doubling, the
+`eps_a = 2 max TVD` normalisation, the warning that the additive argmax is a
+different claim, and the `C/A` step's own pending note. I did not open
+`theory/`. The one place §C could be sharper is that its `erf` closure and its
+rank-1 `l1` formula are given in different subsections without saying they are
+the same statement under the CLT — writing that down is what turned a closure
+(a third approximation, §2.8) into a check.
+
+**What would settle more.** The depth form is `q = 2` only above `n = 24`,
+because `phase1*.json` is `q = 2` only; `q = 3,4,5` are verified on the
+*amplitude* to `n = 448` but on the *depth* only through the ablation at
+`n <= 256`. A `q = 3` and `q = 4` run of `phase1.py` over `n = 6..60` (about
+`30 s` each on the orbit route) would give the depth form a second and third `q`
+over the full-max range and close that asymmetry.

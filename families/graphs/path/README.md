@@ -9,7 +9,11 @@ Interaction graph is a path — a 1D open chain of nearest-neighbour couplings. 
 
 ## Files
 
-- `theory.tex` — this family's empirical formulas, symmetries, and assumptions.
+- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
+  the same rows written out at arbitrary `q`.
+- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
+  derivations, structural facts, assumptions, open questions and refuted list
+  that the two sections above are drawn from.
 - `optimizations.md` — short summary of what the code does cleverly, and why.
 - `working_notes.md` — the long append-only record. Detail goes here, so the
   files above can stay short.
@@ -44,7 +48,9 @@ Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
   `g_out(1) ~ 3*pi^2*c/(n^2(n-1))` — decaying, against `perfect_matching`'s
   `0.20`–`0.24` flat in `n`. There is no cluster boundary at any rank, so no
   rank floor travels here from PM.
-  **But read `theory.tex` Rem. 12 before acting on that.** Rank 1's *measured*
+  **But read, in `theory_working_notes.tex`, the remark "The hazard is that the
+  family looks well behaved where it can be checked" (`rem:invisible`) before
+  acting on that.** Rank 1's *measured*
   residual at the dominant label is `1.8e-5` at `n=10` and `1.7e-4` at `n=12` —
   fine at every size reachable now — because the dominant label is
   reflection-symmetric and the `k=2` mode vanishes there exactly. The competitor

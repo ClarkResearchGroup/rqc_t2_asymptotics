@@ -77,81 +77,31 @@
 %% exactly one fitted constant.
 %% ===================================================================
 
-\section*{Summary: depth to reach $\varepsilon$}
-
-All rows share the prefactor $1/\ln(1/\lambda_*) = 1.0914$, so the whole
-content is the argument of the logarithm.  At $q=2$, large $n$:
+\section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 \begin{center}
 \begin{tabular}{lll}
 \toprule
-\multicolumn{2}{l}{\textbf{notion}} & \textbf{depth to reach $\varepsilon$} \\
+\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
 \midrule
 \multicolumn{2}{l}{spectral gap}
-  & $\lambda_* = 0.4 + O(1/n)$ \quad\emph{(not a depth)} \\[2pt]
+  & $\lambda_* = 0.4 + O(1/n)$ \\[2pt]
+\midrule
 \multicolumn{2}{l}{anticoncentration}
-  & $T = 1.0914\,\ln\!\big(2.159\,n/\varepsilon\big) + o(1)$ \\[2pt]
+  & $1.0914\,\ln\!\big(2.159\,n/\varepsilon\big) + o(1)$ \\[2pt]
 \midrule
-\multirow{2}{*}{relative}
-  & weak   & \ditto \quad\emph{(identical above $T^*$; see below)} \\
-  & strong & $T = 1.0914\,\ln\!\big(4^{\,n}/\varepsilon\big) + O(1)$ \\
+\multirow{3}{*}{weak}
+  & additive   & $1.0914\,\ln\!\big(1.172\,\sqrt{n}/\varepsilon\big) + o(1)$ \\
+  & measurable & same as additive \\
+  & relative   & same as anticoncentration \\
 \midrule
-\multirow{2}{*}{measurable and additive}
-  & weak   & $T = 1.0914\,\ln\!\big(0.5862\,\sqrt{n}/\varepsilon\big) + o(1)$ \\
-  & strong & $T = 1.0914\,\ln\!\big(\fitted{2.4458}\,n^{2.4495}/\varepsilon\big) + O(1)$ \\
+\multirow{3}{*}{strong}
+  & additive   & $1.0914\,\ln\!\big(0.7907\,n^{2.4495}\ln(1/\varepsilon)/\varepsilon\big) + o(1)$ \\
+  & measurable & same as additive \\
+  & relative   & $1.0914\,\ln\!\big(14.64\cdot4^{\,n}/(n\varepsilon)\big) + o(1)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-
-\noindent\textbf{Red marks the one fitted constant in this family.}
-$\fitted{2.4458} = \sqrt{\kappa}\cdot 0.545714$ with
-$\kappa(2)=20.0876$ fitted upstream on exact chains at $q=2,3$ over
-$n=16\ldots8192$.  Every other prefactor is derived: $0.4 = 2/(q^2+1)$,
-$2.159 = \gamma(2)$, $0.5862 = \sqrt{\gamma(2)/2\pi}$, $4 = q^2$, and the
-exponent $2.4495 = \alpha + \tfrac12$.
-
-\medskip
-\noindent\textbf{Reading the table.}
-\begin{itemize}\itemsep2pt
-\item \emph{Weak} is the same-sign sector alone; \emph{strong} is the max over
-      sectors.  For this family the mixed sector realises that max at every $n$
-      and $T$ measured --- a verified range, not part of the definition.
-\item The ditto is exact: anticoncentration equals relative weak for
-      $T \ge T^*(n)$, measured $T^*=3$ for $6\le n\le 12$ and $T^*=2$ for
-      $n\ge 14$, and is a strict \emph{lower} bound below it.
-\item Rows merge for different reasons.  Measurable $=$ additive and
-      strong gap $=$ weak gap are \textbf{proved generally}; anticoncentration
-      $=$ relative weak is \textbf{measured}.
-\item $o(1)$ means the gap to exact visibly closes with $n$; $O(1)$ means it
-      flattens to a constant.  The strong measurable/additive $O(1)$ is a
-      \textbf{proved floor} of $\pm0.44$ layers --- no constant can do better,
-      because the residual is $\varepsilon$-dependent and $\kappa$ is not.
-      \textbf{That $\pm$ is a half-width of an $\varepsilon$-spread, which is the
-      one thing a $\pm$ may legitimately be here}; it is not a residual.
-\item \textbf{Residuals are quoted signed, and at two targets.}  A residual
-      measured one-signed is written with its sign and never as $\pm$, because
-      the sign says whether the row \emph{under}-reports the depth a design needs
-      --- and under-reporting certifies a design that has not been certified.
-      Each is quoted at $\varepsilon=10^{-2}$ (in band) and $\varepsilon=10^{-8}$
-      (above the measured handover depth); \textbf{the gap between the two is the
-      elbow.}  Stated in full at the head of the next section and applied in
-      \S\S2--3, where it changes what those rows say twice: \textbf{the sign is
-      a property of the fitted form, not of the family} (\S2's row is one-signed
-      with its fitted amplitude and changes sign in $n$ with its derived one),
-      and \textbf{it is a property of the target too} (\S3's row is $+0.49$ in
-      band and $-1.75$ deep at $n=8$).
-\item \textbf{Normalisation.}  All rows are $\max_b \TVD$, the half
-      normalisation.  Writing them in $\varepsilon_a$ instead \emph{doubles
-      every prefactor} and changes nothing else.
-\item \textbf{Trap.}  In the strong row $2.4458$ and $2.4495$ agree to three
-      significant figures and sit adjacent.  Swapping prefactor and exponent
-      costs $0.026$ layers at $n=1000$ --- invisible over three decades, while
-      turning a derived exponent into a fitted constant and back.
-\item \emph{Relative strong} merges with nothing, has no closed-form amplitude,
-      and is the only notion needing $T = \Theta(n)$ rather than
-      $\Theta(\ln n)$: $59$ layers against $17$ at $n=36$, $\varepsilon=0.01$.
-      Its constant term is undetermined by construction, not by drift.
-\end{itemize}
 
 %% ===================================================================
 %% TIER 2.  The detailed formula list: every row of the summary table
@@ -176,792 +126,314 @@ exponent $2.4495 = \alpha + \tfrac12$.
 %% (sec:koenigsboundary, lem:koenigsboundary).
 %% ===================================================================
 
-\section*{The formulas, at general $q$}
-
-$n$ sites of local dimension $q$ ($N=n$ for this family), depth $T$ in layers,
-one layer $=$ one period. \textbf{Every $\varepsilon$ below is
-$\max_b\TVD(R_b,\pi_b)$, the half normalisation};
-$\varepsilon_a=2\max_b\TVD$ doubles every prefactor and changes nothing else.
-Status tags: \textbf{[D]} derived, \textbf{[F]} fitted, \textbf{[V]} verified,
-\textbf{[C]} conjectured; \fitted{red} marks a fitted constant.
-
-\paragraph{How a residual is quoted here, and it is two rules.} Both were
-settled after the first draft of this document and are applied throughout it;
-this family's file is the template the other families' are built from, so they
-are stated once, here, rather than re-argued per row. Numbers for both come
-from \texttt{residuals.py} and \texttt{reference/residuals.json}.
-
-\begin{itemize}\itemsep2pt
-\item \textbf{A one-signed residual is written with its sign, never as
-      $\pm$.} A $\pm$ asserts the error could go either way; where we have
-      measured that it cannot, that assertion is false, and it hides the only
-      part a reader needs. The sign is what says whether the formula
-      \emph{over}-reports the depth a design needs (conservative) or
-      \emph{under}-reports it --- and under-reporting means a reader who trusts
-      the formula stops the circuit early and \textbf{certifies a design that is
-      not one}. The convention arrived from \texttt{graphs/complete}, whose
-      residual is negative at every $n$; the sign is measured per row here and
-      is \emph{not} the same for every row of this family (\S2).
-      \textbf{The sign is a property of the fitted form, not of the family}:
-      \S2's row is one-signed negative with the fitted affine amplitude and
-      changes sign in $n$ with the derived amplitude, so a sign claim must name
-      which amplitude it is about.
-\item \textbf{Every residual is quoted at two targets: one inside the
-      deliverable's $\varepsilon$ band, one above the handover depth.} Here
-      that is $\varepsilon=10^{-2}$ and $\varepsilon=10^{-8}$. Quoting only the
-      in-band number charges the elbow to the fits; quoting only the deep number
-      advertises an accuracy nobody can use. \textbf{The gap between the two
-      \emph{is} the elbow}, reported rather than argued about. The deep target
-      is legitimate only because the handover depth is measured
-      (\S\ref{sec:f-anticon}, and \texttt{residuals.py::stage\_handover}, which
-      refuses if the deep target lands inside the elbow).
-\end{itemize}
-
-\paragraph{The symbols, and why there are only these.}
-Everything with an explicit closed form is written out, every time. A symbol is
-reserved for something that has none.
-
-\begin{center}
-\begin{tabular}{llll}
-\toprule
-& what it is & $q=2$ & $q=3$ \\
-\midrule
-$\Lambda$ & the Koenigs linearizer of the mean map
-            $F(v)=\frac{v^2+q^2}{q^2+1}$ & \multicolumn{2}{l}{---} \\
-          & at its attracting fixed point $v=1$, i.e.\ the solution of
-          & & \\
-          & $\Lambda(F(v))=\frac{2}{q^2+1}\Lambda(v)$ with $\Lambda'(1)=1$
-          & & \\[3pt]
-$\gamma(q)$ & $\Lambda$ read in the interior, $\Lambda(q)^2/(q^2-1)$
-            & $2.159339733$ & $5.157079553$ \\[3pt]
-$C_\kappa(q)$ & $\Lambda$'s blow-up amplitude at the \emph{repelling}
-              & $35.347247$ & $5991.7988$ \\
-              & fixed point $v=q^2$; see \S4 & & \\[3pt]
-$\kappa(q)$ & the family's one fitted constant; see \S4
-            & \fitted{$20.0876$} & \fitted{$15.9$} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\noindent $\Lambda$ is defined by a functional equation and $\gamma$, $C_\kappa$
-are two values of it: \textbf{no closed form is known for any of the three}, and
-for $\gamma$ that is a checked statement rather than an absence of effort --- a
-PSLQ search to $190$ digits over degree $\le12$ with coefficients $\le10^{12}$
-found no relation. $\kappa$ is fitted, so it has no form by construction.
-\textbf{Everything else that could have been a symbol is not one}: the decay
-rate, the depth prefactor, the mixed row's exponent and its finite-$n$
-correction all have closed forms and are written out where they occur.
-$\gamma(5)=14.310534720$ and
-$C_\kappa(4)=6.891497\times10^{5}$, $C_\kappa(5)=5.640891\times10^{7}$ are also
-on record.
-
-\paragraph{One structural fact the list uses throughout.} All five formulas are
-one family $D(s)=A\,\lambda^{s}$ read at two different arguments: the relative
-readout is $\varepsilon_r(t)=e^{D(t)}-1$ and the additive/measurable readout is
-$\Err(T)=\operatorname{erf}\big(\tfrac12\sqrt{D(2T)/2}\big)$. \textbf{The
-measurable error at depth $T$ reads the family at depth $2T$}, which is why the
-relative rows carry $A$ and the additive rows carry $\sqrt A$, and why
-$dT_{\rm rel}/d\ln n=2\,dT_{\rm add}/d\ln n$ for \emph{every} amplitude law.
-
-\paragraph{Which rows carry a figure, and which do not.} Each subsection below
-that can support one carries \textbf{one figure for one written-out formula},
-beside that formula: exact data against the asymptotic form, plotted scaled so
-the form is a horizontal line and the finite-$n$ correction is the approach to
-it, with the form's value and the final residual in the legend. Four of the
-eight notions carry one and four do not, and \textbf{the four absences are
-stated rather than left as gaps}, because an absent figure with a reason is
-worth more than one whose range cannot support the claim it implies.
-
-\begin{center}
-\small
-\begin{tabular}{llll}
-\toprule
-notion & figure & our recorded range & why / why not \\
-\midrule
-spectral gap, weak & Fig.~\ref{fig:pm-rate} & $n=8$--$1024$, $q=2$, 18 sizes
-  & \\
-anticoncentration & Fig.~\ref{fig:pm-anticon} & $n=8$--$1024$, $q=2$, 15 sizes
-  & \\
-relative, weak & Fig.~\ref{fig:pm-relweak} & $n=4$--$80$, $q=2$, 39 sizes & \\
-additive, weak & Fig.~\ref{fig:pm-addweak} & $n=8$--$1024$, $q=2$, 6 sizes & \\
-\midrule
-spectral gap, strong & --- & $n\le14$ direct & $=$ weak exactly,
-  \texttt{prop:sectorsim} \textbf{[D]} \\
-measurable, weak & --- & $n\le14$ direct & $=$ additive weak,
-  \texttt{prop:meas} \textbf{[D]} \\
-measurable/additive, strong & --- & $n\le14$ & see below \\
-relative, strong & --- & $n\le14$ sweep, $n\le10$ full $2^n$ & see below \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{itemize}\itemsep2pt
-\item \textbf{The two rows that merge do not need their own figure and must not
-      be given one.} Strong gap $=$ weak gap at every $n$ and $q$
-      (\texttt{prop:sectorsim}) and measurable $=$ additive at $k=2$
-      (\texttt{prop:meas}) are \emph{proved}, and each is confirmed here by a
-      bitwise-zero measurement at the sizes we reach. A separate curve would
-      restate a proof as evidence and imply the identity was measured into
-      existence. Figures~\ref{fig:pm-rate} and \ref{fig:pm-addweak} carry
-      those two rows, and their captions say by which route.
-\item \textbf{Measurable and additive, strong: no figure, and two independent
-      reasons.} First, range --- our own mixed-sector computation reaches
-      $n\le14$, and the row's \textbf{[V]} evidence over $n=16$--$8192$ is
-      upstream's entirely and is not recorded in \texttt{reference/}. A curve
-      over $n=4$--$14$ spans well under one decade against a form
-      $X(n)=c\,n^{p}$ with $p=2.4495$ and an $O(1)$ remainder; over that span
-      a two-parameter power cannot be separated from the exponent being
-      derived, so the figure would look like a verification and be a fit.
-      Second, and sufficient on its own: $\kappa$ is \textbf{not a constant}.
-      The Theorist finds it to be a function of depth, ranging over
-      $\approx17$--$87$ in the very window where a single constant fit returns
-      a value near this section's $\fitted{20.0876}$ --- the two fits are over
-      different windows and are \textbf{not reconciled here}. Until they are,
-      any figure of this row would be a picture of a fitted constant absorbing
-      a depth dependence, which is what \S4's own ``$\kappa$ carries no
-      uncertainty, and not because it is sharp'' already says in words.
-      \textbf{So this row's \textbf{[F]} tag is doing real work and a figure
-      must not be allowed to imply it has been verified in the sense
-      Figs.~\ref{fig:pm-rate}--\ref{fig:pm-addweak} verify theirs.}
-\item \textbf{Relative strong: no figure, and that is accepted rather than
-      apologised for.} The full $2^n$ label-pair route reaches $n\le10$, which
-      is what fixes \emph{which label} the max sits on and is not a curve; the
-      recursive notion sweep adds a single further size, $n=14$. The
-      $128\le n\le1024$ amplitude and depth numbers of \S5 are ours and are
-      quoted there, but they are \textbf{not recorded in
-      \texttt{reference/*.json}}, so no figure can be drawn from the reference
-      set as it stands. This is the one row in a different complexity class,
-      $T=\Theta(n)$, and it may simply be intractable at figure sizes; the row
-      is quoted with its verified range and its $q$ and left there.
-\end{itemize}
-
-\noindent All four figures are generated by \texttt{figures/form\_pm.py} from
-\texttt{figures/pm\_series.py}, which selects rows by the explicit
-\texttt{notion} field of \texttt{reference/*.json} and records the source file
-of each series. \textbf{Every figure here is $q=2$}, and that is a property of
-the recorded data and not a choice: \texttt{reference/} holds no $\lambda_*$,
-no amplitude and no depth curve at $q=3$ or $q=5$ above $n=16$. Varying $q$ is
-a verification step and lives in this section's numbers.
+\section{Asymptotic forms in full}
 
 %% -------------------------------------------------------------------
-\subsection*{1. The decay rate}
+\subsection{Dominant eigenspace}
+\label{sec:eigenspace}
+
+\subsubsection{Eigenvector}
+
+Define
+\begin{flalign}
+    & F(x) =\dfrac{x^2+q^2}{q^2+1}  \\
+    & v_0(x) = x \\
+    & v_{k+1}(x) = F(v_k(x))  \\
+    & \Lambda(x)\;=\;(x-1)\prod_{k\ge0}\frac{1+v_k(x)}{2}
+\end{flalign}
+a geometrically convergent product ($v_k(x)\to1$). In the limit of large $n$,
+the dominant eigenvector can then be expressed in the stochastic basis as
+\begin{gather}
+    \boxed{\ket{\psi_*} = \sqrt{\frac{n}{q^2-1}}\sum_{\text{even }h\,\le\,n} \Lambda\big(q(1-2h/n)\big)\sum_{\left\{b\in\{0,1\}^n \big| |b| = h\right\}} \ket{b}}
+\end{gather}
+normalised so that $\sum_b\Pi(b)\,|\langle b|\psi_*\rangle|^2\to1$ as
+$n\to\infty$ ($\Pi$ the model's stationary measure on labels) --- \emph{not}
+flat-normalised, where $\langle\psi_*|\psi_*\rangle\ne1$.
+
+%% AUDIT (correctness-auditor): please double-check this eigenvector/
+%% normalisation construction when this file is next reviewed. Claimed:
+%% (i) g(b):=g(|b|), same coefficient on every label of a given weight, is
+%% an EXACT right-eigenvector of the full 2^n operator with no 1/sqrt(binom)
+%% rescaling, because the weight partition is an exact global lumping
+%% (checked here to 2e-16 at n=8 against dense.layer_matrix, not yet an
+%% independent audit); (ii) the normalisation is in the Pi-weighted inner
+%% product, not flat -- measured pi-norm 1.161, 1.040, 1.010 at n=64,256,1024,
+%% -> 1. Numbers are session-local checks (2026-08-30), not yet in any script
+%% or reference/*.json.
+
+%% Odd-parity companion, possible addition for later: the "Mechanism,
+%% verified for this family" paragraph in sec:pmcluster (the mixed sector's
+%% top pair) establishes lambda_1(same,odd) = lambda_2(mixed) exactly, but no
+%% constructive g_odd(b) analogous to Lambda above has been written down yet.
+
+\subsubsection{Eigenvalue}
 \label{sec:f-rate}
-
-Shared by every row below.
-
 \begin{equation}\label{eq:rate}
-\lambda(n,q)\;=\;\frac{2}{q^2+1}+\frac{1}{n-1}+O(n^{-2}),
+\boxed{\lambda_*(n,q)\;=\;\frac{2}{q^2+1}+\frac{1}{n-1}}+O(n^{-2})
 \end{equation}
-and every depth-to-reach in \S\S2--5 has the form
-\begin{equation}\label{eq:depthform}
-T_\varepsilon
-=\frac{\ln\big(X(n)/\varepsilon\big)}
-      {\ln\Big(\dfrac{2}{q^2+1}+\dfrac{1}{n-1}\Big)^{\!-1}}
-\;\xrightarrow[n\to\infty]{}\;
-\frac{1}{\ln\frac{q^2+1}{2}}\;\ln\!\Big(\frac{X(n)}{\varepsilon}\Big),
-\end{equation}
-with only the argument $X(n)$ changing from row to row.
 
-\textbf{At $q=2$:} the limit is $2/5=0.4$, and
-$1/\ln\frac{5}{2}=1.0913567$ --- the prefactor quoted in the summary table.
-At finite $n$, $\lambda=0.4158730159$ ($n=64$) and $0.4050251256$ ($n=200$),
-giving prefactors $1.1398$ and $1.1064$ --- the finite-$n$ prefactor is
-\emph{larger} than its limit, and by $4.4\%$ at $n=64$.
-\textbf{At $q=3$:} the limit is $0.2$
-and $1/\ln 5=0.6213349$.
 
-\textbf{Finite $n$, next order.} The expansion is in $1/n$, not $1/(n-1)$:
-$\lambda=\frac{2}{q^2+1}+\frac{a_1}{n}+\frac{a_2}{n^2}+\frac{a_3}{n^3}+\cdots$
-with $a_1=1$ to $10^{-6}$ and, at $q=2$,
-\[
-a_2=\fitted{1.52373},\qquad a_3=\fitted{8.36}
-\qquad\textbf{[V] here},\ \text{Richardson on the exact shell chain,}\
-n=64\ldots1024,
-\]
-against upstream's $a_2=1.5238(1)$, $a_3=8.4(4)$ over $n=128$--$2048$: these
-are now \textbf{measured here} and agree with the imported pair, rather than
-being taken from it (\S\ref{sec:lamstar}, \texttt{lamstar.py}). $a_2$ is
-$q$-dependent --- the residual coefficient $a_2-1$ is $+0.53$, $-0.25$, $-0.69$
-at $q=2,3,5$, of which \textbf{only $q=2$ is ours} --- so \textbf{do not carry
-$a_2$ to $q\neq2$}, even though the $1/(n-1)$ term itself is $q$-independent.
-Neither $32/21=1.523810$ nor $\pi/6+1=1.523599$ is claimed; our $a_2$ still
-sits between them and does not separate them.
+Exact against \eqref{eq:rate}: Figure~\ref{fig:pmrate}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_lamstar.png}
+\caption{\emph{Left:} the exact shell-chain $\lambda_1$ (dots) against
+\eqref{eq:rate} (line), $q=2$, 21 sizes $n=4$--$1024$, unioned from two
+independent routes --- \texttt{anticon.py}'s shell chain and
+\texttt{lamstar.py}'s stochastic shell chain --- which agree to
+$1.8\times10^{-12}$ on the five sizes they share. \emph{Right:}
+$|\lambda_{*,\mathrm{form}}-\lambda_{*,\mathrm{exact}}|$, log scale. The form
+is stated for $n\ge64$ and the visible miss below $n\approx24$ is the
+$O(n^{-2})$ term the box drops; the right panel puts that term at $n^{-2.11}$
+over $n\ge32$, falling from $3.1\times10^{-2}$ at $n=8$ to $5.1\times10^{-7}$
+at $n=1024$. $n=4,6,10$ are recorded as panel-only $\lambda_1$ values and are
+deliberately excluded from \texttt{lamstar.py}'s Richardson extrapolation: a
+$1/n$ asymptotic fit evaluated at $n=4$ is not a measurement of the $1/n$
+coefficient, and admitting it would put a number that is not one into the same
+column as the ones that are.}
+\label{fig:pmrate}
+\end{figure}
+\subsection{Anticoncentration and Relative Error (Weak)}
+\label{sec:rv-ac}
 
-\textbf{Pairing.} $\gamma$ and $\kappa$ were calibrated against the
-$1/(n-1)$ form. Substituting the more accurate three-term $1/n$ form improves
-$\lambda$ and \emph{decalibrates every amplitude below}; it is one change, not
-two.
+With $\Lambda$ as above and $\lambda_*$ from \eqref{eq:rate}, the depth to
+reach $\varepsilon$ is
+\begin{gather}\label{eq:rv-acdepth}
+    \boxed{T(n,q,\varepsilon)\;=\;
+      \frac{\ln\!\left(\dfrac{\Lambda(q)^{2}}{q^{2}-1}\;\cdot\;\dfrac{n}{\varepsilon}\right)}
+           {\ln\big(1/\lambda_*(n,q)\big)}}
+    \;+\;o(1)
+\end{gather}
+and the relative error (weak) is the same.
 
-\textbf{Verified range.} $q=2$, $n=64$--$1024$, ours: the shell chain's
-subdominant eigenvalue exceeds \eqref{eq:rate} by $1.00038$ ($n=64$) down to
-$1.0000013$ ($n=1024$), improving like $n^{-2}$, which is the form's own stated
-error bar. \textbf{The excess is positive at every $n$ measured} --- the
-two-term form under-states $\lambda$, hence over-states the decay and
-\emph{under}-states the depth --- so it is quoted signed, per the convention
-above, and never as $\pm$. Full table in \S\ref{sec:lamstar}. Upstream,
-$n=128$--$2048$.
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{form_pm_rate.png}
-\caption{\textbf{\eqref{eq:rate} against exact, $q=2$.} The quantity plotted is
-$(\lambda_*-\tfrac{2}{q^2+1})(n-1)$, scaled so the form is the horizontal line
-$1$ and the $O(n^{-2})$ shows as the approach. $18$ sizes, $n=8$--$1024$;
-$1.000518$ at $n=1024$, so the form is good to $0.052\%$ there.
-\textbf{Above the line at every $n$}, which is the same one-signed statement
-the paragraph above makes: the two-term form under-states $\lambda$ and
-therefore \emph{under}-states the depth. Status \textbf{[C]} as a form,
-\textbf{[V] here} over $n=64$--$1024$ at $q=2$ --- the points below $64$ are
-plotted but are outside the verified range and the dotted line marks it.
-\textbf{No $q=3$ or $q=5$ curve exists in \texttt{reference/}} above $n=16$, so
-this figure is $q=2$ only and the $q$-independence of the $1/(n-1)$ term is not
-what it tests. Data: \texttt{reference/anticoncentration.json:curve}
-(\texttt{notion=anticoncentration\_lambda\_1}, $15$ sizes) unioned with
-\texttt{reference/lamstar.json:residual} (\texttt{shell\_chain/stochastic}, $8$
-sizes, adding $n=200,400,800$); the two routes agree to $1.8\times10^{-12}$ on
-the five sizes they share, asserted in \texttt{figures/pm\_series.py} rather
-than assumed.}
-\label{fig:pm-rate}
+Exact against \eqref{eq:rv-acdepth}: Figure~\ref{fig:pmacrw}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_ac_relweak.png}
+\caption{\emph{Left:} depth to reach $\varepsilon$ against
+\eqref{eq:rv-acdepth} (lines), $q=2$, at $\varepsilon=10^{-2}$ and $10^{-4}$.
+Big translucent disks are anticoncentration, 43 sizes $n=4$--$1024$, exact from
+the same-sign shell chain; small opaque dots are relative error (weak), 39
+sizes $n=4$--$80$, exact from the pair chain. The dots sit at a \emph{subset}
+of the disks' sizes, so a dot inside a disk means both notions were computed
+and agree, and a disk with the dot outside it can only mean they differ.
+\textbf{On this figure the big translucent marker is a notion}; on
+Figures~\ref{fig:pmaddweak}, \ref{fig:pmaddstrong} and \ref{fig:pmrelstrong}
+the same marker means a size at which that row's dominant-label claim is not
+verified. No figure carries both meanings, and neither series here is
+assumption-dependent: \texttt{phase13.json:sweep} records the argmax at every
+even $n=4$--$80$, i.e.\ at every size either series is drawn at.
+\emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale, drawn for both series.
+The two agree at every shared size to below $1.5\times10^{-14}$ layers except
+$n=4$ --- the one size at which the argmax label is never $(0,0)$ --- where
+they differ by $1.39$ layers at $\varepsilon=10^{-2}$ and $1.38$ at $10^{-4}$,
+and that is the one bare disk in the figure. \textbf{Right of $n=80$ the
+figure carries no relative-error evidence: the points there are
+anticoncentration alone, and the row's claim that the two coincide is not
+tested at any of them.}}
+\label{fig:pmacrw}
 \end{figure}
 
-\textbf{Status.} \textbf{[C]} as a form, \textbf{[V]} here at $q=2$ in the
-two-term version; $a_2,a_3$ \textbf{[F]} and now \textbf{[V] here} at $q=2$,
-\textbf{[F] upstream} at $q=3,5$. The spectral gap (weak) is this
-number, and the strong gap equals it exactly, at every $n$ and $q$, by
-\texttt{prop:sectorsim} of \texttt{theory/convergence\_reductions.tex}
-\textbf{[D]}.
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+\label{sec:rv-addweak}
 
-%% -------------------------------------------------------------------
-\subsection*{2. Anticoncentration, and relative weak}
-\label{sec:f-anticon}
+The depth to reach $\varepsilon$ is
+\begin{gather}\label{eq:rv-addweakdepth}
+    \boxed{T(n,q,\varepsilon)\;=\;
+      \frac{\ln\!\left(\dfrac{2\,\Lambda(q)}{\sqrt{2\pi(q^{2}-1)}}\;\cdot\;
+                       \dfrac{\sqrt{n}}{\varepsilon}\right)}
+           {\ln\big(1/\lambda_*(n,q)\big)}}
+    \;+\;o(1)
+\end{gather}
+The measurable error (weak) is the same quantity, exactly and at every $n$ and
+every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
+(\texttt{prop:meas}).
 
-One amplitude, two readouts.
 
-\begin{align}
-\operatorname{AC}(n,T)&=\frac{\cK^T(\vec0,\vec0)}{\pi_{\vec0}(\vec0)}-1
-\;\simeq\;\gamma(q)\,n\,\lambda^{T},
-\label{eq:f-ac}\\[2pt]
-\varepsilon_r(t)&=\exp\!\big(\gamma(q)\,n\,\lambda^{t}\big)-1 ,
-\label{eq:f-relweak}
-\end{align}
-with $\lambda$ from \eqref{eq:rate}. Inverted, \eqref{eq:f-ac} is
-\eqref{eq:depthform} with $X(n)=\gamma(q)\,n$, and \eqref{eq:f-relweak} is the
-same with $\varepsilon$ replaced by $\ln(1+\varepsilon)$:
-\[
-t=\frac{\ln\big(\gamma(q)\,n\,/\ln(1+\varepsilon)\big)}
-       {\ln\Big(\dfrac{2}{q^2+1}+\dfrac{1}{n-1}\Big)^{\!-1}} .
-\]
-\textbf{That substitution is not optional}: $\lambda$ with $1/(n-1)$ paired with $\ln(1+\varepsilon)$ is worth
-$0.018$ layers, $\lambda$ with $1/n$ paired with bare $\varepsilon$ is worth
-$0.006$, and the two halves mixed take the accuracy of neither.
-
-\textbf{At $q=2$:} $T_\varepsilon=1.0914\,\ln\big(2.1593\,n/\varepsilon\big)$.
-\textbf{At $q=3$:} $T_\varepsilon=0.62133\,\ln\big(5.1571\,n/\varepsilon\big)$.
-
-\textbf{Finite $n$.} The measured amplitude is affine, not linear:
-$A(n)=c\,n+d$ with $c=2.159056$ and $d=\fitted{-4.0911}$ at $q=2$, least
-squares on the exact amplitudes over $n=128$--$1024$. \textbf{Only $d$ is a new
-constant.} The fitted $c=2.159056$ recovers $\gamma(2)=2.159339733$ to
-$1.3\times10^{-4}$ relative, so it is $\gamma$ and not an independent
-parameter; the same holds at $q=3$ ($5.156$ against $5.157079553$,
-$2.1\times10^{-4}$) and $q=5$ ($14.29$ against $14.310534720$,
-$1.4\times10^{-3}$). In depth, $d$ is worth
-$\ln\!\big(1+d/(\gamma(q)\,n)\big)\big/\ln(1/\lambda)\approx-2.068/n$ layers
-at $q=2$.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{form_pm_anticon.png}
-\caption{\textbf{\eqref{eq:f-ac}'s amplitude against exact, $q=2$.} $A(n)/n$,
-already the scaling that makes the derived form the horizontal line
-$\gamma(2)=2.159339733$. \textbf{The two amplitudes of this row carry different
-status tags and the figure keeps them apart}: dashed is the derived
-$\gamma(q)$ \textbf{[D]}, solid is the fitted affine $(cn+d)/n$ with
-$d=\fitted{-4.0911}$ \textbf{[F]}, and the markers are exact. At $n=1024$ the
-exact value is $2.155110$: $0.196\%$ from the derived form and $0.0023\%$ from
-the affine one, which is what the extra fitted constant buys. $15$ sizes,
-$n=8$--$1024$; the shaded $n<64$ is where the affine amplitude breaks down
-($4.70\%$ at $n=16$, $2.38\%$ at $n=32$) and \textbf{must not be quoted}, so it
-is drawn and marked rather than cropped. \textbf{Both \textbf{[V] here} over
-$n=64$--$1024$, $q=2$}; no $q=3$ amplitude curve is recorded. Data:
-\texttt{reference/anticoncentration.json:curve},
-\texttt{notion=anticoncentration\_amplitude}.}
-\label{fig:pm-anticon}
+Exact against \eqref{eq:rv-addweakdepth}: Figure~\ref{fig:pmaddweak}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_addweak_form.png}
+\caption{\emph{Left:} depth to reach $\varepsilon$ (markers) against
+\eqref{eq:rv-addweakdepth} (lines), $q=2$, at $\varepsilon=10^{-2}$ and
+$10^{-4}$, 19 sizes $n=4$--$1024$, exact from the same-sign shell chain. One
+series, not two: measurable weak \emph{is} this quantity by \texttt{prop:meas},
+not an approximation to it, so drawing a second curve would be drawing one
+number twice. Both axes are in the notion's unit --- the additive error is
+$2\operatorname{TVD}$ by \texttt{convergence\_notions.tex} \texttt{prop:add},
+and the recorded crossings are of $2\times$ the chain's total-variation
+readout. \emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale: $+0.38$ layers at $n=8$,
+worst $0.21$ over $n\ge16$, and $+0.003$ at $n=1024$. \textbf{Big translucent
+markers are sizes at which the dominant-row claim is not verified}, i.e.\
+$n>14$. The chain propagates the single row $h=0$ while the notion is a
+maximum over rows, and the claim that $h=0$ attains it has to be read off the
+\emph{additive} readout's own argmax --- \texttt{all\_notions.json}
+\texttt{arg\_additive\_same} / \texttt{ties\_additive\_same}, which give argmax
+$0$ with tie count $2$ at $n=6,8,10,12,14$. \textbf{It must not be inherited
+from \texttt{phase13.json}'s \texttt{argmax\_h}}, which reaches $n=80$ but
+measures the \emph{relative} functional; \texttt{PATTERN.md} \S C~2.1 forbids
+that transfer, and the two readouts genuinely disagree at $n=4$. There the
+additive argmax is a weight-$2$ label with tie count $6$ --- a verified
+\emph{exception} rather than a gap, and the leftmost point, $+10.4$ layers off
+the form. Outside the verified range the plotted number is a lower bound on
+the notion. \textbf{This range is stated independently of
+\S\ref{sec:rv-addstrong}'s} even though the two coincide.}
+\label{fig:pmaddweak}
 \end{figure}
 
-\textbf{Verified range.} Anticoncentration \textbf{[V] here}: $q=2$,
-$n=64$--$1024$, $\varepsilon\in[10^{-3},10^{-1}]$; depth residual $-0.011$
-layers at $n=128$ and $-0.007$ at $n=1024$ ($\varepsilon=10^{-2}$), one-signed
-and shrinking. \textbf{The affine amplitude breaks down below $n=64$} ---
-$2.4\%$ relative at $n=32$, $4.7\%$ at $n=16$ --- and must not be quoted there.
-Relative weak: $0.018$ layers worst-case over $48\le n\le4096$ at $q=2$,
-\textbf{upstream}; the rate and the amplitude are each \textbf{[V] here} at
-$n=64,200$, the amplitude to $-0.025\%$ and $-0.079\%$ through the flat ratio
-$\varepsilon_r/\Err\to\sqrt{2\pi\gamma(q)\,n}$ --- a parameter-free prediction,
-since $\gamma(q)n$ carries no free constant. On our own route the asymptotic
-$n$-slope has \emph{not} appeared by $n=200$: measured $dT/d\ln n=0.951$,
-$0.916$, $0.874$ at $\varepsilon=10^{-1},10^{-2},10^{-3}$ against $1.0914$.
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+\label{sec:rv-addstrong}
 
-\textbf{The residual, at two targets and with its sign.} Depth residual
-$T_{\rm formula}-T_{\rm exact}$ in layers, against the exact shell-chain curve,
-$q=2$, \textbf{[V] here} (\texttt{residuals.py::stage\_two\_targets}):
+With
+\begin{gather}
+    \alpha(q)=\frac{\ln\frac{q^{2}+1}{2}}{\ln\frac{2q^{2}}{q^{2}+1}}
+\end{gather}
+and $\Lambda$ the Koenigs linearizer of \S\ref{sec:eigenspace}, the depth to
+reach $\varepsilon$ solves
+\begin{gather}\label{eq:rv-addstrongdepth}
+    \boxed{\varepsilon\;=\;2a(q)\,\tau_1\;
+      \Lambda\!\big(q^{2}(1-1/n)\big)\,
+      \sqrt{\frac{n}{2\pi(q^{2}-1)}}\;\;\lambda_*(n,q)^{T},
+      \qquad
+      \tau_1=T-\frac{\alpha(q)+\tfrac12}{\ln(1/\lambda_\infty)}\,\ln n}
+\end{gather}
+with
+\begin{gather}
+    a(q)=\frac{C_\kappa(q)\,\ln\frac{2q^{2}}{q^{2}+1}}
+              {(q^{2}-1)^{\alpha(q)+1}\,\Gamma\big(\alpha(q)\big)} ,
+\end{gather}
+and no fitted constant. Solving explicitly,
+\begin{gather}\label{eq:rv-addstrongexplicit}
+    \boxed{T(n,q,\varepsilon)\;=\;
+      \frac{\ln\!\left(K(q)\;\cdot\;
+            \dfrac{n^{\,\alpha(q)+1/2}\,\ln(1/\varepsilon)}{\varepsilon}\right)}
+           {\ln\big(1/\lambda_*(n,q)\big)}}
+    \;+\;o(1),
+    \qquad
+    K(q)=\frac{2a(q)\,C_\kappa(q)\,q^{-2\alpha(q)}}
+              {\sqrt{2\pi(q^{2}-1)}\;\ln(1/\lambda_\infty)} .
+\end{gather}
+Both are asymptotic along the joint path $n\to\infty$, $\varepsilon\to0$; neither
+remainder vanishes in either direction taken alone.
+The measurable error (strong) is the same quantity, exactly and at every $n$ and
+every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
+(\texttt{prop:meas}).
 
-\begin{center}
-\small
-\begin{tabular}{lrrrrrrr}
-\toprule
-$n$ & $16$ & $32$ & $64$ & $128$ & $256$ & $512$ & $1024$ \\
-\midrule
-affine $A=c\,n+d$, $\varepsilon=10^{-2}$
-  & $-0.3440$ & $-0.0911$ & $-0.0229$ & $-0.0110$ & $-0.0073$ & $-0.0068$ & $-0.0065$ \\
-\ditto\ \hfill $\varepsilon=10^{-8}$
-  & $-0.9990$ & $-0.0895$ & $-0.0158$ & $-0.0030$ & $-0.0006$ & $-0.0001$ & $-0.0001$ \\
-derived $A=\gamma(q)n$, $\varepsilon=10^{-2}$
-  & $-0.1784$ & $-0.0182$ & $+0.0115$ & $+0.0058$ & $+0.0011$ & $-0.0026$ & $-0.0043$ \\
-\ditto\ \hfill $\varepsilon=10^{-8}$
-  & $-0.8334$ & $-0.0166$ & $+0.0186$ & $+0.0137$ & $+0.0078$ & $+0.0041$ & $+0.0021$ \\
-\bottomrule
-\end{tabular}
-\end{center}
 
-\noindent \textbf{With the affine amplitude the residual is negative at every
-$n$ and at both targets}, so it is written signed and never as $\pm$: the
-formula reaches every target sooner than the truth and therefore
-\emph{under-reports the depth}, the direction that certifies an uncertified
-design. That is \texttt{PATTERN.md}~\S0.4's sign rule in depth currency, and it
-is forced --- on a
-quadratic readout no truncation can exceed the truth, so the modelled curve sits
-below the exact one and crosses $\varepsilon$ earlier.
-
-\textbf{With the derived amplitude $\gamma(q)n$ the residual is \emph{not}
-one-signed}: it is positive at $n=64$--$256$ in band and crosses zero between
-$n=256$ and $n=512$. So ``the residual is one-signed'' is a claim about a
-\emph{formula}, not about this family, and the two amplitudes of one row do not
-share it. The sign survives the crossing only because the fitted $d<0$ moves the
-whole curve; nothing about the exact chain changed.
-
-\textbf{The gap between the two targets is the elbow, and it closes.} At $n=16$
-the deep residual is $3\times$ the in-band one; by $n=256$ the ordering has
-inverted and the deep residual is an order of magnitude \emph{smaller}. Quoting
-either alone misreports the model: only the in-band number would charge the
-elbow to the fit, only the deep number would advertise $10^{-4}$ layers. The
-deep target is above the handover: measured rank-1 handover depth (the first
-depth at which a single exponential is within $1\%$ of the exact curve, walked
-backwards from the far end of the curve) is $T_h=12,12,12,13,13$ at
-$n=64,128,256,512,1024$, against exact crossing depths of $10.9$--$13.5$ at
-$\varepsilon=10^{-2}$ and $26.6$--$28.6$ at $\varepsilon=10^{-8}$
-\textbf{[V] here}. \textbf{The in-band target sits at or just below the
-handover and the deep one is a factor of two above it} --- which is exactly why
-the two disagree, and why a single quoted residual for this row would be
-meaningless without saying which side of $T_h$ it was read on.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{form_pm_relweak.png}
-\caption{\textbf{\eqref{eq:f-relweak} against exact, $q=2$, in depth currency.}
-$T_{\rm formula}-T_{\rm exact}$ in layers, so the form is the horizontal line
-$0$; $T_{\rm formula}$ uses \eqref{eq:rate}'s two-term $\lambda$ paired with
-$\ln(1+\varepsilon)$, the pairing this subsection states is not optional.
-$39$ sizes, $n=4$--$80$, three targets. \textbf{The $y$ axis is symlog} (linear
-inside the shaded $\pm0.05$): the residual is $+17$ layers at $n=4$ and
-$+0.02$ at $n=80$, and a linear axis would show only the end of the range this
-row is \emph{not} quoted over. \textbf{Two things the picture says that the
-paragraph above does not.} The residual is \emph{not} one-signed in $n$ ---
-it crosses zero near $n=10$--$36$ depending on the target --- so ``one-signed''
-must not be carried from \S2's anticoncentration row to this one. And over
-$36\le n\le80$ it does not continue to zero but \textbf{settles at
-$+0.017$ ($\varepsilon=10^{-2}$) and $+0.021$ ($10^{-3}$) layers}, which is
-consistent with, and independent of, upstream's ``$0.018$ layers worst case
-over $48\le n\le4096$''; at $\varepsilon=10^{-1}$ it is $-0.020$ at $n=80$ and
-still climbing towards zero from below. Positive over-reports the depth and is
-the safe direction. Status \textbf{[D]} upstream, \textbf{[V] here},
-$n=4$--$80$, $q=2$; our chain stops at $n=80$, so ``it settles'' is a statement
-about this window and not a limit. Data:
-\texttt{reference/phase13.json:sweep}, \texttt{notion=relative\_weak}, route
-\texttt{pair\_chain}.}
-\label{fig:pm-relweak}
+Exact against \eqref{eq:rv-addstrongdepth}: Figure~\ref{fig:pmaddstrong}, and
+across $q$: Figure~\ref{fig:pmaddstrongq}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_addstrong.png}
+\caption{\emph{Left:} depth to reach $\varepsilon$ (markers) against
+\eqref{eq:rv-addstrongdepth} solved for $T$ (lines), $q=2$, at
+$\varepsilon=10^{-2}$ and $10^{-4}$, 20 sizes $n=4$--$4096$, exact from the
+mixed sector's marked $(k,s)$ chain on the weight-one Pauli. No constant in
+the line is fitted to any depth. \emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale. \textbf{The residual
+plateaus rather than descending, and that is correct}: the row is asymptotic
+along the \emph{joint} path $n\to\infty$, $\varepsilon\to0$, and neither limit
+alone sends it to zero. At fixed $n=4096$ it runs $-0.274$ layers at
+$\varepsilon=10^{-1}$ to $-0.014$ at $10^{-9}$ and $-0.0008$ at $10^{-20}$; at
+fixed $\varepsilon=10^{-9}$ it runs $+0.131$ at $n=256$ to $-0.014$ at
+$n=4096$. A reader who expects the
+right panel to fall to zero in either direction is expecting something the row
+does not claim. \textbf{Big translucent markers are sizes at which the
+dominant-label claim is not verified}, i.e.\ every size above $n=12$: the
+claim that the propagated weight-one mixed Pauli attains the additive strong
+maximum is checked against the full $2^{n}$ label-pair kernel at
+$n\in\{4,6,8,10,12,14\}$ only, $72$ cells, $T=1$--$12$; $n=2$ is an explicit
+exception, where the argmax has Pauli support $2$ and the two sectors tie. The
+figure reads that set from \texttt{addstrong\_depth}'s
+\texttt{label\_claim\_sizes} rather than repeating it, so the marking cannot
+drift from the records. Outside it the plotted number is a \emph{lower bound}
+on the notion. \textbf{This range is
+stated independently of \S\ref{sec:rv-relstrong}'s} and neither inherits the
+other's, though they presently coincide.}
+\label{fig:pmaddstrong}
 \end{figure}
 
-\textbf{The two rows coincide above a measured depth.}
-$\operatorname{AC}=\varepsilon_r^{\rm weak}$ for all $T\ge T^*(n)$, with
-$T^*=3$ for $6\le n\le12$ and $T^*=2$ for $n\ge14$; below $T^*$ anticoncentration
-is a strict \emph{lower} bound. \textbf{[V] here}, $q=2$, $n=4$--$64$,
-$T\le16$. At $n=4$ there is no such depth: a weight-$2$ row wins by $51.9\%$.
-
-\textbf{Status.} \eqref{eq:f-relweak} \textbf{[D]} upstream, rate and amplitude
-\textbf{[V]} here; \eqref{eq:f-ac} \textbf{[F]} in its finite-$n$ form (one
-genuine constant, $d$), \textbf{[V]} here.
-
-%% -------------------------------------------------------------------
-\subsection*{3. Measurable and additive, weak}
-\label{sec:f-addweak}
-
-Same amplitude as \S2, read through the erf readout.
-
-\begin{equation}\label{eq:f-addweak}
-\Err(T)=\operatorname{erf}\!\Big(\tfrac12\sqrt{D(2T)/2}\Big),\qquad
-D(s)=\gamma(q)\,n\,\lambda^{s},
-\end{equation}
-so in the small-$\varepsilon$ limit $\Err(T)\simeq\sqrt{\gamma(q)n/2\pi}\;
-\lambda^{T}$ and \eqref{eq:depthform} applies with
-\begin{equation}\label{eq:f-addweakX}
-X(n)=\sqrt{\frac{\gamma(q)\,n}{2\pi}} .
-\end{equation}
-
-\textbf{At $q=2$:} $\sqrt{\gamma(2)/2\pi}=0.5862334$, so
-$T_\varepsilon=1.0914\,\ln\big(0.58623\sqrt n/\varepsilon\big)$.
-\textbf{At $q=3$:} $\sqrt{\gamma(3)/2\pi}=0.9059662$ and the prefactor is
-$0.62133$.
-
-\textbf{$n$-slope.} $dT/d\ln n=\tfrac12/\ln\frac{q^2+1}{2}=0.5456783$ at $q=2$;
-measured $0.543$, $0.537$, $0.534$ at $\varepsilon=10^{-1},10^{-2},10^{-3}$.
-\textbf{Confirmed to better than $1\%$} --- this slope has converged, unlike
-\S2's.
-
-\textbf{Finite $n$.} None beyond \eqref{eq:rate}'s. The total departure of the
-delivered formula from exact, $T_{\rm formula}-T_{\rm exact}$ in layers
-(\texttt{ladder.py}'s top rung against its bottom rung, \textbf{[V] here},
-\texttt{residuals.py::stage\_additive}):
-
-\begin{center}
-\small
-\begin{tabular}{lrrrrrr}
-\toprule
-$n$ & $8$ & $32$ & $128$ & $200$ & $512$ & $1024$ \\
-\midrule
-$\varepsilon=10^{-2}$ (in band)      & $+0.4949$ & $+0.0668$ & $+0.0199$ & $+0.0135$ & $+0.0060$ & $+0.0034$ \\
-$\varepsilon=10^{-8}$ (deep)         & $-1.7471$ & $+0.0037$ & $+0.0131$ & $+0.0090$ & $+0.0037$ & $+0.0019$ \\
-$\varepsilon=0.05$ (upstream's)      & $+0.7548$ & $+0.1334$ & $+0.0431$ & $+0.0318$ & $+0.0163$ & $+0.0123$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\noindent \textbf{Positive is the safe direction} --- the formula asks for more
-depth than the truth needs, so a reader who trusts it over-builds rather than
-certifying an uncertified design --- and it is positive at every size in band
-and at every size but one deep. \textbf{The exception is the finding, and it is
-what quoting two targets is for}: at $n=8$ the deep residual is $-1.75$ layers
-while the in-band one is $+0.49$. \textbf{The sign of this row is
-target-dependent at small $n$}, so ``one-signed'' is not a property of the row
---- it is a property of the row at a stated $\varepsilon$, and $n=8$ is where
-the elbow is wide enough for the two targets to straddle zero. By $n\ge32$ the
-two targets agree in sign and converge on each other, which is the elbow closing.
-
-\textbf{And the imported figure disagrees in sign, which is open.} Upstream
-reports $-0.004$ layers at $n=8192$, ``one-signed and shrinking like
-$n^{-1/2}$''. Ours is positive at both convention targets over $32\le n\le1024$
-and shrinking towards zero from above. Either there is a crossing beyond
-$n=1024$, or the figure is quoted at a target where this row's sign is the other
-one --- which the $n=8$ column shows is possible without either number being
-wrong. \textbf{Recorded rather than reconciled}; the target upstream used is not
-stated and our chain stops at $n=1024$.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{form_pm_addweak.png}
-\caption{\textbf{\eqref{eq:f-addweak}--\eqref{eq:f-addweakX} against exact,
-$q=2$.} The table above, plotted: $T_{\rm formula}-T_{\rm exact}$ in layers, so
-the form is the horizontal line $0$. $6$ sizes, $n=8$--$1024$
-(\textbf{six, not ten --- that is every size \texttt{residuals.py} records for
-this row}), at the two convention targets plus upstream's $\varepsilon=0.05$.
-Positive is the safe direction and it is positive at every size in band.
-\textbf{The one excursion is the finding}: at $n=8$ the deep target is
-$-1.7471$ layers while the in-band one is $+0.4949$, so this row's sign is
-\emph{target}-dependent at small $n$ and ``one-signed'' is a property of the
-row at a stated $\varepsilon$. By $n\ge32$ the three targets agree in sign and
-close on each other, which is the elbow closing; at $n=1024$ they are
-$+0.0034$, $+0.0019$, $+0.0123$. Status \textbf{[D, V]}, $n=8$--$1024$ ours,
-$q=2$, and \textbf{the only row in this family with no free parameter}.
-\textbf{This figure carries the measurable-weak row too}, but by
-\texttt{prop:meas} plus a bitwise-zero measurement at even $n\le8$, $T\le12$
---- a proposition and a check, not this curve, and the distinction is the
-reason it is said here. Data: \texttt{reference/residuals.json:additive},
-\texttt{notion=additive\_weak}, route \texttt{depth residual, E5 - E0}.}
-\label{fig:pm-addweak}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_addstrong_q.png}
+\caption{The same row across $q$, at the single target
+$\varepsilon=10^{-9}$. \textbf{Colour carries $q$ here and $\varepsilon$ on
+every other figure in this section.} \emph{Left:} depth to reach $\varepsilon$
+(markers) against \eqref{eq:rv-addstrongdepth} solved for $T$ (lines), 14 sizes
+$n=4$--$4096$, $q=2,3,5$. Nothing in any of the three lines is fitted: $2a(q)$
+and $(\alpha+\frac12)/\ln(1/\lambda_\infty)$ are computed from the Koenigs
+constants at each $q$. \emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, \textbf{drawn only over $n\ge32$}.
+Below that the row is an $n\to\infty$ statement that makes no claim --- its
+residual reaches $+95$ layers at $n=4$ --- so those points appear on the left,
+where they are measurements, and not on the right, which is a scoreboard. At
+$n=4096$ the residual is $-0.014$ ($q=2$), $+0.023$ ($q=3$) and $+0.048$
+($q=5$); at $\varepsilon=10^{-20}$ it falls monotonically over $n=32$--$4096$,
+$+0.947\to-0.001$, $+0.942\to+0.017$ and $+1.310\to+0.031$ respectively.
+\textbf{Every $q\ne2$ point is a lower bound on the notion, not the notion.}
+The dense $2^{n}$ label-pair route has never run at $q=3$ or $q=5$, so nothing
+has checked there that the propagated weight-one mixed Pauli attains the
+additive strong maximum; the verified range at those $q$ is empty, and the
+whole of both series is drawn big and translucent for that reason and not
+because of anything about the fit. At $q=2$ the claim holds at
+$n\in\{4,6,8,10,12,14\}$, which is the five leftmost blue points.}
+\label{fig:pmaddstrongq}
 \end{figure}
 
-\textbf{Verified range.} $n=8$--$1024$ ours, $n=16$--$8192$ upstream,
-$\varepsilon\in[10^{-3},10^{-1}]$, $q=2$ (and $q=3$ upstream). Cross-validated
-against an independent implementation at $n=32,64,128$, agreeing to
-$\le1.2\times10^{-13}$ layers everywhere except a $2.4\times10^{-8}$ at $n=32$
-on two rungs, which is open and unchased. Measurable weak equals additive weak at $k=2$ by
-\texttt{prop:meas}; measured difference exactly $0.0$, bitwise, for every even
-$n\le8$ and every $T\le12$.
+\subsection{Relative Error (Strong)}
+\label{sec:rv-relstrong}
 
-\textbf{Status.} \textbf{[D, V]}. \textbf{No free parameter anywhere} --- the
-only row in the family of which that is true.
+The depth to reach $\varepsilon$ is
+\begin{gather}\label{eq:rv-relstrongdepth}
+    \boxed{T(n,q,\varepsilon)\;=\;
+      \frac{\ln\!\left(\dfrac{q^{\,(q^{2}+1)/\ln\frac{q^{2}+1}{2}}}{q^{2}-1}\;\cdot\;
+                       \dfrac{q^{\,2n}}{n\,\varepsilon}\right)}
+           {\ln\frac{q^{2}+1}{2}}}
+    \;+\;o(1)
+\end{gather}
 
-%% -------------------------------------------------------------------
-\subsection*{4. Measurable and additive, strong}
-\label{sec:f-addstrong}
 
-Same readout as \eqref{eq:f-addweak}, different amplitude, and this is the
-sector that sets the strong error at every $n$ and $T$ measured. The extremal
-label is the weight-one Pauli, at $v=q^2(1-1/n)$: the linearizer is read a
-distance $\delta=q^2/n$ from the \emph{repelling} fixed point $v=q^2$, not in
-the interior.
-
-\textbf{Both halves of that $\delta$ are now facts rather than identifications,
-and they are different kinds of fact.} $v=q^2(1-h/N)$ at $h=1$ gives
-$\delta=q^2/N$ \emph{exactly} at finite $N$, because the finite-$N$ mean map
-\eqref{eq:meanmapN} fixes $v=q^2$ identically (\S\ref{sec:meanmap}). And
-$h=1$ is the extremal row \textbf{[VERIFIED here]}: exhaustive over all $n+1$
-weight classes, $q=2$ and $q=3$, even $n=8,10,12$, $T=4,8,12$, with the tie
-count over all $2^n$ labels coming out at exactly $n=C(n,n-1)$ every time ---
-the whole weight-$(n-1)$ class ties and nothing else does
-(\texttt{extremal\_row.py}). \textbf{So the exponent $p$ rests on a
-dominant-label claim, and that claim now has our own range as well as an
-upstream one.} A different $h$ is a different $\delta$ and therefore a different
-$p$, not a worse constant --- which is why this is checked in code with a
-raising branch rather than recorded as a remark.
-
-\begin{equation}\label{eq:f-addstrongA}
-D(s)=A\,\lambda^{s},\qquad
-A=\frac{\kappa(q)\,n\,\Lambda\big(q^2(1-1/n)\big)^{2}}{q^2-1}.
-\end{equation}
-The boundary blow-up lemma (\texttt{theory/approximations.tex},
-\texttt{lem:koenigsboundary}) evaluates $\Lambda$ there, and its exponent is
-forced: it is $\ln\frac{q^2+1}{2}$, the log of the reciprocal limiting decay
-rate, over $\ln\frac{2q^2}{q^2+1}$, the log of $F$'s multiplier at the
-repelling fixed point. Both are explicit, so the whole row is:
-\begin{equation}\label{eq:f-addstrong}
-\boxed{\;
-X(n)=c\,n^{p},\qquad
-p=\frac12+\frac{\ln\frac{q^2+1}{2}}{\ln\frac{2q^2}{q^2+1}},\qquad
-c=\frac{\sqrt{\kappa(q)}\;C_\kappa(q)\;q^{-(2p-1)}}{\sqrt{2\pi(q^2-1)}}\;}
-\end{equation}
-in \eqref{eq:depthform}, with an $O(1)$ remainder. The lemma in the notation of
-\eqref{eq:f-addstrong}, with $\delta=q^2-v$, reads
-\begin{equation}\label{eq:f-blowup}
-\Lambda(q^2-\delta)=C_\kappa(q)\,\delta^{-(p-1/2)}\big(1+g_1\delta+O(\delta^2)\big),
-\qquad
-g_1=-\frac{(p-\tfrac12)(q^2+1)}{2q^2(q^2-1)} ,
-\end{equation}
-which is where the $n^{p}$ comes from: at $\delta=q^2/n$ the squared linearizer
-contributes $n^{2p-1}$ on top of the explicit $n$ in
-\eqref{eq:f-addstrongA}. \textbf{The exponent is written out and is derived};
-the prefactor is where $\kappa$ enters and is the only fitted thing here.
-
-\textbf{At $q=2$:} $p=2.449540$, the $\kappa$-free part of the prefactor is
-$C_\kappa q^{-(2p-1)}/\sqrt{2\pi(q^2-1)}=0.545714$, and with
-$\kappa(2)=\fitted{20.0876}$,
-\[
-c=\fitted{2.4458},\qquad
-T_\varepsilon=1.0914\,\ln\!\Big(\frac{\fitted{2.4458}\;n^{2.449540}}{\varepsilon}\Big)+O(1).
-\]
-\textbf{At $q=3$:} $p=3.238133$, $\kappa$-free part $2.06101$, and with
-$\kappa(3)=\fitted{15.9}$, $c=\fitted{8.22}$ --- \emph{three significant
-figures only, because $\kappa(3)$ carries three}; computed here from
-\eqref{eq:f-addstrong}, not quoted upstream. $p=3.883383$ at $q=4$ and
-$4.422382$ at $q=5$.
-
-\textbf{$n$-slope.} $dT/d\ln n=p/\ln\frac{q^2+1}{2}=2.673321$ at $q=2$;
-measured $2.679$, $2.669$, $2.662$. Better than $1\%$. ($2.011965$ at $q=3$.)
-
-\textbf{Finite $n$.} The $g_1\delta$ term of \eqref{eq:f-blowup}, at
-$\delta=q^2/n$ --- \textbf{the $q^2$ cancels}, so the correction carries no
-explicit $q^2$ scale. In log-amplitude it is
-$-\frac{(q^2+1)\ln\frac{q^2+1}{2}}{2(q^2-1)\ln\frac{2q^2}{q^2+1}}\cdot\frac1n$,
-i.e.\ $-1.624616/n$, $-1.711333/n$, $-1.917250/n$, $-2.124624/n$ at
-$q=2,3,4,5$; \textbf{in layers of depth the $\ln\frac{q^2+1}{2}$ cancels
-against \eqref{eq:depthform}'s prefactor} and it is exactly
-\begin{equation}\label{eq:f-strongfinite}
-\Delta T=-\frac{q^2+1}{2(q^2-1)\,\ln\frac{2q^2}{q^2+1}}\cdot\frac1n
-=-\frac{1.773036}{n}\ \ (q=2),\qquad -\frac{1.063311}{n}\ \ (q=3).
-\end{equation}
-Once the power $n^{p}$ is extracted the remainder \emph{vanishes} at this rate.
-
-\textbf{$C_\kappa$ is a number only up to an oscillation.} It is $1$-periodic in
-$\log\delta/\log\frac{2q^2}{q^2+1}$; taking the geometric mean over one period, the peak-to-peak
-relative amplitude is $\le10^{-10}$ ($q=2$), $1.78\times10^{-6}$ ($3$),
-$4.90\times10^{-5}$ ($4$), $2.68\times10^{-4}$ ($5$) --- at most
-$1.5\times10^{-4}$ layers even at $q=5$, and $\sim10^{-10}$ layers at $q=2$.
-\textbf{The row may be written as a pure power}, with that as the envelope.
-
-\textbf{Verified range --- read this before quoting anything here.}
-$n=16$--$8192$, $q=2,3$, $\varepsilon\in[10^{-3},10^{-1}]$.
-\textbf{These are upstream numbers entirely}; our own mixed-sector computation
-reaches $n\le8$. With $\kappa$, exact depths are reproduced to $\pm0.5$ layers
-over three decades of $\varepsilon$ --- \textbf{an imported $\pm$, and the one
-row of this document where the sign convention above cannot be applied}: the
-underlying residuals are not ours to re-read, and the $\varepsilon$-spread
-below shows the quantity genuinely straddles zero once $\kappa$ is chosen, so
-the $\pm$ is a spread rather than a suppressed sign. \textbf{Anyone who reaches
-our own mixed-sector chain past $n=8$ should re-quote this row signed and at two
-targets, as \S2 is.}
-$\kappa$ carries \textbf{no uncertainty},
-and not because it is sharp: the residual it absorbs is flat in $n$ (drift
-$0.005$--$0.01$ layers over $n=2048\to8192$) but \emph{not} in $\varepsilon$
-($+1.225$, $+1.761$, $+2.104$ layers at $n=8192$ for
-$\varepsilon=0.1,0.01,0.001$), so one constant provably cannot represent it.
-Measurable strong equals additive strong at $k=2$ by \texttt{prop:meas};
-difference exactly $0.0$ for $n\le8$, $T\le12$.
-
-\textbf{Trap.} $c=\fitted{2.4458}$ and $p=2.4495$ agree to three significant
-figures and sit adjacent, one a prefactor and one an exponent. Swapping them
-costs $0.008$ layers at $n=10$ and $0.026$ at $n=1000$ --- invisible over three
-decades --- while turning a derived exponent into a fitted constant and back.
-
-\textbf{Status.} \textbf{[F]} --- one constant, $\kappa(q)$. The exponent $p$
-and the finite-$n$ correction \eqref{eq:f-strongfinite} are \textbf{[D]}; the
-evidence is \textbf{[V] upstream only}.
-
-%% -------------------------------------------------------------------
-\subsection*{5. Relative strong --- a slope, and no amplitude}
-\label{sec:f-relstrong}
-
-The one row in a different complexity class: $T=\Theta(n)$, not $\Theta(\ln n)$.
-Its argument in \eqref{eq:depthform} is $X(n)=q^{2n}$, i.e.
-
-\begin{equation}\label{eq:f-relstrong}
-T_\varepsilon\;=\;\frac{1}{\ln\frac{q^2+1}{2}}\,
-\ln\!\Big(\frac{q^{2n}}{\varepsilon}\Big)+O(1)
-\;=\;\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}\;n\;+\;O(1),
-\qquad
-\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}=1.512942\ \ (q=2).
-\end{equation}
-
-\textbf{At $q=2$:} slope $1.512942$ (quoted as $1.5130$ upstream and in the
-summary table --- the same number, rounded up in the fifth digit).
-\textbf{At $q=3$:} $1.365212$.
-
-\textbf{There IS an amplitude, and it is $1/\tilde\pi(1)$.} This paragraph
-replaces the one that stood here until 2026-08-30, which read ``there is no
-amplitude, and the reason is structural''. The \emph{reason} was right --- the
-$O(1)$ is undetermined \emph{by construction} in the sense that no
-$\Theta(n)$ row can carry a $\Lambda$-type Koenigs amplitude --- and the
-conclusion was wrong: the strong max sits on one label whose deviation is a
-single exponential from depth $O(\log n)$, and its amplitude is the reciprocal
-of that label's own class mass.
-
-\paragraph{The label.} The strong max is realised at a \textbf{weight-1
-diagonal} of the \textbf{mixed} sector: the pair $(b,b)$ with $b$ a label
-carrying one non-identity Pauli. Measured on the full $2^n$ kernel over every
-label pair, argmax with tie count $1$, at $n=4,6,8,10$ ($q=2$) and $n=4,6,8$
-($q=3$), $T=1,2,3,4,6,8,12$; the mixed sector beats same-sign there by
-$8.1\times$ to $7.9\times10^4$. \textbf{[VERIFIED, $n\le10$]}. This sharpens
-the older ``the mixed sector realises the strong max'' from a statement about
-sectors to one about a label, and it is what licenses the lumped route below.
-
-\paragraph{The amplitude.} Write $\tilde\pi(1)=n(q^2-1)/(q^{2n}-1)$ for the
-\textbf{class mass} of the weight-1 class (\emph{not} the per-label measure
-$\pi(b)=\tilde\pi(1)/n$; the two differ by the multiplicity $n$ and only one of
-them is the answer). Then
-\begin{equation}\label{eq:relstrongamp}
-\varepsilon(s)\;=\;C\,\lambda_1(n)^{\,s},
-\qquad
-C\;=\;\frac{1-a_q/n}{\tilde\pi(1)},
-\qquad a_2=4.168,\ a_3\approx6.2 .
-\end{equation}
-$C\tilde\pi(1)$ measured $0.96744\to0.99593$ over $n=128\ldots1024$ at $q=2$ and
-$0.95288\to0.99392$ at $q=3$, in \emph{both} coordinates (per-class and
-per-label) agreeing to five decimals. The residual
-$\log_{10}\varepsilon(s)-s\log_{10}\lambda_1$ is flat over
-$s\in[4\log_2 n,\,0.9\,T_1]$ to $2\times10^{-10}$ decades at $n=1024$.
-\textbf{[VERIFIED, $128\le n\le1024$, $q=2,3$]}.
-
-\textbf{Why the coordinate matters and why it then does not.} The readout is
-per-label, so it carries $1/\pi(b)=n/\tilde\pi(1)$; the marked-site walk
-returns to its own site with probability $1/n$, which gives the factor straight
-back. The two $n$'s cancel, and $C=1/\tilde\pi(1)$ reads correctly on either.
-That is a property of \emph{this} label, not a rule: a statement about a lumped
-quantity that does not name its coordinate has a free $m(C)$ in it
-(\texttt{PATTERN.md} \S0.6 item 3).
-
-\paragraph{So the depth-to-reach has three terms, not two.}
-\begin{equation}\label{eq:relstrongdepth}
-T_\varepsilon(n)\;=\;
-\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}\,n
-\;-\;\frac{\ln n}{\ln\frac{q^2+1}{2}}
-\;+\;\frac{\ln(1/\varepsilon)}{\ln\frac{q^2+1}{2}}
-\;+\;K_q\;+\;o(1),
-\end{equation}
-with $K_q=2\ln q/(\lambda_\infty\ln^2(1/\lambda_\infty))-\ln(q^2-1)/
-\ln(1/\lambda_\infty)$, equal to $2.9289$ at $q=2$ and $2.9492$ at $q=3$. The
-exact form is $T_\varepsilon=\ln(C/\varepsilon)/\ln(1/\lambda_1(n))$ with $C$
-from \eqref{eq:relstrongamp}. Against measurement at $\varepsilon=1$:
-$191.212/191.290$, $384.143/384.190$, $770.719/770.747$, $1544.601/1544.616$
-for $n=128,256,512,1024$ at $q=2$; $q=3$ agrees to $0.09$ layers at $n=128$ and
-$0.015$ at $n=1024$. \textbf{[VERIFIED, $128\le n\le1024$, $q=2,3$]}.
-
-\textbf{Two corrections to what stood here.} (i) The remainder is \emph{not}
-$O(1)$: the $-\ln n/\ln\frac{q^2+1}{2}$ term is $-7.57$ layers at $n=1024$,
-$q=2$, and it is why the measured local slope is $1.5117$ rather than
-$1.512942$ there. (ii) A $\ln(1/\varepsilon)$ coefficient \emph{should} be
-quoted and is $1/\ln\frac{q^2+1}{2}$ --- $1.0915$ at $q=2$, $0.6213$ at $q=3$,
-confirmed by the $\varepsilon=10^{-3}$ crossings to $0.002$ layers at every $n$,
-independently of the slope. The withdrawal of the old $1.28$ stands; it was
-wrong, not unquotable.
-
-\paragraph{The lower bound, and the resonance under it.} A layer sends a lone
-non-identity Pauli to a lone one with probability exactly $2/(q^2+1)=
-\lambda_\infty$, for every $n$ and $q$ --- the $k=1$ row of the mixed
-support-size chain is exactly $(\lambda_\infty,\,1-\lambda_\infty,0,\dots,0)$,
-measured on the full $2^n$ kernel to $4\times10^{-15}$ at $n=4,6,8,10$ and
-$q=2,3,5$, with $W[2,1]=\lambda_\infty/(n-1)$ to $4\times10^{-17}$. Hence
-$\Pr[\text{weight-1 for }T\text{ layers}]=\lambda_\infty^{T}$ \emph{exactly},
-and conditioned on that the site performs a lazy walk on $K_n$, so
-\begin{equation}\label{eq:relstronglower}
-p_T(P\mid P)\;\ge\;\frac{\lambda_\infty^{T}}{n(q^2-1)} ,
-\end{equation}
-measured to hold as a plain inequality (no $1+o(1)$) at every
-$s\le 4n$, $n=32\ldots1024$, $q=2,3$. That gives the slope of
-\eqref{eq:f-relstrong} as a rigorous \emph{lower} bound, which with the
-uniform-gap upper bound makes the $\Theta(n)$ two-sided with matching slope
-constants. \textbf{The ratio $p_T n(q^2-1)/\lambda_\infty^{T}$ does NOT tend to
-$1$}: it has a single minimum near $s\approx2\log_2 n$, approaching $1$ like
-$45/n$, and then \emph{grows} like $\exp(s/(n\lambda_\infty))$ because
-$\lambda_1=\lambda_\infty+1/n$. At the depth this row is quoted at,
-$s\approx1.51n$, it is about $42$. The bound is safe in the direction it is
-used; the limit statement needs the window $\log n\ll s\ll n$ attached.
-
-\textbf{Provenance.} \eqref{eq:relstrongamp}--\eqref{eq:relstronglower} are
-ours, on \texttt{mixed\_chain.py}'s two lumped chains, gated against the full
-$2^n$ route at $n=4,6,8$ to $1.3\times10^{-15}$ and against
-\texttt{shared.notions.pair\_functional} at $n\le10$ to $1.3\times10^{-13}$
-relative. The claims were proposed in
-\texttt{\_agents/fable/strong-notes-2026-08-30.md}; the amplitude, the
-$-\ln n$ term, the $\ln(1/\varepsilon)$ coefficient and the failure of the
-ratio limit are measurements made here.
-
-\textbf{Finite $n$.} Two corrections nearly cancel in the local slope --- the
-controlling atom decays at \eqref{eq:rate}'s finite-$n$ rate rather than at
-$2/(q^2+1)$, and its amplitude falls like a power of $n$ --- so the
-\emph{local} slope is already $\approx1.50$ by $n\approx50$ against the
-$1.512942$ asymptote. That is why this slope converges faster than \S2's does.
-
-\textbf{Verified range --- upstream entirely.} Exact strong crossings to
-$\varepsilon=0.01$, in layers, $q=2$:
-
-\begin{center}
-\begin{tabular}{lrrrrrrrrr}
-\toprule
-$n$ & $12$ & $16$ & $20$ & $24$ & $28$ & $32$ & $36$ & $48$ & $64$\\
-\midrule
-$T$ & $26$ & $31$ & $36$ & $42$ & $48$ & $53$ & $59$ & $77$ & $101$\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\noindent Exhaustive over $n=12$--$36$, extended to $48$ and $64$.
-\textbf{Reproduced here, all nine, on \texttt{mixed\_chain.py}'s weight-1
-diagonal}: our $\varepsilon=0.01$ crossings are
-$25.37,\,30.16,\,35.60,\,41.28,\,47.05,\,52.89,\,58.76,\,76.51,\,100.35$, whose
-ceilings are exactly upstream's $26,31,36,42,48,53,59,77,101$ --- nine for
-nine, from a route that shares nothing with upstream's but the definition of
-the gate. That is now the strongest single check on this row, and it replaces
-the sentence that stood here (``ours reaches $n\le8$ only $\ldots$ no rate, let
-alone an amplitude, can be read off at our sizes''), which was true of the
-dense $2^n$ route and not of the family.
-
-The direct $2^n$ route still reaches $n\le10$ only, and that is what verifies
-\emph{which label} the max sits on (above); the lumped chain then carries the
-value to $n=1024$. Both are needed: the chain cannot see the argmax and the
-dense route cannot see the depth.
-
-\textbf{Status.} \textbf{[D]} for the slope, from the singleton-survival
-mechanism, which reproduces the constant exactly rather than fitting near it;
-it supersedes a \fitted{$1.384\,n$} that upstream calls a short-window artifact.
-\textbf{[VERIFIED]} for the amplitude \eqref{eq:relstrongamp} and the
-depth-to-reach \eqref{eq:relstrongdepth} over $128\le n\le1024$, $q=2,3$, with
-$a_q$ the one fitted constant (and it enters only at order $1/n$, so it does
-not reach \eqref{eq:relstrongdepth}'s three leading terms).
+Exact against \eqref{eq:rv-relstrongdepth}: Figure~\ref{fig:pmrelstrong}.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../../figures/form_pm_relstrong.png}
+\caption{\emph{Left, log--log:} depth to reach $\varepsilon$ (dots) against
+\eqref{eq:rv-relstrongdepth} (lines), $q=2$, at $\varepsilon=10^{-2}$ and
+$10^{-4}$, 18 sizes $n=4$--$1024$, exact from the mixed-sector weight chain
+(\texttt{mixed\_chain.diagonal\_curve}) in the class coordinate. Every
+crossing is below its round-off floor, so no size was refused. The class and
+label coordinates differ by the multiplicity $m(1)=n$, which the row says
+cancels; measured, they agree to $3.2\times10^{-9}$ layers for $n\ge24$ and
+$5.1\times10^{-3}$ at $n=8$, but to only $3.6\times10^{-2}$ at $n=6$ and
+$0.29$ layers at $n=4$. The claim was never wrong --- its range now has a
+measured bottom, and $n=4$ is a visibly special size for this row as it is for
+anticoncentration. On these axes a
+$\Theta(n)$ law is a line of slope $1$; the bend below $n\approx32$ is the
+$-\ln n$ term, and the two $\varepsilon$ merge as $n$ grows because
+$\varepsilon$ enters additively and $T$ does not. \emph{Right:}
+$|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale, falling below $0.1$
+layers from $n=96$ at $\varepsilon=10^{-2}$ and from $n=192$ at
+$\varepsilon=10^{-4}$. At $n=1024$ it is $0.002$ layers at $\varepsilon=10^{-2}$
+and $0.011$ at $10^{-4}$, on a depth of about $1550$.
+\textbf{Big translucent markers are sizes at which the diagonal collapse is not
+verified}, i.e.\ every size above $n=12$. This row needs
+\emph{two} claims and has neither for free:
+\texttt{shared/notions.py::relative\_error} records that no diagonal collapse
+is licensed in the mixed sector, so both that the maximum over every label pair
+sits on the weight-one diagonal at all, and that $h=1$ is the extremal class
+among diagonals, are established by dense $2^{n}$ enumeration --- contiguously
+at $n=2,4,6,8,10,12$ at $q=2$ (the $n=10,12$ records computed by
+\texttt{all\_notions.stage\_sweep\_fast} and pending persistence into
+\texttt{reference/}), with $q=3$ additionally at $n=8,10,12$.
+\textbf{So the data span two orders of magnitude in $n$ and the licence for
+reading it as the notion spans one decade at the bottom}, and the figure is
+drawn to make that difference visible rather than to hide it. This range is
+stated independently of \S\ref{sec:rv-addstrong}'s.}
+\label{fig:pmrelstrong}
+\end{figure}
 
 
 \section{The ensemble}
@@ -2381,5 +1853,823 @@ the repeat-pair mechanism (refuted --- residual is $O(1/N)$, not $O(1/N^2)$);
 a single map $\Phi$ across labels (labels do not collapse onto one curve); and
 the instanton route to $\gamma(q)$ (the two regimes are disjoint). Detail and
 citations in \texttt{working\_notes.md}.
+
+%% ===================================================================
+%% MESS.  Moved out of the top of "Asymptotic forms in full" so that
+%% section reads as statements of results first. This is unsorted
+%% conventions/meta material displaced during the 2026-08-30 restructuring;
+%% revisit once the summaries above are settled.
+%% ===================================================================
+
+\section*{Mess}
+
+$n$ sites of local dimension $q$ ($N=n$ for this family), depth $T$ in layers,
+one layer $=$ one period. \textbf{Every $\varepsilon$ below is
+$\max_b\TVD(R_b,\pi_b)$, the half normalisation};
+$\varepsilon_a=2\max_b\TVD$ doubles every prefactor and changes nothing else.
+Status tags: \textbf{[D]} derived, \textbf{[F]} fitted, \textbf{[V]} verified,
+\textbf{[C]} conjectured; \fitted{red} marks a fitted constant.
+
+\paragraph{How a residual is quoted here, and it is two rules.} Both were
+settled after the first draft of this document and are applied throughout it;
+this family's file is the template the other families' are built from, so they
+are stated once, here, rather than re-argued per row. Numbers for both come
+from \texttt{residuals.py} and \texttt{reference/residuals.json}.
+
+\begin{itemize}\itemsep2pt
+\item \textbf{A one-signed residual is written with its sign, never as
+      $\pm$.} A $\pm$ asserts the error could go either way; where we have
+      measured that it cannot, that assertion is false, and it hides the only
+      part a reader needs. The sign is what says whether the formula
+      \emph{over}-reports the depth a design needs (conservative) or
+      \emph{under}-reports it --- and under-reporting means a reader who trusts
+      the formula stops the circuit early and \textbf{certifies a design that is
+      not one}. The convention arrived from \texttt{graphs/complete}, whose
+      residual is negative at every $n$; the sign is measured per row here and
+      is \emph{not} the same for every row of this family (\S2).
+      \textbf{The sign is a property of the fitted form, not of the family}:
+      \S2's row is one-signed negative with the fitted affine amplitude and
+      changes sign in $n$ with the derived amplitude, so a sign claim must name
+      which amplitude it is about.
+\item \textbf{Every residual is quoted at two targets: one inside the
+      deliverable's $\varepsilon$ band, one above the handover depth.} Here
+      that is $\varepsilon=10^{-2}$ and $\varepsilon=10^{-8}$. Quoting only the
+      in-band number charges the elbow to the fits; quoting only the deep number
+      advertises an accuracy nobody can use. \textbf{The gap between the two
+      \emph{is} the elbow}, reported rather than argued about. The deep target
+      is legitimate only because the handover depth is measured
+      (\S\ref{sec:f-anticon}, and \texttt{residuals.py::stage\_handover}, which
+      refuses if the deep target lands inside the elbow).
+\end{itemize}
+
+\paragraph{The symbols, and why there are only these.}
+Everything with an explicit closed form is written out, every time. A symbol is
+reserved for something that has none.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+& what it is & $q=2$ & $q=3$ \\
+\midrule
+$\Lambda$ & the Koenigs linearizer of the mean map
+            $F(v)=\frac{v^2+q^2}{q^2+1}$ & \multicolumn{2}{l}{---} \\
+          & at its attracting fixed point $v=1$, i.e.\ the solution of
+          & & \\
+          & $\Lambda(F(v))=\frac{2}{q^2+1}\Lambda(v)$ with $\Lambda'(1)=1$
+          & & \\[3pt]
+$\gamma(q)$ & $\Lambda$ read in the interior, $\Lambda(q)^2/(q^2-1)$
+            & $2.159339733$ & $5.157079553$ \\[3pt]
+$C_\kappa(q)$ & $\Lambda$'s blow-up amplitude at the \emph{repelling}
+              & $35.347247$ & $5991.7988$ \\
+              & fixed point $v=q^2$; see \S4 & & \\[3pt]
+$\kappa(q)$ & the family's one fitted constant; see \S4
+            & \fitted{$20.0876$} & \fitted{$15.9$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent $\Lambda$ is defined by a functional equation and $\gamma$, $C_\kappa$
+are two values of it: \textbf{no closed form is known for any of the three}, and
+for $\gamma$ that is a checked statement rather than an absence of effort --- a
+PSLQ search to $190$ digits over degree $\le12$ with coefficients $\le10^{12}$
+found no relation. $\kappa$ is fitted, so it has no form by construction.
+\textbf{Everything else that could have been a symbol is not one}: the decay
+rate, the depth prefactor, the mixed row's exponent and its finite-$n$
+correction all have closed forms and are written out where they occur.
+$\gamma(5)=14.310534720$ and
+$C_\kappa(4)=6.891497\times10^{5}$, $C_\kappa(5)=5.640891\times10^{7}$ are also
+on record.
+
+\paragraph{One structural fact the list uses throughout.} All five formulas are
+one family $D(s)=A\,\lambda^{s}$ read at two different arguments: the relative
+readout is $\varepsilon_r(t)=e^{D(t)}-1$ and the additive/measurable readout is
+$\Err(T)=\operatorname{erf}\big(\tfrac12\sqrt{D(2T)/2}\big)$. \textbf{The
+measurable error at depth $T$ reads the family at depth $2T$}, which is why the
+relative rows carry $A$ and the additive rows carry $\sqrt A$, and why
+$dT_{\rm rel}/d\ln n=2\,dT_{\rm add}/d\ln n$ for \emph{every} amplitude law.
+
+\paragraph{Which rows carry a figure, and which do not.} Each subsection below
+that can support one carries \textbf{one figure for one written-out formula},
+beside that formula: exact data against the asymptotic form, plotted scaled so
+the form is a horizontal line and the finite-$n$ correction is the approach to
+it, with the form's value and the final residual in the legend. Four of the
+eight notions carry one and four do not, and \textbf{the four absences are
+stated rather than left as gaps}, because an absent figure with a reason is
+worth more than one whose range cannot support the claim it implies.
+
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+notion & figure & our recorded range & why / why not \\
+\midrule
+spectral gap, weak & Fig.~\ref{fig:pm-rate} & $n=8$--$1024$, $q=2$, 18 sizes
+  & \\
+anticoncentration & Fig.~\ref{fig:pm-anticon} & $n=8$--$1024$, $q=2$, 15 sizes
+  & \\
+relative, weak & Fig.~\ref{fig:pm-relweak} & $n=4$--$80$, $q=2$, 39 sizes & \\
+additive, weak & Fig.~\ref{fig:pm-addweak} & $n=8$--$1024$, $q=2$, 6 sizes & \\
+\midrule
+spectral gap, strong & --- & $n\le14$ direct & $=$ weak exactly,
+  \texttt{prop:sectorsim} \textbf{[D]} \\
+measurable, weak & --- & $n\le14$ direct & $=$ additive weak,
+  \texttt{prop:meas} \textbf{[D]} \\
+measurable/additive, strong & --- & $n\le14$ & see below \\
+relative, strong & --- & $n\le14$ sweep, $n\le10$ full $2^n$ & see below \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}\itemsep2pt
+\item \textbf{The two rows that merge do not need their own figure and must not
+      be given one.} Strong gap $=$ weak gap at every $n$ and $q$
+      (\texttt{prop:sectorsim}) and measurable $=$ additive at $k=2$
+      (\texttt{prop:meas}) are \emph{proved}, and each is confirmed here by a
+      bitwise-zero measurement at the sizes we reach. A separate curve would
+      restate a proof as evidence and imply the identity was measured into
+      existence. Figures~\ref{fig:pm-rate} and \ref{fig:pm-addweak} carry
+      those two rows, and their captions say by which route.
+\item \textbf{Measurable and additive, strong: no figure, and two independent
+      reasons.} First, range --- our own mixed-sector computation reaches
+      $n\le14$, and the row's \textbf{[V]} evidence over $n=16$--$8192$ is
+      upstream's entirely and is not recorded in \texttt{reference/}. A curve
+      over $n=4$--$14$ spans well under one decade against a form
+      $X(n)=c\,n^{p}$ with $p=2.4495$ and an $O(1)$ remainder; over that span
+      a two-parameter power cannot be separated from the exponent being
+      derived, so the figure would look like a verification and be a fit.
+      Second, and sufficient on its own: $\kappa$ is \textbf{not a constant}.
+      The Theorist finds it to be a function of depth, ranging over
+      $\approx17$--$87$ in the very window where a single constant fit returns
+      a value near this section's $\fitted{20.0876}$ --- the two fits are over
+      different windows and are \textbf{not reconciled here}. Until they are,
+      any figure of this row would be a picture of a fitted constant absorbing
+      a depth dependence, which is what \S4's own ``$\kappa$ carries no
+      uncertainty, and not because it is sharp'' already says in words.
+      \textbf{So this row's \textbf{[F]} tag is doing real work and a figure
+      must not be allowed to imply it has been verified in the sense
+      Figs.~\ref{fig:pm-rate}--\ref{fig:pm-addweak} verify theirs.}
+\item \textbf{Relative strong: no figure, and that is accepted rather than
+      apologised for.} The full $2^n$ label-pair route reaches $n\le10$, which
+      is what fixes \emph{which label} the max sits on and is not a curve; the
+      recursive notion sweep adds a single further size, $n=14$. The
+      $128\le n\le1024$ amplitude and depth numbers of \S5 are ours and are
+      quoted there, but they are \textbf{not recorded in
+      \texttt{reference/*.json}}, so no figure can be drawn from the reference
+      set as it stands. This is the one row in a different complexity class,
+      $T=\Theta(n)$, and it may simply be intractable at figure sizes; the row
+      is quoted with its verified range and its $q$ and left there.
+\end{itemize}
+
+\noindent All four figures are generated by \texttt{figures/form\_pm.py} from
+\texttt{figures/pm\_series.py}, which selects rows by the explicit
+\texttt{notion} field of \texttt{reference/*.json} and records the source file
+of each series. \textbf{Every figure here is $q=2$}, and that is a property of
+the recorded data and not a choice: \texttt{reference/} holds no $\lambda_*$,
+no amplitude and no depth curve at $q=3$ or $q=5$ above $n=16$. Varying $q$ is
+a verification step and lives in this section's numbers.
+
+
+%% ===================================================================
+%% Moved from "Asymptotic forms in full": the eigenvalue's finite-n
+%% detail subsubsection and the full old content of the four notion
+%% subsections (Anticoncentration/Relative Weak, Additive/Measurable
+%% Weak, Additive/Measurable Strong, Relative Strong). Blank headings for
+%% these now sit above the mess cutoff; their clean statements move back
+%% up once distilled from what is here.
+%% ===================================================================
+
+Finite-$n$ corrections, verified range, and the figure are in
+\S\ref{sec:f-rate-detail}.
+
+\subsubsection*{The decay rate: finite-$n$ corrections}
+\label{sec:f-rate-detail}
+
+Every depth-to-reach in \S\S2--5 has the form
+\begin{equation}\label{eq:depthform}
+T_\varepsilon
+=\frac{\ln\big(X(n)/\varepsilon\big)}
+      {\ln\Big(\dfrac{2}{q^2+1}+\dfrac{1}{n-1}\Big)^{\!-1}}
+\;\xrightarrow[n\to\infty]{}\;
+\frac{1}{\ln\frac{q^2+1}{2}}\;\ln\!\Big(\frac{X(n)}{\varepsilon}\Big),
+\end{equation}
+with only the argument $X(n)$ changing from row to row.
+
+\textbf{At $q=2$:} the limit is $2/5=0.4$, and
+$1/\ln\frac{5}{2}=1.0913567$ --- the prefactor quoted in the summary table.
+At finite $n$, $\lambda=0.4158730159$ ($n=64$) and $0.4050251256$ ($n=200$),
+giving prefactors $1.1398$ and $1.1064$ --- the finite-$n$ prefactor is
+\emph{larger} than its limit, and by $4.4\%$ at $n=64$.
+\textbf{At $q=3$:} the limit is $0.2$
+and $1/\ln 5=0.6213349$.
+
+\textbf{Finite $n$, next order.} The expansion is in $1/n$, not $1/(n-1)$:
+$\lambda=\frac{2}{q^2+1}+\frac{a_1}{n}+\frac{a_2}{n^2}+\frac{a_3}{n^3}+\cdots$
+with $a_1=1$ to $10^{-6}$ and, at $q=2$,
+\[
+a_2=\fitted{1.52373},\qquad a_3=\fitted{8.36}
+\qquad\textbf{[V] here},\ \text{Richardson on the exact shell chain,}\
+n=64\ldots1024,
+\]
+against upstream's $a_2=1.5238(1)$, $a_3=8.4(4)$ over $n=128$--$2048$: these
+are now \textbf{measured here} and agree with the imported pair, rather than
+being taken from it (\S\ref{sec:lamstar}, \texttt{lamstar.py}). $a_2$ is
+$q$-dependent --- the residual coefficient $a_2-1$ is $+0.53$, $-0.25$, $-0.69$
+at $q=2,3,5$, of which \textbf{only $q=2$ is ours} --- so \textbf{do not carry
+$a_2$ to $q\neq2$}, even though the $1/(n-1)$ term itself is $q$-independent.
+Neither $32/21=1.523810$ nor $\pi/6+1=1.523599$ is claimed; our $a_2$ still
+sits between them and does not separate them.
+
+\textbf{Pairing.} $\gamma$ and $\kappa$ were calibrated against the
+$1/(n-1)$ form. Substituting the more accurate three-term $1/n$ form improves
+$\lambda$ and \emph{decalibrates every amplitude below}; it is one change, not
+two.
+
+\textbf{Verified range.} $q=2$, $n=64$--$1024$, ours: the shell chain's
+subdominant eigenvalue exceeds \eqref{eq:rate} by $1.00038$ ($n=64$) down to
+$1.0000013$ ($n=1024$), improving like $n^{-2}$, which is the form's own stated
+error bar. \textbf{The excess is positive at every $n$ measured} --- the
+two-term form under-states $\lambda$, hence over-states the decay and
+\emph{under}-states the depth --- so it is quoted signed, per the convention
+above, and never as $\pm$. Full table in \S\ref{sec:lamstar}. Upstream,
+$n=128$--$2048$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{form_pm_rate.png}
+\caption{\textbf{\eqref{eq:rate} against exact, $q=2$.} The quantity plotted is
+$(\lambda_*-\tfrac{2}{q^2+1})(n-1)$, scaled so the form is the horizontal line
+$1$ and the $O(n^{-2})$ shows as the approach. $18$ sizes, $n=8$--$1024$;
+$1.000518$ at $n=1024$, so the form is good to $0.052\%$ there.
+\textbf{Above the line at every $n$}, which is the same one-signed statement
+the paragraph above makes: the two-term form under-states $\lambda$ and
+therefore \emph{under}-states the depth. Status \textbf{[C]} as a form,
+\textbf{[V] here} over $n=64$--$1024$ at $q=2$ --- the points below $64$ are
+plotted but are outside the verified range and the dotted line marks it.
+\textbf{No $q=3$ or $q=5$ curve exists in \texttt{reference/}} above $n=16$, so
+this figure is $q=2$ only and the $q$-independence of the $1/(n-1)$ term is not
+what it tests. Data: \texttt{reference/anticoncentration.json:curve}
+(\texttt{notion=anticoncentration\_lambda\_1}, $15$ sizes) unioned with
+\texttt{reference/lamstar.json:residual} (\texttt{shell\_chain/stochastic}, $8$
+sizes, adding $n=200,400,800$); the two routes agree to $1.8\times10^{-12}$ on
+the five sizes they share, asserted in \texttt{figures/pm\_series.py} rather
+than assumed.}
+\label{fig:pm-rate}
+\end{figure}
+
+\textbf{Status.} \textbf{[C]} as a form, \textbf{[V]} here at $q=2$ in the
+two-term version; $a_2,a_3$ \textbf{[F]} and now \textbf{[V] here} at $q=2$,
+\textbf{[F] upstream} at $q=3,5$. The spectral gap (weak) is this
+number, and the strong gap equals it exactly, at every $n$ and $q$, by
+\texttt{prop:sectorsim} of \texttt{theory/convergence\_reductions.tex}
+\textbf{[D]}.
+
+%% -------------------------------------------------------------------
+\subsection{Anticoncentration and Relative Error (Weak)}
+\label{sec:f-anticon}
+
+One amplitude, two readouts.
+
+\begin{align}
+\operatorname{AC}(n,T)&=\frac{\cK^T(\vec0,\vec0)}{\pi_{\vec0}(\vec0)}-1
+\;\simeq\;\gamma(q)\,n\,\lambda^{T},
+\label{eq:f-ac}\\[2pt]
+\varepsilon_r(t)&=\exp\!\big(\gamma(q)\,n\,\lambda^{t}\big)-1 ,
+\label{eq:f-relweak}
+\end{align}
+with $\lambda$ from \eqref{eq:rate}. Inverted, \eqref{eq:f-ac} is
+\eqref{eq:depthform} with $X(n)=\gamma(q)\,n$, and \eqref{eq:f-relweak} is the
+same with $\varepsilon$ replaced by $\ln(1+\varepsilon)$:
+\[
+t=\frac{\ln\big(\gamma(q)\,n\,/\ln(1+\varepsilon)\big)}
+       {\ln\Big(\dfrac{2}{q^2+1}+\dfrac{1}{n-1}\Big)^{\!-1}} .
+\]
+\textbf{That substitution is not optional}: $\lambda$ with $1/(n-1)$ paired with $\ln(1+\varepsilon)$ is worth
+$0.018$ layers, $\lambda$ with $1/n$ paired with bare $\varepsilon$ is worth
+$0.006$, and the two halves mixed take the accuracy of neither.
+
+\textbf{At $q=2$:} $T_\varepsilon=1.0914\,\ln\big(2.1593\,n/\varepsilon\big)$.
+\textbf{At $q=3$:} $T_\varepsilon=0.62133\,\ln\big(5.1571\,n/\varepsilon\big)$.
+
+\textbf{Finite $n$.} The measured amplitude is affine, not linear:
+$A(n)=c\,n+d$ with $c=2.159056$ and $d=\fitted{-4.0911}$ at $q=2$, least
+squares on the exact amplitudes over $n=128$--$1024$. \textbf{Only $d$ is a new
+constant.} The fitted $c=2.159056$ recovers $\gamma(2)=2.159339733$ to
+$1.3\times10^{-4}$ relative, so it is $\gamma$ and not an independent
+parameter; the same holds at $q=3$ ($5.156$ against $5.157079553$,
+$2.1\times10^{-4}$) and $q=5$ ($14.29$ against $14.310534720$,
+$1.4\times10^{-3}$). In depth, $d$ is worth
+$\ln\!\big(1+d/(\gamma(q)\,n)\big)\big/\ln(1/\lambda)\approx-2.068/n$ layers
+at $q=2$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{form_pm_anticon.png}
+\caption{\textbf{\eqref{eq:f-ac}'s amplitude against exact, $q=2$.} $A(n)/n$,
+already the scaling that makes the derived form the horizontal line
+$\gamma(2)=2.159339733$. \textbf{The two amplitudes of this row carry different
+status tags and the figure keeps them apart}: dashed is the derived
+$\gamma(q)$ \textbf{[D]}, solid is the fitted affine $(cn+d)/n$ with
+$d=\fitted{-4.0911}$ \textbf{[F]}, and the markers are exact. At $n=1024$ the
+exact value is $2.155110$: $0.196\%$ from the derived form and $0.0023\%$ from
+the affine one, which is what the extra fitted constant buys. $15$ sizes,
+$n=8$--$1024$; the shaded $n<64$ is where the affine amplitude breaks down
+($4.70\%$ at $n=16$, $2.38\%$ at $n=32$) and \textbf{must not be quoted}, so it
+is drawn and marked rather than cropped. \textbf{Both \textbf{[V] here} over
+$n=64$--$1024$, $q=2$}; no $q=3$ amplitude curve is recorded. Data:
+\texttt{reference/anticoncentration.json:curve},
+\texttt{notion=anticoncentration\_amplitude}.}
+\label{fig:pm-anticon}
+\end{figure}
+
+\textbf{Verified range.} Anticoncentration \textbf{[V] here}: $q=2$,
+$n=64$--$1024$, $\varepsilon\in[10^{-3},10^{-1}]$; depth residual $-0.011$
+layers at $n=128$ and $-0.007$ at $n=1024$ ($\varepsilon=10^{-2}$), one-signed
+and shrinking. \textbf{The affine amplitude breaks down below $n=64$} ---
+$2.4\%$ relative at $n=32$, $4.7\%$ at $n=16$ --- and must not be quoted there.
+Relative weak: $0.018$ layers worst-case over $48\le n\le4096$ at $q=2$,
+\textbf{upstream}; the rate and the amplitude are each \textbf{[V] here} at
+$n=64,200$, the amplitude to $-0.025\%$ and $-0.079\%$ through the flat ratio
+$\varepsilon_r/\Err\to\sqrt{2\pi\gamma(q)\,n}$ --- a parameter-free prediction,
+since $\gamma(q)n$ carries no free constant. On our own route the asymptotic
+$n$-slope has \emph{not} appeared by $n=200$: measured $dT/d\ln n=0.951$,
+$0.916$, $0.874$ at $\varepsilon=10^{-1},10^{-2},10^{-3}$ against $1.0914$.
+
+\textbf{The residual, at two targets and with its sign.} Depth residual
+$T_{\rm formula}-T_{\rm exact}$ in layers, against the exact shell-chain curve,
+$q=2$, \textbf{[V] here} (\texttt{residuals.py::stage\_two\_targets}):
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+$n$ & $16$ & $32$ & $64$ & $128$ & $256$ & $512$ & $1024$ \\
+\midrule
+affine $A=c\,n+d$, $\varepsilon=10^{-2}$
+  & $-0.3440$ & $-0.0911$ & $-0.0229$ & $-0.0110$ & $-0.0073$ & $-0.0068$ & $-0.0065$ \\
+\ditto\ \hfill $\varepsilon=10^{-8}$
+  & $-0.9990$ & $-0.0895$ & $-0.0158$ & $-0.0030$ & $-0.0006$ & $-0.0001$ & $-0.0001$ \\
+derived $A=\gamma(q)n$, $\varepsilon=10^{-2}$
+  & $-0.1784$ & $-0.0182$ & $+0.0115$ & $+0.0058$ & $+0.0011$ & $-0.0026$ & $-0.0043$ \\
+\ditto\ \hfill $\varepsilon=10^{-8}$
+  & $-0.8334$ & $-0.0166$ & $+0.0186$ & $+0.0137$ & $+0.0078$ & $+0.0041$ & $+0.0021$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{With the affine amplitude the residual is negative at every
+$n$ and at both targets}, so it is written signed and never as $\pm$: the
+formula reaches every target sooner than the truth and therefore
+\emph{under-reports the depth}, the direction that certifies an uncertified
+design. That is \texttt{PATTERN.md}~\S0.4's sign rule in depth currency, and it
+is forced --- on a
+quadratic readout no truncation can exceed the truth, so the modelled curve sits
+below the exact one and crosses $\varepsilon$ earlier.
+
+\textbf{With the derived amplitude $\gamma(q)n$ the residual is \emph{not}
+one-signed}: it is positive at $n=64$--$256$ in band and crosses zero between
+$n=256$ and $n=512$. So ``the residual is one-signed'' is a claim about a
+\emph{formula}, not about this family, and the two amplitudes of one row do not
+share it. The sign survives the crossing only because the fitted $d<0$ moves the
+whole curve; nothing about the exact chain changed.
+
+\textbf{The gap between the two targets is the elbow, and it closes.} At $n=16$
+the deep residual is $3\times$ the in-band one; by $n=256$ the ordering has
+inverted and the deep residual is an order of magnitude \emph{smaller}. Quoting
+either alone misreports the model: only the in-band number would charge the
+elbow to the fit, only the deep number would advertise $10^{-4}$ layers. The
+deep target is above the handover: measured rank-1 handover depth (the first
+depth at which a single exponential is within $1\%$ of the exact curve, walked
+backwards from the far end of the curve) is $T_h=12,12,12,13,13$ at
+$n=64,128,256,512,1024$, against exact crossing depths of $10.9$--$13.5$ at
+$\varepsilon=10^{-2}$ and $26.6$--$28.6$ at $\varepsilon=10^{-8}$
+\textbf{[V] here}. \textbf{The in-band target sits at or just below the
+handover and the deep one is a factor of two above it} --- which is exactly why
+the two disagree, and why a single quoted residual for this row would be
+meaningless without saying which side of $T_h$ it was read on.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{form_pm_relweak.png}
+\caption{\textbf{\eqref{eq:f-relweak} against exact, $q=2$, in depth currency.}
+$T_{\rm formula}-T_{\rm exact}$ in layers, so the form is the horizontal line
+$0$; $T_{\rm formula}$ uses \eqref{eq:rate}'s two-term $\lambda$ paired with
+$\ln(1+\varepsilon)$, the pairing this subsection states is not optional.
+$39$ sizes, $n=4$--$80$, three targets. \textbf{The $y$ axis is symlog} (linear
+inside the shaded $\pm0.05$): the residual is $+17$ layers at $n=4$ and
+$+0.02$ at $n=80$, and a linear axis would show only the end of the range this
+row is \emph{not} quoted over. \textbf{Two things the picture says that the
+paragraph above does not.} The residual is \emph{not} one-signed in $n$ ---
+it crosses zero near $n=10$--$36$ depending on the target --- so ``one-signed''
+must not be carried from \S2's anticoncentration row to this one. And over
+$36\le n\le80$ it does not continue to zero but \textbf{settles at
+$+0.017$ ($\varepsilon=10^{-2}$) and $+0.021$ ($10^{-3}$) layers}, which is
+consistent with, and independent of, upstream's ``$0.018$ layers worst case
+over $48\le n\le4096$''; at $\varepsilon=10^{-1}$ it is $-0.020$ at $n=80$ and
+still climbing towards zero from below. Positive over-reports the depth and is
+the safe direction. Status \textbf{[D]} upstream, \textbf{[V] here},
+$n=4$--$80$, $q=2$; our chain stops at $n=80$, so ``it settles'' is a statement
+about this window and not a limit. Data:
+\texttt{reference/phase13.json:sweep}, \texttt{notion=relative\_weak}, route
+\texttt{pair\_chain}.}
+\label{fig:pm-relweak}
+\end{figure}
+
+\textbf{The two rows coincide above a measured depth.}
+$\operatorname{AC}=\varepsilon_r^{\rm weak}$ for all $T\ge T^*(n)$, with
+$T^*=3$ for $6\le n\le12$ and $T^*=2$ for $n\ge14$; below $T^*$ anticoncentration
+is a strict \emph{lower} bound. \textbf{[V] here}, $q=2$, $n=4$--$64$,
+$T\le16$. At $n=4$ there is no such depth: a weight-$2$ row wins by $51.9\%$.
+
+\textbf{Status.} \eqref{eq:f-relweak} \textbf{[D]} upstream, rate and amplitude
+\textbf{[V]} here; \eqref{eq:f-ac} \textbf{[F]} in its finite-$n$ form (one
+genuine constant, $d$), \textbf{[V]} here.
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+\label{sec:f-addweak}
+
+Same amplitude as \S2, read through the erf readout.
+
+\begin{equation}\label{eq:f-addweak}
+\Err(T)=\operatorname{erf}\!\Big(\tfrac12\sqrt{D(2T)/2}\Big),\qquad
+D(s)=\gamma(q)\,n\,\lambda^{s},
+\end{equation}
+so in the small-$\varepsilon$ limit $\Err(T)\simeq\sqrt{\gamma(q)n/2\pi}\;
+\lambda^{T}$ and \eqref{eq:depthform} applies with
+\begin{equation}\label{eq:f-addweakX}
+X(n)=\sqrt{\frac{\gamma(q)\,n}{2\pi}} .
+\end{equation}
+
+\textbf{$\Err$ here is the $\operatorname{TVD}$, not the notion.} The
+additive/measurable error is $2\operatorname{TVD}$ by
+\texttt{convergence\_notions.tex} \texttt{prop:add}, so every depth in this
+subsection --- and the whole residual table below, which is
+$\operatorname{TVD}$ against $\operatorname{TVD}$ and correct as such --- is
+$\ln2$ over the curve's \emph{local} decay rate short of the notion it is filed
+under. That is not a constant: at $q=2$, $\varepsilon=10^{-2}$ it is $+1.148$
+layers at $n=4$, $+1.247$ at $n=8$, $+0.839$ at $n=32$ and $+0.759$ at
+$n=1024$, approaching $\ln2/\ln(1/\lambda_\infty)=0.7565$ only as
+$n\to\infty$. \S\ref{sec:rv-addweak}'s box carries the $2$; this one does not.
+The correction is on every row as \texttt{correction\_layers} in
+\texttt{reference/ladder.json}, and the superseded values are kept there under
+notion \texttt{additive\_weak\_depth\_tvd}.
+
+\textbf{At $q=2$:} $\sqrt{\gamma(2)/2\pi}=0.5862334$, so
+$T_\varepsilon^{\operatorname{TVD}}=1.0914\,\ln\big(0.58623\sqrt
+n/\varepsilon\big)$.
+\textbf{At $q=3$:} $\sqrt{\gamma(3)/2\pi}=0.9059662$ and the prefactor is
+$0.62133$.
+
+\textbf{$n$-slope.} $dT/d\ln n=\tfrac12/\ln\frac{q^2+1}{2}=0.5456783$ at $q=2$;
+measured $0.543$, $0.537$, $0.534$ at $\varepsilon=10^{-1},10^{-2},10^{-3}$.
+\textbf{Confirmed to better than $1\%$} --- this slope has converged, unlike
+\S2's.
+
+\textbf{Finite $n$.} None beyond \eqref{eq:rate}'s. The total departure of the
+delivered formula from exact, $T_{\rm formula}-T_{\rm exact}$ in layers
+(\texttt{ladder.py}'s top rung against its bottom rung, \textbf{[V] here},
+\texttt{residuals.py::stage\_additive}):
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+$n$ & $8$ & $32$ & $128$ & $200$ & $512$ & $1024$ \\
+\midrule
+$\varepsilon=10^{-2}$ (in band)      & $+0.4949$ & $+0.0668$ & $+0.0199$ & $+0.0135$ & $+0.0060$ & $+0.0034$ \\
+$\varepsilon=10^{-8}$ (deep)         & $-1.7471$ & $+0.0037$ & $+0.0131$ & $+0.0090$ & $+0.0037$ & $+0.0019$ \\
+$\varepsilon=0.05$ (upstream's)      & $+0.7548$ & $+0.1334$ & $+0.0431$ & $+0.0318$ & $+0.0163$ & $+0.0123$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{Positive is the safe direction} --- the formula asks for more
+depth than the truth needs, so a reader who trusts it over-builds rather than
+certifying an uncertified design --- and it is positive at every size in band
+and at every size but one deep. \textbf{The exception is the finding, and it is
+what quoting two targets is for}: at $n=8$ the deep residual is $-1.75$ layers
+while the in-band one is $+0.49$. \textbf{The sign of this row is
+target-dependent at small $n$}, so ``one-signed'' is not a property of the row
+--- it is a property of the row at a stated $\varepsilon$, and $n=8$ is where
+the elbow is wide enough for the two targets to straddle zero. By $n\ge32$ the
+two targets agree in sign and converge on each other, which is the elbow closing.
+
+\textbf{And the imported figure disagrees in sign, which is open.} Upstream
+reports $-0.004$ layers at $n=8192$, ``one-signed and shrinking like
+$n^{-1/2}$''. Ours is positive at both convention targets over $32\le n\le1024$
+and shrinking towards zero from above. Either there is a crossing beyond
+$n=1024$, or the figure is quoted at a target where this row's sign is the other
+one --- which the $n=8$ column shows is possible without either number being
+wrong. \textbf{Recorded rather than reconciled}; the target upstream used is not
+stated and our chain stops at $n=1024$.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{form_pm_addweak.png}
+\caption{\textbf{\eqref{eq:f-addweak}--\eqref{eq:f-addweakX} against exact,
+$q=2$.} The table above, plotted: $T_{\rm formula}-T_{\rm exact}$ in layers, so
+the form is the horizontal line $0$. $6$ sizes, $n=8$--$1024$
+(\textbf{six, not ten --- that is every size \texttt{residuals.py} records for
+this row}), at the two convention targets plus upstream's $\varepsilon=0.05$.
+Positive is the safe direction and it is positive at every size in band.
+\textbf{The one excursion is the finding}: at $n=8$ the deep target is
+$-1.7471$ layers while the in-band one is $+0.4949$, so this row's sign is
+\emph{target}-dependent at small $n$ and ``one-signed'' is a property of the
+row at a stated $\varepsilon$. By $n\ge32$ the three targets agree in sign and
+close on each other, which is the elbow closing; at $n=1024$ they are
+$+0.0034$, $+0.0019$, $+0.0123$. Status \textbf{[D, V]}, $n=8$--$1024$ ours,
+$q=2$, and \textbf{the only row in this family with no free parameter}.
+\textbf{This figure carries the measurable-weak row too}, but by
+\texttt{prop:meas} plus a bitwise-zero measurement at even $n\le8$, $T\le12$
+--- a proposition and a check, not this curve, and the distinction is the
+reason it is said here. Data: \texttt{reference/residuals.json:additive},
+\texttt{notion=additive\_weak}, route \texttt{depth residual, E5 - E0}.}
+\label{fig:pm-addweak}
+\end{figure}
+
+\textbf{Verified range.} $n=8$--$1024$ ours, $n=16$--$8192$ upstream,
+$\varepsilon\in[10^{-3},10^{-1}]$, $q=2$ (and $q=3$ upstream). Cross-validated
+against an independent implementation at $n=32,64,128$, agreeing to
+$\le1.2\times10^{-13}$ layers everywhere except a $2.4\times10^{-8}$ at $n=32$
+on two rungs, which is open and unchased. Measurable weak equals additive weak at $k=2$ by
+\texttt{prop:meas}; measured difference exactly $0.0$, bitwise, for every even
+$n\le8$ and every $T\le12$.
+
+\textbf{Status.} \textbf{[D, V]}. \textbf{No free parameter anywhere} --- the
+only row in the family of which that is true.
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+\label{sec:f-addstrong}
+
+Same readout as \eqref{eq:f-addweak}, different amplitude, and this is the
+sector that sets the strong error at every $n$ and $T$ measured. The extremal
+label is the weight-one Pauli, at $v=q^2(1-1/n)$: the linearizer is read a
+distance $\delta=q^2/n$ from the \emph{repelling} fixed point $v=q^2$, not in
+the interior.
+
+\textbf{Both halves of that $\delta$ are now facts rather than identifications,
+and they are different kinds of fact.} $v=q^2(1-h/N)$ at $h=1$ gives
+$\delta=q^2/N$ \emph{exactly} at finite $N$, because the finite-$N$ mean map
+\eqref{eq:meanmapN} fixes $v=q^2$ identically (\S\ref{sec:meanmap}). And
+$h=1$ is the extremal row \textbf{[VERIFIED here]}: exhaustive over all $n+1$
+weight classes, $q=2$ and $q=3$, even $n=8,10,12$, $T=4,8,12$, with the tie
+count over all $2^n$ labels coming out at exactly $n=C(n,n-1)$ every time ---
+the whole weight-$(n-1)$ class ties and nothing else does
+(\texttt{extremal\_row.py}). \textbf{So the exponent $p$ rests on a
+dominant-label claim, and that claim now has our own range as well as an
+upstream one.} A different $h$ is a different $\delta$ and therefore a different
+$p$, not a worse constant --- which is why this is checked in code with a
+raising branch rather than recorded as a remark.
+
+\begin{equation}\label{eq:f-addstrongA}
+D(s)=A\,\lambda^{s},\qquad
+A=\frac{\kappa(q)\,n\,\Lambda\big(q^2(1-1/n)\big)^{2}}{q^2-1}.
+\end{equation}
+The boundary blow-up lemma (\texttt{theory/approximations.tex},
+\texttt{lem:koenigsboundary}) evaluates $\Lambda$ there, and its exponent is
+forced: it is $\ln\frac{q^2+1}{2}$, the log of the reciprocal limiting decay
+rate, over $\ln\frac{2q^2}{q^2+1}$, the log of $F$'s multiplier at the
+repelling fixed point. Both are explicit, so the whole row is:
+\begin{equation}\label{eq:f-addstrong}
+\boxed{\;
+X(n)=c\,n^{p},\qquad
+p=\frac12+\frac{\ln\frac{q^2+1}{2}}{\ln\frac{2q^2}{q^2+1}},\qquad
+c=\frac{\sqrt{\kappa(q)}\;C_\kappa(q)\;q^{-(2p-1)}}{\sqrt{2\pi(q^2-1)}}\;}
+\end{equation}
+in \eqref{eq:depthform}, with an $O(1)$ remainder. The lemma in the notation of
+\eqref{eq:f-addstrong}, with $\delta=q^2-v$, reads
+\begin{equation}\label{eq:f-blowup}
+\Lambda(q^2-\delta)=C_\kappa(q)\,\delta^{-(p-1/2)}\big(1+g_1\delta+O(\delta^2)\big),
+\qquad
+g_1=-\frac{(p-\tfrac12)(q^2+1)}{2q^2(q^2-1)} ,
+\end{equation}
+which is where the $n^{p}$ comes from: at $\delta=q^2/n$ the squared linearizer
+contributes $n^{2p-1}$ on top of the explicit $n$ in
+\eqref{eq:f-addstrongA}. \textbf{The exponent is written out and is derived};
+the prefactor is where $\kappa$ enters and is the only fitted thing here.
+
+\textbf{At $q=2$:} $p=2.449540$, the $\kappa$-free part of the prefactor is
+$C_\kappa q^{-(2p-1)}/\sqrt{2\pi(q^2-1)}=0.545714$, and with
+$\kappa(2)=\fitted{20.0876}$,
+\[
+c=\fitted{2.4458},\qquad
+T_\varepsilon=1.0914\,\ln\!\Big(\frac{\fitted{2.4458}\;n^{2.449540}}{\varepsilon}\Big)+O(1).
+\]
+\textbf{At $q=3$:} $p=3.238133$, $\kappa$-free part $2.06101$, and with
+$\kappa(3)=\fitted{15.9}$, $c=\fitted{8.22}$ --- \emph{three significant
+figures only, because $\kappa(3)$ carries three}; computed here from
+\eqref{eq:f-addstrong}, not quoted upstream. $p=3.883383$ at $q=4$ and
+$4.422382$ at $q=5$.
+
+\textbf{$n$-slope.} $dT/d\ln n=p/\ln\frac{q^2+1}{2}=2.673321$ at $q=2$;
+measured $2.679$, $2.669$, $2.662$. Better than $1\%$. ($2.011965$ at $q=3$.)
+
+\textbf{Finite $n$.} The $g_1\delta$ term of \eqref{eq:f-blowup}, at
+$\delta=q^2/n$ --- \textbf{the $q^2$ cancels}, so the correction carries no
+explicit $q^2$ scale. In log-amplitude it is
+$-\frac{(q^2+1)\ln\frac{q^2+1}{2}}{2(q^2-1)\ln\frac{2q^2}{q^2+1}}\cdot\frac1n$,
+i.e.\ $-1.624616/n$, $-1.711333/n$, $-1.917250/n$, $-2.124624/n$ at
+$q=2,3,4,5$; \textbf{in layers of depth the $\ln\frac{q^2+1}{2}$ cancels
+against \eqref{eq:depthform}'s prefactor} and it is exactly
+\begin{equation}\label{eq:f-strongfinite}
+\Delta T=-\frac{q^2+1}{2(q^2-1)\,\ln\frac{2q^2}{q^2+1}}\cdot\frac1n
+=-\frac{1.773036}{n}\ \ (q=2),\qquad -\frac{1.063311}{n}\ \ (q=3).
+\end{equation}
+Once the power $n^{p}$ is extracted the remainder \emph{vanishes} at this rate.
+
+\textbf{$C_\kappa$ is a number only up to an oscillation.} It is $1$-periodic in
+$\log\delta/\log\frac{2q^2}{q^2+1}$; taking the geometric mean over one period, the peak-to-peak
+relative amplitude is $\le10^{-10}$ ($q=2$), $1.78\times10^{-6}$ ($3$),
+$4.90\times10^{-5}$ ($4$), $2.68\times10^{-4}$ ($5$) --- at most
+$1.5\times10^{-4}$ layers even at $q=5$, and $\sim10^{-10}$ layers at $q=2$.
+\textbf{The row may be written as a pure power}, with that as the envelope.
+
+\textbf{Verified range --- read this before quoting anything here.}
+$n=16$--$8192$, $q=2,3$, $\varepsilon\in[10^{-3},10^{-1}]$.
+\textbf{These are upstream numbers entirely}; our own mixed-sector computation
+reaches $n\le8$. With $\kappa$, exact depths are reproduced to $\pm0.5$ layers
+over three decades of $\varepsilon$ --- \textbf{an imported $\pm$, and the one
+row of this document where the sign convention above cannot be applied}: the
+underlying residuals are not ours to re-read, and the $\varepsilon$-spread
+below shows the quantity genuinely straddles zero once $\kappa$ is chosen, so
+the $\pm$ is a spread rather than a suppressed sign. \textbf{Anyone who reaches
+our own mixed-sector chain past $n=8$ should re-quote this row signed and at two
+targets, as \S2 is.}
+$\kappa$ carries \textbf{no uncertainty},
+and not because it is sharp: the residual it absorbs is flat in $n$ (drift
+$0.005$--$0.01$ layers over $n=2048\to8192$) but \emph{not} in $\varepsilon$
+($+1.225$, $+1.761$, $+2.104$ layers at $n=8192$ for
+$\varepsilon=0.1,0.01,0.001$), so one constant provably cannot represent it.
+Measurable strong equals additive strong at $k=2$ by \texttt{prop:meas};
+difference exactly $0.0$ for $n\le8$, $T\le12$.
+
+\textbf{Trap.} $c=\fitted{2.4458}$ and $p=2.4495$ agree to three significant
+figures and sit adjacent, one a prefactor and one an exponent. Swapping them
+costs $0.008$ layers at $n=10$ and $0.026$ at $n=1000$ --- invisible over three
+decades --- while turning a derived exponent into a fitted constant and back.
+
+\textbf{Status.} \textbf{[F]} --- one constant, $\kappa(q)$. The exponent $p$
+and the finite-$n$ correction \eqref{eq:f-strongfinite} are \textbf{[D]}; the
+evidence is \textbf{[V] upstream only}.
+
+%% -------------------------------------------------------------------
+\subsection{Relative Error (Strong) --- a slope, and no amplitude}
+\label{sec:f-relstrong}
+
+The one row in a different complexity class: $T=\Theta(n)$, not $\Theta(\ln n)$.
+Its argument in \eqref{eq:depthform} is $X(n)=q^{2n}$, i.e.
+
+\begin{equation}\label{eq:f-relstrong}
+T_\varepsilon\;=\;\frac{1}{\ln\frac{q^2+1}{2}}\,
+\ln\!\Big(\frac{q^{2n}}{\varepsilon}\Big)+O(1)
+\;=\;\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}\;n\;+\;O(1),
+\qquad
+\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}=1.512942\ \ (q=2).
+\end{equation}
+
+\textbf{At $q=2$:} slope $1.512942$ (quoted as $1.5130$ upstream and in the
+summary table --- the same number, rounded up in the fifth digit).
+\textbf{At $q=3$:} $1.365212$.
+
+\textbf{There IS an amplitude, and it is $1/\tilde\pi(1)$.} This paragraph
+replaces the one that stood here until 2026-08-30, which read ``there is no
+amplitude, and the reason is structural''. The \emph{reason} was right --- the
+$O(1)$ is undetermined \emph{by construction} in the sense that no
+$\Theta(n)$ row can carry a $\Lambda$-type Koenigs amplitude --- and the
+conclusion was wrong: the strong max sits on one label whose deviation is a
+single exponential from depth $O(\log n)$, and its amplitude is the reciprocal
+of that label's own class mass.
+
+\paragraph{The label.} The strong max is realised at a \textbf{weight-1
+diagonal} of the \textbf{mixed} sector: the pair $(b,b)$ with $b$ a label
+carrying one non-identity Pauli. Measured on the full $2^n$ kernel over every
+label pair, argmax with tie count $C(n,n-1)=n$ --- the whole weight-$(n-1)$
+class and nothing else --- at even $n=4$--$12$ ($q=2$), $T=1,2,4,8,12$, with a
+spot check at $n=14$; the mixed sector beats same-sign at every one.
+\textbf{[VERIFIED, even $n\le12$, $q=2$]}. This sharpens
+the older ``the mixed sector realises the strong max'' from a statement about
+sectors to one about a label, and it is what licenses the lumped route below.
+
+\paragraph{The amplitude.} Write $\tilde\pi(1)=n(q^2-1)/(q^{2n}-1)$ for the
+\textbf{class mass} of the weight-1 class (\emph{not} the per-label measure
+$\pi(b)=\tilde\pi(1)/n$; the two differ by the multiplicity $n$ and only one of
+them is the answer). Then
+\begin{equation}\label{eq:relstrongamp}
+\varepsilon(s)\;=\;C\,\lambda_1(n)^{\,s},
+\qquad
+C\;=\;\frac{1-a_q/n}{\tilde\pi(1)},
+\qquad a_2=4.168,\ a_3\approx6.2 .
+\end{equation}
+$C\tilde\pi(1)$ measured $0.96744\to0.99593$ over $n=128\ldots1024$ at $q=2$ and
+$0.95288\to0.99392$ at $q=3$, in \emph{both} coordinates (per-class and
+per-label) agreeing to five decimals. The residual
+$\log_{10}\varepsilon(s)-s\log_{10}\lambda_1$ is flat over
+$s\in[4\log_2 n,\,0.9\,T_1]$ to $2\times10^{-10}$ decades at $n=1024$.
+\textbf{[VERIFIED, $128\le n\le1024$, $q=2,3$]}.
+
+\textbf{Why the coordinate matters and why it then does not.} The readout is
+per-label, so it carries $1/\pi(b)=n/\tilde\pi(1)$; the marked-site walk
+returns to its own site with probability $1/n$, which gives the factor straight
+back. The two $n$'s cancel, and $C=1/\tilde\pi(1)$ reads correctly on either.
+That is a property of \emph{this} label, not a rule: a statement about a lumped
+quantity that does not name its coordinate has a free $m(C)$ in it
+(\texttt{PATTERN.md} \S0.6 item 3).
+
+\paragraph{So the depth-to-reach has three terms, not two.}
+\begin{equation}\label{eq:relstrongdepth}
+T_\varepsilon(n)\;=\;
+\frac{\ln q^{2}}{\ln\frac{q^2+1}{2}}\,n
+\;-\;\frac{\ln n}{\ln\frac{q^2+1}{2}}
+\;+\;\frac{\ln(1/\varepsilon)}{\ln\frac{q^2+1}{2}}
+\;+\;K_q\;+\;o(1),
+\end{equation}
+with $K_q=2\ln q/(\lambda_\infty\ln^2(1/\lambda_\infty))-\ln(q^2-1)/
+\ln(1/\lambda_\infty)$, equal to $2.9289$ at $q=2$ and $2.9492$ at $q=3$. The
+exact form is $T_\varepsilon=\ln(C/\varepsilon)/\ln(1/\lambda_1(n))$ with $C$
+from \eqref{eq:relstrongamp}. Against measurement at $\varepsilon=1$:
+$191.212/191.290$, $384.143/384.190$, $770.719/770.747$, $1544.601/1544.616$
+for $n=128,256,512,1024$ at $q=2$; $q=3$ agrees to $0.09$ layers at $n=128$ and
+$0.015$ at $n=1024$. \textbf{[VERIFIED, $128\le n\le1024$, $q=2,3$]}.
+
+\textbf{Two corrections to what stood here.} (i) The remainder is \emph{not}
+$O(1)$: the $-\ln n/\ln\frac{q^2+1}{2}$ term is $-7.57$ layers at $n=1024$,
+$q=2$, and it is why the measured local slope is $1.5117$ rather than
+$1.512942$ there. (ii) A $\ln(1/\varepsilon)$ coefficient \emph{should} be
+quoted and is $1/\ln\frac{q^2+1}{2}$ --- $1.0915$ at $q=2$, $0.6213$ at $q=3$,
+confirmed by the $\varepsilon=10^{-3}$ crossings to $0.002$ layers at every $n$,
+independently of the slope. The withdrawal of the old $1.28$ stands; it was
+wrong, not unquotable.
+
+\paragraph{The lower bound, and the resonance under it.} A layer sends a lone
+non-identity Pauli to a lone one with probability exactly $2/(q^2+1)=
+\lambda_\infty$, for every $n$ and $q$ --- the $k=1$ row of the mixed
+support-size chain is exactly $(\lambda_\infty,\,1-\lambda_\infty,0,\dots,0)$,
+measured on the full $2^n$ kernel to $4\times10^{-15}$ at $n=4,6,8,10$ and
+$q=2,3,5$, with $W[2,1]=\lambda_\infty/(n-1)$ to $4\times10^{-17}$. Hence
+$\Pr[\text{weight-1 for }T\text{ layers}]=\lambda_\infty^{T}$ \emph{exactly},
+and conditioned on that the site performs a lazy walk on $K_n$, so
+\begin{equation}\label{eq:relstronglower}
+p_T(P\mid P)\;\ge\;\frac{\lambda_\infty^{T}}{n(q^2-1)} ,
+\end{equation}
+measured to hold as a plain inequality (no $1+o(1)$) at every
+$s\le 4n$, $n=32\ldots1024$, $q=2,3$. That gives the slope of
+\eqref{eq:f-relstrong} as a rigorous \emph{lower} bound, which with the
+uniform-gap upper bound makes the $\Theta(n)$ two-sided with matching slope
+constants. \textbf{The ratio $p_T n(q^2-1)/\lambda_\infty^{T}$ does NOT tend to
+$1$}: it has a single minimum near $s\approx2\log_2 n$, approaching $1$ like
+$45/n$, and then \emph{grows} like $\exp(s/(n\lambda_\infty))$ because
+$\lambda_1=\lambda_\infty+1/n$. At the depth this row is quoted at,
+$s\approx1.51n$, it is about $42$. The bound is safe in the direction it is
+used; the limit statement needs the window $\log n\ll s\ll n$ attached.
+
+\textbf{Provenance.} \eqref{eq:relstrongamp}--\eqref{eq:relstronglower} are
+ours, on \texttt{mixed\_chain.py}'s two lumped chains, gated against the full
+$2^n$ route at $n=4,6,8$ to $1.3\times10^{-15}$ and against
+\texttt{shared.notions.pair\_functional} at $n\le10$ to $1.3\times10^{-13}$
+relative. The claims were proposed in
+\texttt{\_agents/fable/strong-notes-2026-08-30.md}; the amplitude, the
+$-\ln n$ term, the $\ln(1/\varepsilon)$ coefficient and the failure of the
+ratio limit are measurements made here.
+
+\textbf{Finite $n$.} Two corrections nearly cancel in the local slope --- the
+controlling atom decays at \eqref{eq:rate}'s finite-$n$ rate rather than at
+$2/(q^2+1)$, and its amplitude falls like a power of $n$ --- so the
+\emph{local} slope is already $\approx1.50$ by $n\approx50$ against the
+$1.512942$ asymptote. That is why this slope converges faster than \S2's does.
+
+\textbf{Verified range --- upstream entirely.} Exact strong crossings to
+$\varepsilon=0.01$, in layers, $q=2$:
+
+\begin{center}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+$n$ & $12$ & $16$ & $20$ & $24$ & $28$ & $32$ & $36$ & $48$ & $64$\\
+\midrule
+$T$ & $26$ & $31$ & $36$ & $42$ & $48$ & $53$ & $59$ & $77$ & $101$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Exhaustive over $n=12$--$36$, extended to $48$ and $64$.
+\textbf{Reproduced here, all nine, on \texttt{mixed\_chain.py}'s weight-1
+diagonal}: our $\varepsilon=0.01$ crossings are
+$25.37,\,30.16,\,35.60,\,41.28,\,47.05,\,52.89,\,58.76,\,76.51,\,100.35$, whose
+ceilings are exactly upstream's $26,31,36,42,48,53,59,77,101$ --- nine for
+nine, from a route that shares nothing with upstream's but the definition of
+the gate. That is now the strongest single check on this row, and it replaces
+the sentence that stood here (``ours reaches $n\le8$ only $\ldots$ no rate, let
+alone an amplitude, can be read off at our sizes''), which was true of the
+dense $2^n$ route and not of the family.
+
+The direct $2^n$ route still reaches $n\le10$ only, and that is what verifies
+\emph{which label} the max sits on (above); the lumped chain then carries the
+value to $n=1024$. Both are needed: the chain cannot see the argmax and the
+dense route cannot see the depth.
+
+\textbf{Status.} \textbf{[D]} for the slope, from the singleton-survival
+mechanism, which reproduces the constant exactly rather than fitting near it;
+it supersedes a \fitted{$1.384\,n$} that upstream calls a short-window artifact.
+\textbf{[VERIFIED]} for the amplitude \eqref{eq:relstrongamp} and the
+depth-to-reach \eqref{eq:relstrongdepth} over $128\le n\le1024$, $q=2,3$, with
+$a_q$ the one fitted constant (and it enters only at order $1/n$, so it does
+not reach \eqref{eq:relstrongdepth}'s three leading terms).
+
 
 \end{document}

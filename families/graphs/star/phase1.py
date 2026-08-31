@@ -21,6 +21,15 @@ WHAT IS READ OFF ONE RECURSION:
     anticoncentration = U_{b=0}[(0,0,0)]
     additive_weak(T)  = 2 max_b sum_C (Pi[C] U_b[C])^+
 
+AUDITOR F40 IS FIXED HERE (2026-08-30).  The argmax used to be recorded at ONE
+depth, `round(relative_weak@0.01)`, while `theory_working_notes.tex` states the leader claim
+over `eps in [1e-3, 1e-1]` -- so a routine re-run regenerated a JSON that could
+not see what the document said.  Now: the argmax, the runner-up label, THE
+RUNNER-UP'S RATIO TO THE LEADER and the depth it was read at, for BOTH the
+relative and the additive readout, at EACH of the three eps.  The additive
+argmax is recorded because `PATTERN.md` C 2.1-2.2 says it is a different claim
+about a different function; `additive.py` is where that claim is worked.
+
 **`relative_weak` here is the true max over label PAIRS, not the diagonal
 collapse.**  The orbit route carries the whole row, so the `4^n` pair max costs
 nothing extra and `A1''` is never invoked.  That matters: `PATTERN.md` 0.2 says
@@ -154,13 +163,33 @@ def family_curve(n, q, sector, depths, subset=None):
         bd = max(diag, key=lambda k: diag[k])
         tie_p = sum(1 for k in pair
                     if abs(pair[k] - pair[bp]) <= 1e-9*abs(pair[bp]))
+        # F40: the RUNNER-UP RATIO, not the tie count, is what says whether an
+        # argmax is robust.  `TIE_TOL = 1e-12` reports `tie count 1` on a
+        # runner-up at `0.99937` of the leader (n=12, T=137), which is the
+        # near-degeneracy the leader claim actually rests on.
+        rup = sorted(pair, key=lambda k: -pair[k])[1]
+        ba = max(tvd, key=lambda k: tvd[k])
+        rua = sorted(tvd, key=lambda k: -tvd[k])[1]
         out[t] = {
             'relative_weak': pair[bp], 'argmax_pair': list(bp),
             'tie_count_pair': tie_p,
+            'runner_up_pair': list(rup),
+            'runner_up_ratio_pair': (pair[rup]/pair[bp]) if pair[bp] > 0
+                                    else None,
             'diagonal_max': diag[bd], 'argmax_diagonal': list(bd),
             'collapse_ratio': (pair[bp]/diag[bd]) if diag[bd] > 0 else None,
             'anticoncentration': diag[(0, 0)],
+            # `additive_weak` gets its own argmax record.  `PATTERN.md` C
+            # 2.1--2.2: it is a DIFFERENT claim about a DIFFERENT function and
+            # reusing the relative-error label is the likeliest error in
+            # reusing that playbook.  See `additive.py` and, in
+            # `theory_working_notes.tex`, the subsection on the additive label
+            # claim as a claim distinct from the amplitude leader.
             'additive_weak': 2.0*max(tvd.values()),
+            'argmax_additive': list(ba),
+            'runner_up_additive': list(rua),
+            'runner_up_ratio_additive': (tvd[rua]/tvd[ba]) if tvd[ba] > 0
+                                        else None,
         }
     return out
 
@@ -241,7 +270,27 @@ def main():
                 for key in ('relative_weak', 'anticoncentration',
                             'additive_weak'):
                     rec[f'{key}@{eps:g}'] = depth_to_reach(c, key, eps)
-            # the argmax at the depth where relative_weak ~ 1e-2
+            # F40 FIXED HERE.  The argmax is now recorded at EACH of the
+            # three eps targets, for BOTH readouts, with the depth it was read
+            # at and the runner-up's ratio to the leader.  The old single-depth
+            # keys are kept, unchanged in meaning, so nothing downstream moves;
+            # what is new is that a claim stated over the window
+            # `eps in [1e-3, 1e-1]` now has the window measured.
+            for eps in (1e-1, 1e-2, 1e-3):
+                for key, tag in (('relative_weak', 'pair'),
+                                 ('additive_weak', 'additive')):
+                    tr = rec[f'{key}@{eps:g}']
+                    if tr is None:
+                        continue
+                    tk = int(round(tr))
+                    rec[f'argmax_{tag}@{eps:g}'] = c[tk][f'argmax_{tag}']
+                    rec[f'runner_up_{tag}@{eps:g}'] = c[tk][f'runner_up_{tag}']
+                    rec[f'runner_up_ratio_{tag}@{eps:g}'] = \
+                        c[tk][f'runner_up_ratio_{tag}']
+                    rec[f'read_at_depth_{tag}@{eps:g}'] = tk
+                    if tag == 'pair':
+                        rec[f'tie_count_pair@{eps:g}'] = c[tk]['tie_count_pair']
+            # kept for continuity: the single-depth record F40 was about
             tref = rec['relative_weak@0.01']
             if tref is not None:
                 tk = int(round(tref))

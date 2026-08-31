@@ -1,8 +1,9 @@
 # House style for a statement of results
 
-Distilled from the user's line edits on `families/perfect_matching/theory_revised.tex`,
-2026-08-30/31. That file's §1–§2 is the reference implementation; read it before
-writing one of these.
+Distilled from the user's line edits on `families/perfect_matching/theory.tex`,
+2026-08-30/31. That file's first two sections — the `q=2` summary table and the
+arbitrary-`q` forms — are the reference implementation; read them before writing
+one of these.
 
 **What the section IS.** The summary table's rows, at general `q`, with the
 finite-n corrections the table drops. Nothing else. That is the test for every

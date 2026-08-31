@@ -3,7 +3,8 @@
 **Status:** Phase 0 gated; Phase 1 exact to `n = 448` (same-sign) and to
 `n = 40` for **all nine notions in both sectors**. The dominant **eigenvector**
 has a closed form (`PATTERN.md` 2.5b), and the eigenvalue ladder, both
-amplitudes, their ratio and the leader label follow from it with nothing fitted.
+amplitudes, their ratio, the leader label and — as of 2026-08-30 —
+**`additive_weak`/`measurable_weak`** follow from it with nothing fitted.
 Active in `shared.registry`.
 **Aliases elsewhere:** upstream calls it `star` too.
 
@@ -28,7 +29,9 @@ It is the only cell with a **non-trivial automorphism group that is not `S_n`**:
 **The truncation rank therefore depends on the label's stabiliser, not only on
 the sector.** The full `2^n` block's `lambda_2` is an `(n-2)`-fold multiplet in
 the *standard* representation, on which every leaf-symmetric label has exactly
-zero amplitude. `PATTERN.md` §2.4 has no slot for that; see `theory.tex` §2.3.
+zero amplitude. `PATTERN.md` §2.4 has no slot for that; see
+`theory_working_notes.tex`, the subsection showing the truncation rank is a
+property of the label's stabiliser.
 
 ## Headline results
 
@@ -42,6 +45,8 @@ zero amplitude. `PATTERN.md` §2.4 has no slot for that; see `theory.tex` §2.3.
 | anticoncentration/2-design gap | `-> 2 n ln((q+1)/(q-1))` | `q = 2`, `n = 68..448`; `q = 3,4`, `n = 64..256` |
 | parity-block splitting | `lambda_1^even - lambda_1^odd` decays like `q^-n` — **derived** (conditioning a product measure on a parity costs `(1-2 ybar)^n = q^-n`) | `q = 2,3,4`, `n = 8..24`; `q = 2` to `n = 48` |
 | binding resource | **float64 dynamic range at `n ~ 512`** — not time (`24 s` at `n = 448`), not memory | `q = 2` |
+| **`additive_weak` = `measurable_weak`** | `eps_a(T) -> sqrt(2 c_lead n/pi) lambda_1^T`, so `T -> (n/(1-q^-2))[ln(1/eps) + (1/2)ln n + (1/2)ln(2 c_lead/pi)]` — **derived from the eigenvector, nothing fitted**; prefactor `1.162099` at `q=2` | amplitude `q = 2,3,4,5`, `n = 16..448`; depth `q = 2`, `n = 6..448`, `eps in [1e-3,1e-1]` |
+| additive label claim | leaf weight `h = n-1`; the hub bit is undetermined and worth `<0.5` layers | `q = 2,3,4`, `n = 8..24`, all three `eps` (one recorded exception at `q=4, n=6`) |
 | `relative_strong` | `Theta(n^2)` layers, against `Theta(n)` for every other notion — **and no `PATTERN.md` §D memory wall here** | `q = 2`, `n = 6..40` |
 | strong-notion sector | **mixed** attains both strong notions at every size | `q = 2`, `n = 6..40` |
 
@@ -52,7 +57,9 @@ depth gap at `q = 3, 4` assumes it.
 **The amplitude constants are derived, not recognised.** `1/sqrt6` and `3/sqrt2`
 were originally read off the `q = 2` decimals; they now come out of one
 `q`-dependent object checked at four `q` and at every label at once. See
-`theory.tex` §4 for the form, the derivation and its three checks — the
+`theory.tex`'s "Dominant eigenspace" for the form, and
+`theory_working_notes.tex`'s "The ingredients, as explicit forms" for the
+derivation and its three checks — the
 eigenvalue equation at every component, the ratio `u_1(0,n-1)/u_1(0,0)`, and the
 pointwise residual (never `L2`: `PATTERN.md` §0.3). The whole of §4 costs
 `13.2 s` in `eigenvector.py`.
@@ -92,6 +99,7 @@ restates a number without testing it is not added.
 | `figures/form_star_depthgap.png` | `figures/form_star_depthgap.py` | `T_2design - T_anticonc -> 2n ln((q+1)/(q-1))` (§3.4) | `0.67%` at `n = 448`, `q = 2`, all three `eps` |
 | `figures/star_tilt.png` | `figures/star_tilt.py` | the dominant eigenvector `u_1`, i.e. the tilt `Psi` (§4.2) | `1.03%` (`q=2`), `1.44%` (`q=4`) at `n = 448` |
 | `figures/form_star_amplitude.png` | `figures/form_star_amplitude.py` | the two amplitude constants `A/n -> ...` (§4.3) | `0.30%`/`0.46%` (`q=2`), `0.03%`/`0.24%` (`q=3`) at `n = 448` |
+| `figures/form_star_additive.png` | `figures/form_star_additive.py` | `additive_weak`'s amplitude and depth form (§3.6, §4.4) | amplitude `0.07%`/`0.15%`/`0.02%`/`0.11%` at `q=2,3,4,5`, `n=448`; depth `0.22%` at `q=2`, `n=448` |
 
 `star_tilt.png` is the one whose horizontal axis is not `n`, and it cannot be:
 the eigenvector form is a function of `y = |a|/n`. All four use recorded JSON;
@@ -99,8 +107,11 @@ none required a re-run.
 
 ## Files
 
-- `theory.tex` — the formulas, their status tags and verified ranges, the
-  assumptions and where each enters.
+- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
+  the same rows written out at arbitrary `q`.
+- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
+  derivations, structural facts, assumptions, open questions and refuted list
+  that the two sections above are drawn from.
 - `optimizations.md` — the reduction and what it costs.
 - `working_notes.md` — the long append-only record, including the four
   `PATTERN.md` defects found and one bug that nearly became a reported result.
@@ -114,6 +125,10 @@ none required a re-run.
 - `results/eigenvector.json` — the eigenvector form's three checks at
   `q = 2,3,4,5`, `n = 16..448`, plus the derived ladder, the leader margin, the
   parity splitting and the closed forms themselves.
+- `results/additive.json` — `additive_weak`/`measurable_weak`: the gate, the
+  additive label claim with runner-up ratios, the `chi^2` bridge slack, the
+  amplitude at four `q`, the four-level ablation, four teeth, and `C/A` with the
+  `n` at which it stops being computable.
 - `results/` — every number above, as JSON. `phase1.json` is `n = 6..60` with
   the **full** max over all leaf weights; `phase1_large.json` (`68..224`) and
   `phase1_xl.json` (`256..448`) take the max over a documented `h` subset,
@@ -133,6 +148,7 @@ none required a re-run.
 | `notions_all.py` | **all nine notions, both sectors**, gated against dense `2^n` at `n = 6, 8, 10` |
 | `amplitude.py` | the amplitude `A = u_1(b)^2`, measured, two independent routes |
 | `eigenvector.py` | **`PATTERN.md` 2.5b**: the closed-form eigenvector, its three checks, the derived ladder, the derived leader margin, and four teeth. `13.2 s` |
+| `additive.py` | **`PATTERN.md` §C**: `additive_weak`/`measurable_weak` read off the 2.5b eigenvector — label claim, bridge, amplitude, ablation, teeth, `C/A`. `13 s` |
 
 **Run order:** `phase0.py`, `gate_reduced.py`, then `spectrum.py` / `phase1.py` /
 `notions_all.py`.
@@ -142,18 +158,26 @@ this family produced a plausible wrong answer once already (`working_notes.md`,
 
 ## Notes
 
-**F40 is applied in `theory.tex` and STILL OPEN in the instrument — do not lose
-this.** `phase1.py:244-251` records `argmax_pair`, `tie_count_pair`,
+**F40 is now fixed in the instrument as well as in the document
+(2026-08-30).** `phase1.py` used to record `argmax_pair`, `tie_count_pair`,
 `argmax_diagonal` and `collapse_ratio` at exactly one depth,
-`T = round(relative_weak@0.01)`, while `theory.tex` §3.3 now states the leader
-claim *at `eps = 1e-2`* and states where it is false across the rest of the
-band. **A routine re-run therefore regenerates a `results/phase1.json` that
-cannot see what the document says, and would silently undo the correction.** The
-fix is F40's own suggestion (1): emit the argmax at each of the three `eps`
-targets, with the depth it was taken at and *the runner-up's ratio to the
-leader*. The tie count cannot substitute — at `n = 12, T = 137` the runner-up is
-`0.99937` of the leader and `tie_count_pair` reads `1`, because `TIE_TOL` is
-`1e-12`. Recorded in `theory.tex` Remark 1 and in `_agents/TASKS.md`.
+`T = round(relative_weak@0.01)`, while `theory_working_notes.tex`'s subsection on
+the dominant label (the amplitude claim and the curve claim) states the leader claim
+*at `eps = 1e-2`* and says where it is false across the rest of the band — so a
+routine re-run regenerated a `results/phase1.json` that could not see what the
+document said. It now records, at **each** of the three `eps` and for **both**
+readouts, the argmax, the runner-up label, **the runner-up's ratio to the
+leader** and the depth it was read at. The old single-depth keys are kept
+unchanged so nothing downstream moves. `results/phase1.json` is regenerated
+(`n = 6..60`, `26 s`, every previously recorded value bit-identical) and the
+crossover is now visible in it: at `n = 12`, `argmax_pair` reads `(0,11)` at
+`eps = 1e-1, 1e-2` and `(1,11)` at `1e-3`. **`phase1_large.json` and
+`phase1_xl.json` (`n = 68..448`) were not regenerated and carry the old keys
+only** — `T_cross ~ 2^68` there, so no argmax in them is at issue.
+
+The **additive** argmax is now recorded too, as its own claim
+(`PATTERN.md` §C 2.1–2.2), and it is a different function: its crossover sits at
+`T_cross/2`, because the `l1` readout at depth `T` reads the family at `2T`.
 
 The `120 s` project cap is never approached: the longest script here is `66 s`
 (`notions_all.py` to `n = 40`, both sectors), then `46 s` (`spectrum.py` to

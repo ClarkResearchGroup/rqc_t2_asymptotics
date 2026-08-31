@@ -1,0 +1,1015 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage[font=small]{caption}
+\usepackage{float}   % [H]: a figure belongs BESIDE its formula, not floated away
+%% Figures live in the repo-wide figures/ directory, one per WRITTEN-OUT
+%% formula, sitting beside that formula.  Each plots the exact data against the
+%% asymptotic form, scaled so the form is a horizontal line, with the form's
+%% value and the final relative error in the legend.  The generating script is
+%% named in every caption.
+\graphicspath{{../../../figures/}}
+\setlength{\emergencystretch}{3em}   % long \texttt{} paths set badly otherwise
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+
+\title{Star graph: Empirical Formulas and Assumptions}
+\date{2026-08-30}
+
+\begin{document}
+\maketitle
+
+%% ===================================================================
+%% Family-specific theory.  SCOPE RULE: only what is true of THIS
+%% family.  Notation is fixed in theory/convergence_notions.tex Sec. 1.
+%% Status tags: [V] verified / [D] derived / [F] fitted / [I] imported.
+%% ===================================================================
+
+\section{The ensemble}
+
+Sites $0,\dots,n-1$ with site $0$ the \emph{hub} and sites $1,\dots,n-1$ the
+\emph{leaves}.  The interaction graph is the star $K_{1,n-1}$: the $n-1$ spokes
+$(0,i)$, and no leaf--leaf edge.
+
+One layer draws \textbf{one spoke uniformly} from the $n-1$ and applies one Haar
+two-site gate to it; gates are i.i.d.\ across depth, so the depth-$T$ kernel is
+the $T$-th power of the one-layer kernel.  The layer rule is
+\texttt{edge\_averaged} (axis~2 of the grid in \texttt{families/README.md}).
+
+\textbf{One layer is one gate.}  So the paper's circuit-size variable $s$ and
+the layer count $T$ coincide and there is no gates-per-layer factor to reconcile
+(\texttt{PATTERN.md} \S0.7).  The plausible alternative --- one \emph{sweep} of
+all $n-1$ spokes per layer --- is a different ensemble with $n-1$ gates per
+layer, and is used as a deliberate corruption in \texttt{phase0.py}, where it is
+caught at $5.3\times10^{-1}$ to $7.5\times10^{-1}$ on the full kernel.
+
+\textbf{The grid has no \texttt{alternating\_disjoint} cell on this
+connectivity}, and that is a fact about the star rather than an omission: a star
+has matching number~$1$, so an alternating-disjoint layer on it is a single
+deterministic gate.
+
+\section{Symmetries and structure}
+
+\subsection{The automorphism group is $S_1\times S_{n-1}$}
+
+The hub is fixed and the leaves are freely interchangeable.  This is the only
+family in the grid with a non-trivial automorphism group that is not $S_n$
+(\texttt{complete} has $S_n$; \texttt{path} a reflection; \texttt{cycle} a
+dihedral group with trivial generic point stabiliser).  Measured: the layer
+commutes with the full leaf symmetry to $3.3\times10^{-16}$, and rows are
+constant on $\mathrm{Stab}(b)$-orbits to $9.7\times10^{-17}$ after 5 layers
+(speed audit, $n=6$, $q=2$, both sectors).
+
+\subsection{Two consequences, and they are different objects}
+
+\textbf{(i) Strong lumpability to $(\text{hub bit},\ \text{leaf weight})$}, a
+$2n$-state chain, which is exactly the \emph{trivial} $S_{n-1}$ isotypic block
+of the $2^n$ kernel.  \textbf{[V]} residual $\le 3.3\times10^{-16}$ against the
+dense route, $n=4..12$, both sectors.  Reversibility w.r.t.\ the class masses
+$C(n-1,w)s^{c+w}$, $s=(q-1)/(q+1)$, holds to $1.4\times10^{-16}$ relative.
+Lumpability alone is not enough for a relative readout; $\pi$ constant on
+classes is also needed, and it is, since $\pi(a)\propto s^{|a|}$ and $|a|=c+w$.
+
+\textbf{(ii) The general $\mathrm{Stab}(b)$ orbit chain.}  For $b$ with hub bit
+$c_b$ and leaf weight $h$, $\mathrm{Stab}(b)=S_h\times S_{n-1-h}$ and its orbits
+are indexed by $(c,u,v)$: hub bit, ones among $b$'s $h$ marked leaves, ones among
+the other $n-1-h$.  That is $2(h+1)(n-h)=O(n^2)$ states, with $2n$ distinct rows
+up to automorphism, hence $O(n^3)$ state-updates per depth for the whole family.
+\textbf{[V]} against the dense $2^n$ route on TVD, class masses and the Haar
+reference at $n=6,8$, both sectors, all $2n$ rows, depths $1..6$: worst
+$5.6\times10^{-16}$.
+
+$b$'s own orbit $(c_b,h,0)$ is a \textbf{singleton}, so every diagonal readout
+is multiplicity-free on the reduced route.
+
+\subsection{The truncation rank is a property of the label's stabiliser}
+
+This is the structural fact that distinguishes this family from an $S_n$-exchangeable one.
+Same-sign, even-parity block, $q=2$, $n=12$:
+\[
+\begin{array}{lll}
+\text{full }2^n\text{ block:} & \lambda_1 = 0.93613400\ (\times1), &
+  \lambda_2 = 0.92881032\ (\times 10)\\
+\text{lumped }2n\text{ chain:} & \lambda_1 = 0.93613400\ (\times1), &
+  \lambda_2 = 0.89065723\ (\times 1)
+\end{array}
+\]
+$\lambda_1$ is the same eigenvalue; $\lambda_2$ is not.  The full block's second
+level has multiplicity exactly $n-2$ for $n=4..13$ --- the dimension of the
+standard representation of $S_{n-1}$ --- and \textbf{a leaf-symmetric label has
+exactly zero amplitude on it}.  So $g_{\mathrm{out}}(1)$ read off the full block
+is a gap to modes that the labels of interest cannot see.
+\texttt{PATTERN.md} \S2.4 asks for a rank ``per family and per sector'' and has
+no slot for a rank that depends on the label.
+
+\section{Empirical asymptotic formulas}
+
+Same-sign sector, edge-averaged layer, one gate per layer.  The two boxed forms
+are measured at $q=2,3,4$ (and the gap also at $q=5$); the leader label and
+everything in \S2 are measured at $q=2$ only, and are marked where they are
+used.
+
+\subsection{The spectral gap}
+\begin{equation}
+  \boxed{\;1-\lambda_1 \;=\; \frac{1-q^{-2}}{n} \;+\; O(n^{-2})\;}
+\end{equation}
+\textbf{[F]} when measured; \textbf{[D]} as of \S\ref{sec:ingredients}.4, which
+derives $1-q^{-2}$ from the eigenvector.  Trivial isotypic block, $q=2,3,4,5$,
+$n=16..1024$.  Richardson
+extrapolation of $n(1-\lambda_1)$ in $1/n$ from $n=256,1024$ gives
+$0.750003$, $0.888888$, $0.937496$, $0.960000$ against
+$(q^2-1)/q^2 = 3/4,\,8/9,\,15/16,\,24/25$ --- five significant figures at four
+values of $q$, with nothing fitted.  The $O(n^{-2})$ term reads as a shift,
+$(1-q^{-2})/(n-d)$ with $d = 0.58,\,0.86,\,0.93,\,0.96$; no form fitted for $d$.
+Upstream records ``no closed form for $\lambda_1$'' for this family.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{form_star_gap.png}
+\caption{The approximation is good: $-n\ln\lambda_1$ against the form
+$1-q^{-2}$, which is a horizontal line in this normalisation.  Plotted is
+$-n\ln\lambda_1$ rather than $n(1-\lambda_1)$ --- they share the limit and
+differ in the approach, and the logarithm is the depth-meaningful one, since a
+depth curve decays like $\lambda_1^T=e^{-T(-\ln\lambda_1)}$.  Exact eigensolve,
+same-sign, trivial isotypic block.  \texttt{figures/formfig.py}.}
+\end{figure}
+
+\subsection{The top of the spectrum is an equally spaced ladder}
+Within the trivial isotypic block, $1-\lambda_2 = 2(1-\lambda_1)$ to four digits
+at $n=1024$, at every $q$ tested --- $(\lambda_1-\lambda_2)/(1-\lambda_1)$ is
+$0.9992,\,0.9997,\,0.9999,\,0.9999$ at $q=2,3,4,5$.  So
+\begin{equation}
+  g_{\mathrm{out}}(1) = 1-\frac{\lambda_2}{\lambda_1} \sim \frac{3}{4n}
+  \quad\text{(decays)},
+  \qquad
+  \frac{\lambda_1-\lambda_2}{1-\lambda_1} \to 1 \quad\text{(does not)}.
+\end{equation}
+\textbf{[F]} when measured; \textbf{[D]} as of \S\ref{sec:ingredients}.4, where
+the ladder is $n(1-\lambda_j)\to j(1-q^{-2})$.  $n=32..1024$.
+\emph{Rank 1 is legal here}: the second mode decays
+twice as fast per relaxation time.  See Remark~\ref{rem:gout}.
+
+\subsection{The dominant label --- and the amplitude claim and the curve claim
+part company here}
+\label{sec:leader}
+
+\texttt{PATTERN.md} \S0.5 keeps these two apart and says a range verified for one
+does not transfer to the other.  On the star they do not merely have different
+ranges: \textbf{they select different labels at large depth}, and the mechanism
+is \S\ref{sec:structural}'s two parity blocks.
+
+\textbf{The amplitude claim} (depth-independent, $\arg\max_a c_1(a)$) is
+$(0,n-1)$, and it is \textbf{derived} in \S\ref{sec:ingredients}.3:
+\[
+  A(0,n{-}1)-A(1,n{-}1)\;\longrightarrow\;\tfrac4q\bigl(\tfrac{q-1}q\bigr)^{2/q^2}
+  \;=\;\sqrt2\ (q{=}2),\ 1.2184\ (q{=}3),\ 0.9647\ (q{=}4)\;>\;0,
+\]
+measured $1.4122/1.2209/0.9675$ at $n=448$.  \textbf{[D]}+\textbf{[V]},
+$n=32..448$, $q=2,3,4$.  The margin is a \emph{constant} against amplitudes of
+size $\Theta(n)$, and the hub-free profile gets its sign wrong.
+
+\textbf{The curve claim} (depth-dependent) is $(0,n-1)$ \textbf{at
+$\varepsilon=10^{-2}$}: tie count $1$, full max over all $h$ for $n=12..60$, over
+a documented subset $h\in\{0,1,2,n/2,n-3,n-2,n-1\}$ for $n=68..448$.
+\textbf{[V]}, $q=2$.  \emph{Read the $\varepsilon$ off that sentence}: the claim
+was measured at one $\varepsilon$ and is false over part of the band
+$[10^{-3},10^{-1}]$ at $n=10$ and $n=12$ (auditor F40).
+
+\begin{remark}[F40, applied here and now fixed in the instrument too]
+\label{rem:f40}
+The paragraph above is the corrected claim, and as of 2026-08-30 the measurement
+that feeds it is corrected as well.
+\texttt{families/graphs/star/phase1.py} used to record \texttt{argmax\_pair},
+\texttt{tie\_count\_pair}, \texttt{argmax\_diagonal} and
+\texttt{collapse\_ratio} at exactly one depth,
+$T=\mathrm{round}(\texttt{relative\_weak@0.01})$, so a routine re-run
+regenerated a \texttt{results/phase1.json} that could not see what this section
+says.  It now records --- at \emph{each} of the three $\varepsilon$ targets and
+for \emph{both} readouts --- the argmax, the runner-up label, \textbf{the
+runner-up's ratio to the leader}, and the depth it was read at, which is F40's
+own suggestion~(1).  The old single-depth keys are kept unchanged, and every
+previously recorded value in \texttt{phase1.json} is bit-identical after the
+re-run.  The crossover is now visible in the file: at $n=12$,
+\texttt{argmax\_pair} reads $(0,11)$ at $\varepsilon=10^{-1},10^{-2}$ and
+$(1,11)$ at $10^{-3}$.  \emph{Still not measured:} the runner-up ratio for
+$n=68..448$, where \texttt{phase1\_large.json} and \texttt{phase1\_xl.json} were
+not regenerated --- $T_{\mathrm{cross}}\sim2^{68}$ there, so no argmax in them is
+at issue.  The tie count still cannot substitute: at $n=12$, $T=137$ the
+runner-up is $0.99937$ of the leader while \texttt{tie\_count\_pair} reads $1$,
+because \texttt{TIE\_TOL} is $10^{-12}$.
+\end{remark}
+
+\textbf{Why the curve leader crosses over, and only at even $n$.}  $(0,n-1)$ has
+$|b|=n-1$ and $(1,n-1)$ has $|b|=n$, so \emph{the two candidates live in
+different parity blocks}, and the even block's $\lambda_1$ is always the larger
+(\S\ref{sec:structural}).  For \textbf{even} $n$ the amplitude leader $(0,n-1)$
+sits in the odd, faster-decaying block and must be overtaken at
+\[
+  T_{\mathrm{cross}}=\frac{\ln\bigl[A(0,n{-}1)/A(1,n{-}1)\bigr]}
+                          {\ln\bigl[\lambda_1^{\mathrm{even}}/\lambda_1^{\mathrm{odd}}\bigr]}\,;
+\]
+for \textbf{odd} $n$ it sits in the even block and is never overtaken.
+Predicted from the two objects of \S\ref{sec:ingredients} against the auditor's
+independently measured crossover:
+\[
+\begin{array}{lcccc}
+n & 10 & 12 & 14 & 16\\
+\text{predicted} & 87.8 & 139.7 & 245.8 & 533.9\\
+\text{measured (dense }2^n\text{, F40)} & 83 & 138 & 246 & 534
+\end{array}
+\]
+Both inputs are closed form: the numerator is
+$\tfrac4q(\tfrac{q-1}q)^{2/q^2}/A$, hence $\Theta(1/n)$, and the denominator is
+the block splitting, which is $\Theta(q^{-n})$ (Remark~\ref{rem:split}).  So
+\textbf{$T_{\mathrm{cross}}=\Theta(q^n/n)$}: it is inside the deliverable band at
+$n=10,12$, leaves it between $n=12$ and $n=14$, and never returns.  No published
+number moves --- the depth gap of \S3.4 is measured at $n=68..448$, where
+$T_{\mathrm{cross}}\sim2^{68}$.
+
+\textbf{The $n=6..11$ band, with the right coordinate named.}  The leader is
+$(1,n-1)$ at even $n$ and $(0,n-1)$ at odd $n$, so $|b|$ is $6,6,8,8,10,10$ ---
+\textbf{constantly even}.  \emph{What alternates there is the hub bit $c_b$, not
+the parity}, and the parity of $|b|$ starts alternating at $n=12$, where $c_b$
+stops.  (An earlier version of this paragraph said the reverse; the two
+coordinates are not interchangeable, because the parity of $|b|$ selects both the
+reference measure and the decay rate.)
+
+\textbf{The paper states the opposite rule, and it is right only where the
+crossover has already happened.}  \texttt{theory/sources/belkin\_2designs.tex}
+line 587: \emph{``The parity of the center qubit depends on $n$; it should be
+chosen so that $\vec a$ is odd.''}  That is the \textbf{odd} rule.  Measured at
+$\varepsilon=10^{-2}$, $q=2$, dense $2^n$: the leader has \textbf{even} $|b|$ at
+every $n=5..11$, so the rule is false there; at $n\ge12$ the leader $(0,n-1)$ has
+$|b|=n-1$, which is odd for even $n$ (agrees) and even for odd $n$ (disagrees, at
+$n=13,15,\dots,39$ in this family's own data).  \textbf{The rule holds for even
+$n\ge12$ only}, and the crossover above is why: past $T_{\mathrm{cross}}$ the
+even label wins back, so the paper's rule is a statement about a finite window
+whose upper end grows like $q^n$.  Do not attribute the even-parity rule to
+upstream; it is ours and it is the $n\le11$ regime.
+
+The same page ends: \emph{``It may be possible to understand these results more
+clearly by determining the dominant eigenvectors of the star graph.''}
+\S\ref{sec:ingredients} does that.
+
+\subsection{Depth to reach, and the anticoncentration/2-design gap}
+\begin{equation}
+  T(\varepsilon)\;\sim\;\frac{4n}{3}\Bigl[\ln A(n)+\ln\frac1\varepsilon\Bigr],
+  \qquad A(n)\sim c\,n,\quad
+  c=s\Bigl(\tfrac{q+1}q\Bigr)^{2/q^2}\ \text{(anticonc.)},\ \
+  \tfrac1s\Bigl(\tfrac{q-1}q\Bigr)^{2/q^2}\ \text{(rel.\ weak)},
+\end{equation}
+with $c=0.4082483$ and $2.1213203$ at $q=2$ --- both \textbf{derived} in
+\S\ref{sec:ingredients}, not fitted --- so depth-to-reach grows like $n\ln n$
+and not like $\ln n$.  The separation between the two readouts is then a gap in
+layers:
+\begin{equation}
+  \boxed{\;T_{\text{2-design}}-T_{\text{anticonc}}\;\longrightarrow\;
+  2n\,\ln\frac{q+1}{q-1}\;=\;2n\ln\frac1s\;}
+\end{equation}
+\textbf{[F]}, $\varepsilon\in[10^{-3},10^{-1}]$, same-sign; $q=2$ over
+$n=68..448$ and $q=3,4$ over $n=64..256$.  Richardson extrapolation of
+$\mathrm{gap}/n$ in $1/n$ from $n=128,256$ gives $2.19776$, $1.38642$,
+$1.02170$ against $2\ln 3 = 2.197225$, $2\ln 2=1.386294$, $2\ln(5/3)=1.021651$
+--- relative errors $2.4\times10^{-4}$, $9.4\times10^{-5}$,
+$4.8\times10^{-5}$.  \emph{At $q=3,4$ the leader label $(0,n-1)$ was assumed,
+not measured; it is measured only at $q=2$.}
+
+\textbf{Why the gap is $\varepsilon$-independent --- and it is not because the
+two curves have the same rate.}  They do not: \S\ref{sec:leader} has just put
+the two readouts' labels in \emph{different parity blocks}, and the blocks have
+different $\lambda_1$.  Strictly, then, the gap drifts by
+$\ln(\lambda_1^{\mathrm{even}}/\lambda_1^{\mathrm{odd}})$ per layer up to
+$T_{\mathrm{cross}}$, above which both readouts are led by even-$|b|$ labels and
+the gap is exactly $\varepsilon$-independent.  The drift rate is
+$\Theta(q^{-n})$ (Remark~\ref{rem:split}), so it is a small-$n$ effect and it is
+measurable there.  At $n=12$, $q=2$:
+\[
+\begin{array}{lccccc}
+\varepsilon & 10^{-1} & 10^{-2} & 10^{-3} & 10^{-4} & 10^{-6}\\
+\text{gap (layers)} & 16.921 & 16.163 & 15.613 & 15.602 & 15.599
+\end{array}
+\]
+--- \textbf{$1.32$ layers, $7.8\%$, across the band
+$\varepsilon\in[10^{-3},10^{-1}]$ the boxed claim names}, and then flat to
+$0.1\%$; the depth at which it flattens is $T_{\mathrm{cross}}=138$, this
+section's own number.  \textbf{[V]}, $q=2$, all $2n$ orbit representatives
+(auditor F47).
+
+\textbf{The boxed constant is unaffected, and the range is why.}  Over the
+$\textbf{[F]}$ range $n=68..448$ the per-layer drift is $\lesssim q^{-68}$ and
+is zero in float64.  Measured there, $\mathrm{gap}/n$ at
+$\varepsilon=10^{-1},10^{-2},10^{-3}$ agrees to $7.4\times10^{-4}$ relative at
+$n=68$ and $8.2\times10^{-5}$ at $n=448$; what remains is not the parity drift
+but the $O(1)$ term in $A(n)$, which is the missing order of
+\S\ref{sec:ingredients}.6.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{form_star_depthgap.png}
+\caption{The approximation is good: the exact depth gap divided by $n$, against
+the form $2\ln\frac{q+1}{q-1}$, which is a horizontal line in this
+normalisation.  The three $\varepsilon$ are the box's second assertion --- that
+the gap does not depend on $\varepsilon$ --- and they separate only at the small
+$n$ where the parity-block drift above is live.  $q=2$: no per-$n$ series exists
+at $q=3,4$, whose evidence is the Richardson values quoted above.
+\texttt{figures/form\_star\_depthgap.py}.}
+\end{figure}
+
+The amplitude ratio is the derived quantity, being the gap times
+$\ln(1/\lambda_1)$:
+\begin{equation}
+\begin{aligned}
+  \frac{A_{\text{2-design}}}{A_{\text{anticoncentration}}}
+  &\;=\;\Bigl(\frac{q+1}{q-1}\Bigr)^{2(1-q^{-2})}\\
+  &\;=\;3^{3/2}=5.196\ (q{=}2),\qquad 2^{16/9}=3.427\ (q{=}3),\qquad
+  (5/3)^{15/8}=2.606\ (q{=}4),
+\end{aligned}
+\end{equation}
+measured $3.4297$ and $2.6062$ at $q=3,4$.  \textbf{Quote the depth gap, not
+the amplitude ratio}: the gap has the simpler form and is the deliverable's
+currency, and at $q=2$ alone the ratio's base $3$ is $(q+1)/(q-1)$ and $q^2-1$
+at once --- an ambiguity that only a second $q$ resolves ($(q^2-1)^{3/2}$ would
+be $22.6$ at $q=3$ against a measured $3.43$).
+
+\textbf{This settles a question upstream left open}: its \texttt{star\_comparison}
+claims the gap widens with $n$ on the evidence of $n\le22$.  It does, linearly,
+monotonically, over a window $20\times$ larger.  In \emph{relaxation times} the
+gap is the constant $(3/2)\ln 3$, so ``widens'' is a statement about layers ---
+which is the deliverable's currency --- and not about mixing times.
+
+\subsection{\texttt{additive\_weak} and \texttt{measurable\_weak}}
+\label{sec:additive}
+
+Same-sign sector, leader label $(c_b,n-1)$ (\S\ref{sec:additive-label}), with
+$\varepsilon_a=2\max_b\mathrm{TVD}$ as \texttt{shared/notions.py} defines it:
+\begin{equation}
+  \boxed{\;\varepsilon_a(T)\;\longrightarrow\;
+  \sqrt{\frac{2\,c_{\text{lead}}\,n}{\pi}}\;\lambda_1^{\,T},
+  \qquad
+  c_{\text{lead}}=\frac1s\Bigl(\frac{q-1}q\Bigr)^{2/q^2},}
+\end{equation}
+\begin{equation}
+  \boxed{\;T_a(\varepsilon)\;\longrightarrow\;\frac n{1-q^{-2}}
+  \Bigl[\ln\frac1\varepsilon+\tfrac12\ln n
+        +\tfrac12\ln\frac{2c_{\text{lead}}}\pi\Bigr].}
+\end{equation}
+The prefactor $\sqrt{2c_{\text{lead}}/\pi}$ is
+$1.162099,\,1.078672,\,1.011709,\,0.968522$ at $q=2,3,4,5$.
+\textbf{[D]} from \S\ref{sec:ingredients}.4b, with \emph{nothing fitted} ---
+both factors are read off the eigenvector of \S\ref{sec:ingredients}.2.
+\textbf{[V]}: the amplitude itself at $q=2,3,4,5$, $n=16..448$ (plateau of
+$\varepsilon_a(T)\lambda_1^{-T}/\sqrt n$, relative
+$7.3\times10^{-4}$, $1.5\times10^{-3}$, $2.2\times10^{-4}$, $1.1\times10^{-3}$ at
+$n=448$, falling like $1/n$); the depth form against the recorded
+\texttt{additive\_weak@}$\varepsilon$ of \texttt{results/phase1*.json} at $q=2$,
+$n=6..448$, all three $\varepsilon$, where measured/predicted rises
+monotonically $0.946\to0.998$ --- converging on $1$ from below, and never
+fitted.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{form_star_additive.png}
+\caption{The approximation is good, at four $q$ for the amplitude and over
+$n=6..448$ for the depth.  \emph{Top:} the plateau of
+$\varepsilon_a(T)\lambda_1^{-T}/\sqrt n$ against
+$\sqrt{2c_{\text{lead}}/\pi}$, a horizontal line in this normalisation --- four
+$q$ because the prefactor moves $1.162\to0.969$ across $q=2..5$ and a recognised
+decimal cannot follow it.  \emph{Bottom:} the depth form against
+\texttt{additive\_weak@}$\varepsilon$ as recorded in
+\texttt{results/phase1*.json} \emph{before this form existed}, as
+measured/derived, converging on $1$ from below.  The dip at $n\le10$ is the
+elbow, where the leader-label crossover of \S\ref{sec:additive-label} is also
+live.  \texttt{figures/form\_star\_additive.py}.}
+\end{figure}
+
+\textbf{\texttt{measurable\_weak} inherits this exactly and only at $k=2$.}
+\texttt{shared/notions.py} sets \texttt{measurable\_weak = additive\_weak} in one
+place, and the identity is the $k=2$ accident of \texttt{PATTERN.md} \S C: the
+tester memory carries $k-1=1$ copy of the output leg, whose per-site commutant
+is $\mathrm{span}\{I\}$.  It is measured here as an identity at $8558$ paired
+values with $0$ disagreements on three graph families, \emph{not} derived as a
+general fact --- at $k\ge3$ the adaptive cone is $2^n$ times larger and the two
+notions part company.  So every number in this subsection is a
+\texttt{measurable\_weak} number too, with that qualifier attached.
+
+\textbf{Why this is not the $\varepsilon_r$ form with a constant moved.}  Both
+notions decay at the same rate and differ only in amplitude
+(\texttt{PATTERN.md} \S C), but the additive amplitude is the \emph{square root}
+of the relative one, so the two depths separate by a term that grows like
+$n\ln n$:
+\begin{equation}
+  T_{\text{rel.weak}}-T_a\;\longrightarrow\;\frac n{2(1-q^{-2})}\,
+  \ln\frac{\pi c_{\text{lead}}n}2 ,
+\end{equation}
+\textbf{[D]}, a consequence of the two boxes with no new input; measured/predicted
+$0.930\to0.998$ over $n=24..448$ at $\varepsilon=10^{-2}$, $q=2$, from data
+recorded before this form existed.  \emph{This is the same shape as \S3.4's
+depth gap and it is not $\varepsilon$-independent} --- it cannot be, because
+$\ln(1/\varepsilon)$ enters the two notions with the same coefficient and the
+$\tfrac12\ln n$ does not.
+
+\subsection{The additive label claim --- a different claim from \S\ref{sec:leader}}
+\label{sec:additive-label}
+
+\texttt{PATTERN.md} \S C 2.1--2.2 says the additive argmax is its own claim and
+that reusing the relative-error one is the likeliest error in reusing that
+playbook.  Measured here over \emph{all} $2n$ orbit representatives, at each of
+the three $\varepsilon$ targets and at the depth each was read at:
+
+\textbf{The leaf weight is $h=n-1$} at $q=2,3,4$, $n=8..24$, all three
+$\varepsilon$ --- $63$ of $63$ rows.  \textbf{The hub bit is not determined by
+the data and does not need to be}: the two candidates $(0,n-1)$ and $(1,n-1)$
+differ in depth-to-reach by
+$\tfrac12\ln[A(0,n{-}1)/A(1,n{-}1)]/\ln(1/\lambda_1)\to
+\tfrac{2}{q}(\tfrac{q-1}{q})^{2/q^2}/\bigl(c_{\text{lead}}(1-q^{-2})\bigr)$
+$=0.444,\,0.375,\,0.320$ at $q=2,3,4$, i.e.\
+\emph{under half a layer at every $n$}, and which one leads oscillates with $n$
+and with depth because they sit in different parity blocks
+(\S\ref{sec:leader}).  \textbf{The additive crossover is at
+$T_{\mathrm{cross}}/2$}, not $T_{\mathrm{cross}}$: the $l^1$ readout at depth $T$
+reads the family at depth $2T$ (\texttt{PATTERN.md} \S C).  At $n=10$ that is
+$43.9$, and the recorded argmax does flip from $(0,9)$ at
+$\varepsilon=10^{-1},10^{-2}$ to $(1,9)$ at $10^{-3}$.
+
+\textbf{One exception, recorded and asserted as a closed list}: at $q=4$, $n=6$,
+$\varepsilon=10^{-3}$ the argmax is $(0,4)$, leading $(0,5)$ by $4\%$.  And
+\emph{above} the band, at $\varepsilon_a\sim0.8$ --- the elbow, where nothing is
+quoted --- an intermediate leaf weight leads by up to $3.7\%$ at $n=6$.  The
+claim is a claim about the window $\varepsilon\in[10^{-3},10^{-1}]$, and the
+window is where it was measured.
+
+\textbf{The runner-up ratio, not the tie count, is what says how robust this
+is.}  It is $0.87$--$0.99$ across the grid while the tie count reads $1$
+everywhere; auditor F40 made that point for \texttt{relative\_weak} and it holds
+verbatim here.
+
+\subsection{The convergence diagnostic}
+The three $\varepsilon$ curves \emph{of one readout} are parallel with the
+spacing the eigenvalue predicts, $\Delta T$ per decade $=
+\ln 10/\ln(1/\lambda_1)$, to $0.19\%$ flat in $n$ over $n=16..448$, with nothing
+fitted and with $\lambda_1$ taken from an independent eigensolve.  \textbf{[V]}.
+This is a statement \emph{within} a readout --- one label, one parity block, one
+$\lambda_1$ --- and is not the statement \S3.4 declined to make \emph{between}
+the two readouts, whose labels sit in different blocks.
+
+\subsection{The strong notions, and why \texttt{relative\_strong} is a
+different power of $n$}
+Both strong notions are attained by the \textbf{mixed} sector at every
+$n=6..40$, $q=2$, read at each notion's own $10^{-2}$ crossing depth.  Fitted
+over $n=20..40$, depth to reach $\varepsilon=10^{-2}$:
+\[
+\begin{aligned}
+\texttt{relative\_weak}   &= 12.94\,n - 49.97 &&(r = 0.99995)\\
+\texttt{additive\_strong} &= 13.59\,n - 42.3  &&(r = 0.99997)\\
+\texttt{relative\_strong} &= 1.800\,n^2 + 25.9&&(r = 0.9999998)
+\end{aligned}
+\]
+so \texttt{relative\_strong} is not \texttt{relative\_weak} with a sector max
+tacked on --- it is $\Theta(n^2)$ where everything else on the list is
+$\Theta(n)$.  \textbf{[V]} for the measurement, $q=2$, $n=6..40$.
+
+The exponent is \emph{derived}, with nothing fitted.  The mixed sector's
+reference is the support measure, so the depth-$0$ deviation at the worst row is
+$1/\pi_{\min}-1$ with $\pi_{\min}=(q^2-1)/(q^{2n}-1)$; with the gap
+$1-\lambda_1=(1-q^{-2})/n$ of \S3.1,
+\[
+  T(\varepsilon)\ \sim\ \frac{n\,[\,2n\ln q-\ln(q^2-1)+\ln(1/\varepsilon)\,]}
+                             {1-q^{-2}}
+  \ =\ 1.848\,n^2+4.68\,n \quad (q=2,\ \varepsilon=10^{-2}).
+\]
+\textbf{[D]}.  Measured/predicted rises monotonically $0.854\to0.924$ over
+$n=6..40$, converging on $1$ from below.  Separating the finite-$n$ gap
+correction from the amplitude has \emph{not} been done and no constant is
+fitted; that is the Phase~2 entry point for these notions and it is open.
+
+\begin{remark}[\texttt{relative\_strong} has no memory wall on this family]
+\texttt{PATTERN.md} \S D caps that notion by a \emph{memory} wall: its mixed
+half is a maximum over $4^n$ label pairs with no dominant-pair theorem, so the
+only route is the whole $2^n\times2^n$ array.  Here that array is
+$S_1\times S_{n-1}$-invariant, so the pair max collapses to $2n$ distinct rows
+times $2(h+1)(n-h)$ orbits, i.e.\ $O(n^3)$ numbers.  The collapse is legal for
+a \emph{ratio} readout because $\pi$ is constant on orbits, so $R_b/\pi_b$ is
+orbit-constant and the ratio of class masses equals the ratio of per-label
+values with the multiplicities cancelling --- kernel lumpability alone would not
+suffice (\texttt{PATTERN.md} \S1.3).  Computed exactly to $n=40$, with no
+dominant-pair claim: the maximum is taken over every orbit pair.
+
+The generalisation is about the \emph{group}, not the notion: the \S D wall is a
+wall for families with small automorphism groups.  \texttt{graphs/complete} and
+\texttt{perfect\_matching} carry $S_n$ and should do at least as well, and
+nobody has checked.
+\end{remark}
+
+\section{The ingredients, as explicit forms}
+\label{sec:ingredients}
+
+\S3 gives composite results.  This section gives the family-specific objects
+they are built out of, so that a reader can check them or reuse the route
+without reading the code.  \emph{Shared} ingredients are pointed at, not
+restated: the same-sign stationary measure and the two gate weights
+$(p,r)=\texttt{shared/kernels.gate\_weights}(q)$ are fixed by the sector and $q$
+and live in \texttt{theory/}; nothing below re-derives them.  Everything here is
+same-sign sector, and everything is measured by
+\texttt{families/graphs/star/eigenvector.py} into
+\texttt{results/eigenvector.json}.
+
+\subsection{The lumped kernel: the $2n$-state chain}
+State $(c,w)$: hub bit $c$, leaf weight $w\in\{0,\dots,m\}$, $m=n-1$.  One layer
+draws a leaf uniformly, so it carries a $1$ with probability $w/m$, and the gate
+acts on the pair (hub, leaf).  All transitions:
+\begin{equation}
+\boxed{
+\begin{aligned}
+(0,w)\ &\to\ (0,w)\ \ \tfrac{m-w}m p+\tfrac{w}{2m}, &
+(0,w)\ &\to\ (1,w{+}1)\ \ \tfrac{m-w}m r, &
+(0,w)\ &\to\ (1,w{-}1)\ \ \tfrac{w}{2m},\\
+(1,w)\ &\to\ (1,w)\ \ \tfrac wm r+\tfrac{m-w}{2m}, &
+(1,w)\ &\to\ (0,w{-}1)\ \ \tfrac wm p, &
+(1,w)\ &\to\ (0,w{+}1)\ \ \tfrac{m-w}{2m}.
+\end{aligned}}
+\end{equation}
+\textbf{[V]} against the dense $2^n$ route, $2.2\times10^{-16}$, $n=6,8$.  The
+class mass of $(c,w)$ carries the multiplicity $\binom{m}{w}$ --- that binomial
+is the star's class structure and is the $m(C)$ of \texttt{PATTERN.md} \S0.6
+item 3; the per-label $\pi$ it multiplies is the shared object.  Every
+transition changes $|a|=c+w$ by $0$ or $\pm2$, which is the parity conservation
+of \S5.
+
+\textbf{The hub is a FAST coordinate and the leaf weight is a SLOW one.}  Every
+layer touches the hub; the leaf weight moves by at most one out of a range $n$.
+That separation is the whole mechanism below, and it is a fact about the star's
+degree sequence rather than about $t=2$.
+
+\subsection{The dominant eigenvector}
+Write $y=|a|/n$, $\bar y=\frac{q-1}{2q}=\frac s{1+s}$ (the mean of $y$ under
+$\pi$), and $S(y)=yp+(1-y)r$.  In \textbf{density} (per-label) coordinates with
+the eigenbasis orthonormal in $L^2(\pi)$ of the label's \emph{own parity block}
+(\textbf{A7} --- the two blocks have different $\lambda_1$ and the wrong one is a
+silent factor of exactly $2$),
+\begin{equation}
+\boxed{\;
+u_1(a)\;=\;\sqrt n\,\Bigl[\,G(y)\;+\;\frac{c_b}{n-1}\,H(y)\Bigr]\bigl(1+O(n^{-1})\bigr),
+\qquad
+H(y)=\frac{-2S(y)}{\tfrac12+S(y)}\,G'(y),}
+\end{equation}
+\begin{equation}
+\boxed{\;
+G(y)\;=\;\underbrace{\frac{y-\bar y}{\sqrt{\bar y(1-\bar y)}}}_{\text{degree-1 Krawtchouk}}
+\;\times\;\underbrace{\Bigl[1+\frac{2q(y-\bar y)}{q^2-1}\Bigr]^{-1/q^2}}_{\Psi(y),\ \text{the tilt}} \;}
+\end{equation}
+\textbf{[D]} from \S\ref{sec:derivation}, with no fitted constant;
+\textbf{[V]} pointwise, $q=2,3,4,5$, $n=16..448$, both parity blocks.
+
+\textbf{The tilt is the entire content.}  $\Psi(\bar y)=1$, so the form agrees
+with the plain linear mode exactly where $\pi$ puts its mass --- which is why the
+$L^2$ overlap with that mode tends to $1$ ($1.2\times10^{-3}$ at $n=256$) while
+the pointwise values at the two ends are off by $23\%$ at $q=2$.
+Figure~\ref{fig:tilt} is that statement.  This family is therefore a
+worked instance of \texttt{PATTERN.md} \S0.3's warning that an $L^2$-accurate
+eigenvector is not evidence for an amplitude, and the check below is
+\emph{pointwise} throughout.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{star_tilt.png}
+\caption{The approximation is good, and this is the one figure here whose
+horizontal axis is not $n$ --- it cannot be, because the form is a function of
+$y=|a|/n$.  Exact $u_1$ divided by the plain degree-1 Krawtchouk mode, against
+the tilt $\Psi$: the accuracy is quoted at hub bit~$0$, where the form is
+$\sqrt n\,G(y)$ and the ratio is $\Psi$ with nothing else in it.  The visible
+offset of the hub-bit-$1$ markers is the back-reaction $H/(n-1)$ and is a term
+of the form, not an error.  Two $q$, because the tilt shrinks with $q$ and a
+common vertical scale is what shows that.
+\texttt{figures/star\_tilt.py}.}
+\label{fig:tilt}
+\end{figure}
+
+\textbf{Verified how, in the order \texttt{PATTERN.md} \S2.5b asks for.}
+\begin{enumerate}
+\item \emph{The eigenvalue equation at every component.}  The local rate
+  $[(Qu)(x)-u(x)]/u(x)$ against the exact $\lambda_1$, at every state away from
+  the node $y=\bar y$ (where a relative rate is $0/0$): relative deviation
+  $\le5.2\times10^{-2}$ at $n=256$ and $\propto1/n$, with $n\times$ deviation
+  flat at $8$--$13$ over $n=32..256$, $q=2,3,4,5$, both blocks.
+  \textbf{Dropping $H$ fails this test} --- the deviation is then a factor
+  $4.9$--$7.3$, flat in $n$ --- \emph{while remaining the correct amplitude
+  form}, because the fast coordinate's back-reaction is $O(n^{-1})$ in the
+  eigenvector and $O(1)$ in the equation.
+\item \emph{The ratio.}  $u_1(0,n{-}1)/u_1(0,0)\to-s^{-(1-q^{-2})}$, i.e.
+  $-3^{3/4}$ at $q=2$; measured $-2.2709$ against $-2.2795$ at $n=448$
+  ($3.8\times10^{-3}$), $1.3\times10^{-3}$ at $q=3$, $6.8\times10^{-4}$ at
+  $q=4$.
+\item \emph{The pointwise residual at the two labels}, $q=2$: $1.5\times10^{-3}$
+  at $(0,0)$ and $3.2\times10^{-4}$ at $(0,n{-}1)$ at $n=448$, both $\propto1/n$
+  from $n=16$.  Max over \emph{all} components, $6.9\times10^{-3}$.  At $q=3,4,5$
+  the same at $n=448$: $(1.3,3.1,5.3)\times10^{-4}$ and
+  $(2.1,2.5,2.8)\times10^{-3}$.
+\end{enumerate}
+
+\subsection{The amplitude, and the leader label}
+$A(b)=c_1(b)=u_1(b)^2$, so the form gives the amplitude at \emph{every} label:
+\begin{equation}
+\boxed{\;\frac{A(a)}n\;\longrightarrow\;G(|a|/n)^2\;}
+\end{equation}
+and in particular, with $s=\frac{q-1}{q+1}$,
+\begin{equation}
+\boxed{
+\begin{aligned}
+\frac{A_{\text{anticonc}}}n&\to s\Bigl(\frac{q+1}q\Bigr)^{2/q^2}
+ =\tfrac1{\sqrt6}=0.4082483\ (q{=}2),\
+ 0.5330085\ (q{=}3),\ 0.6169714\ (q{=}4),\\
+\frac{A_{\text{rel.weak}}}n&\to \frac1s\Bigl(\frac{q-1}q\Bigr)^{2/q^2}
+ =\tfrac3{\sqrt2}=2.1213203\ (q{=}2),\
+ 1.8276735\ (q{=}3),\ 1.6077977\ (q{=}4),
+\end{aligned}}
+\end{equation}
+whose ratio is $s^{-2(1-q^{-2})}$, reproducing \S3.4 exactly.  \textbf{[D]},
+nothing fitted; \textbf{[V]} against the measured $A/n$ of \S3.4 and
+\texttt{results/amplitude.json}: $0.409471/0.533151/0.616588$ and
+$2.111624/1.823341/1.604623$ at $n=448$, $q=2,3,4$ --- relative
+$3.0\times10^{-3}$ and $4.6\times10^{-3}$ at $q=2$, falling like $1/n$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{form_star_amplitude.png}
+\caption{The approximation is good at both labels and at two $q$: $A(b)/n$
+against the two derived constants, each a horizontal line in this
+normalisation.  The two $q$ are the point rather than a garnish --- these are
+the constants that were once read off the $q=2$ decimals as $1/\sqrt6$ and
+$3/\sqrt2$, and one $q$ would restate that coincidence instead of testing it.
+$q=2$ from \texttt{results/amplitude.json} (11 sizes), $q=3$ from
+\texttt{results/eigenvector.json} (6 sizes); the two routes agree where they
+overlap.  \texttt{figures/form\_star\_amplitude.py}.}
+\end{figure}
+
+\textbf{This retires the recognised decimal.}  $1/\sqrt6$ and $3/\sqrt2$ were
+read off the $q=2$ decimals and could not be checked, because a recognised
+decimal carries no $q$-dependence (\texttt{PATTERN.md} \S2.5b).  They were also
+not two pieces of evidence: their ratio is $3^{3/2}$ identically, and $3^{3/2}$
+is itself a $q=2$ artefact of $s^{-2(1-q^{-2})}$.  Both now come out of one
+$q$-dependent object that is checked at four $q$ and at every label.
+
+The \textbf{leader label} then follows rather than being measured
+(\S3.3): expanding the two candidates,
+\begin{equation}
+\boxed{\;A(0,n{-}1)-A(1,n{-}1)\;\longrightarrow\;\frac4q\Bigl(\frac{q-1}q\Bigr)^{2/q^2}
+\;=\;\sqrt2\ (q{=}2),\ 1.2184\ (q{=}3),\ 0.9647\ (q{=}4)\;>\;0.}
+\end{equation}
+Measured $1.4122/1.2209/0.9675$ at $n=448$.  \textbf{The hub term decides it}:
+$\frac4q(\cdot)=2G(1)G'(1)\frac q{q^2+q+1}$ where $\frac q{q^2+q+1}$ is exactly
+the excess of $H$'s coefficient over $1$, and the hub-free profile predicts
+$-4.94$ --- the \emph{wrong sign}.  So the all-ones label $(1,n{-}1)$, which is
+heavier, is not the argmax, and the reason is the fast coordinate.
+
+\subsection{The additive readout, from the same eigenvector}
+\label{sec:additive-derivation}
+
+\texttt{PATTERN.md} \S C's rank-$r$ estimate for an $l^1$ readout is
+$\varepsilon_a(T)=2\lambda_1^T\max_b\|(\sum_{i\le r}u_i(b)u_i)^+\|_{L^1(\pi)}$,
+which at $r=1$ --- legal here by \S3.2 and the label's stabiliser (\S2.3) --- is
+\begin{equation}
+  \varepsilon_a(T)\;=\;2\,\lambda_1^T\,|u_1(b)|\;
+  \mathbb{E}_\pi\bigl[(u_1)^+\bigr]\;(1+o(1)).
+\end{equation}
+\textbf{Both factors are values of the \S\ref{sec:ingredients}.2 eigenvector, and
+neither is fitted.}
+\begin{itemize}
+\item $|u_1(b^*)|=\sqrt{A}\to\sqrt{c_{\text{lead}}n}$ --- the \emph{same}
+  constant \S\ref{sec:ingredients}.3 gives \texttt{relative\_weak}, at the same
+  label.  The additive notion takes its square root; that is the whole
+  difference between the two, and it is where the $\tfrac12\ln n$ comes from.
+\item $\mathbb{E}_\pi[(u_1)^+]\to1/\sqrt{2\pi}$.  Under the same-sign $\pi$ the
+  weight $|a|$ is $\mathrm{Binomial}(n,\bar y)$, and
+  $u_1=\sqrt n\,G(|a|/n)$ with $G(\bar y)=0$, $G'(\bar y)=1/\sqrt{\bar y(1-\bar
+  y)}$ and $\Psi(\bar y)=1$ --- so $u_1\to\mathcal N(0,1)$ and
+  $\mathbb E[Z^+]=1/\sqrt{2\pi}$.  Measured $0.399568$, $0.398394$, $0.399261$,
+  $0.398862$ at $n=448$, $q=2,3,4,5$ against $0.3989423$, converging like $1/n$
+  from both sides.
+\end{itemize}
+Multiplying gives the box of \S\ref{sec:additive}.
+
+\textbf{The \texttt{erf} closure is a second route to the same constant, and its
+agreeing is the CLT statement rather than a coincidence.}
+\texttt{PATTERN.md} \S C's closure reads
+$\varepsilon_a=2\,\mathrm{erf}(\sqrt{A/2}\,\lambda_1^T/2)\to\sqrt{2A/\pi}\,\lambda_1^T$;
+the rank-1 $l^1$ truncation reads $2|u_1(b)|\mathbb E_\pi[(u_1)^+]\lambda_1^T$.
+The two agree \emph{iff} $\mathbb E_\pi[(u_1)^+]=1/\sqrt{2\pi}$, i.e.\ iff $u_1$
+is asymptotically standard normal under $\pi$ --- which is exactly the
+concentration hypothesis the closure is built on.  So the closure, which
+\texttt{PATTERN.md} \S2.8 calls a \emph{third} approximation carrying its own
+error, is here \emph{checked} rather than used: the number quoted comes from the
+eigenvector, and the closure's constant is the thing the measurement confirms.
+
+\textbf{The ablation, one approximation at a time} (\texttt{PATTERN.md} \S2.8),
+as layers moved in $T_a(10^{-2})$ at $q=2$, from the exact curve:
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+$n$ & exact & $+$rank 1 & $+$Gaussian & $+$amplitude & $+$eigenvalue\\
+\hline
+$32$  & $268.4$  & $-0.01$ & $-0.92$ & $+1.48$ & $+7.90$\\
+$64$  & $574.2$  & $-0.00$ & $-0.93$ & $+1.41$ & $+8.54$\\
+$128$ & $1216.1$ & $+0.00$ & $-0.93$ & $+1.38$ & $+9.08$\\
+$256$ & $2559.5$ & $+0.01$ & $-0.94$ & $+1.37$ & $+9.57$
+\end{tabular}
+\end{center}
+
+\textbf{Read the $n$-dependence, not the size.}  Rank 1 costs nothing --- it is
+$\le0.11$ layers at every $q=2,3,4,5$ and every $n$ tested at
+$\varepsilon\le10^{-2}$, which is the amplitude half of \S2.3's rank argument
+cashed on this notion.  The Gaussian closure and the asymptotic amplitude are
+each \emph{flat in $n$}, being the $O(1/n)$ corrections to two quantities
+multiplied by a depth $\propto n$; they are the same missing order as
+\S\ref{sec:ingredients}.6 and they partly cancel.  Only the eigenvalue term
+grows, like $\ln n$, because the $O(n^{-2})$ shift $d(q)$ of \S3.1 multiplies a
+bracket that grows like $\ln n$.  \textbf{Total $+8.5$ to $+10.0$ layers out of
+$2559$ at $n=256$}, and the same shape at $q=3,4,5$ ($+9.7$, $+9.5$, $+9.6$ at
+$n=32$; ratio to exact $1.0055,\,1.0056,\,1.0059$ at $n=256$).  Nothing here is
+fitted and no constant absorbs the residual.
+
+\textbf{What the free check costs, and what stands in for it.}  \S0.4's sign rule
+is unavailable on an $l^1$ readout, so the estimate can exceed the truth --- and
+it does, by the $+9.6$ layers above.  \texttt{PATTERN.md} \S C asks for $C/A$ in
+its place, and warns that the theory licenses no route to $C$.  \textbf{On this
+family the stabiliser supplies one and the conditioning takes it away again.}
+Every mode outside the trivial $S_{n-1}$ isotypic has exactly zero amplitude at
+a leaf-symmetric label, so the sum over $i>1$ runs over the $n$-state block, not
+over $2^n$: $C/A=2.56\times10^3$, $2.80\times10^5$, $3.99\times10^7$ at
+$n=16,24,32$, $q=2$.  Above $n\simeq32$ the \emph{deep} modes of the
+stochastic-gauge block are noise --- eigen-residual $5\times10^{-4}$ at $n=40$
+and $1.6\times10^{12}$ at $n=64$, tracking $\pi_{\min}/\pi_{\max}$ --- and the
+failure is silent: at $n=64$ the recomputed $A$ returns $21.08$ against a true
+$4.62$.  So $C/A$ is reported for $n\le32$ and \emph{refused} above it.  Mode~1
+is unaffected (residual $1.5\times10^{-14}$ at $n=448$), which is why the boxed
+form reaches $448$ and this diagnostic does not.  \textbf{The $C/A$ bound is
+loose here by many orders}: it would demand $T\gtrsim\ln(C/A)/g_{\mathrm{out}}$,
+far beyond $T_a$, while the measured rank-1 cost is $0.01$ layers --- because $C$
+sums absolute values over modes whose eigenvalues are far below $\lambda_2$.
+That is a family-side datum on \texttt{PATTERN.md} \S C 2.3b's open item, not
+a resolution of it.
+
+\textbf{The $\chi^2$ bridge} $\varepsilon_a(T)\le\sqrt{\chi^2(T)}$ holds at every
+depth of every row tested ($q=2,3$, $n=16..128$, both hub bits, $16$ curves) with
+minimum slack $1.197$ --- $19.7\%$, against \texttt{graphs/complete}'s $21\%$,
+and flat in $n$.  Its reach is half the direct route's, and here that arrives as
+an \emph{overflow} rather than as a bound: $\chi^2$ starts at
+$(1/\pi(b)-1)\sim10^{0.6n}$ and its square leaves float64 near $n=256$, where the
+$l^1$ functional itself is fine.
+
+\subsection{The whole top of the spectrum, and \S3.1--3.2 upgraded to [D]}
+Smoothness of $G$ at the node quantises the ODE of \S\ref{sec:derivation}: the
+exponent there is $\theta N(\bar y)/D'(\bar y)$ and must be a positive integer.
+Hence
+\begin{equation}
+\boxed{\;n(1-\lambda_j)\;\longrightarrow\;j\,(1-q^{-2}),
+\qquad u_j\;\longrightarrow\;\frac{\mathrm{He}_j\bigl(\sqrt n\,G(y)\bigr)}{\sqrt{j!}}\;}
+\end{equation}
+$\mathrm{He}_j$ the probabilists' Hermite polynomial.  \textbf{[D]};
+\textbf{[V]} $j=1,2,3$, $q=2,3,4,5$, $n=128..448$: $n(1-\lambda_j)$ reads
+$0.75097,\,1.50052,\,2.24861$ at $q=2$, $n=448$, and the eigenvectors match
+$\mathrm{He}_j(\sqrt nG)$ pointwise to $1.2$--$2.2\times10^{-2}$ at $n=448$,
+$\propto1/n$.
+
+Two things \S3.1 and \S3.2 had as \textbf{[F]} are therefore now
+\textbf{[D]}: the gap constant $1-q^{-2}$, and the equally spaced ladder
+$1-\lambda_2=2(1-\lambda_1)$.  $G$ is the Koenigs/Schr\"oder linearizer of
+\texttt{PATTERN.md} \S0.5 --- every mode at the top of the spectrum is a
+polynomial in the \emph{same} coordinate $\sqrt n\,G(y)$, and $j=1$ is the one
+the amplitude reads.
+
+\subsection{Where it comes from}
+\label{sec:derivation}
+Five lines, one approximation, no free constant.  Write $u(c,k)$ with $k=|a|$,
+$y=k/n$, and put $u(0,\cdot)=F(y)$, $u(1,\cdot)=F(y)+H(y)/m$.  Insert into
+$Qu=\lambda u$ with $\lambda=1-\theta/n$ and expand to order $1/n$ ---
+\textbf{the one approximation is that $F$ is smooth on the scale $1/n$}, which is
+what the $\sqrt n$ scaling of the eigenvector makes self-consistent.  The two
+rows give two linear equations in $(H,F')$; their sum eliminates $F$ and
+determines $H$ (the adiabatic elimination of the fast hub), and substituting back
+leaves
+\begin{equation}
+  \frac{F'(y)}{F(y)}\;=\;\theta\,\frac{N(y)}{D(y)},\qquad
+  N(y)=\tfrac12+S(y),\qquad
+  D(y)=y^2p-(1-y)^2r,
+\end{equation}
+with $D$ vanishing at $y=\bar y$ --- the equilibrium point, where $F$ must
+vanish.  Partial fractions in $D=\frac{[2qy-q+1][2y+q-1]}{2(q^2+1)}$ give
+$\ln F=\ln[2qy-q+1]-q^{-2}\ln[2y+q-1]+\text{const}$, which is $G$; requiring the
+exponent at $\bar y$ to be a positive integer gives $\theta=j(1-q^{-2})$; and the
+constant is fixed by $\int G^2\,d\pi=1$, i.e. by $G'(\bar y)=1/\sqrt{\bar
+y(1-\bar y)}$, with no freedom left.
+
+\textbf{Why the exponent is $1/q^2$ and not something that reads the same at
+$q=2$.}  $1/q^2=1-\theta$, and at $q=2$ it is $1/4$ while $\theta=3/4$; the two
+readings differ by $8.5\%$--$11\%$ in $c_{\text{anti}}$ at $q=2,3,4$ and the
+wrong one is refuted at every $q$ tested (\texttt{eigenvector.py} tooth (c)).
+This is the ambiguity \S3.4 had to spend a second $q$ on, met a second time and
+settled the same way.
+
+\subsection{What the form does not do}
+\begin{itemize}
+\item \textbf{It is leading order in $1/n$, and the $1/n$ term is not derived.}
+  The residual is $\propto1/n$ everywhere it was checked, so $A(n)=cn+O(1)$ with
+  $c$ closed form and the $O(1)$ open --- \S3.4's fitted $+0.56$ and $-4.37$ are
+  that term and remain \textbf{[F]}.
+\item \textbf{The $O(n^{-2})$ shift $d(q)$ of \S3.1 is still open.}  It is the
+  same missing order.
+\item \textbf{It is the trivial $S_{n-1}$ isotypic block only.}  The standard
+  representation's $(n-2)$-fold multiplet (\S2.3) is invisible to the lumped
+  chain and is untouched here; the rank claim continues to rest on the label's
+  stabiliser.
+\item \textbf{Same-sign only.}  The mixed sector's spectrum is the union of the
+  two same-sign parity blocks (\S5), so the eigenvalues transfer; the
+  eigenvectors and the $1/\tilde\pi$-scale amplitudes behind
+  \texttt{relative\_strong} do not, and that entry stays open.
+\item \textbf{Not proved.}  The smoothness ansatz is an ansatz.  What is
+  established is that one two-parameter-free form reproduces the eigenvalue
+  equation componentwise, the eigenvalue ladder, both amplitudes, their ratio,
+  the leader margin and its sign, at $q=2,3,4,5$ over $n=16..448$.
+\end{itemize}
+
+\section{Assumptions used}
+
+\begin{itemize}
+\item \textbf{A7} (which $\pi$, and the two closed classes).  Asserted, not
+  assumed: $\mathrm{rank}\,K_{\mathrm{Haar}}=2$ with
+  $K K_{\mathrm{Haar}}=K_{\mathrm{Haar}}K=K_{\mathrm{Haar}}^2=K_{\mathrm{Haar}}$
+  to $1.7\times10^{-16}$ at $n=4$, both sectors.  Within each restricted class
+  $\lambda_0=1$ has multiplicity $1$, $n=4..18$.  The same-sign restriction is
+  the Hamming-weight parity block (leak $\le10^{-12}$); the mixed one is the
+  complement of the absorbing all-ones label.
+\item \textbf{A6} (reversibility) enters the symmetrised eigensolve and the
+  ratio deviation gauge.  Asserted per class on a \emph{relative} detailed-balance
+  residual $\le10^{-12}$.  The absolute form is not a tolerance here: the mixed
+  support measure is $\sim(q^2-1)^{n-|a|}$ and an unnormalised residual grows
+  like $3^n$.
+\item \textbf{A1${}''$} is \emph{not} used.  The orbit route carries the whole
+  row, so the max over label pairs is computed directly and the diagonal
+  collapse is never invoked.  Separately, the collapse is measured to be exact
+  on this family --- $\varepsilon_r/\text{diagonal}=1.0$ to the last bit
+  (difference exactly $0$), \textbf{in both sectors}, at every depth
+  $T=1..1.6n^2{+}20n{+}60$, $n=6,8,12,16,20$, and same-sign to $n=60$.  Recorded
+  as a measurement, never as a licence: \texttt{PATTERN.md} \S0.2 says the
+  collapse genuinely fails in the mixed sector on a witness ensemble, and \S D
+  records it holding numerically at even brickwork depth where it is
+  \emph{unlicensed}.  This is a third instance of that shape.
+
+  The mechanism here makes it unsurprising rather than deep, and predicts where
+  it would break: the pair max is attained at $b$'s own orbit $(c_b,h,0)$, whose
+  multiplicity is $\binom{h}{h}\binom{n-1-h}{0}=1$, so it carries the smallest
+  reference mass in the row --- and $|R_b/\pi_b-1|$ is largest where $\pi_b$ is
+  smallest.  So on the star the collapse is a statement about \emph{orbit
+  sizes}, not about A1${}''$, and it would survive A1${}''$ failing.  A family
+  whose worst label does not sit in a singleton orbit would break it.  Tie count
+  is $1$ throughout, so this is not an argmax read off a tie.
+\item \textbf{A1} (transposition invariance) is \emph{declared}, \texttt{True},
+  \textbf{[D]} --- it has no shared source and \texttt{shared/notions.py}
+  refuses a default.  Every layer is one Haar gate on one uniformly drawn spoke
+  drawn i.i.d.\ across depth, so the depth-$T$ layer word is a single repeated
+  letter and is trivially a palindrome; the mechanism that makes A1 fail for
+  brickwork at even depth --- a non-palindromic word --- cannot arise on an
+  \texttt{edge\_averaged} rule at any depth.  \textbf{[D] and not [V]}: no
+  orientation-word sweep exists in this repo to measure it against.  The four
+  strong notions inherit that status.  The declaration is run both ways in
+  \texttt{notions\_all.py}, so the weak notions are visibly unmoved by it.
+\item \textbf{A2, A3, A5}: one gate set per layer drawn i.i.d.\ across depth, so
+  the depth-$T$ kernel is a power and the spectral sum is a sum of
+  $\lambda_i^T$.
+\end{itemize}
+
+\section{Structural facts}
+\label{sec:structural}
+
+\begin{remark}[The mixed spectrum is the union of the two same-sign parity blocks]
+Exactly, $n=4..18$: at $n=9$, mixed $\lambda_1=0.91805083$ is the even block's
+$\lambda_1$ and mixed $\lambda_2=0.90899302$ is the odd block's.  This is
+\texttt{PATTERN.md} \S2.4 mechanism (ii) --- \texttt{perfect\_matching}'s story
+--- \textbf{arriving in a second family}, which the document says had been
+checked nowhere else.  \textbf{[V]}
+\end{remark}
+
+\begin{remark}[But the split is geometric, and the rate is $1/q$]
+\label{rem:split}
+The even-minus-odd $\lambda_1$ difference is $1.478\times10^{-1}$ at $n=4$,
+$1.558\times10^{-2}$ at $n=8$, $8.125\times10^{-6}$ at $n=20$ and
+$4.4\times10^{-14}$ at $n=48$.  \textbf{Upstream's ``gap closing like $1/n^2$'',
+from $n=6..11$, does not survive extension to $n=20$.}
+
+\textbf{The rate is $1/q$ per unit $n$, and it is derived.}  Under $\pi$ the $n$
+label bits are i.i.d.\ Bernoulli$(\bar y)$; a parity block is that product
+measure \emph{conditioned on the parity of $|a|$}, and conditioning a product
+measure on a parity perturbs it by $(1-2\bar y)^n$, which is exactly $q^{-n}$
+since $\bar y=\frac{q-1}{2q}$.  So the two blocks are the same chain to
+$O(q^{-n})$ --- which is why the one $G$ of \S\ref{sec:ingredients}.2 serves both
+--- and the splitting decays like $q^{-n}$.  \textbf{[D]}; \textbf{[V]} at three
+$q$, successive ratios per \emph{two} units of $n$ at $n=22$ reading
+$0.2605,\,0.1132,\,0.0633$ against $q^{-2}=0.25,\,0.1111,\,0.0625$ at
+$q=2,3,4$, approached from above at every one.
+
+\textbf{Do not quote $0.53$ as the rate.}  It is the finite-$n$ ratio near
+$n\approx11$, still $8\%$ above its limit and converging slowly
+($0.5411$ at $n=12$, $q=2$), and \textbf{at $q=2$ alone $0.53$ and $1/q=0.5$
+are not distinguishable} --- which is the ambiguity \S3.4 and
+\S\ref{sec:derivation} each had to spend a second $q$ on.  Over the $36$ units
+of $n$ between there and $n=48$ the two rates compound to a factor
+$(0.53/0.50)^{36}=8.2$, so the difference is not cosmetic.  The $n=48$ value is
+what $q^{-n}$ gives: extrapolating the measured $n=24$ split at the limiting
+ratio predicts $3.3\times10^{-14}$ against the measured $4.4\times10^{-14}$,
+the residue being the same slowly rising prefactor that keeps the finite-$n$
+ratio above $1/q$.  This matters beyond bookkeeping because
+$T_{\mathrm{cross}}=\Theta(q^n/n)$ of \S\ref{sec:leader} has this quantity in
+its denominator.
+
+Consequence for the leader rule it supports: the even block does win at every
+$n$ measured, so the sign is right, but by $n=48$ the margin is $10^{-14}$ ---
+a tie at float64, and a tie count belongs beside the argmax.  \textbf{[V]}
+$n=4..48$ at $q=2$; the $q$-law at $q=2,3,4$, $n=8..24$
+(\texttt{results/eigenvector.json}, key \texttt{parity}).
+\end{remark}
+
+\begin{remark}[$g_{\mathrm{out}}(1)$ is not the number that decides rank one]
+\label{rem:gout}
+The star's $g_{\mathrm{out}}(1)$ decays with $n$ exactly as the path's and the
+cycle's do, \emph{and a star is not one-dimensional} --- so ``1D level spacing''
+cannot be the mechanism and a decaying $g_{\mathrm{out}}(1)$ is not diagnostic of
+low-dimensional connectivity.  The reason is trivial once seen:
+$g_{\mathrm{out}}$ is a per-layer ratio and the gap is $\Theta(1/n)$, so any
+family with a closing gap has a decaying $g_{\mathrm{out}}$.  The quantity that
+separates the cases is the one \texttt{PATTERN.md} \S0.3 already names,
+$(\lambda_1-\lambda_2)/(1-\lambda_1)$ --- the separation per relaxation time,
+which is the deliverable's own currency:
+\[
+\begin{array}{lcc}
+ & \text{path} & \text{star (trivial isotypic)}\\
+g_{\mathrm{out}}(1) & \text{decays},\ \sim n^{-3} & \text{decays},\ \sim 3/(4n)\\
+(\lambda_1-\lambda_2)/(1-\lambda_1) & \sim29.6/n^2\to0 & \to 1\\
+\text{rank 1} & \text{illegal} & \text{legal}
+\end{array}
+\]
+\end{remark}
+
+\begin{remark}[Which resource binds]
+Time does not: $n=448$ completes in $24\,\mathrm{s}$.  Memory does not: the
+largest object is $O(n^2)$ doubles.  \textbf{Float64 dynamic range does}, at
+$n\approx512$, where the smallest positive reference mass reaches
+$1.1\times10^{-308}$ ($\pi_{(c_b,h,0)}\sim2\cdot3^{-h}/(4/3)^n$, so the ratio
+gauge starts at $1/\pi\sim10^{0.6n}$).  \textbf{Not $n\approx20$}, which is what
+this repo had recorded for the star; that figure and
+\texttt{FIGURE\_MAX\_N} $=22$ are both stopping points read as reaches.
+\textbf{[V]}
+\end{remark}
+
+\section{Open questions}
+
+\begin{enumerate}
+\item \textbf{Resolved 2026-08-30:} the gap constant is $1-q^{-2}$ and the depth
+  gap is $2n\ln\frac{q+1}{q-1}$, measured at $q=2,3,4,5$.  What remains open is
+  the $O(n^{-2})$ shift $d(q) = 0.58,\,0.86,\,0.93,\,0.96$, which rises to $1$
+  and has no fitted form.
+\item \textbf{Resolved 2026-08-30:} $3/(4n)$ is $g_{\mathrm{out}}(1)$ for
+  $n(1-\lambda_j)\to j(1-q^{-2})$, derived in \S\ref{sec:ingredients}.4 from the
+  dominant eigenvector.  The eigensolver is retired for the top of the trivial
+  isotypic block: $\lambda_j$, $u_j$ and both amplitudes are closed form.  What
+  remains open is the $O(n^{-1})$ correction to $u_1$, which is the same missing
+  order as the $d(q)$ of item 1.
+\item \textbf{Resolved 2026-08-30:} the amplitude claim is recorded and
+  \emph{derived} --- $\arg\max_a c_1(a)=(0,n-1)$ with margin
+  $\frac4q(\frac{q-1}q)^{2/q^2}>0$ over the heavier all-ones label
+  (\S\ref{sec:ingredients}.3).  What remains open is the amplitude argmax over
+  labels that are \emph{not} leaf-symmetric, which the lumped chain cannot see
+  (item 4).
+\item The standard-representation block --- reachable as the $h=1$ orbit chain
+  minus the trivial block --- has not been characterised.  It is what sets the
+  rank for labels that are \emph{not} leaf-symmetric.
+\item \textbf{Resolved 2026-08-30:} the mixed sector's depth curves are run to
+  $n=40$ and all nine notions are gated in both sectors
+  (\texttt{notions\_all.py}).  What remains open is the \emph{amplitude} behind
+  \texttt{relative\_strong}'s $1.800\,n^2$ against the derived $1.848\,n^2$ ---
+  the ratio converges on $1$ from below and nobody has separated the finite-$n$
+  gap correction from the amplitude.  \texttt{PATTERN.md} \S2.8 forbids fitting
+  it before that ablation.
+\item \textbf{Resolved 2026-08-30:} \texttt{additive\_weak} and
+  \texttt{measurable\_weak} have a derived form
+  (\S\ref{sec:additive}, \S\ref{sec:additive-derivation}), read off the same
+  eigenvector, with nothing fitted.  What remains open is the same missing
+  $O(1/n)$ order as items 1 and 2 --- it appears here as the $-0.93$ layers of
+  the Gaussian closure and the $+1.37$ of the asymptotic amplitude, both flat in
+  $n$ --- and, separately, the additive label claim above $n=24$, which has been
+  measured over all $2n$ rows only to there.
+\item \texttt{PATTERN.md} \S C 2.3b's $C/A$ is computable on this family for
+  $n\le32$ only, and the wall is the \emph{conditioning} of the deep modes, not
+  the size of the sum.  A better-conditioned route to the deep spectrum of the
+  $2n$-state chain would extend it; nobody has tried one, and the bound it feeds
+  is loose here by many orders anyway.
+\item Does \texttt{relative\_strong}'s escape from \texttt{PATTERN.md} \S D's
+  memory wall transfer to the $S_n$ families?  The argument used here is purely
+  about the automorphism group, so \texttt{graphs/complete} and
+  \texttt{perfect\_matching} should do at least as well.  If they do, \S D's
+  wall is a statement about families with small automorphism groups rather than
+  about the notion, and its $n\sim12$ figure needs the qualifier.
+\end{enumerate}
+
+\end{document}

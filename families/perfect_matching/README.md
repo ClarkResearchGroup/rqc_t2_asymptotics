@@ -22,7 +22,11 @@ not nested in it — the `PCG` abbreviation invites that misreading.
 
 ## Files
 
-- `theory.tex` — this family's empirical formulas, symmetries, and assumptions.
+- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
+  the same rows written out at arbitrary `q`.
+- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
+  derivations, structural facts, assumptions, open questions and refuted list
+  that the two sections above are drawn from.
 - `optimizations.md` — short summary of what the code does cleverly, and why.
 - `working_notes.md` — the long append-only record. Detail goes here, so the
   files above can stay short.
@@ -83,7 +87,7 @@ that catches a renormalised wrong reference**, and both are asserted before any
 number is read. See `working_notes.md` for the corruption table that
 demonstrates each guard firing.
 
-## The data behind `theory_revised.tex` §2
+## The data behind `theory.tex`'s "Asymptotic forms in full"
 
 Four depth-to-reach panels, all at `q = 2`, all regenerable from a clean
 checkout. Two of them were drawn from a scratch directory until 2026-08-31;
@@ -131,7 +135,7 @@ Three things a reader of those numbers needs and will not infer:
   layers at `n = 128` where the truth is `191.212`, and — the part that
   matters — that wrong answer sits **below its own round-off floor**, so the
   floor guard passes it. The gate that catches it is the four `eps = 1`
-  crossings copied out of `theory_revised.tex` `sec:f-relstrong`.
+  crossings copied out of `theory.tex` `sec:f-relstrong`.
 - **A crossing at or past `floored_from` is recorded as `null`, not as a
   number.** Past the floor the ratio gauge returns a flat, plausible, wrong
   constant. On the current sweep nothing is refused, and that emptiness is

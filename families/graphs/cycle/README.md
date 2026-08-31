@@ -62,8 +62,11 @@ A(n)/n^2  ->  a(q) = 4 s^2/pi^2 = 4(q-1)^2/(pi^2 (q+1)^2),   s = (q-1)/(q+1)
 
 ## Files
 
-- `theory.tex` — the formulas, their status tags and verified ranges, the
-  assumptions, the open questions, and the **refuted** list.
+- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
+  the same rows written out at arbitrary `q`.
+- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
+  derivations, structural facts, assumptions, open questions and refuted list
+  that the two sections above are drawn from.
 - `ensemble.py` — what one layer is, and what it is not.
 - `phase0.py` — Phase 0 and 0b: the gate against the independent construction,
   and three deliberate corruptions with their margins.

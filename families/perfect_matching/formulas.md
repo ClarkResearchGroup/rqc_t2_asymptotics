@@ -312,7 +312,7 @@ Two things, both on the shell chain at `q = 2`:
    `n=64` and −0.89% at `n=200`**, one-signed and shrinking.
 
 *(That last cross-check was computed during this compilation and is not recorded
-elsewhere. It is arithmetic on numbers already in `theory.tex` §7 and
+elsewhere. It is arithmetic on numbers already in `theory.tex`'s "The two readouts share one exponential" and
 `ladder.py` — not a new run — but it does mean F-II's amplitude is no longer
 purely inherited.)*
 
@@ -413,7 +413,7 @@ restated, not re-derived**; the numbers they produce are regenerated here.
 
 The two readouts stand in the ratio `eps_r/Err → sqrt(2*pi*A)`, flat in `T` —
 which is a **parameter-free** prediction, since `A = gamma(q)N` has no free
-constant. Against our own measured ratio (`theory.tex` §7, same instance, same
+constant. Against our own measured ratio (`theory.tex`'s "The two readouts share one exponential", same instance, same
 depths):
 
 | n | `A = gamma(q)N` | predicted `sqrt(2πA)` | measured `eps_r/TVD` | error |
@@ -425,7 +425,7 @@ depths):
 sharper by two orders of magnitude than the `c(n)` route in F-II (−1.87% /
 −0.89%), and it tests the amplitude directly rather than through a depth. Both
 figures are one-signed. *(Computed during this compilation, from the ratio
-already recorded in `theory.tex` §7 and `gamma(2)` from `ladder.py` — arithmetic
+already recorded in `theory.tex`'s "The two readouts share one exponential" and `gamma(2)` from `ladder.py` — arithmetic
 on existing numbers, not a new run.)*
 
 **Cross-validation against an independent implementation** — the strongest single
@@ -1304,7 +1304,9 @@ without it.
 
 ## Sources
 
-**Family:** `theory.tex` (§§3, 5, 6, 7 are this repo's own computation),
+**Family:** `theory.tex` (its sections "What this repository computes, and how
+far", "The ablation ladder", "Coincidences between notions" and "The two
+readouts share one exponential" are this repo's own computation),
 `working_notes.md` (anchor numbers; **carries a convention banner that is an
 unverified appendix, currently with the Theorist**), `auditor_suggestions.md`
 F1–F29 (F23, F26, F27, F28 load-bearing above),

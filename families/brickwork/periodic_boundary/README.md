@@ -1,9 +1,12 @@
 # Brickwork — periodic boundary
 
-**Status:** Phase 0 + 0b green; Phase 1 complete to `n = 12` (even `n` only). A
-closed form for the spectral gap is `[V]` over a stated range, and so is a
-dominant-label claim that **contradicts the one the paper states for the open
+**Status:** Phase 0 + 0b green; Phase 1 complete to `n = 12` exactly (even `n`
+only). A closed form for the spectral gap is `[V]` over a stated range, and so is
+a dominant-label claim that **contradicts the one the paper states for the open
 chain**. No Phase 2 approximation has been introduced.
+**A matrix-product route now reaches `n = 40` in the default sweep** (`n = 48` in
+~40 s) **and `eps = 1e-8`** — and there is still no published formula to check
+it against, because there has never been one for this cell.
 **Aliases elsewhere:** **upstream's bare `brickwork` is THIS cell** —
 `periodic=True` is its default and `architectures()` calls it bare — while the
 paper's 50-qubit figure is `brickwork/open_boundary`.
@@ -59,6 +62,30 @@ Phase 0b, this family's layer word is its live wrong-rule corruption, caught at
   dominates. The **odd** block's top mode is **exactly two-fold degenerate**.
 - **No legal truncation rank**, same as the open cell: `g_out(1)` decays like
   `n^-2`, with roughly twice the coefficient.
+- **The `lambda_1` closed form is confirmed from a curve, not an eigensolve.**
+  The measured per-PERIOD local rate `eps(T+2)/eps(T)` over the window
+  `[1e-6, 1e-2]` matches `[(p-r)cos(pi/n)]^4` to six digits at `n = 4..12` and
+  to `1e-3` at `n = 40` — the residual being the subdominant band, which closes
+  like `n^-2`, not yet resolved at the depths that window covers. The open cell
+  shows the same pattern against its own exponent-2 form.
+- **And at `q = 3`, where the closed form was `[V]` only for `n = 4, 6, 8`.**
+  The same comparison at `q = 3`, `n = 14..40`, agrees to `8e-5 .. 8e-4` — a
+  five-fold extension of the verified range, by a route that shares no code with
+  the eigensolve that established it. `[(p-r)cos(pi/n)]^4` is not a `q = 2`
+  coincidence.
+- **The shift automorphism, from a third direction.** Starting the alternating
+  word on the odd half-layer instead of the even one moves the deviation VECTOR
+  by `8.1e-2` and the label-blind diagonal readout by `8.9e-16` — on the open
+  chain the same corruption moves the diagonal by `15.0`. That is
+  `strong_notions_rescued_by_shift` and `phase0.stage_shift` measured a third
+  way, and the left-hand number is the half that is easy to forget: **the ring's
+  rows do move.**
+- **The all-zeros leader reconfirmed exhaustively at `n = 6, 8, 10` — and NOT at
+  `n = 4`.** At `n = 4` the max is attained by `0101`/`1010` and the all-zeros
+  label sits at ratio `0.1296`, at every depth including `T >= 4`. The claim's
+  exceptions list already says the two cells agree at `n = 4` and the contrast
+  starts at `n = 6`; `LABEL_CLAIM['verified_n'] = (4, 10)` contradicts its own
+  exceptions list and should read `(6, 10)`. Flagged, not silently edited.
 - **The open cell's free-fermion product spectrum does NOT transfer.** That cell's
   whole nonzero block spectrum is exactly `{ prod_{j in S} mu_j^2 }` over subsets
   of `{1..floor(n/2)}`, multiplicity one. Here that form fails, and so do the two
@@ -80,14 +107,39 @@ Details, ranges and exceptions are in `theory.tex`; the raw record is in
   `stage_shift`, and Phase 0b. Writes `reference/phase0.json`.
 - `phase1.py` — a thin driver on `families/brickwork/{curves,_phase1_driver}.py`.
   Writes `reference/phase1.json`.
-- `theory.tex`, `optimizations.md`, `working_notes.md`, `auditor_suggestions.md`.
+- `tn_phase.py` — the matrix-product route: the gate, the corruptions, the
+  `eps_diag` curves to `n = 40`, the `q = 3` rate check and a
+  truncation-tolerance convergence check. **The `f` stage is skipped** — there
+  is no published `f` for this cell and the open cell's is not reused, because
+  its `beta` comes from the chain's one-wall eigenspace and the ring's minimal
+  configuration has two walls. Writes `results/tn.json`. 46 s.
+- `tn_leader.py` — the exhaustive max over all `2^n` labels. Writes
+  `results/tn_leader.json`. 56 s.
+- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
+  the same rows written out at arbitrary `q`.
+- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
+  derivations, structural facts, assumptions, open questions and refuted list
+  that the two sections above are drawn from.
+- `optimizations.md`, `working_notes.md`, `auditor_suggestions.md`.
 
 ## How to run
 
     /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/phase0.py   # ~53 s
     /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/phase1.py   # ~44 s, n=4,6,8,10,12
+    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/tn_phase.py  # 46 s, n=4..40
+    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/tn_leader.py # 56 s, n=4,6,8,10
 
 ## Notes
+
+**The ring is the EXPENSIVE cell for a tensor network, and for a structural
+reason.** An MPS cut of a ring is TWO cuts of the physical system, so the ring
+pays for both arcs. Its bond keeps growing where the chain's saturates — 32 at
+`n=16`, 109 at `n=24`, 239 at `n=40`, against a flat 37 for the chain at any
+`n` — and cost is roughly cubic in it. That is why this sweep stops near `n=40`
+and the open one reaches `n=128`. It is the same wrap bond behind the
+`2^(n/2)` reduction applying after every layer here, the parity blocks not being
+isospectral, the exponent 4 rather than 2, and the leader label: **four
+open/periodic differences, one cause.**
 
 **This cell is the control for the open cell.** Three of the four `PATTERN.md`
 defects the open chain exposes — the per-layer local-rate sawtooth, the

@@ -59,7 +59,8 @@ limit is closed form,
     A(n)/n^2  ->  a(q) = 4 s^2 / pi^2,     s = (q-1)/(q+1),
 
 which is `4/(9 pi^2) = 0.04503164` at `q = 2` and `1/pi^2 = 0.10132118` at
-`q = 3`.  THIS RETIRES THE REFUTED DECIMAL.  `theory.tex` section 5 records
+`q = 3`.  THIS RETIRES THE REFUTED DECIMAL.  `theory_working_notes.tex`, in its
+section of refuted claims ("Refuted, so nobody re-walks it"), records
 `a = 10c/(9 pi^2)` as refuted: it reproduces `q = 2` to five significant
 figures and is wrong by a factor of 3 at `q = 3`.  It agrees at `q = 2` because
 `10c = 10 q/(q^2+1)` reads `4` there and `((q+1)/(q-1))^2` reads `9`, so both

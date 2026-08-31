@@ -109,7 +109,8 @@ itself.
 | File | Holds | Length |
 |---|---|---|
 | `README.md` | definition, status, aliases, index of the rest | short |
-| `theory.tex` | this family's empirical formulas, symmetries, assumptions | grows |
+| `theory.tex` | the statement of results: the `q=2` large-`n` summary table, then the same rows at arbitrary `q` | grows |
+| `theory_working_notes.tex` | the previous `theory.tex`, kept whole — derivations, structural facts, assumptions, open questions, refuted list | grows |
 | `optimizations.md` | what clever things the code does and why they work | short |
 | `working_notes.md` | the long detailed record — attempts, dead ends, reasoning | grows |
 | `auditor_suggestions.md` | correctness/speed findings, per the layout doc | churns |
@@ -122,8 +123,14 @@ genuinely grows heavy.
 ### The short/long split
 
 `optimizations.md` and `theory.tex` are **short and current**: what is true now,
-rewritten in place. `working_notes.md` is **long and append-only**: how we got
-there, including what failed.
+rewritten in place. `working_notes.md` and `theory_working_notes.tex` are **long
+and append-only**: how we got there, including what failed.
+
+**`theory.tex` is unstable indefinitely.** Never cite it by section or line
+number — those will be silently wrong the next time it moves. Cite it by
+*describing what you are pointing at*: a section title, a `\label`, or the
+claim's own words. A citation a reader can search for is the only kind that
+survives.
 
 Keeping them apart is what makes either usable. A summary that accumulates
 narrative stops being a summary; a record that gets tidied loses the dead ends

@@ -896,7 +896,7 @@ reference mass has underflowed while the log route still knows where it is.
 
 ### SP2-j — "always under-reports" removed from four places
 
-It was in `chains.py`'s module docstring, `theory.tex`'s "Class masses, not
+It was in `chains.py`'s module docstring, `theory_working_notes.tex`'s "Class masses, not
 representatives" remark, `optimizations.md`, and `gate.py` twice (the
 `under_report_factor` field name and `stage_teeth`'s docstring, which used the
 claim to argue the chi^2 bridge's uselessness was a theorem). All four now say

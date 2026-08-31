@@ -1,0 +1,452 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{graphicx}
+%% Figures live in the repo-wide figures/ directory, same convention as
+%% families/perfect_matching/theory.tex.  The .png is NOT tracked (root
+%% .gitignore, CONVENTIONS.md section 8); the plot script and its data are.
+\graphicspath{{../../../figures/}}
+%% ONE figure per written-out formula, beside that formula, never in the
+%% summary table -- same rule as families/perfect_matching/theory.tex.  THIS
+%% CELL HAS NO WRITTEN-OUT NOTION FORMULA, so its one figure sits beside the
+%% exact data instead, and the summary table says so in the row.
+\providecommand{\fitted}[1]{\textcolor{red}{#1}}
+\providecommand{\ditto}{\ensuremath{''}}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+\newtheorem{claim}[proposition]{Claim}
+
+\title{Brickwork --- periodic boundary: Empirical Formulas and Assumptions}
+\date{}
+
+\begin{document}
+\maketitle
+
+%% Family-specific theory.  SCOPE RULE: only what is true of THIS family.
+%% What is shared with the open-boundary cell is stated once THERE and cited,
+%% never copied.  Notation: theory/convergence_notions.tex Section 1.
+
+%% ===================================================================
+%% THE SUMMARY TABLE.  Leads the document deliberately, same as
+%% families/perfect_matching/theory.tex.
+%%
+%% RED = FITTED.  Nothing here is fitted -- but nothing here is a NOTION
+%% FORMULA either, and that is this cell's headline: one derived row and
+%% six rows that read "no closed form".  The rows are written out rather
+%% than omitted, because an omitted row reads as an oversight and this
+%% one is a statement.
+%% ===================================================================
+
+\section*{Summary: depth to reach $\varepsilon$}
+
+Depths are in \textbf{LAYERS}; multiply by $n/2$ for the circuit-size variable
+$s$ (exactly $n/2$ every layer here, unlike the chain).  $n$ is \textbf{even
+only}.  At $q=2$, large $n$:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\multicolumn{2}{l}{\textbf{notion}} & \textbf{depth to reach $\varepsilon$} \\
+\midrule
+\multicolumn{2}{l}{spectral gap}
+  & $\lambda_1(\text{period}) = 0.4096\cos^4(\pi/n) \to 0.4096$
+    \quad\emph{(not a depth)} \\[2pt]
+\multicolumn{2}{l}{anticoncentration}
+  & \emph{no closed form}; exact data to $n=16$, single label to $n=40$ \\[2pt]
+\midrule
+\multirow{2}{*}{relative}
+  & weak   & \ditto \quad\emph{(equal to anticoncentration EXACTLY, measured)} \\
+  & strong & $T = \Theta(n)$, slope $2.94$ layers/site
+             \quad\emph{(a slope, no amplitude)} \\
+\midrule
+\multirow{2}{*}{measurable and additive}
+  & weak   & \emph{no closed form}; exact data to $n=16$ \\
+  & strong & \emph{no closed form}; \textbf{odd depth only} ($A1$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Six of the seven rows have no closed form, and that is the
+single most important fact about this cell.}  The Belkin manuscript states
+$f(n,q,\varepsilon)$ for the \emph{open} chain only and says the periodic case
+follows ``by a similar strategy'' without carrying it out, so there is nothing
+to import; and this document derives none.  \textbf{What changed on 2026-08-30
+is that it is now an exercise rather than an obstruction} --- see
+Remark~\ref{rem:deneris}, which supplies both the exact gap and the dominant
+eigenvector.  $0.4096 = (2q/(q^2+1))^4$ is derived; $2.94$ is measured and is
+not a form.
+
+\medskip
+\noindent\textbf{Reading the table.}
+\begin{itemize}\itemsep2pt
+\item \emph{Weak} is the same-sign sector; \emph{strong} the max over sectors,
+      and \textbf{a supremum only at odd depth} --- $A1$ is false at even
+      brickwork depth here too.  This cell's shift automorphism means a
+      max-over-labels functional is in fact unaffected even at even depth
+      (\S\ref{sec:sym}); that is recorded beside the withheld value rather than
+      used to relax the licence, because it is a property of the
+      \emph{functional} and the licence is a property of the ensemble.
+\item \textbf{\texttt{anticoncentration} $=$ \texttt{relative\_weak} exactly}
+      (Claim~\ref{cl:anti}), which is the merge the open chain does \emph{not}
+      have --- there the two agree only to $O(1/n^2)$.  The reason is the leader:
+      this cell's is the all-zeros collision label, which is what
+      anticoncentration fixes by definition.  Visible as the ring's ratio
+      sitting on $1$ in Figure~\ref{fig:notions}.
+\item \textbf{The ring needs about half the chain's depth, and the approach to
+      one half is slow and non-monotone.}  Deneris' Corollary~1 gives a factor
+      $2$ asymptotically, from $\lambda_{\rm ring} = \lambda_{\rm chain}^2$.
+      Measured chain/ring at $\varepsilon = 10^{-4}$: $2.32$ at $n=4$, through
+      $2$ near $n \approx 9$, down to $1.74$ at $n=32$.  It \emph{does} tend to
+      $2$, from below, because the two constant terms have opposite signs
+      ($\beta \approx -6.1$ chain, $+0.75$ ring at $q=2$) --- reading the dip as
+      a contradiction of Corollary~1 is the available mistake.
+\item \textbf{\emph{Relative strong} is in a different complexity class}:
+      $T = \Theta(n)$, measured slope $2.94$ layers/site at
+      $\varepsilon = 10^{-2}$ over $n = 6\ldots12$ (linear fit rms $0.06$
+      against $0.61$ logarithmic).  The chain's slope is $6.36$; the ratio
+      $2.16$ is the same halving as the row above, not a separate fact.
+\item \textbf{Trap: LAYERS, not gates, not periods}, and \textbf{even $n$ only}
+      --- a periodic brickwork layer pair is a proper $2$-edge-colouring of
+      $C_n$, which exists iff $n$ is even, and upstream silently returns the
+      OPEN layers at odd $n$.
+\end{itemize}
+
+%% ===================================================================
+%% TIER 2.  Every row of the summary table at general q.  For this cell
+%% that is one derived row and six "no form" rows, each with its reason.
+%% SCOPE: formulas, ranges, status.  Not why, not what it assumes.
+%% ===================================================================
+
+%% NO \label HERE.  This section is starred, so \ref to it renders as a bare
+%% "\S" with no number -- which it did, on page 1, until 2026-08-31.  PM's
+%% document refers to its own starred sections in prose for the same reason.
+\section*{The formulas, at general $q$}
+
+\subsection*{1. The decay rate}
+
+Claim~\ref{cl:gap}: $\lambda_1(\text{period}) = [(p-r)\cos(\pi/n)]^4$ with
+$p - r = 2q/(q^2+1)$, i.e.\ \emph{exactly} the open chain's value squared.
+\textbf{Status \texttt{[D]}} as of Remark~\ref{rem:deneris}; it was \texttt{[V]}
+in this document until the Deneris manuscript arrived, and the exponent $4$ ---
+this document's Open Question~1 --- is answered there rather than here.
+
+\subsection*{2--5. Every notion row --- no closed form}
+
+Stated as a section rather than left out, because an absent section reads as an
+oversight.  \textbf{No closed form exists for any notion on this cell}, from any
+source:
+\begin{itemize}\itemsep2pt
+\item \textbf{anticoncentration and relative weak.}  Equal exactly
+      (Claim~\ref{cl:anti}), so they are one unknown rather than two.  Exact data
+      to $n=16$ (\S\ref{sec:notions}), single-label data to $n=40$.
+\item \textbf{measurable and additive, weak.}  Exact data to $n=16$.  The
+      matrix-product route cannot go further for these: a TVD is a
+      $\sum_a|\cdot|$, the one readout an MPS does not give.
+\item \textbf{measurable and additive, strong.}  As above, and odd depth only.
+\item \textbf{relative strong.}  A slope and no amplitude, exactly as on the
+      chain: $\Theta(n)$ at $2.94$ layers/site, driven by the mixed sector's
+      reference row having dynamic range $(q^2-1)^n$.  The depth-to-reach does
+      not reach $\varepsilon = 10^{-3}$ past $n = 8$ within any sweep run here.
+\end{itemize}
+\noindent\textbf{The ingredient for all of these now exists} and is not ours:
+Remark~\ref{rem:deneris}'s eigenvector.  Deriving $f$ for this cell is the
+single most valuable item in this folder.
+
+
+\section{The ensemble}
+
+Sites $0,\dots,n-1$ on a \emph{ring}, $n$ even.  Layers alternate with period
+two:
+\[
+  E_{\text{even}} = \{(0,1),(2,3),\dots,(n-2,n-1)\},\qquad
+  E_{\text{odd}}  = \{(1,2),(3,4),\dots,(n-3,n-2)\} \cup \{(0,n-1)\}.
+\]
+\textbf{Both layers are perfect matchings}, so every site is busy at every
+depth --- the one structural difference from
+\texttt{brickwork/open\_boundary}, whose odd layer leaves sites $0$ and $n-1$
+idle.  Depth $T$ is the ordered alternating product; the argument that this is
+not a power of anything is given once in the open cell's document and is not
+repeated.
+
+\paragraph{Odd $n$ does not exist for this family.}  A periodic brickwork layer
+pair is a proper $2$-edge-colouring of $C_n$, which exists iff $n$ is even.
+Upstream's generator silently returns the \emph{open}-boundary layers at odd
+$n$, i.e.\ a different cell of the grid under this cell's name; our
+\texttt{layers()} raises instead.  $n=2$ is refused too: the ``wraparound''
+$(0,1)$ is already the even bond.
+
+\paragraph{Gates per layer.}  Exactly $n/2$ in every layer, so $s = (n/2)T$ ---
+against $(n-1)/2$ on the open chain.  \textbf{All depths below are in layers.}
+
+\paragraph{Naming.}  Upstream's unqualified \texttt{brickwork} is \emph{this}
+cell (\texttt{periodic=True} is its default), while the paper's $50$-qubit
+figure is the \emph{open} one.  \texttt{registry.translate('brickwork')} refuses
+the bare name.
+
+\section{Symmetries and structure}\label{sec:sym}
+
+\paragraph{The shift automorphism, and what it rescues.}
+Rotating the ring by one site carries $E_{\text{even}}$ exactly onto
+$E_{\text{odd}}$.  Writing $P$ for the induced label permutation, the two cycle
+phases are related by a \emph{relabelling}:
+\begin{equation}\label{eq:shift}
+  K^{(T)}_{t_0=1} \;=\; P\, K^{(T)}_{t_0=0}\, P^{\mathsf T}.
+\end{equation}
+Measured residual $0.00\times10^{0}$ to $5.6\times10^{-17}$ at $n=4,6,8$,
+$q=2$, $T=1,\dots,4$.  \texttt{[V]}
+
+At \emph{even} depth the reversed layer word $(K_{\text{odd}}K_{\text{even}})^{T/2}$
+\emph{is} the $t_0=1$ word, so~\eqref{eq:shift} says the reversed kernel is a
+relabelling of the forward one.  Consequently \textbf{any functional that is a
+maximum over all labels is unchanged under reversal}, even though individual
+rows move: measured row movement up to $4.0\times10^{-1}$ while every one of the
+nine notions moves by $0$.  \texttt{[V]}, $n=4,6,8$, $q=2$, $T=1..4$.
+
+\begin{remark}[This is a property of the functional, not of the ensemble]
+$A1$ is \emph{false} at even depth here, exactly as on the open chain.  What is
+true is that the particular readouts we use --- maxima over all labels --- do not
+see its failure.  A future readout that is not such a maximum would not inherit
+this.  The two statements are kept as separate predicates
+(\texttt{a1\_holds} and \texttt{strong\_notions\_rescued\_by\_shift}) rather
+than folded together, because folding them is the conflation this cell exists to
+expose.
+\end{remark}
+
+\paragraph{Depth parity.}  $A1$, $A1''$ and $A6$ are depth-dependent here as in
+the open cell and for the same reason; that table is in the open cell's
+document.  Quantitatively, $A6$'s failure is \emph{milder} here: detailed
+balance of $K^{(T)}$ is $\le 1.4\times10^{-17}$ at $T=3$ and
+$1.8\times10^{-3}$ (same-sign) / $4.2\times10^{-4}$ (mixed) at $T=4$ for
+$n=4$, $q=2$ --- an order of magnitude below the open chain's $1.3\times10^{-2}$
+at the same point.  That is~\eqref{eq:shift} showing up quantitatively: the
+forward and reversed words are closer together on a ring, though not equal.
+
+\paragraph{The two parity blocks are \emph{not} isospectral.}  Unlike the open
+cell ($5.7\times10^{-15}$) and unlike \texttt{graphs/path}, the two closed
+classes of the same-sign sector carry different spectra here: the top
+eigenvalues differ by $1.0\times10^{-1}, 1.3\times10^{-1}, 9.4\times10^{-2},
+6.7\times10^{-2}, 4.9\times10^{-2}$ at $n=4,6,8,10,12$.  The maximum over closed
+classes is the \emph{even}-parity block at every $n$.
+
+\begin{remark}[Exact degeneracy in the odd block]
+The odd-parity block's top eigenvalue is exactly two-fold:
+$g_{\mathrm{out}}(1) = 0.00\times10^{0}$ at $n=6,8,10$.  This is the ring's
+translation symmetry pairing momenta $+k$ and $-k$.  Exact degeneracy is the
+\emph{easy} case for truncation and the \emph{impossible} case for reading an
+eigenvector --- individual members of the eigenspace are defined only up to a
+rotation, so only quantities measurable with respect to the spectral projector
+are well posed there.  It does not affect the weak notion, because the even
+block dominates; it will affect anything that reads a mode.
+\end{remark}
+
+\section{Empirical asymptotic formulas}
+
+\begin{claim}[Spectral gap, closed form]\label{cl:gap}
+In the same-sign sector, within the dominant $($even$)$ parity block of $|b|$,
+the subdominant eigenvalue of \emph{one period} $($two layers$)$ is
+\begin{equation}\label{eq:gap}
+  \lambda_1 \;=\; \bigl[(p-r)\cos(\pi/n)\bigr]^{4},
+  \qquad p-r = \frac{2q}{q^2+1},
+\end{equation}
+equivalently $\lambda_1^{\mathrm{periodic}}(n) =
+\bigl[\lambda_1^{\mathrm{open}}(n)\bigr]^2$ exactly, at the same $n$ and $q$.
+\end{claim}
+\noindent\textbf{Status \texttt{[V]}} --- verified numerically, \emph{not}
+derived.  Absolute agreement with the dense in-class eigensolve
+$\le 1.4\times10^{-15}$ at $q=2$, $n=4,6,8,10,12$ and $\le 2.2\times10^{-16}$
+at $q=3$, $n=4,6,8$.  \textbf{Fitted regime: $q\in\{2,3\}$, even
+$4\le n\le 12$, same-sign sector, spectral-gap notion only.}
+
+\begin{remark}[Note the exponent]
+Four here, two on the open chain, at the same $n$ and $q$.  The exponent is the
+single sharpest thing separating the two cells, and it is what makes the ring
+converge roughly twice as fast per layer: depth-to-reach $10^{-3}$ is
+$7.96, 10.52, 13.65, 15.88, 17.52$ layers at $n=4,\dots,12$ against the open
+chain's $14.95,\dots,32.99$.
+\end{remark}
+
+\begin{remark}[Consequence: no legal truncation rank here either]
+$g_{\mathrm{out}}(1)$ in the dominant block: $1.000, 1.000, 0.828, 0.618,
+0.464$ at $n=4,6,8,10,12$; $n^2 g_{\mathrm{out}} = 16, 36, 53, 62, 67$ and
+still climbing.  Decaying like $n^{-2}$ as on the open chain, with roughly twice
+the coefficient --- which is what~\eqref{eq:gap}'s exponent $4$ predicts.  The
+top of the spectrum is a continuum, no rank $r$ is legal, and no
+``amplitude~$\times\ \lambda^T$'' form is fitted here.  Meanwhile $1-\lambda_1
+\to 1-(p-r)^4 = 0.5904$ at $q=2$: the relaxation rate is $O(1)$.
+\end{remark}
+
+\begin{claim}[Dominant label: \emph{not} the paper's]\label{cl:label}
+In the same-sign sector the maximum of $\varepsilon_r$ over all $2^n$ labels is
+attained by an exactly tied set of $2^{n/2}$ labels, which is exactly the
+\emph{all-symmetric} even-bond wall class $(\mathrm{sym},\dots,\mathrm{sym})$.
+The all-zeros collision label is a member.
+\end{claim}
+\noindent\textbf{Kind: a \emph{curve} claim}, measured exhaustively; no
+amplitude claim is recorded.  \textbf{Status \texttt{[V]}.}  \textbf{Verified
+range: even $6\le n\le 12$, $q=2$, $T$ in the window
+$\varepsilon_r\in[10^{-3},10^{-1}]$ plus a spot check at $T=14$.}  Exception:
+at $n=4$ the tie set instead coincides with the open cell's, so the contrast
+begins at $n=6$.  Not checked at $q=3$.
+
+\begin{remark}[Porting the open cell's leader across the boundary condition is
+wrong, by a growing factor]
+Measured $\varepsilon_r([1\,0\cdots0\,1])/\varepsilon_r(\max)$:
+$1.000$ $(n=4)$, $0.926$ $(6)$, $0.260$ $(8)$, $0.064$ $(10)$, $0.254$ $(12)$.
+So the paper's experiment is exact at $n=4$, $8\%$ low at $n=6$ and $94\%$ low
+at $n=10$.  The $n=12$ value is not monotone against $n=10$'s; recorded as
+measured and not explained.
+\end{remark}
+
+\begin{claim}[\texttt{anticoncentration} $=$ \texttt{relative\_weak}, exactly]
+\label{cl:anti}
+Because the all-zeros label attains the maximum and the diagonal collapse is
+exact, the ratio
+$\texttt{anticoncentration}/\texttt{relative\_weak}$ is $1.000000000$ at every
+depth of the window $\varepsilon_r\in[10^{-3},10^{-1}]$, for even
+$6\le n\le 12$, $q=2$.  \texttt{[V]}
+\end{claim}
+\noindent The playbook records that the gap between those two notions
+\emph{is} the dominant-label question.  On this cell there is no gap: the label
+step is trivial and the two notions are one computation.  \textbf{This is a
+per-cell fact, not a brickwork fact} --- on the open chain the same ratio runs
+$0.09$ to $0.65$ and is climbing.  At $n=4$ the ratio is $0.1296$, which is the
+exception attached to Claim~\ref{cl:label}.
+
+\section{The seven label notions, exactly, and what a plot of them shows}
+\label{sec:notions}
+
+\begin{claim}[Seven notions, exact maxima over every label, $n \le 16$]
+\label{cl:notions}
+The row functional of every label-based notion is \textbf{exactly} a function of
+the label class --- the per-bond invariant a covering layer leaves behind, which
+is $b_i \oplus b_j$ in the same-sign sector and $b_i \wedge b_j$ in the mixed
+one.  Measured row spread within a class: $0.0\times10^{0}$, both sectors,
+$n = 6\dots11$, $T = 1\dots12$.  There are therefore $2^{n/2}$ distinct
+experiments on the ring, not $2^n$, and one representative per class gives the
+max over all labels.
+
+Consequently \texttt{anticoncentration}, \texttt{relative\_weak},
+\texttt{additive\_weak} and \texttt{measurable\_weak} are computed exactly for
+$n = 6, 8, \dots, 16$, and the three strong notions exactly \textbf{at odd depth
+only}.  Gated against \texttt{shared.notions.notions\_at\_depth} on dense
+kernels at $n = 6, 8$: worst relative disagreement $1.1\times10^{-13}$ across
+all seven.  \textbf{Status \texttt{[V]}}; route
+\texttt{tn\_all\_classes}, data \texttt{results/tn\_classes.json}.
+\end{claim}
+
+\begin{remark}[Why the strong notions stop at odd depth, and why that is not a
+route limitation]
+$A1$ is measured false at even brickwork depth, and $A1$ is what collapses the
+sixteen orientation words onto two sectors, so a max over the two is not a
+supremum there.  The four strong notions are \textbf{withheld} at even depth
+rather than returned wrong; the error under-reports, i.e.\ it points toward
+certifying a design that has not been certified.  This cell's shift automorphism
+(Claim on \texttt{strong\_notions\_rescued\_by\_shift}) says a max-over-labels
+functional is in fact unaffected here even at even depth --- that is recorded
+beside the withheld value rather than used to relax the licence, because it is a
+property of the \emph{functional} and the licence is a property of the ensemble.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{tn_brickwork_notions.png}
+\caption{Top: depth-to-reach at $\varepsilon = 10^{-4}$ for seven notions, both
+cells, every point an exact maximum over all $2^n$ labels; hollow markers are
+the strong notions, which exist at odd depth only.  Middle: which notions
+\emph{merge} --- ratios to \texttt{relative\_weak}, so a merge is the line at
+$1$.  \textbf{This cell's \texttt{anticoncentration} sits on that line and the
+open chain's does not}, which is Claim~\ref{cl:anti} seen against the chain.
+Bottom: the diagonal collapse checked rather than assumed, sitting at this
+route's truncation floor.  Regenerate with
+\texttt{python figures/tn\_brickwork\_notions.py}.}
+\label{fig:notions}
+\end{figure}
+
+\begin{remark}[The gap is now derived elsewhere, and so is the exponent $4$]
+\label{rem:deneris}
+Eq.~\eqref{eq:gap} is \textbf{Theorem 1 of the Deneris \emph{et al.}\
+manuscript} (\texttt{families/brickwork/deneris\_brickwork\_gaps.tex}) at
+$m = 1$, closed-boundary case: their
+$\lambda^{(n,m)}_{d,\rm closed} = (d^m/(d^{2m}+1))^4(2 + 2\cos(2m\pi/n))^2$
+equals $[(p-r)\cos(\pi/n)]^4$ identically, checked to $2\times10^{-16}$ at
+$q = 2, 3$ and $n = 4\dots256$.  Two things this document lists as open are
+answered by citation rather than by us:
+\begin{itemize}
+\item \textbf{the exponent $4$ against the chain's $2$} is their theorem
+  ``the spectral gap for closed boundary conditions is exactly the square of the
+  gap for open boundaries'', for all $m$ and all $n$ --- so Open Question~1's
+  ``derive the exponent $4$'' is closed, and the two-walls-on-a-ring story that
+  was offered as a conjectured mechanism is no longer load-bearing;
+\item \textbf{the dominant eigenvector is given in closed form}, their
+  Eq.~\texttt{x\_max\_c}, $\sum_k \sin(k\pi/\eta)\,|k\rangle'$ over the
+  two-switch states, with the whole block an analytically diagonalised
+  tridiagonal Toeplitz matrix whose square is the open cell's.
+\end{itemize}
+So this document's \texttt{[V]} for~\eqref{eq:gap} is upgraded to
+\textbf{\texttt{[D]}, by citation}.  \textbf{What is still absent for this cell
+is any closed form for a NOTION}: the Belkin manuscript states $f(n,q,\varepsilon)$
+for the open chain only and says the periodic case follows ``by a similar
+strategy'' without carrying it out.  With the eigenvector now in hand that is an
+exercise rather than an obstruction, and it is the single most valuable thing
+left in this folder.
+\end{remark}
+
+\section{Assumptions used}
+
+Same list as \texttt{brickwork/open\_boundary}, with one difference and one
+addition; the shared entries are stated there and cited here.
+\begin{itemize}
+\item \textbf{$A7$} --- every spectral statement is within one parity block of
+  $|b|$, and here \emph{which} block matters: they are not isospectral, and the
+  even one dominates.
+\item \textbf{$A1$} --- false at even depth, as on the open chain.  Unlike the
+  open chain, the four strong notions are nevertheless correct, by
+  Equation~\eqref{eq:shift}.  The code answers the question the shared API
+  actually asks (``does $A1$ hold?'') with \texttt{False} at even depth and
+  records the rescue as a separate measured field, rather than declaring an
+  assumption it has measured to be false.
+\item \textbf{$A1''$, $A6$} --- not used, for the same reasons as the open cell.
+\end{itemize}
+
+\paragraph{Observed but unlicensed.}  The diagonal collapse is exact at every
+depth of both parities, $n=4,\dots,12$, including where $A1''$ and $A6$ fail.
+Recorded, not used.
+
+\section{Open questions}
+
+\begin{enumerate}
+\item \textbf{Derive~\eqref{eq:gap}, and in particular the exponent $4$.}  The
+  conjecture is in the open cell's document: a ring's minimal domain-wall
+  configuration has two walls because a wall cannot terminate, against one on
+  the chain.  The same sentence predicts Claim~\ref{cl:label}'s all-symmetric
+  leader, so a proof would settle both.
+\item \textbf{There is no published formula for this cell at all.}  The paper
+  writes that the periodic case follows ``by a similar strategy'' and does not
+  carry it out.  Claims~\ref{cl:gap}, \ref{cl:label} and \ref{cl:anti} are, as
+  far as the source survey found, new.
+\item \textbf{The exact $2^{n/2}$ state-space reduction applies after
+  \emph{every} layer here}, because every layer is covering --- unlike the open
+  chain.  It would put $n=48$ at today's $n=24$ cost.  It is not built, and its
+  gate is agreement with the plain route at $n=10,12$ to $10^{-13}$.
+  \emph{Its value changed on 2026-08-30 without being built:} a matrix-product
+  route now reaches $n=40$ (17~s, bond $239$) and $n=48$ (${\approx}40$~s), so
+  the reduction is no longer the only way to those sizes --- but it would be an
+  \textbf{exact} route where that one is truncated.  Note also that this cell is
+  the expensive one for a tensor network, exactly because every layer is
+  covering is \emph{not} the property that helps there: an MPS cut of a ring is
+  two cuts of the physical system, so the ring's bond grows where the chain's
+  saturates ($32$ at $n=16$, $239$ at $n=40$, against a flat $37$ for the chain
+  at every $n\ge32$).  The two reductions are helped by opposite features of the
+  same wrap bond.
+\item \textbf{Why is the $n=12$ entangled-boundaries ratio ($0.254$) above the
+  $n=10$ one ($0.064$)?}  Measured, unexplained.
+\item \textbf{The odd $n$ question is a different ensemble, not a gap.}  A ring
+  of odd length needs three layers.  Nobody has decided whether that is a cell.
+\end{enumerate}
+
+\end{document}

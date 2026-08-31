@@ -2744,3 +2744,74 @@ extremal. `lem:equivariance` reduces that max from `2^n` to `n+1` exactly and
 says nothing about where it lands; the `h=1` claim remains a measurement with a
 range, and the auditor's Rayleigh ceiling for it is loose by a factor of order
 `n` (recorded above, do not re-derive).
+
+### T23b — Adam is right twice, and my "strengthening" was a confounded experiment
+
+**Retracted: the deletion experiment in `rem:witnessreconciled`.** I reported
+that projecting the single NEGATIVE eigenvalue out of the witness's mixed
+`Delta` restores ratio 1.00 at every T=1..6, and offered it as "confirmed by
+deletion, not by inference". Adam (F53): deleting the POSITIVE one does the same.
+Re-run side by side (`scratchpad/rank.py`), and he is right:
+
+    full          : 4.8352 / 1.0000 / 5.1029 / 1.0000 / 4.6275 / 1.0000
+    NEGATIVE gone : 1.0000 / 1.0000 / 1.0000 / 1.0000 / 1.0000 / 1.0000
+    POSITIVE gone : 1.0000 / 1.0000 / 1.0000 / 1.0000 / 1.0000 / 1.0000
+
+Mixed `u` has rank 2; either deletion leaves rank one; rank one collapses
+whatever the sign. **The experiment measured the rank it destroyed, not the sign
+it removed.** The conclusion is unaffected -- the even-T restoration at fixed
+ensemble is the argument, and it holds rank at 2 while varying only the parity
+of T -- but the sentence claiming a stronger kind of evidence was wrong and is
+withdrawn in the document.
+
+*Why I made it.* I designed the experiment to confirm a hypothesis I already
+believed, and never asked what ELSE the manipulation changed. The repo's own
+standing question ("what would have to change for this to fail?") is written for
+checks; it applies to experiments too, in the form **"what else did I vary?"**.
+A one-line control -- do the opposite deletion -- would have caught it, and cost
+nothing.
+
+**Corrected: `rem:witnesssamesign`'s vacuity argument.** I argued the
+equal-weight 2x2 block is vacuous by constant modulus, and inferred that the 9/1
+block (whose `u` is NOT constant modulus) was the non-vacuous one. Wrong in both
+halves. The right reason is rank, and it covers both blocks:
+
+`lem:rankone` + `cor:twostate` (both now in the document): row-stochasticity
+gives `S_{K^T} v = v` for `v = sqrt(t)/sqrt(Z)`, and A7 gives
+`S_Haar = v v^T`, so `S_Delta v = 0` and `rank u <= |C| - 1`. A 2-state class
+therefore has rank-one `u`, and a symmetric rank-one `u = c f f^T` satisfies
+`|u(b,a)| = |c||f_b||f_a| <= max_c |u(c,c)|` **for either sign of c**. A6 is
+free there too (every 2-state chain is reversible). Zero margin, measured:
+`0.086050 = sqrt(0.009561 x 0.774454)` to 2.9e-16.
+
+Consequence I had not drawn: **`rem:collapse_nonnec`'s evidence was the same
+vacuity**, so it was resting on nothing. Replaced (see below).
+
+**Reproduced independently: Adam's n=3 COE control (F54).** I wrote my own
+n-site same-sign label kernel from per-site invariant theory
+(`scratchpad/coe.py`), gated it against `tests/witness.py` at n=2 to 8e-16, then
+ran n=3:
+
+| gate | asym(S) | lam_min | same-sign pair/diag T=1..8 |
+|---|---|---|---|
+| generic (non-symmetric), seed 7 | 1.3e-1 | -0.0729 | 2.6117/1.0000/3.9269/1.0000/2.4172/1.2959/1.5801/1.8288 |
+| COE `G=UU^T`, seed 101 | 1.7e-16 | -0.1382 | 1.0000/1.0000/1.0000/1.0000/**1.1347**/1.0000/**1.0550**/1.0000 |
+
+Both rows match his to every digit he printed. Over 30 COE gates: 8 fail at odd
+T; **even T is 1.000000000000 at every gate and depth**, with blocks 4x4 and
+rank(u)=3, so it could have failed. First non-vacuous confirmation of
+`lem:palindrome`(2) in the repo.
+
+**One number I could not reproduce and did not adopt.** He reports the worst odd
+ratio over 30 COE gates as `5.32x`; I get **`4.3287`** over seeds 0..29 with my
+own gate construction. Almost certainly a different gate sample (his seeds/RNG
+are not mine), not a disagreement about anything structural -- the count, 8 of
+30, matches exactly. The document quotes MY number with MY range. Do not merge
+the two.
+
+**New evidence for `rem:collapse_nonnec`**, replacing the vacuous n=2 line: over
+the same 30 COE gates the one-layer `lam_min` is negative for ALL of them
+(range [-0.1237, -0.0030]), so A1'' fails at every odd T; and the collapse
+**holds for 22 and fails for 8**. Same hypothesis violated, both outcomes
+realised, at a rank where either was possible. That is what
+sufficient-but-not-necessary should look like.

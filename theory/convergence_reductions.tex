@@ -717,6 +717,42 @@ every one of those $(q,n,\text{sector},T)$ points. (T23, re-measured by us; the
 one-layer $\lambda_{\min}$ is read per parity block in the same-sign sector,
 because the sector has two.)
 
+
+\begin{lemma}[a rank-one block collapses \emph{unconditionally}, whatever the
+sign]\label{lem:rankone}
+\textbf{[DERIVED]} Let $u$ be real symmetric of rank $\le1$ on a class $C$, say
+$u=c\,ff^{\mathsf T}$ with $c\in\mathbb R$. Then
+\[
+\max_{\vec b,\vec a\in C}|u(\vec b,\vec a)|
+=\max_{\vec b\in C}|u(\vec b,\vec b)| ,
+\]
+with \textbf{no hypothesis on the sign of $c$} --- in particular without
+A1$''$. \emph{Proof:} $|u(\vec b,\vec a)|=|c|\,|f_{\vec b}||f_{\vec a}|
+\le|c|\max_{\vec c}f_{\vec c}^{\,2}=\max_{\vec c}|u(\vec c,\vec c)|$, attained on
+the diagonal. $\square$
+\end{lemma}
+
+\begin{corollary}[a two-state class cannot falsify the collapse, ever]
+\label{cor:twostate}
+\textbf{[DERIVED]} On any class $C$, with $v=(\sqrt{t_{\vec a}})_{\vec a\in
+C}/\sqrt{Z_C}$: row-stochasticity of $\cK$ gives $S_{\cK^{T}}v=v$, and A7 gives
+$S_{\rm Haar}=vv^{\mathsf T}$, so $S_{\Delta,T}v=0$ and
+\[
+\operatorname{rank}u_T\;\le\;|C|-1 .
+\]
+Hence \textbf{if $|C|=2$ then $u_T$ has rank $\le1$}, and by
+Lemma~\ref{lem:rankone} the pair/diagonal ratio is $1$ \emph{identically} --- for
+every ensemble, every gate, every depth. The lemma's symmetry hypothesis is
+\textbf{also} automatic there: every two-state chain is reversible, so A6 comes
+free.
+
+\textbf{So a two-state class is a \texttt{[GUARD]} on the block shape and can
+never be evidence about the collapse}, and per \texttt{theory/README.md}'s
+standing question the answer to ``what would have to change for this to fail?''
+is \emph{nothing}. Check $|C|$ and the rank of $u$ before quoting any collapse
+observation as a confirmation.
+\end{corollary}
+
 \begin{remark}[the \textbf{per-row} max is a different claim and it is
 \textbf{false}]\label{rem:rowvsglobal}
 \textbf{This is a non-claim, recorded as one.} Lemma~\ref{lem:gramcollapse}(3)
@@ -769,12 +805,30 @@ spectrum $\{-7.856\times10^{-2},\,0,\,+8.605\times10^{-2}\}$ --- \emph{not} PSD
 The excess is odd powers of the negative eigenvalue: $\Delta_T=\Delta^{T}$
 (Prop.~\ref{prop:iidparity}), so at even $T$ every eigenvalue is a square, A1$''$
 holds, and Lemma~\ref{lem:gramcollapse} applies and gives exactly $1.00$.
-\textbf{[VERIFIED]} by deletion rather than by inference: projecting the single
-negative eigenvalue out of $\Delta$ and re-propagating gives
-$1.00/1.00/1.00/1.00/1.00/1.00$ over the same $T=1\dots6$ (T23). \textbf{So the
-$5\times$ that \texttt{shared/notions.py} cites has a mechanism and a
-one-line detector} --- \texttt{eigvalsh} of the $\pi$-symmetrised deviation ---
-rather than being an unexplained observation.
+\textbf{The evidence that identifies the sign as the mechanism is the even-$T$
+restoration \emph{inside one fixed ensemble}}: across the row above, the
+eigenvectors of $\Delta_T=\Delta^{T}$ are the same at every $T$, both nonzero
+eigenvalues stay nonzero so $\operatorname{rank}u_T=2$ throughout, and the
+\emph{only} thing that changes with $T$ is the sign of the negative
+eigenvalue's power. Nothing else is varied, so nothing else can be responsible.
+\textbf{So the $5\times$ that \texttt{shared/notions.py} cites has a mechanism
+and a one-line detector} --- \texttt{eigvalsh} of the $\pi$-symmetrised
+deviation --- rather than being an unexplained observation.
+
+\textbf{A confounded experiment, recorded because it was published here for a
+day.} This remark previously offered a stronger-looking confirmation: project
+the single \emph{negative} eigenvalue out of $\Delta$, re-propagate, get $1.00$
+at every $T=1\dots6$ --- ``by deletion rather than by inference''.
+\textbf{That is withdrawn. It does not discriminate the mechanism}, because
+deleting the \emph{positive} eigenvalue instead \emph{also} gives
+$1.00/1.00/1.00/1.00/1.00/1.00$ (\textbf{[VERIFIED]}, T23, both directions run
+side by side). The mixed $u$ has rank two; \emph{either} deletion leaves rank
+one; and by Lemma~\ref{lem:rankone} rank one collapses whatever the sign. The
+experiment measured the \textbf{rank it destroyed}, not the sign it removed.
+Found by the Auditor (F53); the conclusion is unaffected because the even-$T$
+argument above never used the deletion. \textbf{The general lesson is
+Cor.~\ref{cor:twostate}'s}: before quoting a collapse observation as
+confirmation, check the rank of $u$ on the block it was read from.
 \end{remark}
 
 \begin{remark}[a correction to the auditor's witness table, and a vacuous
@@ -793,18 +847,73 @@ Remark~\ref{rem:collapse_nonnec} (sufficient, not necessary) --- not of a
 detector that works in both directions. The ``both directions'' claim is
 withdrawn; A1$''$ remains sufficient and remains not known to be necessary.
 
-\textbf{And the case that appears to survive is vacuous}, which is why the error
-was invisible. The witness's non-PSD block is $2\times2$ with equal weights
-$t_{01}=t_{10}=3$, so $\pi=(\tfrac12,\tfrac12)$ and the block kernel is
-$\big(\begin{smallmatrix}a&1-a\\1-a&a\end{smallmatrix}\big)$; then
-$u=\big(\begin{smallmatrix}2a-1&1-2a\\1-2a&2a-1\end{smallmatrix}\big)$ has
-\emph{constant modulus}, so pair max $=$ diagonal max identically, for every
-ensemble and every $a$. Per \texttt{theory/README.md}'s standing question --- what
-would have to change for this to fail? --- nothing can: it is a
-\texttt{[GUARD]} on the $2\times2$ shape, never evidence about the collapse.
-\textbf{The witness's only non-vacuous same-sign block is the PSD one}, so the
-witness has never tested the collapse against a negative eigenvalue in the
-same-sign sector at all.
+\textbf{And \emph{both} blocks are vacuous}, which is why the error was
+invisible. Each is $2\times2$, so Cor.~\ref{cor:twostate} applies: $u$ has rank
+one and the pair/diagonal ratio is $1$ identically, for every ensemble and every
+depth. It shows at \emph{zero margin} --- on the $9/1$-weight block,
+$u|_{T=1}=\big(\begin{smallmatrix}+0.009561&-0.086050\\
+-0.086050&+0.774454\end{smallmatrix}\big)$ and
+$0.086050=\sqrt{0.009561\times0.774454}$ to $2.9\times10^{-16}$, i.e.\ the
+Cauchy--Schwarz step of Lemma~\ref{lem:gramcollapse}(2) is an \emph{equality}
+and there is no room for a violation to sit in. Measured over $40$ independent
+gates $\times$ $T=1\dots6$, the worst $n=2$ same-sign ratio is $1.0000000818$.
+
+\textbf{An earlier version of this remark said the vacuity was ``constant
+modulus'' and covered only the equal-weight block, concluding that the other,
+PSD block was the non-vacuous one. Both halves are wrong} (Auditor, F53).
+Constant modulus is a special case of rank one and is not what is doing the
+work; the $9/1$ block is \emph{not} constant-modulus and is vacuous anyway. The
+correct statement is stronger than the one it replaces: \textbf{neither block is
+evidence, and by Cor.~\ref{cor:twostate} \emph{no} $n=2$ same-sign ensemble can
+be} --- the same-sign classes at $n=2$ are two-state whatever the gate. So the
+same-sign collapse had, until now, \textbf{no negative control anywhere in this
+repo}; see Rem.~\ref{rem:coecontrol}, which supplies one.
+\end{remark}
+
+
+\begin{remark}[the same-sign negative control, at $n=3$ --- and the first
+non-vacuous confirmation of Lemma~\ref{lem:palindrome}(2)]\label{rem:coecontrol}
+\textbf{[VERIFIED]} Built by the Auditor (F54) and \textbf{re-derived
+independently here} (T23: a separate $n$-site same-sign label kernel written
+from the per-site invariant theory, gated against \texttt{tests/witness.py} at
+$n=2$ to $8\times10^{-16}$ before being used at $n=3$).
+
+Take the same locally invariant ensemble $\cE_T=V_TGV_{T-1}G\cdots GV_0$ at
+$n=3$ sites, $q=2$, with $G=UU^{\mathsf T}$ a \emph{symmetric} (COE) unitary.
+$G=G^{\mathsf T}$ makes each layer self-adjoint, so Lemma~\ref{lem:palindrome}(1)
+gives \textbf{A6} and (2) gives \textbf{A1$''$ at even $T$ only}; the one-layer
+$\Delta$ is indefinite, so odd $T$ is unprotected. Same-sign pair max over
+diagonal max, seed $101$, $T=1\dots8$:
+\[
+1.0000\;/\;1.0000\;/\;1.0000\;/\;1.0000\;/\;\mathbf{1.1347}\;/\;1.0000\;/\;
+\mathbf{1.0550}\;/\;1.0000 ,
+\]
+with layer asymmetry $1.7\times10^{-16}$ (A6 holds, measured) and
+$\lambda_{\min}=-0.1382$. Over $30$ independent COE gates: \textbf{$8$ fail at
+odd $T$}, worst ratio $4.33$; and \textbf{the ratio is
+$1.000000000000$ at every even $T$ for all $30$}.
+
+\textbf{Why this one is not vacuous, unlike everything at $n=2$.} The
+Haar-supported same-sign classes at $n=3$ are $4\times4$ and $u$ has rank $3$,
+so Cor.~\ref{cor:twostate} does not apply and a violation has somewhere to sit
+--- as $8$ of $30$ gates demonstrate. \textbf{The even-$T$ column is therefore
+the first falsifiable test Lemma~\ref{lem:palindrome}(2) has ever been given in
+this repo, and it passes at every gate and every even depth.}
+
+\textbf{Use the symmetric gate, not a generic one.} A generic (non-symmetric)
+gate at $n=3$ also breaks the collapse --- $2.61/1.00/3.93/1.00/2.42/1.30/
+1.58/1.83$ --- but its layer is \emph{not} self-adjoint (asymmetry
+$1.3\times10^{-1}$ against $1.7\times10^{-16}$), so it violates A6 as well and
+isolates nothing. It is a good control for A6 and must be labelled as that one.
+
+\textbf{And the structural point, which is why $n=2$ hid this twice: $n=2$ is
+degenerate, not merely small.} Its same-sign classes are two-state, so
+\emph{two} of the three hypotheses in play are forced --- rank one by
+Cor.~\ref{cor:twostate}, and A6 because every two-state chain is reversible. A
+control pinned at $n=2$ is testing neither. The COE ensemble is counterexample
+material and is not a cell of \texttt{families/README.md}'s taxonomy; it belongs
+in \texttt{tests/}, for the reason \texttt{tests/witness.py}'s own docstring
+gives.
 \end{remark}
 
 \subsection{A1 at even brickwork depth: settled, and what it costs}
@@ -1432,16 +1541,31 @@ licensed iff $\Delta\succeq0$. This is the same parity as A1$''$ because it
 \begin{remark}[the same-sign collapse where A1$''$ fails --- what may and may
 not be cited]\label{rem:collapse_nonnec}
 \textbf{A1$''$ is sufficient for the diagonal collapse and is not known to be
-necessary.} On the constructed non-PCG witness the same-sign collapse is exact
-at $T=1$ and $T=3$, where $\Delta$ is indefinite and A1$''$ fails outright. The
-collapse is right there; the \emph{reason} is not available.
+necessary.} \textbf{The evidence for this changed on T23 and the old evidence
+was worthless}, so it is restated here rather than left standing. It \emph{was}:
+``on the constructed non-PCG witness the same-sign collapse is exact at $T=1$ and
+$T=3$, where $\Delta$ is indefinite and A1$''$ fails outright''. That witness is
+at $n=2$, where the same-sign classes are two-state and the collapse holds
+\emph{identically for every ensemble} by Cor.~\ref{cor:twostate} --- so it
+supported nothing. It is now: at $n=3$ with symmetric (COE) gates
+(Rem.~\ref{rem:coecontrol}), where the classes are $4\times4$ and $u$ has rank
+$3$, the one-layer $\Delta$ is indefinite for all $30$ gates tested --- so
+A1$''$ fails at every odd $T$ --- and the collapse nevertheless \textbf{holds
+for $22$ of the $30$} and fails for $8$. \textbf{That is a real
+sufficient-but-not-necessary observation}: same hypothesis violated, both
+outcomes realised, at a rank where either was possible. The collapse is right in
+those $22$; the \emph{reason} is not available.
 
 \textbf{So a test that exercises the collapse at those depths must not cite
 Theorem~1 of \texttt{belkin\_2designs.tex}}, whose hypothesis~(ii) is exactly
 the A1$''$ that fails. (\texttt{test\_same\_sign\_collapse\_holds} did; found by
-the Auditor, T14.) What such a test evidences is this remark: the
-\emph{sufficient-but-not-necessary} statement, on one ensemble, at a handful of
-depths. Cite this remark, and say ``observed'', because \textbf{we have no proof
+the Auditor, T14.) \textbf{And at $n=2$ it evidences nothing at all}: by
+Cor.~\ref{cor:twostate} that test passes for every gate and every depth, so it
+is a \texttt{[GUARD]} on the block shape and not a control (Auditor, F53). A
+test that evidences \emph{this} remark has to run where $u$ has rank $\ge2$;
+Rem.~\ref{rem:coecontrol} is the construction, at $n=3$. What such a test
+evidences is the \emph{sufficient-but-not-necessary} statement, on one
+ensemble family, at a handful of depths. Cite this remark, and say ``observed'', because \textbf{we have no proof
 of the same-sign collapse without A1$''$ and do not treat one as available.}
 A citation that names a theorem whose hypothesis is violated is the failure this
 document's citation rule exists to prevent, and it is worse than no citation:

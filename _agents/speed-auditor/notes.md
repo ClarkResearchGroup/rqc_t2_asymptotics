@@ -453,3 +453,207 @@ random weights, plus both brickworks and an `out=`-reuse depth-2 case): worst
 relative disagreement is **<= 6.8e-15** and the row-sum conditioning is
 unchanged (`3.4e-15` against `3.2e-15` at n=10). Suite green before and after:
 **201 passed, 4 skipped**.
+
+---
+
+# SP3, 2026-08-30 — THE ROUTE TABLE TRANSLATED TO THE NOTION BOARD (perfect_matching)
+
+**Conditions.** `/opt/miniconda3/envs/rqc-t2/bin/python` 3.14.7, numpy 2.5.2,
+Apple M2, 8 cores, 24 GiB. Load average **4.0 at the start, 6.7–13.9 across the
+pass**, one other agent live in `families/perfect_matching`. **Nothing here was
+taken at load 200.** Longest single run 11.6 s (n=4096 TVD); the n=12 dense
+gate is 14.5 s per sector. No profiler, no `tracemalloc`, ever, on a timing.
+
+## The one-line finding
+
+**Four of PM's eight notions are recorded at n=14 and NONE of them needs the
+dense route.** Two need *no computation at all*, one needs a transcription, and
+one needs ~40 lines whose gate I have already run. `n=14` is `dense_2n_recursive`'s
+memory wall (real, SP2) attached to notions that left that route this afternoon.
+
+## 1. Per notion: route, reach, binding resource, measurement
+
+| notion | best route | reach | binds on | the measurement |
+|---|---|---|---|---|
+| `spectral_gap_weak`/`strong` | `shell_chain` | **1024** | representation (loud) | as SP2; `lamstar.json` at 1024. strong = weak by G2 sector similarity. |
+| `anticoncentration` | `shell_chain` | **1024** | representation (loud) | `anticoncentration.json` at 1024. |
+| `additive_weak` | `shell_chain` | **1024** | representation (loud) | `ladder.json`, `residuals.json` at 1024. |
+| `measurable_weak` | **= `additive_weak`, identically** | **1024 TODAY** | **nothing** | `shared/notions.py::_measurable_from_additive` is `return value`. The 14 comes from `all_notions.py::stage_sweep_fast` being the only stage that emits a row *named* `measurable_weak`. **Zero compute.** |
+| `relative_weak` | `pair_chain` | **80 recorded, ~110 reachable** | **MEMORY** on `matching_dp` | `phase13.json` has 1560 `relative_weak` rows to n=80 on this route. `matching_dp(80,2)` = 15.2 s / 1.78 GiB (SP2). Cost is `O(n^5)` floats -> n=96 ~2.7 GiB / ~38 s, n=110 ~5.4 GiB / ~73 s against ~6 GiB available. **n=96 and n=110 are EXTRAPOLATED from the measured n=80, not measured.** |
+| `relative_strong` | **`mixed_chain` marked/weight chain** | **1024 TODAY**, ~4096 in <120 s | time, then a loud int-digit limit at n≈7143 | see §2 and §3. Build + 2.2n depths at n=1024 = **3.02 s / 0.067 GiB**; n=2048 = 19.4 s / 0.198 GiB. |
+| `additive_strong` | **`mixed_chain` marked chain, direct mass propagation** | **≥4096**, bracketed | loud int-digit limit at n≈7143 | see §4. n=1024, 60 depths = **0.63 s / 0.155 GiB**; n=4096 = **11.6 s / 0.70 GiB**; n=8192 **raises**. |
+| `measurable_strong` | **= `additive_strong`, identically** | rides on it | nothing | same one-line identity. |
+
+**Nothing in this family genuinely needs all `4^n` pairs.** `dense_2n_recursive`
+is a *gate* for the strong notions, not their route: it is what establishes
+*which row* the max sits on, at n<=12, and the lumped chain then carries the
+value. `theory.tex` already says this in prose ("the chain cannot see the argmax
+and the dense route cannot see the depth"); the board does not.
+
+## 2. The licence that moves the two strong notions: THE MIXED ARGMAX ROW IS ALWAYS SUPPORT-SIZE 1
+
+Measured on the full `2^n` mixed kernel at **n=6,8,10,12**, q=2, T=1,4,8,12,24
+(`recursion.layer_matrix_recursive`, 14.5 s at n=12):
+
+- the argmax query row for **both** TVD and the pair ratio is a **support-size
+  `k=1`** label at **every one of those 40 (n,T,functional) points**;
+- the TVD-by-support-size profile is strictly maximised at `k=1` with a clear
+  margin (n=10, T=12: `1.246e-2` at k=1 against `3.45e-3` at k=2);
+- the spread **within** the k=1 class is `<= 6.2e-16` — an exact `S_n` tie, so
+  the argmax *label* is roundoff-chosen and the argmax *class* is not;
+- the mixed value dominates same-sign at every point (n=12, T=12: `1.69e-2`
+  against `4.10e-4`), so **the strong notions ARE the mixed numbers.**
+
+A `k=1` row's stabiliser is `S_{n-1}`, whose orbits are **exactly**
+`mixed_chain.marked_states` — so the 2n-state marked chain is not a bound for
+that row, it is **exact**. I gated it: marked chain vs full `2^n`, n=6,8,10,
+T=1..24, **worst relative disagreement `3.3e-10` on TVD and `6.3e-12` on the
+pair ratio at T=24, `<= 1.8e-13` at T<=12** — and the T=24 residual is the
+*dense* route's own cancellation floor (it propagates rows directly), not the
+chain's.
+
+> **The generalisation.** A lumped chain is exact for a query row whose
+> stabiliser generates the lumping — and *which* row that is, is a
+> **measurement**. PM's same-sign side already knew this (`shell_chain` is
+> exact for b=0 and the extremal row is measured to be the argmax); nobody ran
+> the same measurement on the mixed side, so four notions stayed on the dense
+> route. **Ask, per sector, which row wins, before deciding a notion needs the
+> full space.**
+
+## 3. `relative_strong`'s n=1024 DATA ALREADY EXISTS — as prose
+
+`theory.tex` §5 records the depth-to-reach at `eps=1` as
+`191.212/191.290`, `384.143/384.190`, `770.719/770.747`, `1544.601/1544.616`
+(form/measured) for **n=128,256,512,1024, q=2 and q=3**, tagged
+`[VERIFIED, 128<=n<=1024]`. **It is in no JSON**: the only `relative_strong`
+rows in `reference/` are `extremal_row.json` and `support_audit.json`, both at
+n=12.
+
+**Independently reproduced, cheaply.** My own crossing depths on the marked
+chain: `T(eps_r<1)` = **96 / 192 / 385 / 771 / 1545** at n=64/128/256/512/1024,
+against theory.tex's 191.29 / 384.19 / 770.75 / 1544.62. Agreement to the layer.
+So the prose numbers are real and the transcription is safe.
+
+**And the value itself overflows float64.** `log10 eps_r(T=1)` = 37.4 / 75.9 /
+153.0 / 307.1 / **615.3** at n=64/128/256/512/1024 — i.e. `~10^{0.6n}`. Above
+n≈512 `relative_strong` **cannot be recorded as a float**; it must be recorded
+as `log10`, or as the depth-to-reach. That is a property of the notion, not of
+the route.
+
+## 4. `additive_strong`: the direct mass route, gated, and it is trivially cheap
+
+Do **not** reuse `diagonal_curve`'s gauge for it (§5). Propagate the row
+distribution directly on the marked chain, `P <- P M`, and read
+`TVD = (1/2) sum_C |P[C] - Pi[C]|` in **mass** coordinates. `P` is a probability
+vector so nothing underflows; `Pi[(1,1)] = 10^-616` at n=1024 underflows to
+`0.0` and contributes `10^-616` of **absolute** error to an absolute quantity.
+
+Gated by me against the full `2^n` route at n=6,8,10, T=1..16: **worst relative
+disagreement `3.0e-12`.**
+
+| n | 60 depths | peak RSS | T(TVD<1e-3) | T(TVD<1e-6) |
+|---|---|---|---|---|
+| 64 | 0.004 s | — | 21 | 29 |
+| 256 | 0.04 s | — | 24 | 33 |
+| 1024 | **0.63 s** | 0.155 GiB | 28 | 36 |
+| 4096 | **11.6 s** | 0.70 GiB | 32 | 40 |
+| 8192 | **raises** | — | — | — |
+
+**The depth of interest grows logarithmically** (21 -> 32 across a 64x in n), so
+60 depths is enough at every size — unlike `relative_strong`, whose depth grows
+like `1.5n`. That asymmetry is why `additive_strong` is the cheaper of the two.
+
+## 5. THE NUMERICAL DEFECT, AND IT IS THE "ARGMAX ON WHICH SIDE" RULE AGAIN
+
+`mixed_chain.diagonal_curve` builds `u = delta_{i0} - Pi[i0]*one` from the
+**float** reference. `Pi[i0] ~ 10^{-0.6n}` underflows to exactly `0.0` from
+**n≈538** (measured: `8.5e-306` at n=512, `0.0` at n=768). The subtraction
+silently vanishes and the routine propagates `P/Pi` where it means `P/Pi - 1`.
+The docstring fixes the *sibling* issue in the same function — "`lgPi[i0]` is an
+EXACT `log10`, not `log10(Pi[i0])`" — and misses this one.
+
+**Measured consequence for the diagonal readout: NONE, and that is the finding.**
+Against a scaled-init route that does subtract, at n=768 and n=1024:
+`T(eps<1)` = 1158 / 1545 and `T(eps<1e-3)` = 1166 / 1553, **identical on both
+routes**. They differ only below `1e-12`, past the scaled route's own floor.
+**So the recorded n=1024 `relative_strong` numbers stand.** The omitted term is
+`10^-613` and is unrepresentable, so it never contaminates the vector.
+
+**Measured consequence for a max-over-classes or TVD readout on the same
+propagation: FATAL.** My prototype log-domain TVD on that gauge returned a
+**constant `0.5`** at n=1024 and n=2048 — and reported `T(TVD<1e-3) = 19` at
+n=1024 against `26` at n=512, i.e. *more converged at larger n*, a curve that
+looks better than the correct one. It did not raise.
+
+> Same resource, same function, two readouts, opposite outcomes — exactly
+> SP2's `shell_chain`-vs-`weight_chain` pair, now **inside one routine**. The
+> rule sharpens: *a dynamic-range wall is a property of the (route, READOUT)
+> pair, not of the route.* Do not inherit a route's clean bill of health when
+> you change what you read off it.
+
+Two more, both loud and both unrecorded anywhere:
+
+- `mixed_chain._big_log10` uses `len(str(x))`, so it hits Python's 4300-digit
+  integer-to-string limit at **n≈7143** (q=2) with
+  `ValueError: Exceeds the limit (4300 digits)`. Measured: n=4096 fine, n=8192
+  raises. **This is the true ceiling of every mixed-chain readout**, and it is a
+  one-line `sys.set_int_max_str_digits` away from not being one.
+- `lumped.py`'s module docstring still asserts *"Dropping `m` always UNDER-reports
+  a TVD, so no upper-bound assertion can catch it"*. **That direction is my own
+  withdrawn claim** (measured on the star: over-reports same-sign, under-reports
+  mixed). This is the **second** copy of my error in family code, after
+  `graphs/complete/chains.py`. The second clause is the load-bearing one and is
+  correct; the direction word must go.
+
+## 6. Cells per hour, ranked
+
+| rank | move | cells | work | why it is where it is |
+|---|---|---|---|---|
+| **1** | `measurable_weak` 14 -> 1024 | 1 | **minutes** | one recorded row citing `_measurable_from_additive`. No computation exists to do. |
+| **2** | `relative_strong` 14 -> 1024 | 1 | **~30 min** | transcribe theory.tex §5 to JSON, or re-run: 3.0 s at n=1024. Record `log10`, not the value. |
+| **3** | `additive_strong` 14 -> 4096 **+ `measurable_strong`** | **2** | ~1-2 h | ~40 lines; my gate at n=6,8,10 (3.0e-12) is the one to reproduce in the commit. Carries `measurable_strong` free. |
+| 4 | `relative_weak` 80 -> 110 | **0** | half a day, memory-bound | it is already recorded at 80 and the cell does not change colour. **Do this last or not at all.** |
+
+**Ranks 1-3 are four cells and none of them runs a job longer than 12 s.** Rank
+4 is the only PM item that genuinely fights a resource and it buys nothing.
+
+## 7. Stale `routes()` in `families/perfect_matching/ensemble.py`
+
+Two, and both are the shapes SP2 named:
+
+1. **`pair_chain: valid_n (2, 40)`** with the note *"n=48 exceeds the 120 s
+   cap"* — **contradicted by this family's own recorded data**:
+   `reference/phase13.json` carries 1560 `relative_weak` rows at
+   `route='pair_chain'` up to **n=80**, and `matching_dp(80,2)` is 15.2 s. The
+   declared reach is half the reach the folder has already published on.
+   *A `valid_n` that a sibling JSON in the same directory refutes is the worst
+   case, because `CONVENTIONS.md` makes every recorded number cite the field.*
+2. **`mixed_chain`'s two chains are absent from `routes()` entirely.** Same
+   shape as `graphs/star`, where `routes()` said 20 and the route that reached
+   448 was not listed. Measured reach **4096** (11.6 s), loud failure at
+   n≈7143. This is now the route behind two — soon four — notions.
+
+`dense_2n_recursive: (2,14)` and `shell_chain: (2,1024)` are **correct** and I
+re-affirm them. But `dense_2n_recursive`'s note is why four notions are recorded
+at 14; it should say what does **not** need it.
+
+## 8. What I did NOT get to — do not redo my reading
+
+- **Everything mixed-sector here is q=2 only.** The k=1-argmax measurement, the
+  marked-chain gate, and all timings. `theory.tex` claims q=3 at n<=1024 for
+  `relative_strong`; I did not check it.
+- **The k=1 argmax is measured only to n=12** (the dense route's own reach) and
+  only for T in {1,4,8,12,24}. It is a measurement, not a theorem, and the
+  strong-sector dominance over same-sign is measured on the same 40 points.
+- **`relative_weak` at n=96 and n=110 are `O(n^5)` extrapolations** from the
+  measured n=80, *not* measurements. I deliberately did not run them: ~5.4 GiB
+  against ~6 GiB available with another agent live on the box.
+- **The other six families' notion-by-notion translation is untouched.** This
+  pass is PM only. `graphs/star` is the likely twin (SP2: `routes()` 20 vs a
+  demonstrated 448) and nobody has asked which of ITS notions sit on the dense
+  route for no reason.
+- I did not check whether `sn_rows` could serve the strong notions past 14; it
+  sits on `dense_2n_recursive` and inherits its memory wall, so I believe not,
+  but I did not measure it.
+- I did not read `all_notions.py`'s `stage_reach`/`reach_fast` blocks, which are
+  the cost model the family uses to decide what to run.

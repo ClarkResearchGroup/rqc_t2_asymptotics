@@ -70,7 +70,7 @@ dependents: re-grounded
 allow: PATTERN.md 3 retraction
 allow: _agents/TASKS.md 9 history
 allow: _agents/correctness-auditor/notes.md 4 retraction
-allow: _agents/speed-auditor/notes.md 1 history
+allow: _agents/speed-auditor/notes.md 2 history
 allow: _agents/theorist/log.md 1 live WC1-a
 allow: families/graphs/complete/auditor_suggestions.md 1 retraction
 allow: families/graphs/complete/chains.py 1 retraction

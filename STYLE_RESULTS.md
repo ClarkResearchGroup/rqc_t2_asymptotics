@@ -24,10 +24,14 @@ it does not belong.
 6. **Collapse additive terms into a single log where the identity is exact.** Five
    terms over a shared denominator is one logarithm. Check it numerically before
    claiming it.
-7. **Absorb constants into the remainder rather than discussing them.** A
-   multiplicative prefactor inside a log is an additive `O(1)` in the depth. If it
-   is only known as a fitted number, absorbing it removes the fitted number from
-   the statement entirely — which is the goal.
+7. **Absorb constants into the remainder rather than discussing them — BUT ONLY
+   WHERE THE GAP IS `Theta(1)`.** A multiplicative prefactor inside a log is an
+   additive `O(1)` in the depth *when the depth coefficient is `O(1)`*, which is
+   true on perfect matching and **false on all six other families**, whose depth
+   coefficient is `Theta(n)`. There an unknown prefactor inside the log costs
+   `Theta(n)` layers and **cannot be absorbed** — leave the row blank instead.
+   *(I wrote this rule from perfect matching alone and it does not generalise;
+   caught by the first agent to apply it elsewhere.)*
 8. **Carry the remainder inside the box**, matching the summary table's claim for
    that row, in §2.1's placement (correction inside, remainder outside).
    `o(1)` and `O(1)` are **not rigorous bounds** — they characterise how the thing

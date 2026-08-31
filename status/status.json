@@ -178,9 +178,9 @@
    "anticoncentration": "done",
    "relative_weak": "done",
    "relative_strong": "done",
-   "additive_weak": "no",
+   "additive_weak": "done",
    "additive_strong": "partial",
-   "measurable_weak": "no",
+   "measurable_weak": "done",
    "measurable_strong": "no"
   },
   "writeup": {
@@ -188,9 +188,9 @@
    "anticoncentration": "done",
    "relative_weak": "done",
    "relative_strong": "done",
-   "additive_weak": "no",
+   "additive_weak": "done",
    "additive_strong": "no",
-   "measurable_weak": "no",
+   "measurable_weak": "done",
    "measurable_strong": "no"
   },
   "plots": "done",

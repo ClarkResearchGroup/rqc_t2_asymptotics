@@ -2582,7 +2582,8 @@ same-sign, closed-form reference; readout gated bitwise (`0.000e+00`) against
 `shared.notions`.*
 
 **Context.** This cell's `anticoncentration == relative_weak` record
-(`formulas.md:940-990`, `theory.tex:111-113`) is the best-documented of the
+(`formulas.md:940-990`, and `theory.tex`'s "Coincidences between notions, with
+their ranges") is the best-documented of the
 seven — a `T*(n)` table over `n=4..64` with the `n=4` case written as `—`
 meaning *never*, an explicit verified range (`q=2`, `T<=16`), and the
 lower-side-only reading spelled out. Independently reproduced here at

@@ -1,0 +1,20 @@
+{
+  "_schema": "per family: data{notion:max_n or null}, form{notion:done|partial|stuck|no}, writeup{notion:...}, plots, theory. null = NOT YET INVENTORIED.",
+  "_colours": {"done":"green","partial/incomplete":"red","stuck":"purple","uninventoried":"grey"},
+  "notions": ["spectral_gap","anticoncentration","relative_weak","relative_strong",
+              "additive_weak","additive_strong","measurable_weak","measurable_strong"],
+  "families": ["perfect_matching","complete","star","cycle","path","brick/open","brick/peri"],
+  "star": {
+    "data":   {"spectral_gap":448,"anticoncentration":40,"relative_weak":40,"relative_strong":40,
+               "additive_weak":40,"additive_strong":40,"measurable_weak":40,"measurable_strong":40},
+    "data_q": {"spectral_gap":"2,3,4,5","_default":"2"},
+    "form":   {"spectral_gap":"done","anticoncentration":"done","relative_weak":"done",
+               "relative_strong":"no","additive_weak":"no","additive_strong":"no",
+               "measurable_weak":"no","measurable_strong":"no"},
+    "writeup":{"spectral_gap":"done","anticoncentration":"partial","relative_weak":"partial",
+               "relative_strong":"no","additive_weak":"no","additive_strong":"no",
+               "measurable_weak":"no","measurable_strong":"no"},
+    "plots":  "partial",
+    "theory": "done"
+  }
+}

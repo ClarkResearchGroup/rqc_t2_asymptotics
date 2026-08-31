@@ -13,9 +13,12 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics')
 from families.graphs.star import eigenvector as EV
 
-fig, ax = plt.subplots(1, 2, figsize=(11.0, 4.4))
+# Stacked, not side-by-side: theory.tex sets this at page width, and two
+# panels across 11in shrink the axis text below legibility there.
+fig, ax = plt.subplots(2, 1, figsize=(7.4, 8.2), sharex=True)
 cols = {64: '#9dc3e6', 448: '#1f4e79'}
 
+worst = {}
 for k, q in enumerate((2, 4)):
     C = EV.constants(q)
     yb = C['ybar']
@@ -25,6 +28,13 @@ for k, q in enumerate((2, 4)):
         hub = np.array([c for c, w in st])
         lin = np.sqrt(n)*EV.G(y, q, tilt=False)
         m = np.abs(y - yb) > 0.06                 # the node, where it is 0/0
+        # How good, stated rather than implied.  Read at hub bit 0, where the
+        # form IS sqrt(n) G(y) and the ratio is Psi with no other term: the
+        # hub-bit-1 markers sit off Psi by the back-reaction H/(n-1), which is
+        # the visible split between the two marker types and is not an error.
+        psi = (1 + C['tilt_slope']*(y - yb))**(-C['tilt_exp'])
+        m0 = m & (hub == 0)
+        worst[(q, n)] = float(np.max(np.abs((u/lin)[m0]/psi[m0] - 1.0)))
         for h, mk, lb in ((0, 'o', 'hub bit 0'), (1, 'x', 'hub bit 1')):
             sel = m & (hub == h)
             ax[k].plot(y[sel], (u/lin)[sel], mk, ms=3.6, color=cols[n],
@@ -43,14 +53,21 @@ for k, q in enumerate((2, 4)):
                        textcoords='offset points', xytext=(dx, 8), fontsize=8.5)
     ax[k].set_ylim(0.78, 1.19)     # COMMON scale: the tilt shrinks with q,
     #                                  and that is the point, not an artefact
-    ax[k].set_xlabel(r'$y=|a|/n$')
-    ax[k].set_title(f'$q={q}$', fontsize=11)
-ax[0].set_ylabel(r'$u_1^{\rm exact}(a)\ /\ $ degree-1 Krawtchouk mode')
-ax[0].legend(fontsize=8, loc='lower left', framealpha=.95)
-fig.suptitle(r'The star eigenvector is the degree-1 Krawtchouk mode times a '
-             r'tilt $\Psi$. $\Psi(\bar y)=1$, so an $L^2$ test is blind to it; '
-             r'the amplitudes read $\Psi$ at $y=0$ and $y=1$.', fontsize=10.5)
-fig.tight_layout(rect=[0, 0, 1, 0.93])
+    ax[k].set_title(f'$q={q}$:  hub bit 0 within {worst[(q, 448)]*100:.2f}% of '
+                    f'$\\Psi$ at $n=448$ ({worst[(q, 64)]*100:.2f}% at $n=64$),\n'
+                    'worst over every component away from the node',
+                    fontsize=9.5)
+for a in ax:
+    a.set_ylabel(r'$u_1^{\rm exact}(a)\ /\ $ Krawtchouk mode')
+ax[1].set_xlabel(r'$y=|a|/n$')
+# the legend goes in the q=4 panel: its lower-left is empty, and the two
+# panels draw the same series in the same styles
+ax[1].legend(fontsize=8.5, loc='lower right', framealpha=.95, ncol=2)
+fig.suptitle('The star eigenvector is the degree-1 Krawtchouk mode times a '
+             r'tilt $\Psi$.'+'\n'+r'$\Psi(\bar y)=1$, so an $L^2$ test is '
+             r'blind to it; the amplitudes read $\Psi$ at $y=0$ and $y=1$.',
+             fontsize=10.5)
+fig.tight_layout(rect=[0, 0, 1, 0.945])
 fig.savefig('/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/figures/'
             'star_tilt.png', dpi=155)
-print('written')
+print('written', worst)

@@ -38,8 +38,9 @@ zero amplitude. `PATTERN.md` §2.4 has no slot for that; see `theory.tex` §2.3.
 | **amplitude** | `A(a)/n -> G(\|a\|/n)^2`; `A_anti/n -> s((q+1)/q)^{2/q^2} = 1/sqrt6` and `A_lead/n -> (1/s)((q-1)/q)^{2/q^2} = 3/sqrt2` at `q=2` | `q = 2,3,4`, `n = 16..448` |
 | gap | `1 - lambda_1 = (1 - q^-2)/n + O(n^-2)`, and the whole ladder `n(1-lambda_j) -> j(1-q^-2)` — **derived from the eigenvector** | `q = 2,3,4,5`, `n = 16..1024` |
 | top of spectrum | equally spaced ladder; `u_j -> He_j(sqrt(n) G)/sqrt(j!)`, so `G` is the Koenigs linearizer; **rank 1 is legal** | `q = 2,3,4,5`, `n = 32..1024` |
-| leader label | `(hub bit, leaf weight) = (0, n-1)`, tie count 1 — and **derived**: `A(0,n-1) - A(1,n-1) -> (4/q)((q-1)/q)^{2/q^2} > 0` | `q = 2`, `n = 12..60` full max; margin at `q = 2,3,4`, `n = 32..448` |
-| anticoncentration/2-design gap | `-> 2 n ln((q+1)/(q-1))` | `q = 2,3,4`, `n = 64..448` |
+| leader label | `(hub bit, leaf weight) = (0, n-1)`, tie count 1 — and **derived**: `A(0,n-1) - A(1,n-1) -> (4/q)((q-1)/q)^{2/q^2} > 0` | curve claim **at `eps = 1e-2`**, `q = 2`, `n = 12..60` full max; margin at `q = 2,3,4`, `n = 32..448` |
+| anticoncentration/2-design gap | `-> 2 n ln((q+1)/(q-1))` | `q = 2`, `n = 68..448`; `q = 3,4`, `n = 64..256` |
+| parity-block splitting | `lambda_1^even - lambda_1^odd` decays like `q^-n` — **derived** (conditioning a product measure on a parity costs `(1-2 ybar)^n = q^-n`) | `q = 2,3,4`, `n = 8..24`; `q = 2` to `n = 48` |
 | binding resource | **float64 dynamic range at `n ~ 512`** — not time (`24 s` at `n = 448`), not memory | `q = 2` |
 | `relative_strong` | `Theta(n^2)` layers, against `Theta(n)` for every other notion — **and no `PATTERN.md` §D memory wall here** | `q = 2`, `n = 6..40` |
 | strong-notion sector | **mixed** attains both strong notions at every size | `q = 2`, `n = 6..40` |
@@ -77,6 +78,25 @@ Leading-order form, **derived, nothing fitted**, for the `n^2`:
 `n = 6..40` — converging from below. Separating the finite-`n` gap correction
 from the amplitude is Phase 2 and is **open**.
 
+## Figures
+
+**One plot per written-out formula, sitting beside that formula in
+`theory.tex`.** Each plots the exact data against the asymptotic form, scaled so
+the form is a *horizontal line* and the correction shows as the approach, with
+the form's value and the final relative error in the legend. A figure that
+restates a number without testing it is not added.
+
+| figure | script | the formula it tests | final relative error |
+|---|---|---|---|
+| `figures/form_star_gap.png` | `figures/formfig.py` | `1 - lambda_1 = (1-q^-2)/n + O(n^-2)` (§3.1) | `0.21%` (`q=2`), `0.51%` (`q=3`) at `n = 448` |
+| `figures/form_star_depthgap.png` | `figures/form_star_depthgap.py` | `T_2design - T_anticonc -> 2n ln((q+1)/(q-1))` (§3.4) | `0.67%` at `n = 448`, `q = 2`, all three `eps` |
+| `figures/star_tilt.png` | `figures/star_tilt.py` | the dominant eigenvector `u_1`, i.e. the tilt `Psi` (§4.2) | `1.03%` (`q=2`), `1.44%` (`q=4`) at `n = 448` |
+| `figures/form_star_amplitude.png` | `figures/form_star_amplitude.py` | the two amplitude constants `A/n -> ...` (§4.3) | `0.30%`/`0.46%` (`q=2`), `0.03%`/`0.24%` (`q=3`) at `n = 448` |
+
+`star_tilt.png` is the one whose horizontal axis is not `n`, and it cannot be:
+the eigenvector form is a function of `y = |a|/n`. All four use recorded JSON;
+none required a re-run.
+
 ## Files
 
 - `theory.tex` — the formulas, their status tags and verified ranges, the
@@ -108,7 +128,7 @@ from the amplitude is Phase 2 and is **open**.
 | `spectrum.py` | matrix-free `2^n` spectrum per closed class, both sectors |
 | `reduced.py` | the `S_{n-1}` lumping and the general `Stab(b)` orbit chain |
 | `gate_reduced.py` | the reduced route vs the dense `2^n` route, and three teeth |
-| `phase1.py` | exact depth curves in the ratio deviation gauge |
+| `phase1.py` | exact depth curves in the ratio deviation gauge — **see the F40 warning below before re-running** |
 | `qdep.py` | the `q` dependence of both closed forms |
 | `notions_all.py` | **all nine notions, both sectors**, gated against dense `2^n` at `n = 6, 8, 10` |
 | `amplitude.py` | the amplitude `A = u_1(b)^2`, measured, two independent routes |
@@ -121,6 +141,19 @@ this family produced a plausible wrong answer once already (`working_notes.md`,
 "a bug I nearly reported as a result").
 
 ## Notes
+
+**F40 is applied in `theory.tex` and STILL OPEN in the instrument — do not lose
+this.** `phase1.py:244-251` records `argmax_pair`, `tie_count_pair`,
+`argmax_diagonal` and `collapse_ratio` at exactly one depth,
+`T = round(relative_weak@0.01)`, while `theory.tex` §3.3 now states the leader
+claim *at `eps = 1e-2`* and states where it is false across the rest of the
+band. **A routine re-run therefore regenerates a `results/phase1.json` that
+cannot see what the document says, and would silently undo the correction.** The
+fix is F40's own suggestion (1): emit the argmax at each of the three `eps`
+targets, with the depth it was taken at and *the runner-up's ratio to the
+leader*. The tie count cannot substitute — at `n = 12, T = 137` the runner-up is
+`0.99937` of the leader and `tie_count_pair` reads `1`, because `TIE_TOL` is
+`1e-12`. Recorded in `theory.tex` Remark 1 and in `_agents/TASKS.md`.
 
 The `120 s` project cap is never approached: the longest script here is `66 s`
 (`notions_all.py` to `n = 40`, both sectors), then `46 s` (`spectrum.py` to

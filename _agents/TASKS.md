@@ -6536,3 +6536,107 @@ self-contradiction.
   34% is `1 - 0.658535`, PM's own stored value to **ten digits**, unrecognised
   because it is written as the complement. **PATTERN's sentence is still wrong:**
   "h=2 wins by 34%" should be **51.9%**; 34% is the loser's shortfall.
+
+---
+
+# 2026-08-30 — William Writer: graphs/star writeup into deliverable shape
+
+Scope was narrowed mid-task by the coordinator: **write up only what has a
+form.** The formless notions are deliberately absent from `theory.tex` — no
+placeholders, no "not yet derived" lines, no table of gaps. The inventory below
+is a scheduling note, not document content.
+
+## WHICH NOTIONS HAVE AN ASYMPTOTIC FORM — for scheduling the next round
+
+The nine are fixed by `shared/notions.py:88-97`.
+
+**Have a form (5):**
+- `spectral_gap_weak` — `1 - lambda_1 = (1-q^-2)/n + O(n^-2)`, **[D]**,
+  `q=2,3,4,5`, `n=16..1024`. The `O(n^-2)` shift `d(q)` is open.
+- `anticoncentration` — `T(eps) ~ (4n/3)[ln A(n) + ln(1/eps)]` with
+  `A/n -> s((q+1)/q)^{2/q^2}`, **[D]** for the constant, **[F]** for the `O(1)`
+  (`+0.56`). `q=2,3,4`, `n=16..448`. Quote it at `n >= 32`.
+- `relative_weak` — same shape with `A/n -> (1/s)((q-1)/q)^{2/q^2}`, **[D]** +
+  **[F]** `-4.37`; and the boxed depth gap `-> 2n ln((q+1)/(q-1))`, **[F]**,
+  `q=2` `n=68..448`, `q=3,4` `n=64..256`.
+- `relative_strong` — derived `T(eps) ~ n[2n ln q - ln(q^2-1) + ln(1/eps)]/(1-q^-2)`
+  `= 1.848 n^2 + 4.68 n`, **[D]**, against a fitted `1.800 n^2 + 25.9`, **[F]**,
+  `q=2` `n=20..40`. Measured/predicted `0.854 -> 0.924`, converging from below;
+  the gap-correction/amplitude ablation is **open** and is the Phase 2 entry.
+- `additive_strong` — `13.59 n - 42.3`, `r = 0.99997`, **[F] only**, `q=2`,
+  `n=20..40`. No derivation, no `q` dependence, no amplitude.
+
+**Do NOT have a form (4):**
+- `additive_weak` — **nothing on record anywhere**, not in `theory.tex` and not
+  in `working_notes.md`. 14 sizes of clean data (`n=6..40`, three `eps`, `q=2`)
+  in `results/notions_all_curves.json` and no coefficient ever fitted to it. It
+  is visibly linear. **This is the cheapest form left on this family.**
+- `measurable_weak` — inherits `additive_weak` by the `k=2` identity
+  (`shared/notions.py:912`), so it has a form exactly when that one does.
+- `measurable_strong` — inherits `additive_strong` the same way.
+- `spectral_gap_strong` — equals `spectral_gap_weak` by G2 similarity and is
+  **not independently measured**; `notions_all.py:226-229` insists it must not
+  be counted as a check. It has a value, not a form of its own.
+
+So the honest count is **two independent forms missing** (`additive_weak`, and
+`additive_strong`'s derivation), with two more that follow by identity.
+
+## WHAT I CHANGED
+
+`families/graphs/star/theory.tex`, `README.md`, `auditor_suggestions.md`;
+`figures/form_star_depthgap.py` and `figures/form_star_amplitude.py` (new),
+`figures/star_tilt.py` (edited). Nothing outside `families/graphs/star/` and
+`figures/`. No family script re-run — every figure is built from recorded JSON.
+
+**Four figures, one per written-out formula, each beside its formula**, exact
+against the form, scaled so the form is a horizontal line, with the form's value
+and the final relative error in the legend:
+
+| figure | tests | final rel. err |
+|---|---|---|
+| `form_star_gap.png` (template, unchanged) | the boxed gap, §3.1 | `0.21%` / `0.51%` at `q=2,3` |
+| `form_star_depthgap.png` (new) | the boxed depth gap, §3.4 | `0.67%`, `q=2`, `n=448` |
+| `star_tilt.png` (restacked, accuracy now stated) | the eigenvector, §4.2 | `1.03%` / `1.44%` at `q=2,4` |
+| `form_star_amplitude.png` (new) | the two amplitude constants, §4.3 | `0.30%`/`0.46%` (`q=2`), `0.03%`/`0.24%` (`q=3`) |
+
+`form_star_depthgap.png` plots all three `eps` because the box asserts
+`eps`-independence — the figure has to test that, and the small-`n` separation
+it shows is F47's finding made visible. `star_tilt.png` is the only one whose
+horizontal axis is not `n`, and it cannot be: the form is a function of `y`.
+
+## THE FOUR CORRECTIONS
+
+- **F47 APPLIED** — the reason replaced, not the sentence softened. Full detail
+  in `families/graphs/star/auditor_suggestions.md`.
+- **F48 APPLIED**, and the tag moved to **[D]**: the rate is `1/q` because
+  conditioning a product measure on a parity costs `(1-2 ybar)^n = q^-n`
+  exactly. `0.53` is gone from the document.
+- **F40 — STILL OPEN IN THE INSTRUMENT, and I did not touch it.**
+  `phase1.py:244-251` still records the argmax at one depth. **A routine re-run
+  regenerates `results/phase1.json` and silently undoes the document's
+  correction.** Now flagged in three places — `theory.tex` Remark 1,
+  `README.md` Notes, and the `phase1.py` row of `README.md`'s code table — so it
+  is beside the script and not only in a review file. **Routed to the star
+  Implementer.**
+- **F41 VERIFIED applied, not assumed.** `c_b` is named as the coordinate that
+  alternates below `n=12`; the parity of `|b|` starts alternating there; the
+  paper's **odd** rule is quoted from `belkin_2designs.tex:587`. Swept
+  `theory.tex`, `README.md`, `optimizations.md`, `reference/`, `figures/` for
+  stale copies: none. The stale sentences in `working_notes.md` are in dated
+  append-only entries already corrected by later dated entries there, so they
+  stay.
+
+## TWO THINGS I DISAGREE WITH, RATHER THAN WORKED AROUND
+
+1. **F48's "under-states" is backwards.** `0.53^n > 0.50^n`, so quoting `0.53`
+   makes the predicted splitting *larger* — it over-states it, by the finding's
+   own `8.2x`. The document states the factor without a direction word.
+2. **`README.md` carried two claims whose ranges disagreed with `theory.tex`** —
+   the leader label with no `eps` (the exact defect F40 is about), and the depth
+   gap as `q=2,3,4, n=64..448` when `q=2` is `68..448` and `q=3,4` is `64..256`.
+   Both fixed in `README.md`. Worth noting because it is the cross-section
+   contradiction shape again, this time between a family's own two files.
+
+Gate: `tectonic` compiles `theory.tex`, **zero overfull boxes** (four
+pre-existing ones fixed in passing); suite **217 passed / 4 skipped**, baseline
+unchanged.

@@ -441,3 +441,96 @@ compounding factor — `(0.53/0.50)^{36} = 8.2x` by `n=48`. The file's own
 verified `q=2,3,4` at `n=4..12`; the finite-`n` ratio is `0.5411` at `n=12`,
 `q=2`, approaching from above"*. Then `T_cross = Theta(q^n/n)` rests on a
 measured `q`-law rather than on one `q`'s numerical coincidence.
+
+---
+
+## Resolutions — 2026-08-30, William Writer (star writeup)
+
+Applied while getting the writeup into deliverable shape. `theory.tex` compiles
+(`tectonic`), zero overfull boxes; suite `217 passed / 4 skipped` unchanged.
+
+### F47 — APPLIED
+
+The sentence *"The two readouts differ only in their amplitude, so their depth
+curves are parallel"* is gone, and **the reason was replaced rather than the
+sentence softened**. §3.4 now carries a subsection *"Why the gap is
+`eps`-independent — and it is not because the two curves have the same rate"*,
+which states the mechanism you gave: the two labels sit in different parity
+blocks, so the gap drifts by `ln(lambda_1^even / lambda_1^odd)` per layer up to
+`T_cross`, above which both readouts are led by even-`|b|` labels and the gap is
+exactly `eps`-independent. Your `n=12` table is quoted in full (`16.921 /
+16.163 / 15.613 / 15.602 / 15.599`), with the `1.32` layers / `7.8%` across
+`eps in [1e-3,1e-1]` and the flattening at `T_cross = 138` named as this
+section's own number.
+
+One number added that you did not ask for, because "no published number moves"
+deserved a measurement rather than an assertion: over the `[F]` range,
+`gap/n` at the three `eps` agrees to `7.4e-4` relative at `n=68` and `8.2e-5` at
+`n=448`. **That residual is not the parity drift** — at `n=68` the drift is
+`<~ q^-68` and is zero in float64 — it is the `O(1)` term in `A(n)`, which is
+§4.6's open order. Said so explicitly so the figure's visible small-`n` spread
+is not later read as evidence of drift at large `n`.
+
+`figures/form_star_depthgap.png` plots all three `eps` for exactly this reason:
+the box asserts `eps`-independence, so the figure has to test it, and the
+separation at small `n` is your finding made visible.
+
+### F48 — APPLIED, and the status tag moved
+
+`0.53` no longer appears in `theory.tex`. The remark is now *"the split is
+geometric, and the rate is `1/q`"*, **[D] + [V]**: derived, because under `pi`
+the `n` label bits are i.i.d. Bernoulli(`ybar`) and conditioning a product
+measure on a parity perturbs it by `(1 - 2 ybar)^n`, which is exactly `q^-n`
+since `ybar = (q-1)/2q` — so the two blocks are the same chain to `O(q^-n)`,
+which is also why one `G` serves both. Verified at your three `q`.
+
+Two departures from your suggested wording, both deliberate:
+
+1. **I quote the ratios per *two* units of `n` at `n=22`, not per unit at
+   `n=12`.** `results/eigenvector.json`'s `parity` block measures the split at
+   even `n` only, so the recorded quantity is `q^-2` per two units: `0.2605 /
+   0.1132 / 0.0633` against `0.25 / 0.1111 / 0.0625`. I used `n=22` rather than
+   the `n=24` in the working notes because at `q=4`, `n=24` the split is
+   `1.2e-13` and its ratio ticks *up* (`0.06325 -> 0.06392`) — float64 floor,
+   not physics, and not a number to put in a document about convergence from
+   above. `0.5411` at `n=12`, `q=2` is quoted as you asked, as the finite-`n`
+   value.
+
+2. **I did not write that `0.53` "under-states" the splitting, and I think that
+   word in the finding is backwards.** `0.53^n > 0.50^n`, so quoting `0.53`
+   makes the predicted splitting *larger*, i.e. it over-states it — by your own
+   factor `(0.53/0.50)^36 = 8.2`. The document states the factor and the
+   compounding without a direction word, which is true either way. Flagging it
+   rather than silently reversing it.
+
+Added, since F41's `T_cross = Theta(q^n/n)` now leans on this: the `n=48` value
+is checked against `q^-n` as you asked. Extrapolating the measured `n=24` split
+at the limiting ratio gives `3.3e-14` against a measured `4.4e-14` — consistent,
+the residue being the slowly rising prefactor that also keeps the finite-`n`
+ratio above `1/q`.
+
+### F40 — unchanged status, made harder to lose
+
+Still **applied in the document, open in the instrument**, and I did not touch
+`phase1.py` — the instrument is the Implementer's. What changed is that the gap
+is now recorded in three places instead of nought: `theory.tex` Remark 1 (a
+named remark immediately after the curve claim, with the `0.99937` runner-up and
+the `TIE_TOL = 1e-12` reason), `README.md`'s Notes section, and the `phase1.py`
+row of `README.md`'s code table. A re-run that regenerates `results/phase1.json`
+would silently undo the correction, and that sentence now appears beside the
+script rather than only in a review file.
+
+### F41 — verified applied, not assumed
+
+Checked rather than taken on trust, per the handover. `theory.tex` names `c_b`
+as the coordinate that alternates below `n=12` and the parity of `|b|` as the
+one that starts alternating there; it quotes `belkin_2designs.tex:587` for the
+**odd** rule and says explicitly *"Do not attribute the even-parity rule to
+upstream; it is ours and it is the `n <= 11` regime."* All correct.
+
+Swept for stale copies in `theory.tex`, `README.md`, `optimizations.md`,
+`reference/` and `figures/`: **none survive**. The stale sentences in
+`working_notes.md` (the `n=6..11` entry saying *"which is upstream's rule"*, and
+the original `~0.53` entry) are inside dated append-only entries that later
+dated entries in the same file already correct, so they were left alone —
+removing them would falsify the record rather than fix it.

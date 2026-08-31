@@ -1,6 +1,16 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage[font=small]{caption}
+\usepackage{float}   % [H]: a figure belongs BESIDE its formula, not floated away
+%% Figures live in the repo-wide figures/ directory, one per WRITTEN-OUT
+%% formula, sitting beside that formula.  Each plots the exact data against the
+%% asymptotic form, scaled so the form is a horizontal line, with the form's
+%% value and the final relative error in the legend.  The generating script is
+%% named in every caption.
+\graphicspath{{../../../figures/}}
+\setlength{\emergencystretch}{3em}   % long \texttt{} paths set badly otherwise
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{definition}[proposition]{Definition}
@@ -116,6 +126,17 @@ values of $q$, with nothing fitted.  The $O(n^{-2})$ term reads as a shift,
 $(1-q^{-2})/(n-d)$ with $d = 0.58,\,0.86,\,0.93,\,0.96$; no form fitted for $d$.
 Upstream records ``no closed form for $\lambda_1$'' for this family.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{form_star_gap.png}
+\caption{The approximation is good: $-n\ln\lambda_1$ against the form
+$1-q^{-2}$, which is a horizontal line in this normalisation.  Plotted is
+$-n\ln\lambda_1$ rather than $n(1-\lambda_1)$ --- they share the limit and
+differ in the approach, and the logarithm is the depth-meaningful one, since a
+depth curve decays like $\lambda_1^T=e^{-T(-\ln\lambda_1)}$.  Exact eigensolve,
+same-sign, trivial isotypic block.  \texttt{figures/formfig.py}.}
+\end{figure}
+
 \subsection{The top of the spectrum is an equally spaced ladder}
 Within the trivial isotypic block, $1-\lambda_2 = 2(1-\lambda_1)$ to four digits
 at $n=1024$, at every $q$ tested --- $(\lambda_1-\lambda_2)/(1-\lambda_1)$ is
@@ -157,6 +178,24 @@ a documented subset $h\in\{0,1,2,n/2,n-3,n-2,n-1\}$ for $n=68..448$.
 was measured at one $\varepsilon$ and is false over part of the band
 $[10^{-3},10^{-1}]$ at $n=10$ and $n=12$ (auditor F40).
 
+\begin{remark}[F40 is applied here and still open in the instrument --- do not
+lose this]
+\label{rem:f40}
+The paragraph above is the corrected claim.  \textbf{The measurement that feeds
+it has not been corrected.}  \texttt{families/graphs/star/phase1.py:244--251}
+records \texttt{argmax\_pair}, \texttt{tie\_count\_pair},
+\texttt{argmax\_diagonal} and \texttt{collapse\_ratio} at exactly one depth,
+$T=\mathrm{round}(\texttt{relative\_weak@0.01})$, so \textbf{the next run
+regenerates a \texttt{results/phase1.json} that cannot see what this section now
+says}, and the correction would be silently undone by a routine re-run.  The fix
+is F40's own suggestion~(1): emit the argmax at each of the three $\varepsilon$
+targets, with the depth it was taken at and \emph{the runner-up's ratio to the
+leader}.  The tie count cannot substitute --- at $n=12$, $T=137$ the runner-up
+is $0.99937$ of the leader while \texttt{tie\_count\_pair} reads $1$, because
+\texttt{TIE\_TOL} is $10^{-12}$.  Not fixed here: the instrument is the
+Implementer's, and this remark exists so the gap is not lost between the two.
+\end{remark}
+
 \textbf{Why the curve leader crosses over, and only at even $n$.}  $(0,n-1)$ has
 $|b|=n-1$ and $(1,n-1)$ has $|b|=n$, so \emph{the two candidates live in
 different parity blocks}, and the even block's $\lambda_1$ is always the larger
@@ -178,7 +217,7 @@ n & 10 & 12 & 14 & 16\\
 \]
 Both inputs are closed form: the numerator is
 $\tfrac4q(\tfrac{q-1}q)^{2/q^2}/A$, hence $\Theta(1/n)$, and the denominator is
-the block splitting, which is $\Theta(q^{-n})$ (\S\ref{sec:structural}).  So
+the block splitting, which is $\Theta(q^{-n})$ (Remark~\ref{rem:split}).  So
 \textbf{$T_{\mathrm{cross}}=\Theta(q^n/n)$}: it is inside the deliverable band at
 $n=10,12$, leaves it between $n=12$ and $n=14$, and never returns.  No published
 number moves --- the depth gap of \S3.4 is measured at $n=68..448$, where
@@ -217,10 +256,9 @@ clearly by determining the dominant eigenvectors of the star graph.''}
   \tfrac1s\Bigl(\tfrac{q-1}q\Bigr)^{2/q^2}\ \text{(rel.\ weak)},
 \end{equation}
 with $c=0.4082483$ and $2.1213203$ at $q=2$ --- both \textbf{derived} in
-\S\ref{sec:ingredients}, not fitted.
-so depth-to-reach grows like $n\ln n$, not like $\ln n$.  The two readouts
-differ only in their amplitude, so their depth curves are parallel and separated
-by a gap independent of $\varepsilon$:
+\S\ref{sec:ingredients}, not fitted --- so depth-to-reach grows like $n\ln n$
+and not like $\ln n$.  The separation between the two readouts is then a gap in
+layers:
 \begin{equation}
   \boxed{\;T_{\text{2-design}}-T_{\text{anticonc}}\;\longrightarrow\;
   2n\,\ln\frac{q+1}{q-1}\;=\;2n\ln\frac1s\;}
@@ -233,13 +271,56 @@ $1.02170$ against $2\ln 3 = 2.197225$, $2\ln 2=1.386294$, $2\ln(5/3)=1.021651$
 $4.8\times10^{-5}$.  \emph{At $q=3,4$ the leader label $(0,n-1)$ was assumed,
 not measured; it is measured only at $q=2$.}
 
+\textbf{Why the gap is $\varepsilon$-independent --- and it is not because the
+two curves have the same rate.}  They do not: \S\ref{sec:leader} has just put
+the two readouts' labels in \emph{different parity blocks}, and the blocks have
+different $\lambda_1$.  Strictly, then, the gap drifts by
+$\ln(\lambda_1^{\mathrm{even}}/\lambda_1^{\mathrm{odd}})$ per layer up to
+$T_{\mathrm{cross}}$, above which both readouts are led by even-$|b|$ labels and
+the gap is exactly $\varepsilon$-independent.  The drift rate is
+$\Theta(q^{-n})$ (Remark~\ref{rem:split}), so it is a small-$n$ effect and it is
+measurable there.  At $n=12$, $q=2$:
+\[
+\begin{array}{lccccc}
+\varepsilon & 10^{-1} & 10^{-2} & 10^{-3} & 10^{-4} & 10^{-6}\\
+\text{gap (layers)} & 16.921 & 16.163 & 15.613 & 15.602 & 15.599
+\end{array}
+\]
+--- \textbf{$1.32$ layers, $7.8\%$, across the band
+$\varepsilon\in[10^{-3},10^{-1}]$ the boxed claim names}, and then flat to
+$0.1\%$; the depth at which it flattens is $T_{\mathrm{cross}}=138$, this
+section's own number.  \textbf{[V]}, $q=2$, all $2n$ orbit representatives
+(auditor F47).
+
+\textbf{The boxed constant is unaffected, and the range is why.}  Over the
+$\textbf{[F]}$ range $n=68..448$ the per-layer drift is $\lesssim q^{-68}$ and
+is zero in float64.  Measured there, $\mathrm{gap}/n$ at
+$\varepsilon=10^{-1},10^{-2},10^{-3}$ agrees to $7.4\times10^{-4}$ relative at
+$n=68$ and $8.2\times10^{-5}$ at $n=448$; what remains is not the parity drift
+but the $O(1)$ term in $A(n)$, which is the missing order of
+\S\ref{sec:ingredients}.6.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{form_star_depthgap.png}
+\caption{The approximation is good: the exact depth gap divided by $n$, against
+the form $2\ln\frac{q+1}{q-1}$, which is a horizontal line in this
+normalisation.  The three $\varepsilon$ are the box's second assertion --- that
+the gap does not depend on $\varepsilon$ --- and they separate only at the small
+$n$ where the parity-block drift above is live.  $q=2$: no per-$n$ series exists
+at $q=3,4$, whose evidence is the Richardson values quoted above.
+\texttt{figures/form\_star\_depthgap.py}.}
+\end{figure}
+
 The amplitude ratio is the derived quantity, being the gap times
 $\ln(1/\lambda_1)$:
 \begin{equation}
+\begin{aligned}
   \frac{A_{\text{2-design}}}{A_{\text{anticoncentration}}}
-  \;=\;\Bigl(\frac{q+1}{q-1}\Bigr)^{2(1-q^{-2})}
-  \;=\;3^{3/2}=5.196\ (q{=}2),\quad 2^{16/9}=3.427\ (q{=}3),\quad
+  &\;=\;\Bigl(\frac{q+1}{q-1}\Bigr)^{2(1-q^{-2})}\\
+  &\;=\;3^{3/2}=5.196\ (q{=}2),\qquad 2^{16/9}=3.427\ (q{=}3),\qquad
   (5/3)^{15/8}=2.606\ (q{=}4),
+\end{aligned}
 \end{equation}
 measured $3.4297$ and $2.6062$ at $q=3,4$.  \textbf{Quote the depth gap, not
 the amplitude ratio}: the gap has the simpler form and is the deliverable's
@@ -254,10 +335,13 @@ gap is the constant $(3/2)\ln 3$, so ``widens'' is a statement about layers ---
 which is the deliverable's currency --- and not about mixing times.
 
 \subsection{The convergence diagnostic}
-The three $\varepsilon$ curves are parallel with the spacing the eigenvalue
-predicts, $\Delta T$ per decade $= \ln 10/\ln(1/\lambda_1)$, to $0.19\%$ flat in
-$n$ over $n=16..448$, with nothing fitted and with $\lambda_1$ taken from an
-independent eigensolve.  \textbf{[V]}.
+The three $\varepsilon$ curves \emph{of one readout} are parallel with the
+spacing the eigenvalue predicts, $\Delta T$ per decade $=
+\ln 10/\ln(1/\lambda_1)$, to $0.19\%$ flat in $n$ over $n=16..448$, with nothing
+fitted and with $\lambda_1$ taken from an independent eigensolve.  \textbf{[V]}.
+This is a statement \emph{within} a readout --- one label, one parity block, one
+$\lambda_1$ --- and is not the statement \S3.4 declined to make \emph{between}
+the two readouts, whose labels sit in different blocks.
 
 \subsection{The strong notions, and why \texttt{relative\_strong} is a
 different power of $n$}
@@ -370,11 +454,26 @@ G(y)\;=\;\underbrace{\frac{y-\bar y}{\sqrt{\bar y(1-\bar y)}}}_{\text{degree-1 K
 \textbf{The tilt is the entire content.}  $\Psi(\bar y)=1$, so the form agrees
 with the plain linear mode exactly where $\pi$ puts its mass --- which is why the
 $L^2$ overlap with that mode tends to $1$ ($1.2\times10^{-3}$ at $n=256$) while
-the pointwise values at the two ends are off by $23\%$ at $q=2$.  Figure
-\texttt{figures/star\_tilt.png} is that statement.  This family is therefore a
+the pointwise values at the two ends are off by $23\%$ at $q=2$.
+Figure~\ref{fig:tilt} is that statement.  This family is therefore a
 worked instance of \texttt{PATTERN.md} \S0.3's warning that an $L^2$-accurate
 eigenvector is not evidence for an amplitude, and the check below is
 \emph{pointwise} throughout.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{star_tilt.png}
+\caption{The approximation is good, and this is the one figure here whose
+horizontal axis is not $n$ --- it cannot be, because the form is a function of
+$y=|a|/n$.  Exact $u_1$ divided by the plain degree-1 Krawtchouk mode, against
+the tilt $\Psi$: the accuracy is quoted at hub bit~$0$, where the form is
+$\sqrt n\,G(y)$ and the ratio is $\Psi$ with nothing else in it.  The visible
+offset of the hub-bit-$1$ markers is the back-reaction $H/(n-1)$ and is a term
+of the form, not an error.  Two $q$, because the tilt shrinks with $q$ and a
+common vertical scale is what shows that.
+\texttt{figures/star\_tilt.py}.}
+\label{fig:tilt}
+\end{figure}
 
 \textbf{Verified how, in the order \texttt{PATTERN.md} \S2.5b asks for.}
 \begin{enumerate}
@@ -420,6 +519,19 @@ nothing fitted; \textbf{[V]} against the measured $A/n$ of \S3.4 and
 \texttt{results/amplitude.json}: $0.409471/0.533151/0.616588$ and
 $2.111624/1.823341/1.604623$ at $n=448$, $q=2,3,4$ --- relative
 $3.0\times10^{-3}$ and $4.6\times10^{-3}$ at $q=2$, falling like $1/n$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{form_star_amplitude.png}
+\caption{The approximation is good at both labels and at two $q$: $A(b)/n$
+against the two derived constants, each a horizontal line in this
+normalisation.  The two $q$ are the point rather than a garnish --- these are
+the constants that were once read off the $q=2$ decimals as $1/\sqrt6$ and
+$3/\sqrt2$, and one $q$ would restate that coincidence instead of testing it.
+$q=2$ from \texttt{results/amplitude.json} (11 sizes), $q=3$ from
+\texttt{results/eigenvector.json} (6 sizes); the two routes agree where they
+overlap.  \texttt{figures/form\_star\_amplitude.py}.}
+\end{figure}
 
 \textbf{This retires the recognised decimal.}  $1/\sqrt6$ and $3/\sqrt2$ were
 read off the $q=2$ decimals and could not be checked, because a recognised
@@ -572,15 +684,43 @@ $\lambda_1$ and mixed $\lambda_2=0.90899302$ is the odd block's.  This is
 checked nowhere else.  \textbf{[V]}
 \end{remark}
 
-\begin{remark}[But the split is geometric, not $1/n^2$]
+\begin{remark}[But the split is geometric, and the rate is $1/q$]
+\label{rem:split}
 The even-minus-odd $\lambda_1$ difference is $1.478\times10^{-1}$ at $n=4$,
 $1.558\times10^{-2}$ at $n=8$, $8.125\times10^{-6}$ at $n=20$ and
-$4.4\times10^{-14}$ at $n=48$ --- geometric with ratio $\approx0.53$ per unit
-$n$, i.e.\ $\sim2^{-n}$.  \textbf{Upstream's ``gap closing like $1/n^2$'', from
-$n=6..11$, does not survive extension to $n=20$.}  Consequence for the leader
-rule it supports: the even block does win at every $n$ measured, so the sign is
-right, but by $n=48$ the margin is $10^{-14}$ --- a tie at float64, and a tie
-count belongs beside the argmax.  \textbf{[V]} $n=4..48$.
+$4.4\times10^{-14}$ at $n=48$.  \textbf{Upstream's ``gap closing like $1/n^2$'',
+from $n=6..11$, does not survive extension to $n=20$.}
+
+\textbf{The rate is $1/q$ per unit $n$, and it is derived.}  Under $\pi$ the $n$
+label bits are i.i.d.\ Bernoulli$(\bar y)$; a parity block is that product
+measure \emph{conditioned on the parity of $|a|$}, and conditioning a product
+measure on a parity perturbs it by $(1-2\bar y)^n$, which is exactly $q^{-n}$
+since $\bar y=\frac{q-1}{2q}$.  So the two blocks are the same chain to
+$O(q^{-n})$ --- which is why the one $G$ of \S\ref{sec:ingredients}.2 serves both
+--- and the splitting decays like $q^{-n}$.  \textbf{[D]}; \textbf{[V]} at three
+$q$, successive ratios per \emph{two} units of $n$ at $n=22$ reading
+$0.2605,\,0.1132,\,0.0633$ against $q^{-2}=0.25,\,0.1111,\,0.0625$ at
+$q=2,3,4$, approached from above at every one.
+
+\textbf{Do not quote $0.53$ as the rate.}  It is the finite-$n$ ratio near
+$n\approx11$, still $8\%$ above its limit and converging slowly
+($0.5411$ at $n=12$, $q=2$), and \textbf{at $q=2$ alone $0.53$ and $1/q=0.5$
+are not distinguishable} --- which is the ambiguity \S3.4 and
+\S\ref{sec:derivation} each had to spend a second $q$ on.  Over the $36$ units
+of $n$ between there and $n=48$ the two rates compound to a factor
+$(0.53/0.50)^{36}=8.2$, so the difference is not cosmetic.  The $n=48$ value is
+what $q^{-n}$ gives: extrapolating the measured $n=24$ split at the limiting
+ratio predicts $3.3\times10^{-14}$ against the measured $4.4\times10^{-14}$,
+the residue being the same slowly rising prefactor that keeps the finite-$n$
+ratio above $1/q$.  This matters beyond bookkeeping because
+$T_{\mathrm{cross}}=\Theta(q^n/n)$ of \S\ref{sec:leader} has this quantity in
+its denominator.
+
+Consequence for the leader rule it supports: the even block does win at every
+$n$ measured, so the sign is right, but by $n=48$ the margin is $10^{-14}$ ---
+a tie at float64, and a tie count belongs beside the argmax.  \textbf{[V]}
+$n=4..48$ at $q=2$; the $q$-law at $q=2,3,4$, $n=8..24$
+(\texttt{results/eigenvector.json}, key \texttt{parity}).
 \end{remark}
 
 \begin{remark}[$g_{\mathrm{out}}(1)$ is not the number that decides rank one]

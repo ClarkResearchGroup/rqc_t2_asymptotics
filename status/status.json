@@ -35,24 +35,24 @@
     true
    ],
    "relative_strong": [
-    14,
-    false
+    1024,
+    true
    ],
    "additive_weak": [
     1024,
     true
    ],
    "additive_strong": [
-    14,
-    false
+    4096,
+    true
    ],
    "measurable_weak": [
     1024,
     true
    ],
    "measurable_strong": [
-    14,
-    false
+    4096,
+    true
    ]
   },
   "form": {
@@ -437,5 +437,6 @@
  "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction.",
  "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted.",
  "_q_caveat": "perfect_matching's large-n series are q=2 ONLY. q=3 and q=5 appear at n<=64 in lamstar.json's parity split and n=16 in support_audit.json, nowhere else. My earlier scan reported q=[2,3,5] for the gap because those q appear somewhere in those records, not because a large-n series exists at them -- the same over-report class as the n=4 failure.",
- "_covered_by_proof": "spectral_gap_strong and measurable_weak equal rows that have their own figure, BY PROOF (prop:sectorsim, prop:meas), confirmed bitwise. They must NOT get separate curves: a figure there would restate a proposition as evidence."
+ "_covered_by_proof": "spectral_gap_strong and measurable_weak equal rows that have their own figure, BY PROOF (prop:sectorsim, prop:meas), confirmed bitwise. They must NOT get separate curves: a figure there would restate a proposition as evidence.",
+ "_addstrong_route": "additive/measurable strong reach 4096 via mixed_chain's MARKED chain (class-mass TVD from the weight-1 Pauli, S_{n-1} orbits). The old n<=14 ceiling was the dense 2^n route, not a limit of the family. form stays STUCK: the O(1) is eps-dependent, spread 1.90 layers over eps in [1e-1,1e-9], so no single kappa works -- now measured here, not imported."
 }

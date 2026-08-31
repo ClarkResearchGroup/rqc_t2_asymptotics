@@ -3,3 +3,9 @@
 .claude/scheduled_tasks.lock
 __pycache__/
 *.pyc
+*.pdf
+*.png
+*.pkl
+*.pickle
+*.npy
+*.npz

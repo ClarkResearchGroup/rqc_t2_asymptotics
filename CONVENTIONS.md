@@ -280,6 +280,15 @@ genuinely must be kept in binary, it sits under `reference/` with a companion
 `.json` carrying the same provenance fields, and needs the user's explicit
 sign-off. The default is no.
 
+**Decided 2026-08-30 (user): strict no-binaries confirmed, including
+`figures/`.** Rendered PNGs referenced by family `theory.tex` files
+(`\includegraphics`) are ignored, not tracked — the escape hatch was not
+invoked. The generating scripts and the JSON series they read are tracked
+either way, so a clean checkout loses no information, only a build step: see
+*Compiling the documents* below. The 15 PNGs tracked before this decision
+(five `figures/`+`status/` files added since the afternoon, plus ten more)
+were untracked with `git rm --cached` — content unchanged on disk, index only.
+
 ## 9. Anti-patterns this structure exists to avoid
 
 The checklist is `SOURCE_INVENTORY.md` §6, and it is what to hold a design
@@ -498,6 +507,14 @@ thinking about ways to make the code fast."* **Think first, then spend.**
 ## Compiling the documents
 
     /opt/miniconda3/envs/rqc-t2/bin/tectonic -X compile --outdir <dir> <file>.tex
+
+**Regenerate figures first.** Per §8, rendered PNGs are gitignored, and family
+`theory.tex` files `\includegraphics` them — a clean checkout will not compile
+until they exist on disk. Each figure is written by its own script in
+`figures/` (e.g. `figures/form_pm.py` writes all four `form_pm_*.png` for
+`perfect_matching`; the star family's are one script per figure) reading the
+family's tracked `reference/*.json` / `results/*.json` — run the relevant
+script(s) before compiling that family's document.
 
 **Give every family its own output directory.** Every family's writeup is named
 `theory.tex`, so a flat output directory makes them collide — the second compile

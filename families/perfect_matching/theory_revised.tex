@@ -144,7 +144,7 @@ Define
 a geometrically convergent product ($v_k(x)\to1$). In the limit of large $n$,
 the dominant eigenvector can then be expressed in the stochastic basis as
 \begin{gather}
-    \boxed{\ket{\psi_*} = \sqrt{\frac{n}{q^2-1}}\sum_{h\,\in\,\{0,2,\dots,n\}} \Lambda\big(q(1-2h/n)\big)\sum_{\left\{b\in\{0,1\}^n \big| |b| = h\right\}} \ket{b}}
+    \boxed{\ket{\psi_*} = \sqrt{\frac{n}{q^2-1}}\sum_{\text{even }h\,\le\,n} \Lambda\big(q(1-2h/n)\big)\sum_{\left\{b\in\{0,1\}^n \big| |b| = h\right\}} \ket{b}}
 \end{gather}
 normalised so that $\sum_b\Pi(b)\,|\langle b|\psi_*\rangle|^2\to1$ as
 $n\to\infty$ ($\Pi$ the model's stationary measure on labels) --- \emph{not}
@@ -224,11 +224,9 @@ every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 The depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-relstrongdepth}
     \boxed{T(n,q,\varepsilon)\;=\;
-      \frac{2\ln q}{\ln\frac{q^{2}+1}{2}}\;n
-      \;-\;\frac{\ln n}{\ln\frac{q^{2}+1}{2}}
-      \;+\;\frac{\ln(1/\varepsilon)}{\ln\frac{q^{2}+1}{2}}
-      \;+\;\frac{(q^{2}+1)\ln q}{\ln^{2}\frac{q^{2}+1}{2}}
-      \;-\;\frac{\ln(q^{2}-1)}{\ln\frac{q^{2}+1}{2}}}
+      \frac{\ln\!\left(\dfrac{q^{\,2n\,+\,(q^{2}+1)/\ln\frac{q^{2}+1}{2}}}
+                            {n\,(q^{2}-1)\,\varepsilon}\right)}
+           {\ln\frac{q^{2}+1}{2}}}
     \;+\;o(1)
 \end{gather}
 

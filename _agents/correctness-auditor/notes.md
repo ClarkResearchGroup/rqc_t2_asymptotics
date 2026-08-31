@@ -1617,6 +1617,9 @@ assumption is not conservative -- it is wrong in both directions at once.**
 > necessary or sufficient (C5); what does its answer vary with (C14); does it
 > share a constant with the thing it guards (SH5); has an earlier line already
 > forced the answer (C18); is the stated range the measured range (C20).
+> **Eighth, added by the correction below: is the object this control runs on
+> big enough -- in rank and in dimension -- for the property to be false on
+> it?**
 
 ### The mechanism I was missing, and it retires a standing puzzle
 
@@ -1862,3 +1865,10 @@ one exposure where there are two, one of which is a theorem. **Half the alarm
 retired, the other half sharpened and given a range in `T` that nobody had
 noticed was missing.** Checking an uncomfortable claim can make it smaller as
 easily as larger; the reason to check is not the direction.
+
+*Coda, same day: one row of that smaller finding was itself wrong, and it was
+the row I had called the positive control. The corrected verdict is smaller
+again in one place -- the theorem is untouched, it is a proof -- and larger in
+another: there is now no negative control for the same-sign collapse anywhere
+in the repo, and one shipped test that cannot fail. **The direction was not the
+reason to check that either.***

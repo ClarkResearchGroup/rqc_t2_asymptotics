@@ -2739,19 +2739,24 @@ statements, no shared label, and they have never had to meet on a page
 5. A PSD matrix satisfies `|u(b,a)| <= sqrt(u(b,b) u(a,a)) <= max_c u(c,c)`.
    **So the max over pairs equals the max over the diagonal.**
 
-**Measured, both directions, so this is not an argument standing alone.**
+**Measured. NOTE: the "both directions" claim originally made here is
+WITHDRAWN by F53 -- the witness same-sign row is not PSD, so the table has one
+PSD family (PM, both sectors) and one non-PSD ensemble that collapses anyway.
+The `eigvalsh` check is SUFFICIENT, not a discriminator.**
 
 | object | `lam_min` of the pi-symmetrised **one-layer** kernel | global pairmax / global diagmax |
 |---|---|---|
 | PM mixed, `q=2,3,5`, `n=4..10` | `-3e-15 .. -4e-17` (PSD to roundoff) | `1.000000000000` at every `T=1..20` |
 | PM same-sign, same grid | `-2e-16 .. -4e-17` | `1.000000000000` at every `T=1..20` |
-| `tests/witness.py` same-sign | `+8.605e-2` (PSD) | `1.0000` at `T=1..6` |
-| `tests/witness.py` **mixed** | **`-7.856e-2` (NOT PSD)** | `4.835 / 1.000 / 5.103 / 1.000 / 4.628 / 1.000` at `T=1..6` |
+| `tests/witness.py` same-sign | ~~`+8.605e-2` (PSD)~~ **CORRECTED: `-7.8555e-2`, NOT PSD -- see F53** | `1.0000` at `T=1..6` |
+| `tests/witness.py` **mixed** | **`-7.8555e-2` (NOT PSD)** | `4.835 / 1.000 / 5.103 / 1.000 / 4.628 / 1.000` at `T=1..6` |
 
 The witness's `~5x` counterexample -- the very number `relative_error`'s
 docstring rests on -- is **odd powers of a negative eigenvalue**, and it
 disappears at even `T` exactly as the theorem predicts. The mechanism is
-identified, not merely consistent.
+identified, not merely consistent: **that half survives F53**, because it rests
+on the theorem plus the even-`T` restoration inside one fixed ensemble, which
+varies only the parity of `T`.
 
 **The distinction that makes the two docstrings compatible, and it is
 load-bearing: the theorem is about the GLOBAL pair max, not the per-row max.**
@@ -2777,7 +2782,12 @@ Up to `1013` of `1024` rows have their own row max off the diagonal at
    call it in `mixed_chain.relstrong_curves` next to `assert_detailed_balance`,
    which is the guard it belongs beside. It is **not** vacuous: it fires on
    `tests/witness.py`'s mixed layer at `-7.9e-2`, which is a real object in
-   this repo, and that is its recorded witness.
+   this repo, and that is its recorded witness. **F53 amendment:** document it
+   as **one-sided**. It also fires on the witness's *same-sign* layer, at the
+   same `-7.8555e-2`, where the collapse nevertheless **holds** at every
+   `T=1..6`. Failing the assertion means "not licensed by this route", never
+   "the collapse is false"; write that in the message, or the first person who
+   trips it on a fine ensemble will relax it.
 3. `theory.tex` `sec:f-relstrong` -- the "diagonal" half of the label
    paragraph becomes **`[D]`**, unconditional in `n`, `q`, `T`, with the
    five-line proof or a pointer to it. **Only the "weight-one" half keeps a
@@ -3112,3 +3122,146 @@ both proposed with their costs because a proposal without a cost is a wish:
   scope was the identification underneath them, and I take their arithmetic as
   given; F52's proposed relabelling of their rows is about what the numbers are
   numbers *of*, not about whether they are right.
+---
+
+# Review C21b — 2026-08-31, Adam Auditor (self-correction, requested by the user)
+
+**Method.** `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2), four
+scripts in the session scratchpad, all under 1 s. Everything below is measured.
+The `n=3` extension of `tests/witness.py` written for this review reproduces the
+shipped `n=2` numbers (`4.8352 / 1.0000 / 5.1029 / 1.0000 / 4.6275 / 1.0000`,
+mixed) to printed precision, which is what licenses it.
+
+### [correctness] F53 The witness same-sign row of F46's table is WRONG, and the case it recorded is structurally incapable of failing — OPEN
+
+**Where:** F46's evidence table above (row 3), now struck through;
+`_agents/correctness-auditor/notes.md` (corrected);
+`tests/test_witness.py::test_same_sign_collapse_holds` (lines 108-114);
+`tests/witness.py` module docstring, paragraph "WHY IT EXISTS";
+`theory/convergence_reductions.tex` `rem:witnesssamesign` (Theo's, correct on
+the number) and `rem:witnessreconciled` (Theo's, and see item 3 below).
+
+**Finding, three parts. Part 1 is Theo's and it is right.**
+
+1. **`+8.605e-2` is not a `lambda_min`.** The witness's same-sign one-layer
+   pi-symmetrised kernel has spectrum `{-0.0785550, +0.0860500, 1, 1}` — the
+   **same** spectrum as its mixed sector, to every printed digit. `lam_min` is
+   `-0.0785550` in **both** sectors. What was recorded is a different eigenvalue
+   of the same matrix, read off the closed parity block the leader sits in. The
+   same-sign sector is **not PSD**, its ratio is `1.0000` anyway, and it is
+   therefore an instance of "the collapse holds without PSD" (`rem:collapse_nonnec`),
+   not of a two-directional detector. **The "measured, both directions" claim in
+   F46 is withdrawn; the theorem in F46 is untouched — it is a proof, and the
+   PM rows of the table are unaffected.**
+
+2. **Both same-sign blocks are vacuous, not just the equal-weight one, and the
+   general reason is RANK.** `rem:witnesssamesign` argues the non-PSD block is
+   `2x2` with equal weights `t_01=t_10=3`, so `u` has constant modulus. True,
+   and it does not cover the other block (weights `9` and `1`), whose `u` at
+   `T=1` is `[[+0.009561, -0.086050], [-0.086050, +0.774450]]` — **not**
+   constant modulus. That block cannot fail either: a `2x2` Haar-supported block
+   leaves `u` of **rank one** once the stationary mode is removed, and a rank-one
+   symmetric `u = ±ff^T` satisfies `|u(b,a)| = |f(b)||f(a)| <= max_c f(c)^2`
+   **whatever the sign of the eigenvalue**. The numbers show it at zero margin:
+   `0.086050 = sqrt(0.009561 x 0.774450)` exactly. Measured confirmations:
+   keeping only the **negative** mode gives ratio `1.0000` at `T=1..6`; keeping
+   only the **positive** mode gives `1.0000` at `T=1..6`; and over **40
+   independent gates x `T=1..6`** the worst `n=2` same-sign pair/diag is
+   `1.0000000818`. So `rem:witnesssamesign`'s conclusion is right and its
+   sentence *"the witness's only non-vacuous same-sign block is the PSD one"* is
+   not: **neither** block is evidence, and no `n=2` same-sign ensemble can be.
+
+3. **The same objection lands on `rem:witnessreconciled`.** It projects the
+   single negative eigenvalue out of the witness's `Delta`, re-propagates, gets
+   `1.00` at every `T=1..6`, and offers this as confirming the mechanism.
+   Measured: **deleting the positive eigenvalue instead also gives `1.00` at
+   every `T=1..6`.** The mixed `u` has rank two; either deletion leaves rank
+   one; rank one cannot fail. The experiment measures the rank it destroyed, not
+   the sign it removed, and it does not discriminate the mechanism. (The
+   mechanism is still identified, by the theorem plus the even-`T` restoration
+   at fixed ensemble — that argument does not use the deletion.)
+
+4. **It is a shipped guard that cannot fail.**
+   `test_same_sign_collapse_holds` asserts
+   `abs(pair.max() - abs(diag).max()) < 1e-10` at every depth in `DEPTHS` and
+   documents itself as *"the positive half of the pair below"*. By part 2 it
+   passes for every gate, every depth and every `a`. **It is a `[GUARD]` on a
+   `2x2` shape, and the docstring calls it evidence.**
+
+**Suggested fix.**
+
+1. `tests/test_witness.py:108-114` — keep the test (it is a fine regression
+   pin on the machinery) and **rename the intent in the docstring**: it verifies
+   that the `n=2` same-sign kernel is block-`2x2`, hence rank-one `u`, hence
+   collapsing identically; it is **not** a positive control for Theorem 1. One
+   sentence, and add the pointer: *"this cannot fail — see F53; the real control
+   is `test_same_sign_collapse_FAILS_at_n3` (F54)."*
+2. `tests/witness.py` module docstring, "WHY IT EXISTS" — the sentence *"in the
+   same-sign sector the relative error sits on the diagonal `a = b` (Theorem 1
+   of the Belkin paper), and in the mixed sector it need not"* reads as a
+   general statement of both halves. Add: *"at `n=2` the same-sign half is
+   **forced** by the block structure and is tested nowhere; see F54."*
+3. Anyone re-quoting the F46 table: use `lam_min = -7.8555e-2` for **both**
+   witness sectors, and state that the check is one-sided.
+
+### [correctness] F54 The same-sign collapse has no negative control anywhere in the repo. It is constructible, it costs 0.3 s, and I built it — OPEN
+
+**Where:** `tests/witness.py` (`Q, N = 2, 2` and the docstring paragraph
+justifying it); `tests/test_witness.py` (no same-sign failing test).
+
+**Finding.** Given F53, the repo contains **no** ensemble that makes the
+same-sign diagonal collapse fail, so nothing can detect the same-sign half of
+`shared/notions.py`'s pair-vs-diagonal decision regressing. The stated reason
+`witness.py` is pinned at `n=2` is that the superoperator is `4096x4096` at
+`n=3`. **That object is not required:** the label kernel needs the channel
+applied to the `2^n` label projectors — `8` applications of a `64x64` map. Full
+`n=3` sweep including the Haar reference: **0.3 s**, well inside the 120 s cap.
+`apply_local_twirl` is the only thing that needs generalising (it hardcodes the
+`n=2` 8-axis reshape; the general form is a per-site `q^4 x q^4` superoperator
+applied along axes `(i, n+i, 2n+i, 3n+i)` of the `4n`-axis tensor).
+
+**Measured, `n=3`, `q=2`, `T=1..8`:**
+
+| gate | `asym(S)` | `lam_min` | same-sign pair/diag `T=1..8` |
+|---|---|---|---|
+| witness gate as-is (`SEED=7`) | **`1.3e-1`** | `-0.0729` | `2.61 / 1.00 / 3.93 / 1.00 / 2.42 / 1.30 / 1.58 / 1.83` |
+| symmetric `G = UU^T` (COE), seed `101` | `1.1e-16` | `-0.1382` | `1.00 / 1.00 / 1.00 / 1.00 / **1.1347** / 1.00 / **1.0550** / 1.00` |
+
+- **Use the COE row as the control.** `G = G^T` makes every layer self-adjoint,
+  so `lem:palindrome` (1) gives A6 and (2) gives A1'' **at even `T` only**; the
+  middle letter is indefinite, so odd `T` is unprotected. Measured exactly that:
+  **even `T` is `1.0000` at every depth and every gate tried; odd `T` fails.**
+  The failing pair is `(0,1,0),(1,0,0)` at `8.21e-5` against a diagonal max of
+  `7.23e-5` — four orders above roundoff — and the Haar-supported blocks are
+  `4x4`, so `u` has rank `3` and *can* be falsified. **`8` of `30` independent
+  COE gates fail, up to `5.32x`.** This is simultaneously the missing negative
+  control **and** the first non-vacuous confirmation of `lem:palindrome` part
+  (2): at rank `3`, even-`T` collapse was falsifiable and did not falsify.
+- **Do not use the as-is gate for this.** It fails at even `T` too (`1.30` at
+  `T=6`), but its label kernel is not self-adjoint (`1.3e-1`, against `6e-17` at
+  `n=2`), so it violates A6 as well and isolates nothing. It is a good separate
+  control **for A6**, and worth keeping as one, labelled as such.
+- **Why `n=2` hid this twice.** The same-sign blocks are `2`-state, and every
+  `2`-state chain is reversible, so detailed balance is automatic there too.
+  Two of the three hypotheses in play are forced at `n=2`.
+
+**Suggested fix.**
+
+1. Generalise `witness.py` to `n` (the projector/twirl route above, no
+   superoperator), keeping `N = 2` as the default so every existing test and
+   every published number is unchanged.
+2. Add `COE_SEED = 101` and a `symmetric_gate()` alongside `entangling_gate()`,
+   fixed for the same reason `SEED` is fixed.
+3. Add two tests beside the existing pair:
+   `test_same_sign_collapse_FAILS_at_n3` — `pair.max() > 1.1*abs(diag).max()` at
+   `T=5`, COE gate, `n=3`, pinned in the refuted direction with the same "do not
+   relax the bound" comment; and `test_even_depth_collapse_holds_at_n3` —
+   `abs(pair.max() - abs(diag).max()) < 1e-10` at `T=2,4,6,8`, COE gate, which
+   is `lem:palindrome` (2) tested where it *could* fail.
+4. Record the verified range next to both: `q=2`, `n=3`, `T<=8`, `30` COE gates,
+   `8` of which fail at odd `T`.
+
+**Caveat I am explicit about:** the COE ensemble is *not* one of the seven
+families and is not claimed to be. It is counterexample material, and per the
+`witness.py` docstring's own argument it belongs in `tests/`, not the registry.
+

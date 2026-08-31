@@ -6967,3 +6967,57 @@ Owner split, because four agents' files are touched:
   `T <= 12`.
 
 **Blocked-by:** nothing. **Blocks:** the `audited` cell for `perfect_matching`.
+---
+
+## C21b-followup — The witness cannot test the same-sign collapse; build the control — TODO
+**Filed by Adam Auditor, 2026-08-31, after re-measuring a number of his own on
+the user's instruction. Findings F53–F54 in
+`families/perfect_matching/auditor_suggestions.md`.**
+
+**F53 (correction, mine).** The witness same-sign row of C21's evidence table
+was wrong: `lam_min` is `-7.8555e-2`, **not** `+8.605e-2`, in **both** sectors
+(`+8.605e-2` is another eigenvalue of the same matrix). `convergence_reductions.tex`
+`rem:witnesssamesign` caught it and is right. **F46's theorem and its PM rows
+are untouched**; what is withdrawn is only the "measured, both directions"
+gloss — the `eigvalsh` check is *sufficient*, never a discriminator, and it
+raises a **false alarm** on the witness's own same-sign layer.
+Two things go beyond the correction, both measured:
+- **both** `n=2` same-sign blocks are vacuous, not just the equal-weight one —
+  a `2x2` Haar-supported block leaves `u` of **rank one**, and rank-one `u`
+  obeys the collapse whatever the eigenvalue's sign (worst ratio over 40 gates
+  x `T=1..6`: `1.0000000818`);
+- the same applies to `rem:witnessreconciled`'s confirmation: deleting the
+  **positive** eigenvalue from the mixed `Delta` also gives `1.00` at every
+  `T=1..6`, so that experiment measures rank, not sign.
+
+**F54 (the gap, and it is closable today).** There is now **no negative control
+for the same-sign collapse anywhere in the repo**, and
+`test_same_sign_collapse_holds` is a shipped guard that cannot fail. I built the
+control: `n=3`, symmetric (COE) gate `G = UU^T`, seed `101` — same-sign
+pair/diag `1.1347` at `T=5` and `1.0550` at `T=7`, `1.0000` at every even `T`,
+`8` of `30` gates failing, **0.3 s**. The `n=2` pin is justified in the
+docstring by a `4096x4096` superoperator the label kernel never needs.
+
+Owner split:
+
+- **Whoever owns `tests/` (Manager to assign; not Iggy, this is outside
+  `families/`)** — F53(1,2): restate the two docstrings so the `n=2` same-sign
+  test is labelled a shape guard rather than a positive control; F54(1–4):
+  generalise `witness.py` to `n` via the projector route (keep `N = 2` as the
+  default so no published number moves), add `symmetric_gate()` + `COE_SEED`,
+  and add `test_same_sign_collapse_FAILS_at_n3` (`T=5`, pinned refuted) and
+  `test_even_depth_collapse_holds_at_n3` (`T=2,4,6,8`). Suite baseline
+  314 passed / 7 skipped; these add 5.
+- **Theo (`theory/`)** — `rem:witnesssamesign` is right and its part-2 reason is
+  too narrow: the sentence *"the witness's only non-vacuous same-sign block is
+  the PSD one"* is false, that block is vacuous too, by rank. And
+  `rem:witnessreconciled`'s deletion test does not discriminate (see F53(3)).
+  Both are strengthenings of his own conclusions, not reversals. The `n=3` COE
+  data is also the first **non-vacuous** confirmation of `lem:palindrome` (2) —
+  even-`T` collapse tested at rank `3`, where it could have failed.
+- **Nobody needs to touch `families/perfect_matching/`.** F46's fix list gains
+  one clause (`assert_layer_psd` must be documented one-sided) and loses
+  nothing.
+
+**Blocked-by:** nothing. **Blocks:** nothing — but the `audited` cell for
+`perfect_matching` should not go green while a same-sign control is absent.

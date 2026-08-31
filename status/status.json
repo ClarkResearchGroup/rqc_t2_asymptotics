@@ -76,7 +76,8 @@
    "measurable_strong": "done"
   },
   "plots": "partial",
-  "theory": "done"
+  "theory": "done",
+  "audited": "no"
  },
  "complete": {
   "data": {
@@ -134,7 +135,8 @@
    "measurable_strong": "no"
   },
   "plots": "no",
-  "theory": "partial"
+  "theory": "partial",
+  "audited": "no"
  },
  "star": {
   "data": {
@@ -192,7 +194,8 @@
    "measurable_strong": "no"
   },
   "plots": "done",
-  "theory": "done"
+  "theory": "done",
+  "audited": "no"
  },
  "cycle": {
   "data": {
@@ -250,7 +253,8 @@
    "measurable_strong": "no"
   },
   "plots": "no",
-  "theory": "done"
+  "theory": "done",
+  "audited": "no"
  },
  "path": {
   "data": {
@@ -308,7 +312,8 @@
    "measurable_strong": "no"
   },
   "plots": "no",
-  "theory": "done"
+  "theory": "done",
+  "audited": "no"
  },
  "brick/open": {
   "data": {
@@ -366,7 +371,8 @@
    "measurable_strong": "no"
   },
   "plots": "no",
-  "theory": "done"
+  "theory": "done",
+  "audited": "no"
  },
  "brick/peri": {
   "data": {
@@ -424,7 +430,9 @@
    "measurable_strong": "no"
   },
   "plots": "no",
-  "theory": "partial"
+  "theory": "partial",
+  "audited": "no"
  },
- "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at."
+ "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at.",
+ "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction."
 }

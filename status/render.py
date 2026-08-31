@@ -4,8 +4,8 @@ from matplotlib.patches import Rectangle
 S=json.load(open('status/status.json'))
 NOT=S['notions']; FAM=S['families']
 C={'done':'#4a7c2f','partial':'#b02020','no':'#b02020','stuck':'#6a3d9a',None:'#d9d9d9'}
-rows=[('data',n) for n in NOT]+[('form',n) for n in NOT]+[('writeup',n) for n in NOT]+[('plots',None),('theory',None)]
-fig,ax=plt.subplots(figsize=(9.2,11.5))
+rows=[('data',n) for n in NOT]+[('form',n) for n in NOT]+[('writeup',n) for n in NOT]+[('plots',None),('theory',None),('audited',None)]
+fig,ax=plt.subplots(figsize=(9.2,12.0))
 for j,f in enumerate(FAM):
     d=S.get(f)
     for i,(sec,n) in enumerate(rows):
@@ -24,7 +24,7 @@ for j,f in enumerate(FAM):
                 col=C.get(v,C[None]); txt=''
         ax.add_patch(Rectangle((j,y),1,1,facecolor=col,edgecolor='white',lw=1.5))
         if txt: ax.text(j+.5,y+.5,txt,ha='center',va='center',color='white',fontsize=8.5,weight='bold')
-lab=[f'data  ·  {n}' for n in NOT]+[f'form  ·  {n}' for n in NOT]+[f'writeup  ·  {n}' for n in NOT]+['PLOTS in writeup','THEORY in writeup']
+lab=[f'data  ·  {n}' for n in NOT]+[f'form  ·  {n}' for n in NOT]+[f'writeup  ·  {n}' for n in NOT]+['PLOTS in writeup','THEORY in writeup','AUDITED (Adam)']
 ax.set_yticks([len(rows)-1-i+.5 for i in range(len(rows))]); ax.set_yticklabels(lab,fontsize=8)
 ax.set_xticks([j+.5 for j in range(len(FAM))]); ax.set_xticklabels(FAM,rotation=35,ha='right',fontsize=9)
 ax.set_xlim(0,len(FAM)); ax.set_ylim(0,len(rows)); ax.invert_yaxis(); ax.invert_yaxis()
@@ -32,7 +32,7 @@ for s in ax.spines.values(): s.set_visible(False)
 ax.tick_params(length=0)
 for k,y in (('data',len(NOT)*2),('form',len(NOT)),('writeup',0)): pass
 ax.axhline(len(rows)-len(NOT),color='k',lw=1.2); ax.axhline(len(rows)-2*len(NOT),color='k',lw=1.2)
-ax.axhline(2,color='k',lw=1.2)
+ax.axhline(3,color='k',lw=1.2)
 h=[Rectangle((0,0),1,1,facecolor=C['done']),Rectangle((0,0),1,1,facecolor=C['partial']),
    Rectangle((0,0),1,1,facecolor=C['stuck']),Rectangle((0,0),1,1,facecolor=C[None])]
 ax.legend(h,['complete','incomplete','stuck','NOT YET INVENTORIED'],loc='upper center',

@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{multirow}
+
+\providecommand{\Err}{\operatorname{Err}}
+
+\title{Star graph (\texttt{graphs/star}): statement of results}
+\date{}
+
+\begin{document}
+\maketitle
+
+%% ===================================================================
+%% Sections 1 and 2 only.  Section 1 is the summary table at q = 2 with
+%% the large-n scaling extracted; Section 2 is every row of that table
+%% at general q, one boxed T(n,q,epsilon) each, with the finite-n
+%% corrections the table drops.  Nothing else belongs in this file.
+%%
+%% An empty subsection is an empty subsection.  Do not fill it with a
+%% description of what is missing.
+%% ===================================================================
+
+\section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
+
+\noindent
+Depths are in \textbf{layers}, and one layer is one gate.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
+\midrule
+\multicolumn{2}{l}{spectral gap}
+  & $1-\lambda_1 = \dfrac{3}{4n} + O(n^{-2})$ \\[6pt]
+\midrule
+\multicolumn{2}{l}{anticoncentration}
+  & $\tfrac{4}{3}n\,\ln\!\big(0.40825\,n/\varepsilon\big) + O(1)$ \\[2pt]
+\midrule
+\multirow{3}{*}{weak}
+  & additive   & $\tfrac{4}{3}n\,\ln\!\big(1.16210\,\sqrt n/\varepsilon\big) + O(1)$ \\
+  & measurable & same as additive \\
+  & relative   & $\tfrac{4}{3}n\,\ln\!\big(2.12132\,n/\varepsilon\big) + O(1)$ \\
+\midrule
+\multirow{3}{*}{strong}
+  & additive   & \\
+  & measurable & \\
+  & relative   & $\tfrac{4}{3}n\,\ln\!\big(4^{\,n}/(3\varepsilon)\big) + O(n)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Asymptotic forms in full}
+
+%% -------------------------------------------------------------------
+\subsection{Dominant eigenspace}
+\label{sec:eigenspace}
+
+Write $y=|a|/n$ for a label $a$ with hub bit $c_b$, and
+\begin{gather}
+  s=\frac{q-1}{q+1},\qquad
+  \bar y=\frac{q-1}{2q},\qquad
+  c=\frac{q}{q^{2}+1}.
+\end{gather}
+
+\subsubsection{Eigenvector}
+
+In density coordinates, orthonormal in $L^{2}(\pi)$ of the label's own parity
+block,
+\begin{gather}
+  \boxed{\;u_1(a)\;=\;\sqrt n\,\Bigl[\,G(y)\;+\;\frac{c_b}{n-1}\,H(y)\Bigr]
+  \bigl(1+O(n^{-1})\bigr),\;}
+\end{gather}
+\begin{gather}
+  \boxed{\;G(y)\;=\;\frac{y-\bar y}{\sqrt{\bar y(1-\bar y)}}\;
+  \Bigl[1+\frac{2q(y-\bar y)}{q^{2}-1}\Bigr]^{-1/q^{2}},
+  \qquad
+  H(y)\;=\;-\,\frac{1-2c+4cy}{1-c+2cy}\;G'(y).\;}
+\end{gather}
+
+\subsubsection{Eigenvalue}
+\label{sec:rate}
+\begin{gather}\label{eq:rate}
+  \boxed{\;n\bigl(1-\lambda_j(n,q)\bigr)\;=\;j\,\bigl(1-q^{-2}\bigr)\;}\;+\;O(n^{-1})
+\end{gather}
+
+%% -------------------------------------------------------------------
+\subsection{Anticoncentration}
+\label{sec:anti}
+
+The depth to reach $\varepsilon$ is
+\begin{gather}\label{eq:antidepth}
+  \boxed{\;T(n,q,\varepsilon)\;=\;
+    \frac{\ln\!\left(s\Bigl(\dfrac{q+1}{q}\Bigr)^{2/q^{2}}\cdot\dfrac{n}{\varepsilon}\right)}
+         {\ln\big(1/\lambda_1(n,q)\big)}\;}
+  \;+\;O(1)
+\end{gather}
+
+%% -------------------------------------------------------------------
+\subsection{Relative Error (Weak)}
+\label{sec:relweak}
+
+The depth to reach $\varepsilon$ is
+\begin{gather}\label{eq:relweakdepth}
+  \boxed{\;T(n,q,\varepsilon)\;=\;
+    \frac{\ln\!\left(\dfrac1s\Bigl(\dfrac{q-1}{q}\Bigr)^{2/q^{2}}\cdot\dfrac{n}{\varepsilon}\right)}
+         {\ln\big(1/\lambda_1(n,q)\big)}\;}
+  \;+\;O(1)
+\end{gather}
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+\label{sec:addweak}
+
+The depth to reach $\varepsilon$ is
+\begin{gather}\label{eq:addweakdepth}
+  \boxed{\;T(n,q,\varepsilon)\;=\;
+    \frac{\ln\!\left(\sqrt{\dfrac{2}{\pi s}}\,\Bigl(\dfrac{q-1}{q}\Bigr)^{1/q^{2}}
+          \cdot\dfrac{\sqrt n}{\varepsilon}\right)}
+         {\ln\big(1/\lambda_1(n,q)\big)}\;}
+  \;+\;O(1)
+\end{gather}
+The measurable error (weak) is the same quantity, exactly and at every $n$ and
+every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
+(\texttt{prop:meas}).
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+\label{sec:addstrong}
+
+%% -------------------------------------------------------------------
+\subsection{Relative Error (Strong)}
+\label{sec:relstrong}
+
+The depth to reach $\varepsilon$ is
+\begin{gather}\label{eq:relstrongdepth}
+  \boxed{\;T(n,q,\varepsilon)\;=\;
+    \frac{\ln\!\left(\dfrac{q^{\,2n}}{(q^{2}-1)\,\varepsilon}\right)}
+         {\ln\big(1/\lambda_1(n,q)\big)}\;}
+  \;+\;O(n)
+\end{gather}
+
+\end{document}

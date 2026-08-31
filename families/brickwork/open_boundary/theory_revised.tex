@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{multirow}
+
+\providecommand{\Err}{\operatorname{Err}}
+
+\title{Brickwork, open boundary (\texttt{brickwork/open\_boundary}):
+statement of results}
+\date{}
+
+\begin{document}
+\maketitle
+
+%% ===================================================================
+%% Sections 1 and 2 only.  Section 1 is the summary table at q = 2 with
+%% the large-n scaling extracted; Section 2 is every row of that table
+%% at general q, one boxed T(n,q,epsilon) each, with the finite-n
+%% corrections the table drops.  Nothing else belongs in this file.
+%%
+%% An empty subsection is an empty subsection.  Do not fill it with a
+%% description of what is missing.
+%% ===================================================================
+
+\section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
+
+\noindent
+Eigenvalues are per \textbf{period}; a period is two layers, applying
+$\lfloor n/2\rfloor$ gates and then $\lfloor (n-1)/2\rfloor$, i.e.\ $n-1$ gates
+per period. Depths are in layers.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
+\midrule
+\multicolumn{2}{l}{spectral gap}
+  & $\lambda_1 = \tfrac{16}{25}\cos^{2}\tfrac{\pi}{n} = 0.64 + O(n^{-2})$
+    \ \ per period \\[6pt]
+\midrule
+\multicolumn{2}{l}{anticoncentration}
+  & \\[2pt]
+\midrule
+\multirow{3}{*}{weak}
+  & additive   & \\
+  & measurable & \\
+  & relative   & \\
+\midrule
+\multirow{3}{*}{strong}
+  & additive   & \\
+  & measurable & \\
+  & relative   & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Asymptotic forms in full}
+
+%% -------------------------------------------------------------------
+\subsection{Dominant eigenspace}
+\label{sec:eigenspace}
+
+\subsubsection{Eigenvector}
+
+\subsubsection{Eigenvalue}
+\label{sec:rate}
+\begin{gather}\label{eq:rate}
+  \boxed{\;\lambda_1(n,q)\;=\;\Bigl[\frac{2q}{q^{2}+1}\cos\frac{\pi}{n}\Bigr]^{2}\;}
+  \qquad\text{per period}
+\end{gather}
+
+%% -------------------------------------------------------------------
+\subsection{Anticoncentration}
+\label{sec:anti}
+
+%% -------------------------------------------------------------------
+\subsection{Relative Error (Weak)}
+\label{sec:relweak}
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+\label{sec:addweak}
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+\label{sec:addstrong}
+
+%% -------------------------------------------------------------------
+\subsection{Relative Error (Strong)}
+\label{sec:relstrong}
+
+\end{document}

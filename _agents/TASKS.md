@@ -6437,3 +6437,102 @@ cells, and unproved.
 the star's** — same label (`|b|=2`, `pi/pi_max = 0.111`), different from the
 star's (`3^{-(n-1)}`). §B calls it "a second instance of a known effect" citing
 the star; the reference measure says otherwise.
+
+## THE MERGE AUDIT — three of the corrections are to MY OWN FILE
+Gated **bitwise (0.000e+00)** against `shared.notions` before being used against
+any document. The grid, q=2, dense `2^n`, live depths only:
+
+    perfect_matching     merge T>=T*, NEVER at n=4          measured + reproduced
+    graphs/complete      merge n>=7 AND T>=T*(n)            file has NO depth range
+    graphs/cycle         merge n>=7 AND T>=T*(n)            MEASURED [V], not "stated"
+    brickwork/periodic   merge at every live T, n=4 fails   measured + reproduced
+    graphs/star          NEVER                              measured, q=2 and 3
+    graphs/path          NEVER                              measured here
+    brickwork/open       NEVER                              own file + reproduced
+
+**MY DOCUMENT CONTRADICTED ITSELF ACROSS SECTIONS.** §D said `graphs/path` is "not
+addressed anywhere"; **§B of the same document measures it** (4.393/3.175/2.957 at
+depth 30). That is the exact failure I have been cataloguing all day, in the file
+I wrote to catalogue it. Also: I recorded cycle as "stated" when it is **measured
+[V]**, and I **dropped two `n=4` exceptions** that both cells' own files carry.
+
+**TWO STATED RANGES MEASURED FALSE, both certificate-manufacturing:**
+- **cycle's `T>=3n`** — measured `T*=24,26,27,30` at n=7..10 against `3n=21,24,27,30`.
+  **Five `(n,T)` points inside the declared-safe region do not merge**, under-
+  reporting by up to 11%. `PATTERN.md:3356` calls that regime **settled**.
+- **complete's dominant-label proposition has an `n` range and NO `T` range**, and
+  is false below `T*(n)` at every n in it — n=8, T=10 under-reports **2.3x**.
+
+**AND EVERY RECORDED THRESHOLD IS q=2 ONLY.** `T*` roughly halves at q=3; the size
+thresholds fall `n>=8 -> n>=5` (complete) and `n>=7 -> n>=5` (cycle). **A threshold
+quoted without its q is not a threshold.**
+
+## MY MECHANISM HYPOTHESIS WAS A TAUTOLOGY
+4620/4621 live points agree — **and that certifies almost nothing.** The two
+notions are **equal by definition** when `(0,0)` attains the max and sits above
+Haar. The only non-definitional content is the sign clause, measured separately:
+**zero live depths with anticoncentration `<= 0`.** I sent it as a hypothesis,
+which was right; it falls out of the definitions in one line.
+
+**The substantive replacement, four-three:** the merging cells are exactly the
+**vertex-transitive** connectivities; the failing ones exactly those with a
+**distinguished site**. Which is the source paper's own sentence — *"optimal
+experiments involve entangled states near edges of the geometry and product states
+in the bulk."*
+
+**And the two failure modes are NOT one effect.** `graphs/path`'s argmax is the
+two-endpoint antisymmetric label, `pi(arg)/pi_max = 0.111` — **the same label open
+brickwork reports.** The star's sits at `3^-(n-1)`. **Path is a second instance of
+the OPEN BRICKWORK effect, not the star's**, and `pi(argmax)/pi_max` separates them
+instantly — yesterday's rule doing exactly its job.
+
+## THE STAR'S PARITY: reading the paper first paid TWICE, in opposite directions
+- **We attributed to the paper a rule of the OPPOSITE PARITY.** `theory.tex` said
+  "heaviest **even**-parity label, which is upstream's rule"; the paper says
+  *"chosen so that vec a is **odd**"*. Conventions checked aligned two ways.
+- **"The parity alternation stops at n=12" was the reverse — it STARTS there.**
+  Below n=12 the parity is constant even and **the hub bit alternates**.
+- **The leader genuinely crosses parity blocks** at `T_cross = 83,138,246,534`
+  (n=10..16) — **inside the deliverable band at n=10 and n=12**, and n=12 is the
+  smallest n of the claim's own range.
+- **He did NOT merge this with the A7 amplitude question**, and gave the
+  discriminator: `T_cross` tracks `1/ln(lam_even/lam_odd)` across three sizes,
+  which a reference-object error would not.
+
+## PERCY CAUGHT ME REPEATING THE STAR AGENT'S OVERSTATEMENTS
+I relayed its summary into 2.5b's fix. Three corrections:
+1. **"Flat in n" overstates its own data** — the deviation runs **5.57 -> 7.00 over
+   n=32..256, a 26% upward drift.** An agent told to look for literal flatness
+   would not recognise the case in front of it. The criterion is **"does not fall
+   like 1/n"**.
+2. **"Amplitudes right to O(1/n)" is dangerous unqualified.** The hub-free profile
+   predicts the leader-label margin as **-4.94 against a derived and measured
+   +sqrt2 — the wrong sign.** It is right only **at fixed hub bit**; the
+   back-reaction decides every comparison across hub values.
+3. **"Four q" is right for the form, not the constants** — form at q=2..5,
+   constants at q=2,3,4. Two claims, written separately.
+
+He also added, unprompted, a parenthetical distinguishing **an `L2` condition used
+to fix a scale** from **a norm distance used as evidence** — the derivation fixes
+normalisation by `int G^2 dpi = 1` a few paragraphs from the step's "an
+`L2`-accurate eigenvector is not evidence" warning, and would have read as
+self-contradiction.
+
+## STILL OPEN, ROUTED
+- **F47:** the star's subsection still says the two readouts *"differ only in their
+  amplitude, so their depth curves are parallel"* — **three paragraphs after
+  proving they sit in different parity blocks with different `lambda_1`.** Gap
+  drifts **1.32 layers (7.8%)** across the eps band at n=12, flat to 0.1% exactly
+  at `T_cross`. No published number moves. **Right conclusion, wrong reason, inside
+  the paragraph rewritten to fix the previous instance of it.**
+- **F40 applied in the document, still open in the instrument:** `phase1.py:244-251`
+  records the argmax at a single depth, so the next run regenerates a JSON that
+  cannot see what the document now says.
+- **F48:** the new `Theta(q^-n)` is **correct**, checked at three q (ratios ->
+  0.5000/0.3333/0.2500). The file's quoted **0.53 is a finite-n artefact** and
+  must not be quoted as the rate: `(0.53/0.50)^36 = 8.2x` by n=48. **At q=2 alone,
+  0.53 and 1/q=0.5 are indistinguishable.**
+- **F45 resolved:** PM's n=4 exception number *is* reproduced — `PATTERN.md:1913`'s
+  34% is `1 - 0.658535`, PM's own stored value to **ten digits**, unrecognised
+  because it is written as the complement. **PATTERN's sentence is still wrong:**
+  "h=2 wins by 34%" should be **51.9%**; 34% is the loser's shortfall.

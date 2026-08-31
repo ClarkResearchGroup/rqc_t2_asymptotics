@@ -234,35 +234,67 @@ across the whole grid.}  What each cell's own file actually says:
 \begin{center}
 \begin{tabular}{lll}
 \toprule
-\textbf{cell} & \textbf{status} & \textbf{where} \\
+\textbf{cell} & \textbf{status, $q=2$} & \textbf{how} \\
 \midrule
-perfect matching & merge, \emph{measured}, $T\ge T^*$ ($T^*=3$ for $n\le12$, $2$ for $n\ge14$)
-  & summary table \\
-\texttt{graphs/complete} & merge, \emph{measured} $n\ge8$; $n=6$ a stated exception
-  & \texttt{theory.tex}:232 \\
-\texttt{graphs/cycle} & merge, stated & \texttt{theory.tex}:189 \\
-\texttt{brickwork/periodic} & merge, \emph{exactly} --- ratio $1.000000000$
-  & \texttt{theory.tex}:164 \\
+perfect matching & merge for $T\ge T^*$; \textbf{never at $n=4$}
+  & measured + reproduced \\
+\texttt{graphs/complete} & merge for $n\ge7$ \emph{and} $T\ge T^*(n)$
+  & measured; its file has \textbf{no depth range} \\
+\texttt{graphs/cycle} & merge for $n\ge7$ \emph{and} $T\ge T^*(n)$;
+  exceptions $n=4,5,6$ & \textbf{measured [V]}, not ``stated'' \\
+\texttt{brickwork/periodic} & merge at every live $T$, no $T^*$;
+  \textbf{$n=4$ fails} & measured + reproduced \\
 \midrule
-\texttt{graphs/star} & \textbf{DO NOT MERGE} --- gap $\to 2\ln3$ gates per site
-  & measured 2026-08-30 \\
-\texttt{brickwork/open} & \textbf{DO NOT MERGE} --- anticoncentration is a
-  \emph{strict lower bound}, ratio $0.09\to0.65$ & \texttt{theory.tex}:267 \\
-\midrule
-\texttt{graphs/path} & \textbf{not addressed anywhere} & --- \\
+\texttt{graphs/star} & \textbf{never}, any $n$, any live $T$ & measured, $q=2$ and $3$ \\
+\texttt{graphs/path} & \textbf{never} & measured \\
+\texttt{brickwork/open} & \textbf{never} & own file + reproduced \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent
-\textbf{The question the split poses.}  Anticoncentration is the relative error at
-one distinguished label; relative weak is the max over labels.  They coincide
-exactly when that distinguished label \emph{is} the argmax.  The two cells that
-fail are the two whose leader is not the collision label --- the star's
-$(0,n{-}1)$ and open brickwork's $(\text{anti},\text{sym},\dots,\text{anti})$.
-\emph{Offered as the shape of the answer, not as the answer}: the four merging
-cells have not been checked against it, and ``stated'' is not ``measured'' for
-two of them.
+\textbf{Two stated ranges are measured FALSE, both in the certificate-manufacturing
+direction.}  \texttt{graphs/cycle}'s $T\ge3n$: measured $T^*=24,26,27,30$ at
+$n=7..10$ against $3n=21,24,27,30$, so five $(n,T)$ points inside the
+declared-safe region do not merge, under-reporting by up to $11\%$.
+\texttt{graphs/complete}'s dominant-label proposition carries an $n$ range and
+\textbf{no $T$ range at all}, and is false below $T^*(n)$ at every $n$ in it
+($n=8$, $T=10$ under-reports by $2.3\times$, argmax at all-ones).
+
+\medskip
+\noindent
+\textbf{And every recorded threshold is $q=2$ only --- both move with $q$.}
+$T^*$ roughly halves at $q=3$, and the size thresholds fall from $n\ge8$ to
+$n\ge5$ (complete) and $n\ge7$ to $n\ge5$ (cycle).  A threshold quoted without its
+$q$ is not a threshold.
+
+\medskip
+\noindent
+\textbf{My proposed mechanism was a tautology.}  ``They coincide when the
+distinguished label is the argmax'' is true \emph{by definition} --- the two
+quantities are literally equal when $(0,0)$ attains the max and sits above Haar.
+A $4620/4621$ agreement rate across seven cells certifies almost nothing.  The
+only non-definitional content is the sign clause, measured separately: zero live
+depths with anticoncentration $\le0$.
+
+\medskip
+\noindent
+\textbf{The substantive replacement, and it is four--three.}  The four merging
+cells are exactly the \textbf{vertex-transitive} connectivities ($K_n$ twice,
+$C_n$, the ring); the three that fail are exactly the ones with a
+\textbf{distinguished site} (hub, endpoints, endpoints).  That is the source
+paper's own sentence: \emph{``optimal experiments involve entangled states near
+edges of the geometry and product states in the bulk.''}  Large-$(n,T)$ statement,
+false at small $n$ in three of the four merging cells, unproved.
+
+\medskip
+\noindent
+\textbf{And the two failing modes are not one effect.}  \texttt{graphs/path}'s
+argmax is the two-endpoint antisymmetric label, $|b|=2$, tie count $1$, with
+$\pi(\arg)/\pi_{\max}=0.111$ --- the same label \texttt{brickwork/open} reports.
+The star's sits at $3^{-(n-1)}$.  \textbf{Path is a second instance of the open
+brickwork effect, not the star's}: same verdict, different physics, and
+$\pi(\arg)/\pi_{\max}$ separates them instantly.
 
 \section*{C. The star's amplitude is not $1/\pi$, and the hypothesis was mine}
 

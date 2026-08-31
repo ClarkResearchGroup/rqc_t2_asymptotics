@@ -117,7 +117,7 @@
   "form": {
    "spectral_gap": "done",
    "anticoncentration": "done",
-   "relative_weak": "partial",
+   "relative_weak": "done",
    "relative_strong": "no",
    "additive_weak": "partial",
    "additive_strong": "partial",
@@ -135,7 +135,7 @@
    "measurable_strong": "no"
   },
   "plots": "no",
-  "theory": "partial",
+  "theory": "done",
   "audited": "no"
  },
  "star": {

@@ -6756,3 +6756,60 @@ is exactly what I asked for and is now the template.
 **Index collision, again:** a concurrent agent's commit swept his `theory.tex` and
 two scripts in before he could commit them. **Fifth instance today.** He verified
 the content was his and committed the PNGs separately.
+
+## COMPLETE'S EIGENVECTOR IS DERIVED — and it retires the family's fitted headline
+`u_1(a) = sqrt(n) G(y)`, `y=|a|/n`, a **degree-1 Krawtchouk mode times a MOBIUS
+tilt**: `G = [(y-ybar)/sqrt(ybar(1-ybar))] * Psi(y)`, `Psi = (q^2-1)/(q(2y+q-1))`,
+`Psi(ybar)=1`. **One approximation, no fitted constant** — normalisation from
+`int G^2 dpi = 1`, exponent quantised to an integer by `D` vanishing at the drift
+equilibrium. Five-line derivation. **q=2,3,4,5, n=32..1024.**
+
+**What fell out that was not put in:**
+- **`n(1-lambda_j) -> j * 2(q^2-1)/(q^2+1)` = `6/5 j` at q=2.** That is the family's
+  load-bearing number, **previously measured to n=8192 and underivable** — so
+  **`s_inf = (q^2+1)/2(q^2-1) = 5/6` NOW NEEDS NO FIT.** The thing upstream
+  conjectured from a fitted slope is derived.
+- `A/n -> 1 - q^-2 = 3/4`, the leading constant of the fitted `(3/4)(n+2)`,
+  **derived, and at every label at once.**
+- Subleading modes free as `He_j`, **the same Koenigs coordinate as the star.**
+
+**Two clean negatives, both real:**
+1. **The `+2` in `(3/4)(n+2)` is a q=2 ARTEFACT.** `n(A/n - c^2)` = 1.511/1.116/
+   0.879/0.723 at q=2..5 where the form needs 1.778 at q=3. **Refuted**, and he
+   **did not fit the `O(1)` term** — that would be a second approximation.
+2. **The form does NOT decide the dominant label.** `|G(0)| = |G(1)|` identically,
+   so both extremal labels are **degenerate at leading order**; the margin is
+   `O(1/n)`, measured `1 - 2.68/n`. **That explains the recorded n=4,6 argmax flip
+   as a genuine near-degeneracy** rather than small-n noise. The deliverable is
+   insensitive; **the tie-count-one claim is not.**
+
+**And it is NOT the Hahn/Krawtchouk object the family's own open questions
+guessed** — it is a Krawtchouk mode over a *linear function*, and the weight chain
+leaves no polynomial space invariant.
+
+## A SILENT WALL THE STEP FOUND, one size past a published number
+`amplitude.dominant_mode`'s `eigh` route reads an entry `O(n)` nats below its own
+norm. Refusal bound at all-zeros, q=2: **3.2e-09 (n=128), 2.2e-01 (n=256), inf
+(n=384)**; true error 2.5e-11 / 1.8e-11 / **1.0**.
+
+> **The published n=256 amplitude is right. n=384 would have been silently
+> wrong.** All-ones goes at n=64.
+
+New route `weight_chain_eigenvector` (two-sided recurrence, no such wall, n<=1024)
+registered in `routes()`.
+
+## 2.5b's DICHOTOMY IS WRONG, and it is the fix I asked Percy for this evening
+2.5b says *stalls -> fast coordinate; grows -> profile condemned*. **Here a WRONG
+PROFILE produced a STALLING deviation.**
+
+> **The discriminator is SHAPE, not size.** A missing fast coordinate is a roughly
+> constant factor **across labels**; a wrong profile is **`y`-dependent** — here
+> exactly `1/Psi(y) - 1`, predicted and measured at four q.
+
+**Second item, and it is a cross-family structural result:** this family's tilt and
+the star's are **the same Mobius factor with exponents 1 and `1/q^2`** —
+`Psi_star = Psi_complete^(1/q^2)`. **One q could not have separated that.** Belongs
+in `theory/`, which is not his.
+
+**Not fixed, noticed:** `phase1.py:82-84` carries a **third copy** of the sentence
+auditor finding F38 marks false.

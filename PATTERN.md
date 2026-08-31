@@ -2299,6 +2299,18 @@ and `1/sqrt 6`. The first reproduces `q = 2` to five significant figures and is
 **cannot be refuted at `q = 3`, which is worse**: a recognised decimal carries no
 `q`-dependence with it, so there is nothing to check except luck.
 
+**The star's decimal has since been derived, and it was right — which sharpens
+the point rather than blunting it.** The step returned
+`A_anti / n -> s((q+1)/q)^{2/q^2}` with `s = (q-1)/(q+1)`, whose `q = 2` value is
+`1/sqrt 6` exactly. The number survived; **its reason did not.** The two constants
+`1/sqrt 6` and `3/sqrt 2` had been quoted as two pieces of evidence and are one:
+their ratio is `s^{-2(1-q^-2)}`, identically `3^{3/2}` at `q = 2` — the same
+clean-looking exponent that *vary `q` before adding digits*, below, shows to be a
+`q = 2` artefact. So the
+support was one coincidence counted twice, and **being right is not the same as
+having checked.** `[F]` was the correct tag for it right up to the derivation,
+and `[D]` only after.
+
 **Where the eigenvalue is already known — which on this grid is everywhere — use
 it as a constraint on `u`, not as a step you have skipped past.** A candidate `u`
 must reproduce the known `lambda` through `(K u)(a) = lambda u(a)` **at every
@@ -2308,12 +2320,52 @@ recognition **it can fail** — which is the property to prefer. Where the
 eigenvalue is *not* yet known, the paragraph above applies instead and you get it
 from the same equation for free.
 
+**Read that check's `n`-dependence before you read its size. A componentwise
+failure that does not shrink with `n` is evidence about your *coordinates*, not
+evidence against your profile.** The eigenvalue equation is tested at the order
+the eigenvalue lives at: on this grid `1 - lambda = O(1/n)`, so the quantity to
+tabulate against `n` is `n x deviation`, not the deviation. Two failure shapes
+then separate cleanly, and they carry opposite morals.
+
+- **The deviation stalls — it stays `O(1)` and does not fall like `1/n`** (a
+  factor of a few, drifting slowly at most). **Look for a fast coordinate before
+  you doubt the profile.** A coordinate every gate touches equilibrates in `O(1)`
+  steps while the slow label moves by `O(1)` out of a range `n`. Its
+  back-reaction is `O(1/n)` in the *eigenvector* — invisible in a pointwise
+  amplitude — and `O(1)` in the *equation*, precisely because the rate the
+  equation measures is itself `O(1/n)`. **The check is failing on a term whose
+  size is the size of the answer.** The repair is not a new profile but
+  **adiabatic elimination of the fast coordinate**: carry it as a second
+  component, `u(slow, fast=0) = F` and `u(slow, fast=1) = F + H/m`, expand both
+  rows of `K u = lambda u` to `O(1/n)`, and take their *sum* — it eliminates `F`
+  and determines `H`. Substituting `H` back leaves a first-order ODE for the
+  profile.
+- **The deviation grows with `n`.** That is the diagnosis that condemns the
+  profile, and no coordinate you add will repair it. Go back to the form.
+
+**So the three checks are not interchangeable and must not be ordered
+cheapest-first as a filter.** The componentwise equation tests the *coordinate
+structure*; the ratio between two labels and the pointwise residual test the
+*profile*. Run them together and read them against each other: a form that fails
+the first while passing the other two is diagnosed, not refuted. **Ordered
+cheapest-first, this check rejects correct answers** — `graphs/star`'s hub-free
+profile, which is the derived form with the back-reaction dropped, misses the
+componentwise rate by a factor of `4.9`–`7.3` that does not fall with `n`, at
+`q = 2,3,4,5` alike, while being the right pointwise amplitude form to `O(1/n)`;
+the two-component form passes with `n x deviation` flat at `8`–`13` over
+`n = 32..256`. **"Right amplitude" there means at fixed fast coordinate.** The
+back-reaction is invisible within one value of it and decides comparisons
+*across* values: on the star it sets the sign of the leader-label margin, which
+the hub-free profile gets backwards (`-4.94` against a derived and measured
+`+sqrt 2`). A family with a hub, a boundary site, an always-acted coordinate, or
+any site of degree `Theta(n)` should expect this shape.
+
 **Done when — and this is a criterion on the eigenvector, not on a depth
 curve:** the form reproduces the solved `u_1` **pointwise**, at the relative
 accuracy you intend to claim for anything read off it, **uniformly over the label
 range down to and including the extremal label**; it satisfies the eigenvalue
-equation componentwise as above; and it is checked at three `q`, not to three
-digits at one.
+equation componentwise **with the deviation falling at the order the eigenvalue
+lives at**, as above; and it is checked at three `q`, not to three digits at one.
 
 **An `L2`-accurate eigenvector is not evidence for an amplitude, and this is
 where that has to bite** (§0.3). The amplitude will be a *pointwise* value at the
@@ -2335,8 +2387,18 @@ exactly that basis four separate times in a single day, including an exponent
 that read as a clean `3/2` and is `2(1 - q^-2)`: `3^{3/2}`, `2^{16/9}`,
 `(5/3)^{15/8}` against measured `5.196`, `3.4297`, `2.6062`, so the `3/2` was
 itself a `q = 2` coincidence. The second and third `q` are cheap; the digits are
-not the check and never become one. **State the `q` a form was checked at every
-time you quote it, and state the `q` it was not checked at** — an unqualified
+not the check and never become one.
+
+**The rule does not only kill — the same `q = 2` collision above is the case
+where it rescued an answer.** `1/sqrt 6` was supported by nothing but that
+coincidence, and varying `q` overturned the *argument* while the derived
+`q`-dependent form reproduced the *number* exactly. Read the rule as buying
+standing rather than as a cull: a form that survives three `q` is worth more than
+the same digits at one `q` whether it lives or dies, and the constant you rescue
+this way is the one you can then quote at a `q` nobody measured.
+
+**State the `q` a form was checked at every time you quote it, and state the `q`
+it was not checked at** — an unqualified
 closed form reads as `q`-general, which is a claim nobody made. **This rule is
 not local to this step**: it governs every closed form in Phase 2, and 2.6, 2.7
 and §A G4 invoke it by name.
@@ -2367,6 +2429,40 @@ it.** `graphs/complete` records in its open items that its `A(n)` is fitted
 label looks obtainable, and — in its own words — that **it must be pointwise, not
 `L2`**. That is this step, identified and left open, which is a different and
 better state than closed with a decimal. Read it before starting your own.
+
+**Worked instance — the step ran end to end on `graphs/star`, and the payoff
+above is what it paid.** `families/graphs/star/eigenvector.py`, `theory.tex` §4,
+`13.2 s`: the dominant eigenvector is the **degree-1 Krawtchouk mode times a
+tilt, plus the hub's back-reaction**, `u_1(a) = sqrt n [G(y) + c_hub H(y)/(n-1)]`
+in `y = |a|/n`. **One approximation** — the profile is smooth on the scale `1/n`
+— **and no free constant**: the normalisation is fixed by `int G^2 dpi = 1` and
+the exponent by requiring smoothness at the node. (That `L2` condition is a
+*normalisation*, not evidence. It fixes a scale; the pointwise checks then test
+the shape. Nothing is read off a norm distance, which is what the warning above
+forbids.) What came back that was not put in:
+
+- **Two amplitude constants, `[F] -> [D]`**, replacing decimals that could not
+  fail — the form checked at `q = 2,3,4,5` and **at every label**, the constants
+  verified against the measured `A/n` at `q = 2,3,4`.
+- **The eigenvalue, not as an input but quantised out**: smoothness at the node
+  forces the ODE's exponent to be a positive integer, giving
+  `n(1 - lambda_j) -> j(1 - q^-2)` and moving the gap constant *and* the ladder
+  from `[F]` to `[D]`. This is the collapse-two-objects-into-one claim, cashed.
+- **Which label leads**, previously measured and now derived, margin matching to
+  a few percent — and decided entirely by the back-reaction term.
+- **The subleading modes free**, `u_j -> He_j(sqrt n G)/sqrt(j!)`, Hermite
+  polynomials in the *same* profile; `G` is §0.5's Koenigs linearizer.
+- **The `L2` warning above, with a worked instance behind it**: the plain
+  Krawtchouk mode has `L2` overlap `1 - 1.2e-3` with the truth while its
+  pointwise value at the anticoncentration label is `23%` wrong.
+
+**And this step is one the literature asked for.** `theory/sources/`'s closing
+line on the star reads *"It may be possible to understand these results more
+clearly by determining the dominant eigenvectors of the star graph."* It was
+posed as an open direction and left undone; it is five lines of adiabatic
+elimination once the fast coordinate is named. Treat that as the prior for the
+other cells — **the reason nobody has the eigenvector is usually that nobody
+tried it, not that it is hard.**
 
 ### 2.6 Semi-empirical eigenvalue — do the slope before the amplitude
 

@@ -61,7 +61,7 @@ perfect matching
   & \na & \na & \na \\[3pt]
 \texttt{graphs/cycle}
   & $0.400$ & $0.400$ & $e^{-2/5}=0.670$
-  & $2.500\,\ln(\fitted{0.045}\,n^2/\varepsilon)$
+  & $2.500\,\ln(0.04503\,n^2/\varepsilon)^{f}$
   & \na & $2.500\,\ln(1.73/\varepsilon)^{a}$
   & $2.500\,\ln(20.9/\varepsilon)^{b}$ \\[3pt]
 \texttt{graphs/path}
@@ -91,6 +91,10 @@ $^{d}$ \textbf{measured 2026-08-30}: $A(n)=c\,n$, $A/n\to0.4082$ over $n=16..448
 argmax $(0,n-1)$ with tie count $1$.  $c(2)$ agrees with $1/\sqrt6$ to $7\times10^{-5}$
 and is \textbf{not promoted} --- at $q=3,4$ the same construction fits no companion
 form.\quad
+$^{f}$ \textbf{DERIVED 2026-08-30}, no longer fitted: $a=4s^2/\pi^2$ with
+$s=\frac{q-1}{q+1}$, from an \emph{exact} dominant eigenvector.  $A/n^2$ divided by
+$a(q)$ is $0.999975$ at \emph{every} $q$ at $n=256$.  The refuted $10c/(9\pi^2)$
+coincided with it at $q=2$ only, because $10c=4$ and $((q+1)/(q-1))^2=9$ there.\quad
 $^{e}$ \textbf{no $A\lambda^T$ form exists} (\texttt{rem:rank} proves no legal
 truncation rank), so the number is the eventual \emph{rate} and there is no
 amplitude to find. That is a result, not a gap.\par}

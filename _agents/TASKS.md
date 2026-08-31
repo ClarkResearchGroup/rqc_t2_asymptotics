@@ -6813,3 +6813,65 @@ in `theory/`, which is not his.
 
 **Not fixed, noticed:** `phase1.py:82-84` carries a **third copy** of the sentence
 auditor finding F38 marks false.
+
+## THE CYCLE'S EIGENVECTOR IS EXACT — and it derives `a`, retiring the last purple cell
+Not semi-empirical. In the character basis the same-sign edge kernel is
+**block-TRIANGULAR in the wall number** — each domain wall of `S` hops one step with
+amplitude `c/n` and the wall number never increases. So the dominant mode is a
+**two-wall state, i.e. an ARC**; zero total momentum makes its coefficient a
+function of arc **length** alone; and the two ways it leaves the sector are a
+**Dirichlet condition**. **The profile is a sine and nothing else is available.**
+
+    u_1(a) = sum_{x!=y} sin(pi d(x,y)/n) Z_x(a) Z_y(a) + beta      (|a| even; 0 odd)
+    beta   = -2 n c sin(pi/n)/(1 - 2c cos(pi/n))  ->  -2 pi q/(q-1)^2
+
+> **The eigenvalue is the QUANTISATION CONDITION, not an input** — 2.5b's
+> collapse-two-objects-into-one, cashed.
+
+**No fitted constant:** `beta` is determined **twice independently** — from
+`Ku = lambda u`, and from `pi_0`-orthogonality as `-E[v]` — **agreeing to 1e-15 at
+every (n,q).** Componentwise `n x deviation` **2.8e-15 to 2.2e-13** over n=5..16 at
+q=2,3,4,5; pointwise **<= 1.2e-11 at EVERY label**. Never an L2 distance.
+
+**AND IT DERIVES `a`:**
+
+    a(q) = 4 s^2/pi^2 = 4(q-1)^2/(pi^2 (q+1)^2),   s = (q-1)/(q+1)
+
+`0.04503164` at q=2 against the fitted `0.04503 +- 0.00005`; `a(3)/a(2) = 9/4`
+against a measured 2.249; **`A/n^2` divided by `a(q)` is `0.999975` at EVERY q at
+n=256.** Gated to 4e-15 against the `2^n` route and to 1.4e-9 against a depth-curve
+`A(n)` sharing no code with either.
+
+**Why the refuted `10c/(9 pi^2)` read right at q=2:** `10c = 10q/(q^2+1)` is **4**
+there and `((q+1)/(q-1))^2` is **9**, so it coincides with the derived form **at
+q=2 and nowhere else.** The q=2 collision, explained rather than just caught.
+
+**The momentum lead went all the way, plus a rule nobody had:** `psi_j(n-l) =
+(-1)^{j+1} psi_j(l)`, so **odd `j` sits in the even-`|a|` block and even `j` in the
+odd one**, and `u_j(0^n) = 0` **identically** for even `j` (measured 2.4e-32). The
+visible ladder at `0^n` is `j = 1,3,5,...` — **which is WHY `g_eff = 2 g_out(1)`
+exactly**, a fact previously measured and unexplained.
+
+**`beta` is the cycle's analogue of the star's hub back-reaction, and it has the
+shape 2.5b predicts:** ablating it is **CAUGHT by the equation** (`n x dev` flat at
+2.17 -> 1.14, not `1/n`) and **MISSED at the dominant label**, where `A` is off by
+only 35% falling like `1/n^2`. **Cheapest-first would have kept the wrong form** —
+third family to demonstrate that.
+
+## TWO MORE 2.5b DEFECTS, and the second is structural
+1. **2.5b has no branch for "the form is EXACT."** Its done-when is phrased as a
+   deviation *falling at the order the eigenvalue lives at*, and its two failure
+   shapes are "stalls" and "grows". **When `n x deviation` comes back at the float
+   floor, neither applies and the criterion reads as though the check did not
+   run.** Not hypothetical — the cycle is the **second** family with an
+   algebraically closed answer.
+2. **Both previously worked instances are LUMPED-CHAIN families**, where the route
+   is a change of *coordinate* on a slow variable and the fast one is a **site**.
+   **The cycle has no lumping at all** (`Stab(b)` trivial, 64 of 64 orbits at n=6),
+   and the route that worked was a change of **BASIS** — characters — with the
+   "fast coordinate" being the **wall number, a SECTOR INDEX rather than a site.**
+   2.5b's adiabatic-elimination recipe **does not cover that**, and a family with
+   no reduction reads the section as not applying to it. **He had to supply this
+   himself rather than take it from the playbook.**
+
+**Three families, three different mechanisms, and 2.5b describes one.**

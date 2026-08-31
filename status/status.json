@@ -234,8 +234,8 @@
   },
   "form": {
    "spectral_gap": "done",
-   "anticoncentration": "stuck",
-   "relative_weak": "partial",
+   "anticoncentration": "done",
+   "relative_weak": "done",
    "relative_strong": "no",
    "additive_weak": "partial",
    "additive_strong": "partial",

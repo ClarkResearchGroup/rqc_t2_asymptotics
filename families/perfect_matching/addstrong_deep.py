@@ -49,6 +49,17 @@ unit the TARGET is expressed in (the notion).  One field is not enough on a
 depth row, and it is the target's unit that was wrong on the same-sign side --
 see `ladder.py`, where the same correction had to be made.
 
+`PATTERN.md` SECTION C 2.3b (`C/A`) DOES NOT APPLY HERE, and saying so is
+better than silently omitting it.  That step asks every additive number to
+carry `C/A`, the conditioning of a RANK-`r` TRUNCATION of the deviation
+vector.  This route performs no truncation: it propagates the exact `2n`-state
+chain, and its readout is the notion itself.  There is no `r`, no discarded
+mode, and therefore no `C`.  What replaces it as the conditioning statement is
+the pair `plateau_ratio` (the curve has not floored) and `control_noise` (an
+injected relative perturbation moves a crossing by `O(eta)` and does not
+amplify with `n`), both recorded per row / per stage.  The `C/A` question is
+live for a rank-`r` ESTIMATE of this notion and this module does not make one.
+
 WHAT THIS ROUTE IS AND IS NOT, unchanged from `stage_additive_strong` and
 restated because a deeper `eps` does not widen a label claim: the route
 propagates ONE label.  It equals `additive_strong` only inside the label

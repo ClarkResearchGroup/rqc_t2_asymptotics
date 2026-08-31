@@ -65,3 +65,35 @@ ragged.
 the floor — a factor of 2 on the dominant cost.
 **Costs:** the deep tail is unavailable for an amplitude fit. That is fine here
 because §2.4 rules out the amplitude-times-eigenvalue shape anyway.
+
+### The MPS route, and the fact that its bond SATURATES
+**What:** carry the label deviation as a matrix product state, apply each
+half-layer as `floor(n/2)` two-site gates with one SVD each
+(`families/brickwork/tn.py`).
+**Why it works:** a half-layer is a product of DISJOINT nearest-neighbour gates,
+i.e. a bond-1 MPO — there is nothing to sum over, so there is no per-edge
+recompression. And the Schmidt rank of the deviation **peaks at `T ~ 4` and then
+decays**, because the state is relaxing to a product measure; the depths that
+matter (`eps = 1e-2 .. 1e-8`, `T = 26..100`) are all on the cheap side of that
+peak. The peak itself stops growing: bond 26 at `n=16`, 38 at `n=32`, **37 at
+`n=96` and at `n=128`.** A saturating bond and a depth growing like `ln n` make
+the cost **linear in `n`**.
+**Speedup:** 0.15 s at `n=16`, 0.48 s at `n=32`, 1.35 s at `n=64`, 3.13 s at
+`n=128` — for the ~100 layers that reach `eps = 1e-8`. The exact
+`all_labels_cycle` route binds at `n=13` and only to `eps=1e-5`. This is a
+factor of ~10 in `n` and three decades in `eps`, in less wall clock.
+**Costs:** truncated, so every number carries its `rtol` and its measured bond;
+and `max_a`/`sum_a |.|` over labels are unavailable, so this route gives
+`eps_diag` and not the additive notions. See the shared entry for the deviation
+gauge and the reprojection, which are what make the tolerance mean anything.
+
+### Do not run the exhaustive max at large `n` — it is the one stage that gets worse
+**What:** `tn_all_labels` runs `2^n` curves.
+**Why it works — and where it stops:** one curve is milliseconds, so the max is
+free at `n <= 10` (56 s for 1024 labels) and out of reach by `n = 16`. Every
+other stage gets *cheaper* per unit of `n` as `n` grows; this one doubles.
+**Speedup:** it extends the exhaustive leader test from the dense route's `n=12`
+to `n=12` at far greater DEPTH (57 layers rather than the dense route's usable
+~50), which is where the claim was weakest, not to larger `n`.
+**Costs:** above `n=10` the max becomes a lower bound over
+`tn_curves.competitor_labels`, and the record must say so — it does.

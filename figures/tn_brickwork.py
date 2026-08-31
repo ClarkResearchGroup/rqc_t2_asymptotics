@@ -1,0 +1,159 @@
+"""The brickwork matrix-product route: the paper's figure, extended, and the
+two things extending it shows.
+
+TOP -- `plots/brickwork_nscaling.png` rebuilt and carried past its own endpoint.
+Points are `eps_diag` at the entangled-boundaries label `[1 0 ... 0 1]` from
+`families/brickwork/tn.py`; lines are the paper's closed form
+`f(n,q,eps) = alpha (ln n - ln eps) + beta`
+(`theory/sources/belkin_2designs.tex` eq. brickwork_alpha/brickwork_beta), which
+had never been compared against data in this repo -- `theory.tex` open question
+4.  Two vertical marks say what is new: `n = 13`, where the exact all-label
+route stops, and `n = 50`, where the paper's figure stops.
+
+MIDDLE -- the residual, which is the actual result and is not visible in the top
+panel because it is under one layer everywhere.  The paper says the deviations
+*"will shrink as eps -> 0 and n -> infinity"*.  **The first half is measured
+true -- the curves are ordered by eps and the drift per ln n falls monotonically
+from +0.237 at 1e-1 to +0.101 at 1e-6 -- and the second half is measured
+false**: at every fixed eps the residual GROWS with n across the whole range.
+The residual is positive, which is the sign a lower bound should have.
+
+The zigzag below n ~ 14 is **the odd/even-n alternation, not noise**: the open
+chain's odd half-layer has floor((n-1)/2) gates, so odd and even n are
+structurally different circuits, and `f` is a smooth function of n that cannot
+follow that.  It washes out once n is large enough for the one-gate difference
+to stop mattering, which is exactly where the residual starts its clean climb.
+
+BOTTOM -- why the ring stops where it does.  Depth-to-reach for both cells (left
+axis) against the peak MPS bond (right axis).  The chain's bond SATURATES at 37
+and its cost is linear in n; the ring's does not, because an MPS cut of a ring
+is two cuts of the physical system, and its cost is roughly the cube of that.
+The same wrap bond is behind the exponent 4 rather than 2 in `lambda_1`, the
+parity blocks not being isospectral, and the leader label -- four differences,
+one cause.
+
+Data: both cells' `results/tn.json`.  No re-run required.
+"""
+import json
+
+import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+OPEN = json.load(open(f'{ROOT}/families/brickwork/open_boundary/results/tn.json'))
+RING = json.load(open(
+    f'{ROOT}/families/brickwork/periodic_boundary/results/tn.json'))
+
+import sys
+sys.path.insert(0, ROOT)
+from families.brickwork import tn_curves as TC                    # noqa: E402
+
+EPS = ('0.1', '0.01', '0.001', '0.0001', '1e-05', '1e-06')
+COL = {'0.1': '#7b3fa0', '0.01': '#1f4e79', '0.001': '#2e7d32',
+       '0.0001': '#c07000', '1e-05': '#c00000', '1e-06': '#444444'}
+
+
+def series(rec, key):
+    ns = np.array([r['n'] for r in rec['reach']], float)
+    v = np.array([r.get(key, np.nan) if r.get(key) is not None else np.nan
+                  for r in rec['reach']], float)
+    return ns, v
+
+
+fig, axes = plt.subplots(3, 1, figsize=(7.8, 10.4))
+
+# ---------------------------------------------------------------- top
+ax = axes[0]
+NMAX = max(r['n'] for r in OPEN['reach'])
+grid = np.logspace(np.log10(4), np.log10(NMAX*1.1), 300)
+for e in ('0.01', '0.0001', '1e-06'):
+    ns, v = series(OPEN, f'T_{e}')
+    ax.plot(grid, [TC.paper_depth(n, float(e), 2) for n in grid], '-',
+            color=COL[e], lw=1.1, alpha=.85, zorder=1)
+    ax.plot(ns, v, 'o', color=COL[e], ms=4.5, zorder=3,
+            label=rf'$\varepsilon={float(e):g}$')
+ax.axvline(13, color='0.55', ls=':', lw=1.2)
+ax.axvline(50, color='0.25', ls='--', lw=1.2)
+ax.text(13, 3, ' exact route stops', rotation=90, va='bottom', ha='right',
+        fontsize=7.5, color='0.4')
+ax.text(50, 3, " paper's figure stops", rotation=90, va='bottom', ha='right',
+        fontsize=7.5, color='0.3')
+ax.set_xscale('log')
+TICKS = [t for t in (4, 6, 8, 10, 13, 20, 32, 50, 80, 128, 256) if t <= NMAX]
+ax.set_xticks(TICKS)
+ax.set_xticklabels([str(t) for t in TICKS])
+ax.minorticks_off()
+ax.set_xlim(3.6, NMAX*1.15)
+ax.set_ylabel('depth to reach, in LAYERS')
+ax.set_xlabel('$n$')
+ax.set_title('Open brickwork: measured $\\varepsilon_{\\rm diag}$ crossing '
+             '(points) vs the paper\'s $f(n,q,\\varepsilon)$ (lines)',
+             fontsize=10.5)
+ax.grid(alpha=.25)
+ax.legend(fontsize=8, loc='upper left')
+
+# -------------------------------------------------------------- middle
+ax = axes[1]
+for e in EPS:
+    ns, T = series(OPEN, f'T_{e}')
+    f = np.array([TC.paper_depth(n, float(e), 2) for n in ns])
+    d = OPEN['model_drift'][e]
+    ax.plot(ns, T - f, 'o-', color=COL[e], ms=4, lw=1.1,
+            label=rf'$\varepsilon={float(e):g}$: drift/$\ln n$ '
+                  rf'$={d["slope_per_ln_n"]:+.3f}$')
+ax.axhline(0.0, color='0.3', lw=1.0)
+ax.set_xscale('log')
+T2 = [t for t in (4, 8, 16, 32, 64, 128, 256) if t <= NMAX]
+ax.set_xticks(T2)
+ax.set_xticklabels([str(t) for t in T2])
+ax.minorticks_off()
+ax.set_xlim(3.6, NMAX*1.15)
+ax.set_ylabel(r'$T_{\rm measured} - f$  (layers)')
+ax.set_xlabel('$n$')
+ax.set_title('The residual: under one layer everywhere, shrinking in '
+             r'$\varepsilon$, GROWING in $n$', fontsize=10.5)
+ax.annotate('odd/even $n$ alternation, not noise', xy=(8.0, -0.10),
+            xytext=(11.5, -0.19), fontsize=7.5, color='0.35',
+            arrowprops=dict(arrowstyle='->', color='0.55', lw=.8))
+ax.set_ylim(-0.26, None)
+ax.grid(alpha=.25)
+ax.legend(fontsize=7.5, loc='upper left', ncol=2)
+
+# -------------------------------------------------------------- bottom
+ax = axes[2]
+for rec, name, c, m in ((OPEN, 'open', '#1f4e79', 'o'),
+                        (RING, 'periodic', '#c00000', 's')):
+    ns, v = series(rec, 'T_1e-06')
+    ax.plot(ns, v, m + '-', color=c, ms=4.5, lw=1.2,
+            label=f'{name}: depth to $\\varepsilon=10^{{-6}}$')
+ax.set_xscale('log')
+T2 = [t for t in (4, 8, 16, 32, 64, 128, 256) if t <= NMAX]
+ax.set_xticks(T2)
+ax.set_xticklabels([str(t) for t in T2])
+ax.minorticks_off()
+ax.set_xlim(3.6, NMAX*1.15)
+ax.set_ylabel('depth to reach, in LAYERS')
+ax.set_xlabel('$n$')
+ax.grid(alpha=.25)
+
+ax2 = ax.twinx()
+for rec, name, c, m in ((OPEN, 'open', '#1f4e79', 'o'),
+                        (RING, 'periodic', '#c00000', 's')):
+    ns = np.array([r['n'] for r in rec['reach']], float)
+    bd = np.array([r['bond'] for r in rec['reach']], float)
+    ax2.plot(ns, bd, m + '--', color=c, ms=3.5, lw=1.0, alpha=.55,
+             label=f'{name}: peak MPS bond')
+ax2.set_yscale('log')
+ax2.set_ylabel('peak bond dimension (dashed)')
+h1, l1 = ax.get_legend_handles_labels()
+h2, l2 = ax2.get_legend_handles_labels()
+ax.legend(h1 + h2, l1 + l2, fontsize=7.5, loc='upper left')
+ax.set_title('Why the ring stops earlier: its bond does not saturate',
+             fontsize=10.5)
+
+fig.tight_layout()
+out = f'{ROOT}/figures/tn_brickwork.png'
+fig.savefig(out, dpi=170)
+print('wrote', out)

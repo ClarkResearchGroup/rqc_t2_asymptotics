@@ -40,7 +40,7 @@ INK = '#111111'
 #: marker sizes.  `MS` is the small opaque dot; `BIG_MS` is the big translucent
 #: disk, which is always drawn BEHIND the dot so a dot can sit inside one.
 MS = 9.0
-BIG_MS = 15.0
+BIG_MS = 7.0
 HALO_ALPHA = 0.3
 LW = 1.4
 

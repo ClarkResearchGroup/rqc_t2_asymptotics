@@ -307,3 +307,68 @@ structure is probably the same free-fermion picture with a different momentum
 quantisation and a degeneracy pattern, not a different physics. Nobody has
 worked it out. `theory.tex` here claims only `lambda_1`, deliberately, and
 should keep doing so until this is settled.
+
+---
+
+## 2026-08-30 — the matrix-product route (see the open cell's notes for the build)
+
+The engine, the four early mistakes, the reprojection table and the gauge
+comparison are in `families/brickwork/open_boundary/working_notes.md` and are
+not repeated. Three things are specific to this cell.
+
+### 1. The wrap bond is cheap; the ring is not
+
+The odd layer's `(0, n-1)` is applied by a SWAP network. The obvious worry — a
+transient bond blow-up while site `n-1` walks across the chain — **does not
+happen**: measured at `n = 12, 16, 20, 24, 28, 32`, the transient maximum equals
+the bond at the END of the layer, every time. The alternative (the end-to-end
+gate as a long-range MPO) is worse: that gate has MPO rank **4** (singular
+values `1.140, 1.140, 0.140, 0.140` at `q=2`), multiplying every bond by 4.
+
+What IS expensive is the ring itself. An MPS cut of a ring is two cuts of the
+physical system. Peak bond: 16 (n=12), 32 (16), 63 (20), 109 (24), 187 (32),
+239 (40) — against the chain's **flat 37 at every n >= 32, including 256**.
+
+### 2. The shift automorphism, from a third direction
+
+Starting the alternating word on the odd half-layer instead of the even one:
+
+| cell | deviation vector | diagonal readout |
+|---|---|---|
+| open | 5.85e-01 | 1.50e+01 |
+| periodic | 8.10e-02 | **8.88e-16** |
+
+`phase0.stage_shift` measures the same fact from the permutation side and
+`ensemble.strong_notions_rescued_by_shift` states it. The `8.88e-16` is that
+statement. **The `8.10e-02` beside it is the half that is easy to forget** — the
+ring's rows do move, and a future readout that is not label-blind inherits the
+left column, not the right one. This forced a test rewrite: the shared
+"every corruption moves the vector by > 0.1" assertion is false here, and
+turning it into a per-cell assertion is what surfaced the fact.
+
+### 3. `LABEL_CLAIM['verified_n']` contradicts its own exceptions list
+
+The claim records `verified_n: (4, 10)` for the all-zeros representative, and
+its exceptions list says *"n = 4: the tie set coincides with the open cell's, so
+the two cells agree at n = 4 and the contrast only appears from n = 6."*
+
+Measured here, exhaustively over all `2^n` labels: at `n = 4` the max is
+attained by `0101`/`1010` and the all-zeros label sits at ratio **0.1296** at
+every depth, `T >= 4` included. At `n = 6, 8, 10` the claim holds exactly
+(ratio `1.000000`). So the exceptions list is right and `verified_n` should read
+`(6, 10)`.
+
+**Not edited.** `LABEL_CLAIM` is the family's claim and a range is part of it;
+flagged here and in `README.md` for whoever owns it. `tn_leader.py` keeps `n = 4`
+in its default sweep on purpose — a claim's stated exception is worth measuring
+rather than skipping.
+
+### And one thing this cell does not get
+
+There is no published `f(n,q,eps)` for the ring — the paper writes that the
+periodic case follows "by a similar strategy" and does not carry it out — so
+stage 2 is **skipped rather than run against the open cell's form**. That
+`beta` is derived from the chain's one-wall eigenspace and the ring's minimal
+domain-wall configuration has two walls; that is the same fact as the exponent
+4 against 2 in `predicted_period_lam1`. Substituting it would be the
+same-connectivity-wrong-object error one level up from the layer rule.

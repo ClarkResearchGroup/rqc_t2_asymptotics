@@ -109,3 +109,56 @@ and the reach is a MEMORY reach: `8 * 4^n` bytes is 2.00 GiB at n=14 and
 32.0 GiB at n=16. The step is `16x` per size, so no plausible memory ceiling
 changes which side of it you land on — but a ceiling *does* decide how many
 depths and sectors you may hold at once. See SF4/SF5.
+
+### The deviation gauge, and reprojecting the stationary mode every step
+**What:** propagate `d = K^T(b,.) - K_Haar(b,.)` instead of `K^T(b,.)`, and
+after every layer subtract `<d, 1_C> pi_C` for each closed class `C`.
+**Why it works:** two separate facts, and the second is the one that surprises.
+(1) A truncation — SVD, low-rank, blocked float32, anything — commits an error
+proportional to the CURRENT norm of what is being carried. `||d||` decays with
+the answer and `||K^T(b,.)||` does not, so the deviation gauge holds the
+relative error fixed instead of letting it grow like `1/eps`. (2) `sum_a d(a)`
+is identically zero and is CONSERVED by any row-stochastic layer, so the error
+a truncation injects lands partly on the stationary mode — **the one mode that
+does not decay.** An error injected at depth 4 is still there, at full size, six
+orders of magnitude later. `A7` fixes the count of stationary modes at two per
+sector and both must go, not just the obvious one: a truncation can also leak
+across the same-sign sector's parity blocks, and the leaked component's
+stationary part persists too.
+**Applies to:** every family and every approximate route. It is a property of
+the kernel being row-stochastic with a known Haar limit, which is the whole
+grid. **It is not only for tensor networks** — any route that truncates,
+lumps, or samples has the same two problems. `PATTERN.md` §0.6 item 6 already
+prescribes the deviation half; the reprojection half is what makes it work, and
+must be the ADDITIVE gauge where `A6` fails (both brickwork cells, even depth).
+**Speedup:** not a speedup — a reach. Brickwork MPS, `n=28` periodic, `T=34`,
+against `rtol=1e-13`: `rtol=1e-8` gives `1.3e-2` relative without the
+reprojection and `4.5e-8` with; `rtol=1e-6` gives `1.5e+0` and `6.7e-6`. At
+`n=14`, depth 40, one tolerance: **447x** better on the open chain and
+**1.06e7x** on the ring. In curve terms it is the difference between a route
+that stops at `eps ~ 1e-4` and one that reaches `1e-8`.
+**Costs:** one `O(n chi^2)` contraction and one `O(n chi^3)` recompression per
+layer — an O(1) factor. And a real trap: at a size where the truncation does not
+bite (brickwork `n=6`, exact bond 8, `rtol=1e-7`) the with/without runs are
+bit-identical, so a demonstration written there shows nothing. Pin the test where
+the truncation actually bites.
+
+### Brickwork is the EASY case for MPS, and the archived-route note says the opposite
+**What:** a brickwork half-layer is a product of disjoint nearest-neighbour
+gates — a **bond-1 MPO** — so one layer is `n/2` two-site gates and one SVD
+each: textbook TEBD.
+**Why it works:** upstream archived its MPS route (`tools/mps_t2.py`) at
+"90–700x slower than dense CSR", and that cost is **entirely** the edge
+AVERAGE: its layer is `K = (1/m) sum_e G_e`, a bond-6 MPO paying `O(m n)` small
+factorisations per layer. Brickwork's layer is not a sum, so it pays none of it.
+**Applies to:** `brickwork/*` only, as stated. `graphs/*` are `edge_averaged`
+and DO pay the penalty that archived the route — this entry is not a licence to
+port it there. `perfect_matching` is a mixture over matchings, worse still.
+**Speedup:** open chain `n=128` in 3.1 s at bond 37, 100 layers, against the
+exact route's wall at `n=13`. The bond SATURATES (37 at `n=32`, 96 and 128
+alike), so cost is linear in `n`. The ring does not saturate — an MPS cut of a
+ring is two physical cuts — 32 at `n=16`, 239 at `n=40`, cost ~`chi^3`.
+**Costs:** it is a truncated route and must report its truncation; and `max_a`
+and `sum_a |.|` over labels are unavailable, so the additive/TVD notions are
+out of reach and only single amplitudes and product-weighted quadratic forms
+are readable.

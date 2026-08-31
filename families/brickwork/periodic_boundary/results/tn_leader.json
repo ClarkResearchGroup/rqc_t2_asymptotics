@@ -1,0 +1,186 @@
+{
+ "budget": {
+  "actual_seconds": 56.244,
+  "predicted_seconds": 70.048,
+  "ratio": 0.803,
+  "verdict": "ok",
+  "what": "brickwork/periodic_boundary exhaustive leader test"
+ },
+ "claim_min_T": 4,
+ "code_version": 1,
+ "cost_seconds": 56.24,
+ "depth_unit": "layers",
+ "family": "brickwork/periodic_boundary",
+ "generated_by": "families/brickwork/periodic_boundary/tn_leader.py",
+ "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "label_claim": {
+  "exceptions": [
+   "n = 4: the tie set coincides with the open cell's, so the two cells agree at n = 4 and the contrast only appears from n = 6.",
+   "Verified at one depth (T = 14) so far; the open cell is verified over T = 4..20 and this one is not. Do not quote a T range for it.",
+   "Below the roundoff floor every label ties; gate on floor AND plateau.",
+   "Not checked at q = 3."
+  ],
+  "kind": "curve",
+  "q": [
+   2
+  ],
+  "representative": "a = [0 0 ... 0] (the all-zeros collision label)",
+  "sector": "same",
+  "statistic": "even-bond wall class: (sym, sym, ..., sym)",
+  "status": "[V] measured. NOT stated anywhere upstream -- the paper writes that the periodic case follows \"by a similar strategy\" and does not carry it out.",
+  "tie_count": "2^(n/2), exactly tied",
+  "verified_T": [
+   14,
+   14
+  ],
+  "verified_n": [
+   4,
+   10
+  ]
+ },
+ "leader": [
+  {
+   "argmax_bits": [
+    "0101",
+    "1010"
+   ],
+   "argmax_over_depths": [
+    5,
+    10
+   ],
+   "claim_min_T": 4,
+   "claimed_attains_max": false,
+   "claimed_label": 0,
+   "claimed_over_max_min": 0.12959999999999963,
+   "depth": 11,
+   "exhaustive": true,
+   "labels": 16,
+   "n": 4,
+   "shallow_argmax": [
+    5,
+    9,
+    10
+   ],
+   "shallow_claimed_over_max_min": 0.12959999999999997,
+   "ties_over_depths": [
+    2,
+    4
+   ]
+  },
+  {
+   "argmax_bits": [
+    "000000",
+    "000011",
+    "001111",
+    "111111"
+   ],
+   "argmax_over_depths": [
+    0,
+    3,
+    15,
+    63
+   ],
+   "claim_min_T": 4,
+   "claimed_attains_max": true,
+   "claimed_label": 0,
+   "claimed_over_max_min": 0.9999999999999893,
+   "depth": 17,
+   "exhaustive": true,
+   "labels": 64,
+   "n": 6,
+   "shallow_argmax": [
+    21,
+    63
+   ],
+   "shallow_claimed_over_max_min": 0.12959999999999974,
+   "ties_over_depths": [
+    2,
+    8
+   ]
+  },
+  {
+   "argmax_bits": [
+    "00000000",
+    "00001100",
+    "00110000",
+    "00111111",
+    "11110000",
+    "11111111"
+   ],
+   "argmax_over_depths": [
+    0,
+    12,
+    48,
+    63,
+    240,
+    255
+   ],
+   "claim_min_T": 4,
+   "claimed_attains_max": true,
+   "claimed_label": 0,
+   "claimed_over_max_min": 0.9999999999999803,
+   "depth": 22,
+   "exhaustive": true,
+   "labels": 256,
+   "n": 8,
+   "shallow_argmax": [
+    72,
+    85,
+    170
+   ],
+   "shallow_claimed_over_max_min": 0.09390258227848061,
+   "ties_over_depths": [
+    2,
+    16
+   ]
+  },
+  {
+   "argmax_bits": [
+    "0000000000",
+    "0000000011",
+    "1100110011",
+    "1111001100",
+    "1111001111",
+    "1111110011",
+    "1111111111"
+   ],
+   "argmax_over_depths": [
+    0,
+    3,
+    819,
+    972,
+    975,
+    1011,
+    1023
+   ],
+   "claim_min_T": 4,
+   "claimed_attains_max": true,
+   "claimed_label": 0,
+   "claimed_over_max_min": 0.9999999998834372,
+   "depth": 25,
+   "exhaustive": true,
+   "labels": 1024,
+   "n": 10,
+   "shallow_argmax": [
+    341,
+    677,
+    972
+   ],
+   "shallow_claimed_over_max_min": 0.06401637209302295,
+   "ties_over_depths": [
+    1,
+    2,
+    32
+   ]
+  }
+ ],
+ "notion": "eps_diag",
+ "q": 2,
+ "route": "tn_all_labels",
+ "sector": "same",
+ "status": "[V]",
+ "tolerance": {
+  "chi_max": 512,
+  "rtol": 1e-11
+ }
+}

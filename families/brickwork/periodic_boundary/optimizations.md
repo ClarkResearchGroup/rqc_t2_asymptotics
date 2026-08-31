@@ -44,3 +44,37 @@ work for a two-depth gate by reading out mid-propagation.
 **Costs:** one row rather than sixteen, so the `q=3` gate here is weaker than the
 open cell's all-rows `n=3, q=3` gate. Recorded in `routes()` and in the README,
 because the even-`n` restriction is what removes the cheap `n=3` rung.
+
+### The MPS route on a ring: the wrap bond is cheap, the ring itself is not
+**What:** the same TEBD route as the open cell (`families/brickwork/tn.py`),
+with the odd layer's wraparound gate `(0, n-1)` applied by a SWAP network —
+walk site `n-1` down beside site `0`, apply, walk it back.
+**Why it works:** `2(n-2)` extra factorisations per odd layer, and — measured —
+**the transient bond during the swap network never exceeds the bond the state
+already has at the end of the layer** (`transient max == natural max` at
+`n = 12, 16, 20, 24, 28, 32`). So the obvious worry about the swap network is
+not the problem. The alternative, applying the end-to-end gate as a long-range
+MPO, is worse: that gate has MPO rank **4** (singular values
+`1.140, 1.140, 0.140, 0.140` at `q=2`), so it multiplies every bond by 4 before
+recompression, against the swap network's transient factor of 2 on one bond at
+a time.
+**Speedup:** none over the alternative worth quoting; it is the cheaper of two
+correct implementations, and the measurement is here so nobody re-derives it.
+**Costs:** `O(n)` extra SVDs per period.
+
+### The ring's bond does NOT saturate, and that is the whole open/periodic cost gap
+**What:** budget the ring at roughly `chi^3` with `chi` still growing in `n`,
+not at the chain's linear cost.
+**Why it works:** an MPS cut of a ring is **two** cuts of the physical system,
+so the ring pays for both arcs. Measured peak bond (deviation gauge,
+`rtol=1e-11`): 16 at `n=12`, 32 at `n=16`, 63 at `n=20`, 109 at `n=24`, 187 at
+`n=32`, 239 at `n=40` — against the chain's flat 37 at every `n >= 32`.
+**Speedup:** it is a cost model, not a speedup: 0.21 s at `n=16`, 1.22 s at
+`n=24`, 5.8 s at `n=32`, 17.2 s at `n=40`. Putting `n=40` in the default sweep
+took the whole file from 90 s to 176 s and broke the cap with a single point.
+`tn_phase.curve_cost` carries this and the open cell's is a different function.
+**Costs:** the ring stops around `n = 40..48` inside the 120 s cap where the
+chain reaches `n = 128` — a genuine asymmetry, not a missing optimisation. The
+bond peaks at `T ~ 4` and decays here too, so it is the SHALLOW depths that
+cost; a route that only wanted `T >= 15` would be much cheaper and does not
+exist because the shallow depths are how you get to the deep ones.

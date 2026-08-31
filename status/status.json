@@ -1,6 +1,257 @@
 {
- "_schema": "data{notion:[max_n, converged?]}  form/writeup{notion: done|partial|stuck|no}  plots, theory.",
+ "_addstrong_route": "additive/measurable strong reach 4096 via mixed_chain's MARKED chain (class-mass TVD from the weight-1 Pauli, S_{n-1} orbits). The old n<=14 ceiling was the dense 2^n route, not a limit of the family. form stays STUCK: the O(1) is eps-dependent, spread 1.90 layers over eps in [1e-1,1e-9], so no single kappa works -- now measured here, not imported.",
+ "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction.",
+ "_covered_by_proof": "spectral_gap_strong and measurable_weak equal rows that have their own figure, BY PROOF (prop:sectorsim, prop:meas), confirmed bitwise. They must NOT get separate curves: a figure there would restate a proposition as evidence.",
+ "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at.",
  "_note": "data colour is a SUBJECTIVE call -- can we see convergence to a clean asymptotic form yet -- not an n threshold. Populated by hand 2026-08-30; provenance in status/provenance.md.",
+ "_q_caveat": "perfect_matching's large-n series are q=2 ONLY. q=3 and q=5 appear at n<=64 in lamstar.json's parity split and n=16 in support_audit.json, nowhere else. My earlier scan reported q=[2,3,5] for the gap because those q appear somewhere in those records, not because a large-n series exists at them -- the same over-report class as the n=4 failure.",
+ "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted.",
+ "_schema": "data{notion:[max_n, converged?]}  form/writeup{notion: done|partial|stuck|no}  plots, theory.",
+ "brick/open": {
+  "audited": "no",
+  "data": {
+   "additive_strong": [
+    14,
+    false
+   ],
+   "additive_weak": [
+    14,
+    false
+   ],
+   "anticoncentration": [
+    256,
+    true
+   ],
+   "measurable_strong": [
+    14,
+    false
+   ],
+   "measurable_weak": [
+    14,
+    false
+   ],
+   "relative_strong": [
+    10,
+    false
+   ],
+   "relative_weak": [
+    256,
+    true
+   ],
+   "spectral_gap": [
+    256,
+    true
+   ]
+  },
+  "form": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "done",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "done",
+   "spectral_gap": "done"
+  },
+  "plots": "done",
+  "theory": "done",
+  "writeup": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "done",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "done",
+   "spectral_gap": "done"
+  }
+ },
+ "brick/peri": {
+  "audited": "no",
+  "data": {
+   "additive_strong": [
+    14,
+    false
+   ],
+   "additive_weak": [
+    14,
+    false
+   ],
+   "anticoncentration": [
+    40,
+    false
+   ],
+   "measurable_strong": [
+    14,
+    false
+   ],
+   "measurable_weak": [
+    14,
+    false
+   ],
+   "relative_strong": [
+    12,
+    false
+   ],
+   "relative_weak": [
+    40,
+    false
+   ],
+   "spectral_gap": [
+    40,
+    true
+   ]
+  },
+  "form": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "no",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "no",
+   "spectral_gap": "done"
+  },
+  "plots": "done",
+  "theory": "done",
+  "writeup": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "partial",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "partial",
+   "spectral_gap": "done"
+  }
+ },
+ "complete": {
+  "audited": "no",
+  "data": {
+   "additive_strong": [
+    10,
+    false
+   ],
+   "additive_weak": [
+    10,
+    false
+   ],
+   "anticoncentration": [
+    256,
+    true
+   ],
+   "measurable_strong": [
+    10,
+    false
+   ],
+   "measurable_weak": [
+    10,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "relative_weak": [
+    10,
+    false
+   ],
+   "spectral_gap": [
+    8192,
+    true
+   ]
+  },
+  "form": {
+   "additive_strong": "partial",
+   "additive_weak": "partial",
+   "anticoncentration": "done",
+   "measurable_strong": "partial",
+   "measurable_weak": "partial",
+   "relative_strong": "no",
+   "relative_weak": "done",
+   "spectral_gap": "done"
+  },
+  "plots": "no",
+  "theory": "done",
+  "writeup": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "done",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "no",
+   "spectral_gap": "done"
+  }
+ },
+ "cycle": {
+  "audited": "no",
+  "data": {
+   "additive_strong": [
+    10,
+    false
+   ],
+   "additive_weak": [
+    10,
+    false
+   ],
+   "anticoncentration": [
+    18,
+    false
+   ],
+   "measurable_strong": [
+    10,
+    false
+   ],
+   "measurable_weak": [
+    10,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "relative_weak": [
+    10,
+    false
+   ],
+   "spectral_gap": [
+    24,
+    true
+   ]
+  },
+  "form": {
+   "additive_strong": "partial",
+   "additive_weak": "partial",
+   "anticoncentration": "done",
+   "measurable_strong": "partial",
+   "measurable_weak": "partial",
+   "relative_strong": "no",
+   "relative_weak": "done",
+   "spectral_gap": "done"
+  },
+  "plots": "no",
+  "theory": "done",
+  "writeup": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "partial",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "no",
+   "spectral_gap": "done"
+  }
+ },
+ "families": [
+  "perfect_matching",
+  "complete",
+  "star",
+  "cycle",
+  "path",
+  "brick/open",
+  "brick/peri"
+ ],
  "notions": [
   "spectral_gap",
   "anticoncentration",
@@ -11,22 +262,89 @@
   "measurable_weak",
   "measurable_strong"
  ],
- "families": [
-  "perfect_matching",
-  "complete",
-  "star",
-  "cycle",
-  "path",
-  "brick/open",
-  "brick/peri"
- ],
- "perfect_matching": {
+ "path": {
+  "audited": "no",
   "data": {
+   "additive_strong": [
+    10,
+    false
+   ],
+   "additive_weak": [
+    10,
+    false
+   ],
+   "anticoncentration": [
+    10,
+    false
+   ],
+   "measurable_strong": [
+    10,
+    false
+   ],
+   "measurable_weak": [
+    10,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "relative_weak": [
+    10,
+    false
+   ],
    "spectral_gap": [
+    10,
+    true
+   ]
+  },
+  "form": {
+   "additive_strong": "partial",
+   "additive_weak": "partial",
+   "anticoncentration": "partial",
+   "measurable_strong": "partial",
+   "measurable_weak": "partial",
+   "relative_strong": "no",
+   "relative_weak": "partial",
+   "spectral_gap": "done"
+  },
+  "plots": "no",
+  "theory": "done",
+  "writeup": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "no",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "no",
+   "spectral_gap": "done"
+  }
+ },
+ "perfect_matching": {
+  "audited": "no",
+  "data": {
+   "additive_strong": [
+    4096,
+    true
+   ],
+   "additive_weak": [
     1024,
     true
    ],
    "anticoncentration": [
+    1024,
+    true
+   ],
+   "measurable_strong": [
+    4096,
+    true
+   ],
+   "measurable_weak": [
+    1024,
+    true
+   ],
+   "relative_strong": [
     1024,
     true
    ],
@@ -34,125 +352,38 @@
     80,
     true
    ],
-   "relative_strong": [
+   "spectral_gap": [
     1024,
-    true
-   ],
-   "additive_weak": [
-    1024,
-    true
-   ],
-   "additive_strong": [
-    4096,
-    true
-   ],
-   "measurable_weak": [
-    1024,
-    true
-   ],
-   "measurable_strong": [
-    4096,
     true
    ]
   },
   "form": {
-   "spectral_gap": "done",
-   "anticoncentration": "done",
-   "relative_weak": "done",
-   "relative_strong": "done",
-   "additive_weak": "done",
    "additive_strong": "stuck",
-   "measurable_weak": "done",
-   "measurable_strong": "stuck"
-  },
-  "writeup": {
-   "spectral_gap": "done",
-   "anticoncentration": "done",
-   "relative_weak": "done",
-   "relative_strong": "done",
    "additive_weak": "done",
-   "additive_strong": "done",
+   "anticoncentration": "done",
+   "measurable_strong": "stuck",
    "measurable_weak": "done",
-   "measurable_strong": "done"
+   "relative_strong": "done",
+   "relative_weak": "done",
+   "spectral_gap": "done"
   },
   "plots": "done",
   "theory": "done",
-  "audited": "no"
- },
- "complete": {
-  "data": {
-   "spectral_gap": [
-    8192,
-    true
-   ],
-   "anticoncentration": [
-    256,
-    true
-   ],
-   "relative_weak": [
-    10,
-    false
-   ],
-   "relative_strong": [
-    null,
-    false
-   ],
-   "additive_weak": [
-    10,
-    false
-   ],
-   "additive_strong": [
-    10,
-    false
-   ],
-   "measurable_weak": [
-    10,
-    false
-   ],
-   "measurable_strong": [
-    10,
-    false
-   ]
-  },
-  "form": {
-   "spectral_gap": "done",
-   "anticoncentration": "done",
-   "relative_weak": "done",
-   "relative_strong": "no",
-   "additive_weak": "partial",
-   "additive_strong": "partial",
-   "measurable_weak": "partial",
-   "measurable_strong": "partial"
-  },
   "writeup": {
-   "spectral_gap": "done",
+   "additive_strong": "done",
+   "additive_weak": "done",
    "anticoncentration": "done",
-   "relative_weak": "no",
-   "relative_strong": "no",
-   "additive_weak": "no",
-   "additive_strong": "no",
-   "measurable_weak": "no",
-   "measurable_strong": "no"
-  },
-  "plots": "no",
-  "theory": "done",
-  "audited": "no"
+   "measurable_strong": "done",
+   "measurable_weak": "done",
+   "relative_strong": "done",
+   "relative_weak": "done",
+   "spectral_gap": "done"
+  }
  },
  "star": {
+  "audited": "no",
   "data": {
-   "spectral_gap": [
-    448,
-    true
-   ],
-   "anticoncentration": [
-    448,
-    true
-   ],
-   "relative_weak": [
-    448,
-    true
-   ],
-   "relative_strong": [
+   "additive_strong": [
     40,
     false
    ],
@@ -160,7 +391,11 @@
     40,
     false
    ],
-   "additive_strong": [
+   "anticoncentration": [
+    448,
+    true
+   ],
+   "measurable_strong": [
     40,
     false
    ],
@@ -168,275 +403,71 @@
     40,
     false
    ],
-   "measurable_strong": [
+   "relative_strong": [
     40,
     false
+   ],
+   "relative_weak": [
+    448,
+    true
+   ],
+   "spectral_gap": [
+    448,
+    true
    ]
   },
   "form": {
-   "spectral_gap": "done",
-   "anticoncentration": "done",
-   "relative_weak": "done",
-   "relative_strong": "done",
-   "additive_weak": "done",
    "additive_strong": "partial",
-   "measurable_weak": "done",
-   "measurable_strong": "no"
-  },
-  "writeup": {
-   "spectral_gap": "done",
-   "anticoncentration": "done",
-   "relative_weak": "done",
-   "relative_strong": "done",
    "additive_weak": "done",
-   "additive_strong": "no",
+   "anticoncentration": "done",
+   "measurable_strong": "no",
    "measurable_weak": "done",
-   "measurable_strong": "no"
+   "relative_strong": "done",
+   "relative_weak": "done",
+   "spectral_gap": "done"
   },
   "plots": "done",
   "theory": "done",
-  "audited": "no"
- },
- "cycle": {
-  "data": {
-   "spectral_gap": [
-    24,
-    true
-   ],
-   "anticoncentration": [
-    18,
-    false
-   ],
-   "relative_weak": [
-    10,
-    false
-   ],
-   "relative_strong": [
-    null,
-    false
-   ],
-   "additive_weak": [
-    10,
-    false
-   ],
-   "additive_strong": [
-    10,
-    false
-   ],
-   "measurable_weak": [
-    10,
-    false
-   ],
-   "measurable_strong": [
-    10,
-    false
-   ]
-  },
-  "form": {
-   "spectral_gap": "done",
+  "writeup": {
+   "additive_strong": "no",
+   "additive_weak": "done",
    "anticoncentration": "done",
+   "measurable_strong": "no",
+   "measurable_weak": "done",
+   "relative_strong": "done",
    "relative_weak": "done",
-   "relative_strong": "no",
-   "additive_weak": "partial",
-   "additive_strong": "partial",
-   "measurable_weak": "partial",
-   "measurable_strong": "partial"
-  },
-  "writeup": {
-   "spectral_gap": "done",
-   "anticoncentration": "partial",
-   "relative_weak": "no",
-   "relative_strong": "no",
-   "additive_weak": "no",
-   "additive_strong": "no",
-   "measurable_weak": "no",
-   "measurable_strong": "no"
-  },
-  "plots": "no",
-  "theory": "done",
-  "audited": "no"
+   "spectral_gap": "done"
+  }
  },
- "path": {
-  "data": {
-   "spectral_gap": [
-    10,
-    true
-   ],
-   "anticoncentration": [
-    10,
-    false
-   ],
-   "relative_weak": [
-    10,
-    false
-   ],
+ "identified_to": {
+  "_what": "data = how far the VALUE was computed. identified_to = how far it was verified to BE the notion, as [max_n, max_T, note]. They differ by 73x in n and 129x in T on the strong rows. Adam C21 / F46-F52.",
+  "perfect_matching": {
    "relative_strong": [
-    null,
-    false
-   ],
-   "additive_weak": [
-    10,
-    false
+    14,
+    12,
+    "q=2; q=3 to n=12, T in {4,8,12}"
    ],
    "additive_strong": [
-    10,
-    false
-   ],
-   "measurable_weak": [
-    10,
-    false
+    14,
+    12,
+    "q=2 only; q>=3 unverified in-repo"
    ],
    "measurable_strong": [
-    10,
-    false
-   ]
-  },
-  "form": {
-   "spectral_gap": "done",
-   "anticoncentration": "partial",
-   "relative_weak": "partial",
-   "relative_strong": "no",
-   "additive_weak": "partial",
-   "additive_strong": "partial",
-   "measurable_weak": "partial",
-   "measurable_strong": "partial"
-  },
-  "writeup": {
-   "spectral_gap": "done",
-   "anticoncentration": "no",
-   "relative_weak": "no",
-   "relative_strong": "no",
-   "additive_weak": "no",
-   "additive_strong": "no",
-   "measurable_weak": "no",
-   "measurable_strong": "no"
-  },
-  "plots": "no",
-  "theory": "done",
-  "audited": "no"
- },
- "brick/open": {
-  "data": {
-   "spectral_gap": [
+    14,
     12,
-    true
-   ],
-   "anticoncentration": [
-    18,
-    false
-   ],
-   "relative_weak": [
-    18,
-    false
-   ],
-   "relative_strong": [
-    null,
-    false
+    "= additive_strong by prop:meas at k=2"
    ],
    "additive_weak": [
-    null,
-    false
-   ],
-   "additive_strong": [
-    null,
-    false
+    14,
+    12,
+    "arg_additive_same; must NOT inherit relative weak's n=80"
    ],
    "measurable_weak": [
-    null,
-    false
-   ],
-   "measurable_strong": [
-    null,
-    false
+    14,
+    12,
+    "= additive_weak by prop:meas"
    ]
-  },
-  "form": {
-   "spectral_gap": "done",
-   "anticoncentration": "stuck",
-   "relative_weak": "stuck",
-   "relative_strong": "no",
-   "additive_weak": "no",
-   "additive_strong": "no",
-   "measurable_weak": "no",
-   "measurable_strong": "no"
-  },
-  "writeup": {
-   "spectral_gap": "done",
-   "anticoncentration": "partial",
-   "relative_weak": "partial",
-   "relative_strong": "no",
-   "additive_weak": "no",
-   "additive_strong": "no",
-   "measurable_weak": "no",
-   "measurable_strong": "no"
-  },
-  "plots": "no",
-  "theory": "done",
-  "audited": "no"
+  }
  },
- "brick/peri": {
-  "data": {
-   "spectral_gap": [
-    12,
-    true
-   ],
-   "anticoncentration": [
-    12,
-    false
-   ],
-   "relative_weak": [
-    12,
-    false
-   ],
-   "relative_strong": [
-    null,
-    false
-   ],
-   "additive_weak": [
-    null,
-    false
-   ],
-   "additive_strong": [
-    null,
-    false
-   ],
-   "measurable_weak": [
-    null,
-    false
-   ],
-   "measurable_strong": [
-    null,
-    false
-   ]
-  },
-  "form": {
-   "spectral_gap": "done",
-   "anticoncentration": "stuck",
-   "relative_weak": "stuck",
-   "relative_strong": "no",
-   "additive_weak": "no",
-   "additive_strong": "no",
-   "measurable_weak": "no",
-   "measurable_strong": "no"
-  },
-  "writeup": {
-   "spectral_gap": "done",
-   "anticoncentration": "partial",
-   "relative_weak": "partial",
-   "relative_strong": "no",
-   "additive_weak": "no",
-   "additive_strong": "no",
-   "measurable_weak": "no",
-   "measurable_strong": "no"
-  },
-  "plots": "no",
-  "theory": "partial",
-  "audited": "no"
- },
- "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at.",
- "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction.",
- "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted.",
- "_q_caveat": "perfect_matching's large-n series are q=2 ONLY. q=3 and q=5 appear at n<=64 in lamstar.json's parity split and n=16 in support_audit.json, nowhere else. My earlier scan reported q=[2,3,5] for the gap because those q appear somewhere in those records, not because a large-n series exists at them -- the same over-report class as the n=4 failure.",
- "_covered_by_proof": "spectral_gap_strong and measurable_weak equal rows that have their own figure, BY PROOF (prop:sectorsim, prop:meas), confirmed bitwise. They must NOT get separate curves: a figure there would restate a proposition as evidence.",
- "_addstrong_route": "additive/measurable strong reach 4096 via mixed_chain's MARKED chain (class-mass TVD from the weight-1 Pauli, S_{n-1} orbits). The old n<=14 ceiling was the dense 2^n route, not a limit of the family. form stays STUCK: the O(1) is eps-dependent, spread 1.90 layers over eps in [1e-1,1e-9], so no single kappa works -- now measured here, not imported."
+ "_half_a_is_a_theorem": "The reduction is TWO claims. Half A -- the global pair max sits on the diagonal -- is now DERIVED [D], unconditional in n, q and T: a PM layer is a uniform average of tensor products of orthogonal projectors, so Phi^T is PSD at every T and the pi-symmetrised label kernel is a Gram matrix. Validated on a NEGATIVE case too (tests/witness.py mixed is not PSD, lam_min=-7.9e-2, and its 5x counterexample is odd powers of that eigenvalue, vanishing at even T). Half B -- that the diagonal is the weight-1 one -- is the only thing measured, and it is what identified_to bounds. NB the theorem is about the GLOBAL pair max: at n=10, 1013 of 1024 ROWS attain their max off-diagonal."
 }

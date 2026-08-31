@@ -181,6 +181,26 @@ def a6_holds(depth):
     return depth % 2 == 1 or depth == 0
 
 
+def dominant_label(n):
+    """ The representative of `LABEL_CLAIM`: `a = [1 0 0 ... 0 0 1]`.
+
+    The paper's **entangled boundaries** experiment -- antisymmetric on the two
+    endpoints of the line, symmetric in the bulk -- and a MEMBER of the exactly
+    tied argmax set, attaining the max at ratio `1.000000` for `n = 4..12`,
+    `T = 4..20`, `q = 2`.  Site 0 is the most significant bit, matching
+    `families.brickwork.curves.entangled_boundaries`, which is where this comes
+    from rather than being spelled out twice.
+
+    **This is a claim, not a fact**, and its status is `LABEL_CLAIM['status']`:
+    measured, never proved, here and upstream.  A route that maxes over labels
+    reports whether this label won; a route that cannot afford to max reports
+    that it assumed it.  `families/brickwork/tn_curves.py` does the first below
+    the exhaustive reach and the second above it.
+    """
+    from families.brickwork.curves import entangled_boundaries
+    return entangled_boundaries(n)
+
+
 def routes():
     """ The named routes producing a number for this family, with the `n` range
     each is valid on (`CONVENTIONS.md` section 3). """
@@ -205,6 +225,39 @@ def routes():
                     '120 s cap. Gives anticoncentration-style single-label '
                     'curves and a LOWER bound on the relative error, never the '
                     'max over labels.',
+        },
+        'tn_single_label': {
+            'what': 'MPS/TEBD on the label deviation d = K^T(b,.) - K_Haar(b,.), '
+                    'one label, alternating half-layers as bond-1 MPOs, with '
+                    'the stationary component reprojected out after every '
+                    'layer (families/brickwork/tn.py)',
+            'valid_n': (3, 512),
+            'exact': False,
+            'truncated': True,
+            'note': 'NOT exact -- singular values below rtol=1e-11 of their '
+                    "own cut's largest are discarded -- and the accuracy is "
+                    'reported rather than assumed: agreement with the exact '
+                    'all_labels_cycle route is 1e-15 ABSOLUTE at n=4,6 (both '
+                    'sectors, every label, every depth), agreement with '
+                    'single_label_cycle is <1e-9 relative at n=14 over 30 '
+                    'layers, and rtol 1e-9 vs 1e-12 agree to 5e-8 at n=128. '
+                    'Cost is LINEAR in n because the bond saturates at 37: '
+                    '0.15 s at n=16, 1.35 s at n=64, 3.13 s at n=128 for the '
+                    '~100 layers that reach eps=1e-8. The upper valid_n is a '
+                    'budget statement, not a wall.',
+        },
+        'tn_all_labels': {
+            'what': 'tn_single_label run over all 2^n labels to a common '
+                    'depth, for the genuine max and the dominant-label claim',
+            'valid_n': (3, 11),
+            'exact': False,
+            'truncated': True,
+            'note': '2^n curves, so this is the one route that gets WORSE with '
+                    'n rather than better -- 56 s at n=10, ~2 min at n=12. It '
+                    'still beats all_labels_cycle (n=13, and only to eps=1e-5) '
+                    'on depth rather than on n. Above its reach the max is a '
+                    'LOWER BOUND over tn_curves.competitor_labels and the '
+                    'record says so.',
         },
         'definitions_oracle_cycle': {
             'what': 'K^T(b,a) = Tr[Pi_a Phi^T(Pi_b)]/Tr Pi_b on the full '

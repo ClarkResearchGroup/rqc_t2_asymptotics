@@ -167,6 +167,25 @@ def strong_notions_rescued_by_shift(depth):
     return True
 
 
+def dominant_label(n):
+    """ The representative of `LABEL_CLAIM`: the all-zeros collision label.
+
+    **NOT the open cell's leader.**  The ring's argmax is the all-SYMMETRIC
+    even-bond wall class, of which all-zeros is a member; the paper's
+    entangled-boundaries label is beaten here by a factor growing to `16x` by
+    `n = 10`.  Anyone carrying the open cell's leader across the boundary
+    condition gets a number that looks right at `n = 4` and is wrong by 16x at
+    `n = 10`, which is why each cell names its own.
+
+    Same status as the open cell's: `[V]` measured over `LABEL_CLAIM
+    ['verified_n']`, at ONE depth, never proved -- and not stated anywhere
+    upstream, since the paper writes that the periodic case follows "by a
+    similar strategy" and does not carry it out.
+    """
+    del n
+    return 0
+
+
 def routes():
     """ Named routes with their valid `n` range (`CONVENTIONS.md` section 3). """
     return {
@@ -185,6 +204,41 @@ def routes():
             'valid_n': (4, 26),
             'exact': True,
             'note': 'even n only; 13.7 s at n=24, T=10.',
+        },
+        'tn_single_label': {
+            'what': 'MPS/TEBD on the label deviation d = K^T(b,.) - K_Haar(b,.), '
+                    'one label, alternating half-layers as bond-1 MPOs, with '
+                    'the stationary component reprojected out after every '
+                    'layer (families/brickwork/tn.py)',
+            'valid_n': (4, 64),
+            'exact': False,
+            'truncated': True,
+            'note': 'NOT exact -- singular values below rtol=1e-11 of their '
+                    "own cut's largest are discarded -- and the accuracy is "
+                    'reported rather than assumed: agreement with the exact '
+                    'all_labels_cycle route is 1e-15 ABSOLUTE at n=4,6 (both '
+                    'sectors, every label, every depth), agreement with '
+                    'single_label_cycle is <1e-9 relative at n=14 over 30 '
+                    'layers, and rtol 1e-9 vs 1e-12 agree to 5e-8 at n=128. '
+                    'Cost is NOT linear in n here: an MPS cut of a ring is TWO '
+                    'cuts of the physical system, so the bond keeps growing '
+                    'where the chain saturates -- 32 at n=16, 109 at n=24, 239 '
+                    'at n=40 -- and the cost is roughly cubic in it. 0.21 s at '
+                    'n=16, 1.22 s at n=24, 5.8 s at n=32, 17 s at n=40. Even n '
+                    'only.',
+        },
+        'tn_all_labels': {
+            'what': 'tn_single_label run over all 2^n labels to a common '
+                    'depth, for the genuine max and the dominant-label claim',
+            'valid_n': (4, 10),
+            'exact': False,
+            'truncated': True,
+            'note': '2^n curves, so this is the one route that gets WORSE with '
+                    'n rather than better -- 56 s at n=10, ~2 min at n=12. It '
+                    'still beats all_labels_cycle (n=13, and only to eps=1e-5) '
+                    'on depth rather than on n. Above its reach the max is a '
+                    'LOWER BOUND over tn_curves.competitor_labels and the '
+                    'record says so.',
         },
         'definitions_oracle_cycle': {
             'what': 'K^T from the definitions on the full (q^2)^n two-copy '

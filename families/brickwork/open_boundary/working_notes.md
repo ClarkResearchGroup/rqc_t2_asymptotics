@@ -448,3 +448,230 @@ wrong and so is the framing. Nothing intrudes: the band members and the products
 are all in the spectrum at every `n`, and the **ordering is simply not by `j`**.
 At n=8 the third largest eigenvalue is `mu_1^2 mu_2^2`, which is a genuine
 two-wall state and not an interloper. Corrected in `theory.tex`.
+
+---
+
+## 2026-08-30 — the matrix-product route
+
+### What was built
+
+- `families/brickwork/tn.py` — a self-contained MPS/TEBD engine on the `2^n`
+  label space, in the Hadamard basis. **STAGING LOCATION**, same argument as
+  `cycle_driver.py`: both cells need it, both cells are one owner's.
+- `families/brickwork/tn_curves.py` — curves, the paper's `f(n,q,eps)`, the
+  max over labels, and the truncation-convergence control.
+- `families/brickwork/_tn_driver.py` — the five-stage runner and `leader_test`.
+- `families/brickwork/*/tn_phase.py`, `.../tn_leader.py` — the two entry points.
+- `tests/test_brickwork_tn.py` — 41 tests, 2 marked slow.
+- `figures/tn_brickwork.py`.
+
+### What was ported from `random_circuit_concentration`, and what deliberately was not
+
+The user's repo reaches `n ~ 40..52` via `building_brickworks
+.permutation_basis_double_brickwork` + `multiplicative_errors_t2.IrrepData`:
+slice every two-site gate in half through its **rank-2** bond, which puts the
+state on the `n/2` gate bonds and gives an exact `2^(n/2)` object. Two things
+were taken and two were not.
+
+**Taken:** the shape of the experiment (one fixed label evolved, not a max), the
+ragged-max combination rule (`exact_timeseries_max` — though see below), and the
+closed form `f(n,q,eps)` with its `alpha`/`beta`.
+
+**Not taken — the basis.** That code is in the PERMUTATION basis;
+`shared/kernels.py`'s header says why this repo is not, and the sizes here are
+past where it says precision goes (`n ~ 35`). Everything here is the Hadamard
+label basis, where the layer is entrywise non-negative.
+
+**Not taken — the `2^(n/2)` reduction itself.** It is exact and it is a good
+route (it is the Archivist's R5, and both `theory.tex` files list it as an open
+item). But `2^(n/2)` still doubles every two sites, and an MPS with a bounded
+bond is linear in `n`. Measured: `n = 256` in 13.6 s at bond 37, against R5's
+`2^128`. **R5 is not superseded as a CHECK** — it is exact where this is
+truncated — and it is still worth building for that reason.
+
+**A subtlety worth recording about the old code, since it looks like the same
+quantity and may not be.** Its `IrrepData` label has length `N//2` and lives on
+the gate bonds, i.e. it indexes the PAIR-level commutant (the pair's `I`/`S`,
+whose label is the site-pair XOR). This repo's labels are SITE-level. The
+pair-level projector is a SUM of site-level ones over a wall class, so the
+pair-level multiplicative error is an aggregate of the site-level ratios and is
+`<=` the site-level max. Whether the two coincide was not settled here. What
+was settled is that the site-level number computed here agrees with the paper's
+`f` to under a layer, which is the comparison that matters.
+
+### Four things that were got wrong first, in the order they were found
+
+1. **`reproject` returned a new object while the gates mutated in place**, so
+   `apply_cycle(state, ..., modes=modes)` with the return value dropped did NO
+   reprojection. Invisible except that the with/without corruption margins came
+   back **bit-identical**. Fixed by `LabelMPS.adopt`, making the whole API
+   in-place. *A mixed mutation convention is not a style question when one of
+   the two paths is the accuracy of the route.*
+2. **The reprojection demo was written at `n = 6`,** where the exact bond is 8
+   and `rtol = 1e-7` discards nothing — so it compared two bit-identical runs
+   and would have "passed" for ever. Moved to `n = 14`. *A demonstration at a
+   size where the mechanism is off is not a weak demonstration, it is none.*
+3. **`wall_class_representatives` was written as a shortcut for the max over
+   labels** on the reasoning that `K^T(b,.)` depends on `b` only through its
+   wall class (true) and the argmax tie set is one wall class (true). Neither
+   implies the value is constant on a class, because `eps_diag` also reads the
+   COLUMN `b`. Measured within-class relative spread at `T=12`, `q=2`: **2.00
+   (n=6), 1.99 (n=8), 1.98 (n=9), 1.96 (n=10)** — of order the value itself,
+   with sign changes inside a class. The shortcut is now a **refuted claim
+   pinned in the refuted direction** in the test suite.
+4. **The ragged-max rule was ported and then dropped.** Running each label to
+   its own `eps_stop` retires a curve at a transient ZERO CROSSING (`eps_diag`
+   is signed and does cross) and pads it with that zero for ever. Replaced by a
+   common depth taken from the cell's own leader, which needs no truncation
+   test at all. Also: the max must be over `|eps|`, not signed `eps`.
+
+### The stationary reprojection is the whole route
+
+`sum_a d(a) = 0` is conserved; a truncation injects mass on the stationary
+mode; that mode is the only one that does not decay. Measured at `n = 28`
+periodic, `T = 34`, against `rtol = 1e-13`:
+
+| rtol | no reprojection | with |
+|---|---|---|
+| 1e-10 | 4.0e-05 | 1.0e-09 |
+| 1e-08 | 1.3e-02 | 4.5e-08 |
+| 1e-06 | 1.5e+00 | 6.7e-06 |
+
+and at `n = 14`, depth 40, one tolerance: **447x** better open, **1.06e7x** ring.
+Promoted to `OPTIMIZATIONS.md` because it is a property of every truncating
+route on a row-stochastic kernel, not of tensor networks.
+
+### The gauge, measured rather than argued
+
+`||d||_2/|d(b)|` at `eps ~ 1e-4`, exact route, open cell:
+
+| n | `d` | `d/sqrt(pi)` | `d/pi` |
+|---|---|---|---|
+| 8 | 5.88 | 3.31 | 5.39 |
+| 12 | 8.54 | 6.10 | 19.5 |
+| 16 | 9.86 | 9.57 | 66.8 |
+| 18 | 11.0 | 12.6 | 130. |
+| growth | 1.062^n | 1.141^n | 1.373^n |
+
+`d/pi` is the tempting gauge — it makes the readout `eps` itself and the fixed
+point constant — and it is the worst by an exponential factor. This ratio is
+what multiplies `rtol` into the reported error, so it is computed at run time
+and recorded as `err_bar`.
+
+### What the route does NOT do, so nobody reads more into it
+
+- No `max_a` and no `sum_a |.|`, so **the additive/TVD notions are unavailable**
+  and `relative_weak` is available only through the diagonal collapse.
+- Same sector only in practice; `A1` is false at even depth anyway, so the four
+  strong notions are unavailable at half the depths by licence, not by route.
+- The exhaustive max stops at `n = 10` (`2^n` curves). Above it the reported max
+  is a lower bound over a named competitor set.
+
+---
+
+## 2026-08-30 (later) — a CORRECTION to the entry above, and it changes a reach
+
+The entry above, item 3 under "Four things that were got wrong first", says
+`wall_class_representatives` "was written as a shortcut for the max over labels"
+and that the shortcut is refuted, with the measured within-class spread of
+`eps_diag` (1.96–2.00) as the refutation. **The measurement is right and the
+conclusion drawn from it was too broad.** The user asked whether there should
+not be only `2^(n/2)` distinct labels. There should, and there are.
+
+### What is actually true, measured at `0.0e+00`
+
+For every `T >= 1`, the whole ROW `K^T(b, .)` depends on `b` only through
+
+    label_class(n, b) = (even-bond wall pattern, bits of any site the even
+                         layer does not cover)
+
+Measured `|K^T(b,.) - K^T(b',.)|_max = **0.0e+00**` for every pair within a
+class, and the relative spread of the ROW FUNCTIONAL `max_a |K/H - 1|` is also
+**`0.0e+00`**, at `n = 6, 7, 8, 9, 10, 11`, `T = 1..12`, both cells.
+
+Why: a same-sign two-site gate's output distribution depends on its pair only
+through `b_i XOR b_j` — `edge_kernel`'s rows `00` and `11` are identical, and so
+are `01` and `10`. The even layer therefore forgets everything about `b` except
+the wall pattern on the bonds it covers.
+
+    open, n even    2^(n/2)        classes
+    open, n odd     2^((n+1)/2)    -- site n-1 is idle in the even layer
+    periodic        2^(n/2)        -- every layer covers
+
+**So `relative_weak` is a class function and `max over 2^ceil(n/2) classes` IS
+the max over all `2^n` labels.**
+
+### Why the two statements are not in conflict
+
+`eps_diag(b) = K^T(b,b)/pi(b) - 1` ties the COLUMN to the row. Every member of a
+class shares the row; each member reads a **different column** out of it. So the
+row is class-constant and the diagonal is not, and the spread of 1.96–2.00 is
+real. The error was reading "the diagonal proxy is not class-constant" as "the
+class reduction does not apply", when the class reduction applies to the notion
+and not to the proxy.
+
+### Two consequences, and the second is a reach
+
+1. **A bug, fixed.** `wall_class_representatives` set the trailing site to `0` at
+   odd `n`, so it emitted `2^floor(n/2)` labels where there are
+   `2^ceil(n/2)` classes — **half the classes**, and any max over it would have
+   silently understated. Taking the wall pattern alone at odd `n` gives a row
+   spread of `1.2e-1 .. 7.3e-1`, i.e. it is not a near-miss. Now complete and
+   duplicate-free at both parities, asserted in the test suite.
+2. **The exhaustive max is much cheaper than the entry above says.** That entry,
+   and `README.md`, quote the exhaustive reach as `n ~ 10..12` on the grounds of
+   `2^n` curves. The propagation count is `2^ceil(n/2)`, not `2^n`:
+   * for `relative_weak` one representative per class suffices outright, so
+     `2^ceil(n/2)` propagations, each needing `max_a` — available by densing the
+     state, which `LabelMPS.to_dense` caps at `n = 24`;
+   * even for the diagonal proxy only `2^ceil(n/2)` PROPAGATIONS are needed —
+     the remaining `2^n` is amplitude reads off states already computed, and the
+     amplitudes within one class are themselves an MPS over the `n/2` per-bond
+     choices.
+
+   **Estimated, NOT run:** `2^ceil(n/2)` curves plus one dense-and-max each puts
+   an exhaustive `relative_weak` at roughly `n = 20` in minutes and `n = 24` in
+   a couple of hours, against `n = 10..12` today. The exact `all_labels_cycle`
+   route inherits the same reduction and would go from `4^n` to `~2^(3n/2)`,
+   i.e. `n = 13 -> n ~ 17`, bounded by memory rather than time.
+
+   **This is a design note, not a result.** No class-reduced route is built, and
+   the reach figures above are arithmetic on measured per-curve costs, not
+   measurements. Nothing in `results/` uses it.
+
+### 2026-08-30 (later still) — the class route is built, gated and measured
+
+The design note above is no longer a design note. `tn_curves.max_over_classes`
+exists, `tn_leader.py` runs it, and the user settled the scope at **even `n`**,
+so it refuses odd `n` by name rather than carrying an unexercised branch.
+
+**Gate:** `relative_weak` from `2^(n/2)` propagations against the dense route's
+max over all `2^n` query rows — agrees to `1.4e-14` (n=6), `1.3e-14` (8),
+`2.8e-14` (10) open; `3.6e-13`, `4.7e-14`, `1.9e-11` periodic. Pinned.
+
+**The free half is the better half.** Because taking `max_a` needs the state
+densely anyway, every member of the class is then a lookup — so the same run
+gives `max_b |diag(b)|` over all `2^n` labels and therefore **checks the
+diagonal collapse instead of assuming it**. Measured relative gap between
+`relative_weak` and `max_b |diag(b)|`: `1e-15` at n=6..10, `3.0e-11` at n=12,
+`1.3e-10` at n=14, `2.6e-10` at n=16. The collapse was `[V]` only to `n = 12`;
+it is now checked to 16, and it is one of the two unproved claims the
+single-label route to `n = 256` rests on.
+
+**Cost, measured, open cell, curve to `eps = 1e-8`:**
+
+| n | classes | depth | time |
+|---|---|---|---|
+| 10 | 32 | 73 | 2.5 s |
+| 12 | 64 | 78 | 6.8 s |
+| 14 | 128 | 81 | 18.5 s |
+| 16 | 256 | 84 | **57.9 s** — inside the 120 s cap |
+
+`2.7x` per step of two: the class count doubles and the per-class cost grows
+about `1.35x`. Extrapolated (arithmetic, not measured): `n = 18` ~2.5 min,
+`n = 20` ~7 min, `n = 24` ~50 min, where `LabelMPS.to_dense`'s cap stops it.
+
+`driver.leader_test` — `2^n` curves, maxing the diagonal proxy — is kept rather
+than deleted: it is the direct test of the quantity the single-label route
+actually computes, and it is the only one of the two that works at odd `n`. The
+test suite exercises both.

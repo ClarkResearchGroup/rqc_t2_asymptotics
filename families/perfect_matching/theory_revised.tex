@@ -182,9 +182,7 @@ reach $\varepsilon$ is
            {\ln\big(1/\lambda_*(n,q)\big)}}
     \;+\;o(1)
 \end{gather}
-the relative error (weak) being the same: it is \eqref{eq:rv-acdepth} read at
-$\ln(1+\varepsilon)$, and $\ln(1+\varepsilon)=\varepsilon$ in the small-$\varepsilon$
-limit under either order of limits.
+and the relative error (weak) is the same.
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:rv-addweak}
@@ -204,26 +202,14 @@ every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:rv-addstrong}
 
-Here $\Lambda$ is read not in the interior but at the mixed sector's weight-one
-label, $v=q^{2}(1-1/n)$: a distance $\delta=q^{2}/n$ from the \emph{repelling}
-fixed point $v=q^{2}$, where it blows up like $C_\kappa(q)\,\delta^{-\alpha(q)}$
-(\texttt{theory/approximations.tex}, \texttt{lem:koenigsboundary}, which fixes
-$C_\kappa$, the exponent $\alpha$, and the $O(\delta)$ correction carried by the
-$1/n$ term below). For this family $\lambda_\infty=2/(q^{2}+1)$ and $F$'s
-multiplier at $v=q^{2}$ is $m=2q^{2}/(q^{2}+1)$, so the lemma's
-$\alpha=\ln(1/\lambda_\infty)/\ln m$ is
+With
 \begin{gather}
     \alpha(q)=\frac{\ln\frac{q^{2}+1}{2}}{\ln\frac{2q^{2}}{q^{2}+1}}
-\end{gather}
-Then, with the exponent $\alpha(q)+\tfrac12$ and the prefactor
-\begin{gather}
-    c(q)=\frac{\sqrt{\fitted{\kappa(q)}}\;\;C_\kappa(q)\;\;q^{-2\alpha(q)}}
-              {\sqrt{2\pi(q^{2}-1)}}
 \end{gather}
 the depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-addstrongdepth}
     \boxed{T(n,q,\varepsilon)\;=\;
-      \frac{\ln\big(c(q)\,n^{\,\alpha(q)+1/2}/\varepsilon\big)}
+      \frac{\ln\big(n^{\,\alpha(q)+1/2}/\varepsilon\big)}
            {\ln\big(1/\lambda_*(n,q)\big)}
       \;-\;\frac{q^{2}+1}{2\,(q^{2}-1)\,\ln\frac{2q^{2}}{q^{2}+1}}\cdot\frac1n}
     \;+\;O(1)
@@ -235,11 +221,7 @@ every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 \subsection{Relative Error (Strong)}
 \label{sec:rv-relstrong}
 
-The strong maximum is realised on the weight-one diagonal of the mixed sector,
-with amplitude $1/\tilde\pi(1)$, where $\tilde\pi(1)=n(q^{2}-1)/(q^{2n}-1)$ is
-the \emph{class} mass of the weight-one class --- \emph{not} the per-label
-measure $\pi(b)=\tilde\pi(1)/n$, from which it differs by the multiplicity.
-Inverted, the depth to reach $\varepsilon$ is
+The depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-relstrongdepth}
     \boxed{T(n,q,\varepsilon)\;=\;
       \frac{2\ln q}{\ln\frac{q^{2}+1}{2}}\;n

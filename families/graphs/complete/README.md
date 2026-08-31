@@ -2,8 +2,10 @@
 
 **Status:** Phases 0, 0b, 1 done and gated; section A (spectral gap) complete;
 Phase 2.1–2.9 complete for `relative_weak`/`anticoncentration` in the same-sign
-sector. Open: a closed form for the amplitude, the mixed sector's rank-2 scheme,
-and `relative_strong`.
+sector, **and 2.5b (the dominant eigenvector) landed** — the gap constant and
+the amplitude's leading constant are now derived rather than fitted. Open: the
+`O(1)` term of the amplitude, the mixed sector's rank-2 scheme, and
+`relative_strong`.
 **Aliases elsewhere:** upstream calls it `complete` too. **Do not read
 `figure_common.FIGURE_MAX_N['complete'] = 20` as a reach** — it is where an old
 cluster run stopped, and it is wrong by more than an order of magnitude.
@@ -44,7 +46,7 @@ enters it. They were one entry in `routes()` under one name until 2026-08-30,
 and that ambiguity is what made it a question rather than a lookup whether the
 `n = 8192` result below sat past a wall found in the curve. It does not.
 
-## The three results
+## The four results
 
 1. **`n(1 - lambda_1) = 6/5 - (4/5)/n + O(n^-2)`**, verified `n = 32..8192`. With
    the measured amplitude `A(n) = (3/4)(n+2)`, this makes upstream's conjectured
@@ -73,6 +75,23 @@ and that ambiguity is what made it a question rather than a lookup whether the
    required there; `r = 1` same-sign. This is `perfect_matching`'s mechanism (ii)
    confirmed in a second family.
 
+4. **The dominant eigenvector, in closed form** (`PATTERN.md` 2.5b,
+   `theory.tex` §5). With `y = |a|/n`, `s = (q-1)/(q+1)`, `ybar = (q-1)/2q`:
+
+       u_1(a) = sqrt(n) G(y),   G(y) = [(y-ybar)/sqrt(ybar(1-ybar))] * Psi(y),
+       Psi(y) = (q^2-1)/(q(2y+q-1))          [a degree-1 Krawtchouk mode x a Moebius tilt]
+
+   One approximation, **no fitted constant**. Out of it fall
+   `n(1-lambda_j) -> j 2(q^2-1)/(q^2+1)` (= `6/5 j` at `q=2`) and
+   `A/n -> 1 - q^-2` (= `3/4`), so **both halves of the deliverable's leading
+   order are derived and `s_inf = 5/6` needs no fit**; and the subleading modes
+   are `He_j(sqrt(n) G)/sqrt(j!)`. Verified pointwise at `q = 2,3,4,5`,
+   `n = 32..1024`, at every label including both extremal ones.
+   **Two things it does not do**: the `O(1)` amplitude term (the `+2` in
+   `(3/4)(n+2)` is a `q=2` artefact — `(1-q^-2)(n+2)` is refuted at `q=3`), and
+   which of the two extremal labels wins — the form makes them degenerate at
+   leading order and the margin is `O(1/n)`, measured `1 - 2.68/n` at `q=2`.
+
 ## Files
 
 - `ensemble.py` — `LAYER_RULE`, `layers(n)`, `routes()`. The registry entry point.
@@ -89,6 +108,9 @@ and that ambiguity is what made it a question rather than a lookup whether the
 - `readouts.py` — `PATTERN.md` §0.7's three-part self-check (all three run; the
   third had never been run anywhere), §C's `chi^2` bridge, and a gate proving
   this family's `eps_r`/`eps_a` are `shared.notions`' definitions.
+- `eigenvector.py` — **`PATTERN.md` 2.5b**: the closed-form dominant
+  eigenvector, its three checks run together, the untilted ablation, and the
+  recurrence route that the `eigh` one needs past `n ~ 300` (below).
 - `amplitude.py` — Phase 2.5–2.9: the amplitude from the dominant eigenvector,
   the amplitude-vs-curve argmax check, and the composed semi-empirical formula
   with its residual in layers.
@@ -106,6 +128,7 @@ or the shared `OPTIMIZATIONS.md`, with a pointer left behind rather than a copy.
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/spectral.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/phase1.py 4 6 8 12 16 20 24 32 40 48 64
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/amplitude.py
+    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/eigenvector.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/readouts.py
 
 Longest is `phase1.py` at 37 s; the rest are seconds. Every one prints a cost
@@ -136,9 +159,23 @@ pre-asymptotic plateau.
    1.31, drifting up. A replacement that survives an `n`-dependent `lambda_*` is
    in `working_notes.md` and is `eps`-independent across three decades.
 
+## A third wall, and it is not either of the two above
+
+`amplitude.dominant_mode` reads `v = phi/sqrt(Pi)` off a dense `eigh`, i.e. an
+eigenvector entry `O(n)` nats below the vector's own norm — the correctness
+audit's class 2. Its refusal bound at the all-zeros component (`q=2`) reads
+`3.2e-09` at `n=128`, `2.2e-01` at `n=256` and `inf` at `n=384`, while the true
+error against a second route is `2.5e-11 / 1.8e-11 / 1.0`. **The published
+`n=256` amplitude is right; `n=384` would have been silently wrong.** The
+all-ones component goes first, at `n=64`. `eigenvector.shoot` — the three-term
+recurrence run from each end toward the peak of `pi` — has no such wall and
+reaches `n=1024`. Neither this nor `weight_chain_curve`'s `n=2470` implies the
+other; they are different resources.
+
 ## What is not done
 
-- No closed form for the amplitude; `(3/4)(n+2)` is fitted.
+- The `O(1)` term of the amplitude. Its leading term is derived
+  (`A/n -> 1-q^-2`) and `(3/4)(n+2)`'s `+2` is fitted, `q=2`-only.
 - The mixed sector's rank-2 scheme: the rank is settled (`r = 2`) and the pair's
   splitting is measured, but no projector-based amplitude has been built.
 - `relative_strong` (the `4^n` pair max) is untouched.

@@ -140,6 +140,31 @@ def routes():
                     'so this reach is bought back only by carrying '
                     'log(1+error) end to end.',
         },
+        'weight_chain_eigenvector': {
+            'what': 'the dominant EIGENVECTOR of the same n+1-state chain in '
+                    'density coordinates, by the three-term recurrence run '
+                    'from EACH end toward the peak of pi and matched in the '
+                    'middle (eigenvector.shoot). The eigenvalue comes from '
+                    'weight_chain_spectrum; only the vector comes from here.',
+            'valid_n': (4, 1024),
+            'exact': True,
+            'note': 'A THIRD ROUTE OFF THE SAME CHAIN, with a wall that is '
+                    'neither of the other two. Reading v = phi/sqrt(Pi) off an '
+                    'eigh instead -- what amplitude.dominant_mode does -- asks '
+                    'for an eigenvector entry O(n) nats below the vector own '
+                    'norm, which is the correctness audit class 2: at q=2 the '
+                    'refusal bound at the all-zeros component is 3.2e-09 at '
+                    'n=128, 2.2e-01 at n=256 and inf at n=384, and the true '
+                    'error there is 2.5e-11 / 1.8e-11 / 1.0. So the eigh route '
+                    'is sound to n ~ 300 at q=2 (earlier at larger q, and only '
+                    'to n ~ 50 at the ALL-ONES label) and returns noise as an '
+                    'answer beyond it. This route has no such wall '
+                    '(self-mismatch ~1e-11 flat to n=1024) and is gated '
+                    'against eigh over the components eigh certifies, to '
+                    '2.2e-11, q=2,3,4,5, both parities, n=24,48,96. valid_n '
+                    'upper end is TESTED, not walled: nothing was measured '
+                    'above n=1024.',
+        },
         'weight_chain_spectrum': {
             'what': 'lambda_1 of the same-sign parity block off the SAME '
                     'n+1-state chain, as a symmetric tridiagonal eigensolve '

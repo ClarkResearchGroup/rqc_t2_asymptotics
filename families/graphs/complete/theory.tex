@@ -234,7 +234,7 @@ same curve. This is a \emph{curve} claim (\texttt{PATTERN.md} \S2.2), measured,
 not an amplitude claim. \textbf{Exceptions: $n=4$ and $n=6$.}
 \end{proposition}
 
-\begin{proposition}[The curve]\emph{[F]}
+\begin{proposition}[The curve]\emph{[F]; leading constant \emph{[D]} by \S\ref{sec:eigvec}}
 \[
    \varepsilon_r(T)\;=\;A(n)\,\lambda_1^{\,T},
    \qquad A(n)=\tfrac34(n+2)+O(1/n),
@@ -266,7 +266,10 @@ With $A$ linear and $n(1-\lambda_1)\to6/5$,
 \end{proposition}
 Upstream conjectures $5/6$ from extrapolating a fitted slope
 ($0.834\pm0.002$). Here both inputs are measured independently of any slope fit:
-the gap to $n=8192$ and the amplitude to $n=256$.
+the gap to $n=8192$ and the amplitude to $n=256$. \textbf{Both are now also
+derived} (\S\ref{sec:eigvec}): $n(1-\lambda_1)\to2(q^2-1)/(q^2+1)$ and
+$A(n)/n\to1-q^{-2}$, so $s_\infty=\frac{q^2+1}{2(q^2-1)}=\frac56$ at $q=2$
+needs no fit at all --- \emph{[D]} modulo the smoothness ansatz.
 
 \begin{remark}[Do not fit on $n\le20$]
 Measured local slope $\mathrm{d}(T/n)/\mathrm{d}\ln n$ on the $10^{-3}$ curve:
@@ -353,6 +356,222 @@ $n=20,24,32,40,48,64$ ($6,7,9,11,13,17$), against the relative argmax's $n-1$.
 The two coincide for $n\le16$ and in the same-sign sector.
 \end{proposition}
 
+
+\section{The dominant eigenvector, as an object}\label{sec:eigvec}
+
+\texttt{PATTERN.md} \S2.5b, run on this family. Everything here is the
+same-sign sector and the $h=0$ weight chain of \S2.1, restricted to one parity
+block of $|a|$; measured by \texttt{eigenvector.py} into
+\texttt{reference/eigenvector.json} in $1.9$\,s.
+
+\subsection{The form}
+Write $y=|a|/n$, $s=\frac{q-1}{q+1}$, $\bar y=\frac s{1+s}=\frac{q-1}{2q}$, and
+\[
+  A(y)=(1+s)y-s,\qquad B(y)=(1-s)y+s,\qquad c=\frac{2\sqrt s}{1+s}.
+\]
+\begin{proposition}[The dominant profile]\emph{[D, V]}\label{prop:profile}
+In density (per-label) coordinates, orthonormal in $L^2(\pi)$ of the label's own
+parity block,
+\[
+  \boxed{\;u_1(a)=\sqrt n\,G(y)\bigl(1+O(n^{-1})\bigr),\qquad
+  G(y)=c\,\frac{A(y)}{B(y)}
+  =\underbrace{\frac{y-\bar y}{\sqrt{\bar y(1-\bar y)}}}_{\text{degree-1 Krawtchouk}}
+  \times\underbrace{\frac{B(\bar y)}{B(y)}}_{\Psi(y),\ \text{the tilt}}\;}
+\]
+with $\Psi(y)=\frac{q^2-1}{q(2y+q-1)}$ and $\Psi(\bar y)=1$.
+\end{proposition}
+\emph{One approximation} --- $F$ is smooth on the scale $1/n$ --- and
+\emph{no fitted constant}: $c$ is fixed by $\int G^2\,\mathrm d\pi=1$ and the
+exponent $1$ on $A/B$ by smoothness at the node. \emph{[V]} pointwise,
+$q=2,3,4,5$, $n=32$--$1024$.
+
+\begin{remark}[The eigenvector is \emph{not} a Hahn/Krawtchouk polynomial]
+This family's open questions guessed a Hahn/Krawtchouk-type object. It is a
+Krawtchouk mode \emph{divided by a linear function}, hence not a polynomial in
+$|a|$ at all --- consistently, the space of polynomials of degree $\le d$ in $h$
+is not invariant under the weight chain (the rates are quadratic in $h$ and the
+$h^{d+1}$ coefficient carries $r-p\ne0$). The tilt is the entire content:
+$\Psi(\bar y)=1$, so the untilted mode agrees with the truth exactly where $\pi$
+puts its mass, and is wrong by $(q+1)/q$ at the ends.
+\end{remark}
+
+\subsection{Where it comes from}\label{sec:cderiv}
+The weight chain is the birth--death chain with
+$\mathrm{up}_h=r\binom{n-h}2/\binom n2$, $\mathrm{dn}_h=p\binom h2/\binom n2$,
+and $r=s^2p$ identically for
+$(p,r)=\texttt{shared/kernels.gate\_weights}(q)$. Put $u(h)=F(y)$ and
+$\lambda=1-\theta/n$; expanding $Wu=\lambda u$ to order $1/n$ leaves only the
+drift,
+\[
+  \frac{F'(y)}{F(y)}=\frac{\theta}{2D(y)},\qquad
+  D(y)=p\,y^2-r\,(1-y)^2=p\,A(y)B(y),
+\]
+and partial fractions give $F=\mathrm{const}\cdot(A/B)^{\theta/(4ps)}$. $D$
+vanishes at $y=\bar y$ --- the drift's equilibrium, which is \emph{also} where
+$\pi$ peaks --- so $F$ vanishes there and smoothness quantises the exponent.
+\begin{proposition}[The gap and the ladder, derived]\emph{[D, V]}\label{prop:gapD}
+\[
+  \boxed{\;n\,(1-\lambda_j)\;\longrightarrow\;j\cdot 4ps=j\,\frac{2(q^2-1)}{q^2+1}\;}
+\]
+which is $\tfrac65 j$ at $q=2$.
+\end{proposition}
+\emph{[V]} $j=1$: $1.19922,\ 1.59961,\ 1.76448,\ 1.84600$ at $n=1024$,
+$q=2,3,4,5$, against $1.2,\ 1.6,\ 1.76471,\ 1.84615$; $j=2$: $2.39451,\
+3.19530,\ 3.52504,\ 3.68809$ against twice those. $j=3$ agrees
+($3.58587$ against $3.6$ at $q=2$) but is converging more slowly and is not yet
+in its asymptotic regime at $n\le1024$. \textbf{This answers the open question of
+\S6}: $n(1-\lambda_1)\to6/5$ is derived, modulo the smoothness ansatz, and with
+it Prop.~\ref{prop:sinf}'s $s_\infty=5/6$ --- in general
+$s_\infty=\frac{q^2+1}{2(q^2-1)}$.
+
+\subsection{The amplitude, by evaluation}
+$c_1(b)=v(|b|)^2$, so the form gives \emph{every} label at once:
+$A(b)/n\to G(|b|/n)^2$, and at the all-zeros label
+\[
+  \boxed{\;\frac{A_{\text{anticonc}}}{n}\;\longrightarrow\;c^2=\frac{4s}{(1+s)^2}
+  =1-q^{-2}\;}
+\]
+$=3/4$ at $q=2$. \emph{[D]}; \emph{[V]} $0.751475,\ 0.889979,\ 0.938358,\
+0.960706$ at $n=1024$, $q=2,3,4,5$, residual $\propto1/n$. \textbf{This derives
+the $3/4$ that \S4.1 fitted.}
+
+\begin{remark}[The $+2$ in $\tfrac34(n+2)$ is a $q=2$ artefact]
+$n(A/n-c^2)$ reads $1.511,\ 1.116,\ 0.879,\ 0.723$ at $n=1024$,
+$q=2,3,4,5$. At $q=2$ that is $3/2=\tfrac34\times2$, so the fitted form is
+right there; but $(1-q^{-2})(n+2)$ would need $1.778$ at $q=3$ against a
+measured $1.116$. So $A(n)=(1-q^{-2})(n+2)$ is \textbf{refuted}: the leading
+constant is \emph{[D]} and the $O(1)$ term remains \emph{[F]} and is
+\emph{not} $2c^2$. It is the next order in $1/n$ and deriving it needs a second
+approximation; it was deliberately not fitted here.
+\end{remark}
+
+\begin{proposition}[The two ends are degenerate at leading order]\emph{[D, V]}
+$|G(0)|=|G(1)|=c$ identically, so the all-zeros and all-ones labels carry the
+\emph{same} amplitude to leading order and the dominant-label claim of \S4.1 is
+decided entirely at $O(1/n)$.
+\end{proposition}
+Measured $|v(n)/v(0)|=1-2.68/n$ at $q=2$ ($0.904525$ to $0.997386$ over
+$n=32$--$1024$), $1-1.50/n$, $1-1.07/n$, $1-0.84/n$ at $q=3,4,5$. This is the
+leading-order explanation of the $n=4,6$ argmax flip: the flip is a genuine
+near-degeneracy, not small-$n$ noise. \textbf{The deliverable is insensitive}
+--- both labels give the same $A/n$ --- but the tie-count-one claim is $O(1/n)$
+and \emph{the form does not derive it}. Contrast \texttt{graphs/star}, whose
+leader margin is $\Theta(1)$ and is derived, from a hub back-reaction that has
+no analogue here.
+
+\subsection{The subleading modes, free}
+\[
+  u_j\;\longrightarrow\;\frac{\mathrm{He}_j\bigl(\sqrt n\,G(y)\bigr)}{\sqrt{j!}},
+\]
+$\mathrm{He}_j$ the probabilists' Hermite polynomial and $G$ the Koenigs
+linearizer of \texttt{PATTERN.md} \S0.5 --- the same coordinate for every mode,
+as on \texttt{graphs/star}. \emph{[V]} $j=2$: relative residual
+$2.78\times10^{-2}$ at $n=512$, $q=2$, with $n\times$ flat at $14$--$15$;
+$j=3$ at $7.97\times10^{-2}$, still falling faster than $1/n$ and therefore
+checked but not settled.
+
+\subsection{Verified how, in the order \S2.5b asks for}
+The three checks were run \emph{together}, not cheapest-first.
+\begin{enumerate}
+\item \emph{The eigenvalue equation at every component.} Local rate
+  $[(Wu)(h)-u(h)]/u(h)$ against the exact $\lambda_1-1$, on
+  $|y-\bar y|\ge0.1$ (a relative rate is $0/0$ at the node): $n\times$deviation
+  is \textbf{flat} at $2.9$--$3.3$ ($q{=}2$), $1.9$--$2.0$ ($q{=}3$),
+  $1.2$--$1.5$ ($q{=}4$), $0.9$--$1.1$ ($q{=}5$) over $n=32$--$1024$, i.e.\ the
+  deviation falls like $1/n$. \textbf{There is no fast coordinate in this
+  family} --- every site has the same degree, one layer touches $2$ of $n$
+  sites, and the lumped chain is already one-dimensional --- so no adiabatic
+  elimination is needed, and none is used.
+\item \emph{The pointwise residual at the extremal labels}, never an $L^2$
+  distance. $n\times$ relative residual at all-zeros $\to1.01/0.63/0.47/0.38$
+  and at all-ones $\to1.67/0.88/0.60/0.46$ at $q=2,3,4,5$; profile-wide
+  ($|y-\bar y|\ge0.1$) $\to2.15/1.50/1.11/0.89$. Uniform in the label, down to
+  and including both extremal labels.
+\item \emph{Three $q$, not three digits.} Everything above is $q=2,3,4,5$. Two
+  teeth exist only because of this rule. The \textbf{exponent is measured, not
+  assumed}: read back off the exact eigenvector at $y=1$ against $y=1/2$ it
+  gives $0.99800,\ 0.99876,\ 0.99906,\ 0.99921$ at $n=1024$, converging to $1$
+  like $1-2/n$, and the star-shaped alternative $1/q^2$ ($0.25$ at $q=2$) is
+  refuted at every $q$. And \textbf{this family's tilt and the star's are the
+  same Möbius factor with different exponents}:
+  $\Psi_{\text{star}}=\Psi^{1/q^2}$, identically --- two families, one factor,
+  and one $q$ could not have told them apart.
+\end{enumerate}
+
+\subsection{The ablation, and what it says about $L^2$}
+Dropping the tilt leaves the plain degree-1 Krawtchouk mode. Then:
+\begin{itemize}
+\item the componentwise $n\times$deviation \textbf{grows linearly}
+  ($33.6,\ 65.4,\ 129,\ 257,\ 513,\ 1025$ at $q=2$), i.e.\ the deviation stalls
+  at $O(1)$; and the stall is \emph{not} a constant factor but exactly
+  $1/\Psi(y)-1$, predicted $\frac1{q+1}$ at all-zeros and $\frac1{q-1}$ at
+  all-ones, measured $0.333/0.250/0.200/0.167$ and $1.001/0.500/0.334/0.250$ at
+  $q=2,3,4,5$;
+\item while its $L^2$ overlap with the truth $\to1$ ($1-6.6\times10^{-4}$ at
+  $n=512$, $q=2$) and its amplitude at the all-zeros label is wrong by
+  $\bigl(\frac q{q+1}\bigr)^2$ --- measured $0.4427$ against $0.4444$, i.e.
+  \textbf{low by $2.26\times$}.
+\end{itemize}
+So this family is a second worked instance of \texttt{PATTERN.md} \S0.3: an
+$L^2$ accuracy of $6.6\times10^{-4}$ coexists with a factor-$2.26$ error in the
+amplitude.
+
+\begin{remark}[A correction to \S2.5b's dichotomy, reported not routed around]
+\S2.5b reads: a componentwise deviation that \emph{stalls} points at a fast
+coordinate; one that \emph{grows} condemns the profile. Here a wrong profile
+produces a \emph{stalling} deviation, because its error is a function of $y$
+that is $O(1)$ at the order the eigenvalue lives at. The discriminator is not
+the size but the \textbf{shape}: a missing fast coordinate is a roughly constant
+factor across labels, a wrong profile is $y$-dependent.
+\end{remark}
+
+\subsection{Two routes for the exact eigenvector, and a third wall}
+\label{sec:tailwall}
+The exact data above is \emph{not} the \texttt{eigh} route. $v=\phi/\sqrt\Pi$
+reads an eigenvector entry $O(n)$ nats below the vector's own norm, which is the
+correctness audit's class~2. Applying its refusal bound
+$2\varepsilon\lVert\phi\rVert/|\phi_i|$ at the all-zeros component, $q=2$:
+\begin{center}
+\begin{tabular}{l|rrrrrr}
+$n$ & 32 & 64 & 128 & 192 & 256 & 384\\\hline
+refusal bound & 6.1e-15 & 4.4e-13 & 3.2e-09 & 2.6e-05 & \textbf{2.2e-01} & inf\\
+true error & 1.3e-14 & 4.3e-12 & 2.5e-11 & 7.1e-12 & 1.8e-11 & \textbf{1.0}
+\end{tabular}
+\end{center}
+So \S4.1's $n=256$ amplitude \textbf{is right} ($1.8\times10^{-11}$ against the
+second route, $8.6\times10^{-8}$ against the depth curve) but was not
+certifiable from inside its own route, and $n=384$ would have been silently
+wrong --- the entry is then noise and \texttt{eigh} returns it without
+complaint. The bound is conservative here by $\sim6$ orders (the block is
+tridiagonal) and is \textbf{a refusal, not an error bar}. The all-ones component
+goes first, at $n=64$.
+
+\textbf{This is a third wall, distinct from both recorded ones}: not
+\texttt{weight\_chain\_curve}'s $n=2470$ dynamic range (representing
+$\varepsilon_r$) and not \texttt{weight\_chain\_spectrum}'s $(n+1)^2$ memory.
+The second route (\texttt{eigenvector.shoot}) integrates the three-term
+recurrence from \emph{each} end toward the peak of $\pi$ --- the direction in
+which the spurious solution decays --- and matches in the middle. It has no such
+wall (self-mismatch $\sim10^{-11}$ flat to $n=1024$) and is gated against
+\texttt{eigh} to $\le2.2\times10^{-11}$ over the components \texttt{eigh}
+certifies, $q=2,3,4,5$, both parities, $n=24,48,96$. End to end, against the
+depth-propagated curve (no eigensolve in it): $A_{\text{form}}$ is low by
+$0.80\%$ at $n=256$, $q=2$ and $0.50\%$ at $q=3$, which is exactly the $O(1)$
+term the form does not carry ($-2/n$ at $q=2$).
+
+\subsection{What the form does not do}
+\begin{itemize}
+\item \textbf{Leading order only.} The $O(1)$ amplitude term, the $-2.94/n^2$
+  gap term and the $q=2$ ``$+2$'' all live in the unchecked order.
+\item \textbf{Which end wins.} $O(1/n)$, undecided --- see above.
+\item \textbf{Same-sign, trivial isotypic, $n=32$--$1024$.} The mixed sector,
+  the non-trivial $S_n$ isotypics, the $\Theta(q^{-n})$ parity splitting and
+  \texttt{relative\_strong} are all untouched; both parity blocks have the same
+  continuum limit here, which is consistent with the splitting being
+  exponentially small but says nothing about its exponent.
+\item \textbf{Not proved.} The smoothness ansatz is an ansatz.
+\end{itemize}
+
 \section{Assumptions used}
 
 \begin{itemize}
@@ -385,15 +604,15 @@ readout.
 \section{Open questions}
 
 \begin{itemize}
-\item A closed form for the amplitude $A(n)$. $\tfrac34(n+2)$ is fitted; the
-eigenvector of the tridiagonal weight chain is a Hahn/Krawtchouk-type object and
-a pointwise asymptotic at the all-zeros label is plausibly obtainable. It must be
-\emph{pointwise}, not $L^2$ (\texttt{PATTERN.md} \S0.3).
-\item Is $n(1-\lambda_1)\to6/5$ provable? The weight chain is an explicit
-birth--death chain with $\mathrm{up}_h=r\binom{n-h}{2}/\binom{n}{2}$,
-$\mathrm{dn}_h=p\binom{h}{2}/\binom{n}{2}$, reversible w.r.t.\
-$\mu_h\propto\binom{n}{h}s^h$, $s=(q-1)/(q+1)$. A proof would turn $5/6$ from
-\emph{[F]} into \emph{[D]}.
+\item \textbf{Answered by \S\ref{sec:eigvec}, in part.} The amplitude's leading
+constant is derived, $A(n)/n\to1-q^{-2}$, and $n(1-\lambda_1)\to
+2(q^2-1)/(q^2+1)=6/5$ with it --- both modulo the smoothness ansatz, which is
+not a proof. \emph{Still open:} the $O(1)$ term of $A(n)$, which is
+\textbf{not} $2(1-q^{-2})$ (the fitted $+2$ is a $q=2$ artefact), and the
+$O(n^{-2})$ gap term $-2.94/n^2$. Both are the same missing order.
+\item Which of the two extremal labels is the argmax. The form makes them
+degenerate at leading order and the margin is $O(1/n)$; \S\ref{sec:eigvec}
+measures $1-2.68/n$ at $q=2$ but does not derive it.
 \item The exponent of the mixed parity splitting: measured $\to q^{-n}$ with the
 ratio at $1.945$ and rising at $n=48$, where float64 runs out. Extended
 arithmetic would settle whether the prefactor is polynomial.

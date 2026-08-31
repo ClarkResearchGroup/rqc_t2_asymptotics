@@ -938,3 +938,213 @@ in front of me. A one-line statement in item 2 that *the wall that matters is th
 argmax's, and it is later than the support set's* would have prevented it.
 
 Neither is mine to write. Filed for the Planner.
+
+---
+
+## 2026-08-30 — Iggy Implementer (complete) — `PATTERN.md` 2.5b: the dominant EIGENVECTOR
+
+`eigenvector.py`, **1.9 s**, writes `reference/eigenvector.json`. Everything
+below is the same-sign sector, the `h = 0` weight chain, parity block of `|a|`.
+
+### The form, and where it came from
+
+    u_1(a) = sqrt(n) G(y),   y = |a|/n,   s = (q-1)/(q+1),  ybar = s/(1+s) = (q-1)/(2q)
+    G(y) = c A(y)/B(y),   A = (1+s)y - s,  B = (1-s)y + s,  c = 2 sqrt(s)/(1+s)
+         = [ (y-ybar)/sqrt(ybar(1-ybar)) ] * Psi(y),   Psi(y) = B(ybar)/B(y)
+                                                              = (q^2-1)/(q(2y+q-1))
+
+i.e. **the degree-1 Krawtchouk mode times a Moebius tilt**, orthonormal in
+`L^2(pi)` of the label's own parity block. One approximation (the profile is
+smooth on the scale `1/n`), no fitted constant: `c` from `int G^2 dpi = 1`, the
+exponent `1` on `A/B` from smoothness at the node.
+
+Derivation, five lines. `up_h = r C(n-h,2)/C(n,2)`, `dn_h = p C(h,2)/C(n,2)`,
+and `r = s^2 p` identically (`gate_weights`: `p=(1+2c)/2`, `r=(1-2c)/2`,
+`c=q/(q^2+1)`, so `r/p = (q-1)^2/(q+1)^2`). Expanding `Wu = lambda u` with
+`lambda = 1 - theta/n` to `O(1/n)` leaves only the drift term,
+
+    F'/F = theta / (2 D(y)),      D(y) = p y^2 - r (1-y)^2 = p A(y) B(y),
+
+whose partial fractions give `F = (A/B)^(theta/(4ps))`. `D` vanishes at `ybar`
+— the drift's equilibrium, which is *also* where `pi` peaks — so `F` vanishes
+there and smoothness quantises the exponent to a positive integer `j`.
+
+### What fell out that was not put in
+
+1. **The eigenvalue, and it is the family's load-bearing number.**
+   `n(1-lambda_j) -> j * 4ps = j * 2(q^2-1)/(q^2+1)`; at `q=2` that is `6/5`,
+   measured here to `n = 8192` and previously underivable. Measured
+   `n(1-lambda_1)` at `n=1024`: `1.19922 / 1.59961 / 1.76448 / 1.84600` against
+   `1.2 / 1.6 / 1.76471 / 1.84615` at `q = 2,3,4,5`. `j = 2` at `n=1024`:
+   `2.39451 / 3.19530 / 3.52504 / 3.68809` against `2j`-scaled predictions.
+   `j = 3` is converging more slowly (`3.58587` against `3.6` at `q=2`).
+2. **The amplitude, by evaluation and not by a second guess.**
+   `A(b)/n -> G(|b|/n)^2`, so at the all-zeros label `A/n -> c^2 = 1 - q^-2`.
+   Measured `A/n` at `n=1024`: `0.751475 / 0.889979 / 0.938358 / 0.960706`
+   against `0.75 / 0.888... / 0.9375 / 0.96`. This **derives the `3/4` in the
+   fitted `A(n) = (3/4)(n+2)`**.
+3. **The subleading modes free**, as on `graphs/star`:
+   `u_j -> He_j(sqrt(n) G)/sqrt(j!)` in the *same* profile (`G` is 0.5's Koenigs
+   linearizer). `j=2` residual `2.78e-2` at `n=512`, `q=2`, falling like `1/n`
+   (`n x` flat at `14`-`15`); `j=3` at `7.97e-2`, still falling faster than
+   `1/n` at these sizes, so **`j=3` is checked but not yet in its asymptotic
+   regime**.
+
+### The three constraints, run together (2.5b says not cheapest-first)
+
+**(a) The eigenvalue equation componentwise**, `[(Wu)(h)-u(h)]/u(h)` against the
+exact `lambda_1 - 1`, on `|y-ybar| >= 0.1` (a relative rate is `0/0` at the
+node). `n x deviation`, `n = 32..1024`:
+
+| q | 32 | 64 | 128 | 256 | 512 | 1024 |
+|---|---|---|---|---|---|---|
+| 2 | 2.92 | 3.09 | 3.21 | 3.27 | 3.30 | 3.32 |
+| 3 | 1.89 | 1.92 | 1.94 | 1.95 | 2.01 | 2.01 |
+| 4 | 1.21 | 1.23 | 1.36 | 1.45 | 1.45 | 1.45 |
+| 5 | 0.88 | 0.94 | 1.04 | 1.09 | 1.13 | 1.14 |
+
+**Flat**, i.e. the deviation itself falls like `1/n`. **No fast coordinate here
+and none needed** — every site has the same degree, one layer touches 2 of `n`
+sites, and the lumped chain is already one-dimensional. That is the contrast
+with `graphs/star`, where the hub is a degree-`Theta(n)` site and the same table
+stalls at `4.9`-`7.3` until the back-reaction is added.
+
+**(b) The pointwise residual at the dominant label** — never an `L2` distance.
+`|v/u_form - 1|` at the all-zeros label, `n x` it, `n = 32..1024`: `1.29, 1.12,
+1.06, 1.03, 1.01, 1.01` at `q=2`; `-> 0.63 / 0.47 / 0.38` at `q=3,4,5`. At the
+all-ones label: `-> 1.67 / 0.88 / 0.60 / 0.46`. Profile-wide on
+`|y-ybar| >= 0.1`, `n x` is `2.15 / 1.50 / 1.11 / 0.89`. So the residual is
+`O(1/n)` **uniformly down to and including both extremal labels**.
+
+**(c) Vary `q` before adding digits.** Everything above is `q = 2,3,4,5`. Two
+teeth exist specifically because of this rule:
+- the **exponent measured, not assumed**: reading `alpha` back off the exact
+  eigenvector at `y = 1` against `y = 1/2` gives `0.99800 / 0.99876 / 0.99906 /
+  0.99921` at `n=1024`, `q=2,3,4,5`, converging to `1` like `1 - 2/n`. The
+  star-shaped alternative exponent `1/q^2` (`0.25` at `q=2`) is refuted at every
+  `q`.
+- **the star's tilt and this family's tilt are the same Moebius factor with
+  different exponents**: `Psi_star = [q(2y+q-1)/(q^2-1)]^(-1/q^2) =
+  Psi_complete^(1/q^2)`. Two families, one factor, exponents `1` and `1/q^2` —
+  which would have been indistinguishable had either been checked at one `q`.
+
+### The ablation, and it is quantitatively predicted
+
+Dropping the tilt (`Psi -> 1`, the plain degree-1 Krawtchouk):
+- componentwise `n x deviation` **grows linearly** — `33.6, 65.4, 129, 257,
+  513, 1025` at `q=2` — i.e. the deviation *stalls* at `O(1)`;
+- and the stall is not a constant factor but a **function of `y`**, equal to
+  `1/Psi(y) - 1` exactly: predicted `(1-s)/2 = 1/(q+1)` at all-zeros and
+  `(1-s)/(2s) = 1/(q-1)` at all-ones, measured `0.333/0.250/0.200/0.167` and
+  `1.001/0.500/0.334/0.250` at `q=2,3,4,5`;
+- while its **`L2` overlap with the truth goes to 1** (`1 - 6.6e-4` at `n=512`,
+  `q=2`) and its amplitude at the all-zeros label is wrong by the factor
+  `(q/(q+1))^2` — `0.4427` measured against `0.4444` predicted, i.e. **`2.26x`
+  low**. This is `PATTERN.md` 0.3's warning with a number on it, in this family.
+
+**A nuance for whoever owns 2.5b.** Its dichotomy reads *deviation stalls ->
+look for a fast coordinate; deviation grows -> the profile is condemned*. Here a
+**wrong profile** produces a *stalling* deviation, because its error is a
+function of `y` that happens to be `O(1)` at the order the eigenvalue lives at.
+The tell that separates the two cases is not the size but the **shape**: a
+missing fast coordinate is a roughly constant factor, a wrong profile is
+`y`-dependent. Reported, not routed around.
+
+### The end-to-end gate, against a route with no eigensolve in it
+
+`A` from the exact depth-propagated curve (`phase1.row_curve`, plateau spread
+`5.8e-7`) against the form:
+
+| q | n | A(curve) | A(eigenvector)/A(curve) - 1 | A(form)/A(curve) - 1 | layers |
+|---|---|---|---|---|---|
+| 2 | 64 | 49.69498 | -1.4e-07 | -0.0341 | +1.85 |
+| 2 | 256 | 193.54322 | -8.6e-08 | -0.0080 | +1.71 |
+| 3 | 256 | 228.68834 | -7.7e-08 | -0.0050 | +0.79 |
+
+The form's deficit is exactly the `O(1)` term it does not carry: `-2/n` at
+`q=2`, matching `n(A/n - 3/4) -> 1.5` from the other side.
+
+### THE `+2` IN `(3/4)(n+2)` IS A `q=2` ARTEFACT
+
+`n(A/n - c^2)` at `n=1024` reads `1.511 / 1.116 / 0.879 / 0.723` at
+`q=2,3,4,5`. The `q=2` value is `3/2`, which is exactly `(3/4) x 2` — so the
+fitted `(3/4)(n+2)` is right at `q=2`. But `(1-q^-2)(n+2)` would need `1.778` at
+`q=3` against a measured `1.116`. **So `A(n) = (1-q^-2)(n+2)` is refuted; the
+leading constant is derived and the `O(1)` term is not, and it is not `2c^2`.**
+I did not fit it — that is the next order in `1/n` and would be a second
+approximation on top of the first.
+
+### A route wall this step found, and a published number it does *not* invalidate
+
+`amplitude.dominant_mode` reads `v = phi/sqrt(Pi)` off a dense `eigh`. The
+correctness auditor's C1 **class 2** refusal bound (validated on a birth-death
+chain of exactly this shape), `2 eps ||phi||/|phi_i|`, applied at the all-zeros
+component, `q=2`:
+
+| n | 32 | 64 | 128 | 192 | 256 | 384 |
+|---|---|---|---|---|---|---|
+| refusal bound | 6.1e-15 | 4.4e-13 | 3.2e-09 | 2.6e-05 | **2.2e-01** | inf |
+| true error (vs the recurrence) | 1.3e-14 | 4.3e-12 | 2.5e-11 | 7.1e-12 | 1.8e-11 | **1.0** |
+
+So **the published `n = 256` amplitude is right** (`1.8e-11`, and independently
+`8.6e-8` against the depth curve) but was **not certifiable from inside its own
+route**, and `n = 384` would have been silently wrong — the entry is then pure
+noise and the eigh route returns `1.0` relative error without complaint. The
+bound is conservative here by ~6 orders (the block is tridiagonal, where LAPACK
+does far better than `eps ||.||` componentwise), and per the auditor's own note
+it is **a refusal, not an error bar**. The all-ones component goes first: `inf`
+already at `n = 64`, `q = 2`.
+
+This is a **third** wall in this family, distinct from both recorded ones. It is
+not the `n=2470` dynamic-range wall of `weight_chain_curve` (representing
+`eps_r`) and not the memory wall of `weight_chain_spectrum` (`(n+1)^2`): it is
+about *reading an eigenvector entry `O(n)` nats below the vector's own norm*.
+The second route added here (`shoot`) has no such wall — its self-mismatch is
+`~1e-11` flat to `n=1024` — and is gated against `eigh` at `<= 2.2e-11` over the
+components `eigh` certifies, `q=2,3,4,5`, both parities, `n=24,48,96`.
+
+### The one thing the form does NOT decide: which end wins
+
+`|G(0)| = |G(1)| = c` identically, so **the two extremal labels have the same
+amplitude at leading order** and the dominant-label claim is decided entirely at
+`O(1/n)`. Measured `|v(n)/v(0)| = 1 - 2.68/n` (`0.904525, 0.955682, 0.978539,
+0.989430, 0.994754, 0.997386` at `n=32..1024`, `q=2`; `-> 1 - 1.50/n` at `q=3`,
+`1.07/n` at `q=4`, `0.84/n` at `q=5`). All-zeros wins at every `n >= 8` measured,
+by a margin that vanishes. This is the leading-order explanation of the
+`n = 4, 6` argmax flip recorded in the Dominant-label proposition, and it says
+the flip is a genuine near-degeneracy rather than small-`n` noise. **The
+deliverable is insensitive to it** — either label gives the same `A/n` limit —
+but the claim "`argmax` is all-zeros, tie count 1" is `O(1/n)` and the form
+cannot derive it. `graphs/star`'s equivalent margin was `Theta(1)` and *was*
+derived, from the hub back-reaction; there is no such term here.
+
+### What these checks could NOT have seen
+
+- **Anything at the wrong order.** Every number above is leading order in `1/n`.
+  The `O(1)` amplitude term, the `O(n^-2)` gap term (`-2.94/n^2`, already
+  recorded), and the `q=2` `+2` are all in the *unchecked* order.
+- **The mixed sector.** Nothing here touches it. The eigenvalues transfer (the
+  mixed spectrum is the union of the two same-sign parity blocks) but the
+  eigenvectors and the `1/pi`-scale amplitudes do not, and `relative_strong`
+  stays untouched.
+- **The non-trivial `S_n` isotypics.** The weight chain is the trivial
+  isotypic only. The rank claim (`r=1` same-sign) still rests on the label's
+  stabiliser and on `spectral.py`'s measurement, not on this.
+- **The exponentially small parity splitting.** Both parity blocks have the
+  *same* continuum limit here, which is consistent with the recorded
+  `Theta(q^-n)` splitting but says nothing about its exponent.
+- **Whether the smoothness ansatz is legitimate.** It is an ansatz. What is
+  established is that one form with no free constant reproduces the eigenvalue
+  equation componentwise, the eigenvalue and its `j`-ladder, the amplitude at
+  both extremal labels, the exponent read back off the data, and the ablation's
+  exact failure profile, at `q=2,3,4,5` over `n=32..1024`.
+- **`n > 1024`, and `n < 32`.** Nothing was checked outside that window in this
+  step (the two gates run at `n=6..96`). `n <= 20` remains inside the
+  pre-asymptotic plateau and nothing here was fitted anywhere.
+
+### Also noticed, not fixed (not this task)
+
+`phase1.py:82-84`'s docstring repeats the sentence auditor finding **F38** marks
+false — *"the argmax sits at the SMALLEST reference mass in the row"*. F38 names
+`chains.py:76-78` and `PATTERN.md` 0.6 item 2; `phase1.py` is a third copy and
+should be corrected in the same pass.

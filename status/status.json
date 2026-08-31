@@ -434,5 +434,6 @@
   "audited": "no"
  },
  "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at.",
- "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction."
+ "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction.",
+ "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted."
 }

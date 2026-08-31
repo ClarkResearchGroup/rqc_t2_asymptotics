@@ -394,6 +394,76 @@ def assert_reversible(q, sector, parity=0, tol=1e-12):
     return r
 
 
+def layer_psd_lam_min(L, pi, sym_tol=1e-10):
+    """ `lam_min` of the `pi`-symmetrised layer kernel `S = D L D^-1`,
+    `D = diag(sqrt(pi))`.
+
+    `L` is one LAYER's label kernel (row convention) and `pi` the weights it is
+    reversible against -- `Tr Pi_b`, or any measure proportional to it on the
+    block being examined.  `S` is then symmetric, and `S` PSD is the hypothesis
+    of the diagonal-collapse theorem (F46): an i.i.d. word of a PSD self-adjoint
+    layer has `Phi^T` PSD at every `T`, its Gram structure gives
+    `|u(b,a)| <= sqrt(u(b,b) u(a,a))`, and the global pair max lands on the
+    diagonal.
+
+    Raises if `S` is not symmetric to `sym_tol`, because then `eigvalsh` is
+    answering a question about `(S + S^T)/2` that nobody asked: without detailed
+    balance the whole route is unavailable and a `lam_min` from it means nothing.
+    """
+    pi = np.asarray(pi, dtype=float)
+    if pi.min() <= 0:
+        raise ValueError('layer_psd_lam_min needs a strictly positive measure; '
+                         'restrict to the support first (the mixed sector\'s '
+                         'absorbing label has pi = 0)')
+    d = np.sqrt(pi)
+    S = (d[:, None]*np.asarray(L, dtype=float))/d[None, :]
+    asym = float(np.abs(S - S.T).max())
+    if asym >= sym_tol:
+        raise AssertionError(
+            f'the pi-symmetrised layer is not symmetric (asymmetry {asym:.3e}): '
+            f'this kernel is not reversible against the measure given, so its '
+            f'eigenvalues are not real and the PSD route does not apply')
+    return float(np.linalg.eigvalsh((S + S.T)/2).min())
+
+
+def assert_layer_psd(L, pi, tol=1e-12, what='layer kernel'):
+    """ Assert that the `pi`-symmetrised layer kernel is PSD.  **ONE-SIDED.**
+
+    Read this before acting on a failure.  Passing licenses the diagonal
+    collapse by the route of F46.  **Failing does NOT mean the collapse is
+    false** -- it means *this route* does not license it, and there are others:
+    `T` even with a self-adjoint layer, A1'' (a mirror-square word), or the
+    plain fact that a low-rank deviation can obey the collapse with no PSD
+    anywhere in sight.
+
+    That is not a hypothetical hedge, it is measured, and the witness that
+    measures it is in this repo.  `tests/witness.py`'s SAME-SIGN layer has
+    `lam_min = -7.8555e-2` -- it trips this assertion -- and its pair/diagonal
+    ratio is nevertheless `1.0000` at every `T=1..6` and every gate tried,
+    because at n=2 the Haar-supported blocks are 2x2 and a rank-one deviation
+    obeys the collapse whatever the sign of its eigenvalue (F53).  The same
+    number `-7.8555e-2` is `lam_min` of the witness's MIXED layer, where the
+    collapse genuinely fails by ~5x at odd `T`.  One value of this function,
+    two opposite truths: it cannot discriminate, and it was recorded as
+    two-directional evidence once already.
+
+    So: do not relax this assertion when it fires on an ensemble whose collapse
+    you have checked holds.  It is doing its job.  Record the ensemble as
+    "collapse holds, not by the PSD route" and reach for a different licence.
+    `tests/test_witness.py::test_assert_layer_psd_is_one_sided` pins both halves.
+    """
+    lam = layer_psd_lam_min(L, pi)
+    if lam <= -tol:
+        raise AssertionError(
+            f'{what}: the pi-symmetrised layer is not PSD (lam_min '
+            f'{lam:.4e} < -{tol:.1e}).  The diagonal collapse is NOT LICENSED '
+            f'by the PSD route for this ensemble -- which is not the same as '
+            f'the collapse being false (this check is one-sided; see the '
+            f'docstring, and tests/witness.py where it fires on a sector whose '
+            f'collapse holds).')
+    return lam
+
+
 # ------------------------------------------------------ stationary/Haar rows
 def _hamming(n):
     """ Hamming weight of every label, as float.

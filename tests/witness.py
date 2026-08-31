@@ -20,6 +20,28 @@ odd `T`.  Without it, `shared/notions.py`'s decision to maximise the pair ratio
 over all pairs rather than over the diagonal is a claim we can only cite.  With
 it, it is a claim we can fail.
 
+**At `n=2` the same-sign half of that sentence is FORCED, and for two depths of
+the audit it was tested nowhere (F53).**  The same-sign sector's Haar-supported
+blocks are `2x2` there, so once the stationary mode is removed the deviation
+`u = K/K_Haar - 1` has **rank one** in each block, and a rank-one symmetric
+`u = +-ff^T` obeys `|u(b,a)| <= max_c |u(c,c)|` whatever the sign of its
+eigenvalue.  Measured here: both `n=2` same-sign blocks have exactly one
+non-zero singular value, and the pair/diagonal ratio is `1.0000` for every gate,
+depth and sign.  `n=2` is degenerate rather than merely small -- every 2-state
+chain is reversible, so detailed balance is forced there too, and two of the
+three hypotheses in play cannot be probed.
+
+**The control is at `n=3`, and it is why this file is no longer pinned to two
+qubits.**  With a symmetric (COE) gate `G = U U^T` every layer is self-adjoint,
+so `lem:palindrome` (1) gives A6 and (2) gives A1'' *at even `T` only*; the
+middle letter of an odd word is indefinite and unprotected.  The blocks are
+`4x4`, `u` has rank three, and the collapse is falsifiable in both directions.
+Measured (`COE_SEED = 101`): pair/diagonal `1.1347` at `T=5` and `1.0550` at
+`T=7`, against `1.000000000000` at every even `T`.  That makes it simultaneously
+the missing negative control for the same-sign collapse **and** the first
+non-vacuous confirmation of `lem:palindrome` (2) -- even-`T` collapse checked at
+a rank where it could have failed and did not.
+
 CONVENTIONS.md section 6 tier 3 asks for exactly this ("the deliberately
 non-family counterexample ensemble that shows which identities are general and
 which are not"), and it is the one thing the correctness audit named as absent.
@@ -59,10 +81,19 @@ from functools import lru_cache
 
 import numpy as np
 
-#: The witness is fixed at 2 qubits.  Not a limitation being worked around: the
-#: identities it tests are structural, the counterexample already appears at
-#: n=2, and the objects here are `(q^n)^2`-square superoperators -- 256x256 at
-#: n=2 and 4096x4096 at n=3, which the 120s cap would not survive.
+#: The DEFAULT size, not a limit.  Two qubits is where the mixed-sector
+#: counterexample already appears, and every published number in this repo that
+#: cites the witness was computed here, so `N` stays 2 and nothing moves.
+#:
+#: The old comment justified the pin by the cost of the `(q^n)^2`-square
+#: superoperators -- 256x256 at n=2, 4096x4096 at n=3.  **That was true of the
+#: superoperator route and false of the label kernel**, which never needs the
+#: superoperator: it needs the channel applied to the `2^n` label projectors,
+#: which at n=3 is 8 applications of a 64x64 map.  A full n=3 sweep over
+#: `T=1..8` including the Haar reference costs 0.4 s.  The pin cost the repo its
+#: only chance at a same-sign negative control (F54); the size-`n` route below
+#: is the fix.  What genuinely does not survive n=3 is `half_trace_dist`, and
+#: that is scoped in its own docstring.
 Q, N = 2, 2
 D = Q**N                  # system dimension
 D2 = D*D                  # two-copy dimension
@@ -73,7 +104,19 @@ D2 = D*D                  # two-copy dimension
 #: witness merely wandered.
 SEED = 7
 
+#: The seed for the fixed SYMMETRIC gate of the n=3 control, fixed for the same
+#: reason as `SEED`.  Its measured behaviour at n=3, same-sign sector, is the
+#: whole point of the control and is pinned in `test_witness.py`:
+#: pair/diagonal `1.134665` at T=5 and `1.054965` at T=7, `1.000000000000` at
+#: T=2,4,6,8.
+COE_SEED = 101
+
 LABELS = list(itertools.product([0, 1], repeat=N))
+
+
+def labels(n=N):
+    """ Label tuples in integer-label order, site 0 most significant. """
+    return list(itertools.product([0, 1], repeat=n))
 
 
 # ----------------------------------------------------- twirls from invariants
@@ -125,16 +168,38 @@ def twirl(dim, sector):
     return f
 
 
-def apply_local_twirl(X, sector):
-    """ Independent single-site Haar on every site, on the two-copy space. """
-    Msite = super_from_map(twirl(Q, sector), Q*Q)
-    T = X.reshape(*(Q,)*8)                       # s0c1 s1c1 s0c2 s1c2 | primed
-    T = T.transpose(0, 2, 4, 6, 1, 3, 5, 7)      # site-0 legs, then site-1
-    T = T.reshape(Q**4, Q**4)                    # vec(site-0 op) x vec(site-1)
-    T = Msite @ T
-    T = (Msite @ T.T).T
-    T = T.reshape(*(Q,)*8).transpose(0, 4, 1, 5, 2, 6, 3, 7)
-    return T.reshape(D2, D2)
+@lru_cache(maxsize=None)
+def site_twirl_super(sector):
+    """ The one-site twirl as a `q^4 x q^4` superoperator.  Cached: it is the
+    same tiny object at every site, every depth and every `n`. """
+    return super_from_map(twirl(Q, sector), Q*Q)
+
+
+def apply_local_twirl(X, sector, n=N):
+    """ Independent single-site Haar on every site, on the two-copy space.
+
+    `X` is `(q^2n, q^2n)`; as a `4n`-axis tensor its axes are
+    `(copy-1 row site i) = i`, `(copy-2 row site i) = n+i`,
+    `(copy-1 col site i) = 2n+i`, `(copy-2 col site i) = 3n+i`, which is the
+    ordering `projector` builds and the ordering the n=2 form used.  Site `i`'s
+    twirl is the `q^4 x q^4` superoperator applied along `(i, n+i, 2n+i, 3n+i)`.
+
+    Written for general `n` rather than the old hardcoded 8-axis n=2 reshape.
+    Checked against that form, not merely substituted for it:
+    `test_the_projector_route_reproduces_the_superoperator_route` compares the
+    resulting kernels at n=2 and they agree to 7e-16.
+    """
+    Msite = site_twirl_super(sector)
+    T = X.reshape(*(Q,)*(4*n))
+    for i in range(n):
+        ax = (i, n + i, 2*n + i, 3*n + i)
+        rest = tuple(a for a in range(4*n) if a not in ax)
+        perm = ax + rest
+        T = T.transpose(perm)
+        shape = T.shape
+        T = (Msite @ T.reshape(Q**4, -1)).reshape(shape)
+        T = T.transpose(np.argsort(perm))
+    return T.reshape(Q**(2*n), Q**(2*n))
 
 
 # ------------------------------------------------------------- the ensemble
@@ -145,8 +210,27 @@ def haar_unitary(dim, rng):
 
 
 @lru_cache(maxsize=None)
-def entangling_gate(seed=SEED):
-    return haar_unitary(D, np.random.default_rng(seed))
+def entangling_gate(seed=SEED, n=N):
+    return haar_unitary(Q**n, np.random.default_rng(seed))
+
+
+@lru_cache(maxsize=None)
+def symmetric_gate(seed=COE_SEED, n=N):
+    """ A fixed gate from the circular ORTHOGONAL ensemble: `G = U U^T`.
+
+    `G = G^T` makes the whole layer self-adjoint on the two-copy space, hence
+    the label kernel `pi`-self-adjoint (measured `1.1e-16` at n=3 against
+    `1.3e-1` for `entangling_gate`).  That is the hypothesis of
+    `lem:palindrome`, and it is what splits this ensemble's behaviour by the
+    PARITY of `T` instead of destroying the collapse at every depth: (1) gives
+    A6 at all `T`, (2) gives A1'' at even `T` only.
+
+    Not one of the seven families and not claimed to be one -- it is
+    counterexample material, and by the argument in this module's docstring it
+    belongs in `tests/`, not the registry.
+    """
+    U = haar_unitary(Q**n, np.random.default_rng(seed))
+    return U @ U.T
 
 
 _SUPER_CACHE = {}
@@ -210,28 +294,89 @@ def site_projectors(sector):
 
 @lru_cache(maxsize=None)
 def projector(b, sector):
+    """ `Pi_b` on the two-copy space, for a label tuple `b` of any length.
+
+    Axis order matches `apply_local_twirl`: the per-site four-axis blocks
+    `(copy-1 row, copy-2 row, copy-1 col, copy-2 col)` are interleaved so that
+    all copy-1 rows come first, then copy-2 rows, then the columns.  At n=2 this
+    is the `abcdpqst` einsum it replaces, tuple for tuple.
+    """
+    n = len(b)
     p = site_projectors(sector)
-    A = p[b[0]].reshape(Q, Q, Q, Q)
-    B = p[b[1]].reshape(Q, Q, Q, Q)
-    return np.einsum('acps,bdqt->abcdpqst', A, B).reshape(D2, D2)
+    out = np.array(1.0)
+    for bi in b:
+        out = np.multiply.outer(out, p[bi].reshape(Q, Q, Q, Q))
+    perm = ([4*i for i in range(n)] + [4*i + 1 for i in range(n)]
+            + [4*i + 2 for i in range(n)] + [4*i + 3 for i in range(n)])
+    return out.transpose(perm).reshape(Q**(2*n), Q**(2*n))
+
+
+def label_kernel_from_map(f, sector, n=N):
+    """ `K(b, a) = Tr[Pi_a f(Pi_b)] / Tr Pi_b`, ROW convention.
+
+    Same object and same convention as `shared/kernels.py` -- row `b` is a
+    probability vector -- reached from the two-copy channel instead of from an
+    edge-averaged transfer.  That is the point: it can express an ensemble that
+    is not built out of per-edge operators at all.
+
+    `f` is the channel as a MAP on `(q^2n, q^2n)` matrices, not as a
+    superoperator.  That is the whole cost argument of F54: the kernel needs
+    `2^n` images, so it needs `2^n` applications of a `q^2n`-square map, never
+    the `q^4n`-square matrix of the map.
+    """
+    L = labels(n)
+    K = np.zeros((len(L), len(L)))
+    for ib, b in enumerate(L):
+        Pb = projector(b, sector)
+        out = f(Pb)
+        trb = np.trace(Pb).real
+        for ia, a in enumerate(L):
+            K[ib, ia] = np.trace(projector(a, sector) @ out).real/trb
+    return K
 
 
 def label_kernel(M, sector):
-    """ `K(b, a) = Tr[Pi_a M(Pi_b)] / Tr Pi_b`, ROW convention.
+    """ The kernel of a two-copy SUPEROPERATOR `M`, at the default size.
 
-    Same object and same convention as `shared/kernels.py` -- row `b` is a
-    probability vector -- reached from the superoperator instead of from an
-    edge-averaged transfer.  That is the point: it can express an ensemble that
-    is not built out of per-edge operators at all.
+    Kept because the n=2 identity tests below are stated on superoperators
+    (`Delta`, the Choi map, the diamond norm).  For the kernel alone, prefer
+    `moment_kernel` / `haar_label_kernel`, which never build `M`.
     """
-    K = np.zeros((len(LABELS), len(LABELS)))
-    for ib, b in enumerate(LABELS):
-        Pb = projector(b, sector)
-        out = (M @ Pb.reshape(-1)).reshape(D2, D2)
-        trb = np.trace(Pb).real
-        for ia, a in enumerate(LABELS):
-            K[ib, ia] = np.trace(projector(a, sector) @ out).real/trb
-    return K
+    return label_kernel_from_map(
+        lambda X: (M @ X.reshape(-1)).reshape(D2, D2), sector, N)
+
+
+# -------------------------------------------- the size-`n` route (no superop)
+def moment_kernel(T, sector, n=N, G=None):
+    """ The depth-`T` label kernel at `n` sites, via the projector route.
+
+    The channel is applied to each `Pi_b` in turn --
+    `Pi_b -> L(Pi_b) -> L(W . W^dag) -> ...` for `T` gate layers, opening and
+    closing with a local twirl exactly as `moment_super` does.  `G` defaults to
+    the fixed entangling gate at this `n`; pass `symmetric_gate(n=n)` for the
+    COE control.
+    """
+    if G is None:
+        G = entangling_gate(SEED, n)
+    Wg = np.kron(G, G) if sector == 'same' else np.kron(G, G.conj())
+
+    def f(X):
+        Y = apply_local_twirl(X, sector, n)
+        for _ in range(T):
+            Y = apply_local_twirl(Wg @ Y @ Wg.conj().T, sector, n)
+        return Y
+    return label_kernel_from_map(f, sector, n)
+
+
+def haar_label_kernel(sector, n=N):
+    """ The exact-2-design reference at `n` sites, same route, no superoperator.
+
+    Still built from invariant theory and still touching no part of `shared/`,
+    so it remains an independent check of `shared.kernels.haar_kernel` -- which
+    `test_witness.py` now runs at n=3 as well.
+    """
+    f = twirl(Q**n, sector)
+    return label_kernel_from_map(f, sector, n)
 
 
 def choi(M, dim):
@@ -250,8 +395,10 @@ def half_trace_dist(Delta, rho, R):
 
     The diamond-norm half of the additive-error identity.  With `R = D2` this
     is a 256x256 Hermitian eigendecomposition per input at n=2 -- cheap here,
-    and the reason the whole witness is pinned at two qubits: at n=3 the same
-    object is 4096x4096.
+    and 4096x4096 at n=3, which is why THIS function and the identity tests
+    built on it stay at the default size.  It is not a reason to pin the label
+    kernel, which never forms an object this large (F54); `moment_kernel` runs
+    at n=3 for 0.4 s and the same-sign control depends on its doing so.
     """
     X = rho.reshape(D2, R, D2, R).transpose(0, 2, 1, 3).reshape(D2*D2, R*R)
     Y = (Delta @ X).reshape(D2, D2, R, R).transpose(0, 2, 1, 3).reshape(D2*R,

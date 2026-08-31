@@ -16,6 +16,23 @@ Each function returns a dict with a fixed shape:
     form  float, that constant (for residual series it is 0.0)
     ylab, name, status, q, src   strings for the caption
 
+THE FOUR `*_depth` ACCESSORS DEVIATE FROM THAT SHAPE, DELIBERATELY, and they
+are the ones section 2 of `theory_revised.tex` is drawn from.  A
+depth-to-reach has no scaling that turns it into a constant -- the deliverable
+is stated in LAYERS and the comparison is a curve, not a level -- so for them:
+
+    n       ndarray of sizes
+    y       ndarray, the EXACT depth in layers, at `epss[0]`
+    form    ndarray, the section-2 boxed formula at the same sizes, NOT a float
+    curves  {eps: (n, exact)}      forms  {eps: (n, formula)}
+    resid   {eps: (n, formula - exact)}   -- positive OVER-reports the depth,
+            which is the safe direction; negative certifies a design that is
+            not one, so the sign is not decoration.
+
+Every one of them reads a persisted `reference/*.json` section and computes no
+physics.  `families/perfect_matching/` owns the numbers; this file selects and
+subtracts.
+
 Run this file to print the table of final relative errors.
 """
 import json
@@ -177,8 +194,244 @@ def addweak_residual(q=2):
                         " notion='additive_weak', route 'depth residual, E5 - E0'")
 
 
+# ==========================================================================
+# theory_revised.tex section 2 -- the four depth-to-reach series
+# ==========================================================================
+# Every accessor below reads a persisted reference section and does no
+# physics.  The stages that produced them, in order:
+#
+#   lambda_*            anticon.py stage_curve  + lamstar.py stage_residual
+#   anticoncentration   anticon.py stage_depth        -> :depth
+#   additive weak       ladder.py  stage_depth        -> :additive_weak_depth
+#   relative strong     mixed_chain.py stage_relative_strong -> :relative_strong
+#
+# Before 2026-08-31 two of the four existed only in a scratch directory, so
+# section 2 referenced figures the repo could not rebuild.  That is the defect
+# these accessors close; keep them reading `reference/*.json` and nothing else.
+
+#: Lambda(q), from gamma(q) = Lambda(q)^2/(q^2-1).  Derived rather than
+#: tabulated a second time: two tables of the same constant drift.
+LAMBDA = {q: math.sqrt(g * (q * q - 1)) for q, g in GAMMA.items()}
+
+
+def ac_depth_form(n, eps, q=2):
+    """eq:rv-acdepth.  T = ln( Lambda^2/(q^2-1) * n/eps ) / ln(1/lambda_*).
+
+    NOTE the difference from `relweak_residual`'s formula, and it is not an
+    inconsistency: that one carries `ln(1+eps)` in place of `eps`, which is
+    the exact relative-error bookkeeping.  Section 2 quotes the simplified
+    pairing, and section 2's figure has to be drawn against what section 2
+    boxes.  The two differ by `ln(eps/ln(1+eps))/ln(1/lambda_*)`, which is
+    0.0055 layers at eps=1e-2 and 5.5e-5 at 1e-4 -- below the plotting
+    resolution, but the reason it is small is not the reason to conflate them.
+    """
+    return math.log(GAMMA[q] * n / eps) / math.log(1.0 / lam_form(n, q))
+
+
+def addweak_depth_form(n, eps, q=2):
+    """eq:rv-addweakdepth.
+    T = ln( Lambda/sqrt(2 pi (q^2-1)) * sqrt(n)/eps ) / ln(1/lambda_*)."""
+    amp = LAMBDA[q] / math.sqrt(2.0 * math.pi * (q * q - 1))
+    return math.log(amp * math.sqrt(n) / eps) / math.log(1.0 / lam_form(n, q))
+
+
+def relstrong_depth_form(n, eps, q=2):
+    """eq:rv-relstrongdepth.
+    T = ln( q^{(q^2+1)/ln((q^2+1)/2)} / (q^2-1) * q^{2n}/(n eps) )
+        / ln( (q^2+1)/2 ).
+
+    Written as a sum of logs, never as a ratio of the quantities themselves:
+    `q^{2n}` is `10^616` at n=1024, q=2, and forming it before taking the log
+    overflows float64 at about n=512.  The same reason `mixed_chain.py` keeps
+    an exact log10 of the stationary mass instead of the mass.
+    """
+    lg = math.log((q * q + 1) / 2.0)
+    kappa = (q * q + 1) / lg
+    return (kappa * math.log(q) - math.log(q * q - 1)
+            + 2 * n * math.log(q) - math.log(n) - math.log(eps)) / lg
+
+
+def _depth_series(byeps, form_fn, q, name, status, src, ylab=None,
+                  epss=(1e-2, 1e-4)):
+    """Assemble the deviant depth shape documented at the top of this file."""
+    curves, forms, resid = {}, {}, {}
+    for eps in epss:
+        d = byeps.get(eps, {})
+        ns = sorted(k for k, v in d.items() if v is not None)
+        if not ns:
+            continue
+        n = np.array(ns, float)
+        ex = np.array([d[k] for k in ns])
+        fo = np.array([form_fn(k, eps, q) for k in ns])
+        curves[eps] = (n, ex)
+        forms[eps] = (n, fo)
+        resid[eps] = (n, fo - ex)
+    if not curves:
+        raise ValueError(f'{name}: no rows at any of eps={epss} -- the '
+                         f'reference section is present but empty at these '
+                         f'targets, which is a stage that did not run')
+    n0, y0 = curves[epss[0]]
+    return dict(n=n0, y=y0, form=forms[epss[0]][1], curves=curves,
+                forms=forms, resid=resid, epss=tuple(curves),
+                ylab=ylab or r'depth to reach $\varepsilon$  (layers)',
+                name=name, status=status, q=q, src=src)
+
+
+def anticon_depth(q=2, epss=(1e-2, 1e-4)):
+    """Section 2, eq:rv-acdepth.  Exact anticoncentration depth-to-reach on
+    43 sizes, n = 4..1024, from the same-sign shell chain.
+
+    VERIFIED RANGE of the form, and it is not the range of the data: the
+    residual `T_form - T_exact` is +14.87 layers at n=4 and -0.0043 at n=1024
+    (eps=1e-2), so the form is an asymptotic statement and the small-n points
+    are there to show where it starts holding, not to be scored by it.
+
+    Provenance: `anticon.py stage_depth`, gated on the 7-size overlap with
+    `anticoncentration.json:ladder`'s E0 rung -- 6 of 7 bitwise identical, one
+    ULP at n=64 (`working_notes.md`, 2026-08-31).
+    """
+    byeps = {}
+    for r in _load('anticoncentration', 'depth'):
+        if r['notion'] == 'anticoncentration' and r['q'] == q:
+            byeps.setdefault(r['eps'], {})[r['n']] = r['value']
+    return _depth_series(
+        byeps, ac_depth_form, q, 'anticoncentration (depth)',
+        '[V] exact; form [D]',
+        "reference/anticoncentration.json:depth notion='anticoncentration',"
+        ' route shell_chain', epss=epss)
+
+
+def relweak_depth(q=2, epss=(1e-2, 1e-4)):
+    """The `relative_weak` companion series of the SAME figure, 39 sizes,
+    n = 4..80, from the pair chain.
+
+    Not a second formula: section 2 states that relative weak and
+    anticoncentration have the same depth-to-reach, and this series is what
+    that claim is checked against.  `agrees_to` on the returned dict is the
+    worst gap against `anticon_depth` over the overlap EXCLUDING n=4, and
+    `n4_gap` is n=4 on its own -- the one size at which the argmax label is
+    never (0,0), so it is a documented exception and must not be averaged into
+    a single "they agree to X" number.
+
+    Right of n=80 there is no relative-error evidence at all; a caption that
+    lets the anticoncentration dots stand for both notions past that point is
+    claiming something no row here supports.
+    """
+    rows = [r for r in _load('phase13', 'sweep')
+            if r['notion'] == 'relative_weak' and r['q'] == q
+            and r['T'] is not None]
+    byn = {}
+    for r in rows:
+        byn.setdefault(r['n'], {})[r['T']] = r['value']
+    byeps = {}
+    for eps in epss:
+        for nn in sorted(byn):
+            Ts = sorted(byn[nn])
+            te = _crossing(Ts, np.array([byn[nn][t] for t in Ts]), eps)
+            if te is not None:
+                byeps.setdefault(eps, {})[nn] = float(te)
+    out = _depth_series(
+        byeps, ac_depth_form, q, 'relative weak (depth)', '[V] exact; form [D]',
+        "reference/phase13.json:sweep notion='relative_weak', route pair_chain",
+        epss=epss)
+    ac = anticon_depth(q, epss)
+    gaps, n4 = {}, {}
+    for eps in out['curves']:
+        an, av = ac['curves'][eps]
+        rn, rv = out['curves'][eps]
+        a = dict(zip(an.astype(int), av))
+        r = dict(zip(rn.astype(int), rv))
+        both = sorted(set(a) & set(r))
+        n4[eps] = abs(a[4] - r[4]) if 4 in both else None
+        rest = [abs(a[k] - r[k]) for k in both if k != 4]
+        gaps[eps] = max(rest) if rest else None
+    out['agrees_to'] = gaps
+    out['n4_gap'] = n4
+    return out
+
+
+def addweak_depth(q=2, epss=(1e-2, 1e-4)):
+    """Section 2, eq:rv-addweakdepth.  Exact additive-weak depth-to-reach on
+    15 sizes, n = 8..1024, from the same-sign shell chain's exact law.
+
+    ONE SERIES, TWO NOTIONS.  Measurable weak IS this quantity at k=2 by
+    prop:meas -- an equality, not an approximation -- so the reference section
+    carries both notions on one curve and this accessor selects
+    `additive_weak`.  A figure that drew two lines here would be drawing one
+    number twice and inviting the reader to see agreement as evidence.
+
+    VERIFIED RANGE: residual +0.495 layers at n=8, +0.0035 at n=1024
+    (eps=1e-2); worst |residual| over the whole sweep 0.495 layers.
+    """
+    byeps = {}
+    for r in _load('ladder', 'additive_weak_depth'):
+        if r['notion'] == 'additive_weak' and r['q'] == q:
+            byeps.setdefault(r['eps'], {})[r['n']] = r['value']
+    return _depth_series(
+        byeps, addweak_depth_form, q,
+        'additive / measurable weak (depth)', '[V] exact; form [D]',
+        "reference/ladder.json:additive_weak_depth notion='additive_weak'"
+        " (measurable_weak is the same rows, equal by prop:meas)", epss=epss)
+
+
+def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
+    """Section 2, eq:rv-relstrongdepth.  Exact relative-strong depth-to-reach
+    on 15 sizes, n = 8..1024, from the mixed-sector weight chain.
+
+    THE ONLY ROW IN A DIFFERENT COMPLEXITY CLASS: T = Theta(n), not
+    Theta(ln n), so this is the one of the four that wants log-log axes.
+
+    TWO THINGS THE OTHER THREE DO NOT HAVE.
+
+    `floored_from` -- `mixed_chain.diagonal_curve` reports the depth at which
+    the ratio gauge stopped moving, and past it the curve is a flat, plausible,
+    wrong constant.  Rows at or past it are recorded as null, not as numbers.
+    `refusals` on the returned dict lists them; it is EMPTY on the current
+    sweep (every crossing is below its floor at every size and target), and an
+    empty list is the claim, not the absence of one.
+
+    `coordinate` -- 'class' (weight chain at k=1, class mass) or 'label'
+    (marked chain at (1,1), per-label mass).  They differ by the multiplicity
+    m(1)=n and sec:f-relstrong says it cancels; measured, they agree to
+    3.2e-9 layers for n >= 24 and differ by 5.1e-3 layers at n=8, eps=1.
+    The default is 'class' because that is the coordinate the amplitude
+    1/pi~(1) is stated in.
+
+    The `corruption` control row (the transposed applier at n=128) is filtered
+    out here.  It is in the file on purpose and must never reach a figure.
+
+    VERIFIED RANGE: residual -2.93 layers at n=8, +0.0023 at n=1024
+    (eps=1e-2).
+    """
+    rows = [r for r in _load('mixed_chain', 'relative_strong')
+            if r['notion'] == 'relative_strong' and r['q'] == q
+            and r.get('corruption') is None
+            and r['coordinate'] == coordinate]
+    byeps, refusals = {}, []
+    for r in rows:
+        byeps.setdefault(r['eps'], {})[r['n']] = r['value']
+        if r['value'] is None and r['eps'] in epss:
+            refusals.append((r['n'], r['eps'], r['floored_from']))
+    out = _depth_series(
+        byeps, relstrong_depth_form, q, 'relative strong (depth)',
+        '[V] exact; form [D]',
+        "reference/mixed_chain.json:relative_strong notion='relative_strong',"
+        f" coordinate='{coordinate}'", epss=epss)
+    out['refusals'] = sorted(refusals)
+    out['coordinate'] = coordinate
+    out['floored_from'] = {r['n']: r['floored_from'] for r in rows}
+    return out
+
+
 ALL = {'rate': rate, 'anticon_amplitude': anticon_amplitude,
-       'relweak_residual': relweak_residual, 'addweak_residual': addweak_residual}
+       'relweak_residual': relweak_residual, 'addweak_residual': addweak_residual,
+       'anticon_depth': anticon_depth, 'relweak_depth': relweak_depth,
+       'addweak_depth': addweak_depth, 'relstrong_depth': relstrong_depth}
+
+#: The four series `theory_revised.tex` section 2's figures are drawn from,
+#: in the order the section presents them.  `rate` is the lambda_* panel.
+SECTION2 = ('rate', 'anticon_depth', 'relweak_depth', 'addweak_depth',
+            'relstrong_depth')
 
 
 def _report():
@@ -219,5 +472,34 @@ def _report():
         print(f"   src {d['src']}\n")
 
 
+def _report_section2():
+    """The section-2 depth-to-reach panels, in layers, against their forms."""
+    print('\nperfect_matching, theory_revised.tex section 2: '
+          'depth-to-reach against the boxed forms\n')
+    for j, name in enumerate(('anticon_depth', 'relweak_depth',
+                              'addweak_depth', 'relstrong_depth'), 1):
+        d = ALL[name]()
+        print(f"{j}. {d['name']}  {d['status']}  q={d['q']}  "
+              f"n={d['n'][0]:.0f}..{d['n'][-1]:.0f} ({len(d['n'])} pts)")
+        for eps in sorted(d['resid'], reverse=True):
+            n, r = d['resid'][eps]
+            big = np.abs(r[n >= 64])
+            print(f'   eps={eps:<8g} T_exact {d["curves"][eps][1][0]:9.4f}'
+                  f' .. {d["curves"][eps][1][-1]:9.4f} layers   '
+                  f'resid (form-exact) {r[0]:+8.4f} at n={n[0]:.0f}, '
+                  f'{r[-1]:+8.4f} at n={n[-1]:.0f}, '
+                  f'worst over n>=64 {big.max() if big.size else float("nan"):.4f}')
+        if 'agrees_to' in d:
+            print(f"   vs anticoncentration, worst gap excluding n=4: "
+                  f"{ {k: float(v) for k, v in d['agrees_to'].items()} }")
+            print(f"   n=4 alone (argmax label is never (0,0)): "
+                  f"{ {k: round(float(v), 4) for k, v in d['n4_gap'].items()} }")
+        if 'refusals' in d:
+            print(f"   coordinate={d['coordinate']}; crossings refused at or "
+                  f"past the round-off floor: {d['refusals'] or 'none'}")
+        print(f"   src {d['src']}\n")
+
+
 if __name__ == '__main__':
     _report()
+    _report_section2()

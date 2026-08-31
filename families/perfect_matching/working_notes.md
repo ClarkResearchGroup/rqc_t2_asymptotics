@@ -2268,3 +2268,156 @@ entry. The `2^n` argmax statement (§2a) is `n <= 10`, `T <= 12`, `q <= 3`: it i
 what licenses reading `relative_strong` off the weight-1 diagonal at `n = 1024`,
 and **it has not been checked anywhere near there.** `q = 5` appears only in §1
 and §4.
+
+## 2026-08-31 — Iggy Implementer — section 2's four figures get data that lives in the repo
+
+`theory_revised.tex` §2 carried four figures, and **two of them were drawn from
+a scratch directory**. `CONVENTIONS.md` §7 says nothing in the repo reads from
+a scratchpad path; a document that cannot be rebuilt from a clean checkout is
+the same defect one indirection out. Three stages now persist all four.
+
+| quantity | stage | section written |
+|---|---|---|
+| `lambda_*` | (already persisted) | `anticoncentration.json:curve` + `lamstar.json:residual` |
+| anticoncentration | `anticon.py stage_depth` | `anticoncentration.json:depth`, 86 rows, 43 sizes x 2 eps |
+| additive / measurable weak | `ladder.py stage_depth` | `ladder.json:additive_weak_depth`, 60 rows, 15 sizes x 2 eps x 2 notions |
+| relative strong | `mixed_chain.py stage_relative_strong` | `mixed_chain.json:relative_strong` (new file), 91 rows, 15 sizes x 3 eps x 2 coordinates + 1 control |
+
+Appended, never rewritten: `anticoncentration.json`'s `curve`/`gate`/`ladder`/
+`regime` and `ladder.json`'s `same_sign_ladder` are byte-identical afterwards,
+checked against `git show HEAD:` rather than eyeballed.
+
+Accessors in `figures/pm_series.py`: `anticon_depth`, `relweak_depth`,
+`addweak_depth`, `relstrong_depth`, plus the three boxed forms
+`ac_depth_form` / `addweak_depth_form` / `relstrong_depth_form` and the tuple
+`SECTION2`. They read `reference/*.json` and compute no physics.
+
+### 1. THE STORED LADDER VALUES ARE ONE ULP STALE, AT 4 OF 22 SIZES
+
+The brief for this task said the new anticoncentration crossings would
+reproduce `anticoncentration.json:ladder`'s `depth_to_reach_E0_exact` **bitwise**
+at the 7 overlapping sizes. **Six of seven do. `n = 64` is one ULP away**:
+today's route gives `10.854789248506497`, the file holds
+`10.854789248506496`. The same thing at 3 of 15 sizes for `ladder.json`'s
+`E0 exact` column (`n = 32, 200, 1024`, gap `8.88e-16` layers).
+
+Diagnosed rather than tolerated:
+
+* **Not non-determinism.** Three repeats, with and without
+  `OMP_NUM_THREADS=1`, and with the `rate_and_amplitude` call `stage_ladder`
+  makes first: identical every time, and identical to each other.
+* **Not the crossing arithmetic.** The fresh value is the same through
+  `phase1.crossing_depth` (the function that produced the stored numbers),
+  through `stage_ladder`'s inline interpolation, and through
+  `pm_series._crossing` — three code paths, one answer. So the drift is in the
+  **curve**, not the readout.
+* **It is `lumped.py`.** `ladder.json` was written 2026-08-29 (`4b3c243`);
+  `lumped.py` changed twice on 2026-08-30 (`535a4a4`, `5340364` — the drift
+  guard). A one-ULP shift in a reprojected propagation is exactly what that
+  buys.
+
+**What was done about it.** Nothing to the stored records — they are inside
+their own recorded `tolerance` of `0.1` by fifteen orders of magnitude, and
+rewriting them would be rewriting history to hide a drift rather than record
+one. Both new stages gate at `1e-9` layers and **print the bitwise count**, so
+the next reader sees `12 bitwise identical` rather than a silent pass. A
+bitwise assert would be a gate that fails on a `7e-16` relative change in a
+number quoted to `0.1`; a `1e-9` assert is still `10^6` times tighter than the
+quantity's own tolerance.
+
+### 2. THE TRANSPOSE TRAP, AND THE GUARD THAT DOES NOT CATCH IT
+
+`mixed_chain.diagonal_curve` takes the ROW kernel `W`. `u` propagates in the
+function direction, which is a column action, so the array handed in is `W`
+itself. Passing `W.T` (or `M.T`) is the mistake that was actually made in the
+scratch prototype and it returns, at `n = 128`, `q = 2`:
+
+| applier | `eps = 1` | `eps = 1e-2` | `eps = 1e-4` | its own floor |
+|---|---|---|---|---|
+| `W` | **191.2123** | 196.3480 | 201.4836 | 261 |
+| `W.T` | 225.0 | refused | refused | 227 |
+| `M` at `(1,1)` | **191.2123** | 196.3480 | 201.4836 | 261 |
+| `M.T` at `(1,1)` | 224.6667 | refused | refused | 228 |
+
+**The wrong answer sits BELOW its own round-off floor.** `225.0 < 227`. So the
+floor guard — the thing that looks like it should catch a corrupted
+propagation — reports it as usable. It refuses the two deeper targets, which
+is what makes the miss survivable, but at the target the document quotes it
+says nothing. **The only check that catches this is the written-number gate**,
+and that is why `RELSTRONG_QUOTED` is copied out of `sec:f-relstrong` rather
+than recomputed. Recorded in the reference file as one row with status
+`[X] deliberate corruption ... NOT a result`, and pinned in
+`tests/test_pm_depth_series.py` in both directions: the corruption separates by
+33 layers, *and* the floor does not catch it. If the second clause ever
+becomes false the test says so, because then the comment above is wrong.
+
+### 3. THE FOUR GATED NUMBERS, AND THE SECOND COORDINATE
+
+`sec:f-relstrong`'s measured `eps = 1` crossings, against this stage:
+
+| `n` | ours | document |
+|---|---|---|
+| 128 | `191.212336` | `191.212` |
+| 256 | `384.143306` | `384.143` |
+| 512 | `770.719342` | `770.719` |
+| 1024 | `1544.600687` | `1544.601` |
+
+All four inside `3.5e-4`, i.e. inside the document's own rounding.
+
+`theory_revised.tex` claims the class-mass and per-label coordinates agree.
+**They do, with a range, and the range is not the range of the sweep.**
+Measured worst gap over the three targets:
+
+| `n` | 8 | 12 | 16 | 24 | 32..512 | 768, 1024 |
+|---|---|---|---|---|---|---|
+| layers | `5.1e-3` | `1.7e-4` | `5.4e-6` | `3.2e-9` | `<= 2.8e-9` | `2.3e-13` |
+
+So "both coordinates agree" is a statement about `n >= 24`. The mechanism is
+not the amplitude — the two **curves** differ by up to `2.1` decades at small
+`s` — it is that the crossing depth grows like `1.51n` while the transient
+decays geometrically, so the transient left at the crossing dies exponentially
+in `n`. `n = 8` at `eps = 1` is pinned in the **refuted** direction: if it ever
+agrees to `1e-4` the recorded range is stale and wants remeasuring, not
+widening.
+
+### 4. FLOORS AND REFUSALS
+
+Every crossing on the current sweep is strictly below its own `floored_from`,
+at every size and every target, in both coordinates — so `relstrong_depth()`
+returns `refusals == []`. That empty list is the claim `sec:rv-relstrong`'s
+caption makes ("every crossing is below its round-off floor") and it is
+asserted, not assumed. `smax = 1.7n + 140` is chosen so the floor is *observed*
+rather than assumed absent; at `n = 768` and `1024` the curve never floors
+within `smax` and `floored_from` is `null`, which is recorded as such.
+
+### 5. COSTS, MEASURED
+
+`anticon.py depth` 40.4 s (43 sizes, `n <= 1024`); `ladder.py depth` 51.2 s
+(15 sizes); `mixed_chain.py relative_strong` 6.3 s (15 sizes, both chains).
+All three inside 120 s with room. The relative-strong prediction was first
+written as 40 s and `cap.check` reported a **COST MODEL MISS** at `0.15x`; the
+prediction was corrected to 8 s rather than the tolerance widened. The weight
+chain is `O(n)` states and `O(n^2)` matvecs over `O(n)` depths, so the sweep is
+`O(n^3)` and `n = 1024` alone is 5.8 s of the 6.3.
+
+### 6. WHAT THIS DID NOT CHECK
+
+The three formula residuals below are the **form's** error, not the data's, and
+the forms are stated for large `n`:
+
+| series | resid at smallest `n` | at `n = 1024` | worst over `n >= 64` |
+|---|---|---|---|
+| anticoncentration, `eps=1e-2` | `+14.87` (`n=4`) | `-0.0043` | `0.0115` |
+| additive weak, `eps=1e-2` | `+0.495` (`n=8`) | `+0.0035` | `0.0366` |
+| relative strong, `eps=1e-2` | `-2.93` (`n=8`) | `+0.0023` | `0.1021` |
+| relative strong, `eps=1e-4` | `-6.18` (`n=8`) | `-0.0111` | `0.3274` |
+
+**`sec:rv-relstrong`'s caption says "Residuals are sub-0.1 layers here".** That
+is true at `eps = 1e-2` from `n = 96` and at `eps = 1e-4` only from `n = 192`;
+at `n = 64`, `eps = 1e-4` the residual is `0.327` layers. Flagged to the
+Manager rather than edited, since §2's captions are his.
+
+Everything above `n = 10` still rests on two lumped chains gated only at
+`n = 4, 6, 8`, and the `2^n` argmax statement licensing the weight-1 diagonal
+readout is `n <= 10` — unchanged by this work, and restated because persisting
+a number to `n = 1024` does not extend the range on which it is licensed.

@@ -62,7 +62,9 @@ here rather than silently averaged over.
 
 import json
 import sys
+import time
 from math import comb, erf, exp, log, log1p, sqrt
+from pathlib import Path
 
 import numpy as np
 
@@ -268,7 +270,108 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
     print(f'\nwrote {len(rows)} rows to {p}')
 
 
-STAGES = {'table': stage_table}
+#: The 15 sizes the `sec:rv-addweak` depth figure is drawn on -- the same list
+#: `stage_table` sweeps, so the two stages read one curve at two targets.
+DEPTH_SIZES = (8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
+               256, 384, 512, 768, 1024)
+
+
+def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
+    """ **Depth-to-reach `eps`, exact, for `additive_weak`** -- the data
+    behind `theory_revised.tex` `sec:rv-addweak`'s figure.
+
+    `stage_table` records all six rungs but only at the single target
+    `ETA = 0.05`, because an ablation's content is the INCREMENT between rungs
+    and one target shows that.  A depth-vs-`n` figure needs the opposite cut:
+    the bottom rung only, at the two targets the section quotes.  Same
+    `ladder()` call, different readout, so it is an appended stage rather than
+    an edit -- `CONVENTIONS.md` section 7.
+
+    **`measurable_weak` is this same number**, exactly and at every `n` and
+    every depth, by `prop:meas` at `k = 2`; measured bitwise equal for every
+    even `n <= 8` and every `T <= 12` (`residuals.py`, `figures/pm_series.py`
+    `addweak_residual`).  Both notions are recorded here, on one curve, with
+    the `route` field saying so -- one series, not two, and the figure caption
+    has to say that rather than draw two lines.
+
+    THE GATE, and it is free: the same curves crossed at `ETA` must reproduce
+    `ladder.json:same_sign_ladder`'s `E0 exact` column.  Asserted at `1e-9`
+    layers rather than bitwise, and the bitwise count is printed -- 12 of 15
+    reproduce exactly and three (`n = 32, 200, 1024`) are one ULP away,
+    because `lumped.py` changed after those records were written
+    (`working_notes.md`, 2026-08-31).
+    """
+    p = Path(__file__).resolve().parent/'reference'/'ladder.json'
+    stored = {r['n']: r['value']
+              for r in json.loads(p.read_text())['same_sign_ladder']
+              if r['rung'] == 'E0 exact'}
+    tok = cap.predict(f'additive-weak depth-to-reach, {len(ns)} sizes', 60.0,
+                      ns=ns[-1])
+    rows, bitwise, worst = [], 0, 0.0
+    Ts = list(range(1, TMAX + 1))
+    print(f'{"n":>5} ' + ' '.join(f'{f"eps={e:g}":>14}' for e in epss)
+          + f' {"vs table":>12}')
+    for n in ns:
+        t0 = time.time()
+        e0 = list(ladder(n, q)['E0 exact'])
+        cost = round(time.time() - t0, 3)
+        d = {}
+        for eps in epss:
+            t = crossing_depth(Ts, e0, eps)
+            if t is None:
+                raise AssertionError(
+                    f'the exact same-sign TVD at n={n} never reaches '
+                    f'eps={eps:g} within T={TMAX} (it ends at {e0[-1]:.3e}). '
+                    f'Raise TMAX; do not record a refusal, this curve has no '
+                    f'floor at these targets.')
+            d[eps] = t
+            # ONE curve, TWO notions.  `prop:meas` is an equality at k=2, so
+            # recording `measurable_weak` as a separate computation would be
+            # two implementations of one object -- and then the figure could
+            # show them "agreeing", which would be evidence about nothing.
+            for notion in ('additive_weak', 'measurable_weak'):
+                rows.append(dict(
+                    family='perfect_matching', notion=notion, sector='same',
+                    q=q, n=n, T=None, value=t, eps=eps,
+                    route='shell_chain/exact_law',
+                    readout='depth_to_reach_exact', rung='E0 exact',
+                    Tmax=TMAX,
+                    status='[V]' if notion == 'additive_weak' else '[D, V]',
+                    equals_by=None if notion == 'additive_weak' else 'prop:meas',
+                    tolerance=eps, cost_seconds=cost,
+                    generated_by='families/perfect_matching/ladder.py',
+                    code_version=1))
+        ref = stored.get(n)
+        mark = ''
+        if ref is not None:
+            g = crossing_depth(Ts, e0, ETA)
+            gap = abs(g - ref)
+            worst = max(worst, gap)
+            bitwise += (g == ref)
+            mark = 'bitwise' if g == ref else f'{gap:12.2e}'
+        print(f'{n:5d} ' + ' '.join(f'{d[e]:14.10f}' for e in epss)
+              + f' {mark:>12}')
+    over = sorted(set(stored) & set(ns))
+    if not over:
+        raise AssertionError('no overlap with same_sign_ladder; the gate '
+                             'cannot fire and must not be reported as passed')
+    print(f'\ngate: {len(over)} sizes against same_sign_ladder E0 at '
+          f'eta={ETA} -- {bitwise} bitwise identical, worst gap '
+          f'{worst:.2e} layers')
+    if worst > 1e-9:
+        raise AssertionError(
+            f'the depth stage disagrees with the recorded ablation by '
+            f'{worst:.2e} layers at eta={ETA}. Same curve, same target: this '
+            f'is a change in the route, not a tolerance question.')
+    blob = json.loads(p.read_text()) if p.exists() else {}
+    blob['additive_weak_depth'] = rows
+    p.write_text(json.dumps(blob, indent=1, sort_keys=True) + '\n')
+    print(f'wrote {len(rows)} rows to {p} under stage '
+          f"'additive_weak_depth'")
+    cap.check(tok)
+
+
+STAGES = {'table': stage_table, 'depth': stage_depth}
 
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:

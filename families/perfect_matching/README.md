@@ -45,9 +45,9 @@ rather than a copy.
 | `spectral.py` | the subdominant modulus via the reversible gauge + ARPACK — **family-independent, marked for promotion** to `shared/notions.py`, alongside (not replacing) `subdominant_modulus` |
 | `rows.py` | the nine notions from the `n+1` `S_n`-representative rows. The `rows=` argument on `row_functionals` is **marked for promotion**; the `S_n` licence is family-specific. |
 | `lumped.py` | the two lumped chains: the `O(n^2)` pair chain (`n <= 80`) and the `O(n)` shell chain (`n <= 200`). Family-specific by construction. |
-| `mixed_chain.py` | the **mixed** sector's two lumped chains: the `O(n)` Pauli-support-size chain and the `O(n)` marked-site `(k, s)` chain, which is the coordinate a PER-LABEL diagonal is visible in. Gated against the full `2^n` route at `n = 4,6,8`. This is where `relative_strong` is computed. |
-| `anticon.py` | notion #1 end to end: Phase 1 to `n = 1024`, the ablation ladder, the fitted formula, and the regime measurement that settles `PATTERN.md` §B's two currencies |
-| `ladder.py` | the ablation ladder, same-sign: one rung per approximation |
+| `mixed_chain.py` | the **mixed** sector's two lumped chains: the `O(n)` Pauli-support-size chain and the `O(n)` marked-site `(k, s)` chain, which is the coordinate a PER-LABEL diagonal is visible in. Gated against the full `2^n` route at `n = 4,6,8`. This is where `relative_strong` is computed; `stage_relative_strong` writes its depth-to-reach on 15 sizes in **both** coordinates. |
+| `anticon.py` | notion #1 end to end: Phase 1 to `n = 1024`, the ablation ladder, the fitted formula, the regime measurement that settles `PATTERN.md` §B's two currencies, and `stage_depth`'s 43-size depth-to-reach |
+| `ladder.py` | the ablation ladder, same-sign: one rung per approximation; `stage_depth` reads its bottom rung at the two targets §2 quotes |
 | `phase0.py` / `phase1.py` / `phase13.py` / `all_notions.py` | the staged harnesses; every number in `reference/*.json` names the stage that made it |
 
 **Reach, measured, all inside the 120 s cap — and stated PER STAGE, because
@@ -80,6 +80,36 @@ appear only in the Haar reference, never in a readout. For a ratio readout the
 that catches a renormalised wrong reference**, and both are asserted before any
 number is read. See `working_notes.md` for the corruption table that
 demonstrates each guard firing.
+
+## The data behind `theory_revised.tex` §2
+
+Four depth-to-reach panels, all at `q = 2`, all regenerable from a clean
+checkout. Two of them were drawn from a scratch directory until 2026-08-31;
+`CONVENTIONS.md` §7 forbids that and this table is what closed it.
+
+| panel | stage | reference section | accessor in `figures/pm_series.py` |
+|---|---|---|---|
+| `lambda_*` | `anticon.py curve` + `lamstar.py residual` | `anticoncentration.json:curve`, `lamstar.json:residual` | `rate` |
+| anticoncentration, 43 sizes `n=4..1024` | `anticon.py depth` | `anticoncentration.json:depth` | `anticon_depth` |
+| relative weak, 39 sizes `n=4..80` | `phase13.py sweep` | `phase13.json:sweep` | `relweak_depth` |
+| additive = measurable weak, 15 sizes `n=8..1024` | `ladder.py depth` | `ladder.json:additive_weak_depth` | `addweak_depth` |
+| relative strong, 15 sizes `n=8..1024` | `mixed_chain.py relative_strong` | `mixed_chain.json:relative_strong` | `relstrong_depth` |
+
+Three things a reader of those numbers needs and will not infer:
+
+- **`diagonal_curve` takes `W`, not `W.T`.** The transpose returns `225.0`
+  layers at `n = 128` where the truth is `191.212`, and — the part that
+  matters — that wrong answer sits **below its own round-off floor**, so the
+  floor guard passes it. The gate that catches it is the four `eps = 1`
+  crossings copied out of `theory_revised.tex` `sec:f-relstrong`.
+- **A crossing at or past `floored_from` is recorded as `null`, not as a
+  number.** Past the floor the ratio gauge returns a flat, plausible, wrong
+  constant. On the current sweep nothing is refused, and that emptiness is
+  asserted rather than assumed.
+- **`measurable_weak` is the same rows as `additive_weak`**, by `prop:meas` at
+  `k = 2` — one curve recorded under two notion names, never computed twice.
+
+`tests/test_pm_depth_series.py` pins all three, plus the corruption controls.
 
 ## Notes
 

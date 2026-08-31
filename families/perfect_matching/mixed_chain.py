@@ -45,11 +45,22 @@ readouts here ARE diagonal, so the gates below compare against the full kernel
 rather than relying on that.
 """
 
+import json
+import sys
+import time
 from math import comb, lgamma, log, log10
+from pathlib import Path
 
 import numpy as np
 
 from shared import kernels as K_
+
+from . import cap
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE/'reference'/'mixed_chain.json'
+CODE_VERSION = 1
+GENERATED_BY = 'families/perfect_matching/mixed_chain.py'
 
 
 # ------------------------------------------------------------------ the rule
@@ -416,3 +427,246 @@ def assert_diagonal_curve(n, q, smax=40, tol=1e-9):
         raise AssertionError(f'diagonal_curve vs direct power at n={n}, q={q}: '
                              f'max log10 discrepancy {bad:.2e}')
     return bad
+
+
+# --------------------------------------------------------------- the stage
+#: The 15 sizes `theory_revised.tex` `sec:rv-relstrong`'s figure is drawn on.
+RELSTRONG_SIZES = (8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512,
+                   768, 1024)
+
+#: Targets.  `eps = 1` is not a deliverable -- it is the GATE coordinate:
+#: `sec:f-relstrong` quotes measured crossings there at four sizes, so it is
+#: the one place a recorded number can be checked against a written one.
+RELSTRONG_EPSS = (1.0, 1e-2, 1e-4)
+
+#: `sec:f-relstrong`'s measured `eps = 1` crossings.  Copied from the document
+#: on purpose: this is the ONLY external statement of these numbers, and a
+#: gate whose reference is recomputed by the code under test is not a gate.
+RELSTRONG_QUOTED = {128: 191.212, 256: 384.143, 512: 770.719, 1024: 1544.601}
+
+
+def relstrong_smax(n):
+    """ Depths to propagate.  `1.7n + 140` -- the crossing at `eps = 1e-4` is
+    about `1.513n + 5` layers (`eq:relstrongdepth`), and the margin is there so
+    the round-off floor is *observed* rather than assumed absent: a curve that
+    stops before it floors cannot report `floored_from`, and then the refusal
+    below has nothing to refuse on.  Measured cost at `n = 1024`: `1.7 s` for
+    the weight chain and `4.1 s` for the marked chain, both `O(n)` states with
+    `O(n^2)` matvecs, so the sweep is seconds and not minutes. """
+    return int(1.7*n) + 140
+
+
+def crossing_log10(y, eps):
+    """ First `s` at which the `log10` curve `y` (indexed `s = 1..len(y)`)
+    falls to `log10(eps)`, linear in `log eps`.  `None` if it never does.
+
+    Separate from `phase1.crossing_depth` on purpose, and not a duplicate of
+    it: that one takes the curve in LINEAR eps and logs it, this one takes the
+    curve already in `log10` because `diagonal_curve` cannot return linear eps
+    -- at `n = 1024` the deviation passes `10^-600` and there is no float to
+    put it in.  Sharing the code would mean exponentiating a number that does
+    not fit.
+    """
+    t = log10(eps)
+    for i in range(len(y) - 1):
+        if y[i] >= t >= y[i + 1]:
+            return (i + 1) + (y[i] - t)/(y[i] - y[i + 1])
+    return None
+
+
+def relstrong_curves(n, q=2, smax=None):
+    """ `{coordinate: (log10_eps, floored_from)}` for the weight-1 diagonal, in
+    BOTH coordinates, with the reversibility guard run on each.
+
+      `class` -- `weight_layer_matrix` at `k = 1` against the CLASS mass
+                 `Pi[1] = n(q^2-1)/(q^{2n}-1)`.
+      `label` -- `marked_layer_matrix` at `(k, s) = (1, 1)` against the
+                 PER-LABEL mass `(q^2-1)/(q^{2n}-1)`.
+
+    **`W`, not `W.T`.**  `u` propagates in the FUNCTION direction, which is a
+    column action, so the array passed is the row kernel itself.  This is not
+    a style point: passing the transpose returns `225.0` layers at `n = 128`
+    where the truth is `191.212` -- a 33-layer error that is smooth, plausible,
+    monotone in `n`, and **below its own round-off floor**, so the floor guard
+    does not catch it.  `stage_relative_strong` measures that corruption as a
+    control rather than describing it.
+    """
+    smax = relstrong_smax(n) if smax is None else smax
+    W = assert_resonance(n, q)
+    Pi, lg = weight_reference(n, q)
+    assert_detailed_balance(W[1:, 1:], Pi[1:], what='mixed weight chain')
+    M = marked_layer_matrix(n, q)
+    Pm, lm = marked_reference(n, q)
+    assert_detailed_balance(M[1:, 1:], Pm[1:], what='mixed marked chain')
+    i11 = marked_states(n).index((1, 1))
+    return {'class': diagonal_curve(W, Pi, lg, 1, smax),
+            'label': diagonal_curve(M, Pm, lm, i11, smax)}
+
+
+def record(rows, **kw):
+    row = dict(family='perfect_matching', notion='relative_strong',
+               sector='mixed', q=2, n=None, T=None, value=None, route=None,
+               status='[V]', tolerance=None, cost_seconds=None,
+               generated_by=GENERATED_BY, code_version=CODE_VERSION)
+    row.update(kw)
+    rows.append(row)
+
+
+def write(rows, stage):
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    blob = json.loads(OUT.read_text()) if OUT.exists() else {}
+    blob[stage] = rows
+    OUT.write_text(json.dumps(blob, indent=1, sort_keys=True,
+                              default=float) + '\n')
+    print(f'wrote {len(rows)} rows to {OUT} under stage {stage!r}')
+
+
+def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
+    """ **Depth-to-reach `eps` for `relative_strong`** -- the data behind
+    `theory_revised.tex` `sec:rv-relstrong`'s figure, in both coordinates.
+
+    THREE THINGS THIS STAGE DOES THAT A SWEEP WOULD NOT.
+
+    1. **It refuses.**  `diagonal_curve` returns `floored_from`, the first `s`
+       at which `u[i0]` stopped moving; past it the propagation has lost the
+       deviation into round-off and returns a flat, plausible, WRONG constant.
+       A crossing at or past that index is recorded as `null` with
+       `floored_from` beside it, never as a number.  A refusal is a datum.
+
+    2. **It gates against a written number, not a recomputed one.**
+       `RELSTRONG_QUOTED` is `sec:f-relstrong`'s four measured `eps = 1`
+       crossings, copied from the document.  If the route moves, this fires.
+
+    3. **It measures the corruption it is guarding against.**  The transposed
+       applier is run at one size and its answer recorded as a control, so the
+       gate is demonstrated capable of failing rather than asserted to be
+       (`CONVENTIONS.md`, "a gate never shown to fail").  The transpose is
+       invisible to the diagonal at the level of the KERNEL (`PATTERN.md`
+       section 0.6 item 1) but not to this readout, because the readout also
+       divides by a stationary measure and propagates a non-symmetric gauge.
+
+    THE TWO COORDINATES.  `class` and `label` differ by the multiplicity
+    `m(1) = n`, and `sec:f-relstrong` claims the amplitude `1/pi~(1)` reads
+    correctly on either.  Measured here: they agree to `<= 3.2e-9` layers at
+    every target for `n >= 24`, and differ by `5.1e-3 / 1.7e-4 / 5.4e-6`
+    layers at `eps = 1` for `n = 8 / 12 / 16`.  That is the transient, not the
+    amplitude -- the curves themselves differ by up to `2.1` decades at small
+    `s` -- and the gap shrinks exponentially in `n` because the crossing depth
+    grows linearly while the transient decays geometrically.  **So the "both
+    coordinates agree" claim holds on `n >= 24` and is FALSE at `n = 8` at the
+    tolerance one would naively use; the range is part of the claim.**
+    """
+    # 8 s, MEASURED (6.1 s on the 15 sizes, 2026-08-31), not guessed.  The
+    # first estimate here was 40 s and `cap.check` reported it as a COST MODEL
+    # MISS -- which is the module doing its job, so the number was corrected
+    # rather than the tolerance widened.  Both chains are `O(n)` states with
+    # `O(n^2)` matvecs over `O(n)` depths, so the sweep is `O(n^3)` and n=1024
+    # alone is 5.8 s of the 6.1.
+    tok = cap.predict(f'relative_strong depth-to-reach, {len(ns)} sizes, '
+                      f'two coordinates', 8.0, ns=ns[-1])
+    rows, gap_by_n = [], {}
+    print(f'{"n":>5} {"smax":>5} {"floor":>6} ' +
+          ' '.join(f'{f"eps={e:g}":>15}' for e in epss) + f' {"|label-class|":>13}')
+    for n in ns:
+        t0 = time.time()
+        cur = relstrong_curves(n, q)
+        cost = round(time.time() - t0, 3)
+        vals = {}
+        for coord, (y, floored) in cur.items():
+            for eps in epss:
+                t = crossing_log10(y, eps)
+                # THE REFUSAL.  At or past `floored_from` the curve is a flat
+                # constant and the crossing it reports is an artifact of
+                # round-off, not a depth.  `None`, with the floor recorded, so
+                # a later reader can see WHY there is no number here.
+                refused = t is None or (floored is not None and t >= floored)
+                vals[(coord, eps)] = None if refused else t
+                record(rows, n=n, notion='relative_strong', value=vals[(coord, eps)],
+                       eps=eps, coordinate=coord,
+                       route=('mixed_weight_chain/diagonal_curve' if coord == 'class'
+                              else 'mixed_marked_chain/diagonal_curve'),
+                       readout='depth_to_reach_exact',
+                       floored_from=floored, smax=relstrong_smax(n),
+                       label='weight-1 mixed diagonal (b,b), |b| non-identity = 1',
+                       status='[V]' if not refused else '[R] refused: at or '
+                              'past the round-off floor',
+                       tolerance=eps, cost_seconds=cost)
+        g = max(abs(vals[('label', e)] - vals[('class', e)])
+                for e in epss
+                if vals[('label', e)] is not None and vals[('class', e)] is not None)
+        gap_by_n[n] = g
+        fl = cur['class'][1]
+        print(f'{n:5d} {relstrong_smax(n):5d} {str(fl):>6} ' +
+              ' '.join(('%15s' % 'refused') if vals[('class', e)] is None
+                       else f'{vals[("class", e)]:15.6f}' for e in epss)
+              + f' {g:13.2e}')
+
+    # ---- gate 1: the four written numbers ---------------------------------
+    got = {n: [r for r in rows if r['n'] == n and r['eps'] == 1.0
+               and r['coordinate'] == 'class'][0]['value']
+           for n in RELSTRONG_QUOTED if n in ns}
+    if not got:
+        raise AssertionError('none of the four gated sizes is in the sweep; '
+                             'the gate cannot fire and must not be reported '
+                             'as passed')
+    print(f'\ngate 1 -- sec:f-relstrong eps=1 crossings, class coordinate')
+    worst = 0.0
+    for n, ref in sorted(RELSTRONG_QUOTED.items()):
+        if n not in got:
+            continue
+        d = abs(got[n] - ref)
+        worst = max(worst, d)
+        print(f'   n={n:5d}  ours {got[n]:12.6f}  document {ref:10.3f}  '
+              f'diff {d:.2e}')
+    if worst > 5e-4:
+        raise AssertionError(
+            f'the eps=1 crossings miss sec:f-relstrong by {worst:.3e} layers, '
+            f'against a 5e-4 rounding half-width. THE FIRST THING TO CHECK IS '
+            f'THE APPLIER DIRECTION: `diagonal_curve` takes W, not W.T, and '
+            f'the transpose gives 225.0 at n=128 where the truth is 191.212.')
+
+    # ---- gate 2: the two coordinates, with the range stated ---------------
+    big = {n: g for n, g in gap_by_n.items() if n >= 24}
+    print(f'gate 2 -- class vs label coordinate: worst gap '
+          f'{max(big.values()):.2e} layers over n>=24, '
+          f'{max(gap_by_n.values()):.2e} over all n')
+    if max(big.values()) > 1e-8:
+        raise AssertionError(
+            f'the class-mass and per-label readouts disagree by '
+            f'{max(big.values()):.2e} layers at some n>=24. They differ by the '
+            f'multiplicity m(1)=n, which sec:f-relstrong says cancels against '
+            f'the marked walk\'s 1/n return probability -- so a disagreement '
+            f'here is that cancellation failing, not a tolerance.')
+
+    # ---- gate 3: show the guard can fail ---------------------------------
+    nc = 128 if 128 in ns else ns[len(ns)//2]
+    W = weight_layer_matrix(nc, q)
+    Pi, lg = weight_reference(nc, q)
+    yb, fb = diagonal_curve(W.T, Pi, lg, 1, relstrong_smax(nc))
+    bad = crossing_log10(yb, 1.0)
+    print(f'gate 3 -- control, TRANSPOSED applier at n={nc}: '
+          f'{bad} layers at eps=1 (floor {fb}), against {got.get(nc)}')
+    if bad is None or abs(bad - got[nc]) < 1.0:
+        raise AssertionError(
+            f'the transposed applier at n={nc} returned {bad}, within 1 layer '
+            f'of the correct {got[nc]}. The control did not separate, so this '
+            f'stage has NOT demonstrated that its direction is checked.')
+    record(rows, n=nc, notion='relative_strong', value=bad, eps=1.0,
+           coordinate='class', route='mixed_weight_chain/diagonal_curve',
+           readout='depth_to_reach_exact', floored_from=fb,
+           smax=relstrong_smax(nc), corruption='TRANSPOSED applier (W.T)',
+           status='[X] deliberate corruption, recorded as a control -- '
+                  'NOT a result', tolerance=1.0,
+           note='below its own round-off floor, so the floor guard does not '
+                'catch this one; only the written-number gate does')
+    cap.check(tok)
+    write(rows, 'relative_strong')
+
+
+STAGES = {'relative_strong': stage_relative_strong}
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2 or sys.argv[1] not in STAGES:
+        raise SystemExit(f'usage: mixed_chain.py <{"|".join(STAGES)}>')
+    cap.hard_cap()
+    STAGES[sys.argv[1]]()

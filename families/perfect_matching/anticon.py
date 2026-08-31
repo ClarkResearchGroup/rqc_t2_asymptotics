@@ -56,6 +56,7 @@ from shared import notions as NO
 from . import cap
 from . import lumped as LU
 from . import recursion, rows as RW
+from .phase1 import crossing_depth
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE/'reference'/'anticoncentration.json'
@@ -481,8 +482,132 @@ def stage_ladder(q=2, epss=(1e-1, 1e-2, 1e-3)):
     write(out, 'ladder')
 
 
+#: The 43 sizes the depth-to-reach figure is drawn on.  Split in two on
+#: purpose: `DEPTH_SIZES_LARGE` is this route's own, and the small half is
+#: read out of `phase13.json:sweep` at run time so that the anticoncentration
+#: series and the `relative_weak` series it is overlaid on are on **the same
+#: grid by construction**, not by two lists that were once typed to match.
+#: `sec:rv-ac`'s figure makes an agreement claim size by size, and a claim of
+#: that shape is only checkable where both series have a point.
+DEPTH_SIZES_LARGE = (128, 256, 512, 1024)
+
+
+def depth_sizes():
+    """ The 43 sizes: the `relative_weak` sizes of `phase13.json:sweep`
+    (`n = 4..80` even, 39 of them) plus `DEPTH_SIZES_LARGE`.
+
+    Reads the sweep rather than restating it, and RAISES if the file is
+    missing.  A fallback list here would let the two series silently drift
+    onto different grids, which is the one failure this function exists to
+    make impossible.
+    """
+    p = HERE/'reference'/'phase13.json'
+    rows = json.loads(p.read_text())['sweep']
+    small = sorted({r['n'] for r in rows
+                    if r['notion'] == 'relative_weak' and r['T'] is not None})
+    if len(small) != 39:
+        raise AssertionError(
+            f'phase13.json:sweep carries {len(small)} relative_weak sizes, '
+            f'not the 39 the figure is drawn on: {small}. The grid moved; '
+            f'fix the figure caption before regenerating this stage.')
+    return sorted(set(small) | set(DEPTH_SIZES_LARGE))
+
+
+def stage_depth(q=2, epss=(1e-2, 1e-4), Tmax=60):
+    """ **Depth-to-reach `eps`, exact, on all 43 sizes** -- the data behind
+    `theory_revised.tex` `sec:rv-ac`'s figure.
+
+    Not a new quantity: it is `stage_ladder`'s `E0 exact` rung, on 43 sizes
+    instead of 7 and at `eps = 1e-4` as well as `1e-2`.  It is a separate
+    stage rather than a widening of `ladder` because `ladder` is an ABLATION
+    -- four rungs at three targets, whose content is the increments between
+    rungs -- and this is one rung on a different grid.  Merging them would put
+    36 sizes' worth of `[F]` rungs into the file that nobody asked for, or
+    else leave a ragged table.  `CONVENTIONS.md` section 7: append.
+
+    THE CROSSING IS `phase1.crossing_depth`, the same function `ladder.py` and
+    `stage_ladder` use, so the numbers compose with everything already
+    recorded rather than merely agreeing with them.
+
+    THE GATE is the 7-size overlap with `anticoncentration.json:ladder`'s
+    `depth_to_reach_E0_exact` at `eps = 1e-2`, asserted here.  See
+    `working_notes.md` (2026-08-31) for what it found: 6 of 7 reproduce
+    BITWISE and `n = 64` is one ULP away, because `lumped.py` changed after
+    those records were written.  The assertion is therefore at `1e-9` layers,
+    with the bitwise count printed -- a bitwise assert would be a gate that
+    fails on a `7e-16` relative drift in a number recorded to `0.1`.
+    """
+    sizes = depth_sizes()
+    depths = list(range(1, Tmax + 1))
+    stored = {}
+    for r in json.loads(OUT.read_text())['ladder']:
+        if r['notion'] == 'depth_to_reach_E0_exact':
+            stored.setdefault(r['tolerance'], {})[r['n']] = r['value']
+    tok = cap.predict(f'anticoncentration depth-to-reach, {len(sizes)} sizes',
+                      50.0, ns=sizes[-1])
+    out, tab, bitwise, worst = [], {}, 0, 0.0
+    print(f'{"n":>5} ' + ' '.join(f'{f"eps={e:g}":>14}' for e in epss)
+          + f' {"vs ladder":>12}')
+    for n in sizes:
+        t0 = time.time()
+        cur, drift = shell_curve(n, q, depths)
+        cost = round(time.time() - t0, 3)
+        # `lumped.run`'s PRE-projection drift is the auditor's
+        # `sum_C P[C] = 1` guard, and it is only informative before the
+        # reprojection (after it, it is identically zero).  Recorded as the
+        # worst over the depths, beside the value it belongs to.
+        worst_drift = max(abs(x) for x in drift.values())
+        v = [cur[T] for T in depths]
+        d = {}
+        for eps in epss:
+            t = crossing_depth(depths, v, eps)
+            if t is None:
+                raise AssertionError(
+                    f'anticoncentration at n={n} never reaches eps={eps:g} '
+                    f'within T={Tmax}: the curve ends at {v[-1]:.3e}. Raise '
+                    f'Tmax rather than recording a refusal here -- this notion '
+                    f'has no floor in the way `relative_strong` does.')
+            d[eps] = t
+            record(out, n=n, notion='anticoncentration', value=t, eps=eps,
+                   route='shell_chain', tolerance=eps, cost_seconds=cost,
+                   readout='depth_to_reach_exact', Tmax=Tmax,
+                   pre_projection_drift=worst_drift)
+        tab[n] = d
+        ref = stored.get(0.01, {}).get(n)
+        mark = ''
+        if ref is not None:
+            gap = abs(d[1e-2] - ref)
+            worst = max(worst, gap)
+            bitwise += (d[1e-2] == ref)
+            mark = 'bitwise' if d[1e-2] == ref else f'{gap:12.2e}'
+        print(f'{n:5d} ' + ' '.join(f'{d[e]:14.10f}' for e in epss)
+              + f' {mark:>12}')
+    # THE GATE.  Named for what it verifies: the 43-size sweep and the 7-size
+    # ablation are the SAME curve read at the same target, so on the overlap
+    # they must be the same number.  A disagreement above roundoff would mean
+    # the two stages are not reading one object -- and that is exactly the
+    # kind of defect a figure drawn from one and captioned from the other
+    # would carry invisibly.
+    over = sorted(set(stored.get(0.01, {})) & set(sizes))
+    if not over:
+        raise AssertionError('no overlap with the recorded ladder; the gate '
+                             'cannot fire and must not be reported as passed')
+    print(f'\ngate: {len(over)} overlapping sizes with '
+          f'anticoncentration.json:ladder at eps=1e-2 -- {bitwise} bitwise '
+          f'identical, worst gap {worst:.2e} layers')
+    if worst > 1e-9:
+        raise AssertionError(
+            f'the 43-size sweep disagrees with the recorded 7-size ablation '
+            f'by {worst:.2e} layers at eps=1e-2. They are the same curve at '
+            f'the same target, so this is a change in the route, not a '
+            f'tolerance question -- diagnose before writing.')
+    cap.check(tok)
+    write(out, 'depth')
+
+
 STAGES = {'gate': stage_gate, 'curve': stage_curve,
-          'regime': stage_regime, 'ladder': stage_ladder}
+          'regime': stage_regime, 'ladder': stage_ladder,
+          'depth': stage_depth}
 
 if __name__ == '__main__':
     if len(sys.argv) != 2 or sys.argv[1] not in STAGES:

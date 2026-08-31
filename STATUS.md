@@ -15,6 +15,32 @@ text is in `git log -p STATUS.md`.
 
 ---
 
+## Where this stopped, 2026-08-30 evening
+
+**The board is the metric now** — `status/status.png`, rendered from
+`status/status.json` by `status/render.py`. **49 of 189 green (26%)**, up from
+43/182 when it was first populated. Provenance for every entry is in
+`status/provenance.md`.
+
+**Four agents were told to wrap up mid-task**, so their work is landed but
+partial: the eigenvector step (§2.5b) on `graphs/complete` and `graphs/cycle`,
+`additive_weak` on `graphs/star`, and a per-notion reach audit on
+`perfect_matching`. **Read their commits and notes before re-dispatching** — each
+was asked to record what it ruled out, so a fresh agent does not re-derive it.
+
+**The one thing I would do first next session:** `perfect_matching`'s §5
+mixed-chain numbers for `128 <= n <= 1024` **exist as prose in `theory.tex` and
+are in no JSON.** Recording them turns `relative_strong` from unplottable to
+plottable **with no new computation at all.** Cheapest cell on the board.
+
+**And the structural finding to carry forward:** plots buy `perfect_matching` +5
+and `complete` +3, but only +1 each for cycle, path and brickwork — **because
+those families have no forms to plot against.** Forms are the bottleneck, and
+§2.5b (derive the dominant eigenvector, then everything follows) is the generator.
+It worked completely on the star this afternoon.
+
+---
+
 ## Needs you
 
 The running list of decisions waiting on you. This section is the contract: if

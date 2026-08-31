@@ -6640,3 +6640,64 @@ horizontal axis is not `n`, and it cannot be: the form is a function of `y`.
 Gate: `tectonic` compiles `theory.tex`, **zero overfull boxes** (four
 pre-existing ones fixed in passing); suite **217 passed / 4 skipped**, baseline
 unchanged.
+
+## THE STAR WRITEUP IS DELIVERED — and William corrected the brief four times
+**Four figures, one per written-out formula, beside it**, all from recorded JSON
+with no script re-run: the boxed gap (0.21% / 0.51% at q=2/3), the depth gap
+(0.67% at n=448, **all three eps**), the eigenvector (1.03% / 1.44%), and the two
+amplitude constants (0.30%/0.46% at q=2, 0.03%/0.24% at q=3).
+
+**The depth-gap figure plots all three eps deliberately** — the box asserts
+`eps`-independence, so the figure has to *test* it — **and the separation it shows
+at small n IS F47's finding.** A figure doing the work of the correction rather
+than illustrating around it.
+
+**Corrections to my brief:**
+1. **`notions_all_curves.json` has SEVEN notions, not nine.** The two spectral-gap
+   notions are **depth-independent, have no depth curve**, and live elsewhere. I
+   told him nine.
+2. **"At least ten points per curve" cannot be met for the secondary curves** —
+   the q=3 companions hold 6 and 5 points, which is all the recorded data has. He
+   followed the template and **put the point count in each legend** rather than
+   silently short-changing it.
+3. **The eigenvector figure's axis is `y`, not `n`, and cannot be** — the form is a
+   function of `y`. Flagged in its caption instead of forced into the convention.
+4. **F48's "under-states" is backwards.** `0.53^n > 0.50^n`, so quoting 0.53
+   **over**-states the splitting, by the finding's own 8.2x. He wrote the factor
+   **without a direction word rather than reversing it silently** — the right move
+   when the source finding is the thing that is wrong.
+
+**And a detail worth keeping:** he quotes the parity ratios at **n=22 rather than
+n=24**, because at q=4, n=24 the split is `1.2e-13` and its ratio **ticks up** —
+the float64 floor, not physics. That is this morning's headroom rule applied
+without being told.
+
+## THE STAR'S FORMS INVENTORY — 5 of 9, and the cheapest gap is named
+**Have a form (5):** `spectral_gap_weak` `[D]`; `anticoncentration` `[D]` constant
+with an `[F]` `O(1)`; `relative_weak` `[D]` constant plus the `[F]` depth gap;
+`relative_strong` `[D]` `1.848n^2 + 4.68n` against `[F]` `1.800n^2 + 25.9`;
+`additive_strong` **`[F]` only** — `13.59n - 42.3`, q=2, **no derivation and no
+q-dependence.**
+
+**No form (4):** **`additive_weak` has NOTHING on record anywhere** — 14 sizes of
+clean data and no coefficient ever fitted, **visibly linear, and the cheapest form
+left on this family.** `measurable_weak`/`measurable_strong` **inherit by the k=2
+identity**, so they have a form exactly when their additive partners do.
+`spectral_gap_strong` equals the weak gap by G2 similarity — **it has a value, not
+a form.**
+
+> **Honest count: two independent forms missing** — `additive_weak`, and a
+> derivation for `additive_strong`.
+
+## CONTRADICTIONS FOUND INSIDE ONE FAMILY'S OWN TWO FILES
+`README.md` contradicted `theory.tex` on two ranges: the leader label quoted **with
+no eps** — precisely the defect F40 is about — and the depth gap given as
+`q=2,3,4, n=64..448` when q=2 is 68..448 and q=3,4 is 64..256. **Same
+cross-section shape as the all-families defect**, this time between one family's
+own two documents.
+
+**F41 verified rather than assumed**, with a sweep for stale copies. The stale
+sentences in `working_notes.md` were **left alone deliberately** — they sit inside
+dated append-only entries already corrected by later entries, and removing them
+**would falsify the record.** Correct call, and the distinction between a living
+document and a log is one this project needed stated.

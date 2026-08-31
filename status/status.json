@@ -175,23 +175,23 @@
    "spectral_gap": "done",
    "anticoncentration": "done",
    "relative_weak": "done",
-   "relative_strong": "no",
+   "relative_strong": "done",
    "additive_weak": "no",
-   "additive_strong": "no",
+   "additive_strong": "partial",
    "measurable_weak": "no",
    "measurable_strong": "no"
   },
   "writeup": {
    "spectral_gap": "done",
-   "anticoncentration": "partial",
-   "relative_weak": "partial",
-   "relative_strong": "no",
+   "anticoncentration": "done",
+   "relative_weak": "done",
+   "relative_strong": "done",
    "additive_weak": "no",
    "additive_strong": "no",
    "measurable_weak": "no",
    "measurable_strong": "no"
   },
-  "plots": "partial",
+  "plots": "done",
   "theory": "done"
  },
  "cycle": {

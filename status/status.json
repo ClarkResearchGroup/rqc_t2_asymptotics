@@ -2,8 +2,11 @@
  "_addstrong_route": "additive/measurable strong reach 4096 via mixed_chain's MARKED chain (class-mass TVD from the weight-1 Pauli, S_{n-1} orbits). The old n<=14 ceiling was the dense 2^n route, not a limit of the family. form stays STUCK: the O(1) is eps-dependent, spread 1.90 layers over eps in [1e-1,1e-9], so no single kappa works -- now measured here, not imported.",
  "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction.",
  "_covered_by_proof": "spectral_gap_strong and measurable_weak equal rows that have their own figure, BY PROOF (prop:sectorsim, prop:meas), confirmed bitwise. They must NOT get separate curves: a figure there would restate a proposition as evidence.",
+ "_data_cell_rule": "A data cell is GREEN only if the value is IDENTIFIED with the notion over the range plotted. Computing a number exactly is not the same as knowing it is the notion. The strong rows and additive/measurable weak are computed to n=1024-4096 and identified only to n=14 (the dominant-label claim; the diagonal collapse itself is now a THEOREM, lem:gramcollapse). A red number means the data exists and is exact for what it computes, but is a LOWER BOUND on the notion outside the identified range. Iggy's (j,i) stabiliser chain is what turns these green.",
+ "_half_a_is_a_theorem": "The reduction is TWO claims. Half A -- the global pair max sits on the diagonal -- is now DERIVED [D], unconditional in n, q and T: a PM layer is a uniform average of tensor products of orthogonal projectors, so Phi^T is PSD at every T and the pi-symmetrised label kernel is a Gram matrix. Validated on a NEGATIVE case too (tests/witness.py mixed is not PSD, lam_min=-7.9e-2, and its 5x counterexample is odd powers of that eigenvalue, vanishing at even T). Half B -- that the diagonal is the weight-1 one -- is the only thing measured, and it is what identified_to bounds. NB the theorem is about the GLOBAL pair max: at n=10, 1013 of 1024 ROWS attain their max off-diagonal.",
  "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at.",
  "_note": "data colour is a SUBJECTIVE call -- can we see convergence to a clean asymptotic form yet -- not an n threshold. Populated by hand 2026-08-30; provenance in status/provenance.md.",
+ "_purple_retired": "additive/measurable strong were PURPLE all day because the O(1) carried kappa, a fitted constant provably unable to represent the eps-dependence. RETIRED: Fable's T23 row, verified by Theo and implemented by Iggy, has NO fitted constant -- a(q) = C_kappa ln(m)/((q^2-1)^(alpha+1) Gamma(alpha)). Residual -> 0 along the joint path n->inf, eps->0 at q=2,3,5. Honest scope: it is a LIMIT statement; at fixed eps or fixed n the remainder does not vanish, and the ln n/n slope-deficit coefficient is [F]. See theory/epsilon_scaling.tex sec:zerohonest.",
  "_q_caveat": "perfect_matching's large-n series are q=2 ONLY. q=3 and q=5 appear at n<=64 in lamstar.json's parity split and n=16 in support_audit.json, nowhere else. My earlier scan reported q=[2,3,5] for the gap because those q appear somewhere in those records, not because a large-n series exists at them -- the same over-report class as the n=4 failure.",
  "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted.",
  "_schema": "data{notion:[max_n, converged?]}  form/writeup{notion: done|partial|stuck|no}  plots, theory.",
@@ -79,7 +82,7 @@
    ],
    "anticoncentration": [
     40,
-    false
+    true
    ],
    "measurable_strong": [
     14,
@@ -95,7 +98,7 @@
    ],
    "relative_weak": [
     40,
-    false
+    true
    ],
    "spectral_gap": [
     40,
@@ -105,11 +108,11 @@
   "form": {
    "additive_strong": "no",
    "additive_weak": "no",
-   "anticoncentration": "no",
+   "anticoncentration": "done",
    "measurable_strong": "no",
    "measurable_weak": "no",
    "relative_strong": "no",
-   "relative_weak": "no",
+   "relative_weak": "done",
    "spectral_gap": "done"
   },
   "plots": "done",
@@ -117,11 +120,11 @@
   "writeup": {
    "additive_strong": "no",
    "additive_weak": "no",
-   "anticoncentration": "partial",
+   "anticoncentration": "done",
    "measurable_strong": "no",
    "measurable_weak": "no",
    "relative_strong": "no",
-   "relative_weak": "partial",
+   "relative_weak": "done",
    "spectral_gap": "done"
   }
  },
@@ -252,6 +255,37 @@
   "brick/open",
   "brick/peri"
  ],
+ "identified_to": {
+  "_stabchain": "stab_chain.py makes the per-label diagonal EXACT at any weight, so the argmax search is now exhaustive rather than assumed. 14 -> 64 for the mixed strong rows. additive/measurable WEAK are same-sign and untouched by this chain -- still 14.",
+  "_what": "data = how far the VALUE was computed. identified_to = how far it was verified to BE the notion, as [max_n, max_T, note]. They differ by 73x in n and 129x in T on the strong rows. Adam C21 / F46-F52.",
+  "perfect_matching": {
+   "additive_strong": [
+    64,
+    256,
+    "exhaustive over all h, q=2,3; T<=4n. Restricted to h<=6: n<=1024, T<=3276"
+   ],
+   "additive_weak": [
+    14,
+    12,
+    "arg_additive_same; must NOT inherit relative weak's n=80"
+   ],
+   "measurable_strong": [
+    64,
+    256,
+    "exhaustive over all h, q=2,3; T<=4n. Restricted to h<=6: n<=1024, T<=3276"
+   ],
+   "measurable_weak": [
+    14,
+    12,
+    "= additive_weak by prop:meas"
+   ],
+   "relative_strong": [
+    64,
+    256,
+    "exhaustive over all h, q=2,3; T<=4n. Restricted to h<=6: n<=1024, T<=3276"
+   ]
+  }
+ },
  "notions": [
   "spectral_gap",
   "anticoncentration",
@@ -326,11 +360,11 @@
   "data": {
    "additive_strong": [
     4096,
-    true
+    false
    ],
    "additive_weak": [
     1024,
-    true
+    false
    ],
    "anticoncentration": [
     1024,
@@ -338,15 +372,15 @@
    ],
    "measurable_strong": [
     4096,
-    true
+    false
    ],
    "measurable_weak": [
     1024,
-    true
+    false
    ],
    "relative_strong": [
     1024,
-    true
+    false
    ],
    "relative_weak": [
     80,
@@ -358,10 +392,10 @@
    ]
   },
   "form": {
-   "additive_strong": "stuck",
+   "additive_strong": "done",
    "additive_weak": "done",
    "anticoncentration": "done",
-   "measurable_strong": "stuck",
+   "measurable_strong": "done",
    "measurable_weak": "done",
    "relative_strong": "done",
    "relative_weak": "done",
@@ -438,36 +472,5 @@
    "relative_weak": "done",
    "spectral_gap": "done"
   }
- },
- "identified_to": {
-  "_what": "data = how far the VALUE was computed. identified_to = how far it was verified to BE the notion, as [max_n, max_T, note]. They differ by 73x in n and 129x in T on the strong rows. Adam C21 / F46-F52.",
-  "perfect_matching": {
-   "relative_strong": [
-    14,
-    12,
-    "q=2; q=3 to n=12, T in {4,8,12}"
-   ],
-   "additive_strong": [
-    14,
-    12,
-    "q=2 only; q>=3 unverified in-repo"
-   ],
-   "measurable_strong": [
-    14,
-    12,
-    "= additive_strong by prop:meas at k=2"
-   ],
-   "additive_weak": [
-    14,
-    12,
-    "arg_additive_same; must NOT inherit relative weak's n=80"
-   ],
-   "measurable_weak": [
-    14,
-    12,
-    "= additive_weak by prop:meas"
-   ]
-  }
- },
- "_half_a_is_a_theorem": "The reduction is TWO claims. Half A -- the global pair max sits on the diagonal -- is now DERIVED [D], unconditional in n, q and T: a PM layer is a uniform average of tensor products of orthogonal projectors, so Phi^T is PSD at every T and the pi-symmetrised label kernel is a Gram matrix. Validated on a NEGATIVE case too (tests/witness.py mixed is not PSD, lam_min=-7.9e-2, and its 5x counterexample is odd powers of that eigenvalue, vanishing at even T). Half B -- that the diagonal is the weight-1 one -- is the only thing measured, and it is what identified_to bounds. NB the theorem is about the GLOBAL pair max: at n=10, 1013 of 1024 ROWS attain their max off-diagonal."
+ }
 }

@@ -98,9 +98,16 @@ DEPTH_LAB = r'$T$   (layers)'
 #: ceiling: the strong rows are checked at 4,6,8,10,12,14 and not at 16, so a
 #: ceiling would silently promise n=13.  `exceptions` are sizes inside the
 #: set where the claim was checked and FAILS -- n=4 for additive weak.
+#: The STRONG rows moved 14 -> 64 when `stab_chain.py` made the per-label
+#: diagonal exact at any weight: the argmax is now searched EXHAUSTIVELY over
+#: every h = 0..n rather than assumed, at n = 8..64 (`reference/stab_chain.json`
+#: sections `argmax`/`argmax64`, route "argmax over ALL h"), with n = 4, 6 from
+#: the dense route.  ADDITIVE WEAK is a SAME-SIGN claim and the stabiliser
+#: chain is a mixed-sector object, so it does NOT inherit this and stays at 14.
+STAB_H = (16, 20, 24, 28, 32, 40, 48, 64)
 CLAIM_SIZES = dict(addweak=(4, 6, 8, 10, 12, 14),
-                   addstrong=(4, 6, 8, 10, 12, 14),
-                   relstrong=(2, 4, 6, 8, 10, 12))
+                   addstrong=(4, 6, 8, 10, 12, 14) + STAB_H,
+                   relstrong=(2, 4, 6, 8, 10, 12, 14) + STAB_H)
 
 
 def _panels():
@@ -320,7 +327,7 @@ def fig_addstrong():
         'form_pm_addstrong', d, S.addstrong_zero_depth_form,
         [FS.form_key(), FS.exact_key('additive $=$ measurable (strong)'),
          FS.big_key('label claim not verified at this $n$')],
-        loc='upper left', claim_sizes=d['label_claim_sizes'])
+        loc='upper left', claim_sizes=CLAIM_SIZES['addstrong'])
 
 
 # ------------------------------------------------------ 5. relative strong

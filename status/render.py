@@ -19,6 +19,15 @@ for j,f in enumerate(FAM):
                 # cell cannot be green while this family's plots cell is not.
                 if ok and d['plots']!='done': ok=False
                 col = C['done'] if ok else (C['partial'] if mx else C[None])
+                # The number is how far we have data we can TRUST for this
+                # notion -- i.e. capped at the range over which the value is
+                # identified with the notion.  Running a chain to n=4096 and
+                # not knowing whether it returns the notion there is not a
+                # computation banked: it is a computation still to do.  So the
+                # further reach is NOT shown; it would read as progress.
+                idt = (S.get('identified_to', {}).get(f, {}) or {}).get(n)
+                if idt and mx:
+                    mx = min(mx, idt[0])
                 txt = str(mx) if mx else ''
             else:
                 col=C.get(v,C[None]); txt=''
@@ -38,5 +47,5 @@ h=[Rectangle((0,0),1,1,facecolor=C['done']),Rectangle((0,0),1,1,facecolor=C['par
 ax.legend(h,['complete','incomplete','stuck','NOT YET INVENTORIED'],loc='upper center',
           bbox_to_anchor=(.5,-.06),ncol=4,fontsize=8.5,frameon=False)
 ax.set_title('Project status — numbers in the data block are max $n$\n'
-             'data green requires plots green: convergence is judged FROM a plot, so a number in red\nmeans the data exists and nobody has looked at it',fontsize=11)
+             'the number is how far we have data we can TRUST for this notion -- computed AND identified with it\ndata green also requires plots green, since convergence is judged FROM a plot',fontsize=11)
 fig.tight_layout(); fig.savefig('status/status.png',dpi=160,bbox_inches='tight'); print('wrote status/status.png')

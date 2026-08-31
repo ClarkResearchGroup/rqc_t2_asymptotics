@@ -1,20 +1,430 @@
 {
-  "_schema": "per family: data{notion:max_n or null}, form{notion:done|partial|stuck|no}, writeup{notion:...}, plots, theory. null = NOT YET INVENTORIED.",
-  "_colours": {"done":"green","partial/incomplete":"red","stuck":"purple","uninventoried":"grey"},
-  "notions": ["spectral_gap","anticoncentration","relative_weak","relative_strong",
-              "additive_weak","additive_strong","measurable_weak","measurable_strong"],
-  "families": ["perfect_matching","complete","star","cycle","path","brick/open","brick/peri"],
-  "star": {
-    "data":   {"spectral_gap":448,"anticoncentration":40,"relative_weak":40,"relative_strong":40,
-               "additive_weak":40,"additive_strong":40,"measurable_weak":40,"measurable_strong":40},
-    "data_q": {"spectral_gap":"2,3,4,5","_default":"2"},
-    "form":   {"spectral_gap":"done","anticoncentration":"done","relative_weak":"done",
-               "relative_strong":"no","additive_weak":"no","additive_strong":"no",
-               "measurable_weak":"no","measurable_strong":"no"},
-    "writeup":{"spectral_gap":"done","anticoncentration":"partial","relative_weak":"partial",
-               "relative_strong":"no","additive_weak":"no","additive_strong":"no",
-               "measurable_weak":"no","measurable_strong":"no"},
-    "plots":  "partial",
-    "theory": "done"
-  }
+ "_schema": "data{notion:[max_n, converged?]}  form/writeup{notion: done|partial|stuck|no}  plots, theory.",
+ "_note": "data colour is a SUBJECTIVE call -- can we see convergence to a clean asymptotic form yet -- not an n threshold. Populated by hand 2026-08-30; provenance in status/provenance.md.",
+ "notions": [
+  "spectral_gap",
+  "anticoncentration",
+  "relative_weak",
+  "relative_strong",
+  "additive_weak",
+  "additive_strong",
+  "measurable_weak",
+  "measurable_strong"
+ ],
+ "families": [
+  "perfect_matching",
+  "complete",
+  "star",
+  "cycle",
+  "path",
+  "brick/open",
+  "brick/peri"
+ ],
+ "perfect_matching": {
+  "data": {
+   "spectral_gap": [
+    1024,
+    true
+   ],
+   "anticoncentration": [
+    1024,
+    true
+   ],
+   "relative_weak": [
+    80,
+    true
+   ],
+   "relative_strong": [
+    14,
+    false
+   ],
+   "additive_weak": [
+    1024,
+    true
+   ],
+   "additive_strong": [
+    14,
+    false
+   ],
+   "measurable_weak": [
+    14,
+    false
+   ],
+   "measurable_strong": [
+    14,
+    false
+   ]
+  },
+  "form": {
+   "spectral_gap": "done",
+   "anticoncentration": "done",
+   "relative_weak": "done",
+   "relative_strong": "done",
+   "additive_weak": "done",
+   "additive_strong": "stuck",
+   "measurable_weak": "done",
+   "measurable_strong": "stuck"
+  },
+  "writeup": {
+   "spectral_gap": "done",
+   "anticoncentration": "done",
+   "relative_weak": "done",
+   "relative_strong": "done",
+   "additive_weak": "done",
+   "additive_strong": "done",
+   "measurable_weak": "done",
+   "measurable_strong": "done"
+  },
+  "plots": "partial",
+  "theory": "done"
+ },
+ "complete": {
+  "data": {
+   "spectral_gap": [
+    8192,
+    true
+   ],
+   "anticoncentration": [
+    256,
+    true
+   ],
+   "relative_weak": [
+    10,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "additive_weak": [
+    10,
+    false
+   ],
+   "additive_strong": [
+    10,
+    false
+   ],
+   "measurable_weak": [
+    10,
+    false
+   ],
+   "measurable_strong": [
+    10,
+    false
+   ]
+  },
+  "form": {
+   "spectral_gap": "done",
+   "anticoncentration": "done",
+   "relative_weak": "partial",
+   "relative_strong": "no",
+   "additive_weak": "partial",
+   "additive_strong": "partial",
+   "measurable_weak": "partial",
+   "measurable_strong": "partial"
+  },
+  "writeup": {
+   "spectral_gap": "done",
+   "anticoncentration": "done",
+   "relative_weak": "no",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "plots": "no",
+  "theory": "partial"
+ },
+ "star": {
+  "data": {
+   "spectral_gap": [
+    448,
+    true
+   ],
+   "anticoncentration": [
+    448,
+    true
+   ],
+   "relative_weak": [
+    448,
+    true
+   ],
+   "relative_strong": [
+    40,
+    false
+   ],
+   "additive_weak": [
+    40,
+    false
+   ],
+   "additive_strong": [
+    40,
+    false
+   ],
+   "measurable_weak": [
+    40,
+    false
+   ],
+   "measurable_strong": [
+    40,
+    false
+   ]
+  },
+  "form": {
+   "spectral_gap": "done",
+   "anticoncentration": "done",
+   "relative_weak": "done",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "writeup": {
+   "spectral_gap": "done",
+   "anticoncentration": "partial",
+   "relative_weak": "partial",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "plots": "partial",
+  "theory": "done"
+ },
+ "cycle": {
+  "data": {
+   "spectral_gap": [
+    24,
+    true
+   ],
+   "anticoncentration": [
+    18,
+    false
+   ],
+   "relative_weak": [
+    10,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "additive_weak": [
+    10,
+    false
+   ],
+   "additive_strong": [
+    10,
+    false
+   ],
+   "measurable_weak": [
+    10,
+    false
+   ],
+   "measurable_strong": [
+    10,
+    false
+   ]
+  },
+  "form": {
+   "spectral_gap": "done",
+   "anticoncentration": "stuck",
+   "relative_weak": "partial",
+   "relative_strong": "no",
+   "additive_weak": "partial",
+   "additive_strong": "partial",
+   "measurable_weak": "partial",
+   "measurable_strong": "partial"
+  },
+  "writeup": {
+   "spectral_gap": "done",
+   "anticoncentration": "partial",
+   "relative_weak": "no",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "plots": "no",
+  "theory": "done"
+ },
+ "path": {
+  "data": {
+   "spectral_gap": [
+    10,
+    true
+   ],
+   "anticoncentration": [
+    10,
+    false
+   ],
+   "relative_weak": [
+    10,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "additive_weak": [
+    10,
+    false
+   ],
+   "additive_strong": [
+    10,
+    false
+   ],
+   "measurable_weak": [
+    10,
+    false
+   ],
+   "measurable_strong": [
+    10,
+    false
+   ]
+  },
+  "form": {
+   "spectral_gap": "done",
+   "anticoncentration": "partial",
+   "relative_weak": "partial",
+   "relative_strong": "no",
+   "additive_weak": "partial",
+   "additive_strong": "partial",
+   "measurable_weak": "partial",
+   "measurable_strong": "partial"
+  },
+  "writeup": {
+   "spectral_gap": "done",
+   "anticoncentration": "no",
+   "relative_weak": "no",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "plots": "no",
+  "theory": "done"
+ },
+ "brick/open": {
+  "data": {
+   "spectral_gap": [
+    12,
+    true
+   ],
+   "anticoncentration": [
+    18,
+    false
+   ],
+   "relative_weak": [
+    18,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "additive_weak": [
+    null,
+    false
+   ],
+   "additive_strong": [
+    null,
+    false
+   ],
+   "measurable_weak": [
+    null,
+    false
+   ],
+   "measurable_strong": [
+    null,
+    false
+   ]
+  },
+  "form": {
+   "spectral_gap": "done",
+   "anticoncentration": "stuck",
+   "relative_weak": "stuck",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "writeup": {
+   "spectral_gap": "done",
+   "anticoncentration": "partial",
+   "relative_weak": "partial",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "plots": "no",
+  "theory": "done"
+ },
+ "brick/peri": {
+  "data": {
+   "spectral_gap": [
+    12,
+    true
+   ],
+   "anticoncentration": [
+    12,
+    false
+   ],
+   "relative_weak": [
+    12,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "additive_weak": [
+    null,
+    false
+   ],
+   "additive_strong": [
+    null,
+    false
+   ],
+   "measurable_weak": [
+    null,
+    false
+   ],
+   "measurable_strong": [
+    null,
+    false
+   ]
+  },
+  "form": {
+   "spectral_gap": "done",
+   "anticoncentration": "stuck",
+   "relative_weak": "stuck",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "writeup": {
+   "spectral_gap": "done",
+   "anticoncentration": "partial",
+   "relative_weak": "partial",
+   "relative_strong": "no",
+   "additive_weak": "no",
+   "additive_strong": "no",
+   "measurable_weak": "no",
+   "measurable_strong": "no"
+  },
+  "plots": "no",
+  "theory": "partial"
+ },
+ "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at."
 }

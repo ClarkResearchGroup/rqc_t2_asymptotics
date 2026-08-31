@@ -14,8 +14,12 @@ for j,f in enumerate(FAM):
         else:
             v=d[sec][n] if n else d[sec]
             if sec=='data':
-                col = C['done'] if (v and v>=64) else (C['partial'] if v else C[None])
-                txt = str(v) if v else ''
+                mx,ok = v
+                # INVARIANT: convergence is a judgement made FROM a plot, so a data
+                # cell cannot be green while this family's plots cell is not.
+                if ok and d['plots']!='done': ok=False
+                col = C['done'] if ok else (C['partial'] if mx else C[None])
+                txt = str(mx) if mx else ''
             else:
                 col=C.get(v,C[None]); txt=''
         ax.add_patch(Rectangle((j,y),1,1,facecolor=col,edgecolor='white',lw=1.5))
@@ -34,5 +38,5 @@ h=[Rectangle((0,0),1,1,facecolor=C['done']),Rectangle((0,0),1,1,facecolor=C['par
 ax.legend(h,['complete','incomplete','stuck','NOT YET INVENTORIED'],loc='upper center',
           bbox_to_anchor=(.5,-.06),ncol=4,fontsize=8.5,frameon=False)
 ax.set_title('Project status — numbers in the data block are max $n$\n'
-             'grey = not yet inventoried, not "nothing there"',fontsize=11)
+             'data green requires plots green: convergence is judged FROM a plot, so a number in red\nmeans the data exists and nobody has looked at it',fontsize=11)
 fig.tight_layout(); fig.savefig('status/status.png',dpi=160,bbox_inches='tight'); print('wrote status/status.png')

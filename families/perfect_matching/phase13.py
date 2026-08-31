@@ -20,10 +20,39 @@ for -- see `lumped.py`'s docstring for the trap and the four guards.
 ORDER, and it is not arbitrary.  `gate` runs before any number is kept:
 `PATTERN.md` section 1.3 says the reduced route is done when it agrees with 1.1
 on a NON-EMPTY overlap, and section 0.8 rule 4 says a gate never seen to fail
-has not been shown to be a gate.  `teeth` is that second half, and it is not
-optional here -- the auditor's Class 1 proof says a dropped multiplicity always
-under-reports, so the direction that would let an upper-bound assertion catch
-it is exactly the direction it never takes.
+has not been shown to be a gate.  `teeth` is that second half, and it is **not
+optional** -- no upper-bound assertion can catch a dropped multiplicity, so
+these guards are the only thing between this route and a plausible wrong number.
+
+WHY NO ASSERTION CATCHES IT -- re-grounded after audit F39 (registered `WC1` in
+`_agents/withdrawn-claims.md`).  This docstring used to give the reason as a
+DIRECTION: "the auditor's Class 1 proof says a dropped multiplicity always
+under-reports, so the direction that would let an upper-bound assertion catch it
+is exactly the direction it never takes".  That reason is withdrawn, for two
+reasons that are worth keeping apart:
+
+  * the cited proof (`convergence_reductions.tex`) is about a DIFFERENT
+    corruption -- density coordinates, every class term divided by `m(C)` --
+    and this file works in mass coordinates.  One phrase, two corruptions;
+  * a direction is an empirical observation at some depth, not a bound, and
+    nothing here established it uniformly in `T`.
+
+The conclusion is unchanged and its real reason needs no direction at all: the
+bridge `TVD <= 0.5 sqrt(chi^2)` is Cauchy--Schwarz between two quantities formed
+from the **same `(P, Pi)` pair**, so it holds for every normalised `Pi > 0` and
+never uses the fact that `Pi` is the *correct* reference.  Measured on `C3` at
+`n=8`, `T` in {2,4,8}, every `h`: the bridge passes **27 of 27**, worst ratio
+0.72.  That is the same mechanism `PATTERN.md` section C gives for a wrong
+reference row, so the two collapse into one reason.
+
+WHAT THE DIRECTION ACTUALLY IS, since it was asked and is now measured.  On the
+corruption **as this route builds it** -- propagating with the corrupt reference,
+which breaks detailed balance by 0.25 and so is not a re-scoring of a correct
+run -- both readouts UNDER-report, 21/21 at `q=2`, same-sign, `T=4`,
+`n = 4, 6, 8`, every query row: `TVD` to 0.107--0.667 of truth and `eps_r` to
+0.102--1.000.  So under-reporting is the live hazard here and `C3` reaches the
+`1e-2` threshold 2.35 layers early.  Recorded as a measured hazard over that
+range, **not** as the reason the assertion cannot catch it.
 """
 
 import json

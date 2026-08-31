@@ -47,8 +47,8 @@
     false
    ],
    "measurable_weak": [
-    14,
-    false
+    1024,
+    true
    ],
    "measurable_strong": [
     14,
@@ -75,7 +75,7 @@
    "measurable_weak": "done",
    "measurable_strong": "done"
   },
-  "plots": "partial",
+  "plots": "done",
   "theory": "done",
   "audited": "no"
  },
@@ -435,5 +435,7 @@
  },
  "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at.",
  "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction.",
- "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted."
+ "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted.",
+ "_q_caveat": "perfect_matching's large-n series are q=2 ONLY. q=3 and q=5 appear at n<=64 in lamstar.json's parity split and n=16 in support_audit.json, nowhere else. My earlier scan reported q=[2,3,5] for the gap because those q appear somewhere in those records, not because a large-n series exists at them -- the same over-report class as the n=4 failure.",
+ "_covered_by_proof": "spectral_gap_strong and measurable_weak equal rows that have their own figure, BY PROOF (prop:sectorsim, prop:meas), confirmed bitwise. They must NOT get separate curves: a figure there would restate a proposition as evidence."
 }

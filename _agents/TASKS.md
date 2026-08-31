@@ -6701,3 +6701,58 @@ sentences in `working_notes.md` were **left alone deliberately** — they sit in
 dated append-only entries already corrected by later entries, and removing them
 **would falsify the record.** Correct call, and the distinction between a living
 document and a log is one this project needed stated.
+
+## PM PLOTS LANDED — +6 cells, and the refusals are the valuable half
+Four figures, each beside its formula: spectral gap **0.052%** at n=1024 (18 pts),
+anticoncentration **0.196%** from the derived constant and 0.0023% from the fitted
+affine, relative weak **+0.017 layers** (39 pts, 3 eps), additive weak **+0.003
+layers**. Board **43/182 -> 49/189**.
+
+**Two figures said something the prose did not.** The relative-weak residual is
+**NOT one-signed in n** — it crosses zero between n~10 and n~36 depending on target
+— and over 36<=n<=80 it **does not continue to zero, it settles at ~+0.02 layers**,
+independently corroborating upstream's "0.018 worst case" rather than restating it.
+He used a symlog axis because a linear one **shows only the part of the range the
+row is not quoted over.**
+
+## THE FOUR ROWS THAT CANNOT CARRY A FIGURE, and why each refusal is right
+- **`spectral_gap_strong` and `measurable_weak` MUST NOT get their own curve.**
+  Each equals a row that has one **by a PROOF** (`prop:sectorsim`, `prop:meas`),
+  confirmed by bitwise-zero measurement. **A separate figure would restate a
+  proposition as evidence.** The captions say by which route instead. *I have
+  updated the board so `measurable_weak` inherits `additive_weak`'s reach — it was
+  sitting at n=14 as though it had its own thin data.*
+- **measurable/additive strong** — two independent sufficient reasons. Our data
+  stops at n=14 and **the `[V]` 16..8192 range is upstream's, not in
+  `reference/`**; n=4..14 is **under one decade** against `c n^2.4495` with an
+  `O(1)` remainder, so a figure **would look like a verification and be a fit**.
+  And **`kappa` is not a constant** — the depth-dependence (~17-87 where a constant
+  fit returns ~20) **is not reconciled with this document's 20.0876.** He recorded
+  the gap and **changed neither number**, which is right.
+- **`relative_strong`** — the full `2^n` route reaches n<=10. Recorded as
+  intractable, not worked around, per the user.
+
+## A CORRECTION TO MY OWN SCAN: PM's large-n data is q=2 ONLY
+I reported `spectral_gap_weak` at **q=2,3,5** from my notion-field scan.
+**`reference/` does not hold that.** q=3 and q=5 appear at **n<=64** in
+`lamstar.json`'s parity split and **n=16** in `support_audit.json`, nowhere else.
+**Every large-n series in this family is q=2.** My scan reported the q values that
+appear *somewhere in those records*, not the q at which a large-n series exists —
+**the same over-report class as the n=4 failure, from the same script.** All four
+figures are q=2 and say so **as a property of the data rather than a choice.**
+
+## THE CHEAPEST REMAINING WIN ON THIS FAMILY IS DATA, AND IT NEEDS NO COMPUTATION
+**§5's mixed-chain numbers for 128<=n<=1024 already exist as PROSE in `theory.tex`
+and are not in any JSON.** Recording them turns `relative_strong` from unplottable
+to plottable **with no new computation at all.** For measurable/additive strong the
+opposite holds: **more data at our sizes would not help — `kappa` has to be settled
+first.**
+
+**Structure worth copying:** `figures/pm_series.py` contains **no matplotlib** and
+**asserts the two `lambda` routes agree before unioning them**; `figures/form_pm.py`
+is the whole drawing layer. **A convention change is an edit to one file** — which
+is exactly what I asked for and is now the template.
+
+**Index collision, again:** a concurrent agent's commit swept his `theory.tex` and
+two scripts in before he could commit them. **Fifth instance today.** He verified
+the content was his and committed the PNGs separately.

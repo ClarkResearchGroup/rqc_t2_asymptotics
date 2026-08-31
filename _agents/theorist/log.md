@@ -2500,3 +2500,89 @@ approach, exactly as at the end of T20b. The obstruction has not moved.
 - Fable's §1 and §2 (mixed-sector Prop A', the chi^2/relative_strong route) are
   the family agent's; I checked only §2(c) and §3 and only where they touch
   `theory/`.
+
+---
+
+## T22 — the eps-scaling of the strong additive depth (2026-08-31)
+
+Deliverable: `theory/epsilon_scaling.tex`, standalone, three parts as asked.
+This section is the working: what I tried, what failed, and the arithmetic that
+did not make it into the .tex.
+
+### The thing that made it work: change coordinate
+
+The residual table was handed to me as depths. I spent the first pass fitting
+depth models and got the same indecisive answer everybody else got. The move
+that settled it is one line:
+
+    sqrt(kappa)(n,eps) = eps / ( sqrt(A_fluid(n)/2pi) * lamstar(n)^T_exact )
+
+No fitting. A depth residual is `-ln(sqrt kappa)/ln(1/lam*)` plus a constant, so
+the depth coordinate is the **logarithm** of the quantity the candidate models
+disagree about, and a log crushes exactly the difference you are trying to see.
+In the amplitude coordinate `sqrt kappa` is affine in `tau_1` to 0.28% of range
+over nine decades and three n. That is `prop:resonance` read directly, on the
+object it is a statement about.
+
+Generalisable and now in the .tex as `sec:coordinate` + `rem:diagnostic`.
+
+### Dead ends, in order
+
+1. **One-parameter fit with the derived `a = 0.663855` fixed.** rms 0.31, max
+   0.69 layers — bad, and I nearly concluded the resonance model was wrong.
+   It is not: with `a` fixed, the single free `b'` has to set both the shape and
+   the offset, and it cannot. The shape is governed by `b'` alone and the offset
+   by `ln a`; they are different jobs. Freeing both: rms 0.073 joint, 0.004 per n.
+   *A two-parameter model whose parameters do different jobs cannot be tested by
+   fixing one of them.*
+2. **"The closure is missing the notion's factor 2."** `additive_error` returns
+   `2.0*max(TVD)` and `erf(0.5 sqrt(D/2))` is the TVD of two Gaussians, not
+   twice it, so this is the first explanation anyone reaches for and it is what
+   I believed for about twenty minutes. **Refuted** by the same-sign weak row:
+   same closure, same normalisation, zero free parameters, and the recorded
+   `additive_weak` at n=8 matches the no-2 amplitude (1.586 measured vs 1.658
+   predicted; with a 2 it would be 3.316). The 2 is already absorbed in how `A`
+   is defined and cannot be spent twice. Recorded in the .tex as a refutation
+   because it will be re-proposed.
+3. **`P = P @ M.T`**, as the note I was given describes the readout. Wrong by a
+   transpose: the gate against `all_notions.json` fails by 21x to 474x. With
+   `P = P @ M` it reproduces 1.656e-13 at n=8, exactly the figure quoted. Almost
+   certainly the code says `M.T @ P` on a column vector, which is the same thing;
+   the note transcribed it into the wrong side. Flagged in the .tex.
+
+### Arithmetic not in the .tex
+
+- My pipeline reproduces the two ad-hoc fits to the digit (`a - b ln k`:
+  0.0247/0.0435; `a + b r^k`: 0.0256/0.0422 at n=4096). That is the gate that my
+  reconstruction of `T_exact` from the residual table is faithful, and it is why
+  the model-comparison table is apples to apples.
+- `Lambda` by the product formula reproduces `C_kappa` = 35.347 (q=2) and
+  5991.80 (q=3) with the expected 1/n approach, so the linearizer machinery in
+  my scripts is the document's.
+- Fitted saturating model in the AMPLITUDE coordinate: maxdev 0.44 against
+  linear's 0.078, i.e. 6x. I did **not** put that in the .tex as the model
+  comparison, because least squares in two coordinates is two different
+  weightings and the comparison would be unfair. The fair table (everything
+  fitted in layers) is the one in the document and it says the same thing for a
+  reason that survives the objection.
+- Plateau limit at fixed n: `-ln kappa_exact(n)/(2 ln(1/lam*))` with
+  `kappa_exact ~ e^{1.15n}` is `-0.63 n` layers. At n=256 that is -162, against
+  the fitted convergent model's claimed limit -3.483. The fitted limit is a
+  property of the window; neither ad-hoc model is asymptotically right.
+
+### Not done
+
+- Everything is q=2. The mechanism's discriminating prediction is at q=3
+  (`a = 0.930531` vs `0.663855`, factor 1.4) and the residual table does not
+  exist there. Until it does, every [V] in `epsilon_scaling.tex` is a q=2 [V].
+- The factor 1.977 between measured and derived `a`. Localised, in the .tex, to
+  a disagreement between two *measurements* (T20's l^1 slope 0.6614, doubled, is
+  1.3228 against my 1.3125 — 0.8%), not to the derivation of `a` from `C`. I did
+  not open the T20 measurement code. Second candidate, untested: the subdominant
+  doublet of `rem:resonancedoublet` — a parity-blind mean-map derivation would
+  account for one member and the measurement sees both. Attractive, unverified,
+  and exactly the shape of a plausible mechanism attached to a right number, so
+  it is in the .tex as [I] and nothing rests on it.
+- The 2n-state chain in 50-digit arithmetic would move the readout floor from
+  4e-13 to ~1e-47 and make the eps-scaling *observable* rather than derived. It
+  is seconds of compute at n=256 and I did not do it.

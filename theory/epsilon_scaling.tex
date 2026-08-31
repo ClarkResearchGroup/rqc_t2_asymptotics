@@ -1,0 +1,912 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+
+%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
+%% so fragments can be \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+\newtheorem{corollary}[proposition]{Corollary}
+
+\title{The $\varepsilon$-scaling of the strong additive depth:\\
+what the residual measures, and in which coordinate to read it}
+\author{RQC 2nd-Moment Convergence-Rate Project (T22, Theorist)}
+\date{2026-08-31}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Self-contained. A reader who has not seen this session should be able to read
+this document alone and then go straight to the two places it asks to be
+changed.
+
+The perfect-matching family's strong additive/measurable depth formula
+(\texttt{families/perfect\_matching/theory\_revised.tex},
+\texttt{eq:rv-addstrongdepth}) has a depth residual that is flat in $n$ but
+\emph{not} in $\varepsilon$: measured today over nine decades,
+$\varepsilon\in[10^{-1},10^{-9}]$, it moves by $1.90$ layers. This document
+records the measurement, identifies which approximation carries the
+$\varepsilon$-dependence, and reports a fix.
+
+\textbf{There is an easy fix and it is stated in \S\ref{sec:fix} before anything
+else.} The $\varepsilon$-dependence is not a defect of the readout $F$ and not a
+wrong decay rate; it is that the amplitude $A$ in $D(2T)=A\lambda_*^{2T}$ is
+\emph{not a constant} --- it is $A_{\rm fluid}(n)\,(a\tau_1+c)^2$ with
+$\tau_1=T-\frac{\alpha+1/2}{\ln(1/\lambda_\infty)}\ln n$ --- and that this is
+already derived in \texttt{theory/approximations.tex}
+(\S\texttt{sec:koenigsresonance}, \S\texttt{sec:readoutclock}) and simply has
+not been substituted into the family's row. Substituting it takes the residual's
+$\varepsilon$-spread at fixed $n$ from $1.90$ layers to $0.017$--$0.062$, and
+takes the maximum misfit to $0.008$ layers with two constants.
+
+A second, methodological finding, which is the part that generalises: the
+question ``does the plateau converge in $\varepsilon$?'' was posed in the depth
+coordinate, where the two candidate answers are separated by a
+$\log$-of-a-$\log$ and eight decades cannot tell them apart. In the
+\emph{amplitude} coordinate the same nine points separate them at $0.28\%$ of
+range. \textbf{A depth residual is the logarithm of an amplitude error; do the
+model selection on the amplitude.}
+\end{abstract}
+
+\tableofcontents
+
+%% =====================================================================
+%% SCOPE AND FILING.  Per theory/README.md's rule: say the boundary out
+%% loud rather than picking a folder silently.
+%% =====================================================================
+
+\section*{Scope, and where this belongs}
+
+Two things in this document are family-independent and are why it sits in
+\texttt{theory/}:
+
+\begin{itemize}
+  \item \textbf{The diagnostic logic of \S\ref{sec:which}}, which reads off
+        \emph{which} of \{amplitude constant, amplitude $T$-dependence, decay
+        rate, readout\} can and cannot produce an observed
+        $\varepsilon$-dependence of a depth residual. It uses only
+        \texttt{approximations.tex} Lem.~\texttt{lem:kappaeps}, which is
+        unconditional, and it applies to any family with a readout of the form
+        $F(A\lambda_*^{2T})$.
+  \item \textbf{The change of coordinate of \S\ref{sec:coordinate}} and the
+        order-of-limits statement of \S\ref{sec:limits}. Neither mentions the
+        family.
+\end{itemize}
+
+\noindent\textbf{Everything numerical here is \texttt{perfect\_matching} at
+$q=2$ and belongs in \texttt{families/perfect\_matching/}.} It is written here
+only because the fix in \S\ref{sec:fix} is a substitution \emph{from}
+\texttt{theory/approximations.tex} \emph{into} the family document, and both
+ends of that substitution need to be visible at once. When the family document
+is updated, the numbers below should move there and this document should keep
+only \S\ref{sec:which}, \S\ref{sec:coordinate} and \S\ref{sec:limits}, with a
+pointer. \textbf{Do not copy them; move them.}
+
+\paragraph{Status tags, used on every claim.}
+\textbf{[D]} derived --- proved here or cited to a proof, with hypotheses named;
+\textbf{[V]} verified --- checked numerically, with the range said;
+\textbf{[F]} fitted --- a functional form whose constants come from measurement
+over a stated range;
+\textbf{[I]} open / not established --- believed or suggested, not established.
+\textbf{Nothing is tagged [D] on the strength of a numerical check.} An untagged
+sentence is a definition or arithmetic.
+
+%% =====================================================================
+\section{The easy fix, first}
+\label{sec:fix}
+
+\paragraph{What the family's row currently says.} At $q=2$,
+\texttt{families/perfect\_matching/theory\_revised.tex}
+\texttt{eq:rv-addstrongdepth} reads
+\begin{equation}\label{eq:current}
+T(n,q,\varepsilon)=
+\frac{\ln\!\big(n^{\alpha(q)+1/2}/\varepsilon\big)}{\ln\!\big(1/\lambda_*(n,q)\big)}
+\;-\;\frac{q^2+1}{2(q^2-1)\ln\frac{2q^2}{q^2+1}}\cdot\frac1n\;+\;O(1),
+\end{equation}
+$\lambda_*(n,q)=\frac{2}{q^2+1}+\frac1{n-1}$, $\alpha=\ln\frac{q^2+1}{2}\big/
+\ln\frac{2q^2}{q^2+1}$. \textbf{It carries no amplitude constant at all}: the
+$O(1)$ is doing that work, and the measurement in \S\ref{sec:measurement} is a
+measurement of that $O(1)$.
+
+\paragraph{What it should say.} The amplitude is not a constant. Substituting
+\texttt{approximations.tex} Prop.~\texttt{prop:resonance} and
+Cor.~\texttt{cor:l1clock}, the depth solves the \emph{implicit} equation
+\begin{equation}\label{eq:fix}
+\boxed{\;
+\varepsilon\;=\;\big(a\,\tau_1+c\big)\;
+\Lambda\!\big(q^2(1-1/n)\big)\sqrt{\frac{n}{2\pi(q^2-1)}}\;\;\lambda_*(n,q)^{T},
+\qquad
+\tau_1\;=\;T-\frac{\alpha+\tfrac12}{\ln(1/\lambda_\infty)}\,\ln n ,\;}
+\end{equation}
+with $\lambda_\infty=2/(q^2+1)$ and $\Lambda$ the Koenigs linearizer of
+$F(v)=(v^2+q^2)/(q^2+1)$ at its attracting fixed point $v=1$, normalised
+$\Lambda'(1)=1$ (the convergent product
+$\Lambda(x)=(x-1)\prod_{k\ge0}\tfrac{1+v_k(x)}2$, $v_0=x$, $v_{k+1}=F(v_k)$,
+already in the family document). Explicitly at $q=2$:
+$\alpha=1.949540$, $\alpha+\tfrac12=2.449540$,
+$(\alpha+\tfrac12)/\ln(1/\lambda_\infty)=2.673321$.
+
+\eqref{eq:fix} is \eqref{eq:current} with one change: the naked $n^{\alpha+1/2}$
+becomes $(a\tau_1+c)\times$(the exact linearizer amplitude), which reproduces
+$n^{\alpha+1/2}$ to $O(1/n)$ and supplies the missing $\varepsilon$-dependence.
+The $-1.773/n$ term of \eqref{eq:current} is \emph{not} added on top: it is the
+$O(1/n)$ correction of the exact $\Lambda$, and using the exact $\Lambda$
+already contains it.
+
+\paragraph{What it buys, measured.} At $q=2$, against the exact depths at
+$n=256,1024,4096$ and $\varepsilon=10^{-1}\dots10^{-9}$ (27 points), fitting the
+two constants $(a,c)$ at each $n$ separately:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+& $n=256$ & $n=1024$ & $n=4096$ \\
+\midrule
+$\varepsilon$-spread of \eqref{eq:current}'s residual (layers) & $1.986$ & $1.930$ & $1.901$\\
+\midrule
+$a$, fitted                        & $1.16064$ & $1.27367$ & $1.30279$\\
+$c$, fitted                        & $0.60671$ & $0.84571$ & $1.00427$\\
+max misfit of \eqref{eq:fix} (layers) & $0.0094$ & $0.0084$ & $0.0081$\\
+rms misfit (layers)                   & $0.0044$ & $0.0045$ & $0.0042$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{[V], this document; the input depths are \S\ref{sec:measurement}'s.}
+Two constants, nine decades, $0.008$ layers. For comparison, in the same units
+and fitted the same way, the best possible \emph{constant} amplitude leaves
+$1.20$ layers (\S\ref{sec:measurement}), and the two ad-hoc curves that were
+tried leave $0.043$ and $0.042$ layers with two and three constants
+(\S\ref{sec:coordinate}).
+
+\paragraph{The one thing in the fix that is not settled, and it does not touch
+$\varepsilon$.} $a$ has a closed form in \texttt{approximations.tex},
+$a=C\ln(1/\lambda_\infty)=0.663855$ at $q=2$ on the $\ell^1$ readout. The value
+measured here, extrapolated in $1/n$, is $a_\infty=1.3125$
+(\S\ref{sec:constants}) --- a factor $1.977$, i.e.\ $2$ to within $1.2\%$. By
+Lem.~\ref{lem:kappaeps} a constant factor in the amplitude shifts every depth by
+the same amount, so this cannot and does not affect any statement about
+$\varepsilon$-scaling; it is a $\ln2/\ln(1/\lambda_*)=0.76$-layer offset that
+the fitted $c$ absorbs. \textbf{It is nevertheless a factor of two in a
+[DERIVED] closed form and it should be run down.} \S\ref{sec:factor2} says what
+it is and is not, including one candidate explanation that this document
+\emph{refutes}.
+
+\paragraph{So: the two edits.}
+\begin{enumerate}
+  \item \texttt{families/perfect\_matching/theory\_revised.tex}
+        \texttt{eq:rv-addstrongdepth}: replace by \eqref{eq:fix}, with the row
+        marked as implicit in $T$ and the two constants stated with their
+        status ($a$ derived up to the factor of \S\ref{sec:factor2}; $c$
+        fitted, and slowly varying in $n$ --- see \S\ref{sec:constants}).
+  \item \texttt{theory/approximations.tex} Rem.~\texttt{rem:kappaunc}: its
+        $\pm0.44$-layer floor is a three-decade figure imported from upstream.
+        The nine-decade figure measured here is $\pm0.95$. Both are correct
+        statements about their own windows and the remark should say which is
+        which, because the floor is a function of the window.
+\end{enumerate}
+
+%% =====================================================================
+\section{How the current formula was got}
+\label{sec:derivation}
+
+A reader who only wants the measurement can skip to
+\S\ref{sec:measurement}. This section exists so that when
+\S\ref{sec:which} says ``it must be this step'', the steps are on the page.
+
+\subsection{The object}
+
+The strong additive error at depth $T$ is
+\[
+\varepsilon_a(T)\;=\;2\max_{\text{sector }\bm s}\ \max_{\vec b}\
+\TVD\big(\cK^T(\vec b,\cdot),\,\cK_{\rm Haar}(\vec b,\cdot)\big),
+\]
+a max over label rows of one label kernel, and the strong measurable error
+equals it exactly at $k=2$ --- \textbf{a $k=2$ accident, false at $k\ge3$}
+(\texttt{convergence\_notions.tex} \texttt{prop:meas}); never restate that
+equality without the caveat. For \texttt{perfect\_matching} the max is attained
+in the \emph{mixed} sector $(1,1)$ on a Pauli of \emph{support size $1$}
+(\S\ref{sec:code} verifies this and its $n$-fold tie).
+
+\subsection{Step 1: the readout closure ($\Err$)}
+
+The exact functional is replaced by a scalar closure
+\begin{equation}\label{eq:erf}
+\Err(T)=\operatorname{erf}\!\Big(\tfrac12\sqrt{D(2T)/2}\Big),
+\qquad D(s)=A\,\lambda_*^{\,s},
+\end{equation}
+on the strength of a fluid/CLT argument about the label distribution: the
+deviation is a mean shift of a statistic that is asymptotically Gaussian, and
+$\TVD$ between two unit-variance Gaussians a distance $\sqrt D$ apart is
+$\operatorname{erf}(\tfrac12\sqrt{D/2})$. \textbf{This is a third
+approximation, not ``the readout of the scheme''} ---
+\texttt{approximations.tex} Rem.~\texttt{rem:closures} --- and the depth
+argument is $2T$, not $T$; getting that wrong changes the asymptotic form.
+Inverting in the small-argument limit, $\operatorname{erf}(x)\simeq2x/\sqrt\pi$,
+gives the form used everywhere below:
+\begin{equation}\label{eq:smallarg}
+\varepsilon\;\simeq\;\sqrt{A/2\pi}\;\lambda_*^{\,T}.
+\end{equation}
+
+\subsection{Step 2: the amplitude, and the Koenigs linearisation}
+
+The family is exchangeable, so a layer acts on label \emph{densities} through a
+scalar mean map $F(v)=(v^2+q^2)/(q^2+1)$ with attracting fixed point $v=1$
+(multiplier $\lambda_\infty=2/(q^2+1)$) and repelling fixed point $v_*=q^2$
+(multiplier $m=2q^2/(q^2+1)$). The amplitude of a label at density coordinate
+$v$ is read off the Koenigs linearizer $\Lambda$ at the attracting point,
+$\Lambda(F(v))=\lambda_\infty\Lambda(v)$:
+\begin{equation}\label{eq:amp}
+A^{(\bm s)}=\frac{N\,\Lambda(v_{\bm s})^2}{q^2-1},
+\qquad
+v_{\bm s}=\begin{cases} q & \text{same-sign }(2,0),\ \text{interior},\\[2pt]
+q^2(1-1/N) & \text{mixed }(1,1),\ \text{at distance } q^2/N \text{ from } v_*.\end{cases}
+\end{equation}
+Same function, different point. The same-sign reading is an $O(1)$ number and
+gives a row with \emph{no} free parameters, verified to $0.004$ layers. The
+mixed reading is at the boundary.
+
+\subsection{Step 3: the boundary exponent $\alpha$}
+\label{sec:alpha}
+
+\texttt{approximations.tex} Lem.~\texttt{lem:koenigsboundary}
+\textbf{[D, unconditional]}: with $\delta=v_*-v$,
+\[
+\Lambda(v_*-\delta)=C_\kappa\,\delta^{-\alpha}\big(1+g_1\delta+O(\delta^2)\big),
+\qquad \alpha=\frac{\ln(1/\lambda_\infty)}{\ln m},
+\qquad g_1=\frac{\alpha F''(v_*)}{2m(1-m)} .
+\]
+The exponent is forced: one step of $F$ multiplies $\delta$ by $m$ and $\Lambda$
+by $\lambda_\infty$, so $\Lambda\delta^\alpha$ is $1$-periodic in
+$\log_m\delta$, and $m^{-\alpha}=\lambda_\infty$ is the definition of $\alpha$.
+$C_\kappa$ is a constant only up to that periodicity; measured, the
+peak-to-peak relative oscillation is $\le10^{-10}$ at $q=2$, so the row may be
+written as a pure power. At $\delta=q^2/N$ this gives
+$\Lambda^2\propto N^{2\alpha}$ and hence, with the explicit $N$ of
+\eqref{eq:amp} and the $\tfrac12$ of \eqref{eq:smallarg},
+\[
+\varepsilon\propto n^{\alpha+1/2}\lambda_*^T
+\quad\Longrightarrow\quad
+T_\varepsilon=\frac{\ln\big(c\,n^{\alpha+1/2}/\varepsilon\big)}{\ln(1/\lambda_*)},
+\]
+which is \eqref{eq:current} with the prefactor $c$ dropped into the $O(1)$. The
+$-1.773/n$ term of \eqref{eq:current} is $g_1\delta$ read in layers, and it is
+\emph{small}: $0.0087$ layers at $n=200$, $2\times10^{-4}$ at $n=8192$.
+\textbf{So the $O(1)$ that \S\ref{sec:measurement} measures is not the
+asymptotics failing to converge}; at every $n$ measured, the analytic remainder
+of the amplitude is three orders below it.
+
+\subsection{Step 4: where the fluid closure F3 enters, and what it is}
+\label{sec:F3}
+
+Step 2 treats the extremal label as sitting at a \emph{deterministic} density
+$v_*-q^2/N$ and reads $\Lambda$ there. That is the \textbf{fluid (mean-map)
+closure}, and in the upstream ablation ladder it is the rung labelled
+\textbf{F3}. It is exact once the label's support has size $\Theta(N)$. It is
+\emph{wrong at $O(1)$ support}, which is exactly where the extremal label
+starts --- support size $1$ --- and where it spends its first $\log_m N$
+layers.
+
+The upstream ablation is unambiguous about this: switching the steps off one at
+a time, \textbf{the erf readout and the Koenigs linearisation are free, and the
+whole gap is F3, and only during the growth phase}
+(\texttt{SOURCE\_INVENTORY.md} on \texttt{ablation.py};
+\texttt{families/perfect\_matching/theory\_revised.tex} \S``the closed form'').
+The gap was then absorbed into one fitted constant $\kappa(q)$ multiplying the
+amplitude, $\kappa(2)=20.09$, and \eqref{eq:current} drops even that.
+
+\texttt{approximations.tex} \S\texttt{sec:koenigsresonance} says what replaces
+the closure in the growth phase, and \textbf{the answer is not a constant}.
+While the support size $h$ is $\ll N$ the layer acts on each marked site
+independently, so $h$ is a supercritical branching process with mean $m$ ---
+the \emph{same} $m$, because for this family the mean map \emph{is} the
+offspring generating function conjugated (Lem.~\texttt{lem:pgfconjugacy}), which
+forces $p_1=\lambda_\infty$ exactly. A trajectory carrying martingale value
+$W=\lim h_t/m^t$ has fluid amplitude scaled by $W^{-\alpha}$, so the true
+amplitude is the fluid one times $\mathbb E[W^{-\alpha}]$ --- and
+$p_1=\lambda_\infty$ makes the tail exponent of $W$ equal $\alpha$ exactly, so
+that expectation is \textbf{logarithmically divergent}. It is cut off by the
+observation time, and the result is
+\begin{equation}\label{eq:resonance}
+A(N,T)=A_{\rm fluid}(N)\cdot\big(a\,\tau+b\big)^2 ,
+\end{equation}
+linear in depth. \texttt{approximations.tex} \S\texttt{sec:readoutclock} then
+shows the \emph{origin} of that linear function is set by the readout's
+saturation level, not by the chain, and that in the $\ell^1$ clock
+$\tau_1=\tau-\tfrac{\ln N}{2\ln(1/\lambda_\infty)}
+=T-\tfrac{\alpha+1/2}{\ln(1/\lambda_\infty)}\ln N$ --- ``depth minus the depth
+the $n$-scaling law predicts'' --- the whole $n$-dependence is absorbed, so
+$T_\varepsilon(n)-\tfrac{\alpha+1/2}{\ln(1/\lambda_\infty)}\ln n$ is a function
+of $\varepsilon$ \emph{alone} (Cor.~\texttt{cor:ncollapse}).
+
+\textbf{That is the entire content of \S\ref{sec:fix}: \eqref{eq:resonance} in
+the $\tau_1$ clock is \eqref{eq:fix}.} Nothing is invented in this document
+except the measurement and the coordinate.
+
+%% =====================================================================
+\section{The measurement}
+\label{sec:measurement}
+
+\paragraph{The numbers.} \textbf{[V]}, $q=2$. Residual
+$T_{\rm form}-T_{\rm exact}$ in layers, $T_{\rm form}$ from \eqref{eq:current},
+$T_{\rm exact}$ from the exact lumped chain of \S\ref{sec:code}.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+$\varepsilon$ & $n=256$ & $n=1024$ & $n=4096$\\
+\midrule
+$10^{-1}$ & $-1.1333$ & $-1.2630$ & $-1.3107$\\
+$10^{-2}$ & $-1.7101$ & $-1.8138$ & $-1.8483$\\
+$10^{-3}$ & $-2.0734$ & $-2.1651$ & $-2.1948$\\
+$10^{-4}$ & $-2.3384$ & $-2.4242$ & $-2.4504$\\
+$10^{-5}$ & $-2.5483$ & $-2.6301$ & $-2.6548$\\
+$10^{-6}$ & $-2.7225$ & $-2.8017$ & $-2.8256$\\
+$10^{-7}$ & $-2.8712$ & $-2.9491$ & $-2.9718$\\
+$10^{-8}$ & $-3.0019$ & $-3.0779$ & $-3.0996$\\
+$10^{-9}$ & $-3.1189$ & $-3.1925$ & $-3.2113$\\
+\midrule
+spread over $\varepsilon$ & $1.986$ & $1.930$ & $1.901$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Additionally, at $\varepsilon=10^{-2}$ across $n=8\dots4096$ the residual
+converges cleanly in $n$: $-1.5939,-1.8138,-1.8483$ at $n=128,1024,4096$.
+
+\paragraph{Established, (i): the remainder is a constant in $n$.} \textbf{[V]}
+The $n$-drift over $n=256\to4096$ is $0.09$--$0.18$ layers at every
+$\varepsilon$ and is decreasing; the $n=1024\to4096$ step is between a quarter
+and a third of the $n=256\to1024$ step (ratio $0.26$--$0.37$ across the nine
+$\varepsilon$), consistent with $O(1/n)$ over a factor $4$ in $n$. This is the
+sharp test of
+Cor.~\texttt{cor:ncollapse} in \texttt{approximations.tex} and it passes: the
+$n$-scaling exponent $\alpha+\tfrac12$ is right and the leftover is a function
+of $\varepsilon$.
+
+\paragraph{Established, (ii): it does not settle in $\varepsilon$, and the cost
+of that is $\pm0.95$ layers.} \textbf{[V]} By the lemma below, applied with the
+measured span $\sigma=1.90$ layers at $n=4096$.
+
+\begin{lemma}[an amplitude constant shifts depth by an amount independent of the
+threshold]\label{lem:kappaeps}
+\textbf{[D, unconditional]} \emph{(This is
+\texttt{theory/approximations.tex}'s \texttt{lem:kappaeps}, restated because
+everything below turns on its hypothesis.)} Let a readout have the form
+$F\big(A\lambda_*^{2T}\big)$ with $F$ strictly monotone and $A$ \emph{constant
+in $T$}, and let $T_\varepsilon$ be the depth at which it first reaches
+$\varepsilon$, so
+$T_\varepsilon=\big(\ln A-\ln F^{-1}(\varepsilon)\big)\big/\big(2\ln(1/\lambda_*)\big)$.
+Replacing $A$ by $\kappa A$ changes $T_\varepsilon$ by
+$\Delta T=\ln\kappa\big/\big(2\ln(1/\lambda_*)\big)$, \textbf{the same for every
+$\varepsilon$, whatever $F$ is}. Consequently, if the measured residual at fixed
+$n$ varies across a window of $\varepsilon$ by a span $\sigma$ layers, no choice
+of $\kappa$ brings the residual below $\sigma/2$ on that window.
+\end{lemma}
+\begin{proof}
+$F$ and $\varepsilon$ enter only through $F^{-1}(\varepsilon)$ and $\kappa$ only
+through $\ln A$; the two are additively separated. The floor is the minimax of a
+constant against a set of spread $\sigma$. \hfill$\square$
+\end{proof}
+
+\begin{remark}[the floor is a function of the window, and it has doubled]
+\label{rem:windowfloor}
+\texttt{approximations.tex} Rem.~\texttt{rem:kappaunc} quotes $\pm0.44$ layers,
+from an upstream three-decade span of $0.879$. \textbf{[V] here}: over nine
+decades the span is $1.90$ and the floor is $\pm0.95$; the least-squares
+constant leaves rms $0.59$--$0.62$ and max $1.20$--$1.26$ layers at the three
+$n$ measured.
+\textbf{Neither number is wrong and neither is ``the'' uncertainty on $\kappa$}
+--- the honest quantity is (span over the window it was fitted on), and it grows
+with the window without bound, because \S\ref{sec:which} shows the residual is
+unbounded in $\varepsilon$ under the $n\to\infty$-first limit. \emph{A
+model-class defect quoted as an accuracy acquires a false stability the moment
+the window is not quoted with it.}
+\end{remark}
+
+%% =====================================================================
+\section{Which approximation carries the $\varepsilon$-dependence}
+\label{sec:which}
+
+This is the section the rest of the document is for, and its logic is
+family-independent.
+
+\paragraph{It cannot be the amplitude constant, so it is not a $\kappa$
+problem.} \textbf{[D]} Immediately from Lem.~\ref{lem:kappaeps}: any constant
+multiplying $A$ shifts every $T_\varepsilon$ equally. An $\varepsilon$-varying
+residual therefore \emph{cannot} be repaired by any $\kappa$, and cannot be
+caused by one either. \textbf{The family documents frame the mixed row's defect
+as ``one fitted constant $\kappa$''; that framing cannot be the description of
+this residual}, and Lem.~\ref{lem:kappaeps} is what says so without needing to
+know anything about $F$.
+
+\paragraph{It cannot be the decay rate.} \textbf{[D + V]} A wrong rate
+$\lambda_*\to\lambda_*(1+r)$ gives
+$T_{\rm form}-T_{\rm exact}\approx\frac{r}{\ln(1/\lambda_*)}\,T_\varepsilon$,
+i.e.\ \emph{linear} in $\ln(1/\varepsilon)$. The observed residual moves by
+$1.90$ layers while $\ln(1/\varepsilon)$ moves by a factor $9$, and its
+increments \emph{shrink} monotonically ($0.577,0.363,0.265,\dots,0.117$ per
+decade). Linear is excluded. Independently \textbf{[V]}: \S\ref{sec:coordinate}
+finds the implied amplitude affine in $T$ to $0.3\%$ over a $30$-layer window,
+which by itself pins the relative rate error at $\lesssim10^{-4}$, since a
+relative error $r$ would multiply that amplitude by $e^{30r}$.
+
+\paragraph{It cannot be the erf closure $F$, on the available evidence.}
+\textbf{[V, imported + one check here]} The upstream ablation switches the erf
+readout off and the gap does not move; and the \emph{same} closure with the
+\emph{same} normalisation, applied to the same-sign row where the amplitude is
+an interior reading of the same $\Lambda$, gives a row with zero free parameters
+whose residual is $-0.004$ layers. A defect of $F$ would have to be invisible in
+that row and worth two layers in this one. \emph{Checked here}: at $n=8$ the
+recorded \texttt{additive\_weak} decays geometrically at rate $0.5736$ with
+amplitude $1.586$ against $\sqrt{\gamma n/2\pi}=1.658$ predicted with
+$\gamma=\Lambda(q)^2/(q^2-1)=2.159340$ --- $4\%$, at a size where the rate
+itself is $6\%$ from its asymptotic form.
+
+\paragraph{So it is the $D(2T)$ form, and specifically it is that $A$ is not
+constant in $T$.} \textbf{[D, given \texttt{prop:resonance}; V here]} That is
+exactly the hypothesis of Lem.~\ref{lem:kappaeps} that the resonant row
+violates. The mechanism is \eqref{eq:resonance}: $A=A_{\rm fluid}(a\tau_1+c)^2$.
+Since $T_\varepsilon$ grows like $\ln(1/\varepsilon)$, so does $\tau_1$, so the
+amplitude \emph{at the crossing depth} grows with $\ln(1/\varepsilon)$, and the
+residual picks up
+\begin{equation}\label{eq:shape}
+T_{\rm form}-T_{\rm exact}\;=\;\text{const}(n)\;-\;
+\frac{\ln\big(a\tau_1+c\big)}{\ln(1/\lambda_*)},
+\qquad \tau_1\ \text{affine in}\ \ln(1/\varepsilon),
+\end{equation}
+which is $-\ln\ln(1/\varepsilon)$: slower than any power of $\ln(1/\varepsilon)$
+and therefore exactly the ``much slower than linear'' that was observed.
+\S\ref{sec:coordinate} verifies \eqref{eq:shape} to $0.008$ layers.
+
+\begin{remark}[the diagnostic, stated for the next family]
+\label{rem:diagnostic}
+\textbf{[D, unconditional]} For a readout $F(A\lambda_*^{2T})$, the shape of the
+depth residual in $\ln(1/\varepsilon)$ identifies the guilty step, with no
+fitting:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+residual behaves like & the defect is in \\
+\midrule
+constant                      & the amplitude constant $A$ (a $\kappa$; fixable by one number)\\
+linear in $\ln(1/\varepsilon)$ & the decay rate $\lambda_*$\\
+$\ln\ln(1/\varepsilon)$        & the amplitude's \emph{$T$-dependence} $A(T)$\\
+bounded but not constant, shape of $F$ & the readout closure\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows are Lem.~\ref{lem:kappaeps} and its first-order perturbation;
+the third is \eqref{eq:shape}. \textbf{The value of the table is that the first
+row is the only one a fitted constant can address}, and it is the one every
+family document reaches for first.
+\end{remark}
+
+\begin{remark}[the shallow-depth slope error and the F3 attribution are the same
+fact]\label{rem:samefact}
+\textbf{[V]} It was observed separately that the residual's error in the
+$\ln\varepsilon$ \emph{slope} is $\sim21\%$ at
+$\varepsilon=10^{-1}\to10^{-2}$ and $\sim14\%$ at $10^{-2}\to10^{-3}$ --- worst
+at large $\varepsilon$, i.e.\ shallow depth, improving with depth --- and,
+separately, that the upstream ablation attributes the whole gap to F3, the fluid
+closure during the \emph{growth} phase, which is the shallow regime.
+\textbf{They are the same fact.} The residual table's own increments give
+$22.7\%$ and $14.3\%$ for those two steps (and $10.4\%,8.3\%$ for the next two),
+reproducing the quoted figures; and \eqref{eq:shape} differentiated gives a
+fractional excess of $\mathrm dT/\mathrm d\ln(1/\varepsilon)$ over
+$1/\ln(1/\lambda_*)$ equal to
+\[
+\frac{a}{\ln(1/\lambda_*)\,(a\tau_1+c)} ,
+\]
+which decays like $1/\tau_1$ --- monotone, largest at shallow depth, and matched
+by the fit of \S\ref{sec:fix} to $0.008$ layers in the residual itself.
+
+\textbf{One distinction that must ride with the identification.} What improves
+with depth is the \emph{slope}. The absolute error does \emph{not}: the depth
+cost of ignoring the resonance is $\ln(a\tau_1+c)/\ln(1/\lambda_*)$, which
+\emph{grows} without bound. ``F3's error is a growth-phase effect and the growth
+phase is a shrinking fraction of the trajectory'' is the natural sentence and it
+is wrong in the direction that matters --- the growth phase does not stop
+contributing, it contributes a term that keeps growing, just more and more
+slowly. \emph{Right conclusion (shallow depth is where F3 bites hardest),
+available for the wrong reason (that its effect washes out).}
+\end{remark}
+
+%% =====================================================================
+\section{The coordinate: read the residual as an amplitude, not as a depth}
+\label{sec:coordinate}
+
+\paragraph{The move.} \textbf{[D, unconditional]} Given exact depths
+$T_\varepsilon$ and any readout that is asymptotically
+$\varepsilon=\sqrt{A/2\pi}\,\lambda_*^T$, the amplitude at the crossing is
+recoverable with \emph{no fitting at all}:
+\begin{equation}\label{eq:invert}
+\boxed{\;\sqrt{\kappa}(n,\varepsilon)\;:=\;
+\frac{\varepsilon}{\sqrt{A_{\rm fluid}(n)/2\pi}\;\;\lambda_*(n)^{T_\varepsilon}}
+\;=\;\sqrt{\frac{A(n,T_\varepsilon)}{A_{\rm fluid}(n)}}\;}
+\end{equation}
+--- one division per data point. A depth residual is
+$-\ln\!\big(\sqrt\kappa\big)/\ln(1/\lambda_*)$ plus a constant; the depth
+coordinate is the \emph{logarithm} of the thing the models actually disagree
+about. \textbf{Model selection done in the depth coordinate is model selection
+done on a logarithm, and that is why eight decades looked indecisive.}
+
+\paragraph{What the nine points say in that coordinate.} \textbf{[V]}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+& $n=256$ & $n=1024$ & $n=4096$\\
+\midrule
+$\tau_1$ range covered            & $3.83\dots26.13$ & $3.83\dots25.92$ & $3.84\dots25.86$\\
+$\sqrt\kappa$ range               & $5.12\dots30.97$ & $5.81\dots33.89$ & $6.09\dots34.68$\\
+best straight line $a\tau_1+c$    & $1.16064,\,0.60671$ & $1.27367,\,0.84571$ & $1.30279,\,1.00427$\\
+max deviation from it             & $0.0726$ & $0.0872$ & $0.0785$\\
+\quad as \% of range              & $0.28\%$ & $0.31\%$ & $0.27\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$\sqrt\kappa$ is \textbf{affine in $\tau_1$ to $0.3\%$ of its range, at three
+$n$, over nine decades of $\varepsilon$ and a $22$-layer window of depth}. That
+is \eqref{eq:resonance} confirmed directly, on the quantity it is a statement
+about, far outside the three-decade window it was established in. It is also, on
+its own, a $10^{-4}$-relative confirmation of $\lambda_*(n)$, since any rate
+error would make \eqref{eq:invert} exponential rather than affine.
+
+\paragraph{The model comparison, all four models fitted the same way, in
+layers.} \textbf{[V]} Least squares on the nine residuals at each $n$; ``par''
+counts fitted constants.
+\begin{center}
+\begin{tabular}{llccc}
+\toprule
+model & par & $n=256$ & $n=1024$ & $n=4096$\\
+\midrule
+A. best constant (any $\kappa$) & 1 & $0.616/1.258$ & $0.600/1.217$ & $0.592/1.197$\\
+B. $a-b\ln k$, ad hoc, divergent & 2 & $0.020/0.034$ & $0.023/0.041$ & $0.025/0.044$\\
+C. $a+b\,r^{k}$, ad hoc, convergent & 3 & $0.029/0.048$ & $0.027/0.045$ & $0.026/0.042$\\
+\textbf{D. \eqref{eq:fix}, derived shape, divergent} & \textbf{2}
+   & $\mathbf{0.004/0.009}$ & $\mathbf{0.005/0.008}$ & $\mathbf{0.004/0.008}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(rms/max, layers; $k=\log_{10}(1/\varepsilon)$.) \textbf{The derived shape beats
+the best ad-hoc convergent model by $5\times$ in maximum deviation while using
+one fewer constant, in the same coordinate and the same units.} This is not a
+re-weighting artefact: B and C here reproduce, to the digit, the fits reported
+independently before this document was written ($0.0247/0.0435$ and
+$0.0256/0.0422$ at $n=4096$), which is also the gate that the residual table was
+reconstructed faithfully.
+
+%% =====================================================================
+\section{Does the plateau diverge? The question needs an order of limits}
+\label{sec:limits}
+
+\paragraph{The claim that must not be made.} It was first reported that the
+plateau \emph{diverges} like $-\ln\ln(1/\varepsilon)$, on the evidence that the
+per-decade increments track $1/k$ ($k\cdot\text{increment}=1.075,1.040,1.023,
+1.022,1.025,1.023,1.022,1.005$) and that increment ratios rise toward $1$. That
+report was withdrawn, correctly: a convergent three-parameter model $a+b r^k$
+fits the same nine points essentially as well as the divergent two-parameter
+$a-b\ln k$, and the two separate only near $\varepsilon\sim10^{-20}$.
+\textbf{Eight decades cannot tell those two apart, and this document does not
+claim otherwise.} What follows replaces the question rather than answering it as
+posed.
+
+\begin{proposition}[the limits do not commute, so ``does it converge in
+$\varepsilon$'' has two answers]\label{prop:order}
+\textbf{[D, given \texttt{approximations.tex} \texttt{rem:epsfirstdiverges} and
+\texttt{rem:resonancedoublet}]}
+\begin{enumerate}
+  \item \textbf{$\varepsilon\to0$ at fixed $n$: it converges.} The chain is
+        finite and reversible, so the deviation is a finite sum of real
+        exponentials and is eventually exactly $c_1\lambda_1(n)^T$. Hence
+        $\kappa_{\rm exact}(n)=\lim_{T\to\infty}A(n,T)/A_{\rm fluid}(n)$ exists
+        at every finite $n$ and the residual tends to a constant.
+  \item \textbf{That constant diverges with $n$, and is unreachable.} Measured
+        upstream at $q=2$: $\kappa_{\rm exact}(n)=0.0114,\ 0.137,\ 7.84,\ 706,\
+        6.9\times10^4,\ 7.5\times10^6$ at $n=8,12,16,20,24,28$, growing like
+        $e^{1.15n}$, with the limit reached only at $T=79,\dots,1.7\times10^5$.
+        A linear-in-$T$ prefactor requires a near-degenerate pair of
+        eigenvalues, and this chain's is split by $q^{-n}$
+        (\texttt{rem:resonancedoublet}, verified at $q=2,3,5$), so the
+        \emph{linear} regime persists to $T\sim q^{\,n}$. At $n=256$ that is
+        $2^{256}$ layers.
+  \item \textbf{$n\to\infty$ first: it diverges}, like
+        $-\ln\ln(1/\varepsilon)$, by \eqref{eq:shape}.
+\end{enumerate}
+\end{proposition}
+
+\paragraph{What that settles, and what it does not.}
+\begin{itemize}
+  \item \textbf{Both ad-hoc models are wrong asymptotically, so the comparison
+        between them was never going to decide anything.} At fixed $n$,
+        $a-b\ln k$ is wrong because the truth is bounded; $a+b r^k$ is wrong
+        because its limit is not $-3.483$ but
+        $\approx-\ln\kappa_{\rm exact}(n)/\big(2\ln(1/\lambda_*)\big)
+        \approx-0.63\,n$ layers. The fitted $-3.483$ is a property of the window.
+  \item \textbf{In the measured regime the $n=\infty$-first answer governs},
+        because at $n\ge256$ saturation is $2^{256}$ layers away. Every
+        measurement anyone will make lives on the divergent branch.
+  \item \textbf{So the honest statement is: [D] the amplitude is affine in
+        $\tau_1$ in the regime measured, from \texttt{prop:resonance}; [V] it
+        is, to $0.3\%$ of range over nine decades; and [D] an affine amplitude
+        makes the residual unbounded in $\varepsilon$ at $n=\infty$.} What
+        remains unproved is not the divergence but
+        \texttt{prop:resonance}'s one sketched step (the transfer of the
+        $t$-linear growth to the finite-$n$ chain), which fixes the origin $c$
+        and not the slope.
+  \item \textbf{Nothing here licenses ``the residual diverges'' as a bare
+        sentence.} Write ``unbounded in $\varepsilon$ in the $n\to\infty$
+        limit; bounded at every fixed $n$, at depths $\sim q^{n}$'', or write
+        the formula.
+\end{itemize}
+
+\paragraph{What would decide it, and what would not.} The route that was
+considered --- push $\varepsilon$ to $10^{-15}$ or below --- is unavailable:
+$\sum_C|P-\Pi|$ in float64 has absolute accuracy about (chain size)$\times
+10^{-16}$, roughly $4\times10^{-13}$ at $n=4096$, so $\varepsilon\lesssim
+10^{-12}$ is below the floor. \textbf{But that route is also unnecessary}, and
+two better ones exist:
+\begin{enumerate}
+  \item \textbf{Change coordinate, which costs nothing} (\S\ref{sec:coordinate}).
+        The discriminating question is whether $\sqrt\kappa$ is affine in
+        $\tau_1$; the existing nine points answer it at $0.3\%$.
+  \item \textbf{Raise the precision, not the depth.} The chain is $2n$ states
+        (\S\ref{sec:code}) --- $512$ at $n=256$. Propagating it in $50$-digit
+        arithmetic moves the readout floor to $\sim10^{-47}$ and puts $k$ up to
+        $\sim40$ within reach at small $n$, at a cost measured in seconds.
+        \emph{The floor here is a property of the arithmetic, not of the model},
+        which is precisely \texttt{numerics.tex}'s distinction; it is the one
+        obstacle in this problem that money can buy off.
+\end{enumerate}
+Neither is needed for the conclusion of \S\ref{sec:fix}. Both are needed if
+anyone wants to state the $\varepsilon\to\infty$ behaviour as measured rather
+than derived.
+
+%% =====================================================================
+\section{The two constants, and the factor of two}
+\label{sec:constants}
+
+\paragraph{$a$ and $c$ as functions of $n$.} \textbf{[F]}, three sizes each, so
+each extrapolation is a two-parameter fit to three points and carries one
+degree of freedom of check --- which it passes.
+\begin{center}
+\begin{tabular}{lccc|l}
+\toprule
+& $n=256$ & $n=1024$ & $n=4096$ & extrapolation\\
+\midrule
+$a$ & $1.16064$ & $1.27367$ & $1.30279$
+    & $a(n)=1.3125-39.8/n$; the two triples give $1.31135,\,1.31250$\\
+$c$ & $0.60671$ & $0.84571$ & $1.00427$
+    & $c(n)=1.80-6.61/\ln n$; the two triples give $1.8017,\,1.7970$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The slope converges like $1/n$ and the origin like $1/\ln n$. \textbf{The second
+is not a defect of the fit}: \texttt{approximations.tex} \S\texttt{sec:betaG}
+independently reports the chain's measured origin falling monotonically
+($3.91,2.18,\dots,0.36$ over $n=256\dots16384$) with $1/n$ and $1/\ln n$
+extrapolations that bracket badly, and records the finite-$n$ approach to the
+origin as its open item. Our $c$ reproduces that behaviour from a completely
+different measurement (depth crossings rather than amplitude curves), which is
+weak corroboration of the same open item, not a resolution of it.
+
+\paragraph{The factor of two, stated as an open item.}
+\label{sec:factor2}
+\textbf{[I]} The derived slope on the $\ell^1$ readout is
+$a=C\ln(1/\lambda_\infty)=0.663855$ at $q=2$, with $C=0.7245030$ computed two
+unrelated ways agreeing to ten digits. The value measured here is
+$a_\infty=1.3125$. The ratio is $1.977$.
+\begin{itemize}
+  \item \textbf{It is $\varepsilon$-independent}, so by Lem.~\ref{lem:kappaeps}
+        it cannot affect anything in \S\ref{sec:which}--\S\ref{sec:limits}. It
+        is worth $\ln2/\ln(1/\lambda_*)=0.76$ layers of constant offset.
+  \item \textbf{The obvious explanation is refuted here.} The notion is
+        $\varepsilon_a=2\max_{\vec b}\TVD$ (\texttt{shared/notions.py::
+        additive\_error} returns \texttt{2.0*max(...)}), while
+        $\operatorname{erf}(\tfrac12\sqrt{D/2})$ is the $\TVD$ of two Gaussians,
+        not twice it --- so ``the closure is missing the notion's factor $2$''
+        is the first thing to reach for. \textbf{It is wrong}: the same-sign
+        weak row uses the same closure with the same normalisation and no free
+        parameter, and \emph{checked here} against the recorded
+        \texttt{additive\_weak} at $n=8$ it needs \emph{no} factor $2$
+        (amplitude $1.586$ measured against $1.658$ with no $2$, $3.316$ with
+        one). The factor $2$ is already absorbed consistently in the definition
+        of $A$; it cannot be spent twice.
+  \item \textbf{Where it probably is.} \texttt{approximations.tex}
+        \S\texttt{sec:readoutclock} reports the $\ell^1$ slope \emph{measured}
+        at $n=16384$ as $0.6614$; twice that is $1.3228$, against our $1.3125$
+        --- $0.8\%$. So the discrepancy is not in the derivation of $a$ from
+        $C$: it is between two \emph{measurements} of the same slope, one on
+        the lumped chain's $\ell^1$ amplitude and one on the notion's depth
+        crossings. That localises it to whether the former read $\TVD$ or
+        $2\TVD$, which is one line of code and an afternoon.
+  \item \textbf{A second candidate, not tested.} The subdominant eigenvalue of
+        this chain is a near-degenerate \emph{pair}
+        (\texttt{rem:resonancedoublet}), identified as the same-sign even and
+        odd parity blocks transported by $m^{\otimes n}$ and split by $q^{-n}$.
+        A mean-map derivation is parity-blind and would naturally account for
+        one member; the measurement sees both. That would give a factor $2$ in
+        the amplitude for a reason that has nothing to do with readouts.
+        \textbf{Not tested here, and it should not be asserted} --- it is
+        exactly the shape of a plausible mechanism attached to a right number,
+        which is the failure this project keeps meeting.
+\end{itemize}
+
+%% =====================================================================
+\section{How the code produces those numbers}
+\label{sec:code}
+
+Written so the numbers can be trusted without reading the code. Three claims,
+in order; the third is the one that does the work.
+
+\paragraph{(1) The maximiser is a support-size-one Pauli of the mixed sector.}
+\textbf{[V]}, $q=2$, $n=4,6,8,14$, $T=1\dots12$: the recorded
+\texttt{strong\_sector\_additive} is \texttt{mixed} at every point (and
+\texttt{tie} only at the degenerate $n=2$), \texttt{arg\_additive\_mixed} is
+always a label of support size $1$, and \texttt{ties\_additive\_mixed} is
+exactly $n$ --- the size of the $S_n$-orbit of such a label. In the mixed-sector
+label convention $a_i=1\leftrightarrow$ identity Pauli, so support size is
+$n$ minus Hamming weight; e.g.\ $n=14$ gives argmax $8191=2^{13}-1$, thirteen
+identities and one non-identity.
+
+\paragraph{(2) That row is invariant under the $S_{n-1}$ fixing its support
+site, and the $(k,s)$ classes are exactly those orbits.} \textbf{[D]} The layer
+measure is uniform over perfect matchings of $K_n$, hence $S_n$-invariant, hence
+invariant under the subgroup $S_{n-1}$ fixing site $0$. The orbits of that
+subgroup on supports are exactly the pairs
+\[
+(k,s),\qquad k=\#\{\text{sites in the support}\},\qquad
+s=\mathbf 1\{\text{site }0\in\text{support}\},
+\]
+so the class structure is an orbit structure and strong lumpability follows.
+\texttt{families/perfect\_matching/mixed\_chain.py::marked\_layer\_matrix}
+builds the resulting $2n$-state row-stochastic kernel $M$ directly from
+\texttt{shared.kernels.edge\_kernel(q,'mixed')}.
+
+\paragraph{(3) Therefore the per-label TVD equals the class-mass TVD, exactly.}
+\textbf{[D]} This is the equality case of
+\texttt{convergence\_reductions.tex} Lem.~\texttt{lem:lumpreadout}, route
+\textbf{(S1)}: if the classes are the orbits of
+$\operatorname{Stab}_G(\vec b)$ for a group $G$ preserving the ensemble, then
+$R_{\vec b}$ and $\pi_{\vec b}$ are \emph{separately} constant on classes by
+equivariance, hence so is the density $h=R_{\vec b}/\pi_{\vec b}$, and the
+lemma's inequality
+$\tfrac12\sum_C|P[C]-\Pi[C]|\le\TVD$ is an equality. \textbf{Nothing extra needs
+checking, and in particular this is not the ``$\pi$ constant on classes''
+condition}, which is sufficient but not necessary and must not be imported as
+the general licence.
+
+\paragraph{The coordinate this turns on, and it is the auditor's Class 1.}
+The reference must be the \textbf{per-label} mass
+\[
+\Pi[(k,s)]=\binom{n-1}{k-s}\frac{(q^2-1)^k}{q^{2n}-1},
+\]
+which at $(1,1)$ is $(q^2-1)/(q^{2n}-1)$: the class mass at $k=1$ divided by its
+multiplicity $n$. The $S_n$-symmetric weight chain's reference
+$\binom nk(q^2-1)^k/Z$ is the \emph{class} mass and differs at $k=1$ by exactly
+$n$. \textbf{Reading the class-level chain would compute a different quantity,
+not an approximation to this one}, and the direction of the error depends on
+which of the two coordinates is corrupted --- density or mass --- which is the
+substance of the auditor's Class 1 note and of the withdrawn ``a lumped route
+always under-reports'' claim (see \texttt{convergence\_reductions.tex}
+\texttt{lem:lumpreadout}; the sharp statement is that a dropped multiplicity
+under-reports in \emph{density} coordinates and over-reports in \emph{mass}
+coordinates, measured $4$--$31\times$).
+
+\paragraph{The readout and the direction, both stated because one of them is
+easy to get backwards.} $M$ is a \textbf{row} kernel: $P_{t+1}=P_tM$, started at
+$P_0=e_{(1,1)}$, and
+\[
+\varepsilon_a(T)\;=\;2\cdot\tfrac12\sum_C\big|P_T[C]-\Pi[C]\big|
+\;=\;\sum_C\big|P_T[C]-\Pi[C]\big| ,
+\]
+the outer $2$ being the notion's and the $\tfrac12$ being the $\TVD$'s.
+\textbf{Correction to the note this document was written from}: the propagation
+is \texttt{P = P @ M}, equivalently \texttt{M.T @ P} read as a column vector ---
+\emph{not} \texttt{P = P @ M.T}. Checked: with the transpose the gate below
+fails by factors of $21$ to $474$.
+
+\paragraph{The gate.} \textbf{[V], reproduced independently in this document},
+not merely cited: the readout above, computed from \texttt{marked\_layer\_matrix}
+and \texttt{marked\_reference} alone, against the recorded
+\texttt{additive\_strong} in
+\texttt{families/perfect\_matching/reference/all\_notions.json} --- which comes
+from the full $2^n$ route (\texttt{dense\_2n} at $n\le8$,
+\texttt{dense\_2n\_recursive + sn\_rows} at $n=14$), a different code path with
+no lumping in it:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+$n$ & $4$ & $6$ & $8$ & $14$\\
+\midrule
+max relative deviation, $T=1\dots12$
+ & $3.0\times10^{-14}$ & $4.5\times10^{-14}$ & $\mathbf{1.656\times10^{-13}}$ & $4.3\times10^{-14}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Worst case $1.66\times10^{-13}$, at $n=8$.
+
+\begin{remark}[what would have to change for this gate to fail]
+\label{rem:gatebite}
+\texttt{theory/README.md} requires this question of any check quoted as
+evidence. The answer here is a real one, which is why the gate is [V] and not
+[GUARD]: the two sides share \emph{no} line of code --- one enumerates $2^n$
+labels and the other propagates a $2n$-state lumped chain built from the edge
+kernel --- and the theorem licensing their agreement (item (3) above) was proved
+after the code was written, not encoded in it. A wrong class structure, a
+class-vs-per-label reference swap (which is a factor $n$), a transposed
+propagation (a factor $21$--$474$) and a missing multiplicity all break it. The
+gate does not, however, test the \emph{asymptotic} claims: it runs at
+$n\le14$, and every number in \S\ref{sec:measurement} is at $n\ge256$. What it
+certifies is the chain and the readout, which is what it is for.
+\end{remark}
+
+%% =====================================================================
+\section{One symbol used for two objects}
+\label{sec:kappaclash}
+
+\texttt{theory/numerics.tex} uses $\kappa$ for a \textbf{condition number}
+($\kappa(D^{1/2})=\sqrt{\pi_{\max}/\pi_{\min}}=e^{\Theta(n)}$, and
+$\kappa(M_n)=\kappa(m)^n$), and \texttt{families/perfect\_matching} uses
+$\kappa(q)$ for the mixed row's \textbf{fitted amplitude constant}
+($\kappa(2)=20.0876$). Both appear in \texttt{theory/}; the two are unrelated,
+and both are attached to the same row of the same family, so a reader meeting
+``$\kappa$ blows up with $n$ on this row'' has two true readings with different
+consequences.
+
+\textbf{Recommendation: do not rename in \texttt{numerics.tex}}, where $\kappa$
+for a condition number is universal notation and renaming would make the
+document lie about what it restates. \textbf{Retire the amplitude $\kappa$
+instead}, which is happening anyway: \texttt{approximations.tex}
+\S\texttt{sec:koenigsresonance} has already established that it is not a
+constant, and this document's \eqref{eq:fix} removes it from the row entirely in
+favour of $(a\tau_1+c)$. Where the historical number must still be named ---
+Rem.~\texttt{rem:kappaunc}, the family's fitted box --- write
+$\kappa_{\rm amp}$, once, with a sentence saying it is retired. \textbf{[I]},
+this is a recommendation and not a sweep; the Manager owns whether it happens.
+
+%% =====================================================================
+\section{Open items}
+
+\begin{enumerate}
+  \item \textbf{The factor $1.977$ in the slope $a$} (\S\ref{sec:factor2}).
+        Localised to a disagreement between two measurements, not to the
+        derivation. Cheap to settle. Does not affect any
+        $\varepsilon$-statement.
+  \item \textbf{The origin $c$, and its $1/\ln n$ approach.} Same open item as
+        \texttt{approximations.tex} \S\texttt{sec:betaG}'s ``branching half of
+        $\beta_G$ is neither confirmed nor refuted''. Our $c(n)$ is a second,
+        independent measurement of it and behaves the same way. Settling it
+        needs either an analytic answer to the $O(1/\ln n)$-vs-$O(1/n)$
+        question or sizes well past $n=16384$.
+  \item \textbf{Whether $q=3$ behaves the same.} Everything measured here is
+        $q=2$. The derived shape \eqref{eq:fix} predicts a different $a$
+        ($0.930531$ against $0.663855$, a factor $1.4$) and a different clock
+        coefficient at $q=3$; those are the numbers that separate this
+        mechanism from the several structures that coincide at $q=2$, and the
+        residual table has not been measured there. \textbf{Until it is, every
+        [V] in this document is a $q=2$ [V].}
+  \item \textbf{Whether the resonance reaches other families.} The mechanism
+        needs (i) an extremal label whose density approaches a repelling fixed
+        point as $n$ grows, and (ii) $p_1=\lambda_\infty$, which for this family
+        is an identity forced by the mean map being the offspring generating
+        function conjugated. Condition (ii) is a coincidence-shaped hypothesis
+        and \emph{must be checked by hand} for any other family
+        (\texttt{approximations.tex}, remark following
+        \texttt{lem:pgfconjugacy}). No other family in this project has been
+        checked. \textbf{[I]}
+  \item \textbf{The $2n$-state chain in extended precision}
+        (\S\ref{sec:limits}). Would turn several [D]s here into [V]s at a cost
+        of seconds, and is the only way to observe the $\varepsilon$-scaling
+        rather than derive it.
+\end{enumerate}
+
+\end{document}

@@ -6,12 +6,52 @@ don't build reporting infrastructure around it. Updated
 whenever an agent reports back or a decision lands. Living document — rewritten
 in place, not appended to. History is in `git log -p STATUS.md`.*
 
-**Last updated:** 2026-08-30, restoring the file itself. It had accumulated four
+**Last updated:** 2026-08-30, adding items 19–21 (the brickwork tensor-network
+route) on top of the restoration below. It had accumulated four
 copies of item 7, three orphaned table fragments, and a bottom half two days
 stale that contradicted its own top half — the exact decay `README.md` warns a
 living document against. Nothing was resolved to do it; **content was moved or
 dropped only where the file already said elsewhere that it was settled.** Prior
 text is in `git log -p STATUS.md`.
+
+---
+
+## Overnight, 2026-08-31 — read this first
+
+**Six `theory_revised.tex` files exist** (star, complete, cycle, path, both
+brickwork cells) in the house style you set on PM tonight, all compiling clean.
+`STYLE_RESULTS.md` holds the eleven rules distilled from your line edits. **Most
+rows are blank, deliberately.**
+
+**Four things want your eye, in order:**
+
+1. **`brickwork/open` HAS a verified `T(n,q,eps)` and William left it out.** The
+   paper's `f = alpha(ln n - ln eps) + beta`, transcribed in this repo, verified
+   over n=4..256 and eps=1e-1..1e-6 with residual `-0.01` to `+1.02` layers, and
+   `1/alpha` matches our own gap to `2e-16`. It does **not** contradict
+   `rem:rank` — that forbids an in-repo rank-1 truncation; this is the paper's
+   dominant-eigenspace bound. He left it blank because the style forbids
+   provenance marks and **an unattributed imported box felt worse than a gap.**
+   Two boxes if you say yes. *(Good call to ask.)*
+2. **A style rule of mine was wrong and is now fixed.** Rule 7 — absorb a
+   prefactor into the remainder — is true on PM, whose gap is `Theta(1)`, and
+   **false on all six others**, whose depth coefficient is `Theta(n)`: there an
+   unknown prefactor costs `Theta(n)` layers. **I generalised from one family
+   again.**
+3. **`graphs/complete`'s `relative_strong` is one line from fillable.** Star's
+   derived box at q=2 gives `1.1552 n^2 + 2.92n`; complete's own file quotes
+   "predicted 1.16 n^2 = 4776 at n=64, measured 4828". Looks like a direct
+   transfer, not written because complete states a scaling rather than a formula.
+4. **The star's depth-gap box was dropped** — `T_2design - T_anti -> 2n
+   ln((q+1)/(q-1))`. It is a *difference* of two rows, so the style test excludes
+   it, but it is that family's signature result and may want a completing line.
+
+**Also:** my map had `path`'s amplitude in the wrong column (5.67/4.46/4.21/4.31
+are **relative weak**, not anticoncentration); `status.json` was stale on the
+star's `additive_weak` and `relative_strong`, now fixed. **Suite is 256 passed /
+6 skipped** — the baseline moved from 217 while other sessions added tests.
+
+**Plots are today's job, per you.** The board is `status/status.png`.
 
 ---
 
@@ -53,6 +93,9 @@ it's empty, nothing is blocked on you. Answered items move to *Settled* below.
 | 17 | **Tier 1: (a) or (b)** for the strong row, now that its amplitude depends on `T`. Detail below. | overnight decision, still open |
 | 7 | **Results naming** for ~60 (family × notion) plots. Deferred three times; it goes live with the plots, and a convention decided after the first batch is decided too late. | today |
 | 18 | **Tier 3's contents**, and whether the ablation study belongs in it or earns its own tier — it is the thing the figure already shows. | after Tier 2 |
+| 19 | **The paper's brickwork caveat is half wrong, and the paper may still be editable.** `f(n,q,eps)` is now checked against data for the first time and it holds to under 1.1 layers over `n=4..256`, `eps=1e-1..1e-6`. But the paper says the deviations *"will shrink as `eps -> 0` AND `n -> infinity`"* — the first is confirmed, **the second is measured false**. Detail below. | before the paper goes out |
+| 20 | **A claim's recorded range contradicts its own exceptions list**, in `brickwork/periodic_boundary`. One-line fix, not made, because a range is part of a claim and claims are yours. Detail below. | now |
+| 21 | **Is the exact `2^(n/2)` brickwork route still worth building?** Its job has changed rather than gone away. Detail below. | when the grid is next planned |
 
 ### 18 — figures: I have been breaking a `[user]`-marked convention
 
@@ -108,6 +151,60 @@ so.
 the `l^1`-law rung and is **not** derived; `b` differs (−0.425 vs −2.255)
 depending on whether it is fitted on amplitudes or depths, so it is currently a
 container for two things.*
+
+### 19 — the paper's `f(n,q,eps)`, checked for the first time
+
+`families/brickwork/open_boundary/theory.tex` has carried *"the paper's
+semi-empirical `f` ... has not been checked against this data"* as an open
+question since it was written. It is checked now, against `eps_diag` at the
+entangled-boundaries label over **`n = 4..256`** and `eps = 1e-1..1e-6`.
+
+- **It holds.** The residual `T_measured - f` is between `-0.12` and `+1.02`
+  layers everywhere, and positive at large `n` — the sign a lower bound should
+  have. **And it is not a `q=2` coincidence:** the same comparison at `q = 3`
+  gives `+0.04..+0.22` layers over `n = 16..64`.
+- **`alpha` is not an independent constant.** `1/alpha = ln(1/sqrt(lambda_1))`
+  with this repo's independently verified closed-form gap, to `2e-16` at every
+  `n`. The paper's coefficient and our `[V]` gap are one statement.
+- **The caveat is half right.** *"shrink as `eps -> 0`"*: confirmed, monotone
+  across five decades at every `n >= 24`. *"and as `n -> infinity`"*: **false**
+  — at `eps = 1e-6` the residual is under `0.05` layers up to `n = 32` and then
+  climbs to `+0.72` by `n = 256`. It **decelerates** while doing so, so "grows
+  without bound" would be as wrong as "shrinks"; two ansätze for the limit give
+  `1.2` and `2.1` layers and disagree, so none is quoted. The onset sits exactly
+  where the leading eigenvalue stops being isolated at the working depth (band
+  modes within `1/e`: 1 at `n<=32`, 3 at 64, 6 at 128, 12 at 256).
+
+The question for you is whether that second clause is worth correcting in the
+text, and whether "under one layer over a 64x range in `n`" is a stronger thing
+to say than what is there now.
+
+### 20 — the contradicted range
+
+`brickwork/periodic_boundary`'s `LABEL_CLAIM` records `verified_n: (4, 10)` for
+the all-zeros leader, and its own exceptions list says *"n = 4: the tie set
+coincides with the open cell's, so the two cells agree at n = 4 and the contrast
+only appears from n = 6."* Both cannot be true.
+
+Measured exhaustively over all `2^n` labels: at `n = 4` the ring's max is
+attained by `0101`/`1010` and the all-zeros representative sits at ratio
+**0.1296** at every depth including `T >= 4`; at `n = 6, 8, 10` it attains the
+max at **1.000000**. So the exceptions list is right and the range should read
+`(6, 10)`. **Not edited** — the range is part of the claim.
+
+### 21 — the `2^(n/2)` route's job has changed
+
+Both brickwork `theory.tex` files carry the exact `2^(n/2)` wall reduction as
+the way to reach the paper's `n = 50`. A matrix-product route now reaches
+**`n = 256` open (14 s, bond 37, cost LINEAR in `n`)** and `n = 40..48` on the
+ring, so that is no longer what it is for. What it would now be is an **exact**
+route at sizes where the only route is truncated — and above `n = 26` this
+family has no exact cross-check at all. Same task, different reason, different
+priority. Your call whether it still earns a slot.
+
+*Note on item 15 while it is open: everything built for the brickwork
+tensor-network route is designed to the **120 s** cap, not the 600 s one — four
+entry points, each 30–115 s, rather than one that needs minutes.*
 
 ---
 

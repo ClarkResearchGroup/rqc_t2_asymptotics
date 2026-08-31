@@ -6926,3 +6926,44 @@ reference it. He ran **a single pathspec-scoped `git add` of exactly that one
 file**, then committed by pathspec — and confirmed the **14 files other agents had
 staged are still staged.** The right handling of the one case my rule does not
 cover, reported rather than glossed.
+
+---
+
+## C21-followup — Apply the scope audit of the strong-notion label reduction — TODO
+**Filed by Adam Auditor, 2026-08-31. Findings F46–F52 in
+`families/perfect_matching/auditor_suggestions.md`.**
+
+The strong notions' single-diagonal reduction splits into two halves the repo
+carries under one name. **F46: the "pair max is on the diagonal" half is a
+theorem** (Gram/PSD, five lines, unconditional in `n`, `q`, `T` for an i.i.d.
+layer word) and is currently recorded as an `n<=10` measurement, while
+`shared/notions.py` forbids it outright for the general case. **F47–F51: the
+"and that diagonal is the weight-one one" half is a measurement** verified at
+`q=2, n<=14, T<=12` (`q=3, n<=12, T in {4,8,12}`) and used at `n=4096`,
+`T~1545`, with nothing in the repo able to catch it moving.
+
+Owner split, because four agents' files are touched:
+
+- **Iggy (`families/perfect_matching/`, not `theory_revised.tex`)** — F47:
+  `assert_relative_label_claim` in `mixed_chain.py` + its test; F48(3): the
+  additive sibling stage in `extremal_row.py`; F51: `identification` /
+  `identification_range` fields and `status='[V | label claim]'` on all three
+  `mixed_chain.json` stages; F52 gate 1: the `k = 1..6` class-margin sweep
+  (2.9 s measured, `n = 16..512`).
+- **William (`theory_revised.tex`)** — F46(3): the diagonal half becomes `[D]`;
+  F48(1,2): re-cite the additive label claim to `all_notions.json` with the
+  right range and drop the unverified `q>=3` coverage; F49: the tie count is
+  `n`, not `1`; F50: quote every range as `(n, T, q)`; F52: status tags and
+  ranges in **section 2**, which currently has none.
+- **Theo (`theory/`)** — F46(1,4): `shared/notions.py:885`'s conditional
+  restatement and `convergence_reductions.tex` `sec:relstrong` (c)'s missing
+  Gram step and scope clause; F52: `epsilon_scaling.tex` `sec:measurement`'s
+  `[V]` should inherit `sec:code` (1)'s range.
+- **Manager** — F52: `status/status.json` gains an `identified_to` sibling to
+  `data`; the `perfect_matching` cells read `[1024, true]` / `[4096, true]`
+  with no field able to say "identification verified to 14".
+- **Fable (`_agents/fable/t23/`)** — F52: "Evidence (all [V])" becomes
+  `[V | label claim]`; the row is read at `T ~ 100` against a claim verified at
+  `T <= 12`.
+
+**Blocked-by:** nothing. **Blocks:** the `audited` cell for `perfect_matching`.

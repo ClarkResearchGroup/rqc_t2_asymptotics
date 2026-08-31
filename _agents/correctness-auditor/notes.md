@@ -1569,3 +1569,296 @@ stationary measure instead of the block's (C1 Class 3, a wrong reference object
 worth a silent factor `2`). Same cause — two closed classes — two different
 failures. The discriminator that settled it: **a reference-object error does not
 move with `n` like `1/ln(lam_e/lam_o)`.**
+
+
+---
+
+## C21 — the scope audit. An eleventh shape, and the one time this week the answer was BETTER than the alarm
+
+*2026-08-31, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Assignment: how far does the perfect-matching strong-notion single-diagonal
+reduction propagate. Everything below was measured; where I only argued, I say
+so.*
+
+### The eleventh shape: a compound assumption whose halves have different status, carried under one name
+
+**Shape.** A reduction has two logically independent steps. One is a theorem;
+the other is a measurement with a range. They are always named together, so the
+pair inherits the *weaker* status in every document and the *stronger* in every
+reviewer's head, and no file ever states which half is which.
+
+**The instance.** "The strong relative error is the weight-one mixed diagonal"
+is (A) *the pair max is on the diagonal* and (B) *that diagonal is the
+weight-one one*. Four files discuss it and none separates them:
+`shared/notions.py` says A is false in the mixed sector;
+`convergence_reductions.tex` says A is a theorem for this family and does not
+prove it; `theory_revised.tex` measures A and B together and tags both
+`[VERIFIED, n<=10]`; the family route cites neither.
+
+- **A is a theorem, unconditional in `n`, `q` and `T`**, and the proof is five
+  lines: the layer is a convex combination of tensor products of *orthogonal*
+  projectors, hence PSD self-adjoint; an i.i.d. word makes `Phi^T` PSD for
+  every `T`; `{Pi_b}` is orthogonal with `Tr Pi_b ~ pi(b)`, so the
+  pi-symmetrised label kernel is a **Gram matrix**; and a PSD matrix has
+  `|u(b,a)| <= sqrt(u(b,b)u(a,a)) <= max_c u(c,c)`.
+- **B is a measurement**, `q=2` to `n<=14, T<=12`, `q=3` to `n<=12`, used to
+  `n=4096` and `T~1545`.
+
+**The cost of not splitting them was two-sided**, which is the part worth
+carrying: the project was simultaneously *under*-claiming A (a theorem recorded
+as an `n<=10` measurement, and a general-case docstring forbidding the family's
+own licensed reduction) and *over*-claiming B (144 recorded rows tagged bare
+`[V]` at sizes and depths the claim was never checked at). **A compound
+assumption is not conservative -- it is wrong in both directions at once.**
+
+> **Standing question, seventh in the list: can this assumption be split, and
+> do the halves have the same status? Split first, then range each half
+> separately.** The other six: what wrong inputs does this also accept (C1);
+> necessary or sufficient (C5); what does its answer vary with (C14); does it
+> share a constant with the thing it guards (SH5); has an earlier line already
+> forced the answer (C18); is the stated range the measured range (C20).
+
+### The mechanism I was missing, and it retires a standing puzzle
+
+`shared/notions.py` has said since it was written that the mixed sector has no
+diagonal collapse, citing a witness ensemble that "beats the diagonal by ~5x at
+odd depth". I now have the mechanism, and it is one number:
+
+| object | `lam_min` of the pi-symmetrised ONE-LAYER kernel | global pairmax / diagmax |
+|---|---|---|
+| PM mixed, `q=2,3,5`, `n=4..10` | `-3e-15` (PSD) | `1.000000000000`, every `T=1..20` |
+| PM same-sign, same grid | `-2e-16` (PSD) | `1.000000000000`, every `T=1..20` |
+| witness same-sign | ~~`+8.605e-2` (PSD)~~ **WRONG -- `-7.8555e-2`, NOT PSD** | `1.0000`, `T=1..6` |
+| **witness mixed** | **`-7.8555e-2` (NOT PSD)** | `4.84 / 1.00 / 5.10 / 1.00 / 4.63 / 1.00` |
+
+**The `~5x` is odd powers of a negative eigenvalue, and it vanishes at even `T`
+exactly as the Gram argument predicts.** That half stands. ~~A one-line
+`eigvalsh` separates every case anyone has met, in both directions.~~
+**The "both directions" clause is WITHDRAWN, and so is the same-sign row of
+this table** -- see *The row I got wrong, and the vacuity underneath it* below.
+`eigvalsh` is a **one-sided** detector: PSD implies the collapse, and non-PSD
+implies nothing (the witness's same-sign sector is non-PSD and collapses
+anyway). It is still a *positive* structural statement rather than a tolerance
+-- the same shape as C1's `rank(K_Haar) == 2` -- but it is a sufficient
+condition, not a discriminator.
+
+Two things this generalises to, and the second is the one to guard:
+- the collapse is available to **every i.i.d.-layer family** (`graphs/*`), not
+  just PM, because the argument uses only the layer measure being a mixture of
+  projector products;
+- it is **NOT** available to brickwork at odd depth, because a product of two
+  PSD operators need not be PSD. That is the same lemma as A1'' (a mirror-square
+  word is `W W^*`, hence PSD) arriving from a different direction -- and it is
+  the seeded item-4 trap again: *same collapse, different licence.*
+
+### The per-ROW max and the GLOBAL max are different claims, and one is false
+
+The reason the two docstrings could both be defended for months. Measured, PM,
+`n = 10`: **1013 of 1024 rows attain their own maximum off the diagonal**, and
+the global pair max is on the diagonal to twelve digits at every depth. A Gram
+matrix guarantees the second and says nothing about the first.
+
+`relative_strong` is a global max, so it is the second one -- but F45's
+`n=4` same-sign observation ("the diagonal collapse fails in row 0") is the
+first one, and both entries in this repo read as being about "the diagonal
+collapse".
+
+> **When a claim is about a max, write down which index set the max runs over
+> before deciding whether a counterexample is one.** Row-wise and global are
+> not the same claim, they have different truth values here, and the phrase
+> "the diagonal collapse" does not distinguish them.
+
+### A bound I tried, that fails, and by how much — recorded so nobody re-derives it
+
+To bound the *other* half (that the argmax label is the weight-one one) I used
+the Rayleigh ceiling: at even `T`, `u_T(b,b) = sum_{i>=2} lam_i^T f_i(b)^2 <=
+lam_2^T (1/pi(b) - 1)`, and `pi(h=2)/pi(h=1) = q^2-1`, which looks like a
+factor-3 margin at `q=2`. **It does not close.** The ratio
+`lam_2^T (1/pi(h=2)-1) / d(h=1)` reads `0.96, 1.75, 2.75, 3.82, ... 7.18` over
+`T = 1..14` at `n=8, q=2` and its asymptote is `n/((q^2-1)(1-a_q/n))` -- loose
+by a factor of order `n`, because it charges the entire mass `1/pi(b)` to the
+top mode. So the label half is measured and not bounded.
+
+> **A bound that is loose by a factor of `n` is not "nearly tight at large
+> `n`", it is the wrong bound.** Compute the asymptote of the ratio of bound to
+> truth before spending time on the constant.
+
+### The margin, not the argmax, is the quantity to record
+
+The argmax is a discrete label: it either moved or it did not, and at the sizes
+where you can see it, it did not. That says nothing about `n = 1024`. **The
+margin is continuous and it extrapolates.** Measured two ways:
+
+- exact per-label diagonals, `d(h=1)/d(h=2)`: `12.8, 19.9, 31.0, 46.7` at
+  `n = 8, 10, 12, 14` -- plateaus in `T` by `T ~ 8`, flat to `T = 40`, grows
+  like `~n^2`;
+- the class-lumped proxy, which reaches the operating depths: `67, 329, 1400,
+  5754, 23309, 93800` at `n = 16..512`, `k = 1` the argmax at every depth tried
+  including `T = 1.4n`.
+
+A monotone margin over six sizes is weak evidence for a claim at `n = 1024` and
+it is *far* stronger than a stable argmax over four sizes, because a trending
+quantity can be extrapolated and a categorical one cannot.
+
+> **Beside every dominant-label claim record the RATIO to the runner-up, per
+> `n`, and its trend.** C20 already argued for the runner-up ratio beside the
+> tie count (robustness vs degeneracy); this is the same instrument used for
+> *extrapolation* rather than for *robustness*, and it is the only thing that
+> converts "measured at `n<=14`, used at `n=1024`" into an argument.
+
+### A gate whose reference was produced by the assumption it is supposed to test
+
+New enough to name. `mixed_chain.RELSTRONG_QUOTED` is four crossing depths
+*copied out of the document on purpose*, with the correct reasoning that "a
+gate whose reference is recomputed by the code under test is not a gate". The
+comment is right and the gate is good -- **against arithmetic drift**. But the
+document's four numbers were themselves produced by the same identification, so
+the gate is structurally incapable of seeing the identification fail. C18's
+ninth shape (an earlier line has already forced the answer) at the level of the
+*reference* rather than the code.
+
+> **Ask of every external reference: what route produced it, and does that
+> route share the assumption under test?** I traced the upstream corroboration
+> too -- the nine `n = 12..64` crossings `sec:f-relstrong` reproduces "nine for
+> nine, from a route that shares nothing with upstream's but the definition of
+> the gate". Upstream's own note says those are read off "the `h=1` deviation
+> trajectory". Same reduction, different implementation. **That is a strong
+> check on the arithmetic and no check at all on the identification**, and the
+> sentence in the document does not distinguish the two.
+
+### Evidence with no consumer is not evidence
+
+`reference/extremal_row.json` is the *only* recorded measurement of the
+relative-strong argmax, is correct, is well-documented, and `grep -rn
+extremal_row --include='*.py'` returns exactly one file: its own generator.
+Companion to the C18 note (*a returned diagnostic that no call site consumes is
+not installed*), one level out: **after finding evidence for a claim, grep for
+its consumer, not only for its existence.** An unconsumed reference file cannot
+go red when the claim it supports stops holding.
+
+### The row I got wrong, and the vacuity underneath it — a twelfth shape
+
+*Re-measured 2026-08-31 on the user's instruction, after Theo flagged the row in
+`convergence_reductions.tex` `rem:witnesssamesign`. Script:
+`scratchpad/c21_recheck.py`, `c21_vacuity.py`, `n3_witness.py`, `n3_control.py`
+(all reproduce `tests/witness.py`'s published `4.8352 / 1.0000 / 5.1029 / ...`
+exactly at `n=2`, which is what licenses the `n=3` extension below).*
+
+**He is right about the number and I was wrong. The witness's same-sign
+one-layer symmetrised kernel has spectrum `{-0.0785550, +0.0860500, 1, 1}` —
+identical to the mixed sector's, to every digit printed.** `lam_min` is
+`-0.0785550` in **both** sectors; `+8.605e-2` is a *different* eigenvalue of the
+same matrix. What I did was read an eigenvalue off the parity block the leader
+sits in instead of off the operator, on the sector where the parity blocks are
+*separately* closed (same-sign has two eigenvalue-`1` modes; mixed's blocks are
+coupled, `0.3166`, so there was nothing to mis-read there). **The same defect
+would have been invisible in the mixed row and it produced the mixed row
+correctly — which is exactly why it survived.**
+
+One refinement to his statement, because the difference matters below: his
+block spectra `{0, +8.605e-2}` and `{-7.855e-2, 0}` are of the **Haar-subtracted**
+operator; the raw symmetrised blocks are `{+0.08605, 1}` and `{-0.078555, 1}`.
+Same content, two objects, and the table says "one-layer kernel".
+
+**And he is right that the surviving case is vacuous — but his reason covers
+only half of it, and the half it misses is the half he calls non-vacuous.**
+His argument is that the non-PSD block is `2x2` with equal weights
+`t_01 = t_10 = 3`, so `u` has constant modulus and pairmax `=` diagmax
+identically. Correct, and it does not apply to the *other* block, whose weights
+are `9` and `1` and whose `u` at `T=1` is
+
+    u(00,00) = +0.009561   u(00,11) = -0.086050
+    u(11,00) = -0.086050   u(11,11) = +0.774450
+
+— **not** constant modulus. It cannot fail either, for the more general reason:
+
+> **A `2x2` Haar-supported block leaves `u` of rank exactly one after the
+> stationary mode is removed, and a rank-one symmetric `u = +/- f f^T` obeys
+> `|u(b,a)| = |f(b)||f(a)| <= max_c f(c)^2 = max_c |u(c,c)|` *whatever the sign
+> of the eigenvalue*. Rank, not positivity, is what makes a small block
+> unfalsifiable.**
+
+The numbers above show it with zero margin: `0.086050 = sqrt(0.009561 x
+0.774450)` exactly — the Gram inequality attained as an equality, which is the
+signature of rank one. Measured directly: with only the **negative** mode kept
+the same-sign ratio is `1.0000` at `T=1..6`, and with only the **positive** mode
+kept it is `1.0000` too. **Over 40 independent gates and `T=1..6`, the worst
+`n=2` same-sign pair/diag is `1.0000000818`.** So Theo's conclusion is right and
+stronger than he states: *neither* same-sign block of the witness is evidence,
+and no `n=2` same-sign ensemble whatever can be.
+
+**The same objection lands on the confirmation he added for the mixed sector.**
+`rem:witnessreconciled` projects the single negative eigenvalue out of `Delta`,
+re-propagates, and reports `1.00` at every `T=1..6`, offered as confirming that
+the negative eigenvalue is the mechanism. Measured: **deleting the positive
+eigenvalue instead also gives `1.00` at every `T=1..6`.** The mixed `u` has rank
+two; either deletion leaves rank one; rank one cannot fail. The experiment
+measures the rank it destroyed, not the sign it removed. The mechanism *is*
+still identified — by the theorem (PSD implies collapse) together with the
+even-`T` restoration inside one fixed ensemble, which varies only the parity of
+`T` — but this particular confirmation adds nothing to it.
+
+> **Twelfth shape: a control whose object is too small to hold a counterexample.
+> Before recording a passing check as evidence, ask what the *rank* and the
+> *dimension* of the thing it tests are, and whether the property could be false
+> on an object that shape.** A negative eigenvalue needs rank `>= 2` to show up
+> in a pair/diagonal comparison, and every Haar-supported block of the `n=2`
+> witness has rank one. This is the seeded "symmetrised gauge returns pure noise
+> in the tails" incident turned inside out: there the guard fired on nothing,
+> here it passes on everything.
+
+**It is a shipped guard, not only a note of mine.**
+`tests/test_witness.py::test_same_sign_collapse_holds` asserts
+`|pair.max() - |diag|.max()| < 1e-10` at every depth and documents itself as
+*"the positive half of the pair below"*. It cannot fail. Filed as F52.
+
+### The negative control that was missing, and it exists — `n=3`, 0.3 s
+
+Rather than only report the gap: the control is constructible and cheap, and I
+built and ran it. The obstruction was never cost. `witness.py` is pinned at
+`n=2` because the `(q^n)^2`-square **superoperator** is `4096x4096` at `n=3` —
+true, and unnecessary: the label kernel needs the channel applied to the `2^n`
+label projectors, `8` applications of a `64x64` map, **0.3 s** for the whole
+sweep including the Haar reference. *The size argument in the docstring is about
+an object the quantity does not require.*
+
+Two ensembles, and they isolate different hypotheses:
+
+| ensemble, `n=3` | `asym(S)` | `lam_min` | same-sign pair/diag, `T=1..8` |
+|---|---|---|---|
+| witness gate as-is (`SEED=7`) | **`1.3e-1`** | `-0.0729` | `2.61 / 1.00 / 3.93 / 1.00 / 2.42 / 1.30 / 1.58 / 1.83` |
+| symmetric (COE) gate `G = UU^T`, seed `101` | `1.1e-16` | `-0.1382` | `1.00 / 1.00 / 1.00 / 1.00 / **1.1347** / 1.00 / **1.0550** / 1.00` |
+
+- **The COE row is the control that was missing.** `G = G^T` makes every layer
+  self-adjoint, so `lem:palindrome` (1) gives A6 and (2) gives A1'' **at even
+  `T` only**; the middle letter is indefinite, so odd `T` is unprotected. That
+  is exactly what is measured: **even `T` is `1.0000` at every depth and every
+  gate tried, odd `T` fails.** The failing pair is `(0,1,0),(1,0,0)` at
+  `8.21e-5` against a diagonal max of `7.23e-5` — four orders above roundoff,
+  and the blocks are `4x4`, so rank `3`, so falsifiable. **`8` of `30`
+  independent COE gates fail, up to `5.32x`.**
+- **The as-is row fails at even `T` too, and that is not a counterexample to
+  `lem:palindrome`** — its label kernel is not self-adjoint (`1.3e-1`, against
+  `6e-17` at `n=2`), so the hypothesis is absent. Useful separately, as the
+  control for A6 rather than for positivity. **`n=2` hid this as well: the
+  same-sign blocks are `2`-state, and every `2`-state chain is reversible, so
+  detailed balance is automatic there too.** Two independent vacuities, one
+  cause.
+
+> **`n=2` is not a small instance of the claim, it is a degenerate one.** When a
+> counterexample ensemble is pinned at the smallest size where the objects
+> exist, check whether the property is *forced* at that size before treating a
+> pass as information. Here `2x2` blocks force both the collapse (rank one) and
+> reversibility (two-state chains), which are two of the three hypotheses in
+> play.
+
+### And the finding was smaller than the alarm, which is worth saying
+
+My SH5 note says an alarming answer from a credible source is unchecked until
+you check it, and that checking it looks like complacency. This is the payoff
+case: the brief I was given was accurate in every particular and its framing --
+"a max over all label pairs computed from a single diagonal entry" -- reads as
+one exposure where there are two, one of which is a theorem. **Half the alarm
+retired, the other half sharpened and given a range in `T` that nobody had
+noticed was missing.** Checking an uncomfortable claim can make it smaller as
+easily as larger; the reason to check is not the direction.

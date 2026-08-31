@@ -174,22 +174,13 @@ flat-normalised, where $\langle\psi_*|\psi_*\rangle\ne1$.
 \subsection{Anticoncentration and Relative Error (Weak)}
 \label{sec:rv-ac}
 
-With $\Lambda$ as above and $\lambda_*$ from \eqref{eq:rate}, define
-\begin{flalign}
-    & \operatorname{AC}(n,T) = \frac{\cK^{T}(\vec0,\vec0)}{\pi_{\vec0}(\vec0)}-1 \\
-    & D(s) = \frac{n\,\Lambda(q)^{2}}{q^{2}-1}\;\lambda_*(n,q)^{\,s}
-\end{flalign}
-one amplitude, two readouts. In the limit of large $n$,
-\begin{gather}
-    \boxed{\operatorname{AC}(n,T)\;\simeq\;D(T),
-           \qquad
-           \varepsilon_r^{\,\mathrm{weak}}(t)\;=\;e^{D(t)}-1}
-\end{gather}
-and, inverted for the depth to reach $\varepsilon$,
+With $\Lambda$ as above and $\lambda_*$ from \eqref{eq:rate}, the depth to
+reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-acdepth}
-    \boxed{T_\varepsilon(n,q)\;=\;
+    \boxed{T(n,q,\varepsilon)\;=\;
       \frac{\ln\!\left(\dfrac{n\,\Lambda(q)^{2}}{(q^{2}-1)\,\varepsilon}\right)}
            {\ln\big(1/\lambda_*(n,q)\big)}}
+    \;+\;o(1)
 \end{gather}
 the relative error (weak) being \eqref{eq:rv-acdepth} read at $\ln(1+\varepsilon)$
 in place of $\varepsilon$.
@@ -197,44 +188,32 @@ in place of $\varepsilon$.
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:rv-addweak}
 
-The same $D$, read through the erf readout at twice the depth:
-\begin{flalign}
-    & \Err(T) = \operatorname{erf}\!\left(\tfrac12\sqrt{D(2T)/2}\right),
-      \qquad
-      D(s) = \frac{n\,\Lambda(q)^{2}}{q^{2}-1}\;\lambda_*(n,q)^{\,s}
-\end{flalign}
-so that at small $\varepsilon$
-\begin{gather}
-    \boxed{\Err(T)\;\simeq\;
-      \Lambda(q)\sqrt{\frac{n}{2\pi(q^{2}-1)}}\;\lambda_*(n,q)^{\,T}}
-\end{gather}
-and, inverted for the depth to reach $\varepsilon$,
+The depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-addweakdepth}
-    \boxed{T_\varepsilon(n,q)\;=\;
+    \boxed{T(n,q,\varepsilon)\;=\;
       \frac{\ln\!\left(\dfrac{\Lambda(q)}{\varepsilon}
                        \sqrt{\dfrac{n}{2\pi(q^{2}-1)}}\right)}
            {\ln\big(1/\lambda_*(n,q)\big)}}
+    \;+\;o(1)
 \end{gather}
 The measurable error (weak) is the same quantity, exactly and at every $n$ and
-$T$: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
+every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 (\texttt{prop:meas}).
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:rv-addstrong}
 
-Here $\Lambda$ is read at the mixed sector's weight-one label,
-$v=q^{2}(1-1/n)$, i.e.\ a distance $\delta=q^{2}/n$ from the \emph{repelling}
-fixed point $v=q^{2}$ and not in the interior. Define
-\begin{flalign}
-    & \alpha(q)=\frac{\ln\frac{q^{2}+1}{2}}{\ln\frac{2q^{2}}{q^{2}+1}} \\
-    & \Lambda(q^{2}-\delta)=C_\kappa(q)\,\delta^{-\alpha(q)}
-        \big(1+g_1\delta+O(\delta^{2})\big),
-      \qquad
-      g_1=-\frac{\alpha(q)\,(q^{2}+1)}{2q^{2}(q^{2}-1)} \\
-    & A(n)=\frac{\fitted{\kappa(q)}\;n\;\Lambda\big(q^{2}(1-1/n)\big)^{2}}{q^{2}-1},
-      \qquad
-      \Err(T)=\operatorname{erf}\!\left(\tfrac12\sqrt{A(n)\,\lambda_*(n,q)^{2T}/2}\right)
-\end{flalign}
+Here $\Lambda$ is read not in the interior but at the mixed sector's weight-one
+label, $v=q^{2}(1-1/n)$: a distance $\delta=q^{2}/n$ from the \emph{repelling}
+fixed point $v=q^{2}$, where it blows up like $C_\kappa(q)\,\delta^{-\alpha(q)}$
+(\texttt{theory/approximations.tex}, \texttt{lem:koenigsboundary}, which fixes
+$C_\kappa$, the exponent $\alpha$, and the $O(\delta)$ correction carried by the
+$1/n$ term below). For this family $\lambda_\infty=2/(q^{2}+1)$ and $F$'s
+multiplier at $v=q^{2}$ is $m=2q^{2}/(q^{2}+1)$, so the lemma's
+$\alpha=\ln(1/\lambda_\infty)/\ln m$ is
+\begin{gather}
+    \alpha(q)=\frac{\ln\frac{q^{2}+1}{2}}{\ln\frac{2q^{2}}{q^{2}+1}}
+\end{gather}
 Then, with the exponent $\alpha(q)+\tfrac12$ and the prefactor
 \begin{gather}
     c(q)=\frac{\sqrt{\fitted{\kappa(q)}}\;\;C_\kappa(q)\;\;q^{-2\alpha(q)}}
@@ -242,30 +221,26 @@ Then, with the exponent $\alpha(q)+\tfrac12$ and the prefactor
 \end{gather}
 the depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-addstrongdepth}
-    \boxed{T_\varepsilon(n,q)\;=\;
+    \boxed{T(n,q,\varepsilon)\;=\;
       \frac{\ln\big(c(q)\,n^{\,\alpha(q)+1/2}/\varepsilon\big)}
            {\ln\big(1/\lambda_*(n,q)\big)}
       \;-\;\frac{q^{2}+1}{2\,(q^{2}-1)\,\ln\frac{2q^{2}}{q^{2}+1}}\cdot\frac1n}
     \;+\;O(1)
 \end{gather}
 The measurable error (strong) is the same quantity, exactly and at every $n$ and
-$T$: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
+every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 (\texttt{prop:meas}).
 
 \subsection{Relative Error (Strong)}
 \label{sec:rv-relstrong}
 
-The strong maximum is realised on the weight-one diagonal of the mixed sector.
-Define
-\begin{flalign}
-    & \tilde\pi(1)=\frac{n\,(q^{2}-1)}{q^{2n}-1} \\
-    & \varepsilon(s)=\frac{\lambda_*(n,q)^{\,s}}{\tilde\pi(1)}
-\end{flalign}
-where $\tilde\pi(1)$ is the \emph{class} mass of the weight-one class --- \emph{not}
-the per-label measure $\pi(b)=\tilde\pi(1)/n$, from which it differs by the
-multiplicity. Inverted, the depth to reach $\varepsilon$ is
+The strong maximum is realised on the weight-one diagonal of the mixed sector,
+with amplitude $1/\tilde\pi(1)$, where $\tilde\pi(1)=n(q^{2}-1)/(q^{2n}-1)$ is
+the \emph{class} mass of the weight-one class --- \emph{not} the per-label
+measure $\pi(b)=\tilde\pi(1)/n$, from which it differs by the multiplicity.
+Inverted, the depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:rv-relstrongdepth}
-    \boxed{T_\varepsilon(n,q)\;=\;
+    \boxed{T(n,q,\varepsilon)\;=\;
       \frac{2\ln q}{\ln\frac{q^{2}+1}{2}}\;n
       \;-\;\frac{\ln n}{\ln\frac{q^{2}+1}{2}}
       \;+\;\frac{\ln(1/\varepsilon)}{\ln\frac{q^{2}+1}{2}}

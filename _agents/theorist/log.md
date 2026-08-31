@@ -2586,3 +2586,51 @@ Generalisable and now in the .tex as `sec:coordinate` + `rem:diagnostic`.
 - The 2n-state chain in 50-digit arithmetic would move the readout floor from
   4e-13 to ~1e-47 and make the eps-scaling *observable* rather than derived. It
   is seconds of compute at n=256 and I did not do it.
+
+---
+
+## T24 — verifying the T23 zero-parameter row (2026-08-31)
+
+Conclusions are in `theory/epsilon_scaling.tex` (sec:retractions, sec:units,
+sec:gauge, sec:slopeD, sec:zerohonest, sec:samesign). This is only the part
+that went nowhere or went wrong on the way, kept so it is not re-derived.
+
+**Two wrong guesses of mine, both corrected by measuring instead of arguing.**
+
+1. *The G3 floor sign.* I predicted the raw gauge's round-off floor is a
+   POSITIVE additive bias (positive-part / absolute-value sums pick up
+   |round-off|), so the raw route should cross eps late, T_exact too large,
+   residual too negative — and therefore that Fable's attribution of the
+   n=4096/1e-9 cell had the sign backwards. Measured: the raw-minus-clean
+   absolute residual at n=4096 is **-2.42e-12 at T=50** and +2.4e-12 at T=60.
+   It is a fixed round-off VECTOR whose contribution to sum|P-Pi| takes the
+   sign of its overlap with the true deviation's sign pattern, and that overlap
+   flips with T. So the bias is not one-signed and the naive argument has no
+   content. Fable's attribution is right; I confirmed it by running T22's own
+   route rather than by reasoning about it.
+
+2. *Why n=8 lied about the same-sign factor 2.* My first diagnosis was "the
+   n=8 amplitude fit is meaningless — the rate is 6% off lambda_*, so a
+   30-layer back-extrapolation is worthless." **Wrong.** The n=8 fit is clean:
+   its rate 0.573610 is that chain's own lambda_1 to six digits. lambda_*(8) =
+   0.5429 is what is wrong at n=8, not the fit — and using lambda_* as the
+   rate is what produced my garbage first pass (ratio 18.8, which is just
+   (0.5736/0.5429)^54). Fable's diagnosis is the correct one and is now in
+   rem:n8lied: what is not asymptotic at n=8 is the amplitude's CONTENT
+   (interior Koenigs value only 47.9% built), and 0.479 x 2 = 0.958 is the
+   coincidence. Lesson kept: when a small-n amplitude disagrees, check whether
+   the asymptotic RATE or the asymptotic AMPLITUDE is the thing not yet in
+   force; they fail at different n and the diagnosis differs.
+
+**Dead end.** I tried to extend the mpmath control (G1) to n=1024/4096 by a
+double-double compensated matvec in numpy. Abandoned on cost: an 8192^2 dd
+matvec over ~130 steps is well past the 120 s cap, and the numpy-loop form is
+worse. Replaced by the round-off-INJECTION test (inject iid relative noise eta
+per step, check the crossing shift is linear in eta and extrapolate to
+eta = eps_mach). That is cheap at every n, reaches n=4096 and eps=1e-30, and
+answers the actual question (is there non-normal amplification with n?) rather
+than the proxy. Scripts in the session scratchpad; the numbers are in sec:gauge.
+
+**Not checked, and flagged as such in the document.** Fable's mechanism for the
+same-sign mode (E_pi|u_1| sqrt(2pi) -> 2, corr(u_1, (w-mu)/sigma) -> -1). The
+amplitude ratio is measured directly, so nothing in sec:samesign rests on it.

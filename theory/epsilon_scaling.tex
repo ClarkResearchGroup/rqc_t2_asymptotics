@@ -21,8 +21,8 @@
 
 \title{The $\varepsilon$-scaling of the strong additive depth:\\
 what the residual measures, and in which coordinate to read it}
-\author{RQC 2nd-Moment Convergence-Rate Project (T22, Theorist)}
-\date{2026-08-31}
+\author{RQC 2nd-Moment Convergence-Rate Project (T22, revised T24, Theorist)}
+\date{2026-08-31 (T22); revised 2026-08-31 (T24)}
 
 \begin{document}
 \maketitle
@@ -58,6 +58,15 @@ $\log$-of-a-$\log$ and eight decades cannot tell them apart. In the
 \emph{amplitude} coordinate the same nine points separate them at $0.28\%$ of
 range. \textbf{A depth residual is the logarithm of an amplitude error; do the
 model selection on the amplitude.}
+
+\textbf{T24 revision.} The row of \S\ref{sec:fix} is now \emph{zero-parameter}:
+its slope is derived, not fitted. Getting there cost this document two
+retractions of its own, both stated in \S\ref{sec:retractions} rather than
+edited away, and produced one family-owned defect that is not this document's
+to fix (\S\ref{sec:units}). The generalisable part of the revision is
+\S\ref{sec:units}: \textbf{the notion is $2\TVD$ and the erf closure is a
+$\TVD$, so every row in every family is in one of two units that differ by a
+factor $2$, and neither the code nor the documents say which.}
 \end{abstract}
 
 \tableofcontents
@@ -104,6 +113,125 @@ over a stated range;
 sentence is a definition or arithmetic.
 
 %% =====================================================================
+\section{Retractions, T24}
+\label{sec:retractions}
+
+%% T24.  Three claims of T22 were tested by a Fable follow-up (_agents/fable/
+%% t23) and re-verified independently here.  Two of mine did not survive.  They
+%% are stated here rather than deleted in place, per theory/README.md.
+
+\textbf{Two statements of the T22 text are withdrawn. Neither was wrong in its
+conclusion by accident --- each was a right-looking number reached through an
+argument that does not carry it, which is the failure this document was written
+to watch for, arriving in the document itself.}
+
+\paragraph{R1. ``$\varepsilon<10^{-12}$ is below the float64 floor'' is
+withdrawn.} \S\ref{sec:limits} said the readout floors at (chain
+size)$\times10^{-16}$ and that reaching $\varepsilon=10^{-15}$ needs extended
+precision, and it filed that under \emph{``the one obstacle in this problem that
+money can buy off''}. \textbf{The floor is a property of the \emph{gauge}, not
+of the arithmetic.} Propagating the deviation $d_T=P_T-\Pi$ directly, with the
+mass mode projected off at each step ($d\mathrel{-}=(\sum d)\,\Pi$), the readout
+has \emph{relative} rather than absolute accuracy and $\varepsilon=10^{-30}$
+costs exactly what $\varepsilon=10^{-2}$ costs. Verified in
+\S\ref{sec:gauge}. The true statement is narrower and is kept: the
+\emph{raw} gauge --- forming $P_T$ and $\Pi$ separately and subtracting ---
+really does floor, and its floor is worse than T22 estimated
+($2.4\times10^{-12}$ measured at $n=4096$, against the $4\times10^{-13}$ T22
+quoted).
+
+\paragraph{R2. The refutation in \S\ref{sec:factor2} of ``the missing factor is
+the notion's own $2$'' is withdrawn, and the explanation it refuted is
+correct.} The factor $1.977$ \emph{is} the notion's $2$
+(\S\ref{sec:units}). T22 argued against it from a single datum ---
+the same-sign weak row at $n=8$, where the notion's measured amplitude $1.586$
+matched the closure's $1.658$ \emph{without} a factor $2$, to $4\%$. That datum
+is real and the fit behind it is clean; what it does not do is bear on the
+question. \textbf{The same-sign row carries the notion's $2$ as well}, measured
+here at $n=8\dots512$ and both $q$ (\S\ref{sec:samesign}); at $n=8$ the
+asymptotic amplitude is only $47.9\%$ in force, and
+$0.479\times2=0.958$, which is the $4\%$ ``agreement''. \emph{A coincidence at
+one size, quoted as a refutation.}
+
+\paragraph{What is \emph{not} retracted.} Everything in
+\S\ref{sec:which}, \S\ref{sec:coordinate} and Prop.~\ref{prop:order} stands
+unchanged, and R1 strengthens rather than weakens \S\ref{sec:limits}'s
+conclusion: the $\varepsilon\to0$ behaviour is now \emph{measured} to
+$\varepsilon=10^{-30}$ instead of derived, and it behaves as
+\eqref{eq:shape} says.
+
+%% =====================================================================
+\section{The two units, and which one each row is in}
+\label{sec:units}
+
+%% T24.  This is the family-independent part of the T24 revision and it is why
+%% the factor 2 kept coming back.  It is a statement about shared/notions.py and
+%% about the erf closure, both of which every family uses.
+
+\textbf{[D, unconditional --- it is a reading of two definitions]} Two objects
+in this project differ by a factor of exactly $2$ and are both called ``the
+additive error'' in running text:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+object & value & where it is the convention\\
+\midrule
+$\TVD$ unit & $\tfrac12\sum_C|P_T[C]-\Pi[C]|$
+  & the erf closure \eqref{eq:erf}; \texttt{ladder.py} rung \texttt{E0};\\
+  & & \texttt{\_agents/theorist/t20/run2.py} (\texttt{tvd=0.5*sum|d|})\\
+notion unit & $\sum_C|P_T[C]-\Pi[C]|=2\TVD$
+  & \texttt{shared/notions.py::additive\_error} (\texttt{return 2.0*max(...)});\\
+  & & hence every recorded \texttt{additive\_weak} / \texttt{additive\_strong}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The closure is in the $\TVD$ unit and this is forced, not conventional:
+$\operatorname{erf}(\tfrac12\sqrt{D/2})$ is the total variation distance between
+two unit-variance Gaussians a distance $\sqrt D$ apart, so
+\eqref{eq:smallarg}'s $\sqrt{A/2\pi}\,\lambda_*^T$ is a $\TVD$ and the notion is
+twice it.
+
+\begin{remark}[the factor $2$ is a unit, and it has to be declared once per row]
+\label{rem:unitdeclare}
+A row of the form ``$\varepsilon=X(n)\lambda_*^T$'' is meaningless until $X$ is
+said to be in one unit or the other, and \textbf{the two are separated by
+$\ln2/\ln(1/\lambda_*)$ layers of depth} --- $0.758$ at $q=2$, $0.432$ at $q=3$,
+at $n=1024$. That is a hundred times the residual any of these rows is
+advertised at. The failure mode is specific and it has happened twice here: a
+formula derived in the $\TVD$ unit, checked against a chain readout also in the
+$\TVD$ unit, and then \emph{recorded under the notion's name}. Both halves are
+right and the label is wrong, so no internal check can fire.
+\end{remark}
+
+\paragraph{Where each thing sits, audited.} \textbf{[V] here}
+\begin{itemize}
+  \item \textbf{The mixed strong row of \S\ref{sec:fix} is in the notion
+        unit.} \eqref{eq:invert} divides the notion by the $\TVD$ closure, so
+        its $\sqrt\kappa$ is $2\times$(the $\TVD$ amplitude ratio) and its slope
+        is $2a$, not $a$. This is the entire content of the ``factor $1.977$''.
+  \item \textbf{\texttt{approximations.tex}'s measured $\ell^1$ slope
+        $0.6614$ is in the $\TVD$ unit}, because \texttt{t20/run2.py} records
+        \texttt{tvd=0.5*sum|d|} and \texttt{amp.py} inverts that through
+        $\operatorname{erf}^{-1}$. So it and the derived $a=0.663855$ are the
+        same normalisation and agree; the notion's slope on the same object is
+        $2\times0.6614=1.3228$. \textbf{Nothing was ever in disagreement.}
+  \item \textbf{\texttt{families/perfect\_matching}'s same-sign weak row is in
+        the $\TVD$ unit and is labelled with the notion.} \textbf{[V]}
+        \texttt{theory\_revised.tex} \texttt{eq:f-addweak}/\texttt{eq:f-addweakX}
+        give $X(n)=\sqrt{\gamma(q)n/2\pi}$, a $\TVD$; \texttt{ladder.py}'s
+        \texttt{E0} rung is $\sum(P_T-\Pi)^+$, a $\TVD$; the residual
+        \texttt{residuals.py::stage\_additive} reports is \texttt{E5-E0}, so it
+        is $\TVD$-against-$\TVD$ and correctly small. But it is recorded with
+        \texttt{notion='additive\_weak'}, and the recorded
+        \texttt{additive\_weak} is \emph{exactly} $2\times$\texttt{E0}
+        (checked bitwise at $n=8$, $T=1\dots4$). \textbf{So that row, read as a
+        formula for the notion it is named after, is short by
+        $0.758$ layers at $q=2$ --- on the row the family document calls ``the
+        only row in this family with no free parameter''.} This is a
+        family-owned defect; it is recorded here, not fixed here.
+\end{itemize}
+
+%% =====================================================================
 \section{The easy fix, first}
 \label{sec:fix}
 
@@ -145,7 +273,32 @@ The $-1.773/n$ term of \eqref{eq:current} is \emph{not} added on top: it is the
 $O(1/n)$ correction of the exact $\Lambda$, and using the exact $\Lambda$
 already contains it.
 
-\paragraph{What it buys, measured.} At $q=2$, against the exact depths at
+\paragraph{T24: the slope is derived, so the row has no fitted constant at
+all.} \textbf{[D, given \texttt{prop:resonance} and the unit of
+\S\ref{sec:units}; V to $0.5\%$, see \S\ref{sec:slopeD}]} By
+\S\ref{sec:units} the notion's slope is $2a$ with $a$ the closed form of
+\texttt{approximations.tex} \texttt{eq:resonantamp},
+\[
+a=\frac{C_\chi\ln m}{\Gamma(\alpha)},\qquad
+C_\chi=C_\kappa\,(q^2-1)^{-\alpha-1},
+\]
+and dropping the origin (which costs $O(1/\tau_1)$, \S\ref{sec:zerohonest})
+leaves
+\begin{equation}\label{eq:zero}
+\boxed{\;
+\varepsilon\;=\;2a\,\tau_1\;
+\Lambda\!\big(q^2(1-1/n)\big)\sqrt{\frac{n}{2\pi(q^2-1)}}\;\;\lambda_*(n,q)^{T},
+\qquad \tau_1=T-\frac{\alpha+\tfrac12}{\ln(1/\lambda_\infty)}\ln n ,\;}
+\end{equation}
+\textbf{with no fitted constant.} At $q=2$, $2a=1.327711$ and
+$(\alpha+\tfrac12)/\ln(1/\lambda_\infty)=2.673321$; at $q=3$,
+$2a=1.861062$ and $2.011965$. Read \eqref{eq:zero} as an
+\emph{asymptotic} statement along the joint path $n\to\infty$,
+$\varepsilon\to0$: \S\ref{sec:zerohonest} says exactly what it costs at finite
+$n$ and finite $\varepsilon$, and the answer is not zero in either direction
+separately.
+
+\paragraph{What the two-constant form bought, measured (T22, kept as history).} At $q=2$, against the exact depths at
 $n=256,1024,4096$ and $\varepsilon=10^{-1}\dots10^{-9}$ (27 points), fitting the
 two constants $(a,c)$ at each $n$ separately:
 \begin{center}
@@ -169,26 +322,27 @@ $1.20$ layers (\S\ref{sec:measurement}), and the two ad-hoc curves that were
 tried leave $0.043$ and $0.042$ layers with two and three constants
 (\S\ref{sec:coordinate}).
 
-\paragraph{The one thing in the fix that is not settled, and it does not touch
-$\varepsilon$.} $a$ has a closed form in \texttt{approximations.tex},
-$a=C\ln(1/\lambda_\infty)=0.663855$ at $q=2$ on the $\ell^1$ readout. The value
-measured here, extrapolated in $1/n$, is $a_\infty=1.3125$
-(\S\ref{sec:constants}) --- a factor $1.977$, i.e.\ $2$ to within $1.2\%$. By
-Lem.~\ref{lem:kappaeps} a constant factor in the amplitude shifts every depth by
-the same amount, so this cannot and does not affect any statement about
-$\varepsilon$-scaling; it is a $\ln2/\ln(1/\lambda_*)=0.76$-layer offset that
-the fitted $c$ absorbs. \textbf{It is nevertheless a factor of two in a
-[DERIVED] closed form and it should be run down.} \S\ref{sec:factor2} says what
-it is and is not, including one candidate explanation that this document
-\emph{refutes}.
+\paragraph{The factor of two that this cost --- settled, T24.} T22 measured the
+slope as $a_\infty=1.3125$ against a derived $a=0.663855$, a factor $1.977$, and
+left it open. \textbf{It is the notion's own $2$} (\S\ref{sec:units}): the
+derived $a$ is in the $\TVD$ unit and $\sqrt\kappa$ of \eqref{eq:invert} is in
+the notion's. The residual $1.2\%$ was a $1/n$-extrapolation artefact and is
+gone too (\S\ref{sec:slopeD}). \textbf{T22's argument \emph{against} this
+explanation is withdrawn} --- \S\ref{sec:retractions}, R2.
 
-\paragraph{So: the two edits.}
+\paragraph{So: the edits (T24 list).}
 \begin{enumerate}
   \item \texttt{families/perfect\_matching/theory\_revised.tex}
-        \texttt{eq:rv-addstrongdepth}: replace by \eqref{eq:fix}, with the row
-        marked as implicit in $T$ and the two constants stated with their
-        status ($a$ derived up to the factor of \S\ref{sec:factor2}; $c$
-        fitted, and slowly varying in $n$ --- see \S\ref{sec:constants}).
+        \texttt{eq:rv-addstrongdepth}: replace by \eqref{eq:zero}, marked as
+        implicit in $T$, \textbf{as a joint-limit statement}, with
+        \S\ref{sec:zerohonest}'s two finite-size terms quoted as measurements
+        and not folded into the row.
+  \item[1b.] \textbf{Same document, \texttt{eq:f-addweak}/\texttt{eq:f-addweakX}
+        and \texttt{ladder.py}'s \texttt{E0}}: declare the unit. As it stands
+        the row is a $\TVD$ formula recorded under a notion name that means
+        $2\TVD$ (\S\ref{sec:units}), i.e.\ $0.758$ layers at $q=2$. Fixing
+        \eqref{eq:zero} without fixing this leaves the family with two rows in
+        two units and one label.
   \item \texttt{theory/approximations.tex} Rem.~\texttt{rem:kappaunc}: its
         $\pm0.44$-layer floor is a three-decade figure imported from upstream.
         The nine-decade figure measured here is $\pm0.95$. Both are correct
@@ -648,27 +802,347 @@ $\varepsilon$'' has two answers]\label{prop:order}
         the formula.
 \end{itemize}
 
-\paragraph{What would decide it, and what would not.} The route that was
-considered --- push $\varepsilon$ to $10^{-15}$ or below --- is unavailable:
-$\sum_C|P-\Pi|$ in float64 has absolute accuracy about (chain size)$\times
-10^{-16}$, roughly $4\times10^{-13}$ at $n=4096$, so $\varepsilon\lesssim
-10^{-12}$ is below the floor. \textbf{But that route is also unnecessary}, and
-two better ones exist:
+\paragraph{What would decide it. \textmd{[T22's answer here was wrong; see
+R1.]}} T22 wrote that pushing $\varepsilon$ below $10^{-12}$ is unavailable
+because $\sum_C|P-\Pi|$ in float64 floors at about (chain
+size)$\times10^{-16}$, and recommended extended precision as ``the one obstacle
+in this problem that money can buy off''. \textbf{That is withdrawn}
+(\S\ref{sec:retractions}, R1). What T22 measured was the floor of the
+\emph{raw} gauge --- $P_T$ and $\Pi$ formed separately and subtracted --- where
+the cancellation is catastrophic and the surviving round-off has a component
+along the invariant measure that never decays. \textbf{The floor is in the
+gauge, and changing gauge removes it entirely}; see \S\ref{sec:gauge}. Of the
+two routes T22 offered:
 \begin{enumerate}
   \item \textbf{Change coordinate, which costs nothing} (\S\ref{sec:coordinate}).
-        The discriminating question is whether $\sqrt\kappa$ is affine in
-        $\tau_1$; the existing nine points answer it at $0.3\%$.
-  \item \textbf{Raise the precision, not the depth.} The chain is $2n$ states
-        (\S\ref{sec:code}) --- $512$ at $n=256$. Propagating it in $50$-digit
-        arithmetic moves the readout floor to $\sim10^{-47}$ and puts $k$ up to
-        $\sim40$ within reach at small $n$, at a cost measured in seconds.
-        \emph{The floor here is a property of the arithmetic, not of the model},
-        which is precisely \texttt{numerics.tex}'s distinction; it is the one
-        obstacle in this problem that money can buy off.
+        Still true, still the cheapest thing in the document.
+  \item \textbf{Raise the precision.} \textbf{Not needed, and it was the wrong
+        diagnosis.} $\varepsilon=10^{-30}$ is reachable in plain float64 at
+        every $n$ used here; extended precision is useful only as the
+        \emph{check} that this is so, which is what \S\ref{sec:gauge} uses it
+        for. \emph{The lesson survives its own counterexample}: the floor was
+        indeed a property of the arithmetic and not of the model, but of
+        \emph{which} arithmetic one chooses to do, and no amount of precision
+        would have been the efficient fix.
 \end{enumerate}
-Neither is needed for the conclusion of \S\ref{sec:fix}. Both are needed if
-anyone wants to state the $\varepsilon\to\infty$ behaviour as measured rather
-than derived.
+So the $\varepsilon\to0$ behaviour is now \emph{measured} over thirty decades
+rather than derived, and Prop.~\ref{prop:order} item 3 is what is observed.
+
+%% =====================================================================
+\section{T24: the deviation gauge, and what it costs to reach $10^{-30}$}
+\label{sec:gauge}
+
+%% T24.  The measurement that retires R1.  Family-independent: it is a
+%% statement about propagating a reversible chain's deviation, not about PCG.
+
+\paragraph{The gauge.} \textbf{[D, unconditional]} For a row-stochastic $M$ with
+invariant $\Pi$, propagate $d_T=P_T-\Pi$ directly from $d_0=e_{i_0}-\Pi$ rather
+than forming $P_T$ and subtracting. Two facts make this exact where the raw
+route is not:
+\begin{enumerate}
+  \item \textbf{No cancellation.} $\sum_C|d_T[C]|$ is a sum of like-signed
+        magnitudes; the raw route computes it as a difference of two $O(1)$
+        vectors, so its \emph{absolute} error is $\sim\|P\|_\infty\epsilon_{\rm
+        mach}$ per entry regardless of how small the answer is.
+  \item \textbf{The one non-decaying error mode is projectable.} Round-off in
+        the matvec injects an error with a component along the eigenvalue-$1$
+        direction, which by definition never decays and therefore \emph{is} the
+        floor. Since that direction is exactly $\Pi$, subtracting
+        $(\sum_C d)\,\Pi$ after each step removes it. Every other injected
+        component decays at most as slowly as the signal itself
+        ($\lambda_2$), so the error stays \emph{relative}.
+\end{enumerate}
+Item 2 is the whole content, and it is why no precision was needed: the floor
+was one uncontrolled mode, not a loss of significance.
+
+\paragraph{Verified, three ways.} \textbf{[V] here, independently of
+\texttt{\_agents/fable/t23}, which reports the same thing.}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+check & range & result\\
+\midrule
+mpmath \texttt{dps=60} on the same matrix, $n=64$
+  & $\varepsilon=10^{-2}\dots10^{-30}$ & $\le1.4\times10^{-14}$ layers\\
+mpmath \texttt{dps=60} on the same matrix, $n=256$
+  & $\varepsilon=10^{-2}\dots10^{-30}$ & $0$ layers; curve agrees to $4.1\times10^{-15}$ rel.\\
+injected iid relative noise $\eta$ per step, $n=256/1024/4096$
+  & $\varepsilon$ to $10^{-30}$ & shift linear in $\eta$; $\Rightarrow\sim10^{-15}$ layers at $\eta=\epsilon_{\rm mach}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The third row is the one that reaches $n=4096$, where exact arithmetic is out of
+budget: injecting $\eta=10^{-13}$ and $\eta=10^{-11}$ at \emph{every} step moves
+the crossings by $9.2\times10^{-13}$ and $9.3\times10^{-11}$ layers --- exactly
+proportional --- so float64's own $\eta$ moves them by $\sim10^{-15}$. \textbf{No
+amplification is visible with $n$}, which is the thing that had to be checked
+and could not be assumed: the chain is reversible but its symmetrising
+similarity has condition $e^{\Theta(n)}$ (\texttt{numerics.tex}), so
+non-normality \emph{could} have converted round-off into signal, and it does
+not.
+
+\paragraph{The raw gauge's floor, measured, and it explains a T22 cell.}
+\textbf{[V]} Running T22's own route (\S\ref{sec:code}: \texttt{P = P @ M},
+readout $\sum_C|P_T-\Pi|$) against the deviation gauge, the raw route's absolute
+error settles at $2.1\times10^{-14}$ ($n=256$), $2.5\times10^{-14}$ ($n=1024$),
+$2.4\times10^{-12}$ ($n=4096$). At $\varepsilon=10^{-9}$ that displaces the
+crossing by $+2.4\times10^{-5}$, $+3.1\times10^{-5}$ and $\mathbf{-2.9\times
+10^{-3}}$ layers. \textbf{The last is the one cell of
+\S\ref{sec:measurement}'s table that is wrong}: T22 reports $-3.2113$ at
+$n=4096,\varepsilon=10^{-9}$ and the correct value is $-3.2141$. Every other
+cell of that table reproduces to $10^{-4}$ layers. \emph{The sign matters and
+was checked}: the round-off residual at $n=4096$ happens to be
+\emph{negative} in the depth window where that crossing sits, so the raw route
+under-reports $\varepsilon$, crosses early, and makes the residual look less
+negative than it is --- the opposite of the naive ``a positive floor delays the
+crossing'' guess, which is why it was measured rather than argued.
+
+%% =====================================================================
+\section{T24: the slope is $2a$, and the finite-$n$ deficit is slower than
+$1/n$}
+\label{sec:slopeD}
+
+\paragraph{What is derived.} \textbf{[D, given \texttt{prop:resonance}]} The
+slope of $\sqrt\kappa$ in $\tau_1$ is $2a$, with
+$a=C_\kappa(q^2-1)^{-\alpha-1}\ln m/\Gamma(\alpha)$. \textbf{This is
+\texttt{approximations.tex} \texttt{eq:resonantamp} verbatim} --- checked term by
+term against \texttt{prop:resonance}, and against
+\texttt{\_agents/theorist/t20/koenigs.py::constants}, which evaluates exactly
+that expression and nothing else. \textbf{No step is slid in.} The $2$ is not
+from \texttt{prop:resonance}; it is the unit of \S\ref{sec:units}. What
+\texttt{prop:resonance} leaves unproved is its origin $b$, which is not used
+by \eqref{eq:zero}.
+
+\paragraph{What is measured, and how far it goes.} \textbf{[V]} $q=2$ and
+$q=3$, $n=256\dots4096$, $\varepsilon$ to $10^{-30}$ ($\tau_1$ to $\sim80$).
+Least-squares slope of $\sqrt\kappa$ against $\tau_1$ on the deepest ten
+decades:
+\begin{center}
+\begin{tabular}{lccccc|cc}
+\toprule
+& $256$ & $512$ & $1024$ & $2048$ & $4096$ & extrap.\ in $1/n$ & in $\ln n/n$\\
+\midrule
+$q=2$ ($2a=1.327711$) & $1.17356$ & $1.24319$ & $1.28237$ & $1.30304$ & $1.31443$ & $1.32126$ & $1.33003$\\
+$q=3$ ($2a=1.861062$) & $1.50607$ & $1.66674$ & $1.75470$ & $1.80346$ & $1.82936$ & $1.84490$ & $1.86501$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{The two extrapolations bracket $2a$ at both $q$}, and the quadratic term
+over a $35$-layer window is $\le4\times10^{-5}$, so the affineness is not in
+doubt. \emph{What the extrapolated intercept is worth is therefore
+$\pm0.5\%$, set by the choice of extrapolant and not by the data.}
+
+\begin{remark}[the $\ln n/n$ form is [F] at best, and the data say less than
+that]\label{rem:lnnovern}
+\textbf{[F]/[I]} The deficit $2a-\text{slope}(n)$ is
+$0.15416,0.08452,0.04534,0.02467,0.01328$ at $q=2$. Its local exponent ---
+$\log_2$ of successive ratios --- is $0.867,0.898,0.878,0.894$, and at $q=3$
+$0.869,0.870,0.885,0.862$. \textbf{So it decays strictly slower than $1/n$, and
+that much the data do support}: an exponent of $1$ is five to ten standard
+steps away, and the four estimates are stable.
+
+\textbf{What the data do \emph{not} support is the form.} Writing the deficit as
+$c_q\ln n/n$, the implied $c_q$ is $7.12,6.94,6.70,6.63,6.54$ --- a monotone
+$8\%$ drift over a factor $16$ in $n$, against $38\%$ for a pure $1/n$. A pure
+$\ln n/n$ is much the better of the two and is still drifting; $(A\ln n+B)/n$
+with $A=5.38$, $B=9.6$ fits all five sizes to $1\%$, at the cost of a second
+constant. \textbf{Over $n=256\dots4096$, $\ln n$ moves by a factor $1.5$; this
+is exactly the window in which a slowly-varying prefactor and a changed
+exponent are not separable}, and it is the shape this project has misread
+before. Quote it as ``slower than $1/n$, consistent with $\ln n/n$'', never as
+``$\ln n/n$''.
+
+\textbf{Consequently the reconciliation of $0.6614$ is a consistency check, not
+a derivation.} \texttt{approximations.tex} measures the $\TVD$-unit slope
+$0.6614$ at $n=16384$; $(2a-7\ln n/n)/2=0.6618$ reproduces it, but with a
+coefficient read off $n\le4096$ and drifting, so this is one significant figure
+of agreement obtained from a fitted correction. It is corroboration. It is not
+evidence for the form.
+\end{remark}
+
+\begin{remark}[$C_\kappa$'s log-periodicity, and where ``$2a$'' stops being a
+number]\label{rem:logperiodic}
+\textbf{[V]} By Lem.~\texttt{lem:koenigsboundary}, $C_\kappa$ is a constant only
+up to a $1$-periodic function of $\log_m\delta$;
+\texttt{koenigs.py::constants} evaluates it at one arbitrary phase
+($\delta=10^{-60}$). Sweeping $\delta$ over a full period and recomputing at
+\texttt{mpmath} $50$ digits, the peak-to-peak \emph{relative} variation of $2a$
+is
+\[
+9.3\times10^{-11}\ (q=2),\quad 1.7\times10^{-6}\ (q=3),\quad
+2.6\times10^{-4}\ (q=5),\quad 1.5\times10^{-3}\ (q=7),\quad
+5.4\times10^{-3}\ (q=10).
+\]
+Float64 and $50$-digit agree to $10^{-12}$ throughout, so \textbf{this is not a
+precision artefact; it is the object}. Two consequences. \emph{(i)} The reported
+non-monotonicity of $2a$ in $q$ --- $2.231286$ at $q=7$ falling to $2.223615$ at
+$q=10$, a relative $3.4\times10^{-3}$ --- \textbf{is inside the $q=10$
+ambiguity band and is not resolved}. Do not plot $2a(q)$ past $q=3$ without the
+band. \emph{(ii)} \textbf{[I]} More sharply: \texttt{prop:resonance}'s proof
+integrates $C_\chi/s$ over a range of length $t\ln m$, i.e.\ over many full
+periods, so the constant the proposition actually delivers is the
+\emph{period-mean} of $C_\chi$, not its value at a phase. At $q\le3$ the
+difference is below every measurement here; at $q\ge5$ it is not, and
+\texttt{koenigs.py} does not compute the mean. \emph{This is an unproved
+statement about which of two nearby numbers the proposition means, flagged
+rather than acted on.}
+\end{remark}
+
+%% =====================================================================
+\section{T24: in what sense the row has zero parameters}
+\label{sec:zerohonest}
+
+\textbf{This section exists because ``zero free parameters'' is the kind of
+claim that is true of a formula and false of the thing a reader will do with
+it.}
+
+\paragraph{The claim, precisely.} \eqref{eq:zero} contains no constant fitted to
+any depth measurement: $\alpha$, $\lambda_\infty$, $m$, $C_\kappa$, $a$ and
+$\Lambda$ are closed forms in $q$, and the $2$ is a definition. \textbf{That is
+true and it is the whole of the claim.} It is an \emph{asymptotic} statement
+along $n\to\infty$, $\varepsilon\to0$.
+
+\paragraph{What it costs at finite $n$ and finite $\varepsilon$, measured.}
+\textbf{[V]} $T_{\rm form}-T_{\rm exact}$ in layers, $q=2$:
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$k=\log_{10}(1/\varepsilon)$ & $1$ & $3$ & $9$ & $15$ & $30$ & $\varepsilon\to0$ fit\\
+\midrule
+$n=256$  & $-0.0122$ & $+0.1057$ & $+0.1307$ & $+0.1335$ & $+0.1349$ & $+0.1371$\\
+$n=1024$ & $-0.2067$ & $-0.0263$ & $+0.0174$ & $+0.0261$ & $+0.0321$ & $+0.0394$\\
+$n=4096$ & $-0.2742$ & $-0.0669$ & $-0.0144$ & $-0.0046$ & $+0.0030$ & $+0.0113$\\
+\midrule
+$n\to\infty$ (Richardson) & $-0.3145$ & $-0.0859$ & $-0.0269$ & $-0.0161$ & $-0.0088$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two terms account for the whole table. Fitting
+$\text{residual}=A(n)+B(n)/\tau_1$ on $k=9\dots30$ reproduces every cell to
+$\le7\times10^{-4}$ layers at all five sizes and both $q$, with
+$A=+0.1371,+0.0730,+0.0394,+0.0212,+0.0113$ at $n=256\dots4096$.
+\begin{itemize}
+  \item $A(n)$ is the \textbf{slope deficit} of \S\ref{sec:slopeD} in layers.
+        It is what stops the residual reaching zero at fixed $n$ as
+        $\varepsilon\to0$.
+  \item $B(n)/\tau_1$ is the \textbf{dropped origin} of
+        \texttt{prop:resonance}. It is what stops the residual reaching zero at
+        fixed $\varepsilon$ as $n\to\infty$: the bottom row above is the
+        $n=\infty$ limit at each $\varepsilon$ and it is \emph{not} zero
+        --- $-0.31$ layers at $\varepsilon=10^{-1}$, $-0.027$ at $10^{-9}$,
+        $-0.009$ at $10^{-30}$. It vanishes only as $\varepsilon\to0$
+        \emph{as well}, like $1/\ln(1/\varepsilon)$.
+\end{itemize}
+
+\paragraph{So the honest sentence, and the one to refuse.}
+\textbf{Say:} ``zero fitted constants; exact in the joint limit; at finite
+$(n,\varepsilon)$ it carries a $+O(\ln n/n)$ slope term and a
+$-O(1/\ln(1/\varepsilon))$ origin term, both measured, neither derived.''
+\textbf{Refuse:} ``the residual goes to zero in both directions.'' It does not
+go to zero in either direction \emph{separately}. Only the path is exact, and
+saying so is the difference between a limit theorem and a fit with the
+constants hidden in the limits.
+
+%% =====================================================================
+\section{T24: the same-sign row carries the notion's $2$ as well}
+\label{sec:samesign}
+
+\textbf{[V] here, $q=2$ and $q=3$, $n=8\dots512$; independently and
+concurrently found by \texttt{\_agents/fable/t23}, on a chain built from
+\texttt{edge\_kernel(q,'same')} rather than from
+\texttt{lumped.py}, agreeing to every digit quoted.}
+
+The row is $b=0$ in the same-sign sector, whose $S_n$-stabiliser is everything,
+so the weight classes are its orbits and \texttt{lumped.py::shell\_layer\_matrix}
+is exact for it by the same argument as \S\ref{sec:code}(2)--(3). Gated: the
+readout $\sum_k|P_T[k]-\Pi[k]|$ reproduces the recorded \texttt{additive\_weak}
+at $n=6,8$ to $2\times10^{-14}$ relative. Measured amplitude against
+$2\sqrt{\gamma(q)n/2\pi}$, read at each size's \emph{own} decay rate:
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$n$ & $8$ & $16$ & $32$ & $64$ & $128$ & $256$ & $512$\\
+\midrule
+$q=2$: amplitude $/\,2\sqrt{\gamma n/2\pi}$
+ & $0.479$ & $0.797$ & $0.954$ & $0.974$ & $0.986$ & $0.993$ & $\mathbf{0.9965}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$q=3$ reaches $0.9884$ at $n=512$. \textbf{The $2$ is there.}
+
+\paragraph{The discriminator, and it is a trend and not a value.} \textbf{[V]}
+A ratio at one size decides nothing --- that is R2's whole lesson --- so the
+statement has to be carried by the shape in $n$, and there are two things to
+check and both pass.
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$n$ & $8$ & $16$ & $32$ & $64$ & $128$ & $256$ & $512$\\
+\midrule
+amplitude $/$ \emph{no}-$2$ closure $\sqrt{\gamma n/2\pi}$
+ & $0.958$ & $1.593$ & $1.908$ & $1.948$ & $1.973$ & $1.986$ & $1.993$\\
+$1-\big(\text{amplitude}/2\sqrt{\gamma n/2\pi}\big)$
+ & $0.521$ & $0.203$ & $0.0462$ & $0.0261$ & $0.0136$ & $0.0070$ & $0.0035$\\
+\quad successive ratio & --- & $0.39$ & $0.23$ & $0.565$ & $0.521$ & $0.515$ & $\mathbf{0.500}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{(i)} Against the no-$2$ closure the ratio is \textbf{not flat}: it moves
+by a factor $2.08$ over $n=8\dots512$ and is still rising. A constant
+normalisation cannot do that, so the no-$2$ reading is excluded by the trend
+regardless of what any single size says. \emph{(ii)} Against the $2\times$
+closure the shortfall halves each time $n$ doubles, to three figures at the
+last step --- a clean $O(1/n)$ approach to $1$, not a slow drift towards
+something else near $1$. \textbf{It is the second that makes this a measurement
+of the limit and not a plausible-looking tail}, and it is what
+\S\ref{sec:slopeD}'s deficit conspicuously does \emph{not} do
+(Rem.~\ref{rem:lnnovern}). The contrast is the point: the same five-size window
+settles one of these questions and not the other, and the difference is visible
+in the ratio test, not in the fit quality.
+
+\paragraph{Route, and one thing not checked.} \texttt{\_agents/fable/t23}
+reaches the same conclusion by a further argument --- that the asymptotic mode
+is the plain Gaussian mean-shift ($\mathbb E_\pi|u_1|\sqrt{2\pi}\to2$,
+$\operatorname{corr}(u_1,(w-\mu)/\sigma)\to-1$). \textbf{That was not checked
+here and nothing above rests on it}; the amplitude ratio is measured directly.
+The $n=8$ point should be recorded in the family's exceptions ledger --- the
+same-sign weak amplitude has a verified range in $n$ and $n=8$ is below it ---
+which is a family edit, not one of ours.
+
+\begin{remark}[why $n=8$ said the opposite, and it is not the reason T22
+assumed]\label{rem:n8lied}
+The natural excuse --- ``$n=8$ is small, the fit is unreliable'' --- is
+\textbf{false}, and it matters that it is. The $n=8$ fit is clean: its rate
+$0.573610$ is that chain's own $\lambda_1$ to six digits (\emph{not}
+$\lambda_*(8)=0.5429$, which is what makes a careless reading of the amplitude
+wrong by $18\times$), and its amplitude $1.5884$ is that chain's true
+asymptotic amplitude. What is not in force at $n=8$ is the amplitude's
+\emph{content}: the interior Koenigs/CLT value $2\sqrt{\gamma n/2\pi}$ is only
+$47.9\%$ attained. And
+\[
+0.479\times 2 \;=\; 0.958,
+\]
+which is T22's ``matches without a factor $2$, to $4\%$''. \textbf{A correct
+measurement, compared against a formula that was not yet valid at that size, by
+a factor that happened to be one half.} This is the document's own stated
+failure mode --- a right-looking number reached by an argument that does not
+carry it --- occurring in the section that names it. The general rule it earns:
+\emph{an amplitude check at one size tests the amplitude and the asymptotics
+together, and cannot separate them; it is evidence about a normalisation only
+when run over enough sizes to see the ratio converge.}
+\end{remark}
+
+\begin{remark}[and the doublet mechanism is not needed]\label{rem:doubletnotneeded}
+T22 \S\ref{sec:factor2} offered the resonance doublet
+(\texttt{rem:resonancedoublet}) as ``a second candidate, not tested'' for the
+factor $2$, and \texttt{\_agents/fable/t23} briefly revived it to explain why
+the same-sign row seemed to lack one. \textbf{Both are now moot: there is no
+asymmetry left to explain}, because both rows carry the notion's $2$. The
+doublet is real (it is verified in \texttt{rem:resonancedoublet}, and the
+same-sign even block's $\lambda_1=0.479546$ at $n=16$ is its upper member,
+reproduced here) --- it is simply not what the factor $2$ was. \textbf{[I]}
+Nothing in this project currently rests on the doublet explaining an amplitude.
+\end{remark}
 
 %% =====================================================================
 \section{The two constants, and the factor of two}
@@ -689,7 +1163,14 @@ $c$ & $0.60671$ & $0.84571$ & $1.00427$
 \bottomrule
 \end{tabular}
 \end{center}
-The slope converges like $1/n$ and the origin like $1/\ln n$. \textbf{The second
+\textbf{[T24: ``the slope converges like $1/n$'' is withdrawn, and with it
+$a_\infty=1.3125$.]} Three sizes cannot choose an extrapolant. On five sizes
+and to $\varepsilon=10^{-30}$ the deficit's local exponent is $0.88$, not $1$
+(Rem.~\ref{rem:lnnovern}), the $1/n$ fit's intercept is $1.32126$ and the
+$\ln n/n$ fit's is $1.33003$, and \textbf{they bracket the derived
+$2a=1.327711$}. So $1.3125$ was $2a$ seen through the wrong extrapolant, and
+the ``$1.2\%$ residual factor'' it appeared to leave was never there. The
+origin's $1/\ln n$ behaviour below is untouched by this. \textbf{The second
 is not a defect of the fit}: \texttt{approximations.tex} \S\texttt{sec:betaG}
 independently reports the chain's measured origin falling monotonically
 ($3.91,2.18,\dots,0.36$ over $n=256\dots16384$) with $1/n$ and $1/\ln n$
@@ -698,9 +1179,18 @@ origin as its open item. Our $c$ reproduces that behaviour from a completely
 different measurement (depth crossings rather than amplitude curves), which is
 weak corroboration of the same open item, not a resolution of it.
 
-\paragraph{The factor of two, stated as an open item.}
+\paragraph{The factor of two --- SETTLED, T24. \textmd{(The bullets below are
+T22's and two of them are wrong; they are kept because the way they are wrong
+is the finding.)}}
 \label{sec:factor2}
-\textbf{[I]} The derived slope on the $\ell^1$ readout is
+\textbf{[D, from \S\ref{sec:units}]} \textbf{The factor is the notion's own
+$2$}: $\varepsilon_a=2\TVD$ while the erf closure is a $\TVD$, so $\sqrt\kappa$
+of \eqref{eq:invert} has slope $2a$. The residual $1.2\%$ was the
+$1/n$-extrapolation artefact retracted just above. Nothing is left open.
+\emph{What follows is T22's text, with the two failures marked in place.}
+
+\smallskip
+\textbf{[I, as of T22]} The derived slope on the $\ell^1$ readout is
 $a=C\ln(1/\lambda_\infty)=0.663855$ at $q=2$, with $C=0.7245030$ computed two
 unrelated ways agreeing to ten digits. The value measured here is
 $a_\infty=1.3125$. The ratio is $1.977$.
@@ -708,7 +1198,10 @@ $a_\infty=1.3125$. The ratio is $1.977$.
   \item \textbf{It is $\varepsilon$-independent}, so by Lem.~\ref{lem:kappaeps}
         it cannot affect anything in \S\ref{sec:which}--\S\ref{sec:limits}. It
         is worth $\ln2/\ln(1/\lambda_*)=0.76$ layers of constant offset.
-  \item \textbf{The obvious explanation is refuted here.} The notion is
+  \item \textbf{[WITHDRAWN --- \S\ref{sec:retractions} R2, \S\ref{sec:samesign}.
+        The ``obvious explanation'' is correct and this bullet's evidence is a
+        one-size coincidence, $0.479\times2=0.958$.]}
+        \textbf{The obvious explanation is refuted here.} The notion is
         $\varepsilon_a=2\max_{\vec b}\TVD$ (\texttt{shared/notions.py::
         additive\_error} returns \texttt{2.0*max(...)}), while
         $\operatorname{erf}(\tfrac12\sqrt{D/2})$ is the $\TVD$ of two Gaussians,
@@ -720,7 +1213,9 @@ $a_\infty=1.3125$. The ratio is $1.977$.
         (amplitude $1.586$ measured against $1.658$ with no $2$, $3.316$ with
         one). The factor $2$ is already absorbed consistently in the definition
         of $A$; it cannot be spent twice.
-  \item \textbf{Where it probably is.} \texttt{approximations.tex}
+  \item \textbf{[CORRECT, and it is where it was.} T24 followed exactly this
+        pointer and the answer was ``$\TVD$'': see \S\ref{sec:units}.]
+        \textbf{Where it probably is.} \texttt{approximations.tex}
         \S\texttt{sec:readoutclock} reports the $\ell^1$ slope \emph{measured}
         at $n=16384$ as $0.6614$; twice that is $1.3228$, against our $1.3125$
         --- $0.8\%$. So the discrepancy is not in the derivation of $a$ from
@@ -728,7 +1223,9 @@ $a_\infty=1.3125$. The ratio is $1.977$.
         the lumped chain's $\ell^1$ amplitude and one on the notion's depth
         crossings. That localises it to whether the former read $\TVD$ or
         $2\TVD$, which is one line of code and an afternoon.
-  \item \textbf{A second candidate, not tested.} The subdominant eigenvalue of
+  \item \textbf{[MOOT --- Rem.~\ref{rem:doubletnotneeded}: with both rows
+        carrying the $2$, there is no asymmetry for a mechanism to explain.]}
+        \textbf{A second candidate, not tested.} The subdominant eigenvalue of
         this chain is a near-degenerate \emph{pair}
         (\texttt{rem:resonancedoublet}), identified as the same-sign even and
         odd parity blocks transported by $m^{\otimes n}$ and split by $q^{-n}$.
@@ -877,23 +1374,42 @@ this is a recommendation and not a sweep; the Manager owns whether it happens.
 \section{Open items}
 
 \begin{enumerate}
-  \item \textbf{The factor $1.977$ in the slope $a$} (\S\ref{sec:factor2}).
-        Localised to a disagreement between two measurements, not to the
-        derivation. Cheap to settle. Does not affect any
-        $\varepsilon$-statement.
+  \item[0.] \textbf{CLOSED, T24: the factor $1.977$} --- it is the notion's $2$
+        plus a bad extrapolant (\S\ref{sec:units}, \S\ref{sec:slopeD}).
+        \textbf{CLOSED, T24: the float64 floor} --- it was the gauge
+        (\S\ref{sec:gauge}).
+  \item \textbf{NEW, and it is not ours to fix: the unit of the family's
+        same-sign weak row.} \S\ref{sec:units}, last bullet. A $\TVD$ formula
+        recorded under a $2\TVD$ name, worth $0.758$ layers at $q=2$, on the row
+        the family document advertises as its only parameter-free one. Routed to
+        the family owner. \textbf{[V]}
+  \item \textbf{The finite-$n$ slope deficit.} \textbf{[F]/[I]} Slower than
+        $1/n$ --- that much is measured (Rem.~\ref{rem:lnnovern}). The
+        $\ln n/n$ \emph{form} is not established, its coefficient drifts $8\%$
+        over $n=256\dots4096$, and nothing should be derived from it. Settling
+        it needs either an analytic second-order term in
+        \texttt{prop:resonance}'s cutoff or sizes well past $n=4096$.
+  \item \textbf{$C_\kappa$'s log-periodic phase at $q\ge5$}
+        (Rem.~\ref{rem:logperiodic}). \textbf{[I]} Whether
+        \texttt{prop:resonance} delivers the period-mean of $C_\chi$ or a point
+        value. Below every measurement at $q\le3$; $5\times10^{-3}$ at $q=10$,
+        which is larger than the structure someone will otherwise read off a
+        multi-$q$ plot.
   \item \textbf{The origin $c$, and its $1/\ln n$ approach.} Same open item as
         \texttt{approximations.tex} \S\texttt{sec:betaG}'s ``branching half of
         $\beta_G$ is neither confirmed nor refuted''. Our $c(n)$ is a second,
         independent measurement of it and behaves the same way. Settling it
         needs either an analytic answer to the $O(1/\ln n)$-vs-$O(1/n)$
         question or sizes well past $n=16384$.
-  \item \textbf{Whether $q=3$ behaves the same.} Everything measured here is
-        $q=2$. The derived shape \eqref{eq:fix} predicts a different $a$
-        ($0.930531$ against $0.663855$, a factor $1.4$) and a different clock
-        coefficient at $q=3$; those are the numbers that separate this
-        mechanism from the several structures that coincide at $q=2$, and the
-        residual table has not been measured there. \textbf{Until it is, every
-        [V] in this document is a $q=2$ [V].}
+  \item \textbf{Whether $q=3$ behaves the same --- ANSWERED, T24: yes.}
+        \textbf{[V]} \S\ref{sec:slopeD} and \S\ref{sec:zerohonest} are measured
+        at $q=3$ as well as $q=2$, over the same five sizes and thirty decades.
+        The derived $2a$ differs by a factor $1.40$ between the two $q$ and the
+        clock coefficient $S$ by $1.33$ ($2.673321$ against $2.011965$), and
+        both are matched. \emph{This is the check that separates the mechanism
+        from the several structures coinciding at $q=2$, and it passes.}
+        Everything in \S\ref{sec:measurement}--\S\ref{sec:coordinate} is still a
+        $q=2$ [V].
   \item \textbf{Whether the resonance reaches other families.} The mechanism
         needs (i) an extremal label whose density approaches a repelling fixed
         point as $n$ grows, and (ii) $p_1=\lambda_\infty$, which for this family
@@ -903,10 +1419,10 @@ this is a recommendation and not a sweep; the Manager owns whether it happens.
         (\texttt{approximations.tex}, remark following
         \texttt{lem:pgfconjugacy}). No other family in this project has been
         checked. \textbf{[I]}
-  \item \textbf{The $2n$-state chain in extended precision}
-        (\S\ref{sec:limits}). Would turn several [D]s here into [V]s at a cost
-        of seconds, and is the only way to observe the $\varepsilon$-scaling
-        rather than derive it.
+  \item \textbf{DONE, T24, and by a different route than proposed}
+        (\S\ref{sec:gauge}). The $\varepsilon$-scaling is now observed to
+        $\varepsilon=10^{-30}$ rather than derived. Extended precision was used
+        only as the check.
 \end{enumerate}
 
 \end{document}

@@ -183,6 +183,64 @@ copies. It is in the registry as the worked example of the process going right.
 
 ---
 
+## WC6 — "eps < 1e-12 is below the float64 floor; this needs extended precision"
+
+```withdrawn
+id: WC6
+withdrawn: 2026-08-31
+kind: unqualified
+status: enforced
+pattern: one obstacle in this problem that money can buy off
+replaced_by: the floor is a property of the GAUGE, not the arithmetic. Propagate the deviation d = P - Pi with the mass mode projected off each step (d -= sum(d)*Pi) and the readout is relatively accurate: eps = 1e-30 costs what eps = 1e-2 costs, in plain float64, verified against mpmath dps=60 at n=64 and n=256 and by a roundoff-injection test at n=4096. The RAW gauge does floor, at 2.4e-12 at n=4096.
+dependents: re-grounded
+allow: theory/epsilon_scaling.tex 2 retraction
+```
+
+**The pattern is deliberately narrow.** The obvious phrase, *"below the float64
+floor"*, is **true** in at least three live places about other objects
+(`PATTERN.md`, `families/graphs/notions_sweep.py`,
+`families/graphs/star/phase1.py`) — it is a correct description of a real
+absolute floor whenever no deviation gauge is available. Enforcing it would fire
+on true sentences, which is the WC5 lesson. What is false is only the
+*recommendation*, so that is what is matched.
+
+Withdrawn by T24 (`theory/epsilon_scaling.tex` sec:retractions R1, sec:gauge).
+The narrower statement about the raw gauge is true and is kept there; what is
+withdrawn is the bare form, and in particular the recommendation to spend
+precision on it.
+
+---
+
+## WC7 — "the same-sign weak row needs no factor 2, so the notion's 2 is not the missing factor"
+
+```withdrawn
+id: WC7
+withdrawn: 2026-08-31
+kind: dependent
+status: enforced
+pattern: the same-sign weak row (?:uses|needs) (?:the same closure|no)|it needs no factor 2|it needs \\emph\{no\} factor
+replaced_by: the same-sign row carries the notion's 2 as well, measured at n = 8..512 and q = 2,3: amplitude/(2 sqrt(gamma n / 2pi)) = 0.479, 0.797, 0.954, 0.974, 0.986, 0.993, 0.9965. The n=8 datum that supported the refutation is a one-size coincidence, 0.479 x 2 = 0.958. The factor 1.977 IS the notion's 2.
+dependents: re-grounded
+allow: theory/epsilon_scaling.tex 1 retraction
+allow: _agents/fable/t23/README.md 1 history
+```
+
+Withdrawn by T24 (`theory/epsilon_scaling.tex` sec:retractions R2,
+sec:samesign; independently found by `_agents/fable/t23`). **The conclusion the
+refutation was defending — that the mixed row's factor 1.977 is unexplained —
+falls with it**: it is explained, and sec:units is the explanation. The
+resonance-doublet mechanism that was offered as a second candidate is not
+refuted, it is simply not needed; nothing rests on it.
+
+**Why `kind: dependent` and not `claim`.** The n=8 measurement itself is
+*correct* — rate 0.573610 is that chain's own lambda_1 and amplitude 1.5884 is
+its own asymptotic amplitude. What was withdrawn is the inference drawn from
+comparing it against a formula not yet in force at n=8. Per the WC3 note, an
+inference has no phrase of its own; the pattern above catches the sentence T22
+actually wrote, and nothing more.
+
+---
+
 ## WC5 — "the mixed sector's dominant eigenvalue is doubly degenerate" — MANUAL
 
 ```withdrawn

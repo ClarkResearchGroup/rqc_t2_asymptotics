@@ -572,3 +572,176 @@ between deleting it deliberately and keeping a cell inactive on purpose — i.e.
 Reported rather than touched (`PATTERN.md` rule 14 / §0.8 rule 3). Nothing in
 `families/graphs/cycle/` depends on it, and my cell has been active since before
 this shift.
+
+## 2026-08-30 — Iggy Implementer (cycle) — 2.5b: THE DOMINANT EIGENVECTOR IN CLOSED FORM. `a` is `4 s^2/pi^2`, derived, and the STUCK amplitude is unstuck.
+
+Code `eigenvector.py`, artifact `reference/eigenvector.json`, 7.4 s, PASSED.
+`PATTERN.md` 2.5b asks for a *semi-empirical* form. What came back is exact.
+
+### The mechanism, which is the free fermions read in position space
+
+In the character basis `chi_S(a) = prod_{i in S} (-1)^{a_i}` the same-sign edge
+kernel does one of two things: it fixes `chi_S` when `S` is constant on the
+edge, and otherwise sends `chi_S -> c(chi_{S-i} + chi_{S+j})` with
+`c = q/(q^2+1)`. Read that on the **domain walls of `S`** and it says: each
+wall hops one step left or right with amplitude `c/n`, and **the wall number
+never increases** (two adjacent walls can annihilate; none is ever created).
+So the layer kernel is block-**triangular** in the wall number and the walls
+are free. That is `spectrum.py`'s free-fermion eigenvalue list, in position
+space rather than in momentum space, and it is where the eigenVECTORS were
+hiding.
+
+A 2-wall character is an **arc** `A(x,l)` on the ring. Translation invariance
+plus zero total momentum makes the coefficient a function of the arc **length**
+alone, and the two ways a state leaves the sector — an `l=1` arc shrinking to
+`0`, an `l=n-1` arc growing to `n` — are exactly a **Dirichlet condition at
+`l = 0` and `l = n`**. So the profile is a sine and nothing else is possible:
+
+    psi_j(l) = sin(pi j l/n),   lambda_j = (n-2)/n + (4c/n) cos(pi j/n).
+
+`j = 1` is the recorded `lambda_1 = 1 - 2[1 - 2c cos(pi/n)]/n`. **The
+eigenvalue is not an input here; it is the quantisation condition** — 2.5b's
+collapse-two-objects-into-one, cashed.
+
+### The form
+
+    u_1(a) = sum_{x != y} sin(pi d(x,y)/n) Z_x(a) Z_y(a)  +  beta   (|a| even)
+    u_1(a) = 0                                                      (|a| odd)
+
+    Z_x(a) = (-1)^{a_0 + ... + a_{x-1}},  d = cyclic distance on Z_n,
+    beta   = -2 n c sin(pi/n)/(1 - 2c cos(pi/n))  ->  -2 pi q/(q-1)^2.
+
+**No fitted constant.** `beta` is the amplitude that escaped into the 0-wall
+sector coming back; it is determined twice independently — by the eigenvalue
+equation (`beta = (gamma+gamma')/(lambda_1 - 1)` with the escape amplitudes
+`gamma = gamma' = 2c sin(pi/n)`) and by `pi_0`-orthogonality of `u_1` to the
+constant (`beta = -E_{pi_0}[v]`). The two agree to `1e-15` at every `n` and `q`
+in the table below. Values: `-4pi` at `q=2`, `-3pi/2` at `q=3` in the limit.
+
+**This is the cycle's analogue of the star's hub back-reaction**, with the same
+signature 2.5b describes: `O(1)` against a `u_1(0^n)` of `O(n^2)`, hence
+`O(1/n^2)` in the amplitude and invisible there — but `O(1)` in the *equation*,
+because the rate the equation measures is itself `O(1/n)`. Ablating it
+(tooth (a)) is CAUGHT at `0.23/0.16/0.12` (`n=8,10,12`, `q=2`) by the
+componentwise check and MISSED at the dominant label, where `A` is off by only
+`35%/22%/15%` and falling like `1/n^2`. **Cheapest-first would have kept the
+`beta`-free form**, exactly as 2.5b warns.
+
+### Checked, in the order 2.5b asks for
+
+1. **Componentwise eigenvalue equation**, `dev = max_a |(Ku)(a) - lam u(a)| /
+   [(1-lam) max|u|]`. `n x dev` runs `2.8e-15` to `2.2e-13` over
+   **`n = 5,6,7,8,9,10,12,14,16`** and **`q = 2,3,4,5`** — at the floor, and
+   growing only like `2^n eps_mach`. Neither of 2.5b's failure shapes applies
+   because there is no error to shape. The ablated form's `n x dev` runs
+   `2.17 -> 1.14` over `n=5..16` at `q=2`: **flat-ish, not falling like
+   `1/n`** — 2.5b's "look for a fast coordinate" signature, and here the
+   coordinate is the wall number.
+2. **Pointwise against the exact eigenvector** (dense `eigh`, symmetrised
+   gauge, `n <= 12` where `cond = 3^(n/2) <= 3^6`): max relative deviation over
+   **all** labels `5.1e-15` to `1.2e-11`, at `0^n` `0.0` to `7.2e-15`.
+   `n = 6,8,10,12`, `q = 2,3,4`. Never an `L2` distance.
+3. **Three `q`, and then a fourth**: `q = 2,3,4,5` on the equation, `2,3,4` on
+   the pointwise check, `2,3,4,5` on the amplitude.
+
+The function-direction applier `(Ku)(b) = sum_a K[b,a] u(a)` is gated against
+the dense kernel as a whole object (`1.7e-16`–`4.4e-16`, `n=5,6,8`, `q=2,3`),
+with the transposed applier carried as a tooth: `2.4e-1`–`6.3e-1` on the full
+object and **exactly `0.00e+00` on the diagonal**, which is this family's
+recorded blindness (§0.6 item 1) reproduced in a third place.
+
+### THE AMPLITUDE, AND THE CONSTANT `a` IS NOW DERIVED
+
+`c_1(b) = u_1(b)^2`, so the amplitude is an **evaluation**, at every label:
+
+    A(n) = c_1(0^n) = (V + beta)^2/(E[v^2] - E[v]^2),   V = n cot(pi/2n),
+
+with every piece a finite sum over arcs (`E_pi[chi_S] = q^{-|S|}` since
+`pi(a) ~ s^{|a|}`, `s = (q-1)/(q+1)`). **`O(n^3)`, no `2^n` anywhere.** Gated
+against the `2^n` route at `n <= 14` (`0.0`–`4.0e-15`, all four `q`) and
+against `reference/amplitude.json`'s depth-curve `A(n)` — which shares no code
+with either — at `1.4e-9`–`3.1e-5`, the upper end being that reference's own
+extrapolation error at `q=3, n=16` where its plateau spread is `1.025`.
+
+    A(n)/n^2  ->  a(q) = 4 s^2/pi^2 = 4 (q-1)^2/(pi^2 (q+1)^2)
+
+| `q` | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| `a(q)` derived | 0.04503164 | 0.10132118 | 0.14590250 | 0.18012655 |
+| `A/n^2` at `n=256` | 0.04503051 | 0.10131864 | 0.14589884 | 0.18012203 |
+| ratio | 0.999975 | 0.999975 | 0.999975 | 0.999975 |
+
+The approach is `1 - 1.638/n^2` — **the same ratio at every `q`**, which is
+itself evidence the `q`-dependence is entirely in the constant. Against the
+fitted record: `a = 0.04503 +- 0.00005` at `q=2` and `~0.1013` at `q=3`, and
+`a(3)/a(2) = 2.249` measured against `9/4 = 2.25` exactly.
+
+**Why `10c/(9 pi^2)` looked right at `q=2` and only there.** `10c = 10q/(q^2+1)`
+reads `4` at `q=2` and `((q+1)/(q-1))^2` reads `9`, so the refuted form and the
+derived one are the same number at `q=2` and at no other `q`. That is the
+`q=2` collision 2.5b lists, met a fifth time on this project.
+
+### THE MOMENTUM SELECTION RULE LEAD: it went all the way, and it is now derived
+
+The lead in this file — `c_i(0^n) != 0` only for `k -> -k` invariant `W`, and
+`c_2(0^n) = 0` exactly — is a corollary, and there is a **second** rule beside
+it that the mass-balance measurement could not see:
+
+- `psi_j(n-l) = (-1)^{j+1} psi_j(l)`, so **odd `j` sits in the even-`|a|` block
+  and even `j` in the odd one**. Verified: `n x dev` at the floor for
+  `j = 1..5` in the block the parity rule assigns, `n = 7,8,9,10,12`,
+  `q = 2,3`.
+- `sum_{l=1}^{n-1} sin(pi j l/n) = 0` for even `j`, so `u_j(0^n) = 0` for even
+  `j` **identically**. Measured `c_j(0^n) = 2.4e-32`–`1.9e-31` at `j = 2, 4`.
+- Non-zero total momentum kills the sum over the arc's position — the recorded
+  rule.
+
+So inside the dominant block the ladder visible at `0^n` is `j = 1, 3, 5, ...`
+and the first contaminant is `j = 3`. **That is why `g_eff = 2 g_out(1)`
+exactly**, the factor `2.0000` `amplitude.py` measured at every `n = 6..18` and
+both `q`: it is `j: 1 -> 3` against `j: 1 -> 2`. And the whole visible
+amplitude ladder follows, `c_j(0^n) -> a n^2/j^2` (measured `4.429` vs `4.503`
+and `0.428` vs `0.500` at `n=10`, `q=2`, `j=1,3` — approaching from below like
+the `j=1` case).
+
+### Teeth (rule 15), all five caught
+
+`q=2,3`, `n=8,10,12`, baseline `1.3e-15`–`9.4e-15`:
+
+| corruption | `dev` | verdict |
+|---|---|---|
+| (a) `beta = 0` | 0.05–0.23 | CAUGHT by the equation, **MISSED at the label** |
+| (b) `psi(l) = 1` (no Dirichlet condition) | 0.26–0.84 | CAUGHT |
+| (c) `psi(l) = cos(pi l/n)` (periodic, not Dirichlet) | 2.66–7.61 | CAUGHT |
+| (d) `j = 2` (the next mode, wrong parity block) | 2.19–7.17 | CAUGHT |
+| (e) full `pi` instead of the block's `pi_0` (`A7`) | — | `A` off by exactly `2/(1+q^-n)`, i.e. a silent factor of 2 |
+
+(c) is the one worth keeping: "the momenta on a ring are periodic" is the
+natural guess and it is wrong, because the wall-pair problem has an absorbing
+boundary at coincidence rather than a periodic one.
+
+### What these checks could NOT have seen
+
+- **The mixed sector.** Untouched. The spectrum transports by G2; the
+  eigenvector does not (`cond m^{(x)n} = 2.618^n`).
+- **The 4-wall and higher sectors.** `R_1` — the elbow's size, and the thing
+  that makes rank 1 asymptotically vacuous here — lives there and is not
+  computed. Nothing above changes the `Theta(n^4)` handover verdict.
+- **`n > 16` on the eigenvalue equation and `n > 12` on the pointwise check.**
+  The `A(n)` route runs to `n = 256` but is only *gated* to `n = 14`. It is an
+  algebraic identity, so the risk is a coding error at large `n`, not a
+  breakdown of the form — but it is ungated there and should be said so.
+- **`q > 5`, and non-integer `q`.** The form's `q` enters only through
+  `c = q/(q^2+1)` and `s = (q-1)/(q+1)` and there is no reason for a threshold,
+  but no reason is not a check.
+- **The dominant-label claim.** This gives `c_1` at every label, so `0^n` being
+  the argmax is now checkable in closed form at any `n` — but I did not run it,
+  and the recorded claim's range (`n = 7..10`, `q = 2`) is unchanged by
+  anything here.
+- **Odd `n` on the pointwise check** (I ran `n = 6,8,10,12` there); the
+  equation check covers `n = 5,7,9`.
+
+### One cost-model note
+
+Predicted 15 s, actual 7.4 s (0.49x, ok). The first prediction was 100 s
+against 11 s and `cap.check` called it a COST MODEL MISS; corrected in place.

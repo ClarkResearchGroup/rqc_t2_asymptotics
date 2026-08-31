@@ -99,7 +99,7 @@ even $n$ certifies a rule that is wrong half the time.  Preserved as the
 \texttt{occupied\_parity} corruption in \texttt{spectrum.py}.
 \end{remark}
 
-\subsection{The momentum selection rule \texttt{[V]}}
+\subsection{The momentum selection rule \texttt{[D]} from \S\ref{sec:eigvec}, \texttt{[V]}}
 
 The all-zeros label $a^\ast=0^n$ is invariant under the ring's rotations, hence
 has zero overlap with every eigenvector of non-zero total momentum:
@@ -110,6 +110,17 @@ Verified as a mass balance at $n=6,8,10,12$, $q=2$: total coefficient mass on
 momentum-carrying eigenvalues $2.2\times10^{-30}$, $3.9\times10^{-29}$,
 $1.1\times10^{-25}$, $6.2\times10^{-26}$, against $O(1)$ on the allowed ones.
 Code \texttt{amplitude.py}.
+
+\textbf{Derived in \S\ref{sec:eigvec}, together with a second rule the mass
+balance could not see.}  Since $\psi_j(n-\ell)=(-1)^{j+1}\psi_j(\ell)$, odd $j$
+sits in the even-$|a|$ block and even $j$ in the odd one; and
+$\sum_{\ell}\sin(\pi j\ell/n)=0$ for even $j$, so $u_j(0^n)=0$
+\emph{identically} there (measured $2.4\times10^{-32}$--$1.9\times10^{-31}$ at
+$j=2,4$).  So inside the dominant block the ladder visible at $0^n$ is
+$j=1,3,5,\dots$, which is \emph{why} $g_{\mathrm{eff}}=2g_{\mathrm{out}}(1)$
+exactly, and the visible amplitudes are $c_j(0^n)\to a n^2/j^2$.  Verified
+$j=1,\dots,5$, $n=7,8,9,10,12$, $q=2,3$; $j=n/2$ excluded (the self-conjugate
+mode degenerates).
 
 \section{Empirical asymptotic formulas}
 
@@ -157,25 +168,92 @@ mode is $W=\{\pi\pm3\pi/n\}$, so
 \]
 with the factor measured at $2.0000$ for every $n=6,\dots,18$ and $q\in\{2,3\}$.
 
-\subsection{Weak relative error \texttt{[F]}}
+\subsection{The dominant eigenvector, in closed form \texttt{[D]}, \texttt{[V]}}
+\label{sec:eigvec}
+
+The same-sign layer kernel acts on characters $\chi_S(a)=\prod_{i\in
+S}(-1)^{a_i}$ by fixing $\chi_S$ where $S$ is constant on the drawn edge and by
+$\chi_S\mapsto c(\chi_{S\setminus i}+\chi_{S\cup j})$ otherwise.  Read on the
+\emph{domain walls} of $S$ that says: each wall hops one step with amplitude
+$c/n$, and the wall number never increases.  The two-wall characters are the
+\textbf{arcs} $A(x,\ell)$; zero total momentum makes the coefficient a function
+of $\ell$ alone, and the two ways a state leaves the sector ($\ell=1$ shrinking
+to $0$, $\ell=n-1$ growing to $n$) are a \textbf{Dirichlet condition} at
+$\ell=0,n$.  Hence, with $Z_x(a)=(-1)^{a_0+\cdots+a_{x-1}}$ and $d$ the cyclic
+distance on $\mathbb{Z}_n$,
+\[
+  \boxed{\;u_1(a)=\sum_{x\neq y}\sin\!\Big(\frac{\pi d(x,y)}{n}\Big)Z_x(a)Z_y(a)
+  \;+\;\beta ,\qquad |a|\ \text{even};\qquad u_1(a)=0,\ |a|\ \text{odd},}
+\]
+\[
+  \beta=\frac{-2nc\sin(\pi/n)}{1-2c\cos(\pi/n)}\;\longrightarrow\;
+  \frac{-2\pi q}{(q-1)^2},
+\]
+and more generally $\psi_j(\ell)=\sin(\pi j\ell/n)$ with
+$\lambda_j=\frac{n-2}{n}+\frac{4c}{n}\cos(\pi j/n)$, so \textbf{the eigenvalue is
+the quantisation condition rather than an input}: $j=1$ returns \S3.1's
+$\lambda_1$.  \textbf{No fitted constant.}  $\beta$ is the amplitude that
+escaped into the $0$-wall sector coming back, determined twice over --- from
+$K u=\lambda u$ as $(\gamma+\gamma')/(\lambda_1-1)$ with
+$\gamma=\gamma'=2c\sin(\pi/n)$, and from $\pi_0$-orthogonality to the constant
+as $-\mathbb{E}_{\pi_0}[v]$ --- the two agreeing to $10^{-15}$ at every $(n,q)$
+below.  It is this family's analogue of the star's hub back-reaction: $O(1)$
+against $u_1(0^n)=O(n^2)$, so $O(n^{-2})$ in the amplitude, and $O(1)$ in the
+\emph{equation}.
+
+\textbf{Verified in the order \texttt{PATTERN.md} \S2.5b asks for}
+(\texttt{eigenvector.py}, \texttt{reference/eigenvector.json}, $7.4$\,s).
+\begin{enumerate}
+\item \emph{The eigenvalue equation at every component.}
+  $n\times$deviation $=2.8\times10^{-15}$ to $2.2\times10^{-13}$ over
+  $n=5,\dots,10,12,14,16$ and $q=2,3,4,5$ --- at the floor, so neither of
+  \S2.5b's failure shapes applies.  \textbf{Dropping $\beta$ fails this} at
+  $0.23,0.16,0.12$ ($n=8,10,12$, $q=2$), with $n\times$deviation
+  $2.17\to1.14$ over $n=5..16$: flat, not falling like $1/n$ --- the
+  fast-coordinate signature, the coordinate being the wall number.
+\item \emph{Pointwise against the exact eigenvector} (dense \texttt{eigh},
+  symmetrised gauge, $n\le12$ where $\mathrm{cond}=3^{n/2}\le3^6$): maximum
+  relative deviation over \emph{all} labels $5.1\times10^{-15}$ to
+  $1.2\times10^{-11}$; at $0^n$, $0.0$ to $7.2\times10^{-15}$.  $n=6,8,10,12$,
+  $q=2,3,4$.  Never an $L^2$ distance.
+\item \emph{Four $q$}, not four digits at one.
+\end{enumerate}
+
+\subsection{Weak relative error, with the amplitude \texttt{[D]}}
 
 \[
   \varepsilon_r(T)\;\simeq\;A(n)\,\lambda_1(n,q)^{T},
-  \qquad A(n)=a\,n^{2}+O(1),
-  \qquad a=0.04503\pm0.00005 \ \ (q=2).
+  \qquad
+  A(n)=c_1(0^n)=u_1(0^n)^2=\frac{(V+\beta)^2}{\mathbb{E}[v^2]-\mathbb{E}[v]^2},
 \]
-$A(n)=c_1(a^\ast)$ is the dominant eigenvector squared at the all-zeros label.
-Fitted over $n=8,\dots,18$ at $q=2$; at $q=3$, $A/n^2=0.100668$ at $n=16$
-extrapolating to $a\approx0.1013$.  \textbf{The $q$-dependence of $a$ is open}
-(\S5).
+$V=n\cot(\pi/2n)$, every piece a finite sum over arcs
+($\mathbb{E}_\pi[\chi_S]=q^{-|S|}$ since $\pi(a)\propto s^{|a|}$,
+$s=\frac{q-1}{q+1}$) --- $O(n^3)$, with no $2^n$ anywhere.  Hence
+\[
+  \boxed{\;\frac{A(n)}{n^2}\;\longrightarrow\;a(q)=\frac{4s^2}{\pi^2}
+  =\frac{4(q-1)^2}{\pi^2(q+1)^2}\;}
+\]
+$=0.04503164$ ($q{=}2$), $0.10132118$ ($q{=}3$), $0.14590250$ ($q{=}4$),
+$0.18012655$ ($q{=}5$).  \textbf{[D]}, nothing fitted.  \textbf{[V]}: the
+$O(n^3)$ route agrees with the $2^n$ route to $4\times10^{-15}$ at $n\le14$ for
+all four $q$, and with \texttt{reference/amplitude.json}'s depth-curve $A(n)$
+--- which shares no code with either --- to $1.4\times10^{-9}$--$3.1\times
+10^{-5}$, the upper end being that reference's own extrapolation error at
+$q=3$, $n=16$.  At $n=256$, $A/n^2$ divided by $a(q)$ reads $0.999975$ at
+\emph{every} $q$; the approach is $1-1.638/n^2$.
 
-Fit quality: $\varepsilon_r(T)/\lambda_1^T$ has spread $1.0001$--$1.0008$ over
-the whole window $10^{-3}\le\varepsilon_r\le10^{-1}$ at $n=7,\dots,10$
-(55--95 depths wide), and \texttt{PATTERN.md} \S2.4's local-rate diagnostic
-approaches $\lambda_1$ \emph{from below, geometrically}: at $n=10$,
-$\rho(T)/\lambda_1-1 = -1.02\!\times\!10^{-1}, -8.95\!\times\!10^{-4},
--1.75\!\times\!10^{-4}, -4.20\!\times\!10^{-5}, -1.12\!\times\!10^{-5},
--3.11\!\times\!10^{-6}$ at $T=20,\dots,120$.
+This replaces the fitted $a=0.04503\pm0.00005$ and settles \S5(1): the measured
+$a(3)/a(2)=2.249$ is $9/4$.  \textbf{And it explains why the refuted
+$10c/(9\pi^2)$ looked right:} $10c=10q/(q^2+1)$ reads $4$ at $q=2$ and
+$((q+1)/(q-1))^2$ reads $9$, so the two expressions coincide at $q=2$ and
+nowhere else.
+
+Fit quality of the single exponential is unchanged: $\varepsilon_r(T)/
+\lambda_1^T$ has spread $1.0001$--$1.0008$ over $10^{-3}\le\varepsilon_r\le
+10^{-1}$ at $n=7,\dots,10$, and \S2.4's local rate approaches $\lambda_1$ from
+below, geometrically: at $n=10$, $\rho(T)/\lambda_1-1=-1.02\times10^{-1},
+-8.95\times10^{-4},-1.75\times10^{-4},-4.20\times10^{-5},-1.12\times10^{-5},
+-3.11\times10^{-6}$ at $T=20,\dots,120$.
 
 \subsection{Dominant label \texttt{[V]}, with its exceptions}
 
@@ -233,14 +311,14 @@ correction being $2c\pi^2/n^2$).
 \section{Open questions}
 
 \begin{enumerate}
-\item \textbf{The $q$-dependence of the amplitude constant $a$.}
-  $a(3)/a(2)=2.249$, which is none of $c(3)/c(2)$, $(q^2+1)/q$, $q^2-1$,
-  $1/(1-2c)$, $1/c^2$.  \emph{Refuted, do not retry:} $a=10c/(9\pi^2)$, which
-  reproduces $q=2$ to $3\times10^{-5}$ (five significant figures) and is wrong
-  by a factor of $3$ at $q=3$.
-\item \textbf{A closed form for $c_1(0^n)$.}  The selection rule says it is an
-  overlap with a single zero-momentum two-fermion state; the free-fermion
-  structure should make it computable, and $A\sim a n^2$ is currently fitted.
+\item \textbf{CLOSED (2026-08-30), \S\ref{sec:eigvec}.}  The $q$-dependence of
+  $a$ and a closed form for $c_1(0^n)$: $a=4s^2/\pi^2$, and $a(3)/a(2)=9/4$
+  against the measured $2.249$.  What remains open is the \emph{subleading}
+  term, $A(n)=a n^2(1-1.638/n^2+\cdots)$, whose $1.638$ is measured
+  (identically at $q=2,3,4,5$) and not derived.
+\item \textbf{The 4-wall sectors.}  $R_1$ --- the elbow's size, and the reason
+  rank~1 is asymptotically vacuous here --- lives there and is untouched by
+  \S\ref{sec:eigvec}.  Nothing there moves the $\Theta(n^4)$ handover verdict.
 \item \textbf{Rank~1's expiry.}  It is verified sufficient for $n\le12$ and
   provably vacuous asymptotically: handover depth
   $\ln(R_1/\eta)/g_{\mathrm{eff}}=\Theta(n^4)$ (since
@@ -269,7 +347,10 @@ correction being $2c\pi^2/n^2$).
   at every $n=4,\dots,10$); multiplicities are not all even because the periodic
   set contains the self-paired momenta $\theta=0$ and, at even $n$,
   $\theta=\pi$.
-\item \textbf{$a=10c/(9\pi^2)$} --- see \S5(1).
+\item \textbf{$a=10c/(9\pi^2)$}, and now \emph{why} it read right: $10c$ is $4$
+  at $q=2$ and $((q+1)/(q-1))^2$ is $9$, so it coincides with the derived
+  $4s^2/\pi^2$ at $q=2$ and at no other $q$.  A fifth instance of
+  \texttt{PATTERN.md} \S2.5b's $q=2$ collision list.
 \item \textbf{Even-cardinality occupied-set subset sums} --- correct at even
   $n$, wrong at odd $n$; see Remark 3.
 \item \textbf{A $q$-sweep of $a$ on a fixed $n$ window.}  Running $q=2,3,4,5,7$

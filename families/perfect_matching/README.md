@@ -45,7 +45,7 @@ rather than a copy.
 | `spectral.py` | the subdominant modulus via the reversible gauge + ARPACK — **family-independent, marked for promotion** to `shared/notions.py`, alongside (not replacing) `subdominant_modulus` |
 | `rows.py` | the nine notions from the `n+1` `S_n`-representative rows. The `rows=` argument on `row_functionals` is **marked for promotion**; the `S_n` licence is family-specific. |
 | `lumped.py` | the two lumped chains: the `O(n^2)` pair chain (`n <= 80`) and the `O(n)` shell chain (`n <= 200`). Family-specific by construction. |
-| `mixed_chain.py` | the **mixed** sector's two lumped chains: the `O(n)` Pauli-support-size chain and the `O(n)` marked-site `(k, s)` chain, which is the coordinate a PER-LABEL diagonal is visible in. Gated against the full `2^n` route at `n = 4,6,8`. This is where `relative_strong` is computed; `stage_relative_strong` writes its depth-to-reach on 15 sizes in **both** coordinates. |
+| `mixed_chain.py` | the **mixed** sector's two lumped chains: the `O(n)` Pauli-support-size chain and the `O(n)` marked-site `(k, s)` chain, which is the coordinate a PER-LABEL diagonal is visible in. Gated against the full `2^n` route at `n = 4,6,8`. This is where `relative_strong` **and** `additive_strong` / `measurable_strong` are computed; `stage_relative_strong` writes the first on 15 sizes in **both** coordinates, `stage_additive_strong` the second on 16 sizes to `n = 4096`, and `stage_additive_strong_eps` the same at nine `eps` targets. |
 | `anticon.py` | notion #1 end to end: Phase 1 to `n = 1024`, the ablation ladder, the fitted formula, the regime measurement that settles `PATTERN.md` §B's two currencies, and `stage_depth`'s 43-size depth-to-reach |
 | `ladder.py` | the ablation ladder, same-sign: one rung per approximation; `stage_depth` reads its bottom rung at the two targets §2 quotes |
 | `phase0.py` / `phase1.py` / `phase13.py` / `all_notions.py` | the staged harnesses; every number in `reference/*.json` names the stage that made it |
@@ -64,7 +64,8 @@ number is how this family's wall moved twice without anyone noticing.
 | readout | all nine notions, both sectors, 12 depths | **`n = 14`**, 33.2 s / 2.49 GB | memory | yes |
 | — | pair chain (exact `eps_r`, every row) | **`n = 80`** | the DP's `C(n+3,3)` count vectors — **memory**, not time | yes |
 | — | shell chain (extremal row only) | **`n = 1024`** | **representation**: `C(n, n/2)` overflows `float64` in `shell_reference`; `n = 1280` raises |
-| — | mixed weight / marked-site chains | **`n = 1024`** | build is `0.5 s` at `n = 1024`; the readout's window is `s <= 0.9 T*`, past which the ratio gauge floors — `diagonal_curve` returns the index where it did | yes |
+| — | mixed weight / marked-site chains, RATIO readout | **`n = 1024`** | build is `0.5 s` at `n = 1024`; the readout's window is `s <= 0.9 T*`, past which the ratio gauge floors — `diagonal_curve` returns the index where it did | yes |
+| — | mixed marked chain, `l1` ROW readout (`addstrong_curve`) | **`n = 4096`** | the build: `12.5 s` and `0.50 GB` at `n = 4096`, both `O(n^2)`. The readout's own floor is `2.4e-12` there and is what stops the targets, not the size | yes (`predict` + `predict_bytes`) |
 
 **`n = 16` is out, and it is a memory wall.** `8 * 4^16` = 32.0 GiB against 24
 GiB physical, and because the step is `16x` **no memory fraction moves it**:
@@ -93,6 +94,8 @@ checkout. Two of them were drawn from a scratch directory until 2026-08-31;
 | anticoncentration, 43 sizes `n=4..1024` | `anticon.py depth` | `anticoncentration.json:depth` | `anticon_depth` |
 | relative weak, 39 sizes `n=4..80` | `phase13.py sweep` | `phase13.json:sweep` | `relweak_depth` |
 | additive = measurable weak, 15 sizes `n=8..1024` | `ladder.py depth` | `ladder.json:additive_weak_depth` | `addweak_depth` |
+| additive = measurable strong, 16 sizes `n=8..4096` | `mixed_chain.py additive_strong` | `mixed_chain.json:additive_strong` | `addstrong_depth` |
+| the same at nine `eps`, 3 sizes | `mixed_chain.py additive_strong_eps` | `mixed_chain.json:additive_strong_eps` | `addstrong_depth(epss=..., section='additive_strong_eps')` |
 | relative strong, 15 sizes `n=8..1024` | `mixed_chain.py relative_strong` | `mixed_chain.json:relative_strong` | `relstrong_depth` |
 
 Three things a reader of those numbers needs and will not infer:
@@ -108,8 +111,23 @@ Three things a reader of those numbers needs and will not infer:
   asserted rather than assumed.
 - **`measurable_weak` is the same rows as `additive_weak`**, by `prop:meas` at
   `k = 2` — one curve recorded under two notion names, never computed twice.
+  Same for `measurable_strong` / `additive_strong`.
+- **`additive_strong` past `n = 14` is a LOWER BOUND, not the notion.** The
+  route propagates one label, the weight-one mixed Pauli. It *equals*
+  `additive_strong` only inside that label claim's verified range —
+  `q = 2`, `n in {4, 6, 8, 14}`, `T = 1..12`, checked against
+  `all_notions.json`'s argmax, tie count and winning sector, with `n = 2` a
+  recorded exception. That claim is the **additive** argmax and is **not**
+  `extremal_row.py`'s, which is the relative-strong one; `PATTERN.md` §C 2.1
+  says the two do not transfer.
+- **The additive route's floor is measured, not modelled**, and an
+  `a priori` "chain size x machine epsilon" is wrong by a factor of 22 at
+  `n = 4096` — see `working_notes.md`, 2026-08-31. Targets clear it by
+  `>= 4.1e7` on the main sweep and `>= 411x` at the tightest cell of the
+  `eps` sweep, and a deliberate in-band probe is recorded so the refusal is
+  demonstrated.
 
-`tests/test_pm_depth_series.py` pins all three, plus the corruption controls.
+`tests/test_pm_depth_series.py` pins all of it, plus the corruption controls.
 
 ## Notes
 

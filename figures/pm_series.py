@@ -16,7 +16,7 @@ Each function returns a dict with a fixed shape:
     form  float, that constant (for residual series it is 0.0)
     ylab, name, status, q, src   strings for the caption
 
-THE FOUR `*_depth` ACCESSORS DEVIATE FROM THAT SHAPE, DELIBERATELY, and they
+THE FIVE `*_depth` ACCESSORS DEVIATE FROM THAT SHAPE, DELIBERATELY, and they
 are the ones section 2 of `theory_revised.tex` is drawn from.  A
 depth-to-reach has no scaling that turns it into a constant -- the deliverable
 is stated in LAYERS and the comparison is a curve, not a level -- so for them:
@@ -235,6 +235,33 @@ def addweak_depth_form(n, eps, q=2):
     return math.log(amp * math.sqrt(n) / eps) / math.log(1.0 / lam_form(n, q))
 
 
+def addstrong_depth_form(n, eps, q=2):
+    """eq:rv-addstrongdepth.
+    T = ln( n^{alpha(q)+1/2} / eps ) / ln(1/lambda_*(n,q))
+        - (q^2+1) / (2 (q^2-1) ln(2q^2/(q^2+1))) / n,
+    with alpha(q) = ln((q^2+1)/2) / ln(2q^2/(q^2+1)).
+
+    TWO THINGS THIS FORM DOES NOT HAVE, and both matter for reading the
+    residual it is subtracted from.
+
+    It has NO amplitude constant.  `sec:f-addstrong` carries a fitted
+    kappa(q) inside c = 2.4458 at q=2; eq:rv-addstrongdepth boxes the power
+    n^{alpha+1/2} alone with an O(1) remainder, so the residual below is
+    O(1)-sized BY CONSTRUCTION and its size is not evidence against the form.
+    What the residual is for is its DEPENDENCE, and the sweep at nine targets
+    is where that lives.
+
+    `n**(alpha+0.5)` is never formed.  It is 10^8.85 at n=4096 and would
+    overflow float64 by about n = 10^126; the exponent multiplies a log
+    instead, the same reason `relstrong_depth_form` sums logs.
+    """
+    lg = math.log(2.0 * q * q / (q * q + 1))
+    alpha = math.log((q * q + 1) / 2.0) / lg
+    corr = (q * q + 1) / (2.0 * (q * q - 1) * lg)
+    return ((alpha + 0.5) * math.log(n) - math.log(eps)) \
+        / math.log(1.0 / lam_form(n, q)) - corr / n
+
+
 def relstrong_depth_form(n, eps, q=2):
     """eq:rv-relstrongdepth.
     T = ln( q^{(q^2+1)/ln((q^2+1)/2)} / (q^2-1) * q^{2n}/(n eps) )
@@ -423,15 +450,75 @@ def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
     return out
 
 
+def addstrong_depth(q=2, epss=(1e-2, 1e-4), section='additive_strong'):
+    """Section 2, eq:rv-addstrongdepth.  Exact additive-strong depth-to-reach
+    on 16 sizes, n = 8..4096, from the mixed sector's marked (k,s) chain.
+
+    ONE SERIES, TWO NOTIONS, as with `addweak_depth`: measurable strong IS
+    this quantity at k=2 by prop:meas, recorded under its own notion name in
+    the same section (bitwise identical rows, gated against
+    `all_notions.json` where both were computed independently).  This
+    accessor selects `additive_strong`.
+
+    `section` -- 'additive_strong' is the 16-size, two-target sweep; pass
+    'additive_strong_eps' with epss = (1e-1, ..., 1e-9) for the nine-target
+    sweep at n = 256, 1024, 4096.  Same rows, same shape, different cut.
+
+    WHAT THE eps SWEEP SAYS, and it is easy to over-read.  The residual
+    T_form - T_exact plateaus in n and keeps moving in eps: at n = 4096 it
+    runs -1.311 -> -3.211 over eps = 1e-1 .. 1e-9, a spread of 1.90 layers
+    over eight decades, while the same target moves by at most 0.18 layers
+    from n = 256 to n = 4096.  **It does not settle over the measured range.
+    That is the claim.**  It is NOT a measurement of divergence: a convergent
+    3-parameter fit matches the same nine points as well as a divergent
+    2-parameter one (rms 0.0256 vs 0.0247), so the data does not discriminate.
+
+    THE LABEL CLAIM IS PART OF THE NUMBER.  The route propagates one label,
+    the weight-one mixed Pauli.  It equals `additive_strong` only inside that
+    label claim's verified range -- q=2, n = 4, 6, 8, 14, T = 1..12, checked
+    against `all_notions.json`'s argmax, tie count and winning sector -- and
+    is a LOWER BOUND outside it.  n = 2 is a recorded exception (the argmax
+    there has Pauli support 2 and the two sectors tie).
+
+    `refusals` lists any crossing the floor guard declined, with the floor it
+    was measured against.  It is EMPTY on both sweeps; the emptiness is the
+    claim, and the stage carries a deliberate in-band probe so the refusal is
+    demonstrated rather than assumed capable.
+    """
+    rows = [r for r in _load('mixed_chain', section)
+            if r['notion'] == 'additive_strong' and r['q'] == q
+            and r.get('corruption') is None and r.get('control') is None
+            and r['readout'] == 'depth_to_reach_exact']
+    byeps, refusals = {}, []
+    for r in rows:
+        byeps.setdefault(r['eps'], {})[r['n']] = r['value']
+        if r['value'] is None and r['eps'] in epss:
+            refusals.append((r['n'], r['eps'], r['floor']))
+    out = _depth_series(
+        byeps, addstrong_depth_form, q,
+        'additive / measurable strong (depth)', '[V] exact; form [D]',
+        f"reference/mixed_chain.json:{section} notion='additive_strong'"
+        " (measurable_strong is the same rows, equal by prop:meas)",
+        epss=epss)
+    out['refusals'] = sorted(refusals)
+    out['floor'] = {r['n']: r['floor'] for r in rows}
+    out['floored_from'] = {r['n']: r['floored_from'] for r in rows}
+    out['label'] = 'weight-one mixed Pauli, (k,s) = (1,1)'
+    out['label_claim_range'] = 'q=2, n in {4,6,8,14}, T=1..12; ' \
+                               'lower bound outside it; n=2 is an exception'
+    return out
+
+
 ALL = {'rate': rate, 'anticon_amplitude': anticon_amplitude,
        'relweak_residual': relweak_residual, 'addweak_residual': addweak_residual,
        'anticon_depth': anticon_depth, 'relweak_depth': relweak_depth,
-       'addweak_depth': addweak_depth, 'relstrong_depth': relstrong_depth}
+       'addweak_depth': addweak_depth, 'relstrong_depth': relstrong_depth,
+       'addstrong_depth': addstrong_depth}
 
-#: The four series `theory_revised.tex` section 2's figures are drawn from,
-#: in the order the section presents them.  `rate` is the lambda_* panel.
+#: The five depth series `theory_revised.tex` section 2's figures are drawn
+#: from, in the order the section presents them, plus the `lambda_*` panel.
 SECTION2 = ('rate', 'anticon_depth', 'relweak_depth', 'addweak_depth',
-            'relstrong_depth')
+            'addstrong_depth', 'relstrong_depth')
 
 
 def _report():
@@ -477,7 +564,8 @@ def _report_section2():
     print('\nperfect_matching, theory_revised.tex section 2: '
           'depth-to-reach against the boxed forms\n')
     for j, name in enumerate(('anticon_depth', 'relweak_depth',
-                              'addweak_depth', 'relstrong_depth'), 1):
+                              'addweak_depth', 'addstrong_depth',
+                              'relstrong_depth'), 1):
         d = ALL[name]()
         print(f"{j}. {d['name']}  {d['status']}  q={d['q']}  "
               f"n={d['n'][0]:.0f}..{d['n'][-1]:.0f} ({len(d['n'])} pts)")
@@ -495,8 +583,9 @@ def _report_section2():
             print(f"   n=4 alone (argmax label is never (0,0)): "
                   f"{ {k: round(float(v), 4) for k, v in d['n4_gap'].items()} }")
         if 'refusals' in d:
-            print(f"   coordinate={d['coordinate']}; crossings refused at or "
-                  f"past the round-off floor: {d['refusals'] or 'none'}")
+            print(f"   coordinate={d.get('coordinate', d.get('label'))}; "
+                  f"crossings refused at or past the round-off floor: "
+                  f"{d['refusals'] or 'none'}")
         print(f"   src {d['src']}\n")
 
 

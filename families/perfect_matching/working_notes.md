@@ -2421,3 +2421,211 @@ Everything above `n = 10` still rests on two lumped chains gated only at
 `n = 4, 6, 8`, and the `2^n` argmax statement licensing the weight-1 diagonal
 readout is `n <= 10` — unchanged by this work, and restated because persisting
 a number to `n = 1024` does not extend the range on which it is licensed.
+
+---
+
+## 2026-08-31 — `additive_strong` / `measurable_strong` to `n = 4096`, and the `eps` axis
+
+*Implementer. Stages `mixed_chain.py additive_strong` and
+`additive_strong_eps`; reference sections `mixed_chain.json:additive_strong`
+(73 rows) and `:additive_strong_eps` (54 rows); accessor
+`figures/pm_series.addstrong_depth` + `addstrong_depth_form`.*
+
+### 1. THE CAP THAT WASN'T
+
+`sec:f-addstrong` says "our own mixed-sector computation reaches `n <= 8`",
+and §6 of the entry above restates the `n <= 10` argmax range as the binding
+one. **The `n <= 12`/`14` cap is the DENSE route's, not the notion's.** The
+strong additive max sits on the mixed sector's weight-one Pauli `b`; that row
+is `S_{n-1}`-invariant (the subgroup fixing `b`'s support site); the `(k, s)`
+classes *are* those orbits; so the per-label `l1` distance equals the
+**class-mass** `l1` distance on `marked_layer_matrix` / `marked_reference` —
+the same lumpability that already made the diagonal readout exact, applied to
+a whole row. Propagate `P` from `(1,1)` and read `2 sum (P - Pi)^+`. That is
+`shared.notions.additive_error(..., strong=True)` on this family, and it
+reaches `n = 4096` in 15 s.
+
+**This is a claim about a route, not a new approximation.** Gated against
+every `additive_strong` value `reference/all_notions.json` records — `sweep`
+at `n = 4, 6, 8` and `sweep_fast` at `n = 14`, all `T = 1..12`, 60 cells —
+worst relative **`1.124e-13`**, gate at `1e-11`. Plus `n = 2`, which the file
+also records and which is gated as an **exact zero** (both routes give
+`0.0` bitwise) because a relative test there does not denote.
+
+*The readout form is not free.* `PATTERN.md` §C Phase 1 mandates the positive
+part. `2 sum (P-Pi)^+` gates at `1.124e-13`; `sum |P - Pi|` at `1.656e-13`.
+The two differ by **exactly** the normalisation drift — `2 sum (P-Pi)^+ -
+sum|P-Pi| = sum P - 1`, which is `-3.6e-14` at `n = 4096, T = 110` — which is
+why the drift is one of the three terms in the floor below.
+
+### 2. THE LABEL CLAIM IS A DIFFERENT CLAIM, AND THE BRIEF POINTED AT THE WRONG FILE
+
+The brief said the argmax was "verified `n <= 10` in `extremal_row.py`".
+**`extremal_row.py` measures the RELATIVE-strong argmax** (its rows carry
+`notion='relative_strong'`, `n = 8, 10, 12`, `q = 2, 3`). `PATTERN.md` §C
+2.1 is explicit that the additive argmax is a different claim and does not
+inherit the relative one's range — "the single most likely error in reusing
+this playbook". So `assert_additive_label_claim` reads the **additive** rows
+instead: `arg_additive_mixed`, `ties_additive_mixed`, `strong_sector_additive`
+in `all_notions.json`.
+
+Verified there, `q = 2`, `T = 1..12`, 48 cells:
+
+| `n` | Pauli support `h` of the argmax | tie count | winning sector |
+|---|---|---|---|
+| 2 | **2** | 3 | **tie** |
+| 4, 6, 8, 14 | 1 | `n` | mixed |
+
+So the range is `n in {4, 6, 8, 14}`, the tie count is exactly `n =
+C(n, n-1)` (the whole weight-`(n-1)` class ties, nothing else), and **`n = 2`
+is a documented exception** asserted in the direction that keeps it alive.
+Outside that range every number here is a **lower bound** on
+`additive_strong`, labelled as one on the row.
+
+### 3. THE FLOOR — MEASURED, BECAUSE THE OBVIOUS MODEL IS WRONG
+
+The `a priori` estimate "`(chain size) x 1e-16`, about `4e-13` at `n = 4096`"
+**is wrong, and checked wrong.** It predicts a factor 4 between `n = 1024` and
+`n = 4096`; the measured ratio is **88** (`2.76e-14 -> 2.43e-12`). The floor
+is not set by the reduction width. It is set by the accuracy of
+`cross_pair_law` / `_touched_law`'s log-ratio recursion, which degrades with
+`n` and **steps** somewhere between `n = 2048` and `n = 3072`:
+
+| `n` | detailed balance, marked | same, weight chain | `\|Pi M - Pi\|_1` | measured floor |
+|---|---|---|---|---|
+| 64 | `1.4e-15` | `2.2e-15` | `1.1e-15` | `1.4e-14` |
+| 256 | `1.9e-14` | `1.8e-14` | `1.3e-14` | `2.1e-14` |
+| 1024 | `3.7e-14` | `4.0e-14` | `1.6e-14` | `2.8e-14` |
+| 2048 | `9.8e-14` | `1.1e-13` | `4.6e-14` | `7.8e-14` |
+| 3072 | **`1.7e-12`** | **`1.7e-12`** | `1.2e-12` | — |
+| 4096 | **`2.1e-12`** | **`2.1e-12`** | `1.5e-12` | **`2.4e-12`** |
+
+Both chains degrade identically, so it is the shared recursion and not the
+marking. **Open, and not chased**: the step's location is suspicious and a
+better-conditioned `cross_pair_law` would presumably remove it. It costs
+nothing here — every target clears its floor by `>= 4.1e7` in the main sweep
+and `>= 411x` at the tightest cell of the `eps` sweep — but any future work
+that wants `n > 4096`, or targets below `1e-9`, hits this first.
+
+*The floor is the max of three measured terms, none modelled:* the
+stationarity residual `|Pi M - Pi|_1`; the normalisation drift
+`max_T |sum P - 1|`; and the observed plateau of `sum |P - Pi|` over
+`FLOOR_WINDOW = 20` depths from `floored_from`. **Read off the ABSOLUTE form,
+not the positive-part one**, and that is a measured distinction: past the
+floor the positive-part curve keeps drifting *downwards* with `sum P - 1`
+(`n = 1024`: `1.71e-14` at `T = 61`, `8.6e-15` at `T = 156`) and never
+plateaus, so a "first non-decrease" detector run on it returns `None` at
+`n = 384..2048` and would have reported "no floor observed" on five sizes
+where the floor is perfectly visible on the absolute form. `floored_from`
+lands at 53–66 over the whole grid; `ADDSTRONG_SMAX = 110` leaves >= 44
+depths of plateau.
+
+### 4. THE GUARDS, AND WHICH ONE ACTUALLY CATCHES WHAT
+
+- **Gate 1, the written numbers** (§1). The one that carries the route.
+- **Gate 2, the `chi^2` bridge** (`PATTERN.md` §C Phase 1b),
+  `eps_a(T) <= sqrt(eps_r^diag(2T))`, both sides out of this one chain. It
+  holds. **Its slack is the datum and the news is bad**: `2.40x` at `n = 8`,
+  `4.58x` at 16, `133x` at 24, `9.63e3` at 32, `8.0e30` at 128, `4.5e141` at
+  512. In the mixed sector `chi^2 ~ q^{2n}` while the TVD is `O(1)`, so the
+  bound is a real constraint only at the smallest sizes and is **vacuous above
+  about `n = 32`**. That is precisely `PATTERN.md`'s general rule about
+  one-sided assertions, arriving with a drift of 140 decades rather than the
+  "21%, flat in `n`" `graphs/complete` reports. Run at `n = 8, 16, 24, 32` and
+  recorded with its slack; **not** credited as a guard at large `n`.
+- **Gate 3, detailed balance** — and it needed a widened tolerance, paid for
+  by measurement. The clean residual exceeds the `1e-12` the relative-strong
+  route uses (table above), so `ADDSTRONG_DB_TOL = 1e-10`. The guard exists to
+  catch a class multiplicity in the wrong place; planted, both directions
+  (reference in density coordinates; multiplicity applied twice) it reads
+  **`0.857`–`1.000`** at `n = 8, 64, 256, 1024` against a clean `1.4e-15`. Nine
+  decades of margin over the tolerance, so the widening costs the guard
+  nothing — and the residual is recorded on every row so a reader sees the
+  value rather than the pass.
+- **The floor refusal**, at `50x`. Nothing is refused on either sweep. The
+  stage therefore carries a **floor probe**: a target deliberately set at
+  `10x` the measured floor at `n = 4096`, recorded as a refusal, so the
+  refusal is demonstrated rather than asserted capable.
+- **The transposed applier**, `P @ M.T`. **It behaves differently here from the
+  relative-strong route, and the difference is worth carrying.** There the
+  transposed answer sits *below* its own floor and only the written-number
+  gate catches it. Here `sum P` leaves 1 at once (`8.5e-4` after 12 layers at
+  `n = 8`), so the floor's drift term reaches `1.0` and every crossing is
+  refused as well. Both are pinned, in both directions: at `n = 8, T = 1` the
+  transpose gives `5.116e-1` against a recorded `1.9973e0` (`0.744` relative,
+  gate 1 fires); at `n = 128` it is refused. A test that credited only one
+  would be wrong at the other size.
+
+### 5. THE `eps` AXIS — THE POINT OF THE SECOND STAGE
+
+Residual `T_form - T_exact` against `eq:rv-addstrongdepth` (no amplitude
+constant in that form, so an `O(1)` residual is expected by construction):
+
+| `eps` | `n = 256` | `n = 1024` | `n = 4096` | increment at 4096 |
+|---|---|---|---|---|
+| `1e-1` | `-1.1333` | `-1.2630` | `-1.3107` | |
+| `1e-2` | `-1.7101` | `-1.8138` | `-1.8483` | `-0.5376` |
+| `1e-3` | `-2.0734` | `-2.1651` | `-2.1948` | `-0.3465` |
+| `1e-4` | `-2.3384` | `-2.4242` | `-2.4504` | `-0.2557` |
+| `1e-5` | `-2.5483` | `-2.6301` | `-2.6548` | `-0.2043` |
+| `1e-6` | `-2.7225` | `-2.8017` | `-2.8256` | `-0.1708` |
+| `1e-7` | `-2.8712` | `-2.9491` | `-2.9718` | `-0.1462` |
+| `1e-8` | `-3.0019` | `-3.0779` | `-3.0996` | `-0.1278` |
+| `1e-9` | `-3.1189` | `-3.1925` | `-3.2113` | `-0.1117` |
+
+**Plateaus in `n`** — at most `0.19` layers over `256 -> 4096` at any target,
+and shrinking with `eps`. **Does not settle in `eps`** — `1.9006` layers over
+eight decades, still moving `0.11` layers per decade at the last one.
+
+**"Does not settle over the measured range" is the whole claim. It is NOT a
+measurement of divergence**, and the temptation to say so has already been
+acted on once and withdrawn: a convergent 3-parameter fit matches the same
+nine points as well as a divergent 2-parameter one (rms `0.0256` against
+`0.0247`). The data does not discriminate. The test that pins these numbers
+says so in its docstring and pins the *measurement*, not a functional form.
+
+This is our own version of what `sec:f-addstrong` already records from
+upstream at three targets (`+1.225, +1.761, +2.104` layers at `n = 8192` for
+`eps = 0.1, 0.01, 0.001`) with the remark that one constant `kappa` "provably
+cannot represent it" — signed, at nine targets, and reproducible from the repo.
+**They are opposite in sign and nearly equal in magnitude, and that is a
+measurement worth someone's attention rather than a coincidence to file.** On
+the three shared targets, upstream at `n = 8192` reads `+1.225, +1.761,
++2.104` and ours at `n = 4096` reads `-1.311, -1.848, -2.195`: the sums are
+`-0.086, -0.087, -0.091` — flat to `0.005` across two decades of `eps`.
+**Do not read that as "the same number with a sign flip"** without settling
+two things first, neither of which is settled here: the sizes differ
+(`4096` against `8192`, worth about `-0.01` to `-0.02` layers by our own
+`n`-increments), and upstream's residual is quoted with `kappa` fitted in
+while `eq:rv-addstrongdepth` boxes the bare power, so the two are residuals
+against different objects and must not be put in one column. What the flatness
+does say is that whatever separates them is `eps`-independent, which is
+exactly what the `eps`-dependence above is *not* — so it cannot be the same
+thing. Flagged, not resolved.
+
+### 6. COSTS, MEASURED
+
+`additive_strong` **43.5 s** (predicted 45; 16 sizes, four gates, two
+controls, of which the `n = 4096` build alone is 12.5 s and is rebuilt once
+for the floor probe). `additive_strong_eps` **20.0 s** (predicted 18, `1.11x`).
+Memory: `0.62 GB` planned at `n = 4096` against an `8 GB` ceiling
+(`cap.predict_bytes`); the `2n x 2n` kernel is `0.50 GB` of it.
+
+### 7. WHAT THIS DID NOT CHECK, AND WHAT IT FALSIFIES
+
+- `sec:f-addstrong`'s **"our own mixed-sector computation reaches `n <= 8`"**
+  and its `\textbf{[V] upstream only}` evidence tag are now false. That
+  subsection also invites the correction explicitly ("anyone who reaches our
+  own mixed-sector chain past `n = 8` should re-quote this row signed and at
+  two targets, as §2 is"). **Not edited here** — `theory_revised.tex` is being
+  written concurrently; flagged to whoever holds it.
+- `q = 3` is untouched. Every number above is `q = 2`.
+- The route is one label. Everything past `n = 14` is a lower bound on
+  `additive_strong` unless the label claim's range is extended — and extending
+  it needs the `2^n` route, which is where the `n <= 14` cap really is.
+- `PATTERN.md` §C 2.3b asks for `C/A` with every number this notion produces.
+  Not reported, and not proxied: this is the **exact** readout, not a rank-`r`
+  truncation, so there is no `A` and no `C` to form. The section's `C/A`
+  requirement attaches to the truncated estimate; a route that does not
+  truncate has nothing to report there. Saying so rather than reporting a
+  zero.

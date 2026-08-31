@@ -6875,3 +6875,54 @@ third family to demonstrate that.
    himself rather than take it from the playbook.**
 
 **Three families, three different mechanisms, and 2.5b describes one.**
+
+## PM's FOUR COMPACT STATEMENTS WRITTEN — and five source disagreements found
+`theory_revised.tex` lines 174-277, commit 5f2cf02, one file alone. Each follows
+the user's worked example: ingredients in a display, boxed result, at most one
+completing clause. General q throughout, with `lambda_*(n,q)` from his own boxed
+eigenvalue carrying the finite-n correction into every row.
+
+**The completing clauses are the craft.** Relative weak is the anticoncentration
+box **read at `ln(1+eps)` in place of `eps`** — the identity stated exactly, at
+every depth, so it needs no threshold attached. Relative strong's clause is **the
+coordinate** — class mass, *not* the per-label `pi(b) = pi~(1)/n` — the direct
+analogue of the example's normalisation clause, since **without it the amplitude
+is ambiguous by a factor of n.**
+
+`alpha(q)` written out; the boxed exponent is `alpha(q)+1/2`, **an expression,
+never 2.4495**. `kappa` appears in **red** in both places it occurs: **not dropped,
+not promoted, and no prose about it.** He also wrote `gamma` out as
+`Lambda(q)^2/(q^2-1)` rather than as a symbol, having **verified it is the same
+`Lambda` to 25+ digits** — closing every box over ingredients already on the page.
+
+**Left out deliberately:** anticoncentration's finite-n affine offset `d = -4.0911`,
+worth `-2.068/n` layers. **Fitted and q=2 only**, so inlining it would have forced
+exactly the q tag the user ruled out of this section.
+
+## FIVE DISAGREEMENTS AMONG THE CANONICAL SOURCES
+1. **`theory.tex` CONTRADICTS ITSELF on the mixed-sector reach** — `n <= 14` at
+   line 308, `n <= 8` at 779, with 786 telling anyone who reaches "past n=8" to
+   re-quote the row. One is stale, and **it is the stated FIRST reason the strong
+   additive row carries no figure.**
+2. **THE SUMMARY TABLE'S RELATIVE-STRONG ROW IS STALE AGAINST §5's OWN
+   CORRECTION.** The table writes `+ O(1)`; §5 states the remainder is **not**
+   `O(1)` — the `-ln n / ln((q^2+1)/2)` term is **-7.57 layers at n=1024** and is
+   why the measured local slope is 1.5117 rather than 1.512942. His boxed statement
+   writes the `-ln n` term explicitly with `o(1)`. **He did not touch the table**,
+   so the detailed row and the table now differ IN KIND. **User's call.**
+3. `kappa(2)` written **two ways in one document** — `20.1` at `formulas.md:479`
+   and `theory_revised.tex:680`, `20.0876` in the notation table and §4. Rounding,
+   but 20.1 **sits in a comparison table where it reads as a distinct value.**
+4. **`kappa` as constant vs function of depth is unreconciled, 400 lines apart** —
+   the notation table calls it "the family's one fitted constant" and §4 says it
+   "carries no uncertainty", while the figure-absence note records the Theorist's
+   17-87 depth range and says the two "are not reconciled here."
+5. **`formulas.md`'s "Convention flag — unresolved, do not read past this" is no
+   longer unresolved** — the block itself records "Settled during this
+   compilation". **The stop-sign outlived its own resolution.**
+
+**Method note:** the file was untracked, so `git commit -- <path>` could not
+reference it. He ran **a single pathspec-scoped `git add` of exactly that one
+file**, then committed by pathspec — and confirmed the **14 files other agents had
+staged are still staged.** The right handling of the one case my rule does not
+cover, reported rather than glossed.

@@ -12222,6 +12222,100 @@
    "value": 0.0
   }
  ],
+ "gate14": [
+  {
+   "T": null,
+   "code_version": 1,
+   "cost_seconds": 12.656,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 14,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "gate: diagonal_abs, (j,i) chain vs dense 2^n",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 2.220446049250313e-13,
+   "unit": "absolute error on K^T(b,b), a probability",
+   "value": 7.993605777301127e-15
+  },
+  {
+   "T": null,
+   "code_version": 1,
+   "cost_seconds": 12.656,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 14,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "gate: tvd_abs, (j,i) chain vs dense 2^n",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 3.637978807091713e-09,
+   "unit": "absolute error on TVD (mass coordinates)",
+   "value": 2.044751087199037e-15
+  },
+  {
+   "T": null,
+   "code_version": 1,
+   "cost_seconds": 12.656,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 14,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "gate: relative_on_live_cells, (j,i) chain vs dense 2^n",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1e-08,
+   "unit": "relative, cells > 1e3 x the dense floor only",
+   "value": 5.238637408181875e-10
+  },
+  {
+   "T": null,
+   "code_version": 1,
+   "cost_seconds": 12.656,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 14,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "gate: global_pairmax_over_diagmax_minus_1, (j,i) chain vs dense 2^n",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1e-12,
+   "unit": "ratio - 1 (Gram / half A)",
+   "value": 0.0
+  }
+ ],
  "margin": [
   {
    "T": 60,

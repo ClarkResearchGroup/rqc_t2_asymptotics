@@ -50,6 +50,7 @@ rather than a copy.
 | `rows.py` | the nine notions from the `n+1` `S_n`-representative rows. The `rows=` argument on `row_functionals` is **marked for promotion**; the `S_n` licence is family-specific. |
 | `lumped.py` | the two lumped chains: the `O(n^2)` pair chain (`n <= 80`) and the `O(n)` shell chain (`n <= 200`). Family-specific by construction. |
 | `mixed_chain.py` | the **mixed** sector's two lumped chains: the `O(n)` Pauli-support-size chain and the `O(n)` marked-site `(k, s)` chain, which is the coordinate a PER-LABEL diagonal is visible in. Gated against the full `2^n` route at `n = 4,6,8`. This is where `relative_strong` **and** `additive_strong` / `measurable_strong` are computed; `stage_relative_strong` writes the first on 15 sizes in **both** coordinates, `stage_additive_strong` the second on 16 sizes to `n = 4096`, and `stage_additive_strong_eps` the same at nine `eps` targets. |
+| `stab_chain.py` | the **`(j,i)` stabiliser chain**: the mixed sector's EXACT per-label diagonal and per-label row `l1` functional at EVERY Pauli support `h`, in `(h+1)(n-h+1)` states. `mixed_chain`'s `(k,s)` chain is its `h = 1` case. Gated against the dense `2^n` route at every `h`, `n = 8,10,12` (`q = 2,3`) and `n = 14` (`q = 2`), with five deliberate corruptions recorded — four fire, one is structurally blind. This is what turns the strong notions' dominant-label claim from a measurement into an exhaustive search. |
 | `anticon.py` | notion #1 end to end: Phase 1 to `n = 1024`, the ablation ladder, the fitted formula, the regime measurement that settles `PATTERN.md` §B's two currencies, and `stage_depth`'s 43-size depth-to-reach |
 | `ladder.py` | the ablation ladder, same-sign: one rung per approximation. **The rungs are TVD; the NOTION is `2 x TVD` (`prop:add`) and `ladder_notion()` is the one place that factor is applied.** `stage_depth` reads the bottom rung at the two targets §2 quotes, in the notion's unit. |
 | `addstrong_deep.py` | `additive_strong` deep in `eps` (to `1e-20`), `n = 4..4096`, **`q = 2, 3, 5`**, in the DEVIATION gauge with per-step mass projection, against the zero-free-parameter row `eq:zero`. Gated on the overlap against `mixed_chain`'s absolute-gauge route. |
@@ -70,7 +71,18 @@ number is how this family's wall moved twice without anyone noticing.
 | — | pair chain (exact `eps_r`, every row) | **`n = 80`** | the DP's `C(n+3,3)` count vectors — **memory**, not time | yes |
 | — | shell chain (extremal row only) | **`n = 1024`** | **representation**: `C(n, n/2)` overflows `float64` in `shell_reference`; `n = 1280` raises |
 | — | mixed weight / marked-site chains, RATIO readout | **`n = 1024`** | build is `0.5 s` at `n = 1024`; the readout's window is `s <= 0.9 T*`, past which the ratio gauge floors — `diagonal_curve` returns the index where it did | yes |
+| — | `(j,i)` chain, ALL `h`, both strong notions, `T <= 40` | **`n = 64`** | the build's `O(n^4)` memo states; 53 s at `n = 64`. Sharing the memo across `h` is 11x faster and needs 1.5 GB — measured, not done | yes |
+| — | `(j,i)` chain, ALL `h`, both deviation gauges, `T <= 4n` | **`n = 64`** | same build; the propagation is 6 s of the 71 s | yes |
+| — | `(j,i)` chain, `h <= 6` (RESTRICTED), `T <= 3.2n` | **`n = 1024`** | the per-row memo of `base='weight_chain'`; 81 s | yes |
 | — | mixed marked chain, `l1` ROW readout (`addstrong_curve`) | **`n = 4096`** | the build: `12.5 s` and `0.50 GB` at `n = 4096`, both `O(n^2)`. The readout's own floor is `2.4e-12` there and is what stops the targets, not the size | yes (`predict` + `predict_bytes`) |
+
+**`n = 16` is out FOR THE DENSE ROUTE, and it is a memory wall** — but the
+dense route is no longer what bounds the strong notions' identification.
+`stab_chain.py` computes the same two per-label quantities exactly in
+`(h+1)(n-h+1)` states, so an exhaustive all-`h` search now runs to `n = 64` and
+`T <= 4n`. What the dense route is still needed for is the GATE: it is the
+independent construction the chain is checked against, and that check is what
+the `n = 8..14` rows below buy.
 
 **`n = 16` is out, and it is a memory wall.** `8 * 4^16` = 32.0 GiB against 24
 GiB physical, and because the step is `16x` **no memory fraction moves it**:
@@ -143,6 +155,13 @@ Three things a reader of those numbers needs and will not infer:
 - **`measurable_weak` is the same rows as `additive_weak`**, by `prop:meas` at
   `k = 2` — one curve recorded under two notion names, never computed twice.
   Same for `measurable_strong` / `additive_strong`.
+- **`additive_strong` past `n = 14` WAS a lower bound; since `stab_chain.py`
+  it is the notion out to `n = 64`.** The exhaustive all-`h` search
+  (`stab_chain.py argmax`, `argmax64`, `deep`) finds `h = 1` attaining both
+  strong maxima at every `h = 0..n`, every `T <= 4n`, `n = 8..64`, `q = 2`; and
+  restricted to `h <= 6`, at every `T <= 3.2n` out to `n = 1024`. The rest of
+  this bullet is the status of the OLDER route and is kept because the
+  `mixed_chain.json` rows still carry it.
 - **`additive_strong` past `n = 14` is a LOWER BOUND, not the notion.** The
   route propagates one label, the weight-one mixed Pauli. It *equals*
   `additive_strong` only inside that label claim's verified range —

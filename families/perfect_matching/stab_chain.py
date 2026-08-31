@@ -908,7 +908,7 @@ def stage_gate(sizes=(8, 10, 12), qs=(2, 3), depths=(1, 2, 4, 8, 12)):
 def stage_gate14(qs=(2,), depths=(1, 2, 4, 8, 12)):
     """ The same gate at `n = 14`, split off because the dense layer is
     `8*4^14` = 2.00 GiB and is the family's recorded dense wall. """
-    tok = cap.predict('stab_chain: dense gate at n=14', 90.0, ns=14)
+    tok = cap.predict('stab_chain: dense gate at n=14', 20.0, ns=14)
     cap.predict_bytes('stab_chain: dense layer at n=14', 8*(4**14))
     out = []
     for q in qs:

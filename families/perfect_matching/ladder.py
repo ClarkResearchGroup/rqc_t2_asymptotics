@@ -126,6 +126,7 @@ from pathlib import Path
 import numpy as np
 
 from . import cap
+from . import ensemble as E
 from . import lumped as LU
 from .phase1 import crossing_depth
 
@@ -442,7 +443,7 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
 #: its value is a LOWER BOUND on `additive_weak` rather than the notion.  It
 #: is recorded rather than dropped, per `PATTERN.md` 2.2 -- an exception that
 #: is silently cropped stops being an exception and becomes a shorter range.
-DEPTH_SIZES = (4, 6, 8, 10, 12, 16, 24, 32, 40, 64, 96, 128, 160, 200,
+DEPTH_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 40, 64, 96, 128, 160, 200,
                256, 384, 512, 768, 1024)
 
 #: Sizes at which the extremal row `h = 0` is NOT the measured argmax over row
@@ -504,6 +505,7 @@ def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
     curve, or halve the target) and agreeing is what says the factor went in
     once.
     """
+    E.assert_series_covers_label_claim(ns, 'ladder.stage_depth (additive_weak / measurable_weak depth series)')
     p = Path(__file__).resolve().parent/'reference'/'ladder.json'
     blob0 = json.loads(p.read_text()) if p.exists() else {}
     stored = {r['n']: r['value']

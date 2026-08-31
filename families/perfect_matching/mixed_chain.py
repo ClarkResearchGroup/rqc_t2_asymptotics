@@ -56,6 +56,7 @@ import numpy as np
 from shared import kernels as K_
 
 from . import cap
+from . import ensemble as E
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE/'reference'/'mixed_chain.json'
@@ -453,7 +454,8 @@ def assert_diagonal_curve(n, q, smax=40, tol=1e-9):
 #: `4, 6, 10` added 2026-08-31, same reason as `ADDSTRONG_SIZES`: `n <= 12` is
 #: where the dense `2^n` route can check the claim, and those points cost
 #: milliseconds.
-RELSTRONG_SIZES = (4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256,
+RELSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64, 96, 128, 192,
+                   256,
                    384, 512, 768, 1024)
 
 #: Targets.  `eps = 1` is not a deliverable -- it is the GATE coordinate:
@@ -535,13 +537,66 @@ ADDITIVE_UNIT = 'diamond = 2*max_b TVD = additive_strong (prop:add)'
 RELATIVE_UNIT = 'max over pairs |K/K_Haar - 1| (relative_strong)'
 
 
+#: F51.  THE CONDITIONALITY HAS TO REACH `status`, because `status` is the
+#: field the board and every downstream reader use, and `note` is not read.
+#: What every row of this file computes is the curve of ONE label -- the
+#: weight-one mixed Pauli.  That curve IS the notion only where the
+#: dominant-label claim holds, and is a lower bound on it outside.
+#:
+#: The range widened on 2026-08-31 (evening) and this is where it is stated:
+#: `stab_chain.py`'s `(j,i)` chain searches ALL `h = 0..n` exactly and finds
+#: `h = 1` attaining both strong maxima at every `T <= 4n` for `n = 8..64`
+#: (`q = 2`), and -- restricted to `h <= 6`, which is labelled a RESTRICTED max
+#: on every row it produces -- at every `T <= 3.2n` out to `n = 1024`.  Before
+#: that the range was `n <= 14`, `T <= 12`.
+IDENTIFICATION = ('the curve of the weight-one mixed Pauli (h = 1); equals the '
+                  'notion where the dominant-label claim holds, and is a lower '
+                  'bound on it outside')
+IDENTIFICATION_RANGE = dict(
+    exhaustive_all_h=dict(q=2, n_max=64, T_max='4n',
+                          route='stab_chain.py argmax/argmax64/deep'),
+    restricted_h_le_6=dict(q=2, n_max=1024, T_max='3.2n',
+                           route='stab_chain.py margin/margin1024'),
+    dense_2n_gate=dict(q=(2, 3), n=(8, 10, 12), also=dict(q=2, n=14),
+                       T_max=12, route='stab_chain.py gate/gate14'),
+    legacy_all_label_sweep=dict(q=2, n_max=14, T_max=12,
+                                route='all_notions.json'),
+    exception='n=2: the argmax has Pauli support 2 and the sectors tie')
+
+
+def _identified(status, n, T=None):
+    """ Qualify a `[V]` with WHERE THE LABEL CLAIM IS VERIFIED at this `n, T`.
+
+    Applied in `record()` to every status that starts `[V]`, and to no other:
+    an `[X]` control and an `[R]` refusal are already saying something stronger
+    and must not be relabelled.  The qualifier goes in `status` and not in
+    `note` because `status` is the field the status board and every downstream
+    reader use, and `note` is the field nothing reads (F51).
+    """
+    if not str(status).startswith('[V]'):
+        return status
+    tail = str(status)[3:]
+    if n is None:
+        return status
+    if n <= 64 and (T is None or T <= 4*n):
+        return '[V]' + tail
+    if n <= 1024:
+        return '[V | label claim: h<=6 restricted max]' + tail
+    return '[V | label claim]' + tail
+
+
 def record(rows, **kw):
     row = dict(family='perfect_matching', notion='relative_strong',
                sector='mixed', q=2, n=None, T=None, value=None, route=None,
                unit=LAYERS, eps_unit=RELATIVE_UNIT,
-               status='[V]', tolerance=None, cost_seconds=None,
+               status=None, tolerance=None, cost_seconds=None,
+               identification=IDENTIFICATION,
+               identification_range=IDENTIFICATION_RANGE,
                generated_by=GENERATED_BY, code_version=CODE_VERSION)
     row.update(kw)
+    if row['status'] is None:
+        row['status'] = '[V]'
+    row['status'] = _identified(row['status'], row.get('n'), row.get('T'))
     rows.append(row)
 
 
@@ -592,6 +647,7 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
     range is part of the claim.**  `n = 4, 6, 10` were added on 2026-08-31 and
     did not weaken the claim -- they measured where it starts.
     """
+    E.assert_series_covers_label_claim(ns, 'mixed_chain.stage_relative_strong (relative_strong depth series)')
     # 8 s, MEASURED (6.1 s on the 15 sizes, 2026-08-31), not guessed.  The
     # first estimate here was 40 s and `cap.check` reported it as a COST MODEL
     # MISS -- which is the module doing its job, so the number was corrected
@@ -750,8 +806,8 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
 #: the only points on the panel where the recorded value IS `additive_strong`
 #: rather than a lower bound on it -- the load-bearing points, not the small-n
 #: decoration.  Cost: `0.02 s` for all four together.
-ADDSTRONG_SIZES = (4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384,
-                   512, 768, 1024, 2048, 4096)
+ADDSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64, 96, 128, 192, 256,
+                   384, 512, 768, 1024, 2048, 4096)
 
 #: The two deliverable targets, as in every other section-2 panel.
 ADDSTRONG_EPSS = (1e-2, 1e-4)
@@ -1269,6 +1325,7 @@ def stage_additive_strong(ns=ADDSTRONG_SIZES, q=2, epss=ADDSTRONG_EPSS):
        so the refusal is shown to fire.
     6. The transposed applier, recorded as a control.
     """
+    E.assert_series_covers_label_claim(ns, 'mixed_chain.stage_additive_strong (additive_strong / measurable_strong depth series)')
     # 45 s, MEASURED (44.7 s on this grid).  25 s of it is the 16 curves at
     # smax=110, of which the n=4096 build alone is 12.5 s; the four gates and
     # the two controls (which rebuild n=4096 once and n=128 twice) are the

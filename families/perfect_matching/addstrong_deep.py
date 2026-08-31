@@ -80,6 +80,7 @@ from pathlib import Path
 import numpy as np
 
 from . import cap
+from . import ensemble as E
 from . import mixed_chain as MC
 from .ladder import lam_star, log_Lam as log_Lam_interior
 
@@ -106,7 +107,8 @@ LAYERS = 'layers (depth)'
 #: rather than a lower bound on it.  They cost milliseconds and they are where
 #: the form is WORST; recording them is `PATTERN.md` 2.2's "record the range,
 #: do not pad it", read in the direction that keeps the bad end visible.
-DEEP_SIZES = (4, 6, 8, 10, 12, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096)
+DEEP_SIZES = (4, 6, 8, 10, 12, 14, 16, 32, 64, 128, 256, 512, 1024, 2048,
+              4096)
 
 #: Targets, `1e-1 .. 1e-20`.  The deviation gauge's cost does not depend on
 #: the target, so the axis is free; `1e-20` is where `tau_1` is large enough
@@ -912,6 +914,7 @@ def stage_sweep(q=2, ns=DEEP_SIZES, epss=DEEP_EPSS):
     so nothing has checked that the weight-one mixed Pauli is the additive
     argmax at those `q`. Those rows are LOWER BOUNDS and say so in `status`.
     """
+    E.assert_series_covers_label_claim(ns, 'addstrong_deep.stage_sweep (deep additive_strong series)')
     c = constants(q)
     # 70 s, and DELIBERATELY on the high side.  MEASURED on the 14-size grid:
     # 65.2 / 25.7 / 23.6 s at q = 2 / 3 / 5 on a cold run, 16-17 s at every q

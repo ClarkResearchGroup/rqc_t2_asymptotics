@@ -26,6 +26,9 @@
 \providecommand{\vectorize}{\operatorname{vec}}
 \providecommand{\TVD}{\operatorname{TVD}}
 \providecommand{\Err}{\operatorname{Err}}
+\providecommand{\supp}{\operatorname{supp}}
+\providecommand{\Stab}{\operatorname{Stab}}
+\providecommand{\eps}{\varepsilon}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{definition}[proposition]{Definition}
@@ -508,6 +511,129 @@ constant on classes. \textbf{[VERIFIED]} here to $1.3\times10^{-16}$. This is
 not bookkeeping: it makes $L$ its own time-reversal, so the \emph{ratio} gauge
 $u=P/\Pi-1$ evolves as $u\mapsto Lu$ with no separate applier. See
 \S\ref{sec:gauge} for why that matters more than it sounds.
+
+\subsection*{The mixed sector's $(j,i)$ stabiliser chain --- the exact per-label
+diagonal at every weight}
+\label{sec:stabchain}
+
+\S\ref{sec:lump} is the \emph{same-sign} statement. The mixed sector needs its
+own, and it is the one that retires the strong notions' dominant-label
+assumption, so it is written out here with the transition law rather than left
+as an existence claim. Implemented in
+\texttt{families/perfect\_matching/stab\_chain.py}.
+
+Fix a mixed query label $b$ and write $S=\supp(b)=\{i:b_i=0\}$ for its
+\emph{Pauli support}, $h=|S|$. (The mixed label convention inverts: $a_i=1$ is
+the identity Pauli, the rank-one projector the global twirl fixes.) Let
+\[
+  j(a)=|\supp(a)\cap S|,\qquad i(a)=|\supp(a)\setminus S| .
+\]
+
+\begin{proposition}[The $(j,i)$ chain]
+\label{prop:jichain}
+The orbits of $\Stab(b)=S_h\times S_{n-h}$ on mixed labels are exactly the
+level sets of $(j,i)$, so there are $(h+1)(n-h+1)$ of them against $2^n$
+labels. The uniform perfect-matching layer is $S_n$-equivariant, hence
+$\Stab(b)$-invariant, hence \emph{strongly lumpable} on those orbits, and
+$R_b^{(T)}$ is constant on them at every $T$. Consequently
+\[
+  K^T(b,b)=M^T\big[(h,0),(h,0)\big],\qquad
+  \TVD_b(T)=\sum_{(j,i)}\big(P_T[(j,i)]-\Pi[(j,i)]\big)^+ ,
+\]
+with $M$ the lumped layer and $\Pi[(j,i)]=\binom{h}{j}\binom{n-h}{i}
+(q^2-1)^{j+i}/(q^{2n}-1)$ in \textbf{mass} coordinates. \textbf{[DERIVED]}
+\end{proposition}
+
+\noindent The first identity is the point. The orbit $(j,i)=(h,0)$ says
+$\supp(a)=S$, i.e.\ $a=b$: \textbf{$b$'s own orbit is a singleton}, so the
+per-label diagonal is a lumped class-to-class entry with multiplicity $1$ and
+needs no multiplicity correction. Every other orbit has $m(j,i)=\binom{h}{j}
+\binom{n-h}{i}>1$ and the row readout does carry it --- once, in $\Pi$, never in
+the state. The family-independent halves are \texttt{lem:equivariance} and
+\texttt{lem:gramcollapse} in \texttt{theory/convergence\_reductions.tex}; what
+is PM-specific, and is the content below, is the transition law.
+
+At $h=1$ this is \texttt{mixed\_chain.py}'s $(k,s)$ chain under
+$(j,i)=(s,\,k-s)$; at $h=0,n$ it collapses to the support-size chain. So the
+three chains in this family are one construction at three widths.
+
+\paragraph{The transition law, and the two ways to get it.}
+Colour each site by its pair of memberships: $A$ (in $S$, in $\supp a$), $B'$
+(in $S$, not), $C$ (not in $S$, in $\supp a$), $D$ (neither), with counts
+$(j,\,h-j,\,i,\,n-h-i)$. An edge of the matching is \emph{touched} iff it has an
+endpoint in $\supp a$; an untouched edge is identity on both sites and the mixed
+edge kernel fixes it. A touched edge resamples uniformly over the $q^4-1$
+non-identity two-site Paulis, giving both sites non-identity with weight
+$w_0=(q^2-1)/(q^2+1)$ and exactly one with weight $w_1=1/(q^2+1)$ each,
+$w_0+2w_1=1$. Writing $t_2,t_1,t_0$ for the numbers of touched edges with
+$2,1,0$ endpoints in $S$, the increment law per edge is
+\[
+  t_2:\ (2,0)\ w_0,\ (1,0)\ 2w_1;\qquad
+  t_1:\ (1,1)\ w_0,\ (1,0)\ w_1,\ (0,1)\ w_1;\qquad
+  t_0:\ (0,2)\ w_0,\ (0,1)\ 2w_1,
+\]
+and $(j',i')$ is the independent sum over the $t_2+t_1+t_0$ touched edges. Two
+routes reach it and both are exact:
+
+\begin{enumerate}
+\item \emph{Pairing profile.} Sum the four-block profile of a uniform perfect
+matching --- six cross counts $m_{uv}$ and four within-block counts $k_u$, with
+$N(m)=\prod_u |u|!\,/\,(\prod_{u<v}m_{uv}!\prod_u 2^{k_u}k_u!)$ and
+$P(m)=N(m)/(n-1)!!$ --- and note that the law depends on the profile only
+through $t_2=k_A+m_{AC}$, $t_1=m_{AB}+m_{AD}+m_{BC}$, $t_0=k_B+m_{BD}$
+(Theorist, 2026-08-31).
+\item \emph{One-vertex conditioning}, which is what \texttt{stab\_chain.py}
+implements. Distinguish one vertex; its partner is uniform over the other $N-1$
+vertices and, conditioned on it, the remaining $N-2$ carry a uniform perfect
+matching. Recursing on the colour census $(a,b,c,d)$ gives the joint law of
+$(j',i')$ directly, with no profile sum and no double-factorial closed form.
+\end{enumerate}
+
+\noindent Route 2 shares \emph{no} combinatorics with \texttt{cross\_pair\_law},
+which is why its agreement with \texttt{mixed\_chain.py} at $h=1$
+($2.3\times10^{-13}$ over $T\le8$, $n\le12$) is evidence about both files rather
+than a restatement.
+
+\paragraph{Gated against the dense $2^n$ route.} Every $h=0,\dots,n$, both
+readouts, $T\in\{1,2,4,8,12\}$, at $q=2,3$ for $n=8,10,12$ and $q=2$ for
+$n=14$ --- i.e.\ the whole reach of the dense route: the absolute disagreement
+on $K^T(b,b)$ is $\le8.0\times10^{-15}$ and on $\TVD$ is
+$\le1.6\times10^{-14}$. \textbf{[VERIFIED here]} The comparison is taken in
+those units and not in the relative one, because the dense route propagates
+$R_b$ in the absolute gauge and carries $\sim\eps_{\mathrm{mach}}$ on
+$K^T(b,b)$; dividing by $\pi(b)$ divides that error by $\pi(b)$ too, and at
+$q=3$, $n=8$, $h=7$, $T=12$ the same cell disagrees by $1.3\times10^{-8}$
+relative and $1.6\times10^{-17}$ absolute. Restricted to cells where the dense
+deviation clears $10^{-6}$ in absolute probability, the relative disagreement is
+$\le3.5\times10^{-9}$. Five deliberate corruptions were fed to the gate; four
+fire (see \texttt{working\_notes.md}).
+
+\paragraph{What it says about the label claim.} The reduction is exact and says
+nothing about \emph{where} the max lands; that stays measured, and the chain is
+cheap enough to measure it exhaustively:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+measurement & range & result \\
+\midrule
+$h=1$ attains both strong maxima & $q=2$, $n=8$--$48$, all $h$, $T\le40$ &
+  yes, tie count $1$ above saturation \\
+\quad same, deviation gauges & $q=2$, $n=8$--$64$, all $h$, $T\le4n$ & yes \\
+\quad same, restricted to $h\le6$ & $q=2$, $n=16$--$1024$, $T\le3.2n$ & yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The margin $d(h{=}1)/d(h{=}2)$ on the exact per-label diagonals is
+\textbf{not} flat in depth at small $n$: it rises to a peak near $T\approx8$--$12$
+and falls to an asymptote --- $12.6\to11.94$ at $n=8$, $31.0\to24.02$ at $n=12$,
+$46.2\to37.18$ at $n=14$, $66.7\to56.89$ at $n=16$ --- and is flat to four
+digits from about $n=24$. So a margin quoted at $T\approx8$ is the peak and not
+the plateau. The worst case over the depth window is at $T=1$ and grows slowly:
+$7.76$, $10.33$, $12.27$, $14.22$, $14.80$ at $n=16,32,64,256,1024$. The plateau
+grows like $n^2$: $329$, $1400$, $5754$, $23309$, $93807$, $376360$ at
+$n=32,64,128,256,512,1024$. \textbf{[VERIFIED here]}
 
 \subsection*{The rank collapse --- and what it is not}
 \begin{proposition}[Rank collapse]

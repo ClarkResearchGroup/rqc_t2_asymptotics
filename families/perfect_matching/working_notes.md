@@ -2856,3 +2856,208 @@ never wrong; its range now has a measured bottom.
 family's declared reach — so `q = 5` raised at `n = 4096` while `q = 2, 3` did
 not. A `bit_length` fallback, entered only where the decimal path raises, so
 every previously recorded value is reproduced bitwise rather than to tolerance.
+
+## 2026-08-31 (evening) — the `(j,i)` stabiliser chain: exact per-label strong notions at every weight
+
+`stab_chain.py`, `tests/test_pm_stab_chain.py`,
+`reference/stab_chain.json` (stages `gate`, `gate14`, `corrupt`, `argmax`,
+`argmax64`, `deep`, `margin`, `margin1024`).
+
+### 1. What it closes
+
+The strong notions were quoted to `n = 1024` / `4096` on one label; the
+identification of the computed number with the notion was verified only where
+the dense `2^n` route reaches. Three facts close it and two already existed:
+Theo's `lem:gramcollapse` (pair max sits on a diagonal, unconditional) and
+`lem:equivariance` (`S_n` makes the diagonal a class function), both in
+`theory/convergence_reductions.tex` at `76fe0b0`. This file is the third: the
+exact per-label diagonal AND per-label row `l1` functional at **every** Pauli
+support `h`, in `(h+1)(n-h+1)` states.
+
+### 2. The transition law — the one-vertex recursion, not the profile sum
+
+The auditor priced this at a day (F52 gate 2) and named the obstacle: the joint
+matching statistics of `h >= 2` marked sites. The route here does not need
+them. Colour sites by `(in supp b?, in supp a?)` into four classes; distinguish
+one vertex; its partner is uniform over the other `N-1`, and conditioned on it
+the rest is a uniform PM on `N-2`. Memoise on the colour census `(a,b,c,d)`.
+That is 40 lines and it shares **no** combinatorics with `cross_pair_law` —
+which is what makes the `h = 1` agreement with `mixed_chain.py`
+(`2.3e-13`, `n <= 12`, `T <= 8`) evidence about both files.
+
+Theo derived the same kernel independently the same afternoon by the
+four-block pairing profile, and reduced the six cross counts to the same three
+numbers `(t2, t1, t0)`. Two derivations, one law; his is in the message thread
+and both are recorded in `theory.tex` §`sec:stabchain`.
+
+### 3. What the gate cost, and the unit that made it fail on correct data
+
+First version asserted a RELATIVE agreement at `1e-9` and **failed on correct
+data**: `q = 3, n = 8, h = 7, T = 12` disagreed by `1.3e-8`. It is the dense
+route's own floor. Both routes compute `K^T(b,b)`, a probability; the relative
+deviation divides by `pi(b)`, so it divides the dense route's `eps_mach`
+absolute error by `pi(b)` too — `1.6e-17` absolute reads as `1.3e-8` relative
+at `pi = 4.9e-2`, and far worse at smaller `pi`. **The comparison's unit is not
+the notion's unit.** The gate now asserts `|Δd| pi(b)` against `1e3 eps_mach`
+and `|ΔTVD|` against `1e3 * row_functional_floor(n)`, and keeps the relative
+number as a *scoped* assertion on cells clearing `1e-6` in absolute
+probability.
+
+Gate results, every `h = 0..n`, both readouts, `T in {1,2,4,8,12}`:
+
+| n | q | abs on `K^T(b,b)` | abs on TVD | rel (live cells) |
+|---|---|---|---|---|
+| 8 | 2 | 2.66e-15 | 2.84e-15 | 3.45e-11 |
+| 8 | 3 | 2.66e-15 | 4.11e-15 | 2.11e-09 |
+| 10 | 2 | 5.33e-15 | 3.66e-15 | 1.62e-10 |
+| 10 | 3 | 5.54e-15 | 1.24e-14 | 2.87e-09 |
+| 12 | 2 | 7.99e-15 | 2.13e-15 | 7.20e-11 |
+| 12 | 3 | 7.99e-15 | 1.55e-14 | 3.46e-09 |
+| 14 | 2 | 7.99e-15 | 2.04e-15 | 5.24e-10 |
+
+Strong-lumpability spread on the full `2^n` kernel: `<= 1.4e-15`. Global pair
+max over global diagonal max: **exactly `1.000000000000` at every cell** — the
+Gram statement, measured where it can be.
+
+### 4. The corruption table — four fire, one is blind and the blindness is structural
+
+| corruption | abs diag | abs TVD | fires |
+|---|---|---|---|
+| none | 2.66e-15 | 2.84e-15 | — |
+| `uniform_partner` (partner uniform over COLOURS, not vertices) | 2.00e-01 | 3.18e-01 | yes |
+| `swap_edge_weights` (`w0 <-> 2w1`; wrong ensemble, same matching) | 1.04e-01 | 4.34e-01 | yes |
+| `density_reference` (per-label reference in a mass sum) | 2.66e-15 | 8.50e-01 | yes |
+| `allones_support_measure` (`Pi[(0,0)] = 1/Z` not `0`) | 2.66e-15 | 2.84e-15 | **no** |
+| `transpose` (columns propagated) | 2.66e-15 | 8.38e-01 | yes |
+
+Two readings, both worth having. **The diagonal is blind to three of the four
+firing corruptions** — `PATTERN.md` 0.6 item 1's blindness measured on this
+route, and C1 Class 1's "ratio routes have no cheap multiplicity guard" as
+well: the multiplicity at `(h,0)` is `1`, so a multiplicity error cannot reach
+the diagonal at all. **And `allones_support_measure` moves nothing**, for a
+structural reason rather than a tolerance: `(0,0)` is unreachable from any
+state with non-empty support, so `P_T[(0,0)] = 0` and the term enters as
+`(0 - 1/Z)^+ = 0`. What catches it is a check on the REFERENCE
+(`mixed_chain.assert_marked_reference`'s exact-zero clause), not on the
+readout. Pinned as a limit of the gate in `test_gate_is_blind_to_the_corruption`.
+
+### 5. The exhaustive search — `h = 1` attains both maxima, and the depth range is the news
+
+| what | range | result |
+|---|---|---|
+| all `h`, absolute gauge | `q=2`, `n = 8..48`, `T <= 40` | `h=1` attains both maxima at every cell |
+| all `h`, absolute gauge | `q=2`, `n = 64`, `T <= 40` | same |
+| all `h`, both deviation gauges | `q=2`, `n = 8..64`, `T <= 4n` | same |
+| `h <= 6` (RESTRICTED, labelled) | `q=2`, `n = 16..1024`, `T <= 3.2n` | same |
+
+Against a claim previously verified at `T <= 12` and read at `T = 191..1545`.
+At `n = 64` the deep window is `T <= 256` and at `n = 1024` it is `T <= 3276`,
+which is past the deepest depth any recorded number is read at.
+
+**`h = 1` ATTAINS the max; it is not always the unique argmax.** At shallow
+depth many `h` have `TVD = 1` to 16 digits — `n = 64, T = 1` is a **13-way
+tie** and a bare `argmax` returns `h = 6` — so the first version of the
+assertion (`argmax == 1`) failed on correct data at `n = 48`. `PATTERN.md` 2.1
+exactly: report the tie count, do not read an argmax out of a saturated max.
+The recorded `additive_max_tied_to_depth` is the deepest `T` at which the max
+is still a tie: `0, 0, 0, 0, 1, 2, 3` at `n = 8, 12, 16, 24, 32, 48, 64`.
+
+### 6. The margin, and a correction to the recorded numbers
+
+`d(h=1)/d(h=2)`, exact per-label diagonals, **is not flat in depth at small
+`n`**. It rises to a peak near `T = 8..12` and falls to an asymptote:
+
+| n | peak (T~8-12) | asymptote |
+|---|---|---|
+| 8 | 12.65 | 11.944 |
+| 10 | 19.54 | 16.172 |
+| 12 | 31.02 | 24.022 |
+| 14 | 46.24 | 37.179 |
+| 16 | 66.70 | 56.894 |
+
+`auditor_suggestions.md` F50 records `12.8, 19.9, 31.0, 46.7` at `n = 8,10,12,
+14` as "the plateau value, reached by `T ~ 8` and flat to `T = 40`". Those are
+**peak** values; the curve is still falling at `T = 40` at those sizes and the
+plateau is 7–20% lower. The direction of the correction is unfavourable and
+the conclusion is unchanged. Flat to four digits from about `n = 24`.
+
+Plateau values: `329.1, 1400.5, 5754.2, 23308.6, 93806.6, 376360.5` at
+`n = 32, 64, 128, 256, 512, 1024` — about `0.32 n^2` at `q = 2`. The class-
+lumped proxy F52 reports (`67` at `n=16`, `93800` at `n=512`) is close but not
+the same object: the exact per-label figures are `56.9` and `93806.6`.
+
+Worst case over the whole depth window is at `T = 1` and grows slowly:
+`7.76, 10.33, 12.27, 13.51, 14.22, 14.60, 14.80` at
+`n = 16, 32, 64, 128, 256, 512, 1024`. That is the number a claim should rest
+on, not the plateau.
+
+### 7. Reach and cost, per stage, all inside 120 s
+
+| stage | what | reach | cost |
+|---|---|---|---|
+| `gate` | dense gate, every `h`, `q=2,3` | `n = 12` | 3.6 s |
+| `gate14` | same, `q=2` | `n = 14` (2.00 GiB dense layer) | 12.7 s |
+| `argmax` | all `h`, `T<=40` | `n = 48` | 21.0 s |
+| `argmax64` | all `h`, `T<=40` | `n = 64` | 53.2 s |
+| `deep` | all `h`, `T<=4n`, deviation gauges | `n = 64` | 71.4 s |
+| `margin` | `h<=6`, `T<=3.2n` | `n = 768` | 67.9 s |
+| `margin1024` | `h<=6`, `T<=3276` | `n = 1024` | 80.7 s |
+
+The all-`h` cost is the BUILD and it is `O(n^4)` memo states (`~4.5e6` at
+`n = 64`), not the propagation. Two things were tried:
+
+* **Vectorising the row assembly** (place the census array into a padded
+  `(h+1) x (n-h+1)` block and reshape, instead of a Python loop over
+  nonzeros). `60 s -> 57 s` at `n = 64` — i.e. it was **not** the bottleneck,
+  contrary to the estimate. Kept anyway; it is simpler.
+* **Sharing the memo across `h`** — `F(a,b,c,d)` does not depend on `h`, so
+  one memo would cut `4.5e6` states to `4.1e5`, an 11x win. **Rejected on
+  memory**: the shared memo holds `~1.9e8` floats (1.5 GB) at `n = 64` against
+  `~6e7` for the per-`h` one. Recorded so it is not re-attempted.
+
+### 8. `n = 14` was missing from three of the four depth series
+
+Every strong/weak depth grid jumped `12 -> 16`. `n = 14` is the LARGEST size in
+the dominant-label claim's verified window, i.e. the last point on those panels
+where the recorded value IS the notion rather than a lower bound. The series
+looked complete because nothing was missing *from the grid*.
+
+Added to `ladder.DEPTH_SIZES`, `mixed_chain.RELSTRONG_SIZES` and
+`ADDSTRONG_SIZES`, `addstrong_deep.DEEP_SIZES`, and all four stages re-run.
+The guard is `ensemble.assert_series_covers_label_claim(sizes, what)` against
+`ensemble.LABEL_CLAIM_SIZES = (4,6,8,10,12,14)`, called at the top of each of
+the four stages and exercised in both directions in
+`test_pm_stab_chain.py::test_series_grids_cover_the_label_claim_window`.
+`tests/test_pm_depth_series.py`'s pinned row counts moved accordingly (19->20,
+18->19, 20->21, 14->15 sizes).
+
+### 9. One bug this work found in the code it called
+
+`dense_reference` first used `shared.notions.row_functionals` on the
+`(n+1) x 2^n` representative-row BLOCK. That function reads `K[i,i]` for the
+diagonal, which is the wanted entry only on a SQUARE kernel; on a block the
+wanted entry is `K[i, rows[i]]`. It returned `-1.0` at `T = 1` and the gate
+failed by `2.6e4`. `rows.row_functionals` already carries the corrected
+version (SF4, marked for promotion) and is what the file uses now. The failure
+was loud only because a gate was watching; the same slip in an ungated route
+returns a plausible curve.
+
+### 10. F51 applied: the label claim's range now reaches `status`
+
+`mixed_chain.record()` gains `identification` and `identification_range` on
+every row, and `_identified()` qualifies every status that starts `[V]` — and
+only those, so an `[X]` control and an `[R]` refusal keep saying the stronger
+thing they were already saying. Counts after the re-run:
+
+| stage | `[V]` | `[V \| label claim: h<=6 restricted max]` | `[V \| label claim]` |
+|---|---|---|---|
+| `relative_strong` | 66 | 48 | 0 |
+| `additive_strong` | 44 | 32 | 8 |
+| `additive_strong_eps` | 0 | 36 | 18 |
+
+The boundary is the exhaustive all-`h` search's range (`n <= 64`, `T <= 4n`),
+which is the widest thing that is a search rather than a claim. `n = 2048,
+4096` fall past even the `h <= 6` restricted range and read `[V | label
+claim]`. Pinned in `test_pm_stab_chain.py`, on both sides of the boundary —
+the test asserts it saw rows of each kind, because a one-sided version would
+pass on a file where the qualifier was applied to everything.

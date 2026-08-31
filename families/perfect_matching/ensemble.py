@@ -26,6 +26,43 @@ different decay rate, and every structural oracle passes on the wrong one
 #: edge-averaging (`shared/registry.py`).
 LAYER_RULE = 'uniform_random_matching'
 
+#: THE SIZES AT WHICH A DOMINANT-LABEL CLAIM IS VERIFIABLE HERE -- i.e. where
+#: the dense `2^n` route reaches and an all-label sweep has actually been run.
+#: `q = 2`; `n = 2` is a recorded exception on the mixed side.  Kept here, in
+#: the family's declarative module, because FOUR files' depth grids have to
+#: cover it and until 2026-08-31 none of them did: every strong/weak depth
+#: series jumped `12 -> 16` and dropped `n = 14`, the LARGEST size in the
+#: window and the only one on those panels carrying no assumption.  The grids
+#: looked complete because nothing was missing FROM THE GRID.
+LABEL_CLAIM_SIZES = (4, 6, 8, 10, 12, 14)
+
+
+def assert_series_covers_label_claim(sizes, what,
+                                     window=LABEL_CLAIM_SIZES):
+    """ A depth series must not skip a size inside its own label-claim window.
+
+    The window is the set of `n` at which the recorded value IS the notion
+    rather than a lower bound on it, so those are the points a figure marks as
+    verified and the ones a reader checks a formula against.  A grid that
+    omits one is invisible in the data -- the series is complete on its own
+    grid -- which is why this is an assertion and not a constant.
+
+    Only sizes `<= max(sizes)` are required: a series that stops at `n = 12`
+    is short, not holed, and this check is about holes.
+    """
+    have = set(int(x) for x in sizes)
+    top = max(have) if have else 0
+    missing = sorted(n for n in window if n <= top and n not in have)
+    if missing:
+        raise AssertionError(
+            f'{what}: the depth series runs to n={top} but omits '
+            f'{missing} -- sizes inside the dominant-label claim\'s verified '
+            f'window {window}. Those are the only points on the panel where '
+            f'the recorded value IS the notion rather than a lower bound, so '
+            f'a gap there is a gap in exactly the load-bearing part. Add them '
+            f'to the grid (they cost milliseconds on every lumped route).')
+    return tuple(sorted(have))
+
 
 def matchings(n):
     """ Every perfect matching of `K_n`, as a tuple of `(i, j)` pairs, `i < j`.

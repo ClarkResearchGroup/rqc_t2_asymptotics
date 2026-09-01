@@ -445,32 +445,15 @@ def stage_amplitude(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
 #: Only the second margin moves with `n`, and it moves like `n^-3`: ~4 decades
 #: of room remain at `n = 100`.  Re-measure both sides before carrying this
 #: tolerance to another family or another sector; do not inherit it.
-DEGEN_TOL = 1e-10
+# DEGEN_TOL and close_multiplet are spectrum.py's -- imported, not copied.
+# They were duplicated here, spectrum.py's copy had ZERO consumers, and the
+# two calibrations had already drifted (3.6e-3 same-sign n=16 q=5 against
+# 4.4e-3 mixed n=12 q=2).  A tolerance with two homes is two tolerances.
+from . import spectrum as SP                                       # noqa: E402
+DEGEN_TOL = SP.DEGEN_TOL
+close_multiplet = SP.close_multiplet
 
-#: The tolerance on the two CONSEQUENCES of a closed cut (below).  Looser than
-#: `DEGEN_TOL` because they are `O(2^n)`-term sums of eigenvector entries, not
-#: eigenvalues: measured `5.4e-13` at the worst point of `n = 6..12`, `q = 2,3`.
 ORBIT_TOL = 1e-8
-
-
-def close_multiplet(w_desc, r, tol=DEGEN_TOL):
-    """ The smallest `r' >= r` whose cut falls BETWEEN two distinct levels.
-
-    `w_desc` is the spectrum in DESCENDING order, unit eigenvalue included at
-    index 0, so `r` counts non-unit modes and the cut sits between
-    `w_desc[r]` and `w_desc[r+1]`.  Raises rather than returning a rank if the
-    multiplet runs off the end of the supplied spectrum -- an unclosable cut is
-    not a smaller problem than a cut inside a multiplet.
-    """
-    if r < 1:
-        raise ValueError(f'rank must be >= 1, got {r}')
-    rr = int(r)
-    while rr + 1 < len(w_desc) and w_desc[rr] - w_desc[rr + 1] <= tol:
-        rr += 1
-    if rr + 1 >= len(w_desc):
-        raise AssertionError(f'no closed cut at or below r={r}: the multiplet '
-                             f'runs to the end of the supplied spectrum')
-    return rr
 
 
 def cut_diagnostics(w_desc, V_desc, p, orbit, b, r, pib):

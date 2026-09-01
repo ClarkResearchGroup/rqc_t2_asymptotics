@@ -64,11 +64,11 @@
     argmax, depth-independent, not the curve; record sector, verified range,
     exceptions, tie count and `pi(argmax)/pi_max`.
 17. **Fix the truncation rank per sector and per label.** `r` is legal iff
-    `D(r) = ln(lambda_r/lambda_next) / ln(1/lambda_1) = Theta(1)`, `lambda_next`
-    the largest discarded eigenvalue with amplitude at your label. If none
-    qualifies, the top is a continuum: escalate.
+    `D = ln(lambda_1/lambda_next) / ln(1/lambda_1) = Theta(1)` (`lem:truncexp`),
+    `lambda_next` the largest discarded eigenvalue with amplitude at your label.
+    If none qualifies, the top is a continuum: escalate.
 18. **Cut at cluster boundaries, never inside a multiplet**, where the quantity
-    is basis-dependent and is not a number (`lem:cutbasis`).
+    is basis-dependent, not a number (`lem:cutbasis`).
 19. **Measure `c_i(a*)`; do not infer it from group theory.** A mode not fixed
     by the stabiliser of `a*` has zero amplitude there, so a rank without its
     label is not reusable.

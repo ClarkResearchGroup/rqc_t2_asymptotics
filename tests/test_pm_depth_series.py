@@ -74,10 +74,10 @@ HOUSE = ('family', 'sector', 'notion', 'n', 'q', 'T', 'value', 'route',
 SECTIONS = (('anticoncentration', 'depth', 43*2),
             ('ladder', 'additive_weak_depth', 23*2*2),
             ('ladder', 'additive_weak_depth_tvd', 23*2*2),
-            ('mixed_chain', 'relative_strong', 20*3*2 + 1),
-            # 22 sizes x 2 targets x 2 notions, + 2 multiplicity controls,
+            ('mixed_chain', 'relative_strong', 23*3*2 + 1),
+            # 27 sizes x 2 targets x 2 notions, + 2 multiplicity controls,
             # + 4 chi^2-bridge slack rows, + 1 floor probe, + 2 transposed
-            ('mixed_chain', 'additive_strong', 22*2*2 + 2 + 4 + 1 + 2),
+            ('mixed_chain', 'additive_strong', 27*2*2 + 2 + 4 + 1 + 2),
             ('mixed_chain', 'additive_strong_eps', 3*9*2),
             # 16 sizes x 20 targets x 2 notions, per q
             ('addstrong_deep', 'deep_q2', 16*20*2),
@@ -182,13 +182,13 @@ def test_accessors_carry_the_sizes_the_captions_claim():
     assert len(S.relweak_depth()['n']) == 39
     assert len(S.addweak_depth()['n']) == 23
     assert len(S.addweak_depth(unit='tvd')['n']) == 23
-    assert len(S.addstrong_depth()['n']) == 22
+    assert len(S.addstrong_depth()['n']) == 27
     assert len(S.addstrong_depth(epss=EPS9,
                                  section='additive_strong_eps')['n']) == 3
     for q in (2, 3, 5):
         assert len(S.addstrong_zero_depth(q)['n']) == 16
     rs = S.relstrong_depth()
-    assert len(rs['n']) == 20
+    assert len(rs['n']) == 23
     assert rs['refusals'] == [], (
         'a crossing is now refused; the sec:rv-relstrong caption says "every '
         'crossing is below its round-off floor" and would no longer be true')

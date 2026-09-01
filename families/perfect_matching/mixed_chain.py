@@ -461,8 +461,9 @@ def assert_diagonal_curve(n, q, smax=40, tol=1e-9):
 #: figure's largest solid marker was `64` for a grid reason and not a
 #: verification one. Uneven spacing is the right trade: a tidy grid that omits
 #: the sizes we can vouch for is the worse failure.
-RELSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64, 80, 96, 128, 192,
-                   256,
+#: `20, 28, 40` added with them, for the reason `ADDSTRONG_SIZES` gives.
+RELSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 64, 80,
+                   96, 128, 192, 256,
                    384, 512, 768, 1024)
 
 #: Targets.  `eps = 1` is not a deliverable -- it is the GATE coordinate:
@@ -903,8 +904,15 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
 #: `80` added 2026-08-31 (night), for the reason `RELSTRONG_SIZES` gives: it
 #: is the top of the range on which this curve IS `additive_strong` rather
 #: than a lower bound on it, and the grid jumped `64 -> 96` straight over it.
-ADDSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64, 80, 96, 128, 192,
-                   256, 384, 512, 768, 1024, 2048, 4096)
+#: `20, 28, 40` join it in the same pass: they are inside the verified band
+#: and the grid sampled it at `16, 24, 32, 48`, so three of the sizes we can
+#: vouch for had no plottable point.  `88` and `100` join it too and are
+#: NOT verified -- the cross-sector step has no same-sign value there -- but
+#: they are sizes with real data and a pale marker at a size we computed is
+#: better than no marker at a size we computed.
+ADDSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 64, 80,
+                   88, 96, 100, 128, 192, 256, 384, 512, 768, 1024, 2048,
+                   4096)
 
 #: The two deliverable targets, as in every other section-2 panel.
 ADDSTRONG_EPSS = (1e-2, 1e-4)

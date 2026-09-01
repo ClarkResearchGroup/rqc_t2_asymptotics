@@ -18,6 +18,7 @@
 \newtheorem{lemma}[proposition]{Lemma}
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
+\newtheorem{corollary}[proposition]{Corollary}
 
 \title{The Two Approximations:\\ Dominant Eigenvector, Dominant Label}
 \author{RQC 2nd-Moment Convergence-Rate Project}
@@ -1910,14 +1911,72 @@ Two consequences:
         In the mixed sector, $r=2$ moves the exponent from
         $g_{\rm out}(1)=\Theta(q^{-n})$ to $g_{\rm out}(2)\approx0.2$, i.e.\ from
         a handover depth of $q^{n}$ to one of order ten.
-  \item \textbf{The cluster may be treated as exactly degenerate at accessible
-        depths.} \eqref{eq:singlerate} costs $s\,g_{\rm in}$, which at
-        $g_{\rm in}=\Theta(q^{-n})$ and any polynomial depth is beyond every
-        floor in \texttt{numerics.tex}. This is the one place where the word
-        ``degenerate'' \emph{is} legitimate --- as a controlled approximation
-        with the error term \eqref{eq:singlerate} attached, not as a description
-        of the spectrum.
+  \item \textbf{The cluster may be treated as exactly degenerate --- but only
+        above a threshold in $n$, and only for a readout without cancellation.}
+        \eqref{eq:singlerate} costs $s\,g_{\rm in}$. This is the one place where
+        the word ``degenerate'' \emph{is} legitimate --- as a controlled
+        approximation with the error term \eqref{eq:singlerate} attached, not as
+        a description of the spectrum. \textbf{An earlier version of this bullet
+        added ``which at $g_{\rm in}=\Theta(q^{-n})$ and any polynomial depth is
+        beyond every floor in \texttt{numerics.tex}''. That is withdrawn}; see
+        Remark~\ref{rem:sgin} for the two things wrong with it and the condition
+        that replaces it.
 \end{itemize}
+
+%% T24. RETRACTION IN PLACE. The withdrawn sentence is the same claim as
+%% PATTERN.md section 2.4's; PATTERN.md is the Planner's file and is flagged,
+%% not edited, from here.
+
+\begin{remark}[$s\,g_{\rm in}$ is a condition with a threshold, not a fact ---
+and it is the wrong error term under cancellation]\label{rem:sgin}
+\textbf{[VERIFIED for the threshold; DERIVED for the cancellation factor]} Two
+separate defects in the withdrawn sentence.
+
+\emph{(1) $\Theta(q^{-n})$ carries a prefactor and $n$ is not large.} Measured
+on \texttt{graphs/complete}'s mixed sector at $q=2$ by $80$-digit Sturm
+bisection on the weight chain, $g_{\rm in}\,q^{n}$ runs
+$10.5,\,27.7,\,50.8,\,73.2,\,95.3,\,138.8,\,182.3,\,225.6$ over
+$n=8,12,16,20,24,32,40,48$ --- a polynomial prefactor near $n^{1.2}$ (the
+local exponent is still drifting, so read that as "between $n$ and $n^{3/2}$",
+not as a fitted power).
+Combined with that family's depth law $s=\Theta(n^2)$, the product is
+$s\,g_{\rm in}=\Theta(n^{3.2}q^{-n})$: it does go to zero, but from
+\emph{above one}. \texttt{graphs/complete} measures $s\,g_{\rm in}=0.37$ at
+$n=16$ and $5.3\times10^{-3}$ at $n=24$. \textbf{The window opens with $n$; it
+is not unconditional, and quoting it as unconditional licenses the
+approximation exactly where it fails.} The true condition is
+$s\,g_{\rm in}\ll\delta$ with $\delta$ the relative precision being claimed,
+which is a per-family threshold in $n$ that must be measured and reported
+alongside the number, not asserted.
+
+\emph{(2) The error term itself assumes no cancellation.}
+Proposition~\ref{prop:cluster} derives \eqref{eq:singlerate} under
+$c_i\ge0$. Without that hypothesis the single-rate replacement of
+$\sum_{i\le r}c_i\lambda_i^{s}$ by $(\sum_{i\le r}c_i)\lambda_1^{s}$ has
+\emph{relative} error
+\[
+   \le\;s\,g_{\rm in}\cdot\kappa_C,\qquad
+   \kappa_C:=\frac{\sum_{i\le r}|c_i|}{\bigl|\sum_{i\le r}c_i\bigr|},
+\]
+the cluster's cancellation factor. \textbf{$\kappa_C$ is unbounded, and when the
+cluster's members nearly cancel at the argmax the exactly-degenerate
+approximation does not lose a little --- it loses the answer, at every depth,
+because $s\,g_{\rm in}$ \emph{is} the leading term rather than an error on
+it.} That is the diagnostic separating the two readouts of one cluster: a
+projector diagonal $\sum_{i}u_i(\vec b)^2$ is a sum of squares with
+$\kappa_C=1$ and the approximation is safe; an $\ell^1$ readout of the same
+cluster can have $\kappa_C\gg1$ and a shape linear in $s$, and calling that
+shape an ``error'' inverts what it is.
+\textbf{Where the withdrawn sentence propagated.} \texttt{PATTERN.md} \S2.4
+carries the same claim in the same words; it is the Planner's file and is
+flagged there, not edited from here. \texttt{families/graphs/complete/
+relative\_strong.py::stage\_amplitude\_gate} already carries the corrected
+reading in its own docstring (``the window \emph{opens} with $n$ rather than
+closing'') and needs nothing. Nothing in \texttt{shared/} cites it.
+
+\textbf{So the two clauses must travel together}: $s\,g_{\rm in}$ small
+\emph{and} $\kappa_C=O(1)$. Neither alone licenses the approximation.
+\end{remark}
 
 \begin{proposition}[never cut inside a cluster]\label{prop:nocutinside}
 \textbf{[DERIVED for the direction, VERIFIED for the magnitude]} If $r$ is

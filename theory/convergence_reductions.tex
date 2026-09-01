@@ -2426,6 +2426,275 @@ index order as a finding. Report a tie count alongside every argmax, and gate
 both on the floor \emph{and} the plateau check of
 \texttt{numerics.tex} \S4.
 
+%% =====================================================================
+%% T24. The orbit-amplitude reduction. Written because graphs/complete's
+%% relative-strong row claims a CONSTANT-FREE amplitude A_mix = 1/(n pi_b(b))
+%% and the licence for it was one measured decimal (0.997 at n = 256). The
+%% machinery below is family-independent; the family input it needs is named
+%% and is a single spectral inequality.
+%%
+%% THE TRAP THIS SECTION EXISTS TO CLOSE. Bessel applied mode-by-mode gives
+%% A_C <= r/(|O| pi_b(b)), i.e. a factor TWO for a rank-2 cluster, not one.
+%% Getting to ONE -- which is what "constant-free" means -- needs a separate
+%% hypothesis about the cluster's SYMMETRY TYPE, and that hypothesis is false
+%% on two of the four families measured below. A derivation that reaches
+%% "= 1" without noticing the factor 2 has imported the right answer.
+%% =====================================================================
+\subsection{The orbit amplitude: when a cluster amplitude has no constant in
+it}
+\label{sec:orbitamplitude}
+
+Several rows report a relative-strong amplitude of the form
+$A=1/(|O|\,\pi_{\vec b}(\vec b))$ with \emph{no fitted constant}, $O$ being the
+symmetry orbit of the argmax label. That shape is not a fit and it is not a
+coincidence: it says the top spectral cluster puts one full unit of
+$L^2(\pi)$ mass on $O$. This subsection makes the statement exact, separates
+the part that is unconditional from the two parts that are hypotheses, and
+reduces what remains to one spectral inequality that each family supplies for
+itself.
+
+Throughout, $P$ is the label kernel of one closed class, reversible with respect
+to $\pi$ (\textbf{A6}, \S\ref{sec:a6}; \textbf{A7}, \S\ref{sec:a7}, for ``one
+closed class''); $\nu_j=1-\lambda_j$ in this document's indexing
+(\texttt{convergence\_notions.tex} \S1); $\{u_j\}$ is an $L^2(\pi)$-orthonormal
+eigenbasis; $\cE(f,f)=\tfrac12\sum_{a,a'}\pi(a)P(a,a')(f(a)-f(a'))^2$ is the
+Dirichlet form; and $C$ is the top non-unit cluster, of rank $r$, with $\Pi_C$
+its $L^2(\pi)$-orthogonal projector. \textbf{$C$ is required to be a union of
+\emph{complete} eigenspaces} --- a cut that splits a degenerate multiplet makes
+$\Pi_C$ non-equivariant and breaks Lemma~\ref{lem:orbitamp} outright
+(Remark~\ref{rem:orbitcutinside} measures the breakage).
+
+\begin{lemma}[orbit amplitude]\label{lem:orbitamp}
+\textbf{[DERIVED]} Let $G$ satisfy the hypotheses of
+Lemma~\ref{lem:equivariance}, let $O$ be a $G$-orbit of labels inside one closed
+class, and let $C$ be a union of complete eigenspaces. Then for every $\vec b\in
+O$,
+\[
+   A_C(\vec b)\;:=\;\sum_{j\in C}u_j(\vec b)^2
+   \;=\;\frac{1}{|O|\,\pi_{\vec b}(\vec b)}\,
+        \sum_{j\in C}\bigl\|\mathbf 1_O\,u_j\bigr\|_\pi^2 ,
+\]
+i.e.\ $|O|\pi_{\vec b}(\vec b)A_C(\vec b)$ \emph{is} the cluster's total
+$L^2(\pi)$ mass on the orbit, $\operatorname{tr}(\mathbf 1_O\Pi_C\mathbf 1_O)$.
+\end{lemma}
+
+\begin{proof}
+In the symmetrised gauge $\Phi_j=\sqrt\pi\,u_j$ is $\ell^2$-orthonormal and
+$\Pi_C=\sum_{j\in C}\Phi_j\Phi_j^{\!\top}$, whose diagonal at $\vec a$ is
+$\pi(\vec a)A_C(\vec a)$. Hence
+$\operatorname{tr}(\mathbf 1_O\Pi_C\mathbf 1_O)=\sum_{\vec a\in O}\pi(\vec
+a)A_C(\vec a)$, which is the right-hand sum. Because $C$ is a union of complete
+eigenspaces, $\Pi_C$ is a polynomial in $P$ and so commutes with the $G$-action
+(Lemma~\ref{lem:equivariance}(1)); therefore $A_C$ is constant on $O$, and $\pi$
+is constant on $O$ by the same lemma. Pulling both constants out of the sum
+gives $|O|\pi_{\vec b}(\vec b)A_C(\vec b)$.
+\end{proof}
+
+\begin{corollary}[unconditional, and it is $r$ and not
+$1$]\label{cor:orbitupper}
+\textbf{[DERIVED, unconditional]} $\|\mathbf 1_Ou_j\|^2_\pi\le\|u_j\|^2_\pi=1$
+for each $j$, so
+\[
+   A_C(\vec b)\;\le\;\frac{r}{|O|\,\pi_{\vec b}(\vec b)}
+   \qquad\text{at every }n,\ q,\ T .
+\]
+\end{corollary}
+
+\noindent\textbf{Read that carefully before quoting the constant-free form.} For
+a rank-$2$ cluster the unconditional bound is $2/(|O|\pi_{\vec b}(\vec b))$, not
+$1/(|O|\pi_{\vec b}(\vec b))$. The measured claim ``the cluster puts
+\emph{half} its mass on the shell'' is exactly the missing factor: half of $r=2$
+is $1$. \textbf{The half is a symmetry statement, not a normalisation
+accident}, and Proposition~\ref{prop:orbitsymmetric} is where it is earned.
+
+\begin{proposition}[the factor of two is the cluster's symmetry
+type]\label{prop:orbitsymmetric}
+\textbf{[DERIVED]} Choose the eigenbasis adapted to the isotypic decomposition
+of the $G$-action (possible: $G$ commutes with $P$). With
+$e_O=\mathbf 1_O/\sqrt{\pi(O)}$, a $G$-invariant unit vector,
+\[
+  |O|\,\pi_{\vec b}(\vec b)\,A_C(\vec b)
+  \;=\;\underbrace{\bigl\|\Pi_C e_O\bigr\|^2}_{\le\,1\ \text{(Bessel)}}
+  \;+\;\sum_{j\in C\ \text{non-invariant}}\bigl\|\mathbf 1_Ou_j\bigr\|_\pi^2 .
+\]
+In particular $A_C(\vec b)\le1/(|O|\pi_{\vec b}(\vec b))$ \emph{iff} the second
+sum vanishes, for which it is sufficient that \textbf{every mode of the cluster
+is $G$-invariant} --- equivalently, that the cluster's multiplicity in the full
+label chain equals its multiplicity in the $G$-lumped chain.
+\end{proposition}
+
+\begin{proof}
+$\langle e_O,u_j\rangle_\pi=\pi(O)^{-1/2}\sum_{\vec a\in O}\pi(\vec a)u_j(\vec
+a)$. If $u_j$ is $G$-invariant this is $\sqrt{\pi(O)}\,u_j(\vec b)$, whose square
+is $\|\mathbf 1_Ou_j\|^2_\pi$; if $u_j$ lies in a non-trivial isotypic component
+it is orthogonal to the $G$-invariant vector $e_O$ and the inner product is $0$,
+while $\|\mathbf 1_Ou_j\|^2_\pi\ge0$ survives in Lemma~\ref{lem:orbitamp}'s sum.
+Split the sum accordingly.
+\end{proof}
+
+\begin{remark}[the multiplicity test is cheap and it decides the
+factor]\label{rem:orbitmulttest}
+The hypothesis of Proposition~\ref{prop:orbitsymmetric} is not an aesthetic
+preference; it is checkable in one line and it is \emph{false} on two of the
+four families in Remark~\ref{rem:orbitreach}. Test: diagonalise the $G$-lumped
+chain and the full chain (or one non-trivial isotypic block) and compare the
+multiplicity of the top cluster. On \texttt{graphs/complete} the top pair is
+$(1,1)$ in the full mixed chain --- both modes are $S_n$-invariant, so both live
+in the $n$-state weight chain and the second sum is empty. On
+\texttt{graphs/cycle} the top cluster contains a momentum-$\pm k$ doublet, which
+is not rotation-invariant, and the two sides of
+Proposition~\ref{prop:orbitsymmetric} differ by a factor $2.6$ at $n=10$,
+$q=2$ ($0.4200$ against $0.1604$).
+\textbf{Per this document's rule for negative claims, the ground for ``$\le1$ is
+not available on the cycle'' is that measurement, not the failure of a
+proof to go through.}
+\end{remark}
+
+\begin{remark}[cutting inside a multiplet breaks the identity, measured]
+\label{rem:orbitcutinside}
+\textbf{[VERIFIED]} The ``union of complete eigenspaces'' hypothesis in
+Lemma~\ref{lem:orbitamp} is load-bearing and its violation is silent. Mixed
+sector, $n=10$, $q=2$, taking $r$ \emph{through} a degenerate pair:
+\texttt{graphs/star} at $r=3$ gives
+$\operatorname{tr}(\mathbf 1_O\Pi_C\mathbf 1_O)=1.4517$ against
+$|O|\pi_{\vec b}(\vec b)A_C(\vec b)=0.9745$; \texttt{graphs/cycle} at $r=2$
+gives $0.2902$ against $0.4200$. Both restore to equality to the last bit when
+$r$ is extended to close the multiplet ($r=4$ and $r=3$). This is
+\texttt{approximations.tex}'s ``never cut inside a cluster''
+(\texttt{prop:nocutinside}, cited by name because it lives in another file)
+arriving as an \emph{exactness} condition rather than a tightness one, and it is
+a second reason never to cut inside a cluster.
+\end{remark}
+
+\begin{lemma}[the orbit's Dirichlet form is its escape
+rate]\label{lem:orbitescape}
+\textbf{[DERIVED, unconditional]}
+\[
+  R_O\;:=\;\cE(e_O,e_O)\;=\;\frac{1}{\pi(O)}\sum_{\vec a\in O}\pi(\vec a)\,
+  P(\vec a,O^{c})\;=\;\mathbb E_{\pi|_O}\bigl[P(\vec a,O^{c})\bigr],
+\]
+the mean one-layer escape probability out of $O$ under $\pi$ restricted to $O$.
+\end{lemma}
+
+\begin{proof}
+$\mathbf 1_O(\vec a)-\mathbf 1_O(\vec a')$ is $\pm1$ exactly on the pairs with
+one endpoint in $O$ and $0$ otherwise; the $\tfrac12$ cancels the double count.
+Divide by $\|\mathbf 1_O\|^2_\pi=\pi(O)$.
+\end{proof}
+
+\begin{proposition}[how far the orbit indicator is from the
+cluster]\label{prop:orbitdeficit}
+\textbf{[DERIVED, unconditional]} Let $m:=1-\|\Pi_Ce_O\|^2$, let
+$\nu_{\min}=\min_{j\in C}\nu_j$ and $\nu_{\rm next}=\nu_{r+1}>\nu_{\min}$. Then
+\[
+  m\;\le\;\frac{R_O-\nu_{\min}}{\nu_{\rm next}-\nu_{\min}} .
+\]
+\end{proposition}
+
+\begin{proof}
+Write $e_O=\sum_{j\ge0}c_ju_j$ with $\sum_jc_j^2=1$ and
+$c_0^2=\langle e_O,\mathbf 1\rangle_\pi^2=\pi(O)$. The Dirichlet form is
+diagonal in the eigenbasis, so $R_O=\sum_{j\ge1}c_j^2\nu_j$ \emph{exactly}
+(the $j=0$ term contributes $\nu_0=0$). Bound the cluster terms below by
+$\nu_{\min}$ and every other $j\ge1$ term below by $\nu_{\rm next}$:
+$R_O\ge\nu_{\min}(1-m)+\nu_{\rm next}(m-\pi(O))\ge\nu_{\min}(1-m)+\nu_{\rm
+next}m-\nu_{\rm next}\pi(O)$, and $\pi(O)\ge0$ may be dropped only in the
+direction that weakens the bound; solving gives the statement with the
+$\nu_{\rm next}\pi(O)$ term retained, and dropping it is the stated form.
+\end{proof}
+
+\paragraph{The reduction, and the exact condition licensing it.}
+Under Lemma~\ref{lem:equivariance}'s hypotheses, with $C$ a union of complete
+eigenspaces and \emph{$G$-invariant} (Prop.~\ref{prop:orbitsymmetric}),
+\[
+  \boxed{\;A_C(\vec b)=\frac{1-m}{|O|\,\pi_{\vec b}(\vec b)},\qquad
+  m\;\le\;\frac{R_O-\nu_{\min}}{\nu_{\rm next}-\nu_{\min}}\;}
+\]
+\textbf{so the amplitude is constant-free precisely when the argmax orbit's
+escape rate sits close to the cluster's relaxation rate \emph{on the scale of
+the gap below the cluster}.} Every quantity in the bound is a spectral read with
+nothing fitted, and nothing in it is asymptotic --- it is a bound at each $n$.
+
+\textbf{Direction, and why it is the safe one.} $m\ge0$, so the constant-free
+$A$ over-estimates the true cluster amplitude, hence over-estimates the depth
+its inversion demands. \textbf{That is the conservative direction} --- it
+refuses to certify a design that has not been certified. Contrast
+\texttt{families/graphs/complete}'s same-sign deliverable, whose truncation
+residual is negative at every $n$ and therefore \emph{under}-reports the depth.
+The two rows of that family have opposite safety directions, for unrelated
+reasons; do not carry one row's direction to the other.
+
+\textbf{The bound is one-sided and both of its terms matter.}
+$R_O\approx\nu_{\min}$ alone does \emph{not} give small $m$. Witness,
+\texttt{graphs/star} at $n=10$, $q=2$, mixed: the single-leaf label and the
+whole leaf shell have the \emph{same} escape rate $R_O/\nu_1=1.1837$, and
+$|O|\pi_{\vec b}(\vec b)A_C(\vec b)$ is $0.1062$ for the singleton against
+$0.9557$ for the shell. The bound is vacuous for both there
+($\nu_3/\nu_1=1.145$ puts the right-hand side at $1.27>1$) and correctly refuses
+to separate them. \textbf{``$R_O\approx\nu_1$'' is the available wrong reason
+here}; the criterion is the ratio, and it needs the separation below the
+cluster.
+
+\begin{remark}[which families this reaches, measured]\label{rem:orbitreach}
+\textbf{[VERIFIED]} Built independently of \texttt{families/} code: the
+mixed-sector label chain on support patterns $x\subseteq[n]$, $x\ne\emptyset$,
+with one Haar two-site gate per layer on a uniformly drawn edge of the graph,
+$\pi(x)\propto(q^2-1)^{|x|}$. $O$ is the weight-one Pauli shell (the leaf shell
+on the star, $|O|=n-1$). $r$ is extended to close the top multiplet, per
+Remark~\ref{rem:orbitcutinside}. The tabulated quantity is
+$|O|\pi_{\vec b}(\vec b)A_C(\vec b)$, which the constant-free claim says is
+$1$:
+
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+family & $n=8$ & $n=10$ & $n=12$ & verdict ($q=2$) \\
+\midrule
+\texttt{graphs/complete} & $0.8878$ & $0.8685$ & $0.8799$ & $\to1$ \\
+\texttt{graphs/star}     & $0.9394$ & $0.9557$ & $0.9712$ & $\to1$ \\
+\texttt{graphs/cycle}    & $0.6622$ & $0.4200$ & $0.2782$ & $\to0$: \textbf{false} \\
+\texttt{graphs/path}     & $0.3658$ & $0.2208$ & $0.1407$ & $\to0$: \textbf{false} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent At $q=3$ every entry moves the same way and further --- the star
+reaches $0.9958$ at $n=12$ and the path falls to $0.0644$. \textbf{The split is
+made by the denominator of the bound, not the numerator}: on the cycle and the
+path the slow modes are long-wavelength and diffusive, so $\nu_1$ sits far below
+the shell's escape rate ($R_O/\nu_1=2.64$ on the cycle and $4.84$ on the path at
+$n=12$, both \emph{growing} in $n$) and the shell indicator is not a slow
+observable at all. On the complete graph and the star every site is reached in
+one layer, and a single excitation escapes at the relaxation rate itself
+($R_O/\nu_1=1.128$ and $1.139$ at $n=12$, both falling towards $1$).
+Additionally the cycle and path fail
+Proposition~\ref{prop:orbitsymmetric}'s hypothesis, so even the value $1$ is not
+their ceiling: their unconditional ceiling is $r$.
+
+\textbf{\texttt{perfect\_matching} is not in that table and must not be assumed
+into it.} Its layer applies $n/2$ gates at once, so the chain above is not its
+chain; its mixed sector carries a $q^{-n}$-closing doublet with a different
+eigenvector story, and transplanting from it has been this repository's most
+repeated error. The test is three numbers --- $R_O$, $\nu_{\min}$,
+$\nu_{\rm next}$, plus the multiplicity comparison. Until someone runs it that
+row is \textbf{untested}, not \textbf{negative}.
+\end{remark}
+
+\begin{remark}[what the family must still supply]\label{rem:orbitfamilyinput}
+Proposition~\ref{prop:orbitdeficit} reduces the constant-free claim to two
+spectral numbers, $\nu_{\min}$ and $\nu_{\rm next}$, against one closed-form
+number $R_O$, plus one multiplicity comparison. \textbf{That is the whole
+family-specific content}, and it is a statement about a \emph{spectrum}, not
+about eigenvectors --- which matters, because the families reporting this
+amplitude are exactly the ones that do not have their mixed-sector eigenvector
+(\texttt{families/graphs/complete/README.md}, ``What is not done''). A family
+discharges it either by a two-sided gap estimate, or --- cheaper, and enough for
+a \texttt{[V]} tag --- by tabulating the two ratios over its verified $n$ range
+beside the amplitude. \textbf{The amplitude claim and the ratio are the same
+claim}; reporting the amplitude's agreement without the ratio reports a
+conclusion without its licence.
+\end{remark}
+
 \section{Architecture assumptions}
 
 %% The audit trail. Every structural assumption the shared theory and shared

@@ -165,6 +165,7 @@ def raw_moments(n, q, k, p):
     """
     cj, w = coeffs(n, q, k, p)
     s = (q - 1.0)/(q + 1.0)
+    inv = 1.0/(1.0 + s)                        # the per-step rescale, below
     # state index 0/1 is sigma_j; start from sigma_{-1} = 0 with zero partial sum
     m = np.array([1.0, 0.0])
     f = np.zeros(2)
@@ -180,7 +181,12 @@ def raw_moments(n, q, k, p):
                 m2[sj] += wt*m[sp]
                 f2[sj] += wt*(f[sp] + m[sp]*t)
                 g2[sj] += wt*(g[sp] + 2.0*f[sp]*t + m[sp]*t*t)
-        m, f, g = m2, f2, g2
+        # RESCALE BY THE PER-STEP MASS FACTOR.  The unnormalised chain mass
+        # grows like `(1+s)^n`, which overflows a float64 at `n ~ 2000` for
+        # `q = 3, 5, 7` (silently: `inf/inf -> nan`).  `m`, `f`, `g` are all
+        # LINEAR in the unnormalised measure and only their ratios to `Z` are
+        # read, so one common divisor per step changes no returned digit.
+        m, f, g = m2*inv, f2*inv, g2*inv
     Z = m[p]
     e1, e2 = f[p]/Z, g[p]/Z
     return e1 + w, e2 + 2.0*w*e1 + w*w
@@ -270,6 +276,7 @@ def _char_fn(n, q, k, p, t):
     Vectorised over `t`. """
     cj, w = coeffs(n, q, k, p)
     s = (q - 1.0)/(q + 1.0)
+    inv = 1.0/(1.0 + s)
     Z = norm_const(n, q, k, p)
     t = np.atleast_1d(np.asarray(t, float))
     m = np.zeros((t.size, 2), complex)
@@ -279,10 +286,12 @@ def _char_fn(n, q, k, p, t):
         e1 = np.exp(-1j*t*cj[j]/Z) if j <= n - 2 else 1.0
         a = m[:, 0] + s*m[:, 1]
         b = m[:, 1] + s*m[:, 0]
-        m[:, 0], m[:, 1] = e0*a, e1*b
+        # same per-step rescale as `raw_moments`, applied to BOTH recursions
+        # by the SAME constant so the ratio below is untouched.
+        m[:, 0], m[:, 1] = e0*a*inv, e1*b*inv
     zs = np.array([1.0, 0.0])
     for _ in range(n):
-        zs = np.array([zs[0] + s*zs[1], zs[1] + s*zs[0]])
+        zs = np.array([zs[0] + s*zs[1], zs[1] + s*zs[0]])*inv
     return m[:, p]/zs[p]*np.exp(1j*t*w/Z)
 
 

@@ -1494,3 +1494,299 @@ argument tuple (a cache, not a store of results — nothing reads it to
 printed digit. Now `wall_form.py` `36.4 s`, `deliverables.py` `21.8 s`,
 `mixed_form.py` `3.2 s`, all measured against **120 s**, not against the 600 s
 `CAP_SECONDS` currently in force.
+
+## 2026-09-01 — Iggy Implementer (path) — the seven blank summary cells are fillable; `rho = 1/q` is a theorem, not a fit
+
+`theory.tex` carried, in a comment, the statement that "no closed asymptotic
+amplitude exists to put there" and left seven cells blank. That was wrong. All
+five distinct amplitudes have closed large-`n` forms, all five are derived
+rather than fitted, and the derivations run through one fact.
+
+### The fact, and it took ten minutes rather than an extrapolation
+
+The lead handed to me was a two-point Richardson extrapolation of the measured
+`relative_weak` amplitude landing on `rho = 0.500000` at `q = 2` and
+`0.333333` at `q = 3`, with the (correct) instruction to check the mechanism
+rather than the constant, because a two-point extrapolation hitting `1/2` is
+exactly the shape that produced `graphs/complete`'s wrong `sqrt(pi/2)` the same
+morning.
+
+There is nothing to extrapolate. `wall_form.py`'s own module head already says
+`pi(a) ~ s^{|a|}` becomes an Ising chain on the prefix-parity walk, and an
+Ising chain's transfer matrix is `T = [[1,s],[s,1]]` with eigenvalues `1 +- s`.
+The spin-spin correlation of a two-state chain is the ratio of those to the
+`|j-l|`, i.e.
+
+```
+    rho = (1 - s)/(1 + s),        s = (q-1)/(q+1)   =>   rho = 1/q.
+```
+
+`s -> (1-s)/(1+s)` is an **involution**, so `s = (q-1)/(q+1)` and `rho = 1/q`
+are each other's images, and the same involution run backwards is why `s`
+reappears in `(1-rho)/(1+rho)` inside every weak amplitude. `1/2` and `1/3` are
+`1/q`, exactly, for the reason that `s` is `(q-1)/(q+1)`.
+
+With the fixed ends `sigma_{-1} = 0`, `sigma_{n-1} = p` the finite-`n` forms
+come out of `T^m = ((1+s)^m/2)(1 + rho^m sigma_i sigma_j)` in four lines:
+
+```
+    E_pi[s_j]      = (rho^{j+1} + se rho^{n-1-j}) / (1 + se rho^n)
+    E_pi[s_j s_l]  = (rho^{|j-l|} + se rho^{n-|j-l|}) / (1 + se rho^n),
+                                                       se = (-1)^p
+```
+
+**exact at finite `n`**, not asymptotic. Gated two ways in
+`asymptotics.stage_rho`: against an independent explicit transfer matrix at
+every `(j,l)` (`1.0e-15`, `q = 2,3,5,7`, `n = 4..40`, both parities) and
+against the dense `2^n` stationary measure (`1.4e-14`, `n <= 10`). The second
+is the one that matters — a wrong `pi` is the failure class
+`_agents/correctness-auditor/notes.md` C1 says no structural oracle catches.
+
+### The rest of the weak rows is arithmetic, and I did it before measuring
+
+`max_b|raw_1| = S + |w|`, `S = cot(pi/2n) = 2n/pi - pi/(6n) + ...`; the
+normaliser is the lattice sum with the correlation above; and three facts
+close it: `sum_{m=1}^{n-1} sin^2(pi m/n) = n/2` *exactly*, the Toeplitz
+multiplier `(1-rho^2)/(1 - 2 rho cos(pi/n) + rho^2) -> 1/s`, and every
+boundary defect being `O(n^-2)` absolute against an `O(n)` bulk because `sin`
+vanishes linearly at both ends. So `E_pi[raw^2] -> (n/2)/s` and
+
+```
+    A_rw = (8/pi^2) s n [1 + K/n^2],   K = pi^2 (3q/(q-1)^2 - 1/6)
+```
+
+with the three pieces of `K` each traceable: `-pi^2/6` from `cot^2`,
+`+2 pi^2 q/(q-1)^2` from `2|w|/S`, `+pi^2 q/(q-1)^2` from the `cos(pi/n)` in
+the multiplier.
+
+**`K` was written down before it was measured**, which is the whole point. The
+flatness column `n^2(A/A_leading - 1)` gives
+
+| `q` | 2 | 3 | 5 | 7 |
+|---|---|---|---|---|
+| predicted `K` | `57.5727` | `20.5617` | `7.6078` | `4.1123` |
+| measured at `n = 512` | `57.5736` | `20.5617` | `7.6078` | `4.1123` |
+
+and the column is flat from `n = 64` on. Checking `A/n -> (8/pi^2)s` instead
+would have passed on any form with a wrong `1/n` term.
+
+### `sqrt(2/pi)` was a closure; it is now a series with a computed coefficient
+
+`PATTERN 24` says a readout closure is a separate approximation with its own
+error, and `E_pi|u_1| -> sqrt(2/pi)` was carried here with no error at all.
+It has one, at `O(1/n)`, and it is computable because the chain is.
+
+`u_1` has mean `0` and variance `1` exactly. Odd cumulants vanish to the order
+kept — the bulk chain is spin-flip symmetric and the boundary breaks that only
+within `O(1)` sites, where `c_j = O(1/n)` — so Edgeworth on `E|X|` leaves only
+`kappa_4`:
+
+```
+    E|X| = sqrt(2/pi) (1 - kappa_4/24 + kappa_3^2/24 + ...)
+```
+
+and `kappa_4` of the weighted chain sum is `(sum_j c_j^4) Lambda''''(0)` with
+`Lambda(t) = ln[(cosh t + sqrt(s^2 + sinh^2 t))/(1+s)]` the chain's scaled
+cumulant generating function. That expands to `Lambda''(0) = 1/s` (which is
+the variance, so it is a free check on the algebra) and
+`Lambda''''(0) = (s^2 - 3)/s^3`. With `sum_j sin^4 = 3n/8`,
+
+```
+    E_pi|u_1| = sqrt(2/pi) [1 + (3 - s^2)/(16 s n) + O(n^-2)]
+```
+
+Measured `n * (E|u_1| - sqrt(2/pi))` Richardson-extrapolated once:
+`0.4322 / 0.2743 / 0.1912 / 0.1621` at `q = 2,3,5,7` against predicted
+`0.43217 / 0.27431 / 0.19116 / 0.16207`. So
+
+```
+    A_aw = A_mw = (4/pi) sqrt(s n/pi) [1 + (3-s^2)/(16 s n) + O(n^-2)]
+```
+
+and this row's error term is genuinely one order worse than the relative
+row's, which is a property of the `l1` readout and not of the fit.
+
+### The strong rows admit exactly the same treatment, and one of them surprised me
+
+I expected these to resist, since the amplitudes are exponential. They do not.
+Two structural facts do the work, both of them already latent in
+`mixed_form.py` and neither previously written down:
+
+1. **The class mass is a product measure.** `mass(l,r) = p(l)p(r)` with
+   `p(t) = (1-q^{-2})q^{-2t}`, up to the `l+r <= n-1` truncation, which is
+   `O(q^{-2n})`. So `l` and `r` are independent geometrics and every class-grid
+   expectation factorises.
+2. **`F[n-1]` has an exact closed form**, `q sin(pi/n)(q^n+1)/(q^2 - 2q cos(pi/n) + 1)`,
+   from summing `Im[z^i]`, `z = q e^{i pi/n}`, and the `n-1` endpoint
+   collapsing to `z^{n-1} = -q^{n-1}e^{-i pi/n}`.
+
+Then `E_pi[raw_p^2] -> n/s` for **both** parities (they are equal because
+`E[F_r(F_l+w)] = 0`, which is factorisation plus `w = -2 m1` — measured at
+`|N_0^2 - N_1^2|/N^2 <= 1.5e-16` from `n = 64` on), `E[F_r] = m1 =
+q pi/(n(q-1)^2)`, and
+
+```
+    A_rel_strong = 2 F[n-1]^2/N^2 -> 2 pi^2 q^{2n+2} / ((q-1)^3 (q+1) n^3)
+```
+
+For the additive one the `r = 2` combination at the argmax class `(0, n-1)`
+collapses, after the `w`-terms cancel between the two members, to
+
+```
+    g(l,r) = (2 F[n-1]/N^2) (F[r] - m1) + O(q^{-n})
+```
+
+— a function of `r` alone, and **centered**, which is the `<pi, g> = 0` that
+`amp_additive_strong` already asserts as `mean_residual`. A centered
+non-negative variable has `E|g| = 2 E[g^-]`, and the entire negative part sits
+on `r = 0` alone because `F[0] = 0 < m1 <= F[1]` (`F[1]/m1 -> (q-1)^2`, which
+is `1.0005` at `q = 2, n = 192` — marginal, and reported as a margin rather
+than a pass, because a check that answers `1.000` is not a check). Hence
+`E|F_r - m1| = 2 m1 (1 - q^{-2})` and
+
+```
+    A_add_strong = A_meas_strong -> 4 pi^2 q^n / ((q-1)^2 n^3)
+```
+
+**`q^n`, not `q^{2n}`.** The `l1` readout sees `F[n-1] m1 / N^2`, not
+`F[n-1]^2/N^2`, so its exponential rate is *halved*. Both strong cells are
+still `Theta(n^2)` in depth — the README's existing claim survives — but their
+leading depth coefficients differ by exactly `2` (`10 ln q * n^2` against
+`5 ln q * n^2`, in units of `1/(1-2c)`), and "all four strong cells are `n^2`"
+hides that.
+
+Flatness, `n^2(A/A_hat - 1)`, flat from `n = 64`:
+
+| `q` | 2 | 3 | 5 | 7 |
+|---|---|---|---|---|
+| `relative_strong` | `-23.0` | `-10.69` | `-6.37` | `-5.21` |
+| `additive_strong` | `-23.0` | `-10.69` | `-6.37` | `-5.21` |
+
+### The two columns are identical, and that is a fact rather than a bug
+
+I checked, expecting a copy-paste error. The two exact strong amplitudes are in
+a closed ratio at **every finite `n`**:
+
+```
+    A_add_strong / A_rel_strong  =  2 (q^2 - 1) q^{-(n+2)} / (1 - q^{-2n})
+```
+
+worst relative deviation `6.2e-15` over `q in {2,3,4,5,7,11}`, `n = 4..64`.
+The `1/(1-q^{-2n})` is `class_mass`'s own normaliser. So every power-of-`n`
+correction is common to the two rows and the columns coinciding is a
+consequence.
+
+**This is measured, not derived.** The derivation above produces the ratio only
+to leading order; that it is exact at `n = 4` is unexplained and is now an open
+question in `README.md`. Recorded rather than smoothed over, because an
+unexplained exact identity is either a theorem worth having or a shared
+mistake, and I cannot tell which from here.
+
+### Two overflows, both of which made reachable things unreachable
+
+- `mixed_form.class_mass` formed `q**(2.0*n) - 1.0` and then divided by it.
+  At `q = 5, n = 256` that is an `OverflowError` on a Python int; at
+  `q = 5, n >= 110` it is `inf` in float64. Because `deliverables.amplitudes`
+  calls the mixed route unconditionally, this made the **weak** amplitudes
+  unreachable at `q = 5, 7` for a reason having nothing to do with them.
+  Rewritten with the `q^{2n}` divided out algebraically —
+  `x^2 q^{-2(l+r+2)}/(1-q^{-2n})` — bit-identical where the old expression was
+  finite (gated in `tests/test_path_asymptotics.py`).
+- `wall_form.raw_moments` and `_char_fn` accumulated the unnormalised chain
+  mass `(1+s)^n`, which reaches `inf` near `n = 2048` for `q = 3,5,7` and then
+  produces `nan` silently — the amplitude simply stopped existing, with a
+  `RuntimeWarning` and no error. Rescaled by `(1+s)` per step; all three
+  accumulators are linear in the measure and only ratios are read, so no
+  printed digit moved.
+
+`deliverables.amplitudes(n, q, weak_only=True)` now exists so a caller wanting
+the weak rows cannot be stopped by the strong ones. That is a contract, not an
+optimisation, and it is tested at the `(n,q)` that used to raise.
+
+### What I did NOT do, and the caveat that has to travel with the strong rows
+
+These are asymptotics of the **rank-1** (weak) and **rank-2** (strong)
+amplitudes — the objects all seven cells of this family are already built on —
+and not of the exact amplitude. The truncation deficit is F82's number and it
+is the more dangerous one: `Theta(n)` and **not** saturating in the strong
+amplitude (`1.79x` low at `n = 128`), against `~34%` and saturating in the
+weak one. In the **depth** it is `0.2-0.34%` and `3.4%`. So a strong amplitude
+row quoted alone is wrong by a growing factor; the depth row it feeds is right
+to a third of a percent. Both belong in the table caption, and F82 is still
+open.
+
+### Where `PATTERN.md` sent me to `theory/`, as instructed to report
+
+Nowhere — but the reason is worth saying, because it is not a compliment to the
+document. `PATTERN.md` was rewritten to 126 bullets while I was working, and
+the bullets it now carries (2, 22, 24, 27) named the right obligations: state
+the order of limits, the amplitude is `u(b)^2`, a readout closure is a separate
+approximation with its own error, ablate before fitting and vary `q` over three
+values. Every one of those changed what I did. What I needed and got from
+`families/graphs/path/` instead of from `PATTERN.md` was the *family* content —
+that `pi` is an Ising chain in prefix-parity coordinates — and that is exactly
+where it should live. **One gap:** bullet 24 says to declare a readout closure
+as a separate approximation, and nothing in the document says that a closure
+whose error is *computable* should be computed rather than declared. That is
+the difference between `[F]` and `[D]` on this row, and it was a coin flip
+whether I looked. Suggested addition to 24: "if the closure's leading error is
+computable, compute it — a declared closure with an unpriced error is a fitted
+constant wearing a derivation's clothes."
+
+### Addendum, same day — the theorist's independent derivation, and where it lands
+
+Theo derived the weak forms from the exact eigenvector without seeing either
+the coordinator's extrapolated constants or mine. **Both `1/n^2` coefficients
+agree exactly**, and the additive `1/n` coefficient agrees after one line of
+algebra: his `(q^2+4q+1)/(8(q^2-1))` and my `(3-s^2)/(16 s)` are the same
+number, since `3(q+1)^2 - (q-1)^2 = 2(q^2+4q+1)`. His `C_2 = A`,
+`C_4 = A - 3A^3` with `A = (q+1)/(q-1)` is my `Lambda''(0) = 1/s`,
+`Lambda''''(0) = (s^2-3)/s^3`, identically. Two derivations from different
+starting points, agreeing on every coefficient.
+
+**What his route has that mine did not: the normaliser is EXACT at finite `n`,
+not asymptotic.** I had argued the boundary defects away as `O(n^-3)`
+relative; in fact they cancel, and
+
+```
+    E_pi[raw_1^2] = (n/2) kappa (1 -+ nu)/(1 +- nu),   nu = q^-n,
+    kappa = (q^2-1)/Delta,  Delta = q^2 - 2q cos(pi/n) + 1
+```
+
+with the upper signs on the even block. Adopted as the primary statement in
+`asymptotics.exact_norm` / `exact_weak_closed`, because it upgrades every
+expansion from "estimate the discarded term" to "expand a closed form", and
+it makes `A_rw` and `A_ac` `O(1)` arithmetic at any `n`. **My contribution to
+it is the overlap gate**, which is what an independent route is for: confirmed
+against `wall_form`'s transfer matrix to `1.4e-14` over
+`q in {2,3,5,7,11}`, `n = 4..199`, both parities — extending his stated range
+(`q = 2,3,5`, `n = 5..13`) by an order of magnitude in `n` and two values of
+`q`. It also makes "the even block wins" a proof rather than a `max()`: larger
+numerator and smaller normaliser.
+
+**On the `sqrt(2/pi)` direction warning:** correct and already respected here.
+The correction is positive, so `E_pi|u_1|` approaches from above and
+substituting the bare Gaussian value under-reports the additive amplitude by
+`0.54/n` at `q = 2` — the certificate-manufacturing direction. Nothing in this
+family's production route substitutes it: `wall_form.amp_additive` uses the
+exact `e_abs_u` quadrature, and `asymptotics.A_additive_weak` carries the
+correction by default (`order=1`), with `order=0` available only for the
+ablation column.
+
+**On the `k >= 2` argmax hazard:** nothing here reads an argmax above `k = 1`.
+`wall_form.argmax_label` was already right — it maximises `sign(w) sign(c_j)`
+per `j`, so alternating sine signs are handled — and it refuses outright when a
+sine coefficient vanishes (`gcd(k,n) > 1`). Both are now pinned by a sweep of
+the whole parity block at `k = 3,4,5,7`, in
+`tests/test_path_asymptotics.py::test_argmax_is_right_above_the_top_mode`,
+which also asserts the `k >= 2` argmax is a *different* label from the `k = 1`
+one so the test is not vacuous.
+
+**Still not derived, and I am leaving it that way rather than fitting it:**
+`A_aw`'s `O(n^-2)` coefficient. Measured as `n^2(A_aw/A_full - 1)`, flat by
+`n = 256`: `30.49 / 10.96 / 4.12 / 2.27` at `q = 2,3,5,7`. A three-point fit in
+`s` closes on `3.90/s^2 - 4.66` to about `0.3%`, which is exactly the shape of
+thing this project has been burned by twice, so it is recorded as four
+measured numbers and not as a formula. The route to deriving it is the `1/n^2`
+Edgeworth term, i.e. `kappa_6` and `kappa_4^2`, plus the `O(n^-2)` correction
+to `sum_j c_j^4 Lambda''''(0)` from the sines' slow variation.

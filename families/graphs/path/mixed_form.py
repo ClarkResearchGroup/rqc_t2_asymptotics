@@ -101,8 +101,18 @@ def class_mass(n, q, l, r):
     labels.  `x = q^2 - 1` per zero; the class fixes two zeros (one, when
     `l + r = n - 1`) and leaves `n - l - r - 2` free sites. """
     x = q*q - 1.0
-    m = np.where(l + r == n - 1, x, x*x*q**(2.0*(n - l - r - 2)))
-    return m/(q**(2.0*n) - 1.0)
+    # Written with the `q^{2n}` DIVIDED OUT rather than formed and cancelled:
+    # `q**(2.0*n)` overflows a float64 at `q=5, n>=110` (and `OverflowError`s
+    # on a Python int), which used to make the mixed route -- and with it
+    # `deliverables.amplitudes` -- unreachable at exactly the `(n, q)` the
+    # asymptotics need.  Algebraically identical, term by term:
+    #   bulk       x^2 q^{2(n-l-r-2)} / (q^{2n}-1) = x^2 q^{-2(l+r+2)}/(1-q^{-2n})
+    #   l+r = n-1  x            / (q^{2n}-1) = x q^{-2n}      /(1-q^{-2n})
+    z = float(q)**(-2.0*n)
+    m = np.where(l + r == n - 1,
+                 x*z,
+                 x*x*np.float_power(float(q), -2.0*(l + r + 2)))
+    return m/(1.0 - z)
 
 
 def class_size(n, l, r):

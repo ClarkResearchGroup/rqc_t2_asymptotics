@@ -87,11 +87,26 @@ def _weak_max(fn, n, q):
     return (v0, 0) if v0 >= v1 else (v1, 1)
 
 
-def amplitudes(n, q):
+#: The three cells that need only `wall_form.py`.  Named so `weak_only=True`
+#: is a claim about WHICH NOTIONS, not about which module happens to be cheap.
+WEAK_NOTIONS = ('relative_weak', 'additive_weak', 'anticoncentration',
+                'measurable_weak')
+
+
+def amplitudes(n, q, weak_only=False):
     """ The seven amplitudes at `(n, q)`, each with where it is attained.
 
     Keys are the notion names of `CONVENTIONS.md` section 5.  `None` means the
     licensed route does not reach this `n`; it is never a filled-in guess.
+
+    `weak_only=True` returns the four `WEAK_NOTIONS` and NEVER ENTERS THE MIXED
+    SECTOR.  That is not an optimisation: the mixed route carries `q^{2n}` and
+    `q^{n-1}` explicitly, so it hits a float64 dynamic-range wall (and, before
+    `class_mass` was rewritten, an `OverflowError` on a Python int) at
+    `q = 5, n >= 110` -- which made the WEAK amplitudes unreachable at exactly
+    the `(n, q)` the asymptotics need, for a reason that has nothing to do with
+    them.  A caller that wants the weak rows should not be able to be stopped
+    by the strong ones.
     """
     out = {}
     a_rel, p_rel = _weak_max(lambda n, q, k, p: WF.amp_relative(n, q, k, p),
@@ -116,6 +131,16 @@ def amplitudes(n, q):
         tie_unit='no label step -- the all-zeros label is fixed by definition',
         anti_over_relative=WF.anti_over_relative(n, q),
         route='u_1(0...0)^2 (wall_form)')
+
+    if weak_only:
+        out['measurable_weak'] = dict(out['additive_weak'])
+        out['measurable_weak']['A'] = AD._measurable_from_additive(
+            out['additive_weak']['A'])
+        out['measurable_weak']['route'] = (
+            out['additive_weak']['route']
+            + ' | prop:meas at k=2 ONLY, applied in '
+              'additive._measurable_from_additive')
+        return out
 
     mx, tc, tl, cls = MF.amp_relative_strong(n, q)
     out['relative_strong'] = dict(

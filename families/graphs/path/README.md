@@ -2,7 +2,8 @@
 
 **Status:** all nine notions closed. Spectrum exact; dominant eigenvector exact
 and pointwise in both sectors; every amplitude derived (`[D]`) and gated against
-the exact curve.
+the exact curve, **and every amplitude now also has a closed large-`n` form**
+(`asymptotics.py`) — the seven summary-table cells are fillable.
 **Aliases elsewhere:** `linear`
 
 ## Definition
@@ -48,6 +49,11 @@ rather than a copy.
   bridge, and the rank step for an `l1` readout.
 - `deliverables.py` — Phase 3: the seven non-`spectral_gap` cells as depth laws,
   one `results/path__<notion>__<sector>__formula.json` each.
+  `amplitudes(n, q, weak_only=True)` returns the four weak cells without
+  entering the mixed sector.
+- **`asymptotics.py` — the large-`n` closed form of all five distinct
+  amplitudes**, each derived and then ablated against the exact value.
+  Writes `reference/asymptotics.json`.
 
 ## What is settled
 
@@ -136,6 +142,81 @@ Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
 - **Every eigenvalue has even multiplicity, both sectors** (`n = 4..10`,
   `q = 2,3`). Path-only: it fails on the cycle.
 
+## The amplitudes in closed form at large `n`
+
+Derived, not fitted (`asymptotics.py`; `working_notes.md` 2026-09-01 for the
+route). Write `s = (q-1)/(q+1)`. Every row is `n -> infinity` at **fixed `q`**,
+with no `eps` and no depth limit taken.
+
+| notion | `A(n, q)` | at `q = 2` |
+|---|---|---|
+| `anticoncentration` | `(8/pi^2) s n [1 - pi^2(q/(q-1)^2 + 1/6)/n^2]` | `0.2701898 n` |
+| `relative_weak` | `(8/pi^2) s n [1 + pi^2(3q/(q-1)^2 - 1/6)/n^2]` | `0.2701898 n` |
+| `additive_weak` = `measurable_weak` | `(4/pi) sqrt(s n/pi) [1 + (3-s^2)/(16 s n)]` | `0.4147387 sqrt(n)` |
+| `relative_strong` | `2 pi^2 q^(2n+2) / ((q-1)^3 (q+1) n^3)` | `26.31894 * 4^n/n^3` |
+| `additive_strong` = `measurable_strong` | `4 pi^2 q^n / ((q-1)^2 n^3)` | `39.47842 * 2^n/n^3` |
+
+Depth is `T_reach(eps) = ln(A/eps)/(-ln lambda_1)` with `lambda_1` **exact** —
+the rate needs no asymptotics on this family, so only the amplitude is expanded.
+
+- **The weak amplitudes are not only asymptotic — they are closed at finite
+  `n`.** With `theta = pi/n`, `Delta = q^2 - 2q cos theta + 1`,
+  `kappa = (q^2-1)/Delta`, `S = cot(pi/2n)`, `|w| = 2q sin(theta)/Delta`,
+  `nu = q^-n`:
+
+  ```
+    E_pi[raw_1^2] = (n/2) kappa (1-nu)/(1+nu)   even block (w != 0)
+                  = (n/2) kappa (1+nu)/(1-nu)   odd  block (w  = 0)
+    A_rw = (S+|w|)^2 / [even norm] ,   A_ac = (S-|w|)^2 / [even norm]
+  ```
+
+  The even block wins at every `(n, q)` **for a reason and not by a sweep**:
+  larger numerator, smaller normaliser. Derived independently by the theorist
+  from the exact eigenvector and confirmed against this family's own
+  transfer-matrix route to `1.4e-14` over `q in {2,3,5,7,11}`, `n = 4..199`,
+  both parities. Every `1/n^2` coefficient in the table above is therefore an
+  expansion of an exact expression, not an estimate of a discarded term.
+- **All of it reduces to one fact, and that fact is a theorem.** In
+  `wall_form.py`'s prefix-parity coordinates `pi` is an Ising chain with
+  transfer matrix `[[1,s],[s,1]]`, whose eigenvalue ratio is
+  `rho = (1-s)/(1+s) = 1/q`. So `E_pi[s_j s_l] = (rho^d + (-1)^p rho^{n-d})/
+  (1 + (-1)^p rho^n)`, `d = |j-l|`, **exactly at finite `n`** — no
+  extrapolation and no eigenvector in it. `s -> (1-s)/(1+s)` is an involution,
+  which is why `s` comes back out of `(1-rho)/(1+rho)` and lands in every
+  weak amplitude. Gated against the dense `2^n` measure to `1.4e-14`
+  (`q = 2,3,5,7`, `n <= 10`, both parities) and against an independent transfer
+  matrix to `1.0e-15` (`n = 4..40`).
+- **The `sqrt(2/pi)` in the additive row is no longer an unpriced closure.**
+  `E_pi|u_1| = sqrt(2/pi)[1 + (3-s^2)/(16 s n) + O(n^-2)]`, the `1/n` term
+  being `-kappa_4/24` with `kappa_4` read off the chain's cumulant generating
+  function `Lambda(t) = ln[(cosh t + sqrt(s^2 + sinh^2 t))/(1+s)]`
+  (`Lambda''''(0) = (s^2-3)/s^3`). It dominates the `O(n^-2)` of
+  `sqrt(A_rw)`, so this row's error term is one order worse than the
+  relative row's, which is a fact about the readout and not about the fit.
+- **Verified by flatness, not by the constant.** `n^2(A/A_leading - 1)`
+  approaches the *derived* subleading constant and is flat — `57.5736 /
+  20.5617 / 7.6078 / 4.1123` at `q = 2,3,5,7` against predicted `57.5727 /
+  20.5617 / 7.6078 / 4.1123`. Checking `A/n -> (8/pi^2)s` instead would pass
+  on a form with a wrong `1/n` term, which is how `graphs/complete`'s `b(n)`
+  went wrong. **Range: `q = 2,3,5,7`, `n = 32..512` (weak), `n = 32..192`
+  (strong; `q=7` to `n=128`, a float64 dynamic-range wall, not a time wall).**
+- **The two strong rows stand in an exact finite-`n` ratio**,
+  `A_add_strong/A_rel_strong = 2(q^2-1) q^{-(n+2)}/(1 - q^{-2n})` — worst
+  relative deviation `6.2e-15` over `q in {2,3,4,5,7,11}`, `n = 4..64`.
+  Measured, **not** derived; the derivation gives it only to leading order, so
+  the exactness is an open structural question. Its consequence is that
+  `T_reach` for `relative_strong` is asymptotically **exactly twice**
+  `T_reach` for `additive_strong` (`10 ln q` vs `5 ln q` times `n^2` at
+  `q = 2`) — a `2x` that "all four strong cells are `Theta(n^2)`" hides.
+- **What these rows are asymptotics OF.** The rank-1 (weak) and rank-2
+  (strong) amplitudes, which is what all seven cells of this family are built
+  on — not the exact amplitude. The truncation deficit is a separate and
+  already-recorded number: `~34%` in the weak amplitude, saturating, and
+  `Theta(n)` and **not** saturating in the strong one (`auditor_suggestions.md`
+  F82, OPEN). In the depth it is `3.4%` and `0.2-0.34%` respectively. Quote a
+  strong *amplitude* row without F82 beside it and it is wrong by a growing
+  factor; quote the *depth* row and it is right to a third of a percent.
+
 ## Dominant labels, with their tie units
 
 Derived from the sign of `w`, not swept, and re-gated against a sweep at
@@ -161,8 +242,14 @@ coincides with the relative one on this family, which is not the general case.
   and no closed form for a multi-wall eigenvector is written (the spectrum is
   known; the vectors are Slater determinants and only the one-particle ones are
   written out here).
-- Whether the `n ln n` / `n^2` split survives at `q >= 5`. Checked at `q = 2`
-  and `q = 3`; the eigenvector form itself is gated at `q = 5`.
+- ~~Whether the `n ln n` / `n^2` split survives at `q >= 5`.~~ **Settled.**
+  Every amplitude's closed form is verified at `q = 2, 3, 5, 7`
+  (`asymptotics.py`), and the split is visible in the forms themselves: the
+  weak amplitudes are `Theta(n)` and `Theta(sqrt n)`, the strong ones
+  `Theta(q^{2n}/n^3)` and `Theta(q^n/n^3)`.
+- Why `A_add_strong/A_rel_strong = 2(q^2-1)q^{-(n+2)}/(1-q^{-2n})` is exact at
+  finite `n` rather than only asymptotically. Measured over `q in
+  {2,3,4,5,7,11}`, `n = 4..64`; no derivation.
 
 ## Notes
 

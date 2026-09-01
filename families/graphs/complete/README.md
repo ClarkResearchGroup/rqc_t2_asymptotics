@@ -120,8 +120,12 @@ and that ambiguity is what made it a question rather than a lookup whether the
        u_trap(a) = 1{|a| = n-1}/sqrt(pi(shell)),  pi(shell) = n(q^2-1)/(q^{2n}-1)
        u_bulk(a) = sqrt(n) c_q (q^2 y - 1) n/(n-|a|-1),   c_q = sqrt(q^2-1)/q^2
 
-   `u_trap` is the normalised indicator of the **weight-1 Pauli shell** —
-   exact, no approximation. `u_bulk` is a degree-1 Krawtchouk mode times a
+   `u_trap` is the normalised indicator of the **weight-1 Pauli shell** — an
+   exact closed form, and an exact basis vector of the plane only to
+   `O(n^-1/2)`; it is **not an exact eigenvector** of the chain, killed or
+   unkilled, and the bare indicator's angle to the plane is `sqrt(kappa_q/n)`.
+   "Exact, no approximation" stood here and was too strong: the distinction
+   matters precisely because this is the member read AT the extremal label. `u_bulk` is a degree-1 Krawtchouk mode times a
    Moebius tilt (`ybar = q^-2`) whose pole sits **on** the label range at
    `y = 1`, where the same-sign tilt's pole is at `y = -(q-1)/2`, off it. One
    approximation, no fitted constant.

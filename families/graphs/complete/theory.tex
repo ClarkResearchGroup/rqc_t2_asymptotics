@@ -71,6 +71,45 @@ block,
   \cdot\;\frac{q^{2}-1}{q\,(2y+q-1)}\;}
 \end{gather}
 
+\subsubsection{Eigenvector, mixed sector}
+
+The mixed sector's top is a two-fold cluster whose members are both class
+functions of the Hamming weight.  Write $\pi_{\mathrm{sh}}$ for the
+$L^{2}(\pi)$ mass of the weight-one Pauli shell,
+\begin{gather}
+  \pi_{\mathrm{sh}}=\frac{n\,(q^{2}-1)}{q^{2n}-1},
+  \qquad
+  c_q=\frac{\sqrt{q^{2}-1}}{q^{2}},
+  \qquad
+  \kappa_q=\frac{2}{q^{2}-1}.
+\end{gather}
+The cluster projector splits canonically as
+$P=\lvert u_{\mathrm{bulk}}\rangle\langle u_{\mathrm{bulk}}\rvert
+   +\lvert u_{\mathrm{trap}}\rangle\langle u_{\mathrm{trap}}\rvert$ with
+\begin{gather}
+  \boxed{\;u_{\mathrm{trap}}(a)\;=\;
+    \frac{\mathbf{1}\{\lvert a\rvert=n-1\}}{\sqrt{\pi_{\mathrm{sh}}}},
+  \qquad
+  u_{\mathrm{bulk}}(a)\;=\;\sqrt n\,c_q\,(q^{2}y-1)\,
+    \frac{n}{\,n-\lvert a\rvert-1\,}\;}
+\end{gather}
+The two forms are not on the same footing and the difference is load-bearing.
+$u_{\mathrm{trap}}$ is the normalised indicator of the weight-one Pauli shell,
+written down rather than solved for: an \emph{exact closed form}, and an exact
+basis vector of the cluster plane only to $O(n^{-1/2})$.  It is not an exact
+eigenvector of the chain, killed or unkilled; the plane's actual member is the
+normalised projection of the indicator, whose angle to it is
+\begin{gather}
+  \angle\bigl(e_{n-1},\,\operatorname{ran}P\bigr)=\sqrt{\kappa_q/n}\;
+  \bigl(1+O(n^{-1})\bigr).
+\end{gather}
+$u_{\mathrm{bulk}}$ is a degree-one Krawtchouk mode times a M\"obius tilt,
+obtained as the top eigenvector of the chain \emph{killed at the trap shell};
+one approximation and no fitted constant.  Its tilt has its pole \emph{on} the
+label range, at $y=1$, where the same-sign tilt's pole at $y=-(q-1)/2$ lies off
+it.  The individual eigenvectors are
+$(u_{\mathrm{bulk}}\pm u_{\mathrm{trap}})/\sqrt2$.
+
 \subsubsection{Eigenvalue}
 \label{sec:rate}
 \begin{gather}\label{eq:rate}

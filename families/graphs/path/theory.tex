@@ -6,6 +6,8 @@
 \usepackage{multirow}
 
 \providecommand{\Err}{\operatorname{Err}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\TVD}{\operatorname{TVD}}
 
 \title{Path graph (\texttt{graphs/path}): statement of results}
 \date{}
@@ -21,6 +23,36 @@
 %%
 %% An empty subsection is an empty subsection.  Do not fill it with a
 %% description of what is missing.
+%% ===================================================================
+
+%% WRITTEN 2026-09-01 (William, exposition pass).  Every object below is
+%% transcribed from a source that already existed; nothing was derived
+%% here and no constant was invented.  Provenance, per row:
+%%   the eigenvector, w, the band e_k        -- wall_form.py module head,
+%%                                              confirmed as a theorem by
+%%                                              auditor F81 (review C25)
+%%   the mixed transport, F(t), the (l,r)
+%%     class grid, the two members           -- mixed_form.py module head
+%%   S = cot(pi/2n), the anti/relative ratio -- wall_form.anti_over_relative,
+%%                                              README "What is settled"
+%%   A_ac, A_rw, A_aw, A_as, A_rs            -- deliverables.amplitudes()
+%%   eps_a = 2 max_b TVD, prop:meas at k=2   -- deliverables.py / additive.py
+%%   the erf-closure column                  -- wall_form.stage_erf_ablation
+%%   the local exponents and their windows   -- results/deliverables.json,
+%%                                              key `scaling`
+%%   the rank-1 / rank-2 residual figures    -- wall_form.stage_rank1_residual
+%%                                              and auditor_suggestions F82
+%%
+%% THE SUMMARY TABLE'S SEVEN BLANK CELLS ARE DELIBERATE.  This family's
+%% amplitudes are exact, gated, and EVALUATED -- an O(n) Ising transfer
+%% matrix in the same-sign sector, an O(n^2) class grid in the mixed one
+%% -- rather than reduced to expressions in n and q.  What
+%% results/deliverables.json carries instead is a LOCAL log-log exponent
+%% of T_reach over a finite window, and a local exponent is not an
+%% asymptotic formula: typesetting `1.07`-`1.14` or `1.91`-`2.03` in the
+%% column that holds PM's `1.0914 log(2.159 n/eps)` would put a measured
+%% slope where a derived form belongs.  So the cells stay empty and
+%% Section 2 carries the boxed forms, which ARE exact.
 %% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
@@ -42,16 +74,30 @@ Depths are in \textbf{layers}, and one layer is one gate.
 \midrule
 \multirow{3}{*}{weak}
   & additive   & \\
-  & measurable & \\
+  & measurable & same as additive \\
   & relative   & \\
 \midrule
 \multirow{3}{*}{strong}
   & additive   & \\
-  & measurable & \\
+  & measurable & same as additive \\
   & relative   & \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent
+Every row below the gap carries the \emph{same} rate, and the seven of them are
+separated by their amplitude alone:
+\begin{equation}\label{eq:reach}
+  \eps_{\text{x}}(T) \;=\; A_{\text{x}}(n,q)\,\lambda_1(n,q)^{T},
+  \qquad
+  T_{\text{reach}}(\eps) \;=\;
+    \frac{\log\bigl(A_{\text{x}}(n,q)/\eps\bigr)}{\log\bigl(1/\lambda_1(n,q)\bigr)} ,
+\end{equation}
+with $\lambda_1$ exact at every $n$ (\S\ref{sec:rate}). Section 2 writes out
+$A_{\text{x}}$ for each row. ``Same as additive'' is an exact identity, at every
+$n$ and every depth, not an asymptotic coincidence: it is \texttt{prop:meas} at
+$k=2$.
 
 \section{Asymptotic forms in full}
 
@@ -63,30 +109,303 @@ Write $c=\dfrac{q}{q^{2}+1}$.
 
 \subsubsection{Eigenvector}
 
+For a label $a\in\{0,1\}^n$ (site $0$ leftmost) write
+$\sigma_j(a)=(a_0+\dots+a_j)\bmod 2$, $j=0,\dots,n-2$, for its \textbf{prefix
+parity}. For $k=1,\dots,n-1$ and parity class $p\in\{0,1\}$, the
+\textbf{same-sign} parity-$p$ block's eigenvector at $\lambda_k$ is
+\begin{gather}\label{eq:evec}
+  \boxed{\;
+  u_k(a)\;\propto\;
+    \sum_{j=0}^{n-2}\sin\!\Bigl(\frac{k\pi(j+1)}{n}\Bigr)\bigl(1-2\sigma_j(a)\bigr)
+    \;+\;w,
+  \qquad
+  w=\begin{cases}
+      \dfrac{-2c\,\sin(k\pi/n)}{1-2c\cos(k\pi/n)}, & k+p \text{ odd},\\[6pt]
+      0, & \text{otherwise},
+    \end{cases}\;}
+\end{gather}
+normalised by $\sqrt{\mathbb{E}_\pi[\,\cdot\,^2]}$ over the block, so that
+$\mathbb{E}_\pi[u_k^2]=1$.
+
+\textbf{This is exact at finite $n$, not a profile and not a continuum limit},
+and it holds at every $n$ and every $q\ge2$ --- the only hypothesis is
+$2c\cos(k\pi/n)<1$, which $q\ge2$ supplies. The sine part is the Dirichlet path
+Laplacian on the $n-1$ wall positions; $w$ is the zero-wall component that the
+wall-number triangularity forces, and it is fixed by
+$w\,(1-\lambda_k)=-c\,(v_0+(-1)^p v_{n-2})/(n-1)$ rather than chosen.
+
+\emph{Status \emph{[D]}, and gated.} Componentwise eigenvalue-equation residual
+$\le4.4\times10^{-16}$ at every one-wall $k$, $q=2,3,5$, $n=4..10$, both
+parities; pointwise agreement with the dense $2^n$ eigensolve
+$\le2.7\times10^{-14}$, and $\le9.3\times10^{-15}$ \emph{at the argmax label},
+which is the entry every amplitude below reads. Independently reproduced by a
+row-free $O(n^2)$ evaluation at $n=16,32,64,128$, $q=2,3,5$, relative residual
+$\le3.0\times10^{-15}$, including at $0\cdots0$, $1\cdots1$, $10\cdots01$ and
+$0\cdots01$.
+
+Two identities of \eqref{eq:evec} are used repeatedly below. First,
+$\mathbb{E}_\pi[u_k]=0$ --- a cancellation between the sine sum and $w$, not an
+assumption. Second, for $k=1$ every sine coefficient is positive, so
+\begin{equation}\label{eq:S}
+  S \;:=\; \sum_{j=1}^{n-1}\sin\!\Bigl(\frac{\pi j}{n}\Bigr) \;=\; \cot\frac{\pi}{2n},
+\end{equation}
+and $u_1$ is affine in the signs $1-2\sigma_j$, so its extremes are read off by
+inspection: $\max_b|u_1(b)| = (S+|w|)/N_p$ and $u_1(0\cdots0) = (S+w)/N_0$, with
+$N_p^2=\mathbb{E}_\pi[\,\cdot\,^2]$ the block's normaliser.
+
+\subsubsection{Mixed sector}
+
+The mixed sector is the transport of \eqref{eq:evec} through
+$M=m^{\otimes n}$, and \textbf{it depends on the label through two integers}:
+with $L(b)$ and $R(b)$ the numbers of leading and trailing ones of $b$,
+\begin{gather}\label{eq:mixed}
+  \boxed{\;
+  u^{\text{mix}}_{k,p}(b)\;\propto\;(-1)^{k+1}F\bigl(R(b)\bigr)
+    \;+\;(-1)^{p}\bigl[F\bigl(L(b)\bigr)+w\bigr],
+  \qquad
+  F(t)=\sum_{i=1}^{t}\sin\!\Bigl(\frac{k\pi i}{n}\Bigr)q^{\,i} ,\;}
+\end{gather}
+at every label but the absorbing all-ones one, with the same $w$ and the same
+$\lambda_k$. Transporting an \emph{exact} closed form is an identity, so the
+$\operatorname{cond}(M)=2.618^{\,n}$ ceiling multiplies an input error of zero.
+
+On the live $2^n-1$ block every level but the unit eigenvalue is two-fold, and
+the plane's \textbf{canonical basis is the reflection-parity split}: for odd $k$
+(so in particular at $k=1$, which is the only $k$ the rows below use) $p=0$
+gives $u_{\text{sym}}\propto F(R)+F(L)+w$, symmetric under $L\leftrightarrow R$,
+and $p=1$ gives $u_{\text{anti}}\propto F(R)-F(L)-w$, antisymmetric; the
+assignment of the two labels to the two parities flips with the parity of $k$.
+Reflection is an
+automorphism of the path, so the split is fixed by the operator and not by the
+solver, and neither member is localized.
+
+\emph{Status \emph{[D]}, and gated.} Componentwise eigenvalue-equation residual
+$\le2.6\times10^{-16}$, $q=2,3,5$, $n=4..10$, $k=1,2$, both $p$;
+$\langle u_{\text{sym}},u_{\text{anti}}\rangle_{L^2(\pi)}\le2.5\times10^{-16}$;
+and $u_{\text{sym}}^2+u_{\text{anti}}^2$ against the dense rank-2 projector
+diagonal to $\le7.6\times10^{-14}$, which is the basis-free comparison
+\texttt{lem:cutbasis} demands.
+
+Labels fall into classes indexed by $(l,r)$ with $l+r\le n-1$; the class mass
+under $\pi$ is $(q^2-1)^2q^{2(n-l-r-2)}$ for $l+r\le n-2$ and $q^2-1$ for
+$l+r=n-1$, over $q^{2n}-1$. Every functional below is therefore a sum over
+$\sim n^2/2$ classes.
+
 \subsubsection{Eigenvalue}
 \label{sec:rate}
 \begin{gather}\label{eq:rate}
   \boxed{\;\lambda_1(n,q)\;=\;1-\frac{1-2c\cos(\pi/n)}{n-1}\;}
 \end{gather}
+and more generally $\lambda_k = 1-e_k$ on the single-particle band
+$e_k = \bigl(1-2c\cos(k\pi/n)\bigr)/(n-1)$, $k=1,\dots,n-1$. One same-sign
+parity block's spectrum is exactly the $2^{n-1}$ subset sums
+$1-\sum_{k\in S}e_k$ --- a free-fermion spectrum over domain walls --- so
+\eqref{eq:rate} needs \textbf{no eigensolve at any $n$}. Whole-multiset match to
+$2.9\times10^{-14}$ for $q\in\{2,3\}$, $n=4..12$, and to $1.4\times10^{-14}$ for
+$q\in\{4,5,7\}$ at $n=6,8,10$.
+
+\subsubsection{Scope of the boxes below}
+
+The five subsections that follow are \eqref{eq:reach} with the notion's own
+amplitude substituted, so each is exact wherever \eqref{eq:evec},
+\eqref{eq:mixed} and \eqref{eq:rate} are. The amplitudes are functionals of
+those two eigenvectors and are \emph{evaluated} --- an $O(n)$ two-state Ising
+transfer matrix on the prefix-parity walk in the same-sign sector, the $O(n^2)$
+class grid in the mixed one --- so $N_p$, $\mathbb{E}_\pi|u_1|$ and the mixed
+$\ell_1$ functional appear below as named quantities rather than as expressions
+in $n$ and $q$. All five are gated against the exact propagated curve:
+exact/estimate reaches $1.000000$ for all five distinct readouts at $n=4,6,8$,
+$q=2,3$, above the handover depth and below the roundoff floor.
+
+Two truncations run underneath, and they are \textbf{lower bounds with different
+behaviour, so they are quoted separately and never substituted for one another}:
+\begin{itemize}
+\item \emph{same-sign, rank 1}, measured on the \emph{relative} readout at that
+  sector's dominant label $b^\ast=10\cdots01$. Summed over the one-wall $k\ge2$
+  the residual at $T_{\text{reach}}(10^{-3})$ is $4.2\times10^{-2}$,
+  $1.07\times10^{-1}$, $1.59\times10^{-1}$ at $n=32,64,128$, $q=2$ --- $16\%$ in
+  the amplitude at $n=128$ and $1.4\%$ in the depth, i.e.\ $93$ layers out of
+  $6626$, because $T_{\text{reach}}$ is a \emph{logarithm} of the amplitude. The
+  competitor is $k=3$: $b^\ast$ is reflection-symmetric and the even modes are
+  reflection-antisymmetric, so $u_k(b^\ast)=0$ identically for even $k$. The
+  multi-wall part, which the one-wall sum omits, dies with $n$: exact/one-wall
+  $=81.3\times$, $5.09\times$, $1.52\times$, $1.13\times$ at $n=6,8,10,12$.
+\item \emph{mixed, rank 2} (the four strong rows). Summed over the one-wall
+  $k\ge2$ at $b^\ast=01\cdots1$, $q=2$, the residual is $9.1\times10^{-2}$,
+  $0.338$, $0.785$, $1.162$, $1.491$ at $n=32,64,128,192,256$: at $n=128$ the
+  published amplitude is low by a factor $1.79$, not by $16\%$. \textbf{It does
+  not saturate} --- the ceiling grows like $\sim0.83\,n$ and the suppression
+  $\exp(-(e_2-e_1)T_{\text{reach}})$ tends to $1$, because the strong cells'
+  $T_{\text{reach}}$ carries a different exponent from the weak cells'. The
+  depth cost is the part that survives and is small: $0.20\%$, $0.34\%$,
+  $0.33\%$, $0.30\%$, $0.26\%$ across the same $n$.
+\end{itemize}
 
 %% -------------------------------------------------------------------
 \subsection{Anticoncentration}
 \label{sec:anti}
 
+The depth to anticoncentrate to $\eps$ is
+\begin{gather}\label{eq:anticdepth}
+  \boxed{\;T(n,q,\eps)\;=\;
+    \frac{\log\bigl(A_{\text{ac}}(n,q)/\eps\bigr)}
+         {\log\bigl(1/\lambda_1(n,q)\bigr)},
+    \qquad
+    A_{\text{ac}}(n,q)=u_1(0\cdots0)^2=\Bigl(\frac{S+w}{N_0}\Bigr)^{2}\;}
+\end{gather}
+with $S=\cot(\pi/2n)$ from \eqref{eq:S}, $w$ from \eqref{eq:evec} at $k=1$,
+$p=0$, and $N_0$ the even-parity block's normaliser. The label is the all-zeros
+one, fixed by definition; there is no label step and so no tie count. The
+deviation is multiplicative and carries no factor.
+
+\emph{Correction the table drops.} $A_{\text{ac}}$ and the weak relative
+amplitude of \S\ref{sec:relweak} differ by
+\begin{equation}\label{eq:antirel}
+  \frac{A_{\text{ac}}}{A_{\text{rw}}}
+  \;=\;\Bigl(\frac{S+w}{S+|w|}\Bigr)^{2},
+  \qquad S=\cot\frac{\pi}{2n},
+\end{equation}
+exactly at finite $n$ and in closed form: $0.386$ at $n=8$ and $0.995$ at
+$n=128$ ($q=2$), matching the exact ratio to six digits, approaching $1$ like
+$n^{-2}$ and \textbf{a strict lower bound at every finite $n$}. So the two rows
+coincide only in the limit, and the safe direction is that anticoncentration is
+never the harder of the two.
+
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Weak)}
 \label{sec:relweak}
+
+\begin{gather}\label{eq:relweakdepth}
+  \boxed{\;T(n,q,\eps)\;=\;
+    \frac{\log\bigl(A_{\text{rw}}(n,q)/\eps\bigr)}
+         {\log\bigl(1/\lambda_1(n,q)\bigr)},
+    \qquad
+    A_{\text{rw}}(n,q)=\max_b u_1(b)^2
+      =\max_{p\in\{0,1\}}\Bigl(\frac{S+|w|}{N_p}\Bigr)^{2}\;}
+\end{gather}
+The maximum over the two parity blocks --- the same-sign sector is their union
+--- is attained at even parity at every $(n,q)$ computed. The deviation is
+multiplicative and carries no factor.
+
+\emph{The label, and its tie unit.} Even parity: the two-endpoint label
+$10\cdots01$, tie count $1$ \emph{label within one parity class}. Odd parity:
+the single-endpoint labels $0\cdots01$ and $10\cdots0$, tie count $2$, the
+reflection pair. Derived from the sign of $w$ rather than swept, and re-gated
+against a sweep at $n=4..10$, $q=2,3$.
+
+\emph{Range of validity in depth.} These are rank-1 asymptotics and hold above
+the handover depth; below it the measured argmax is all-ones or near it. The
+$1\%$ handover against the true competitor $k=3$ --- not $k=2$, which vanishes
+identically at the reflection-symmetric $b^\ast$ --- is $57$, $2788$, $160294$
+at $n=8,32,128$ against $T_{\text{reach}}(10^{-3})$ of $220$, $1382$, $6625$.
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
 
+Throughout, $\eps_a=2\max_b\TVD_b$, \textbf{the diamond-norm distance and not
+the TVD}.
+\begin{gather}\label{eq:addweakdepth}
+  \boxed{\;T(n,q,\eps)\;=\;
+    \frac{\log\bigl(A_{\text{aw}}(n,q)/\eps\bigr)}
+         {\log\bigl(1/\lambda_1(n,q)\bigr)},
+    \qquad
+    A_{\text{aw}}(n,q)=\max_{p\in\{0,1\}}
+      \frac{S+|w|}{N_p}\;\mathbb{E}_\pi|u_1| \;}
+\end{gather}
+The factor $2$ of $\eps_a$ has already cancelled against the $\tfrac12$ that
+$\mathbb{E}_\pi[u_1]=0$ supplies: the deviation has zero mean, so its positive
+part carries half its $\ell_1$ norm. There is no $\operatorname{erf}$ and no
+fitted constant. The argmax and tie counts are those of \S\ref{sec:relweak},
+measured on the additive readout rather than inherited from the relative one.
+
+\textbf{The measurable error (weak) is the same quantity, exactly, at every $n$
+and every depth.} That is \texttt{prop:meas} at $k=2$ and it is not a general
+fact about the two notions.
+
+\emph{Correction the table drops.} $\mathbb{E}_\pi|u_1|$ is the one factor with
+no $O(n)$ closed form --- it is not a polynomial functional of the chain --- and
+it is computed as a Fourier integral of the chain's characteristic function with
+the tail taken analytically. At $q=2$ it runs $0.8540$, $0.8290$, $0.8126$,
+$0.8050$, $0.8013$ at $n=8,16,32,64,128$ against the Gaussian value
+$\sqrt{2/\pi}=0.797885$ that $\mathbb{E}_\pi[u_1^2]=1$ would give. Freezing it
+there is the $\operatorname{erf}$ closure, and its cost is signed and small:
+$-1.79$, $-2.64$, $-2.78$, $-2.76$, $-2.74$ layers across the same $n$. It
+\emph{under}-states the depth, which is the direction that certifies a design
+that has not been certified.
+
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
+Again $\eps_a=2\max_b\TVD_b$, the diamond-norm distance. With
+$u_{\text{sym}},u_{\text{anti}}$ the two members of \eqref{eq:mixed} at $k=1$,
+\begin{gather}\label{eq:addstrongdepth}
+  \boxed{\;T(n,q,\eps)\;=\;
+    \frac{\log\bigl(A_{\text{as}}(n,q)/\eps\bigr)}
+         {\log\bigl(1/\lambda_1(n,q)\bigr)},
+    \quad
+    A_{\text{as}}(n,q)=\max_b\;\mathbb{E}_\pi\bigl|\,
+      u_{\text{sym}}(b)\,u_{\text{sym}} + u_{\text{anti}}(b)\,u_{\text{anti}}
+      \,\bigr| \;}
+\end{gather}
+maximised against the same-sign value of \S\ref{sec:addweak}; the mixed sector
+wins. The factor $2$ cancels as it does at rank $1$, because
+$\langle\pi,\cdot\rangle=0$ for both members. \textbf{The two members enter
+separately and the near-cancellation between them is the content}, which is why
+a projector-only route closes \S\ref{sec:relstrong} and does not close this one.
+Measurable (strong) is again the same quantity exactly, by \texttt{prop:meas} at
+$k=2$.
+
+\emph{Range.} The $O(\text{classes}^2)$ $\ell_1$ sweep is the binding cost and
+is run to $n=64$. Above that the amplitude is \textbf{absent, not
+extrapolated}.
+
+\emph{Correction the table drops.} The local log-log exponent of
+$T_{\text{reach}}(10^{-3})$ over successive $n$ is $1.836$, $1.913$, $1.959$,
+$1.992$ over the windows $16\!\to\!24$, $24\!\to\!32$, $32\!\to\!48$,
+$48\!\to\!64$ at $q=2$ ($1.957$, $1.990$, $2.012$, $2.024$ at $q=3$). The
+sequence is non-monotone and \textbf{still rising at the last window available},
+and there is no window above $48\!\to\!64$ for this row. The rank-2 residual of
+\S\ref{sec:eigenspace} applies here and the same-sign $16\%/1.4\%$ figures do
+not.
+
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
+
+\begin{gather}\label{eq:relstrongdepth}
+  \boxed{\;T(n,q,\eps)\;=\;
+    \frac{\log\bigl(A_{\text{rs}}(n,q)/\eps\bigr)}
+         {\log\bigl(1/\lambda_1(n,q)\bigr)},
+    \quad
+    A_{\text{rs}}(n,q)=\max_b\bigl[\,u_{\text{sym}}(b)^2
+      + u_{\text{anti}}(b)^2\,\bigr] \;}
+\end{gather}
+i.e.\ the maximum of the rank-2 projector diagonal, formed as a projector
+diagonal and never as two amplitudes and a difference, and maximised against the
+same-sign value of \S\ref{sec:relweak}; the mixed sector wins. The deviation is
+multiplicative and carries no factor.
+
+\emph{The label, and its two tie units.} The argmax is the pair of single-zero
+labels at the \emph{ends} of the chain, $01\cdots1$ and $1\cdots10$ --- classes
+$(0,n-1)$ and $(n-1,0)$. That is $2$ labels \emph{and} $2$ classes, and the two
+counts coincide here \textbf{only because the extremal classes are singletons};
+a bulk class $(l,r)$ holds $2^{\,n-l-r-2}$ labels.
+
+\emph{Correction the table drops.} The local log-log exponent of
+$T_{\text{reach}}(10^{-3})$ is flat at $2.015$, $2.018$, $2.020$, $2.020$ over
+$32\!\to\!48$, $48\!\to\!64$, $64\!\to\!96$, $96\!\to\!128$ at $q=2$ ($2.034$,
+$2.031$, $2.027$, $2.023$ at $q=3$). \textbf{This is the only strong row with a
+window above $n=64$}, so the $\Theta(n^2)$ reading rests on this row and is
+carried by the other three rather than measured on them. The mechanism is
+\eqref{eq:mixed}: the mixed eigenvector grows like $q^{\,L}$ in the number of
+leading ones, so the strong/weak separation on this family is a power of $n$ and
+not a constant factor.
+
+\emph{Range of validity in depth.} The competitor at $b^\ast=01\cdots1$ is
+$k=2$, not $k=3$: $b^\ast$ is not reflection-symmetric, so $u_2$ does not vanish
+there. The mixed $1\%$ handover is $180$, $12\,552$, $809\,302$ at $n=8,32,128$
+($q=2$) against $T_{\text{reach}}(10^{-3})$ of $387$, $6687$, $109\,678$.
 
 \end{document}

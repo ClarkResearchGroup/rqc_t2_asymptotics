@@ -449,9 +449,16 @@ def stage_amplitude(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
 # They were duplicated here, spectrum.py's copy had ZERO consumers, and the
 # two calibrations had already drifted (3.6e-3 same-sign n=16 q=5 against
 # 4.4e-3 mixed n=12 q=2).  A tolerance with two homes is two tolerances.
-from . import spectrum as SP                                       # noqa: E402
-DEGEN_TOL = SP.DEGEN_TOL
-close_multiplet = SP.close_multiplet
+# `spectrum` is already imported at the top of this file, absolutely
+# (`from families.graphs.cycle import spectrum`).  It is NOT re-imported here
+# as `from . import spectrum`: this file is run as a SCRIPT
+# (`python families/graphs/cycle/relative_strong.py`, the command `README.md`
+# documents), and a relative import in a script raises
+# `ImportError: attempted relative import with no known parent package`
+# before a single number is produced.  Found by running the documented
+# command; the two names below are bindings, not a second import.
+DEGEN_TOL = spectrum.DEGEN_TOL
+close_multiplet = spectrum.close_multiplet
 
 ORBIT_TOL = 1e-8
 

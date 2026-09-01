@@ -105,7 +105,12 @@ DEPTH_LAB = r'$T$   (layers)'
 #: the dense route.  ADDITIVE WEAK is a SAME-SIGN claim and the stabiliser
 #: chain is a mixed-sector object, so it does NOT inherit this and stays at 14.
 STAB_H = (16, 20, 24, 28, 32, 40, 48, 64)
-CLAIM_SIZES = dict(addweak=(4, 6, 8, 10, 12, 14),
+#: ADDITIVE WEAK moved 14 -> 80 the same way the strong rows moved 14 -> 64,
+#: but on the SAME-SIGN pair chain: `phase13.stage_addsweep` reads the additive
+#: (positive-part, mass-coordinate) reduction off the row the chain already
+#: propagates, exhaustively over all n+1 query weights.  Read from the
+#: accessor, never a literal, so the figure cannot drift from the record.
+CLAIM_SIZES = dict(addweak=tuple(S.addweak_depth()['label_claim_sizes']),
                    addstrong=(4, 6, 8, 10, 12, 14) + STAB_H,
                    relstrong=(2, 4, 6, 8, 10, 12, 14) + STAB_H)
 

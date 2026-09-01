@@ -260,31 +260,32 @@
   "_what": "data = how far the VALUE was computed. identified_to = how far it was verified to BE the notion, as [max_n, max_T, note]. They differ by 73x in n and 129x in T on the strong rows. Adam C21 / F46-F52.",
   "perfect_matching": {
    "additive_strong": [
-    64,
-    256,
-    "exhaustive over all h, q=2,3; T<=4n. Restricted to h<=6: n<=1024, T<=3276"
+    100,
+    40,
+    "exhaustive all h, T<=40; the row needs T<=26 at these n, so the window covers it"
    ],
    "additive_weak": [
-    14,
-    12,
-    "arg_additive_same; must NOT inherit relative weak's n=80"
+    80,
+    96,
+    "exhaustive over all n+1 query weights, same-sign pair chain, q=2; n=4 is an exception (argmax h=2)"
    ],
    "measurable_strong": [
-    64,
-    256,
-    "exhaustive over all h, q=2,3; T<=4n. Restricted to h<=6: n<=1024, T<=3276"
+    100,
+    40,
+    "= additive_strong by prop:meas at k=2"
    ],
    "measurable_weak": [
-    14,
-    12,
-    "= additive_weak by prop:meas"
+    80,
+    96,
+    "exhaustive over all n+1 query weights, same-sign pair chain, q=2; n=4 is an exception (argmax h=2)"
    ],
    "relative_strong": [
-    64,
-    256,
-    "exhaustive over all h, q=2,3; T<=4n. Restricted to h<=6: n<=1024, T<=3276"
+    80,
+    320,
+    "exhaustive all h at T=4n; the row needs T~1.5n, so ONLY the deep sweep covers it"
    ]
-  }
+  },
+  "_two_windows": "stab_chain runs TWO exhaustive sweeps with different walls. stage_argmax (T<=40) is build-bound and reaches n=100 in 70.5s. stage_deep (T=4n) carries an extra power of n in the readout, overtakes the build between 80 and 100, and is 131s at n=100 -- over the 120s cap. So the number per row is set by WHICH window covers that row's quoted depths: additive/measurable strong need T<=26 (shallow suffices, n=100); relative strong needs T~1.5n (deep only, n=80). mixed_chain.py's single exhaustive_all_h field cannot hold two numbers -- SP4-followup."
  },
  "notions": [
   "spectral_gap",

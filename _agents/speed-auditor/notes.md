@@ -657,3 +657,162 @@ at 14; it should say what does **not** need it.
   but I did not measure it.
 - I did not read `all_notions.py`'s `stage_reach`/`reach_fast` blocks, which are
   the cost model the family uses to decide what to run.
+
+---
+
+# SP4, 2026-08-31 — A REJECTED OPTIMISATION THAT WAS REJECTED ON THE WRONG RESOURCE
+
+**Conditions.** `/opt/miniconda3/envs/rqc-t2/bin/python` 3.14.7, numpy 2.5.2,
+Apple M2, 8 cores, 24 GiB. Load average **1.9–11.5, typically 3–7. NOT under
+load.** No competing `python` at the start of any timing. **Swap was already
+10.7 GB used of 11.3 GB before I began** and grew to 12.5/13.3 GB across the
+pass; every run that pushed pages out says so and by how much. Never timed
+under `tracemalloc` (my own SP2 correction). Longest single run 131 s.
+
+## The finding in one line
+
+`families/perfect_matching/optimizations.md` recorded *"sharing the memo across
+`h` would be 11x faster and needs 1.5 GB, so it is not done."* **The 1.5 GB is
+the union over all `h`; the memo is never asked to hold the union.** With
+eviction the shared memo's peak is **identical to the byte** to the per-`h`
+memo it replaces (0.008 / 0.070 / 0.351 GiB at `n = 32/48/64`) and the sweep is
+**5.8x faster** at `n = 64`, bit-identical.
+
+## The eleventh shape, and it is the cheapest one on this list to check
+
+> **A cost recorded for a shared object is a cost for its LIFETIME, not for its
+> peak — and a rejection has to name which one it weighed.**
+
+Every memoisation decision has two numbers, the *total ever allocated* and the
+*maximum live*, and they can differ by 5x (9.91 GiB vs 0.351 GiB here). The
+rejection compared the shared route's **total** against the per-`h` route's
+**peak** and concluded the shared route was expensive. Both numbers were
+correct. Neither was comparable to the other.
+
+**The diagnostic, and it costs one paragraph of algebra rather than a run:**
+*for how long is a cached entry actually needed?* Here the answer was exact and
+sitting in plain sight — `_census_law`'s key `(a,b,c,d)` **does not mention
+`h`**, so key `(a,b,c,d)` is used by exactly `h in [a+b, n-c-d]`, a contiguous
+interval, and an ascending sweep can retire a key the instant it passes the
+end. Interval liveness ⇒ monotone order is optimal ⇒ peak = max over `h` of the
+per-`h` set ⇒ **sharing is free.**
+
+I now ask this of every cache before benchmarking it: **is the key's live range
+an interval in the loop variable?** If it is, the memory objection is usually a
+mirage and the only question left is the loop order.
+
+## Corollary: the resource that rejected an optimisation should be re-measured before the optimisation is re-proposed
+
+Three of my own findings this year (SP1's `4^n` bytes, SP2's `MEMORY_FRACTION`,
+this one) turn on someone quoting a memory number that was *measured on a
+different program*. Adam's C14 is the time-side twin ("record which term binds
+and at what size"). The union of the two is: **a recorded cost is a measurement
+of a program, and it expires when the program does.**
+
+## What actually binds this sweep, and the shape is unusual
+
+After the fix, `n = 100` runs in 70.5 s — **59% of the 120 s cap** — and is
+refused at `n = 104` by **memory**, at 96% of the 8.0 GiB ceiling. So:
+
+> **A cell where the time cap is not the binding resource and never was.**
+> `n = 104` would take ~92 s, comfortably inside the cap, and cannot run.
+
+The peak lives at `h = n/2` — the live set is `{a+b <= n/2, c+d <= n/2}`,
+growing like `n^6`, i.e. `n -> n+12` is 2.3x — and it is *the same set the
+unshared route needed*. So the optimisation neither bought the reach nor cost
+it, which is worth saying because a 5.8x speedup normally gets credited with
+the size it enables and here it should not be.
+
+Peak-memo counting, `q = 2`, box vs reached (the reached/box ratio is flat at
+**0.58–0.61**, which is why a counted box is a usable refusal):
+
+| n | 48 | 64 | 80 | 88 | 96 | 100 | 104 | 112 |
+|---|---|---|---|---|---|---|---|---|
+| box, GiB | 0.114 | 0.586 | 2.117 | 3.676 | 6.093 | **7.728** | 9.712 | 14.97 |
+| reached, GiB | 0.070 | 0.351 | 1.249 | 2.157 | 3.557 | **4.502** | — | — |
+| seconds | 2.67 | 9.36 | 25.54 | 39.10 | 61.63 | **76.75** | ~92 | ~128 |
+
+## Two stages, two walls, and after a speedup the OTHER one binds — again
+
+Exactly SP1's lesson ("when a stage gets 1000x faster, re-derive which stage
+binds"), third instance. `stage_argmax` is `T <= 40`, build-dominated, and the
+memo fix moved it 5.8x. `stage_deep` is `T = 4n`, so its readout carries **one
+extra power of `n`** (depth window `~n` on top of `sum_h states^2 ~ n^5`) and
+the readout **overtakes the build between `n = 80` and `n = 100`**:
+
+| n | build | deep readout | total |
+|---|---|---|---|
+| 80 | 22.3 s | 11.3 s | 34.3 s |
+| 100 | 63.6 s | **63.9 s** | **131.3 s — over the cap** |
+
+The right move is the cap's own: **split at `h = n/2` into two ~70 s scripts.**
+Peak memory is unchanged because it sits at `h = n/2` either way, so the split
+costs only the duplicated low-`N` keys. Filed, not taken.
+
+## The numerical half, and it is the more valuable one
+
+`tvd_log_curve`'s floor detector (`a >= last` on `sum_O |w|`, latched by
+`floored is None`) is **named for the round-off floor and measures the
+saturation plateau.** At shallow depth the row is unmixed and `sum|w|` is
+exactly `2.000...` to 16 digits; the last-bit wobble on a flat sequence trips
+it at `T = 2`. The plateau **lengthens with `n`** — `{2}` at 48, `{2,3}` at 64,
+`{2,3,4}` at 80 — and that is the *entire* content of the recorded
+`h_with_observed_tvd_floor` going `2 -> 4 -> 80`. Meanwhile `h = 1` descends to
+`log10 TVD = -116` at `T = 320` and floors nowhere.
+
+Two generalisations I did not have before:
+
+1. **A latching detector inherits the earliest false positive it can produce,
+   forever.** Because the clause is `and floored is None`, one plateau hit
+   masks every genuine floor after it. Past `n = 80` all `n` values of `h` are
+   masked, so a guard whose docstring says "a curve is usable only below
+   `floored_from`" now says "usable only below `T = 2`" and nobody reads it
+   that way. **Ask of any first-crossing detector: what is the earliest thing
+   that can trip it, and is that the thing it is named for?**
+2. **A diagnostic that degrades with size is worse than one that is absent**,
+   because it is trusted most exactly where it is least informative. This one
+   reported `2` of 48 at `n = 48` (plausible, nearly right) and `80` of 80 at
+   `n = 80` (meaningless), and the trend reads as "numerics getting worse with
+   `n`", which is the story a reader expects.
+
+## The cap constant is 600, and that is why the deep stage's overrun was invisible
+
+`shared/budget.py:105`: `CAP_SECONDS = 600.0`, from an overnight lift whose own
+comment says *"Restore 120.0 when the shift ends."* Consequences I measured
+rather than assumed: a 131.3 s stage passes `hard_cap()` silently while being
+9% over the cap every docstring in the family reasons about; and two stage
+predictions in this file alone were stale by 4–5x (`argmax` predicted 40 s for
+a 4.7 s job, `gate` 12 s for 2.5 s) because nothing re-ran them and nothing
+objected. **A cap that is 5x looser than the documented one does not fire on
+the cases the documentation was written to catch, and its second-order effect
+is that every cost prediction downstream stops being maintained.**
+I did not change it — it is shared infrastructure and a cap is not an
+auditor's to move. Filed with an owner.
+
+## Method notes from this pass
+
+- **Write the bit-identity gate before the benchmark, and write its control in
+  the same commit.** 264 layer matrices under `array_equal` cost 0.2 s and
+  turned "5.8x, probably safe" into "5.8x, and here is the JSON reproducing to
+  the bit". The control (a memo keyed on `(a+b, c+d)` — the two array
+  dimensions, which is the *natural* wrong sharing) moves the answer by `1.0`,
+  so the assertion has been seen to fail.
+- **A refusal should be a counted bound, not a fitted one.** I first wrote
+  `peak_memo_bytes` as `0.62 * box`, calibrated on `n = 48..96`, and it
+  under-predicted at `n = 14` — where its own test lives. Returning the exact
+  box and recording the measured 0.58–0.61 fill *in the docstring for the
+  reader* is strictly better: it errs in the safe direction and cannot go
+  stale. C5's "a bound is a gate or an error bar, never both", one more time.
+- **Two algorithmic ideas that did NOT work, recorded so nobody re-runs them.**
+  (a) Reordering the recursion's distinguished-vertex preference to consume
+  *support* sites first, so it terminates at `a = c = 0`: measured
+  **identical** cost and memory at `n = 32..80` (26.20 s vs 25.54 s at
+  `n = 80`) — the reachable key set is the same. (b) Trimming the memo arrays
+  to their true nonzero bounding box: only **17%** (the arrays are 61%
+  nonzero, but the sparsity is triangular, not rectangular). Neither moves the
+  memory wall.
+- **`git status` at the top of a session is a snapshot of a live tree.** Three
+  files listed as modified when I started were committed by someone else
+  mid-pass, and `reference/stab_chain.json`'s `deep` unit strings were stale
+  against their own source — my re-run is what surfaced it. Diff every path
+  against `HEAD` field-by-field before committing, not just `--stat`.

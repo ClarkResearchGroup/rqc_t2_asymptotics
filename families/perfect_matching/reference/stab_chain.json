@@ -3,7 +3,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -49,7 +49,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -118,7 +118,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -164,7 +164,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -233,7 +233,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -279,7 +279,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -348,7 +348,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -394,7 +394,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -463,7 +463,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -509,7 +509,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -578,7 +578,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -624,7 +624,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -693,7 +693,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -739,7 +739,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.005,
+   "cost_seconds": 0.004,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -831,7 +831,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -877,7 +877,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -946,7 +946,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -992,7 +992,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1061,7 +1061,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1107,7 +1107,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1176,7 +1176,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1222,7 +1222,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1291,7 +1291,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1337,7 +1337,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1406,7 +1406,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1452,7 +1452,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1521,7 +1521,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1567,7 +1567,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.011,
+   "cost_seconds": 0.007,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1659,7 +1659,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1705,7 +1705,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1774,7 +1774,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1820,7 +1820,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1889,7 +1889,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -1935,7 +1935,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2004,7 +2004,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2050,7 +2050,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2119,7 +2119,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2165,7 +2165,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2234,7 +2234,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2280,7 +2280,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2349,7 +2349,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2395,7 +2395,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.023,
+   "cost_seconds": 0.012,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2487,7 +2487,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2533,7 +2533,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2602,7 +2602,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2648,7 +2648,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2717,7 +2717,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2763,7 +2763,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2832,7 +2832,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2878,7 +2878,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2947,7 +2947,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -2993,7 +2993,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3062,7 +3062,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3108,7 +3108,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3177,7 +3177,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3223,7 +3223,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.042,
+   "cost_seconds": 0.021,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3315,7 +3315,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3361,7 +3361,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3430,7 +3430,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3476,7 +3476,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3545,7 +3545,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3591,7 +3591,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3660,7 +3660,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3706,7 +3706,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3775,7 +3775,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3821,7 +3821,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3890,7 +3890,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -3936,7 +3936,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4005,7 +4005,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4051,7 +4051,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.075,
+   "cost_seconds": 0.034,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4143,7 +4143,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4189,7 +4189,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4258,7 +4258,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4304,7 +4304,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4373,7 +4373,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4419,7 +4419,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4488,7 +4488,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4534,7 +4534,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4603,7 +4603,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4649,7 +4649,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4718,7 +4718,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4764,7 +4764,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4833,7 +4833,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4879,7 +4879,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.198,
+   "cost_seconds": 0.079,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -4971,7 +4971,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5017,7 +5017,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5086,7 +5086,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5132,7 +5132,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5201,7 +5201,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5247,7 +5247,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5316,7 +5316,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5362,7 +5362,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5431,7 +5431,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5477,7 +5477,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5546,7 +5546,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5592,7 +5592,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5661,7 +5661,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5707,7 +5707,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.455,
+   "cost_seconds": 0.153,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5799,7 +5799,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5845,7 +5845,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5914,7 +5914,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -5960,7 +5960,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6029,7 +6029,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6075,7 +6075,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6144,7 +6144,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6190,7 +6190,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6259,7 +6259,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6305,7 +6305,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6374,7 +6374,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6420,7 +6420,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6489,7 +6489,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6535,7 +6535,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 0.921,
+   "cost_seconds": 0.279,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6627,7 +6627,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6673,7 +6673,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6742,7 +6742,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6788,7 +6788,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6857,7 +6857,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6903,7 +6903,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -6972,7 +6972,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7018,7 +7018,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7087,7 +7087,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7133,7 +7133,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7202,7 +7202,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7248,7 +7248,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7317,7 +7317,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7363,7 +7363,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 1.73,
+   "cost_seconds": 0.471,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7455,7 +7455,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7501,7 +7501,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7570,7 +7570,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7616,7 +7616,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7685,7 +7685,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7731,7 +7731,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7800,7 +7800,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7846,7 +7846,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7915,7 +7915,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -7961,7 +7961,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8030,7 +8030,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8076,7 +8076,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8145,7 +8145,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8191,7 +8191,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 5.078,
+   "cost_seconds": 1.144,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8283,7 +8283,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8329,7 +8329,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8398,7 +8398,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8444,7 +8444,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8513,7 +8513,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8559,7 +8559,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8628,7 +8628,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8674,7 +8674,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8743,7 +8743,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8789,7 +8789,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8858,7 +8858,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8904,7 +8904,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -8973,7 +8973,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9019,7 +9019,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 12.481,
+   "cost_seconds": 2.462,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9109,11 +9109,841 @@
    "value": 2
   }
  ],
+ "argmax100": [
+  {
+   "T": 1,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "relative error",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "relative error, max over label pairs",
+   "value": 1.0712920295059935e+59
+  },
+  {
+   "T": 1,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 1,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "2 max_b TVD",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 26.0,
+   "unit": "2 max_b TVD = diamond distance (prop:add)",
+   "value": 2.0000000000000004
+  },
+  {
+   "T": 1,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "26 h-values, 4950 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 2
+  },
+  {
+   "T": 1,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": null,
+   "unit": "margin d(h=1)/d(h=2), per-LABEL diagonal deviations",
+   "value": 13.14159292035398
+  },
+  {
+   "T": 2,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "relative error",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "relative error, max over label pairs",
+   "value": 2.2291531119013606e+58
+  },
+  {
+   "T": 2,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 2,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "2 max_b TVD",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 11.0,
+   "unit": "2 max_b TVD = diamond distance (prop:add)",
+   "value": 2.0000000000000004
+  },
+  {
+   "T": 2,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "11 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 2,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": null,
+   "unit": "margin d(h=1)/d(h=2), per-LABEL diagonal deviations",
+   "value": 53.3936595403793
+  },
+  {
+   "T": 4,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "relative error",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "relative error, max over label pairs",
+   "value": 1.0618207683788282e+57
+  },
+  {
+   "T": 4,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 4,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "2 max_b TVD",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 2.0,
+   "unit": "2 max_b TVD = diamond distance (prop:add)",
+   "value": 2.0
+  },
+  {
+   "T": 4,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "2 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 4,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": null,
+   "unit": "margin d(h=1)/d(h=2), per-LABEL diagonal deviations",
+   "value": 606.3034661609211
+  },
+  {
+   "T": 8,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "relative error",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "relative error, max over label pairs",
+   "value": 5.823931788778109e+54
+  },
+  {
+   "T": 8,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 8,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "2 max_b TVD",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "2 max_b TVD = diamond distance (prop:add)",
+   "value": 1.9923906581865793
+  },
+  {
+   "T": 8,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 8,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": null,
+   "unit": "margin d(h=1)/d(h=2), per-LABEL diagonal deviations",
+   "value": 2646.5783417932685
+  },
+  {
+   "T": 12,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "relative error",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "relative error, max over label pairs",
+   "value": 1.1957390430656115e+53
+  },
+  {
+   "T": 12,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 12,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "2 max_b TVD",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "2 max_b TVD = diamond distance (prop:add)",
+   "value": 0.9971365602640919
+  },
+  {
+   "T": 12,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 12,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": null,
+   "unit": "margin d(h=1)/d(h=2), per-LABEL diagonal deviations",
+   "value": 3394.0791720444113
+  },
+  {
+   "T": 20,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "relative error",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "relative error, max over label pairs",
+   "value": 9.322170134735268e+49
+  },
+  {
+   "T": 20,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 20,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "2 max_b TVD",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "2 max_b TVD = diamond distance (prop:add)",
+   "value": 0.006019039241345935
+  },
+  {
+   "T": 20,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 20,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": null,
+   "unit": "margin d(h=1)/d(h=2), per-LABEL diagonal deviations",
+   "value": 3486.2097889023576
+  },
+  {
+   "T": 40,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "relative error",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "relative error, max over label pairs",
+   "value": 1.692613422620418e+42
+  },
+  {
+   "T": 40,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 40,
+   "code_version": 1,
+   "cost_seconds": 70.544,
+   "eps_unit": "2 max_b TVD",
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, max over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1.0,
+   "unit": "2 max_b TVD = diamond distance (prop:add)",
+   "value": 3.8273759782744887e-10
+  },
+  {
+   "T": 40,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, argmax over ALL h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": "1 h-values, 100 labels",
+   "unit": "Pauli support h of the argmax",
+   "value": 1
+  },
+  {
+   "T": 40,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": null,
+   "unit": "margin d(h=1)/d(h=2), per-LABEL diagonal deviations",
+   "value": 3486.628001874969
+  },
+  {
+   "T": 4,
+   "code_version": 1,
+   "cost_seconds": null,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 100,
+   "notion": "additive_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, all h",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 2,
+   "unit": "layers: the deepest T at which the additive max is a TIE over h (TVD saturated at 1); above it the argmax is a finding",
+   "value": 4
+  }
+ ],
  "argmax64": [
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9159,7 +9989,7 @@
   {
    "T": 1,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9228,7 +10058,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9274,7 +10104,7 @@
   {
    "T": 2,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9343,7 +10173,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9389,7 +10219,7 @@
   {
    "T": 4,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9458,7 +10288,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9504,7 +10334,7 @@
   {
    "T": 8,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9573,7 +10403,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9619,7 +10449,7 @@
   {
    "T": 12,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9688,7 +10518,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9734,7 +10564,7 @@
   {
    "T": 20,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9803,7 +10633,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "relative error",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9849,7 +10679,7 @@
   {
    "T": 40,
    "code_version": 1,
-   "cost_seconds": 53.201,
+   "cost_seconds": 8.575,
    "eps_unit": "2 max_b TVD",
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -9981,7 +10811,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.009,
+   "cost_seconds": 0.007,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10000,7 +10830,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.009,
+   "cost_seconds": 0.007,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10057,7 +10887,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.008,
+   "cost_seconds": 0.007,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10076,7 +10906,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.008,
+   "cost_seconds": 0.007,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10095,7 +10925,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.012,
+   "cost_seconds": 0.007,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10114,7 +10944,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.012,
+   "cost_seconds": 0.007,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10173,7 +11003,7 @@
   {
    "T": 32,
    "code_version": 1,
-   "cost_seconds": 0.008,
+   "cost_seconds": 0.005,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10196,7 +11026,7 @@
   {
    "T": 32,
    "code_version": 1,
-   "cost_seconds": 0.008,
+   "cost_seconds": 0.005,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10219,7 +11049,7 @@
   {
    "T": 32,
    "code_version": 1,
-   "cost_seconds": 0.008,
+   "cost_seconds": 0.005,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10242,7 +11072,7 @@
   {
    "T": 32,
    "code_version": 1,
-   "cost_seconds": 0.008,
+   "cost_seconds": 0.005,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10265,7 +11095,7 @@
   {
    "T": 32,
    "code_version": 1,
-   "cost_seconds": 0.008,
+   "cost_seconds": 0.005,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10282,13 +11112,13 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "unit": "count of h whose log-gauge TVD floored inside the window",
+   "unit": "count of h for which tvd_log_curve returned a non-None floored_from. NAMED FOR MORE THAN IT MEASURES (audit, 2026-08-31): the detector latches on the FIRST T with sum|w| non-decreasing, and at shallow depth that is the SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while the row is still unmixed), not the round-off floor. The plateau lengthens with n -- h=1 trips it at T=2 (n=48), T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the recorded 2 -> 4 -> 80 jump, and h=1 descends to log10 TVD = -116 at T=320 regardless. Because it latches, a plateau hit also HIDES any genuine late floor. Read this count as an upper bound dominated by plateau length until the detector is re-pointed; the h=1 claim rests on the attains-columns, which are unaffected",
    "value": 0.0
   },
   {
    "T": 48,
    "code_version": 1,
-   "cost_seconds": 0.025,
+   "cost_seconds": 0.016,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10311,7 +11141,7 @@
   {
    "T": 48,
    "code_version": 1,
-   "cost_seconds": 0.025,
+   "cost_seconds": 0.016,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10334,7 +11164,7 @@
   {
    "T": 48,
    "code_version": 1,
-   "cost_seconds": 0.025,
+   "cost_seconds": 0.016,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10357,7 +11187,7 @@
   {
    "T": 48,
    "code_version": 1,
-   "cost_seconds": 0.025,
+   "cost_seconds": 0.016,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10380,7 +11210,7 @@
   {
    "T": 48,
    "code_version": 1,
-   "cost_seconds": 0.025,
+   "cost_seconds": 0.016,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10397,13 +11227,13 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "unit": "count of h whose log-gauge TVD floored inside the window",
+   "unit": "count of h for which tvd_log_curve returned a non-None floored_from. NAMED FOR MORE THAN IT MEASURES (audit, 2026-08-31): the detector latches on the FIRST T with sum|w| non-decreasing, and at shallow depth that is the SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while the row is still unmixed), not the round-off floor. The plateau lengthens with n -- h=1 trips it at T=2 (n=48), T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the recorded 2 -> 4 -> 80 jump, and h=1 descends to log10 TVD = -116 at T=320 regardless. Because it latches, a plateau hit also HIDES any genuine late floor. Read this count as an upper bound dominated by plateau length until the detector is re-pointed; the h=1 claim rests on the attains-columns, which are unaffected",
    "value": 0.0
   },
   {
    "T": 64,
    "code_version": 1,
-   "cost_seconds": 0.081,
+   "cost_seconds": 0.043,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10426,7 +11256,7 @@
   {
    "T": 64,
    "code_version": 1,
-   "cost_seconds": 0.081,
+   "cost_seconds": 0.043,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10449,7 +11279,7 @@
   {
    "T": 64,
    "code_version": 1,
-   "cost_seconds": 0.081,
+   "cost_seconds": 0.043,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10472,7 +11302,7 @@
   {
    "T": 64,
    "code_version": 1,
-   "cost_seconds": 0.081,
+   "cost_seconds": 0.043,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10495,7 +11325,7 @@
   {
    "T": 64,
    "code_version": 1,
-   "cost_seconds": 0.081,
+   "cost_seconds": 0.043,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10512,13 +11342,13 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "unit": "count of h whose log-gauge TVD floored inside the window",
+   "unit": "count of h for which tvd_log_curve returned a non-None floored_from. NAMED FOR MORE THAN IT MEASURES (audit, 2026-08-31): the detector latches on the FIRST T with sum|w| non-decreasing, and at shallow depth that is the SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while the row is still unmixed), not the round-off floor. The plateau lengthens with n -- h=1 trips it at T=2 (n=48), T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the recorded 2 -> 4 -> 80 jump, and h=1 descends to log10 TVD = -116 at T=320 regardless. Because it latches, a plateau hit also HIDES any genuine late floor. Read this count as an upper bound dominated by plateau length until the detector is re-pointed; the h=1 claim rests on the attains-columns, which are unaffected",
    "value": 0.0
   },
   {
    "T": 96,
    "code_version": 1,
-   "cost_seconds": 0.471,
+   "cost_seconds": 0.188,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10541,7 +11371,7 @@
   {
    "T": 96,
    "code_version": 1,
-   "cost_seconds": 0.471,
+   "cost_seconds": 0.188,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10564,7 +11394,7 @@
   {
    "T": 96,
    "code_version": 1,
-   "cost_seconds": 0.471,
+   "cost_seconds": 0.188,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10587,7 +11417,7 @@
   {
    "T": 96,
    "code_version": 1,
-   "cost_seconds": 0.471,
+   "cost_seconds": 0.188,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10610,7 +11440,7 @@
   {
    "T": 96,
    "code_version": 1,
-   "cost_seconds": 0.471,
+   "cost_seconds": 0.188,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10627,13 +11457,13 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "unit": "count of h whose log-gauge TVD floored inside the window",
+   "unit": "count of h for which tvd_log_curve returned a non-None floored_from. NAMED FOR MORE THAN IT MEASURES (audit, 2026-08-31): the detector latches on the FIRST T with sum|w| non-decreasing, and at shallow depth that is the SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while the row is still unmixed), not the round-off floor. The plateau lengthens with n -- h=1 trips it at T=2 (n=48), T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the recorded 2 -> 4 -> 80 jump, and h=1 descends to log10 TVD = -116 at T=320 regardless. Because it latches, a plateau hit also HIDES any genuine late floor. Read this count as an upper bound dominated by plateau length until the detector is re-pointed; the h=1 claim rests on the attains-columns, which are unaffected",
    "value": 0.0
   },
   {
    "T": 128,
    "code_version": 1,
-   "cost_seconds": 1.807,
+   "cost_seconds": 0.579,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10656,7 +11486,7 @@
   {
    "T": 128,
    "code_version": 1,
-   "cost_seconds": 1.807,
+   "cost_seconds": 0.579,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10679,7 +11509,7 @@
   {
    "T": 128,
    "code_version": 1,
-   "cost_seconds": 1.807,
+   "cost_seconds": 0.579,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10702,7 +11532,7 @@
   {
    "T": 128,
    "code_version": 1,
-   "cost_seconds": 1.807,
+   "cost_seconds": 0.579,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10725,7 +11555,7 @@
   {
    "T": 128,
    "code_version": 1,
-   "cost_seconds": 1.807,
+   "cost_seconds": 0.579,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10742,13 +11572,13 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "unit": "count of h whose log-gauge TVD floored inside the window",
+   "unit": "count of h for which tvd_log_curve returned a non-None floored_from. NAMED FOR MORE THAN IT MEASURES (audit, 2026-08-31): the detector latches on the FIRST T with sum|w| non-decreasing, and at shallow depth that is the SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while the row is still unmixed), not the round-off floor. The plateau lengthens with n -- h=1 trips it at T=2 (n=48), T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the recorded 2 -> 4 -> 80 jump, and h=1 descends to log10 TVD = -116 at T=320 regardless. Because it latches, a plateau hit also HIDES any genuine late floor. Read this count as an upper bound dominated by plateau length until the detector is re-pointed; the h=1 claim rests on the attains-columns, which are unaffected",
    "value": 0.0
   },
   {
    "T": 192,
    "code_version": 1,
-   "cost_seconds": 13.285,
+   "cost_seconds": 3.268,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10771,7 +11601,7 @@
   {
    "T": 192,
    "code_version": 1,
-   "cost_seconds": 13.285,
+   "cost_seconds": 3.268,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10794,7 +11624,7 @@
   {
    "T": 192,
    "code_version": 1,
-   "cost_seconds": 13.285,
+   "cost_seconds": 3.268,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10817,7 +11647,7 @@
   {
    "T": 192,
    "code_version": 1,
-   "cost_seconds": 13.285,
+   "cost_seconds": 3.268,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10840,7 +11670,7 @@
   {
    "T": 192,
    "code_version": 1,
-   "cost_seconds": 13.285,
+   "cost_seconds": 3.268,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10857,13 +11687,13 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "unit": "count of h whose log-gauge TVD floored inside the window",
+   "unit": "count of h for which tvd_log_curve returned a non-None floored_from. NAMED FOR MORE THAN IT MEASURES (audit, 2026-08-31): the detector latches on the FIRST T with sum|w| non-decreasing, and at shallow depth that is the SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while the row is still unmixed), not the round-off floor. The plateau lengthens with n -- h=1 trips it at T=2 (n=48), T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the recorded 2 -> 4 -> 80 jump, and h=1 descends to log10 TVD = -116 at T=320 regardless. Because it latches, a plateau hit also HIDES any genuine late floor. Read this count as an upper bound dominated by plateau length until the detector is re-pointed; the h=1 claim rests on the attains-columns, which are unaffected",
    "value": 2.0
   },
   {
    "T": 256,
    "code_version": 1,
-   "cost_seconds": 55.745,
+   "cost_seconds": 11.564,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10886,7 +11716,7 @@
   {
    "T": 256,
    "code_version": 1,
-   "cost_seconds": 55.745,
+   "cost_seconds": 11.564,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10909,7 +11739,7 @@
   {
    "T": 256,
    "code_version": 1,
-   "cost_seconds": 55.745,
+   "cost_seconds": 11.564,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10932,7 +11762,7 @@
   {
    "T": 256,
    "code_version": 1,
-   "cost_seconds": 55.745,
+   "cost_seconds": 11.564,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10955,7 +11785,7 @@
   {
    "T": 256,
    "code_version": 1,
-   "cost_seconds": 55.745,
+   "cost_seconds": 11.564,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -10972,15 +11802,130 @@
    "sector": "mixed",
    "status": "[V]",
    "tolerance": 1e-12,
-   "unit": "count of h whose log-gauge TVD floored inside the window",
+   "unit": "count of h for which tvd_log_curve returned a non-None floored_from. NAMED FOR MORE THAN IT MEASURES (audit, 2026-08-31): the detector latches on the FIRST T with sum|w| non-decreasing, and at shallow depth that is the SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while the row is still unmixed), not the round-off floor. The plateau lengthens with n -- h=1 trips it at T=2 (n=48), T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the recorded 2 -> 4 -> 80 jump, and h=1 descends to log10 TVD = -116 at T=320 regardless. Because it latches, a plateau hit also HIDES any genuine late floor. Read this count as an upper bound dominated by plateau length until the detector is re-pointed; the h=1 claim rests on the attains-columns, which are unaffected",
    "value": 4.0
+  },
+  {
+   "T": 320,
+   "code_version": 1,
+   "cost_seconds": 34.354,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 80,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, ALL h, deviation gauges, T=1..320",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1e-12,
+   "unit": "1 iff h=1 attains the relative max at every T=1..320",
+   "value": 1.0
+  },
+  {
+   "T": 320,
+   "code_version": 1,
+   "cost_seconds": 34.354,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 80,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, ALL h, deviation gauges, T=1..320",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1e-12,
+   "unit": "1 iff h=1 attains the additive max at every T=1..320",
+   "value": 1.0
+  },
+  {
+   "T": 320,
+   "code_version": 1,
+   "cost_seconds": 34.354,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 80,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, ALL h, deviation gauges, T=1..320",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1e-12,
+   "unit": "layers: deepest T at which the additive max is a TIE over h (TVD saturated at 1); above it the argmax is a finding",
+   "value": 3.0
+  },
+  {
+   "T": 320,
+   "code_version": 1,
+   "cost_seconds": 34.354,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 80,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, ALL h, deviation gauges, T=1..320",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1e-12,
+   "unit": "d(h=1)/d(h=2) at T=320, per-LABEL diagonals",
+   "value": 2212.50132515459
+  },
+  {
+   "T": 320,
+   "code_version": 1,
+   "cost_seconds": 34.354,
+   "eps_unit": null,
+   "family": "perfect_matching",
+   "generated_by": "families/perfect_matching/stab_chain.py",
+   "identification": "exact per-label diagonal and row from the (j,i) Stab(b) orbit chain",
+   "identification_range": {
+    "depends_on": "Gram/half-A for pair->diagonal (Theorist); S_n for label->weight class",
+    "exact_in": "n, q, h, T -- no label claim, no lumping claim",
+    "gated_against_dense": "q=2,3; n=8,10,12; every h; T<=12"
+   },
+   "n": 80,
+   "notion": "relative_strong",
+   "q": 2,
+   "route": "exact (j,i) chain, ALL h, deviation gauges, T=1..320",
+   "sector": "mixed",
+   "status": "[V]",
+   "tolerance": 1e-12,
+   "unit": "count of h for which tvd_log_curve returned a non-None floored_from. NAMED FOR MORE THAN IT MEASURES (audit, 2026-08-31): the detector latches on the FIRST T with sum|w| non-decreasing, and at shallow depth that is the SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while the row is still unmixed), not the round-off floor. The plateau lengthens with n -- h=1 trips it at T=2 (n=48), T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the recorded 2 -> 4 -> 80 jump, and h=1 descends to log10 TVD = -116 at T=320 regardless. Because it latches, a plateau hit also HIDES any genuine late floor. Read this count as an upper bound dominated by plateau length until the detector is re-pointed; the h=1 claim rests on the attains-columns, which are unaffected",
+   "value": 80.0
   }
  ],
  "gate": [
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.031,
+   "cost_seconds": 0.023,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11003,7 +11948,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.031,
+   "cost_seconds": 0.023,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11026,7 +11971,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.031,
+   "cost_seconds": 0.023,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11049,7 +11994,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.031,
+   "cost_seconds": 0.023,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11072,7 +12017,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.031,
+   "cost_seconds": 0.023,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11095,7 +12040,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.031,
+   "cost_seconds": 0.023,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11118,7 +12063,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.031,
+   "cost_seconds": 0.023,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11141,7 +12086,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.031,
+   "cost_seconds": 0.023,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11164,7 +12109,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.026,
+   "cost_seconds": 0.022,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11187,7 +12132,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.026,
+   "cost_seconds": 0.022,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11210,7 +12155,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.026,
+   "cost_seconds": 0.022,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11233,7 +12178,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.026,
+   "cost_seconds": 0.022,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11256,7 +12201,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.026,
+   "cost_seconds": 0.022,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11279,7 +12224,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.026,
+   "cost_seconds": 0.022,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11302,7 +12247,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.026,
+   "cost_seconds": 0.022,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11325,7 +12270,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.026,
+   "cost_seconds": 0.022,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11348,7 +12293,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.092,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11371,7 +12316,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.092,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11394,7 +12339,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.092,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11417,7 +12362,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.092,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11440,7 +12385,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.092,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11463,7 +12408,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.092,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11486,7 +12431,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.092,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11509,7 +12454,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.302,
+   "cost_seconds": 0.092,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11532,7 +12477,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.186,
+   "cost_seconds": 0.155,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11555,7 +12500,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.186,
+   "cost_seconds": 0.155,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11578,7 +12523,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.186,
+   "cost_seconds": 0.155,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11601,7 +12546,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.186,
+   "cost_seconds": 0.155,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11624,7 +12569,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.186,
+   "cost_seconds": 0.155,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11647,7 +12592,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.186,
+   "cost_seconds": 0.155,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11670,7 +12615,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.186,
+   "cost_seconds": 0.155,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11693,7 +12638,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 0.186,
+   "cost_seconds": 0.155,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11716,7 +12661,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.715,
+   "cost_seconds": 1.122,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11739,7 +12684,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.715,
+   "cost_seconds": 1.122,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11762,7 +12707,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.715,
+   "cost_seconds": 1.122,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11785,7 +12730,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.715,
+   "cost_seconds": 1.122,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11808,7 +12753,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.715,
+   "cost_seconds": 1.122,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11831,7 +12776,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.715,
+   "cost_seconds": 1.122,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11854,7 +12799,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.715,
+   "cost_seconds": 1.122,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11877,7 +12822,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.715,
+   "cost_seconds": 1.122,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11900,7 +12845,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.333,
+   "cost_seconds": 1.058,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11923,7 +12868,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.333,
+   "cost_seconds": 1.058,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11946,7 +12891,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.333,
+   "cost_seconds": 1.058,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11969,7 +12914,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.333,
+   "cost_seconds": 1.058,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -11992,7 +12937,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.333,
+   "cost_seconds": 1.058,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -12015,7 +12960,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.333,
+   "cost_seconds": 1.058,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -12038,7 +12983,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.333,
+   "cost_seconds": 1.058,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -12061,7 +13006,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 1.333,
+   "cost_seconds": 1.058,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -12226,7 +13171,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 12.656,
+   "cost_seconds": 9.199,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -12249,7 +13194,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 12.656,
+   "cost_seconds": 9.199,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -12272,7 +13217,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 12.656,
+   "cost_seconds": 9.199,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",
@@ -12295,7 +13240,7 @@
   {
    "T": null,
    "code_version": 1,
-   "cost_seconds": 12.656,
+   "cost_seconds": 9.199,
    "eps_unit": null,
    "family": "perfect_matching",
    "generated_by": "families/perfect_matching/stab_chain.py",

@@ -298,7 +298,7 @@ def _edge_law(x, y, w0, w1):
     return ((0, 2, w0), (0, 1, 2.0*w1))
 
 
-def _census_law(a, b, c, d, laws, memo, base):
+def _census_law(a, b, c, d, laws, memo, base, sink=None):
     """ The joint law of `(j', i')` for a uniform PM on a colour census.
 
     Returns a `(a+b+1, c+d+1)` array.  Exact; see the module docstring for the
@@ -307,19 +307,25 @@ def _census_law(a, b, c, d, laws, memo, base):
     `{N: weight_layer_matrix(N, q)}` used to short-circuit the `a+b == 0`
     corner, which is exactly the support-size chain.  The two are gated against
     each other by `gate_bases`; the recursive one is the definition.
+
+    `sink`, if given, is `census_memo.entry` and is called instead of writing
+    `memo[key]` directly, so the sharing bookkeeping lives in one place.  The
+    ARITHMETIC is untouched by it -- see `census_memo` for why the shared
+    route is bit-identical rather than merely close.
     """
     key = (a, b, c, d)
     got = memo.get(key)
     if got is not None:
         return got
+    put = (lambda k, v: memo.__setitem__(k, v)) if sink is None else sink
     N = a + b + c + d
     if N == 0:
         out = np.ones((1, 1))
-        memo[key] = out
+        put(key, out)
         return out
     if base is not None and a == 0 and b == 0:
         out = base[c + d][c].reshape(1, c + d + 1).copy()
-        memo[key] = out
+        put(key, out)
         return out
     cnt = [a, b, c, d]
     cv = next(t for t in range(4) if cnt[t] > 0)
@@ -332,15 +338,137 @@ def _census_law(a, b, c, d, laws, memo, base):
         p = (1.0/live) if _CORRUPT == 'uniform_partner' else cnt[y]/(N - 1.0)
         rest = list(cnt)
         rest[y] -= 1
-        sub = _census_law(rest[0], rest[1], rest[2], rest[3], laws, memo, base)
+        sub = _census_law(rest[0], rest[1], rest[2], rest[3], laws, memo,
+                          base, sink)
         r0, r1 = sub.shape
         for dj, di, pr in laws[(cv, y)]:
             out[dj:dj + r0, di:di + r1] += (p*pr)*sub
-    memo[key] = out
+    put(key, out)
     return out
 
 
-def layer_matrix(n, h, q, base='recursive'):
+def peak_memo_bytes(n):
+    """ Bytes the census memo holds AT ITS PEAK, counted rather than guessed.
+
+    The live set at `h` is `{(a,b,c,d): a+b <= h, c+d <= n-h}` with
+    `a+b+c+d = n (mod 2)`, and the entry for `(a,b,c,d)` is `(a+b+1)(c+d+1)`
+    doubles.  Grouping by `(s, t) = (a+b, c+d)` -- `(s+1)` choices of `(a,b)`,
+    `(t+1)` of `(c,d)` -- the peak is a closed `O(n)` sum, so this costs
+    nothing and can be called before allocating.
+
+    What is returned is the enclosing BOX, and it is returned deliberately:
+    this number is a **REFUSAL, not an estimate** (C5: a bound is a gate or an
+    error bar, never both), so it must err upward and must not carry a fitted
+    constant that can go stale.  The set the recursion actually reaches is a
+    measured **0.58-0.62** of the box, flat in `n`:
+
+        n                48     64     80     88     96    100    (q = 2)
+        reached, GiB   0.070  0.351  1.249  2.157  3.557  4.502
+        box,     GiB   0.114  0.586  2.117  3.676  6.093  7.728
+        ratio          0.61   0.60   0.59   0.59   0.58   0.58
+
+    so read the return value as "certainly no more than this, and about 0.6
+    of it in practice".
+
+    **This is the resource that binds this sweep.**  The peak is at `h = n/2`
+    and grows like `n^6`, so `n = 100` is at **96% of the project memory
+    ceiling** (7.73 GiB of a 8.0 GiB ceiling on a 24 GiB machine) while its
+    wall time, 76.8 s, is at 64% of the cap.  Time is not the wall here.  Nor
+    is the peak a cost of sharing the memo across `h`: the per-`h` memo holds
+    the same set (`census_memo`).
+    """
+    sq = [(u + 1)**2 for u in range(n + 1)]
+    pre = [[0, 0] for _ in range(n + 2)]
+    for u in range(n + 1):
+        pre[u + 1][0] = pre[u][0] + (sq[u] if u % 2 == 0 else 0)
+        pre[u + 1][1] = pre[u][1] + (sq[u] if u % 2 == 1 else 0)
+    best = 0
+    for h in range(n + 1):
+        tot = 0
+        for par in (0, 1):
+            tot += pre[h + 1][par]*pre[n - h + 1][(n - par) % 2]
+        best = max(best, tot)
+    return 8*best
+
+
+class census_memo:
+    """ One census memo SHARED ACROSS AN ASCENDING SWEEP OVER `h`, with exact
+    interval eviction.  The all-`h` argmax sweep's whole cost is here.
+
+    THE LICENCE, and it is what makes the eviction exact rather than a
+    heuristic.  `_census_law`'s key `(a, b, c, d)` **does not mention `h`**:
+    `h` enters only through which top-level keys get asked for, and the
+    top-level key for `(h, j, i)` is `(j, h-j, i, n-h-i)`.  A key is reachable
+    from it iff `a <= j`, `b <= h-j`, `c <= i`, `d <= n-h-i`, so
+
+        key `(a,b,c,d)` is used by EXACTLY the `h` in `[a+b, n-c-d]`,
+
+    a CONTIGUOUS interval.  Sweeping `h` upward, a key may therefore be
+    retired the moment `h` passes `n - (c+d)` and can never be asked for
+    again.  `retire(h)` drops the whole `c+d == n-h` bucket in one pop.
+
+    WHAT THIS COSTS IN MEMORY: **nothing.**  The live set at `h` is
+    `{a+b <= h, c+d <= n-h}`, which is exactly the set the per-`h` memo it
+    replaces already had to hold.  Measured, `q=2`, peak live memo:
+
+        n = 32/48/64: 0.008 / 0.070 / 0.351 GiB, IDENTICAL to the per-h memo.
+
+    `optimizations.md` recorded this trick as REJECTED at "11x faster, 1.5 GB
+    at n=64".  The 1.5 GB is the memo with **no** eviction -- the union over
+    all `h`, 1.87 GiB measured -- and the union is never needed at once.  The
+    peak is `max_h` (per-`h` set), and that is what both routes pay.
+
+    WHAT IT COSTS IN ACCURACY: **nothing, and this is checked, not argued.**
+    A memoised entry is the identical array whichever `h` first asked for it,
+    so the layer matrices are BIT-IDENTICAL, not merely close --
+    `test_shared_census_memo_is_bit_identical` compares 264 of them
+    (`q = 2,3,5`, `n = 4..18`, every `h`) with `array_equal`, and the same
+    check run against a deliberately mis-keyed memo fails on the first one.
+
+    Measured speedup, `q=2`, all-`h` sweep, `T <= 40`, absolute gauge, load
+    average 3.6-6.7 with no competing job, swap flat (NOT under load):
+
+        n  = 32     48     64      80      88      96     100
+        per-h  1.74   12.46  54.21   --      --      --      --      s
+        shared 0.50    2.67   9.36   25.54   39.10   61.63   76.75  s
+        speedup 3.5x   4.7x   5.8x
+
+    The `n = 100` run is 4.50 GiB of live memo and 4.83 GiB peak RSS and did
+    push ~0.66 GB to swap on the machine as it stood, so its 76.75 s is a
+    slight over-read.  **The binding resource at `n = 100` is MEMORY, and it
+    is the memory the per-`h` route already needed** (see `stage_argmax100`).
+    """
+
+    def __init__(self, n):
+        self.n = n
+        self.memo = {}
+        self.by_t = {}
+        self._last_h = 0
+
+    def entry(self, key, value):
+        self.memo[key] = value
+        self.by_t.setdefault(key[2] + key[3], []).append(key)
+
+    def retire(self, h):
+        """ Drop every key whose `h`-interval ends at `h`.  Call after `h`. """
+        if h < self._last_h:
+            raise ValueError(
+                f'census_memo.retire went backwards ({h} after {self._last_h}). '
+                f'The eviction is exact only for an ASCENDING sweep: a key is '
+                f'used by h in [a+b, n-c-d], so a descending caller retires '
+                f'keys it is about to ask for again. Answers stay bit-'
+                f'identical -- a retired key is simply recomputed -- but the '
+                f'speedup does not, so this refuses rather than lying about '
+                f'the cost.')
+        self._last_h = h
+        for key in self.by_t.pop(self.n - h, ()):
+            self.memo.pop(key, None)
+
+    def live_bytes(self):
+        return sum(v.size for v in self.memo.values())*8
+
+
+def layer_matrix(n, h, q, base='recursive', memo=None):
     """ `M[(j,i), (j',i')]`, ROW-STOCHASTIC, one PM layer, `(h+1)(n-h+1)`
     states.
 
@@ -366,14 +494,20 @@ def layer_matrix(n, h, q, base='recursive'):
                for N in range(max(0, n - 2*h), n - h + 1) if N % 2 == 0}
     elif base != 'recursive':
         raise ValueError(f'base must be recursive|weight_chain, got {base!r}')
-    memo = {}
+    if memo is not None and base != 'recursive':
+        raise ValueError('a shared census_memo is only meaningful for '
+                         "base='recursive'; base='weight_chain' clears its "
+                         'memo per row on purpose, which is what makes large '
+                         'n at small h affordable.')
+    cache = {} if memo is None else memo.memo
+    sink = None if memo is None else memo.entry
     W = n - h + 1
     M = np.zeros((len(st), h + 1, W))
     for (j, i) in st:
-        f = _census_law(j, h - j, i, n - h - i, laws, memo, tab)
+        f = _census_law(j, h - j, i, n - h - i, laws, cache, tab, sink)
         M[idx[(j, i)], :f.shape[0], :f.shape[1]] = f
         if tab is not None:
-            memo.clear()
+            cache.clear()
     # `orbit_states` is `(j, i)` in row-major order, so the state index IS
     # `j*(n-h+1) + i` and the placement above is a reshape, not a scatter.
     # Doing it as a Python loop over nonzeros costs `O(n^4)` interpreter steps
@@ -759,7 +893,7 @@ def tvd_log_curve(n, h, q, smax, base='recursive', rescale=1e-100, M=None):
     return out, floored
 
 
-def strong_notions(n, q, smax, hs=None, base='recursive'):
+def strong_notions(n, q, smax, hs=None, base='recursive', share=True):
     """ `relative_strong` and `additive_strong` from the exact per-label
     diagonals and rows, as a max over `h`.
 
@@ -780,12 +914,23 @@ def strong_notions(n, q, smax, hs=None, base='recursive'):
     count beside it is not a finding (`PATTERN.md` 2.1).
     """
     hs = list(range(n + 1)) if hs is None else list(hs)
+    # `share`: one census memo across the whole ASCENDING `h` sweep, retired
+    # by the exact `h`-interval (`census_memo`).  Bit-identical, and its live
+    # set is the per-`h` set it replaces, so it is free in memory as well.
+    # `hs` must be ascending for the retirement to be exact; it is refused
+    # rather than silently slowed if it is not.
+    mem = None
+    if share and base == 'recursive' and hs == sorted(hs):
+        mem = census_memo(n)
     D = np.zeros((len(hs), smax))
     V = np.zeros((len(hs), smax))
     for k, h in enumerate(hs):
-        M = None if h == 0 else layer_matrix(n, h, q, base)
+        M = None if h == 0 else layer_matrix(n, h, q, base, memo=mem)
         d, tv = curves(n, h, q, smax, base, M=M)
         D[k], V[k] = np.abs(d), tv
+        if mem is not None and h:
+            mem.retire(h)
+        del M
     rel, add = D.max(axis=0), 2.0*V.max(axis=0)
     ar = [hs[t] for t in D.argmax(axis=0)]
     aa = [hs[t] for t in V.argmax(axis=0)]
@@ -877,7 +1022,10 @@ def _assert_gate(n, q, ed, et, erel):
 
 def stage_gate(sizes=(8, 10, 12), qs=(2, 3), depths=(1, 2, 4, 8, 12)):
     """ The dense-route gate: every `h`, both notions, both `q`. """
-    tok = cap.predict('stab_chain: dense gate to n=12, 2 q', 12.0, ns=max(sizes))
+    # 2.5 s measured (n=8,10,12 x q=2,3, load 7.4).  The 12.0 s this was
+    # predicted at was already a 4.8x over-estimate before the census memo
+    # was shared; the miss was hidden because nothing re-ran it.
+    tok = cap.predict('stab_chain: dense gate to n=12, 2 q', 3.0, ns=max(sizes))
     out = []
     print(f'{"n":>3} {"q":>2} {"abs diag":>10} {"abs tvd":>10} {"rel(live)":>10} '
           f'{"lump":>9} {"h=1 vs (k,s)":>13} {"bases":>9} {"gram-1":>9} {"s":>6}')
@@ -936,8 +1084,13 @@ def stage_gate14(qs=(2,), depths=(1, 2, 4, 8, 12)):
     write(out, 'gate14')
 
 
-#: The all-`h` sweep's sizes.  `n = 64` is split off into its own stage: the
-#: memo is `O(n^4)` states and `n = 64` alone is 57 s of the 120 s cap.
+#: The all-`h` sweep's sizes.  `n = 64` and `n = 100` are split off into
+#: their own stages, but no longer for TIME: with the census memo shared
+#: across the `h` sweep (`census_memo`) the whole ladder below is 3.7 s and
+#: `n = 64` alone is 9.4 s, against 57 s before.  What splits them now is
+#: MEMORY -- the peak live memo is 0.35 GiB at `n = 64` and 4.50 GiB at
+#: `n = 100` (`peak_memo_bytes`), and running two of those in one process is
+#: how a wall time becomes a swap measurement.
 ARGMAX_SIZES = (8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48)
 
 #: The small-`h` sweep's sizes and its `h` window.  `HMAX = 6` is a RESTRICTED
@@ -946,6 +1099,32 @@ ARGMAX_SIZES = (8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48)
 #: not losing the answer at `n <= 64`.
 MARGIN_SIZES = (16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768)
 HMAX = 6
+
+
+def argmax_seconds(n):
+    """ Wall seconds for one all-`h` argmax sweep at `n`, `T <= 40`, `q = 2`,
+    on the shared census memo.  A FITTED cost model, so it is quoted with what
+    it was fitted to and with its residual, not as a fact.
+
+    `9.36 * (n/64)**4.5`, from the measured ladder (load 2.4-6.7, no competing
+    job, swap flat except where marked):
+
+        n        32    48    64     80     88     96    100
+        measured 0.50  2.67  9.36  25.54  39.10  61.63  76.75   s
+        model    0.41  2.56  9.36  25.55  39.23  58.03  69.74   s
+        ratio    1.22  1.04  1.00   1.00   1.00   1.06   1.10
+
+    It runs low at the two largest sizes because the READOUT, not the build,
+    starts to matter there (`curves` is 10.3 s of the 76.8 s at `n = 100`, and
+    the `n = 100` measurement itself carries ~0.66 GB of swap-out); it runs
+    high at `n = 32`, where fixed overhead dominates.  Both residuals are
+    inside `budget.TOLERANCE_FACTOR` and are recorded rather than absorbed
+    into a fudge factor.
+
+    **Do not read this as the reach.**  Time is not what stops this sweep --
+    see `peak_memo_bytes`.
+    """
+    return 9.36*(n/64.0)**4.5
 
 
 def stage_argmax(sizes=ARGMAX_SIZES, q=2, smax=40, stage='argmax'):
@@ -960,8 +1139,10 @@ def stage_argmax(sizes=ARGMAX_SIZES, q=2, smax=40, stage='argmax'):
     numbers are comparable entry for entry with the dense gate.  `stage_margin`
     is the deep-depth companion and uses the deviation gauge.
     """
-    tok = cap.predict(f'stab_chain: exact argmax over h, n={sizes}', 40.0,
-                      ns=max(sizes))
+    tok = cap.predict(f'stab_chain: exact argmax over h, n={sizes}',
+                      argmax_seconds(max(sizes)), ns=max(sizes))
+    cap.predict_bytes(f'stab_chain: peak census memo, n={max(sizes)}',
+                      peak_memo_bytes(max(sizes)), ns=max(sizes))
     out = []
     print(f'{"n":>5} {"T":>4} {"h*(rel)":>8} {"ties":>5} {"h*(add)":>8} '
           f'{"ties":>5} {"rel":>12} {"add":>12} {"d1/d2":>12} {"s":>6}')
@@ -1021,12 +1202,30 @@ def stage_argmax(sizes=ARGMAX_SIZES, q=2, smax=40, stage='argmax'):
     write(out, stage)
 
 
-#: The deep all-`h` sweep.  Smaller in `n` than `ARGMAX_SIZES` because the
-#: cost is the BUILD (`O(n^4)` memo states), and deeper in `T` because
-#: `PATTERN.md` 2.2 records the dominant-label claim failing at the LATE end in
-#: the calibration family, and this family reads `relative_strong` at
-#: `T = 191..1545` against a claim previously verified at `T <= 12`.
-DEEP_ARGMAX_SIZES = (8, 12, 16, 24, 32, 48, 64)
+#: The deep all-`h` sweep.  Smaller in `n` than `ARGMAX_SIZES` and deeper in
+#: `T`, because `PATTERN.md` 2.2 records the dominant-label claim failing at
+#: the LATE end in the calibration family, and this family reads
+#: `relative_strong` at `T = 191..1545` against a claim previously verified at
+#: `T <= 12`.
+#:
+#: **THE TWO STAGES NOW HAVE DIFFERENT WALLS, AND THIS ONE IS THE BINDING
+#: ONE.**  `stage_argmax` is `T <= 40` and its cost is the build, which the
+#: shared census memo made ~6x cheaper; it reaches `n = 100` in 70.5 s.  This
+#: stage is `T = 4n`, so its readout cost grows like `n^6` -- one power of `n`
+#: from the depth window on top of the `n^5` of `sum_h states^2` -- and the
+#: readout OVERTAKES the build between `n = 80` and `n = 100`:
+#:
+#:      n      build   deep readout   total    peak RSS
+#:      80     22.3 s      11.3 s     34.3 s   1.87 GiB   (recorded here)
+#:     100     63.6 s      63.9 s    131.3 s   4.52 GiB   **over the cap**
+#:
+#: So the exhaustive-in-`h`-AND-deep claim stops at `n = 80` here and `n = 96`
+#: is the largest size the cap admits (~101 s, modelled, NOT run).  `n = 100`
+#: needs the sweep split into two scripts at `h = n/2` -- each half shares its
+#: own memo, each is ~70 s, and the peak memory is unchanged because it sits
+#: at `h = n/2` either way.  Chaining short scripts is the sanctioned move;
+#: raising the cap is not.
+DEEP_ARGMAX_SIZES = (8, 12, 16, 24, 32, 48, 64, 80)
 
 
 def stage_deep(sizes=DEEP_ARGMAX_SIZES, q=2, hmax=None):
@@ -1043,8 +1242,14 @@ def stage_deep(sizes=DEEP_ARGMAX_SIZES, q=2, hmax=None):
     `1..4n`, the depth at which the additive max stops being a saturated tie,
     and the margin at the deepest depth.
     """
+    # build ~ argmax_seconds (same shared memo) + a deep readout that grows
+    # like n^6: measured 11.3 s at n=80 for T=320, all h.
     tok = cap.predict(f'stab_chain: deep all-h argmax to n={max(sizes)}, '
-                      f'T=4n', 90.0, ns=max(sizes))
+                      f'T=4n',
+                      1.4*argmax_seconds(max(sizes))
+                      + 11.3*(max(sizes)/80.0)**6, ns=max(sizes))
+    cap.predict_bytes(f'stab_chain: peak census memo, n={max(sizes)}',
+                      peak_memo_bytes(max(sizes)), ns=max(sizes))
     out = []
     print(f'{"n":>4} {"T max":>6} {"h=1 attains rel?":>17} '
           f'{"h=1 attains add?":>17} {"add tied to T":>14} '
@@ -1054,10 +1259,13 @@ def stage_deep(sizes=DEEP_ARGMAX_SIZES, q=2, hmax=None):
         hs = list(range(1, (hmax or n) + 1))
         t0 = time.time()
         Ld, Lt, fl = {}, {}, {}
+        mem = census_memo(n)                 # shared across the ascending h
         for h in hs:
-            M = layer_matrix(n, h, q, 'recursive')
+            M = layer_matrix(n, h, q, 'recursive', memo=mem)
             Ld[h], _ = diagonal_curve(n, h, q, smax, M=M)
             Lt[h], fl[h] = tvd_log_curve(n, h, q, smax, M=M)
+            mem.retire(h)
+            del M
         A = np.stack([Ld[h] for h in hs])
         B = np.stack([Lt[h] for h in hs])
         # log-space ties: `1e-12` in log10 is `2.3e-12` relative, the same
@@ -1087,11 +1295,20 @@ def stage_deep(sizes=DEEP_ARGMAX_SIZES, q=2, hmax=None):
                 ('margin_at_Tmax', float(marg),
                  f'd(h=1)/d(h=2) at T={smax}, per-LABEL diagonals'),
                 ('h_with_observed_tvd_floor', float(len(anyfloor)),
-                 'count of h whose log-gauge TVD floored inside the window. '
-                 'A floored curve reads a noise value ABOVE its true one, so '
-                 'a floor at h != 1 can only make the h=1 claim harder, not '
-                 'easier -- the direction is the safe one and the claim holds '
-                 'anyway')):
+                 'count of h for which tvd_log_curve returned a non-None '
+                 'floored_from. NAMED FOR MORE THAN IT MEASURES (audit, '
+                 '2026-08-31): the detector latches on the FIRST T with '
+                 'sum|w| non-decreasing, and at shallow depth that is the '
+                 'SATURATION PLATEAU (sum|w| = 2.000... to 16 digits while '
+                 'the row is still unmixed), not the round-off floor. The '
+                 'plateau lengthens with n -- h=1 trips it at T=2 (n=48), '
+                 'T=2,3 (n=64), T=2,3,4 (n=80) -- which is the whole of the '
+                 'recorded 2 -> 4 -> 80 jump, and h=1 descends to '
+                 'log10 TVD = -116 at T=320 regardless. Because it latches, '
+                 'a plateau hit also HIDES any genuine late floor. Read this '
+                 'count as an upper bound dominated by plateau length until '
+                 'the detector is re-pointed; the h=1 claim rests on the '
+                 'attains-columns, which are unaffected')):
             record(out, notion='relative_strong', n=n, q=q, T=smax, value=v,
                    unit=unit, route=f'exact (j,i) chain, ALL h, deviation '
                    f'gauges, T=1..{smax}', cost_seconds=dt_s,
@@ -1110,8 +1327,40 @@ def stage_deep(sizes=DEEP_ARGMAX_SIZES, q=2, hmax=None):
 
 
 def stage_argmax64(q=2, smax=40):
-    """ The all-`h` argmax at `n = 64`, alone: 57 s of the 120 s cap. """
+    """ The all-`h` argmax at `n = 64`, alone.
+
+    Was 57 s of the cap on the per-`h` memo; **9.4 s** on the shared one
+    (`census_memo`), same numbers to the bit.
+    """
     stage_argmax(sizes=(64,), q=q, smax=smax, stage='argmax64')
+
+
+def stage_argmax100(q=2, smax=40):
+    """ The all-`h` argmax at `n = 100`, alone: **76.8 s of the 120 s cap,
+    and 4.83 GiB of RSS.**  Time is not what binds here; memory is.
+
+    Measured, `q = 2`, shared census memo, `T <= 40`, load 3.6-6.7, no
+    competing job:
+
+        n         64      80      88      96     100
+        seconds   9.36   25.54   39.10   61.63   76.75
+        peak memo (GiB)  0.351 / 1.249 / 2.157 / 3.557 / **4.502**
+        peak RSS  (GiB)  0.742 / 1.803 / 2.834 / 3.822 / **4.825**
+
+    The peak is the census memo's live set at `h = n/2`, which grows like
+    `n^6` (`n -> n+16` is ~2.3x) and is **the same set the per-`h` route
+    already had to hold**: sharing did not buy the reach and did not cost it.
+    On the machine this was measured on -- 24 GiB physical, ~4.3 GiB
+    available mid-session, 0.5 GB of free swap -- the `n = 100` run pushed
+    ~0.66 GB out to swap, so the 76.75 s is a slight over-read of a clean
+    number and `n = 112` (14.97 GiB of memo terms, ~9 GiB live) is out of
+    reach by memory while still being well inside the time cap.
+
+    **So the wall above `n = 100` is MEMORY at `h = n/2`, not the cap.**
+    `predict_bytes` refuses before allocating rather than swapping, because a
+    wall time measured past the ceiling is a measurement of the swap.
+    """
+    stage_argmax(sizes=(100,), q=q, smax=smax, stage='argmax100')
 
 
 def stage_margin1024(q=2, hmax=HMAX):
@@ -1189,7 +1438,11 @@ def stage_corrupt(n=8, q=2, depths=(1, 2, 4, 8, 12)):
     can see -- both belong in the record.
     """
     global _CORRUPT
-    tok = cap.predict('stab_chain: five corruptions at n=8', 1.0, ns=n)
+    # 0.05 s measured.  Predicting 1.0 s put this exactly ON
+    # `budget.NOISE_SECONDS`, so `check` judged the ratio and reported a
+    # COST MODEL MISS on a 50 ms stage -- a guard crying wolf where it has
+    # nothing to guard.  0.5 s keeps it under the noise floor.
+    tok = cap.predict('stab_chain: five corruptions at n=8', 0.5, ns=n)
     out = []
     print(f'{"corruption":>26} {"abs diag":>10} {"abs tvd":>10} '
           f'{"fires?":>7}')
@@ -1225,6 +1478,7 @@ def stage_corrupt(n=8, q=2, depths=(1, 2, 4, 8, 12)):
 
 STAGES = {'gate': stage_gate, 'gate14': stage_gate14,
           'argmax': stage_argmax, 'argmax64': stage_argmax64,
+          'argmax100': stage_argmax100,
           'margin': stage_margin, 'margin1024': stage_margin1024,
           'deep': stage_deep, 'corrupt': stage_corrupt}
 

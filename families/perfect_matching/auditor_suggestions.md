@@ -3265,3 +3265,233 @@ applied along axes `(i, n+i, 2n+i, 3n+i)` of the `4n`-axis tensor).
 families and is not claimed to be. It is counterexample material, and per the
 `witness.py` docstring's own argument it belongs in `tests/`, not the registry.
 
+
+---
+
+# Review SP4 — 2026-08-31, Sammy Speedster (speed + numerical stability)
+
+**Assignment.** Push `stab_chain.py`'s exhaustive all-`h` argmax sweep from
+`n = 64` to `n = 100` inside the 120 s cap, or report the wall.
+
+**Conditions for every number below.** `/opt/miniconda3/envs/rqc-t2/bin/python`
+(3.14.7, numpy 2.5.2), Apple M2, 8 cores, 24 GiB. **Load average 1.9-11.5
+across the pass, typically 3-7; NOT under load** (the box has run at 200 and
+did not here). No competing `python` at the start of any timing. Swap was
+already 10.7 GB used of 11.3 GB *before* I started and grew to 12.5 GB of
+13.3 GB across the pass; where a run pushed pages out I say so and by how
+much. Never timed under `tracemalloc` (SP2's own correction).
+
+### [speed] SF10 — the census memo CAN be shared across `h`, it is 6.2x, and it costs ZERO extra memory. `optimizations.md`'s recorded rejection is wrong about the resource — APPLIED 2026-08-31
+**Where:** `families/perfect_matching/stab_chain.py::_census_law` /
+`layer_matrix` / `strong_notions` / `stage_argmax` / `stage_deep`;
+`families/perfect_matching/optimizations.md`, the "Costs" line of the `(j,i)`
+entry.
+
+**The recorded claim.** *"the memo is `O(n^4)` states, which is what caps the
+all-`h` sweep at `n = 64`; sharing it across `h` would be 11x faster and needs
+1.5 GB, so it is not done."*
+
+**Finding.** The 1.5 GB is the memo with **no eviction** — the union over all
+`h`, which I measure at **1.87 GiB** at `n = 64`. That union is never needed at
+once, and the licence to evict is exact rather than heuristic:
+
+> `_census_law`'s key `(a,b,c,d)` **does not mention `h`**. `h` enters only
+> through which top-level keys are asked for, and the top-level key for
+> `(h, j, i)` is `(j, h-j, i, n-h-i)`; a key is reachable from it iff
+> `a <= j, b <= h-j, c <= i, d <= n-h-i`. Hence **key `(a,b,c,d)` is used by
+> exactly the `h` in `[a+b, n-c-d]` — a contiguous interval** — so on an
+> ascending sweep it can be dropped the moment `h` passes `n-(c+d)`.
+
+The live set at `h` is then `{a+b <= h, c+d <= n-h}`, **which is exactly the
+set the per-`h` memo already had to hold.** Measured peak live memo, both
+routes, `q=2`:
+
+| n | per-`h` memo (before) | shared + evicted | speedup |
+|---|---|---|---|
+| 32 | 0.008 GiB / 1.74 s | **0.008 GiB** / 0.50 s | 3.5x |
+| 48 | 0.070 GiB / 12.46 s | **0.070 GiB** / 2.67 s | 4.7x |
+| 64 | 0.351 GiB / 54.21 s | **0.351 GiB** / 9.36 s | **5.8x** |
+
+Identical to the byte. **The rejection weighed the union against a peak.**
+
+**What it gives up: nothing measurable, and that is checked rather than
+argued.** A memoised entry is the identical array whichever `h` first asked
+for it, so the layer matrices are **bit-identical**, not close —
+`test_shared_census_memo_is_bit_identical` compares 264 of them
+(`q = 2,3,5`, `n = 4..18`, every `h`) with `np.array_equal`. Re-running every
+stage that changed, **every numeric field of `reference/stab_chain.json` is
+unchanged bitwise** (396 `argmax` rows, 36 `argmax64`, 35 `deep`, 48 `gate`);
+only `cost_seconds` moved, e.g. `argmax64` **53.20 s -> 8.58 s**.
+
+**The control, per the house rule.** `test_shared_census_memo_control_fails`
+shares *more* than the licence allows — a memo keyed on `(a+b, c+d)`, the two
+array dimensions, which is the natural wrong sharing — and moves the layer by
+**1.0**, `O(1)` not `O(eps)`. The bit-identity assertion has been seen to fail.
+
+**Suggested fix:** applied. `optimizations.md`'s Costs line is corrected in the
+same commit; the number that was wrong was the resource, not the arithmetic.
+
+---
+
+### [speed] SF11 — `n = 100` IS reachable, in 70.5 s; the wall above it is MEMORY at `h = n/2`, at 96% of the project ceiling, and the cap is not what stops it — APPLIED 2026-08-31
+**Where:** `stab_chain.py::stage_argmax100` (new), `peak_memo_bytes` (new).
+
+**Finding.** The exhaustive all-`h` argmax at `n = 100`, `T <= 40`, `q = 2`
+runs in **70.5 s** — 59% of the 120 s cap — and `h = 1` attains both maxima at
+every recorded depth with `ties = 1` on the relative side. Recorded as stage
+`argmax100`.
+
+| n | 64 | 80 | 88 | 96 | 100 |
+|---|---|---|---|---|---|
+| seconds | 9.36 | 25.54 | 39.10 | 61.63 | **76.75** (70.5 in-stage) |
+| peak live memo, GiB | 0.351 | 1.249 | 2.157 | 3.557 | **4.502** |
+| peak RSS, GiB | 0.74 | 1.80 | 2.83 | 3.82 | **4.83** |
+| swap pushed out | 0 | 0 | 0 | ~1.1 GB | ~0.07-0.66 GB |
+
+**The binding resource is memory and it is at `h = n/2`.** The live set there
+is `{a+b <= n/2, c+d <= n/2}` and grows like `n^6` — `n -> n+12` is ~2.3x. On
+the 24 GiB reference machine `budget.memory_ceiling()` is 8.0 GiB, and the
+counted upper bound is **7.73 GiB at `n = 100`: 96% of the ceiling**, 9.71 GiB
+at `n = 104`, 14.97 GiB at `n = 112`. Extrapolating the measured ladder,
+`n = 104` would take ~92 s — **inside the cap and refused by memory**, which
+is the whole finding: raising the cap buys nothing here.
+
+`peak_memo_bytes(n)` is an `O(n)` closed count of that set, called by
+`stage_argmax` through `predict_bytes` *before* allocating. It returns the
+enclosing **box** on purpose: this is a refusal, not an estimate (C5 — a bound
+is a gate or an error bar, never both), so it must err upward and must not
+carry a fitted constant. The reached set is a measured **0.58-0.61** of the
+box, flat in `n`, and that ratio is recorded in the docstring for the reader
+rather than baked into the return value.
+
+**The guard is demonstrated firing in the commit that adds it**
+(`test_the_memory_ceiling_refuses_the_size_it_is_meant_to`): admits `n = 64`
+and `n = 100`, refuses `n = 104` and `n = 112`.
+
+**Caveat, stated because it is what my brief asks for.** The `n = 100`
+standalone measurement pushed ~0.66 GB to swap on the machine as it stood
+(~4.3 GiB available, 0.5 GB of free swap), so **76.75 s is a slight over-read
+of a clean number** and the in-stage 70.5 s was taken when more was free.
+`n >= 104` on this box would be a swap measurement outright, which is why the
+refusal is a byte count and not a stopwatch.
+
+---
+
+### [speed] SF12 — the DEEP all-`h` stage (`T = 4n`) is the binding one now, and it is over the cap at `n = 100` by 9%. The fix is two scripts, not a bigger cap — OPEN
+**Where:** `stab_chain.py::stage_deep`, `DEEP_ARGMAX_SIZES`.
+
+**Finding.** The two exhaustive stages have **different walls**, and after
+SF10 the deep one binds. `stage_argmax` is `T <= 40` and is build-dominated;
+`stage_deep` is `T = 4n`, so its readout grows like `n^6` — one power of `n`
+from the depth window on top of the `n^5` of `sum_h states^2` — and the
+readout **overtakes the build** between `n = 80` and `n = 100`:
+
+| n | build | deep readout | total | peak RSS |
+|---|---|---|---|---|
+| 80 | 22.3 s | 11.3 s | **34.3 s** | 1.87 GiB |
+| 100 | 63.6 s | 63.9 s | **131.3 s** | 4.52 GiB |
+
+`n = 80` is now recorded (`stage_deep` total 49.6 s against a 47.1 s
+prediction). `n = 96` is modelled at ~101 s and **has not been run**. `n = 100`
+is measured at 131.3 s — **9% over the cap**, `h = 1` attaining both maxima at
+every `T = 1..400`, so the answer exists and only the packaging fails.
+
+**Suggested fix, and it is the cap working as designed rather than an
+obstacle:** split the deep sweep into two scripts at `h = n/2`. Each half
+shares its own census memo, each is ~70 s, and **the peak memory is unchanged
+because it sits at `h = n/2` either way**, so nothing is lost but the
+duplicated low-`N` keys. Chaining short scripts is sanctioned; raising the cap
+is not — and note `shared/budget.py` currently reads `CAP_SECONDS = 600.0`
+(SF14).
+
+**Second, cheaper lever, not taken here because it is not bit-exact.** The
+chain has an exact `h <-> n-h` symmetry:
+`census_law(a,b,c,d) = census_law(c,d,a,b)^T` (verified `2.2e-16` over
+`q = 2,3,5`, `N <= 10`, 1743 cases), which lifts to
+`M_{n-h} = P M_h P^T` with `P: (j,i) -> (i,j)`, and the reference `Pi` is
+invariant under `P`. So **only `h <= n/2` need be built** — a further ~2x on
+the build. It changes the summation order in the matvecs, so the readouts move
+at `~1e-16` and the record would no longer reproduce bitwise; it is worth
+taking only when someone is prepared to re-baseline the JSON.
+
+---
+
+### [correctness] SF13 — `h_with_observed_tvd_floor` counts the SATURATION PLATEAU, not a round-off floor, it latches on the first hit so it can never see the real one, and the count it reports grows with `n` for that reason alone — OPEN
+**Where:** `stab_chain.py::tvd_log_curve`, the `if last is not None and
+a >= last and floored is None` clause; consumed by `stage_deep` and recorded
+as `h_with_observed_tvd_floor`.
+
+**Finding.** The detector returns the first `T` at which `sum_O |w|` stops
+decreasing, and is documented as "past it the curve is round-off". At shallow
+depth the row is still completely unmixed and `sum|w|` sits at **exactly
+2.000... to 16 digits** — the saturation plateau — so the wobble in the last
+bit of a flat sequence trips it immediately. Measured, `h = 1`:
+
+| n | first non-decreasing step | plateau steps | log10 TVD at `T = 4n` |
+|---|---|---|---|
+| 48 | T = 2 | {2} | -66.4 |
+| 64 | T = 2 | {2, 3} | -91.3 |
+| 80 | T = 2 | {2, 3, 4} | -116.4 |
+
+**The plateau lengthens with `n`, and that is the entire content of the
+recorded `h_with_observed_tvd_floor` going `2 -> 4 -> 80` at `n = 48/64/80`.**
+Nothing floored: `h = 1`'s curve is still descending five decades per twenty
+layers at `T = 320`, and in the rescaled log gauge there is no float64 floor
+at `-116` to hit.
+
+Two consequences, and the second is the serious one:
+
+1. the recorded count is **an upper bound dominated by plateau length**, not a
+   numerical-health figure, and it is *worst at the largest `n`*, i.e. exactly
+   where a reader would trust it most;
+2. because the clause is `and floored is None`, **a plateau hit permanently
+   masks any genuine late floor.** Past `n = 80` every `h` is masked. The
+   routine's own docstring says "a curve is usable only BELOW `floored_from`",
+   which now reads as "usable only below `T = 2`" — the guard has inverted
+   from a floor detector into a no-op.
+
+This is C5's shape (named for a stronger property than it tests) crossed with
+my own SP1 question *what does this check's answer vary with?* — the answer
+here varies with the **plateau**, and the plateau is not the property.
+
+**Suggested fix.** Two clauses, not one. (a) Do not arm the detector until the
+curve has left saturation — the first strictly decreasing step, or
+`log10 pos < 0`. (b) Do not latch: report the first non-decrease *after*
+arming, and make the criterion relative (`a >= last*(1 - 1e-13)`) so a flat
+last-bit wobble on a genuinely converged curve is not read as a floor. Then
+re-run `stage_deep` and expect the count to fall to something meaningful; the
+`h = 1` attains-columns, which is what the label claim rests on, are computed
+from `B` and are unaffected either way.
+
+**What I did instead, and why.** I did not change what is computed (my brief
+forbids it), but `stage_deep` now records `n = 80` and would otherwise have
+written a misleading `80` with an approving unit string. The `unit` text is
+rewritten in this commit to say exactly what the number counts and to name the
+plateau; **no recorded value moved.**
+
+---
+
+### [speed] SF14 — the 120 s cap is 600 s in the code, and the note that says to put it back has no owner — OPEN
+**Where:** `shared/budget.py:105`, `CAP_SECONDS = 600.0`.
+
+**Finding.** `README.md` and every stage docstring in this family reason about
+a 120 s cap. The constant they are all checked against is **600.0**, changed
+by an "OVERNIGHT LIFT, 2026-08-30 ... temporary budget, not a change of
+policy" with the instruction *"Restore 120.0 when the shift ends."* The shift
+in question ended.
+
+This is not pedantry here: it is what made SF12 invisible. `stage_deep` at
+`n = 100` takes 131.3 s and would pass `hard_cap()` today without a word,
+while being 9% over the cap the project reports and designs against. **A cap
+that is 5x looser than the one the docstrings cite does not fire on the cases
+those docstrings were written to catch**, and the two stage predictions I
+found stale (`argmax` 40 s for a 4.7 s job, `gate` 12 s for a 2.5 s one) are
+the same thing one level down: nothing re-ran them, so nothing objected.
+
+Every number I report is measured against **120 s**, not 600.
+
+**Suggested fix:** restore `CAP_SECONDS = 120.0` and re-run the stage ladder;
+anything that then refuses is a finding of exactly the kind the cap exists to
+produce. If the lift is still wanted, it needs a date and an owner, not a
+comment. I have not changed it — it is shared infrastructure and it is not
+mine to raise or lower.

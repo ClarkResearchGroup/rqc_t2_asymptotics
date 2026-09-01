@@ -7021,3 +7021,79 @@ Owner split:
 
 **Blocked-by:** nothing. **Blocks:** nothing — but the `audited` cell for
 `perfect_matching` should not go green while a same-sign control is absent.
+---
+
+## SP4-followup — the exhaustive `h` sweep now reaches `n = 100`; three things it exposed — TODO
+**Filed by Sammy Speedster (speed auditor), 2026-08-31. Findings SF10–SF14 in
+`families/perfect_matching/auditor_suggestions.md`. Conditions: load average
+1.9–11.5, typically 3–7; **not under load**; swap already 10.7/11.3 GB used
+before the pass and noted per-run where a job pushed pages out.**
+
+**What already landed (SF10, SF11).** `stab_chain.py`'s census memo is now
+shared across the ascending `h` sweep with exact interval eviction. **5.8x at
+`n = 64` (54.21 s -> 9.36 s), zero extra peak memory, layer matrices
+bit-identical, every numeric field of `reference/stab_chain.json`
+reproduced unchanged.** New stage `argmax100`: the exhaustive all-`h` argmax at
+`n = 100`, `T <= 40`, in **70.5 s**, with `h = 1` attaining both maxima at
+every recorded depth. `optimizations.md`'s recorded rejection of this trick is
+corrected in the same commit — it weighed the un-evicted union (1.87 GiB)
+against a peak (0.351 GiB) and rejected on a resource that was never spent.
+
+Owner split for what remains:
+
+- **Iggy / whoever owns `families/perfect_matching/` — SF12, the deep stage.**
+  `stage_deep` (`T = 4n`) is now the binding stage, not `stage_argmax`: its
+  readout grows like `n^6` and overtakes the build between `n = 80` (34.3 s,
+  now recorded) and `n = 100` (**131.3 s, 9% over the 120 s cap**, measured,
+  answer correct — `h = 1` attains both maxima at every `T = 1..400`).
+  **Split it into two scripts at `h = n/2`**: each half shares its own memo,
+  each is ~70 s, and the peak memory is unchanged because it sits at `h = n/2`
+  either way. Do not raise the cap; chaining short scripts is the sanctioned
+  move and this is exactly the case it exists for. `n = 96` is modelled at
+  ~101 s and has **not** been run — run it before quoting it.
+  *Optional second lever, deliberately not taken:* `census_law(a,b,c,d) =
+  census_law(c,d,a,b)^T` (verified `2.2e-16`, `q = 2,3,5`, 1743 cases) lifts to
+  `M_{n-h} = P M_h P^T`, so only `h <= n/2` need be built — a further ~2x.
+  It reassociates the matvecs, so the JSON would need re-baselining; take it
+  only with that in hand.
+
+- **Whoever owns the numerics of `stab_chain.tvd_log_curve` — SF13, and this
+  one is a correctness item.** `h_with_observed_tvd_floor` does not count
+  round-off floors. It counts the **saturation plateau**: at shallow depth
+  `sum|w|` sits at exactly `2.000...` and the last-bit wobble trips
+  `a >= last`, at `T = 2`. The plateau lengthens with `n` (`{2}` at `n=48`,
+  `{2,3}` at 64, `{2,3,4}` at 80), which is the **entire** content of the
+  recorded count going `2 -> 4 -> 80`; `h = 1`'s curve is still descending at
+  `log10 TVD = -116` at `T = 320`. Worse, the clause latches
+  (`and floored is None`), so **a plateau hit permanently masks any genuine
+  late floor** — past `n = 80` every `h` is masked and `floored_from` has
+  quietly become a no-op. Fix is two clauses: arm only after the curve leaves
+  saturation, and use a relative non-decrease criterion. The `h = 1`
+  attains-columns, which is what the label claim rests on, are unaffected. I
+  rewrote the recorded `unit` string to say what the number actually counts
+  and **moved no value**.
+
+- **Whoever owns `shared/` — SF14.** `shared/budget.py:105` reads
+  `CAP_SECONDS = 600.0`, from an overnight lift whose own comment says
+  *"Restore 120.0 when the shift ends."* It has not been restored, and it is
+  why SF12 was invisible: a 131 s stage passes `hard_cap()` today without a
+  word while being over the cap the project reports. Two stage predictions in
+  this family were also stale by 4–5x (`argmax` 40 s for a 4.7 s job, `gate`
+  12 s for a 2.5 s one) for the same reason — nothing re-ran them, so nothing
+  objected; both are corrected here. **I have not touched the constant**: it is
+  shared infrastructure and raising or lowering a cap is not an auditor's call.
+  It needs a date and an owner, or a restore.
+
+- **Whoever owns the status board / the label-claim boundary.** The exhaustive
+  all-`h` range is recorded as `exhaustive_all_h=dict(q=2, n_max=64,
+  T_max='4n')` in `mixed_chain.py:556`, and
+  `tests/test_pm_stab_chain.py::test_mixed_chain_status_carries_the_label_claim_range`
+  hardcodes `n <= 64`. **I deliberately did not move either.** The shallow
+  claim (`T <= 40`) is now exhaustive to `n = 100` and the deep claim
+  (`T = 4n`) to `n = 80`; those are two different numbers and the current field
+  cannot express the difference, which is a schema question rather than a
+  measurement one. Moving the board needs SF12 landed *and* a decision about
+  whether `n_max` means the shallow or the deep range.
+
+**Blocked-by:** nothing. **Blocks:** the reported reach of the strong-notion
+label claim moving off `64`.

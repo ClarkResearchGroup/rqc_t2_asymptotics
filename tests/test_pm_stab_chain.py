@@ -241,3 +241,127 @@ def test_mixed_chain_status_carries_the_label_claim_range():
                     stage, n, T, r['status'])
                 seen_out += 1
     assert seen_in and seen_out, 'the test saw only one side of the boundary'
+
+
+# --------------------- the shared census memo: bit-identity and its controls
+def _unshared(n, h, q):
+    """ The per-`h` memo, i.e. the route as it stood before `census_memo`. """
+    return SC.layer_matrix(n, h, q, 'recursive')
+
+
+@pytest.mark.parametrize('q', [2, 3, 5])
+def test_shared_census_memo_is_bit_identical(q):
+    """ Sharing the census memo across the `h` sweep must not move a bit.
+
+    WHAT THIS CAN FIRE ON, measured: a memo whose key omits any of the four
+    colour counts (the control below) fails at the first `h` it collides on,
+    by `O(1)`, not by `O(eps)`.  A reassociating "speedup" -- folding the
+    partner weight into the edge coefficient, say -- would show here as a
+    `~1e-16` difference, which `array_equal` also refuses.
+
+    THE CONTROL is `test_shared_census_memo_control_fails` below.  A
+    bit-identity assertion that has never been seen to fail is not evidence.
+
+    WHAT IT CANNOT FIRE ON: anything that changes BOTH routes, since the
+    unshared side is the same `_census_law`.  The dense-`2^n` gate at the top
+    of this file is what covers that, and it is a different object.
+    """
+    for n in (6, 10, 14):
+        mem = SC.census_memo(n)
+        for h in range(1, n + 1):
+            a = _unshared(n, h, q)
+            b = SC.layer_matrix(n, h, q, 'recursive', memo=mem)
+            assert np.array_equal(a, b), (
+                f'shared census memo moved the layer at n={n}, h={h}, q={q} '
+                f'by {np.abs(a - b).max():.3e}; it must be bit-identical')
+            mem.retire(h)
+        assert mem.live_bytes() == 0, 'the sweep did not retire every key'
+
+
+class _shape_keyed(dict):
+    """ A census memo keyed on `(a+b, c+d)` -- the two ARRAY DIMENSIONS --
+    instead of on the four colour counts.  That is the natural wrong sharing:
+    the shapes are what look interchangeable, and `(3,1,2,2)` and `(1,3,2,2)`
+    have the same shape and different laws. """
+
+    def get(self, key, default=None):
+        return dict.get(self, (key[0] + key[1], key[2] + key[3]), default)
+
+    def __setitem__(self, key, value):
+        dict.__setitem__(self, (key[0] + key[1], key[2] + key[3]), value)
+
+
+def test_shared_census_memo_control_fails():
+    """ THE CONTROL for the bit-identity test above.  A memo that shares MORE
+    than the licence allows moves the layer by `1.0` -- `O(1)`, not `O(eps)` --
+    so `array_equal` there is not a decorative assertion. """
+    n, q = 10, 2
+    w0, w1 = SC.edge_rule(q)
+    laws = {(x, y): SC._edge_law(x, y, w0, w1)
+            for x in range(4) for y in range(4)}
+    bad = _shape_keyed()
+    moved = 0.0
+    for h in range(1, n + 1):
+        good = _unshared(n, h, q)
+        st = SC.orbit_states(n, h)
+        M = np.zeros((len(st), h + 1, n - h + 1))
+        for k, (j, i) in enumerate(st):
+            f = SC._census_law(j, h - j, i, n - h - i, laws, bad, None)
+            M[k, :f.shape[0], :f.shape[1]] = f
+        moved = max(moved, float(np.abs(
+            good - M.reshape(len(st), len(st))).max()))
+    assert moved > 1e-3, (
+        'the deliberately over-sharing memo did NOT move the answer, so '
+        'test_shared_census_memo_is_bit_identical has not been shown to be '
+        f'able to fail (worst move {moved:.3e})')
+
+
+def test_census_memo_refuses_a_descending_sweep():
+    """ The retirement interval `[a+b, n-c-d]` is exact only for an ascending
+    `h`.  A descending caller still gets the right answers -- a retired key is
+    recomputed -- so the refusal is about the COST CLAIM, and it says so. """
+    mem = SC.census_memo(8)
+    mem.retire(4)
+    with pytest.raises(ValueError, match='ASCENDING'):
+        mem.retire(3)
+
+
+@pytest.mark.parametrize('n', [10, 14, 20])
+def test_peak_memo_bytes_is_an_upper_bound_and_not_a_loose_one(n):
+    """ The memory prediction is what decides whether a size is admitted, so
+    it is pinned against the peak it predicts, MEASURED.
+
+    It is a REFUSAL, so `predicted >= measured` is the direction that matters;
+    the second clause is there so it cannot be made vacuously safe by
+    inflating it.  Measured ratio 0.58-0.61 at `n = 48..100`
+    (`peak_memo_bytes`), looser at these small sizes, hence 3x not 2x.
+    """
+    q = 2
+    mem = SC.census_memo(n)
+    peak = 0
+    for h in range(1, n + 1):
+        SC.layer_matrix(n, h, q, 'recursive', memo=mem)
+        peak = max(peak, mem.live_bytes())
+        mem.retire(h)
+    pred = SC.peak_memo_bytes(n)
+    assert peak <= pred, f'measured peak {peak} exceeds the prediction {pred}'
+    assert pred <= 3*peak, f'prediction {pred} is more than 3x the peak {peak}'
+
+
+def test_the_memory_ceiling_refuses_the_size_it_is_meant_to():
+    """ THE GUARD FIRING.  `stage_argmax` calls `predict_bytes` on
+    `peak_memo_bytes(n)`; on a 24 GiB machine that admits `n = 100`
+    (7.73 GiB bound, 4.50 GiB measured, **96% of the 8.0 GiB ceiling**) and
+    refuses `n = 104` (9.71 GiB).  **That is the wall this sweep has** -- at
+    `n = 100` the wall time is 76.8 s, 64% of the 120 s cap, so the cap is not
+    what stops it and raising the cap would buy nothing. """
+    from shared import budget
+    ceiling = 8*2**30                     # 1/3 of the 24 GiB reference machine
+    for n, fits in ((64, True), (100, True), (104, False), (112, False)):
+        nb = SC.peak_memo_bytes(n)
+        if fits:
+            budget.predict_bytes(f'peak census memo n={n}', nb, ceiling=ceiling)
+        else:
+            with pytest.raises(budget.MemoryCeilingExceeded):
+                budget.predict_bytes(f'peak census memo n={n}', nb,
+                                     ceiling=ceiling)

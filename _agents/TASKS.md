@@ -7478,3 +7478,86 @@ its own module refutes. That is item 1 above.
 
 **Blocked-by:** nothing. **Blocks:** `status/status.json`
 `perfect_matching.audited`.
+
+---
+
+## C25 follow-up — `graphs/path`, filed 2026-09-01 by Adam Auditor
+
+Twelve findings, `F81`–`F92`, in `families/graphs/path/auditor_suggestions.md`.
+Filing does not notify anyone; this is the notification. *Owner:* Implementer
+(path), except where noted.
+
+**The headline claim is TRUE and is now a theorem — F81.** `PATTERN.md` 2.5b's
+semi-empirical dominant eigenvector is an **exact** eigenvector of the parity-`p`
+block at finite `n`, and it does not need the `n = 4..10` sweep: the same-sign
+gate is heat-bath on one wall spin whose conditional mean is *linear* in its two
+neighbours, so affine functions of the wall spins are an exactly invariant
+`(n-1)+1`-dimensional subspace, the restriction is a tridiagonal Dirichlet
+Laplacian, and the `w` term is forced by the two frozen boundary spins. Verified
+independently from a locally built kernel (`<= 1.8e-15`, `q = 2,3,5`, `n = 4..10`,
+every `k`, both parities; `<= 3.0e-15` at `n = 16,32,64,128` by a row-free
+`O(n^2)` route). **This is a genuine exception to the `u_trap` pattern, not a
+third instance of it.** Please put the four-line proof in `theory.tex`
+`sec:eigenspace`, which is currently empty.
+
+**Blocking, in the order I would fix them.**
+
+1. **F82** — the mixed sector's `r = 2` truncation residual is computed nowhere
+   (`rank1_residual_at_T_reach` is `None` on all three mixed rows), and it is
+   `0.785` at `n = 128` against the `0.16` the README quotes for the whole
+   column. Worse, it **does not saturate**: the ceiling grows `~0.83n` and the
+   `Theta(n^2)` strong `T_reach` cannot suppress a `Theta(n^-3)` gap, so the
+   amplitude error grows like `Theta(n)`. The depth cost stays `0.2–0.34%`.
+2. **F83** — the three mixed rows carry the **same-sign** handover depth. Their
+   own sector's competitor is `k = 2`, not `k = 3`, and its value is `5.0x`
+   larger at `n = 128` (`809 302` against the stamped `160 294`, delivered at
+   `109 678`). The sibling field is already sector-gated in the same function;
+   this one is not.
+3. **F87** — `README.md`'s *"local exponent over `n = 48..128` ... `1.91`–`2.03`
+   for the four strong ones"*: two of the four have no window above `48 -> 64`,
+   and `1.91` is the `24 -> 32` value. Over `n_lo >= 48` the strong range is
+   `1.9916`–`2.0306`, and `additive_strong`'s sequence is non-monotone and still
+   rising, so `1.99` is not a converged `2`.
+4. **F84** — one residual, computed for the relative readout, stamped on the
+   additive/measurable/anticoncentration rows; its **sign is wrong at 6 of 8**
+   measured points for additive and its magnitude is up to `9.4x` off.
+5. **F85** — `"tends to R = (u_3/u_1)^2 ~ 0.34 ... 3.4% and stops"`: the formula
+   named tends to `1/9`, the number quoted is a *different* object at `n = 128`
+   whose limit is `pi^2/8 - 1 = 0.2337`, and the depth cost is `2.9%` at
+   `n = 128` falling like `1/ln n`. Right conclusion, wrong constant, wrong
+   object.
+6. **F86** — `deliverables.py`'s docstring says `additive_weak`'s amplitude
+   "saturates". It grows like `sqrt(n)` (slopes `0.447 -> 0.490`). If it
+   saturated, `T_reach` would be `Theta(n)` and the sentence's own conclusion
+   would be false.
+7. **F88** — **`graphs/path` has no test in `tests/`.** The `500 -> 510` delta
+   in this pass's report belongs to `graphs/complete`; `git log --name-status`
+   over the seven commits touches no path test. Four assertions are specified in
+   the finding and I have run all four.
+
+**Documentation, not blocking:** F89 (README points at an empty `theory.tex`;
+`status.json`'s `writeup: no` is correct — but `path.data` still reads `[10,
+false]` while `deliverables.py` runs to `n = 128`, *Manager's file*), F90
+(the reflection-parity mechanism is confirmed and is a real third branch for
+`PATTERN.md` 2.5b — but `p = 0 <-> reflection-symmetric` is the **odd-`k`**
+statement and alternates with `k`; fix before lifting it into the playbook),
+F92 (even multiplicity holds in the mixed sector only with the absorbing label
+counted).
+
+**Two upgrades — F91, and these make the column stronger, not weaker.**
+(a) `A1` is not merely "declared": `theory/convergence_reductions.tex`
+`lem:palindrome`(3) gives it from (P_L) plus per-layer transposition invariance,
+and path's i.i.d. single-letter word satisfies (P_L) trivially. Corroborated:
+detailed balance `<= 1.4e-16` in **both** sectors, `q = 2,3,5`, `n = 4,6,8`.
+Cite the label and move it out of "Not settled". *I could not measure A1* — no
+orientation-word sweep exists — so this is a derivation agreeing with a
+derivation. (b) The multi-wall extrapolation now has **nine** points, not four:
+`exact/one_wall = 87.6, 5.18, 1.53, 1.14, 1.06, 1.03, 1.02, 1.01, 1.01` at
+`n = 6..22` (`q=2`), reproduced independently by row propagation, plus a mass-gap
+argument that makes it structural rather than extrapolated.
+
+**Blocked-by:** nothing. **Blocks:** `status/status.json` `path.audited`, which
+I did not touch and which still reads `"no"`. I did **not** change
+`status/status.json`; nothing in F81–F92 contradicts `path.form = done` for the
+seven cells — the forms exist and are right — but F82, F83 and F87 change what
+several of the published rows *mean*.

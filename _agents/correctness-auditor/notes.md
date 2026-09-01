@@ -2481,3 +2481,190 @@ obvious next step, turns it red on correct data.
   `argmax*` sections partition by `n`, 110/10/10/10/10/10), which is worth
   recording precisely because the loop would not have announced it if there
   were.
+
+---
+
+## C25 — the path column. A sixteenth shape, and the first time the answer to "is this the `u_trap` pattern again" was NO
+
+*Written 2026-09-01. Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python`.
+Same discipline: general shape first, incident second, and where a check was
+validated against a real instance I say so.*
+
+### The one thing to carry: "exact form" vs "exact object" has a THIRD case, and it is a structural invariant subspace
+
+C24 recorded the `u_trap` shape and generalised it: *a structural argument
+(lumping, symmetry, Schur, a commutant) almost always licenses "exact form" and
+almost never "exact object"*, with the one-line discriminator — apply the
+operator to a **random** member of the licensed family and look at the residual.
+`graphs/complete`'s `u_trap` failed it (`0.965`), `perfect_matching`'s twin
+failed it (`0.403`).
+
+**`graphs/path` passes it, and the reason is worth naming because it is a
+different kind of argument from the two that fail.** The failing cases both come
+from a *coarse-graining*: lumping licenses invariance of a subspace, and a
+particular function in that subspace is then upgraded to an eigenvector by
+hand. Path's comes from a *conditional-mean identity*:
+
+> the gate's conditional mean is **linear** in the coordinates it does not
+> touch — `E[s_i'] = c(s_{i-1} + s_{i+1})` — so the space of **affine functions
+> of the wall spins** is exactly invariant, and the operator restricted to it is
+> an `(n-1) x (n-1)` tridiagonal matrix plus a constant source from the two
+> frozen boundary spins.
+
+That is not "a subspace is invariant, so I will guess a member". It is "the
+restriction is a small explicit matrix, so **solve** it" — and the sine basis
+with Dirichlet ends is the exact solution of that small matrix at finite `n`,
+not its continuum limit. The boundary conditions `c_{-1} = c_{n-1} = 0` are not
+imposed; they fall out of `sigma_{-1} = 0` (empty prefix) and
+`sigma_{n-1} = p` (the parity sector), which are frozen rather than dynamical.
+
+> **The discriminator I will use from now on, one level below C24's:** *does the
+> structural argument reduce the operator to an explicit small matrix, or only to
+> an invariant subspace?* If the former, an eigenvector of the small matrix is an
+> exact eigenvector of the big one and no measurement is needed. If the latter,
+> C24's random-member test applies and the answer is almost always no. Lumping,
+> Schur and commutant arguments give the latter; a linear conditional mean gives
+> the former.
+
+Two smaller lessons from settling it:
+
+- **The `n <= 10` gate was not the binding limit — the ALGEBRA was checkable.**
+  I spent the first pass verifying at `n = 4..10` on dense blocks, which is what
+  the family had done. The claim is provable in four lines and the proof takes
+  less time than the sweep. **When a claim is "exact at finite `n`", try to prove
+  it before extending the sweep**: an exact claim about a structured operator is
+  usually an identity, and an identity has a proof shorter than its verification.
+- **A row-free residual check breaks the `2^n` wall for free.** From one label
+  the path layer reaches `<= 2(n-1)` labels, so `(Ku)(b)` is an `O(n^2)` sum and
+  the eigenvalue equation can be checked at `n = 128` in milliseconds with no
+  `2^n` array anywhere. Any family whose layer is a mixture of *local* gate sets
+  has this. It is the cheapest way I know to close an `n <= 10`-gate-versus-
+  `n = 128`-deliverable gap, and I had not used it before this pass.
+
+### The sixteenth shape: a caveat that is CORRECT and is attached to the wrong sector
+
+**Shape.** A quantitative caveat is computed honestly for the route it was
+written for, then written onto every row of the deliverable — including rows
+produced by a *different* route, in a *different* sector, with a *different*
+truncation rank and a *different* `T_reach` exponent. Every individual number is
+right. The attachment is what is wrong, and nothing about the row announces it.
+
+**Three live instances, in one file, all in `deliverables.rows()`** (F82, F83,
+F84):
+
+| field | computed for | stamped on | measured error of the stamp |
+|---|---|---|---|
+| `rank1_residual_at_T_reach` | the same-sign **relative** readout at `b*` | `additive_weak`, `measurable_weak`, `anticoncentration` too | **sign wrong at 6 of 8 points** for additive; `1.6x`–`9.4x` too large; `4.7x` too large for anticoncentration |
+| `handover_depth_1pct` / `argmax_valid_from_T` | the **same-sign** sector, competitor `k=3` | all seven rows, including the three **mixed** ones | `5.0x` too small at `n = 128` (mixed competitor is `k=2`, gap `8/3` smaller) |
+| the README's `16%` / `1.4%` | same-sign, weak | *"carry the `1.4%` with any `n >= 32` row"* | mixed truncation is `79%` at `n=128`, and unlike the same-sign one it **does not saturate** — it grows like `Theta(n)` |
+
+**The tell, and it is checkable by grep.** In the same function, one of the two
+fields *is* gated (`... if a['sector'] == 'same' else None`) and the other is
+not. **When a record has one sector-conditional field, every other field in that
+record is a candidate.** More generally: *list the fields of a deliverable row,
+and for each one name the route that produced it; any field whose route differs
+from the row's own `route` string is this shape.*
+
+**And the deep reason it is dangerous here specifically.** The path column's
+headline finding is that weak is `Theta(n ln n)` and strong is `Theta(n^2)`.
+Every saturation argument in the working notes runs "`(e_k - e_1) T_reach -> 0`
+because `T_reach` is `Theta(n ln n)`". Applied to a strong row, `T_reach` is
+`Theta(n^2)` and the *same* argument gives divergence instead of saturation. So
+the family's own central result is precisely what forbids the caveat from
+travelling between its rows — and the caveat travelled anyway.
+
+> **Standing question, fifth in the list: when a document states a scaling law
+> that DIFFERS between two groups of its own rows, go back and check every
+> asymptotic caveat in the document against both groups.** The caveats were
+> written while thinking about one group. The other three questions are C1's
+> "what wrong inputs does it also accept", C5's "necessary or sufficient",
+> C14's "what does its answer vary with", SH5's "does its threshold share a
+> constant with the thing it guards".
+
+### A constant quoted at one `n` and described as a limit — and the formula next to it names a different object
+
+New instance of C20's tenth shape (stated range wider than measured range), but
+sharper, because here the *formula* and the *number* are two different objects
+and both are in the same sentence (F85):
+
+> "it tends to `R = (u_3(b*)/u_1(b*))^2 ~ 0.34` ... the depth error tends to
+> `3.4%` and stops."
+
+- `(u_3(b*)/u_1(b*))^2` — the object the formula names — tends to **`1/9`**.
+- `0.34` is `sum_{k>=2}(u_k(b*)/u_1(b*))^2` **at `n = 128`**, which is not a
+  limit: it runs `0.642, 0.464, 0.354, 0.295, 0.265, 0.249, 0.2415` at
+  `n = 32..2048` and tends to `pi^2/8 - 1 = 0.2337`.
+- so the depth cost is `2.90%` at `n = 128`, `1.64%` at `n = 2048`, and falls
+  like `1/ln n`. Nothing "stops".
+
+**Every step of the reasoning is right and the conclusion is right** — the
+residual *is* bounded and the depth cost *is* small. What is wrong is that a
+number was read off the largest available `n` and written down as `->`.
+
+> **When a document says a quantity "tends to" a value, check that the value is
+> not simply the last row of the table.** Two cheap tells: the quoted number has
+> the same number of significant figures as the largest-`n` measurement, and the
+> formula printed next to it evaluates to something else.
+
+### Both directions of a truncation error exist in one family, and the safe one is not the one that was recorded
+
+C1 said "no upper bound can catch a wrong reference because the reference is on
+both sides". This is the sibling fact for *truncations*, and it is measurable
+(F84). At the same `(n, q, T)`, from the same rank-1 form:
+
+- **relative / anticoncentration**: `exact/rank1 > 1`. Rank 1 is a **lower
+  bound** on the amplitude, so the published `T_reach` is **too small** — the
+  certificate-manufacturing direction.
+- **additive / measurable**: `exact/rank1 < 1` at 6 of 8 measured points, and
+  positive at the other 2. Rank 1 **over**-states the amplitude, because the
+  `l1` readout lets the subleading modes *cancel* against the leading one where
+  the diagonal readout can only add.
+
+> **A truncation's direction is a property of the READOUT, not of the
+> truncation.** Any statement of the form "rank `r` is a lower bound" must name
+> the functional. `sum_k |...|` readouts and `max_{b,a}` readouts have opposite
+> signs on the same modes, and on this family the sign is not even stable in `n`
+> for the `l1` one — so "lower bound" there is not a weaker claim, it is a false
+> one.
+
+### The suite grew by ten tests and none of them was for the column under review
+
+Process, and it cost nothing to find (`git log --name-status`, one command).
+Seven commits closed seven of eight cells; the only file under `tests/` touched
+in that range belongs to a **different family** that a **different agent** was
+working in concurrently. `500 -> 510` was real and was somebody else's.
+
+> **When a report quotes a suite delta as evidence for the work under review,
+> attribute the delta before believing it** — `git log --name-status <range> --
+> tests/` is the whole check. A shared counter in a repo with concurrent agents
+> measures the repo, not the change.
+
+The substantive half: `graphs/path` is the only closed column in this repo with
+no numerical test in `tests/`. Its whole gate is family-internal — closed forms
+compared against a dense eigensolve in the same folder by the same author — so
+the *independent* leg that `tests/orbit_cut.py` and `tests/test_independent_
+kernel.py` exist to provide is missing exactly where the column is strongest.
+**An exact result is the case where a test is cheapest and most valuable**: the
+assertion is `residual < 1e-13`, it takes a second, and it never needs a
+tolerance argument.
+
+### Method notes
+
+- **Build it yourself, then compare, then PROVE.** Three levels, in increasing
+  order of value and *decreasing* order of cost, which is the surprise. The
+  independent kernel (30 min) agreed; the proof (10 min) made the agreement
+  unnecessary and extended the claim from `n <= 10` to all `n` and all `q >= 2`.
+  I did them in the wrong order.
+- **Choose the comparison depth from the family's own decay rate, not from a
+  round number.** My first argmax sweep used `T = 400` for every `(n, q)` and
+  returned garbage at `q = 3, n = 6` — where `lam_1^400 = 3e-18`, below the
+  floor — and I briefly believed the published argmax was wrong. Setting
+  `T = ln(1e-4)/ln(lam_1)` per cell fixed it and the published argmax is right.
+  **A fixed depth across a grid is a fixed depth in nobody's units.**
+- **When restricting to a "live" block, say what you dropped before counting
+  multiplicities.** I reported the mixed sector as having one odd-multiplicity
+  level, contradicting the family's claim; the level was the unit eigenvalue and
+  the cause was that I had dropped the absorbing all-ones label. The claim is
+  right *with* it and wrong *without* it, and neither statement is complete
+  without saying which block. (Recorded as F92 because the family's README does
+  not say which either.)

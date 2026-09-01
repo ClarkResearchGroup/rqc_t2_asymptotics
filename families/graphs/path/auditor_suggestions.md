@@ -215,3 +215,439 @@ The auditor's "what I could not check" item **`n > 12`** is now closed for the
 isospectrality's consequence rather than for the isospectrality: the mixed
 eigenvector is a closed form at every `n`, so no eigensolve is taken above 12
 in production. The isospectrality itself remains checked to `n = 12`.
+
+---
+
+# Review C25 — 2026-09-01, Adam Auditor (the path column)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python`. **Every number below comes
+from a chain I built myself**: my own edge list `[(i,i+1) for i in range(n-1)]`,
+my own uniform mixture over the `n-1` single-edge gate sets, my own parity
+blocks, my own stationary measures, my own `E_pi[raw^2]` transfer matrix.
+The only thing imported from this repo is `shared.kernels.edge_kernel`
+(cross-checked against `edge_kernel_from_moments` at `q=2,3`). Nothing under
+`families/graphs/path/` is imported except as the object being compared to.
+I changed no code.*
+
+### [correctness] F81 — the exact-eigenvector claim is TRUE, and it is a theorem, not a measurement — NO DEFECT, please record the proof
+
+**Where:** `wall_form.py` module head; `README.md` "What is settled" bullet 1.
+
+**Verdict: confirmed, and stronger than claimed.** Independently reproduced:
+componentwise eigenvalue-equation residual `<= 1.8e-15` at **every** one-wall
+`k = 1..n-1`, `q = 2, 3, 5`, `n = 4..10`, both parities (252 cells, 0 failures),
+and — by a row-free `O(n^2)` evaluation that needs no `2^n` array — relative
+residual `<= 3.0e-15` at `n = 16, 32, 64, 128`, `q = 2, 3, 5`, `k = 1, 2, 3,
+n/2, n-1`, both parities, including at the extreme labels `0...0`, `1...1`,
+`10...01`, `0...01`. **This is a genuine exception to the `u_trap` pattern**
+(C24), not a third instance of it.
+
+**And it does not need to be a measurement.** Four lines, worth putting in
+`theory.tex` because they close the `n <= 10`-gate question permanently:
+
+1. In the wall coordinates `s_j = 1 - 2 sigma_j` the gate on edge `(i,i+1)`
+   changes **only** `s_i`, holding `s_{i-1}` and `s_{i+1}` fixed — the two
+   same-sign gate rows are exactly heat-bath on one wall spin.
+2. Its conditional mean is **linear**: `E[s_i'] = c (s_{i-1} + s_{i+1})` in both
+   gate cases (`p - r = 2c` when the neighbours agree, `0` when they disagree,
+   and `c(s_{i-1}+s_{i+1})` reproduces both). So the space of **affine**
+   functions of `(s_0..s_{n-2})` is exactly invariant, at every finite `n`.
+3. Averaging over the `n-1` edges, the restriction of `K` to that space is
+   `1 - (1/(n-1))(1 - c Delta)` with `Delta` the path Laplacian on `n-1` bonds
+   and **Dirichlet ends**: `c_{-1} = sin 0 = 0` and `c_{n-1} = sin(k pi) = 0`
+   fall out of the boundary terms, which is why the sine basis is exact rather
+   than approximate.
+4. The two boundary spins are **frozen**, not dynamical — `s_{-1} = +1` always
+   (empty prefix) and `s_{n-1} = 1 - 2p` is the parity sector — so they act as a
+   constant source `(1/(n-1))[c sin(theta) + c(-1)^{k+1}(1-2p) sin(theta)]`,
+   which is `(2c sin theta)/(n-1)` when `k+p` is odd and `0` when it is even.
+   Setting that equal to `-e_k w` gives **exactly** the `w` in the module head,
+   including the vanishing case.
+
+**Suggested action:** none to the code. Put steps 1–4 in `theory.tex`
+§`sec:eigenspace` (currently empty) and drop "verified at `n = 4..10`" as the
+*basis* of the claim — the verification is a check on the algebra, and the claim
+holds at every `n` and every `q >= 2` (the only hypothesis is `2c cos theta < 1`,
+i.e. `q >= 2`).
+
+### [correctness] F82 — the MIXED sector's truncation residual is never computed, and it does not saturate: `0.79` at `n = 128` against the `0.16` the README quotes for the column — OPEN
+
+**Where:** `deliverables.py:222`, `r['rank1_residual_at_T_reach'] = ... if
+a['sector'] == 'same' else None`; `README.md` "Rank 1 is `16%` wrong in the
+amplitude at `n = 128` and `1.4%` wrong in the depth ... carry the `1.4%` with
+any `n >= 32` row."
+
+**Finding.** `16%` and `1.4%` are **same-sign, weak-cell** numbers. The three
+mixed rows (`relative_strong`, `additive_strong`, `measurable_strong`) get
+`None`, so the residual of the object they actually truncate — the `r = 2`
+mixed plane — is quantified nowhere, and the README's instruction attaches the
+same-sign number to all seven cells.
+
+Measured, at `b* = 01...1` (the published strong argmax), `q = 2`, from the
+transported form summed over every one-wall `k >= 2` (a *lower* bound; the
+multi-wall levels are not in it either):
+
+| `n` | 8 | 16 | 32 | 64 | **128** | 192 | 256 | 384 |
+|---|---|---|---|---|---|---|---|---|
+| residual at `T_reach(1e-3)` | `4.5e-5` | `7.3e-3` | `9.1e-2` | `0.338` | **`0.785`** | `1.162` | `1.491` | `2.057` |
+| ceiling (all decay factors `1`) | `3.57` | `10.4` | `24.4` | `106` | `106` | `160` | `214` | `322` |
+| depth cost | `0.00%` | `0.03%` | `0.20%` | `0.34%` | `0.33%` | `0.30%` | `0.26%` | `0.21%` |
+
+**Two things this changes.** (i) At `n = 128` the published strong amplitude is
+low by a factor `1.79`, not by `16%`. (ii) It **does not saturate**: the ceiling
+grows like `~0.83 n`, and because `T_reach` is `Theta(n^2)` for the strong cells
+the suppression `exp(-(e_2-e_1) T_reach) ~ exp(-Theta(1/n))` tends to `1`, so
+the amplitude residual grows like `Theta(n)` without bound. The same-sign
+saturation argument in `working_notes.md` (`(e_3-e_1)T_reach -> 0` because
+`T_reach` is `Theta(n ln n)`) **does not transfer**, precisely because the
+strong cells have a different `T_reach` exponent — the family's own headline
+result is what breaks the transfer.
+
+The depth conclusion survives and is the good news: `0.2–0.34%` and falling.
+
+**Suggested fix.**
+1. Add `mixed_form.rank2_residual(n, q, T)` = `sum_{k>=2} P_k(b*) / P_1(b*) *
+   (lam_k/lam_1)^T` with `P_k(b) = u^mix_{k,0}(b)^2 + u^mix_{k,1}(b)^2` (the
+   plane diagonal you already build in `projector_diag`), and set
+   `r['rank2_residual_at_T_reach']` on the three mixed rows instead of `None`.
+2. Change the README bullet to two numbered rows — same-sign weak
+   (`16%` amplitude / `1.4%` depth at `n = 128`, saturating) and mixed strong
+   (`79%` amplitude / `0.33%` depth at `n = 128`, **amplitude not saturating,
+   `Theta(n)`**) — and delete "carry the `1.4%` with any `n >= 32` row".
+
+### [correctness] F83 — the three mixed rows carry the SAME-SIGN handover depth; their own sector's is `5.0x` larger at `n = 128` — OPEN
+
+**Where:** `deliverables.py:196–200`. `handover_depth(n, q)` calls
+`WF.argmax_label` / `WF.u_at` — `wall_form` is the **same-sign** module — and
+`rows()` then writes `r['handover_depth_1pct'] = h` and
+`r['argmax_valid_from_T'] = h` on **every** row, mixed included. The sibling
+field `rank1_residual_at_T_reach` is correctly gated on `a['sector'] == 'same'`;
+this one is not, so the code already knows the distinction and applies it in
+only one of the two places.
+
+**Finding.** Two things differ in the mixed sector. The argmax is `01...1`
+(`L=0, R=n-1`), which is **not** reflection-symmetric, so `u_2` does **not**
+vanish there and the live competitor is `k = 2`, not `k = 3`; and
+`e_2 - e_1 ~ 3 c pi^2 / (n^2(n-1))` against `e_3 - e_1 ~ 8 c pi^2/(n^2(n-1))`,
+a gap `8/3` smaller. Measured, `q = 2`:
+
+| `n` | `R_mixed = P_2(b*)/P_1(b*)` | handover, mixed | handover **stamped** (same-sign) | `T_reach(1e-3)` |
+|---|---|---|---|---|
+| 8 | `1.092` | `180` | `57` | `387` |
+| 32 | `1.095` | `12 552` | `2 788` | `6 687` |
+| 128 | `1.008` | `809 302` | `160 294` | `109 678` |
+
+So a `relative_strong` row at `n = 128` says `argmax_valid_from_T = 160294`
+where the honest figure for its own sector is `809302`, and delivers at
+`109678`. The direction is the dangerous one: the row **understates** the depth
+from which its own argmax claim is valid.
+
+**Suggested fix.** Give `mixed_form.py` its own `handover_depth`, using the
+mixed argmax and `lam_2` as the competitor, and have `deliverables.rows()`
+select by `a['sector']` exactly as it already does for the residual field. If
+that is more than a one-line change, the interim fix is to set
+`handover_depth_1pct = None` on mixed rows — a missing column is a missing
+column, which is the rule this file already follows for `additive_strong` above
+`n = 64`.
+
+### [correctness] F84 — one residual computed for the relative readout is stamped on the additive and anticoncentration rows, where its SIGN is wrong at 6 of 8 measured points — OPEN
+
+**Where:** `deliverables.py:220–224`. `WF.rank1_residual_one_wall` is
+`sum_{k>=2} u_k(b*)^2 lam_k^T / (u_1(b*)^2 lam_1^T)` — the residual of the
+**diagonal / relative** readout at `b*` — and is written onto
+`relative_weak`, `additive_weak`, `measurable_weak` **and** `anticoncentration`
+rows alike.
+
+**Finding.** Measured `exact/rank1 - 1` per readout at `T = T_reach(1e-3)`,
+exact side from my own kernel:
+
+| `q` | `n` | `T` | relative | additive | anticoncentration | **stamped value** |
+|---|---|---|---|---|---|---|
+| 2 | 6 | 133 | `+2.16e-08` | `-1.16e-06` | `+6.10e-09` | `2.47e-10` |
+| 2 | 8 | 220 | `+1.07e-06` | `+1.04e-05` | `+3.13e-07` | `2.05e-07` |
+| 2 | 10 | 311 | `+1.77e-05` | `-6.87e-06` | `+3.81e-06` | `1.16e-05` |
+| 2 | 12 | 404 | `+1.63e-04` | `-2.60e-05` | `+3.06e-05` | `1.44e-04` |
+| 3 | 6 | 82 | `+1.43e-05` | `-4.59e-06` | `+2.32e-06` | `1.26e-05` |
+| 3 | 8 | 127 | `+4.53e-04` | `-8.75e-05` | `+9.05e-05` | `4.36e-04` |
+| 3 | 10 | 174 | `+2.81e-03` | `-1.32e-04` | `+7.57e-04` | `2.76e-03` |
+| 3 | 12 | 221 | `+8.27e-03` | `-8.83e-04` | `+2.88e-03` | `8.18e-03` |
+
+For `relative_weak` the stamped number is the right object (agrees to `~12%`).
+For `additive`/`measurable` the true residual is **negative at 6 of 8 points**
+(rank 1 *over*-states the additive amplitude — the `l1` norm allows cancellation
+the diagonal readout cannot) and its magnitude is `1.6x`–`9.4x` smaller; the
+sign is not even stable across `n`. For `anticoncentration` the sign is right
+and the magnitude is up to `4.7x` too large.
+
+Neither is a wrong *conclusion* — the depth cost is small either way — but a
+field named `rank1_residual_at_T_reach` on a row whose notion is `additive_weak`
+reads as that row's residual and is not.
+
+**Suggested fix.** Either (a) rename the field to
+`rank1_residual_relative_at_T_reach` and say in the row's `route` that it is the
+diagonal-readout residual quoted as a proxy, with the measured proxy factors
+above; or (b) compute the `l1` residual properly —
+`sum_{k>=2} |u_k(b*)| E_pi|u_k| / (|u_1(b*)| E_pi|u_1|)` with the decay factors
+— which `wall_form.c_over_a_one_wall` already assembles both halves of.
+
+### [correctness] F85 — the saturation constant is wrong twice: the formula gives `1/9`, the number quoted is a different object's value at one `n`, and the limit is `pi^2/8 - 1` — OPEN
+
+**Where:** `working_notes.md` 2026-09-01 handover entry, and `README.md`:
+*"it tends to `R = (u_3(b*)/u_1(b*))^2 ~ 0.34` in the amplitude and `~3.4%` in
+the depth"* / *"the depth error tends to `3.4%` and stops"*.
+
+**Finding.** The conclusion (the same-sign residual is bounded, and the depth
+cost is small) is right. The reasoning names one mode and the number is the sum
+over all of them, evaluated at one `n` and still moving. Measured, `q = 2`,
+`b* = 10...01`:
+
+| `n` | 32 | 64 | 128 | 256 | 512 | 1024 | 2048 | limit |
+|---|---|---|---|---|---|---|---|---|
+| `(u_3(b*)/u_1(b*))^2` — **the quoted formula** | `0.1598` | `0.1235` | `0.1142` | `0.1119` | `0.1113` | `0.1112` | `0.1111` | **`1/9`** |
+| `sum_{k>=2}` ceiling — **the quoted number** | `0.642` | `0.464` | **`0.354`** | `0.295` | `0.265` | `0.249` | `0.2415` | **`pi^2/8 - 1 = 0.2337`** |
+| residual at `T_reach` | `0.042` | `0.107` | `0.159` | `0.192` | `0.211` | `0.222` | `0.2276` | same `0.2337` |
+| depth cost of the ceiling | `5.44%` | `3.90%` | **`2.90%`** | `2.32%` | `1.98%` | `1.78%` | `1.64%` | `-> 0` like `1/ln n` |
+
+The limit is exact and derivable: even `k` vanish at `b*` (`sum_m sin(k pi m/n) =
+0` and `w = 0` there), `u_k(b*) -> cot(k pi/2n)/Z_k ~ 2n/(k pi Z)` with `Z_k`
+`k`-independent to leading order, so the ceiling is `sum_{k odd >= 3} 1/k^2 =
+pi^2/8 - 1`.
+
+**Suggested fix.** Replace both sentences with: *"the residual is bounded above
+by `sum_{k>=2}(u_k(b*)/u_1(b*))^2`, which is `0.354` at `n = 128` and decreases
+to `pi^2/8 - 1 = 0.2337`; the depth cost of that ceiling is `2.9%` at `n = 128`
+and falls like `1/ln n`. The `k = 3` term alone is `1/9`."* And drop "and
+stops" — nothing here stops, the ceiling falls.
+
+### [correctness] F86 — `additive_weak`'s amplitude does not saturate, it grows like `sqrt(n)` — and if it saturated the stated conclusion would be false — OPEN
+
+**Where:** `deliverables.py` module docstring: *"the three WEAK cells have `A`
+growing like `n` (`relative`, `anticoncentration`) or **saturating**
+(`additive`), so `T_reach = O(n ln n)`."*
+
+**Finding.** Local log-log slope of `A(n)` over `(32,48), (48,64), (64,96),
+(96,128)`, read straight out of `results/deliverables.json`:
+
+| notion | `q` | `A(32)` | `A(128)` | slopes |
+|---|---|---|---|---|
+| `relative_weak` | 2 | `9.134` | `34.706` | `0.926 0.963 0.981 0.991` |
+| `anticoncentration` | 2 | `8.469` | `34.539` | `1.028 1.014 1.007 1.004` |
+| **`additive_weak`** | 2 | `2.456` | `4.721` | **`0.447 0.471 0.483 0.490`** |
+| **`additive_weak`** | 3 | `2.935` | `5.766` | **`0.477 0.487 0.492 0.495`** |
+
+`A_additive ~ n^{1/2}` (`max_b|u_1| ~ n` times `E_pi|u_1| ~ n^{-1/2}`). The
+`n <= 12` values dip (`2.02, 1.84, 1.75, 1.76, 1.80`) which is presumably where
+"saturating" came from; from `n = 16` it climbs monotonically.
+
+**Why this matters even though `Theta(n ln n)` is still right.** If `A` really
+saturated then `T_reach = ln(A/eps)/(-ln lam_1)` would be `Theta(n)`, not
+`Theta(n ln n)` — the premise as written contradicts the conclusion it is
+offered as support for. And the `n ln n` coefficients differ by a factor 2
+between `additive_weak` (`alpha = 1/2`) and `relative_weak` (`alpha = 1`),
+which the single label "the three weak cells are `n ln n`" hides.
+
+**Suggested fix.** `"A growing like n (relative, anticoncentration) or like
+sqrt(n) (additive/measurable), so T_reach = (n-1)/(1-2c) * (ln(1/eps) + alpha
+ln n + O(1)) = Theta(n ln n) with alpha = 1 and 1/2 respectively"`. Worth adding
+the honest caveat that at the published `eps = 1e-3` the `ln(1/eps) = 6.9` term
+still dominates `alpha ln n = 2.4` at `n = 128`, which is why the local exponent
+is `1.07` rather than the `1.21` a pure `n ln n` would give on that window.
+
+### [correctness] F87 — the README's strong-exponent claim is wrong in its range and in its lower endpoint — OPEN
+
+**Where:** `README.md`: *"Local log-log exponent of `T_reach(1e-3)` over
+`n = 48..128`, `q = 2` and `3`: `1.07`–`1.14` for the three weak cells and
+`1.91`–`2.03` for the four strong ones."*
+
+**Finding, from `results/deliverables.json` itself.**
+
+1. **Two of the four strong cells have no window above `48 -> 64`.**
+   `additive_strong` and `measurable_strong` stop at `n = 64` by design
+   (`ADDITIVE_STRONG_N_MAX`, correctly recorded `[open]` / `None` in the rows),
+   so `stage_scaling` emits no `64->96` or `96->128` row for them. The stated
+   range `n = 48..128` is true only of `relative_strong`.
+2. **`1.91` is outside the stated window.** Over `n_lo >= 48` the strong
+   exponents span `1.9916 .. 2.0306`. `1.91` is the `24 -> 32` value of
+   `additive_strong` at `q = 2`. (The weak endpoints check out: `1.0699 ..
+   1.1389` over `n_lo >= 48`, quoted as `1.07`–`1.14`.)
+3. **`1.99` is a value on an upward crossing, not a converged `2`.**
+   `additive_strong`, `q = 2`, the full sequence:
+   `2.410, 2.056, 1.910, 1.853, 1.836, 1.864, 1.913, 1.959, 1.992` over
+   `4->6 ... 48->64`. It is **non-monotone**, bottoms at `n = 12->16`, and is
+   still rising at the last window; at `q = 3` it is already through `2` and
+   rising (`1.990, 2.012, 2.024`). Nothing in the measured range says it settles
+   at `2`. `relative_strong`, which does run to `128`, is flat at `2.015–2.020`
+   (`q=2`) — that cell is the evidence for `Theta(n^2)`, and the other three
+   inherit it rather than showing it.
+
+**Suggested fix.** Split the sentence:
+*"`relative_strong`: `2.015`–`2.031` over `n = 48..128`, `q = 2, 3` — flat, and
+this is the evidence for `n^2`. `additive_strong`/`measurable_strong`: the
+licensed route stops at `n = 64`; the local exponent there is `1.992` (`q=2`) /
+`2.024` (`q=3`) on a non-monotone sequence that is still rising, so `n^2` for
+these two is **inherited from `relative_strong`'s mechanism (`ln A ~ 2n ln q`,
+same in both), not measured to convergence.**"* The weak half of the sentence
+stands as written.
+
+### [correctness] F88 — `graphs/path` has no test in `tests/` at all — OPEN
+
+**Where:** `tests/`. `grep -rn 'graphs.path\|graphs/path' tests/*.py` returns
+one hit, and it is a docstring in `test_brickwork_tn.py`. `git log --name-status
+6dbbe96^..HEAD` shows the only test file touched across the seven commits is
+`tests/test_complete_mixed_eigenvector.py`, which is `graphs/complete`'s.
+
+**Finding.** The column's entire gate is the family's own `stage_*` functions
+comparing `wall_form`/`mixed_form` against `eigenvector.py` — same folder, same
+author, run only when someone runs the module. Nothing in the suite goes red if
+`wall_form.coeffs` loses its `w`, or if the `(k+p) % 2` parity condition flips.
+`cycle` has `test_cycle_forms.py`; `complete` has
+`test_complete_mixed_eigenvector.py`; `perfect_matching` has four. Path is the
+only closed column with none.
+
+**Suggested fix.** Add `tests/test_path_forms.py` on `tests/orbit_cut.py`'s
+discipline — build the kernel from `shared.kernels.edge_kernel` and a **locally
+written** edge list, importing nothing from `families/graphs/path` except the
+objects under test. Four assertions, all of which run in under a second at
+`n <= 10` and which I have already run:
+
+1. eigenvalue-equation residual `< 1e-13` for `wall_form`'s form at every
+   `k = 1..n-1`, `q in {2,3,5}`, `n in {4,6,8}`, both parities;
+2. the same for `mixed_form`'s transported form on the `2^n - 1` non-absorbing
+   labels;
+3. `exact/(A lam_1^T) -> 1` to `1e-5` at `n = 6, 8`, `T = 200`, for all five
+   distinct amplitudes (this is what pins the `L2(pi)` normaliser and the Haar
+   reference, and it is the assertion that would have caught a per-parity-block
+   reference being replaced by a single one);
+4. the argmax labels and tie counts: `10...01` / `0...01`+`10...0` same-sign,
+   `01...1` + `1...10` mixed, tie count 2, verified on a deep power rather than
+   from the closed form.
+
+### [correctness] F89 — `README.md` sends the reader to `theory.tex` for the verified ranges, and `theory.tex` is empty — OPEN
+
+**Where:** `README.md` *"What is settled — Details and verified ranges in
+`theory.tex`"*, against `families/graphs/path/theory.tex`, in which the summary
+table has seven blank rows and six of the seven `\subsection`s are empty. Only
+`\eqref{eq:rate}` is filled.
+
+This is **not** a `status/status.json` defect: path's `writeup` cells are `"no"`
+for all seven non-`spectral_gap` notions, which is correct and consistent with
+the file. It is the README's pointer that is wrong — every verified range this
+column has lives in `README.md` and `working_notes.md`. Two smaller notes on
+the board while I was there, both the Manager's file rather than mine:
+`path.data` still reads `[10, false]` for every notion while `deliverables.py`
+runs to `n = 128`, and `path.plots` is `"no"` while `path.form` is `"done"`.
+
+**Suggested fix.** One clause: *"Details and verified ranges below and in
+`working_notes.md`; `theory.tex` currently carries only the rate box
+(`writeup: no` on the board)."*
+
+### [correctness] F90 — the reflection-parity mechanism CHECKS OUT, with one missing caveat — OPEN (documentation only)
+
+**Where:** `mixed_form.py` module head, "THE CANONICAL BASIS, AND IT IS A THIRD
+MECHANISM".
+
+**Verdict: confirmed, independently.** On my own mixed kernel, the reflection
+permutation `b -> b^R` commutes with it to `<= 2.2e-16` (`q = 2, 3`,
+`n = 6, 8, 10`), and projecting onto its `+-1` eigenspaces gives **exactly one**
+copy of `lam_1` in each — so the split is fixed by the operator, both members
+are simple inside their own symmetry sector, neither is localized, and no solver
+and no Dirichlet condition enter. It is a real third branch for `PATTERN.md`
+2.5b and it is cheaper than the projector-diagonal test. The transported form
+itself reproduces the eigenvalue equation at `<= 1.6e-15` over `q = 2,3,5`,
+`n = 4..10`, every `k`, both `p`.
+
+**The caveat that is missing, and it is one clause.** The docstring says
+*"`p = 0` gives `F(R) + F(L) + w`, symmetric under `L <-> R`; `p = 1` gives
+`F(R) - F(L) - w`, antisymmetric."* That is the **`k` odd** statement. Because
+the form carries `(-1)^{k+1} F(R)`, the assignment flips with `k`:
+
+| | `k = 1` | `k = 2` | `k = 3` |
+|---|---|---|---|
+| `p = 0` | symmetric | **antisymmetric** | symmetric |
+| `p = 1` | antisymmetric | **symmetric** | antisymmetric |
+
+(measured, `n = 8`, `q = 2`). The structural fact — *at every `k` exactly one
+member is reflection-even and one reflection-odd, and `w != 0` in the even one*
+— is what generalises; `p = 0 <-> symmetric` does not. Since the deliverable
+only uses `k = 1` nothing computed is affected, but the sentence is the one that
+would be lifted into `PATTERN.md` as the playbook entry, and lifted as written
+it is false at even `k`.
+
+**Suggested fix.** *"Exactly one member of each plane is reflection-even and one
+reflection-odd; which parity block supplies which alternates with `k` (`p = 0`
+is even for odd `k`), and `w` sits in the reflection-even member always."*
+
+### [correctness] F91 — two claims that are BETTER founded than the column says — OPEN (upgrade, not defect)
+
+**(a) `A1` is not merely declared here — it is a corollary with its hypotheses
+met.** `README.md` "Not settled" lists `A1` as *"declared, not verified"*, and
+four strong cells inherit `[D]` from it. But `theory/convergence_reductions.tex`
+`lem:palindrome` part (3) gives A1 from two hypotheses: (P_L) `L_i =_d
+L_{T+1-i}`, and transposition invariance of a single layer. Path's layers are
+i.i.d., so (P_L) is **trivially** true at every depth — the word is one letter
+repeated — and a layer is a uniform mixture over edges of one Haar gate on
+`U(q^2)`, for which `U^T ~ U`. So A1 holds at every depth, unconditionally, by
+a lemma already in this repo. Corroborating measurement of the lemma's other
+hypothesis, from my own kernel: detailed balance `max|pi K - (pi K)^T| <=
+1.4e-16` in **both** sectors at `q = 2, 3, 5`, `n = 4, 6, 8`.
+`phase0.stage_notions`' docstring makes exactly this argument in prose but cites
+no label; `lem:palindrome`(3) is the label, and citing it is what turns the
+declaration into a reduction with a licence — which is `convergence_reductions.tex`
+§3's own rule. **What I could not do: measure it.** No orientation-word sweep
+exists in this repo, so this is a derivation agreeing with a derivation, not an
+independent measurement, and I say so rather than calling A1 `[V]`.
+
+**(b) the multi-wall extrapolation now has nine points, not four, and a
+mechanism.** `working_notes.md` reports `exact/one_wall` at `n = 6,8,10,12` and
+concludes the multi-wall admixture dies. Independently reproduced and extended
+by row propagation (no eigensolve, no `2^n x 2^n` matrix), `q = 2`, each at that
+`n`'s own `T_reach(1e-3)`:
+
+| `n` | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 |
+|---|---|---|---|---|---|---|---|---|---|
+| `exact/one_wall` | `87.6` | `5.18` | `1.53` | `1.14` | `1.06` | `1.03` | `1.02` | `1.01` | `1.01` |
+
+(`q = 3`: `1.14, 1.04, 1.02, 1.01, 1.01, 1.01, 1.01`.) And it is not only a
+trend: **every** `|S| >= 2` level sits at `1 - sum_{k in S} e_k <= 1 - 2(1-2c)/(n-1)`
+while `lam_1 = 1 - e_1` with `e_1 -> (1-2c)/(n-1)`, so the whole multi-wall
+sector is separated from `lam_1` by `Theta(1/n)` — a mass gap — where the
+one-wall competitor `k=3` is separated by only `Theta(n^-3)`. At
+`T_reach = Theta(n ln n)` that is `exp(-Theta(ln n))` against `exp(-Theta(ln n /
+n^2))`. Worth stating, because it converts an extrapolation over a factor `10`
+in `n` into a structural argument with a numerical corroboration.
+
+**Suggested fix.** Add the `n = 14..22` row to the table and the mass-gap
+sentence next to it; change `README.md` "Not settled" to say A1 is
+`lem:palindrome`(3) with (P_L) trivially satisfied by i.i.d. layers, and mark it
+`[D, licensed]` rather than an open item, with "no orientation-word sweep exists
+to measure it against" kept as the honest residual.
+
+### [correctness] F92 — "every eigenvalue has even multiplicity, both sectors" needs the absorbing label counted — OPEN
+
+**Where:** `README.md` last "What is settled" bullet.
+
+Measured on my own kernel: true in the same-sign sector at every `(n, q)` tested
+(`q = 2, 3`, `n = 4, 6, 8`), and true in the mixed sector **only when the
+absorbing all-ones label is included**. On the `2^n - 1` live block — which is
+what `mixed_form.py` and every mixed readout actually work on — the eigenvalue
+`1` is simple and every other level is even. One clause: *"...both sectors, with
+the mixed sector counted including its absorbing label; on the `2^n - 1` live
+block the unit eigenvalue is simple."*
+
+## What I could not check, and why
+
+- **`A1` itself.** Derived, not measured; no orientation-word sweep exists in
+  this repo. See F91(a).
+- **The `q >= 5` question in "Not settled".** I gated the eigenvector form and
+  the mixed transport at `q = 5` (F81, F90) but ran no deliverable there, so
+  whether the `n ln n` / `n^2` split survives at `q >= 5` is still open, exactly
+  as the README says.
+- **`additive_strong` above `n = 64`.** The `O(classes^2)` `l1` sweep is the
+  binding cost and I did not reimplement it. F87 is about how the missing
+  window is described, not about supplying it.
+- **The multi-wall levels in the MIXED sector.** F82's residual sums one-wall
+  `k` only, so `0.785` at `n = 128` is a lower bound on the mixed truncation
+  error, as `one_wall` is in the same-sign sector. The same-sign evidence
+  (F91(b)) says multi-wall dies with `n`, but that argument uses
+  `T_reach = Theta(n ln n)` and the strong cells have `Theta(n^2)`, so it does
+  **not** transfer and I did not measure the mixed one.

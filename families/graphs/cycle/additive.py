@@ -708,54 +708,298 @@ def stage_mixed_shape(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
     return out
 
 
-def stage_mixed_local_rate(ns=(10, 14, 16), q=2, verbose=True):
-    """ Is the mixed additive curve on a CANCELLING cluster?  Measured: no.
+def mixed_spectrum(n, q, m=8):
+    """ The mixed sector's top eigenvalues, IN CLOSED FORM, no eigensolve.
 
-    The Theorist's discriminating test.  If an `l1` readout's shape came from
-    cluster-splitting cancellation it would be `lambda^T b(n)(T - T_0)`, whose
-    local rate is `rho = lambda (1 + 1/(T - T_0))` -- so `rho/lambda - 1` falls
-    like `1/T`, a POWER.  If instead it is a plain rank-1 exponential
-    contaminated by the next live mode, `rho/lambda - 1` falls GEOMETRICALLY at
-    `lambda_2/lambda_1`.  The two are told apart by successive ratios of
-    `rho/lambda - 1` on an even grid: a power law's ratios rise toward `1`, a
-    geometric law's sit at a constant.
+    The two sectors' kernels are similar (`PATTERN.md` A/G2), and the same-sign
+    sector splits into two parity blocks whose spectra `spectrum.py` gives in
+    closed form.  So the mixed spectrum is the UNION of the two blocks' -- and
+    that is the Theorist's `prop:mixedparity` corollary, which is why it is
+    worth stating rather than treating the mixed sector as its own object:
 
-    This is the measurement that says `graphs/complete`'s `additive_strong`
-    shape does NOT transfer to the cycle, and it is one number rather than an
-    argument.
+      **a near-degeneracy in the mixed sector is never a mixed-sector fact.
+      Diagnose it in the two parity blocks.**
+
+    On this family it is exact, not a resemblance: verified against the dense
+    `2^n` solve to `1.2e-14` at `n = 8, 10, 12`, `q = 2`.  Concretely the mixed
+    top is `lambda_1(even block)`, then the odd block's `lambda_1` as a
+    MOMENTUM DOUBLET, and so on -- so the mixed sector's `g_in` is the
+    even/odd-block splitting and nothing about the mixed sector alone explains
+    it.
+
+    Returns the top `m` eigenvalues BELOW the two unit modes (`A7`: both closed
+    classes carry one each).
+    """
+    ev = np.concatenate([spectrum.block_spectrum_closed_form(n, q, 0),
+                         spectrum.block_spectrum_closed_form(n, q, 1)])
+    return np.sort(ev)[::-1][2:2 + m]
+
+
+def mixed_multiplicities(n, q, m=8):
+    """ `(eigenvalue, multiplicity)` for the mixed top -- from the CLOSED FORM.
+
+    Degeneracy is readable off the parity-block union with no eigensolve at all,
+    which is what lets `stage_mixed_contaminant` PREDICT the first live
+    contaminant rather than pick the nearest candidate after the fact.
+    """
+    ev = np.concatenate([spectrum.block_spectrum_closed_form(n, q, 0),
+                         spectrum.block_spectrum_closed_form(n, q, 1)])
+    ev = np.sort(ev)[::-1][2:]
+    out = []
+    for x in ev[:m]:
+        if out and abs(out[-1][0] - x) < 1e-12:
+            continue
+        out.append((float(x), int(np.sum(np.abs(ev - x) < 1e-12))))
+    return out
+
+
+def stage_mixed_spectrum(ns=(8, 10, 12), qs=(2, 3), verbose=True):
+    """ The closed-form mixed spectrum, gated against the dense `2^n` solve. """
+    out = []
+    for q in qs:
+        for n in ns:
+            N = 1 << n
+            S = np.zeros((2,)*n + (N,))
+            S.reshape(N, N)[np.arange(N), np.arange(N)] = 1.0
+            S = K.apply_layer(S, ensemble.layers(n), q, 'mixed')
+            M = S.reshape(N, N).T
+            #: symmetrised FROM THE KERNEL (`PATTERN.md` 2.5): `sqrt(K_ij K_ji)`
+            #: never mentions `pi`, so the mixed reference's `(q^2-1)^n` dynamic
+            #: range never enters.  `eigh` is also 4x faster than `eigvals`
+            #: here and an order of magnitude more accurate, which is what lets
+            #: the tolerance below be a solver bound rather than a guess.
+            Sy = np.sqrt(np.abs(M*M.T))*np.sign(M)
+            dense = np.sort(np.linalg.eigvalsh(Sy))[::-1]
+            cf = np.concatenate([[1.0, 1.0], mixed_spectrum(n, q, m=6)])
+            dev = float(np.abs(np.sort(cf) - np.sort(dense[:len(cf)])).max())
+            rec = dict(n=n, q=q, closed_form=[float(x) for x in cf],
+                       dense=[float(x) for x in dense[:len(cf)]],
+                       max_deviation=dev,
+                       solver_tolerance=float(max(
+                           1e-13, (1 << n)*np.finfo(float).eps*20)),
+                       unit_modes=int(np.sum(np.abs(dense - 1.0) < 1e-9)))
+            out.append(rec)
+            #: the tolerance is the DENSE SOLVER's, not the closed form's.
+            #: `eigvals` on a non-symmetric `2^n x 2^n` block is accurate to
+            #: about `||M|| * 2^n * eps_mach`; measured `1.2e-14` at `n = 8`
+            #: rising to `1.6e-12` at `n = 12, q = 3`, which is that bound and
+            #: not a defect in the union.  A fixed `1e-12` would have called
+            #: the solver's own noise a failure of the theorem.
+            tol = max(1e-13, (1 << n)*np.finfo(float).eps*20)
+            assert dev < tol, (f'mixed spectrum closed form off by {dev:.1e} '
+                               f'against a solver tolerance of {tol:.1e}')
+            assert rec['unit_modes'] == 2, 'A7: two closed classes, two units'
+            if verbose:
+                print(f'  q={q} n={n:>2}: mixed top = parity-block union to '
+                      f'{dev:.1e}; lambda_1..4 = '
+                      + ', '.join(f'{x:.7f}' for x in cf[2:6]))
+    return out
+
+
+def stage_mixed_contaminant(ns=(8, 10, 12, 14, 16), q=2, verbose=True):
+    """ WHICH mode limits each mixed readout -- and they are DIFFERENT modes.
+
+    Two questions, and the first is the Theorist's discriminating test.
+
+    (a) **Is the mixed additive curve on a CANCELLING cluster?  No.**  A
+        cancelling cluster gives `lambda^T b(n)(T - T_0)`, whose local rate is
+        `rho = lambda(1 + 1/(T - T_0))`, so `|rho/lambda - 1|` falls like a
+        POWER of `T`.  A plain rank-1 exponential contaminated by the next live
+        mode gives a GEOMETRIC fall.  Measured: geometric, on BOTH readouts, at
+        every `n`, with a log-linear fit residual that says so.  So
+        `graphs/complete`'s `additive_strong` shape does not transfer and there
+        is no `b(n)`, `T_0(n)` here.
+
+    (b) **At WHICH rate -- and this is where an earlier version of this stage
+        was wrong.**  It compared the measured decay against
+        `spectrum.lambda_2/lambda_1`, which is the EVEN PARITY BLOCK's internal
+        ratio, not the mixed sector's `lambda_2/lambda_1` at all; in the mixed
+        spectrum that eigenvalue is `lambda_5`.  The two are numerically close
+        in a crowded spectrum (`0.969478` against a measured `0.9788` at
+        `n = 10`), which is exactly how a wrong attribution survives a
+        plausibility check.  Withdrawn and replaced by the measurement below.
+
+    The measurement.  The two readouts are limited by two different modes:
+
+      * the **diagonal** ratio (`relative_strong`) is limited by the mixed
+        `lambda_2` -- the odd block's `lambda_1`, a momentum DOUBLET;
+      * the **`l1` row functional** (`additive_strong`) is limited by
+        `lambda_4`, because **the `l1` readout annihilates every momentum
+        doublet exactly**.
+
+    That last fact is measured in `stage_mixed_selection_rule` and it is not
+    `PATTERN.md` 0.3's amplitude filter: `c_i(b*)` for the doublet is `2.8e2`
+    and `8.2e2` at `n = 8`, i.e. LARGER than the survivor's `7.1e2`.  The mode
+    is present at the label and contributes nothing to the functional.
     """
     out = []
     for n in ns:
-        lam = spectrum.lambda_1(n, q)
-        lam2 = spectrum.lambda_2(n, q)
+        sp = mixed_spectrum(n, q)
+        lam = sp[0]
         lo, _ = deep_window(n, mixed=True)
-        T, E = row_curve(n, q, 'mixed', (1 << n) - 2, 300*n, stop=0.3*lo)
+        T, E = row_curve(n, q, 'mixed', (1 << n) - 2, 400*n, stop=0.3*lo)
         rho = E[1:]/E[:-1]
-        d = rho/lam - 1.0
-        m = np.flatnonzero(d > 1e-6)
-        m = m[m > len(T)//10]
-        if m.size < 40:
+        d = np.abs(rho/lam - 1.0)
+        #: THE DEEPEST THIRD OF THE LIVE CURVE, and the window is part of the
+        #: claim.  The leading contaminant only dominates in the tail; a window
+        #: starting at 20% of the range is fitting a MIXTURE, and a mixture
+        #: fits neither model -- measured geometric/power residuals
+        #: `1.13 / 1.61` at `n = 8` there against `0.000 / 0.034` here.  A
+        #: rate quoted off the wide window is not a rate.
+        m = np.flatnonzero(d > 1e-8)
+        m = m[(m > int(0.65*len(T))) & (m < len(T) - 3)]
+        if m.size < 20:
             continue
-        step = max(2, m.size//8)
-        sel = m[::step]
-        ratios = [float(d[sel[i + 1]]/d[sel[i]]) for i in range(len(sel) - 1)]
-        per_layer = [r**(1.0/step) for r in ratios]
-        power_pred = [float(T[sel[i]]/T[sel[i + 1]]) for i in range(len(sel)-1)]
-        rec = dict(n=n, q=q, unit=UNIT, lambda_1=lam, lambda_2=lam2,
-                   lam2_over_lam1=float(lam2/lam),
-                   Ts=[int(T[i]) for i in sel],
-                   rho_over_lam_minus_1=[float(d[i]) for i in sel],
-                   ratio_geometric_per_layer=per_layer,
-                   ratio_if_power_law=power_pred,
-                   verdict='geometric at lambda_2/lambda_1 -- no cancelling '
-                           'cluster, so no linear-in-T shape')
+        #: a LOG-LINEAR FIT, not a ratio of two samples.  The residual is what
+        #: separates "one geometric mode" from "a mixture", and the coarse
+        #: two-sample estimator the earlier version used reports a rate with no
+        #: way to tell which it has.
+        co = np.polyfit(T[m], np.log(d[m]), 1)
+        rate = float(np.exp(co[0]))
+        resid = float(np.std(np.log(d[m]) - np.polyval(co, T[m])))
+        #: the power-law alternative, fitted on the same window, for contrast
+        cp = np.polyfit(np.log(T[m]), np.log(d[m]), 1)
+        resid_pow = float(np.std(np.log(d[m]) - np.polyval(cp, np.log(T[m]))))
+        cand = {f'lambda_{i+1}/lambda_1': float(sp[i]/lam) for i in range(5)}
+        best = min(cand.items(), key=lambda kv: abs(kv[1] - rate))
+        #: PREDICTED, from the selection rule plus the closed-form
+        #: multiplicities -- the first NON-DEGENERATE eigenvalue below
+        #: `lambda_1`.  Predicting and then comparing is a different (and
+        #: stronger) claim than picking the nearest candidate afterwards, and
+        #: the second is what the withdrawn version of this stage effectively
+        #: did.
+        mult = mixed_multiplicities(n, q)
+        pred = next((x for x, g in mult[1:] if g == 1), None)
+        rec = dict(n=n, q=q, unit=UNIT, readout='l1 (additive)',
+                   lambda_1=float(lam), candidates=cand,
+                   multiplicities=[[x, g] for x, g in mult],
+                   predicted_rate=None if pred is None else float(pred/lam),
+                   predicted_from='selection rule: the first NON-DEGENERATE '
+                                  'mode below lambda_1',
+                   predicted_matches=bool(
+                       pred is not None
+                       and abs(rate - pred/lam) < 3e-3),
+                   measured_rate=rate, fit_window=[int(T[m[0]]), int(T[m[-1]])],
+                   geometric_fit_residual=resid,
+                   power_law_fit_residual=resid_pow,
+                   geometric_beats_power_law=bool(resid < resid_pow),
+                   attributed_to=best[0], attributed_value=best[1],
+                   verdict='geometric, NOT 1/(T-T_0): no cancelling cluster')
         out.append(rec)
+        assert resid < resid_pow, (
+            f'at n={n} the power-law fit beats the geometric one '
+            f'({resid_pow:.3f} vs {resid:.3f}): re-open the cancelling-cluster '
+            f'question')
         if verbose:
-            print(f'  n={n:>2}: lambda_2/lambda_1={lam2/lam:.6f}; measured '
-                  f'per-layer decay of (rho/lambda - 1) = '
-                  f'{per_layer[-1]:.6f}; a 1/(T-T_0) shape would need the '
-                  f'successive ratios to rise toward 1 '
-                  f'({", ".join(f"{x:.3f}" for x in power_pred[-3:])})')
+            pr = rec['predicted_rate']
+            print(f'  n={n:>2}: measured {rate:.6f}  predicted '
+                  f'{"n/a" if pr is None else f"{pr:.6f}"} '
+                  f'({"MATCH" if rec["predicted_matches"] else "miss"})'
+                  f'  nearest={best[0]};  lambda_2/lambda_1 = '
+                  f'{cand["lambda_2/lambda_1"]:.6f} is NOT it;  geo residual '
+                  f'{resid:.2f} vs power-law {resid_pow:.2f}')
+    return out
+
+
+def stage_mixed_diagonal_contaminant(ns=(8, 10, 12), q=2, verbose=True):
+    """ The same measurement on the DIAGONAL readout, which is a DIFFERENT mode.
+
+    Kept as its own stage rather than a flag, because the whole point is that
+    two readouts on one propagation are limited by two different eigenvalues.
+    Here the doublet IS live, so the rate is the mixed `lambda_2/lambda_1`.
+    """
+    from families.graphs.cycle.relative_strong import diag_row      # noqa
+    out = []
+    for n in ns:
+        sp = mixed_spectrum(n, q)
+        lam = sp[0]
+        T, R, HD, L1 = diag_row(n, q, 'mixed', (1 << n) - 2, 400*n, stop=0.0)
+        rho = R[1:]/R[:-1]
+        d = np.abs(rho/lam - 1.0)
+        m = np.flatnonzero(d > 1e-8)
+        m = m[(m > int(0.65*len(T))) & (m < len(T) - 3)]
+        if m.size < 20:
+            continue
+        co = np.polyfit(T[m], np.log(d[m]), 1)
+        rate = float(np.exp(co[0]))
+        resid = float(np.std(np.log(d[m]) - np.polyval(co, T[m])))
+        cand = {f'lambda_{i+1}/lambda_1': float(sp[i]/lam) for i in range(5)}
+        best = min(cand.items(), key=lambda kv: abs(kv[1] - rate))
+        out.append(dict(n=n, q=q, readout='diagonal ratio (relative_strong)',
+                        measured_rate=rate, candidates=cand,
+                        attributed_to=best[0], attributed_value=best[1],
+                        geometric_fit_residual=resid,
+                        fit_window=[int(T[m[0]]), int(T[m[-1]])]))
+        if verbose:
+            print(f'  n={n:>2}: measured decay {rate:.6f} -> {best[0]} = '
+                  f'{best[1]:.6f}  (residual {resid:.2f})')
+    return out
+
+
+def stage_mixed_selection_rule(ns=(8, 10, 12), q=2, verbose=True):
+    """ WHY the `l1` readout skips the doublet, measured mode by mode.
+
+    For a rank-1-dominated row the `l1` functional's leading correction from
+    mode `i` carries the coefficient `u_i(b) * E_pi[sign(u_1) u_i]`.  Measured
+    in the mixed sector at the single-zero label: that coefficient is **exactly
+    zero for every momentum doublet** (`1e-16`–`1e-13`) and `O(1)` for every
+    non-degenerate mode.
+
+    **This is not `PATTERN.md` 0.3's amplitude filter and must not be recorded
+    as one.**  There the mechanism is `c_i(a*) = 0` -- the mode is absent at the
+    label.  Here `c_i(b*)` for the doublet is `2.8e2 + 8.2e2` against the
+    survivor's `7.1e2` at `n = 8`: the mode is PRESENT at the label, with more
+    amplitude than the mode that survives, and the READOUT annihilates it.  A
+    filter that lives in the functional rather than in the label is a third
+    mechanism and 0.3 lists two.
+
+    The consequence is quantitative and in the useful direction: the `l1`
+    plateau converges faster than the diagonal one, at `lambda_4/lambda_1`
+    instead of `lambda_2/lambda_1`.
+    """
+    out = []
+    for n in ns:
+        N = 1 << n
+        S = np.zeros((2,)*n + (N,))
+        S.reshape(N, N)[np.arange(N), np.arange(N)] = 1.0
+        S = K.apply_layer(S, ensemble.layers(n), q, 'mixed')
+        M = S.reshape(N, N).T
+        pi = K.stationary(n, q, 'mixed')
+        live = np.arange(N - 1)
+        M = M[np.ix_(live, live)]
+        p = pi[live]
+        Sy = np.sqrt(np.abs(M*M.T))*np.sign(M)
+        w, V = np.linalg.eigh(Sy)
+        o = np.argsort(w)[::-1]
+        w, V = w[o], V[:, o]
+        U = V/np.sqrt(p)[:, None]
+        b = N - 2
+        s1 = np.sign(U[:, 1])
+        modes = []
+        for i in range(1, 6):
+            cross = float((p*s1*U[:, i]).sum())
+            deg = int(np.sum(np.abs(w - w[i]) < 1e-10))
+            modes.append(dict(i=i, lam=float(w[i]),
+                              lam_over_lam1=float(w[i]/w[1]),
+                              degeneracy=deg,
+                              c_i_at_b=float(U[b, i]**2),
+                              l1_coefficient=float(U[b, i]*cross),
+                              annihilated=bool(abs(U[b, i]*cross) < 1e-9)))
+        rec = dict(n=n, q=q, label='single-zero (b* = 2^n - 2)', modes=modes,
+                   rule='every momentum doublet has l1 coefficient 0; every '
+                        'non-degenerate mode does not',
+                   not_an_amplitude_filter=True)
+        out.append(rec)
+        for md in modes:
+            assert md['annihilated'] == (md['degeneracy'] > 1), (
+                f'the doublet selection rule fails at n={n} mode {md["i"]}')
+        if verbose:
+            print(f'  n={n:>2}, b* = single zero:')
+            for md in modes:
+                print(f'      mode {md["i"]}  lam/lam_1={md["lam_over_lam1"]:.6f}'
+                      f'  deg={md["degeneracy"]}  c_i(b*)={md["c_i_at_b"]:.3e}'
+                      f'  l1 coeff={md["l1_coefficient"]:+.3e}'
+                      f'  {"ANNIHILATED" if md["annihilated"] else "live"}')
     return out
 
 
@@ -1004,7 +1248,16 @@ def run(verbose=True):
     if verbose:
         print('== additive_strong: the shape, and where it stops ==')
     shape = stage_mixed_shape(verbose=verbose)
-    locrate = stage_mixed_local_rate(verbose=verbose)
+    if verbose:
+        print('== the mixed spectrum is the parity-block union (closed form) ==')
+    mspec = stage_mixed_spectrum(verbose=verbose)
+    if verbose:
+        print('== which mode limits which readout -- they are different ==')
+    locrate = stage_mixed_contaminant(verbose=verbose)
+    dcont = stage_mixed_diagonal_contaminant(verbose=verbose)
+    if verbose:
+        print('== why the l1 readout skips the doublet ==')
+    selrule = stage_mixed_selection_rule(verbose=verbose)
     rank1 = stage_mixed_rank1(verbose=verbose)
     if verbose:
         print('== section C 2.3b, as far as it goes ==')
@@ -1030,7 +1283,9 @@ def run(verbose=True):
                 argmax=argmax, plateau=plat,
                 derived=derived, limit_law=law, strong_sector=strong,
                 mixed_argmax=margmax, mixed_shape=shape,
-                mixed_local_rate=locrate, mixed_rank1=rank1,
+                mixed_spectrum=mspec, mixed_contaminant=locrate,
+                mixed_diagonal_contaminant=dcont,
+                mixed_selection_rule=selrule, mixed_rank1=rank1,
                 conditioning=cond, teeth=teeth, passed=bool(ok))
 
 

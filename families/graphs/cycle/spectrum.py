@@ -108,6 +108,53 @@ def tol(n):
     return TOL_MULTIPLE*N.row_functional_floor(n)
 
 
+#: THE DEGENERACY TOLERANCE FOR THIS FAMILY, and what it is measured against.
+#:
+#: The gap below which two levels are ONE eigenspace rather than two.  It lives
+#: here, in the spectral module, because two consumers need the same number and
+#: two copies of a tolerance drift: `relative_strong.close_multiplet` (a cut
+#: must be a union of COMPLETE eigenspaces, `lem:orbitamp`) and
+#: `stage_top_multiplicity` below (the `r = 1` cuts every other file on this
+#: family takes).
+#:
+#: ABSOLUTE, and the scale it is absolute against is the symmetrised kernel's
+#: spectral radius, which is exactly `1` here -- the kernel is row-stochastic,
+#: so `lambda_0 = 1` at every `n` and `q` and no rescale is needed to read the
+#: same number as a relative tolerance.
+#:
+#: SIZED FROM BOTH SIDES, measured on this family:
+#:   * the split `eigh` puts INSIDE a genuine multiplet is `<= 8.9e-16` (mixed
+#:     sector, `n = 6..12`, `q = 2, 3`: the momentum `+-k` doublets come back
+#:     separated by that much and no more), so `1e-10` sits ~5 decades ABOVE
+#:     the noise it must not read as a level;
+#:   * the smallest GENUINE gap at the top is `3.6e-3` (same-sign dominant
+#:     block, `n = 16`, `q = 5`) and it closes like `n^-2` in block and `n^-3`
+#:     across blocks, so `1e-10` sits ~7 decades BELOW the gap it must not read
+#:     as a degeneracy, with ~4 decades still in hand at `n = 100`.
+#: Re-measure both sides before carrying this to another family or sector.
+DEGEN_TOL = 1e-10
+
+
+def close_multiplet(w_desc, r, tol_=DEGEN_TOL):
+    """ The smallest `r' >= r` whose cut falls BETWEEN two distinct levels.
+
+    `w_desc` is a spectrum in DESCENDING order with the unit eigenvalue at
+    index 0, so `r` counts non-unit modes and the cut sits between `w_desc[r]`
+    and `w_desc[r+1]`.  Raises rather than returning a rank if the multiplet
+    runs off the end of the supplied spectrum: an unclosable cut is not a
+    smaller problem than a cut inside a multiplet.
+    """
+    if r < 1:
+        raise ValueError(f'rank must be >= 1, got {r}')
+    rr = int(r)
+    while rr + 1 < len(w_desc) and w_desc[rr] - w_desc[rr + 1] <= tol_:
+        rr += 1
+    if rr + 1 >= len(w_desc):
+        raise AssertionError(f'no closed cut at or below r={r}: the multiplet '
+                             f'runs to the end of the supplied spectrum')
+    return rr
+
+
 # ------------------------------------------------------------- the closed form
 def levels(n, q, bc):
     """ The `n` free-fermion levels `eps_k` for one boundary condition. """

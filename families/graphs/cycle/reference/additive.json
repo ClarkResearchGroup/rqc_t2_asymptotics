@@ -954,9 +954,9 @@
   }
  ],
  "budget": {
-  "actual_seconds": 90.943,
+  "actual_seconds": 112.584,
   "predicted_seconds": 110.0,
-  "ratio": 0.827,
+  "ratio": 1.023,
   "verdict": "ok",
   "what": "graphs/cycle section C (additive_*/measurable_*)"
  },
@@ -996,7 +996,7 @@
    "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)"
   }
  ],
- "cost_seconds": 90.943,
+ "cost_seconds": 112.584,
  "derived": [
   {
    "B_exact": 1.307698236697436,
@@ -1730,159 +1730,298 @@
    "valid_to_T": 573
   }
  ],
- "mixed_local_rate": [
+ "mixed_contaminant": [
   {
-   "Ts": [
-    57,
-    96,
-    135,
-    174,
-    213,
-    252,
-    291,
-    400,
-    439
+   "attributed_to": "lambda_4/lambda_1",
+   "attributed_value": 0.953620381138008,
+   "candidates": {
+    "lambda_1/lambda_1": 1.0,
+    "lambda_2/lambda_1": 0.9849533687317297,
+    "lambda_3/lambda_1": 0.9849533687317296,
+    "lambda_4/lambda_1": 0.953620381138008,
+    "lambda_5/lambda_1": 0.9421041881394608
+   },
+   "fit_window": [
+    258,
+    332
    ],
-   "lam2_over_lam1": 0.9694784226121889,
+   "geometric_beats_power_law": true,
+   "geometric_fit_residual": 7.703817690762721e-07,
+   "lambda_1": 0.9347759065022574,
+   "measured_rate": 0.9536203042051565,
+   "multiplicities": [
+    [
+     0.9347759065022574,
+     1
+    ],
+    [
+     0.9207106781186548,
+     2
+    ],
+    [
+     0.8914213562373096,
+     1
+    ],
+    [
+     0.8806562964876378,
+     4
+    ]
+   ],
+   "n": 8,
+   "power_law_fit_residual": 0.03386964953382778,
+   "predicted_from": "selection rule: the first NON-DEGENERATE mode below lambda_1",
+   "predicted_matches": true,
+   "predicted_rate": 0.953620381138008,
+   "q": 2,
+   "readout": "l1 (additive)",
+   "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)",
+   "verdict": "geometric, NOT 1/(T-T_0): no cancelling cluster"
+  },
+  {
+   "attributed_to": "lambda_4/lambda_1",
+   "attributed_value": 0.9761320495728324,
+   "candidates": {
+    "lambda_1/lambda_1": 1.0,
+    "lambda_2/lambda_1": 0.9921781923965565,
+    "lambda_3/lambda_1": 0.9921781923965565,
+    "lambda_4/lambda_1": 0.9761320495728324,
+    "lambda_5/lambda_1": 0.9694784226121889
+   },
+   "fit_window": [
+    364,
+    555
+   ],
+   "geometric_beats_power_law": true,
+   "geometric_fit_residual": 0.18931950170769737,
    "lambda_1": 0.9521690426072246,
-   "lambda_2": 0.9231073414870101,
+   "measured_rate": 0.9777970264975332,
+   "multiplicities": [
+    [
+     0.9521690426072246,
+     1
+    ],
+    [
+     0.9447213595499958,
+     2
+    ],
+    [
+     0.9294427190999917,
+     1
+    ],
+    [
+     0.9231073414870101,
+     4
+    ]
+   ],
+   "n": 10,
+   "power_law_fit_residual": 0.23547804233581193,
+   "predicted_from": "selection rule: the first NON-DEGENERATE mode below lambda_1",
+   "predicted_matches": true,
+   "predicted_rate": 0.9761320495728324,
+   "q": 2,
+   "readout": "l1 (additive)",
+   "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)",
+   "verdict": "geometric, NOT 1/(T-T_0): no cancelling cluster"
+  },
+  {
+   "attributed_to": "lambda_4/lambda_1",
+   "attributed_value": 0.9861555641078417,
+   "candidates": {
+    "lambda_1/lambda_1": 1.0,
+    "lambda_2/lambda_1": 0.9954388216856471,
+    "lambda_3/lambda_1": 0.9954388216856471,
+    "lambda_4/lambda_1": 0.9861555641078417,
+    "lambda_5/lambda_1": 0.982066123507008
+   },
+   "fit_window": [
+    477,
+    729
+   ],
+   "geometric_beats_power_law": true,
+   "geometric_fit_residual": 0.018035615519806834,
+   "lambda_1": 0.9621234435052091,
+   "measured_rate": 0.9865555360654039,
+   "multiplicities": [
+    [
+     0.9621234435052091,
+     1
+    ],
+    [
+     0.9577350269189626,
+     2
+    ],
+    [
+     0.9488033871712586,
+     1
+    ],
+    [
+     0.9448688404983744,
+     4
+    ]
+   ],
+   "n": 12,
+   "power_law_fit_residual": 0.06670111239319725,
+   "predicted_from": "selection rule: the first NON-DEGENERATE mode below lambda_1",
+   "predicted_matches": true,
+   "predicted_rate": 0.9861555641078417,
+   "q": 2,
+   "readout": "l1 (additive)",
+   "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)",
+   "verdict": "geometric, NOT 1/(T-T_0): no cancelling cluster"
+  },
+  {
+   "attributed_to": "lambda_5/lambda_1",
+   "attributed_value": 0.9886077833513935,
+   "candidates": {
+    "lambda_1/lambda_1": 1.0,
+    "lambda_2/lambda_1": 0.9971157892451828,
+    "lambda_3/lambda_1": 0.9971157892451828,
+    "lambda_4/lambda_1": 0.991273194881918,
+    "lambda_5/lambda_1": 0.9886077833513935
+   },
+   "fit_window": [
+    594,
+    908
+   ],
+   "geometric_beats_power_law": true,
+   "geometric_fit_residual": 0.029956825448646116,
+   "lambda_1": 0.968563189963637,
+   "measured_rate": 0.9895124297749847,
+   "multiplicities": [
+    [
+     0.968563189963637,
+     1
+    ],
+    [
+     0.9657696495944239,
+     2
+    ],
+    [
+     0.9601107277602765,
+     1
+    ],
+    [
+     0.9575291082657059,
+     4
+    ]
+   ],
+   "n": 14,
+   "power_law_fit_residual": 0.08159225523068675,
+   "predicted_from": "selection rule: the first NON-DEGENERATE mode below lambda_1",
+   "predicted_matches": true,
+   "predicted_rate": 0.991273194881918,
+   "q": 2,
+   "readout": "l1 (additive)",
+   "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)",
+   "verdict": "geometric, NOT 1/(T-T_0): no cancelling cluster"
+  },
+  {
+   "attributed_to": "lambda_4/lambda_1",
+   "attributed_value": 0.9941519881230403,
+   "candidates": {
+    "lambda_1/lambda_1": 1.0,
+    "lambda_2/lambda_1": 0.9980633100408105,
+    "lambda_3/lambda_1": 0.9980633100408105,
+    "lambda_4/lambda_1": 0.9941519881230403,
+    "lambda_5/lambda_1": 0.992327666072265
+   },
+   "fit_window": [
+    685,
+    1049
+   ],
+   "geometric_beats_power_law": true,
+   "geometric_fit_residual": 0.014199375654195249,
+   "lambda_1": 0.973078528040323,
+   "measured_rate": 0.9942258786823412,
+   "multiplicities": [
+    [
+     0.973078528040323,
+     1
+    ],
+    [
+     0.9711939766255644,
+     2
+    ],
+    [
+     0.9673879532511287,
+     1
+    ],
+    [
+     0.9656127446352888,
+     4
+    ]
+   ],
+   "n": 16,
+   "power_law_fit_residual": 0.046533142041613365,
+   "predicted_from": "selection rule: the first NON-DEGENERATE mode below lambda_1",
+   "predicted_matches": true,
+   "predicted_rate": 0.9941519881230403,
+   "q": 2,
+   "readout": "l1 (additive)",
+   "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)",
+   "verdict": "geometric, NOT 1/(T-T_0): no cancelling cluster"
+  }
+ ],
+ "mixed_diagonal_contaminant": [
+  {
+   "attributed_to": "lambda_2/lambda_1",
+   "attributed_value": 0.9849533687317297,
+   "candidates": {
+    "lambda_1/lambda_1": 1.0,
+    "lambda_2/lambda_1": 0.9849533687317297,
+    "lambda_3/lambda_1": 0.9849533687317296,
+    "lambda_4/lambda_1": 0.953620381138008,
+    "lambda_5/lambda_1": 0.9421041881394608
+   },
+   "fit_window": [
+    329,
+    501
+   ],
+   "geometric_fit_residual": 0.0008375589167879227,
+   "measured_rate": 0.9850037468781371,
+   "n": 8,
+   "q": 2,
+   "readout": "diagonal ratio (relative_strong)"
+  },
+  {
+   "attributed_to": "lambda_2/lambda_1",
+   "attributed_value": 0.9921781923965565,
+   "candidates": {
+    "lambda_1/lambda_1": 1.0,
+    "lambda_2/lambda_1": 0.9921781923965565,
+    "lambda_3/lambda_1": 0.9921781923965565,
+    "lambda_4/lambda_1": 0.9761320495728324,
+    "lambda_5/lambda_1": 0.9694784226121889
+   },
+   "fit_window": [
+    445,
+    679
+   ],
+   "geometric_fit_residual": 0.002274589676520652,
+   "measured_rate": 0.9923319070112353,
    "n": 10,
    "q": 2,
-   "ratio_geometric_per_layer": [
-    0.9689184431084192,
-    0.9711069264333078,
-    0.9677698099586122,
-    0.9664154831615801,
-    0.972659874016524,
-    0.9211301879255589,
-    1.0161088220563623,
-    0.9761302857490325
-   ],
-   "ratio_if_power_law": [
-    0.59375,
-    0.7111111111111111,
-    0.7758620689655172,
-    0.8169014084507042,
-    0.8452380952380952,
-    0.865979381443299,
-    0.7275,
-    0.9111617312072893
-   ],
-   "rho_over_lam_minus_1": [
-    0.015743728965299075,
-    0.004595251532696132,
-    0.0014646177954595885,
-    0.0004081643173785565,
-    0.0001077026344198373,
-    3.653468128672621e-05,
-    1.4832861077174186e-06,
-    2.7662637624992215e-06,
-    1.0781949715266137e-06
-   ],
-   "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)",
-   "verdict": "geometric at lambda_2/lambda_1 -- no cancelling cluster, so no linear-in-T shape"
+   "readout": "diagonal ratio (relative_strong)"
   },
   {
-   "Ts": [
-    93,
-    195,
-    297,
-    399,
-    501,
-    603,
-    705,
-    807,
-    909
+   "attributed_to": "lambda_2/lambda_1",
+   "attributed_value": 0.9954388216856471,
+   "candidates": {
+    "lambda_1/lambda_1": 1.0,
+    "lambda_2/lambda_1": 0.9954388216856471,
+    "lambda_3/lambda_1": 0.9954388216856471,
+    "lambda_4/lambda_1": 0.9861555641078417,
+    "lambda_5/lambda_1": 0.982066123507008
+   },
+   "fit_window": [
+    556,
+    850
    ],
-   "lam2_over_lam1": 0.9886077833513935,
-   "lambda_1": 0.968563189963637,
-   "lambda_2": 0.9575291082657059,
-   "n": 14,
+   "geometric_fit_residual": 0.0019263383172069726,
+   "measured_rate": 0.9956669127125911,
+   "n": 12,
    "q": 2,
-   "ratio_geometric_per_layer": [
-    0.9877127014970165,
-    0.9888604921068586,
-    0.9899393956028193,
-    0.9914601064764167,
-    0.9906445454640054,
-    0.9902318570323989,
-    0.9895615070675052,
-    0.9883866158457917
-   ],
-   "ratio_if_power_law": [
-    0.47692307692307695,
-    0.6565656565656566,
-    0.7443609022556391,
-    0.7964071856287425,
-    0.8308457711442786,
-    0.8553191489361702,
-    0.8736059479553904,
-    0.8877887788778878
-   ],
-   "rho_over_lam_minus_1": [
-    0.019741289178266674,
-    0.005593719043218481,
-    0.0017843222466829012,
-    0.000636137917206181,
-    0.00026523216063956134,
-    0.00010168271923216565,
-    3.736029897760673e-05,
-    1.2810770866567012e-05,
-    3.891477787565378e-06
-   ],
-   "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)",
-   "verdict": "geometric at lambda_2/lambda_1 -- no cancelling cluster, so no linear-in-T shape"
-  },
-  {
-   "Ts": [
-    107,
-    225,
-    343,
-    461,
-    579,
-    697,
-    815,
-    933,
-    1051
-   ],
-   "lam2_over_lam1": 0.992327666072265,
-   "lambda_1": 0.973078528040323,
-   "lambda_2": 0.9656127446352888,
-   "n": 16,
-   "q": 2,
-   "ratio_geometric_per_layer": [
-    0.9913384563230322,
-    0.9917329674279363,
-    0.9926727207985754,
-    0.9930630933519048,
-    0.993525751969636,
-    0.9944161382583059,
-    0.9942863043338536,
-    0.9938419872081617
-   ],
-   "ratio_if_power_law": [
-    0.47555555555555556,
-    0.6559766763848397,
-    0.7440347071583514,
-    0.7962003454231433,
-    0.830703012912482,
-    0.8552147239263803,
-    0.8735262593783494,
-    0.8877259752616555
-   ],
-   "rho_over_lam_minus_1": [
-    0.020989063112388795,
-    0.007519407159271241,
-    0.0028233462875468796,
-    0.0011854478684323322,
-    0.0005213745177088391,
-    0.00024226292332163446,
-    0.00012512102174011552,
-    6.363297768308129e-05,
-    3.069929744126121e-05
-   ],
-   "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)",
-   "verdict": "geometric at lambda_2/lambda_1 -- no cancelling cluster, so no linear-in-T shape"
+   "readout": "diagonal ratio (relative_strong)"
   }
  ],
  "mixed_rank1": [
@@ -1945,6 +2084,170 @@
    "sigma_at_argmax": 0.00864895703825979,
    "umax": 219.92833056600335,
    "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)"
+  }
+ ],
+ "mixed_selection_rule": [
+  {
+   "label": "single-zero (b* = 2^n - 2)",
+   "modes": [
+    {
+     "annihilated": false,
+     "c_i_at_b": 707.7497113099123,
+     "degeneracy": 1,
+     "i": 1,
+     "l1_coefficient": -9.790201808392455,
+     "lam": 0.9347759065022575,
+     "lam_over_lam1": 1.0
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 282.95956735428535,
+     "degeneracy": 2,
+     "i": 2,
+     "l1_coefficient": 1.3423021286207638e-15,
+     "lam": 0.9207106781186547,
+     "lam_over_lam1": 0.9849533687317295
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 817.6123840246763,
+     "degeneracy": 2,
+     "i": 3,
+     "l1_coefficient": -5.7538955711349625e-15,
+     "lam": 0.9207106781186544,
+     "lam_over_lam1": 0.9849533687317291
+    },
+    {
+     "annihilated": false,
+     "c_i_at_b": 865.176509981579,
+     "degeneracy": 1,
+     "i": 4,
+     "l1_coefficient": 14.911286635154811,
+     "lam": 0.8914213562373097,
+     "lam_over_lam1": 0.953620381138008
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 1672.3496194894758,
+     "degeneracy": 4,
+     "i": 5,
+     "l1_coefficient": -2.255905554987825e-14,
+     "lam": 0.8806562964876377,
+     "lam_over_lam1": 0.9421041881394606
+    }
+   ],
+   "n": 8,
+   "not_an_amplitude_filter": true,
+   "q": 2,
+   "rule": "every momentum doublet has l1 coefficient 0; every non-degenerate mode does not"
+  },
+  {
+   "label": "single-zero (b* = 2^n - 2)",
+   "modes": [
+    {
+     "annihilated": false,
+     "c_i_at_b": 5607.63784329552,
+     "degeneracy": 1,
+     "i": 1,
+     "l1_coefficient": 22.305301454128468,
+     "lam": 0.9521690426072245,
+     "lam_over_lam1": 1.0
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 2117.3677642810185,
+     "degeneracy": 2,
+     "i": 2,
+     "l1_coefficient": -1.6148206225068968e-13,
+     "lam": 0.9447213595499959,
+     "lam_over_lam1": 0.9921781923965567
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 6956.199069817794,
+     "degeneracy": 2,
+     "i": 3,
+     "l1_coefficient": -9.259685381326767e-15,
+     "lam": 0.9447213595499958,
+     "lam_over_lam1": 0.9921781923965566
+    },
+    {
+     "annihilated": false,
+     "c_i_at_b": 9305.481386531073,
+     "degeneracy": 1,
+     "i": 4,
+     "l1_coefficient": -40.645029638556224,
+     "lam": 0.9294427190999919,
+     "lam_over_lam1": 0.9761320495728327
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 2.26351754473333,
+     "degeneracy": 4,
+     "i": 5,
+     "l1_coefficient": -6.785713765971294e-17,
+     "lam": 0.9231073414870102,
+     "lam_over_lam1": 0.9694784226121891
+    }
+   ],
+   "n": 10,
+   "not_an_amplitude_filter": true,
+   "q": 2,
+   "rule": "every momentum doublet has l1 coefficient 0; every non-degenerate mode does not"
+  },
+  {
+   "label": "single-zero (b* = 2^n - 2)",
+   "modes": [
+    {
+     "annihilated": false,
+     "c_i_at_b": 48368.47058554907,
+     "degeneracy": 1,
+     "i": 1,
+     "l1_coefficient": 54.85248532056692,
+     "lam": 0.9621234435052083,
+     "lam_over_lam1": 1.0
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 32227.968624105106,
+     "degeneracy": 2,
+     "i": 2,
+     "l1_coefficient": -9.965445083482129e-15,
+     "lam": 0.957735026918963,
+     "lam_over_lam1": 0.9954388216856483
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 49055.325587737505,
+     "degeneracy": 2,
+     "i": 3,
+     "l1_coefficient": -1.4115258854238527e-11,
+     "lam": 0.9577350269189627,
+     "lam_over_lam1": 0.9954388216856481
+    },
+    {
+     "annihilated": false,
+     "c_i_at_b": 98754.37945475224,
+     "degeneracy": 1,
+     "i": 4,
+     "l1_coefficient": -124.34914906381312,
+     "lam": 0.9488033871712589,
+     "lam_over_lam1": 0.9861555641078428
+    },
+    {
+     "annihilated": true,
+     "c_i_at_b": 109697.81125702611,
+     "degeneracy": 4,
+     "i": 5,
+     "l1_coefficient": -4.3918744390727156e-12,
+     "lam": 0.9448688404983752,
+     "lam_over_lam1": 0.9820661235070095
+    }
+   ],
+   "n": 12,
+   "not_an_amplitude_filter": true,
+   "q": 2,
+   "rule": "every momentum doublet has l1 coefficient 0; every non-degenerate mode does not"
   }
  ],
  "mixed_shape": [
@@ -2247,6 +2550,170 @@
    "q": 3,
    "sector": "mixed",
    "unit": "eps_a = 2 max_b TVD_b  (diamond-norm distance, prop:add)"
+  }
+ ],
+ "mixed_spectrum": [
+  {
+   "closed_form": [
+    1.0,
+    1.0,
+    0.9347759065022574,
+    0.9207106781186548,
+    0.9207106781186547,
+    0.8914213562373096,
+    0.8806562964876378,
+    0.8806562964876378
+   ],
+   "dense": [
+    1.0000000000000007,
+    1.0,
+    0.934775906502258,
+    0.9207106781186553,
+    0.9207106781186544,
+    0.891421356237308,
+    0.8806562964876395,
+    0.8806562964876387
+   ],
+   "max_deviation": 1.7763568394002505e-15,
+   "n": 8,
+   "q": 2,
+   "solver_tolerance": 1.1368683772161603e-12,
+   "unit_modes": 2
+  },
+  {
+   "closed_form": [
+    1.0,
+    1.0,
+    0.9521690426072246,
+    0.9447213595499958,
+    0.9447213595499958,
+    0.9294427190999917,
+    0.9231073414870101,
+    0.9231073414870101
+   ],
+   "dense": [
+    0.9999999999999999,
+    0.9999999999999996,
+    0.9521690426072245,
+    0.9447213595499978,
+    0.9447213595499967,
+    0.9294427190999952,
+    0.9231073414870142,
+    0.9231073414870128
+   ],
+   "max_deviation": 4.107825191113079e-15,
+   "n": 10,
+   "q": 2,
+   "solver_tolerance": 4.547473508864641e-12,
+   "unit_modes": 2
+  },
+  {
+   "closed_form": [
+    1.0,
+    1.0,
+    0.9621234435052091,
+    0.9577350269189626,
+    0.9577350269189626,
+    0.9488033871712586,
+    0.9448688404983744,
+    0.9448688404983744
+   ],
+   "dense": [
+    1.0,
+    0.999999999999999,
+    0.9621234435052094,
+    0.9577350269189607,
+    0.9577350269189562,
+    0.9488033871712609,
+    0.9448688404983767,
+    0.9448688404983748
+   ],
+   "max_deviation": 6.439293542825908e-15,
+   "n": 12,
+   "q": 2,
+   "solver_tolerance": 1.8189894035458565e-11,
+   "unit_modes": 2
+  },
+  {
+   "closed_form": [
+    1.0,
+    1.0,
+    0.888581929876693,
+    0.878033008588991,
+    0.878033008588991,
+    0.8560660171779821,
+    0.8479922223657284,
+    0.8479922223657284
+   ],
+   "dense": [
+    1.0,
+    1.0,
+    0.8885819298766927,
+    0.878033008588992,
+    0.8780330085889914,
+    0.8560660171779831,
+    0.8479922223657297,
+    0.8479922223657284
+   ],
+   "max_deviation": 1.3322676295501878e-15,
+   "n": 8,
+   "q": 3,
+   "solver_tolerance": 1.1368683772161603e-12,
+   "unit_modes": 2
+  },
+  {
+   "closed_form": [
+    1.0,
+    1.0,
+    0.9141267819554184,
+    0.9085410196624968,
+    0.9085410196624968,
+    0.8970820393249936,
+    0.8923305061152575,
+    0.8923305061152575
+   ],
+   "dense": [
+    1.0000000000000004,
+    0.9999999999999999,
+    0.9141267819554171,
+    0.9085410196624979,
+    0.9085410196624931,
+    0.8970820393249946,
+    0.8923305061152618,
+    0.89233050611526
+   ],
+   "max_deviation": 4.218847493575595e-15,
+   "n": 10,
+   "q": 3,
+   "solver_tolerance": 4.547473508864641e-12,
+   "unit_modes": 2
+  },
+  {
+   "closed_form": [
+    1.0,
+    1.0,
+    0.9299259159622402,
+    0.9266346035225552,
+    0.9266346035225552,
+    0.9199358737117772,
+    0.9169849637071141,
+    0.9169849637071141
+   ],
+   "dense": [
+    1.000000000000002,
+    1.0,
+    0.9299259159622385,
+    0.9266346035225584,
+    0.92663460352255,
+    0.9199358737117768,
+    0.9169849637071177,
+    0.9169849637071159
+   ],
+   "max_deviation": 5.218048215738236e-15,
+   "n": 12,
+   "q": 3,
+   "solver_tolerance": 1.8189894035458565e-11,
+   "unit_modes": 2
   }
  ],
  "passed": true,

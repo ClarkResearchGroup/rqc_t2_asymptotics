@@ -2097,3 +2097,212 @@ those. So for the next full-column audit, the ordering that paid was:
 
 Reading the code first would have found nothing, and I would have run out of
 budget before reaching the board.
+
+---
+
+## C23 — the multiplet-cut audit. A fourteenth shape, and the first time an `r = 1` cut was the illegal one
+
+*2026-09-01, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Assignment: find every rank-`r` truncation in the repo and decide, for each,
+whether its cut closes the multiplets it lands in. Every kernel below was built
+from `shared.kernels.apply_layer` only — no family spectral module imported —
+so the numbers gate the families rather than inherit from them. I changed no
+code.*
+
+### The fourteenth shape: a violation whose SIZE is not a number
+
+**Shape.** A guard fires correctly, and then the incident is recorded with *how
+badly* it failed. But the failure created a freedom — a basis, a gauge, a
+choice — and the quantity being quoted is not invariant under it. The verdict
+is reproducible and the magnitude is not, so the record reads as a measurement
+and is a draw from a distribution.
+
+**The instance.** `lem:orbitamp` says `|O| pi_b(b) A_C(b) = tr(1_O Pi_C 1_O)`.
+Cut inside a degenerate multiplet and it fails. `rem:orbitcutinside` records the
+failure as a *pair* of numbers. Measured — same matrix, relabelled by a random
+permutation of the live labels, an exact similarity, mapped back:
+
+| `graphs/cycle`, `n=10`, `q=2`, mixed | `r=1` legal | `r=2` **illegal** | `r=3` legal |
+|---|---|---|---|
+| point `|O| pi_b(b) A_C(b*)`, 4 bases | `0.160436` x4 | **`0.2210 / 0.2501 / 0.4169 / 0.2336`** | `0.420033` x4 |
+| trace `tr(1_O Pi_C 1_O)`, 4 bases | `0.160436` x4 | `0.290234` x4 | `0.420033` x4 |
+
+Same on `graphs/star` at `r = 3`: the point reads `2.3118 / 1.0643 / 1.6550 /
+1.8802` over four relabellings — a factor `2.17` — while the trace is
+`1.451664` at every one.
+
+**And the asymmetry has a proof, which is the part worth carrying.** The trace
+is `sum_{j in C} ||1_O u_j||^2_pi`. When the multiplet is a single `G`-irrep and
+`O` is a `G`-orbit, `sum_{a in O} pi(a) e_a e_a^T` restricted to that irrep is a
+multiple of the identity (Schur), so **every** orthonormal basis vector of the
+multiplet carries the same orbit mass and the *partial* sum is basis
+independent. Visible in the data: the star's trace increments by `0.4960` then
+`0.4959` per extra mode inside its 8-fold. The point side reads **one label** and
+has no such protection.
+
+> **Standing question, ninth in the list: when recording how badly something
+> failed, ask what freedom the failure introduced and whether the quantity you
+> are quoting is invariant under it.** The others: what wrong inputs does this
+> also accept (C1); necessary or sufficient (C5); what does its answer vary with
+> (C14); does it share a constant with the thing it guards (SH5); has an earlier
+> line already forced the answer (C18); is the stated range the measured range
+> (C20); can the assumption be split (C21); is the control's object big enough
+> to hold a counterexample (C21b); **and now: is the magnitude of this violation
+> a property of the object or of the solver?**
+
+This is the twelfth shape's mirror. There, a *passing* check was vacuous because
+its object was too small (rank one). Here a *failing* check is informative in its
+verdict and vacuous in its magnitude, because the object is too *large* — a
+whole eigenspace where the code has one vector.
+
+### "An `r = 1` cut cannot split a multiplet" is false in this repo, and it took three mechanisms to find out
+
+The brief's instruction — *check that rather than assume it* — paid. Measured
+top-of-spectrum multiplicities, per family, per sector, per parity block, dense
+`2^n` (`graphs/*`, `perfect_matching`) or the period operator (`brickwork/*`):
+
+| cell | sector / block | structure at the top | illegal ranks |
+|---|---|---|---|
+| `graphs/star` | mixed | `l1` x1, `l2` x1, `l3` **x(n-2)** | `3..n-1`; closes at `r = n` |
+| `graphs/cycle` | mixed | `l1` x1, `l2` **x2** | `2`; closes at `3` |
+| `graphs/cycle` | same, odd parity | `l1` **x2** | **`1`** |
+| `graphs/path` | mixed | **every** level x2 | every **odd** `r` |
+| `graphs/complete` | mixed | `l1` x1, `l2` x1, `l3` **x(n-1)** | `3..n`; closes at `n+1` |
+| `perfect_matching` | mixed | `l2` **x3** at `n=4`, **x6** at `n=6`; simple from `n=8` | `2, 3` at `n=4`; `2..6` at `n=6` |
+| `brickwork/open` | mixed | **every** level x2 | every **odd** `r` |
+| `brickwork/periodic` | mixed | `l1` x1, `l2` **x2** | `2` |
+| `brickwork/periodic` | same, odd parity | `l1` **x2** | **`1`** |
+| `brickwork/periodic` | same, even parity | `l2` **x4** from `n=8` | `2, 3, 4` |
+
+**Three different mechanisms, and they give different closing ranks, so the
+verdict does not transfer even when the phenomenon looks identical:**
+
+1. **Exactly isospectral parity blocks** (`path`, `brickwork/open`). The
+   same-sign blocks agree entry for entry to `<= 8.7e-15`; `prop:mixedparity`
+   unions them; every mixed level is two-fold. Only even ranks are legal, at
+   *every* depth in the spectrum, not just at the top.
+2. **Ring momentum `+-k`** (`cycle`, `brickwork/periodic`). One doublet at a
+   time, so `r` skips by 2 at that level and is otherwise free.
+3. **A permutation-symmetry irrep** (`star`'s `(n-2)`-fold standard
+   representation of `S_{n-1}`; `complete`'s `(n-1)`-fold). The closing rank
+   grows with `n`.
+
+Mechanism 1 and mechanism 2 both live on a 1D chain and both produce "the mixed
+sector has degeneracies", and their *rules* are different. That is the seeded
+item-4 trap — same graph, therefore same object — in its rank-arithmetic form.
+
+### The one number that was wrong, and it was in a document with no generator
+
+`theory/convergence_reductions.tex` `rem:orbitcutinside`, tagged `[VERIFIED]`,
+records the star at `r=3` as `tr = 1.4517` against `|O| pi_b(b) A_C(b) =
+0.9745`, restoring at `r=4`. Measured: `1.4517` is right (it is the trace);
+the point at `r=3` is **`2.3118`** and is basis dependent; `0.9745` appears at
+**no** `(n, q, r)` in a 36-cell scan; and `r=4` is still inside the 8-fold, the
+closing rank being `r=10` at `n=10`. The cycle half of the same remark pairs the
+`r=2` trace (`0.2902`, correct) with the `r=3` point (`0.4200`) — the family's
+own JSON has the correct `r=2` pair, `0.2902` against `0.2210`.
+
+**`grep -rn '1\.4517\|0\.9745' --include='*.py'` returns nothing.** The remark
+has no generator, so it cannot be re-run and cannot go red. That is C21's
+"evidence with no consumer" inverted: **a claim with no producer**. Worth its
+own line, because the two are found by opposite greps — one looks for readers of
+a file, the other for writers of a number — and this project has now hit both.
+
+### The consolidation that did not consolidate, and the grep that finds it
+
+`226d7b1`'s message: *"Degeneracy tolerance now lives in `spectrum.py` ... so
+its two consumers cannot drift apart."* In the tree: `relative_strong.py`
+imports `spectrum` and then defines its **own** `DEGEN_TOL` and its own
+`close_multiplet`, and calls the local one; `spectrum.py`'s copy has **zero**
+consumers; and the docstring's second named consumer,
+`stage_top_multiplicity`, **does not exist in that file**. The two docstrings
+have already drifted on the half that matters — the genuine-gap side is
+`3.6e-3` (same-sign, `n=16`, `q=5`) in one and `4.4e-3` (mixed, `n=12`, `q=2`)
+in the other, two different measurements under one constant name.
+
+> **After any "X now lives in Y" commit, grep for `Y.X`'s consumers before
+> believing it, and grep each name in the new docstring's consumer list.** Both
+> are one command and both failed here. A named consumer that does not exist is
+> worse than no list, because the list is what the next reader uses to decide
+> the constant is being watched. (Same family as C18's *"a returned diagnostic
+> that no call site consumes is not installed"*, one level up: an entire
+> function, not a return value.)
+
+### A tolerance is calibrated against a SOLVER as well as a family
+
+Cycle's docstring sizes `1e-10` from both sides on its own family with `eigh` on
+the symmetrised gauge. Repeating the measurement grid-wide — seven cells, both
+sectors, both parity blocks, `q in {2,3,5}`, `n <= 12`, top 12 levels, 1980
+consecutive gaps:
+
+| | measured | cycle's docstring |
+|---|---|---|
+| largest split **inside** a genuine multiplet, `eigh` on the symmetrised gauge | `8.7e-15` (`path`, `n=10`, `q=2`) | `8.9e-16` |
+| same, **`np.linalg.eig` on the stochastic gauge** | `3.9e-14` (`path`, `n=12`) — and growing: `3.0e-15 / 8.9e-15 / 1.7e-14 / 3.9e-14` over `n = 6, 8, 10, 12` | not measured |
+| smallest **genuine** gap in the top 12 | `5.7e-7` (`star`, `n=10`, `q=5`, mixed) | `3.6e-3` / `4.4e-3` |
+| smallest genuine gap **at the `r=1` cut** | `4.6e-6` (`star`, `n=10`, `q=5`, mixed) | — |
+
+The non-symmetric solve is a factor `~8` noisier and separating, and
+`graphs/star`'s amplitude, eigenvector and additive routes all use
+`np.linalg.eig`. So the grid-wide window is about **eight** decades, not the
+fourteen one family sees.
+
+**And on two cells the window's ceiling is not bounded below at all.**
+`graphs/complete` and `perfect_matching` have a mixed top pair splitting like
+`q^-n`: complete's `2n`-state chain reads `6.6e-9` at `(n=16, q=5)`, `3.3e-13`
+at `(n=32, q=3)` and the float64 floor from `n=32` (`q>=3`) / `n=64` (`q=2`);
+PM's own exact-rational table gives `2.5e-10` at `n=48`. Past those sizes **no**
+fixed tolerance separates a genuine pair from an eigenspace.
+
+> **A guard's constant is calibrated against (family, sector, chain, solver,
+> `n`, `q`). Cycle's docstring names two of the six.** Where a quantity is
+> exponential in `n` and `q`, the ceiling is not a constant and the guard cannot
+> be made correct by choosing a better number — it has to be told, or it has to
+> measure. Recommendation filed: promote `close_multiplet` to `shared/` with
+> `tol` a **required argument and no default**, ship
+> `degeneracy_margins(w, tol)` so a family records both sides *from the run that
+> used them*, and keep `DEGEN_TOL` per family.
+
+### And the gap check is necessary, not sufficient — C5, in the guard built to fix a different C5
+
+The obvious reading of a shared `close_multiplet` is "call this and your rank is
+legal". It is not. On `perfect_matching` at `n = 32` the `r = 1` cut has a gap of
+`4e-6` — decades above any tolerance, so the guard is silent — and it is wrong by
+**`+11.5` layers**, because the binding condition there is `PATTERN.md` 2.4's
+`s * g_in` / `kappa_C` pair and has nothing to do with degeneracy. Two
+independent reasons a rank can be wrong, one guard, and the guard's name covers
+both. **Name it for the gap (`assert_cut_between_levels`), and make the first
+line of the docstring say that passing does not mean the rank is right.**
+
+### Method notes from this pass
+
+- **Relabelling is the cheapest basis-dependence test there is.** `M -> P M P^T`
+  with a random permutation is an exact similarity; anything that moves is a
+  property of the solver. It costs one `argsort` and it separated the invariant
+  half of `lem:orbitamp` from the non-invariant half in one run, after I had
+  spent much longer trying to reason about it.
+- **The wrong gauge fails silently on a non-reversible family.** My first
+  brickwork run used `sign(K) sqrt(K K^T)` — every `graphs/*` file's recipe —
+  and returned a *plausible* spectrum whose top eigenvalue was `0.893` instead
+  of `1`. The period operator is a product of two layers and is not reversible
+  (`A6` is a one-layer statement). The tell was the missing unit eigenvalue, and
+  I would not have caught it without the C1 habit of asserting the known
+  limiting case. **Any recipe carried from `graphs/*` to `brickwork/*` needs the
+  reversibility hypothesis checked first, and the symmetrised gauge is the most
+  portable-looking thing in the repo.**
+- **Reproduce the table before disputing the remark.** My `r = 2` star values
+  (`0.939409 / 0.955724 / 0.971198`) match `rem:orbitreach`'s published
+  `0.9394 / 0.9557 / 0.9712` exactly, which is what turned "my number disagrees
+  with the document" into "the document's two rows disagree with each other" —
+  the same move the complete-graph agent's method note prescribes.
+- **Five of the eight findings this pass are negative results**, and they took
+  most of the time: `graphs/complete`'s `k=2` cut is closed over
+  `n = 8..256`, `q = 2..5` (gap `3.9e-2` down to `3.0e-4`, decaying like `1/n`
+  and not `q^-n`); `graphs/star`'s lumped `r=1` and `r=2` cuts have
+  `Theta(1/n)` gaps to `n = 64`; `perfect_matching` has no rank truncation in
+  code at all; brickwork's MPS truncation is a *threshold* cut and cannot split
+  a degenerate Schmidt pair; and the cycle's guard could not be silenced over
+  the whole one-parameter family of bases of its doublet (`orbit_spread >=
+  0.809`, `identity_residual >= 0.121`, against tolerances of `1e-8`). **A cell
+  reported as safe with the measurement beside it is worth as much as a finding,
+  and it is the only thing that stops the next audit re-doing this one.**

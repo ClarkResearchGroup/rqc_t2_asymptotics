@@ -224,3 +224,109 @@ regime at `q=3`.
    `1.5e-4` (`n=8`) / `1.7e-5` (`n=10`) when the all-ones label wins. That one
    number distinguishes the two regimes at a glance and costs nothing —
    `shared.notions.pair_functional` already returns it.
+
+---
+
+# Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Two routes: the full `2^n` mixed chain from `shared.kernels.apply_layer`, and
+this family's own `chains.orbit_transition(n, n-1, q, 'mixed')` for the
+`2n`-state chain `cluster_amplitude` actually runs on. I changed no code.*
+
+### [correctness] F77 — `cluster_amplitude`'s `k = 2` cut is closed everywhere it runs (a negative result, worth recording), and the guard it does not have is one line — OPEN
+
+**Where:** `families/graphs/complete/relative_strong.py:281–315`,
+`cluster_amplitude(n, q, k=2)`; `k` is taken unconditionally with no gap test.
+
+**Finding — the cut is legal, measured, over the whole grid the stage runs.**
+`lem:orbitamp` needs the cut to fall between two distinct levels. On the
+`Stab(b)`-lumped `2n`-state mixed chain:
+
+| `n` | `q=2` gap at the cut (`lambda_2 - lambda_3`) | `q=3` | `q=4` | `q=5` |
+|---|---|---|---|---|
+| 8 | `3.853e-02` | `2.853e-02` | `1.883e-02` | `1.281e-02` |
+| 16 | `2.860e-02` | `1.440e-02` | `8.459e-03` | `5.528e-03` |
+| 32 | `1.337e-02` | `6.677e-03` | `3.927e-03` | `2.567e-03` |
+| 64 | `6.455e-03` | `3.227e-03` | `1.898e-03` | `1.241e-03` |
+| 128 | `3.175e-03` | `1.587e-03` | `9.338e-04` | `6.105e-04` |
+| 256 | `1.575e-03` | `7.874e-04` | `4.632e-04` | `3.029e-04` |
+
+Never below `3.0e-4`, decaying like `1/n` and not like `q^-n`. **So this
+family's `r = 2` amplitude is not exposed to the multiplet-cut defect that bit
+`graphs/cycle` and `graphs/star`, at any `(n, q)` it is published on**, and the
+file's own care about the *inner* pair (the `NEVER TWO AMPLITUDES AND A
+DIFFERENCE` paragraph, which is correct and is the reason nothing here is
+wrong) turns out to have a second justification it does not state: the cut
+*below* the pair is wide.
+
+**What it does not have is a check.** `k = 2` is a literal. The stage would
+produce a plausible wrong number, silently, on any `(n, q)` where
+`lambda_2 - lambda_3` collapsed, and the shape of that failure is recorded in
+`theory/convergence_reductions.tex` `rem:orbitcutinside`.
+
+**Suggested fix.** One assertion inside `cluster_amplitude`, next to the
+existing `o = np.argsort(val)[::-1]`:
+
+```python
+gap = float(val[o[k]] - val[o[k + 1]])
+if gap <= DEGEN_TOL:                    # this family's own constant
+    raise AssertionError(
+        f'n={n} q={q}: the k={k} cut lands inside a degenerate level '
+        f'(gap {gap:.3e}); lem:orbitamp does not hold and its breakage is '
+        f'silent (rem:orbitcutinside)')
+```
+
+with `DEGEN_TOL` calibrated **on this chain** and both sides recorded, per
+`graphs/cycle/spectrum.py`'s pattern. The measured margins to quote are: noise
+side, `2.4e-15` — the largest split `eigh` puts inside a genuine multiplet on
+this family's full `2^n` mixed chain, `n = 6, 8, 10`, `q = 2, 3, 5`; genuine
+side, the `3.0e-4` above. That is eleven decades of window at the far corner of
+the grid, so `1e-10` would in fact sit inside it — but **it must be written down
+as this family's measurement, not inherited**, because the genuine side decays
+in `n` and in `q` and the cycle's docstring calibrates against a different
+sector on a different chain.
+
+### [correctness] F78 — the mixed `lambda_1 - lambda_2` reaches the float64 floor from `n = 32` at `q >= 3`, five sizes earlier than the recorded `n ~ 56`, and the recorded number is `q = 2` — OPEN
+
+**Where:** `families/graphs/complete/theory.tex` / `additive.py`'s mixed record
+and `families/perfect_matching/theory.tex` §`sec:pmcluster`, which cites this
+family as *"`[V]` there for `n <= 48`; above `n ~ 56` it reaches the float64
+floor"*.
+
+**Finding.** Measured on `chains.orbit_transition(n, n-1, q, 'mixed')`:
+
+| `q` | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| `lambda_1 - lambda_2` at `n = 16` | `7.2e-4` | `5.8e-6` | `1.3e-7` | **`6.6e-9`** |
+| at `n = 32` | `3.1e-8` | `3.3e-13` | `3.3e-16` (floor) | `1.4e-15` (floor) |
+| at `n = 64` | `3.3e-16` (floor) | `1.1e-16` (floor) | floor | floor |
+
+`n ~ 56` is the `q = 2` figure. At `q = 4` and `q = 5` the splitting is at the
+floor by `n = 32`, and at `q = 5, n = 16` it is `6.6e-9` — already below a
+`1e-8` degeneracy tolerance and one decade above a `1e-10` one. This is the
+`q`-dependence rule from `_agents/correctness-auditor/notes.md` (SH5): a
+threshold compared against a quantity exponential in two parameters must be
+quoted as a table over both, and a single number will be read as the value
+everywhere.
+
+**Nothing recorded is wrong** — `cluster_amplitude` takes `k = 2`, which
+*contains* the pair, so the collapse costs it nothing and the file already says
+the individual modes are meaningless. The exposure is entirely in the sentence
+being carried to another family: `perfect_matching`'s file cites this cell's
+`n ~ 56` as the reach of the arithmetic, and at `q >= 3` that reach is `n = 32`.
+
+**Suggested fix.** Give the sentence its `q` column, in both files: *"reaches
+the float64 floor at `n ~ 56` (`q = 2`), `n ~ 32` (`q = 3`) and `n <= 32`
+(`q = 4, 5`)"*. And add one clause where the reach is used: *"the pair being at
+the floor does not affect any published number here, because every amplitude in
+this file is the `k = 2` projector diagonal, which contains both modes."*
+
+### What I could not check on this family, and why
+
+- **The full `2^n` chain above `n = 12`.** The multiplicity structure
+  (`lambda_1` x1, `lambda_2` x1, `lambda_3` x`(n-1)`) is measured at `n = 8, 10`
+  only, so *"`r = 3` is illegal on the full chain"* is a statement at two sizes.
+  It does not affect `cluster_amplitude`, which runs on the `2n`-state chain.
+- **`chains.py`'s relative support mask.** Out of scope this pass; it is the one
+  flagged in SH5's blast-radius note as reaching `n = 256` on the lumped route.

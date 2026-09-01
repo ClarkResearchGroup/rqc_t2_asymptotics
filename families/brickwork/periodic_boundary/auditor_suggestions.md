@@ -81,3 +81,91 @@ states; filed to the Manager, whose file that is, not as a defect in this one.
    is the one datum that stops the claim being read as a brickwork fact, and
    the auditor's standing note is that a caveat below its step scores as present
    to a grep and absent to a reader.
+
+---
+
+# Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+The spectral object is the **period** operator (even layer then odd layer,
+`ensemble.layers(n)`'s cycle applied through `shared.kernels.apply_layer`), not
+a single layer. It is not reversible, so `np.linalg.eigvals` on the stochastic
+block is used throughout — the `sign(K) sqrt(K K^T)` gauge that every `graphs/*`
+file uses is not a similarity here and returns wrong eigenvalues. I changed no
+code.*
+
+### [correctness] F80 — this cell has `graphs/cycle`'s momentum `+-k` doublet, so an `r = 2` cut in its mixed sector is illegal, and its same-sign odd-parity block has a degenerate `lambda_1` so `r = 1` is illegal there — OPEN (hazard, no live consumer)
+
+**Where:** no live code — this is a fact about the cell's spectrum that nothing
+here records, and it is the same defect that was found and fixed on
+`graphs/cycle` in `226d7b1`.
+
+**Finding.** Measured, period operator, `q = 2`, top levels with multiplicity:
+
+| block | `n = 6` | `n = 8` | `n = 10` |
+|---|---|---|---|
+| mixed | `0.2304000` x1, `0.1024000` **x2** | `0.29841547` x1, `0.20480000` **x2** | `0.33510835` x1, `0.26808668` **x2** |
+| same, parity 0 | `0.2304000` x1, `0.0` x12 | `0.29841547` x1, `0.05120000` **x4** | `0.33510835` x1, `0.12800000` **x4** |
+| same, parity 1 | `0.1024000` **x2** | `0.20480000` **x2** | `0.26808668` **x2** |
+
+(each cell lists the two largest levels *below* the unit eigenvalue, which is
+`x1` in every block; `x` is the multiplicity.) So:
+
+- **mixed:** `lambda_1` is simple and `lambda_2` is a doublet. `r = 1` is legal,
+  **`r = 2` lands strictly inside the doublet**, `r = 3` closes it. That is
+  `graphs/cycle`'s situation, rank for rank.
+- **same-sign, odd parity:** `lambda_1` **is itself a doublet**, at every size
+  measured, so **`r = 1` is illegal in that block** — the case the brief asks to
+  check rather than assume. It is legal in the even-parity block, where
+  `lambda_1` is simple.
+- **same-sign, even parity:** `lambda_2` has multiplicity **4** from `n = 8`
+  (`0.0512` x4, `0.128` x4), so `r = 2, 3, 4` are all illegal there and the
+  closing cut is `r = 5`.
+
+The mixed rows are the union of the two parity rows, entry for entry
+(`lambda_1(mixed) = lambda_1(same, even)`, `lambda_2(mixed) = lambda_1(same,
+odd)`), which is `prop:mixedparity` holding on this cell — worth recording on
+its own, since the proposition is stated for the grid and measured on three
+other families.
+
+The mechanism is the ring's rotation symmetry — momentum `+k` and `-k` are
+degenerate — and it is the *same* mechanism as `graphs/cycle`'s, arriving
+through a different layer rule (alternating disjoint half-layers rather than one
+i.i.d. edge). **The numbers are completely different and must not be carried
+across**; what carries is the structure.
+
+**No live consumer, and I checked rather than assumed.** `phase0.py`,
+`phase1.py`, `tn_leader.py`, `tn_phase.py` and this cell's `ensemble.py` contain
+no rank-`r` eigenvector truncation; `phase1.py` reads a decay rate and the TN
+route truncates on a *threshold* of singular values, which cannot split an
+exactly degenerate Schmidt pair. **No recorded number in this cell is wrong.**
+
+**Suggested fix.** Record the structure before a module needs it — a short
+paragraph in `theory.tex`'s spectral section, or a `stage_multiplicity` in a new
+`spectrum.py` here, saying:
+
+> The period operator's mixed `lambda_2` is a momentum `+-k` doublet and the
+> same-sign odd-parity block's `lambda_1` is one (measured, `n = 6, 8, 10`,
+> `q = 2`). Legal cuts: mixed `r = 1` and `r = 3`, not `r = 2`; same-sign
+> even-parity `r = 1`, not `r = 2`; same-sign odd-parity **no rank below 2**.
+> A cut inside a doublet breaks `lem:orbitamp` silently
+> (`theory/convergence_reductions.tex` `rem:orbitcutinside`), so any future
+> amplitude or projector read here must call the shared gap check first.
+
+The second half of the value is the negative: this is the *third* cell in the
+grid with a top-of-spectrum degeneracy that a rank cut can split, after
+`graphs/cycle` (doublet) and `graphs/star` (`(n-2)`-fold), and the first where
+it hits `r = 1`. **"`r = 1` cannot split anything" is false in this repo**, and
+this cell is the counterexample.
+
+### What I could not check on this cell, and why
+
+- **`n > 10` and `q > 3`.** Two `apply_layer` passes per period over a
+  `2^n x 2^n` right-hand side; `n = 12` did not fit the 120 s cap with both
+  sectors and both `q`.
+- **Whether the doublets are exact or `O(q^-n)`-split.** They come back at
+  `<= 4e-15` at every size measured, which is the solver's floor, so "exact" is
+  consistent with the data and is not established by it. The ring's rotation
+  symmetry is the reason to expect exact, and I did not prove it.
+- **Odd `n`.** Only even `n` was run; the odd-`n` ring has a different bond
+  structure and its degeneracies may differ.

@@ -7250,3 +7250,122 @@ records and documented claims, not their code. The only route I re-executed is
 `phase13.pair_readouts`.
 
 **Blocked-by:** nothing. **Blocks:** `status.json` `perfect_matching.audited`.
+
+---
+
+## C23-followup — the multiplet-cut audit: eight findings across six cells, one wrong number in `theory/`, and a shared-guard recommendation — TODO — filed by Adam Auditor, 2026-09-01
+
+**Assignment as given:** find every rank-`r` truncation in the repo and decide,
+for each, whether its cut closes the multiplets it lands in; check `r = 1`
+rather than assume it is safe; and say whether `close_multiplet` belongs in
+`shared/` and at what **measured** tolerance.
+
+**Interpreter** `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Every kernel built from `shared.kernels.apply_layer` only — no family spectral
+module imported. **I changed no code.** Full findings in each family's
+`auditor_suggestions.md`; cross-cutting shapes in
+`_agents/correctness-auditor/notes.md` §C23.
+
+**Headline answers to the three questions asked.**
+
+1. **Is any recorded number wrong?** One, and it is in `theory/`, not in a
+   family. `theory/convergence_reductions.tex` `rem:orbitcutinside`, tagged
+   `[VERIFIED]`, quotes the star at `r=3` as `1.4517` against `0.9745`
+   restoring at `r=4`. Measured: `1.4517` is right (it is the trace side);
+   the point side is `2.3118`; **`0.9745` appears at no `(n,q,r)` in a 36-cell
+   scan**; and `r=4` is still inside the multiplet, which is `(n-2)`-fold — the
+   closing rank at `n=10` is `r=10`. The cycle clause of the same remark pairs
+   the `r=2` **trace** with the `r=3` **point**; that family's own JSON has the
+   correct pair. `grep -rn '1\.4517\|0\.9745' --include='*.py'` returns nothing,
+   so the remark has no generator and cannot go red. (`graphs/star` **F74**,
+   `graphs/cycle` **F71**.)
+2. **`r = 1` is NOT structurally safe here.** Two blocks in the grid have a
+   degenerate `lambda_1`: `graphs/cycle` same-sign **odd** parity, and
+   `brickwork/periodic` same-sign odd parity (both momentum `+-k` doublets,
+   `n = 6, 8, 10`). Neither is cut at `r = 1` by any live code — checked, not
+   assumed — so nothing is wrong today. (`brickwork/periodic` **F80**.)
+3. **Should the guard be shared? The function yes, the constant no.** Measured
+   window, grid-wide (seven cells, both sectors, both parity blocks,
+   `q in {2,3,5}`, `n <= 12`, 1980 gaps): noise side `8.7e-15` (`eigh`) /
+   `3.9e-14` (`np.linalg.eig`, which is what `graphs/star`'s routes use, and it
+   grows with `n`); genuine side `4.6e-6` at the `r=1` cut itself
+   (`star`, `n=10`, `q=5`). About **eight** decades, not the fourteen
+   `graphs/cycle`'s docstring sees — and on `graphs/complete` and
+   `perfect_matching` the ceiling is **not bounded below**, because the mixed
+   top pair splits like `q^-n` (`6.6e-9` at complete `n=16, q=5`; `2.5e-10` at
+   PM `n=48`). (`graphs/cycle` **F73**.)
+
+**The work, in the order I would do it.**
+
+1. **`theory/convergence_reductions.tex` `rem:orbitcutinside` — the wrong
+   numbers.** Star clause and cycle clause, plus the two closing ranks, plus one
+   sentence saying the point side of a broken cut is basis dependent and the
+   trace side is not. Text is drafted verbatim in `graphs/star` F74 and
+   `graphs/cycle` F71. **Do this first**: it is the only wrong number, it is in
+   the document the reductions rule cites, and `theory/README.md` repeats half
+   of it.
+2. **`families/graphs/cycle` F69 — one home for `DEGEN_TOL`.** `226d7b1`'s
+   message says the tolerance now lives in `spectrum.py`; in the tree
+   `relative_strong.py` imports `spectrum` and then defines and calls its **own**
+   copy, `spectrum.py`'s copy has **zero** consumers, and its docstring names a
+   consumer (`stage_top_multiplicity`) that does not exist in that file. The two
+   calibrations have already drifted (`3.6e-3` same-sign `n=16 q=5` against
+   `4.4e-3` mixed `n=12 q=2`). Delete the duplicate, keep the **union** of the
+   two calibrations, fix the consumer list. There is a third bare `1e-10` at
+   `additive.py:985` and a fourth, `1e-9`, in `brickwork/open_boundary/
+   spectrum.py`'s `distinct`.
+3. **`families/perfect_matching` F67 — give the rank table its `n` range.**
+   `mixed -> r = 2` is stated with no range and is a cut **inside** a multiplet
+   at `n = 4` (`lambda_2` multiplicity 3) and `n = 6` (multiplicity 6), at
+   `q = 2, 3, 5`. The claim is right from `n = 8`. No PM code takes a rank
+   truncation — I grepped all of it — so no PM number is wrong; the statement is.
+4. **`graphs/cycle` F70 / F72 — label the basis-dependent records.** The `r = 2`
+   negative-control values in `reference/relative_strong.json`
+   (`orbit_mass_ratio`, `identity_residual`, `orbit_spread`) move by a factor
+   `1.89` under an exact relabelling of the same matrix; `orbit_mass_trace` and
+   `gap_at_cut` do not. Same for `additive.py`'s per-mode `c_i(b*)` inside the
+   doublet (`2.8e2 + 8.2e2` — only the sum is a number). **The guard itself is
+   sound**: over the whole one-parameter family of bases of the doublet,
+   `orbit_spread >= 0.809` and `identity_residual >= 0.121` against `1e-8`
+   tolerances.
+5. **`shared/` F73 — promote the function, not the constant.**
+   `close_multiplet(w_desc, r, tol)` and `cut_gap(w_desc, r)` into
+   `shared/notions.py` with **`tol` required, no default**; plus
+   `degeneracy_margins(w, tol)` returning the two calibration numbers so a
+   family records them *from the run that used them* instead of from a
+   measurement made once. **Name the assertion for the gap**
+   (`assert_cut_between_levels`) and say in the docstring's first line that
+   passing does not mean the rank is right: on PM at `n = 32` the `r = 1` cut
+   has a gap of `4e-6` — silent to any tolerance — and is wrong by `+11.5`
+   layers for an unrelated (conditioning) reason.
+6. **Two `[correctness]` hazards with no live consumer, worth one sentence
+   each**, because they will not be re-derived when a module is written:
+   `graphs/path` **F76** and `brickwork/open_boundary` **F79** — the mixed
+   sector is exactly two-fold at **every** level (isospectral parity blocks
+   unioned by `prop:mixedparity`), so only **even** ranks are legal there, not
+   just at the top; and `brickwork/periodic` **F80**, the momentum doublet table.
+7. **Two negative results to record rather than re-derive:**
+   `graphs/complete` **F77** — `cluster_amplitude`'s `k = 2` cut is closed at
+   every `(n, q)` it runs (`lambda_2 - lambda_3` from `3.9e-2` down to `3.0e-4`
+   over `n = 8..256`, `q = 2..5`, decaying like `1/n`, not `q^-n`), and the one
+   line of guard it lacks; and `graphs/star` **F75** — the lumped `r=1`/`r=2`
+   reads are legal because of the **lumping**, with `Theta(1/n)` gaps to
+   `n = 64`, not because the spectrum is simple. Also `graphs/complete` **F78**:
+   the mixed pair reaches the float64 floor at `n ~ 32` for `q >= 3`, five sizes
+   before the `n ~ 56` figure that `perfect_matching`'s file cites, which is the
+   `q = 2` value.
+
+**What I could not check.** `n > 12` on any full `2^n` route (memory), so every
+multiplicity above that size is a pattern and not a measurement; `n > 10` on
+brickwork (two `apply_layer` passes per period did not fit the 120 s cap with
+both sectors and both `q`); odd `n` on `brickwork/periodic`; `q > 5` anywhere;
+PM's exact-rational size-chain table, which I inherited rather than re-ran;
+whether the star's `orbit_spread` can be small for some basis of its 8-fold
+(28-dimensional basis family, four sampled); and `tn.py`'s arithmetic — I read
+its truncation policy only, and the policy is a *threshold* cut, which cannot
+split an exactly degenerate Schmidt pair.
+
+**Blocked-by:** nothing. **Blocks:** marking any of `graphs/path`,
+`brickwork/open_boundary` or `brickwork/periodic_boundary` audited for rank
+choice; and `theory/convergence_reductions.tex` §`sec:orbitamplitude` being
+quotable as-is.

@@ -102,3 +102,65 @@ reported to the Manager, whose file it is.
    and `T` measured and there is no evidence either way; the open cell's file
    makes the same careful non-claim (`0.61-0.65` at `n=12`, *"climbing towards 1
    but not there"*) and that wording is the right precedent.
+
+---
+
+# Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Kernel from `shared.kernels.apply_layer` over the `n-1` single-edge gate sets;
+mixed block is the `2^n - 1` live labels; symmetrised as `sign(K) sqrt(K K^T)`.
+I changed no code.*
+
+### [correctness] F76 — this cell's mixed sector is exactly two-fold at EVERY level, not only at the top, so every odd-rank cut in it is illegal — OPEN (hazard, no live consumer)
+
+**Where:** `PATTERN.md` §2.4, *"`graphs/path`'s mixed **top** mode is exactly
+two-fold, `g_out(1) <= 1.8e-14` at every `n = 4..10`"*; and
+`families/graphs/path/theory.tex`'s dominant-eigenspace section, which inherits
+it.
+
+**Finding.** The statement is true and it is narrower than the fact. The two
+same-sign parity blocks of this family are exactly isospectral — measured, the
+two lists agree entry for entry to `<= 8.7e-15` at `n = 6, 8, 10, 12`,
+`q = 2, 3, 5` — and `prop:mixedparity` makes the mixed spectrum their union.
+So **every** mixed level is two-fold, not just `lambda_1`:
+
+```
+path n=8  q=2 mixed:  1.0 x1  0.9627290894 x2  0.9379550607 x2  0.9008781066 x2  0.9006841501 x2 ...
+path n=10 q=2 mixed:  1.0 x1  0.9734272459 x2  0.9608015106 x2  0.9411364669 x2  0.9342287565 x2 ...
+```
+
+Consequence, and it is the actionable part: **in this cell's mixed sector the
+legal cuts are exactly the even ranks.** `r = 1`, `r = 3`, `r = 5` all land
+strictly inside a doublet and break `lem:orbitamp` silently. A reader who takes
+`PATTERN.md`'s sentence as "the top mode is degenerate, so take `r = 2`" gets
+the right answer for `r = 2` and the wrong one for every deeper cut.
+
+**No live consumer.** This folder has `ensemble.py`, `phase0.py`, `phase1.py`
+and nothing else — no amplitude, eigenvector or relative-strong module — and
+`phase1.py`'s subdominant eigenvalue is a closed form with no eigenvector read.
+So nothing in the repo currently takes an odd-rank cut here and **no recorded
+path number is wrong**. This is a hazard for the next module written in this
+folder, which is exactly when it will not be re-derived.
+
+**Suggested fix.** In `theory.tex`'s dominant-eigenspace section and in the
+`PATTERN.md` sentence, replace "top mode" with the general statement and its
+mechanism: *"every mixed level of this family is exactly two-fold, because the
+two same-sign parity blocks are exactly isospectral (`<= 8.7e-15`, `n = 6..12`,
+`q = 2, 3, 5`) and the mixed spectrum is their union (`prop:mixedparity`). The
+legal ranks in the mixed sector are the even ones."* One sentence, and it is
+the difference between a fact about `lambda_1` and a rule about cuts.
+
+*Cross-reference: `brickwork/open_boundary` has the identical structure for the
+identical reason — see that cell's file, F79. Same mechanism, two layer rules;
+do not merge the numbers.*
+
+### What I could not check on this family, and why
+
+- **`n > 12`.** Dense `2^n` memory. The isospectrality is measured at
+  `n = 6, 8, 10, 12` and is a pattern above that; the closed form in
+  `theory_working_notes.tex` `prop:ff` presumably settles it, and I did not
+  work through it.
+- **The same-sign sector's own multiplicities.** Simple at every level in the
+  top 12 at every `(n, q)` measured, so `r = 1` is legal *within a parity
+  block*; I did not check deeper than 12 levels.

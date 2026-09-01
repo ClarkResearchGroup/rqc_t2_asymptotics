@@ -540,3 +540,145 @@ Swept for stale copies in `theory_working_notes.tex`, `README.md`, `optimization
 the original `~0.53` entry) are inside dated append-only entries that later
 dated entries in the same file already correct, so they were left alone —
 removing them would falsify the record rather than fix it.
+
+---
+
+# Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Mixed-sector kernel built from `shared.kernels.apply_layer` over this family's
+`n-1` single-spoke gate sets, all-ones label deleted, symmetrised as
+`sign(K) sqrt(K K^T)`. Gated against `theory/convergence_reductions.tex`
+`rem:orbitreach`'s own table before being used against anything: my `r = 2`
+values are `0.939409 / 0.955724 / 0.971198` at `n = 8/10/12`, `q = 2`, against
+the table's `0.8878`-row neighbour `0.9394 / 0.9557 / 0.9712` — the same
+numbers, so the route agrees with the one that produced the table. I changed no
+code.*
+
+### [correctness] F74 — `rem:orbitcutinside`'s star row is wrong in two of its three numbers, is tagged `[VERIFIED]`, and has no generator in the repo — OPEN
+
+**Where:** `theory/convergence_reductions.tex:2638–2650`
+(`rem:orbitcutinside`), repeated in `theory/README.md`'s T24 entry. Not this
+folder's file, but it is this family's number and the fix needs this family's
+spectrum.
+
+**The claim.** *"Mixed sector, `n=10`, `q=2`, taking `r` through a degenerate
+pair: `graphs/star` at `r=3` gives `tr(1_O Pi_C 1_O) = 1.4517` against
+`|O| pi_b(b) A_C(b) = 0.9745` ... Both restore to equality to the last bit when
+`r` is extended to close the multiplet (`r=4` and `r=3`)."*
+
+**Measured, `n = 10`, `q = 2`, mixed, `O` = the `n-1 = 9` leaf shell,
+`b* = 2^n - 2`:**
+
+| `r` | gap at the cut | point `|O| pi_b(b) A_C(b*)` | trace `tr(1_O Pi_C 1_O)` |
+|---|---|---|---|
+| 1 | `5.136e-03` closed | `0.478436` | `0.478436` |
+| 2 | `5.740e-03` closed | `0.955724` | `0.955724` |
+| **3** | `7.8e-16` **inside** | **`2.311761`** | **`1.451664`** |
+| 4 | `2.2e-16` **inside** | `3.026589` | `1.947604` |
+| ... | inside | | |
+| 10 | `7.297e-04` closed | `4.923243` | `4.923243` |
+
+Three separate problems:
+
+1. **`1.4517` is right and is the trace.** Reproduced to five digits.
+2. **`0.9745` is not the point at `r = 3`; the point is `2.3118`.** I scanned
+   `|O| pi_b(b) A_C(b*)` at `r = 1, 2, 3` over `n = 6, 8, 10` and
+   `q = 2, 3, 4, 5` — twelve cells, thirty-six values — and **`0.9745` does not
+   appear anywhere**. `0.9557` is the `r = 2` value at `n = 10` and is the one
+   `rem:orbitreach` tabulates. `grep -rn '0\.9745'` over the tree finds only
+   `families/graphs/star/results/qdep.json`'s `n_times_gap` at `n = 64`, an
+   unrelated quantity.
+3. **"`r = 4`" does not close the multiplet.** The level being cut is
+   `lambda_3 = 0.9140285017` with multiplicity **8** at `n = 10` — the
+   `(n-2)`-fold standard-representation multiplet this family's own `README.md`
+   and `optimizations.md` already document. `r = 4 ... 9` are all inside it.
+   The nearest closed cut above `r = 2` is **`r = 10`**, and its value is
+   `4.9232`, not `0.9557`. At `n = 8` the multiplet is 6-fold and the closing
+   rank is `8`; at `n = 12` it is 10-fold.
+
+**And the fourth problem, which is why the first three matter.** The point side
+of a broken cut is not a number at all. Same matrix, relabelled by a random
+permutation of the live labels (an exact similarity), mapped back — the `r = 3`
+point reads **`2.311761 / 1.064318 / 1.654986 / 1.880169`** over four
+relabellings, a factor `2.17`, while the trace reads `1.451664` at every one and
+the legal `r = 2` cut reads `0.955724` at every one. So `rem:orbitcutinside`
+quotes, as a measurement of the breakage, a quantity whose value depends on
+LAPACK's arbitrary basis inside the eigenspace. (The trace's invariance has a
+reason: on a single `G`-irrep, Schur's lemma makes every orthonormal basis
+vector carry the same orbit mass — visible here as the trace incrementing by
+`0.4960` then `0.4959` per extra mode inside the 8-fold.)
+
+**No generator.** `grep -rn '1\.4517\|0\.9745' --include='*.py'` returns
+nothing. There is no script in the repo that produces this `[VERIFIED]` row, so
+it cannot be re-run and cannot go red.
+
+**Suggested fix.**
+
+1. Replace the star clause with a reproducible pair at a stated rank:
+   *"`graphs/star` at `r=3`, which cuts the 8-fold standard-representation
+   multiplet at `n=10`: `tr(1_O Pi_C 1_O) = 1.4517` against
+   `|O| pi_b(b) A_C(b*) = 2.3118`."*
+2. Replace *"(`r=4` and `r=3`)"* with *"(`r=10` on the star, because the
+   multiplet is `(n-2)`-fold; `r=3` on the cycle, where it is a doublet)"*, and
+   say the two closing ranks are different for different reasons — a
+   representation-theoretic multiplicity on the star, a momentum `+-k` doublet
+   on the cycle. They are the same lemma and not the same object.
+3. Add one sentence: *"the point side of a broken cut is basis dependent
+   (`1.06`–`2.31` over four relabellings of the same matrix at `n=10`); the
+   trace side is not. What is reproducible is that the identity fails, not by
+   how much."*
+4. Give the row a generator. `families/graphs/cycle/relative_strong.py`'s
+   `cut_diagnostics` already computes exactly these three fields and this
+   family's mixed dense solve is 15 s at `n = 12`; a `stage_cut_teeth`
+   equivalent here would make the remark re-runnable and would give the star
+   the negative control the cycle has.
+
+### [correctness] F75 — `route_E` reads mode 2 alone; legal here, and the reason is the lumped chain, so record it — OPEN
+
+**Where:** `families/graphs/star/amplitude.py:145–152` (`for i in (1, 2): u =
+vecs[:, i] ... out['c2'] = amps[1]`), and `eigenvector.py:173`,
+`additive.py:420–427`, which read mode 1 the same way.
+
+**Finding — this is a negative result and it is worth recording as one.** All
+three sites take a rank cut by index on the **`2n`-state lumped chain**, where
+the `(n-2)`-fold multiplet does not exist (it lives in the standard
+representation of `S_{n-1}` and no leaf-symmetric class can see it). Measured
+gaps at the two cuts, `np.linalg.eig` on the stochastic gauge, both parity
+blocks:
+
+| `n` | `q` | gap at `r=1` | gap at `r=2` |
+|---|---|---|---|
+| 8 | 2 | `7.9e-2` / `1.3e-1` | `1.5e-1` / `1.9e-1` |
+| 16 | 2 | `4.0e-2` / `4.5e-2` | `3.1e-2` / `4.7e-2` |
+| 32 | 2 | `2.30e-2` | `2.17e-2` |
+| 64 | 2 | `1.16e-2` | `1.14e-2` |
+| 64 | 3 | `1.40e-2` | `1.39e-2` |
+
+Both gaps are `Theta(1/n)` and never approach any degeneracy tolerance in the
+range these routes run. **So `c2` is a well-defined quantity here and the cut is
+legal — but it is legal because of the lumping, not because the spectrum is
+non-degenerate**, and the full `2^n` mixed spectrum at the same `n` has an
+8-fold level three places down (F74). This is `PATTERN.md` 2.4 mechanism (iii)
+being what makes the rank legal, which this family's files already say for
+`r = 1`; it has never been said for the `r = 2` read.
+
+**Suggested fix.** One line in `route_E`'s docstring: *"mode 2 is read
+individually. That is well posed here and only here: on the `2n`-state lumped
+chain the two cuts are separated by `Theta(1/n)` (`1.16e-2` and `1.14e-2` at
+`n = 64`, `q = 2`), while the full `2^n` mixed chain has an `(n-2)`-fold
+multiplet at `lambda_3` and an individual mode there would be a basis
+artefact."* The value of the line is that it names the lumping as the licence,
+so nobody carries the read to the full chain.
+
+### What I could not check on this family, and why
+
+- **The star's own orbit-mass series.** There is no `relative_strong.py` here,
+  so `rem:orbitreach`'s star row (`0.9394 / 0.9557 / 0.9712`) exists only in the
+  theory document. I reproduced it, so it is now checked once — by me, in a
+  scratchpad, which is not the same as having a generator.
+- **`n > 12` mixed.** The dense solve is 15 s at `n = 12` and `~16x` that at
+  `n = 14` before memory binds; the `(n-2)` multiplicity is measured at
+  `n = 8, 10, 12` and is a pattern, not a proof, above that.
+- **Whether `orbit_spread` can be small for some basis of the 8-fold.** The
+  basis family is 28-dimensional; I sampled four and did not search it.

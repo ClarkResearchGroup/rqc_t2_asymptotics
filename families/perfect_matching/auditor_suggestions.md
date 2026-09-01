@@ -4248,3 +4248,121 @@ and `n = 88, 96, 100` are covered only to `T = 40`"*.
   The one route I re-executed is `phase13.pair_readouts` (F59). A wrong number
   hiding inside those files would not have been found by this pass.
 - **`optimizations.md` and the speed findings.** Not mine, not read.
+
+---
+
+# Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Assignment: find every rank-`r` truncation in the repo and decide, for each,
+whether its cut closes the multiplets it lands in. Kernels for this pass were
+built from `shared.kernels.apply_layer` only — no family spectral module was
+imported — and the mixed block is the `2^n - 1` live labels with the absorbing
+all-ones label deleted, symmetrised as `sign(K) sqrt(K K^T)` (`PATTERN.md`
+2.5). I changed no code.*
+
+### [correctness] F67 — the rank table's `mixed → r = 2` carries no `n` range, and the `r = 2` cut lands INSIDE a degenerate multiplet at `n = 4` and `n = 6` — OPEN
+
+**Where:** `families/perfect_matching/theory.tex` §`sec:pmcluster`, the "The
+rank, per sector" table (`mixed (1,1) | cluster of two, g_in = Theta(q^-n) |
+r = 2`); repeated in `families/perfect_matching/formulas.md` §"Rank 2, not rank
+1" and in the `r`-column of the shared approximation scheme.
+
+**Finding.** The table states a rank with no `n` range. The gap table
+immediately above it is scoped `16 <= n <= 96`, and inside that range the rank
+is right: the top pair are the two same-sign parity blocks' subdominant
+eigenvalues, and the gap *below* the pair is `0.20`–`0.24` and flat, so `r = 2`
+is a union of complete eigenspaces. **Below that range it is not.** Measured on
+the full `2^n` mixed chain, top distinct levels with multiplicities:
+
+| `n` | `q` | `lambda_1` | `lambda_2` (multiplicity) | gap at the `r = 2` cut | verdict |
+|---|---|---|---|---|---|
+| 4 | 2 | `0.546666667` x1 | `0.333333333` **x3** | `5.6e-17` | **INSIDE** |
+| 6 | 2 | `0.584000000` x1 | `0.328000000` **x6** | `0.0` | **INSIDE** |
+| 8 | 2 | `0.573609911` x1 | `0.417142857` x1 | `1.003e-01` | closed |
+| 4 | 3 | `0.453333333` x1 | `0.333333333` **x3** | `0.0` | **INSIDE** |
+| 6 | 3 | `0.416000000` x1 | `0.272000000` **x6** | `1.1e-16` | **INSIDE** |
+| 8 | 3 | `0.368889255` x1 | `0.297142857` x1 | `6.527e-02` | closed |
+| 4 | 5 | `0.382642998` x1 | `0.333333333` **x3** | `5.6e-17` | **INSIDE** |
+| 6 | 5 | `0.288757396` x1 | `0.229585799` **x6** | `2.8e-17` | **INSIDE** |
+| 8 | 5 | `0.225584774` x1 | `0.206255283` x1 | `3.357e-02` | closed |
+
+At `n = 4` and `n = 6` the second level is genuinely degenerate (multiplicity 3
+and 6, exactly, at all three `q`), so a cut at `r = 2` keeps one arbitrary
+member of an eigenspace. That is `lem:orbitamp`'s failure hypothesis and its
+breakage is silent — the projector diagonal `sum_{i<=2} u_i(b)^2` is then a
+property of the eigensolver's basis choice, not of the chain.
+
+**This is a hazard, not a blast radius.** I grepped every `.py` under
+`families/perfect_matching/` for a rank-`r` spectral truncation and **found
+none**: `anticon.py` reads `V[0,1]**2/P[0]`, an `r = 1` amplitude on the
+same-sign shell chain (`lambda_1` simple there); `lamstar.py` returns a modulus;
+`mixed_chain.py`, `deviation.py`, `addstrong_deep.py` and `lumped.py` propagate
+rather than truncate. So no recorded PM number is wrong because of this. What
+is wrong is the *statement*, and it is the shape this repo keeps producing —
+a claim whose stated range (none, therefore all `n`) is wider than the range it
+holds on, with the excess at the small-`n` end where the cross-checks live.
+
+**Suggested fix.** In `theory.tex` §`sec:pmcluster`'s rank table, give the
+mixed row the range the paragraph above it already has, and say what happens
+outside it. Concretely, replace the cell `r = 2` with
+
+    r = 2, for n >= 8.  At n = 4 and n = 6 the second level has multiplicity
+    3 and 6 (measured, q = 2, 3, 5, full 2^n chain), so r = 2 cuts inside an
+    eigenspace and no rank between 2 and the multiplet's end is legal there;
+    the nearest closed cuts are r = 1 and r = 4 (n = 4) / r = 7 (n = 6),
+    verified at q = 2, 3, 5.
+
+and add one sentence to the "Not doubly degenerate" paragraph making the
+distinction explicit, because the two facts read alike and are opposite: at
+`n >= 16` the top **pair** is two *distinct* eigenvalues that approach each
+other (a conditioning statement, `r = 2` required for accuracy); at `n = 4, 6`
+the **second level** is a genuine eigenspace (a structural statement, `r = 2`
+illegal). One is why you must not take `r = 1`; the other is why you must not
+take `r = 2`.
+
+**Reproduce:** build the mixed kernel with `shared.kernels.apply_layer` over
+`ensemble.matchings(n)`, delete the all-ones label, `eigvalsh` on
+`sign(K) sqrt(K K^T)`, and print consecutive gaps in the top four levels.
+
+### [correctness] F68 — the `r = 1` cut this family's own record calls "+33 layers wrong" is also numerically inside the pair from `n ~ 48`, and nothing states the two reasons are different — OPEN
+
+**Where:** `families/perfect_matching/theory.tex` §`sec:pmcluster`, the
+`lambda_1 - lambda_2` table and the depth-error sentence under the rank table.
+
+**Finding.** The family already records that `r = 1` costs `+1.99, +11.51,
++22.31, +33.41` layers at `n = 16, 32, 48, 64` — a correctness fact about the
+*approximation*. Separately, the same table gives `lambda_1 - lambda_2` as
+`2.51e-10` at `n = 48` and `1.00e-14` at `n = 64`. **Those two numbers mean the
+`r = 1` cut is, from `n ~ 48`, also below any degeneracy tolerance a shared
+guard could carry** (`graphs/cycle` uses `1e-10`). The consequences differ:
+in exact arithmetic `r = 1` is a legal cut that is merely *inaccurate*; in
+float64 above `n ~ 48` it is a cut whose two sides are not separated by the
+solver at all, so the "individual `u_i`" it reads is a basis artefact and the
+inaccuracy is joined by non-reproducibility.
+
+This matters for the shared-guard question (below, and in the cycle file): a
+gap-at-cut guard would refuse `r = 1` here — the right verdict — **for the
+wrong reason**, and would say nothing at all at `n = 16..32` where `r = 1` is
+already wrong by 2–11 layers with a gap of `1.5e-2`–`4.0e-6`. A degeneracy
+guard is *necessary and not sufficient* for a legal rank on this family.
+
+**Suggested fix.** One sentence beside the depth-error line: *"the `r = 1`
+error here is a conditioning error, not a degeneracy error — it is already
+`+11.5` layers at `n = 32` where the pair is separated by `4e-6`, decades above
+any degeneracy tolerance. A gap-at-cut check does not see it; `PATTERN.md`
+2.4's `s * g_in` and `kappa_C` clauses are what do."* This is the same
+"necessary condition named for a sufficient one" shape recorded in
+`_agents/correctness-auditor/notes.md` (C5).
+
+### What I could not check on this family, and why
+
+- **`n = 12` and above on the full `2^n` mixed chain.** `(n-1)!! = 10395`
+  matchings at `n = 12`, and `n = 10` alone took `24.7 s` for both sectors, so
+  the multiplicity structure is measured at `n <= 10` only. The `n = 4, 6`
+  degeneracies are the finding and they are inside that range; whether a
+  multiplet reappears at `n = 12, 14` is **unchecked**.
+- **The lumped size chain and the `2n`-state mixed chain.** F67 is about the
+  full label chain. I did not re-run the exact-rational size-chain table, so
+  the `16 <= n <= 96` half of the rank claim is inherited, not re-verified.
+- **`q > 5`.** Not run.

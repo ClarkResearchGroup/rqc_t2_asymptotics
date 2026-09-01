@@ -2122,6 +2122,21 @@ one regime where the answer is $\sqrt{\pi/2}$, and was structurally unable to
 sample any other. Recorded as an instance of a check that verified its own
 hypothesis.
 
+\paragraph{There is now a family where the answer is derived rather than
+measured, and it is the Gaussian one.} \texttt{graphs/path}'s same-sign top
+eigenvector is affine in a mixing field (\S\ref{sec:labelsum}), so it
+\emph{is} asymptotically Gaussian --- not by independence, but by a CLT for a
+weighted sum over an Ising chain, which is a different theorem and is claimed
+per family --- and \eqref{eq:overshoot} is $\sqrt{\pi/2}=1.2533$ there,
+approached from below, with the $1/n$ correction in closed form
+(\texttt{approximations.tex} \texttt{lem:kurtosisratio},
+\texttt{rem:pathkurt}). \textbf{That does not contradict the $1.02$ and
+$1.006$ in the same-sign rows above and does not extend them.} Those say
+$|u_1|$ is nearly \emph{constant} on \texttt{perfect\_matching}'s and
+\texttt{graphs/complete}'s classes at $n=4,5$; a chain sum is not constant, and
+the sector label is not what decides it. Neither reading is a law about
+same-sign sectors.
+
 The downstream claim that the bridge is ``$6\times$ tighter than the ordering
 relation'' is from the same toy chain and carries the same label: it is a
 measurement in the Gaussian regime, not a general figure.
@@ -2525,6 +2540,171 @@ both on the floor \emph{and} the plateau check of
 %% on two of the four families measured below. A derivation that reaches
 %% "= 1" without noticing the factor 2 has imported the right answer.
 %% =====================================================================
+\subsection{From an exact eigenvector to an asymptotic amplitude: the label sum
+as a transfer matrix}
+\label{sec:labelsum}
+
+%% T28. Added by the Theorist. The step between "we have the dominant
+%% eigenvector" and "we have the amplitude's large-n form" was written down
+%% nowhere: PATTERN gets you the eigenvector and tells you the amplitude is
+%% u_1(b)^2, and the intervening object -- a sum over all 2^n labels -- had no
+%% named route. This section is that route. Worked instance: graphs/path.
+
+Every weak amplitude in this document is a
+\emph{ratio}:
+\begin{equation}\label{eq:ampratio}
+   c_1(\vec b)\;=\;u_1(\vec b)^2\;=\;\frac{f(\vec b)^2}{\;\mathbb E_\pi[f^2]\;},
+\end{equation}
+where $f$ is the eigenvector in whatever normalisation the closed form happens
+to come in. \textbf{The numerator is pointwise and the denominator is a sum over
+the whole closed class}, so a form for $u_1$ that is exact at every label still
+leaves the entire $n$-dependence of the amplitude sitting in a $2^n$-term sum.
+That sum is the step this subsection names. It is not the eigenvector step
+(\texttt{PATTERN} 21) and it is not the label step (\texttt{PATTERN} 16): it is
+between them, it is where a closed-form amplitude is won or lost, and having an
+\emph{exact} eigenvector does not by itself shorten it by one term.
+
+\begin{lemma}[the additive offset of a closed-form eigenvector is
+forced]\label{lem:zeromean}
+\textbf{[DERIVED, unconditional given A6 and A7]} Let $\cK$ be the label kernel
+of one closed class (\textbf{A7}, \S\ref{sec:a7}), reversible with respect to
+that class's stationary measure $\pi$ (\textbf{A6}, \S\ref{sec:a6}). Then every
+eigenvector $f$ with eigenvalue $\lambda\neq1$ satisfies
+$\mathbb E_\pi[f]=0$. Consequently, if a candidate closed form is written as
+$f=g+w$ with $w$ a constant, then
+\[
+   w\;=\;-\,\mathbb E_\pi[g]
+\]
+is \emph{determined}, not fitted, and $\mathbb E_\pi[f]=0$ is a check on the
+candidate that never touches the eigenvalue equation.
+\end{lemma}
+
+\begin{proof}
+$\mathbf 1$ is the eigenvector of $\cK$ at $\lambda=1$ on a closed class; by
+A6, $\cK$ is self-adjoint in $L^2(\pi)$, so eigenvectors at distinct eigenvalues
+are $\pi$-orthogonal, and $\langle f,\mathbf 1\rangle_\pi=\mathbb E_\pi[f]=0$.
+\end{proof}
+
+\noindent\textbf{Why this is worth a lemma and not a line.} It converts the
+constant in a closed form from a thing to be discovered into a thing to be
+\emph{computed}, and the computation is one moment of $\pi$ --- available before
+any eigenvector work. It is also the cheapest available gate on an eigenvector
+claim: it is a scalar identity, it is insensitive to the normalisation, and
+unlike a residual check it does not run through the same kernel construction
+the claim came from (\texttt{theory/README.md}, ``a check can certify a line of
+code instead of a theorem''). On \texttt{graphs/path} the wall term $w$ of the
+same-sign closed form is exactly $-\mathbb E_\pi$ of the sine sum, to machine
+precision at every $n$ and $q$ tested --- so the one constant of that form is a
+corollary of the stationary measure and is not free.
+
+\begin{lemma}[label sum as a transfer matrix]\label{lem:labelsum}
+\textbf{[DERIVED; the reduction itself is unconditional, a change of variables.
+A6 and A7 enter only through \eqref{eq:ampratio}'s $\pi$ and through
+Lemma~\ref{lem:zeromean}.]} Suppose, within one closed class,
+\begin{enumerate}
+  \item[(H1)] there is a coordinate $\vec a\mapsto
+        s(\vec a)=(s_0,\dots,s_{m-1})$ that is a \emph{bijection} of the class
+        onto a product set $\prod_j\Sigma_j$;
+  \item[(H2)] the push-forward of $\pi$ under $s$ is a Markov field of finite
+        range on $j$ --- i.e.\ has a transfer matrix;
+  \item[(H3)] the eigenvector is \emph{affine} in that coordinate,
+        $f=\sum_j\varphi_j s_j+w$ with deterministic coefficients $\varphi_j$.
+\end{enumerate}
+Then every quantity \eqref{eq:ampratio} needs is an $O(m)$ computation, exactly
+at finite $n$:
+\begin{align}
+  \mathbb E_\pi[f^2] &= \sum_{j,l}\varphi_j\varphi_l\,\mathbb E[s_js_l]
+                       + 2w\sum_j\varphi_j\,\mathbb E[s_j] + w^2 ,
+                       \label{eq:latticesum}\\
+  \max_{\vec b}|f| &= \sum_j\max_{\sigma\in\Sigma_j}|\varphi_j\sigma| + |w|
+                     \quad\text{(binary $\pm1$ alphabet:}\ \textstyle\sum_j
+                     |\varphi_j|+|w|),\label{eq:argmaxsign}
+\end{align}
+the maximum being attained at the label whose coordinate is
+$s_j=\operatorname{sgn}(w)\operatorname{sgn}(\varphi_j)$; and
+$\mathbb E_\pi|f|$, $\mathbb E_\pi[f^p]$ and the full characteristic function
+$\mathbb E_\pi[e^{itf}]$ are products of $m$ transfer matrices with the
+site factors $e^{it\varphi_js_j}$ inserted.
+\end{lemma}
+
+\noindent\textbf{So the whole $n$-dependence of every weak amplitude is the
+field's two-point function contracted with the coefficient profile.} That is the
+content: \eqref{eq:latticesum} says one does not need the eigenvector's
+distribution, only $\mathbb E[s_js_l]$, and for a two-state field of correlation
+$\rho$ that is $\rho^{|j-l|}$ plus a boundary term. \textbf{A statement about
+$\pi$ alone, provable without any eigenvector in it}, is therefore the crux of
+the amplitude --- and it is reusable across every mode $k$, every notion, and
+both parities of the class, because only $\varphi$ changes.
+
+\begin{corollary}[the three weak amplitudes]\label{cor:threeweak}
+\textbf{[DERIVED]} Under (H1)--(H3), with $V=\mathbb E_\pi[f^2]$ from
+\eqref{eq:latticesum} and a $\pm1$ alphabet,
+\[
+  A_{\rm ac}=\frac{\bigl(\sum_j\varphi_j+w\bigr)^2}{V},\qquad
+  A_{\rm rw}=\frac{\bigl(\sum_j|\varphi_j|+|w|\bigr)^2}{V},\qquad
+  A_{\rm aw}=\sqrt{A_{\rm rw}}\;\mathbb E_\pi|u_1| ,
+\]
+$A_{\rm ac}$ being read at the all-zeros label, i.e.\ at $s\equiv+1$ in the
+coordinate.
+\end{corollary}
+
+\noindent Only the third needs anything beyond \eqref{eq:latticesum}, and what
+it needs is a \emph{distributional} statement, not a moment:
+$\mathbb E_\pi|u_1|$ is not a reduction and does not belong in this document.
+It is an approximation with an error term and a direction, and it is
+\texttt{approximations.tex}'s \texttt{lem:kurtosisratio} (``the $L^1$/$L^2$
+ratio of a dominant eigenvector''). \textbf{Filing it here --- next to two
+exact identities --- is exactly how it would acquire an exactness it does not
+have.}
+
+\begin{remark}[the sign hazard in \eqref{eq:argmaxsign}, and where it
+bites]\label{rem:argmaxsign}
+Two clauses of Lemma~\ref{lem:labelsum} are load-bearing and each has a failure
+mode that produces a plausible wrong number rather than an error.
+\begin{itemize}
+  \item \textbf{(H1) must be onto.} The argmax in \eqref{eq:argmaxsign} is
+        attained only because \emph{every} sign pattern is some label's
+        coordinate. If $s$ maps into but not onto the product set, the
+        right-hand side is an \emph{upper bound} on $\max|f|$ and the named
+        label may not exist. The bijection is therefore part of the claim and
+        must be exhibited, not assumed from a dimension count.
+  \item \textbf{The coefficients' signs are the answer, and they are not
+        constant across modes.} For the top mode the profile is often
+        single-signed, and then the argmax is the all-equal coordinate and the
+        anticoncentration label is the argmax up to the sign of $w$ --- which is
+        why $A_{\rm ac}/A_{\rm rw}\to1$ on such a family. \textbf{At $k\ge2$ the
+        profile alternates}, so carrying ``the argmax is the all-equal label''
+        up from $k=1$ is a wrong answer with no symptom. Read
+        $\operatorname{sgn}\varphi_j$ per mode. This is the amplitude-side
+        instance of the hazard \texttt{numerics.tex} \S\texttt{sec:signfloor}
+        records on the eigenvector side: a sign-alternating object put through
+        $\exp\log$ loses the sign silently and the resulting profile refutes a
+        correct claim.
+\end{itemize}
+\end{remark}
+
+\begin{remark}[worked instance: \texttt{graphs/path}, same-sign; the numbers
+belong to the family]\label{rem:pathlabelsum}
+\textbf{[VERIFIED]} The hypotheses are met exactly, which is why this family
+has closed-form weak amplitudes at all. In one parity block the prefix parities
+$\sigma_j(\vec a)=a_0\oplus\dots\oplus a_j$, $j\le n-2$, are a bijection onto
+$\{0,1\}^{n-1}$ (H1); with $s_j=1-2\sigma_j$ the measure
+$\pi\propto\bigl(\tfrac{q-1}{q+1}\bigr)^{|\vec a|}$ becomes a nearest-neighbour
+Ising chain with \emph{fixed} boundary spins $s_{-1}=+1$, $s_{n-1}=(-1)^p$ (H2),
+whose two-point function is
+\[
+   \mathbb E[s_js_l]=\frac{\rho^{|j-l|}+\sigma\rho^{\,n-|j-l|}}{1+\sigma\rho^{n}},
+   \qquad \rho=\frac1q,\quad \sigma=(-1)^p ,
+\]
+and the closed form is affine in $s$ (H3). Every clause was checked against
+enumeration of the class, residual $\le5\times10^{-15}$ at $q=2,3,5$,
+$n=6,8,10$, both parities. The correlation length is $1/\ln q$ --- one number,
+about $\pi$ only, and the crux of all three amplitudes. \textbf{The resulting
+constants are family-specific and belong in
+\texttt{families/graphs/path/theory.tex}}, not here; they are quoted in the
+Theorist's report and notes for that document's owner.
+\end{remark}
+
 \subsection{The orbit amplitude: when a cluster amplitude has no constant in
 it}
 \label{sec:orbitamplitude}

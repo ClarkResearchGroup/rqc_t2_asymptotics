@@ -3479,6 +3479,124 @@ is $2T$ and getting it wrong changes the asymptotic form
 (\texttt{numerics.tex} \S3).
 \end{remark}
 
+\subsection{The $L^1$/$L^2$ ratio of a dominant eigenvector: what $\sqrt{2/\pi}$
+costs}
+\label{sec:l1l2ratio}
+
+%% T28. Added by the Theorist. Companion to convergence_reductions.tex
+%% sec:labelsum: that section reduces every weak amplitude to exact transfer-
+%% matrix moments EXCEPT one, E_pi|u_1|, which is distributional. It is an
+%% approximation, so it is filed here and not there.
+
+At rank $1$ the additive amplitude of \eqref{eq:additiveamp} collapses to a
+product of two scalars, and the collapse is a theorem rather than a convention:
+
+\begin{lemma}[the rank-1 additive amplitude, and its Gaussian
+value]\label{lem:kurtosisratio}
+\textbf{[DERIVED for (1); (2) is an asymptotic with the error term stated]}
+Let $\cK$ act on one closed class, reversible with respect to $\pi$
+(\textbf{A6}, \textbf{A7} of \texttt{convergence\_reductions.tex}).
+\begin{enumerate}
+  \item \textbf{Exact.} $\mathbb E_\pi[u_1]=0$
+        (\texttt{convergence\_reductions.tex} Lemma~\texttt{lem:zeromean}), so
+        $\mathbb E_\pi[u_1^{+}]=\tfrac12\mathbb E_\pi|u_1|$ and
+        \eqref{eq:additiveamp} at $r=1$ is exactly
+        \[
+           A_{\rm aw}\;=\;\max_{\vec b}|u_1(\vec b)|\;\cdot\;
+                          \mathbb E_\pi|u_1| .
+        \]
+        The second factor is a property of the eigenvector alone --- no label,
+        no depth --- and it is the \emph{only} part of any weak amplitude that
+        is not a moment.
+  \item \textbf{Asymptotic.} If $u_1$, as a random variable under $\pi$,
+        converges to a standard normal, then
+        $\mathbb E_\pi|u_1|\to\sqrt{2/\pi}=0.797885$, and the first correction
+        is the excess kurtosis:
+        \[
+          \mathbb E_\pi|u_1|=\sqrt{\tfrac2\pi}
+             \Bigl(1-\tfrac{\gamma_2}{24}+O(\gamma_2^2,\gamma_4)\Bigr),
+          \qquad \gamma_2=\frac{\kappa_4(u_1)}{\kappa_2(u_1)^2}.
+        \]
+        Odd cumulants do not enter: $|x|$ is even and the odd Edgeworth terms
+        are odd, so they integrate to zero against it.
+\end{enumerate}
+\end{lemma}
+
+\noindent\textbf{Where $\gamma_2$ comes from, when the eigenvector is affine in
+a field.} Under the hypotheses of
+\texttt{convergence\_reductions.tex} Lemma~\texttt{lem:labelsum} --- $u_1\propto
+\sum_j\varphi_js_j+w$ with $s$ a Markov field --- the cumulants are the field's
+own, contracted with the coefficient profile:
+\[
+   \kappa_2=C_2\sum_j\varphi_j^2+O(1),\qquad
+   \kappa_4=C_4\sum_j\varphi_j^4+O(1),\qquad
+   \gamma_2=\frac{C_4}{C_2^{2}}\cdot
+            \frac{\sum_j\varphi_j^4}{\bigl(\sum_j\varphi_j^2\bigr)^{2}},
+\]
+with $C_2,C_4$ the second and fourth derivatives at $h=0$ of the field's
+per-site cumulant generating function, i.e.\ of $\log$ of the Perron root of the
+transfer matrix tilted by $e^{hs}$. For a two-state chain with alignment weight
+$e^{K}$ that root is $e^{K}\cosh h+\sqrt{e^{2K}\sinh^2h+e^{-2K}}$, giving
+\begin{equation}\label{eq:c2c4}
+   C_2=A,\qquad C_4=A-3A^3,\qquad A:=e^{2K} .
+\end{equation}
+So $\gamma_2<0$ whenever $A>1/\sqrt3$, which is every ferromagnetic chain:
+\textbf{a bounded-spin field is platykurtic, $\mathbb E_\pi|u_1|$ approaches
+$\sqrt{2/\pi}$ from \emph{above}, and substituting the Gaussian value
+\emph{under}-states the additive amplitude.} That is the
+certificate-manufacturing direction, so it is worth a number rather than a
+shrug; on the family below the deficit is $0.54/n$ at $q=2$, i.e.\ $3.4\%$ at
+$n=16$ and $0.2\%$ at $n=256$.
+
+\begin{remark}[is the Gaussian limit legitimate here? --- and the check that
+cannot answer it]\label{rem:cltlegit}
+\textbf{The CLT needed is not the one this project has already used.}
+\texttt{convergence\_reductions.tex}'s discussion of its overshoot identity
+\texttt{eq:overshoot} records a check on a product of $n$ independent two-state chains, where
+$u_1$ is a sum of \emph{independent} per-site terms and is therefore
+``Gaussian by construction'' --- that check confirmed the ratio
+$\|u_1\|_2/\|u_1\|_1=\sqrt{\pi/2}$ in the one regime where the answer is
+forced, and it is not evidence for any family. What is needed under
+\texttt{lem:labelsum} is a CLT for a \emph{weighted sum over a mixing field}:
+the summands are dependent, the weights $\varphi_j$ vary, and what supplies it
+is exponential decay of $\mathbb E[s_js_l]$ together with
+$\sum_j\varphi_j^2\to\infty$. That is standard, and it is a different theorem;
+\textbf{it must be claimed per family, from the field's correlation length, and
+not inherited.} It fails exactly where the correlation length grows with $n$,
+which is where the field is critical --- and nothing in the amplitude machinery
+would signal that.
+\end{remark}
+
+\begin{remark}[worked instance, and it settles a sector of the overshoot
+table]\label{rem:pathkurt}
+\textbf{[VERIFIED]} \texttt{graphs/path}, same-sign, top mode. The field is the
+wall-spin Ising chain of
+\texttt{convergence\_reductions.tex} Remark~\texttt{rem:pathlabelsum}, with
+$A=e^{2K}=(q+1)/(q-1)$ and $\varphi_j=\sin(\pi(j+1)/n)$, so
+$\sum\varphi_j^4/(\sum\varphi_j^2)^2=(3n/8)/(n/2)^2=3/(2n)$ and
+\[
+   \gamma_2=\frac{3}{2n}\Bigl(\frac1A-3A\Bigr),\qquad
+   \mathbb E_\pi|u_1|=\sqrt{\tfrac2\pi}
+      \Bigl(1+\frac{q^2+4q+1}{8(q^2-1)\,n}+O(n^{-2})\Bigr).
+\]
+Checked against the exact characteristic function (a transfer-matrix product,
+so no sampling) at $n=16,32,64,128,256$ and $q=2,3,5$: after subtracting the
+$1/n$ term the residual is $O(n^{-2})$ with $n^2\times$ residual flat at
+$1.69$, $0.68$, $0.32$ --- i.e.\ the coefficient is confirmed, not fitted. Both
+parity blocks agree to $O(n^{-2})$.
+
+\textbf{Consequence for \texttt{eq:overshoot}.} This is the first family whose
+$\|u_1\|_2/\|u_1\|_1$ is \emph{derived} rather than measured, and it is the
+Gaussian value $\sqrt{\pi/2}=1.2533$, approached from below ($1.2506$ at
+$n=256$, $q=2$). The measured table there reports $1.02$ and $1.006$ for
+\texttt{perfect\_matching} and \texttt{graphs/complete} in the \emph{same-sign}
+sector at $n=4,5$ --- near-saturation, i.e.\ $|u_1|$ nearly constant on the
+class. Both readings are right and they are about different families:
+\textbf{``same-sign is nearly saturated'' is not a law, and the $n=4,5$ trend
+must not be carried to a family whose same-sign eigenvector is a sum over a
+chain.} The $\chi^2$ bridge on this family loses the full Gaussian $25\%$.
+\end{remark}
+
 \subsection{What the scheme needs, per notion, by assumption label}
 \label{sec:schemeassum}
 

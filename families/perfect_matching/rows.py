@@ -148,15 +148,12 @@ def row_functionals(Kblock, Hblock, rows):
     A declaration that is right by declaration and one that is right by
     coincidence are different states, and only the first survives a new `q`.
     """
-    tvd, pair, _ = NO.row_functionals(Kblock, Hblock, reference='closed_form')
-    K = np.asarray(Kblock, float)
-    H = np.asarray(Hblock, float)
-    i = np.arange(K.shape[0])
-    j = np.asarray(rows)
-    hd = H[i, j]
-    ok = hd > 0
-    diagonal = np.where(ok, K[i, j]/np.where(ok, hd, 1.0), 1.0) - 1.0
-    return tvd, pair, diagonal
+    # SF4 has been promoted: `shared` now takes `rows=` and reads
+    # `K[i, rows[i]]`, so this wrapper is a call.  The hand-rolled diagonal it
+    # used to carry agreed with the promoted one to 0.0 exactly -- checked over
+    # both sectors, n = 6, 8, 10, T = 1, 4, 8 -- before it was removed.
+    return NO.row_functionals(Kblock, Hblock, reference='closed_form',
+                              rows=rows)
 
 
 def best_row_with_multiplicity(values, block_rows, rows, n,

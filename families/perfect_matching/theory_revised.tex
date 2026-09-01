@@ -335,17 +335,798 @@ then take the resulting closed form and hope it generalizes to other paths.
 The purpose of this section is to present each calculation in some detail ---
 mostly math, with only as much text as the calculation needs.}
 
+%% ===================================================================
+%% SECTION 3 WRITTEN 2026-09-01 (Theo, Theorist).  Sections 1 and 2 were
+%% NOT touched; where a derivation here disagrees with Section 2 the
+%% disagreement is stated in the handover note, not edited in place.
+%%
+%% PROVENANCE RULE APPLIED THROUGHOUT.  Every number below is either
+%% (a) recomputed here from `addstrong_deep.constants(q)` /
+%%     `addstrong_deep.zero_form_depth` / `ladder.lam_star`, or
+%% (b) measured on a from-scratch same-sign shell chain built for this
+%%     section from the pair rule alone, importing nothing from
+%%     `lumped.py` / `ladder.py`, so its agreement with `theory.tex`'s
+%%     recorded lambda_1 table is EVIDENCE and not a guard.  That chain
+%%     reproduces theory.tex sec:lamstar's lambda_1 column
+%%     (0.4160326787 / 0.4079096734 / 0.4050391633 / 0.4039300064 at
+%%     n = 64/128/200/256) and its residual*n^2 column to all printed
+%%     digits.
+%% NOTHING is taken from theory.tex on that file's own authority.
+%% ===================================================================
+
+Two conventions, used everywhere below without further comment. Write
+\begin{equation}\label{eq:d-symbols}
+\lambda_\infty=\frac{2}{q^2+1},\qquad
+m=\frac{2q^2}{q^2+1},\qquad
+g_\infty=\log\frac1{\lambda_\infty}=\log\frac{q^2+1}{2},\qquad
+g_n=\log\frac1{\lambda_*(n,q)} ,
+\end{equation}
+and let $\Pi$ be the sector's stationary label measure, $\langle
+f,h\rangle_\Pi=\sum_b\Pi(b)f(b)h(b)$. Layers are i.i.d.\ (\textbf{A2} of
+\texttt{theory/convergence\_reductions.tex}), so $\cK^T$ is the $T$-th power of
+one kernel; each sector is reversible in the $\Pi$ gauge (\textbf{A6}), so
+$\cK$ is self-adjoint for $\langle\cdot,\cdot\rangle_\Pi$ with real spectrum
+and a $\Pi$-orthonormal eigenbasis $\psi_0=1,\psi_1,\psi_2,\dots$. Both are
+used in every subsection; neither is re-cited below.
+
+%% -------------------------------------------------------------------
 \subsection{Dominant eigenspace}
+\label{sec:d-eigenspace}
 
+\paragraph{The layer, exactly.} In the same-sign sector a label is
+$a\in\{0,1\}^n$, $a_i=1$ meaning site $i$ carries the antisymmetric part of the
+two-copy space ($\dim d_-=q(q-1)/2$) and $a_i=0$ the symmetric part ($\dim
+d_+=q(q+1)/2$). One layer draws a perfect matching and applies an independent
+Haar gate to each matched pair. The two-copy Haar twirl on a pair commutes with
+the pair's swap, so it \emph{preserves the pair's global $S_2$ sector} and
+randomises inside it; the pair's global sector is $a_i\oplus a_j$. Hence, for
+each matched pair,
+\begin{equation}\label{eq:d-pairrule}
+\boxed{\ \text{one layer resamples $(a_i,a_j)$ from $\Pi$ conditioned on
+$a_i\oplus a_j$.}\ }
+\end{equation}
+Two exact consequences. \emph{(i)} $\Pi(a)\propto d_+^{\,n-|a|}d_-^{\,|a|}
+\propto\big(\tfrac{q+1}2\big)^{n-|a|}\big(\tfrac{q-1}2\big)^{|a|}$ is a
+\textbf{product measure}, with per-site density
+$u_*=\tfrac{q-1}{2q}$. \emph{(ii)} $|a|\bmod2$ is conserved, so the sector
+splits into two ergodic classes (\textbf{A7}) and every spectral statement
+below is inside the even class. Explicitly, writing $p_{11}=\Pi(11\mid
+a_i\oplus a_j=0)=\tfrac{(q-1)^2}{2(q^2+1)}$, a parity-$0$ pair emits $2$ marked
+sites with probability $p_{11}$ and $0$ otherwise, and a parity-$1$ pair emits
+exactly $1$.
+
+\paragraph{The lumping, and exactly what it licenses.} The layer law is
+$S_n$-invariant, so $\cK$ commutes with the site permutation action; by
+\texttt{lem:equivariance} (\texttt{theory/convergence\_reductions.tex}
+\S\texttt{sec:lumped}) the partition of $\{0,1\}^n$ into weight classes is an
+\emph{exact} lumping and the $(n{+}1)$-state shell chain
+$W(h,h')$ is exact at every $n$.
+
+\begin{remark}[what the lumping does \emph{not} say]\label{rem:d-lumpscope}
+It says the weight-constant subspace is $\cK$-invariant, hence that
+$\operatorname{spec}(W)\subseteq\operatorname{spec}(\cK)$ with weight-constant
+eigenvectors. It does \emph{not} say that a given weight-constant function is
+an eigenvector. That inference is the standing hazard \texttt{rem:baredressed}
+of \texttt{theory/approximations.tex}, and it is live in this subsection: the
+closed form $\Lambda\big(q(1-2h/n)\big)$ below is an \emph{asymptotic} form for
+the eigenvector, not the eigenvector, and \S\ref{sec:d-eigasym} measures the
+gap.
+\end{remark}
+
+\paragraph{The mean map, derived and exact at finite $n$.} Let $h=|a|$ and use
+the \emph{domain-wall} coordinate
+\begin{equation}\label{eq:d-vcoord}
+v\;=\;q\Big(1-\frac{2h}{n}\Big),\qquad\text{so } h=nu,\ u=\frac{q-v}{2q},
+\qquad v=1\iff u=u_*,\qquad v=q\iff h=0 .
+\end{equation}
+Under a uniform perfect matching with $h$ marked sites, the number $S$ of
+parity-$1$ pairs has $\mathbb E[S\mid h]=\tfrac{h(n-h)}{n-1}$ exactly, and each
+parity-$0$ pair emits $r:=2p_{11}=\tfrac{(q-1)^2}{q^2+1}$ marked sites on
+average, so
+\begin{equation}\label{eq:d-drift}
+\mathbb E[h'\mid h]\;=\;(1-r)\,\frac{h(n-h)}{n-1}\;+\;\frac{nr}{2},
+\qquad 1-r=\frac{2q}{q^2+1}=q\lambda_\infty .
+\end{equation}
+Rewriting \eqref{eq:d-drift} in the coordinate \eqref{eq:d-vcoord} gives, with
+\emph{no} remainder,
+\begin{equation}\label{eq:d-meanmapN}
+\boxed{\
+F_n(v)\;=\;F(v)\;+\;\frac{v^2-q^2}{(q^2+1)(n-1)},\qquad
+F(v)=\frac{v^2+q^2}{q^2+1}\ }
+\end{equation}
+--- the quadratic mean map of \S\ref{sec:eigenspace}, with an exact $O(1/n)$
+finite-size term. ($F$ has an attracting fixed point $v=1$ with multiplier
+$\lambda_\infty$ and a repelling one $v=q^2$ with multiplier $m$; the same
+$F$ governs the mixed sector, with a \emph{different} finite-$n$ term ---
+\S\ref{sec:d-addstrong}.)
+
+\paragraph{The linearizer $\Lambda$, derived rather than posited.} From
+$F(v)-1=\frac{(v-1)(v+1)}{q^2+1}=\lambda_\infty(v-1)\frac{1+v}{2}$,
+\[
+\lambda_\infty^{-k}\big(F^{k}(v)-1\big)\;=\;(v-1)\prod_{j=0}^{k-1}\frac{1+v_j}{2},
+\qquad v_0=v,\ v_{j+1}=F(v_j),
+\]
+so the limit exists on the interior and \emph{is} the product of
+\S\ref{sec:eigenspace}:
+\begin{equation}\label{eq:d-lambda}
+\Lambda(v)\;=\;\lim_{k\to\infty}\lambda_\infty^{-k}\big(F^{k}(v)-1\big)
+\;=\;(v-1)\prod_{k\ge0}\frac{1+v_k}{2},
+\qquad
+\Lambda(F(v))=\lambda_\infty\Lambda(v),\quad\Lambda'(1)=1 .
+\end{equation}
+So $\Lambda(v)$ is exactly ``the amplitude with which a fluid trajectory
+started at $v$ approaches the fixed point''. At $q=2$,
+$\Lambda(q)=2.545195317$ and
+$\gamma(q):=\Lambda(q)^2/(q^2-1)=2.159339733$.
+
+\subsubsection*{The eigenvector: what is exact and what is asymptotic}
+\label{sec:d-eigasym}
+
+The claim of \S\ref{sec:eigenspace} is that
+$\psi_*(b)=\sqrt{n/(q^2-1)}\;\Lambda\big(q(1-2|b|/n)\big)$ is the subdominant
+eigenvector, $\Pi$-normalised. Measured on the from-scratch shell chain
+(even class, $q=2$), with $g$ that function:
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+$n$ & $32$ & $64$ & $128$ & $256$\\
+\midrule
+$\langle g,g\rangle_\Pi$ (target $1$) & $1.3291$ & $1.1613$ & $1.0797$ & $1.0396$\\
+fraction of $\|g\|^2_\Pi$ on $\psi_1$ & $0.9465$ & $0.9709$ & $0.9847$ & $0.9921$\\
+\ldots\ on the \emph{stationary} mode $\psi_0$ & $0.0523$ & $0.0290$ & $0.0153$ & $0.0079$\\
+\ldots\ on all modes $\psi_{k\ge2}$ & $0.0012$ & $0.0001$ & $<10^{-4}$ & $<10^{-4}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both deficits are $O(1/n)$ and \textbf{essentially all of the deficit is the
+stationary component}: $g$ is not $\Pi$-centred, $\langle g,1\rangle_\Pi\ne0$.
+After centring --- which every deviation readout in \S\ref{sec:d-anticon}
+onwards does automatically --- the residual misalignment is below $10^{-2}$ in
+$\Pi$-norm already at $n=64$. So:
+\begin{equation}\label{eq:d-eigstatus}
+\psi_1(b)\;=\;\sqrt{\frac{n}{q^2-1}}\ \Lambda\!\Big(q\big(1-\tfrac{2|b|}{n}\big)\Big)
+\;\big(1+O(n^{-1})\big)\ \text{ in }\Pi\text{-norm, after centring} ,
+\end{equation}
+an $n\to\infty$ statement, \textbf{not} an identity at finite $n$
+(Rem.~\ref{rem:d-lumpscope}). The normalisation $\sqrt{n/(q^2-1)}$ is not
+cosmetic: it is what makes $\psi_1(\vec0)^2=\gamma(q)\,n$, which is the
+amplitude of every same-sign row below.
+
+\subsubsection*{The eigenvalue: three separate facts}
+
+\paragraph{(a) $\lambda_1\ge\lambda_\infty$ at every $n$ and $q$, exactly.}
+Take the centred linear function $\varphi(a)=|a|-nu_*$. Under
+\eqref{eq:d-pairrule} a layer replaces $\varphi$ by its conditional expectation
+given the $n/2$ pair parities, i.e.\ by an orthogonal projection $\Pi_M$ (in
+$L^2(\Pi)$) that depends on the matching $M$ only. Since $\Pi$ is a product
+measure the pair parities are i.i.d.\ with
+$\mathbb P(\text{parity }1)=2u_*(1-u_*)=\frac{q^2-1}{2q^2}$, and the projected
+function is $\sum_{P}f(\text{parity}_P)$ with
+$f(1)-f(0)=\frac{2q}{q^2+1}$. Hence for \emph{every} matching
+\[
+\frac{\|\Pi_M\varphi\|^2_\Pi}{\|\varphi\|^2_\Pi}
+=\frac{\frac n2\cdot\frac{4q^2}{(q^2+1)^2}\cdot
+       \frac{(q^2-1)(q^2+1)}{4q^4}}{n\,u_*(1-u_*)}
+=\frac{2}{q^2+1}=\lambda_\infty ,
+\]
+so $\langle\varphi,\cK\varphi\rangle_\Pi/\|\varphi\|_\Pi^2=\lambda_\infty$
+identically and $\lambda_1\ge\lambda_\infty$. \textbf{[D, unconditional given
+A6]}; verified to $\le6\times10^{-16}$ on the from-scratch chain at
+$q=2,3,5$ and $n=8,16,32,64,128$.
+
+\paragraph{(b) The $1/n$ term is \emph{not} the mean map's multiplier.}
+$F_n$ of \eqref{eq:d-meanmapN} has attracting fixed point
+$v_-=\big(1-\tfrac{q^2}{q^2-1}e^2\big)/(1+e)$ with $e=1/(n-1)$, and multiplier
+\begin{equation}\label{eq:d-fprime}
+F_n'(v_-)=\frac{2(1+e)v_-}{q^2+1}=\lambda_\infty\Big(1-\frac{q^2}{q^2-1}e^2\Big)
+=\lambda_\infty+O(n^{-2}),
+\end{equation}
+so linearising the fluid closure reproduces $\lambda_\infty$ and \textbf{misses
+the entire $1/(n-1)$}. This is the same trap the mixed-sector coordinate has
+(\texttt{theory.tex} \S\texttt{sec:meanmap}); it is stated here because
+\eqref{eq:d-fprime} is the first thing one writes down and it is wrong by
+$4\%$ at $n=64$, $q=2$.
+
+\paragraph{(c) Where the $1/n$ does come from: one mode coupling, derived.}
+$\cK\varphi$ is \emph{quadratic}, by \eqref{eq:d-drift}: with $x=h-h_*$,
+$\mathbb E[h'\mid h]-h_*=Ax-Cx^2$ and $C=\frac{1-r}{n-1}=\frac{q\lambda_\infty}{n}
+\big(1+O(n^{-1})\big)$. So $\varphi$ leaks into the second Hermite mode.
+Normalise $\varphi_1=x/\sigma$ and $\varphi_2=(x^2-\sigma^2)/(\sigma^2\sqrt2)$
+with $\sigma^2=nu_*(1-u_*)=\frac{n(q^2-1)}{4q^2}$; then, using only
+$\mathbb E x^3=o(\sigma^3)$ and $\operatorname{Var}(x^2)=2\sigma^4(1+o(1))$
+(the CLT for the product measure $\Pi$),
+\begin{equation}\label{eq:d-offdiag}
+\langle\varphi_1,\cK\varphi_2\rangle_\Pi=-C\sigma\sqrt2\,(1+o(1))
+=-\lambda_\infty\sqrt{\frac{q^2-1}{2n}}\,(1+o(1))
+=-\sqrt{\frac{\lambda_\infty(1-\lambda_\infty)}{n}}\,(1+o(1)),
+\end{equation}
+the last step being the identity
+$\lambda_\infty^2\frac{q^2-1}{2}=\lambda_\infty(1-\lambda_\infty)$. With
+$\langle\varphi_2,\cK\varphi_2\rangle_\Pi\to\lambda_\infty^2$, two-mode
+second-order perturbation theory gives
+\begin{equation}\label{eq:d-rate-derived}
+\boxed{\
+\lambda_1=\lambda_\infty
++\frac{\langle\varphi_1,\cK\varphi_2\rangle^2_\Pi}
+       {\lambda_\infty-\lambda_\infty^2}+o(n^{-1})
+=\lambda_\infty+\frac1n+o(n^{-1})\ }
+\end{equation}
+--- \textbf{and the coefficient is $1$, and $q$-independent, because
+$\lambda_\infty(1-\lambda_\infty)$ cancels between numerator and denominator.}
+That cancellation is the whole content of the ``$q$-independent $1/N$ term''
+recorded in \S\ref{sec:f-rate}; it is not a coincidence and it is not fitted.
+
+\emph{Status and what is measured rather than proved.} \textbf{[D]} for
+\eqref{eq:d-offdiag} and the mechanism; the two inputs
+$\langle\varphi_1,\cK\varphi_2\rangle\sqrt n\to
+-\sqrt{\lambda_\infty(1-\lambda_\infty)}$ and
+$\langle\varphi_2,\cK\varphi_2\rangle\to\lambda_\infty^2$, and the claim that
+the modes $k\ge3$ contribute $o(1/n)$, are \textbf{[V]} on the from-scratch
+chain at $q=2,3,5$, $n\le256$:
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+$n$ & $16$ & $32$ & $64$ & $128$ & $256$\\
+\midrule
+$(\lambda_1-\lambda_\infty)(n-1)$, $q=2$ & $1.19319$ & $1.02532$ & $1.01006$ & $1.00453$ & $1.00215$\\
+\hfill $q=3$ & $1.00812$ & $0.99595$ & $0.99698$ & $0.99826$ & $0.99908$\\
+\hfill $q=5$ & $0.97751$ & $0.98448$ & $0.99085$ & $0.99500$ & $0.99738$\\
+$-\sqrt n\,\langle\varphi_1,\cK\varphi_2\rangle_\Pi$, $q=2$
+  ($\to0.489898$) & $0.50862$ & $0.49774$ & $0.49377$ & $0.49182$ & $0.49086$\\
+two-mode estimate of $\lambda_1$, $q=2$
+  & $0.47919$ & $0.43429$ & $0.41635$ & $0.40799$ & $0.40395$\\
+exact $\lambda_1$, $q=2$
+  & $0.47955$ & $0.43307$ & $0.41603$ & $0.40791$ & $0.40393$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $n=256$ the two-mode estimate accounts for the excess over $\lambda_\infty$
+to $0.5\%$ of the excess, improving with $n$.
+
+\paragraph{$1/(n-1)$ versus $1/n$.} \eqref{eq:d-rate-derived} derives $1/n$;
+\eqref{eq:rate} is written with $1/(n-1)$. The two differ at $O(n^{-2})$, which
+is the order \eqref{eq:rate} already discards, so \emph{as asymptotic
+statements they are the same statement}. The choice of $1/(n-1)$ is a
+finite-$n$ calibration choice and is \textbf{not} derived here: the amplitudes
+$\gamma(q)$ and the strong row's constants were calibrated against it, so
+refining $\lambda_*$ and refitting the amplitudes is one change and not two
+(\texttt{theory.tex}, ``The subdominant eigenvalue --- which $1/N$ to use''). Measured residual after
+subtracting the $1/(n-1)$ form, $\times n^2$: $0.6540$, $0.5842$, $0.5530$,
+$0.5309$ at $n=64,128,256,1024$ ($q=2$), settling on $a_2-1\approx0.524$; the
+$q=3$ value is $\approx-0.24$, so \textbf{the $O(n^{-2})$ coefficient is
+$q$-dependent even though the $1/n$ one is not}, and must not be carried
+across $q$.
+
+%% -------------------------------------------------------------------
 \subsection{Anticoncentration}
+\label{sec:d-anticon}
 
+\paragraph{The object, and its exact spectral form.} Anticoncentration is the
+relative excess of the return probability at the all-identity label,
+\begin{equation}\label{eq:d-acexact}
+\operatorname{AC}(n,T)=\frac{\cK^T(\vec0,\vec0)}{\Pi(\vec0)}-1
+=\sum_{k\ge1}\lambda_k^{\,T}\,\psi_k(\vec0)^2 ,
+\end{equation}
+which is exact given \textbf{A2} and \textbf{A6} (self-adjointness gives
+$\cK^T(b,b')/\Pi(b')=\sum_k\lambda_k^T\psi_k(b)\psi_k(b')$; the $k=0$ term is
+the $1$ that is subtracted). Every term is non-negative, so \emph{any
+truncation of \eqref{eq:d-acexact} under-states $\operatorname{AC}$ and
+therefore under-states the depth} --- the unsafe direction, and it is forced,
+not incidental.
+
+\paragraph{The approximation: rank one.} Keep $k=1$. By
+\eqref{eq:d-eigstatus}, $\psi_1(\vec0)^2=\frac{n}{q^2-1}\Lambda(q)^2=\gamma(q)n$
+(the extremal label $h=0$ sits at $v=q$, the \emph{interior} reading of
+$\Lambda$), so
+\begin{equation}\label{eq:d-ac}
+\operatorname{AC}(n,T)\;\simeq\;A\,\lambda_*^{\,T},\qquad
+A=\gamma(q)\,n=\frac{\Lambda(q)^2}{q^2-1}\,n .
+\end{equation}
+Inverting $A\lambda_*^T=\varepsilon$ gives \eqref{eq:rv-acdepth} exactly.
+\textbf{The path is: $n\to\infty$ first} (for $\Lambda$ and for
+\eqref{eq:d-eigstatus}), \textbf{then $T\to\infty$} (for the rank-one
+truncation), \textbf{then invert}. Measured on the from-scratch chain
+at $q=2$, $\operatorname{AC}$ against $\gamma n\lambda_*^T$:
+$1.0418\times10^{-2}$ vs.\ $1.0426\times10^{-2}$ ($n=256$, $T=12$);
+$2.756\times10^{-4}$ vs.\ $2.775\times10^{-4}$ ($T=16$).
+
+\paragraph{What was dropped, and when it stops being small.} Two things.
+\emph{(i)} The modes $k\ge2$; they are the subject of \S\ref{sec:d-relweak},
+where they are \emph{resummed} rather than dropped. The rank-one form is
+usable only above the \emph{handover depth} $T_h$ at which a single
+exponential is within $1\%$ of the exact curve, measured $T_h=12,12,12,13,13$
+at $n=64,\dots,1024$ --- and the $\varepsilon=10^{-2}$ crossing sits at or just
+\emph{below} $T_h$, which is why this row's residual behaves differently in
+band and deep. \emph{(ii)} The $O(1/n)$ of \eqref{eq:d-eigstatus}. In the
+amplitude that is an affine correction $A(n)=\gamma(q)n+d$ with a fitted
+$d=\fitted{-4.0911}$ at $q=2$; the fitted slope $2.159056$ recovers
+$\gamma(2)=2.159339733$ to $1.3\times10^{-4}$ relative, so $d$ is the only new
+constant and it is worth $\approx-2.068/n$ layers.
+
+%% -------------------------------------------------------------------
 \subsection{Relative Error (Weak)}
+\label{sec:d-relweak}
 
+\paragraph{The reduction to one entry.} The weak relative error is
+$\varepsilon_r(T)=\max_{b,b'}\big|\cK^T(b,b')/\Pi(b')-1\big|$. Two steps take
+it to \eqref{eq:d-acexact}. First, under \textbf{A1$''$} the pairwise max
+equals the \emph{diagonal} max (\texttt{lem:gramcollapse}, whose hypothesis is
+discharged outright for every gate-rule i.i.d.\ family by
+\texttt{cor:gramgaterule} --- \texttt{perfect\_matching} is one), so only
+$b=b'$ matters. Second, the diagonal max sits at the all-identity label: a
+\textbf{dominant-label claim}, measured $q=2$, $n=4$--$64$, $T\le16$, with
+$\operatorname{AC}=\varepsilon_r$ for all $T\ge T^*$, $T^*=3$ for $6\le n\le12$
+and $T^*=2$ for $n\ge14$; below $T^*$ anticoncentration is a strict lower
+bound, and at $n=4$ there is no such depth (a weight-$2$ row wins by $51.9\%$).
+Inside that range the two notions are \emph{the same number}, which is why
+\S\ref{sec:rv-ac} carries one formula for both.
+
+\paragraph{The one difference: the tower is resummed, not truncated.} The
+$k\ge2$ terms of \eqref{eq:d-acexact} are not dropped here. Measured on the
+from-scratch chain ($q=2$), the spectrum and the return amplitudes obey
+\begin{equation}\label{eq:d-tower}
+\lambda_k\;\longrightarrow\;\lambda_1^{\,k},
+\qquad
+\psi_k(\vec0)^2\;\longrightarrow\;\frac{(\gamma(q)n)^k}{k!}
+\qquad(n\to\infty,\ k\text{ fixed}),
+\end{equation}
+\begin{center}
+\small
+\begin{tabular}{lrrrr|rrrr}
+\toprule
+& \multicolumn{4}{c|}{$\lambda_k/\lambda_1^k$}
+& \multicolumn{4}{c}{$\psi_k(\vec0)^2\,k!\,/(\gamma n)^k$}\\
+$n$ & $k{=}1$ & $2$ & $3$ & $4$ & $k{=}1$ & $2$ & $3$ & $4$\\
+\midrule
+$32$  & $1$ & $1.2363$ & $2.0300$ & $2.8913$ & $0.9636$ & $0.6027$ & $0.0593$ & $0.0002$\\
+$64$  & $1$ & $1.1056$ & $1.3521$ & $1.8413$ & $0.9738$ & $0.7454$ & $0.4492$ & $0.2154$\\
+$128$ & $1$ & $1.0516$ & $1.1622$ & $1.3499$ & $0.9855$ & $0.8576$ & $0.6590$ & $0.4466$\\
+$256$ & $1$ & $1.0256$ & $1.0785$ & $1.1627$ & $0.9924$ & $0.9248$ & $0.8092$ & $0.6649$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Substituting \eqref{eq:d-tower} into \eqref{eq:d-acexact} sums the exponential
+series:
+\begin{equation}\label{eq:d-relweak}
+\boxed{\ \varepsilon_r(T)\;=\;\exp\!\big(D(T)\big)-1,\qquad
+D(T)=\gamma(q)\,n\,\lambda_*^{\,T}\ }
+\end{equation}
+so \eqref{eq:d-relweak} is \eqref{eq:d-ac} with the whole tower restored, and
+inverting it is \eqref{eq:rv-acdepth} with $\varepsilon$ replaced by
+$\log(1+\varepsilon)$.
+
+\begin{remark}[the order of limits in \eqref{eq:d-tower}, and it is visible in
+the numbers]\label{rem:d-towerpath}
+Both limits in \eqref{eq:d-tower} are ``$n\to\infty$ at fixed $k$'', and the
+table shows they are \textbf{not uniform in $k$}: at fixed $n$ the agreement
+degrades monotonically with $k$. So \eqref{eq:d-relweak} is an $n\to\infty$
+statement, and at finite $n$ it over-counts the tower slightly (the measured
+$\psi_k(\vec0)^2$ are all \emph{below} the Poisson values) while
+under-counting the rates (the measured $\lambda_k$ are all \emph{above}
+$\lambda_1^k$). The two errors have opposite signs, which is why
+\eqref{eq:d-relweak} is accurate well outside the range where either limit is.
+Measured at $n=256$, $q=2$, $T=8$: exact $\varepsilon_r=0.4930$, against
+$e^{D}-1=0.4795$ and the rank-one $D=0.3917$. \textbf{The resummation recovers
+$87\%$ of the truncation's error} and still under-reports, per the
+non-negativity above.
+\end{remark}
+
+\paragraph{The pairing rule, which is not optional.} \eqref{eq:d-relweak}'s
+$\log(1+\varepsilon)$ must be used with \eqref{eq:rate}'s $1/(n-1)$ form of
+$\lambda_*$; the cruder pairing ($\lambda_\infty+1/n$ with bare $\varepsilon$)
+is \emph{more} accurate in depth ($0.006$ layers against $0.018$ over
+$48\le n\le4096$, $q=2$) only by cancellation against the amplitude's own
+$O(1/n)$ deficit. Mixing the halves takes the accuracy of neither. The depth
+formula is accurate as a \emph{combination} and must not be decomposed into
+separately accurate pieces.
+
+%% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
+\label{sec:d-addweak}
 
+\paragraph{Unit and merger, both by proposition.} The additive error is
+$2\max_b\TVD$, the diamond-norm distance, by \texttt{prop:add}
+(\texttt{theory/convergence\_notions.tex}) --- \emph{derived} there, not
+assumed --- and the measurable error equals it at $k=2$ by
+\texttt{prop:meas}. \textbf{That second equality is a $k=2$ accident and is
+false at $k\ge3$}; it must never be restated without the caveat. Everything
+below is computed as a $\TVD$ and multiplied by $2$ once, at the end.
+
+\paragraph{The extremal row.} The max over $b$ is attained at
+$\{h=0,\ h=n\}$ --- one argmax set at every depth --- measured $q=2$, every
+even $n=4$--$80$, every $T=1$--$96$, with margin $1.007$--$6.14$ over the
+runner-up $h=1$; $n=4$ is the exception. $h=0$ and $h=n$ are the same row under
+\eqref{eq:d-pairrule}. Same interior point $v=q$ as \S\ref{sec:d-anticon}: one
+amplitude, two readouts.
+
+\paragraph{The readout closure, derived.} Under $\cK^T(\vec0,\cdot)$ the weight
+$|a|$ is, by the CLT for the (nearly product) law, approximately binomial with
+mean $nu_T$; under $\Pi$ it is binomial with mean $nu_*$; both are restricted
+to the even class and renormalised. Two binomials with the same variance
+$\sigma^2=nu_*(1-u_*)$ and means $nu_T$, $nu_*$ are, to leading order, two
+unit-variance Gaussians a standardised distance
+\[
+\Delta=\frac{n(u_T-u_*)}{\sigma}
+=\frac{n\,\frac{1-v_T}{2q}}{\frac{\sqrt n}{2q}\sqrt{q^2-1}}
+=\sqrt{\frac{n\,(v_T-1)^2}{q^2-1}}\ \equiv\ \sqrt{D_1(T)}
+\]
+apart, and $\TVD$ between two such Gaussians is
+$\operatorname{erf}(\Delta/2\sqrt2)$. Hence
+\begin{equation}\label{eq:d-erf}
+\Err(T)=\operatorname{erf}\!\Big(\tfrac12\sqrt{D_1(T)/2}\Big),
+\qquad
+D_1(T)=\frac{n\,(v_T-1)^2}{q^2-1} ,
+\end{equation}
+\textbf{i.e.\ $D_1$ is exactly the squared standardised displacement of the
+label statistic}, and the $\operatorname{erf}$ is the Gaussian $\TVD$ and
+nothing else. This is a third approximation on top of the fluid closure and the
+linearisation (\texttt{rem:closures}, \texttt{theory/approximations.tex}), not
+``the readout of the scheme''.
+
+\paragraph{Why the argument is $2T$.} Substituting the linearised orbit
+$v_T-1=\Lambda(q)\lambda_*^{\,T}(1+o(1))$ into \eqref{eq:d-erf},
+\begin{equation}\label{eq:d-2T}
+D_1(T)=\frac{n\Lambda(q)^2}{q^2-1}\,\lambda_*^{\,2T}
+=\big(\psi_1(\vec0)\,\lambda_*^{\,T}\big)^2
+=\gamma(q)\,n\,\lambda_*^{\,2T}
+=D(2T),
+\end{equation}
+with $D(s)=A\lambda_*^{\,s}$ the \emph{same} family as \eqref{eq:d-relweak}.
+So the $2T$ is not a convention: the relative readout is linear in the rank-one
+deviation and the additive readout is \emph{quadratic} in it, and the two rows
+share one amplitude $A=\gamma(q)n$ read at two arguments. One consequence, free
+and worth stating: $dT_{\rm rel}/d\log n=2\,dT_{\rm add}/d\log n$ for
+\emph{every} amplitude law.
+
+\paragraph{Inversion.} For $D\ll1$, $\operatorname{erf}(x)\simeq2x/\sqrt\pi$
+gives $\Err(T)\simeq\sqrt{A/2\pi}\,\lambda_*^{\,T}$, and the notion is
+$2\Err$:
+\begin{equation}\label{eq:d-addweak}
+\varepsilon_a(T)=2\sqrt{\frac{\gamma(q)n}{2\pi}}\ \lambda_*^{\,T}
+=\frac{2\Lambda(q)}{\sqrt{2\pi(q^2-1)}}\ \sqrt n\ \lambda_*^{\,T},
+\end{equation}
+which inverts to \eqref{eq:rv-addweakdepth}. \textbf{The path: $n\to\infty$
+(amplitude and CLT), then $T\to\infty$ (rank one), then $\varepsilon\to0$
+(small-argument $\operatorname{erf}$).} Measured against the exact
+$\TVD$ of the from-scratch chain, $n=256$, $q=2$: $1.7572\times10^{-4}$ exact
+against $1.7691\times10^{-4}$ from \eqref{eq:d-erf}, the $\operatorname{erf}$
+and its small-argument limit agreeing to six figures there.
+
+\begin{remark}[the factor $2$ has a recorded failure mode]\label{rem:d-unit}
+\eqref{eq:d-addweak}'s leading $2$ is \texttt{prop:add}'s and belongs to the
+\emph{notion}; the $\TVD$ curves of \texttt{ladder.py} do not carry it. Reading
+a $\TVD$ crossing as the notion is short by $\log2$ over the curve's
+\emph{local} rate --- $+1.247$ layers at $n=8$ and $+0.759$ at $n=1024$
+($q=2$, $\varepsilon=10^{-2}$), approaching
+$\log2/\log(1/\lambda_\infty)=0.7565$ only as $n\to\infty$, so the asymptotic
+constant is the wrong correction to use at small $n$ by half a layer.
+\end{remark}
+
+%% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
+\label{sec:d-addstrong}
 
+This is the row where the method's \emph{order of limits} does real damage, so
+the derivation is given in two halves: what the expansion is
+(\S\ref{sec:d-as-exp}), and then the same expansion treated two ways
+(\S\ref{sec:d-as-resum}) --- once truncated at its own leading order, which
+leaves an error that no amount of $n$ removes, and once resummed, which
+converges.
+
+\subsubsection{The expansion}
+\label{sec:d-as-exp}
+
+\paragraph{The label, and why the boundary.} The strong max is attained in the
+\emph{mixed} sector on a Pauli of support size $h=1$ (exhaustive over all
+$n{+}1$ weight classes at $q=2,3$, even $n=8,10,12$; and, on the $(j,i)$
+stabiliser chain, exhaustive over all $h$ at $q=2$ out to $n=100$ for
+$T\le40$). In the mixed sector's density coordinate the same derivation as
+\eqref{eq:d-drift}--\eqref{eq:d-meanmapN} --- a marked site's partner is
+unmarked with probability $\tfrac{n-h}{n-1}$, and a non-empty pair emits $1$
+marked site with probability $2\mu$ and $2$ with probability $(q^2-1)\mu$,
+$\mu=1/(q^2+1)$ --- gives, with $v=q^2(1-h/n)$,
+\begin{equation}\label{eq:d-meanmapmixed}
+F_n^{\rm mix}(v)=F(v)+\frac{v(v-q^2)}{(q^2+1)(n-1)} ,
+\end{equation}
+again with no remainder. \textbf{The correction carries a factor $(v-q^2)$, so
+the repelling fixed point is $v=q^2$ exactly at every $n$}, and the extremal
+label $h=1$ sits at
+\begin{equation}\label{eq:d-delta}
+v=q^2\Big(1-\frac1n\Big),\qquad \delta:=q^2-v=\frac{q^2}{n}\quad\text{exactly}.
+\end{equation}
+That is what makes the exponent below a derived number rather than an
+identification.
+
+\paragraph{The boundary blow-up.} By \texttt{lem:koenigsboundary}
+(\texttt{theory/approximations.tex}, \textbf{[D, unconditional]}),
+\begin{equation}\label{eq:d-blowup}
+\Lambda(q^2-\delta)=\beta(q)\,\delta^{-\alpha}\big(1+g_1\delta+O(\delta^2)\big),
+\qquad
+\alpha=\frac{\log(1/\lambda_\infty)}{\log m}
+      =\frac{\log\frac{q^2+1}{2}}{\log\frac{2q^2}{q^2+1}},
+\qquad
+g_1=\frac{\alpha F''(q^2)}{2m(1-m)} ,
+\end{equation}
+$\beta(q)=\lim_{\delta\to0}\Lambda(q^2-\delta)\delta^{\alpha}$ being $1$-periodic
+in $\log_m\delta$ rather than constant (peak-to-peak relative amplitude
+$\le10^{-10}$ at $q=2$, $1.78\times10^{-6}$ at $q=3$, so the row may be written
+as a pure power). The exponent is \emph{forced}: one step of $F$ multiplies
+$\delta$ by $m$ and $\Lambda$ by $\lambda_\infty$, so $\Lambda\delta^\alpha$ is
+invariant under the step, and $m^{-\alpha}=\lambda_\infty$ is the definition of
+$\alpha$. At $\delta=q^2/n$ this gives $\Lambda^2\propto n^{2\alpha}$, and with
+the explicit $n$ of the amplitude and the $\tfrac12$ of \eqref{eq:d-addweak},
+the row's $n$-scaling is $n^{\alpha+1/2}$. Write $p=\alpha+\tfrac12$;
+$\alpha(2)=1.949540$, $p(2)=2.449540$, $\beta(2)=35.347247$.
+
+\paragraph{Where the fluid closure fails, and what replaces it.} Reading
+$\Lambda$ at the deterministic point \eqref{eq:d-delta} is the fluid closure.
+It is exact once the label's support is $\Theta(n)$ and \emph{wrong at $O(1)$
+support}, which is where this label starts and where it spends its first
+$\log_m n$ layers. In that phase the layer acts on each marked site
+independently, so $h$ is a branching process with offspring generating function
+$f(z)=\frac{2z+(q^2-1)z^2}{q^2+1}$; and $v=1+(q^2-1)z$ conjugates $f$ to $F$
+identically, so \textbf{$p_1=f'(0)=\lambda_\infty$ exactly}
+(\texttt{lem:pgfconjugacy}). A trajectory with martingale value
+$W=\lim h_t/m^t$ carries fluid amplitude scaled by $W^{-\alpha}$, and
+$p_1=\lambda_\infty$ makes $W$'s lower tail exponent equal $\alpha$ exactly, so
+$\mathbb E[W^{-\alpha}]$ is \textbf{logarithmically divergent} --- the marginal
+case. Cut off by the observation time, this turns the constant amplitude into
+one \emph{linear in depth} (\texttt{prop:resonance}):
+\begin{equation}\label{eq:d-resonance}
+A(n,T)=A_{\rm fluid}(n)\cdot(a\tau+b)^2,
+\qquad
+a=\frac{\beta(q)\,(q^2-1)^{-\alpha-1}\log m}{\Gamma(\alpha)} ,
+\end{equation}
+with $a$ a pure function of the map ($2a=1.327711$ at $q=2$, $1.861062$ at
+$q=3$) and $b$ an origin that \texttt{prop:resonance} does \emph{not} derive.
+By \texttt{sec:readoutclock} the origin is set by the readout's saturation
+level, and in the $\ell^1$ clock
+$\tau_1=T-\frac{\alpha+1/2}{\log(1/\lambda_\infty)}\log n$ --- ``depth minus
+the depth the $n$-scaling law predicts'' --- the $n$-dependence is absorbed
+entirely. Dropping $b$, which costs $O(1/\tau_1)$, gives the row's implicit
+equation, with nothing fitted:
+\begin{equation}\label{eq:d-zero}
+\boxed{\
+\varepsilon\;=\;2a\,\tau_1\;\Lambda\!\big(q^2(1-1/n)\big)
+\sqrt{\frac{n}{2\pi(q^2-1)}}\;\lambda_*(n,q)^{T},
+\qquad
+\tau_1=T-\frac{\alpha+\tfrac12}{g_\infty}\log n\ }
+\end{equation}
+($=$ \texttt{eq:zero} of \texttt{theory/epsilon\_scaling.tex}; implemented by
+\texttt{addstrong\_deep.zero\_form\_eps}). \textbf{Note $2a$, not $a$: the $2$
+is \texttt{prop:add}'s notion factor} (Rem.~\ref{rem:d-unit}), carried once and
+visibly.
+
+\subsubsection{The same expansion, two ways}
+\label{sec:d-as-resum}
+
+Make the \emph{one} remaining approximation --- replace $\Lambda$ in
+\eqref{eq:d-zero} by its boundary power law \eqref{eq:d-blowup} at
+$\delta=q^2/n$, an error of $O(1/n)$ that shrinks with $n$ at any fixed
+$\varepsilon$ --- and take logs:
+\begin{equation}\label{eq:d-loglin}
+\log\varepsilon\;=\;C_0\;+\;\log\tau_1\;+\;p\log n\;-\;T\,g_n ,
+\qquad
+C_0=\log(2a)+\log\beta-\alpha\log q^2-\tfrac12\log\big(2\pi(q^2-1)\big),
+\end{equation}
+$C_0(2)=-0.3222038$. Write $\omega(q)=e^{-C_0}$; $\omega(2)=1.380166$,
+$\omega(3)=0.260711$. (\S\ref{sec:rv-addstrong}'s closed form for $\omega$ in
+terms of $\alpha,\beta,\Gamma$ is exactly $e^{-C_0}$; checked to $14$ digits at
+$q=2,3,5$.) \textbf{$\tau_1$ occurs on both sides of \eqref{eq:d-loglin} ---
+linearly through $T$ and inside a logarithm --- and everything that follows is
+about how that self-consistency is handled.}
+
+\paragraph{Path A: send $\lambda_*(n,q)\to\lambda_\infty$ first.} Put
+$g_n=g_\infty$ and $T=\tau_1+\frac{p}{g_\infty}\log n$ in
+\eqref{eq:d-loglin}. The two $p\log n$ terms cancel \emph{identically} and
+\begin{equation}\label{eq:d-pathA}
+\tau_1 g_\infty-\log\tau_1\;=\;C_0+\log\tfrac1\varepsilon
+\qquad\Longrightarrow\qquad
+\tau_1=-\frac{1}{g_\infty}W_{-1}\big(-g_\infty\,\omega\,\varepsilon\big),
+\end{equation}
+a function of $\varepsilon$ \textbf{alone} (this is \texttt{cor:ncollapse} made
+explicit). Adding back the clock gives the summary table's row,
+$T=\frac{p}{g_\infty}\log n-\frac1{g_\infty}W_{-1}(-g_\infty\omega\varepsilon)$,
+i.e.\ $2.673321\log n-1.0914\,W_{-1}(-1.264633\,\varepsilon)$ at $q=2$. The
+lower branch $W_{-1}$ is the right one because $\tau_1\to\infty$ as
+$\varepsilon\to0$.
+
+\paragraph{Path B: keep $\lambda_*(n,q)$.} Then the $p\log n$ terms do not
+cancel and
+\begin{equation}\label{eq:d-pathB}
+\tau_1 g_n-\log\tau_1=C_0+p\Big(1-\frac{g_n}{g_\infty}\Big)\log n
++\log\tfrac1\varepsilon ,
+\end{equation}
+solvable by the same $W_{-1}$ with an argument that is now a function of
+\emph{both} $n$ and $\varepsilon$. \textbf{The $p(1-g_n/g_\infty)\log n$ term
+is the price of keeping $\lambda_*$ exact}, and it is there because $\tau_1$'s
+own slope is defined with $\lambda_\infty$; it is a feature of
+\eqref{eq:d-zero}, not something introduced by the solve.
+\eqref{eq:rv-addstrongexplicit} is a variant of Path B in which the clock
+inside the logarithm is read at $g_n$ rather than $g_\infty$; the two differ
+only inside a $\log$, both converge, and \eqref{eq:rv-addstrongexplicit} is the
+more accurate of the two at small $n$ (table below).
+
+\paragraph{The truncation, and its $n$-independent floor.} The move that
+produced both the previous summary row and the previous
+\eqref{eq:rv-addstrongexplicit} is to \emph{not} solve
+\eqref{eq:d-pathA}/\eqref{eq:d-pathB} but to substitute the leading-order
+solution $\tau_1\approx\log(1/\varepsilon)/g_\infty$ into the $\log\tau_1$ term
+only. That gives
+\begin{equation}\label{eq:d-trunc}
+T\;=\;\frac{1}{g}\log\!\left(\frac{K\,n^{p}\log(1/\varepsilon)}{\varepsilon}\right),
+\qquad
+K=\frac{e^{C_0}}{g_\infty}=0.790743\ (q=2),\ 2.383233\ (q=3),
+\end{equation}
+with $g$ either $g_\infty$ or $g_n$ --- \textbf{the two forms differ only by
+that choice, share the constant $K$, and are the same formula.} Its error
+against \eqref{eq:d-zero} is, exactly,
+\begin{equation}\label{eq:d-floor}
+\boxed{\
+T_{\eqref{eq:d-trunc}}-T_{\eqref{eq:d-zero}}
+\;\xrightarrow[n\to\infty]{}\;
+\frac{1}{g_\infty}\log\!\frac{\log(1/\varepsilon)/g_\infty}{\tau_1^*(\varepsilon)},
+\qquad
+\tau_1^*(\varepsilon)=-\frac{W_{-1}(-g_\infty\omega\varepsilon)}{g_\infty},}
+\end{equation}
+a function of $\varepsilon$ with \textbf{no $n$ in it at all}. Numerically
+($q=2$): $-0.37439$, $-0.32347$, $-0.23373$, $-0.18560$, $-0.11936$ at
+$\varepsilon=10^{-1},10^{-2},10^{-4},10^{-6},10^{-12}$; at $q=3$,
+$-0.44646$, $-0.30194$, $-0.19538$, $-0.14863$, $-0.09051$. The sign is
+negative: \textbf{the truncated form \emph{under}-reports the depth}, which is
+the direction that certifies a design that is not one. And it closes only
+doubly-logarithmically in $\varepsilon$ --- $\log\log$, not $\log$ --- so it is
+not removable at any target a reader would use.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lrrrrrrr}
+\toprule
+$n$ & $16$ & $64$ & $256$ & $1024$ & $10^4$ & $10^5$ & $10^8$\\
+\midrule
+\eqref{eq:d-trunc} with $g_n$ (old eq.~13)
+  & $-0.7643$ & $-0.4522$ & $-0.3629$ & $-0.3352$ & $-0.3250$ & $-0.3237$ & $-0.3235$\\
+\eqref{eq:d-trunc} with $g_\infty$ (old summary row)
+  & $-3.5653$ & $-1.2308$ & $-0.5917$ & $-0.4019$ & $-0.3335$ & $-0.3247$ & $-0.3235$\\
+Path A, $W_{-1}$ (summary table)
+  & $-3.2418$ & $-0.9073$ & $-0.2682$ & $-0.0784$ & $-0.0225$ & $-0.0012$ & $-0.0000$\\
+\eqref{eq:rv-addstrongexplicit}, $W_{-1}$
+  & $-0.0882$ & $-0.0554$ & $-0.0218$ & $-0.0074$ & $-0.0023$ & $-0.0001$ & $-0.0000$\\
+Path B as in \eqref{eq:d-pathB}, $W_{-1}$
+  & $+0.1593$ & $+0.0343$ & $+0.0083$ & $+0.0021$ & $+0.0005$ & $+0.0000$ & $+0.0000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Layers, $q=2$, $\varepsilon=10^{-2}$, against
+\texttt{addstrong\_deep.zero\_form\_depth} (the exact implicit solve of
+\eqref{eq:d-zero}); positive over-reports the depth. \textbf{The two truncated
+rows floor at the same number, $-0.323473$, to six decimals}, which is
+\eqref{eq:d-floor}; the three resummed rows converge.
+
+\begin{remark}[the transferable lesson]\label{rem:d-orderoflimits}
+\eqref{eq:d-trunc} and \eqref{eq:d-pathA} are the \emph{same expansion of the
+same equation}. The only difference is whether the self-consistency in
+$\tau_1$ was solved or evaluated at its own leading order. Evaluating it costs
+an error that is $O(1)$ in \emph{depth} and independent of $n$, so
+\textbf{a formula obtained by expanding along $n\to\infty$ can fail to converge
+along $n\to\infty$} --- not because the $n$-expansion was wrong, but because a
+second small parameter ($1/\tau_1$, i.e.\ $1/\log\frac1\varepsilon$) was
+truncated inside it and its error does not carry an $n$. The diagnostic is
+cheap and general: if the residual of a depth formula \emph{plateaus} in $n$ at
+a level that moves with $\varepsilon$, look for a self-consistency that was
+evaluated rather than solved.
+\end{remark}
+
+\begin{remark}[what \eqref{eq:d-zero} is still an approximation
+to]\label{rem:d-zerohonest}
+\eqref{eq:d-zero} has no fitted constant, but it is an asymptotic statement
+along the joint path $n\to\infty$, $\varepsilon\to0$ and is not exact in either
+separately. Three known costs, none of them absorbed: the dropped origin $b$
+of \eqref{eq:d-resonance} ($O(1/\tau_1)$, i.e.\ $O(1/\log\frac1\varepsilon)$);
+the $O(1/n)$ of \eqref{eq:d-blowup}, which is \emph{already contained} in
+\eqref{eq:d-zero} because it keeps $\Lambda$ exact --- so the
+$-\frac{q^2+1}{2(q^2-1)\log m}\cdot\frac1n$ term of the older row must
+\textbf{not} be added on top; and the slope $2a$ itself, whose finite-$n$
+deficit is measured to decay strictly slower than $1/n$ (consistent with
+$\log n/n$, and \emph{not} established as that form).
+\end{remark}
+
+%% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
+\label{sec:d-relstrong}
+
+The one row in a different complexity class, $T=\Theta(n)$ rather than
+$\Theta(\log n)$, and the one whose amplitude is combinatorial rather than
+Koenigs --- no $\Theta(n)$ row can carry a $\Lambda$-type amplitude.
+
+\paragraph{The label.} The strong relative max sits on a \emph{mixed}-sector
+diagonal $(b,b)$ with $b$ a Pauli of support size $1$: measured over every
+label pair on the full $2^n$ kernel, argmax with tie count $C(n,n-1)=n$ --- the
+whole class and nothing else --- at even $n=4$--$12$, $q=2$, $T=1,2,4,8,12$,
+the mixed sector beating same-sign at every one. (This is \emph{not} the same
+dominant-label claim as \S\ref{sec:d-addstrong}'s and the two do not transfer.)
+
+\paragraph{The amplitude, from a survival argument.} Two exact facts about the
+mixed sector's support-size chain. \emph{(i)} A layer sends a lone non-identity
+Pauli to a lone one with probability exactly $\lambda_\infty=2/(q^2+1)$, for
+every $n$ and $q$ (the $h=1$ row of the chain is exactly
+$(\lambda_\infty,1-\lambda_\infty,0,\dots)$, measured to $4\times10^{-15}$ at
+$n=4,6,8,10$ and $q=2,3,5$). \emph{(ii)} Conditioned on staying at support $1$,
+the Haar twirl leaves the surviving Pauli \emph{uniform} on the $q^2-1$
+non-identity single-site Paulis, and the marked site performs a lazy walk on
+$K_n$, returning to its own site with probability $\tfrac1n(1+o(1))$. Hence,
+with $\Pi(b)=1/(q^{2n}-1)$ per Pauli label,
+\begin{equation}\label{eq:d-relstrongamp}
+\frac{\cK^T(b,b)}{\Pi(b)}\;\ge\;
+\frac{\lambda_\infty^{\,T}}{n\,(q^2-1)}\,\big(q^{2n}-1\big)
+\;=\;\frac{\lambda_\infty^{\,T}}{\tilde\pi(1)},
+\qquad
+\tilde\pi(1)=\frac{n(q^2-1)}{q^{2n}-1}
+\end{equation}
+with $\tilde\pi(1)$ the \textbf{class mass} of the support-$1$ class. So the
+amplitude is $C=1/\tilde\pi(1)$, with no free constant. \eqref{eq:d-relstrongamp}
+holds as a plain inequality (no $1+o(1)$) at every $s\le4n$, $n=32$--$1024$,
+$q=2,3$, so the slope below is a \emph{rigorous lower bound}; measured,
+$C\tilde\pi(1)=0.96744\to0.99593$ over $n=128$--$1024$ at $q=2$, i.e.\
+$C=(1-a_q/n)/\tilde\pi(1)$ with $a_2\approx4.168$ --- one fitted constant, and
+it enters only at $O(1/n)$.
+
+\begin{remark}[the coordinate, and why it cancels]\label{rem:d-coord}
+The readout is per-label and therefore carries $1/\Pi(b)=n/\tilde\pi(1)$; the
+walk's return probability supplies $1/n$ back. The two $n$'s cancel and
+$C=1/\tilde\pi(1)$ reads correctly in \emph{either} coordinate. That is a
+property of this label, not a rule --- a statement about a lumped quantity that
+does not name its coordinate has a free multiplicity in it.
+\end{remark}
+
+\paragraph{Inverting, and where the finite-$n$ rate goes.} With
+$\varepsilon=C\lambda_1(n)^{T}$ and $\lambda_1=\lambda_\infty+\frac1{n-1}$,
+\[
+T=\frac{\log(C/\varepsilon)}{\log(1/\lambda_1)},\qquad
+\log\frac1{\lambda_1}=g_\infty-\frac{1}{\lambda_\infty (n-1)}+O(n^{-2}),
+\]
+so expanding in $1/n$ at fixed $\varepsilon$,
+\begin{equation}\label{eq:d-relstrongdepth}
+T_\varepsilon(n)=\underbrace{\frac{2\log q}{g_\infty}\,n}_{\Theta(n)}
+\;-\;\frac{\log n}{g_\infty}
+\;+\;\frac{\log(1/\varepsilon)}{g_\infty}
+\;+\;K_q\;+\;o(1),
+\qquad
+K_q=\frac{2\log q}{\lambda_\infty g_\infty^{2}}-\frac{\log(q^2-1)}{g_\infty},
+\end{equation}
+$K_q=2.9289$ at $q=2$, $2.9492$ at $q=3$. Since
+$e^{g_\infty K_q}=q^{(q^2+1)/g_\infty}/(q^2-1)$, \eqref{eq:d-relstrongdepth} is
+exactly \eqref{eq:rv-relstrongdepth} with its four terms resummed into one
+logarithm. \textbf{[V]} against the exact lumped chain at $\varepsilon=1$:
+$191.212/191.290$, $384.143/384.190$, $770.719/770.747$, $1544.601/1544.616$
+at $n=128,256,512,1024$, $q=2$.
+
+\begin{remark}[the path lesson for this row: an $O(1/n)$ rate error becomes an
+$O(1)$ depth error]\label{rem:d-thetan}
+$K_q$'s first term is \emph{entirely} the $\frac1{n-1}$ of \eqref{eq:rate}
+multiplied by the $\Theta(n)$ leading term. On the $\Theta(\log n)$ rows the
+same correction is worth $O(1/n)$ layers and is invisible; here it is worth
+$2.93$ layers and is one of the four terms. \textbf{So the accuracy of
+$\lambda_*$ is not a property of $\lambda_*$: it is a property of
+$\lambda_*$ paired with the depth scale it is read at.} Corollary: the
+$O(n^{-2})$ residual of \eqref{eq:rate}, coefficient $a_2-1\approx0.524$ at
+$q=2$, contributes $O(1/n)$ layers here and can be dropped --- but a form
+accurate only to $O(1/n)$ in the rate could not be used on this row at all.
+\end{remark}
+
+\begin{remark}[what the lower bound does and does not
+give]\label{rem:d-relstronglower}
+\eqref{eq:d-relstrongamp} is one-sided and is used in the safe direction, but
+the ratio $\cK^T(b,b)\,n(q^2-1)/\lambda_\infty^{T}$ does \textbf{not} tend to
+$1$: it has a single minimum near $s\approx2\log_2n$, approaching $1$ like
+$45/n$, and then \emph{grows} like $\exp\!\big(s/(n\lambda_\infty)\big)$
+because $\lambda_1=\lambda_\infty+1/n$. At the depth this row is quoted at,
+$s\approx1.51n$, it is about $42$. The limit statement needs the window
+$\log n\ll s\ll n$ attached; the depth formula above uses $\lambda_1$, not
+$\lambda_\infty$, and therefore does not.
+\end{remark}
 
 \section{How accurate are they?}
 

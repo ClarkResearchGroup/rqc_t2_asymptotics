@@ -41,12 +41,13 @@ per period. Depths are in layers.
     \ \ per period \\[6pt]
 \midrule
 \multicolumn{2}{l}{anticoncentration}
-  & \\[2pt]
+  & $4.4814\,\ln\!\big(0.30396\,n/\varepsilon\big)
+    + O\big(n^{-2}\ln(n/\varepsilon)\big)$ \\[2pt]
 \midrule
 \multirow{3}{*}{weak}
   & additive   & \\
   & measurable & \\
-  & relative   & \\
+  & relative   & same as anticoncentration, to $O(n^{-2})$ \\
 \midrule
 \multirow{3}{*}{strong}
   & additive   & \\
@@ -75,9 +76,35 @@ per period. Depths are in layers.
 \subsection{Anticoncentration}
 \label{sec:anti}
 
+Write $\mu=\lambda_1(n,q)^{-1/2}=\dfrac{q^{2}+1}{2q\cos(\pi/n)}$ and
+\begin{gather}\label{eq:denom}
+  D(n,q)\;=\;n^{2}\bigl(q^{4}-1\bigr)
+    \Bigl[(q^{2}+1)^{2}-4q^{2}\cos^{2}\tfrac{\pi}{n}\Bigr]
+    \;-\;8q^{4}n\sin^{2}\tfrac{2\pi}{n}.
+\end{gather}
+The depth to reach $\varepsilon$ is
+\begin{gather}\label{eq:antidepth}
+  \boxed{\;T(n,q,\varepsilon)\;=\;
+    \frac{\ln\!\left[\dfrac{4\mu\,(q^{2}-1)^{4}\cot^{2}(\pi/n)}{D(n,q)}
+          \cdot\dfrac{n}{\varepsilon}\right]}
+         {\ln\mu}\;}
+\end{gather}
+
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Weak)}
 \label{sec:relweak}
+
+The depth to reach $\varepsilon$ is
+\begin{gather}\label{eq:relweakdepth}
+  \boxed{\;T(n,q,\varepsilon)\;=\;
+    \frac{\ln\!\left[\dfrac{4\mu\bigl[(q^{2}+1)^{2}-4q^{2}\cos(2\pi/n)\bigr]^{2}
+                            \cot^{2}(\pi/n)}{D(n,q)}
+          \cdot\dfrac{n}{\varepsilon}\right]}
+         {\ln\mu}\;}
+\end{gather}
+It exceeds the anticoncentration depth by
+$\dfrac{16\pi^{2}q^{2}}{(q^{2}-1)^{2}\,n^{2}\ln\mu}+O(n^{-4})$ layers,
+independently of $\varepsilon$.
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}

@@ -424,3 +424,102 @@ tagged `[VERIFIED here]` with the route named and the absence of a generator
 stated in the text, which is the honest state but not the standard the
 `sec:orbitamplitude` numbers now meet (`tests/orbit_cut.py`). Suite 510/14
 after the pass.
+
+---
+
+## T27 (2026-09-01). `families/perfect_matching/theory_revised.tex` §3 written
+
+**Where the work landed.** All six §3 subsections of
+`families/perfect_matching/theory_revised.tex` (commit `44766b5`). §§1, 2, 4
+untouched — the diff is pure insertion. The one family-independent piece went
+up to `theory/approximations.tex` §`sec:resonantinvert` (`lem:resonantdepth`,
+`prop:resonantfloor`), commit `2258c08`, with a pointer down to the family doc
+rather than a copy.
+
+**The reproduction recipe, because the evidence rests on it.** Everything in
+§3.1–§3.4 is measured on a from-scratch same-sign shell chain built for that
+section, importing nothing from `lumped.py`/`ladder.py`, so its agreement with
+`theory.tex`'s recorded `lambda_1` column is *evidence* and not a guard. It is
+~50 lines and fully specified by the following, which is all it uses:
+
+* state `h = |a|`, `a_i = 1` meaning site `i` carries the **antisymmetric** part
+  of the two-copy space; `Pi(a) ∝ ((q+1)/2)^(n-h) ((q-1)/2)^h`, a product
+  measure, density `u* = (q-1)/(2q)`;
+* one layer draws a uniform perfect matching and, **for each matched pair,
+  resamples `(a_i, a_j)` from `Pi` conditioned on `a_i XOR a_j`** — that is the
+  whole gate rule, and it is forced by the 2-copy twirl commuting with the
+  pair's swap. Parity-0 pair emits 2 marked w.p. `p11 = (q-1)^2/(2(q^2+1))`,
+  0 otherwise; parity-1 pair emits exactly 1;
+* `P(M = k)` for `M` = pairs entirely inside the marked set, by counting:
+  `C(h,2k)(2k-1)!! · C(n-h,h-2k)(h-2k)! · (n-2h+2k-1)!! / (n-1)!!`;
+* `h' = S + 2·Binom(n/2 - S, p11)`, `S = h - 2M`;
+* restrict to even `h` (parity is conserved — two ergodic classes, A7) and
+  symmetrise with `diag(sqrt(pi))`.
+
+It reproduces `theory.tex` §`sec:lamstar`'s `lambda_1` column
+(`0.4160326787 / 0.4079096734 / 0.4050391633 / 0.4039300064` at
+`n = 64/128/200/256`) and its `residual×n^2` column (`0.6540/0.5842/0.5530/
+0.5309`) to all printed digits, and `rem:resonancedoublet`'s same-sign even
+block `lambda_1 = 0.479546093092` at `n = 16`, `q = 2`. Three independent
+confirmations of numbers this project has otherwise been carrying from one
+route.
+
+**A sign trap that cost me an hour and would cost anyone else the same.**
+`ladder.log_Lam` and `addstrong_deep.log_Lam_boundary` return `log|Lambda|`.
+`Lambda(v) < 0` for `v < 1`, which is **half the weight range** — the profile
+crosses zero exactly at the stationary density. Using `exp(log_Lam(...))` as
+the eigenvector profile gives an overlap with the true `psi_1` of `0.38` at
+`n = 64` *decreasing to 0.19 at n = 256*, which looks exactly like a refutation
+of the eigenvector claim and is not one. With the sign restored the overlap is
+`0.973 / 0.985 / 0.992 / 0.996` and *increasing*. **A plausible falsification
+was one `np.sign` away**, and the failing direction (overlap decreasing in `n`)
+is the direction that reads as a real asymptotic statement.
+
+**What is new mathematics rather than transcription.** In §3.1:
+
+1. `<phi, K phi>_Pi = lambda_inf` **exactly**, for the centred linear function,
+   at every `n` and `q` and every matching (no averaging) — because the layer
+   is a conditional expectation given the pair parities and `Pi` is a product
+   measure. Hence `lambda_1 >= lambda_inf` unconditionally. Verified to
+   `<= 6e-16` at `q = 2,3,5`, `n = 8..128`, on the full chain.
+2. The exact finite-`n` mean map in the **same-sign** coordinate,
+   `F_n(v) = F(v) + (v^2-q^2)/((q^2+1)(n-1))`, derived from
+   `E[S|h] = h(n-h)/(n-1)`. Note it is **not** the mixed one, which is
+   `F + v(v-q^2)/((q^2+1)(n-1))` — same `F`, different correction, and only the
+   mixed one fixes `v = q^2`.
+3. **`eq:rate`'s `+1/n` is derived, and the coefficient `1` is explained.** The
+   mean-map linearisation gives `lambda_inf + O(n^-2)` and misses it entirely
+   (I checked this twice, in two coordinates, before believing it). The term is
+   one mode coupling: the drift is quadratic, so the linear mode leaks into the
+   second Hermite mode with
+   `<phi_1, K phi_2> = -lambda_inf sqrt((q^2-1)/2n) = -sqrt(lambda_inf(1-lambda_inf)/n)`,
+   and second-order perturbation gives
+   `lambda_inf + [lambda_inf(1-lambda_inf)/n]/[lambda_inf(1-lambda_inf)] = lambda_inf + 1/n`.
+   **The `q`-independence is that cancellation.** Two-mode estimate against
+   exact at `q=2`: `0.40799` vs `0.40791` (`n=128`), `0.40395` vs `0.40393`
+   (`n=256`).
+
+   *Unproved and flagged as such in the doc:* the two auxiliary limits
+   (`<phi_1,K phi_2> sqrt(n) -> -sqrt(lambda_inf(1-lambda_inf))` uses the CLT
+   moments of `Pi`, and `<phi_2,K phi_2> -> lambda_inf^2`), and that modes
+   `k >= 3` contribute `o(1/n)`. All three are `[V]` at `q = 2,3,5`, `n <= 256`.
+   `1/(n-1)` vs `1/n` is a **calibration** choice, not derived.
+
+4. In §3.3, the **exponential** form of the relative-weak row is derived rather
+   than inherited: `lambda_k -> lambda_1^k` and `psi_k(0)^2 -> (gamma n)^k/k!`
+   sum the spectral series to `exp(D) - 1`. Both limits are `n -> infinity` at
+   fixed `k` and are **visibly non-uniform in `k`** — the table is in the doc.
+   The two finite-`n` errors have opposite signs, which is why the form works
+   well outside the range where either limit does.
+
+5. In §3.4, the `erf` closure is derived: `D_1` **is** the squared standardised
+   displacement of the label statistic, and that identity is also why the
+   additive readout reads the amplitude at `2T` — the relative readout is
+   linear in the rank-one deviation, the additive one quadratic.
+
+**Open, and I did not attempt it.** No odd-parity companion to
+`Lambda(q(1-2h/n))` exists (the §2 comment already says so); and the `O(n^-2)`
+coefficient `a_2` is `q`-dependent while `a_1` is not, which the mode-coupling
+picture should also explain and I did not push to that order.
+
+Suite untouched (no code changed).

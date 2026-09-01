@@ -166,10 +166,15 @@ def G_untilted(n, h, q):
 def trap_log_mass(n, q):
     """ `log pi(shell |a| = n-1)` in CLASS-MASS coordinates: the shell holds `n`
     labels and `pi(a) ~ (q^2-1)^{#zeros}`, so the class mass is
-    `n(q^2-1)/(q^{2n}-1)`.  `u_trap = 1{|a|=n-1}/sqrt(pi(shell))`. """
+    `n(q^2-1)/(q^{2n}-1)`.  `u_trap = 1{|a|=n-1}/sqrt(pi(shell))`.
+
+    Written as `2n log q + log1p(-q^{-2n})` rather than `log(q^{2n} - 1)`:
+    `q^{2n}` overflows float64 at `n = 512` (`q = 2`) and the naive form then
+    returns `-inf` for a perfectly ordinary probability.  NAME THE COORDINATE
+    (`PATTERN.md` 0.6 item 3): this is the CLASS mass, `n` times the per-label
+    `pi_b(b) = (q^2-1)/(q^{2n}-1)` that `relative_strong` quotes. """
     return (np.log(n) + np.log(q*q - 1.0)
-            - np.log(np.expm1(2.0*n*np.log(q))) - 2.0*n*np.log(q)
-            + 2.0*n*np.log(q))
+            - 2.0*n*np.log(q) - np.log1p(-float(q)**(-2.0*n)))
 
 
 # ------------------------------------------------------- the exact chain
@@ -544,8 +549,7 @@ def stage_trap(ns=(16, 32, 64, 128), qs=(2, 3, 4, 5), verbose=True):
             esc = float(dn[-1])
             lpp = chains.log_reference_masses(n, 0, q, 'mixed')[:n]
             lpp = lpp - (lpp.max() + np.log(np.exp(lpp - lpp.max()).sum()))
-            closed = (np.log(n) + np.log(q*q - 1.0)
-                      - np.log(q**(2.0*n) - 1.0))
+            closed = trap_log_mass(n, q)
             out.append(dict(n=n, q=q,
                             escape_rate=esc, n_times_escape=float(n*esc),
                             theta_1=theta_1(q),

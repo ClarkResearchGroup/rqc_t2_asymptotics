@@ -5,7 +5,7 @@
  "generated_by": "families/graphs/complete/mixed_eigenvector.py",
  "route": "mixed weight chain (h=0), Dirichlet bulk + trap shell",
  "status": "[D] form, [V] every number below",
- "cost_seconds": 0.81,
+ "cost_seconds": 0.43,
  "predicted_seconds": 2.09,
  "chain_gate": [
   {

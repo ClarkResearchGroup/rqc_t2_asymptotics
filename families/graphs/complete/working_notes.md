@@ -1924,3 +1924,22 @@ licence to carry `eigenvector.G` into the mixed sector will get the `q = 2`
 answer and be wrong at `q = 3`. If someone does find the intertwiner it would
 give the mixed eigenvectors exactly rather than to `O(1/n)`, which is why it is
 worth someone's time — but as a derivation, not as a transplant.
+
+### 2026-09-01 — STATE, superseding the STATE block above
+
+Everything committed. Four commits, tree clean apart from another agent's
+untracked `tests/orbit_cut.py` / `tests/test_orbit_cut.py` (one failure of its
+own, unrelated — it imports nothing of mine).
+
+- `families/graphs/complete/mixed_eigenvector.py` — ten stages, `~1 s`, five
+  assert-gated. `reference/mixed_eigenvector.json` beside it.
+- `tests/test_complete_mixed_eigenvector.py` — 17 tests, two of them negative.
+- `README.md` items 3, 4b, 7 and the two "what is not done" bullets rewritten;
+  `relative_strong.py`'s `kappa_q` comment and headline docstring; `ensemble.py`
+  gains the `mixed_cluster_eigenvectors` route with both of its walls.
+- Suite **475 passed / 10 skipped** (baseline was 458/10; the 17 are mine),
+  excluding the untracked file above.
+
+**The next concrete step is the one named two entries up**: `t`'s tail at first
+order, `q = 2`, `n = 12, 16, 20, 24`, `T = 20n` and `40n`, against the
+`0.81`–`0.90` off-shell ratios. Nothing else in this cell is blocked on me.

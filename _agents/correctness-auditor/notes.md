@@ -2306,3 +2306,178 @@ line of the docstring say that passing does not mean the rank is right.**
   0.809`, `identity_residual >= 0.121`, against tolerances of `1e-8`). **A cell
   reported as safe with the measurement beside it is worth as much as a finding,
   and it is the only thing that stops the next audit re-doing this one.**
+
+---
+
+## C24 — the re-audit. A fifteenth shape, and the first pass where the FIX installed the defect one coordinate over
+
+*2026-09-01, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Assignment: can `perfect_matching` be marked `audited: yes`? Suite
+`500 passed / 14 skipped` before and after; I changed no code. Everything below
+was measured; where I only read, I say so.*
+
+### The fifteenth shape: a fix applied along the axis the finding was WRITTEN in, and not along the axis it was ABOUT
+
+**Shape.** A finding says "this range is stated wider than it was checked". The
+range has more than one coordinate. The fix moves the coordinate the finding
+happened to quote and leaves the others — and because the finding's own text
+led with that coordinate, the fix looks complete to the person who applied it,
+to the person who reviews it, and to a grep for the old value.
+
+**The instance (F69).** C22's F55 said `identified_to` promoted a mixed-sector
+search to a cross-sector notion. The fix moved `n` from `100` to `80` on all
+three strong rows, added `q = 2`, and wrote a note naming both steps. It did
+not touch `T`. Measured against the accessor the same fix installed
+(`crosssector.verified`):
+
+| row | board `T` | accessor `T_max` | what the board's number is |
+|---|---|---|---|
+| `additive_strong` | `40` | **`32`** | the MIXED `argmax*` ceiling |
+| `relative_strong` | `320` | **`40`** | the MIXED deep sweep, `4n` at `n=80` |
+
+`320` is `stab_chain`'s label-step range wearing the strong notion's name —
+**the exact defect F55 was filed for, surviving in `T` because F55 was argued
+in `n`.** The row's own note even says "cross-sector step is the binding one"
+and then reports the non-binding number: the note and the value disagree inside
+one field, and neither is wrong about anything except each other.
+
+> **Standing question, tenth in the list: this finding is about a range — how
+> many coordinates does that range have, and did the fix move all of them?
+> Write the fix as a tuple before accepting it.** The other nine: what wrong
+> inputs does this also accept (C1); necessary or sufficient (C5); what does its
+> answer vary with (C14); does it share a constant with the thing it guards
+> (SH5); has an earlier line already forced the answer (C18); is the stated
+> range the measured range (C20); can the assumption be split (C21); is the
+> control's object big enough to hold a counterexample (C21b); is the magnitude
+> of this violation a property of the object or of the solver (C23).
+
+Two refinements that made this pass worth running:
+
+1. **The `n` fix is what made the `T` defect findable.** Before the fix there
+   was no accessor; the board was the only statement of the range and could
+   only be argued with. After it there are two statements of one fact and they
+   differ, which is a one-command check. **A fix that installs an accessor
+   converts every remaining copy of the old literal from an opinion into a
+   contradiction** — so the *first* thing to do after any "X now lives in Y"
+   commit is to diff every artefact that states X against `Y.X`. (Same command
+   as C23's consolidation note, opposite polarity: there the new home had no
+   consumers, here it has consumers that disagree with it.)
+2. **The extrapolation was fine and the statement was not.** I checked both
+   margins before filing: additive is monotone increasing in `T` (`1.148` at
+   `(80,1)` to `4.45e4` at `(80,32)`, `0` of `91` adjacent pairs decrease), and
+   relative plateaus (`3.416e43` at `n=80` from `T=20`, last-step drift
+   `3.0e-8`). So no number moves. **Filing it anyway is the point:** the field
+   is named `identified_to` and its whole content is the boundary between
+   checked and extrapolated.
+
+### "Regenerated from the accessor" and "edited to agree with the accessor" are different properties, and the counts are what tell them apart
+
+C22 asked for three captions to be *regenerated* rather than hand-copied, and
+said so in the finding. What came back is hand-edited agreement: the three
+**range sentences** now match the accessors, and the four **size counts** in the
+same sentences do not — `20 / 21 / 19 / 14` against a measured `23 / 27 / 23 /
+16`. C22 had recorded two of those four counts as *correct at the time*; the
+records grew and the captions did not.
+
+> **When you ask for a number to be generated, the check is not whether it
+> agrees — it is whether a SECOND number in the same sentence also agrees.**
+> Agreement of the number you complained about proves only that someone read
+> your finding. A neighbouring number nobody mentioned is the control, it is
+> free, and it is the only evidence available that the mechanism changed rather
+> than the value.
+
+This is the thirteenth shape (a document drifting behind its own figures) after
+one round of repair, and it says the repair for that shape cannot be an edit.
+The generated-`\newcommand` route is the one that closes it; anything else
+buys one review cycle.
+
+### An extrapolation marked as a check, because the mask was written in one coordinate
+
+Companion to the shape above and the sharpest live consequence this pass found
+(F70). `crosssector.identified_range` returns `T_max_by_n` and the module ships
+`status_for(notion, n, T)` to answer "is this depth inside the window".
+`figures/pm_series.py:605` builds its verified mask as
+`int(k) in c['label_claim_sizes']` — membership in the **size** set, `T`
+discarded. For `relative_strong` the plotted quantity *is a depth*, `Theta(n)`,
+and the cross-sector step reaches `T = 40` at every `n`: the depth to
+`eps = 1e-2` is `41.3` at `n = 24` rising to `124.3` at `n = 80`. So from
+`n = 24` every marker says *verified* at a depth `1.0x`–`3.1x` outside the
+window the check was performed in.
+
+> **When a claim's range and the plotted quantity live on the same axis, a mask
+> that tests the other axis cannot see the boundary at all.** Ask, of every
+> verified/unverified marking: *which coordinate does the mask test, and which
+> coordinate is the reader reading off the plot?* Here they are `n` and `T` and
+> they are different.
+
+### The `u_trap` shape has a perfect-matching twin, and it was flagged for me in the file
+
+The user's caution — `graphs/complete`'s `u_trap` is an exact **closed form**
+and an exact basis vector of the cluster plane only to `O(n^{-1/2})`, so any
+"written down rather than solved for, therefore exact" move is suspect —
+landed on a comment in `perfect_matching/theory.tex` addressed to this role by
+name (`%% AUDIT (correctness-auditor): please double-check ...`). Measured,
+`n = 8`, `q = 2`, same-sign, kernel built from `shared.kernels.apply_layer`
+over all 105 matchings:
+
+| claim | measured |
+|---|---|
+| weight-constant subspace is invariant (exact global lumping) | **true**, `8.9e-16` |
+| a weight-constant `g` **is** an eigenvector | **false**, best-fit residual `0.965` |
+| the lumped chain's spectrum is the full operator's at the top | **true**, `{1,1,0.573609911,0.417142857}` |
+| the boxed `Λ(q(1-2h/n))` profile is an eigenvector at `n=8` | **false**, residual `0.403`, Rayleigh `0.338` vs `λ₁=0.5736`, `1-\|cos\| = 0.030` |
+
+So the lumping licenses **invariance of a subspace**; the comment upgrades that
+to "a weight-constant function is an EXACT right-eigenvector", and the object in
+the box is the `n → ∞` Koenigs profile. Fifteen hundred lines later the same
+document calls it "the eigenvector **conjecture**", confirmed to `1-|cos| ≈
+0.16/N`, and says in terms that this is an `L²(π)` statement certifying nothing
+pointwise. Both sections read fine locally.
+
+> **Generalising the user's caution, because it is not about eigenvectors:
+> "exact form" and "exact object" are two claims, and a structural argument
+> (lumping, symmetry, Schur, a commutant) almost always licenses the first and
+> almost never the second.** The discriminator is one line: apply the operator
+> to a RANDOM member of the licensed family and look at the residual. If the
+> structure alone made it an eigenvector, a random member would be one too.
+> `0.965` here; that is the whole check.
+
+Same instrument as C23's random-relabelling test — perturb inside the freedom
+the argument leaves and see whether the conclusion moves.
+
+### A tolerance can expire in the other direction too
+
+C18 recorded: a guard on a *decaying* quantity expires, because the absolute
+deviation shrinks below the tolerance. The mirror, found in `crosssector.gate`
+(F76): a guard comparing two routes' *relative* agreement on a decaying quantity
+**over-fires with depth**, because the numerator is a fixed `~1e-16` and the
+denominator decays. Measured, same-sign additive against the dense route:
+`5.9e-16` at `(12,1)` rising to `8.6e-12` at `(12,12)` — about `10x` per four
+depths — against a `tol` of `1e-11`. Headroom `1.16x`, at the corner cell of
+the current grid. Extending the dense route by four depths, which is the
+obvious next step, turns it red on correct data.
+
+> **Both failure directions have the same cause and the same repair: the
+> tolerance encodes a depth nobody chose. Divide by the scale of the thing
+> being watched, and record the growth law next to the constant.** And the
+> tell is the same in both cases — the worst cell sits at the corner of the
+> grid rather than in its interior.
+
+### Method notes
+
+- **`round()` in a debug print cost me a minute and could have cost a finding.**
+  `round(1.845e-13, 3)` is `0.0`, so my first read of `gate()` said "worst
+  `0.0`" against a JSON recording `1.84e-13`, and I started looking for the
+  route that had changed. There was none. Print floats with `%r` or `%.3e` when
+  the question is whether two numbers agree.
+- **Re-running the gate without writing is the cheapest possible provenance
+  check.** `crosssector.gate` is a pure join, so calling it from a scratch
+  process reproduces the recorded rows bit-for-bit and proves the JSON is
+  regenerable — the C14 question ("is this rung regenerable from committed code
+  today?") answered in one command, for free, on a stage designed that way.
+- **Check for silent overwrites when a join iterates sections into one dict.**
+  `mixed_grid` writes `out[(n,T)] = value` across every list section of
+  `stab_chain.json` with no collision check. There are none today (the
+  `argmax*` sections partition by `n`, 110/10/10/10/10/10), which is worth
+  recording precisely because the loop would not have announced it if there
+  were.

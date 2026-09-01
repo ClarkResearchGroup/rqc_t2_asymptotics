@@ -4366,3 +4366,419 @@ any degeneracy tolerance. A gap-at-cut check does not see it; `PATTERN.md`
   full label chain. I did not re-run the exact-rational size-chain table, so
   the `16 <= n <= 96` half of the rank claim is inherited, not re-verified.
 - **`q > 5`.** Not run.
+
+---
+
+# Review C24 — re-audit of the C22 blockers, 2026-09-01, Adam Auditor
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Suite `500 passed / 14 skipped`, 33.9 s, before and after; I changed no code.
+Assignment: can `status/status.json:perfect_matching.audited` be set to `yes`?*
+
+**Verdict: NO, not yet.** Of the three C22 blockers, the **code half of each is
+done and done well**; the **document/board half of each is still open**, and in
+two places the board and the figures now contradict an accessor that this
+family's own new module publishes — which is a *harder* defect than the one
+C22 filed, because there is now a machine-readable right answer sitting next
+to the wrong one.
+
+Verified range of everything below: `q = 2`; kernels built independently from
+`shared.kernels.apply_layer` at `n = 8` only; everything else is a join or a
+re-read of records already in `reference/`.
+
+## What checked out, recorded so it is not re-done
+
+- **`crosssector.py` does form the max through `shared/notions.py`, and the
+  routing is not ceremonial.** `_strong` calls `N_.additive_error` /
+  `N_.relative_error` with `strong=True`, and `_sectors_for` genuinely buys two
+  things a local `max()` would not: **A1 must be declared** (no default —
+  `A1_LICENSED = True` at one site, with the brickwork counter-case named), and
+  a **missing sector raises** rather than silently maximising over a subset,
+  which is what produces the honest `'mixed only -- cross-sector UNCHECKED'`
+  rows at `n = 88, 96, 100`. The additive factor of 2 is applied exactly once
+  (recorded values halved in, `additive_error` doubles the max out).
+  `_winner` is `N_._winning_sector`, so an exact tie reports `'tie'`, not
+  `'same'` (F20).
+- **The `gate` stage reproduces bit-for-bit and its control fires.** Re-run
+  without writing: additive joined max `1.8449538590649616e-13` at `(8,12)`,
+  same-sign input alone `8.645767903527126e-12` at `(12,12)`, 20 / 42 cells;
+  relative `1.1585709171080486e-14` and `1.3321663186512132e-12`, 20 / 72
+  cells; winning sector 20 of 20 both. `control_same_sign_unit` fires on both
+  notions, and I confirmed the **max-only** check stays silent under the same
+  corruption (worst unchanged at `1.84e-13` / `1.16e-14`) — so check 3 is
+  non-redundant for the stated reason and not by assertion.
+- **The mixed-side join has no silent overwrites.** `mixed_grid` writes into a
+  dict across all list sections; I checked for `(n,T)` collisions and there are
+  **none** — `argmax`/`argmax64`/`argmax80`/`argmax88`/`argmax96`/`argmax100`
+  partition by `n` (110/10/10/10/10/10 cells), so no section shadows another.
+  Worth recording because the loop would not have announced it.
+- **F59's code half reproduces my C22 measurement exactly.**
+  `phase13.stage_sweep` now records `argmax_h` at nine depths plus
+  `argmax_h_sets_seen`, `argmax_h_sets` and `argmax_h_first_stable_T`, and
+  names the **relative** readout in `unit`. At `n = 8`: `T=1 -> {4}`,
+  `T=2 -> {1,7}`, `T>=3 -> {0,8}`, `sets_seen = 3`, `first_stable_T = 3`. At
+  `n = 40, 64`: `sets_seen = 2`, stable from `T = 2`.
+- **F60 is correct, and I checked the reasoning separately from the result.**
+  `lambda_1(8,2) = 0.573609911` reproduces from a kernel built only out of
+  `shared.kernels.apply_layer` over the 105 perfect matchings of 8 vertices —
+  no family module — same-sign and mixed spectra `{1, 1, 0.573609911,
+  0.417142857, ...}`. Then, on the stored `rel = 0.7298598516400175`:
+  `ln(1/0.2701401)/ln(1/lambda_1) = 2.3548` layers against the recorded
+  `-2.35`, while the `27%` reading gives `0.5662`. The two readings differ by
+  `4.16x`, so the check discriminates and is not a restatement. **One digit:
+  the proposition prints `2.356`; the value is `2.3539` at exactly `3.7` and
+  `2.3548` at the stored ratio.** Both round to the recorded `2.35`; in a
+  parenthesis whose whole job is arithmetic precision, print `2.354`.
+- **`crosssector`'s extrapolation arguments are sound where I could check
+  them.** Additive: the margin is monotone increasing in `T` at every `n`
+  (`1.148 -> 4.45e4` over `T = 1..32` at `n = 80`), so deeper `T` is safer.
+  Relative: it decreases in `T` but plateaus — at `n = 80` it is `3.416e43`
+  from `T = 20` on, last-step drift `3.0e-8`.
+
+## Findings
+
+### [correctness] F69 — `identified_to`'s `T` for both strong rows contradicts `crosssector`'s own accessor; `relative_strong`'s is the MIXED label step wearing the strong notion's name, which is F55 re-committed one coordinate over — OPEN
+**Where:** `status/status.json` `identified_to.perfect_matching.{additive_strong,
+measurable_strong,relative_strong}` against
+`families/perfect_matching/crosssector.py::verified` /
+`identified_range`.
+
+**Finding.** F55's fix moved `n` from `100` to `80` and added `q=2` — both
+correct. The `T` field did not move, and it is now refuted by the module the
+same fix installed:
+
+| row | board says | `verified()['T_max']` | the `T` actually checked |
+|---|---|---|---|
+| `additive_strong` / `measurable_strong` | `40` | **`32`** | `{1,2,4,8,12,16,24,32}` |
+| `relative_strong` | `320` | **`40`** | `{1,2,4,8,12,16,20,24,32,40}` |
+
+`320` is `stab_chain`'s deep sweep `T = 4n` at `n = 80` — the **mixed label
+step**. The row's own note says *"cross-sector step is the binding one"*, and
+then reports the non-binding number: the note and the value disagree inside one
+field. That is exactly the F55 defect (a mixed-sector range recorded under a
+strong notion's name), fixed in `n` and left standing in `T`.
+
+`40` for the additive row is likewise the mixed `argmax*` ceiling; the two
+sweeps' depth grids intersect at `32` (`addsweep`'s `REPORT_T` has no `40`).
+
+**Two further things the board states and the record does not.**
+1. **`T_max` is a max over a sparse set, and reads as an interval.** Eight
+   depths for additive, ten for relative. `[80, 40]` reads "checked for all
+   `T <= 40`".
+2. **The note's `65/65` is stale.** The route now joins **104** cells
+   (additive) and **130** (relative); `65/65` was my C22 hand-join over
+   `argmax*` alone. Same number is hand-copied into
+   `theory.tex:fig:pmaddstrong`'s caption and `figures/form_pm.py:132`.
+
+**Suggested fix.** Generate the three rows from
+`crosssector.identified_range(notion)` rather than restating it: `n_max`, and
+for `T` either `min(T_max_by_n.values())` or the sparse set itself. Replace
+`65/65` with `verified(notion)['cells']` and `tightest`. If a literal must stay
+in `status.json`, add a test that reads both and compares — the shape already
+exists in `tests/test_pm_stab_chain.py`, which does exactly this for
+`mixed_chain.json`'s rows and is why those cannot drift.
+**Owner:** whoever owns `status.json` (do not set `audited` in the same edit).
+
+### [correctness] F70 — `label_claim_verified` marks by `n` and discards `T`; on `fig:pmrelstrong` every plotted size from `n = 24` sits at a depth OUTSIDE the cross-sector window — OPEN
+**Where:** `figures/pm_series.py:605` `_attach_strong_claim`:
+`np.array([int(k) in c['label_claim_sizes'] for k in out['curves'][eps][0]])`.
+
+**Finding.** `crosssector.identified_range` returns `T_max_by_n` precisely so a
+consumer can ask "is *this* depth inside the window", and
+`crosssector.status_for(notion, n, T)` exists to answer it. The figure calls
+neither: it tests membership in the size set only. For `relative_strong` the
+plotted quantity is a **depth**, `Theta(n)`, and the cross-sector step reaches
+`T = 40` at every `n`:
+
+| `n` | 16 | 20 | 24 | 28 | 32 | 40 | 48 | 64 | 80 |
+|---|---|---|---|---|---|---|---|---|---|
+| depth to `eps = 1e-2` | 30.2 | 35.6 | **41.3** | **47.1** | **52.9** | **64.7** | **76.5** | **100.3** | **124.3** |
+| cross-sector `T_max` | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 |
+
+So from `n = 24` the marker says *verified* at a depth `1.0x`–`3.1x` beyond
+where the max over sectors was ever formed. The same applies to
+`addstrong_deep`'s published `eps = 1e-9 .. 1e-20` targets, whose depths are
+`68`–`89` layers against an additive `T_max` of `32`, and to `n = 4, 6`, where
+`identified_range` gives `T_max = 12` (the dense route) against plotted depths
+of `12.0` and `17.3`.
+
+**This is not a claim that the conclusion is wrong** — I checked the margins
+and both extrapolations hold (see "What checked out"). It is that the figure
+draws a *checked* mark where the honest statement is *checked to `T = 40`,
+extrapolated beyond it by a measured, monotone/plateaued margin*, and that
+distinction is the entire content of the `identified_to` field.
+
+**Suggested fix.** Route the mask through `crosssector.status_for(notion, n, T)`
+with `T` the plotted depth, and give the figure a third marker state (or
+re-use the existing translucent one) for "size checked, depth extrapolated",
+with the margin and its trend in the caption — `additive`: monotone increasing
+in `T`, `0` of `91` adjacent pairs decrease, minimum `1.148` at `(80,1)`;
+`relative`: plateaued, `3.416e43` at `n = 80` from `T = 20`, last-step drift
+`3.0e-8`. That converts an unmarked extrapolation into a stated one, which is
+what C21 argued for the `n` axis and this is the `T` axis of the same thing.
+
+### [correctness] F71 — `figures/form_pm.py` still holds the claim set as a literal, and it disagrees with the accessor at `n = 2, 20, 28, 40` — OPEN
+**Where:** `figures/form_pm.py:130` `STAB_H_DEEP = tuple(sorted({8, 12, 16, 24,
+32, 48, 64, 80}))` and `:137-140` `CLAIM_SIZES`, against
+`figures/pm_series.py::_strong_claim` / `crosssector.identified_range`.
+
+**Finding.** F57 removed the literal from `pm_series.py:741` — confirmed, that
+site now calls `_attach_strong_claim`. It was not removed from `form_pm.py`,
+where `CLAIM_SIZES['addstrong']` and `['relstrong']` are still literal unions
+and `STAB_H_DEEP` is a **hand-written set**, three lines under a comment whose
+subject is that this list "was stale within an hour of being written". Measured
+symmetric difference against the accessor:
+
+| notion | `form_pm.CLAIM_SIZES` | `pm_series._strong_claim` | differ at |
+|---|---|---|---|
+| `addstrong` | `4..80` (15 sizes) | same | — |
+| `relstrong` | `2,4,...,14,16,24,32,48,64,80` | `4,...,14,16,20,24,28,32,40,48,64,80` | **`{2, 20, 28, 40}`** |
+
+`n = 2` is the recorded **exception** — `crosssector.DENSE_EXCEPTIONS` excludes
+it by name because the additive argmax there has Pauli support 2 and the
+sectors tie — and `fig_relstrong` marks it *verified*. `n = 20, 28, 40` are the
+reverse: the accessor has them and the figure marks them **not** verified. So
+`fig:pmrelstrong` and `pm_series.relstrong_depth` disagree about four sizes in
+both directions, which is F57 verbatim on the other notion.
+
+**Suggested fix.** Delete `STAB_H`, `STAB_H_DEEP` and the two literal unions;
+set `CLAIM_SIZES[k] = S.<row>()['label_claim_sizes']` for all three rows, as
+`addweak` already does. Then add the test that would have caught it: assert
+`set(form_pm.CLAIM_SIZES[k]) == set(pm_series.<row>()['label_claim_sizes'])`
+for each row — two artefacts stating one fact is the F57 shape and a one-line
+equality is the whole guard.
+
+### [correctness] F72 — the captions are HAND-COPIED, not regenerated, and four size counts are already stale — OPEN
+**Where:** `families/perfect_matching/theory.tex`, the four figure captions in
+`sec:rv-*`.
+
+**Finding.** C22 asked for the range sentences to be regenerated from the
+accessors "and not hand-copied, because that is how this drifted". The range
+sentences were **edited by hand to agree**, which is a different property, and
+the tell is the *counts* in the same sentences, which nobody re-typed:
+
+| caption | says | the accessor draws | source |
+|---|---|---|---|
+| `fig:pmaddweak` | "20 sizes $n=4$--$1024$" | **23** | `addweak_depth` |
+| `fig:pmaddstrong` | "21 sizes $n=4$--$4096$" | **27** | `addstrong_depth` |
+| `fig:pmaddstrongq` | "14 sizes $n=4$--$4096$" | **16** | `addstrong_zero_depth` |
+| `fig:pmrelstrong` | "19 sizes $n=4$--$1024$" | **23** | `relstrong_depth` |
+
+C22 recorded `fig:pmrelstrong`'s "19 sizes" as **right** and
+`fig:pmaddstrongq`'s "14" as *should be 15*. Both records have grown since; all
+four are now wrong, in the same direction, by 2 to 6. Nothing here is a wrong
+physical number — the point is that this is the measurement of whether the
+captions track the records, and the answer is no.
+
+**And `fig:pmrelstrong`'s caption is unfixed on all three C22 counts**, while
+its own figure now marks sizes to `n = 80`:
+- it says the collapse is "not verified" above **`n = 12`**;
+- it still cites `shared/notions.py::relative_error` as recording "that no
+  diagonal collapse is licensed in the mixed sector" — against a claim this
+  project has since **proved** for this family (`lem:gramcollapse`,
+  `status.json:_half_a_is_a_theorem`), so the document still argues against its
+  own theorem;
+- it still says the `n = 10, 12` records are "pending persistence into
+  `reference/`". They are persisted: `mixed_chain.json`'s `relative_strong`
+  section carries `n = 4, 6, 8, 10, 12, 14, ...`.
+
+**Suggested fix.** Emit the counts and the ranges from the accessors into a
+generated `\newcommand` file that `theory.tex` `\input`s
+(`\pmAddweakSizes`, `\pmRelstrongClaimRange`, ...), so a caption cannot be
+edited into agreement — it either reads the record or it does not compile. If
+that is too much, the minimum is: replace the four counts with the accessor's
+`len(n)`, rewrite `fig:pmrelstrong`'s three sentences per F56, and add a test
+that greps the four counts out of the `.tex` and compares.
+
+### [correctness] F73 — the F60 correction reached one of three copies — OPEN
+**Where:** `families/perfect_matching/theory_working_notes.tex:1236` and
+`families/perfect_matching/working_notes.md:638` (and
+`_agents/inspection-pcg-writeup.md:422`).
+
+**Finding.** `theory.tex`'s `prop:balance` is fixed (`65290e7`). The **same
+proposition, same `\label{prop:balance}`, same table**, still says
+"under-reporting $\varepsilon_r$ by $27\%$" in `theory_working_notes.tex`, and
+`working_notes.md` says "reports `eps_r` 27% low". `grep -rn '27\\%\|27% low'`
+finds all three in one command.
+
+This is my own C22 standing question eight — *when a number moved, grep the
+number, not the concept* — and I filed F60 without running it, so the fix
+inherited the omission. It is also the repo's recorded incident "the corrected
+sentence outlived its correction", third occurrence.
+
+**Suggested fix.** Apply the same sentence to both siblings. While there: the
+guard table's `clean` row reads `4.4e-15` in all three copies, while
+`phase13.json:teeth teeth_C0_clean` is `1.004e-14` — `4.4e-15` is a *guard
+residual* from a different column of the C18 working table. Both are roundoff;
+the table should carry the number its own record holds.
+
+### [correctness] F74 — the dominant-eigenvector box is an ASYMPTOTIC profile and an inline comment upgrades it to EXACT via an argument that licenses only the subspace — OPEN
+**Where:** `families/perfect_matching/theory.tex:148-168`, the boxed
+$\ket{\psi_*}$ and the `%% AUDIT (correctness-auditor): please double-check
+this ...` comment beneath it. **This finding answers that request.**
+
+**Finding.** The comment claims *"(i) `g(b):=g(|b|)`, same coefficient on every
+label of a given weight, is an **EXACT** right-eigenvector of the full `2^n`
+operator with no `1/sqrt(binom)` rescaling, because the weight partition is an
+exact global lumping"*. Measured, `n = 8`, `q = 2`, same-sign, kernel built
+from `shared.kernels.apply_layer` over all 105 matchings — no family module:
+
+| statement | measured |
+|---|---|
+| the weight-constant subspace is **invariant** (`Mg` is weight-constant for weight-constant `g`) | **true**, residual `8.9e-16` over 20 random `g` |
+| a weight-constant `g` **is an eigenvector** | **false**: best-fit residual `\|Mg - rg\|/\|Mg\| = 0.965` |
+| the lumped chain's eigenvalues are the full operator's | **true**: lumped top `{1, 1, 0.573609911, 0.417142857}` = full-space top |
+| the **boxed** $\Lambda(q(1-2h/n))$ profile is an eigenvector at `n=8` | **false**: residual `0.403`, Rayleigh quotient `0.338` against `lambda_1 = 0.5736`; `1-|\cos|` to the true even-block eigenvector `0.030` |
+
+So exact lumping licenses **invariance of the subspace**, hence that the lumped
+chain's eigenvectors lift with no `1/sqrt(binom)` rescaling. It does **not**
+license "a weight-constant function is an eigenvector", and the object actually
+in the box is the `n -> infinity` Koenigs profile, which is not the finite-`n`
+eigenvector at all. Clause (ii)'s own numbers say the same thing: the
+`pi`-norms `1.161, 1.040, 1.010` at `n = 64, 256, 1024` are `1 + 0.16/n` to two
+digits — an `O(1/n)` correction, i.e. exact in the limit only.
+
+**This is the shape the user flagged from `graphs/complete`'s `u_trap`** — an
+exact closed form and an exact basis vector only to `O(n^{-1/2})` there,
+`O(1/n)` here — and it arrives by the same move: *written down rather than
+solved for, therefore exact*. The document already gets it right 1500 lines
+later (`theory.tex:1672`, "confirming the eigenvector **conjecture** at that
+accuracy ... that is an $L^2(\pi)$ statement and it certifies nothing about the
+amplitude"), so the two sections disagree and each reads fine locally.
+
+**Suggested fix.** Split the comment's clause (i) into the two statements and
+keep both, because both are useful:
+> *the weight partition is an exact global lumping (`8.9e-16` at `n=8`,
+> measured), so the LUMPED chain's eigenvectors lift to exact eigenvectors of
+> the full `2^n` operator with no `1/sqrt(binom)` rescaling — this is a
+> statement about the SUBSPACE, and a general weight-constant `g` is not an
+> eigenvector (residual `0.965` at `n=8`).*
+
+Then tag the box itself **[CONJECTURED]**, or "the `n -> infinity` profile", and
+carry `theory.tex:1672`'s accuracy (`1-|\cos| ~ 0.16/N`, `32 <= n <= 2048`) up
+to it, so the reader who stops at the box gets the status. Add the `n = 8`
+control (`residual 0.403`) as the small-`n` exception, per the family's own
+habit of recording where a claim is false.
+
+### [correctness] F75 — `stage_sweep`'s new multi-depth argmax stops at `n = 70`; `n = 72..80` still carry only the single `T = 16` row — OPEN
+**Where:** `families/perfect_matching/reference/phase13.json:sweep`.
+
+**Finding.** `argmax_h_sets_seen` exists at `n = 4..70` (34 sizes) and is
+absent at `n = 72, 74, 76, 78, 80`, which carry the pre-fix single row at
+`T = 16` only. The stage is checkpointed and prints "stopping before n=...", so
+this is a run that hit the 120 s cap, not a code defect — but it means the
+falsifiable form of the claim reaches `n = 70` and the record reaches `n = 80`,
+which is the same range arithmetic F59 was about.
+
+**Suggested fix.** `python -m families.perfect_matching.phase13 sweep 72 80`.
+Predicted from the stage's own anchor (`23.7 s` at `n=80`, `n^4.6`):
+`14.1 + 15.9 + 18.0 + 20.6 + 23.7 = 92 s`, inside one window but with little
+room — run `72 76` and `78 80` if it stops. Then state the table row as
+"`T = 16` at every even `6 <= n <= 80`; `T = 1..40` at `n <= 70`", or as one
+range once the sweep completes.
+
+### [correctness] F76 — `crosssector.gate`'s `1e-11` is `1.16x` above the worst residual it must pass, and that residual grows `~10x` per 4 depths — OPEN
+**Where:** `families/perfect_matching/crosssector.py::gate`, `tol=1e-11`.
+
+**Finding.** The binding cell is the **same-sign input** check at the corner of
+the dense grid: `8.646e-12` at `(n, T) = (12, 12)` against `1e-11`. The
+residual is not flat — it is `1e-16` divided by a decaying quantity:
+
+| `n` | `T=1` | `T=2` | `T=3` | `T=4` | `T=6` | `T=8` | `T=12` |
+|---|---|---|---|---|---|---|---|
+| 8 | `1.5e-15` | `4.2e-16` | `2.4e-15` | `2.4e-15` | `1.3e-14` | `3.0e-14` | `4.1e-13` |
+| 12 | `5.9e-16` | `3.3e-15` | `1.2e-14` | `2.2e-14` | `7.8e-14` | `3.9e-13` | **`8.6e-12`** |
+| 14 | `1.1e-15` | `1.2e-14` | `1.7e-14` | `2.5e-14` | `3.9e-14` | `2.5e-13` | `5.8e-12` |
+
+Roughly `10x` per four depths. Extending `all_notions`'s dense grid to `T = 16`
+— more of the same physics, and the obvious next step — puts the residual near
+`1e-10` and turns the gate red on correct data. That is C7's accidental-coupling
+class: the constant is pinned to the current depth window, not to the property.
+
+**Suggested fix.** Compare in a scale that does not decay: divide the absolute
+difference by the *clean* value's own magnitude at that depth is what it
+already does, so the fix is to make the tolerance depth-aware, e.g.
+`tol * max(1, 1e-16/dense_value)`, or assert on the absolute difference
+(`~1e-16` flat) with the relative figure recorded beside it. Whichever, put the
+measured table above in the docstring with the growth law named — a tolerance
+whose headroom is `1.16x` and whose quantity grows should say so in the same
+place it is chosen (this file's own C18 note, "before writing a tolerance, ask
+whether the quantity it bounds decays").
+
+### [correctness] F77 — `margin_shape`'s plateau sentence quotes the most favourable `n`; the module's own recorded worst is three orders larger — OPEN
+**Where:** `families/perfect_matching/crosssector.py::margin_shape` docstring,
+*"at `n = 8` it falls `954 -> 251.098` and the last step `T = 32 -> 40` moves
+it by `3.7e-5` relative"*, against the row it writes,
+`cross_sector_margin_tail_drift = 0.0672`.
+
+**Finding.** `tail_drift` is the **max over `n`**, which is the right thing to
+record; the docstring quotes `n = 8`, which is one of the two best sizes.
+Measured last-step relative move of the `mixed/same` margin, `relative_strong`:
+`3.7e-5` (`n=8`), **`6.7e-2`** (`n=16`), `3.7e-5` (`n=32`), `2.7e-8` (`n=64`),
+`3.0e-8` (`n=80`). The additive row is worse in the same way and it does not
+matter there, because that margin is *increasing*: `tail_drift = 0.647`, and
+the docstring correctly rests that case on monotonicity instead.
+
+**The conclusion survives easily** — at `n = 80` the relative margin is
+`3.416e43` and flat from `T = 20` — so this is a statement about the sentence,
+not the number. It is this file's own C22 rule ("take `min`/`max`
+programmatically; if the two you would have quoted by hand are convenient
+values, that is the tell") applied to a docstring that already computes the
+max one function below.
+
+**Suggested fix.** Quote the recorded worst and its `n`, then the operating
+size: *"tail drift `6.7e-2` at its worst (`n = 16`, margin `1.3e6`), and
+`3.0e-8` at `n = 80` where the margin is `3.4e43` and flat from `T = 20`"*.
+
+## Status of the C22 findings, re-checked
+
+| finding | code / route | document / board | verdict |
+|---|---|---|---|
+| F55 cross-sector | **done** (`crosssector.py`, gated, controlled) | `identified_to`'s `T` wrong on both rows (F69); `README.md:216` still says "the notion out to `n = 100`" | **OPEN** |
+| F56 captions | figures read the accessor | ranges hand-edited not generated; four counts stale; `fig:pmrelstrong` unfixed on all three counts (F72) | **OPEN** |
+| F57 literal claim set | **done** at `pm_series.py:741` | `form_pm.py` still literal, disagrees at `n = 2,20,28,40` (F71) | **OPEN** |
+| F58 margin interval | — | `README.md:184-186` verbatim as filed | **OPEN, still not blocking** |
+| F59 argmax depth | **done**, and reproduces exactly; record stops at `n = 70` (F75) | table row unchanged: no depth, no readout, `n <= 72`, false at `T = 1,2` | **OPEN** |
+| F60 the `27%` inversion | n/a | fixed in `theory.tex`, **verified independently**; two sibling copies still wrong (F73) | **fixed here, OPEN there** |
+| F61 two `eps` normalisations | — | `sec:ladder` still "threshold $\eta = 0.05$ per sector" | **OPEN** |
+| F62 "exactly one fitted constant" | — | preamble unchanged; no `\fitted` in the summary table (re-checked) | **OPEN** |
+| F63 range-less `[VERIFIED]` rows | — | all four rows unchanged, including the one that is now a theorem | **OPEN** |
+| F64 README contradiction | — | both bullets unchanged | **OPEN** |
+| F65 seed sample | — | docstring now names the sample (good); `assert nfail == 8` unchanged while the same docstring calls it "a floor" | **OPEN** |
+| F66 `identified_to` `q`/`T` | — | `q` fixed; `T` now contradicts an accessor (F69) — **upgraded to blocking** | **OPEN** |
+| F67 rank table has no `n` range | — | `sec:pmcluster`'s rank table unchanged | **OPEN** |
+| F68 `r=1` conditioning vs degeneracy | — | unchanged | **OPEN** |
+
+**Do I still hold F58 and F66 as should-fix rather than blocking?**
+**F58 yes** — it is a quoted interval that excludes its own extremes, the
+numbers behind it are right, and the margin is positive at every measured cell.
+**F66 no, I withdraw that.** Its `q` half is fixed, but its `T` half has
+changed character: the board no longer merely lacks a range, it states a `T`
+that this family's own module refutes, on the row (`relative_strong`, `320`)
+where the error is the same one F55 was filed for. That is blocking, and it is
+F69.
+
+## What I could NOT check, and why
+
+- **Anything above `n = 14` independently.** The cross-sector max is gated
+  against the dense `2^n` route only on the 20 cells `n in {8,10,12,14} x
+  T in {1,2,4,8,12}`. Every one of the 104 / 130 joined cells above that is
+  ungated by any independent route, and no such route exists in the repo. The
+  module says so; I am recording that I did not close it.
+- **The `q = 3` / `q = 5` strong-notion label claims.** Unchanged from C22: no
+  dense oracle has ever run there, `crosssector` is `q = 2` by construction
+  (`Q = 2`, module-level), and `_strong_claim(notion, q!=2)` correctly returns
+  an empty set. The gap is recorded, not closed.
+- **The `n = 88, 96, 100` cross-sector step.** Still blocked on
+  `lumped.matching_dp`'s memory (`1.89 GB` at `n = 80`). I did not attempt a
+  same-sign twin of `stab_chain`.
+- **Clause (ii) of the eigenvector comment** (the `pi`-weighted normalisation
+  at `n = 64, 256, 1024`). I checked its *shape* — `1.161, 1.040, 1.010` is
+  `1 + 0.16/n` to two digits — and did not recompute the numbers; the dense
+  route stops at `n = 14` and I did not build the lumped chain at those sizes.
+- **`lumped.py`, `ladder.py`, `mixed_chain.py`, `stab_chain.py` as arithmetic.**
+  Same as C22: I audited their records and their claims. The only routes I
+  re-executed this pass are `crosssector.gate` and an independent `n = 8`
+  kernel.
+- **`theory.pdf` against `theory.tex`.** Not rebuilt; every `.tex` reading above
+  is of the source.

@@ -419,3 +419,93 @@ def test_the_eps_residual_plateaus_in_n_and_does_not_settle_in_eps():
         f'the last decade moves by {abs(last):.4f} layers. If that went to '
         f'zero the spread WOULD have settled and the wording everywhere must '
         f'change; if it grew, so must the range the claim is stated on.')
+
+
+# ------------------------- the second series invariant: a common small-n core
+#
+# WHY A SECOND ONE.  `ensemble.assert_series_covers_label_claim` is keyed on a
+# series' dominant-LABEL claim and `test_pm_stab_chain.py` runs it on the four
+# grids that have one.  `lambda_*` has none -- it is an eigenvalue of the shell
+# chain, not a max over labels -- so that guard has nothing to key on, never
+# looked at it, and it was the one PM series still missing `n = 14` after the
+# 2026-08-31 pass added `n = 14` everywhere the guard could see.  This test is
+# keyed on the ACCESSORS instead: whatever `figures/pm_series.py` exposes as a
+# series, with no required arguments, must carry the family's small-`n` core.
+# So a new series is covered the day it is written rather than the day someone
+# remembers to list it.
+
+#: Accessors that legitimately start above the core, WITH the reason.  An
+#: exemption is a sentence someone has to write; a hole is not.  The names are
+#: checked to exist below, so a rename cannot silently exempt something else.
+CORE_EXEMPT = {
+    'anticon_amplitude':
+        "the amplitude form 2 sqrt(gamma n / 2 pi) has its own verified range, "
+        "n = 32..512 (README, 'the same-sign weak AMPLITUDE'); at n = 8 the "
+        "ratio is 0.479 because the interior Koenigs value is 4.3x under-built. "
+        "The small-n points would be plotted against a form that does not hold "
+        "there, which is a different defect from the one this check prevents.",
+    'addweak_residual':
+        "residuals.json:additive is a deliberately coarse large-n grid "
+        "(n = 8, 32, ... 1024) for the E5 - E0 depth residual, and E5 contains "
+        "the same amplitude form with the same n >= 32 range. Nothing on it is "
+        "read at small n.",
+}
+
+
+def _core_accessors():
+    """ Every zero-required-argument accessor `pm_series` defines, by name.
+
+    Enumerated rather than listed: a listed set is the failure this whole
+    check exists to prevent, one level up.  The `form_fn` helpers take a
+    required `n`, so the signature test is what separates a series from a
+    formula.
+    """
+    import inspect
+    out = []
+    for name, fn in inspect.getmembers(S, inspect.isfunction):
+        if name.startswith('_') or fn.__module__ != 'pm_series':
+            continue
+        sig = inspect.signature(fn)
+        if any(p.default is p.empty for p in sig.parameters.values()):
+            continue
+        out.append(name)
+    return sorted(out)
+
+
+def test_the_accessor_enumeration_finds_the_series_it_should():
+    """ The enumeration is the load-bearing part, so it is checked in both
+    directions: it must find every series the README's panel table names, and
+    it must not sweep up the `*_form` helpers. """
+    names = set(_core_accessors())
+    for want in ('rate', 'anticon_depth', 'relweak_depth', 'addweak_depth',
+                 'addstrong_depth', 'addstrong_zero_depth', 'relstrong_depth'):
+        assert want in names, f'{want} is no longer being checked'
+    assert not [n for n in names if n.endswith('_form')]
+    assert set(CORE_EXEMPT) <= names, (
+        f'exempted accessors that do not exist: '
+        f'{sorted(set(CORE_EXEMPT) - names)}. A stale exemption name exempts '
+        f'nothing and hides that it exempts nothing.')
+
+
+@pytest.mark.parametrize('name', _core_accessors())
+def test_every_pm_series_carries_the_small_n_core(name):
+    """ `families/perfect_matching/ensemble.py`'s second invariant, applied to
+    whatever `pm_series` currently exposes. """
+    from families.perfect_matching import ensemble as E
+    if name in CORE_EXEMPT:
+        pytest.skip(CORE_EXEMPT[name])
+    E.assert_series_covers_small_n_core(getattr(S, name)()['n'],
+                                        f'pm_series.{name}')
+
+
+def test_the_small_n_core_check_fires_on_the_grid_that_got_past_the_old_one():
+    """ The control, on a SYNTHETIC grid rather than on project state: this is
+    `lambda_*`'s size list as it stood before the evening of 2026-08-31, which
+    `assert_series_covers_label_claim` cannot see and this one must. """
+    from families.perfect_matching import ensemble as E
+    with pytest.raises(AssertionError) as e:
+        E.assert_series_covers_small_n_core((4, 6, 8, 10, 12, 16, 24),
+                                            'control')
+    assert '14' in str(e.value)
+    with pytest.raises(AssertionError):
+        E.assert_series_covers_small_n_core((4, 6, 8, 10, 12, 14), 'control')

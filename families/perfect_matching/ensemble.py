@@ -64,6 +64,63 @@ def assert_series_covers_label_claim(sizes, what,
     return tuple(sorted(have))
 
 
+#: THE COMMON SMALL-`n` CORE OF EVERY DEPTH / EIGENVALUE SERIES IN THIS
+#: FAMILY.  A second invariant, weaker than the one above and keyed on nothing
+#: -- which is the point.
+#:
+#: `assert_series_covers_label_claim` is keyed on a series' dominant-LABEL
+#: claim, so it can only see series that HAVE one.  `lambda_*` does not: it is
+#: an eigenvalue of the shell chain, not a max over labels, so there is no
+#: claim to key on and that guard never looks at it.  It was accordingly the
+#: one PM series still missing `n = 14` on the evening of 2026-08-31, after the
+#: same-day pass had added `n = 14` to all six series the guard can see.  The
+#: guard is correct; the series is exactly the one it cannot cover.
+#:
+#: So this window is a statement about the GRID and not about the physics:
+#: every series in this family reaches `n >= 80`, and every one of them is on a
+#: reduced route where these sizes cost milliseconds, so a series that skips a
+#: size inside the range all the others cover has a hole rather than a reason.
+#: MEASURED, 2026-08-31: the ten `figures/pm_series.py` accessors that take no
+#: required argument, of which eight cover this window exactly and two are
+#: exempted by name in `tests/test_pm_depth_series.py` (the anticoncentration
+#: AMPLITUDE and the additive-weak depth RESIDUAL, both of which are quantities
+#: whose forms are verified only at large `n`).  The window is the intersection
+#: over the eight, and it is `4..16` because `18` is where `addweak` and the
+#: strong series first jump to `24`.
+SMALL_N_CORE = (4, 6, 8, 10, 12, 14, 16)
+
+
+def assert_series_covers_small_n_core(sizes, what, core=SMALL_N_CORE):
+    """ A depth or eigenvalue series must carry the family's small-`n` core.
+
+    Unlike `assert_series_covers_label_claim` this requires the WHOLE window,
+    not only the part below `max(sizes)`.  The two rules differ because the
+    windows mean different things: the label-claim window is the range where a
+    recorded value IS the notion, so a series that stops early is short rather
+    than holed -- while this window is the set of sizes every other series in
+    the family already carries, so failing to reach `16` is the same defect as
+    skipping `14` and there is no reason to spell them differently.
+
+    A series with a real reason to start late is EXEMPTED BY NAME at the call
+    site, with the reason written there.  An exemption is a sentence someone
+    has to write; a silent hole is not.
+    """
+    have = set(int(x) for x in sizes)
+    missing = sorted(n for n in core if n not in have)
+    if missing:
+        raise AssertionError(
+            f'{what}: the series omits n={missing} from this family\'s common '
+            f'small-n core {core}. Every other depth/eigenvalue series here '
+            f'carries all of it, on routes where these sizes cost '
+            f'milliseconds, so a gap inside it is a hole and not a limit. '
+            f'This check is keyed on the GRID, not on a label claim, because '
+            f'the series that went wrong (lambda_*) has no label claim for '
+            f'`assert_series_covers_label_claim` to key on. If the omission '
+            f'is deliberate, exempt the series BY NAME with the reason at the '
+            f'call site rather than widening the core.')
+    return tuple(sorted(have))
+
+
 def matchings(n):
     """ Every perfect matching of `K_n`, as a tuple of `(i, j)` pairs, `i < j`.
 

@@ -80,8 +80,9 @@ number is how this family's wall moved twice without anyone noticing.
 **`n = 16` is out FOR THE DENSE ROUTE, and it is a memory wall** — but the
 dense route is no longer what bounds the strong notions' identification.
 `stab_chain.py` computes the same two per-label quantities exactly in
-`(h+1)(n-h+1)` states, so an exhaustive all-`h` search now runs to `n = 64` and
-`T <= 4n`. What the dense route is still needed for is the GATE: it is the
+`(h+1)(n-h+1)` states, so an exhaustive all-`h` search now runs to `n = 100` at
+`T <= 40` and to `n = 80` at `T <= 4n` — two different ranges, and which one a
+notion may use is decided by the depth it is read at (below). What the dense route is still needed for is the GATE: it is the
 independent construction the chain is checked against, and that check is what
 the `n = 8..14` rows below buy.
 
@@ -117,6 +118,23 @@ checkout. Two of them were drawn from a scratch directory until 2026-08-31;
 | the same at nine `eps`, 3 sizes | `mixed_chain.py additive_strong_eps` | `mixed_chain.json:additive_strong_eps` | `addstrong_depth(epss=..., section='additive_strong_eps')` |
 | **the zero-parameter row, 14 sizes x 20 targets x `q = 2, 3, 5`** | `addstrong_deep.py sweep{2,3,5}` | `addstrong_deep.json:deep_q{2,3,5}` | `addstrong_zero_depth(q)` |
 | relative strong, 18 sizes `n=4..1024` | `mixed_chain.py relative_strong` | `mixed_chain.json:relative_strong` | `relstrong_depth` |
+
+**Two invariants keep those grids honest, and they are keyed on different
+things on purpose.** `ensemble.assert_series_covers_label_claim` is keyed on a
+series' dominant-LABEL claim: inside that window the recorded value IS the
+notion, so a missing size there is a hole in the load-bearing part.
+`ensemble.assert_series_covers_small_n_core` is keyed on nothing but the grid —
+every series here must carry all of `n = 4, 6, 8, 10, 12, 14, 16`. The second
+one exists because the first cannot see `lambda_*`: an eigenvalue of the shell
+chain is not a max over labels, so it has no claim to key on, and it was
+accordingly the one series still missing `n = 14` (its grid ran
+`... 12, 16, 24 ...`) after the 2026-08-31 pass fixed the other six.
+`tests/test_pm_depth_series.py` applies the core check by ENUMERATING the
+zero-argument accessors of `figures/pm_series.py` rather than listing them, so
+a new series is covered the day it is written; two accessors are exempted by
+name with their reasons, both large-`n` forms. `n = 14` on the `lambda_*` panel
+is a panel point only and is deliberately outside the Richardson fit, like
+`n = 4, 6, 10`.
 
 **The unit, and it was recorded wrong until 2026-08-31.** `prop:add` derives
 `(1/2)||Phi_E - Phi_Haar||_diamond = max_b TVD`, so the **additive error is
@@ -174,12 +192,27 @@ Three things a reader of those numbers needs and will not infer:
   `label_claim_holds: null` rather than `true`. `q = 3` is not covered: the
   dense route never ran there for this notion, so a gate would be empty.
 - **`additive_strong` past `n = 14` WAS a lower bound; since `stab_chain.py`
-  it is the notion out to `n = 64`.** The exhaustive all-`h` search
-  (`stab_chain.py argmax`, `argmax64`, `deep`) finds `h = 1` attaining both
-  strong maxima at every `h = 0..n`, every `T <= 4n`, `n = 8..64`, `q = 2`; and
-  restricted to `h <= 6`, at every `T <= 3.2n` out to `n = 1024`. The rest of
-  this bullet is the status of the OLDER route and is kept because the
-  `mixed_chain.json` rows still carry it.
+  it is the notion out to `n = 100`.** The exhaustive all-`h` search finds
+  `h = 1` ATTAINING both strong maxima (attaining, not uniquely: at shallow
+  depth many `h` saturate at `TVD = 1` and tie, so every row carries its tie
+  count) at every `h = 0..n` and every `q = 2`. **Two ranges, and they are not
+  interchangeable:**
+  - **shallow, `T <= 40`** — `n = 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48,
+    64, 80, 88, 96, 100` (`argmax`, `argmax64`, `argmax80`, `argmax88`,
+    `argmax96`, `argmax100`). This is the window the additive/measurable-strong
+    depths live in: they are `~26` layers at these `n`. `n = 96` is the largest
+    PLOTTED size the sweep can reach — `peak_memo_bytes(104) = 9.7 GiB` against
+    an 8.0 GiB ceiling — so the top of this range is a memory wall, not a
+    choice, and `80`/`88` are run (though not plotted) so the range is
+    contiguous rather than `64`-then-`100`.
+  - **deep, `T <= 4n`** — `n = 8, 12, 16, 24, 32, 48, 64, 80` (`deep`). This is
+    the one `relative_strong` needs, since its crossings sit at `T ~ 1.5n`.
+    `n = 100` is `131 s` and over the cap; the split is auditor item SF12.
+  - restricted to `h <= 6`, at every `T <= 3.2n` out to `n = 1024` — a
+    RESTRICTED max, labelled one in every record.
+
+  The rest of this bullet is the status of the OLDER route and is kept because
+  the `mixed_chain.json` rows still carry it.
 - **`additive_strong` past `n = 14` is a LOWER BOUND, not the notion.** The
   route propagates one label, the weight-one mixed Pauli. It *equals*
   `additive_strong` only inside that label claim's verified range —

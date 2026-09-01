@@ -3252,3 +3252,163 @@ readout is not an append.
 `budget.predict_bytes` refuses by size before allocating, anchored on the
 measured `1.89 GB at n = 80` scaling `n^4.7` (fits 64/72/80 to 1%). Time model
 `24.4 (n/80)^4.6` s, also measured.
+
+---
+
+## 2026-08-31 (late) — Iggy — `lambda_*` gets `n = 14`, a second series invariant, and the all-`h` claim made contiguous to `n = 96`
+
+Two items, one small and one that is the reason the small one existed.
+
+### 1. `lambda_*` was the one PM series still missing `n = 14`
+
+Measured, `lamstar.subdominant(14, 2, 'stochastic')` = **0.49840122906545536**,
+0.74 s. Against `eq:rate`'s two-term form `2/5 + 1/(n-1) = 0.4769230769` the
+residual is **`+2.1478e-02`**, and it lands where the neighbours say it should:
+
+| n | `lambda_1` | `lambda_1 - eq:rate` |
+|---|---|---|
+| 8 | 0.573609911121957 | `+3.0753e-02` |
+| 10 | 0.549198384028302 | `+3.8087e-02` |
+| 12 | 0.522418043964517 | `+3.1509e-02` |
+| **14** | **0.498401229065455** | **`+2.1478e-02`** |
+| 16 | 0.479546093092110 | `+1.2879e-02` |
+| 24 | 0.445393396906160 | `+1.9151e-03` |
+
+*(Every row of that table is `lamstar.subdominant`, i.e. the eigensolve. The
+`n = 8, 12, 16, 24` points the panel actually plots come from `anticon.py` and
+differ in the 8th–16th digit — see the route-disagreement table below.)*
+
+Recorded as a PANEL point in `lamstar.SMALL_SIZES`, on the same footing as
+`n = 4, 6, 10`: `stage_residual`'s `seen` list never sees them, so none of them
+enters a Richardson pair. Regenerating the `residual` section moved no existing
+value (the `git diff` on `reference/lamstar.json` is one new row plus `unit`,
+`tolerance` and `cost_seconds`), 22.1 s of the 120 s cap.
+
+**The small panel points now carry `stage_gate`'s three-route check
+individually**, because `tolerance: null` on a row a reader checks a formula
+against by hand is a number nobody checked. Worst relative spread over
+`stochastic` / `symmetrised` / `power` at `n = 4, 6, 10, 14`: `6.7e-16`,
+`5.6e-16`, `6.7e-16`, `4.4e-16`. The stage raises above `1e-12`, same threshold
+and same reason as `stage_gate`.
+
+**A route disagreement this turned up and did NOT fix**, recorded because it is
+a live inconsistency in a panel and not mine to resolve unilaterally. The
+`lambda_*` panel unions two routes (`pm_series.rate`): `anticon.py`'s curve and
+this file's eigensolve. `anticon`'s `lambda_1` is a LOCAL RATIO off the exact
+curve (`v[-1]/v[-2]` at the last depth above `target`), so it carries the
+second mode at `(lambda_2/lambda_1)^T`; the eigensolve does not. Where both
+have a value they agree to `1.8e-12`. Where only `anticon` has one they differ
+by much more, measured here against this file's three-route value:
+
+| n | anticon (curve ratio) | lamstar (eigensolve) | relative |
+|---|---|---|---|
+| 8 | 0.573609911121957 | 0.5736099111219567 | `5.6e-16` |
+| 12 | 0.522418043964332 | 0.522418043964517 | `3.5e-13` |
+| 16 | 0.479546084507764 | 0.479546093092110 | **`1.8e-08`** |
+| 24 | 0.445393390348867 | 0.445393396906160 | **`1.5e-08`** |
+| 32 | 0.433074778309596 | 0.433074778423754 | `2.6e-10` |
+
+`n = 16` and `n = 24` are the panel's own points and they are the anticon ones
+(only `lamstar` sizes overwrite). `pm_series.rate` asserts the two routes agree
+to `1e-10` — and passes, because it checks only the sizes they SHARE, which
+start at 64. So the assertion is silent exactly where the disagreement is,
+`86x` and `66x` above its own threshold. It is invisible on the figure
+(`8.6e-9 x (n-1)` on a quantity of order 1) and it is a route-quality fact, not
+a value error: the eigensolve is the accurate one. **The fix is not mine to
+make in one step** — adding `16, 24` to `SMALL_SIZES` would overwrite the panel
+points with the eigensolve values AND make `rate`'s assertion fire, which is
+two changes and one of them is to a figure someone else owns. Routed to the
+user.
+
+### 2. The invariant, which is the part worth keeping
+
+`ensemble.assert_series_covers_label_claim` is keyed on a series'
+dominant-label claim. `lambda_*` has none — it is an eigenvalue of the shell
+chain, not a max over labels — so the guard has nothing to key on and never
+looked at it. **The guard is correct and `lambda_*` is exactly the series it
+cannot see.**
+
+`ensemble.assert_series_covers_small_n_core` is the second, weaker invariant:
+`SMALL_N_CORE = (4, 6, 8, 10, 12, 14, 16)`, required WHOLE (not "below
+`max(sizes)`" like the sibling), because the window is the set of sizes every
+other series in the family already carries on routes where they cost
+milliseconds — so failing to reach 16 is the same defect as skipping 14.
+
+**Keyed on the accessors, not on a list.** `tests/test_pm_depth_series.py`
+enumerates every zero-required-argument function `figures/pm_series.py`
+defines, via `inspect.signature`, and applies the check to each one's `n`. A
+listed set is the failure the check exists to prevent, one level up. Measured
+on the ten it finds: eight cover the core (`rate`, `anticon_depth`,
+`relweak_depth`, `relweak_residual`, `addweak_depth`, `addstrong_depth`,
+`addstrong_zero_depth`, `relstrong_depth`) and two are exempted BY NAME with
+the reason at the call site — `anticon_amplitude` and `addweak_residual`, both
+of which are read against a form (`2 sqrt(gamma n / 2 pi)`) whose verified
+range starts at `n = 32`.
+
+Controls: the enumeration is asserted to find the seven named series and to
+exclude the `*_form` helpers; the exemption names are asserted to exist, so a
+rename cannot silently exempt something else; and the failure control is
+SYNTHETIC — `(4, 6, 8, 10, 12, 16, 24)`, `lambda_*`'s grid as it stood this
+afternoon — rather than derived from project state, per the auditor's note on
+tests that go red when the project advances. **What is deliberately NOT
+asserted is that each exemption still fails the core**: that would fire on a
+correct improvement, which is the accidental-coupling kind.
+
+Suite: 397 passed / 8 skipped -> **407 passed / 10 skipped**, the twelve new
+tests being 1 enumeration + 10 parametrized (8 pass, 2 skip) + 1 control.
+
+### 3. The all-`h` strong claim made contiguous, and pushed to the largest plotted size
+
+The claim reached `n = 100` (`stage_argmax100`) while the additive-strong depth
+series is plotted at `..., 48, 64, 96, 128, ...`, so the figure's solid markers
+stopped at `64`: the next drawable point above it was `96` and `96` had never
+been swept. Ran it, plus `80` and `88` — not plotted, but they make the claim
+contiguous rather than `64`-then-`100`, which outlasts the figure.
+
+Sammy's stage machinery unchanged (`stage_argmax` with `sizes=(n,)`, one size
+per process, since the peak live census memo is at `h = n/2` and two in one
+process turns a wall time into a swap measurement). Measured against **120 s**,
+not against `budget.CAP_SECONDS`, which is still `600.0` from the overnight
+lift (auditor SF14, still open — I did not touch it):
+
+| n | predicted | actual | peak memo (planned box) |
+|---|---|---|---|
+| 80 | 25.5 s | **24.0 s** | 2.12 GB, 26% of ceiling |
+| 88 | 39.2 s | **40.0 s** | 3.68 GB, 46% |
+| 96 | 58.0 s | **60.7 s** | 6.09 GB, 76% |
+
+`argmax_seconds` is inside `budget.TOLERANCE_FACTOR` at all three. `n = 104` is
+refused by `peak_memo_bytes` (9.7 GiB against 8.0), so **96 is the largest
+plotted size the sweep can reach at all** — a memory wall, not a choice.
+
+Result: `h = 1` ATTAINS both strong maxima at every `h = 0..n` and every
+`T <= 40`, at `n = 80, 88, 96`, `q = 2`. Attaining, not uniquely: at `T = 1`
+the additive max is a tie over 19 / 21 / 24 values of `h` (TVD saturated at
+`2.000`), which is why the stage asserts `at_a.all()` and records the tie count
+rather than asserting `argmax == 1`. The relative margin `d(h=1)/d(h=2)` rises
+`12.74 -> 2212.50` at `n = 80`, `12.92 -> 2687.60` at `88`, `13.07 -> 3208.77`
+at `96` over `T = 1..40`.
+
+`reference/stab_chain.json` diff is **2490 insertions, 0 deletions** — three
+new sections, nothing else touched, so Sammy's bitwise-reproduction property is
+intact.
+
+**This is the SHALLOW window (`T <= 40`), which is what licenses
+additive/measurable strong** (their depths are `~26` layers at these `n`).
+`relative_strong` needs `T ~ 1.5n` and is licensed only by `stage_deep`, at
+`n <= 80`; left alone, per SF12.
+
+**What this does NOT reach, and one report item.**
+`figures/form_pm.py::_stab_h` takes `sections=('argmax', 'argmax64',
+'argmax100')` — a LITERAL section list, three lines under a comment that says
+"read from the record rather than held as a literal — this list was stale
+within an hour of being written, which is how Figure 4 came to stop at 64". The
+literal it warns about moved down one level rather than going away: the sizes
+are read from the record, the SECTIONS are not, so `argmax80/88/96` are
+invisible to the figure until that tuple is edited. Verified:
+`_stab_h` as written returns `(..., 48, 64, 100)`; scanning every section of
+the file returns `(..., 48, 64, 80, 88, 96, 100)`. Scanning all sections is
+safe — `stage_deep`'s rows say `"ALL h, deviation gauges"` and `stage_margin`'s
+say `"h <= 6 (RESTRICTED max...)"`, so neither matches the `'argmax over ALL h'`
+selector that is already doing the filtering. That file is the user's; reported,
+not edited.

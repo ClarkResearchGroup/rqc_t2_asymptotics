@@ -59,6 +59,27 @@ CODE_VERSION = 1
 GENERATED_BY = 'families/perfect_matching/lamstar.py'
 
 
+#: The `unit` house field, per quantity this file records.  Nothing here is in
+#: layers, so every one of them is dimensionless -- which is exactly why the
+#: field is worth writing out: "dimensionless" and "no unit recorded" look the
+#: same in the data and mean different things.  THE `gate` AND `parity_split`
+#: SECTIONS ON DISK PREDATE THE FIELD and will acquire it when they are next
+#: regenerated; only `residual` was re-run on 2026-08-31.
+LAMBDA_UNIT = ('dimensionless: the SUBDOMINANT eigenvalue of the shell chain, '
+               'lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 '
+               'indexing; the same number is lambda_2 in this family\'s older '
+               'notes)')
+RESID_UNIT = ('dimensionless: n^2 times the residual of lambda_1 after the '
+              'two-term form 2/(q^2+1) + 1/N, with the route naming which N')
+COEFF_UNIT = ('dimensionless: a_{k}, the coefficient of n^-{k} in the '
+              'expansion lambda_1(n) = 2/(q^2+1) + a_1/n + a_2/n^2 + ...')
+SPLIT_UNIT = ('dimensionless: lambda_1(even parity block) - lambda_1(odd '
+              'parity block), i.e. the mixed sector\'s top-pair splitting')
+EXPONENT_UNIT = ('dimensionless: L/ln q, the splitting\'s decay exponent per '
+                 'site in units of ln q, so 1.0 means the splitting falls '
+                 'like q^-n')
+
+
 def record(rows, **kw):
     row = dict(family='perfect_matching', notion='spectral_gap_weak',
                sector='same', q=2, n=None, value=None, route=None,
@@ -183,7 +204,8 @@ def stage_gate(sizes=(64, 200, 512, 1024), q=2):
         worst = max(abs(v/ref - 1.0) for v in vals.values())
         for r, v in vals.items():
             record(out, n=n, q=q, value=v, route=f'shell_chain/{r}',
-                   tolerance=worst, cost_seconds=round(time.time() - t0, 3))
+                   unit=LAMBDA_UNIT, tolerance=worst,
+                   cost_seconds=round(time.time() - t0, 3))
         print(f'n={n:5d}  ' + '  '.join(f'{r}={v:.13f}' for r, v in vals.items())
               + f'   worst relative spread {worst:.1e}')
         if worst > 1e-12:
@@ -204,7 +226,18 @@ def stage_gate(sizes=(64, 200, 512, 1024), q=2):
 #: asymptotic extrapolation evaluated where the asymptotics do not hold, and
 #: it would land in the same `residual` section as the real fits.  So they are
 #: recorded as `lambda_1` values and as nothing else.
-SMALL_SIZES = (4, 6, 10)
+#:
+#: `n = 14` JOINED THE LIST ON THE EVENING OF 2026-08-31, and the reason it was
+#: missing is the finding.  Every other PM series had `n = 14` added that day
+#: under `ensemble.assert_series_covers_label_claim`, which is keyed on a
+#: series' dominant-LABEL claim.  `lambda_*` has no label claim -- it is an
+#: eigenvalue of the shell chain, not a max over labels -- so that guard has
+#: nothing to key on and never looked here.  The guard is correct and this is
+#: exactly the series it cannot see; `ensemble.assert_series_covers_small_n_core`
+#: is the second, weaker invariant that does cover it.  `n = 8, 12, 16, 24` on
+#: the same panel come from `anticon.py`'s curve, which is why the union looked
+#: dense while missing one point.
+SMALL_SIZES = (4, 6, 10, 14)
 
 
 def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2,
@@ -232,12 +265,27 @@ def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2,
     # below) deliberately never sees them.
     for n in sorted(small):
         t0 = time.time()
-        lam = subdominant(n, q)
+        # The panel points are cheap enough to carry `stage_gate`'s three-route
+        # check individually, so they do: a value recorded with `tolerance =
+        # None` is a number nobody checked, and these are the sizes a reader
+        # checks `eq:rate` against by hand.
+        vals = {r: subdominant(n, q, r)
+                for r in ('stochastic', 'symmetrised', 'power')}
+        lam = vals['stochastic']
+        spread = max(abs(v/lam - 1.0) for v in vals.values())
+        if spread > 1e-12:
+            raise AssertionError(
+                f'the three routes to lambda_1 disagree by {spread:.3e} at '
+                f'n={n} -- see stage_gate, which raises for the same reason.')
         record(out, n=n, q=q, value=lam, route='shell_chain/stochastic',
+               unit=LAMBDA_UNIT, tolerance=spread,
                cost_seconds=round(time.time() - t0, 3),
                note='panel point; EXCLUDED from the Richardson extrapolation '
-                    '-- a 1/n asymptotic fit run at n=4 is not a measurement')
-        print(f'{n:5d} {lam:16.13f} {"(panel only)":>13} {"":>16}')
+                    '-- a 1/n asymptotic fit run at n=4 is not a measurement. '
+                    '`tolerance` is the worst relative spread over the three '
+                    'routes of stage_gate, taken at this n')
+        print(f'{n:5d} {lam:16.13f} {"(panel only)":>13} {"":>16}'
+              f'   3-route spread {spread:.1e}')
     for n in sizes:
         t0 = time.time()
         lam = subdominant(n, q)
@@ -245,17 +293,21 @@ def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2,
         e_n1 = (lam - mu2 - 1.0/(n - 1))*n*n
         seen.append((n, e_n))
         record(out, n=n, q=q, value=lam, route='shell_chain/stochastic',
-               cost_seconds=round(time.time() - t0, 3))
-        record(out, n=n, q=q, value=e_n, route='residual_x_n2 vs 1/N')
-        record(out, n=n, q=q, value=e_n1, route='residual_x_n2 vs 1/(N-1)')
+               unit=LAMBDA_UNIT, cost_seconds=round(time.time() - t0, 3))
+        record(out, n=n, q=q, value=e_n, route='residual_x_n2 vs 1/N',
+               unit=RESID_UNIT)
+        record(out, n=n, q=q, value=e_n1, route='residual_x_n2 vs 1/(N-1)',
+               unit=RESID_UNIT)
         print(f'{n:5d} {lam:16.13f} {e_n:13.6f} {e_n1:16.6f}')
     cap.check(tok)
     print(f'\n{"pair":>13} {"a_2":>10} {"a_3":>9}')
     for (n1, x1), (n2, x2) in zip(seen[:-1], seen[1:]):
         a2 = (x2*n2 - x1*n1)/(n2 - n1)
         a3 = (x1 - x2)*n1*n2/(n2 - n1)
-        record(out, n=n2, q=q, value=a2, route=f'richardson a_2 on {n1},{n2}')
-        record(out, n=n2, q=q, value=a3, route=f'richardson a_3 on {n1},{n2}')
+        record(out, n=n2, q=q, value=a2, route=f'richardson a_2 on {n1},{n2}',
+               unit=COEFF_UNIT.format(k=2))
+        record(out, n=n2, q=q, value=a3, route=f'richardson a_3 on {n1},{n2}',
+               unit=COEFF_UNIT.format(k=3))
         print(f'{n1:5d},{n2:5d} {a2:10.6f} {a3:9.4f}')
     write(out, 'residual')
 
@@ -359,7 +411,7 @@ def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
                              else sp >= VALUE_FLOOR)
             if ok:
                 usable.append((float(n), sp))
-            record(out, n=n, q=q, value=sp, sector='same',
+            record(out, n=n, q=q, value=sp, sector='same', unit=SPLIT_UNIT,
                    route='lambda_1(even) - lambda_1(odd), float64',
                    tolerance=(abs(sp/exact - 1.0)
                               if (sp > 0 and exact is not None) else None),
@@ -385,6 +437,7 @@ def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
             small = min(usable[i+j][1] for j in range(3))
             ok = small >= FIT_FLOOR
             record(out, n=nn[i+2], q=q, value=L/log(q), sector='same',
+                   unit=EXPONENT_UNIT,
                    status='[V]' if ok else '[BELOW FIT_FLOOR]',
                    route=f'3-param fit L/ln q on n={nn[i]:.0f},{nn[i+1]:.0f},'
                          f'{nn[i+2]:.0f}', tolerance=a)
@@ -397,6 +450,7 @@ def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
                                    f'< FIT_FLOOR {FIT_FLOOR:.0e}'))
         raw = -log(usable[-1][1])/usable[-1][0]
         record(out, n=usable[-1][0], q=q, value=raw/log(q), sector='same',
+               unit=EXPONENT_UNIT,
                route='RAW -ln(split)/n as a fraction of ln q')
         print(f'    raw -ln(split)/n at n={usable[-1][0]:.0f} is {raw:.4f} = '
               f'{raw/log(q)*100:.1f}% of ln q -- quoting it is a third low')

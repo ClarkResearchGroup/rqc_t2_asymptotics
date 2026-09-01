@@ -1335,6 +1335,59 @@ def stage_argmax64(q=2, smax=40):
     stage_argmax(sizes=(64,), q=q, smax=smax, stage='argmax64')
 
 
+def stage_argmax_contiguous(n, q=2, smax=40):
+    """ One all-`h` argmax sweep at `n = 80`, `88` or `96`, each alone.
+
+    WHY THESE THREE, AND WHY ONE PER PROCESS.  `stage_argmax100` had already
+    carried the exhaustive claim to `n = 100`, but the ADDITIVE/MEASURABLE
+    STRONG depth series is plotted at `..., 48, 64, 96, 128, ...`, so `100` is
+    not a drawable size and the figure's solid markers stopped at `64` while
+    the claim reached `100`.  `96` is the largest plotted size the sweep can
+    reach at all -- `peak_memo_bytes(104) = 8.6 GiB` is refused against the
+    8.0 GiB ceiling -- so this is a wall, not a choice.  `80` and `88` are not
+    plotted and are run anyway, because a claim verified at
+    `64, 80, 88, 96, 100` is contiguous in the family's grid while one
+    verified at `64` and `100` has a hole in it that no figure would show.
+
+    One size per process for the reason `stage_argmax100` gives: the peak live
+    census memo is at `h = n/2` and is 1.25 / 2.16 / 3.56 GiB here, so two of
+    them in one process turns a wall time into a swap measurement.  Measured,
+    `q = 2`, `T <= 40`, shared census memo:
+
+        n            80      88      96
+        seconds   25.5    39.1    61.6      (all inside the 120 s cap)
+        peak memo  1.249   2.157   3.557 GiB
+
+    This is the SHALLOW sweep, `T <= 40`, which is the one that licenses the
+    additive/measurable-strong series (their depths are ~26 layers at these
+    `n`).  `relative_strong` needs `T ~ 1.5n` and is licensed only by
+    `stage_deep`, which is at `n = 80` and goes over the cap at `100`; it is
+    deliberately not touched here (auditor SF12).
+    """
+    if n not in (80, 88, 96):
+        raise ValueError(
+            f'n={n} is not one of the three contiguity sizes. 104 and above '
+            f'are refused by peak_memo_bytes against the memory ceiling, and '
+            f'a size below 80 already has a stage.')
+    stage_argmax(sizes=(n,), q=q, smax=smax, stage=f'argmax{n}')
+
+
+def stage_argmax80(q=2, smax=40):
+    """ `n = 80` alone: 25.5 s, 1.249 GiB peak memo. """
+    stage_argmax_contiguous(80, q=q, smax=smax)
+
+
+def stage_argmax88(q=2, smax=40):
+    """ `n = 88` alone: 39.1 s, 2.157 GiB peak memo. """
+    stage_argmax_contiguous(88, q=q, smax=smax)
+
+
+def stage_argmax96(q=2, smax=40):
+    """ `n = 96` alone: 61.6 s, 3.557 GiB peak memo.  The largest PLOTTED size
+    the all-`h` sweep can reach -- `n = 104` is refused on memory. """
+    stage_argmax_contiguous(96, q=q, smax=smax)
+
+
 def stage_argmax100(q=2, smax=40):
     """ The all-`h` argmax at `n = 100`, alone: **76.8 s of the 120 s cap,
     and 4.83 GiB of RSS.**  Time is not what binds here; memory is.
@@ -1478,7 +1531,8 @@ def stage_corrupt(n=8, q=2, depths=(1, 2, 4, 8, 12)):
 
 STAGES = {'gate': stage_gate, 'gate14': stage_gate14,
           'argmax': stage_argmax, 'argmax64': stage_argmax64,
-          'argmax100': stage_argmax100,
+          'argmax80': stage_argmax80, 'argmax88': stage_argmax88,
+          'argmax96': stage_argmax96, 'argmax100': stage_argmax100,
           'margin': stage_margin, 'margin1024': stage_margin1024,
           'deep': stage_deep, 'corrupt': stage_corrupt}
 

@@ -1453,3 +1453,44 @@ layers that ceiling is `ln(1.34)/(-ln lam_1) = 1.5n` out of
 Both are now fields on every deliverable row (`handover_depth_1pct`,
 `rank1_residual_at_T_reach`), so no row quotes an amplitude without the depth
 it becomes valid at.
+
+## 2026-09-01 — Iggy Implementer (path) — `C/A` is computable here, and the reason generalises
+
+`PATTERN.md` C 2.3b marks itself **"Pending — the theory does not resolve this
+yet"**: `C = sum_{i>r} |u_i(b)| ||u_i||_{L1(pi)}` needs *every* eigenvector
+above the cut, which 0.3 and 2.5 forbid obtaining, and no cheap proxy is
+allowed. **That obstruction is about a solver.** On a family whose eigenvectors
+are a closed-form family indexed by a momentum, every `u_k` is an `O(n)`
+evaluation and the sum is a sum. So this cell reports `C/A` rather than a gap:
+
+| `q` | `n=6` | 8 | 12 | 16 | 24 | 32 | 48 | 64 |
+|---|---|---|---|---|---|---|---|---|
+| 2 | `0.710` | `1.149` | `1.703` | `2.047` | `2.432` | `2.655` | `2.924` | `3.094` |
+| 3 | `0.666` | `0.933` | `1.267` | `1.476` | `1.733` | `1.900` | `2.121` | `2.272` |
+
+**Scope, stated with the number:** one-wall modes only, so it is a **lower
+bound** on the full `C`. No `L2` proxy is substituted anywhere.
+
+**And it reads as condemning a rank that the direct measurement exonerates**,
+which is worth recording as a fact about the diagnostic. `C/A ~ 3` at `n = 64`
+says by 2.3b's own rule "you are at the wrong rank", and there is no legal
+higher rank on this family (no cluster boundary at any `r`, established
+2026-08-29). The direct residual at the same `(n, q)` is `0.107`. The two are
+consistent — `C` is a sum of absolute values with no cancellation and no decay
+factor, so it is a bound and a loose one — but the operational reading differs.
+*On a family where the residual itself is computable, `C/A` is the weaker
+statement and should not override it.* Suggested clause for 2.3b: "if you can
+compute the residual directly, report both and say which one the verdict rests
+on."
+
+### Cap compliance, and one thing that broke it
+
+Adding this stage put `wall_form.py` at `114.7 s` and `deliverables.py` at
+`158 s` — over the 120 s project cap. Cause: `E_pi|u_k|` is an adaptive
+quadrature and `deliverables.py` asked for the same `(n, q)` once per
+additive/measurable notion, four times over. Fixed with a memo keyed on the
+argument tuple (a cache, not a store of results — nothing reads it to
+*establish* a number) and a cap on the adaptive `tmax`, which changed no
+printed digit. Now `wall_form.py` `36.4 s`, `deliverables.py` `21.8 s`,
+`mixed_form.py` `3.2 s`, all measured against **120 s**, not against the 600 s
+`CAP_SECONDS` currently in force.

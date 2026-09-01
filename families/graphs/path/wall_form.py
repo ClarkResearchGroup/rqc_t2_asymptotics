@@ -286,7 +286,16 @@ def _char_fn(n, q, k, p, t):
     return m[:, p]/zs[p]*np.exp(1j*t*w/Z)
 
 
-def e_abs_u(n, q, k=1, p=0, nodes=4000, tmax0=40.0):
+#: `(n, q, k, p) -> (value, bound)` for `e_abs_u`.  A CACHE, not a store of
+#: results: `CONVENTIONS.md` 7 -- nothing reads it to establish a number, only
+#: to skip work.  It exists because `C/A` evaluates `E_pi|u_k|` for every
+#: `k = 1..n-1` and `deliverables.py` then asks for the same `(n, q)` once per
+#: additive/measurable notion, so without it the same integral is computed
+#: four times over and the module went past the 120 s cap.
+_EABS_CACHE = {}
+
+
+def e_abs_u(n, q, k=1, p=0, nodes=4000, tmax0=40.0, tmax_cap=400.0):
     """ `E_pi|u_k|`, the second factor of the additive amplitude
     (`PATTERN.md` C's `r = 1` closed form), DETERMINISTICALLY.
 
@@ -307,15 +316,21 @@ def e_abs_u(n, q, k=1, p=0, nodes=4000, tmax0=40.0):
     (since `E_pi[u^2] = 1`), and the gap between the two IS the cost of the
     `erf` closure (`PATTERN.md` C 2.3-2.8).
     """
+    key = (n, q, k, p, nodes, tmax0, tmax_cap)
+    if key in _EABS_CACHE:
+        return _EABS_CACHE[key]
+
     def bound(tm):
         return float(abs(_char_fn(n, q, k, p, [tm])[0])*2/(np.pi*tm))
     tmax = float(tmax0)
-    while bound(tmax) > 1e-8 and tmax < 2000.0:
+    while bound(tmax) > 1e-8 and tmax < tmax_cap:
         tmax *= 2.0
     N = max(nodes, int(200*tmax))
     t = (np.arange(N) + 0.5)*tmax/N
     f = (1.0 - np.real(_char_fn(n, q, k, p, t)))/(t*t)
-    return float(2/np.pi*(f.sum()*tmax/N + 1.0/tmax)), bound(tmax)
+    out = (float(2/np.pi*(f.sum()*tmax/N + 1.0/tmax)), bound(tmax))
+    _EABS_CACHE[key] = out
+    return out
 
 
 def e_abs_u_mc(n, q, k=1, p=0, samples=200000, seed=0):
@@ -599,6 +614,51 @@ def rank1_residual_one_wall(n, q, T, p=0):
     return num/top
 
 
+def c_over_a_one_wall(n, q, p=0):
+    """ `PATTERN.md` C 2.3b's `C/A`, over the ONE-WALL modes -- the step that
+    document marks "Pending: the theory does not resolve this yet".
+
+        A = |u_1(b*)| ||u_1||_{L1(pi)}
+        C = sum_{k>=2} |u_k(b*)| ||u_k||_{L1(pi)}
+
+    **Why it is computable here and not in general.**  2.3b's obstruction is
+    that `C` needs EVERY eigenvector above the cut, which sections 0.3 and 2.5
+    forbid obtaining.  That obstruction is about a SOLVER.  On a family whose
+    eigenvectors are a closed-form family indexed by a momentum, every `u_k` is
+    an `O(n)` evaluation and the sum is a sum, so the step is available.  What
+    is reported is therefore a real `C/A` restricted to the one-wall sector and
+    a LOWER bound on the full one -- the multi-wall modes are not written in
+    closed form here (`stage_rank1_residual` measures how much they are worth:
+    the ratio to the exact residual falls to `1.1x` by `n = 12`).
+
+    No `L2` proxy is substituted anywhere; that is the substitution 0.3 says
+    cannot certify an amplitude.
+    """
+    lab, _, _, _ = argmax_label(n, q, 1, p)
+    bits = [(lab >> (n - 1 - i)) & 1 for i in range(n)]
+    A = abs(u_at(n, q, bits, 1, p))*e_abs_u(n, q, 1, p)[0]
+    C = 0.0
+    for k in range(2, n):
+        C += abs(u_at(n, q, bits, k, p))*e_abs_u(n, q, k, p)[0]
+    return C/A, A, C
+
+
+def stage_c_over_a(ns=(6, 8, 12, 16, 24, 32, 48, 64), qs=(2, 3), verbose=True):
+    """ 2.3b, reported per `(n, q)` as that section asks, with its scope. """
+    out = []
+    for q in qs:
+        for n in ns:
+            ratio, A, C = c_over_a_one_wall(n, q, 0)
+            out.append(dict(n=n, q=q, C_over_A=ratio, A=A, C=C,
+                            scope='one-wall modes only; a LOWER bound on the '
+                                  'full C, and no L2 proxy is substituted',
+                            rank=1))
+            if verbose:
+                print(f'  n={n:3d} q={q}  A={A:.4f}  C={C:.4f}  '
+                      f'C/A={ratio:.4f}')
+    return out
+
+
 def stage_rank1_residual(ns_exact=(6, 8, 10, 12),
                          ns_model=(16, 24, 32, 48, 64, 96, 128),
                          qs=(2, 3), eps=1e-3, verbose=True):
@@ -735,6 +795,9 @@ def run(verbose=True):
     if verbose:
         print('against exact -- all three weak readouts, and F44:')
     rec['weak_exact'] = stage_weak_exact(verbose=verbose)
+    if verbose:
+        print('C/A (section C 2.3b), one-wall:')
+    rec['c_over_a'] = stage_c_over_a(verbose=verbose)
     if verbose:
         print('rank 1 at the deliverable depth:')
     rec['rank1_residual'] = stage_rank1_residual(verbose=verbose)

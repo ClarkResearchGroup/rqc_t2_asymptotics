@@ -208,6 +208,16 @@ def rows(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128), qs=(2, 3)):
                                           'measured curve argmax agrees from '
                                           'the handover depth to the roundoff '
                                           'floor at n <= 10')
+                if ('additive' in notion or 'measurable' in notion) \
+                        and a['sector'] == 'same' and n <= 32:
+                    # 2.3b, one-wall, and it is a real C/A rather than a proxy
+                    # -- see `wall_form.c_over_a_one_wall` for why the step's
+                    # "Pending" obstruction does not bind on this family.
+                    # Capped at n=32 here only for runtime; `wall_form`'s own
+                    # stage carries it to n=64.
+                    r['C_over_A_one_wall'] = WF.c_over_a_one_wall(n, q, 0)[0]
+                elif 'additive' in notion or 'measurable' in notion:
+                    r['C_over_A_one_wall'] = None
                 r['rank1_residual_at_T_reach'] = (
                     WF.rank1_residual_one_wall(
                         n, q, float(np.log(a['A']/1e-3)/rate))

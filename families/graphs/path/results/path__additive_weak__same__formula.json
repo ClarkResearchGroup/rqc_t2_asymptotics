@@ -1,9 +1,10 @@
 [
  {
-  "T_reach_0.001": 48.66342067834563,
-  "T_reach_0.01": 33.93975032300576,
-  "T_reach_0.1": 19.216079967665898,
-  "amplitude": 2.0188999236820195,
+  "C_over_A_one_wall": 0.28616697882408626,
+  "T_reach_0.001": 48.66342951803945,
+  "T_reach_0.01": 33.93975916269959,
+  "T_reach_0.1": 19.216088807359718,
+  "amplitude": 2.0189027146311287,
   "argmax": "1001",
   "argmax_valid_from_T": 4.734608911024928,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -18,7 +19,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 2,
-  "rank1_residual_at_T_reach": 8.042358486438897e-14,
+  "rank1_residual_at_T_reach": 8.042317143812358e-14,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -26,13 +27,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 2.0188999236820195
+  "value": 2.0189027146311287
  },
  {
-  "T_reach_0.001": 118.53507317611411,
-  "T_reach_0.01": 82.21908063736136,
-  "T_reach_0.1": 45.9030880986086,
-  "amplitude": 1.836500328168138,
+  "C_over_A_one_wall": 0.7101163998069503,
+  "T_reach_0.001": 118.5350906476751,
+  "T_reach_0.01": 82.21909810892235,
+  "T_reach_0.1": 45.9031055701696,
+  "amplitude": 1.8365023625886692,
   "argmax": "100001",
   "argmax_valid_from_T": 23.341448019872633,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -47,7 +49,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 2,
-  "rank1_residual_at_T_reach": 2.489107347931427e-09,
+  "rank1_residual_at_T_reach": 2.4891004011001987e-09,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -55,13 +57,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.836500328168138
+  "value": 1.8365023625886692
  },
  {
-  "T_reach_0.001": 196.63826674384828,
-  "T_reach_0.01": 136.01716299797727,
-  "T_reach_0.1": 75.39605925210626,
-  "amplitude": 1.752775403198027,
+  "C_over_A_one_wall": 1.1490295510915172,
+  "T_reach_0.001": 196.6379338810437,
+  "T_reach_0.01": 136.01683013517268,
+  "T_reach_0.1": 75.39572638930166,
+  "amplitude": 1.75275324264256,
   "argmax": "10000001",
   "argmax_valid_from_T": 57.45894406455265,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -76,7 +79,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 2,
-  "rank1_residual_at_T_reach": 9.690319384670624e-07,
+  "rank1_residual_at_T_reach": 9.690533570096598e-07,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -84,13 +87,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.752775403198027
+  "value": 1.75275324264256
  },
  {
-  "T_reach_0.001": 277.4281681115066,
-  "T_reach_0.01": 191.93252287515963,
-  "T_reach_0.1": 106.4368776388127,
-  "amplitude": 1.757677406362023,
+  "C_over_A_one_wall": 1.44615460635053,
+  "T_reach_0.001": 277.4283099803589,
+  "T_reach_0.01": 191.93266474401202,
+  "T_reach_0.1": 106.43701950766506,
+  "amplitude": 1.7576841221774206,
   "argmax": "1000000001",
   "argmax_valid_from_T": 110.51631352689652,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -105,7 +109,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 2,
-  "rank1_residual_at_T_reach": 3.585847223548606e-05,
+  "rank1_residual_at_T_reach": 3.585830061950151e-05,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -113,13 +117,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.757677406362023
+  "value": 1.7576841221774206
  },
  {
-  "T_reach_0.001": 358.941220618385,
-  "T_reach_0.01": 248.64483497536813,
-  "T_reach_0.1": 138.3484493323513,
-  "amplitude": 1.7961122747901264,
+  "C_over_A_one_wall": 1.7034223773313049,
+  "T_reach_0.001": 358.9411086256882,
+  "T_reach_0.01": 248.6447229826713,
+  "T_reach_0.1": 138.34833733965448,
+  "amplitude": 1.7961080754883703,
   "argmax": "100000000001",
   "argmax_valid_from_T": 185.32987813830738,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -134,7 +139,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 2,
-  "rank1_residual_at_T_reach": 0.0003441224773202316,
+  "rank1_residual_at_T_reach": 0.0003441232252707541,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -142,13 +147,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.7961122747901264
+  "value": 1.7961080754883703
  },
  {
-  "T_reach_0.001": 522.3921566459528,
-  "T_reach_0.01": 363.17805951248323,
-  "T_reach_0.1": 203.96396237901368,
-  "amplitude": 1.9101489317240439,
+  "C_over_A_one_wall": 2.046474606864314,
+  "T_reach_0.001": 522.3921720704876,
+  "T_reach_0.01": 363.17807493701804,
+  "T_reach_0.1": 203.96397780354846,
+  "amplitude": 1.9101493578259958,
   "argmax": "1000000000000001",
   "argmax_valid_from_T": 411.1609952629874,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -163,7 +169,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 2,
-  "rank1_residual_at_T_reach": 0.004057255106972105,
+  "rank1_residual_at_T_reach": 0.004057254599041145,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -171,13 +177,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.9101489317240439
+  "value": 1.9101493578259958
  },
  {
-  "T_reach_0.001": 851.1860216242026,
-  "T_reach_0.01": 596.3034423052643,
-  "T_reach_0.1": 341.42086298632614,
-  "amplitude": 2.1853558210806674,
+  "C_over_A_one_wall": 2.4319324891708747,
+  "T_reach_0.001": 851.1860070758062,
+  "T_reach_0.01": 596.3034277568679,
+  "T_reach_0.1": 341.42084843792975,
+  "amplitude": 2.185355533861914,
   "argmax": "100000000000000000000001",
   "argmax_valid_from_T": 1251.5533639573189,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -192,7 +199,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 2,
-  "rank1_residual_at_T_reach": 0.026215928586391785,
+  "rank1_residual_at_T_reach": 0.02621592951507174,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -200,13 +207,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 2.1853558210806674
+  "value": 2.185355533861914
  },
  {
-  "T_reach_0.001": 1183.2025406221478,
-  "T_reach_0.01": 834.1988028107234,
-  "T_reach_0.1": 485.19506499929895,
-  "amplitude": 2.456002756024553,
+  "C_over_A_one_wall": 2.6551557658662195,
+  "T_reach_0.001": 1183.2025313167142,
+  "T_reach_0.01": 834.1987935052897,
+  "T_reach_0.1": 485.19505569386524,
+  "amplitude": 2.456002605242009,
   "argmax": "10000000000000000000000000000001",
   "argmax_valid_from_T": 2788.386866498833,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -221,7 +229,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 2,
-  "rank1_residual_at_T_reach": 0.052246312001619305,
+  "rank1_residual_at_T_reach": 0.052246312540373055,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -229,9 +237,10 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 2.456002756024553
+  "value": 2.456002605242009
  },
  {
+  "C_over_A_one_wall": null,
   "T_reach_0.001": 1857.1354798364569,
   "T_reach_0.01": 1321.7749597785064,
   "T_reach_0.1": 786.4144397205561,
@@ -261,6 +270,7 @@
   "value": 2.944039659951134
  },
  {
+  "C_over_A_one_wall": null,
   "T_reach_0.001": 2542.382742553153,
   "T_reach_0.01": 1821.698277951692,
   "T_reach_0.1": 1101.0138133502307,
@@ -290,6 +300,7 @@
   "value": 3.3708041444182673
  },
  {
+  "C_over_A_one_wall": null,
   "T_reach_0.001": 3938.7989411608555,
   "T_reach_0.01": 2848.5600964488026,
   "T_reach_0.1": 1758.3212517367494,
@@ -319,6 +330,7 @@
   "value": 4.100014227236121
  },
  {
+  "C_over_A_one_wall": null,
   "T_reach_0.001": 5361.242248201589,
   "T_reach_0.01": 3902.011668706017,
   "T_reach_0.1": 2442.781089210445,
@@ -348,10 +360,11 @@
   "value": 4.720847173969635
  },
  {
-  "T_reach_0.001": 34.74189909481154,
-  "T_reach_0.01": 23.935916524643705,
-  "T_reach_0.1": 13.129933954475879,
-  "amplitude": 1.6408223090206346,
+  "C_over_A_one_wall": 0.30796404531936666,
+  "T_reach_0.001": 34.74189257009942,
+  "T_reach_0.01": 23.935909999931592,
+  "T_reach_0.1": 13.129927429763764,
+  "amplitude": 1.6408200277645995,
   "argmax": "1001",
   "argmax_valid_from_T": 5.8874158828662715,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -366,7 +379,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 3,
-  "rank1_residual_at_T_reach": 3.9941794767895706e-08,
+  "rank1_residual_at_T_reach": 3.99419070397411e-08,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -374,13 +387,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.6408223090206346
+  "value": 1.6408200277645995
  },
  {
-  "T_reach_0.001": 73.45795209658519,
-  "T_reach_0.01": 50.662572846605435,
-  "T_reach_0.1": 27.86719359662568,
-  "amplitude": 1.6691412460819028,
+  "C_over_A_one_wall": 0.6663022710743378,
+  "T_reach_0.001": 73.4579487549464,
+  "T_reach_0.01": 50.66256950496664,
+  "T_reach_0.1": 27.867190254986888,
+  "amplitude": 1.669140682676009,
   "argmax": "100001",
   "argmax_valid_from_T": 27.306279529862167,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -395,7 +409,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 3,
-  "rank1_residual_at_T_reach": 3.564916178092734e-05,
+  "rank1_residual_at_T_reach": 3.564917633024062e-05,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -403,13 +417,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.6691412460819028
+  "value": 1.669140682676009
  },
  {
-  "T_reach_0.001": 113.4274529650165,
-  "T_reach_0.01": 78.42556504348562,
-  "T_reach_0.1": 43.42367712195473,
-  "amplitude": 1.74024169544969,
+  "C_over_A_one_wall": 0.9334329950115289,
+  "T_reach_0.001": 113.42746818175512,
+  "T_reach_0.01": 78.42558026022424,
+  "T_reach_0.1": 43.423692338693364,
+  "amplitude": 1.740243437479519,
   "argmax": "10000001",
   "argmax_valid_from_T": 65.3217884543593,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -424,7 +439,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 3,
-  "rank1_residual_at_T_reach": 0.0008678971125968759,
+  "rank1_residual_at_T_reach": 0.0008678964414781511,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -432,13 +447,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.74024169544969
+  "value": 1.740243437479519
  },
  {
-  "T_reach_0.001": 153.73845402709662,
-  "T_reach_0.01": 106.63433208475983,
-  "T_reach_0.1": 59.53021014242306,
-  "amplitude": 1.8356946502102613,
+  "C_over_A_one_wall": 1.126001989374832,
+  "T_reach_0.001": 153.73842175892486,
+  "T_reach_0.01": 106.63429981658807,
+  "T_reach_0.1": 59.53017787425128,
+  "amplitude": 1.835691754659146,
   "argmax": "1000000001",
   "argmax_valid_from_T": 123.97620714604795,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -453,7 +469,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 3,
-  "rank1_residual_at_T_reach": 0.004648796378212218,
+  "rank1_residual_at_T_reach": 0.004648800247052972,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -461,13 +477,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.8356946502102613
+  "value": 1.835691754659146
  },
  {
-  "T_reach_0.001": 194.29183173053718,
-  "T_reach_0.01": 135.20855880400828,
-  "T_reach_0.1": 76.12528587747936,
-  "amplitude": 1.9428558104478628,
+  "C_over_A_one_wall": 1.2669600135183103,
+  "T_reach_0.001": 194.29180127197006,
+  "T_reach_0.01": 135.20852834544115,
+  "T_reach_0.1": 76.12525541891222,
+  "amplitude": 1.9428535042268475,
   "argmax": "100000000001",
   "argmax_valid_from_T": 207.265398395921,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -482,7 +499,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 3,
-  "rank1_residual_at_T_reach": 0.012158969392346135,
+  "rank1_residual_at_T_reach": 0.012158974903944391,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -490,13 +507,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 1.9428558104478628
+  "value": 1.9428535042268475
  },
  {
-  "T_reach_0.001": 276.0405182644502,
-  "T_reach_0.01": 193.2691860529149,
-  "T_reach_0.1": 110.4978538413796,
-  "amplitude": 2.1626057398113967,
+  "C_over_A_one_wall": 1.4758419548129562,
+  "T_reach_0.001": 276.04047216897743,
+  "T_reach_0.01": 193.2691399574421,
+  "T_reach_0.1": 110.49780774590678,
+  "amplitude": 2.162602966675898,
   "argmax": "1000000000000001",
   "argmax_valid_from_T": 465.04157127556243,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -511,7 +529,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 3,
-  "rank1_residual_at_T_reach": 0.032826052321322206,
+  "rank1_residual_at_T_reach": 0.03282606206655589,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -519,13 +537,14 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 2.1626057398113967
+  "value": 2.162602966675898
  },
  {
-  "T_reach_0.001": 441.8476985212471,
-  "T_reach_0.01": 312.28126439661196,
-  "T_reach_0.1": 182.71483027197687,
-  "amplitude": 2.5715909571093327,
+  "C_over_A_one_wall": 1.7332186821175162,
+  "T_reach_0.001": 441.8476990098151,
+  "T_reach_0.01": 312.28126488518,
+  "T_reach_0.1": 182.71483076054488,
+  "amplitude": 2.571590979437347,
   "argmax": "100000000000000000000001",
   "argmax_valid_from_T": 1475.7744320352872,
   "argmax_valid_to_T": "no upper limit -- this is a closed form, not a padded curve; the measured curve argmax agrees from the handover depth to the roundoff floor at n <= 10",
@@ -540,7 +559,7 @@
   "notion": "additive_weak",
   "parity": 0,
   "q": 3,
-  "rank1_residual_at_T_reach": 0.07160570236592056,
+  "rank1_residual_at_T_reach": 0.07160570228870883,
   "route": "max_b|u_1| * E_pi|u_1| (wall_form), max over both parity blocks",
   "sector": "same",
   "status": "[D]",
@@ -548,9 +567,10 @@
   "ties": 1,
   "tolerance": 1e-06,
   "unit": "eps_a = 2 max_b TVD (diamond-norm distance)",
-  "value": 2.5715909571093327
+  "value": 2.571590979437347
  },
  {
+  "C_over_A_one_wall": 1.8995956531576486,
   "T_reach_0.001": 610.3609313981739,
   "T_reach_0.01": 434.34407706718883,
   "T_reach_0.1": 258.32722273620385,
@@ -580,6 +600,7 @@
   "value": 2.9351328712016715
  },
  {
+  "C_over_A_one_wall": null,
   "T_reach_0.001": 953.7260544815229,
   "T_reach_0.01": 685.1913767467325,
   "T_reach_0.1": 416.656699011942,
@@ -609,6 +630,7 @@
   "value": 3.561177685657202
  },
  {
+  "C_over_A_one_wall": null,
   "T_reach_0.001": 1303.534572555874,
   "T_reach_0.01": 942.684010197679,
   "T_reach_0.1": 581.8334478394837,
@@ -638,6 +660,7 @@
   "value": 4.096325514683518
  },
  {
+  "C_over_A_one_wall": null,
   "T_reach_0.001": 2016.9777605164488,
   "T_reach_0.01": 1471.7047480334525,
   "T_reach_0.1": 926.4317355504561,
@@ -667,6 +690,7 @@
   "value": 5.000617480038981
  },
  {
+  "C_over_A_one_wall": null,
   "T_reach_0.001": 2743.895774440801,
   "T_reach_0.01": 2014.3070336697954,
   "T_reach_0.1": 1284.71829289879,

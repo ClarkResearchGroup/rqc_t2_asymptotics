@@ -630,6 +630,71 @@ above the floor. Both halves were learned by getting them wrong --- the first by
 extrapolating on a four-digit table, the second by fitting inside a guard that
 had just been written and that the bad point cleared.
 
+\subsection{A degeneracy tolerance is a floor \emph{and} a ceiling, and both of
+them move}
+\label{sec:degentol}
+
+\textbf{[VERIFIED here, $n\le12$, $q=2,3,5$, four graph families; generator
+\texttt{tests/orbit\_cut.py}, \texttt{degeneracy\_margins}. The two entries
+marked C23 are the auditor's and are not re-measured here.]} A tolerance that
+decides ``is this one level or one eigenspace'' is not a constant of the
+project. It has to sit above the largest split a solver puts \emph{inside} a
+genuine multiplet and below the smallest \emph{genuine} gap in the levels being
+read, and both sides move with the family, the sector, the chain, the solver,
+$n$ and $q$.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+& measured & where \\
+\midrule
+noise, \texttt{eigh} on the symmetrised gauge
+  & $1.4\times10^{-15}$ & \texttt{path}, $n=12$, $q=2$ \\
+noise, \texttt{np.linalg.eig} on the stochastic gauge
+  & $3.1\times10^{-14}$ & \texttt{star}, $n=12$, $q=2$ \\
+smallest genuine gap in the top twelve
+  & $5.8\times10^{-7}$ & \texttt{star}, $n=10$, $q=5$ \\
+smallest genuine gap \emph{at a cut a route uses}
+  & $4.6\times10^{-6}$ & \texttt{star}, $n=10$, $q=5$, $r=1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Three things follow, and the first is the one most likely to be got
+wrong by inheriting a number.
+
+\textbf{The window is about eight decades wide, not the fourteen one family
+sees}, and the non-symmetric solve is the reason. Under \texttt{eigh} the noise
+side is at machine precision and roughly flat; under \texttt{np.linalg.eig} it
+is an order worse \emph{and grows with $n$} --- $2.0,\ 4.4,\ 8.8,
+\ 30.5\times10^{-15}$ on the star at $n=6,8,10,12$; $3.0,\ 4.4,\ 17,
+\ 21\times10^{-15}$ on the path (C23, on an independent kernel: $3.9\times
+10^{-14}$ at \texttt{path}, $n=12$). This is not academic:
+\texttt{families/graphs/star}'s amplitude, eigenvector and additive routes all
+call \texttt{np.linalg.eig}. \textbf{A tolerance calibrated with \texttt{eigh}
+and then used on an \texttt{eig} spectrum has lost a decade of its floor.}
+
+\textbf{On two cells the ceiling is not bounded below at all.} C23:
+\texttt{graphs/complete} and \texttt{perfect\_matching} have a mixed top pair
+splitting like $q^{-n}$ --- $6.6\times10^{-9}$ at complete $n=16$, $q=5$,
+$3.3\times10^{-13}$ at $n=32$, $q=3$, and $2.5\times10^{-10}$ at PM $n=48$ ---
+so past those sizes \emph{no} fixed tolerance separates a genuine pair from an
+eigenspace, and the pair is a genuine one
+(\texttt{convergence\_reductions.tex} \texttt{prop:mixedparity}: it is the two
+same-sign parity blocks). Where a quantity is exponential in $n$ and $q$ the
+guard cannot be fixed by choosing a better number; it has to be \emph{told} the
+tolerance, or measure both margins from the run that used them. Prefer a
+required argument with no default, and report both margins beside the answer.
+
+\textbf{And passing the tolerance does not mean the rank is right.} The gap
+check is necessary and not sufficient --- \texttt{perfect\_matching} at $n=32$
+has an $r=1$ cut whose gap is $4\times10^{-6}$, decades clear of any tolerance,
+and is wrong by $+11.5$ layers for a conditioning reason rather than a
+degeneracy one (\texttt{approximations.tex} \texttt{rem:sgin} and
+\S\texttt{sec:twogaps}; \texttt{convergence\_reductions.tex}
+\texttt{rem:gapnotsufficient}). Name such a guard for what it checks --- the gap
+--- and not for the conclusion a reader wants from it.
+
 \section{Carry the deviation, not the state}
 \label{sec:deviation}
 

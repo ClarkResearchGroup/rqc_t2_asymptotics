@@ -2547,7 +2547,8 @@ Dirichlet form; and $C$ is the top non-unit cluster, of rank $r$, with $\Pi_C$
 its $L^2(\pi)$-orthogonal projector. \textbf{$C$ is required to be a union of
 \emph{complete} eigenspaces} --- a cut that splits a degenerate multiplet makes
 $\Pi_C$ non-equivariant and breaks Lemma~\ref{lem:orbitamp} outright
-(Remark~\ref{rem:orbitcutinside} measures the breakage).
+(Lemma~\ref{lem:cutbasis} says exactly which half of the breakage is a number
+and Remark~\ref{rem:orbitcutinside} measures that half).
 
 \begin{lemma}[orbit amplitude]\label{lem:orbitamp}
 \textbf{[DERIVED]} Let $G$ satisfy the hypotheses of
@@ -2632,23 +2633,173 @@ Proposition~\ref{prop:orbitsymmetric} differ by a factor $2.6$ at $n=10$,
 $q=2$ ($0.4200$ against $0.1604$).
 \textbf{Per this document's rule for negative claims, the ground for ``$\le1$ is
 not available on the cycle'' is that measurement, not the failure of a
-proof to go through.}
+proof to go through.} Both numbers there are safe under
+Lemma~\ref{lem:cutbasis}: $r=3$ closes the cycle's doublet, and
+$\|\Pi_Ce_O\|^2$ is a projector quantity at any rank. Re-measured with this
+section's generator, $0.420033$ against $0.160436$, ratio $2.618$.
 \end{remark}
 
-\begin{remark}[cutting inside a multiplet breaks the identity, measured]
-\label{rem:orbitcutinside}
-\textbf{[VERIFIED]} The ``union of complete eigenspaces'' hypothesis in
-Lemma~\ref{lem:orbitamp} is load-bearing and its violation is silent. Mixed
-sector, $n=10$, $q=2$, taking $r$ \emph{through} a degenerate pair:
-\texttt{graphs/star} at $r=3$ gives
-$\operatorname{tr}(\mathbf 1_O\Pi_C\mathbf 1_O)=1.4517$ against
-$|O|\pi_{\vec b}(\vec b)A_C(\vec b)=0.9745$; \texttt{graphs/cycle} at $r=2$
-gives $0.2902$ against $0.4200$. Both restore to equality to the last bit when
-$r$ is extended to close the multiplet ($r=4$ and $r=3$). This is
-\texttt{approximations.tex}'s ``never cut inside a cluster''
+%% ---------------------------------------------------------------------
+%% T25. lem:cutbasis + rem:orbitcutinside, rewritten.  The previous version of
+%% the remark quoted a PAIR of numbers as the size of the violation, and one of
+%% them -- the point side -- is not a property of the kernel at all: inside a
+%% degenerate multiplet the eigensolver returns an arbitrary basis and the point
+%% side is a draw from an interval.  Auditor C23 caught the arithmetic; the
+%% lemma below is why the arithmetic was slippery, and it is the part that
+%% generalises.
+%% ---------------------------------------------------------------------
+\begin{lemma}[what survives a cut inside a multiplet, and what does
+not]\label{lem:cutbasis}
+Let $M$ be an eigenspace of $P$ of dimension $d\ge2$, let $O$ be any set of
+labels, and consider a cut that retains, besides a union of complete
+eigenspaces contributing the common value $c$ to both sides of
+Lemma~\ref{lem:orbitamp}, an $s$-dimensional subspace $C'\subseteq M$ with
+$1\le s\le d-1$. Write $\Gamma$ for $\Pi_M\mathbf 1_O\Pi_M$ restricted to $M$
+(equivalently $\Gamma_{jk}=\langle\mathbf 1_Ou_j,u_k\rangle_\pi$ in any
+orthonormal basis of $M$) and $t_M:=\operatorname{tr}\Gamma$. Then:
+\begin{enumerate}
+  \item \textbf{[DERIVED]} \emph{(trace side)}
+        $\operatorname{tr}(\mathbf 1_O\Pi_C\mathbf 1_O)
+         =c+\operatorname{tr}(\Pi_{C'}\Gamma)$, which over all $s$-dimensional
+        $C'\subseteq M$ ranges over $c$ plus the sum of the $s$ smallest to the
+        sum of the $s$ largest eigenvalues of $\Gamma$. \textbf{If $M$ is
+        $G$-irreducible and $O$ is a $G$-orbit, Schur's lemma forces
+        $\Gamma=(t_M/d)\,\mathrm{Id}_M$}, the range collapses to the single
+        value
+        \[
+          \operatorname{tr}(\mathbf 1_O\Pi_C\mathbf 1_O)=c+\frac{s}{d}\,t_M ,
+        \]
+        and the trace side is basis-independent and \emph{linear in $s$}: it
+        interpolates between the two legal values that bracket the multiplet.
+  \item \textbf{[DERIVED, unconditional]} \emph{(point side)}
+        $|O|\pi_{\vec b}(\vec b)A_C(\vec b)=c+|O|\,\|\Pi_{C'}e_{\vec b}\|^2$ in
+        the symmetrised gauge. Since $\Pi_Me_{\vec b}$ spans a \emph{single
+        line}, as $C'$ ranges over the $s$-dimensional subspaces of $M$ this
+        covers the whole closed interval
+        \[
+          \bigl[\,c,\;c+|O|\,\|\Pi_Me_{\vec b}\|^2\,\bigr]
+          \;=\;\bigl[\,c,\;c+t_M\,\bigr],
+        \]
+        both endpoints attained, \emph{for every $s$ with $1\le s\le d-1$}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $\Pi_C=\Pi_{\rm complete}+\Pi_{C'}$ and the cross terms vanish, giving the
+displayed splitting; $\operatorname{tr}(\Pi_{C'}\Gamma)$ over rank-$s$
+projectors is the Ky Fan range. For the collapse: $\pi$ is $G$-invariant so the
+$G$-action is unitary on $L^2(\pi)$; $\mathbf 1_O$ commutes with it because $O$
+is a union of orbits; $\Pi_M$ commutes with it because $M$ is an eigenspace of
+$P$ and $P$ commutes with $G$ (Lemma~\ref{lem:equivariance}(1)). Hence $\Gamma$
+is a $G$-equivariant operator on $M$, and Schur's lemma on the irreducible $M$
+makes it scalar; its trace fixes the scalar.
+(2) $\|\Pi_{C'}e_{\vec b}\|^2=\|\Pi_{C'}w\|^2$ with $w:=\Pi_Me_{\vec b}$, and
+for $1\le s\le d-1$ one may choose $C'\ni w$ (value $\|w\|^2$) or $C'\perp w$
+(value $0$, possible because $\dim M-1\ge s$), with every intermediate value on
+a rotation between them. Finally $|O|\,\|w\|^2=|O|\pi_{\vec b}(\vec b)A_M(\vec
+b)=t_M$ by Lemma~\ref{lem:orbitamp} applied to the \emph{complete} eigenspace
+$M$, which is legal.
+\end{proof}
+
+\noindent\textbf{The reading, and it is the reason this lemma exists.} A cut
+inside a multiplet produces two numbers and \emph{only one of them is a
+number}. The trace side is the cluster's orbit mass and is fixed by the kernel;
+the point side reads a single label out of a subspace the eigensolver chose
+arbitrarily, and by (2) it can be anywhere between the value at the legal cut
+below the multiplet and the value at the closing rank --- so its magnitude
+carries no information about the cut at all, only about LAPACK. Note also what
+(2) forbids: since the trace's value $c+\tfrac sd t_M$ is \emph{interior} to
+that interval, \textbf{there is always a basis at which the broken identity
+holds exactly at $\vec b$}. A check that compares the two sides at one label is
+therefore silenceable by a basis choice, and the one that is not is the
+constancy of $A_C$ on $O$.
+
+\begin{remark}[cutting inside a multiplet breaks the identity: the verdict is a
+fact, the magnitude is not]\label{rem:orbitcutinside}
+\textbf{[VERIFIED]}, generator \texttt{tests/orbit\_cut.py}, assertions
+\texttt{tests/test\_orbit\_cut.py}. The ``union of complete eigenspaces''
+hypothesis in Lemma~\ref{lem:orbitamp} is load-bearing and its violation is
+silent. Mixed sector, $n=10$, $q=2$, weight-one Pauli shell, taking $r$
+\emph{through} a multiplet. \textbf{Only the trace side is quoted, per
+Lemma~\ref{lem:cutbasis}}:
+
+\begin{center}
+\begin{tabular}{llrrl}
+\toprule
+family & top levels & legal $r$ & $\operatorname{tr}(\mathbf 1_O\Pi_C\mathbf
+1_O)$ & at the illegal $r$ \\
+\midrule
+\texttt{graphs/star}  & $1,1,\mathbf{n-2}$ & $1,2,10$
+  & $0.478436,\ 0.955724,\ 4.923243$ & $r=3$: $\mathbf{1.451664}$ \\
+\texttt{graphs/cycle} & $1,\mathbf 2$      & $1,3$
+  & $0.160436,\ 0.420033$            & $r=2$: $\mathbf{0.2902345}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent At every \emph{legal} $r$ the two sides of Lemma~\ref{lem:orbitamp}
+agree to the last bit; at the illegal $r$ they do not. The illegal trace values
+are exactly Lemma~\ref{lem:cutbasis}(1)'s interpolation --- $0.955724+\tfrac18
+(4.923243-0.955724)=1.451664$ on the star, $0.160436+\tfrac12(0.420033-0.160436)
+=0.2902345$ on the cycle --- and the orbit Gram $\Gamma$ is measured scalar,
+$0.49593988\,\mathrm{Id}_8$ and $0.12979854\,\mathrm{Id}_2$, off-diagonal
+$<4\times10^{-13}$.
+
+\textbf{Three corrections to the previous version of this remark, all from
+auditor C23 (commit \texttt{424ca42}) and all reproduced here.} (i) The star's
+$1.4517$ was right but was labelled as one of a \emph{pair}; the other member,
+$0.9745$, was a point-side reading and is not reproducible: this generator gives
+$0.9658$ for it, six random relabellings --- exact similarities, so the kernel
+is untouched --- give $1.4061$, $1.1371$, $1.0085$, $1.4631$, $1.7000$,
+$2.4890$, and C23's independent kernel gives $2.3118$. All are legitimate draws
+from Lemma~\ref{lem:cutbasis}(2)'s interval $[0.955724,\,4.923243]$, and the
+trace is $1.45166406$ at every one of them. (ii)
+$r=4$ does \emph{not} close the star's multiplet: it is $(n-2)$-fold, so at
+$n=10$ the ranks $3\ldots9$ are all inside it and the closing rank is $10$.
+(iii) The cycle clause paired the $r=2$ trace with the $r=3$ point. \textbf{The
+error that produced all three is one error}: a quantity that is not
+basis-invariant was recorded as a measurement, so re-running it in a different
+basis produced a different number and there was no way to tell which reading
+any of them came from.
+
+\textbf{Which clause of a cut guard survives this, measured over the complete
+family of bases.} On the cycle's doublet the one-parameter rotation exhausts
+\emph{every} rank-$1$ cut inside it, so these are bounds and not samples
+($n=10$, $q=2$, $r=2$, $\vec b$ fixed): the \emph{signed} residual
+${\rm point}-{\rm trace}$ changes sign twice, so by continuity it is
+\emph{exactly zero} at two bases (bisected: $5.6\times10^{-17}$), while the orbit spread $(\max-\min)/\mathrm{mean}$ of $A_C$
+over $O$ stays in $[0.8095,\,0.8507]$. So of the three clauses
+\texttt{families/graphs/cycle/relative\_strong.py} fires on, the gap at the cut
+and the orbit spread are safe and \textbf{the identity residual alone is
+not} --- it is a one-label read and inherits the freedom. That is a refinement
+of C23's ``the guard could not be silenced'', which is true of the guard and
+false of its middle clause.
+
+This is \texttt{approximations.tex}'s ``never cut inside a cluster''
 (\texttt{prop:nocutinside}, cited by name because it lives in another file)
 arriving as an \emph{exactness} condition rather than a tightness one, and it is
-a second reason never to cut inside a cluster.
+a second reason never to cut inside a cluster. It also sharpens
+\texttt{approximations.tex}'s \texttt{rem:exactdegen}, whose second bullet says
+only $P_r$-measurable quantities are well posed inside an exact degeneracy: a
+\emph{partial} trace over an incomplete set of modes is not $P_r$-measurable
+either, and is nonetheless well posed, by Lemma~\ref{lem:cutbasis}(1). Schur
+buys back exactly one quantity, and it is the one to quote.
+\end{remark}
+
+\begin{remark}[the gap at the cut is necessary and not
+sufficient]\label{rem:gapnotsufficient}
+\textbf{[VERIFIED]} Everything above is about a cut that lands \emph{inside} a
+multiplet, and it is worth saying plainly that clearing that test does not make
+a rank right. \texttt{perfect\_matching} at $n=32$, mixed: the $r=1$ cut has a
+gap of $4\times10^{-6}$ --- decades above any degeneracy tolerance, so a gap
+check is silent --- and the rank is wrong by $+11.5$ layers, because what binds
+there is \texttt{PATTERN.md} \S2.4's $s\,g_{\rm in}$ and $\kappa_C$ pair
+(\texttt{approximations.tex} \texttt{rem:sgin}, \S\texttt{sec:twogaps}) and has
+nothing to do with degeneracy. \textbf{Two independent reasons a rank can be
+wrong; a gap check sees one of them.} Auditor C23; the $n=32$ inner gap is
+already tabulated in \texttt{approximations.tex} \S\texttt{sec:twogaps}, where
+it is a \emph{conditioning} entry, and this is the same number arriving as a
+rank-selection one.
 \end{remark}
 
 \begin{lemma}[the orbit's Dirichlet form is its escape
@@ -2725,10 +2876,17 @@ cluster.
 mixed-sector label chain on support patterns $x\subseteq[n]$, $x\ne\emptyset$,
 with one Haar two-site gate per layer on a uniformly drawn edge of the graph,
 $\pi(x)\propto(q^2-1)^{|x|}$. $O$ is the weight-one Pauli shell (the leaf shell
-on the star, $|O|=n-1$). $r$ is extended to close the top multiplet, per
-Remark~\ref{rem:orbitcutinside}. The tabulated quantity is
-$|O|\pi_{\vec b}(\vec b)A_C(\vec b)$, which the constant-free claim says is
-$1$:
+on the star, $|O|=n-1$). $r$ is chosen so that the cut is a union of
+\emph{complete} eigenspaces, per Remark~\ref{rem:orbitcutinside} --- $r=2$ on
+\texttt{complete}, \texttt{star} and \texttt{path}, $r=3$ on the
+\texttt{cycle}, each verified to sit at a genuine gap. \textbf{The tabulated quantity is the trace side
+$\operatorname{tr}(\mathbf 1_O\Pi_C\mathbf 1_O)$}, which the constant-free
+claim says is $1$; on the first three rows the point side
+$|O|\pi_{\vec b}(\vec b)A_C(\vec b)$ equals it to the last bit, by
+Lemma~\ref{lem:orbitamp}, and \textbf{on the \texttt{path} row it does not},
+for a reason given under the table. Regenerated by
+\texttt{tests/orbit\_cut.py}; every entry below is asserted in
+\texttt{tests/test\_orbit\_cut.py} ($n=12$ behind the \texttt{slow} marker):
 
 \begin{center}
 \begin{tabular}{lrrrl}
@@ -2743,7 +2901,23 @@ family & $n=8$ & $n=10$ & $n=12$ & verdict ($q=2$) \\
 \end{tabular}
 \end{center}
 
-\noindent At $q=3$ every entry moves the same way and further --- the star
+\noindent\textbf{The \texttt{path} row's $O$ is not an orbit, and the row is
+therefore a trace and only a trace.} The path's automorphism group is the single
+reflection, so its weight-one shell is $\lceil n/2\rceil$ orbits, not one;
+$\pi$ is constant on it (it depends only on the weight) but the escape rate is
+not (spread $0.086$, $0.067$, $0.055$ at $n=8,10,12$), and neither is $A_C$
+(relative spread $2.4$ at $n=8$, $2.9$ at $n=10$).
+Lemma~\ref{lem:orbitamp}'s hypothesis fails there \emph{before} any question of
+degeneracy, and the point side is a per-label number with no orbit to average
+over: it reads $0.8981$, $0.6389$, $0.4716$ at $n=8,10,12$ at the shell's first
+label against the tabulated $0.3658$, $0.2208$, $0.1407$. \textbf{The verdict is
+unaffected --- both readings fall --- and the previous version of this table
+named the point side as the tabulated quantity, which was wrong on this one
+row.} A constant-free amplitude $1/(|O|\pi_{\vec b}(\vec b))$ does not even
+typecheck on the path; if a path row is ever wanted, take $O$ to be one
+reflection pair.
+
+At $q=3$ every entry moves the same way and further --- the star
 reaches $0.9958$ at $n=12$ and the path falls to $0.0644$. \textbf{The split is
 made by the denominator of the bound, not the numerator}: on the cycle and the
 path the slow modes are long-wavelength and diffusive, so $\nu_1$ sits far below

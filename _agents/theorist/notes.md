@@ -214,3 +214,72 @@ error and it may still be fine, since `A(b)` is small.
 
 Scope: the bound is a theorem, the table is one readout on one family at
 `n <= 10`, and `1.23^n` is fitted to three points.
+
+---
+
+## T25 (2026-09-01). The orbit-cut remark: a violation whose size is not a number
+
+**Written up in** `theory/convergence_reductions.tex` (`lem:cutbasis`,
+`rem:orbitcutinside` rewritten, `rem:gapnotsufficient` new, `rem:orbitreach`
+caption corrected, `rem:orbitmulttest` given a safety note) and
+`theory/numerics.tex` §`sec:degentol`. **Generator: `tests/orbit_cut.py`,
+assertions `tests/test_orbit_cut.py`** — 25 tests, 4 of them `slow`, 5.3 s in
+the default suite. Suite 458 -> 500 passed (other agents added tests in the
+same window), 10 -> 14 skipped.
+
+### The one thing to carry forward
+
+`lem:cutbasis`. Cut inside a degenerate multiplet `M` (dimension `d`, keeping
+`s < d` of its modes on top of a legal cut worth `c`):
+
+* **trace** `tr(1_O Pi_C 1_O) = c + (s/d) t_M` when `M` is `G`-irreducible and
+  `O` is a `G`-orbit — Schur makes `Pi_M 1_O Pi_M` scalar, so every orthonormal
+  basis vector of `M` carries the same orbit mass. Basis-free, linear in `s`.
+* **point** `|O| pi(b) A_C(b)` covers **all** of `[c, c + t_M]`, endpoints
+  attained, for every `s` in `1..d-1`, because `Pi_M e_b` spans one line.
+
+So the point side carries no information about the cut, only about LAPACK, and
+**the trace's value is interior to the point's range** — there is always a basis
+at which the broken identity holds exactly at `b`. Verified: cycle's doublet has
+exactly two angles (out of the complete one-parameter family) where the residual
+is `5.6e-17`.
+
+Practical consequence for anyone writing a cut guard: **fire on the gap and on
+the orbit spread; the one-label identity residual is silenceable.** Measured
+over the complete basis family of cycle's doublet, `n=10`, `q=2`: spread stays
+in `[0.8095, 0.8507]`, residual crosses zero twice. This refines the auditor's
+"the guard could not be silenced" — true of the guard, false of its middle
+clause.
+
+### Family-specific residue I could not file (families/ is not mine to edit)
+
+1. **`families/graphs/cycle/relative_strong.py`**, `cut_diagnostics` /
+   `assert_cut_closed`. The docstring calls `orbit_spread` and
+   `identity_residual` "two consequences ... not redundant". They are not
+   equally strong: `identity_residual` is a one-label read and a basis choice
+   can zero it (`lem:cutbasis`(2)); `orbit_spread` cannot be zeroed while `M` is
+   irreducible. Suggest the docstring say so, and that the residual never be
+   used **alone**. Nothing about the code needs to change — it already fires on
+   all three.
+2. **`families/graphs/star`** uses `np.linalg.eig` in `amplitude.py`,
+   `eigenvector.py`, `additive.py`. Its degeneracy noise floor is therefore an
+   order worse than an `eigh` route's and **grows with `n`** (`2.0e-15` at
+   `n=6` to `3.05e-14` at `n=12`). Any tolerance inherited from a family that
+   uses `eigh` has lost a decade. Also: star's mixed third level is
+   **`(n-2)`-fold**, so any rank in `3..n-1` is an illegal cut there.
+3. **`rem:orbitreach`'s `path` row** is a trace and cannot be read as an
+   amplitude: the path's weight-one shell is `ceil(n/2)` reflection orbits. If a
+   path amplitude is ever wanted, take `O` to be one reflection pair `{i, n-1-i}`.
+
+### What I did not do
+
+* Did not scan the star's 8-fold basis family (7-dimensional); the "spread is
+  bounded below" measurement is complete **only for the cycle's doublet**, where
+  the one-parameter rotation exhausts every rank-1 cut. Do not quote a star
+  lower bound.
+* Did not re-measure C23's `complete`/`perfect_matching` `q^-n` splittings
+  (`6.6e-9` at complete `n=16,q=5`; `2.5e-10` at PM `n=48`); they are cited as
+  the auditor's in `sec:degentol` and marked as such.
+* `prop:orbitsymmetric`, `lem:orbitescape`, `prop:orbitdeficit` were re-read and
+  are untouched: all three are projector or Dirichlet-form statements, so none
+  of them reads a single label out of a multiplet.

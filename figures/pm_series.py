@@ -738,7 +738,17 @@ def addstrong_zero_depth(q=2, epss=(1e-2, 1e-4), section=None):
         epss=epss)
     tau1, scored, verified = {}, {}, {}
     by = {(r['n'], r['eps']): r for r in rows}
-    claim = (4, 6, 8, 10, 12, 14)
+    # F57: this was a literal while the sibling accessor read the record,
+    # so the two additive-strong figures marked the SAME q=2 points
+    # differently.  Read it, and cap at the CROSS-SECTOR range (F55):
+    # stab_chain is mixed-only, and a strong notion is a max over BOTH
+    # sectors -- that step is checked to n=80, not to 100.
+    _sc = json.load(open(f'{REF}/stab_chain.json'))
+    claim = tuple(sorted({r['n'] for sec in _sc if isinstance(_sc[sec], list)
+                          for r in _sc[sec] if isinstance(r, dict)
+                          and r.get('notion') == 'additive_strong'
+                          and 'argmax over ALL h' in str(r.get('route', ''))
+                          and r['n'] <= 80} | {4, 6}))
     for eps in out['curves']:
         ns = out['curves'][eps][0]
         tau1[eps] = (ns, np.array([by[(int(k), eps)]['tau1'] for k in ns]))

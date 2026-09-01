@@ -271,11 +271,14 @@ readout. \emph{Right:}
 $|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale: $+0.38$ layers at $n=8$,
 worst $0.21$ over $n\ge16$, and $+0.003$ at $n=1024$. \textbf{Big translucent
 markers are sizes at which the dominant-row claim is not verified}, i.e.\
-$n>14$. The chain propagates the single row $h=0$ while the notion is a
+$n>80$. The chain propagates the single row $h=0$ while the notion is a
 maximum over rows, and the claim that $h=0$ attains it has to be read off the
 \emph{additive} readout's own argmax --- \texttt{all\_notions.json}
-\texttt{arg\_additive\_same} / \texttt{ties\_additive\_same}, which give argmax
-$0$ with tie count $2$ at $n=6,8,10,12,14$. \textbf{It must not be inherited
+\texttt{arg\_additive\_same} / \texttt{ties\_additive\_same} to $n=14$, and
+exhaustively over all $n+1$ query weights on the same-sign pair chain
+(\texttt{phase13} \texttt{addsweep}) at every even $n=6$--$80$, $T=1$--$96$,
+with argmax $\{h=0,h=n\}$, two tied weights; $n=4$ is an exception, where the
+argmax is a weight-$2$ label. \textbf{It must not be inherited
 from \texttt{phase13.json}'s \texttt{argmax\_h}}, which reaches $n=80$ but
 measures the \emph{relative} functional; \texttt{PATTERN.md} \S C~2.1 forbids
 that transfer, and the two readouts genuinely disagree at $n=4$. There the
@@ -345,11 +348,18 @@ fixed $\varepsilon=10^{-9}$ it runs $+0.131$ at $n=256$ to $-0.014$ at
 $n=4096$. A reader who expects the
 right panel to fall to zero in either direction is expecting something the row
 does not claim. \textbf{Big translucent markers are sizes at which the
-dominant-label claim is not verified}, i.e.\ every size above $n=12$: the
-claim that the propagated weight-one mixed Pauli attains the additive strong
-maximum is checked against the full $2^{n}$ label-pair kernel at
-$n\in\{4,6,8,10,12,14\}$ only, $72$ cells, $T=1$--$12$; $n=2$ is an explicit
-exception, where the argmax has Pauli support $2$ and the two sectors tie. The
+dominant-label claim is not verified}, i.e.\ every size above $n=80$. The
+claim has \textbf{two steps and they have different ranges}. The search over
+query weights is exhaustive over all $h=0$--$n$ on the stabiliser chain to
+$n=100$; but that chain is \emph{mixed-sector only}, and a strong notion is a
+maximum over \emph{both} sectors. The cross-sector step is checked to $n=80$
+(the same-sign sweep against the mixed one, $65$ of $65$ overlapping cells,
+tightest ratio $1.148$ at $n=80$, $T=1$, widening in both $n$ and $T$); at
+$n=88,96,100$ there is no cross-sector check at all, so the marking is capped
+at $80$ and not at $100$. Against the full $2^{n}$ label-pair kernel the claim
+is checked at $n\in\{4,6,8,10,12,14\}$, $72$ cells, $T=1$--$12$; $n=2$ is an
+explicit exception, where the argmax has Pauli support $2$ and the sectors
+tie. The
 figure reads that set from \texttt{addstrong\_depth}'s
 \texttt{label\_claim\_sizes} rather than repeating it, so the marking cannot
 drift from the records. Outside it the plotted number is a \emph{lower bound}
@@ -381,8 +391,8 @@ The dense $2^{n}$ label-pair route has never run at $q=3$ or $q=5$, so nothing
 has checked there that the propagated weight-one mixed Pauli attains the
 additive strong maximum; the verified range at those $q$ is empty, and the
 whole of both series is drawn big and translucent for that reason and not
-because of anything about the fit. At $q=2$ the claim holds at
-$n\in\{4,6,8,10,12,14\}$, which is the five leftmost blue points.}
+because of anything about the fit. At $q=2$ the claim holds to $n=80$,
+capped by the cross-sector step rather than by the all-$h$ search.}
 \label{fig:pmaddstrongq}
 \end{figure}
 

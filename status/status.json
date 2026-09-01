@@ -166,11 +166,11 @@
   },
   "form": {
    "additive_strong": "partial",
-   "additive_weak": "partial",
+   "additive_weak": "done",
    "anticoncentration": "done",
    "measurable_strong": "partial",
-   "measurable_weak": "partial",
-   "relative_strong": "no",
+   "measurable_weak": "done",
+   "relative_strong": "done",
    "relative_weak": "done",
    "spectral_gap": "done"
   },
@@ -260,9 +260,9 @@
   "_what": "data = how far the VALUE was computed. identified_to = how far it was verified to BE the notion, as [max_n, max_T, note]. They differ by 73x in n and 129x in T on the strong rows. Adam C21 / F46-F52.",
   "perfect_matching": {
    "additive_strong": [
-    100,
+    80,
     40,
-    "exhaustive all h, T<=40; the row needs T<=26 at these n, so the window covers it"
+    "q=2. TWO steps: the all-h search (mixed sector, stab_chain, to n=100) AND the cross-sector step (a strong notion is max over BOTH sectors), which is checked to n=80 only -- phase13 addsweep vs stab_chain, 65/65 cells, tightest 1.148 at (80,1). n=88,96,100 have no cross-sector check. Adam F55."
    ],
    "additive_weak": [
     80,
@@ -270,9 +270,9 @@
     "exhaustive over all n+1 query weights, same-sign pair chain, q=2; n=4 is an exception (argmax h=2)"
    ],
    "measurable_strong": [
-    100,
+    80,
     40,
-    "= additive_strong by prop:meas at k=2"
+    "q=2. TWO steps: the all-h search (mixed sector, stab_chain, to n=100) AND the cross-sector step (a strong notion is max over BOTH sectors), which is checked to n=80 only -- phase13 addsweep vs stab_chain, 65/65 cells, tightest 1.148 at (80,1). n=88,96,100 have no cross-sector check. Adam F55."
    ],
    "measurable_weak": [
     80,
@@ -282,10 +282,11 @@
    "relative_strong": [
     80,
     320,
-    "exhaustive all h at T=4n; the row needs T~1.5n, so ONLY the deep sweep covers it"
+    "q=2. Deep sweep T=4n, mixed; cross-sector step is the binding one. Adam F55."
    ]
   },
-  "_two_windows": "stab_chain runs TWO exhaustive sweeps with different walls. stage_argmax (T<=40) is build-bound and reaches n=100 in 70.5s. stage_deep (T=4n) carries an extra power of n in the readout, overtakes the build between 80 and 100, and is 131s at n=100 -- over the 120s cap. So the number per row is set by WHICH window covers that row's quoted depths: additive/measurable strong need T<=26 (shallow suffices, n=100); relative strong needs T~1.5n (deep only, n=80). mixed_chain.py's single exhaustive_all_h field cannot hold two numbers -- SP4-followup."
+  "_two_windows": "stab_chain runs TWO exhaustive sweeps with different walls. stage_argmax (T<=40) is build-bound and reaches n=100 in 70.5s. stage_deep (T=4n) carries an extra power of n in the readout, overtakes the build between 80 and 100, and is 131s at n=100 -- over the 120s cap. So the number per row is set by WHICH window covers that row's quoted depths: additive/measurable strong need T<=26 (shallow suffices, n=100); relative strong needs T~1.5n (deep only, n=80). mixed_chain.py's single exhaustive_all_h field cannot hold two numbers -- SP4-followup.",
+  "_q": "All three strong rows are q=2 chains; the series are published at q=2,3,5. Adam F66."
  },
  "notions": [
   "spectral_gap",
@@ -474,5 +475,6 @@
    "spectral_gap": "done"
   }
  },
- "_writeup_reconciled": "2026-08-31: the writeup cells were set before the theory_revised -> theory rename moved content between files, and were UNDERSTATED. Verified against the documents: each of these carries both its summary-table row and a boxed T(n,q,eps) in section 2. brick/open is NOT among them -- its anticoncentration and relative-weak boxes are genuinely empty."
+ "_writeup_reconciled": "2026-08-31: the writeup cells were set before the theory_revised -> theory rename moved content between files, and were UNDERSTATED. Verified against the documents: each of these carries both its summary-table row and a boxed T(n,q,eps) in section 2. brick/open is NOT among them -- its anticoncentration and relative-weak boxes are genuinely empty.",
+ "_complete_forms": "2026-08-31: additive_weak/measurable_weak DERIVED -- the rank-1 l1 collapse eps_a = lam^T max_b|u_1(b)| E_pi|u_1| (from <pi,u_1>=0) reproduces the plateau to 1.000000 at n=16..128, q=2,3, two routes sharing no code; the erf closure is the SAME substitution and became the 2.8 ablation, costing +0.57 layers where l1 costs 0.000. relative_strong DERIVED in leading amplitude (A_mix = 1/(n pi_b(b))), depth law exact to 0.000%. additive_strong is PARTIAL not done: the linear-in-T shape is derived and no constant amplitude exists (2.34x across any fit window, diagnosed not fitted around), but b(n) and T_0(n) are per-n fits needing the mixed-sector eigenvector this family lacks."
 }

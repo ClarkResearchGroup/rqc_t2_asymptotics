@@ -122,7 +122,11 @@ def _stab_h(notion, sections=None):
                          if isinstance(r, dict)
                          if r.get('notion') == notion
                          and 'argmax over ALL h' in str(r.get('route', ''))}))
-STAB_H = _stab_h('additive_strong')
+#: F55: stab_chain is MIXED-ONLY and a strong notion is a max over BOTH
+#: sectors.  That cross-sector step is checked to n=80 (phase13 addsweep
+#: vs stab_chain argmax, 65/65 cells, tightest ratio 1.148 at (80,1)); at
+#: n=88,96,100 there is no cross-sector check at all.  So cap at 80.
+STAB_H = tuple(n for n in _stab_h('additive_strong') if n <= 80)
 #: relative strong needs T ~ 1.5n, so ONLY the deep (T=4n) sweep licenses it
 STAB_H_DEEP = tuple(sorted({8, 12, 16, 24, 32, 48, 64, 80}))
 #: ADDITIVE WEAK moved 14 -> 80 the same way the strong rows moved 14 -> 64,
@@ -141,7 +145,17 @@ def _panels():
 
 
 def _xaxis(axes, n):
+    # The largest sizes we actually HAVE are the ones a reader wants to read
+    # off, and they do not fall on the power-of-two grid -- the argmax sweeps
+    # stop at 80/96/100, the depth series at 4096.  Label the top two real
+    # sizes even where that makes the spacing uneven; an unlabelled rightmost
+    # point is the point most likely to be quoted.
+    have = sorted({int(x) for x in n})
     ticks = [t for t in TICKS if min(n) <= t <= max(n)]
+    for t in have[-2:]:
+        if t not in ticks and all(abs(np.log(t / u)) > 0.12 for u in ticks):
+            ticks.append(t)
+    ticks = sorted(set(ticks))
     for ax in axes:
         FS.logticks(ax, ticks, axis='x')
         ax.set_xlabel('$n$')

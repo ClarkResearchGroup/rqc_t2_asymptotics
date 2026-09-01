@@ -550,6 +550,66 @@ def _addweak_claim_sizes():
         if r['notion'] == 'label_claim_holds' and r['value'] == 1))
 
 
+def _strong_claim(notion, q=2):
+    """**The range on which a mixed-sector strong-notion series IS the notion**,
+    read from the records by `crosssector.identified_range`.
+
+    ONE ACCESSOR, because the number was being maintained in four places and
+    had drifted in three of them (audits F55, F57, and the coordinator's third
+    sighting on `addstrong_depth`'s `label_claim_sizes`, which still returned
+    `(4, 6, 8, 10, 12, 14)` while its sibling read the record and
+    `form_pm.py` read the record).
+
+    It is the intersection of TWO independent steps and neither implies the
+    other:
+
+      **label**         `h = 1` attains the mixed sector's max -- exhaustive
+                        over all `h`, `stab_chain.json`;
+      **cross-sector**  the mixed sector attains the max over BOTH sectors --
+                        `crosssector.json`, and it is the SHORTER of the two
+                        in `n` (`80` against `100`), because the same-sign
+                        side is capped by `lumped.matching_dp`'s memory.
+
+    `q != 2` returns an empty size set: both steps are `q = 2` only, so every
+    `q = 3` / `q = 5` value is a lower bound on the notion and there is
+    nothing partial to report.
+
+    Returns the fields every caller should read instead of holding a literal:
+    `label_claim_sizes`, `cross_sector_sizes`, `cross_sector_range`.
+    """
+    from families.perfect_matching import crosssector as XS
+    if q != 2:
+        return dict(label_claim_sizes=(), cross_sector_sizes=(),
+                    cross_sector_range=dict(
+                        n_max=None, T_max_by_n={}, mixed_only_sizes=(),
+                        note=f'both steps are q=2 only; every q={q} value is '
+                             f'a LOWER BOUND on the notion'))
+    r = XS.identified_range(notion)
+    return dict(
+        label_claim_sizes=r['sizes'],
+        cross_sector_sizes=r['cross_sector']['sizes'],
+        cross_sector_range=dict(
+            n_max=r['n_max'], T_max_by_n=r['T_max_by_n'],
+            label_step_T_max_by_n=r['label']['T_max_by_n'],
+            mixed_only_sizes=r['cross_sector']['mixed_only_sizes'],
+            same_route=XS.SOURCES[notion]['same_route'],
+            mixed_route=XS.SOURCES[notion]['mixed_route'],
+            note=r['note']))
+
+
+def _attach_strong_claim(out, notion, q=2):
+    """ Put `_strong_claim`'s three fields on a depth series, plus the
+    per-`eps` boolean mask a figure marks its points with. """
+    c = _strong_claim(notion, q)
+    out.update(c)
+    out['label_claim_verified'] = {
+        eps: (out['curves'][eps][0],
+              np.array([int(k) in c['label_claim_sizes']
+                        for k in out['curves'][eps][0]]))
+        for eps in out['curves']}
+    return out
+
+
 def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
     """Section 2, eq:rv-relstrongdepth.  Exact relative-strong depth-to-reach
     on 18 sizes, n = 4..1024, from the mixed-sector weight chain.
@@ -598,6 +658,18 @@ def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
     out['refusals'] = sorted(refusals)
     out['coordinate'] = coordinate
     out['floored_from'] = {r['n']: r['floored_from'] for r in rows}
+    # F55: this series had NO recorded range at all -- it is a mixed-sector
+    # curve and `relative_strong` is the max over both sectors.  It has one
+    # now, and it is the same accessor the two additive-strong series use.
+    _attach_strong_claim(out, 'relative_strong', q)
+    out['label_claim_range'] = (
+        f'q=2, n in {out["label_claim_sizes"]}, T <= '
+        f'{max(out["cross_sector_range"]["T_max_by_n"].values(), default=0)}; '
+        f'LOWER BOUND outside it. The cross-sector step is UNCHECKED at n = '
+        f'{list(out["cross_sector_range"]["mixed_only_sizes"])}, and this '
+        f'series is quoted at depths well past its T -- see the margin rows '
+        f'in crosssector.json, which record that the mixed/same-sign ratio '
+        f'DECREASES in T toward a plateau (not increases) on this notion')
     return out
 
 
@@ -664,9 +736,17 @@ def addstrong_depth(q=2, epss=(1e-2, 1e-4), section='additive_strong'):
     out['floor'] = {r['n']: r['floor'] for r in rows}
     out['floored_from'] = {r['n']: r['floored_from'] for r in rows}
     out['label'] = 'weight-one mixed Pauli, (k,s) = (1,1)'
-    out['label_claim_range'] = 'q=2, n in {4,6,8,10,12,14}, T=1..12; ' \
-                               'lower bound outside it; n=2 is an exception'
-    out['label_claim_sizes'] = (4, 6, 8, 10, 12, 14)
+    # F57, third sighting: this was the literal `(4, 6, 8, 10, 12, 14)` while
+    # `addstrong_zero_depth` and `form_pm.py` both read the record -- three
+    # artefacts, two answers. All three now go through `_strong_claim`.
+    _attach_strong_claim(out, 'additive_strong', q)
+    out['label_claim_range'] = (
+        f'q=2, n in {out["label_claim_sizes"]}, T <= '
+        f'{max(out["cross_sector_range"]["T_max_by_n"].values(), default=0)}; '
+        f'LOWER BOUND outside it. Two steps: the dominant-label claim AND the '
+        f'cross-sector step, the latter UNCHECKED at n = '
+        f'{list(out["cross_sector_range"]["mixed_only_sizes"])}. n=2 is a '
+        f'recorded exception (argmax has Pauli support 2, sectors tie)')
     out['form'] = 'eq:current (SUPERSEDED by eq:zero -- see ' \
                   'addstrong_zero_depth)'
     return out
@@ -736,36 +816,31 @@ def addstrong_zero_depth(q=2, epss=(1e-2, 1e-4), section=None):
         f"reference/addstrong_deep.json:{section} notion='additive_strong' "
         f"(measurable_strong is the same rows, equal by prop:meas)",
         epss=epss)
-    tau1, scored, verified = {}, {}, {}
+    tau1, scored = {}, {}
     by = {(r['n'], r['eps']): r for r in rows}
-    # F57: this was a literal while the sibling accessor read the record,
-    # so the two additive-strong figures marked the SAME q=2 points
-    # differently.  Read it, and cap at the CROSS-SECTOR range (F55):
-    # stab_chain is mixed-only, and a strong notion is a max over BOTH
-    # sectors -- that step is checked to n=80, not to 100.
-    _sc = json.load(open(f'{REF}/stab_chain.json'))
-    claim = tuple(sorted({r['n'] for sec in _sc if isinstance(_sc[sec], list)
-                          for r in _sc[sec] if isinstance(r, dict)
-                          and r.get('notion') == 'additive_strong'
-                          and 'argmax over ALL h' in str(r.get('route', ''))
-                          and r['n'] <= 80} | {4, 6}))
+    # F57: this was a literal while the sibling accessor read the record, so
+    # the two additive-strong figures marked the SAME q=2 points differently.
+    # It then became an inline read of `stab_chain.json` capped at `n <= 80`
+    # BY HAND, which is the cross-sector range written down a fourth time.
+    # `_strong_claim` is the one accessor; the `80` is now a consequence of
+    # `crosssector.json` and moves when the same-sign sweep moves.
+    _attach_strong_claim(out, 'additive_strong', q)
     for eps in out['curves']:
         ns = out['curves'][eps][0]
         tau1[eps] = (ns, np.array([by[(int(k), eps)]['tau1'] for k in ns]))
         scored[eps] = (ns, np.array([by[(int(k), eps)]['form_scored']
                                      for k in ns]))
-        verified[eps] = (ns, np.array([q == 2 and int(k) in claim
-                                       for k in ns]))
     out['tau1'] = tau1
     out['scored'] = scored
-    out['label_claim_verified'] = verified
     out['form_min_n'] = AD.FORM_MIN_N
     out['unit'] = AD.UNIT
     out['label'] = 'weight-one mixed Pauli, (k,s) = (1,1)'
     out['label_claim_range'] = (
-        'q=2, n in {4,6,8,10,12,14}, T=1..12 (mixed_chain.'
-        'assert_additive_label_claim); LOWER BOUND everywhere else, and that '
-        'includes EVERY q=3 and q=5 row'
+        (f'q=2, n in {out["label_claim_sizes"]}; LOWER BOUND everywhere else, '
+         f'and that includes EVERY q=3 and q=5 row. TWO steps: the dominant-'
+         f'label claim (stab_chain, all h) AND the cross-sector step '
+         f'(crosssector.py), the latter UNCHECKED at n = '
+         f'{list(out["cross_sector_range"]["mixed_only_sizes"])}')
         if q == 2 else
         f'NONE at q={q}: the 2^n route recorded additive_strong only at q=2, '
         f'so every value here is a LOWER BOUND on the notion')

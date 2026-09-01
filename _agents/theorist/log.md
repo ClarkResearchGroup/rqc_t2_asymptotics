@@ -2815,3 +2815,64 @@ the same 30 COE gates the one-layer `lam_min` is negative for ALL of them
 **holds for 22 and fails for 8**. Same hypothesis violated, both outcomes
 realised, at a rank where either was possible. That is what
 sufficient-but-not-necessary should look like.
+
+---
+
+## T28 log — path weak amplitudes (working detail, dead ends, and the draft
+## PATTERN bullet the Manager asked me not to install)
+
+**Route taken.** Rebuilt the kernel from the projector argument first (30 min,
+and it paid for itself: it fixed `c = q/(q^2+1)` independently and it is what
+lets me say the eigenvector theorem is confirmed rather than reproduced). Then
+the Ising reduction, then the lattice sum in closed form, then the char.\ fn.
+
+**Dead end 1 — the KMS inverse.** First attempt at `sum phi_j phi_l rho^|j-l|`
+went through the tridiagonal inverse of the Kac--Murdock--Szego matrix, on the
+grounds that `sin(pi m/n)` is a Dirichlet eigenvector of the tridiagonal. It is
+not an eigenvector of the *inverse* because the two boundary rows differ, and
+the correction terms are exactly the ones that matter. Abandoned for solving
+the recurrence directly with the ansatz `g(m) = kappa sin(theta m) + A rho^m +
+B rho^{n-m}`, which is four lines and exact. Keep the ansatz, not the inverse.
+
+**Dead end 2 — Monte Carlo for `E|u_1|`.** Forward-backward sampling of the
+Ising chain would need `~1e8` samples for the `1/n` coefficient at `n = 256`.
+Replaced by `E|X| = (2/pi) int_0^inf (1 - Re psi(t))/t^2 dt` with `psi` a
+transfer-matrix product: exact up to quadrature, `~1e-8` relative, and it made
+the coefficient check possible at all. The first version looped in Python over
+`t` and blew the 120 s cap at `n = 12`; vectorising over `t` (shape `(M,2)`)
+took it to `n = 512`. **The `1/T` tail term is not optional** — dropping it is a
+`0.2%` error at `X = 400`, which is the size of the effect being measured.
+
+**A false alarm worth recording.** Direct brute-force `kappa_4` at `n <= 16`
+gives `-60.6` against the predicted `C_4 = -78` at `q = 2` and reads like a
+refutation (22% off). It is not: the deficit is `O(1/n)` on top of an `O(n)`
+quantity and the approach is slow. Confirmed by the transfer-matrix `cgf` at
+`n = 512` (`-77.979`), and independently by the `E|u_1|` residual scaling as
+`n^-2` rather than `n^-1` over four doublings. **Reading a slowly converging
+`O(n)` cumulant at `n <= 16` and calling it a constant is the same error shape
+as fitting inside an elbow.**
+
+**The `exp log` hazard did not bite, and here is why.** At `k = 1` every
+`sin(pi(j+1)/n) > 0`, so nothing in the norm or the argmax ever takes the
+absolute value of a sign-alternating quantity. It *would* bite at `k >= 2`, and
+the place it would bite is the argmax, not the norm — the norm is quadratic and
+sign-blind. Recorded as `rem:argmaxsign` rather than as a numerics note,
+because it is a mathematical error and not an arithmetic one.
+
+### Draft `PATTERN` bullet 21b — NOT installed (the file is frozen this pass)
+
+> **21b. The amplitude is a ratio: pointwise numerator, class-wide
+> denominator.** A closed form for `u_1` arrives unnormalised, so
+> `c_1(b) = f(b)^2 / E_pi[f^2]` and *all* of the `n`-dependence sits in a sum
+> over the whole class — an exact eigenvector shortens that sum by nothing.
+> Where the class has a coordinate that is a bijection **onto** a product set,
+> `pi` is a Markov field in it, and `f` is affine in it, every moment,
+> `max_b|f|`, its argmax and `E_pi|f|` are `O(n)` transfer-matrix objects
+> (`sec:labelsum`); the offset in `f` is then forced by `E_pi[f] = 0`
+> (`lem:zeromean`) and the argmax is `sgn(phi_j)`, single-signed only at the top
+> mode. `E_pi|f|` is a **distributional** claim, not a moment: its Gaussian
+> value carries a `-gamma_2/24` correction and errs low (`lem:kurtosisratio`).
+> **Done when** the leading term and one correction are checked against the
+> exact ratio at three `n` and three `q`, and the *relative* remainder scales at
+> the predicted power of `n` — a tolerance passes on a wrong correction, a
+> scaling does not.

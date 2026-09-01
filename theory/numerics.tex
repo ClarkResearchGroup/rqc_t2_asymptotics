@@ -382,9 +382,27 @@ schedule.
 \textbf{Per Remark~\ref{rem:crossover}, treat $2.618^n$ the way you treat
 \eqref{eq:gaugecond}: it says the ceiling is exponential and roughly where to
 start looking, and it is not the crossover.} No crossover has been measured for
-this transport, so \textbf{no route may currently rely on it}; the honest
-statement is ``eigenvalue free at every $n$, eigenvector unvalidated above
-$n=8$''. The distinction matters because the eigenvalue route is exactly the one
+this transport, so \textbf{no float64 route may rely on it unmeasured}; the
+honest statement is ``eigenvalue free at every $n$, eigenvector unvalidated
+above $n=8$ \emph{in floating point}''.
+
+\textbf{Narrowed 2026-08-31, and the earlier wording was too strong.} An
+earlier version of this paragraph said ``no route may currently rely on it'',
+with no qualifier, which reads as a prohibition on the transport rather than on
+one implementation of it --- and it closed off the only route two families have
+to a mixed-sector eigenvector. $\kappa(M_n)$ is a \emph{conditioning} ceiling,
+so it vanishes in exact arithmetic: a symbolic transport of an \emph{exact}
+closed form is licensed outright. What survives exact arithmetic is the
+\emph{input's} own remainder, and for a scalar readout the factor multiplying
+it is not $\kappa(m)^n$ but an explicitly computable
+$A(\vec b)=2^{z/2}(2q^2+2)^{(n-z)/2}\|u^{\rm same}\|_2/|u^{\rm mix}(\vec b)|$,
+measured three orders \emph{below} $\kappa(m)^n$ at $n=10$ and separating.
+Full statement, table and scope:
+\texttt{convergence\_reductions.tex} \texttt{rem:transportscope}. \textbf{Where
+this propagated:} \texttt{convergence\_reductions.tex}
+\texttt{rem:simnotfree}(2), corrected in place by the same remark;
+\texttt{PATTERN.md} \S2.5 carries the unconditional reading and is flagged to
+the Planner, not edited. The distinction matters because the eigenvalue route is exactly the one
 that will be used, and its correctness does not depend on any of this.
 
 \section{The $\ell^1$-vs-$\ell^2$ readout, and the depth argument}

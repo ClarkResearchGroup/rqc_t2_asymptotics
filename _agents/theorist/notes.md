@@ -51,12 +51,32 @@ Verified to `1.1e-16` at `n = 8,16,33`. Three consequences, all exact:
    are **exactly degenerate**. The whole slow tower is doubled, `nu_j -> j·2w0/n`
    with `j = 1,2,3,...` each twice — measured `1.1984, 2.3890, 3.5716, 4.7462`
    (times `1/n`) at `n=512, q=2`, i.e. ratios `1, 1.993, 2.980, 3.960`.
-   **CAUTION — this is a rank/arithmetic coincidence, not a symmetry.** It is
-   the quadratic `s(n-s)` being symmetric, on a triangular matrix. There is no
-   involution of the chain behind it. `README.md` item 3 attributes the pair to
-   "the two same-sign parity blocks' `lambda_1`"; that may also be true and is a
-   *different* statement — I did not check it and it should not be quoted as the
-   mechanism for this pairing.
+   **RETRACTED WITHIN THE HOUR, and it is worth keeping the retraction visible.**
+   The first version of this bullet said: *"this is a rank/arithmetic
+   coincidence, not a symmetry — the quadratic `s(n-s)` being symmetric on a
+   triangular matrix; there is no involution behind it,"* and treated the
+   README's parity-block attribution as an unchecked competing claim. **That is
+   wrong, and it contradicts a proposition in the document I maintain.**
+   `theory/convergence_reductions.tex` `prop:mixedparity` proves
+   `spec(K_mixed) = spec(K_same_even) ⊎ spec(K_same_odd)` exactly, with the
+   corollary — already written there — that **a near-degeneracy in the mixed
+   sector is never a mixed-sector fact**. Checked here on complete's weight
+   chains: the mixed top pair equals `{lambda_2(even block), lambda_2(odd
+   block)}` **to 3.3e-16 at `n = 8,12,16,24,32`, `q = 2,3`**. So the README's
+   attribution is right, the `alpha=0` bidiagonal computation is a *second route
+   to the same pairing in the mixed coordinate*, and `g_in` should be diagnosed
+   in the two parity blocks, not here.
+
+   Found only because `iggy-cycle-forms` wrote in and made me re-read
+   `prop:sectorsim`. **The failure mode was mine and is the one this role exists
+   to catch**: I had a correct local computation and reached for "coincidence"
+   instead of checking whether my own file already had the mechanism.
+
+   *One thing I asserted and am now withdrawing rather than fixing:* I have
+   **not** matched up the two `alpha -> 0` limits (mixed `w1/w0 -> 0` against
+   same-sign `p -> 1`), and a quick look suggests they do not correspond in the
+   naive way. The finite-`q` measurement above is what carries the claim; do not
+   assert the limits line up.
 3. `nu_next/nu_1 = 2(n-2)/(n-1) -> 2`, which is the separation
    `prop:orbitdeficit` needs.
 
@@ -157,3 +177,40 @@ Sturm bisection. Rebuilding them is ~40 lines; the chain is fully specified at
 the top of this entry, and it was built deliberately without importing
 `families/graphs/complete/chains.py` so that the agreement between the two is
 evidence rather than a guard.
+
+
+---
+
+## T24b (2026-08-31). The `M_n` transport prohibition, narrowed
+
+Raised by `iggy-cycle-forms`, who was right on both halves: `PATTERN.md` §2.5
+reads as unconditional and its stated ground (`cond = 2.618^n`) is a
+*conditioning* argument, which cannot support an unconditional prohibition.
+
+Written up in `theory/convergence_reductions.tex` `rem:transportscope`, with
+`theory/numerics.tex` §2.6 narrowed in place and a propagation list. The three
+points, shortest first:
+
+1. `kappa(M_n)` vanishes in exact arithmetic. **A symbolic transport of an
+   EXACT closed form is licensed outright**, no crossover needed.
+2. The operative condition is on the **input**, not the arithmetic. A
+   *leading-order asymptotic* closed form (remainder `O(1/n)`, or a truncated
+   mode's `O(q^-n)`) **is not an exact input and is not exempt for being
+   written in symbols**. Its remainder is a truncation error, survives exact
+   arithmetic, and gets amplified. *Symbolic* is not the licensing property;
+   *exact* is.
+3. For a **scalar** readout the amplification is closed-form and is **not**
+   `kappa(m)^n`:
+   `A(b) = 2^{z/2} (2q^2+2)^{(n-z)/2} ||u^same|| / |u^mix(b)|`,
+   `z` = zeros in `b`, from `m^T e_0 = (1,-1)`, `m^T e_1 = (q+1,q-1)`.
+   Measured on cycle's single-zero label: `A = 4.71, 7.03, 10.69` at
+   `n = 6,8,10`, `q = 2`, against `kappa(m)^n = 322, 2207, 15130`. **Three
+   orders out at `n=10` and separating** (`~1.23^n` against `2.618^n`).
+
+So cycle's symbolic transport route is live. What it still needs is the
+*exactness* of cycle's closed-form same-sign `u_1` — if that form is exact, the
+route is clean; if it is asymptotic, carry `A(b) x remainder` as a truncation
+error and it may still be fine, since `A(b)` is small.
+
+Scope: the bound is a theorem, the table is one readout on one family at
+`n <= 10`, and `1.23^n` is fitted to three points.

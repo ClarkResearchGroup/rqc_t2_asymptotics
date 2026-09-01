@@ -1337,6 +1337,91 @@ in exact arithmetic, unlike a truncation error, and it compounds with rather
 than replaces the truncation error of \texttt{approximations.tex}. Auditor F27.
 \end{remark}
 
+%% T24b. Raised by iggy-cycle-forms: the transport prohibition READS as
+%% unconditional and its stated ground (conditioning) is not. Both halves of
+%% that observation are correct, and the prohibition as written closes off the
+%% only route two families have to a mixed-sector eigenvector. Scoped here.
+
+\begin{remark}[what the transport ceiling forbids, and what it does
+not]\label{rem:transportscope}
+\textbf{[DERIVED for the bound; VERIFIED for the instance]}
+Remark~\ref{rem:simnotfree}(2) and \texttt{numerics.tex} \S2.6 say ``no route
+may currently rely on'' transporting an eigenvector through $M_n$. That sentence
+is about \emph{floating-point} transport and it should never have been readable
+as a mathematical prohibition. Three corrections, in increasing order of
+usefulness.
+
+\emph{(1) $\kappa(M_n)$ is a conditioning ceiling, so it vanishes in exact
+arithmetic.} \eqref{eq:sectorsimlift} is an identity; if $u^{\rm same}$ is an
+\emph{exact} eigenvector then $M_nu^{\rm same}$ is an exact eigenvector of the
+mixed kernel, at every $n$, with no error term of any kind. \textbf{A symbolic
+transport of an exact closed form is licensed outright and needs no crossover
+measurement.} This is the \texttt{approximations.tex}/\texttt{numerics.tex}
+boundary of the \texttt{theory/README.md} placement test, applied to itself.
+
+\emph{(2) The operative condition is on the input, not on the arithmetic.}
+$\kappa(M_n)$ multiplies the input's \emph{own} relative error. So a closed form
+that is a \emph{leading-order asymptotic} --- remainder $O(1/n)$, or the
+$O(q^{-n})$ of a truncated mode --- \textbf{is not an exact input, and is not
+exempt merely because it is written in symbols}. Its remainder is mathematics,
+survives exact arithmetic, and is amplified. \textbf{This is the trap the
+blanket prohibition was accidentally covering}, and it is the one worth stating:
+\emph{symbolic} is not the licensing property; \emph{exact} is.
+
+\emph{(3) For a scalar readout the amplification is computable in closed form,
+and it is not $\kappa(m)^n$.} With $M_n=m^{\otimes n}$,
+\[
+  u^{\rm mix}(\vec b)=\Bigl\langle\textstyle\bigotimes_i m^{\!\top}e_{b_i},\,
+  u^{\rm same}\Bigr\rangle,\qquad
+  \Bigl\|\textstyle\bigotimes_i m^{\!\top}e_{b_i}\Bigr\|_2
+  =2^{z/2}\,(2q^2+2)^{(n-z)/2},
+\]
+$z=$ the number of zeros in $\vec b$, since $m^{\!\top}e_0=(1,-1)^{\!\top}$ and
+$m^{\!\top}e_1=(q+1,q-1)^{\!\top}$. Hence an input error $\varepsilon$
+(normwise, relative) gives
+\[
+  \frac{|\delta u^{\rm mix}(\vec b)|}{|u^{\rm mix}(\vec b)|}\;\le\;
+  \underbrace{\frac{2^{z/2}(2q^2+2)^{(n-z)/2}\,\|u^{\rm same}\|_2}
+                   {|u^{\rm mix}(\vec b)|}}_{\textstyle A(\vec b)}\;\varepsilon .
+\]
+$A(\vec b)$ is the number to report. \textbf{It is not bounded by
+$\kappa(m)^n$ in either direction} --- componentwise relative accuracy is never
+controlled by a condition number --- and measured it is far \emph{smaller}.
+On \texttt{graphs/cycle}, mixed sector, $\vec b$ the single-zero label,
+transporting the subdominant same-sign mode through a from-scratch $2^n$ build
+(similarity residual $\le1.0\times10^{-13}$):
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+$q=2$ & $n=6$ & $n=8$ & $n=10$ & growth \\
+\midrule
+$\kappa(m)^n$ & $3.2\times10^{2}$ & $2.2\times10^{3}$ & $1.5\times10^{4}$ & $2.618^n$ \\
+$A(\vec b)$   & $4.71$ & $7.03$ & $10.69$ & $\approx1.23^n$ \\
+ratio         & $1.5\times10^{-2}$ & $3.2\times10^{-3}$ & $7.1\times10^{-4}$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent and the same shape at $q=3$ ($A=4.17,\,6.63,\,10.25$ against
+$\kappa(m)^n$ up to $1.9\times10^{5}$). \textbf{The blanket figure is three
+orders out at $n=10$ and separating}; extrapolated, $1.23^{64}\approx8\times10^5$
+against $\kappa(m)^{64}=5.6\times10^{26}$. An input good to $10^{-10}$ would
+still deliver $\sim10^{-4}$ at $n=64$ on this readout, which the blanket
+prohibition declares hopeless.
+
+\textbf{Scope, honestly.} The bound is a theorem; the table is one readout, one
+family, $n\le10$, and $1.23^n$ is a base fitted to three points --- treat it as
+``far below $\kappa(m)^n$ and measured'', not as a law.
+\textbf{So the prohibition is hereby narrowed to what its ground supports}: do
+not transport an eigenvector \emph{in float64} without measuring $A(\vec b)$
+first; do transport an \emph{exact} closed form symbolically; and if the closed
+form is asymptotic, the licensing quantity is $A(\vec b)$ times the closed
+form's own remainder, which is a truncation error and must be carried as one.
+\textbf{\texttt{PATTERN.md} \S2.5 carries the unconditional reading and is the
+Planner's file}: flagged from here, not edited.
+\end{remark}
+
 \begin{remark}[which ``the gap'' --- every recipe in live use agrees, and the
 one quantity that does \emph{not}]\label{rem:gaprecipe}
 \textbf{[VERIFIED here]} (T17.) Prop.~\ref{prop:sectorsim} equates

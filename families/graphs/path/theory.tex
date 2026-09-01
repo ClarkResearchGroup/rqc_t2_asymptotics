@@ -25,10 +25,9 @@
 %% An empty subsection is an empty subsection.  Do not fill it with a
 %% description of what is missing.
 %%
-%% The seven blank cells in Section 1 are deliberate: this family's
-%% depth coefficient is Theta(n), so an unknown prefactor inside the
-%% log cannot be absorbed (STYLE_RESULTS rule 7), and no closed
-%% asymptotic amplitude exists to put there.
+%% Section 1's constants are EMITTED by asymptotics.summary_rows(q) into
+%% reference/asymptotics.json.  Take them from there, never by hand, so
+%% the table cannot drift from the values that file verifies.
 %% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
@@ -46,23 +45,34 @@ Depths are in \textbf{layers}, and one layer is one gate.
     = \dfrac{1}{5(n-1)} + O(n^{-3})$ \\[6pt]
 \midrule
 \multicolumn{2}{l}{anticoncentration}
-  & \\[2pt]
+  & $P(n)\,\ln\!\big(0.270190\,n/\varepsilon\big)
+    + O\big(n^{-1}\ln(n/\varepsilon)\big)$ \\[2pt]
 \midrule
 \multirow{3}{*}{weak}
-  & additive   & \\
+  & additive   & $P(n)\,\ln\!\big(0.414739\,\sqrt{n}/\varepsilon\big)
+                 + O\big(n^{-1}\ln(n/\varepsilon)\big)$ \\
   & measurable & same as additive \\
-  & relative   & \\
+  & relative   & same as anticoncentration, $+\;394.784/n$ \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & \\
+  & additive   & $P(n)\,\ln\!\big(39.4784\cdot 2^{\,n}/(n^{3}\varepsilon)\big)
+                 + O\big(n^{-1}\ln(n/\varepsilon)\big)$ \\
   & measurable & same as additive \\
-  & relative   & \\
+  & relative   & $P(n)\,\ln\!\big(26.3189\cdot 4^{\,n}/(n^{3}\varepsilon)\big)
+                 + O\big(n^{-1}\ln(n/\varepsilon)\big)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent ``Same as additive'' is exact at every $n$ and every depth
-(\texttt{prop:meas} at $k=2$), not an asymptotic coincidence.
+\noindent
+$P(n) = 5(n-1) - \tfrac12 - 98.696/n + O(n^{-2})$ is the expansion of
+$1/\ln(1/\lambda_1)$. \textbf{Its $1/n$ term is not optional on the strong
+rows}: there $\ln A\sim 2n\ln q$, so dropping it costs a flat ${\sim}134$
+layers at $q=2$ --- $132.3$, $133.2$, $133.8$ at $n=64,128,192$ --- which does
+not shrink. On the weak rows $\ln A\sim\ln n$ and dropping it stays inside the
+stated error. The relative-weak excess is independent of $\varepsilon$.
+``Same as additive'' is exact at every $n$ and every depth
+(\texttt{prop:meas} at $k=2$).
 
 \section{Asymptotic forms in full}
 
@@ -70,7 +80,7 @@ Depths are in \textbf{layers}, and one layer is one gate.
 \subsection{Dominant eigenspace}
 \label{sec:eigenspace}
 
-Write $c=\dfrac{q}{q^{2}+1}$, and for a label $a$ write
+Write $c=\dfrac{q}{q^{2}+1}$, $s=\dfrac{q-1}{q+1}$, and for a label $a$ write
 $\sigma_j(a)=(a_0+\dots+a_j)\bmod2$, $j=0,\dots,n-2$, for its prefix parity.
 
 \subsubsection{Eigenvector}
@@ -105,20 +115,6 @@ $\lambda_k$. The plane's canonical basis is the reflection-parity split: at
 $k=1$, $u_{\text{sym}}\propto F(R)+F(L)+w$ and
 $u_{\text{anti}}\propto F(R)-F(L)-w$.
 
-Three consequences of \eqref{eq:evec} are used below. $\mathbb{E}_\pi[u_k]=0$;
-for $k=1$ every sine coefficient is positive, so
-\begin{equation}\label{eq:S}
-  S \;:=\; \sum_{j=1}^{n-1}\sin\frac{\pi j}{n} \;=\; \cot\frac{\pi}{2n};
-\end{equation}
-and $u_1$ is affine in the signs $1-2\sigma_j$, so
-\begin{equation}\label{eq:extremes}
-  \max_b|u_1(b)| \;=\; \frac{S+|w|}{N_p},
-  \qquad
-  u_1(0\cdots0) \;=\; \frac{S+w}{N_0},
-  \qquad
-  N_p^2:=\mathbb{E}_\pi\bigl[(\,\cdot\,)^2\bigr] .
-\end{equation}
-
 \subsubsection{Eigenvalue}
 \label{sec:rate}
 \begin{gather}\label{eq:rate}
@@ -129,18 +125,22 @@ and $u_1$ is affine in the signs $1-2\sigma_j$, so
 One same-sign parity block's spectrum is exactly the $2^{n-1}$ subset sums
 $1-\sum_{k\in S}e_k$, so \eqref{eq:rate} needs no eigensolve at any $n$.
 
+Every notion has this rate and differs only in its amplitude, so each box below
+is $\eps=A\lambda_1^{T}$ solved for $T$. \textbf{$\lambda_1$ is left exact
+throughout Section 2}, and only the amplitude is expanded; the prefactor $P(n)$
+of Section 1 is its expansion, needed there because that table is at fixed
+$q=2$.
+
 %% -------------------------------------------------------------------
 \subsection{Anticoncentration}
 \label{sec:anti}
 
-Every notion on this family has the rate \eqref{eq:rate} and differs only in its
-amplitude, so each box below is $\eps=A\lambda_1^T$ solved for $T$. The depth to
-anticoncentrate to $\eps$ is
 \begin{gather}\label{eq:anticdepth}
   \boxed{\;T(n,q,\eps)\;=\;
-    \frac{\log\bigl(A_{\text{ac}}/\eps\bigr)}{\log\bigl(1/\lambda_1(n,q)\bigr)},
+    \frac{\ln\bigl(A_{\text{ac}}/\eps\bigr)}{\ln\bigl(1/\lambda_1(n,q)\bigr)},
     \qquad
-    A_{\text{ac}}=u_1(0\cdots0)^2=\Bigl(\frac{S+w}{N_0}\Bigr)^{2}\;}
+    A_{\text{ac}}=\frac{8\,s\,n}{\pi^{2}}
+      \left[1-\frac{\pi^{2}}{n^{2}}\Bigl(\frac{q}{(q-1)^{2}}+\frac16\Bigr)\right]\;}
 \end{gather}
 at the all-zeros label, even parity. The deviation is multiplicative and carries
 no factor.
@@ -151,16 +151,17 @@ no factor.
 
 \begin{gather}\label{eq:relweakdepth}
   \boxed{\;T(n,q,\eps)\;=\;
-    \frac{\log\bigl(A_{\text{rw}}/\eps\bigr)}{\log\bigl(1/\lambda_1(n,q)\bigr)},
+    \frac{\ln\bigl(A_{\text{rw}}/\eps\bigr)}{\ln\bigl(1/\lambda_1(n,q)\bigr)},
     \qquad
-    A_{\text{rw}}=\max_b u_1(b)^2
-      =\max_{p}\Bigl(\frac{S+|w|}{N_p}\Bigr)^{2}\;}
+    A_{\text{rw}}=\frac{8\,s\,n}{\pi^{2}}
+      \left[1+\frac{\pi^{2}}{n^{2}}\Bigl(\frac{3q}{(q-1)^{2}}-\frac16\Bigr)\right]\;}
 \end{gather}
-the maximum running over the two parity blocks, whose union is the same-sign
-sector. It exceeds $A_{\text{ac}}$ at every finite $n$, by the exact factor
+Same leading amplitude as anticoncentration; the two separate only at
+$O(n^{-2})$, worth
 \begin{equation}\label{eq:antirel}
-  \frac{A_{\text{ac}}}{A_{\text{rw}}}\;=\;\Bigl(\frac{S+w}{S+|w|}\Bigr)^{2}
-  \;\longrightarrow\;1 \quad\text{like } n^{-2} .
+  T_{\text{rel}} - T_{\text{ac}} \;=\;
+    \frac{4\pi^{2}q\,(q^{2}+1)}{(q-1)^{4}\,n} \;+\; O(n^{-2})
+  \qquad\text{layers, independent of } \eps .
 \end{equation}
 
 %% -------------------------------------------------------------------
@@ -170,30 +171,33 @@ sector. It exceeds $A_{\text{ac}}$ at every finite $n$, by the exact factor
 Here $\eps_a=2\max_b\TVD_b$, the diamond-norm distance and not the TVD.
 \begin{gather}\label{eq:addweakdepth}
   \boxed{\;T(n,q,\eps)\;=\;
-    \frac{\log\bigl(A_{\text{aw}}/\eps\bigr)}{\log\bigl(1/\lambda_1(n,q)\bigr)},
+    \frac{\ln\bigl(A_{\text{aw}}/\eps\bigr)}{\ln\bigl(1/\lambda_1(n,q)\bigr)},
     \qquad
-    A_{\text{aw}}=\max_{p}\frac{S+|w|}{N_p}\;\mathbb{E}_\pi|u_1| \;}
+    A_{\text{aw}}=\frac{4}{\pi}\sqrt{\frac{s\,n}{\pi}}
+      \left[1+\frac{3-s^{2}}{16\,s\,n}\right]\;}
 \end{gather}
 The factor $2$ has already cancelled against the $\tfrac12$ that
-$\mathbb{E}_\pi[u_1]=0$ supplies. Measurable (weak) is the same quantity.
+$\mathbb{E}_\pi[u_1]=0$ supplies. The amplitude is $\Theta(\sqrt n)$ rather than
+$\Theta(n)$, which halves the leading depth. Measurable (weak) is the same
+quantity.
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
-Again $\eps_a=2\max_b\TVD_b$, and $u_{\text{sym}},u_{\text{anti}}$ are the two
-members of \eqref{eq:mixed} at $k=1$.
+Again $\eps_a=2\max_b\TVD_b$.
 \begin{gather}\label{eq:addstrongdepth}
   \boxed{\;T(n,q,\eps)\;=\;
-    \frac{\log\bigl(A_{\text{as}}/\eps\bigr)}{\log\bigl(1/\lambda_1(n,q)\bigr)},
-    \quad
-    A_{\text{as}}=\max_b\;\mathbb{E}_\pi\bigl|\,
-      u_{\text{sym}}(b)\,u_{\text{sym}} + u_{\text{anti}}(b)\,u_{\text{anti}}
-      \,\bigr| \;}
+    \frac{\ln\bigl(A_{\text{as}}/\eps\bigr)}{\ln\bigl(1/\lambda_1(n,q)\bigr)},
+    \qquad
+    A_{\text{as}}=\frac{4\pi^{2}\,q^{\,n}}{(q-1)^{2}\,n^{3}}
+      \bigl[1+O(n^{-2})\bigr]\;}
 \end{gather}
-The two members enter separately because the near-cancellation between them is
-the content. Measurable (strong) is the same quantity. Computed to $n\le64$;
-above that it is absent, not extrapolated.
+\textbf{This grows like $q^{\,n}$, not $q^{\,2n}$}: the $\ell_1$ readout sees the
+\emph{centered} combination
+$u_{\text{sym}}(b)u_{\text{sym}}+u_{\text{anti}}(b)u_{\text{anti}}$, so its scale
+is $F[n-1]\,m_1/N^{2}$ rather than $F[n-1]^{2}/N^{2}$. Measurable (strong) is the
+same quantity.
 
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
@@ -201,13 +205,14 @@ above that it is absent, not extrapolated.
 
 \begin{gather}\label{eq:relstrongdepth}
   \boxed{\;T(n,q,\eps)\;=\;
-    \frac{\log\bigl(A_{\text{rs}}/\eps\bigr)}{\log\bigl(1/\lambda_1(n,q)\bigr)},
-    \quad
-    A_{\text{rs}}=\max_b\bigl[\,u_{\text{sym}}(b)^2+u_{\text{anti}}(b)^2\,\bigr] \;}
+    \frac{\ln\bigl(A_{\text{rs}}/\eps\bigr)}{\ln\bigl(1/\lambda_1(n,q)\bigr)},
+    \qquad
+    A_{\text{rs}}=\frac{2\pi^{2}\,q^{\,2n+2}}{(q-1)^{3}(q+1)\,n^{3}}
+      \bigl[1+O(n^{-2})\bigr]\;}
 \end{gather}
 the maximum of the rank-2 projector diagonal, attained at the two single-zero
 labels at the ends of the chain. Both strong rows take the mixed sector's value
-over the same-sign one; the mixed sector wins at every $n$ computed.
+over the same-sign one.
 
 \section{Where did the asymptotic formulas come from?}
 
@@ -238,8 +243,11 @@ term looks like.}
 
 \subsection{Dominant eigenspace}
 
-\eqref{eq:evec} and \eqref{eq:mixed} are exact, so what is reported is the gate,
-not an error. Status \emph{[D]}.
+The order of limits is $n\to\infty$ at fixed $q$; no $\varepsilon$ or depth
+limit enters any amplitude, and $\varepsilon$ appears only in the depth row, at
+fixed $n$. \eqref{eq:evec}, \eqref{eq:mixed} and \eqref{eq:rate} are exact, so
+what is reported for them is the gate, not an error. Status \emph{[D]}
+throughout, with no fitted constant.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -261,24 +269,44 @@ spectrum, as a whole multiset & $q=2,3$; $n=4..12$ & $2.9\times10^{-14}$ \\
 \end{tabular}
 \end{center}
 
-The five amplitudes are exact functionals of \eqref{eq:evec} and
-\eqref{eq:mixed}, but they are \emph{evaluated} --- an $O(n)$ Ising transfer
-matrix on the prefix-parity walk, the $O(n^2)$ class grid in the mixed sector
---- not reduced to expressions in $n$ and $q$. That is why $N_p$,
-$\mathbb{E}_\pi|u_1|$ and the mixed $\ell_1$ functional stand unexpanded in
-Section 2, and why Section 1's cells are blank. Every one is gated against the
-exact propagated curve: exact/estimate $=1.000000$ for all five distinct
-readouts at $n=4,6,8$, $q=2,3$.
+The amplitudes rest on $\rho=1/q$, the transfer-matrix eigenvalue ratio, which
+is a theorem; checked closed-form against the transfer matrix at
+$q\in\{2,3,5,7\}$, $n=4..40$, both parities, and against the dense $2^n$ measure
+at $n\le10$. The weak amplitudes are verified at $q\in\{2,3,5,7\}$,
+$n=32..512$; the strong ones at $n=32..192$ ($q=7$ to $n=160$, a float64
+dynamic-range wall, not a time limit).
+
+\subsubsection*{Leading depths, and where the two strong rows separate}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& $q=2$ & general $q$ \\
+\midrule
+anticoncentration, relative weak & $5\,n\ln n$ & $\tfrac{q^2+1}{(q-1)^2}\,n\ln n$ \\
+additive, measurable weak & $2.5\,n\ln n$ & half the above \\
+relative strong & $6.93147\,n^{2}$ & $\tfrac{2(q^2+1)\ln q}{(q-1)^2}\,n^{2}$ \\
+additive, measurable strong & $3.46574\,n^{2}$ & half the above \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Both strong rows are $\Theta(n^2)$, and \textbf{their coefficients
+differ by exactly $2$} --- $A_{\text{as}}\sim q^{\,n}$ against
+$A_{\text{rs}}\sim q^{\,2n}$. Saying only that both are $\Theta(n^2)$ hides
+that factor. The weak split is the same shape: the additive amplitude is
+$\Theta(\sqrt n)$ where the other two are $\Theta(n)$, so its leading depth is
+also half.
 
 \subsubsection*{The two truncations}
 
-Rank 1 in the same-sign sector, rank 2 in the mixed one. Both are \emph{lower}
-bounds, both are summed over the one-wall $k$ only, and \textbf{they behave
-differently, so neither may be quoted for the other's rows} ($q=2$, at
-$T_{\text{reach}}(10^{-3})$):
+The amplitudes are rank 1 in the same-sign sector and rank 2 in the mixed one.
+Both truncation residuals below are \emph{lower} bounds, summed over the
+one-wall $k$ only, and \textbf{the caveat is entirely different in the amplitude
+and in the depth} ($q=2$, at $T_{\text{reach}}(10^{-3})$):
 
 \begin{center}
-\begin{tabular}{lcccccc}
+\begin{tabular}{lccccc}
 \toprule
 $n$ & 32 & 64 & \textbf{128} & 192 & 256 \\
 \midrule
@@ -291,95 +319,58 @@ mixed rank 2, at $b^\ast=01\cdots1$ & $0.091$ & $0.338$ & $\mathbf{0.785}$ & $1.
 \end{tabular}
 \end{center}
 
-At $n=128$ the published \emph{strong} amplitude is low by a factor $1.79$, not
-by the $16\%$ of the weak rows, and \textbf{it does not saturate}: the ceiling
-grows like $\sim0.83\,n$ and $\exp(-(e_2-e_1)T_{\text{reach}})\to1$, because the
-strong cells' $T_{\text{reach}}$ carries a different exponent from the weak
-cells'. The depth cost is the part that stays small. The multi-wall levels are
-in neither row; in the same-sign sector they die with $n$ (exact/one-wall
-$=81.3,\;5.09,\;1.52,\;1.13$ at $n=6,8,10,12$), and in the mixed sector they
-have not been measured.
+\noindent In the \emph{amplitude} the two behave differently and neither may be
+quoted for the other's rows: the weak deficit saturates near $34\%$, while the
+strong one is $\Theta(n)$ and \textbf{does not saturate} --- $1.79\times$ low at
+$n=128$, with the ceiling growing like ${\sim}0.83\,n$ and
+$\exp(-(e_2-e_1)T_{\text{reach}})\to1$. So \textbf{a strong amplitude quoted on
+its own is wrong by a growing factor.} In the \emph{depth} it is $0.2$--$0.34\%$
+strong and $3.4\%$ weak, because the depth is a logarithm of the amplitude ---
+so the rows of Section 1, which are depths, are right to a fraction of a
+percent. The multi-wall levels are in neither figure; in the same-sign sector
+they die with $n$ (exact/one-wall $=81.3,\;5.09,\;1.52,\;1.13$ at
+$n=6,8,10,12$), and in the mixed sector they have not been measured.
 
 \subsection{Anticoncentration}
 
-\eqref{eq:antirel} is exact and in closed form at every finite $n$: $0.386$ at
-$n=8$ and $0.995$ at $n=128$ ($q=2$), matching the measured ratio to six digits.
-It is a \emph{strict lower bound} at every finite $n$, so anticoncentration is
-never the harder of the two rows.
+Exactly at finite $n$, and in closed form, anticoncentration sits below relative
+weak by $\bigl((S+w)/(S+|w|)\bigr)^2$ with $S=\cot(\pi/2n)$: $0.386$ at $n=8$
+and $0.995$ at $n=128$ ($q=2$), matching the measured ratio to six digits. It is
+a \emph{strict lower bound} at every finite $n$, so anticoncentration is never
+the harder of the two rows, and \eqref{eq:antirel} is its large-$n$ form.
 
 \subsection{Relative Error (Weak)}
 
 Argmax and ties, derived from the sign of $w$ and re-gated against a sweep at
 $n=4..10$, $q=2,3$: even parity gives $10\cdots01$, tie count $1$; odd parity
 gives $0\cdots01$ and $10\cdots0$, tie count $2$ --- the reflection pair. The
-unit is \emph{labels within one parity class}. Even parity attains the maximum
-at every $(n,q)$ computed.
+unit is \emph{labels within one parity class}. Even parity attains the maximum.
 
-These are rank-1 asymptotics and hold above the handover depth; below it the
-measured argmax is all-ones or near it. The $1\%$ handover, against the true
-competitor $k=3$ --- not $k=2$, which vanishes identically at the
-reflection-symmetric $b^\ast$ --- is $57$, $2788$, $160294$ at $n=8,32,128$,
-against $T_{\text{reach}}(10^{-3})$ of $220$, $1382$, $6625$.
+The rank-1 form holds above the handover depth; below it the measured argmax is
+all-ones or near it. The $1\%$ handover, against the true competitor $k=3$ ---
+not $k=2$, which vanishes identically at the reflection-symmetric $b^\ast$ ---
+is $57$, $2788$, $160294$ at $n=8,32,128$, against $T_{\text{reach}}(10^{-3})$
+of $220$, $1382$, $6625$.
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
-$\mathbb{E}_\pi|u_1|$ is the one factor with no $O(n)$ closed form. Freezing it
-at the Gaussian value $\sqrt{2/\pi}=0.797885$ that $\mathbb{E}_\pi[u_1^2]=1$
-would give is the $\operatorname{erf}$ closure, and its cost is signed and
-small ($q=2$):
-
-\begin{center}
-\begin{tabular}{lccccc}
-\toprule
-$n$ & 8 & 16 & 32 & 64 & 128 \\
-\midrule
-$\mathbb{E}_\pi|u_1|$ & $0.8540$ & $0.8290$ & $0.8126$ & $0.8050$ & $0.8013$ \\
-cost of the closure (layers) & $-1.79$ & $-2.64$ & $-2.78$ & $-2.76$ & $-2.74$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\noindent It \emph{under}-states the depth, which is the direction that
-certifies a design that has not been certified.
+The $1/n$ term of $A_{\text{aw}}$ is where the Gaussian closure is priced.
+$\mathbb{E}_\pi|u_1|$ approaches $\sqrt{2/\pi}=0.797885$ \textbf{from above} ---
+$0.8540$, $0.8290$, $0.8126$, $0.8050$, $0.8013$ at $n=8,16,32,64,128$ ($q=2$)
+--- and its $1/n$ error is $-\kappa_4/24$ off the chain's cumulant generating
+function. That term is included in the constants of Section 1, so it is no
+longer an unpriced closure; dropping it \emph{under}-reports the depth, which is
+the direction that certifies a design that has not been certified.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
-Local log-log exponent of $T_{\text{reach}}(10^{-3})$ over successive $n$:
-
-\begin{center}
-\begin{tabular}{lcccc}
-\toprule
-window & $16\to24$ & $24\to32$ & $32\to48$ & $48\to64$ \\
-\midrule
-$q=2$ & $1.836$ & $1.913$ & $1.959$ & $1.992$ \\
-$q=3$ & $1.957$ & $1.990$ & $2.012$ & $2.024$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\noindent The sequence is non-monotone and \textbf{still rising at the last
-window available}, and there is no window above $48\to64$ for this row, the
-$O(\text{classes}^2)$ $\ell_1$ sweep being the binding cost. The mixed rank-2
-truncation applies here; the same-sign $16\%/1.4\%$ figures do not.
+The $O(\text{classes}^2)$ $\ell_1$ sweep that evaluates this amplitude exactly
+is the binding cost and stops at $n=64$; the asymptotic form above does not
+depend on it and is verified to $n=192$. Both this row and the relative-strong
+one are $\Theta(n^2)$ with coefficients differing by exactly $2$, and the mixed
+rank-2 truncation applies to both --- the same-sign $16\%/1.41\%$ figures do not.
 
 \subsection{Relative Error (Strong)}
-
-\begin{center}
-\begin{tabular}{lcccc}
-\toprule
-window & $32\to48$ & $48\to64$ & $64\to96$ & $96\to128$ \\
-\midrule
-$q=2$ & $2.015$ & $2.018$ & $2.020$ & $2.020$ \\
-$q=3$ & $2.034$ & $2.031$ & $2.027$ & $2.023$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\noindent \textbf{This is the only strong row with a window above $n=64$}, so
-the $\Theta(n^2)$ reading rests on it and is carried by the other three rather
-than measured on them. The mechanism is \eqref{eq:mixed}: the mixed eigenvector
-grows like $q^{\,L}$, so the strong/weak separation is a power of $n$ and not a
-constant factor.
 
 The competitor at $b^\ast=01\cdots1$ is $k=2$, not $k=3$ --- $b^\ast$ is not
 reflection-symmetric, so $u_2$ does not vanish there. The mixed $1\%$ handover

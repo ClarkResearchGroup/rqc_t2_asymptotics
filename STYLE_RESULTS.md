@@ -25,9 +25,23 @@ section still carries the section, templated and empty.
 §3 and §4 open with the reference's short italic preamble saying what the
 section is for — **copy it verbatim** so the seven documents read alike.
 
-**§1 is the table plus at most one line of note.** No displayed equations, no
-paragraph. The table is the only thing a reader comparing families across the
-grid needs at a glance, and prose under it defeats that.
+**§1 is the table plus a short note.** The note defines any symbol the table
+uses and states any caveat that changes how a cell is read — nothing else. No
+displayed equations, no discussion. The table is the only thing a reader
+comparing families across the grid needs at a glance, and prose under it defeats
+that.
+
+**Emit the table's constants; do not type them.** Where a family has a script
+that derives them, have it write them to `reference/*.json` and copy from there,
+so the document cannot drift from the values that file verifies
+(`graphs/path`: `asymptotics.summary_rows(q)`). A constant typed by hand into a
+table is a constant nothing checks.
+
+**Leave the rate exact in §2 where the family has it exact.** §1 is at fixed
+`q=2` and needs a numeric prefactor, so it carries the expansion of
+`1/ln(1/lambda_1)`; §2 is at general `q` and should divide by
+`ln(1/lambda_1(n,q))` itself, expanding only the amplitude. The reference does
+this, and it keeps §2's only approximation in one place.
 
 **§2's subsections are the table's rows**, one per row, plus `Dominant
 eigenspace` first (with `Eigenvector` and `Eigenvalue` subsubsections). Invent no

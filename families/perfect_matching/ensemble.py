@@ -157,18 +157,35 @@ def routes():
                     'lumpability under the stabiliser S_h x S_{n-h}, carried '
                     'in MASS coordinates so class multiplicities enter only '
                     'through the Haar reference',
-            'valid_n': (2, 40),
+            'valid_n': (2, 80),
             'exact': True,
-            'note': 'gated against dense_2n at n=4,6,8 on every row weight '
-                    'and T<=24 (504 points, 9.8e-15 relative). n=48 exceeds '
-                    'the 120s cap.',
+            'note': 'TWO readouts on one propagation: max_C |P/Pi - 1| is the '
+                    'weak RELATIVE error (phase13 sweep) and sum_C (P-Pi)^+ '
+                    'is the weak ADDITIVE one (phase13 addsweep). The '
+                    'positive part commutes with the lumping because R_b is '
+                    'constant on Stab(b)-orbits, so the class sum IS the '
+                    'label-space TVD -- checked per weight, not only at the '
+                    'max. Gated against dense_2n at n=4,6,8 on every row '
+                    'weight and T<=24 (504 points, 9.8e-15 relative) for the '
+                    'relative readout, and at n=4..14, T<=12 against '
+                    'all_notions.json for the additive one (72 cells; value, '
+                    'argmax weight and LABEL tie count; worst 7.3e-15). The '
+                    'ceiling is MEMORY -- matching_dp is 1.89 GB at n=80, '
+                    'growing n^4.7 -- not the 120s cap (25 s at n=80); an '
+                    'earlier note here named the wrong resource and said 40.',
         },
         'shell_chain': {
             'what': 'lumped O(n)-state weight chain for the EXTREMAL row '
                     'b = all-zeros only, from an independent derivation '
-                    '(matching counts x a binomial). A LOWER BOUND on eps_r '
-                    'unless the extremal row is the argmax, which is measured '
-                    'true for every even n in 6..40 and FALSE at n=4.',
+                    '(matching counts x a binomial). A LOWER BOUND unless the '
+                    'extremal row is the argmax, and that is TWO claims, one '
+                    'per readout: for eps_r measured true for every even n in '
+                    '6..80 (phase13 sweep) and for 2 max_b TVD measured true '
+                    'for every even n in 6..80 and every T<=96 (phase13 '
+                    'addsweep). FALSE at n=4 on both. PATTERN.md C 2.1: the '
+                    'two do not transfer, and they are recorded separately '
+                    'because they coincide here by measurement, not by '
+                    'argument.',
             'valid_n': (2, 1024),
             'exact': True,
             'note': 'gated against dense_2n row 0 at n<=10 and against '

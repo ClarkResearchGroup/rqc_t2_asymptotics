@@ -52,9 +52,9 @@ rather than a copy.
 | `mixed_chain.py` | the **mixed** sector's two lumped chains: the `O(n)` Pauli-support-size chain and the `O(n)` marked-site `(k, s)` chain, which is the coordinate a PER-LABEL diagonal is visible in. Gated against the full `2^n` route at `n = 4,6,8`. This is where `relative_strong` **and** `additive_strong` / `measurable_strong` are computed; `stage_relative_strong` writes the first on 15 sizes in **both** coordinates, `stage_additive_strong` the second on 16 sizes to `n = 4096`, and `stage_additive_strong_eps` the same at nine `eps` targets. |
 | `stab_chain.py` | the **`(j,i)` stabiliser chain**: the mixed sector's EXACT per-label diagonal and per-label row `l1` functional at EVERY Pauli support `h`, in `(h+1)(n-h+1)` states. `mixed_chain`'s `(k,s)` chain is its `h = 1` case. Gated against the dense `2^n` route at every `h`, `n = 8,10,12` (`q = 2,3`) and `n = 14` (`q = 2`), with five deliberate corruptions recorded — four fire, one is structurally blind. This is what turns the strong notions' dominant-label claim from a measurement into an exhaustive search. |
 | `anticon.py` | notion #1 end to end: Phase 1 to `n = 1024`, the ablation ladder, the fitted formula, the regime measurement that settles `PATTERN.md` §B's two currencies, and `stage_depth`'s 43-size depth-to-reach |
-| `ladder.py` | the ablation ladder, same-sign: one rung per approximation. **The rungs are TVD; the NOTION is `2 x TVD` (`prop:add`) and `ladder_notion()` is the one place that factor is applied.** `stage_depth` reads the bottom rung at the two targets §2 quotes, in the notion's unit. |
+| `ladder.py` | the ablation ladder, same-sign: one rung per approximation. **The rungs are TVD; the NOTION is `2 x TVD` (`prop:add`), applied through the named constant `NOTION_PER_TVD` at its two sites — `ladder_notion()` and `phase13.py`'s additive stages — so `grep NOTION_PER_TVD` finds them both.** `stage_depth` reads the bottom rung at the two targets §2 quotes, in the notion's unit. |
 | `addstrong_deep.py` | `additive_strong` deep in `eps` (to `1e-20`), `n = 4..4096`, **`q = 2, 3, 5`**, in the DEVIATION gauge with per-step mass projection, against the zero-free-parameter row `eq:zero`. Gated on the overlap against `mixed_chain`'s absolute-gauge route. |
-| `phase0.py` / `phase1.py` / `phase13.py` / `all_notions.py` | the staged harnesses; every number in `reference/*.json` names the stage that made it |
+| `phase0.py` / `phase1.py` / `phase13.py` / `all_notions.py` | the staged harnesses; every number in `reference/*.json` names the stage that made it. `phase13.py` carries the pair chain's **two** readouts: `sweep` reduces it with `max_C |P/Pi - 1|` (relative weak) and `addgate`/`addteeth`/`addsweep` with `sum_C (P-Pi)^+` in mass coordinates (additive = measurable weak). One propagation, two notions. |
 
 **Reach, measured, all inside the 120 s cap — and stated PER STAGE, because
 the four stages hit different walls at different `n`.** A reach recorded as one
@@ -68,7 +68,8 @@ number is how this family's wall moved twice without anyone noticing.
 | gap | `notions.subdominant_modulus` (`dgeev`) | `n = 12` | one LAPACK call, 31 s/sector at `n=12`, ~1700-2200 s at `n=14` | **NO** — one atomic call, SF7 |
 | gap | `spectral.subdominant_modulus_reversible` | **`n = 14`** | memory | yes (ARPACK matvecs) |
 | readout | all nine notions, both sectors, 12 depths | **`n = 14`**, 33.2 s / 2.49 GB | memory | yes |
-| — | pair chain (exact `eps_r`, every row) | **`n = 80`** | the DP's `C(n+3,3)` count vectors — **memory**, not time | yes |
+| — | pair chain, RELATIVE readout (exact `eps_r`, every row), `T <= 40` | **`n = 80`** | the DP's `C(n+3,3)` count vectors — **memory**, not time (1.89 GB at `n = 80`, `n^4.7`; 25 s) | yes |
+| — | pair chain, ADDITIVE readout (exact `2 max_b TVD`, every row), `T <= 96` | **`n = 80`** | the same DP; `4..64` / `66..74` / `76..80` are three 120 s windows. A THIRD limit binds only at `T = 1`: the readout's headroom over `eps_mach max_C \|u\|` halves per size step (`1.9e5` at `n = 64`, `4.7e2` at `n = 80`) and would reach 1 near `n ~ 98`; from `T >= 3` there are 13 orders at every size | yes (`predict` + `predict_bytes`) |
 | — | shell chain (extremal row only) | **`n = 1024`** | **representation**: `C(n, n/2)` overflows `float64` in `shell_reference`; `n = 1280` raises |
 | — | mixed weight / marked-site chains, RATIO readout | **`n = 1024`** | build is `0.5 s` at `n = 1024`; the readout's window is `s <= 0.9 T*`, past which the ratio gauge floors — `diagonal_curve` returns the index where it did | yes |
 | — | `(j,i)` chain, ALL `h`, both strong notions, `T <= 40` | **`n = 64`** | the build's `O(n^4)` memo states; 53 s at `n = 64`. Sharing the memo across `h` is 11x faster and needs 1.5 GB — measured, not done | yes |
@@ -110,7 +111,8 @@ checkout. Two of them were drawn from a scratch directory until 2026-08-31;
 | `lambda_*` | `anticon.py curve` + `lamstar.py residual` | `anticoncentration.json:curve`, `lamstar.json:residual` | `rate` |
 | anticoncentration, 43 sizes `n=4..1024` | `anticon.py depth` | `anticoncentration.json:depth` | `anticon_depth` |
 | relative weak, 39 sizes `n=4..80` | `phase13.py sweep` | `phase13.json:sweep` | `relweak_depth` |
-| additive = measurable weak, 19 sizes `n=4..1024` | `ladder.py depth` | `ladder.json:additive_weak_depth` | `addweak_depth` |
+| additive = measurable weak, 20 sizes `n=4..1024` | `ladder.py depth` | `ladder.json:additive_weak_depth` | `addweak_depth` |
+| its dominant-ROW claim, 39 sizes `n=4..80`, all `n+1` weights | `phase13.py addsweep` (gated by `addgate`) | `phase13.json:addsweep` | `addweak_depth()['label_claim_sizes']` |
 | additive = measurable strong, 20 sizes `n=4..4096` | `mixed_chain.py additive_strong` | `mixed_chain.json:additive_strong` | `addstrong_depth` |
 | the same at nine `eps`, 3 sizes | `mixed_chain.py additive_strong_eps` | `mixed_chain.json:additive_strong_eps` | `addstrong_depth(epss=..., section='additive_strong_eps')` |
 | **the zero-parameter row, 14 sizes x 20 targets x `q = 2, 3, 5`** | `addstrong_deep.py sweep{2,3,5}` | `addstrong_deep.json:deep_q{2,3,5}` | `addstrong_zero_depth(q)` |
@@ -155,6 +157,22 @@ Three things a reader of those numbers needs and will not infer:
 - **`measurable_weak` is the same rows as `additive_weak`**, by `prop:meas` at
   `k = 2` — one curve recorded under two notion names, never computed twice.
   Same for `measurable_strong` / `additive_strong`.
+- **`additive_weak` / `measurable_weak` past `n = 14` WAS a lower bound; since
+  `phase13.py addsweep` the dominant ROW is verified to `n = 80`.** The pair
+  chain propagates the whole row from every query weight, so the additive
+  readout is the same propagation with a different reduction and the search
+  over rows is exhaustive over all `n+1` weights. Measured `q = 2`, every even
+  `n = 4..80`, every `T = 1..96`: the argmax is `{h = 0, h = n}` at every
+  `n >= 6` and every depth — **one argmax set over all 96 depths**, tie count
+  2 in labels — with margin over the runner-up (`h = 1`) of `1.007`–`1.53` at
+  `T = 1` and `1.13`–`6.14` at `T = 96`. Tightest cell on the grid: `1.0048`,
+  `n = 70`, `T = 1`. **`n = 4` is the exception**: the argmax there is the
+  weight-2 class, all `C(4,2) = 6` labels of it. Gated cell by cell against
+  the dense `2^n` route (`all_notions.json`) at `n = 4..14`, `T = 1..12` —
+  value, argmax weight and LABEL tie count, 72 of 72, worst `7.3e-15`. Past
+  `n = 80` the claim is **unchecked**, and those rows say
+  `label_claim_holds: null` rather than `true`. `q = 3` is not covered: the
+  dense route never ran there for this notion, so a gate would be empty.
 - **`additive_strong` past `n = 14` WAS a lower bound; since `stab_chain.py`
   it is the notion out to `n = 64`.** The exhaustive all-`h` search
   (`stab_chain.py argmax`, `argmax64`, `deep`) finds `h = 1` attaining both

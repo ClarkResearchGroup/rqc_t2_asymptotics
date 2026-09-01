@@ -105,16 +105,40 @@ therefore keeps its values unchanged and simply records `eps = 2*ETA = 0.1`
 with `eps_unit` naming the notion.  The convention was in the file; it just
 was not in `stage_depth`.
 
-LABEL CLAIM.  The ladder is evaluated at the extremal row `h = 0`.
-`phase13.py::sweep` MEASURES that row to be the argmax over `h`, with tie count
-2 (`h = 0` and `h = n`, which are the same row -- the same-sign edge kernel
-sends `00` and `11` to the same distribution, so `R_b = R_{b^c}`), for every
-even `n` from 6 to 40.  `n = 4` is the documented exception: `DOMINANT_ROW_
-EXCEPTIONS` names it, `stage_depth` now SWEEPS it (a size the dense route can
-check is worth having on the panel) and flags every row it writes there
-`label_claim_holds=False` with `LOWER BOUND` in `status`.  `stage_table` still
-starts at `n = 8`, because an ablation increment at a size where the bottom
-rung is not the notion is not a cost of an approximation.
+LABEL CLAIM, AND IT IS THE ADDITIVE ONE (2026-08-31).  The ladder is evaluated
+at the extremal row `h = 0`, and the notion is `2 max_b TVD` over ALL same-sign
+rows, so the row's dominance is a dominant-label claim like any other.
+
+`phase13.py::addsweep` measures it: the same-sign pair chain propagates the
+whole row from every query weight `h`, so the additive row functional is that
+propagation with a different reduction (`sum_C (P-Pi)^+` in mass coordinates
+instead of `max_C |P/Pi - 1|`), and the search over rows is EXHAUSTIVE over all
+`n+1` weights.  Measured `q = 2`, every even `n = 4..80`, every `T = 1..96`:
+the argmax is `{h = 0, h = n}` at every `n >= 6` and every depth -- ONE argmax
+set over all 96 depths, tie count 2 in LABELS -- with a margin over the
+runner-up (`h = 1`) of `1.007`--`1.53` at `T = 1` and `1.13`--`6.14` at `T = 96`.
+`h = 0` and `h = n` are the same row: the same-sign edge kernel sends `00` and
+`11` to the same distribution, so `R_b = R_{b^c}` for every `b`, and the whole
+`tvd_h = tvd_{n-h}` symmetry is measured to `1.0e-14` as a free check.
+
+**The citation used to be `phase13.py::sweep`, which is the RELATIVE argmax,
+and that transfer is the error `PATTERN.md` section C 2.1 forbids by name** --
+"a dominant-label claim proved for `relative_weak` does not transfer", "the
+additive argmax is empirically a different label".  Same class as audit F48 on
+the strong side.  The two claims happen to COINCIDE on this family; that is a
+measurement now (`stage_addgate` and `addsweep` compute the additive argmax in
+its own right), not a licence taken from the other readout.
+
+`n = 4` is the documented exception: the additive argmax there is the weight-2
+class, all `C(4,2) = 6` labels of it, and `h = 0` is only the runner-up.
+`DOMINANT_ROW_EXCEPTIONS` names it, `stage_depth` SWEEPS it (a size the dense
+route can check is worth having on the panel) and flags every row it writes
+there `label_claim_holds=False` with `LOWER BOUND` in `status`.  Past `n = 80`
+the claim is UNCHECKED, and those rows now carry `label_claim_holds=None`
+rather than `True` -- before this pass they said `True` at `n = 1024`, which
+the figure contradicted and nothing asserted.  `stage_table` still starts at
+`n = 8`, because an ablation increment at a size where the bottom rung is not
+the notion is not a cost of an approximation.
 """
 
 import json
@@ -135,9 +159,14 @@ ETA = 0.05
 TMAX = 60
 
 #: `prop:add`: the additive error is `2 max_b TVD`, the diamond-norm distance.
-#: THE ONLY PLACE THIS FACTOR IS APPLIED is `ladder_notion`.  It is a named
-#: constant rather than a literal `2` so that `grep NOTION_PER_TVD` finds every
-#: site -- the defect this fixes was one call site that did not have it.
+#: A named constant rather than a literal `2` so that `grep NOTION_PER_TVD`
+#: finds EVERY site -- the defect this fixes was one call site that did not
+#: have it.  Two sites apply it today and both import this name:
+#: `ladder_notion` (the ablation rungs) and `phase13.py`'s additive stages
+#: (`stage_addgate` / `stage_addteeth` / `stage_addsweep`, which reduce the
+#: pair chain to a TVD and then report the notion).  Anything that computes a
+#: TVD and calls it `additive_weak` without this constant is the 2026-08-31
+#: bug again.
 NOTION_PER_TVD = 2.0
 
 #: The two unit strings that go on records.  Written out rather than implied:
@@ -193,6 +222,13 @@ AMPLITUDE_VERIFIED_RANGE = dict(
     q=2, n_min=32, n_max=512, ratio_at_n_min=0.954, ratio_at_n_max=0.9965,
     note='n = 8 and n = 16 are BELOW the range (0.479, 0.797); q = 3 reaches '
          '0.9885 at n = 512. The claim is asymptotic and the approach is ~1/n.')
+#: What established the dominant-ROW claim, recorded ON the rows rather than
+#: only in a docstring, because a `label_claim_holds` with no route beside it
+#: cannot be re-checked by a reader holding the JSON.
+CLAIM_ROUTE = ('phase13.py::addsweep, pair chain, exhaustive over all n+1 '
+               'query weights, q=2, T=1..96; gated against the dense 2^n '
+               'route at n=4..14, T=1..12 (phase13.json:addgate)')
+
 RUNGS = ('E0 exact', 'E1 product law', 'E2 Gaussian readout',
          'E3 fluid closure', 'E4 Koenigs linearisation', 'E5 lam_inf -> lam_*')
 
@@ -436,6 +472,14 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
 #: dominant-label claim -- those are the load-bearing points of the panel, not
 #: its decoration.  They are also the cheapest sizes in the sweep.
 #:
+#: **The verified region is now `n = 6..80`, not `n <= 14`** (`add_row_claim`,
+#: from `phase13.py::addsweep`), so `16, 24, 32, 40, 64` on this grid are
+#: verified points too and only `96..1024` carry the unchecked-row caveat.
+#: The grid was NOT widened to every even `n <= 80` to match: the panel's
+#: content is the depth law over four decades of `n`, and 33 extra points
+#: between 16 and 80 would not add a decade.  What did change is that the
+#: points already there stopped being caveated.
+#:
 #: **`n = 4` is the family's documented dominant-row exception** and is
 #: therefore in the sweep with `label_claim_holds=False`: the ladder is
 #: evaluated at the extremal row `h = 0`, which at `n = 4` is NOT the argmax
@@ -446,11 +490,45 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
 DEPTH_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 40, 64, 96, 128, 160, 200,
                256, 384, 512, 768, 1024)
 
-#: Sizes at which the extremal row `h = 0` is NOT the measured argmax over row
-#: weight, so a curve read there is a lower bound on the notion.  Measured by
-#: `phase13.py::sweep` for every even `n` in `6..40`; `n = 4` is the exception
-#: it found.
+#: Sizes at which the extremal row `h = 0` is NOT the measured argmax of the
+#: ADDITIVE readout over row weight, so a curve read there is a lower bound on
+#: the notion.  Measured by `phase13.py::addsweep`, exhaustive over all `n+1`
+#: weights, `q = 2`, every even `n = 4..80`, every `T = 1..96`; `n = 4` is the
+#: whole of it.  `add_row_claim()` re-reads that measurement and `stage_depth`
+#: asserts this constant against it, so the two cannot drift.
 DOMINANT_ROW_EXCEPTIONS = (4,)
+
+
+def add_row_claim():
+    """ `(verified sizes, exceptions)` for the additive-weak dominant ROW.
+
+    READ FROM `reference/phase13.json:addsweep`, not hard-coded: the verified
+    range is a measurement and a series that quotes it should go stale when
+    the measurement moves, not stay right by coincidence.
+
+    Raises rather than returning an empty set -- an empty verified range would
+    silently turn every `label_claim_holds` into `None` and the panel would
+    lose its distinction between "checked and true" and "not checked".
+    """
+    p = Path(__file__).resolve().parent/'reference'/'phase13.json'
+    rows = json.loads(p.read_text()).get('addsweep', ()) if p.exists() else ()
+    hold = [r for r in rows if r['notion'] == 'label_claim_holds']
+    ok = tuple(sorted(r['n'] for r in hold if r['value'] == 1))
+    bad = tuple(sorted(r['n'] for r in hold if r['value'] != 1))
+    if not ok:
+        raise AssertionError(
+            'reference/phase13.json has no addsweep:label_claim_holds rows, '
+            'so the additive-weak dominant-ROW claim has no verified range at '
+            'all. Run `python -m families.perfect_matching.phase13 addsweep` '
+            '(and `addgate` first). Do NOT fall back to a hard-coded range: '
+            'that is how a claim outlives its evidence.')
+    if bad != DOMINANT_ROW_EXCEPTIONS:
+        raise AssertionError(
+            f'the measured exceptions are {bad}, against the recorded '
+            f'DOMINANT_ROW_EXCEPTIONS {DOMINANT_ROW_EXCEPTIONS}. n=4 is a '
+            f'measured property of this family; a route that loses it is '
+            f'wrong, not improved (PATTERN.md 2.2).')
+    return ok, bad
 
 
 def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
@@ -506,6 +584,10 @@ def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
     once.
     """
     E.assert_series_covers_label_claim(ns, 'ladder.stage_depth (additive_weak / measurable_weak depth series)')
+    claim_ok, claim_bad = add_row_claim()
+    print(f'dominant-ROW claim (additive): verified n={claim_ok[0]}..'
+          f'{claim_ok[-1]} even, exceptions {list(claim_bad)}, unchecked past '
+          f'n={max(claim_ok)} -- {CLAIM_ROUTE}')
     p = Path(__file__).resolve().parent/'reference'/'ladder.json'
     blob0 = json.loads(p.read_text()) if p.exists() else {}
     stored = {r['n']: r['value']
@@ -555,10 +637,17 @@ def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
                     previous_value=prev.get((n, eps)),
                     previous_eps_unit=TVD_UNIT,
                     correction_layers=t - t_tvd,
-                    label_claim_holds=n not in DOMINANT_ROW_EXCEPTIONS,
+                    label_claim_holds=(None if n not in claim_ok
+                                       and n not in claim_bad
+                                       else n not in claim_bad),
+                    label_claim_verified=(n in claim_ok or n in claim_bad),
+                    label_claim_route=CLAIM_ROUTE,
                     status=('[V]' if notion == 'additive_weak' else '[D, V]')
-                    + ('' if n not in DOMINANT_ROW_EXCEPTIONS else
-                       ' LOWER BOUND: h=0 is not the argmax at this n'),
+                    + ('' if n in claim_ok else
+                       (' LOWER BOUND: h=0 is not the argmax at this n'
+                        if n in claim_bad else
+                        ' LOWER BOUND: the dominant-ROW claim is unchecked '
+                        'past n=%d' % max(claim_ok))),
                     equals_by=None if notion == 'additive_weak' else 'prop:meas',
                     tolerance=eps, cost_seconds=cost,
                     generated_by='families/perfect_matching/ladder.py',

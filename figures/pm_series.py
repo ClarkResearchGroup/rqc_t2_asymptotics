@@ -518,9 +518,36 @@ def addweak_depth(q=2, epss=(1e-2, 1e-4), unit='diamond'):
         " (measurable_weak is the same rows, equal by prop:meas)", epss=epss)
     out['unit'] = (LD.NOTION_UNIT if unit == 'diamond' else LD.TVD_UNIT)
     out['label_claim_exceptions'] = sorted(set(excepted))
+    out['label_claim_sizes'] = _addweak_claim_sizes()
+    out['label_claim_route'] = (
+        "reference/phase13.json:addsweep -- exhaustive over all n+1 query "
+        "weights, q=2, T=1..96, gated against the dense 2^n route "
+        "(all_notions.json) at n=4..14, T=1..12")
     out['amplitude_exceptions'] = LD.AMPLITUDE_EXCEPTIONS
     out['amplitude_verified_range'] = LD.AMPLITUDE_VERIFIED_RANGE
     return out
+
+
+def _addweak_claim_sizes():
+    """The n at which the additive-weak dominant ROW is verified, READ FROM
+    THE DATA rather than hard-coded.
+
+    Until 2026-08-31 this set was `(4, 6, 8, 10, 12, 14)` -- the reach of the
+    dense `2^n` route -- and it was hard-coded in `figures/form_pm.py`.  The
+    same-sign pair chain propagates the whole row from every query weight, so
+    the additive row functional is the same propagation with a different
+    reduction, and `phase13.py::addsweep` now searches all `n+1` weights out
+    to `n = 80`.  The dense sizes are still in the set: they are where the
+    reduced route is GATED, not where the claim stops.
+
+    `n = 4` is excluded here because it is a verified FAILURE -- the argmax
+    there is the weight-2 class, all six labels of it -- and it travels
+    separately on `label_claim_exceptions` so a figure can draw "checked and
+    false" differently from "not checked".
+    """
+    return tuple(sorted(
+        r['n'] for r in _load('phase13', 'addsweep')
+        if r['notion'] == 'label_claim_holds' and r['value'] == 1))
 
 
 def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):

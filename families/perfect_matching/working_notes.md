@@ -3061,3 +3061,194 @@ which is the widest thing that is a search rather than a claim. `n = 2048,
 claim]`. Pinned in `test_pm_stab_chain.py`, on both sides of the boundary —
 the test asserts it saw rows of each kind, because a one-sided version would
 pass on a file where the qualifier was applied to everything.
+
+---
+
+## 2026-08-31 (Iggy) — the additive-weak dominant ROW, exhaustive to `n = 80`
+
+**The gap.** `ladder.py`'s `E0` rung is one row, `h = 0`, and the notion is
+`2 max_b TVD` over all same-sign rows (`prop:add`). So the row's dominance is a
+dominant-label claim like any other, and its evidence was `all_notions.json`'s
+`arg_additive_same` / `ties_additive_same` at `n = 4..14` — a dense `2^n` route
+that cannot go further — while `ladder.stage_depth` plots the curve to
+`n = 1024`. After the `(j,i)` stabiliser chain moved the MIXED strong rows to an
+exhaustive all-`h` search at `n <= 64`, this was the weakest cell in the column.
+
+### 1. The idea was sound and needed no new chain
+
+`lumped.pair_layer_matrix(n, q, h)` + `lumped.reference(n, q, h)` already
+propagate the WHOLE row from every query weight; `phase13.pair_curve` was only
+ever reducing them with `max_C |P/Pi - 1|`. The additive readout is the same
+propagation with a different reduction, `sum_C (P[C] - Pi[C])^+` in MASS
+coordinates — one dot product per `(h, T)` on a `matching_dp` that is already
+built once and shared across all `h`.
+
+**The step that is not free**, and the one the gate exists for. The definition
+sums over `2^n` labels, `TVD_b = sum_a (R_b(a) - pi_b(a))^+`. `R_b` is constant
+on each `Stab(b) = S_h x S_{n-h}` orbit (that is the lumping) and `pi_b` is
+constant on it too (that is the second fact `lumped.py` already needs), so the
+SIGN of the difference is constant on the orbit and
+
+    sum_{a in C} (R_b(a) - pi_b(a))^+ = (P[C] - Pi[C])^+ .
+
+The positive part therefore commutes with the lumping. It is the invariance of
+the ROW used a second time, not the kernel's lumpability, and on a route whose
+propagated vector were not constant on classes the discrepancy would be
+positive, plausible and geometric in depth.
+
+`tests/test_pm_additive_row_claim.py::test_the_positive_part_commutes_with_the_lumping_per_weight`
+checks it **per weight**, not only at the max, against a full `2^n` route
+(`recursion` + `rows.propagate` + `rows.row_functionals`) that shares neither
+the lumping, the multiplicities, the closed-form reference nor the ratio gauge.
+Planting the density-coordinate reduction in its place fails it; the max-only
+version of the same test would not have.
+
+### 2. The gate at `n <= 14` — the whole verification
+
+`phase13.py addgate`, 72 `(n, T)` cells, `n = 4, 6, 8, 10, 12, 14`, `T = 1..12`,
+`q = 2`. Three comparisons, because no one of them catches what the others do:
+
+| | against | worst |
+|---|---|---|
+| value, `2 max_h tvd` | `all_notions.json:additive_weak` | `7.33e-15` absolute, `8.65e-12` relative, against the dense route's own recorded floor `2 * 2^n eps_mach` (`7.3e-12` at `n = 14`) |
+| argmax | weight of `arg_additive_same` ∈ the chain's tie set | 72/72 |
+| tie count | `ties_additive_same` vs `sum_{h in hs} C(n,h)` | 72/72 |
+
+The tie count is the only one of the three that reads `m(C)` on both sides.
+`q = 2` only: the dense route was never run at `q = 3` for this notion (audit
+F48), so a `q = 3` comparison would be agreement on an empty overlap.
+
+**`n = 4` comes out as the exception it is**: argmax the weight-2 class, all
+`C(4,2) = 6` labels of it, `h = 0` only the runner-up. `stage_addgate` asserts
+the exception set equals `ADD_ROW_EXCEPTIONS = (4,)` — losing it is a failure,
+not an improvement.
+
+### 3. The sweep: `n = 4..80` even, `T = 1..96`, all `n+1` weights
+
+`phase13.py addsweep`, `q = 2`. **One argmax set per `n`, at every one of the
+96 depths** (`argmax_h_sets_seen = 1` at every size):
+
+- `n >= 6`: argmax `{h = 0, h = n}`, **2 tied WEIGHTS and 2 tied LABELS**
+  (`C(n,0) + C(n,n)`). Runner-up `h = 1` (degenerate with `h = n-1`).
+- `n = 4`: argmax `{h = 2}`, **1 tied weight, 6 tied labels**.
+
+Both counts are recorded (`argmax_h_ties`, `argmax_label_ties`) because audit
+F49 is exactly these two numbers quoted for each other.
+
+**Margins** `d(argmax)/d(runner-up)`, the number a bare argmax does not carry:
+
+| `n` | `T=1` | `T=4` | `T=12` | `T=96` |
+|---|---|---|---|---|
+| 4 | 1.3184 | 1.5185 | 1.5185 | 1.5185 |
+| 8 | 1.5331 | 2.9137 | 2.9051 | 2.9051 |
+| 14 | 1.0342 | 2.0887 | 4.2612 | 6.1362 |
+| 24 | 1.0552 | 1.5797 | 1.6871 | 1.8035 |
+| 40 | 1.0477 | 1.2850 | 1.3056 | 1.3055 |
+| 64 | 1.0314 | 1.1539 | 1.1682 | 1.1682 |
+| 80 | 1.0071 | 1.1148 | 1.1296 | 1.1295 |
+
+**The tightest cell on the whole grid is `T = 1`, `n = 70`, at `1.0048`** — and
+`T = 1` is the tightest depth at every `n`. The deep-`T` margin settles at
+`1.13` by `n = 80` and is shrinking slowly. So the claim is comfortable in
+depth and is *closing* in `n`; `assert_tie_gap` refuses the band
+`(1e-13, 1e-6)` in separation so that a future `n` where it closes produces a
+refusal rather than a tie count.
+
+**Free structural check, measured not assumed:** `tvd_h == tvd_{n-h}` to
+`1.0e-14` at `n = 80` (`complement_residual`). The same-sign edge kernel sends
+`00` and `11` to the same distribution and leaves a disagreeing pair
+disagreeing, so `R_b = R_{b^c}` for every `b`. That is what makes `{0, n}` a
+two-LABEL tie rather than two independent winners.
+
+### 4. Floor, plateau, and where the route actually stops
+
+The additive readout is `sum_C Pi[C] u[C]^+` with `sum_C Pi[C] = 1`, so its
+absolute roundoff is at most `eps_mach * max_C |u|` and there is no
+cancellation anywhere in it. Reported as HEADROOM — value over that bound — at
+its worst depth, which is `T = 1` at every `n`:
+
+| `n` | 4 | 16 | 32 | 48 | 64 | 72 | 80 |
+|---|---|---|---|---|---|---|---|
+| headroom at `T = 1` | 7.5e14 | 9.5e12 | 2.9e10 | 7.5e7 | 1.9e5 | 9.5e3 | 4.7e2 |
+| headroom at `T >= 3` | 1.8e15 | 2.9e14 | 2.1e14 | 1.8e14 | 1.5e14 | — | — |
+
+**It halves every size step at `T = 1` and would reach 1 near `n ~ 98`.** That
+is a third resource limit, distinct from the memory ceiling (1.89 GB at
+`n = 80`) and from time (25 s at `n = 80`), and it binds only at the head of
+the curve — from `T >= 3` there are 13 orders of headroom at every size. The
+bound is conservative (worst-case, not measured roundoff).
+
+Plateau: the `h = 0` curve's local decay rate over the last 20 depths is flat
+to `<= 1.3e-13` at every `n`, and to `~5e-16` at most of them, with the curve
+running to `6.6e-37` at `n = 80` — the ratio gauge has no additive floor.
+Floor AND plateau, both, per `PATTERN.md` 0.6 item 6.
+
+### 5. The teeth, and one finding in them
+
+`phase13.py addteeth`, `n = 8`, the four lumping corruptions read on the
+ADDITIVE output:
+
+| | additive rel. err | argmax `h` | guards fired |
+|---|---|---|---|
+| `C0` clean | 0 | `[0, 8]` | none |
+| `C1` no multiplicity | **71.4** (over) | `[0, 4, 8]` | pisum, stationary, balance, drift x2 |
+| `C2` density transition | 0.995 (under) | `[0, 8]` | rowsum, stationary, balance, drift x2 |
+| `C3` no mult., renormalised | 0.863 | `[0, 1, 7, 8]` | stationary, balance, drift x2 |
+| `C4` dropped orbit | **1.3e-15** | **`[8]`** | cover, rowsum, pisum, stationary, drift x2 |
+
+Two things worth keeping. `C1` **over**-reports in mass coordinates, which is
+the direction `PATTERN.md` 0.6 item 3 says it must and the opposite of the
+withdrawn density-coordinate claim. And **`C4` does not move the value at
+all** — the corrupted `h = 0` chain falls below the clean `h = n` one, which
+then attains the same maximum — so on this readout a dropped orbit is visible
+ONLY as a change of argmax set. A route recording the value and not the tie
+count would see nothing. `C2` is the mirror case: it moves the value by 0.995
+and leaves the argmax alone. Neither half of the output is sufficient.
+
+### 6. Two defects found in the code this touched
+
+**`ladder.py`'s LABEL CLAIM cited the RELATIVE argmax.** It read: *"`phase13.py
+::sweep` MEASURES that row to be the argmax over `h` ... for every even `n` from
+6 to 40."* `stage_sweep` computes `max_C |P/Pi - 1|`; that is the relative-weak
+argmax, and `PATTERN.md` section C 2.1 forbids the transfer by name. Same class
+as audit F48 on the strong side, third occurrence of the confusion in this
+family. The conclusion happens to be right — the two argmaxes coincide here —
+which is what let it survive. Now cited to `addsweep`, which computes the
+additive argmax in its own right, and the range was stale as well (`6..40`; the
+relative sweep has reached 80 for some time).
+
+**`label_claim_holds` was `True` out to `n = 1024`.** `stage_depth` wrote
+`label_claim_holds = n not in DOMINANT_ROW_EXCEPTIONS`, so every size past the
+verified range claimed the row holds, while `figures/form_pm.py`'s hard-coded
+`CLAIM_SIZES['addweak'] = (4,...,14)` drew those same points as unverified. Two
+artifacts disagreeing and nothing asserting. Rows now carry
+`label_claim_holds ∈ {True, False, None}` with `None` for unchecked,
+`label_claim_verified`, and `label_claim_route` naming what established it;
+`ladder.add_row_claim()` reads the verified range out of
+`phase13.json:addsweep` rather than holding a literal, and asserts the measured
+exception set against `DOMINANT_ROW_EXCEPTIONS`.
+
+### 7. One tolerance defect made and pinned
+
+The first draft used `col >= top - 1e-12*max(top, 1)` for the tie test — the
+absolute form. The TVD curve reaches `2.6e-26` by `T = 96` at `n = 4`, so it
+reported **all `n+1` weights tied from `T = 48`**: a statement about the
+constant, not about the family. `ADD_TIE_REL` is relative, and both directions
+are pinned in the test file so "use a relative tolerance" cannot be un-learned.
+`assert_tie_gap` then refuses any column whose tie count the constant would
+decide, and is demonstrated firing on a planted runner-up `1e-9` below the top.
+
+### 8. Cost, and why it is a separate stage
+
+`addsweep` re-runs `matching_dp` rather than sharing it with `stage_sweep`:
+`n = 4..64` is 58 s, `66..74` is 67 s, `76..80` is 66 s, three windows inside
+the 120 s cap (the stage installs `cap.hard_cap(120)` itself rather than
+inheriting the temporary 600 s, and polls the deadline to stop at a size
+boundary). Merging the two readouts into one stage would make the additive one
+free, and was not done: `sweep`'s 1794 rows are a separate artifact with a
+separate depth grid (`T <= 40` against `T <= 96`), and rewriting them to add a
+readout is not an append.
+
+`budget.predict_bytes` refuses by size before allocating, anchored on the
+measured `1.89 GB at n = 80` scaling `n^4.7` (fits 64/72/80 to 1%). Time model
+`24.4 (n/80)^4.6` s, also measured.

@@ -51,7 +51,14 @@ REGISTRY = ROOT/'_agents'/'withdrawn-claims.md'
 SUFFIXES = ('.md', '.py', '.tex', '.txt')
 
 #: Never scanned.
-SKIP_PARTS = ('.git', '__pycache__', '.pytest_cache', 'node_modules')
+#: `.claude` holds agent worktrees -- FULL COPIES of this repository. Every
+#: withdrawn claim in the real tree is therefore duplicated inside one, and
+#: the registry flags all of them: 38 paths, 6 parametrisations, failing for
+#: everyone until the worktree is removed.  A scanner that walks the repo
+#: must skip copies of the repo, or it audits the same text twice and
+#: reports the second copy as a reappearance.
+SKIP_PARTS = ('.git', '.claude', '__pycache__', '.pytest_cache',
+              'node_modules')
 
 #: The mechanism itself, which quotes every registered phrase by construction:
 #: the registry, this scanner and the test that drives it.  Excluded rather

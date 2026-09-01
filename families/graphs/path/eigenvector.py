@@ -91,8 +91,20 @@ def b_star(n):
     return (1 << (n - 1)) | 1
 
 
-def eigensystem(n, q, sector='same', p=0, top=8):
+def eigensystem(n, q, sector='same', p=0, top=8, allow_mixed_columns=False):
     """ `(labels, lambdas, U, pi)` for one ergodic class.
+
+    **REFUSES THE MIXED SECTOR BY DEFAULT, AND THE REFUSAL IS THE POINT.**  On
+    this family every non-unit mixed level is exactly two-fold (F76), so an
+    individual `u_i` there is defined only up to a rotation inside its doublet
+    and every per-mode or per-label number read off one member is a LAPACK basis
+    artefact.  `lem:cutbasis` sharpens that from "moves by up to 2.2x" to "no
+    information at all": the point value sweeps the whole interval `[c, c+t_M]`
+    with both endpoints attained, and **no tolerance can detect it**, because
+    the identity a guard would check can always be restored by a basis choice.
+    Use `mixed_projector` instead, which is `P_r`-measurable and therefore well
+    posed.  `allow_mixed_columns=True` exists only for `stage_teeth`, which
+    exhibits the sweep rather than using it.
 
     `sector='same'` -> one parity block of `|b|`; `sector='mixed'` -> the
     complement of the absorbing all-ones label.  The two restrictions are
@@ -108,6 +120,12 @@ def eigensystem(n, q, sector='same', p=0, top=8):
         idx = SP.parity_index(n, p)
         pi = K.stationary(n, q, 'same', p)[idx]
     elif sector == 'mixed':
+        if not allow_mixed_columns:
+            raise AssertionError(
+                'refusing to hand out individual mixed-sector eigenvectors on '
+                'graphs/path: every non-unit mixed level is exactly two-fold '
+                '(F76), so a per-mode reading is a basis artefact and no '
+                'tolerance detects it (lem:cutbasis). Use mixed_projector().')
         idx = SP.mixed_index(n)
         pi = K.stationary(n, q, 'mixed')[idx]
         pi = pi/pi.sum()
@@ -181,6 +199,34 @@ def amplitude_additive(n, q, p=0):
     assert_pi_orthogonal(pi, U)
     u = U[:, 1]
     return float(np.abs(u).max()*(pi @ np.abs(u)))
+
+
+def mixed_projector(n, q, r=2):
+    """ The rank-`r` spectral projector of the mixed sector's non-absorbing
+    class, and the two `P_r`-MEASURABLE quantities a readout may use.
+
+    `r` is closed upward through `spectrum.close_multiplet` first, so an
+    odd `r` becomes the next even one and a cut this family cannot justify is
+    REFUSED rather than silently taken.  Returns
+    `(labels, r_used, lambdas, P, pi, diag)` where `P` is `2^n-1` square and
+    `diag(b) = P[b,b]/pi(b)` is the amplitude the relative readout wants --
+    formed as a projector diagonal, never as a sum of two squared eigenvector
+    components and a difference (`PATTERN.md` 0.3: at `n=64` in another family
+    the two contributions were `1.05e12` each and `8.7e-2` together).
+    """
+    Kd = SP.dense_kernel(n, q, 'mixed')
+    idx = SP.mixed_index(n)
+    pi = K.stationary(n, q, 'mixed')[idx]
+    pi = pi/pi.sum()
+    w, V = np.linalg.eigh(SP.symmetrise(Kd[np.ix_(idx, idx)]))
+    o = np.argsort(w)[::-1]
+    w, V = w[o], V[:, o]
+    assert_class_restriction(w, 'mixed')
+    r_used = SP.close_multiplet(w, r)
+    Q = V[:, 1:r_used + 1]
+    P = Q @ Q.T                       # symmetrised gauge: P is D^1/2 P_stoch D^-1/2
+    diag = np.diag(P)/pi              # = sum_{i<=r} u_i(b)^2, basis-free
+    return idx, r_used, w[:r_used + 1], P, pi, diag
 
 
 # ----------------------------------------------------------------- the stages
@@ -325,7 +371,25 @@ def stage_teeth(verbose=True):
         out['planted_stationary_1e-6'] = 'DID NOT FIRE -- BUG'
     except AssertionError as exc:
         out['planted_stationary_1e-6'] = f'fired: {exc}'
-    # 3. the mixed sector read with the same-sign restriction
+    # 3. lem:cutbasis: a per-mode read inside a mixed doublet is a basis
+    #    artefact.  Rotate inside the doublet and watch the POINT value sweep
+    #    while the projector diagonal does not move.
+    idxm, r_used, wm, P, pim, dg = mixed_projector(n, q, 1)
+    _, _, _, Um, _ = None, None, None, None, None
+    idx2, wm2, U2, pi2 = eigensystem(n, q, 'mixed', top=2,
+                                     allow_mixed_columns=True)
+    b = int(np.argmax(dg))
+    sweep = []
+    for th in np.linspace(0, np.pi, 9):
+        a = np.cos(th)*U2[:, 1] + np.sin(th)*U2[:, 2]
+        sweep.append(float(a[b]**2))
+    out['mixed_doublet_point_sweep'] = dict(
+        label=int(idxm[b]), rank_used=int(r_used),
+        min=float(min(sweep)), max=float(max(sweep)),
+        projector_diagonal=float(dg[b]),
+        note='the point value sweeps the doublet; the projector diagonal is '
+             'the basis-free number and is what any readout must quote')
+    # 4. the mixed sector read with the same-sign restriction
     try:
         Kmix = SP.dense_kernel(n, q, 'mixed')
         ip = SP.parity_index(n, 0)

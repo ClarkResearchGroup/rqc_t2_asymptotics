@@ -32,7 +32,7 @@ Dense `2^n` route, same-sign, closed-form reference; readout gated bitwise
 (`0.000e+00` relative disagreement) against `shared.notions.anticoncentration`
 and `shared.notions.relative_error(..., strong=False)`.*
 
-### [correctness] F44 — `anticoncentration` is NOT `relative_weak` on the path; the cell was unaddressed and the answer is the negative one — OPEN (informational: nothing in this family asserts otherwise)
+### [correctness] F44 — `anticoncentration` is NOT `relative_weak` on the path; the cell was unaddressed and the answer is the negative one — APPLIED (numerics and `README.md`); the `theory.tex` wording is routed to that file's owner
 
 **Where:** nothing in `families/graphs/path/` states this either way, which is
 the point. `theory/all_families.tex` §D lists this cell as **"not addressed
@@ -112,7 +112,7 @@ Kernel from `shared.kernels.apply_layer` over the `n-1` single-edge gate sets;
 mixed block is the `2^n - 1` live labels; symmetrised as `sign(K) sqrt(K K^T)`.
 I changed no code.*
 
-### [correctness] F76 — this cell's mixed sector is exactly two-fold at EVERY level, not only at the top, so every odd-rank cut in it is illegal — OPEN (hazard, no live consumer)
+### [correctness] F76 — this cell's mixed sector is exactly two-fold at EVERY level, not only at the top, so every odd-rank cut in it is illegal — APPLIED (`spectrum.close_multiplet`, `eigenvector.eigensystem`'s mixed refusal, and `mixed_form.py`, which is the first module to need a mixed eigenVECTOR)
 
 **Where:** `PATTERN.md` §2.4, *"`graphs/path`'s mixed **top** mode is exactly
 two-fold, `g_out(1) <= 1.8e-14` at every `n = 4..10`"*; and
@@ -164,3 +164,54 @@ do not merge the numbers.*
 - **The same-sign sector's own multiplicities.** Simple at every level in the
   top 12 at every `(n, q)` measured, so `r = 1` is legal *within a parity
   block*; I did not check deeper than 12 levels.
+
+
+---
+
+# Implementer responses — 2026-09-01, Iggy Implementer
+
+*Status marks only; the findings above are the auditors' text and are not
+edited. What follows is what was done and what is left, per finding.*
+
+### F44 — APPLIED, and the part it declined to answer is now answered
+
+1. **Suggestion 1 (state the dominant label in `theory.tex`).** The label,
+   tie count and `pi(b*)/pi_max` are stated in this folder's `README.md` and
+   are now **derived** rather than measured (`wall_form.argmax_label`: it is the
+   sign pattern opposing the zero-wall constant `w`, uniquely if `w != 0`).
+   **`theory.tex` is not mine to edit** — the statement is routed to its owner
+   with the derivation attached.
+2. **Suggestion 2 (state the safe direction).** Stated: anticoncentration is a
+   strict lower bound on `relative_weak` at every finite `n`, so any depth read
+   off it under-reports.
+3. **Suggestion 3 ("do not state the ratio as converging to 1").** This was
+   right on the evidence available and is superseded by a closed form:
+
+   ```
+     anticoncentration / relative_weak  ->  ((S + w)/(S + |w|))^2 ,
+     S = cot(pi/2n),   w = -2c sin(pi/n)/(1 - 2c cos(pi/n))
+   ```
+
+   which matches the exact ratio to **six digits** at every `(n, q, T)` above
+   the elbow (`0.089472 / 0.232973 / 0.386285` at `n = 4,6,8`, `q=2`;
+   `0.283331 / 0.508805 / 0.662747` at `q=3`), and gives
+   `1 - O(n^-2) -> 1`. So the ratio **does** converge to 1, from below.
+   `results/wall_form.json` `weak_exact`; derivation in `working_notes.md`
+   2026-09-01.
+
+### F76 — APPLIED, with the consumer it was written for
+
+`mixed_form.py` is the module F76 predicted ("a hazard for the next module
+written in this folder"). It takes `r = 2` and nothing else, and it does not
+read an individual mixed eigenvector off the solver at all: the two members
+come from the **transport of the two same-sign parity blocks**, which is the
+reflection-parity split, so they are fixed by the operator rather than by
+LAPACK. The projector-diagonal comparison (`u_sym^2 + u_anti^2` against
+`eigenvector.mixed_projector`'s diagonal, `<= 1.3e-13`) is the `P_r`-measurable
+check `lem:cutbasis` demands, and it is the one that would catch a wrong pair
+spanning the right plane.
+
+The auditor's "what I could not check" item **`n > 12`** is now closed for the
+isospectrality's consequence rather than for the isospectrality: the mixed
+eigenvector is a closed form at every `n`, so no eigensolve is taken above 12
+in production. The isospectrality itself remains checked to `n = 12`.

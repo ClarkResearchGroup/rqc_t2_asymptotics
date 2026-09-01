@@ -80,6 +80,14 @@ Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
   **`1.07`–`1.14` for the three weak cells (`n ln n`) and `1.91`–`2.03` for the
   four strong ones (`n^2`).** The strong/weak gap here is a power of `n`, not a
   constant factor, because the mixed eigenvector grows like `q^{leading ones}`.
+- **Rank 1 is `16%` wrong in the amplitude at `n = 128` and `1.4%` wrong in the
+  depth.** The residual at the dominant label is computed, not modelled:
+  `4.2e-2` at `n=32`, `1.07e-1` at `n=64`, `1.59e-1` at `n=128` (`q=2`), and
+  the multi-wall part of it dies with `n` (`exact/one-wall` = `81x, 5.1x, 1.5x,
+  1.1x` at `n = 6,8,10,12`). Priced in the deliverable's currency that is `93`
+  layers out of `6626`, because `T_reach` is a **logarithm** of the amplitude.
+  So the continuum hazard this family was the worked example of is real in the
+  amplitude and small in the depth — carry the `1.4%` with any `n >= 32` row.
 - **Every amplitude is gated against the exact curve.** `exact/estimate` reaches
   `1.000000` for all five distinct readouts at `n = 4,6,8`, `q = 2,3`, above the
   elbow and below the roundoff floor.

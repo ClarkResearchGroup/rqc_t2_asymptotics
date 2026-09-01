@@ -1967,6 +1967,40 @@ projector diagonal $\sum_{i}u_i(\vec b)^2$ is a sum of squares with
 $\kappa_C=1$ and the approximation is safe; an $\ell^1$ readout of the same
 cluster can have $\kappa_C\gg1$ and a shape linear in $s$, and calling that
 shape an ``error'' inverts what it is.
+\emph{(3, added T25) $\kappa_C$ is a per-member quantity, so it needs the
+members to exist.} \textbf{[DERIVED]} The two regimes differ in exactly one
+structural way. Under \textbf{A1$''$} and \textbf{A2}, \eqref{eq:master}'s
+$c_i=\|P_i\vectorize(\rho_{\vec a})\|^2/\|P_0\vectorize(\rho_{\vec
+a})\|^2$ is a \emph{projector} norm, so as long as $i$ indexes complete
+eigenspaces it does not depend on any basis inside them. The signed case
+$\kappa_C$ is about is different: there the coefficients of
+$\langle f,\cK^s\delta_{\vec b}\rangle$ are the products
+$c_i=\langle f,u_i\rangle_\pi\,u_i(\vec b)$, one factor from each end. Inside
+an \emph{exactly} degenerate multiplet the $u_i$ are fixed only up to a
+rotation (Remark~\ref{rem:exactdegen}); the multiplet's $\sum_ic_i$ is then a
+projector entry and is invariant, while $\sum_i|c_i|$ is not --- rotating so
+that the restriction of $\delta_{\vec b}$ to the multiplet lies along one basis
+vector kills every other $c_i$ there and gives $\kappa_C=1$. \textbf{So
+$\kappa_C$ inside an exact multiplet is a property of the solver and can always
+be made $1$} --- which is consistent rather than alarming, because there the
+single-rate replacement is
+\emph{exact} (first bullet of Remark~\ref{rem:exactdegen}) and there is nothing
+for $\kappa_C$ to bound. The statement that does work is the near-degenerate
+one, where the members are resolved and $\kappa_C$ is fixed up to signs.
+\textbf{The trap is the middle regime}: once $g_{\rm in}$ falls below the
+eigenvector-resolution floor --- \texttt{graphs/complete} and
+\texttt{perfect\_matching} both reach it, their mixed pair splitting like
+$q^{-n}$ (\texttt{numerics.tex} \S\texttt{sec:degentol}, cited by name because
+it lives in another file) --- a \emph{measured} $\kappa_C$, and equally a
+measured ``the members nearly cancel at the argmax'', is a draw from the
+solver's arbitrary basis and not a property of the kernel.
+This is \texttt{convergence\_reductions.tex} \texttt{lem:cutbasis} in the
+coefficient coordinate: the invariant combination is the projector one.
+\emph{Not claimed}: anything about an $\ell^1$ readout, whose inner quantity
+has this expansion but whose outer $\sum_{\vec a}|\cdot|$ does not; and no
+range is quoted here, because a range would be a number and this paragraph is a
+derivation.
+
 \textbf{Where the withdrawn sentence propagated.} \texttt{PATTERN.md} \S2.4
 carries the same claim in the same words; it is the Planner's file and is
 flagged there, not edited from here. \texttt{families/graphs/complete/

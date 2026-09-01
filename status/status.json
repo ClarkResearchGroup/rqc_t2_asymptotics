@@ -183,7 +183,7 @@
    "measurable_strong": "no",
    "measurable_weak": "no",
    "relative_strong": "no",
-   "relative_weak": "no",
+   "relative_weak": "done",
    "spectral_gap": "done"
   }
  },
@@ -238,11 +238,11 @@
   "writeup": {
    "additive_strong": "no",
    "additive_weak": "no",
-   "anticoncentration": "partial",
+   "anticoncentration": "done",
    "measurable_strong": "no",
    "measurable_weak": "no",
    "relative_strong": "no",
-   "relative_weak": "no",
+   "relative_weak": "done",
    "spectral_gap": "done"
   }
  },
@@ -473,5 +473,6 @@
    "relative_weak": "done",
    "spectral_gap": "done"
   }
- }
+ },
+ "_writeup_reconciled": "2026-08-31: the writeup cells were set before the theory_revised -> theory rename moved content between files, and were UNDERSTATED. Verified against the documents: each of these carries both its summary-table row and a boxed T(n,q,eps) in section 2. brick/open is NOT among them -- its anticoncentration and relative-weak boxes are genuinely empty."
 }

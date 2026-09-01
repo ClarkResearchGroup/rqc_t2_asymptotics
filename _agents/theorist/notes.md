@@ -283,3 +283,21 @@ clause.
 * `prop:orbitsymmetric`, `lem:orbitescape`, `prop:orbitdeficit` were re-read and
   are untouched: all three are projector or Dirichlet-form statements, so none
   of them reads a single label out of a multiplet.
+
+### T25b, same session: where else the distinction bites
+
+Swept `theory/` for statements that read a per-label or per-member quantity out
+of a cluster. Two hits, both handled, and nothing else:
+
+* `approximations.tex` `rem:exactdegen` bullet 2 was already right ("only
+  `P_r`-measurable quantities are well posed") and is now cross-referenced —
+  `lem:cutbasis`(1) **sharpens** it, since a partial trace over an incomplete
+  set of modes is not `P_r`-measurable and is well posed anyway.
+* `approximations.tex` `rem:sgin`'s `kappa_C` — new clause (3). See the commit;
+  the short version is that `kappa_C` is basis-free only where the members are
+  resolved, `eq:master`'s non-negative `c_i` is a projector norm and is always
+  safe, and the dangerous regime is the numerically-unresolved middle.
+
+`prop:orbitsymmetric`, `lem:orbitescape`, `prop:orbitdeficit`,
+`rem:orbitmulttest` are all projector or Dirichlet-form statements and need
+nothing. `epsilon_scaling.tex` reads amplitudes, not eigenvector components.

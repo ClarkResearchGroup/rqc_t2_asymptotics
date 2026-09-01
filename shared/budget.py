@@ -101,7 +101,15 @@ import numpy
 #: exact numerics across the whole grid in one shift.  This is a temporary
 #: budget, not a change of policy: the 120s design constraint is what forced
 #: the (n-1)!! recursion, the lumped chains and the ARPACK gauge, and every one
-#: of those is a result the cap produced.  Restore 120.0 when the shift ends.
+#: of those is a result the cap produced.
+#:
+#: 2026-08-31, EXPLICIT USER DECISION: **it stays at 600.**  This supersedes the
+#: "restore 120.0 when the shift ends" instruction above -- do not restore it,
+#: and do not file it as an outstanding item again.  Two audits have flagged it
+#: as un-restored; it is not un-restored, it is decided.  Note the consequence
+#: the flaggers were right about: a stage measured against 600 can overrun 120
+#: silently, so anything quoting the 120s design constraint must MEASURE against
+#: 120 explicitly rather than relying on hard_cap to enforce it.
 CAP_SECONDS = 600.0
 
 #: Fire the in-process alarm slightly early, so the harness reports the

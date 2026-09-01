@@ -4,7 +4,7 @@
  "generated_by": "families/graphs/complete/relative_strong.py",
  "unit": "eps_r = max over label PAIRS of |K^T(b,a)/pi_b(a) - 1|, max over sectors",
  "eps_unit": "eps_r",
- "cost_seconds": 2.72,
+ "cost_seconds": 2.7,
  "collapse": [
   {
    "n": 4,
@@ -18,7 +18,9 @@
    "argmax_b": 15,
    "argmax_col": 15,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 1,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.012345679012345678
   },
   {
@@ -33,7 +35,9 @@
    "argmax_b": 7,
    "argmax_col": 7,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.11111111111111112
   },
   {
@@ -48,7 +52,9 @@
    "argmax_b": 3,
    "argmax_col": 3,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.11111111111111112
   },
   {
@@ -63,7 +69,9 @@
    "argmax_b": 5,
    "argmax_col": 5,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.11111111111111112
   },
   {
@@ -78,7 +86,9 @@
    "argmax_b": 15,
    "argmax_col": 15,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 1,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.012345679012345678
   },
   {
@@ -93,7 +103,9 @@
    "argmax_b": 7,
    "argmax_col": 7,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.03703703703703704,
    "all_ones_row_contributes": 1.1102230246251565e-16
   },
@@ -109,7 +121,9 @@
    "argmax_b": 14,
    "argmax_col": 14,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.03703703703703704,
    "all_ones_row_contributes": 2.220446049250313e-16
   },
@@ -125,7 +139,9 @@
    "argmax_b": 14,
    "argmax_col": 14,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.03703703703703704,
    "all_ones_row_contributes": 2.220446049250313e-16
   },
@@ -141,7 +157,9 @@
    "argmax_b": 14,
    "argmax_col": 14,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.03703703703703704,
    "all_ones_row_contributes": 2.220446049250313e-16
   },
@@ -157,7 +175,9 @@
    "argmax_b": 11,
    "argmax_col": 11,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.03703703703703704,
    "all_ones_row_contributes": 2.220446049250313e-16
   },
@@ -173,7 +193,9 @@
    "argmax_b": 63,
    "argmax_col": 63,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 1,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.0013717421124828533
   },
   {
@@ -188,7 +210,9 @@
    "argmax_b": 55,
    "argmax_col": 55,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.012345679012345678
   },
   {
@@ -203,7 +227,9 @@
    "argmax_b": 55,
    "argmax_col": 55,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.012345679012345678
   },
   {
@@ -218,7 +244,9 @@
    "argmax_b": 15,
    "argmax_col": 15,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 15,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.01234567901234568
   },
   {
@@ -233,7 +261,9 @@
    "argmax_b": 31,
    "argmax_col": 31,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.004115226337448559,
    "all_ones_row_contributes": 1.1102230246251565e-16
   },
@@ -249,7 +279,9 @@
    "argmax_b": 62,
    "argmax_col": 62,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.004115226337448559,
    "all_ones_row_contributes": 2.220446049250313e-16
   },
@@ -265,7 +297,9 @@
    "argmax_b": 62,
    "argmax_col": 62,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.004115226337448559,
    "all_ones_row_contributes": 2.220446049250313e-16
   },
@@ -281,7 +315,9 @@
    "argmax_b": 62,
    "argmax_col": 62,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.004115226337448559,
    "all_ones_row_contributes": 2.220446049250313e-16
   },
@@ -297,7 +333,9 @@
    "argmax_b": 255,
    "argmax_col": 255,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 1,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.00015241579027587258
   },
   {
@@ -312,7 +350,9 @@
    "argmax_b": 127,
    "argmax_col": 127,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 8,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.0013717421124828533
   },
   {
@@ -327,7 +367,9 @@
    "argmax_b": 239,
    "argmax_col": 239,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 8,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.0013717421124828533
   },
   {
@@ -342,7 +384,9 @@
    "argmax_b": 127,
    "argmax_col": 127,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 8,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.0004572473708276177,
    "all_ones_row_contributes": 3.3306690738754696e-16
   },
@@ -358,7 +402,9 @@
    "argmax_b": 127,
    "argmax_col": 127,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 8,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.0004572473708276177,
    "all_ones_row_contributes": 4.440892098500626e-16
   },
@@ -374,7 +420,9 @@
    "argmax_b": 127,
    "argmax_col": 127,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 8,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.0004572473708276177,
    "all_ones_row_contributes": 4.440892098500626e-16
   },
@@ -390,7 +438,9 @@
    "argmax_b": 15,
    "argmax_col": 15,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 1,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.0625
   },
   {
@@ -405,7 +455,9 @@
    "argmax_b": 13,
    "argmax_col": 13,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.25
   },
   {
@@ -420,7 +472,9 @@
    "argmax_b": 5,
    "argmax_col": 5,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 6,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.25
   },
   {
@@ -435,7 +489,9 @@
    "argmax_b": 13,
    "argmax_col": 13,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.001953125,
    "all_ones_row_contributes": 1.1102230246251565e-16
   },
@@ -451,7 +507,9 @@
    "argmax_b": 13,
    "argmax_col": 13,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.001953125,
    "all_ones_row_contributes": 2.220446049250313e-16
   },
@@ -467,7 +525,9 @@
    "argmax_b": 13,
    "argmax_col": 13,
    "on_diagonal": true,
-   "tie_count_labels": 1,
+   "tie_count_cols": 1,
+   "tie_count_pairs": 4,
+   "tie_unit": "tie_count_cols is columns a tied within the argmax row b; tie_count_pairs is label PAIRS (b,a) tied at the global max -- the class the half-A claim is about, and a different integer",
    "pi_argmax_over_pi_max": 0.001953125,
    "all_ones_row_contributes": 2.220446049250313e-16
   }
@@ -560,6 +620,7 @@
    "q": 2,
    "unit": "eps_r = max over label pairs |K^T/pi - 1|",
    "eps_unit": "eps_r",
+   "tie_unit": "query weights h (n+1 of them); the same argmax is C(n,h) labels",
    "by_sector": {
     "same": {
      "T": 75,
@@ -588,6 +649,7 @@
    "q": 2,
    "unit": "eps_r = max over label pairs |K^T/pi - 1|",
    "eps_unit": "eps_r",
+   "tie_unit": "query weights h (n+1 of them); the same argmax is C(n,h) labels",
    "by_sector": {
     "same": {
      "T": 101,
@@ -616,6 +678,7 @@
    "q": 2,
    "unit": "eps_r = max over label pairs |K^T/pi - 1|",
    "eps_unit": "eps_r",
+   "tie_unit": "query weights h (n+1 of them); the same argmax is C(n,h) labels",
    "by_sector": {
     "same": {
      "T": 154,
@@ -644,6 +707,7 @@
    "q": 2,
    "unit": "eps_r = max over label pairs |K^T/pi - 1|",
    "eps_unit": "eps_r",
+   "tie_unit": "query weights h (n+1 of them); the same argmax is C(n,h) labels",
    "by_sector": {
     "same": {
      "T": 212,
@@ -672,6 +736,7 @@
    "q": 2,
    "unit": "eps_r = max over label pairs |K^T/pi - 1|",
    "eps_unit": "eps_r",
+   "tie_unit": "query weights h (n+1 of them); the same argmax is C(n,h) labels",
    "by_sector": {
     "same": {
      "T": 331,

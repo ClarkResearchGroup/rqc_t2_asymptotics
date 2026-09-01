@@ -30,7 +30,13 @@ def ripe(d, sec, n):
     if sec == 'form':
         return bool(d['data'][n][0])
     if sec == 'plots':
-        return any(x == 'done' for x in d['form'].values())
+        # ALL the forms, not any.  A plots cell is one artefact covering the
+        # whole column, so a family with some forms missing can at best make
+        # SOME of its plots -- which is not the cell being ripe, it is the cell
+        # being blocked on the forms that are not there yet.  (`any` was the
+        # first rule here and it turned three columns yellow that cannot
+        # actually be finished.)
+        return all(x == 'done' for x in d['form'].values())
     if sec == 'audited':
         return (all(x == 'done' for x in d['form'].values())
                 and all(x == 'done' for x in d['writeup'].values())

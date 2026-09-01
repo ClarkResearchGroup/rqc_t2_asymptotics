@@ -1,0 +1,1424 @@
+{
+ "accidental_degeneracy": [
+  {
+   "min_gap_top_16": 2.220446049250313e-16,
+   "min_gap_top_2": 0.058564064605510224,
+   "min_gap_top_4": 0.01856406460551019,
+   "min_gap_top_8": 0.01856406460551019,
+   "n": 6,
+   "pairing_identity_residual": 1.1102230246251565e-16,
+   "q": 2
+  },
+  {
+   "min_gap_top_16": 0.00019395641911490458,
+   "min_gap_top_2": 0.0247740287228273,
+   "min_gap_top_4": 0.00019395641911490458,
+   "min_gap_top_8": 0.00019395641911490458,
+   "n": 8,
+   "pairing_identity_residual": 0.0,
+   "q": 2
+  },
+  {
+   "min_gap_top_16": 0.0008954231706755911,
+   "min_gap_top_2": 0.012625735281796113,
+   "min_gap_top_4": 0.006907710366433006,
+   "min_gap_top_8": 0.0017933534033174325,
+   "n": 10,
+   "pairing_identity_residual": 2.7755575615628914e-17,
+   "q": 2
+  },
+  {
+   "min_gap_top_16": 0.0012827701967302874,
+   "min_gap_top_2": 0.007265485273063921,
+   "min_gap_top_4": 0.007265485273063921,
+   "min_gap_top_8": 0.004677319263161173,
+   "n": 12,
+   "pairing_identity_residual": 2.7755575615628914e-17,
+   "q": 2
+  },
+  {
+   "min_gap_top_16": 9.051299558704429e-05,
+   "min_gap_top_2": 0.003034973220903736,
+   "min_gap_top_4": 0.003034973220903736,
+   "min_gap_top_8": 0.00035651518326251797,
+   "n": 16,
+   "pairing_identity_residual": 2.7755575615628914e-17,
+   "q": 2
+  },
+  {
+   "min_gap_top_16": 9.179355698440972e-06,
+   "min_gap_top_2": 0.000887618611643215,
+   "min_gap_top_4": 0.000887618611643215,
+   "min_gap_top_8": 9.179355698440972e-06,
+   "n": 24,
+   "pairing_identity_residual": 1.3877787807814457e-17,
+   "q": 2
+  }
+ ],
+ "closed_form": [
+  {
+   "block_dim": 8,
+   "isospectral_max_abs_diff": 4.440892098500626e-16,
+   "multiset_max_abs_diff": 5.551115123125783e-16,
+   "n": 4,
+   "q": 2
+  },
+  {
+   "block_dim": 8,
+   "isospectral_max_abs_diff": 2.7755575615628914e-16,
+   "multiset_max_abs_diff": 2.220446049250313e-16,
+   "n": 4,
+   "q": 3
+  },
+  {
+   "block_dim": 16,
+   "isospectral_max_abs_diff": 8.881784197001252e-16,
+   "multiset_max_abs_diff": 5.551115123125783e-16,
+   "n": 5,
+   "q": 2
+  },
+  {
+   "block_dim": 16,
+   "isospectral_max_abs_diff": 8.881784197001252e-16,
+   "multiset_max_abs_diff": 7.771561172376096e-16,
+   "n": 5,
+   "q": 3
+  },
+  {
+   "block_dim": 32,
+   "isospectral_max_abs_diff": 1.2212453270876722e-15,
+   "multiset_max_abs_diff": 8.881784197001252e-16,
+   "n": 6,
+   "q": 2
+  },
+  {
+   "block_dim": 32,
+   "isospectral_max_abs_diff": 9.992007221626409e-16,
+   "multiset_max_abs_diff": 5.551115123125783e-16,
+   "n": 6,
+   "q": 3
+  },
+  {
+   "block_dim": 64,
+   "isospectral_max_abs_diff": 7.771561172376096e-16,
+   "multiset_max_abs_diff": 6.661338147750939e-16,
+   "n": 7,
+   "q": 2
+  },
+  {
+   "block_dim": 64,
+   "isospectral_max_abs_diff": 7.771561172376096e-16,
+   "multiset_max_abs_diff": 1.1102230246251565e-15,
+   "n": 7,
+   "q": 3
+  },
+  {
+   "block_dim": 128,
+   "isospectral_max_abs_diff": 8.881784197001252e-16,
+   "multiset_max_abs_diff": 8.881784197001252e-16,
+   "n": 8,
+   "q": 2
+  },
+  {
+   "block_dim": 128,
+   "isospectral_max_abs_diff": 1.3322676295501878e-15,
+   "multiset_max_abs_diff": 1.2212453270876722e-15,
+   "n": 8,
+   "q": 3
+  },
+  {
+   "block_dim": 256,
+   "isospectral_max_abs_diff": 9.992007221626409e-16,
+   "multiset_max_abs_diff": 8.881784197001252e-16,
+   "n": 9,
+   "q": 2
+  },
+  {
+   "block_dim": 256,
+   "isospectral_max_abs_diff": 7.771561172376096e-16,
+   "multiset_max_abs_diff": 9.992007221626409e-16,
+   "n": 9,
+   "q": 3
+  },
+  {
+   "block_dim": 512,
+   "isospectral_max_abs_diff": 9.992007221626409e-16,
+   "multiset_max_abs_diff": 8.881784197001252e-16,
+   "n": 10,
+   "q": 2
+  },
+  {
+   "block_dim": 512,
+   "isospectral_max_abs_diff": 8.881784197001252e-16,
+   "multiset_max_abs_diff": 8.881784197001252e-16,
+   "n": 10,
+   "q": 3
+  }
+ ],
+ "code_version": 1,
+ "cost_seconds": 5.456,
+ "degen_tol": 1e-09,
+ "family": "graphs/path",
+ "generated_by": "spectrum.py",
+ "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "max_closable_rank": 4,
+ "mixed_multiplicity": [
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1801439.8509481985,
+   "headroom_below_gap": 43790283.29949175,
+   "max_intra_doublet_split": 5.551115123125783e-16,
+   "min_inter_doublet_gap": 0.04379028329949175,
+   "n": 4,
+   "q": 2,
+   "union_minus_one_unit_max_diff": 4.440892098500626e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1501199.8757901655,
+   "headroom_below_gap": 50490620.85871414,
+   "max_intra_doublet_split": 6.661338147750939e-16,
+   "min_inter_doublet_gap": 0.05049062085871414,
+   "n": 4,
+   "q": 3,
+   "union_minus_one_unit_max_diff": 6.661338147750939e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1501199.8757901655,
+   "headroom_below_gap": 11803398.874989267,
+   "max_intra_doublet_split": 6.661338147750939e-16,
+   "min_inter_doublet_gap": 0.011803398874989268,
+   "n": 5,
+   "q": 2,
+   "union_minus_one_unit_max_diff": 4.440892098500626e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1125899.906842624,
+   "headroom_below_gap": 35942352.53127375,
+   "max_intra_doublet_split": 8.881784197001252e-16,
+   "min_inter_doublet_gap": 0.03594235253127376,
+   "n": 5,
+   "q": 3,
+   "union_minus_one_unit_max_diff": 6.661338147750939e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 900719.9254740992,
+   "headroom_below_gap": 18564064.605510186,
+   "max_intra_doublet_split": 1.1102230246251565e-15,
+   "min_inter_doublet_gap": 0.01856406460551019,
+   "n": 6,
+   "q": 2,
+   "union_minus_one_unit_max_diff": 6.661338147750939e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1286742.7506772846,
+   "headroom_below_gap": 7846096.908265542,
+   "max_intra_doublet_split": 7.771561172376096e-16,
+   "min_inter_doublet_gap": 0.007846096908265543,
+   "n": 6,
+   "q": 3,
+   "union_minus_one_unit_max_diff": 5.828670879282072e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 750599.9378950828,
+   "headroom_below_gap": 6925031.44064438,
+   "max_intra_doublet_split": 1.3322676295501878e-15,
+   "min_inter_doublet_gap": 0.00692503144064438,
+   "n": 7,
+   "q": 2,
+   "union_minus_one_unit_max_diff": 8.881784197001252e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 643371.3753386423,
+   "headroom_below_gap": 8031293.705079489,
+   "max_intra_doublet_split": 1.5543122344752192e-15,
+   "min_inter_doublet_gap": 0.00803129370507949,
+   "n": 7,
+   "q": 3,
+   "union_minus_one_unit_max_diff": 8.881784197001252e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1801439.8509481985,
+   "headroom_below_gap": 193956.4191145715,
+   "max_intra_doublet_split": 5.551115123125783e-16,
+   "min_inter_doublet_gap": 0.0001939564191145715,
+   "n": 8,
+   "q": 2,
+   "union_minus_one_unit_max_diff": 9.992007221626409e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 818836.2958855447,
+   "headroom_below_gap": 1935405.4778387696,
+   "max_intra_doublet_split": 1.2212453270876722e-15,
+   "min_inter_doublet_gap": 0.0019354054778387697,
+   "n": 8,
+   "q": 3,
+   "union_minus_one_unit_max_diff": 1.1102230246251565e-15
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 600479.9503160662,
+   "headroom_below_gap": 1604444.3118972129,
+   "max_intra_doublet_split": 1.6653345369377348e-15,
+   "min_inter_doublet_gap": 0.001604444311897213,
+   "n": 9,
+   "q": 2,
+   "union_minus_one_unit_max_diff": 8.881784197001252e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1801439.8509481985,
+   "headroom_below_gap": 3999440.1160367006,
+   "max_intra_doublet_split": 5.551115123125783e-16,
+   "min_inter_doublet_gap": 0.003999440116036701,
+   "n": 9,
+   "q": 3,
+   "union_minus_one_unit_max_diff": 1.1102230246251565e-15
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1501199.8757901655,
+   "headroom_below_gap": 1793353.4033170994,
+   "max_intra_doublet_split": 6.661338147750939e-16,
+   "min_inter_doublet_gap": 0.0017933534033170995,
+   "n": 10,
+   "q": 2,
+   "union_minus_one_unit_max_diff": 9.992007221626409e-16
+  },
+  {
+   "degen_tol": 1e-09,
+   "doublets_checked": 6,
+   "headroom_above_noise": 1125899.906842624,
+   "headroom_below_gap": 6227122.93356209,
+   "max_intra_doublet_split": 8.881784197001252e-16,
+   "min_inter_doublet_gap": 0.00622712293356209,
+   "n": 10,
+   "q": 3,
+   "union_minus_one_unit_max_diff": 7.771561172376096e-16
+  }
+ ],
+ "notion": "spectral_gap_weak/strong",
+ "route": "closed_form_free_fermion + dense_2n eigh gate",
+ "spacing": [
+  {
+   "D_1_live": 3.158211070882732,
+   "D_1_live_difference_form": 2.302478566101822,
+   "D_1_raw": 1.5927096507926064,
+   "g_out_1_live": 0.38975939539422877,
+   "g_out_1_raw": 0.22048120921154235,
+   "gap": 0.1447715250169206,
+   "lambda_1": 0.8552284749830794,
+   "lambda_2_raw": 0.6666666666666667,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.521895141649746,
+   "lambda_live_next_subset": [
+    1,
+    2
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 4,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.8552284749830794,
+     [
+      1
+     ]
+    ],
+    [
+     0.6666666666666667,
+     [
+      2
+     ]
+    ],
+    [
+     0.521895141649746,
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     0.47810485835025396,
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 2.021761370357359,
+   "D_1_live_difference_form": 1.4738148017364117,
+   "D_1_raw": 0.9028390761145985,
+   "g_out_1_live": 0.3500147316355273,
+   "g_out_1_raw": 0.17500736581776355,
+   "gap": 0.1919119770960238,
+   "lambda_1": 0.8080880229039762,
+   "lambda_2_raw": 0.6666666666666667,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.5252453104293571,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 4,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.8080880229039762,
+     [
+      1
+     ]
+    ],
+    [
+     0.6666666666666667,
+     [
+      2
+     ]
+    ],
+    [
+     0.5252453104293571,
+     [
+      3
+     ]
+    ],
+    [
+     0.47475468957064293,
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 2.1575784070266613,
+   "D_1_live_difference_form": 1.9532542188779447,
+   "D_1_raw": 1.0161668639659662,
+   "g_out_1_live": 0.12785488441903792,
+   "g_out_1_raw": 0.0623975142603882,
+   "gap": 0.06143593539448977,
+   "lambda_1": 0.9385640646055102,
+   "lambda_2_raw": 0.88,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.8185640646055102,
+   "lambda_live_next_subset": [
+    1,
+    2
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 6,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9385640646055102,
+     [
+      1
+     ]
+    ],
+    [
+     0.88,
+     [
+      2
+     ]
+    ],
+    [
+     0.8185640646055102,
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     0.8,
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 1.2091004996391166,
+   "D_1_live_difference_form": 1.081664715439264,
+   "D_1_raw": 0.49313264536391266,
+   "g_out_1_live": 0.11496891093977446,
+   "g_out_1_raw": 0.04859157926025759,
+   "gap": 0.09607695154586737,
+   "lambda_1": 0.9039230484541326,
+   "lambda_2_raw": 0.86,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.8,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 6,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9039230484541326,
+     [
+      1
+     ]
+    ],
+    [
+     0.86,
+     [
+      2
+     ]
+    ],
+    [
+     0.8,
+     [
+      3
+     ]
+    ],
+    [
+     0.7639230484541326,
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 1.7481951363770745,
+   "D_1_live_difference_form": 1.6594974989263043,
+   "D_1_raw": 0.6863559868767717,
+   "g_out_1_live": 0.0642454700423355,
+   "g_out_1_raw": 0.025733125751397745,
+   "gap": 0.03727091057013865,
+   "lambda_1": 0.9627290894298614,
+   "lambda_2_raw": 0.937955060707034,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9008781065560103,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 8,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9627290894298614,
+     [
+      1
+     ]
+    ],
+    [
+     0.937955060707034,
+     [
+      2
+     ]
+    ],
+    [
+     0.9008781065560103,
+     [
+      3
+     ]
+    ],
+    [
+     0.9006841501368954,
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.7723967953360845,
+   "D_1_live_difference_form": 0.728601876985375,
+   "D_1_raw": 0.30468332276465415,
+   "g_out_1_live": 0.04954248154563656,
+   "g_out_1_raw": 0.019843934627765458,
+   "gap": 0.06366746864188966,
+   "lambda_1": 0.9363325313581103,
+   "lambda_2_raw": 0.9177520098159898,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.889944294202722,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 8,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9363325313581103,
+     [
+      1
+     ]
+    ],
+    [
+     0.9177520098159898,
+     [
+      2
+     ]
+    ],
+    [
+     0.889944294202722,
+     [
+      3
+     ]
+    ],
+    [
+     0.8571428571428572,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 1.2525878218618554,
+   "D_1_live_difference_form": 1.215183751459008,
+   "D_1_raw": 0.48474497224648777,
+   "g_out_1_live": 0.03317225725774797,
+   "g_out_1_raw": 0.012970394382391448,
+   "gap": 0.026572754107097474,
+   "lambda_1": 0.9734272458929025,
+   "lambda_2_raw": 0.9608015106111064,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9411364668704421,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 10,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9734272458929025,
+     [
+      1
+     ]
+    ],
+    [
+     0.9608015106111064,
+     [
+      2
+     ]
+    ],
+    [
+     0.9411364668704421,
+     [
+      3
+     ]
+    ],
+    [
+     0.934228756504009,
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.5269802597326703,
+   "D_1_live_difference_form": 0.5076385009548645,
+   "D_1_raw": 0.20443675356444535,
+   "g_out_1_live": 0.025431346233673935,
+   "g_out_1_raw": 0.009943688418998176,
+   "gap": 0.047707343358100895,
+   "lambda_1": 0.9522926566418991,
+   "lambda_2_raw": 0.942823355180552,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9280745723750538,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 10,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9522926566418991,
+     [
+      1
+     ]
+    ],
+    [
+     0.942823355180552,
+     [
+      2
+     ]
+    ],
+    [
+     0.9280745723750538,
+     [
+      3
+     ]
+    ],
+    [
+     0.9094900218472187,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.9296362576802386,
+   "D_1_live_difference_form": 0.9110967101356038,
+   "D_1_raw": 0.3566914209088552,
+   "g_out_1_live": 0.01922029338652942,
+   "g_out_1_raw": 0.007418756333084531,
+   "gap": 0.02065993990624959,
+   "lambda_1": 0.9793400600937504,
+   "lambda_2_raw": 0.9720745748206865,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9605168568135671,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 12,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9793400600937504,
+     [
+      1
+     ]
+    ],
+    [
+     0.9720745748206865,
+     [
+      2
+     ]
+    ],
+    [
+     0.9605168568135671,
+     [
+      3
+     ]
+    ],
+    [
+     0.9514146349144369,
+     [
+      1,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.3794337585332316,
+   "D_1_live_difference_form": 0.36935059324222386,
+   "D_1_raw": 0.14579183736089737,
+   "g_out_1_live": 0.014678445339556201,
+   "g_out_1_raw": 0.00566566842309435,
+   "gap": 0.03822222765695993,
+   "lambda_1": 0.9617777723430401,
+   "lambda_2_raw": 0.9563286583882421,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9476603698829026,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 12,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9617777723430401,
+     [
+      1
+     ]
+    ],
+    [
+     0.9563286583882421,
+     [
+      2
+     ]
+    ],
+    [
+     0.9476603698829026,
+     [
+      3
+     ]
+    ],
+    [
+     0.9363636363636364,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.5609332297689755,
+   "D_1_live_difference_form": 0.5546341163080967,
+   "D_1_raw": 0.21324116172355312,
+   "g_out_1_live": 0.008079508843112704,
+   "g_out_1_raw": 0.003079184516703748,
+   "gap": 0.014358118378494322,
+   "lambda_1": 0.9856418816215057,
+   "lambda_2_raw": 0.9826069084006019,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9776783793228024,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 16,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9856418816215057,
+     [
+      1
+     ]
+    ],
+    [
+     0.9826069084006019,
+     [
+      2
+     ]
+    ],
+    [
+     0.9776783793228024,
+     [
+      3
+     ]
+    ],
+    [
+     0.9710456949966159,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.2214359130291343,
+   "D_1_live_difference_form": 0.21769896528921542,
+   "D_1_raw": 0.08423073250921585,
+   "g_out_1_live": 0.006141109635630637,
+   "g_out_1_raw": 0.002340440498624252,
+   "gap": 0.027435255450537488,
+   "lambda_1": 0.9725647445494625,
+   "lambda_2_raw": 0.9702885146337848,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9665921178254352,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 16,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9725647445494625,
+     [
+      1
+     ]
+    ],
+    [
+     0.9702885146337848,
+     [
+      2
+     ]
+    ],
+    [
+     0.9665921178254352,
+     [
+      3
+     ]
+    ],
+    [
+     0.9616176045807953,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.2628145129393169,
+   "D_1_live_difference_form": 0.26131883984796367,
+   "D_1_raw": 0.09919020904912121,
+   "g_out_1_live": 0.002371425148540829,
+   "g_out_1_raw": 0.0008956736033889356,
+   "gap": 0.00899322221308485,
+   "lambda_1": 0.9910067777869151,
+   "lambda_2_raw": 0.9901191591752719,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9886566793916969,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 24,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9910067777869151,
+     [
+      1
+     ]
+    ],
+    [
+     0.9901191591752719,
+     [
+      2
+     ]
+    ],
+    [
+     0.9886566793916969,
+     [
+      3
+     ]
+    ],
+    [
+     0.9866443618707631,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.10104901107822117,
+   "D_1_live_difference_form": 0.1000639024582727,
+   "D_1_raw": 0.03814430628144968,
+   "g_out_1_live": 0.0017941772999481298,
+   "g_out_1_raw": 0.0006776504197705258,
+   "gap": 0.017614481877204935,
+   "lambda_1": 0.9823855181227951,
+   "lambda_2_raw": 0.9817198041640627,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9806229443263814,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 24,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9823855181227951,
+     [
+      1
+     ]
+    ],
+    [
+     0.9817198041640627,
+     [
+      2
+     ]
+    ],
+    [
+     0.9806229443263814,
+     [
+      3
+     ]
+    ],
+    [
+     0.979113706185681,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.15065777609888964,
+   "D_1_live_difference_form": 0.15008672926285413,
+   "D_1_raw": 0.056706783167636006,
+   "g_out_1_live": 0.0009934850608338541,
+   "g_out_1_raw": 0.0003740583756438598,
+   "gap": 0.006575878021362613,
+   "lambda_1": 0.9934241219786374,
+   "lambda_2_raw": 0.9930525233652446,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9924371699543796,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 32,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9934241219786374,
+     [
+      1
+     ]
+    ],
+    [
+     0.9930525233652446,
+     [
+      2
+     ]
+    ],
+    [
+     0.9924371699543796,
+     [
+      3
+     ]
+    ],
+    [
+     0.9915839879357752,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.05735087509890362,
+   "D_1_live_difference_form": 0.05695520409723142,
+   "D_1_raw": 0.021588203917636706,
+   "g_out_1_live": 0.0007499608275757241,
+   "g_out_1_raw": 0.0002823687441499967,
+   "gap": 0.012996424645054239,
+   "lambda_1": 0.9870035753549458,
+   "lambda_2_raw": 0.9867248763949013,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9862633613367524,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 32,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9870035753549458,
+     [
+      1
+     ]
+    ],
+    [
+     0.9867248763949013,
+     [
+      2
+     ]
+    ],
+    [
+     0.9862633613367524,
+     [
+      3
+     ]
+    ],
+    [
+     0.9856234748227991,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.06787037672651869,
+   "D_1_live_difference_form": 0.06771464235290592,
+   "D_1_raw": 0.0254945667811215,
+   "g_out_1_live": 0.000291867824731451,
+   "g_out_1_raw": 0.00010964609616248566,
+   "gap": 0.004291763008704597,
+   "lambda_1": 0.9957082369912954,
+   "lambda_2_raw": 0.9955990614701925,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9954176217940975,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 48,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9957082369912954,
+     [
+      1
+     ]
+    ],
+    [
+     0.9955990614701925,
+     [
+      2
+     ]
+    ],
+    [
+     0.9954176217940975,
+     [
+      3
+     ]
+    ],
+    [
+     0.9951646949155586,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.025641057258389027,
+   "D_1_live_difference_form": 0.025528476611013238,
+   "D_1_raw": 0.009631924578521604,
+   "g_out_1_live": 0.0002198383715819041,
+   "g_out_1_raw": 8.258676424111044e-05,
+   "gap": 0.008537971192698723,
+   "lambda_1": 0.9914620288073013,
+   "lambda_2_raw": 0.9913801471664742,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.991244067409403,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 48,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9914620288073013,
+     [
+      1
+     ]
+    ],
+    [
+     0.9913801471664742,
+     [
+      2
+     ]
+    ],
+    [
+     0.991244067409403,
+     [
+      3
+     ]
+    ],
+    [
+     0.9910543722504987,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.03835487628188061,
+   "D_1_live_difference_form": 0.03829129081459695,
+   "D_1_raw": 0.014396980800999042,
+   "g_out_1_live": 0.00012253622726943192,
+   "g_out_1_raw": 4.599726036558227e-05,
+   "gap": 0.003189898968823157,
+   "lambda_1": 0.9968101010311768,
+   "lambda_2_raw": 0.9967642504974247,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9966879556820925,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 64,
+   "q": 2,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9968101010311768,
+     [
+      1
+     ]
+    ],
+    [
+     0.9967642504974247,
+     [
+      2
+     ]
+    ],
+    [
+     0.9966879556820925,
+     [
+      3
+     ]
+    ],
+    [
+     0.9965814003860728,
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "D_1_live": 0.014449111659033129,
+   "D_1_live_difference_form": 0.014402396883893472,
+   "D_1_raw": 0.005423705529753022,
+   "g_out_1_live": 9.219543732108537e-05,
+   "g_out_1_raw": 3.460803086130504e-05,
+   "gap": 0.006360678194871405,
+   "lambda_1": 0.9936393218051286,
+   "lambda_2_raw": 0.9936049339048145,
+   "lambda_2_subset": [
+    2
+   ],
+   "lambda_live_next": 0.9935477127933153,
+   "lambda_live_next_subset": [
+    3
+   ],
+   "multiplicity_mixed": 2,
+   "multiplicity_same_in_block": 1,
+   "multiplicity_same_sector": 2,
+   "n": 64,
+   "q": 3,
+   "restriction_mixed": "complement of the absorbing all-ones label",
+   "restriction_same": "one parity block of |b| (A7)",
+   "top_levels": [
+    [
+     1.0,
+     []
+    ],
+    [
+     0.9936393218051286,
+     [
+      1
+     ]
+    ],
+    [
+     0.9936049339048145,
+     [
+      2
+     ]
+    ],
+    [
+     0.9935477127933153,
+     [
+      3
+     ]
+    ],
+    [
+     0.9934677963213006,
+     [
+      4
+     ]
+    ]
+   ]
+  }
+ ],
+ "status": "[V]",
+ "teeth": {
+  "close_multiplet_mixed_r1": 2,
+  "close_multiplet_mixed_r3": 4,
+  "close_multiplet_mixed_r5": "refused: closing r=5 needs a cut at r=6, above MAX_CLOSABLE_RANK=4. On this family the genuine level spacing below the top few is at or under the float64 noise (structural degeneracy e_k + e_{n-k} = 2/(n-1)), so DEGEN_TOL cannot decide it. Refusing rather than guessing.",
+  "mixed_correct_lambda_1": 0.9385640646055105,
+  "mixed_with_parity_mask_lambda_1": 0.7669586822133263,
+  "wrong_layer_rule_multiset_diff": 0.6
+ },
+ "tolerance": 1e-13
+}

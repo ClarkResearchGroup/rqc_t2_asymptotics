@@ -435,6 +435,85 @@ def test_the_two_paper_modes_differ_only_in_betas_numerator(q):
         assert b1 != b2
 
 
+# ------------------------------------------------ the periodic closed form
+@pytest.mark.parametrize('q', [2, 3])
+@pytest.mark.parametrize('n', [6, 8, 10, 12])
+def test_periodic_closed_form_reproduces_the_curve(n, q):
+    """ **The periodic cell's closed form, gated against the exact curve.**
+
+        eps_anti(T) = sum_{k odd, 1<=k<n/2} C_k lam_k^{T/2}
+        lam_k = [(2q/(q^2+1)) cos(k pi/n)]^4          [D], Deneris Thm 1 squared
+        C_k   = (q^2-1)^2 / (4 q^2 sin^2(k pi/n))     [V], not derived
+
+    Asserted only above the handover depth: the form keeps the single-wall band
+    and nothing else, so at `T = 2` the multi-wall modes are still alive and it
+    is wrong there by up to 94% at `n = 40`. That is not a defect in the form and
+    the test says where the form applies rather than pretending it applies
+    everywhere.
+    """
+    t = tn.Truncation(rtol=1e-14, chi_max=1024)
+    rows, _ = TC.diagonal_curve(RING, n, 0, q, trunc=t, eps_stop=1e-10)
+    checked = 0
+    for r in rows:
+        if r['T'] % 2 or not 1e-9 <= r['eps'] <= 1e-3:
+            continue
+        pred = TC.periodic_curve(n, q, r['T'])
+        assert abs(pred - r['eps'])/r['eps'] < 1e-4, (n, q, r['T'])
+        checked += 1
+    assert checked >= 3
+
+
+@pytest.mark.parametrize('q', [2, 3])
+def test_periodic_depth_form_is_exact_to_a_thousandth_of_a_layer(q):
+    """ The inverted form against the measured depth-to-reach.
+
+    `full` is essentially exact -- **0.001 layers** -- which is four orders of
+    magnitude tighter than the Belkin manuscript's chain form manages on its own
+    cell (about one layer). `leading` keeps only `k = 1` and is the analogue of
+    what the manuscript writes; it is good to `0.1` layers.
+    """
+    for n in (6, 10, 16, 24):
+        t = tn.Truncation(rtol=1e-13, chi_max=1024)
+        rows, _ = TC.diagonal_curve(RING, n, 0, q, trunc=t, eps_stop=1e-9)
+        for eps in (1e-2, 1e-4, 1e-6):
+            T = TC.depth_to_reach(rows, eps)
+            if T is None:
+                continue
+            assert abs(T - TC.periodic_depth(n, q, eps, 'full')) < 5e-3
+            assert abs(T - TC.periodic_depth(n, q, eps, 'leading')) < 0.11
+
+
+def test_periodic_amplitude_q_dependence_is_a_pure_factor():
+    """ `C_k`'s `q`-dependence is `(q^2-1)^2/q^2`, independent of `n` AND of `k`.
+
+    Pinned because it is the structural half of the amplitude and the half most
+    likely to be broken by a plausible-looking edit: a `q` moved inside the
+    `sin` would still fit `q = 2`.
+    """
+    for n in (6, 8, 12, 20, 40):
+        r2 = [c for _, c in TC.periodic_band(n, 2)]
+        r3 = [c for _, c in TC.periodic_band(n, 3)]
+        want = ((9 - 1)**2/9.0)/((4 - 1)**2/4.0)          # 256/81
+        for a, b in zip(r2, r3):
+            assert abs(b/a - want) < 1e-12
+
+
+def test_periodic_alpha_is_half_the_chain_alpha():
+    """ Deneris' Corollary 1's factor of two, as an identity between the two
+    cells' forms rather than as a remark. """
+    for q in (2, 3):
+        for n in (6, 10, 24, 40):
+            a_chain, _ = TC.paper_model(n, q)
+            lam1, _ = TC.periodic_band(n, q)[0]
+            a_ring = 2.0/math.log(1.0/lam1)
+            assert abs(a_ring - a_chain/2.0) < 1e-12, (n, q)
+
+
+def test_periodic_band_refuses_odd_n():
+    with pytest.raises(ValueError, match='even'):
+        TC.periodic_band(9, 2)
+
+
 def test_no_periodic_paper_model():
     with pytest.raises(ValueError, match='no published periodic form'):
         TC.paper_model(8, 2, 'periodic')

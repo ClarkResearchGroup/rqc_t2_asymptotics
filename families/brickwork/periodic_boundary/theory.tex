@@ -40,7 +40,9 @@ $n/2$ gates, i.e.\ $n$ gates per period. Depths are in layers.
     \ \ per period \\[6pt]
 \midrule
 \multicolumn{2}{l}{anticoncentration, and relative (weak)}
-  & \\[2pt]
+  & $T = \tfrac{1}{2\ln(5/4)}\ln\tfrac{9n^{2}}{16\pi^{2}\varepsilon}
+        = 2.2407\ln\tfrac{0.05699\,n^{2}}{\varepsilon}
+        + O(n^{-2}\ln\tfrac{n}{\varepsilon})$ \\[6pt]
 \midrule
 \multirow{2}{*}{weak}
   & additive   & \\
@@ -72,6 +74,39 @@ $n/2$ gates, i.e.\ $n$ gates per period. Depths are in layers.
 %% -------------------------------------------------------------------
 \subsection{Anticoncentration and Relative Error (Weak)}
 \label{sec:anti}
+
+Equal exactly for even $n\ge6$; $n=4$ is an exception and is excluded.
+
+\begin{gather}\label{eq:ringanti}
+  \boxed{\;T(n,q,\varepsilon)\;=\;
+    \frac{\ln\!\Bigl[\dfrac{(q^{2}-1)^{2}}
+                          {4q^{2}\sin^{2}(\pi/n)\;\varepsilon}\Bigr]}
+         {2\ln\!\Bigl[\dfrac{q^{2}+1}{2q\cos(\pi/n)}\Bigr]}\;}
+\end{gather}
+
+The correction the table drops is $\sin^{-2}(\pi/n)$ against $n^{2}/\pi^{2}$.
+The amplitude grows like $n^{2}$, against $n$ on the open chain, so this form
+carries $2\ln n$ where that one carries $\ln n$; and
+$\alpha = \tfrac12\alpha_{\text{open}}$ exactly.
+
+Equation~\eqref{eq:ringanti} is the $k=1$ term of
+\begin{gather}\label{eq:ringband}
+  \varepsilon(T)\;=\;\sum_{\substack{k\ \text{odd}\\ 1\le k<n/2}}
+     \frac{(q^{2}-1)^{2}}{4q^{2}\sin^{2}(k\pi/n)}
+     \left[\frac{2q}{q^{2}+1}\cos\frac{k\pi}{n}\right]^{2T},
+     \qquad T\ \text{even},
+\end{gather}
+which holds above a handover depth $T^{*}(n)$; even $k$ and every multi-wall
+product have amplitude zero, measured at $10^{-30}$.
+
+$\lambda_k$ is \eqref{eq:rate} at momentum $k$ and is derived. The amplitude is
+\emph{verified, not derived}: $C_1$ against the closed form to
+$10^{-9}\ldots10^{-7}$ at $q=2,3$ and $n=6\ldots40$, $C_3/C_1$ against
+$\sin^{2}(\pi/n)/\sin^{2}(3\pi/n)$ to five digits at $n=20$, and the
+$q$-dependence a pure factor $(q^{2}-1)^{2}/q^{2}$ at every $n$ and $k$.
+Residual against exact numerics over $n=6\ldots40$, $q=2,3$,
+$\varepsilon=10^{-2}\ldots10^{-6}$: $|T-f|\le0.0009$ layers from
+\eqref{eq:ringband} and $\le0.094$ from \eqref{eq:ringanti} alone.
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}

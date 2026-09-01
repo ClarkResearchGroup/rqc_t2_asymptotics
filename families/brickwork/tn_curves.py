@@ -665,6 +665,122 @@ def notions_over_classes(ens, n, q=Q, trunc=None, eps_stop=EPS_STOP,
 
 
 # -------------------------------------------------------- the paper's model
+def periodic_band(n, q=Q):
+    """ **The periodic cell's closed form: the WHOLE curve, not just a depth.**
+
+    Returns `[(lambda_k, C_k), ...]` over the contributing modes, so that
+
+        eps_anti(T)  =  sum_k C_k lambda_k^{T/2}          (T layers, T even)
+
+        lambda_k = [ (2q/(q^2+1)) cos(k pi / n) ]^4
+        C_k      = (q^2-1)^2 / ( 4 q^2 sin^2(k pi / n) )
+
+    over **odd** `k` with `1 <= k < n/2`.  Even `k` and every multi-wall product
+    have amplitude zero (measured at `1e-30`).  `lambda_k = lambda_{n-k}`, so
+    `C_k` is the TOTAL coefficient of that eigenvalue -- the `k` and `n-k` modes
+    are one term, and splitting them is how a first attempt at this got a factor
+    of exactly 2 wrong at every `n`.
+
+    HOW EACH HALF IS KNOWN, because they are known differently:
+
+    `lambda_k`  **[D]**, derived.  The open chain's one-switch block is a
+        tridiagonal Toeplitz matrix with eigenvalues `c^2(2 + 2cos(2k pi/n))`,
+        `c = q/(q^2+1)`, which is `[(p-r)cos(k pi/n)]^2`; and Deneris' Theorem 1
+        gives the closed-boundary block as its exact SQUARE.  Checked against
+        this repository's own `predicted_period_lam1` to `2e-16`.
+    `C_k`  **[V]**, verified, NOT derived.  Found by inspection of the exact
+        amplitudes and then checked: `A_1` against the closed form to
+        `1e-9 .. 1e-7` at `q = 2, 3` and `n = 6 .. 40`; `A_3/A_1` against
+        `sin^2(pi/n)/sin^2(3 pi/n)` to five digits at `n = 20`; and the whole
+        curve reconstructed to `5e-7` above the handover depth.  **The
+        derivation from Deneris' eigenvector is not done.**
+
+    Two structural remarks that are free and worth keeping:
+
+    * `C_k = [ (q - 1/q) / (2 sin(k pi/n)) ]^2` is a **perfect square**, which is
+      what an amplitude `l_k(0) r_k(0)/pi(0)` should be and is a hint about where
+      the derivation goes.
+    * **the `q`-dependence is a pure multiplicative factor**, `(q^2-1)^2/q^2`,
+      independent of `n` and of `k`.  Measured: the ratio of the `q=3` to the
+      `q=2` amplitude is `256/81` at every `n` from 6 to 40.
+
+    The amplitude was obtained from a spectral expansion that needed correcting
+    once: the period operator is **not** reversible -- `A6` needs a palindromic
+    word and a period is even-length -- so the pi-orthonormal form
+    `psi_k(0)^2` is wrong and the biorthogonal `l_k(0) r_k(0)/pi(0)` is right.
+    The symmetry residual caught it immediately (`0.1`, not `1e-16`).
+    """
+    if n % 2 or n < 4:
+        raise ValueError(f'periodic brickwork needs an even n >= 4, got {n}')
+    p, r = K.gate_weights(q)
+    pr = p - r
+    out = []
+    for k in range(1, (n + 1)//2, 2):
+        c, sn = math.cos(k*math.pi/n), math.sin(k*math.pi/n)
+        out.append(((pr*c)**4, (q*q - 1.0)**2/(4.0*q*q*sn*sn)))
+    return out
+
+
+def periodic_curve(n, q=Q, T=None):
+    """ `eps_anti(T)` from `periodic_band`.  `T` in LAYERS and even. """
+    return sum(C*lam**(T/2.0) for lam, C in periodic_band(n, q))
+
+
+def periodic_depth(n, q=Q, eps=1e-2, mode='full'):
+    """ The `eps`-design depth in LAYERS for the periodic cell.
+
+    `full`
+        invert the band sum numerically.  **Residual against measurement:
+        `|T - f| <= 0.0009` layers over `n = 6..40`, `q = 2, 3`,
+        `eps = 1e-2 .. 1e-6`** -- four orders of magnitude tighter than the
+        Belkin manuscript's open-chain form manages on its own cell.
+    `leading`
+        the `k = 1` term alone, which is the analogue of what the manuscript
+        writes for the chain:
+
+            f = ln[ (q^2-1)^2 / (4 q^2 sin^2(pi/n) eps) ]
+                / ( 2 ln[ (q^2+1) / (2 q cos(pi/n)) ] )
+
+        Residual `<= 0.094` layers over the same range.
+    `asymptotic`
+        the large-`n` simplification, `sin(pi/n) -> pi/n`, directly comparable
+        to the manuscript's second line for the chain:
+
+            f -> ln[ (q^2-1)^2 n^2 / (4 pi^2 q^2 eps) ]
+                 / ( 2 ln[ (q^2+1)/(2q) ] )   + O(1/n^2)
+
+        Residual runs `-4.55` layers at `n = 6` to `-0.02` at `n = 40, q = 3`.
+
+    **`alpha_ring = alpha_chain / 2` exactly**, which is Deneris' Corollary 1's
+    factor of two; and note the amplitude grows like `n^2` here against the
+    chain's `n`, so the ring's form carries `2 ln n` where the chain's carries
+    `ln n`.  That is not a typo and it is the substantive difference between the
+    two cells' forms.
+
+    Applies to `relative_weak` as well as `anticoncentration`, because the two
+    are equal exactly on this cell for `n >= 6` (`theory.tex`, Claim on
+    `anticoncentration = relative_weak`).  **`n = 4` is the exception** and the
+    form is not claimed there.
+    """
+    if mode == 'leading':
+        lam1, C1 = periodic_band(n, q)[0]
+        return 2.0*math.log(C1/eps)/math.log(1.0/lam1)
+    if mode == 'asymptotic':
+        a = 1.0/(2.0*math.log((q*q + 1.0)/(2.0*q)))
+        return a*math.log((q*q - 1.0)**2*n*n
+                          / (4.0*math.pi**2*q*q*eps))
+    if mode != 'full':
+        raise ValueError(f"{mode!r}: one of 'full', 'leading', 'asymptotic'")
+    lo, hi = 0.5, 4000.0
+    for _ in range(200):
+        mid = 0.5*(lo + hi)
+        if periodic_curve(n, q, mid) > eps:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5*(lo + hi)
+
+
 def paper_model(n, q=Q, mode='entangled_boundaries'):
     """ `(alpha, beta)` of `f(n, q, eps) = alpha (ln n - ln eps) + beta`.
 

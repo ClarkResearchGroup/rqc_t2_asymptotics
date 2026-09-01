@@ -239,6 +239,12 @@ Then `M_r = sum_{i<=r} c_i lambda_i^s` satisfies `M_r <= M` and
 M / M_r  <=  1 + R_r ((1 - g_out)/(1 - g_in))^s ,     R_r = sum_{i>r} c_i / sum_{i<=r} c_i
 ```
 
+**Both of those lines assume `c_i >= 0`, which is a property of the READOUT and
+not of the family** — true for a quadratic amplitude `c_i = u_i(b)^2`, false for
+an `l1` or signed-linear one. Where it fails, `M_r <= M` is not a bound and
+`R_r` is not a ratio of the size it looks like; §2.4's `kappa_C` is what
+replaces it, and §C carries the consequences for the additive notions.
+
 > **Truncating at rank `r` replaces the inner gap by the outer one in the error
 > exponent.** Choosing `r` is choosing where to cut, and the only sensible place
 > is at a large gap.
@@ -1015,8 +1021,53 @@ say so explicitly. Every one has produced a wrong number in the source work.
    are invalid anywhere below the floor: **argmax labels and tie counts.** Every
    class ties at roundoff, so a tie count read below the floor reports "all
    classes are optimal" and a bare `argmax` reports index order as a finding.
-   Report a tie count beside every argmax and gate both on the floor **and** the
-   plateau.
+   Report a tie count beside every argmax and gate on the floor, on the
+   plateau, **and on the third gate below.**
+
+   **Third gate: every row that can still move must still be moving. Floor and
+   plateau are gates on the CURVE; this one is a gate on the ARRAY the argmax
+   is taken over, and neither of the first two sees it.** A sweep that stops
+   each row at its own stopping criterion and then holds it constant produces a
+   **padded** array. Every row in it looks like a perfectly clean plateau —
+   because it is a literal constant — so the plateau test does not merely miss
+   this, it **certifies** it. Past the shallowest row's stopping depth the
+   argmax is comparing live values against frozen ones, and the frozen ones win
+   by not decaying.
+
+   **Measured, and it is the whole of registry entry `WC8`.** On
+   `graphs/complete`, `phase1.sweep_n` stops each row at `eps_r < 1e-5` and
+   pads. The mixed-sector additive argmax was then read at the depth where
+   `eps_r = 1e-2` — `T ~ n^2` there — and the frozen light rows overtook the
+   live heavy one, producing a spurious **light-weight** argmax law with a
+   plausible shape. Against the unpadded truth at the same depths it is wrong by
+   **`5.29e3`, `9.81e3`, `2.53e4`** at `n = 20, 24, 32`. The true answer is the
+   heaviest query weight `h = n - 1` — the same one the relative readout picks —
+   at every depth from `T = 2`, `q = 2` and `q = 3`, `n = 4..64`. **The
+   direction of the error is the tell and it generalises: padding freezes the
+   rows that decay fastest, so a padded argmax drifts toward whichever labels
+   converge soonest**, which is the opposite end of the weight range from the
+   answer. (The withdrawn law itself is registered as `WC8`; it is not restated
+   here, deliberately.)
+
+   > **Two riders, and both are about how the failure presented.**
+   >
+   > - **The depth came from another notion's curve.** `eps_r = 1e-2` is a
+   >   `relative_weak` depth; the array's validity window is a property of the
+   >   *additive* rows. **An argmax read at a depth past where some of its own
+   >   rows stopped is not an argmax** — carry each readout's validity depth
+   >   with that readout, never borrow one.
+   > - **The tell was recorded in the same array and read as physics.** The tie
+   >   counts ran `1, 2, 6, 11, ... 55` at `n = 64`. That is this item's floor
+   >   gate firing — ties multiplying as rows freeze — and it was read as
+   >   structure in the label. **A tie count that grows with `n` at fixed
+   >   depth is a gate report, not a finding.**
+
+   The mechanical form: record, alongside the sweep, **the depth to which every
+   row that can move is still live**, and have the argmax reader return
+   `INVALID` past it rather than a number. `graphs/complete` carries this as
+   `argmax_valid_to_T` and `graphs/cycle` as a per-readout validity depth; a
+   padded array without such a field cannot be gated after the fact, because
+   padding is not recoverable from the values.
 
    **Report where the max was attained *in the reference measure*, not only which
    label attained it.** One number does it:
@@ -1611,6 +1662,33 @@ corruption run does not merely confirm the gate works; it measures the blindness
 the gate exists to compensate for, and it converts §0.6 item 1 from a claim into
 a number for your family.
 
+**A corruption is per-cell AND per-gate, and the second half is newer. Both of
+the standing corruptions above are inert against a diagonal-collapse gate, on
+every family that has the collapse.** The gate in question asks whether the
+pair max equals the diagonal max. Feed it the two corruptions and neither
+moves it:
+
+- **the wrong layer rule** — `graphs/complete`'s live instance is
+  `uniform_random_matching`, and `perfect_matching`'s rule is PSD too, so it
+  satisfies the collapse. The corruption swaps one collapsing kernel for
+  another and the gate reports nothing. **Every wrong rule drawn from the five
+  gate-rule folders has this problem against this gate** (§D).
+- **the transposed applier** — the `pi`-symmetrised ratio matrix is *symmetric*
+  under reversibility, so transposing moves the pair max by **exactly zero**,
+  not by machine epsilon.
+
+**So one corruption has three verdicts on one cell, and the readout is what
+picks among them.** The transposed applier on `perfect_matching`, `n = 4`,
+`q = 2`, `T = 4`: caught at `6.2e-1` on the full kernel, at `7.8e-16` on the
+diagonal, and at exactly `0` against a collapse gate. **"This corruption is
+live on my cell" is not a property of the corruption and the cell — it is a
+property of the corruption, the cell, and the quantity you compare.** When you
+add a gate, re-run the teeth stage *against that gate*; inheriting the margin
+recorded for a different readout is inheriting a number about a different
+experiment. If both standing corruptions come back inert, you need a third that
+attacks what the gate actually reads — for a collapse gate, an ensemble whose
+`Delta` is **not** PSD, which is what the constructed non-PCG witness is for.
+
 **If a corruption is *not* caught:** the gate is inert and everything it has
 certified is uncertified. Treat that exactly as a Phase 0 failure — stop — and
 look first at whether the oracle shares something with the route that it should
@@ -2159,9 +2237,49 @@ physics.
 
 **If `r > 1`:** cut at the cluster boundary, never inside it, and carry the
 spectral **projector** rather than `r` separate amplitudes (§0.3). The cluster
-may then be treated as exactly degenerate at any accessible depth — that
-approximation costs `s * g_in`, which at `g_in = Theta(q^-n)` is below every
-numerical floor you have.
+may then be treated as exactly degenerate — **but that approximation has a
+condition with two clauses, and this document asserted it unconditionally until
+it was measured false.** The withdrawn sentence read "costs `s * g_in`, which at
+`g_in = Theta(q^-n)` is below every numerical floor you have."
+`approximations.tex` `rem:sgin` retracts it and derives what is true instead.
+Both clauses must travel together; neither alone licenses the approximation.
+
+**Clause 1 — `s * g_in << delta`, and it is a threshold in `n` you must
+measure and report.** The `Theta(q^-n)` hides a polynomial prefactor and `n` is
+not large: on `graphs/complete`'s mixed sector at `q = 2`, `g_in * q^n` climbs
+`10.5 -> 225.6` over `n = 8..48`, so with that family's `s = Theta(n^2)` the
+product is `Theta(n^3.2 q^-n)` and approaches zero **from above one** —
+`s * g_in = 0.37` at `n = 16` and `5.3e-3` at `n = 24`. **The window opens with
+`n`; it does not exist at every `n`.** So the condition is `s * g_in << delta`
+with `delta` the relative precision you are claiming, which is a **per-family
+threshold in `n` that is measured and reported beside the number**, not
+asserted. Quoting it as unconditional licenses the approximation in exactly the
+regime where it fails.
+
+**Clause 2 — `kappa_C = O(1)`, and this is the one that can lose the answer
+rather than degrade it.** The `s * g_in` error term is derived under
+`c_i >= 0`. Without that hypothesis the relative error of replacing
+`sum_{i<=r} c_i lambda_i^s` by `(sum_{i<=r} c_i) lambda_1^s` is
+`s * g_in * kappa_C` with
+
+```
+kappa_C  =  sum_{i<=r} |c_i| / | sum_{i<=r} c_i |        the cancellation factor
+```
+
+and **`kappa_C` is unbounded.** When the cluster's members nearly cancel at your
+argmax, `s * g_in` is the **leading term, not an error on it** — the shape is
+linear in `s` at every depth, and calling that shape an "error" inverts what it
+is.
+
+**This is the diagnostic that separates two readouts of one cluster, and it is
+why the notion decides the answer here.** A projector diagonal
+`sum_i u_i(b)^2` is a sum of squares, so `kappa_C = 1` and the approximation is
+safe — which is why `relative_strong` has a clean amplitude on
+`graphs/complete`. An `l1` readout of the same cluster can have
+`kappa_C >> 1` — which is why `additive_strong` does not. **Compute `kappa_C`
+for your readout before you treat any cluster as degenerate**, and report it
+with `s * g_in` in the same line; the pair is the licence and either one alone
+reads as coverage it does not have.
 
 *Near-degenerate and exactly degenerate are different objects, and they trade in
 opposite directions.* `perfect_matching`'s mixed pair is **near**-degenerate,
@@ -2170,7 +2288,9 @@ opposite directions.* `perfect_matching`'s mixed pair is **near**-degenerate,
 parity blocks, which are exactly isospectral (whole spectrum, max difference
 `1.2e-14`), reappearing through the sector similarity once the absorbing label
 is removed. Exact degeneracy is the **easy** case for truncation, since treating
-the cluster as degenerate costs nothing rather than `s * g_in`; it is the
+the cluster as degenerate costs nothing rather than `s * g_in` — and that
+"nothing" is unconditional, because at `g_in = 0` the replacement is an
+identity and neither clause above has anything to bite on. It is the
 **impossible** case for reading an eigenvector, because the individual vectors
 are defined only up to a rotation within the eigenspace and any quantity read
 off one member is a property of that arbitrary choice. Only `P_r`-measurable
@@ -2658,7 +2778,7 @@ reduction, because these license the *approximation of* the reduced form.
 | depth curve is `sum_i c_i lambda_i^s` | `A2`, `A5`, `A3` | there is a *product* of layer kernels, not a power |
 | the expansion, hence `c_i(b) = u_i(b)^2` | `A6` + `A7` | no eigenbasis (`A6`); no well-defined `pi` and no simple `lambda_0` to expand around (`A7`). The amplitude stops being an eigenvector value and becomes a projection norm you must compute |
 | `lambda_i >= 0`, so truncation is a bound | `A1''` | discarded terms alternate in sign; a truncation bounds nothing, and §0.4's free check goes with it |
-| diagonal collapse | `A1''` + `A6` + `A7` | `relative_strong` stays a `4^n` signed pair max |
+| diagonal collapse | `A1''` + `A6` + `A7` | `relative_strong` stays a `4^n` signed pair max. **`A1''` is not something you measure on five of seven folders — a gate rule of i.i.d. Haar gates on disjoint supports supplies it at every depth, and §D states the condition, the cells and the three riders. Read §D before running a collapse check.** |
 | gap -> TVD conversion (§A) | `A6` + `A7` | `A7` twice over: for `pi_b` to denote, and for `lambda_1` to be the gap rather than `1` |
 | the dominant-label claim | **nothing shared** | it is a per-family theorem; no method supplies it |
 | the cluster rank `r` | **nothing shared** | a per-family, *per-sector*, *per-stabiliser* fact — about the spectrum **and** the amplitudes at your label |
@@ -3226,7 +3346,35 @@ even depth. It is a gate and a retrofit.
 **Do:** measure the additive argmax table in its own right.
 
 **Done when:** you have `argmax_b TVD_b` as a function of `(n, T)`, with tie
-counts, recorded as its own claim with its own verified range.
+counts **carrying the unit they are counted in**, recorded as its own claim with
+its own verified range.
+
+**"With tie counts" is not enough, and this is the same failure as §0.6 item 3's
+coordinate.** "Tie count" names at least three different integers on this grid
+and they differ by a class multiplicity:
+
+| the count | what it counts |
+|---|---|
+| **weights** | how many query weights `h` attain the max — the reduced coordinate |
+| **labels** | how many labels do, i.e. `sum_{h in argmax} C(n, h)` |
+| **columns** vs **label-pairs** | the same split one level up, on a pair readout (§D) |
+
+**They are not close.** On `perfect_matching` at `n = 4` the additive argmax is
+the weight-2 class: **1 tied weight, 6 tied labels**. On `graphs/complete` the
+mixed argmax ties **1 weight = `n` labels** and the same-sign one ties
+**1 weight = 1 label** — so the ratio is not even a fixed function of `n` across
+sectors. And the mistake is on record as a live audit finding, not a
+hypothetical: a **column** count quoted as a **label-pair** count on a
+`relative_strong` row, where the two run `1` against `4, 6, 8, 10` at
+`n = 4, 6, 8, 10`.
+
+**So: record both, and name the unit in the field itself.** A `tie_unit` string
+beside the number ("query weights `h`; the same argmax is `C(n,h)` labels") is
+the whole fix, and it is what makes a downstream gate able to compare like with
+like — a gate comparing a dense route's label count against a reduced route's
+weight count fails for a reason that is not a defect. **An unlabelled tie count
+is an unlabelled number** (rule 22), and a tie count is exactly the kind of
+integer that looks self-describing and is not.
 
 **If you reuse the relative-error claim: that is the single most likely error in
 reusing this playbook.** The additive argmax is **empirically a different
@@ -3273,6 +3421,50 @@ eps_a_hat(T)  =  2 lambda_1^T  max_b  || ( sum_{i<=r} u_i(b) u_i )^+ ||_{L1(pi)}
 treating the cluster as one rate. **The amplitude is an `l1` functional of the
 cluster projection** — so this notion arrives at the projector formulation from
 the definition rather than from the pathology.
+
+**At `r = 1` this has a closed form in the eigenvector alone, and that is the
+step that makes the amplitude derivable instead of fitted. Write it down before
+you reach for a closure.** Under `A6` + `A7` every non-stationary right
+eigenvector is `L2(pi)`-orthogonal to the constant, so `<pi, u_1> = 0`, so
+`E_pi[u_1^+] = E_pi[u_1^-] = (1/2) E_pi|u_1|`. The bracket is then a *scalar*
+times a fixed vector, `(u_1(b) u_1)^+ = |u_1(b)|` times whichever half matches
+the sign of `u_1(b)`, and the `2` out front cancels the half exactly:
+
+```
+<pi, u_1> = 0   =>   eps_a(T)  =  lambda_1^T * max_b |u_1(b)| * E_pi|u_1|
+```
+
+with no `erf` and no fitted constant. **Both factors are functionals of one
+object — the dominant eigenvector — so this is where §2.5b pays for itself**:
+on a family that has produced a semi-empirical `u_1` as an object, the additive
+amplitude is `[D]`, not `[F]`, and the closure becomes something you *ablate
+against* rather than something you assume (§C 2.8, rule 21).
+
+**Assert `<pi, u_1> = 0` numerically rather than assuming it.** It is one
+reduction and it is simultaneously the check that what you are holding is the
+eigenvector and not a surviving stationary component (§0.6 item 6, the
+too-clean plateau).
+
+**And it demotes `erf` to an ablation with a known cost, which is what a third
+approximation should look like.** Substituting `A = max_b u_1(b)^2` into
+`eps_a = 2 erf(sqrt(D(2T)/2)/2)` and taking the small-argument limit gives
+`max_b|u_1(b)| sqrt(2/pi) lambda_1^T` — **the `erf` closure replaces
+`E_pi|u_1|` by `sqrt(2/pi)` and changes nothing else.** So it is not an
+independent route to the amplitude; it is this formula with one factor
+frozen at its Gaussian value. Measured on `graphs/complete`, `n = 16..128`,
+`q = 2` and `q = 3`: the `l1` route costs **`0.000` layers at both `q`**, and
+the `erf` closure costs **`+0.57` layers, flat in `n`, at `q = 2`** — the gap
+being exactly `E_pi|u_1| = sqrt(2/pi)(1 - 0.686/n)` failing to be `sqrt(2/pi)`.
+**A closure whose entire cost is one identifiable factor is a closure you can
+delete.**
+
+> **Carry the `q` with that number, because the closure's cost is not one
+> number.** At `q = 3` the same `erf` column runs `-0.43, +0.47, -0.07, +0.48,
+> -0.44, +0.49, -0.12` over `n = 16..128` — **sign-alternating and not flat**,
+> where the `l1` route is still `0.000`. So "`erf` costs `+0.57` layers" is a
+> `q = 2` statement and reads as a stable offset that could be absorbed into a
+> constant; the two-`q` picture says it cannot (rule 21). **A closure measured
+> at one `q` has not been measured.**
 
 #### 2.3b Report `C/A`. This is the substitute for the check you cannot have
 
@@ -3376,13 +3568,22 @@ missing an approximation rather than having a simpler one, and writing a phase
 list for it would be writing a list with a hole in the middle. What follows is
 the shape of the hole and what to do meanwhile.
 
-**Why the label step disappears.** In the mixed sector the diagonal collapse is
-false — on a locally invariant non-PCG witness ensemble the off-diagonal beats
-the diagonal by `5.7x` at `T = 1` and `5.1x` at `T = 3`. So the label step is a
-max over `4^n` **pairs**, not over `2^n` labels. **There is no dominant-pair
+**Why the label step disappears — in the general case, which is not necessarily
+yours.** In the mixed sector the diagonal collapse is false **without a
+hypothesis on the ensemble**: on a locally invariant non-PCG witness ensemble
+the off-diagonal beats the diagonal by `5.7x` at `T = 1` and `5.1x` at `T = 3`.
+That is why `shared/` must take the max over `4^n` **pairs**, not over `2^n`
+labels. **There is no dominant-pair
 theorem for any family, proved or conjectured**, so that step has no
 approximation at all — only exhaustive evaluation, which needs the whole
 `2^n x 2^n` array. **The wall is a memory wall, not a time wall.**
+
+**Read the rest of this section as the shape of the problem where no gate-rule
+hypothesis is available — and check whether yours is available before you build
+any of it.** On five of seven folders the collapse is a theorem, the wall is not
+there, and none of the machinery below is needed. The condition, the cells and
+the riders are under "on most of this grid that question is already answered"
+further down.
 
 *(**Where the wall falls is currently an open number.** This document used to say
 "2 GB of live float64 at `n = 12`", faithfully reproducing
@@ -3413,6 +3614,59 @@ and the label step, the sign, and the free check all return together. So for a
 new family the question to ask is **"does `A1''` hold in the mixed sector?"** —
 which is already in the shared assumption audit and is far easier to settle —
 and not "is there a dominant-pair theorem".
+
+**And on most of this grid that question is already answered. Do not measure
+it.** The shared theory proves a *sufficient condition for `A1''`*, and it is a
+condition on the **gate rule**, not on the connectivity:
+
+> **A layer that is a mixture over gate sets of tensor products of independent
+> Haar gates on *disjoint supports*, i.i.d. across depth (`A2`), has
+> `Delta = Phi_E - Phi_Haar >= 0`. Hence `Delta_T = Delta^T >= 0` at EVERY
+> depth, odd included, hence `A1''` at every depth, hence the sector's global
+> pair max EQUALS its global diagonal max.**
+
+That is `convergence_reductions.tex`'s proposition that a layer of Haar gates is
+PSD (`prop:haarlayerpsd`), fed through its Gram-collapse lemma
+(`lem:gramcollapse`) and that lemma's gate-rule corollary
+(`cor:gramgaterule`). **Check your `LAYER_RULE` against the hypothesis, cite the
+corollary, and skip the measurement.** Where it applies, this notion is
+`relative_weak` with a sector max and the whole §D apparatus above is
+unnecessary — no `4^n` pair sweep, no memory wall, no dominant-pair question.
+
+**Which cells. Five of seven folders, and getting the count wrong in either
+direction costs something.** `perfect_matching` (`uniform_random_matching`) and
+all four `graphs/*` (`edge_averaged`) satisfy the hypothesis at every depth.
+`brickwork/*` does **not** — it fails `A2`, so the corollary is unavailable
+there and citing it in `families/brickwork/*` would be citing a theorem whose
+hypothesis is violated; brickwork gets the same collapse at *odd* depth by a
+different argument (`lem:palindrome`), with the opposite parity. **Same
+collapse, different licence — carry the licence, not just the collapse.** And
+this is *not* a `perfect_matching` theorem: filing it as one is the error the
+theory names in advance, and it would send four `graphs/*` cells to measure a
+free result.
+
+**Three riders, each of which changes what you may do with it.**
+
+- **It is a statement about the GLOBAL max and says nothing per row.** The
+  per-row claim is measured false: `perfect_matching`, `n = 10`, mixed sector,
+  `1013` of `1024` rows attain their own maximum strictly off the diagonal at
+  every `T = 2..20`, identically at `q = 2, 3, 5` — while the global max sits on
+  a diagonal at all of those depths. A Gram matrix controls
+  `max_{b,a}` and gives no control at all at fixed `b`
+  (`rem:rowvsglobal`). If you need a row's max, you are outside this corollary.
+- **`shared/` may not read the diagonal; your family may.** `shared/notions.py`
+  correctly documents that there is *no* diagonal collapse in the mixed sector
+  and keeps taking the max over pairs — that is the statement about the
+  **general** case, where the gate-rule hypothesis is not available, and the
+  constructed non-PCG witness is built to violate it. The two are not in
+  conflict (`rem:witnessreconciled`). **A family that has discharged `A2` and
+  the PSD proposition may read the diagonal in its own route and must not push
+  that into `shared/`.**
+- **A collapse *observation* is not a confirmation.** At a small class size or a
+  low-rank `u`, the collapse holds for reasons that are not the theorem's;
+  check `|C|` and the rank of `u` before quoting any measurement as evidence
+  about it, and see the even-brickwork trap at the end of this section, where
+  the collapse is numerically exact exactly where it is unlicensed.
 
 **What to do now, concretely.**
 
@@ -3535,7 +3789,18 @@ of how much:
 10. **Don't scan deep.** Large `T` is pure `lambda_*^T` in every notion; the
     informative depths sit near the crossing.
 11. **Report a tie count beside every argmax, and `pi(argmax)/pi_max` beside
-    that, and gate both on the floor and the plateau.** The label says which; the
+    that, and gate it on all THREE of the floor, the plateau, and *every row
+    that can move still moving*.** The third gate is not a variant of the first
+    two: they are gates on the curve, it is a gate on the array, and a **padded**
+    array — rows stopped at their own criterion and held constant — passes the
+    plateau test *because* it is a literal constant. That is registry `WC8`: an
+    argmax read at a depth borrowed from another notion's curve, on rows frozen
+    at `eps_r < 1e-5`, wrong by `5.3e3`–`2.5e4` (§0.6 item 6). **Carry each
+    readout's own validity depth, and return `INVALID` past it rather than a
+    number.** **And a tie count needs the unit it is counted in** — weights,
+    labels, columns and label-pairs are different integers separated by a class
+    multiplicity, and quoting one for another is a live audit finding, not a
+    hypothetical (§C 2.1). The label says which; the
     reference-measure coordinate says whether it is trustworthy — it is what
     locates you against the **answer wall**, the load-bearing one of a support
     mask's two walls — and on a per-label reference the *only* one, since there
@@ -3565,6 +3830,12 @@ of how much:
     a skipped tooth and a fired tooth look identical in a green summary. **A
     corruption is specified as a shape, never as an instance**: the instance that
     is live on your cell is inert on someone else's, measured on four of seven.
+    **And it is per-GATE as well as per-cell** — both standing corruptions are
+    inert against a diagonal-collapse gate on every family that has the
+    collapse, and the transposed applier scores `6.2e-1`, `7.8e-16` and exactly
+    `0` on one cell depending only on which quantity is compared (Phase 0b).
+    Liveness is a property of the triple (corruption, cell, readout); a margin
+    recorded for one readout certifies nothing about another.
 16. **Estimate cost before running, and split by sector** (rule 9 as a step, in
     Phase 0). A prediction over the cap is a result to report, not a job to
     start.
@@ -3654,6 +3925,35 @@ of how much:
     eigenvalue and the amplitude follow from it with one failure mode instead of
     two — a recognised decimal is a fit with the fit hidden, and it takes `[F]`,
     not `[D]`.
+22. **A recorded value's notion name is a unit claim. A target without its unit
+    is not a record.** `shared/notions.py` fixes a normalisation for each
+    notion and the name carries it: `additive_weak` is
+    `2 max_b TVD` — the diamond-norm distance, `prop:add` — and **not**
+    `max_b TVD`. So a routine that crosses a TVD curve at `eps` and writes the
+    answer under `notion='additive_weak'` has not recorded a slightly wrong
+    number; it has recorded a number in the wrong unit, and the error is a
+    **fixed offset in the currency this document judges residuals in**:
+    `ln 2 / ln(1/lambda_*)` layers, `0.757` asymptotically at `q = 2` and
+    `0.431` at `q = 3`. Measured on `perfect_matching`'s ladder the correction
+    runs `+1.148` at `n = 4` down to `+0.759` at `n = 1024` — the size of a
+    modelling finding, and it reads as one.
+
+    **This is the general form of a hazard this document already carries twice
+    in one instance** — `Err` (`max_b TVD`) against `eps_a`
+    (`2 max_b TVD`), in §0.7 and §C, which is rule 18's third example. The
+    instance was fixed both times and the shape came back on a third file, so
+    take the shape: **the factor is never the interesting part; the missing
+    unit is.**
+
+    **Mechanically, three things, and they are cheap.** Put the conversion in a
+    **named constant** rather than a literal `2` (`NOTION_PER_TVD = 2.0`), so
+    that grepping the constant finds every site. Write the **unit string onto
+    the row** beside the value — target and value both, since a target in one
+    unit and a curve in another is the same bug one level up. And when a series
+    already exists in the old unit, **keep it under its own notion name** rather
+    than rescaling it in place, so that the two are never silently comparable.
+    A row that names a notion and does not name a unit should be treated as
+    unlabelled, not as defaulted.
 
 ---
 

@@ -447,6 +447,17 @@ def assert_layer_psd(L, pi, tol=1e-12, what='layer kernel'):
     two opposite truths: it cannot discriminate, and it was recorded as
     two-directional evidence once already.
 
+    **The same-sign pass at `n = 2` is vacuous, and the same-sign collapse does
+    fail once the blocks are big enough to hold a violation.**  At `n = 2` the
+    Haar-supported same-sign classes are two-state, so `u` has rank one and the
+    ratio is `1` for every ensemble and every depth -- no gate could have shown
+    otherwise.  At `n = 3` the classes are 4x4, `u` has rank 3, and a symmetric
+    (COE) gate gives same-sign pair/diagonal `1.1347` at `T = 5` and `1.0550`
+    at `T = 7` against exactly `1.0` at every even `T` (8 of 30 gates fail;
+    `tests/witness.py`).  So do not read "same-sign" as the licence -- the
+    licence is the hypothesis, and it is stated in
+    `shared.notions.row_functionals`.
+
     So: do not relax this assertion when it fires on an ensemble whose collapse
     you have checked holds.  It is doing its job.  Record the ensemble as
     "collapse holds, not by the PSD route" and reach for a different licence.

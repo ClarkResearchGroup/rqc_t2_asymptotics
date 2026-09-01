@@ -605,8 +605,67 @@ def pair_functional(K, H, reference, tie_tol=TIE_TOL):
 
 
 # ------------------------------------------------------------ row functionals
-def row_functionals(K, H, reference=None):
+class _RefusedDiagonal:
+    """ The `diagonal` return of an UNDECLARED non-square block: a value that
+    raises on every use rather than a number that is wrong on every use.
+
+    WHY THIS AND NOT AN IMMEDIATE `raise`.  The wrong entry is a wrong answer
+    and must not be returned -- but `tvd` and `pair`, which come back in the
+    same tuple, are row-wise reductions over the whole label axis and are
+    CORRECT on a block.  A caller that wants only those two (the query-row
+    route in `families/perfect_matching/rows.py` computes its own diagonal and
+    discards this one) is asking a question `shared/` can answer, and refusing
+    the whole call would refuse a correct computation because a value nobody
+    read could not be formed.  So the refusal is attached to the value that
+    cannot be formed and fires the moment anything touches it -- indexing,
+    `np.asarray`, a ufunc, `float`, `len`, a truth test.
+
+    NOT A TOLERATED STATE, AND NOT A DEFAULT.  `rows=` is the fix and the
+    message says so.  Once every block caller declares it, nothing constructs
+    this class and the branch that builds it should become the immediate
+    `raise` it stands in for.  What it must never become is a NaN: a NaN
+    compares False against every threshold and would report "this depth never
+    converged" in silence, which is the same defect in a new costume.
+    """
+
+    __slots__ = ('_msg',)
+
+    def __init__(self, msg):
+        self._msg = msg
+
+    def _refuse(self, *args, **kwargs):
+        raise ValueError(self._msg)
+
+    __array__ = _refuse
+    __array_ufunc__ = _refuse
+    __getitem__ = _refuse
+    __iter__ = _refuse
+    __len__ = _refuse
+    __float__ = _refuse
+    __bool__ = _refuse
+    __eq__ = __ne__ = __lt__ = __le__ = __gt__ = __ge__ = _refuse
+    __add__ = __radd__ = __sub__ = __rsub__ = _refuse
+    __mul__ = __rmul__ = __truediv__ = __rtruediv__ = _refuse
+    __hash__ = None
+
+    def __getattr__(self, name):
+        # `.max()`, `.shape`, `.sum()` -- an array-shaped attribute reached on
+        # this object is a caller treating the refusal as the array it stands
+        # in for.  Special methods bypass this and are listed explicitly above.
+        if name == '_msg':                       # never recurse into the slot
+            raise AttributeError(name)
+        raise ValueError(self._msg)
+
+    def __repr__(self):
+        return '<diagonal refused: non-square block with no `rows=`>'
+
+
+def row_functionals(K, H, reference=None, rows=None):
     """ `(tvd, pair, diagonal)`, one entry per query row `b`.
+
+    `rows` says WHICH LABEL each row of `K` carries.  `None` means "`K` is the
+    full square kernel and row `i` is label `i`", and on a non-square block it
+    is REFUSED rather than guessed -- see the `diagonal` entry below.
 
     `reference` says WHICH KIND OF HAAR REFERENCE `H` IS -- `'closed_form'`
     (exact zeros, support test `H > 0`) or `'traced'` (zeros at 1e-17, relative
@@ -641,32 +700,125 @@ def row_functionals(K, H, reference=None):
         directly to get the argmax column and `pi(argmax)/pi_max` alongside;
         this wrapper drops them only to keep its three-tuple return.
     diagonal
-        `K[b,b]/H[b,b] - 1`, the collision/anticoncentration functional.  Equal
-        to `pair` only where the diagonal collapse holds, which is a *same-sign*
-        theorem: in the mixed sector a test ensemble beats the diagonal by ~5x
-        at odd depth.  Both are returned so the collapse can be TESTED rather
-        than assumed.
+        `K[b,b]/H[b,b] - 1` at each query row's OWN label, the
+        collision/anticoncentration functional.  `b` is `rows[i]` for block row
+        `i`, and `i` itself only when `rows is None` and `K` is square.  On an
+        `(R, 2^n)` representative-row block with `rows` omitted the wanted
+        entry is `K[i, rows[i]]` and `K[i, i]` is a different entry of the same
+        row -- a wrong number that does not raise (`-1.0` at `T = 1` in
+        `perfect_matching`; exactly `0.0`, i.e. "this row has converged",
+        wherever the off-label entry is outside the reference's support; a
+        2.6e4 gate failure downstream before it was diagnosed).  So an
+        undeclared non-square `K` gets `_RefusedDiagonal` in this slot, which
+        raises on any use, rather than a number.  `tvd` and `pair` are correct
+        on a block and are returned normally in the same tuple.
+
+    WHERE `diagonal` EQUALS `pair`, AND IT IS NOT A SAME-SIGN STATEMENT.  This
+    docstring used to call the collapse "a *same-sign* theorem".  Both halves
+    of that are false and the correct statement is split along a different
+    axis -- the ensemble's structure, not the sector.
+
+    *The collapse is not restricted to same-sign.*  The Gram-collapse lemma of
+    `theory/convergence_reductions.tex` (the one that writes the
+    `pi`-symmetrised deviation `u_T(b,a) = K^T(b,a)/pi(a) - 1` as a Gram
+    matrix, from PSD of the layer deviation plus orthogonal `{Pi_b}` with
+    `Tr Pi_b` proportional to `pi(b)`) gives Cauchy-Schwarz
+    `|u(b,a)| <= sqrt(u(b,b) u(a,a))`; the diagonal pairs lie in the index set
+    of the pair max, so the two maxima are EQUAL and not merely bounded.  Its
+    gate-rule corollary discharges the hypothesis for any ensemble whose layer
+    is a mixture of tensor products of independent Haar gates on disjoint
+    supports, i.i.d. across depth -- **both sectors, every `n`, every `q`,
+    every `T`, odd depths included.**  That covers `perfect_matching` and all
+    four `graphs/*` cells; `brickwork/*` fails the i.i.d. hypothesis and
+    reaches the same collapse, where it reaches it, by the palindrome route
+    instead.
+
+    *And it is not true for same-sign in general.*  `tests/witness.py` carries
+    a constructed same-sign counterexample: a symmetric (COE) gate at `n = 3`,
+    `q = 2`, seed 101, whose layer is self-adjoint but whose one-layer
+    deviation is indefinite, so PSD survives only at even depth.  Its
+    same-sign pair max over diagonal max is **1.1347 at `T = 5`** and
+    **1.0550 at `T = 7`** against exactly `1.0` at every even `T`, with 8 of 30
+    gates failing at odd depth.  The mixed witness in the same file is the
+    other instance -- pair over diagonal `4.84 / 5.10 / 4.63` at `T = 1, 3, 5`.
+    Both sectors collapse when the hypothesis holds and both break when it
+    fails; the sector was never the variable.
+
+    **THIS FUNCTION AND `relative_error` STILL TAKE THE FULL PAIR MAX, AND THAT
+    IS NOT AN OVERSIGHT.**  `shared/` serves families that have NOT discharged
+    the gate-rule hypothesis, and the corollary licenses a *family* route that
+    has discharged it to read its diagonal and report an equality.  It does not
+    license `shared/` to shortcut: a module that read the diagonal here would
+    be right on five folders and silently wrong on the sixth, and wrong on
+    every witness built to test it.  Both functionals are returned so the
+    collapse can be TESTED rather than assumed.
+
+    **And even under the hypothesis the equality is of the GLOBAL maxima, not
+    of these two arrays row by row.**  A Gram matrix controls
+    `max over all (b,a)`; it gives nothing at fixed `b`, where
+    `|<w_b, w_a>|` exceeds `||w_b||^2` freely whenever `||w_a|| > ||w_b||`.
+    Measured, that is the generic row and not the exotic one -- for
+    `perfect_matching` at `n = 10` mixed, 1013 of 1024 rows attain their own
+    maximum strictly off the diagonal at every `T = 2..20`.  So
+    `pair[b] == diagonal[b]` is a per-row claim, it is false, and it is not
+    what the collapse says.
     """
-    tvd, pair, _, _, _, diagonal = _row_functionals_detail(K, H, reference)
+    tvd, pair, _, _, _, diagonal = _row_functionals_detail(K, H, reference,
+                                                           rows)
     return tvd, pair, diagonal
 
 
-def _row_functionals_detail(K, H, reference):
+def _row_functionals_detail(K, H, reference, rows=None):
     """ `(tvd, pair, argmax column, pi(argmax)/pi_max, tie count, diagonal)`.
 
     The whole computation in one pass, so `notions_at_depth` can report the
     attainment without forming the `4^n` ratio array twice.  `row_functionals`
     is the three-tuple wrapper over it and is what family code calls.
+
+    `tvd`, `pair` and the attainment are row-wise reductions over the full
+    label axis and are already correct on a non-square block; `rows` exists for
+    `diagonal` alone, and the shape guard below is what turns SF4's silent
+    wrong answer into a refusal.
     """
     K = np.asarray(K, float)
     H = np.asarray(H, float)
+    if H.shape != K.shape:
+        raise ValueError(
+            f'the reference has shape {H.shape} against a kernel of shape '
+            f'{K.shape}. Row `i` of `H` must be the Haar reference of row `i` '
+            f'of `K` -- per-row `pi_b`, not one shared row.')
+    if rows is None:
+        if K.ndim != 2 or K.shape[0] != K.shape[1]:
+            tvd = np.maximum(K - H, 0.0).sum(axis=1)
+            pair, col, at, ties = pair_functional(K, H, reference)
+            return tvd, pair, col, at, ties, _RefusedDiagonal(
+                f'the diagonal functional was not computed: this is a '
+                f'non-square query-row block of shape {K.shape} and `rows` '
+                f'was not declared. Row `i` of a block carries LABEL '
+                f'`rows[i]`, not label `i`, so the entry wanted is '
+                f'`K[i, rows[i]]` and `K[i, i]` is a different entry of the '
+                f'same row -- a wrong number that does not raise (it reads '
+                f'-1.0 at T = 1 in perfect_matching, exactly 0.0 -- "this row '
+                f'has converged" -- wherever the off-label entry is outside '
+                f'the reference\'s support, and it produced a 2.6e4 gate '
+                f'failure before it was diagnosed). Pass `rows=` (SF4). `tvd` '
+                f'and `pair` in the same return are correct on a block and '
+                f'were computed normally.')
+        d = np.arange(K.shape[0])
+    else:
+        d = np.asarray(rows, int)
+        if d.shape != (K.shape[0],):
+            raise ValueError(
+                f'`rows` has shape {d.shape} for a block with {K.shape[0]} '
+                f'rows. `rows[i]` is the label `b` of block row `i`, one per '
+                f'row.')
     tvd = np.maximum(K - H, 0.0).sum(axis=1)
     pair, col, at, ties = pair_functional(K, H, reference)
 
-    d = np.arange(K.shape[0])
-    hd = H[d, d]
+    i = np.arange(K.shape[0])
+    hd = H[i, d]
     ok = hd > 0
-    diagonal = np.where(ok, K[d, d]/np.where(ok, hd, 1.0), 1.0) - 1.0
+    diagonal = np.where(ok, K[i, d]/np.where(ok, hd, 1.0), 1.0) - 1.0
     return tvd, pair, col, at, ties, diagonal
 
 
@@ -882,8 +1034,17 @@ def relative_error(pair_by_sector, strong, sector_collapse_licensed=None):
     no number changes either way -- the reason to keep it is that the identity
     stays true, not that the value moves.
 
-    There is NO diagonal collapse in the mixed sector: `relative_strong` cannot
-    be read off diagonal entries.  See `row_functionals`.
+    THIS MAX IS OVER PAIRS AND STAYS OVER PAIRS.  `relative_strong` may not be
+    read off diagonal entries HERE, in either sector -- not because the
+    diagonal collapse is a same-sign fact (it is not; see `row_functionals`),
+    but because the collapse needs a hypothesis on the ENSEMBLE that `shared/`
+    is not told and cannot check: a layer that is a mixture of Haar tensor
+    products on disjoint supports, i.i.d. across depth.  A family that has
+    discharged it may read its own diagonal and call the result an equality; a
+    module serving families that have not must take the pair max.  Both
+    witnesses in `tests/witness.py` -- mixed at ~5x, same-sign COE at 1.1347 --
+    are ensembles built to violate the hypothesis, and both would be reported
+    wrong by a diagonal shortcut here.
     """
     sectors = _sectors_for(pair_by_sector, strong, 'relative',
                            sector_collapse_licensed)

@@ -499,6 +499,26 @@ computation, by the same substitution of `g_out` for `g_in`. **At `r > 1`,
 compute the projector; never two amplitudes and a difference** — at `n=64` the
 two modes' contributions are `1.05e12` each and `8.7e-2` together.
 
+**That rule settles the amplitude. It does not settle the depth curve, and on an
+`l1` readout the difference it discards is the answer.** The projector's column
+at your label, `sum_{i<=r} u_i(b) u_i`, is basis-independent whenever the cut
+closes its multiplets, so an amplitude built from it is a real number — that is
+what the rule buys, and it is the whole of what a sum-of-squares readout needs.
+What a projector cannot carry is the members' **eigenvalues**: collapsing the
+cluster to one rate sets `lambda_i^T` equal across it, and where the members
+nearly cancel at your label the splitting is not a correction to the leading
+term, it **is** the leading term. The observable is then `lambda_1^T` times a
+factor **linear in `T`** rather than a constant amplitude, and no projector
+produces that shape. Measured on `graphs/complete`'s mixed sector: summing
+`sum_{i<=2} lambda_i^T u_i(a) u_i(b)` in `l1` — the two rates kept separate —
+reproduces the exact `additive_strong` curve to `1.0000` at every `(n, T)`
+tested, while `eps_a / lambda_1^T` covers a factor `2.34` across the window a
+constant amplitude would be fitted on. **So carry the projector for the
+amplitude and the members' eigenvalues for the curve.** §2.4's `kappa_C` is the
+number that says which of the two situations you are in — compute it before
+treating any cluster as one rate — and §C is where the `l1` readout's
+consequences are worked.
+
 **The amplitude is the eigenvector squared at one label.** Under reversibility
 (`A6`) *and* `A7` — the expansion is around `b`'s own class's `pi`, and needs
 `lambda_0 = 1` to be simple there —
@@ -2455,10 +2475,137 @@ are at the wrong rank; go back to 2.4.
 ### 2.5b Semi-empirical dominant *eigenvector* — as an object, before anything read off it
 
 **Do:** find a semi-empirical form for the dominant eigenvector `u_1` itself —
-or, at `r > 1`, for the cluster projector — as a **function on labels**, and
-check it as an eigenvector against the vector 2.5 solved numerically. No depth
-curve enters this step, and you read neither an eigenvalue nor an amplitude off
-it yet.
+or, at `r > 1`, for the cluster's **canonical members**, by the branch below —
+as a **function on labels**, and check it as an eigenvector against the vector
+2.5 solved numerically. No depth curve enters this step, and you read neither an
+eigenvalue nor an amplitude off it yet.
+
+#### At `r > 1`: name a vector before any of the rest of this section applies
+
+Everything below this branch — the pointwise done-when, the componentwise rate,
+the fast-coordinate diagnostic, the `L2` warning, both worked instances — is
+written for **one vector**. A projector has no profile, satisfies no scalar
+eigenvalue equation, and cannot be compared against a Krawtchouk mode, so at
+`r > 1` the section is not merely harder, it is **inoperative until you have
+named a vector**. That is the first step of this step, and it is the one the
+cell that ran it had to invent.
+
+**Do not name it by reading `u_1` and `u_2` off the solver.** Once `g_in` is at
+or near the floor those two are an arbitrary rotation of the plane, and any
+profile read off them is a property of the rotation. On the family that ran
+this, both eigenvectors come back as `~50/50` mixtures of the two structures
+below with opposite signs on the localized one, and the failure is not
+qualitative but measurable: perturb the symmetrised chain by `1e-13`, re-solve,
+and watch each mode's mass at the argmax label. At `n = 64`, `q = 2` it moves
+from `(0.380, 0.608)` to `(0.037, 0.951)` — **a factor of ten on a per-mode
+number, while the projector diagonal moves by `2e-13`.** At `n = 24` the same
+test passes trivially, `1.4e-8`. **Run that test rather than assuming either
+answer**: the hazard is a property of `(n, q)`, not of having a cluster, and it
+is one re-solve.
+
+**There is no single `n` at which this starts, and quoting one is the error to
+avoid.** The wall tracks the splitting, which falls geometrically in `n` and
+faster at larger `q`. Taking the basis as determined while `eps_mach/g_in <
+1e-2`, `graphs/complete`'s mixed pair is determined to `n ~ 48 / 32 / 24 / 16`
+and arbitrary from `n ~ 56 / 40 / 32 / 32` at `q = 2,3,4,5` — so a threshold
+stated without its `q` is off by decades at the next `q`, and the same cell's
+first published figure was wrong by eight of them. **Measure your own splitting
+across `n` and `q` and report the wall as the table it is.**
+
+**So "what is the profile, and does it collapse onto one curve" is not a hard
+question at `r > 1`, it is a question with no answer as posed** — and the rest
+of this branch is how you replace it with one that has an answer.
+
+**The question that does have an answer: does the plane contain a direction
+supported on `O(1)` labels? Read the cluster projector's diagonal, which is
+basis-independent and which you already have from 2.5.** If it puts `~1` on a
+single label or shell and `~1` spread over the rest, a delta is one of the two
+directions and the split below is available. If it is spread smoothly across
+the whole range, your cluster is two smooth profiles and it is a different
+problem — do not carry this branch's verdict onto it. That one line separates
+the two shapes of `r = 2` cluster this project has met, which §0.3's table
+describes identically as "tight, isolated"; the mechanisms are not the same and
+neither is the repair. If it does, the split into that direction and its
+orthogonal complement inside the plane is fixed by the operator and not by you.
+It is **canonical**, both members are well posed, and the rest of this section
+applies to each of them separately. If it does not, you have no canonical basis
+and the honest state is projector-only: quote `P_r`-measurable quantities, and
+record that the profile question is not posed at this rank rather than answering
+it in a basis nobody chose.
+
+**Where it does, the move is to kill the localized member and solve what is
+left.** Impose the constraint that defines it — value zero on its support, a
+Dirichlet condition on the chain — and take the top eigenvector of the
+**reduced** operator. Its eigenvalue is **simple** and gapped at the family's own
+relaxation rate rather than at `g_in`, so that vector is well conditioned, and
+every check below applies to it unchanged. The localized member usually needs no
+solve at all: on `O(1)` labels it is a closed form you write down. **One
+ill-conditioned pair becomes one well-conditioned eigenproblem plus one exact
+vector** — not two solves, and the asymmetry is the payoff, because the exact
+half is the half sitting on the extremal label. **Try this before anything
+else at `r > 1`**; it is the transferable move, and it needs only that the plane
+have a localized direction, not that the family resemble the one below.
+
+**Check the reduced member back against the cluster, and expect the agreement to
+be bounded by the splitting rather than by machine epsilon.** The Dirichlet
+vector and the plane's own orthogonal complement of the localized direction
+agree to `2e-15` only once `g_in` is below that; where `g_in` is larger they
+agree to about `g_in`, which is correct behaviour and not a bug. **Assert
+against a multiple of the measured splitting, not against a fixed tolerance** —
+the fixed tolerance fails at exactly the `n` where the two objects are most
+worth comparing.
+
+**Read the done-when per member, and expect their domains to differ.**
+"Uniformly down to and including the extremal label" is a criterion on the
+label the notion reads, and at `r > 1` no single member need reach it: where
+the localized member sits *on* the extremal label, the smooth member's domain
+stops one short, and its criterion is the extremal **live** label — the last one
+it is responsible for. Say which member covers which labels and check each on
+its own. A smooth form evaluated where the delta lives is not a failure of the
+form, and a smooth form that *is* checked there is not being checked.
+
+**A per-label number off one member is a number only if `r` closes every
+multiplet it touches.** The partial sum `sum_{i<=r} u_i(b) u_i` is
+basis-independent when the cut lands at a cluster boundary and is not when it
+lands inside one, which is the same rule §2.4 states about where to cut, arriving
+at the object you are about to read. Trace-side and `P_r`-measurable quantities
+are protected by Schur when the multiplet is a single irrep and the label set is
+an orbit; the point side reads one label and has no such protection. **Do not
+quote how far a cut-inside quantity moved as if that were its size**: the point
+side sweeps a whole interval as the basis rotates, both endpoints attained, so
+four relabellings giving a factor `2.17` and six giving `2.47` are samples from a
+quantity that **has no size**. Report the mechanism and the verdict; the
+magnitude is a property of the solver.
+
+**Worked instance — the cluster that this branch was written from.** In
+`graphs/complete`'s mixed sector the top is an `r = 2` cluster, both members
+class functions of the Hamming weight, and the projector splits canonically as
+`|u_bulk><u_bulk| + |u_trap><u_trap|`:
+
+- `u_trap(a) = 1{|a| = n-1} / sqrt(pi(shell))` — the normalised indicator of the
+  weight-1 Pauli shell, written down rather than solved for. It is the member
+  carrying the extremal label, which is also the mixed argmax. **Tag it
+  precisely: it is an exact closed form and an exact basis vector of the plane
+  only to `O(n^-1/2)`; it is not an exact eigenvector of anything** — not of the
+  full chain, not of the killed one. The plane's actual member is the normalised
+  projection of that indicator, and the bare indicator's angle to the plane is
+  `Theta(n^-1/2)`. The distinction is the difference between a true statement
+  and a convenient one, and only the first survives being read at the extremal
+  label.
+- `u_bulk` — a degree-1 Krawtchouk mode times a Moebius tilt, obtained as the
+  top eigenvector of the chain **killed at the trap shell**. **One
+  approximation and no fitted constant.** `n x` pointwise deviation flat at
+  `5.1`–`5.5` and `n x` componentwise deviation flat at `2.6`–`2.9` over
+  `n = 32..256` at `q = 2`, checked at `q = 2,3,4,5`, down to the extremal
+  **live** shell `|a| = n-2`.
+
+**The degeneracy there is an identity, not a coincidence, and the mechanism is
+worth recognising because it predicts the whole ladder.** The trap's escape rate
+*is* the bulk relaxation rate — shell `m = j` leaks at `j` times the level-`j`
+bulk rate — so **every** level of that sector is two-fold, not just the top.
+Expect this wherever the label range ends in a trap or absorbing structure, and
+see §2.4 for what a spectrum doubled at every level does to which ranks are
+legal.
 
 **Why this comes before 2.6 and not after it.** Given a form for `u`, the
 eigenvalue is not a second guess: it falls out of the eigenvalue equation,
@@ -2525,7 +2672,29 @@ then separate cleanly, and they carry opposite morals.
   and determines `H`. Substituting `H` back leaves a first-order ODE for the
   profile.
 - **The deviation grows with `n`.** That is the diagnosis that condemns the
-  profile, and no coordinate you add will repair it. Go back to the form.
+  profile, and no coordinate you add will repair it. Go back to the form —
+  **but read *where* the deviation lives before you decide what about the form
+  was wrong.** This diagnostic is a max over labels, so a form that is right
+  through the bulk and wrong only in an `O(1)`-wide layer at the end of the
+  label range grows exactly like a form that is wrong everywhere. When the
+  deviation is confined to that layer, the profile is usually not what is
+  wrong: **its continuum limit is.** The repair is neither a new profile nor a
+  new coordinate but **matched asymptotics** — solve the eigenvalue equation's
+  *discrete* boundary recursion at `O(1)` distance from the end, match it to the
+  bulk solution, and keep the finite-`n` factor the continuum form smoothed
+  away. Measured on `graphs/complete`'s mixed bulk member, this is the entire
+  difference between a refuted form and the accepted one: the continuum tilt
+  `1/(1-y)` and the exact `n/(n-|a|-1)` differ by `m/(m-1)` in `m = n - |a|` —
+  indistinguishable in the bulk, a factor `1.92` at `m = 2` and climbing to `2`
+  — and that alone separates `n x` deviation growing `8.2, 19.0, 40.4, 83.1`
+  over `n = 32..256` from flat at `2.6`–`2.9`. **Check this layer first,
+  because it is where the extremal label lives**: a form wrong only there is
+  wrong in precisely the one place the notion reads, and it is invisible to any
+  `L2` or bulk-only comparison. Note also what the same recursion gives back —
+  at the family above, its two solutions at the dominant rate are the bulk
+  member and the localized member, so **the boundary recursion that repairs the
+  profile is also what produced the cluster's canonical basis** in the `r > 1`
+  branch above.
 
 **So the three checks are not interchangeable and must not be ordered
 cheapest-first as a filter.** The componentwise equation tests the *coordinate

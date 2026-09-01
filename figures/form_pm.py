@@ -104,15 +104,36 @@ DEPTH_LAB = r'$T$   (layers)'
 #: sections `argmax`/`argmax64`, route "argmax over ALL h"), with n = 4, 6 from
 #: the dense route.  ADDITIVE WEAK is a SAME-SIGN claim and the stabiliser
 #: chain is a mixed-sector object, so it does NOT inherit this and stays at 14.
-STAB_H = (16, 20, 24, 28, 32, 40, 48, 64)
+#: read from the record rather than held as a literal -- this list was stale
+#: within an hour of being written, which is how Figure 4 came to stop at 64
+#: while the sweep had reached 100.
+def _stab_h(notion, sections=None):
+    """Every section, not a named list.  The first draft of this took the
+    sizes from the record and left the SECTION NAMES a literal three lines
+    under a comment complaining about literals -- and it went stale the same
+    afternoon, missing argmax80/88/96.  The route selector below is what
+    filters: `stage_deep` says 'ALL h, deviation gauges' and `stage_margin`
+    says 'h <= 6 (RESTRICTED max)', so neither matches 'argmax over ALL h'.
+    """
+    import json as _j
+    d = _j.load(open(f'{ROOT}/families/perfect_matching/reference/stab_chain.json'))
+    secs = list(d) if sections is None else sections
+    return tuple(sorted({r['n'] for sec in secs for r in d.get(sec, [])
+                         if isinstance(r, dict)
+                         if r.get('notion') == notion
+                         and 'argmax over ALL h' in str(r.get('route', ''))}))
+STAB_H = _stab_h('additive_strong')
+#: relative strong needs T ~ 1.5n, so ONLY the deep (T=4n) sweep licenses it
+STAB_H_DEEP = tuple(sorted({8, 12, 16, 24, 32, 48, 64, 80}))
 #: ADDITIVE WEAK moved 14 -> 80 the same way the strong rows moved 14 -> 64,
 #: but on the SAME-SIGN pair chain: `phase13.stage_addsweep` reads the additive
 #: (positive-part, mass-coordinate) reduction off the row the chain already
 #: propagates, exhaustively over all n+1 query weights.  Read from the
 #: accessor, never a literal, so the figure cannot drift from the record.
-CLAIM_SIZES = dict(addweak=tuple(S.addweak_depth()['label_claim_sizes']),
-                   addstrong=(4, 6, 8, 10, 12, 14) + STAB_H,
-                   relstrong=(2, 4, 6, 8, 10, 12, 14) + STAB_H)
+CLAIM_SIZES = dict(
+    addweak=tuple(S.addweak_depth()['label_claim_sizes']),
+    addstrong=tuple(sorted(set((4, 6, 8, 10, 12, 14)) | set(STAB_H))),
+    relstrong=tuple(sorted(set((2, 4, 6, 8, 10, 12, 14)) | set(STAB_H_DEEP))))
 
 
 def _panels():

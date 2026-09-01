@@ -312,7 +312,7 @@ def stage_amplitudes(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64), qs=(2, 3),
             mx, tc, tl, cls = amp_relative_strong(n, q)
             ad = amp_additive_strong(n, q)
             same_rel = WF.amp_relative(n, q, 1, 0)
-            same_add, _ = WF.amp_additive(n, q, 1, 0, samples=20000, seed=n)
+            same_add, _ = WF.amp_additive(n, q, 1, 0)
             out.append(dict(
                 n=n, q=q, lam_1=WF.lam(n, q, 1),
                 A_relative_mixed=mx, A_relative_same=same_rel,

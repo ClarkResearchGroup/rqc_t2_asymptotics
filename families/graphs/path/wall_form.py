@@ -264,24 +264,69 @@ def sd_u(n, q, k=1, p=0):
     return float(np.sqrt(e2 - e1*e1))/norm_const(n, q, k, p)
 
 
-def e_abs_u(n, q, k=1, p=0, samples=200000, seed=0):
-    """ `E_pi|u_k|`, the second factor of the additive amplitude (`PATTERN.md`
-    C's `r = 1` closed form), by EXACT sampling of the Ising chain.
+def _char_fn(n, q, k, p, t):
+    """ `E_pi[ exp(i t u_k) ]` -- the characteristic function of the normalised
+    eigenvector under `pi`, exactly, by a complex two-state transfer matrix.
+    Vectorised over `t`. """
+    cj, w = coeffs(n, q, k, p)
+    s = (q - 1.0)/(q + 1.0)
+    Z = norm_const(n, q, k, p)
+    t = np.atleast_1d(np.asarray(t, float))
+    m = np.zeros((t.size, 2), complex)
+    m[:, 0] = 1.0
+    for j in range(n):
+        e0 = np.exp(1j*t*cj[j]/Z) if j <= n - 2 else 1.0
+        e1 = np.exp(-1j*t*cj[j]/Z) if j <= n - 2 else 1.0
+        a = m[:, 0] + s*m[:, 1]
+        b = m[:, 1] + s*m[:, 0]
+        m[:, 0], m[:, 1] = e0*a, e1*b
+    zs = np.array([1.0, 0.0])
+    for _ in range(n):
+        zs = np.array([zs[0] + s*zs[1], zs[1] + s*zs[0]])
+    return m[:, p]/zs[p]*np.exp(1j*t*w/Z)
 
-    Exact sampling, not Metropolis: the backward transfer-matrix messages give
-    the conditional law of `sigma_j` given `sigma_{j-1}` and the fixed end, so
-    each sample is an independent draw from `pi` restricted to the block.  The
-    only error is statistical and it is returned beside the value.
 
-    `E_pi|u|` is NOT a polynomial functional of the chain, so unlike everything
-    else in this file it has no `O(n)` closed form here.  What it does have is
-    a Gaussian limit -- `sqrt(2/pi)`, since `E_pi[u^2] = 1` -- and the gap
-    between the two IS the cost of the `erf` closure (`PATTERN.md` C 2.3-2.8).
-    Reporting the measured value beside `sqrt(2/pi)` is that ablation.
+def e_abs_u(n, q, k=1, p=0, nodes=4000, tmax0=40.0):
+    """ `E_pi|u_k|`, the second factor of the additive amplitude
+    (`PATTERN.md` C's `r = 1` closed form), DETERMINISTICALLY.
+
+    `E|X| = (2/pi) integral_0^inf (1 - Re phi(t))/t^2 dt` with `phi` the
+    characteristic function above, split at `tmax` and the tail integrated
+    ANALYTICALLY as `(2/pi)(1/tmax)` -- the `1` half of `1 - Re phi`.  What is
+    dropped is `-(2/pi) int_tmax^inf Re phi / t^2`, and `tmax` is grown until
+    `|phi(tmax)| < 1e-8`, which bounds that by `1e-8 * 2/(pi tmax)`.
+
+    **The analytic tail is not optional and is the whole accuracy.**  Without
+    it the quadrature runs `1.2%` LOW at every `n` and `q` -- a flat,
+    plausible, `n`-independent deficit that reads as a real feature of `E|u|`
+    and is `2/(pi tmax)` exactly.  With it: `<= 3.2e-4` against the dense
+    `2^n` value at `n = 6..12`, `q = 2,3,5`, and `0.017 s` at `n = 128`.
+
+    `E_pi|u|` has no `O(n)` closed form here -- it is not a polynomial
+    functional of the chain.  What it has is a Gaussian limit `sqrt(2/pi)`
+    (since `E_pi[u^2] = 1`), and the gap between the two IS the cost of the
+    `erf` closure (`PATTERN.md` C 2.3-2.8).
+    """
+    def bound(tm):
+        return float(abs(_char_fn(n, q, k, p, [tm])[0])*2/(np.pi*tm))
+    tmax = float(tmax0)
+    while bound(tmax) > 1e-8 and tmax < 2000.0:
+        tmax *= 2.0
+    N = max(nodes, int(200*tmax))
+    t = (np.arange(N) + 0.5)*tmax/N
+    f = (1.0 - np.real(_char_fn(n, q, k, p, t)))/(t*t)
+    return float(2/np.pi*(f.sum()*tmax/N + 1.0/tmax)), bound(tmax)
+
+
+def e_abs_u_mc(n, q, k=1, p=0, samples=200000, seed=0):
+    """ The same quantity by EXACT SAMPLING of the Ising chain -- an
+    independent second route, kept because two routes agreeing is a check and
+    a tolerance is not.  Backward transfer-matrix messages give the conditional
+    law of `sigma_j`, so each draw is independent and exactly from `pi`
+    restricted to the block; the only error is statistical and is returned.
     """
     cj, w = coeffs(n, q, k, p)
     s = (q - 1.0)/(q + 1.0)
-    # backward messages: beta[j][sigma_j] = weight of completions to sigma_{n-1}=p
     beta = np.zeros((n, 2))
     beta[n - 1] = [1.0 if sj == p else 0.0 for sj in (0, 1)]
     for j in range(n - 2, -1, -1):
@@ -303,13 +348,13 @@ def e_abs_u(n, q, k=1, p=0, samples=200000, seed=0):
     return float(v.mean()), float(v.std(ddof=1)/np.sqrt(samples))
 
 
-def amp_additive(n, q, k=1, p=0, samples=200000, seed=0):
+def amp_additive(n, q, k=1, p=0):
     """ `max_b |u_k(b)| * E_pi|u_k|` -- `PATTERN.md` C's `r = 1` additive
     amplitude, the factor `2` of `eps_a = 2 max_b TVD` already cancelled
-    against the `1/2` from `<pi, u_1> = 0`.  Returns `(value, stderr)`. """
+    against the `1/2` from `<pi, u_1> = 0`.  Returns `(value, phi_tail)`. """
     peak = argmax_label(n, q, k, p)[1]
-    m, se = e_abs_u(n, q, k, p, samples=samples, seed=seed)
-    return peak*m, peak*se
+    m, tail = e_abs_u(n, q, k, p)
+    return peak*m, tail
 
 
 # ----------------------------------------------------------------- the stages
@@ -409,11 +454,14 @@ def stage_amplitudes(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128),
                 row[f'A_rel_p{p}'] = peak**2
                 row[f'argmax_p{p}'] = format(lab, f'0{n}b')
                 row[f'ties_p{p}'] = ties
-                a, se = amp_additive(n, q, 1, p, samples=40000, seed=n)
+                a, tail = amp_additive(n, q, 1, p)
                 row[f'A_add_p{p}'] = a
-                row[f'A_add_p{p}_stderr'] = se
-                m, _ = e_abs_u(n, q, 1, p, samples=40000, seed=n)
+                row[f'A_add_p{p}_phi_tail'] = tail
+                m, _ = e_abs_u(n, q, 1, p)
                 row[f'E_abs_u_p{p}'] = m
+                mc, se = e_abs_u_mc(n, q, 1, p, samples=40000, seed=n)
+                row[f'E_abs_u_p{p}_mc'] = mc
+                row[f'E_abs_u_p{p}_mc_stderr'] = se
             row['A_anti'] = amp_anticoncentration(n, q)
             row['anti_over_rel'] = anti_over_relative(n, q)
             row['erf_closure_sqrt_2_over_pi'] = float(np.sqrt(2/np.pi))
@@ -427,6 +475,104 @@ def stage_amplitudes(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128),
                 print(f"  n={n:3d} q={q}  A_rel(even)={row['A_rel_p0']:.6f}{d}"
                       f"  E|u|={row['E_abs_u_p0']:.4f}"
                       f"  anti/rel={row['anti_over_rel']:.4f}")
+    return out
+
+
+def stage_weak_exact(ns=(4, 6, 8), qs=(2, 3), n_depths=5, verbose=True):
+    """ 2.3/2.5's "check against exact" for all THREE weak readouts at once,
+    off one propagation, plus auditor F44's ratio measured against the closed
+    form's limit.
+
+        anticoncentration:  |K^T(0,0)/pi(0) - 1|   ~  u_1(0)^2 lambda_1^T
+        relative_weak:      max over pairs         ~  max_b u_1(b)^2 lambda_1^T
+        additive_weak:      2 max_b TVD_b          ~  max_b|u_1| E_pi|u_1| lam^T
+        F44 ratio:          anticoncentration / relative_weak
+
+    The three share `lambda_1` exactly and differ only in the amplitude, which
+    is the whole content of `PATTERN.md` C's "same rate, the separation is in
+    the amplitude" and of B's "the deleted label step reappears as the gap".
+
+    All three are taken over BOTH parity blocks (the same-sign sector is their
+    union), which is what the deliverable is; the closed forms are evaluated
+    per block and maxed, and even parity wins at every `(n, q)` here.
+    """
+    from shared import notions as NT
+    out = []
+    for q in qs:
+        for n in ns:
+            Kd = SP.dense_kernel(n, q, 'same')
+            H = K.haar_kernel(n, q, 'same')
+            pi0 = K.stationary(n, q, 'same', 0)
+            lam1 = lam(n, q, 1)
+            A_rel = max(amp_relative(n, q, 1, 0), amp_relative(n, q, 1, 1))
+            A_add = max(amp_additive(n, q, 1, 0)[0], amp_additive(n, q, 1, 1)[0])
+            A_anti = amp_anticoncentration(n, q)
+            floor = NT.row_functional_floor(n)
+            T_stop = int(np.log(1e3*floor/A_add)/np.log(lam1))
+            depths = [max(1, int(round(T_stop*j/n_depths)))
+                      for j in range(1, n_depths + 1)]
+            P = Kd.copy()
+            reached = 1
+            for T in depths:
+                while reached < T:
+                    P = P @ Kd
+                    reached += 1
+                pair, col, at, ties = NT.pair_functional(P, H, 'closed_form')
+                tvd, _, _ = NT.row_functionals(P, H, 'closed_form')
+                eps_r = float(pair.max())
+                eps_a = 2.0*float(tvd.max())
+                anti = float(abs(P[0, 0]/pi0[0] - 1.0))
+                out.append(dict(
+                    n=n, q=q, T=T, lam_1=lam1,
+                    ratio_anticoncentration=anti/(A_anti*lam1**T),
+                    ratio_relative_weak=eps_r/(A_rel*lam1**T),
+                    ratio_additive_weak=eps_a/(A_add*lam1**T),
+                    F44_ratio_exact=anti/eps_r,
+                    F44_ratio_closed=anti_over_relative(n, q),
+                    eps_unit='eps_a = 2 max_b TVD (diamond norm); eps_r and '
+                             'anticoncentration are multiplicative',
+                    above_floor=bool(float(tvd.max()) > 1e3*floor)))
+                if verbose:
+                    r = out[-1]
+                    print(f'  n={n} q={q} T={T:4d}  exact/est: anti '
+                          f'{r["ratio_anticoncentration"]:.6f}  rel '
+                          f'{r["ratio_relative_weak"]:.6f}  add '
+                          f'{r["ratio_additive_weak"]:.6f}   F44 ratio '
+                          f'{r["F44_ratio_exact"]:.6f} vs closed '
+                          f'{r["F44_ratio_closed"]:.6f}'
+                          f'{"" if r["above_floor"] else "  BELOW FLOOR"}')
+    return out
+
+
+def stage_erf_ablation(ns=(8, 12, 16, 24, 32, 48, 64, 96, 128), qs=(2, 3),
+                       verbose=True):
+    """ 2.8 / C: price the `erf` closure IN LAYERS, at three `q`, past the
+    dense wall.
+
+    The closure is exactly this family's rank-1 formula with `E_pi|u_1|`
+    frozen at its Gaussian value `sqrt(2/pi)` and nothing else changed
+    (`PATTERN.md` C 2.3).  So its cost is
+    `ln(A_l1/A_erf) / ln(lambda_1)` layers, and it is signed: a closure that
+    UNDER-states the amplitude under-states the depth, which is the direction
+    that certifies a design that has not been certified.
+    """
+    out = []
+    g = float(np.sqrt(2/np.pi))
+    for q in qs:
+        for n in ns:
+            peak = argmax_label(n, q, 1, 0)[1]
+            eu, _ = e_abs_u(n, q, 1, 0)
+            A_l1, A_erf = peak*eu, peak*g
+            cost = np.log(A_l1/A_erf)/np.log(lam(n, q, 1))
+            out.append(dict(n=n, q=q, E_pi_abs_u1=eu, gaussian=g,
+                            A_l1=A_l1, A_erf=A_erf,
+                            erf_cost_layers=float(cost),
+                            l1_cost_layers=0.0,
+                            unit='layers (= gates here; one layer is one gate '
+                                 'on this family)'))
+            if verbose:
+                print(f'  n={n:3d} q={q}  E|u1|={eu:.6f} vs sqrt(2/pi)='
+                      f'{g:.6f}   erf costs {cost:+.3f} layers')
     return out
 
 
@@ -492,6 +638,12 @@ def run(verbose=True):
     if verbose:
         print('amplitudes:')
     rec['amplitudes'] = stage_amplitudes(verbose=verbose)
+    if verbose:
+        print('against exact -- all three weak readouts, and F44:')
+    rec['weak_exact'] = stage_weak_exact(verbose=verbose)
+    if verbose:
+        print('the erf closure, priced in layers:')
+    rec['erf_ablation'] = stage_erf_ablation(verbose=verbose)
     if verbose:
         print('teeth:')
     rec['teeth'] = stage_teeth(verbose=verbose)

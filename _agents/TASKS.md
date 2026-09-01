@@ -7561,3 +7561,301 @@ I did not touch and which still reads `"no"`. I did **not** change
 `status/status.json`; nothing in F81–F92 contradicts `path.form = done` for the
 seven cells — the forms exist and are right — but F82, F83 and F87 change what
 several of the published rows *mean*.
+
+---
+
+## C26 follow-up — the strong-additive `T` equation (Adam Auditor, 2026-09-01)
+
+Findings F93-F98 in `families/perfect_matching/auditor_suggestions.md`.
+Reviewed `families/perfect_matching/addstrong_T_equation_notes.md` (`ed62e7d`).
+**Its arithmetic is right in every table** — I found no numerical error in it.
+Nothing below is blocked on anything.
+
+**Blocking — `theory.tex` states two different depths for one row.**
+
+1. **F93** — \S2.4's boxed eq (13) (`eq:rv-addstrongexplicit`) is *algebraically*
+   the summary-table row corrected away six hours earlier at `cfc35fd`: the same
+   `K = 0.790743` and exponent, `lambda_*(n,q)` where the old row had
+   `lambda_inf`. It under-reports depth by `0.335` layers at `n = 1024` and
+   `0.323` at every `n >= 1e5` — it does **not** improve with `n`. Replace it
+   (F96's `new+` is the recommended replacement) or delete the box and
+   cross-reference row 6. **Do not leave both in the document.** *Theo.*
+2. **F94** — the comment at `theory.tex:114-119` mis-states the bug it fixed:
+   the old row was the **two**-term `W_{-1}` truncation, and its `ln(1/eps)` is
+   the second term `L2`, not an extraneous factor. Deleting that factor, which
+   the sentence licenses, costs `1.6` layers at `eps = 1e-2`. Row 6 itself is
+   correct — this is the explanation, not the formula. Replacement wording is in
+   the finding. *Theo.*
+
+**Should-fix.**
+
+3. **F96** — adopt `new+`: the note's form with `C0 -> C0 + g1 q^2/n`,
+   `g1(q) = -(q^2+1) alpha(q)/(2 q^2 (q^2-1))` — one added term, and the
+   constant is already printed at `theory/epsilon_scaling.tex:437` as
+   `eq:current`'s `-1.773/n`. Residual goes `O(1/n) -> O(1/n^2)`: `+0.159 ->
+   +0.0062` at `n=16`, `+0.0343 -> +0.0003` at `n=64`, `2e-4` layers at `n=80`.
+   This answers the note's own \S5 objection that the new form buys nothing
+   inside the certified range. Keep summary row 6 as it stands. *Theo + Iggy
+   (a `pm_series` implementation, and `fig_addstrong` should draw it).*
+4. **F95(c)** — any implementation needs `return None` unless the `W_{-1}`
+   argument is in `[-1/e, 0)`. At `n = 2`, `lambda_*(2,q) > 1` so `g_n < 0`, the
+   argument goes positive, and `lambertw(...).real` silently returns `-28.04`
+   (`q=2`) / `-223.99` (`q=5`) where `zero_form_depth` returns `None`. Same
+   latent gap in `addstrong_lambertw_depth_form` (leaves the branch at
+   `eps > 0.2909`, `q=2`) — harmless at published targets, undefended. *Iggy.*
+5. **F98** — two stale labels: `figures/form_pm.py:367` claims to draw
+   `eq:rv-addstrongexplicit` and does not (that is how F93 survived);
+   `figures/pm_series.py:353` opens with `eq:rv-addstrongdepth` and then writes
+   `eq:current`. *Iggy.*
+
+**Documentation, not blocking.**
+
+6. **F95(b)** — restate the note's tables in one sign convention with a sentence
+   naming which forms are optimistic. As printed, row 6 and the new form look
+   like they err the same way; in fact the new form is the only one that
+   over-reports depth, and the other two under-report. *Whoever owns the note.*
+7. **F97** — `addstrong_deep.constants()`'s "any `d` ... gives the same float" is
+   false at `q = 3, 5`: the boundary amplitude is log-periodic in `ln d` with
+   relative amplitude `9.6e-11 / 1.8e-6 / 2.7e-4` at `q = 2/3/5`. Effect on any
+   published depth `<= 1.0e-4` layers, so **no reported number is wrong** — but
+   differencing against it to get a sub-leading term fails silently (returns
+   `-4.0e-5` at `q=5, delta=1e-3` against a true `-0.084985`). Add the range
+   qualifier there and at `theory/epsilon_scaling.tex:427`. *Theo.*
+
+**What I did not check:** `eq:zero` itself — every comparison above is against
+`AD.zero_form_depth`, not against chain data. And the label claim is untouched:
+`new`/`new+` remain lower bounds on the notion above `n = 80` exactly as the
+solid line is. A more accurate closed form does not widen that range.
+
+### C26b addendum — the path metric (same day)
+
+Re-scored the same nine forms by **convergence domain** rather than worst-case
+error on a grid. Two new findings, and one correction of my own C26 report.
+
+8. **F99** — `theory.tex:102`, summary-table row 6's `+o(1)` is unqualified and
+   the row is `o(1)` only if `ln(1/eps) = o(n)`. At fixed `n` it diverges
+   linearly in `ln(1/eps)` (`29 149` layers at `n=1024`, `ln(1/eps)=1e7`); on
+   `ln(1/eps) = c*n` it plateaus at `-c(q^2+1)/(2 ln^2(1/lambda_inf))`. Fix
+   together with F93: \S2.4 carries the joint-path sentence that row 6 needs and
+   (13) satisfies, so the caveat is currently attached to the wrong equation.
+   *Theo.* **Follow-up, not a claim:** the other three `lambda_inf`-based rows in
+   that table share the exposure by construction; I did not score them.
+9. **F100 / correction** — **my C26 report said E2 shares row 6's convergence
+   domain. That was wrong.** `E2 = (g_inf/g_n) x row 6` converges on every path
+   with `n->infinity` at `O(1/n)`, verified to `theta=3`; row 6 diverges there.
+   So the cheapest repair of the domain is one multiplicative factor on the
+   existing row. Does not change the F96 recommendation (`new+`), but E2 is now
+   the fallback rather than a middle option — with F95(b)'s sign warning, since
+   its `-1.21/n` floor is the optimistic direction.
+
+Also worth carrying to whoever owns \S2.4: **(13) is not simply a worse row 6.**
+It carries `lambda_*(n,q)`, which buys it a domain row 6 does not have (it
+converges when `eps->0` faster than `e^-n`, where row 6 plateaus). F93 stands —
+two formulas for one row, and the box under-reports `0.323` layers at fixed
+`eps` — but the two are **incomparable**, not ordered.
+
+### C26c — the user's decisions, and one finding that changes how the figure is read
+
+**Decisions taken by the user 2026-09-01 (record them, do not re-litigate):**
+- **Summary table row 6 -> E2.** `T = [p ln n - W_{-1}(-g_inf e^{-C0} eps)]/g`,
+  chosen on readability. It also repairs F99's domain defect
+  (F100). The row's `+o(1)` no longer needs the `ln(1/eps) = o(n)` qualifier
+  once E2 replaces it -- **but check that before deleting the qualifier**, and
+  note E2's `-1.21/n` floor is the optimistic direction (F95b).
+- **`new+` goes in the derivation** as the most accurate convenient form, not
+  in the summary table.
+- \S2.4's statement-of-results form is still open; see F101.
+
+10. **F101** — against the **measured** data (not `eq:zero`), the four
+    converging forms are indistinguishable — their spread is `17%-27%` of
+    `eq:zero`'s own residual at every plotted `n` — and **row 6 is the most
+    accurate of the five over `n = 6..256` because two errors of opposite sign
+    cancel there.** The `fig_addstrong` caption notes the observation and not
+    the mechanism, which points a reader at the worst-domain form. Caption fix
+    specified in the finding. *Theo.*
+
+**Ready to paste:** `_agents/correctness-auditor/addstrong_forms.tex` — the kit,
+the template table and all four forms at general `q` and at `q=2`, verified to
+`7.0e-8` layers at its printed precision, compiles under this repo's preamble
+(checked with `tectonic`, which is in the `rqc-t2` env).
+
+### C26c note — if the table and \S2.4 take DIFFERENT members of {E2, E3}, they differ by one character
+
+Live risk in the current plan (user leaning E2 for the summary table, E3 for
+\S2.4). In general-`q` display form the two equations are:
+
+    E2:  T = [ (alpha+1/2) ln n - W_{-1}( -ln(1/lam_*(INFINITY,q)) * A * eps ) ] / ln(1/lam_*(n,q))
+    E3:  T = [ (alpha+1/2) ln n - W_{-1}( -ln(1/lam_*(  n     ,q)) * A * eps ) ] / ln(1/lam_*(n,q))
+
+with `A` the same amplitude block. **They differ by one character**, and they
+are 0.05-0.09 layers apart at the `n` the figures plot. A document carrying both,
+four pages apart, is a transcription hazard of exactly the class that produced
+the `2.4495`/`2.6733` slip -- and worse, because here BOTH are correct, so
+nothing downstream disagrees when they are swapped.
+
+**DEFERRED by the user 2026-09-01** -- recorded as a possible change, not a
+blocker; they are considering differentiating the summary table from the
+statement of results deliberately, in which case a difference between the two
+is a design choice rather than a slip. **If it is deliberate, it still has to
+be loud** -- different symbol names, not `infinity` versus `n` inside one
+subscript, because both forms are correct and nothing downstream disagrees
+when they are swapped.
+
+Earlier recommendation, kept for the record: one of {E2, E3} in both places. The tension is real and small:
+E2's `q=2` table row is shorter to print (its `W` argument is the single
+constant `-1.2646334 eps`), E3's definition tree is smaller (`lam_*` at one
+argument, no `lam_inf`). If they must differ, the difference has to be loud --
+different symbol names, not `infinity` versus `n` inside one subscript.
+
+**House style, `\log` vs `\ln`.** User's convention is `\log` for the natural
+log. `_agents/correctness-auditor/addstrong_forms.tex` is now `\log` throughout.
+The documents are not: `\ln` appears **125** times in
+`families/perfect_matching/theory.tex`, **86** in `theory/epsilon_scaling.tex`,
+**117** in `theory/approximations.tex` (against 4 / 2 / 1 uses of `\log`). So
+pasting the snippet as-is introduces a mixed convention inside one section.
+Either convert a whole document at a time or leave the snippet on `\ln`; do not
+land a section that uses both.
+
+### C26d — the E3 row is IN `theory.tex` (user-directed, 2026-09-01)
+
+`families/perfect_matching/theory.tex` \S2.4: `eq:rv-addstrongexplicit` replaced.
+It is now `E3`, with `omega(q)` added to the subsection's definition gather.
+`lambda_*` (eq:rate) and `Lambda` (\S eigenspace) are referenced, not repeated;
+`alpha(q)` stays because \S2.4 is where it is first defined. Notation per user:
+`\log`, and `log lambda_*(n,q)` rather than `-log lambda_*(n,q)^{-1}`, which
+removed every reciprocal from the row. Equation numbers shifted: the implicit row
+is now (13) and the explicit row (14).
+
+**Verified after landing.** `omega` read back out of the `.tex` at its printed
+7 s.f. and the boxed row re-evaluated from the compiled expression: agrees with
+the audited `E3` to `5.96e-08` layers over `q = 2,3,5`, `n = 8..1e6`,
+`eps = 1e-1..1e-20`. The three gap numbers quoted in the new prose recomputed:
+`0.1307 / 0.0192 / 0.0059` at `q=2`, `n = 80/1024/4096`, and `0.0682 / 0.0610`
+at `n=80`, `q = 3/5`. Compiles clean under `tectonic` (no new undefined
+references; `sec:f-addstrong` resolves).
+
+**I changed no Python. The test suite was not re-run** -- nothing it covers moved.
+
+**Still open, and all of it is now downstream of one figure:**
+1. **The figure remake.** Purpose is fixed: show how the form differs from the
+   real data. It must plot **(14)**, not `addstrong_zero_depth_form`. Two things
+   the caption has to carry: (a) `(14) - T_exact` changes sign inside the plotted
+   range, at `n ~ 403` (`eps=1e-2`) and `n ~ 801` (`eps=1e-4`) -- on the
+   `|.|`-log panel each is a downward spike that reads as an artefact without a
+   sentence; (b) below `n ~ 500` the panel is `eq:zero`'s remainder, not the
+   closed form's (`eq:zero`'s share of `|E3 - T_exact|` is 99-112% at every
+   `n <= 80`). *Iggy.*
+2. **F98(a) now bites harder.** `figures/form_pm.py:367`'s docstring claims to
+   draw `eq:rv-addstrongexplicit`; that label now holds a *different formula*
+   than when the docstring was written, and it is still not the line drawn.
+   Resolved by item 1.
+3. **F99** -- summary row 6's unqualified `+o(1)`. Untouched: the user deferred
+   the row's form pending a possible re-scoping of the summary table. The row as
+   it stands still needs `ln(1/eps) = o(n)`.
+4. **F101's dashed line.** \S2.4 and the summary table now state different rows,
+   which is the deferred E2/E3 question in a new place. Whatever the table ends
+   up carrying is what the dashed reference should be.
+
+### C26e — the figures now draw the row \S2.4 states (user-directed, 2026-09-01)
+
+**`figures/pm_series.py`** gained `addstrong_omega(q)` and
+`addstrong_e3_depth_form(n, eps, q)`. `omega` is written as the document prints
+it, not as `exp(-C0)`, and **raises if the two disagree by more than `1e-13`
+relative** -- the transcription is checked, not trusted.
+`addstrong_e3_depth_form` returns `None` where the `W_{-1}` argument leaves
+`[-1/e, 0)`: `n = 2` (where `lam_* > 1`) and the large-`eps` end.
+
+**`figures/form_pm.py`**: `fig_addstrong` and `fig_addstrong_q` both draw
+`addstrong_e3_depth_form`. Right panel is `|that line - those dots|`, nothing else.
+
+**Two lines removed from `fig_addstrong` -- a judgement call, overrule freely:**
+- `addstrong_zero_depth_form` (the implicit solve). \S2.4 derives the boxed row
+  from it; it is not what \S2.4 states, and the two differ by `<= 0.131` layers
+  at `n >= 80`, so drawing both put two indistinguishable curves on the left and
+  made the right panel ambiguous about which row was being scored.
+- **the dashed row-6 reference.** F101: it is the *more* accurate of the two
+  against this data over `n = 6..256` (`-0.29` against the boxed row's `+0.41`
+  at `n=80`), and it is so by cancellation, while its own remainder needs
+  `ln(1/eps) = o(n)`. One line puts it back once the summary table's row is
+  settled and the caption can say what it is for.
+
+**Captions regenerated, and one stale set found.** `fig:pmaddstrongq`'s
+residuals (`-0.014 / +0.023 / +0.048` at `n=4096`, and the `+0.947 -> -0.001`
+sequences) were computed against the OLD line; now `-0.015 / +0.023 / +0.048`,
+quoted at the target the figure draws (`eps=1e-9`) rather than at `1e-20`. The
+`+95 layers at n=4` I suspected was stale is **correct** -- it is the `q=2`,
+`eps=1e-20` cell -- but it was quoted in a figure drawn at `eps=1e-9`, so it now
+reads `+55`, the plotted cell.
+
+**Placement.** `\usepackage{float}`; all six \S2 figures `[h] -> [H]`, so each
+sits immediately after the row it illustrates instead of floating pages away
+(Figure 4 was landing after \S3). **Cost: `[H]` leaves the bottom of the
+preceding page empty.** Revert to `[htbp]` if the whitespace is worse than the
+distance.
+
+**`eps=1e-20` is out of both captions.** It survives at `theory.tex:358`, where
+it is the *range the `O(1/n)` bound was checked over* rather than data anyone
+plots; narrowing it there would discard checked evidence, so I left it. The
+record should keep sweeping to `1e-20`: `addstrong_deep`'s deviation gauge costs
+the same at every target, so the deep end is free.
+
+**Suite: `510 passed, 14 skipped` (101 s).** Every Python change preceded that
+run; everything after was `.tex` and docstring prose.
+
+---
+
+## SF16 — `n = 128` is done exhaustively, and SF15's memory wall is gone — DONE (needs routing) — filed by Sammy Speedster, 2026-09-01
+
+**Filing this notifies nobody. The Manager routes it.**
+**Read:** `_agents/speed-auditor/notes.md` SF16 for the full record;
+`families/perfect_matching/block_chain.py` for the route.
+
+- **The user asked for `n = 128` with no unproven assumptions. It is computed.**
+  `q = 2`, `T <= 40`, all-`h`, four processes each inside the 120 s cap
+  (60.2 / 90.5 / 80.3 / 64.2 s), **peak RSS 0.62 GiB** against SF15's counted
+  **16.94 GiB** for the census route. `h = 1` attains both maxima at every
+  depth; ties `28/16/4` at `T = 1/2/4`. Rows are in
+  `families/perfect_matching/reference/block_chain.json`
+  (`blocks128`, `additive128_{a,b,c}`, `assemble128`).
+
+- **Nothing is assumed.** `h = 1 attains the max` is an OUTPUT. The `h` search
+  is cut by two theorems — a TVD is at most 1, and
+  `TVD(h,T) <= (1/2) sqrt(d(h,2T))` (Cauchy-Schwarz + reversibility) — which
+  exclude **100 of 127 values of `h`** at `n = 128`; the other 27 are computed
+  exactly. `stage_assemble` asserts BOTH halves (the excluded stay under the
+  max; the non-excluded were actually computed).
+
+- **Whoever owns the reach declarations and the status board.** The exhaustive
+  all-`h` range recorded as `exhaustive_all_h=dict(q=2, n_max=...)` and
+  `stab_chain.py`'s reach table are now understated for the shallow claim:
+  it is `n = 128`, not 100. `ARGMAX_SIZES` / `stage_argmax_contiguous`'s
+  "`n = 104` is refused on memory" is still true **of that route** and should
+  say so rather than reading as a family-wide wall.
+
+- **For whoever quotes the recorded `argmax*` additive rows — they carry ~5
+  significant digits at `T = 40`, not 16.** `stage_argmax` records `curves`,
+  the ABSOLUTE gauge, whose floor at `n = 64` is `~1e-14` against a TVD of
+  `1e-10`. Demonstrated, not inferred: the two layer builds agree to `8.2e-15`
+  in the same deviation gauge, and the recorded `1.98999497e-10` at
+  `n=64, T=40` is `1.99002545e-10` in the deviation gauge. **No published
+  conclusion changes** — it is a 5th-digit effect on a depth-to-reach — but a
+  residual quoted against those rows below `1e-4` relative is reading the
+  gauge, not the physics.
+
+- **`relative_strong` is now cheap enough to be free.** Exhaustive over all `h`
+  and every depth in **0.4 s at `n = 128`** (the whole cost is the one layer
+  build). Its per-label diagonal is a sum of NON-NEGATIVE spectral terms, so it
+  **never floors** — unlike the deviation-gauge route, which needs rescaling
+  and reports a `floored_from`. Whoever owns `relative_strong`'s deep-depth
+  numbers may want to re-read them off this route.
+
+- **Theo Theorist, if the Manager wants it tightened.** Two things are used as
+  theorems and cited rather than written into `theory/`: (B2), the isotypic
+  block decomposition with `h`-independent blocks and the Hahn transform as the
+  symmetry-adapted basis; and the `chi^2` certificate. Both are standard and
+  both are *measured* here (blocks rebuild every `h` to `2.8e-16`; the
+  certificate is tested at every `h` in `tests/test_pm_block_chain.py`), so
+  this is about the written record, not about doubt.
+
+**Blocked-by:** nothing. **Blocks:** the plotted depth series gaining
+`n = 128`, which SF15 recorded as unreachable and which is now reachable.

@@ -4782,3 +4782,670 @@ F69.
   kernel.
 - **`theory.pdf` against `theory.tex`.** Not rebuilt; every `.tex` reading above
   is of the source.
+
+---
+
+# Review C26 — 2026-09-01, Adam Auditor — the strong-additive `T` equation
+
+**Assignment.** `families/perfect_matching/addstrong_T_equation_notes.md` (landed
+in `ed62e7d`), which diagnoses `theory.tex` \S2.4 eq (13)
+(`eq:rv-addstrongexplicit`) and proposes a Lambert-W closed form that keeps
+`lambda_*(n,q)` exact. It asks for a second pair of eyes.
+
+**Method.** Every constant recomputed from `AD.constants(q)`; eq (13)
+transcribed *from the LaTeX source*, not from the note, and cross-checked
+against a compact rewrite (agree to `3.6e-15`). The proposed form checked
+against a bisection solve of `tau1*g_n - ln(tau1) = D` that uses no Lambert W at
+all. Reference throughout is `AD.zero_form_depth` (`eq:zero`), the note's own
+reference. `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2, scipy
+1.18.0). Range: `q in {2,3,5}`, `n = 2..1e14`, `eps = 1e-1..1e-300`.
+
+## What checked out
+
+- **Every number in the note's four tables reproduces to the digit** — `solid`,
+  `row6`, `eq13` and `new` columns, and the `eps` and `n` sweeps of \S2. I found
+  no arithmetic error anywhere in it.
+- **The note's \S3 derivation is right, and its Lambert-W step is exact.** The
+  `p*(1-g_n/g_inf)*ln n` term is correctly derived and correctly explained. See
+  F95 for the independent no-W check.
+- **The note's \S2 conclusion is right**: eq (13) is not "arbitrarily wrong at
+  small `eps`". Its `n -> infinity` floor decays like `~C/ln(1/eps)` — `0.374`,
+  `0.324`, `0.234`, `0.144`, `0.084`, `0.042`, `0.024`, `0.014` layers at
+  `eps = 1e-1, 1e-2, 1e-4, 1e-9, 1e-20, 1e-50, 1e-100, 1e-200`. So eq (13)'s
+  `+o(1)` **on the joint path is defensible**; what is not defensible is F93.
+
+### [correctness] F93 — eq (13) IS the summary-table row that was corrected six hours earlier; the correction reached the table and not the box — OPEN
+**Where:** `families/perfect_matching/theory.tex:340-357` (`eq:rv-addstrongexplicit`),
+against the same file's `:114-119` comment.
+
+**Finding.** Not a family resemblance — an identity. Writing
+`K = e^{C0}/g_inf` and `g_n = ln(1/lambda_*(n,q))`, `g_inf = ln(1/lambda_inf)`:
+
+    eq (13)              = (1/g_n)   * ln( K n^p ln(1/eps) / eps ),  K = 0.790743
+    the corrected-away row = (1/g_inf) * ln( 0.7907 n^2.4495 ln(1/eps) / eps )
+
+The same formula, with `lambda_*(n,q)` in one place where the old row had
+`lambda_inf`. Confirmed numerically: at `eps = 1e-2` the two differ by
+`6.7e-2` layers at `n = 1024`, `1.2e-4` at `1e6`, `1.9e-8` at `1e10`, `2.5e-12`
+at `1e14`. The note's \S5 flags the shared `~0.32` floor as an unresolved
+coincidence it could not explain; it is not a coincidence, and the explanation
+is four lines above the table the note was comparing against.
+
+**Consequence, which is the part that matters.** `theory.tex` now states two
+different depths for the same row: the summary table gives
+`2.6733 ln n - 1.0914 W_{-1}(-1.2646 eps)`, and the \S2.4 box gives a formula
+that the table's own correction comment identifies as wrong. The box
+**under**-reports: `-0.335` layers at `n = 1024`, and it never improves —
+`-0.323` at every `n >= 1e5` (see F95 on the sign). Under-reporting depth is
+the direction that issues a design certificate the circuit has not earned.
+
+Note also `theory/epsilon_scaling.tex:336` — the fix list that produced the
+current \S2.4 — names `eq:rv-addstrongdepth` and only that label. \S2.4 has two
+equations and the second is derived from the first, so a fix list naming one
+label left the other standing.
+
+**Suggested fix.** Replace (13) with F96's form (preferred — it is the only
+candidate that is accurate inside the certified range), or, if \S2.4 is to carry
+no explicit solve, delete the box and cross-reference row 6. Do **not** leave
+the two in the same document.
+
+### [correctness] F94 — the comment that fixed row 6 mis-states the bug it fixed; applying it as written makes the row 1.6 layers worse — OPEN
+**Where:** `families/perfect_matching/theory.tex:114-119`.
+
+**Finding.** The comment says the old row "had ... an extraneous `ln(1/eps)`
+factor that does not belong at this order -- it matched only the LEADING term of
+this row's own Lambert-W expansion (`T = (p/g) ln n - L1/g`, `L1 = ln(kappa eps)`)".
+Both halves are wrong. Error against row 6 in layers (`q=2`, `n=1e8`;
+`n`-independent):
+
+| `eps` | 1-term (`L1`) | 2-term (`L1-L2`) | the old row |
+|---|---|---|---|
+| `1e-1` | `-1.285` | `-0.492` | `-0.374` |
+| `1e-2` | `-1.990` | `-0.381` | `-0.324` |
+| `1e-4` | `-2.657` | `-0.262` | `-0.234` |
+| `1e-9` | `-3.452` | `-0.157` | `-0.144` |
+| `1e-20` | `-4.263` | `-0.089` | `-0.084` |
+
+The old row is the **two**-term truncation, not the one-term: its `ln(1/eps)`
+factor *is* `L2 = ln(-L1)`, with `ln kappa` dropped from the inner log
+(`ln ln(1/eps)` vs `ln ln(1/(kappa eps))`, worth `+0.057` layers at `eps=1e-2` of
+the residual `0.324`; the rest is `L3` and beyond). So the `ln(1/eps)` factor
+belongs at that order, and deleting it — the action the comment's wording
+licenses — costs `1.6` layers at `eps = 1e-2`.
+
+The **conclusion** the comment reaches (resum exactly rather than truncate) is
+correct and row 6 is right. It is the reason that is wrong, and this file's
+standing hazard is a right conclusion reached by wrong reasoning surviving
+because the conclusion is right.
+
+**Suggested fix.** Rewrite `:114-119` as: *the previous row was this row's own
+`W_{-1}` expansion truncated after two terms (`L1 - L2`), with `ln(1/eps)`
+standing in for `ln(1/(kappa eps))`; the truncation error is `n`-independent and
+decays only like `C/ln(1/eps)` (`0.32` layers at `eps=1e-2`, `0.08` at `1e-20`),
+so it never closed at any `n`.*
+
+### [correctness] F95 — the proposed form is correct and its algebra is exact; but the note's error column signs are inverted, and the inversion hides which forms are optimistic — OPEN
+**Where:** `families/perfect_matching/addstrong_T_equation_notes.md` \S2, \S4, \S5.
+
+**Finding, three parts.**
+
+**(a) The algebra is exact — independently confirmed.** I solved
+`tau1*g_n - ln(tau1) = D` by bisection on the upper branch (`tau1 > 1/g_n`),
+using no Lambert W, and compared to the note's closed form over
+`q in {2,3,5} x n in {8,16,64,1024,4096,1e6,1e10} x eps in {1e-1,1e-2,1e-9,1e-20}`:
+**worst disagreement `2.8e-14` layers.** So the `W_{-1}` step introduces nothing,
+and the entire residual of the new form is approximation (1). The note's \S3
+claim is upheld, and now also at `q = 3` and `q = 5`, which it did not check
+(eq (13) is stated at general `q`, and `fig:pmaddstrongq` draws `q = 3, 5`).
+
+**(b) The signs.** All three columns of \S4 in **one** convention, `form - solid`:
+
+| `n` (`eps=1e-2`) | row 6 | eq (13) | new |
+|---|---|---|---|
+| `16` | `-3.2418` | `-0.7643` | `+0.1593` |
+| `64` | `-0.9073` | `-0.4522` | `+0.0343` |
+| `1024` | `-0.0784` | `-0.3352` | `+0.0021` |
+| `4096` | `-0.0225` | `-0.3269` | `+0.0005` |
+| `1e10` | `-0.0000` | `-0.3235` | `+0.0000` |
+
+The magnitudes are all right. The `eq13` and `new` columns carry the opposite
+convention from the `row6` column beside them, and \S2's whole `eps` table is in
+the flipped one too. Read as printed, row 6 and the new form appear to err the
+same way and eq (13) appears conservative. In fact **the new form is the only
+one of the three that over-reports depth; row 6 and eq (13) both under-report.**
+Over-reporting is safe here and under-reporting manufactures certificates, so
+the sign is the finding, not a presentation detail. Verified positive at every
+`(n, eps, q)` I checked: `q=3` and `q=5` give `+0.858/+0.725` at `n=4` down to
+`+0.0003` at `n=4096`.
+
+**(c) It needs a domain guard, and without one it returns a plausible number
+where the exact solve correctly returns `None`.** At `n = 2`,
+`lambda_*(2,q) = lambda_inf + 1 > 1`, so `g_n < 0` and the `W_{-1}` argument goes
+**positive** (`+4.56e-4` at `q=2`), outside `[-1/e, 0)`. `scipy`'s `lambertw`
+then returns a complex value and `.real` silently yields
+
+    q=2: T = -28.04     q=3: T = -68.42     q=5: T = -223.99
+
+where `AD.zero_form_depth` returns `None`. This is `addstrong_deep.py:236`'s own
+stated principle ("a form that silently changes sign is the kind of thing that
+ends up plotted") arriving through a different door.
+
+Related, and it applies to any implementation: eq (13) as literally written
+forms `n^{alpha+1/2}/eps`. That overflows float64 near `n = 1e126`, and at
+`eps = 1e-300` it overflows by `n = 1e12` — I hit it. `addstrong_depth_form`'s
+docstring already records this hazard for the same power; keep it in logs.
+
+**Suggested fix.** (a) nothing. (b) restate both tables in `form - solid` and say
+in one sentence which forms are optimistic. (c) `return None` unless
+`-1/e <= z < 0`, mirroring `zero_form_depth`'s `tau1 <= 0` guard; note
+`addstrong_lambertw_depth_form` has the same latent gap (its argument leaves the
+branch at `eps > 0.2909` at `q=2`), harmless at the published targets but
+undefended.
+
+### [correctness] F96 — the note's remaining open item is already answered by this repo: the residual has a closed form, and folding it in costs one term and makes the closed form exact across the whole certified range — OPEN
+**Where:** the note's \S5 bullets 2 and 3; `theory/epsilon_scaling.tex:437`.
+
+**Finding.** The note leaves open whether Lambda's `(1 + g1*delta + ...)`
+correction can be captured, and objects that the new form "doesn't buy much over
+the plain exact solve in the range that's actually certified" (`n <= 80`). Both
+resolve, and the constant needed is already printed in the project.
+
+Measured law, confirmed to 4-5 digits:
+
+    new - solid = -(g1 q^2 / n) / (g_n - 1/tau_1) + O(1/n^2)
+
+`n*(new-solid)` measured vs predicted at `q=2`: `2.52613/2.52144` (`eps=1e-1`,
+`n=256`), `2.11442/2.11440` (`eps=1e-2`, `n=1e5`), `1.80949/1.80947`
+(`eps=1e-20`, `n=1e5`). The divisor is `g_n - 1/tau_1`, not `g_n` — that is the
+`tau1` self-consistency, and it is why the residual is `eps`-dependent
+(`2.56/n` at `eps=1e-1` falling to `1.81/n` at `1e-20`).
+
+**`g1` is not a new constant.** In closed form
+`g1(q) = -(q^2+1) alpha(q) / (2 q^2 (q^2-1))` = `-0.406154 / -0.190148 /
+-0.084985` at `q = 2/3/5`, and `-g1 q^2/g_inf = (q^2+1)/(2(q^2-1) ln m)` =
+`1.773036 / 1.063311 / 0.828330` — which is exactly `eq:current`'s `-1.773/n`
+term, identified as "`g_1 delta` read in layers" at
+`theory/epsilon_scaling.tex:437`. Matches to all printed digits.
+
+**"new+"** — the note's form with the single substitution `C0 -> C0 + g1 q^2/n`:
+
+| `n` (`eps=1e-2`, `q=2`) | 4 | 8 | 16 | 32 | 64 | **80** | 128 | 1024 |
+|---|---|---|---|---|---|---|---|---|
+| new | `+1.7449` | `+0.4089` | `+0.1593` | `+0.0718` | `+0.0343` | `+0.0272` | `+0.0168` | `+0.0021` |
+| new+ | `+0.2862` | `+0.0322` | `+0.0062` | `+0.0014` | `+0.0003` | `+0.0002` | `+0.0001` | `+1e-6` |
+
+`O(1/n^2)` with amplitude `1.29` (`q=2`), `0.63` (`q=3`); `26x` better at
+`n=16`, `105x` at `n=64`; flat in `eps` (`+0.0067` to `+0.0055` over
+`eps = 1e-1..1e-20` at `n=16`). **At `n = 80` — the top of the verified range —
+`new+` is `2e-4` layers from the exact solve**, so inside the certified range
+the closed form and the implicit solve stop being two different numbers. That
+retires the note's \S5 objection.
+
+`g1` must come from the closed form, not a numerical limit — see F97.
+
+**Suggested fix.** Put `new+` in \S2.4 in place of (13) (F93). Keep row 6 in the
+summary table unchanged: it is a function of `eps` alone, which is what a table
+row has to be, and \S2.4's box already has room for `lambda_*(n,q)`. The note's
+"real complexity jump" objection is fair for the *table* and not for the *box*.
+
+### [correctness] F97 — `C_kappa` is a log-periodic function, not a constant; the `<=1e-10` is a `q=2` number and `q=3`, `q=5` are drawn off the same accessor — OPEN
+**Where:** `families/perfect_matching/addstrong_deep.py:208`;
+`theory/epsilon_scaling.tex:426-427`.
+
+**Finding.** `constants()` says of the `d = 1e-60` probe: "the limit converges as
+a power, so any `d` far below the smallest `q^2/n` in the sweep gives the same
+float". It does not converge — it converges to a log-periodic function of
+`ln d`. Sampling one period of `ln m` at 24 points, at three probe decades
+(`1e-6`, `1e-20`, `1e-60`), the peak-to-peak relative spread of `C_kappa` is
+
+    q=2: 9.6e-11      q=3: 1.8e-6      q=5: 2.7e-4
+
+and it is probe-independent to two digits across those three decades, so it is
+the genuine oscillation and not float noise. `epsilon_scaling.tex:427` states
+`<=1e-10` **at `q=2`** — correct, correctly qualified, and matched exactly by my
+`9.6e-11`. Nothing states the amplitude at the other two `q`, and
+`fig:pmaddstrongq` draws them.
+
+**No published number is wrong.** The effect on a depth is `<= 1.0e-4` layers at
+`q=5` and `<= 1.1e-6` at `q=3`. I am filing it because of where it does bite: it
+destroys any attempt to read Lambda's `O(delta)` coefficient numerically at
+`q=5`. `R(delta)/delta` off `log_Lam_boundary` returns `-4.0e-5` at
+`delta=1e-3` and `-1.47` at `delta=1e-4`, against the true `g1 = -0.084985` —
+wrong by three orders and then by the sign of nothing at all. At `q=3` it fails
+from `delta <= 1e-5`. This is why F96's `g1` is quoted from the closed form.
+
+**Suggested fix.** One sentence in `constants()`: the limit is periodic in
+`ln delta` with period `ln m`; relative amplitude `9.6e-11 / 1.8e-6 / 2.7e-4` at
+`q = 2/3/5`, i.e. `<= 1.0e-4` layers, and **do not** difference against it to
+extract sub-leading terms. Same range qualifier on `epsilon_scaling.tex:427`.
+
+### [correctness] F98 — two stale equation labels in the code that names these rows — OPEN
+**Where:** `figures/form_pm.py:367`; `figures/pm_series.py:353`.
+
+**Finding.** (a) `fig_addstrong`'s docstring says it draws "eq:rv-addstrongdepth
+/ eq:rv-addstrongexplicit". It draws `addstrong_zero_depth_form`
+(`= eq:rv-addstrongdepth`) and `addstrong_lambertw_depth_form` (`=` summary table
+row 6). **`eq:rv-addstrongexplicit` — the boxed (13) — is not drawn, not
+evaluated, and has no verification anywhere in the repo**, while being the only
+explicit `T` formula for this row in the results section and therefore the one a
+reader copies. That is how F93 survived: the figure that would have caught it
+names it and does not plot it.
+
+(b) `addstrong_depth_form`'s docstring opens "eq:rv-addstrongdepth." and then
+writes the `eq:current` form (naked `n^{alpha+1/2}`, `-(q^2+1)/(2(q^2-1) ln m)/n`).
+Since `1f47af4` rewrote `theory.tex`, that label holds the implicit `eq:zero`.
+
+**Suggested fix.** (a) name the two forms actually drawn, and say `(13)` is
+undrawn until F93 is resolved. (b) point at `epsilon_scaling.tex` `eq:current`,
+which is the equation the body describes.
+
+## What I could NOT check, and why
+
+- **`eq:zero` itself.** Everything above compares closed forms against
+  `AD.zero_form_depth`, the note's own reference. I did not re-run the deviation
+  gauge or check `eq:zero` against chain data. Every statement here is "form X
+  agrees/disagrees with `eq:zero`", never "`eq:zero` is right".
+- **The label claim.** Untouched and unchanged: `new` and `new+` are lower bounds
+  on the notion above `n = 80` in exactly the way the solid line is. A more
+  accurate closed form for the row does not widen the range the row is the
+  notion on, and F96 must not be read as if it did.
+- **`q = 3` and `q = 5` against anything but `eq:zero`.** No dense oracle has run
+  there; unchanged from C22/C25.
+- **`theory.pdf`.** Not rebuilt; all `.tex` readings are of the source.
+
+---
+
+# Review C26b — 2026-09-01, Adam Auditor — the same nine forms, scored by CONVERGENCE DOMAIN
+
+**Why a second pass.** C26 scored every candidate by worst error on a grid
+(`n = 16..4096 x eps = 1e-1..1e-20`). The user's actual question is different and
+better: **along which joint paths `n -> infinity`, `eps -> 0` does the residual
+vanish?** That is the metric the document itself claims in
+(`eq:rv-addstrongdepth`'s "asymptotic along the joint path"), and it reorders the
+candidates. Method: everything reparametrised by `L = ln(1/eps)` rather than
+`eps`, so `L` can scale with `n` without underflow, and every Lambert `W` solved
+as the root of `tau*g - ln tau = D` (agrees with `scipy.lambertw` to `2.8e-14`).
+Paths `L = n^theta`, `theta = 0..3`. `q = 2, 3, 5`.
+
+## The classification
+
+`theta` in `L = n^theta`. All values `form - solid`, layers.
+
+| form | `n->inf`, `eps` fixed | `eps->0`, `n` fixed | `theta<1` | `theta>=1` | converges on |
+|---|---|---|---|---|---|
+| A | `-1.73` | diverges | diverges | diverges | **no path** |
+| B | `-1.99` | diverges | diverges | diverges | **no path** |
+| C | `-0.323` | diverges | `-> 0` | plateau, then diverges | `L->inf` **and** `L=o(n)` |
+| D | `-0.012` | diverges | `-> 0` | plateau, then diverges | `L->inf` **and** `L=o(n)` |
+| row 6 | **`0` exactly** | diverges | `-> 0` | plateau, then diverges | `L = o(n)` |
+| eq (13) | `-0.323` | `-1.21/n` | `-> 0` | `-> 0` | `n->inf` **and** `L->inf` |
+| E2 | **`0` exactly** | `-1.21/n` | `-> 0` | `-> 0` | **every path with `n->inf`**, `O(1/n)` |
+| E3 | **`0` exactly** | `+1.77/n` | `-> 0` | `-> 0` | **every path with `n->inf`**, `O(1/n)` |
+| new | **`0` exactly** | `+1.77/n` | `-> 0` | `-> 0` | **every path with `n->inf`**, `O(1/n)` |
+| new+ | **`0` exactly** | `~1.3/n^2` | `-> 0` | `-> 0` | **every path with `n->inf`**, `O(1/n^2)` |
+
+Each closed form for the three failure modes, all measured:
+
+- **row 6's**: `error ~ -T*delta_g/g_inf ~ -L(q^2+1)/(2 n g_inf^2)`. On `L = c*n`
+  it plateaus at exactly `-c(q^2+1)/(2 ln^2(1/lambda_inf))` — measured
+  `-2.97780` vs predicted `-2.97765` at `c=1`, `-2.06410` vs `-2.06395` at
+  `c=ln 2`. Past `theta=1` it diverges like `n^(theta-1)`.
+- **eq (13)'s**: `-(C0 + ln tau_inf)/(g_inf L) - delta_g/g_inf^2`. The first term
+  is `n`-independent and decays only like `ln ln(1/eps)/ln(1/eps)`
+  (`0.374, 0.324, 0.234, 0.144, 0.084, 0.042, 0.024, 0.014` at
+  `eps = 1e-1 .. 1e-200`); the second is the `O(1/n)` floor.
+- **A and B's**: `-(C0 + ln tau_inf(eps))/g_inf`, which grows like
+  `ln ln(1/eps)`: `-1.03, -4.01, -8.95, -19.85` at
+  `eps = 0.1, 1e-20, e^-4600, e^-1e8`.
+
+**Three of the four converging forms' floors are one already-documented
+constant.** `eq (13)` and `E2` both floor at `-1.206/n`; `E3` and `new` both at
+`+1.773/n`. The second is `-g1 q^2/g_inf = (q^2+1)/(2(q^2-1) ln m)`, i.e.
+`epsilon_scaling.tex:437`'s own `-1.773/n`; the first is that minus
+`delta_g/g_inf`, predicted `-1.2046/n` against measured `-1.206/n`. `new+` is
+exactly the form that subtracts it, hence its `O(1/n^2)`.
+
+### [correctness] F99 — summary-table row 6 carries an unqualified `+o(1)`, and it is not `o(1)` on every path — OPEN
+**Where:** `families/perfect_matching/theory.tex:102` (and the note at `:109-111`).
+
+**Finding.** The row is written `2.6733 ln n - 1.0914 W_{-1}(-1.2646 eps) + o(1)`
+with no path condition. Its remainder is `o(1)` **only if
+`ln(1/eps) = o(n)`**. At fixed `n` it diverges linearly in `ln(1/eps)` — rate
+`2.915e-3` layers per unit at `n = 1024`, predicted
+`delta_g/(g_inf g_n) = 2.917e-3`, so at `ln(1/eps) = 1e7` the row is off by
+`29 149` layers. On `ln(1/eps) = c*n` it plateaus rather than vanishing.
+
+**This is the mirror image of F93 and the two should be fixed together.**
+`\eqref{eq:rv-addstrongdepth}`/(13) carry the sentence "Both are asymptotic along
+the joint path `n->infty`, `eps->0`; neither remainder vanishes in either
+direction taken alone" — which is *accurate for (13)* and is the qualifier
+**row 6** needs and does not have. So the document states the caveat on the
+equation that satisfies it and omits it from the row that does not. F93 remains
+correct (the box under-reports by `0.323` layers at every `n` at fixed `eps`, and
+two formulas for one row cannot both stand) — but **(13) is not simply a worse
+row 6**: it carries `lambda_*(n,q)`, and that is exactly what buys it the fast-
+`eps` domain row 6 lacks. Neither dominates.
+
+**Suggested fix.** Add `ln(1/\varepsilon) = o(n)` to the row's remainder, or
+quote it as `+o(1)` along the joint path with the same sentence \S2.4 already
+carries. **Do not** silently leave it unqualified: an unqualified `o(1)` on a
+depth row is an invitation to evaluate it at `eps = 2^{-n}`, where it is `2.06`
+layers optimistic at every `n`.
+
+**Not checked, and it is the follow-up rather than a claim.** The other three
+`lambda_inf`-based rows in the same table — anticoncentration
+(`1.0914 ln(2.159 n/eps)`), additive weak (`1.0914 ln(1.172 sqrt n/eps)`),
+relative strong (`1.0914 ln(14.64*4^n/(n eps))`) — have the same exposure *by
+construction*, since `1.0914 = 1/ln(1/lambda_inf)` is the `eps`-slope in each
+and the true slope is `1/ln(1/lambda_*(n,q))`. I did not score them against
+their own references (`ladder.py` same-sign for the weak row, `anticon.py`) and
+I am not asserting the defect there.
+
+### [correctness/upgrade] F100 — E2 is domain-equivalent to "new" at one multiplicative factor, and C26 ranked it too low — OPEN
+**Where:** the C26 ladder; `figures/pm_series.py` has no implementation of it.
+
+**Finding, including my own error.** **C26's report said E2 shares row 6's
+convergence domain. It does not, and I was wrong.** `E2 = (g_inf/g_n) x row 6`
+converges on *every* path with `n -> infinity`, at `O(1/n)`, verified at
+`theta = 1, 1.5, 2, 3`: `n x error` is `-1.2265, -1.2100, -1.1875` at
+`n = 256, 1024, 4096` on `theta = 3`, i.e. the same `-1.21/n` floor it has on
+every other path. Row 6 on the same path is `-197053, -3129868, -49986899`.
+
+So the cheapest thing that repairs the domain is **one multiplicative factor on
+the row that already exists**, with no new constants and a derivation behind it
+(`T_exact/T_row6 -> g_inf/g_n`; measured `1.20446` vs `1.20226` at `n=16`,
+`eps=1e-20`). Under the box metric E2 looked like a mediocre middle option
+(`0.637` worst vs `new`'s `0.174`); under the path metric it is `new`'s equal in
+domain and rate, differing only in the sign of its `O(1/n)` floor — and E2's sign
+is the optimistic one, which is the argument for `new+` over it.
+
+**Suggested fix.** If \S2.4 takes `new+` (F96), no action. If statement cost
+decides against `new+`, E2 is the fallback and F95(b)'s sign warning applies to
+it: `-1.21/n` is optimistic. Do not take E3 as the cheap option — F95 already
+records that its accuracy is a cancellation, and its floor `+1.77/n` being
+conservative does not make the cancellation a derivation.
+
+## What I could NOT check, and why — C26b
+
+- **Every domain statement above is a numerical guess from traced paths, not a
+  proof.** I traced `theta = 0, 0.25, 0.5, 1, 1.5, 2, 3` and the pure-`eps` and
+  pure-`n` limits. Nothing here is derived rigorously; the closed forms quoted
+  for the three failure modes are leading-order expansions confirmed against the
+  traces to 3-4 digits, which is agreement, not proof.
+- **Two float floors bound the whole study.** The `form - solid` subtraction
+  loses digits once `tau ~ 1e12` (`theta = 3` past `n = 4096` is garbage and is
+  excluded from every number above); and `C_kappa`'s log-periodic oscillation
+  (F97) caps the reference at `~1e-10` layers at `q=2` and `~1e-4` at `q=5`. No
+  claim above rests on a difference below those.
+- **`eq:zero` itself**, unchanged from C26.
+
+### Addendum to F93 — eq (13) has no branch guard at the LARGE-`eps` end either, and it is the only form that returns a number there
+**Where:** `families/perfect_matching/theory.tex:340-357`.
+
+**Finding.** F95(c) recorded that the proposed forms need a `W_{-1}` domain guard
+at `n = 2`. Checking the other end for this addendum: at fixed `n = 1024`, for
+`eps > 0.223`, `zero_form_depth` and every `W`-based form correctly return `None`
+(the solution would sit at `tau_1 <= 0`, where the row has no content). **eq (13)
+returns a finite, positive, monotone number all the way to `eps -> 1`** — `15.91`
+at `eps = 0.905`, `13.29` at `0.990`, `8.24` at `0.99990` — because it is a bare
+logarithm with no branch structure at all. And it does eventually go negative:
+`eq (13) < 0` for `eps > 0.9999999465` at `n = 1024`, `eps > 0.9985826` at
+`n = 16`.
+
+The negative regime is not one anybody evaluates. **The regime that matters is
+`0.22 < eps < 1`, where eq (13) returns a plausible depth and every other form in
+the document refuses.** That is `addstrong_deep.py:236`'s own named hazard, and it
+is a second reason (independent of F93's accuracy argument) not to leave the box
+standing.
+
+**Suggested fix.** Subsumed by F93 — replacing (13) removes it. If (13) is kept
+for any reason, state its validity window (`tau_1 > 0`, i.e.
+`T > (alpha+1/2)/ln(1/lambda_inf) * ln n`) beside it.
+
+### Correction to my own C26b table — the column header omitted the quantity
+**Where:** my own reporting, not the repo.
+
+The C26b classification table's columns were headed `n->inf, eps fixed` /
+`eps->0, n fixed` with cells like `-1.21/n` and `diverges`, and **nowhere in the
+header did it say the cells were residuals rather than depths.** Read as depths,
+`-1.21/n` says the form predicts a negative depth as `eps -> 0`, which is the
+opposite of true: every form's prediction goes to `+infinity`, and a sweep over
+`n = 4..65536 x ln(1/eps) = 0.05..1e6` returns **zero** negative depths for all
+seven. "row 6 diverges" means a fixed `0.266%` slope error at `n = 1024`
+(`1.09135742` against the exact `1.09427234`), so its prediction is
+`10 913 603` against `10 942 752` at `ln(1/eps) = 1e7` — `0.27%` low, not
+negative.
+
+**This is F95(b) committed by me, one field over.** F95(b) is filed against a
+table whose two columns carried opposite *sign conventions*; mine carried no
+*quantity label*. Both defects make a correct set of numbers say something false,
+and in both cases the numbers themselves were right. Fixed in the artifact: the
+table header now names the quantity, and a panel of actual predicted depths sits
+above it.
+
+### Correction to F95 — E3 is NOT "accurate by cancellation"; it is `new`'s shift applied outside the Lambert W
+**Where:** my own F95 finding, third paragraph.
+
+**What F95 says and why it is wrong.** F95 records that E3 "moves the offset `S`
+from `p/g_inf` to `p/g_n`, which eq:zero does not have", concludes "the error that
+makes it good is the one that cancels the error it introduces", and tells the
+Implementer "do not adopt it as a derived result". The observation is right; the
+interpretation is not.
+
+**The identity.** With `nu = p(1 - g_n/g_inf) ln n` and `z = -g_n e^{-C0} eps`:
+
+    S ln n + nu/g_n  ==  (p/g_n) ln n            (exact, algebraically)
+
+so
+
+    new = S ln n - W_{-1}(z e^{-nu})/g_n
+    E3  = S ln n + nu/g_n - W_{-1}(z)/g_n
+
+**E3 and `new` are the same correction, applied outside and inside `W_{-1}`
+respectively.** Verified as an identity to `1.4e-14` over
+`q=2 x n = 8..4096 x eps = 1e-1..1e-20`. Since
+`dW_{-1}/d ln(-z) = W/(1+W) -> 1`, applying the shift outside is exact in the
+limit and wrong by `~nu/(g_n|W|)` otherwise — measured against predicted:
+`0.2475/0.1967` at `(16, 1e-2)`, `0.0640/0.0601` at `(16, 1e-9)`,
+`0.0095/0.0079` at `(1024, 1e-2)`.
+
+**So the `p/g_n` prefactor is not an error at all** — it is exactly what carrying
+`nu` outside the `W` produces. That also explains the two facts F95 filed as
+symptoms of cancellation: E3's `eps -> 0` floor equals `new`'s exactly
+(`+1.773/n`, because the shift error vanishes as `|W| -> infinity`), and adding
+the `g1` term makes E3 *worse* (`-0.221` vs `-0.088` at `n=16`, `eps=1e-2`) not
+because a cancellation broke but because E3 still carries an
+`O(nu/(g_n|W|))` error of the opposite sign, and `g1` is the smaller of the two.
+
+**Revised guidance for the Implementer.** E3 *may* be adopted as a derived
+result: it is the one-term version of `new`, with a stated error
+`~p(1-g_n/g_inf)ln n / (g_n |W_{-1}|)`. It remains the case that (i) it is
+two-sided where `new` and `new+` are conservative, and (ii) at the `eps` the
+figures actually use it is 2-3x worse than `new` and ~20x worse than `new+`
+(`-0.049` vs `+0.027` vs `+0.0002` at `n=80`, `eps=1e-2`). F96's recommendation of
+`new+` is unchanged; what changes is that E3's ranking no longer rests on a
+defect in its derivation, because there isn't one.
+
+### Presentation forms, verified — the four converging closed forms in one template
+Recorded so nobody re-derives them. With `g = ln(1/lambda_*(n,q))`,
+`g_inf = ln(1/lambda_inf)`, `p = alpha+1/2`, `S = p/g_inf`,
+`kappa = g_inf e^{-C0}`, and `g1 q^2 = -(q^2+1)alpha/(2(q^2-1))`, every form is
+
+    T = (prefactor) * ln n  -  W_{-1}(argument) / (divisor)
+
+| form | prefactor | divisor | argument |
+|---|---|---|---|
+| row 6 | `p/g_inf` | `g_inf` | `-kappa eps` |
+| E2 | `p/g` | `g` | `-kappa eps` |
+| E3 | `p/g` | `g` | `-kappa eps (g/g_inf)` |
+| new | `S` | `g` | `-kappa eps (g/g_inf) n^{S g - p}` |
+| new+ | `S` | `g` | `-kappa eps (g/g_inf) n^{S g - p} e^{-g1 q^2/n}` |
+
+`g` in closed form, no linearizer call:
+`g = ln[(q^2+1)(n-1) / (2n + q^2 - 1)]` — checked exactly against
+`ladder.lam_star` at `q = 2, 3, 5`.
+
+`n^{S g - p}` is `lambda_*(n,q)^{-S ln n} n^{-p}`, i.e. eq:zero's own
+`lambda_*^{T}` with `T`'s offset `S ln n` folded into the target. Every row of the
+table above verified against the C26/C26b implementations to `1.4e-14` layers over
+`q = 2, 3, 5`, `n = 8..1e6`, `eps = 1e-1..1e-20`. **Printed at 7 significant
+figures the rounding costs `<= 5.9e-6` layers; at 4 figures it costs `~4e-4`.**
+
+### [correctness] F101 — against the MEASURED data, the five forms rank almost exactly backwards from how they rank against eq:zero, and row 6 wins the plotted range for the wrong reason — OPEN
+**Where:** `figures/form_pm.py:365` (`fig_addstrong`), `theory.tex:366-380` (its caption).
+
+**Finding.** C26 and C26b both scored closed forms against `AD.zero_form_depth`
+(`eq:zero`). The statement-of-results figure scores them against the **exact
+chain data**, which is a different quantity: it carries `eq:zero`'s own
+approximation error on top. Below `n ~ 500` that error dominates everything
+this audit has been measuring, and it has the **opposite sign** to row 6's rate
+error.
+
+`T_form - T_exact` against `addstrong_depth`'s measured depths, `q=2`,
+`eps=1e-2` (layers):
+
+| `n` | E2 | E3 | new | new+ | row 6 | `eq:zero` |
+|---|---|---|---|---|---|---|
+| 16 | `+2.245` | `+2.532` | `+2.780` | `+2.627` | **`-0.621`** | `+2.621` |
+| 64 | `+0.472` | `+0.531` | `+0.621` | `+0.587` | **`-0.321`** | `+0.587` |
+| 80 | `+0.361` | `+0.408` | `+0.484` | `+0.457` | **`-0.289`** | `+0.457` |
+| 256 | `+0.050` | `+0.064` | `+0.094` | `+0.085` | `-0.183` | `+0.085` |
+| 1024 | `-0.074` | `-0.070` | **`-0.061`** | `-0.063` | `-0.141` | `-0.063` |
+| 4096 | `-0.113` | `-0.112` | **`-0.109`** | `-0.110` | `-0.132` | `-0.110` |
+
+Two consequences, and the second is the finding.
+
+**(a) The four converging forms are indistinguishable on this figure.** Their
+spread is `17%-27%` of `eq:zero`'s own residual at every plotted `n` except
+`n = 256` and `1024`, where the residual is crossing zero and the ratio is
+meaningless. `new+` reproduces the currently-plotted solid line to `<= 0.006`
+layers at every `n >= 16`. **So on the statement-of-results figure there is no
+accuracy axis left to trade against readability, and the choice among the four
+is a readability choice.** That is a real result and it should be said, not
+left for a reader to infer from four overlapping curves.
+
+**(b) Row 6 is the most accurate of the five over `n = 6..256`, and it is the
+one with the worst convergence domain (F99).** Its `-0.62` at `n=16` against the
+data is `4x` better than any of the four; its `-0.32` at `n=64` is `1.5x`
+better. This is not a virtue: row 6 is `-3.24` layers from `eq:zero` at `n=16`
+(C26), so what the figure shows is **two errors of opposite sign partially
+cancelling**, and the cancellation is what makes the worst-domain form look
+best on the plot. The existing caption gets close — "below `n \approx 200`,
+tracks the exact data at least as well as the solid line does" — but
+"at least as well" understates it (`-0.06` vs `+10.3` at `n=6`) and, more
+importantly, **states the observation without stating that it is a
+cancellation.** A reader choosing a row off that figure would choose row 6.
+
+**Suggested fix.** Whichever form \S2.4 takes, the caption must say: (i) the
+residual panel below `n \approx 500` is dominated by `eq:zero`'s own error and
+not by the closed form's, so it does not rank the closed forms; (ii) row 6's
+smaller residual there is two errors cancelling and does not survive
+`n >= 1024` or `ln(1/eps) \gtrsim n`. This is the same shape as F94 and the E3
+correction: **an observation that is right, with a mechanism that is not
+stated, pointing the reader at the wrong conclusion.**
+
+**Method note.** Scored with `S.addstrong_depth()` (the accessor `fig_addstrong`
+actually uses), `q=2`, `eps = 1e-2` and `1e-4`, `n = 4..4096`, forms typed from
+`_agents/correctness-auditor/addstrong_forms.tex` at its printed 7 s.f.
+
+### Amendment to F101 — the figure's purpose is stated, and it changes what the caption has to say (and retires one of my own arguments)
+**Where:** F101's suggested fix, clause (i); and my C26c recommendation of `new+`
+for \S2.4.
+
+**The purpose, from the user, 2026-09-01:** the figure exists **to show how the
+form differs from the real data.** Not to isolate `eq:zero`'s error, not to rank
+the closed forms.
+
+**What that retires.** My C26c argument for `new+` in \S2.4 was that it is within
+`0.006` layers of `eq:zero`, so the residual panel would show `eq:zero`'s error
+alone. That is an argument for a figure with a different purpose than this one
+has, and I withdraw it. On the stated purpose the panel should show the residual
+of whatever form \S2.4 states, whatever that residual is made of — and the choice
+of form is then a readability choice, as the user concluded.
+
+**What it sharpens.** F101 clause (i) said the residual panel "does not rank the
+closed forms". Reworded for the stated purpose: **below `n \approx 500` the
+panel's content is inherited from `eq:zero` and would look nearly identical for
+any of the four candidates** — `eq:zero`'s share of `|E3 - T_exact|` is `99%` to
+`112%` at every `n <= 80`. A reader must not read that panel as a measurement of
+the closed form's own approximation.
+
+**And E3 specifically is a fine line to plot.** Against the measured data, `q=2`
+(layers):
+
+| `n` | 8 | 16 | 80 | 384 | 512 | 1024 | 4096 |
+|---|---|---|---|---|---|---|---|
+| `E3 - T_exact`, `eps=1e-2` | `+6.384` | `+2.532` | `+0.408` | `+0.006` | `-0.023` | `-0.070` | `-0.112` |
+| `eq:zero - T_exact`, same | `+6.395` | `+2.621` | `+0.457` | `+0.022` | `-0.010` | `-0.063` | `-0.110` |
+
+**E3 is at least as close to the data as the exact `eq:zero` solve at every
+`n <= 450` (`eps=1e-2`) / `n <= 950` (`eps=1e-4`), and worse above that by at
+most `0.008` / `0.003` layers.** So replacing the plotted solid line with E3
+does not degrade the figure anywhere; it marginally improves it over the range
+the data actually covers.
+
+**Two things the remade caption must carry** (`figstyle.py`: "the sign is a
+sentence in the caption, not an axis"):
+
+- **The residual changes sign inside the plotted range, twice, at different
+  `n` per target**: `E3 - T_exact` crosses zero at `n \approx 403` at
+  `eps=1e-2` and at `n \approx 801` at `eps=1e-4`. On the `|.|`-log panel each
+  shows as a downward spike, and a reader with no caption reads a spike as a
+  numerical artefact rather than as the form crossing the data.
+- **Row 6, if it stays as the dashed reference, is still the F101 trap**: it is
+  the more accurate of the two over `n = 6..256` (`-0.29` against E3's `+0.41`
+  at `n=80`) by cancellation, and it is the form with the worst convergence
+  domain. If the summary table is going to carry something other than row 6,
+  the dashed line should follow the table, and the caption should say what the
+  dashed line is for.
+
+### [correctness] F102 — `\kappa(q)` is already this family's name for **the one FITTED constant**; reusing it for the derived amplitude block would invert the document's own fitted/derived marking — OPEN
+**Where:** proposed \S2.4 notation; collides with `families/perfect_matching/theory.tex:2102`.
+
+**Finding.** \S2.4's E3 form has a block that depends on `q` alone and is worth
+naming. The natural name is `kappa`. **It is taken, and by the worst possible
+occupant.** `theory.tex:2102`'s symbol table reads:
+
+    kappa(q)   the family's one fitted constant; see \S4   \fitted{20.0876}  \fitted{15.9}
+
+`\kappa` appears **22** times in `theory.tex` (9 as `\kappa(q)`), **73** in
+`theory/approximations.tex`, **34** in `theory/epsilon_scaling.tex`, and
+`theory/approximations.tex` `rem:kappaunc` is an entire remark about why that
+constant's uncertainty does not shrink with data. The block \S2.4 wants to name
+is the opposite object: **derived, zero fitted parameters**, which is the whole
+claim of the row.
+
+So naming it `\kappa(q)` would put a `\fitted`-marked symbol and an unmarked
+derived one under the same letter, three pages apart, in a document that carries
+a `\fitted` macro precisely to keep those apart. That is not a style nit: the
+row's headline is "no fitted constant", and the symbol would say otherwise.
+
+**`A` is also taken** — it is the amplitude, `A = \kappa(q) n \Lambda(q^2(1-1/n))^2/(q^2-1)`
+(`theory.tex:2600`, `epsilon_scaling.tex` `eq:amp`), and the new block is
+essentially its reciprocal, so `A` would be actively misleading. `C_\kappa` and
+`C_\chi` are taken too.
+
+**Free symbols, swept over every `.tex` in the repo:** `\omega` (0 uses),
+`\psi` (0), `\zeta` (0), `\upsilon` (0), `\varrho` (0). `\theta` has 7 uses in
+`convergence_reductions.tex`.
+
+**Suggested fix: `\omega(q)`.** Free everywhere; no standard-function collision
+(`\psi` sits next to `\Gamma(\alpha)` in this very expression and reads as
+digamma; `\zeta` reads as the zeta function); and visually far from `\kappa`,
+which matters because the two constants would otherwise be adjacent in the same
+section. Add it to `theory.tex`'s symbol table beside `\kappa(q)` **unmarked**,
+so the table itself shows the contrast.
+
+    omega(q) = sqrt(2 pi) q^{2 alpha} (q^2-1)^{alpha+3/2} Gamma(alpha)
+               / ( 2 beta(q)^2 log(2q^2/(q^2+1)) )
+
+    omega(2) = 1.3801661   omega(3) = 0.2607110   omega(5) = 0.0304283
+
+Verified against `AD.constants(q)`: `omega(q) = e^{-C_0}` to `4.4e-16`,
+`8.9e-16`, `1.6e-15` relative at `q = 2, 3, 5`. With it, E3 reads
+
+    T = [ (alpha(q)+1/2) log n - W_{-1}( -omega(q) log lam_*(n,q)^{-1} eps ) ]
+        / log lam_*(n,q)^{-1}
+
+and the `q`-only and `n`-dependent halves of the `W` argument sit side by side,
+which is the point of naming it. Definition tree goes from 5 nodes to 6.

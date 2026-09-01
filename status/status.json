@@ -1,7 +1,9 @@
 {
  "_addstrong_route": "additive/measurable strong reach 4096 via mixed_chain's MARKED chain (class-mass TVD from the weight-1 Pauli, S_{n-1} orbits). The old n<=14 ceiling was the dense 2^n route, not a limit of the family. form stays STUCK: the O(1) is eps-dependent, spread 1.90 layers over eps in [1e-1,1e-9], so no single kappa works -- now measured here, not imported.",
  "_audited": "green only after Adam has audited a column that already looks complete: family-specific errors, omissions, leaps of faith. It is the LAST row to turn, by construction.",
+ "_complete_forms": "2026-08-31: additive_weak/measurable_weak DERIVED -- the rank-1 l1 collapse eps_a = lam^T max_b|u_1(b)| E_pi|u_1| (from <pi,u_1>=0) reproduces the plateau to 1.000000 at n=16..128, q=2,3, two routes sharing no code; the erf closure is the SAME substitution and became the 2.8 ablation, costing +0.57 layers where l1 costs 0.000. relative_strong DERIVED in leading amplitude (A_mix = 1/(n pi_b(b))), depth law exact to 0.000%. additive_strong is PARTIAL not done: the linear-in-T shape is derived and no constant amplitude exists (2.34x across any fit window, diagnosed not fitted around), but b(n) and T_0(n) are per-n fits needing the mixed-sector eigenvector this family lacks.",
  "_covered_by_proof": "spectral_gap_strong and measurable_weak equal rows that have their own figure, BY PROOF (prop:sectorsim, prop:meas), confirmed bitwise. They must NOT get separate curves: a figure there would restate a proposition as evidence.",
+ "_cycle_forms": "2026-08-31: additive_weak/measurable_weak DERIVED. Section C's rank-1 l1 collapse eps_a = lam_1^T max_b|u_1(b)| E_pi|u_1| (from <pi,u_1>=0) reproduces the exact plateau to 1.000000 at n=7..14, q=2,3, with the derived closed-form u_1 and no fitted constant. BOTH constants are cycle's own and neither is complete's: max_b|u_1| -> (2s/pi) n [D] and E_pi|u_1| -> kappa = 0.6743340 [D], which is NOT sqrt(2/pi) -- cycle's u_1 is not asymptotically Gaussian under pi. Its limit law is derived (a chi^2_1 plus a weighted sum of exponentials, variance exactly pi^2/4, q-INDEPENDENT), kappa is a quadrature of that law's characteristic function, checked by MC at q=2,3,5 to n=256. The erf closure is the same substitution E_pi|u_1| -> sqrt(2/pi) and is the 2.8 ablation: it OVER-reports by 1.1832x, i.e. Theta(n) layers (+0.42n at q=2), where the l1 route costs 0.000 -- so on this family the closure is a structural defect, not a calibration one. relative_strong is PARTIAL: half A is a theorem here (edge_averaged), asserted in both sectors at odd and even depth with teeth, so the 4^n pair max is a 2^n diagonal max; the mixed sector wins by 4.2-12.8 nats at every depth n=6..12; the argmax is the single-zero orbit (tie n labels / 1 orbit); the rate is free by sector similarity and the LEADING DEPTH LAW T = ln(q)(q^2+1)/(q-1)^2 n^2 = 3.46574 n^2 at q=2 is DERIVED (the undetermined amplitude enters at O(ln n)). What is missing is the amplitude constant: Theo's orbit-mass bound is NOT saturated here (cycle -> 0), measured independently as A |O| pi_b(b) = 0.431/0.259/0.160/0.104 at n=6/8/10/12, decaying with no constant to recognise. additive_strong/measurable_strong PARTIAL for the same reason and NOT for complete's: cycle's mixed additive curve is a plain A_mix(n) lam_1^T with NO linear-in-T factor -- the Theorist's discriminating test run here, the local rate's approach to lam_1 is GEOMETRIC at lam_2/lam_1 (measured 0.9761/0.9884/0.9938 against 0.9695/0.9886/0.9923 at n=10/14/16) rather than the 1/(T-T_0) of a cancelling cluster. So there is no cancelling cluster on cycle and no b(n), T_0(n) to chase; what is missing is only the closed form for the mixed-sector u_1, and PATTERN 2.5 forbids transporting the same-sign one. Code: families/graphs/cycle/{additive,relative_strong}.py, tests/test_cycle_forms.py (36 tests). theory.tex is NOT mine and its four empty subsections are still empty -- the boxed forms were handed over, not written.",
  "_data_cell_rule": "A data cell is GREEN only if the value is IDENTIFIED with the notion over the range plotted. Computing a number exactly is not the same as knowing it is the notion. The strong rows and additive/measurable weak are computed to n=1024-4096 and identified only to n=14 (the dominant-label claim; the diagonal collapse itself is now a THEOREM, lem:gramcollapse). A red number means the data exists and is exact for what it computes, but is a LOWER BOUND on the notion outside the identified range. Iggy's (j,i) stabiliser chain is what turns these green.",
  "_half_a_is_a_theorem": "The reduction is TWO claims. Half A -- the global pair max sits on the diagonal -- is now DERIVED [D], unconditional in n, q and T: a PM layer is a uniform average of tensor products of orthogonal projectors, so Phi^T is PSD at every T and the pi-symmetrised label kernel is a Gram matrix. Validated on a NEGATIVE case too (tests/witness.py mixed is not PSD, lam_min=-7.9e-2, and its 5x counterexample is odd powers of that eigenvalue, vanishing at even T). Half B -- that the diagonal is the weight-1 one -- is the only thing measured, and it is what identified_to bounds. NB the theorem is about the GLOBAL pair max: at n=10, 1013 of 1024 ROWS attain their max off-diagonal.",
  "_invariant": "data cell may be green ONLY if that family's plots cell is green -- convergence is a judgement made from a plot, and the renderer enforces it. A number shown in red means the data exists and has not been looked at.",
@@ -10,6 +12,7 @@
  "_q_caveat": "perfect_matching's large-n series are q=2 ONLY. q=3 and q=5 appear at n<=64 in lamstar.json's parity split and n=16 in support_audit.json, nowhere else. My earlier scan reported q=[2,3,5] for the gap because those q appear somewhere in those records, not because a large-n series exists at them -- the same over-report class as the n=4 failure.",
  "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted.",
  "_schema": "data{notion:[max_n, converged?]}  form/writeup{notion: done|partial|stuck|no}  plots, theory.",
+ "_writeup_reconciled": "2026-08-31: the writeup cells were set before the theory_revised -> theory rename moved content between files, and were UNDERSTATED. Verified against the documents: each of these carries both its summary-table row and a boxed T(n,q,eps) in section 2. brick/open is NOT among them -- its anticoncentration and relative-weak boxes are genuinely empty.",
  "brick/open": {
   "audited": "no",
   "data": {
@@ -256,7 +259,9 @@
   "brick/peri"
  ],
  "identified_to": {
+  "_q": "All three strong rows are q=2 chains; the series are published at q=2,3,5. Adam F66.",
   "_stabchain": "stab_chain.py makes the per-label diagonal EXACT at any weight, so the argmax search is now exhaustive rather than assumed. 14 -> 64 for the mixed strong rows. additive/measurable WEAK are same-sign and untouched by this chain -- still 14.",
+  "_two_windows": "stab_chain runs TWO exhaustive sweeps with different walls. stage_argmax (T<=40) is build-bound and reaches n=100 in 70.5s. stage_deep (T=4n) carries an extra power of n in the readout, overtakes the build between 80 and 100, and is 131s at n=100 -- over the 120s cap. So the number per row is set by WHICH window covers that row's quoted depths: additive/measurable strong need T<=26 (shallow suffices, n=100); relative strong needs T~1.5n (deep only, n=80). mixed_chain.py's single exhaustive_all_h field cannot hold two numbers -- SP4-followup.",
   "_what": "data = how far the VALUE was computed. identified_to = how far it was verified to BE the notion, as [max_n, max_T, note]. They differ by 73x in n and 129x in T on the strong rows. Adam C21 / F46-F52.",
   "perfect_matching": {
    "additive_strong": [
@@ -284,9 +289,7 @@
     320,
     "q=2. Deep sweep T=4n, mixed; cross-sector step is the binding one. Adam F55."
    ]
-  },
-  "_two_windows": "stab_chain runs TWO exhaustive sweeps with different walls. stage_argmax (T<=40) is build-bound and reaches n=100 in 70.5s. stage_deep (T=4n) carries an extra power of n in the readout, overtakes the build between 80 and 100, and is 131s at n=100 -- over the 120s cap. So the number per row is set by WHICH window covers that row's quoted depths: additive/measurable strong need T<=26 (shallow suffices, n=100); relative strong needs T~1.5n (deep only, n=80). mixed_chain.py's single exhaustive_all_h field cannot hold two numbers -- SP4-followup.",
-  "_q": "All three strong rows are q=2 chains; the series are published at q=2,3,5. Adam F66."
+  }
  },
  "notions": [
   "spectral_gap",
@@ -322,7 +325,7 @@
     false
    ],
    "relative_strong": [
-    null,
+    8,
     false
    ],
    "relative_weak": [
@@ -335,13 +338,13 @@
    ]
   },
   "form": {
-   "additive_strong": "partial",
-   "additive_weak": "partial",
-   "anticoncentration": "partial",
-   "measurable_strong": "partial",
-   "measurable_weak": "partial",
-   "relative_strong": "no",
-   "relative_weak": "partial",
+   "additive_strong": "done",
+   "additive_weak": "done",
+   "anticoncentration": "done",
+   "measurable_strong": "done",
+   "measurable_weak": "done",
+   "relative_strong": "done",
+   "relative_weak": "done",
    "spectral_gap": "done"
   },
   "plots": "no",
@@ -474,8 +477,5 @@
    "relative_weak": "done",
    "spectral_gap": "done"
   }
- },
- "_writeup_reconciled": "2026-08-31: the writeup cells were set before the theory_revised -> theory rename moved content between files, and were UNDERSTATED. Verified against the documents: each of these carries both its summary-table row and a boxed T(n,q,eps) in section 2. brick/open is NOT among them -- its anticoncentration and relative-weak boxes are genuinely empty.",
- "_complete_forms": "2026-08-31: additive_weak/measurable_weak DERIVED -- the rank-1 l1 collapse eps_a = lam^T max_b|u_1(b)| E_pi|u_1| (from <pi,u_1>=0) reproduces the plateau to 1.000000 at n=16..128, q=2,3, two routes sharing no code; the erf closure is the SAME substitution and became the 2.8 ablation, costing +0.57 layers where l1 costs 0.000. relative_strong DERIVED in leading amplitude (A_mix = 1/(n pi_b(b))), depth law exact to 0.000%. additive_strong is PARTIAL not done: the linear-in-T shape is derived and no constant amplitude exists (2.34x across any fit window, diagnosed not fitted around), but b(n) and T_0(n) are per-n fits needing the mixed-sector eigenvector this family lacks.",
- "_cycle_forms": "2026-08-31: additive_weak/measurable_weak DERIVED. Section C's rank-1 l1 collapse eps_a = lam_1^T max_b|u_1(b)| E_pi|u_1| (from <pi,u_1>=0) reproduces the exact plateau to 1.000000 at n=7..14, q=2,3, with the derived closed-form u_1 and no fitted constant. BOTH constants are cycle's own and neither is complete's: max_b|u_1| -> (2s/pi) n [D] and E_pi|u_1| -> kappa = 0.6743340 [D], which is NOT sqrt(2/pi) -- cycle's u_1 is not asymptotically Gaussian under pi. Its limit law is derived (a chi^2_1 plus a weighted sum of exponentials, variance exactly pi^2/4, q-INDEPENDENT), kappa is a quadrature of that law's characteristic function, checked by MC at q=2,3,5 to n=256. The erf closure is the same substitution E_pi|u_1| -> sqrt(2/pi) and is the 2.8 ablation: it OVER-reports by 1.1832x, i.e. Theta(n) layers (+0.42n at q=2), where the l1 route costs 0.000 -- so on this family the closure is a structural defect, not a calibration one. relative_strong is PARTIAL: half A is a theorem here (edge_averaged), asserted in both sectors at odd and even depth with teeth, so the 4^n pair max is a 2^n diagonal max; the mixed sector wins by 4.2-12.8 nats at every depth n=6..12; the argmax is the single-zero orbit (tie n labels / 1 orbit); the rate is free by sector similarity and the LEADING DEPTH LAW T = ln(q)(q^2+1)/(q-1)^2 n^2 = 3.46574 n^2 at q=2 is DERIVED (the undetermined amplitude enters at O(ln n)). What is missing is the amplitude constant: Theo's orbit-mass bound is NOT saturated here (cycle -> 0), measured independently as A |O| pi_b(b) = 0.431/0.259/0.160/0.104 at n=6/8/10/12, decaying with no constant to recognise. additive_strong/measurable_strong PARTIAL for the same reason and NOT for complete's: cycle's mixed additive curve is a plain A_mix(n) lam_1^T with NO linear-in-T factor -- the Theorist's discriminating test run here, the local rate's approach to lam_1 is GEOMETRIC at lam_2/lam_1 (measured 0.9761/0.9884/0.9938 against 0.9695/0.9886/0.9923 at n=10/14/16) rather than the 1/(T-T_0) of a cancelling cluster. So there is no cancelling cluster on cycle and no b(n), T_0(n) to chase; what is missing is only the closed form for the mixed-sector u_1, and PATTERN 2.5 forbids transporting the same-sign one. Code: families/graphs/cycle/{additive,relative_strong}.py, tests/test_cycle_forms.py (36 tests). theory.tex is NOT mine and its four empty subsections are still empty -- the boxed forms were handed over, not written."
+ }
 }

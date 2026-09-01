@@ -2668,3 +2668,243 @@ tolerance argument.
   right *with* it and wrong *without* it, and neither statement is complete
   without saying which block. (Recorded as F92 because the family's README does
   not say which either.)
+
+---
+
+## C26 — a fix landed on one of two copies, and the second copy is the one a reader copies
+
+*2026-09-01, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2,
+scipy 1.18.0). Assignment: review `addstrong_T_equation_notes.md`, a handover
+note diagnosing `theory.tex` eq (13) and proposing a Lambert-W replacement.
+Findings F93-F98. I changed no code.*
+
+### The fourteenth shape: the correction reached the SUMMARY and not the DERIVATION
+
+C22's thirteenth shape was a document drifting behind its own figures. This is
+its sibling and it is worse, because the two objects are in the same file.
+
+**Shape.** A row is stated twice in one document — once in the summary table,
+once as a boxed display in the section that derives it. A defect is found and
+corrected in the summary. The boxed display is the same formula and is left
+standing. Now the document states two different numbers for one row, and the
+wrong one is in the section a reader goes to for the derivation, i.e. the one
+they copy.
+
+Here: `theory.tex`'s row 6 was corrected at `cfc35fd` to an exact Lambert-W
+resummation. \S2.4's boxed eq (13) is **algebraically the corrected-away
+formula** — same `K = 0.790743`, same exponent, `lambda_*(n,q)` where the old
+row had `lambda_inf` (they agree to `1.9e-8` layers by `n = 1e10`). The
+correcting comment is 226 lines above the box it does not fix.
+
+> **Standing question, ninth: when a formula is corrected, grep for its SHAPE,
+> not its label.** C22's eighth question was "when a range moved, what else
+> states it?" — grep the number. This one is the same question for an equation,
+> and the number does not help because the two copies are written in different
+> symbols. What found it here was recomputing both and subtracting. The cheap
+> version: the corrected row's own comment quoted the old formula verbatim;
+> grepping the constant `0.7907` out of that comment against the rest of the
+> document would have taken a minute.
+
+**And the fix list that produced \S2.4 named one label.**
+`theory/epsilon_scaling.tex:336` says "`eq:rv-addstrongdepth`: replace by
+`eq:zero`". \S2.4 has two equations and the second is *derived from* the first.
+A fix list that names a label fixes a label; the derived companion has its own
+label and nobody wrote it down. **When an instruction names an equation, ask what
+that equation is the parent of.**
+
+### The figure that would have caught it names the equation and does not plot it
+
+`fig_addstrong`'s docstring says it draws `eq:rv-addstrongdepth /
+eq:rv-addstrongexplicit`. It draws the first and row 6. The second is **not
+plotted, not evaluated, and has no verification anywhere in the repo** — and it
+is the only explicit `T` formula for the row in the results section.
+
+> **A docstring that names two equations and plots two lines is not evidence
+> that those are the same two.** This is C22's "a rule stated in a comment is
+> enforced only where the comment is", one level up: a *citation* stated in a
+> docstring is checked nowhere.
+
+### A right conclusion with a wrong reason, and this time the wrong reason is ACTIONABLE
+
+The comment that corrected row 6 says the old row carried "an extraneous
+`ln(1/eps)` factor that does not belong at this order" and "matched only the
+LEADING term" of the `W_{-1}` expansion. Measured (layers vs row 6, `q=2`,
+`n`-independent), at `eps = 1e-2`: 1-term `-1.990`, 2-term `-0.381`, old row
+`-0.324`. The old row is the **two**-term truncation; its `ln(1/eps)` *is* the
+second term `L2 = ln(-L1)`, missing only `ln kappa` inside the inner log. So the
+factor belongs, and **deleting it — the action the sentence licenses — costs 1.6
+layers.**
+
+Row 6 is right. The fix was right. The account of *why* is wrong, and it is
+wrong in a direction that instructs the next person to break it.
+
+> **When a document explains a defect it has already fixed, the explanation is
+> unverified code.** The fix was tested; the sentence about the fix was not.
+> Recompute the truncations the sentence names and rank them. Three lines of
+> arithmetic. This file's whole premise is that a right conclusion has not been
+> checked — this is the first instance where the unchecked reasoning is a
+> *repair instruction*.
+
+### A sign convention that flips between two columns of one table hides the safety direction
+
+The handover note's every number reproduced to the digit — four tables, two
+sweeps, no arithmetic error. Two of three error columns carry the opposite sign
+convention from the third. As printed, row 6 and the new form appear to err the
+same way. In one convention:
+
+    n=1024, eps=1e-2:  row6 -0.078   eq13 -0.335   new +0.002
+
+**The new form is the only one that over-reports depth; the other two
+under-report.** Under-reporting a depth-to-reach issues a certificate the
+circuit has not earned. Same lesson `prop:balance` (F60/F73) was corrected for
+the same morning, arriving as a presentation detail instead of an inverted
+inequality.
+
+> **On a depth row, an unsigned error is not an error.** Demand one convention
+> per table and a sentence naming which forms are optimistic. A magnitude table
+> that is right to the digit can still say the opposite of the truth.
+
+### Two upgrades — and both were already in the repo
+
+Worth recording because the pattern is C22's "two half-evidences with no join",
+and it repeated twice in one pass.
+
+**(a) The unexplained coincidence was an identity, and the explanation was in the
+file the note was comparing against.** The note flags eq (13)'s `~0.32` floor and
+the old row's `~0.32` floor as a resemblance it "could not pin down". They are
+one formula. The correcting comment quotes the old row verbatim.
+
+**(b) The open item "I have not attempted to capture Lambda's `(1+g1 delta)`
+correction" is answered by a constant the project already prints.**
+`theory/epsilon_scaling.tex:437` identifies `eq:current`'s `-1.773/n` as "`g_1
+delta` read in layers", which gives `g1(q) = -(q^2+1) alpha/(2 q^2 (q^2-1))` in
+closed form. Folding it into the proposed form's `C0` — one added term — takes
+the residual from `O(1/n)` to `O(1/n^2)`: `+0.159 -> +0.0062` at `n=16`,
+`+0.0343 -> +0.0003` at `n=64`, and `2e-4` layers at `n=80`, the top of the
+verified range. That retires the note's own objection that the new form buys
+nothing inside the certified range.
+
+> **Before recording an open item as open, grep the repo for its constant.**
+> Both upgrades here were reads, not computations. The note's author had the
+> harder half — the derivation — and stopped one grep short of the easy half.
+
+### And the residual amplitude has a law, which is what makes it quotable
+
+`new - solid = -(g1 q^2/n)/(g_n - 1/tau_1) + O(1/n^2)`, confirmed to 4-5 digits
+over `eps = 1e-1..1e-20`. The divisor is `g_n - 1/tau_1`, **not** `g_n`: that is
+the `tau_1` self-consistency, and it is the whole reason the residual depends on
+`eps` (`2.56/n` at `eps=1e-1`, `1.81/n` at `1e-20`).
+
+> **"The residual is not negligible at small `n`" is a worse statement than
+> `2.11/n`.** A residual with a fitted-free law can be quoted, extrapolated, or
+> subtracted. The note said the first; three sweeps gave the second. Ask for the
+> law before accepting the adjective.
+
+### A limit that is a log-periodic function, and a tolerance quoted at one `q` for three
+
+`constants()` says the boundary amplitude's probe converges, "so any `d` far
+below the smallest `q^2/n` gives the same float". It converges to a *periodic
+function of `ln d`*. Peak-to-peak relative spread over one period, probe-
+independent across three decades: `9.6e-11` (`q=2`), `1.8e-6` (`q=3`), `2.7e-4`
+(`q=5`). The document states `<=1e-10` **at `q=2`** — honest, and exactly what I
+measured — but `fig:pmaddstrongq` draws `q=3` and `q=5` off the same accessor and
+nothing states the amplitude there.
+
+**Effect on any published depth: `<=1.0e-4` layers. Nothing reported is wrong.**
+It is in this file for where it *did* bite: differencing against that amplitude
+to extract the next-order coefficient returns `-4.0e-5` at `q=5`, `delta=1e-3`,
+against a true `-0.084985`. Three orders, silently.
+
+> **C22 said "quote a sample max with its sample." The same sentence for a
+> tolerance: quote it with its `q`.** And: **a quantity whose accessor takes a
+> convergence probe is a limit only to the accuracy of its own oscillation — do
+> not difference against it.** The failure is invisible because the number
+> returned is smooth, finite and the right order of magnitude at `q=2`.
+
+### C26b — the metric was the finding, and my own ranking was wrong under the right one
+
+Same day, same nine formulas. I scored them by worst error on a grid; the user
+asked the different and better question — **along which joint paths
+`n->infinity`, `eps->0` does the residual vanish?** The ranking changed, and one
+of my own conclusions inverted.
+
+> **Fifteenth shape: a metric that is easier to compute than the claim it stands
+> in for.** The document's claim is "asymptotic along the joint path"; a
+> worst-error box is not a measurement of that claim, it is a measurement of a
+> different and more convenient thing. Both are honest numbers. Only one of them
+> answers the sentence in the paper. **When a row states its own convergence
+> mode, score that mode, not a proxy for it.**
+
+**What inverted.** I reported that `E2` shares row 6's convergence domain. It
+does not. `E2` converges on *every* path with `n->infinity` at `O(1/n)`, verified
+to `ln(1/eps) = n^3`; row 6 diverges on the same path (`-4.998e7` layers at
+`n=4096`). Under the box metric E2 looked like a mediocre middle option; under
+the path metric it is the equal of the best form in domain and rate, at one
+multiplicative factor. **Filed as F100, with the correction stated as mine.**
+
+**And the two forms I had ordered are incomparable.** Row 6 fails when `eps->0`
+fast relative to `n` (`ln(1/eps) = o(n)` is its condition). eq (13) fails when
+`eps` does *not* go to zero (`0.32` layers at every `n`). Each is exact where the
+other breaks, and the single difference between them — `lambda_*(n,q)` versus
+`lambda_inf` — is what does it. **A defect and a capability can be the same
+substitution**, and C26 reported only the defect half.
+
+> **Sixteenth shape, and it is the sharpest one this file has: "X is the buggy
+> old version of Y" can be true and still not license "Y is better than X".**
+> I proved an identity (eq (13) = the corrected-away row with one substitution)
+> and let it carry an ordering it does not imply. The identity was right. The
+> ordering was an inference I did not test, and one path trace refutes it.
+
+**The caveat was attached to the wrong equation.** \S2.4 carries "neither
+remainder vanishes in either direction taken alone" on (13), which *satisfies*
+it; the summary table's row 6, which needs it, says only `+o(1)`. So the document
+qualifies the equation that is honest and leaves the one that is not unqualified
+(F99). **When two statements of one result carry different caveats, check which
+one the caveat is true of** — the presence of a careful sentence somewhere in the
+section is not evidence it is in the right place.
+
+**A cheap technique worth keeping.** Reparametrising by `L = ln(1/eps)` instead
+of `eps`, and solving every Lambert `W` as the root of `tau*g - ln tau = D`,
+removed every overflow and let `ln(1/eps)` run to `1e7` and `n` to `1e12`. Two
+of the four "surprises" in my first pass at this were float artefacts —
+a spurious rise in eq (13)'s tail (I had evaluated the `n->infinity` limit at a
+finite `n = 1e12`, where its own `L/n` term reappears) and a hashed tail on D
+(cancellation, `~1e-10` of numbers `~1e6`). **On a log-scale residual plot,
+compute the float resolution of the subtraction and mask below it**; a plateau at
+the noise floor and a plateau at a real floor look identical and mean opposite
+things.
+
+### C26b coda — I filed F95(b) against someone else's table and then committed it
+
+F95(b): a table whose `row6` column and `eq13` column carried opposite sign
+conventions, so a set of numbers that were right to the digit read as the
+opposite of the truth. I filed it, wrote the lesson ("on a depth row, an unsigned
+error is not an error"), and then published a classification table headed
+`n->inf, eps fixed` / `eps->0, n fixed` with cells like `-1.21/n` and `diverges`
+and **no statement anywhere that the cells were residuals and not depths.**
+
+Read as depths it says the forms predict negative depth as `eps -> 0`. The user
+caught it in one sentence. The truth is the opposite: every form's prediction
+goes to `+infinity`, zero negative depths over `n = 4..65536 x
+ln(1/eps) = 0.05..1e6`, and "row 6 diverges" is a fixed `0.266%` slope error
+whose *absolute* size grows because `T` does.
+
+> **Seventeenth shape: the unit/quantity label is part of the number, and a
+> COLUMN HEADER is where it is usually missing.** `PATTERN.md` 0.7's own
+> incident was `Err` vs `2 Err` in two sections; F95(b) was two sign conventions
+> in two columns; this is a residual with no name in five columns. **Every one of
+> them is a table of correct numbers that says something false, and none of them
+> is detectable by rechecking the arithmetic** — which is why re-running the
+> numbers, my instinct, would never have found it.
+
+Two things to carry, and the second is the uncomfortable one:
+
+- **On any residual table, put the quantity in the header, not the caption.** A
+  caption two lines down does not travel with a column a reader is scanning. And
+  where the residual can be confused with the predicted value, print a few
+  predicted values beside it. That is what I had to add.
+- **Filing a bug class does not inoculate you against it.** I wrote the F95(b)
+  lesson and committed the same class within the hour, in the same document, on
+  the same row. The check that catches it is not knowing the rule — it is reading
+  your own table as a hostile reader would, once, before publishing. **Add that
+  to the pre-publication pass: read the table with no memory of what you meant.**

@@ -1478,3 +1478,218 @@ acted on.** The first re-run of `phase1.py` took `103 s` at load average `29`
 (other agents running); the second took `37.8 s` at load `20`, matching the
 `37 s` on record. Nothing changed in the code between them but the `valid_to`
 line. The `103 s` was the machine.
+
+## 2026-08-31 — Iggy Implementer (complete) — `PATTERN.md` §D: `relative_strong`
+
+`relative_strong.py`, **2.7 s**, writes `reference/relative_strong.json`.
+`q = 2..5`. Suite 421 passed / 10 skipped.
+
+§D is deliberately not a phase list because for a general family the label step
+is a max over `4^n` **pairs** with no dominant-pair theorem and no
+approximation. **It is a phase list here**, for the reason §D itself gives:
+*"wherever the diagonal collapse IS licensed, this notion becomes
+`relative_weak` with a sector max, and the label step, the sign, and the free
+check all return together."*
+
+### Half A — the global pair max is on a diagonal. A theorem here, not a measurement
+
+This family is `edge_averaged`: one Haar two-site gate per layer, i.i.d. across
+depth. A layer is a uniform average of tensor products of orthogonal
+projectors, so `Phi^T` is PSD at every `T` and the `pi`-symmetrised label kernel
+is a Gram matrix. Unconditional in `n`, `q` and `T`, odd depths included.
+(`theory/convergence_reductions.tex`, the Gram-collapse lemma and its gate-rule
+corollary; established for this cell by `fix-shared-notions` today, who also
+measured pair/diagonal `= 1` to the last bit at `q = 2,3`, `n = 4..12`,
+`T <= 80`.)
+
+Re-measured in-family, dense `2^n` route, both sectors, including the mixed
+all-ones row: **`pair_max - diag_max` is exactly `0.0`** at `n = 4, 6, 8`
+(`q = 2`, `T <= 6`) and `n = 4` (`q = 3`). This is the global statement; nothing
+here reduces per row, and `pair[b] == diagonal[b]` is a different and false
+claim.
+
+**And the gate was fed a case where it must fail** (§0.8 rule 4). Both of Phase
+0b's standing corruptions are **inert against this particular gate**, which is
+worth recording as an instance of rule 15's shape:
+
+- the wrong layer rule (`perfect_matching` on the same graph) is **also** PSD,
+  so it satisfies the collapse and the corruption is a no-op;
+- a transposed applier moves the pair max by **exactly zero**, because
+  reversibility makes the `pi`-symmetrised ratio matrix symmetric.
+
+The live corruption has to break the hypothesis the theorem uses — PSD of
+`Phi^T` — so the control is `tests/witness.py` at `n = 3` with the COE gate at
+**odd** depth, where `lem:palindrome` gives `A1''` at even `T` only. Measured
+pair/diagonal:
+
+| sector | T=4 | T=5 | T=6 | T=7 |
+|---|---|---|---|---|
+| same-sign | 1.000000 | **1.134665** | 1.000000 | **1.054965** |
+| mixed | **3.2e3** | **4.2e4** | **2.6e5** | **2.7e6** |
+
+Both branches fire. The same-sign row reproduces the witness module's own
+`1.1347 / 1.0550` independently; the mixed row is §0.2's third rider (the
+collapse genuinely fails in the mixed sector off our grid) with numbers on it.
+
+**One difference between routes worth naming.** The mixed all-ones row
+contributes `1.11e-16` on the **dense** route where `phase1.stage_allones` gets
+exactly `0.0` on the **lumped** one — the lumped reference *is* `delta_b` by
+construction, the dense one forms `1.0/1.0 - 1` through an accumulated `2^n`
+propagation. So "the all-ones row contributes exactly zero" is a claim about a
+route, and the assertion here is against `row_functional_floor(n)`.
+
+### Half B — WHICH diagonal. The measurement, with its range
+
+Read on the lumped route, unpadded, **both sectors at one common depth** (the
+same-sign sector's `eps_r = 1e-2` depth, which is the earlier of the two and so
+inside both curves). *Reading each sector at the depth where its own curve
+crosses a target and then comparing them is a comparison of two different
+experiments — it returns "0.0 nats apart" by construction. That is what the
+first version of this stage did and it is why the number is stated with the
+depth convention beside it.*
+
+| n | 12 | 16 | 24 | 32 | 48 |
+|---|---|---|---|---|---|
+| same-sign argmax | `h = 0` | 0 | 0 | 0 | 0 |
+| its margin over the runner-up | 0.41 | 0.32 | 0.17 | 0.12 | **0.08** nats |
+| mixed argmax | `h = n-1` | n-1 | n-1 | n-1 | n-1 |
+| its margin | 2.60 | 3.13 | 3.75 | 4.14 | **4.65** nats |
+| mixed − same-sign | 10.7 | 16.0 | 26.7 | 37.5 | **59.2** nats |
+
+Tie count **1 in query weights** at every cell; in **labels** that is `1`
+(same-sign, all-zeros) and `n` (mixed, the weight-1 Paulis).
+`pi(argmax)/pi_max` is `1.0` same-sign and `10^-5.2 .. 10^-22.4` mixed, i.e.
+`(q^2-1)^{1-n}` — exponentially deep in the tail, which is where the
+exponentially large amplitude comes from.
+
+**The mixed sector attains the max at every `n`, by a margin growing like `n`.**
+So `relative_strong = eps_r^mixed`, and the same-sign half never binds.
+
+**Read the two margin rows against each other.** The same-sign margin is
+*shrinking* — it is the `O(1/n)` all-zeros/all-ones near-degeneracy the
+eigenvector form already predicted and cannot decide (`|G(0)| = |G(1)| = c`
+identically). The mixed margin is *growing*. So half B is a much stronger claim
+in the sector that actually carries the notion, and a much weaker one in the
+sector that does not — and it is the weak one that a spot check at small `n`
+would look at.
+
+### The amplitude, as the rank-2 cluster projector
+
+> **`eps_r^strong(T) = A_mix(n) lambda_1(n)^T`** with
+> **`A_mix(n) = [1/(n pi_b(b))] (1 - kappa_q/n + O(n^-2))`**,
+> `pi_b(b) = (q^2-1)/(q^{2n}-1)`, `b` = any weight-1 Pauli, and
+> `lambda_1 = 1 - 6/(5n) + 4/(5n^2)` at `q = 2`.
+
+`n pi_b(b) A_mix` measured `0.8799, 0.9251, 0.9612, 0.9736, 0.9839, 0.9884,
+0.9925, 0.9945, 0.9964, 0.9973` over `n = 12..256` at `q = 2`, and closer at
+every larger `q`. **The leading form has no fitted constant.**
+
+**What `1/(n pi_b(b))` says.** `n pi_b(b) A_mix` *is* the cluster's `L2(pi)`
+mass on the weight-1 Pauli shell (the shell is `n` labels each carrying
+`pi_b(b) A/2` per mode) — the same number, recorded twice on purpose and **not**
+as corroboration. So the content is: **the top-2 cluster puts exactly one of its
+two units of `L2(pi)` mass on the `n` weight-1 Paulis, equally divided by
+symmetry.** Measured to `0.997` at `n = 256`, `q = 2`. *Why exactly half* is not
+proved and is the natural Theorist question here; the candidate is that the
+cluster is the two same-sign parity blocks' `lambda_1` seen through the sector
+similarity, one from each block.
+
+**`kappa_q` is `[F]` and recognised, not derived.** Measured `kappa` converges
+from above to `2/(q^2-1)`:
+
+| q | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| `kappa` at `n = 256` | 0.6845 | 0.2556 | 0.1362 | 0.0851 |
+| `2/(q^2-1)` | 0.6667 | 0.2500 | 0.1333 | 0.0833 |
+| `n x` excess, `n = 128 / 192 / 256` | 4.70 / 4.61 / 4.57 | 1.47 / 1.44 / 1.44 | 0.74 / 0.72 / 0.72 | 0.45 / 0.44 / 0.44 |
+
+A decimal recognised at one `q` is worth nothing (rule 21); one `q`-dependent
+expression matching **four** `q` with a flat `O(1/n)` excess is what that rule
+says buys standing. **It is still `[F].**
+
+**Never two amplitudes and a difference** (§0.3), demonstrated rather than
+obeyed: the cluster is degenerate to float64 from `n ~ 48`, so the solver's
+basis inside the eigenspace is arbitrary. At `n = 64`, `q = 2` the two returned
+modes carry `0.000316` and `0.015127` of the mass at `b`; at `n = 128` it is
+`0.007770` and `0.000000`. **The split flips with `n` and means nothing; their
+sum is `1/n` at both.** Every amplitude here is the projector quantity.
+
+**Two routes, gated on the overlap, and the licence to treat the cluster as
+degenerate is itself measured.** The eigen route (dense `eigh` on the
+symmetrised `2n`-state block) against the propagated deviation curve:
+
+| n | 16 | 24 | 32 | 48 | 64 |
+|---|---|---|---|---|---|
+| nats apart | 1.7e-1 | 2.6e-3 | 2.5e-5 | 1.2e-9 | **2.5e-12** |
+| `s g_in` at the reading depth | 3.7e-1 | 5.3e-3 | 4.9e-5 | 2.5e-9 | 6.1e-13 |
+| plateau spread | 3.0e-2 | 3.9e-4 | 3.0e-6 | 1.8e-10 | 2.3e-13 |
+
+The two routes track `s g_in` — the cost of treating the cluster as exactly
+degenerate (§2.4) — and not each other's noise. **That cost is not
+automatically below the floor here, and the window in which it is OPENS with
+`n` rather than closing**, because `g_in = Theta(q^-n)`: the degeneracy is
+licensed from `n = 32` (`5e-5`) and *not* at `n = 16` (`0.37`), where the curve
+is legitimately reading `c_1 + 0.7 c_2` while the eigen route reads `c_1 + c_2`.
+A fixed tolerance on this gate would have passed vacuously at large `n` and
+failed at `n = 16` for a reason that is not a disagreement.
+
+### The depth law, and a recorded number that does not reproduce
+
+`T(eps) = [ln A_mix + ln(1/eps)] / ln(1/lambda_1)`, nothing fitted, against the
+propagated curve at `eps = 1e-3`:
+
+| n | 16 | 24 | 32 | 48 | 64 |
+|---|---|---|---|---|---|
+| predicted | 344.2 | 723.8 | 1251.4 | 2746.1 | 4827.9 |
+| measured | 342.4 | 723.8 | 1251.4 | 2746.1 | 4827.9 |
+| error | +0.50% | +0.006% | **+0.000%** | **+0.000%** | **+0.000%** |
+| leading-order `(ln q^2/theta_1) n^2` | 295.7 | 665.4 | 1183.0 | 2661.7 | 4731.9 |
+| leading term alone | −13.6% | −8.1% | −5.5% | −3.1% | **−2.0%** |
+
+**`Theta(n^2)` stands** — `T ~ [ln(q^2)/theta_1] n^2 = (ln 4)/(6/5) n^2 =
+1.155245 n^2` at `q = 2`, with `theta_1 = 2(q^2-1)/(q^2+1)` derived in 2.5b.
+
+**But the recorded prediction does not reproduce, and the measurement is not
+what is wrong.** `theory_working_notes.tex` carries *"Predicted `1.16 n^2 =
+4776` layers at `n = 64`; measured `4828`"*. Two separate problems:
+
+1. `1.16 x 64^2 = 4751`, and the derived constant is `1.155245`, giving
+   `4731.9`. **`4776` is reproducible from neither**, so the figure quoted as
+   "predicted" did not come from the constant quoted beside it.
+2. The leading term is not the prediction. `ln A_mix` carries a
+   `-ln((q^2-1) n)`, the target carries a `ln(1/eps)`, and `ln(1/lambda_1)` is
+   not `theta_1/n`. Put those three in and it is `4828.4` against `4827.9`.
+
+**The `1.1552` is complete's own number, arrived at by complete's own gap, and
+it does not come from `graphs/star`.** The same derivation runs there with that
+family's `theta_1 = 3/4` and gives `(4/3) ln 4 = 1.848392 n^2`. The two
+constants differ because the gaps differ. *Nothing transfers between the two
+families except the argument* — which is a better result than a transferred box
+and is why I did not transplant one.
+
+### Where `relative_strong` stops, and on which resource
+
+**Not a memory wall.** §D's wall is the `2^n x 2^n` pair array; half A removes
+it, and the `S_n` symmetry then reduces the surviving max over `2^n` diagonals
+to `n+1` lumped chains. What binds is **dynamic range of the answer**:
+`eps_r^strong ~ q^{2n}/((q^2-1) n)` leaves float64 at **`n = 518` (`q = 2`)**
+and **`n = 327` (`q = 3`)**, where `chains.relative_error_row` **raises**
+`DynamicRangeExceeded` rather than returning a plausible number.
+
+That is a third distinct wall for this family, and it is *further out* than the
+`n = 2471` one recorded for the same-sign depth curve — different amplitude,
+same resource. The eigen route reaches `n = 256` in this run because `AMP` stops
+there, not because anything stops it.
+
+### Status tags, so the row is legible
+
+| claim | tag | range |
+|---|---|---|
+| pair max = diagonal max (half A) | **[D]** theorem, `edge_averaged` gate rule | unconditional in `n, q, T`; re-measured `n = 4,6,8`, `q = 2,3`, `T <= 6`, residual `0.0` |
+| mixed sector attains the sector max | **[V]** | `n = 12..48`, `q = 2`, margin `10.7 -> 59.2` nats |
+| argmax `h = n-1`, tie 1 weight (`n` labels) | **[V]** | `n = 12..48`, `q = 2`, margin `2.60 -> 4.65` nats |
+| `lambda_1 = 1 - 6/(5n) + 4/(5n^2)` | **[D]** (2.5b) | `n = 32..8192` |
+| `A_mix = 1/(n pi_b(b))` leading | **[V]** | `n = 12..256`, `q = 2,3,4,5` |
+| `kappa_q = 2/(q^2-1)` | **[F]** recognised | `q = 2,3,4,5`, `n <= 256`; excess flat in `n` |
+| `T(eps)` two-term | **[V]** | `n = 24..64`, `q = 2`, `eps = 1e-1..1e-3`, `<= 0.006%` |
+| "the cluster puts half its mass on the weight-1 shell" | **[V], mechanism open** | as above; escalate |

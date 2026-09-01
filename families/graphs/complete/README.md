@@ -2,11 +2,13 @@
 
 **Status:** Phases 0, 0b, 1 done and gated; section A (spectral gap) complete;
 Phase 2.1–2.9 complete for `relative_weak`/`anticoncentration` in the same-sign
-sector, **2.5b (the dominant eigenvector) landed**, and **section C
+sector, **2.5b (the dominant eigenvector) landed**, **section C
 (`additive_weak` / `additive_strong`, hence `measurable_*` by `prop:meas`) is
 done** — the additive amplitude is *derived* from the same eigenvector with no
-`erf` closure in it. Open: the `O(1)` term of the amplitude, the mixed sector's
-two fitted constants, and `relative_strong`.
+`erf` closure in it — and **section D (`relative_strong`) is done**, because
+half A of its reduction is a theorem for this layer rule. **All nine notions
+now have a form.** Open: the `O(1)` term of the same-sign amplitude,
+`additive_strong`'s two fitted constants, and one proof (below).
 **Aliases elsewhere:** upstream calls it `complete` too. **Do not read
 `figure_common.FIGURE_MAX_N['complete'] = 20` as a reach** — it is where an old
 cluster run stopped, and it is wrong by more than an order of magnitude.
@@ -120,6 +122,26 @@ and that ambiguity is what made it a question rather than a lookup whether the
    the window a fit would be taken on. And the depth is `Theta(n log n)`: the
    `1.16 n^2` on record is the *relative* strong error, not this one.
 
+7. **`relative_strong` is a phase list here, because half A is a theorem.**
+   `edge_averaged` makes `Phi^T` PSD at every `T`, so the global pair max sits
+   on a diagonal unconditionally (Gram-collapse lemma + gate-rule corollary) and
+   §D's `4^n` pair max collapses to `n+1` lumped chains. The mixed sector
+   attains the max by `10.7 -> 59.2` nats over `n = 12..48`, its argmax is the
+   weight-1 Pauli (tie 1 weight = `n` labels), and
+
+       eps_r^strong(T) = A_mix(n) lambda_1(n)^T,
+       A_mix(n) = [1/(n pi_b(b))] (1 - kappa_q/n),  pi_b(b) = (q^2-1)/(q^{2n}-1)
+
+   The leading amplitude has **no fitted constant** — it says the top-2 cluster
+   puts one of its two units of `L2(pi)` mass on the `n` weight-1 Paulis —
+   verified at `q = 2,3,4,5`, `n = 12..256`. `kappa_q = 2/(q^2-1)` is `[F]`,
+   recognised at four `q`. The depth law
+   `T = [ln A + ln(1/eps)]/ln(1/lambda_1)` reproduces the exact curve to
+   **`0.000%`** at `n = 32, 48, 64`; the leading `1.155245 n^2` alone is `2`–`14%`
+   low, and the `4776` previously recorded as its prediction reproduces from
+   neither constant. **The wall is dynamic range at `n = 518` (`q = 2`), not
+   memory** — half A removes §D's `2^n x 2^n` array.
+
 ## Files
 
 - `ensemble.py` — `LAYER_RULE`, `layers(n)`, `routes()`. The registry entry point.
@@ -139,6 +161,10 @@ and that ambiguity is what made it a question rather than a lookup whether the
 - `eigenvector.py` — **`PATTERN.md` 2.5b**: the closed-form dominant
   eigenvector, its three checks run together, the untilted ablation, and the
   recurrence route that the `eigh` one needs past `n ~ 300` (below).
+- `relative_strong.py` — **`PATTERN.md` §D**: half A (the diagonal collapse,
+  re-measured and given teeth against `tests/witness.py`), half B (which
+  diagonal, unpadded, both sectors at one depth), the cluster-projector
+  amplitude, the depth law, and the reach.
 - `additive.py` — **`PATTERN.md` §C**: the additive argmax as its own claim
   with tie counts in named units, floor-and-plateau on `eps_a`, the amplitude
   derived from `u_1` in four ablated levels, and the mixed sector's two-mode
@@ -167,6 +193,7 @@ or the shared `OPTIMIZATIONS.md`, with a pointer left behind rather than a copy.
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/eigenvector.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/readouts.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/additive.py
+    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/relative_strong.py
 
 Longest is `phase1.py` at 37 s; the rest are seconds. Every one prints a cost
 prediction covering every stage before it runs anything.
@@ -216,9 +243,14 @@ other; they are different resources.
   and §2.5 forbids transporting the same-sign one (`cond = 2.618^n`).
 - The `O(1)` term of the amplitude. Its leading term is derived
   (`A/n -> 1-q^-2`) and `(3/4)(n+2)`'s `+2` is fitted, `q=2`-only.
-- The mixed sector's rank-2 scheme: the rank is settled (`r = 2`) and the pair's
-  splitting is measured, but no projector-based amplitude has been built.
-- `relative_strong` (the `4^n` pair max) is untouched.
+- ~~The mixed sector's rank-2 scheme: no projector-based amplitude has been
+  built.~~ **Built** — `relative_strong.cluster_amplitude`, and the same
+  projector is what `additive.py` reads through an `l1` functional. What is left
+  there is the *derivation* of the two constants that functional needs, which is
+  the mixed-sector eigenvector this family does not have.
+- Why the mixed cluster puts **exactly half** its `L2(pi)` mass on the weight-1
+  Pauli shell — measured to `0.997` at `n = 256`, not proved. It is what makes
+  `relative_strong`'s amplitude constant-free, so it is worth a proof.
 - **A retraction lives here**: the recorded mixed additive argmax `h = n/4+1`
   was a padding artefact, wrong by up to `2.5e4`; registry `WC8`. The true
   additive argmax agrees with the relative one in **both** sectors.

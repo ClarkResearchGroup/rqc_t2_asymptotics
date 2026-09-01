@@ -349,7 +349,22 @@ reference mass is $\Theta(4^{-n})$, so $\ln A\sim n\ln4$ and, with the gap
 $\sim1.2/n$, the depth to reach a fixed $\varepsilon$ is $\Theta(n^2)$ layers
 against the same-sign sector's $\Theta(n\log n)$.
 \end{proposition}
-Predicted $1.16n^2=4776$ layers at $n=64$; measured $4828$.
+\begin{remark}[The $n^2$ constant, corrected]\emph{[V]}
+The leading constant is $\ln(q^2)/\theta_1$ with
+$\theta_1=\lim n(1-\lambda_1)=2(q^2-1)/(q^2+1)$, i.e.\ $\ln4/(6/5)=1.155245$
+at $q=2$, giving $4731.9$ at $n=64$. The line here previously read
+\emph{``Predicted $1.16n^2=4776$ layers at $n=64$; measured $4828$''}: $4776$
+is reproducible from neither $1.16$ ($4751$) nor $1.155245$ ($4731.9$), so the
+figure quoted as predicted did not come from the constant quoted beside it, and
+in any case the leading term is not the prediction. The two-term form
+$T(\varepsilon)=[\ln A_{\mathrm{mix}}+\ln(1/\varepsilon)]/\ln(1/\lambda_1)$
+with $A_{\mathrm{mix}}=1/(n\pi_b(b))$ gives $4828.4$ against a measured
+$4827.9$, and agrees to $0.000\%$ at $n=32,48,64$ with nothing fitted
+(\texttt{relative\_strong.py}). The measurement was never in question.
+\emph{The constant is this family's own, from this family's own gap; the same
+derivation on \texttt{graphs/star} gives $(4/3)\ln4=1.848392$ there. Nothing
+transfers between them but the argument.}
+\end{remark}
 
 \begin{proposition}[The additive argmax, measured in its own right]\emph{[V]}
 The \texttt{additive} argmax is $h=0$ (all-zeros) in the same-sign sector for

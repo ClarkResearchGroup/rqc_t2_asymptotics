@@ -673,6 +673,53 @@ def stage_gaussian_limit(ns=(16, 32, 64, 128, 256), qs=(2, 3, 5),
     return out
 
 
+def stage_spectral_coincidence(ns=(8, 10, 12, 16, 20), qs=(2, 3),
+                               verbose=True):
+    """ An exact structural fact this step turned up, recorded as a
+    measurement and NOT used for anything.
+
+    `README.md` result 3 and `PATTERN.md` 0.3's four-cases table record that
+    `lambda_1(mixed) = lambda_1(same, even)` and `lambda_2(mixed) =
+    lambda_1(same, odd)` exactly.  That is the top of a **whole-spectrum**
+    coincidence:
+
+        spec(mixed weight chain, |a| <= n-1)  u  {1}
+              =  spec(same-sign even block)  u  spec(same-sign odd block)
+
+    -- `n` values against `n+1`, differing by exactly the second copy of the
+    Haar eigenvalue `1`.  Measured to `<= 5.6e-16` at `q = 2, 3`, `n = 8..20`.
+
+    **WHAT IT DOES NOT LICENSE, said here because this is precisely where a
+    transplant would happen.**  Equal eigenvalues are not equal eigenvectors.
+    The two sectors' chains carry different reference measures, different node
+    positions (`ybar = q^-2` against `(q-1)/2q`, which COINCIDE at `q = 2` and
+    nowhere else) and, in this sector, a trap the other does not have.  Every
+    eigenvector above is computed in the mixed sector.  No intertwiner is
+    exhibited here and the coincidence is unexplained: the trap-plus-bulk
+    mechanism accounts for the mixed spectrum being doubly degenerate, not for
+    the doubled values being the two same-sign blocks\' ladders.  Open.
+    """
+    from families.graphs.complete import eigenvector as ss
+    out = []
+    for q in qs:
+        for n in ns:
+            W = chain_matrix(n, q)[0]
+            m = np.sort(sla.eigh(spectral.symmetrised(W),
+                                 eigvals_only=True))[::-1]
+            u = np.sort(np.concatenate([ss.block_eigenvalues(n, q, 0, k=n),
+                                        ss.block_eigenvalues(n, q, 1, k=n)]))
+            d = float(np.abs(m[:, None] - u[None, :]).min(axis=1).max())
+            out.append(dict(n=n, q=q, mixed_values=int(m.size),
+                            same_sign_union=int(u.size),
+                            max_distance_of_a_mixed_value=d))
+            if verbose:
+                print(f'  q={q} n={n:>3}: {m.size} mixed values, '
+                      f'{u.size} in the same-sign union (one extra copy of '
+                      f'lambda_0 = 1); worst mixed-to-nearest {d:.1e}')
+            assert d < 1e-13, 'the whole-spectrum coincidence does not hold'
+    return out
+
+
 def stage_same_sign_comparison(verbose=True):
     """ A REPORT, not an input: the two sectors' 2.5b forms side by side.
 
@@ -746,6 +793,8 @@ def main():
         gl = stage_gaussian_limit()
         print('\nwhat the cluster does to additive_strong (two thirds of it)')
         ad = stage_additive_shape()
+        print('\nan exact whole-spectrum coincidence, recorded not used')
+        sc = stage_spectral_coincidence()
         print('\nreport only: the two sectors side by side')
         cmp_ = stage_same_sign_comparison()
     rec = dict(family='graphs/complete', sector='mixed',
@@ -757,7 +806,8 @@ def main():
                predicted_seconds=round(est['seconds'], 2),
                chain_gate=gate, label_gate=lab, ladder=lad, projector=proj,
                pointwise=pw, equation=eq, trap=tr, gaussian_limit=gl,
-               additive_shape=ad, sector_comparison=cmp_)
+               additive_shape=ad, spectral_coincidence=sc,
+               sector_comparison=cmp_)
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(here, 'reference'), exist_ok=True)
     path = os.path.join(here, 'reference', 'mixed_eigenvector.json')

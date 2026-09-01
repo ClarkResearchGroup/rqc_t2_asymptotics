@@ -74,10 +74,23 @@ and that ambiguity is what made it a question rather than a lookup whether the
    the path's is `~29.6/n^2 -> 0`. In PM's gate units complete's `g_out` is
    `0.19` against PM's `0.20`–`0.24`.
 3. **The mixed sector has an exponentially tight top pair**, `g_out(1) =
-   Theta(q^-n)` (verified `n <= 48`), because `lambda_1(mixed)` and
-   `lambda_2(mixed)` are the two same-sign parity blocks' `lambda_1`. `r = 2`
-   required there; `r = 1` same-sign. This is `perfect_matching`'s mechanism (ii)
-   confirmed in a second family.
+   Theta(q^-n)` (verified `n <= 48`). `r = 2` required there; `r = 1`
+   same-sign. This is `perfect_matching`'s mechanism (ii) confirmed in a second
+   family.
+
+   **Two separate facts sit under it and they must not be run together.**
+   *(a)* The **mechanism** of the degeneracy is item 4b: a quasi-trap at the
+   weight-1 Pauli shell whose escape rate equals the bulk relaxation rate
+   identically. *(b)* The recorded **coincidence** `lambda_1(mixed) =
+   lambda_1(same,even)`, `lambda_2(mixed) = lambda_1(same,odd)` is the top of a
+   whole-spectrum identity — `spec(mixed) u {1} = spec(same,even) u
+   spec(same,odd)`, `n` values against `n+1`, measured to `5.6e-16` at
+   `q = 2,3`, `n = 8..20` (`mixed_eigenvector.stage_spectral_coincidence`).
+   **(b) is unexplained and (a) does not explain it**; (a) accounts for the
+   mixed spectrum being *doubly degenerate*, not for the doubled values being
+   the two same-sign ladders. **Neither licenses transporting an eigenvector
+   between the sectors** — equal eigenvalues, different measures, and the two
+   sectors' nodes `ybar` coincide at `q = 2` and nowhere else.
 
 4. **The dominant eigenvector, in closed form** (`PATTERN.md` 2.5b,
    `theory.tex`, "Dominant eigenspace"). With `y = |a|/n`, `s = (q-1)/(q+1)`,

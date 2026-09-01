@@ -1895,3 +1895,32 @@ window at `q = 2, 3`, `n = 12..32`, drifting with `T`. Both of its two
 idealisations are wrong at the same order and the error is **not** dominated by
 `beta_i^2 -> 1/2` (that is a `5%` effect at `n = 20`); it is the `t`-vs-`e`
 substitution. Do not re-derive the clean form and expect it to work.
+
+### 2026-09-01 (later still) — an exact whole-spectrum coincidence, found and not used
+
+While checking that the mixed top pair is in the trivial isotypic I compared the
+mixed weight chain's whole spectrum against the two same-sign parity blocks'.
+They coincide:
+
+    spec(mixed weight chain, |a| <= n-1)  u  {1}
+          =  spec(same-sign even block)  u  spec(same-sign odd block)
+
+`n` values against `n+1`, the difference being exactly the second copy of
+`lambda_0 = 1`. Every mixed value's distance to its nearest same-sign value is
+`<= 5.6e-16`, `q = 2, 3`, `n = 8, 10, 12, 16, 20`
+(`mixed_eigenvector.stage_spectral_coincidence`, assert-gated at `1e-13`).
+
+The recorded fact `lambda_1(mixed) = lambda_1(same,even)` /
+`lambda_2(mixed) = lambda_1(same,odd)` is the top two rows of this.
+
+**I did not use it and it should not be used yet.** No intertwiner is
+exhibited; the trap-plus-bulk mechanism explains why the mixed spectrum is
+*doubly degenerate* and says nothing about why the doubled values are the two
+same-sign ladders. And equal eigenvalues are not equal eigenvectors — the two
+chains carry different reference measures and different nodes (`ybar = q^-2`
+mixed against `(q-1)/2q` same-sign, equal at `q = 2` and nowhere else), and this
+sector has a trap the other does not. Anyone who reads the coincidence as a
+licence to carry `eigenvector.G` into the mixed sector will get the `q = 2`
+answer and be wrong at `q = 3`. If someone does find the intertwiner it would
+give the mixed eigenvectors exactly rather than to `O(1/n)`, which is why it is
+worth someone's time — but as a derivation, not as a transplant.

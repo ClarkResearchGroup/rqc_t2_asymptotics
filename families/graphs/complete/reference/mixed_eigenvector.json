@@ -5,7 +5,7 @@
  "generated_by": "families/graphs/complete/mixed_eigenvector.py",
  "route": "mixed weight chain (h=0), Dirichlet bulk + trap shell",
  "status": "[D] form, [V] every number below",
- "cost_seconds": 0.59,
+ "cost_seconds": 0.81,
  "predicted_seconds": 2.09,
  "chain_gate": [
   {
@@ -1421,6 +1421,78 @@
     0.8140602234607136,
     0.8760391983815341
    ]
+  }
+ ],
+ "spectral_coincidence": [
+  {
+   "n": 8,
+   "q": 2,
+   "mixed_values": 8,
+   "same_sign_union": 9,
+   "max_distance_of_a_mixed_value": 1.1102230246251565e-16
+  },
+  {
+   "n": 10,
+   "q": 2,
+   "mixed_values": 10,
+   "same_sign_union": 11,
+   "max_distance_of_a_mixed_value": 3.885780586188048e-16
+  },
+  {
+   "n": 12,
+   "q": 2,
+   "mixed_values": 12,
+   "same_sign_union": 13,
+   "max_distance_of_a_mixed_value": 2.220446049250313e-16
+  },
+  {
+   "n": 16,
+   "q": 2,
+   "mixed_values": 16,
+   "same_sign_union": 17,
+   "max_distance_of_a_mixed_value": 3.3306690738754696e-16
+  },
+  {
+   "n": 20,
+   "q": 2,
+   "mixed_values": 20,
+   "same_sign_union": 21,
+   "max_distance_of_a_mixed_value": 3.3306690738754696e-16
+  },
+  {
+   "n": 8,
+   "q": 3,
+   "mixed_values": 8,
+   "same_sign_union": 9,
+   "max_distance_of_a_mixed_value": 2.220446049250313e-16
+  },
+  {
+   "n": 10,
+   "q": 3,
+   "mixed_values": 10,
+   "same_sign_union": 11,
+   "max_distance_of_a_mixed_value": 2.7755575615628914e-16
+  },
+  {
+   "n": 12,
+   "q": 3,
+   "mixed_values": 12,
+   "same_sign_union": 13,
+   "max_distance_of_a_mixed_value": 2.7755575615628914e-16
+  },
+  {
+   "n": 16,
+   "q": 3,
+   "mixed_values": 16,
+   "same_sign_union": 17,
+   "max_distance_of_a_mixed_value": 5.551115123125783e-16
+  },
+  {
+   "n": 20,
+   "q": 3,
+   "mixed_values": 20,
+   "same_sign_union": 21,
+   "max_distance_of_a_mixed_value": 4.440892098500626e-16
   }
  ],
  "sector_comparison": [

@@ -816,3 +816,142 @@ auditor's to move. Filed with an owner.
   mid-pass, and `reference/stab_chain.json`'s `deep` unit strings were stale
   against their own source — my re-run is what surfaced it. Diff every path
   against `HEAD` field-by-field before committing, not just `--stat`.
+
+---
+
+# SP5, 2026-08-31 — THE SYMMETRY THAT HALVES THE TIME AND NOT THE MEMORY
+
+**Conditions.** Same box. Load **2.9–6.8 with no competing `python`** for
+everything in §1–§3 (**not under load**); load **8–46** after 21:01 from
+another agent's job, and the two numbers taken then are marked. Available RAM
+fell 6.56 → 6.05 GiB across the pass; swap 12.4–12.8 GB used of 13.3
+throughout. Never timed under `tracemalloc`.
+
+## The finding, and it corrects my own SP4 postscript
+
+SP4 filed `census_law(a,b,c,d) = census_law(c,d,a,b)^T` as an untaken 2x. It is
+real (`2.220e-16`, 1743 cases) and it lifts to `M_{n-h} = P M_h P^T`
+(`2.220e-16`, `q=2,3`, `n=6..12`, every `h`). Taken, it is **2.0x on time**
+(76.75 → 36.73 s at `n = 100`) and **1.12x on memory** (4.502 → 4.039 GiB).
+It was proposed, and accepted by the brief, as a 2x on **both**. It is not.
+
+**Two structural reasons, and the second is the transferable one.**
+
+1. *Building only `h <= n/2` cannot reduce the peak, because the peak IS at
+   `h = n/2`.* The live set `{a+b <= h, c+d <= n-h}` is a product of an
+   increasing and a decreasing factor. Truncating the sweep removes the cheap
+   tail and leaves the expensive end in place. I should have seen this from the
+   `n^6`-at-`h=n/2` sentence in my own SP4 note and did not.
+
+2. > **A symmetry of the OBJECT is not automatically a symmetry of the WORK.**
+
+   The census law is exactly swap-symmetric; the *recursion that computes it*
+   is not — `cv` is the first nonzero in the fixed order `(a,b,c,d)`, which
+   breaks the swap — and **the memo pays for the recursion, not for the law.**
+   So canonicalising the key halves the enclosing box and not the reached set:
+   production reaches 0.615/0.600/0.590 of the box at `n = 48/64/80`, the
+   canonical route 0.544/0.534/0.528. That 0.06-of-box gap is the entire
+   memory saving.
+
+   **The diagnostic, and it is cheap:** before pricing a symmetry as a memory
+   saving, ask *is the algorithm equivariant under it, or only the answer?* If
+   only the answer, you get the time (you skip work) and not the space (you
+   still touch the same intermediates). Making `cv` swap-equivariant would
+   close the reached set and buy the real 2x — untried, because even a perfect
+   2x does not reach the size that motivated it.
+
+This joins SP1's "which resource binds" and SP4's "lifetime vs peak" as the
+third distinct way a memory number about a memoised recursion has been wrong on
+this project. All three have the same root: **the memo is a fact about the
+control flow, and every estimate that reasoned about the mathematics instead
+was wrong in the safe-sounding direction.**
+
+## The readout does NOT inherit the symmetry, and the argmax is in the half you would have skipped
+
+`P` carries chain-`h`'s query state `(h,0)` to chain-`(n-h)`'s `(0,h)`, which is
+**not** that chain's query state `(n-h,0)`. Measured, mixed sector, `T = 4`,
+`n = 12`, `q = 2`: `tvd_1 = 7.31e-1` against `tvd_11 = 1.37e-2` (**53x**), and
+`|d_1| = 3.34e4` against `|d_11| = 3.15e-2` (**10^6**). At `q = 3` it is 780x
+and 10^10. `h = 0` makes it false trivially (`0` against `1.4e-2`).
+
+Iggy's `tvd_h = tvd_{n-h}` to `1.0e-14` at `n = 80` is the **same-sign
+additive** readout; the mixed strong readout is a different object and the
+result does not transfer. **This is Adam's seeded item 4 — "same graph,
+therefore same object" — in its numerical form: same symmetry, therefore same
+readout.** And the sting is that the argmax sits at `h = 1`, i.e. in the half
+the symmetry would have made "free", so a route that had assumed it would have
+returned a plausible, smooth, wrong answer with no exception.
+
+**What is actually free** (and is the whole win): the `n-h` readout runs on
+`M_h` with no new array — start at chain-`h` state `(0, n-h)` and use the
+**same** reference, because `Pi_{n-h}[(i,j)] = Pi_h[(j,i)]` identically and
+`(0,0)` is fixed by `P`.
+
+## `n = 128` is out of reach on this machine, and it is a COUNT
+
+A 3-point fill-fraction extrapolation is not good enough for a number someone
+will free RAM on. Walking the recursion **storing sizes instead of arrays**
+gives the exact peak live memo in ~300 MB and 3–7 s. Validated against the
+measured peak at `n = 48/64/80/96/100`, both routes: **exact to every digit
+recorded** (e.g. 4.5024 vs the recorded 4.502).
+
+| n | production | symmetric | fraction of 24 GiB | x the 8.0 GiB ceiling |
+|---|---|---|---|---|
+| 104 | 5.6471 | 5.0684 | 0.211 | 0.63 |
+| 108 | 7.0228 | 6.3074 | 0.263 | 0.79 |
+| 112 | 8.6708 | **7.7890** | 0.325 | **0.97** |
+| 120 | 12.9368 | 11.6309 | 0.485 | 1.45 |
+| **128** | 18.8298 | **16.9369** | **0.706** | **2.12** |
+
+`n = 128` needs `MEMORY_FRACTION >= 0.706` for the memo and `>= 0.757` for RSS.
+**Not a ceiling question:** 16.94 GiB is 71% of everything the machine has, and
+there were 6.05 GiB available and 0.54 GB of free swap. Both bounds were shown
+refusing it. I ran neither 128 nor 112.
+
+**Third instance of the ceiling standing above what the machine can supply**
+(SP1: 8.0 vs 5.60 available; SP2: 8.0 vs 6.3; now 8.0 vs 6.05). It is not
+drifting — it is a constant fraction of a *nominal* 24 GiB on a box that never
+has 24 GiB free. The fraction is not the problem; **the base it is a fraction
+of is.**
+
+## A refusal that is a counted bound can still be the thing that binds
+
+`peak_memo_bytes` returns the enclosing box and errs upward on purpose — my own
+SP4 rule, "a refusal should be a counted bound, not a fitted one", and I still
+believe it. But the box is **1.72x loose, flat in `n`**, and it is now what
+stops the sweep: `stage_argmax_contiguous` refuses `n = 104` saying it needs
+8.6 GiB, and `n = 104` needs **5.65 GiB**. The exhaustive claim stopped at
+`n = 100` for a bound, not for a resource.
+
+> **The rule needs a second clause. A refusal must be counted rather than
+> fitted, AND it must be counted on the set the program actually touches.** A
+> loose counted bound is safe and it is still a wall — and unlike a fitted one
+> it never announces that it is wrong, because it is not wrong, it is only
+> distant. **Measure the slack in any refusal that is currently binding**; here
+> the exact count costs 3–7 s against a 40–120 s stage and moves production
+> alone from `n = 100` to `n = 108`.
+
+That is the same shape as my SP2 standing question 5 ("did the declared reach
+come from a resource, or from someone stopping?"), with a third answer added:
+*or from a bound that nobody re-measured the slack of.*
+
+## Method notes
+
+- **My first symmetric-route timing said 14x SLOWER.** The cause was my own
+  instrumentation: `entry()` called `live_bytes()`, an `O(#entries)` sum, on
+  every insertion. A 36 s "measurement" of a 1.5 s job. *Instrument a memo with
+  an incremental counter, never a re-scan* — and when a prototype of a
+  known-cheaper algorithm comes out an order of magnitude slower, suspect the
+  harness before the algorithm.
+- **Validate a counting model against a measured instance before you predict
+  with it, at more than one size.** The dry walk reproduced five measured peaks
+  exactly; only then did I quote 128. Two sizes would have been a fit.
+- **Re-baseline against the independent route, never against the stored JSON.**
+  The dense `2^n` gate at `n = 8,10,12,14` × `q = 2,3` is unchanged on its worst
+  cell (`diagonal_abs 7.994e-15`, identical to every digit) and moves 1.7% on
+  `tvd_abs` (`1.547e-14 -> 1.573e-14`), 578x inside tolerance. And **0 of 203
+  recorded rows moved at all** — `old == new` as float equality — because every
+  recorded value is driven by `h = 1` and `h = 2`, whose keys are already in
+  canonical orientation. The reassociation happens only near `h = n/2`, which
+  never attains a max. *Worth predicting next time: reassociation only matters
+  where the argmax is.*

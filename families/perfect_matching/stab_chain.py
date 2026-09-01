@@ -1093,6 +1093,22 @@ def stage_gate14(qs=(2,), depths=(1, 2, 4, 8, 12)):
 #: how a wall time becomes a swap measurement.
 ARGMAX_SIZES = (8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48)
 
+#: The depths `stage_argmax` RECORDS out of the `T = 1..smax` it computes.
+#: `smax` is appended, so a shorter or longer window still records its own end.
+#:
+#: **These are chosen to meet the SAME-SIGN grid, and that is why `16, 24, 32`
+#: are in it.**  The strong notions are a max over both sectors
+#: (`crosssector.py`), the same-sign side is `phase13.json:addsweep` and its
+#: `REPORT_T` is `(1,2,3,4,6,8,12,16,24,32,48,64,96)`.  The set recorded here
+#: used to be `{1,2,4,8,12,20,smax}`, whose intersection with that is
+#: `{1,2,4,8,12}` -- so the cross-sector step was checked only to `T = 12`
+#: while the additive-strong depth series is quoted at **16-19 layers**
+#: (`eps = 1e-2`) and **23-25 layers** (`eps = 1e-4`).  A claim recorded
+#: entirely below the band it is used at is audit F59's defect, and it was
+#: costing nothing to fix: `strong_notions` already returns every `T <= smax`
+#: and only the recording loop was selecting.
+REPORT_T = (1, 2, 4, 8, 12, 16, 20, 24, 32, 40)
+
 #: The small-`h` sweep's sizes and its `h` window.  `HMAX = 6` is a RESTRICTED
 #: max and every number it produces says so: it is `max over h <= 6`, not the
 #: argmax, and the all-`h` stage is what establishes that the restriction is
@@ -1150,7 +1166,7 @@ def stage_argmax(sizes=ARGMAX_SIZES, q=2, smax=40, stage='argmax'):
         t0 = time.time()
         rel, add, ar, aa, tr, ta, D, V, at_r, at_a = strong_notions(n, q, smax)
         dt_s = round(time.time() - t0, 3)
-        for T in sorted({1, 2, 4, 8, 12, 20, smax}):
+        for T in sorted({t for t in REPORT_T if t <= smax} | {smax}):
             k = T - 1
             marg = D[1][k]/D[2][k] if D[2][k] > 0 else float('inf')
             print(f'{n:5d} {T:4d} {ar[k]:8d} {tr[k]:5d} {aa[k]:8d} {ta[k]:5d} '

@@ -745,3 +745,283 @@ boundary at coincidence rather than a periodic one.
 
 Predicted 15 s, actual 7.4 s (0.49x, ok). The first prediction was 100 s
 against 11 s and `cap.check` called it a COST MODEL MISS; corrected in place.
+
+---
+
+## 2026-08-31 — Section C and section D: the four red form cells, worked
+
+Iggy. `families/graphs/cycle/additive.py` (90 s), `relative_strong.py` (39 s),
+`tests/test_cycle_forms.py` (36 tests, 3 s). Artifacts
+`reference/additive.json`, `reference/relative_strong.json`. Interpreter
+`/opt/miniconda3/envs/rqc-t2/bin/python`.
+
+Route inherited from `graphs/complete`'s pass this afternoon; **every constant
+re-derived, and two of them came out different in kind, not in value.**
+
+### `additive_weak` / `measurable_weak` — DERIVED, no fitted constant
+
+Section C's rank-`r` estimate at `r = 1`. `<pi, u_1> = 0` forces
+`||u_1^+||_{L1(pi)} = ||u_1^-||_{L1(pi)}`, so the `l1` positive part collapses:
+
+    eps_a(T)  =  lambda_1^T * max_b|u_1(b)| * E_pi|u_1|        [D]
+
+`eps_a = 2 max_b TVD_b`, same-sign, even parity block, label `0^n`.
+
+Checked against the exact single-row curve, level by level (rule 1, one
+approximation at a time):
+
+| level | what it adds | ratio to exact | layers |
+|---|---|---|---|
+| (i) rank 1, numerical `u_1` | the truncation | `1.000000` | `0.00` |
+| (ii) rank 1, closed-form `u_1` | the eigenvector form | `1.000000` | `0.00` |
+| (iv) **`erf` closure** (ablation) | `E_pi|u_1| -> sqrt(2/pi)` | `0.891 -> 1.025` | `-1.39 -> +0.76` |
+| (iii) both limits | `(2s/pi) n * kappa` | `0.766 -> 0.870` | `-3.2 -> -4.4` |
+
+`n = 7..14`, `q = 2, 3`; the erf and limit columns are `q = 2` (the `q = 3`
+columns are `-0.20 -> +1.36` and `-1.28 -> -1.33`).
+
+**The finding, and it is the reason not to transplant.** `graphs/complete`'s
+`E_pi|u_1| -> sqrt(2/pi)` comes from `u_1` being asymptotically Gaussian under
+`pi` there. **On the cycle it is not Gaussian.** Its limit law is derivable:
+with `W(L) = sin(pi L/n)` the circulant symbol is exactly
+`What(k) = sin(pi/n)/(cos 2pi k/n - cos pi/n) = -(2n/pi)/(4k^2 - 1) + O(1/n)`,
+so `v = (1/n) sum_k What(k)|Zhat(k)|^2` and, for fixed `k`, `Zhat(k)` is
+asymptotically Gaussian with variance `n S(0)`, `S(0) = (1+t)/(1-t) = 1/s`,
+`t = 1/q`. Hence
+
+    (v - E v)/(2 n S(0)/pi)  ->  X = (g^2 - 1) - 2 sum_{k>=1}(E_k - 1)/(4k^2 - 1)
+
+`g ~ N(0,1)`, `E_k` i.i.d. `Exp(1)`, independent. Two consequences, both
+checked:
+
+- `Var X = 2 + 4 sum_k (4k^2-1)^{-2} = pi^2/4` **exactly** (residual `1.3e-12`
+  at `kmax = 4000`), which reproduces `sd(v) = n S(0) = n/s` — the same
+  normalisation `eigenvector.amplitude_closed_form` computes by an independent
+  `O(n^3)` character sum. That agreement is what ties the law down.
+- `kappa := lim E_pi|u_1| = (2/pi) E|X| = 0.6743340`, by quadrature of the
+  characteristic function; direct MC of `X` gives `0.67410` (4e6 samples).
+  **`X` carries no `q`** — the whole `q`-dependence cancelled into the
+  normalisation — so `kappa` is universal, and that is a prediction: measured
+  `0.6753/0.6811/0.6835` at `n = 128`, `q = 2/3/5`, and `0.6756 +- 0.0028` at
+  `n = 256, q = 2`. Convergence is `kappa + O(1/n)` with `n(E - kappa)`
+  measured `0.3` to `1.3`.
+
+**So the `erf` closure over-reports here by `sqrt(2/pi)/kappa = 1.1832`, flat
+in `n`, which is `+0.42 n` LAYERS at `q = 2`.** By section 0.3's own test —
+a cost that grows with `n` cannot be absorbed into a constant — the closure is
+a **structural** defect on this family, where on `graphs/complete` it was a
+`+0.57`-layer calibration one. Same closure, same substitution, opposite
+verdict, and the difference is a fact about the eigenvector's law under `pi`.
+
+Deliverable:
+
+    eps_a(T)  =  (2 s/pi) kappa * n * lambda_1(n,q)^T,   kappa = 0.6743340
+              =  0.143107 n * lambda_1^T   at q = 2
+
+with `lambda_1 = 1 - 2[1 - 2c cos(pi/n)]/n` unchanged. Verified range: exact
+curve `n = 6..14`, `q = 2, 3`; the level-(i)/(ii) identity `n = 7..14`; the two
+limits are asymptotic and the residual at `n = 14` is `-4.4` layers at `q = 2`
+and `-1.33` at `q = 3` — **quoted, not absorbed.**
+
+Consistency with section 0.7: `eps_r/eps_a = 2 s n/(pi kappa) = 0.9432 s n`,
+against the closure's `sqrt(2 pi A)/2 = 0.7979 s n`. The `18%` is the same
+`18%`.
+
+### The additive argmax — its own claim, its own floor
+
+Measured on the additive readout, all `2^n` labels, both parity blocks,
+`n = 6..10`, `q = 2`, sampled at `eps` targets and not at grid fractions.
+
+| block | argmax orbit | ties (labels / orbits) | exceptions |
+|---|---|---|---|
+| even | `0^n` | `1 / 1` | **`n = 6`: a weight-2 orbit (`{0,3}` antipodal), ties `3 / 1`** |
+| odd | the weight-1 orbit | `n / 1` (`n/2 / 1` at `n = 6`) | none seen |
+
+The even block has the larger `lambda_1`, so it is the deliverable's block.
+Additive and relative argmaxes agree **as `Z_n` orbits** on `93–98%` of live
+depths and permanently from `T = 8..30`; the disagreements are early and are
+mostly within one orbit, which is why the tie unit is named on every row.
+
+**Two hazards checked, one of them found live in this folder.**
+
+- *Padded curves (registry WC8).* Nothing here pads; `same_rows` propagates
+  every row to a common depth. But `curve.block_curve` gates its **TVD**
+  argmax on `rel_diag > 64*floor` — the *relative* readout's floor. The
+  additive curve is smaller by `~0.27 n`, so it reaches its own floor first and
+  that gate is on the wrong side. `additive.py` carries `valid_to_T_additive`
+  and `valid_to_T_relative` separately; measured they differ by `4` to `19`
+  layers over `n = 6..10`.
+- *Tie tolerance.* My first `_ties` copied `shared.notions.best_row`'s
+  `top - tol*max(|top|,1)` with `tol = 1e-9`, which is an **absolute** `1e-9`
+  once the readout drops below `1` — and every additive curve here ends below
+  `1e-9`. It reported **128 of 128 labels tied** at `n = 8`, `T = 395`, i.e.
+  the whole parity block, at exactly the depths where the claim is settled.
+  Fixed here to `v >= top*(1 - tol)`. `shared.best_row` carries
+  `TIE_TOL = 1e-12`, which moves the size at which the same shape bites rather
+  than removing it; **reported up, not patched — `shared/` is not mine.**
+
+### `additive_strong` / `measurable_strong` — PARTIAL, and NOT for complete's reason
+
+The mixed sector attains the max at every depth, `n = 6..10`, by `0.24` to
+`2.55` nats. Its argmax is the **single-zero orbit** (`n-1` ones), ties
+`n` labels / **1** orbit, at every sampled depth.
+
+The shape is `eps_a^mixed(T) = A_mix(n) lambda_1(n)^T` — a **plain
+exponential**, and section C's rank-1 identity reproduces `A_mix` from the
+mixed sector's own dense eigenvector to `1.000000, 1.000001, 1.000039,
+1.000574` at `n = 6, 8, 10, 12`. So the route works; only the closed form for
+`u_1^mix` is missing, and `PATTERN.md` 2.5 forbids transporting the same-sign
+one (`cond(m^{(x)n}) = 2.618^n`). No number here does that.
+
+**The Theorist's discriminating test, run.** If the shape came from
+cluster-splitting cancellation it would be `lambda^T b(n)(T - T_0)`, whose
+local rate satisfies `rho = lambda(1 + 1/(T - T_0))` — a **power** decay of
+`rho/lambda - 1`. Measured here it is **geometric, at `lambda_2/lambda_1`**:
+
+| `n` | `lambda_2/lambda_1` | measured per-layer decay of `rho/lambda - 1` |
+|---|---|---|
+| 10 | `0.969478` | `0.976130` |
+| 14 | `0.988608` | `0.988387` |
+| 16 | `0.992328` | `0.993842` |
+
+against successive ratios of `0.855, 0.874, 0.888` — rising toward `1`, which
+is what a `1/(T - T_0)` shape would need and this is not. **There is no
+cancelling cluster on the cycle and no `b(n)`, `T_0(n)` to chase.** Complete's
+`additive_strong` shape does not transfer, and `kappa_C = sum|c_i|/|sum c_i|`
+is not what limits this cell.
+
+What does limit it: the mixed top is a **continuum** (`D(1) ~ 1.8/n`,
+measured `0.39/0.325/0.269/0.225` at `n = 5..8`) and the argmax label's
+stabiliser in `D_n` is a single reflection, so nothing filters the
+contaminating modes the way `0^n` filters them in the same-sign sector. The
+plateau spread — which **is** the accuracy of `A_mix` — runs `6.4e-9` at
+`n = 6, q = 2` to `2.4e-1` at `n = 16, q = 3`, and past `0.15` there is no
+plateau inside float64's reach at all. That row is recorded `NOT DETERMINED`
+rather than given a number.
+
+Measured `A_mix n^3/q^n` is `16.6, 19.6, 21.8, 23.1, 23.6, 23.5` over
+`n = 6..16` at `q = 2` and `4.8, 5.3, 5.5, 5.3, 4.9` over `n = 6..14` at
+`q = 3`. **Not promoted to a form** — three or four usable points against a
+prefactor that has not settled, and the `q = 3` column is not even monotone.
+
+### `relative_strong` — PARTIAL: rate and leading depth law derived, amplitude not
+
+**Half A is a theorem here.** `LAYER_RULE = edge_averaged`, which is the
+gate-rule corollary's hypothesis, so `Phi^T` is PSD at every `T` and the global
+pair max sits on a diagonal. Asserted rather than assumed, **both sectors**,
+`n = 4,6,8,10`, `q = 2,3`, `T` odd and even: `pair/diagonal = 1` with residual
+`<= 8 eps_mach`. The mixed all-ones row contributes `0` to within the row
+functional floor, included and asserted rather than excluded (0.6 item 5).
+**With teeth**: `tests/witness.py`'s COE ensemble at `n = 3` fires at
+`1.134665` (`T = 5`) and `1.054965` (`T = 7`) same-sign, and by `3e3` to
+`2.7e6` mixed. So the `4^n` pair max is a `2^n` diagonal max and section D's
+memory wall is gone.
+
+**Half B.** The mixed sector wins at every depth by `4.15 -> 12.81` nats over
+`n = 6..12` (min over depths rising with `n`). Argmax: the **single-zero
+orbit**, ties `n` labels / 1 orbit, `pi(argmax)/pi_max = 4.1e-3` down to
+`5.1e-5` over `n = 6..10` — comfortably above any support mask.
+
+**The rate is free** (sector similarity, G2): `lambda_1` is `spectrum.py`'s
+closed form in the mixed sector too, confirmed against the dense solve to
+`8e-16` at `n = 6..12`.
+
+**The leading depth law is derived.** `T = [ln A + ln(1/eps)]/ln(1/lambda_1)`,
+and `A ~ rho(n)/pi_b(b)` with `pi_b(b) = (q^2-1)/(q^{2n}-1)` fixes
+`ln A = 2n ln q + O(ln n)` **whatever `rho` is** — so the undetermined
+amplitude cannot reach this coefficient. With
+`ln(1/lambda_1) -> 2(q-1)^2/((q^2+1) n)`:
+
+    T(n,q,eps)  =  ln(q) (q^2+1)/(q-1)^2 * n^2 * (1 + o(1))      [D]
+                =  3.46574 n^2   (q=2),    2.74653 n^2   (q=3)
+
+Compare `graphs/complete`'s `1.155245 n^2` and `graphs/star`'s `(4/3) ln 4`:
+**one derivation, three constants, none of which transfers.** Measured
+`T_exact/n^2` at `eps = 1e-3`: `3.137, 3.196, 3.216, 3.223, 3.226` over
+`n = 8..16` at `q = 2` — rising toward `3.466` slowly, residual `+21` to `+61`
+layers, which is the `O(ln n)` amplitude term and is **quoted, not fitted**.
+The two-term form with the *measured* amplitude reproduces the exact depth to
+`-3.3` to `+0.8` layers at `eps = 1e-3` over `n = 8..16`, `q = 2,3`.
+
+**Where the amplitude stops, and this is the negative result.** Theo's
+orbit-mass bound `A_C <= r/(|O| pi_b(b))` is **not saturated on cycle** — he
+measured `cycle -> 0`, and this file confirms it independently from a
+different route (a depth curve and an eigensolve, not his projector):
+
+| `n` | 6 | 8 | 10 | 12 |
+|---|---|---|---|---|
+| `c_1(b*) |O| pi_b(b)` | `0.4305` | `0.2592` | `0.1604` | `0.1038` |
+
+Below the bound `r = 1` at every `n` and **decaying**, so there is no constant
+to recognise. `sigma(b*) = c_1(b*) pi(b*)` is `7.2e-2` down to `8.7e-3`, so the
+amplitude is well conditioned (0.3's `2 eta/sqrt(sigma)`); the problem is not
+precision. The object that would supply it is the mixed sector's dominant
+eigenvector, which this family does not have.
+
+Two independent amplitude routes are run and cross-checked: the depth curve
+over-reports the eigensolve's `c_1(b*)` by `0.03%, 0.5%, 2.7%, 8.2%` at
+`n = 6, 8, 10, 12`, which is exactly the plateau spread and in the direction
+positive contamination predicts. **Quote the projector value where it exists.**
+
+**Reach, and which resource.** Half A removed section D's `2^n x 2^n` array,
+so what is left is the dense propagation's own wall. The readout
+`|w(b)|/pi_b(b)` sits `2n ln q` nats below the vector norm — `9.6` decades at
+`n = 16` against float64's `15.95` — but the **headroom is flat in depth**
+(`4.6e10` at `n = 16` from `T = 60` to `T = 1233`), because `|w(b)|` and
+`||w||_1` decay at the same rate. So the depth wall is `||w||_1` hitting the
+row-functional floor, not the ratio degrading, and the `n` wall is the dense
+`2^n` route: this family has **no per-row symmetry reduction**, so `n = 18` is
+`0.01 GiB` but `n = 24` is not, and there is no lumped chain to fall back on.
+That is the difference from `graphs/complete`, which reached `n = 518`.
+
+### Two things I did not do, deliberately
+
+- **I did not transport `u_1^same` through the sector similarity**, although I
+  checked that the similarity itself is exact in the direction that would be
+  used (`M K_same M^{-1} = K_mixed` to `5.9e-16`, `n = 4, 6`, `q = 2, 3`, with
+  `M = m^{(x)n}`, `m = [[1,-1],[q+1,q-1]]`). 2.5 forbids the numerical
+  transport and the reason is conditioning, not principle — so a **symbolic**
+  transport is a live derivation route for the mixed eigenvector and is
+  proposed to the Theorist rather than attempted here. In the character basis
+  `m` acts as `[[q, 2], [-q, 0]]`, which is what makes it worth someone's time.
+- **I did not fit `A_mix(n)` or `A_mix^rel(n)`.** Both have a measured `n`
+  trend that a three-parameter form would sit on comfortably, and neither has
+  enough converged points to earn one.
+
+### `C/A` (section C 2.3b)
+
+Still not computable by a route this project licenses. Reported instead: `A`,
+`r = 1`, `g_out(1)` and `D(1)` at `n = 8, 10, 12` — `D(1) = 0.884, 0.632,
+0.469` with `n^2 D(1) = 56.6, 63.2, 67.5`, i.e. `D(1) -> 0` and there is **no
+legal rank** by the spectral test, while the same-sign curve is a single
+exponential anyway because the stabiliser of `0^n` kills the live contaminants.
+Both halves quoted, per `README.md`'s standing instruction.
+
+### Cost model
+
+`additive.py` predicted 110 s, actual 90.0 s (0.82x). `relative_strong.py`
+predicted 100 s, actual 38.5 s (0.39x) — the second is a miss in the safe
+direction and is left as recorded rather than tuned, since the `n = 16` curves
+dominate and their cost is machine-dependent.
+
+### F42 applied (same pass)
+
+`theory_working_notes.tex`'s Dominant-label subsection no longer says
+`T >= 3n`. It carries the measured `T*(n,q)` table, the `n = 7` counterexample
+(`T = 21,22,23` do not merge; ratios `0.890, 0.928, 0.965`; argmax the weight-2
+orbit label `17`, tie 7), the `q = 3` row, and the rider that `T >= 3n + 3` is
+fitted to four points.
+
+**Reproduced before transcribing**, on my own scan: `q = 2`, `n = 7..10` gives
+`T* = 24, 26, 27, 30`; `q = 3`, `n = 5..8` gives `9, 11, 12, 14`. Exact match.
+
+**One thing the finding did not carry, added.** The `never` entries at
+`n = 4, 5` are only `never` if the scan is gated to live depths. Ungated, my
+first scan reported `T* = 116` and `180` at `q = 2` — the two curves meeting at
+`eps_r ~ 1e-13`, i.e. inside roundoff, which is not a merge. A merge threshold
+without a live-depth gate is the same shape of error the finding is about.
+
+**Not done, and not mine:** part (3), the `theory/all_families.tex` §D entry
+("merge, **stated**" should read "measured `[V]`, `T >= T*(n)` tabulated").
+Reported up. The PDFs (`theory_working_notes.pdf`, `theory.pdf`) are stale —
+no LaTeX on this machine.

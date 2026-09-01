@@ -34,7 +34,7 @@ bitwise (`0.000e+00` relative disagreement) against
 `shared.notions.relative_error(..., strong=False)` before being used against
 this file.*
 
-### [correctness] F42 — the merge's stated depth condition `T >= 3n` is measured FALSE at `n=7` and `n=8`, and its `n` and `T` thresholds are both quoted at `q=2` only — OPEN
+### [correctness] F42 — the merge's stated depth condition `T >= 3n` is measured FALSE at `n=7` and `n=8`, and its `n` and `T` thresholds are both quoted at `q=2` only — APPLIED (2026-08-31, Iggy)
 
 **Where:** `families/graphs/cycle/theory_working_notes.tex`, the Dominant label
 subsection `[V]` and the "Consequence" sentence that follows it; inherited by
@@ -99,3 +99,17 @@ must be quoted as a table over both, or it will be read as the value everywhere.
 3. Tell the Manager the §D entry should read "merge, **measured** `[V]`,
    `n=7..10`, `T >= T*(n)` with `T*` tabulated, `q=2`; exceptions `n=4,5,6`"
    rather than "stated". (Filed to him separately.)
+
+**Applied 2026-08-31 (Iggy).** (1) and (2) are in
+`theory_working_notes.tex`, Dominant-label subsection: the `T >= 3n`
+Consequence sentence now carries the measured `T*` table over both `q`, the
+`n=7` counterexample with its ratios and tie count, and the note that
+`T >= 3n + 3` is fitted to four points. (3) is not mine to edit
+(`theory/all_families.tex`) and is reported up rather than done here.
+
+**Independently reproduced before transcribing** — `q=2`, `n=7..10` gives
+`T* = 24, 26, 27, 30`; `q=3`, `n=5..8` gives `9, 11, 12, 14`; both exact. One
+addition the finding did not carry: the "never" entries at `n=4,5` need the
+live-depth gate stated. Without it the two curves meet inside roundoff at
+`eps_r ~ 1e-13` and a naive scan reports `T* = 116` and `180` at `q=2`, which
+is not a merge. That is recorded with the table.

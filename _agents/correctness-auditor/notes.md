@@ -1872,3 +1872,228 @@ again in one place -- the theorem is untouched, it is a proof -- and larger in
 another: there is now no negative control for the same-sign collapse anywhere
 in the repo, and one shipped test that cannot fail. **The direction was not the
 reason to check that either.***
+
+---
+
+## C22 — the full-column audit. A thirteenth shape, and the first pass where the CODE was clean and the DOCUMENTS were not
+
+*2026-08-31, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Assignment: the unscoped audit of `perfect_matching`, the column being the unit.
+Suite `421 passed / 10 skipped` before and after; I changed no code.*
+
+### The thirteenth shape: a document that drifts BEHIND its own figures
+
+Every previous shape in this file is a check or a claim that is weaker than its
+name. This one is new and it is the dominant defect of a *finished* column.
+
+**Shape.** Code is rewired to read a range from the records instead of holding a
+literal. The figures regenerate. The prose that describes them does not, and it
+is the prose a reader believes. Three captions in `theory.tex` name a
+label-claim range (`n > 14`, `n > 12`, `n > 12`) that the figures they caption
+contradict (`n > 80`, `n > 100`, `n > 80`) — `figures/form_pm.py` was changed at
+20:50 and `theory.tex` last at 17:13.
+
+**Why this is worse than an ordinary stale number.** The drift is in the
+*conservative* direction, which is exactly what stops anyone from noticing: an
+understated range reads as caution, and caution reads as correct. Two of the
+three captions additionally warn the reader **off** the route that now licenses
+the claim (`"must not be inherited from phase13.json"` — a different field of
+that file is now the licence) and cite a general-case docstring
+(`"no diagonal collapse is licensed in the mixed sector"`) against a claim the
+project has since *proved* for this family. So the document argues against its
+own theorem, politely.
+
+> **Standing question, eighth in the list: when a range moved, what else states
+> it? Grep the number, not the concept.** `grep -n 'n > 14\|n=14\|{4, 6, 8, 10,
+> 12, 14}'` across `.tex`, `.py` and `.md` found the three captions, two
+> hard-coded literals in `figures/pm_series.py`, and a README bullet, in about
+> a minute. The previous seven questions are all about a single artefact; this
+> one is about the *set* of artefacts that repeat a fact, and it is the one that
+> a finished column needs.
+
+**The sharpest instance is two figures of the same row, side by side.**
+`fig_addstrong` reads its claim set from `stab_chain.json` (reaches `n=100`);
+`fig_addstrong_q`, in the same subsection, from a literal
+`claim = (4,6,8,10,12,14)` inside `addstrong_zero_depth`. The same `q=2, n=16`
+point is drawn solid in one panel and translucent in the other, three
+paragraphs apart. The comment directly above the *correct* one says the set is
+"Read from the accessor, never a literal, so the figure cannot drift from the
+record" — and the accessor it does not read is two functions below it. **A rule
+stated in a comment is enforced only where the comment is.**
+
+### An exhaustive search is exhaustive over the index set it ranges, and the notion may range over more
+
+The pass's largest finding (F55), and it is the C21 compound-assumption shape
+arriving one index out.
+
+`stab_chain.py` searches **all `n+1` Pauli weights** and is described everywhere
+— status board, README, its own docstring — as turning the strong notions'
+label claim "from a measurement into an exhaustive search". It does. But it is a
+**mixed-sector** chain (`record()` hard-codes `sector='mixed'`), and a *strong*
+notion is defined as the max over **both** sectors. So the exhaustive search
+establishes `h=1` attains the mixed max; that mixed beats same-sign is a second
+claim with its own range, and its range is the dense route's `n <= 14`.
+
+**The word "exhaustive" did the damage.** It is a true and impressive statement
+about one axis, and it displaced the axis nobody was searching. Note that the
+README's *superseded* bullet gets it right — it names "argmax, tie count **and
+winning sector**" — so the project knew, and the knowledge was lost in the
+sentence that replaced it.
+
+> **When a claim is upgraded from "measured" to "exhaustive", write down the
+> index set the search ranges over and the index set the notion's max ranges
+> over, and subtract.** This is C21's "can the assumption be split" applied to
+> the *domain* rather than to the logic, and it is the second time in two days
+> that the same reduction has been under-specified in a way that reads as
+> stronger than it is.
+
+**And the conclusion was true, and the records already contained the proof.**
+Both sectors' additive readouts are recorded in the same unit, both exhaustive
+over weights: 65 of 65 overlapping `(n,T)` cells have mixed > same-sign, worst
+ratio `1.148` at `(80,1)`, widening in both variables; and monotonicity in `T`
+extends it to `T = 20, 40` at every `n >= 16`. **The cross-sector step was
+verifiable to `n = 80` in about four minutes with no new computation, because
+two agents had each recorded half of it and neither had loaded the other's
+file.**
+
+> **Before reporting a range as unchecked, check whether two existing records
+> compose into the check.** The companion to "evidence with no consumer is not
+> evidence" (C21): *two half-evidences with no join are also not evidence*, and
+> the join is often a dict comprehension.
+
+### A max over a random sample is a property of the sample, and mine differed from Theo's by 23%
+
+My C21b reported the worst same-sign pair/diagonal ratio over 30 COE gates as
+`5.32x`; Theo and the test author independently reported `4.3287`. Neither is
+wrong and neither is the ensemble's:
+
+| sample | odd `T` | fails | worst |
+|---|---|---|---|
+| seeds `0..29` | `<= 7`, `<= 11` | 8/30 | `4.328685` (seed 20, `T=3`) |
+| seeds `0..29` | `<= 13` | **9**/30 | `4.328685` |
+| seeds `2000..2029` | `<= 9` | 8/30 | `5.317521` (seed 2006, `T=5`) |
+
+My scratchpad used `default_rng(2000+s)`. Reproducing my number through the
+**shipped** `witness.symmetric_gate` settled that nothing structural differed —
+which is the part that mattered, because "different construction" and
+"different sample" have completely different consequences and only one of them
+would have been a defect.
+
+Two things to carry:
+
+- **`8 of 30` matching across two disjoint samples is a coincidence, and it is
+  the reason the disagreement looked structural.** Two numbers from an
+  experiment, one agreeing and one not, invites the theory that the
+  disagreeing one is a bug. Here the agreeing one carried no information.
+- **Quote a sample max with its sample.** "Worst ratio 4.33" reads as a property
+  of the ensemble; "worst observed over seeds `0..29`" is what was measured, and
+  a second sample moves it by 23%.
+
+**And it produced a live test defect.** `test_even_depth_...thirty_coe_gates`
+asserts `nfail == 8` over `T in (1,3,5,7)` while the sibling docstring describes
+the experiment as "odd `T <= 11`". Both give 8; **odd `T <= 13` gives 9**. So
+the literal is pinned to the `T` window, not to the property, and widening the
+window — more of the same physics — turns the test red on correct data. C7's
+accidental-coupling class, in a test written to be a deliberate tripwire. The
+floor `nfail >= 1` is what the docstring says it wants.
+
+### A margin quoted by its endpoints, and the mod-8 oscillation underneath
+
+The additive-weak dominant-row margin is quoted in the README as
+"`1.007`--`1.53` at `T=1`" with "tightest cell on the grid `1.0048`" in the very
+next sentence. `1.007` and `1.53` are the values at `n = 80` and `n = 8` — the
+**endpoints of the `n` range** presented as the extremes of the margin. Same at
+`T = 96`: quoted `1.13`, actual minimum `1.0997` at `n = 74`.
+
+**The reason the endpoints looked like extremes is that the margin is not
+monotone.** It oscillates with period 8 in `n` on top of a `1/n` decay:
+`(margin-1)*n` at `T=96` stays inside `[7.4, 13.1]` over `n = 42..80` while the
+value falls from `1.20` to `1.13`. So "settles at `1.13` by `n = 80` and is
+shrinking slowly" reads as a floor and is a sampled point on an oscillation.
+
+> **Before quoting a range for a quantity over a grid, take `min` and `max`
+> programmatically. If the two you would have quoted by hand are the endpoints,
+> that is the tell that you assumed monotonicity.** And where the quantity is a
+> *margin* — a claim's entire safety factor — the honest form is the
+> extrapolation, here `1 + c/n`, `c in [7.4, 13.1]`, giving `~1.01` at the
+> `n = 1024` the data cell is green to.
+
+### An argmax recorded at one depth, stated with none, and false at two
+
+`phase13.json:sweep` records `argmax_h`, `argmax_h_ties` and
+`extremal_row_share` at exactly one depth, `T = 16`, for `n = 6..80`; the JSON
+says so and nothing else does. `theory.tex`'s dominant-label table states the
+resulting claim with **no depth at all**, and the row's own quoted crossings are
+at `8.5`--`13.6` layers, i.e. outside the depth it was measured at.
+
+Measured (all `n+1` weights, `T = 1..40`): the relative argmax is `h = n/2` at
+`T = 1` — beating the claimed row by `4.96x` at `n=8` rising to `115.97x` at
+`n=32`, i.e. **growing with `n`** — and `h in {1, n-1}` at `T = 2` for `n = 8,
+12`. From `T = 3` it is `{0, n}` as claimed.
+
+This is C20's F40 (star's leader changing identity inside its own stated window)
+in its cheapest possible form, and the discriminator that found it was the same
+one: **read the `T` field of the record that supports the claim.** A single
+scalar in a `T` column is an argmax at a point being read as an argmax on an
+interval.
+
+Two refinements worth keeping:
+
+- **The values were fine.** `sweep`'s `relative_weak` is the max over `h` at
+  every depth, so nothing published is wrong — only the *metadata* claim is. A
+  wrong label claim beside correct values is the most survivable version of this
+  error, because no number moves when you fix it.
+- **The same file's additive sibling does it right.** `addsweep` records
+  `argmax_h_sets_seen` over all 96 depths. So the fix is not a new idea, it is
+  copying the sibling stage's field — which is the strongest kind of finding to
+  file, because the reviewer does not have to design anything.
+
+### Two normalisations, again, and the one that hides in a threshold
+
+`theory.tex` carries both `eps = max_b TVD` (declared in the `Mess`, which is at
+the **bottom** of the document) and `eps_a = 2 max_b TVD` (used in every box and
+figure of the section a reader starts at). The exposure is not the boxes — they
+are explicit — it is `sec:ladder`'s "threshold `eta = 0.05` per sector", where
+`ladder.json` records `tvd_target: 0.05` **and** `eps: 0.1` and the table's
+depths are for the notion reaching `0.1`. A reader taking `eta` as the additive
+error is off by `ln2/ln(1/lambda_*) = 0.756` layers — the same factor of two
+that `pm_series.addweak_depth`'s docstring records as a defect fixed earlier the
+same day, in the same family, on the same quantity.
+
+> **A convention declared once, at the far end of a document, is not declared
+> for the reader who stops at the threshold.** Same placement failure the
+> Planner named for licences; the new instance is that a *unit* is a licence
+> too, and a bare Greek letter carries none of it.
+
+### The status board is an artefact and needs the same range discipline as a caption
+
+`status.json:identified_to` was introduced precisely to record "how far the
+value was verified to BE the notion". Three of its five rows carry no `q` while
+the series they range are published at `q = 2, 3, 5`; one carries a note
+("the row needs `T <= 26`") that is true at two of the twenty published `eps`
+targets and false at the deep ones, where the depth is `68`--`89` layers.
+
+The board already has a field, `_q_caveat`, recording that exact over-report
+class on a *different* row. **A caveat recorded as a top-level note does not
+travel into the rows**, and the next person to add a row will not read it.
+Per-row `q` and per-row `T` provenance, or the note is decoration.
+
+### What a "finished" column actually looks like, for next time
+
+Every defect this pass found is in a document, a caption, a README bullet or a
+status field. Zero are in a chain. That is not luck — the chains have gates,
+corruption controls, tie counts and per-call guards, and the prose has none of
+those. So for the next full-column audit, the ordering that paid was:
+
+1. **the board against the records** (F55, F66) — highest yield, because the
+   board is written by hand from agent reports and is the only artefact with no
+   generator;
+2. **captions against the accessors they describe** (F56, F57) — run the
+   accessor, print the set, compare to the sentence;
+3. **every range-less `[VERIFIED]`** (F59, F63) — `grep 'VERIFIED' *.tex` and
+   read the third column;
+4. **every quoted interval, recomputed with `min`/`max`** (F58);
+5. only then the code.
+
+Reading the code first would have found nothing, and I would have run out of
+budget before reaching the board.

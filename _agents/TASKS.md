@@ -7097,3 +7097,156 @@ Owner split for what remains:
 
 **Blocked-by:** nothing. **Blocks:** the reported reach of the strong-notion
 label claim moving off `64`.
+
+---
+
+## SF15 — the `h <-> n-h` symmetry: land the 2x, and `n = 128` is refused on a counted number — TODO — filed by Sammy Speedster, 2026-08-31
+
+**Filing this notifies nobody. The Manager routes it.**
+
+- **Whoever owns `families/perfect_matching/stab_chain.py` — land the symmetric
+  build.** `census_law(a,b,c,d) = census_law(c,d,a,b)^T` (`2.220e-16`, 1743
+  cases) lifts to `M_{n-h} = P M_h P^T` (`2.220e-16`, `q=2,3`, `n=6..12`, every
+  `h`). Taken, it is **2.0x on time** (`n = 100` all-`h` argmax: 76.75 s →
+  36.73 s) and **1.12x on memory** (4.502 → 4.039 GiB). Three changes:
+  canonicalise the memo key to `min((a,b,c,d),(c,d,a,b))` and return a `.T`
+  view; evict on `max(a+b, c+d)` instead of `c+d`; sweep `h <= n/2` and read the
+  `n-h` query off `M_h` at state `(0, n-h)` with the **same**
+  `orbit_reference` (`Pi_{n-h}[(i,j)] = Pi_h[(j,i)]` identically).
+  **Re-baselined against the dense `2^n` route, not the JSON:** worst
+  `diagonal_abs` unchanged at `7.994e-15`, `tvd_abs` `1.547e-14 -> 1.573e-14`
+  (1.7%, 578x inside tolerance), and **0 of 203 recorded rows moved — `old ==
+  new` as float equality**, across `argmax`, `argmax64/80/96/100` and `deep`.
+  **The comment that must go with it:** `M_{n-h} = P M_h P^T` is a statement
+  about the CHAIN and **the mixed readouts are NOT symmetric** — `tvd_1/tvd_11
+  = 53x` and `|d_1|/|d_11| = 10^6` at `n=12, q=2`; `h=0` gives `0` against
+  `1.4e-2`. The argmax is at `h = 1`, in the half a reader would "simplify"
+  away. Iggy's `tvd_h = tvd_{n-h}` at `1.0e-14` is the **same-sign** readout and
+  does not transfer.
+
+- **Whoever owns the reach declarations — `peak_memo_bytes` is 1.72x loose and
+  it is what stopped the sweep at `n = 100`.** `stage_argmax_contiguous`
+  refuses `n = 104` on "8.6 GiB against the 8.0 GiB ceiling"; `n = 104`
+  actually needs **5.65 GiB** (production) / **5.07 GiB** (symmetric). Walking
+  the recursion storing *sizes instead of arrays* gives the exact peak in
+  ~300 MB and 3–7 s, still a count and not a fit, and it reproduces the measured
+  peak at `n = 48/64/80/96/100` to every digit. With it as the refusal,
+  **production alone reaches `n = 108`** (7.02 GiB) and the symmetry adds
+  `n = 112` (7.79 GiB, 97% of the ceiling).
+
+- **For the user — `n = 128` does not fit, and freeing RAM will not change
+  that.** Counted, not extrapolated: the symmetric route's peak live census
+  memo at `n = 128` is **16.9369 GiB**, i.e. `MEMORY_FRACTION >= 0.706` for the
+  memo alone and `>= 0.757` for RSS — **2.12x / 2.27x the current 8.0 GiB
+  ceiling and 71% of the machine's entire 24 GiB.** `n = 120` is 11.63 GiB.
+  Both refusals were demonstrated firing. **I did not run 128, did not run 112,
+  and did not touch `MEMORY_FRACTION`.** `n = 112` (7.79 GiB) is inside the
+  policy ceiling at 97% and outside what the box had free (**6.05 GiB
+  available, 0.54 GB of free swap**), so it needs RAM actually freed first and a
+  `vm_stat`/`swapusage` reading either side of the run, or its wall time is a
+  swap measurement. If `n = 128` is genuinely wanted the route has to change:
+  the only untried lever is a swap-equivariant distinguished-vertex rule, and
+  even a perfect 2x from it lands at **8.5 GiB**, still above the ceiling.
+
+- **Standing, unchanged: `shared/budget.CAP_SECONDS` is still 600.0** (SF14) and
+  I have not moved it. The thirty-minute allowance the user gave for this stage
+  was scoped to the stage and no constant was edited; the longest single run in
+  this pass was 59 s and it was taken under another agent's load.
+
+**Blocked-by:** nothing for the first two items; item 3 waits on the user
+freeing memory. **Blocks:** the plotted depth series gaining `n = 128`, which
+on this route it cannot.
+
+---
+
+## C22-followup — the PM full-column audit: twelve findings, and the column should NOT be marked audited yet — TODO — filed by Adam Auditor, 2026-08-31
+
+**Read:** `families/perfect_matching/auditor_suggestions.md`, review C22 (F55–F66).
+Suite was `421 passed / 10 skipped` before and after; I changed no code.
+
+**The one-line verdict: every defect is in a document, a caption, a README
+bullet or a status field. Zero are in a chain.** Nine of the twelve are the same
+shape — a claim whose conclusion I checked and found *true*, stated on evidence
+that does not establish it or with a range it was not measured on.
+
+**Blocking `audited: yes` (do these three and the column is clean):**
+
+1. **F55 — `identified_to` promotes a mixed-sector search to a cross-sector
+   notion.** `stab_chain.py` is mixed-only; a strong notion is the max over
+   *both* sectors (`convergence_notions.tex:98`). The cross-sector step's own
+   range is `n <= 14` (dense route). **I verified the conclusion holds to
+   `n = 80` from records already in the repo** — `phase13.json:addsweep`
+   (same-sign, all weights) against `stab_chain.json:argmax*` (mixed, all `h`):
+   65/65 overlapping cells, tightest ratio `1.148` at `(80,1)`, widening; plus
+   `T = 20, 40` at `n >= 16` by monotonicity. `n = 88, 96, 100` have **no**
+   cross-sector check. Owner: whoever owns `status.json` + a five-line
+   `stage_crosssector` that needs no new computation.
+2. **F56/F57 — three captions in `theory.tex` state label-claim ranges their own
+   figures contradict** (`n>14` vs `n>80`; `n>12` vs `n>100`; `n>12` vs
+   `n>80`), and **the two additive-strong figures in one subsection mark the
+   same `q=2` points differently** because `pm_series.py:741` holds a literal
+   `(4,6,8,10,12,14)` while `form_pm.py:135` reads the record. `theory.tex` last
+   changed 17:13; the figures regenerated 20:50. Owner: Implementer (delete the
+   literal) + whoever curates `theory.tex` (regenerate the sentences from the
+   accessors, do not hand-copy).
+3. **F59 — the relative-weak dominant-row claim is recorded at ONE depth
+   (`T = 16`) and is FALSE at `T = 1, 2`.** Argmax is `h = n/2` at `T=1`,
+   beating the claimed row by `4.96x` at `n=8` up to `115.97x` at `n=32` —
+   *growing* with `n` — and `h in {1, n-1}` at `T=2`. The **values** are fine
+   (`sweep` records the max over `h`); the table row in `theory.tex` states the
+   claim with no depth and no readout named, and its range is `72` where the
+   record reaches `80`. Fix: copy `addsweep`'s `argmax_h_sets_seen` field into
+   `stage_sweep` — the propagation already happens.
+
+**Should be fixed, not blocking:**
+
+4. **F58** — the additive-weak margin is quoted as `1.007`–`1.53` / `1.13`–`6.14`
+   when the measured extremes are `1.00479` (n=70) / `1.58520` (n=10) and
+   `1.09966` (n=74) / `6.13616` (n=14); the quoted values are the `n`-range
+   *endpoints*. The margin oscillates mod 8 in `n` on a `1/n` decay, so state
+   the extrapolation `1 + c/n`, `c in [7.4, 13.1]`, i.e. `~1.01` at `n = 1024`.
+5. **F66** — `identified_to`'s three strong rows carry no `q` (the chain is
+   `q=2`; the series are published at `q=2,3,5`), and its note "the row needs
+   `T <= 26`" is true at `eps in {1e-2,1e-4}` and false at the published
+   `eps = 1e-20`, where depths are `68`–`89` layers and `n = 96` — a plotted
+   size — is identified only to `T = 40`.
+6. **F60** — `theory.tex` `prop:balance` still says "under-reporting by `27%`"
+   where its own table says `0.730`; it under-reports **by 73%**, a factor
+   `3.7`. This inversion was filed in a previous review and did not reach this
+   file.
+7. **F61** — two live `eps` normalisations in one document; the exposure is
+   `sec:ladder`'s "threshold `eta = 0.05`", where the table's depths are for the
+   **notion** reaching `0.1`. Worth `0.756` layers.
+8. **F62** — "This family has exactly one fitted constant" above a summary table
+   with zero red entries; I reproduced all six of its constants from closed
+   forms.
+9. **F63** — "mixed sector dominates the additive error | [VERIFIED] | every
+   `n`, `T` measured" has no range, in a table headed "with their verified
+   ranges", and it is the load-bearing input to F55. Two neighbouring rows are
+   stale the same way, one of them recording a **theorem** (`lem:gramcollapse`)
+   as an `n <= 8` measurement.
+10. **F64** — `README.md` asserts and denies "additive_strong past `n=14` is the
+    notion" two bullets apart; the reconciling disclaimer says "this bullet" and
+    the contradiction is in the next one.
+
+**Resolved by this pass, for the record (F65):** the `5.32` / `4.3287`
+disagreement on the `n=3` COE control is **two disjoint seed samples**, not a
+disagreement. Mine was `default_rng(2000+s)`; reproducing it through the
+*shipped* `witness.symmetric_gate` confirms nothing structural differs. Quote it
+as "worst observed over seeds `0..29`". **One live consequence:**
+`test_even_depth_collapse_holds_across_thirty_coe_gates` asserts `nfail == 8`
+over `T in (1,3,5,7)` while the sibling docstring says "odd `T <= 11`" — and
+odd `T <= 13` gives **9**, so the literal is pinned to the `T` window rather
+than to the property and would go red on a correct widening. Assert
+`nfail >= 1`, and fix the docstring's `T <= 11` to `T <= 7`.
+
+**What I could not check** (in `auditor_suggestions.md` in full): anything above
+`n = 100` mixed / `n = 80` same-sign (memory, not the cap); the `q = 3, 5` label
+claims for any strong notion (no oracle exists); `relative_strong`'s claim at
+`T` *between* the seven sampled depths at `n = 88, 96, 100`; the ~250 lines of
+derivation in the middle of `theory.tex`'s `Mess`; and the arithmetic of
+`lumped.py`, `ladder.py`, `all_notions.py`, `mixed_chain.py` — I audited their
+records and documented claims, not their code. The only route I re-executed is
+`phase13.pair_readouts`.
+
+**Blocked-by:** nothing. **Blocks:** `status.json` `perfect_matching.audited`.

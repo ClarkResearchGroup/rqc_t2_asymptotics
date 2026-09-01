@@ -1693,3 +1693,144 @@ there, not because anything stops it.
 | `kappa_q = 2/(q^2-1)` | **[F]** recognised | `q = 2,3,4,5`, `n <= 256`; excess flat in `n` |
 | `T(eps)` two-term | **[V]** | `n = 24..64`, `q = 2`, `eps = 1e-1..1e-3`, `<= 0.006%` |
 | "the cluster puts half its mass on the weight-1 shell" | **[V], mechanism open** | as above; escalate |
+
+---
+
+## 2026-09-01 — Iggy Implementer — HANDOVER / the MIXED-sector dominant eigenspace (`PATTERN.md` 2.5b, mixed)
+
+*Written early and deliberately, as a handover that survives my process. Read
+the `## STATE` block at the bottom first if you are picking this up cold.*
+
+### The answer, in one block
+
+The mixed top is an `r = 2` cluster and **its two members are both class
+functions of the Hamming weight `|a|`** — the user's hypothesis is right about
+the symmetry and wrong about the count. Neither member is a smooth profile on
+its own account; the cluster projector splits canonically as
+
+    P_cluster = |u_bulk><u_bulk| + |u_trap><u_trap|          (in L^2(pi))
+
+    u_trap(a) = 1{|a| = n-1} / sqrt(pi(shell)),   pi(shell) = n(q^2-1)/(q^2n - 1)
+    u_bulk(a) = sqrt(n) c_q (q^2 y - 1) * n/(n - |a| - 1),   y = |a|/n,
+                c_q = sqrt(q^2-1)/q^2
+
+`u_trap` is the normalised **indicator of the weight-1 Pauli shell** — exact,
+closed form, no approximation, exponentially large at the one shell it lives on.
+`u_bulk` is a degree-1 Krawtchouk mode times a Moebius tilt, `ybar = q^-2`, with
+**one approximation and no fitted constant**.
+
+**Why they are degenerate — the mechanism, and it is an identity not a fit.** In
+`m = n - |a|` the chain's escape rate from shell `m` is `2 m w0/n + O(n^-2)` with
+`w0 = (q^2-1)/(q^2+1)`, and its up-rate is `O(n^-2)`. So the `m = 1` shell leaks
+at exactly `2 w0/n`, and
+
+    theta_1 = lim n(1-lambda_1) = 2(q^2-1)/(q^2+1) = 2 w0     EXACTLY, every q
+
+— the trap's escape rate **is** the bulk relaxation rate. Measured to `1e-12` at
+`q = 2,3,4,5`, `n = 16..128` (`stage_trap`). It repeats up the spectrum: shell
+`m = j` leaks at `j theta_1/n`, which is level `j`'s bulk rate, so **every level
+of the mixed top is doubly degenerate** — measured for `j = 1..8` at `q = 2,3`,
+`n = 64,128,256`, the two members of each pair agreeing to all four printed
+digits (`stage_ladder`).
+
+**Where the `n-|a|-1` comes from — derived, not fitted.** In the boundary region
+`m = O(1)` the eigenvalue equation is, to leading order,
+`m(f(m+1) - f(m)) = -nu f(m)` with `nu = theta/(2 w0)`. At `nu = j` its two
+solutions are `f(m) = Gamma(m-j)/Gamma(m)` (poles at `m = 1..j`, matching the
+bulk's `(n/m)^j`) and the solution supported on `m <= j`. At `j = 1` those are
+`1/(m-1)` and `delta_{m,1}` — **the bulk member and the trap fall out of one
+boundary recursion.** That is also why the bulk's tilt has its pole *on* the
+label range at `y = 1`, one step past the trap, where the same-sign sector's
+pole sits at `y = -(q-1)/2`, off the range.
+
+### What is measured, with ranges — `families/graphs/complete/mixed_eigenvector.py`, 0.34 s
+
+| claim | tag | verified range |
+|---|---|---|
+| both cluster members are in the trivial `S_n`-isotypic (class functions of `|a|`) | **[V]** | dense `2^n` route, `n = 6,8`, `q = 2,3`: top pair vs the weight chain `<= 3.7e-15`, pair simple and separated by `1.05e-2`–`3.6e-2` |
+| `v(|a|)` is an eigenvector on the `2^n` label space | **[V]** | same, `|Ku - lam u|/max|u| <= 1.3e-15` |
+| `u_bulk` pointwise, **including the extremal live shell `|a| = n-2`** | **[D]** form, **[V]** check | `q = 2,3,4,5`, `n = 32..256`: `n x` max rel dev **flat** at `5.1->5.5 / 3.4 / 2.7->2.8 / 2.5` |
+| eigenvalue equation componentwise | **[V]** | same box: `n x` dev flat at `2.6->2.8 / 1.2 / 0.5 / 0.36`. **No fast coordinate** — falls like `1/n`, as `eigenvector.py` predicted for this family |
+| `n(1-lambda_j) -> j theta_1`, `theta_1 = 2(q^2-1)/(q^2+1)` | **[D]** from the *mixed* chain's own ODE | `q = 2,3`, `n = 64..256`, `j = 1..8` |
+| every level doubly degenerate | **[V]** | as above |
+| `r = 2` cut is outside a multiplet: `n(lambda_2-lambda_3) -> theta_1` | **[V]** | `1.12->1.18` (`q=2`), `1.53->1.58` (`q=3`) |
+| trap weight `||P e_{n-1}||^2 -> 1` (half the cluster's two units) | **[V]** | `q = 2,3,4,5`, `n = 32..256` |
+| **`kappa_q = 2/(q^2-1)` is the trap's leak out of the cluster** | **[D]**, was `[F]` | `n(1-||Pe||^2)/kappa_q` = `1.27/1.14/1.07/1.04` (`q=2`) and `1.196/1.090/1.043/1.021` (`q=4`) over `n = 32..256` — `1 + O(1/n)` |
+| `P = bb^T + tt^T` with `b` the Dirichlet bulk, `t = Pe/||Pe||` | **[V]** | residual `<= 2.6e-8` and bounded **by the pair splitting**, not by eps |
+
+`kappa_q` was `relative_strong`'s one fitted constant. Second-order
+perturbation theory on the symmetrised gauge gives it with nothing free:
+`1 - ||P e||^2 = S[n-1,n-2]^2/(theta_1/n)^2 = 2 w1/(w0 n) = 2/((q^2-1)n)`.
+**Promote it in `relative_strong.py` / `theory.tex` from `[F]` to `[D]`** — I
+have not yet edited those files (see STATE).
+
+### Two ablations, both refuted, and they are the load-bearing part
+
+`stage_pointwise` / `stage_equation` run the form beside two ablations.
+**Both fail with `n x deviation` GROWING linearly**, i.e. the deviation is `O(1)`
+and does not shrink — `PATTERN.md` 2.5b's "condemns the profile" shape:
+
+- **continuum tilt** `1/(1-y)` instead of `n/(n-|a|-1)`: correct in the bulk,
+  wrong by exactly `m/(m-1)` in the boundary layer — a factor `1.92` at `m = 2`,
+  `n = 128`, converging *up* to `2` as `n` grows. The `n x` equation deviation
+  runs `8.2, 19.0, 40.4, 83.1` over `n = 32..256`. So the naive continuum
+  profile is **not** uniformly valid down to the extremal label, which is the
+  exact criterion 2.5b insists on, and it would have been invisible in any `L2`
+  or bulk-only check.
+- **untilted Krawtchouk** (`Psi -> 1`): `n x` runs `28, 61, 125, 254`.
+
+### Things I got wrong on the way, so nobody repeats them
+
+1. **I first read the individual eigenvectors `u_1`, `u_2` off `eigh` and looked
+   for a profile in them.** Both come back as `~50/50` mixtures of bulk and trap
+   with opposite signs at the trap, and at `n >= 32` (`q=2`) the pair is at the
+   float64 floor so the basis is arbitrary. **Do not look for the profile in
+   `u_1`.** This is the brief's hazard 3, met head on: the pointwise numbers are
+   basis-dependent, the projector's are not.
+2. **Defining the bulk member as "the cluster vector orthogonal to `e_{n-1}`"
+   works but is not the thing to compute.** The clean definition is the top
+   eigenvector of the chain **killed at the trap shell** (Dirichlet at
+   `|a| = n-1`) — a *simple* eigenvalue gapped by `theta_1/n`, hence well
+   conditioned. The two agree to `2e-15` once the pair splitting is below that
+   (`stage_projector`); at `n = 32, q = 2` they agree only to `2.6e-8` because
+   **the splitting itself is `3.1e-8`**, which is correct behaviour and not a
+   bug. My first version asserted a flat `1e-9` there and failed; the assertion
+   is now against `10 x` the splitting, with the reason in the code.
+3. **`eigh` cannot read the bulk member's tail.** `v = phi/sqrt(Pi)` with
+   `Pi ~ q^-2n` at large `|a|`: at `q = 5, n = 128` only `31/127` components
+   clear the refusal bound. Everything pointwise here therefore uses `shoot()`
+   (two-sided three-term recurrence, matched at the peak of `pi` at `|a| =
+   n/q^2`). **That route has its own wall and it is `q`-dependent**: self-
+   mismatch `1.2e-12` at `q=2, n=256`, `1.4e-4` at `q=5, n=256`, and **`3.6e-1`
+   at `q=5, n=512` — refuse there**.
+4. **`ybar` collides at `q = 2`.** Same-sign `ybar = (q-1)/2q = 0.25`; mixed
+   `ybar = q^-2 = 0.25`. They are equal *only at `q = 2`* (at `q=3`: `1/3` vs
+   `1/9`). Anyone comparing the two sectors at `q = 2` alone would conclude the
+   two profiles are the same object. They are not. This is `PATTERN.md` 2.5b's
+   *vary `q` before adding digits* firing on a new pair of quantities.
+5. **`theta_1` is genuinely the same in both sectors at every `q`** (checked
+   `q = 2,3,4,5`), which is *not* a `q=2` artefact — but I derived the mixed one
+   from the mixed chain's own drift ODE, and nothing here is transported.
+
+### What I did NOT do
+
+- No `C(n)` (the mixed/same additive amplitude ratio). It was the brief's
+  fallback and it is no longer the cheapest route: the eigenvector landed, so
+  `additive_strong`'s `b(n)` and `T_0(n)` should now come from
+  `lambda^T (alpha u_bulk + beta u_trap)` with the `l1` functional of
+  `PATTERN.md` §C, not from a ratio fit. **That is the next concrete step**: read
+  `b(n)`, `T_0(n)` off the two-member cluster at `q = 2`, `n = 32, 64`, and
+  check against `additive.py`'s fitted `2.1e-7`-relative form at `n = 64`.
+- No edit to `relative_strong.py`, `additive.py`, `theory.tex` (not mine),
+  `README.md`. The `kappa_q` promotion and the README row are pending.
+- No `figures/` entry, no registry entry for the new file.
+
+### STATE at the time of writing
+
+- **New file, complete and passing:** `families/graphs/complete/mixed_eigenvector.py`
+  (`0.34 s`, eight stages, three assert-gated). Writes
+  `families/graphs/complete/reference/mixed_eigenvector.json`.
+- Reproduce with
+  `/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/mixed_eigenvector.py`.
+- Nothing else in the tree touched by me. Full suite not yet re-run at the time
+  of this line; run it before committing anything further.

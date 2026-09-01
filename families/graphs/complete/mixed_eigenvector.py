@@ -1,0 +1,657 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+`PATTERN.md` 2.5b for `graphs/complete`, **MIXED sector** -- the dominant
+eigenspace as an object, before anything is read off it.  The same-sign sector's
+2.5b is `eigenvector.py`; **nothing here is transported from there**, and the
+two forms are compared only at the end, as a report.
+
+THE ANSWER IS NOT ONE FUNCTION.  The mixed top is an `r = 2` cluster
+(`README.md` result 3), so 2.5b asks for the **cluster projector**.  It splits,
+canonically and at every `q`, into two class functions of the Hamming weight
+`|a|` -- the `S_n`-invariance makes every mixed eigenvector a class function,
+and the top two are in the trivial isotypic, both measured below:
+
+    P_cluster  =  |u_bulk><u_bulk|  +  |u_trap><u_trap|      (in L^2(pi))
+
+  * `u_trap` -- the normalised INDICATOR of the weight-1 Pauli shell
+    `|a| = n-1`.  Exact, closed form, no approximation:
+    `u_trap(a) = 1{|a| = n-1} / sqrt(pi(shell))`, `pi(shell) = n(q^2-1)/(q^2n-1)`.
+    It is exponentially large at the one shell it lives on and zero elsewhere.
+
+  * `u_bulk` -- with `y = |a|/n`, `c_q = sqrt(q^2-1)/q^2`,
+
+        u_bulk(a) = sqrt(n) c_q (q^2 y - 1) * n/(n - |a| - 1)
+                  = sqrt(n) [ (q^2 y - 1)/sqrt(q^2-1) ] x Psi(y),
+        Psi(y) = (q^2-1) / (q^2 (1-y))        [in the continuum, Psi(ybar) = 1]
+
+    a degree-1 Krawtchouk mode times a **Moebius tilt**, `ybar = q^-2`.  Same
+    shape class as the same-sign profile and **not the same function**: the
+    same-sign tilt's pole sits at `y = -(q-1)/2`, off the label range, while
+    this one's pole sits AT `y = 1` -- on the boundary of the range, one step
+    past the trap.  One approximation (smoothness on the scale `1/n` in the
+    bulk, matched to the exact boundary recursion), no fitted constant.
+
+WHY THE TWO ARE DEGENERATE, exactly, and it is the whole mechanism.  The chain
+in `m = n - |a|` has escape rate `dn = 2 m w0/n + O(n^-2)` from shell `m`, with
+`w0 = (q^2-1)/(q^2+1)`, and up-rate `O(n^-2)`.  So shell `m = 1` -- the weight-1
+Pauli shell -- leaves at rate exactly `2 w0/n`, while the bulk relaxes at
+`theta_1/n`.  And
+
+        theta_1 = 2(q^2-1)/(q^2+1) = 2 w0        EXACTLY, at every q.
+
+The trap's escape rate *is* the bulk rate.  That is why there is a cluster here
+and an isolated top in the same-sign sector, and it is an identity rather than a
+coincidence of one `q`.  It repeats up the spectrum: shell `m = j` escapes at
+`2 j w0/n = j theta_1/n`, which is level `j`'s bulk rate, so **every level of
+the mixed top is doubly degenerate** -- measured for `j = 1..8`, `q = 2, 3`.
+
+THE BOUNDARY RECURSION IS WHERE BOTH MEMBERS COME FROM.  In the boundary region
+`m = O(1)` the eigenvalue equation is, to leading order in `1/n`,
+`m (f(m+1) - f(m)) = -nu f(m)` with `nu = theta/(2 w0)`.  At `nu = j` its two
+solutions are `f(m) = Gamma(m-j)/Gamma(m)` -- a pole at `m = 1..j`, matching the
+bulk's `(n/m)^j` -- and the solution supported on `m <= j`.  At `j = 1` those
+are `1/(m-1)` and `delta_{m,1}`: the bulk member and the trap.  So the `n-|a|-1`
+in the form above is **derived, not fitted**, and it is what makes the form
+uniform down to the extremal label: dropping it for the continuum `1/(1-y)`
+costs a factor `m/(m-1)` -- a factor of **2 at `m = 2`, not shrinking with `n`**
+(ablation below).
+
+THE INDIVIDUAL EIGENVECTORS ARE `(u_bulk +- u_trap)/sqrt2` and are NOT the
+object to quote.  The splitting is `Theta(q^-n)`, so at `n >= 32 (q=2)` /
+`n >= 16 (q>=4)` the pair is at the float64 floor and `eigh` returns an
+arbitrary basis of the plane (`auditor_suggestions.md` F78).  Each eigenvector
+puts `~1/2` of its `L^2(pi)` mass on the trap shell with **opposite signs**,
+which is `additive.py`'s "nearly opposite coefficients at the argmax" and is why
+`additive_strong` has no constant amplitude.  Everything below is quoted on the
+projector or on the two canonical members, never on `u_1` and `u_2` separately.
+
+WHAT FALLS OUT, beyond the eigenvector itself:
+
+  * `n(1-lambda_j) -> j theta_1 = j 2(q^2-1)/(q^2+1)`, the same ladder as the
+    same-sign sector -- **derived here from the mixed chain's own ODE**, with no
+    eigenvalue put in and nothing carried across the sectors.
+  * `relative_strong`'s `kappa_q`, previously `[F]` (a decimal recognised at
+    four `q`): the trap direction is `e_{n-1}` only up to a leak into the level
+    below, and second-order perturbation theory on the symmetrised gauge gives
+
+        1 - ||P e_{n-1}||^2  =  S[n-1,n-2]^2 / (theta_1/n)^2  =  2 w1/(w0 n)
+                             =  2/((q^2-1) n)  =  kappa_q/n,
+
+    which is exactly the recorded `kappa_q = 2/(q^2-1)`.  Measured below at
+    `q = 2,3,4,5`.
+
+TWO ROUTES FOR THE EXACT BULK MEMBER, AND THE `eigh` ONE HAS A TAIL WALL.
+`u_bulk` is defined without reference to a basis of the near-degenerate plane:
+it is the top eigenvector of the chain **killed at the trap** (Dirichlet at
+`|a| = n-1`), a simple eigenvalue with an `O(1/n)` gap and therefore well
+conditioned.  That agrees with `P e_{n-1}`'s orthogonal complement inside the
+cluster to `2e-15` (`stage_projector`).  Reading `v = phi/sqrt(Pi)` off the
+`eigh` route is `PATTERN.md` 0.6 item 4's eigenvector tail: `Pi` decays like
+`q^-2n` at large `|a|`, so past `n ~ 64` most components are noise and the
+refusal bound says which.  `shoot()` -- the three-term recurrence run from each
+end toward the peak of `pi` -- has no such wall and is what the pointwise check
+uses; its own self-mismatch is reported and is this route's wall (it degrades
+with `q`, reaching `3.6e-1` at `q = 5, n = 512`).
+"""
+
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import scipy.linalg as sla
+from scipy.special import gammaln
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__)))))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from shared import budget as cap                                   # noqa: E402
+from families.graphs.complete import chains                        # noqa: E402
+from families.graphs.complete import phase0                        # noqa: E402
+from families.graphs.complete import spectral                      # noqa: E402
+
+
+# --------------------------------------------------------------- the form
+def mixed_weights(q):
+    """ `(w0, w1)` of the mixed one-gate kernel, as `chains._orbit_triples`
+    uses them: `w1 = 1/(q^2+1)`, `w0 = (q^2-1)/(q^2+1)`. """
+    return (q*q - 1.0)/(q*q + 1.0), 1.0/(q*q + 1.0)
+
+
+def theta_1(q):
+    """ `lim n(1-lambda_1) = 2 w0 = 2(q^2-1)/(q^2+1)`.
+
+    Derived from the mixed chain's own drift ODE below, NOT read off the
+    same-sign sector.  That the two sectors' constants coincide is a result
+    (`stage_ladder`), not an input. """
+    return 2.0*(q*q - 1.0)/(q*q + 1.0)
+
+
+def kappa(q):
+    """ `kappa_q = 2 w1/w0 = 2/(q^2-1)`: the trap direction's leak out of the
+    cluster, `1 - ||P e_{n-1}||^2 = kappa_q/n`. """
+    return 2.0/(q*q - 1.0)
+
+
+def G_bulk(n, h, q):
+    """ The bulk member as a function on labels: `u_bulk(a) = G_bulk(n,|a|,q)`.
+
+    The `n - h - 1` (rather than `n - h`) is the boundary recursion's exact
+    factor -- see the module docstring; `stage_pointwise` ablates it. """
+    c = np.sqrt(q*q - 1.0)/(q*q)
+    h = np.asarray(h, dtype=float)
+    return np.sqrt(n)*c*(q*q*h/n - 1.0)*n/(n - h - 1.0)
+
+
+def G_continuum(n, h, q):
+    """ ABLATION 1: the same profile with the boundary factor coarsened to the
+    continuum `1/(1-y)`.  Correct in the bulk, wrong by `m/(m-1)` at
+    `m = n - h = O(1)` -- a factor 2 at the last live shell, flat in `n`. """
+    c = np.sqrt(q*q - 1.0)/(q*q)
+    h = np.asarray(h, dtype=float)
+    return np.sqrt(n)*c*(q*q*h/n - 1.0)*n/(n - h)
+
+
+def G_untilted(n, h, q):
+    """ ABLATION 2: the degree-1 Krawtchouk mode with the Moebius tilt dropped,
+    `Psi -> 1`.  This is the same ablation `eigenvector.py` runs same-sign. """
+    h = np.asarray(h, dtype=float)
+    return np.sqrt(n)*(q*q*h/n - 1.0)/np.sqrt(q*q - 1.0)
+
+
+def trap_log_mass(n, q):
+    """ `log pi(shell |a| = n-1)` in CLASS-MASS coordinates: the shell holds `n`
+    labels and `pi(a) ~ (q^2-1)^{#zeros}`, so the class mass is
+    `n(q^2-1)/(q^{2n}-1)`.  `u_trap = 1{|a|=n-1}/sqrt(pi(shell))`. """
+    return (np.log(n) + np.log(q*q - 1.0)
+            - np.log(np.expm1(2.0*n*np.log(q))) - 2.0*n*np.log(q)
+            + 2.0*n*np.log(q))
+
+
+# ------------------------------------------------------- the exact chain
+def rates(n, q):
+    """ `(h, up, dn, log Pi)` for the mixed weight chain on the NON-ABSORBING
+    class, `h = |a| = 0..n-1`, `log Pi` normalised there.
+
+    Derived by counting pairs, exactly as `chains._orbit_triples` does for
+    `h = 0`; `stage_chain_gate` measures the two against each other.  `up` and
+    `dn` move `|a|` by one -- the mixed sector has no parity decomposition
+    (`spectral.py`'s A7 note) -- and `up[n-1] = 0`, which is the all-ones label
+    being unreachable rather than merely absorbing.
+    """
+    w0, w1 = mixed_weights(q)
+    h = np.arange(n).astype(float)
+    up = 2.0*(n - h)*(n - h - 1.0)*w1/(n*(n - 1.0))
+    dn = 2.0*h*(n - h)*w0/(n*(n - 1.0))
+    lp = (gammaln(n + 1) - gammaln(h + 1) - gammaln(n - h + 1)
+          + (n - h)*np.log(q*q - 1.0))
+    m = lp.max()
+    lp = lp - (m + np.log(np.exp(lp - m).sum()))
+    return h, up, dn, lp
+
+
+def chain_matrix(n, q):
+    h, up, dn, lp = rates(n, q)
+    W = np.zeros((n, n))
+    for i in range(n):
+        W[i, i] = 1.0 - up[i] - dn[i]
+        if i + 1 < n:
+            W[i, i + 1] = up[i]
+        if i - 1 >= 0:
+            W[i, i - 1] = dn[i]
+    return W, h, up, dn, lp
+
+
+def cluster_projector(n, q):
+    """ `(lambda_1, lambda_2, P, e)`: the `r = 2` cluster projector in the
+    SYMMETRISED gauge, and the trap unit vector `e = e_{n-1}`.
+
+    `PATTERN.md` 0.3: at `r > 1` compute the projector, never two amplitudes and
+    a difference.  `P` is conditioned by `g_out` (which is `theta_1/n` here, see
+    `stage_ladder`) and not by the pair's own splitting, which is at the float64
+    floor over most of this grid. """
+    W, h, up, dn, lp = chain_matrix(n, q)
+    S = spectral.symmetrised(W)
+    val, vec = sla.eigh(S)
+    o = np.argsort(val)[::-1]
+    U = vec[:, o[1:3]]
+    e = np.zeros(n)
+    e[-1] = 1.0
+    return float(val[o[1]]), float(val[o[2]]), U @ U.T, e
+
+
+def dirichlet_bulk(n, q):
+    """ `(lambda, phi, log Pi)` -- the bulk member, as the top eigenpair of the
+    chain KILLED at the trap shell (`|a| = n-1` deleted from the state space,
+    its rate left in place as a killing rate).
+
+    THIS IS THE BASIS-FREE DEFINITION.  The two eigenvectors of the cluster are
+    an arbitrary basis of a plane whose splitting is `Theta(q^-n)`; this one is
+    a simple eigenvalue of a different matrix, gapped by `theta_1/n`, and it
+    agrees with `P e_{n-1}`'s orthogonal complement inside the cluster to
+    `2e-15` (`stage_projector`).  Returned in the symmetrised gauge. """
+    W, h, up, dn, lp = chain_matrix(n, q)
+    S = spectral.symmetrised(W)[:n - 1, :n - 1]
+    val, vec = sla.eigh(S)
+    o = np.argsort(val)[::-1]
+    phi = vec[:, o[1]]
+    if phi[0] > 0:
+        phi = -phi
+    return float(val[o[1]]), phi, lp[:n - 1]
+
+
+def shoot(n, q, lam):
+    """ The exact bulk member by two-sided three-term recurrence, normalised
+    `sum_h Pi(h) v(h)^2 = 1` in logs.  Returns `(v, mismatch)`.
+
+    Boundary conditions: `v(-1)` absent at the bottom (the `h = 0` equation has
+    `dn = 0`), and `v(n-1) = 0` at the top -- the Dirichlet condition that
+    defines the bulk member.  Matched near the peak of `pi` at `h = n/q^2`,
+    which is the direction in which the spurious solution decays from each side.
+
+    `mismatch` -- the relative disagreement of the two shots one step off the
+    match point -- is this route's own wall and it degrades with `q`.
+    """
+    h, up, dn, lp = rates(n, q)
+    N = n - 1
+    f = np.zeros(N)
+    f[0] = 1.0
+    f[1] = f[0]*(1.0 + (lam - 1.0)/up[0])
+    for i in range(1, N - 1):
+        f[i + 1] = f[i] + ((lam - 1.0)*f[i] + dn[i]*(f[i] - f[i - 1]))/up[i]
+        if abs(f[i + 1]) > 1e250:
+            break
+    b = np.zeros(N)
+    b[N - 1] = 1.0
+    b[N - 2] = b[N - 1]*(1.0 + ((lam - 1.0) + up[N - 1])/dn[N - 1])
+    for i in range(N - 2, 0, -1):
+        b[i - 1] = b[i] + ((lam - 1.0)*b[i] + up[i]*(b[i] - b[i + 1]))/dn[i]
+        if abs(b[i - 1]) > 1e250:
+            break
+    peak = int(round(n/(q*q)))
+    lo = max(1, peak - int(2*np.sqrt(n)))
+    hi = min(N - 1, peak + int(2*np.sqrt(n)) + 1)
+    win = np.arange(lo, max(lo + 1, hi))
+    im = int(win[np.argmax(np.abs(f[win]*b[win]))])
+    sc = f[im]/b[im]
+    mismatch = float(abs(sc*b[im + 1]/f[im + 1] - 1.0))
+    v = np.concatenate([f[:im + 1], sc*b[im + 1:]])
+    lg = 2.0*np.log(np.abs(v) + 1e-320) + lp[:N]
+    m = lg.max()
+    lognorm = 0.5*(m + np.log(np.exp(lg - m).sum()))
+    v = np.sign(v)*np.exp(np.log(np.abs(v) + 1e-320) - lognorm)
+    if v[0] > 0:
+        v = -v
+    return v, mismatch
+
+
+def exact_bulk(n, q):
+    """ `(lambda, v, log Pi, mismatch)`: eigenvalue from the symmetrised
+    Dirichlet solve, eigenvector from the recurrence (no tail wall). """
+    lam, phi, lp = dirichlet_bulk(n, q)
+    v, mm = shoot(n, q, lam)
+    return lam, v, lp, mm
+
+
+# ------------------------------------------------------------- the stages
+def stage_chain_gate(verbose=True):
+    """ Tooth 0: the analytic chain used everywhere below IS the production
+    lumped chain (`chains.orbit_transition(n, 0, q, 'mixed')`), and its
+    reference measure IS the production one.  Nothing here may be quoted before
+    this passes. """
+    out = []
+    for n in (6, 9, 12, 24):
+        for q in (2, 3, 5):
+            Wp = chains.orbit_transition(n, 0, q, 'mixed')
+            W, h, up, dn, lp = chain_matrix(n, q)
+            dk = float(np.abs(Wp[:n, :n] - W).max())
+            leak = float(np.abs(Wp[:n, n]).max())
+            lpp = chains.log_reference_masses(n, 0, q, 'mixed')[:n]
+            lpp = lpp - (lpp.max() + np.log(np.exp(lpp - lpp.max()).sum()))
+            dm = float(np.abs(lpp - lp).max())
+            out.append(dict(n=n, q=q, kernel_max_abs=dk, log_measure_max_abs=dm,
+                            leak_into_all_ones=leak))
+            if verbose:
+                print(f'  n={n:>3} q={q}: kernel {dk:.2e}, log measure '
+                      f'{dm:.2e}, flux into the all-ones label {leak:.2e}')
+            assert dk < 1e-13 and dm < 1e-12, 'analytic chain != production'
+            assert leak == 0.0, 'the all-ones label is reachable -- not a class'
+    return out
+
+
+def stage_label_gate(verbose=True):
+    """ Tooth 1: the object above is the mixed sector's dominant eigenvector
+    **as a function on the `2^n` labels**, not merely of a lumped chain.
+
+    Two things measured on the dense `2^n` kernel (`phase0.production_kernel`,
+    which is the file's independent-oracle-gated route):
+      * `u(a) = v(|a|)` satisfies `K u = lambda u` over all `2^n` labels;
+      * the top two eigenvalues of `K` restricted to the non-absorbing class are
+        **simple** and equal the weight chain's, so the whole cluster is in the
+        trivial `S_n`-isotypic -- i.e. both members are class functions of the
+        Hamming weight, which is the claim this whole file rests on.
+    """
+    out = []
+    for n in (6, 8):
+        for q in (2, 3):
+            Kd = phase0.production_kernel(n, q, 'mixed')
+            wts = np.array([bin(a).count('1') for a in range(1 << n)])
+            keep = wts < n                      # drop the absorbing all-ones
+            ev = np.sort(sla.eigvals(Kd[np.ix_(keep, keep)]).real)[::-1]
+            W, h, up, dn, lp = chain_matrix(n, q)
+            evw = np.sort(sla.eigh(spectral.symmetrised(W),
+                                   eigvals_only=True))[::-1]
+            d12 = float(max(abs(ev[1] - evw[1]), abs(ev[2] - evw[2])))
+            simple = float(min(ev[1] - ev[2], ev[2] - ev[3]))
+            lam, phi, lpb = dirichlet_bulk(n, q)
+            v = phi*np.exp(-0.5*lpb)
+            u = np.zeros(1 << n)
+            live = keep & (wts < n - 1)
+            u[live] = v[wts[live]]
+            r = Kd @ u - lam*u
+            res = float(np.abs(r[live]).max()/np.abs(u[live]).max())
+            out.append(dict(n=n, q=q, top2_dense_vs_weight_chain=d12,
+                            min_separation_around_the_pair=simple,
+                            bulk_eigen_residual_on_labels=res))
+            if verbose:
+                print(f'  n={n} q={q}: dense-2^n top pair vs the weight chain '
+                      f'{d12:.2e}; the pair is simple and separated by '
+                      f'{simple:.2e}; |Ku - lam u|/max|u| over labels {res:.2e}')
+            assert d12 < 1e-9, 'the top pair is NOT in the trivial isotypic'
+            assert res < 1e-9, 'v(|a|) is not an eigenvector on labels'
+    return out
+
+
+def stage_ladder(ns=(64, 128, 256), qs=(2, 3), levels=8, verbose=True):
+    """ The whole top of the mixed spectrum is DOUBLY degenerate, and the ladder
+    is `n(1-lambda_j) -> j theta_1` with `theta_1 = 2(q^2-1)/(q^2+1)`.
+
+    Also the number `r = 2` needs: the gap below the cut, `lambda_2 -
+    lambda_3`, which is `theta_1/n` here -- `Theta(1/n)` and not `Theta(q^-n)`,
+    so the cut falls between distinct levels (`auditor_suggestions.md` F77). """
+    out = []
+    for q in qs:
+        th = theta_1(q)
+        for n in ns:
+            W, h, up, dn, lp = chain_matrix(n, q)
+            ev = np.sort(sla.eigh(spectral.symmetrised(W),
+                                  eigvals_only=True))[::-1]
+            nl = [float(n*(1 - ev[j])) for j in range(1, levels + 1)]
+            pair = [float(abs(nl[2*k] - nl[2*k + 1])) for k in range(levels//2)]
+            out.append(dict(n=n, q=q, theta_1=th, n_gap=nl,
+                            within_pair=pair,
+                            ladder_ratio=[nl[2*k]/((k + 1)*th)
+                                          for k in range(levels//2)],
+                            gap_below_the_cut=float(ev[2] - ev[3]),
+                            n_times_gap_below=float(n*(ev[2] - ev[3]))))
+            if verbose:
+                print(f'  q={q} n={n:>4}: n(1-lam_j) = '
+                      + ' '.join(f'{x:.4f}' for x in nl)
+                      + f'   | j*theta_1 = '
+                      + ' '.join(f'{(k+1)*th:.3f}' for k in range(levels//2))
+                      + f'   | n(lam_2-lam_3) = {n*(ev[2]-ev[3]):.4f}')
+    return out
+
+
+def stage_projector(ns=(32, 64, 128, 256), qs=(2, 3, 4, 5), verbose=True):
+    """ The projector decomposition, and `kappa_q` out of it.
+
+    Three numbers, all on `P` and never on `u_1`, `u_2` separately:
+      * `||P e||^2` -- the trap shell's share of the cluster's two units of
+        `L^2(pi)` mass.  `-> 1`, i.e. exactly half the cluster.
+      * `n(1 - ||P e||^2)` against `kappa_q = 2/(q^2-1)`.
+      * `|| P - bb^T - tt^T ||`, with `t = Pe/||Pe||` and `b` the Dirichlet bulk
+        member: zero by construction only if `b` really is the cluster's second
+        direction, which is the claim being measured.
+    """
+    out = []
+    for q in qs:
+        kq = kappa(q)
+        for n in ns:
+            lam1, lam2, P, e = cluster_projector(n, q)
+            t = P @ e
+            w = float(t @ t)
+            t = t/np.linalg.norm(t)
+            _, phi, _ = dirichlet_bulk(n, q)
+            b = np.zeros(n)
+            b[:n - 1] = phi
+            b = b - (b @ t)*t
+            b = b/np.linalg.norm(b)
+            resid = float(np.abs(P - np.outer(b, b) - np.outer(t, t)).max())
+            out.append(dict(n=n, q=q, trap_weight=w, deficit=1 - w,
+                            n_times_deficit=float(n*(1 - w)), kappa_q=kq,
+                            ratio=float(n*(1 - w)/kq),
+                            projector_residual=resid,
+                            splitting=float(lam1 - lam2),
+                            residual_over_splitting=float(
+                                resid/max(lam1 - lam2, 1e-16))))
+            if verbose:
+                print(f'  q={q} n={n:>4}: ||P e||^2 = {w:.6f}, '
+                      f'n(1-||Pe||^2) = {n*(1-w):.5f} vs kappa_q = {kq:.5f} '
+                      f'(ratio {n*(1-w)/kq:.4f}) | max|P - bb^T - tt^T| '
+                      f'{resid:.2e} | pair splitting {lam1-lam2:.2e}')
+            # The Dirichlet bulk member is the cluster's second direction only
+            # up to the pair's own splitting: killing the trap shifts the
+            # eigenvalue by O(lambda_1 - lambda_2), so the residual is bounded
+            # BY THE SPLITTING and not by machine epsilon.  Asserting a fixed
+            # 1e-9 here fails at n = 32, q = 2 -- where the splitting is
+            # 3.1e-8 -- and passes at every larger n for the wrong reason.
+            assert resid < max(1e-12, 10.0*(lam1 - lam2)), \
+                'the cluster is not spanned by the trap and the Dirichlet bulk'
+    return out
+
+
+def stage_pointwise(ns=(32, 64, 128, 256), qs=(2, 3, 4, 5), verbose=True):
+    """ POINTWISE, never `L^2` (`PATTERN.md` 0.3, 2.5b): the form against the
+    exact bulk member, over the whole live label range **including the extremal
+    live shell `|a| = n-2`**, and whether the deviation falls like `1/n`.
+
+    Quoted on `|y - ybar| >= 0.1` because a relative residual is meaningless at
+    the node; the value at `|a| = 0` and at `|a| = n-2` is reported separately
+    and has no such exclusion.  Both ablations run beside the form. """
+    out = []
+    for q in qs:
+        yb = 1.0/(q*q)
+        for n in ns:
+            lam, v, lp, mm = exact_bulk(n, q)
+            h = np.arange(n - 1).astype(float)
+            far = np.abs(h/n - yb) >= 0.1
+            rec = dict(n=n, q=q, lambda_bulk=lam, mismatch=mm)
+            for name, fn in (('form', G_bulk),
+                             ('ablation_continuum', G_continuum),
+                             ('ablation_untilted', G_untilted)):
+                u = fn(n, h, q)
+                d = np.abs(v/u - 1.0)
+                rec[f'{name}_max_dev_far'] = float(d[far].max())
+                rec[f'{name}_n_times_dev'] = float(d[far].max()*n)
+                rec[f'{name}_dev_all_zeros'] = float(d[0])
+                rec[f'{name}_dev_extremal_live'] = float(d[-1])
+            out.append(rec)
+            if verbose:
+                print(f'  q={q} n={n:>4}: FORM max rel dev '
+                      f'{rec["form_max_dev_far"]:.3e} (n x '
+                      f'{rec["form_n_times_dev"]:6.2f}), at |a|=0 '
+                      f'{rec["form_dev_all_zeros"]:.2e}, at |a|=n-2 '
+                      f'{rec["form_dev_extremal_live"]:.2e}  |  CONTINUUM '
+                      f'{rec["ablation_continuum_max_dev_far"]:.3e} (at |a|=n-2 '
+                      f'{rec["ablation_continuum_dev_extremal_live"]:.3f})  |  '
+                      f'UNTILTED {rec["ablation_untilted_max_dev_far"]:.3e}'
+                      f'  | shoot mismatch {mm:.1e}')
+    return out
+
+
+def stage_equation(ns=(32, 64, 128, 256), qs=(2, 3, 4, 5), verbose=True):
+    """ The eigenvalue equation COMPONENTWISE for the form, against the exact
+    `lambda`, and the same for both ablations.
+
+    `PATTERN.md` 2.5b: tabulate `n x deviation`, not the deviation -- the
+    equation is tested at the order the eigenvalue lives at, `1 - lambda =
+    O(1/n)`.  Flat `n x` passes; stalling points at a fast coordinate; growing
+    condemns the profile.  The form's boundary value is `u(n-1) = 0`, the
+    Dirichlet condition that separates it from the trap. """
+    out = []
+    for q in qs:
+        yb = 1.0/(q*q)
+        for n in ns:
+            h, up, dn, lp = rates(n, q)
+            lam, phi, _ = dirichlet_bulk(n, q)
+            far = np.abs(h/n - yb) >= 0.1
+            far[-1] = False                    # h = n-1 is the trap, not bulk
+            rec = dict(n=n, q=q, lambda_bulk=lam)
+            for name, fn in (('form', G_bulk),
+                             ('ablation_continuum', G_continuum),
+                             ('ablation_untilted', G_untilted)):
+                u = np.zeros(n)
+                u[:n - 1] = fn(n, h[:n - 1], q)
+                nxt = np.concatenate([u[1:], [0.0]])
+                prv = np.concatenate([[np.nan], u[:-1]])
+                with np.errstate(divide='ignore', invalid='ignore'):
+                    rho = (up*(nxt - u)
+                           + dn*(np.where(np.isnan(prv), u, prv) - u))/u
+                dev = np.abs(rho/(lam - 1.0) - 1.0)
+                rec[f'{name}_max_dev'] = float(dev[far].max())
+                rec[f'{name}_n_times_dev'] = float(dev[far].max()*n)
+                rec[f'{name}_dev_all_zeros'] = float(dev[0])
+            out.append(rec)
+            if verbose:
+                print(f'  q={q} n={n:>4}: FORM max dev '
+                      f'{rec["form_max_dev"]:.3e} (n x '
+                      f'{rec["form_n_times_dev"]:6.2f}); CONTINUUM n x '
+                      f'{rec["ablation_continuum_n_times_dev"]:8.2f}; '
+                      f'UNTILTED n x '
+                      f'{rec["ablation_untilted_n_times_dev"]:9.1f}')
+    return out
+
+
+def stage_trap(ns=(16, 32, 64, 128), qs=(2, 3, 4, 5), verbose=True):
+    """ The trap member, which needs no approximation at all, and the identity
+    that makes the cluster exist.
+
+      * `dn[n-1] = 2 w0/n` exactly, and `2 w0 = theta_1` exactly, at every `q`.
+      * `up[n-1] = 0`: the all-ones label is unreachable.
+      * `u_trap(a) = 1{|a|=n-1}/sqrt(pi(shell))` -- checked as a unit vector in
+        `L^2(pi)` against the production reference masses.
+    """
+    out = []
+    for q in qs:
+        w0, w1 = mixed_weights(q)
+        for n in ns:
+            h, up, dn, lp = rates(n, q)
+            esc = float(dn[-1])
+            lpp = chains.log_reference_masses(n, 0, q, 'mixed')[:n]
+            lpp = lpp - (lpp.max() + np.log(np.exp(lpp - lpp.max()).sum()))
+            closed = (np.log(n) + np.log(q*q - 1.0)
+                      - np.log(q**(2.0*n) - 1.0))
+            out.append(dict(n=n, q=q,
+                            escape_rate=esc, n_times_escape=float(n*esc),
+                            theta_1=theta_1(q),
+                            escape_over_theta1=float(n*esc/theta_1(q)),
+                            up_at_trap=float(up[-1]),
+                            log_pi_shell_measured=float(lpp[-1]),
+                            log_pi_shell_closed=float(closed),
+                            log_pi_shell_diff=float(abs(lpp[-1] - closed))))
+            if verbose:
+                print(f'  q={q} n={n:>4}: n*dn[n-1] = {n*esc:.12f}, theta_1 = '
+                      f'{theta_1(q):.12f}, ratio {n*esc/theta_1(q):.12f} | '
+                      f'up[n-1] = {up[-1]:.1e} | log pi(shell) measured '
+                      f'{lpp[-1]:.6f} vs closed {closed:.6f}')
+            assert abs(n*esc/theta_1(q) - 1.0) < 1e-14, \
+                'the trap escape rate is not theta_1/n'
+            assert abs(lpp[-1] - closed) < 1e-9, 'trap mass closed form is off'
+    return out
+
+
+def stage_same_sign_comparison(verbose=True):
+    """ A REPORT, not an input: the two sectors' 2.5b forms side by side.
+
+    `PATTERN.md` 2.5 forbids transporting the same-sign eigenvector into the
+    mixed sector, and nothing above does.  What is worth recording is that the
+    two independently-derived forms are the same shape -- degree-1 Krawtchouk
+    times a Moebius tilt -- with different parameters, and that the pole moves
+    onto the label range in the mixed sector, which is the entire difference. """
+    from families.graphs.complete import eigenvector as ss
+    out = []
+    for q in (2, 3, 4, 5):
+        s = (q - 1.0)/(q + 1.0)
+        out.append(dict(q=q,
+                        same_ybar=float(ss.ybar(q)), mixed_ybar=1.0/(q*q),
+                        same_theta_1=float(ss.theta_1(q)),
+                        mixed_theta_1=theta_1(q),
+                        same_tilt_pole=float(-s/(1.0 - s)),
+                        mixed_tilt_pole=1.0,
+                        same_amplitude_at_all_zeros=float(ss.G(0.0, q)**2),
+                        mixed_profile_at_all_zeros=float(
+                            (np.sqrt(q*q - 1.0)/(q*q))**2)))
+        if verbose:
+            r = out[-1]
+            print(f'  q={q}: ybar {r["same_ybar"]:.4f} (same) vs '
+                  f'{r["mixed_ybar"]:.4f} (mixed) | theta_1 '
+                  f'{r["same_theta_1"]:.6f} vs {r["mixed_theta_1"]:.6f} | '
+                  f'tilt pole at y = {r["same_tilt_pole"]:+.3f} vs '
+                  f'{r["mixed_tilt_pole"]:+.3f}')
+    return out
+
+
+def predict(ns, qs):
+    """ Every stage.  All the dense solves are on `n`-state or `(n-1)`-state
+    tridiagonals plus two `2^n` kernels at `n = 6, 8`. """
+    eigh = 1.2e-10
+    ge = 1.4e-9
+    t = sum(2*(ge*(1 << n)**3) for n in (6, 8))
+    t += sum(3*eigh*n**3 for n in (6, 9, 12, 24))
+    t += sum(len(qs)*4*eigh*n**3 for n in ns)
+    t += sum(2*eigh*n**3 for n in (64, 128, 256))
+    return dict(seconds=t + 2.0,
+                detail=f'label gate ~{sum(2*ge*(1 << n)**3 for n in (6,8)):.1f} s, '
+                       f'the rest is tridiagonal solves at n <= {max(ns)}')
+
+
+def main():
+    t0 = time.time()
+    ns = [int(x) for x in (sys.argv[1:] or ['32', '64', '128', '256'])]
+    qs = (2, 3, 4, 5)
+    est = predict(ns, qs)
+    print(f'PREDICT (every stage): {est["detail"]}\n'
+          f'  total ~{est["seconds"]:.0f} s against the 120 s cap '
+          f'(module cap {cap.CAP_SECONDS:.0f} s)')
+    with cap.capped():
+        print('\nTOOTH 0: the analytic mixed chain IS the production chain')
+        gate = stage_chain_gate()
+        print('\nTOOTH 1: it is the dominant eigenvector ON LABELS, and the '
+              'pair is in the trivial isotypic')
+        lab = stage_label_gate()
+        print('\nthe ladder: every level of the mixed top is doubly degenerate')
+        lad = stage_ladder(qs=(2, 3))
+        print('\nthe cluster projector: trap weight, and kappa_q out of it')
+        proj = stage_projector(ns, qs)
+        print('\nPOINTWISE: the bulk member against the form, to |a| = n-2')
+        pw = stage_pointwise(ns, qs)
+        print('\nthe eigenvalue equation, componentwise')
+        eq = stage_equation(ns, qs)
+        print('\nthe trap member, and the identity that makes the cluster')
+        tr = stage_trap(qs=qs)
+        print('\nreport only: the two sectors side by side')
+        cmp_ = stage_same_sign_comparison()
+    rec = dict(family='graphs/complete', sector='mixed',
+               notion='dominant_eigenspace',
+               generated_by='families/graphs/complete/mixed_eigenvector.py',
+               route='mixed weight chain (h=0), Dirichlet bulk + trap shell',
+               status='[D] form, [V] every number below',
+               cost_seconds=round(time.time() - t0, 2),
+               predicted_seconds=round(est['seconds'], 2),
+               chain_gate=gate, label_gate=lab, ladder=lad, projector=proj,
+               pointwise=pw, equation=eq, trap=tr, sector_comparison=cmp_)
+    here = os.path.dirname(os.path.abspath(__file__))
+    os.makedirs(os.path.join(here, 'reference'), exist_ok=True)
+    path = os.path.join(here, 'reference', 'mixed_eigenvector.json')
+    with open(path, 'w') as f:
+        json.dump(rec, f, indent=1)
+    print(f'\nwrote {path}  ({rec["cost_seconds"]} s)')
+
+
+if __name__ == '__main__':
+    main()

@@ -2216,6 +2216,75 @@ rank $2$'s $-0.01$ layers. \textbf{Rule: truncate by clusters, never inside
 one.}
 \end{proposition}
 
+\subsection{The scale-free truncation exponent, and which ratio it is}
+\label{sec:truncexp}
+
+%% T28.  Written because PATTERN.md's rank-legality test cites this quantity
+%% and nothing in theory/ defined it.  The invariance and the residual law are
+%% one line of algebra each; the point of the subsection is the third
+%% paragraph, where the two candidate numerators are separated.
+
+Def.~\ref{def:cluster}'s $g_{\rm out}(r)$ is a \emph{per-layer} ratio, so it is
+not comparable across families whose layers apply different numbers of gates,
+and it decays with $n$ on every family whose gap closes --- including families
+where rank $1$ is legal. The quantity that answers ``is this cut legal'' is a
+ratio of logarithms rather than a difference.
+
+\begin{lemma}[the truncation residual is a power of the tolerance]
+\label{lem:truncexp}
+\textbf{[DERIVED, unconditional given \eqref{eq:master}]} Let $\lambda_{\rm
+next}$ be the largest eigenvalue below the cut \emph{with non-zero amplitude at
+the propagated label} (\S\ref{sec:cluster} on why that qualifier is not
+cosmetic), and read the estimate at the depth $T_{\rm reach}(\varepsilon)$ where
+the leading term first falls to $\varepsilon$, i.e.\
+$c_1\lambda_1^{T}=\varepsilon$. Then
+\begin{equation}\label{eq:truncexp}
+\frac{\text{residual}}{\text{leading}}\;=\;
+\frac{c_{\rm next}}{c_1}\,\Big(\frac{\lambda_{\rm next}}{\lambda_1}\Big)^{T_{\rm reach}}
+\;=\;\frac{c_{\rm next}}{c_1}\;\varepsilon^{\,D},
+\qquad
+D\;:=\;\frac{\ln(\lambda_1/\lambda_{\rm next})}{\ln(1/\lambda_1)} .
+\end{equation}
+$D$ is \textbf{exactly invariant under a change of the depth unit}: sending
+every $\lambda_i\mapsto\lambda_i^{\alpha}$ multiplies numerator and denominator
+by $\alpha$. So $D$, unlike $g_{\rm out}$, may be compared between a
+\texttt{graphs/*} layer (one gate) and a \texttt{perfect\_matching} layer
+($\sim n/2$ gates) without knowing the conversion.
+\end{lemma}
+
+\emph{Proof.} $T_{\rm reach}=\ln(c_1/\varepsilon)/\ln(1/\lambda_1)$; substitute
+and collect. The invariance is the ratio of two logarithms each scaling by
+$\alpha$. \hfill$\square$
+
+\noindent \textbf{The operative reading}: rank $r$ is legal iff
+$D=\Theta(1)$. $D\ge1$ puts the first live discarded mode below the tolerance
+itself; $D\to0$ means it is not suppressed at any depth anyone will quote,
+however healthy $g_{\rm out}$ looks. A vanishing $D$ is what
+Rem.~\ref{rem:exactdegen}'s clustered arm and the continuum arm have in common
+and what separates both from the isolated arm.
+
+\begin{remark}[two numerators, and only one of them is \eqref{eq:truncexp}]
+\label{rem:truncnumerator}
+The quantity is also written with $\lambda_r$ --- the \emph{bottom kept} mode
+--- in place of $\lambda_1$:
+$D_{\rm cut}(r)=\ln(\lambda_r/\lambda_{\rm next})/\ln(1/\lambda_1)$. The two
+\textbf{coincide at $r=1$}, which is the case every measurement on record was
+taken in, and they are \emph{not} equal for $r>1$: since
+$\lambda_r\le\lambda_1$, always $D_{\rm cut}\le D$.
+
+They answer different questions and neither is a restatement of the other.
+$D$ is the residual-to-leading exponent and is what \eqref{eq:truncexp}
+derives; $D_{\rm cut}$ measures the block's separation from below \emph{against
+the block's own internal timescale}, i.e.\ the quality of the cut, and is the
+conservative of the two. \textbf{Using $D_{\rm cut}$ in place of $D$
+under-states the suppression}, so it errs safe for a legality test and errs
+wrong for a quoted residual --- at $\lambda_1=0.9$, $\lambda_r=0.98\lambda_1$
+and $\varepsilon=10^{-12}$ the two differ by a factor $200$ on the residual
+(\textbf{[V]}, three parameter sets, agreement of \eqref{eq:truncexp} with the
+direct evaluation to float64 round-off). Say which you have quoted; the
+invariance of Lem.~\ref{lem:truncexp} holds for both.
+\end{remark}
+
 \subsection{The two gaps: which object is conditioned, and which is not}
 \label{sec:twogaps}
 

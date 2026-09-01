@@ -1148,3 +1148,211 @@ leaves `max_b|u|` numerically unchanged (`sum|c_j| + |w|` either way) while
 moving the dominant label from `10...01` to all-zeros — i.e. it converts the
 `relative_weak` claim into the `anticoncentration` one. I had this backwards in
 the first draft of `argmax_label` and the peak value did not notice.
+
+## 2026-09-01 — Iggy Implementer (path) — the mixed sector, transported, and the strong notions
+
+`families/graphs/path/mixed_form.py`, `results/mixed_form.json`, 2.4 s.
+
+### The transport, and why no crossover measurement was needed
+
+`PATTERN.md` 2.5 Test 1 splits the sector transport by whether the object is
+**exact** or **asymptotic**, and the wall form is exact — the eigenvalue
+equation closes at `4.4e-16`, not at `O(1/n)`. So the transport is symbolic and
+`cond(M) = 2.618^n` never enters. I did not measure `A(b)`; it is not the branch
+this lands in. *That distinction is the single most useful sentence in 2.5 for
+this family and it did not exist a week ago.*
+
+With `m^T e_0 = (1,-1)^T`, `m^T e_1 = (q+1,q-1)^T`, `M = m^{(x)n}`, characters
+transport as
+
+```
+  (M chi_A)(b) = 2^n q^{n-|A|} 1{ Z(b) subset A },     Z(b) = {i : b_i = 0}
+```
+
+so a one-wall character survives only where every zero of `b` sits in a prefix
+(or a suffix). Summing gives, for every `b` but the absorbing all-ones label,
+
+```
+  u^mix_{k,p}(b)  ~  (-1)^{k+1} F(R(b))  +  (-1)^p [ F(L(b)) + w ],
+  F(t) = sum_{i=1}^{t} sin(k pi i / n) q^i
+```
+
+with `L`, `R` the counts of **leading and trailing ones**. *The mixed
+eigenvector of this family is a function of two integers.*
+
+| gate | worst over `q = 2,3,5`, `n = 4..10` |
+|---|---|
+| componentwise eigenvalue equation, `k = 1,2`, both `p` | `3.4e-16` |
+| `<u_sym, u_anti>_{L2(pi)}` | `2.5e-16` |
+| `u_sym^2 + u_anti^2` vs the dense rank-2 projector diagonal | `1.3e-13` |
+| value at the absorbing all-ones label (must be 0) | `1.9e-16` |
+
+The last one is worth flagging: it is an **identity** of the transported form,
+not a boundary condition I imposed. The `w q^n` term that only that label sees
+cancels the whole character sum.
+
+### The canonical basis is a THIRD mechanism, and `PATTERN.md` 2.5b has two
+
+2.5b's `r > 1` branch offers (i) a plane with a **localized** member — kill it
+with a Dirichlet condition, `graphs/complete` — and (ii) two smooth profiles,
+no canonical basis, quote projector-measurable things only. **This plane is
+neither.** Its members are the images of the two same-sign parity blocks, which
+in the mixed sector is the split by **reflection parity** (`p=0` gives
+`F(R)+F(L)+w`, symmetric; `p=1` gives `F(R)-F(L)-w`, antisymmetric). Reflection
+is a graph automorphism, so the operator commutes with it and the split is
+fixed by the operator: **canonical, both members simple inside their own
+symmetry sector, neither localized, and no solver involved.**
+
+Suggested third bullet for that branch: *"if the operator commutes with a
+symmetry that acts nontrivially on the plane, the isotypic split is canonical
+and each member is simple within its symmetry sector — no localized direction
+required. Check the automorphism group before reading the projector
+diagonal."* This is cheaper than the projector-diagonal test and it applies to
+any family with a nontrivial `Aut(G)`.
+
+### Both strong notions, against exact
+
+`stage_exact`, `n = 4,6,8`, `q = 2,3`, depths chosen from the roundoff floor:
+`exact/estimate` reaches `1.000000` for **both** `relative_strong` (rank-2
+projector diagonal) and `additive_strong` (rank-2 `l1`). The relative one
+approaches `1` **from above** and the additive one **from below** — which is
+`PATTERN.md` 0.4 exactly: the quadratic truncation is a lower bound and the
+`l1` one is not a bound at all.
+
+**A bug worth recording because the wrong version looked converged.** The first
+version advanced depth by `matrix_power(K, 71)` applied repeatedly. The ratios
+drifted to `1.04` (`n=8`) and `1.21` (`n=6`) and then sat **flat** there across
+several depths — which reads exactly like a converged amplitude that is a few
+percent wrong, i.e. like a real modelling error. It is accumulation: squaring a
+row-stochastic `K` with absolute error `E` gives `KE + EK`, the error grows with
+the depth of the squaring tree, and the deviation being measured is `1e-8` of
+the row. Single-step iteration to the identical depths returns `1.000000`.
+*A flat wrong ratio is not evidence of convergence.*
+
+### `relative_strong` needed no `4^n` pair sweep
+
+`PATTERN.md` D: `edge_averaged` is a mixture over gate sets of Haar gates on
+**disjoint supports**, i.i.d. across depth, so `cor:gramgaterule` gives `A1''`
+at every depth and the mixed pair max **equals** the mixed diagonal max. Cited,
+not measured. The measurement was taken anyway because it is free —
+`pair/diag = 1.000000` at every `n`, `q` and depth — and is recorded as an
+**observation**, per D's third rider, not as confirmation.
+
+### The numbers
+
+`A_relative(mixed)` runs `3.9e1, 2.5e3, 2.2e5, 2.5e7, 1.4e16, 3.4e34` at
+`n = 4, 8, 12, 16, 32, 64` (`q=2`) against `A_relative(same)` of `5.7 .. 17.5`.
+The mixed argmax is the **single-zero label at an end of the chain**, `01...1`
+and `1...10`, classes `(0,n-1)` and `(n-1,0)`, **2 labels**; the additive-strong
+argmax is the same pair. Both tie counts are quoted in labels and the class
+count is quoted beside them, because they differ in the bulk.
+
+## 2026-09-01 — Iggy Implementer (path) — the three weak readouts, F44's ratio, and the erf price
+
+`wall_form.stage_weak_exact` / `stage_erf_ablation`, 36 s total for the module.
+
+### All three weak notions, off one propagation
+
+`n = 4,6,8`, `q = 2,3`, depths from the floor. `exact/estimate` = `1.000000`
+for `anticoncentration`, `relative_weak` and `additive_weak` at every depth
+above the elbow and below the roundoff floor. The three share `lambda_1`
+exactly and differ **only** in the amplitude — `u_1(0)^2`, `max_b u_1(b)^2`,
+`max_b|u_1| E_pi|u_1|` — which is `PATTERN.md` C's "same rate, the separation is
+in the amplitude" and B's "the deleted label step reappears as the gap",
+measured as the same fact.
+
+### Auditor F44 answered, including the part it declined to answer
+
+F44 measured `anticoncentration/relative_weak` climbing with both `n` and `T`,
+named the same argmax label I derive, and said explicitly **do not state the
+ratio as converging to 1 — there is no evidence either way.** There is now:
+
+```
+  anticoncentration / relative_weak  ->  ( (S + w) / (S + |w|) )^2 ,
+  S = sum_j sin(pi(j+1)/n) = cot(pi/2n),   w = -2c sin(pi/n)/(1 - 2c cos(pi/n))
+```
+
+because all-zeros is the all-`+1` sign pattern, the argmax is the all-`-1` one,
+and the normaliser cancels. Measured against the exact curves it agrees to six
+digits at every `(n, q, T)` above the elbow: `0.089472` at `n=4`, `0.232973` at
+`n=6`, `0.386285` at `n=8` (`q=2`), `0.283331 / 0.508805 / 0.662747` at `q=3`.
+`S ~ 2n/pi` and `|w| -> 2 pi c/(n(1-2c))`, so the ratio is
+`1 - 4|w|/S + O(S^-2) = 1 - O(n^-2)`: **it converges to 1, from below, like
+`n^-2`.** Closed-form values: `0.9272` at `n=32`, `0.9810` at `n=64`,
+`0.9952` at `n=128` (`q=2`).
+
+So on this family anticoncentration is a strict lower bound on `relative_weak`
+at every finite `n` — F44's safe direction stands — and the two become the same
+deliverable asymptotically. F44's suggestion 3 was the right call on the
+evidence it had; the closed form is what changes it.
+
+### `E_pi|u_1|` made deterministic, and the tail that is the whole accuracy
+
+`E|X| = (2/pi) int_0^inf (1 - Re phi(t))/t^2 dt` with `phi` the characteristic
+function of the Ising chain — a complex two-state transfer matrix, `O(n)` per
+`t`. Split at `tmax`, integrate the tail's `1` **analytically** as
+`(2/pi)(1/tmax)`.
+
+**Without the analytic tail the quadrature is `1.2%` low at every `n` and `q`
+tested** — a flat, `n`-independent, entirely plausible deficit which is
+`2/(pi tmax)` exactly. With it: `<= 3.2e-4` against the dense `2^n` value at
+`n = 6..12`, `q = 2,3,5`, and `0.017 s` at `n = 128`. A Monte Carlo route with
+exact backward sampling is kept as an independent second opinion and agrees
+within its stated standard error.
+
+`phi` does **not** decay to zero here — the sine coefficients repeat
+(`c_j = c_{n-1-j}`), so the label distribution has atoms and `|phi| ~ 0.1` at
+`t = 2000` — so the stopping test is on `2|phi|/(pi tmax)`, the bound on the
+dropped term, and not on `|phi|`.
+
+### The `erf` closure, priced in layers, at two `q`
+
+The closure is this family's rank-1 formula with `E_pi|u_1|` frozen at
+`sqrt(2/pi)` and nothing else changed. `E_pi|u_1|` runs `0.854, 0.840, 0.829,
+0.813, 0.805, 0.801` at `n = 8,12,16,32,64,128` (`q=2`) — decaying towards
+`sqrt(2/pi) = 0.79789` but not there. Cost:
+
+| `q` | `n = 8` | 16 | 32 | 64 | 128 |
+|---|---|---|---|---|---|
+| 2 | `-1.79` | `-2.64` | `-2.78` | `-2.76` | `-2.74` |
+| 3 | `-0.80` | `-0.86` | `-0.87` | `-0.87` | `-0.86` |
+
+layers, and the `l1` route costs `0.000` by construction. Two things to carry:
+the cost **saturates** rather than growing, so it is a constant that could be
+absorbed — and it is a **different** constant at each `q`, so it cannot be
+(`PATTERN.md` 2.5b, vary `q` before adding digits). And the sign is negative:
+the closure **under-states** the amplitude, hence the depth, which is the
+direction that certifies a design that has not been certified.
+
+*This is a different shape from `graphs/complete`, which reports `+0.57` layers
+flat at `q=2` and sign-alternating at `q=3`. Same closure, different family,
+different constant and different sign. Routes transfer; constants do not.*
+
+## 2026-09-01 — Iggy Implementer (path) — Phase 3: the seven cells, and the weak/strong split
+
+`families/graphs/path/deliverables.py`, `results/deliverables.json` plus one
+`path__<notion>__<sector>__formula.json` per cell. 11 s.
+
+Every notion on this family has the **same rate** and differs only in `A`, so
+`T_reach(eps) = ln(A/eps)/(-ln lambda_1)` with `lambda_1` exact at every `n`.
+Local log-log exponent of `T_reach(1e-3)` over `n = 48..128`:
+
+| cell | `q=2` | `q=3` | shape |
+|---|---|---|---|
+| `relative_weak` | `1.13, 1.12, 1.11` | `1.13, 1.11, 1.11` | `n ln n` |
+| `anticoncentration` | `1.14, 1.12, 1.11` | `1.13, 1.11, 1.11` | `n ln n` |
+| `additive_weak` = `measurable_weak` | `1.09, 1.08, 1.07` | same | `n ln n` |
+| `relative_strong` | `2.02, 2.02, 2.02` | `2.03, 2.03, 2.02` | **`n^2`** |
+| `additive_strong` = `measurable_strong` | `1.91, 1.96, 1.99` | `1.99, 2.01, 2.02` | **`n^2`** |
+
+**The strong/weak gap on this family is a power of `n`, not a constant factor**,
+and the mechanism is visible in the closed form: the mixed eigenvector grows
+like `q^{L}` in the number of leading ones, so `ln A_strong = Theta(n)` while
+`ln A_weak = Theta(ln n)`, and both are multiplied by `(n-1)/(1-2c)`.
+
+*Filename collision, recorded because it destroyed data.* The first run wrote
+`path__<notion>__<sector>.json` per `CONVENTIONS.md` 7 and **overwrote
+`path__relative_weak__same.json`, which is `phase1.py`'s exact curve.**
+Restored from git; the formula rows now carry a `__formula` suffix. A measured
+curve and a closed-form depth law are two objects and the naming convention as
+proposed gives them one name. Reported as a `CONVENTIONS.md` gap.

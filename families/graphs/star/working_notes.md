@@ -1624,3 +1624,265 @@ because `phase1*.json` is `q = 2` only; `q = 3,4,5` are verified on the
 `n <= 256`. A `q = 3` and `q = 4` run of `phase1.py` over `n = 6..60` (about
 `30 s` each on the orbit route) would give the depth form a second and third `q`
 over the full-max range and close that asymmetry.
+
+---
+
+## 2026-09-01 — `additive_strong` / `measurable_strong`, closed. And the new `PATTERN.md`, bullet by bullet
+
+Task: the last two open cells on this family, working from the `PATTERN.md`
+rewritten today (985 words, 25 bullets), and reporting where it is too thin.
+`additive_strong.py`, `results/additive_strong.json`, `16.3 s`.
+
+### The result
+
+Mixed sector, at `b* = (hub bit 1, leaf weight n-2)` — one leaf-flip from the
+absorbing all-ones label:
+
+```
+eps_a^strong(T) = alpha(n,q) * (T - T_0(n,q)) * lam_1^T
+alpha(n,q)      = sqrt(2(q^2-1)/(pi n)) * n^{1/q^2} * h(q)
+T_0(n,q)        = c(q) n ln n
+1 - lam_1       = (1-q^-2)/n + O(n^-2)      [the same rate as every other row]
+T(eps)          = [ln(1/eps) + ln(alpha (T-T_0))] / ln(1/lam_1)   (self-consistent)
+                ~ (n/(1-q^-2)) [ (1/2 + q^-2) ln n + ln(1/eps) + O(ln ln n) ]
+```
+
+so **`Theta(n ln n)` layers, and one layer is one gate here**, with leading
+coefficient `(1/2+q^-2)/(1-q^-2) = 1` at `q=2`. Predicted/measured on the
+recorded exact curves: `1.0115, 1.0025, 1.0002, 0.9991` at `n = 16, 24, 32, 40`,
+`q=2`, `eps=1e-2`, using the measured `lam_1`; `0.968..0.986` with the
+closed-form rate as well.
+
+**The amplitude is affine in the depth, and that is the whole content.** The
+prefactor grows like `T` because the mixed sector's top two eigenvalues are the
+same-sign sector's even- and odd-parity `lam_1`, `Theta(q^-n)` apart, and the
+`l1` readout sees `c_1 lam_1^T u_1 + c_2 lam_2^T u_2` with `c_1 = c_2(1+O(q^-n))`
+and `u_1 = -u_2` off the trap. The two terms cancel to
+`c_1 delta T lam_1^T u_1`, `delta = 1-lam_2/lam_1`. `c_1 = Theta(q^n/sqrt n)` is
+exponentially large for the *same* reason `delta` is exponentially small — `b*`
+sits in the near-all-ones trap, `pi_{b*} = (q^2-1)/(q^{2n}-1)` — and the two
+exponentials cancel. **This is `graphs/complete`'s structure arriving in a
+second family, and the route transferred while no constant did.**
+
+### Verified ranges, and what is fitted
+
+| object | status | verified on |
+|---|---|---|
+| argmax `= (1,n-2)`, additive readout | **[V]** | `q=2,3,4`, `n=6..40`, all three `eps`, **no exceptions**; runner-up ratio `0.34..0.51`, so not a near-tie |
+| strong sector `= mixed` | **[V]** | `q=2`, `n=6..40` (recorded) |
+| rate `1-lam_1 = (1-q^-2)/(n-1)` | **[D]** | re-derived for the mixed sector here, independently of the same-sign result |
+| shape `(alpha T + beta) lam_1^T` | **[D]** + **[V]** | affine fit residual `<= 2e-4` over `T in [90n,140n]`, `q=2..7`, `n=48..256` |
+| exponent `alpha ~ n^{1/q^2 - 1/2}` | **[V]** | free-exponent fit `0.238/0.387/0.434/0.470/0.454` vs `1/2-q^-2 = 0.250/0.389/0.4375/0.460/0.480` at `q=2,3,4,5,7` |
+| `h(q) -> 1` | **[V]** | `0.772, 0.928, 0.965, 0.988, 0.995` at `q=2,3,4,5,7` |
+| `h(q)` at finite `q` | **[F]** | one constant per `q` |
+| `c(q)` | **[F]**, `q=2,3` only | window-unstable above `q=3` — see below |
+
+**Two fitted constants per `q`, and both sit inside a logarithm.** A `10%` error
+in `h` costs `0.13 n` layers out of `~13.6 n`. The ablation (stage E, `q=2`,
+`eps=1e-2`, layers) is why neither is a calibration of the other:
+
+| n | exact | +shape | +alpha form | +T_0 form | +rate form |
+|---|---|---|---|---|---|
+| 24 | 283.37 | -1.34 | +3.30 | -1.24 | -6.97 |
+| 40 | 502.05 | -2.36 | +2.66 | -0.75 | -6.81 |
+
+Only `d_eigenvalue` is flat and large (`-6.8`), and it is the known `O(n^-2)`
+gap shift `d(q)` that `theory.tex` §3.1 already carries as missing. The other
+three shrink.
+
+### The rate, re-derived from the mixed layer rule (this was free and is worth having)
+
+The mixed two-site transfer is **a resampler with one frozen state**: rows `00`,
+`01`, `10` all go to `(00: Q/(Q+2), 01: 1/(Q+2), 10: 1/(Q+2))` with
+`Q = q^2-1`, and `11 -> 11`. So one layer picks a leaf and, unless
+`(hub, leaf) = (1,1)`, resamples that pair from `pi` restricted to the non-`11`
+block. Marginalising the hub (which is refreshed every non-frozen step) gives
+the leaf-weight drift `D(y) = B - y(1-uy-uB)/(1-uy)`, `B = 1/(q^2+1)`,
+`u = q^2/(q^2+1)`, whose fixed point is `y* = 1/q^2` — matching `pi`'s mean,
+which is the check — and whose linearisation is `-D'(y*) = 1 - q^-2`. Rate
+`(1-q^-2)/(n-1)` per layer. **[D]**, and it needed nothing from the same-sign
+sector.
+
+Two structural facts fell out and are recorded because they are not obvious:
+
+- **The all-ones label is absorbing AND unreachable.** From `(1,n-2)` the only
+  productive pick is the zero-leaf, whose pair is `(1,0)`, which cannot resample
+  to `11`. So `pi`'s support is the complement and the `delta_b` reference row
+  at all-ones is never exercised dynamically.
+- **The lumped `2n` chains of the two sectors are exactly ISOSPECTRAL**, at
+  every `n = 6,8,10` and `q = 2,3` checked — not merely "the mixed spectrum is
+  the union of the two same-sign parity blocks" (which is the `2^n` statement
+  already in `theory_working_notes.tex` §5), but the same statement one level
+  down. The two symmetrised matrices are **not** related by a permutation or a
+  sign gauge — they look nothing alike; entrywise `max| |S_same| - |S_mixed| |
+  = 0.8`. **Open, and it is the shortest road to `h(q)`:** a similarity would
+  carry the closed-form same-sign eigenvector into the mixed sector, which is
+  the open item `theory_working_notes.tex` §"Same-sign only" names.
+
+### Where the top of the spectrum actually is (`PATTERN` 15, 16, 17)
+
+The `Stab(b*)` orbit chain's spectrum — which is exactly the part of the mixed
+spectrum with amplitude at `b*` — is a **sequence of near-degenerate pairs**:
+
+```
+n(1-lam)  q=2, n=128:  0.7534  0.7534 | 0.805  0.805
+          q=4, n=128:  0.9443  0.9443 | 0.9481 0.9481
+```
+
+- `D` with `lam_next = lam_2` (inside the cluster) is `~ n q^-n`: `2.5e-3` at
+  `n=16`, `1.0e-7` at `n=32`, `2.6e-12` at `n=48`. **Rank 1 is not marginal, it
+  is geometrically dead.**
+- `D` with `lam_next = lam_3` (at the cluster boundary, `PATTERN` 16) is
+  `Theta(1)` in `n` but **`~ q^-4` in `q`**: `D q^4 = 1.16..1.86` measured at
+  `q = 2,3,4`, `n = 12..48`. So rank 2 is legal at every `q`, and the handover
+  depth grows like `q^4 n`: at `q=2` the second cluster is `5%` of the gap away
+  and is not dead until `T ~ 60n`; at `q=4` it is `0.4%` away and is never dead
+  in any reachable window. **This is why `alpha` is window-stable everywhere
+  (drift `<= 7e-3`) but `T_0` is not above `q=3`** (at `q=4, n=48` it moves
+  `0.60 -> 0.32` between `[90n,140n]` and `[200n,260n]`).
+
+**`kappa_C` is the wrong diagnostic here and the file records both.**
+`PATTERN` 17 says to check `kappa_C = sum|c_i|/|sum c_i|` first. It reads
+**exactly `1.0000`** at every `(q,n)` — the members' coefficients are equal and
+same-signed, so the *sum* is perfectly conditioned. The combination the additive
+readout forms is the **difference** `c_1 lam_1^T - c_2 lam_2^T`, whose
+conditioning `(|c_1|+|c_2|)/|c_1-c_2|` is `4.2e3 / 4.5e5 / 1.1e7` at
+`n = 16,24,32`. A `kappa_C` of `1` here would have been read as "the cluster is
+benign, rank 1 is fine", which is the opposite of the truth.
+
+### `lem:cutbasis`, and a number that looked reasonable
+
+Once `(lam_1-lam_2)/lam_1` drops below `~1e-12`, the pair is a numerically exact
+multiplet and `eigh` returns an arbitrary basis of the plane. Every per-member
+quantity is then basis-dependent — **and still prints**. At `q=4, n=32` the
+dressed-trap ratio reads `1.0159` against a true `~0.72`, and at `q=3, n=48` one
+member's `E_pi|psi|` comes back `0.0000` with `c = -1.6e14`. Nothing raises.
+`MULTIPLET_TOL` now sets those fields to `None` and stamps
+`unresolved_multiplet` on the row. The plane-level quantities (`lam_1`, the
+cluster gap, `D_rank2`, the exact curve) are untouched: a cut inside a multiplet
+gives no information, but the multiplet is still there.
+
+### The trap is dressed, and the factor is `sqrt(n)`
+
+`|u_1(b*)| sqrt(n pi_{b*})` measured `0.7269, 0.7248, 0.7220, 0.7197, 0.7167` at
+`n = 12,16,20,24,32`, `q=2`, against `1/sqrt2 = 0.70711` — the trap mode spreads
+over the `~n` orbits of weight `>= n-2`, so its value at `b*` is
+`1/sqrt(n pi_b)`, not `1/sqrt(pi_b)`. The bare indicator inflates `alpha` by
+`sqrt n` (tooth (a), `0.75` decades at `n=32`). On `graphs/complete` this same
+distinction was four decades at `n=32`; here it is half a decade, because the
+star's trap is `n`-fold degenerate rather than exponentially so.
+
+### `E_pi|g| -> sqrt(2/pi)`, priced as its own approximation (`PATTERN` 21)
+
+Measured `E_pi|g|/sqrt(2/pi) = 0.9652, 0.9814, 0.9877, 0.9908, 0.9940` at
+`n = 12..32`, `q=2` — approached **from below**, i.e. substituting the Gaussian
+value **over**-reports the amplitude here, the opposite sign to
+`sec:l1l2ratio`'s warning. It is inside `ln(alpha ...)`, so a `1%` error is
+`0.013 n` layers.
+
+### Teeth (`q=2`, `n=32`, `T=12n`), all firing
+
+| tooth | `log10(wrong/exact)` |
+|---|---|
+| bare indicator for the trap | `+0.75` (`= log10 sqrt n`) |
+| **rank 1 / projector amplitude, no cancellation** | `+6.45` |
+| constant amplitude (drop the `T`) | `-2.44` |
+| the *weak* row's amplitude used for the strong row | `-1.27` |
+
+The rank-1 tooth is `PATTERN` 17's warning measured: it is `6.45` decades at
+`n=32` and grows like `q^n/n`.
+
+### The gate
+
+`b*`'s row curve against `phase1.family_curve`'s **full** max over every
+`(cb,h)` — `6.7e-16` max absolute difference at `n = 6..24` — and the crossing
+depths against the `results/notions_all.json` written before this file existed:
+`<= 1.4e-14` layers at every `n` and `eps`. Nothing is padded;
+`argmax_valid_to_T` is recorded and is the whole scanned window in every row.
+
+### What I could not do
+
+- **`h(q)` in closed form.** It needs the *constant* of the same-sign parity
+  splitting `delta`, which this family has as a **rate** (`q^-n`) only. The
+  splitting is unresolvable in float64 past `n ~ 48` at `q=2` and `n ~ 24` at
+  `q=4`, so it cannot be measured further without extended precision. The
+  isospectrality above is the promising route.
+- **`c(q)` above `q=3`**, for the `q^-4` cluster-separation reason.
+- **The `O(n^-2)` gap shift `d(q)`**, which the ablation isolates as the one
+  residual that does not shrink. Same missing order as every other row here.
+- **`q >= 3` depth data below `n = 48`.** `notions_all.json` is `q=2` only, so
+  the predicted-vs-measured table is `q=2`; `q=3..7` are verified on the
+  amplitude and the exponent, not on a recorded crossing depth.
+- The mixed reference overflows float64 at `n = 384/295/256/218/160` for
+  `q = 2/3/4/5/7` (`(q^2-1)^n`). A **dynamic-range** wall, named, and it is a
+  different one from `phase1.py`'s `PI_MIN_FLOOR` (that one is the same-sign
+  ratio gauge at `n ~ 510`).
+
+### `PATTERN.md` (the 2026-09-01 rewrite): where it worked and where it was thin
+
+**It got me to the answer, and the two bullets that did the work are 15 and 17.**
+I did not open `theory/` at any point. Bullet-by-bullet:
+
+- **1–4 (the method).** 3 is the one that paid: it told me to expect the two
+  orders of limits to differ *in shape*, so when the prefactor came out linear
+  in `T` I recognised it as a known shape rather than a bug. 4 is why `T(eps)`
+  is solved self-consistently instead of evaluated at `T ~ n`, which is worth
+  `~2%`.
+- **5–8 (set up).** Fine, and mostly already done in this family. 6 ("say which
+  `pi` you mean") is load-bearing here and the family already had it.
+- **9–12 (exact data).** 11 earned its place: the asymptotic regime does **not**
+  appear until `T ~ 60n` at `q=2` and never at `q=4`, and fitting at `T ~ 13n`
+  (where `eps = 1e-2` is crossed) would have returned an `alpha` contaminated by
+  the second cluster. **12 is where the rewrite lost something**: it says carry
+  the deviation, and gives the *ratio* gauge's floor (`1e-30`). The additive
+  readout needs the **unconditional** deviation gauge, whose floor is different,
+  and the sentence no longer distinguishes them. I had to get that from
+  `phase1.py`'s existing code, not from the document.
+- **13–21 (build the formula).** 15 and 17 are the two that closed the cell, and
+  17's phrasing "one rate is loose on a quadratic readout, fatal on an `l1` one"
+  is exactly right. **Three thin spots:**
+  1. **17's `kappa_C` is the wrong statistic for this cluster** and it reads a
+     confident `1.0000`. The bullet says "check `kappa_C` first"; here checking
+     it first and believing it would have sent me to rank 1. What the `l1`
+     readout needs is the conditioning of the **difference**, because the
+     cancellation is what the readout sees. Suggested amendment: *"on an `l1`
+     readout the members combine as a signed difference; check
+     `(sum|c_i|)/|c_1 - c_2|` as well, and expect them to disagree."*
+  2. **15's `D` has no branch for a `D` that is `Theta(1)` in `n` but tiny in
+     `q`.** Here `D = q^-4`, so rank 2 is legal at every `q` and yet the
+     handover is `60n` at `q=2` and unreachable at `q=4`. The bullet's binary —
+     `Theta(1)` or "escalate" — does not have a slot for "legal but the handover
+     leaves the verified box", which is the case that actually arose. 24 quotes
+     the handover depth but does not say to *compare it to the depth you care
+     about*.
+  3. **Nothing in 13–21 says the amplitude may be a function of depth.** 20's
+     "resonant" branch is the only place an affine-in-depth amplitude appears
+     and it is attributed to a Koenigs resonance; here it comes from a
+     near-degenerate cluster, which is a different mechanism with the same
+     shape, and 17 (which owns clusters) does not mention it. That is one
+     sentence in 17: *"if the members nearly cancel, the surviving amplitude is
+     `T (lam_1-lam_2)/lam_1` times the cancelled one — affine in depth, not
+     constant."*
+- **16 was exactly right and I needed it twice**: once to cut at the cluster
+  boundary rather than between `lam_1` and `lam_2`, and once as the reason to
+  refuse to report per-member quantities once the pair is numerically exactly
+  degenerate. It would be stronger with the operational form: *"a multiplet is
+  whatever `eigh` cannot resolve, so the cut-basis rule has a numerical
+  threshold, not only an algebraic one."*
+- **19 (`sec:labelsum`) I did not use, and the scope remark saying it gives
+  nothing on star is why I did not spend time on it.** That remark was worth
+  more than the bullet.
+- **21** priced the `E_pi|g|` closure correctly. Its "`2T`" depth argument is
+  about the same-sign `l1` readout; in the mixed sector I did not need it, and
+  the bullet does not say the argument is sector-specific.
+- **22–25 (deliver).** 23's "ablate before you fit" is what kept `h` and `c`
+  from absorbing each other. 25's list is what the JSON's top-level fields are.
+
+**One thing I filled in from knowledge the checklist did not give me** (the
+measurement the task asked for): the identification of the near-degenerate pair
+with the *even/odd parity blocks of the same-sign sector*, and hence
+`delta = Theta(q^-n)`, came from this family's own
+`theory_working_notes.tex` §5 and `rem:split` — not from `PATTERN.md`. The
+checklist told me a cluster was there and how to cut it; it could not tell me
+what the two members *were*, and without that the `q^-n` scale (and so the
+cancellation) is just a small number.

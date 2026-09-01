@@ -1,10 +1,14 @@
 # Star graph
 
-**Status:** Phase 0 gated; Phase 1 exact to `n = 448` (same-sign) and to
+**Status:** all nine notions have a written-out asymptotic form as of
+2026-09-01. Phase 0 gated; Phase 1 exact to `n = 448` (same-sign) and to
 `n = 40` for **all nine notions in both sectors**. The dominant **eigenvector**
 has a closed form (`PATTERN.md` 2.5b), and the eigenvalue ladder, both
 amplitudes, their ratio, the leader label and — as of 2026-08-30 —
 **`additive_weak`/`measurable_weak`** follow from it with nothing fitted.
+`additive_strong`/`measurable_strong` closed 2026-09-01 from the mixed sector's
+**rank-2 near-degenerate cluster** — an amplitude affine in the depth, with two
+fitted constants that both sit inside a logarithm.
 Active in `shared.registry`.
 **Aliases elsewhere:** upstream calls it `star` too.
 
@@ -47,6 +51,8 @@ property of the label's stabiliser.
 | binding resource | **float64 dynamic range at `n ~ 512`** — not time (`24 s` at `n = 448`), not memory | `q = 2` |
 | **`additive_weak` = `measurable_weak`** | `eps_a(T) -> sqrt(2 c_lead n/pi) lambda_1^T`, so `T -> (n/(1-q^-2))[ln(1/eps) + (1/2)ln n + (1/2)ln(2 c_lead/pi)]` — **derived from the eigenvector, nothing fitted**; prefactor `1.162099` at `q=2` | amplitude `q = 2,3,4,5`, `n = 16..448`; depth `q = 2`, `n = 6..448`, `eps in [1e-3,1e-1]` |
 | additive label claim | leaf weight `h = n-1`; the hub bit is undetermined and worth `<0.5` layers | `q = 2,3,4`, `n = 8..24`, all three `eps` (one recorded exception at `q=4, n=6`) |
+| **`additive_strong` = `measurable_strong`** | `eps_a(T) = alpha (T - T_0) lam_1^T` with `alpha = sqrt(2(q^2-1)/(pi n)) n^{1/q^2} h(q)`, `T_0 = c(q) n ln n`, so `T ~ (n/(1-q^-2))[(1/2+q^-2) ln n + ln(1/eps)]` — **`Theta(n ln n)` layers = gates**, leading coefficient `1` at `q=2`. Shape and rate derived; `h(q)`, `c(q)` fitted (two constants, both inside a log) | form vs recorded exact: `1.0115/1.0025/1.0002/0.9991` at `n = 16,24,32,40`, `q=2`, `eps=1e-2`; amplitude `q = 2,3,4,5,7`, `n = 48..256` |
+| additive_strong label claim | mixed sector, `b* = (hub 1, leaf weight n-2)`, tie count 1, runner-up ratio `0.34..0.51` | `q = 2,3,4`, `n = 6..40`, all three `eps`, **no exceptions** |
 | `relative_strong` | `Theta(n^2)` layers, against `Theta(n)` for every other notion — **and no `PATTERN.md` §D memory wall here** | `q = 2`, `n = 6..40` |
 | strong-notion sector | **mixed** attains both strong notions at every size | `q = 2`, `n = 6..40` |
 
@@ -125,6 +131,12 @@ none required a re-run.
 - `results/eigenvector.json` — the eigenvector form's three checks at
   `q = 2,3,4,5`, `n = 16..448`, plus the derived ladder, the leader margin, the
   parity splitting and the closed forms themselves.
+- `results/additive_strong.json` — `additive_strong`/`measurable_strong`: the
+  gate against the full row max and against `notions_all.json`, the additive
+  label claim at `q = 2,3,4`, the top-cluster diagnostics (`D` at rank 1 and at
+  the cluster boundary, `kappa_C` both ways, the dressed-trap constant, the
+  multiplet guard), the amplitude at five `q`, the four-rung ablation, four
+  teeth, and the form against every recorded exact depth.
 - `results/additive.json` — `additive_weak`/`measurable_weak`: the gate, the
   additive label claim with runner-up ratios, the `chi^2` bridge slack, the
   amplitude at four `q`, the four-level ablation, four teeth, and `C/A` with the
@@ -149,6 +161,7 @@ none required a re-run.
 | `amplitude.py` | the amplitude `A = u_1(b)^2`, measured, two independent routes |
 | `eigenvector.py` | **`PATTERN.md` 2.5b**: the closed-form eigenvector, its three checks, the derived ladder, the derived leader margin, and four teeth. `13.2 s` |
 | `additive.py` | **`PATTERN.md` §C**: `additive_weak`/`measurable_weak` read off the 2.5b eigenvector — label claim, bridge, amplitude, ablation, teeth, `C/A`. `13 s` |
+| `additive_strong.py` | **`PATTERN` 15–17**: `additive_strong`/`measurable_strong` from the mixed sector's rank-2 cluster — gate, label claim, cluster diagnostics with the multiplet guard, amplitude, ablation, four teeth, form vs recorded. `16 s` |
 
 **Run order:** `phase0.py`, `gate_reduced.py`, then `spectrum.py` / `phase1.py` /
 `notions_all.py`.

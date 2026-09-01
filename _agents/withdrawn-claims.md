@@ -67,7 +67,7 @@ status: enforced
 pattern: always under-?reports
 replaced_by: the direction is a property of WHICH corruption, not of the class. Density coordinates (per-representative values summed with no reweighting, every class term divided by m(C)) always UNDER-report - measured 21/21 at n=4,6,8, ratio 0.155-0.762. Mass coordinates (m dropped from the reference only, then renormalised - phase13's C1/C3, and what star and complete measured) always OVER-report - 21/21, ratio 4.0-31.5. The two differ by exactly m(C).
 dependents: re-grounded
-allow: PATTERN.md 3 retraction
+allow: _agents/planner/PATTERN-archive-2026-09-01.md 3 history
 allow: _agents/TASKS.md 9 history
 allow: _agents/correctness-auditor/notes.md 4 retraction
 allow: _agents/speed-auditor/notes.md 2 history
@@ -121,7 +121,7 @@ status: enforced
 pattern: answer wall is later|later than the support[- ]set
 replaced_by: never EARLIER, and the gap belongs to the reference's COORDINATES. On a per-label reference the two walls coincide (mixed) or differ by one (same-sign, from the parity restriction), because the pair functional's argmax is the row's own home label and the mask cuts on that label's own ratio. On a class-mass reference the multiplicity moves the argmax's class off the bottom of the spectrum and they separate (24 -> 105 on graphs/complete). Bounded to SUPPORT_TOL: the absolute masks cut on magnitude, not on pi/pi_max, and the coincidence would need re-arguing for them.
 dependents: re-grounded
-allow: PATTERN.md 1 retraction
+allow: _agents/planner/PATTERN-archive-2026-09-01.md 1 history
 allow: _agents/TASKS.md 5 history
 allow: families/graphs/complete/auditor_suggestions.md 1 retraction
 allow: families/graphs/complete/working_notes.md 1 history

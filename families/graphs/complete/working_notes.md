@@ -1834,3 +1834,64 @@ and does not shrink — `PATTERN.md` 2.5b's "condemns the profile" shape:
   `/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/mixed_eigenvector.py`.
 - Nothing else in the tree touched by me. Full suite not yet re-run at the time
   of this line; run it before committing anything further.
+
+### 2026-09-01 (later, same entry) — what the cluster does to `additive_strong`
+
+The handover above said `C(n)` was no longer the cheapest route and that the
+next step was to read `b(n)`, `T_0(n)` off the two-member cluster. I did that
+far enough to say what is closed and what is not. `stage_additive_shape` and
+`stage_gaussian_limit` in `mixed_eigenvector.py`; `q = 2`, `n = 12..24`,
+`T = 20n, 30n, 40n`.
+
+**Closed.**
+
+- `sum_{i<=2} lambda_i^T u_i(a) u_i(b)` summed in `l1` against `pi` reproduces
+  `additive.mixed_curve` to **`1.0000`** at every `(n, T)`. The `r = 2`
+  truncation *is* `additive_strong` in this sector at these depths — asserted,
+  not just printed. (`PATTERN.md` 0.4: an `l1` readout has no sign rule, so this
+  had to be measured rather than bounded, and it is the check that says the
+  whole notion is the object in item 4b.)
+- The argmax `b` sits **in the trap shell**, so the shell's own contribution is
+  `lambda_1^T beta_1^2 + lambda_2^T beta_2^2`, `beta_i = <e_{n-1}, u_i>`, and
+  that reproduces the exact on-shell mass to **`1.0000`**. With
+  `beta_i^2 -> 1/2` this is the `(lambda_1^T + lambda_2^T)/2` half of the shape.
+- `E_pi|u_bulk| -> sqrt(2/pi)`: `0.9972` (`q=2`), `0.9994` (`q=3`), `0.9999`
+  (`q=5`) at `n = 256`. The bulk profile is asymptotically standard Gaussian
+  under `pi` — which is what its `L^2` normalisation buys, and it is the one
+  integral the cross term needs. Same constant as the same-sign additive
+  amplitude, arrived at independently.
+
+**Not closed, and this is where I stopped.** The off-shell half. The naive
+prediction
+
+    off(T) = |a_1 beta_1| (lambda_1^T - lambda_2^T) E_pi|u_bulk| / sqrt(pi(shell))
+
+over-predicts by `0.873/0.900` (`n=12`), `0.847/0.898` (16), `0.828/0.885` (20),
+`0.814/0.876` (24) at `T = 20n / 40n`. **The ratio moves with `T`**, so it is
+not a constant anyone may absorb, and I did not fit one.
+
+*The diagnosis, which is the useful part.* I originally wrote the cluster as
+`span{u_bulk, e_{n-1}}` and that is wrong at the `O(sqrt(kappa_q/n))` level: the
+cluster's trap direction is `t = P e/||P e||`, not `e`. `u_bulk` **is** exactly
+in the plane (Dirichlet, verified to `1e-15`), `e` is not — it is out by
+`sqrt(kappa_q/n)`, `0.22` at `n = 20`. So off-shell there is a second piece,
+proportional to `t`'s tail and to `(lambda_1^T + lambda_2^T)` rather than to the
+difference, and inside the `l1` it partly cancels the cross term. That is the
+missing third, and the next concrete step is:
+
+> **compute `t`'s tail at first order in the same perturbation that produced
+> `kappa_q`** — i.e. `t = e + (S e)_perp/(theta_1/n) + ...` in the symmetrised
+> gauge — **and redo the off-shell `l1` with both pieces. `q = 2`, `n = 12, 16,
+> 20, 24`, `T = 20n and 40n`, against the ratios above.** If the ratio goes to
+> `1.0000` and stops moving with `T`, `b(n)` and `T_0(n)` are `[D]` and the
+> relation `T_0 = -1/b` (which the two-term expansion predicts and which I have
+> NOT checked against `additive.py`'s fitted pair) becomes a free test.
+
+*A dead end recorded so it is not re-walked.* I first predicted
+`eps_a = (lambda_1^T + lambda_2^T)/2 + (lambda_1^T - lambda_2^T)
+sqrt(2/pi)/(2 sqrt(pi(shell)))` — the clean two-line form with `beta = 1/sqrt2`
+and `t = e`. It comes out `1.16`–`1.46` times the exact curve over the fitted
+window at `q = 2, 3`, `n = 12..32`, drifting with `T`. Both of its two
+idealisations are wrong at the same order and the error is **not** dominated by
+`beta_i^2 -> 1/2` (that is a `5%` effect at `n = 20`); it is the `t`-vs-`e`
+substitution. Do not re-derive the clean form and expect it to work.

@@ -565,6 +565,114 @@ def stage_trap(ns=(16, 32, 64, 128), qs=(2, 3, 4, 5), verbose=True):
     return out
 
 
+def stage_additive_shape(ns=(12, 16, 20, 24), q=2, verbose=True):
+    """ What the cluster does to `additive_strong` -- **two thirds of a
+    derivation, and the missing third is named rather than fitted around.**
+
+    `additive.py` records `eps_a^mixed(T) = lambda_1^T b(n) (T - T_0(n))` with
+    `b` and `T_0` `[F]`, and says deriving them needs this sector's
+    eigenvector.  Three things measured here, in order:
+
+      1. **The `r = 2` truncation IS the curve.**  `sum_{i<=2} lambda_i^T
+         u_i(a) u_i(b)`, summed in `l1` against `pi`, reproduces
+         `additive.mixed_curve` to `1e-4` over the whole fitted window.  So the
+         two-mode object above is the whole of this notion at these depths, and
+         nothing below the cluster is involved.  (`PATTERN.md` 0.4: an `l1`
+         readout has no sign rule, so this had to be measured, not bounded.)
+
+      2. **The on-shell half is exact and closed.**  `b` sits IN the trap shell,
+         so the shell's own contribution is `lambda_1^T beta_1^2 + lambda_2^T
+         beta_2^2` with `beta_i = <e_{n-1}, u_i> -> 1/sqrt2` -- reproduced to
+         `1.0000` at every `n` and `T` below.  That is where the `(lambda_1^T +
+         lambda_2^T)/2` half of the shape comes from.
+
+      3. **The off-shell half is the cross term and is NOT yet closed.**  The
+         naive prediction `|a_1 beta_1| (lambda_1^T - lambda_2^T) E_pi|u_bulk|
+         / sqrt(pi(shell))` -- an exponentially small splitting times an
+         exponentially large trap amplitude, which is where the linear `T` and
+         the absent constant amplitude come from -- over-predicts by
+         `0.81`-`0.92`, and the ratio **moves with `T`**, so it is not a
+         constant to absorb.  What is missing is the trap direction's TAIL:
+         `t = P e/||P e||` is `e_{n-1}` only to `O(sqrt(kappa_q/n))`, and its
+         spill into the bulk shells adds a `(lambda_1^T + lambda_2^T)` piece
+         off-shell that partially cancels the cross term inside the `l1`.
+         **Not fitted here.**  The next step is that tail, at first order in
+         the same perturbation that produced `kappa_q`.
+
+    `E_pi|u_bulk| -> sqrt(2/pi)` is recorded beside it: the bulk profile is
+    asymptotically Gaussian under `pi`, so the one integral the cross term
+    needs has a closed value.  Checked at `q = 2,3,5`, `n = 16..256`.
+    """
+    from families.graphs.complete import additive as AD
+    out = []
+    for n in ns:
+        W, h, up, dn, lp = chain_matrix(n, q)
+        val, vec = sla.eigh(spectral.symmetrised(W))
+        o = np.argsort(val)[::-1]
+        val, vec = val[o], vec[:, o]
+        Pi = np.exp(lp)
+        V = vec/np.sqrt(Pi)[:, None]
+        lam1, lam2, b = float(val[1]), float(val[2]), n - 1
+        _, phi, _ = dirichlet_bulk(n, q)
+        bb = np.zeros(n)
+        bb[:n - 1] = phi
+        a1, be1 = float(bb @ vec[:, 1]), float(vec[-1, 1])
+        a2, be2 = float(bb @ vec[:, 2]), float(vec[-1, 2])
+        _, vb, lpb, _ = exact_bulk(n, q)
+        E = float((np.exp(lpb)*np.abs(vb)).sum())
+        Ts, ea = AD.mixed_curve(n, q)
+        rec = dict(n=n, q=q, lambda_1=lam1, lambda_2=lam2,
+                   beta_1_sq=be1*be1, beta_2_sq=be2*be2,
+                   a1_beta1=a1*be1, a2_beta2=a2*be2,
+                   E_pi_abs_u_bulk=E, E_over_gaussian=E/np.sqrt(2/np.pi))
+        rr, on, off = [], [], []
+        for T in [int(20*n), int(30*n), int(40*n)]:
+            if T > Ts[-1]:
+                continue
+            w = sum(val[i]**T * V[:, i]*V[b, i] for i in (1, 2))*Pi
+            pred_r2 = float(np.abs(w).sum())
+            rr.append(pred_r2/float(ea[T - 1]))
+            pon = lam1**T*be1*be1 + lam2**T*be2*be2
+            on.append(float(abs(w[-1])/pon))
+            poff = abs(a1*be1)*(lam1**T - lam2**T)*E/np.sqrt(Pi[-1])
+            off.append(float(np.abs(w[:-1]).sum()/poff))
+        rec.update(rank2_over_exact=rr, on_shell_over_closed=on,
+                   off_shell_over_naive_cross=off)
+        out.append(rec)
+        if verbose:
+            print(f'  q={q} n={n:>3}: rank-2 / exact curve '
+                  + ' '.join(f'{x:.4f}' for x in rr)
+                  + f' | on-shell / closed ' + ' '.join(f'{x:.4f}' for x in on)
+                  + f' | off-shell / naive cross '
+                  + ' '.join(f'{x:.3f}' for x in off)
+                  + f' | E_pi|u_bulk|/sqrt(2/pi) = '
+                    f'{rec["E_over_gaussian"]:.4f}')
+        assert max(abs(x - 1.0) for x in rr) < 1e-3, \
+            'the r=2 truncation is NOT the additive curve at these depths'
+        assert max(abs(x - 1.0) for x in on) < 1e-3, \
+            'the on-shell half is not the closed form'
+    return out
+
+
+def stage_gaussian_limit(ns=(16, 32, 64, 128, 256), qs=(2, 3, 5),
+                         verbose=True):
+    """ `E_pi|u_bulk| -> sqrt(2/pi)`: the bulk profile is asymptotically a
+    standard Gaussian under `pi`, which is what its `L^2` normalisation buys.
+    The one integral `additive_strong`'s cross term needs. """
+    out = []
+    g = np.sqrt(2.0/np.pi)
+    for q in qs:
+        for n in ns:
+            lam, v, lp, mm = exact_bulk(n, q)
+            E = float((np.exp(lp)*np.abs(v)).sum())
+            out.append(dict(n=n, q=q, E_pi_abs_u_bulk=E, gaussian=g,
+                            ratio=E/g, mismatch=mm))
+            if verbose:
+                print(f'  q={q} n={n:>4}: E_pi|u_bulk| = {E:.6f} vs '
+                      f'sqrt(2/pi) = {g:.6f}  (ratio {E/g:.6f})')
+    return out
+
+
 def stage_same_sign_comparison(verbose=True):
     """ A REPORT, not an input: the two sectors' 2.5b forms side by side.
 
@@ -634,6 +742,10 @@ def main():
         eq = stage_equation(ns, qs)
         print('\nthe trap member, and the identity that makes the cluster')
         tr = stage_trap(qs=qs)
+        print('\nE_pi|u_bulk| -> sqrt(2/pi)')
+        gl = stage_gaussian_limit()
+        print('\nwhat the cluster does to additive_strong (two thirds of it)')
+        ad = stage_additive_shape()
         print('\nreport only: the two sectors side by side')
         cmp_ = stage_same_sign_comparison()
     rec = dict(family='graphs/complete', sector='mixed',
@@ -644,7 +756,8 @@ def main():
                cost_seconds=round(time.time() - t0, 2),
                predicted_seconds=round(est['seconds'], 2),
                chain_gate=gate, label_gate=lab, ladder=lad, projector=proj,
-               pointwise=pw, equation=eq, trap=tr, sector_comparison=cmp_)
+               pointwise=pw, equation=eq, trap=tr, gaussian_limit=gl,
+               additive_shape=ad, sector_comparison=cmp_)
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(here, 'reference'), exist_ok=True)
     path = os.path.join(here, 'reference', 'mixed_eigenvector.json')

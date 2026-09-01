@@ -284,16 +284,28 @@ other; they are different resources.
 
 ## What is not done
 
-- `b(n)` and `T_0(n)` in `additive_strong`'s form are `[F]`. **The blocker is
-  gone**: the mixed sector's dominant eigenspace is item 4b as of 2026-09-01,
-  derived in the mixed sector and not transported. What is left is to read the
-  two constants off the two-member cluster. The shape is already explained by
-  it — at a `b` in the trap shell the cluster contributes
-  `(1/2)(lambda_1^T - lambda_2^T) u_bulk(a) u_trap(b) ~ T eps lambda^T`, an
-  exponentially small splitting times an exponentially large trap amplitude,
-  which is where the linear `T` and the absent constant amplitude come from.
-  **That last sentence is a mechanism sketch, not a measurement** — it has not
-  been checked against `additive.py`'s fitted `b(n)`, `T_0(n)`.
+- `b(n)` and `T_0(n)` in `additive_strong`'s form are `[F]`, and **two thirds
+  of the derivation now exist** (`mixed_eigenvector.stage_additive_shape`).
+  The blocker named here — "this family does not have the mixed eigenvector" —
+  is gone (item 4b). Measured, `q = 2`, `n = 12..24`:
+  1. **the `r = 2` truncation IS the curve** — `sum_{i<=2} lambda_i^T u_i(a)
+     u_i(b)` in `l1` reproduces `additive.mixed_curve` to `1.0000`, so nothing
+     below the cluster is involved and the shape is entirely the two members;
+  2. **the on-shell half is closed** — `b` is in the trap shell, so that
+     shell contributes `lambda_1^T beta_1^2 + lambda_2^T beta_2^2` with
+     `beta_i -> 1/sqrt2`, reproduced to `1.0000`; that is the
+     `(lambda_1^T + lambda_2^T)/2` half;
+  3. **the off-shell half is not closed.** The naive cross term
+     `|a_1 beta_1| (lambda_1^T - lambda_2^T) E_pi|u_bulk|/sqrt(pi(shell))` —
+     an exponentially small splitting times an exponentially large trap
+     amplitude, which is where the linear `T` comes from — over-predicts by
+     `0.81`–`0.90` **and the ratio moves with `T`**, so it is not a constant
+     to absorb. What is missing is the trap direction's tail: `t = Pe/||Pe||`
+     is `e_{n-1}` only to `O(sqrt(kappa_q/n))`, and its spill into the bulk
+     shells adds a `(lambda_1^T + lambda_2^T)` piece off-shell that partly
+     cancels the cross term inside the `l1`. **Nothing was fitted to close
+     it.** `E_pi|u_bulk| -> sqrt(2/pi)` is settled separately (`q = 2,3,5`,
+     `n = 16..256`, ratio `0.9972`–`0.9999` at `n = 256`).
 - The `O(1)` term of the amplitude. Its leading term is derived
   (`A/n -> 1-q^-2`) and `(3/4)(n+2)`'s `+2` is fitted, `q=2`-only.
 - ~~The mixed sector's rank-2 scheme: no projector-based amplitude has been

@@ -165,6 +165,31 @@ def routes():
                     'upper end is TESTED, not walled: nothing was measured '
                     'above n=1024.',
         },
+        'mixed_cluster_eigenvectors': {
+            'what': 'the MIXED sector r=2 cluster on the same h=0 chain '
+                    '(n states after deleting the unreachable all-ones '
+                    'label): the projector, its trap direction (the weight-1 '
+                    'Pauli shell indicator, exact and closed form) and its '
+                    'bulk member, the latter defined as the top eigenvector '
+                    'of the chain KILLED at the trap and computed by the '
+                    'two-sided recurrence (mixed_eigenvector.shoot).',
+            'valid_n': (8, 256),
+            'exact': True,
+            'note': 'A FOURTH route off the same chain, mixed sector, and its '
+                    'wall is neither time nor memory nor the answer\'s dynamic '
+                    'range. TWO things stop it. (i) The recurrence route\'s '
+                    'self-mismatch degrades with q, not with n alone: '
+                    '1.2e-12 at q=2 n=256, 1.4e-4 at q=5 n=256, 3.6e-1 at '
+                    'q=5 n=512 -- so valid_n is quoted for q <= 5 and the '
+                    'mismatch is returned by every call rather than assumed. '
+                    '(ii) The two EIGENVECTORS of the cluster are basis-'
+                    'dependent from n ~ 32 (q=2) / n ~ 16 (q>=4), where the '
+                    'pair splitting hits the float64 floor; this route '
+                    'therefore returns the PROJECTOR and the two canonical '
+                    'members and never u_1, u_2. Gated against the dense 2^n '
+                    'kernel at n = 6, 8 (q = 2, 3) for the claim that both '
+                    'members are class functions of the Hamming weight.',
+        },
         'weight_chain_spectrum': {
             'what': 'lambda_1 of the same-sign parity block off the SAME '
                     'n+1-state chain, as a symmetric tridiagonal eigensolve '

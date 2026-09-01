@@ -510,6 +510,63 @@ def depth_row(n, q, eps, notion):
     return float((lnA - np.log(eps))/(-np.log(WF.lam(n, q, 1))))
 
 
+def summary_rows(q=2, digits=6):
+    """ The seven summary-table cells, EMITTED rather than typed, so the
+    constants in `theory.tex` cannot drift from the ones this file verifies.
+
+    Written in `families/brickwork/open_boundary/theory.tex`'s shape --
+    `<prefactor> ln(<constant> * <n-power> / eps) + <error>` -- with one
+    difference that is a property of the family and not a style choice.
+    Brickwork's rate is `Theta(1)` per period, so its prefactor is the
+    CONSTANT `1/ln mu`.  Here the rate is `Theta(1/n)`, so the prefactor is
+
+        1/(-ln lambda_1) = (n-1)/(1-2c) - 1/2 - c pi^2 (q^2+1)^2/((q-1)^4 n)
+                           + O(n^-2)
+
+    and the `1/n` term is NOT optional on the strong rows: `ln A ~ 2n ln q`
+    there, so dropping it costs a FLAT `~134` layers at `q = 2` (measured
+    `132.3, 133.2, 133.8` at `n = 64, 128, 192`), which does not shrink.  On
+    the weak rows `ln A ~ ln n` and dropping it costs `O(n^-1 ln(n/eps))`.
+    Safest of all is to leave `lambda_1` exact -- it IS exact at every `n` --
+    and expand only the amplitude, which is what `depth_row` does.
+    """
+    s = (q - 1.0)/(q + 1.0)
+    c = q/(q*q + 1.0)
+    d = 1.0 - 2.0*c
+    f = f'.{digits}g'
+    return dict(
+        q=q,
+        s=s,
+        prefactor=f'(n-1)*{1/d:{f}} - 1/2 - {c*np.pi**2/d**2:{f}}/n + O(n^-2)',
+        prefactor_symbolic='(n-1)(q^2+1)/(q-1)^2 - 1/2 '
+                           '- pi^2 q (q^2+1)/(q-1)^4 / n + O(n^-2)',
+        amplitudes={
+            'anticoncentration': f'{(8/np.pi**2)*s:{f}} * n',
+            'relative_weak': f'{(8/np.pi**2)*s:{f}} * n',
+            'additive_weak': f'{(4/np.pi)*np.sqrt(s/np.pi):{f}} * sqrt(n)',
+            'measurable_weak': f'{(4/np.pi)*np.sqrt(s/np.pi):{f}} * sqrt(n)',
+            'relative_strong':
+                f'{2*np.pi**2*q*q/((q-1.0)**3*(q+1.0)):{f}} * {q*q}^n / n^3',
+            'additive_strong':
+                f'{4*np.pi**2/(q-1.0)**2:{f}} * {q}^n / n^3',
+            'measurable_strong':
+                f'{4*np.pi**2/(q-1.0)**2:{f}} * {q}^n / n^3'},
+        error_terms={
+            'weak rows': 'O(n^-1 ln(n/eps)) layers',
+            'strong rows': 'O(n^-1 ln(n/eps)) layers, PROVIDED the 1/n term '
+                           'of the prefactor is kept; O(1) layers if not'},
+        relative_weak_minus_anticoncentration=(
+            f'{4*np.pi**2*q/((q-1.0)**2*d):{f}}/n + O(n^-2) layers, '
+            'independent of eps  [= 4 pi^2 q (q^2+1)/((q-1)^4 n)]'),
+        leading_depth={
+            'anticoncentration, relative_weak': f'{1/d:{f}} n ln n',
+            'additive_weak, measurable_weak': f'{0.5/d:{f}} n ln n  '
+                                              '(HALF: the amplitude is '
+                                              'sqrt(n), not n)',
+            'relative_strong': f'{2*np.log(q)/d:{f}} n^2',
+            'additive_strong': f'{np.log(q)/d:{f}} n^2'})
+
+
 def main():
     t0 = time.time()
     here = os.path.dirname(os.path.abspath(__file__))
@@ -557,6 +614,7 @@ def main():
             strong='q in {2,3,5,7}, n = 32..192 (q=7 to n=160: float64 '
                    'dynamic range, not time)'),
         tolerance=1e-6, cost_seconds=None)
+    rec['summary_rows'] = {q: summary_rows(q) for q in QS}
     rec['cost_seconds'] = round(time.time() - t0, 3)
     for d in (os.path.join(here, 'reference'), os.path.join(here, 'results')):
         os.makedirs(d, exist_ok=True)

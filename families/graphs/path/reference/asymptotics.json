@@ -1,6 +1,6 @@
 {
  "code_version": 1,
- "cost_seconds": 17.857,
+ "cost_seconds": 11.051,
  "family": "graphs/path",
  "forms": {
   "additive_strong": {
@@ -267,6 +267,112 @@
    "rs_lead": -5.207987324170923
   }
  ],
+ "summary_rows": {
+  "2": {
+   "amplitudes": {
+    "additive_strong": "39.4784 * 2^n / n^3",
+    "additive_weak": "0.414739 * sqrt(n)",
+    "anticoncentration": "0.27019 * n",
+    "measurable_strong": "39.4784 * 2^n / n^3",
+    "measurable_weak": "0.414739 * sqrt(n)",
+    "relative_strong": "26.3189 * 4^n / n^3",
+    "relative_weak": "0.27019 * n"
+   },
+   "error_terms": {
+    "strong rows": "O(n^-1 ln(n/eps)) layers, PROVIDED the 1/n term of the prefactor is kept; O(1) layers if not",
+    "weak rows": "O(n^-1 ln(n/eps)) layers"
+   },
+   "leading_depth": {
+    "additive_strong": "3.46574 n^2",
+    "additive_weak, measurable_weak": "2.5 n ln n  (HALF: the amplitude is sqrt(n), not n)",
+    "anticoncentration, relative_weak": "5 n ln n",
+    "relative_strong": "6.93147 n^2"
+   },
+   "prefactor": "(n-1)*5 - 1/2 - 98.696/n + O(n^-2)",
+   "prefactor_symbolic": "(n-1)(q^2+1)/(q-1)^2 - 1/2 - pi^2 q (q^2+1)/(q-1)^4 / n + O(n^-2)",
+   "q": 2,
+   "relative_weak_minus_anticoncentration": "394.784/n + O(n^-2) layers, independent of eps  [= 4 pi^2 q (q^2+1)/((q-1)^4 n)]",
+   "s": 0.3333333333333333
+  },
+  "3": {
+   "amplitudes": {
+    "additive_strong": "9.8696 * 3^n / n^3",
+    "additive_weak": "0.507949 * sqrt(n)",
+    "anticoncentration": "0.405285 * n",
+    "measurable_strong": "9.8696 * 3^n / n^3",
+    "measurable_weak": "0.507949 * sqrt(n)",
+    "relative_strong": "5.55165 * 9^n / n^3",
+    "relative_weak": "0.405285 * n"
+   },
+   "error_terms": {
+    "strong rows": "O(n^-1 ln(n/eps)) layers, PROVIDED the 1/n term of the prefactor is kept; O(1) layers if not",
+    "weak rows": "O(n^-1 ln(n/eps)) layers"
+   },
+   "leading_depth": {
+    "additive_strong": "2.74653 n^2",
+    "additive_weak, measurable_weak": "1.25 n ln n  (HALF: the amplitude is sqrt(n), not n)",
+    "anticoncentration, relative_weak": "2.5 n ln n",
+    "relative_strong": "5.49306 n^2"
+   },
+   "prefactor": "(n-1)*2.5 - 1/2 - 18.5055/n + O(n^-2)",
+   "prefactor_symbolic": "(n-1)(q^2+1)/(q-1)^2 - 1/2 - pi^2 q (q^2+1)/(q-1)^4 / n + O(n^-2)",
+   "q": 3,
+   "relative_weak_minus_anticoncentration": "74.022/n + O(n^-2) layers, independent of eps  [= 4 pi^2 q (q^2+1)/((q-1)^4 n)]",
+   "s": 0.5
+  },
+  "5": {
+   "amplitudes": {
+    "additive_strong": "2.4674 * 5^n / n^3",
+    "additive_weak": "0.586529 * sqrt(n)",
+    "anticoncentration": "0.54038 * n",
+    "measurable_strong": "2.4674 * 5^n / n^3",
+    "measurable_weak": "0.586529 * sqrt(n)",
+    "relative_strong": "1.2851 * 25^n / n^3",
+    "relative_weak": "0.54038 * n"
+   },
+   "error_terms": {
+    "strong rows": "O(n^-1 ln(n/eps)) layers, PROVIDED the 1/n term of the prefactor is kept; O(1) layers if not",
+    "weak rows": "O(n^-1 ln(n/eps)) layers"
+   },
+   "leading_depth": {
+    "additive_strong": "2.61534 n^2",
+    "additive_weak, measurable_weak": "0.8125 n ln n  (HALF: the amplitude is sqrt(n), not n)",
+    "anticoncentration, relative_weak": "1.625 n ln n",
+    "relative_strong": "5.23067 n^2"
+   },
+   "prefactor": "(n-1)*1.625 - 1/2 - 5.01191/n + O(n^-2)",
+   "prefactor_symbolic": "(n-1)(q^2+1)/(q-1)^2 - 1/2 - pi^2 q (q^2+1)/(q-1)^4 / n + O(n^-2)",
+   "q": 5,
+   "relative_weak_minus_anticoncentration": "20.0476/n + O(n^-2) layers, independent of eps  [= 4 pi^2 q (q^2+1)/((q-1)^4 n)]",
+   "s": 0.6666666666666666
+  },
+  "7": {
+   "amplitudes": {
+    "additive_strong": "1.09662 * 7^n / n^3",
+    "additive_weak": "0.622108 * sqrt(n)",
+    "anticoncentration": "0.607927 * n",
+    "measurable_strong": "1.09662 * 7^n / n^3",
+    "measurable_weak": "0.622108 * sqrt(n)",
+    "relative_strong": "0.559735 * 49^n / n^3",
+    "relative_weak": "0.607927 * n"
+   },
+   "error_terms": {
+    "strong rows": "O(n^-1 ln(n/eps)) layers, PROVIDED the 1/n term of the prefactor is kept; O(1) layers if not",
+    "weak rows": "O(n^-1 ln(n/eps)) layers"
+   },
+   "leading_depth": {
+    "additive_strong": "2.70265 n^2",
+    "additive_weak, measurable_weak": "0.694444 n ln n  (HALF: the amplitude is sqrt(n), not n)",
+    "anticoncentration, relative_weak": "1.38889 n ln n",
+    "relative_strong": "5.40531 n^2"
+   },
+   "prefactor": "(n-1)*1.38889 - 1/2 - 2.6654/n + O(n^-2)",
+   "prefactor_symbolic": "(n-1)(q^2+1)/(q-1)^2 - 1/2 - pi^2 q (q^2+1)/(q-1)^4 / n + O(n^-2)",
+   "q": 7,
+   "relative_weak_minus_anticoncentration": "10.6616/n + O(n^-2) layers, independent of eps  [= 4 pi^2 q (q^2+1)/((q-1)^4 n)]",
+   "s": 0.75
+  }
+ },
  "tolerance": 1e-06,
  "verified_range": {
   "rho": "q in {2,3,5,7}, n = 4..40, both parities (closed vs transfer matrix); n <= 10 against the dense 2^n measure",

@@ -2683,6 +2683,36 @@ mode that produces a plausible wrong number rather than an error.
 \end{itemize}
 \end{remark}
 
+\begin{remark}[which families this is for, and which it buys nothing
+on]\label{rem:labelsumscope}
+Lemma~\ref{lem:zeromean} is free wherever A6 and A7 hold, which is every family
+in \texttt{families/} at every depth except brickwork away from its palindromic
+depths (\S\ref{sec:a6}) --- it costs one moment of $\pi$ and it is worth taking
+everywhere a closed form has a constant in it.
+
+Lemma~\ref{lem:labelsum} is narrower, and the boundary is not the one the
+sector table would suggest. \textbf{It buys nothing where the family already
+lumps to $O(n)$ classes}: on \texttt{graphs/complete}, \texttt{graphs/star} and
+\texttt{perfect\_matching} the measure and the eigenvectors depend on the label
+only through $|\vec a|$ (or through a two-integer orbit), so the ``sum over
+$2^n$ labels'' is already a sum over $n+1$ shells before any of this, and
+(H3) fails anyway --- a Krawtchouk profile is not affine in a local coordinate.
+\textbf{It is for the spatially structured families}, where no shell reduction
+exists and the $2^n$ sum is real: \texttt{graphs/path} meets (H1)--(H3) exactly
+(Remark~\ref{rem:pathlabelsum}).
+
+\textbf{\texttt{graphs/cycle} is the interesting intermediate and is
+\emph{unchecked} here.} Its wall coordinate is constrained --- the number of
+walls around a ring is even --- so it maps \emph{into} but not \emph{onto} a
+product set and (H1) fails as stated. The consequence is asymmetric, which is
+the reason for separating the clauses: (H2) survives (a Markov field on a ring
+still has a transfer matrix, with a trace in place of boundary vectors), so
+\eqref{eq:latticesum} and every moment are still $O(n)$; but
+\eqref{eq:argmaxsign} degrades to an \emph{upper} bound at a label that need
+not exist. Whether the cycle's top eigenvector is affine in its wall spins is
+not verified in this document and should not be assumed from the path's.
+\end{remark}
+
 \begin{remark}[worked instance: \texttt{graphs/path}, same-sign; the numbers
 belong to the family]\label{rem:pathlabelsum}
 \textbf{[VERIFIED]} The hypotheses are met exactly, which is why this family

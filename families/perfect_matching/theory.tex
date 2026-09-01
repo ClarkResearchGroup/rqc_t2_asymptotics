@@ -99,12 +99,34 @@
   & relative   & same as anticoncentration \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & $1.0914\,\ln\!\big(0.7907\,n^{2.4495}\ln(1/\varepsilon)/\varepsilon\big) + o(1)$ \\
+  & additive   & $2.6733\,\ln n \;-\; 1.0914\,W_{-1}\!\big({-1.2646}\,\varepsilon\big) + o(1)$ \\
   & measurable & same as additive \\
   & relative   & $1.0914\,\ln\!\big(14.64\cdot4^{\,n}/(n\varepsilon)\big) + o(1)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent $W_{-1}$ is the lower real branch of the Lambert $W$ function
+($x e^{x}=z \Rightarrow x=W(z)$; $W_{-1}$ is the branch with $x\le-1$, the one
+needed here since the row's own $\tau_1=T-2.6733\ln n$ is large and positive).
+%% CORRECTED 2026-09-01, checked interactively with the user, not by a named
+%% families/perfect_matching agent -- flag to Theo/Iggy for a look.
+%% The previous row, `1.0914 ln(0.7907 n^2.4495 ln(1/eps)/eps)`, had the
+%% RIGHT K (0.7907 = 1/kappa to 4 figures) and the right exponent, but an
+%% extraneous `ln(1/eps)` factor that does not belong at this order -- it
+%% matched only the LEADING term of this row's own Lambert-W expansion
+%% (T = (p/g) ln n - L1/g, L1 = ln(kappa eps)) and never closed the gap to
+%% the exact solid line at ANY n, because the missing L2 = ln(-L1) term is
+%% independent of n. This row is that expansion resummed exactly: it is
+%% eq:rv-addstrongdepth's own lambda_*(n,q) -> lambda_inf and
+%% Lambda(q^2(1-1/n)) -> its boundary power-law limit, solved for T in
+%% closed form via Lambert W rather than truncated. Verified against
+%% figures/pm_series.addstrong_zero_depth_form (the solid line): error
+%% 0.08 layers at n=1024, 0.001 at n=1e5, <1e-6 by n=1e8, at eps=0.01;
+%% comparable at eps=1e-4, 1e-6. kappa = g exp(-C0) = 1.264633,
+%% g = ln(5/2) = 0.9162907, C0 = ln(2a)+ln(C_kappa)-alpha ln(q^2)
+%% -0.5 ln(2 pi (q^2-1)) = -0.3222038, all from
+%% families/perfect_matching/addstrong_deep.constants(2) -- no fitting.
 
 %% ===================================================================
 %% TIER 2.  The detailed formula list: every row of the summary table
@@ -296,32 +318,40 @@ the notion. \textbf{This range is stated independently of
 With
 \begin{gather}
     \alpha(q)=\frac{\ln\frac{q^{2}+1}{2}}{\ln\frac{2q^{2}}{q^{2}+1}}
+    \\
+    \lambda_\infty=\frac{2}{q^2+1}
+    \\
+    \beta(q)=\lim_{\delta\to0}\Lambda(q^2-\delta)\,\delta^{\alpha(q)}
 \end{gather}
-and $\Lambda$ the Koenigs linearizer of \S\ref{sec:eigenspace}, the depth to
-reach $\varepsilon$ solves
-\begin{gather}\label{eq:rv-addstrongdepth}
-    \boxed{\varepsilon\;=\;2a(q)\,\tau_1\;
+with $\Lambda$ the Koenigs linearizer of \S\ref{sec:eigenspace}: $\lambda_\infty$
+is \eqref{eq:rate}'s own $n\to\infty$ decay-rate limit, and $\beta(q)$ is
+$\Lambda$'s boundary blow-up amplitude at the \emph{repelling} fixed point
+$v=q^2$. The depth to reach $\varepsilon$ solves
+\begin{multline}\label{eq:rv-addstrongdepth}
+    \varepsilon\;=\;
+      \frac{2\beta(q)\,\ln\frac{2q^2}{q^2+1}}
+           {(q^2-1)^{\alpha(q)+1}\,\Gamma\big(\alpha(q)\big)}\,
       \Lambda\!\big(q^{2}(1-1/n)\big)\,
-      \sqrt{\frac{n}{2\pi(q^{2}-1)}}\;\;\lambda_*(n,q)^{T},
-      \qquad
-      \tau_1=T-\frac{\alpha(q)+\tfrac12}{\ln(1/\lambda_\infty)}\,\ln n}
-\end{gather}
-with
-\begin{gather}
-    a(q)=\frac{C_\kappa(q)\,\ln\frac{2q^{2}}{q^{2}+1}}
-              {(q^{2}-1)^{\alpha(q)+1}\,\Gamma\big(\alpha(q)\big)} ,
-\end{gather}
+      \sqrt{\frac{n}{2\pi(q^{2}-1)}}\\[4pt]
+      {}\times\left(T-\frac{\alpha(q)+\tfrac12}{\ln(1/\lambda_\infty)}\,\ln n\right)
+      \lambda_*(n,q)^{T}
+\end{multline}
 and no fitted constant. Solving explicitly,
-\begin{gather}\label{eq:rv-addstrongexplicit}
-    \boxed{T(n,q,\varepsilon)\;=\;
-      \frac{\ln\!\left(K(q)\;\cdot\;
-            \dfrac{n^{\,\alpha(q)+1/2}\,\ln(1/\varepsilon)}{\varepsilon}\right)}
-           {\ln\big(1/\lambda_*(n,q)\big)}}
-    \;+\;o(1),
-    \qquad
-    K(q)=\frac{2a(q)\,C_\kappa(q)\,q^{-2\alpha(q)}}
-              {\sqrt{2\pi(q^{2}-1)}\;\ln(1/\lambda_\infty)} .
-\end{gather}
+\begin{equation}\label{eq:rv-addstrongexplicit}
+\boxed{
+  \begin{gathered}
+    T(n,q,\varepsilon)\;=\;
+      \frac{1}{\ln(1/\lambda_*(n,q))}\,
+      \ln\!\left(
+        \frac{2\beta(q)^2\,q^{-2\alpha(q)}\,\ln\frac{2q^2}{q^2+1}}
+             {(q^2-1)^{\alpha(q)+1}\,\Gamma\big(\alpha(q)\big)\,\sqrt{2\pi(q^2-1)}\,\ln(1/\lambda_\infty)}
+        \;\cdot\;
+        \frac{n^{\,\alpha(q)+1/2}\,\ln(1/\varepsilon)}{\varepsilon}
+      \right)
+  \end{gathered}
+}
+\;+\;o(1)
+\end{equation}
 Both are asymptotic along the joint path $n\to\infty$, $\varepsilon\to0$; neither
 remainder vanishes in either direction taken alone.
 The measurable error (strong) is the same quantity, exactly and at every $n$ and
@@ -338,7 +368,11 @@ across $q$: Figure~\ref{fig:pmaddstrongq}.
 \eqref{eq:rv-addstrongdepth} solved for $T$ (lines), $q=2$, at
 $\varepsilon=10^{-2}$ and $10^{-4}$, 21 sizes $n=4$--$4096$, exact from the
 mixed sector's marked $(k,s)$ chain on the weight-one Pauli. No constant in
-the line is fitted to any depth. \emph{Right:}
+the line is fitted to any depth. \textbf{Dashed:} the summary table's row 6,
+$2.6733\ln n - 1.0914\,W_{-1}(-1.2646\,\varepsilon)$ -- this row's own
+$n\to\infty$ limit in closed form. Converges onto the solid line past
+$n\approx200$; below it, tracks the exact data at least as well as the solid
+line does. \emph{Right:}
 $|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, log scale. \textbf{The residual
 plateaus rather than descending, and that is correct}: the row is asymptotic
 along the \emph{joint} path $n\to\infty$, $\varepsilon\to0$, and neither limit
@@ -378,9 +412,9 @@ the same quantity as the previous figure, with colour re-tasked from
 $\varepsilon$ to $q$. \textbf{Colour carries $q$ here and $\varepsilon$ on
 every other figure in this section.} \emph{Left:} depth to reach $\varepsilon$
 (markers) against \eqref{eq:rv-addstrongdepth} solved for $T$ (lines), 14 sizes
-$n=4$--$4096$, $q=2,3,5$. Nothing in any of the three lines is fitted: $2a(q)$
-and $(\alpha+\frac12)/\ln(1/\lambda_\infty)$ are computed from the Koenigs
-constants at each $q$. \emph{Right:}
+$n=4$--$4096$, $q=2,3,5$. Nothing in any of the three lines is fitted: every
+constant in \eqref{eq:rv-addstrongdepth} is computed from $\alpha(q)$,
+$\beta(q)$ and $\lambda_\infty$ at each $q$. \emph{Right:}
 $|T_{\mathrm{form}}-T_{\mathrm{exact}}|$, \textbf{drawn only over $n\ge32$}.
 Below that the row is an $n\to\infty$ statement that makes no claim --- its
 residual reaches $+95$ layers at $n=4$ --- so those points appear on the left,

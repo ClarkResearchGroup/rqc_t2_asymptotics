@@ -4,7 +4,7 @@
  "generated_by": "families/graphs/complete/relative_strong.py",
  "unit": "eps_r = max over label PAIRS of |K^T(b,a)/pi_b(a) - 1|, max over sectors",
  "eps_unit": "eps_r",
- "cost_seconds": 2.72,
+ "cost_seconds": 2.53,
  "collapse": [
   {
    "n": 4,

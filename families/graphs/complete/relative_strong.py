@@ -46,7 +46,13 @@ where `additive_strong` (an `l1` readout of the same cluster) does not.
 
 `1/(n pi_b(b))` has no fitted constant: it says the top cluster puts exactly
 half of its `L2(pi)` mass on the `n` weight-1 Pauli labels, equally by symmetry.
-That is measured, not proved -- see `stage_amplitude`.
+That was measured and not proved until 2026-09-01; the mixed sector's 2.5b
+(`mixed_eigenvector.py`) now supplies the mechanism, and `kappa_q` with it.
+**One of the cluster's two directions IS the weight-1 Pauli shell's normalised
+indicator** -- the shell is a quasi-trap whose escape rate `2 w0/n` equals the
+bulk relaxation rate `theta_1/n` identically at every `q`, which is why there is
+a cluster here at all -- so it carries one of the two units of `L2(pi)` mass
+exactly, up to its second-order leak `kappa_q/n = 2/((q^2-1) n)`.
 
 NEVER TWO AMPLITUDES AND A DIFFERENCE (section 0.3).  The cluster is exactly
 degenerate to float64 from `n ~ 48`, so the individual `u_i` are defined only up
@@ -326,11 +332,16 @@ def stage_amplitude(ns, qs=(2, 3, 4, 5), verbose=True):
             lA, lam, lpb, shell = cluster_amplitude(n, q)
             target = -lpb - np.log(n)
             kappa = float(n*(1 - np.exp(lA + lpb)*n))
-            # RECOGNISED, not derived, and tagged accordingly: the measured
-            # kappa converges to `2/(q^2-1)` from above like `O(1/n)` at all
-            # four `q`.  A decimal recognised at ONE q is worth nothing
-            # (rule 21); a single `q`-dependent expression matching four is
-            # what that rule says buys standing -- and it is still `[F]`.
+            # DERIVED as of 2026-09-01, from the mixed sector's 2.5b
+            # (`mixed_eigenvector.py`), and it was `[F]` -- recognised at four
+            # `q` -- until then.  `kappa_q` is the trap direction's leak out of
+            # the cluster: the top cluster is spanned by the weight-1 Pauli
+            # shell's indicator and a smooth bulk mode, and second-order
+            # perturbation theory on the symmetrised gauge gives
+            #   1 - ||P e_{n-1}||^2 = S[n-1,n-2]^2/(theta_1/n)^2 = 2 w1/(w0 n),
+            # i.e. `kappa_q = 2/(q^2-1)`, with nothing free.  Measured there at
+            # `q = 2,3,4,5`, `n = 32..256`.  Kept as a comparison here rather
+            # than imported, so this stage still fails if the two disagree.
             kp = 2.0/(q*q - 1.0)
             rec = dict(n=n, q=q, log_A=lA, cluster=lam,
                        log_pi_b=lpb, log_target=float(target),

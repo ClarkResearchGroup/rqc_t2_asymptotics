@@ -2,7 +2,8 @@
 
 **Status:** Phases 0, 0b, 1 done and gated; section A (spectral gap) complete;
 Phase 2.1–2.9 complete for `relative_weak`/`anticoncentration` in the same-sign
-sector, **2.5b (the dominant eigenvector) landed**, **section C
+sector, **2.5b landed in BOTH sectors** (same-sign `eigenvector.py`, mixed
+`mixed_eigenvector.py`), **section C
 (`additive_weak` / `additive_strong`, hence `measurable_*` by `prop:meas`) is
 done** — the additive amplitude is *derived* from the same eigenvector with no
 `erf` closure in it — and **section D (`relative_strong`) is done**, because
@@ -96,6 +97,41 @@ and that ambiguity is what made it a question rather than a lookup whether the
    which of the two extremal labels wins — the form makes them degenerate at
    leading order and the margin is `O(1/n)`, measured `1 - 2.68/n` at `q=2`.
 
+4b. **The MIXED sector's dominant eigenspace, in closed form** (`PATTERN.md`
+   2.5b, `mixed_eigenvector.py`). It is an `r = 2` cluster and **both members
+   are class functions of the Hamming weight** (trivial `S_n`-isotypic, gated
+   against the dense `2^n` kernel at `n = 6,8`, `q = 2,3`) — but it is **not one
+   profile**. The cluster projector splits canonically as
+   `P = |u_bulk><u_bulk| + |u_trap><u_trap|` with, in `y = |a|/n`,
+
+       u_trap(a) = 1{|a| = n-1}/sqrt(pi(shell)),  pi(shell) = n(q^2-1)/(q^{2n}-1)
+       u_bulk(a) = sqrt(n) c_q (q^2 y - 1) n/(n-|a|-1),   c_q = sqrt(q^2-1)/q^2
+
+   `u_trap` is the normalised indicator of the **weight-1 Pauli shell** —
+   exact, no approximation. `u_bulk` is a degree-1 Krawtchouk mode times a
+   Moebius tilt (`ybar = q^-2`) whose pole sits **on** the label range at
+   `y = 1`, where the same-sign tilt's pole is at `y = -(q-1)/2`, off it. One
+   approximation, no fitted constant.
+
+   **Why the two are degenerate is an identity, not a fit.** The shell
+   `m = n-|a| = 1` escapes at rate `2 w0/n` with `w0 = (q^2-1)/(q^2+1)`, and
+   `theta_1 = lim n(1-lambda_1) = 2(q^2-1)/(q^2+1) = 2 w0` **exactly at every
+   `q`** — the trap's escape rate *is* the bulk rate. It repeats at every level
+   (`m = j` escapes at `j theta_1/n`), so the whole mixed top is doubly
+   degenerate, measured `j = 1..8`. The `n-|a|-1` is derived from the boundary
+   recursion, whose two solutions at level `j = 1` are `1/(m-1)` (the bulk) and
+   `delta_{m,1}` (the trap): both members out of one equation.
+
+   Verified `q = 2,3,4,5`, `n = 32..256`, pointwise **down to the extremal live
+   shell** `|a| = n-2`, with `n x` deviation flat (`5.5 / 3.4 / 2.8 / 2.5`) and
+   the componentwise eigenvalue equation flat too. Two ablations refuted, both
+   with `n x` deviation *growing*: the continuum tilt `1/(1-y)` is wrong by a
+   factor `m/(m-1)` — **2 at the last live shell, flat in `n`** — and the
+   untilted Krawtchouk by `n x = 254` at `n = 256`.
+   **What it does not do**: the individual eigenvectors `u_1, u_2` are
+   `(u_bulk +- u_trap)/sqrt2` and are basis-dependent noise past `n ~ 32`
+   (`q = 2`); nothing may be quoted on them. Out of it falls `kappa_q` (item 7).
+
 5. **The additive amplitude, derived from the same eigenvector**
    (`PATTERN.md` §C, `additive.py`). §C's rank-1 estimate is a scalar times a
    fixed vector, and `<pi, u_1> = 0` collapses its `l1` positive part, so
@@ -134,8 +170,12 @@ and that ambiguity is what made it a question rather than a lookup whether the
 
    The leading amplitude has **no fitted constant** — it says the top-2 cluster
    puts one of its two units of `L2(pi)` mass on the `n` weight-1 Paulis —
-   verified at `q = 2,3,4,5`, `n = 12..256`. `kappa_q = 2/(q^2-1)` is `[F]`,
-   recognised at four `q`. The depth law
+   verified at `q = 2,3,4,5`, `n = 12..256`. **Both constants now have a
+   mechanism** (item 4b): one of the cluster's two directions *is* the weight-1
+   Pauli shell's normalised indicator, so it carries one unit of mass exactly,
+   and `kappa_q = 2/(q^2-1)` is that direction's second-order leak out of the
+   cluster, `2 w1/(w0 n)` — **`[D]` as of 2026-09-01**, `[F]` and recognised at
+   four `q` before that. The depth law
    `T = [ln A + ln(1/eps)]/ln(1/lambda_1)` reproduces the exact curve to
    **`0.000%`** at `n = 32, 48, 64`; the leading `1.155245 n^2` alone is `2`–`14%`
    low, and the `4776` previously recorded as its prediction reproduces from
@@ -158,6 +198,11 @@ and that ambiguity is what made it a question rather than a lookup whether the
 - `readouts.py` — `PATTERN.md` §0.7's three-part self-check (all three run; the
   third had never been run anywhere), §C's `chi^2` bridge, and a gate proving
   this family's `eps_r`/`eps_a` are `shared.notions`' definitions.
+- `mixed_eigenvector.py` — **`PATTERN.md` 2.5b, MIXED sector**: the cluster
+  projector as trap shell plus bulk profile, the degeneracy identity, the
+  doubly-degenerate ladder, two refuted ablations, and `kappa_q` out of the
+  projector. Nothing in it is transported from the same-sign file; the two
+  forms are set side by side once, as a report.
 - `eigenvector.py` — **`PATTERN.md` 2.5b**: the closed-form dominant
   eigenvector, its three checks run together, the untilted ablation, and the
   recurrence route that the `eigh` one needs past `n ~ 300` (below).
@@ -191,6 +236,7 @@ or the shared `OPTIMIZATIONS.md`, with a pointer left behind rather than a copy.
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/phase1.py 4 6 8 12 16 20 24 32 40 48 64
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/amplitude.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/eigenvector.py
+    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/mixed_eigenvector.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/readouts.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/additive.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/relative_strong.py
@@ -238,9 +284,16 @@ other; they are different resources.
 
 ## What is not done
 
-- `b(n)` and `T_0(n)` in `additive_strong`'s form are `[F]`. Deriving them needs
-  the **mixed sector's** dominant eigenvector, which this family does not have,
-  and §2.5 forbids transporting the same-sign one (`cond = 2.618^n`).
+- `b(n)` and `T_0(n)` in `additive_strong`'s form are `[F]`. **The blocker is
+  gone**: the mixed sector's dominant eigenspace is item 4b as of 2026-09-01,
+  derived in the mixed sector and not transported. What is left is to read the
+  two constants off the two-member cluster. The shape is already explained by
+  it — at a `b` in the trap shell the cluster contributes
+  `(1/2)(lambda_1^T - lambda_2^T) u_bulk(a) u_trap(b) ~ T eps lambda^T`, an
+  exponentially small splitting times an exponentially large trap amplitude,
+  which is where the linear `T` and the absent constant amplitude come from.
+  **That last sentence is a mechanism sketch, not a measurement** — it has not
+  been checked against `additive.py`'s fitted `b(n)`, `T_0(n)`.
 - The `O(1)` term of the amplitude. Its leading term is derived
   (`A/n -> 1-q^-2`) and `(3/4)(n+2)`'s `+2` is fitted, `q=2`-only.
 - ~~The mixed sector's rank-2 scheme: no projector-based amplitude has been
@@ -248,9 +301,11 @@ other; they are different resources.
   projector is what `additive.py` reads through an `l1` functional. What is left
   there is the *derivation* of the two constants that functional needs, which is
   the mixed-sector eigenvector this family does not have.
-- Why the mixed cluster puts **exactly half** its `L2(pi)` mass on the weight-1
-  Pauli shell — measured to `0.997` at `n = 256`, not proved. It is what makes
-  `relative_strong`'s amplitude constant-free, so it is worth a proof.
+- ~~Why the mixed cluster puts **exactly half** its `L2(pi)` mass on the
+  weight-1 Pauli shell.~~ **Answered** by item 4b: that shell's indicator *is*
+  one of the cluster's two directions, because its escape rate equals the bulk
+  relaxation rate identically. Still a mechanism plus a measurement rather than
+  a proof — the perturbative step that gives `kappa_q` is not made rigorous.
 - **A retraction lives here**: the recorded mixed additive argmax `h = n/4+1`
   was a padding artefact, wrong by up to `2.5e4`; registry `WC8`. The true
   additive argmax agrees with the relative one in **both** sectors.

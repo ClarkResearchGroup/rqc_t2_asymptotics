@@ -1,9 +1,87 @@
 # House style for a statement of results
 
-Distilled from the user's line edits on `families/perfect_matching/theory.tex`,
-2026-08-30/31. That file's first two sections — the `q=2` summary table and the
-arbitrary-`q` forms — are the reference implementation; read them before writing
-one of these.
+**The reference implementation is `families/perfect_matching/theory_revised.tex`.**
+Read it before writing or editing one of these. (The 2875-line
+`families/perfect_matching/theory.tex` beside it is an *archive* — material piled
+up rather than curated. It is a source of notes and is not a model of anything.)
+
+This file governs **seven** documents: the six family `theory.tex` files under
+`families/`, plus the reference itself. They are in various states of drift.
+
+---
+
+## A. The document skeleton
+
+Four sections, these titles, in this order. A family that has nothing for a
+section still carries the section, templated and empty.
+
+| § | Title | Contains |
+|---|---|---|
+| 1 | `Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$` | One table. Nothing else. |
+| 2 | `Asymptotic forms in full` | One boxed `T(n,q,ε)` per row, at general `q`. |
+| 3 | `Where did the asymptotic formulas come from?` | The derivations. Mostly math. |
+| 4 | `How accurate are they?` | Ranges, status, gates, dropped terms, caveats. |
+
+§3 and §4 open with the reference's short italic preamble saying what the
+section is for — **copy it verbatim** so the seven documents read alike.
+
+**§1 is the table plus at most one line of note.** No displayed equations, no
+paragraph. The table is the only thing a reader comparing families across the
+grid needs at a glance, and prose under it defeats that.
+
+**§2's subsections are the table's rows**, one per row, plus `Dominant
+eigenspace` first (with `Eigenvector` and `Eigenvalue` subsubsections). Invent no
+other subsection or subsubsection in §1–§2. §3 and §4 carry the same subsection
+list; being discursive, they may add unnumbered (`\subsubsection*`) headings.
+
+**When two notions share a subsection.** Merge *only* where the two are the same
+quantity on that family. On `perfect_matching`, `complete` and `cycle`,
+anticoncentration and relative-error-weak coincide and are merged; on `path`,
+`star` and `brickwork/open_boundary` they have different amplitudes and are
+**split**. The merge is a fact about the family, never a template slot to fill.
+`additive`/`measurable` merge wherever `prop:meas` applies at `k=2`, which so far
+is everywhere.
+
+## B. Density, and how a form is presented
+
+This is the half that documents fail. The complaint that produced this section:
+*"way too much extraneous text, and the equations aren't presented in a way that
+makes it easy to see what's going on."*
+
+B1. **The box carries the content; the prose does not.** A reader should see
+    *what the form is* by looking at the subsection, without reading a paragraph
+    first. The reference's rhythm is: one short lead-in clause, the box, one or
+    two sentences. Copy that rhythm.
+B2. **Budget, measured on the reference.** Its §1 and §2 together are 244 lines,
+    of which ~70 are figures and `%%` comment blocks — so ~170 lines of content
+    for six subsections. **A row's subsection should be under ~25 lines, most of
+    it the box.** If yours is mostly sentences, it is too wordy, not too
+    thorough.
+B3. **No prose that explains, hedges, or justifies.** Equations and the numbers
+    that qualify them are not the target; sentences about them are. A sentence
+    that would survive deletion should be deleted.
+B4. **Caveats attach to the form as short qualifying clauses.** If a caveat needs
+    a paragraph, it belongs in §4. This is how a caveat survives the cut without
+    bloating §2 — it moves, it is not dropped.
+B5. **No provenance in the document.** No "this came from `wall_form.py`", no
+    per-row source table, not even as a `%%` comment. Provenance lives in
+    `working_notes.md`. The document is a statement of results, not its own audit
+    trail.
+
+## C. What §4 carries
+
+Everything rule D4 evicts from §2, which is where it was always meant to go:
+verified ranges, status tags, `q` values, gate residuals, argmaxes and tie
+**units**, depth ranges of validity, truncation residuals, and the size of the
+dropped term. **Prefer a small table to a paragraph** — it is denser and a reader
+can find one row in it.
+
+A tie count is meaningless without its unit (labels? classes? orbit
+representatives?), so the unit is named wherever a count appears.
+
+## D. The original rules, unchanged
+
+These came from the user's line edits, 2026-08-30/31, and are about §2.
 
 **What the section IS.** The summary table's rows, at general `q`, with the
 finite-n corrections the table drops. Nothing else. That is the test for every
@@ -45,3 +123,29 @@ it does not belong.
 11. **Blank sections are fine.** An empty subsection for something not yet known
     is better than a placeholder describing its absence — the forms are coming and
     writing about the gap now is work that gets thrown away.
+
+---
+
+## E. Discoverability, and the known drift
+
+**Every family `theory.tex` must point here from its template header**, so the
+rules are reachable from the file they govern:
+
+    %% House style for this document: ../../../STYLE_RESULTS.md.  Read it
+    %% before editing.
+
+**Known drift, 2026-09-01.** All six family `theory.tex` files still carry a
+header reading *"Sections 1 and 2 only ... Nothing else belongs in this file."*
+That predates the four-section skeleton of §A and is now wrong. `graphs/path` is
+fixed; `graphs/star`, `graphs/complete`, `graphs/cycle`,
+`brickwork/open_boundary` and `brickwork/periodic_boundary` are not.
+
+**Two inconsistencies in the reference itself**, recorded so they are not copied:
+
+- Its §2 header comment declares the scope *"Formulas, evaluations, corrections,
+  ranges, status"*, which contradicts rule 4 and its own §2, where no row carries
+  a range or a status tag. Rule 4 and the realised §2 are the style; the comment
+  is stale. Ranges and status go to §4.
+- Its §2 and §4 merge anticoncentration with relative-error-weak, while its §3
+  splits them. Per §A the merge is a family fact, so one of the two is wrong
+  there; on that family they coincide, so the merged form is the correct one.

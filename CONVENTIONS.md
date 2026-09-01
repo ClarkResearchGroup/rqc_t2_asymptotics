@@ -504,6 +504,14 @@ The user's rider, which is the operative instruction while it is lifted:
 *"try not to run expensive stuff until at least a little effort has gone into
 thinking about ways to make the code fast."* **Think first, then spend.**
 
+## Writing the documents
+
+The house style for a family `theory.tex` — the four-section skeleton, what §1
+carries versus §2, when two notions share a subsection, how terse a subsection
+is allowed to be, and where ranges and status go — is **`STYLE_RESULTS.md`**.
+The reference implementation is `families/perfect_matching/theory_revised.tex`.
+Read both before writing or editing one of these.
+
 ## Compiling the documents
 
     /opt/miniconda3/envs/rqc-t2/bin/tectonic -X compile --outdir <dir> <file>.tex

@@ -981,3 +981,70 @@ extra quantity the eigensolve already has. Filed as **D11**.
 disagreed with my table. Had I fitted first, a constant would have absorbed the
 factor and the diagnosis with it — which is exactly what §2.8 exists to prevent,
 demonstrated on a real error rather than argued.
+
+---
+
+# HANDOVER — 2026-09-01, Iggy (the `PATTERN.md` end-to-end pass on the seven open cells)
+
+*Append-only. This heading is the live handover: if this session is cut off, read
+from here down and everything above is settled record. Written as I go.*
+
+**Task.** Run `PATTERN.md` end to end on `graphs/path` for the seven cells that
+are not `spectral_gap_*`: `anticoncentration`, `relative_weak`,
+`relative_strong`, `additive_weak`, `additive_strong`, and the two
+`measurable_*` which equal the two `additive_*` at `k=2` by `prop:meas`. Five
+derivations.
+
+**State at the start of the pass.** Phase 0 + 0b done (`reference/phase0.json`),
+Phase 1.1/1.2 done (`results/phase1.json`, `relative_weak`, `q=2`, `n=4..10`).
+The folder had `ensemble.py`, `phase0.py`, `phase1.py` and nothing else — no
+spectral module, no eigenvector, no amplitude, no notion modules. Auditor F76
+(the multiplet-cut audit) is OPEN with no live consumer; the modules written in
+this pass are its first consumers.
+
+## Exploratory measurements taken before any module was written
+
+All at `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2), dense
+`2^n` route, `shared.kernels.apply_layer` over `ensemble.layers(n)`.
+
+1. **Closed-form block spectrum re-gated.** One same-sign parity block's
+   `2^(n-1)` eigenvalues are exactly the subset sums `1 - sum_{k in S} e_k` over
+   `S subset {1..n-1}`, `e_k = (1 - 2c cos(k pi/n))/(n-1)`. Whole-multiset match
+   to `<= 8.0e-15`, `n = 4..8`, `q = 2, 3`, **both** parity blocks.
+2. **The two parity blocks are isospectral** to `<= 5.6e-15` at `n = 6, 8`
+   (`q=2`), reproducing F76's `<= 8.7e-15` at `n = 6..12`, `q = 2,3,5`.
+3. **Mixed complement = union of the two blocks minus one unit eigenvalue**, to
+   `8.3e-15` at `n = 6` and `7.0e-15` at `n = 8`. So every non-unit mixed level
+   is exactly two-fold and **only even ranks are legal in mixed** — F76
+   confirmed independently here before writing a consumer.
+4. **The stabiliser filter at `b* = 10...01`, measured, not inferred.** In the
+   parity-0 block the top seven levels have the *same* live/dead pattern at
+   every `n = 6, 8, 10, 11, 12`, `q = 2`:
+
+   | level | subset `S` | `c_S(b*)` `n=10` | verdict |
+   |---|---|---|---|
+   | 1 | `{1}` | `4.31` | live |
+   | 2 | `{2}` | `7.5e-29` | **dead** |
+   | 3 | `{3}` | `1.79` | live |
+   | 4 | `{1,2}` | `9.39` | live |
+   | 5 | `{4}` | `1.5e-32` | **dead** |
+   | 6 | `{1,3}` | `6.1e-29` | **dead** |
+   | 7 | `{2,3}` | `1.1e-01` | live |
+
+   So `lambda_next` (the largest **live** level below `lambda_1`) is
+   `1 - min(e_3, e_1 + e_2)`, **not** `lambda_2 = 1 - e_2`.
+5. **A tempting rule that is FALSE and is recorded so it is not re-derived.**
+   "`S` is live iff `sum(S)` is odd" reproduces the top seven levels at every
+   `(n,q)` above and **fails deeper and at odd `n`**: at `n = 7`, `q = 2`,
+   `S = {1,2,3}` has `sum = 6` (even) and mass `6.57`, while `S = {1,2,4}` has
+   `sum = 7` (odd) and mass `7.1e-29`. 26 of 54 distinct levels violate it
+   there. `PATTERN.md` §2.4 test 2 says measure `c_i(a*)`, do not infer it from
+   the group theory; this is what that instruction is worth on this family.
+6. **`u_1` is not a one-body function of the label.** Least squares of `u_1`
+   against `{1, a_j}`, `{1, (-1)^{a_j}}`, `{1, wall indicators}` and
+   `{1, alternating-signed wall indicators}` leaves relative max residuals
+   `0.20`–`0.85` at `n = 6, 8`, both parity blocks. So `PATTERN.md` §2.5b does
+   **not** land here by any cheap form: the eigenvector is a genuine Slater
+   determinant over the wall modes and the pointwise formula is the item this
+   family's `README.md` already lists as unwritten. **Recorded as a negative
+   result with its search space**, not as "not attempted".

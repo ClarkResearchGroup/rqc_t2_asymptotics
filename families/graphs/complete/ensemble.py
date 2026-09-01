@@ -183,12 +183,38 @@ def routes():
                     'q=5 n=512 -- so valid_n is quoted for q <= 5 and the '
                     'mismatch is returned by every call rather than assumed. '
                     '(ii) The two EIGENVECTORS of the cluster are basis-'
-                    'dependent from n ~ 32 (q=2) / n ~ 16 (q>=4), where the '
-                    'pair splitting hits the float64 floor; this route '
-                    'therefore returns the PROJECTOR and the two canonical '
-                    'members and never u_1, u_2. Gated against the dense 2^n '
-                    'kernel at n = 6, 8 (q = 2, 3) for the claim that both '
-                    'members are class functions of the Hamming weight.',
+                    'dependent from n ~ 56 / 40 / 32 / 32 at q = 2,3,4,5, '
+                    'where the pair splitting hits the float64 floor '
+                    '(mixed_eigenvector.stage_basis_wall; an earlier version '
+                    'of this line said 32 / . / 16 / 16 and was wrong by '
+                    'eight decades). This route therefore returns the '
+                    'PROJECTOR and the two canonical members and never '
+                    'u_1, u_2. Gated against the dense 2^n kernel at '
+                    'n = 6, 8 (q = 2, 3) for the claim that both members are '
+                    'class functions of the Hamming weight.',
+        },
+        'mixed_cluster_splitting': {
+            'what': 'the r=2 cluster\'s SPLITTING and additive_strong\'s '
+                    'slope b(n), in closed form off the two canonical '
+                    'members: lambda_1-lambda_2 = 2 sqrt(pi_sh) dn[n-1] '
+                    '|u_bulk(n-2)| and b = dn[n-1] |u_bulk(n-2)| '
+                    'E_pi|u_bulk| / lambda_1 '
+                    '(mixed_eigenvector.splitting_tunnelling, b_tunnelling).',
+            'valid_n': (12, 256),
+            'exact': False,
+            'note': 'DERIVED, not fitted, and its wall is NOT the one above. '
+                    'The splitting is Theta(n q^-n) and this route returns it '
+                    'correctly at every n, where eigh on the same chain is at '
+                    'the float64 floor from n ~ 56/40/32/32 -- so read the '
+                    'splitting from HERE and not from a spectrum. What does '
+                    'stop it is the l1 lattice sum E_pi|u_bulk|: log Pi '
+                    'underflows float64 at n ~ 678/358/275/234/209/182 for '
+                    'q = 2..7 and bulk_moments RAISES there rather than '
+                    'silently dropping live shells. Accuracy is 1 + O(1/n) '
+                    'against the fitted slope, measured at q = 2..7, '
+                    'n = 24..256. b -> c_q sqrt(n) with '
+                    'c_q = 2(q^2-1)^{5/2} sqrt(2/pi)/(q^2(q^2+1)); c_2 is '
+                    '1.24378 and is NOT sqrt(pi/2).',
         },
         'weight_chain_spectrum': {
             'what': 'lambda_1 of the same-sign parity block off the SAME '

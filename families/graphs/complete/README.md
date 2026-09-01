@@ -142,8 +142,18 @@ and that ambiguity is what made it a question rather than a lookup whether the
    factor `m/(m-1)` — **2 at the last live shell, flat in `n`** — and the
    untilted Krawtchouk by `n x = 254` at `n = 256`.
    **What it does not do**: the individual eigenvectors `u_1, u_2` are
-   `(u_bulk +- u_trap)/sqrt2` and are basis-dependent noise past `n ~ 32`
-   (`q = 2`); nothing may be quoted on them. Out of it falls `kappa_q` (item 7).
+   `(u_bulk +- u_trap)/sqrt2` and become basis-dependent once the pair's
+   splitting reaches the float64 floor — **measured per `q`, at
+   `n = 56 / 40 / 32 / 32` for `q = 2,3,4,5`**
+   (`mixed_eigenvector.stage_basis_wall`; a first version of this line said
+   `n ~ 32` at `q = 2`, where the splitting is in fact `3.1e-8`, and `n ~ 16`
+   at `q >= 4`, where it is `1.3e-7` — both wrong by eight decades, corrected
+   2026-09-01, and no published number depended on either). Nothing here is
+   read off an individual mode at any `n`. Out of it falls `kappa_q` (item 7),
+   twice over: as the cluster's trap-weight deficit `1 - ||P e||^2 = kappa_q/n`
+   and, independently, as `sqrt(kappa_q/n)` = the angle between `e_{n-1}` and
+   the cluster plane, the latter from a residual norm with no eigensolve in it
+   (`0.818/0.501/0.366/0.289` against `sqrt(2/(q^2-1))` at `q = 2,3,4,5`).
 
 5. **The additive amplitude, derived from the same eigenvector**
    (`PATTERN.md` §C, `additive.py`). §C's rank-1 estimate is a scalar times a

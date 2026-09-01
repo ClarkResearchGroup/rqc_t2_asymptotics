@@ -1977,3 +1977,61 @@ depth anyone will compute" applies to `C(n)` exactly: it exists, and it is
 available only at `Theta(q^n)`. **Do not fit `C(n)`.** Anything wanted from the
 mixed/same comparison at usable depths has to come from the two-mode shape,
 which is what the entries above are about.
+
+### 2026-09-01 — CORRECTION, prompted by Percy's questions: the basis wall was wrong by eight decades
+
+Percy asked, of my "basis-dependent noise past `n ~ 32` (`q = 2`)", whether it
+was the splitting reaching the float64 floor and what `g_in` actually is at
+`n = 32` and `n = 64`. It is the splitting reaching the floor, and **my `n` was
+wrong.** Measured (`stage_basis_wall`, `lambda_1 - lambda_2` on the mixed weight
+chain, with the eigenvector rotation `eps_mach/split` it implies):
+
+| `q` | `n=16` | 24 | 32 | 40 | 48 | 56 | 64 |
+|---|---|---|---|---|---|---|---|
+| 2 | `7.2e-4` | `5.4e-6` | **`3.1e-8`** | `1.6e-10` | `7.8e-13` | `3.7e-15` | `0.0` |
+| 3 | `5.8e-6` | `1.5e-9` | `3.3e-13` | `1.1e-16` | floor | floor | floor |
+| 4 | `1.3e-7` | `3.4e-12` | `1.1e-16` | floor | floor | floor | floor |
+| 5 | `6.6e-9` | `2.8e-14` | `2.2e-16` | floor | floor | floor | floor |
+
+`1 - lambda_2/lambda_1` differs from these by under 10% and tells the same
+story. The basis is **determined** (rotation `< 1e-2`) up to `n = 48` at
+`q = 2`, `32` at `q = 3`, `24` at `q = 4`, `16` at `q = 5`; it is arbitrary from
+`56 / 40 / 32 / 32`. My sentence said `32` at `q = 2` — where the splitting is
+`3.1e-8`, **eight decades above the floor** — and `16` at `q >= 4`, where it is
+`1.3e-7`. I had taken it from `auditor_suggestions.md` F78's table and misread
+the row: F78 says `n ~ 56` is the `q = 2` figure and gives `3.1e-8` at `n = 32`
+in the same table. Corrected in the module docstring and `README.md` item 4b.
+
+**Nothing published moved**: no number anywhere in this cell is read off an
+individual mode — that is the whole design of the file — so the defect was the
+sentence, not a result. It is exactly `SH5`'s shape (a threshold against a
+quantity exponential in two parameters quoted as one number) committed while
+citing the finding that names it.
+
+### Same date — the trap member now has its own componentwise check, and it returns `kappa_q` a second way
+
+Percy also asked whether the trap member has a check corresponding to the bulk
+member's. It did not; it does now (`stage_trap_equation`). Three results:
+
+- the Rayleigh quotient of `e_{n-1}` in the symmetrised gauge is
+  `1 - theta_1/n` **exactly** — difference `0.0e+00` at `q = 2,3,4,5`,
+  `n = 32..256`. Trivially so, once seen: `S[n-1,n-1] = 1 - up[n-1] - dn[n-1]`
+  with `up[n-1] = 0`.
+- the residual `||S e - rho e||` equals `sqrt(up[n-2] dn[n-1])` exactly (one
+  off-diagonal neighbour), and for a real symmetric `S` that is a
+  **certificate**, not an estimate.
+- `n^{3/2} x residual` is flat at `0.98 / 0.80 / 0.65 / 0.53`
+  (`q = 2,3,4,5`), so the residual is `Theta(n^-3/2)` and the trap's **angle to
+  the cluster plane** is `residual/(theta_1/n) = Theta(n^-1/2)`.
+
+And the constant in that angle is `kappa_q` again: `sqrt(n) x angle` reads
+`0.818 / 0.501 / 0.366 / 0.289` against
+`sqrt(kappa_q) = sqrt(2/(q^2-1)) = 0.8165 / 0.500 / 0.3651 / 0.2887`. So
+`kappa_q` is now measured **twice from different objects** — as
+`1 - ||P e||^2 = kappa_q/n` inside the cluster projector, and as the squared
+angle from a residual norm with no eigensolve in it at all.
+
+**Say it correctly**: `u_trap` is *not* an exact eigenvector of the chain, the
+Dirichlet chain, or anything else. It is an exact basis vector of the cluster
+plane to `O(n^-1/2)`, with the rate certified. The bulk member is the one that
+is an exact eigenvector (of the Dirichlet-killed chain).

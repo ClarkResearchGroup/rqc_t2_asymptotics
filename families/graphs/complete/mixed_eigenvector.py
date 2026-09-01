@@ -58,9 +58,26 @@ costs a factor `m/(m-1)` -- a factor of **2 at `m = 2`, not shrinking with `n`**
 (ablation below).
 
 THE INDIVIDUAL EIGENVECTORS ARE `(u_bulk +- u_trap)/sqrt2` and are NOT the
-object to quote.  The splitting is `Theta(q^-n)`, so at `n >= 32 (q=2)` /
-`n >= 16 (q>=4)` the pair is at the float64 floor and `eigh` returns an
-arbitrary basis of the plane (`auditor_suggestions.md` F78).  Each eigenvector
+object to quote.  The splitting is `Theta(q^-n)`, so above some `n` the pair is
+at the float64 floor and `eigh` returns an arbitrary basis of the plane.
+
+  **That `n` is per-`q` and it is measured, not remembered** (`stage_basis_wall`;
+  an earlier version of this line said `n >= 32 (q=2)` / `n >= 16 (q>=4)` and
+  **both halves were wrong** -- at `q=2, n=32` the splitting is `3.1e-8`, eight
+  decades above the floor, and at `q=4, n=16` it is `1.3e-7`).  Measured
+  `lambda_1 - lambda_2`, and the eigenvector rotation `eps_mach/split` it
+  implies:
+
+  | `q` | last `n` with the basis determined | first `n` at the floor |
+  |---|---|---|
+  | 2 | 48 (`7.8e-13`, rotation `2.8e-4`) | 64 (`0.0`); `n=56` is `3.7e-15`, rotation `6e-2` -- already gone |
+  | 3 | 32 (`3.3e-13`, rotation `6.7e-4`) | 40 (`1.1e-16`) |
+  | 4 | 24 (`3.4e-12`, rotation `6.4e-5`) | 32 (`1.1e-16`) |
+  | 5 | 16 (`6.6e-9`); `n=24` is `2.8e-14`, rotation `7.8e-3` | 32 (`2.2e-16`) |
+
+  So the wall runs `56 / 40 / 32 / 32` at `q = 2,3,4,5` and NOT `32 / . / 16 /
+  16`.  Nothing here reads an individual mode at any `n`, so no published number
+  moved; the sentence was the defect.  Each eigenvector
 puts `~1/2` of its `L^2(pi)` mass on the trap shell with **opposite signs**,
 which is `additive.py`'s "nearly opposite coefficients at the argmax" and is why
 `additive_strong` has no constant amplitude.  Everything below is quoted on the
@@ -677,6 +694,108 @@ def stage_gaussian_limit(ns=(16, 32, 64, 128, 256), qs=(2, 3, 5),
     return out
 
 
+def stage_basis_wall(qs=(2, 3, 4, 5),
+                    ns=(16, 24, 32, 40, 48, 56, 64, 80), verbose=True):
+    """ WHERE THE PAIR'S BASIS STOPS BEING DETERMINED, per `q`, measured rather
+    than remembered.
+
+    Two different `n` are in play and they are eight decades apart, which is why
+    this is a stage and not a sentence:
+      * the splitting `lambda_1 - lambda_2`, which is `Theta(q^-n)`;
+      * the `n` at which `eps_mach/split` reaches `O(1)` -- above it `eigh`
+        returns an ARBITRARY orthonormal basis of the plane and any per-mode
+        number is a property of the solver.
+
+    The projector is unaffected throughout: it is conditioned by `g_out`
+    (`theta_1/n` here), not by this.  `stage_projector` records its residual
+    beside the splitting for exactly that comparison. """
+    out = []
+    eps = float(np.finfo(float).eps)
+    for q in qs:
+        for n in ns:
+            lam1, lam2, P, e = cluster_projector(n, q)
+            d = float(lam1 - lam2)
+            rot = eps/d if d > 0 else np.inf
+            out.append(dict(n=n, q=q, splitting=d,
+                            g_in=float(1.0 - lam2/lam1),
+                            eigh_rotation=float(rot),
+                            basis_determined=bool(rot < 1e-2)))
+            if verbose:
+                print(f'  q={q} n={n:>3}: lam_1-lam_2 = {d:.4e}  '
+                      f'(1-lam_2/lam_1 = {1-lam2/lam1:.4e})  '
+                      f'eigh rotation eps/split = {rot:.1e}  '
+                      + ('basis DETERMINED' if rot < 1e-2 else
+                         'basis ARBITRARY'))
+    return out
+
+
+def stage_trap_equation(ns=(32, 64, 128, 256), qs=(2, 3, 4, 5), verbose=True):
+    """ 2.5b's componentwise check FOR THE TRAP MEMBER, which the pointwise and
+    equation stages above cannot carry (they are about a profile, and this
+    member is a single shell).
+
+    Two exact statements and one scaling:
+
+      * the Rayleigh quotient of `e_{n-1}` in the symmetrised gauge is
+        `1 - theta_1/n` **exactly** -- `S[n-1,n-1] = 1 - up[n-1] - dn[n-1]` with
+        `up[n-1] = 0` and `dn[n-1] = 2 w0/n = theta_1/n`.  Measured difference
+        `0.0e+00` at every `(n, q)` below.
+      * the residual is `||S e - rho e|| = sqrt(up[n-2] dn[n-1])` exactly, its
+        only off-diagonal neighbour.  For a real symmetric `S` that residual is
+        a CERTIFICATE (`README.md` result 1's argument): a true eigenvalue lies
+        within it of `rho`.
+      * `n^{3/2} x residual` is FLAT -- `0.98 / 0.80 / 0.53` at `q = 2, 3, 5` --
+        so the residual is `Theta(n^-3/2)` and the trap's angle to the cluster
+        plane is `residual/(gap to the next level) = Theta(n^-1/2)`.  That is
+        the same `sqrt(kappa_q/n)` the projector stage measures from the other
+        side: `1/(theta_1 sqrt n) = 0.833/sqrt n` against
+        `sqrt(2 w1/w0)/sqrt n = 0.816/sqrt n` at `q = 2`.
+
+    So `u_trap` is NOT an exact eigenvector of anything -- it is an exact basis
+    vector of the cluster plane to `O(n^-1/2)`, with a certified rate.  Said
+    plainly because the two are different claims and only the second is true.
+
+    AND THE CONSTANT IN THAT RATE IS `kappa_q`, measured from the other side.
+    `sqrt(n) x angle` comes back `0.818 / 0.501 / 0.366 / 0.289` at
+    `q = 2,3,4,5` against `sqrt(kappa_q) = sqrt(2/(q^2-1))
+    = 0.8165 / 0.500 / 0.3651 / 0.2887`.  `stage_projector` measures the same
+    number as `1 - ||P e||^2 = kappa_q/n` from inside the cluster; this stage
+    gets it from a residual norm, with no eigenvector solve in it at all.  Two
+    independent routes to one constant, which is what a recognised decimal
+    could never have.
+    """
+    out = []
+    for q in qs:
+        for n in ns:
+            W, h, up, dn, lp = chain_matrix(n, q)
+            S = spectral.symmetrised(W)
+            e = np.zeros(n)
+            e[-1] = 1.0
+            rho = float(e @ S @ e)
+            res = float(np.linalg.norm(S @ e - rho*e))
+            pred_rho = 1.0 - theta_1(q)/n
+            pred_res = float(np.sqrt(up[-2]*dn[-1]))
+            out.append(dict(n=n, q=q, rayleigh=rho, rayleigh_closed=pred_rho,
+                            rayleigh_diff=float(abs(rho - pred_rho)),
+                            residual=res, residual_closed=pred_res,
+                            n32_times_residual=float(res*n**1.5),
+                            angle_to_plane=float(res/(theta_1(q)/n)),
+                            sqrt_n_times_angle=float(
+                                res/(theta_1(q)/n)*np.sqrt(n))))
+            if verbose:
+                print(f'  q={q} n={n:>4}: Rayleigh {rho:.12f} vs '
+                      f'1-theta_1/n {pred_rho:.12f} (diff '
+                      f'{abs(rho-pred_rho):.1e}) | residual {res:.4e} vs '
+                      f'sqrt(up dn) {pred_res:.4e} | n^1.5 x res '
+                      f'{res*n**1.5:.4f} | sqrt(n) x angle '
+                      f'{res/(theta_1(q)/n)*np.sqrt(n):.4f}')
+            assert abs(rho - pred_rho) < 1e-14, \
+                'the trap Rayleigh quotient is not 1 - theta_1/n'
+            assert abs(res/pred_res - 1.0) < 1e-12, \
+                'the trap residual is not its single off-diagonal neighbour'
+    return out
+
+
 def stage_spectral_coincidence(ns=(8, 10, 12, 16, 20), qs=(2, 3),
                                verbose=True):
     """ An exact structural fact this step turned up, recorded as a
@@ -793,6 +912,10 @@ def main():
         eq = stage_equation(ns, qs)
         print('\nthe trap member, and the identity that makes the cluster')
         tr = stage_trap(qs=qs)
+        print('\nthe trap member against the eigenvalue equation')
+        te = stage_trap_equation(qs=qs)
+        print('\nwhere the PAIR BASIS stops being determined, per q')
+        bw = stage_basis_wall()
         print('\nE_pi|u_bulk| -> sqrt(2/pi)')
         gl = stage_gaussian_limit()
         print('\nwhat the cluster does to additive_strong (two thirds of it)')
@@ -809,7 +932,8 @@ def main():
                cost_seconds=round(time.time() - t0, 2),
                predicted_seconds=round(est['seconds'], 2),
                chain_gate=gate, label_gate=lab, ladder=lad, projector=proj,
-               pointwise=pw, equation=eq, trap=tr, gaussian_limit=gl,
+               pointwise=pw, equation=eq, trap=tr, trap_equation=te,
+               basis_wall=bw, gaussian_limit=gl,
                additive_shape=ad, spectral_coincidence=sc,
                sector_comparison=cmp_)
     here = os.path.dirname(os.path.abspath(__file__))

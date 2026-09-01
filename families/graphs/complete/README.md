@@ -173,17 +173,62 @@ and that ambiguity is what made it a question rather than a lookup whether the
    provably the same substitution as the Gaussian step, it is ablated rather
    than assumed, and it costs `+0.57` layers flat in `n`.
 
-6. **`additive_strong`'s shape is not `amplitude x lambda^T`.** The mixed
-   sector attains the max from `T = 1`, and its `r = 2` cluster carries nearly
-   opposite coefficients at the argmax, so
+6. **`additive_strong`'s shape is not `amplitude x lambda^T`, and its slope
+   is derived.** The mixed sector attains the max from `T = 1`, and its `r = 2`
+   cluster carries nearly opposite coefficients at the argmax, so
 
        eps_a^mixed(T) = lambda_1(n)^T b(n) (T - T_0(n))       [T << Theta(q^n)]
 
-   fitting to `2.1e-7` relative at `n = 64` and confirming the independent
-   local-rate identity `rho = lambda(1 + 1/(T-T_0))` to nine digits. **No
-   constant amplitude exists** — `eps_a/lambda_1^T` covers a factor `2.34` over
-   the window a fit would be taken on. And the depth is `Theta(n log n)`: the
+   fitting to `1e-11` relative at `n >= 32`, every `q`, and confirming the
+   independent local-rate identity `rho = lambda(1 + 1/(T-T_0))` to nine
+   digits. **No constant amplitude exists** — `eps_a/lambda_1^T` covers a
+   factor `1.40` over the fitted window. The depth is `Theta(n log n)`: the
    `1.16 n^2` on record is the *relative* strong error, not this one.
+
+   **`b(n)` is `[D]` as of 2026-09-01**, by two-level tunnelling on the item-4b
+   cluster (`mixed_eigenvector.b_tunnelling`). The two members have equal
+   diagonals in the effective `2x2` — that is item 4b's degeneracy identity —
+   so the splitting is twice the off-diagonal, and `u_bulk` vanishing at the
+   trap shell leaves that off-diagonal a single term:
+
+       lambda_1 - lambda_2 = 2 sqrt(pi_sh) dn[n-1] |u_bulk(n-2)|,  dn[n-1] = 2w0/n
+       b(n) = dn[n-1] |u_bulk(n-2)| E_pi|u_bulk| / lambda_1
+            -> c_q sqrt(n),   c_q = 2 (q^2-1)^{5/2} sqrt(2/pi) / (q^2 (q^2+1))
+
+   `c_q = 1.24378 / 3.20961 / 5.11245 / 6.92763` at `q = 2,3,4,5`, **no fitted
+   constant**. `sqrt(pi_sh)` cancels between the two lines, so `b` has nothing
+   exponential in it. Verified: the splitting against `eigh` where `eigh` can
+   still see it (`q = 2, n <= 48` down to `q = 5, n <= 22`), ratio `1 + 1.4/n`;
+   and `b_derived/b_fit = 1 + O(1/n)` at `q = 2,3,4,5`, `n = 24..256`
+   (`1.0023` at `q=2, n=256`).
+
+   **Three riders, each of which changes how a number here is read.**
+
+   *(a)* `b(n)/sqrt(n)` is **not monotone**: it carries a modulation exactly
+   periodic in `n` with period `q^2`, `5%` peak-to-trough at `q = 4`, locked to
+   `frac(n/q^2)`. `pi` peaks at `|a| = n/q^2`, which is where `u_bulk`'s node
+   sits, so the `l1` integrand has a kink at the peak of the measure and the
+   lattice sum depends where the node falls between shells. `n = 16, 20, ...`
+   is one fixed phase at `q = 2` and a pseudo-random one at `q >= 3`, so a
+   smooth `sqrt(n)(c + d/n)` fit on that grid has no valid residual at `q >= 3`.
+
+   *(b)* **`c_2` is not `sqrt(pi/2) = 1.25331`**, which sits `0.8%` above it and
+   inside such a fit's own residual. The discriminator is flatness of the
+   subleading term, not the decimals: `n(1 - b/(c sqrt n))` is flat at
+   `7.40 -> 7.17` over `n = 24..256` with `c_2`, and drifts `7.52 -> 9.07` with
+   `sqrt(pi/2)`.
+
+   *(c)* **`b` is well conditioned where the splitting inside it is not.** A
+   `1e-13` relative kernel perturbation moves `b` by `4e-12` while `eigh`'s
+   splitting on the same matrix is free noise (`0.0` to `1.7e-7`, three seeds).
+   `b` is measured off a propagation in class-mass coordinates, where nothing
+   is exponential; the factorisation into splitting times amplitude is a
+   statement about the eigenbasis, not about the route. So **`b` is the
+   accessible probe of the splitting, not the other way round** — and do not
+   read the `1e-16` rows of `stage_basis_wall` as splittings.
+
+   `T_0(n)` is still `[F]`. It is `-1/b` plus the trap direction's near-shell
+   tail — the `O(sqrt(kappa_q/n))` piece `stage_additive_shape` names.
 
 7. **`relative_strong` is a phase list here, because half A is a theorem.**
    `edge_averaged` makes `Phi^T` PSD at every `T`, so the global pair max sits
@@ -252,6 +297,12 @@ and that ambiguity is what made it a question rather than a lookup whether the
 - `optimizations.md`, `working_notes.md`, `auditor_suggestions.md`,
   `reference/*.json`.
 
+`mixed_eigenvector.py` also carries `additive_strong`'s slope: the tunnelling
+splitting (`stage_tunnelling`), `b(n)` derived in two ablation levels with the
+`sqrt(pi/2)` refutation (`stage_b_derived`), and the period-`q^2` modulation
+(`stage_b_oscillation`). `additive.stage_mixed_conditioning` is the check that
+the fitted `b` is not rounding noise.
+
 Scope rule: family-specific only. Anything that generalises goes up to `theory/`
 or the shared `OPTIMIZATIONS.md`, with a pointer left behind rather than a copy.
 
@@ -311,8 +362,11 @@ other; they are different resources.
 
 ## What is not done
 
-- `b(n)` and `T_0(n)` in `additive_strong`'s form are `[F]`, and **two thirds
-  of the derivation now exist** (`mixed_eigenvector.stage_additive_shape`).
+- ~~`b(n)` and `T_0(n)` in `additive_strong`'s form are `[F]`~~ — **`b(n)` is
+  `[D]`** (item 6, 2026-09-01); `T_0(n)` is still `[F]` and needs the same
+  missing third. What follows is the state as of the two-thirds point, kept
+  because the off-shell ratio is what `T_0` still needs
+  (`mixed_eigenvector.stage_additive_shape`).
   The blocker named here — "this family does not have the mixed eigenvector" —
   is gone (item 4b). Measured, `q = 2`, `n = 12..24`:
   1. **the `r = 2` truncation IS the curve** — `sum_{i<=2} lambda_i^T u_i(a)

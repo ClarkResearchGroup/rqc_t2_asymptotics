@@ -401,6 +401,121 @@ def mixed_curve(n, q, h=None, tmax=None):
     return np.array(Ts), np.array(ea)
 
 
+def mixed_slope(n, q, lo=1e-9, hi=1e-13):
+    """ `(b, T_0, residual, lambda_1)` of `eps_a^mixed(T) = lambda_1^T b
+    (T - T_0)`, by a RELATIVE-weighted least squares of `B(T) = eps_a/lam^T`
+    against `a + bT` on the window `eps_a in (hi, lo)`.
+
+    THE WINDOW IS PART OF THE MEASUREMENT AND IT MOVED (2026-09-01).  It was
+    `eps_a in (1e-13, 1e-5)`, whose upper end is still inside the two-mode
+    form's own error: the neglected term is `O((T delta)^2)` and the residual
+    there tracked the splitting `delta` (`1.9e-2` at `n = 16`, where `delta` is
+    `7.2e-4`).  Deepening the window to `1e-9` drops the residual to `1e-11` at
+    `n >= 32`, at every `q`, and moves `b` by under `1e-6` relative there.  It
+    moves `b` by `5%` at `n = 16` and `0.6%` at `n = 20` -- which is the whole
+    reason those two rows were being dropped by hand.  Both windows are
+    recorded per row so the change is visible rather than silent.
+
+    The weight is `1/B` so that the reported residual and the fit minimise the
+    same thing; unweighted, the fit chases the top of the window, where `B`
+    is largest, and reports a residual dominated by the first point. """
+    lam = spectral.weight_chain_gap(n, q, 0)
+    Ts, ea = mixed_curve(n, q)
+    B = ea/lam**Ts
+    m = np.flatnonzero((ea < lo) & (ea > hi))
+    if m.size < 10:
+        raise ValueError(f'n={n} q={q}: only {m.size} depths in the fit window')
+    T = Ts[m].astype(float)
+    w = 1.0/B[m]
+    a, b = np.linalg.lstsq((np.vstack([np.ones(T.size), T]).T)*w[:, None],
+                           B[m]*w, rcond=None)[0]
+    return (float(b), float(-a/b),
+            float(np.abs((a + b*T)/B[m] - 1).max()), float(lam))
+
+
+def stage_mixed_conditioning(cases=((32, 2), (64, 2), (32, 5), (64, 5)),
+                             eps=(1e-13, 1e-9, 1e-6), verbose=True):
+    """ **`b` IS WELL CONDITIONED WHERE THE SPLITTING IT IS MADE OF IS NOT.**
+    The one check this row needed and did not have.
+
+    `b = delta E_pi|u_bulk|/sqrt(pi(shell))` is a product of a `Theta(q^-n)`
+    splitting and a `Theta(q^n)` amplitude, and at `n = 64` the splitting is
+    thirty decades under the float64 floor -- so the obvious objection to every
+    `b` on this row is that it is rounding noise.  It is not, and the reason is
+    that `b` is not COMPUTED that way: `mixed_curve` propagates class masses,
+    where nothing is exponential, and the factorisation into `delta` times an
+    amplitude is a statement about the eigenbasis rather than about the route.
+
+    Measured: perturb the lumped kernel's off-diagonals by a relative `eps`
+    (renormalising rows), and compare the refitted `b` against `eigh`'s
+    splitting on the same perturbed matrix.
+
+      * at `eps = 1e-13` the measured splitting is DESTROYED -- it comes back
+        `0.0`, `5.2e-8`, `1.4e-7` on three seeds where the true value is
+        `1e-18` (`q=2, n=64`) or `1e-41` (`q=5, n=64`) -- while `b` moves by
+        `<= 8e-12` relative;
+      * `b`'s sensitivity is LINEAR in `eps` with a condition number of order
+        `10`: `1e-6` moves it by `1e-5`.
+
+    So `b` is a well-conditioned functional of the kernel and the numbers on
+    this row are real at every `n` reached, and separately: **do not read
+    `eigh`'s splitting at these sizes as a splitting** -- invert `b` for it
+    instead (`mixed_eigenvector.splitting_tunnelling`). """
+    from scipy import sparse
+    out = []
+    for n, q in cases:
+        b0 = mixed_slope(n, q)[0]
+        W0 = chains.orbit_transition(n, n - 1, q, 'mixed')
+        rec = dict(n=n, q=q, b_unperturbed=b0, perturbations=[])
+        for e in eps:
+            bs, ds = [], []
+            for seed in (1, 2, 3):
+                rng = np.random.default_rng(seed)
+                W = W0.copy()
+                off = ~np.eye(W.shape[0], dtype=bool)
+                W[off] *= 1.0 + e*rng.standard_normal(W[off].shape)
+                np.fill_diagonal(W, 0.0)
+                np.fill_diagonal(W, 1.0 - W.sum(axis=1))
+                lam = spectral.weight_chain_gap(n, q, 0)
+                Wc = sparse.csr_matrix(W)
+                lp = chains.log_reference_masses(n, n - 1, q, 'mixed')
+                Pi = np.exp(lp)
+                w = chains.initial_masses(n, n - 1) - Pi
+                Ts, eav = [], []
+                for T in range(1, 40*n + 1):
+                    w = Wc.T @ w
+                    w -= w.sum()*Pi
+                    v = float(np.abs(w).sum())
+                    Ts.append(T)
+                    eav.append(v)
+                    if v < 1e-13:
+                        break
+                Ts, eav = np.array(Ts), np.array(eav)
+                Bv = eav/lam**Ts
+                msk = np.flatnonzero((eav < 1e-9) & (eav > 1e-13))
+                Tv = Ts[msk].astype(float)
+                wt = 1.0/Bv[msk]
+                aa, bb = np.linalg.lstsq(
+                    (np.vstack([np.ones(Tv.size), Tv]).T)*wt[:, None],
+                    Bv[msk]*wt, rcond=None)[0]
+                bs.append(float(bb))
+                ev = np.sort(np.linalg.eigvals(W).real)[::-1]
+                ds.append(float(ev[2] - ev[3]))
+            rec['perturbations'].append(dict(
+                eps=e, b_values=bs,
+                b_max_rel_move=float(max(abs(x/b0 - 1) for x in bs)),
+                eigh_splittings=ds))
+            if verbose:
+                print(f'  n={n:>3} q={q} eps={e:.0e}: b moves '
+                      f'{max(abs(x/b0-1) for x in bs):.1e} relative; eigh '
+                      f'splitting reads '
+                      + ' '.join(f'{d:.2e}' for d in ds))
+        out.append(rec)
+        assert rec['perturbations'][0]['b_max_rel_move'] < 1e-9, \
+            f'n={n} q={q}: b is NOT robust to a 1e-13 kernel perturbation'
+    return out
+
+
 def stage_mixed(ns, qs=(2, 3), verbose=True):
     """ `additive_strong` = the max over sectors, and the mixed sector is it.
 
@@ -437,12 +552,35 @@ def stage_mixed(ns, qs=(2, 3), verbose=True):
         scale differently in kind in this sector.  Measured
         `T(eps_a = 1e-3) = 173, 274, 379, 595` at `n = 16, 24, 32, 48`.
 
-    `b` and `T_0` are `[F]`.  The SHAPE is `[D]` from the rank-2 structure and
-    `[V]` by the local-rate identity; the two constants are not derived, and
-    deriving them needs the mixed sector's dominant EIGENVECTOR, which this
-    family does not have (`eigenvector.py` is the same-sign weight chain only).
-    That is where this row stops and it is named rather than fitted past.
+    `b` IS NOW DERIVED, `T_0` IS STILL `[F]` (2026-09-01).  The shape is `[D]`
+    from the rank-2 structure and `[V]` by the local-rate identity.  The slope
+    is `[D]` too, by a two-level tunnelling argument on this sector's cluster
+    (`mixed_eigenvector.b_tunnelling`, `stage_tunnelling`, `stage_b_derived`):
+
+        b(n) = dn[n-1] |u_bulk(n-2)| E_pi|u_bulk| / lambda_1
+             -> c_q sqrt(n),   c_q = 2 (q^2-1)^{5/2} sqrt(2/pi) / (q^2 (q^2+1))
+
+    -- `1.24378 / 3.20961 / 5.11245 / 6.92763` at `q = 2,3,4,5`, no fitted
+    constant, `b_derived/b_fit = 1 + O(1/n)` measured at all four `q` over
+    `n = 24..256`.  Two exponentials cancel inside it: the splitting
+    `lambda_1-lambda_2 = 2 sqrt(pi(shell)) dn[n-1] |u_bulk(n-2)|` is
+    `Theta(n q^-n)` and the trap amplitude `1/sqrt(pi(shell))` is `Theta(q^n)`,
+    so `b` itself has nothing exponential in it -- which is why it is
+    measurable at `n = 256` where the splitting is thirty decades under the
+    float64 floor (`stage_mixed_conditioning`).
+
+    **A `sqrt(pi/2)` reading of `c_2` is refuted, and by the flatness test
+    rather than by decimals.**  `sqrt(pi/2) = 1.25331` sits `0.8%` above
+    `c_2 = 1.24378` and inside the residual of a `sqrt(n)(c + d/n)` fit taken
+    on `n <= 64`.  With `c_2` the deficit `n(1 - b/(c sqrt n))` is flat at
+    `7.40 -> 7.17` over `n = 24..256`; with `sqrt(pi/2)` it drifts
+    `7.52 -> 9.07`.
+
+    `T_0` remains `[F]`: it is `-1/b` plus the trap direction's near-shell
+    tail, which is the `O(sqrt(kappa_q/n))` piece
+    `mixed_eigenvector.stage_additive_shape` names and does not close.
     """
+    from families.graphs.complete import mixed_eigenvector as mev
     out = []
     for q in qs:
         for n in ns:
@@ -450,22 +588,28 @@ def stage_mixed(ns, qs=(2, 3), verbose=True):
             lam_o = spectral.weight_chain_gap(n, q, 1)
             Ts, ea = mixed_curve(n, q)
             B = ea/lam**Ts
-            m = np.flatnonzero((ea < 1e-5) & (ea > 1e-13))
-            if m.size < 10:
-                continue
-            A = np.vstack([np.ones(m.size), Ts[m].astype(float)]).T
-            a, b = np.linalg.lstsq(A, B[m], rcond=None)[0]
-            fit_res = float(np.abs((a + b*Ts[m])/B[m] - 1).max())
-            T0 = float(-a/b)
+            b, T0, fit_res, _ = mixed_slope(n, q)
+            b_sh, T0_sh, res_sh, _ = mixed_slope(n, q, lo=1e-5)
+            m = np.flatnonzero((ea < 1e-9) & (ea > 1e-13))
             i = int(m[-2])
             lr = float(ea[i + 1]/ea[i])
             lr_pred = float(lam*(1 + 1.0/(Ts[i] - T0)))
             lpb, lpm = log_pi_label(n, n - 1, q, 'mixed')
+            b_der = mev.b_tunnelling(n, q, True)
+            c_q = mev.c_additive(q)
             rec = dict(n=n, q=q, sector='mixed', h=n - 1,
                        lambda_1=lam, lambda_2=lam_o,
-                       splitting=float(lam - lam_o),
+                       splitting_eigh=float(lam - lam_o),
+                       splitting_tunnelling=mev.splitting_tunnelling(n, q),
                        window_T=[int(Ts[m[0]]), int(Ts[m[-1]])],
+                       window_eps_a=[1e-13, 1e-9],
                        b=float(b), T_0=T0, fit_residual=fit_res,
+                       b_shallow_window=b_sh, T_0_shallow_window=T0_sh,
+                       fit_residual_shallow_window=res_sh,
+                       b_derived=float(b_der),
+                       b_derived_over_fit=float(b_der/b),
+                       c_q=float(c_q),
+                       b_over_c_q_sqrt_n=float(b/(c_q*np.sqrt(n))),
                        rank1_B_range=[float(B[m].min()), float(B[m].max())],
                        rank1_B_factor=float(B[m].max()/B[m].min()),
                        local_rate=lr, local_rate_predicted=lr_pred,
@@ -473,10 +617,11 @@ def stage_mixed(ns, qs=(2, 3), verbose=True):
                        log10_pi_argmax_over_pi_max=(lpb - lpm)/np.log(10.0))
             out.append(rec)
             if verbose:
-                print(f'  q={q} n={n:>3}: delta={rec["splitting"]:.3e}  '
-                      f'b={b:8.5f}  T_0={T0:7.2f}  fit residual '
-                      f'{fit_res:.1e} on T={rec["window_T"]};  a constant '
-                      f'amplitude would have to cover a factor '
+                print(f'  q={q} n={n:>3}: b={b:9.5f} (derived '
+                      f'{b_der:9.5f}, ratio {b_der/b:.5f})  T_0={T0:7.2f}  '
+                      f'fit residual {fit_res:.1e} on T={rec["window_T"]};  '
+                      f'b/(c_q sqrt n) = {b/(c_q*np.sqrt(n)):.5f};  a '
+                      f'constant amplitude would have to cover a factor '
                       f'{rec["rank1_B_factor"]:.2f};  local rate '
                       f'{lr:.9f} vs predicted {lr_pred:.9f}')
     return out
@@ -591,6 +736,8 @@ def main():
             + 2*sum(400*n*(n + 1) for n in PLA)              # plateau (2 q)
             + 2*sum(400*n*(n + 1) for n in PLA)              # derived reruns
             + 2*sum(40*n*2*n for n in MIX)                   # stage_mixed
+            + 2*sum(40*n*2*n for n in MIX)                   # ... its 2 windows
+            + 9*sum(40*n*2*n for n in [32, 64, 32, 64])      # conditioning
             + sum(40*n*(2*n + n) for n in [16, 24, 32, 48]))  # strong_max
     print(f'PREDICT: {work:.3g} state-depths over all eight stages; at the '
           f'~3e7/s this loop sustains, ~{work/3e7:.0f} s. Project cap is '
@@ -614,6 +761,9 @@ def main():
         res['derived'] = stage_derived(PLA)
         print('\nadditive_strong -- the mixed sector, r = 2, two-mode form')
         res['mixed'] = stage_mixed(MIX)
+        print('\nis b conditioned? perturb the kernel where the splitting '
+              'is already gone')
+        res['mixed_conditioning'] = stage_mixed_conditioning()
         print('\nadditive_strong -- which sector attains the max, and from '
               'what depth')
         res['strong_max'] = stage_strong_max([16, 24, 32, 48])

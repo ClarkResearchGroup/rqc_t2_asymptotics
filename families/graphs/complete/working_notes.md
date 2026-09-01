@@ -2035,3 +2035,158 @@ angle from a residual norm with no eigensolve in it at all.
 Dirichlet chain, or anything else. It is an exact basis vector of the cluster
 plane to `O(n^-1/2)`, with the rate certified. The bulk member is the one that
 is an exact eigenvector (of the Dirichlet-killed chain).
+
+## 2026-09-01 — Iggy Implementer (complete) — `additive_strong`'s `b(n)` is DERIVED; `c_2` is not `sqrt(pi/2)`
+
+Task as given: run `q = 4, 5`, fit `c_q`, decide whether `b(n) = sqrt(n)(c_q +
+d_q/n)`'s constant has a closed form. Mid-task redirect: the real unknown is the
+splitting, and `b = delta E_pi|u_bulk|/sqrt(pi_sh)`. **Both are now settled, and
+the answer is not the one the fit suggested.**
+
+### The result, in one block
+
+    lambda_1 - lambda_2 = 2 sqrt(pi_sh) dn[n-1] |u_bulk(n-2)|          [D]
+    b(n)   = dn[n-1] |u_bulk(n-2)| E_pi|u_bulk| / lambda_1             [D]
+           -> c_q sqrt(n),  c_q = 2 (q^2-1)^{5/2} sqrt(2/pi) / (q^2 (q^2+1))
+    c_q    = 1.243779 / 3.209612 / 5.112453 / 6.927632   at q = 2,3,4,5
+
+`dn[n-1] = 2 w0/n` exactly; `u_bulk(n-2)` from item 4b's closed form, normalised
+to `E_pi u^2 = 1`; `E_pi|u_bulk| -> sqrt(2/pi)`. **No fitted constant anywhere.**
+`T_0` is untouched and still `[F]`.
+
+The derivation is three lines and it uses only what item 4b already had. The two
+canonical members have **equal diagonals** in the effective `2x2` — that IS the
+degeneracy identity (`theta_1 = 2 w0`) — so the eigenvectors are `(u_bulk +-
+u_trap)/sqrt2` with no mixing angle to find and the splitting is twice the
+off-diagonal `V = <u_trap, K u_bulk>_pi`. Because `u_trap` is the shell
+indicator, `V = sqrt(pi_sh) (K u_bulk)(n-1)`, and because `u_bulk` satisfies the
+Dirichlet condition at that shell and `up[n-1] = 0`, that is a **single term**,
+`sqrt(pi_sh) dn[n-1] u_bulk(n-2)`.
+
+Then the `l1`. With `u_bulk` and `u_trap` on disjoint supports and `T delta << 1`,
+
+    eps_a(T)/lambda^T = |B delta T| E_pi|u_bulk|  +  B E_pi|u_trap| + ...
+                        B = u_trap(b*) = 1/sqrt(pi_sh)
+
+so `b = delta E_pi|u_bulk|/sqrt(pi_sh)` (the redirect's formula, re-derived
+here) and **the `sqrt(pi_sh)` cancels against the one inside `delta`**. `b` is a
+product of an `O(1/n)` rate, an `O(n^{3/2})` boundary value and an `O(1)`
+integral — nothing exponential in it at all.
+
+### Verified, with ranges
+
+| what | range | result |
+|---|---|---|
+| splitting vs `eigh` (`stage_tunnelling`) | `q=2` `n<=48`, `q=3` `n<=34`, `q=4` `n<=26`, `q=5` `n<=22` — the whole list where `eigh` still sees it | `pred/meas = 1 + 1.4/n` (`q=2`), `1 + 0.20/n` (`q=5`); exact-`u_bulk` level `1 + 0.4/n` |
+| `b` derived vs fitted (`stage_b_derived`) | `q = 2,3,4,5`, `n = 24..256` | `1 + O(1/n)`; `1.0023` at `q=2,n=256`, `1.0016` at `q=4,n=256` |
+| `c_q` flatness ablation | `q = 2`, `n = 24..256` | `n(1-b/(c_2 sqrt n))` = `7.40, 7.28, 7.21, 7.18, 7.17` |
+| same with `sqrt(pi/2)` | same | `7.52, 7.46, 7.64, 8.10, 9.07` — **drifts** |
+
+### `sqrt(pi/2)` is refuted, and the refutation had to be a flatness test
+
+`sqrt(pi/2) = 1.25331` against the derived `c_2 = 1.243779` is `0.77%`. That is
+inside the residual of the `sqrt(n)(c + d/n)` fit that suggested it, so **no
+amount of extra `n` in that fit could have settled it** — at `n = 256` the raw
+`b/sqrt(n)` is still `2.8%` below its limit, so the constant is being read out of
+an extrapolation four times longer than the effect being tested. The test that
+does work is the one above: substitute the candidate constant and ask whether the
+`1/n` coefficient sits still. Rule 21's *vary `q` before adding digits* would
+also have caught it — `sqrt(pi/2)` carries no `q` — which is why the redirect's
+instinct (test the mechanism, do not curve-fit) was right.
+
+### The finding I did not expect: `b(n)/sqrt(n)` is PERIODIC in `n`, period `q^2`
+
+`b/sqrt(n)` at `q = 4`, `n = 30..72`, rises from `frac(n/16) = 0` to a maximum at
+`frac = 1/2` and falls to a minimum near `frac = 7/8`, then jumps back —
+**5% peak-to-trough, exactly period 16, at every period in range**. `q = 5` has
+period 25 and `q = 3` period 9; `q = 2` has period 4 and is invisible on any
+`n ≡ 0 (mod 4)` grid.
+
+Mechanism: `pi` peaks at `|a| = n/q^2` and that is exactly where `u_bulk`'s node
+sits, so `E_pi|u_bulk|` is a lattice sum of a **kinked** integrand centred on the
+peak of the measure, and its value depends on where the node falls between two
+integer shells. The derived `b` contains the same lattice sum and reproduces the
+modulation, which is why `derived/fit` is flat across it while `b/sqrt(n)` is not.
+
+Two consequences, and the first is the one that bit the task as posed:
+
+- **the recorded `n = 16, 20, 24, 32, 40, 48, 64` grid is `frac = 0` at every
+  point when `q = 2`** (period 4) and pseudo-random at `q >= 3`. So the `q = 2`
+  fit sampled one phase and read its offset into the constant, and the `q = 3`
+  fit's residual `5.9e-3` was mostly modulation, not model error. A
+  `sqrt(n)(c + d/n)` fit at `q >= 3` on that grid has no valid residual.
+- the `a + bT` fit's own residual jumps from `1e-11` to `1e-3` in the band
+  `frac in [0.75, 0.92]`, where a shell crosses the node inside the fitted
+  window. That, not noise, is what the `q = 5` outliers at `n = 20, 44, 48, 68,
+  72` were.
+
+### Two things I checked because they looked wrong, and the answers matter
+
+**1. Is the fitted `b` rounding noise?** `b = delta x (1/sqrt(pi_sh))` with
+`delta ~ 1e-18` at `q=2,n=64` and `~1e-41` at `q=5,n=64` — both unrepresentable —
+so the obvious objection is that everything on this row is noise.
+**It is not** (`additive.stage_mixed_conditioning`): perturb the lumped kernel's
+off-diagonals by a relative `1e-13` and `b` moves by `4e-12` while `eigh`'s
+splitting on the *same* matrix comes back `0.0 / 1.2e-8 / 2.2e-8` on three seeds.
+`b`'s sensitivity is linear in the perturbation with a condition number `~40`.
+The reason is that `mixed_curve` propagates **class masses**, where nothing is
+exponential — the factorisation into a tiny splitting and a huge amplitude is a
+statement about the eigenbasis, not about the route. **So `b` is the accessible
+probe of the splitting and not the reverse**, and `stage_basis_wall`'s `1e-16`
+rows are not splittings.
+
+**2. The fit window was too shallow.** `stage_mixed` fitted on `eps_a in
+(1e-13, 1e-5)`. The neglected term in the two-mode expansion is `O((T delta)^2)`,
+and the residual tracked `delta` exactly: `1.9e-2` at `n=16` where `delta =
+7.2e-4`, `2.5e-3` at `n=20` where it is `6.6e-5`. Deepening to `1e-9` (and
+weighting the least squares by `1/B`, so the fit and the reported residual
+minimise the same thing) drops the residual to `1e-11` at `n >= 32` at every `q`
+and moves `b` by under `1e-6` there. It moves `b` by `5%` at `n = 16` and `0.6%`
+at `n = 20` — which is exactly why those two rows were being dropped by hand.
+**Both windows are now recorded per row** (`b` / `b_shallow_window`).
+
+### A route wall found and guarded, not worked around
+
+`dirichlet_bulk`'s eigenvector cannot supply `u_bulk(n-2)`. In the symmetrised
+gauge that component is `sqrt(Pi(n-2)) ~ q^{-n}` below the vector's norm, so
+`eigh` returns plain `0.0` there from `n ~ 64 / 44 / 32 / 24` at `q = 2,3,4,5` —
+the correctness audit's class 2, and `u_bulk(n-2)` is the ONE number the whole
+derivation reads. `shoot` (the recurrence) has no such wall and is what
+`bulk_moments(closed=False)` uses. Separately, `bulk_moments` now **raises** if
+`log Pi` reaches the float64 underflow floor, rather than silently dropping live
+shells from the `l1` lattice sum: the wall is `n ~ 678 / 358 / 275 / 234` at
+`q = 2,3,4,5`, and `stage_b_derived`'s `q = 5` row stops at `n = 192` for it.
+
+### Answering the term-count I was handed
+
+The inversion is algebraically right as written — I re-derived it. Two riders:
+
+- **the `n log n` is split across terms 2 and 3, not confined to term 3.**
+  `g = ln(1/lambda_1) = theta_1/n + O(n^-2)`, so term 2's `-ln g / g` is
+  `n(ln n - ln theta_1)/theta_1` — an `n log n` in the "free and structural"
+  term. Term 3 is `n(ln c_q + (1/2) ln n)/theta_1`, another one. Together
+  `(n/theta_1)[ln L + (3/2) ln n + ln(c_q/theta_1)]`, which is the `Theta(n log n)`
+  README item 6 records. Nothing is wrong; the ledger just does not line up with
+  the `n`-scaling the way "term 2 is free, term 3 is the wall" suggests.
+- term 4 is `O(T_0/L)` and `T_0` does not enter at this order: confirmed.
+
+### Reported to the Planner, not worked around
+
+**`PATTERN.md` 2.5b's `r > 1` branch does not contain the step that closed this
+cell.** It says to find a canonical basis and check each member, and §0.3 says
+"carry the projector for the amplitude and the members' eigenvalues for the
+curve" — but nowhere does it say **where the members' eigenvalues come from at
+`r = 2`**, and the answer is that the canonical basis already determines them:
+the splitting is twice `<t, K u_bulk>_pi`, one matrix element in the basis you
+just built. On an `l1` readout that splitting IS the leading term, so this is not
+a refinement. A sentence in 2.5b's `r > 1` branch — *once you have the canonical
+members, the pair's splitting is the off-diagonal of `K` between them, and on a
+localized/smooth pair it is a single term* — would have turned this from a
+week-shaped question into a line.
+
+**Second candidate, smaller:** nothing in `PATTERN.md` warns that an `l1`
+functional of a profile with a node at the peak of `pi` picks up a modulation
+**periodic in `n`** rather than a smooth `1/n` correction, and that a fit grid
+can be phase-locked to it. §0.6 is about dynamic range and coordinates; this is
+lattice discreteness and is a third way for a smooth-looking fit to be reading
+its own grid.

@@ -180,3 +180,87 @@ def test_per_mode_numbers_are_basis_dependent_but_the_projector_is_not():
     assert max(abs(a1 - a0), abs(b1 - b0)) > 1e-3, \
         ('the per-mode masses did not move -- this test is only meaningful '
          'where the pair is close enough for the basis to be arbitrary')
+
+
+# ------------------------------------------------------------------ (6)
+# `additive_strong`'s slope `b(n)`, derived.  Four claims, each with its own
+# way of being wrong, added 2026-09-01 when `b` moved `[F] -> [D]`.
+@pytest.mark.parametrize('q,ns', [(2, (32, 44, 48)), (3, (24, 32)),
+                                  (4, (20, 24)), (5, (16, 20))])
+def test_tunnelling_splitting_matches_eigh_where_eigh_can_see_it(q, ns):
+    """The splitting `lambda_1 - lambda_2 = 2 sqrt(pi(shell)) dn[n-1]
+    u_bulk(n-2)` against the direct eigensolve.
+
+    This is the half of `b`'s derivation that does NOT pass through the `l1`
+    readout, so it can fail on its own -- and it is checkable only on the short
+    list of `n` where the splitting is still above the float64 floor, which is
+    why the `ns` differ per `q` (`stage_basis_wall`)."""
+    for n in ns:
+        lam1, lam2, P, e = MX.cluster_projector(n, q)
+        meas = (lam1 - lam2)/(2.0*lam1)
+        assert meas > 1e-13, \
+            f'n={n} q={q} is past the splitting floor; this test is vacuous'
+        pred = MX.splitting_tunnelling(n, q, closed=False)/(2.0*lam1)
+        assert abs(pred/meas - 1.0) < 0.07, \
+            (f'n={n} q={q}: two-level tunnelling gives {pred:.4e} against a '
+             f'measured {meas:.4e}')
+
+
+@pytest.mark.parametrize('q', [2, 3, 4, 5])
+def test_b_is_derived_not_fitted(q):
+    """`b = dn[n-1] |u_bulk(n-2)| E_pi|u_bulk| / lambda_1` against the slope
+    fitted off the exact depth curve, at `n = 96` and `n = 192`.
+
+    The available error this catches is dropping the `E_pi u^2 = 1`
+    normalisation of `u_bulk`: `b` is QUADRATIC in it (the boundary value and
+    the `l1` integral each carry one power), and the closed form's own norm is
+    `1 + O(1/n)`, so the mistake is a few percent and looks like a fit
+    residual.
+
+    Asserted scale-free, as `n |ratio - 1|`: the claim is that the miss is
+    `O(1/n)`, and a fixed tolerance would either pass a growing error at large
+    `n` or fail a shrinking one at small `n`."""
+    from families.graphs.complete import additive as AD
+    for n in (96, 192):
+        fit = AD.mixed_slope(n, q)[0]
+        for closed in (True, False):
+            r = MX.b_tunnelling(n, q, closed=closed)/fit
+            assert n*abs(r - 1.0) < 1.5, \
+                (f'q={q} n={n} closed={closed}: n(ratio-1) = '
+                 f'{n*(r - 1.0):.3f}, and the claim is that it is O(1)')
+
+
+def test_c_2_is_not_sqrt_pi_over_2():
+    """NEGATIVE.  `c_2 = 1.24378` and `sqrt(pi/2) = 1.25331` differ by `0.8%`,
+    which is inside the residual of a `sqrt(n)(c + d/n)` fit on `n <= 64` --
+    so the discrimination has to be a flatness test on the subleading term and
+    not a comparison of decimals.
+
+    With the derived `c_2`, `n(1 - b/(c sqrt n))` sits still; with `sqrt(pi/2)`
+    it drifts monotonically upward over the same `n`.  If someone reinstates
+    `sqrt(pi/2)` this fails."""
+    from families.graphs.complete import additive as AD
+    ns = (64, 128, 256)
+    b = [AD.mixed_slope(n, 2)[0] for n in ns]
+    good = [n*(1 - x/(MX.c_additive(2)*np.sqrt(n))) for n, x in zip(ns, b)]
+    bad = [n*(1 - x/(np.sqrt(np.pi/2)*np.sqrt(n))) for n, x in zip(ns, b)]
+    assert max(good) - min(good) < 0.1, f'the derived c_2 should be flat: {good}'
+    assert bad[-1] - bad[0] > 1.0, f'sqrt(pi/2) should drift: {bad}'
+
+
+def test_b_survives_a_perturbation_that_destroys_the_splitting():
+    """`b` is a product of a `Theta(q^-n)` splitting and a `Theta(q^n)`
+    amplitude, so the obvious objection is that it is rounding noise at
+    `n = 64`.  It is not: a `1e-13` relative kernel perturbation leaves `b`
+    alone to `1e-9` while `eigh`'s splitting on the same matrix is free noise.
+
+    The available error is the opposite one -- reading `eigh`'s splitting at
+    these sizes as a splitting."""
+    from families.graphs.complete import additive as AD
+    rec = AD.stage_mixed_conditioning(cases=((64, 2),), eps=(1e-13,),
+                                      verbose=False)[0]
+    p = rec['perturbations'][0]
+    assert p['b_max_rel_move'] < 1e-9
+    assert max(p['eigh_splittings']) > 1e-10, \
+        ('the perturbation did not scramble the splitting, so this test is '
+         'not testing what it says')

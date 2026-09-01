@@ -85,6 +85,23 @@ projector or on the two canonical members, never on `u_1` and `u_2` separately.
 
 WHAT FALLS OUT, beyond the eigenvector itself:
 
+  * **`additive_strong`'s slope `b(n)`, previously `[F]`** (`additive.py`'s
+    `eps_a^mixed(T) = lambda_1^T b(n) (T - T_0(n))`).  The two members have
+    EQUAL diagonals in the effective `2x2` -- that is the degeneracy identity
+    above -- so the pair's splitting is twice the off-diagonal, and `u_bulk`
+    vanishing at the trap shell (Dirichlet) plus `up[n-1] = 0` leaves that
+    off-diagonal a single term:
+
+        lambda_1 - lambda_2 = 2 sqrt(pi(shell)) dn[n-1] |u_bulk(n-2)|
+        b(n) = dn[n-1] |u_bulk(n-2)| E_pi|u_bulk| / lambda_1
+             -> c_q sqrt(n),  c_q = 2 (q^2-1)^{5/2} sqrt(2/pi)/(q^2 (q^2+1))
+
+    `sqrt(pi(shell))` cancels between the two lines, so `b` carries nothing
+    exponential in `n` even though both of its factors do.  `stage_tunnelling`
+    checks the splitting against `eigh` where `eigh` can still see it;
+    `stage_b_derived` checks `b` against the fit at `q = 2,3,4,5`,
+    `n = 24..256`, in two ablation levels.  `T_0` is NOT derived here.
+
   * `n(1-lambda_j) -> j theta_1 = j 2(q^2-1)/(q^2+1)`, the same ladder as the
     same-sign sector -- **derived here from the mixed chain's own ODE**, with no
     eigenvalue put in and nothing carried across the sectors.
@@ -694,6 +711,254 @@ def stage_gaussian_limit(ns=(16, 32, 64, 128, 256), qs=(2, 3, 5),
     return out
 
 
+# ------------------------------- the tunnelling splitting, and b(n) out of it
+def c_additive(q):
+    """ `lim_n b(n)/sqrt(n)` for `additive_strong`'s mixed shape,
+    `eps_a = lambda_1^T b(n) (T - T_0(n))`:
+
+        c_q  =  2 (q^2-1)^{5/2} / (q^2 (q^2+1)) * sqrt(2/pi)
+
+    `1.24378 / 3.20961 / 5.11245 / 6.92763` at `q = 2,3,4,5`.  DERIVED in
+    `stage_tunnelling` + `stage_b_derived` from three pieces this file already
+    owns and nothing else: `dn[n-1] = 2 w0/n` exactly, `u_bulk(n-2)` from the
+    closed form, and `E_pi|u_bulk| -> sqrt(2/pi)`.  No fitted constant.
+
+    **`c_2` is NOT `sqrt(pi/2) = 1.2533`**, which a fit on `n <= 64` suggests to
+    `0.2%` and which `stage_b_derived`'s flatness ablation refutes. """
+    return 2.0*(q*q - 1.0)**2.5/(q*q*(q*q + 1.0))*np.sqrt(2.0/np.pi)
+
+
+def bulk_moments(n, q, closed=True):
+    """ `(u_bulk(n-2), E_pi|u_bulk|, lambda_bulk, mismatch)` with the bulk
+    member normalised to `E_pi u^2 = 1` over the LIVE shells `|a| = 0..n-2`.
+
+    `closed=True` uses `G_bulk` (the closed form, one approximation);
+    `closed=False` uses `exact_bulk` -- the Dirichlet eigenvalue plus the
+    recurrence, so the mechanism can be checked with no profile approximation
+    in it.  The two are the two ablation levels of `stage_b_derived`.
+
+    NOT `dirichlet_bulk`'s eigenvector directly: that is read in the
+    symmetrised gauge and its last components are `sqrt(Pi(n-2)) ~ q^-n` below
+    the vector norm, i.e. exactly the correctness audit's class 2, and it
+    returns plain `0.0` there from `n ~ 64 / 44 / 32 / 24` at `q = 2,3,4,5`.
+    `shoot` has no such wall.  The one number this whole derivation reads is
+    `u_bulk(n-2)`, so that wall would be the whole answer. """
+    h, up, dn, lp = rates(n, q)
+    lpb = lp[:n - 1]
+    if lpb.min() < np.log(np.finfo(float).tiny) + 5.0:
+        raise ValueError(
+            f'n={n} q={q}: log Pi reaches {lpb.min():.1f}, at the float64 '
+            f'underflow floor -- the l1 lattice sum would silently drop live '
+            f'shells (PATTERN.md 0.6 item 2, the third case).  The wall is '
+            f'n ~ {int(-np.log(np.finfo(float).tiny)/np.log(q*q-1.0))} at '
+            f'this q.')
+    P = np.exp(lpb)
+    if closed:
+        u = G_bulk(n, np.arange(n - 1), q)
+        u = u/np.sqrt(float((P*u*u).sum()))
+        lam, mm = spectral.weight_chain_gap(n, q, 0), 0.0
+    else:
+        lam, u, lpb, mm = exact_bulk(n, q)
+        P = np.exp(lpb)
+    return (float(u[n - 2]), float((P*np.abs(u)).sum()), float(lam),
+            float(mm))
+
+
+def splitting_tunnelling(n, q, closed=True):
+    """ `lambda_1 - lambda_2 = 2 sqrt(pi(shell)) dn[n-1] |u_bulk(n-2)|`.
+
+    Two-level tunnelling.  The cluster's two members have EQUAL diagonal
+    entries in the effective `2x2` (that is the degeneracy identity at the top
+    of this file), so the splitting is twice the off-diagonal
+
+        V = <u_trap, K u_bulk>_pi = sqrt(pi(shell)) (K u_bulk)(n-1)
+          = sqrt(pi(shell)) dn[n-1] u_bulk(n-2),
+
+    because `u_bulk` vanishes at the trap shell (Dirichlet) and `up[n-1] = 0`,
+    leaving one term.  Asymptotically
+
+        lambda_1 - lambda_2  ->  4 (q^2-1)^3 n q^{-n} / (q^2 (q^2+1)).
+
+    Computed through `exp(0.5 * trap_log_mass)` rather than
+    `sqrt(exp(trap_log_mass))`: the mass itself underflows float64 at
+    `n ~ 512 (q=2)` while its square root does not. """
+    h, up, dn, lp = rates(n, q)
+    un2 = bulk_moments(n, q, closed)[0]
+    return float(2.0*np.exp(0.5*trap_log_mass(n, q))*dn[-1]*abs(un2))
+
+
+def b_tunnelling(n, q, closed=True):
+    """ `additive_strong`'s slope, DERIVED:
+
+        b(n) = dn[n-1] |u_bulk(n-2)| E_pi|u_bulk| / lambda_1
+
+    The exponentially small splitting and the exponentially large trap
+    amplitude `1/sqrt(pi(shell))` cancel EXACTLY -- `b` is the product of an
+    `O(1/n)` rate, an `O(n^{3/2})` boundary value and an `O(1)` integral, and
+    nothing in it is exponential in `n`.  That cancellation is why `b` is
+    measurable to eleven digits at `n = 256` where the splitting it is built
+    from is thirty decades under the float64 floor
+    (`additive.stage_mixed_conditioning`). """
+    h, up, dn, lp = rates(n, q)
+    un2, E1, lam, mm = bulk_moments(n, q, closed)
+    return float(dn[-1]*abs(un2)*E1/lam)
+
+
+def stage_tunnelling(qs=(2, 3, 4, 5), verbose=True):
+    """ The splitting itself, against `eigh`, on the `n` where `eigh` can still
+    see it -- which is a short list and shrinks fast with `q`
+    (`stage_basis_wall`).  This is the half of the derivation that does NOT go
+    through the `l1` readout, so it is the one that can fail on its own.
+
+    Measured `delta_pred/delta_meas -> 1` like `1 + 1.4/n`:
+    `1.075 / 1.049 / 1.035` at `q=2`, `n = 24/32/48`, and the same approach at
+    `q = 3,4,5` over their (shorter) ranges. """
+    out = []
+    LAST = {2: 48, 3: 34, 4: 26, 5: 22}
+    for q in qs:
+        for n in range(12, LAST[q] + 1, 2):
+            lam1, lam2, P, e = cluster_projector(n, q)
+            meas = float(lam1 - lam2)/(2.0*lam1)
+            pc = splitting_tunnelling(n, q, True)/(2.0*lam1)
+            pe = splitting_tunnelling(n, q, False)/(2.0*lam1)
+            out.append(dict(n=n, q=q, delta_measured=meas,
+                            delta_tunnelling_closed=pc,
+                            delta_tunnelling_exact_bulk=pe,
+                            ratio_closed=pc/meas, ratio_exact_bulk=pe/meas,
+                            n_times_excess=float(n*(pc/meas - 1.0))))
+            if verbose:
+                print(f'  q={q} n={n:>3}: (lam_1-lam_2)/2lam measured '
+                      f'{meas:.5e} | tunnelling {pc:.5e} (closed u_bulk, '
+                      f'ratio {pc/meas:.4f}) {pe:.5e} (exact u_bulk, ratio '
+                      f'{pe/meas:.4f}) | n(ratio-1) '
+                      f'{n*(pc/meas - 1.0):.3f}')
+        assert abs(out[-1]['ratio_closed'] - 1.0) < 0.12, \
+            (f'q={q}: the two-level tunnelling splitting misses the measured '
+             f'one by {out[-1]["ratio_closed"]:.4f} at its largest n')
+    return out
+
+
+B_DERIVED_NS = {2: (24, 32, 48, 64, 96, 128, 192, 256),
+                3: (24, 32, 48, 64, 96, 128, 192, 256),
+                4: (24, 32, 48, 64, 96, 128, 192, 256),
+                5: (24, 32, 48, 64, 96, 128, 160, 192)}
+
+
+def stage_b_derived(ns=None, qs=(2, 3, 4, 5), verbose=True):
+    """ `b(n)` DERIVED, against `additive.py`'s fit, in two ablation levels --
+    and then the asymptotic constant `c_q`, with the ablation that refutes
+    `sqrt(pi/2)`.
+
+    Level 0 (mechanism only, no profile approximation): `b` from the exact
+    Dirichlet bulk member.  Level 1: the same with the closed form `G_bulk`
+    substituted.  Both come back `1 + O(1/n)` against the fitted `b`, and the
+    excess `n(pred/fit - 1)` is flat -- `0.75 -> 0.60` over `n = 64..256` at
+    `q = 2`.
+
+    **The period-`q^2` oscillation is reproduced, and that is the sharp part.**
+    `b(n)/sqrt(n)` is NOT monotone at `q >= 3`: it carries a modulation of
+    relative amplitude `~5%` at `q = 4`, exactly periodic in `n` with period
+    `q^2` and locked to `frac(n/q^2)` (`stage_b_oscillation`).  Its mechanism
+    is `E_pi|u_bulk|`: `pi` peaks at `|a| = n/q^2`, which is where `u_bulk`'s
+    node sits, so the `l1` integrand has a kink at the peak of the measure and
+    the lattice sum depends on where the node falls between two integer shells.
+    The derived `b` carries the same modulation because it contains the same
+    lattice sum, so `pred/fit` stays flat across it.
+
+    THE ASYMPTOTIC CONSTANT, and how it is settled.  Two independent readings,
+    and neither is a decimal recognition:
+
+      * `b_derived/sqrt(n) -> c_q` analytically -- `dn[n-1] = 2 w0/n` exactly,
+        `|u_bulk(n-2)| -> (q^2-1)^{3/2} n^{3/2}/q^2` from the closed form, and
+        `E_pi|u_bulk| -> sqrt(2/pi)` -- with `b_derived/b_fit -> 1` measured at
+        `q = 2,3,4,5`.
+      * the ablation, at `q = 2` only, where it is meaningful:
+        `n(1 - b/(c_2 sqrt n))` is **flat at 7.40, 7.28, 7.21, 7.18, 7.17** over
+        `n = 24..256`, while the same quantity with `sqrt(pi/2) = 1.2533` in
+        place of `c_2 = 1.24378` **drifts 7.52 -> 7.64 -> 8.10 -> 9.07**.  A
+        wrong leading constant surfaces as a subleading coefficient that will
+        not sit still, and that is the test -- not the `0.8%` between the two
+        decimals.
+
+    READ THE FLATNESS WITH ITS GRID.  `n = 24, 32, 48, ... 256` is
+    `frac(n/q^2) = 0` at every point for `q = 2` and `q = 4` (periods 4 and 16),
+    so those two columns sit at one phase of the modulation above and are flat;
+    at `q = 3, 5` the same `n` sample the phase pseudo-randomly and the
+    modulation dominates the `1/n` term (`n(1-.)` runs `3.9`-`4.4` at `q = 3`
+    and `2.1`-`5.3` at `q = 5`).  That is not a failure of `c_q` -- the
+    `b_derived/b_fit` column is `1 + O(1/n)` at every `q` regardless, because
+    the derived `b` carries the same modulation.  It is why the flatness
+    ablation is quoted at `q = 2` and the derivation at all four. """
+    from families.graphs.complete import additive as AD
+    out = []
+    for q in qs:
+        for n in (ns or B_DERIVED_NS[q]):
+            b, T0, res, lam = AD.mixed_slope(n, q)
+            b1 = b_tunnelling(n, q, True)
+            try:
+                b0 = b_tunnelling(n, q, False)
+            except Exception:                                # pragma: no cover
+                b0 = float('nan')
+            c = c_additive(q)
+            r = b/(c*np.sqrt(n))
+            rp = b/(np.sqrt(np.pi/2)*np.sqrt(n))
+            out.append(dict(
+                n=n, q=q, b_fit=b, T_0_fit=T0, fit_residual=res,
+                b_derived_closed=b1, b_derived_exact_bulk=b0,
+                ratio_closed=b1/b, ratio_exact_bulk=b0/b,
+                n_times_excess=float(n*(b1/b - 1.0)),
+                c_q=c, b_over_c_sqrt_n=float(r),
+                n_times_deficit=float(n*(1.0 - r)),
+                n_times_deficit_if_sqrt_pi_over_2=float(n*(1.0 - rp))))
+            if verbose:
+                print(f'  q={q} n={n:>4}: b_fit {b:11.5f} | derived '
+                      f'{b1:11.5f} (closed, ratio {b1/b:.5f}) '
+                      f'{b0:11.5f} (exact bulk, ratio {b0/b:.5f}) | '
+                      f'b/(c_q sqrt n) {r:.5f}, n(1-.) {n*(1-r):6.3f}'
+                      + (f' | with sqrt(pi/2) in place of c_2: '
+                         f'{n*(1-rp):6.3f}' if q == 2 else ''))
+        big = [r for r in out if r['q'] == q and r['n'] >= 96]
+        assert max(abs(r['ratio_closed'] - 1.0) for r in big) < 2e-2, \
+            f'q={q}: the derived b misses the fitted b by more than 2% at n>=96'
+    return out
+
+
+def stage_b_oscillation(q=4, lo=30, hi=72, verbose=True):
+    """ `b(n)/sqrt(n)` is periodic in `n` with period `q^2`, not monotone.
+
+    Measured at `q = 4` over `n = 30..72`: a clean `5%` peak-to-trough
+    modulation whose phase is `frac(n/q^2)` -- maximum at `frac = 1/2`, minimum
+    at `frac ~ 7/8`, and the `a + bT` fit's own residual rises from `1e-11` to
+    `1e-3` in the band `frac in [0.75, 0.92]`, where a shell crosses `u_bulk`'s
+    node inside the fitted window.
+
+    WHY THIS MATTERS BEYOND BEING A CURIOSITY: `n = 16, 20, ..., 64` is
+    `frac = 0` at `q = 2` (period 4) at every point, so a fit taken on that
+    grid samples ONE PHASE of the modulation and reads its amplitude into the
+    constant.  At `q = 4, 5` the same grid samples the phase pseudo-randomly
+    and a `sqrt(n)(c + d/n)` fit on it has no valid residual.  The derived
+    `b` (`stage_b_derived`) carries the modulation, so the ratio to it is flat
+    where a smooth model is not. """
+    from families.graphs.complete import additive as AD
+    out = []
+    for n in range(lo, hi + 1):
+        b, T0, res, lam = AD.mixed_slope(n, q)
+        out.append(dict(n=n, q=q, b_over_sqrt_n=float(b/np.sqrt(n)),
+                        frac_n_over_q2=float((n/(q*q)) % 1.0),
+                        fit_residual=res,
+                        ratio_to_derived=float(b_tunnelling(n, q, True)/b)))
+        if verbose:
+            print(f'  q={q} n={n:>3}: b/sqrt(n) = {b/np.sqrt(n):8.5f}  '
+                  f'frac(n/q^2) = {(n/(q*q)) % 1.0:5.3f}  fit res {res:8.1e}'
+                  f'  derived/fit {out[-1]["ratio_to_derived"]:.5f}')
+    v = np.array([r['b_over_sqrt_n'] for r in out])
+    span = float(v.max()/v.min() - 1.0)
+    assert span > 2e-2, \
+        ('the q=4 modulation of b/sqrt(n) has vanished; the phase claim below '
+         'was measured at 5% peak-to-trough')
+    return out
+
+
 def stage_basis_wall(qs=(2, 3, 4, 5),
                     ns=(16, 24, 32, 40, 48, 56, 64, 80), verbose=True):
     """ WHERE THE PAIR'S BASIS STOPS BEING DETERMINED, per `q`, measured rather
@@ -883,6 +1148,13 @@ def predict(ns, qs):
     t += sum(3*eigh*n**3 for n in (6, 9, 12, 24))
     t += sum(len(qs)*4*eigh*n**3 for n in ns)
     t += sum(2*eigh*n**3 for n in (64, 128, 256))
+    # stage_tunnelling / stage_b_derived / stage_b_oscillation: the last two
+    # refit `additive.mixed_curve`, which is ~25n depth-steps on a 2n-state
+    # sparse chain.  Measured rate ~3e7 state-depths/s (additive.py's loop).
+    t += sum(4*eigh*n**3 for n in range(12, 50, 2))
+    t += sum(2*50*n*2*n/3e7 for q in (2, 3, 4, 5)
+             for n in B_DERIVED_NS[q])
+    t += sum(50*n*2*n/3e7 for n in range(30, 73))
     return dict(seconds=t + 2.0,
                 detail=f'label gate ~{sum(2*ge*(1 << n)**3 for n in (6,8)):.1f} s, '
                        f'the rest is tridiagonal solves at n <= {max(ns)}')
@@ -920,6 +1192,12 @@ def main():
         gl = stage_gaussian_limit()
         print('\nwhat the cluster does to additive_strong (two thirds of it)')
         ad = stage_additive_shape()
+        print('\nthe TUNNELLING SPLITTING, against eigh where eigh can see it')
+        tu = stage_tunnelling()
+        print('\nb(n) DERIVED, two ablation levels, and the constant c_q')
+        bd = stage_b_derived()
+        print('\nb(n)/sqrt(n) is periodic in n with period q^2 -- q = 4')
+        bo = stage_b_oscillation()
         print('\nan exact whole-spectrum coincidence, recorded not used')
         sc = stage_spectral_coincidence()
         print('\nreport only: the two sectors side by side')
@@ -934,7 +1212,10 @@ def main():
                chain_gate=gate, label_gate=lab, ladder=lad, projector=proj,
                pointwise=pw, equation=eq, trap=tr, trap_equation=te,
                basis_wall=bw, gaussian_limit=gl,
-               additive_shape=ad, spectral_coincidence=sc,
+               additive_shape=ad, tunnelling=tu, b_derived=bd,
+               b_oscillation=bo,
+               c_additive={q: c_additive(q) for q in (2, 3, 4, 5)},
+               spectral_coincidence=sc,
                sector_comparison=cmp_)
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(os.path.join(here, 'reference'), exist_ok=True)

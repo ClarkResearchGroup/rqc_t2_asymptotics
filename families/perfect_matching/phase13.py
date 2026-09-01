@@ -531,22 +531,58 @@ def stage_plateau():
 
 
 # --------------------------------------------------------------------- sweep
-def stage_sweep():
+#: The depths `stage_sweep` records the RELATIVE argmax metadata at, out of
+#: the `T = 1..40` it propagates.
+#:
+#: **`1, 2, 3` are in it because the claim is FALSE at two of them**, and that
+#: is exactly why one depth was not enough.  Until this pass every `argmax_h`
+#: / `argmax_h_ties` / `extremal_row_share` row in this section carried
+#: `T = 16` and the table row it fed said "same-sign worst row is `h = n`,
+#: tied with `h = 0`" with no depth at all -- while at `T = 1` the argmax is
+#: `h = n/2`, beating the `h = 0` row by `4.96x` at `n = 8` rising to
+#: `115.97x` at `n = 32`, and at `T = 2` it is `h in {1, n-1}` (audit F59).
+#: The values were never wrong -- `relative_weak` is the max over `h` at every
+#: depth -- only the metadata claim was, and it was unfalsifiable because it
+#: was recorded at one depth.
+SWEEP_REPORT_T = (1, 2, 3, 4, 8, 16, 24, 32, 40)
+
+
+def stage_sweep(lo=4, hi=80):
     """ The pair chain across `n`: exact `eps_r`, its argmax over `h`, ties.
 
     This is the step that extends the dominant-row claim past `n = 10`.  Every
     argmax carries a tie count (`PATTERN.md` section 2.1) and the curve is
     above the floor everywhere reported.  Cheapest-first and checkpointed, so a
     120 s window always yields rows.
+
+    **THE ARGMAX IS RECORDED AT NINE DEPTHS AND ITS SET IS COUNTED OVER ALL
+    FORTY**, in `addsweep`'s shape (`argmax_h_sets_seen`), because one depth
+    could not falsify the claim it was supporting -- see `SWEEP_REPORT_T`.
+    The extra cost is one `argmax` per column of a propagation that already
+    happens.
+
+    `lo`/`hi` let a 120 s window take a slice; the section is MERGED, not
+    replaced, so two windows compose.  The whole sweep is ~185 s measured
+    (`23.7 s` at `n = 80` alone, growing like `n^4.6`), so it does not fit in
+    one and never did -- it was previously written as a single run that
+    happened to be launched under the overnight cap.
     """
-    rows = []
+    rows = _load_section('sweep')
+    deadline = cap.hard_cap(120)
     depths = list(range(1, 41))
     # Upper limit is MEMORY, not time: the DP holds every count vector at
     # level n, C(n+3,3) of them, each an array of up to (n/2+1)^2 floats.
     # Measured on the pinned interpreter: 0.66 GB at n=64, 1.15 at n=72,
     # 1.89 at n=80, growing like n^4.  Time at n=80 is 24 s, well inside the
     # cap, so quoting a time-based reach here would name the wrong constraint.
-    for n in range(4, 81, 2):
+    for n in range(lo, hi + 1, 2):
+        # measured anchor, not a formula: 23.7 s at n = 80, scaling n^4.6.
+        pred = 23.7*(n/80.0)**4.6
+        if cap.remaining(deadline) < pred + 5.0:
+            print(f'stopping before n={n}: {cap.remaining(deadline):.0f}s '
+                  f'left against a {pred:.0f}s estimate. Resume with '
+                  f'`sweep {n} {hi}`.')
+            break
         t0 = time.time()
         dp = LU.matching_dp(n, 2)
         curves = []
@@ -556,26 +592,60 @@ def stage_sweep():
         A = np.array(curves)
         eps = A.max(axis=0)
         cost = round(time.time() - t0, 3)
+        rows = [r for r in rows if r['n'] != n]
         for i, T in enumerate(depths):
             record(rows, n=n, T=T, value=float(eps[i]),
                    route='pair_chain', cost_seconds=cost)
-        best = A[:, 15]
-        ties = int(np.sum(best >= best.max()*(1 - 1e-10)))
-        arg = [h for h in range(n + 1) if best[h] >= best.max()*(1 - 1e-10)]
-        record(rows, n=n, T=16, notion='argmax_h', value=arg,
-               route='pair_chain')
-        record(rows, n=n, T=16, notion='argmax_h_ties', value=ties,
-               route='pair_chain')
-        shell_share = best[0]/best.max()
-        record(rows, n=n, T=16, notion='extremal_row_share', value=
-               float(shell_share), route='pair_chain')
+
+        def _arg(k):
+            """ `(argmax weight set, tie count, h=0 share)` at depth index
+            `k`.  Same relative tie tolerance as `ADD_TIE_REL` on the additive
+            side; an ABSOLUTE one declares every weight tied once the curve
+            has decayed, which is a statement about the constant. """
+            col = A[:, k]
+            top = col.max()
+            hs = [h for h in range(n + 1) if col[h] >= top*(1 - 1e-10)]
+            return hs, len(hs), float(col[0]/top)
+
+        sets = [tuple(_arg(k)[0]) for k in range(len(depths))]
+        uniq = sorted(set(sets))
+        for T in SWEEP_REPORT_T:
+            k = depths.index(T)
+            arg_T, ties_T, share_T = _arg(k)
+            record(rows, n=n, T=T, notion='argmax_h', value=arg_T,
+                   route='pair_chain',
+                   unit='query-row Hamming weight, RELATIVE readout')
+            record(rows, n=n, T=T, notion='argmax_h_ties', value=ties_T,
+                   route='pair_chain', unit='count of WEIGHTS')
+            record(rows, n=n, T=T, notion='extremal_row_share',
+                   value=share_T, route='pair_chain',
+                   unit='ratio, the h=0 row over the max over h')
+        # THE FIELD THAT MAKES THE CLAIM FALSIFIABLE (F59), `addsweep`'s
+        # shape: how many distinct argmax sets occurred over T = 1..40.  `1`
+        # is the claim; anything else means the argmax moves with depth and
+        # a single-depth record was never entitled to state it.
+        record(rows, n=n, T=None, notion='argmax_h_sets_seen',
+               value=len(uniq), route='pair_chain',
+               unit=f'count of distinct argmax sets over T={depths[0]}..'
+                    f'{depths[-1]}')
+        record(rows, n=n, T=None, notion='argmax_h_sets', value=
+               [list(u) for u in uniq], route='pair_chain',
+               unit='the distinct argmax weight sets themselves')
+        record(rows, n=n, T=None, notion='argmax_h_first_stable_T',
+               value=next((depths[k] for k in range(len(depths))
+                           if all(s == sets[-1] for s in sets[k:])), None),
+               route='pair_chain',
+               unit='smallest T from which the argmax set no longer moves')
+        arg, ties, shell_share = _arg(depths.index(16))
         line = []
         for lv in LEVELS:
             d = crossing_depth(depths, list(eps), lv)
             record(rows, n=n, notion=f'depth_to_reach_{lv:g}', value=d,
                    route='pair_chain', cost_seconds=cost)
             line.append('n/a' if d is None else f'{d:8.4f}')
-        print(f'n={n:3d}  depths {" ".join(line)}  argmax h={arg} ties={ties}'
+        print(f'n={n:3d}  depths {" ".join(line)}  argmax@16 h={arg} '
+              f'ties={ties} sets seen {len(uniq)} stable from T='
+              f'{next((depths[k] for k in range(len(depths)) if all(s == sets[-1] for s in sets[k:])), None)}'
               f'  h=0 share {shell_share:.6f}  ({cost:.1f}s)')
         write(rows, 'sweep')
 

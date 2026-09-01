@@ -1849,6 +1849,85 @@ six simple eigenvalues} ($0.4102$, $0.3748$, $0.3468$, $0.3366$, \dots). So:
 \end{itemize}
 \end{remark}
 
+%% T26 (Theo).  The taxonomy below classifies a clustered top by what its
+%% CANONICAL BASIS is, which is the question an l1 readout asks and which
+%% rem:notdegenerate's clustered-vs-degenerate cut does not answer.  It also
+%% narrows rem:exactdegen's second bullet, which is stated for every exact
+%% degeneracy and holds for G-isotypic ones.
+
+\begin{remark}[three shapes of a clustered top, classified by what its canonical
+basis is]\label{rem:planetaxonomy}
+Remark~\ref{rem:notdegenerate} separates \emph{clustered} from \emph{degenerate}
+by the size of $g_{\rm in}$. That is the right first cut and it does not settle
+the question an $\ell^1$ readout asks, which is whether the plane has a canonical
+basis at all and whether the splitting inside it can be computed. Classify
+instead by the compression of $K$ to the plane
+(\texttt{convergence\_reductions.tex} \texttt{lem:planesplit}, cited by name
+because it lives in another file): in any orthonormal basis $\{v_1,v_2\}$ of a
+top-two plane, with $d_i$ the diagonal and $W$ the off-diagonal,
+$(\lambda_1-\lambda_2)^2=(d_1-d_2)^2+4W^2$. \textbf{Which of the two terms is the
+splitting is a property of the basis, not of the family}, and all three arms
+below are live on this grid:
+
+\begin{enumerate}
+  \item \textbf{Symmetry split.} The two members lie in different eigenspaces of
+        an automorphism $K$ commutes with, so $W=0$ \emph{exactly} in that basis
+        and $\lambda_1-\lambda_2=|d_1-d_2|$. The basis is fixed by the operator,
+        both members are well posed, and no solver is needed to find it.
+        \texttt{graphs/path}'s mixed plane is this one, split by reflection
+        parity --- and there $d_1=d_2$ as well, i.e.\ the plane is
+        \emph{exactly} degenerate, so both terms vanish and there is no splitting
+        to compute. That combination is the easy case twice over: the cluster
+        costs the truncation nothing (Remark~\ref{rem:exactdegen}) \emph{and} the
+        members are individually meaningful.
+  \item \textbf{Localized/smooth split.} One direction of the plane is supported
+        on $O(1)$ labels. Killing it by a Dirichlet condition and solving what is
+        left gives the other, $d_1=d_2$ holds to the ratio test of
+        \texttt{convergence\_reductions.tex} \texttt{cor:balancedsplit}(3), and
+        $\lambda_1-\lambda_2=2|W|$ with $W$ a single matrix element.
+        \texttt{graphs/complete}'s mixed plane is this one. Here the splitting is
+        $\Theta(q^{-n})$ and \emph{is} the leading term of an $\ell^1$ readout
+        (Remark~\ref{rem:sgin}), so the plane's two arms differ not in difficulty
+        but in what has to be computed.
+  \item \textbf{Two smooth profiles.} Neither direction is localized and no
+        symmetry separates them. There is no canonical basis; only
+        $P_r$-measurable quantities are well posed, and the honest state is
+        projector-only, with the profile question recorded as not posed at this
+        rank rather than answered in a basis nobody chose.
+\end{enumerate}
+
+\noindent\textbf{Which arm you are in is decided by objects you already have, and
+not by the eigenvectors.} The cluster projector's diagonal is basis-free and
+comes out of the rank step: mass $\approx1$ on a single label or shell says arm
+2, a smooth spread says arm 3. Arm 1 is settled by exhibiting the commuting
+automorphism and checking it has \emph{distinct} characters on the plane, which
+is a property of the graph and of the projector. \textbf{Reading the arm off the
+individual eigenvectors is the one route that cannot work}, since below the
+resolution floor those are a draw from the solver's basis
+(Remark~\ref{rem:sgin}, third clause).
+
+\textbf{One narrowing of Remark~\ref{rem:exactdegen}'s second bullet, which is
+stated for every exact degeneracy and holds for a $G$-isotypic one.} That bullet
+says the individual eigenvectors of an exactly degenerate eigenspace are
+undefined and only $P_r$-measurable quantities are well posed. \textbf{The
+condition is that the eigenspace be isotypic} --- in particular
+$G$-irreducible, which is the case it was measured on
+(\texttt{perfect\_matching}'s $S_n$ multiplets, where Schur is exactly what makes
+$\Gamma$ scalar in \texttt{convergence\_reductions.tex} \texttt{lem:cutbasis}).
+When the eigenspace instead decomposes into \emph{distinct} isotypic components,
+that decomposition is canonical and its pieces are well posed; the residual
+ambiguity is a rotation \emph{within each component}, not within the whole
+eigenspace. \textbf{[VERIFIED here]} On \texttt{graphs/path}'s exactly degenerate
+top mixed plane the reflection restricted to the plane has eigenvalues
+$\{+1,-1\}$ --- trace $1.7\times10^{-15}$ or below at $n=6,8$, $q=2,3$ --- so the
+two characters are one-dimensional each and both members are determined. Computed
+from the dense sector kernel and the label-reversal permutation, so it does
+\emph{not} rest on that family's closed-form eigenvector claim, which is under
+audit; nothing in this remark does. The practical consequence is the one that
+matters for the $\ell^1$ notions, which need the members separately and which
+Remark~\ref{rem:exactdegen} as written would forbid there.
+\end{remark}
+
 \subsection{Truncating at a cluster}
 
 \begin{definition}[cluster, inner and outer gap]\label{def:cluster}

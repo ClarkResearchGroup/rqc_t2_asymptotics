@@ -514,7 +514,10 @@ produces that shape. Measured on `graphs/complete`'s mixed sector: summing
 reproduces the exact `additive_strong` curve to `1.0000` at every `(n, T)`
 tested, while `eps_a / lambda_1^T` covers a factor `2.34` across the window a
 constant amplitude would be fitted on. **So carry the projector for the
-amplitude and the members' eigenvalues for the curve.** §2.4's `kappa_C` is the
+amplitude and the members' eigenvalues for the curve.** **Where those
+eigenvalues come from is §2.5b's `r > 1` branch, which derives the splitting
+from the canonical basis** — twice a single matrix element at a localized/smooth
+pair — and gets it at sizes where `eigh` returns `0.0`. §2.4's `kappa_C` is the
 number that says which of the two situations you are in — compute it before
 treating any cluster as one rate — and §C is where the `l1` readout's
 consequences are worked.
@@ -2555,6 +2558,201 @@ against a multiple of the measured splitting, not against a fixed tolerance** �
 the fixed tolerance fails at exactly the `n` where the two objects are most
 worth comparing.
 
+**Then get the splitting — and on an `l1` readout get it before you read any
+curve off the members, because it is not a refinement. It is the leading term.**
+The canonical basis you have just built already determines it, and this is the
+move the branch was missing.
+
+**The identity first, because it is unconditional and it names the two cases.**
+For *any* orthonormal basis `{v_1, v_2}` of the plane, with `d_1, d_2` the
+diagonal and `V` the off-diagonal of `K` in that basis,
+
+```
+(lambda_1 - lambda_2)^2  =  (d_1 - d_2)^2  +  4 V^2
+```
+
+identically — it is the `2x2` compression, whose two eigenvalues *are* the
+cluster's. So "the splitting is twice the off-diagonal" is never a fact about a
+family; it is a fact about a **basis**, true exactly when `d_1 = d_2`. Both
+extremes occur on this grid:
+
+- **Symmetry split.** The two members lie in different eigenspaces of an
+  automorphism `K` commutes with, so `V = 0` **exactly** and the splitting is
+  `|d_1 - d_2|`. `graphs/path`'s mixed plane is this — the reflection-parity
+  split — and there `d_1 = d_2` as well: the doublet is *exactly* two-fold
+  (§2.4), measured to 15 digits at `n = 6, 8, 10`, `q = 2, 3`. Nothing to
+  compute, and the projector carries the curve too.
+- **Localized/smooth split.** `d_1 = d_2` and the splitting is `2|V|`, with `V`
+  a **single matrix element**. That is `graphs/complete`'s mixed plane, worked
+  below.
+
+**The move, at a localized/smooth pair.** Write `t` for the normalised indicator
+of the localized support and `u` for the Dirichlet member. Then
+
+```
+lambda_1 - lambda_2  =  2 |<t, K u>_pi| ,    <t, K u>_pi = sqrt(pi(supp t)) (K u)(x*)
+```
+
+and on this pair `(K u)(x*)` collapses: `u` vanishes on `supp t` by the Dirichlet
+condition that defined it, so the diagonal term drops and what survives is one
+hop per **live neighbour of the support**. **Count them rather than inheriting
+"a single term"** — a support at the end of the label range with one live
+neighbour gives one term; an interior support gives two.
+
+Worked: `graphs/complete` mixed, `t = u_trap` on the shell `|a| = n-1`, whose
+only live neighbour is `|a| = n-2` because the shell above is the unreachable
+all-ones label (`up[n-1] = 0`):
+
+```
+lambda_1 - lambda_2  =  2 sqrt(pi_sh) dn[n-1] |u_bulk(n-2)|
+```
+
+against `eigh` where `eigh` still resolves the pair: ratio `1.040, 1.020, 1.013`
+at `n = 16, 24, 32`, `q = 2`, taking `u` from the Dirichlet solve — `1 + O(1/n)`
+with `n x` excess flat at `0.63, 0.48, 0.43`.
+
+**The condition is `d_1 = d_2` to within `V` itself, and `V` is exponentially
+small — so no `1/n` identity delivers it.** The degeneracy identity that makes
+the cluster exist (`theta_1 = 2 w0`, below) holds only in the leading order of
+`1/n`, and **the pair you would naturally check fails the condition by decades**.
+`graphs/complete` mixed, `q = 2`, Dirichlet eigenvalue against the **bare**
+indicator's diagonal `1 - dn[n-1]`:
+
+| `n` | `d_1 - d_2`, bare pair | `d_1 - d_2`, dressed pair | `V` |
+|---|---|---|---|
+| 16 | `4.20e-3` | `9.8e-6`  | `3.74e-4` |
+| 24 | `1.66e-3` | `1.0e-9`  | `2.76e-6` |
+| 32 | `8.87e-4` | `4.9e-14` | `1.58e-8` |
+| 48 | `3.77e-4` | at `eps_mach` | `3.94e-13` |
+
+The bare diagonals differ by `O(1/n^2)` — **four decades above `V` at `n = 32`
+and eleven at `n = 48`**. Taken at face value that says the splitting is
+`O(1/n^2)`, and the `l1` derivation below is wrong by eleven decades. It does
+not, because **the bare indicator is not the plane's member**: it is off it by
+`Theta(n^{-1/2})`, as the worked instance below says. **Dress it** — use the
+normalised `P e_{n-1}`, which the projector hands you and which needs no access
+to the individual modes — and the mismatch collapses to `O(n V^2)`, far below
+`V`; in that basis `2|V|` reproduces `lambda_1 - lambda_2` to `1e-4` relative at
+`n = 16` and to the last digit from `n = 24`.
+
+**So the bare vector is admissible for computing `V` and not for checking the
+condition, and running the two together is the trap.** In `V` its error is
+`O(1/n)`, the same order as the profile's own; in `d_1 - d_2` its error *is* the
+quantity.
+
+**The cheap form of the check, and the one to run.** In any in-plane orthonormal
+basis `d_1 - d_2 = (lambda_1 - lambda_2) cos 2theta` and
+`2V = (lambda_1 - lambda_2) sin 2theta`, with `theta` the localized direction's
+angle to `u_1`. So **"equal diagonals" is exactly "the localized direction is a
+balanced 50/50 mixture of the two exact modes"** — the tunnelling doublet — and
+you test it on the mass the two modes put on the localized support, which this
+branch already asks you to measure, not by comparing two rates. Measured
+`cos 2theta = -0.014` at `n = 16`, `q = 2`, smaller at every larger `n`.
+
+**Why compute `V` when `eigh` returns the splitting: because past the basis wall
+it does not.** At `q = 2` it reads `3.7e-15` at `n = 56` and **`0.0` exactly**
+from `n = 64`. `V` is a Dirichlet solve — gapped at the family's own rate, so
+well conditioned — times a closed-form boundary value, and it is available at
+every `n` the notion is quoted at. **Invert the formula for the splitting at
+those sizes rather than reading `eigh`.**
+
+**And this is why it is a step and not a remark: on an `l1` readout the splitting
+is the leading term.** With the localized member on the argmax label `b`, the two
+exact modes take `u_{1,2}(b) = +- 1/sqrt(2 pi(supp t))` and the rank-2 deviation
+row is
+
+```
+w_T  =  [ (lambda_1^T - lambda_2^T) u  +  (lambda_1^T + lambda_2^T) t ]  /  (2 sqrt(pi(supp t)))
+```
+
+whose `l1` functional (§C) is `lambda_1^T` times a constant from the localized
+term, plus `lambda_1^T T (lambda_1 - lambda_2)/lambda_1` times
+`E_pi|u|/(2 sqrt(pi(supp t)))` — §0.3's factor **linear in `T`**, now in closed
+form. Substituting the splitting,
+
+```
+eps_a(T) = lambda_1^T b(n) (T - T_0(n)) ,    b(n) = (K u)(x*) E_pi|u| / lambda_1
+```
+
+and **`sqrt(pi(supp t))` cancels between the two lines**: the splitting carries
+it, the amplitude at the localized label carries its inverse. So `b` is a rate
+times a boundary value times an `L1` integral with **nothing exponential in it**,
+which is why it is measurable to eleven digits at `n = 256` where the splitting
+it is built from is thirty decades under the float64 floor. `T_0` does not come
+out of this and stays fitted.
+
+Worked, same cell: `b(n) = dn[n-1] |u_bulk(n-2)| E_pi|u_bulk| / lambda_1
+-> c_q sqrt n` with
+
+```
+c_q  =  2 (q^2-1)^{5/2} sqrt(2/pi) / (q^2 (q^2+1))
+```
+
+— `dn[n-1] = 2 w0/n` exactly, `|u_bulk(n-2)| -> (q^2-1)^{3/2} n^{3/2}/q^2` from
+the closed form, `E_pi|u_bulk| -> sqrt(2/pi)` from the Gaussian limit of `pi`;
+no fitted constant. `b_derived/b_fit` at `n = 128` reads `1.005, 1.001, 0.997,
+0.997, 1.001, 1.002` at `q = 2,3,4,5,6,7`, and `q = 6, 7` were added after the
+form was written. **A branch that stops at the projector produces none of this**,
+so at `r = 2` it cannot close an `l1` cell.
+
+**A third artefact of the apparatus, after the basis read off the solver and the
+wall quoted at one `(n, q)`: a fitted constant that is a property of your `n`
+grid.** Same shape as those two — a number describing the measurement rather
+than the object — arriving at the end of this branch, on the quantity you read
+off the members.
+
+**The mechanism, and it is general.** The smooth member is `pi`-orthogonal to the
+constant, so its node sits inside the bulk of `pi`; for a degree-1 member the
+node is at `pi`'s **mean**, hence within one label of `pi`'s peak. An `l1`
+functional of that member is therefore a lattice sum of an integrand with a
+**kink sitting on the peak of the measure**, and its value depends on where the
+node falls between two integer labels. That is a modulation **periodic in `n`**,
+not a `1/n` correction — and its amplitude is `Theta(1/n)`, **the same order as
+the `d/n` term you are about to fit**, which is why it cannot be averaged away.
+
+Measured on `graphs/complete` mixed: `b(n)/sqrt n` carries a modulation locked to
+`frac(n/q^2)`, period `q^2` because `pi`'s mean is `n/q^2`; detrended
+peak-to-trough `1.8 / 3.4 / 5.1 / 6.9 %` at `q = 2,3,4,5` over `n = 30..72`,
+minimum at `frac = 0` (node on a shell) and maximum near `frac = 1/2`. It lives
+**entirely in the `l1` factor**: `E_pi|u_bulk|` alone modulates by the same
+`5.0%` at `q = 4` while the rate-times-boundary-value factor is smooth to
+`1e-5`. And `n x` peak-to-trough is flat at `2.86, 2.61, 2.45` over windows at
+`n ~ 56, 88, 152` — the `Theta(1/n)` above.
+
+**What it does to a fit, and this is on the record as a wrong answer reported to
+the user.** The recorded grid `n = 16, 20, ..., 64` is `frac(n/q^2) = 0` at
+**every** point when `q = 2`. A `b = sqrt n (c + d/n)` fit on it samples one
+phase and reads that phase's offset into `c`: `1.25052` on the fit window then in
+force, `1.249` on the current one, against the true `1.243779` — `0.22%` from
+`sqrt(pi/2) = 1.253314`, inside the fit's own residual, and reported as plausibly
+that. At `q >= 3` the same grid samples the phase pseudo-randomly, the modulation
+dominates the `1/n` term, and the fit has **no valid residual at all**. **More
+`n` on that grid could not have settled it:** at `n = 256` the raw `b/sqrt n` is
+still `2.8%` below its limit.
+
+**Done when — test a candidate constant by whether the implied subleading term is
+flat, not by how close the constant looks.** Tabulate `n(1 - b/(c sqrt n))` and
+require it to settle; a wrong `c` surfaces as a subleading coefficient that will
+not sit still. At `q = 2`, `n = 24, 48, 96, 192, 256`: **`7.395, 7.229, 7.192,
+7.176, 7.172`** for the derived `c_2 = 1.243779` against **`7.521, 7.539, 7.867,
+8.582, 9.065`** for `sqrt(pi/2)`. The second diverges. The `0.77%` between the
+two constants is invisible; the drift is not.
+
+**Run that discriminator at a `q` whose phase is constant on your grid, or
+detrend first.** On this grid `q = 3` and `q = 5` sample the phase, `n(1 - .)`
+runs `3.93`–`4.41` and `2.16`–`5.32`, and it is reading modulation rather than
+the subleading term — so the flatness test is quoted at `q = 2` while the
+derivation is checked at all six `q`. That is rule 21 in its other direction:
+vary `q` to settle the *form*, but know which `q` your *residual* is legible at.
+
+**The suspicion to carry off this family:** any functional whose integrand is
+kinked, capped, or thresholded at a label that moves with `n` will alias against
+the label lattice. **A "smooth" ratio that is non-monotone in `n` at fixed `q` is
+the symptom** — plot it against `frac(n/p)` for the natural period `p` before
+fitting anything, and expect the amplitude to grow with `q`, since `pi`'s width
+in labels falls like `sqrt n / q` and a larger `q` resolves the kink with fewer
+lattice points.
+
 **Read the done-when per member, and expect their domains to differ.**
 "Uniformly down to and including the extremal label" is a criterion on the
 label the notion reads, and at `r > 1` no single member need reach it: where
@@ -2606,6 +2804,16 @@ bulk rate — so **every** level of that sector is two-fold, not just the top.
 Expect this wherever the label range ends in a trap or absorbing structure, and
 see §2.4 for what a spectrum doubled at every level does to which ranks are
 legal.
+
+**What that identity does not do is license the splitting step above, and it is
+the natural thing to cite for it.** `theta_1 = 2 w0` is exact as an identity
+between two *limits* and holds only to leading order in `1/n` between the two
+finite-`n` rates it equates — which is `O(1/n^2)` accuracy on a quantity the
+splitting step needs to exponential accuracy. It explains why the cluster is
+there; the `d_1 = d_2` that turns the splitting into twice an off-diagonal is a
+separate and much sharper statement about the **dressed** members, checked
+separately above. Citing the identity for both is right about one and four
+decades wrong about the other.
 
 **Why this comes before 2.6 and not after it.** Given a form for `u`, the
 eigenvalue is not a second guess: it falls out of the eigenvalue equation,
@@ -3676,6 +3884,14 @@ object — the dominant eigenvector — so this is where §2.5b pays for itself*
 on a family that has produced a semi-empirical `u_1` as an object, the additive
 amplitude is `[D]`, not `[F]`, and the closure becomes something you *ablate
 against* rather than something you assume (§C 2.8, rule 21).
+
+**At `r = 2` with a localized member there is a closed form too, and it is
+`T`-linear rather than a constant amplitude.** The splitting does not drop out,
+it multiplies `T`; §2.5b's `r > 1` branch derives both it and the resulting
+`eps_a = lambda_1^T b(n) (T - T_0(n))`, with `b` a rate times a boundary value
+times an `L1` integral and nothing exponential in it. Use that rather than
+fitting `b`, and read this section's `r = 1` formula as the degenerate case of
+it where the splitting is absent.
 
 **Assert `<pi, u_1> = 0` numerically rather than assuming it.** It is one
 reduction and it is simultaneously the check that what you are holding is the

@@ -2954,6 +2954,195 @@ claim}; reporting the amplitude's agreement without the ratio reports a
 conclusion without its licence.
 \end{remark}
 
+\subsection{The splitting of a rank-2 cluster: which term of the compression is
+the answer}
+\label{sec:planesplit}
+
+%% T26 (Theo), on the Manager's assignment.  PATTERN.md's 2.5b acquired a step
+%% that reads a rank-2 cluster's splitting off the canonical basis as "twice the
+%% off-diagonal".  The reason relayed with it -- "the two members have equal
+%% diagonals, and that IS the family's degeneracy identity theta_1 = 2 w_0" --
+%% is false at the precision the step needs (four decades at n=32, eleven at
+%% n=48), and the formula it licenses is nonetheless right.  This subsection
+%% separates the unconditional part (an identity) from the hypothesis (a
+%% property of the BASIS, never of the family), so the hypothesis stays visible
+%% the next time a family arrives with a clustered top.
+
+Lemma~\ref{lem:cutbasis} says what may be read off a subspace when the cut lands
+inside a multiplet. This subsection answers the neighbouring question: when the
+top is a \emph{pair}, what may be read off the pair's own $2\times2$, and in
+particular when the splitting $\lambda_1-\lambda_2$ --- which an $\ell^1$ readout
+needs and a quadratic one does not (the additive and measurable notions above;
+\texttt{approximations.tex} \texttt{rem:sgin}) --- is twice an off-diagonal
+matrix element.
+
+\begin{lemma}[the plane's compression]\label{lem:planesplit}
+\textbf{[DERIVED]} Assume \textbf{A6}, so that the sector kernel $K$ is
+self-adjoint in $L^2(\pi)$. Let $\lambda_1\ge\lambda_2$ be its top-two
+non-unit cluster and $V_2=\operatorname{span}(u_1,u_2)$ the corresponding plane.
+For \emph{any} $L^2(\pi)$-orthonormal basis $\{v_1,v_2\}$ of $V_2$, writing
+$d_i=\langle v_i,Kv_i\rangle_\pi$ and $W=\langle v_1,Kv_2\rangle_\pi$,
+\begin{equation}\label{eq:planesplit}
+(\lambda_1-\lambda_2)^2=(d_1-d_2)^2+4W^2 .
+\end{equation}
+Equivalently, with $\theta$ the angle of $v_1$ to $u_1$ inside the plane,
+\[
+d_1-d_2=(\lambda_1-\lambda_2)\cos2\theta,
+\qquad
+2|W|=(\lambda_1-\lambda_2)\,|\sin2\theta| .
+\]
+\end{lemma}
+
+\begin{proof}
+$V_2$ is $K$-invariant, and by \textbf{A6} the restriction $K|_{V_2}$ is
+self-adjoint, so in any orthonormal basis of $V_2$ it is the real symmetric
+matrix $\big(\begin{smallmatrix}d_1&W\\ W&d_2\end{smallmatrix}\big)$, whose eigenvalues
+are $\lambda_1,\lambda_2$. Then
+$(\lambda_1-\lambda_2)^2=(\operatorname{tr})^2-4\det
+=(d_1+d_2)^2-4(d_1d_2-W^2)$, which is \eqref{eq:planesplit}. For the second
+display put $v_1=\cos\theta\,u_1+\sin\theta\,u_2$ and
+$v_2=-\sin\theta\,u_1+\cos\theta\,u_2$ and expand.
+\end{proof}
+
+\begin{corollary}[which term is the splitting, and the condition is on a
+ratio]\label{cor:balancedsplit}
+\textbf{[DERIVED]} In the situation of Lemma~\ref{lem:planesplit}:
+\begin{enumerate}
+  \item if $d_1=d_2$ then $\lambda_1-\lambda_2=2|W|$;
+  \item if $W=0$ then $\lambda_1-\lambda_2=|d_1-d_2|$;
+  \item neither hypothesis holds exactly in a computed basis, and the
+        deficit of $2|W|$ is one-sided and \emph{quadratic} in the mismatch:
+        $2|W|\le\lambda_1-\lambda_2$ always, with
+        \[
+          \frac{\lambda_1-\lambda_2}{2|W|}
+          =\sqrt{1+\Big(\frac{d_1-d_2}{2W}\Big)^{2}} ,
+        \]
+        so \textbf{$2|W|$ is the splitting to relative accuracy $\eta$ if and
+        only if $|d_1-d_2|\le2\sqrt{2\eta}\,|W|$.}
+\end{enumerate}
+\end{corollary}
+
+\noindent\textbf{The reading, and it is why this is stated as a ratio.} Clause
+(3) is the whole practical content. ``The diagonals are equal'' is not a
+statement that can be discharged on its own, because $W$ is the scale against
+which the mismatch must be small, and in the cases where clause (1) is worth
+using $W$ is \emph{exponentially small in $n$}. So a family fact accurate to
+$O(n^{-2})$ --- for instance an identity between two relaxation rates that holds
+in the limit --- \textbf{does not license clause (1) at any $n$}, however exactly
+it is stated, and a reader who cites one for the other has confirmed a hypothesis
+four to eleven decades coarser than the one in use. \emph{Hypotheses of the form
+``two quantities agree'' must always be discharged against a named scale}; here
+the scale is $W$ and nothing else.
+
+\begin{remark}[the same vector, admissible for one use and not for the other:
+exact form, not exact object]\label{rem:baredressed}
+This is the shape that makes clause (1) hard to check honestly, and it is not
+local to one family. A \emph{localized} member of a cluster plane is typically
+available in closed form --- the normalised indicator $t$ of a shell, an orbit,
+or a single label --- while the plane's actual member is the normalised
+projection $\Pi_{V_2}t$, and the two differ by an angle that is small in $n$ but
+is not zero. The closed form is then admissible in some uses and inadmissible in
+others \emph{within one derivation}:
+\begin{itemize}
+  \item \textbf{Admissible for the off-diagonal.} $W$ is a first-order quantity
+        in the localized direction, so substituting $t$ for $\Pi_{V_2}t$ perturbs
+        it by the angle, i.e.\ relatively $O(n^{-1/2})$ or better --- the same
+        order as the smooth member's own asymptotic error, hence free.
+  \item \textbf{Inadmissible for the diagonals.} $d_1-d_2$ is a
+        \emph{difference} of two nearly equal numbers with the leading terms
+        cancelling, so the substitution perturbs it by its own size and more.
+        The bare pair's mismatch is second order in the coupling and does
+        \emph{not} vanish; the dressed pair's does.
+\end{itemize}
+\textbf{[VERIFIED here]} On \texttt{graphs/complete}'s mixed plane at $q=2$
+(route: the killed-chain Dirichlet solve and the symmetrised chain of
+\texttt{families/graphs/complete/mixed\_eigenvector.py}; \textbf{no checked-in
+generator yet, and that is owed}), comparing the Dirichlet member against the
+\emph{bare} shell indicator $t$ on one hand and against the dressed
+$\Pi_{V_2}t$ on the other:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$n$ & $|d_1-d_2|$, bare pair & $|d_1-d_2|$, dressed pair & $|W|$ \\
+\midrule
+$16$ & $4.20\text{e-}3$ & $9.84\text{e-}6$  & $3.74\text{e-}4$ \\
+$24$ & $1.66\text{e-}3$ & $1.01\text{e-}9$  & $2.76\text{e-}6$ \\
+$32$ & $8.87\text{e-}4$ & $4.91\text{e-}14$ & $1.58\text{e-}8$ \\
+$48$ & $3.77\text{e-}4$ & at $\varepsilon_{\rm mach}$ & $3.94\text{e-}13$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The bare mismatch is $O(n^{-2})$: it exceeds $|W|$ by four decades at
+$n=32$ and eleven at $n=48$, so by Corollary~\ref{cor:balancedsplit}(3) the bare
+pair \emph{fails} the condition outright, and read literally it predicts a
+splitting $O(n^{-2})$ where the truth is $\Theta(q^{-n})$. The dressed pair
+passes it with room, and there $2|W|$ reproduces $\lambda_1-\lambda_2$ to
+$10^{-4}$ relative at $n=16$ and to the last stored digit from $n=24$. Using the
+bare vector for $W$ alone costs $1.040,1.020,1.013$ at $n=16,24,32$ ---
+$1+O(1/n)$, as the first bullet predicts.
+
+\textbf{Three instances of the same shape in one day, which is the reason to
+state it here rather than in a family doc.} (i) The localized member above is an
+exact closed form and an exact basis vector of its plane only to $O(n^{-1/2})$.
+(ii) On \texttt{perfect\_matching}, exact lumping licenses \emph{invariance} of
+the weight-constant subspace and was read as ``a weight-constant function is an
+exact eigenvector'' (measured residual $0.965$). (iii) Here, one vector is
+simultaneously fine for $W$ and eleven decades wrong for $d_1-d_2$.
+\textbf{Exact form is not exact object}, and the useful form of the warning is
+not ``do not use the closed form'' but \textbf{``say which use''} --- in both
+directions, since a blanket prohibition would have thrown away the one
+computation that makes the splitting available at all.
+\end{remark}
+
+\begin{remark}[the balanced-basis condition is measured, not
+proved]\label{rem:balancedunproved}
+Corollary~\ref{cor:balancedsplit}(1)'s hypothesis is discharged \emph{as a
+measurement} in the one family that uses it, and this document does not have a
+proof of it. Nothing instructed anywhere depends on the proof: the operative
+instruction is clause (3)'s ratio test, which is a check, and the statement below
+is the \emph{explanation} of why that check passes rather than its warrant. The
+distinction is what keeps the resulting amplitude a derivation rather than a
+coincidence, and it is recorded so that a later family does not inherit the
+conclusion as a general fact.
+
+\textbf{[VERIFIED here]} What is measured: on \texttt{graphs/complete}'s mixed
+plane the dressed mismatch is $O(nW^2)$ --- second order in the coupling, hence
+far below $W$ --- and not any order in $1/n$. Via the exact Feshbach form
+$\lambda-t=s^2G(\lambda)$ with the top Dirichlet pole split off, the residual
+$\delta=\mu-t-s^2G_{\rm reg}(\mu)$ reads $1.13\text{e-}5$, $1.08\text{e-}9$,
+$5.10\text{e-}14$ at $n=16,24,32$ ($q=2$; $5.56\text{e-}10$ at $n=16$, $q=3$),
+with $\delta/(nW^2)$ reading $5.0,5.9,6.4$ --- consistent with $O(nW^2)$ and
+\emph{not} settled to a constant. Equivalently the two wells' unperturbed levels
+agree to all polynomial orders in $1/n$, not merely to leading order.
+\textbf{Unproved.} A leading-order rate identity is what is available and, by
+Corollary~\ref{cor:balancedsplit}(3), it is not enough; what would prove it is an
+exact statement about the killed chain's top eigenvalue against the localized
+state's dressed energy, and we do not have one.
+\end{remark}
+
+\begin{remark}[what this buys: the splitting past the basis
+wall]\label{rem:splittingpastwall}
+The reason to compute $2|W|$ rather than to subtract two eigenvalues is that the
+subtraction stops working first. Where the cluster closes like $q^{-n}$,
+$\lambda_1-\lambda_2$ leaves \texttt{float64} entirely --- \textbf{[VERIFIED
+here]}, \texttt{graphs/complete} mixed, $q=2$: $3.7\times10^{-15}$ at $n=56$ and
+exactly $0.0$ from $n=64$ --- while $W$ is a product of a well-conditioned
+Dirichlet eigenproblem (gapped at the family's own relaxation rate, not at
+$g_{\rm in}$) and a closed-form boundary value, and is available at every $n$ a
+notion is quoted at. So on a clustered top the splitting is properly an
+\emph{output} of the canonical basis rather than a measurement taken from the
+solver; \texttt{numerics.tex} \S\texttt{sec:degentol}'s point that no fixed
+degeneracy tolerance survives a $q^{-n}$ pair is the same fact from the guard's
+side. \textbf{This matters only for readouts that need the members' rates
+separately} --- the $\ell^1$ and signed-linear readouts, i.e.\ the additive and
+measurable notions, where by \texttt{approximations.tex} \texttt{rem:sgin} the
+splitting multiplies
+$T$ and is the leading term. For a quadratic readout the projector suffices and
+none of this is needed.
+\end{remark}
+
 \section{Architecture assumptions}
 
 %% The audit trail. Every structural assumption the shared theory and shared

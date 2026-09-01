@@ -301,3 +301,126 @@ of a cluster. Two hits, both handled, and nothing else:
 `prop:orbitsymmetric`, `lem:orbitescape`, `prop:orbitdeficit`,
 `rem:orbitmulttest` are all projector or Dirichlet-form statements and need
 nothing. `epsilon_scaling.tex` reads amplitudes, not eigenvector components.
+
+---
+
+## 2026-09-01 — the r=2 splitting step (PATTERN.md §2.5b), and what licenses it
+
+**Landed in the `r > 1` branch:** the missing move (splitting from the canonical
+basis, and the `l1` amplitude that follows) and a third failure shape (a fitted
+constant that is a property of the `n` grid). Both verified before writing; the
+verification changed one thing materially.
+
+**The unconditional core, which is the piece worth remembering.** For any
+orthonormal basis `{v_1, v_2}` of a rank-2 cluster's plane, with `d_i` the
+diagonals and `V` the off-diagonal of `K` in that basis,
+
+    (lam_1 - lam_2)^2 = (d_1 - d_2)^2 + 4 V^2      identically.
+
+Nothing else is needed: it is the 2x2 compression, whose eigenvalues are the
+cluster's. Every "splitting = twice the off-diagonal" claim is this identity plus
+`d_1 = d_2`, and `d_1 = d_2` is a property of the **basis**, never of the family.
+Three canonical bases now seen on this grid, all three realised:
+
+| basis | `V` | `d_1 - d_2` | splitting |
+|---|---|---|---|
+| symmetry split (`graphs/path` mixed, reflection parity) | `0` exactly | `0` exactly | `0` — exact doublet, 15 digits |
+| localized/smooth (`graphs/complete` mixed) | `Theta(q^-n)` | `O(n V^2)` | `2|V|` |
+| two smooth profiles | no canonical basis; projector-only | — | not posed |
+
+**What I had to correct in the report I was handed.** The implementer's reason —
+"equal diagonals, and that IS the degeneracy identity `theta_1 = 2 w0`" — gives
+the right formula for a reason that does not hold at the precision needed.
+`theta_1 = 2 w0` is an identity between two *limits*; between the two finite-`n`
+rates it equates it is only leading-order, `O(1/n^2)`. Measured, `q = 2`,
+Dirichlet eigenvalue against the **bare** indicator's diagonal `1 - dn[n-1]`:
+
+| n | bare `d_1-d_2` | dressed `d_1-d_2` | `V` |
+|---|---|---|---|
+| 16 | 4.20e-3 | 9.84e-6 | 3.74e-4 |
+| 24 | 1.66e-3 | 1.01e-9 | 2.76e-6 |
+| 32 | 8.87e-4 | 4.91e-14 | 1.58e-8 |
+| 48 | 3.77e-4 | eps_mach | 3.94e-13 |
+
+Four decades wrong at `n = 32`, eleven at `n = 48`. The condition holds only for
+the **dressed** pair (normalised `P e_{n-1}` and its in-plane complement), where
+the mismatch is `O(n V^2)` — second order in the coupling, not any order in
+`1/n`. Verified by the exact Feshbach/secular route as well: with
+`lam - t = s^2 G(lam)` and the `j = 1` pole split off, the residual
+`mu - t - s^2 G_reg(mu)` runs `1.1e-5, 1.1e-9, 5.1e-14` at `n = 16, 24, 32`,
+i.e. `O(n V^2)`, so the two wells are degenerate **to all polynomial orders in
+`1/n`** and not merely to leading order. I could not prove that; it is measured.
+**Recorded as unproven** — it is the one load-bearing step here with no proof.
+
+Equivalent and cheaper: `d_1 - d_2 = (lam_1-lam_2) cos 2theta` and
+`2V = (lam_1-lam_2) sin 2theta`, so "equal diagonals" *is* "the localized
+direction is a balanced 50/50 mixture of the two exact modes" — the tunnelling
+doublet, testable on the mass the modes put on the localized support rather than
+by comparing two rates. `cos 2theta = -0.014` at `n = 16`, `q = 2`.
+
+**The `l1` payoff, re-derived independently and confirmed.** With the localized
+member on the argmax label, `w_T = [(lam_1^T - lam_2^T) u + (lam_1^T + lam_2^T)
+t] / (2 sqrt(pi_sh))`; the `l1` functional gives `lam_1^T` times a constant plus
+`lam_1^T T (lam_1-lam_2) E_pi|u| / (2 lam_1 sqrt(pi_sh))`, and
+`(lam_1-lam_2)/(2 sqrt(pi_sh)) = (K u)(x*)` kills the `sqrt(pi_sh)` exactly. So
+`b(n) = (K u)(x*) E_pi|u| / lam_1`, nothing exponential. `c_q` re-derived from
+scratch (binomial `pi` with `p = q^-2`, `E|u| -> sqrt(2/pi)`): agrees with
+`2 (q^2-1)^{5/2} sqrt(2/pi)/(q^2(q^2+1))`.
+
+**The grid artefact, mechanism attributed.** The modulation is *entirely* in the
+`l1` factor: `E_pi|u_bulk|` alone modulates `5.0%` at `q = 4` while the
+rate-times-boundary-value factor is smooth to `1e-5`. Amplitude is `Theta(1/n)`
+(`n x` peak-to-trough flat at 2.86, 2.61, 2.45 at `n ~ 56, 88, 152`) — **the same
+order as the `d/n` term being fitted**, which is why it corrupts the constant
+instead of averaging out. Phase extremes for the integral itself: min at
+`frac = 0`, max near `1/2`. The fitted `b`'s measured min sits near `frac = 7/8`
+instead, and that band is exactly where the `a + bT` fit's own residual jumps
+`1e-11 -> 1e-3`; do not read `b`'s phase extremes as the mechanism's.
+
+**Owed to `theory/`, not written (not editable this pass):** the identity and the
+three-way basis taxonomy are family-independent and belong beside
+`approximations.tex`'s `rem:exactdegen` / `lem:cutbasis`, with the localized/
+smooth case's `d_1 = d_2` recorded there as **measured, not proved**.
+
+### The theory pass that followed (same day)
+
+Written on the Manager's instruction. Three landings, and one thing I found on
+the way that was not in the assignment.
+
+- **`convergence_reductions.tex`, new `sec:planesplit`** (beside `lem:cutbasis`,
+  which answers the neighbouring question about cutting *inside* a multiplet):
+  `lem:planesplit` — the identity, **[DERIVED]**, citing **A6** and nothing else;
+  `cor:balancedsplit` — the three clauses, with (3) the operative one, stating
+  the hypothesis as a bound on the **ratio** `(d_1-d_2)/W` rather than on
+  `d_1-d_2`; `rem:baredressed` — the hazard, both directions, with the three
+  same-day instances; `rem:balancedunproved` — the `O(nW^2)` kept as measured,
+  with an explicit sentence that nothing instructed depends on it;
+  `rem:splittingpastwall` — what the lemma buys and for which readouts only.
+- **`approximations.tex`, new `rem:planetaxonomy`** beside `rem:exactdegen`: the
+  three arms, how to decide which arm you are in from objects you already have,
+  and the explicit instruction not to decide it from the individual
+  eigenvectors.
+- **`theory/README.md`**: both table rows extended; and two cells' literal `|`
+  inside code spans (`|O|`, `sum|c_i|`) escaped — pre-existing, same defect class
+  as commit *Two literal pipes broke the theory README table row*, and it was
+  breaking the rendering of the two rows I was extending.
+
+**The thing that was not in the assignment, and it is a narrowing of an existing
+shared claim.** `rem:exactdegen`'s second bullet says the individual eigenvectors
+of an exactly degenerate eigenspace are undefined and only `P_r`-measurable
+quantities are well posed. **That needs the eigenspace to be isotypic.** Where it
+splits into *distinct* characters the isotypic decomposition is canonical and the
+members are well posed; the residual freedom is a rotation *within* each
+component. Measured on `graphs/path`'s exactly degenerate top mixed plane: the
+reflection restricted to the plane has eigenvalues `{+1,-1}`, trace `<= 1.7e-15`
+at `n = 6, 8`, `q = 2, 3`. Computed from the dense sector kernel and the
+label-reversal permutation, deliberately **not** through `mixed_form.py`, because
+that family's closed-form exactness claim is under audit — nothing in the remark
+rests on it. This matters practically: the `l1` notions need that plane's members
+separately, and `rem:exactdegen` as written forbade it.
+
+**Still owed:** a checked-in generator for `sec:planesplit`'s numbers. They are
+tagged `[VERIFIED here]` with the route named and the absence of a generator
+stated in the text, which is the honest state but not the standard the
+`sec:orbitamplitude` numbers now meet (`tests/orbit_cut.py`). Suite 510/14
+after the pass.

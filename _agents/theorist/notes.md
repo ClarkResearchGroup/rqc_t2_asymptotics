@@ -523,3 +523,134 @@ coefficient `a_2` is `q`-dependent while `a_1` is not, which the mode-coupling
 picture should also explain and I did not push to that order.
 
 Suite untouched (no code changed).
+
+---
+
+## T28 — `graphs/path`'s three weak amplitudes, derived from the exact eigenvector
+
+Independent pass, deliberately uncontaminated: the Manager withheld the
+candidate constants and I did not open `families/graphs/path/asymptotics.py`,
+`theory.tex` or `working_notes.md`. What I did see before starting: the family
+`README.md`, which states the *ratio* `A_ac/A_rw = ((S+w)/(S+|w|))^2`,
+`S = cot(pi/2n)` — I reproduced that ratio and it agrees; the individual
+amplitudes were not in anything I read.
+
+### The results, all at general `q`, both parity blocks of the same-sign sector
+
+Write `theta = pi/n`, `Delta = q^2 - 2q cos theta + 1`, and
+
+```
+S     = cot(pi/2n)                       (= sum_{m=1}^{n-1} sin(pi m/n))
+|w|   = 2 q sin theta / Delta            (the wall term; w < 0)
+kappa = (q^2-1)/Delta
+nu    = q^-n
+```
+
+**Exact at every finite `n`, not asymptotic** (checked to machine precision
+against enumeration, `q=2,3,5`, `n=5..13`, both parities):
+
+```
+E_pi[raw_1^2] = (n/2) kappa (1-nu)/(1+nu)      in the even block (w != 0)
+              = (n/2) kappa (1+nu)/(1-nu)      in the odd block  (w  = 0)
+
+A_ac = (S-|w|)^2 / [(n/2) kappa (1-nu)/(1+nu)]
+A_rw = (S+|w|)^2 / [(n/2) kappa (1-nu)/(1+nu)]      (even block always wins)
+A_aw = sqrt(A_rw) * E_pi|u_1|
+```
+
+**Large `n`, leading term and first correction:**
+
+```
+A_ac = (8/pi^2)((q-1)/(q+1)) n [1 - (pi^2/n^2)(q/(q-1)^2 + 1/6)  + O(n^-4)]
+A_rw = (8/pi^2)((q-1)/(q+1)) n [1 + (pi^2/n^2)(3q/(q-1)^2 - 1/6) + O(n^-4)]
+A_aw = (4/pi^{3/2}) sqrt(n (q-1)/(q+1)) [1 + (q^2+4q+1)/(8(q^2-1) n) + O(n^-2)]
+```
+
+At `q=2`: `A_ac ~ A_rw ~ (8/(3 pi^2)) n = 0.270190 n`, `A_aw ~ 0.414761 sqrt(n)`.
+
+Remainders behave as claimed: relative residual x `n^4` flat at `438.75 /
+73.46 / 17.53` (`A_ac`, `q=2,3,5`), and x `n^2` flat at `1.69 / 0.68 / 0.32`
+for `A_aw`, over `n = 16..256`.
+
+### The crux, exactly where the Manager said to look
+
+Within one parity block `a -> (sigma_0..sigma_{n-2})` is a bijection onto
+`{0,1}^{n-1}`; with `s_j = 1-2 sigma_j`, `pi ∝ ((q-1)/(q+1))^{|a|}` is a
+nearest-neighbour Ising chain with **fixed** boundary spins `s_{-1} = +1`,
+`s_{n-1} = (-1)^p`. Its two-point function is
+
+```
+E[s_j s_l] = (rho^|j-l| + sigma rho^{n-|j-l|})/(1 + sigma rho^n),
+             rho = 1/q,  sigma = (-1)^p
+```
+
+— one number, `rho = 1/q`, correlation length `1/ln q`. That is the whole
+`n`-dependence of all three amplitudes. Two identities fall out of it and both
+are worth more than the constants:
+
+1. **`w = -2 alpha` exactly**, where `alpha = q sin theta/Delta` is the
+   boundary-magnetisation amplitude, i.e. `w = -E_pi[sum_j phi_j s_j]`. So the
+   wall term is *forced* by `E_pi[u_1] = 0`, which is just `u_1 ⊥ 1` in
+   `L2(pi)` — reversibility. It is not a fitted constant and needs no
+   eigenvector to compute. Promoted to `theory/` as `lem:zeromean`.
+2. **The `O(n^-2)` pieces cancel identically in the norm**, which is why
+   `E_pi[raw^2]` is `(n/2) kappa` times a purely exponential factor rather than
+   carrying a `1/n` series. That cancellation is `w = -2 alpha` again.
+
+### `E_pi|u_1| -> sqrt(2/pi)`: legitimate here, but not for the reason on file
+
+Legitimate, and it is a **different theorem** from the one this repo already
+has. `convergence_reductions.tex`'s `eq:overshoot` discussion records a check on
+a product of independent two-state chains — "Gaussian by construction" — which
+is no evidence for any family. Here `u_1` is a *weighted sum over a mixing
+field*: dependent summands, varying weights, and what supplies the CLT is the
+exponential decay of `E[s_j s_l]` plus `sum phi_j^2 -> infinity`. It would fail
+if the correlation length grew with `n`, and nothing in the amplitude machinery
+would signal that.
+
+The first correction is the excess kurtosis, `E|u_1| = sqrt(2/pi)(1 -
+gamma_2/24)`; odd cumulants drop out because `|x|` is even. For a two-state
+chain `C_2 = A`, `C_4 = A - 3A^3` with `A = e^{2K} = (q+1)/(q-1)`, giving
+`gamma_2 = (3/2n)(1/A - 3A) < 0`. **Platykurtic: `E|u_1|` approaches
+`sqrt(2/pi)` from above, so substituting the Gaussian value under-reports the
+additive amplitude** — the certificate-manufacturing direction. `0.54/n` at
+`q=2`. Promoted as `lem:kurtosisratio`.
+
+Side effect: `graphs/path` same-sign is the first family whose `L2/L1` overshoot
+ratio is *derived* — `sqrt(pi/2) = 1.2533`, from below — against PM's and
+complete's measured `1.02`/`1.006` in the same sector. "Same-sign is nearly
+saturated" is not a law.
+
+### The exact-eigenvector claim: I believe it, on my own kernel
+
+I rebuilt the layer kernel from the Weingarten/projector argument rather than
+importing the family (`tests/path_label_sum.py`). The 2-site Haar twirl is the
+orthogonal projector onto `span{Pi_00+Pi_11, Pi_01+Pi_10}` in the
+symmetric/antisymmetric per-site basis, so one gate is: aligned pair -> `00`
+w.p. `1/2 + c`, `11` w.p. `1/2 - c`; anti-aligned -> `01`/`10` w.p. `1/2`. That
+`c = q/(q^2+1)` is *derived*, and it is the same `c` the closed form's wall term
+uses. On that kernel the closed form is an eigenvector at `1 - e_k` to
+`<= 2.7e-15` for every one-wall `k`, both parities, `q = 2,3,5`, `n = 4..9`,
+with exactly zero leakage across parity. **I have no reservation about the
+theorem.**
+
+### Sign hazard, since this object alternates
+
+At `k = 1` every `phi_j = sin(pi(j+1)/n) > 0`, so the argmax is the all-equal
+spin pattern and no sign question arises. **At `k >= 2` the profile alternates**
+and the argmax label is the sign pattern of `phi`, not the all-equal one.
+Carrying "the argmax is `10...01`" up from the top mode is wrong with no
+symptom. Recorded as `rem:argmaxsign`.
+
+### Not done / not proved
+
+- The CLT itself is standard and cited, not written out here. The Edgeworth
+  step is [DERIVED]; its *coefficient* is confirmed to `n = 256` by the exact
+  characteristic function, so it is not fitted, but the CLT's hypotheses are
+  asserted from the correlation length rather than checked against a Berry-Esseen
+  bound.
+- The `O(n^-2)` term of `A_aw` (measured `1.69/0.68/0.32` at `q=2,3,5`) is not
+  derived; it needs the second Edgeworth order and the `O(1)` boundary part of
+  `kappa_4`.
+- Mixed sector untouched: the strong amplitudes are a different object
+  (`q^{leading ones}`) and this route does not obviously carry.

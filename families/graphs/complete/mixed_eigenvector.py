@@ -841,10 +841,12 @@ def stage_tunnelling(qs=(2, 3, 4, 5), verbose=True):
 B_DERIVED_NS = {2: (24, 32, 48, 64, 96, 128, 192, 256),
                 3: (24, 32, 48, 64, 96, 128, 192, 256),
                 4: (24, 32, 48, 64, 96, 128, 192, 256),
-                5: (24, 32, 48, 64, 96, 128, 160, 192)}
+                5: (24, 32, 48, 64, 96, 128, 160, 192),
+                6: (24, 32, 48, 64, 96, 128, 192),
+                7: (24, 32, 48, 64, 96, 128)}
 
 
-def stage_b_derived(ns=None, qs=(2, 3, 4, 5), verbose=True):
+def stage_b_derived(ns=None, qs=(2, 3, 4, 5, 6, 7), verbose=True):
     """ `b(n)` DERIVED, against `additive.py`'s fit, in two ablation levels --
     and then the asymptotic constant `c_q`, with the ablation that refutes
     `sqrt(pi/2)`.
@@ -854,6 +856,15 @@ def stage_b_derived(ns=None, qs=(2, 3, 4, 5), verbose=True):
     substituted.  Both come back `1 + O(1/n)` against the fitted `b`, and the
     excess `n(pred/fit - 1)` is flat -- `0.75 -> 0.60` over `n = 64..256` at
     `q = 2`.
+
+    **Level 0 has a wall level 1 does not, and it is `shoot`'s and not the
+    mechanism's.**  The recurrence's own mismatch (recorded per row as
+    `shoot_mismatch`) degrades with `q` -- see the module docstring -- and by
+    `q = 6, n = 192` and `q = 7, n = 128` the level-0 ratio reads `1.029` and
+    `1.276` while level 1 reads `0.999` and `1.002`.  Read a level-0 outlier
+    against `shoot_mismatch` on the same row before reading it as evidence
+    about the tunnelling formula; the assertion below is on level 1 for that
+    reason.
 
     **The period-`q^2` oscillation is reproduced, and that is the sharp part.**
     `b(n)/sqrt(n)` is NOT monotone at `q >= 3`: it carries a modulation of
@@ -871,7 +882,10 @@ def stage_b_derived(ns=None, qs=(2, 3, 4, 5), verbose=True):
       * `b_derived/sqrt(n) -> c_q` analytically -- `dn[n-1] = 2 w0/n` exactly,
         `|u_bulk(n-2)| -> (q^2-1)^{3/2} n^{3/2}/q^2` from the closed form, and
         `E_pi|u_bulk| -> sqrt(2/pi)` -- with `b_derived/b_fit -> 1` measured at
-        `q = 2,3,4,5`.
+        **`q = 2..7`**, which is `PATTERN.md` rule 21's *vary `q` before adding
+        digits* taken past the three points that decide it.  `q = 6, 7` cost
+        nothing and were added precisely because they were not used to build
+        the form.
       * the ablation, at `q = 2` only, where it is meaningful:
         `n(1 - b/(c_2 sqrt n))` is **flat at 7.40, 7.28, 7.21, 7.18, 7.17** over
         `n = 24..256`, while the same quantity with `sqrt(pi/2) = 1.2533` in
@@ -897,14 +911,16 @@ def stage_b_derived(ns=None, qs=(2, 3, 4, 5), verbose=True):
             b1 = b_tunnelling(n, q, True)
             try:
                 b0 = b_tunnelling(n, q, False)
+                mm = bulk_moments(n, q, False)[3]
             except Exception:                                # pragma: no cover
-                b0 = float('nan')
+                b0, mm = float('nan'), float('nan')
             c = c_additive(q)
             r = b/(c*np.sqrt(n))
             rp = b/(np.sqrt(np.pi/2)*np.sqrt(n))
             out.append(dict(
                 n=n, q=q, b_fit=b, T_0_fit=T0, fit_residual=res,
                 b_derived_closed=b1, b_derived_exact_bulk=b0,
+                shoot_mismatch=mm,
                 ratio_closed=b1/b, ratio_exact_bulk=b0/b,
                 n_times_excess=float(n*(b1/b - 1.0)),
                 c_q=c, b_over_c_sqrt_n=float(r),

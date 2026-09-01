@@ -4,7 +4,7 @@
  "generated_by": "families/graphs/complete/additive.py",
  "unit": "eps_a = 2 max_b TVD_b (diamond-norm distance); NOT the TVD",
  "eps_unit": "eps_a",
- "cost_seconds": 10.68,
+ "cost_seconds": 10.34,
  "argmax": [
   {
    "n": 4,

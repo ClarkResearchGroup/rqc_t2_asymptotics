@@ -287,7 +287,7 @@ as this family's measurement, not inherited**, because the genuine side decays
 in `n` and in `q` and the cycle's docstring calibrates against a different
 sector on a different chain.
 
-### [correctness] F78 — the mixed `lambda_1 - lambda_2` reaches the float64 floor from `n = 32` at `q >= 3`, five sizes earlier than the recorded `n ~ 56`, and the recorded number is `q = 2` — OPEN
+### [correctness] F78 — the mixed `lambda_1 - lambda_2` reaches the float64 floor from `n = 32` at `q >= 3`, five sizes earlier than the recorded `n ~ 56`, and the recorded number is `q = 2` — APPLIED where it is mine
 
 **Where:** `families/graphs/complete/theory.tex` / `additive.py`'s mixed record
 and `families/perfect_matching/theory.tex` §`sec:pmcluster`, which cites this
@@ -321,6 +321,22 @@ the float64 floor at `n ~ 56` (`q = 2`), `n ~ 32` (`q = 3`) and `n <= 32`
 (`q = 4, 5`)"*. And add one clause where the reach is used: *"the pair being at
 the floor does not affect any published number here, because every amplitude in
 this file is the `k = 2` projector diagonal, which contains both modes."*
+
+**Fix as applied (2026-09-01), and it went further than the suggestion.** The
+`q` column is now a measured table in `mixed_eigenvector`'s docstring and in
+`README.md` item 4b (`56 / 40 / 32 / 32`), and `stage_basis_wall` produces it
+rather than a sentence. In `additive.py`'s mixed record the field `splitting`
+has been **renamed `splitting_eigh`** and a `splitting_tunnelling` put beside
+it: the pair's splitting is now available in closed form
+(`2 sqrt(pi_sh) dn[n-1] |u_bulk(n-2)|`, `README.md` item 6), which is
+`Theta(n q^-n)` and correct at every `n`, so the floored `eigh` reading is no
+longer the only number on the row. Measured beside it: a `1e-13` kernel
+perturbation scrambles `eigh`'s splitting completely (`0.0` to `1.7e-7` across
+three seeds) while `b` — the quantity that actually carries the splitting into
+a deliverable — moves by `4e-12`. **The two `theory.tex` files are not mine**
+(this family's is curated by the user, and `perfect_matching`'s belongs to
+another cell), so the sentence being carried between them is still theirs to
+fix; everything under `families/graphs/complete/*.py` and `README.md` is done.
 
 ### What I could not check on this family, and why
 

@@ -2190,3 +2190,25 @@ functional of a profile with a node at the peak of `pi` picks up a modulation
 can be phase-locked to it. §0.6 is about dynamic range and coordinates; this is
 lattice discreteness and is a third way for a smooth-looking fit to be reading
 its own grid.
+
+### Same date, addendum — `c_q` checked at `q = 6, 7` too, and `shoot`'s wall explains the only outliers
+
+`q = 6, 7` cost nothing and were added *after* the form was written, so they are
+free confirmation rather than construction: `b_derived/b_fit` is
+`0.9989`–`1.0172` (`q=6`) and `0.9956`–`1.0146` (`q=7`) over `n = 24..192`, and
+`b/(c_q sqrt n)` reaches `0.991` (`q=6, n=192`) and `0.990` (`q=7, n=128`). So
+the closed form is confirmed at **six** values of `q`, not the three that decide.
+
+The only rows where the level-0 (exact-`u_bulk`) prediction misbehaves are
+`q=6, n=192` (`1.029`) and `q=7, n=128` (`1.276`), and they are `shoot`'s wall
+rather than the mechanism's: the recurrence's own mismatch, now recorded per row
+as `shoot_mismatch`, reads `1.3e-1` and `6.7e-1` there against `1.6e-2` at
+`q=6, n=128` where the ratio is `1.004`. Level 1 (the closed form) reads `0.999`
+and `1.002` on the same two rows. **The correlation is exact and it is the
+reason the stage's assertion is on level 1** — level 0 is the ablation that
+removes the profile approximation, and past `q ~ 6` it introduces a worse one.
+
+`bulk_moments` also now **raises** rather than returning a silently-truncated
+`l1` lattice sum when `log Pi` reaches the float64 underflow floor: the wall is
+`n ~ 678 / 358 / 275 / 234 / 209 / 182` at `q = 2..7`, and it fired first at
+`q = 7, n = 192` while this was being written.

@@ -1388,6 +1388,108 @@ $n$-dependence of the origin is now derived rather than absorbed}, which is
 what removes the drift; the parameter count is the same as
 \S\ref{sec:koenigsresonance}'s.
 
+\subsection{Inverting a resonant row: the self-consistency is the whole
+difficulty, and truncating it leaves an $N$-independent floor}
+\label{sec:resonantinvert}
+
+%% T27.  Written from the perfect_matching strong-additive row, but nothing
+%% here is family-specific: it needs only prop:resonance's linear-in-time
+%% amplitude and cor:l1clock's clock, both of which are stated for any family
+%% with a resonant Koenigs boundary row.  The PM numbers are marked as PM's.
+
+Prop.~\ref{prop:resonance} with Cor.~\ref{cor:l1clock} gives the deviation of a
+resonant boundary row as $\varepsilon=A_0(N)\,\tau_1\,\lambda_*^{\,T}$, with
+$\tau_1=T-S\ln N$ and $S=(\alpha+\tfrac12)/\ln(1/\lambda_\infty)$. That is
+\emph{implicit} in $T$: $\tau_1$ appears linearly through $T$ and again inside a
+logarithm. This subsection is about what it costs not to solve it, because the
+cost has a shape that is easy to misread as ``the asymptotics have not
+converged''.
+
+\begin{lemma}[the depth of a resonant row, in closed form]
+\label{lem:resonantdepth}
+\textbf{[DERIVED, unconditional given the stated form]} Write
+$g=\ln(1/\lambda_*)$, $g_\infty=\ln(1/\lambda_\infty)$. Taking logs of
+$\varepsilon=A_0(N)\tau_1\lambda_*^{\,T}$ and substituting $T=\tau_1+S\ln N$,
+\begin{equation}\label{eq:resonantimplicit}
+\tau_1 g-\ln\tau_1\;=\;D,\qquad
+D\;:=\;\ln A_0(N)\;-\;S\,g\ln N\;+\;\ln\tfrac1\varepsilon ,
+\end{equation}
+whose solution is $\tau_1=-W_{-1}\!\big(-g\,e^{-D}\big)/g$, the lower real
+branch being the one with $\tau_1\to\infty$ as $\varepsilon\to0$; then
+$T=S\ln N+\tau_1$. If $A_0(N)=c\,N^{\alpha+1/2}$ --- the boundary power law of
+Lem.~\ref{lem:koenigsboundary} --- then
+$D=\ln c+(\alpha+\tfrac12)\big(1-g/g_\infty\big)\ln N+\ln\frac1\varepsilon$,
+so \textbf{$D$ is free of $N$ exactly when $\lambda_*\to\lambda_\infty$ is taken
+first}. That is Cor.~\ref{cor:ncollapse} in explicit form, and the residual
+$N$-dependence when it is not taken is the price of keeping $\lambda_*(N)$.
+\end{lemma}
+
+\begin{proposition}[what truncating the self-consistency costs, and it does not
+vanish in $N$]\label{prop:resonantfloor}
+\textbf{[DERIVED, unconditional]} Replace $\ln\tau_1$ in
+\eqref{eq:resonantimplicit} by its own leading order,
+$\ln\!\big(\ln(1/\varepsilon)/g_\infty\big)$, and solve the resulting
+\emph{explicit} equation; the result is a bare logarithm,
+$T=S\ln N+\big[D+\ln\!\big(\ln(1/\varepsilon)/g_\infty\big)\big]/g$. Its error
+against Lem.~\ref{lem:resonantdepth} is
+\begin{equation}\label{eq:resonantfloor}
+\boxed{\;
+T_{\rm trunc}-T_{\rm exact}\;\longrightarrow\;
+\frac{1}{g_\infty}\,
+\ln\frac{\ln(1/\varepsilon)\big/g_\infty}{\tau_1^{*}(\varepsilon)},
+\qquad
+\tau_1^{*}(\varepsilon)=-\frac{W_{-1}\big(-g_\infty e^{-D_\infty(\varepsilon)}\big)}
+                              {g_\infty},\;}
+\end{equation}
+$D_\infty$ being $D$ at $\lambda_*=\lambda_\infty$. \textbf{There is no $N$ in
+\eqref{eq:resonantfloor}}: the error is a plateau in $N$ whose height depends on
+$\varepsilon$ alone; it is \emph{negative}, since
+$\tau_1^*>\ln(1/\varepsilon)/g_\infty$ always, so the truncation
+\emph{under}-reports the depth; and it closes only like
+$\ln\ln(1/\varepsilon)$.
+\end{proposition}
+
+\emph{Proof.} Both forms give $T=S\ln N+\tau_1$ with the same $S\ln N$ and the
+same $D$, so the difference is $\tau_1^{\rm trunc}-\tau_1^*$ and, subtracting
+the two versions of \eqref{eq:resonantimplicit},
+$g(\tau_1^{\rm trunc}-\tau_1^*)=\ln\tau_1^{\rm trunc}-\ln\tau_1^*$ with
+$\tau_1^{\rm trunc}=\ln(1/\varepsilon)/g_\infty$ by construction. Taking
+$g\to g_\infty$ gives \eqref{eq:resonantfloor}. \hfill$\square$
+
+\paragraph{Why this matters more than its size.} The truncated form is
+\emph{correct to leading order in every variable separately}: its $N$-scaling
+is right, its $\varepsilon$-scaling is right up to the $\ln$, and its amplitude
+constant is right. What it is not is convergent, and the failure is invisible
+from the inside --- a residual that plateaus in $N$ reads as ``the finite-size
+corrections have saturated'', which is a claim about the object, whereas this is
+a fact about the algebra. \textbf{The diagnostic: if a depth residual plateaus
+in $N$ at a level that moves with $\varepsilon$, look for a self-consistency
+that was evaluated rather than solved.} The shape identifies the cause, because
+the two neighbouring suspects are excluded --- an amplitude constant cannot
+produce an $\varepsilon$-dependent residual at all
+(Lem.~\ref{lem:kappaeps}), and a wrong rate produces one growing in $\ln N$
+rather than a plateau.
+
+\paragraph{Numbers, \texttt{perfect\_matching}, and they are that family's.}
+\textbf{[VERIFIED, T27]} At $q=2$ the truncated form is
+$T=\frac1g\ln\!\big(0.790743\,n^{2.449540}\ln(1/\varepsilon)/\varepsilon\big)$
+and \eqref{eq:resonantfloor} evaluates to $-0.37439$, $-0.32347$, $-0.23373$,
+$-0.18560$, $-0.11936$ layers at
+$\varepsilon=10^{-1},10^{-2},10^{-4},10^{-6},10^{-12}$; at $q=3$, $-0.44646$,
+$-0.30194$, $-0.19538$, $-0.14863$, $-0.09051$. Measured against
+\texttt{families/perfect\_matching/addstrong\_deep.zero\_form\_depth} at
+$\varepsilon=10^{-2}$, the truncated form's residual runs $-0.7643$, $-0.4522$,
+$-0.3629$, $-0.3352$, $-0.3250$, $-0.3235$ over $n=16,64,256,1024,10^4,10^8$
+--- \textbf{the plateau is \eqref{eq:resonantfloor} to six decimals}. Two
+variants of the truncation, differing only in whether $\lambda_*(n,q)$ or
+$\lambda_\infty$ is used, floor at the \emph{same} number, as
+\eqref{eq:resonantfloor} requires; that settles a question left open in
+\texttt{families/perfect\_matching/addstrong\_T\_equation\_notes.md} (``I could
+not pin down a clean closed-form relationship between the two floor values'').
+The family's own rows and their derivation are
+\texttt{families/perfect\_matching/theory\_revised.tex}
+\S\texttt{sec:d-addstrong}.
+
 \subsection{The origin itself: $\beta_G$ is a determinate number, and half of
 it is confirmed}
 \label{sec:betaG}

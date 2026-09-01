@@ -2,7 +2,7 @@
  "family": "graphs/complete",
  "q": 2,
  "generated_by": "families/graphs/complete/phase1.py",
- "cost_seconds": 36.04,
+ "cost_seconds": 37.72,
  "curves": [
   {
    "n": 4,
@@ -290,6 +290,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 25,
    "argmax_h_additive": [
     4,
     4,
@@ -723,6 +724,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 41,
    "argmax_h_additive": [
     3,
     3,
@@ -1312,6 +1314,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 47,
    "argmax_h_additive": [
     6,
     5,
@@ -2105,6 +2108,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 54,
    "argmax_h_additive": [
     5,
     5,
@@ -2962,6 +2966,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 74,
    "argmax_h_additive": [
     8,
     8,
@@ -4099,6 +4104,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 107,
    "argmax_h_additive": [
     7,
     7,
@@ -5328,6 +5334,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 110,
    "argmax_h_additive": [
     12,
     12,
@@ -7211,6 +7218,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 164,
    "argmax_h_additive": [
     11,
     11,
@@ -8934,6 +8942,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 154,
    "argmax_h_additive": [
     16,
     16,
@@ -11797,6 +11806,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 223,
    "argmax_h_additive": [
     15,
     15,
@@ -14104,6 +14114,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 184,
    "argmax_h_additive": [
     20,
     20,
@@ -18185,6 +18196,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 284,
    "argmax_h_additive": [
     19,
     19,
@@ -21172,6 +21184,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 223,
    "argmax_h_additive": [
     24,
     24,
@@ -26699,6 +26712,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 345,
    "argmax_h_additive": [
     23,
     23,
@@ -30746,6 +30760,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 295,
    "argmax_h_additive": [
     32,
     32,
@@ -39825,6 +39840,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 471,
    "argmax_h_additive": [
     30,
     31,
@@ -45618,6 +45634,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 374,
    "argmax_h_additive": [
     38,
     40,
@@ -59137,6 +59154,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 598,
    "argmax_h_additive": [
     31,
     32,
@@ -66982,6 +67000,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 455,
    "argmax_h_additive": [
     39,
     40,
@@ -85821,6 +85840,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 722,
    "argmax_h_additive": [
     28,
     47,
@@ -96664,6 +96684,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 620,
    "argmax_h_additive": [
     26,
     32,
@@ -128793,6 +128814,7 @@
     1,
     1
    ],
+   "argmax_valid_to_T": 972,
    "argmax_h_additive": [
     31,
     39,

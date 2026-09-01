@@ -1148,3 +1148,333 @@ derived, from the hub back-reaction; there is no such term here.
 false — *"the argmax sits at the SMALLEST reference mass in the row"*. F38 names
 `chains.py:76-78` and `PATTERN.md` 0.6 item 2; `phase1.py` is a third copy and
 should be corrected in the same pass.
+
+## 2026-08-31 — Iggy Implementer (complete) — `PATTERN.md` §C: `additive_weak` and `additive_strong`
+
+`additive.py`, **9.0 s**, writes `reference/additive.json`. Suite 420 passed /
+10 skipped after (baseline 407/10 — the extra 13 are other agents'; nothing
+red). `q = 2` unless stated; `q = 3` run on every claim that is not a fitted
+constant.
+
+**Unit, stated once and carried on every row below:** `eps_a = 2 max_b TVD_b`,
+the diamond-norm distance, **not** the TVD. `readouts.definition_gate` already
+gates this against `shared.notions.row_functionals` on the dense `2^n` route
+(worst `3.9e-15`, `n = 6, 8`, both sectors), so the convention is the project's.
+`PATTERN.md` §0.7's `Err` is the other one and is half of this.
+
+### THE HEADLINE: the additive amplitude is DERIVED, and the `erf` closure is not in it
+
+`PATTERN.md` §C's rank-`r` estimate is
+`eps_a = 2 lambda_1^T max_b ||(sum_{i<=r} u_i(b) u_i)^+||_{L1(pi)}`. At `r = 1`
+the bracket is **a scalar times a fixed vector**, and `<pi, u_1> = 0` forces
+`||u_1^+||_{L1(pi)} = ||u_1^-||_{L1(pi)} = (1/2) E_pi|u_1|`, so
+
+    eps_a(T)  =  lambda_1^T * max_b |u_1(b)| * E_pi|u_1|
+
+Substituting this family's derived `u_1(a) = sqrt(n) G(|a|/n)` (2.5b, above):
+`max_b|u_1(b)| = sqrt(n) c` with `c^2 = 1 - q^-2` (both extremal labels, `|G|`
+is monotone between them), and `u_1` is the degree-1 mode normalised to
+`E_pi u_1^2 = 1` while `|a|` concentrates, so `E_pi|u_1| -> E|N(0,1)| =
+sqrt(2/pi)`:
+
+> **`eps_a(T) -> sqrt( 2 (1 - q^-2) n / pi ) * lambda_1(n)^T`**, same-sign,
+> all-zeros label. At `q = 2`: `sqrt(3n/2pi) lambda_1^T = 0.690988 sqrt(n)
+> lambda_1^T`, with `lambda_1 = 1 - 6/(5n) + 4/(5n^2)`. **No fitted constant
+> and no `erf`.**
+
+Measured plateau `B(n) = eps_a(T)/lambda_1^T`, `h = 0`, deep window
+(`eps_a in [1e-9, 1e-6]`), plateau spread `2.3e-5` at `n = 16` falling to
+`3.8e-8` at `n = 128` (the shallow window `[1e-4, 1e-1]` — the deliverable's
+band — spreads `3.4e-2` to `8.7e-4`, i.e. it has *not* flattened, which is this
+family's elbow and is reported rather than averaged over):
+
+| n | 16 | 24 | 32 | 48 | 64 | 96 | 128 |
+|---|---|---|---|---|---|---|---|
+| `B` | 2.90824 | 3.49683 | 3.98481 | 4.83640 | 5.56576 | 6.79776 | 7.84007 |
+| `B/sqrt(n)` | 0.72706 | 0.71379 | 0.70442 | 0.69808 | 0.69572 | 0.69379 | **0.69297** |
+
+against `sqrt(2(1-q^-2)/pi) = 0.690988`, approached like `O(1/n)`
+(`n*(B/sqrt(n)/lim - 1) = 0.835, 0.792, 0.622, 0.492, 0.438, 0.390, 0.367`).
+At `q = 3` the limit is `0.752253` and `B/sqrt(n)` reads `0.8317, 0.7525,
+0.7724, 0.7508, 0.7687, 0.7512, 0.7572` over the same `n` — the oscillation is
+`n mod 3` and is real, see the discreteness note below.
+
+### The four levels, one approximation at a time (rule 1), residual in layers
+
+`layers = ln(B_hat/B)/ln(1/lambda_1)` = the shift in the depth at which the
+estimate crosses a target. **Negative means the formula reaches the target
+sooner, i.e. it UNDER-REPORTS the depth required** — the direction that
+certifies a design which has not been certified. Section 0.4's free sign check
+is *not* available on this readout and was deliberately not run.
+
+| level | what is switched on | `q=2, n=128` | layers, `n = 16 -> 128` |
+|---|---|---|---|
+| (i) `exact_u1` | rank-1 truncation only, exact numerical `u_1`, exact `E_pi\|u_1\|` | `1.0000000` | `+0.0001 -> -0.0000` |
+| (ii) `form_u1` | + the closed-form `u_1` (shape only; scale from the discrete `L2(pi)`) | `0.974706` | `-3.206 -> -2.735` |
+| (iii) `erf_closure` | + `E_pi\|u_1\| -> sqrt(2/pi)`, exact `max_b\|u_1\|` | `1.005362` | `+0.684 -> +0.571` |
+| (iv) `closed_form` | (ii) and (iii) together — the delivered formula | `0.997139` | `-0.697 -> -0.306` |
+
+**Level (i) is the result.** `eps_a(T) = lambda_1^T max_b|u_1(b)| E_pi|u_1|`
+reproduces the measured plateau to **`1.000000` at seven `n` and both `q`** —
+`+0.0001` layers at `n = 16` and `0.0000` everywhere else. The two sides share
+no code: `B` comes from `chains.orbit_transition_sparse` propagated in the
+deviation gauge, the estimate from `eigenvector.shoot`'s three-term recurrence
+on the analytic block, with the eigenvalue from two different functions. So
+**§C's rank-1 `l1` identity is not just licensed here, it is exact to
+measurement**, and the entire remaining error is the eigenvector form's known
+`O(1/n)` deficit.
+
+**Level (ii)'s residual is `O(1/n)` in ratio and FLAT in layers** —
+`n(1 - ratio) = 3.340, 3.398, 3.325, 3.276, 3.258, 3.244, 3.238` at `q = 2`.
+Flat-in-`n` is `PATTERN.md` rule 5's *fittable* branch, and the constant it
+would fit is the `O(1)` amplitude term this family has already recorded as
+underived (the `+2` in `(3/4)(n+2)` being a `q=2` artefact). **I did not fit
+it**: it is the same open item, not a new one, and fitting it here would put a
+free constant on top of a derivation that currently has none.
+
+**A discreteness effect, at `q = 3` only, and it is not noise.** Level (ii)'s
+`n(1 - ratio)` at `q = 3` reads `1.310, 1.848, 0.702, 1.769, 1.223, 1.737,
+0.706` over `n = 16..128` — three values, keyed to `n mod 3`: `1.74`-`1.85` for
+`n = 0 mod 3`, `1.22`-`1.31` for `1`, `0.70` for `2`. The node of `G` sits at
+`ybar = (q-1)/2q = 1/3`, so `n ybar` is an integer exactly when `3 | n`, and the
+`O(1/n)` correction depends on where the lattice falls relative to the node. At
+`q = 2` (`ybar = 1/4`) every `n` in the table is divisible by 4 and the
+oscillation is invisible — **which is why a `q = 2`-only check would have
+recorded a clean `1/n` and missed a three-branch structure.** Rule 21 earning
+its place on a term nobody was looking at.
+
+### The `erf` closure, ablated — and it is the SAME approximation as the Gaussian step
+
+Not a coincidence, an identity. `eps_a = 2 erf(sqrt(D(2T)/2)/2)` with
+`D = A lambda^s` and `A = max_b u_1(b)^2` has small-argument limit
+`sqrt(2A/pi) lambda^T = max_b|u_1(b)| sqrt(2/pi) lambda^T`. So the `erf`
+closure **replaces `E_pi|u_1|` by `sqrt(2/pi)` and changes nothing else**; it
+is level (iii) reached from a CLT argument about the label distribution instead
+of from the eigenvector.
+
+The ablation (§C 2.8: the closures are a third approximation, and the one
+worked ablation in this project found the whole gap living in one):
+
+- **the `l1` route without it: `0.000` layers**, seven `n`, two `q`;
+- **with it: `+0.571` layers at `n = 128` and FLAT in `n`** (`+0.684, +0.539,
+  +0.546, +0.557, +0.562, +0.568, +0.571`), i.e. `E_pi|u_1| = sqrt(2/pi)
+  (1 - 0.686/n)` at `q = 2`.
+
+Half a layer is small, and the point is not its size: it is that **the closure
+is the only thing in the delivered formula that is not derived from the
+eigenvector, it is separable, and it is now measured rather than absorbed.**
+`perfect_matching`'s `kappa` is what this looks like when it is not.
+
+### 2.1–2.2 — the ADDITIVE argmax, measured in its own right
+
+`additive.tvd_rows` propagates **every** query weight to a common `tmax` with
+no early stop and no padding, so the max is over live rows at every depth.
+
+**Claim (additive dominant label), `[V]`.** Tie counts are in **query
+weights** — there are `n+1` distinct rows because the layer commutes with `S_n`
+— and the label count is given beside them.
+
+| | same-sign | mixed |
+|---|---|---|
+| argmax | `h = 0` (all-zeros) | `h = n-1` |
+| tie count | 1 weight = **1 label** | 1 weight = **`n` labels** |
+| `pi(argmax)/pi_max` | **1.00** (the top of the reference measure) | `(q^2-1)^{1-n}`: `10^-7.16` at `n=16`, `10^-30.06` at `n=64` |
+| from depth | `T_settle ~ 2.5n` (10, 26, 25, 44, 64, 109, 160 at `n = 8..64`) | `T = 2` |
+| verified range | `n = 8..64`, `q = 2`; `n = 8..32`, `q = 3`; every `T` in `[T_settle, T(eps_a = 1e-5)]` | `n = 4..64`, `q = 2`; `n = 8..32`, `q = 3` |
+| exceptions | **`n = 4` and `n = 6`** (all-ones wins at every depth); **`T < T_settle`** at every `n` (all-ones wins) | none found |
+
+`T_settle` is **before** the depth at which `eps_a` first reaches `1e-1` at
+every `n` measured (`10 < 22`, `26 < 34`, `25 < 46`, `44 < 72`, `64 < 99`,
+`109 < 156`, `160 < 215`), so the claim covers the whole deliverable band with
+margin. Every reading is at `eps_a` between `1e-1` and `1e-5`, i.e. twelve
+orders above the floor.
+
+The `n = 4, 6` exceptions are exactly the relative readout's recorded
+exceptions, independently reproduced.
+
+### RETRACTION — the `h = n/4 + 1` additive argmax was a padding artefact
+
+Registered as **`WC8`** in `_agents/withdrawn-claims.md`.
+
+The entry above of 2026-08-30 records *"the additive argmax is `h = n/4+1`
+exactly for `n = 20..64` (6, 7, 9, 11, 13, 17)"* and concludes that
+`graphs/complete` is *"the cleanest possible demonstration"* that the additive
+and relative dominant-label claims are different claims. **Both are withdrawn.**
+
+The table was read off `phase1.sweep_n`'s **padded** array: each row stops at
+`eps_r < 1e-5` and is then held at its last value, and the reading was taken at
+the depth where `eps_r = 1e-2`, which in the mixed sector is `T ~ n^2` — far
+past where the light rows had stopped. Frozen rows overtake live ones. Measured
+against the unpadded truth at the same depths:
+
+| n | 20 | 24 | 32 |
+|---|---|---|---|
+| depth read at | 475 | 677 | 1189 |
+| claimed `h` | 6 | 7 | 9 |
+| true `h` | 19 | 23 | 31 |
+| TVD(true)/TVD(claimed) | **5.29e3** | **9.81e3** | **2.53e4** |
+
+**The tell was in the same array and was read as structure.** The recorded
+`tie_count_additive` runs `1, 2, 6, 11, 16, ... 55` with depth at `n = 64`;
+that is `PATTERN.md` rule 11's floor/validity gate firing.
+
+**The dependent conclusion is deleted, not re-grounded.** On this family the
+additive and relative argmaxes **agree in both sectors** — and at `r = 1` in
+same-sign that agreement is now *derivable* rather than observed: the rank-1
+`l1` amplitude is `|u_1(b)| * E_pi|u_1|`, a `b`-dependent factor times a
+`b`-independent one, so `argmax_b` of it and of `u_1(b)^2` are the same argmax
+by inspection. **This does not license reusing a relative claim as an additive
+one anywhere.** It is a derivation on one family at one rank; §C 2.1's warning
+stands, and the argmax was measured here regardless of it.
+
+**What generalises is not "padding is bad".** The measurement was taken at a
+depth chosen by *another notion's* curve and read off an array whose validity
+window is a property of *this* notion's rows. Both halves were individually
+reasonable. An argmax read past where some rows stopped is not an argmax.
+
+### `additive_strong` — the mixed sector, and its shape is NOT `amplitude x lambda^T`
+
+`additive_strong = max(same-sign, mixed)`, and **mixed attains the max from
+`T = 1` at every `n = 16, 24, 32, 48`** (checked, not assumed): the ratio at
+`eps_a = 1e-3` is `105, 224, 337, 563`.
+
+Mixed is `PATTERN.md` §0.3's third case here — `lambda_1(mixed) =
+lambda_1(same,even)`, `lambda_2(mixed) = lambda_1(same,odd)`, inner splitting
+`delta = Theta(q^-n)`. The two modes carry **nearly opposite coefficients at
+`h = n-1`**, so the `l1` readout of their sum is a near-cancellation whose
+residual grows with depth, and the curve is
+
+> **`eps_a^mixed(T) = lambda_1(n)^T * b(n) * (T - T_0(n))`**, valid for
+> `T << 1/delta = Theta(q^n)` — i.e. at every accessible depth for `n >= 24`.
+
+That is exactly the shape §2.3 names for an unresolved cluster,
+`lambda^T (delta + c eps T)`. Fitted `b, T_0` by least squares on
+`eps_a/lambda_1^T` over `eps_a in [1e-13, 1e-5]`, and then checked against the
+**independent** local-rate identity `rho(T) = lambda(1 + 1/(T - T_0))`, which
+has no freedom left in it once `b, T_0` are fixed:
+
+| q | n | `delta` | `b` | `T_0` | fit residual | `rho` measured vs predicted |
+|---|---|---|---|---|---|---|
+| 2 | 16 | 7.199e-04 | 2.0065 | 6.3 | 1.9e-2 | 0.931262647 / 0.931429857 |
+| 2 | 24 | 5.403e-06 | 4.2180 | 88.4 | 2.5e-4 | 0.953068894 / 0.953070296 |
+| 2 | 32 | 3.114e-08 | 5.4361 | 131.7 | **1.3e-6** | 0.964460458 / 0.964460466 |
+| 2 | 48 | 7.816e-13 | 7.3194 | 223.3 | **3.0e-7** | 0.976102016 / 0.976102016 |
+| 2 | 64 | *1.1e-16, float64 noise* | 8.8294 | 321.4 | **2.1e-7** | 0.982004900 / 0.982004900 |
+| 3 | 24 | 1.523e-09 | 12.8342 | 78.8 | 5.1e-7 | 0.936056371 / 0.936056371 |
+| 3 | 48 | *3.3e-16, noise* | 20.3812 | 186.2 | 1.9e-7 | 0.967824899 / 0.967824899 |
+
+The `n = 16` row is the one place the linear form is visibly wrong (`1.9e-2`),
+and correctly so: `delta T` is not small there, and the saturating two-mode form
+`C[lambda_e^T - lambda_o^T]` takes over. Run to `T = 4000` at `n = 12` and `16`,
+`eps_a/lambda_1^T` converges to `210.008` and is still climbing at `3172` —
+`1/delta` is `1.5e3` and `1.4e3` there.
+
+**Two consequences, and they are the deliverable.**
+
+1. **No constant amplitude exists at accessible depth, and fitting one is
+   `kappa` again.** `eps_a/lambda_1^T` covers a factor **`2.34`–`2.35`** across
+   the very window a least-squares would be taken on, at every `n >= 24` and
+   both `q`. A fit there returns a stable-looking number whose digits record
+   the window. **Diagnosed, not fitted around.**
+2. **The depth-to-reach is `Theta(n log n)`, not `Theta(n^2)`.** The `1.16 n^2`
+   on record for this sector is the **relative** strong error, whose amplitude
+   is `Theta(q^n)`; `eps_a <= 2` by definition and carries only the linear
+   factor. Measured `T(eps_a = 1e-3) = 173, 274, 379, 595` at
+   `n = 16, 24, 32, 48` against same-sign's `110, 165, 223, 341` — ratio
+   `1.573, 1.661, 1.700, 1.745`, drifting slowly. **The two strong notions
+   scale differently in kind in this sector**, which is worth stating because
+   the `n^2` figure is the one that gets quoted about "the mixed sector".
+
+**WHERE THIS STOPS, named rather than fitted past.** `b(n)` and `T_0(n)` are
+`[F]`. Deriving them needs the mixed sector's dominant **eigenvector**, and
+this family does not have one — `eigenvector.py` is the same-sign weight chain
+only, and §2.5 forbids transporting a same-sign eigenvector through the sector
+similarity (`cond = 2.618^n`, `5.6e26` at `n = 64`). What is derived is the
+**shape**; what is verified is the local-rate identity to 9 digits; what is
+fitted is two constants. Measured tables, `q = 2`: `b = 2.007, 3.398, 4.218,
+5.436, 6.441, 7.319, 8.829` and `T_0 = 6.3, 63.2, 88.4, 131.7, 176.5, 223.3,
+321.4` at `n = 16, 20, 24, 32, 40, 48, 64`; `q = 3`: `b = 8.984, 11.304,
+12.834, 15.795, 18.257, 20.381, 23.942`, `T_0 = 45.4, 58.4, 78.8, 113.4, 149.3,
+186.2, 262.5`. `b` is sublinear and I did **not** recognise a decimal in it;
+`T_0/(n ln n)` reads `1.157, 1.185, 1.202, 1.207` at `n = 24, 32, 48, 64`
+(`q = 2`) and `1.033, 1.023, 1.002, 0.986` at `q = 3`, which is suggestive and
+is not a claim.
+
+### §C 2.3b — `C/A` is not computable by a licensed route, and here is what is
+
+Reported instead, per sector, `q = 2`:
+
+| n | same `r` | same `g_out(1)` | same `D(1)` | mixed `r` | mixed `g_in` | mixed `g_out(2)` |
+|---|---|---|---|---|---|---|
+| 16 | 1 | 0.04481 | 0.6276 | 2 | 7.745e-04 | 0.04481 |
+| 32 | 1 | 0.03318 | 0.9046 | 2 | 3.233e-08 | 0.03318 |
+| 64 | 1 | 0.01782 | 0.9608 | 2 | 9.050e-16 | 0.01782 |
+| 128 | 1 | 0.00916 | 0.9820 | 2 | 5.603e-16 | 0.00916 |
+
+`A` (same-sign) is `max_b|u_1(b)| E_pi|u_1| -> sqrt(2(1-q^-2)n/pi)`; `A`
+(mixed) is not a constant, per above. `C` needs **every** eigenvector above the
+cut, which §0.3 and §2.5 forbid forming; no proxy was substituted and the line
+was not dropped. Note `g_in` at `n >= 64` is the float64 floor, not the
+splitting — the splitting is `Theta(q^-n)` and left float64 by `n ~ 56`, as
+this family already recorded.
+
+### Three defects and one absence, reported not worked around
+
+1. **`phase1.sweep_n` pads.** Fixed for the additive readout by
+   `additive.tvd_rows`; `phase1.py`'s own `argmax_h`/`argmax_h_additive`
+   columns in `reference/phase1.json` remain valid only where every row is
+   live, which the file does not currently record. The relative argmax claim
+   (`h = 0` same-sign for `n >= 8`, `h = n-1` mixed) is **unharmed** — it was
+   read at `eps_r = 1e-2`, shallow enough — and I re-derived both from the
+   unpadded rows.
+2. **My own cost model was 9.8x high** on its first run — 99 s predicted, 10.1 s
+   measured — because the state-depth rate was carried from a dense-matvec loop
+   into a sparse one. `shared.budget` calls that a defect in the cost model and
+   it is the same shape as `PATTERN.md` Phase 0's "do not transplant another
+   family's cost constants", one level down: *do not transplant your own
+   family's constant across a change of route.* Re-measured at `3e7/s`,
+   prediction now 10 s against 9.0 s measured.
+3. **`shared/budget.CAP_SECONDS` reads 600**, from an un-restored overnight
+   lift. Every prediction here is printed against **120 s** explicitly and says
+   so; nothing in this work was sized against 600.
+4. **There is no LaTeX on this machine** (`pdflatex`, `xelatex`, `latexmk`,
+   `tectonic` all absent). `theory_working_notes.tex` is edited; its `.pdf` is
+   stale and I could not rebuild it. Not a defect in the work, but the `.pdf`
+   in the folder no longer matches the `.tex`.
+
+### The padding fix, and what it did NOT corrupt
+
+`phase1.sweep_n` now records `argmax_valid_to_T` — the depth to which every row
+that can move is still live — and `_argmax_at` prints `INVALID` rather than a
+number past it. (Rows whose curve is identically zero are excluded from the
+minimum: that is the mixed all-ones row, whose Haar reference is `delta_b`, so
+padding an exact zero with an exact zero is exact and counting it would collapse
+every mixed window to `T = 1`.) Re-run, `37.8 s`.
+
+The window is narrow in the mixed sector and the readings this project has
+taken are past it: `argmax_valid_to_T = 164, 223, 345, 471, 722, 972` at
+`n = 12, 16, 24, 32, 48, 64` against the `eps_r = 1e-2` depths `184, 311, 677,
+1190, 2654, 4705`. **Same-sign is inside its window at every `n`**, so the
+relative same-sign claim was never at risk.
+
+**The mixed RELATIVE argmax claim is re-measured unpadded and CONFIRMED**:
+`h = n-1`, tie count 1, at `n = 12, 16, 24, 32, 48`, with the runner-up behind
+by `2.32, 2.87, 3.41, 3.74, 4.20` nats. So the padding corrupted the additive
+argmax and not the relative one, and the reason is the margin: the mixed
+relative readout is dominated by one row by orders of magnitude, while the
+TVDs of neighbouring rows sit within a factor of a few and a frozen row can
+overtake. **"The padded table gave the right answer for the relative readout"
+is therefore not evidence that the method was sound** — it is evidence about
+the margin, on one notion.
+
+Also corrected in the same pass: `phase1.row_curve`'s docstring was the **third
+copy** of finding F38's false sentence (*"the argmax sits at the SMALLEST
+reference mass in the row"*), after `chains.py:76-78` and `PATTERN.md` §0.6
+item 2. Replaced with F38's measured statement (`10^-2.266` home against
+`10^-13.717` lightest at `n = 24`).
+
+**A timing note, because a wall-time number without a load figure cannot be
+acted on.** The first re-run of `phase1.py` took `103 s` at load average `29`
+(other agents running); the second took `37.8 s` at load `20`, matching the
+`37 s` on record. Nothing changed in the code between them but the `valid_to`
+line. The `103 s` was the machine.

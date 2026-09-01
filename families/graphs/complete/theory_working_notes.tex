@@ -5,6 +5,7 @@
 \newtheorem{proposition}{Proposition}
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
+\newtheorem{retracted}[proposition]{Retracted}
 
 \title{Complete graph: Empirical Formulas and Assumptions}
 \date{}
@@ -350,11 +351,37 @@ against the same-sign sector's $\Theta(n\log n)$.
 \end{proposition}
 Predicted $1.16n^2=4776$ layers at $n=64$; measured $4828$.
 
-\begin{proposition}[The additive argmax is a different label]\emph{[V]}
-In the mixed sector the \texttt{additive\_weak} argmax is $h=n/4+1$ exactly for
-$n=20,24,32,40,48,64$ ($6,7,9,11,13,17$), against the relative argmax's $n-1$.
-The two coincide for $n\le16$ and in the same-sign sector.
+\begin{proposition}[The additive argmax, measured in its own right]\emph{[V]}
+The \texttt{additive} argmax is $h=0$ (all-zeros) in the same-sign sector for
+$n\ge8$ and $h=n-1$ in the mixed sector for every $n\ge4$, tie count $1$ in
+query weights ($1$ and $n$ labels respectively), at $q=2$ and $q=3$, over
+$n=4$--$64$ and every depth from $T_{\mathrm{settle}}\approx2.5n$ (same-sign) /
+$T=2$ (mixed). Exceptions, both same-sign: $n=4$ and $n=6$, where all-ones wins
+at every depth, and $T<T_{\mathrm{settle}}$ at every $n$, where all-ones wins.
+So on this family the additive and relative argmaxes \emph{agree in both
+sectors}. Measured by \texttt{additive.py} into
+\texttt{reference/additive.json}.
 \end{proposition}
+
+\begin{retracted}[WITHDRAWN 2026-08-31, registry \texttt{WC8}]
+This proposition previously read \emph{``in the mixed sector the
+\texttt{additive\_weak} argmax is $h=n/4+1$ exactly for $n=20,24,32,40,48,64$
+($6,7,9,11,13,17$), against the relative argmax's $n-1$''}, tagged \emph{[V]}.
+It is false. The table was read off \texttt{phase1.sweep\_n}'s
+\emph{padded} array --- each query row stops at $\varepsilon_r<10^{-5}$ and is
+then held constant, so at the mixed depth where $\varepsilon_r=10^{-2}$
+($T\sim n^2$ there) the frozen light rows overtake the live heavy one. Against
+the unpadded truth at the same depths the claimed label is low by
+$5.29\times10^{3}$, $9.81\times10^{3}$, $2.53\times10^{4}$ at $n=20,24,32$.
+The conclusion drawn from it --- that this family is the cleanest demonstration
+that the two dominant-label claims differ --- is \emph{deleted}, not
+re-grounded. At $r=1$ in the same-sign sector their agreement is in fact
+\emph{derivable}: the rank-1 $\ell^1$ amplitude is
+$|u_1(b)|\,\mathbb{E}_\pi|u_1|$, so $\arg\max_b$ of it and of $u_1(b)^2$
+coincide by inspection. \texttt{PATTERN.md} \S C 2.1's warning that the two
+claims are different claims is untouched: that is a derivation on one family at
+one rank, not a licence to reuse one claim as the other.
+\end{retracted}
 
 
 \section{The dominant eigenvector, as an object}\label{sec:eigvec}

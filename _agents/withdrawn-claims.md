@@ -268,3 +268,46 @@ reading `theory/approximations.tex` `rem:notdegenerate`. Two of five seeds
 landed here, which is a real limit on how much of rule 20 can be automated —
 about 60% by claim count, and the 40% is not a gap in the tool but a property of
 the claims.
+
+---
+
+## WC8 — `graphs/complete`'s mixed additive argmax "is `h = n/4 + 1`"
+
+```withdrawn
+id: WC8
+withdrawn: 2026-08-31
+kind: claim
+status: enforced
+pattern: h *= *n ?/ ?4 ?\+ ?1
+replaced_by: the mixed-sector ADDITIVE argmax on graphs/complete is h = n-1 -- the SAME query weight the relative readout picks -- at every depth from T=2, tie count 1 in query weights (n labels), q=2 and q=3, n=4..64. The n/4+1 table was read off phase1.sweep_n's PADDED array: each row stops at eps_r < 1e-5 and is then held constant, so at the mixed-sector depth where eps_r = 1e-2 (T ~ n^2 there) the frozen light rows overtake the live heavy one. Measured against the unpadded truth at the same depths: wrong by 5.29e3 / 9.81e3 / 2.53e4 at n = 20 / 24 / 32.
+dependents: deleted
+allow: _agents/TASKS.md 1 live WC8-a
+allow: families/graphs/complete/README.md 2 retraction
+allow: families/graphs/complete/additive.py 3 retraction
+allow: families/graphs/complete/phase1.py 1 retraction
+allow: families/graphs/complete/theory_working_notes.tex 1 retraction
+allow: families/graphs/complete/working_notes.md 3 retraction
+```
+
+**The dependent was a conclusion, and it is deleted rather than re-grounded.**
+`working_notes.md` drew from the table that `graphs/complete` is *"the cleanest
+possible demonstration"* that the additive and relative dominant-label claims
+are different claims — one sector where they coincide, one where they diverge.
+The divergence was the artefact. On this family the two argmaxes **agree in
+both sectors**, and at `r = 1` in the same-sign sector that agreement is now
+*derived* rather than observed: the rank-1 `l1` amplitude is
+`|u_1(b)| * E_pi|u_1|`, a `b`-dependent factor times a `b`-independent one, so
+`argmax_b` of the additive amplitude and of the relative amplitude `u_1(b)^2`
+are the same argmax by inspection. **That does not license reusing a relative
+claim as an additive one anywhere else** — it is a derivation on one family at
+one rank, and `PATTERN.md` §C 2.1's warning stands untouched.
+
+**What generalises, and it is not about padding.** The measurement was taken at
+a depth chosen by *another notion's* curve (`eps_r = 1e-2`) and read off an
+array whose validity window is a property of *this* notion's rows. Both halves
+were individually reasonable. **An argmax read at a depth past where some rows
+stopped is not an argmax**, and the tell was available and unlooked-at: the
+recorded tie counts in the same array run `1, 2, 6, 11, ... 55` at `n = 64`,
+which is `PATTERN.md` rule 11's floor gate firing and being read as structure.
+The fix in code is `additive.tvd_rows`, which propagates every row to a common
+`tmax` with no early stop and no padding.

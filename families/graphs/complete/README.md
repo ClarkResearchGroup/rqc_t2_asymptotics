@@ -2,10 +2,11 @@
 
 **Status:** Phases 0, 0b, 1 done and gated; section A (spectral gap) complete;
 Phase 2.1–2.9 complete for `relative_weak`/`anticoncentration` in the same-sign
-sector, **and 2.5b (the dominant eigenvector) landed** — the gap constant and
-the amplitude's leading constant are now derived rather than fitted. Open: the
-`O(1)` term of the amplitude, the mixed sector's rank-2 scheme, and
-`relative_strong`.
+sector, **2.5b (the dominant eigenvector) landed**, and **section C
+(`additive_weak` / `additive_strong`, hence `measurable_*` by `prop:meas`) is
+done** — the additive amplitude is *derived* from the same eigenvector with no
+`erf` closure in it. Open: the `O(1)` term of the amplitude, the mixed sector's
+two fitted constants, and `relative_strong`.
 **Aliases elsewhere:** upstream calls it `complete` too. **Do not read
 `figure_common.FIGURE_MAX_N['complete'] = 20` as a reach** — it is where an old
 cluster run stopped, and it is wrong by more than an order of magnitude.
@@ -46,7 +47,7 @@ enters it. They were one entry in `routes()` under one name until 2026-08-30,
 and that ambiguity is what made it a question rather than a lookup whether the
 `n = 8192` result below sat past a wall found in the curve. It does not.
 
-## The four results
+## The results
 
 1. **`n(1 - lambda_1) = 6/5 - (4/5)/n + O(n^-2)`**, verified `n = 32..8192`. With
    the measured amplitude `A(n) = (3/4)(n+2)`, this makes upstream's conjectured
@@ -93,6 +94,32 @@ and that ambiguity is what made it a question rather than a lookup whether the
    which of the two extremal labels wins — the form makes them degenerate at
    leading order and the margin is `O(1/n)`, measured `1 - 2.68/n` at `q=2`.
 
+5. **The additive amplitude, derived from the same eigenvector**
+   (`PATTERN.md` §C, `additive.py`). §C's rank-1 estimate is a scalar times a
+   fixed vector, and `<pi, u_1> = 0` collapses its `l1` positive part, so
+
+       eps_a(T) = lambda_1^T * max_b|u_1(b)| * E_pi|u_1|
+                -> sqrt( 2 (1-q^-2) n / pi ) * lambda_1(n)^T
+
+   Same-sign, all-zeros label, `eps_a = 2 max_b TVD_b`. The first line
+   reproduces the measured plateau to **`1.000000` at `n = 16..128`, `q = 2,3`**
+   against two independent routes; the second is the first plus the eigenvector
+   form and a Gaussian limit. **The `erf` closure is not on this path** — it is
+   provably the same substitution as the Gaussian step, it is ablated rather
+   than assumed, and it costs `+0.57` layers flat in `n`.
+
+6. **`additive_strong`'s shape is not `amplitude x lambda^T`.** The mixed
+   sector attains the max from `T = 1`, and its `r = 2` cluster carries nearly
+   opposite coefficients at the argmax, so
+
+       eps_a^mixed(T) = lambda_1(n)^T b(n) (T - T_0(n))       [T << Theta(q^n)]
+
+   fitting to `2.1e-7` relative at `n = 64` and confirming the independent
+   local-rate identity `rho = lambda(1 + 1/(T-T_0))` to nine digits. **No
+   constant amplitude exists** — `eps_a/lambda_1^T` covers a factor `2.34` over
+   the window a fit would be taken on. And the depth is `Theta(n log n)`: the
+   `1.16 n^2` on record is the *relative* strong error, not this one.
+
 ## Files
 
 - `ensemble.py` — `LAYER_RULE`, `layers(n)`, `routes()`. The registry entry point.
@@ -112,6 +139,10 @@ and that ambiguity is what made it a question rather than a lookup whether the
 - `eigenvector.py` — **`PATTERN.md` 2.5b**: the closed-form dominant
   eigenvector, its three checks run together, the untilted ablation, and the
   recurrence route that the `eigh` one needs past `n ~ 300` (below).
+- `additive.py` — **`PATTERN.md` §C**: the additive argmax as its own claim
+  with tie counts in named units, floor-and-plateau on `eps_a`, the amplitude
+  derived from `u_1` in four ablated levels, and the mixed sector's two-mode
+  shape. Also carries the `h = n/4+1` retraction as a measurement.
 - `amplitude.py` — Phase 2.5–2.9: the amplitude from the dominant eigenvector,
   the amplitude-vs-curve argmax check, and the composed semi-empirical formula
   with its residual in layers.
@@ -135,6 +166,7 @@ or the shared `OPTIMIZATIONS.md`, with a pointer left behind rather than a copy.
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/amplitude.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/eigenvector.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/readouts.py
+    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/additive.py
 
 Longest is `phase1.py` at 37 s; the rest are seconds. Every one prints a cost
 prediction covering every stage before it runs anything.
@@ -179,10 +211,16 @@ other; they are different resources.
 
 ## What is not done
 
+- `b(n)` and `T_0(n)` in `additive_strong`'s form are `[F]`. Deriving them needs
+  the **mixed sector's** dominant eigenvector, which this family does not have,
+  and §2.5 forbids transporting the same-sign one (`cond = 2.618^n`).
 - The `O(1)` term of the amplitude. Its leading term is derived
   (`A/n -> 1-q^-2`) and `(3/4)(n+2)`'s `+2` is fitted, `q=2`-only.
 - The mixed sector's rank-2 scheme: the rank is settled (`r = 2`) and the pair's
   splitting is measured, but no projector-based amplitude has been built.
 - `relative_strong` (the `4^n` pair max) is untouched.
+- **A retraction lives here**: the recorded mixed additive argmax `h = n/4+1`
+  was a padding artefact, wrong by up to `2.5e4`; registry `WC8`. The true
+  additive argmax agrees with the relative one in **both** sectors.
 - `C/A` for the additive notions is not computed — `PATTERN.md` §C 2.3b says the
   theory does not yet license a route to `C`.

@@ -78,11 +78,16 @@ def row_curve(n, h, q, sector, eps_stop=1e-5, tmax=None, reproject=True):
     Note what the guard is protecting.  Not "no underflow" -- `Pi` underflows in
     the tail from `n = 538` and the propagation is unharmed, because the omitted
     reprojection there is `O(eps_mach)` times an already-negligible mass.  What
-    it protects is that **the argmax and its neighbourhood are representable**,
-    and on this family the argmax sits at the SMALLEST reference mass in the
-    row, which is the worst possible place for it (`chains.max_log_ratio`'s docstring
-    contrasts `perfect_matching`, where it sits at the largest and the same
-    underflow is harmless).
+    it protects is that **the argmax and its neighbourhood are representable**.
+    On this family the argmax sits at the HOME class `(k,l) = (0,0)`, whose
+    reference mass is `~10^(-0.125 n)` -- well above the row's lightest class
+    (`10^-2.266` against `10^-13.717` at `n = 24`) but far enough down that
+    every mask on the linear `Pi` reaches it eventually, at `n = 105` for the
+    relative mask.  *This sentence used to read "the SMALLEST reference mass in
+    the row", which is finding F38: false, and false in the direction that
+    inverts the mechanism -- were it the smallest it would be the first class a
+    mask deletes and the two walls would coincide.  Third copy of that sentence,
+    after `chains.py:76-78` and `PATTERN.md` 0.6 item 2.*
     """
     W = chains.orbit_transition_sparse(n, h, q, sector)
     log_pi = chains.log_reference_masses(n, h, q, sector)
@@ -124,7 +129,23 @@ def depth_to_reach(T, y, target):
 
 
 def sweep_n(n, q, sector, verbose=True):
-    """ Every query row, then the max over rows.  Returns one record. """
+    """ Every query row, then the max over rows.  Returns one record.
+
+    **READ `argmax_valid_to_T` BEFORE READING ANY ARGMAX OUT OF THIS RECORD.**
+    Each row stops at `eps_r < 1e-5` and `padded` then holds it at its last
+    value; past the shallowest row's stopping depth a FROZEN row overtakes a
+    LIVE one and the argmax is an artefact of the padding rather than a
+    measurement.  `argmax_valid_to_T` is the depth to which every row is still
+    live, and it is the only window in which `argmax_h` and
+    `argmax_h_additive` mean anything.
+
+    This is not hypothetical: reading `argmax_h_additive` at the mixed-sector
+    depth where `eps_r = 1e-2` -- which is `T ~ n^2` there, well past
+    `argmax_valid_to_T` -- produced this family's retracted `h = n/4 + 1`
+    additive-argmax claim, wrong by `5.3e3` to `2.5e4` (registry `WC8`,
+    `working_notes.md` 2026-08-31).  `additive.tvd_rows` is the route that does
+    not pad; use it when the reading is past this window.
+    """
     curves = {}
     for h in range(n + 1):
         curves[h] = row_curve(n, h, q, sector)
@@ -145,6 +166,15 @@ def sweep_n(n, q, sector, verbose=True):
 
     E = padded(0)
     V = padded(1)
+    # The depth to which every row that CAN move is still live -- see the
+    # docstring.  A row whose curve is identically zero is excluded: that is
+    # the mixed sector's all-ones row, whose Haar reference is `delta_b` so its
+    # deviation is exactly zero at every depth (`PATTERN.md` 0.6 item 5, and
+    # `stage_allones` asserts it).  Padding an exact zero with an exact zero is
+    # exact, and counting it would collapse the window to `T = 1` in every
+    # mixed record and hide the real one.
+    valid_to = int(min(len(c[0]) for c in curves.values()
+                       if float(np.abs(c[1]).max()) > 0.0))
     eps_r = E.max(axis=0)
     eps_a = 2*V.max(axis=0)
     argmax_h = E.argmax(axis=0)
@@ -159,6 +189,7 @@ def sweep_n(n, q, sector, verbose=True):
                anticon_eps_r=[float(x) for x in anticon],
                argmax_h=[int(x) for x in argmax_h],
                tie_count=[int(x) for x in ties],
+               argmax_valid_to_T=valid_to,
                argmax_h_additive=[int(x) for x in argmax_h_a],
                tie_count_additive=[int(x) for x in ties_a],
                states_max=int(max((h + 1)*(n - h + 1) for h in range(n + 1))))
@@ -196,6 +227,9 @@ def _argmax_at(rec, target):
     if d is None:
         return 'n/a'
     i = min(int(d), len(rec['argmax_h']) - 1)
+    if i + 1 > rec['argmax_valid_to_T']:
+        return (f'INVALID (T={i + 1} past argmax_valid_to_T='
+                f'{rec["argmax_valid_to_T"]})')
     return f'{rec["argmax_h"][i]} (ties {rec["tie_count"][i]})'
 
 

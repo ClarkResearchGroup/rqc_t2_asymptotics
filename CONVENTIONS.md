@@ -12,7 +12,7 @@ repo are in `SOURCE_INVENTORY.md` §5 and are not repeated here.
 
 ## 1. The shared/family boundary
 
-The design rests on one asymmetry, stated in full in `PATTERN.md` §1.4: the
+The design rests on one asymmetry, stated in full in `approximations.tex` §`sec:separable`: the
 **dominant-eigenvector** approximation is a shared method with exactly one
 family-specific input (the mean map), while the **dominant-label**
 approximation is a per-family theorem that the shared layer can only *check*,
@@ -146,7 +146,7 @@ coordinates, so the module and the grid cannot disagree.
 A `LabelClaim` carries: sector, the claimed dominant label, the certified
 handover depth, the verified range in `(n, T)`, the list of known exceptions,
 and a proof status tag. **The exceptions list is not optional** — see
-`PATTERN.md` §2.2 for why, and for the guard that consumes it.
+`PATTERN` 14 for why, and for the guard that consumes it.
 
 `routes()` exists so the harness can ask the question upstream can only answer
 by inspection: *which route produced this number*. We answer it by construction
@@ -333,6 +333,75 @@ and readable without our code.
 **Results naming** — the proposal in §7, pending the user's decision.
 
 
+## 11. Gates that used to live in `PATTERN.md`
+
+`PATTERN.md` was narrowed (2026-09-01) to a procedure for **guessing** a closed
+form that will land on the exact curve. Verification steps were cut from it on
+that test — they protect you from being wrong rather than helping you be right,
+and the comparison against exact numerics happens at the end regardless. They
+are gates, so they belong here. Two of them already had homes and are only
+pointed at:
+
+- **The sign rule** — on a quadratic readout no truncation can exceed the truth,
+  so an estimate coming in *above* the exact answer is a type error (applier
+  direction, reference row, or sign convention) and not a bad approximation. It
+  is `approximations.tex` `prop:signrule`, with the readout split in
+  §`sec:whichreadouts`; it is unavailable on `additive_*`/`measurable_*`, whose
+  spectral sums are signed.
+- **`[GUARD]` versus `[VERIFIED]`** — ask of any check what would have to change
+  for it to fail; if the answer is "an edit to the line that computes both
+  sides" or "a theorem that is already proved", it is a regression guard on the
+  code and must not appear in an evidence column. `theory/README.md`, "A check
+  can certify a line of code instead of a theorem".
+
+The rest are recorded here for the first time.
+
+**Gate the kernel against an independent construction.** A bug in `K` corrupts
+all nine notions *coherently*, so cross-notion agreement certifies almost
+nothing and Phase 0 is the only place such a bug is visible. The oracle **may**
+share the moment tensor, the sector superoperator and the minimal projectors —
+those three *are* the definition, and an oracle that redefined them would be
+testing different physics rather than the same physics twice. It **must** share
+none of the closed forms, the factorisation, or the Haar reference. Of those,
+**the factorisation exclusion does the most work and must not be softened**: it
+is what forces the oracle to propagate the full two-replica operator rather than
+a label vector, which is what makes a depth-2 comparison a test of Markovianity
+instead of a restatement of it. An oracle that reduces to label space early
+agrees with production for the same reason production is wrong when it is wrong.
+See "Two Phase 0 oracles, deliberately" for the two that exist and how deep each
+one's independence goes.
+
+**Then corrupt the route on purpose and confirm rejection** — see "A gate never
+shown to fail is worth what no gate is worth", which carries the measured
+corruption table.
+
+**Assert the ergodic-class decomposition rather than remembering it.** One line
+does it: `rank K_Haar = 2`, with `K_Haar^2 = K_Haar` and
+`K K_Haar = K_Haar K = K_Haar`. What this guards against is not that the
+decomposition is false but **using the right property with the wrong witness**,
+which passes every identity check because the identities are true — they are
+just being checked against the wrong measure. Relatedly: **keep the mixed
+sector's all-ones row in every row functional.** Its Haar reference is
+`delta_b`, not the support measure, so it contributes exactly `0`; excluding it
+because it looks degenerate is a recorded upstream error, and a closed form that
+returns the support measure there is wrong by exactly `1.0`.
+
+**Validate a reduced route against the generic one on a non-empty overlap.** A
+lumped or symmetry-reduced route and the route it replaces must be compared at
+sizes both can reach; an overlap of zero sizes is not a validation, and the
+reduced route's reach is not evidence about its correctness.
+
+**Gate every curve on floor, plateau and liveness.** A curve that has reached
+the arithmetic floor, or that has gone flat, is not data — and **a too-clean
+plateau is a symptom rather than a reassurance**. `numerics.tex`
+§`sec:signfloor` for why a passing floor check is not evidence while a firing
+one is proof, and for the headroom rule (an extrapolation needs headroom above
+the floor, not merely to clear it).
+
+**Vary `q` over at least three values before adding digits to a fitted
+constant.** This is an end-stage gate and deliberately not part of the guessing
+procedure: `q` is fixed while a formula is being found, and swept once it is.
+
 ## Python environment
 
 **Pinned in `environment.yml`, and the environment now EXISTS.**
@@ -399,7 +468,7 @@ against — and confirmed it catches them:
 | F3, edge-averaged mixture over the same edges | 2.98e-01 | 1.82e-01 |
 | transposed applier | 6.23e-01 | 2.71e-01 |
 
-The second row measures §0.6 item 1's mechanism for the first time on this
+The second row measures `PATTERN` 5's mechanism for the first time on this
 family: a transposed applier moves the kernel by **0.62** and the diagonal by
 **7.8e-16**. The claim that it is invisible to every diagonal readout is now a
 number in a reference file rather than a warning in prose.

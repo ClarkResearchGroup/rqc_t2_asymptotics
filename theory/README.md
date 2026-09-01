@@ -45,8 +45,8 @@ it most. Changing either is a sweep, not an edit.
   "subdominant", which no convention can invert. **`theory/` and
   `families/perfect_matching/` are swept.** `PATTERN.md` used to carry the
   textbook reading in prose and this one in its formulas — a live numeric
-  ambiguity in its `g_out` step. The 2026-09-01 rewrite (4,435 lines → 119)
-  deleted the prose that carried it; every surviving use (bullets 7, 17, 27)
+  ambiguity in its `g_out` step. The 2026-09-01 rewrite (4,435 lines → 119, then narrowed again to 25 bullets)
+  deleted the prose that carried it; every surviving use (bullets 6, 15, 24)
   reads `lambda_1` as the subdominant, i.e. this document's convention, and
   `g_out` now appears only in a prohibition. **Checked 2026-09-01 (T28);
   re-check on any PATTERN edit rather than assuming it stays swept.**

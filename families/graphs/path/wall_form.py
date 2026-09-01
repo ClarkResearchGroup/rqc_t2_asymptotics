@@ -576,6 +576,100 @@ def stage_erf_ablation(ns=(8, 12, 16, 24, 32, 48, 64, 96, 128), qs=(2, 3),
     return out
 
 
+def rank1_residual_one_wall(n, q, T, p=0):
+    """ The part of the rank-1 truncation residual at the argmax label that
+    the ONE-WALL modes carry, exactly:
+
+        sum_{k>=2} u_k(b*)^2 lambda_k^T  /  ( u_1(b*)^2 lambda_1^T )
+
+    This is a LOWER BOUND on the true residual, not the residual: the
+    multi-wall levels also contribute, they are not written in closed form
+    here, and at `b*` some of them carry MORE amplitude than `u_1` does
+    (`c_{1,2}(b*) = 9.39` against `c_1 = 4.31` at `n = 10`, measured in the
+    2026-09-01 exploratory entry).  What makes it useful anyway is that it is
+    available at every `n` and that `stage_rank1_residual` measures the ratio
+    between it and the true residual where both exist.
+    """
+    lab, peak, _, _ = argmax_label(n, q, 1, p)
+    bits = [(lab >> (n - 1 - i)) & 1 for i in range(n)]
+    top = u_at(n, q, bits, 1, p)**2
+    num = 0.0
+    for k in range(2, n):
+        num += u_at(n, q, bits, k, p)**2*(lam(n, q, k)/lam(n, q, 1))**T
+    return num/top
+
+
+def stage_rank1_residual(ns_exact=(6, 8, 10, 12),
+                         ns_model=(16, 24, 32, 48, 64, 96, 128),
+                         qs=(2, 3), eps=1e-3, verbose=True):
+    """ 2.4/2.8: how wrong is rank 1 at the depth the deliverable is quoted at,
+    and what does that cost IN LAYERS.
+
+    The 2026-08-29 correction in `working_notes.md` established that a ratio of
+    decay RATES is not a residual -- `g_out(1)` overstated this by `1e3`,
+    because `u_2(b*) = 0` exactly at the reflection-symmetric argmax.  With the
+    closed form that zero is an identity (the sine sum cancels `j <-> n-j` for
+    even `k`, and `w = 0` there), and the leading competitor is `k = 3`.
+
+    Two columns, and the difference between them is the honest part:
+      `exact`     -- every mode of the parity block, from the dense eigensolve,
+                     available to `n = 12`;
+      `one_wall`  -- the closed form's `k >= 2` sum, available at every `n`,
+                     and a LOWER bound on `exact`.
+    The ratio between them is what says whether the closed-form column can be
+    read as an estimate of the true residual or only as a floor.
+
+    The last column converts the residual into the currency that matters:
+    `ln(1 + residual)/(-ln lambda_1)` layers of error in `T_reach`.
+    """
+    out = []
+    for q in qs:
+        for n in list(ns_exact) + list(ns_model):
+            lam1 = lam(n, q, 1)
+            A = amp_relative(n, q, 1, 0)
+            T = float(np.log(A/eps)/(-np.log(lam1)))
+            ow = rank1_residual_one_wall(n, q, T, 0)
+            ex = None
+            if n in ns_exact:
+                idx, wv, U, pi = eigensystem_full(n, q, 0)
+                j = int(np.where(idx == argmax_label(n, q, 1, 0)[0])[0][0])
+                c = U[j, :]**2
+                # INTEGER exponent: subset sums push levels deep in this
+                # spectrum NEGATIVE, and a fractional power of a negative
+                # eigenvalue is `nan` -- which propagates through the sum and
+                # reports the whole residual as `nan` at exactly the `n` where
+                # a negative level first appears.  Rounding the depth is
+                # harmless (the ratio moves by `lambda^0.5`); silently losing
+                # the row is not.
+                Ti = int(round(T))
+                num = float(np.sum(c[2:]*(wv[2:]**Ti)/(lam1**Ti)))
+                ex = num/float(c[1])
+            row = dict(n=n, q=q, T_reach=T, residual_one_wall=ow,
+                       residual_exact=ex,
+                       exact_over_one_wall=(None if ex is None
+                                            else ex/ow if ow > 0 else None),
+                       layers_of_error=float(np.log1p(ow)/(-np.log(lam1))),
+                       layers_of_error_exact=(None if ex is None else
+                                              float(np.log1p(ex)
+                                                    / (-np.log(lam1)))),
+                       unit='layers (= gates on this family)')
+            out.append(row)
+            if verbose:
+                e = 'n/a  ' if ex is None else f'{ex:.3e}'
+                r = ('    ' if row['exact_over_one_wall'] is None
+                     else f'{row["exact_over_one_wall"]:5.1f}x')
+                print(f'  n={n:3d} q={q}  T_reach={T:8.1f}  one-wall '
+                      f'{ow:.3e}  exact {e}  ratio {r}  '
+                      f'costs {row["layers_of_error"]:.2f} layers')
+    return out
+
+
+def eigensystem_full(n, q, p=0):
+    """ The whole parity block's eigensystem -- every column, for the residual
+    stage only.  `eigenvector.eigensystem` truncates by design. """
+    return EV.eigensystem(n, q, 'same', p, top=(1 << (n - 1)) - 1)
+
+
 def stage_teeth(verbose=True):
     """ Corrupt the form on purpose; record the margins.
 
@@ -641,6 +735,9 @@ def run(verbose=True):
     if verbose:
         print('against exact -- all three weak readouts, and F44:')
     rec['weak_exact'] = stage_weak_exact(verbose=verbose)
+    if verbose:
+        print('rank 1 at the deliverable depth:')
+    rec['rank1_residual'] = stage_rank1_residual(verbose=verbose)
     if verbose:
         print('the erf closure, priced in layers:')
     rec['erf_ablation'] = stage_erf_ablation(verbose=verbose)

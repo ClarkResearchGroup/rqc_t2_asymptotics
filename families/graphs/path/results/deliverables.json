@@ -1,6 +1,6 @@
 {
  "code_version": 1,
- "cost_seconds": 11.956,
+ "cost_seconds": 9.545,
  "family": "graphs/path",
  "files": [
   "path__additive_strong__mixed__formula.json",

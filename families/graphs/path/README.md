@@ -1,6 +1,8 @@
 # Path graph
 
-**Status:** Phase 0 + 0b passed; spectrum solved exactly; Phase 1 next.
+**Status:** all nine notions closed. Spectrum exact; dominant eigenvector exact
+and pointwise in both sectors; every amplitude derived (`[D]`) and gated against
+the exact curve.
 **Aliases elsewhere:** `linear`
 
 ## Definition
@@ -32,11 +34,61 @@ rather than a copy.
   `tests/test_independent_kernel.py` (family-general, so no second oracle was
   written), then corrupts it on purpose and records the margins. Record in
   `reference/phase0.json`.
+- `phase1.py` — the exact `relative_weak` curve, its reach, floor and plateau.
+- `spectrum.py` — the closed-form spectrum, the rank step, and which cuts are
+  legal in which sector.
+- `eigenvector.py` — the dense `2^n` eigensolve, and the three scalars every
+  notion reads off it. It is now the **gate** for `wall_form.py` rather than the
+  production route.
+- **`wall_form.py` — the exact pointwise dominant eigenvector**, same-sign, and
+  the three weak amplitudes. `O(n)` per label, no `2^n` array.
+- **`mixed_form.py` — its transport into the mixed sector**, the `r = 2` plane's
+  canonical basis, and the two strong amplitudes. `O(n^2)`.
+- `additive.py` — the exact `additive_*` / `measurable_*` curves, the `chi^2`
+  bridge, and the rank step for an `l1` readout.
+- `deliverables.py` — Phase 3: the seven non-`spectral_gap` cells as depth laws,
+  one `results/path__<notion>__<sector>__formula.json` each.
 
 ## What is settled
 
 Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
 
+- **The dominant eigenvector is exact and pointwise, and every amplitude
+  follows from it.** With `sigma_j(a) = (a_0 + ... + a_j) mod 2` the prefix
+  parity of the label,
+
+  ```
+    u_k(a) ~ sum_{j=0}^{n-2} sin(k pi (j+1)/n) (1 - 2 sigma_j(a))  +  w,
+    w = -2c sin(k pi/n)/(1 - 2c cos(k pi/n))  if (k+p) odd, else 0
+  ```
+
+  is **exactly** the parity-`p` block's eigenvector at `lambda_k = 1 - e_k`.
+  Componentwise eigenvalue-equation residual `<= 4.4e-16` at every one-wall `k`,
+  `q = 2,3,5`, `n = 4..10`, both parities; pointwise agreement with the dense
+  eigensolve `<= 2.7e-14`, and `<= 9.3e-15` **at the argmax label**. Not a
+  profile and not a continuum limit — exact at finite `n`. This is
+  `PATTERN.md` 2.5b's done-when, met.
+- **The mixed sector is its transport, and depends on the label through two
+  integers.** `u^mix ~ (-1)^{k+1} F(R) + (-1)^p [F(L) + w]` with `L`, `R` the
+  numbers of leading and trailing ones and `F(t) = sum_i sin(k pi i/n) q^i`.
+  The `r = 2` plane's canonical basis is the **reflection-parity** split — a
+  third mechanism beside 2.5b's localized member and its two-smooth-profiles
+  case, and one that needs no solver.
+- **Every notion has the same rate and differs only in the amplitude**, so
+  `T_reach(eps) = ln(A/eps)/(-ln lambda_1)`. Local log-log exponent of
+  `T_reach(1e-3)` over `n = 48..128`, `q = 2` and `3`:
+  **`1.07`–`1.14` for the three weak cells (`n ln n`) and `1.91`–`2.03` for the
+  four strong ones (`n^2`).** The strong/weak gap here is a power of `n`, not a
+  constant factor, because the mixed eigenvector grows like `q^{leading ones}`.
+- **Every amplitude is gated against the exact curve.** `exact/estimate` reaches
+  `1.000000` for all five distinct readouts at `n = 4,6,8`, `q = 2,3`, above the
+  elbow and below the roundoff floor.
+- **`anticoncentration / relative_weak -> 1` like `n^-2`**, in closed form:
+  `((S+w)/(S+|w|))^2` with `S = cot(pi/2n)`. It is `0.386` at `n=8` and `0.995`
+  at `n=128` (`q=2`), and matches the exact ratio to six digits. Auditor F44
+  measured this climbing and correctly declined to say where it went; this is
+  where it goes. It is a **strict lower bound at every finite `n`**, so F44's
+  safe direction stands.
 - **The spectrum is exact and in closed form at any `n`.** With
   `c = q/(q^2+1)` and the single-particle band
   `e_k = (1 - 2c cos(k*pi/n))/(n-1)`, one same-sign parity block's spectrum is
@@ -67,16 +119,33 @@ Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
 - **Every eigenvalue has even multiplicity, both sectors** (`n = 4..10`,
   `q = 2,3`). Path-only: it fails on the cycle.
 
+## Dominant labels, with their tie units
+
+Derived from the sign of `w`, not swept, and re-gated against a sweep at
+`n = 4..10`, `q = 2,3`.
+
+| notion | argmax | ties | unit |
+|---|---|---|---|
+| `relative_weak`, `additive_weak` | `10...01` (even parity) | 1 | labels in one parity class |
+| the same, odd parity | `0...01` / `10...0` | 2 | labels in one parity class (reflection pair) |
+| `anticoncentration` | all-zeros, fixed by definition | — | — |
+| `relative_strong`, `additive_strong` | `01...1` / `1...10` — the single-zero labels at the **ends** | 2 | labels; the `(l,r)` class count is also 2 here **only because the extremal classes are singletons** |
+
+The additive argmax was measured on the additive readout, not inherited: it
+coincides with the relative one on this family, which is not the general case.
+
 ## Not settled
 
-- The **amplitude**. Eigenvectors are Slater determinants over the one-wall
-  modes; the pointwise determinant formula at the extremal label is unwritten
-  (upstream notes it would make this family exact and polynomial at any `n`, and
-  that they never implemented it).
-- What functional form replaces `amplitude x lambda_1^T` when the top is a
-  continuum. Nobody has written one.
 - **`A1`** is declared, not verified — no orientation-word sweep exists to
-  measure it against, so the four strong notions carry `[D]` rather than `[V]`.
+  measure it against. The strong notions' *reduction* still rests on it; their
+  *amplitudes* are `[D]` and gated.
+- The subleading structure past rank 1 in the same-sign sector. The closed form
+  gives every one-wall mode, but the two-wall sector interleaves from `k ~ 3`
+  and no closed form for a multi-wall eigenvector is written (the spectrum is
+  known; the vectors are Slater determinants and only the one-particle ones are
+  written out here).
+- Whether the `n ln n` / `n^2` split survives at `q >= 5`. Checked at `q = 2`
+  and `q = 3`; the eigenvector form itself is gated at `q = 5`.
 
 ## Notes
 

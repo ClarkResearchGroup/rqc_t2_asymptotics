@@ -598,7 +598,7 @@
   }
  ],
  "code_version": 1,
- "cost_seconds": 36.066,
+ "cost_seconds": 39.044,
  "erf_ablation": [
   {
    "A_erf": 1.637613299646229,
@@ -1729,6 +1729,250 @@
    "n": 10,
    "p": 1,
    "q": 5
+  }
+ ],
+ "rank1_residual": [
+  {
+   "T_reach": 132.53729249217537,
+   "exact_over_one_wall": 81.31289046828473,
+   "layers_of_error": 4.193115277841095e-09,
+   "layers_of_error_exact": 3.4095431966794534e-07,
+   "n": 6,
+   "q": 2,
+   "residual_exact": 2.1617923329713303e-08,
+   "residual_one_wall": 2.658609625757327e-10,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 219.72377240947546,
+   "exact_over_one_wall": 5.088660332197614,
+   "layers_of_error": 5.508139834411986e-06,
+   "layers_of_error_exact": 2.8029040691314446e-05,
+   "n": 8,
+   "q": 2,
+   "residual_exact": 1.0646339580458923e-06,
+   "residual_one_wall": 2.0921694287779553e-07,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 310.7492402724268,
+   "exact_over_one_wall": 1.5163711917346598,
+   "layers_of_error": 0.000432647262070827,
+   "layers_of_error_exact": 0.0006560518707208062,
+   "n": 10,
+   "q": 2,
+   "residual_exact": 1.766907073595592e-05,
+   "residual_one_wall": 1.16522068160259e-05,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 403.68134457360685,
+   "exact_over_one_wall": 1.1297835367422278,
+   "layers_of_error": 0.006917240640671927,
+   "layers_of_error_exact": 0.007814911367258407,
+   "n": 12,
+   "q": 2,
+   "residual_exact": 0.00016316007332723123,
+   "residual_one_wall": 0.00014441711002242898,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 593.0797913320631,
+   "exact_over_one_wall": null,
+   "layers_of_error": 0.1579007630785004,
+   "layers_of_error_exact": null,
+   "n": 16,
+   "q": 2,
+   "residual_exact": null,
+   "residual_one_wall": 0.0022862007823792507,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 982.1968502953043,
+   "exact_over_one_wall": null,
+   "layers_of_error": 2.093599284793798,
+   "layers_of_error_exact": null,
+   "n": 24,
+   "q": 2,
+   "residual_exact": null,
+   "residual_one_wall": 0.019093368630670977,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 1382.2876018246293,
+   "exact_over_one_wall": null,
+   "layers_of_error": 6.246179963392559,
+   "layers_of_error_exact": null,
+   "n": 32,
+   "q": 2,
+   "residual_exact": null,
+   "residual_one_wall": 0.04207066914930419,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 2207.638462724892,
+   "exact_over_one_wall": null,
+   "layers_of_error": 17.966454650810466,
+   "layers_of_error_exact": null,
+   "n": 48,
+   "q": 2,
+   "residual_exact": null,
+   "residual_one_wall": 0.08033772927842783,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 3058.525051170587,
+   "exact_over_one_wall": null,
+   "layers_of_error": 31.777688033112256,
+   "layers_of_error_exact": null,
+   "n": 64,
+   "q": 2,
+   "residual_exact": null,
+   "residual_one_wall": 0.10686271995722985,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 4815.199107882565,
+   "exact_over_one_wall": null,
+   "layers_of_error": 61.89233984110813,
+   "layers_of_error_exact": null,
+   "n": 96,
+   "q": 2,
+   "residual_exact": null,
+   "residual_one_wall": 0.13964482724268798,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 6625.494560197335,
+   "exact_over_one_wall": null,
+   "layers_of_error": 93.43874516775183,
+   "layers_of_error_exact": null,
+   "n": 128,
+   "q": 2,
+   "residual_exact": null,
+   "residual_one_wall": 0.15886510503556317,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 81.62694566829163,
+   "exact_over_one_wall": 1.0883361724057572,
+   "layers_of_error": 0.0001301310003695455,
+   "layers_of_error_exact": 0.0001416261926292943,
+   "n": 6,
+   "q": 3,
+   "residual_exact": 1.4305912131069698e-05,
+   "residual_one_wall": 1.3144754804433826e-05,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 127.10639898064706,
+   "exact_over_one_wall": 1.0460070757839766,
+   "layers_of_error": 0.006582234340403826,
+   "layers_of_error_exact": 0.0068849951249163556,
+   "n": 8,
+   "q": 3,
+   "residual_exact": 0.00045302921675451367,
+   "residual_one_wall": 0.0004331033959927764,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 173.75864415081074,
+   "exact_over_one_wall": 1.0117059606643724,
+   "layers_of_error": 0.05667963011243718,
+   "layers_of_error_exact": 0.05734219059863085,
+   "n": 10,
+   "q": 3,
+   "residual_exact": 0.0028069835859350595,
+   "residual_one_wall": 0.002774505335613279,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 221.2581160663365,
+   "exact_over_one_wall": 1.0152305545379097,
+   "layers_of_error": 0.20816399186485385,
+   "layers_of_error_exact": 0.21132142512041932,
+   "n": 12,
+   "q": 3,
+   "residual_exact": 0.008269594934300576,
+   "residual_one_wall": 0.008145533935456216,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 318.2907234430298,
+   "exact_over_one_wall": null,
+   "layers_of_error": 0.890005882235926,
+   "layers_of_error_exact": null,
+   "n": 16,
+   "q": 3,
+   "residual_exact": null,
+   "residual_one_wall": 0.025067787584576055,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 518.6808284072017,
+   "exact_over_one_wall": null,
+   "layers_of_error": 3.31594449611066,
+   "layers_of_error_exact": null,
+   "n": 24,
+   "q": 3,
+   "residual_exact": null,
+   "residual_one_wall": 0.06070012459807402,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 725.4612640437776,
+   "exact_over_one_wall": null,
+   "layers_of_error": 6.455844308026818,
+   "layers_of_error_exact": null,
+   "n": 32,
+   "q": 3,
+   "residual_exact": null,
+   "residual_one_wall": 0.08812157438021313,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 1152.7818024403996,
+   "exact_over_one_wall": null,
+   "layers_of_error": 13.617832297981922,
+   "layers_of_error_exact": null,
+   "n": 48,
+   "q": 3,
+   "residual_exact": null,
+   "residual_one_wall": 0.1238584984944523,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 1593.557547114422,
+   "exact_over_one_wall": null,
+   "layers_of_error": 21.292445512622432,
+   "layers_of_error_exact": null,
+   "n": 64,
+   "q": 3,
+   "residual_exact": null,
+   "residual_one_wall": 0.14552947811559114,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 2503.348045441343,
+   "exact_over_one_wall": null,
+   "layers_of_error": 37.24002016067672,
+   "layers_of_error_exact": null,
+   "n": 96,
+   "q": 3,
+   "residual_exact": null,
+   "residual_one_wall": 0.1702970221243456,
+   "unit": "layers (= gates on this family)"
+  },
+  {
+   "T_reach": 3440.3865835041297,
+   "exact_over_one_wall": null,
+   "layers_of_error": 53.530743520351756,
+   "layers_of_error_exact": null,
+   "n": 128,
+   "q": 3,
+   "residual_exact": null,
+   "residual_one_wall": 0.1840529404184555,
+   "unit": "layers (= gates on this family)"
   }
  ],
  "route": "exact pointwise one-wall closed form + Ising transfer matrix; gated against dense_2n eigh",

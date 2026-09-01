@@ -1356,3 +1356,57 @@ like `q^{L}` in the number of leading ones, so `ln A_strong = Theta(n)` while
 Restored from git; the formula rows now carry a `__formula` suffix. A measured
 curve and a closed-form depth law are two objects and the naming convention as
 proposed gives them one name. Reported as a `CONVENTIONS.md` gap.
+
+## 2026-09-01 — Iggy Implementer (path) — how wrong rank 1 is at the depth the deliverable is quoted at
+
+`wall_form.stage_rank1_residual`. This is the number D4 and `rem:invisible`
+were about, computed rather than modelled.
+
+The 2026-08-29 correction established that a ratio of decay *rates* is not a
+residual, and that the model I put in its place (`(c_3/c_1)(lam_3/lam_1)^T`,
+tagged `[D]`) ran low by `1.5`–`20x`. The closed form replaces both. Two
+columns: `exact` sums **every** mode of the parity block from the dense
+eigensolve (`n <= 12`); `one_wall` is the closed form's `k >= 2` sum, available
+at every `n` and a **lower bound**, since the multi-wall levels are not written
+in closed form here and at `b*` some carry more amplitude than `u_1` does.
+
+| `q` | `n` | one-wall | exact | exact/one-wall | cost in **layers** |
+|---|---|---|---|---|---|
+| 2 | 6 | 2.7e-10 | 2.2e-8 | 81.3x | 0.00 |
+| 2 | 8 | 2.1e-7 | 1.1e-6 | 5.1x | 0.00 |
+| 2 | 10 | 1.2e-5 | 1.8e-5 | 1.5x | 0.00 |
+| 2 | 12 | 1.4e-4 | 1.6e-4 | 1.1x | 0.01 |
+| 2 | 32 | 4.2e-2 | — | — | 6.25 of 1382 |
+| 2 | 64 | 1.07e-1 | — | — | 31.8 of 3059 |
+| 2 | 128 | 1.59e-1 | — | — | 93.4 of 6626 |
+| 3 | 12 | 8.1e-3 | 8.3e-3 | 1.0x | 0.21 |
+| 3 | 128 | 1.84e-1 | — | — | 53.5 of 3440 |
+
+**Two things settle here.**
+
+1. **The one-wall column becomes the whole residual.** `exact/one_wall` runs
+   `81.3, 5.1, 1.5, 1.1` at `n = 6,8,10,12` (`q=2`) and is `1.0` throughout at
+   `q=3`. The multi-wall admixture dies with `n`, so the closed-form column is
+   a lower bound that becomes tight, not a lower bound of unknown looseness.
+2. **The hazard is real in the amplitude and small in the deliverable.** Rank 1
+   is `16%` wrong in the *amplitude* at `n = 128` — which is what the earlier
+   entries predicted qualitatively and is a genuine failure of rank 1 — and
+   that costs `93` layers out of `6626`, i.e. **`1.4%` of the depth.** Because
+   `T_reach = ln(A/eps)/(-ln lambda_1)`, an amplitude error enters
+   logarithmically: `ln(1 + res)/(-ln lam_1)`.
+
+So `PATTERN.md` D4's worry ("rank 1 is *true* and, at the depths a deliverable
+is quoted at, vacuous") is **half right on this family and the half matters**:
+the amplitude does degrade, at exactly the rate that entry predicted, and the
+deliverable does not, because the deliverable is a logarithm of the amplitude.
+*The currency the residual is quoted in decides whether the hazard is a
+problem.* The `1.4%` is now attached to every `n >= 32` row this family reports.
+
+*A `nan` that would have deleted the rows it appeared in.* The first version
+computed `lambda_i^T` at a fractional `T`. Subset sums push levels deep in this
+spectrum **negative**, and a fractional power of a negative eigenvalue is `nan`
+which propagates through the sum — so the whole residual came back `nan` at
+exactly the `(n, q)` where the first negative level appears, and at no other.
+Rounding `T` to an integer fixes it and moves the ratio by `lambda^0.5`.
+A check that fails only where the object is interesting is worse than one that
+fails everywhere.

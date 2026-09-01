@@ -65,18 +65,24 @@ HOUSE = ('family', 'sector', 'notion', 'n', 'q', 'T', 'value', 'route',
 # assumption.  `ensemble.assert_series_covers_label_claim` is now the guard
 # and `test_pm_stab_chain.py` runs it on all four grids; these counts are the
 # consequence.
+#
+# The 2026-08-31 NIGHT pass added `n = 80` -- the TOP of the verified range,
+# and on three of these series the grid stepped straight over it (`64 -> 96`,
+# `64 -> 128`), so the largest point drawable as the notion was `64` for a
+# grid reason and not a verification one.  `ladder` also gained `72, 76`, so
+# the top of the verified band is visible rather than inferred from one point.
 SECTIONS = (('anticoncentration', 'depth', 43*2),
-            ('ladder', 'additive_weak_depth', 20*2*2),
-            ('ladder', 'additive_weak_depth_tvd', 20*2*2),
-            ('mixed_chain', 'relative_strong', 19*3*2 + 1),
-            # 21 sizes x 2 targets x 2 notions, + 2 multiplicity controls,
+            ('ladder', 'additive_weak_depth', 23*2*2),
+            ('ladder', 'additive_weak_depth_tvd', 23*2*2),
+            ('mixed_chain', 'relative_strong', 20*3*2 + 1),
+            # 22 sizes x 2 targets x 2 notions, + 2 multiplicity controls,
             # + 4 chi^2-bridge slack rows, + 1 floor probe, + 2 transposed
-            ('mixed_chain', 'additive_strong', 21*2*2 + 2 + 4 + 1 + 2),
+            ('mixed_chain', 'additive_strong', 22*2*2 + 2 + 4 + 1 + 2),
             ('mixed_chain', 'additive_strong_eps', 3*9*2),
-            # 15 sizes x 20 targets x 2 notions, per q
-            ('addstrong_deep', 'deep_q2', 15*20*2),
-            ('addstrong_deep', 'deep_q3', 15*20*2),
-            ('addstrong_deep', 'deep_q5', 15*20*2))
+            # 16 sizes x 20 targets x 2 notions, per q
+            ('addstrong_deep', 'deep_q2', 16*20*2),
+            ('addstrong_deep', 'deep_q3', 16*20*2),
+            ('addstrong_deep', 'deep_q5', 16*20*2))
 
 
 # ------------------------------------------------------------------ tier 1
@@ -174,15 +180,15 @@ def test_anticoncentration_equals_relative_weak_except_at_n4():
 def test_accessors_carry_the_sizes_the_captions_claim():
     assert len(S.anticon_depth()['n']) == 43
     assert len(S.relweak_depth()['n']) == 39
-    assert len(S.addweak_depth()['n']) == 20
-    assert len(S.addweak_depth(unit='tvd')['n']) == 20
-    assert len(S.addstrong_depth()['n']) == 21
+    assert len(S.addweak_depth()['n']) == 23
+    assert len(S.addweak_depth(unit='tvd')['n']) == 23
+    assert len(S.addstrong_depth()['n']) == 22
     assert len(S.addstrong_depth(epss=EPS9,
                                  section='additive_strong_eps')['n']) == 3
     for q in (2, 3, 5):
-        assert len(S.addstrong_zero_depth(q)['n']) == 15
+        assert len(S.addstrong_zero_depth(q)['n']) == 16
     rs = S.relstrong_depth()
-    assert len(rs['n']) == 19
+    assert len(rs['n']) == 20
     assert rs['refusals'] == [], (
         'a crossing is now refused; the sec:rv-relstrong caption says "every '
         'crossing is below its round-off floor" and would no longer be true')

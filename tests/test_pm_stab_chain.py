@@ -209,21 +209,39 @@ def test_series_grids_cover_the_label_claim_window():
 
 
 # ------------------------ F51: the conditionality has to reach `status`
+# ------------------------ F55: and the conditionality is TWO steps, not one
 def test_mixed_chain_status_carries_the_label_claim_range():
-    """ Every `[V]` row of `mixed_chain.json` outside the exhaustive all-`h`
-    range is labelled `[V | label claim ...]`, and rows inside it are not.
+    """ Every `[V]` row of `mixed_chain.json` outside the range on which the
+    curve IS the notion is labelled `[V | label claim ...]`, and rows inside
+    it are not.
 
     F51: the recorded value is the curve of ONE label. It IS the notion only
     where the dominant-label claim holds. That conditionality used to live in
     `note`, which nothing reads, while `status` -- the field the board and
     every downstream reader use -- said a bare `[V]`.
+
+    F55: and the label claim is only HALF of it. A strong notion is the max
+    over BOTH sectors, so a mixed-sector curve is the notion only where the
+    mixed sector has been shown to be the worse one -- a second step with its
+    own, SHORTER range.
+
+    **THE BOUNDARY IS READ, NOT WRITTEN HERE.** This test used to carry
+    `n <= 64 and T <= 4n` as a literal; that was the label step's range and it
+    was stale by 16 in `n` and had nothing to say about the cross-sector step
+    at all. It now asks `crosssector.identified_range` where the boundary is,
+    which is the same object the code under test uses -- so what is being
+    tested is that `status` AGREES with the range, which is the defect F51 and
+    F55 both are, rather than that the range has a particular value.
     """
     import json
     from pathlib import Path
+    from families.perfect_matching import crosssector as XS
     blob = json.loads((Path(__file__).resolve().parents[1]/'families' /
                        'perfect_matching'/'reference'/'mixed_chain.json'
                        ).read_text())
-    seen_in, seen_out = 0, 0
+    rng = {n: XS.identified_range(n)['T_max_by_n']
+           for n in ('additive_strong', 'relative_strong')}
+    seen_in, seen_out, seen_deep = 0, 0, 0
     for stage in ('relative_strong', 'additive_strong',
                   'additive_strong_eps'):
         for r in blob[stage]:
@@ -231,16 +249,62 @@ def test_mixed_chain_status_carries_the_label_claim_range():
                 continue
             assert r['identification'], f'{stage}: no identification field'
             assert r['identification_range'], f'{stage}: no range field'
+            assert r['cross_sector'], f'{stage}: no cross_sector field'
             n, T = r.get('n'), r.get('T')
-            if n is not None and n <= 64 and (T is None or T <= 4*n):
+            if n is None:
+                continue
+            notion = ('additive_strong' if 'additive' in str(r['notion'])
+                      or 'measurable' in str(r['notion'])
+                      else 'relative_strong')
+            per = rng[notion]
+            if T is None and r.get('unit') == 'layers (depth)' and isinstance(
+                    r.get('value'), (int, float)):
+                T = float(r['value'])
+            if n in per and (T is None or T <= per[n]):
                 assert r['status'].startswith('[V]'), (stage, n, T,
                                                        r['status'])
                 seen_in += 1
-            elif n is not None:
+            else:
                 assert r['status'].startswith('[V | label claim'), (
                     stage, n, T, r['status'])
                 seen_out += 1
+                if n in per:
+                    seen_deep += 1
     assert seen_in and seen_out, 'the test saw only one side of the boundary'
+    assert seen_deep, (
+        'no row is inside the cross-sector range in n and outside it in T. '
+        'That is the third status this pass introduced and a test that never '
+        'sees it is not covering it.')
+
+
+def test_the_cross_sector_step_is_recorded_and_is_shorter_than_the_label_step():
+    """ F55: `identified_to` promoted a MIXED-sector search to a claim about a
+    notion defined as a max over BOTH sectors.
+
+    The two steps are independent and the cross-sector one is the shorter, so
+    a range that is the label step's alone is too long. Asserted in the
+    direction that keeps the gap visible: there must BE sizes where the label
+    step holds and the cross-sector step does not, and they must be recorded
+    as such rather than dropped.
+    """
+    from families.perfect_matching import crosssector as XS
+    for notion in ('additive_strong', 'relative_strong'):
+        r = XS.identified_range(notion)
+        lab = set(r['label']['T_max_by_n'])
+        xs = set(r['cross_sector']['sizes'])
+        assert lab - xs, (
+            f'{notion}: every size the label step reaches is also cross-'
+            f'sector checked. Either the same-sign sweep grew -- in which '
+            f'case say so and delete this assertion -- or the two ranges have '
+            f'been collapsed into one, which is F55.')
+        assert set(r['cross_sector']['mixed_only_sizes']) == lab - xs
+        assert r['n_max'] == max(xs), (
+            f'{notion}: the identified range reaches past the cross-sector '
+            f'step, so it is the label step wearing a strong notion\'s name.')
+        assert not XS.verified(notion)['same_sign_wins_at'], (
+            f'{notion}: the SAME-SIGN sector now attains the strong max '
+            f'somewhere. Every strong-notion series in this family propagates '
+            f'a MIXED label, so this is a finding and not a tolerance.')
 
 
 # --------------------- the shared census memo: bit-identity and its controls

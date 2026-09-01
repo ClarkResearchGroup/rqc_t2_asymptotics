@@ -487,8 +487,15 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
 #: its value is a LOWER BOUND on `additive_weak` rather than the notion.  It
 #: is recorded rather than dropped, per `PATTERN.md` 2.2 -- an exception that
 #: is silently cropped stops being an exception and becomes a shorter range.
-DEPTH_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 40, 64, 96, 128, 160, 200,
-               256, 384, 512, 768, 1024)
+#: `72, 76, 80` added 2026-08-31 (night).  The additive-weak dominant-ROW
+#: claim is verified at every even `n = 6..80` (`add_row_claim`, read from
+#: `phase13.json:addsweep`) and the grid stopped at `64`, so the figure's
+#: largest solid marker was `64` for a GRID reason.  The same-sign sweep runs
+#: every even `n` to `80` and this series deliberately does NOT match it point
+#: for point -- what matters is that the top of the verified band is visible,
+#: so three sizes are added at the top rather than twenty-eight throughout.
+DEPTH_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 40, 64, 72, 76, 80, 96, 128,
+               160, 200, 256, 384, 512, 768, 1024)
 
 #: Sizes at which the extremal row `h = 0` is NOT the measured argmax of the
 #: ADDITIVE readout over row weight, so a curve read there is a lower bound on

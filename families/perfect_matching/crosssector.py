@@ -88,6 +88,7 @@ same-sign twin, so nobody may assume its answer.  See `working_notes.md`.
 """
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -279,6 +280,52 @@ def join(notion):
     return out
 
 
+def margin_shape(notion):
+    """ How the cross-sector margin `mixed/same-sign` moves across the grid.
+
+    **This is what licenses using the max at a `(n, T)` outside the checked
+    box, and the two notions do NOT behave the same way -- so a single
+    sentence about "the margin widens" is wrong on one of them.**  Measured
+    over the whole both-sectors grid:
+
+      `additive_strong`  monotone INCREASING in `T` at every `n` (0 of 91
+                         adjacent pairs decrease), NOT monotone in `n`
+                         (27 decreases -- it has a `1/n` decay with a mod-8
+                         oscillation on it, `phase13`'s `addsweep` margin).
+                         Minimum over the grid `1.148` at `(80, 1)`.
+      `relative_strong`  monotone increasing in `n` (0 decreases), and
+                         **DECREASING in `T`** (83 decreases) -- toward a
+                         PLATEAU, not toward a crossing: at `n = 8` it falls
+                         `954 -> 251.098` and the last step `T = 32 -> 40`
+                         moves it by `3.7e-5` relative.  Minimum over the
+                         grid `251.1` at `(8, 40)`.
+
+    So the additive extrapolation in `T` rests on monotonicity and the
+    relative one on convergence, and neither rests on the other's argument.
+    Both are recorded rather than asserted, and the minimum is recorded with
+    them because a margin without its worst cell is not a margin.
+    """
+    j = join(notion)
+    r = {k: v['sector_ratio'] for k, v in j.items()
+         if v['cross_sector'] == 'both sectors' and v['sector_ratio']}
+    ns, Ts = sorted({n for n, _ in r}), sorted({T for _, T in r})
+    dT = sum(1 for n in ns for a, b in zip(
+        [T for T in Ts if (n, T) in r], [T for T in Ts if (n, T) in r][1:])
+        if r[(n, b)] < r[(n, a)])
+    dn = sum(1 for T in Ts for a, b in zip(
+        [n for n in ns if (n, T) in r], [n for n in ns if (n, T) in r][1:])
+        if r[(b, T)] < r[(a, T)])
+    pairs = sum(max(0, len([T for T in Ts if (n, T) in r]) - 1) for n in ns)
+    tail = 0.0
+    for n in ns:
+        got = [T for T in Ts if (n, T) in r]
+        if len(got) >= 2:
+            tail = max(tail, abs(r[(n, got[-1])]/r[(n, got[-2])] - 1.0))
+    lo = min(r, key=r.get)
+    return dict(T_decreases=dT, T_pairs=pairs, n_decreases=dn,
+                min=r[lo], min_at=lo, tail_drift=tail)
+
+
 def verified(notion):
     """ The cross-sector range: what the max was actually taken over.
 
@@ -311,6 +358,121 @@ def verified(notion):
               'cells where both sectors were available and the max was '
               'genuinely taken. Outside them only the mixed sector exists '
               'and the recorded value is a LOWER BOUND on the notion.'))
+
+
+def label_range(notion):
+    """ `{n: T_max}` for the MIXED sector's dominant-LABEL step, read out of
+    `stab_chain.json`: the sizes at which `h = 1` was shown to attain the max
+    by an EXHAUSTIVE search over all `h = 0..n`, with the deepest `T` that
+    search covered.
+
+    Two stages contribute and they are combined by `max`: `argmax*` is
+    exhaustive in `h` and shallow (`T <= 40`), `deep` is exhaustive in `h` and
+    runs to `T = 4n` at `n <= 80`.  The `h <= 6` RESTRICTED sweeps
+    (`margin`, `margin1024`) are deliberately NOT read -- a restricted max is
+    not an argmax, and folding it in here is how a restriction becomes a
+    claim.
+    """
+    field = {'additive_strong': 'additive', 'relative_strong': 'relative'}[
+        notion]
+    blob = _blob('stab_chain')
+    out = {}
+    for sec, rows in _sections(blob, None):
+        for r in rows:
+            if not isinstance(r, dict) or r.get('q') != Q:
+                continue
+            u = str(r.get('unit', ''))
+            if (sec.startswith('argmax') and u.startswith('Pauli support h')
+                    and r.get('notion') == notion):
+                out[int(r['n'])] = max(out.get(int(r['n']), 0), int(r['T']))
+            m = re.match(r'1 iff h=1 attains the %s max at every T=1\.\.(\d+)'
+                         % field, u)
+            if m and r.get('value') == 1.0:
+                out[int(r['n'])] = max(out.get(int(r['n']), 0), int(m.group(1)))
+    if not out:
+        raise AssertionError(
+            'reference/stab_chain.json carries no exhaustive all-h argmax '
+            'rows, so the dominant-label step has no verified range. Run '
+            '`stab_chain.py argmax`; do not fall back to a literal.')
+    return out
+
+
+#: `n = 2` is the recorded EXCEPTION on the mixed side -- the additive argmax
+#: there has Pauli support 2 and the two sectors TIE -- so the dense route's
+#: `n = 2` rows do not license a one-label mixed curve and are excluded by
+#: name rather than by an `n >= 4` that would read as a grid choice.
+DENSE_EXCEPTIONS = (2,)
+
+
+def dense_range(notion):
+    """ `{n: T_max}` from the dense `2^n` route, which does BOTH steps at once.
+
+    `all_notions.py` maximises over every label in BOTH sectors, so a size it
+    covers needs neither the label step nor the cross-sector step argued
+    separately.  Its wall is `n = 14`.
+    """
+    out = {}
+    for (n, T) in dense_grid(notion, 'strong'):
+        if n not in DENSE_EXCEPTIONS:
+            out[n] = max(out.get(n, 0), T)
+    return out
+
+
+def identified_range(notion):
+    """ **The range on which a MIXED-sector one-label curve IS the strong
+    notion.**  `{n: T_max}`, and it is the intersection of two INDEPENDENT
+    steps, neither of which implies the other:
+
+      * the **label** step -- `h = 1` attains the mixed sector's max
+        (`label_range`, from `stab_chain.json`);
+      * the **cross-sector** step -- the mixed sector attains the max over
+        BOTH sectors (`verified`, from this module).
+
+    Every mixed-sector series in this family used to state only the first and
+    call the result the notion (audit F55).  Both are read from records, so a
+    sweep moving moves the range instead of leaving a literal behind.
+    """
+    lab, xs = label_range(notion), verified(notion)
+    per = {n: min(lab[n], xs['T_max_by_n'][n])
+           for n in set(lab) & set(xs['T_max_by_n'])}
+    # The dense `2^n` route does BOTH steps at once below its wall -- every
+    # label, both sectors -- so it contributes sizes the two reduced routes do
+    # not reach between them (`n = 4, 6`, which are below `stab_chain`'s
+    # smallest sweep). `n = 2` is excluded: it is the recorded EXCEPTION, where
+    # the argmax has Pauli support 2 and the sectors TIE.
+    for n, T in dense_range(notion).items():
+        per[n] = max(per.get(n, 0), T)
+    return dict(notion=notion, q=Q, sizes=tuple(sorted(per)),
+                n_max=max(per) if per else None, T_max_by_n=per,
+                dense=dense_range(notion),
+                label=dict(sizes=tuple(sorted(lab)), T_max_by_n=lab,
+                           route='stab_chain.py argmax*/deep, all h = 0..n'),
+                cross_sector=dict(sizes=xs['sizes'],
+                                  T_max_by_n=xs['T_max_by_n'],
+                                  mixed_only_sizes=xs['mixed_only_sizes'],
+                                  route='crosssector.py: max over sectors'),
+                note='a mixed-sector one-label curve is the strong notion only '
+                     'inside BOTH steps; outside either it is a LOWER BOUND')
+
+
+def identified(status, n, T=None, notion='additive_strong'):
+    """ Qualify a `[V]` status with where the two steps above actually reach.
+
+    Returns the status unchanged unless it starts `[V]`; an `[X]` control and
+    an `[R]` refusal are already saying something stronger.
+    """
+    if not str(status).startswith('[V]') or n is None:
+        return status
+    tail, r = str(status)[3:], identified_range(notion)
+    per = r['T_max_by_n']
+    if n not in per:
+        why = ('cross-sector step UNCHECKED'
+               if n in r['label']['T_max_by_n'] else 'label step UNCHECKED')
+        return f'[V | label claim: {why} at n={n}]' + tail
+    if T is not None and T > per[n]:
+        return (f'[V | label claim: verified to T={per[n]} at n={n}, this row '
+                f'is at T={T:g}]' + tail)
+    return '[V]' + tail
 
 
 # ------------------------------------------------------------- what it feeds
@@ -536,7 +698,7 @@ def stage(notion):
     g = gate(notion)
     print(f'gate -- vs the dense 2^n route: {g["cells"]} cells, worst '
           f'relative {g["worst"]:.3e} at n,T={g["where"]}')
-    j, v = join(notion), verified(notion)
+    j, v, ms = join(notion), verified(notion), margin_shape(notion)
     if v['same_sign_wins_at']:
         print(f'*** THE SAME-SIGN SECTOR WINS at {v["same_sign_wins_at"]}. '
               f'That is a finding, not a glitch: every strong-notion series '
@@ -581,7 +743,16 @@ def stage(notion):
              'cells where the SAME-SIGN sector attains the strong max'),
             ('cross_sector_tightest_ratio',
              None if v['tightest'] is None else v['tightest'][0],
-             'min over cells of mixed/same-sign; 1.0 is a crossing')):
+             'min over cells of mixed/same-sign; 1.0 is a crossing'),
+            ('cross_sector_margin_T_decreases', ms['T_decreases'],
+             f'adjacent (T, T+) pairs where mixed/same-sign FALLS, of '
+             f'{ms["T_pairs"]}; 0 means the margin widens with depth'),
+            ('cross_sector_margin_n_decreases', ms['n_decreases'],
+             'adjacent (n, n+) pairs where mixed/same-sign FALLS'),
+            ('cross_sector_margin_tail_drift', ms['tail_drift'],
+             'relative move of the margin over the LAST depth step, worst n; '
+             'small means the margin has converged rather than merely not '
+             'crossed yet')):
         record(rows, notion=name, value=val, unit=u, eps_unit=None,
                route='crosssector.verified', tolerance=None,
                T=None if v['tightest'] is None

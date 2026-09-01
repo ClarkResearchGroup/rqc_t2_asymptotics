@@ -56,6 +56,7 @@ import numpy as np
 from shared import kernels as K_
 
 from . import cap
+from . import crosssector as XS
 from . import ensemble as E
 
 HERE = Path(__file__).resolve().parent
@@ -454,7 +455,13 @@ def assert_diagonal_curve(n, q, smax=40, tol=1e-9):
 #: `4, 6, 10` added 2026-08-31, same reason as `ADDSTRONG_SIZES`: `n <= 12` is
 #: where the dense `2^n` route can check the claim, and those points cost
 #: milliseconds.
-RELSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64, 96, 128, 192,
+#: `80` added 2026-08-31 (night): it is the TOP OF THE VERIFIED RANGE -- the
+#: largest `n` at which both the label step and the cross-sector step hold
+#: (`crosssector.identified_range`) -- and it was not on the grid, so the
+#: figure's largest solid marker was `64` for a grid reason and not a
+#: verification one. Uneven spacing is the right trade: a tidy grid that omits
+#: the sizes we can vouch for is the worse failure.
+RELSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64, 80, 96, 128, 192,
                    256,
                    384, 512, 768, 1024)
 
@@ -549,39 +556,103 @@ RELATIVE_UNIT = 'max over pairs |K/K_Haar - 1| (relative_strong)'
 #: (`q = 2`), and -- restricted to `h <= 6`, which is labelled a RESTRICTED max
 #: on every row it produces -- at every `T <= 3.2n` out to `n = 1024`.  Before
 #: that the range was `n <= 14`, `T <= 12`.
-IDENTIFICATION = ('the curve of the weight-one mixed Pauli (h = 1); equals the '
-                  'notion where the dominant-label claim holds, and is a lower '
-                  'bound on it outside')
-IDENTIFICATION_RANGE = dict(
-    exhaustive_all_h=dict(q=2, n_max=64, T_max='4n',
-                          route='stab_chain.py argmax/argmax64/deep'),
-    restricted_h_le_6=dict(q=2, n_max=1024, T_max='3.2n',
-                           route='stab_chain.py margin/margin1024'),
-    dense_2n_gate=dict(q=(2, 3), n=(8, 10, 12), also=dict(q=2, n=14),
-                       T_max=12, route='stab_chain.py gate/gate14'),
-    legacy_all_label_sweep=dict(q=2, n_max=14, T_max=12,
-                                route='all_notions.json'),
-    exception='n=2: the argmax has Pauli support 2 and the sectors tie')
+#: F55.  **AND THE LABEL STEP IS NOT THE WHOLE IDENTIFICATION.**  A strong
+#: notion is the max over BOTH sectors (`theory/convergence_notions.tex`), so a
+#: mixed-sector curve is the notion only where the mixed sector has been shown
+#: to be the worse one.  That second step has its own range and it is SHORTER
+#: in `n` than the label step's: the same-sign side stops at `n = 80` on
+#: memory (`lumped.matching_dp`, 1.89 GB there and growing like `n^4.7`) while
+#: the mixed all-`h` sweep reaches `n = 100`.  Both ranges are read out of the
+#: records by `crosssector.identified_range`, which is why the numbers that
+#: used to sit here as literals are gone -- the `n_max = 64` written here was
+#: already stale by 16 when it was replaced.
+IDENTIFICATION = ('the curve of the weight-one mixed Pauli (h = 1), in the '
+                  'MIXED sector; equals the strong notion where the '
+                  'dominant-label claim AND the cross-sector step both hold, '
+                  'and is a LOWER BOUND on it outside either')
+
+_RANGE_CACHE = {}
 
 
-def _identified(status, n, T=None):
-    """ Qualify a `[V]` with WHERE THE LABEL CLAIM IS VERIFIED at this `n, T`.
+def _range(notion):
+    """ `crosssector.identified_range`, cached per notion for the row loop. """
+    got = _RANGE_CACHE.get(notion)
+    if got is None:
+        got = _RANGE_CACHE[notion] = XS.identified_range(notion)
+    return got
+
+
+def identification_range(notion='additive_strong'):
+    """ The recorded ranges, READ rather than restated.
+
+    `restricted_h_le_6` stays a literal because it is a property of
+    `stab_chain.MARGIN_SIZES` / `HMAX` rather than of a recorded max, and it
+    is labelled a RESTRICTED max on every row it produces -- a restricted max
+    is not an argmax and is deliberately not folded into the range above.
+    """
+    r = _range(notion)
+    return dict(
+        notion=notion,
+        identified_to=dict(q=2, n_max=r['n_max'], T_max_by_n=r['T_max_by_n'],
+                           route='crosssector.identified_range: the label '
+                                 'step AND the cross-sector step, intersected'),
+        label_step=dict(q=2, n_max=max(r['label']['T_max_by_n'], default=None),
+                        T_max_by_n=r['label']['T_max_by_n'],
+                        route=r['label']['route']),
+        cross_sector_step=dict(
+            q=2, sizes=r['cross_sector']['sizes'],
+            T_max_by_n=r['cross_sector']['T_max_by_n'],
+            mixed_only_sizes=r['cross_sector']['mixed_only_sizes'],
+            route=r['cross_sector']['route']),
+        restricted_h_le_6=dict(q=2, n_max=1024, T_max='3.2n',
+                               route='stab_chain.py margin/margin1024'),
+        dense_2n_gate=dict(q=(2, 3), n=(8, 10, 12), also=dict(q=2, n=14),
+                           T_max=12, route='stab_chain.py gate/gate14'),
+        legacy_all_label_sweep=dict(q=2, n_max=14, T_max=12,
+                                    route='all_notions.json'),
+        exception='n=2: the argmax has Pauli support 2 and the sectors tie')
+
+
+def _identified(status, n, T=None, notion='additive_strong'):
+    """ Qualify a `[V]` with WHERE THE IDENTIFICATION HOLDS at this `n, T`.
 
     Applied in `record()` to every status that starts `[V]`, and to no other:
     an `[X]` control and an `[R]` refusal are already saying something stronger
     and must not be relabelled.  The qualifier goes in `status` and not in
     `note` because `status` is the field the status board and every downstream
     reader use, and `note` is the field nothing reads (F51).
+
+    **FOUR OUTCOMES, NOT THREE**, because the identification is two
+    independent steps and they run out at different places:
+
+      `[V]`                                 both steps hold at this `(n, T)`
+      `[V | label claim: cross-sector step
+        checked to T=...]`                  the sectors were compared here but
+                                            not this deep
+      `[V | label claim: cross-sector step
+        UNCHECKED at n=...]`                no same-sign value exists at this
+                                            `n` to take the max against
+      `[V | label claim: h<=6 ...]`         past the all-`h` sweep too, where
+                                            the only evidence is a RESTRICTED
+                                            max
+
+    Every bound is read from `crosssector.identified_range`.
     """
-    if not str(status).startswith('[V]'):
+    if not str(status).startswith('[V]') or n is None:
         return status
-    tail = str(status)[3:]
-    if n is None:
-        return status
-    if n <= 64 and (T is None or T <= 4*n):
-        return '[V]' + tail
+    tail, r = str(status)[3:], _range(notion)
+    per, lab = r['T_max_by_n'], r['label']['T_max_by_n']
+    if n in per:
+        if T is None or T <= per[n]:
+            return '[V]' + tail
+        return (f'[V | label claim: cross-sector step checked to T={per[n]} '
+                f'at n={n}, this row is at T={T:g}]' + tail)
+    if n in lab:
+        return (f'[V | label claim: cross-sector step UNCHECKED at n={n} -- '
+                f'no same-sign value to take the max against]' + tail)
     if n <= 1024:
-        return '[V | label claim: h<=6 restricted max]' + tail
+        return ('[V | label claim: h<=6 restricted max, and cross-sector step '
+                'UNCHECKED]' + tail)
     return '[V | label claim]' + tail
 
 
@@ -590,13 +661,36 @@ def record(rows, **kw):
                sector='mixed', q=2, n=None, T=None, value=None, route=None,
                unit=LAYERS, eps_unit=RELATIVE_UNIT,
                status=None, tolerance=None, cost_seconds=None,
-               identification=IDENTIFICATION,
-               identification_range=IDENTIFICATION_RANGE,
+               identification=IDENTIFICATION, identification_range=None,
+               cross_sector=None,
                generated_by=GENERATED_BY, code_version=CODE_VERSION)
     row.update(kw)
     if row['status'] is None:
         row['status'] = '[V]'
-    row['status'] = _identified(row['status'], row.get('n'), row.get('T'))
+    # WHICH NOTION'S RANGE APPLIES TO THIS ROW.  The two strong notions have
+    # different cross-sector ranges (`T <= 32` additive against `T <= 40`
+    # relative, because the two sectors' recorded depth grids differ), so a
+    # single range would be right for one of them by accident.
+    notion = ('additive_strong' if 'additive' in str(row.get('notion'))
+              or 'measurable' in str(row.get('notion')) else 'relative_strong')
+    # A DEPTH-TO-REACH ROW CARRIES ITS DEPTH IN `value`, NOT IN `T`, and the
+    # question the qualifier asks -- is this depth inside the window the
+    # sectors were compared over? -- is about that depth. Reading only `T`
+    # would let every depth row past the window pass as `[V]` because its `T`
+    # is None.
+    T = row.get('T')
+    if T is None and row.get('unit') == LAYERS and isinstance(
+            row.get('value'), (int, float)):
+        T = float(row['value'])
+    if row['identification_range'] is None:
+        row['identification_range'] = identification_range(notion)
+    row['status'] = _identified(row['status'], row.get('n'), T, notion)
+    if row['cross_sector'] is None and row.get('n') is not None:
+        xs = _range(notion)['cross_sector']
+        row['cross_sector'] = (
+            f'both sectors, T<={xs["T_max_by_n"][row["n"]]}'
+            if row['n'] in xs['T_max_by_n']
+            else 'mixed only -- cross-sector UNCHECKED at this n')
     rows.append(row)
 
 
@@ -806,8 +900,11 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
 #: the only points on the panel where the recorded value IS `additive_strong`
 #: rather than a lower bound on it -- the load-bearing points, not the small-n
 #: decoration.  Cost: `0.02 s` for all four together.
-ADDSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64, 96, 128, 192, 256,
-                   384, 512, 768, 1024, 2048, 4096)
+#: `80` added 2026-08-31 (night), for the reason `RELSTRONG_SIZES` gives: it
+#: is the top of the range on which this curve IS `additive_strong` rather
+#: than a lower bound on it, and the grid jumped `64 -> 96` straight over it.
+ADDSTRONG_SIZES = (4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64, 80, 96, 128, 192,
+                   256, 384, 512, 768, 1024, 2048, 4096)
 
 #: The two deliverable targets, as in every other section-2 panel.
 ADDSTRONG_EPSS = (1e-2, 1e-4)

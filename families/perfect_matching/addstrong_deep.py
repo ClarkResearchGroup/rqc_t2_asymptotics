@@ -80,6 +80,7 @@ from pathlib import Path
 import numpy as np
 
 from . import cap
+from . import crosssector as XS
 from . import ensemble as E
 from . import mixed_chain as MC
 from .ladder import lam_star, log_Lam as log_Lam_interior
@@ -107,7 +108,12 @@ LAYERS = 'layers (depth)'
 #: rather than a lower bound on it.  They cost milliseconds and they are where
 #: the form is WORST; recording them is `PATTERN.md` 2.2's "record the range,
 #: do not pad it", read in the direction that keeps the bad end visible.
-DEEP_SIZES = (4, 6, 8, 10, 12, 14, 16, 32, 64, 128, 256, 512, 1024, 2048,
+#:
+#: `80` added 2026-08-31 (night): it is the TOP OF THE VERIFIED RANGE --
+#: `crosssector.identified_range('additive_strong')['n_max']` -- and the grid
+#: stepped `64 -> 128` over it, so the largest point this series could draw as
+#: the notion rather than as a lower bound was `64`, for a grid reason.
+DEEP_SIZES = (4, 6, 8, 10, 12, 14, 16, 32, 64, 80, 128, 256, 512, 1024, 2048,
               4096)
 
 #: Targets, `1e-1 .. 1e-20`.  The deviation gauge's cost does not depend on
@@ -746,13 +752,39 @@ def control_transpose(n=128, q=2, epss=(1e-2, 1e-9)):
 
 # ----------------------------------------------------------------- the records
 def record(rows, **kw):
+    """ One row.  `sector='mixed'` is the SECTOR THE CURVE WAS PROPAGATED IN
+    and is not a claim about the notion: `additive_strong` is the max over
+    BOTH sectors, and whether this mixed curve attains it is the CROSS-SECTOR
+    step, which has its own range and is stamped on every row below (F55).
+
+    `q != 2` rows get `cross_sector = 'not applicable'` rather than a range:
+    the same-sign sweep is `q = 2` only, so there is nothing to compare
+    against at all there -- which is a stronger statement than "unchecked at
+    this n" and must not be collapsed into it.
+    """
     row = dict(family='perfect_matching', notion='additive_strong',
                sector='mixed', q=None, n=None, T=None, value=None, eps=None,
                unit=LAYERS, eps_unit=UNIT,
                route='mixed_marked_chain/deep_curve',
                status='[V]', tolerance=None, cost_seconds=None,
+               cross_sector=None, cross_sector_range=None,
                generated_by=GENERATED_BY, code_version=CODE_VERSION)
     row.update(kw)
+    if row['cross_sector'] is None and row.get('n') is not None:
+        if row.get('q') != 2:
+            row['cross_sector'] = (
+                f'not applicable at q={row.get("q")}: the same-sign sweep is '
+                f'q=2 only, so no cross-sector comparison exists at any n')
+        else:
+            xs = XS.verified('additive_strong')
+            top = xs['T_max_by_n'].get(row['n'])
+            row['cross_sector'] = (
+                f'both sectors, T<={top}' if top is not None
+                else 'mixed only -- cross-sector UNCHECKED at this n')
+            row['cross_sector_range'] = dict(
+                sizes=xs['sizes'], mixed_only_sizes=xs['mixed_only_sizes'],
+                T_max_by_n=xs['T_max_by_n'], route=xs['mixed_route'],
+                same_route=xs['same_route'])
     rows.append(row)
 
 

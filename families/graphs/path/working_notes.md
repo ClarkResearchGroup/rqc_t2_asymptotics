@@ -1048,3 +1048,103 @@ All at `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2), dense
    determinant over the wall modes and the pointwise formula is the item this
    family's `README.md` already lists as unwritten. **Recorded as a negative
    result with its search space**, not as "not attempted".
+
+## 2026-09-01 — Iggy Implementer (path) — 2.5b LANDS, and it lands exactly
+
+Run 3 of this task (runs 1 and 2 died on machine sleep; run 2 left nothing on
+disk and its note said "major result forming, verifying a closed form against
+the dense eigensolve"). This is that result, re-derived from the notes above
+rather than recovered. **It is not asymptotic. It is exact at finite `n`.**
+
+### The form
+
+Site 0 leftmost (`shared.kernels`' MSB convention). Write
+`sigma_j(a) = (a_0 + ... + a_j) mod 2` for `j = 0..n-2` — the **prefix parity**
+of the label. Then for `k = 1..n-1` and parity class `p`,
+
+```
+  raw_k(a) = sum_{j=0}^{n-2} sin(k pi (j+1)/n) (1 - 2 sigma_j(a))  +  w
+  w        = -2 c sin(k pi/n) / (1 - 2 c cos(k pi/n))   if (k+p) odd,  else 0
+  u_k      = raw_k / sqrt(E_pi[raw_k^2])
+```
+
+is **exactly** the parity-`p` block's eigenvector at `lambda_k = 1 - e_k`.
+
+### Where it comes from — three lines, all already in this file above
+
+1. The one-wall characters are `chi_{A_j}`, `A_j = {0..j}`, and
+   `chi_{A_j}(a) = (-1)^{sigma_j(a)}` **identically**. So the "span of the `2n`
+   characters with `wall(A) <= 1`" measurement of 2026-08-29 §6 *is* a pointwise
+   formula; nobody had written the characters out as functions of the label.
+2. The one-wall block is the Dirichlet path Laplacian on `n-1` positions
+   (§2 above), whose modes are `sin(k pi (j+1)/n)`.
+3. A wall falling off an end lands on `chi_empty` or `chi_[n]`, **both constant
+   on a parity block**. Block triangularity then forces a zero-wall component,
+   and the eigenvalue equation solves for it:
+   `w (lambda_k - 1) = c (v_0 + (-1)^p v_{n-2})/(n-1)` with
+   `v_0 + (-1)^p v_{n-2} = sin(k pi/n)(1 + (-1)^{p+k+1})`.
+
+### The gate — `wall_form.stage_pointwise`, `results/wall_form.json`
+
+| check | worst over `q = 2,3,5`, `n = 4..10`, both parities |
+|---|---|
+| componentwise eigenvalue-equation residual, **every** `k = 1..n-1` | `4.4e-16` |
+| `k=1` vs dense `2^n` eigensolve, max relative | `2.7e-14` |
+| `k=1` vs dense, **at the argmax label** | `9.3e-15` |
+
+*An earlier version of this stage matched the closed form to solver columns by
+eigenvalue and reported `1.0` deviations at `q = 3`, `n >= 8`. That was the
+**matching** failing — two-wall levels interleave from `k ~ 3` (§3 above), so
+the `k`-th one-wall level is not the `k`-th column — not the form. The
+eigenvalue-equation residual has no such failure mode and is what the stage now
+reports. Recorded because the wrong version looked exactly like a refutation of
+the form at `q != 2`, i.e. like `PATTERN.md` 2.5b's "vary `q` before adding
+digits" firing.*
+
+### The coordinate change, which is what makes it cheap
+
+Within one parity block `a -> (sigma_0, ..., sigma_{n-2})` is a **bijection**
+onto `{0,1}^{n-1}` (`a_j = sigma_j XOR sigma_{j-1}`, `sigma_{-1} = 0`, and
+`a_{n-1}` is forced by `sigma_{n-1} = p`). In those coordinates `u` is **affine
+in the signs** `s_j = 1 - 2 sigma_j`, and `pi(a) ~ s^{|a|}`, `s = (q-1)/(q+1)`,
+is an **Ising chain** on the `sigma` walk with both ends fixed. So:
+
+- `max_b |u_1(b)| = (sum_j |c_j| + |w|)/norm`, at `s_j = sign(w) sign(c_j)`;
+- every **moment** of `u` is a two-state transfer matrix, `O(n)`, no `2^n`;
+- the normaliser, `A_rel`, `A_anti` and the ratio are `O(n)` closed forms.
+
+### What that derives, that was previously measured
+
+- **The dominant label.** `w < 0` for `k=1`, `p=0`, so the argmax signs are all
+  `-1`: prefix parity odd at every site, i.e. `a_0 = 1`, `a_j = 0` in the bulk,
+  and `a_{n-1} = 1` to close the parity — **`10...01`, tie count 1**. For
+  `p = 1`, `w = 0` and the two global sign flips tie — **the endpoint pair
+  `0...01` / `10...0`, tie count 2**. Both were measured at `n <= 9` in the
+  2.1 entry above; they are now derived at every `n` and every `q`, and
+  `stage_label_claim` re-sweeps the solved eigenvector at `n = 4..10`,
+  `q = 2,3` and agrees on label, tie count and peak (`<= 8.2e-15`).
+  **Tie unit: labels within one parity class.** On this family that equals the
+  count of sign patterns, because the map is a bijection — which is a
+  coincidence of this family, not a general fact.
+- **Why `u_2(b*) = 0` exactly.** At `b* = 10...01` all signs are `-1`, so
+  `raw_k(b*) = -sum_j sin(k pi (j+1)/n) + w`, and for even `k` **both** terms
+  vanish (the sine sum cancels `j <-> n-j`, and `w = 0` since `k+p` is even).
+  The `8.7e-15` measured in the CORRECTION entry above is an identity.
+- **`<pi, u_1> = 0`** is a cancellation between the sine sum and `w`, not an
+  assumption; `raw_moments` returns `E_pi[raw]` and it is `0` to `1e-16`.
+
+### Teeth (`stage_teeth`, `n=8`, `q=2`, even parity)
+
+| corruption | eigenvalue-equation residual | argmax |
+|---|---|---|
+| none | `3.2e-16` | `10000001` |
+| `w -> +|w|` (right size, wrong sign) | `1.4e-2` | **`00000000` — moves to all-zeros** |
+| `w -> 0` (drop the zero-wall term) | `8.7e-3` | — |
+| `sigma_j -> a_j` (raw bit, not prefix parity) | `3.6e-1` | — |
+
+The sign tooth is the one worth having: `w`'s **magnitude** is fixed by the
+Laplacian and its **sign** only by the eigenvalue equation, and flipping it
+leaves `max_b|u|` numerically unchanged (`sum|c_j| + |w|` either way) while
+moving the dominant label from `10...01` to all-zeros — i.e. it converts the
+`relative_weak` claim into the `anticoncentration` one. I had this backwards in
+the first draft of `argmax_label` and the peak value did not notice.

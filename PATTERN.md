@@ -2323,16 +2323,80 @@ Theorist question, not something to fit around.
 reversibility, is just `u_1(a)^2`. Evaluate at the dominant label. Check that
 keeping only that block reproduces Phase 1.
 
-**Solve in the sector you are reporting. Do not transport the eigenvector from
-the other one.** The two sectors' kernels are similar (§A G2), so the
-eigen*values* are shared exactly and one solve serves both. **That does not
-extend to this step.** The conjugation is `M = m^{(x)n}` with
-`cond(M) = 2.618^n` at `q = 2` — `2.2e3` at `n = 8`, `5.6e26` at `n = 64` — so a
-mixed-sector eigenvector obtained by pushing a same-sign one through `M` is
-accurate at exactly the sizes where you could have solved directly and worthless
-at the sizes this step exists for. It will not error; it will degrade smoothly
-with `n`, which is the failure mode this section is built to catch. **The
-eigenvalue is free from one solve; the eigenvector is not.**
+**Default: solve in the sector you are reporting.** The two sectors' kernels are
+similar (§A G2), so the eigen*values* are shared exactly and one solve serves
+both. **That does not extend to this step for free** — but the prohibition this
+document used to carry here was unconditional and rested on the wrong number,
+and both halves of that are now corrected.
+
+**`cond(M) = 2.618^n` is a CONDITIONING ceiling, so it is a fact about float64
+and not a mathematical prohibition.** The sector similarity lift is an
+*identity*: if `u^same` is an **exact** eigenvector then `M u^same` is an exact
+eigenvector of the mixed kernel, at every `n`, with no error term of any kind.
+**A symbolic transport of an exact closed form is licensed outright and needs no
+crossover measurement.** What follows is therefore two tests, not a ban.
+
+**Test 1 — is the object you are transporting EXACT or ASYMPTOTIC? "Symbolic"
+is not the licensing property; "exact" is.** `cond(M)` multiplies the input's
+*own* relative error, so a closed form that is a **leading-order asymptotic** —
+remainder `O(1/n)`, or the `O(q^-n)` of a truncated mode — **is not exempt
+merely because it is written in symbols.** Its remainder is mathematics: it
+survives exact arithmetic and is amplified all the same. **This is the trap the
+blanket prohibition was accidentally covering**, and it is the live question for
+any family whose only route to a sector is a transport — `graphs/cycle`'s mixed
+sector is exactly that case. For an asymptotic input the licensing quantity is
+`A(b)` (below) times the closed form's own remainder, and **it must be carried
+as a truncation error**, in the interval of §2.2, not waved at.
+
+> **§2.5b's product lands in the second branch by default, so do not read the
+> first one as covering it.** That step asks for "a pointwise asymptotic, valid
+> uniformly down to the extremal label" — which is, in these words, *not exact*.
+> A semi-empirical `u_1` is therefore the asymptotic case unless it has been
+> promoted to an identity and verified as one. **The step that produces the
+> object you would transport is the step that produces the remainder you must
+> carry**, and it is stated as a remainder there.
+
+**Test 2 — for a SCALAR readout, report `A(b)`, not `cond(M)`.** `cond(m)^n` is
+a bound on a **norm**, and componentwise relative accuracy is never controlled
+by a condition number — in either direction. With `M = m^{(x)n}`,
+`u^mix(b) = <(x)_i m^T e_{b_i}, u^same>`, and since `m^T e_0 = (1,-1)^T` and
+`m^T e_1 = (q+1, q-1)^T` the amplification of a normwise relative input error at
+one label has a closed form:
+
+```
+A(b)  =  2^{z/2} (2q^2 + 2)^{(n-z)/2} ||u^same||_2 / |u^mix(b)| ,    z = #zeros in b
+```
+
+**and measured it is orders below the blanket figure.** On `graphs/cycle`, mixed
+sector, `b` the single-zero label, `q = 2`:
+
+| | `n = 6` | `n = 8` | `n = 10` | growth |
+|---|---|---|---|---|
+| `cond(m)^n` | `3.2e2` | `2.2e3` | `1.5e4` | `2.618^n` |
+| `A(b)` | `4.71` | `7.03` | `10.69` | `~1.23^n` |
+| ratio | `1.5e-2` | `3.2e-3` | `7.1e-4` | — |
+
+**Three orders out at `n = 10` and separating** — and same shape at `q = 3`. So
+the prohibition was resting on a number that overstates the risk by orders of
+magnitude for the readout it was being applied to. Extrapolated, an input good
+to `1e-10` would still deliver `~1e-4` at `n = 64`, which `cond(M)` declares
+hopeless.
+
+> **Scope that table honestly, because it is the half that can be over-read.**
+> The `A(b)` bound is a theorem; the table is **one readout, one family,
+> `n <= 10`**, and `1.23^n` is a base fitted to three points. Read it as "far
+> below `cond(m)^n`, and measured", **not** as a growth law, and re-measure
+> `A(b)` on your own family and your own label rather than carrying `1.23^n`
+> across. A number that replaced an over-conservative bound is the easiest kind
+> to turn into a new unconditional claim.
+
+**So, operatively.** Transport an **exact** closed form symbolically — licensed,
+no measurement. Transport an **asymptotic** closed form only with `A(b) x`
+its own remainder carried as a truncation error. Transport in **float64** only
+after measuring `A(b)` for your label — never blind, which is what the old
+sentence was right to forbid and wrong to forbid unconditionally. **The
+eigenvalue is free from one solve; the eigenvector costs `A(b)`, which is a
+number you can compute rather than a door that is closed.**
 
 **Pick the gauge by conditioning, not by symmetry** — §0.6 item 4. Below the
 family's measured `n` ceiling, symmetrise and use `eigh`: it is valid, and it
@@ -2906,13 +2970,17 @@ counts the unit eigenvalues too, so "equal spectra with unequal unit
 multiplicities" was self-contradicting on its own citation. Different subspaces
 of the same dimension is the ordinary case, not a discrepancy.
 
-**And do not carry the theorem across to the eigenvector.** The similarity is
-free for the eigen*value* and expensive for everything built on the
-eigen*vector*: `cond(m^{(x)n}) = 2.618^n` at `q = 2` — `2.2e3` at `n = 8`,
-`5.6e26` at `n = 64`. Transporting a mixed-sector eigenvector from a same-sign
-solve is accurate at the sizes measured so far and will not be at the sizes this
-project exists to reach. **The amplitude steps of every other notion still need
-their own sector's solve; only the gap is free.**
+**And do not carry the theorem across to the eigenvector unpriced.** The
+similarity is free for the eigen*value*; for the eigen*vector* it costs
+something, and **what it costs is settled in §2.5, not here.** The short form:
+the lift is an identity, so an **exact** closed form transports symbolically for
+free; an **asymptotic** one does not, and float64 transport needs the per-label
+amplification `A(b)` measured first. `cond(m^{(x)n}) = 2.618^n` is a normwise
+conditioning ceiling and is **not** the number to price a scalar readout with —
+it overstates the measured cost by three orders at `n = 10`.
+**Read §2.5's two tests before transporting anything; do not price a transport
+from this section.** The amplitude steps of every other notion still default to
+their own sector's solve; only the gap is free unconditionally.
 
 > **A check that can no longer fail is not evidence.** Anything that compares
 > `gap_by_sector`'s two entries is now comparing a number with itself. It will

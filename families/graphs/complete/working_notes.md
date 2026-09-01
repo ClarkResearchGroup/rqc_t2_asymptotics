@@ -1943,3 +1943,37 @@ own, unrelated — it imports nothing of mine).
 **The next concrete step is the one named two entries up**: `t`'s tail at first
 order, `q = 2`, `n = 12, 16, 20, 24`, `T = 20n` and `40n`, against the
 `0.81`–`0.90` off-shell ratios. Nothing else in this cell is blocked on me.
+
+### 2026-09-01 — `C(n)`, the mixed/same additive amplitude ratio, is not a fallback target. Measured.
+
+I was offered `C(n) = eps_a^mix/eps_a^same` at a common rate as a smaller
+target if the eigenvector did not yield, with lower bounds on record: `4.09` at
+`n = 6` (said to be converged by `T ~ 40`), `>= 10.3` at `n = 8`, `>= 23.8` at
+`n = 10`, both still climbing at `T = 80`. **The eigenvector yielded, so I did
+not need it — but the numbers are worth recording, because the object is not
+what the bounds make it look like.** `q = 2`, same-sign `eps_a` taken as the max
+over all `n+1` query rows, mixed at `h = n-1`, both by the production lumped
+chains, `T <= 400`:
+
+| `n` | `lambda_1 - lambda_2` | `1/split` | `C(20)` | `C(40)` | `C(80)` | `C(160)` | `C(320)` |
+|---|---|---|---|---|---|---|---|
+| 6 | `0.0870` | 11.5 | 3.772 | 4.049 | **4.091** | **4.092** | — |
+| 8 | `0.0364` | 27.5 | 5.371 | 8.299 | 10.270 | **10.705** | — |
+| 10 | `0.0155` | 64.5 | 6.336 | 13.663 | 23.838 | 32.133 | 34.839 |
+| 12 | `0.0062` | 162.3 | 4.590 | 11.626 | 28.305 | 54.341 | 78.561 |
+
+**`C(n)` is a constant only above the cluster's resolve time, and that time is
+`Theta(q^n)`.** Below it the numerator is `lambda^T b (T - T_0)` and the
+denominator is `A lambda^T`, so the ratio grows **linearly in `T`** and any
+number read there records the window. That is why `n = 6` looks converged
+(`1/split = 11.5`, so `T = 40` is already three resolve times) and `n = 10, 12`
+do not: the recorded `>= 23.8` at `n = 10, T = 80` is one resolve time in, and
+the plateau is nearer `35`; at `n = 12` the plateau is past `T = 320`.
+
+So the three recorded values are **not three samples of one function** — the
+first is the resolved-cluster regime and the other two are the unresolved one,
+and they are different objects. `PATTERN.md` 0.3's "true and vacuous at every
+depth anyone will compute" applies to `C(n)` exactly: it exists, and it is
+available only at `Theta(q^n)`. **Do not fit `C(n)`.** Anything wanted from the
+mixed/same comparison at usable depths has to come from the two-mode shape,
+which is what the entries above are about.

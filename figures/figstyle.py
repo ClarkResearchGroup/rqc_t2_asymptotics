@@ -94,8 +94,8 @@ def eps_label(eps):
     return rf'$\varepsilon={m:g}\times10^{{{k}}}$'
 
 
-def form_key(label='asymptotic form'):
-    return Line2D([], [], color=INK, lw=LW, label=label)
+def form_key(label='asymptotic form', ls='-'):
+    return Line2D([], [], color=INK, lw=LW, ls=ls, label=label)
 
 
 def exact_key(label):

@@ -235,12 +235,18 @@ def _draw(axL, axR, n, y, f, c, big, right=None):
 
 
 def _depth(out, series, form_fn, keys, loc='upper right',
-           left_log=None, overlay=None, claim_sizes=None, exceptions=()):
+           left_log=None, overlay=None, claim_sizes=None, exceptions=(),
+           form_fn2=None):
     """The shape all four depth figures share.
 
     `form_fn(n, eps, q)` is the boxed formula, drawn as a line on a dense grid
     -- never through the data points, so the line is a statement about all n
     and not an interpolation of the measurements.
+
+    `form_fn2`, if given, is a SECOND formula drawn dashed, same colour per
+    eps, left panel only -- a second statement to compare against the first,
+    not a second thing to score. It carries no residual and no marker; the
+    gap between the solid and dashed lines is the comparison, read visually.
 
     THE BIG TRANSLUCENT MARKER, and it means two different things.
 
@@ -271,6 +277,9 @@ def _depth(out, series, form_fn, keys, loc='upper right',
         c = FS.SERIES[i]
         axL.plot(nn, [form_fn(x, eps, q) for x in nn],
                  color=c, lw=FS.LW, zorder=2)
+        if form_fn2 is not None:
+            axL.plot(nn, [form_fn2(x, eps, q) for x in nn],
+                     color=c, lw=FS.LW, ls='--', zorder=2)
         n, y = series['curves'][eps]
         f = np.array([form_fn(x, eps, q) for x in n])
         if overlay is not None:
@@ -355,17 +364,39 @@ def fig_addweak():
 
 # ---------------------------------- 4. additive / measurable strong
 def fig_addstrong():
-    """eq:rv-addstrongdepth / eq:rv-addstrongexplicit, q=2.
+    """**eq:rv-addstrongexplicit**, the boxed row of theory.tex \\S2.4, q=2.
 
-    Drawn against `pm_series.addstrong_zero_depth_form`, the zero-parameter
-    box, NOT against `addstrong_depth_form`, which is the superseded
-    `epsilon_scaling.tex` eq:current and is kept only because the archived
+    ONE form, and it is the row the document states. The figure's job is to
+    show how that row differs from the data, so the line is
+    `pm_series.addstrong_e3_depth_form` and the right panel is
+    `|that line - the dots on the left|`. Nothing else is drawn.
+
+    TWO LINES THIS FIGURE USED TO CARRY AND NO LONGER DOES, both deliberate:
+
+    * `addstrong_zero_depth_form` (eq:rv-addstrongdepth, the implicit solve).
+      It is what \\S2.4 DERIVES the boxed row from, not what \\S2.4 states, and
+      the two differ by `<= 0.131` layers at `n >= 80`. Drawing both put two
+      indistinguishable curves on the left panel and made the right panel
+      ambiguous about which row was being scored.
+    * `addstrong_lambertw_depth_form` (summary table row 6), dashed. It is the
+      MORE accurate of the two against this data over `n = 6..256` -- `-0.29`
+      against the boxed row's `+0.41` at `n = 80` -- and it is so because two
+      errors of opposite sign cancel there, while its own remainder needs
+      `ln(1/eps) = o(n)` and diverges without it. A dashed line that wins most
+      of the plotted range for a reason the caption cannot fit is a figure that
+      recommends the wrong row. If the summary table's row changes, put the
+      table's row back here as the dashed reference and say in the caption what
+      it is for.
+
+    `addstrong_depth_form` was never drawn here and still is not: it is the
+    superseded `epsilon_scaling.tex` eq:current, kept only because the archived
     detail subsection quotes numbers against it.
     """
     d = S.addstrong_depth()
     return _depth(
-        'form_pm_addstrong', d, S.addstrong_zero_depth_form,
-        [FS.form_key(), FS.exact_key('additive $=$ measurable (strong)'),
+        'form_pm_addstrong', d, S.addstrong_e3_depth_form,
+        [FS.form_key(),
+         FS.exact_key('additive $=$ measurable (strong)'),
          FS.big_key('label claim not verified at this $n$')],
         loc='upper left', claim_sizes=CLAIM_SIZES['addstrong'])
 
@@ -398,7 +429,11 @@ Q_EPS = 1e-9
 
 
 def fig_addstrong_q(qs=(2, 3, 5), eps=Q_EPS):
-    """eq:rv-addstrongdepth across q, against the zero-parameter form.
+    """**eq:rv-addstrongexplicit** across q -- the SAME row fig_addstrong draws.
+
+    Changed 2026-09-01 with fig_addstrong: both figures for this row now draw
+    the equation \\S2.4 states. Two figures of one row drawing two different
+    formulas is the defect F98 was filed for.
 
     TWO RENDERINGS THAT ARE NOT DECORATION.
 
@@ -409,7 +444,8 @@ def fig_addstrong_q(qs=(2, 3, 5), eps=Q_EPS):
     translucent throughout.
 
     `scored` is False below n=32.  There the row is an n -> infinity statement
-    that makes no claim -- its residual reaches +95 layers at n=4 -- so those
+    that makes no claim -- +55 layers at n=4 at this figure's eps=1e-9, and
+    +97 at the record's deepest target eps=1e-20 -- so those
     points are DATA and not scores of the form.  They appear on the left panel,
     where they are measurements, and are withheld from the residual panel,
     which is a scoreboard.  Plotting +95 next to -0.001 would invite a reader
@@ -423,12 +459,12 @@ def fig_addstrong_q(qs=(2, 3, 5), eps=Q_EPS):
     for q in qs:
         d, c = ds[q], Q_COLOUR[q]
         n, y = d['curves'][eps]
-        axL.plot(nn, [S.addstrong_zero_depth_form(x, eps, q) for x in nn],
+        axL.plot(nn, [S.addstrong_e3_depth_form(x, eps, q) for x in nn],
                  color=c, lw=FS.LW, zorder=2)
         ver = dict(zip(*d['label_claim_verified'][eps]))
         sc = dict(zip(*d['scored'][eps]))
         big = np.array([not ver[k] for k in n], bool)
-        f = np.array([S.addstrong_zero_depth_form(k, eps, q) for k in n])
+        f = np.array([S.addstrong_e3_depth_form(k, eps, q) for k in n])
         _draw(axL, axR, n, y, f, c, big, right=np.array([sc[k] for k in n], bool))
 
     ys = np.concatenate([d['curves'][eps][1] for d in ds.values()])

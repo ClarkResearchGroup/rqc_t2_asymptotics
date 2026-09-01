@@ -40,6 +40,7 @@ import math
 import sys
 
 import numpy as np
+from scipy.special import lambertw
 
 ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
 REF = f'{ROOT}/families/perfect_matching/reference'
@@ -318,6 +319,100 @@ def addstrong_zero_depth_form(n, eps, q=2):
     negative `eps` below the offset is the kind of thing that gets plotted.
     """
     return AD.zero_form_depth(n, eps, q)
+
+
+def addstrong_omega(q):
+    """`omega(q)` of `theory.tex` \\S2.4, the row's one `q`-only constant.
+
+        omega(q) = sqrt(2 pi) q^{2 alpha} (q^2-1)^{alpha+3/2} Gamma(alpha)
+                   / ( 2 beta(q)^2 ln(2q^2/(q^2+1)) )
+
+    Written as the document prints it rather than as `exp(-C0)`, so the code
+    implements the equation a reader sees; the two are asserted equal below, to
+    `1e-13` relative, which is what makes the transcription checked rather than
+    trusted.  `1.3801661 / 0.2607110 / 0.0304283` at `q = 2 / 3 / 5`.
+
+    **NOT `kappa(q)`.**  `theory.tex` binds that name to the family's one
+    FITTED constant; this one is derived and the row's headline is that nothing
+    in it is fitted.
+    """
+    c = AD.constants(q)
+    a = c['alpha']
+    om = (math.sqrt(2.0 * math.pi) * q ** (2.0 * a) * (q * q - 1.0) ** (a + 1.5)
+          * math.gamma(a)
+          / (2.0 * c['C_kappa'] ** 2 * math.log(2.0 * q * q / (q * q + 1.0))))
+    C0 = (math.log(c['two_a']) + math.log(c['C_kappa']) - a * math.log(q * q)
+          - 0.5 * math.log(2.0 * math.pi * (q * q - 1.0)))
+    ref = math.exp(-C0)
+    if abs(om / ref - 1.0) > 1e-13:
+        raise AssertionError(
+            f'omega({q}) transcription: printed form gives {om!r}, '
+            f'exp(-C0) from addstrong_deep.constants gives {ref!r}')
+    return om
+
+
+def addstrong_e3_depth_form(n, eps, q=2):
+    """**`theory.tex` `eq:rv-addstrongexplicit`** -- the boxed row of \\S2.4.
+
+        T = [ W_{-1}(omega(q) eps ln lam_*(n,q)) - (alpha(q)+1/2) ln n ]
+            / ln lam_*(n,q)
+
+    `eq:rv-addstrongdepth` with `Lambda` replaced by its own boundary power law
+    -- the only approximation -- and the `tau_1` self-consistency resummed
+    exactly through `W_{-1}` rather than truncated.  Nothing fitted.
+
+    It differs from `addstrong_zero_depth_form` by `O(1/n)` UNIFORMLY in `eps`:
+    at `q=2`, at most `0.131` layers at `n=80` over `eps = 1e-1..1e-20`,
+    `0.019` at `n=1024`, `0.006` at `n=4096`.  That is the whole difference
+    between the two, and it is why this row and not the implicit solve is what
+    the figure draws: the figure's job is to show how the ROW differs from the
+    data, so the row has to be the line.
+
+    `None` where the `W_{-1}` argument leaves `[-1/e, 0)`, which is where the
+    row has no content -- `n = 2`, where `lam_*(2,q) > 1` and the chain does
+    not contract, and the large-`eps` end where the solution would sit at
+    `tau_1 <= 0`.  The superseded `eq:rv-addstrongexplicit` was a bare
+    logarithm with no branch structure and returned a plausible positive number
+    at every `eps > 0.223` at `n = 1024`; returning `None` is the point.
+    """
+    lam = AD.lam_star(n, q)
+    if not 0.0 < lam < 1.0:
+        return None
+    L = math.log(lam)
+    z = addstrong_omega(q) * eps * L
+    if not -1.0 / math.e <= z < 0.0:
+        return None
+    a = AD.constants(q)['alpha']
+    return (lambertw(z, k=-1).real - (a + 0.5) * math.log(n)) / L
+
+
+def addstrong_lambertw_depth_form(n, eps, q=2):
+    """theory.tex summary table, row 6 (strong / additive): the closed form.
+
+        T = (alpha+1/2)/g * ln(n)  -  W_{-1}(-kappa eps) / g
+        kappa = g * exp(-C0)
+        C0 = ln(2a) + ln(C_kappa) - alpha*ln(q^2) - 0.5*ln(2 pi (q^2-1))
+        g = ln(1/lambda_inf)
+
+    `eq:zero`'s (`addstrong_zero_depth_form`'s) own $n\\to\\infty$ limit --
+    `lambda_*(n,q) -> lambda_inf` and `Lambda(q^2(1-1/n))` to its own
+    boundary power-law limit -- solved EXACTLY for `T` via the lower real
+    branch of the Lambert W function rather than truncated. A first attempt
+    truncated this same expansion at its leading term (`W_{-1}(z) ~ ln(-z)`)
+    and never closed the gap to `addstrong_zero_depth_form` at any `n`,
+    because the dropped `ln(-ln(-z))` term does not depend on `n`; this one
+    matches it to float precision by `n ~ 1e8`-`1e10`. All constants from
+    `families.perfect_matching.addstrong_deep.constants`, no fitting.
+    """
+    c = AD.constants(q)
+    g = math.log(1.0 / c['lam_inf'])
+    p = c['alpha'] + 0.5
+    C0 = (math.log(c['two_a']) + math.log(c['C_kappa'])
+          - c['alpha'] * math.log(q * q)
+          - 0.5 * math.log(2.0 * math.pi * (q * q - 1.0)))
+    kappa = g * math.exp(-C0)
+    W = lambertw(-kappa * eps, k=-1).real
+    return (p / g) * math.log(n) - W / g
 
 
 def addstrong_depth_form(n, eps, q=2):
@@ -773,7 +868,8 @@ def addstrong_zero_depth(q=2, epss=(1e-2, 1e-4), section=None):
       `tau1`        {eps: (n, T - S ln n)} -- the row's own variable
       `scored`      {eps: (n, bool)} -- is `n >= FORM_MIN_N = 32`?  Below it
                     the row is an `n -> infinity` statement that makes no
-                    claim, and its residual is +95 layers at n=4.  A figure
+                    claim, and its residual is +97 layers at n=4, eps=1e-20 (the worst
+                    cell in the record; +55 at eps=1e-9).  A figure
                     that plots the unscored sizes as though they were scores
                     of the form is reporting an asymptotic range as an error.
       `label_claim_verified`  {eps: (n, bool)} -- `q == 2 and n in

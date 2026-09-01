@@ -1,0 +1,1867 @@
+{
+ "amplitudes": [
+  {
+   "A_additive_mixed": 3.6839657057629145,
+   "A_additive_same": 2.0221421814304463,
+   "A_relative_mixed": 39.142135623730965,
+   "A_relative_same": 5.666227349785675,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "mean_residual": 6.313809174217009e-16,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 3.6839657057629145
+   },
+   "additive_mean_residual": 6.313809174217009e-16,
+   "lam_1": 0.8552284749830794,
+   "n": 4,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 6.9449038893438,
+   "A_additive_same": 1.8409103469344652,
+   "A_relative_mixed": 296.2435565298215,
+   "A_relative_same": 4.462284051538848,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "mean_residual": 2.2217803700772377e-15,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 6.9449038893438
+   },
+   "additive_mean_residual": 2.2217803700772377e-15,
+   "lam_1": 0.9385640646055102,
+   "n": 6,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 14.369817193940547,
+   "A_additive_same": 1.7543757923802488,
+   "A_relative_mixed": 2452.4113797002437,
+   "A_relative_same": 4.212525962246995,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      7
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "mean_residual": 3.0992978472487084e-15,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 14.369817193940547
+   },
+   "additive_mean_residual": 3.0992978472487084e-15,
+   "lam_1": 0.9627290894298614,
+   "n": 8,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     7
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 32.70962714028266,
+   "A_additive_same": 1.7497794406088776,
+   "A_relative_mixed": 22329.750832436133,
+   "A_relative_same": 4.312004079481252,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      9
+     ],
+     [
+      9,
+      0
+     ]
+    ],
+    "mean_residual": 3.0690984023651442e-15,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 32.70962714028266
+   },
+   "additive_mean_residual": 3.0690984023651442e-15,
+   "lam_1": 0.9734272458929025,
+   "n": 10,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     9
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 80.48953361522211,
+   "A_additive_same": 1.791011713039297,
+   "A_relative_mixed": 219790.07335812316,
+   "A_relative_same": 4.570554903681019,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      11
+     ],
+     [
+      11,
+      0
+     ]
+    ],
+    "mean_residual": 2.0953463642284197e-14,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 80.48953361522211
+   },
+   "additive_mean_residual": 2.0953463642284197e-14,
+   "lam_1": 0.9793400600937504,
+   "n": 12,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     11
+    ],
+    [
+     11,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 579.0720420130976,
+   "A_additive_same": 1.9142593783053603,
+   "A_relative_mixed": 25300043.55768963,
+   "A_relative_same": 5.309403374563459,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      15
+     ],
+     [
+      15,
+      0
+     ]
+    ],
+    "mean_residual": 8.526512829121202e-14,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 579.0720420130976
+   },
+   "additive_mean_residual": 8.526512829121202e-14,
+   "lam_1": 0.9856418816215057,
+   "n": 16,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     15
+    ],
+    [
+     15,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 46062.851381151995,
+   "A_additive_same": 2.1825000428590067,
+   "A_relative_mixed": 515204271464.989,
+   "A_relative_same": 7.137182470393624,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      23
+     ],
+     [
+      23,
+      0
+     ]
+    ],
+    "mean_residual": 8.986701420954191e-12,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 46062.851381151995
+   },
+   "additive_mean_residual": 8.986701420954191e-12,
+   "lam_1": 0.9910067777869151,
+   "n": 24,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     23
+    ],
+    [
+     23,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 5060442.364296253,
+   "A_additive_same": 2.4552013272733526,
+   "A_relative_mixed": 1.4489622971963566e+16,
+   "A_relative_same": 9.134126918560352,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      31
+     ],
+     [
+      31,
+      0
+     ]
+    ],
+    "mean_residual": 1.862645149230957e-09,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 5060442.364296253
+   },
+   "additive_mean_residual": 1.862645149230957e-09,
+   "lam_1": 0.9934241219786374,
+   "n": 32,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     31
+    ],
+    [
+     31,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 99483717793.24681,
+   "A_additive_same": 2.9390447664378208,
+   "A_relative_mixed": 1.8668118099295768e+25,
+   "A_relative_same": 13.293772225034985,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      47
+     ],
+     [
+      47,
+      0
+     ]
+    ],
+    "mean_residual": 5.340576171875e-05,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 99483717793.24681
+   },
+   "additive_mean_residual": 5.340576171875e-05,
+   "lam_1": 0.9957082369912954,
+   "n": 48,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     47
+    ],
+    [
+     47,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 2762505847982547.0,
+   "A_additive_same": 3.389902301062345,
+   "A_relative_mixed": 3.397282558657336e+34,
+   "A_relative_same": 17.53545342955412,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      63
+     ],
+     [
+      63,
+      0
+     ]
+    ],
+    "mean_residual": 2.0,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 2762505847982547.0
+   },
+   "additive_mean_residual": 2.0,
+   "lam_1": 0.9968101010311768,
+   "n": 64,
+   "q": 2,
+   "relative_argmax_classes": [
+    [
+     0,
+     63
+    ],
+    [
+     63,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 7.034474973516233,
+   "A_additive_same": 1.6342885893073191,
+   "A_relative_mixed": 320.459415460184,
+   "A_relative_same": 3.6623290924345633,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "mean_residual": 1.994207003708338e-16,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 7.034474973516233
+   },
+   "additive_mean_residual": 1.994207003708338e-16,
+   "lam_1": 0.8080880229039762,
+   "n": 4,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 25.292226292587063,
+   "A_additive_same": 1.6769708059743387,
+   "A_relative_mixed": 10371.374028497276,
+   "A_relative_same": 3.80938535692397,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "mean_residual": 2.104206237283398e-15,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 25.292226292587063
+   },
+   "additive_mean_residual": 2.104206237283398e-15,
+   "lam_1": 0.9039230484541326,
+   "n": 6,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 107.79627165213962,
+   "A_additive_same": 1.7347813434940962,
+   "A_relative_mixed": 397828.8685574067,
+   "A_relative_same": 4.279721600011277,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      7
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "mean_residual": 8.538265920403028e-15,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 107.79627165213962
+   },
+   "additive_mean_residual": 8.538265920403028e-15,
+   "lam_1": 0.9363325313581103,
+   "n": 8,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     7
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 525.3025684119131,
+   "A_additive_same": 1.833193152954952,
+   "A_relative_mixed": 17447957.6362082,
+   "A_relative_same": 4.884502788929158,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      9
+     ],
+     [
+      9,
+      0
+     ]
+    ],
+    "mean_residual": 9.361706609038032e-14,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 525.3025684119131
+   },
+   "additive_mean_residual": 9.361706609038032e-14,
+   "lam_1": 0.9522926566418991,
+   "n": 10,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     9
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 2822.3936283169114,
+   "A_additive_same": 1.9450996405348284,
+   "A_relative_mixed": 843713826.8743448,
+   "A_relative_same": 5.557149181062032,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      11
+     ],
+     [
+      11,
+      0
+     ]
+    ],
+    "mean_residual": 4.614056666870648e-13,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 2822.3936283169114
+   },
+   "additive_mean_residual": 4.614056666870648e-13,
+   "lam_1": 0.9617777723430401,
+   "n": 12,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     11
+    ],
+    [
+     11,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 99529.37295966328,
+   "A_additive_same": 2.1725201793858737,
+   "A_relative_mixed": 2409982396368.509,
+   "A_relative_same": 7.005227772920405,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      15
+     ],
+     [
+      15,
+      0
+     ]
+    ],
+    "mean_residual": 9.094947017729282e-12,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 99529.37295966328
+   },
+   "additive_mean_residual": 9.094947017729282e-12,
+   "lam_1": 0.9725647445494625,
+   "n": 16,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     15
+    ],
+    [
+     15,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 197950449.01697192,
+   "A_additive_same": 2.591191008137064,
+   "A_relative_mixed": 3.1447717628663984e+19,
+   "A_relative_same": 10.07404066052182,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      23
+     ],
+     [
+      23,
+      0
+     ]
+    ],
+    "mean_residual": 4.284107521149011e-08,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 197950449.01697192
+   },
+   "additive_mean_residual": 4.284107521149011e-08,
+   "lam_1": 0.9823855181227951,
+   "n": 24,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     23
+    ],
+    [
+     23,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 552342717888.2003,
+   "A_additive_same": 2.9207193328005117,
+   "A_relative_mixed": 5.757199916693251e+26,
+   "A_relative_same": 13.229526720208357,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      31
+     ],
+     [
+      31,
+      0
+     ]
+    ],
+    "mean_residual": 9.1552734375e-05,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 552342717888.2003
+   },
+   "additive_mean_residual": 9.1552734375e-05,
+   "lam_1": 0.9870035753549458,
+   "n": 32,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     31
+    ],
+    [
+     31,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 7.085711943570191e+18,
+   "A_additive_same": 3.564297118858757,
+   "A_relative_mixed": 3.1792614660332337e+41,
+   "A_relative_same": 19.62727900129494,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      47
+     ],
+     [
+      47,
+      0
+     ]
+    ],
+    "mean_residual": 2688.0,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 7.085711943570191e+18
+   },
+   "additive_mean_residual": 2688.0,
+   "lam_1": 0.9914620288073013,
+   "n": 48,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     47
+    ],
+    [
+     47,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  },
+  {
+   "A_additive_mixed": 1.2893988966496343e+26,
+   "A_additive_same": 4.115691060368662,
+   "A_relative_mixed": 2.4904058227474893e+56,
+   "A_relative_same": 26.068431769655913,
+   "additive_argmax": {
+    "argmax_classes": [
+     [
+      0,
+      63
+     ],
+     [
+      63,
+      0
+     ]
+    ],
+    "mean_residual": 30064771072.0,
+    "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+    "ties_classes": 2,
+    "ties_labels": 2.0,
+    "value": 1.2893988966496343e+26
+   },
+   "additive_mean_residual": 30064771072.0,
+   "lam_1": 0.9936393218051286,
+   "n": 64,
+   "q": 3,
+   "relative_argmax_classes": [
+    [
+     0,
+     63
+    ],
+    [
+     63,
+     0
+    ]
+   ],
+   "strong_sector": "mixed",
+   "ties_labels": 2.0
+  }
+ ],
+ "argmax": [
+  {
+   "derived_classes": [
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "derived_max": 39.142135623730965,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 4,
+   "q": 2,
+   "rel_err": 9.07644312756041e-16,
+   "swept_labels": [
+    "0111",
+    "1110"
+   ],
+   "swept_max": 39.14213562373093,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     4
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "derived_max": 106.86362146049873,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 5,
+   "q": 2,
+   "rel_err": 9.308685373645569e-16,
+   "swept_labels": [
+    "01111",
+    "11110"
+   ],
+   "swept_max": 106.86362146049863,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "derived_max": 296.2435565298215,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 6,
+   "q": 2,
+   "rel_err": 1.5158574730221056e-14,
+   "swept_labels": [
+    "011111",
+    "111110"
+   ],
+   "swept_max": 296.243556529826,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     6
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "derived_max": 841.5631578653288,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 7,
+   "q": 2,
+   "rel_err": 1.621081008488852e-15,
+   "swept_labels": [
+    "0111111",
+    "1111110"
+   ],
+   "swept_max": 841.5631578653301,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     7
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "derived_max": 2452.4113797002437,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 8,
+   "q": 2,
+   "rel_err": 5.210545288478831e-14,
+   "swept_labels": [
+    "01111111",
+    "11111110"
+   ],
+   "swept_max": 2452.4113797003715,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     8
+    ],
+    [
+     8,
+     0
+    ]
+   ],
+   "derived_max": 7320.078908567222,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 9,
+   "q": 2,
+   "rel_err": 2.1121917022020344e-15,
+   "swept_labels": [
+    "011111111",
+    "111111110"
+   ],
+   "swept_max": 7320.078908567207,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     9
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "derived_max": 22329.750832436133,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 10,
+   "q": 2,
+   "rel_err": 3.193245869784572e-14,
+   "swept_labels": [
+    "0111111111",
+    "1111111110"
+   ],
+   "swept_max": 22329.750832436846,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     3
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "derived_max": 320.459415460184,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 4,
+   "q": 3,
+   "rel_err": 0.0,
+   "swept_labels": [
+    "0111",
+    "1110"
+   ],
+   "swept_max": 320.459415460184,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     4
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "derived_max": 1783.9960986251367,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 5,
+   "q": 3,
+   "rel_err": 2.5490378103232445e-15,
+   "swept_labels": [
+    "01111",
+    "11110"
+   ],
+   "swept_max": 1783.9960986251413,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "derived_max": 10371.374028497276,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 6,
+   "q": 3,
+   "rel_err": 1.631085852896124e-14,
+   "swept_labels": [
+    "011111",
+    "111110"
+   ],
+   "swept_max": 10371.374028497445,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     6
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "derived_max": 62997.02675582173,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 7,
+   "q": 3,
+   "rel_err": 1.4437105187490335e-14,
+   "swept_labels": [
+    "0111111",
+    "1111110"
+   ],
+   "swept_max": 62997.02675582082,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     7
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   "derived_max": 397828.8685574067,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 8,
+   "q": 3,
+   "rel_err": 5.852532635405575e-16,
+   "swept_labels": [
+    "01111111",
+    "11111110"
+   ],
+   "swept_max": 397828.8685574065,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     8
+    ],
+    [
+     8,
+     0
+    ]
+   ],
+   "derived_max": 2597501.4895288874,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 9,
+   "q": 3,
+   "rel_err": 3.764728171623146e-15,
+   "swept_labels": [
+    "011111111",
+    "111111110"
+   ],
+   "swept_max": 2597501.489528897,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  },
+  {
+   "derived_classes": [
+    [
+     0,
+     9
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "derived_max": 17447957.6362082,
+   "derived_ties_classes": 2,
+   "derived_ties_labels": 2.0,
+   "n": 10,
+   "q": 3,
+   "rel_err": 1.3173485184196094e-13,
+   "swept_labels": [
+    "0111111111",
+    "1111111110"
+   ],
+   "swept_max": 17447957.636210497,
+   "swept_ties_labels": 2,
+   "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)"
+  }
+ ],
+ "code_version": 1,
+ "cost_seconds": 2.231,
+ "exact": [
+  {
+   "T": 29,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "1110",
+   "eps_a_estimate": 0.03950917825064991,
+   "eps_a_exact": 0.0394841463139068,
+   "eps_r_estimate": 0.4197850189131553,
+   "eps_r_exact": 0.42005099428045156,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9993664272998972,
+   "ratio_relative": 1.0006335989978512
+  },
+  {
+   "T": 59,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "1110",
+   "eps_a_estimate": 0.000362378620585931,
+   "eps_a_exact": 0.0003623784900381108,
+   "eps_r_estimate": 0.0038502728437255166,
+   "eps_r_exact": 0.0038502742307811033,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9999996397474553,
+   "ratio_relative": 1.000000360248648
+  },
+  {
+   "T": 88,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "0111",
+   "eps_a_estimate": 3.886377523155908e-06,
+   "eps_a_exact": 3.886377520315176e-06,
+   "eps_r_estimate": 4.129276118353151e-05,
+   "eps_r_exact": 4.129276119058112e-05,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9999999992690541,
+   "ratio_relative": 1.0000000001707225
+  },
+  {
+   "T": 117,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "0111",
+   "eps_a_estimate": 4.167997060110737e-08,
+   "eps_a_exact": 4.167996824760989e-08,
+   "eps_r_estimate": 4.428496876367658e-07,
+   "eps_r_exact": 4.4284968270247305e-07,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9999999435340897,
+   "ratio_relative": 0.999999988857861
+  },
+  {
+   "T": 147,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "0111",
+   "eps_a_estimate": 3.8228915207172127e-10,
+   "eps_a_exact": 3.822861957547552e-10,
+   "eps_r_estimate": 4.0618222407620385e-09,
+   "eps_r_exact": 4.061816438749588e-09,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.999992266803936,
+   "ratio_relative": 0.9999985715740113
+  },
+  {
+   "T": 176,
+   "above_floor": false,
+   "argmax_column_ties": 1,
+   "argmax_row": "0111",
+   "eps_a_estimate": 4.09991065575448e-12,
+   "eps_a_exact": 4.0966605108216925e-12,
+   "eps_r_estimate": 4.3561550717391346e-11,
+   "eps_r_exact": 4.355493743446459e-11,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9992072644489886,
+   "ratio_relative": 0.9998481853189832
+  },
+  {
+   "T": 71,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 0.07702021172630344,
+   "eps_a_exact": 0.0758015071443566,
+   "eps_r_estimate": 3.2853934064501313,
+   "eps_r_exact": 3.3374746079787254,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9841768211923697,
+   "ratio_relative": 1.0158523485882527
+  },
+  {
+   "T": 141,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 0.000910079337666113,
+   "eps_a_exact": 0.0009099208173342466,
+   "eps_r_estimate": 0.038820571747320134,
+   "eps_r_exact": 0.038827333646282325,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9998258170191261,
+   "ratio_relative": 1.0001741833944693
+  },
+  {
+   "T": 212,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 1.0092940721948713e-05,
+   "eps_a_exact": 1.0092922602767361e-05,
+   "eps_r_estimate": 0.0004305270026706248,
+   "eps_r_exact": 0.00043052777597196723,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9999982047668909,
+   "ratio_relative": 1.0000017961738465
+  },
+  {
+   "T": 283,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 1.1193249665244395e-07,
+   "eps_a_exact": 1.1193250620410329e-07,
+   "eps_r_estimate": 4.774620560330812e-06,
+   "eps_r_exact": 4.7746206730536755e-06,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 1.0000000853341042,
+   "ratio_relative": 1.0000000236087585
+  },
+  {
+   "T": 353,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 1.3226067565065066e-09,
+   "eps_a_exact": 1.322621023987225e-09,
+   "eps_r_estimate": 5.641744445723067e-08,
+   "eps_r_exact": 5.6417474247894006e-08,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 1.0000107873943997,
+   "ratio_relative": 1.0000005280399284
+  },
+  {
+   "T": 424,
+   "above_floor": false,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 1.466794271596402e-11,
+   "eps_a_exact": 1.4684753413263252e-11,
+   "eps_r_estimate": 6.256794314778404e-10,
+   "eps_r_exact": 6.257143692067757e-10,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 1.0011460841935886,
+   "ratio_relative": 1.0000558396635364
+  },
+  {
+   "T": 115,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "01111111",
+   "eps_a_estimate": 0.18214703589908365,
+   "eps_a_exact": 0.16370376943657558,
+   "eps_r_estimate": 31.08595311887095,
+   "eps_r_exact": 34.299317244299225,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.8987451738016404,
+   "ratio_relative": 1.1033702943944022
+  },
+  {
+   "T": 230,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 0.0023088354040309116,
+   "eps_a_exact": 0.0022970531265915635,
+   "eps_r_estimate": 0.3940352296957442,
+   "eps_r_exact": 0.3960464433389672,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9948968742341798,
+   "ratio_relative": 1.005104146765699
+  },
+  {
+   "T": 346,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 2.817526002980312e-05,
+   "eps_a_exact": 2.816827145148777e-05,
+   "eps_r_estimate": 0.004808504338680071,
+   "eps_r_exact": 0.004809697037396532,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.999751960467873,
+   "ratio_relative": 1.0002480394385562
+  },
+  {
+   "T": 461,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 3.571402496531855e-07,
+   "eps_a_exact": 3.5713581011822084e-07,
+   "eps_r_estimate": 6.095100588807686e-05,
+   "eps_r_exact": 6.0951760009198e-05,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.999987569211342,
+   "ratio_relative": 1.0000123725787646
+  },
+  {
+   "T": 576,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 4.526991331665484e-09,
+   "eps_a_exact": 4.526963130841387e-09,
+   "eps_r_estimate": 7.725947315643163e-07,
+   "eps_r_exact": 7.725951585157986e-07,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9999937705151102,
+   "ratio_relative": 1.0000005526202354
+  },
+  {
+   "T": 691,
+   "above_floor": false,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 5.738264039652646e-11,
+   "eps_a_exact": 5.735198913817043e-11,
+   "eps_r_estimate": 9.793154527047815e-09,
+   "eps_r_exact": 9.793095445687072e-09,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 2,
+   "ratio_additive": 0.9994658444061789,
+   "ratio_relative": 0.9999939670756159
+  },
+  {
+   "T": 22,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "1110",
+   "eps_a_estimate": 0.06476232426982663,
+   "eps_a_exact": 0.063681704793755,
+   "eps_r_estimate": 2.950283661180991,
+   "eps_r_exact": 2.9996944410259205,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9833140720587895,
+   "ratio_relative": 1.0167478064889361
+  },
+  {
+   "T": 44,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "1110",
+   "eps_a_estimate": 0.0005962290946546213,
+   "eps_a_exact": 0.0005960843957034676,
+   "eps_r_estimate": 0.027161547645377194,
+   "eps_r_exact": 0.02716813961511888,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9997573098118644,
+   "ratio_relative": 1.0002426949240062
+  },
+  {
+   "T": 66,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "1110",
+   "eps_a_estimate": 5.489134883911125e-06,
+   "eps_a_exact": 5.489115543663627e-06,
+   "eps_r_estimate": 0.00025006058915595127,
+   "eps_r_exact": 0.00025006147021122693,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9999964766310345,
+   "ratio_relative": 1.0000035233671913
+  },
+  {
+   "T": 88,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "1110",
+   "eps_a_estimate": 5.0535275859397306e-08,
+   "eps_a_exact": 5.0535273357892735e-08,
+   "eps_r_estimate": 2.3021625669280996e-06,
+   "eps_r_exact": 2.302162684486575e-06,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9999999504998335,
+   "ratio_relative": 1.0000000510643676
+  },
+  {
+   "T": 110,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "1110",
+   "eps_a_estimate": 4.6524892541276694e-10,
+   "eps_a_exact": 4.652491291529115e-10,
+   "eps_r_estimate": 2.119467326880383e-08,
+   "eps_r_exact": 2.119467379380069e-08,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 1.0000004379164216,
+   "ratio_relative": 1.0000000247702268
+  },
+  {
+   "T": 132,
+   "above_floor": false,
+   "argmax_column_ties": 1,
+   "argmax_row": "1110",
+   "eps_a_estimate": 4.283276561109009e-12,
+   "eps_a_exact": 4.283508877461761e-12,
+   "eps_r_estimate": 1.951270433394104e-10,
+   "eps_r_exact": 1.9512791382680916e-10,
+   "n": 4,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 1.0000542379996804,
+   "ratio_relative": 1.000004461131496
+  },
+  {
+   "T": 46,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 0.2426801372240721,
+   "eps_a_exact": 0.19381944611071344,
+   "eps_r_estimate": 99.51383651725376,
+   "eps_r_exact": 120.93896383899887,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.7986621745304006,
+   "ratio_relative": 1.2152979733429372
+  },
+  {
+   "T": 93,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 0.0021048098386288626,
+   "eps_a_exact": 0.0020626917005720268,
+   "eps_r_estimate": 0.8631019603710823,
+   "eps_r_exact": 0.8804117123246153,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9799895756453358,
+   "ratio_relative": 1.0200552805442487
+  },
+  {
+   "T": 140,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 1.8255406097361526e-05,
+   "eps_a_exact": 1.8220220384452714e-05,
+   "eps_r_estimate": 0.007485843376837816,
+   "eps_r_exact": 0.007500272772664074,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9980725866780965,
+   "ratio_relative": 1.001927557804763
+  },
+  {
+   "T": 186,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 1.751615063671686e-07,
+   "eps_a_exact": 1.7512737048997658e-07,
+   "eps_r_estimate": 7.182703004920377e-05,
+   "eps_r_exact": 7.184103115331908e-05,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9998051177002298,
+   "ratio_relative": 1.0001949280668534
+  },
+  {
+   "T": 232,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 1.6806831438962121e-09,
+   "eps_a_exact": 1.68065988351694e-09,
+   "eps_r_estimate": 6.89183834870527e-07,
+   "eps_r_exact": 6.891974637657228e-07,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9999861601638854,
+   "ratio_relative": 1.0000197754133313
+  },
+  {
+   "T": 279,
+   "above_floor": false,
+   "argmax_column_ties": 1,
+   "argmax_row": "111110",
+   "eps_a_estimate": 1.4576876613614914e-11,
+   "eps_a_exact": 1.4589028973061545e-11,
+   "eps_r_estimate": 5.977419218780486e-09,
+   "eps_r_exact": 5.977483619190593e-09,
+   "n": 6,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 1.0008336737539014,
+   "ratio_relative": 1.000010773949049
+  },
+  {
+   "T": 72,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 0.9453047509589912,
+   "eps_a_exact": 0.4326051593833442,
+   "eps_r_estimate": 3488.706183916446,
+   "eps_r_exact": 5988.716808256043,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.4576356555327534,
+   "ratio_relative": 1.7166010814740114
+  },
+  {
+   "T": 143,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 0.008853394745814532,
+   "eps_a_exact": 0.0075424548597915475,
+   "eps_r_estimate": 32.67400588756424,
+   "eps_r_exact": 37.66609377856091,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.8519279978289983,
+   "ratio_relative": 1.152784690930617
+  },
+  {
+   "T": 214,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 8.291780872327036e-05,
+   "eps_a_exact": 7.991764902648036e-05,
+   "eps_r_estimate": 0.3060133483474089,
+   "eps_r_exact": 0.31712472946418946,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9638176678450014,
+   "ratio_relative": 1.0363101190741721
+  },
+  {
+   "T": 286,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 7.271364521600369e-07,
+   "eps_a_exact": 7.20912708282389e-07,
+   "eps_r_estimate": 0.0026835424603846455,
+   "eps_r_exact": 0.002706520408951807,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9914407483503824,
+   "ratio_relative": 1.0085625433196492
+  },
+  {
+   "T": 358,
+   "above_floor": true,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 6.376524273868101e-09,
+   "eps_a_exact": 6.363630069429965e-09,
+   "eps_r_estimate": 2.3532960818793164e-05,
+   "eps_r_exact": 2.3580544884937993e-05,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9979778631924953,
+   "ratio_relative": 1.0020220178205044
+  },
+  {
+   "T": 429,
+   "above_floor": false,
+   "argmax_column_ties": 1,
+   "argmax_row": "11111110",
+   "eps_a_estimate": 5.97203033683597e-11,
+   "eps_a_exact": 5.968998307406056e-11,
+   "eps_r_estimate": 2.2040150697983853e-07,
+   "eps_r_exact": 2.205088860396387e-07,
+   "n": 8,
+   "pair_over_diagonal": 1.0,
+   "q": 3,
+   "ratio_additive": 0.9994922950388895,
+   "ratio_relative": 1.0004871974845888
+  }
+ ],
+ "family": "graphs/path",
+ "generated_by": "families/graphs/path/mixed_form.py",
+ "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "notion": "relative_strong / additive_strong amplitude (mixed)",
+ "route": "exact symbolic transport of the wall form through M = m^(x)n; (l,r) class grid; gated against dense_2n",
+ "sector": "mixed",
+ "status": "[D]",
+ "teeth": {
+  "absorbing_label_relative_value": 1.892250467023451e-16,
+  "q_weight_dropped": 0.02875967316115169,
+  "reflection_broken": 7.308021680427774e-05,
+  "true_transport": 2.0330985598457485e-16,
+  "w_dropped": 0.00029004599665479516
+ },
+ "tie_unit": "labels (the mixed sector is not split by parity, so this is the count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS count of the same argmax is 2 as well here, because the extremal classes are singletons -- they do not coincide in the bulk)",
+ "tolerance": 1e-12,
+ "transport": [
+  {
+   "max_eigen_equation_residual": 2.224795604935358e-16,
+   "n": 4,
+   "projector_diag_rel_dev": 2.1783463506144984e-15,
+   "q": 2,
+   "r_used": 2,
+   "sym_anti_overlap": 5.837476168773393e-17
+  },
+  {
+   "max_eigen_equation_residual": 1.2345094336905657e-16,
+   "n": 5,
+   "projector_diag_rel_dev": 5.319248784940324e-15,
+   "q": 2,
+   "r_used": 2,
+   "sym_anti_overlap": 9.322382157679468e-17
+  },
+  {
+   "max_eigen_equation_residual": 1.1870232465880976e-16,
+   "n": 6,
+   "projector_diag_rel_dev": 2.187439897778735e-14,
+   "q": 2,
+   "r_used": 2,
+   "sym_anti_overlap": 1.9343143386692832e-18
+  },
+  {
+   "max_eigen_equation_residual": 1.7387413122183335e-16,
+   "n": 7,
+   "projector_diag_rel_dev": 4.863243025466556e-15,
+   "q": 2,
+   "r_used": 2,
+   "sym_anti_overlap": 1.9054533327874043e-17
+  },
+  {
+   "max_eigen_equation_residual": 2.839299900354596e-16,
+   "n": 8,
+   "projector_diag_rel_dev": 7.621117841867615e-14,
+   "q": 2,
+   "r_used": 2,
+   "sym_anti_overlap": 2.4642568330410424e-16
+  },
+  {
+   "max_eigen_equation_residual": 1.5593531809470368e-16,
+   "n": 9,
+   "projector_diag_rel_dev": 3.4789039800974688e-15,
+   "q": 2,
+   "r_used": 2,
+   "sym_anti_overlap": 1.5371989327486028e-16
+  },
+  {
+   "max_eigen_equation_residual": 3.433375909078693e-16,
+   "n": 10,
+   "projector_diag_rel_dev": 3.2258300113129864e-14,
+   "q": 2,
+   "r_used": 2,
+   "sym_anti_overlap": 1.7477787266853004e-16
+  },
+  {
+   "max_eigen_equation_residual": 1.3947432730691265e-16,
+   "n": 4,
+   "projector_diag_rel_dev": 1.951191250133753e-15,
+   "q": 3,
+   "r_used": 2,
+   "sym_anti_overlap": 8.466758934071358e-17
+  },
+  {
+   "max_eigen_equation_residual": 9.230765872746682e-17,
+   "n": 5,
+   "projector_diag_rel_dev": 1.1725573927486925e-14,
+   "q": 3,
+   "r_used": 2,
+   "sym_anti_overlap": 2.4847327113460406e-17
+  },
+  {
+   "max_eigen_equation_residual": 1.974763645330896e-16,
+   "n": 6,
+   "projector_diag_rel_dev": 1.6135472953381014e-14,
+   "q": 3,
+   "r_used": 2,
+   "sym_anti_overlap": 5.1296692917974025e-17
+  },
+  {
+   "max_eigen_equation_residual": 1.6017859476238349e-16,
+   "n": 7,
+   "projector_diag_rel_dev": 2.4369833556483687e-14,
+   "q": 3,
+   "r_used": 2,
+   "sym_anti_overlap": 1.3887638376189076e-16
+  },
+  {
+   "max_eigen_equation_residual": 2.5492365473833774e-16,
+   "n": 8,
+   "projector_diag_rel_dev": 2.2971190593966882e-14,
+   "q": 3,
+   "r_used": 2,
+   "sym_anti_overlap": 5.016440547266798e-17
+  },
+  {
+   "max_eigen_equation_residual": 1.9952086079082483e-16,
+   "n": 9,
+   "projector_diag_rel_dev": 1.5058912686492585e-14,
+   "q": 3,
+   "r_used": 2,
+   "sym_anti_overlap": 1.8327500522540497e-17
+  },
+  {
+   "max_eigen_equation_residual": 3.079209194191861e-16,
+   "n": 10,
+   "projector_diag_rel_dev": 1.3216186918990896e-13,
+   "q": 3,
+   "r_used": 2,
+   "sym_anti_overlap": 3.8844705616207224e-17
+  },
+  {
+   "max_eigen_equation_residual": 1.3718357737528268e-16,
+   "n": 4,
+   "projector_diag_rel_dev": 3.046288951938002e-15,
+   "q": 5,
+   "r_used": 2,
+   "sym_anti_overlap": 4.903126792113434e-17
+  },
+  {
+   "max_eigen_equation_residual": 1.0029861150829137e-16,
+   "n": 5,
+   "projector_diag_rel_dev": 1.0011041300658778e-14,
+   "q": 5,
+   "r_used": 2,
+   "sym_anti_overlap": 2.863983718980897e-17
+  },
+  {
+   "max_eigen_equation_residual": 4.619942028956636e-17,
+   "n": 6,
+   "projector_diag_rel_dev": 5.52450404621524e-14,
+   "q": 5,
+   "r_used": 2,
+   "sym_anti_overlap": 1.2042808929644044e-16
+  },
+  {
+   "max_eigen_equation_residual": 1.7160438276004888e-16,
+   "n": 7,
+   "projector_diag_rel_dev": 2.7762922810411898e-14,
+   "q": 5,
+   "r_used": 2,
+   "sym_anti_overlap": 1.2151694095840585e-17
+  },
+  {
+   "max_eigen_equation_residual": 3.1760566152019096e-16,
+   "n": 8,
+   "projector_diag_rel_dev": 2.5580170548418784e-14,
+   "q": 5,
+   "r_used": 2,
+   "sym_anti_overlap": 1.7906667518377425e-16
+  },
+  {
+   "max_eigen_equation_residual": 1.4590628716618275e-16,
+   "n": 9,
+   "projector_diag_rel_dev": 7.097246271647055e-14,
+   "q": 5,
+   "r_used": 2,
+   "sym_anti_overlap": 1.114163745201174e-16
+  },
+  {
+   "max_eigen_equation_residual": 2.6593333847136137e-16,
+   "n": 10,
+   "projector_diag_rel_dev": 5.96780709470217e-14,
+   "q": 5,
+   "r_used": 2,
+   "sym_anti_overlap": 1.590540053667868e-16
+  }
+ ],
+ "unit": "A_additive is max_b E_pi|g_b|; eps_a = lambda_1^T * A, the 2 of eps_a = 2 max_b TVD already cancelled"
+}

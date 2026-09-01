@@ -1410,3 +1410,46 @@ exactly the `(n, q)` where the first negative level appears, and at no other.
 Rounding `T` to an integer fixes it and moves the ratio by `lambda^0.5`.
 A check that fails only where the object is interesting is worse than one that
 fails everywhere.
+
+## 2026-09-01 — Iggy Implementer (path) — the handover depth is `n^3` and the deliverable band sits deep inside the elbow; the miss is still bounded
+
+`deliverables.handover_depth`, added after the residual stage because the two
+answer the same question in opposite currencies and only together are they the
+answer.
+
+`PATTERN.md` 2.5 asks for the handover depth `ln(R_r/eta)/ln(lam_1/lam_{r+1})`
+with the **true** denominator, and warns (from `graphs/complete`) that it can
+be `~2.2x` the depth-to-reach-`1e-3`, flat in `n`. Here, at `eta = 1%`, and
+with the competitor being `k = 3` rather than `k = 2` (`u_2(b*) = 0` is an
+identity):
+
+| `n` | 8 | 32 | 128 |
+|---|---|---|---|
+| `T_reach(1e-3)` | 220 | 1382 | 6625 |
+| handover (1%) | 57 | 2788 | 160294 |
+| ratio | `0.26` | `2.0` | **`24`** |
+
+**So the ratio is not flat here, it grows like `n^2/ln n`** — handover is
+`Theta(n^3)` (the competitor gap `e_3 - e_1` is `Theta(n^-3)`) against
+`T_reach = Theta(n ln n)`. That is `D4`, quantified: at every deliverable depth
+from `n ~ 16` up, the family is **inside the elbow**, and by an increasing
+margin.
+
+**And the miss is bounded, which is the other half and is not obvious from
+that table.** The residual at `T_reach` is
+`R (lam_3/lam_1)^{T_reach}` with `R = (u_3(b*)/u_1(b*))^2`, and
+`(e_3 - e_1) T_reach ~ n^-3 * n ln n -> 0`, so the exponential does **nothing**
+asymptotically and the residual saturates at `R ~ 0.34`. Measured `4.2e-2`,
+`1.07e-1`, `1.59e-1` at `n = 32, 64, 128` — climbing towards it slowly. In
+layers that ceiling is `ln(1.34)/(-ln lam_1) = 1.5n` out of
+`T_reach ~ 5n ln(A/eps)`, i.e. **`~3.4%` of the depth, and it saturates.**
+
+> So the correct statement about this family is neither "rank 1 is fine" nor
+> "rank 1 is vacuous". It is: **the band is inside the elbow at every size that
+> matters, the amplitude error tends to `34%`, and the depth error tends to
+> `3.4%` and stops.** The two numbers differ by `ln`, which is the whole reason
+> the currency has to be named.
+
+Both are now fields on every deliverable row (`handover_depth_1pct`,
+`rank1_residual_at_T_reach`), so no row quotes an amplitude without the depth
+it becomes valid at.

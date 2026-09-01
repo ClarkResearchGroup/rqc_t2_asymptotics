@@ -63,6 +63,23 @@ EPS_TARGETS = (1e-1, 1e-2, 1e-3)
 ADDITIVE_STRONG_N_MAX = 64
 
 
+def handover_depth(n, q, tol=0.01):
+    """ The depth above which the rank-1 same-sign form is within `tol`
+    relative, from the leading LIVE competitor.
+
+    `PATTERN.md` 2.5: use `ln(R_r/eta)/ln(lambda_1/lambda_{r+1})` with the true
+    denominator, and note that the competitor here is `k = 3`, not `k = 2` --
+    `u_2(b*) = 0` identically, because `b*` is reflection-symmetric and the
+    even modes are reflection-antisymmetric (`wall_form`).  Using `lambda_2`
+    would overstate this depth.
+    """
+    lab, _, _, _ = WF.argmax_label(n, q, 1, 0)
+    bits = [(lab >> (n - 1 - i)) & 1 for i in range(n)]
+    R = (WF.u_at(n, q, bits, 3, 0)/WF.u_at(n, q, bits, 1, 0))**2
+    return float(np.log(max(R, tol)/tol)
+                 / np.log(WF.lam(n, q, 1)/WF.lam(n, q, 3)))
+
+
 def _weak_max(fn, n, q):
     """ Over BOTH parity blocks, because the same-sign sector is their union
     and the deliverable is the max over it (`A7`). Returns `(value, parity)`. """
@@ -175,6 +192,26 @@ def rows(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128), qs=(2, 3)):
                           'mean_residual', 'parity'):
                     if k in a:
                         r[k] = a[k]
+                # THE DEPTH THIS ROW IS VALID FROM, not just the depth it
+                # reaches.  Every number here is a rank-1 (rank-2 in mixed)
+                # asymptotic, so it is a statement about depths ABOVE the
+                # handover, and below it the measured argmax is a different
+                # label -- all-ones or near it at T <= 2..25, measured at
+                # n = 4..9 in `working_notes.md` 2026-08-29.  Quoting an
+                # amplitude without the depth it becomes valid at is the error
+                # PATTERN.md 2.5 calls "an unquantified large depth".
+                h = handover_depth(n, q)
+                r['handover_depth_1pct'] = h
+                r['argmax_valid_from_T'] = h
+                r['argmax_valid_to_T'] = ('no upper limit -- this is a closed '
+                                          'form, not a padded curve; the '
+                                          'measured curve argmax agrees from '
+                                          'the handover depth to the roundoff '
+                                          'floor at n <= 10')
+                r['rank1_residual_at_T_reach'] = (
+                    WF.rank1_residual_one_wall(
+                        n, q, float(np.log(a['A']/1e-3)/rate))
+                    if a['sector'] == 'same' else None)
                 for eps in EPS_TARGETS:
                     r[f'T_reach_{eps}'] = float(np.log(a['A']/eps)/rate)
                 out.append(r)

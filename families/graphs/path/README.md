@@ -88,6 +88,15 @@ Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
   layers out of `6626`, because `T_reach` is a **logarithm** of the amplitude.
   So the continuum hazard this family was the worked example of is real in the
   amplitude and small in the depth — carry the `1.4%` with any `n >= 32` row.
+- **The band sits inside the elbow, and the elbow wins the race.** The handover
+  depth (`1%`, against the true competitor `k = 3`) is `57, 2788, 160294` at
+  `n = 8, 32, 128` against `T_reach(1e-3)` of `220, 1382, 6625` — a ratio of
+  `0.26, 2.0, 24`, growing like `n^2/ln n`, because handover is `Theta(n^3)`
+  and `T_reach` is `Theta(n ln n)`. The saving grace is that the residual then
+  **saturates** rather than growing: `(e_3-e_1) T_reach -> 0`, so it tends to
+  `R = (u_3(b*)/u_1(b*))^2 ~ 0.34` in the amplitude and `~3.4%` in the depth.
+  Neither "rank 1 is fine" nor "rank 1 is vacuous" is the right summary; both
+  numbers, in their named currencies, are.
 - **Every amplitude is gated against the exact curve.** `exact/estimate` reaches
   `1.000000` for all five distinct readouts at `n = 4,6,8`, `q = 2,3`, above the
   elbow and below the roundoff floor.

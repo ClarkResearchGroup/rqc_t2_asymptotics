@@ -730,9 +730,9 @@
   }
  ],
  "budget": {
-  "actual_seconds": 75.539,
+  "actual_seconds": 50.275,
   "predicted_seconds": 100.0,
-  "ratio": 0.755,
+  "ratio": 0.503,
   "verdict": "ok",
   "what": "graphs/cycle section D (relative_strong)"
  },
@@ -1712,7 +1712,7 @@
    "sector": "mixed"
   }
  ],
- "cost_seconds": 75.539,
+ "cost_seconds": 50.275,
  "cut_teeth": [
   {
    "closed_value": 1.0867849528327993,

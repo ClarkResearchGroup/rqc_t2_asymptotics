@@ -264,6 +264,20 @@ def E_abs(n, q, samples=150000, seed=0, chunk=50000):
     return 2*mean, 2*np.sqrt(max(tot2/done - mean*mean, 0.0)/done)
 
 
+def E_abs_exact(n, q):
+    """ `E_pi|u_1^mix|` by the `2^n` sum -- exact, and the gate on `E_abs`.
+
+    `O(n 2^n)`, so it reaches `n = 18` and no further.  Used wherever the
+    amplitude is compared against an exact route, so that the comparison is
+    exact-against-exact and the Monte-Carlo error is not sitting in the middle
+    of it pretending to be a disagreement.  Past `n = 18`, `E_abs` is the only
+    route and its standard error is quoted with every number it produces.
+    """
+    u = u_all_labels(n, q)
+    pi = K.stationary(n, q, 'mixed')
+    return float(pi @ np.abs(u))
+
+
 def limits(n, q):
     """ The three derived large-`n` limits, as functions of `n` for comparison.
 

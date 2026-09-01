@@ -123,6 +123,14 @@ def eps_keys(epss):
             for i, e in enumerate(epss)]
 
 
-def legend(ax, handles, loc='upper right'):
-    """One legend box per figure, on the left panel, never two."""
-    ax.legend(handles=handles, fontsize=8.5, loc=loc, framealpha=.95)
+def legend(ax, handles, loc='upper right', title=None):
+    """One legend box per figure, on the left panel, never two.
+
+    `title` NAMES THE QUANTITY.  Every other figure here carries the notion in
+    a marker key; the multi-q figure repurposed its keys for the claim status
+    and was left saying nothing about what is plotted -- a reader could not
+    tell the notion or the target from the image at all.  The title is where a
+    figure says what it is when the keys are busy.
+    """
+    ax.legend(handles=handles, fontsize=8.5, loc=loc, framealpha=.95,
+              title=title, title_fontsize=8.5)

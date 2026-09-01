@@ -438,6 +438,8 @@ def fig_addstrong_q(qs=(2, 3, 5), eps=Q_EPS):
                     FS.exact_key('label claim verified ($q=2$ only)'),
                     FS.big_key('lower bound: label claim unverified')]
               + [Patch(facecolor=Q_COLOUR[q], label=f'$q={q}$') for q in qs],
+              title='additive $=$ measurable (strong)\n'
+                    r'depth to reach $\varepsilon=10^{-9}$',
               loc='upper left')
     axL.set_ylabel(DEPTH_LAB)
     axR.set_ylabel(RESID_LAB)

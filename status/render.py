@@ -4,6 +4,39 @@ from matplotlib.patches import Rectangle
 S=json.load(open('status/status.json'))
 NOT=S['notions']; FAM=S['families']
 C={'done':'#4a7c2f','partial':'#b02020','no':'#b02020','stuck':'#6a3d9a',None:'#d9d9d9'}
+C['ripe']='#d4a017'          # yellow: not done, but nothing is blocking it
+
+def ripe(d, sec, n):
+    """No missing prerequisite -- someone could start this cell today.
+
+    The rules are here and not scattered through the renderer so they can be
+    argued with.  A cell is ripe only if it is NOT already done and NOT stuck:
+    `stuck` means a named obstruction, which is the opposite of ripe.
+      writeup  <- the form exists to write down
+      data     <- the plot exists to judge convergence FROM (the standing
+                  invariant), and some data has been computed
+      form     <- there is data to fit a form to
+      plots    <- there is at least one form to plot
+      audited  <- every other cell in the column is green
+    """
+    if sec == 'data':
+        mx, ok = d['data'][n]
+        return (not ok) and d['plots'] == 'done' and bool(mx)
+    v = d[sec][n] if n else d[sec]
+    if v in ('done', 'stuck'):
+        return False
+    if sec == 'writeup':
+        return d['form'][n] == 'done'
+    if sec == 'form':
+        return bool(d['data'][n][0])
+    if sec == 'plots':
+        return any(x == 'done' for x in d['form'].values())
+    if sec == 'audited':
+        return (all(x == 'done' for x in d['form'].values())
+                and all(x == 'done' for x in d['writeup'].values())
+                and all(v2[1] for v2 in d['data'].values())
+                and d['plots'] == 'done' and d['theory'] == 'done')
+    return False
 rows=[('data',n) for n in NOT]+[('form',n) for n in NOT]+[('writeup',n) for n in NOT]+[('plots',None),('theory',None),('audited',None)]
 fig,ax=plt.subplots(figsize=(9.2,12.0))
 for j,f in enumerate(FAM):
@@ -18,7 +51,9 @@ for j,f in enumerate(FAM):
                 # INVARIANT: convergence is a judgement made FROM a plot, so a data
                 # cell cannot be green while this family's plots cell is not.
                 if ok and d['plots']!='done': ok=False
-                col = C['done'] if ok else (C['partial'] if mx else C[None])
+                col = (C['done'] if ok else
+                       (C['ripe'] if ripe(d, 'data', n) else
+                        (C['partial'] if mx else C[None])))
                 # The number is how far we have data we can TRUST for this
                 # notion -- i.e. capped at the range over which the value is
                 # identified with the notion.  Running a chain to n=4096 and
@@ -30,7 +65,8 @@ for j,f in enumerate(FAM):
                     mx = min(mx, idt[0])
                 txt = str(mx) if mx else ''
             else:
-                col=C.get(v,C[None]); txt=''
+                col = C['ripe'] if ripe(d, sec, n) else C.get(v, C[None])
+                txt=''
         ax.add_patch(Rectangle((j,y),1,1,facecolor=col,edgecolor='white',lw=1.5))
         if txt: ax.text(j+.5,y+.5,txt,ha='center',va='center',color='white',fontsize=8.5,weight='bold')
 lab=[f'data  ·  {n}' for n in NOT]+[f'form  ·  {n}' for n in NOT]+[f'writeup  ·  {n}' for n in NOT]+['PLOTS in writeup','THEORY in writeup','AUDITED (Adam)']
@@ -42,10 +78,12 @@ ax.tick_params(length=0)
 for k,y in (('data',len(NOT)*2),('form',len(NOT)),('writeup',0)): pass
 ax.axhline(len(rows)-len(NOT),color='k',lw=1.2); ax.axhline(len(rows)-2*len(NOT),color='k',lw=1.2)
 ax.axhline(3,color='k',lw=1.2)
-h=[Rectangle((0,0),1,1,facecolor=C['done']),Rectangle((0,0),1,1,facecolor=C['partial']),
-   Rectangle((0,0),1,1,facecolor=C['stuck']),Rectangle((0,0),1,1,facecolor=C[None])]
-ax.legend(h,['complete','incomplete','stuck','NOT YET INVENTORIED'],loc='upper center',
-          bbox_to_anchor=(.5,-.06),ncol=4,fontsize=8.5,frameon=False)
+h=[Rectangle((0,0),1,1,facecolor=C['done']),Rectangle((0,0),1,1,facecolor=C['ripe']),
+   Rectangle((0,0),1,1,facecolor=C['partial']),Rectangle((0,0),1,1,facecolor=C['stuck']),
+   Rectangle((0,0),1,1,facecolor=C[None])]
+ax.legend(h,['complete','RIPE - nothing blocking it','blocked on a prerequisite',
+             'stuck','NOT YET INVENTORIED'],loc='upper center',
+          bbox_to_anchor=(.5,-.06),ncol=5,fontsize=8.5,frameon=False)
 ax.set_title('Project status — numbers in the data block are max $n$\n'
              'the number is how far we have data we can TRUST for this notion -- computed AND identified with it\ndata green also requires plots green, since convergence is judged FROM a plot',fontsize=11)
 fig.tight_layout(); fig.savefig('status/status.png',dpi=160,bbox_inches='tight'); print('wrote status/status.png')

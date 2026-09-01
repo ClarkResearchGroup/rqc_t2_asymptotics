@@ -843,7 +843,12 @@ On a \emph{mass} readout, dropping $m$ moves $\sum_C\Pi[C]$ off $1$ and the
 standing normalisation check fires. On a \emph{ratio} readout an implementer who
 drops $m$ and then renormalises $\Pi$ to sum to $1$ passes that check --- row 4
 above passes it at $4.4\times10^{-16}$ --- while under-reporting $\varepsilon_r$
-by $27\%$, i.e.\ reaching threshold $2.35$ layers early. Under-reporting is the
+by $73\%$, a factor $3.7$, i.e.\ reaching threshold $2.35$ layers early. (The
+table's column is a \emph{relative} error, so $0.730$ means the route reports
+$0.270$ of the truth. The row's two columns fix each other: at
+$\lambda_1(8,2)=0.573610$ a factor $3.7$ costs
+$\ln(3.7)/\ln(1/\lambda_1)=2.356$ layers, which is the recorded $2.35$,
+whereas reading $0.730$ as the surviving fraction would cost $0.566$.) Under-reporting is the
 direction that manufactures design certificates, and no upper-bound assertion
 can catch it. \textbf{The guard for a ratio readout is detailed balance};
 normalisation is the guard for a mass readout. \textbf{[VERIFIED]}

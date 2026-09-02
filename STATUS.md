@@ -263,6 +263,8 @@ lumping, and read its structure in S4 representation terms; no n-trend.
 
 Recommendation: (c).
 
+**Follow-up (2026-09-02, user):** filed as a standing task in `_agents/TASKS.md` — exploit Aut(Cay(G,S))-equivariance of the label kernel (lem:equivariance) via Stab(b)-orbit lumping, irrep block-diagonalization to reach n=120 (S5), or an S_m transfer-matrix coordinate; not scheduled yet.
+
 **State at session end 2026-09-02:**
 
 - LPS family now has code: `routes()`, a registry cell, 24+ tests, a theory
@@ -338,6 +340,26 @@ done and cross-checked against dense exact; LPS n=24 running; figure
 `figures/rank_r_addstrong_cayley.png`. Open: the error-bound finding above
 (`depth_error_bound` underestimates truncation error on hypercube n=16
 mixed, rank 8 -- filed for the speed/correctness auditors).
+
+**Reprioritised (late 2026-09-02, user):** the prism is planar/quasi-1D, hence
+geometrically local, so it no longer addresses the bounded-degree small-world
+question; its data (exact dense n=6..16, rank-8 to n=22,
+`families/graphs/prism/results/`) stays as the bounded-degree LOCAL control.
+The theorist's transfer-matrix attempt for the prism rate found no closed
+form (`u_1` is ring-swap symmetric but not a function of the rung XOR;
+`n(1-lambda_1) ~ 0.787` at `q=2`, non-monotone; handover in
+`_agents/theorist/log.md` T-prism-1). The Cayley `S_m` tower
+(`families/graphs/cayley`) is constant-degree and non-local but has only
+`n=6` and `n=24` in reach (exact: `n=6` `T=61.3`; `n=24` same-sector `T=196`,
+mixed pending) and is not an expander (gap 0.586 at `n=24`); it is the
+structured two-point check, with `n=120` reachable only via the symmetry
+TODO in `_agents/TASKS.md`. New priority: random Ramanujan d-regular graphs
+(`families/graphs/random_regular`, being built from the user's
+random_ramanujan construction), seeded instances at every even `n`, `d=3`,
+exact dense `n=6..16` x 4 seeds and rank-8 to `n=22`, reported as
+mean/min/max over seeds; purpose is the scaling class of the
+`additive_strong` amplitude (polynomial vs exponential in `n`), not a closed
+form. Cross-family figure: `figures/rank_r_addstrong_cayley.py`.
 
 ---
 

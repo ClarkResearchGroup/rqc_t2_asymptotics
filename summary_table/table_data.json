@@ -12,29 +12,29 @@
   "spectral_gap_native": "\\lambda_1=\\tfrac{16}{25}\\cos^2\\tfrac{\\pi}{n}",
   "spectral_gap_unit": "per period, $n{-}1$ gates",
   "strong_additive": {
-   "kind": "open",
-   "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- frontier work",
-   "reason": "forms.py has the mixed-sector amplitude scaling (Theta(q^{2n})) but no finished closed form"
+   "kind": "partial",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py stages mixed_amp/mixed_gate -- measured, not closed",
+   "reason": "forms.py has the mixed-sector amplitude scaling (Theta(q^{2n})) and a gated argmax but no finished closed form"
   },
   "strong_measurable": {
-   "kind": "open",
+   "kind": "partial",
    "provenance": "",
-   "reason": "forms.py has the mixed-sector amplitude scaling (Theta(q^{2n})) but no finished closed form"
+   "reason": "forms.py has the mixed-sector amplitude scaling (Theta(q^{2n})) and a gated argmax but no finished closed form"
   },
   "strong_relative": {
-   "kind": "open",
-   "provenance": "doc: theory.tex \\S1 -- blank; forms.py stage_slope -- frontier work",
+   "kind": "partial",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py stage_slope -- measured, not closed",
    "reason": "forms.py stage `slope` measures ~6.36 layers/site numerically (q=2, trending toward 2 ln q/ln((q^2+1)/2q) = 6.2126, not yet converged in n) but has not resummed this into a boxed T(n,q,eps)"
   },
   "weak_additive": {
-   "kind": "open",
-   "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- frontier work, no finished form",
-   "reason": "forms.py/reference/forms.json (new, uncommitted) measure building blocks (k(q) ratio, mixed-sector amplitudes) but do not yet state a closed T(n,q,eps) for this row"
+   "kind": "partial",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py stages ablate/ratio -- measured, not closed",
+   "reason": "forms.py/reference/forms.json measure the building blocks (k(q) ratio, mixed-sector amplitudes) but do not yet state a closed T(n,q,eps) for this row"
   },
   "weak_measurable": {
-   "kind": "open",
+   "kind": "partial",
    "provenance": "",
-   "reason": "forms.py/reference/forms.json (new, uncommitted) measure building blocks (k(q) ratio, mixed-sector amplitudes) but do not yet state a closed T(n,q,eps) for this row"
+   "reason": "forms.py/reference/forms.json measure the building blocks (k(q) ratio, mixed-sector amplitudes) but do not yet state a closed T(n,q,eps) for this row"
   },
   "weak_relative": {
    "form": "ln n",
@@ -56,29 +56,29 @@
   "spectral_gap_native": "\\lambda_1=\\tfrac{256}{625}\\cos^4\\tfrac{\\pi}{n}",
   "spectral_gap_unit": "per period, $n$ gates",
   "strong_additive": {
-   "kind": "open",
-   "provenance": "doc: theory.tex \\S1 -- blank",
-   "reason": "blank in theory.tex; no working file for this row exists"
+   "kind": "partial",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- measured, not closed",
+   "reason": "forms.py stages mixed_amp/mixed_gate have a gated argmax and measured amplitude scaling but no finished closed form"
   },
   "strong_measurable": {
-   "kind": "open",
+   "kind": "partial",
    "provenance": "",
-   "reason": "blank in theory.tex; no working file for this row exists"
+   "reason": "forms.py stages mixed_amp/mixed_gate have a gated argmax and measured amplitude scaling but no finished closed form"
   },
   "strong_relative": {
-   "kind": "open",
-   "provenance": "doc: theory.tex \\S1 -- blank",
-   "reason": "blank in theory.tex; no working file for this row exists"
+   "kind": "partial",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py stage_slope -- measured, not closed",
+   "reason": "forms.py stage `slope` has not converged at reachable n (slope_gates_per_site climbs 10.70 -> 19.72 over n=6..16, q=2) and has not been resummed into a boxed T(n,q,eps)"
   },
   "weak_additive": {
-   "kind": "open",
-   "provenance": "doc: theory.tex \\S1 -- blank",
-   "reason": "blank in theory.tex; no forms.py analogue for this family (unlike brickwork/open_boundary) -- untouched, not merely undocumented"
+   "kind": "partial",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- measured, not closed",
+   "reason": "forms.py/reference/forms.json (stages ablate/ratio, mirroring brickwork/open_boundary) measure building blocks but do not yet state a closed T(n,q,eps) for this row"
   },
   "weak_measurable": {
-   "kind": "open",
+   "kind": "partial",
    "provenance": "",
-   "reason": "blank in theory.tex; no forms.py analogue for this family (unlike brickwork/open_boundary) -- untouched, not merely undocumented"
+   "reason": "forms.py/reference/forms.json (stages ablate/ratio, mirroring brickwork/open_boundary) measure building blocks but do not yet state a closed T(n,q,eps) for this row"
   },
   "weak_relative": {
    "form": "ln n",
@@ -99,14 +99,18 @@
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{18}{5(3n+2)}",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
-   "kind": "open",
-   "provenance": "doc: theory.tex \\S1 -- blank; derivation in README.md item 6",
-   "reason": "shape is lambda_1^T b(n)(T-T_0), not amplitude x lambda^T; T_0(n) is [F] (unfitted) -- rule D.7, left blank (theory.tex \\S1's own words: \"one constant is still fitted, so it does not yet evaluate\")"
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.25,
+   "kind": "given",
+   "provenance": "JSON: families/graphs/complete/reference/additive_strong.json#depth_law[q=2].K = 1.25 (K(q) = 1.5/theta_1(q), theta_1(2) = 1.2, matches r); form field: \"gates/site -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q)\" -- O1 and T_0 are [F], not eps-independent at reachable n, and deliberately excluded from this leading term",
+   "remark": "O1(q,eps) [F], not cleanly eps-independent at reachable n; T_0(n) [F] too, though K(q) does not depend on it -- both kept out of the grid, not out of this record"
   },
   "strong_measurable": {
-   "kind": "open",
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.25,
+   "kind": "given",
    "provenance": "",
-   "reason": "shape is lambda_1^T b(n)(T-T_0), not amplitude x lambda^T; T_0(n) is [F] (unfitted) -- rule D.7, left blank (theory.tex \\S1's own words: \"one constant is still fitted, so it does not yet evaluate\")"
+   "remark": "O1(q,eps) [F], not cleanly eps-independent at reachable n; T_0(n) [F] too, though K(q) does not depend on it -- both kept out of the grid, not out of this record"
   },
   "strong_relative": {
    "form": "n",

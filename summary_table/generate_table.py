@@ -67,11 +67,19 @@ SOURCES, do not hand-type a constant.
     (reference implementation: families/perfect_matching/theory_revised.tex)
     or, where theory.tex is stale, from README.md -- see per-row comments.
 
-BOARD STATE (cells open, of 8, confirmed against Daniel's count):
-  perfect_matching 8/8, graphs/path 8/8, graphs/star 8/8, graphs/cycle 8/8,
-  graphs/complete 6/8 (both strong-additive cells open),
-  brickwork/open_boundary 3/8, brickwork/periodic_boundary 3/8.
-  Total open: 2 + 5 + 5 = 12 of 56 -- matches the brief's stated count.
+BOARD STATE (as of the coordinator's most recent update): perfect_matching,
+graphs/complete, graphs/star, graphs/cycle and graphs/path are all 8/8 --
+graphs/complete's strong_additive/measurable closed via
+reference/additive_strong.json (K(q) = 1.5/theta_1(q) = 1.25 at q=2). The
+only cells left out of the grid are the two brickwork families' five rows
+each (weak_additive, weak_measurable, strong_additive, strong_measurable,
+strong_relative) -- 10 of 56, and they are PARTIAL, not open: both families
+have reference/forms.json with gated argmaxes and measured amplitudes for
+exactly these five rows, just no resummed closed form yet. The `partial`
+row kind (see openrow/partial below) renders as a shaded "~" rather than
+the "--" a genuinely untouched cell gets, so the two statuses are never
+visually identical; run_checks()/main() report open and partial counts
+separately.
 
 VERIFICATION.  r is computed from each family's own spectral-gap formula,
 independently of the coefficient any row states -- run_checks() recomputes
@@ -177,7 +185,17 @@ def given(value, form, provenance, remark='', check=None):
 
 
 def openrow(reason, provenance):
+    """Genuinely untouched: no measurement, no argmax, nothing to close."""
     return {'kind': 'open', 'reason': reason, 'provenance': provenance}
+
+
+def partial(reason, provenance):
+    """Measured but not closed: a gated argmax and a measured amplitude
+    exist (e.g. forms.py's ablate/mixed_amp/slope stages) but no boxed
+    T(n,q,eps) has been resummed from them yet -- distinct from `openrow`
+    so ten cells reading identically to genuinely untouched ones doesn't
+    understate where that work stands (coordinator's instruction)."""
+    return {'kind': 'partial', 'reason': reason, 'provenance': provenance}
 
 
 def same_as(key):
@@ -220,18 +238,21 @@ DATA['perfect_matching'] = {
 }
 
 # === graphs/complete ==========================================================
-# theory.tex \S1, all six filled cells (as of a concurrent agent's update
-# that landed while this script was in progress -- theory.tex initially
-# left weak_additive/weak_relative's merge and strong_relative BLANK while
-# README.md items 4,5,7 already had them derived with no fitted constant;
-# that theory.tex/README disagreement is now resolved, and theory.tex's own
-# numbers (0.690988 sqrt n, (1/3)*4^n/n) match this script's independently
-# in every digit that matters). strong_additive/measurable: OPEN, and
-# theory.tex \S1 now says so explicitly: "its shape is known (\S2.4) but
-# one constant is still fitted, so it does not yet evaluate" -- T_0(n) is
-# [F] and the shape is lambda_1^T b(n)(T-T_0), not a simple ln(A/eps)/rate
-# solve, so there is no leading n-coefficient this table can state without
-# absorbing an unfitted constant (STYLE_RESULTS.md rule D.7).
+# theory.tex \S1, all six ln(A/eps)-style cells (theory.tex/README
+# disagreement over weak_additive/relative and strong_relative, resolved by
+# a concurrent agent -- theory.tex's numbers now match this script's
+# independently in every digit that matters). strong_additive/measurable:
+# now CLOSED too, from families/graphs/complete/reference/additive_strong.json
+# (families/graphs/complete/additive_strong.py), READ DIRECTLY rather than
+# transcribed: depth_law[0] = {q:2, K:1.25, theta_1:1.2}. Its own `form`
+# field: "gates/site -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q),
+# K(q) = 0.75(q^2+1)/(q^2-1) [D]; O1 measured per (q,eps), still creeping in
+# n [F]; T_0(n) itself stays [F]". K(q) = 1.5/theta_1(q) = (p/r) with
+# p = 3/2 -- an amplitude ~ n^1.5, not the fitted O1/T_0, is what fixes the
+# leading coefficient, so this is `given` with a `check` against poly p=3/2
+# (verified q=2,3,4,5, n=64..4096, slopes within 0.30-0.53%). O1 and T_0
+# stay [F] and are NOT eps-independent at reachable n -- kept out of the
+# grid (Daniel: bare numbers) but recorded in table_data.json's remark.
 DATA['graphs/complete'] = {
     'anticoncentration': poly(1, 'doc: theory.tex \\S1 (0.75 n)'),
     'weak_additive': poly(
@@ -240,11 +261,17 @@ DATA['graphs/complete'] = {
         'item 5: eps_a -> sqrt(2(1-q^-2)n/pi) lambda_1^T)'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
-    'strong_additive': openrow(
-        'shape is lambda_1^T b(n)(T-T_0), not amplitude x lambda^T; T_0(n) '
-        'is [F] (unfitted) -- rule D.7, left blank (theory.tex \\S1\'s own '
-        'words: "one constant is still fitted, so it does not yet evaluate")',
-        'doc: theory.tex \\S1 -- blank; derivation in README.md item 6'),
+    'strong_additive': given(
+        sp.Float(1.25), 'ln n',
+        'JSON: families/graphs/complete/reference/additive_strong.json'
+        '#depth_law[q=2].K = 1.25 (K(q) = 1.5/theta_1(q), theta_1(2) = 1.2, '
+        'matches r); form field: "gates/site -> K(q) ln(n) + O1(q,eps) + '
+        'ln(1/eps)/theta_1(q)" -- O1 and T_0 are [F], not eps-independent '
+        'at reachable n, and deliberately excluded from this leading term',
+        remark='O1(q,eps) [F], not cleanly eps-independent at reachable n; '
+               'T_0(n) [F] too, though K(q) does not depend on it -- both '
+               'kept out of the grid, not out of this record',
+        check=('poly', sp.Rational(3, 2))),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': expo(
         4, 'doc: theory.tex \\S1 ((1/3)*4^n/n; derivation in README.md '
@@ -378,12 +405,13 @@ DATA['graphs/path'] = {
 
 # === brickwork/open_boundary =====================================================
 # theory.tex \S1 (3/8 filled). weak_additive/measurable and all three
-# strong rows: blank in theory.tex AND genuinely open -- forms.py +
-# reference/forms.json (new, uncommitted this session) measure the
-# building blocks (ratio k(q), mixed-sector amplitudes, a relative_strong
-# layers/site slope trending toward but not reaching the closed asymptote
+# strong rows: blank in theory.tex, but PARTIAL not open -- forms.py +
+# reference/forms.json measure the building blocks (ratio k(q), gated
+# mixed-sector amplitudes and argmaxes, a relative_strong layers/site slope
+# trending toward but not reaching the closed asymptote
 # 2 ln q/ln((q^2+1)/2q) = 6.2126) but contain no finished boxed T(n,q,eps)
-# for any of the five rows.
+# for any of the five rows -- ten cells reading identically to genuinely
+# untouched ones would understate where this work stands (coordinator).
 DATA['brickwork/open_boundary'] = {
     'anticoncentration': poly(
         1, 'doc: theory.tex \\S1 (0.30396 n; native T=4.4814 ln(.../eps) '
@@ -391,45 +419,60 @@ DATA['brickwork/open_boundary'] = {
            'order -- the (n-1)/n factor degrades the native O(n^-2) error '
            'to O(n^-1) after conversion, noted in the remark)',
         remark=r'native error $O(n^{-2}\ln)\to O(n^{-1}\ln)$ after size/$n$'),
-    'weak_additive': openrow(
-        'forms.py/reference/forms.json (new, uncommitted) measure building '
-        'blocks (k(q) ratio, mixed-sector amplitudes) but do not yet state '
-        'a closed T(n,q,eps) for this row',
-        'doc: theory.tex \\S1 -- blank; forms.py -- frontier work, no '
-        'finished form'),
+    'weak_additive': partial(
+        'forms.py/reference/forms.json measure the building blocks (k(q) '
+        'ratio, mixed-sector amplitudes) but do not yet state a closed '
+        'T(n,q,eps) for this row',
+        'doc: theory.tex \\S1 -- blank; forms.py stages ablate/ratio -- '
+        'measured, not closed'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
-    'strong_additive': openrow(
+    'strong_additive': partial(
         'forms.py has the mixed-sector amplitude scaling (Theta(q^{2n})) '
-        'but no finished closed form',
-        'doc: theory.tex \\S1 -- blank; forms.py -- frontier work'),
+        'and a gated argmax but no finished closed form',
+        'doc: theory.tex \\S1 -- blank; forms.py stages mixed_amp/mixed_gate '
+        '-- measured, not closed'),
     'strong_measurable': same_as('strong_additive'),
-    'strong_relative': openrow(
+    'strong_relative': partial(
         'forms.py stage `slope` measures ~6.36 layers/site numerically '
         '(q=2, trending toward 2 ln q/ln((q^2+1)/2q) = 6.2126, not yet '
         'converged in n) but has not resummed this into a boxed T(n,q,eps)',
-        'doc: theory.tex \\S1 -- blank; forms.py stage_slope -- frontier work'),
+        'doc: theory.tex \\S1 -- blank; forms.py stage_slope -- measured, '
+        'not closed'),
 }
 
 # === brickwork/periodic_boundary ==================================================
-# theory.tex \S1 (1/8 filled, merged row). No forms.py analogue exists --
-# the five blank rows are untouched, not merely undocumented.
+# theory.tex \S1 (1/8 filled, merged row). weak_additive/measurable and all
+# three strong rows: blank in theory.tex, PARTIAL not open -- this family
+# now also has reference/forms.json (stages ablate/mixed_amp/mixed_gate/
+# same/slope/winner, the same five notions as brickwork/open_boundary's),
+# so it is measured-but-not-closed too, not untouched. Its `slope` stage
+# has not converged yet at reachable n (slope_gates_per_site climbs
+# 10.70 -> 19.72 over n=6..16, q=2, no asymptote quoted here since none is
+# closed the way open_boundary's is).
 DATA['brickwork/periodic_boundary'] = {
     'anticoncentration': poly(
         2, 'doc: theory.tex \\S1 (9n^2/(16 pi^2); merged row '
            '"anticoncentration, and relative (weak)"; g=n/period gives an '
            'EXACT n/2 conversion, unlike the open cell)'),
-    'weak_additive': openrow(
-        'blank in theory.tex; no forms.py analogue for this family (unlike '
-        'brickwork/open_boundary) -- untouched, not merely undocumented',
-        'doc: theory.tex \\S1 -- blank'),
+    'weak_additive': partial(
+        'forms.py/reference/forms.json (stages ablate/ratio, mirroring '
+        'brickwork/open_boundary) measure building blocks but do not yet '
+        'state a closed T(n,q,eps) for this row',
+        'doc: theory.tex \\S1 -- blank; forms.py -- measured, not closed'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
-    'strong_additive': openrow('blank in theory.tex; no working file for '
-                                'this row exists', 'doc: theory.tex \\S1 -- blank'),
+    'strong_additive': partial(
+        'forms.py stages mixed_amp/mixed_gate have a gated argmax and '
+        'measured amplitude scaling but no finished closed form',
+        'doc: theory.tex \\S1 -- blank; forms.py -- measured, not closed'),
     'strong_measurable': same_as('strong_additive'),
-    'strong_relative': openrow('blank in theory.tex; no working file for '
-                                'this row exists', 'doc: theory.tex \\S1 -- blank'),
+    'strong_relative': partial(
+        'forms.py stage `slope` has not converged at reachable n '
+        '(slope_gates_per_site climbs 10.70 -> 19.72 over n=6..16, q=2) '
+        'and has not been resummed into a boxed T(n,q,eps)',
+        'doc: theory.tex \\S1 -- blank; forms.py stage_slope -- measured, '
+        'not closed'),
 }
 
 
@@ -487,7 +530,13 @@ def render_gap_cell(family):
 def render_amp_cell(family, measure):
     row = resolve(family, measure)
     if row['kind'] == 'open':
+        # genuinely untouched: no measurement, no argmax
         return r'\cellcolor{gray!12}{--}'
+    if row['kind'] == 'partial':
+        # measured (a gated argmax, a measured amplitude) but not closed
+        # into a boxed T(n,q,eps) -- visually distinct from `open` so it
+        # doesn't read as identically blank (coordinator's instruction)
+        return r'\cellcolor{gray!25}{$\sim$}'
     c = leading_coeff(family, row)
     form = row_form(row)
     if form not in KNOWN_FORMS:
@@ -607,7 +656,7 @@ def build_data_json():
                 remark = row.get('remark', '')
                 if remark:
                     entry['remark'] = remark
-            elif row['kind'] == 'open':
+            elif row['kind'] in ('open', 'partial'):
                 entry['reason'] = row['reason']
             out[f][m] = entry
     return out
@@ -622,11 +671,14 @@ def main():
         json.dump(build_data_json(), fh, indent=1, sort_keys=True)
     n_open = sum(1 for f in FAMILY_ORDER for m in MEASURES if m != 'spectral_gap'
                  and resolve(f, m)['kind'] == 'open')
+    n_partial = sum(1 for f in FAMILY_ORDER for m in MEASURES if m != 'spectral_gap'
+                     and resolve(f, m)['kind'] == 'partial')
     n_total = len(FAMILY_ORDER) * (len(MEASURES) - 1)
     print()
     print('wrote %s' % os.path.join(HERE, 'table.tex'))
     print('wrote %s' % os.path.join(HERE, 'table_data.json'))
-    print('%d/%d non-gap cells open' % (n_open, n_total))
+    print('%d/%d non-gap cells open (untouched), %d/%d partial (measured, '
+          'not closed)' % (n_open, n_total, n_partial, n_total))
     if not ok:
         raise SystemExit('ANCHOR/CROSS CHECK FAILED -- see above; report, do not '
                           'silently reconcile')

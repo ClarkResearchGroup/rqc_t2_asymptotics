@@ -302,6 +302,10 @@ Recommendation: (c).
   Krylov code (`shared/solvers.py`, `families/graphs/rank_k_reach.py`); its
   `n = 24` run was stopped mid-flight and its outputs deleted.
 
+**Update (later 2026-09-02):** `|Aut(X^{5,3})| = 1152`, n=24 b=0 rows done in
+both sectors, n(1-lambda_eff) = 1.086; next is the symmetric-label sweep for
+additive_strong.
+
 ---
 
 ## The headline: you asked for a zero-free-parameter prediction. Here it is.

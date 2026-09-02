@@ -1,6 +1,10 @@
 # LPS (Lubotzky–Phillips–Sarnak) graphs
 
-**Status:** scaffold with a checked-in test, no theory, no reference data yet.
+**Status:** `X^{5,3}` (`n=24`) has exact `b=0` rows in both sectors via
+`Stab(b)`-orbit lumping (`lumped.py`, `results/lumped_b0_{same,mixed}.json`):
+`|Aut(X^{5,3})| = 1152` (structural, `autgroup.py`, confirmed by exhaustive
+search), `n(1-lambda_eff) approx 1.086` in both sectors. No theory write-up
+yet.
 `ensemble.py` builds `X^{p,r}` (`_validate`, `_lipschitz_quadruples`,
 `_generator_matrices`, `group_kind`, `is_bipartite`, `_group_elements`,
 `_build`, `n_qubits`, `edges`, `layers`, `LAYER_RULE='edge_averaged'`) and now

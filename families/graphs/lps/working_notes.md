@@ -111,3 +111,68 @@ Session done. Landed since the entry above (commits `ccf6118`, `af53bef`,
    and could be eigensolved with `scipy.sparse.linalg.eigs` if needed.
 6. Audits filed: F117 (fixed), speed items 1-6 in
    `families/graphs/lps/optimizations.md`, `_agents/TASKS.md` C27-followup.
+
+## 2026-09-02 (later) -- |Aut(X^{5,3})|=1152, first exact n=24 rows, corrected flat rates
+
+- **[VERIFIED] `|Aut(X^{5,3})| = 1152`, not 48.** `autgroup.py`'s structural
+  route (left translations by the generating set `S`, right translations by
+  the elements of `S` that normalise `S`, and inversion `v -> v^{-1}`, each
+  seed individually checked edge-preserving) generates a group of order 1152;
+  an independent exhaustive backtracking search over distance-preserving
+  bijections (`exhaustive_automorphisms`, which is `Aut` exactly, not a lower
+  bound) agrees at order 1152 exactly. The earlier `48` in this file's first
+  entry was never measured -- the `networkx.GraphMatcher` search that would
+  have measured it stalled and was killed -- and is in fact the `n=8`
+  hypercube fixture's group order, transcribed by mistake.
+- **[VERIFIED] Generating-set identification.** The 6 canonical generators of
+  `S` (the reduced Lipschitz quadruples for `(p,r)=(5,3)`, as elements of
+  `PGL(2,3)`) act on the 4 points of `P^1(F_3) = {0,1,2,infinity}` as the 6
+  distinct 4-cycles of `S4` -- a single conjugacy class, checked directly by
+  computing each generator's action on the 4 points and its cycle type.
+  This is exactly the hypothesis `autgroup.py`'s docstring states and is why
+  the right-translation seeds cover all of `PGL(2,3)`: `S` a union of
+  conjugacy classes means every element normalises it, so `|Aut| = |G|^2 * 2
+  / 1` structurally, `|G|=24`, matching `1152 = 24*24*2`.
+- **[VERIFIED] `b=0` run, both sectors** (`results/lumped_b0_same.json`,
+  `results/lumped_b0_mixed.json`, `Stab(b=0) = Aut`, 18685 orbits by
+  Burnside over the 1152 elements, both files agree on `n_orbits`):
+  - same-sign: `M_nnz=1089207`, `T_reached=660`, stopped on `tvd < 1e-13`,
+    max orthogonality residual `5.9e-15`, max A7 leak `0.0`.
+  - mixed-sign: `M_nnz=926651`, `T_reached=640`, stopped on `tvd < 1e-13`,
+    max orthogonality residual `5.1e-15`, max A7 leak `0.0`.
+- **[VERIFIED] Flat-rate scan fixed and rerun on the stored curves** (no
+  re-propagation): `_flat_from` (`lumped.py`) was pulling its tail median
+  and flat-window scan from the raw local-rate series, which includes the
+  post-`tvd<1e-11` roundoff tail -- float64 noise, not signal -- and both
+  the tail median and the window comparison (`rate[idx:]`, not the filtered
+  array) let that noise back in even after excluding it from the starting
+  index. Fixed by (1) an `exclude` mask on `tvd < 1e-11` applied before the
+  tail median, and (2) compacting the rate/depths arrays to the kept indices
+  before the window scan, rather than slicing the original array. Recomputed
+  from the existing JSON curves (`code_version` bumped 2 -> 3; raw curves
+  untouched):
+  - same-sign: `flat_rate = 0.046304` from `T=150`, `n(1-lambda_eff) =
+    1.08597`. `entry_flat_rate = 0.046299` from `T=224`. `pair_max_flat_rate
+    = 0.046299`.
+  - mixed-sign: `flat_rate = 0.046294` from `T=143`, `n(1-lambda_eff) =
+    1.08572`. `entry_flat_rate = 0.046299` from `T=175`. `pair_max_flat_rate
+    = 0.045800`.
+  - Matches the expected `r approx 0.04630` in both sectors, `n(1-e^{-r})
+    approx 1.086`; the two sectors' TVD rates agree to 5 digits (
+    `prop:sectorsim`), and the `entry_at_b` anticoncentration deviation
+    decays at the same rate as TVD (both sectors' `entry_flat_rate` lands on
+    `0.046299`, matching `pair_max_flat_rate` to 4-5 digits).
+  - During the JSON update, `lumped_b0_same.json` was left truncated by a
+    crashed write (an `int64` was not JSON-serializable on the first pass);
+    repaired by recovering the intact raw-curve prefix (`depths` through
+    `local_rate`, all present up to the crash point) and recomputing the
+    tail fields and metadata from the pre-crash read -- the raw propagation
+    curves were never touched or regenerated, only the JSON container was
+    rebuilt around them.
+- **[GUARD] Reference-table comparison.** `n(1-lambda_eff) = 1.086` at
+  `X^{5,3}`, `n=24`, `b=0`, against the same-sign `n=24` reference values in
+  this file's earlier entry: complete `1.1602`, star (`n=12`) `0.7664`,
+  cycle `0.4137`, path `0.2158`. LPS's `b=0` rate sits between star and
+  complete, closer to complete -- read off, not derived; no claim here about
+  where `additive_strong`'s dominant `b` will land (`b=0` is not generally
+  the argmax, per the earlier entry's plan item 3, still open).

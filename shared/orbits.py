@@ -94,6 +94,52 @@ def close_group(gens, n):
     return np.stack(list(seen.values()), axis=0).astype(np.int64)
 
 
+# ----------------------------------------------------------- reduce_generators
+def reduce_generators(elements, n, target_order=None):
+    """ A SMALL generating subset of `elements` (each a length-n index array).
+
+    Greedy, and cheap because it skips anything already generated: keep a
+    running closure, walk `elements`, and only pay for a fresh `close_group`
+    when the candidate lies OUTSIDE the running closure.  Each such payment at
+    least doubles the subgroup order (Lagrange: a proper subgroup has index
+    >= 2), so the number of closures is at most `log2(|G|)` -- ten or so for
+    the group orders this project reaches, not `len(elements)`.
+
+    Why this exists: `canonical_labels`'s relaxation strategy costs one gather
+    over 2^n labels per generator per sweep.  `stab_orbits` hands it the FULL
+    element list of `Stab_G(b)` (that is what `stabilizer` returns, by design),
+    so at `|Stab| = 1152` and `n = 24` the difference between relaxing against
+    1152 "generators" and against the 3 that actually generate them is the
+    difference between an hour and a few seconds.
+
+    Returns a list of index arrays whose closure equals `close_group(elements,
+    n)`; raises if it cannot reach `target_order` (default: the closure of all
+    of `elements`), so a silent under-generation is impossible.
+    """
+    elements = [np.asarray(g, dtype=np.int64) for g in elements]
+    if not elements:
+        raise ValueError('reduce_generators needs at least one element')
+    if target_order is None:
+        target_order = int(close_group(elements, n).shape[0])
+
+    identity = tuple(range(n))
+    chosen = []
+    reached = {identity}
+    for g in elements:
+        key = tuple(int(x) for x in g)
+        if key in reached:
+            continue
+        chosen.append(g)
+        reached = {tuple(int(x) for x in row)
+                   for row in close_group(chosen, n)}
+        if len(reached) == target_order:
+            return chosen
+    raise AssertionError(
+        f'reduce_generators: closure of the chosen {len(chosen)} element(s) '
+        f'has order {len(reached)}, short of the requested {target_order} -- '
+        f'`elements` does not generate a group of that order')
+
+
 # --------------------------------------------------------------- bit_permute
 def bit_permute(labels, perm, n):
     """ Induced action on labels of the site-permutation `perm`.
@@ -122,7 +168,7 @@ def bit_permute(labels, perm, n):
 
 
 # ----------------------------------------------------------- canonical_labels
-def canonical_labels(n, gens):
+def canonical_labels(n, gens, strategy='auto'):
     """ Canonical rep (= orbit min) of every label 0 .. 2^n - 1 under G=<gens>.
 
     Returns (canon, reps, counts, orbit_of):
@@ -134,19 +180,33 @@ def canonical_labels(n, gens):
       orbit_of  -- shape (2^n,), dtype int64: index into reps/counts for
                    every label (the `np.unique` inverse index).
 
-    Method: close the generators into the full group G (`close_group`), then
-    for every g in G take the elementwise min of the running `canon` array
-    against `bit_permute(arange(2^n), g, n)` -- a single sweep over |G|
-    group elements, each an O(2^n) vectorized op, no fixed-point iteration
-    needed because G is already closed (every label's full orbit is
-    literally {g(a): g in G}). This is the "iterate over group elements"
-    branch of the two documented strategies; it is preferred here because
-    it is a single pass with no convergence check, at the cost of scaling
-    with |G| rather than with the (usually much smaller) diameter of the
-    generator-BFS. For |G| too large to enumerate (not exercised by the
-    tests here), replace the sweep with repeated min-relaxation directly
-    against `gens` until `canon` stops changing -- monotonicity of `min`
-    guarantees that converges to the same fixed point.
+    TWO STRATEGIES, same fixed point, very different costs.  `strategy` is
+    'auto' (the default), 'sweep' or 'relax'.
+
+    'sweep' -- close `gens` into the full group G and take the elementwise min
+    of `canon` against `bit_permute(arange(2^n), g, n)` for every g in G.  One
+    pass, no convergence check, but the cost is |G| times an O(n * 2^n) bit
+    shuffle: measured at ~3.0 s per group element at n=24 (`families/graphs/
+    lps/optimizations.md`), so |G| = 1152 would be about an hour.
+
+    'relax' -- the alternative this docstring used to only describe: precompute
+    the label action `a -> g.a` for a SMALL generating set (via
+    `reduce_generators`, so it does not matter whether the caller passed
+    generators or a full element list -- `stab_orbits` passes the latter), then
+    repeat `canon = min(canon, canon[g.a])` over those generators until nothing
+    changes.  Correct because min-relaxation on the orbit digraph (edges
+    a -> g.a, strongly connected on each orbit since G is a finite group and
+    `gens` generates it) converges to the orbit min, and monotone so the fixed
+    point is unique.  Cost is (sweeps x |reduced gens|) gathers over 2^n rather
+    than |G| bit shuffles: at n=24, |G|=1152 that is 3 generators x a handful
+    of sweeps, i.e. seconds.  Each precomputed action array is 2^n entries, so
+    the memory is (|reduced gens| + 2) x 2^n x dtype bytes.
+
+    'auto' picks 'relax' once the closed group is bigger than `2 * n` elements
+    (the crossover where |G| bit shuffles start to cost more than the fixed
+    point iteration), and 'sweep' below that, where the sweep's lack of a
+    convergence check makes it the simpler thing to be right about.  The two
+    are pinned against each other in `tests/test_orbits.py`.
 
     MEMORY as a function of n: `canon` and `orbit_of` are each 2^n elements;
     canon at _min_uint_dtype(n) bytes/element (1 byte at n<=8, 8 bytes at
@@ -155,15 +215,35 @@ def canonical_labels(n, gens):
     ~1 MB for canon (uint32) + 8 MB for orbit_of; reps/counts are at most
     2^n elements too but in practice orbit-count-many, i.e. tiny.
     """
+    if strategy not in ('auto', 'sweep', 'relax'):
+        raise ValueError(f'unknown strategy {strategy!r}')
+
     N = 1 << n
     dtype = _min_uint_dtype(n)
     idx = np.arange(N, dtype=dtype)
     canon = idx.copy()
 
     group = close_group(gens, n)
-    for g in group:
-        cand = bit_permute(idx, g, n)
-        np.minimum(canon, cand, out=canon)
+    if strategy == 'auto':
+        strategy = 'relax' if group.shape[0] > 2 * n else 'sweep'
+
+    if strategy == 'sweep':
+        for g in group:
+            cand = bit_permute(idx, g, n)
+            np.minimum(canon, cand, out=canon)
+    else:
+        small = reduce_generators(group, n, target_order=group.shape[0])
+        actions = [bit_permute(idx, g, n) for g in small]
+        while True:
+            changed = False
+            for act in actions:
+                cand = canon[act]
+                np.minimum(cand, canon, out=cand)
+                if not np.array_equal(cand, canon):
+                    canon = cand
+                    changed = True
+            if not changed:
+                break
 
     reps, orbit_of, counts = np.unique(canon, return_inverse=True,
                                         return_counts=True)
@@ -302,8 +382,117 @@ class LumpedChain:
     pi_mass: np.ndarray
 
 
-def build_lumped_chain(n, edges, group_elements, q, sector, b):
+def build_lumped_chain(n, edges, group_elements, q, sector, b, chunk=None):
     """ Build the lumped one-layer transfer chain M[o, o'] for the query label
+    `b`, over the Stab_G(b)-orbits given by `group_elements` (Stab_G(b)'s full
+    element list, e.g. `stab_orbits(...)[3]` or `stabilizer(...)`).
+
+    `M[o, o'] = sum_{a' in o'} K(rep_o, a')`, K the label kernel of the
+    edge-averaged layer, `K = (1/|E|) sum_e k_e` with `k_e` the 4x4 single-edge
+    kernel of `shared.kernels.edge_kernel` (see that module: rows/cols indexed
+    `2*b_i + b_j` for edge `(i, j)`). By equivariance (lem:equivariance item 1)
+    `sum_{a in o} K(a, a') = (|o|/|o'|) M[o, o']` for every `a' in o'`, so mass
+    coordinates `m_o = |o| v_o` (v = per-label row value, constant on Stab_G(b)
+    orbits) propagate EXACTLY as `m' = m @ M` -- no representative anywhere in
+    the recursion (`PATTERN.md` item 10). `b` is required only to build the
+    matching reference `pi_mass` (`shared.kernels.haar_row` needs it for the
+    same-sign parity split and the mixed sector's absorbing exception).
+
+    Vectorized: the `for rep: for edge: for col in range(4)` python triple loop
+    of `_build_lumped_chain_reference` becomes numpy ops batched over a CHUNK of
+    representatives at a time, one of the four kernel columns at a time (so four
+    passes per chunk, not `n_orbits * |E|` python iterations).  Measured 11-20x
+    faster than the reference at n=16..20, and it removes the reference's
+    python-list triplet accumulation, which is the larger problem at scale (~90
+    bytes per nonzero, i.e. ~20 GB at 2e8 nonzeros, against ~12 bytes here).
+
+    `chunk` is the number of orbit representatives held in flight; the batched
+    intermediates are `(chunk, |E|)` int64 arrays, so the default targets about
+    64 MiB apiece and the peak does not grow with `n_orbits`.  Pass an explicit
+    `chunk` only to trade memory for a few percent of speed.
+
+    Results agree with `_build_lumped_chain_reference` to ~1 ULP rather than
+    bit-for-bit: both sum the same float terms per (rep, edge, col) triple, but
+    `coo_matrix.sum_duplicates` accumulates them batched-by-column here and
+    looped-by-representative there.  `tests/test_orbits.py` pins the agreement
+    at 1e-14, and both routes are separately pinned against the dense (no
+    lumping) propagation on cycle, path, hypercube and two asymmetric fixtures.
+
+    BIT CONVENTION (F117): site `i` of an edge is bit `n-1-i` of the label
+    integer, matching `bit_permute` and `shared.kernels.apply_layer`.  Getting
+    this backwards is silent -- it produces a well-formed chain for the WRONG
+    graph -- and it survives on any fixture whose site relabelling `i -> n-1-i`
+    is itself an automorphism, which is why the asymmetric fixtures exist.
+    """
+    edges = [(int(i), int(j)) for i, j in edges]
+    n_edges = len(edges)
+    if n_edges == 0:
+        raise ValueError('build_lumped_chain needs at least one edge')
+
+    canon, reps, counts, orbit_of = canonical_labels(n, list(group_elements))
+    n_orbits = len(reps)
+    reps_i64 = reps.astype(np.int64)
+    k = edge_kernel(q, sector)
+
+    # site i -> bit n-1-i (F117); see the docstring's BIT CONVENTION note
+    pos_i = np.array([n - 1 - e[0] for e in edges], dtype=np.int64)
+    pos_j = np.array([n - 1 - e[1] for e in edges], dtype=np.int64)
+    clear = ~((np.int64(1) << pos_i) | (np.int64(1) << pos_j))
+
+    if chunk is None:
+        chunk = max(1, (64 * 1024 * 1024) // (8 * n_edges))
+
+    rows_parts, cols_parts, vals_parts = [], [], []
+    for lo in range(0, n_orbits, chunk):
+        hi = min(lo + chunk, n_orbits)
+        rep_col = reps_i64[lo:hi, None]                    # (chunk, 1)
+        bi = (rep_col >> pos_i[None, :]) & 1               # (chunk, E)
+        bj = (rep_col >> pos_j[None, :]) & 1
+        row = ((bi << 1) | bj).astype(np.int8)             # 0..3
+        base = rep_col & clear[None, :]
+        del bi, bj
+        for col in range(4):
+            ai = (col >> 1) & 1
+            aj = col & 1
+            w = k[row, col]                                # (chunk, E)
+            nz_r, nz_c = np.nonzero(w != 0.0)
+            if nz_r.size == 0:
+                continue
+            a = (base[nz_r, nz_c]
+                 | (np.int64(ai) << pos_i[nz_c])
+                 | (np.int64(aj) << pos_j[nz_c]))
+            rows_parts.append((nz_r + lo).astype(np.int64))
+            cols_parts.append(orbit_of[a])
+            vals_parts.append(w[nz_r, nz_c] / n_edges)
+
+    if not rows_parts:
+        raise AssertionError('build_lumped_chain assembled an empty matrix')
+    M = sp.coo_matrix((np.concatenate(vals_parts),
+                       (np.concatenate(rows_parts),
+                        np.concatenate(cols_parts))),
+                      shape=(n_orbits, n_orbits)).tocsr()
+    M.sum_duplicates()
+
+    pi_row = haar_row(n, q, sector, int(b))
+    pi_mass = counts.astype(float) * pi_row[reps_i64]
+
+    return LumpedChain(n=n, q=q, sector=sector, b=int(b), edges=edges,
+                        reps=reps, counts=counts, orbit_of=orbit_of, M=M,
+                        pi_mass=pi_mass)
+
+
+def _build_lumped_chain_reference(n, edges, group_elements, q, sector, b):
+    """ REFERENCE implementation of `build_lumped_chain`: the same matrix,
+    assembled by an explicit python loop over every orbit representative and
+    every edge.  Kept because it is the version that is obviously correct by
+    inspection, and `tests/test_orbits.py` pins the fast path against it; it
+    is too slow to use at n=24 (measured 5.0-5.5 us per (rep, edge), so
+    350k orbits x 72 edges is ~2 minutes and 8M orbits is ~48 minutes,
+    `families/graphs/lps/optimizations.md`), and it builds its triplets in
+    python lists, which cost ~90-100 bytes per nonzero before scipy sees
+    them.
+
+    Build the lumped one-layer transfer chain M[o, o'] for the query label
     `b`, over the Stab_G(b)-orbits given by `group_elements` (Stab_G(b)'s full
     element list, e.g. `stab_orbits(...)[3]` or `stabilizer(...)`).
 

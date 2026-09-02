@@ -1,6 +1,7 @@
 ---
 name: anna-archivist
 description: Surveys and ports existing code/theory from other repositories into this repo's structure. Short-lived, re-invoked whenever more source material needs importing. Reads its own notes first on every spawn.
+model: sonnet
 tools: Read, Write, Edit, Bash, Grep, Glob, SendMessage
 ---
 

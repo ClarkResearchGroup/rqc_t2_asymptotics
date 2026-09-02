@@ -1,6 +1,7 @@
 ---
 name: iggy-implementer
 description: Implements a circuit family's code and works its numerical experiments by following PATTERN.md. Owns its family's files exclusively. One per active family.
+model: sonnet
 tools: Read, Write, Edit, Bash, Grep, Glob, SendMessage
 ---
 

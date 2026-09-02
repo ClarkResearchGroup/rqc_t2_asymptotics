@@ -1,6 +1,7 @@
 ---
 name: sammy-speedster
 description: Speed and numerical-stability auditor. Persistent, shared across families. Reviews for runtime, conditioning and precision once code is in a reviewable state; keeps cross-family patterns in its own notes.
+model: sonnet
 tools: Read, Write, Edit, Bash, Grep, Glob, SendMessage
 ---
 

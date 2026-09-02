@@ -1,0 +1,308 @@
+{
+ "brickwork/open_boundary": {
+  "anticoncentration": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 2.2407100588622746,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \\S1 (0.30396 n; native T=4.4814 ln(.../eps) in LAYERS = 2/r, gates/site = T*(n-1)/(2n) -> (1/r) at leading order -- the (n-1)/n factor degrades the native O(n^-2) error to O(n^-1) after conversion, noted in the remark)"
+  },
+  "r": 0.44628710262841953,
+  "r_exact": "log(25/16)",
+  "strong_additive": {
+   "kind": "open",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- frontier work",
+   "reason": "forms.py has the mixed-sector amplitude scaling (Theta(q^{2n})) but no finished closed form"
+  },
+  "strong_measurable": {
+   "kind": "open",
+   "provenance": "",
+   "reason": "forms.py has the mixed-sector amplitude scaling (Theta(q^{2n})) but no finished closed form"
+  },
+  "strong_relative": {
+   "kind": "open",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py stage_slope -- frontier work",
+   "reason": "forms.py stage `slope` measures ~6.36 layers/site numerically (q=2, trending toward 2 ln q/ln((q^2+1)/2q) = 6.2126, not yet converged in n) but has not resummed this into a boxed T(n,q,eps)"
+  },
+  "weak_additive": {
+   "kind": "open",
+   "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- frontier work, no finished form",
+   "reason": "forms.py/reference/forms.json (new, uncommitted) measure building blocks (k(q) ratio, mixed-sector amplitudes) but do not yet state a closed T(n,q,eps) for this row"
+  },
+  "weak_measurable": {
+   "kind": "open",
+   "provenance": "",
+   "reason": "forms.py/reference/forms.json (new, uncommitted) measure building blocks (k(q) ratio, mixed-sector amplitudes) but do not yet state a closed T(n,q,eps) for this row"
+  },
+  "weak_relative": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 2.2407100588622746,
+   "kind": "poly",
+   "provenance": ""
+  }
+ },
+ "brickwork/periodic_boundary": {
+  "anticoncentration": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 2.2407100588622746,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \\S1 (9n^2/(16 pi^2); merged row \"anticoncentration, and relative (weak)\"; g=n/period gives an EXACT n/2 conversion, unlike the open cell)"
+  },
+  "r": 0.8925742052568391,
+  "r_exact": "log(625/256)",
+  "strong_additive": {
+   "kind": "open",
+   "provenance": "doc: theory.tex \\S1 -- blank",
+   "reason": "blank in theory.tex; no working file for this row exists"
+  },
+  "strong_measurable": {
+   "kind": "open",
+   "provenance": "",
+   "reason": "blank in theory.tex; no working file for this row exists"
+  },
+  "strong_relative": {
+   "kind": "open",
+   "provenance": "doc: theory.tex \\S1 -- blank",
+   "reason": "blank in theory.tex; no working file for this row exists"
+  },
+  "weak_additive": {
+   "kind": "open",
+   "provenance": "doc: theory.tex \\S1 -- blank",
+   "reason": "blank in theory.tex; no forms.py analogue for this family (unlike brickwork/open_boundary) -- untouched, not merely undocumented"
+  },
+  "weak_measurable": {
+   "kind": "open",
+   "provenance": "",
+   "reason": "blank in theory.tex; no forms.py analogue for this family (unlike brickwork/open_boundary) -- untouched, not merely undocumented"
+  },
+  "weak_relative": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 2.2407100588622746,
+   "kind": "poly",
+   "provenance": ""
+  }
+ },
+ "graphs/complete": {
+  "anticoncentration": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.8333333333333334,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \\S1 (0.75 n)"
+  },
+  "r": 1.2,
+  "r_exact": "6/5",
+  "strong_additive": {
+   "kind": "open",
+   "provenance": "doc: README.md item 6",
+   "reason": "shape is lambda_1^T b(n)(T-T_0), not amplitude x lambda^T; T_0(n) is [F] (unfitted) -- rule D.7, left blank (README item 6)"
+  },
+  "strong_measurable": {
+   "kind": "open",
+   "provenance": "",
+   "reason": "shape is lambda_1^T b(n)(T-T_0), not amplitude x lambda^T; T_0(n) is [F] (unfitted) -- rule D.7, left blank (README item 6)"
+  },
+  "strong_relative": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 1.1552453009332422,
+   "kind": "expo",
+   "provenance": "doc: README.md item 7 (A_mix -> q^{2n}/(n(q^2-1)); NOT in theory.tex -- disagreement, see report)"
+  },
+  "weak_additive": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.4166666666666667,
+   "kind": "poly",
+   "provenance": "doc: README.md item 5 (eps_a -> sqrt(2(1-q^-2)n/pi) lambda_1^T; NOT in theory.tex -- theory.tex/README disagreement, see report)"
+  },
+  "weak_measurable": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.4166666666666667,
+   "kind": "poly",
+   "provenance": ""
+  },
+  "weak_relative": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.8333333333333334,
+   "kind": "poly",
+   "provenance": ""
+  }
+ },
+ "graphs/cycle": {
+  "anticoncentration": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 5.0,
+   "kind": "given",
+   "provenance": "doc: theory.tex \\S4 (gates-per-site table): \"anticoncentration = relative weak: 5 ln n\""
+  },
+  "r": 0.4,
+  "r_exact": "2/5",
+  "strong_additive": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 1.73287,
+   "kind": "given",
+   "provenance": "doc: theory.tex \\S4: \"additive = measurable strong: 1.73287 n\" -- E_pi|u_1^mix| kept symbolic (no convergent limit: A_mix n^3/q^n measured 16.6->23.9 (n=6..16) then falling to 10.7 by n=512, a small-n read would be wrong by 2.2x) but the leading gates/site coefficient depends only on the q^{2n} rate, not that amplitude, and is exact: half of relative_strong (= half of path's own additive_strong, since r_cycle = 2 r_path). Amplitude ~ q^n = 2^n (a single-readout TVD, not the pair dynamic range), check base 2."
+  },
+  "strong_measurable": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 1.73287,
+   "kind": "given",
+   "provenance": ""
+  },
+  "strong_relative": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 3.46574,
+   "kind": "given",
+   "provenance": "doc: theory.tex \\S4: \"relative strong: 3.46574 n\" (= graphs/path's additive_strong leading coefficient exactly -- a cross-family coincidence noted in both documents, not evidence of anything shared). Amplitude ~ q^{2n} = 4^n (the mixed sector's Haar-reference dynamic range for a PAIR readout), hence check base 4."
+  },
+  "weak_additive": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 2.5,
+   "kind": "given",
+   "provenance": "doc: theory.tex \\S4: \"additive = measurable weak: 2.5 ln n\" (matches README's kappa=0.674334, amplitude ~0.143121 n, p=1: (1/r)*1 = 2.5)"
+  },
+  "weak_measurable": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 2.5,
+   "kind": "given",
+   "provenance": ""
+  },
+  "weak_relative": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 5.0,
+   "kind": "given",
+   "provenance": ""
+  }
+ },
+ "graphs/path": {
+  "anticoncentration": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 5.0,
+   "kind": "given",
+   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth[\"anticoncentration, relative_weak\"] = \"5 n ln n\" (layers) / n"
+  },
+  "r": 0.2,
+  "r_exact": "1/5",
+  "strong_additive": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 3.46574,
+   "kind": "given",
+   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth.additive_strong = \"3.46574 n^2\" (layers) / n -- Daniel's anchor"
+  },
+  "strong_measurable": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 3.46574,
+   "kind": "given",
+   "provenance": ""
+  },
+  "strong_relative": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 6.93147,
+   "kind": "given",
+   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth.relative_strong = \"6.93147 n^2\" (layers) / n"
+  },
+  "weak_additive": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 2.5,
+   "kind": "given",
+   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth[\"additive_weak, measurable_weak\"] = \"2.5 n ln n\" (layers) / n"
+  },
+  "weak_measurable": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 2.5,
+   "kind": "given",
+   "provenance": ""
+  },
+  "weak_relative": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 5.0,
+   "kind": "given",
+   "provenance": "JSON: same leading_depth key as anticoncentration -- same LEADING value; theory.tex \\S1 states relative_weak = \"same as anticoncentration, +394.784/n\": coincide at leading order, differ by an O(1/n) shift (confirms STYLE_RESULTS.md's \"split\" classification for this family, not a contradiction of it)"
+  }
+ },
+ "graphs/star": {
+  "anticoncentration": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.3333333333333333,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \\S1 (0.40825 n; JSON results/eigenvector.json closed_forms.2.c_anti = 0.408248...)"
+  },
+  "r": 0.75,
+  "r_exact": "3/4",
+  "strong_additive": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 1.0,
+   "kind": "given",
+   "provenance": "doc: README.md \\S \"additive_strong = measurable_strong\": shape alpha(T-T_0)lambda_1^T, T ~ [n/(1-q^-2)][(1/2+q^-2)ln n+ln(1/eps)], \"leading coefficient 1 at q=2\" (README's own words) -- the fitted h(q), c(q) enter alpha and T_0 (subleading), not this coefficient"
+  },
+  "strong_measurable": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 1.0,
+   "kind": "given",
+   "provenance": ""
+  },
+  "strong_relative": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 1.8483924814931874,
+   "kind": "expo",
+   "provenance": "doc: theory.tex \\S1 (4^n/3)"
+  },
+  "weak_additive": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.6666666666666666,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \\S1 (1.16210 sqrt n; JSON results/additive.json closed_forms.2.prefactor = 1.162099...)"
+  },
+  "weak_measurable": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.6666666666666666,
+   "kind": "poly",
+   "provenance": ""
+  },
+  "weak_relative": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.3333333333333333,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \\S1 (2.12132 n; JSON results/eigenvector.json closed_forms.2.c_leader = 2.121320...; NOT merged with anticoncentration on this family, unlike PM/complete/cycle)"
+  }
+ },
+ "perfect_matching": {
+  "anticoncentration": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.5456783339686457,
+   "kind": "poly",
+   "provenance": "doc: theory_revised.tex \\S1 (2.159 n)"
+  },
+  "r": 1.8325814637483102,
+  "r_exact": "2*log(5/2)",
+  "strong_additive": {
+   "kind": "lambertw",
+   "provenance": "doc: theory_revised.tex \\S1 (2.6733 ln n - 1.0914 W_{-1}(-1.2646 eps); \\S2 box eq:rv-addstrongexplicit has the same leading 2.6733 ln n, a different o(1) structure -- self-flagged inconsistency inside the file, not resolved here, leading order unaffected)"
+  },
+  "strong_measurable": {
+   "kind": "lambertw",
+   "provenance": ""
+  },
+  "strong_relative": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 0.75647079736603,
+   "kind": "expo",
+   "provenance": "doc: theory_revised.tex \\S1 (14.64*4^n/n)"
+  },
+  "weak_additive": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.27283916698432287,
+   "kind": "poly",
+   "provenance": "doc: theory_revised.tex \\S1 (1.172 sqrt n)"
+  },
+  "weak_measurable": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.27283916698432287,
+   "kind": "poly",
+   "provenance": ""
+  },
+  "weak_relative": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 0.5456783339686457,
+   "kind": "poly",
+   "provenance": ""
+  }
+ }
+}

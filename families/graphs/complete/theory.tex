@@ -6,6 +6,8 @@
 \usepackage{multirow}
 
 \providecommand{\Err}{\operatorname{Err}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\TVD}{\operatorname{TVD}}
 
 \title{Complete graph (\texttt{graphs/complete}): statement of results}
 \date{}
@@ -14,10 +16,10 @@
 \maketitle
 
 %% ===================================================================
-%% Sections 1 and 2 only.  Section 1 is the summary table at q = 2 with
-%% the large-n scaling extracted; Section 2 is every row of that table
-%% at general q, one boxed T(n,q,epsilon) each, with the finite-n
-%% corrections the table drops.  Nothing else belongs in this file.
+%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
+%% before editing.  Section 1 is the table, Section 2 the boxes,
+%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
+%% ranges and status belong in Section 4, never beside a box.
 %%
 %% An empty subsection is an empty subsection.  Do not fill it with a
 %% description of what is missing.
@@ -26,7 +28,11 @@
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 \noindent
-Depths are in \textbf{layers}, and one layer is one gate.
+\texttt{LAYER\_RULE = edge\_averaged}: one layer draws one edge and applies
+one gate, so the layer count \emph{is} the gate count. Depths below are in
+\textbf{layers}. The unit comparable across geometrically local families is
+\textbf{gates per site}, $\tau=T/n$: the weak rows below are $\Theta(\ln n)$
+in $\tau$ and the strong rows $\Theta(n)$ in $\tau$ (coefficients in \S4).
 
 \begin{center}
 \begin{tabular}{lll}
@@ -40,17 +46,24 @@ Depths are in \textbf{layers}, and one layer is one gate.
   & $\tfrac{5}{6}n\,\ln\!\big(0.75\,n/\varepsilon\big) + O(1)$ \\[2pt]
 \midrule
 \multirow{3}{*}{weak}
-  & additive   & \\
-  & measurable & \\
+  & additive   & $\tfrac{5}{6}n\,\ln\!\big(0.690988\,\sqrt{n}/\varepsilon\big) + O(1)$ \\
+  & measurable & same as additive \\
   & relative   & same as anticoncentration \\
 \midrule
 \multirow{3}{*}{strong}
   & additive   & \\
   & measurable & \\
-  & relative   & \\
+  & relative   & $\tfrac{5}{6}n\,\ln\!\big(0.333333\cdot4^{\,n}/(n\,\varepsilon)\big) + O(1)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent
+Anticoncentration and relative error (weak) coincide exactly on this family
+(\S2.2); ``same as'' on the weak measurable row is \texttt{prop:meas} at
+$k=2$, exact at every $n$ and every depth. The strong additive/measurable
+row is blank: its shape is known (\S2.4) but one constant is still fitted,
+so it does not yet evaluate.
 
 \section{Asymptotic forms in full}
 
@@ -134,6 +147,19 @@ and the relative error (weak) is the same.
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
 
+Here $\eps_a=2\max_b\TVD_b$, attained at the all-zeros label, same-sign
+sector.
+\begin{gather}\label{eq:addweakdepth}
+  \boxed{\;T(n,q,\eps)\;=\;
+    \frac{\ln\big(A_{\rm aw}/\eps\big)}{\ln\big(1/\lambda_1(n,q)\big)},
+    \qquad A_{\rm aw}=\sqrt{\frac{2\big(1-q^{-2}\big)\,n}{\pi}}\;}
+  \;+\;O(1)
+\end{gather}
+$A_{\rm aw}$ is the eigenvector amplitude at the extremal label with the
+Gaussian limit $\mathbb E_\pi|u_1|\to\sqrt{2/\pi}$ substituted, a second
+approximation on top of \S\ref{sec:eigenspace}'s eigenvector form.
+Measurable is the same quantity, exactly (\texttt{prop:meas}, $k=2$).
+
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
@@ -141,5 +167,139 @@ and the relative error (weak) is the same.
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
+
+\begin{gather}\label{eq:relstrongdepth}
+  \boxed{\;T(n,q,\eps)\;=\;
+    \frac{\ln\big(A_{\rm mix}/\eps\big)}{\ln\big(1/\lambda_1(n,q)\big)},
+    \qquad A_{\rm mix}(n)\;=\;\frac{1}{n\,\pi_b(b)}\Big(1-\frac{\kappa_q}{n}\Big),
+    \qquad \pi_b(b)=\frac{q^{2}-1}{q^{2n}-1}\;}
+  \;+\;O(1)
+\end{gather}
+$b$ the weight-one Pauli shell (tie $n$ labels), the mixed sector's rank-2
+amplitude, with $\kappa_q=2/(q^2-1)$ as in \S\ref{sec:eigenspace}; no fitted
+constant.
+
+\section{Where did the asymptotic formulas come from?}
+
+\textit{Every formula below shares the same general strategy: expand in small
+$\varepsilon$ and/or large $n$ along some particular path or order of limits,
+then take the resulting closed form and hope it generalizes to other paths.
+The purpose of this section is to present each calculation in some detail ---
+mostly math, with only as much text as the calculation needs.}
+
+\subsection{Dominant eigenspace}
+
+\subsection{Anticoncentration and Relative Error (Weak)}
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\subsection{Relative Error (Strong)}
+
+\section{How accurate are they?}
+
+\textit{Accuracy is argued primarily from the theory side; a few supporting
+figures may be added later. For now, for each formula: along which path(s)
+the asymptotic expansion actually converges, and what its leading dropped
+term looks like.}
+
+\subsection{Dominant eigenspace}
+
+Every claim below is \textbf{[D]}, no fitted constant, checked against
+independent routes rather than reporting an error.
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} & \textbf{Range} & \textbf{Residual} \\
+\midrule
+same-sign eigenvector, pointwise, every label & $q=2,3,4,5$; $n=32..1024$ & --- \\
+mixed cluster, pointwise to $|a|=n-2$ & $q=2,3,4,5$; $n=32..256$ & $n\times$dev.\ $5.5/3.4/2.8/2.5$ \\
+$\lambda_1$ Rayleigh-quotient certificate & $q=2$; $n=256/4096/8192$ & $5.7/3.8/4.3\times10^{-16}$ \\
+second route (ARPACK, other gauge) & $q=2$; $n=8192$ & $1.6\times10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Two open pieces. \emph{(i)} The $O(1)$ amplitude term: the $+2$ in
+$(3/4)(n+2)$ is a $q=2$ artefact, refuted at $q=3$. \emph{(ii)} Which
+extremal label wins is degenerate at leading order, margin $O(1/n)$,
+measured $1-2.68/n$ at $q=2$. The next eigenvalue term,
+$n(1-\lambda_1)=6/5-(4/5)/n+c/n^2$, has $c\to-2.935$, fitted over
+$n=32..8192$.
+
+\subsection{Anticoncentration and Relative Error (Weak)}
+
+Amplitude and range as in the Dominant eigenspace check above ($A/n\to
+1-q^{-2}$, $q=2,3,4,5$, $n=32..1024$); no finer term has been resolved, so
+the box's remainder is left at $O(1)$ rather than refined.
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+$\eps_a(T)=\lambda_1^{T}\max_b|u_1|\,\mathbb E_\pi|u_1|$, with no
+substitution for the eigenvector, reproduces the measured plateau to
+$1.000000$ at $q=2,3$, $n=16..128$, against two independent routes.
+Substituting the closed-form eigenvector and $\mathbb
+E_\pi|u_1|\to\sqrt{2/\pi}$ gives \eqref{eq:addweakdepth}. The (ablated, not
+assumed) $\operatorname{erf}$ closure costs $+0.57$ layers flat in $n$
+\textbf{at $q=2$ only} --- it is sign-alternating at $q=3$ and must not be
+quoted without that scope.
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\textbf{Not closable: $T_0(n)$ is fitted, so \S\ref{sec:addstrong} is
+empty.} The shape is derived,
+\[
+\eps_a^{\rm mix}(T)=\lambda_1(n,q)^{T}\,b(n)\,\big(T-T_0(n)\big),
+\qquad T\ll\Theta(q^{n}),
+\]
+fitting the exact curve to $10^{-11}$ relative at $n\ge32$, every $q$, and
+confirming the local-rate identity $\rho=\lambda(1+1/(T-T_0))$ to nine
+digits. The amplitude
+\[
+b(n)\to c_q\sqrt n,\qquad
+c_q=\frac{2(q^2-1)^{5/2}\sqrt{2/\pi}}{q^2(q^2+1)}
+\]
+has \textbf{no fitted constant} ($c_q=1.24378/3.20961/5.11245/6.92763$ at
+$q=2,3,4,5$), verified against the fitted $b$ to $1+O(1/n)$ over
+$n=24..256$, $q=2,3,4,5$. $T_0(n)$ is $-1/b$ plus the trap direction's
+near-shell tail; it is not in closed form, so this row does not invert to
+$T(n,q,\eps)$.
+
+\subsection{Relative Error (Strong)}
+
+The mixed sector attains the global pair max by $10.7\to59.2$ nats over
+$n=12..48$; the argmax is the weight-one Pauli shell (tie unit: $n$
+labels). $A_{\rm mix}$ carries no fitted constant, verified $q=2,3,4,5$,
+$n=12..256$. The depth law \eqref{eq:relstrongdepth} reproduces the exact
+curve to $0.000\%$ at $n=32,48,64$; the leading term $1.155245\,n^2$ alone
+(dropping $\ln n$, $O(1/n)$ and $q^{-2n}$ terms) is $2\%$--$14\%$ low over
+that range --- quote the full law, not the leading term. Reach: dynamic
+range at $n=518$ ($q=2$), not memory.
+
+\subsubsection*{Gates per site: the unit comparable across families}
+
+Writing $\tau=T/n$ and using $\ln(1/\lambda_1(n,q))\to2(q^2-1)/[(q^2+1)n]$:
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+& general $q$ & $q=2$ \\
+\midrule
+anticoncentration, relative weak & $\dfrac{q^2+1}{2(q^2-1)}\ln n$ & $0.833333\,\ln n$ \\[4pt]
+additive, measurable weak & half the above & $0.416667\,\ln n$ \\[4pt]
+relative strong & $\dfrac{(q^2+1)\ln q}{q^2-1}\,n$ & $1.155245\,n$ \\[4pt]
+additive, measurable strong & not closable ($T_0(n)$ fitted) & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \texttt{perfect\_matching} shares this graph but draws a whole
+matching per layer, not one edge: one of its layers is $n/2$ of these, so
+its rate must be halved (not this family's rates) before the two are
+compared in $\tau$.
 
 \end{document}

@@ -26,6 +26,7 @@ families/
     lps/
     hypercube/
     cayley/
+    random_regular/
 ```
 
 This is the full set we care to handle for now. Adding an architecture is a
@@ -48,6 +49,7 @@ cells of:
 | LPS | `graphs/lps` | — | — |
 | hypercube | `graphs/hypercube` | — | — |
 | cayley | `graphs/cayley` | — | — |
+| random regular | `graphs/random_regular` | — | — |
 
 **Sharing a row does not make two families the same.** `brickwork/open_boundary`
 and `graphs/path` sit on the same connectivity but are different ensembles: the

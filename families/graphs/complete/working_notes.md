@@ -2212,3 +2212,116 @@ removes the profile approximation, and past `q ~ 6` it introduces a worse one.
 `l1` lattice sum when `log Pi` reaches the float64 underflow floor: the wall is
 `n ~ 678 / 358 / 275 / 234 / 209 / 182` at `q = 2..7`, and it fired first at
 `q = 7, n = 192` while this was being written.
+
+---
+
+## 2026-09-02 — Iggy Implementer — the rank ablation for `additive_strong`, mixed sector: where is the 22-36% lost?
+
+Task: compare exact against a numerical rank-1 and rank-2 truncation of the
+SAME moment operator, everything else kept numerically exact, to find where
+the derived asymptote's 22-36% overshoot at `n = 64` comes from. No closed
+forms anywhere in this ablation — `u_bulk`, `u_trap`, `c_q sqrt(n)`, the
+Gaussian/`erf` closure and any fitted `b`/`T_0` are all excluded by
+construction. New file: `rank_ablation.py`. Numbers:
+`results/rank_ablation.json`. Plot: `figures/complete_rank_ablation.py` ->
+`figures/complete_rank_ablation.png` (gitignored per `CONVENTIONS.md` §8;
+regenerate from the script).
+
+**Reproduced `phase1.json` exactly first**, before building anything new:
+`additive.mixed_curve(n, 2)` through `phase1.depth_to_reach` matches
+`reference/phase1.json`'s `depth_to_{0.1,0.01,0.001}_additive` for
+`sector='mixed'` to **0 relative difference** (not "small" — literally `0.0`
+in every one of 18 cells checked) at `n = 4, 8, 16, 32, 48, 64`. So the exact
+curve used below is not a new route to gate; it is the one already on record.
+
+**The operator used for the rank truncation is NOT `chains.orbit_transition_
+sparse`** (the `(k,l)`-orbit chain the exact route propagates on, `O(n)`
+states relative to a fixed query label). It is
+`mixed_eigenvector.chain_matrix` — the `n`-state chain on `|a|` alone, valid
+because `README.md` item 4b already established the dominant mixed
+eigenvectors are class functions of Hamming weight. `chain_matrix` is an
+`O(n^2)`-built, exact combinatorial rate matrix (`mixed_eigenvector.rates`,
+`gammaln`-based); its eigenpairs come from `scipy.linalg.eigh` on the
+symmetrised gauge `S_ij = sqrt(W_ij W_ji)` (`spectral.symmetrised`, the same
+gauge `spectral.py`/`mixed_eigenvector.py` use everywhere else in this
+family). `rank_r_curve` builds `W_r = D^-1/2 (sum_{i<=r} lambda_i v_i v_i^T)
+D^1/2` from the top `r` NON-TRIVIAL eigenpairs (the stationary mode,
+`lambda_0=1`, is excluded by the index slice, never absorbed into a fit), and
+propagates the initial deviation `w_0 = delta_{n-1} - Pi` through `W_r` by
+explicit repeated matrix application — `w_{t+1} = w_t @ W_r` — reading
+`eps_a_r(T) = sum_h |w_r(h,T)|`, the same functional `additive.mixed_curve`
+reads (`v = abs(w).sum()`), on the class-mass vector. `W_r` has no stationary
+component by construction (every `v_i`, `i>=1`, is orthogonal to
+`v_0=sqrt(Pi)`), so its own row sums are exactly zero and no reprojection
+step is needed — the zero-sum invariant is structural, not enforced.
+
+**Gate before anything else: does the weight-only chain, kept at FULL rank
+(`r=n-1`, i.e. every non-trivial eigenpair), reproduce the orbit-chain exact
+route?** First attempt gated on the WHOLE curve and FAILED — up to 12.5% off
+at `n=4, T=1`, falling to 0.1% by `n=48` (`stage_reproduction`, first
+version). This is real and is not a bug: `delta_b` (a single label of weight
+`n-1`) is only `Stab(b)`-symmetric, not `S_n`-symmetric, so it has real
+transient content in isotypic sectors the weight-only chain cannot represent
+at all — that is exactly why `chains.py` needs the finer `(k,l)` orbit space
+for the exact route in the first place. **Re-gated at the depths the
+ablation is actually read at** — the crossing depths for `eps in
+{0.1,0.01,0.001}`, not the curve's worst point — and it PASSES at
+machine precision for `n<=32` (worst `4.5e-9` relative) and `5.0e-5` at
+`n=48`: the non-trivial-isotypic transient has decayed below every eps target
+long before the crossing depth, at every `n` tested. **This is the correct
+gate and the first version was refusing a reduction that is exact where it
+is used** — recorded so nobody re-derives that surprise.
+
+**The result, `q=2`, `n = 4..48`, `eps in {0.1, 0.01, 0.001}`:**
+
+  rank-2 tracks exact to **0.002%-0.06%** relative in DEPTH at every `(n,eps)`
+  on the grid (worst case `n=48, eps=0.1`: exact 374.92 layers, rank-2 374.70,
+  0.06% low). rank-1 is catastrophically wrong and gets WORSE with `n`: at
+  `n=48, eps=0.1` it predicts 1289.35 layers against 374.92 exact — **244%
+  high**, i.e. rank-1 says you need 3.4x the depth actually required. This
+  matches `README.md` item 3 exactly ("mixed sector ... `r=2` required
+  there") and is now a number, not a remembered claim, and it is measured on
+  the DEPTH (the operationally meaningful quantity), not on the amplitude at
+  fixed `T`.
+
+**So the loss is NOT in the rank truncation.** The numerically exact rank-2
+projector — no closed form, no fitted constant, nothing but the top two
+eigenpairs of the actual operator — reproduces the exact curve to a fraction
+of a percent, at every `n` tested. The 22-36% overshoot the derived asymptote
+(`eps_a^mixed(T) = lambda_1(n)^T b(n) (T-T_0(n))`, `README.md` item 6) carries
+at `n=64` has to be downstream of the rank-2 truncation: in the CLOSED-FORM
+eigenvector (`u_bulk`/`u_trap`, `c_q sqrt(n)`) that stands in for the
+numerical `u_1,u_2` here, or in `T_0(n)`, which `README.md`/`theory.tex` both
+already flag as `[F]` — fitted, not derived, and the one piece of that formula
+this ablation does not touch. This ablation does not itself derive or test
+`T_0`; it only localises where to look, and the answer is: not at the rank
+step.
+
+**Where this stops, and why.** `lambda_1-lambda_2 = Theta(q^-n)` for the
+mixed cluster, and rank-1/rank-2 AS BUILT HERE both read the individual
+eigenvectors apart (rank-2 as two separately-weighted `|u_i><u_i|` terms with
+DIFFERENT `lambda_i^T`, not one shared eigenvalue times the projector — that
+distinction is the whole content of `additive_strong`'s `T`-linear growth, so
+collapsing it to a single shared eigenvalue would erase the exact mechanism
+under test). `stage_gap` measures `lambda_1-lambda_2` against the float64
+noise floor of the constructed matrix (`eps_mach * max|S_ij|`) at every `n`
+on the grid: the ratio falls from `1.6e15` at `n=4` to `3.6e3` at `n=48`,
+still resolved but visibly heading for the wall `mixed_eigenvector.
+stage_basis_wall` already located at `n=56` (`q=2`). Per the task's explicit
+instruction, the grid stops at `n=48` rather than crossing that wall with a
+caveat attached after the fact.
+
+**Reach, exact route only (no rank restriction, `additive.mixed_curve`
+alone).** This route's cost is `O(n)` states per depth step (the query row
+sits at the chain's own boundary, `h=n-1`, which is always a 2-wide orbit
+class regardless of `n` — NOT the `O(n^2)`-state worst case `states_max`
+reports for the argmax sweep over every `h`), so it is fast far past `n=64`:
+`n=4096` in 12.8s (`depth_to_1e-3 ~ 73962`), `n=8192` in 46.4s
+(`depth_to_1e-3 ~ 155031`, `eps_a` floor `~1e-13`, no dynamic-range trouble).
+`n=16384` took 177s in one uninterrupted call, over the 120s cap. **The wall
+here is TIME, not dynamic range or memory** — unlike the same-sign all-zeros
+row's `n=2471` wall (`README.md`, `weight_chain_curve`'s dynamic-range floor),
+which is a different resource on a different row. `n=64` in `phase1.json` is
+confirmed, again, to be "a choice someone made, not a wall" (`README.md`'s own
+words about the same fact elsewhere) — the exact route alone reaches at least
+two more orders of magnitude in `n` inside the cap.

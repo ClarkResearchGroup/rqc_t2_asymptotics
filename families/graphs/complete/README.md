@@ -230,6 +230,26 @@ and that ambiguity is what made it a question rather than a lookup whether the
    `T_0(n)` is still `[F]`. It is `-1/b` plus the trap direction's near-shell
    tail — the `O(sqrt(kappa_q/n))` piece `stage_additive_shape` names.
 
+   **The rank ablation locates the derived asymptote's overshoot** (2026-09-02,
+   `rank_ablation.py`, `results/rank_ablation.json`,
+   `figures/complete_rank_ablation.png`). Replacing the moment operator with a
+   *numerically exact* rank-2 object — top two eigenpairs of
+   `mixed_eigenvector.chain_matrix` off `eigh`, no closed form, propagated by
+   direct matrix application and read through the same `eps_a = sum|w|`
+   functional `additive.mixed_curve` uses — reproduces the exact DEPTH curve
+   to **0.002%-0.06%** at `q=2`, `n=4..48`, every `eps in {0.1,0.01,0.001}`.
+   Rank-1 fails badly and worsens with `n` (**244% high at `n=48, eps=0.1`**),
+   confirming `r=2` is required (item 3) as a number rather than a remembered
+   claim. **So the closed-form asymptote's overshoot is not the rank
+   truncation** — it sits in the closed-form eigenvector standing in for the
+   numerical `u_1,u_2` here, or in `T_0(n)`, still `[F]` above. Stopped at
+   `n<=48`: rank-1 and rank-2 as built here read `u_1`, `u_2` apart, and
+   `lambda_1-lambda_2=Theta(q^-n)` reaches the float64 floor at `n=56`
+   (`q=2`, `stage_basis_wall`) — the ratio to noise is already down to `3.6e3`
+   at `n=48`. The exact route alone (no rank restriction) has no such wall
+   and reaches `n=8192` in 46s; `n=64` here, as elsewhere in this family, is
+   where an old run stopped, not where the route stops.
+
 7. **`relative_strong` is a phase list here, because half A is a theorem.**
    `edge_averaged` makes `Phi^T` PSD at every `T`, so the global pair max sits
    on a diagonal unconditionally (Gram-collapse lemma + gate-rule corollary) and
@@ -294,8 +314,16 @@ and that ambiguity is what made it a question rather than a lookup whether the
 - `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
   derivations, structural facts, assumptions, open questions and refuted list
   that the two sections above are drawn from.
+- `rank_ablation.py` — the numerical rank-1/rank-2 ablation of
+  `additive_strong`, mixed sector: replace the moment operator with the top
+  `r` eigenpairs of `mixed_eigenvector.chain_matrix` off `eigh`, everything
+  else numerically exact, no closed form. `stage_reproduction` gates the
+  weight-only reduction against the orbit-chain exact route at the depths the
+  ablation reads; `stage_gap` reports `lambda_1-lambda_2` against the float64
+  floor. Writes `results/rank_ablation.json`; plotted by
+  `figures/complete_rank_ablation.py`.
 - `optimizations.md`, `working_notes.md`, `auditor_suggestions.md`,
-  `reference/*.json`.
+  `reference/*.json`, `results/*.json`.
 
 `mixed_eigenvector.py` also carries `additive_strong`'s slope: the tunnelling
 splitting (`stage_tunnelling`), `b(n)` derived in two ablation levels with the
@@ -317,6 +345,8 @@ or the shared `OPTIMIZATIONS.md`, with a pointer left behind rather than a copy.
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/mixed_eigenvector.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/readouts.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/additive.py
+    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/rank_ablation.py
+    /opt/miniconda3/envs/rqc-t2/bin/python figures/complete_rank_ablation.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/relative_strong.py
 
 Longest is `phase1.py` at 37 s; the rest are seconds. Every one prints a cost

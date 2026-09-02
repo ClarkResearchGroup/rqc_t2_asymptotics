@@ -4,7 +4,7 @@
  "generated_by": "families/graphs/complete/additive.py",
  "unit": "eps_a = 2 max_b TVD_b (diamond-norm distance); NOT the TVD",
  "eps_unit": "eps_a",
- "cost_seconds": 10.34,
+ "cost_seconds": 54.35,
  "argmax": [
   {
    "n": 4,
@@ -2759,6 +2759,12 @@
    "n": 16,
    "q": 2,
    "mixed_wins_from_T": 1,
+   "a1": "theorem, lem:palindrome(3), i.i.d. layers, every depth (A1_LICENSED above)",
+   "cross_sector": "shared.notions.additive_error, both sectors genuine (same-sign: max over all n+1 weights via tvd_rows; mixed: h=n-1 row)",
+   "same_argmax_h_at_T1": 16,
+   "same_max_over_h0_peak": 1.4347240587749988,
+   "same_max_over_h0_peak_at_T": 5,
+   "same_max_over_h0_peak_h": 16,
    "ratio_at_1e_3": 105.49636530359064,
    "T_mixed_1e_3": 173,
    "T_same_1e_3": 110
@@ -2767,6 +2773,12 @@
    "n": 24,
    "q": 2,
    "mixed_wins_from_T": 1,
+   "a1": "theorem, lem:palindrome(3), i.i.d. layers, every depth (A1_LICENSED above)",
+   "cross_sector": "shared.notions.additive_error, both sectors genuine (same-sign: max over all n+1 weights via tvd_rows; mixed: h=n-1 row)",
+   "same_argmax_h_at_T1": 24,
+   "same_max_over_h0_peak": 1.389460663368827,
+   "same_max_over_h0_peak_at_T": 14,
+   "same_max_over_h0_peak_h": 24,
    "ratio_at_1e_3": 223.65123865567494,
    "T_mixed_1e_3": 274,
    "T_same_1e_3": 165
@@ -2775,6 +2787,12 @@
    "n": 32,
    "q": 2,
    "mixed_wins_from_T": 1,
+   "a1": "theorem, lem:palindrome(3), i.i.d. layers, every depth (A1_LICENSED above)",
+   "cross_sector": "shared.notions.additive_error, both sectors genuine (same-sign: max over all n+1 weights via tvd_rows; mixed: h=n-1 row)",
+   "same_argmax_h_at_T1": 32,
+   "same_max_over_h0_peak": 1.29242526138416,
+   "same_max_over_h0_peak_at_T": 25,
+   "same_max_over_h0_peak_h": 32,
    "ratio_at_1e_3": 337.46353940814873,
    "T_mixed_1e_3": 379,
    "T_same_1e_3": 223
@@ -2782,10 +2800,44 @@
   {
    "n": 48,
    "q": 2,
-   "mixed_wins_from_T": 1,
+   "mixed_wins_from_T": 2,
+   "a1": "theorem, lem:palindrome(3), i.i.d. layers, every depth (A1_LICENSED above)",
+   "cross_sector": "shared.notions.additive_error, both sectors genuine (same-sign: max over all n+1 weights via tvd_rows; mixed: h=n-1 row)",
+   "same_argmax_h_at_T1": 39,
+   "same_max_over_h0_peak": 1.2091731496783071,
+   "same_max_over_h0_peak_at_T": 32,
+   "same_max_over_h0_peak_h": 48,
    "ratio_at_1e_3": 562.5961670693756,
    "T_mixed_1e_3": 595,
    "T_same_1e_3": 341
+  },
+  {
+   "n": 64,
+   "q": 2,
+   "mixed_wins_from_T": 8,
+   "a1": "theorem, lem:palindrome(3), i.i.d. layers, every depth (A1_LICENSED above)",
+   "cross_sector": "shared.notions.additive_error, both sectors genuine (same-sign: max over all n+1 weights via tvd_rows; mixed: h=n-1 row)",
+   "same_argmax_h_at_T1": 26,
+   "same_max_over_h0_peak": 1.210354876706967,
+   "same_max_over_h0_peak_at_T": 53,
+   "same_max_over_h0_peak_h": 64,
+   "ratio_at_1e_3": 787.8378483328692,
+   "T_mixed_1e_3": 818,
+   "T_same_1e_3": 461
+  },
+  {
+   "n": 80,
+   "q": 2,
+   "mixed_wins_from_T": 6,
+   "a1": "theorem, lem:palindrome(3), i.i.d. layers, every depth (A1_LICENSED above)",
+   "cross_sector": "shared.notions.additive_error, both sectors genuine (same-sign: max over all n+1 weights via tvd_rows; mixed: h=n-1 row)",
+   "same_argmax_h_at_T1": 31,
+   "same_max_over_h0_peak": 1.1958858387254276,
+   "same_max_over_h0_peak_at_T": 83,
+   "same_max_over_h0_peak_h": 80,
+   "ratio_at_1e_3": 1011.3779847701641,
+   "T_mixed_1e_3": 1045,
+   "T_same_1e_3": 584
   }
  ],
  "conditioning": [

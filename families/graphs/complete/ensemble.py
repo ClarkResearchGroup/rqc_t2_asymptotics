@@ -57,6 +57,24 @@ import itertools
 #: one, and receiving the wrong one is numerically silent.
 LAYER_RULE = 'edge_averaged'
 
+#: **A1** (transposition invariance) is what `shared.notions._sectors_for`
+#: needs, with no default, before it will collapse the sixteen orientation
+#: words onto `{same, mixed}` for a STRONG notion -- A1 is measured FALSE at
+#: even brickwork depth, so a default would make the answer depend on which
+#: family happens to be active.  For `graphs/complete` it is a THEOREM:
+#: `theory/convergence_reductions.tex` `lem:palindrome` part (3) gives A1 from
+#: the layer word being a palindrome in distribution, `(P_L)`, plus per-layer
+#: transposition invariance.  Every layer here is ONE independent Haar gate on
+#: one uniformly random edge, i.i.d. across depth (`layers` above), so `(P_L)`
+#: holds at EVERY depth with no parity restriction -- unlike brickwork, whose
+#: alternating offsets break it at even depth.  Pass this to
+#: `sector_collapse_licensed=` at every strong-notion call site rather than
+#: defaulting it locally.  Before this constant existed, nothing in this
+#: family called `shared.notions.additive_error`/`relative_error` at all, so
+#: A1 had never been answered here (auditor finding F-C1.9(1)):
+#: undeclared-and-true reads identically to undeclared-and-false.
+A1_LICENSED = True
+
 
 def edges(n):
     """ The `C(n,2)` edges of `K_n`, as `(i, j)` with `i < j`. """

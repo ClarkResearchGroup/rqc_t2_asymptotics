@@ -21,6 +21,7 @@
   0.001
  ],
  "wall_n": 48,
+ "cross_sector": "the strong notion is max(same, mixed); mixed wins from T=1/1/1/2/8/6 at n=16/24/32/48/64/80 (additive.stage_strong_max, corrected F-C1.5/F-C1.9, not re-verified below n=16 here) -- below that T the same-sign sector attains the max instead, so a row at small T in this file is a mixed-sector value, not the strong-notion one.",
  "reproduction_gate": {
   "passed": true,
   "worst_rel": 4.9769191575983224e-05
@@ -221,6 +222,6 @@
  ],
  "generated_by": "rank_ablation.py",
  "code_version": 1,
- "cost_seconds": 0.23835062980651855,
+ "cost_seconds": 1.304093837738037,
  "note": "rank-r built from the top r NON-TRIVIAL eigenpairs of the symmetrised weight chain (mixed_eigenvector.chain_matrix), no closed form, gate against the orbit-chain exact route (additive.mixed_curve) passed at reproduction_gate. Valid for n<=48 (README item 3: lambda_1-lambda_2 hits the float64 floor at n=56, q=2 -- rank-1/rank-2 as specified here read the members apart and are basis-dependent past that."
 }

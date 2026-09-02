@@ -225,6 +225,14 @@ def main():
     out = dict(family='graphs/complete', q=Q, sector='mixed', notion='additive_strong',
                n_grid=list(N_GRID), eps_targets=list(EPS_TARGETS),
                wall_n=WALL_N,
+               cross_sector='the strong notion is max(same, mixed); mixed '
+                            'wins from T=1/1/1/2/8/6 at n=16/24/32/48/64/80 '
+                            '(additive.stage_strong_max, corrected '
+                            'F-C1.5/F-C1.9, not re-verified below n=16 here) '
+                            '-- below that T the same-sign sector attains '
+                            'the max instead, so a row at small T in this '
+                            'file is a mixed-sector value, not the '
+                            'strong-notion one.',
                reproduction_gate=dict(passed=ok, worst_rel=worst),
                gap=gap_rows,
                rows=rows,

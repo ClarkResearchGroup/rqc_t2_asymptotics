@@ -2543,3 +2543,90 @@ a 17 GiB memo to 0.15 GiB and `n = 128` in 0.4 s. Carry its warning: the same
 expansion is catastrophic for the `l1`/additive readout (`4865` where the truth
 is `2.0`, at `n = 64`), so build it for the diagonal readout only and gate it
 at `n = 64` against a recorded row, never at `n = 12`.
+
+## 2026-09-02 — Iggy Implementer (complete) — F-C1.5/F-C1.9 closed: the cross-sector max, genuinely, and A1 declared
+
+Two auditor findings, both in `auditor_suggestions.md`.
+
+**F-C1.5/F-C1.9(3): `additive.stage_strong_max` compared the mixed max
+against the same-sign sector at `h = 0` ONLY, hard-coded, from `T = 1`.**
+`h = 0` is the same-sign additive argmax only from `T = settles_at_T` on
+(`stage_argmax`'s own field: `25/44/64/109` at `n = 16/24/32/48`); before
+that the true same-sign max sits at a different weight and the old code was
+comparing mixed against a LOWER BOUND on the same-sign sector, not its value.
+Fixed by making the same-sign side a genuine max over all `n + 1` weights
+(`tvd_rows`, already in the file, no new route), and the recorded grid was
+extended to `n = 64, 80` per the task instruction. Corrected table, `q = 2`,
+verified `n = 16..80` (this run, `families/graphs/complete/reference/
+additive.json:strong_max`):
+
+| `n` | 16 | 24 | 32 | 48 | 64 | 80 |
+|---|---|---|---|---|---|---|
+| `mixed_wins_from_T`, corrected | 1 | 1 | 1 | **2** | **8** | **6** |
+| `mixed_wins_from_T`, old (wrong from n=48 on) | 1 | 1 | 1 | 1 | — | — |
+| same-sign `max_h / h=0` peak | 1.4347 | 1.3895 | 1.2924 | 1.2092 | 1.2104 | 1.1959 |
+| `ratio_at_1e_3` (mixed/same at `eps_a = 1e-3`) | 105.5 | 223.7 | 337.5 | 562.6 | 787.8 | 1011.4 |
+
+This exactly reproduces the auditor's own numbers, which were computed
+standalone as a check before the fix landed in code. **Blast radius: the
+`mixed_wins_from_T` field only.** `ratio_at_1e_3` (hence every depth an
+`eps_a` number is actually quoted at, in this file or downstream) is
+unchanged by construction — the old code's `es` was wrong only at small `T`,
+before the true same-sign argmax settles at `h = 0`, and by `T` where
+`eps_a <= 1e-3` mixed already dominates by two to three orders of magnitude.
+**No form, no figure, no other recorded field moves.** Full `additive.py` run
+(all eight stages): 54.3 s (machine-load-dependent; a clean run measured
+35.8 s), against the 120 s cap this file measures itself against.
+
+**A1 declared, once, in `ensemble.py` (not `additive.py`), as `A1_LICENSED
+= True`, with the citation** (`lem:palindrome(3)`, i.i.d. layers each one
+independent Haar gate on one uniformly random edge, so `(P_L)` holds at every
+depth with no parity restriction — unlike brickwork). `additive.py` imports
+it rather than redeclaring it, so there is one source of truth for the whole
+family. Before this, `grep -rn "additive_error\|relative_error"
+families/graphs/complete/` returned nothing — A1 had never been answered
+here (F-C1.9(1)).
+
+**Routed through the shared accessor, not just declared.**
+`stage_strong_max` now calls `shared.notions.additive_error` twice per depth
+— once `strong=False` for the same-sign row-max (so the exhaustive-over-`h`
+max is the SAME functional the rest of the project uses, not a local
+`.max()`), once `strong=True, sector_collapse_licensed=A1_LICENSED` for the
+cross-sector max — with an assertion that the shared call agrees with a bare
+`max(es, em)` at every depth, at every `n`. If `A1_LICENSED` were `False` or
+unset, `stage_strong_max` would now raise rather than silently compare two
+sectors that had never been shown collapsible: that is what makes the
+declaration load-bearing rather than decorative (the Manager's phrase).
+
+**Two smaller mirrors, both cheap, both F-C1.9(4).** `additive_strong.py`
+and `rank_ablation.py` both write a strong-notion name (`additive_strong`)
+on a mixed-sector-only series with no citation of where the cross-sector
+step was taken. Both now carry a `cross_sector` field citing the corrected
+table above and noting that both files' own depths are far past the
+handover `T` (so the value written is not wrong, only unlabelled before).
+Did NOT touch `relative_strong.py`'s cross-sector step (F-C1.9(2), already
+genuine) beyond noting it in this entry: its `stage_which_diagonal` works in
+LOG space (`max_log_ratio`), and forcing it through `shared.notions
+.relative_error`'s linear-scale interface would mean exponentiating a
+log-ratio that exists in log space specifically to avoid overflow/underflow
+at the depths this family reaches — that is a second approximation, not a
+declaration, and out of scope for this task. `ensemble.py`'s `A1_LICENSED`
+is available for that file to import when someone does that work properly.
+
+**Full suite:** `pytest -q -k complete` — 47 passed, 1 skipped (unchanged
+shape). Full-repo suite re-run after landing, see this entry's tail or the
+next one for the number if it is not here yet.
+
+**What sent me toward `theory/` and did not need to** — none. Every fact
+needed (`lem:palindrome(3)`'s statement, the (P_L) condition, which layers
+are i.i.d.) was already quoted verbatim in `auditor_suggestions.md`
+F-C1.9(1) and in the task brief; `PATTERN.md` itself was not consulted for
+this cell beyond the standing method (rules 5-8, 22-25) since both defects
+were audit findings with a stated fix, not a fresh derivation. No defect to
+report against `PATTERN.md` here.
+
+**Status tags.** `mixed_wins_from_T` (corrected table above): `[V]`,
+verified `n = 16..80`, `q = 2`. `A1_LICENSED = True`: `[D]`, theorem
+(`lem:palindrome(3)`), not a measurement, unbounded range in `n`/`T`/`q`.
+`same_max_over_h0_peak` and `same_argmax_h_at_T1` (new diagnostic fields):
+`[V]`, same range.

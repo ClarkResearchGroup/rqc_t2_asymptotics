@@ -70,12 +70,18 @@ if _ROOT not in sys.path:
 
 from scipy.special import gammaln                                  # noqa: E402
 from shared import budget as cap                                   # noqa: E402
+from shared import notions as N_                                   # noqa: E402
 from families.graphs.complete import chains                        # noqa: E402
 from families.graphs.complete import spectral                      # noqa: E402
 from families.graphs.complete import eigenvector as ev             # noqa: E402
+from families.graphs.complete.ensemble import A1_LICENSED          # noqa: E402,F401
 
 TIE_RTOL = 1e-9
 EPS_BAND = (1e-1, 1e-2, 1e-3, 1e-5)
+#: `A1_LICENSED` (imported above, from `ensemble.py` where it is declared and
+#: justified once for the whole family) is what lets `shared.notions`
+#: collapse the strong-notion max onto `{same, mixed}` here -- see that
+#: module's docstring for the citation (`lem:palindrome(3)`).
 
 
 # ------------------------------------------------------------- the curves
@@ -630,26 +636,66 @@ def stage_mixed(ns, qs=(2, 3), verbose=True):
 def stage_strong_max(ns, q=2, verbose=True):
     """ `additive_strong = max(same-sign, mixed)` -- which sector, and from
     what depth.  A max over sectors is not a sector you may assume.
+
+    THE SAME-SIGN SIDE IS NOW A GENUINE MAX OVER ALL `n+1` WEIGHTS, not the
+    `h = 0` row alone.  `h = 0` is that sector's own additive argmax only
+    from `T = settles_at_T` on (`stage_argmax`'s own field: `T = 25/44/64/109`
+    at `n = 16/24/32/48`) -- before that the true same-sign max sits at a
+    DIFFERENT weight and the old `h = 0` propagation was a LOWER BOUND on the
+    sector, not its value.  So the cross-sector comparison used to read
+    `mixed_curve` against a lower bound from `T = 1`.  Auditor finding
+    F-C1.5/F-C1.9(3): `reference/additive.json:strong_max[n=48]
+    .mixed_wins_from_T` was recorded `1` where the true value is `2`, and at
+    `n = 64, 80` (added to this grid here) it is `8` and `6` respectively --
+    the same-sign sector genuinely attains the additive strong max at
+    `T = 1..7` when `n = 64`.  **Blast radius: that field only** -- mixed
+    dominates by `105x`-`1011x` at every depth an `eps_a` number is actually
+    quoted (`ratio_at_1e_3` below), so no other field in this file, and no
+    form or figure reading `mixed_curve` at depth, moves.
+
+    Both the same-sign row-max and the cross-sector max are taken through
+    `shared.notions.additive_error`, with `A1_LICENSED` (declared above)
+    passed explicitly, rather than re-implemented as a local `ratio > 1` --
+    that is what makes the A1 declaration load-bearing: if A1 were not
+    licensed here, this call would raise instead of silently comparing two
+    sectors that had not been shown collapsible.
     """
     out = []
     for n in ns:
-        Tm, em = mixed_curve(n, q)
-        lam = spectral.weight_chain_gap(n, q, 0)
-        W = chains.orbit_transition_sparse(n, 0, q, 'same')
-        lp = chains.log_reference_masses(n, 0, q, 'same')
-        Pi = np.exp(lp)
-        w = chains.initial_masses(n, 0) - Pi
-        es = []
-        for T in range(1, len(Tm) + 1):
-            w = W.T @ w
-            w -= w.sum()*Pi
-            es.append(float(np.abs(w).sum()))
-        es = np.array(es)
-        ratio = em/es
-        cross = int(np.flatnonzero(ratio > 1)[0] + 1) if (ratio > 1).any() \
+        Tm, em = mixed_curve(n, q)                    # eps_a, h = n-1 only
+        tmax = len(Tm)
+        V = tvd_rows(n, q, 'same', tmax)               # TVD_h(T), every h
+        rows_same = np.arange(n + 1)
+        es = np.empty(tmax)
+        cross_val = np.empty(tmax)
+        for t in range(tmax):
+            es[t] = N_.additive_error(
+                {'same': V[:, t]}, {'same': rows_same}, strong=False)
+            cross_val[t] = N_.additive_error(
+                {'same': V[:, t], 'mixed': np.array([em[t]/2.0])},
+                {'same': rows_same, 'mixed': np.array([0])},
+                strong=True, sector_collapse_licensed=A1_LICENSED)
+        assert np.allclose(cross_val, np.maximum(es, em)), (
+            'shared.notions.additive_error disagrees with a bare max(es,em) '
+            'at n=%d -- the cross-sector call is not doing what this stage '
+            'assumes.' % n)
+        same_argmax_h = V.argmax(axis=0)
+        peak_ratio = V.max(axis=0)/np.maximum(V[0], 1e-300)
+        peak = int(np.argmax(peak_ratio))
+        mixed_wins = em > es
+        cross = int(np.flatnonzero(mixed_wins)[0] + 1) if mixed_wins.any() \
             else None
         rec = dict(n=n, q=q, mixed_wins_from_T=cross,
-                   ratio_at_1e_3=float(ratio[int(np.flatnonzero(
+                   a1='theorem, lem:palindrome(3), i.i.d. layers, every '
+                      'depth (A1_LICENSED above)',
+                   cross_sector='shared.notions.additive_error, both '
+                                'sectors genuine (same-sign: max over all '
+                                'n+1 weights via tvd_rows; mixed: h=n-1 row)',
+                   same_argmax_h_at_T1=int(same_argmax_h[0]),
+                   same_max_over_h0_peak=float(peak_ratio[peak]),
+                   same_max_over_h0_peak_at_T=peak + 1,
+                   same_max_over_h0_peak_h=int(same_argmax_h[peak]),
+                   ratio_at_1e_3=float((em/es)[int(np.flatnonzero(
                        em <= 1e-3)[0])]) if (em <= 1e-3).any() else None,
                    T_mixed_1e_3=int(np.flatnonzero(em <= 1e-3)[0] + 1)
                    if (em <= 1e-3).any() else None,
@@ -658,9 +704,12 @@ def stage_strong_max(ns, q=2, verbose=True):
         out.append(rec)
         if verbose:
             print(f'  n={n:>3}: mixed exceeds same-sign from T='
-                  f'{cross}; T to eps_a=1e-3 is {rec["T_same_1e_3"]} '
-                  f'(same) / {rec["T_mixed_1e_3"]} (mixed), ratio '
-                  f'{rec["T_mixed_1e_3"]/rec["T_same_1e_3"]:.3f}')
+                  f'{cross}; same-sign own max/h=0 peaks at '
+                  f'{rec["same_max_over_h0_peak"]:.4f} (T='
+                  f'{rec["same_max_over_h0_peak_at_T"]}, h='
+                  f'{rec["same_max_over_h0_peak_h"]}); T to eps_a=1e-3 is '
+                  f'{rec["T_same_1e_3"]} (same) / {rec["T_mixed_1e_3"]} '
+                  f'(mixed), ratio {rec["T_mixed_1e_3"]/rec["T_same_1e_3"]:.3f}')
     return out
 
 
@@ -730,6 +779,7 @@ def main():
     RET = [20, 24, 32]
     PLA = [16, 24, 32, 48, 64, 96, 128]
     MIX = [16, 20, 24, 32, 40, 48, 64]
+    STRONG = [16, 24, 32, 48, 64, 80]
     work = (rows_cost(ARG, 16) + rows_cost(ARG, 34)          # stage_argmax
             + rows_cost(ARG3, 16) + rows_cost(ARG3, 34)      # ... at q = 3
             + sum(475*(n + 1)*((n//2 + 1)**2) for n in RET)  # stage_retraction
@@ -738,7 +788,8 @@ def main():
             + 2*sum(40*n*2*n for n in MIX)                   # stage_mixed
             + 2*sum(40*n*2*n for n in MIX)                   # ... its 2 windows
             + 9*sum(40*n*2*n for n in [32, 64, 32, 64])      # conditioning
-            + sum(40*n*(2*n + n) for n in [16, 24, 32, 48]))  # strong_max
+            + rows_cost(STRONG, 16))     # strong_max, now `tvd_rows` over
+                                          # all h (F-C1.5), not the h=0 row
     print(f'PREDICT: {work:.3g} state-depths over all eight stages; at the '
           f'~3e7/s this loop sustains, ~{work/3e7:.0f} s. Project cap is '
           f'120 s (shared.budget.CAP_SECONDS reads {cap.CAP_SECONDS:.0f} and '
@@ -766,7 +817,7 @@ def main():
         res['mixed_conditioning'] = stage_mixed_conditioning()
         print('\nadditive_strong -- which sector attains the max, and from '
               'what depth')
-        res['strong_max'] = stage_strong_max([16, 24, 32, 48])
+        res['strong_max'] = stage_strong_max([16, 24, 32, 48, 64, 80])
         print('\nsection C 2.3b -- what can be reported in place of C/A')
         res['conditioning'] = stage_conditioning([16, 32, 64, 128])
     finally:

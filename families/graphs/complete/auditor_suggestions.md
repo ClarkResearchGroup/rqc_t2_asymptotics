@@ -468,7 +468,18 @@ is a measured range with the proof gap named. Do not let it firm up.**
 The mixed column decays much more slowly (`~1/log n`-ish over this range) and
 that sector's `h = n-1` dominance is a far more robust fact.
 
-## [speed] F-C1.5 — `additive.stage_strong_max` takes its cross-sector max against a LOWER BOUND, and one recorded field is wrong
+## [speed] F-C1.5 — `additive.stage_strong_max` takes its cross-sector max against a LOWER BOUND, and one recorded field is wrong — APPLIED
+
+**Applied 2026-09-02 (Iggy Implementer).** `stage_strong_max` now computes
+the same-sign side as a genuine max over all `n+1` weights (`tvd_rows`) and
+routes both the same-sign row-max and the cross-sector max through
+`shared.notions.additive_error` with `A1_LICENSED` (declared in
+`ensemble.py`) passed explicitly. Grid extended to `n = 64, 80` per the task
+instruction. Corrected `mixed_wins_from_T`: `1/1/1/2/8/6` at
+`n = 16/24/32/48/64/80` — matches this finding's own table exactly.
+`ratio_at_1e_3` and every other quoted-depth field is unchanged: blast
+radius is `mixed_wins_from_T` only. See `working_notes.md`, this date, for
+the full table and the run cost.
 
 This is `perfect_matching`'s F55 shape, in a milder form, and the file that
 would fix it is `families/perfect_matching/crosssector.py`.
@@ -575,7 +586,22 @@ records the gap.
   same two-number shape `perfect_matching`'s `identified_to` uses.
 - **I did not re-time anything under real contention.** Load was 2–9 throughout.
 
-## [speed] F-C1.9 — THE CROSS-SECTOR AUDIT, done against `perfect_matching/crosssector.py` as the template
+## [speed] F-C1.9 — THE CROSS-SECTOR AUDIT, done against `perfect_matching/crosssector.py` as the template — items 1, 3, 4 APPLIED; item 2 not touched (already genuine); item 5 informational, no action needed
+
+**Applied 2026-09-02 (Iggy Implementer).** (1) `A1_LICENSED = True` declared
+once in `ensemble.py`, with the `lem:palindrome(3)` citation; `additive.py`
+imports it and now calls `shared.notions.additive_error` (previously nothing
+in this family called it or `relative_error`, at all). (3) same as F-C1.5
+above. (4) `additive_strong.py` and `rank_ablation.py` each now carry a
+`cross_sector` field citing the corrected table and noting their own depths
+are past the handover `T`. (2) `relative_strong.py`'s `stage_which_diagonal`
+was deliberately NOT routed through `shared.notions.relative_error`: it
+works in LOG space (`max_log_ratio`) specifically to avoid overflow at the
+depths this family reaches, and forcing it through the shared linear-scale
+interface would be a second approximation (exponentiating a log-ratio),
+not a declaration — out of scope for this task. `ensemble.A1_LICENSED` is
+available for that file when someone does that properly. See
+`working_notes.md`, this date.
 
 *Asked for directly. Verdict in one line: **`relative_strong`'s cross-sector
 step is genuine here and `additive_strong`'s is not**, and neither of them has

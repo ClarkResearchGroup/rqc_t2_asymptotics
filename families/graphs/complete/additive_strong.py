@@ -295,6 +295,15 @@ def main():
             json.dump(dict(
                 family='graphs/complete', notion='additive_strong',
                 sector='mixed',
+                cross_sector='mixed wins the additive_strong max from '
+                             'T=1/1/1/2/8/6 at n=16/24/32/48/64/80 '
+                             '(additive.stage_strong_max, q=2, corrected '
+                             'F-C1.5/F-C1.9); below that T the same-sign '
+                             'sector attains it instead. This file\'s own '
+                             'depths (N_GRID) are far past that handover, so '
+                             'nothing here reads the wrong sector, but the '
+                             'series is a mixed-sector curve, not the '
+                             'strong-notion max, at small T.',
                 generated_by='families/graphs/complete/additive_strong.py',
                 unit='eps_a = 2 max_b TVD_b (diamond-norm distance); NOT '
                      'the TVD (additive.py header)',

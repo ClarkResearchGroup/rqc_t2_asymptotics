@@ -233,3 +233,35 @@ Session done. Landed since the entry above (commits `ccf6118`, `af53bef`,
   (the file was already committed in `6cd4fcb`), then fixed `refit` itself
   to cast `flat_T`/`entry_flat_T` to `int` before writing, so this failure
   mode cannot recur through this entry point.
+
+## 2026-09-02 -- Symmetric-label sweep (28 labels, both sectors) and b=0 eigenvector shape
+
+- **Sweep**: `n=24`, `q=2`, 28 labels (top 25 Aut-orbits by `|Stab| >= 48`
+  plus `b=0`, all-ones, both bipartition labels, single-one, single-zero),
+  55 `(b, sector)` rows, propagated to `T=400`, 1351s total. See
+  `results/sweep_summary.json`.
+  - Same-sign sector: `b=0` dominates both `tvd` (`1.68e-8` at `T=400`;
+    prefactor `A(300) = tvd(300) e^{0.046297*300} = 1.854`) and `pair_max`
+    (`2.03e-7`); next are single-one (`A=1.330`), all-ones (`A=1.300`),
+    single-zero (`A=1.285`). Every swept label's local rate at `T=200-400`
+    is `0.04630-0.04631`.
+  - Mixed sector: single-zero dominates `tvd` by ~30x (`7.58e-6` at
+    `T=400`, `A(300)=551`, `pair_max=3.4e4`), with local rate `0.0407` at
+    `T=200-400` versus `0.0462-0.0463` for the other labels; `b=0ca8a8`
+    shows `0.0601` (transient?). A7 verified both mixed classes closed (no
+    leak into all-ones), so the slow rate is not a leak artifact -- it must
+    be either a genuine slower eigenvalue visible only from low-symmetry
+    rows, or a not-yet-converged transient. **Open**: direct eigensolve of
+    the `Stab(single-zero)` chains in both sectors (in progress).
+  - `additive_strong` (2 * max over sectors, max over swept `b`):
+    `2 * 7.58e-6` at `T=400`, from single-zero/mixed.
+    `additive_weak` (same-sign only): `2 * 1.68e-8`, from `b=0`.
+- **Eigenvector shape** from `b=0` (`results/evec_shape_same.json`,
+  `results/evec_shape_mixed.json`, `T=300`): per-label deviation is not a
+  function of Hamming weight alone; within a weight class the spread is up
+  to the class's own magnitude and is explained by the induced-edge count
+  among the ones-set (grouping by it collapses spread 3-10x; bipartition
+  split does not). Sign change at `w=6` in the same sector, tracking
+  induced edges (0-4 negative, 5-8 positive); between `w=6` and `w=7` in
+  the mixed sector. Magnitude falls ~10x per +2 in weight.
+  [GUARD: shape read from a `T=300` row, not an eigensolve.]

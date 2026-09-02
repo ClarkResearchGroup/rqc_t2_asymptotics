@@ -57,3 +57,35 @@ so, per the handover ("stop it if it exceeds 20 min; report what you got"),
 `mixed` at `n=24` was NOT attempted; the script stopped after `same`. Peak
 RSS for the whole run: 483 MB (`/usr/bin/time -l`), comfortably under the
 3 GiB ceiling. See `results/exact_addstrong.json`.
+
+## 2026-09-02 — registry wired; mixed n=24 launched
+
+`shared.registry` cell `('cayley', 'edge_averaged')` is live: `cayley` added
+to `CONNECTIVITIES`, `GRID`, `ACTIVE`, and `ALIASES`, exactly mirroring how
+`prism` was added in `0746b56`. `families/README.md`'s taxonomy tree and grid
+table both have a `cayley` row now. `tests/test_registry.py`'s filled-cell
+pin moved from 10 to 11. `R.load(('cayley', 'edge_averaged')).routes()`
+resolves; `tests/test_registry.py tests/test_cayley_ensemble.py
+tests/test_prism_ensemble.py` all pass (64 tests).
+
+`exact_addstrong.py` gained minimal `--instance`/`--n`/`--sector` CLI flags
+(`run_single`/`load_out`) so a single row can be appended to
+`results/exact_addstrong.json` without recomputing the others -- needed
+because `n=6` (both sectors) and `n=24`/`same` are already on disk, and only
+`n=24`/`mixed` (the point the previous entry left undone, past the 20-min
+budget on `same` alone) was still missing. With no flags `main()` is
+unchanged.
+
+Launched detached:
+
+```
+nohup /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cayley/exact_addstrong.py \
+  --n 24 --sector mixed \
+  > families/graphs/cayley/results/exact_mixed_n24.log 2>&1 &
+```
+
+PID `46931`, log `families/graphs/cayley/results/exact_mixed_n24.log`.
+Expected ~20-25 min (the `same`-sector run at the same `n` took 1232s) and
+under 1 GiB RSS (`same` peaked at 483 MB). On completion it will merge a
+`sym_tc n=24 mixed` row into `results/exact_addstrong.json` alongside the
+three rows already there, leaving them untouched.

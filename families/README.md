@@ -25,6 +25,7 @@ families/
     prism/
     lps/
     hypercube/
+    cayley/
 ```
 
 This is the full set we care to handle for now. Adding an architecture is a
@@ -46,6 +47,7 @@ cells of:
 | prism | `graphs/prism` | — | — |
 | LPS | `graphs/lps` | — | — |
 | hypercube | `graphs/hypercube` | — | — |
+| cayley | `graphs/cayley` | — | — |
 
 **Sharing a row does not make two families the same.** `brickwork/open_boundary`
 and `graphs/path` sit on the same connectivity but are different ensembles: the

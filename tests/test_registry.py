@@ -57,7 +57,7 @@ def test_the_grid_has_ten_filled_cells():
     """ Pinned deliberately.  `families/README.md`: "This is the full set we
     care to handle for now. Adding an architecture is a deliberate decision,
     not a side effect of finding one in a source repo." """
-    assert len(R.GRID) == 10
+    assert len(R.GRID) == 11
 
 
 def test_every_alias_lands_on_a_declared_cell():

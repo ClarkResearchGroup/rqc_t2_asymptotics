@@ -55,7 +55,7 @@ import importlib
 #: NOT a third axis -- it is a choice within connectivity, open selecting
 #: `path` and periodic selecting `cycle`.
 CONNECTIVITIES = ('path', 'cycle', 'complete', 'star', 'lps', 'hypercube',
-                  'prism')
+                  'prism', 'cayley')
 
 #: Axis 2: how a layer is drawn from that graph.  This column is doing real
 #: work: `graphs/path` and `brickwork/open_boundary` share a connectivity and
@@ -100,6 +100,7 @@ GRID = {
     ('lps', 'edge_averaged'): 'graphs/lps',
     ('hypercube', 'edge_averaged'): 'graphs/hypercube',
     ('prism', 'edge_averaged'): 'graphs/prism',
+    ('cayley', 'edge_averaged'): 'graphs/cayley',
     ('path', 'alternating_disjoint'): 'brickwork/open_boundary',
     ('cycle', 'alternating_disjoint'): 'brickwork/periodic_boundary',
     ('complete', 'uniform_random_matching'): 'perfect_matching',
@@ -133,7 +134,8 @@ ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('star', 'edge_averaged'),
                     ('lps', 'edge_averaged'),
                     ('hypercube', 'edge_averaged'),
-                    ('prism', 'edge_averaged')})
+                    ('prism', 'edge_averaged'),
+                    ('cayley', 'edge_averaged')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our
@@ -157,6 +159,7 @@ ALIASES = {
     'lps': ('lps', 'edge_averaged'),
     'hypercube': ('hypercube', 'edge_averaged'),
     'prism': ('prism', 'edge_averaged'),
+    'cayley': ('cayley', 'edge_averaged'),
     'brickwork_open': ('path', 'alternating_disjoint'),
     'brickwork_periodic': ('cycle', 'alternating_disjoint'),
     'pcg': ('complete', 'uniform_random_matching'),

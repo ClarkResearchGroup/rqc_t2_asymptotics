@@ -20,6 +20,7 @@ that budget the script stops there and reports what it has rather than
 running unbounded.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -94,7 +95,71 @@ def exact_row(instance, n, sector, q=Q):
         route='dense_2n_deviation', wall_s=wall)
 
 
+def load_out(out_path):
+    """ The existing results file, or the empty skeleton if none exists yet. """
+    if os.path.exists(out_path):
+        with open(out_path) as f:
+            return json.load(f)
+    return dict(
+        generated_by='families/graphs/cayley/exact_addstrong.py',
+        q=Q, eps=EPS, route='dense_2n_deviation',
+        eps_unit='sum_a |w_T(a)| = 2*TVD (same convention as '
+                 'families/graphs/hypercube/exact_addstrong.py)',
+        b_rule='(1<<n) - 2, the rank-r driver\'s fixed probe row',
+        n24_status='not attempted',
+        rows=[])
+
+
+def run_single(instance, n, sector):
+    """ Append (or replace) exactly one `(instance, n, sector)` row into
+    `results/exact_addstrong.json`, leaving every other row untouched.
+
+    This is the detached-launch path: `python exact_addstrong.py --n 24
+    --sector mixed` computes only that row, on top of whatever the file
+    already has, instead of re-running the full `main()` sequence (which
+    would recompute n=6 and n=24/same for no reason).
+    """
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    out_path = os.path.join(RESULTS_DIR, 'exact_addstrong.json')
+    out = load_out(out_path)
+
+    t0 = time.perf_counter()
+    row = exact_row(instance, n, sector)
+    wall = time.perf_counter() - t0
+    print(f'cayley/{instance} n={n} {sector:5s} '
+          f'T_reach(1e-3)={row["T_reach_0_001"]} wall={wall:.3f}s')
+
+    rows = [r for r in out['rows']
+            if not (r.get('instance') == instance and r.get('n') == n
+                    and r.get('sector') == sector)]
+    rows.append(row)
+    out['rows'] = rows
+    if instance == 'sym_tc' and n == 24:
+        out['n24_status'] = f'{sector} completed within budget'
+    with open(out_path, 'w') as f:
+        json.dump(out, f, indent=1)
+    print(f'wrote {out_path}')
+    return 0
+
+
 def main():
+    parser = argparse.ArgumentParser(
+        description='Exact additive_strong T_reach for families/graphs/cayley.'
+                     ' With no arguments, runs the original full sequence '
+                     '(n=6 both sectors, then n=24 up to the per-sector '
+                     'budget). With --n and --sector, computes just that one '
+                     'row and merges it into the existing results file '
+                     'without recomputing anything else.')
+    parser.add_argument('--instance', default='sym_tc')
+    parser.add_argument('--n', type=int, default=None)
+    parser.add_argument('--sector', choices=('same', 'mixed'), default=None)
+    args = parser.parse_args()
+
+    if args.n is not None or args.sector is not None:
+        if args.n is None or args.sector is None:
+            parser.error('--n and --sector must be given together')
+        return run_single(args.instance, args.n, args.sector)
+
     os.makedirs(RESULTS_DIR, exist_ok=True)
     rows = []
 

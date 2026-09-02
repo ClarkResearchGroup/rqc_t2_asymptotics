@@ -54,7 +54,7 @@ import importlib
 #: Axis 1 of the grid: which graph the gates live on.  Boundary condition is
 #: NOT a third axis -- it is a choice within connectivity, open selecting
 #: `path` and periodic selecting `cycle`.
-CONNECTIVITIES = ('path', 'cycle', 'complete', 'star')
+CONNECTIVITIES = ('path', 'cycle', 'complete', 'star', 'lps')
 
 #: Axis 2: how a layer is drawn from that graph.  This column is doing real
 #: work: `graphs/path` and `brickwork/open_boundary` share a connectivity and
@@ -88,7 +88,7 @@ LAYER_RULE_APPLIERS = {
 }
 
 #: `(connectivity, layer_rule) -> family folder`, relative to `families/`.
-#: The seven filled cells of a 4x3 grid; the five empty ones are empty on
+#: The eight filled cells of a 5x3 grid; the seven empty ones are empty on
 #: purpose and adding to them is a deliberate decision, not a side effect of
 #: finding an architecture in a source repo.
 GRID = {
@@ -96,6 +96,7 @@ GRID = {
     ('cycle', 'edge_averaged'): 'graphs/cycle',
     ('complete', 'edge_averaged'): 'graphs/complete',
     ('star', 'edge_averaged'): 'graphs/star',
+    ('lps', 'edge_averaged'): 'graphs/lps',
     ('path', 'alternating_disjoint'): 'brickwork/open_boundary',
     ('cycle', 'alternating_disjoint'): 'brickwork/periodic_boundary',
     ('complete', 'uniform_random_matching'): 'perfect_matching',
@@ -126,7 +127,8 @@ ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('complete', 'edge_averaged'),
                     ('path', 'alternating_disjoint'),
                     ('cycle', 'alternating_disjoint'),
-                    ('star', 'edge_averaged')})
+                    ('star', 'edge_averaged'),
+                    ('lps', 'edge_averaged')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our
@@ -147,6 +149,7 @@ ALIASES = {
     'cycle': ('cycle', 'edge_averaged'),
     'complete': ('complete', 'edge_averaged'),
     'star': ('star', 'edge_averaged'),
+    'lps': ('lps', 'edge_averaged'),
     'brickwork_open': ('path', 'alternating_disjoint'),
     'brickwork_periodic': ('cycle', 'alternating_disjoint'),
     'pcg': ('complete', 'uniform_random_matching'),

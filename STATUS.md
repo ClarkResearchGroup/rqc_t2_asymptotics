@@ -98,6 +98,7 @@ it's empty, nothing is blocked on you. Answered items move to *Settled* below.
 | 19 | **The paper's brickwork caveat is half wrong, and the paper may still be editable.** `f(n,q,eps)` is now checked against data for the first time and it holds to under 1.1 layers over `n=4..256`, `eps=1e-1..1e-6`. But the paper says the deviations *"will shrink as `eps -> 0` AND `n -> infinity`"* — the first is confirmed, **the second is measured false**. Detail below. | before the paper goes out |
 | 20 | **A claim's recorded range contradicts its own exceptions list**, in `brickwork/periodic_boundary`. One-line fix, not made, because a range is part of a claim and claims are yours. Detail below. | now |
 | 21 | **Is the exact `2^(n/2)` brickwork route still worth building?** Its job has changed rather than gone away. Detail below. | when the grid is next planned |
+| 22 | **LPS cannot be run numerically; pick a proxy or go theory-first.** Detail below. | before LPS work continues |
 
 ### 18 — figures: I have been breaking a `[user]`-marked convention
 
@@ -207,6 +208,40 @@ priority. Your call whether it still earns a slot.
 *Note on item 15 while it is open: everything built for the brickwork
 tensor-network route is designed to the **120 s** cap, not the 600 s one — four
 entry points, each 30–115 s, rather than one that needs minutes.*
+
+### 22 — LPS cannot be run numerically; pick a proxy or go theory-first
+
+LPS graphs exist only at `n = r(r^2-1)/2` or `r(r^2-1)` vertices. With the
+code's current restriction (`p, r ≡ 1 mod 4`) the smallest buildable graph is
+`n = 120` (p=13, r=5, PGL) or `n = 60` (needs p=29, r=5, PSL). Relaxing to
+`r = 3` via the Morgenstern extension (not implemented) would give `n = 12` or
+`24` at degree 6, which is a single point, not a ladder. The exact route over
+`2^n` reaches `n = 10` on path/cycle (`families/graphs/path/results/phase1.json`),
+and the approximate rank-k Krylov route reaches `n = 20–22`
+(`families/graphs/rank_k_reach_path__reach.json`, 55 s, 4.3 GiB).
+Vertex-transitivity lumps by only a factor ~n. So no LPS graph is reachable,
+Phase 0 cannot be gated, and no asymptotic-in-n scaling can come from LPS
+numerics.
+
+Options:
+(a) Proxy family: random d-regular graphs (d = 3 or 4), n = 6..22,
+ensemble-averaged over instances. Bounded degree, non-local, dense n ladder,
+no distinguished site. Cleanest test of the degree-vs-locality axis against
+path (bounded, local) and star (unbounded, non-local). Costs: instance
+averaging, no exact symmetry reduction.
+(b) Theory-first on true LPS: derive the rate from the edge kernel's sector
+structure and the graph's Ramanujan spectrum, and validate only on the proxy.
+No general-graph dominant-eigenvector result exists in theory/
+(`theory/convergence_reductions.tex` line ~1255 says "We have no shared
+mechanism"), so this is open-ended.
+(c) Both: build (a) now, keep `families/graphs/lps` as the named asymptotic
+target with `routes()` and tests but no curves.
+
+Recommendation: (c). Note also that `theory/all_families.tex` §C frames the
+star-vs-path split as a distinguished-site (argmax at exponentially small
+reference mass) effect rather than a locality effect, so the
+already-scaffolded prism family (bounded degree, local, vertex-transitive) is
+the complementary control and is cheaper than either.
 
 ---
 

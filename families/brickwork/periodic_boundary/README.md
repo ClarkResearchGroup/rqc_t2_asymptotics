@@ -7,6 +7,17 @@ chain**. No Phase 2 approximation has been introduced.
 **A matrix-product route now reaches `n = 40` in the default sweep** (`n = 48` in
 ~40 s) **and `eps = 1e-8`** — and there is still no published formula to check
 it against, because there has never been one for this cell.
+**All eight forms now have a measured (`[V]`, not derived) asymptotic shape** —
+`forms.py`: the mixed sector wins `additive_strong`/`measurable_strong`/
+`relative_strong` at every `(n,q)` measured, by a margin growing without bound
+(`4x` to `546x` over `n = 6..12`), and its amplitude is exponential in `n`
+while the per-layer rate does **not** decay with `n` (unlike `graphs/cycle` and
+`graphs/path`), so `additive_strong` is **linear in `n`, not `log n`** —
+`~0.70 n` gates/site at `q=2` and `~0.48 n` at `q=3` (`n = 6..16`, still
+drifting down, not fully converged). `additive_weak`/`measurable_weak` inherit
+the closed-form `anticoncentration`/`relative_weak` rate with a measured ratio
+`R(n,q) = eps_add/eps_rel` (`0.26`–`0.96` over `n = 4..12`). See `working_notes.md`
+(2026-09-02) for the full record and `reference/forms.json` for the data.
 **Aliases elsewhere:** **upstream's bare `brickwork` is THIS cell** —
 `periodic=True` is its default and `architectures()` calls it bare — while the
 paper's 50-qubit figure is `brickwork/open_boundary`.
@@ -94,9 +105,39 @@ Phase 0b, this family's layer word is its live wrong-rule corruption, caught at
   `+k`/`-k` degeneracy should give). `lambda_1 = mu_1^4` is unaffected and stands.
   The measured multisets are in `working_notes.md` for whoever takes it up; only
   `lambda_1` is claimed in `theory.tex`, deliberately.
+- **The mixed sector wins the strong max at every `(n,q)` measured, by a
+  margin growing without bound** (`A_add(mixed)/A_add(same)`: `4.2x, 7.3x,
+  14x, 27x` at `q=2, n=6..12`; `7.4x, 32x, 119x, 546x` at `q=3`). Argmax is a
+  two-adjacent-non-identity-site orbit (size `n`, by rotation), both readouts
+  agreeing. `[V]`, gated against the exact max over every valid mixed row at
+  `n = 6, 8, 10` (value agreement `<8e-4`, worst point).
+- **`additive_strong`/`measurable_strong` is LINEAR in `n`, not `log n` — the
+  brief's geometric-locality hypothesis holds here too, and for a mechanism
+  specific to this cell.** The rate `lambda_layer -> (p-r)^2`, a **positive
+  constant**, unlike `graphs/cycle`/`graphs/path` where the rate itself decays
+  like `1/n`; the mixed amplitude is exponential in `n` at every point
+  measured (its exponent is still drifting, `0.53 -> 0.63` at `q=2`,
+  `n=6..16`, not yet flat — `PATTERN 11`'s regime check does not close here).
+  Because the rate's convergence and the amplitude's are independent, the
+  shape question (linear vs log) is settled without the exponent settling.
+  **Gates/site `[V]`, `n=6..16`, `eps=1e-2`, not fully converged:**
+  `~0.70 n` at `q=2` (drifting down from `0.77` to `0.70`), `~0.48 n` at
+  `q=3`. `relative_strong`'s coefficient is larger and drifts the OTHER way
+  (`1.08 -> 1.34` at `q=2`) because `ln(A_rel/A_add)` grows roughly linearly
+  in `n` (slope `~0.65` at `q=2`, near but not confirmed equal to `ln 2`) —
+  the two strong rows do not share one asymptotic coefficient despite sharing
+  `lambda_1`, matching the structure the open cell's `forms.py` derives in
+  closed form for its own mixed sector.
+- **`additive_weak`/`measurable_weak`: the additive argmax reproduces the
+  wall class, checked on the additive readout itself** (tie counts match
+  `relative_weak`'s `2^(n/2)` at `n=6,8,10,12`, and the `n=4` exception too).
+  `R(n,q) = eps_add/eps_rel` (same-sign) is `0.37, 0.43, 0.61, 0.96` (q=2) and
+  `0.26, 0.32, 0.38, 0.68` (q=3) at `n=12,10,8,6` — falling with `n` past
+  `n=6`, no power law fitted (`R sqrt(n)` is not flat, unlike the open cell's
+  own same-sign ratio).
 
-Details, ranges and exceptions are in `theory.tex`; the raw record is in
-`working_notes.md`.
+Details, ranges and exceptions are in `theory.tex`; the raw record — including
+the full `forms.py` writeup, 2026-09-02 — is in `working_notes.md`.
 
 ## Files
 
@@ -115,6 +156,11 @@ Details, ranges and exceptions are in `theory.tex`; the raw record is in
   configuration has two walls. Writes `results/tn.json`. 46 s.
 - `tn_leader.py` — the exhaustive max over all `2^n` labels. Writes
   `results/tn_leader.json`. 56 s.
+- `forms.py` — the five open cells: same-sign amplitude/ratio (exact dense
+  route, `n<=12`) and mixed-sector amplitude (batched dense route gated
+  against the exact max, `n<=16`) for `additive_weak`, `measurable_weak`,
+  `additive_strong`, `measurable_strong`, `relative_strong`. `[V]` throughout,
+  nothing derived. Writes `reference/forms.json`. 28 s.
 - `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
   the same rows written out at arbitrary `q`.
 - `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
@@ -128,6 +174,7 @@ Details, ranges and exceptions are in `theory.tex`; the raw record is in
     /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/phase1.py   # ~44 s, n=4,6,8,10,12
     /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/tn_phase.py  # 46 s, n=4..40
     /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/tn_leader.py # 56 s, n=4,6,8,10
+    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/forms.py     # 28 s
 
 ## Notes
 

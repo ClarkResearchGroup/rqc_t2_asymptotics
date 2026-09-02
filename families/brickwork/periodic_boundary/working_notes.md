@@ -372,3 +372,175 @@ stage 2 is **skipped rather than run against the open cell's form**. That
 domain-wall configuration has two walls; that is the same fact as the exponent
 4 against 2 in `predicted_period_lam1`. Substituting it would be the
 same-connectivity-wrong-object error one level up from the layer rule.
+
+---
+
+## 2026-09-02 — Iggy Implementer — the five open cells: `forms.py`, measured not derived
+
+Worked from `PATTERN.md` (2026-09-01 rewrite). Code: `forms.py`, artifact
+`reference/forms.json`, **28.0 s** (well under the cap; the exploration to get
+there is not — see the defect report below). Route: dense exact `apply_cycle`
+(`families/brickwork/cycle_driver.py`), full `2^n x 2^n` for the same-sign
+sector (`n <= 12`) and a small batched candidate set (`O(2^n)` per layer, not
+`O(4^n)`) for the mixed sector (`n` up to 16). No matrix-product route used
+here — the exact route reaches far enough at these `n` and stays honest.
+
+**Status: `[V]` throughout. Nothing here is a derived closed form.** Unlike
+`graphs/cycle` (closed-form eigenvector) or the sibling open cell (a paper's
+`f` to check ratios against), this cell has neither, so `PATTERN 11`'s warning
+about fitting inside the elbow is live and is flagged below rather than routed
+around.
+
+### Same-sign sector (`additive_weak`, `measurable_weak`)
+
+Full dense route, `n = 4, 6, 8, 10, 12`, `q = 2, 3`. `T_last` is chosen
+per-`(n,q)` to keep the raw (pre-rescale) signal near `1e-7`, well above the
+roundoff floor `~2^n * eps_mach` — a **fixed** `T_last` formula (`12 + 4n`)
+walked into the floor at `n = 10` (`ties_add = 1024`, i.e. every label tied:
+pure noise, caught by a floor guard added after the fact, not before).
+
+- **The additive argmax reproduces the wall class, checked ON the additive
+  readout, not assumed from `relative_weak`'s (`PATTERN 14`).** `arg_add`
+  ties exactly match `arg_rel`'s tie count `2^(n/2)` at `n = 6, 8, 10, 12`
+  (`8, 16, 32, 64`), and the `n = 4` exception (`0101`/`1010`, ties `4`)
+  reproduces on the additive readout too. This was not previously checked on
+  this readout.
+- **`R(n,q) = eps_add/eps_rel`** (same-sign, `PATTERN 18-19`):
+
+  | n | 4 | 6 | 8 | 10 | 12 |
+  |---|---|---|---|---|---|
+  | `R`, q=2 | 0.529 | 0.962 | 0.608 | 0.425 | 0.369 |
+  | `R`, q=3 | 0.780 | 0.685 | 0.381 | 0.318 | 0.257 |
+
+  Falling with `n` past `n = 6` at both `q`; `n = 4, 6` are inside the elbow
+  (the `n=4` tie set is the off-diagonal exception, and `n=6`'s wall class has
+  only `2^3 = 8` ties — too few for the class-average behind `R` to have
+  settled). **No power law is fitted** — `R sqrt(n)` is not flat over
+  `n = 8..12` (`1.72, 1.34, 1.28` at q=2), so this is not a rerun of the open
+  cell's `R sqrt(n) = k(q)` finding; it is a different, still-open shape.
+  Verified range: `n = 4..12`, `q = 2, 3`, convergence `< 1e-4` (`< 5e-3` at
+  `n = 4`, the documented exception).
+
+### Mixed sector (`additive_strong`, `measurable_strong`, `relative_strong`)
+
+Candidate set is ring-symmetric (module docstring in `forms.py`): a ring has
+no distinguished position, so only the ARRANGEMENT of the few non-identity
+sites can matter, never where they sit. Gated against the exact max over
+**every** valid mixed row at `n = 6, 8, 10`, `q = 2, 3`: value agrees to
+`< 8e-4` (the loosest point, `n=8, q=3, T=64`; most points `< 3e-7`).
+**`candidate_hit` (exact label match) is `False` at several points and that is
+not a gate failure** — the ring's translation symmetry ties every rotation of
+the winning pattern, so a different rotation can report first; only the VALUE
+is asserted, per the module's note (a mislabelled first draft of this gate
+required exact-label agreement and failed at `n=6` for no physical reason —
+caught before being recorded, not after).
+
+**THE MIXED SECTOR WINS, AT EVERY `(n,q)` MEASURED, BY A MARGIN THAT GROWS
+WITHOUT BOUND:**
+
+| n | 6 | 8 | 10 | 12 |
+|---|---|---|---|---|
+| `A_add(mixed)/A_add(same)`, q=2 | 4.17 | 7.29 | 14.3 | 26.5 |
+| `A_add(mixed)/A_add(same)`, q=3 | 7.41 | 32.1 | 119 | 546 |
+
+so `additive_strong = additive_strong(mixed sector)` at every size measured,
+same qualitative structure as `graphs/cycle`'s mixed sector dominating and as
+the sibling open cell's `forms.py` docstring records for its own mixed sector
+(**the two boundary conditions agree qualitatively** — this is the check the
+brief asked for, and it passes).
+
+**Argmax:** `1^(n-2) 0 0`-type labels (two adjacent non-identity sites, one
+tied orbit of size `n` by rotation) at every `n` measured, both readouts
+agreeing (`argmax_agrees = True`).
+
+**The amplitude is exponential in `n`:** `ln(A_add mixed)/(n ln q)` runs
+`0.529 -> 0.563` (q=2, n=6..16) and `0.544 -> 0.667` (q=3, n=6..16) — **rising
+with `n` at both `q`, not yet flat.** `PATTERN 11`'s regime check is honestly
+reported failing to close: the exact same shape `graphs/cycle`'s own mixed
+amplitude showed (`A_mix n^3/q^n` non-monotone, elbow reaching `n = 512`) is
+visible here in miniature over a ten-fold smaller range, and this cell's route
+does not reach far enough to say whether it turns over.
+
+### Why this settles log-vs-linear (the highest-value question), even though the amplitude exponent has not settled
+
+The rate does **not** need the elbow to close. `lam_layer(n,q) =
+[(p-r)cos(pi/n)]^2 -> (p-r)^2` — a **positive constant**, not `1 - O(1/n)`
+the way `graphs/cycle`'s and `graphs/path`'s rates are. So even holding the
+amplitude's exponent fixed at ANY value in the measured range `0.51..0.67`,
+`T(n,eps) = [ln A(n) - ln eps]/ln(1/lambda_layer)` has `ln(1/lambda_layer)`
+converged to `<4%` of its `n=infinity` value already by `n = 16`
+(`cos^2(pi/16) = 0.962`), while `ln A(n)` is manifestly linear in `n` (an
+exponential amplitude) at every point measured. **Geometrically local AND
+parallel still gives LINEAR, not log** — the brief's live hypothesis is
+confirmed on this cell, by the mechanism "rate does not decay with `n`" that
+distinguishes brickwork from `cycle`/`path`, not by "gates per layer."
+
+**Gates per site** (`s = (n/2) T`, so `gates/site = T/2`), at `eps = 1e-2`:
+
+| n | 6 | 8 | 10 | 12 | 14 | 16 |
+|---|---|---|---|---|---|---|
+| `additive_strong`, q=2 | 4.64 | 6.15 | 7.49 | 8.74 | 9.97 | 11.19 |
+| `(gates/site)/n`, q=2 | 0.773 | 0.769 | 0.749 | 0.728 | 0.712 | 0.699 |
+| `additive_strong`, q=3 | 3.13 | 4.07 | 4.98 | 5.88 | 6.79 | 7.70 |
+| `(gates/site)/n`, q=3 | 0.521 | 0.509 | 0.498 | 0.490 | 0.485 | 0.481 |
+| `relative_strong`, q=2 | 6.49 | 9.47 | 12.34 | 15.17 | 18.70 | 21.51 |
+| `(gates/site)/n`, q=2 | 1.081 | 1.183 | 1.234 | 1.264 | 1.336 | 1.344 |
+
+**`additive_strong` in gates per site: LINEAR, coefficient `~0.70 n` at q=2
+and `~0.48 n` at q=3, drifting DOWN and not converged (verified `n=6..16`,
+`q=2,3`, `eps=1e-2`).** Compare `graphs/cycle`'s `1.73 n` (q=2) and
+`graphs/path`'s `3.47 n` — same order of magnitude, same shape, smaller
+coefficient, consistent with brickwork's two-gates-per-layer parallelism
+buying a roughly `2x` reduction relative to the one-gate-per-layer graph
+cells. **`relative_strong`'s coefficient is LARGER and drifts UP** (`1.08 ->
+1.34` at q=2) — expected, since `ln(A_rel/A_add)` grows linearly in `n`
+(`slope ~0.65` at q=2, close to but not verified equal to `ln q = 0.693`; not
+pinned down here) — so the two strong rows do **not** share one asymptotic
+coefficient even though they share `lambda_1`, the same structure the open
+cell's `forms.py` records (`A_rel/A_add = q^(n+4)/(2(q^4-1))` there, exactly).
+No closed form is claimed for that ratio here — flagged as the open lead for
+whoever takes the derivation further, not chased under the 120s cap.
+
+`measurable_strong = additive_strong` exactly at `k=2` (`prop:meas`,
+`shared.notions._measurable_from_additive`); not reapplied as a separate
+computation.
+
+### `PATTERN` was too thin here, and this is the reportable defect
+
+**Nothing in `PATTERN.md` says the ring's mixed-sector candidate set has to be
+built from ARRANGEMENT rather than POSITION**, and nothing says a
+translation-tied argmax can (correctly) fail an exact-label gate while passing
+a value gate. Bullet 10 ("carry masses, not representatives... name the
+coordinate") is close but does not say *this*; I found it by watching
+`candidate_hit_rel = False` next to `rel_gap_rel = 2e-7` and having to work out
+which one was the bug. A ring-specific line under bullet 10 — "on a
+translation-symmetric label space, gate on VALUE, not on the label" — would
+have saved the two wrong assertions recorded in `forms.py`'s edit history (not
+otherwise visible; both were caught before this file was written, per
+`CONVENTIONS.md`, so nothing wrong is on record in `reference/`, but the time
+cost was real).
+
+**A second, larger thing that sent me toward `theory/` rather than staying
+inside `PATTERN.md`:** nothing in `PATTERN.md` states the mechanism "a rate
+that does not decay with `n` turns a growing-but-unresolved amplitude exponent
+into a settled log-vs-linear answer regardless." I worked this out from first
+principles (`T = [ln A - ln eps]/ln(1/lambda)`, and asked which factor's
+convergence actually gates the shape question) rather than from a bullet.
+Bullet 11 says to check the regime has appeared; it does not say a claim can
+still close when the AMPLITUDE's regime has not, provided the RATE's has. That
+is worth a bullet of its own, because it is exactly what makes
+`additive_strong` here answerable "approximately" without answering
+`PATTERN`'s open exponent question at all.
+
+### Infrastructure note, not a `PATTERN` defect
+
+The dense full-`2^n x 2^n` route is fine to `n = 12` (`~6-20s` per `(n,q)`
+depending on depth) and unusable at `n = 14` (still running past 120s on a
+single `(n, T=20)` point, killed rather than timed precisely) — a much sharper
+wall than `ensemble.routes()`'s own note suggested (`~2.9s at n=12`, no `n=14`
+full-kernel number recorded at all, only `all_labels_cycle`'s `101s at n=14,
+T=8` for a **different, cheaper** shape). The batched candidate-set route
+(same `apply_cycle`, `O(2^n)` not `O(4^n)`) is what actually reaches `n = 16`
+here and could reach `n = 20` (`~23s` for `T=60`, four columns, measured) with
+a smaller candidate set or fewer points — not attempted, `n <= 16` was enough
+to see the elbow without closing it.

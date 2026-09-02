@@ -346,3 +346,231 @@ fix; everything under `families/graphs/complete/*.py` and `README.md` is done.
   It does not affect `cluster_amplitude`, which runs on the `2n`-state chain.
 - **`chains.py`'s relative support mask.** Out of scope this pass; it is the one
   flagged in SH5's blast-radius note as reaching `n = 256` on the lumped route.
+
+---
+
+# SP-C1, 2026-09-02 — the reach of the LABEL SEARCH, which is the only wall this family has left
+
+*Sammy Speedster (speed auditor). Conditions: `/opt/miniconda3/envs/rqc-t2/bin/python`
+3.14.7, numpy 2.5.2, Apple M2, 8 cores, 24 GiB physical, ~7.3 GiB available.
+**Load average 2.2–8.7 across the pass, typically 3–6; nothing here was taken
+at load 200.** Other agents were live on the box for the second half, so the
+wall times at `n >= 192` are over-reads by perhaps 10%; the survivor sets, the
+margins and the peak RSS are not load-sensitive and are what the argument rests
+on. Longest single run 224 s (`n = 384`), deliberately, to bracket the cap.*
+
+## The one-line finding
+
+**Nothing in this family is stopped by time, memory or dynamic range at the
+sizes anyone wants. Every notion here except `anticoncentration` is a max over
+`n+1` query weights, and the reach of a notion is the reach of that SEARCH —
+which was `n = 64` (additive, `additive.stage_argmax`) and `n = 48` at ONE
+depth (relative, `relative_strong.stage_which_diagonal`). A `T`-independent
+exclusion certificate moves it to `n = 256` in one script and `n = 384` in
+three, and it covers every depth in `[3n, 1.3 n^2]` instead of one.**
+
+New file `families/graphs/complete/reach.py`, `reference/reach.json`,
+`tests/test_complete_reach.py` (17 tests, 1.4 s).
+
+## [speed] F-C1.1 — the two walls, named, and only the second one binds
+
+| route | reach demonstrated | binds on | measured |
+|---|---|---|---|
+| `additive.mixed_curve` (one row, mixed) | `n = 8192` in 46 s | **time** (`n = 16384` is 177 s) | coordinator, this date |
+| `weight_chain_curve` (one row, `h = 0`) | `n = 2470` | **dynamic range on the ANSWER** | `ensemble.routes()` |
+| `weight_chain_spectrum` | `n = 12000` | memory (`n^2`) | `ensemble.routes()` |
+| all-`h` sweep, additive (`tvd_rows`, `tmax = 16n/34n`) | `n = 192`, **130 s both sectors** | **time**, `O(n^4)` | 3.9 / 12 / 32 / 130 s at `n = 64/96/128/192` |
+| all-`h` sweep, relative, to the mixed band `T ~ 1.3 n^2` | `n ~ 140` in one script | **time**, `O(n^5)` | 1.4 s at `n = 48`, 4.1 s at `n = 64` |
+| **the certificate (this pass)** | **`n = 256` in 52 s (mixed) / 83 s (same)** | **time**, `O(n^4)` with a 10x smaller constant | below |
+
+Peak RSS never exceeded **0.15 GiB** anywhere in this pass, against the 8 GiB
+ceiling. Memory is not a wall on this family and should stop being listed as
+one. Dynamic range is not a wall on the certificate either: it reads
+`log g = log w[home] - log Pi[home]` and never forms the ratio, so `Pi[home]`
+underflowing at `n ~ 538` costs it nothing (SP3's rule that a dynamic-range
+wall belongs to the *(route, readout)* pair, applied before it bit).
+
+## [speed] F-C1.2 — the construction, and it is the same shape as PM's block chain
+
+`g_h(T) = K^T(b,b)/pi_b(b) - 1` is a sum of NON-NEGATIVE terms because
+`edge_averaged` makes the layer PSD (half A's own hypothesis, re-measured here
+over **every** `h` at `n <= 32`, `q = 2,3`, both sectors: min eigenvalue
+`+9.8e-2` at `q=2`, `+2.0e-1` at `q=3`, never near zero). Three consequences:
+
+1. `g_h(T) <= lam_1^(T-Tp) g_h(Tp)` for every `T >= Tp` — **exact, not a fit**;
+2. half A makes `eps_r(h,T) = g_h(T)`, so the relative notions *are* this
+   quantity;
+3. `eps_a(h,T) <= sqrt(g_h(2T)) <= lam_1^T sqrt(g_h(Tp) lam_1^(-Tp))`
+   (Cauchy–Schwarz + reversibility).
+
+So with `alpha_h = g_h(Tp) lam_1^(-Tp)` from a sweep to a SHALLOW `Tp`, and
+`beta = min_T eps(h*,T) lam_1^(-T)` from the `O(n)`-state candidate row, the
+whole depth axis collapses to one comparison of two numbers. **The expensive
+sweep runs to `Tp ~ 3n` and licenses a claim over `Tdeep ~ 1.3 n^2`; that ratio
+is the speedup and it grows like `n`.**
+
+`lam_1` enters as an **upper** bound and is taken from the `h = floor(n/2)`
+chain, which by the branching rule carries every distinct eigenvalue of the
+`2^n` kernel (`spectral.py`, gated at `n = 6,8`). **So nothing here rests on
+the unexplained `lam_1(mixed) = lam_1(same,even)` coincidence** — and as a
+free by-product that coincidence is now measured at `n = 48..256` (`4.4e-16`,
+`2.0e-15`), where `README.md` item 3(b) has it at `n <= 20`.
+
+**What it gives up, stated because a speedup without a cost is uncharacterised:**
+
+- **the additive side loses the `sqrt`.** Cauchy–Schwarz halves the nats, so
+  the additive certificate is a **2.0x–3.8x pruning, not an identification**
+  (63 of 129 rows survive at `n = 128` mixed). Those survivors still need the
+  exhaustive sweep. The relative side loses nothing — survivor set `= {h*}`
+  exactly, at every size and every `q` measured.
+- **it certifies an interval `[Tp, Tdeep]` and says nothing below `Tp`.** `Tp`
+  is small, so the exhaustive sweep covers `T < Tp` cheaply; but the claim must
+  be quoted with its window.
+- **`Tp` is measured, not derived:** `3n` (mixed) suffices to `n = 384`; the
+  same-sign sector needs `6n` to `n = 128` and `8n` at `n = 192`. A `Tp` too
+  small costs survivors, never correctness — `test_it_declines_when_Tp_is_too_shallow`.
+
+## [speed] F-C1.3 — the certificate shown FIRING, in the commit that adds it
+
+House rule. `stage_negative_controls`, and the first one is not synthetic:
+
+- **the family's own `n = 4, 6` same-sign exception.** The same-sign argmax
+  there is `h = n`, not `h = 0` (`reference/additive.json`). Fed `h* = 0` and
+  not told, the certificate **refuses** to reduce to `{0}` — survivors
+  `{0,2,4}` at `n=4`, `{0,6}` at `n=6` — and the true argmax is inside the
+  survivor set both times. It collapses to `{0}` from `n = 8`.
+- **`h*` deliberately wrong** (`n-2` for `n-1`, mixed): survivors `{n-2, n-1}`,
+  never `{n-2}` alone, true argmax always kept.
+
+And gated against the exhaustive sweep at **every depth** in `[Tp, Tdeep]`
+(not one depth, not the cheapest size): `n = 32,48,64`, both sectors,
+`0 of 257 / 1236 / 385 / 2852 / 513 / 5133` depths disagree.
+
+## [speed] F-C1.4 — THE NUMERICAL FINDING: same-sign `h=0` dominance has an `O(1/n)` margin
+
+The exclusion margin — how many nats of slack every excluded row has — is
+
+| `n` | 32 | 48 | 64 | 96 | 128 | 192 |
+|---|---|---|---|---|---|---|
+| same-sign | 0.199 | 0.123 | 0.089 | 0.056 | **0.040** | **0.023** |
+| mixed | 3.549 | 3.208 | 2.938 | 2.541 | 2.254 | 1.848 |
+
+The same-sign column is `~6/n` and the exhaustive sweep's own smallest margin
+runs the same way (`0.201 / 0.125 / 0.091` nats at `n = 32/48/64`). **So
+same-sign `h = 0` dominance is a thin fact, not a robust one**, and its
+extrapolation past the measured range is not free: at `n = 1024` the predicted
+margin is `~0.006` nats. It is still eight decades above the propagation floor,
+so this is a statement about the *object*, not about the arithmetic — but the
+upstream repository's `ideas/complete_max_over_labels_proofs.md` tried to prove
+`h = 0` dominance and failed, and this is why it is hard. **The honest record
+is a measured range with the proof gap named. Do not let it firm up.**
+
+The mixed column decays much more slowly (`~1/log n`-ish over this range) and
+that sector's `h = n-1` dominance is a far more robust fact.
+
+## [speed] F-C1.5 — `additive.stage_strong_max` takes its cross-sector max against a LOWER BOUND, and one recorded field is wrong
+
+This is `perfect_matching`'s F55 shape, in a milder form, and the file that
+would fix it is `families/perfect_matching/crosssector.py`.
+
+`stage_strong_max` compares `mixed_curve(n,q)` (a genuine max, the mixed
+argmax row) against the same-sign sector computed **at `h = 0` only**:
+
+```python
+W = chains.orbit_transition_sparse(n, 0, q, 'same')      # <- h = 0, hard-coded
+...
+es.append(float(np.abs(w).sum()))
+ratio = em/es
+cross = int(np.flatnonzero(ratio > 1)[0] + 1) ...
+```
+
+`h = 0` *is* the same-sign additive argmax — but only from `T = 25/44/64/109`
+at `n = 16/24/32/48` (`reference/additive.json:argmax`'s own `settles_at_T`),
+and `stage_strong_max` reads from `T = 1`. Measured, `q = 2`:
+
+| `n` | `max_h / h=0` in the same-sign sector | at | true argmax there | recorded `mixed_wins_from_T` | true |
+|---|---|---|---|---|---|
+| 16 | **1.4347** | `T = 5` | `h = 16` | 1 | 1 |
+| 24 | 1.3895 | `T = 14` | `h = 24` | 1 | 1 |
+| 32 | 1.2924 | `T = 25` | `h = 32` | 1 | 1 |
+| 48 | 1.2092 | `T = 32` | `h = 48` | **1** | **2** |
+
+**`reference/additive.json:strong_max[n=48].mixed_wins_from_T = 1` is wrong;
+the value is 2.** At `n = 48, T = 1` the same-sign sector actually wins the
+additive max, and the record says it does not. **Blast radius: that field
+only.** The `eps_a` values are untouched — mixed dominates by `105x`–`563x` at
+every depth where a number is read (`ratio_at_1e_3`), so no published quantity
+moves.
+
+**Suggested fix.** `stage_strong_max` already imports `tvd_rows`, which is the
+all-`h` unpadded route in the same file. Two lines: replace the `h = 0`
+propagation with `tvd_rows(n, q, 'same', len(Tm)).max(axis=0)`, and record
+`same_argmax_h` beside `mixed_wins_from_T` so the field says which row it beat.
+Cost at `n = 48` is 0.6 s. Then rename: **the field is `mixed_wins_from_T` and
+what it was computing is `mixed_beats_the_h0_row_from_T`** — a check named for
+a stronger property than it tests, this project's most common shape.
+
+## [speed] F-C1.6 — `relative_strong.stage_which_diagonal` answers at a depth eight times shallower than the one the number is read at
+
+The routine picks `Tstar` = where the **same-sign** `h = 0` row crosses `1e-2`
+(`T = 331` at `n = 48`). Its docstring justifies the common depth well — reading
+each sector at its own crossing compares two different experiments — and that
+argument is right for the *sector* comparison. But the same depth is then the
+only one at which the **mixed argmax** is verified unpadded, and at `T = 331`
+the mixed sector's `eps_r` is `e^54.5 = 4.6e23`. The depth where mixed crosses
+`1e-2` is `T ~ 1.16 n^2 = 2654`. **So the mixed relative argmax was checked at
+`T = 331` and used at `T = 2654`** — my own standing question, *ask what a
+check's answer varies with*, and this one takes a depth argument it is only
+ever given one value of.
+
+The answer does not change (exhaustive, `n = 48`: `h = n-1` at all 2852 depths
+in `[96, 2995]`; `n = 64`: all 5133 depths in `[128, 5324]`), and the
+certificate now covers the whole window by construction. **Suggested fix:**
+have `stage_which_diagonal` record `verified_depth_window = [Tp, Tdeep]` from
+`reach.certificate` rather than a scalar `T`.
+
+## [speed] F-C1.7 — `phase1.sweep_n`'s mixed-sector rows are read past their own padding window at every `n >= 6`
+
+`sweep_n` pads a row that stopped at `eps_r < 1e-5` with its last value and
+exposes `argmax_valid_to_T`. In the **mixed** sector every recorded reading
+depth is past it:
+
+| `n` | 8 | 16 | 32 | 64 |
+|---|---|---|---|---|
+| `argmax_valid_to_T` | 107 | 223 | 471 | 972 |
+| `depth_to_0.1_relative` | 75 | 280 | 1128 | **4582** |
+| `depth_to_0.001_relative` | 112 | 342 | 1251 | **4828** |
+
+`_argmax_at` already prints `INVALID` there, so nothing is silently wrong, and
+the *values* are safe for a different reason worth writing down: the padded rows
+are frozen **below `1e-5`** while the live row is at `1e-1`, so they cannot
+overtake and the max is exact. **That is a measurement, not an argument the
+file makes** — I checked it against the unpadded sweep. Suggested fix: one
+sentence in `sweep_n`'s docstring saying the VALUE survives padding when the
+frozen rows are `>= 4` decades below the live one, and an assertion that
+records the gap.
+
+## [speed] F-C1.8 — what I could not do, and the follow-up that is worth more than anything above
+
+- **I did not build the block route.** `spectral.py` already states the
+  structure PM's `block_chain.py` exploits: `spec(K|W_b) = U_{j<=min(h,n-h)}
+  spec(B_j)`, each value once, blocks independent of `h`. With the symmetry-
+  adapted (Hahn) coefficients, `g_h(T)` becomes `sum_j sum_m lam^T c` in closed
+  form — **every `h` and every `T` from ONE eigendecomposition, no propagation
+  and no floor**, which is how PM got all-`h` `relative_strong` at `n = 128` in
+  0.4 s against a 17 GiB memo. That is the lever that would take this family's
+  label search to `n ~ 1000`. **Carry PM's warning with it:** the same expansion
+  is catastrophic for the `l1`/additive readout (`2 max_b TVD = 4865` where the
+  truth is `2.0`, at `n = 64`), because `1/sqrt(pi(b)) ~ 1e38` multiplies `O(1)`
+  row entries. Build it for the diagonal readout only, and gate it at `n = 64`
+  against a recorded row, not at `n = 12`.
+- **`q` coverage.** The certificate is run at `q = 2,3,4,5` to `n = 96` and at
+  `q = 2` only above that. `reach.py`'s `stage_reach` takes a `qs` argument;
+  nobody has spent the 5 minutes.
+- **`relative_weak` on the `h = 0` route.** With F-C1.4 the same-sign `h = 0`
+  dominance is certified to `n = 256`, which licenses `relative_weak` riding
+  the `n+1`-state weight chain to wherever *that* route goes (`n = 2470`,
+  dynamic range). **The value is then computable 10x past where it is
+  identified**, and the honest cell is `[2470 computed, 256 identified]` — the
+  same two-number shape `perfect_matching`'s `identified_to` uses.
+- **I did not re-time anything under real contention.** Load was 2–9 throughout.

@@ -7955,3 +7955,74 @@ window, at the largest size with an independent answer.
 
 **Owner:** whoever next owns `graphs/complete`'s code. Item 1 is a correctness
 fix and should not wait for the block route.
+
+---
+
+## SP-K follow-up — the rank-`k` Krylov route: three items, one of which is a correctness question I did not adjudicate
+
+*Filed 2026-09-02 by Sammy Speedster (speed auditor). Filing does not notify
+anyone. New code landed: `shared/solvers.py`, `families/graphs/rank_k_reach.py`,
+`tests/test_solvers.py` (11 tests, 11 s). Findings: F103/F104/F107/F109 in
+`families/graphs/path/auditor_suggestions.md`, F105/F106/F108 in
+`families/graphs/cycle/auditor_suggestions.md`.*
+
+### 1. **[correctness, and the one that matters]** Is `graphs/cycle`'s same-sign selection rule a theorem?
+
+**Owner: the correctness auditor and whoever owns `graphs/cycle`'s theory.**
+
+Measured (F105): on the odd-parity same-sign block, the query row `b = 1...10`
+has overlap `|c| ~ 1e-15` — machine zero — with the **top** eigenvector of its
+own block, and decays at a smaller eigenvalue instead. Reading `lam.max()` as
+the rate is **28.7% too large in depth at `n = 10`, 13.4% at `n = 16`**. Both
+numbers are exact free-fermion band sums in this family's own closed form, so
+both are genuine eigenvalues; the question is only which the row excites.
+
+**What to decide:** whether the vanishing overlap is a momentum/parity selection
+rule (a theorem, belonging in `theory.tex` beside the spectrum, and changing
+which `lambda_1` the odd-parity same-sign amplitudes are quoted against) or a
+property of this particular `b`. **I measured it at four sizes and did not
+derive it, and I am not adjudicating it.** The measurement is reproducible with
+`python families/graphs/rank_k_reach.py selection cycle` (12 s).
+
+**Blast radius to check, and it is a route question not an `n` question:** grep
+for every place a rate is read off a spectrum rather than off a propagated
+curve, in this family and in `graphs/star` / `graphs/complete` where the
+argument might repeat. `shared.solvers.RankK.leading_index` is the pattern for
+the fix; `tests/test_solvers.py::test_leading_excited_mode_is_not_the_largest_ritz_value_on_the_cycle`
+is a regression test for it.
+
+### 2. **[speed]** Two-pass Lanczos, to move the memory wall from `n = 23` to `n = 25`
+
+**Owner: whoever next needs `n > 22` on a `graphs/*` family.** F108.
+
+`rank_k` holds the Krylov basis `Q` and the Ritz vectors `W = Q^T Y` at once,
+`2k 2^n` doubles, and measured peak RSS is a further 1.7–2.5x above that. Pass 1
+storing no `Q` gives the Ritz values from `alpha`/`beta` alone; pass 2 replays
+the recurrence (reorthogonalisation coefficients replay from `k^2` stored
+scalars) and accumulates `w_T` directly for the handful of depths wanted, at
+`O(|Ts| 2^n)`. Costs 2x the matvecs, which are under 20% of the `k = 40`
+budget. **Also fix the `predict_bytes` cost model in `stage_reach` from `2k` to
+`3k` or `4k`** — it is wrong by the measured factor, and on these growth rates a
+2x at one size is a 4x two sizes up.
+
+### 3. **[speed]** Factor `edge_transfer` as the rank-2 projector it is
+
+**Owner: whoever next touches `shared/kernels.py::_spread`.** F104.
+
+1.3–1.9x at `n >= 22`, nothing below `n = 20`. Value-neutral (`1.1e-15`).
+**Assert idempotence when factoring** so a non-projector transfer fails loudly.
+
+### What is NOT a task, recorded so it is not re-raised
+
+- **The symmetrised gauge is not the wall on these two families.** F106: pushed
+  to `sqrt(pi_max/pi_min) = 2.4e19` by raising `q` to 31 in the mixed sector and
+  the depth was still right to `2.0e-6`. This is a **bounded negative result**
+  (not at any `(n, q)` these families will run at), not a located crossover.
+  Do not re-derive a crossover `n` from a condition number here;
+  `solvers.l1_reconstruction_floor` documents why the standard bound overstates
+  by ten orders on a sparse operator.
+- **`k = 20` as a fixed number.** F107: it is 2.4% wrong in depth on `path`
+  same-sign at `n = 10`–`12` and the required `k` grows like `n^{1.5}`, because
+  that sector's top of spectrum is a continuum with gap `Theta(n^-3)`.
+  `shared/solvers.py` deliberately gives `k` no default. Recommended:
+  `max(40, 3n)` same-sign, `20` mixed, and always run `assert_k_stable`.

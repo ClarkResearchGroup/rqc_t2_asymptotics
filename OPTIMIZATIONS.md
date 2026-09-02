@@ -162,3 +162,70 @@ ring is two physical cuts — 32 at `n=16`, 239 at `n=40`, cost ~`chi^3`.
 and `sum_a |.|` over labels are unavailable, so the additive/TVD notions are
 out of reach and only single amplitudes and product-weighted quadratic forms
 are readable.
+
+### Rank-`k` Krylov compression: the route for when the cap binds on the DEPTH
+**What:** `shared/solvers.py`. `k` matvecs build a Krylov space; after that the
+depth enters only as `lam^T` on `k` scalars, so **every depth costs the same**
+and the cost has no `T` in it: `O(k n 2^n + k^2 2^n)`.
+**Why it works, and when it is the right question:** a family with no orbit
+reduction (`graphs/path`, `graphs/cycle` — dihedral symmetry only) has one exact
+route, "propagate one deviation row", which is `O(T n 2^n)` and **linear in the
+depth**. The depths the notions are read at are `Theta(n log n)` weak and
+`Theta(n^2)` strong, so `2^n` alone predicts a reach of `n = 24` and the true
+reach of the exact route is `n = 19`. **Before optimising `f(n)`, ask whether
+the cost is `O(f(n))` or `O(T(n) f(n))`.**
+**Applies to:** any reversible layer kernel with a matrix-free matvec. It is
+family-independent by construction — it takes a `matvec` and a `pi` and owns no
+layer rule. Demonstrated on `graphs/path` and `graphs/cycle`.
+**Unlike the MPS entry above, it reads the `l1` notions.** `eps_a = sum_a |.|`
+over the whole row is exactly what an MPS cannot give and what this gives
+directly, because the Ritz vectors are dense `2^n` arrays.
+**Speedup:** `graphs/path`, `q = 2`, mixed, `k = 40`: **4x at `n = 20`
+(12 s against 207 s, i.e. under the cap against over it) and 23x at `n = 22`
+(55 s against 1263 s)**. Load 4.1–6.8 on every row. Below `n = 20` the exact
+route fits in the cap and should be preferred — it is exact.
+**Costs, three, and the second is the one people skip:**
+1. It is an approximation for every `T >= k`, and the error must be quoted **in
+   depth units**, not as an eigenvalue residual: `T_reach` is a *logarithm* of
+   the spectrum, so an absolute `dlam` becomes a relative depth error
+   `dlam/(lam ln(1/lam))`, and `ln(1/lam) ~ 1/n` here — the conversion
+   multiplies by `n`. Gate: `k = 20` is `2.4e-2` in depth on `path` and
+   `3.3e-4` on `cycle`; `k = 40` is `9.7e-6` / `8.5e-10`; `k = 80` is `2e-14`
+   on both. **The `k` needed grows like `n^{1.5}` in the same-sign sector**
+   because the top of the spectrum there is a continuum with gap `Theta(n^-3)`;
+   in the mixed sector `k = 20` is already at machine precision.
+2. **Memory is `k` times the exact route's** — the Krylov basis and the Ritz
+   vectors are both live — and the measured peak RSS is a further **1.7–2.5x**
+   above `2k 2^n`. That makes `n = 23` the wall on a 24 GiB machine, and it is
+   the size at which a number can be *produced*; the size at which it can be
+   *certified* is 22.
+3. The readout is the `l1` deviation curve. A per-label amplitude read from the
+   same object is what `shared.numerics.assert_amplitude_certified` refuses, and
+   nothing here changes that.
+**And a thing it does NOT cost, contrary to expectation:** the symmetrisation.
+Lanczos on `S = D^{1/2} K D^{-1/2}` and Lanczos in the `pi^{-1}` inner product
+(never forming `D^{+-1/2}`) agree in `T_reach` to `8.1e-14` over
+`{path, cycle} x {same, mixed} x q in {2,3,5} x n in {8,10,12}`, and the
+symmetric route still gives six correct digits in the depth at
+`sqrt(pi_max/pi_min) = 2.4e19`. The `eps*||u||` conditioning bound overstates
+this readout's error by ten orders because it is a **dense-matrix** bound and
+this operator has `n+1` nonzeros per row. Take the symmetric route; the reason
+is cost, not conditioning.
+
+### `edge_transfer` is a rank-2 PROJECTOR, and `_spread` does not use it
+**What:** `shared.kernels.edge_transfer(q, sector)` is idempotent with
+eigenvalues `{1,1,0,0}` in both sectors at `q = 2, 3`. `_spread` applies it as 8
+(same-sign) or 9 (mixed) general strided multiply-adds; a rank-2 factorisation
+`T = A B` needs one `2x4` contraction and one `4x2`.
+**Applies to:** every family — this is the shared kernel.
+**Speedup:** **1.3–1.9x at `n >= 22`, 1.0x at `n <= 20`** (bandwidth-bound
+there), measured `q = 2`, both sectors, both graph families, load 4.5–7.1.
+Quote it as "up to 1.9x at the sizes where anything is slow", not as a flat
+factor.
+**Costs:** none numerically (agreement `1.1e-15`), but **assert idempotence
+when factoring** — a future sector whose transfer is not a projector would
+otherwise silently get a rank-2 approximation of a rank-3 operator.
+**Not recommended, and why it looks tempting:** an assembled CSR matvec is
+faster still (3.8–6x over `apply_layer`), but it costs **41 s to build at
+`n = 22`** against a 55 s whole-Lanczos budget, and `12 (n+1) 2^n` bytes =
+1.05 GiB at `n = 22`, 4.4 GiB at `n = 24`. The rank-2 factorisation has neither.

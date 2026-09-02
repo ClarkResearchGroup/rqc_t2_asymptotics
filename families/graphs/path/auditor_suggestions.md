@@ -651,3 +651,154 @@ block the unit eigenvalue is simple."*
   (F91(b)) says multi-wall dies with `n`, but that argument uses
   `T_reach = Theta(n ln n)` and the strong cells have `Theta(n^2)`, so it does
   **not** transfer and I did not measure the mixed one.
+
+---
+
+# Review SP-K — 2026-09-02, Sammy Speedster (speed audit)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2),
+Apple M2, 24 GiB. **Every timing below was taken at 1-minute load average
+4.1–5.9**, i.e. not under the load-200 contention this box has seen; each
+`reach` record carries its own `load_at_start`. New code:
+`shared/solvers.py` and `families/graphs/rank_k_reach.py`. No file owned by
+another agent was touched.*
+
+### [speed] F103 — the rank-`k` Krylov route removes the DEPTH from the cost, and that is what this family's cap problem actually is — OPEN
+
+**Where:** new `shared/solvers.py`; driver `families/graphs/rank_k_reach.py`.
+Compare `additive.curve` / `additive.stage_exact`, which propagate the
+deviation row one layer at a time.
+
+**Finding.** The exact route here is `O(T * n * 2^n)` and **linear in `T`**,
+and the depths this family's notions are read at are `Theta(n log n)` weak and
+`Theta(n^2)` strong. So `2^n` is *not* what binds first — `T` is. Measured,
+`q = 2`, `k = 40`, `sym` gauge:
+
+| n | sector | matvec | rank-`k` build | depth readout | `T_reach(1e-3)` | exact route would need |
+|---|---|---|---|---|---|---|
+| 18 | same | 25.9 ms | 2.95 s | 0.11 s | 359 | 9.3 s |
+| 18 | mixed | 35.0 ms | 2.49 s | 0.14 s | 1113 | 39.0 s |
+| 20 | same | 126.9 ms | 12.10 s | 0.57 s | 406 | 51.5 s |
+| 20 | mixed | 154.4 ms | 11.72 s | 0.53 s | 1342 | **207 s — over the cap** |
+| 22 | mixed | 794.6 ms | 54.94 s | 1.92 s | 1589 | **1263 s — 10x over the cap** |
+
+**So the answer to "at least `n = 20`, right?" is: yes for `path`, and the
+route is not needed until exactly there.** Below `n = 20` the exact
+propagation route fits in the cap and should be preferred (it is exact). At
+`n = 20` mixed and above, the exact route does not fit and this one does, by
+`4x` at `n = 20` and `23x` at `n = 22`.
+
+**What it gives up, stated because a speedup without a cost is
+uncharacterised.** (1) It is an approximation at every `T >= k` — see F107 for
+how large `k` has to be here. (2) It costs `k`x the memory — see F108. (3) The
+readout is only the `l1` deviation curve; a per-label amplitude read out of the
+same object is the object `shared.numerics.assert_amplitude_certified` refuses,
+and nothing here changes that.
+
+**Suggested fix:** none needed in existing code — this is a new route, gated
+(`rank_k_reach.py gate path`: worst depth error vs the exact route over
+`n = 8,10,12`, `q = 2,3`, both sectors, is `9.5e-15` at `k = 80` and
+`2.1e-2` at `k = 20`). Decide whether it becomes standard; my recommendation is
+in F107.
+
+### [speed] F104 — `apply_layer` is 5.6x slower than an assembled CSR matvec and 1.4x slower than a rank-2 factorised one, and the reason is that the edge transfer is a rank-2 PROJECTOR — OPEN
+
+**Where:** `shared/kernels.py::_spread`, the 8-term (same-sign) / 9-term (mixed)
+loop over `terms`.
+
+**Finding.** `edge_transfer(q, sector)` is idempotent with eigenvalues
+`{1,1,0,0}` in **both** sectors and at every `q` I checked (2, 3): it is a rank-2
+projector. `_spread` applies it as up to 9 general strided multiply-adds where
+a rank-2 factorisation `T = A B` needs one `2x4` contraction and one `4x2`.
+Nonzeros per row of the assembled layer kernel are exactly `#edges + 1`
+(measured, `n = 8, 10, 12`, both families), so the operator is extremely sparse.
+
+Measured (`q = 2`, mean of 3, load 4.5–7.1):
+
+| n | family/sector | `apply_layer` | rank-2 tensordot | assembled CSR |
+|---|---|---|---|---|
+| 16 | path same | 5.86 ms | 3.28 ms (1.8x) | 0.79 ms (7.4x) |
+| 20 | path same | 122.7 ms | 122.6 ms (1.0x) | 22.3 ms (5.5x) |
+| 22 | path same | 985.6 ms | 771.1 ms (1.3x) | 257.9 ms (3.8x) |
+| 22 | cycle mixed | 1467.4 ms | 770.6 ms (1.9x) | 308.0 ms (4.8x) |
+
+Agreement with `apply_layer` is `1.1e-15` relative at every size.
+
+**The CSR route is the fastest matvec and is NOT the recommendation**, because
+its costs are elsewhere and they bite first: building the CSR took **41 s at
+`n = 22`** (against a 55 s whole-Lanczos budget) and the CSR itself is
+`12 * (#edges+1) * 2^n` bytes = 1.05 GiB at `n = 22`, 4.4 GiB at `n = 24`. The
+rank-2 factorisation has neither cost.
+
+**Suggested fix:** factor `edge_transfer` once at module scope
+(`A, B = rank2(T)`) and contract twice in `_spread` instead of looping the 8/9
+terms. Value-neutral, `1.3x`–`1.9x` at the sizes where anything is slow, `1.0x`
+at `n = 20` where the loop is already bandwidth-bound — so price it as "up to
+1.9x at `n >= 22`, nothing below `n = 20`", not as a flat speedup. **And assert
+idempotence when factoring**, so a future sector whose transfer is not a
+projector fails loudly rather than silently getting a rank-2 approximation of a
+rank-3 operator.
+
+### [speed] F107 — `k = 20` is NOT enough in this family's same-sign sector, and the reason is structural: the top of the spectrum is a continuum with gap `Theta(n^-3)` — OPEN
+
+**Where:** the proposal was "take `k` substantially larger than the 1–2 used by
+our asymptotic forms (maybe 20?)". Measured against the exact route,
+`depth_rel_err` at `eps = 1e-3`, `q = 2`:
+
+| n | sector | `k=10` | `k=20` | `k=40` | `k=80` |
+|---|---|---|---|---|---|
+| 8 | same | 1.9e-1 | 7.4e-4 | 2.1e-11 | 1.1e-14 |
+| 10 | same | 2.9e-1 | 2.4e-2 | 1.1e-7 | 1.3e-14 |
+| 12 | same | 5.0e-1 | 2.1e-2 | 9.7e-6 | 9.5e-15 |
+| 12 | mixed | 1.8e-2 | 1.3e-14 | 1.5e-14 | 1.5e-14 |
+
+and the leading Ritz value against the exact rate, same-sign, `q = 2`:
+
+| n | `k=20` | `k=40` | `k=80` | exact |
+|---|---|---|---|---|
+| 12 | 0.971672690 | 0.979305324 | 0.979340060 | 0.979340060 |
+| 14 | 0.976103514 | 0.981476081 | 0.983072487 | 0.983072487 |
+| 16 | 0.977191721 | 0.982700073 | 0.985641881 | 0.985641882 |
+
+**`k = 20` is 2% wrong in the DEPTH at `n = 10`–`12` and gets worse with `n`;
+`k = 40` is `1e-5`–`1e-7`; `k = 80` is machine precision.** The mixed sector is
+the opposite — `k = 20` is already at machine precision there, because the
+mixed dominant eigenvector grows like `q^{leading ones}` and the strong-argmax
+query row has `O(1)` overlap with it, so one Krylov step nearly finds it.
+
+**The mechanism, and it is this family's own recorded structure.**
+`README.md`: *"The top of the spectrum is a continuum, not an isolated mode,
+`g_out(1) ~ 3 pi^2 c/(n^2(n-1))`"*. Lanczos needs `~1/sqrt(relative gap)` steps,
+so `k ~ n^{1.5}`: `k = 30` at `n = 10`, `k ~ 85` at `n = 20`, `k ~ 110` at
+`n = 24`. That is affordable — the cost is linear in `k` — but it must be
+**stated as a function of `n`, not fixed at 20.**
+
+**Suggested fix:** do not hard-code `k`. `shared/solvers.py` deliberately gives
+`k` no default; use `assert_k_stable(build, k, rtol)`, which runs at `k` and
+`2k` and refuses if the leading rate moved. It is a *necessary* condition and
+says so. Recommended starting `k` for this family: `max(40, 3*n)` same-sign,
+`20` mixed.
+
+### [speed] F109 — the stationary-deflation guard, and it FIRES — APPLIED (in the commit that adds it)
+
+**Where:** `shared/solvers.py::rank_k(..., deflate=True)`;
+`rank_k_reach.py stage_deflation`.
+
+**Finding.** `w_0 = delta_b - pi` is orthogonal to `pi` exactly (it sums to
+zero), but roundoff reintroduces the component, Lanczos returns a Ritz value of
+`1.0`, and `1.0**T = 1.0` — so the reconstructed `eps_a(T)` **flattens to a
+clean constant** at large `T` and passes a plateau test. `PATTERN.md` 0.6 item 6
+by a different door.
+
+Measured, `k = 60`, `n = 10`, `q = 2`, `eps_a` at `T = 20000`:
+
+| family/sector | `lam_max` off | `lam_max` on | `eps_a(20000)` off | on | fired |
+|---|---|---|---|---|---|
+| path mixed | 1.000000000000 | 0.973427245893 | **1.97e-13 (flat)** | 3.8e-233 | yes |
+| cycle same | 1.000000000000 | 0.944721359550 | **4.44e-16 (flat)** | 0.0 | yes |
+| cycle mixed | 1.000000000000 | 0.952169042607 | **1.90e-15 (flat)** | 0.0 | yes |
+| path same | 0.973427245893 | 0.973427245893 | 4.46e-236 | 4.46e-236 | no |
+
+Fires in three of the four `(family, sector)` cells at `k = 60`; the `path`
+same-sign cell did not reach the spurious mode at this `k`, which is recorded
+rather than presented as a pass.

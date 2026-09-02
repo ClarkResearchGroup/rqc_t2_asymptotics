@@ -372,3 +372,150 @@ falling), and it is wrong in principle for the mixed sectors of
   one point, not a bound.
 - **The non-symmetric solve's noise floor above `n = 12`.** It grows (`3.0e-15`
   to `3.9e-14` over `n = 6..12` on `graphs/path`) and I did not fit it.
+
+---
+
+# Review SP-K — 2026-09-02, Sammy Speedster (speed audit)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2),
+Apple M2, 24 GiB. **Load at measurement is recorded on every row and in every
+`reach` JSON record**: the `k = 40` rows were taken at load 4.1–6.8, the
+`k = 80` rows at load 11–16 (other agents arrived mid-pass) and the `path`
+`n = 20` matvec is 5x slower in the second batch than the first for that reason
+— treat the `k = 80` wall-clock as an upper bound, not a measurement. New code:
+`shared/solvers.py`, `families/graphs/rank_k_reach.py`. No file owned by another
+agent was touched. Companion entries F103/F104/F107/F109 are in
+`families/graphs/path/auditor_suggestions.md`.*
+
+### [correctness] F105 — the largest eigenvalue of the same-sign block is NOT the rate this family's query row decays at, and reading `lam.max()` is wrong by 13–29% IN DEPTH — OPEN
+
+**Where:** any spectral route on this family that takes the top of the block.
+Found while building `shared/solvers.py`; it is now handled there by
+`RankK.leading_index`, but the fact is about the family, not about the solver.
+
+**Finding.** Same-sign, **odd** parity block (the block containing the
+`additive_strong` argmax `b = 1...10`), `q = 2`, `k = 120` Krylov, weight
+`|c_i| * ||v_i||_1` beside each Ritz value:
+
+| n | `lam_max` | weight on it | `lam` of the leading EXCITED mode | weight | depth error if `lam_max` is used |
+|---|---|---|---|---|---|
+| 10 | 0.944721360 | 1.8e-20 | 0.929442719 | 8.6e-1 | **28.7%** |
+| 12 | 0.957735027 | 7.2e-15 | 0.948803387 | 6.9e-1 | **21.7%** |
+| 14 | 0.965769650 | 2.8e-15 | 0.960110728 | 5.9e-1 | **16.9%** |
+| 16 | 0.971193977 | 7.8e-16 | 0.967387953 | 5.1e-1 | **13.4%** |
+
+The top of the block is orthogonal to this row **to machine precision** — a
+selection rule, not a small overlap. Three independent confirmations that the
+second column is the physical rate: (a) an exponential fit to the exact
+propagation `eps_a(T)` reproduces `0.960110728` / `0.967387953` to nine digits;
+(b) the Krylov residual on that pair is `0.0`/`4.4e-24`; (c) at `n = 16`,
+`0.971193977` is exactly `1 - eps_8 - eps_7` and `0.967387953` is exactly
+`1 - 2 eps_7` in this file's own free-fermion band
+`eps_k = [1 + 2c cos(2 pi k/n)]/n` — so both are genuine eigenvalues and the
+question is only which one the row excites.
+
+**This does not fire on `graphs/path`** (all four `n` show `lam_max` = leading
+excited, 0.00%) **nor on this family's mixed sector** (0.00% at
+`n = 10,12,14,16`). So it is one cell of four, which is exactly the shape that
+survives an audit done on a different cell.
+
+**Suggested fix:** two, and they are different questions.
+*(numerics)* Any route reading a rate off a spectrum must weight by the query
+row's overlap; `shared.solvers.RankK.leading_index` is the pattern.
+*(theory, and this is the one I cannot settle)* Is the vanishing overlap a
+theorem — a momentum/parity selection rule that kills the `{n/2, k}` two-wall
+states in a single-zero row — or a coincidence of this `b`? If it is a theorem
+it belongs in `theory.tex` beside the free-fermion spectrum, and it changes
+which `lambda_1` the odd-parity same-sign amplitudes should be quoted against.
+**I am not adjudicating this; it is flagged for the correctness auditor and the
+implementer.** What is certain is the measurement above.
+
+### [speed] F106 — the symmetrisation is NOT the wall on this family, and the two standing ways of locating it are both wrong, in opposite directions — OPEN
+
+**Where:** `CONVENTIONS.md`'s record that a symmetrised solve "returns silent
+noise past a family-specific crossover `n`"; `shared/numerics.py::amplitude_bound`.
+
+**Finding.** The brief's expectation was `sqrt(pi_max/pi_min) ~ q^n ~ 1e6` at
+`n = 20`, `q = 2`, with trouble near `n = 40`. Measured, both are off:
+
+1. **The base is not `q`, and it is sector-dependent.** `sqrt(pi_max/pi_min)`
+   is `((q+1)/(q-1))^{(n-2)/2}` same-sign and `(q^2-1)^{n/2}` mixed. At `q = 2`,
+   `n = 12` both give `2.4e2`/`4.2e2`; at **`q = 5`** they are **`7.6`** and
+   **`3.9e7`** — a factor `5e6` between two sectors of one family. A crossover
+   quoted from one sector does not transfer to the other.
+2. **`sqrt(pi_max/pi_min)` is not a bound on this readout at all.** The `l1`
+   readout's exposure is `2 eps (sum_a sqrt(pi_a))/sqrt(pi_b)`
+   (`solvers.l1_reconstruction_floor`), and `sum_a sqrt(pi_a)` can be up to
+   `sqrt(2^n)` — three decades at `n = 20` — which `kappa` drops entirely.
+3. **And that bound is loose by ten orders on a SPARSE operator.** Measured on
+   this family, mixed sector, `k = 40`, against exact propagation:
+
+   | n | q | `kappa` | `l1` floor (predicted) | measured depth error, sym gauge | row gauge |
+   |---|---|---|---|---|---|
+   | 14 | 7 | 8.5e10 | 1.2e-4 | 4.6e-13 | 2.5e-12 |
+   | 14 | 11 | 3.3e13 | 2.4e-2 | 2.0e-11 | 4.3e-11 |
+   | 14 | 15 | 1.9e15 | 1.0e+0 | 3.2e-10 | 4.7e-11 |
+   | 14 | 21 | 1.5e17 | 6.4e+1 | 6.3e-9 | 1.8e-8 |
+   | 14 | 31 | **2.4e19** | **8.3e+3** | **2.0e-6** | 2.2e-7 |
+
+   At `kappa = 2.4e19` — nineteen decades, past the point float64 "cannot work"
+   — the depth is still right to two parts in a million. The reason is
+   structural: `amplitude_bound` is a **dense-matrix** bound, and this layer
+   kernel has exactly `#edges + 1` nonzeros per row, so after `k` Krylov steps
+   a large entry's roundoff has reached only the `k`-ball around `b` in the
+   Hamming graph. The bound assumes it reached everywhere.
+
+**Which gauge to use, then: it does not matter, and that is a measured result.**
+Daniel's ordering (Lanczos on `S = D^{1/2} K D^{-1/2}`, similarity applied ONCE
+to the `k` Ritz vectors, depth taken on the `k` eigenvalues afterwards) and the
+`pi^{-1}`-inner-product route that never forms `D^{+-1/2}` agree in
+`T_reach(1e-3)` to **`8.1e-14` worst case** over
+`{path, cycle} x {same, mixed} x q in {2,3,5} x n in {8,10,12}` — eleven orders
+below the `k = 20` truncation error. **So take the symmetric route, because it
+is the cheaper one**, and note that the reason to take it is cost and not
+conditioning.
+
+**Suggested fix:** keep `l1_reconstruction_floor` as a *refusal* only (it is
+documented that way), and do not quote a crossover `n` from it or from `kappa`.
+The wall on these families is time and memory (F108), not the gauge.
+
+### [speed] F108 — the rank-`k` route's memory is `k` TIMES the exact route's, and the two walls arrive together at `n = 23` — OPEN
+
+**Where:** `shared/solvers.py::rank_k`; `budget.predict_bytes` call in
+`rank_k_reach.stage_reach`.
+
+**Finding.** The exact propagation route holds 2 vectors: `2 * 2^n * 8` bytes,
+`0.125 GiB` at `n = 23`. The rank-`k` route holds the Krylov basis `Q` **and**
+the Ritz vectors `W = Q^T Y` simultaneously: `2k * 2^n * 8`, `2.5 GiB` at
+`k = 20, n = 23` and `5.0 GiB` at `k = 40`. Measured peak RSS runs
+**1.7x–2.5x above the predicted figure** (`n = 20`: 1.54 GiB actual vs 0.62 GiB
+predicted; `n = 22`: 4.26 vs 2.50; `n = 23`: 4.44 vs 2.50) — the `Q.T @ Y`
+product has both operands and the result live at once. **The cost model in the
+`predict_bytes` call is wrong by that factor and should be `3k` or `4k`, not
+`2k`; recorded here rather than silently corrected because on these growth
+rates a 2x on one size is a 4x two sizes up.**
+
+Measured reach, `q = 2`, mixed sector (`load_at_start` on every record):
+
+| n | k | rank-`k` build | depth readout | peak RSS | exact route would need | certified depth error |
+|---|---|---|---|---|---|---|
+| 20 | 40 | 11.0 s | 0.47 s | 1.49 GiB | 110.6 s | 1.6e-7 (path) |
+| 22 | 40 | 55 s (path) | 1.9 s | 4.26 GiB | 1263 s | 2.8e-4 |
+| 23 | 20 | 55.3 s | 4.2 s | 4.44 GiB | 1996 s | **0.20 — REFUSED** |
+
+**`n = 23` is the wall and BOTH resources hit it at once.** At `k = 20` the
+answer is produced in 60 s but its own residual gate refuses it at 20%; at
+`k = 40` it would need ~110 s (at the cap) and ~9 GiB peak (against a
+`MEMORY_FRACTION` ceiling of 8 GiB, and against 7.5 GiB free+inactive when I
+checked). So **the size at which a number can be PRODUCED (`n = 23`) is one
+larger than the size at which it can be CERTIFIED (`n = 22`)**, and the reach
+that should be recorded is 22.
+
+**Suggested fix, and it moves the wall by 2–3 in `n`:** two-pass Lanczos. Pass 1
+stores no `Q` (three vectors) and yields `alpha`, `beta` and hence the Ritz
+values; pass 2 replays the recurrence and accumulates `w_T` directly for the
+handful of depths actually wanted, needing `O(|Ts| * 2^n)` instead of
+`O(k * 2^n)`. Cost is 2x the matvecs (cheap: the matvec is `< 20%` of the
+`k = 40` budget, the `O(k^2 N)` reorthogonalisation is the rest) and the
+reorthogonalisation coefficients replay from `k^2` stored scalars. That takes
+`n = 24`–`25` into range on this machine.

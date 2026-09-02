@@ -333,6 +333,12 @@ family now that LPS's single `n=24` point is exhausted (no second `n`
 exists below `n=2184` to fit against, and the argmax sweep covered only 28
 of `2^24` labels).
 
+**Rank-8 route:** gated on path; hypercube (n=4,8,16) and cycle (n=8,12,16)
+done and cross-checked against dense exact; LPS n=24 running; figure
+`figures/rank_r_addstrong_cayley.png`. Open: the error-bound finding above
+(`depth_error_bound` underestimates truncation error on hypercube n=16
+mixed, rank 8 -- filed for the speed/correctness auditors).
+
 ---
 
 ## The headline: you asked for a zero-free-parameter prediction. Here it is.

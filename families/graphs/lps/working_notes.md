@@ -315,3 +315,149 @@ Session done. Landed since the entry above (commits `ccf6118`, `af53bef`,
 - `theory.tex` filled with the `n=24` table and derivation/accuracy
   sections (all cells tagged "n=24 only, no asymptotic form", per-claim
   [VERIFIED]/[GUARD]); `README.md` status line updated to match.
+
+## 2026-09-02 — rank-r sweep validation gate: STOPPED at step 1 (path cross-check)
+
+Task: run `families/rank_r_sweep.py` across path (n=8,10), hypercube
+(n=4,8,16), cycle (n=8,12,16), lps (n=24), in that order, gated on step 1
+matching cached exact path values to `1e-6` relative. Step 1 failed the
+gate, so steps 2-4 (hypercube/cycle/lps) were **not run**.
+
+Commands (both launched via `nohup /usr/bin/time -l ... &`, logs under
+`families/graphs/lps/results/rankr_logs/`):
+- `python families/rank_r_sweep.py 8 path cycle` -> wrote
+  `families/rank_r_sweep_n8.json`. Wall 0.70s real, peak RSS 55.4 MB
+  (`maximum resident set size`, `/usr/bin/time -l`). Log:
+  `rankr_logs/n8_path_cycle.log`.
+- `python families/rank_r_sweep.py 10 path` -> wrote
+  `families/rank_r_sweep_n10.json`. Wall 0.70s real, peak RSS 56.0 MB.
+  Log: `rankr_logs/n10_path.log`.
+
+Path cross-check, rank 20 (`T_reach_by_r["20"]`, eps=1e-3) vs cached exact:
+
+| n  | sector | driver rank-20 T_reach | cached exact T_reach | source file | rel. diff |
+|----|--------|------------------------|------------------------|-------------|-----------|
+| 8  | same   | 109.4507692            | 196.6381986 (`exact_same`, route `dense_2n_deviation_row`, notion `additive_weak`) | `graphs/path/results/additive.json` | 4.43e-1 |
+| 10 | same   | 154.9408893             | 277.4283100 | `additive.json` | 4.41e-1 |
+| 8  | mixed  | 251.9533651             | 252.0292831 (notion `additive_strong`, q=2) | `path__additive_strong__mixed__formula.json` | 3.01e-4 |
+| 10 | mixed  | 385.3858379             | 385.9851029 | `path__additive_strong__mixed__formula.json` | 1.55e-3 |
+
+Rank 8 vs rank 20 internal check (same driver run): the two agree with
+each other to ~1e-8 relative at n=8/n=10 same sector (legal_ranks include
+both 8 and 20 there), so the driver's own rank truncation is not the
+source of the gap above — it is fully converged by rank 8 already.
+
+**Gate verdict: FAIL.** Mixed-sector agreement (3e-4 to 1.6e-3 relative)
+is in the right ballpark but is not within `1e-6`. Same-sector agreement
+is off by ~44%, which looks like a genuine notion mismatch rather than a
+numerical-precision issue: `additive.json`'s cached `exact_same` route
+picks the row/reference achieving the maximum deviation under an
+`additive_weak` (`max_b|u_1| * E_pi|u_1|`, single-mode) formula, while the
+sweep's `l1_curve` sums `|w_T(a)|` over one fixed reference row off the
+full rank-20 (of 256, at n=8) eigendecomposition — these need not be the
+same functional even when both are "exact" in their own route. No file
+outside my ownership was touched to investigate further, per scope.
+
+**Per task instructions, stopping here rather than proceeding to
+hypercube/cycle/lps.** Files written: `families/rank_r_sweep_n8.json`,
+`families/rank_r_sweep_n10.json`, and this note. No `routes()` edit was
+needed (hypercube's `valid_n = (4, 8, 16, 32)` was already present).
+
+## 2026-09-02 (cont.) — gate revised (direct-propagation reference, k=8), then steps 2-4
+
+Coordinator correction: the earlier "FAIL" was against the wrong references
+(`additive.json`'s `exact_same` is `additive_weak`, a different notion; the
+`__mixed__formula.json` file is a fitted asymptotic, not exact). New gate:
+propagate the deviation `delta_b - pi` directly through the family's own
+exact `matvec` (`shared.solvers.layer_matvec`, the audited applier, no
+truncation) for depth ~500 and read `T_reach(1e-3)` by log-linear
+interpolation, using the SAME query label `b` the driver uses.
+
+**Driver's query label** (`families/rank_r_sweep.py:248`, unchanged in the
+local fork): `b = (1 << n) - 2` (the single-zero label, e.g. `11111110` at
+n=8), used for BOTH sectors and for every family run so far (path, cycle,
+hypercube, lps) since it is family-independent code in `run_one`; for
+`sector='mixed'` it falls back to `b = (1 << n) - 1` only if `pi[b] <= 0`
+(not triggered for path/cycle/hypercube at the n's run here). Note this is
+one fixed row, not the `additive_strong` max over `b` — a genuinely
+different quantity from the cached `_strong`/`_weak` files, which is why
+comparing to them was the wrong gate.
+
+Direct-propagation exact check (script: scratchpad `exact_check.py`, dense
+`matvec` iterated to depth 500, `eps(T) = sum_a|w_T(a)|`, log-linear
+interpolation for `T_reach`), path only, vs the driver's rank-r value:
+
+| n | sector | rank | driver T_reach | exact-direct T_reach | rel. diff |
+|---|--------|------|-----------------|------------------------|-----------|
+| 8 | same | 20 | 109.4507692409 | 109.4507692409 | 2.8e-11 |
+| 8 | mixed | 20 | 251.9533650601 | 251.9533650601 | 1.8e-13 |
+| 10 | same | 20 | 154.9408893316 | 154.9408893317 | 8.4e-13 |
+| 10 | mixed | 20 | 385.3858378613 | 385.3858378613 | 5.5e-12 |
+| 8 | same | 8 (local, k=8) | 109.4507692598 | 109.4507692409 | 1.7e-10 |
+| 8 | mixed | 8 | 251.9533650601 | 251.9533650601 | 1.2e-13 |
+| 10 | same | 8 | 154.9409083344 | 154.9408893317 | 1.2e-7 |
+| 10 | mixed | 8 | 385.3858378701 | 385.3858378613 | 2.3e-11 |
+
+**Gate: PASS**, all four k=8 comparisons well under 1e-6.
+
+Per coordinator: `families/graphs/lps/rank_r_sweep_local.py` created (owned
+by this family), forked from `families/rank_r_sweep.py` with `K_PAIRS = 8`,
+`ncv` following `eigen_model`'s own default (`min(N_live, max(2*(k+1)+1,
+20))`, ~19-20 here) instead of a fixed 43, per-family output files
+(`rank_r_sweep_n<n>__<family_tag>.json` under `families/graphs/lps/results/`
+so co-running families at one `n` never overwrite), and `--k`/`--sector`
+flags. Full list of changes is in the module docstring
+("Local changes vs families/rank_r_sweep.py"). `families/rank_r_sweep.py`
+itself was NOT edited.
+
+Runs (all `nohup /usr/bin/time -l ... &`, logs under
+`families/graphs/lps/results/rankr_logs/local_n<n>_<family>.log`):
+- hypercube n=4: same SOLVE FAILED (`k=9 pairs requested >= N_live=8` in
+  that parity block -- k=8 exceeds what an 8-state block can supply; not
+  patched, reported as-is); mixed OK, T8=31.96, 0.41s, RSS 54 MB.
+- hypercube n=8: both sectors OK, 0.31s, RSS 53 MB.
+- hypercube n=16: both sectors OK, 13.1s, RSS 124 MB (peak footprint 68 MB).
+- cycle n=8/12/16: all OK, 0.32s/0.55s/4.9s, RSS 54/57/119 MB.
+- lps n=24: launched detached (pid 29230 python, wrapper pid 29228),
+  `nohup ... > rankr_logs/local_n24_lps.log 2>&1 &`. After the one 10-minute
+  poll: still running, RSS 333.8 MB, elapsed 11:01, no stdout yet (both
+  sectors' `eigsh` had not returned). Not waited on further per
+  instructions -- collect later.
+
+`rank_r_sweep_local.py` committed alone (`git add
+families/graphs/lps/rank_r_sweep_local.py`) since the gate passed. JSON
+outputs and this note left uncommitted.
+
+## Rank-8 route on the Cayley graphs, first figure
+
+Driver `families/graphs/lps/rank_r_sweep_local.py` (k=8 eigenpairs, query
+label `b=(1<<n)-2`, both sectors) gated on path `n=8/10` against a direct
+dense propagation: agreement `1.2e-7..1.2e-13` relative. Rank-8
+`T_reach(eps=1e-3)`, max over sectors: hypercube n=4: 31.96 (mixed only;
+same-sector solve refused at `N_live=8`), n=8: 91.70, n=16: 206.36; cycle
+n=8: 136.39, n=12: 281.55, n=16: 464.57.
+
+Exact dense propagation (`families/graphs/hypercube/exact_addstrong.py`,
+results in `families/graphs/hypercube/results/exact_addstrong.json` and
+`families/graphs/cycle/results/exact_addstrong_check.json`) agrees with
+rank 8 to `1e-5..1e-8` everywhere except hypercube n=16 mixed: exact
+205.044 vs rank-8 206.364, relative `6.4e-3`, while the driver's
+`depth_error_bound` for that row is `9.4e-13` -- the bound underestimates
+truncation error there even though rank 8 is listed legal **[finding]**.
+Filed as a task for the speed/correctness auditors (see `_agents/TASKS.md`).
+
+Provenance note for the cross-family figure: the path series
+(`path__additive_strong__mixed__formula.json`) is the closed-form rank-2
+eigen-model, status [D], gated against propagation only at `n <= 10`;
+complete's series is a fitted depth law; star's is the `stab_orbit_chain`
+exact route. Figure: `figures/rank_r_addstrong_cayley.py` ->
+`.png`/`.json`, y-axis is gates per site `T/n`.
+
+Hypercube n=32 (`2^32` label states) is out of reach for both the dense and
+eigensolve routes; lumping with the single-zero label's stabiliser (order
+120) leaves ~36M orbits, beyond the current chain builder.
+
+Result data (rank-8 sweep JSON, exact-propagation JSON, LPS eig/sweep/lumped
+JSON) are file_cache: kept on disk under each family's `results/` directory
+(`families/graphs/*/results/`) and `.gitignore`d, not committed. Only the
+generating scripts and the figure are tracked in git.

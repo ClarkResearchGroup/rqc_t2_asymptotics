@@ -8176,3 +8176,10 @@ Do this before treating `graphs/lps/lumped.py`'s `n=24` numbers as validated
 — they may currently be computing the lumped chain of a graph that is not
 quite the LPS graph `apply_layer` would build from the same `edges(p,r)`.
 Owner: whoever next touches `shared/orbits.py` or `graphs/lps/lumped.py`.
+
+**For the speed/correctness auditors:** `rank_r_sweep` `depth_error_bound`
+underestimates truncation error: hypercube n=16 mixed, rank 8, bound
+`9.4e-13` vs measured `6.4e-3` against dense propagation
+(`families/graphs/hypercube/results/exact_addstrong.json`). Determine what
+the bound measures (Lanczos residual vs truncation remainder) and fix or
+relabel.

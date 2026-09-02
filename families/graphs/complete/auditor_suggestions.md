@@ -574,3 +574,71 @@ records the gap.
   identified**, and the honest cell is `[2470 computed, 256 identified]` — the
   same two-number shape `perfect_matching`'s `identified_to` uses.
 - **I did not re-time anything under real contention.** Load was 2–9 throughout.
+
+## [speed] F-C1.9 — THE CROSS-SECTOR AUDIT, done against `perfect_matching/crosssector.py` as the template
+
+*Asked for directly. Verdict in one line: **`relative_strong`'s cross-sector
+step is genuine here and `additive_strong`'s is not**, and neither of them has
+ever answered `shared/notions.py`'s A1 question. Not PM's F55 in full — this
+family does take a max somewhere — but the same shape in the additive half.*
+
+**1. A1 is undeclared, and it is a THEOREM here.** `shared/notions.py::_sectors_for`
+refuses to collapse the sixteen orientation words onto two sectors unless
+`sector_collapse_licensed` is passed explicitly, because A1 is measured FALSE at
+even brickwork depth. **Nothing in `families/graphs/complete/` ever passes it,
+because nothing in this family calls `additive_error` or `relative_error` at
+all.** The answer is available and is not a measurement:
+`theory/convergence_reductions.tex` `lem:palindrome` part (3) gives A1 from
+(P_L) — the layer word being a palindrome in distribution — plus per-layer
+transposition invariance. This family's layers are **i.i.d. across depth** and
+each is one independent Haar gate, so (P_L) holds at **every** depth with no
+parity restriction, exactly as for `perfect_matching` and unlike brickwork,
+whose alternating offsets break (P_L). **Suggested fix: one sentence in
+`ensemble.py` and one field in each strong-notion JSON, `a1 = 'theorem,
+lem:palindrome(3), i.i.d. layers, every depth'`.** Undeclared and true is
+better than undeclared and false, but the whole point of the no-default is that
+the reader cannot tell which without doing this paragraph.
+
+**2. `relative_strong`: genuine, and it is the good half.**
+`relative_strong.stage_which_diagonal` propagates **all `n+1` weights in BOTH
+sectors** and takes the max, recording `winning_sector`, `mixed_over_same_nats`
+and each sector's own argmax and tie count. Mixed wins by `10.70 / 15.98 /
+26.71 / 37.47 / 59.15` nats at `n = 12/16/24/32/48`. That is a supremum, not a
+sector. Its limits are the two above: one depth per `n` (F-C1.6) and `q = 2`.
+
+**3. `additive_strong` / `measurable_strong`: not a supremum.** F-C1.5 above.
+And with the same-sign side computed correctly (`max` over all `n+1` weights
+rather than the `h = 0` row), the recorded field is wrong at more sizes than I
+first reported. `q = 2`, `eps_a`, both sectors exhaustive over `h`:
+
+| `n` | 16 | 24 | 32 | 48 | 64 | 80 |
+|---|---|---|---|---|---|---|
+| `mixed_wins_from_T`, **true** | 1 | 1 | 1 | **2** | **8** | **6** |
+| `mixed_wins_from_T`, recorded | 1 | 1 | 1 | 1 | — | — |
+| same-sign `max_h / h=0` peak | 1.4347 | 1.3895 | 1.2924 | 1.2092 | 1.2104 | 1.1959 |
+| mixed/same at `eps_a = 1e-3` | 105.5 | 223.7 | 337.5 | 562.6 | 787.8 | 1011.4 |
+
+So **the same-sign sector genuinely attains the additive strong max at
+`T = 1..7` when `n = 64` and `T = 1..5` when `n = 80`**, and the recorded `1`
+says it never does. The whole row above costs **5.1 s at `n = 80`** and 0.1 s
+at `n = 16` — `additive.tvd_rows` and `additive.mixed_curve`, both already in
+that file. It is the cheapest correctness fix on this list and it extends the
+recorded grid to `n = 80` at the same time.
+
+**4. Two files put a strong notion's name on a mixed-sector series.**
+`additive_strong.py` writes `notion='additive_strong', sector='mixed'` and
+`rank_ablation.py` writes `sector='mixed', notion='additive_strong'`. Both say
+`mixed` **in a field**, which is the standard `crosssector.py` sets and is
+better than PM's pre-`crosssector` state — but neither cites where the
+cross-sector step was taken, and per the table above the honest citation would
+have to carry a depth condition (`T >= 8` at `n = 64`). **Suggested fix:** a
+`cross_sector` field on each record, `'mixed wins from T=8 (additive.stage_strong_max,
+q=2, n<=80)'`, in the shape `crosssector.py` uses — including its
+`'mixed only'` value where no same-sign value exists.
+
+**5. `readouts.stage_definition_gate` is a gate on the FUNCTIONAL, not on the
+max.** It checks that this family's `eps_a`/`eps_r` per ROW equal
+`shared.notions.row_functionals`' at `n = 6, 8`, both sectors — a good gate,
+and the reason the units in §3 above can be compared at all. It is not, and
+does not claim to be, a gate on the max over rows or the max over sectors. Do
+not read it as covering the strong notions.

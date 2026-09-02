@@ -1113,3 +1113,135 @@ residue chains split further or built from the blocks (measured ~2.7x cheaper,
 **not taken** — it is a signed sum where the `rho` build is non-negative, and I
 would not trade entrywise relative accuracy for 2.7x without a gate that can
 see the difference).
+
+---
+
+# SP-C1, 2026-09-02 — `graphs/complete`: the reach of a NOTION is the reach of its label SEARCH
+
+**Conditions.** `/opt/miniconda3/envs/rqc-t2/bin/python` 3.14.7, numpy 2.5.2,
+Apple M2, 8 cores, 24 GiB, ~7.3 GiB available. **Load average 2.2–8.7, typically
+3–6; nothing here was taken at load 200.** Other agents live on the box for the
+second half, so `n >= 192` wall times are over-reads by ~10%; survivor sets,
+margins and RSS are not load-sensitive. Longest run 224 s (`n = 384`),
+deliberately, to bracket the cap. Landed: `families/graphs/complete/reach.py`,
+`reference/reach.json`, `tests/test_complete_reach.py` (17 tests, 1.4 s; suite
+651/14, was 634/14).
+
+## The transferable finding, and it generalises past this family
+
+**A board cell that looks like a compute wall was a SEARCH wall.** `complete`'s
+cells read `10` while `additive.mixed_curve` reached `n = 8192` in 46 s. Two of
+those `10`s were stale bookkeeping (the coordinator fixed them to 64). The rest
+is that every notion except `anticoncentration` is `max over n+1 query weights`,
+and the recorded value is the notion only as far as **which weight attains the
+max** is established. That step cost `O(n^4)` (additive) or `O(n^5)` (relative)
+where the value itself costs `O(n^2)` per depth.
+
+> **Standing question, added.** For any max-valued notion, ask *two* reaches,
+> never one: how far the VALUE computes, and how far the ARGMAX is established.
+> They differ by an order of magnitude here and by a factor of 40 in
+> `perfect_matching`. A single number in a cell has silently answered one of
+> them.
+
+## The construction: a `T`-independent exclusion certificate from PSD-ness
+
+Reusable wherever a family's layer is a mixture of tensor products of
+orthogonal projectors (`edge_averaged`, `uniform_random_matching`, any i.i.d.
+Haar-gate layer). Write `g_h(T) = K^T(b,b)/pi_b(b) - 1`. PSD makes it
+`sum_m lam_m^T c_{h,m}` with `c >= 0`, hence **exactly**
+
+    g_h(T) <= lam_1^(T-Tp) g_h(Tp)                            for T >= Tp
+    2 TVD(h,T) <= sqrt(g_h(2T)) <= lam_1^T sqrt(g_h(Tp) lam_1^-Tp)
+
+so `alpha_h = g_h(Tp) lam_1^(-Tp)` — from a sweep to a SHALLOW `Tp` — beats
+`beta = min_T eps(h*,T) lam_1^(-T)` on the cheap candidate row, and the whole
+depth axis collapses to one comparison of two numbers. **Sweep to `Tp ~ 3n`,
+claim over `Tdeep ~ 1.3 n^2`; the ratio is the speedup and it grows like `n`.**
+
+Measured on complete, `q = 2`: relative survivor set `= {h*}` exactly at
+`n = 32..256` both sectors (`n = 256`: 52 s mixed / 83 s same; `n = 384`: 224 s,
+three scripts), and at `q = 2,3,4,5` to `n = 96`. Peak RSS **0.15 GiB anywhere**.
+Against exhaustive: `n = 140` in one script for the relative search before.
+
+**What it gives up.** The additive side loses the `sqrt` — Cauchy–Schwarz halves
+the nats, so it is a **2.0x–3.8x pruning, not an identification**. The relative
+side loses nothing. It certifies an interval `[Tp, Tdeep]` and is silent below
+`Tp`. `Tp` is measured per sector (`3n` mixed, `6n`–`8n` same-sign) and a `Tp`
+too small costs survivors, never correctness.
+
+**`lam_1` must be an UPPER bound and must not come from a coincidence.** I took
+it from the `h = floor(n/2)` chain, which by the branching rule carries every
+distinct eigenvalue (`spectral.py`, gated `n = 6,8`) — so nothing rests on
+complete's unexplained `lam_1(mixed) = lam_1(same,even)`. Cost 0.31 s at
+`n = 192`. As a by-product that coincidence is now measured at `n = 48..256`
+(`4.4e-16`, `2.0e-15`) where the README had it at `n <= 20`. **A structural fact
+already written in a sibling module is usually cheaper than the measurement you
+were about to make on it.**
+
+## The numerical half: a dominance margin that decays is a licence that expires
+
+Same-sign `h = 0` dominance margin: `0.199 / 0.123 / 0.089 / 0.069 / 0.056 /
+0.040 / 0.023` nats at `n = 32/48/64/80/96/128/192` — `~6/n`, and the exhaustive
+sweep's own margin runs the same way. The mixed sector's `h = n-1` dominance
+goes `3.549 -> 1.848` over the same range. **So "the argmax is `h = 0`" and
+"the argmax is `h = n-1`" are facts of very different robustness in one family,
+and only the second is safe to extrapolate.** Upstream tried to prove the
+same-sign one (dual Hahn, stochastic ordering) and failed; this is why.
+
+> **Added to the list.** When a dominance claim is carried past its measured
+> range, quote the MARGIN and its trend, not the argmax. An argmax is a label;
+> a margin is the thing that runs out. (Adam reached the same rule from the
+> other side — *the margin, not the argmax, is the quantity to record*.)
+
+## Two of my own methods, corrected by being run
+
+1. **`chains.initial_masses` puts `delta_b` at `(k,l) = (h,0)`, not `(0,0)`.**
+   I read the diagonal at index `0` and got a "violation of half A" — a
+   theorem — at `n = 48`, with `log g = -inf` on the argmax row. It looked
+   like a real result for ten minutes. **A theorem contradicted by your own new
+   code is an indexing bug with probability ~1**; check the index against the
+   function that writes it before writing up the contradiction. `home_index` is
+   now a named function with that story in its docstring.
+2. **The margin I first reported was the wrong one.** I quoted
+   `alpha[h*] - max(runner-up, beta)`, which is `~0` by construction because
+   `alpha[h*] >= beta` always. The margin the exclusion actually uses is
+   `beta - max_{h != h*} alpha[h]` — the slack every EXCLUDED row has. Same
+   shape as a guard calibrated to the constant it guards: a margin measured
+   against a quantity that bounds it by construction is not a margin.
+
+## The cross-sector shape, seen a third time (PM F55, now complete)
+
+A strong notion is `max over BOTH sectors`. `complete`'s `relative_strong` does
+take a genuine max (both sectors, all `h`, `stage_which_diagonal`).
+`additive.stage_strong_max` compares the mixed max against the same-sign
+**`h = 0` row**, understating that sector by up to `1.4347x`, and
+`reference/additive.json:strong_max[n=48].mixed_wins_from_T = 1` is **wrong** —
+the true values are `1/1/1/2/8/6` at `n = 16/24/32/48/64/80`. Blast radius: that
+field only. Fix costs 5.1 s at `n = 80` with functions already in the file.
+
+And: **nothing in `graphs/complete` calls `shared/notions.py`'s
+`additive_error`/`relative_error`,** so A1 — which that module deliberately
+gives no default — has never been declared for this family. It is a THEOREM
+here (`lem:palindrome(3)`: i.i.d. layers of independent Haar gates make the
+layer word a palindrome in distribution at every depth), but nobody wrote it
+down. *Undeclared-and-true and undeclared-and-false look identical in a
+repository; that is the whole reason the default was removed.*
+
+> **Generalised.** Three families now have the pattern: the per-ROW functional
+> is gated against `shared/notions.py` and the MAX over rows and sectors is
+> not. Gating the functional is necessary and reads like sufficiency. Ask
+> separately: is the max taken, over what set, and where is that recorded.
+
+## Cost model corrections for this machine
+
+- complete's lumped sparse route: **1.9e7 state-depths/s** (9 nnz/row CSR
+  matvec, `S = (h+1)(n-h+1)`). Use this, not the `3e7` some cost predictions
+  in the family carry — the `3e7` is a different loop.
+- all-`h` additive sweep, both sectors, `tmax = 16n/34n`: **3.9 / 12 / 32 /
+  130 s** at `n = 64/96/128/192`. `O(n^4)`, empirically closer to `n^{3.4}`
+  below `n = 128` because scipy matvec overhead dominates small `S`.
+- `eigsh(k=3)` on the `h = n/2` symmetrised chain: 0.03 / 0.10 / 0.14 / 0.31 /
+  1.43 s at `n = 48/96/192/256(mixed)/384`. The dense `eigh` alternative is a
+  `9409 x 9409` factorisation at `n = 192`.
+- **Memory is not a wall anywhere on this family.** 0.15 GiB peak at `n = 384`
+  against an 8 GiB ceiling. Stop listing it.

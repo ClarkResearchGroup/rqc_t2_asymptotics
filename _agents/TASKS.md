@@ -7893,3 +7893,65 @@ apply to `star`'s and `cycle`/`path`'s argmax claims at the same time.
 **Owner:** a theorist. `theory/` deserves the pointer either way, since the
 document itself is not in this repo and its two dead ends are worth not
 re-walking.
+
+---
+
+## [speed, follow-up] Build `graphs/complete`'s block route — the diagonal readout only
+
+*Filed 2026-09-02 by Sammy Speedster (speed auditor). Filing does not notify
+anyone. See `families/graphs/complete/auditor_suggestions.md` F-C1.8 and
+`families/graphs/complete/working_notes.md`, "What a defensible `identified_to`
+entry would need".*
+
+**The state.** `families/graphs/complete/reach.py` (landed, `a71f371`) certifies
+the all-`h` label search — the step that decides whether a recorded number IS
+the notion — to `n = 192` in one script and `n = 256` in two, at every depth in
+`[3n, 1.3 n^2]`, `q = 2..5` to `n = 96`. It replaced an exhaustive sweep that
+reached `n = 64` (additive) and `n = 48` at one depth (relative). It is
+`O(n^4)`, propagation-based, and the wall is time.
+
+**The lever nobody has pulled.** `spectral.py`'s module docstring already states
+the structure: `spec(K|W_b) = U_{j <= min(h,n-h)} spec(B_j)`, each value once
+(Gelfand pair), blocks independent of `h`, gated against the dense route at
+`n = 6, 8`. With the symmetry-adapted (Hahn) coefficients,
+
+    g_h(T) = K^T(b,b)/pi_b(b) - 1 = sum_j sum_m lam_{j,m}^T c_{h,j,m},  c >= 0
+
+comes out of **one** eigendecomposition — every `h` and every `T`, no
+propagation, no floor, because nothing cancels. This is exactly
+`families/perfect_matching/block_chain.py`, which took that family's all-`h`
+search from a 16.94 GiB memo to 0.15 GiB and `n = 128` in **0.4 s**. On
+`complete` it should reach `n ~ 1000`.
+
+**Carry PM's warning, which is the whole reason to scope this narrowly.** The
+same expansion is catastrophic for the `l1`/additive readout: at `n = 64` it
+returned `2 max_b TVD = 4865` where the truth is `2.0`, because
+`1/sqrt(pi(b)) ~ 1e38` multiplies `O(1)` row entries. It agreed to `5e-15` at
+`n = 12`. **Build it for the DIAGONAL (relative) readout only, and gate it at
+`n = 64` against a recorded row — not at `n = 12`, where the failure cannot
+exist.** `reach.py`'s `stage_gate` is the shape: compare at every depth in the
+window, at the largest size with an independent answer.
+
+**Two smaller items in the same area, both cheap, neither mine to fix:**
+
+1. **`additive.stage_strong_max` is not a supremum** (F-C1.5, F-C1.9). It
+   compares the mixed max against the same-sign `h = 0` ROW, understating that
+   sector by up to `1.4347x`, and
+   `reference/additive.json:strong_max[n=48].mixed_wins_from_T = 1` is **wrong**
+   — the true values are `1/1/1/2/8/6` at `n = 16/24/32/48/64/80`. The fix is
+   `tvd_rows(n, q, 'same', len(Tm)).max(axis=0)` in place of the `h = 0`
+   propagation, plus a rename (the field computes
+   `mixed_beats_the_h0_row_from_T`). **5.1 s at `n = 80`**, and it extends the
+   recorded grid to `n = 80` at the same time.
+2. **A1 is undeclared in this family** (F-C1.9(1)). Nothing in
+   `families/graphs/complete/` calls `shared/notions.py`'s `additive_error` or
+   `relative_error`, so the `sector_collapse_licensed` argument — which that
+   module deliberately gives no default, because A1 is measured FALSE at even
+   brickwork depth — has never been answered here. It is a **theorem** for this
+   layer rule (`theory/convergence_reductions.tex` `lem:palindrome` part (3):
+   i.i.d. layers of independent Haar gates make the word a palindrome in
+   distribution at every depth). One sentence in `ensemble.py` and one field in
+   each strong-notion JSON.
+
+**Owner:** whoever next owns `graphs/complete`'s code. Item 1 is a correctness
+fix and should not wait for the block route.

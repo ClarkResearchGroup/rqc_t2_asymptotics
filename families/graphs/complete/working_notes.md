@@ -2472,3 +2472,74 @@ the code:** `q = 2,3,4,5`; `n = 64,128,256,512,1024,2048,4096`; `eps =
 0.1,0.01,0.001`; mixed sector, `additive_strong` (hence `measurable_strong` by
 `prop:meas`, not separately re-checked here — `additive.py`'s header names the
 reduction).
+
+---
+
+## What a defensible `identified_to` entry for this family would need (2026-09-02, Sammy)
+
+*Not written into `status/status.json` — the board is the user's, and a data
+cell cannot go green while `plots` is not done anyway. This is the note so
+whoever picks it up is not starting cold. The model is
+`status.json:identified_to.perfect_matching`, whose value is a per-notion
+`[n, T, prose]` triple that names **two steps with different ranges** and
+states the gap between them as a limit rather than smoothing it over.*
+
+`graphs/complete` has **no `identified_to` entry at all**. The chain of steps
+that would have to be in one, in order, with what each is established by:
+
+1. **The lumping is exact.** `chains.py`'s orbit chain vs the dense `2^n`
+   route: `reference/reduced_gate.json`, `n = 6, 8`, both sectors, every `h`,
+   depths 1..6, worst disagreement `2.1e-15`, plus detailed balance
+   `<= 1.7e-16` and the multiplicity-dropping corruption with its margin. A
+   THEOREM (strong lumpability under `S_n`) with a small-`n` gate.
+2. **`n+1` weights is `2^n` labels.** The layer commutes with `S_n`
+   (`<= 1.1e-16`), so rows at equal weight give equal curves. Same gate.
+3. **Half A: the global pair max is on a diagonal.** A theorem for
+   `edge_averaged` (Gram collapse), unconditional in `n, q, T`; re-measured at
+   `n = 4, 6, 8` with a negative control. **This is why `relative_*` costs
+   `n+1` chains and not `4^n` pairs.** Unbounded range.
+4. **A1: two sectors are all the sectors.** `lem:palindrome(3)`, i.i.d. layers
+   of independent Haar gates, every depth, no parity restriction.
+   **Undeclared anywhere in this family** — see `auditor_suggestions.md`
+   F-C1.9(1). Unbounded range once written down.
+5. **The all-`h` search: WHICH weight attains the max.** The only step with a
+   real `n` limit, and the one the entry is actually about.
+   - additive, exhaustive, both sectors: `n <= 64` (`additive.stage_argmax`),
+     `q = 3` to `n = 32`;
+   - relative, exhaustive, both sectors, ONE depth per `n`: `n <= 48`
+     (`relative_strong.stage_which_diagonal`), `q = 2`;
+   - **certified** (`reach.py`, `reference/reach.json`): relative, both
+     sectors, **every** depth in `[Tp, 1.3 n^2]`, `n <= 192` in one script and
+     `n = 256` in two, `q = 2..5` to `n = 96`. Additive is a 2–4x pruning
+     there, not an identification.
+6. **The cross-sector max.** `relative_strong`: genuine, `n <= 48`.
+   `additive_strong`: **not a supremum** (F-C1.5/F-C1.9), and correcting it
+   makes `mixed_wins_from_T` depth-dependent — `8` at `n = 64`, `6` at
+   `n = 80`, not `1`.
+
+So the entry, if written today, would be roughly
+
+    relative_strong  [48, one depth]  or [192, all depths in [Tp,1.3n^2]] with reach.py
+    additive_strong  [64, T>=1]  -- and the cross-sector step is NOT a max; see F-C1.5
+    relative_weak    [256]  -- same-sign h=0 dominance, certified; the VALUE
+                              computes to n=2470 on weight_chain_curve, so the
+                              honest cell is [2470 computed, 256 identified]
+    additive_weak    [64]   -- exhaustive; the certificate only prunes here
+
+with the **standing limit** that step 5's same-sign margin is `O(1/n)`
+(`0.199 -> 0.023` nats over `n = 32..192`), so unlike `perfect_matching`'s
+`h = 1` this family's `h = 0` dominance is a thin fact and the upstream
+repository's attempt to prove it (`ideas/complete_max_over_labels_proofs.md`,
+dual Hahn and stochastic ordering, both incomplete) failed for that reason.
+**Record it as a measured range with the proof gap named. Do not let it firm
+up into a claim of proof.**
+
+The single change that would move step 5 furthest is the **block route** —
+`spec(K|W_b) = U_{j <= min(h,n-h)} spec(B_j)` is already stated in
+`spectral.py`, and with the symmetry-adapted coefficients every `(h, T)` comes
+out of one eigendecomposition with no propagation and no floor. That is
+`perfect_matching/block_chain.py`, which took its family's all-`h` search from
+a 17 GiB memo to 0.15 GiB and `n = 128` in 0.4 s. Carry its warning: the same
+expansion is catastrophic for the `l1`/additive readout (`4865` where the truth
+is `2.0`, at `n = 64`), so build it for the diagonal readout only and gate it
+at `n = 64` against a recorded row, never at `n = 12`.

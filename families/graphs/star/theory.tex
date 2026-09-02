@@ -6,6 +6,8 @@
 \usepackage{multirow}
 
 \providecommand{\Err}{\operatorname{Err}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\TVD}{\operatorname{TVD}}
 
 \title{Star graph (\texttt{graphs/star}): statement of results}
 \date{}
@@ -14,10 +16,10 @@
 \maketitle
 
 %% ===================================================================
-%% Sections 1 and 2 only.  Section 1 is the summary table at q = 2 with
-%% the large-n scaling extracted; Section 2 is every row of that table
-%% at general q, one boxed T(n,q,epsilon) each, with the finite-n
-%% corrections the table drops.  Nothing else belongs in this file.
+%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
+%% before editing.  Section 1 is the table, Section 2 the boxes,
+%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
+%% ranges and status belong in Section 4, never beside a box.
 %%
 %% An empty subsection is an empty subsection.  Do not fill it with a
 %% description of what is missing.
@@ -45,12 +47,17 @@ Depths are in \textbf{layers}, and one layer is one gate.
   & relative   & $\tfrac{4}{3}n\,\ln\!\big(2.12132\,n/\varepsilon\big) + O(1)$ \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & \\
-  & measurable & \\
+  & additive   & $n\big(\ln n+\tfrac43\ln(1/\varepsilon)\big) + O(n)$ \\
+  & measurable & same as additive \\
   & relative   & $\tfrac{4}{3}n\,\ln\!\big(4^{\,n}/(3\varepsilon)\big) + O(n)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent
+The strong additive/measurable row's leading order is derived up to two
+constants fitted inside a logarithm (\S4); its remainder is $O(n)$, not
+$O(1)$ like the weak rows, because of that.
 
 \section{Asymptotic forms in full}
 
@@ -130,6 +137,20 @@ every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
+Define $K(q)=\dfrac{q^{2}+2}{2(q^{2}-1)}$. This row is \emph{not} of the form
+amplitude$\,\times\,\lambda_1^T$: the mixed sector's top two eigenvalues sit
+$\Theta(q^{-n})$ apart and their contributions to the readout nearly cancel,
+leaving an amplitude linear in $T$ (\S4). The depth to reach $\varepsilon$ is
+asymptotically
+\begin{gather}\label{eq:addstrongdepth}
+  \boxed{\;T(n,q,\varepsilon)\;=\;
+    n\left(K(q)\ln n+\frac{\ln(1/\varepsilon)}{1-q^{-2}}\right)\;}
+  \;+\;O(n)
+\end{gather}
+The measurable error (strong) is the same quantity, exactly and at every $n$
+and every depth: $\Err^{\mathrm{meas}}=\Err^{\mathrm{add}}$ at $k=2$
+(\texttt{prop:meas}).
+
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
@@ -141,5 +162,132 @@ The depth to reach $\varepsilon$ is
          {\ln\big(1/\lambda_1(n,q)\big)}\;}
   \;+\;O(n)
 \end{gather}
+
+\section{Where did the asymptotic formulas come from?}
+
+\textit{Every formula below shares the same general strategy: expand in small
+$\varepsilon$ and/or large $n$ along some particular path or order of limits,
+then take the resulting closed form and hope it generalizes to other paths.
+The purpose of this section is to present each calculation in some detail ---
+mostly math, with only as much text as the calculation needs.}
+
+\subsection{Dominant eigenspace}
+
+\subsection{Anticoncentration}
+
+\subsection{Relative Error (Weak)}
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\subsection{Relative Error (Strong)}
+
+\section{How accurate are they?}
+
+\textit{Accuracy is argued primarily from the theory side; a few supporting
+figures may be added later. For now, for each formula: along which path(s)
+the asymptotic expansion actually converges, and what its leading dropped
+term looks like.}
+
+\subsection{Dominant eigenspace}
+
+\subsection{Anticoncentration}
+
+\subsection{Relative Error (Weak)}
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+The argmax is the mixed sector's $b^*=(\text{hub }1,\text{ leaf weight }n-2)$,
+tie count $1$, runner-up ratio $0.34$--$0.51$: \textbf{[V]} $q=2,3,4$,
+$n=6$--$40$, all three $\varepsilon$, no exceptions.
+
+\textbf{The $(T-T_0)$ prefactor is load-bearing, not cosmetic.} Fitting the
+row as a plain amplitude times $\lambda_1^T$ (dropping its growth in $T$)
+gives a depth \emph{flat} in $n$ --- about $4.85$ gates/site over
+$n=16$--$40$ at $q=2$, $\varepsilon=10^{-2}$ --- instead of the $\ln n$
+growth \eqref{eq:addstrongdepth} carries; the $(T-T_0)$ factor supplies that
+growth entirely.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+$q$ & 2 & 3 & 4 & 5 & 7 \\
+\midrule
+$h(q)$ & 0.7718 & 0.9284 & 0.9650 & 0.9875 & 0.9950 \\
+$c(q)$ & 0.9752 & 0.7100 & 0.6600 & 0.6800 & 0.7500 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Both \textbf{[F]}, fit on the far window $T\in[90n,140n]$,
+$n=48$--$256$ at $q\le4$ and $n=48$--$160$ at $q=5,7$ --- never against a
+recorded depth-to-$\varepsilon$ crossing. $T_0$'s window is not stable above
+$q=3$: at $q=4$, $n=48$ it moves $0.60\to0.32$ between $[90n,140n]$ and
+$[200n,260n]$, because the cluster's second-neighbour handover depth grows
+like $q^4n$ and the far window still sees it there.
+
+\textbf{Star beats \texttt{graphs/complete} on this row despite a worse gap,
+and the reason is the amplitude, not the rate.} $\alpha\sim n^{-1/2+1/q^{2}}$
+\emph{decreases} with $n$ ($n^{-1/4}$ at $q=2$), where complete's
+strong-additive amplitude \emph{grows} like $n^{1/2}$. The two families carry
+the same amplitude exponents on every other closed row (log-amplitude
+coefficients $1.0$, $0.5$, $1.0$, $\ln4$) and differ there only through the
+rate $r=1-\lambda_1$; on this row the amplitude itself is where they differ.
+
+Ablation (stage E, $q=2$, $\varepsilon=10^{-2}$, layers; $n=16$ sits inside
+the second-cluster elbow and is excluded):
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+$n$ & exact & $+$shape & $+\alpha$ form & $+T_0$ form & $+$rate form \\
+\midrule
+24 & 283.37 & $-1.34$ & $+3.30$ & $-1.24$ & $-6.97$ \\
+32 & 391.66 & $-2.00$ & $+2.88$ & $-0.81$ & $-6.84$ \\
+40 & 502.05 & $-2.36$ & $+2.66$ & $-0.75$ & $-6.81$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Only $d_{\rm eigenvalue}$ stays flat and large --- the same
+missing $O(n^{-2})$ gap shift every other row here is missing --- while the
+other three shrink with $n$.
+
+Form against every recorded exact depth, $q=2$, $\varepsilon=10^{-2}$:
+ratio $1.0115$, $1.0025$, $1.0002$, $0.9991$ at $n=16,24,32,40$.
+
+\subsection{Relative Error (Strong)}
+
+\subsubsection*{Gates per site: the unit comparable across families}
+
+Writing $\tau=T/n$ and using $\ln(1/\lambda_1(n,q))\to(1-q^{-2})/n$:
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+& general $q$ & $q=2$ \\
+\midrule
+anticoncentration, relative weak & $\dfrac{q^{2}}{q^{2}-1}\ln n$ & $1.333333\,\ln n$ \\[4pt]
+additive, measurable weak & half the above & $0.666667\,\ln n$ \\[4pt]
+additive, measurable strong & $\dfrac{q^{2}+2}{2(q^{2}-1)}\ln n$ & $1.00\,\ln n$ \\[4pt]
+relative strong & $\dfrac{2q^{2}\ln q}{q^{2}-1}\,n$ & $1.848392\,n$ \\[4pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Anticoncentration and relative weak share one leading coefficient
+here even though \S2 gives them different amplitudes (\S\ref{sec:anti},
+\S\ref{sec:relweak}): the difference is inside the log, not in the $\ln n$
+growth. The additive/measurable strong row is $\Theta(\ln n)$ in $\tau$,
+putting star with \texttt{perfect\_matching} ($1.34$) and
+\texttt{graphs/complete} ($1.25$) --- against \texttt{graphs/cycle}
+($1.73\,n$) and \texttt{graphs/path} ($3.47\,n$), which are $\Theta(n)$ in
+$\tau$ on this row.
 
 \end{document}

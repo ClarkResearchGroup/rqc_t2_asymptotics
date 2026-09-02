@@ -51,8 +51,8 @@ in $\tau$ and the strong rows $\Theta(n)$ in $\tau$ (coefficients in \S4).
   & relative   & same as anticoncentration \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & \\
-  & measurable & \\
+  & additive   & $n\big(\tfrac54\ln n+\tfrac56\ln(1/\varepsilon)\big) + O(n)$ \\
+  & measurable & same as additive \\
   & relative   & $\tfrac{5}{6}n\,\ln\!\big(0.333333\cdot4^{\,n}/(n\,\varepsilon)\big) + O(1)$ \\
 \bottomrule
 \end{tabular}
@@ -60,10 +60,11 @@ in $\tau$ and the strong rows $\Theta(n)$ in $\tau$ (coefficients in \S4).
 
 \noindent
 Anticoncentration and relative error (weak) coincide exactly on this family
-(\S2.2); ``same as'' on the weak measurable row is \texttt{prop:meas} at
-$k=2$, exact at every $n$ and every depth. The strong additive/measurable
-row is blank: its shape is known (\S2.4) but one constant is still fitted,
-so it does not yet evaluate.
+(\S2.2); ``same as'' on the weak measurable row, and on the strong
+additive/measurable row, is \texttt{prop:meas} at $k=2$, exact at every $n$
+and every depth. The strong additive/measurable row's leading order is now
+derived (\S2.4); its remainder is $O(n)$, not $O(1)$ like every other row,
+because $T_0(n)$ is still fitted.
 
 \section{Asymptotic forms in full}
 
@@ -164,6 +165,16 @@ Measurable is the same quantity, exactly (\texttt{prop:meas}, $k=2$).
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
+Writing $\tau=T/n$ for gates per site,
+\begin{gather}\label{eq:addstrongdepth}
+  \boxed{\;T(n,q,\eps)\;=\;n\left(K(q)\ln n+\frac{\ln(1/\eps)}{\theta_1(q)}\right),
+  \qquad K(q)=\frac34\cdot\frac{q^2+1}{q^2-1}\;}
+  \;+\;O(n)
+\end{gather}
+with $\theta_1(q)=2(q^2-1)/(q^2+1)$ as in \S\ref{sec:rate}. The remainder is
+$O(1)$ in $\tau$, hence $O(n)$ here (\S4). Measurable is the same quantity,
+exactly (\texttt{prop:meas}, $k=2$).
+
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
@@ -249,24 +260,42 @@ quoted without that scope.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
-\textbf{Not closable: $T_0(n)$ is fitted, so \S\ref{sec:addstrong} is
-empty.} The shape is derived,
-\[
-\eps_a^{\rm mix}(T)=\lambda_1(n,q)^{T}\,b(n)\,\big(T-T_0(n)\big),
-\qquad T\ll\Theta(q^{n}),
-\]
-fitting the exact curve to $10^{-11}$ relative at $n\ge32$, every $q$, and
-confirming the local-rate identity $\rho=\lambda(1+1/(T-T_0))$ to nine
-digits. The amplitude
-\[
-b(n)\to c_q\sqrt n,\qquad
-c_q=\frac{2(q^2-1)^{5/2}\sqrt{2/\pi}}{q^2(q^2+1)}
-\]
-has \textbf{no fitted constant} ($c_q=1.24378/3.20961/5.11245/6.92763$ at
-$q=2,3,4,5$), verified against the fitted $b$ to $1+O(1/n)$ over
-$n=24..256$, $q=2,3,4,5$. $T_0(n)$ is $-1/b$ plus the trap direction's
-near-shell tail; it is not in closed form, so this row does not invert to
-$T(n,q,\eps)$.
+$K(q)$ in \eqref{eq:addstrongdepth} is \textbf{[D]}, and its $q$-dependence
+is checked rather than assumed: reading $C(n,q,\eps)$ (the $\ln n$
+coefficient) backwards off the exact mixed-sector curve, using the exact
+$\lambda_1(n,q)$, the successive-doubling slope of $C(n)\ln n$ converges to
+$K(q)$ within $0.30\%$--$0.53\%$ by $n=4096$, at every $q=2,3,4,5$
+($n=64..4096$, $\eps\in\{0.1,0.01,0.001\}$, mixed sector):
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+$q$ & 2 & 3 & 4 & 5 \\
+\midrule
+$K(q)$ & 1.2500 & 0.9375 & 0.8500 & 0.8125 \\
+slope, $n{=}2048{\to}4096$ & 1.2537 & 0.9414 & 0.8540 & 0.8168 \\
+reldiff & $0.30\%$ & $0.41\%$ & $0.47\%$ & $0.53\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent $K(q)$ does not depend on $T_0$'s value, only on
+$T_0=\Theta(n\log n)$; $T_0(n)$ itself is still \textbf{[F]}. Convergence is
+slow and looks like a failure before it is read correctly: at $q=2$,
+$\eps=10^{-2}$, $C(64)=1.616$ is $29\%$ above $K(2)$, but $(C-K)\ln n$ is
+\emph{flat} across six doublings ($1.52\to1.64$) --- that flatness, not
+$C$'s closeness, is what establishes \eqref{eq:addstrongdepth}.
+
+$O1(q,\eps)$ is \textbf{[F]}, measured per $(q,\eps)$, and is not a single
+constant: $(C-K)\ln n$ spreads $5\%$--$10\%$ across
+$\eps\in\{0.1,0.01,0.001\}$ at fixed $(n,q)$, shrinking like $1/\ln n$ out to
+$n=4096$. The mechanism is that $T_0/T$ has an $\eps$-independent limit but
+a rate of approach that does not. At $\eps=10^{-2}$:
+$O1=1.64/1.64/1.70/1.76$ at $q=2,3,4,5$.
+
+Verified range: $q=2,3,4,5$; $n=64..4096$; $\eps\in\{0.1,0.01,0.001\}$;
+mixed sector.
 
 \subsection{Relative Error (Strong)}
 
@@ -292,10 +321,15 @@ Writing $\tau=T/n$ and using $\ln(1/\lambda_1(n,q))\to2(q^2-1)/[(q^2+1)n]$:
 anticoncentration, relative weak & $\dfrac{q^2+1}{2(q^2-1)}\ln n$ & $0.833333\,\ln n$ \\[4pt]
 additive, measurable weak & half the above & $0.416667\,\ln n$ \\[4pt]
 relative strong & $\dfrac{(q^2+1)\ln q}{q^2-1}\,n$ & $1.155245\,n$ \\[4pt]
-additive, measurable strong & not closable ($T_0(n)$ fitted) & --- \\
+additive, measurable strong & $\dfrac{3(q^2+1)}{4(q^2-1)}\ln n$ & $1.25\,\ln n$ \\[4pt]
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent Unlike the other three rows, whose remainder is $O(1)$ layers, the
+additive/measurable strong remainder is $O(n)$ layers: $O1(q,\eps)$ is
+\textbf{[F]} and not yet resolved to a constant (\S\ref{sec:addstrong}
+above).
 
 \noindent \texttt{perfect\_matching} shares this graph but draws a whole
 matching per layer, not one edge: one of its layers is $n/2$ of these, so

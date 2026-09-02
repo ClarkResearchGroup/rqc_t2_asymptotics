@@ -1,0 +1,219 @@
+{
+ "generated_by": "families/rank_r_sweep.py",
+ "code_version": 1,
+ "q": 2,
+ "n_target": 20,
+ "k": 20,
+ "ncv": 43,
+ "eps": 0.001,
+ "approximate": true,
+ "probe_only": true,
+ "eps_unit": "2*TVD (l1 over the whole row)",
+ "error_unit": "relative depth error at eps, |T_r - T_exact|/T_exact",
+ "cost_seconds": 8.89469289779663,
+ "load_at_start": [
+  4.32666015625,
+  4.36572265625,
+  4.64111328125
+ ],
+ "rows": [
+  {
+   "family": "brickwork/open_boundary",
+   "cell": [
+    "path",
+    "alternating_disjoint"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": true,
+   "reason": null,
+   "layer_rule": "alternating_disjoint",
+   "layer_kind": "cycle",
+   "available_n_near_target": [
+    20
+   ],
+   "args": [
+    20
+   ],
+   "n": 20,
+   "mixture_size": 1,
+   "steps_per_call": 2,
+   "edges_per_call": 19,
+   "bytes_krylov": 360710144,
+   "bytes_state": 16777216
+  },
+  {
+   "family": "brickwork/periodic_boundary",
+   "cell": [
+    "cycle",
+    "alternating_disjoint"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": true,
+   "reason": null,
+   "layer_rule": "alternating_disjoint",
+   "layer_kind": "cycle",
+   "available_n_near_target": [
+    20
+   ],
+   "args": [
+    20
+   ],
+   "n": 20,
+   "mixture_size": 1,
+   "steps_per_call": 2,
+   "edges_per_call": 20,
+   "bytes_krylov": 360710144,
+   "bytes_state": 16777216
+  },
+  {
+   "family": "graphs/complete",
+   "cell": [
+    "complete",
+    "edge_averaged"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": true,
+   "reason": null,
+   "layer_rule": "edge_averaged",
+   "layer_kind": "layer",
+   "available_n_near_target": [
+    20
+   ],
+   "args": [
+    20
+   ],
+   "n": 20,
+   "mixture_size": 190,
+   "steps_per_call": 1,
+   "edges_per_call": 190,
+   "bytes_krylov": 360710144,
+   "bytes_state": 16777216
+  },
+  {
+   "family": "graphs/cycle",
+   "cell": [
+    "cycle",
+    "edge_averaged"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": true,
+   "reason": null,
+   "layer_rule": "edge_averaged",
+   "layer_kind": "layer",
+   "available_n_near_target": [
+    20
+   ],
+   "args": [
+    20
+   ],
+   "n": 20,
+   "mixture_size": 20,
+   "steps_per_call": 1,
+   "edges_per_call": 20,
+   "bytes_krylov": 360710144,
+   "bytes_state": 16777216
+  },
+  {
+   "family": "graphs/hypercube",
+   "cell": [
+    "hypercube",
+    "edge_averaged"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": false,
+   "reason": "no instance at n=20: this family's sizes are a discrete grid and the nearest available are []",
+   "layer_rule": "edge_averaged",
+   "layer_kind": "layer",
+   "available_n_near_target": []
+  },
+  {
+   "family": "graphs/lps",
+   "cell": [
+    "lps",
+    "edge_averaged"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": false,
+   "reason": "no instance at n=20: this family's sizes are a discrete grid and the nearest available are [24, 120, 2184, 2448, 4896]",
+   "layer_rule": "edge_averaged",
+   "layer_kind": "layer",
+   "available_n_near_target": [
+    24,
+    120,
+    2184,
+    2448,
+    4896
+   ]
+  },
+  {
+   "family": "graphs/path",
+   "cell": [
+    "path",
+    "edge_averaged"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": true,
+   "reason": null,
+   "layer_rule": "edge_averaged",
+   "layer_kind": "layer",
+   "available_n_near_target": [
+    20
+   ],
+   "args": [
+    20
+   ],
+   "n": 20,
+   "mixture_size": 19,
+   "steps_per_call": 1,
+   "edges_per_call": 19,
+   "bytes_krylov": 360710144,
+   "bytes_state": 16777216
+  },
+  {
+   "family": "graphs/star",
+   "cell": [
+    "star",
+    "edge_averaged"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": true,
+   "reason": null,
+   "layer_rule": "edge_averaged",
+   "layer_kind": "layer",
+   "available_n_near_target": [
+    20
+   ],
+   "args": [
+    20
+   ],
+   "n": 20,
+   "mixture_size": 19,
+   "steps_per_call": 1,
+   "edges_per_call": 19,
+   "bytes_krylov": 360710144,
+   "bytes_state": 16777216
+  },
+  {
+   "family": "perfect_matching",
+   "cell": [
+    "complete",
+    "uniform_random_matching"
+   ],
+   "n_target": 20,
+   "q": 2,
+   "reachable": false,
+   "reason": "building the layer spec did not finish in 8s -- the MIXTURE is the cost, not 2^n",
+   "layer_rule": "uniform_random_matching",
+   "layer_kind": "layer",
+   "available_n_near_target": []
+  }
+ ]
+}

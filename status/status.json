@@ -263,6 +263,20 @@
   "_stabchain": "stab_chain.py makes the per-label diagonal EXACT at any weight, so the argmax search is now exhaustive rather than assumed. 14 -> 64 for the mixed strong rows. additive/measurable WEAK are same-sign and untouched by this chain -- still 14.",
   "_two_windows": "stab_chain runs TWO exhaustive sweeps with different walls. stage_argmax (T<=40) is build-bound and reaches n=100 in 70.5s. stage_deep (T=4n) carries an extra power of n in the readout, overtakes the build between 80 and 100, and is 131s at n=100 -- over the 120s cap. So the number per row is set by WHICH window covers that row's quoted depths: additive/measurable strong need T<=26 (shallow suffices, n=100); relative strong needs T~1.5n (deep only, n=80). mixed_chain.py's single exhaustive_all_h field cannot hold two numbers -- SP4-followup.",
   "_what": "data = how far the VALUE was computed. identified_to = how far it was verified to BE the notion, as [max_n, max_T, note]. They differ by 73x in n and 129x in T on the strong rows. Adam C21 / F46-F52.",
+  "brick/open": {
+   "relative_weak": [
+    16,
+    null,
+    "q=2, even n. TWO claims: the dominant-label claim (exhaustive over 2^ceil(n/2) row classes to n=16, over all 2^n labels to n=10, exception at T<4) AND the diagonal collapse, which A1'' proves at ODD depth only for this layer rule and is measured to n<=16 at even depth. Above n=16 the value is eps_diag at ONE label: a lower bound on the notion. Adam F114."
+   ]
+  },
+  "brick/peri": {
+   "relative_weak": [
+    12,
+    null,
+    "q=2, even n. TWO claims: the all-symmetric even-bond wall class is the argmax ([V] n=6..12), and anticoncentration = relative_weak exactly ([V] n=6..12, n=4 an exception at 0.1296) -- that identity is what licenses reading the max off one entry. Above n=12 the value is a single-label lower bound. Adam F116."
+   ]
+  },
   "perfect_matching": {
    "additive_strong": [
     80,
@@ -288,6 +302,13 @@
     80,
     320,
     "q=2. Deep sweep T=4n, mixed; cross-sector step is the binding one. Adam F55."
+   ]
+  },
+  "star": {
+   "relative_weak": [
+    60,
+    null,
+    "q=2. Full max over all n leaf weights to n=60 (phase1.NFULL); from n=64 the max is over the 7-weight subset in leaf_weights(), recorded per-record as h_set. Adam F112."
    ]
   }
  },

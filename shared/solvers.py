@@ -70,6 +70,105 @@ import numpy as np
 SUGGESTED_K = 40
 
 
+#: `LAYER_RULE -> what the family's `layers(...)` returns`.  Mirrors
+#: `shared.registry.LAYER_RULES`.  **Dispatch on the DECLARED rule, never on
+#: the shape of the value**: `[[e1, e2]]` (a one-set layer) and `[[e1], [e2]]`
+#: (a two-set layer) and `[[[e1]], [[e2]]]` (a two-layer cycle) are three
+#: different operators and two of the three confusions are numerically silent
+#: -- row-stochastic, non-negative, same Haar limit, `||dK||_max = 0.81` with
+#: the diagonal moving by exactly `0.0` (`shared.kernels`, audit F3).
+LAYER_KIND = {
+    'edge_averaged': 'layer',
+    'uniform_random_matching': 'layer',
+    'alternating_disjoint': 'cycle',
+}
+
+
+def _is_edge(x):
+    return (isinstance(x, (tuple, list)) and len(x) == 2
+            and all(isinstance(v, int) and not isinstance(v, bool) for v in x))
+
+
+def spec_sites(spec, kind):
+    """ `n` read off the layer spec itself: `1 + max site index`.
+
+    Families do not agree on how `n` is spelled as an ARGUMENT -- `layers(n)`
+    for seven of them, `layers(p, r)` for `graphs/lps`, `layers(m)` for
+    `graphs/prism` -- so a sweep keyed on the argument name is not general.
+    The spec always names sites, so this is.
+    """
+    if kind == 'cycle':
+        return max(spec_sites(layer, 'layer') for layer in spec)
+    sites = [v for gateset in spec for e in gateset for v in e]
+    if not sites:
+        raise ValueError('layer spec names no sites')
+    return 1 + max(sites)
+
+
+def layer_matvec(spec, kind, n, q, sector):
+    """ `(matvec, steps_per_call)` for one family instance, built ONLY from the
+    family's declared layer spec and `shared.kernels`.
+
+    `kind` comes from `LAYER_KIND[family.LAYER_RULE]` and is never inferred.
+
+    `kind == 'layer'`   one call = one depth step; the depth-`T` kernel is the
+                      `T`-th power of this operator, so a spectral route is
+                      well posed on it.
+    `kind == 'cycle'`   one call = ONE PERIOD, the ordered product over the
+                      cycle. Brickwork's depth-`T` kernel is
+                      `... K_odd K_even K_odd K_even` and is NOT a power of any
+                      single layer, so there is no operator whose eigenvalues
+                      are the per-LAYER decay rates. The period operator is the
+                      thing that has an eigendecomposition, and every depth this
+                      route reports for such a family is therefore **in periods,
+                      not layers** -- `steps_per_call` is the conversion and is
+                      returned rather than left to the caller to remember.
+    """
+    from . import kernels as _K
+    if kind not in ('layer', 'cycle'):
+        raise ValueError(f'kind is "layer" or "cycle", got {kind!r}')
+    if kind == 'cycle':
+        # REFUSE a single layer passed as a cycle. `[even, odd]` with `even`,
+        # `odd` gate sets is a LAYER whose two gate sets get AVERAGED -- which
+        # is exactly the "average the two half-layers and take a power"
+        # corruption brickwork's phase0 runs deliberately, wearing the right
+        # variable name. Same guard as
+        # `families/brickwork/cycle_driver._check_cycle`, duplicated because
+        # `shared/` must not import `families/`; see that file's docstring,
+        # which stages `apply_cycle` for promotion into `shared/kernels.py`.
+        for layer in spec:
+            if layer and _is_edge(layer[0]):
+                raise ValueError(
+                    'this is a single LAYER (its elements are edges), not a '
+                    'layer CYCLE (whose elements are layers). Averaging a '
+                    'brickwork period into one layer and taking a power is '
+                    'row-stochastic, non-negative and Haar-convergent, so '
+                    'nothing downstream would announce it.')
+        layers = list(spec)
+    else:
+        layers = [spec]
+    shape = (2,)*n
+
+    def matvec(w):
+        cur = w.reshape(shape)
+        out = None
+        for lay in layers:
+            out = np.empty_like(cur)
+            _K.apply_layer(cur, lay, q, sector, out=out)
+            cur = out
+        return cur.reshape(-1)
+
+    return matvec, len(layers)
+
+
+def mixture_size(spec, kind):
+    """ How many gate sets one depth step averages over -- the multiplier on
+    every matvec, and the thing that makes one family unreachable. """
+    if kind == 'cycle':
+        return max(len(layer) for layer in spec)
+    return len(spec)
+
+
 def _live_mask(pi):
     """ The states the chain actually lives on.  `stationary` is exactly zero
     off the parity block (same-sign) and at the identity Pauli (mixed), and

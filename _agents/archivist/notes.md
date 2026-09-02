@@ -574,3 +574,66 @@ docstring says it is "REQUIRED of every caller of the public functions and has n
 inferable value". Three statements of one rule, two of them incompatible. Every
 family call site currently relies on the default being right for it, which it is
 — by coincidence rather than declaration. Flagged to the Manager.
+
+## Task — "port old repo's relative_weak code" — done 2026-09-02, turned out to be a no-op
+
+Daniel asked whether `graph_t2_simplified`'s `relative_weak` code is already
+here, prompted by `graphs/complete`'s board cell reading `[10, False]` against
+`anticoncentration`'s 256. **Answer: already ported, already extended past
+what upstream ever had, board is stale. Nothing copied this pass.**
+
+### The finding, for a future spawn asked this again
+
+Old repo's `tools/complete_graph_t2.py` gets `relative_weak` cheap for `K_n`
+because the automorphism group is the FULL `S_n`: a query label's `Stab(b)`
+orbit collapses `2^n` states to `O(n^2)` (`complete_stencil`), and the
+all-zeros label collapses further to an `O(n)` tridiagonal birth-death chain
+(`complete_weight_chain`/`complete_chain_curve`, log-space). **This repo's
+`families/graphs/complete/chains.py` + `spectral.py` + `phase1.py` +
+`gate.py` already are the adapted, generalized version** — every label, both
+sectors (old repo's construction has no sector concept at all), gated against
+the dense `2^n` route to `2.1e-15` at n=6,8, with teeth (`gate.py:stage_teeth`
+demonstrates the exact multiplicity-drop corruption C1 Class 1 warned about).
+`reference/phase1.json` (checked in) has the TRUE max-over-labels
+relative_weak/additive curve, both sectors, to **n=64** — not the board's 10.
+`working_notes.md`'s own entry (same day) already found n=64 is "a choice
+someone made, not a wall": the mixed sector's boundary row alone reaches
+n=8192 in 46s inside the cap. The same-sign h=0-dominance identification
+(what would let relative_weak ride the cheap route to ~n=2471) is measured
+in THIS repo's own sweep for n=8..64, tie count 1 — already past old repo's
+own "verified EXHAUSTIVELY for N<=24, NOT proven for general N"
+(`ideas/complete_max_over_labels_proofs.md`).
+
+**Lesson, generalizing beyond this task: a stale status.json cell can look
+exactly like a missing port.** Before treating "[10, False]" as a capability
+gap, check the family's OWN `reference/*.json` and `working_notes.md` — they
+had already outrun both the board and the source repo. Would have wasted a
+real port effort chasing something that doesn't exist to chase.
+
+**The one thing that IS genuinely still open, and it's theory not code:**
+old repo's `ideas/complete_max_over_labels_proofs.md` records two UNPROVEN
+routes (dual Hahn orthogonal polynomials; stochastic ordering / total
+positivity via Karlin-McGregor) for turning "h=0 dominates" from measured
+into a theorem at all n. Neither was finished upstream — it is an idea
+document, nothing to port. It does state a reusable cross-family principle
+worth keeping in shared theory if anyone writes it up: **the argmax label is
+whichever maximizes overlap with wherever the slow modes localize** — weight
+origin for K_n, parity sector for star, boundary for path. Matches what this
+repo independently found for star. Not yet written into any `theory/` file
+here; flagged to the Manager, not done.
+
+**Checked and ruled out for the other families named in the prompt** (so a
+future spawn doesn't re-check): `star` already has its own orbit reduction
+(`reduced.py`, n=448 reach) built independently HERE — old repo has no
+star-specific fast route at all, only the generic dense menu. `cycle`/`path`
+stuck at 10 on the board too, but old repo has nothing better for them
+either: `tools/figure_common.FIGURE_MAX_N` caps `linear`/`circle` at N=16 via
+the same dense route, because neither graph has `S_n`-scale symmetry (only
+dihedral). Nothing to port there. Brickwork was already fully covered in A6
+(2026-08-30) — no upstream rescue available there either.
+
+**Did not act on the reach gap myself.** `iggy-complete-addstrong` and
+`sammy-complete-reach` are both live in `families/graphs/complete/` right
+now, and `working_notes.md`'s dated entries suggest the n=64 -> larger
+extension is already in flight. Reported to Manager rather than re-running
+`phase1.py` myself and risking a collision.

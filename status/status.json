@@ -50,12 +50,12 @@
    ]
   },
   "form": {
-   "additive_strong": "no",
-   "additive_weak": "no",
+   "additive_strong": "partial",
+   "additive_weak": "partial",
    "anticoncentration": "done",
-   "measurable_strong": "no",
-   "measurable_weak": "no",
-   "relative_strong": "no",
+   "measurable_strong": "partial",
+   "measurable_weak": "partial",
+   "relative_strong": "partial",
    "relative_weak": "done",
    "spectral_gap": "done"
   },
@@ -109,12 +109,12 @@
    ]
   },
   "form": {
-   "additive_strong": "no",
-   "additive_weak": "no",
+   "additive_strong": "partial",
+   "additive_weak": "partial",
    "anticoncentration": "done",
-   "measurable_strong": "no",
-   "measurable_weak": "no",
-   "relative_strong": "no",
+   "measurable_strong": "partial",
+   "measurable_weak": "partial",
+   "relative_strong": "partial",
    "relative_weak": "done",
    "spectral_gap": "done"
   },

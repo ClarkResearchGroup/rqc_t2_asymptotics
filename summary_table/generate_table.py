@@ -35,14 +35,23 @@ lambda_* that step's dominant eigenvalue,
 
     size/n(n, eps)  =  ln(A(n)/eps) / r        for every row, amplitude A(n).
 
-r replaces the native spectral_gap row in the grid; it IS the converted gap.
-THIS TABLE THEN SHOWS EACH ROW'S OWN LEADING n-DEPENDENCE ONLY (eps and
-subleading amplitude structure folded into that row's remainder tag,
-exactly like every family's own O(1)/o(1) tag) -- for a polynomial
-amplitude A ~ c n^p, ln(A/eps)/r ~ (p/r) ln n; for an exponential one
-A ~ c (base)^n / n^k, ln(A/eps)/r ~ (ln(base)/r) n.  Both p (or base) and r
-come from the family's own document; the multiplication by 1/r is the one
-piece of arithmetic this script always does itself, never by hand.
+r replaces the native spectral_gap row in the grid; it IS the converted gap,
+shown as a bare number to two decimals, nothing else. THE PAGE IS DELIBERATELY
+BARE (Daniel: "Goal is to allow clean comparisons" / "none of the
+annotations ... need to be there right now"): every other cell shows ONLY
+its rounded leading coefficient and its form (coeff ln n or coeff n, bold
+iff not ln n -- see KNOWN_FORMS/row_form) -- for a polynomial amplitude
+A ~ c n^p, ln(A/eps)/r ~ (p/r) ln n; for an exponential one
+A ~ c (base)^n / n^k, ln(A/eps)/r ~ (ln(base)/r) n. No eps, no sublines, no
+footnote markers, no native gap formula/unit on the page. Everything that
+used to qualify a cell (provenance, subleading caveats like graphs/star's
+fitted-but-subleading h(q)/c(q), brickwork/open_boundary's error-order
+degradation, perfect_matching's dropped eps/Lambert-W term, the native
+spectral-gap formula/unit) is written to table_data.json instead -- "that
+file is now the record" -- and the fuller picture per row lives in that
+family's own theory.tex Section 4. Both p (or base) and r come from the
+family's own document; the multiplication by 1/r is the one piece of
+arithmetic this script always does itself, never by hand.
 
 SOURCES, do not hand-type a constant.
   - families/graphs/path/reference/asymptotics.json, key summary_rows: READ
@@ -175,10 +184,6 @@ def same_as(key):
     return {'kind': 'same_as', 'ref': key}
 
 
-def lambertw_row(provenance, remark=''):
-    return {'kind': 'lambertw', 'provenance': provenance, 'remark': remark}
-
-
 # ---------------------------------------------------------------------------
 # DATA.  q = 2.
 # ---------------------------------------------------------------------------
@@ -200,11 +205,16 @@ DATA['perfect_matching'] = {
                            'doc: theory_revised.tex \\S1 (1.172 sqrt n)'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
-    'strong_additive': lambertw_row(
-        'doc: theory_revised.tex \\S1 (2.6733 ln n - 1.0914 W_{-1}(-1.2646 eps); '
-        '\\S2 box eq:rv-addstrongexplicit has the same leading 2.6733 ln n, a '
-        'different o(1) structure -- self-flagged inconsistency inside the file, '
-        'not resolved here, leading order unaffected)'),
+    'strong_additive': given(
+        sp.Float(1.3367), 'ln n',
+        'doc: theory_revised.tex \\S1: full box is 2.6733 ln n - 1.0914 '
+        'W_{-1}(-1.2646 eps); this table drops the second, eps-dependent '
+        'term (a Lambert-W correction, not a simple O(1)/o(1) remainder) '
+        'and shows only the eps-independent leading coefficient, 2.6733/2 '
+        '= 1.3367 -- see theory_revised.tex \\S1 for the full two-term form. '
+        '\\S2 box eq:rv-addstrongexplicit has the same leading 2.6733 ln n, '
+        'a different o(1) structure -- self-flagged inconsistency inside '
+        'the file, not resolved here, leading order unaffected'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': expo(4, 'doc: theory_revised.tex \\S1 (14.64*4^n/n)'),
 }
@@ -439,53 +449,46 @@ def leading_coeff(family, row):
     raise ValueError(row['kind'])
 
 
-def fmt(x, nd=4):
-    xf = float(x)
-    s = ('%.*f' % (nd, xf)).rstrip('0').rstrip('.')
-    return s if s not in ('', '-') else '0'
+def fmt(x, nd=2):
+    """Display formatting ONLY -- always two decimals, no stripping (so an
+    integer value like 5 prints as 5.00, per Daniel's uniform-two-decimals
+    rule). Every check in run_checks() compares against full float
+    precision, never against this rounded string."""
+    return '%.*f' % (nd, float(x))
 
 
-def makecell(lines):
-    """Join lines into a \\makecell block (requires \\usepackage{makecell}
-    in the master document) so an internal linebreak cannot terminate the
-    tabular row early -- a plain '\\\\' inside a bare cell would do that."""
-    return r'\makecell{%s}' % (r'\\'.join(lines))
+KNOWN_FORMS = {'ln n', 'n'}
+
+
+def row_form(row):
+    if row['kind'] == 'poly':
+        return 'ln n'
+    if row['kind'] == 'expo':
+        return 'n'
+    if row['kind'] == 'given':
+        return row.get('form', 'n')
+    raise ValueError(row['kind'])
 
 
 def render_gap_cell(family):
-    r = R_FAMILY[family]
-    native_latex, native_unit = GAP_NATIVE[family]
-    r_latex = sp.latex(r)
-    return makecell([
-        r'\scriptsize $r=%s$' % r_latex,
-        r'\scriptsize $\approx%s$' % fmt(R[family]),
-        r'{\tiny $%s$}' % native_latex,
-        r'{\tiny (%s)}' % native_unit,
-    ])
+    """Daniel (second correction): the r row keeps its number, nothing
+    else -- no r=..., no native lambda_* expression, no per-layer/per-period
+    unit. Those live in GAP_NATIVE (kept in the source for documentation)
+    and in table_data.json, not on the page."""
+    return r'$%s$' % fmt(R[family])
 
 
 def render_amp_cell(family, measure):
     row = resolve(family, measure)
     if row['kind'] == 'open':
-        return r'\cellcolor{gray!12}{\footnotesize --}'
-    if row['kind'] == 'lambertw':
-        # perfect_matching strong_additive: leading ln n term is `given`
-        # (Daniel's anchor, 1.3367); the W_{-1} term is exact and shown
-        # alongside since it is the row's actual second term, not dropped
-        # like other rows' O(1)/eps corrections (it carries the eps
-        # dependence explicitly, which is the point of this one row).
-        return makecell([
-            r'\scriptsize $1.3367\ln n$',
-            r'{\tiny $-0.5457\,W_{-1}(-1.2646\varepsilon)$}',
-        ])
+        return r'\cellcolor{gray!12}{--}'
     c = leading_coeff(family, row)
-    form = 'ln n' if row['kind'] == 'poly' else ('n' if row['kind'] == 'expo'
-                                                  else row.get('form', 'n'))
-    lines = [r'\scriptsize $%s\,%s$' % (fmt(c), form.replace('ln n', r'\ln n'))]
-    remark = row.get('remark', '')
-    if remark:
-        lines.append(r'{\tiny %s}' % remark)
-    return lines[0] if len(lines) == 1 else makecell(lines)
+    form = row_form(row)
+    if form not in KNOWN_FORMS:
+        print('NOTE: unrecognised form %r on %s/%s -- bolding it and '
+              'flagging per the coordinator\'s instruction' % (form, family, measure))
+    body = r'%s\,%s' % (fmt(c), form.replace('ln n', r'\ln n'))
+    return (r'\textbf{$%s$}' % body) if form != 'ln n' else (r'$%s$' % body)
 
 
 def render_cell(family, measure):
@@ -574,9 +577,19 @@ def build_table_tex():
 
 
 def build_data_json():
+    """The record of everything the page no longer shows (Daniel: "table_data.json
+    keeps every provenance and reason string ... that file is now the
+    record"). Every field a row constructor accepts (provenance, remark,
+    the native gap formula/unit) is written here even where render_cell()
+    now prints only a bare number."""
     out = {}
     for f in FAMILY_ORDER:
-        out[f] = {'r': R[f], 'r_exact': sp.sstr(R_FAMILY[f])}
+        native_latex, native_unit = GAP_NATIVE[f]
+        out[f] = {
+            'r': R[f], 'r_exact': sp.sstr(R_FAMILY[f]),
+            'spectral_gap_native': native_latex,
+            'spectral_gap_unit': native_unit,
+        }
         for m in MEASURES:
             if m == 'spectral_gap':
                 continue
@@ -584,7 +597,10 @@ def build_data_json():
             entry = {'kind': row['kind'], 'provenance': DATA[f][m].get('provenance', '')}
             if row['kind'] in ('poly', 'expo', 'given'):
                 entry['gates_per_site_leading_coeff'] = leading_coeff(f, row)
-                entry['form'] = 'ln n' if row['kind'] == 'poly' else 'n'
+                entry['form'] = row_form(row)
+                remark = row.get('remark', '')
+                if remark:
+                    entry['remark'] = remark
             elif row['kind'] == 'open':
                 entry['reason'] = row['reason']
             out[f][m] = entry

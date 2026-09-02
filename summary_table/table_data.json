@@ -4,10 +4,13 @@
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.2407100588622746,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (0.30396 n; native T=4.4814 ln(.../eps) in LAYERS = 2/r, gates/site = T*(n-1)/(2n) -> (1/r) at leading order -- the (n-1)/n factor degrades the native O(n^-2) error to O(n^-1) after conversion, noted in the remark)"
+   "provenance": "doc: theory.tex \\S1 (0.30396 n; native T=4.4814 ln(.../eps) in LAYERS = 2/r, gates/site = T*(n-1)/(2n) -> (1/r) at leading order -- the (n-1)/n factor degrades the native O(n^-2) error to O(n^-1) after conversion, noted in the remark)",
+   "remark": "native error $O(n^{-2}\\ln)\\to O(n^{-1}\\ln)$ after size/$n$"
   },
   "r": 0.44628710262841953,
   "r_exact": "log(25/16)",
+  "spectral_gap_native": "\\lambda_1=\\tfrac{16}{25}\\cos^2\\tfrac{\\pi}{n}",
+  "spectral_gap_unit": "per period, $n{-}1$ gates",
   "strong_additive": {
    "kind": "open",
    "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- frontier work",
@@ -37,7 +40,8 @@
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.2407100588622746,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "",
+   "remark": "native error $O(n^{-2}\\ln)\\to O(n^{-1}\\ln)$ after size/$n$"
   }
  },
  "brickwork/periodic_boundary": {
@@ -49,6 +53,8 @@
   },
   "r": 0.8925742052568391,
   "r_exact": "log(625/256)",
+  "spectral_gap_native": "\\lambda_1=\\tfrac{256}{625}\\cos^4\\tfrac{\\pi}{n}",
+  "spectral_gap_unit": "per period, $n$ gates",
   "strong_additive": {
    "kind": "open",
    "provenance": "doc: theory.tex \\S1 -- blank",
@@ -90,6 +96,8 @@
   },
   "r": 1.2,
   "r_exact": "6/5",
+  "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{18}{5(3n+2)}",
+  "spectral_gap_unit": "per layer",
   "strong_additive": {
    "kind": "open",
    "provenance": "doc: README.md item 6",
@@ -127,13 +135,15 @@
  },
  "graphs/cycle": {
   "anticoncentration": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 5.0,
    "kind": "given",
    "provenance": "doc: theory.tex \\S4 (gates-per-site table): \"anticoncentration = relative weak: 5 ln n\""
   },
   "r": 0.4,
   "r_exact": "2/5",
+  "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{2(1-2c)}{n},c=\\tfrac{q}{q^2+1}",
+  "spectral_gap_unit": "per layer",
   "strong_additive": {
    "form": "n",
    "gates_per_site_leading_coeff": 1.73287,
@@ -153,19 +163,19 @@
    "provenance": "doc: theory.tex \\S4: \"relative strong: 3.46574 n\" (= graphs/path's additive_strong leading coefficient exactly -- a cross-family coincidence noted in both documents, not evidence of anything shared). Amplitude ~ q^{2n} = 4^n (the mixed sector's Haar-reference dynamic range for a PAIR readout), hence check base 4."
   },
   "weak_additive": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 2.5,
    "kind": "given",
    "provenance": "doc: theory.tex \\S4: \"additive = measurable weak: 2.5 ln n\" (matches README's kappa=0.674334, amplitude ~0.143121 n, p=1: (1/r)*1 = 2.5)"
   },
   "weak_measurable": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 2.5,
    "kind": "given",
    "provenance": ""
   },
   "weak_relative": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 5.0,
    "kind": "given",
    "provenance": ""
@@ -173,13 +183,15 @@
  },
  "graphs/path": {
   "anticoncentration": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 5.0,
    "kind": "given",
    "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth[\"anticoncentration, relative_weak\"] = \"5 n ln n\" (layers) / n"
   },
   "r": 0.2,
   "r_exact": "1/5",
+  "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{1}{5(n-1)}",
+  "spectral_gap_unit": "per layer",
   "strong_additive": {
    "form": "n",
    "gates_per_site_leading_coeff": 3.46574,
@@ -199,19 +211,19 @@
    "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth.relative_strong = \"6.93147 n^2\" (layers) / n"
   },
   "weak_additive": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 2.5,
    "kind": "given",
    "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth[\"additive_weak, measurable_weak\"] = \"2.5 n ln n\" (layers) / n"
   },
   "weak_measurable": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 2.5,
    "kind": "given",
    "provenance": ""
   },
   "weak_relative": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 5.0,
    "kind": "given",
    "provenance": "JSON: same leading_depth key as anticoncentration -- same LEADING value; theory.tex \\S1 states relative_weak = \"same as anticoncentration, +394.784/n\": coincide at leading order, differ by an O(1/n) shift (confirms STYLE_RESULTS.md's \"split\" classification for this family, not a contradiction of it)"
@@ -226,17 +238,21 @@
   },
   "r": 0.75,
   "r_exact": "3/4",
+  "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{3}{4n}",
+  "spectral_gap_unit": "per layer",
   "strong_additive": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 1.0,
    "kind": "given",
-   "provenance": "doc: README.md \\S \"additive_strong = measurable_strong\": shape alpha(T-T_0)lambda_1^T, T ~ [n/(1-q^-2)][(1/2+q^-2)ln n+ln(1/eps)], \"leading coefficient 1 at q=2\" (README's own words) -- the fitted h(q), c(q) enter alpha and T_0 (subleading), not this coefficient"
+   "provenance": "doc: README.md \\S \"additive_strong = measurable_strong\": shape alpha(T-T_0)lambda_1^T, T ~ [n/(1-q^-2)][(1/2+q^-2)ln n+ln(1/eps)], \"leading coefficient 1 at q=2\" (README's own words) -- the fitted h(q), c(q) enter alpha and T_0 (subleading), not this coefficient",
+   "remark": "h(q), c(q) fitted but subleading -- no O(1) term stated"
   },
   "strong_measurable": {
-   "form": "n",
+   "form": "ln n",
    "gates_per_site_leading_coeff": 1.0,
    "kind": "given",
-   "provenance": ""
+   "provenance": "",
+   "remark": "h(q), c(q) fitted but subleading -- no O(1) term stated"
   },
   "strong_relative": {
    "form": "n",
@@ -272,12 +288,18 @@
   },
   "r": 1.8325814637483102,
   "r_exact": "2*log(5/2)",
+  "spectral_gap_native": "\\lambda_*=0.4+O(1/n)",
+  "spectral_gap_unit": "per layer",
   "strong_additive": {
-   "kind": "lambertw",
-   "provenance": "doc: theory_revised.tex \\S1 (2.6733 ln n - 1.0914 W_{-1}(-1.2646 eps); \\S2 box eq:rv-addstrongexplicit has the same leading 2.6733 ln n, a different o(1) structure -- self-flagged inconsistency inside the file, not resolved here, leading order unaffected)"
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.3367,
+   "kind": "given",
+   "provenance": "doc: theory_revised.tex \\S1: full box is 2.6733 ln n - 1.0914 W_{-1}(-1.2646 eps); this table drops the second, eps-dependent term (a Lambert-W correction, not a simple O(1)/o(1) remainder) and shows only the eps-independent leading coefficient, 2.6733/2 = 1.3367 -- see theory_revised.tex \\S1 for the full two-term form. \\S2 box eq:rv-addstrongexplicit has the same leading 2.6733 ln n, a different o(1) structure -- self-flagged inconsistency inside the file, not resolved here, leading order unaffected"
   },
   "strong_measurable": {
-   "kind": "lambertw",
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.3367,
+   "kind": "given",
    "provenance": ""
   },
   "strong_relative": {

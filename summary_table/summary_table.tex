@@ -1,13 +1,11 @@
-\documentclass[9pt]{extarticle}
-\usepackage[a4paper,landscape,margin=0.5in]{geometry}
+\documentclass[11pt]{extarticle}
+\usepackage[a4paper,landscape,margin=0.7in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
-\usepackage{makecell}
 \usepackage[table]{xcolor}
 \usepackage{graphicx}
 \usepackage{array}
-\renewcommand{\arraystretch}{1.25}
-\sloppy
+\renewcommand{\arraystretch}{1.4}
 
 %% This file is a THIN WRAPPER. The table itself (table.tex) is generated
 %% by generate_table.py from the seven families' own documents/JSON -- see
@@ -23,6 +21,14 @@
 %%         --outdir summary_table
 %%
 %% Do NOT hand-edit table.tex; edit generate_table.py's DATA and regenerate.
+%%
+%% Daniel (session correction): "Really none of the annotations in the
+%% table need to be there right now. Goal is to allow clean comparisons."
+%% The page below is deliberately bare -- one number per cell, bold iff the
+%% row's form is not ln n. Every provenance/reason/remark string that used
+%% to annotate a cell is written to table_data.json instead (regenerated
+%% alongside this table), and the fuller picture per row -- ranges, fitted
+%% constants, caveats -- lives in that family's own theory.tex Section 4.
 
 \title{\vspace{-1.5em}Convergence rates across all seven families, one unit\vspace{-0.5em}}
 \author{}
@@ -30,45 +36,11 @@
 
 \begin{document}
 \maketitle
-\vspace{-2.5em}
+\vspace{-2em}
 
-\noindent\footnotesize
-\textbf{Unit: gates per site (circuit size $/\,n$), at $q=2$.} Every family's
-own $T(n,q,\varepsilon)$ box is stated in \emph{layers} (or, for
-brickwork/*, the dominant eigenvalue is stated per \emph{period} of two
-layers) -- and a layer means a different number of gates in different
-families, so a native-unit comparison would silently compare a
-perfect-matching layer ($n/2$ gates) against a graphs/* layer (1 gate)
-against a brickwork period ($n{-}1$ or $n$ gates). Every cell below is
-already converted; there is no parallel native-unit column.
-
-\medskip
-\noindent\textbf{The one identity behind every cell.} With $g$ = gates per
-the family's own native depth-step and $\lambda_*$ that step's dominant
-eigenvalue,
-\[
-  r \;:=\; \frac{n}{g}\,\ln\frac{1}{\lambda_*} \qquad\text{(decay rate per gate per site)},
-  \qquad
-  \frac{\text{size}}{n}(n,\varepsilon) \;=\; \frac{\ln\!\big(A(n)/\varepsilon\big)}{r}
-\]
-for amplitude $A(n)$ (the argument of that row's log). $r$ \emph{is} the
-converted spectral gap and is shown in place of a native gap row. Every
-other cell shows only its \textbf{leading} $n$-dependence
-($\tfrac{p}{r}\ln n$ for a polynomial amplitude $A\sim n^p$, or
-$\tfrac{\ln(\text{base})}{r}n$ for an exponential one $A\sim
-\text{base}^n$); $\varepsilon$-dependence and subleading structure are the
-same order as each family's own dropped $O(1)/o(1)$ remainder and are not
-shown, except on perfect\_matching's strong\_additive row, whose two-term
-(Lambert-$W$) structure carries $\varepsilon$ at this order by construction.
-\textbf{measurable $=$ additive exactly at $k=2$} (\texttt{prop:meas},
-\texttt{theory/convergence\_notions.tex}) on every family -- the two rows
-are never independent. Anticoncentration merges with weak\_relative on
-perfect\_matching, graphs/complete, graphs/cycle, and brickwork/periodic\_boundary
-(shown as identical rows); graphs/path and graphs/star keep them distinct
-(coincide at leading order on path, genuinely different on star -- see the
-generating script's per-row comments). \textbf{Blank cells are twelve open
-research questions, not twelve gaps in this table} -- see the accompanying
-report for what each is waiting on.
+\noindent\footnotesize Unit: gates per site (circuit size $/\,n$) at $q=2$;
+qualifications, ranges and provenance live in \texttt{table\_data.json} and
+each family's own \texttt{theory.tex} Section~4, not on this page.
 
 \bigskip
 

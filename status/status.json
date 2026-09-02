@@ -180,10 +180,10 @@
   "plots": "no",
   "theory": "done",
   "writeup": {
-   "additive_strong": "no",
+   "additive_strong": "done",
    "additive_weak": "done",
    "anticoncentration": "done",
-   "measurable_strong": "no",
+   "measurable_strong": "done",
    "measurable_weak": "done",
    "relative_strong": "done",
    "relative_weak": "done",

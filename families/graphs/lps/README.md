@@ -124,8 +124,12 @@ warning above.
 - `tests/test_lps_ensemble.py` (repo-level `tests/`, not under this folder --
   see `CONVENTIONS.md`) -- the checked-in version of the docstring's
   "VERIFIED, not just implemented" claim.
+- `theory.tex` -- statement of results; currently a stub, no results yet.
+- `theory_working_notes.tex` -- derivations, assumptions, open questions;
+  currently a stub.
+- `optimizations.md` -- family-specific tricks; currently a stub.
+- `working_notes.md` -- the long append-only record; currently a stub.
+- `auditor_suggestions.md` -- correctness/speed findings; currently a stub.
 
-Not yet present: `theory.tex`, `theory_working_notes.tex`,
-`optimizations.md`, `working_notes.md`, `auditor_suggestions.md`, and
-`reference/`. Per `families/README.md`'s per-family convention, these land
-when this family is picked up.
+Not yet present: `reference/`, `results/`. Per `families/README.md`'s
+per-family convention, these are created on first use.

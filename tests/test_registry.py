@@ -53,11 +53,11 @@ def test_grid_coordinates_are_on_the_declared_axes():
         assert rule in R.LAYER_RULES
 
 
-def test_the_grid_has_seven_filled_cells():
+def test_the_grid_has_eight_filled_cells():
     """ Pinned deliberately.  `families/README.md`: "This is the full set we
     care to handle for now. Adding an architecture is a deliberate decision,
     not a side effect of finding one in a source repo." """
-    assert len(R.GRID) == 7
+    assert len(R.GRID) == 8
 
 
 def test_every_alias_lands_on_a_declared_cell():

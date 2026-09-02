@@ -7859,3 +7859,37 @@ run; everything after was `.tex` and docstring prose.
 
 **Blocked-by:** nothing. **Blocks:** the plotted depth series gaining
 `n = 128`, which SF15 recorded as unreachable and which is now reachable.
+
+## h0-dominance-proof — make "h=0 dominates" a theorem, and test the cross-family principle — TODO — filed by Manager, 2026-09-02
+
+Surfaced by the archivist survey of `/Users/danielbelkin/vibecoding/graph_t2_simplified`.
+Nothing to port; this is a proof gap inherited, not a code gap.
+
+**Why it matters.** `graphs/complete`'s `relative_weak` is the max over PAIRS
+`(b,a)`, and the expensive part is the max over labels. `h = 0` is **measured**
+to dominate, tie count 1, over `n = 8..64` in this repo's own `phase1` sweep
+(`families/graphs/complete/working_notes.md` section 2.1). If that identification
+holds, the notion collapses onto the `h=0` tridiagonal birth-death chain
+(`spectral.py`, `O(n)` states, log space) and `reference/reduced_gate.json`
+already probes that route to `n = 2471, 3000`. **So the proof is worth roughly
+two orders of magnitude in `n` on a green cell.**
+
+**Prior art, and its limits.** Upstream's `ideas/complete_max_over_labels_proofs.md`
+records two routes, **neither completed**: dual Hahn orthogonal polynomials, and
+stochastic ordering / total positivity. Its own status line is *"verified
+EXHAUSTIVELY for N<=24, NOT proven for general N."* **This repo's measured range
+(`n = 8..64`) is already longer than upstream's**, so the honest statement here
+is a measured range with the gap named -- not a proof, and not upstream's number.
+
+**The reusable half, which may be the better attack.** The same document states a
+cross-family principle: the argmax label is whichever maximises overlap with
+**wherever the slow modes localise** -- weight-origin for `K_n`, parity sector for
+`star`, boundary for `path`. This repo found all three independently, so the
+principle has three confirmations it did not have upstream. If that is the
+mechanism, `h=0` dominance is a statement about where the slow modes sit, which
+may be provable directly and checkable far past any label sweep -- and it would
+apply to `star`'s and `cycle`/`path`'s argmax claims at the same time.
+
+**Owner:** a theorist. `theory/` deserves the pointer either way, since the
+document itself is not in this repo and its two dead ends are worth not
+re-walking.

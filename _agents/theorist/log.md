@@ -2876,3 +2876,59 @@ because it is a mathematical error and not an arithmetic one.
 > exact ratio at three `n` and three `q`, and the *relative* remainder scales at
 > the predicted power of `n` — a tolerance passes on a wrong correction, a
 > scaling does not.
+
+---
+
+## T-prism-1 (2026-09-02). Prism rung-transfer-matrix attempt: dead end at
+rank 1, recorded here per two-tier discipline (conclusions are in
+`families/graphs/prism/theory_transfer_matrix.tex`).
+
+Task PATTERN.md 13-19: generalise `graphs/cycle`'s closed-form `lambda_1(n,q)`
+to `graphs/prism` (`Y_m = C_m x K_2`) via an `m`-rung transfer matrix, 4-state
+alphabet `(a_i, a_{m+i})` per rung. Two things checked out and one did not.
+
+**What worked**: weight-parity conservation generalises trivially (the
+argument is per-edge and graph-independent — never used connectivity, so of
+course the rung structure adds nothing to it). The ring-swap involution
+(`Aut(Y_m)`'s extra `Z_2` factor beyond `D_m`) commutes with the layer kernel
+and the dominant eigenvector is an exact `+1` eigenvector of it, checked to
+`1e-15` at `n=6,8,10`.
+
+**What failed, and why it matters**: the natural next step — that
+swap-symmetry collapses the per-rung alphabet enough that `u_1` is a function
+of the coarse rung-difference variable `d_i = a_i XOR a_{m+i}` alone, hence a
+rank-1 object in a scalar transfer matrix, mirroring the cycle's single
+domain-wall sine profile — is FALSE. Grouping `n=6` even-parity labels by
+their `d`-pattern shows `u_1`'s within-group spread is 34-100% of its total
+range (table in the `.tex`). So swap-symmetry buys a factor of 2, not the
+collapse to a scalar the ansatz needed; a genuine 2-band (at least)
+per-rung structure survives. I did not find the further reduction in the
+time budgeted (LOW effort task) and did not force one — a `4x4` (or smaller)
+transfer eigenproblem was set up conceptually but never solved in closed
+form, because the ansatz that would have made it tractable (rank-1 in a
+scalar coordinate) is the thing that's false.
+
+**Numerics instead**: `n(1-lambda_1)` at `q=2`, `n=6..16` (dense to `n=10`,
+matrix-free ARPACK via `shared.kernels.apply_layer` as a `LinearOperator`
+beyond that — machine has no numpy on the default `python3`, used
+`/opt/miniconda3/bin/python3`): `0.7811, 0.7890, 0.7890, 0.7881, 0.7874,
+0.7868`. Not monotone (rises to a plateau at `n=8,10`, then falls), and two
+natural closed-form guesses both fail it: `a(2) = 2 a_cycle(2) = 0.8` is
+close at `q=2` (2%) but wrong by 17% at `q=3` (predicts 1.6, measures
+1.32-1.33 at `n=10,12`, not shrinking) — a coincidence, not a law. A plain
+`a + b/n^2` fit (the cycle's own correction order) is internally
+inconsistent across the last three points (`b=0.41` vs `0.53`, 30% apart).
+**No `a(q)` is asserted.** The second cluster of eigenvalues below `lambda_1`
+comes in EXACT real degenerate pairs at every `n` tested (not complex
+conjugates — checked before discarding the imaginary part), consistent with
+a two-band dispersion; whether that pairing is what's aliasing the
+`n(1-lambda_1)` sequence into non-monotonicity is unexamined.
+
+**Handover, if anyone picks this back up**: the right next move is probably
+not more rung-transfer-matrix algebra but a direct check of whether `u_1`
+is a bilinear (pair-of-domain-walls) object like the cycle's `eq:evec`, built
+separately on the outer and inner rings plus a rung-coupling term — i.e. try
+the cycle's own two-body ansatz (not a single-mode one) on each ring and see
+if a swap-symmetrised combination of the two matches `u_1` pointwise before
+trying to resolve the 2-band problem abstractly. That was not attempted here
+for lack of budget, not because it looks wrong.

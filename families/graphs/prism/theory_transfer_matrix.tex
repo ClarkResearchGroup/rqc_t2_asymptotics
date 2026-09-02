@@ -1,0 +1,140 @@
+%% ===================================================================
+%% Standalone section, Theorist, T-prism-1.  Not a full theory.tex --
+%% material for whoever merges families/graphs/prism/theory_working_notes.tex.
+%% Task: PATTERN.md 13-19, generalise the cycle's closed-form lambda_1(n,q)
+%% derivation (families/graphs/cycle/theory.tex sec:rate/eq:evec) to the
+%% prism Y_m = C_m x K_2 via a rung transfer matrix.  RESULT: the closed
+%% class structure generalises cleanly (\S1); the rung-Fourier-mode ansatz
+%% does NOT close in the form PATTERN suggested (\S2); the large-n rate
+%% a(q) is measured but not derived in closed form (\S3).  Every claim is
+%% tagged [DERIVED]/[VERIFIED]/[GUARD] per the Theorist's standing
+%% instructions.  Numerics: /opt/miniconda3/bin/python3 (the project
+%% python3 has no numpy on this machine), dense eig at n=6,8,10,12 and a
+%% matrix-free ARPACK (`scipy.sparse.linalg.eigs`, LinearOperator wrapping
+%% `shared.kernels.apply_layer`) at n=14,16, all within the 120s cap.
+%% ===================================================================
+
+\section*{Prism graphs: the rung transfer matrix, attempted}
+
+\subsection*{1. Closed classes: weight parity, and the rung structure adds
+nothing}
+
+\textbf{[DERIVED, unconditional]} Fix any graph and the same-sign edge
+kernel \texttt{edge\_kernel(q,'same')} (\texttt{shared/kernels.py}): on an
+edge $(u,v)$ whose endpoint labels agree ($00$ or $11$), the row is
+$(p,0,0,r)$ in the $(00,01,10,11)$ ordering --- the edge either does nothing
+or flips \emph{both} endpoints together, so $|\vec a|$ moves by $0$ or
+$\pm2$. On an edge whose endpoints disagree ($01$ or $10$), the row is
+$(0,\tfrac12,\tfrac12,0)$ --- the edge reshuffles between the two disagreeing
+states, which have the \emph{same} weight, so $|\vec a|$ is exactly
+unchanged. Either way $|\vec a|\bmod2$ is invariant under one edge
+application, for \emph{any} graph and \emph{any} choice of edge: this is the
+argument \texttt{graphs/cycle} and \texttt{graphs/path} both use, and it
+never touched the graph's connectivity. Consequently the prism's same-sign
+sector has exactly the same closed-class structure as every other
+\texttt{graphs/*} cell at $k=2$: two classes, $|\vec a|$ even and odd, and
+the rung edges (the one structural feature the prism adds over a bare cycle)
+contribute no new invariant. \textbf{This answers PATTERN 13's question
+directly: the rung structure adds nothing to the closed-class count.}
+
+\subsection*{2. The rung-Fourier-mode ansatz: what generalises, and what
+does not}
+
+\paragraph{Setup.} Write $m=n/2$, rungs $i=0,\dots,m-1$ with outer bit $a_i$
+and inner bit $a_{m+i}$, edge set $3m$ edges (outer ring, inner ring, rungs,
+\texttt{ensemble.py:edges}). One layer is $K_{\rm layer}=\frac1{3m}\sum_e
+\widehat K_e$, $\widehat K_e$ the edge kernel embedded on the rest of the
+space as identity. The natural per-rung state is $\sigma_i=(a_i,a_{m+i})\in
+\{0,1\}^2$, a 4-letter alphabet, and PATTERN's suggested ansatz is a single
+Fourier mode $k$ in the rung index $i$ times a fixed 4-vector: $f(\vec
+a)=\sum_i e^{2\pi\mathrm i kj/m}\,\phi(\sigma_i)$ or a real combination
+thereof, generalising the cycle's $k=1$ (really $\pi/n$, antiperiodic)
+sine mode.
+
+\paragraph{What is true.} \textbf{[VERIFIED, $n=6,8,10$, $q=2$, residual
+$\le3\times10^{-15}$]} $\mathrm{Aut}(Y_m)\supseteq D_m\times\mathbb Z_2$
+includes the ring-swap involution $\mathrm{SWAP}:a_i\leftrightarrow
+a_{m+i}$ (all $i$ simultaneously) --- it maps outer-ring edges to inner-ring
+edges and fixes the rung set, hence commutes with $K_{\rm layer}$. The
+dominant same-sign eigenvector $u_1$ (even-parity block, simple eigenvalue
+at every $n$ tested) is an exact $+1$ eigenvector of $\mathrm{SWAP}$: $\|
+\mathrm{SWAP}\,u_1-u_1\|_\infty\le3.6\times10^{-15}$ against
+$\|\mathrm{SWAP}\,u_1+u_1\|_\infty\sim0.3$--$0.5$ at $n=6,8,10$ (dense
+eigensolve of the full same-sign even block, built from
+\texttt{shared.kernels.apply\_layer}). So the top mode does live in the
+swap-symmetric channel, as the ansatz's ``one internal vector shared by
+outer and inner'' would require.
+
+\paragraph{What is false: the ansatz collapses one coordinate too far.}
+\textbf{[VERIFIED, $n=6$, $q=2$]} If $u_1$ were a Fourier mode in $i$ of a
+function of $\sigma_i$ \emph{alone} (as opposed to depending on the full
+sequence $(\sigma_0,\dots,\sigma_{m-1})$ through something richer than a
+one-step lattice sum), a necessary consequence would be that $u_1$ depends
+on a label only through the coarser \emph{rung-difference} pattern
+$d_i=a_i\oplus a_{m+i}\in\{0,1\}$ (swap sends $\sigma_i=01\leftrightarrow10$
+and fixes $00,11$; a swap-invariant single-rung function of $\sigma_i$ is a
+function of $d_i$ together with $\{00,11\}$-vs-mixed, but the two agreeing
+states $00,11$ are also related by the \emph{global} weight-parity flip and
+turn out empirically indistinguishable to $u_1$ --- see the grouping below).
+This is false: grouping the $n=6$ ($m=3$) even-parity labels by
+$(d_0,d_1,d_2)$ and reading off $u_1$'s range within each group,
+\[
+\begin{array}{c|cccc}
+d\text{-pattern} & (0,0,0) & (0,1,1) & (1,0,1) & (1,1,0)\\\hline
+u_1\text{ range within group} & 0.480 & 0.161 & 0.161 & 0.161
+\end{array}
+\]
+against a global range of $u_1$ of about $0.48$: the spread \emph{within
+one $d$-class} is $34$--$100\%$ of the total spread, so $d_i$ alone does not
+determine $u_1$ up to the claimed lattice sum. \textbf{The 4-state
+per-rung transfer matrix is real (it is what generates the swap-symmetric
+channel), but the dominant eigenvector is not a rank-1 object in it}: it
+retains genuine dependence on the finer outer/inner structure even after
+swap-symmetrisation, i.e.\ on at least a 2-component field per rung (matching
+PATTERN's ``$4\times4$ or smaller by rung symmetry'' -- the symmetry only
+gets the alphabet down to 3 swap-orbits per rung, not to the scalar the
+naive one-mode ansatz needs). \textbf{This is the place the ansatz fails},
+precisely as the task asked to identify: swap-symmetry is real and free, but
+it is not enough on its own to reduce the problem to a single scalar
+Fourier mode, and no further reduction was found in the time available.
+\textbf{Consequence: no closed-form $\lambda_1(n,q)$ or eigenvector was
+derived.} What follows is numerics only, reported as numerics.
+
+\subsection*{3. Large-$n$ rate: measured, not derived}
+
+\textbf{[VERIFIED numerically, $q=2$]} $n(1-\lambda_1(n,2))$, same-sign
+even-parity block, dominant nontrivial eigenvalue (checked simple and
+well-separated from the next cluster --- itself an exact real degenerate
+\emph{pair} at every $n$ tested, consistent with a genuine 2-band
+dispersion rather than a numerical artefact, since \texttt{eigs} returns
+those pairs as exactly equal reals, not complex conjugates):
+\[
+\begin{array}{c|cccccc}
+n & 6 & 8 & 10 & 12 & 14 & 16\\\hline
+n(1-\lambda_1) & 0.7811 & 0.7890 & 0.7890 & 0.7881 & 0.7874 & 0.7868
+\end{array}
+\]
+($m=n/2=3,4,5,6,7,8$: $n=6,8,10$ dense eigensolve of the full even block via
+\texttt{shared.kernels.apply\_layer}; $n=12,14,16$ matrix-free
+\texttt{scipy.sparse.linalg.eigs} on the same operator, \texttt{which='LR'}.)
+
+\textbf{Two closed-form guesses were tested against this and both fail.}
+\textbf{[GUARD]} (a) $a(2)\overset?=2\,a_{\rm cycle}(2)=2(1-2\cdot\tfrac25)=
+0.8$: close at $q=2$ (within $2\%$) but at $q=3$ the same hypothesis
+predicts $2(1-2\cdot0.3)=1.6$ against the measured $n(1-\lambda_1)=1.320,
+1.332$ at $n=10,12$ --- off by $17\%$ and not shrinking between those two
+points, so the factor-of-2 relation to the cycle's own rate is not a real
+law, only a coincidence at $q=2$. (b) A single $a+b/n^2$ fit (the cycle's
+own correction order) to the last three $q=2$ points is internally
+inconsistent: fit to $(n=12,14)$ and $(n=14,16)$ gives $b=0.41$ vs.\ $0.53$
+respectively, a $30\%$ disagreement, and the sequence is not even monotone
+(it rises from $n=6$ to a plateau at $n=8,10$, then falls). \textbf{No
+extrapolated $a(2)$ is asserted.} The data is consistent with $a(2)$
+somewhere in $[0.78,0.79]$ and \emph{shrinking} past $n=10$, but whether
+that is convergence to a constant with an $O(1/n)$ (not $O(1/n^2)$) term,
+an even/odd-$m$ splitting into two interleaved sequences, or residual
+level-crossing contamination from the nearby degenerate pair, is not
+resolved. \textbf{This is the honest state of PATTERN 13-19 on this
+family}: the rate is measured to four digits at six sizes and matches
+neither of the two most natural guesses, and the transfer-matrix ansatz
+that would explain it in closed form does not close at rank 1.

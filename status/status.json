@@ -177,7 +177,7 @@
    "relative_weak": "done",
    "spectral_gap": "done"
   },
-  "plots": "no",
+  "plots": "done",
   "theory": "done",
   "writeup": {
    "additive_strong": "done",

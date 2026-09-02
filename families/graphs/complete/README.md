@@ -8,8 +8,11 @@ sector, **2.5b landed in BOTH sectors** (same-sign `eigenvector.py`, mixed
 done** — the additive amplitude is *derived* from the same eigenvector with no
 `erf` closure in it — and **section D (`relative_strong`) is done**, because
 half A of its reduction is a theorem for this layer rule. **All nine notions
-now have a form.** Open: the `O(1)` term of the same-sign amplitude,
-`additive_strong`'s two fitted constants, and one proof (below).
+now have a form, and `additive_strong`'s depth law is now general-`q` code**
+(`additive_strong.py`, item 6, 2026-09-02): `gates/site -> K(q) ln(n)`,
+`K(q) = 0.75(q^2+1)/(q^2-1)` `[D]`, verified `q = 2,3,4,5`. Open: the `O(1)`
+term of the same-sign amplitude, `additive_strong`'s `O(1)` term (`T_0(n)`,
+still `[F]`), and one proof (below).
 **Aliases elsewhere:** upstream calls it `complete` too. **Do not read
 `figure_common.FIGURE_MAX_N['complete'] = 20` as a reach** — it is where an old
 cluster run stopped, and it is wrong by more than an order of magnitude.
@@ -230,6 +233,43 @@ and that ambiguity is what made it a question rather than a lookup whether the
    `T_0(n)` is still `[F]`. It is `-1/b` plus the trap direction's near-shell
    tail — the `O(sqrt(kappa_q/n))` piece `stage_additive_shape` names.
 
+   **The depth law itself is now general-`q` code** (2026-09-02,
+   `additive_strong.py`). Solving `eps_a = eps` for `T` self-consistently
+   (`ln A = ln b + ln(T-T_0)`, needing only `T_0 = Theta(n log n)` — the same
+   order as `T` — not its constant, so `ln(T-T_0) = ln T + O(1)`):
+
+       gates/site(n,q,eps)  ->  K(q) ln(n)  +  O1(q,eps)  +  ln(1/eps)/theta_1(q)
+       K(q) = 1.5/theta_1(q) = 0.75 (q^2+1)/(q^2-1)                        [D]
+
+   `1.25 / 0.9375 / 0.85 / 0.8125` at `q = 2,3,4,5`. **`K(q)`'s `q`-dependence
+   sits entirely in `theta_1(q)`** — the `1.5` (`0.5` from `ln b`, `1` from
+   `ln(T-T_0)`) is a property of powers of `n`, not of `q` — and this is now
+   checked, not assumed: the successive-doubling slope of `C(n) ln(n)`
+   (`C` the `ln n`-coefficient read backwards off the exact mixed-sector
+   curve, after removing the `ln(1/eps)` piece with the EXACT finite-`n`
+   `lambda_1`) converges to `K(q)` to `0.3%–0.5%` by `n = 4096`, at every
+   `q = 2,3,4,5` (`n = 64..4096`, `eps in {0.1,0.01,0.001}`) — the same
+   flatness diagnostic that read `1.25` off the `q=2` data (`working_notes.md`
+   2026-09-02), now general.
+
+   **`O1` is not a clean `eps`-independent constant at reachable `n`** —
+   new since the `q=2`-only measurement. `(C-K) ln(n)` differs by `5%–10%`
+   relative across `eps in {0.1,0.01,0.001}` at fixed `n`, shrinking only
+   slowly (roughly `1/ln n`) out to `n = 4096`, at every `q`. The mechanism is
+   the same finite-`T_0/T` effect already flagged as "still creeping": the
+   ratio's `n -> infinity` limit is `eps`-independent (the `ln(1/eps)` term in
+   `T` is subdominant to `1.5 ln n` there), but the rate of approach is not,
+   so at reachable `n` the `O1` this file measures is reported *per* `eps`,
+   not as one number. At `eps = 1e-2`: `1.64 / 1.64 / 1.70 / 1.76` at
+   `q = 2,3,4,5` — creeping up mildly with `q`, unlike `K(q)` itself.
+   `predict_T`/`predict_gates_per_site` (`additive_strong.py`) take this `O1`
+   as an explicit argument (default `0`, the pure derived asymptote) rather
+   than hard-coding it, and `stage_forward_check` calibrates it at the
+   largest `n` reached and checks back down the grid: `+1.0%` to `+1.5%`
+   relative at `n = 64` closing to `0.00%` at `n = 4096` (by construction, all
+   four `q`), i.e. under half a layer of residual at the smallest `n` tested.
+   `T_0(n)` itself was not derived by this step and stays `[F]` above.
+
    **The rank ablation locates the derived asymptote's overshoot** (2026-09-02,
    `rank_ablation.py`, `results/rank_ablation.json`,
    `figures/complete_rank_ablation.png`). Replacing the moment operator with a
@@ -322,6 +362,17 @@ and that ambiguity is what made it a question rather than a lookup whether the
   ablation reads; `stage_gap` reports `lambda_1-lambda_2` against the float64
   floor. Writes `results/rank_ablation.json`; plotted by
   `figures/complete_rank_ablation.py`.
+- `additive_strong.py` — **the depth law, general `q`** (item 6, 2026-09-02):
+  solves `eps_a^mixed(T) = eps` for `T` self-consistently to get `gates/site
+  -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q)`, `K(q)` `[D]` and
+  `q`-independent in its derivation, `O1` `[F]`/measured per `(q,eps)`.
+  `stage_depth_law` reads the coefficient backwards off `additive.mixed_curve`
+  (EXACT `lambda_1` via `spectral.weight_chain_gap`, ASYMPTOTIC amplitude
+  `mixed_eigenvector.c_additive` — `b_tunnelling`'s exact route underflows
+  float64 well below the `n` reached here) and asserts the successive-doubling
+  slope converges to `K(q)` within `2%`; `stage_forward_check` calibrates
+  `predict_T`'s `O1` at the largest `n` and checks it back down the grid.
+  Writes `reference/additive_strong.json`.
 - `optimizations.md`, `working_notes.md`, `auditor_suggestions.md`,
   `reference/*.json`, `results/*.json`.
 
@@ -348,9 +399,13 @@ or the shared `OPTIMIZATIONS.md`, with a pointer left behind rather than a copy.
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/rank_ablation.py
     /opt/miniconda3/envs/rqc-t2/bin/python figures/complete_rank_ablation.py
     /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/relative_strong.py
+    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/additive_strong.py
 
-Longest is `phase1.py` at 37 s; the rest are seconds. Every one prints a cost
-prediction covering every stage before it runs anything.
+Longest is `additive_strong.py` at 60 s (measured; a first version that
+recomputed the exact curve inside `stage_forward_check` instead of reusing it
+took 119 s, against the 120 s cap); `phase1.py` is next at 37 s; the rest are
+seconds. Every one prints a cost prediction covering every stage before it
+runs anything.
 
 ## The deliverable
 
@@ -417,6 +472,12 @@ other; they are different resources.
      cancels the cross term inside the `l1`. **Nothing was fitted to close
      it.** `E_pi|u_bulk| -> sqrt(2/pi)` is settled separately (`q = 2,3,5`,
      `n = 16..256`, ratio `0.9972`–`0.9999` at `n = 256`).
+- **`additive_strong`'s depth law is now general-`q` code** (2026-09-02,
+  `additive_strong.py`) — closing the board's last two yellow form cells
+  (`additive_strong`, `measurable_strong` with it by `prop:meas`) — but the
+  leading coefficient `K(q)` is all it derives. `T_0(n)`'s missing third above
+  is exactly what would turn the measured `O1(q,eps)` this file reports (not
+  `eps`-independent at reachable `n`, §item 6) into a derived one.
 - The `O(1)` term of the amplitude. Its leading term is derived
   (`A/n -> 1-q^-2`) and `(3/4)(n+2)`'s `+2` is fitted, `q=2`-only.
 - ~~The mixed sector's rank-2 scheme: no projector-based amplitude has been

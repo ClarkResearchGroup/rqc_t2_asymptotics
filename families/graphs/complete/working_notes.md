@@ -2379,3 +2379,96 @@ exact curve to 0.002%-0.06% in depth over `n = 4..48`, while rank-1 is 244%
 high at `n=48` and diverging.  So the loss is downstream of the rank
 truncation — in the closed-form eigenvector standing in for the numerical top
 pair, or in `T_0`.
+
+---
+
+## 2026-09-02 — Iggy Implementer — `additive_strong`'s depth law landed as code, general `q`, closing the family's last two yellow form cells
+
+Task: land the Manager's 2026-09-02 entry above (the `q=2`-only closed form
+and its exact-data check to `n=4096`) as a module in this family, and check
+whether the `1.5` coefficient — and hence `K(q) = 1.5/theta_1(q)` — is really
+`q`-independent, not just `q=2`. New file: `additive_strong.py`. Writes
+`reference/additive_strong.json`. `README.md` item 6 and the "What is not
+done" list carry the promoted conclusions; this entry is the working detail.
+
+**Read `PATTERN.md` first, per the brief, and did not have to leave it for
+this task.** The 25 bullets covered every step actually needed — rule 4
+(solve self-consistencies, never at leading order), rule 23 (ablate before
+fitting — here, "measure `O1`, don't fit it into the closed form"), and the
+120s-cap / flatness-not-closeness gates in §11. No defect to report against
+`PATTERN.md` on this cell.
+
+**The closed form, reproduced as code with no re-derivation of the theory.**
+`gates/site(n,q,eps) -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q)`,
+`K(q) = 1.5/theta_1(q) = 0.75(q^2+1)/(q^2-1)`, `theta_1(q) = 2(q^2-1)/(q^2+1)`
+(README item 4b, exact, not re-derived). `lambda_1` is EXACT at every `n`
+(`spectral.weight_chain_gap`, a tridiagonal solve); only the AMPLITUDE is
+expanded, per the task's explicit instruction — `b(n,q) = c_q sqrt(n)`
+(`mixed_eigenvector.c_additive`), not the numerically exact `b_tunnelling`
+route, which underflows float64 (`log Pi` on the trap shell) at `n ~ 644`
+(`q=2`) and earlier at larger `q` — far short of the `n=4096` this module
+reaches. This is the same substitution the closed form was DERIVED with, not
+a new approximation introduced here (rule: never two approximations in one
+step — there is exactly one, the amplitude's, already priced into `K(q)`).
+
+**General `q`, verified at `q = 2,3,4,5`, `n = 64..4096`, `eps in
+{0.1,0.01,0.001}`, mixed sector — `1.5` is `q`-INDEPENDENT.** Read `C(n,q,eps)`
+backwards off the exact curve (`additive.mixed_curve`, reproducing
+`reference/phase1.json` bit-for-bit per the rank-ablation entry above — not
+re-gated here, inherited): `C := [gates/site_exact - ln(1/eps)/r(n,q)] /
+ln(n)`, `r(n,q) = n ln(1/lambda_1(n,q))` EXACT. The successive-doubling slope
+of `C(n) ln(n)` — reading the asymptote off the data without assuming it,
+same diagnostic the Manager used at `q=2` — converges to `K(q)` at every `q`:
+
+    q    K(q)    slopes (n: 64->128, 128->256, ..., 2048->4096)              last-slope/K
+    2   1.2500   1.3326 1.2920 1.2711 1.2617 1.2571 1.2537                    +0.30%
+    3   0.9375   1.0015 0.9837 0.9587 0.9486 0.9450 0.9414                    +0.41%
+    4   0.8500   0.9186 0.8861 0.8719 0.8635 0.8569 0.8540                    +0.47%
+    5   0.8125   0.8957 0.8455 0.8382 0.8243 0.8198 0.8168                    +0.53%
+
+(`eps=1e-2`, the primary/middle value on the grid.) Every `q` closes to within
+`0.3%-0.5%` of `K(q)` by `n=4096`, monotone approach, same shape as `q=2`'s
+own convergence. `stage_depth_law` asserts this at `2%` and it passes at all
+four `q` — **so the `1.5` (0.5 from `ln b`, 1 from `ln(T-T0)`) does NOT move
+with `q`; the whole `q`-dependence of the leading coefficient is exactly
+`theta_1(q)`, as claimed.** This is the finding the task asked for explicitly
+("if the 1.5 moves with q, that is the finding") — it does not move.
+
+**New finding, not in the `q=2`-only note: `O1` is not a clean
+`eps`-independent constant at reachable `n`.** `(C-K) ln(n)` differs by
+`5%-10%` relative across the three `eps` at fixed `(n,q)`, shrinking only
+slowly (roughly `1/ln n`, not exponentially) out to `n=4096`, at every `q`.
+Mechanism: the same finite-`T_0/T` effect already flagged as "still creeping"
+in the `q=2` note — `T_0/T -> f` for some `f` that is `eps`-independent as
+`n -> infinity` (the `ln(1/eps)` term is subdominant to `1.5 ln n` there), but
+the RATE of approach to that limit is not, so at finite `n` the `ln(1-T0/T)`
+piece carries a residual `eps`-dependence that the extraction — correctly —
+does not remove. Consequence: `O1` is reported PER `eps`, not as one number.
+At `eps=1e-2` specifically (matching the Manager's own choice): `1.64 / 1.64 /
+1.70 / 1.76` at `q = 2,3,4,5` — a mild upward creep with `q` that `K(q)`
+itself does not show. This is measured, per the task's instruction #3, not
+derived, and it is `T_0(n)`'s territory (`README.md`, still `[F]`).
+
+**Cost, and the one mistake made and caught before landing.** The first
+version of `additive_strong.py` recomputed `additive.mixed_curve` inside
+`stage_forward_check` after already computing it in `stage_depth_law` —
+same `(n,q)` pairs, same curves, thrown away and rebuilt. Measured: 119.3s,
+against the 120s cap this module was told to measure against (not
+`shared.budget.CAP_SECONDS`, which currently reads 600). Fixed by threading
+the already-computed `(Ts, ea, lambda_1)` dict through both stages; re-run:
+59.9s. Full suite re-run after landing: 634 passed, 14 skipped (unchanged from
+baseline) — nothing else in the family was touched.
+
+**Status tags.** `K(q) = 0.75(q^2+1)/(q^2-1)`: `[D]`, no fitted constant,
+verified `q=2,3,4,5` by the flatness diagnostic above. `O1(q,eps)`: `[F]`,
+measured per `(q,eps)`, not converged (still creeping, worse than the `q=2`
+note already said once `eps` is varied). `T_0(n)`: `[F]`, unchanged — this
+task did not touch it, only worked around not knowing its constant. `lambda_1`
+used throughout: exact (not a status tag — it is a numerical solve, not an
+approximation).
+
+**Verified range, stated once so it does not have to be reconstructed from
+the code:** `q = 2,3,4,5`; `n = 64,128,256,512,1024,2048,4096`; `eps =
+0.1,0.01,0.001`; mixed sector, `additive_strong` (hence `measurable_strong` by
+`prop:meas`, not separately re-checked here — `additive.py`'s header names the
+reduction).

@@ -169,3 +169,55 @@ this cell is the counterexample.
   symmetry is the reason to expect exact, and I did not prove it.
 - **Odd `n`.** Only even `n` was run; the odd-`n` ring has a different bond
   structure and its degeneracies may differ.
+
+---
+
+# Review C27 — 2026-09-02, Adam Auditor (the conditionality registry)
+
+### [correctness] F116 — `relative_weak [40, trusted]` rests on a dominant-label claim verified to `n = 12`, and the shortcut that makes it cheap IS the unproved thing — OPEN
+
+**Where:** `status/status.json` `brick/peri.data.relative_weak = [40, true]`;
+`README.md` "What is known", the `anticoncentration = relative_weak` bullet.
+
+**Finding.** Two claims sit under the `n = 16..40` matrix-product values and
+neither is on the board:
+
+1. **the dominant label** is the all-symmetric even-bond wall class (**not** the
+   paper's entangled-boundaries label, which is beaten by a factor growing to
+   `16x` by `n = 10` — a *favourable* direction, and the only recorded margin
+   trend on this family). Verified `[V]` at `n = 6, 8, 10, 12`, `q = 2`.
+2. **`anticoncentration = relative_weak` exactly**, ratio `1.000000000` at every
+   depth of the `[1e-3, 1e-1]` window, `n = 6, 8, 10, 12`, `q = 2`, **with
+   `n = 4` a recorded exception (`0.1296`)**.
+
+The second is what makes the cheap route legitimate — the max over labels
+collapses onto a single entry — and it is *itself* the measurement, to `n = 12`,
+carried to `n = 40`. **A conditional hiding inside a shortcut rather than inside
+a claim** is harder to see than one hiding inside a claim, because a shortcut
+looks like an optimisation. `README.md` states both facts correctly; nothing
+above the folder does.
+
+Neither `anticoncentration [40, true]` nor `spectral_gap [40, true]` is affected
+— the first is a single kernel entry by definition and the second an eigenvalue.
+Note that the *identity* between them is the conditional, not either endpoint.
+
+**Suggested fix.** One data edit, no renderer change (`render.py` already caps
+the displayed `n` at `identified_to[0]`):
+
+```json
+"identified_to": {"brick/peri": {"relative_weak":
+  [12, null, "q=2, even n. TWO claims: the all-symmetric even-bond wall class is
+   the argmax ([V] n=6..12), and anticoncentration = relative_weak exactly ([V]
+   n=6..12, n=4 an exception at 0.1296) -- the identity is what licenses reading
+   the max off one entry. Above n=12 the value is a single-label lower bound on
+   the notion. Adam F116."]}}
+```
+
+And, as on the open cell (F114): record the **runner-up ratio to the best
+out-of-class label** per `n` alongside the `16x` beat over the paper's label. The
+`16x` is a margin over a *specific rival*, which is a different and weaker
+statement than a margin over the *nearest* rival, and only the second one
+licenses an extrapolation to `n = 40`.
+
+**What I did not check:** nothing was run on this family this pass; every number
+quoted is this folder's own.

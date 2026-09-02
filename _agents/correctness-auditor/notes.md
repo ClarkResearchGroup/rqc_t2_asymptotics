@@ -2908,3 +2908,152 @@ Two things to carry, and the second is the uncomfortable one:
   the same row. The check that catches it is not knowing the rule — it is reading
   your own table as a hostile reader would, once, before publishing. **Add that
   to the pre-publication pass: read the table with no memory of what you meant.**
+
+---
+
+## C27 — the conditionality registry. An eighteenth shape, and the one place where the two failure polarities MEET
+
+*2026-09-02, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Assignment: catalogue, for each family x notion, what a published number rests on
+and whether it is proved, measured or assumed. Product:
+`CONDITIONALITY.md` at the repo root. Everything numeric below was measured this
+pass from `families/graphs/complete/reference/reach.json` and by calling
+`reach.py`'s internals read-only; I changed no code and regenerated nothing.*
+
+### The eighteenth shape: undeclared-and-true is byte-for-byte undeclared-and-false
+
+**Shape.** An assumption holds, and the artefact carrying the number that depends
+on it says nothing. The number is right, the reasoning is right, and the record
+is indistinguishable from the record of a number that is wrong for that exact
+reason. **There is no local check that separates them**, because the two states
+have identical representations — that is the whole shape.
+
+This is the standing lesson of the project (*a claim whose conclusion is true,
+stated on evidence that does not establish it*) as a **property of the
+artefact** rather than of an argument. It has been costing this project on both
+polarities at once:
+
+| | example found this pass |
+|---|---|
+| **undeclared and TRUE** | `graphs/complete`'s `A1` — a theorem by `lem:palindrome(3)`, uncited by anything in the family until 2026-09-02. `graphs/path`'s `A1` — the same theorem, filed by the family under **"Not settled"**. |
+| **undeclared and FALSE-outside-a-range** | `graphs/star`'s `relative_weak` at `n = 448` (max over a 7-weight subset above `n = 60`); both brickworks' `relative_weak` (single-label above `n = 16` / `n = 12`) — all three GREEN on the board, in the same colour as `spectral_gap`, which rests on nothing. |
+
+**The generative question, and it is new:** *for this number, what would the
+record look like if the assumption under it were false?* If the answer is
+"identical", the record is not a record. This is strictly different from my three
+older questions, which are all about a **check**; this one is about an
+**artefact** and applies where there is no check at all.
+
+**And the repair generalises past this project.** Three of the four mechanisms
+this repo already had (`identified_to`, `[D]/[V]/[F]/[I]` tags, the big
+translucent marker on unverified figure points) are per-artefact and each has one
+user. What made them ineffective is not that they are wrong — each is right — it
+is that **a reader asking "what is this resting on?" has to know which of four
+places to look, and no place answers per (family, notion).** A registry is not a
+fifth mechanism; it is the index the other four needed.
+
+### A margin's DIRECTION is a separate claim from its size, and quoting the endpoints destroys it
+
+The single most useful thing this pass produced, and it is a one-line habit.
+
+C21 already says *"beside every dominant-label claim record the RATIO to the
+runner-up, per `n`, and its trend"*. What this pass adds is that **the trend gets
+lost in the summary even when the per-`n` data exists and is correct.** Two live
+instances, in opposite directions, both in files written carefully:
+
+- `graphs/star/README.md` quotes its `additive_strong` runner-up ratio as the
+  interval **`0.34..0.51`** — the min and max over the whole `(n, q, eps)` grid.
+  The per-`n` data (`results/additive_strong.json:B_label`, nine sizes, three
+  `eps`, three `q`) is **monotone down and flattening** — `0.505 -> 0.425` at
+  `eps = 1e-1`, `0.493 -> 0.365` at `1e-2` — i.e. the margin **grows** and the
+  claim extrapolates. The interval is not wrong and it is the wrong statistic:
+  read as written, this claim looks like the same kind of statement as
+  `graphs/complete`'s, whose margin **decays**.
+- `graphs/complete`'s `auditor_suggestions.md` F-C1.4 calls the mixed margin
+  "`~1/log n`-ish" and "a far more robust fact". Fitted on its own seven rows:
+  `a + b ln n` has rms `0.018`; `a + b/n` has rms `0.162`. And the real law is
+  visible with no fit at all —
+
+  ```
+  exp(margin) * n = 1114, 1188, 1208, 1215, 1218, 1220, 1219    (n = 32..192)
+  ```
+
+  flat to four digits from `n = 64`. So `margin = ln(1219.5/n)`: the ratio decays
+  like `1/n` and the certificate's own law predicts it stops closing at
+  `n ~ 1220`. **The same-sign margin's ratio is `1 + 6.7/n` and the mixed one's
+  is `1219/n` — the SAME decay class, differing only in the constant.** "Far more
+  robust" is true of the headroom and false of the trend.
+
+> **The habit: before quoting a margin, plot it against `n` and try three forms.
+> If two forms fit and disagree about the sign at the size you intend to use it
+> at, the honest output is BOTH forms and no limit.** `brickwork/open_boundary`
+> already does exactly this with its `f(n,q,eps)` residual ("two ansätze
+> extrapolate to `~1.2` and `~2.1` layers — they disagree by a factor of two, so
+> no limit is quoted") and it is the best-written conditional in the repo.
+
+### Look for the law before fitting the fit — `exp(margin) * n` was flat to four digits
+
+Method note, and it cost nothing. My first move on the complete margins was
+least-squares over `a + b/n`, `a + b ln n`, `a + b/sqrt n`, `a + b/ln n`. That
+ranks the models and hides the answer. The answer appeared the moment I printed
+the *quantity the margin is a logarithm of*, times `n`.
+
+> **A margin measured in nats is a log. Exponentiate it before you fit it** — the
+> underlying object is usually a ratio of two amplitudes, and amplitude ratios in
+> this project are powers of `n` times constants, which are invisible in a
+> linear-in-`ln n` fit and obvious in `ratio * n^p`.
+
+Same family as the C1 note *"record which term binds, not the leading
+asymptotic"*: fit in the coordinate the object lives in.
+
+### The identity of the runner-up converts a decaying margin from noise into a mechanism
+
+`reach.certificate()` records `alpha_runner_up=float(off.max())` — the value, not
+the row. Measured this pass at `n = 32, 48, 64, 96, 128`: the same-sign runner-up
+is **`h = n`** at every size (with `h = n-1` a clear third), and the mixed one is
+**`h = n-2`**, the adjacent shell. That single fact changes the reading of the
+whole table: the same-sign margin is the **two-extremal-label near-degeneracy the
+family's own README already derives** (`|v(n)/v(0)| = 1 - 2.68/n`, doubled by the
+diagonal being a square), so its `~6/n` decay is *structural and expected*, not a
+measurement artefact and not a solver floor.
+
+> This is my own standing rule (*when a max is reported, report where it was
+> attained*) arriving on a **min-over-excluded-rows** rather than a max, and it
+> pays the same way. Generalise it: **any extremal statistic — max, min,
+> argmax, tightest cell, worst margin — is reported with its index or it is not
+> reported.** The value alone cannot be connected to a mechanism, and a decaying
+> number with no mechanism is indistinguishable from a decaying number with a
+> bad one.
+
+### The conditionality is concentrated exactly where the notion is a MAX
+
+Worth carrying as a structural fact about this project rather than as a finding.
+Of the eight notions, two are not maxima over query labels — `anticoncentration`
+(one kernel entry) and `spectral_gap` (an eigenvalue) — and **those two carry no
+dominant-label claim in any family**. They are also, on every family, the cells
+green at the largest `n`.
+
+So: **the board's most impressive numbers are its least conditional ones, and its
+three misleading cells are all the same notion** (`relative_weak`, on `star` and
+both brickworks). That is a much narrower target than "the board is optimistic",
+and it is what made a registry writable in one pass instead of five.
+
+> **When auditing an artefact for over-claiming, first partition the quantities
+> by whether they are extremal.** A non-extremal readout inherits only the
+> grid-wide assumptions; an extremal one inherits a label claim as well, and the
+> label claim is where every range in this project actually stops.
+
+### Two things I could not check, recorded so they are not read as clear
+
+- **`A7` (rank-2 Haar reference) for `graphs/{star,cycle,path}`.** Verified at
+  `n = 4,5` for `perfect_matching`, `graphs/complete`, `brickwork/*` only; the
+  other three inherit the row on reasoning. The cheap version of the check runs
+  on the closed-form Haar kernel, which is **built from A7** — the fifth shape,
+  a clause that is an identity on the caller — so the only informative version is
+  the `q^{4n}` independent construction, and `n = 6` is affordable and was not
+  run. **This is the weakest thing under every number in the project and it is
+  one unrun script.**
+- **Which of the three `h = 0` margin laws is right.** `reach.py` is `~n^4`
+  (`37.9 s` at `n = 192`), so `n = 384` is `~10 min` and outside the cap. The
+  three well-fitting forms put the crossing at `n ~ 474`, `n ~ 2.2e4` and never.
+  Not settleable by that route inside the cap; the block route is.

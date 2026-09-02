@@ -7894,6 +7894,122 @@ apply to `star`'s and `cycle`/`path`'s argmax claims at the same time.
 document itself is not in this repo and its two dead ends are worth not
 re-walking.
 
+### CORRECTION — 2026-09-02, Adam Auditor. My own filing overstated the case, and the reason is the MARGIN.
+
+*The Manager asked for this correction by name: "I filed that task calling it
+'worth two orders of magnitude in `n`'; the decaying margin makes that much less
+safe and my filing should be corrected." Measured today from
+`families/graphs/complete/reference/reach.json`; see `auditor_suggestions.md`
+F110/F111 and `CONDITIONALITY.md`.*
+
+**1. "Worth roughly two orders of magnitude in `n`" is an over-claim, because
+the thing the proof would license is a margin that DECAYS.** The `h = 0`
+exclusion margin, `q = 2`, `n = 32..192`:
+
+    0.199  0.123  0.089  0.069  0.056  0.040  0.023   nats
+
+roughly `6/n`, and still falling at the largest size measured. **The runner-up
+is `h = n`** — the *other* extremal label, measured 2026-09-02 at
+`n = 32, 48, 64, 96, 128`, with `h = n-1` a clear third — so this is exactly the
+two-extremal-label near-degeneracy `README.md` item 4 already derives from the
+closed-form eigenvector: they are **degenerate at leading order** and split at
+`O(1/n)` (`|v(n)/v(0)| = 1 - 2.68/n`). The decay is structural, not noise, and
+the proof route has to explain a split that vanishes rather than a gap that
+persists. **That makes the proof harder than my filing implied, and it is
+probably why upstream's two routes did not close.**
+
+**2. Three functional forms fit the measured margin and they disagree about
+whether the claim survives at all.** `(9.736 - 0.975 ln n)/n` (rms `7e-4`) is
+negative past `n ~ 2.2e4`; `-0.0142 + 6.73/n` (rms `2.2e-3`) crosses zero at
+`n ~ 474`; `12.28 n^{-1.186}` (rms `1.3e-2` in the log) never crosses. **`474` is
+inside the `n = 2471` the filing quoted as the prize.** So "two orders of
+magnitude" is not a range the current evidence licenses; it is the range the
+route *computes* to, which is a different claim.
+
+**3. The consolation clause I wrote is also wrong in one place.** I wrote that
+`star`'s and `cycle`/`path`'s argmax claims would fall out of the same
+slow-mode-localisation mechanism. **`cycle`'s already has a proof and does not
+need one**: its mixed argmax is *derived*, not swept — every coefficient
+`q^m sin(pi m/n)` of the closed-form mixed eigenvector is strictly positive, so
+the max forces the single-zero orbit at every `n` and `q`. `path`'s is derived
+from the sign of `w`. **`star`'s is the one still measured**, and its margin runs
+the *favourable* way (runner-up ratio `0.51 -> 0.42` over `n = 6..40`,
+flattening), so it is the least urgent of the three, not a co-beneficiary.
+
+**4. What is still true, and is the reason to keep the task.** `h = 0` dominance
+is measured over a longer range here than upstream's `N <= 24` — exhaustively to
+`n = 64`, and certified over every depth in `[T_p, 1.3 n^2]` to `n = 192`
+(`n = 256` in two scripts) — and it is unproved. A proof would remove a decaying
+margin from under a published cell, which is worth more than the `n` it buys.
+**Re-scope the task in those terms:** the deliverable is *"the `h = 0` vs `h = n`
+splitting, with its sign, at all `n`"* — a two-label statement, not a
+max-over-all-labels statement — because the certificate says every other row is
+excluded by margins that are not thin.
+
+**5. And there is a cheaper partial win, worth naming so it is not skipped.**
+The mixed `h = n-1` margin obeys `exp(margin) = 1219.5/n`, flat to four digits
+over `n = 64..192`, so the mixed certificate's own law predicts it stops closing
+near `n ~ 1220`. Deriving *that* constant from the mixed eigenvector — which
+this family has in closed form — would be a genuine theorem about where the
+certificate ends, and it is a strictly smaller object than the `h = 0` proof.
+
+**Owner unchanged (a theorist).** Do not close this task by extending the sweep:
+the sweep is `~n^4` (`37.9 s` at `n = 192`, `~10 min` at `n = 384`) and would not
+settle the fit ambiguity anyway.
+
+---
+
+## [audit, follow-up] Surface conditionality: the registry needs a consumer — TODO — filed 2026-09-02 by Adam Auditor
+
+**What exists now.** `CONDITIONALITY.md` at the repo root: per family x notion,
+the assumption, its status (`proved` / `measured to n=X` / `assumed`), what fails
+if it is false, and the margin **with its direction in `n`**. Seeded by the
+auditor; **owner is the Manager**, per the living-document tier rule in
+`README.md`.
+
+**Why it is at the top level and not in `_agents/`:** it has to be readable
+beside a number — cited from a status cell, a table footnote, a caption. A caveat
+across the working-record boundary scores as present to a grep and absent to a
+reader, which is the placement failure `PATTERN.md` §0.2 was repaired for.
+
+**The headline it exists to fix.** Three board cells are green, conditional, and
+do not say so — all three are `relative_weak`, each published `3x`-`20x` in `n`
+past the range over which the label max was actually taken:
+`star [448 vs 60]`, `brick/open [256 vs 16]`, `brick/peri [40 vs 12]`. They render
+in the same green as `spectral_gap`, which rests on nothing.
+
+**Work items, smallest first. I did not do any of these — `status/status.json`
+and `summary_table/` are out of the auditor's scope.**
+
+1. **Board, data only, no code.** Add `identified_to` entries for the six
+   families that lack one. `status/render.py` already caps the displayed `n` at
+   `identified_to[0]`, so this alone removes all three misleading cells. The JSON
+   is drafted in the findings: `graphs/star` F112, `brick/open` F114,
+   `brick/peri` F116, `graphs/complete` F111.
+2. **Board, one renderer line.** Add `"status": "proved"|"measured"|"assumed"`
+   and `"rests_on": "<CONDITIONALITY.md anchor>"` to each entry; hatch any cell
+   whose status is not `proved`; one legend item. Do **not** add a second number
+   to the cell — showing the identified `n` and not the computed one is already
+   the right call.
+3. **Board invariant.** A data cell may be green only with an `identified_to`
+   entry *or* an explicit `"identified_to": "unconditional"` naming why (single
+   kernel entry / eigenvalue). No default, for the same reason `LAYER_RULE` and
+   `sector_collapse_licensed` have none.
+4. **Grand Table, one field and one dagger.** Add an optional `"condition"` per
+   cell in `table_data.json` (the file the generator's docstring calls "the
+   record"); `run_checks()` prints a mismatch for any non-`open` cell without
+   one; the page gets a single `†` on conditional coefficients and one footnote.
+   `partial` (no closed form) and `†` (closed form, unproven premise) are
+   independent axes and both are needed — `graphs/path`'s strong rows need `†`
+   and are not `partial`.
+5. **`graphs/path` is the pipeline case.** It is the only family whose numbers
+   reach the Grand Table machine-readably (`reference/asymptotics.json:summary_rows`);
+   adding `condition` there makes it the first cell whose conditionality travels
+   with the number instead of by hand. See F115.
+
+**Blocked-by:** nothing. **Blocks:** nothing — but every day it is unfiled, the
+three green cells above read as verified.
+
 ---
 
 ## [speed, follow-up] Build `graphs/complete`'s block route — the diagonal readout only

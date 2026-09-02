@@ -682,3 +682,83 @@ so nobody carries the read to the full chain.
   `n = 8, 10, 12` and is a pattern, not a proof, above that.
 - **Whether `orbit_spread` can be small for some basis of the 8-fold.** The
   basis family is 28-dimensional; I sampled four and did not search it.
+
+---
+
+# Review C27 — 2026-09-02, Adam Auditor (the conditionality registry)
+
+*Assignment: a per-family, per-notion registry of what each published number
+rests on — `CONDITIONALITY.md` at the repo root. Two findings here. The second
+is an **upgrade**, not a defect: this family has the best-measured margin in the
+repo and its own README hides the direction.*
+
+### [correctness] F112 — `NFULL = 60` is exemplary inside this family and invisible outside it: the board shows `relative_weak [448, trusted]` — OPEN
+
+**Where:** `families/graphs/star/phase1.py:108` (`NFULL = 60`) and
+`leaf_weights()`; `status/status.json` `star.data.relative_weak = [448, true]`.
+
+**Finding.** Above `n = 60` the max over rows is taken over a **7-element subset**
+of leaf weights (`{0, 1, 2, n//2, n-3, n-2, n-1}`) rather than all `n` of them.
+Inside the family this is handled about as well as it can be: a named constant, a
+docstring that says a subset "is a DOCUMENTED restriction of the max, never a
+silent default", and an `h_set` field on every record so a subset number cannot
+be read as a full max.
+
+**None of that leaves the folder.** `status.json` records
+`relative_weak: [448, true]` and `status/render.py` paints it the same green as
+`spectral_gap`, which is an eigenvalue and rests on nothing. The one mechanism
+the board has for exactly this — `identified_to`, which caps the displayed `n` at
+the range over which the value was verified to *be* the notion — has a single
+user, `perfect_matching`, and this family is not in it. So the `h_set` discipline
+protects a reader of `phase1_xl.json` and not a reader of the board, and the
+board is what gets looked at.
+
+`anticoncentration [448, true]` and `spectral_gap [448, true]` are **not**
+affected — neither is a max over labels — which is why this finding is narrow.
+
+**Suggested fix.** One data edit, no code:
+
+```json
+"identified_to": {"star": {"relative_weak":
+   [60, null, "q=2. Full max over all n leaf weights to n=60 (phase1.NFULL);
+    from n=64 the max is over the 7-weight subset in leaf_weights(), recorded
+    per-record as h_set. Adam F112."]}}
+```
+
+`render.py` already caps on `identified_to[0]`, so the cell becomes `60` with no
+renderer change. The value at `448` is not withdrawn and should not be — it is
+still the best available lower bound on the notion, and `results/phase1_xl.json`
+remains its record.
+
+### [correctness] F113 — the `additive_strong` margin is quoted by its endpoints, and its direction is the favourable one — OPEN (upgrade)
+
+**Where:** `families/graphs/star/README.md`, headline table, row
+"additive_strong label claim": *"mixed sector, `b* = (hub 1, leaf weight n-2)`,
+tie count 1, runner-up ratio `0.34..0.51`"*.
+
+**Finding.** `0.34..0.51` is the min and max over the whole `(n, q, eps)` grid.
+Read as written it says the runner-up is somewhere between a third and a half of
+the leader, and it is silent on the only question that matters at `n = 1024`:
+which way it is moving. Read out of `results/additive_strong.json:B_label`, it is
+moving the **right** way, monotonically, over nine sizes:
+
+| `n` | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32 | 40 |
+|---|---|---|---|---|---|---|---|---|---|
+| `q=2, eps=1e-1` | `.505` | `.486` | `.471` | `.458` | `.447` | `.438` | `.434` | `.428` | `.425` |
+| `q=2, eps=1e-2` | `.493` | `.445` | `.426` | `.405` | `.389` | `.380` | `.375` | `.369` | `.365` |
+| `q=2, eps=1e-3` | `.483` | `.429` | `.401` | `.381` | `.363` | `.354` | `.349` | `.342` | `.339` |
+
+Monotone down and flattening toward `~0.42 / 0.36 / 0.34` — the leader is pulling
+away and the ratio is converging to a constant well below 1, at all three `eps`.
+`B_exceptions` is empty. **This is the only dominant-label claim in the repo with
+a nine-size margin trend, and it is the one claim that genuinely extrapolates.**
+Quoting the interval throws that away and makes it look like the same kind of
+statement as `graphs/complete`'s `h = 0` claim, whose margin **decays like
+`1/n`** (`0.199 -> 0.023` nats over `n = 32..192`).
+
+**Suggested fix.** Replace the README cell's `0.34..0.51` with the direction and
+the limit: *"runner-up ratio falls monotonically `0.51 -> 0.42` (`eps=1e-1`) and
+`0.49 -> 0.37` (`eps=1e-2`) over `n = 6..40`, `q = 2`, flattening — the margin
+GROWS with `n`; `q = 3, 4` behave the same, no exceptions."* Same for the
+`theory.tex` row if it carries the interval. The interval is not wrong; it is the
+wrong summary statistic for a claim that is used past its measured range.

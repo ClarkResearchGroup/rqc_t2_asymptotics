@@ -668,3 +668,104 @@ max.** It checks that this family's `eps_a`/`eps_r` per ROW equal
 and the reason the units in §3 above can be compared at all. It is not, and
 does not claim to be, a gate on the max over rows or the max over sectors. Do
 not read it as covering the strong notions.
+
+---
+
+# Review C27 — 2026-09-02, Adam Auditor (the conditionality registry)
+
+*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Assignment: build a per-family, per-notion registry of what each published
+number rests on. The registry is `CONDITIONALITY.md` at the repo root. Two
+findings on this family, both about the MARGIN rather than the claim, and both
+measured today by calling `reach.py`'s own internals read-only — no code
+changed, nothing regenerated.*
+
+### [correctness] F110 — the mixed exclusion margin obeys `exp(margin) = 1219.5/n`, so F-C1.4's "`~1/log n`-ish ... far more robust" is the wrong functional form and the wrong conclusion — OPEN
+
+**Where:** `families/graphs/complete/auditor_suggestions.md` F-C1.4 (the mixed
+row of its table and the sentence after it); `families/graphs/complete/working_notes.md`
+(the "standing limit" paragraph, which carries only the same-sign half);
+`reach.py:255` (`alpha_runner_up`, which does not record which row attains it).
+
+**Finding.** F-C1.4 tabulates the mixed `h = n-1` exclusion margin
+(`3.549 -> 1.848` nats over `n = 32..192`) and says it "decays much more slowly
+(`~1/log n`-ish over this range)" and that mixed dominance "is a far more robust
+fact". The magnitude claim is right; the **form** is wrong, and with the right
+form the conclusion needs a range attached.
+
+Fitted on the seven `q = 2` mixed rows of `reference/reach.json`:
+
+| model | rms residual (nats) |
+|---|---|
+| `a + b ln n` | **`0.018`** |
+| `a + b n^{-1/4}` | `0.056` |
+| `a + b/sqrt n` | `0.094` |
+| `a + b/ln n` | `0.089` |
+| `a + b/n` | `0.162` |
+
+and the winning form is not a fit at all, it is a law:
+
+```
+exp(margin) * n  =  1114, 1188, 1208, 1215, 1218, 1220, 1219   (n = 32,48,64,80,96,128,192)
+```
+
+flat to four digits from `n = 64`. So `margin = ln(1219.5/n)`: the excluded row's
+ratio decays like **`1/n`**, and the certificate's own law predicts it stops
+closing at **`n ~ 1220`**.
+
+**Two things this changes.**
+1. The same-sign margin is `1 + 6.7/n` in ratio terms and the mixed one is
+   `1219/n`. **They are the same decay class**; the mixed margin is not
+   qualitatively safer, it has `~1200x` more headroom and the same exponent.
+   "Far more robust" is true of the headroom and false of the trend, and a
+   reader carrying it forward to `n = 4096` gets the wrong answer.
+2. `1220` is inside the range this family talks about computing at
+   (`weight_chain_curve` reaches `n = 2470`), so the number is not academic.
+
+**Measured, additionally, and it is what makes the same-sign decay believable
+rather than noise:** the same-sign runner-up is `h = n` at every size
+(`n = 32, 48, 64, 96, 128`), with `h = n-1` a clear third — i.e. the margin is
+the **two-extremal-label near-degeneracy `README.md` item 4 already derives**
+(`|v(n)/v(0)| = 1 - 2.68/n`, doubled by the diagonal being a square, giving the
+`~5.4/n` the table measures). The mixed runner-up is `h = n-2`, the adjacent
+shell, at every size. Neither identity is recorded anywhere.
+
+**Suggested fix, three parts, all small.**
+1. `reach.certificate()`: record `runner_up_h=int(hs[argmax])` beside
+   `alpha_runner_up`, and `runner_up_top3` if it is free. **A max reported
+   without where it was attained is the standing defect in my notes**, and here
+   the identity of the row is what converts a decaying number into a mechanism.
+2. Replace F-C1.4's mixed sentence with the law and its predicted crossing:
+   *"the mixed margin is `ln(1219.5/n)` nats, measured flat to four digits over
+   `n = 64..192`; the ratio decays like `1/n` and the certificate's own law puts
+   the crossing at `n ~ 1220`."*
+3. Add the same-sign fit ambiguity in one line, because three forms fit and they
+   disagree: `(9.736 - 0.975 ln n)/n` (rms `7e-4`) is negative past `n ~ 2.2e4`;
+   `-0.0142 + 6.73/n` (rms `2.2e-3`) crosses at `n ~ 474`; `12.28 n^{-1.186}`
+   never crosses. **Do not pick one.** Say the data cannot separate them, which
+   is what `brickwork/open_boundary` does with its own two ansätze and is the
+   right precedent.
+
+### [correctness] F111 — F-C1.8's `[2470 computed, 256 identified]` proposal is right in shape and must not ship as one number — OPEN (documentation)
+
+**Where:** `auditor_suggestions.md` F-C1.8, third bullet.
+
+**Finding.** F-C1.8 proposes publishing `relative_weak` on the `h = 0` weight
+chain to `n = 2470` "which licenses `relative_weak` riding the `n+1`-state weight
+chain to wherever *that* route goes". The two-number shape it proposes is
+correct. What is missing is that the licence is a **decaying** margin
+extrapolated `10x` in `n`, and by F110 the three forms that fit disagree about
+whether it survives to `2470` at all (one of them crosses zero at `n ~ 474`,
+which is *inside* the proposed range).
+
+**Suggested fix.** Keep the proposal; attach the condition. When the cell is
+written, it should read `[2470 computed, 256 identified]` **and** carry the
+registry anchor `CONDITIONALITY.md#graphscomplete--relative_weak` so the reader
+meets the decay with the number. Do not publish a bare `2470` in any artefact,
+including a figure axis.
+
+**What I could not do:** settle which margin law is right. `reach.py` is `37.9 s`
+at `n = 192` and scales `~n^4`, so `n = 384` is `~10 min` and out of the cap.
+The block route already proposed in F-C1.8 (`spec(K|W_b) = U_j spec(B_j)`,
+diagonal readout only) is what would settle it, and settling it is now worth
+more than the `n` it buys: it decides whether a published cell is licensed.

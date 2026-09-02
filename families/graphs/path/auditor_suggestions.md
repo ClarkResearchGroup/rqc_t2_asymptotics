@@ -802,3 +802,67 @@ Measured, `k = 60`, `n = 10`, `q = 2`, `eps_a` at `T = 20000`:
 Fires in three of the four `(family, sector)` cells at `k = 60`; the `path`
 same-sign cell did not reach the spurious mode at this `k`, which is recorded
 rather than presented as a pass.
+
+---
+
+# Review C27 — 2026-09-02, Adam Auditor (the conditionality registry)
+
+*Assignment: a per-family, per-notion registry of what each published number
+rests on — `CONDITIONALITY.md` at the repo root. One finding here, and it is an
+UNDER-claim, which is the direction this project's rules make easy to miss:
+F82/F83/F84 (still open) already cover the over-claims.*
+
+### [correctness] F115 — "Not settled: `A1` is declared, not verified" UNDER-claims a theorem, and the Grand Table reads this family through a machine-readable path with no condition field — OPEN (documentation)
+
+**Where:** `families/graphs/path/README.md`, "Not settled", first bullet:
+*"`A1` is declared, not verified — no orientation-word sweep exists to measure it
+against."*
+
+**Finding, part 1.** `A1` on this family is **proved**, not owed a sweep.
+`LAYER_RULE = edge_averaged` with i.i.d. layers, so the layer word is a
+palindrome in distribution and `lem:palindrome(3)` gives `A1` at every depth,
+unconditionally in `n`, `q` and `T` (`theory/convergence_reductions.tex` §3, A1
+entry: *"A2 (i.i.d.) implies that, so A2 is sufficient"*). Listing it under "Not
+settled" beside genuinely open items (the multi-wall eigenvectors) puts a
+theorem and a gap under one heading, which is the compound-status defect my notes
+record as the eleventh shape: *a compound assumption is not conservative — it is
+wrong in both directions at once*. Here the cost is one-sided and cheap to fix,
+but it is the same mechanism that had `perfect_matching` simultaneously
+under-claiming a theorem and over-claiming a measurement.
+
+`phase0.py:448` already passes `sector_collapse_licensed=True` at the call site
+with the reasoning in the docstring above it, so the code is right and the README
+is behind it.
+
+**Suggested fix.** Move the bullet out of "Not settled" into "What is settled",
+as: *"**`A1` is a theorem here**, not a measurement: i.i.d. `edge_averaged`
+layers make the word a palindrome in distribution, `lem:palindrome(3)`. No
+orientation-word sweep is owed. Declared at `phase0.py`'s call sites."* If the
+family wants a module-level constant to match `graphs/complete`'s
+`ensemble.A1_LICENSED` and `graphs/star`'s `notions_all.A1_LICENSED`, that is a
+two-line addition and would make the fact greppable, which is the point of a
+label.
+
+**Finding, part 2, and it is the one with reach beyond this folder.** This is the
+**only** family whose numbers enter `summary_table/generate_table.py` through a
+machine-readable path — `reference/asymptotics.json`'s `summary_rows`, read
+directly, with the script's own docstring calling it *"the one family with a
+fully machine-readable summary"*. Everything else in the grid is transcribed from
+a `theory.tex` by hand. That is a good property and it has one consequence: the
+four strong rows carry the rank-1/rank-2 truncation (F82: `1.79x` low in the
+amplitude at `n = 128`, `Theta(n)` and **not saturating**), and `summary_rows`
+has no field in which to say so, so the condition cannot travel with the number
+even in principle.
+
+**Suggested fix.** When F82 is applied, add the condition to `summary_rows`
+itself, not only to `deliverables.rows()`: one optional key per row,
+`"condition": {"anchor": "CONDITIONALITY.md#graphspath--all-four-strong-rows",
+"status": "measured", "range": "residual measured n=8..384, q=2",
+"amplitude_deficit_at_n128": 0.785, "depth_cost_at_n128": 0.0033}`. The Grand
+Table proposal in `CONDITIONALITY.md` §3.2 reads exactly that field; with it,
+this family becomes the first cell in the grid whose conditionality is carried by
+the pipeline rather than by a sentence someone has to remember to copy.
+
+**What I did not check:** I re-measured nothing on this family this pass. F82's
+numbers are quoted from that finding; the `A1` status is from
+`theory/convergence_reductions.tex` and this folder's own call sites.

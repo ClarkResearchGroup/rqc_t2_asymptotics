@@ -116,3 +116,89 @@ non-zero — two different jobs on one number.
   both sectors and both `q` were included.
 - **`q > 3`.** Not run.
 - **The TN route's accuracy.** `tn.py` was read only for its truncation policy.
+
+---
+
+# Review C27 — 2026-09-02, Adam Auditor (the conditionality registry)
+
+*Assignment: a per-family, per-notion registry of what each published number
+rests on — `CONDITIONALITY.md` at the repo root. One finding here, in two parts;
+both are about what is **not recorded** rather than about a wrong number, and I
+measured nothing on this family this pass (said plainly, because an unchecked
+item reported as fine is a liability).*
+
+### [correctness] F114 — `relative_weak [256, trusted]` on the board rests on two unproved claims verified to `n = 16`, and neither claim has a recorded MARGIN — OPEN
+
+**Where:** `status/status.json` `brick/open.data.relative_weak = [256, true]` and
+`anticoncentration = [256, true]`; `README.md` "Notes", the paragraph ending
+*"both `[V]` and neither proved. The route did not make those claims safer; it
+made everything except them cheaper."*
+
+**Finding, part 1 — the board.** That README sentence is exactly right and it is
+the only place it is said. The board shows `relative_weak` green at `256` in the
+same colour as `spectral_gap`, which is an eigenvalue and rests on nothing. The
+two claims underneath are:
+
+- **the dominant label** — exhaustive over all `2^n` labels at `n = 4, 6, 8, 10`
+  (to depth 57), exhaustive over the `2^ceil(n/2)` row classes to `n = 16`
+  (`57.9 s`; `n = 20` is `~7 min` and out of cap), with the exception below
+  `T = 4` recorded *with a number* (`n = 10, T = 1`: the leader is `0101010101`
+  and the claimed label sits at `0.2046`);
+- **the diagonal collapse (`A1''`)** — and for this layer rule `A1''` is proved
+  at **odd depth only** (`theory/convergence_reductions.tex` §3, the brickwork
+  row; the parity is *opposite* to the i.i.d. families'). The depths
+  `relative_weak` is read at include both parities. So at even depth the collapse
+  here is neither proved nor inherited; it is measured, to `n <= 16`.
+
+`anticoncentration [256, true]` is **not** affected — it is a single kernel
+entry, not a max over labels — and neither is `spectral_gap`. The finding is
+narrow and it is exactly the `relative_weak` cell.
+
+**Suggested fix (data only, no renderer change).** Give this family an
+`identified_to` entry, the mechanism `perfect_matching` already uses and
+`render.py` already honours by capping the displayed `n`:
+
+```json
+"identified_to": {"brick/open": {"relative_weak":
+  [16, null, "q=2, even n. TWO claims: the dominant-label claim (exhaustive over
+   2^ceil(n/2) row classes to n=16, over all 2^n labels to n=10, exception at
+   T<4) AND the diagonal collapse, which A1'' proves at ODD depth only for this
+   layer rule and which is measured to n<=16 at even depth. Above n=16 the value
+   is eps_diag at ONE label: a lower bound on the notion. Adam F114."]}}
+```
+
+The `n = 24..256` values are not withdrawn and should not be — they are the
+paper's own experiment five times past the paper's sizes, and they are the best
+available lower bound.
+
+**Finding, part 2 — the missing margin, and this is the actionable half.** Both
+claims are recorded **categorically** ("the argmax is the class", "the collapse
+holds"), and neither has a margin with a direction in `n`. That is the one field
+that converts "measured to `n = 16`, used at `n = 256`" into an argument rather
+than a hope. Two numbers, both computable inside the cap on machinery this folder
+already has:
+
+1. **the dominant-label margin.** The argmax is an exactly tied class of
+   `2^floor(n/2)` labels, so the informative quantity is the ratio of the class
+   value to the best label **outside** the class. `tn_curves.max_over_classes`
+   already enumerates every class at `n <= 16`; recording
+   `runner_up_class_ratio` per `n` and per depth costs nothing extra and gives
+   the trend. If it rises toward 1 the extrapolation to `n = 256` is thin; if it
+   falls, the claim is as safe as `graphs/star`'s (whose ratio falls
+   `0.51 -> 0.42` over nine sizes and is why that claim extrapolates).
+2. **the even-depth collapse margin.** The dense states in the same routine
+   already check the collapse. Record `pair_max / diag_max` per depth and per
+   parity, not the boolean. If it is `1.000000` at even depth to `n = 16`, that
+   is a far stronger statement than "checked" and is worth saying; if it drifts,
+   the drift is the extrapolation risk and is currently unmeasured.
+
+**Precedent from inside this folder, which is why I am confident these are the
+right two numbers.** The `f(n,q,eps)` residual is recorded with its trend, its
+deceleration, and *two* extrapolating ansätze that disagree by a factor of two,
+with the conclusion **"so no limit is quoted"**. That is the standard the rest of
+the repo is being asked to meet in `CONDITIONALITY.md`; the two label claims in
+this same file do not yet meet it.
+
+**What I did not check:** I ran nothing on this family this pass. Both parts
+above are from reading `README.md`, `ensemble.py`, `tn_curves.py`'s call sites
+and `status.json`. The measured numbers I quote are this folder's own.

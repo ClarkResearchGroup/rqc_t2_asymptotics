@@ -22,6 +22,9 @@ families/
     star/
     path/
     cycle/
+    prism/
+    lps/
+    hypercube/
 ```
 
 This is the full set we care to handle for now. Adding an architecture is a
@@ -40,6 +43,9 @@ cells of:
 | cycle | `graphs/cycle` | `brickwork/periodic_boundary` | — |
 | complete | `graphs/complete` | — | `perfect_matching` |
 | star | `graphs/star` | — | — |
+| prism | `graphs/prism` | — | — |
+| LPS | `graphs/lps` | — | — |
+| hypercube | `graphs/hypercube` | — | — |
 
 **Sharing a row does not make two families the same.** `brickwork/open_boundary`
 and `graphs/path` sit on the same connectivity but are different ensembles: the

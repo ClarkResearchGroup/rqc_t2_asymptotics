@@ -2325,3 +2325,57 @@ which is a different resource on a different row. `n=64` in `phase1.json` is
 confirmed, again, to be "a choice someone made, not a wall" (`README.md`'s own
 words about the same fact elsewhere) — the exact route alone reaches at least
 two more orders of magnitude in `n` inside the cap.
+
+---
+
+## 2026-09-02 — Manager — additive_strong's leading gates/site coefficient, confirmed against exact data to n=4096
+
+**Not yet in this family's code.** Derived in conversation and checked against the
+existing exact route; recorded here so it is not lost, and deliberately NOT
+promoted on the board until a module in this family produces it.
+
+The row is `eps_a = lambda_1^T b(n) (T - T_0(n))`. Solving self-consistently,
+`ln A` picks up `ln b = (1/2) ln n` (from `b -> c_q sqrt(n)`, `[D]`) plus
+`ln(T - T_0) = ln n + ln ln n + O(1)`. The coefficient of `ln n` is therefore
+**1.5 regardless of `T_0`'s value** — only `T_0 = Theta(n log n)` is needed, not
+its constant. With `r = n ln(1/lambda_1) -> 1.2`:
+
+    gates/site  ->  (1.5/r) ln n  =  1.25 ln n
+
+**Checked against the exact mixed route** (`additive.mixed_curve`, which
+reproduces `reference/phase1.json`'s `depth_to_*_additive` to 0.0), out to
+`n = 4096` at 12.7 s.  `C` = implied coefficient of `ln n` after removing the
+`eps` piece:
+
+    n         64     128     256     512    1024    2048    4096
+    C(1e-2) 1.6262  1.5797  1.5418  1.5109  1.4857  1.4647  1.4471
+
+At `n=64` that is 30% above 1.25, which reads as a failure.  It is not — the
+residual has exactly the predicted shape:
+
+    (C - 1.25) ln n :  1.565 1.600 1.618 1.628 1.634 1.637 1.639   FLAT
+
+so `C = 1.25 + 1.64/ln n`, converging logarithmically.  Reading the asymptote
+off the data without assuming it: `C ln n` against `ln n` is a straight line
+whose slope is the limit, and successive doublings give
+
+    1.300  1.277  1.262  1.259  1.255  1.254      vs derived 1.25
+
+**1.254 against 1.25, 0.3%.**  So:
+
+    gates/site  =  1.25 ln n  +  1.64  +  0.833 ln(1/eps)
+
+leading term derived, `O(1)` measured.  The `O(1)` is `T_0`'s territory and is
+where keeping more terms would buy something.
+
+**The diagnostic is the finding as much as the number is.**  Closeness of `C`
+to 1.25 at reachable `n` says nothing; flatness of `(C - 1.25) ln n` settles it.
+Same discriminator that refuted a `sqrt(pi/2)` constant on this family
+yesterday.
+
+**Rank ablation (`rank_ablation.py`, same day) says where the 22-36% overshoot
+of the closed-form route is NOT**: a numerically exact rank-2 object tracks the
+exact curve to 0.002%-0.06% in depth over `n = 4..48`, while rank-1 is 244%
+high at `n=48` and diverging.  So the loss is downstream of the rank
+truncation — in the closed-form eigenvector standing in for the numerical top
+pair, or in `T_0`.

@@ -3057,3 +3057,60 @@ and it is what made a registry writable in one pass instead of five.
   (`37.9 s` at `n = 192`), so `n = 384` is `~10 min` and outside the cap. The
   three well-fitting forms put the crossing at `n ~ 474`, `n ~ 2.2e4` and never.
   Not settleable by that route inside the cap; the block route is.
+
+---
+
+## C27 — `shared/orbits.py`. A convention mismatch masked by every test's own symmetry
+
+*2026-09-02, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Scope: `shared/orbits.py` + `tests/test_orbits.py`, both new/committed today.
+Filed as `families/graphs/lps/auditor_suggestions.md` F117 and
+`_agents/TASKS.md` C27-followup.*
+
+### The sixteenth shape: a convention mismatch that is invisible on every graph symmetric enough to be a convenient test fixture
+
+`shared/orbits.py` declares its bit convention "matched to `shared/
+kernels.py`": label bit `i` = site `i`, site 0 = LSB. True of `edge_kernel`'s
+own 2-bit indexing; **false** of how `apply_layer` turns a graph's `edges`
+list into a label integer. Measured directly (reshape `(2,)*n+(1,)` to
+`(2**n,1)`, exactly what the test suite's own dense oracle does): axis `i`
+(= "site `i`" everywhere `apply_layer` is called) is label bit `n-1-i`, not
+bit `i`. Confirmed with an independent from-scratch kernel on a star graph
+centred at site 0 (`n=4`) — two different label distributions come out of
+the two conventions on the same `edges` list.
+
+**Why this matters as a *class*, not just an LPS bug.** `tests/
+test_orbits.py`'s only dense-vs-lumped cross-check runs on `cycle`, `path`,
+`hypercube` — and every one of those three has `edges(n)` invariant, as a
+*set*, under the exact reversal `i -> n-1-i` that separates the two
+conventions (ring symmetry, reflection symmetry, bit-complement
+automorphism). So the bug is invisible to every family the test suite was
+built to exercise, and becomes live on exactly the family the tool exists
+for: `graphs/lps`'s Cayley graph, whose vertex enumeration has no reason to
+be a palindrome. This is the seeded item-4 trap ("same graph, therefore same
+object") turned inside out: here it is *"every graph tested, therefore no
+graph is a counterexample"* — the fixtures were not adversarial to the one
+axis the code actually depends on, because nobody asked "is this graph
+symmetric under the specific transformation my two subsystems might
+disagree about."
+
+**Standing question, sixteenth in the list, and it generalises past
+site-numbering:** *when a dense/lumped (or any two-route) test suite passes
+only on graphs/objects that happen to be symmetric under some transformation
+T, check whether T is exactly the thing a latent convention mismatch would
+be invariant under.* A test suite's own "independent oracle" can be
+correct-as-a-derivation and still certify nothing about the one axis where
+two subsystems might silently disagree, if every fixture happens to be a
+fixed point of that axis. The fix is not "add more of the same kind of
+graph" — it is one adversarial fixture with no relevant symmetry (a
+star centred at a non-central site did it in four lines).
+
+**Also worth carrying:** the family-level "matches_dense" check
+(`families/graphs/lps/lumped.py::_validate_vectorized_matches_dense`) has a
+name that reads as "checked against `apply_layer`'s dense route" and
+actually compares two implementations of the *same* function
+(`build_lumped_chain` vs its vectorized twin) against each other — C5's
+fifth shape again (name claims a stronger property than the body checks),
+now one file downstream of where C5 first found it, on a check whose own
+name borrows the phrase "dense" from the exact test file it does not call
+into.

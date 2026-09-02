@@ -98,7 +98,7 @@ it's empty, nothing is blocked on you. Answered items move to *Settled* below.
 | 19 | **The paper's brickwork caveat is half wrong, and the paper may still be editable.** `f(n,q,eps)` is now checked against data for the first time and it holds to under 1.1 layers over `n=4..256`, `eps=1e-1..1e-6`. But the paper says the deviations *"will shrink as `eps -> 0` AND `n -> infinity`"* — the first is confirmed, **the second is measured false**. Detail below. | before the paper goes out |
 | 20 | **A claim's recorded range contradicts its own exceptions list**, in `brickwork/periodic_boundary`. One-line fix, not made, because a range is part of a claim and claims are yours. Detail below. | now |
 | 21 | **Is the exact `2^(n/2)` brickwork route still worth building?** Its job has changed rather than gone away. Detail below. | when the grid is next planned |
-| 22 | **LPS cannot be run numerically; pick a proxy or go theory-first.** Detail below. | before LPS work continues |
+| 22 | **Which small-world Cayley family next, given every smooth one has ≤3 members below n=28.** Detail below. | before LPS work continues |
 
 ### 18 — figures: I have been breaking a `[user]`-marked convention
 
@@ -209,39 +209,98 @@ priority. Your call whether it still earns a slot.
 tensor-network route is designed to the **120 s** cap, not the 600 s one — four
 entry points, each 30–115 s, rather than one that needs minutes.*
 
-### 22 — LPS cannot be run numerically; pick a proxy or go theory-first
+### 22 — which small-world Cayley family next
 
-LPS graphs exist only at `n = r(r^2-1)/2` or `r(r^2-1)` vertices. With the
-code's current restriction (`p, r ≡ 1 mod 4`) the smallest buildable graph is
-`n = 120` (p=13, r=5, PGL) or `n = 60` (needs p=29, r=5, PSL). Relaxing to
-`r = 3` via the Morgenstern extension (not implemented) would give `n = 12` or
-`24` at degree 6, which is a single point, not a ladder. The exact route over
-`2^n` reaches `n = 10` on path/cycle (`families/graphs/path/results/phase1.json`),
-and the approximate rank-k Krylov route reaches `n = 20–22`
-(`families/graphs/rank_k_reach_path__reach.json`, 55 s, 4.3 GiB).
-Vertex-transitivity lumps by only a factor ~n. So no LPS graph is reachable,
-Phase 0 cannot be gated, and no asymptotic-in-n scaling can come from LPS
-numerics.
+You rejected random regular graphs (your Q1 answer to the earlier ask: you want
+a smooth Cayley family whose dominant eigenvector might be guessable, not an
+ensemble average). So I surveyed every bounded-degree vertex-transitive
+small-world family with a member at `n <= 28` — verified with `networkx` in
+scratch, not just looked up:
+
+- **LPS**: with the `r ≡ 3 mod 4` extension (now being implemented), the only
+  member below `n = 2184` is `X^{5,3}` on `PGL(2,3) ≅ S4`: `n = 24`, degree 6,
+  diameter 3, girth 4, bipartite, `|Aut| = 48`. `PSL(2,3)` (`n = 12`) is never
+  a valid member for any admissible `p` (generator collisions). One point, not
+  a ladder.
+- **Hypercube `Q_m`**: `n = 4, 8, 16` (32 with lumping). Closed-form adjacency
+  spectrum, diameter `log2 n`, abelian translation group `Z_2^m` so the
+  Fourier/Walsh route that solved cycle applies. Degree grows as `log n`. The
+  source paper (`theory/sources/belkin_2designs.tex:514`) itself names it as a
+  candidate.
+- **Cay(S4, star transpositions)**: `n = 24`, degree 3, diameter 4,
+  `|Aut| = 144`. **Cay(S4, bubble-sort)**: `n = 24`, diameter 6. Single points.
+- **Generalized Petersen Cayley members**: Möbius–Kantor (16) and Nauru (24),
+  degree 3, diameter 4. Two points.
+- **Circulants** `Cay(Z_n, {±1, ±s})`: every `n`, degree 4, but diameter
+  `~sqrt(n)`, not small-world. `Cay(Z_n, {±1, ±2, ±4, ...})`: every `n`, degree
+  `~2 log2 n`, diameter `O(log n)`, abelian, DFT-diagonalizable; not in the
+  survey but the natural dense-ladder analogue of the hypercube.
+
+**Structural fact**: every smooth bounded-degree small-world Cayley family
+jumps by large multiplicative factors between valid sizes, so an n-fit of the
+usual kind is impossible for any of them below the numerical wall. Reach:
+dense exact route to `n ≈ 14` within the 120 s cap; rank-k Krylov to `n = 22`
+(55 s, 4.3 GiB); `n = 24` projected ~220 s and ~17 GiB on this 24 GiB machine.
+Symmetry lumping is exact only over `Stab_G(b)` for the query label
+(`lem:equivariance` item 3; star's `reduced.py` records full-G lumping
+dropping `lambda_2`), so it buys a factor `|Stab(b)|`, large only for
+symmetric labels such as all-zeros.
+
+Theory-first for LPS is a research project: every solved rate used either an
+abelian translation symmetry (path, cycle: Fourier) or exchangeability (star,
+complete: mean-field); PSL/PGL is non-abelian and no general-graph result
+exists in `theory/`.
 
 Options:
-(a) Proxy family: random d-regular graphs (d = 3 or 4), n = 6..22,
-ensemble-averaged over instances. Bounded degree, non-local, dense n ladder,
-no distinguished site. Cleanest test of the degree-vs-locality axis against
-path (bounded, local) and star (unbounded, non-local). Costs: instance
-averaging, no exact symmetry reduction.
-(b) Theory-first on true LPS: derive the rate from the edge kernel's sector
-structure and the graph's Ramanujan spectrum, and validate only on the proxy.
-No general-graph dominant-eigenvector result exists in theory/
-(`theory/convergence_reductions.tex` line ~1255 says "We have no shared
-mechanism"), so this is open-ended.
-(c) Both: build (a) now, keep `families/graphs/lps` as the named asymptotic
-target with `routes()` and tests but no curves.
+(a) Hypercube first: abelian, closed-form, three exact points now (`n = 4, 8,
+16`) and a fourth (`n = 32`) if the `Stab(b)` lumping tool is built; the
+paper's own candidate. Then the power-of-two circulant as its every-n
+companion. LPS `X^{5,3}` at `n = 24` as a single non-abelian comparison point
+via Krylov once memory is checked.
+(b) LPS `X^{5,3}` only, at `n = 24`, exact dominant eigenvector via `Stab(b)`
+lumping, and read its structure in S4 representation terms; no n-trend.
+(c) Both (a) and (b), hypercube first.
 
-Recommendation: (c). Note also that `theory/all_families.tex` §C frames the
-star-vs-path split as a distinguished-site (argmax at exponentially small
-reference mass) effect rather than a locality effect, so the
-already-scaffolded prism family (bounded degree, local, vertex-transitive) is
-the complementary control and is cheaper than either.
+Recommendation: (c).
+
+**State at session end 2026-09-02:**
+
+- LPS family now has code: `routes()`, a registry cell, 24+ tests, a theory
+  stub set, and a general quaternion embedding so `r ≡ 3 mod 4` works.
+  `X^{5,3}` (`p = 5`, `r = 3`, `PGL(2,3) ≅ S4`, `n = 24`, 6-regular, bipartite,
+  diameter 3, girth 4, `|Aut| = 48` per `networkx` in the survey) remains the
+  only member below `n = 2184`; `(13, 3)` raises `ValueError` (generator
+  collision).
+- Assumption audit filed in `theory_working_notes.tex`: A1-A6 satisfied, A7
+  `[GUARD]` until checked at `n = 24`; bipartiteness reasoned to add no extra
+  grading, also `[GUARD]`.
+- `shared/orbits.py` built and validated to ~1e-15 against the dense route on
+  cycle, path, hypercube `Q3`/`Q4`, plus two asymmetric fixtures added after
+  audit finding F117 (a site-vs-bit convention reversal, fixed). 34 tests
+  pass.
+- `families/graphs/lps/lumped.py` (vectorized lumped-chain assembly, 11-20x
+  faster than the stock loop) validated at `n = 8`; **not yet run at
+  `n = 24`**. The blocker: `networkx.GraphMatcher` automorphism enumeration
+  stalled past 15 minutes at `n = 24` and was killed rather than left
+  running. Next step recorded: derive `Aut(X^{5,3})` structurally instead of
+  by cold search (start from PGL(2,3)'s left-regular action on itself, which
+  is guaranteed in `Aut`, then find the remaining coset by testing candidates
+  such as group inversion composed with generator-set symmetries) -- budget
+  seconds, not minutes.
+- Once that lands: run `lumped.py` at `n = 24`, `b = 0` (Stab = full Aut,
+  ~350k orbits expected), then the single-zero/single-one labels (Stab order
+  2, ~8M orbits, ~2.4 GB chain) by analogy with cycle/complete's argmax
+  pattern, and compare against the four-family reference table (same-sign
+  `n(1-lambda_1)` at `n = 24`: path 0.2158, cycle 0.4137, complete 1.1602,
+  star (`n = 12`) 0.7664) to see whether the `additive_strong` amplitude
+  reads as exponential or polynomial in `n` -- one point only, so a magnitude
+  comparison, not a fit.
+- Hypercube scaffold (option (a) above) is committed and parked: degree
+  grows unboundedly, deprioritized by you, retained only as the orbits.py
+  validation fixture.
+- Recorded as broken and off-limits until you say otherwise: the rank-k
+  Krylov code (`shared/solvers.py`, `families/graphs/rank_k_reach.py`); its
+  `n = 24` run was stopped mid-flight and its outputs deleted.
 
 ---
 

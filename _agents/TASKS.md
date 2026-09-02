@@ -8142,3 +8142,37 @@ budget. **Also fix the `predict_bytes` cost model in `stage_reach` from `2k` to
   that sector's top of spectrum is a continuum with gap `Theta(n^-3)`.
   `shared/solvers.py` deliberately gives `k` no default. Recommended:
   `max(40, 3n)` same-sign, `20` mixed, and always run `assert_k_stable`.
+
+## C27-followup — `shared/orbits.py`'s site convention disagrees with `apply_layer`'s by a bit-reversal — TODO — filed 2026-09-02 by Adam Auditor
+
+Full finding: `families/graphs/lps/auditor_suggestions.md` F117.
+
+`shared/orbits.py` (and `build_lumped_chain`) treats "site `i`" of an `edges`
+list as label bit `i` (LSB = site 0). `shared/kernels.apply_layer` treats
+"site `i`" as axis `i` of the `(2,)*n` array, which — measured directly —
+is label bit `n-1-i`. The two conventions differ by a global bit-reversal.
+`tests/test_orbits.py`'s only dense-vs-lumped oracle
+(`_check_lumped_matches_dense`) cannot see this because `cycle`, `path` and
+`hypercube` — the only three families it runs on — all happen to have
+`edges(n)` invariant under that exact reversal (ring symmetry, reflection
+symmetry, bit-complement automorphism respectively). Confirmed live and
+uncaught on `families/graphs/lps/lumped.py`'s `n=24` route: its own
+"matches_dense" check (`_validate_vectorized_matches_dense`) compares two
+implementations of `build_lumped_chain` against each other, never against
+`apply_layer`, so no dense cross-check of the LPS graph's actual adjacency
+has ever been run.
+
+**Two actions, both wanted:**
+1. Fix `shared/orbits.py` (`build_lumped_chain`, `bit_permute`) to use bit
+   `n-1-i` for site `i`, matching `apply_layer`'s actual convention — a
+   one-line change per site index, value-neutral on every currently-passing
+   test (the reversal cancels identically for symmetric graphs).
+2. Add a `tests/test_orbits.py` case that is **not** reversal-symmetric
+   (e.g. a star centred off-index, or a small LPS fixture with
+   `n_qubits(p,r) <= 12`) to `_check_lumped_matches_dense`, so the suite can
+   catch this class again.
+
+Do this before treating `graphs/lps/lumped.py`'s `n=24` numbers as validated
+— they may currently be computing the lumped chain of a graph that is not
+quite the LPS graph `apply_layer` would build from the same `edges(p,r)`.
+Owner: whoever next touches `shared/orbits.py` or `graphs/lps/lumped.py`.

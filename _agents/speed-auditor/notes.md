@@ -1408,3 +1408,40 @@ the outcome **in the same line of output**, which is the only reason I noticed.
 - **Whether `graphs/cycle`'s selection rule is a theorem.** Measured at four
   sizes; not derived. Flagged for the correctness auditor and the implementer,
   not adjudicated by me.
+
+## SP-ORB, 2026-09-02 — `shared/orbits.py` at LPS scale (n=24, |G|<=48, 8M orbits): two independent 120s breaches, one memory landmine, one open floor risk
+
+Full writeup: `families/graphs/lps/optimizations.md`. Env: same M2 box, load
+9.4-16.7. Measured at n<=20 per instructions, plus two short (3-27s) direct
+n=22/24 calls to pin the reach question.
+
+1. **[measured] `canonical_labels` sweeps `|G|` full passes, each `O(2^n)`.**
+   `bit_permute` alone: 3.03s/call at n=24 (measured). `|G|=8` measured
+   directly at 26.98s -> linear projection to `|G|=48`: **~162s, alone**.
+2. **[measured] `build_lumped_chain`'s Python-loop assembly: 5.0-5.5 us per
+   (rep, edge), flat n=16/20.** At 350k orbits x 72 edges: **126s**; at 8M:
+   **48 min**. `families/graphs/lps/lumped.py` independently found the same
+   order of magnitude and already vectorized around it at the family level
+   (11-20x measured by me on a from-scratch reimplementation, exact match).
+   Vectorization alone is not sufficient at 8M orbits (~350-400s projected);
+   needs edge-orbit grouping via the file's own unused `canonical_edges`.
+3. **[reasoned, not measured] The unvectorized assembly's Python-list
+   accumulation (`rows_idx.append(...)` etc.) costs ~18-20 GB of pure
+   object overhead at 200M nonzeros** — a memory wall independent of the
+   speed one, fixed as a side effect by the numpy-array vectorization.
+4. **[measured+projected] Propagation is the single largest cost**: CSR
+   matvec 7.5ms/step at 2.89M nnz (CSC not meaningfully different, 8.4ms —
+   not a lever). At 2e8 nnz x 3000 layers: **~26 min**, same
+   depth-binds-the-cap shape as SP-K's `graphs/path`/`cycle` finding — reuse
+   `shared.solvers.RankK`, don't re-derive.
+5. **[measured, open] `pair_max`'s `pi_mass_o > 0` support cut is not the
+   right floor.** Min nonzero `pi_mass` already 1.3e-17 at n=20; `tvd`'s own
+   roundoff floor measured at 1.96e-15 (52488 terms), projecting to ~3e-13 at
+   8M — close to the family's stated 1e-13 target. I pushed depth past
+   `tvd`'s floor and `pair_max` stayed clean to 3e-10 (depth 1180); did not
+   reach where it goes noisy. Mechanism is real, not yet witnessed failing.
+6. **[live, unconfirmed] `families/graphs/lps/lumped.py`'s `main()` runs
+   `canonical_labels` at `|G|=48` AND propagates both sectors to `T=3000` in
+   one un-chunked script.** `results/` is empty, no wall-time in
+   `working_notes.md` — looks not yet run to completion. Projected ~500-600s
+   total. Flagged there, not fixed (not my file).

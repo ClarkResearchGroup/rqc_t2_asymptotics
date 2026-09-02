@@ -18,6 +18,156 @@
 %% Status tags: [V] verified / [D] derived / [F] fitted / [I] imported.
 %% ===================================================================
 
-Nothing yet.
+\section{Assumption audit (\texttt{PATTERN.md} step 8)}
+\label{sec:assumptions}
+
+Family: $X^{5,3}=\mathrm{Cay}(\mathrm{PGL}(2,3),S)$, $|S|=6$, $\mathrm{PGL}(2,3)\cong
+S_4$ (the smallest member of the $p=5$ line, per
+\texttt{families/graphs/lps/README.md}). $n=24$ sites, $6$-regular, bipartite
+(the \texttt{PGL} branch: $5$ is a quadratic non-residue mod $3$), $|E|=72$.
+\texttt{LAYER\_RULE = edge\_averaged}: one edge drawn uniformly from the $72$,
+one Haar two-qubit gate applied; layers i.i.d.\ across depth. This is the same
+layer rule as every other \texttt{graphs/*} cell, so most of \S3 of
+\texttt{theory/convergence\_reductions.tex} transfers on the same argument used
+there for \texttt{graphs/complete}/\texttt{star}/\texttt{path}/\texttt{cycle};
+what is specific to LPS is recorded explicitly below rather than assumed.
+
+\subsection*{A2, A3, A4, A5 --- the blanket Haar-gate argument}
+
+\textbf{[DERIVED].} All four hold, on exactly the reasoning \S3 gives for
+\emph{every} family in this taxonomy and not a fact special to LPS:
+\begin{itemize}
+  \item \textbf{A2} (i.i.d.\ layers): \texttt{ensemble.py}'s layer draws a fresh
+        edge and a fresh Haar gate each step with no carried state --- the same
+        construction as \texttt{cycle}/\texttt{path}.
+  \item \textbf{A3} (local invariance) and \textbf{A5} (inter-layer local
+        invariance): automatic for any architecture whose gates are
+        independent-Haar on the touched sites (\S3, A3 and A5 entries);
+        \texttt{LAYER\_RULE = edge\_averaged} is exactly that.
+  \item \textbf{A4} (conjugation invariance of the gate set): a property of the
+        gate set, not the graph; holds because the Haar ensemble is closed
+        under complex conjugation, for every family here (\S3, A4).
+\end{itemize}
+
+\subsection*{A1, A1$''$ --- free at every depth, via A2}
+
+\textbf{[DERIVED].} Layers i.i.d.\ $\Rightarrow$ the layer word is a palindrome
+in distribution at \emph{every} depth (Lemma~\ref{lem:palindrome}(3) of
+\texttt{convergence\_reductions.tex}), which gives \textbf{A1} unconditionally
+(``A2 implies it, so A2 is sufficient'', \S3). A layer of independent Haar
+gates on disjoint supports always has a PSD one-layer $\Delta$
+(Prop.~\texttt{haarlayerpsd}) --- the LPS layer touches exactly one edge, i.e.\
+one disjoint pair, so this applies verbatim --- and combined with A2 that gives
+\textbf{A1$''$ free at every depth} (\S3, A1$''$ first bullet), the same
+argument that covers all of \texttt{graphs/*} and \texttt{perfect\_matching} at
+once. No parity restriction (unlike \texttt{brickwork/*}, period $2$).
+
+\subsection*{A6 --- sector reversibility}
+
+\textbf{[DERIVED].} Two independent routes, agreeing: (i) A1$''\Rightarrow$A6
+(\S3); (ii) directly, the one-layer sector kernel is a convex combination
+(uniform average over the $72$ edges) of per-edge kernels, each reversible with
+respect to the site-product measure, and ``products over disjoint edges and
+convex combinations over edge sets preserve this, so \emph{one layer} is
+reversible for every architecture here'' (\S3, A6); powers of a reversible
+kernel stay reversible, so A2 (already established) makes A6 free at every
+depth $T$, not only palindromic ones.
+
+\subsection*{A7 --- ergodic-class decomposition: expected, not checked here}
+
+\textbf{[GUARD].} \S3's A7 entry is explicit that the two-closed-class
+decomposition (same-sign: parity blocks of $|\vec a|$; mixed: identity label vs.\
+its complement) is ``expected to hold for every family here, because the
+decomposition is a property of the sector and the twirl, not of the layer
+rule'' --- but it is \textbf{verified only at $n\le5$}, for
+\texttt{perfect\_matching}, \texttt{graphs/complete} and \texttt{brickwork/*};
+\texttt{graphs/star} and \texttt{graphs/path} are already flagged there as
+inheriting the row without evidence, and \texttt{graphs/lps} is not on that
+list at all. The smallest realizable LPS instance is $X^{5,3}$ at $n=24$ ---
+there is no smaller $(p,r)$ pair, since $n(p,r)$ only takes discrete values
+(README, ``\texttt{n} means qubit count, resolved'') --- so the $n\le5$ direct
+check that certified the other families \textbf{cannot be run on this family at
+all}: $24$ is already past the reach of a dense $2^{24}\times2^{24}$
+construction of $\cK_{\rm Haar}$ used for that check. \textbf{Guard, one line}
+(per \S3's implementer paragraph): $\operatorname{rank}\cK_{\rm Haar}=2$ with
+$\cK_{\rm Haar}^2=\cK_{\rm Haar}$ and
+$\cK\cK_{\rm Haar}=\cK_{\rm Haar}\cK=\cK_{\rm Haar}$, to be asserted (not
+assumed) by any route on this family that reads \texttt{haar\_row} or a
+per-class $\pi_{\vec b}$, exactly as \texttt{PATTERN.md}'s A7 paragraph
+prescribes.
+
+\subsection*{Bipartiteness: a fact about the walk graph, not about A7}
+
+\textbf{[DERIVED], the reasoning; [GUARD] pending a numerical check.} PATTERN
+step 7's ``parity'' is \emph{label-weight} parity $|\vec a|\bmod2$, the axis
+that already indexes A7's two same-sign classes; it is a statement about the
+$2^n$-dimensional label kernel $\cK$, defined on Pauli labels attached to sites,
+not about the underlying graph. \textbf{Graph} bipartiteness ($X^{5,3}$ splits
+into two $12$-vertex parts with every one of the $72$ edges crossing between
+them) is a fact about the \emph{adjacency matrix} of the walk graph --- it is
+what forces the symmetric spectrum $\lambda\leftrightarrow-\lambda$ used for the
+Ramanujan bound $|\lambda|\le2\sqrt5$ in the README --- and that object is
+disjoint from $\cK$. The edge-averaged layer draws an edge and applies a Haar
+gate to its two endpoints; because $X^{5,3}$ is bipartite, that edge always
+joins one vertex of each part, so \emph{no} layer ever couples two same-part
+sites directly. This restricts which \emph{pairs} of sites interact in one
+layer but does not, by itself, hand the label kernel a new invariant: reaching
+any pair of sites, same-part or not, only takes two layers (via a shared
+neighbour on the other side), the graph is connected (LPS is an expander), and
+nothing in the per-edge label kernel's functional form (\texttt{shared/
+kernels.py}) depends on which side of the bipartition its two endpoints sit on.
+So \textbf{graph bipartiteness does not add a second grading to A7's
+closed-class count on top of label-weight parity} --- the two-class structure
+per sector is expected to be exactly the same as on any other \texttt{graphs/*}
+cell. This conclusion is reasoning from the architecture, not a computation on
+this family (the A7 guard above already flags that no direct check is
+reachable at $n=24$), so it is marked \textbf{[GUARD]} rather than
+\textbf{[VERIFIED]}.
+
+\subsection*{Symmetry: what \texorpdfstring{$G$}{G} buys, and the lumping caution}
+
+\textbf{[DERIVED].} $\mathrm{PGL}(2,3)$ acts on $X^{5,3}$ by left multiplication
+--- a standard Cayley-graph fact, not special to LPS: $\sigma\cdot(x,xs)=(\sigma
+x,\sigma xs)$ carries edges to edges for every $\sigma\in\mathrm{PGL}(2,3)$, and
+the edge-averaged layer measure (uniform over the $72$ edges, one Haar letter)
+is carried to itself by the induced action, so
+Lemma~\ref{lem:equivariance}'s hypothesis (``the layer measure is
+$G$-invariant'') holds for $G_0=\mathrm{PGL}(2,3)$, order $24$, acting
+transitively on the $24$ vertices. (The full automorphism group
+$\mathrm{Aut}(X^{5,3})$ may be strictly larger than $G_0$ --- any
+$\mathrm{Aut}(\mathrm{PGL}(2,3),S)$-symmetry of the generating set extends the
+left-regular action --- but that extension is not computed here and nothing
+below needs it; $G_0$ alone already licenses both reductions.) Under A3, A5
+(established above) and A7 (guarded above), Lemma~\ref{lem:equivariance}
+applies with $G=G_0$:
+\begin{itemize}
+  \item \textbf{Outer reduction} (item 2): $\vec b\mapsto u_T(\vec b,\vec b)$ is
+        constant on $G_0$-orbits of labels, so the outer max over $2^{24}$
+        labels is exactly a max over one representative per orbit --- $G_0$
+        transitive on vertices caps the orbit count well below $2^{24}$, though
+        the orbit structure itself is not worked out here.
+  \item \textbf{Inner lumping} (item 3): for fixed $\vec b$, the partition of
+        labels into $\operatorname{Stab}_{G_0}(\vec b)$-orbits is strongly
+        lumpable, and $\{\vec b\}$ being itself an orbit means the per-label
+        diagonal readout needs no multiplicity correction.
+  \item \textbf{Caution (item 1 + \texttt{families/graphs/star/reduced.py}).}
+        Equivariance under the \emph{full} group $G_0$ is not the same object
+        as lumping over $\mathrm{Stab}_{G_0}(\vec b)$: a chain lumped by the
+        full-$G_0$ orbit partition (rather than the stabiliser of the specific
+        row being read) sees only the \textbf{trivial isotypic block} of
+        $\cK$. \texttt{reduced.py} demonstrates this concretely on the star
+        ($S_{n-1}$ in place of $G_0$): the fully lumped chain's $\lambda_1$
+        agrees with the full block because it lies in the trivial isotypic
+        component, but its $\lambda_2$ is a \emph{different number} from the
+        full block's, because the true second level is a multiplet in a
+        non-trivial irrep of the leaf symmetry and a leaf-symmetric label has
+        exactly zero amplitude there. $\mathrm{PGL}(2,3)\cong S_4$ has several
+        non-trivial irreducible representations (dimensions $1,1,2,3,3$), so
+        the same hazard applies here at full strength: any spectral gap read
+        off a chain lumped over all of $G_0$ (rather than
+        $\operatorname{Stab}_{G_0}(\vec b)$ for the row actually being asked
+        about) risks reporting the trivial-isotypic $\lambda_1$ while missing a
+        larger subdominant eigenvalue living in one of $S_4$'s other irreps.
+\end{itemize}
 
 \end{document}

@@ -1568,3 +1568,92 @@ truncation beyond that, and the gold standard above it is a dense `eigh`.
 the closed-form list still containing the empty subset (the stationary mode,
 `2e-2`), and comparing `W = pi*u` against `sqrt(pi)*u` (`|cos| = 0.73`–`0.85`).
 Both were gauge/bookkeeping, both read as physics.
+
+---
+
+## HANDOVER — 2026-09-02, end of SP-K3. Read this before touching `families/rank_r_sweep.py`.
+
+**State: the general rank-`r` route is written and PROBES correctly on all nine
+active cells. It has been SOLVED on none of them.** The code is in `HEAD` —
+swept in by the Manager's `32d6628` (`git add -A`), not by a commit of mine, so
+nothing in the history says what state it was in. That is what this note is for.
+
+### Where it got to
+
+- `shared/solvers.py` gained `LAYER_KIND`, `spec_sites`, `layer_matvec`,
+  `mixture_size`. These are family-independent: they take a layer spec and the
+  declared rule and return a matvec built from `shared.kernels.apply_layer`.
+  Smoke-tested on path/cycle/star/complete/brickwork-open; the cycle shape
+  guard fires on the confusable `[even, odd]` spelling. **No unit tests
+  written for any of it.**
+- `families/rank_r_sweep.py` — the registry-driven driver. `--probe <n>` works
+  and is the part I would trust. `run_one` is written but **has never
+  completed a single family**: every attempt exceeded the 120 s bash timeout
+  and I killed it.
+
+### The probe result at `n = 20`, which is a real answer
+
+    brickwork/open_boundary      mix=  1  edges/call= 19   0.34 GiB  ok
+    brickwork/periodic_boundary  mix=  1  edges/call= 20   0.34 GiB  ok
+    graphs/complete              mix=190  edges/call=190   0.34 GiB  ok
+    graphs/cycle                 mix= 20  edges/call= 20   0.34 GiB  ok
+    graphs/path                  mix= 19  edges/call= 19   0.34 GiB  ok
+    graphs/star                  mix= 19  edges/call= 19   0.34 GiB  ok
+    graphs/hypercube             REFUSED: no instance at n=20
+    graphs/lps                   REFUSED: no instance at n=20 (grid is 24, 120, 2184, ...)
+    perfect_matching             REFUSED: layer spec did not build in 8 s
+
+Six of nine cells are *sized* to reach `n = 20`. The three refusals are three
+different reasons and only one is a gap in my code:
+- **`lps`, `hypercube`: no instance at `n = 20` at all.** Their sizes are a
+  discrete grid (`lps`: 24, 120, 2184, 2448, 4896; `hypercube`: powers of 2).
+  Not a defect — but `hypercube` reports an empty grid because it declares no
+  `valid_*` list in `routes()`, so the driver cannot enumerate its sizes. **The
+  message should say "no declared instance list" rather than showing `[]`.**
+- **`perfect_matching`: structural.** Its layer averages over `(n-1)!! = 6.5e8`
+  matchings at `n = 20`. The mixture is the cost, not `2^n`. Its own `routes()`
+  records that the recursion which removes the enumeration builds a dense
+  `2^n x 2^n` matrix (8 TB at `n = 20`) and that **no matrix-free apply
+  exists**. I convinced myself a matrix-free version of that recursion costs
+  `(n-1)!!` anyway, because each branch needs `A_{n-2}` applied to a *different*
+  vector and the dense route's reuse-by-relabelling does not survive. **Worth a
+  second opinion before it is written down as impossible.**
+
+### The one thing that bit me and will bit the next person
+
+`instances()` calls `mod.layers(n_target)` to infer `n`. For PM that enumerates
+`19!!` and **hangs the whole sweep before a single byte is allocated**. Fixed
+by wrapping every spec construction in `shared.budget.capped(SPEC_SECONDS=8)` —
+SIGALRM fires inside a pure-Python recursion, which is what `matchings()` is.
+Without that the probe is unusable and the family looks like an unexplained
+hang rather than a named refusal.
+
+### Next step, in order
+
+1. **Run `run_one` for ONE family and ONE sector per invocation.** My mistake
+   was `rank_r_sweep.py 20 path cycle star`, which is six solves in one script
+   and blows the cap. The CLI already accepts a single family name; it needs a
+   `--sector` argument too so one invocation is one solve.
+2. Time `graphs/complete` first — 190 gate sets per matvec against path's 19,
+   so ~10x, and `ncv = 43` matvecs plus ARPACK restarts is where I expect the
+   cap to bind. If it does, that is a finding: the mixture size, not `2^n`, is
+   what binds on the complete graph.
+3. Expect the memory wall between `n = 22` and `n = 24`: `ncv = 43` vectors is
+   1.4 GiB at `n = 22` and 5.7 GiB at `n = 24` against a `MEMORY_FRACTION`
+   ceiling of 8 GiB, with available RAM seen as low as 5.6 GiB. **Name the
+   resource, do not just report where it stopped.**
+4. `legal_ranks` is computed and recorded per family but **has been checked on
+   nothing except `graphs/path`**. `graphs/cycle` and
+   `brickwork/periodic_boundary` have momentum multiplets and `graphs/star` an
+   `(n-2)`-fold one; those are exactly where odd `r` should be illegal and it
+   is unverified.
+5. No test file exists for any of the general machinery. `tests/test_solvers.py`
+   covers the `path`/`cycle` route only and passed (17 tests) at last run.
+
+### What I did NOT do, deliberately
+
+No findings write-ups, no `OPTIMIZATIONS.md` entry for the general route (there
+is no timing worth recording yet), no `theory/`, no `status.json`. The two
+`OPTIMIZATIONS.md` entries and the `auditor_suggestions.md` findings that ARE
+in the tree are from SP-K/SP-K2 and are about the `path`/`cycle` route, which
+was measured.

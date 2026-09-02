@@ -95,10 +95,93 @@ class RankK:
                     -- a rigorous bound on `|theta_i - lam_i(exact)|`, free.
     """
 
-    def __init__(self, lam, W, c, resid, pi, b, k_used, gauge):
+    def __init__(self, lam, W, c, resid, pi, b, k_used, gauge,
+                 unit_tol=1e-12):
+        lam = np.asarray(lam, float)
+        # THE ONE TERM THAT DOES NOT DECAY.  `1.0**T = 1.0`, so a kept unit
+        # Ritz value makes `l1_curve` FLATTEN TO A CLEAN CONSTANT at large `T`
+        # -- a curve that passes a plateau test and is not one. Measured in
+        # three of four (family, sector) cells before this guard existed
+        # (`rank_k_reach.py stage_deflation`). The bound is on the VALUES, so
+        # it holds however they were obtained: deflated operator, or ARPACK
+        # finding the mode and the caller dropping it.
+        bad = np.flatnonzero(lam > 1.0 - unit_tol)
+        if bad.size:
+            raise AssertionError(
+                f'Ritz value(s) {lam[bad]} exceed 1 - {unit_tol:.1e}. A mode '
+                f'that does not decay cannot be part of a deviation '
+                f'reconstruction: eps_a(T) would flatten to a constant and '
+                f'pass a plateau test. Drop the stationary mode (see '
+                f'`eigen_model`) or deflate it before the solve.')
         self.lam, self.W, self.c, self.resid = lam, W, c, resid
         self.pi, self.b, self.k, self.gauge = pi, b, k_used, gauge
         self.live = _live_mask(pi)
+
+    def truncate(self, r):
+        """ The rank-`r` model: the `r` SLOWEST modes, no re-solve.
+
+        `r` counts eigenpairs of the deviation propagator, so `r = 1` is the
+        dominant-eigenvector approximation and is what an asymptotic form built
+        from `u_1` is comparable to.  The stationary mode is never one of them
+        -- it is deflated before the solve, not dropped afterwards.
+        """
+        if not 1 <= r <= len(self.lam):
+            raise ValueError(f'r must be in 1..{len(self.lam)}, got {r}')
+        return RankK(self.lam[:r], self.W[:, :r], self.c[:r], self.resid[:r],
+                     self.pi, self.b, r, self.gauge)
+
+    def splits_multiplet(self, r, rtol=1e-9):
+        """ Does cutting at rank `r` cut THROUGH a degenerate eigenspace?
+
+        `True` when `lam[r-1]` and `lam[r]` are equal to within `rtol` relative:
+        the cut then keeps some members of a multiplet and drops others, and
+        WHICH members is a property of the basis the solver happened to return,
+        not of the operator.  Such a truncation is not a well-defined
+        approximation and its error is not a number.
+
+        **Measured, and it is not a small effect.**  `graphs/path`, MIXED
+        sector, `q = 2`: every eigenvalue is exactly two-fold (reflection
+        pairs -- within-pair gaps `4e-16`--`1e-14`, between-pair gaps
+        `7e-3`--`1e-2`). An ARPACK rank-`r` model and a dense `eigh` rank-`r`
+        model of the same operator, same readout, agree to `1e-13` in depth at
+        every EVEN `r` and disagree by up to **`1.5e-1` at ODD `r`** (`n = 12`,
+        `r = 1`). The same-sign sector has no degeneracy inside one parity
+        block and agrees at every `r`.
+
+        This is the correctness audit's C23 shape ("an `r = 1` cut can be the
+        illegal one") with a size in the readout's own units.
+        """
+        if not 1 <= r <= len(self.lam):
+            raise ValueError(f'r must be in 1..{len(self.lam)}, got {r}')
+        if r == len(self.lam):
+            return False        # nothing below the cut is known; not a claim
+        a, b = float(self.lam[r - 1]), float(self.lam[r])
+        return abs(a - b) <= rtol*max(abs(a), abs(b), 1e-300)
+
+    def legal_ranks(self, rtol=1e-9):
+        """ The `r` in `1..k` whose truncation does not split a multiplet. """
+        return [r for r in range(1, len(self.lam) + 1)
+                if not self.splits_multiplet(r, rtol)]
+
+    def converged_rank(self, rtol, target=1e-3):
+        """ How many of the pairs are converged well enough that keeping them
+        HELPS -- the largest `r` such that every pair `i < r` has a residual
+        whose depth-unit cost is under `rtol`.
+
+        This is the number `rank_k`'s `k` is not.  It is a per-pair version of
+        `depth_error_bound`: pair `i` enters the readout as `lam_i^T`, so its
+        residual converts into the depth the same way, through
+        `1/(lam_i ln(1/lam_i))`.
+        """
+        out = 0
+        for i in range(len(self.lam)):
+            li = float(self.lam[i])
+            if not (0.0 < li < 1.0):
+                break
+            if self.resid[i]/(li*np.log(1.0/li)) > rtol:
+                break
+            out = i + 1
+        return out
 
     def weights(self):
         """ `|c_i| * ||W[:,i]||_1`: what mode `i` contributes to `eps_a(0)`.
@@ -263,6 +346,151 @@ class RankK:
                     f'and not of the decay rate. Raise k.')
 
 
+def eigenpairs(matvec, pi, k, ncv=None, tol=0.0, maxiter=None,
+               shift=2.0, v0=None, deflate=False):
+    """ The top `k` eigenpairs of `S = D^{1/2} K D^{-1/2}`, by **ARPACK**
+    (`scipy.sparse.linalg.eigsh`), with a per-pair residual measured afterwards.
+
+    NOT A HAND-ROLLED LANCZOS, deliberately.  ARPACK does implicit restarts,
+    selective reorthogonalisation and per-pair convergence testing; the
+    three-term recurrence in this module approximates the second and omits the
+    first and third.  Its `ncv` is the Krylov (Arnoldi/Lanczos) basis size and
+    its `k` is the number of pairs asked for, which is exactly the distinction
+    `rank_k` conflates.  Default `ncv = min(N, max(2k+1, 20))` is ARPACK's own.
+
+    `matvec(w) -> K^T w` is the caller's, in the row direction, so this module
+    still owns no copy of a layer rule -- a wrong layer rule is numerically
+    silent (`shared.kernels`, `||dK||_max = 0.81`).
+
+    THE STATIONARY MODE: `deflate=False` BY DEFAULT, and that is a decision.
+    `1.0` is a genuine eigenvalue of `S` and `which='LA'` finds it reliably, so
+    the cheap and honest thing is to let ARPACK converge it like any other pair
+    and have the CALLER discard it -- which is what `eigen_model` does, after
+    asserting there is exactly one of it.  Deflating inside the matvec
+    (`deflate=True`, `op = P S P - shift v0 v0^T`, symmetric because
+    `v0 = sqrt(pi)/||sqrt(pi)||` is an eigenvector of `S` so `P` and `S`
+    commute) is also correct and measured no faster here; it is kept as an
+    option because for a production route the trade is worth re-measuring at
+    a size where the extra pair is not free.
+
+    **WHAT MUST NOT HAPPEN, either way, is that a `lam = 1` term reaches the
+    reconstruction.**  `1.0**T = 1.0`, so `eps_a(T)` then FLATTENS TO A CLEAN
+    CONSTANT at large `T` and passes a plateau test -- measured in three of
+    four `(family, sector)` cells (`rank_k_reach.py stage_deflation`).  The
+    guard is in `RankK.__init__` and is a bound on the kept Ritz values, not on
+    how they were obtained, so it holds for both routes.
+
+    `ArpackNoConvergence` is NOT caught.  If ARPACK does not converge that is
+    the finding, and the residuals below would not be trustworthy anyway.
+
+    Returns `(lam, V, resid, sp)`: eigenvalues descending, `V` the sym-gauge
+    eigenvectors as columns, `resid[i] = ||S v_i - lam_i v_i||_2` measured with
+    one extra matvec per pair (not ARPACK's internal estimate), and
+    `sp = sqrt(pi)`.
+    """
+    from scipy.sparse.linalg import LinearOperator, eigsh
+
+    pi = np.asarray(pi, float)
+    live = _live_mask(pi)
+    N = int(live.sum())
+    idx = np.flatnonzero(live)
+    sp_full = np.zeros_like(pi)
+    sp_full[live] = np.sqrt(pi[live])
+    isp_full = np.zeros_like(pi)
+    isp_full[live] = 1.0/sp_full[live]
+    vs = sp_full[live]/np.linalg.norm(sp_full[live])   # the stationary mode
+
+    def S_live(y):
+        """ `S` restricted to the live block.  The block is invariant (the
+        other parity, or the identity Pauli, never mixes), so this is a
+        restriction and not a truncation. """
+        w = np.zeros_like(pi)
+        w[idx] = sp_full[idx]*y
+        return (isp_full*matvec(w))[idx]
+
+    if deflate:
+        def op(y):
+            c = float(vs @ y)
+            return S_live(y - c*vs) - c*shift*vs
+    else:
+        op = S_live
+
+    if ncv is None:
+        ncv = min(N, max(2*k + 1, 20))
+    if not (k < ncv <= N):
+        raise ValueError(
+            f'need k < ncv <= N_live; got k={k}, ncv={ncv}, N={N}. ncv is the '
+            f'Krylov basis size and k the number of pairs asked for -- they '
+            f'are different numbers and ncv must be the larger.')
+    L = LinearOperator((N, N), matvec=op, dtype=float)
+    lam, V = eigsh(L, k=k, ncv=ncv, which='LA', tol=tol, maxiter=maxiter,
+                   v0=None if v0 is None else np.asarray(v0, float))
+    order = np.argsort(lam)[::-1]
+    lam, V = lam[order], V[:, order]
+    resid = np.array([float(np.linalg.norm(S_live(V[:, i]) - lam[i]*V[:, i]))
+                      for i in range(k)])
+    return lam, V, resid, sp_full
+
+
+#: a Ritz value this close to 1 does not decay on any depth scale the readout
+#: uses, and must never reach the reconstruction.
+UNIT_TOL = 1e-12
+
+
+def eigen_model(matvec, pi, b, k, ncv=None, tol=0.0, maxiter=None, v0=None,
+                deflate=False, unit_tol=UNIT_TOL):
+    """ A `RankK` model built from `k` CONVERGED **decaying** eigenpairs.
+
+    `RankK.truncate(r)` then gives the rank-`r` model for any `r <= k` with no
+    re-solve, and `r` unambiguously means "number of eigenpairs kept" -- the
+    quantity a dominant-eigenvector asymptotic form is comparable to.
+
+    **`k + 1` PAIRS ARE REQUESTED AND THE UNIT MODE IS DROPPED, so `k` decaying
+    modes come back.**  Asking for `k` and dropping one would make "rank 20"
+    silently mean rank 19, which is exactly the axis a rank ablation is read
+    on.  Default `ncv = 2(k+1)+1`.
+
+    The unit mode is ASSERTED, not assumed:
+      - exactly one Ritz value within `unit_tol` of `1.0`.  None means the
+        solve did not find the stationary mode and something upstream is
+        wrong; two means the chain has more than one ergodic class on this
+        block and the whole readout is a different question.
+      - after dropping it, no kept Ritz value exceeds `1 - unit_tol`.
+    """
+    pi = np.asarray(pi, float)
+    live = _live_mask(pi)
+    if not live[b]:
+        raise ValueError(
+            f'label {b} has pi = 0: it is outside the live block (the other '
+            f'parity, or the identity Pauli).')
+    idx = np.flatnonzero(live)
+    if ncv is None:
+        ncv = min(int(live.sum()), max(2*(k + 1) + 1, 20))
+    lam, V, resid, sp = eigenpairs(matvec, pi, k + 1, ncv=ncv, tol=tol,
+                                   maxiter=maxiter, v0=v0, deflate=deflate)
+    unit = np.flatnonzero(np.abs(lam - 1.0) <= unit_tol)
+    if not deflate:
+        if unit.size != 1:
+            raise AssertionError(
+                f'expected exactly one stationary (lam = 1) Ritz value within '
+                f'{unit_tol:.1e}, found {unit.size}: {lam[unit]}. None means '
+                f'the solve missed the stationary mode of a stochastic '
+                f'kernel; more than one means this block has more than one '
+                f'ergodic class, and then `eps_a` is not measuring '
+                f'convergence to a single Haar row at all.')
+        keep = np.ones(len(lam), bool)
+        keep[unit] = False
+        lam, V, resid = lam[keep], V[:, keep], resid[keep]
+    lam, V, resid = lam[:k], V[:, :k], resid[:k]
+    w0 = -pi.copy()
+    w0[b] += 1.0
+    y0 = w0[idx]/sp[idx]
+    c = V.T @ y0
+    W = np.zeros((pi.size, len(lam)))
+    W[idx, :] = sp[idx, None]*V
+    return RankK(lam, W, c, resid, pi, b, len(lam), 'eigsh')
+
+
 def depth_to_reach_model(model, target, tmax=1 << 22):
     """ `T_reach(target)` read off a `RankK` model by INTEGER bisection.
 
@@ -346,7 +574,24 @@ def assert_k_stable(build, k, rtol, target=1e-3):
 
 
 def rank_k(matvec, pi, b, k, gauge='sym', reorth=True, deflate=True):
-    """ Build a `RankK` model of the deviation row started at label `b`.
+    """ Build a `RankK` model from a `k`-step Krylov space, keeping ALL `k`
+    Ritz pairs.
+
+    **`k` HERE IS A KRYLOV DIMENSION, NOT A RANK, AND THE TWO ARE NOT THE SAME
+    NUMBER.**  A `k`-step Lanczos run converges roughly the outer `k/2` pairs;
+    the interior Ritz values are still moving.  This function keeps all `k`
+    anyway, so `rank_k(k=20)` is "about ten converged eigenpairs plus ten
+    unconverged directions", and the unconverged ones are exactly the interior
+    levels that are still contributing at the depth an `l1` readout crosses
+    `1e-3`.  ARPACK's own default is `ncv = 2k+1` for this reason.
+
+    **If you want "the top `r` eigenpairs", use `eigen_model` instead**, which
+    solves once with `ncv >> k` and reports a per-pair residual, and then
+    `RankK.truncate(r)`.  This function is kept because it is the cheap route
+    when what is wanted is a curve rather than a spectrum, and because
+    `converged_rank` below says how many of its pairs are worth anything.
+
+    Everything else in the docstring below is unchanged and still applies.
 
     `matvec(w) -> K^T w` in the ROW direction -- the direction that carries
     rows, `shared.kernels.apply_layer`'s own convention.  It is supplied by the

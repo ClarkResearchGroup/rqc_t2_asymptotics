@@ -229,3 +229,69 @@ otherwise silently get a rank-2 approximation of a rank-3 operator.
 faster still (3.8–6x over `apply_layer`), but it costs **41 s to build at
 `n = 22`** against a 55 s whole-Lanczos budget, and `12 (n+1) 2^n` bytes =
 1.05 GiB at `n = 22`, 4.4 GiB at `n = 24`. The rank-2 factorisation has neither.
+
+### Krylov dimension is not a rank, and conflating them cost eleven orders
+**What:** `shared/solvers.py::rank_k(k)` builds a `k`-step Krylov space and
+keeps **all `k`** Ritz pairs. A `k`-step Lanczos converges roughly the outer
+`k/2`; the interior Ritz values are still moving, and on an `l1` deviation
+readout they are exactly the levels still contributing at the depth the curve
+crosses `1e-3`. ARPACK's default `ncv = 2k+1` exists for this distinction.
+**Applies to:** any rank ablation, on any family. The quantity an asymptotic
+form built from a dominant eigenvector is comparable to is the number of
+EIGENPAIRS KEPT, not a Krylov dimension.
+**Speedup:** none — this is an accuracy correction, and the correction is the
+point. `graphs/path`, `n = 10`, same-sign, relative depth error at
+`eps = 1e-3`: `rank_k(k=20)` gives `2.41e-2`; `eigsh(k=21, ncv=43)` with the
+unit mode dropped, `r = 20`, gives `9.4e-13`. Same `k`, eleven orders.
+**Costs:** `ncv` vectors of length `2^n` instead of `k`, i.e. ~2x the memory of
+the naive route, and ARPACK's restarts cost matvecs. Both are cheap next to
+being wrong.
+**And it retired an explanation.** "The same-sign sector needs `k ~ n^{1.5}`
+because its top of spectrum is a continuum with gap `Theta(n^-3)`" was a
+statement about **Krylov convergence**, not about how many LEVELS the readout
+needs. Measured properly, the same-sign `additive_weak` row needs **rank 1**
+(depth error `5.5e-8` at `n = 8`, `5.6e-5` at `n = 16`) and the mixed
+`additive_strong` row needs **rank 6–14** for `1e-13`. Report the two numbers
+separately or the second gets read off the first.
+**Use ARPACK, not a hand-rolled Lanczos** (Daniel): implicit restarts,
+selective reorthogonalisation and per-pair convergence testing, none of which
+the three-term recurrence in `solvers.py` does properly. Wrap the family's own
+`matvec` in a `LinearOperator` so the shared layer is still the only place a
+layer rule lives.
+
+### The stationary mode: let ARPACK find it and discard it, rather than deflating
+**What:** `lam = 1` is a genuine eigenvalue of `S = D^{1/2} K D^{-1/2}` and
+`which='LA'` finds it reliably. Request `k+1` pairs, assert exactly one Ritz
+value within `1e-12` of `1.0`, drop it, keep `k` decaying modes.
+**Why request `k+1`:** if the unit mode takes one of `k` slots then "rank 20"
+silently means rank 19, and that is the axis a rank ablation is read on.
+**Applies to:** every spectral route on a stochastic kernel.
+**Speedup:** the two routes — deflating `op = P S P - shift v0 v0^T` inside the
+matvec, versus letting ARPACK converge the pair — agree to `5.7e-15` in every
+eigenvalue and measured no faster than each other here. **Daniel's note, worth
+recording rather than deciding now: for a production route the trade should be
+re-measured at a size where the extra pair is not free.**
+**Costs:** one extra converged pair per solve.
+**What must not happen either way:** a `lam = 1` term reaching the
+reconstruction. `1.0**T = 1.0`, so `eps_a(T)` flattens to a clean constant and
+**passes a plateau test** — measured in three of four `(family, sector)` cells.
+The guard is now a bound on the KEPT RITZ VALUES (`RankK.__init__` refuses any
+`lam > 1 - 1e-12`), so it holds however they were obtained.
+
+### An `r = 1` cut is illegal wherever the spectrum is degenerate, and on `graphs/path` mixed that is every odd `r`
+**What:** every mixed-sector eigenvalue on `graphs/path` is exactly two-fold
+(reflection pairs; within-pair gaps `4e-16`–`1e-14`, between-pair gaps
+`7e-3`–`1e-2`). An odd-`r` truncation keeps one member of a multiplet and drops
+the other, and which member is a property of the solver's basis.
+**Applies to:** every rank ablation in this repo. `graphs/path` same-sign
+within one parity block is simple and is the negative control.
+**Cost of ignoring it, measured in the readout's own units:** rotating INSIDE
+the degenerate eigenspace — which leaves the operator untouched — moves the
+relative depth error at `eps = 1e-3` by up to **`7.9e-1`** at odd `r`, and by
+`1.7e-14`–`7.8e-14` at even `r`. Same-sign: `0.00e+00` at every `r`, because
+there is nothing to rotate. The odd-`r` numbers also varied between runs of the
+same script (four values seen for one cell, `1.6e-1` / `5.1e-4` / `5.3e-2` /
+`3.6e-3`) while every even `r` was stable to `1e-13`; the trigger for the
+run-to-run part I could not isolate and say so.
+**Guard:** `RankK.splits_multiplet(r)` / `legal_ranks()`. Plot such points open,
+never filled, and never quote one as an error.

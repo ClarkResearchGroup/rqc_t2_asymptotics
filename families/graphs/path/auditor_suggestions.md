@@ -866,3 +866,154 @@ the pipeline rather than by a sentence someone has to remember to copy.
 **What I did not check:** I re-measured nothing on this family this pass. F82's
 numbers are quoted from that finding; the `A1` status is from
 `theory/convergence_reductions.tex` and this folder's own call sites.
+
+---
+
+# Review SP-K2 — 2026-09-02, Sammy Speedster (rank-`r` ablation)
+
+*Same environment. `families/graphs/path/rank_r_ablation.py`,
+`figures/path_rank_r.py`, additions to `shared/solvers.py`. Daniel spotted the
+conflation these entries correct; the numbers are mine.*
+
+### [speed] F110 — SP-K's `k = 20` was never rank 20, and the "`k ~ n^{1.5}`" explanation in F107 is WITHDRAWN — APPLIED
+
+**Where:** `shared/solvers.py::rank_k`, and F107 above.
+
+**Finding.** `rank_k(k)` builds a `k`-step Krylov space and keeps ALL `k` Ritz
+pairs. A `k`-step Lanczos converges roughly the outer `k/2`; the interior Ritz
+values are still moving, and on an `l1` deviation readout they are exactly the
+levels still contributing where the curve crosses `1e-3`. ARPACK's default
+`ncv = 2k+1` exists for this distinction.
+
+Measured, `n = 10`, same-sign, relative depth error at `eps = 1e-3`:
+
+| route | error |
+|---|---|
+| `rank_k(k=20)` — Krylov dim 20, all pairs kept | `2.41e-02` |
+| `eigsh(k=21, ncv=43)`, unit mode dropped, `r = 20` | `9.4e-13` |
+
+**Eleven orders, from the same `k`.**
+
+**What this withdraws.** F107 said the same-sign sector needs `k ~ n^{1.5}`
+"because the top of the spectrum is a continuum with gap `Theta(n^-3)`". The
+gap statement is this family's own and is true; the inference was not. That
+was a claim about **Krylov convergence** reported as a claim about **how many
+levels the readout needs**, and the two were the same number only because the
+route conflated them. Measured properly, at the row each notion is actually
+read at:
+
+| sector, row | `r = 1` | `r = 2` | `r = 5` | `r = 10` | `r = 20` |
+|---|---|---|---|---|---|
+| same, `10...01`, `n = 8` | 5.5e-8 | 5.5e-8 | 3.4e-14 | 2.6e-14 | 2.6e-14 |
+| same, `10...01`, `n = 16` | 5.6e-5 | 5.6e-5 | 6.9e-9 | 4.6e-11 | 3.7e-13 |
+| mixed, `1...10`, `n = 8` | *8.2e-3 | 3.0e-4 | *1.1e-8 | 1.1e-13 | 7.6e-14 |
+| mixed, `1...10`, `n = 16` | *1.2e-2 | 1.6e-2 | *1.9e-4 | 5.3e-10 | 1.6e-14 |
+
+(`*` = the cut splits a multiplet; see F112 — those entries are not numbers.)
+
+**The same-sign `additive_weak` row needs RANK 1**, and `r = 2` adds exactly
+nothing (`r1 == r2` to every digit at every `n`) because `u_2` vanishes at that
+reflection-symmetric argmax — this file's own `deliverables.handover_depth`
+says so and this is an independent confirmation. The mixed row needs `r = 6`
+(`n = 8`) to `r = 14` (`n = 16`) for machine precision.
+
+**Suggested fix:** applied. `shared/solvers.py` gains `eigenpairs`
+(ARPACK via `LinearOperator`, per-pair measured residual), `eigen_model`
+(requests `k+1`, asserts exactly one unit mode, drops it, keeps `k` decaying
+pairs), `RankK.truncate(r)` and `RankK.converged_rank(rtol)`. `rank_k`'s
+docstring now names the conflation and points at `eigen_model`. All 20 pairs
+converge at every `n = 8..16`, both sectors, max `||Sv - lam v||` between
+`2.3e-15` and `7.5e-15`, in 0.1–7 s per solve.
+
+### [correctness] F111 — the asymptotic form's depth error is 100% the amplitude expansion and 0% the rank-1 truncation — OPEN
+
+**Where:** `asymptotics.depth_row`, `asymptotics.A_additive_weak`; the
+prediction under test was "the form should land near the rank-1 point".
+
+**Finding.** It does not, in the same-sign sector: at the `additive_weak`
+argmax row the form is **three to six orders of magnitude WORSE than rank 1**.
+
+| n | form's rel depth error | `r = 1` | ratio |
+|---|---|---|---|
+| 8 | 4.500e-2 | 5.52e-8 | 8.2e5 |
+| 10 | 3.213e-2 | 1.21e-6 | 2.7e4 |
+| 12 | 2.390e-2 | 9.15e-6 | 2.6e3 |
+| 14 | 1.821e-2 | 2.77e-5 | 6.6e2 |
+| 16 | 1.420e-2 | 5.62e-5 | 2.5e2 |
+
+**Because the form is not a rank-1 truncation.** `T = ln(A/eps)/(-ln lam_1)`
+with `lam_1` closed-form EXACT, so the rate carries no truncation at all, and
+`A` is the **large-`n` expansion** of the amplitude rather than its exact
+finite-`n` value. Substituting the exact rank-1 amplitude
+(`deliverables.amplitudes(...)['additive_weak']['A']`) for
+`asymptotics.A_additive_weak` and changing nothing else reproduces the form's
+error to four digits at every `n`:
+
+| n | 8 | 10 | 12 | 14 | 16 |
+|---|---|---|---|---|---|
+| predicted from the amplitude alone | 4.499e-2 | 3.213e-2 | 2.390e-2 | 1.824e-2 | 1.426e-2 |
+| measured form error | 4.500e-2 | 3.213e-2 | 2.390e-2 | 1.821e-2 | 1.420e-2 |
+
+`A_exact` vs `A_asymptotic` is `1.7528` vs `1.2525` at `n = 8` and `1.9101` vs
+`1.7151` at `n = 16` — a 40% amplitude gap closing to 11%.
+
+**Two things follow, and the second is the one to act on.**
+1. The form is **"exact rate + expanded amplitude"**, not "rank 1". Describing
+   it as a dominant-eigenvector approximation is right about its derivation and
+   misleading about where its error comes from.
+2. **`n = 8..16` is below the range the form was verified on** (`n = 32..512`,
+   by flatness of `n^2(A/A_leading - 1)`; `asymptotics.stage_weak`). So these
+   rows are the form evaluated *outside* its verified box, and the honest
+   reading is "the expansion has not converged at `n <= 16`", not "the form is
+   wrong". The rank-`r` sweep and the form's verified range **barely overlap**,
+   because the exact route stops at `n ~ 19`.
+
+**Suggested fix / open question:** the two error sources cross over. Fitting
+local log-log slopes over `n = 12..16` gives rank-1 growing like `n^{6.3}` and
+the expansion falling like `n^{-1.8}`, crossing at **`n ~ 32`** — the same
+place `README.md`'s standing warning puts the rank-1 residual reaching 10%.
+**That is an extrapolation from three points with a steep exponent and should
+not be quoted as a number**; it is a reason to run the crossover properly, and
+`graphs/path` cannot, because its exact route stops first. Two ways to settle
+it, neither mine: extend `A_additive_weak` by one order, or price rank-1 at
+`n = 32` from `wall_form`'s exact one-wall eigenvectors, which need no `2^n`.
+
+**And the coincidence Daniel flagged is a coincidence.** At `n = 12` the old
+`k = 20` error (`2.08e-2`) and the form's (`2.39e-2`) were within 15%. They are
+now separately explained — the first was Krylov non-convergence and is gone
+(`9.7e-6` at `r = 20`), the second is the amplitude expansion and is unchanged.
+Nothing was limiting them in common.
+
+### [correctness] F112 — every ODD `r` in the mixed sector splits a two-fold multiplet, and such a truncation is not an approximation — APPLIED (guard lands with its witness)
+
+**Where:** any rank ablation on this family's mixed sector; `mixed_form.py`'s
+`r = 2` plane is the object that gets this right already.
+
+**Finding.** Every mixed-sector eigenvalue here is exactly two-fold (reflection
+pairs): within-pair gaps `4e-16`–`1e-14`, between-pair gaps `7e-3`–`1e-2`. An
+odd-`r` cut keeps one member and drops the other, and **which** member is a
+property of the solver's basis.
+
+Three independent measurements, all in relative depth at `eps = 1e-3`:
+
+| experiment | legal (even) `r` | multiplet-splitting (odd) `r` |
+|---|---|---|
+| rotate INSIDE the degenerate eigenspace, `0..75` deg (`stage_basis`) | `2e-15`–`4e-13` | **`2.8e-2`–`1.8e-1`** |
+| ARPACK rank-`r` vs dense `eigh` rank-`r`, same operator (`stage_dense`) | `1e-13` | **`1.5e-2`–`4.5e-2`** |
+| run-to-run, same script, `n = 8` `r = 1` | `3.01e-4` every run | `1.6e-1`/`5.1e-4`/`5.3e-2`/`8.2e-3` |
+
+**Negative control:** the same-sign sector within one parity block is simple,
+and all three experiments give `0.00e+00` / `<4e-14` at every `r`.
+
+The rotation is the decisive one: rotating inside a degenerate eigenspace
+leaves the **operator** untouched, so anything that moves is not a property of
+the operator. The run-to-run column is recorded as observed; I could not
+isolate its trigger (not `eigsh`'s `v0`, not repeated solves in one process,
+not preceding same-`n` solves — it tracks the `n` grid) and say so rather than
+attributing it.
+
+**Suggested fix:** applied. `RankK.splits_multiplet(r)` / `legal_ranks()`;
+`rank_r_ablation.py` records the flag per `r` and `figures/path_rank_r.py`
+draws those points OPEN. **Do not quote an odd-`r` mixed number as an error,
+here or anywhere the spectrum is degenerate.** This is the correctness audit's
+C23 shape with a size in the readout's own units.

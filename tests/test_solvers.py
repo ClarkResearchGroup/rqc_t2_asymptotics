@@ -77,23 +77,48 @@ def test_the_two_gauges_agree(family):
         assert abs(ds - dr)/ds < 1e-9, f'{family} n={n} q={q} {sector}'
 
 
-def test_deflation_guard_fires():
-    """ The guard demonstrates itself.  Without the stationary deflation a
-    spurious Ritz value of exactly `1.0` appears and `eps_a(T)` FLATTENS -- a
-    curve that passes a plateau test and is noise.  With it, the curve decays.
+def test_unit_mode_guard_refuses_a_non_decaying_ritz_value():
+    """ The guard, shown firing, and it MOVED -- record the move rather than
+    deleting the old test.
+
+    It used to live in the caller ("deflate, or the curve flattens"). It now
+    lives in `RankK.__init__` as a bound on the KEPT RITZ VALUES, so it holds
+    however they were obtained -- deflated operator, or ARPACK finding the unit
+    mode and the caller dropping it. Consequence: `rank_k(deflate=False)`,
+    which used to RETURN a model with a spurious `lam = 1`, now raises.
     """
     pi, mv, b = _setup('cycle', 10, 2, 'mixed')
-    off = SV.rank_k(mv, pi, b, 60, gauge='sym', deflate=False)
-    on = SV.rank_k(mv, pi, b, 60, gauge='sym', deflate=True)
-    assert abs(off.lam[0] - 1.0) < 1e-9, (
-        'the failure this guard exists for did not occur, so this test is '
-        'not evidence about the guard')
-    assert abs(on.lam[0] - 1.0) > 1e-3
-    deep = np.array([2000, 20000])
-    e_off = off.l1_curve(deep)
-    e_on = on.l1_curve(deep)
-    assert e_off[1]/e_off[0] > 0.5, 'the undeflated curve should be FLAT'
-    assert e_on[1] < 1e-6*e_on[0], 'the deflated curve should still be decaying'
+    with pytest.raises(AssertionError, match='plateau test'):
+        SV.rank_k(mv, pi, b, 60, gauge='sym', deflate=False)
+    ok = SV.rank_k(mv, pi, b, 60, gauge='sym', deflate=True)
+    assert ok.lam.max() < 1.0 - 1e-12
+
+
+def test_a_unit_mode_would_flatten_the_curve():
+    """ The failure the guard exists for, constructed deliberately by going
+    around the constructor -- so the record still contains the thing being
+    guarded against and not only the guard.
+
+    A `lam = 1` term makes `eps_a(T)` tend to a nonzero CONSTANT, which fits an
+    exponential with rate 1 and passes a plateau test. Without it the curve
+    keeps decaying.
+    """
+    pi, mv, b = _setup('cycle', 10, 2, 'mixed')
+    M = SV.eigen_model(mv, pi, b, 10, ncv=25)
+    lam = np.concatenate([[1.0], M.lam])
+    W = np.concatenate([np.sqrt(pi)[:, None]*1e-7, M.W], axis=1)
+    c = np.concatenate([[1.0], M.c])
+    bad = SV.RankK.__new__(SV.RankK)
+    bad.lam, bad.W, bad.c, bad.resid = lam, W, c, np.zeros(len(lam))
+    bad.pi, bad.b, bad.k, bad.gauge = pi, b, len(lam), 'planted'
+    bad.live = pi > 0
+    deep = np.array([2000, 20000, 200000])
+    e_bad = bad.l1_curve(deep)
+    e_ok = M.l1_curve(deep)
+    assert e_bad[2]/e_bad[0] > 0.99, ('the planted unit mode should make the '
+                                      'curve FLAT', e_bad)
+    assert e_ok[2] < 1e-6*e_ok[0], ('without it the curve should still be '
+                                    'decaying', e_ok)
 
 
 def test_leading_excited_mode_is_not_the_largest_ritz_value_on_the_cycle():
@@ -149,3 +174,95 @@ def test_rank_k_refuses_a_dead_label():
     dead = int(np.flatnonzero(pi == 0.0)[0])
     with pytest.raises(ValueError, match='outside the live block'):
         SV.rank_k(mv, pi, dead, 10, gauge='sym')
+
+
+# --------------------------------------------- the eigsh route (k vs ncv)
+def test_krylov_dimension_is_not_a_rank():
+    """ `rank_k(k)` keeps all `k` Ritz pairs of a `k`-step Krylov space; only
+    about half of them are converged.  `eigen_model(k, ncv=2k+1)` returns `k`
+    CONVERGED pairs.  The two are different objects and the difference is
+    orders of magnitude in the readout -- this test pins that, because the
+    conflation is easy to reintroduce. """
+    n, q = 10, 2
+    pi, mv, b = _setup('path', n, q, 'same')
+    T, E = SV.exact_l1_curve(mv, pi, b, 2000)
+    d_ex = SV.depth_to_reach(T, E, 1e-3)
+    kry = SV.rank_k(mv, pi, b, 20, gauge='sym')
+    eig = SV.eigen_model(mv, pi, b, 20, ncv=41)
+    e_kry = abs(SV.depth_to_reach(T, kry.l1_curve(T), 1e-3) - d_ex)/d_ex
+    e_eig = abs(SV.depth_to_reach(T, eig.l1_curve(T), 1e-3) - d_ex)/d_ex
+    assert eig.resid.max() < 1e-12, eig.resid.max()
+    assert e_eig < 1e-9 < e_kry, (e_eig, e_kry)
+
+
+def test_eigsh_eigenvalues_match_the_closed_form_spectrum():
+    """ The check only `graphs/path` allows: the same-sign spectrum is exactly
+    the subset sums `1 - sum_{k in S} e_k`.  The EMPTY subset is the stationary
+    mode and `eigen_model` deflates it -- dropping it is what makes this an
+    apples-to-apples comparison, and not dropping it reads as a `2e-2`
+    disagreement. """
+    from families.graphs.path import wall_form as WF
+    n, q, k = 10, 2, 20
+    pi, mv, b = _setup('path', n, q, 'same')
+    M = SV.eigen_model(mv, pi, b, k, ncv=41)
+    e = np.array([WF.band(n, q, j) for j in range(1, n)])
+    sums, walls = np.zeros(1), np.zeros(1, int)
+    for ek in e:
+        sums = np.concatenate([sums, sums + ek])
+        walls = np.concatenate([walls, walls + 1])
+    lam = (1.0 - sums)[walls > 0]
+    lam = np.sort(lam)[::-1][:k]
+    assert np.abs(M.lam - lam).max() < 1e-13, np.abs(M.lam - lam).max()
+
+
+def test_odd_rank_splits_a_multiplet_in_the_mixed_sector():
+    """ The multiplet guard, shown firing, deterministically.
+
+    Every mixed-sector eigenvalue on `graphs/path` is two-fold (reflection
+    pairs).  Rotating INSIDE a degenerate eigenspace leaves the operator alone,
+    so a well-defined truncation cannot move; an odd-`r` cut does move, by up
+    to 79% of the depth.  The same-sign sector has no degeneracy and is the
+    negative control.
+    """
+    n, q = 10, 2
+    pi, mv, b = _setup('path', n, q, 'mixed')
+    T, E = SV.exact_l1_curve(mv, pi, b, 3000)
+    d_ex = SV.depth_to_reach(T, E, 1e-3)
+    M = SV.eigen_model(mv, pi, b, 20, ncv=41)
+    assert M.splits_multiplet(1), 'no degeneracy: this test proves nothing here'
+    assert not M.splits_multiplet(2)
+    pairs = [i for i in range(19)
+             if abs(M.lam[i] - M.lam[i + 1]) <= 1e-9*abs(M.lam[i])]
+
+    def rotated(theta):
+        t = np.deg2rad(theta)
+        R = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]])
+        W, c = M.W.copy(), M.c.copy()
+        for i in pairs:
+            W[:, i:i + 2] = W[:, i:i + 2] @ R
+            c[i:i + 2] = R.T @ c[i:i + 2]
+        return SV.RankK(M.lam, W, c, M.resid, M.pi, M.b, M.k, M.gauge)
+
+    d = {r: [SV.depth_to_reach(T, rotated(th).truncate(r).l1_curve(T), 1e-3)
+             for th in (0.0, 45.0)] for r in (1, 2)}
+    spread1 = abs(d[1][0] - d[1][1])/d_ex
+    spread2 = abs(d[2][0] - d[2][1])/d_ex
+    assert spread1 > 1e-3, spread1        # r = 1 is basis-dependent
+    assert spread2 < 1e-12, spread2       # r = 2 keeps the whole eigenspace
+
+
+def test_same_sign_has_no_multiplet_to_split():
+    """ Negative control for the guard above: within ONE parity block the
+    same-sign spectrum is simple, so no `r` splits anything and the rotation
+    experiment has nothing to rotate. """
+    pi, mv, b = _setup('path', 10, 2, 'same')
+    M = SV.eigen_model(mv, pi, b, 20, ncv=41)
+    assert M.legal_ranks() == list(range(1, 21))
+
+
+def test_eigenpairs_refuses_ncv_le_k():
+    """ `ncv` is the Krylov basis size and `k` the number of pairs; the whole
+    point of this route is that they are different numbers. """
+    pi, mv, b = _setup('path', 8, 2, 'same')
+    with pytest.raises(ValueError, match='k < ncv'):
+        SV.eigenpairs(mv, pi, 20, ncv=20)

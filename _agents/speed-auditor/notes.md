@@ -1445,3 +1445,126 @@ n=22/24 calls to pin the reach question.
    one un-chunked script.** `results/` is empty, no wall-time in
    `working_notes.md` — looks not yet run to completion. Projected ~500-600s
    total. Flagged there, not fixed (not my file).
+
+---
+
+## SP-K2, 2026-09-02 — the same-day correction. Three shapes, and one of them is mine from four hours earlier.
+
+### 1. A Krylov dimension is not a rank, and I reported one as the other
+
+`rank_k(k)` builds a `k`-step Krylov space and keeps **all `k`** Ritz pairs.
+About half are converged. So "rank 20" was ten converged pairs plus ten
+unconverged directions — and the unconverged ones are precisely the interior
+levels still contributing where an `l1` readout crosses `1e-3`. Same `k`, done
+properly (`eigsh(k=21, ncv=43)`, unit mode dropped): `9.4e-13` against
+`2.41e-2`. **Eleven orders.**
+
+> **Two numbers were travelling under one name: "how big a Krylov space" and
+> "how many eigenpairs". Whenever a truncation parameter is also an algorithm
+> parameter, they are two parameters, and the one the SCIENCE is about is the
+> one that has to be on the axis.** ARPACK has said this for thirty years by
+> having both `k` and `ncv`; I had one.
+
+**And the conflation manufactured an explanation.** My F107 said the same-sign
+sector needs `k ~ n^{1.5}` "because the top of the spectrum is a continuum with
+gap `Theta(n^-3)`". The gap fact is the family's own and is true. The inference
+was a statement about Krylov *convergence* dressed as a statement about how
+many *levels* the readout needs. Measured properly the same-sign
+`additive_weak` row needs **rank 1**.
+
+> **A mechanism that explains a number you measured wrong is worse than no
+> mechanism: it is the thing that stops you re-measuring.** Mine was plausible,
+> cited a real structural fact, and was wrong. The tell I missed: my own
+> `resid` field was in the model, per pair, and I kept every pair anyway.
+> **If a routine computes a per-item quality measure and then uses every item,
+> ask what the measure was for.**
+
+### 2. Use the library. The hand-rolled Lanczos was the whole defect
+
+Daniel: "just use `scipy.sparse.linalg.eigsh`, don't reinvent the wheel." He is
+right and the cost of not doing so was the finding above. ARPACK does implicit
+restarts, selective reorthogonalisation and per-pair convergence testing; my
+three-term recurrence approximated the second and omitted the first and third.
+What was worth keeping was the **readout** — `l1_curve`, the integral-`T`
+refusal, the depth-error conversion — i.e. the part that encodes what the
+notion is, not the part that encodes linear algebra.
+
+> **Own the readout, borrow the solver.** The two failures I caught this week
+> were both in the readout (`(-0.3)**200.5 = nan`; a `lam = 1` term flattening
+> the curve). Neither was in the eigensolve, and I had written the eigensolve.
+
+### 3. The stationary mode: let ARPACK find it and drop it, and ask for `k+1`
+
+`lam = 1` is a genuine eigenvalue and `which='LA'` finds it reliably. Deflating
+inside the matvec also works — the two agree to `5.7e-15` in every eigenvalue —
+and neither is faster here. **Ask for `k+1` so that dropping it leaves `k`**;
+asking for `k` and dropping one makes "rank 20" silently mean rank 19, on the
+axis the whole ablation is read on.
+
+> **Where a guard lives changes what it protects.** Mine moved from the caller
+> ("deflate, or the curve flattens") to `RankK.__init__` ("no kept Ritz value
+> above `1 - 1e-12`"). Same failure, but the new home is a bound on the
+> VALUES, so it holds for any provenance. It went red on my own earlier test
+> the moment it landed, which is the right way round.
+
+### 4. An `r = 1` cut is illegal wherever the spectrum is degenerate
+
+`graphs/path` mixed is exactly two-fold everywhere (reflection pairs, within-
+pair gap `4e-16`, between-pair gap `7e-3`). Odd `r` keeps one member of a
+multiplet, and which one is the solver's basis.
+
+The experiment that settles it and needs no second solver: **rotate inside the
+degenerate eigenspace.** That leaves the operator untouched, so anything that
+moves is not a property of the operator. Measured spread in relative depth:
+`2.8e-2`–`1.8e-1` at odd `r`, `2e-15`–`4e-13` at even `r`, and `0.00e+00` in
+the same-sign sector, which has no degeneracy and is the negative control.
+
+> **The negative control is what makes the rotation an experiment.** My first
+> version rotated the pair `(r-1, r)` whether or not it was degenerate, got a
+> `1.8e-1` "spread" on the same-sign sector — which has no multiplets at all —
+> and would have read as a spectacular confirmation. Rotating two eigenvectors
+> with different eigenvalues changes the operator; that is not a symmetry and
+> not evidence.
+
+### 5. An asymptotic form's error can be entirely in a place the ablation does not probe
+
+The prediction was "the form should land near rank 1". In the same-sign sector
+it lands **three to six orders WORSE**. `T = ln(A/eps)/(-ln lam_1)` has
+`lam_1` closed-form exact, so the rate carries no truncation; the error is
+100% the **large-`n` expansion of the amplitude**. Substituting the exact
+finite-`n` rank-1 amplitude reproduces the form's depth error to four digits at
+every `n` (`4.499e-2` vs `4.500e-2` at `n = 8`).
+
+> **Before overlaying two error curves, decompose each into what it is an
+> approximation OF.** "Rank" and "asymptotic form" sound like the same axis and
+> are not: one truncates the operator, the other expands a scalar. They can
+> only be compared where both are the only approximation present.
+
+And the honest caveat: the form is verified on `n = 32..512`; the exact route
+stops at `n ~ 19`. **The two ranges barely overlap**, so this comparison prices
+the form below its own verified box. Saying which box a number came from is
+worth more here than the number.
+
+### 6. Numbers
+
+| | `r = 1` | `r = 2` | `r` for `1e-13` | form |
+|---|---|---|---|---|
+| same-sign `10...01`, `n = 8` | 5.5e-8 | 5.5e-8 | 5 | 4.50e-2 |
+| same-sign `10...01`, `n = 16` | 5.6e-5 | 5.6e-5 | 16 | 1.42e-2 |
+| mixed `1...10`, `n = 8` | *8.2e-3 | 3.0e-4 | 6 | 3.35e-2 |
+| mixed `1...10`, `n = 16` | *1.2e-2 | 1.6e-2 | 14 | 2.31e-2 |
+
+`*` = splits a multiplet, not a number. `r1 == r2` exactly in the same-sign
+sector at every `n`: `u_2` vanishes at that reflection-symmetric argmax, which
+this family's `deliverables.handover_depth` already knew.
+
+Closed-form gate (`graphs/path` only): all 20 eigsh eigenvalues against the
+subset sums `1 - sum_{k in S} e_k` agree to `2.2e-15`–`4.7e-15` at `n = 8..16`;
+one-wall eigenvectors against `wall_form.u_dense` give `|cos| = 1.0`. The
+one-wall prefix is only `r <= 3` (`r <= 4` at `n = 16`) — the two-wall levels
+interleave from the fourth — so the closed form cannot supply a rank-`r`
+truncation beyond that, and the gold standard above it is a dense `eigh`.
+**Two off-by-ones cost a run each and both looked like real disagreements:**
+the closed-form list still containing the empty subset (the stationary mode,
+`2e-2`), and comparing `W = pi*u` against `sqrt(pi)*u` (`|cos| = 0.73`–`0.85`).
+Both were gauge/bookkeeping, both read as physics.

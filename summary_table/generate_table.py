@@ -220,29 +220,35 @@ DATA['perfect_matching'] = {
 }
 
 # === graphs/complete ==========================================================
-# theory.tex \S1 for the two filled cells; README.md items 4,5,7 for three
-# cells theory.tex leaves BLANK but that are in fact derived with no fitted
-# constant (theory.tex/README disagreement -- see report).
-# strong_additive/measurable: OPEN. T_0(n) is [F] (unfitted) and the SHAPE
-# is lambda_1^T b(n)(T-T_0) -- not a simple ln(A/eps)/rate solve, so there
-# is no leading n-coefficient this table can state without absorbing an
-# unfitted constant (STYLE_RESULTS.md rule D.7).
+# theory.tex \S1, all six filled cells (as of a concurrent agent's update
+# that landed while this script was in progress -- theory.tex initially
+# left weak_additive/weak_relative's merge and strong_relative BLANK while
+# README.md items 4,5,7 already had them derived with no fitted constant;
+# that theory.tex/README disagreement is now resolved, and theory.tex's own
+# numbers (0.690988 sqrt n, (1/3)*4^n/n) match this script's independently
+# in every digit that matters). strong_additive/measurable: OPEN, and
+# theory.tex \S1 now says so explicitly: "its shape is known (\S2.4) but
+# one constant is still fitted, so it does not yet evaluate" -- T_0(n) is
+# [F] and the shape is lambda_1^T b(n)(T-T_0), not a simple ln(A/eps)/rate
+# solve, so there is no leading n-coefficient this table can state without
+# absorbing an unfitted constant (STYLE_RESULTS.md rule D.7).
 DATA['graphs/complete'] = {
     'anticoncentration': poly(1, 'doc: theory.tex \\S1 (0.75 n)'),
     'weak_additive': poly(
         sp.Rational(1, 2),
-        'doc: README.md item 5 (eps_a -> sqrt(2(1-q^-2)n/pi) lambda_1^T; NOT '
-        'in theory.tex -- theory.tex/README disagreement, see report)'),
+        'doc: theory.tex \\S1 (0.690988 sqrt n; derivation in README.md '
+        'item 5: eps_a -> sqrt(2(1-q^-2)n/pi) lambda_1^T)'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
     'strong_additive': openrow(
         'shape is lambda_1^T b(n)(T-T_0), not amplitude x lambda^T; T_0(n) '
-        'is [F] (unfitted) -- rule D.7, left blank (README item 6)',
-        'doc: README.md item 6'),
+        'is [F] (unfitted) -- rule D.7, left blank (theory.tex \\S1\'s own '
+        'words: "one constant is still fitted, so it does not yet evaluate")',
+        'doc: theory.tex \\S1 -- blank; derivation in README.md item 6'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': expo(
-        4, 'doc: README.md item 7 (A_mix -> q^{2n}/(n(q^2-1)); NOT in '
-           'theory.tex -- disagreement, see report)'),
+        4, 'doc: theory.tex \\S1 ((1/3)*4^n/n; derivation in README.md '
+           'item 7: A_mix -> q^{2n}/(n(q^2-1)))'),
 }
 
 # === graphs/star ================================================================

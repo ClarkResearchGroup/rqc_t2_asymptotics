@@ -1,14 +1,14 @@
 # Cycle graph
 
 **Status:** Phase 0 + 0b passed; Phase 1 exact to `n = 12` (dense) and `n = 20`
-(single row); **the same-sign spectrum AND its dominant eigenvector are solved
-in closed form**, so the amplitude constant is derived rather than fitted.
-**Section C (`additive_weak`/`measurable_weak`) is done** — derived from the
-same eigenvector, with no `erf` and no fitted constant — and **section D
-(`relative_strong`) has a phase list**, because half A of its reduction is a
-theorem for this layer rule. `additive_strong`/`measurable_strong` and
-`relative_strong` are **partial**: their shapes are established and both are
-missing the same object, the mixed sector's dominant eigenvector.
+(single row). **Both sectors' spectra AND both dominant eigenvectors are now
+solved in closed form**, so every amplitude on this family is derived rather
+than fitted. **All eight forms are closed.** `additive_weak`/`measurable_weak`
+came from the same-sign eigenvector; `additive_strong`, `measurable_strong` and
+`relative_strong` were partial for one shared reason — no closed form for the
+mixed sector's dominant eigenvector — and that object now exists
+(`mixed_eigenvector.py`). One deliverable carries a refusal rather than a
+constant, deliberately: see *the elbow* below.
 **Aliases elsewhere:** `circle`
 
 ## Definition
@@ -106,41 +106,184 @@ is a *structural* defect, not a calibration one, where the same closure on
 `graphs/complete` costs `+0.57` layers flat. It is the section 2.8 ablation
 here and is not on the derivation path.
 
-## `relative_strong`, and where it stops
+## The fourth headline result: the MIXED sector's dominant eigenvector
 
-Half A is a theorem for `edge_averaged`: `Phi^T` is PSD at every `T`, so the
-global pair max sits on a diagonal and section D's `4^n` max is a `2^n` one.
-Asserted in **both sectors** at odd and even depth (`n = 4..10`, `q = 2,3`,
-residual `<= 8 eps_mach`), with the `tests/witness.py` COE ensemble as the
-negative control that makes the assertion a gate.
+The object `relative_strong`, `additive_strong` and `measurable_strong` were
+all stopped on. It is exact, not asymptotic, and has no fitted constant.
 
-The **mixed** sector attains the maximum, by `4.2` to `12.8` nats at every
-depth over `n = 6..12`; its argmax is the **single-zero orbit** (tie: `n`
-labels, **1** orbit). The rate is free by sector similarity, and
+`working_notes.md` recorded the sector similarity `M K_same M^-1 = K_mixed`
+(`M = m^{(x)n}`, `m = [[1,-1],[q+1,q-1]]`, residual `5.9e-16`) and then declined
+to use it, because `cond(M) = 2.618^n` makes a *numerical* transport worthless.
+That objection is about floating point and nothing else. Done **symbolically**
+it is one line, because `M` acts on characters as
 
 ```
-T(n,q,eps) = ln(q) (q^2+1)/(q-1)^2 * n^2 * (1 + o(1))     [D]
-           = 3.46574 n^2 (q=2),  2.74653 n^2 (q=3)
+(M chi_S)(b) = 2^n q^{n-|S|} * 1[ {i : b_i = 0} subset S ]
 ```
 
-is derived — the undetermined amplitude enters only at `O(ln n)`.
-**Do not read `graphs/complete`'s `1.155245 n^2` or the star's `(4/3)ln4` into
-this**: same derivation, different gap, different constant.
+and `u_1^same` is supported on **arcs**. Complementing the arc turns the image
+into a sum over arcs of *identity* sites:
 
-**What is missing is the amplitude**, and the reason is a theorem rather than a
-gap in the code. The Theorist's orbit-mass bound `A_C <= r/(|O| pi_b(b))` is
-saturated on `complete` and `star` and **not on cycle**; measured here
-independently, `c_1(b*) |O| pi_b(b)` = `0.431, 0.259, 0.160, 0.104` at
-`n = 6, 8, 10, 12` — below the bound and decaying, with no constant to
-recognise. Supplying it needs the mixed sector's dominant eigenvector, and
-`PATTERN.md` 2.5 forbids transporting the same-sign one.
+```
+u_1^mix(b) = sum_{m=1}^{n-1} N_m(b) q^m sin(pi m/n) + beta/2       (b != 1^n)
+N_m(b) = # of the n cyclic windows of length m on which b is ALL-IDENTITY
+beta   = -2 n c sin(pi/n)/(1 - 2c cos(pi/n))   -- the SAME beta as same-sign
+```
 
-`additive_strong` stops at the same object but **not for `graphs/complete`'s
-reason**: cycle's mixed additive curve is a plain `A_mix(n) lambda_1^T` with no
-linear-in-`T` factor. The discriminating test — the local rate's approach to
-`lambda_1` is geometric at `lambda_2/lambda_1` (`0.9761/0.9884/0.9938` measured
-against `0.9695/0.9886/0.9923` at `n = 10/14/16`) and not `1/(T - T_0)` —
-**refutes a cancelling cluster here.** There is no `b(n)` or `T_0(n)` to chase.
+`b_i = 1` is the identity on site `i`; the all-ones label is the identity
+Pauli, is absorbing, and is not in the eigenvector's domain — the live block is
+invariant, which is structure and not a caveat. Read on runs instead of
+windows the form is **additive over the gaps** of the Pauli support, which is
+what makes every functional of it an `O(n)` or `O(n^3)` object with no `2^n`.
+
+Verified: eigenvalue equation componentwise to `1.6e-14` at `n = 4..16`,
+`q = 2,3,4,5`; pointwise against the dense solve to `1.2e-14` at `n = 4..11`,
+`q = 2,3,4`; and it reproduces `reference/relative_strong.json`'s recorded
+**projector** amplitudes — `c_1(b*) = 97.94670176946121`, `707.7497113099114`,
+`5607.637843295524`, `48368.470585549105` — to `1e-13`, from a completely
+different route. `lambda_1` is **simple** in this sector, so `r = 1` is a cut
+*between* eigenspaces (`PATTERN` 16 / `lem:cutbasis`) and not inside one.
+
+Four functionals follow, all derived, none fitted:
+
+```
+max_b|u_1^mix| = u_1^mix(b*)  -> pi q^{n+1}(q+1)/((q-1)^3 n)   b* = single-zero
+E_pi[u_1^mix]  = 0                                        exactly, every n, q
+E_pi[(u_1^mix)^2]             -> n^2/(2 s^2),   s = (q-1)/(q+1)
+c_1(b*)                       -> 2 pi^2 q^2/(q-1)^4 * q^{2n}/n^4
+```
+
+**The argmax is derived, not swept.** Every coefficient `q^m sin(pi m/n)` is
+strictly positive, so `u_1^mix` is maximised by maximising every `N_m` at once,
+and a live label with `k` non-identity sites has `N_m <= n - m` with equality
+iff `k = 1`. So `b*` is the single-zero orbit at **every** `n` and `q`, ties
+`n` labels / **1** orbit — which is what the old swept range had measured.
+Code `mixed_eigenvector.py`, artifact `reference/mixed_eigenvector.json`, 18 s.
+
+## `relative_strong` — DONE, and the constant it said there was none of
+
+Half A remains the theorem it was: `LAYER_RULE = edge_averaged`, so `Phi^T` is
+PSD at every `T`, the global pair max sits on a diagonal, and section D's `4^n`
+max is a `2^n` one — asserted in both sectors at odd and even depth with the
+COE ensemble as a firing negative control. The mixed sector attains the max by
+`4.2` to `12.8` nats; the argmax is the single-zero orbit; the rate is free by
+sector similarity. All of that is unchanged.
+
+**What is new is the amplitude, and it closes the cell.** `PATTERN` 19's ratio,
+pointwise numerator over class-wide denominator:
+
+```
+eps_r(T) = c_1(b*) lambda_1^T,   c_1(b*) = u_1^mix(b*)^2 / E_pi[(u_1^mix)^2]
+T(n,q,eps) = [ln c_1(b*) + ln(1/eps)] / ln(1/lambda_1)              [D]
+           = ln(q)(q^2+1)/(q-1)^2 n^2  -  [4 ln n - ln(2 pi^2 q^2/(q-1)^4)]
+                                          / ln(1/lambda_1)  +  ...
+```
+
+The leading `n^2` coefficient is unchanged (`3.46574` at `q = 2`) because it
+never depended on the amplitude. What is new is the `O(ln n)` term, which was
+the quoted-not-fitted residual of `+21` to `+61` layers and is now derived.
+
+**The orbit-mass question is answered.** `working_notes.md` recorded
+`c_1(b*) |O| pi_b(b)` as `0.4305, 0.2592, 0.1604, 0.1038` at `n = 6..12`,
+*"below the bound and decaying, with no constant to recognise."* The constant is
+
+```
+c_1(b*) |O| pi_b(b)  ->  2 pi^2 q^2 (q+1)/((q-1)^3 n^3)   =  236.87/n^3 at q=2
+```
+
+Measured `x n^3`: `93.0, 132.7, 160.4, 179.4` at `n = 6..12`, rising toward it
+like `1 - O(1/n)`. So Theo's bound `A_C <= r/(|O| pi_b(b))` is not saturated
+here and now has a **rate** at which it fails: `n^-3`. `complete` and `star`
+saturate; cycle misses by a derived power.
+
+**The depth law's residual is the truncation, and it is on the unsafe side.**
+At `eps = 1e-3` the derived form **under**-states the depth by `1.1` to `10.0`
+layers over `n = 8..14` — under-stating a depth is the direction that certifies
+a design that has not been certified, so it is stated in those words. It is not
+a defect in `c_1(b*)`, which matches the projector to `1e-13`: `eps = 1e-3` is
+reached at or near the handover depth, where the curve still sits above its own
+asymptote. Run deeper and it shrinks at every `n` — `-8.05 -> -4.46` layers at
+`n = 14, q = 2` going from `eps = 1e-3` to `1e-6`, and `-1.06 -> -0.05` at
+`n = 8` going to `1e-9`. That shrinkage is the discriminating test
+(`PATTERN` 22) and it is what is asserted, not the size at any one `eps`.
+
+## `additive_strong` / `measurable_strong` — DONE, with one refusal
+
+`measurable_strong = additive_strong` exactly, at `k = 2` only (`prop:meas`),
+applied in `shared.notions._measurable_from_additive` and nowhere else; it
+fails at `k >= 3` and the row carries that with it.
+
+**Which sector wins is now derived, not observed.** Both closed forms in hand,
+and both sectors share `lambda_1`, so the strong max is a comparison of two
+amplitudes: `A_mix/A_same` is `4.3` at `n = 6` and `148` at `n = 16` (`q = 2`),
+growing like `q^n` over a power of `n`. The mixed sector, at every `n >= 6`.
+
+```
+eps_a(T) = A_mix(n,q) lambda_1(n,q)^T,   b* = the single-zero orbit      [D]
+A_mix    = u_1^mix(b*) E_pi|u_1^mix| / E_pi[(u_1^mix)^2]
+         = [2 pi q/(q^2-1)] q^n E_pi|u_1^mix| / n^3  (1 + O(1/n))
+```
+
+`eps_a = 2 max_b TVD_b`, the diamond-norm distance. Against an **independent
+dense eigensolve** the closed form is exact — `1e-13` at `n = 6..12`,
+`q = 2,3` — and against the exact depth curve it agrees to within the curve's
+own plateau spread at every point (deviation/spread runs `0.0` to `1.34`).
+
+**The refusal, and it is the point of the cell.** `E_pi|u_1^mix|` does not
+converge. `Var(u_1^mix)` is `Theta(n^2)` but is carried entirely by arcs of
+length `Theta(n)`, i.e. by configurations of probability `q^-n`; the *bulk*
+fluctuation comes from identity-runs of length `O(log n)` and vanishes. So
+
+```
+A_mix n^3/q^n :   16.6  19.6  21.8  23.1  23.6  23.9     n = 6..16
+                  21.9  19.3  16.0  13.3  10.7           n = 32..512
+```
+
+The whole reach of the exact route is **inside the elbow**, and the peak is at
+`n = 16`. A three-parameter fit on `n <= 16` would have produced
+`A_mix ~ 23.7 q^n/n^3` and it would have been wrong by a factor 2.2 by `n=512`
+and unboundedly after. The `n^{7/2}(ln n)^{3/2}` law the bulk-fluctuation
+argument predicts drifts by only `1.33x` over the same range but is also not
+promoted. **`3 < p <= 3.5` with a logarithm; the deliverable is the
+three-factor product, which is exact.** `PATTERN` 11 is the bullet, and it only
+bites because a closed form can be evaluated outside the exact route's reach.
+
+**The `erf`/CLT closure is a divergence here, not a defect.** The closure is
+the substitution `E_pi|u_1| -> sqrt(2/pi) sd`. In the same-sign sector this
+family already refused it at a cost of `1.1832` flat (`+0.42 n` layers). In the
+mixed sector `E_pi|u_1|/sd` is `0.368, 0.182, 0.079, 0.049, 0.037` at
+`n = 8, 16, 32, 48, 60` (`q = 2`) against the Gaussian `0.79788`, so the closure
+**over-reports `eps_a` by `x2.2, x4.4, x10.1, x16.4, x21.6` and without bound.**
+The mechanism is that the limit law has **tail index 2** — a mixing field is not
+enough for `sec:l1l2ratio`'s CLT if the summands have no second moment.
+Direction: over-reporting `eps_a` over-states the depth, the *conservative*
+side, which is the opposite of `sec:l1l2ratio`'s warning — so direction is
+recorded per family **and per sector** and never carried.
+
+## `PATTERN` 19 on the ring — the case `rem:labelsumscope` flagged unchecked
+
+Measured, hypothesis by hypothesis, `n = 8,10,12`, `q = 2,3`:
+
+| 19's hypothesis | on the ring |
+|---|---|
+| class coordinate a bijection onto a product set | **yes**, trivially: labels *are* `{0,1}^n` |
+| `pi` a Markov field in it | **yes, and stronger** — a product measure (site identity w.p. `1/q^2`) conditioned off one point; residual `0.0` to `4.6e-16` |
+| `f` affine | **no.** Best `pi`-weighted affine fit explains `25.9%, 16.0%, 10.4%` of `Var_pi f` at `n = 8,10,12`, `q=2` — *falling* with `n`, so affineness is asymptotically empty, not merely inexact |
+| `E_pi[f] = 0` fixes the offset (`lem:zeromean`) | **yes, exactly**, residual `<= 3e-16`, and it is what forces `beta` |
+| `max_b|f|` an `O(n)` object | **yes, and exact** |
+| the class-wide denominator `E_pi[f^2]` | **yes**, `O(n^3)` and exact |
+| `E_pi|f|` an `O(n)` object | **no**, and it has no limit |
+| the argmax | **exact, not degraded to an upper bound** |
+
+So `rem:labelsumscope` is right that `(H1)` fails and right that the moments
+survive, and **wrong that the argmax degrades to an upper bound** — here it
+stays exact, because positivity of the coefficients forces the maximiser
+combinatorially. The reason the machinery survives at all is that what replaces
+affineness is **additivity over the gaps** — a renewal decomposition rather
+than a sum of site terms. The right generalisation of bullet 19 on a ring is
+*"`f` additive over the gaps of the class coordinate"*, and under it the
+machinery delivers **2 of its 3 objects**: `max_b|f|` yes, the denominator yes,
+`E_pi|f|` no.
 
 ## Files
 

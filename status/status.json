@@ -181,11 +181,11 @@
   "theory": "done",
   "writeup": {
    "additive_strong": "no",
-   "additive_weak": "no",
+   "additive_weak": "done",
    "anticoncentration": "done",
    "measurable_strong": "no",
-   "measurable_weak": "no",
-   "relative_strong": "no",
+   "measurable_weak": "done",
+   "relative_strong": "done",
    "relative_weak": "done",
    "spectral_gap": "done"
   }

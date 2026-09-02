@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{multirow}
+
+\providecommand{\Err}{\operatorname{Err}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\TVD}{\operatorname{TVD}}
+
+\title{Prism graphs (\texttt{graphs/prism}): statement of results}
+\date{}
+
+\begin{document}
+\maketitle
+
+%% ===================================================================
+%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
+%% before editing.  Section 1 is the table, Section 2 the boxes,
+%% Section 3 the derivations, Section 4 the accuracy.
+%% ===================================================================
+
+\section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
+
+The family is the circular ladder $Y_m = C_m \,\square\, K_2$, defined in
+\texttt{families/graphs/prism/README.md}: $n = 2m$ qubits, one per vertex of
+two joined $m$-cycles, cubic (degree 3 everywhere), vertex-transitive,
+$\mathrm{Aut}(Y_m) = D_m \times \mathbb{Z}_2$ (order $4m$; $m=4$ is the cube
+$Q_3$, order 48). \texttt{LAYER\_RULE = edge\_averaged}, the same layer rule
+as \texttt{complete}, \texttt{star}, \texttt{path}, \texttt{cycle},
+\texttt{hypercube}, \texttt{lps}.
+
+No results exist yet for this family. The table below has the same column
+headers used by every other family in \texttt{families/graphs/} and is left
+empty until a derivation lands.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
+\midrule
+\multicolumn{2}{l}{spectral gap} & --- \\
+\midrule
+\multicolumn{2}{l}{anticoncentration} & --- \\
+\midrule
+\multirow{3}{*}{weak}
+  & additive   & --- \\
+  & measurable & --- \\
+  & relative   & --- \\
+\midrule
+\multirow{3}{*}{strong}
+  & additive   & --- \\
+  & measurable & --- \\
+  & relative   & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Asymptotic forms in full}
+
+Nothing yet.
+
+\section{Where did the asymptotic formulas come from?}
+
+Nothing yet.
+
+\section{How accurate are they?}
+
+Nothing yet.
+
+\end{document}

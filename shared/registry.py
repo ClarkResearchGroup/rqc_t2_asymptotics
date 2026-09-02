@@ -54,7 +54,8 @@ import importlib
 #: Axis 1 of the grid: which graph the gates live on.  Boundary condition is
 #: NOT a third axis -- it is a choice within connectivity, open selecting
 #: `path` and periodic selecting `cycle`.
-CONNECTIVITIES = ('path', 'cycle', 'complete', 'star', 'lps', 'hypercube')
+CONNECTIVITIES = ('path', 'cycle', 'complete', 'star', 'lps', 'hypercube',
+                  'prism')
 
 #: Axis 2: how a layer is drawn from that graph.  This column is doing real
 #: work: `graphs/path` and `brickwork/open_boundary` share a connectivity and
@@ -98,6 +99,7 @@ GRID = {
     ('star', 'edge_averaged'): 'graphs/star',
     ('lps', 'edge_averaged'): 'graphs/lps',
     ('hypercube', 'edge_averaged'): 'graphs/hypercube',
+    ('prism', 'edge_averaged'): 'graphs/prism',
     ('path', 'alternating_disjoint'): 'brickwork/open_boundary',
     ('cycle', 'alternating_disjoint'): 'brickwork/periodic_boundary',
     ('complete', 'uniform_random_matching'): 'perfect_matching',
@@ -130,7 +132,8 @@ ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('cycle', 'alternating_disjoint'),
                     ('star', 'edge_averaged'),
                     ('lps', 'edge_averaged'),
-                    ('hypercube', 'edge_averaged')})
+                    ('hypercube', 'edge_averaged'),
+                    ('prism', 'edge_averaged')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our
@@ -153,6 +156,7 @@ ALIASES = {
     'star': ('star', 'edge_averaged'),
     'lps': ('lps', 'edge_averaged'),
     'hypercube': ('hypercube', 'edge_averaged'),
+    'prism': ('prism', 'edge_averaged'),
     'brickwork_open': ('path', 'alternating_disjoint'),
     'brickwork_periodic': ('cycle', 'alternating_disjoint'),
     'pcg': ('complete', 'uniform_random_matching'),

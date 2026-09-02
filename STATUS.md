@@ -306,6 +306,33 @@ Recommendation: (c).
 both sectors, n(1-lambda_eff) = 1.086; next is the symmetric-label sweep for
 additive_strong.
 
+**Settled (end of 2026-09-02):** Direct eigensolve of the exact
+`Stab(b)`-lumped chains (`eig_lumped.py`, `scipy` `eigs` on `M.T`, `k=8`,
+four chains: `b=0` and `b=0x7fffff` single-zero, both sectors each,
+`results/eig_b0.json`, `results/eig_single_zero.json`) settles the rate:
+`lambda_1 = 0.9547579`, `n(1-lambda_1) = 1.0858`, identical across sectors
+to `~1e-11` -- `prop:sectorsim` confirmed exact on this family. Argmax over
+the 28-label symmetric sweep (`results/sweep_summary.json`): `b=0`
+dominates anticoncentration and relative_weak in the same-sign sector
+(`A(300) = 1.854`); the single-zero label dominates additive_strong in the
+mixed sector (`A(300) = 551`, i.e. ~300x the `b=0` same-sign prefactor,
+`2 x 7.582e-6` at `T=400`) -- **your bet that anticoncentration dominates
+relative_weak held**, in the same-sign sector. The sweep's earlier apparent
+`0.0407` local rate for single-zero/mixed (read as a possible second,
+slower eigenvalue) is retracted: extending that row to `T=805` shows it
+drifting up toward `0.0463` and a least-squares fit onto the eigensolve's
+top-8 eigenvectors is dominated by `lambda_1` throughout -- it was an
+under-converged transient. `n=24` table and derivation now in `theory.tex`;
+full detail in `families/graphs/lps/working_notes.md`.
+
+Open, needs you: whether to pursue a closed form for `lambda_1 = 0.9547579`
+on `Cay(S4, 4-cycles)` via `S4` representation theory (a theorist task --
+the eigenvalue sits in the trivial isotypic block already visible under the
+full `Aut`, so this looks tractable), or to move on to the next Cayley
+family now that LPS's single `n=24` point is exhausted (no second `n`
+exists below `n=2184` to fit against, and the argmax sweep covered only 28
+of `2^24` labels).
+
 ---
 
 ## The headline: you asked for a zero-free-parameter prediction. Here it is.

@@ -1,10 +1,18 @@
 # LPS (Lubotzky–Phillips–Sarnak) graphs
 
-**Status:** `X^{5,3}` (`n=24`) has exact `b=0` rows in both sectors via
-`Stab(b)`-orbit lumping (`lumped.py`, `results/lumped_b0_{same,mixed}.json`):
-`|Aut(X^{5,3})| = 1152` (structural, `autgroup.py`, confirmed by exhaustive
-search), `n(1-lambda_eff) approx 1.086` in both sectors. No theory write-up
-yet.
+**Status:** Settled at `X^{5,3}` (`n=24`, `q=2`): direct eigensolve of the
+exact `Stab(b)`-lumped chains (`eig_lumped.py`, `results/eig_b0.json`,
+`results/eig_single_zero.json`) gives `lambda_1 = 0.9547579`,
+`n(1-lambda_1) = 1.0858`, identical across sectors to ~1e-11
+(`prop:sectorsim` confirmed exact on this family). `|Aut(X^{5,3})| = 1152`
+(structural, `autgroup.py`, confirmed by exhaustive search). Argmax over a
+28-label symmetric sweep: `b=0` dominates anticoncentration/relative_weak
+(same sector), the single-zero label dominates additive_strong (mixed
+sector, prefactor ~300x the `b=0` same-sign prefactor); the sweep's earlier
+apparent slower rate for single-zero/mixed was a transient, retracted. See
+`theory.tex` for the full n=24 table and `working_notes.md` for the
+eigensolve details. Open: no closed form yet for `lambda_1` on
+`Cay(S4, 4-cycles)`; no second `n` exists below `n=2184` to fit against.
 `ensemble.py` builds `X^{p,r}` (`_validate`, `_lipschitz_quadruples`,
 `_generator_matrices`, `group_kind`, `is_bipartite`, `_group_elements`,
 `_build`, `n_qubits`, `edges`, `layers`, `LAYER_RULE='edge_averaged'`) and now

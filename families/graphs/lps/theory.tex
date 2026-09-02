@@ -31,26 +31,38 @@ whether $p$ is a quadratic residue mod $r$. \texttt{LAYER\_RULE =
 edge\_averaged}, the same layer rule as \texttt{complete}, \texttt{star},
 \texttt{path}, \texttt{cycle}, \texttt{prism}.
 
-No results exist yet for this family. The table below has the same column
-headers used by every other family in \texttt{families/graphs/} and is left
-empty until a derivation lands.
+No asymptotic-in-$n$ form exists for this family: $X^{5,3}$ ($n=24$) is the
+only member below $n=2184$ (\texttt{README.md}), so there is no ladder to fit
+against. The table below instead records the single exact $n=24$ point,
+computed by direct eigensolve (\texttt{scipy.sparse.linalg.eigs} on
+$M^T$, $k=8$) of the exact $\Stab(b)$-lumped chain, for four chains ($b=0$
+and $b=\mathtt{0x7fffff}$, same- and mixed-sign sectors each). Every cell is
+labelled \emph{n=24 only, no asymptotic form}. Rates and eigenvalues agree
+between sectors to $\sim10^{-11}$ (\texttt{results/eig\_b0.json},
+\texttt{results/eig\_single\_zero.json}) --
+\textbf{[VERIFIED]} \texttt{prop:sectorsim} exact on this family. Prefactors
+($A$ at probe depth $T=300$, from \texttt{results/sweep\_summary.json}) are
+read off a 28-label symmetric sweep, not a max over all $2^{24}$ labels --
+\textbf{[GUARD]}.
 
 \begin{center}
 \begin{tabular}{lll}
 \toprule
-\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
+\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{$n=24$, $q=2$ value} \\
 \midrule
-\multicolumn{2}{l}{spectral gap} & --- \\
+\multicolumn{2}{l}{spectral gap} &
+  $\lambda_1 = 0.9547579$, $n(1-\lambda_1) = 1.0858$ \textbf{[VERIFIED]} \\
 \midrule
-\multicolumn{2}{l}{anticoncentration} & --- \\
+\multicolumn{2}{l}{anticoncentration} &
+  argmax $b=0$ (same sector), $A(300) = 1.854$ \textbf{[VERIFIED]} \\
 \midrule
 \multirow{3}{*}{weak}
-  & additive   & --- \\
+  & additive   & $2 \times 1.68\times10^{-8}$ at $T=400$, argmax $b=0$ \textbf{[VERIFIED]} \\
   & measurable & --- \\
-  & relative   & --- \\
+  & relative   & argmax $b=0$ (same sector); see anticoncentration row \textbf{[GUARD]} \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & --- \\
+  & additive   & $2 \times 7.58\times10^{-6}$ at $T=400$, argmax $b=\mathtt{0x7fffff}$ (mixed), $A(300)=551$ \textbf{[VERIFIED]} \\
   & measurable & --- \\
   & relative   & --- \\
 \bottomrule
@@ -59,14 +71,65 @@ empty until a derivation lands.
 
 \section{Asymptotic forms in full}
 
-Nothing yet.
+None: a general-$q$, general-$n$ form needs a second $n$, which does not
+exist for this family below $n=2184$ (next member $X^{5,13}$). Not attempted.
 
 \section{Where did the asymptotic formulas come from?}
 
-Nothing yet.
+\emph{Not a derivation -- a single exact numerical point.} $n=24$, $q=2$,
+$X^{5,3} = \mathrm{Cay}(\mathrm{PGL}(2,3), S)$, $|\mathrm{Aut}| = 1152$
+(\texttt{autgroup.py}, structural construction plus independent exhaustive
+search, both order 1152). Four exact $\Stab(b)$-lumped chains were built
+with \texttt{eig\_lumped.py} and diagonalized directly:
+\begin{itemize}
+\item $b=0$: $\Stab(b) = \mathrm{Aut}$, $18685$ orbits (both sectors).
+\item $b=\mathtt{0x7fffff}$ (single zero bit): $|\Stab(b)| = 48$, $383360$
+  orbits (both sectors).
+\end{itemize}
+Top sub-unit eigenvalues (both $b=0$ and $b=\mathtt{0x7fffff}$ chains agree):
+$\lambda_1 = 0.9547579$, $\lambda_2 = 0.954750$ (split $8\times10^{-6}$ from
+$\lambda_1$ -- \textbf{[GUARD]}, most likely the two weight-parity closed
+classes of the same-sign sector each carrying a top mode, not checked by
+restricting to one class), $\lambda_3 = 0.942592$ ($b=\mathtt{0x7fffff}$
+chains) or $0.920828$ ($b=0$ chains, smaller because the full-$\mathrm{Aut}$
+lumping merges more of the subleading spectrum). $\lambda_1$ sits in the
+trivial isotypic block, present already under the full automorphism group.
+Rate $\ln(1/\lambda_1) = 0.046297$ per edge-averaged layer, $n(1-\lambda_1) =
+1.0858$.
+
+The $b=0$-argmax anticoncentration/relative-weak reading and the
+single-zero/mixed-sector argmax for additive-strong come from a 28-label
+sweep over high-\texttt{Stab} labels (\texttt{results/sweep\_summary.json}),
+not an exhaustive search. An earlier sweep read of a slower
+$0.0407$ local rate for the single-zero/mixed row at $T=200$--$400$ is
+\textbf{retracted}: extending the row to $T=805$ shows the local rate
+drifting up through $0.0429$ ($T=400$), $0.0443$ ($T=600$) toward
+$0.0463 \approx \ln(1/\lambda_1)$, and a least-squares fit of the $T=300$
+row onto the top-8 lumped eigenvectors is dominated by $\lambda_1$ in all
+four chains -- it was a slow transient, not a second eigenvalue.
 
 \section{How accurate are they?}
 
-Nothing yet.
+Exact at the one point computed: the eigensolve is a direct diagonalization
+of an exact lumped chain (no truncation, no fit), and \texttt{prop:sectorsim}
+holds to $\sim10^{-11}$ between sectors. What is \emph{not} settled:
+
+\begin{itemize}
+\item The max over all $2^{24}$ labels was not searched; only 28
+  high-symmetry labels were swept, so the $b=0$ / single-zero argmax
+  identifications are \textbf{[GUARD]}, not exhaustive.
+\item No second $n$ exists below $n=2184$, so whether the additive-strong
+  prefactor $A(300)=551$ scales polynomially ($n^2=576$ is suggestive) or
+  exponentially (the path family's $4\pi^2 2^n/n^3 = 4.8\times10^4$ at
+  $n=24$, for comparison) in $n$ cannot be decided from this family alone.
+\item The near-degenerate pair $\lambda_1,\lambda_2$ (split $8\times10^{-6}$)
+  is read as two closed-class top modes, not verified by restricting to one
+  class -- \textbf{[GUARD]}.
+\item Eigenvector shape (from $b=0$, \texttt{results/evec\_shape\_*.json},
+  read at $T=300$, not from the eigensolve) depends on Hamming weight
+  \emph{and} induced-edge count, not weight alone -- \textbf{[GUARD]}.
+\item No closed form is known for $\lambda_1 = 0.9547579$ on
+  $\mathrm{Cay}(S_4, \text{4-cycles})$.
+\end{itemize}
 
 \end{document}

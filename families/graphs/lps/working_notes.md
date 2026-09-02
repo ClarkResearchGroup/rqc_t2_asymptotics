@@ -265,3 +265,53 @@ Session done. Landed since the entry above (commits `ccf6118`, `af53bef`,
   induced edges (0-4 negative, 5-8 positive); between `w=6` and `w=7` in
   the mixed sector. Magnitude falls ~10x per +2 in weight.
   [GUARD: shape read from a `T=300` row, not an eigensolve.]
+
+## 2026-09-02 (later still) -- Direct eigensolve settles the rate; sweep transient retracted
+
+- **[VERIFIED] Direct eigensolve of the exact `Stab(b)`-lumped chains**
+  (`eig_lumped.py`, `scipy.sparse.linalg.eigs` on `M.T`, `k=8`), four
+  chains at `n=24`, `q=2`: `b=0` (full `Aut`, 18685 orbits,
+  `results/eig_b0.json`) and `b=0x7fffff` (single-zero, 48-element point
+  stabiliser, 383360 orbits, `results/eig_single_zero.json`), both sectors
+  each. Top sub-unit eigenvalue agrees across all four chains to
+  `~1e-11`: `lambda_1 = 0.9547578912`. `lambda_2 = 0.9547501868` (split
+  `8e-6` from `lambda_1`); `lambda_3 = 0.9425916` (`b=0x7fffff` chains) vs
+  `0.9208282` (`b=0` chains -- the coarser full-`Aut` lumping merges more of
+  the subleading spectrum, so a smaller `lambda_3` there is expected, not a
+  discrepancy). `lambda_1` sits in the trivial isotypic block, present
+  already under the full `Aut`. Rate `ln(1/lambda_1) = 0.046297`,
+  `n(1-lambda_1) = 1.0858106`.
+  [GUARD]: the `lambda_1`/`lambda_2` near-degeneracy is read as the two
+  weight-parity closed classes of the same-sign sector each carrying a top
+  mode (per the earlier A7/F119 closed-class finding), not verified by
+  restricting the solve to one class. Truncation diagnostic
+  `D = ln(lambda_1/lambda_3)/ln(1/lambda_1) = 0.277` (single-zero chains),
+  vs path `0.099`, cycle `0.100`, complete `0.391` at `n=24`, star `0.755`
+  at `n=12`.
+- **[VERIFIED] Retraction: the sweep's `0.0407` local rate for
+  single-zero/mixed at `T=200-400` was a transient, not a genuine slower
+  eigenvalue.** Extending that row to `T=805` shows the local rate drifting
+  up: `0.0429` (`T=400`), `0.0443` (`T=600`), toward `0.0463`. A
+  least-squares fit of the `T=300` row onto the top-8 lumped eigenvectors
+  (from the eigensolve above) is dominated by `lambda_1` in all four
+  chains. The previous entry's "genuine slower eigenvalue" open question
+  is closed: it was under-converged propagation, not a second timescale.
+- **Standing results at `n=24`, `q=2`** (single `n`, no fit possible):
+  rate `ln(1/lambda_1)=0.046297` as above; anticoncentration and
+  relative_weak dominated by `b=0` among the 28 swept labels
+  (`A(300)=1.854` for tvd, same sector); additive_strong dominated by the
+  single-zero orbit in the mixed sector (`A(300)=551` on the common rate,
+  `2 x 7.582e-6` at `T=400`) -- about 300x the `b=0` same-sign prefactor.
+  With one `n`, whether `A` is polynomial (`n^2=576` is suggestive) or
+  exponential (path's `4 pi^2 2^n / n^3 = 4.8e4` at `n=24`) cannot be
+  decided; both comparators are recorded, neither preferred.
+  Eigenvector shape from `b=0` depends on Hamming weight and induced-edge
+  count, not weight alone [GUARD, read from a `T=300` row, not the
+  eigensolve].
+- **Open**: the max over all `2^24` labels (only 28 high-symmetry labels
+  swept); a second `n` (none exists for LPS below 2184); the parity-class
+  interpretation of the `lambda_1`/`lambda_2` pair; a closed form for
+  `lambda_1 = 0.9547579` on `Cay(S4, 4-cycles)`.
+- `theory.tex` filled with the `n=24` table and derivation/accuracy
+  sections (all cells tagged "n=24 only, no asymptotic form", per-claim
+  [VERIFIED]/[GUARD]); `README.md` status line updated to match.

@@ -135,11 +135,11 @@
   "audited": "no",
   "data": {
    "additive_strong": [
-    10,
+    64,
     false
    ],
    "additive_weak": [
-    10,
+    64,
     false
    ],
    "anticoncentration": [
@@ -147,19 +147,19 @@
     true
    ],
    "measurable_strong": [
-    10,
+    64,
     false
    ],
    "measurable_weak": [
-    10,
+    64,
     false
    ],
    "relative_strong": [
-    null,
+    64,
     false
    ],
    "relative_weak": [
-    10,
+    64,
     false
    ],
    "spectral_gap": [

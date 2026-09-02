@@ -35,6 +35,7 @@ silent -- it builds a well-formed chain for the wrong graph.
 import argparse
 import json
 import os
+import sys
 import time
 
 import numpy as np
@@ -53,7 +54,7 @@ Q = 2
 T_MAX = 3000
 TVD_FLOOR = 1e-13
 FLAT_TOL = 1e-4
-CODE_VERSION = 2
+CODE_VERSION = 3
 
 # `|Aut(X^{5,3})|` and the `b=0` orbit count, both derived independently in
 # `autgroup.py` (structural route and exhaustive search agree) and by Burnside.
@@ -77,6 +78,55 @@ def _forbidden_orbit_mask(chain, sector, b):
         return parity != (bin(int(b)).count('1') % 2)
     all_ones = (1 << chain.n) - 1
     return (reps_int == all_ones) if b != all_ones else (reps_int != all_ones)
+
+
+def closed_class_count(chain):
+    """ F119 (A7 guard, the doc-prescribed check translated to the lumped
+    chain): decompose the directed graph of nonzero entries of `chain.M`
+    into strongly connected components, and count how many of them are
+    CLOSED -- i.e. have no outgoing edge into a different component.  A
+    closed class is exactly a communicating class the chain can never leave
+    once entered; `_forbidden_orbit_mask`/`max_A7_leak` only checks that
+    mass starting in one assumed class does not appear in the complementary
+    set under THIS run's own dynamics, which cannot see whether the true
+    decomposition has more than two pieces.  This does.
+
+    Also returns the unit-eigenvalue count: the number of eigenvalues of
+    `chain.M` within 1e-10 of 1, via a shift-invert `eigs` on `chain.M.T`
+    (each closed class contributes exactly one such eigenvalue, so this is
+    a second, independent read on the same structural question).
+
+    Returns (n_closed_classes, unit_eigenvalue_count, closed_sizes) where
+    `closed_sizes` lists the orbit-count size of each closed class found.
+    """
+    from scipy.sparse.csgraph import connected_components
+    from scipy.sparse.linalg import eigs
+
+    M = chain.M.tocsr()
+    n_comp, labels = connected_components(M, directed=True,
+                                           connection='strong')
+    Mcoo = M.tocoo()
+    diff = labels[Mcoo.row] != labels[Mcoo.col]
+    has_out = np.zeros(n_comp, dtype=bool)
+    if diff.any():
+        has_out[np.unique(labels[Mcoo.row][diff])] = True
+    closed = np.where(~has_out)[0]
+    closed_sizes = [int((labels == c).sum()) for c in closed]
+
+    n = M.shape[0]
+    try:
+        # sigma slightly off 1.0: shift-invert factorizes (M.T - sigma*I),
+        # which is exactly singular (by construction -- this eigenvalue
+        # really is 1) if sigma == 1.0 exactly.
+        vals = eigs(M.T, k=min(4, n - 2), sigma=1.0 - 1e-8,
+                    which='LM', return_eigenvectors=False)
+        unit_count = int(np.sum(np.abs(vals - 1.0) < 1e-10))
+    except Exception as exc:
+        print(f'  closed_class_count: eigs(sigma=1) failed ({exc}); '
+              f'unit_eigenvalue_count left as None')
+        unit_count = None
+
+    return len(closed), unit_count, closed_sizes
 
 
 def _local_rate(series):
@@ -344,7 +394,106 @@ def _write_results(results, b):
     return written
 
 
+def refit(path, verbose=True, extra=None):
+    """ F118: re-derive `flat_rate`/`flat_T`/`lambda_eff`/
+    `n_times_one_minus_lambda_eff`/`entry_flat_*`/`pair_max_flat_rate` from
+    the raw curves ALREADY stored in the results JSON at `path`, using the
+    committed `_flat_from` -- no re-propagation.  Rewrites the JSON in place
+    with `code_version = CODE_VERSION`.  `extra`, if given, is a dict of
+    additional fields (e.g. F119's `closed_classes`/`unit_eigenvalue_count`)
+    merged into the record in the same rewrite -- also compared old-vs-new
+    and folded into the returned diff.  Returns a dict of
+    {field: (old_value, new_value)} for every field whose value changed
+    (more than 1e-12 for numeric fields; any difference for others; empty
+    dict if nothing changed).
+    """
+    with open(path) as f:
+        rec = json.load(f)
+
+    depths = rec['depths']
+    tvd = np.asarray(rec['tvd'], dtype=float)
+    roundoff = tvd < 1e-11
+
+    def _pyint(x):
+        return None if x is None else int(x)
+
+    rate = _local_rate(tvd)
+    flat_T, flat_rate = _flat_from(depths, rate, FLAT_TOL, exclude=roundoff)
+    flat_T = _pyint(flat_T)
+    lam = float(np.exp(-flat_rate)) if flat_rate is not None else None
+    n = rec['n']
+    n_1m = n * (1.0 - lam) if lam is not None else None
+
+    entry_l = np.asarray(rec['entry_at_b'], dtype=float)
+    entry_dev = np.abs(entry_l - haar_row(n, rec['q'], rec['sector'],
+                                          rec['b'])[rec['b']])
+    e_rate = _local_rate(entry_dev)
+    e_flat_T, e_flat_rate = _flat_from(depths, e_rate, FLAT_TOL,
+                                        exclude=roundoff)
+    e_flat_T = _pyint(e_flat_T)
+
+    pair_l = np.asarray(rec['pair_max'], dtype=float)
+    pair_rate = _local_rate(pair_l)
+    _, pair_flat_rate = _flat_from(depths, pair_rate, FLAT_TOL,
+                                    exclude=roundoff)
+
+    new_values = dict(
+        flat_T=flat_T, flat_rate=flat_rate, lambda_eff=lam,
+        n_times_one_minus_lambda_eff=n_1m,
+        entry_flat_T=e_flat_T, entry_flat_rate=e_flat_rate,
+        pair_max_flat_rate=pair_flat_rate,
+    )
+    changed = {}
+    for key, new in new_values.items():
+        old = rec.get(key)
+        if old is None or new is None:
+            same = old == new
+        else:
+            same = abs(float(old) - float(new)) < 1e-12
+        if not same:
+            changed[key] = (old, new)
+        rec[key] = new
+
+    if extra:
+        for key, new in extra.items():
+            old = rec.get(key)
+            if isinstance(old, (int, float)) and isinstance(new, (int, float)) \
+                    and old is not None and new is not None:
+                same = abs(float(old) - float(new)) < 1e-12
+            else:
+                same = old == new
+            if not same:
+                changed[key] = (old, new)
+            rec[key] = new
+
+    rec['code_version'] = CODE_VERSION
+
+    with open(path, 'w') as f:
+        json.dump(rec, f, indent=1)
+
+    if verbose:
+        print(f'refit {path}: code_version -> {CODE_VERSION}')
+        if changed:
+            for key, (old, new) in changed.items():
+                print(f'  CHANGED {key}: {old!r} -> {new!r}')
+        else:
+            print('  no field changed (matches stored values to 1e-12)')
+    return changed
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == 'refit':
+        ap = argparse.ArgumentParser(
+            prog='lumped.py refit',
+            description=refit.__doc__)
+        ap.add_argument('paths', nargs='+',
+                         help='results JSON path(s) to refit in place')
+        args = ap.parse_args(sys.argv[2:])
+        all_changed = {}
+        for path in args.paths:
+            all_changed[path] = refit(path)
+        return all_changed
+
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--b', type=int, default=0,
                     help='query label (integer, site 0 = MSB); default 0')

@@ -176,3 +176,60 @@ Session done. Landed since the entry above (commits `ccf6118`, `af53bef`,
   complete, closer to complete -- read off, not derived; no claim here about
   where `additive_strong`'s dominant `b` will land (`b=0` is not generally
   the argmax, per the earlier entry's plan item 3, still open).
+
+## 2026-09-02 -- F118 provenance fix (`refit` subcommand) and F119 A7 closed-class check
+
+- **[VERIFIED] F118: `refit` subcommand added to `lumped.py`.**
+  `CODE_VERSION` bumped to 3 (matching what the two `b=0` JSONs already
+  carried, closing the provenance gap the auditor flagged: the constant and
+  the stamped `code_version` disagreed because a prior repair pass bumped
+  the JSON but not the constant). `python -m families.graphs.lps.lumped
+  refit <path...>` reloads a results JSON, re-derives `flat_rate`, `flat_T`,
+  `entry_flat_rate`, `entry_flat_T`, `pair_max_flat_rate`, `lambda_eff`,
+  `n_times_one_minus_lambda_eff` from the stored raw curves (`depths`,
+  `tvd`, `entry_at_b`, `pair_max`) using the *committed* `_flat_from` and
+  `haar_row` -- no re-propagation -- and rewrites the JSON with
+  `code_version = CODE_VERSION`. Ran it on both `lumped_b0_same.json` and
+  `lumped_b0_mixed.json`: **no field changed** (every re-derived value
+  matches the previously stored value to 1e-12 in both sectors). The
+  provenance gap is now closed on the value side too, not just the version
+  stamp: the committed `_flat_from` demonstrably reproduces the stored
+  `n(1-lambda_eff) = 1.086` numbers from the raw curves.
+- **[VERIFIED] F119: A7 guard, doc-prescribed closed-class check, added as
+  `closed_class_count(chain)`.** Builds the directed graph of nonzero
+  entries of the lumped chain's `M`, finds strongly connected components via
+  `scipy.sparse.csgraph.connected_components(connection='strong')`, and
+  counts how many have no outgoing edge to a different component (a
+  structural check, independent of `_forbidden_orbit_mask`/`max_A7_leak`,
+  which only checks that mass didn't cross a class boundary under one run's
+  own dynamics and cannot see whether more than two true classes exist).
+  Cross-checked with a second, independent read: the number of eigenvalues
+  of `M` within `1e-10` of 1 via a shift-invert `eigs(M.T, k=4, sigma=1 -
+  1e-8)`. Validated first on a small fixture (star `n=6`, both sectors,
+  `b in {0,1}`): 2 closed classes / 2 unit eigenvalues in all four cases,
+  sizes matching the known decomposition (`{16,16}` same-sign,
+  `{31,1}` mixed). Then rebuilt the actual `b=0` lumped chains at `n=24`
+  (both sectors, ~9s orbit build + ~9s chain build + ~2-3min
+  `closed_class_count` each) and ran it there:
+  - same-sign: **2 closed classes**, sizes `[9453, 9232]` (sums to the full
+    18685 orbits -- the two `|a|`-parity blocks, as the docstring assumes),
+    **2 unit eigenvalues**.
+  - mixed: **2 closed classes**, sizes `[18684, 1]` (the size-1 class is the
+    all-ones/identity-Pauli orbit, the other 18684 orbits form the second
+    class), **2 unit eigenvalues**.
+  - Both counts agree with `_forbidden_orbit_mask`'s two-class assumption in
+    both sectors and with each other (structural SCC count == unit-eigenvalue
+    count).
+  - Recorded `closed_classes`, `unit_eigenvalue_count`, `closed_class_sizes`
+    in both JSONs via `refit(path, extra=...)` (same rewrite that stamps
+    `code_version`).
+  - **A7 verdict: [VERIFIED]** on the lumped `n=24`, `b=0` chain, both
+    sectors -- 2 closed classes confirmed by construction, not assumed.
+- Housekeeping: while testing `refit` on `lumped_b0_same.json` I hit the
+  same `int64`-not-JSON-serializable failure the previous incident's note
+  describes (`_flat_from`'s `flat_T`/`entry_flat_T` return `numpy.int64`
+  from `kept_depths[k]`); this crashed the write mid-stream and corrupted
+  the file a second time. Restored via `git checkout` before rerunning
+  (the file was already committed in `6cd4fcb`), then fixed `refit` itself
+  to cast `flat_T`/`entry_flat_T` to `int` before writing, so this failure
+  mode cannot recur through this entry point.

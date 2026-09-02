@@ -5331,5 +5331,11 @@
  "code_version": 3,
  "status": "[V]",
  "cost_seconds": 61.086,
- "tolerance": "stopped on tvd < 1e-13; A7 leak and orthogonality both gated < 1e-9; local rate flat to 1e-04"
+ "tolerance": "stopped on tvd < 1e-13; A7 leak and orthogonality both gated < 1e-9; local rate flat to 1e-04",
+ "closed_classes": 2,
+ "unit_eigenvalue_count": 2,
+ "closed_class_sizes": [
+  9453,
+  9232
+ ]
 }

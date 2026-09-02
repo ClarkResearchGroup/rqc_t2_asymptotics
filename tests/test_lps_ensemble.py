@@ -4,11 +4,15 @@ itself, and its `edge_averaged` layer.
 
 Promotes the "VERIFIED, not just implemented" ad hoc claim in the module
 docstring to a checked-in test (`PATTERN.md`'s do-not-let-a-claim-stay-a-
-docstring rule).  Covers the four `(p,r)` pairs the assigned task names --
-`(13,5), (5,13), (5,17), (13,17)` -- with everything the docstring measures:
-vertex count, regularity, connectivity, bipartiteness tied to `group_kind`,
-and the Ramanujan bound `|lambda| <= 2 sqrt(p)` on every non-trivial adjacency
-eigenvalue.
+docstring rule).  Covers the `(p,r)` pairs `(13,5), (5,13), (5,17), (13,17)`
+(all `r = 1 mod 4`) plus `(5,3)` (`r = 3 mod 4`, exercising the general
+quaternion-algebra generator embedding in `_generator_matrices`) with
+everything the docstring measures: vertex count, regularity, connectivity,
+bipartiteness tied to `group_kind`, and the Ramanujan bound
+`|lambda| <= 2 sqrt(p)` on every non-trivial adjacency eigenvalue.  Also
+covers `(13,3)`, which raises `ValueError` rather than a wrong graph: `p+1=14`
+generators is too many to stay collision-free on the `|PSL(2,3)|=12`-element
+group.
 
 TIMING.  Dense `eigvalsh` on the two largest instances here (`n=2184` for
 `(5,13)`, `n=2448` for `(13,17)`, `n=4896` for `(5,17)`) is the only
@@ -24,7 +28,7 @@ import pytest
 
 from families.graphs.lps import ensemble as E
 
-PAIRS = [(13, 5), (5, 13), (5, 17), (13, 17)]
+PAIRS = [(13, 5), (5, 13), (5, 17), (13, 17), (5, 3)]
 
 
 def _dense_adjacency(p, r):
@@ -137,3 +141,39 @@ def test_ramanujan_bound_on_nontrivial_eigenvalues(p, r):
 
     bound = 2 * np.sqrt(p)
     assert np.abs(rest).max() <= bound + tol
+
+
+# ------------------------------------------------------ r = 3 mod 4 (new)
+def test_r_3_mod_4_generators_are_the_general_quaternion_embedding():
+    """`(5,3)`: the smallest LPS member once `r = 1 mod 4` is no longer
+    required (README's "n-resolution" section).  `n=24`, `PGL(2,3)=S4`,
+    6-regular, connected, bipartite; also pins the diameter and girth a
+    previous agent computed by an independent networkx build."""
+    p, r = 5, 3
+    assert E.group_kind(p, r) == 'PGL'
+    assert E.n_qubits(p, r) == 24
+    n = E.n_qubits(p, r)
+    edges = E.edges(p, r)
+    connected, is_bip = _bfs_connected_and_bipartite(n, edges)
+    assert connected
+    assert is_bip
+    deg = [0] * n
+    for i, j in edges:
+        deg[i] += 1
+        deg[j] += 1
+    assert deg == [6] * n
+
+    import networkx as nx
+    G = nx.Graph()
+    G.add_nodes_from(range(n))
+    G.add_edges_from(edges)
+    assert nx.diameter(G) == 3
+    assert nx.girth(G) == 4
+
+
+def test_p_13_r_3_raises_valueerror_on_generator_collision():
+    """`p+1=14` generators cannot stay collision-free on the 12-element
+    `PSL(2,3)`: `_build` must refuse to silently return a wrong (non-14-
+    regular) graph."""
+    with pytest.raises(ValueError):
+        E._build(13, 3)

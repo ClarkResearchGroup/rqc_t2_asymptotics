@@ -5,10 +5,15 @@
 `_generator_matrices`, `group_kind`, `is_bipartite`, `_group_elements`,
 `_build`, `n_qubits`, `edges`, `layers`, `LAYER_RULE='edge_averaged'`) and now
 also exposes `routes()` (one entry, `dense_2n`, the generic full-`2^n` route
--- no orbit reduction exists for this family yet).  `tests/test_lps_ensemble.py`
-checks vertex count, `(p+1)`-regularity, connectivity, bipartiteness against
-`group_kind`, the `edge_averaged` layer shape, and the Ramanujan bound
-`|lambda| <= 2 sqrt(p)`, for `(p,r) in {(13,5), (5,13), (5,17), (13,17)}`.
+-- no orbit reduction exists for this family yet).  `r = 1 mod 4` is no
+longer required (see "General embedding" below); `_build` raises
+`ValueError`, rather than returning a wrong graph, when the `p+1` generators
+collide on a group too small to hold them (e.g. `(p,r)=(13,3)`).
+`tests/test_lps_ensemble.py` checks vertex count, `(p+1)`-regularity,
+connectivity, bipartiteness against `group_kind`, the `edge_averaged` layer
+shape, and the Ramanujan bound `|lambda| <= 2 sqrt(p)`, for `(p,r) in
+{(13,5), (5,13), (5,17), (13,17), (5,3)}`, plus the `(13,3)` `ValueError`
+and `(5,3)`'s diameter and girth.
 `shared.registry.load(('lps', 'edge_averaged'))` still raises `KeyError`: the
 `lps` cell is listed in `families/README.md`'s grid table but `shared/
 registry.py`'s `CONNECTIVITIES`/`GRID`/`ACTIVE` have not been updated to
@@ -30,28 +35,53 @@ literature's `q` reach code or theory here.
 
 ## Definition
 
-Fix two **distinct odd primes `p`, `r`, both `= 1 mod 4`**. The construction
-(Lubotzky, Phillips & Sarnak 1988, "Ramanujan graphs", *Combinatorica*) builds
-a `(p+1)`-regular Cayley graph `X^{p,r}` in three steps.
+Fix two **distinct odd primes `p`, `r`**, with `p = 1 mod 4` (this sets the
+Jacobi four-square parity trick in step 1 and is not relaxed). The
+construction (Lubotzky, Phillips & Sarnak 1988, "Ramanujan graphs",
+*Combinatorica*; extended below to `r = 3 mod 4` via the general quaternion-
+algebra embedding) builds a `(p+1)`-regular Cayley graph `X^{p,r}` in three
+steps.
 
 1. **The `p+1` generators, from Jacobi's four-square theorem.** There are
    exactly `p+1` integer solutions of
    `p = a_0^2 + a_1^2 + a_2^2 + a_3^2` with `a_0` odd and positive and
    `a_1, a_2, a_3` even. Each solution is a Lipschitz quaternion of norm `p`.
 
-2. **Reduce mod `r`.** Fix `i = sqrt(-1) mod r` (exists because `r = 1 mod
-   4`). Each of the `p+1` quadruples gives a `2x2` matrix over `F_r`:
+2. **Reduce mod `r`.** The original paper's route needs `i = sqrt(-1) mod r`,
+   which exists only for `r = 1 mod 4`:
 
    ```
    M(a_0,a_1,a_2,a_3) = [ a_0 + i a_1,   a_2 + i a_3  ]   mod r
                          [ -a_2 + i a_3, a_0 - i a_1  ]
    ```
 
-   `det M = a_0^2+a_1^2+a_2^2+a_3^2 = p mod r` for every generator — `p != 0
-   mod r` since `p != r`, so every `M` is invertible and the images in
-   `PGL(2,r)` are the `p+1`-element symmetric generating set `S` (no self-
-   inverse element, since `p` is not itself a square of a rational, so `S`
-   generates a genuinely `(p+1)`-regular, simple graph).
+   **General embedding (any odd prime `r != p`), implemented in
+   `ensemble.py`'s `_generator_matrices`:** pick integers `(x, y)` with
+   `x^2 + y^2 + 1 = 0 mod r` — always solvable for prime `r` (the sets
+   `{x^2 mod r}` and `{-1-y^2 mod r}` each have `(r+1)/2` elements out of
+   `r`, so they intersect) — and reduce each quadruple via
+
+   ```
+   M(a_0,a_1,a_2,a_3) = [ a_0 + a_1 x + a_3 y,   a_1 y - a_2 - a_3 x ]   mod r
+                         [ a_1 y + a_2 - a_3 x,  a_0 - a_1 x - a_3 y ]
+   ```
+
+   This is a quaternion-multiplication homomorphism (`M(q_1) @ M(q_2) =
+   M(q_1 q_2)`, verified numerically over random quaternions at `r = 3, 5, 7,
+   11, 13, 19`) and reduces to the `r = 1 mod 4` matrix above at `y = 0, x =
+   i`. `ensemble.py` keeps the original `i = sqrt(-1)`-based formula for
+   `r = 1 mod 4` (so every graph built there is bit-for-bit unchanged) and
+   uses the general `(x,y)` form only for `r = 3 mod 4`.
+
+   In both cases, `det M = a_0^2+a_1^2+a_2^2+a_3^2 = p mod r` for every
+   generator — `p != 0 mod r` since `p != r`, so every `M` is invertible and
+   the images in `PGL(2,r)` are a `p+1`-element symmetric generating set `S`
+   (no self-inverse element, since `p` is not itself a square of a rational).
+   `S` generates a genuinely `(p+1)`-regular, simple graph **unless `p+1` is
+   comparable to `|PSL/PGL(2,r)|`**, in which case distinct generators can
+   collide at a vertex (e.g. `(p,r)=(13,3)`, `p+1=14 > |PSL(2,3)|=12`);
+   `_build` detects this by checking the resulting degree sequence and
+   raises `ValueError` rather than returning an under-regular graph.
 
 3. **Pick the group by a quadratic-residue test.** Whether `S` lands in
    `PSL(2,r)` or only in `PGL(2,r)` turns on whether `det = p` is a square
@@ -94,20 +124,27 @@ n(p, r) = r(r^2-1)      if p is a quadratic non-residue mod r  (PGL case)
 `(p, r)` — there is no `X^{p,r}` at an arbitrary qubit count, unlike every
 other `graphs/*` cell. **The natural growth axis is: fix `p` (it sets the
 regularity `p+1`, i.e. it plays the role a `graphs/*` family's own fixed
-structural parameter plays), and grow `r` over primes `= 1 mod 4` with
-`r != p`** — growing `p` instead would change the regularity at every step,
-i.e. hop between different `(p+1)`-regular families rather than growing one
-of them. Not yet decided: which small `p` to fix as the working family (`p=5`
-is the smallest available, being the smallest prime `= 1 mod 4`).
+structural parameter plays), and grow `r` over odd primes `!= p`** (any
+residue mod 4, since the general embedding above lifts the old `r = 1 mod 4`
+restriction) — growing `p` instead would change the regularity at every
+step, i.e. hop between different `(p+1)`-regular families rather than
+growing one of them. Not yet decided: which small `p` to fix as the working
+family (`p=5` is the smallest available, being the smallest prime `= 1 mod
+4`). With `r = 3 mod 4` now allowed, the smallest member of the `p=5` family
+is `X^{5,3}` (`p=5` a quadratic non-residue mod `r=3`, `PGL` case,
+`n = 3*(9-1) = 24`), ahead of the next-smallest `X^{5,13}` (`PGL`,
+`n = 13*(169-1) = 2184`).
 
 ## Notes for later generalization (not part of the base construction above)
 
-The original LPS paper requires `r = 1 mod 4`. Morgenstern (1994) removed that
-restriction and extended the construction to prime powers, giving
-`(p+1)`-regular Ramanujan graphs for every prime power `r` (any residue mod
-4) at the cost of a more involved generator set. Not needed unless the
-`r = 1 mod 4` restriction turns out to matter for the numerics; recorded here
-so it isn't rediscovered from scratch.
+The original LPS paper requires `r = 1 mod 4`; this is no longer a
+restriction here — see the general `(x,y)` embedding in the Definition above,
+which handles `r = 3 mod 4` directly (verified as a quaternion-multiplication
+homomorphism, and load-bearing tested via `tests/test_lps_ensemble.py`'s
+`(5,3)` and `(13,3)` cases). Morgenstern (1994) additionally extended the
+construction to prime-power `r` (not just prime `r`); that further extension
+is not implemented here and is recorded so it isn't rediscovered from
+scratch if prime-power `r` turns out to matter for the numerics.
 
 ## Aliases elsewhere
 

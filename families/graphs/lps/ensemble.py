@@ -17,7 +17,9 @@ resolution, `n` is reserved project-wide for the qubit count, and this
 family's literature notation `(p, q)` is renamed `(p, r)` here to avoid
 colliding with the project's own `q` (the local qudit dimension, used
 everywhere in `shared/kernels.py`).  There is no single free size parameter:
-fix two distinct primes `p, r`, both `= 1 mod 4`, and the qubit count falls
+fix two distinct primes `p, r` (`p = 1 mod 4`; `r` any odd prime `!= p`,
+`r = 1 mod 4` no longer required -- see `_generator_matrices`), and the
+qubit count falls
 out as the vertex count, exposed here as `n_qubits(p, r)`. `n` only takes the
 discrete values that formula produces -- there is no `X^{p,r}` at an
 arbitrary qubit count.
@@ -27,9 +29,11 @@ THE CONSTRUCTION, in the code's terms (full derivation in `README.md`):
   1. `_lipschitz_quadruples(p)` -- the `p+1` solutions of Jacobi's four-square
      theorem with `a0` odd positive, `a1,a2,a3` even.  Its own count is
      asserted against `p+1`: the theorem is the gate, not a hope.
-  2. `_generator_matrices(p, r)` -- each quadruple, reduced mod `r` via a
-     fixed square root of `-1 mod r`, into a `2x2` matrix over `F_r` with
-     determinant `p mod r`.
+  2. `_generator_matrices(p, r)` -- each quadruple, reduced mod `r` into a
+     `2x2` matrix over `F_r` with determinant `p mod r`: via a fixed square
+     root of `-1 mod r` when `r = 1 mod 4`, or via a fixed `(x,y)` solving
+     `x^2+y^2+1 = 0 mod r` (the general quaternion-algebra embedding, always
+     solvable) when `r = 3 mod 4`.
   3. `group_kind(p, r)` -- `'PSL'` if `p` is a quadratic residue mod `r`
      (non-bipartite graph on `PSL(2,r)`), else `'PGL'` (**bipartite** graph on
      `PGL(2,r)` -- every generator has non-square determinant, so no group
@@ -86,11 +90,8 @@ def _validate(p, r):
         raise ValueError(f'LPS needs two primes, got p={p}, r={r}')
     if p % 4 != 1:
         raise ValueError(f'LPS needs p = 1 mod 4, got p={p} (p mod 4 = {p % 4})')
-    if r % 4 != 1:
-        raise ValueError(
-            f'LPS needs r = 1 mod 4, got r={r} (r mod 4 = {r % 4}). '
-            f'Morgenstern lifts this restriction at the cost of a different '
-            f'generator set -- see README.md; not implemented here.')
+    if r == 2:
+        raise ValueError(f'LPS needs r an ODD prime, got r=2')
     if p == r:
         raise ValueError(f'LPS needs two DISTINCT primes, got p=r={p}')
 
@@ -157,13 +158,50 @@ def _canonical_psl(mat, r):
     return tuple(flat) if first < r - first else neg
 
 
+def _find_xy(r):
+    """ For `r = 3 mod 4` (where `-1` has no square root mod `r`): a pair
+    `(x, y)` with `x^2 + y^2 + 1 = 0 mod r`.  Always solvable for prime `r`
+    (the two sets `{x^2 mod r}` and `{-1-y^2 mod r}` each have `(r+1)/2`
+    elements out of `r`, so they must intersect) -- brute-force search is
+    fine at the sizes this module reaches. """
+    for x in range(r):
+        for y in range(r):
+            if (x * x + y * y + 1) % r == 0:
+                return x, y
+    raise AssertionError(
+        f'no (x,y) with x^2+y^2+1=0 mod {r} -- should be impossible for a '
+        f'prime r by a Chevalley-Warning-style counting argument')
+
+
 def _generator_matrices(p, r):
     """ The `p+1` generators, reduced mod `r`, as flat `(a,b,c,d)` row-major
-    `2x2` matrices over `F_r` with `det = p mod r != 0`. """
-    roots = sqrt_mod(-1, r, all_roots=True)
-    i = roots[0]
-    return [((a0 + i * a1) % r, (a2 + i * a3) % r,
-              (-a2 + i * a3) % r, (a0 - i * a1) % r)
+    `2x2` matrices over `F_r` with `det = p mod r != 0`.
+
+    `r = 1 mod 4`: the original LPS reduction, via a fixed square root `i` of
+    `-1 mod r` (unchanged from before this module supported `r = 3 mod 4`,
+    so every graph built on such an `(p,r)` is bit-for-bit identical to
+    before).
+
+    `r = 3 mod 4`: `-1` has no square root mod `r`, so `i` is replaced by a
+    pair `(x, y)` solving `x^2 + y^2 + 1 = 0 mod r` (`_find_xy`), giving the
+    quaternion-algebra embedding
+
+      M(a0,a1,a2,a3) = [ a0 + a1 x + a3 y,   a1 y - a2 - a3 x ]
+                        [ a1 y + a2 - a3 x,  a0 - a1 x - a3 y ]   mod r
+
+    which reduces to the `r = 1 mod 4` matrix above when `y = 0, x = i`
+    (`x^2 + 0 + 1 = 0` is exactly `x = sqrt(-1)`). Verified numerically to be
+    a quaternion-multiplication homomorphism (`M(q1) @ M(q2) = M(q1*q2)`,
+    over random quaternions) at `r = 3, 5, 7, 11, 13, 19`. """
+    if r % 4 == 1:
+        roots = sqrt_mod(-1, r, all_roots=True)
+        i = roots[0]
+        return [((a0 + i * a1) % r, (a2 + i * a3) % r,
+                  (-a2 + i * a3) % r, (a0 - i * a1) % r)
+                for (a0, a1, a2, a3) in _lipschitz_quadruples(p)]
+    x, y = _find_xy(r)
+    return [((a0 + a1 * x + a3 * y) % r, (a1 * y - a2 - a3 * x) % r,
+              (a1 * y + a2 - a3 * x) % r, (a0 - a1 * x - a3 * y) % r)
             for (a0, a1, a2, a3) in _lipschitz_quadruples(p)]
 
 
@@ -214,7 +252,11 @@ def _group_elements(p, r, kind):
 def _build(p, r):
     """ `(vertex tuples, sorted edge-index pairs)` for `X^{p,r}`.  Cached: the
     group enumeration is the expensive step and every public function below
-    needs it for the same `(p, r)`. """
+    needs it for the same `(p, r)`.
+
+    Raises `ValueError` if the resulting graph is not `(p+1)`-regular
+    simple -- this happens when `p+1` is comparable to `|PSL/PGL(2,r)|` and
+    two or more generators collide at some vertex, e.g. `(p,r)=(13,3)`. """
     kind = group_kind(p, r)
     verts = _group_elements(p, r, kind)
     index = {v: idx for idx, v in enumerate(verts)}
@@ -233,6 +275,19 @@ def _build(p, r):
             wi = index[canon(_matmul(v, g, r), r)]
             if vi != wi:
                 edge_set.add((min(vi, wi), max(vi, wi)))
+    deg = [0] * len(verts)
+    for i, j in edge_set:
+        deg[i] += 1
+        deg[j] += 1
+    bad_degrees = sorted({d for d in deg if d != p + 1})
+    if bad_degrees:
+        raise ValueError(
+            f'LPS generators degenerate at (p={p}, r={r}): graph is not '
+            f'{p + 1}-regular (got degree(s) {bad_degrees} instead), i.e. '
+            f'two or more of the {p + 1} generators collide at some vertex '
+            f'(g_a * v == g_b * v as group elements). This happens when '
+            f'p+1 is comparable to |{kind}(2,{r})| -- use a larger r for '
+            f'this p, or a smaller p for this r.')
     return verts, tuple(sorted(edge_set))
 
 
@@ -276,7 +331,7 @@ def routes():
             'what': 'full 2^n label kernel, layer applied as a mixture over '
                     'the (p+1)|V|/2 single edges of the LPS Cayley graph '
                     'X^{p,r}',
-            'valid_pr': ((13, 5), (5, 13), (5, 17), (13, 17)),
+            'valid_pr': ((5, 3), (13, 5), (5, 13), (5, 17), (13, 17)),
             'exact': True,
             'note': 'cost is (p+1)|V|/2 * 2^n per depth, n = n_qubits(p,r) -- '
                     'linear in the mixture size, unlike perfect_matching '

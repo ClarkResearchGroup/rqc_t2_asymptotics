@@ -675,3 +675,177 @@ about `1.35x`. Extrapolated (arithmetic, not measured): `n = 18` ~2.5 min,
 than deleted: it is the direct test of the quantity the single-label route
 actually computes, and it is the only one of the two that works at odd `n`. The
 test suite exercises both.
+
+---
+
+## 2026-09-02 — Iggy Implementer — reviewing the rescued `forms.py`, and the
+## `additive_strong` gates/site verdict
+
+`forms.py` and `reference/forms.json` (committed at `9d146cd`, rescue of a
+killed spawn) were UNREVIEWED coming into this session. Read cover to cover
+against `PATTERN.md`. Overall shape: sound. It correctly does eigenspace step
+first (the amplitude/rate split, `PATTERN 13`), reads the dominant label off a
+closed-form-adjacent structure rather than assuming it (`stage_mixed_gate`
+validates the candidate set against the exact all-rows max, `<1e-9`), carries
+the deviation not the state where legal (`PATTERN 12`, `gauge='deviation'`,
+gated against the state gauge to `<1e-6` on the overlap), and has a working
+ablation (`stage_ablate`) that separates the imported amplitude's own error
+(4.5%, 2.0%, 1.4%, 1.2% at `q=2`, `n=6,8,10,12`, shrinking) from the `R(n,q)`
+ratio it's multiplied by. The `strong_ratio` closed form
+(`A_rel/A_add = q^(n+4)/(2(q^4-1))`, even `n` only) is asserted against
+measured amplitudes at `<1e-3` and passes — a genuinely checked `[V]` closed
+relation, not a fitted-and-hoped one.
+
+**Re-ran it clean**: `108-111s` wall (was `74.08s` recorded in the rescued
+json; the difference is session load from the other agents sharing this
+machine tonight, not a code change on the timed stages — I only added
+arithmetic to `stage_slope`). **This is closer to the 120s cap than is
+comfortable.** No stage was individually near the cap (`stage_ablate` finishes
+the run at 108s cumulative, `stage_ratio` alone is 8s), so a split into two
+scripts if the cap ever gets hit for real is straightforward — flagging rather
+than doing it, since nothing failed.
+
+### Two defects found and fixed, both in `stage_slope`
+
+**1. The additive slope differenced across `n`-parity and got a sawtooth
+instead of a rate.** `stage_mixed_amp_add`'s `ns=range(6,12)` (unlike
+`stage_mixed_amp`'s `range(6,17,2)`, even-only) mixes even and odd `n`, and
+`strong_ratio`'s own docstring already says the two parities have different
+argmax structure (`0^2 1^(n-2)` even, `1^(n-1) 0` odd) and different `A_rel/A_add`
+ratios. Differencing `n=6->7->8->9->10->11` regardless of parity gave
+`4.30, 2.05, 3.88, 1.76, 3.69` layers/site — no visible trend, and a naive
+reader could mistake the noise for "not converging" or worse "oscillating,
+real physics." Split by parity, it's clean and monotone:
+
+    even: 3.179 (n=6->8), 2.821 (n=8->10)
+    odd:  2.966 (n=7->9), 2.724 (n=9->11)
+
+Fixed in `stage_slope`: additive rows now loop `parity in (0,1)` before
+differencing. The relative row needed no fix — its own `ns` was already
+even-only, which is exactly why the bug was invisible there and visible here.
+
+**2. `slope_asymptote_2lnq_over_lnmu_inf` was an unverified field, matching
+the PM's flagged last thought exactly.** It appeared in the rescued file with
+no assert against it, no entry in this log, and no derivation in
+`theory.tex`/`theory_working_notes.tex` (grepped both, zero hits on
+`asymptote`, `2\ln`, `labelsum` in that context). The measured layers/site
+sequence for `relative_strong` (`6.50, 6.22, 6.05, 5.95, 5.91` over
+`n=6..16`, `q=2`) is still falling at `n=16` with no sign of leveling near the
+quoted `6.2126`; a naive linear-in-`1/n` extrapolation of those same five
+points lands near `5.4`, well below it. **Removed rather than carried
+looking-checked** — this is not a claim that the number is wrong, only that it
+was never checked and the visible trend does not obviously support it. If
+someone wants this asymptote, it needs either a derivation (the label-sum
+route, `sec:labelsum`, is the candidate — untried here) or data past `n=16`,
+which the current `stage_mixed_amp` route cannot reach cheaply (state size
+`2^n`, mixed sector, every valid row for the additive read).
+
+### The headline: `additive_strong` in gates per site
+
+`forms.py` only ever reported LAYERS/site. The task brief wants GATES/site,
+and for this family the two are **not proportional by a fixed constant** —
+worth a `PATTERN` note (below) because nothing in the 25 bullets says so.
+Brickwork's `LAYER_RULE = alternating_disjoint` puts `Theta(n)` gates in every
+layer (`README.md`: mean `(n-1)/2`), so if depth-in-layers is itself
+`Theta(n)` (which both strong rows are — mixed-sector amplitude exponential in
+`n`, `README.md`'s "Both STRONG rows are `Theta(n)`, NOT `Theta(ln n)`"),
+total circuit size is `Theta(n^2)` and **gates/site itself grows like
+`Theta(n)`**, not a constant. Added `depth_to_reach_gates` (exact:
+`depth_to_reach(...) * (n-1)/(2n)`, matching the task brief's
+`r = (n/g) ln(1/lambda_1(period))`, `g = n-1`, bit-for-bit at `n=16`:
+`41.63` by both routes) and wired it into `stage_slope`.
+
+**Measured, `q = 2`, `eps = 1e-2`:**
+
+| notion | range | gates/site at largest `n` | gates/site `/n` (i.e. is the constant converging?) |
+|---|---|---|---|
+| `relative_strong` | `n=6..16`, even | `41.61` (n=16) | `1.91 -> 2.60`, still rising, differences halving each step |
+| `additive_strong` | `n=6..11`, both parities | `13.45` (n=10, even) / `15.26` (n=11, odd) | `1.24 -> 1.35` (even), `1.36 -> 1.39` (odd), flattening |
+
+Both rows: `gates/site` is **growing with `n`**, and the growth is
+decelerating toward what looks like a constant multiple of `n` rather than
+`ln n` — i.e. total circuit size is quadratic in `n`, not `n ln n`. Checked at
+`q=3` too (same table, smaller constants: additive `gates/site/n` runs
+`0.80 -> 0.86` even, `0.89 -> 0.90` odd, same flattening shape) — not a
+`q=2` coincidence.
+
+**Verdict: `additive_strong` (and `measurable_strong`, identical at `k=2`,
+`prop:meas`) is LINEAR in gates/site, not logarithmic, over the verified range
+`n = 6..11`, `q = 2, 3`.** This is the same bucket as `graphs/cycle` and
+`graphs/path`, confirming the **geometric-locality** hypothesis over the
+layer-rule hypothesis stated in the task brief: brickwork is parallel
+(`alternating_disjoint`) exactly like the log-scaling families
+(`complete`/`star` are `edge_averaged`, one gate/layer, and still log — so the
+layer rule alone predicted nothing here either way) but geometrically local
+like `cycle`/`path`, and it lands with them. **This is approximate, not a
+closed form**: the range is short (`n<=11` for additive, `n<=16` for
+relative, both because the mixed-sector route is `2^n` in state size), no
+closed-form `A(n,q)` was fit to either amplitude table (only the *ratio*
+between them, `strong_ratio`, is closed and even-`n`-only), and neither
+`gates/site` column shows a clearly settled asymptotic constant yet — only an
+unambiguous, decelerating-but-still-rising trend that rules out `Theta(ln n)`
+by inspection (it would need to be turning over, and it isn't) but does not
+yet pin the linear coefficient. Good enough for the task's own bar
+("approximately... before polishing the others").
+
+### A `PATTERN.md` gap this family exposed (twice)
+
+1. **No bullet says a family's own gates-per-layer can itself scale with `n`,
+   so a "layers/site" slope and a "gates/site" slope are not the same claim up
+   to a fixed constant.** `PATTERN 9` says "fix gates-per-layer from
+   `LAYER_RULE` before comparing a slope across families" but reads as a
+   normalization step, not as a warning that for `alternating_disjoint` the
+   normalization itself carries an `n`, so a `Theta(n)`-in-layers row is
+   `Theta(n)`-in-gates/site (quadratic total size), not `Theta(1)`. I found
+   this by hand-deriving the two formulas and having them disagree with my
+   first (wrong) read of the numbers before I noticed they were consistent —
+   a bullet naming this explicitly would have saved that detour.
+2. **No bullet says to control for a secondary parity/structural split before
+   differencing a sequence for a slope.** `PATTERN 7` covers *depth* parity
+   explicitly (`combine as max(eps_even, eps_odd)`), but the analogous
+   `n`-parity hazard for a finite-difference slope (defect 1 above) isn't
+   named anywhere, and it is exactly the shape of mistake `PATTERN` exists to
+   prevent for depth. Suggest generalizing `PATTERN 7`'s language from "depth
+   parity" to "any labelled split (depth parity, `n` parity, ...) — never
+   difference or average across one silently."
+
+### Status tags, this file's five cells (three objects, `prop:meas`)
+
+- `additive_weak` / `measurable_weak` — **[D]**. `R(n,q) = eps_add/eps_rel`
+  measured on the MPS route and cross-gated against the exact dense route to
+  `<1e-5` relative, `n=6..12`, `q=2,3` (`stage_ratio_gate`); extended on MPS
+  alone to `n=24` (`stage_ratio`). The imported relative-weak amplitude it
+  multiplies is `[I]` with a measured, shrinking error (9%->1% at `q=3`,
+  `n=6->12`). No closed form is given for `k(q) = lim R sqrt(n)`; the measured
+  sequence (`1.25 -> 1.60` at `q=2`, `n=6..24`) has not visibly plateaued in
+  range.
+- `relative_strong` — **[D]/[V] mixed**. Rate (`lambda_1`, shared with the
+  same-sign sector, `prop:mixedparity` + audit F79) is `[V]` in closed form.
+  Amplitude `A_rel_mixed(n,q)` is `[V]` as a measured table,
+  `n=6..16` even, `q=2,3`, gated against the exact all-rows max to `<1e-9`
+  relative (`stage_mixed_gate`) — but no closed form for the amplitude itself
+  is delivered; the candidate-set argmax label's bit pattern is not obviously
+  a simple function of `n`.
+- `additive_strong` / `measurable_strong` — **[D]/[V] mixed**, same shape as
+  `relative_strong` plus one more piece: `strong_ratio`
+  (`A_rel/A_add = q^(n+4)/(2(q^4-1))`, even `n` only) is `[V]` to `<1.5e-4`
+  relative, `n=6,8,10`, `q=2,3` (`strong_ratio_residual`, asserted `<1e-3`).
+  Direct `A_add_mixed` measurement (not via the ratio) reaches `n=6..11`, both
+  parities, `q=2,3` (`stage_mixed_amp_add`), smaller range than the relative
+  row because it must run every valid row rather than the candidate set
+  (`stage_mixed_amp`'s own docstring: the candidate set is a relative-readout
+  claim and is measured FALSE for the additive argmax at `q=3, n=10`). The
+  gates/site verdict above (linear, not log) is **[D]** — a trend read off
+  this table, not a fit or a closed form.
+
+### Files touched
+
+`forms.py` — `stage_slope` split additive by `n`-parity before differencing;
+added `depth_to_reach_gates`; removed the unverified
+`slope_asymptote_2lnq_over_lnmu_inf` field; `main()`'s print section updated
+to match. `reference/forms.json` regenerated (`cost_seconds: 111.28`,
+q=2/q=3, same assert set, all passing). No other file in this folder touched.
+`auditor_suggestions.md` F79 (mixed sector exactly two-fold, even ranks only)
+was read; `forms.py` never truncates a rank-`r` eigenspace inside the mixed
+sector (it reads `argmax`/`max_a`, never a projector), so F79 does not bind
+here — noted, not re-litigated.

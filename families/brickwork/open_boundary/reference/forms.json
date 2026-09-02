@@ -1,6 +1,6 @@
 {
  "code_version": 1,
- "cost_seconds": 74.08,
+ "cost_seconds": 108.08,
  "depth_unit": "layers",
  "eigenvalue_unit": "per period (two layers)",
  "eps_unit": {
@@ -1212,86 +1212,109 @@
      "T_rel_hi": 40.511951574252755,
      "T_rel_lo": 27.51101570950324,
      "eps": 0.01,
+     "gates_per_site_hi": 2.2154973517169476,
+     "gates_per_site_lo": 1.910487202048836,
      "n_hi": 8,
      "n_lo": 6,
      "q": 2,
+     "slope_rel_gates_per_site": 3.130527800721283,
      "slope_rel_layers_per_site": 6.500467932374757
     },
     {
      "T_rel_hi": 52.95110767529916,
      "T_rel_lo": 40.511951574252755,
      "eps": 0.01,
+     "gates_per_site_hi": 2.3827998453884627,
+     "gates_per_site_lo": 2.2154973517169476,
      "n_hi": 10,
      "n_lo": 8,
      "q": 2,
+     "slope_rel_gates_per_site": 3.052009820074522,
      "slope_rel_layers_per_site": 6.219578050523204
     },
     {
      "T_rel_hi": 65.0420286495845,
      "T_rel_lo": 52.95110767529916,
      "eps": 0.01,
+     "gates_per_site_hi": 2.484244149810519,
+     "gates_per_site_lo": 2.3827998453884627,
      "n_hi": 12,
      "n_lo": 10,
      "q": 2,
+     "slope_rel_gates_per_site": 2.9914656719208015,
      "slope_rel_layers_per_site": 6.045460487142666
     },
     {
      "T_rel_hi": 76.94538706807148,
      "T_rel_lo": 65.0420286495845,
      "eps": 0.01,
+     "gates_per_site_hi": 2.551760285420738,
+     "gates_per_site_lo": 2.484244149810519,
      "n_hi": 14,
      "n_lo": 12,
      "q": 2,
+     "slope_rel_gates_per_site": 2.956857099082052,
      "slope_rel_layers_per_site": 5.951679209243494
     },
     {
      "T_rel_hi": 88.76431867778058,
      "T_rel_lo": 76.94538706807148,
      "eps": 0.01,
+     "gates_per_site_hi": 2.600517148763103,
+     "gates_per_site_lo": 2.551760285420738,
      "n_hi": 16,
      "n_lo": 14,
      "q": 2,
+     "slope_rel_gates_per_site": 2.941815192159659,
      "slope_rel_layers_per_site": 5.909465804854548
     }
    ],
    "rows_additive": [
     {
      "eps": 0.01,
-     "n_hi": 7,
-     "n_lo": 6,
-     "q": 2,
-     "slope_add_layers_per_site": 4.303536142561622
-    },
-    {
-     "eps": 0.01,
+     "gates_per_site_hi": 1.3261199941056985,
+     "gates_per_site_lo": 1.242500049045833,
      "n_hi": 8,
-     "n_lo": 7,
+     "n_lo": 6,
+     "parity": 0,
      "q": 2,
-     "slope_add_layers_per_site": 2.053514471968299
+     "slope_add_gates_per_site": 1.5769798292852948,
+     "slope_add_layers_per_site": 3.1785253072649606
     },
     {
      "eps": 0.01,
-     "n_hi": 9,
-     "n_lo": 8,
-     "q": 2,
-     "slope_add_layers_per_site": 3.8794776044368895
-    },
-    {
-     "eps": 0.01,
+     "gates_per_site_hi": 1.3451010959745564,
+     "gates_per_site_lo": 1.3261199941056985,
      "n_hi": 10,
-     "n_lo": 9,
+     "n_lo": 8,
+     "parity": 0,
      "q": 2,
-     "slope_add_layers_per_site": 1.7626065408744473
+     "slope_add_gates_per_site": 1.4210255034499886,
+     "slope_add_layers_per_site": 2.8210420726556684
     },
     {
      "eps": 0.01,
-     "n_hi": 11,
-     "n_lo": 10,
+     "gates_per_site_hi": 1.3890631568013236,
+     "gates_per_site_lo": 1.3589104193156094,
+     "n_hi": 9,
+     "n_lo": 7,
+     "parity": 1,
      "q": 2,
-     "slope_add_layers_per_site": 3.686388950725842
+     "slope_add_gates_per_site": 1.4945977380013238,
+     "slope_add_layers_per_site": 2.966496038202594
+    },
+    {
+     "eps": 0.01,
+     "gates_per_site_hi": 1.3875010089597972,
+     "gates_per_site_lo": 1.3890631568013236,
+     "n_hi": 11,
+     "n_lo": 9,
+     "parity": 1,
+     "q": 2,
+     "slope_add_gates_per_site": 1.3804713436729283,
+     "slope_add_layers_per_site": 2.7244977458001447
     }
-   ],
-   "slope_asymptote_2lnq_over_lnmu_inf": 6.21256743901078
+   ]
   }
  },
  "status": "[V] measured / [D] where noted in working_notes.md"

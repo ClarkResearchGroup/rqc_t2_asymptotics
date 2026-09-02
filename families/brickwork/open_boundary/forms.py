@@ -563,8 +563,29 @@ def stage_mixed_rate(ns=(6, 7, 8, 9), q=2, T=40):
 # ---------------------------------------------------------------------------
 
 def depth_to_reach(A, n, q, eps):
-    """ `T = ln(A/eps)/ln mu`, the shape every row in this family uses. """
+    """ `T = ln(A/eps)/ln mu`, the shape every row in this family uses.
+
+    In LAYERS -- this family's native currency (docstring header).  See
+    `depth_to_reach_gates` for the unit the cross-family comparison needs.
+    """
     return math.log(A/eps)/math.log(mu(n, q))
+
+
+def depth_to_reach_gates(A, n, q, eps):
+    """ The same depth, converted to GATES PER SITE -- `size/n`, the unit every
+    other family in the grid reports (task brief, `README.md`'s `g = n - 1`
+    per period).
+
+    `size/n = ln(A/eps) / r` with `r = (n/g) ln(1/lambda_1(period))`,
+    `g = n - 1`.  Identically, since `lambda_1(period) = lam_layer^2`,
+    `r = (n/g) * 2 ln mu(n,q)`, so this is
+    `depth_to_reach(...) * g / (2n) = depth_to_reach(...) * (n-1)/(2n)` --
+    LAYERS times mean gates-per-layer `(n-1)/2`, divided by `n` sites.  Both
+    routes to the number are kept in the comment because the ratio being
+    exactly `(n-1)/(2n)` (not assumed `1/2`) is what makes small-`n` gates/site
+    numbers exact rather than asymptotic-only.
+    """
+    return depth_to_reach(A, n, q, eps)*(n - 1)/(2.0*n)
 
 
 def stage_slope(amp_rows, add_rows, q=2, eps=1e-2):
@@ -572,6 +593,29 @@ def stage_slope(amp_rows, add_rows, q=2, eps=1e-2):
     `relative_strong` at `q = 2`, `eps = 1e-2`, over `n = 6, 8, 10`, and it was
     a fit with nothing behind it.  Reproduce it from the amplitude, then say
     what it does over a wider range.
+
+    Both units are reported: LAYERS per site (this family's native currency)
+    and GATES per site (`depth_to_reach_gates`), which is what a cross-family
+    comparison needs -- brickwork is the only family in the grid where the two
+    differ, because its gates-per-layer is itself `Theta(n)`
+    (`README.md`, "Gates per layer").  A row linear in LAYERS/site is
+    therefore QUADRATIC in total gates, i.e. GATES/site is itself growing like
+    `Theta(n)` rather than flat -- this is the number that answers "log or
+    linear" against the other five families' `additive_strong` column, not the
+    layers number.
+
+    THE ADDITIVE ROWS ARE SPLIT BY PARITY OF `n` BEFORE DIFFERENCING.  Adjacent
+    `n` of opposite parity use different argmax structure (`strong_ratio`'s own
+    docstring: the mixed argmax is `0^2 1^(n-2)` at even `n` and `1^(n-1) 0` at
+    odd `n`, and the two ratios to `A_add` do not agree), so a same-`n`-step
+    slope that crosses parity mixes two different sequences and is not a rate.
+    Measured, this is not a small effect: the naive consecutive-`n` slope goes
+    `4.30, 2.05, 3.88, 1.76, 3.69` layers/site (q=2) -- a sawtooth with no
+    visible trend -- while the same-parity slope is monotone in both parities,
+    `3.18, 2.82` (even) and `2.97, 2.72` (odd).  The relative-row slope needed
+    no fix because `stage_mixed_amp`'s `ns` is already even-only; this is the
+    one place the two stages differ in range and the bug was silent because of
+    it.
     """
     a = {r['n']: r for r in amp_rows if r['q'] == q}
     ns = sorted(a)
@@ -580,21 +624,37 @@ def stage_slope(amp_rows, add_rows, q=2, eps=1e-2):
         n0, n1 = ns[i - 1], ns[i]
         T0 = depth_to_reach(a[n0]['A_rel_mixed'], n0, q, eps)
         T1 = depth_to_reach(a[n1]['A_rel_mixed'], n1, q, eps)
+        G0 = depth_to_reach_gates(a[n0]['A_rel_mixed'], n0, q, eps)
+        G1 = depth_to_reach_gates(a[n1]['A_rel_mixed'], n1, q, eps)
         out.append(dict(n_lo=n0, n_hi=n1, q=q, eps=eps,
                         T_rel_lo=T0, T_rel_hi=T1,
-                        slope_rel_layers_per_site=(T1 - T0)/(n1 - n0)))
+                        slope_rel_layers_per_site=(T1 - T0)/(n1 - n0),
+                        slope_rel_gates_per_site=(G1 - G0)/(n1 - n0),
+                        gates_per_site_lo=G0/n0, gates_per_site_hi=G1/n1))
     b = {r['n']: r for r in add_rows if r['q'] == q}
-    bs = sorted(b)
     outa = []
-    for i in range(1, len(bs)):
-        n0, n1 = bs[i - 1], bs[i]
-        Ta0 = depth_to_reach(b[n0]['A_add_mixed'], n0, q, eps)
-        Ta1 = depth_to_reach(b[n1]['A_add_mixed'], n1, q, eps)
-        outa.append(dict(n_lo=n0, n_hi=n1, q=q, eps=eps,
-                         slope_add_layers_per_site=(Ta1 - Ta0)/(n1 - n0)))
-    asymptote = 2.0*math.log(q)/math.log((q*q + 1.0)/(2.0*q))
-    return dict(rows=out, rows_additive=outa,
-                slope_asymptote_2lnq_over_lnmu_inf=asymptote)
+    for parity in (0, 1):
+        bs = sorted(n for n in b if n % 2 == parity)
+        for i in range(1, len(bs)):
+            n0, n1 = bs[i - 1], bs[i]
+            Ta0 = depth_to_reach(b[n0]['A_add_mixed'], n0, q, eps)
+            Ta1 = depth_to_reach(b[n1]['A_add_mixed'], n1, q, eps)
+            Ga0 = depth_to_reach_gates(b[n0]['A_add_mixed'], n0, q, eps)
+            Ga1 = depth_to_reach_gates(b[n1]['A_add_mixed'], n1, q, eps)
+            outa.append(dict(n_lo=n0, n_hi=n1, q=q, eps=eps, parity=parity,
+                             slope_add_layers_per_site=(Ta1 - Ta0)/(n1 - n0),
+                             slope_add_gates_per_site=(Ga1 - Ga0)/(n1 - n0),
+                             gates_per_site_lo=Ga0/n0, gates_per_site_hi=Ga1/n1))
+    # `slope_asymptote_2lnq_over_lnmu_inf` -- REMOVED.  It was written here
+    # unassserted and with no derivation filed in working_notes.md or
+    # theory.tex; the measured layers/site sequence (6.50 -> 5.91 over
+    # n=6..16, still falling) does not visibly approach it -- a naive
+    # 1/n-linear extrapolation of the same five points lands near 5.4, well
+    # below it.  Flagged in working_notes.md 2026-09-02 rather than carried
+    # here looking checked.  This is the exact failure PATTERN.md's callers
+    # were warned about: a field added because "the structure is sharp enough
+    # to pin as a relation" is not thereby verified.
+    return dict(rows=out, rows_additive=outa)
 
 
 def stage_phase(ns=(7, 8, 9, 10), q=2, T=41):
@@ -771,16 +831,20 @@ def main():
                  ('%.1e' % r['strong_ratio_residual'])
                  if r['strong_ratio_residual'] is not None else 'odd n'))
     print()
-    print('relative_strong / additive_strong slope, layers per site '
-          '(q=2, eps=1e-2):')
+    print('relative_strong slope, layers/site and GATES/site (q=2, eps=1e-2):')
     for r in out['slope']['rows']:
-        print('  n=%2d..%2d  rel=%.3f' % (r['n_lo'], r['n_hi'],
-                                          r['slope_rel_layers_per_site']))
+        print('  n=%2d..%2d  rel_layers=%.3f  rel_gates=%.3f  '
+              'gates/site(n_hi)=%.3f'
+              % (r['n_lo'], r['n_hi'], r['slope_rel_layers_per_site'],
+                 r['slope_rel_gates_per_site'], r['gates_per_site_hi']))
+    print('additive_strong slope, layers/site and GATES/site, split by '
+          'parity of n (q=2, eps=1e-2):')
     for r in out['slope']['rows_additive']:
-        print('  n=%2d..%2d  add=%.3f' % (r['n_lo'], r['n_hi'],
-                                          r['slope_add_layers_per_site']))
-    print('  asymptote 2 ln q / ln((q^2+1)/2q) = %.4f'
-          % out['slope']['slope_asymptote_2lnq_over_lnmu_inf'])
+        print('  parity=%d n=%2d..%2d  add_layers=%.3f  add_gates=%.3f  '
+              'gates/site(n_hi)=%.3f'
+              % (r['parity'], r['n_lo'], r['n_hi'],
+                 r['slope_add_layers_per_site'], r['slope_add_gates_per_site'],
+                 r['gates_per_site_hi']))
     print()
     print('ablation (same sign): imported amplitude alone, in layers:')
     for r in out['ablate']:

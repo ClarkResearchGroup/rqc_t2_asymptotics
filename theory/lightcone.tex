@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+
+%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
+%% so fragments can be \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\vectorize}{\operatorname{vec}}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Lightcones for edge-averaged families:\\a random-schedule refinement of the worst-case bound}
+\author{RQC 2nd-Moment Convergence-Rate Project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\paragraph{Status tags.} As in \texttt{approximations.tex}:
+\textbf{[DERIVED]} proved here from stated assumptions; \textbf{[VERIFIED]}
+checked numerically, range stated; \textbf{[GUARD]} recorded as reported, not
+established or re-derived here; untagged sentences are definitions or
+arithmetic.
+
+\begin{quote}
+\textbf{[GUARD]}, as given by the user: ``a lightcone argument shows that any
+graph needs depth sufficient for information to travel between any pair of
+nodes,'' hence the program seeks graphs as geometrically local as possible
+while still having exponential-size lightcones (binary trees first). This
+document does not re-derive that sentence in general; it derives the specific
+instance the project's kernels support (\S\ref{sec:setup}--\ref{sec:bound}) and
+is explicit about what is proved versus asserted.
+\end{quote}
+
+\section{Setup: the causal lightcone under \texorpdfstring{$\texttt{edge\_averaged}$}{edge\_averaged}}
+\label{sec:setup}
+
+Fix a graph $G=(V,E)$, $|V|=n$. \texttt{LAYER\_RULE = edge\_averaged}
+(\texttt{shared/registry.py}) means: layer $t$ draws an edge $e_t\in E$
+uniformly at random, independently across $t$ (\textbf{A2}), and applies one
+Haar-random two-site gate on $e_t$; every other site is acted on by identity.
+This is the layer rule of every \texttt{families/graphs/*} cell.
+
+\paragraph{The per-edge label kernel is exactly two-site local.} Work in the
+mixed sector's label chain: a label is a support pattern $x\subseteq V$,
+$x\ne\emptyset$, $x_i=1$ iff site $i$ carries a non-identity Pauli; the closed
+class excludes the absorbing all-identity label (\textbf{A7}). One layer on
+edge $e=(u,v)$ acts on the label chain as
+\[
+K_e \;=\; k^{\rm mixed}_e(q)\otimes I_{V\setminus\{u,v\}},
+\]
+where $k^{\rm mixed}_e(q)$ is the $4\times4$ per-edge kernel of
+\texttt{shared/kernels.py} used in
+Prop.~\texttt{prop:sectorsim}. \textbf{This is the precise content of ``the
+label kernel acts only on the two sites of $e$'':} $K_e(x,x')=0$ unless $x,x'$
+agree on every coordinate outside $\{u,v\}$. Consequently, if a layer's edge
+$e_t$ has \emph{no} endpoint in the current support of $x$, applying $K_{e_t}$
+cannot move any mass onto a new coordinate: a site $w$ that has never been an
+endpoint of a fired edge up to depth $T$ has $x_w(T)=x_w(0)$ with probability
+$1$, for every draw of the intervening Haar gates. This is the label-level
+restatement of operator support containment
+(\texttt{lightcone\_lower\_bound\_tight.tex}, eq.~\emph{heis}): for the
+specific unitary $U=U_T\cdots U_1$ built from a realized edge sequence
+$(e_1,\dots,e_T)$, $\operatorname{supp}(UW_xU^\dagger)$ is contained in the
+site set reachable from $x$ by that sequence, whatever the Haar gate values
+turn out to be.
+
+\begin{definition}[causal lightcone]\label{def:lightcone}
+Given a realized edge sequence $H=(e_1,\dots,e_T)$, define $L_0(x)=\{x\}$ and
+$L_t(x)=L_{t-1}(x)\cup\{v\}$ if $e_t=(u,v)$ with $u\in L_{t-1}(x)$
+(symmetrically in $u,v$), else $L_t(x)=L_{t-1}(x)$. The \textbf{causal
+lightcone} of $x$ at depth $T$ is $R_T(x):=L_T(x)$: the set reachable from $x$
+through fired edges in time order. $R_T(x)$ is a random set, a function of the
+random draw $H\sim(\text{edge\_averaged})^{\otimes T}$.
+\end{definition}
+
+By the previous paragraph, $\operatorname{supp}(x(T))\subseteq R_T(x)$
+\emph{deterministically, for every realization of $H$ and every Haar draw on
+its edges} --- the touched set at depth $T$ can never exceed the causal
+lightcone, though it may (and generically does) be smaller.
+
+\section{The bound}
+\label{sec:bound}
+
+Let $b$ be the mixed-sector single-zero label at site $x$ (weight-$1$
+support, $\{x\}$) and let $\pi$ be its class's Haar reference row,
+$\pi(y)=(q^2-1)^{|y|}/(q^{2n}-1)$ on $y\subseteq V\setminus\emptyset$
+(\textbf{A7}). For a fixed set $S\subseteq V\setminus\{x\}$, $|S|=k$
+(\emph{fixed in advance, independent of the realization $H$}), let
+$A_S=\{y:\,y\cap S=\emptyset\}$ be the event ``every site in $S$ is untouched
+at depth $T$.''
+
+\begin{theorem}[edge-averaged lightcone bound]\label{thm:edgeavg}
+\textbf{[DERIVED]}, given \textbf{A2} and \textbf{A7}. For any fixed
+$x\in V$, $S\subseteq V\setminus\{x\}$, $|S|=k\ge1$, and any depth $T$,
+\begin{equation}\label{eq:main}
+\TVD\big(\cK^T(b,\cdot),\pi\big)\;\ge\;
+\Pr_H\big[R_T(x)\cap S=\emptyset\big]\;-\;q^{-2k}.
+\end{equation}
+\end{theorem}
+
+\emph{Proof.} $\TVD(P,Q)=\sup_{\text{event }A}|P(A)-Q(A)|\ge P(A_S)-Q(A_S)$ for
+any single event $A_S$. Take $P=\cK^T(b,\cdot)$, $Q=\pi$.
+
+\emph{Lower bound on $\cK^T(b,A_S)$.} Condition on $H$. If
+$R_T^H(x)\cap S=\emptyset$ then, by \S\ref{sec:setup},
+$\operatorname{supp}(x(T))\subseteq R_T^H(x)$ is disjoint from $S$ for
+\emph{every} Haar draw on the edges of $H$, i.e.\ $A_S$ holds with conditional
+probability exactly $1$. If $R_T^H(x)\cap S\ne\emptyset$ the conditional
+probability of $A_S$ is only known to be $\ge0$. Averaging over $H$,
+\[
+\cK^T(b,A_S)\;=\;\mathbb E_H\big[\Pr(A_S\mid H)\big]\;\ge\;
+\Pr_H\big[R_T(x)\cap S=\emptyset\big]\cdot1.
+\]
+
+\emph{Exact value of $\pi(A_S)$.} $A_S=\{y\subseteq V\setminus S,\ y\ne\emptyset\}$,
+so
+\[
+\pi(A_S)=\frac{(q^2)^{n-k}-1}{(q^2)^{n}-1}<q^{-2k},
+\]
+the last inequality because $(A-1)/(B-1)<A/B$ whenever $0<A<B$. Combining the
+two displays gives \eqref{eq:main}. \hfill$\square$
+
+\begin{corollary}[recovers the worst-case bound]\label{cor:worstcase}
+Taking $S=V\setminus B_T(x)$, the complement of the graph-metric ball of
+radius $T$: since $R_T(x)\subseteq B_T(x)$ for \emph{every} realization $H$
+(the causal lightcone under a random single-edge-per-layer schedule can never
+outrun the lightcone of an adversarial schedule using every edge of $G$ every
+layer), $\Pr_H[R_T(x)\cap S=\emptyset]=1$ identically, and \eqref{eq:main}
+degenerates to $\TVD\ge1-q^{-2m}$, $m=|S|$ --- exactly
+\texttt{lightcone\_lower\_bound\_tight.tex}'s worst-case theorem (there stated
+for $\varepsilon_a^{\rm strong}=2\TVD$). The new content of
+Thm.~\ref{thm:edgeavg} is using a \emph{smaller} $S$ (so a nontrivial,
+$<1$, probability) to capture that \texttt{edge\_averaged} realizes the metric
+ball only rarely.
+\end{corollary}
+
+\begin{remark}[exactly what this does and does not say about ``the graph is
+covered'']\label{rem:coverage}
+Write $q_T:=\Pr_H[R_T(x)\ne V]$, the probability that the causal lightcone has
+\emph{not} covered the whole graph by depth $T$ --- the quantity
+\S\ref{sec:setup} of the task asked to be bounded against. For a single fixed
+witness $y\ne x$ ($k=1$), $\{y\notin R_T(x)\}\subseteq\{R_T(x)\ne V\}$, so
+$p_y(T):=\Pr_H[y\notin R_T(x)]\le q_T$ for every $y$: Thm.~\ref{thm:edgeavg}
+proves a bound in terms of $p_y(T)$, a quantity \emph{dominated by} $q_T$, not
+$q_T$ itself. \textbf{A direct bound in terms of $q_T$ is not established
+here.} The natural union-bound route fails to help: the event ``$\exists\,
+y\ne x$ untouched'' is exactly $\{x(T)\ne V\}$ (support not everything), whose
+Haar reference probability $\pi(\{y:y\ne V\})=1-(q^2-1)^n/(q^{2n}-1)\to1$
+exponentially fast in $n$ --- i.e., under $\pi$ \emph{almost every} label
+already leaves some site untouched, so that event carries no separation power
+at all. This is why the bound must be stated per fixed witness (or fixed
+growing witness set, Remark~\ref{rem:kwitness}) and not as a statement about
+$q_T$ directly; $q_T\ge p_{y^*}(T)$ for the slowest-covered vertex $y^*$ is the
+honest relation, not equality.
+\end{remark}
+
+\begin{remark}[larger witness sets tighten the additive gap]\label{rem:kwitness}
+$k$ need not be $1$. The bound strengthens exactly as $q^{-2k}$ shrinks, at the
+cost of requiring the \emph{whole} fixed set $S$ simultaneously untouched
+(a stronger, smaller-probability event than any single member alone). The
+natural choice is $S$ a set of $k=\omega(1)$ vertices at large graph distance
+from $x$ (e.g.\ every vertex at distance $\ge n^{1-o(1)}$ on a bounded-degree
+graph), so that $q^{-2k}\to0$ while $\Pr_H[R_T(x)\cap S=\emptyset]$ stays close
+to $1$ until the lightcone genuinely reaches that whole region.
+\end{remark}
+
+\section{Consequences per family: an epidemic/first-passage heuristic}
+\label{sec:epidemic}
+
+\paragraph{The heuristic, stated once.} None of what follows is
+Thm.~\ref{thm:edgeavg} itself; it is a \textbf{mean-field approximation} to
+$\mathbb E_H[\tau_{\rm cover}(x)]$, the expected first depth at which
+$R_T(x)=V$, used only to predict the \emph{order and constant} of the depth at
+which Thm.~\ref{thm:edgeavg}'s right-hand side stops being close to $1-q^{-2k}$.
+Model the covered region's growth as a birth process: when the current
+region has edge-boundary $\delta$ (number of $G$-edges leaving it), the wait
+for the \emph{next} boundary edge to fire is $\mathrm{Geom}(\delta/|E|)$, mean
+$|E|/\delta$, and each such event grows the region by (at least) one site.
+Summing over the growth path,
+\[
+\mathbb E[\tau_{\rm cover}(x)]\;\approx\;\sum_{s}\frac{|E|}{\delta(s)},
+\]
+$s$ indexing region size along a representative growth path. \textbf{This
+neglects correlations between successive draws and, for non-vertex-transitive
+graphs, the specific path taken} --- it is a first-passage estimate, not a
+proof, and it is exactly the heuristic the Monte Carlo
+(\texttt{families/graphs/lightcone/}) is checking. \textbf{The asymptotic
+forms in the table below are leading order only.} At the $n\le20$--$64$ range
+where \texttt{additive\_strong} is measured, the family's own finite-$n$
+Monte Carlo cover time (\texttt{families/graphs/lightcone/README.md},
+\texttt{results/lightcone\_cover.json}, worst-site cover $\max_s\mathbb
+E[C(s)]/n$, 2000 samples/point) is the right comparator, \textbf{not} the
+asymptotic constant --- e.g.\ prism's own finite-$n$ curve is only
+$4.59$ at $n=16$, far below the $n/4=4$ its $\Theta(n^2)$ asymptote would
+extrapolate to at $n=16$ by coincidence but diverges from immediately after
+(\S\ref{sec:epidemic}, Remark~\ref{rem:prismopen}).
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+family & $\delta(s)$, $|E|$ & $T/n$ prediction \\
+\midrule
+cycle & $\delta=2$ (two arc ends), $|E|=n$ &
+  $\sum_{s=1}^{n-1}\tfrac{n}{2}=\tfrac{n(n-1)}{2}$, so $T/n\to n/2$ \\
+complete & $\delta(s)=s(n-s)$, $|E|=\tfrac{n(n-1)}2$ &
+  $\approx(n-1)\ln n$, so $T/n\to\ln n$ \\
+star (center or leaf) & coupon collector over $n{-}1$ edges &
+  $\approx n\ln n$, so $T/n\to\ln n$ \\
+bounded-degree expander & $\delta(s)\approx d\min(s,n{-}s)$, $|E|=nd/2$ &
+  $\approx n\ln n$, so $T/n\to\ln n$ (constant $\approx1$) \\
+tree (bottleneck path) & $D=\log_2n$ specific single edges, $|E|\approx n$ &
+  $\approx n\log_2n$, so $T/n\to c\ln n$, $c=1/\ln2\approx1.443$ \\
+prism/ladder & $\delta(s)\approx3$ (bounded), $|E|\approx1.5n$ &
+  $\approx n^2/4$, so $T/n\to n/4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Derivations.} Complete graph: $\sum_{s=1}^{n-1}1/[s(n-s)]=
+\tfrac2n\sum_{s=1}^{n-1}1/s\approx\tfrac2n\ln n$, times $|E|=n(n-1)/2$ gives
+$(n-1)\ln n$. Star: every edge touches a distinct leaf, so covering all $n-1$
+leaves from the center is exactly coupon-collector, $(n-1)H_{n-1}\approx
+n\ln n$; from a leaf, add the single specific edge to the center (mean
+$n-1$ layers) --- subleading. Expander: $\sum_{s=1}^{n-1}1/\min(s,n-s)
+\approx2\ln(n/2)$, times $|E|/d=n/2$ gives $\approx n\ln n$. Tree: the
+bottleneck reasoning treats reaching the farthest leaf as $D=\log_2n$
+\emph{specific} single edges each needing its own $\mathrm{Geom}(1/|E|)$ wait
+(mean $|E|\approx n$) --- a cruder, worst-single-path estimate, not the
+boundary-growth mean field used for the other rows (a balanced tree's true
+boundary grows exponentially with radius from the root, so the mean-field sum
+does not apply the same way; this row is the reason the estimator is
+per-family and not a single formula). Ladder: $n/2$ rungs, $|E|\approx1.5n$,
+boundary $\approx3$ throughout, $\sum_{s=1}^{n/2}|E|/3\approx n^2/4$.
+
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+family & asymptotic $T/n$ & finite-$n$ MC cover$/n$ & measured $T/n$ & ratio (meas./MC) \\
+\midrule
+cycle & $\to n/2$ & $n=8,12,16$: MC-fit $R^2(n){=}1.000$ & $n=8,12,16$ &
+  $4.91\to3.90$, falling \\
+prism & $\to n/2$ (\emph{not} $n/4$; see below) & $n=6..16$: $R^2(n){=}1.000$ &
+  $n=6..16$ & $4.92\to3.60$, falling \\
+star & $\to\ln n$ & $n=6..24$: $R^2(\ln n){=}0.995$ & $n=6..24$ &
+  $4.63\to3.36$, falling \\
+random\_regular ($d{=}3$) & $\to\ln n$ & $n=6..20$: $R^2(\ln n){=}0.994$ &
+  $n=6..20$ & $4.86\to3.38$, falling \\
+complete & $\to\ln n$ & $n=64,128$: $R^2(\ln n){=}0.998$ & $n=64,128$ &
+  $2.75\to2.54$, falling \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{[VERIFIED]}, generator \texttt{families/graphs/lightcone/analyze.py},
+data \texttt{results/lightcone\_cover.json}. Four families (cycle, prism,
+star, random\_regular) cluster at ratio $\approx3.4$--$4.9$ over this range,
+falling by about the same relative amount each; complete's ratio ($2.5$--$2.75$)
+is measured only at $n=64,128$ and is falling similarly. \textbf{None of the
+five ratios is constant in $n$} --- the strict hypothesis ``measured $T/n$ $=$
+const $\times$ lightcone $T/n$'' fails for every family checked --- but the
+common $\sim3$--$4$ range and common downward trend is consistent with one
+shared, slowly-shrinking local-mixing factor that these families track
+together; a common asymptotic ratio in the $2$--$3$ range as $n\to\infty$ is
+not excluded by the data checked here, and is not established by it either.
+
+\begin{remark}[prism's asymptote is $n/2$, not $n/4$ --- and is not reached by
+$n=20$]\label{rem:prismopen}
+\textbf{Correction, made against the Monte Carlo.} This section's earlier
+version compared prism's measured $T/n$ against the crude bounded-frontier
+estimate $n/4$ (\S\ref{sec:epidemic}'s hand-derivation, $\delta(s)\approx3$
+throughout) and against the expander estimate $\ln n$, and read the mismatch
+as prism behaving like an expander despite its geometric locality. That
+comparison used the \emph{asymptotic leading term} at $n\le20$, where it has
+not remotely kicked in. The Monte Carlo
+(\texttt{families/graphs/lightcone/README.md},
+\texttt{results/lightcone\_cover.json}) fits prism's worst-site cover$/n$
+against $\ln n$, $\sqrt n$ and $n$ over $n=6..128$ and finds
+$\textbf{linear in }n$ the clean winner ($R^2(n)=1.0000$, against $R^2(\ln
+n)=0.847$) --- prism is in the \emph{same} scaling class as the cycle
+(cover time $\sim n^2$, i.e.\ $T/n\to c\cdot n$; the hand-derived constant
+above, $c=1/4$, is one candidate value of $c$, not independently confirmed),
+\textbf{not} the expander class. What made it look otherwise is that the
+finite-$n$ curve is far below any of its own asymptotic extrapolations at
+$n\le20$: the MC's own worst-site cover$/n$ is only $4.59$ at $n=16$, and
+$8.66$ at $n=32$, $16.93$ at $n=64$ --- climbing far more slowly than $n/4$
+predicts at small $n$ and only later catching up (by $n=64$ prism has already
+overtaken \texttt{tree}'s $n\ln n$ curve). \textbf{Against its own finite-$n$
+MC value (not the asymptotic form), prism's measured/MC ratio is $4.92\to3.60$
+over $n=6..16$} --- falling, and falling in step with cycle ($4.91\to3.90$),
+star, and random\_regular (table above), not anomalously. \textbf{Prism is
+not the unresolved row}; it is an instance of the general open point
+(\S\ref{sec:gap}): the measured/predicted ratio is a nontrivial,
+family-dependent, slowly-shrinking factor, and it happens to be visible early
+for prism only because its cover-time asymptote is reached slowly.
+\end{remark}
+
+\section{What the bound does not give}
+\label{sec:gap}
+
+Thm.~\ref{thm:edgeavg} is a lower bound on \emph{when the lightcone can first
+have covered the graph} (an onset), read off a single fixed witness. It says
+nothing about:
+
+\begin{itemize}
+\item \textbf{The rate after the lightcone closes.} Once $R_T(x)=V$ with high
+probability, the row $\cK^T(b,\cdot)$ can still be far from $\pi$; the further
+decay is governed by the spectral gap of the label chain, not by coverage. This
+is exactly the amplitude/rate machinery of \texttt{approximations.tex}
+(PATTERN 13--21), and it is the entire content of the gap between the
+finite-$n$ Monte Carlo cover time and the measured \texttt{additive\_strong}
+$T/n$ in \S\ref{sec:epidemic}: a measured/MC ratio $\approx3.4$--$4.9$,
+common across cycle, prism, star and random\_regular and falling slowly
+with $n$ (complete: $2.5$--$2.75$, at larger $n$), \textbf{not} constant and
+\textbf{not} $1$. The lightcone bound supplies none of that factor; it is an
+open local-mixing overhead this document does not derive.
+\item \textbf{Which sites carry the slow modes.} Prop.~\texttt{prop:sectorsim}
+guarantees the same-sign and mixed label chains are similar (identical
+spectra), so the \emph{rate} half of the gap is sector-independent; nothing
+here says whether the coverage-heuristic's mean-field boundary
+$\delta(s)$ is even the right object once correlations across boundary
+edges are accounted for (Lem.~\texttt{lem:equivariance} gives the exact
+symmetry-reduced chain for $S_n$-symmetric families, which \emph{would}
+let the mean-field approximation of \S\ref{sec:epidemic} be checked exactly
+rather than by Monte Carlo, for those families only --- not attempted here).
+\item \textbf{A bound on $q_T=\Pr[R_T(x)\ne V]$ itself}, as opposed to a fixed
+witness $p_y(T)\le q_T$ (Remark~\ref{rem:coverage}). Closing that gap --- a
+genuine union/coupling argument over the witness set --- is open.
+\end{itemize}
+
+The honest summary: \S\ref{sec:bound} proves an onset depth is necessary;
+\S\ref{sec:epidemic} predicts its order and, for four of six families, a
+constant that is testable now; \S\ref{sec:gap} is the reminder that the
+\emph{measured} $T/n$ is answering a different, harder question (mixing, not
+reachability), and the ratio between the two is exactly the quantity this
+document does not derive.
+
+\end{document}

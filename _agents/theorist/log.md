@@ -2932,3 +2932,81 @@ the cycle's own two-body ansatz (not a single-mode one) on each ring and see
 if a swap-symmetrised combination of the two matches `u_1` pointwise before
 trying to resolve the 2-band problem abstractly. That was not attempted here
 for lack of budget, not because it looks wrong.
+
+---
+
+## T29 (2026-09-03). `theory/lightcone.tex` — dead ends and things tried and dropped
+
+**The task.** User reported a lightcone-argument result (recorded `[GUARD]`,
+verbatim, at the top of the new file) and asked for the `edge_averaged`
+version of the existing worst-case bound in `lightcone_lower_bound_tight.tex`
+(fixed graph-metric ball, arbitrary schedule) --- the new content needed is
+that `LAYER_RULE=edge_averaged` fires one *random* edge per layer, so the
+realized lightcone is typically much smaller than the metric ball, and a
+tighter, probabilistic statement should be extractable.
+
+**What I tried and dropped: bounding `P[graph fully covered]` directly.**
+The natural-looking target is `q_T := P[R_T(x) != V]`. A union-bound event
+"some site `y != x` is untouched" looked like the right fixed (`H`-independent)
+test event to plug into the trace-distance/TVD machinery. It is *not*: that
+event equals `{x(T) != V}` (support not everything), and its Haar-reference
+probability `pi({y : y != V})` -> 1 exponentially fast in `n` (a Haar-typical
+label misses ~`1/q^2` of all sites already). So the test has *zero*
+asymptotic separation power --- both the ensemble row and the Haar reference
+put mass ~1 on it for large `n`. This is why the theorem is stated per fixed
+witness set `S` (`thm:edgeavg`) rather than as a bound on `q_T`: `p_y(T) <=
+q_T` is the only relation available, `rem:coverage` states it and does not try
+to invert it. Do not re-attempt the union-bound route without a genuinely
+different test statistic (a coupling argument over the witness set, not the
+"some site anywhere" event).
+
+**What I tried and dropped: mean-field boundary growth for the tree.** The
+same `sum |E|/delta(s)` mean-field estimator used for cycle/complete/
+star/expander/ladder does *not* apply cleanly to a tree: growing outward
+from the root, `delta(radius r)` is the number of tree edges leaving the first
+`r` levels, which is exponentially large in `r` for a balanced binary tree
+(each covered leaf contributes an outgoing edge), not the small/bounded
+`delta` the other rows have. So instead of running the boundary-growth sum,
+`lightcone.tex` uses a cruder "worst single path" estimate (need each of
+`D=log2 n` *specific* edges on the root-to-farthest-leaf path to fire, each a
+`Geom(1/|E|)` wait) to get `T/n -> c ln n`, `c=1/ln2`. This is flagged in the
+document as a genuinely different (weaker) type of estimate from the other
+five rows, not silently presented as the same formula with a different
+`delta`. If someone wants a real mean-field number for the tree, the right
+move is probably a level-by-level coupon-collector recursion (cover level
+`r+1`'s `2^{r+1}`-edge boundary, then move to level `r+1`), not the naive sum
+-- not attempted here for budget.
+
+**Prism is flagged, not resolved** (`rem:prismopen` in the tex): the measured
+`T/n` ratio to the *expander* heuristic (`ln n`) is flat across `n=6..20`
+essentially identical to `random_regular`'s, while the ratio to the *ladder*
+heuristic (`n/4`, which is the geometrically-motivated one given prism's
+2026-09-02 reclassification as quasi-1D/local) falls sharply and in the wrong
+direction for a genuine `Theta(n^2)` family. I did not chase this further; it
+reads as evidence the epidemic heuristic's `delta(s)~3` guess for prism's
+boundary is simply wrong (prism's rungs may give it an effectively larger,
+`n`-growing boundary despite being planar), but I have not derived prism's
+actual boundary structure and did not want to assert a corrected constant
+without doing that work.
+
+---
+
+## T29b (2026-09-03). Correction to `rem:prismopen`, on the coordinator's flag
+
+The earlier `rem:prismopen` compared prism's measured `T/n` at `n<=20` against
+the *asymptotic* hand-derived forms (`ln n` and `n/4`) and read the mismatch
+as prism behaving like an expander. Wrong comparison: the Monte Carlo
+(`families/graphs/lightcone/`) shows prism's cover time is linear in `n`
+(`R^2(n)=1.0000`, `n=6..128`), same scaling class as the cycle, but the
+finite-`n` curve is far below any asymptotic extrapolation at `n<=20`
+(worst-site cover/n only `4.59` at `n=16`, vs `n/4=4` — close by coincidence
+at that one point, then diverging). Against its own finite-`n` MC value the
+measured/MC ratio is `4.92 -> 3.60` over `n=6..16`, in step with cycle
+(`4.91->3.90`), star and random_regular (`4.86->3.38`) — not anomalous.
+Rewrote `rem:prismopen` accordingly, added a finite-`n`-vs-asymptotic caveat
+to the epidemic section's lead paragraph, replaced the old predicted-vs-measured
+table with one carrying the MC's own finite-`n` fit and ratio numbers, and
+updated `sec:gap`'s summary ratio from the old (wrong-comparator) "5-6x" to
+the MC-anchored "~3.4-4.9x, falling, common across four families; complete
+2.5-2.75". Source: `families/graphs/lightcone/README.md` and
+`results/lightcone_cover.json`.

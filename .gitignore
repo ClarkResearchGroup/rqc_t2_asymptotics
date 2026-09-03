@@ -11,3 +11,4 @@ __pycache__/
 *.npz
 families/**/results/
 families/rank_r_sweep_n*.json
+figures/*.json

@@ -93,9 +93,10 @@ def _run_one(cmd, timeout_s):
     return dict(cmd=cmd, rc=rc, wall_s=wall, over_cap=(rc == 124), tail=tail)
 
 
-def jobs_exact(ns, seeds):
+def jobs_exact(ns, seeds, d=None):
+    cmd_d = [] if d is None else ['--d', str(d)]
     return [(n, seed, [PY, EXACT_SCRIPT, '--maxsite-job',
-                       '--n', str(n), '--seed', str(seed)])
+                       '--n', str(n), '--seed', str(seed)] + cmd_d)
            for n in ns for seed in seeds]
 
 
@@ -124,13 +125,27 @@ def run_jobs(job_specs, workers, timeout_s):
     return results, total_wall
 
 
-def merge_exact_maxsite():
+def merge_exact_maxsite(d=None):
     """ Rebuild `results/exact_addstrong_maxsite.json` from EVERY file under
     `results/exact_maxsite/`, from scratch (idempotent) -- same schema
     `exact_addstrong._save_maxsite` writes (`rows` list, one dict per
     `(n, seed, sector)`), so existing consumers of that file see no schema
-    change. """
-    files = sorted(glob.glob(os.path.join(EXACT_JOB_DIR, '*.json')))
+    change.
+
+    `d != None` and `d != 3`: merges the SEPARATE per-degree job directory
+    `results/exact_maxsite_d<d>/` (written by `exact_addstrong.py
+    --maxsite-job --d <d>`, per its own docstring) into a SEPARATE output
+    file `results/summary_maxsite_d<d>.json`, never touching
+    `EXACT_JOB_DIR`/`MAXSITE_PATH` (the d=3 files another agent owns) --
+    same schema, same dedup-by-`(n, seed, sector)` rule, just a different
+    job dir in and a different summary file out. """
+    if d is None or d == 3:
+        job_dir, out_path, d_val = EXACT_JOB_DIR, MAXSITE_PATH, 3
+    else:
+        job_dir = os.path.join(RESULTS_DIR, f'exact_maxsite_d{d}')
+        out_path = os.path.join(RESULTS_DIR, f'summary_maxsite_d{d}.json')
+        d_val = d
+    files = sorted(glob.glob(os.path.join(job_dir, '*.json')))
     rows = []
     for fp in files:
         with open(fp) as f:
@@ -149,12 +164,12 @@ def merge_exact_maxsite():
     dedup.sort(key=key)
     out = dict(
         generated_by='families/graphs/random_regular/run_seeds.py --merge',
-        route='dense_2n_maxsite', eps=1e-3, q=2, d=3,
+        route='dense_2n_maxsite', eps=1e-3, q=2, d=d_val,
         n_files_merged=len(files), rows=dedup)
-    with open(MAXSITE_PATH, 'w') as f:
+    with open(out_path, 'w') as f:
         json.dump(out, f, indent=1)
-    print(f'merged {len(files)} files, {len(dedup)} rows -> {MAXSITE_PATH}')
-    return MAXSITE_PATH
+    print(f'merged {len(files)} files, {len(dedup)} rows -> {out_path}')
+    return out_path
 
 
 def _parse_args():
@@ -163,25 +178,34 @@ def _parse_args():
     ap.add_argument('--n', type=int, nargs='*', default=[])
     ap.add_argument('--seed', type=int, nargs='*', default=[])
     ap.add_argument('--k', type=int, default=8, help='rank8_maxsite only')
+    ap.add_argument('--d', type=int, default=None,
+                    help='graph degree, passed through to '
+                         'exact_addstrong.py --d (default 3). d != 3 '
+                         'routes jobs and --merge to the separate '
+                         'exact_maxsite_d<d>/ dir and summary_maxsite_d<d>'
+                         '.json, never the shared d=3 files.')
     ap.add_argument('--workers', type=int, default=6)
     ap.add_argument('--timeout', type=int, default=600)
     ap.add_argument('--merge', action='store_true',
-                    help='rebuild exact_addstrong_maxsite.json from '
-                         'results/exact_maxsite/*.json and exit')
+                    help='rebuild exact_addstrong_maxsite.json (or, with '
+                         '--d, summary_maxsite_d<d>.json) from the '
+                         'matching per-job dir and exit')
     return ap.parse_args()
 
 
 if __name__ == '__main__':
     args = _parse_args()
     if args.merge:
-        raise SystemExit(0 if merge_exact_maxsite() else 1)
+        raise SystemExit(0 if merge_exact_maxsite(args.d) else 1)
 
     assert args.route, '--route is required unless --merge'
     assert args.workers <= 6, 'house cap: at most 6 concurrent workers'
     os.makedirs(RESULTS_DIR, exist_ok=True)
     if args.route == 'exact_maxsite':
-        os.makedirs(EXACT_JOB_DIR, exist_ok=True)
-        specs = jobs_exact(args.n, args.seed)
+        job_dir = (EXACT_JOB_DIR if args.d is None or args.d == 3
+                  else os.path.join(RESULTS_DIR, f'exact_maxsite_d{args.d}'))
+        os.makedirs(job_dir, exist_ok=True)
+        specs = jobs_exact(args.n, args.seed, args.d)
     else:
         specs = jobs_rank8(args.n, args.seed, args.k)
 

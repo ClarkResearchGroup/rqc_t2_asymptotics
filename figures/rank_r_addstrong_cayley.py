@@ -452,6 +452,37 @@ def load_random_regular_dense_exact_maxsite(d=RANDOM_REGULAR_D):
                  for n, Ts in by_n.items())
 
 
+def load_random_regular_dense_exact_maxsite_d(d):
+    """ `d != 3` sibling of `load_random_regular_dense_exact_maxsite`: `d=3`
+    lives in the shared `exact_addstrong_maxsite.json` (owned by another
+    agent, per this driver's own docstring); `d=4`/`d=5` were exact-run
+    into a SEPARATE aggregate file, `results/summary_maxsite_d<d>.json`
+    (`families/graphs/random_regular/run_seeds.py --merge --d <d>`), whose
+    schema is already `by_n[str(n)] = {k, mean_T_over_n, sem, min, max}`
+    (max over sectors and sites already folded in, per-seed, by
+    `families/graphs/random_regular/exact_addstrong.py`'s maxsite route) --
+    no raw per-row aggregation needed here, just unit conversion back to
+    absolute `T` (multiplying by `n`) so this returns the SAME shape as
+    `load_random_regular_dense_exact_maxsite`,
+    `[(n, mean_T, lo_T, hi_T, sem_T, n_seeds), ...]`, and the caller's
+    `Ts = means / ns` divides it right back out. `[]` if the file does not
+    exist yet. """
+    path = (f'{ROOT}/families/graphs/random_regular/results/'
+           f'summary_maxsite_d{d}.json')
+    if not os.path.exists(path):
+        return []
+    doc = json.load(open(path))
+    out = []
+    for n_str, row in doc.get('by_n', {}).items():
+        n = int(n_str)
+        mean_t = row['mean_T_over_n'] * n
+        lo_t = row['min'] * n
+        hi_t = row['max'] * n
+        sem_t = row['sem'] * n if row.get('sem') else None
+        out.append((n, mean_t, lo_t, hi_t, sem_t, row['k']))
+    return sorted(out)
+
+
 def load_random_regular_rank_r_points_maxsite(family_folder=RANDOM_REGULAR_FAMILY):
     """ Guarded, site-selected sibling of `load_random_regular_rank_r_points`.
 
@@ -939,6 +970,37 @@ def main():
                     elinewidth=1.0, zorder=2, label=rr_exact_maxsite_label)
         _rr_annotate_k(ax, ns, Ts, ks)
 
+    # d=4/d=5 degree-vs-expansion-class test series (task: "Does the local
+    # mixing factor track degree" README section) -- exact, max over sites,
+    # SAME convention as the d=3 block above (seed-mean with a bar, k
+    # labels), just fixed `d` and a separate source file
+    # (`load_random_regular_dense_exact_maxsite_d`, since d=3 owns
+    # `exact_addstrong_maxsite.json`). Guarded -- no points until
+    # `results/summary_maxsite_d<d>.json` exists.
+    for d_val, c, mk in ((4, '#f9a825', 'P'), (5, '#6d4c41', 'X')):
+        rr_d_label = f'random_regular $d={d_val}$: exact, max over sites'
+        rr_d_pts = load_random_regular_dense_exact_maxsite_d(d_val)
+        found[rr_d_label] = len(rr_d_pts)
+        if not rr_d_pts:
+            continue
+        ci += 1
+        ns = np.array([p[0] for p in rr_d_pts])
+        means = np.array([p[1] for p in rr_d_pts])
+        los = np.array([p[2] for p in rr_d_pts])
+        his = np.array([p[3] for p in rr_d_pts])
+        sems = np.array([p[4] for p in rr_d_pts], dtype=object)
+        ks = np.array([p[5] for p in rr_d_pts])
+        Ts = means / ns
+        Ts_lo = los / ns
+        Ts_hi = his / ns
+        Ts_sem = np.array([None if s is None else s / n
+                           for s, n in zip(sems, ns)], dtype=object)
+        yerr = _rr_yerr(Ts, Ts_lo, Ts_hi, Ts_sem, ks)
+        ax.errorbar(ns, Ts, yerr=yerr, color=c, ls='-', lw=1.1, alpha=.85,
+                    marker=mk, ms=4.5, mfc=c, mec=c, capsize=2.2,
+                    elinewidth=0.9, zorder=2, label=rr_d_label)
+        _rr_annotate_k(ax, ns, Ts, ks)
+
     # faint guide lines through the path model point at n=16, proportional
     # to ln n and n -- slope references for gates/site, not fits.  Anchored
     # at n=16 (not the largest available n) so both guides stay visible
@@ -1054,6 +1116,13 @@ def main():
     payload['series'][tree_maxsite_label] = [
         {'n': n, 'T': T, 'single_sector_only': bool(op)}
         for n, T, op in tree_maxsite_pts]
+    for d_val in (4, 5):
+        rr_d_pts = load_random_regular_dense_exact_maxsite_d(d_val)
+        payload['series'][f'random_regular $d={d_val}$: exact, max over '
+                          'sites'] = [
+            {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'sem_T': sem,
+             'n_seeds': ns_}
+            for n, mT, lo, hi, sem, ns_ in rr_d_pts]
     payload['series'][cp_label] = [
         {'m': m, 'k': k, 'n': n, 'T': T, 'is_square': bool(is_sq)}
         for m, k, n, T, is_sq in cp_pts]

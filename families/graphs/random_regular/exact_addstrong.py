@@ -365,8 +365,18 @@ def run_maxsite_job(n, seed):
     caller: `run_seeds.py`'s parallel driver, one process per (n, seed). A
     later merge step folds every file in `MAXSITE_JOB_DIR` back into
     `exact_addstrong_maxsite.json` (same schema `_save_maxsite` writes, so
-    existing consumers of that file need no change). """
-    os.makedirs(MAXSITE_JOB_DIR, exist_ok=True)
+    existing consumers of that file need no change).
+
+    `D != 3` (module-global, set from `--d` in `__main__` before this is
+    called): writes to a SEPARATE per-degree directory
+    (`results/exact_maxsite_d<D>/`), never `MAXSITE_JOB_DIR` -- that
+    directory is glob-merged whole by `run_seeds.py --merge` into the
+    shared, d=3-only `exact_addstrong_maxsite.json` (keyed by `(n, seed,
+    sector)`, no `d` in the key), so a d=4/5 file landing there would
+    silently collide with a same-`(n,seed)` d=3 row. """
+    job_dir = MAXSITE_JOB_DIR if D == 3 else os.path.join(
+        RESULTS_DIR, f'exact_maxsite_d{D}')
+    os.makedirs(job_dir, exist_ok=True)
     mod = R.load(CELL)
     info = mod.instance_info(n, d=D, seed=seed)
     rows = []
@@ -374,15 +384,16 @@ def run_maxsite_job(n, seed):
         row = maxsite_row(mod, n, seed, sector)
         row['instance_info'] = info
         rows.append(row)
-        print(f'maxsite-job n={n:3d} seed={seed} {sector:5s} '
+        print(f'maxsite-job n={n:3d} d={D} seed={seed} {sector:5s} '
               f'site0={row["T_reach_site0"]!r} '
               f'max_over_sites={row["T_reach_max_over_sites"]!r} '
               f'argmax_site={row["argmax_site"]} '
+              f'attempts={info["attempts"]} '
               f'wall={row["wall_s"]:.1f}s'
               + (' TIMED OUT' if row['timed_out'] else ''))
-    out_path = os.path.join(MAXSITE_JOB_DIR, f'n{n}_seed{seed}.json')
+    out_path = os.path.join(job_dir, f'n{n}_seed{seed}.json')
     with open(out_path, 'w') as f:
-        json.dump(dict(n=n, seed=seed, rows=rows), f, indent=1)
+        json.dump(dict(n=n, d=D, seed=seed, rows=rows), f, indent=1)
     print(f'wrote {out_path}')
     return 0
 
@@ -403,11 +414,19 @@ def _parse_args():
     ap.add_argument('--seed', type=int, nargs='*', default=None,
                     help='--maxsite: restrict to these seeds (default '
                          '0..3). --maxsite-job: exactly one seed')
+    ap.add_argument('--d', type=int, default=None,
+                    help='graph degree, default 3 (module-level D). '
+                         'Overrides the module-global D used by every '
+                         'route below it was read at call time, not bound '
+                         'at def time -- same pattern as ensemble.py\'s '
+                         'DEFAULT_D). n*d must stay even.')
     return ap.parse_args()
 
 
 if __name__ == '__main__':
     args = _parse_args()
+    if args.d is not None:
+        D = args.d
     if args.maxsite_job:
         assert args.n and len(args.n) == 1, '--maxsite-job needs one --n'
         assert args.seed and len(args.seed) == 1, (

@@ -187,6 +187,13 @@ VERTEX_TRANSITIVE_ALLOWLIST = ('cycle', 'hypercube', 'complete', 'prism',
 # samples/site to keep the total batch size (K * samples_per_source) bounded.
 RR_SAMPLES_PER_SITE = 200
 
+#: `random_regular_d4`/`random_regular_d5`: same non-vertex-transitive,
+#: all-sources rule as `random_regular` (d=3), just a different fixed
+#: degree -- kept in one tuple so every `family in (...)` check below only
+#: needs one membership test, not three repeated literals.
+RANDOM_REGULAR_FAMILIES = ('random_regular', 'random_regular_d4',
+                          'random_regular_d5')
+
 # tree: exhaustive (every site) up to this n; beyond it, root + all leaves +
 # one internal node per depth level, budgeted the same way.
 TREE_EXHAUSTIVE_N_MAX = 64
@@ -253,7 +260,7 @@ def pick_sources(family, n, edges):
         return [0, 1]
     if family == 'tree':
         return tree_sites(n, edges)
-    if family == 'random_regular':
+    if family in RANDOM_REGULAR_FAMILIES:
         # NOT vertex-transitive in general (F-lc-1) -- test every site.
         return list(range(n))
     return [0]
@@ -263,7 +270,7 @@ def samples_per_source(family, n_sources):
     """ Per-source sample count, shrunk for families where pick_sources now
     returns many sources, to keep total batch size (and wall time) bounded.
     Vertex-transitive/star families (n_sources small, fixed) are unaffected. """
-    if family == 'random_regular':
+    if family in RANDOM_REGULAR_FAMILIES:
         return RR_SAMPLES_PER_SITE
     if family == 'tree' and n_sources > 2:
         return max(100, TREE_TOTAL_SAMPLE_BUDGET // max(n_sources, 1))
@@ -276,7 +283,8 @@ def max_layers_for(family, n):
     layers in the worst case (waiting for a specific frontier edge to fire
     among E candidates); dense families (complete, star, cayley, hypercube)
     cover in ~O(E log n). """
-    if family in ('cycle', 'tree', 'random_regular', 'prism', 'clique_path'):
+    if (family in ('cycle', 'tree', 'prism', 'clique_path')
+            or family in RANDOM_REGULAR_FAMILIES):
         return int(60 * n * n)
     if family == 'star':
         return int(200 * n)
@@ -319,9 +327,14 @@ def edges_tree(n):
     return tree_edges(n, d=2)
 
 
-def edges_random_regular(n, seed):
+def edges_random_regular(n, seed, d=3):
     from families.graphs.random_regular import ensemble as m
-    return m.edges(n, d=3, seed=seed)
+    return m.edges(n, d=d, seed=seed)
+
+
+#: `family` -> fixed degree, for the three `RANDOM_REGULAR_FAMILIES` keys.
+RANDOM_REGULAR_DEGREE = {'random_regular': 3, 'random_regular_d4': 4,
+                         'random_regular_d5': 5}
 
 
 def edges_cayley(n):
@@ -376,11 +389,12 @@ def run_family(family, n_grid, rng, log):
             break
         t0 = time.time()
         try:
-            if family == 'random_regular':
+            if family in RANDOM_REGULAR_FAMILIES:
                 # average over seeds 0..3
+                rr_d = RANDOM_REGULAR_DEGREE[family]
                 seed_rows = []
                 for seed in range(4):
-                    edges = edges_random_regular(n, seed)
+                    edges = edges_random_regular(n, seed, d=rr_d)
                     sources = pick_sources(family, n, edges)
                     n_samp = samples_per_source(family, len(sources))
                     stats = cover_stats(edges, n, sources, n_samp, rng,
@@ -479,6 +493,11 @@ def main():
         'complete': extended_grid,
         'tree': extended_grid,
         'random_regular': extended_grid,
+        # d=4/d=5 degree-vs-expansion-class test (base_grid = n=6..64, per
+        # the task spec -- not extended to 128 like d=3's random_regular,
+        # since the comparison only needs to match the exact-route range).
+        'random_regular_d4': base_grid,
+        'random_regular_d5': base_grid,
         'cayley': [6, 24],
         'clique_path': CLIQUE_PATH_INSTANCES,
     }

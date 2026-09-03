@@ -60,6 +60,10 @@ EXPANSION_CLASS = {
     'cycle': 0, 'prism': 0, 'tree': 0,
     'hypercube': 1, 'star': 1, 'complete': 1, 'random_regular': 1,
     'cayley': 1, 'clique_path': 1,
+    # d=4/d=5 degree-vs-expansion-class test (README "Does the local mixing
+    # factor track degree"): same Ramanujan-conditioned expander class as
+    # d=3's random_regular, just a different fixed degree.
+    'random_regular_d4': 1, 'random_regular_d5': 1,
 }
 
 
@@ -99,6 +103,9 @@ def get_edges(fam, n, extra=None):
     if fam == 'random_regular':
         from families.graphs.random_regular import ensemble as m
         return m.edges(n, d=3, seed=0)  # regular -> degree stats seed-independent
+    if fam in ('random_regular_d4', 'random_regular_d5'):
+        from families.graphs.random_regular import ensemble as m
+        return m.edges(n, d=int(fam[-1]), seed=0)
     if fam == 'cayley':
         from families.graphs.cayley import ensemble as m
         return m.edges(n, instance='sym_tc')

@@ -582,3 +582,85 @@ mean mixed/same T_reach ratio across n: random_regular 0.064, prism 0.082,
 cycle 0.056 -- all under 10%, i.e. **yes, roughly constant in n** for all
 three families over this range (no systematic drift visible against the
 per-n noise).
+
+## 2026-09-03 ~05:00-09:10 EDT -- d=4, d=5 exact max-over-sites, lightcone MC, degree-vs-expansion-class test
+
+**Purpose.** `families/graphs/lightcone/README.md`'s "Does the local mixing
+factor track degree" question: `B*mean_degree ~ 13-20` for the bounded-degree
+families checked so far, but degree and expansion class (Ramanujan expander
+vs not) were confounded across those families -- every bounded-degree
+non-expander is d in {1,2} (cycle, tree) and every expander checked was
+d=3 (random_regular, cayley). This run holds expansion class fixed (same
+Ramanujan-conditioned ensemble, `families/graphs/random_regular/ensemble.py`)
+and varies only d, at d=4 and d=5, to separate the two.
+
+**Exact max-over-sites (`exact_addstrong.py --maxsite-job --d 4/5`, n=6..16,
+seeds 0-3, both sectors, eps=1e-3, 48 jobs via `run_seeds.py --d`,
+`--workers 4`).** All 48 OK, 0 over-cap -- fast (n=16 worst case ~50s/job at
+d=5). Every instance found a connected, Ramanujan-bound-satisfying draw in
+`attempts=1` (recorded in `instance_info`; no rejection pressure seen at
+these n even at d=5, contrary to the pre-run guess that small-n d=5 might
+need many attempts). Merged into `results/summary_maxsite_d4.json` /
+`_d5.json` (`by_n[n] = {k, mean_T_over_n, sem, min, max}`, max over
+sectors and sites already folded in per seed, mean/SEM over k=4 seeds):
+
+| n  | d=3 T/n (k=8, prior run) | d=4 T/n (k=4) | d=5 T/n (k=4) |
+|----|--------------------------|---------------|---------------|
+| 6  | 10.149 (SEM .071)        | 9.229 (SEM ~0)| 8.804 (SEM ~0)|
+| 8  | 12.909 (SEM .574)        | 10.720 (.067) | 10.155 (.006) |
+| 10 | 13.658 (SEM .573)        | 12.114 (.476) | 10.873 (.027) |
+| 12 | 15.028 (SEM .525)        | 12.402 (.167) | 11.533 (.046) |
+| 14 | 16.759 (SEM .718)        | 13.237 (.382) | 12.102 (.127) |
+| 16 | 17.535 (SEM .553)        | 13.752 (.146) | 12.524 (.168) |
+
+T/n decreases monotonically with d at every matched n, as expected (higher
+degree -> faster local mixing). d=3 rows are the prior k=8-seed run, quoted
+for reference only (not re-run here, per the no-touch-d=3 rule).
+
+**Lightcone MC (`lightcone_cover.py random_regular_d4` / `_d5`, all sites as
+sources -- family not vertex-transitive -- seeds 0-3, n=6..64 step 2,
+`RR_SAMPLES_PER_SITE=200`).** Both ran in ~9s each (well under the 260s
+per-family soft budget), merged into
+`families/graphs/lightcone/results/lightcone_cover.json` under
+`random_regular_d4`/`random_regular_d5`. worst-site cover/n at n=64:
+d=4 6.616, d=5 5.974 (vs d=3's larger value at comparable n, same
+direction as the exact T/n table).
+
+**Fit T/n = A*cover/n + B, d=3 vs d=4 vs d=5**
+(`families/graphs/lightcone/mixing_factor.py`, extended with
+`random_regular_d4`/`random_regular_d5` branches in `get_edges` and
+`EXPANSION_CLASS` -- both mapped to expansion_class=1, same as d=3's
+random_regular; fit itself needed no other change since it already loops
+every family in `lvm['families']`):
+
+| family            | d | A     | B     | B*d    | r^2  | n_pts |
+|-------------------|---|-------|-------|--------|------|-------|
+| random_regular    | 3 | 2.256 | 5.945 | 17.836 | .945 | 9     |
+| random_regular_d4 | 4 | 2.188 | 5.073 | 20.294 | .980 | 6     |
+| random_regular_d5 | 5 | 2.095 | 4.863 | 24.317 | .991 | 6     |
+
+**Verdict: degree-driven, not class-driven -- but not the flat "B*d~13-20"
+constant the README's earlier cross-family comparison suggested.** Holding
+expansion class exactly fixed and varying only d, B*d rises monotonically
+with d (17.8 -> 20.3 -> 24.3, roughly +3-4 per unit of d), not flat. So the
+earlier cross-family B*mean_degree~13-20 clustering was NOT simply "one
+constant, confounded by class" -- within one fixed expander class, B*d
+itself has a real d-dependence (grows with d over this range), meaning the
+"fixed decay per gate touching a site" candidate (`T ~ cover + (n/2)
+ln(1/eps)/(c*d)`, i.e. B ~ ln(1/eps)/(c*d) with c constant) is not quite
+right either -- if it were, B*d would be flat in d, not rising. A itself
+also drifts down slightly with d (2.256 -> 2.188 -> 2.095), a smaller,
+secondary trend. Only 3 (d, B) points on hand (n<=16 exact, n<=64 MC) --
+not enough to fit B*d's own d-dependence (linear? sqrt(d)?) with any
+confidence; would need d=6,7 at the same n-range to pin down the trend
+shape.
+
+**Walls / notes.** No over-cap runs, no Ramanujan-rejection pressure, no
+overnight runs needed -- the whole campaign (48 exact jobs + 2 MC sweeps +
+2 figures + 1 fit script) ran in well under two minutes of wall time total,
+far inside the 1800s per-run cap. `run_seeds.py` and `exact_addstrong.py`'s
+partial `--d` edit (present on disk at session start, from a killed agent)
+were completed: `run_seeds.py` gained `--d` pass-through and d-aware job
+dir/merge (`exact_maxsite_d<d>/`, `summary_maxsite_d<d>.json`, never
+touching the shared d=3 files); `tests/test_random_regular_ensemble.py`
+still passes (26/26) after both edits.

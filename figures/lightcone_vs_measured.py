@@ -54,12 +54,14 @@ ROOT = R.ROOT
 LIGHTCONE_PATH = f'{ROOT}/families/graphs/lightcone/results/lightcone_cover.json'
 
 PALETTE = FS.SERIES + ['#2e7d32', '#e08214', '#8e44ad', '#00838f',
-                       '#b2182b', '#4393c3', '#6a3d9a']
+                       '#b2182b', '#4393c3', '#6a3d9a', '#f9a825',
+                       '#6d4c41']
 
 #: `(mc-family-key, plot label)`.  MC family keys are exactly
 #: `lightcone_cover.json`'s `results` keys.
 FAMILIES = ['cycle', 'prism', 'hypercube', 'star', 'complete', 'tree',
-           'random_regular', 'cayley', 'clique_path']
+           'random_regular', 'cayley', 'clique_path',
+           'random_regular_d4', 'random_regular_d5']
 
 
 def load_mc_curve(fam):
@@ -127,6 +129,12 @@ def measured_points(fam):
         rank8 = [(n, mT) for n, mT, *rest in
                 R.load_random_regular_rank_r_points_maxsite() if not rest[-1]]
         pts = dedupe_prefer(exact, rank8)
+    elif fam in ('random_regular_d4', 'random_regular_d5'):
+        # d=4/d=5 degree test series -- exact only (max over sites), no
+        # rank-8 sibling was run for these degrees.
+        d_val = int(fam[-1])
+        pts = [(n, T, 'exact') for n, T, *_ in
+              R.load_random_regular_dense_exact_maxsite_d(d_val)]
     elif fam == 'prism':
         pts = dedupe_prefer(R.load_prism_dense_exact(),
                             [(n, T) for n, T, op in R.load_rank_r_points('graphs/prism')

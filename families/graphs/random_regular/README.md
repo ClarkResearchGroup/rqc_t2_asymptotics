@@ -129,6 +129,22 @@ rather than only suspected.
   the reporting convention for this family's `additive_strong` -- see
   "Non-vertex-transitivity" above.
 - Asymptotic derivation: not started. `theory.tex`'s result table is empty.
+- Degree-vs-expansion-class test (d=4, d=5): exact max-over-sites
+  (`exact_addstrong.py --maxsite-job --d 4/5`, `n=6..16`, seeds `0..3`, both
+  sectors) and lightcone MC (`lightcone_cover.py random_regular_d4/_d5`,
+  all sites as sources, `n=6..64`), on disk in `results/exact_maxsite_d4/`,
+  `_d5/`, summarized in `results/summary_maxsite_d4.json`, `_d5.json`
+  (mean/SEM/min/max T/n per n, k=4 seeds), separate from and never touching
+  the shared d=3 files. Holding expansion class fixed (same
+  Ramanujan-conditioned ensemble) and varying only d isolates the "does the
+  local mixing factor track degree" question from the class confound noted
+  in `families/graphs/lightcone/README.md`: fitting `T/n = A*cover/n + B`
+  per degree gives `B*d = 17.8, 20.3, 24.3` at d=3,4,5 -- degree-driven
+  (T/n drops monotonically with d at fixed n, as expected), but `B*d`
+  itself rises with d rather than staying flat, so the "one shared
+  ln(1/eps)/c-like constant" reading of the cross-family `B*mean_degree`
+  clustering does not survive within one fixed expander class; see
+  `working_notes.md`'s 2026-09-03 entry for the full table and fit.
 
 ## File index
 

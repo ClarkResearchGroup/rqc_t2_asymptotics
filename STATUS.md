@@ -120,6 +120,42 @@ run.
   the unconfounded test, `random_regular` at `d = 4` and `d = 5`, is running
   now.
 
+### Addendum 2, 2026-09-03
+
+- **Tree true-max confirmation lands** (`6642e69`): the mixed sector dominates
+  `additive_strong` at every fully resolved `n` (`8, 10, 12, 16`), and its
+  argmax over all labels is a single-zero label (true max = max-over-sites
+  within `0.2%`), so the plotted tree curve **is** the true max **[VERIFIED]**.
+  The same-sign sector's argmax is "all-zeros-but-one-site" or all-zeros,
+  `1.12–1.22x` above its max-over-sites value (`n = 8..16`, not growing) —
+  weak notions only. F-tree-1 fixed (`n = 8` argmax is weight `n-2`); F-tree-2
+  resolved (the `132x` amplitude proxy corresponds to a `1.14x` depth ratio).
+  `n = 13/14` exhaustive scans were partial and are **not certified**.
+- **Degree test lands** (`cfd003c`): `random_regular` `d = 4` and `d = 5`,
+  exact max over sites, `n = 6..16`, 4 seeds, 0 over-cap, whole campaign under
+  2 min. `T/n` at `n = 16`: `17.5` (`d = 3`, `k = 8`), `13.8` (`d = 4`), `12.5`
+  (`d = 5`) — monotone in `d` at every `n`. Fit `T/n = A*cover/n + B`: `A =
+  2.26, 2.19, 2.10` and `B = 5.95, 5.07, 4.86` for `d = 3, 4, 5`; `B*d = 17.8,
+  20.3, 24.3` **[VERIFIED fits, `r^2` `0.95–0.99`]**. Verdict: the mixing tail
+  is degree-driven at fixed expansion class, but `B*d` is not constant, so the
+  simple `ln(1/eps)/(c*deg)` reading is too naive — three points cannot fix
+  the `d`-dependence.
+- Housekeeping: figure data JSONs untracked and ignored (`figures/*.json`);
+  the session limit killed three agents mid-task overnight, all relaunched
+  from disk state.
+- Pending at the time of writing: `random_regular` `d = 3` `n = 24` seed 0
+  rerun (`results/rank8_maxsite_n24_seed0.json`), path exact dense `n = 4..14`
+  and cycle rank-8 `n = 18..22`
+  (`families/graphs/path/results/exact_addstrong_check.json`,
+  `families/graphs/lps/results/rank_r_sweep_n*__graphs_cycle.json`).
+
+**Needs you (add):**
+
+7. With degree now shown to set the mixing tail and expansion the cover-time
+   class, is the two-variable picture (class x degree) the one to write up,
+   and which family pair is the cleanest demonstration (`random_regular`
+   `d = 3/4/5` for degree; prism vs `random_regular` `d = 3` for class)?
+
 ---
 
 ## Overnight, 2026-08-31 — read this first

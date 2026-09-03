@@ -16,6 +16,78 @@ text is in `git log -p STATUS.md`.
 
 ---
 
+## Overnight 2026-09-03 — handoff
+
+**The organising question changed.** Framing is yours: a lightcone argument
+shows depth must suffice for information to travel between every pair of
+nodes, so the target is **graphs as local as possible with exponential
+lightcones**. Everything below sorts into that frame.
+
+**`theory/lightcone.tex`** (`2c95537`, `f675b3c`): `thm:edgeavg`, a fixed-witness
+TVD lower bound for edge-averaged layers, for the single-zero mixed-sector
+label; a per-family epidemic heuristic, reconciled with the Monte Carlo. **The
+open gap is the local-mixing factor** — measured/predicted `~3.1–4.0`, `2.5` on
+`complete`, falling with `n`.
+
+**`families/graphs/lightcone`** (`7795aaa`, `4edd68b`): Monte Carlo worst-site
+cover time of the one-random-edge-per-layer epidemic, `n = 6..128`. **Two
+classes by expansion, not degree**: cycle and prism linear in `n` (`R^2 =
+1.0000`, free power `p = 1.00`); hypercube, complete, star, tree,
+random_regular best fit `ln n` (free power `p = 0.02–0.08`, degenerate with
+`ln n` on this range). Audited — F-lc-1 fixed (random_regular worst site now
+taken over all sources, `+5–10%`).
+`figures/lightcone_vs_measured.py` plots measured `additive_strong` gates per
+site against the MC, with per-family constants `c_fam`: cycle `4.15`, prism
+`3.62`, hypercube `3.93`, star `3.49`, complete `2.63`, tree `4.31`,
+random_regular `3.58`, cayley `3.38`; last-`n` ratios `3.1–4.0` (`2.5` on
+complete), mean `3.3`.
+
+**`families/graphs/tree`** (`55098e7`): incomplete binary tree, `d = 2`, every
+`n`; exact max over sites `n = 4..16`, rank-8 `n = 17..21` (`n = 22` over cap).
+`T/n`: `13.1` (4), `24.6` (8), `30.3` (12), `34.1` (16), `~35` (20–21). The
+mixed sector dominates at all `n` (ratio `1.1 -> 1.9`) with a single-zero
+argmax verified exhaustively at `n = 8, 10, 12` (within `0.7%`), so the plotted
+values are the true max **[VERIFIED]**; the same-sign sector's argmax is "all
+zeros except one leaf", `1.4–1.7x` above its probe (weak notions only). Tree
+sits `~1.8x` above random_regular and **above** the cycle for `n <= 16`, as the
+root-bottleneck heuristic predicted; the MC predicts the cycle overtakes near
+`n ~ 30–40` **[GUARD]**. Audit F-tree-1/2 open (a README wording error; an
+`n = 16` same-sector check in progress).
+
+**`families/graphs/random_regular`**: `k = 8` seeds at `n = 6..18` (`k = 6` at
+20), max over sites, SEM `~0.5–0.7`. `T/n`: `10.15`, `12.91`, `13.66`, `15.03`,
+`16.76`, `17.54`, `18.19`, `19.24`. `n = 22` x 3 seeds done under an overnight
+3600 s cap exception (values pending merge); `n = 24` seed 0 running.
+`growth_fits.py`: `ln n` preferred over `sqrt n` by `dAIC 1.9` only, linear
+excluded; gates per site linear in instance diameter (`r = 0.93`) — separating
+`ln n` from `sqrt n` needs `n ~ 38`.
+
+**`families/graphs/clique_path`** (`0f08f15`): row of cliques (`m` cliques of
+size `k`, complete-bipartite joins), the high-degree local corner. Exact route
+is direct tensor contraction on per-clique weight coordinates, reaching `n =
+49` cheaply, validated to `1e-15`; mixed argmax is single-zero at an **end**
+clique, same-sector `b = 0`. Audit clean except a copy-paste table row (`(4,2)
+= (8,2)/8`) and two instances missing from the battery JSON — being fixed;
+family being added to both figures and the MC.
+
+**Infrastructure**: `numba 0.67.0` pinned; `shared/kernels_numba.py` dispatched
+from `apply_layer` (`USE_NUMBA`, exact to `1e-14`); parallel seed driver with
+BLAS pinning; 600 s cap default, 1800–3600 s overnight exceptions recorded per
+run.
+
+**Needs you (morning):**
+1. Accept the lightcone classification (expansion, not degree) as the
+   organising principle, and decide whether the local-mixing factor `~3.3` is
+   worth deriving.
+2. `n = 22–24` random_regular and tree need the cap raised permanently, or
+   symmetry lumping — random instances have none; trees have subtree swaps
+   only.
+3. F-tree-1/2 and the clique_path table fix are in `_agents/TASKS.md`.
+4. Whether to pursue the tree closed form next (root bottleneck + subtree
+   recursion looks tractable) or the row-of-cliques `k -> infinity` limit.
+
+---
+
 ## Overnight, 2026-08-31 — read this first
 
 **All seven families now have a two-section `theory.tex`** (PM, star, complete,

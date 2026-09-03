@@ -70,6 +70,17 @@ dependencies:
   # F-rr-1.
   - networkx >=3.6.1
 
+  # `shared/kernels_numba.py`: a fused `@njit` single-pass edge kernel for
+  # edge-averaged layers (`graphs/*`), prototyped per
+  # `families/graphs/random_regular/optimizations.md` F-rr-speed-3. Pinned to
+  # 0.67.0, not floored: unlike this file's other floors, numba's JIT/parallel
+  # (`prange`) behaviour is exactly the kind of thing a minor-version bump can
+  # silently change, and `tests/test_kernels_numba.py`'s exactness gate is
+  # validated against this one version, not a range. Installed and measured
+  # 2026-09-02/03; not yet wired into `shared.kernels.apply_layer` (see that
+  # file for the proposed `USE_NUMBA` flag).
+  - numba ==0.67.0
+
   # Figures.  The project's deliverable is a graph per (family, notion) pair,
   # so this is a requirement rather than a convenience.
   - matplotlib >=3.8

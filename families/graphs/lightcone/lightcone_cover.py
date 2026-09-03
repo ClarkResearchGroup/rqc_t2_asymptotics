@@ -276,7 +276,7 @@ def max_layers_for(family, n):
     layers in the worst case (waiting for a specific frontier edge to fire
     among E candidates); dense families (complete, star, cayley, hypercube)
     cover in ~O(E log n). """
-    if family in ('cycle', 'tree', 'random_regular', 'prism'):
+    if family in ('cycle', 'tree', 'random_regular', 'prism', 'clique_path'):
         return int(60 * n * n)
     if family == 'star':
         return int(200 * n)
@@ -329,6 +329,42 @@ def edges_cayley(n):
     return m.edges(n, instance='sym_tc')
 
 
+def edges_clique_path(m, k):
+    from families.graphs.clique_path import ensemble as cp
+    return cp.edges(m * k, m=m, k=k)
+
+
+#: `graphs/clique_path` instance grid: every `(m,k)` in `ensemble.routes()`
+#: (`n = m*k <= 49`), plus two larger SQUARE instances used for the MC only
+#: (no exact route reaches `n=64,100` -- `lumped.py`'s reach stops at the
+#: `routes()` table, this Monte Carlo has no such ceiling).  Not a plain `n`
+#: grid like every other family here: two entries can share one `n` (`(2,4)`
+#: and `(4,2)` both give `n=8`), so `run_family`'s `clique_path` branch below
+#: iterates this list of `(m,k)` pairs directly rather than resolving `m,k`
+#: from a scalar `n`.
+CLIQUE_PATH_INSTANCES = [(2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7),
+                         (2, 4), (4, 2), (3, 5), (5, 3), (2, 8), (8, 2),
+                         (8, 8), (10, 10)]
+
+
+def clique_path_sources(m, k):
+    """ One site in an END clique and one in a MIDDLE clique.  The family is
+    NOT vertex-transitive (clique_path's `ensemble.py` module docstring:
+    end-clique sites have degree `2k-1`, interior-clique sites `3k-1`), but
+    it has `S_k^m` symmetry (`ensemble.sk_generators`: independently permute
+    the `k` sites within each clique), so sites WITHIN one clique are
+    equivalent and one representative per clique-POSITION suffices -- the
+    same reasoning `lumped.py`'s `additive_strong` battery uses for its
+    'single-zero end'/'single-zero mid' labels.  `m<=2` has no middle clique
+    (only two cliques, symmetric by the path's own reflection -- same case
+    `lumped.run_battery` special-cases), so only the end site is tested. """
+    end = 0
+    if m <= 2:
+        return [end]
+    mid = ((m - 1) // 2) * k
+    return [end, mid]
+
+
 # ---------------------------------------------------------------------------
 # Sweep driver
 # ---------------------------------------------------------------------------
@@ -369,6 +405,20 @@ def run_family(family, n_grid, rng, log):
                     'n_sources_tested': len(seed_rows[0]['sources']),
                     'n_samples_per_source': n_samp,
                 }
+            elif family == 'clique_path':
+                # `n_grid` entries are `(m, k)` PAIRS for this family, not a
+                # scalar `n` (`CLIQUE_PATH_INSTANCES`'s docstring: two
+                # instances can share one `n`, e.g. (2,4)/(4,2) both n=8) --
+                # `n` here shadows the outer loop variable with that tuple.
+                m, k = n
+                qn = m * k
+                edges = edges_clique_path(m, k)
+                sources = clique_path_sources(m, k)
+                n_samp = samples_per_source(family, len(sources))
+                stats = cover_stats(edges, qn, sources, n_samp, rng,
+                                     max_layers_for(family, qn))
+                row = {'n': qn, 'm': m, 'k': k, **stats}
+                row['n_samples_per_source'] = n_samp
             else:
                 if family == 'cycle':
                     edges = edges_cycle(n)
@@ -398,9 +448,12 @@ def run_family(family, n_grid, rng, log):
         dt = time.time() - t0
         row['wall_s'] = dt
         out.append(row)
-        log(f'  [{family}] n={n}: worst/n={row["worst_site_cover_mean"]/n:.3f} '
-            f'typical/n={row["typical_site_cover_mean"]/n:.3f} '
-            f'causal/n={row["all_pairs_causal_time"]/n:.3f}  ({dt:.2f}s)')
+        qn = row['n']  # for clique_path this differs from the loop's `n`
+                       # (an (m,k) tuple); every other family has qn == n.
+        n_tag = f'(m,k)=({row["m"]},{row["k"]}) n={qn}' if 'm' in row else f'n={qn}'
+        log(f'  [{family}] {n_tag}: worst/n={row["worst_site_cover_mean"]/qn:.3f} '
+            f'typical/n={row["typical_site_cover_mean"]/qn:.3f} '
+            f'causal/n={row["all_pairs_causal_time"]/qn:.3f}  ({dt:.2f}s)')
     return out
 
 
@@ -427,7 +480,39 @@ def main():
         'tree': extended_grid,
         'random_regular': extended_grid,
         'cayley': [6, 24],
+        'clique_path': CLIQUE_PATH_INSTANCES,
     }
+
+    #: an optional CLI arg names ONE family to (re-)run, merging its rows
+    #: into the existing results file rather than re-running the whole
+    #: sweep -- used to add `clique_path` without disturbing the other
+    #: families' already-recorded rows or consuming their share of the
+    #: shared `rng` stream (each run starts `rng` fresh at `SEED`, same as
+    #: a full sweep would for the first family run).
+    only = sys.argv[1] if len(sys.argv) > 1 else None
+    out_path = os.path.join(RESULTS_DIR, 'lightcone_cover.json')
+    if only is not None:
+        if only not in grids:
+            raise SystemExit(f'unknown family {only!r}; choices: '
+                              f'{sorted(grids)}')
+        log(f'=== {only} ===  (single-family run, budget left: '
+            f'{budget_left():.0f}s)')
+        rows = run_family(only, grids[only], rng, log)
+        existing = {}
+        if os.path.exists(out_path):
+            with open(out_path) as f:
+                existing = json.load(f)
+        existing.setdefault('results', {})[only] = rows
+        existing['generated_by'] = 'families/graphs/lightcone/lightcone_cover.py'
+        existing['n_samples'] = N_SAMPLES
+        existing['seed'] = SEED
+        existing.setdefault('log', [])
+        existing['log'] = existing.get('log', []) + log_lines
+        with open(out_path, 'w') as f:
+            json.dump(existing, f, indent=1)
+        log(f'wrote {out_path} (merged {only} only, total wall '
+            f'{elapsed():.1f}s)')
+        return
 
     results = {}
     for family, grid in grids.items():
@@ -445,7 +530,6 @@ def main():
         'log': log_lines,
         'results': results,
     }
-    out_path = os.path.join(RESULTS_DIR, 'lightcone_cover.json')
     with open(out_path, 'w') as f:
         json.dump(out, f, indent=1)
     log(f'wrote {out_path}  (total wall {elapsed():.1f}s)')

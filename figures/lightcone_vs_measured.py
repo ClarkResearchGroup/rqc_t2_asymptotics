@@ -59,19 +59,35 @@ PALETTE = FS.SERIES + ['#2e7d32', '#e08214', '#8e44ad', '#00838f',
 #: `(mc-family-key, plot label)`.  MC family keys are exactly
 #: `lightcone_cover.json`'s `results` keys.
 FAMILIES = ['cycle', 'prism', 'hypercube', 'star', 'complete', 'tree',
-           'random_regular', 'cayley']
+           'random_regular', 'cayley', 'clique_path']
 
 
 def load_mc_curve(fam):
     """`(ns, cover_per_site, sem_per_site)` sorted by `n`, straight off
     `lightcone_cover.json`'s raw `results` (NOT the `analysis` block, so
     this script's own fit is independent of `analyze.py`'s). Units:
-    `cover_per_site = worst_site_cover_mean / n`, layers/site."""
+    `cover_per_site = worst_site_cover_mean / n`, layers/site.
+
+    `clique_path` is the one family here where multiple rows can share one
+    `n` (e.g. `(2,4)`/`(4,2)` both `n=8` -- `lightcone_cover.py`'s
+    `CLIQUE_PATH_INSTANCES` docstring): deduped to one point per `n`, taking
+    the MAX `cover_per_site` across instances at that `n` (worst-case over
+    aspect ratio, same "max" convention `additive_strong` itself uses over
+    sectors/labels). Every other family has one row per `n` already, so
+    this dedupe is a no-op for them."""
     doc = json.load(open(LIGHTCONE_PATH))
     rows = sorted(doc['results'][fam], key=lambda r: r['n'])
-    ns = np.array([r['n'] for r in rows], dtype=float)
-    cov = np.array([r['worst_site_cover_mean'] for r in rows]) / ns
-    sem = np.array([r['worst_site_cover_sem'] for r in rows]) / ns
+    by_n = {}
+    for r in rows:
+        n = r['n']
+        cov = r['worst_site_cover_mean'] / n
+        sem = r['worst_site_cover_sem'] / n
+        if n not in by_n or cov > by_n[n][0]:
+            by_n[n] = (cov, sem)
+    ns_sorted = sorted(by_n)
+    ns = np.array(ns_sorted, dtype=float)
+    cov = np.array([by_n[n][0] for n in ns_sorted])
+    sem = np.array([by_n[n][1] for n in ns_sorted])
     return ns, cov, sem
 
 
@@ -131,6 +147,16 @@ def measured_points(fam):
         rank8 = R.load_tree_rank_r_points_maxsite()
         rank8 = [(n, T) for n, T, op in rank8 if not op]
         pts = dedupe_prefer(exact, rank8)
+    elif fam == 'clique_path':
+        # `load_clique_path_exact` returns `(m, k, n, T, is_square)` --
+        # already `additive_strong` (max over sectors, max over the
+        # label candidates computed), keyed by `(m,k)` so it can produce
+        # TWO points at one `n` (e.g. (2,4)/(4,2) both n=8), unlike every
+        # other loader here. `load_mc_curve`'s own dedupe (max over
+        # instances at shared `n`) handles the MC side of that; the
+        # measured side is left as two distinct points, both plotted.
+        pts = [(n, T, 'exact') for m, k, n, T, is_sq in
+              R.load_clique_path_exact()]
     else:
         raise ValueError(fam)
     return [(n, T / n, prov) for n, T, prov in pts]

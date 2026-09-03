@@ -608,6 +608,42 @@ def _rr_annotate_k(ax, ns, Ts, ks):
                     zorder=4)
 
 
+CLIQUE_PATH_EXACT_PATH = (
+    f'{ROOT}/families/graphs/clique_path/results/additive_strong_battery.json')
+
+
+def load_clique_path_exact():
+    """ `graphs/clique_path`'s exact-lumped series (`lumped.py`'s
+    `run_battery`/`_append_rows`, `results/additive_strong_battery.json`).
+    `additive_strong` at one `(m,k)` instance is `max` over the SECTOR
+    (same/mixed) of the max over the two label candidates that were actually
+    computed, `b=0` and single-zero at an END clique (`label in {'b=0',
+    'single-zero end'}` -- the interior-clique 'single-zero mid' rows are
+    never the argmax per `working_notes.md`'s argmax check, and are excluded
+    here rather than folded into the max). Multiple `(m,k)` share one `n`
+    (e.g. `(2,4)` and `(4,2)` both give `n=8`) -- unlike every other series
+    in this figure -- so this loader keys by `(m,k)`, not `n`, and returns
+    `[(m, k, n, T, is_square), ...]`; a row missing `T_reach` (not yet
+    converged) drops that `(m,k)` entirely rather than plotting a `None`. """
+    if not os.path.exists(CLIQUE_PATH_EXACT_PATH):
+        return []
+    rows = json.load(open(CLIQUE_PATH_EXACT_PATH))
+    by_mk = {}
+    for r in rows:
+        if r.get('label') not in ('b=0', 'single-zero end'):
+            continue
+        T = r.get('T_reach')
+        if T is None:
+            continue
+        key = (r['m'], r['k'])
+        rec = by_mk.setdefault(key, {'n': r['n'], 'T': None})
+        rec['T'] = T if rec['T'] is None else max(rec['T'], T)
+    out = []
+    for (m, k), rec in sorted(by_mk.items()):
+        out.append((m, k, rec['n'], rec['T'], m == k))
+    return out
+
+
 def main():
     found = {}
 
@@ -661,6 +697,39 @@ def main():
         if openm.all():
             ax.plot([], [], color=c, marker='o', ls='-', lw=FS.LW,
                     ms=FS.MS / 2, label=tree_maxsite_label)
+
+    # `clique_path (m,k)`: exact-lumped route, `additive_strong` = max over
+    # sectors of the max over the label candidates that were computed (`b=0`,
+    # single-zero end) -- `load_clique_path_exact`'s docstring. Multiple
+    # `(m,k)` instances share one `n` (e.g. (2,4)/(4,2) both n=8), so unlike
+    # every other series here this one keys by `(m,k)` and plots ALL of them
+    # at their shared `n` (no per-n reduction), distinguishing SQUARE
+    # instances (m==k) from ASPECT-RATIO instances (m!=k) by marker fill --
+    # filled square, open square -- rather than by convergence status: every
+    # point here is already a max over both sectors (unlike the "open =
+    # single sector only" convention elsewhere in this figure).
+    cp_label = 'clique_path (m,k): exact lumped, max over sectors'
+    cp_pts = load_clique_path_exact()
+    found[cp_label] = len(cp_pts)
+    if cp_pts:
+        c = PALETTE[ci % len(PALETTE)]
+        ci += 1
+        ms_ = np.array([p[0] for p in cp_pts])
+        ks_ = np.array([p[1] for p in cp_pts])
+        ns = np.array([p[2] for p in cp_pts])
+        Ts = np.array([p[3] for p in cp_pts]) / ns
+        sq = np.array([p[4] for p in cp_pts])
+        if sq.any():
+            ax.plot(ns[sq], Ts[sq], color=c, marker='s', ls='none',
+                    ms=3.6, mfc=c, mec=c, zorder=2, label=cp_label)
+        if (~sq).any():
+            ax.plot(ns[~sq], Ts[~sq], color=c, marker='s', ls='none',
+                    ms=3.6, mfc='none', mec=c, mew=1.0, zorder=2,
+                    label=f'{cp_label} (aspect-ratio instance, open square)')
+        for x, y, mm, kk in zip(ns, Ts, ms_, ks_):
+            ax.annotate(f'({mm},{kk})', (x, y), xytext=(3, -6),
+                        textcoords='offset points', fontsize=4.5, alpha=.65,
+                        zorder=4)
 
     # `random_regular` (d=RANDOM_REGULAR_D) is seed-averaged, unlike the
     # other Cayley families above: MEAN over seeds per n, MIN-MAX bar across
@@ -985,6 +1054,9 @@ def main():
     payload['series'][tree_maxsite_label] = [
         {'n': n, 'T': T, 'single_sector_only': bool(op)}
         for n, T, op in tree_maxsite_pts]
+    payload['series'][cp_label] = [
+        {'m': m, 'k': k, 'n': n, 'T': T, 'is_square': bool(is_sq)}
+        for m, k, n, T, is_sq in cp_pts]
     with open(out_json, 'w') as f:
         json.dump(payload, f, indent=1)
 

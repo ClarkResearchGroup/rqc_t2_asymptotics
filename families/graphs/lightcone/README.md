@@ -4,7 +4,7 @@ Quantitative form of the lightcone argument: under `edge_averaged` layers,
 one uniformly random edge fires per layer, so information from a site
 spreads exactly as an SI-epidemic / first-passage process with i.i.d.
 uniform-edge arrivals. `lightcone_cover.py` Monte-Carlo simulates this
-process (2000 samples/point, `np.random.default_rng(12345)`) on eight
+process (2000 samples/point, `np.random.default_rng(12345)`) on nine
 `graphs/*`-style families and reports, in units of layers = gates:
 
 - **worst-site cover**: `max_s E[C(s)] / n`, `C(s)` = layer at which the
@@ -31,13 +31,26 @@ source. `star` tests hub and a leaf. `tree(d=2)` is tested **exhaustively**
 (every site) for n ≤ 64, and for n > 64 at root + every leaf + one internal
 node per depth level (samples/site shrunk to keep the total batch bounded);
 the worst mean over the tested set is reported as worst-site.
+`clique_path` (2026-09-03, added alongside `(7,7)`'s mixed curve finishing)
+is also **not** vertex-transitive (end-clique sites have degree `2k-1`,
+interior-clique sites `3k-1` — `ensemble.py`'s module docstring), but has
+`S_k^m` symmetry: sites *within* one clique are equivalent, so one site per
+clique-POSITION suffices — `clique_path_sources` tests one end-clique site
+and (for `m > 2`) one middle-clique site. Unlike every other family here,
+`clique_path`'s grid is a list of `(m,k)` INSTANCES, not a scalar-`n` grid:
+two instances can share one `n` (e.g. `(2,4)`/`(4,2)` both `n=8`), so
+`lightcone_cover.py`'s `clique_path` branch iterates `(m,k)` pairs directly
+(`CLIQUE_PATH_INSTANCES` = every `(m,k)` in `ensemble.routes()`, `n≤49`,
+plus two larger square instances `(8,8)`, `(10,10)` up to `n=100` for the
+MC only — the exact `additive_strong` route has no data there).
 
 `analyze.py` fits `worst-site-cover/n` against `ln n`, `sqrt n`, and `n`
 by least squares (R²) over the full simulated grid (n=6..64 step 2,
 extended to n=128 for cycle/prism/star/complete/tree/random_regular; n=4,
 8,16,32,64 for hypercube; n=6,24 for cayley `sym_tc`, the only sizes that
-instance admits), then compares the worst-site prediction against measured
-`additive_strong` gates/site at overlapping n.
+instance admits; the 14 `(m,k)` instances above for clique_path), then
+compares the worst-site prediction against measured `additive_strong`
+gates/site at overlapping n.
 
 ## Results
 
@@ -65,6 +78,19 @@ above) the `ln n` fit's R².
 | tree (d=2)       | **ln n** | 0.995    | 0.962      | 0.863  | 0.08               | 0.996     |
 | random_regular   | **ln n** | 0.989    | 0.921      | 0.800  | 0.02               | 0.988     |
 | cayley (sym_tc)  | 2 points, no fit | — | — | — | — | — |
+| clique_path      | **ln n** | 0.850    | 0.831      | 0.758  | 0.12               | 0.853     |
+
+`clique_path`'s fit is the weakest of the `ln n`-classified group (R²=0.85,
+versus ≥0.99 for hypercube/star/complete/random_regular): its `n`-grid mixes
+SQUARE instances (`m=k`) with ASPECT-RATIO instances at the SAME `n`
+(`(2,4)`/`(4,2)` both `n=8`, `(3,5)`/`(5,3)` both `n=15`, `(2,8)`/`(8,2)`
+both `n=16`) whose worst-site cover/n differ by up to 2x at fixed `n`
+(`(2,8)`: 3.12; `(8,2)`: 6.67) — a genuinely two-dimensional `(m,k)`
+family collapsed onto one `n`-axis scatters any single-`n` fit more than a
+family with one graph per `n`. The free-power fit (`p=0.12`) sits between
+the ring-like linear class and the expander-like `ln n` class, consistent
+with this being a high-degree-but-geometrically-local family rather than
+cleanly either.
 
 Two clean scaling classes emerge, tracking geometry rather than degree:
 the two degree-2/3 *ring-like, non-expanding* families (cycle: degree 2;
@@ -113,6 +139,16 @@ predicted max_s C(s)/n, at the nearest overlapping n)
 | star | 6-24 | 4.63 → 3.36 | falling |
 | random_regular | 6-20 | 4.74 → 3.12 | falling |
 | complete | 64, 128 | 2.75 → 2.54 | falling, but only reachable at large n |
+| clique_path | 4-49 | 5.06 → 2.79 | falling, but noisier: two `(m,k)` per shared `n` scatter the trend (e.g. `n=8`'s ratio, 5.98, sits ABOVE `n=4`'s 5.06 despite the family's overall fall; `n=16`'s `(8,2)` point, 6.30, is the table's single highest ratio) |
+
+`clique_path`'s `n=49` ratio (2.79) uses `(7,7)`'s mixed-sector single-zero-
+end `T_reach` (`18.0817` gates/site, finished 2026-09-03 -- see
+`families/graphs/clique_path/working_notes.md`), which dominates the same-
+sector value at every instance in the family's table. It lands in the same
+`2.8-3.1` range the `n=25,36` points already show, consistent with the
+same falling-ratio trend the other five families exhibit rather than an
+outlier -- the `k=2` aspect-ratio instances (`n=16`'s `(8,2)`: 6.30) are
+the noisiest points, not the large-`n` square instances.
 
 (random_regular's ratio dropped from the pre-F-lc-1 4.86→3.38 to 4.74→3.12:
 fixing the site-0-only under-report raises the lightcone-side denominator,

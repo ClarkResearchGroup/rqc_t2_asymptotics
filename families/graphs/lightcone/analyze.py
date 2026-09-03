@@ -136,6 +136,29 @@ def measured_complete():
     return {n: max(vs) for n, vs in by_n.items()}
 
 
+def measured_clique_path():
+    """ `graphs/clique_path`'s measured `additive_strong` gates/site, from
+    `lumped.py`'s `run_battery` (`b=0` and single-zero-end labels only, same
+    max-over-label-candidates convention `figures/rank_r_addstrong_cayley.py`
+    uses -- the interior-clique 'single-zero mid' rows are never the argmax,
+    per `working_notes.md`'s argmax check).  Multiple `(m,k)` instances can
+    share one `n` (e.g. `(2,4)`/`(4,2)` both `n=8`); keyed by `n` like every
+    other `measured_*` here, taking the MAX across `(m,k)` at a shared `n`
+    (same convention `measured_prism`/`measured_cycle` use across sectors). """
+    path = os.path.join(ROOT, 'families/graphs/clique_path/results/additive_strong_battery.json')
+    d = load(path)
+    by_n = {}
+    for r in d:
+        if r.get('label') not in ('b=0', 'single-zero end'):
+            continue
+        T = r.get('T_reach')
+        if T is None:
+            continue
+        n = r['n']
+        by_n.setdefault(n, []).append(T / n)
+    return {n: max(vs) for n, vs in by_n.items()}
+
+
 def measured_random_regular():
     path = os.path.join(ROOT, 'families/graphs/random_regular/results/summary_maxsite.json')
     d = load(path)
@@ -174,6 +197,7 @@ def main():
         'star': measured_star,
         'complete': measured_complete,
         'random_regular': measured_random_regular,
+        'clique_path': measured_clique_path,
     }
 
     for fam, fn in measured_fns.items():

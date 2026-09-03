@@ -96,9 +96,9 @@ cross-checked against `dense_2n` and `stab_orbit_lumped_generic` at the four
 | 4 | 4 | 16 | 8.0080 | 13.2922 | 12.2742 | end | 0.01s | 0.03s |
 | 5 | 5 | 25 | 8.1711 | 15.1237 | 13.2259 | end | 0.12s | 0.36s |
 | 6 | 6 | 36 | 8.3630 | 16.6879 | 14.3987 | end | 3.81s | 15.5s |
-| 7 | 7 | 49 | 8.5219 | > 16.33 (not converged) | not run (budget) | end (extrapolated) | 112.7s | 239-640s, killed |
+| 7 | 7 | 49 | 8.5219 | 18.0817 | not run (budget) | end | 112.7s | 585.9s |
 | 2 | 4 | 8  | 7.3157 | 9.6392  | --      | end (only 2 cliques, symmetric) | 0.00s | 0.02s |
-| 4 | 2 | 8  | 27.812 | 48.815  | 39.288  | end | 0.19s | 0.39s |
+| 4 | 2 | 8  | 10.177 | 13.663  | 12.601  | end | 0.01s | 0.02s |
 | 3 | 5 | 15 | 7.3794 | 11.646  | 11.055  | end | 0.01s | 0.02s |
 | 5 | 3 | 15 | 9.1469 | 15.563  | 13.497  | end | 0.02s | 0.05s |
 | 2 | 8 | 16 | 6.8224 | 10.810  | --      | end (only 2 cliques, symmetric) | 0.00s | 0.02s |
@@ -113,45 +113,44 @@ per sector x label), not one `battery` invocation, to keep each subprocess
 under the per-run compute budget (`~110-210s` measured per curve at `(7,7)`
 for the three that converged).
 
-**`(7,7)` mixed-sector single-zero-end did NOT finish converging in this
-session** -- reported here rather than silently dropped. Two attempts: the
-first (`t_max=800`, matching every other instance's default) reached `T=800`
-with `eps=4.19e-3`, still above the `1e-3` target -- `T_reach > 800`
-(`T/n > 16.33`) as a LOWER BOUND, not the value. Two follow-up attempts
-raising `t_max` to `1300` then `1500` (with a relaxed `stop=5e-4` on the
-second, to cut the tail-chasing cost) were both killed before finishing,
-having burned `247s` and `~400s` CPU respectively without converging -- far
-above the `~110-210s` every OTHER `(7,7)` curve took. `ps` during these runs
-showed `families/graphs/random_regular/rank8_maxsite.py` and two
-`families/graphs/argmax_check.py --family tree` invocations from other
-agents' sessions competing for the same cores (per this session's own
-instructions: "another agent is running tree-family jobs on up to 6 cores"),
-which is the most likely explanation for the slowdown relative to the other
-three `(7,7)` curves (measured in relative isolation, earlier) -- not
-evidence of a code-side blowup, since the SAME curve at `(6,6)` (a `5.7x`
-smaller tensor) converged in `15.5s` with a `T/n` ratio in line with the rest
-of the table. EXTRAPOLATING the mixed-sector-end `T/n` trend
-(`(2,2)..(6,6)`: `6.95, 11.07, 13.29, 15.12, 16.69`) predicts something in the
-`18-19` range at `n=49` (`T ~ 900-930`), consistent with the lower bound
-above and with both killed attempts having gotten well past `T=800` without
-finishing. `(7,7)`'s two interior-clique (`j=3`, "mid") curves were not
-attempted at all, for the same budget reason -- the end-vs-mid ordering is
-already established at every other `m>2` instance in the table (end always
-larger) and confirmed independently by `argmax_check.py` at `(3,3)`/`(2,4)`
-below, so this is a real gap in the `(7,7)` row specifically, not in the
-family's qualitative conclusions.
+**`(7,7)` mixed-sector single-zero-end: FINISHED, 2026-09-03.** The prior
+session left this unconverged (see the git history for that session's notes,
+now superseded); this session re-ran it with `t_max=1500`, `stop=1e-4`,
+`eps=1e-3`, as a single dedicated process (no `battery` invocation) under
+the project's 1800s overnight cap. It converged at `T_reach=886.003`
+(`T/n=18.0817`), `wall=585.9s` -- inside the cap with room to spare, and
+landing almost exactly on the EXTRAPOLATION the prior session made from the
+`(2,2)..(6,6)` trend (`6.95, 11.07, 13.29, 15.12, 16.69` -> predicted
+`18-19` at `n=49`, `T~900-930`): `886.0` sits at the low end of that
+prediction, confirming the extrapolation rather than surprising it. The
+table above now carries the measured value, not a lower bound.
+`results/additive_strong_battery.json`'s `(7,7)`/mixed/`single-zero end`
+row was updated in place (`T_reach`, `reached`, `wall_s`, `E_final`) rather
+than appended as a duplicate, so `figures/rank_r_addstrong_cayley.py`'s
+`load_clique_path_exact` (which reads that file directly) picks it up with
+no further edit. `(7,7)`'s two interior-clique (`j=3`, "mid") curves were
+still not attempted, for the same budget reason as before -- the end-vs-mid
+ordering is already established at every other `m>2` instance in the table
+(end always larger) and confirmed independently by `argmax_check.py` at
+`(3,3)`/`(2,4)` below, so this remains a real gap in the `(7,7)` row
+specifically, not in the family's qualitative conclusions.
 
 **Reading the numbers, not yet a fit.** Same-sector `T/n` is close to flat
 (`5.9 -> 8.5` from `(2,2)` to `(7,7)` along the diagonal `m=k`, and varies
-more with the ASPECT RATIO than with `n` alone -- e.g. `(4,2)` at `n=8` gives
-`T/n=27.8`, far above `(2,4)`'s `7.3` at the SAME `n`). Mixed-sector `T/n` at
-the end clique is consistently the larger of the two sectors and grows
-faster with `n` along the diagonal. `k=2` instances (`(4,2)`, `(8,2)`) stand
-out as having by far the largest `T/n` in the table -- consistent with the
-`k -> 1` limit approaching `graphs/path` (low degree, `T/n = O(n)`) rather
-than the `k -> infinity` mean-field limit. No asymptotic formula has been
-fit to any of this yet (`PATTERN.md` items 1-4 are open, `theory.tex`'s Open
-section).
+more with the ASPECT RATIO than with `n` alone -- e.g. `(8,2)` at `n=16`
+gives `T/n=13.9`, roughly double `(2,8)`'s `6.8` at the SAME `n`). Mixed-
+sector `T/n` at the end clique is consistently the larger of the two
+sectors and grows faster with `n` along the diagonal, now confirmed all the
+way to `(7,7)` (`18.08`, the largest mixed-end value in the table).
+`k=2` instances (`(4,2)`, `(8,2)`) have somewhat larger `T/n` than the
+matched `k`-large aspect ratio at the same `n` (`(4,2)` vs `(2,4)` at `n=8`:
+`13.66` vs `9.64` mixed-end; `(8,2)` vs `(2,8)` at `n=16`: `24.41` vs
+`10.81`), consistent with the `k -> 1` limit approaching `graphs/path` (low
+degree, `T/n = O(n)`) rather than the `k -> infinity` mean-field limit, but
+the effect is a roughly `1.4-2.3x` multiplier here, not the order-of-
+magnitude outlier an earlier (buggy) version of the `(4,2)` row suggested --
+see the audit-fix entry below. No asymptotic formula has been fit to any of
+this yet (`PATTERN.md` items 1-4 are open, `theory.tex`'s Open section).
 
 ### argmax check (`families/graphs/argmax_check.py` Method A)
 
@@ -202,7 +201,40 @@ the compute budget (see the note above the table -- external CPU contention
 from other agents' concurrent jobs, not a route limitation: the SAME curve
 shape converges cleanly at every smaller instance including `(6,6)`, `5.7x`
 fewer states), and its two interior-clique curves were not attempted at all
-for the same reason; (2) no asymptotic formula fit to the table above
+for the same reason -- **RESOLVED 2026-09-03**, see the later entry above:
+the curve converged in `585.9s` (well inside the 1800s cap) once run in
+isolation, `T/n=18.0817`, matching the extrapolation this paragraph made;
+the two interior-clique curves remain unattempted; (2) no asymptotic formula
+fit to the table above
 (`theory.tex`'s Open section); (3) no attempt yet to push past `k=8` or `m=8`
 (the largest `routes()` entries) to see whether the `k=2` outlier pattern
 noted above persists.
+
+## 2026-09-03 — audit fix: `(4,2)`'s table row was `(8,2)`'s data mislabelled
+
+`auditor_suggestions.md` flagged that the table's `(4,2)` row was actually
+`(8,2)`'s raw `T_reach` values divided by `n=8` (both instances have `n=8`,
+which is how the mislabelling went unnoticed): `27.812/48.815/39.288`
+matches `(8,2)`'s `same b=0`/`mixed end`/`mixed mid` `T_reach` (`222.497`,
+`390.516`, `314.304`) divided by `8` exactly. `(4,2)` itself had never been
+run into `results/additive_strong_battery.json` at all -- confirmed by
+grepping the file before the fix: only `(8,2)` appears among `n=8`
+instances. `(2,4)` was ALSO missing from the battery despite its table row
+being correct (independently right, not a copy of anything).
+
+Fixed by running both missing instances through `lumped.py one <m> <k>`
+(same route, same battery file): `(4,2)` gives `T/n` same `b=0` = **10.177**,
+mixed end = **13.663**, mixed mid = **12.601** -- matching the auditor's
+independently-computed values to 3 decimals -- and `(2,4)` reproduces its
+already-correct table row (`7.3157` / `9.6392`) exactly, confirming that row
+needed no change. Both instances converged in `<0.02s` each (`n=8`, tiny
+orbit space), nothing like the `0.19-0.39s` the mislabelled `(4,2)` row had
+carried over from `(8,2)`'s larger `n=16` state space -- a wall-time
+mismatch that, in hindsight, was itself a hint the row was wrong. The table
+above is corrected; `results/additive_strong_battery.json` now has all four
+`b=0`/single-zero(end,mid) x sector rows for every one of the 12
+`routes()` instances, `(4,2)` and `(2,4)` included. `figures/
+rank_r_addstrong_cayley.py`'s `load_clique_path_exact` and `figures/
+lightcone/analyze.py`'s `measured_clique_path` both read this battery file
+directly (not the notes table), so this fix is automatically live in both
+without any further figure-side change.

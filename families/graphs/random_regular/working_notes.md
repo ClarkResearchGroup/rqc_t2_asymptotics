@@ -509,3 +509,76 @@ slightly *slower* under numba in this single noisy run (23.2 -> 29.0 s) while
 optimizations.md table's own note that single-run numbers moved by up to 4x
 under this session's load; a clean re-measurement on an idle machine would
 narrow this, not contradicting the direction (numba wins on average).
+
+---
+
+## Growth-form fit, g(n) = T(eps=1e-3)/n (2026-09-03)
+
+**This is a fit exercise, not a derivation** (PATTERN.md 11, 22-25 in
+spirit). New script `families/graphs/growth_fits.py` (not committed, per
+house rule) fits five forms -- (a) `a+b ln n`, (b) `a+b sqrt(n)`, (c)
+`a+b n^p` (free `p`), (d) `a+b ln n + c (ln n)^2`, (e) `a+b n` -- to
+`g(n) = T_addstrong(eps=1e-3)/n` (additive_strong = max over sectors of max
+over sites), weighted by SEM where available (random_regular, over seeds)
+and by ordinary least squares otherwise (prism, cycle: one deterministic
+instance per n, no seed spread). Output:
+`families/graphs/random_regular/results/growth_fits.json`.
+
+**random_regular (d=3, n=6..20, seeds 4-11 canonical set, 6-8 seeds/n; n=18,20
+via the rank-8 route):** best form by AIC is (a) ln n: `a=-3.167, b=7.434`,
+chi2/dof=0.325. But the AIC gap to (b) sqrt(n) is only 1.89 (`a=-1.498,
+b=4.761`, chi2/dof=0.640) -- "substantial support" for both by the usual
+dAIC<2 convention, i.e. **not a decisive separation yet**. (c) n^p converged
+to `p=0.0015` (degenerate -- essentially a log in disguise, chi2/dof=0.390,
+dAIC=2.00) and (d) ln n + (ln n)^2 barely improves on (a) (dAIC=1.997) with a
+small negative curvature term (`c=-0.078`). (e) linear-in-n is clearly
+excluded (dAIC=7.75, chi2/dof=1.62). LOO at n=18: ln n predicts 18.36 vs
+actual 18.19; sqrt predicts 18.87. LOO at n=20: ln n predicts 19.09 vs actual
+19.24; sqrt predicts 19.85. ln n tracks the held-out points slightly better
+in both cases, consistent with (but not proof of) the AIC ranking.
+
+**Separation estimate:** extrapolating the fitted (a) and (b) curves and
+holding SEM fixed at the current n=20 value (1.30, a conservative floor since
+more seeds would shrink it further) as a proxy for future SEM, the two
+curves differ by 3*SEM only at **n* approx 38** -- roughly double the current
+max n. Confirms the weak dAIC=1.89 above: n<=20 genuinely cannot separate
+ln n from sqrt(n) at this noise floor; would need instances out to n~40 (at
+comparable seed count/SEM) to do so cleanly.
+
+**prism (n=6..20, n=18,20 from rank-8 sweep, r_max=8; open per registry):**
+best form is (d) `ln n + (ln n)^2`, decisively (dAIC to next-best (c) n^p =
+6.6, to (b) sqrt(n) = 15.2, to (e) linear = 13.9, to (a) ln n = 30.4). (c)
+n^p gives `p=0.761`. Both winners curve upward faster than either pure ln n
+or sqrt(n) -- consistent with prism's known open status; this fit does not
+resolve it, just characterizes the n<=20 curvature. LOO at n=18/20: all five
+forms predict within ~0.2-0.7 of actual, (a) ln n undershoots most
+(17.25 vs 17.59 at n=18; 17.86 vs 18.50 at n=20).
+
+**cycle (n=8,12,16 only -- no n=18/20 data on disk):** only 3 points, so the
+k=3 forms (c, d) have 0 dof (exact interpolation, chi2=0) and are not
+meaningfully comparable to the k=2 forms by AIC here -- flagged in the JSON.
+Among the k=2 forms, (b) sqrt(n) has the lowest chi2/dof (0.0057) vs (e)
+linear (0.117) vs (a) ln n (0.238) over just these 3 points. **This
+numerically "prefers" sqrt(n) over linear, which is the opposite of the
+known-correct combinatorial answer** (cycle's lightcone is a true 1D
+diameter ~n/2, so T ~ n is the exact asymptotic, not a fit artifact) --
+with only 3 points and no SEM, 2-parameter curve families are essentially
+unconstrained and this comparison has no statistical power. Not a finding
+about cycle's asymptotics, just a demonstration that this fit pipeline needs
+more than 3 points (or n=18/20 cycle data) to recover a known answer -- an
+honest negative result for the "control" check as specified, not swept under
+the rug.
+
+**Lightcone / diameter comparison (random_regular):** pooled over all
+(n, seed) pairs, `g_seed` regressed on instance diameter (from
+`ensemble.instance_info`, d=3 so expected diameter ~ log_2(n)): pearson
+r=0.931, R^2=0.867, slope 2.69 (gate-units per unit diameter). So g(n) is
+reasonably linear in the *actual instance diameter* -- tighter than the
+sqrt(n)-vs-ln(n) question above, since diameter itself has per-instance
+scatter around log_2(n) that g tracks.
+
+**Mixed/same ratio, constant in n?** Coefficient of variation of the
+mean mixed/same T_reach ratio across n: random_regular 0.064, prism 0.082,
+cycle 0.056 -- all under 10%, i.e. **yes, roughly constant in n** for all
+three families over this range (no systematic drift visible against the
+per-n noise).

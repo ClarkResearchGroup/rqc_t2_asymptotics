@@ -193,3 +193,86 @@ every family" from "different curves that happen to be close at small n."
   prism beyond n=16, contrary to what was assumed going in) — the falling-
   ratio trend for those two families is therefore extrapolated from a
   narrower n range than star/random_regular.
+
+## Does the local mixing factor track degree, not expansion class?
+
+`mixing_factor.py` tests this against the observation that R(n) = measured
+`additive_strong` depth / MC worst-site cover time falls with n in every
+family, with last-checked-n values complete 2.5, clique_path 2.8, star 3.1,
+random_regular 3.1, cayley 3.2, prism 3.2, hypercube 3.5, cycle 3.9, tree
+4.0. It pulls mean/max degree from each family's own `ensemble.edges(n,...)`
+(so star's/complete's/clique_path's degree heterogeneity is exact, not
+approximated), matches `clique_path`'s degenerate `(m,k)`-per-`n` instances
+to the right `ratio` entry by reconstructing `analyze.py`'s stable-sort-by-n
+order from `lcc['results']['clique_path']`'s `(m,k)` fields, and writes the
+full per-(family,n) table plus fits to `results/mixing_factor.json`.
+
+**Matched-n**: at n=16, ratios span cycle 3.90, tree 4.34, random_regular
+3.70, prism 3.60, star 3.68, hypercube 3.48, clique_path 1.62-3.66 (three
+`(m,k)` instances at n=16, mean degree 4.5-15) — no clean degree ordering:
+cycle (degree 2) and hypercube (degree 4) bracket the pack from both ends
+rather than tracking degree monotonically at fixed n.
+
+**Rinf extrapolation** (`R(n) = Rinf + a/n`, per family, R² = 0.84-1.00
+except clique_path's 0.50 — its degenerate n-grid scatters this fit, as it
+does the scaling-class fit above): Rinf ranges 2.31 (clique_path) to 3.50
+(tree), with complete (degree 127) at 2.33 and cycle (degree 2) at 2.94 —
+not a clean function of degree either. **Correlations** (9 families):
+Rinf vs mean degree −0.52, vs max degree −0.47, vs the binary expansion
+class (cycle/prism/tree=0, rest=1) −0.52; R at each family's largest
+checked n vs mean degree −0.64, vs max degree −0.67, vs expansion class
+−0.69. All three predictors move together (confounded: cycle/prism/tree are
+simultaneously the lowest-degree and the non-expanding families in this
+set) and none exceeds moderate strength (|r| ≲ 0.7) — degree, max degree,
+and expansion class are statistically indistinguishable from each other as
+predictors of Rinf on this 9-family sample, and none explains most of the
+variance.
+
+**Physical candidate** (§3 of the task): if each fired edge decays the
+local deviation at a fixed rate and a site is touched at rate deg(site)/|E|
+per layer, T ~ cover + (n/2)·ln(1/eps)/(c·deg), i.e. T/n = A·cover/n + B
+with A, B constants. Fitting this per family (T = ratio × cover, eps=0.001
+so ln(1/eps)=6.91):
+
+| family | A | B | R² | mean deg (last n) | B·deg |
+|---|---|---|---|---|---|
+| cycle | 3.02 | 6.68 | 0.998 | 2.00 | 13.4 |
+| prism | 2.32 | 5.51 | 0.994 | 3.00 | 16.5 |
+| hypercube | 2.21 | 5.00 | 0.942 | 4.00 | 20.0 |
+| star | 1.59 | 8.02 | 0.993 | 1.95 | 15.6 |
+| tree | 3.00 | 9.61 | 0.981 | 1.90 | 18.3 |
+| random_regular | 2.26 | 5.95 | 0.945 | 3.00 | 17.8 |
+| cayley | 2.13 | 5.66 | 1.000 | 3.00 | 17.0 |
+| clique_path | 2.94 | 0.79 | 0.726 | 18.0 | 14.3 |
+| complete | 1.23 | 7.05 | 1.000 | 127.0 | 895.1 |
+
+The two-constant form fits well (R² ≥ 0.94) for every family except
+clique_path (its `(m,k)`-per-n degeneracy again). **A is not universal**
+(1.2-3.0, roughly tracking 1/degree — sparser families need more cover-time
+multiples). **B·deg clusters at 13-20** (mean ~16.5, consistent with the
+falling-R-with-n shape: the mixing tail is ~constant gates-per-site while
+cover time grows with n) for every family with O(1) degree, matching the
+model's `ln(1/eps)/c`-like prediction to within the fit noise — **except
+complete**, whose B·deg (895) is off by ~50x, because complete's degree is
+n-1, not O(1): the model's assumed separation between an O(1)-degree local
+mixing tail and an n-dependent cover time breaks down when degree itself
+scales with n (cover time and local mixing saturate on the same timescale).
+
+**Verdict**: the "constant gates-per-site local mixing tail" candidate in
+§3 fits the T/n data well for every bounded-degree family and correctly
+predicts B·deg is roughly universal there (13-20, mean ~16.5), which is the
+strongest piece of quantitative support this analysis finds for a
+degree-set mixing factor. But the direct Rinf/R(n)-vs-degree correlations
+(§2) are only moderate (|r| ~0.5-0.7) and cannot distinguish degree from
+expansion class as the driver, because in this 9-family sample the two are
+confounded (the only non-expanders, cycle/prism/tree, are also the lowest
+mean-degree families). complete is a genuine counterexample to the naive
+"factor is a function of degree alone" hypothesis: its degree scales with
+n, so the O(1)-degree assumption behind the §3 candidate fails there by
+construction, not merely by fit noise. Net: degree-dependence is
+consistent with the data and is the better-supported single-variable
+story of the two (via the B·deg near-universality), but expansion class is
+not ruled out as a contributing or alternative factor, and a genuinely
+degree-unconfounded test (e.g. two non-expanders at very different degree,
+or two same-degree expanders vs. non-expanders) is needed to separate them
+cleanly.

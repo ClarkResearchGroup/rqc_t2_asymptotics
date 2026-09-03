@@ -3416,3 +3416,56 @@ claim is falsifiable in the time it takes to read the table it cites.**
 Before accepting a uniformity claim over a named small sample, read every
 row of the cited sample, not just enough to see the shape holds on most of
 it.
+
+---
+
+## clique_path review, 2026-09-03 — a mislabeled-copy bug caught only by matching wall times
+
+*Scope: commit `0f08f15`, `families/graphs/clique_path/*`. Filed
+`families/graphs/clique_path/auditor_suggestions.md`, `_agents/TASKS.md`
+follow-up. Interpreter: `/opt/miniconda3/envs/rqc-t2/bin/python`.*
+
+A clean core — independent re-derivation of both edge-type transitions
+(hypergeometric intra-clique, independent-Bernoulli inter-clique) against
+`shared.kernels.edge_kernel` matched machine precision; stationarity and mass
+conservation held at `(3,3)`,`(4,4)`; a from-scratch full-`2^9` reproduction
+of the `(3,3)` mixed single-zero-end curve matched the lumped route to
+`1.78e-15`, consistent with the file's own `<4e-15` claim. All 39 tests pass.
+
+**The one real finding is a new instance of the "write-then-report is not a
+verification" family, one level up from code — in a hand-transcribed summary
+table.** `working_notes.md`'s `additive_strong` table has 12 rows, one per
+`(m,k)` instance. The `(4,2)` row's three `T/n` values and both wall times are
+*exactly* the `(8,2)` row's raw `T_reach` numbers divided by `n=8` instead of
+`(8,2)`'s own `n=16` — not a transcription typo in one digit, a whole row
+copied from the wrong instance and re-derived with the wrong denominator.
+`(4,2)` itself never appears in `results/additive_strong_battery.json` at
+all; it was apparently never run.
+
+**What caught it, and it generalizes.** Not the value itself — `27.812` is
+perfectly plausible sitting next to fifteen correct rows, and it even points
+the right direction for the sentence it supports ("`k=2` instances stand out
+as having the largest `T/n`"). What broke it open was checking the **wall
+time** column, which I almost skipped as decorative: `(4,2)`'s `0.19s`/`0.39s`
+match `(8,2)`'s to the two significant figures printed, and two independent
+runtimes matching to printed precision by coincidence is far less likely than
+one runtime being copied along with the number it was printed next to.
+**A table's incidental columns (wall time, orbit count, anything printed but
+not load-bearing) are a free consistency check on the load-bearing ones — a
+copy-paste error copies the whole row, and the incidental column is what a
+correct independent computation of the real row will *not* reproduce.**
+
+**The provenance half is the more general lesson.** `(2,4)`'s row is
+*correct* — I reproduced it independently and it matches the dense route
+already on disk — but it is *also* absent from
+`results/additive_strong_battery.json`, for the same reason `(4,2)` is: two
+of twelve instances were run at some point and the run was never saved to the
+file the table is supposed to be regenerable from. That absence is why the
+`(4,2)` corruption survived: **there was nothing on disk to diff the table
+against.** This is the C14/C17 "reference JSON is not an oracle yet" gap
+recorded three reviews ago, now with a concrete cost attached — not a
+hypothetical risk, a bug it let through. When a hand-maintained summary table
+draws from a results file, the table's own existence is not evidence the file
+backs every row; check that every row the table reports has a matching entry
+in the file, by value AND by an incidental column, before trusting rows that
+look internally consistent.

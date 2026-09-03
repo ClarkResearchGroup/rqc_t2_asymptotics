@@ -8382,3 +8382,39 @@ see the "what I checked" section of the auditor_suggestions.md.*
    `results/exact_addstrong_maxsite.json`.
 
 Owner: whoever next touches `families/graphs/tree/`.
+
+---
+
+## clique_path follow-up — filed by correctness auditor, 2026-09-03
+
+*Scope: commit `0f08f15`, `families/graphs/clique_path/*`. Full findings in
+`families/graphs/clique_path/auditor_suggestions.md`. Everything else in the
+commit checked out: independent re-derivation of the intra-clique
+(hypergeometric) and inter-clique (independent-Bernoulli) edge-type
+transitions against `shared.kernels.edge_kernel` matched to machine
+precision; stationarity and mass conservation verified independently at
+`(3,3)`,`(4,4)`, both sectors, both label types; the `(3,3)` mixed
+single-zero-end curve reproduced from scratch on the full `2^9` space via
+`shared.kernels.apply_layer`, matching `lumped.py` to `1.78e-15`; all 39
+tests pass; registry cell correct; `(7,7)` mixed-end non-convergence is
+stored as `T_reach: None`, not a fabricated number, and nothing downstream
+reads it yet.*
+
+1. **The `(4,2)` row of `working_notes.md`'s `additive_strong` table
+   (line 101) is wrong** -- it is `(8,2)`'s `T_reach` values (line 105)
+   divided by `n=8` instead of `(8,2)`'s own `n=16` (wall times match
+   exactly, which rules out coincidence). True `(4,2)` values, computed
+   directly and cross-checked against the dense route already on disk:
+   T/n same `b=0` = `10.177`, mixed end = `13.663`, mixed mid = `12.601`
+   (reported: `27.812`/`48.815`/`39.288`). Re-run
+   `lumped.run_b0(4,2,...)`/`run_single_zero(4,2,j,...)` for `j=0,1`,
+   append to `results/additive_strong_battery.json`, fix the table row.
+2. **`(4,2)` and `(2,4)` are both absent from
+   `results/additive_strong_battery.json`** even though the table reports
+   values for both (only 10 of 12 `routes()` instances are in the file).
+   `(2,4)`'s reported numbers are correct (verified independently), but
+   nothing in the file lets that be checked mechanically -- which is why
+   `(4,2)`'s error above went in undetected. Re-run both and append so all
+   12 instances are present.
+
+Owner: whoever next touches `families/graphs/clique_path/`.

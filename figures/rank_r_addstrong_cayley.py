@@ -499,7 +499,7 @@ def load_random_regular_rank_r_points_maxsite(family_folder=RANDOM_REGULAR_FAMIL
 def main():
     found = {}
 
-    fig, ax = plt.subplots(figsize=(7.5, 6.0))
+    fig, ax = plt.subplots(figsize=(11, 6.5))
     ci = 0
 
     for family_folder, label in CAYLEY:
@@ -751,21 +751,39 @@ def main():
     ax.set_title(
         r'additive_strong at $\varepsilon=10^{-3}$: gates per site vs $n$',
         fontsize=10.5)
-    fig.text(0.5, 0.965,
+    fig.text(0.01, 0.01,
              'random_regular: single-zero row at a fixed site; the argmax '
              'site varies by instance (underestimate 0-2.4% in T at '
              'n<=12, ~5% at n=16); max-over-sites rerun pending',
-             ha='center', va='top', fontsize=6.5, color=FS.INK, alpha=.75)
+             ha='left', va='bottom', fontsize=6.5, color=FS.INK, alpha=.75)
 
     handles, labels = ax.get_legend_handles_labels()
     open_key = Line2D([], [], color=FS.INK, marker='o', ls='none',
                       ms=FS.MS / 2, mfc='none', mew=1.1,
                       label=f'rank {RANK} illegal in a sector (open)')
-    FS.legend(ax, handles + [open_key], loc='upper left')
+    # two visual blocks: "exact / max over labels" series first (anything
+    # whose label contains 'exact' or 'closed-form', i.e. the reference
+    # series that read off dense/closed-form data), then everything else
+    # (the rank-r truncated route and the random_regular model series),
+    # each block introduced by a blank-handle header entry.
+    blank = Line2D([], [], color='none')
+    exact_block = [(h, l) for h, l in zip(handles, [str(l) for l in labels])
+                  if 'exact' in l or 'closed-form' in l]
+    other_block = [(h, l) for h, l in zip(handles, [str(l) for l in labels])
+                  if not ('exact' in l or 'closed-form' in l)]
+    ordered = ([(blank, 'exact / max over labels')] + exact_block
+              + [(blank, 'single-row or model')] + other_block
+              + [(open_key, open_key.get_label())])
+    leg_handles = [h for h, _ in ordered]
+    leg_labels = [l for _, l in ordered]
+    ax.legend(handles=leg_handles, labels=leg_labels, fontsize=7,
+              loc='center left', bbox_to_anchor=(1.02, 0.5),
+              framealpha=.95, handlelength=1.4, handletextpad=0.5,
+              labelspacing=0.35, borderaxespad=0.3)
 
     fig.tight_layout()
     out_png = f'{ROOT}/figures/rank_r_addstrong_cayley.png'
-    fig.savefig(out_png, dpi=170)
+    fig.savefig(out_png, dpi=170, bbox_inches='tight')
 
     out_json = f'{ROOT}/figures/rank_r_addstrong_cayley.json'
     payload = {

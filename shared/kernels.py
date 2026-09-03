@@ -49,10 +49,41 @@ Section 6.1 -- the cache must never dictate code shape); and
 `assert_reversible` is new here, per `CONVENTIONS.md` Section 6.
 """
 
+import os
 from functools import lru_cache
 from itertools import permutations
 
 import numpy as np
+
+
+#: Dispatch flag for `apply_layer`'s fused-`numba` fast path
+#: (`shared.kernels_numba.apply_layer_numba`, see that module and
+#: `families/graphs/random_regular/optimizations.md`'s F-rr-speed-3).
+#: Default: on if `shared.kernels_numba` imports (numba installed), off
+#: otherwise -- overridable either way with `RQC_USE_NUMBA=0`/`1`.  The fast
+#: path only ever fires for the edge-averaged, uniformly-mixed shape it
+#: implements (`apply_layer`'s own guard, not this flag, restricts it further
+#: -- see there); anything else falls straight through to `_spread`,
+#: unchanged, regardless of this flag.
+try:
+    from . import kernels_numba as _KN
+    USE_NUMBA = True
+except ImportError:
+    _KN = None
+    USE_NUMBA = False
+_env_use_numba = os.environ.get('RQC_USE_NUMBA')
+if _env_use_numba is not None:
+    USE_NUMBA = _env_use_numba not in ('0', 'false', 'False', '')
+    if USE_NUMBA and _KN is None:
+        # env var says on, but the import failed -- surface it now, at
+        # import time, rather than silently ignoring RQC_USE_NUMBA=1.
+        from . import kernels_numba as _KN  # re-raise the real ImportError
+
+#: Number of numba threads to use on the fast path's `parallel=True` kernels.
+#: Off (single-thread, `parallel=False`) by default; set `RQC_NUMBA_THREADS`
+#: (an integer > 1) to opt in.  Does not change numerics -- see
+#: `kernels_numba`'s determinism note -- only wall time.
+RQC_NUMBA_THREADS = int(os.environ.get('RQC_NUMBA_THREADS', '1') or '1')
 
 
 #: The k=2 sectors that are actually computed.  (0,2) is absent because it is a
@@ -731,6 +762,26 @@ def apply_layer(S, gatesets, q, sector, probs=None, out=None):
                 'that is neither the old one nor the new one and would not '
                 'raise. Pass a different buffer.')
         out[...] = 0
+
+    # Fast path: `shared.kernels_numba.apply_layer_numba`, ONLY when every
+    # gate set is a single edge (the `edge_averaged` shape -- `graphs/*`)
+    # and the mixture is uniform (`probs` was not overridden by the caller,
+    # i.e. still the `np.full(len(gatesets), 1/len(gatesets))` default set
+    # above).  A multi-edge gate set (`brickwork/*`, `perfect_matching`) or
+    # an explicit non-uniform `probs` falls straight through to `_spread`,
+    # unchanged -- see `families/graphs/random_regular/optimizations.md`,
+    # F-rr-speed-3, and `kernels_numba`'s own scope note.
+    if USE_NUMBA and _uniform_single_edge_layer(gatesets, probs):
+        try:
+            _KN.apply_layer_numba(S, gatesets, q, sector, out=out,
+                                   parallel=(RQC_NUMBA_THREADS > 1))
+            return out
+        except ValueError:
+            # e.g. `out` not C-contiguous: fall through to `_spread`, which
+            # has no such requirement.  `out` was already zeroed above, so
+            # falling through re-runs from a clean accumulator either way.
+            pass
+
     # ONE scratch pair for the whole layer, created lazily inside `_spread`,
     # and the mixture weight folded into the last edge's coefficient rather
     # than applied to a full-sized accumulator afterwards.  See `_spread`:
@@ -739,6 +790,16 @@ def apply_layer(S, gatesets, q, sector, probs=None, out=None):
     for p, g in zip(probs, gatesets):
         _spread(S, g, q, sector, out, scale=p, scratch=scratch)
     return out
+
+
+def _uniform_single_edge_layer(gatesets, probs):
+    """ True iff `gatesets`/`probs`, as normalized by `apply_layer`, are the
+    `edge_averaged` shape `shared.kernels_numba.apply_layer_numba` implements:
+    every gate set a single edge, mixed uniformly. """
+    if not all(len(g) == 1 for g in gatesets):
+        return False
+    uniform = 1.0 / len(gatesets)
+    return bool(np.allclose(probs, uniform, atol=0.0, rtol=1e-15))
 
 
 def apply_row_transfer(S, edges, q, sector, out=None):

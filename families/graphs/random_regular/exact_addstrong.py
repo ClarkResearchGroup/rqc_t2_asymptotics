@@ -312,23 +312,22 @@ def main():
         for seed in SEEDS:
             info = mod.instance_info(n, d=D, seed=seed)
             for sector in ('same', 'mixed'):
-                per_site = []
-                for site in range(n):
-                    b = single_zero_label(n, site)
-                    row = exact_row(mod, n, seed, sector, b,
-                                    tag=f'site_sweep_site{site}')
-                    per_site.append(row)
-                site0 = per_site[0]['T_reach_0_001']
-                vals = [r['T_reach_0_001'] for r in per_site
-                        if r['T_reach_0_001'] is not None]
-                max_over_sites = max(vals) if vals else None
+                # SAME single-zero-label set the old per-site loop built
+                # (`single_zero_label(n, site)` for site=0..n-1), propagated
+                # as one batch call instead of `n` serial `exact_row` calls
+                # -- F-rr-speed-1, measured 4.2x at n=12 mixed (4.748s ->
+                # 1.130s), same operator, same `SV.depth_to_reach`
+                # log-interpolation formula (`_depth_to_reach_cols` applies
+                # it per column), no change to any T_reach value.
+                row = maxsite_row(mod, n, seed, sector)
+                site0 = row['T_reach_site0']
+                max_over_sites = row['T_reach_max_over_sites']
                 site_rows.append(dict(
                     n=n, d=D, seed=seed, sector=sector,
                     T_reach_site0=site0,
                     T_reach_max_over_sites=max_over_sites,
-                    spread=(None if site0 is None or max_over_sites is None
-                            else max_over_sites - site0),
-                    per_site=per_site, instance_info=info))
+                    spread=row['spread'],
+                    per_site=row['per_site'], instance_info=info))
                 print(f'site-sweep n={n:3d} seed={seed} {sector:5s} '
                       f'site0={site0} max_over_sites={max_over_sites}')
 
@@ -354,22 +353,66 @@ def main():
     return 0
 
 
+MAXSITE_JOB_DIR = os.path.join(RESULTS_DIR, 'exact_maxsite')
+
+
+def run_maxsite_job(n, seed):
+    """ ONE (n, seed) job, both sectors, writing its OWN file under
+    `MAXSITE_JOB_DIR` (`n<n>_seed<seed>.json`) -- unlike `run_maxsite`'s
+    `_save_maxsite`, which read-modify-writes the single shared
+    `exact_addstrong_maxsite.json` and is therefore UNSAFE for concurrent
+    processes (a race on that read-modify-write would drop rows). Intended
+    caller: `run_seeds.py`'s parallel driver, one process per (n, seed). A
+    later merge step folds every file in `MAXSITE_JOB_DIR` back into
+    `exact_addstrong_maxsite.json` (same schema `_save_maxsite` writes, so
+    existing consumers of that file need no change). """
+    os.makedirs(MAXSITE_JOB_DIR, exist_ok=True)
+    mod = R.load(CELL)
+    info = mod.instance_info(n, d=D, seed=seed)
+    rows = []
+    for sector in ('same', 'mixed'):
+        row = maxsite_row(mod, n, seed, sector)
+        row['instance_info'] = info
+        rows.append(row)
+        print(f'maxsite-job n={n:3d} seed={seed} {sector:5s} '
+              f'site0={row["T_reach_site0"]!r} '
+              f'max_over_sites={row["T_reach_max_over_sites"]!r} '
+              f'argmax_site={row["argmax_site"]} '
+              f'wall={row["wall_s"]:.1f}s'
+              + (' TIMED OUT' if row['timed_out'] else ''))
+    out_path = os.path.join(MAXSITE_JOB_DIR, f'n{n}_seed{seed}.json')
+    with open(out_path, 'w') as f:
+        json.dump(dict(n=n, seed=seed, rows=rows), f, indent=1)
+    print(f'wrote {out_path}')
+    return 0
+
+
 def _parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument('--maxsite', action='store_true',
                     help='max-over-sites route (dense_2n_maxsite) instead of '
                          'the default fixed-probe + n<=12 site-sweep run')
+    ap.add_argument('--maxsite-job', action='store_true',
+                    help='single (--n, --seed) maxsite job, both sectors, '
+                         'writing its own file under results/exact_maxsite/ '
+                         '(safe for concurrent processes) -- for '
+                         'run_seeds.py')
     ap.add_argument('--n', type=int, nargs='*', default=None,
-                    help='--maxsite only: restrict to these n (default '
-                         '6..16 even)')
+                    help='--maxsite: restrict to these n (default 6..16 '
+                         'even). --maxsite-job: exactly one n')
     ap.add_argument('--seed', type=int, nargs='*', default=None,
-                    help='--maxsite only: restrict to these seeds (default '
-                         '0..3)')
+                    help='--maxsite: restrict to these seeds (default '
+                         '0..3). --maxsite-job: exactly one seed')
     return ap.parse_args()
 
 
 if __name__ == '__main__':
     args = _parse_args()
+    if args.maxsite_job:
+        assert args.n and len(args.n) == 1, '--maxsite-job needs one --n'
+        assert args.seed and len(args.seed) == 1, (
+            '--maxsite-job needs one --seed')
+        raise SystemExit(run_maxsite_job(args.n[0], args.seed[0]))
     if args.maxsite:
         os.makedirs(RESULTS_DIR, exist_ok=True)
         ns = args.n if args.n else list(NS)

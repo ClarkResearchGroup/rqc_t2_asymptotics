@@ -148,3 +148,48 @@ def test_rejects_aliased_out():
     S = np.zeros((2,) * 4)
     with pytest.raises(ValueError, match='out is S'):
         KN.apply_layer_numba(S, [[(0, 1)]], Q, 'same', out=S)
+
+
+# ------------------------------------------------------- apply_layer dispatch
+#
+# `shared.kernels.apply_layer`'s `USE_NUMBA` flag (added alongside this
+# module's integration): the edge-averaged, single-edge, uniformly-mixed
+# shape must dispatch to `apply_layer_numba` and agree with the `_spread`
+# path to < 1e-14; anything else (a multi-edge gate set) must still take
+# `_spread`, regardless of the flag.
+
+@pytest.mark.parametrize('family,n', [('random_regular', 12), ('path', 8)])
+@pytest.mark.parametrize('sector', K.SECTORS)
+def test_apply_layer_dispatch_matches_spread(family, n, sector, monkeypatch):
+    rng = np.random.default_rng(2)
+    edges = _edges_for(family, n)
+    gatesets = _gatesets(edges)
+    S = _deviation_state(n, Q, sector, rng)
+
+    monkeypatch.setattr(K, 'USE_NUMBA', False)
+    off = K.apply_layer(S, gatesets, Q, sector)
+
+    monkeypatch.setattr(K, 'USE_NUMBA', True)
+    on = K.apply_layer(S, gatesets, Q, sector)
+
+    assert _rel_diff(on, off) < REL_TOL, (family, n, sector)
+
+
+def test_apply_layer_multi_edge_gateset_ignores_numba_flag(monkeypatch):
+    """ A `brickwork`-style gate set (one gate set with more than one
+    disjoint edge, applied simultaneously) is out of `apply_layer_numba`'s
+    scope -- `apply_layer` must still route it through `_spread`, whether
+    `USE_NUMBA` is on or off, and both must agree. """
+    n = 4
+    rng = np.random.default_rng(3)
+    S = rng.random((2,) * n)
+    gatesets = [[(0, 1), (2, 3)]]  # ONE gate set, two disjoint edges: a product
+
+    monkeypatch.setattr(K, 'USE_NUMBA', False)
+    off = K.apply_layer(S, gatesets, Q, 'same')
+
+    monkeypatch.setattr(K, 'USE_NUMBA', True)
+    on = K.apply_layer(S, gatesets, Q, 'same')
+
+    assert _rel_diff(on, off) < REL_TOL
+    assert not K._uniform_single_edge_layer(gatesets, np.array([1.0]))

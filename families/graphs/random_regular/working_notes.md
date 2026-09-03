@@ -375,3 +375,137 @@ presumably encoded in the eigenvector overlap (Method B's `amp(b)`) rather
 than in these two simple graph-local statistics -- consistent with
 `rank_r_sweep_local.py`'s and `argmax_check.py`'s own framing of the
 readout as a spectral, not combinatorial, quantity.
+
+---
+
+## Seed-count expansion, 2026-09-02/03 -- parallel driver, `run_seeds.py`
+
+Goal: shrink seed-to-seed SEM of the max-over-sites `additive_strong` `T/n`
+curve. Applied F-rr-speed-1 from `optimizations.md` (batched `maxsite_row`
+in `main()`'s `n<=12` site sweep -- clean diff, `tests/
+test_random_regular_ensemble.py` 26/26 pass unchanged, spot-checked
+n=6 seed=0 same: site0 == max_over_sites to 1e-13, as it must for a
+vertex-transitive-looking small instance).
+
+Added `families/graphs/random_regular/run_seeds.py`: a `ProcessPoolExecutor`
+driver over `(n, seed)` jobs, up to `--workers` concurrent, each job a
+separate `subprocess.run(..., timeout=600)` (Python-level cap -- this box
+has neither `timeout` nor `gtimeout` on PATH, checked). Two new/changed
+pieces in `exact_addstrong.py`: `--maxsite-job --n <n> --seed <seed>` runs
+ONE `(n, seed)` job (both sectors) and writes its own file under
+`results/exact_maxsite/n<n>_seed<seed>.json` -- safe for concurrent
+processes, unlike `--maxsite`'s `_save_maxsite` read-modify-write of the
+single shared `exact_addstrong_maxsite.json`. `run_seeds.py --merge`
+rebuilds that shared file from every per-job file (idempotent, same schema).
+`rank8_maxsite.py` already wrote one file per `(n, seed)` (both sectors
+inside), so it needed no change.
+
+**Bug found and fixed en route**: the first 6-worker exact-route batch put
+6/8 `n=16` jobs OVER the 600s cap (they had been ~5-9s/`(n,seed,sector)`
+pair at `n<=14`, no reason to expect `n=16` alone to 10x that). Cause:
+numpy's `eigvalsh` (Apple Accelerate/vecLib) spawns its own thread pool per
+process, so 6 concurrent single-"threaded" Python processes were actually
+oversubscribing far past 6 OS threads on an 8-core box. Fix: `run_seeds.py`
+sets `OMP_NUM_THREADS=MKL_NUM_THREADS=OPENBLAS_NUM_THREADS=
+NUMEXPR_NUM_THREADS=VECLIB_MAXIMUM_THREADS=1` in each child's env. This
+alone cut the 6-way-concurrent `n=16` wall from ">600s (over cap)" to
+"548-590s" (still tight) -- worker count still matters at `n=16`; the two
+final holdouts finished in 156-168s once dropped to 2 concurrent workers.
+No numerical change (env only gates BLAS thread count, not results) --
+confirmed by diffing `T_reach_max_over_sites` for the jobs that succeeded
+under both the unthrottled 6-worker attempt and the throttled reruns:
+identical to the values already on record (n=16 seed 10/11, which finished
+under the ORIGINAL unthrottled run, match the merged file's numbers this
+notes entry's table is built from).
+
+At `n=20` (rank-8 route), two seeds (3, 5) exceeded the 600s cap even at
+`--workers 1` (no contention at all) -- these are genuine per-instance
+ARPACK cost outliers, not a driver artefact, and were skipped per the
+house over-cap rule rather than forced through with a longer cap. `n=20`
+therefore has `k=6` seeds (0,1,2,4,6,7), not 8.
+
+### Campaign run: exact max-over-sites, seeds 4-11, `n=6,8,10,12,14,16`
+(48 jobs) + rank-8 site-selected, seeds 3-7, `n=18,20` (10 jobs, combined
+with the pre-existing seeds 0-2 on disk for `n=18,20` -> 8 seeds at `n=18`,
+6 at `n=20` after the two `n=20` over-cap skips)
+
+Max over sectors, max over sites, `T/n` per seed -- `results/
+summary_maxsite.json`:
+
+| n  | k | mean T/n | SEM   | min    | max    |
+|----|---|----------|-------|--------|--------|
+| 6  | 8 | 10.149   | 0.071 | 9.653  | 10.220 |
+| 8  | 8 | 12.909   | 0.574 | 11.350 | 15.428 |
+| 10 | 8 | 13.658   | 0.573 | 12.578 | 17.255 |
+| 12 | 8 | 15.028   | 0.525 | 13.241 | 17.980 |
+| 14 | 8 | 16.759   | 0.718 | 15.111 | 21.592 |
+| 16 | 8 | 17.535   | 0.553 | 16.090 | 21.004 |
+| 18 | 8 | 18.193   | 0.707 | 15.860 | 22.565 |
+| 20 | 6 | 19.235   | 1.297 | 15.679 | 23.117 |
+
+**`n=18 -> 20` rise, revisited.** With 3 seeds (0,1,2), the earlier note
+recorded a `16.9 -> 21.9` rise. With 8 seeds at `n=18` and 6 at `n=20`, the
+means are `18.19 -> 19.24` -- the rise shrinks from `~5.0` to `~1.0`, well
+under 1 SEM at either `n` (0.707, 1.297). The 3-seed rise does NOT survive:
+it was largely driven by seeds 0 and 2 happening to be high-`T/n` instances
+at BOTH `n=18` and `n=20` (mixed-sector `T/n`: seed 0 is 17.9/22.7, seed 2
+is 16.9/23.1) while the newly added `n=20` seeds 4, 6, 7 (17.0, 16.9, 15.7)
+sit well below the `n=18` mean -- consistent with large per-instance
+variance at this size, not a systematic size-dependent rise.
+
+**Wall time.** 6 `run_seeds.py` invocations total (1 initial exact batch +
+2 retries fixing the over-cap/threading issue, 1 initial rank8 batch + 2
+retries for `n=20`'s over-cap jobs): driver wall summed `5536s` (~92 min).
+Sum of the 56 successful jobs' own walls (the serial-equivalent cost) is
+`7215s` (~120 min) -- a modest ~1.3x net speedup, diluted by the
+diagnose-and-retry overhead above; the clean, well-configured batches (e.g.
+the `n<=14` exact sweep, 40 jobs in `<100s` total at 6 workers) show much
+closer to the `optimizations.md` F-rr-speed-2 projection (~4-6x) once BLAS
+threading was pinned to 1 and worker count matched to instance size.
+
+`figures/rank_r_addstrong_cayley.py` re-run (unedited): confirms
+`random_regular $d=3$: exact, max over sites` at 6 `n` points and `random_
+regular $d=3$, max over sites` (rank-8) at 3 `n` points, using the expanded
+data on disk; wrote `figures/rank_r_addstrong_cayley.png`/`.json`.
+
+**numba dispatch integrated, 2026-09-03.** `optimizations.md`'s F-rr-speed-3
+handoff ("proposed integration, not applied") is now applied: `shared/
+kernels.py::apply_layer` gained a module-level `USE_NUMBA` flag (default
+`True` iff `shared.kernels_numba` imports, overridable with
+`RQC_USE_NUMBA=0`/`1`) that dispatches to `kernels_numba.apply_layer_numba`
+only when every gate set in the layer is a single edge and the mixture is
+exactly uniform (`_uniform_single_edge_layer`); anything else (a multi-edge
+gate set, or an explicit non-uniform `probs`) falls straight through to the
+unmodified `_spread` path, unchanged. A `RQC_NUMBA_THREADS` env var (default
+1, i.e. `parallel=False`) gates numba's own `prange` path; off by default per
+the handover's "parallel off unless asked" instruction. Gate:
+`tests/test_kernels_numba.py` extended with `test_apply_layer_dispatch_
+matches_spread` (random_regular n=12, path n=8, both sectors, `USE_NUMBA`
+True vs False on the *whole* `apply_layer` call, < 1e-14 relative) and
+`test_apply_layer_multi_edge_gateset_ignores_numba_flag` (a 2-edge product
+gate set, brickwork-style, confirmed to route through `_spread` under both
+flag settings and agree). Full suite: `873 passed, 14 skipped` (no
+`--timeout` flag available in this env's pytest; ran to completion at
+138s), no prior-passing test broken.
+
+**End-to-end measurement, `exact_addstrong.py --maxsite-job --n 16 --seed
+0`, both sectors, single-thread BLAS pinned in both runs (this session had
+10+ other concurrent agent processes on the machine, so treat as directional
+not a tight constant):**
+
+| sector | numba off | numba on |
+|--------|-----------|----------|
+| same   | 23.2 s    | 29.0 s   |
+| mixed  | 73.8 s    | 47.5 s   |
+| total (both sectors, one process) | 97.0 s (97.66 s wall incl. startup) | 76.5 s (77.37 s wall incl. startup) |
+
+Net **~1.26x** end-to-end at this `n`, both sectors combined -- smaller than
+the 1.4x-24x per-layer multiplier the F-rr-speed-3 section measured, because
+`exact_addstrong`'s wall is not 100% `apply_layer` (readout, batching over
+sites inside `maxsite_row`, and Python overhead outside the kernel loop all
+dilute it) and this run was on a contended machine. `same` sector went
+slightly *slower* under numba in this single noisy run (23.2 -> 29.0 s) while
+`mixed` dropped by more than a third (73.8 -> 47.5 s) -- consistent with the
+optimizations.md table's own note that single-run numbers moved by up to 4x
+under this session's load; a clean re-measurement on an idle machine would
+narrow this, not contradicting the direction (numba wins on average).

@@ -407,6 +407,21 @@ underestimates `T_reach` by 0-2.4% at `n<=12` and the amplitude by 1.88x at
 `n=16` seed 0; being rerun as max over sites. Method B (eigenvector
 readout, PATTERN 14) at `n=16` agrees with Method A's labels.
 
+**Seed expansion (2026-09-03):** random_regular d=3 max-over-sites
+additive_strong with k=8 seeds at n=6..18 (k=6 at n=20): T/n = 10.15, 12.91,
+13.66, 15.03, 16.76, 17.54, 18.19, 19.24 (SEM 0.07-0.72; 1.30 at n=20); the
+earlier n=18->20 jump was two high instances, not a trend. Parallel seed
+driver `families/graphs/random_regular/run_seeds.py` (6 workers, 600 s cap
+in Python, BLAS threads pinned to 1 per child after oversubscription put
+n=16 jobs over the cap). numba 0.67.0 installed and pinned; fused edge
+kernel `shared/kernels_numba.py` exact to 1e-14, now dispatched from
+`apply_layer` behind `USE_NUMBA` (default on), measured end-to-end
+speedup: `exact_addstrong.py --maxsite-job --n 16 --seed 0`, both sectors,
+one process, numba off 97.7 s wall vs numba on 77.4 s wall -- about 1.26x,
+on a machine shared with 10+ other concurrent agent processes at the time
+(directional, not a tight constant; per-layer speedup measured cleaner in
+the F-rr-speed-3 table above is larger, 1.4x-24x single-thread).
+
 ---
 
 ## The headline: you asked for a zero-free-parameter prediction. Here it is.

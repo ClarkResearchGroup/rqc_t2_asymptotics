@@ -726,14 +726,19 @@ def main():
             k_logn = T0 / np.log(n0)
             k_n = T0 / n0
             ax.plot(xs, k_logn * np.log(xs), color=FS.INK, lw=0.9,
-                    ls=':', alpha=.45, zorder=0)
+                    ls=':', alpha=.45, zorder=0, clip_on=True)
             ax.plot(xs, k_n * xs, color=FS.INK, lw=0.9, ls=':',
-                    alpha=.45, zorder=0)
-            ax.text(xs[-1], k_logn * np.log(xs[-1]),
+                    alpha=.45, zorder=0, clip_on=True)
+            # label placed at x=60, well inside the [3,100] x-window and
+            # [5,100] y-window, rather than at the guide lines' endpoints
+            # (which sit past x~100+): with bbox_inches='tight' an
+            # off-axis label balloons the saved canvas to include it.
+            x_lbl = 60.0
+            ax.text(x_lbl, k_logn * np.log(x_lbl),
                     r' $\ln n$', color=FS.INK, alpha=.6, fontsize=8,
-                    va='center')
-            ax.text(xs[-1], k_n * xs[-1], r' $n$', color=FS.INK,
-                    alpha=.6, fontsize=8, va='center')
+                    va='center', clip_on=True)
+            ax.text(x_lbl, k_n * x_lbl, r' $n$', color=FS.INK,
+                    alpha=.6, fontsize=8, va='center', clip_on=True)
 
     ax.set_xscale('log')
     ax.set_yscale('log')
@@ -752,9 +757,9 @@ def main():
         r'additive_strong at $\varepsilon=10^{-3}$: gates per site vs $n$',
         fontsize=10.5)
     fig.text(0.01, 0.01,
-             'random_regular: single-zero row at a fixed site; the argmax '
-             'site varies by instance (underestimate 0-2.4% in T at '
-             'n<=12, ~5% at n=16); max-over-sites rerun pending',
+             'random_regular [single-zero row] series use a fixed probe '
+             "site; the 'max over sites' series are the corrected values "
+             '(exact n<=16, rank-8 site-selected n=16-20)',
              ha='left', va='bottom', fontsize=6.5, color=FS.INK, alpha=.75)
 
     handles, labels = ax.get_legend_handles_labels()

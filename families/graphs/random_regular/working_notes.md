@@ -200,3 +200,41 @@ narrower prototype (e.g. a growing-`k` Galerkin route, sized against the
 real partial-binomial-sum dimension at `k~10-14`, `n=30`, gated with
 `prop:l1computable`) before spending prototype budget on the original
 fixed-small-k framing.
+
+## 2026-09-02 (session continuation) -- rank-8 filled n=18/20 seeds 0-2; n=22 seed0 over cap
+
+Code committed (a702a65): `ensemble.py`, `exact_addstrong.py`, registry cell,
+tests. Numerics this pass, `d=3`, `eps=1e-3`, fixed probe site
+`b=(1<<n)-2`, `T/n = max(same, mixed)/n`:
+
+Exact (n=6..16, seeds 0-3, all present from prior session):
+n=6 T/n 10.08 (9.65-10.22); n=8 12.26 (11.97-12.42); n=10 15.16
+(13.01-17.26); n=12 16.53 (13.86-18.58); n=14 16.32 (14.38-19.57);
+n=16 16.40 (15.54-17.56) -- mean/min/max over seeds.
+
+Rank-8 (this pass, filled the gaps -- n18 seed2, n20 seeds1-2, n22
+seed0): n=18 T/n mean 16.60 (15.68-17.74), walls 51.8/50.9/32.6s
+(seeds 0/1/2). n=20 T/n mean 20.35 (19.89-20.65), walls 234.2/192.6/
+184.9s. **n=22 seed0: hit the 600s cap (foreground run, exit 143 at
+10m0s) -- recorded over cap, not retried; seeds 1-2 skipped per plan.**
+
+Rank-8 vs exact, n=12/16 seed0: agreement to 0.00-0.10% relative
+(n=12 same 92.88 vs 92.89, mixed 166.30 vs 166.30; n=16 same 129.47
+vs 129.46, mixed 248.55 vs 248.31).
+
+Girth/gap at n=6,8 (all 4 seeds): n=6 girth 3 (seeds 0,2,3) or 4
+(seed1), 2nd|ev| 2.00 (girth-3) or 0.00 (girth-4, seed1's graph is
+bipartite-adjacent-looking by coincidence of the rejection sample),
+Ramanujan bound 2.83, all satisfy it. n=8: girth 3 all seeds,
+2nd|ev| 2.41-2.56, bound 2.83, all satisfy.
+
+Site-choice spread (max over single-zero sites minus fixed site,
+from `site_sweep`) at n<=12: essentially 0 at n=6 (edge-transitive
+instance), then real and growing with n -- n=8 spread 0-1.5, n=10
+0-9.3, n=12 0-26.7 (T units), seed- and sector-dependent, no
+monotone pattern; fixed-site reporting is not interchangeable with
+argmax-site reporting once n exceeds ~8.
+
+No exact runs added at n>16 or seeds 4-5 this pass -- time went to
+closing the rank-8 gaps and the n=22 attempt instead (per the task's
+stated order, exact seeds 4-5 was the last, "if time permits" item).

@@ -1657,3 +1657,42 @@ is no timing worth recording yet), no `theory/`, no `status.json`. The two
 `OPTIMIZATIONS.md` entries and the `auditor_suggestions.md` findings that ARE
 in the tree are from SP-K/SP-K2 and are about the `path`/`cycle` route, which
 was measured.
+
+---
+
+## SP-RR, 2026-09-02 — `random_regular` dense route: the batching function already exists and a sibling caller doesn't use it
+
+Full writeup and diffs: `families/graphs/random_regular/optimizations.md`.
+Env: M2, load 3.2-9.8 (not contended) throughout. `exact_addstrong.py`'s
+chain (`exact_l1_curve` -> `layer_matvec` -> `apply_layer` -> `_spread`)
+profiles the same way every other `graphs/*` cell has: 95.6% of wall in
+`_spread`'s per-edge term loop at n=16, readout (`sum`/`abs`) **0.3%** —
+another data point that the depth-loop readout is never the lever on this
+route, only the matvec is, worth assuming true elsewhere without
+re-measuring it every time.
+
+**The generalisable finding: `--maxsite`'s batching (`maxsite_row`, one
+`apply_layer` call over a trailing `(..., n)` axis for all `n` single-zero
+labels) is real and vectorised** — confirmed by scaling (16x batch costs
+19.6x wall, not 1x as a per-call-overhead-dominated Python loop would show,
+not 16x as pure bandwidth-bound would show) — **but a sibling code path in
+the SAME FILE, `main()`'s site-sweep, does the identical computation
+serially and doesn't call it.** Measured 4.2x (4.748s -> 1.130s, n=12
+seed=0 mixed) for reusing existing, already-validated code. This is
+different from every other batching finding in this project so far (Cayley,
+LPS): those needed the batching *written*; here it existed one function
+away and the second caller just didn't reach for it. **Worth checking, on
+every family with more than one driver script touching the same layer
+spec, whether a batched primitive one script built is available to the
+other and simply unused** — a five-minute `grep` for the batched function's
+name across sibling files in the same family directory would have caught
+this without any profiling at all.
+
+Also: numba is not in `environment.yml` and not installed in
+`/opt/miniconda3/envs/rqc-t2` — checked (`ModuleNotFoundError`), not
+assumed. Any future numba-based speed finding on this project needs either
+an environment change (out of scope for a speed audit alone) or a
+projection clearly labelled as such, never presented as a measured number.
+The task instructions specifically asked for a numba prototype comparison
+here and I could not produce one for this reason — stated in
+`optimizations.md` as what was not measured and why.

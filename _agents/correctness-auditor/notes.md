@@ -3304,3 +3304,115 @@ isn't": `np.random.seed(seed)` in the same function is dead code for the
 current call shape — networkx's `@py_random_state(2)` resolves `seed=None`
 to the stdlib `random` module only, never numpy, confirmed by reading the
 decorator source rather than assuming from the name).
+
+---
+
+## lightcone review, 2026-09-03 — a sibling family's own disclaimer, unread by the code that reuses its graph
+
+*Scope: commit `7795aaa`, `families/graphs/lightcone/*`. Filed
+`families/graphs/lightcone/auditor_suggestions.md` F-lc-1, F-lc-2;
+`_agents/TASKS.md` follow-up. Interpreter:
+`/opt/miniconda3/envs/rqc-t2/bin/python`, numpy 2.5.2.*
+
+**A new instance of the seeded item-4 class ("same graph, therefore same
+object"), one step removed.** `lightcone_cover.py`'s `pick_sources` groups
+`random_regular` with the genuinely vertex-transitive families and tests only
+site 0, on the license "worst = typical by symmetry." The license is false,
+and it was already written down as false, in prose, in the very family whose
+graph is being reused: `families/graphs/random_regular/README.md`'s own
+"Non-vertex-transitivity" section states it directly and quantifies the
+effect on a *different* readout (`additive_strong`, a few percent by
+`n=16-20`). Nobody consulted it before writing `lightcone`'s `pick_sources`.
+
+I measured the size of the effect on the readout `lightcone` actually
+computes (cover time, not `additive_strong`) by rerunning the shipped
+simulator with all `n` sources at `n=16,32`: site 0 under-reports the true
+worst-site mean by up to **8.5%**, growing with `n` across the seeds sampled.
+Different readout, same family, same direction, same growth-with-`n` shape as
+the sibling family's own disclosed number — which is itself a small
+confirmation that "a few percent, growing" is a property of the graph
+ensemble's non-vertex-transitivity rather than of the specific functional
+read off it.
+
+**The generalisable point, distinct from the seeded item 4.** Item 4 was
+about *reusing code* across families that share a graph. This is about
+*reusing a graph* (imported via `from families.graphs.random_regular import
+ensemble as m; m.edges(n, d=3, seed=seed)`) into a *new* piece of code that
+re-derives its own site-selection policy from scratch, gets the symmetry
+question wrong independently, and never greps the imported family's own
+README for exactly the caveat it needed. **When a family's edges are
+imported into a second piece of analysis code, grep that family's own
+README/docstrings for symmetry claims before writing a new site-selection or
+reduction policy against it — a family that already had to answer "is this
+vertex-transitive" for its own purposes has usually written the answer down,
+and it is cheaper to read than to get wrong a second time.**
+
+**A separate, smaller finding worth generalising on its own.** F-lc-2: a
+scaling-class claim ("grows like `ln n`") selected by R² among a *fixed*
+small set of candidate functional forms is a claim about which of *those
+forms* fits best, not a claim that rules out neighbours outside the set. A
+free power-law fit `n^p` matches or beats the `ln n` fit's R² at `p ≈ 0` for
+every family classified `ln n` here — the expected `n^p ≈ ln n` degeneracy
+over any range short of several decades (`n = 6..128` is 1.3 decades). This
+is the numerics analogue of the "asymptotic tends to" pattern already in this
+file (a limit read off the last row of a table): here it is "a functional
+form selected from a shortlist, presented as if the shortlist were
+exhaustive." **When a document names a winning functional form from a fit
+among candidates, name the candidate set in the same sentence** — "best among
+`{ln n, sqrt n, n}`" is a different, checkable claim from "grows like `ln
+n`," and only the first one is what an R² comparison over three regressions
+actually establishes.
+
+**What went right, worth recording since a clean core needs the same rigor
+as a finding.** The epidemic simulator's layer rule, off-by-one, and
+sample-independence all checked out; independently re-derived the exact
+expectation for the edge-averaged SI epidemic on `K_n` —
+`E[cover] = (n-1)*H_{n-1}` (harmonic number), a fully closed form — and it
+matched the MC to <1σ at `n=16,64`. The R² fits in `analyze.py` reproduced
+exactly from the raw stored curves. All five files' measured/predicted-ratio
+field paths (`T@0.001`, `T_exact`+`eps_rows`, `T_reach_0_001`,
+`mean_T_over_n`) read the schema they claim to, and every family compared
+declares the same `LAYER_RULE = edge_averaged`, so the units genuinely agree
+on both sides of every ratio in the table — no factor-of-2/n convention drift
+found here, unlike the recurring pattern this file otherwise tracks.
+
+---
+
+## Tree review, 2026-09-03 — the seventh shape again, one number apart, and data changing under the reviewer
+
+*Scope: commit `55098e7`, `families/graphs/tree/*`. Filed
+`families/graphs/tree/auditor_suggestions.md` F-tree-1, F-tree-2;
+`_agents/TASKS.md` follow-up. `working_notes.md` grew a new
+`argmax_check.py` row (a Method B, n=16 same-sector result) while I was
+reading it — a live instance of the "an anchor you remember is not an
+anchor you have" caution, handled by re-reading the file rather than
+trusting my first pass.*
+
+**F-tree-1 is the adjudication pass's seventh shape again** ("the sentence
+whose premise its own evidence refutes"), one digit smaller than usual: the
+README says the same-sector argmax is "weight `n-1`... at every `n`
+checked", and the very table two sections below it shows n=8's argmax is
+weight-6, not weight-7. Two of three data points fit the stated pattern; the
+third, present in the same file, does not. Same mechanism as F26 (the
+prism/PT2 finding): a true general shape, asserted as uniform across a small
+cited sample that itself contains the counterexample.
+
+**F-tree-2 is new: a proxy-vs-true unit mismatch used as if it were
+evidence, caught before it became one.** A late-arriving Method B row
+(amplitude proxy, not `T_reach`) showed a same-sector n=16 ratio two orders
+of magnitude above the exact-Method-A band measured at n=8-12. I did not
+let this become "the gap is 132x at n=16" — the two ratios are different
+units (`c_r(b)*norm_r` sum vs. an actual reach-depth ratio) and conflating
+them would be exactly the C1 "what wrong inputs does this check also accept"
+mistake in reverse: treating agreement-of-shape across two different
+readouts as evidence, which the notes already warn is weak (adjudication
+pass, "a readout missing a guard-visible error"/mirror case). What the
+signal legitimately supports is only "worth an exact check before trusting
+n=16" — filed as that, not as a discrepancy finding, since I have not run
+the exact check that would make it one.
+
+**One check that generalizes and is cheap: a table's "at every `n` checked"
+claim is falsifiable in the time it takes to read the table it cites.**
+Before accepting a uniformity claim over a named small sample, read every
+row of the cited sample, not just enough to see the shape holds on most of
+it.

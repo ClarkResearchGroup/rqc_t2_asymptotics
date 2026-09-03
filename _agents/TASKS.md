@@ -8271,3 +8271,114 @@ declares `dense_2n` valid to `n=22` but the exact route has only been run to
 
 Owner: whoever next touches `families/graphs/random_regular/ensemble.py` or
 `environment.yml`.
+
+---
+
+## random_regular dense route: batch the site-sweep, parallelize seeds, check n=20 rank-8 against the 120s cap
+
+*Filed by speed auditor, 2026-09-02. Scope:
+`families/graphs/random_regular/exact_addstrong.py`,
+`families/graphs/random_regular/rank8_maxsite.py`. Full measurements and
+diffs in `families/graphs/random_regular/optimizations.md` (new section,
+"Speed audit, 2026-09-02"). Nothing applied.*
+
+Three actions, in order of (speedup x ease):
+
+1. **`main()`'s n<=12 site-sweep loop calls `exact_row` once per site,
+   serially, on inputs `maxsite_row` already batches.** Measured 4.2x
+   (4.748s -> 1.130s, n=12 seed=0 mixed, identical operator/arithmetic).
+   Diff proposed in `optimizations.md`; needs a schema decision (its
+   `per_site` dicts lack `exact_row`'s `eps_curve`/`tag` fields the current
+   `site_sweep` JSON block has).
+2. **No multiprocessing over seeds anywhere in this family**, though the
+   route is single-threaded (measured 78-104% CPU, never multi-core) and
+   per-process memory is trivial (<1 MB at n=16). Projected 4-8x wall-clock
+   on the existing `SEEDS=(0,1,2,3)` campaign with zero numerical change --
+   an embarrassingly-parallel driver-level change, not touched here.
+3. **`rank8_maxsite.py` at `n=20` was not run** -- n=18 measured at 70.0s/seed
+   (both sectors, k=8); n=20's state is 4x larger, projecting >=150-280s,
+   which would breach the project's 120s per-script cap on a single seed.
+   Needs a time-budget guard or reduced `k`/seed-chunking before `n=20` is
+   attempted at all under the house convention. Not measured directly to
+   avoid an uncharacterized breach.
+
+A fourth item (a fused single-pass edge kernel via numba, projected 2-3x
+from an overhead measurement, not a timed comparison -- numba is not in
+`environment.yml` or installed) is recorded in `optimizations.md` but not
+actioned here; it trades bit-identity the same way the 2026-08-30
+`apply_layer` allocation fix already did and would need the same
+re-validation, not assumed to transfer.
+
+Owner: whoever next touches `exact_addstrong.py` or `rank8_maxsite.py`.
+
+---
+
+## lightcone: fix `random_regular`'s unlicensed vertex-transitivity assumption; soften "grows like ln n" claim
+
+*Filed by correctness auditor, 2026-09-03. Scope:
+`families/graphs/lightcone/lightcone_cover.py`, `analyze.py`, `README.md`.
+Full findings in `families/graphs/lightcone/auditor_suggestions.md`
+F-lc-1, F-lc-2. Nothing applied; I do not edit family code.*
+
+Two findings, both "which sites/forms get tested," not the epidemic
+mechanics (independently re-verified against a closed-form analytic case
+on the complete graph, and against a from-scratch multi-source rerun —
+see the auditor_suggestions.md "what I checked and found correct" section):
+
+1. **F-lc-1 (higher severity).** `pick_sources` treats `random_regular` as
+   vertex-transitive (tests only site 0) on the grounds "worst = typical by
+   symmetry" — `families/graphs/random_regular/README.md`'s own
+   "Non-vertex-transitivity" section says the opposite. Measured by
+   rerunning the shipped simulator with all `n` sources at `n=16,32`: true
+   worst-site cover time exceeds the site-0 value by up to **8.5%**,
+   growing with `n`. This under-reports `worst_site_cover_mean` for this
+   family throughout the sweep and biases the measured/predicted ratio
+   table low by a growing amount — some of the reported "falling ratio"
+   trend for `random_regular` may be this artifact rather than physics.
+   Fix: sample a handful of sites (as already done for `star`/`tree`) or
+   reuse `random_regular`'s own `--maxsite` pattern, then re-run the sweep
+   and regenerate `analysis`.
+2. **F-lc-2.** The README's "grows like ln n" claim for
+   hypercube/star/complete/tree/random_regular is selected only among three
+   fixed candidate forms (`ln n`, `sqrt n`, `n`); a free power-law fit
+   `n^p` achieves equal-or-higher R² at `p` near 0 for all five, which is
+   the expected `n^p ≈ ln n` degeneracy over a 1.3-decade range and not
+   evidence against a slow power law. Either add the free-power fit to
+   `analyze.py:fit_scaling` (cheap) or soften the README's language.
+
+Owner: whoever next touches `families/graphs/lightcone/`.
+
+---
+
+## tree: fix README's "weight n-1" overgeneralization; run an exact same-sector argmax check at n=16 before trusting the published value
+
+*Filed by correctness auditor, 2026-09-03. Scope: `families/graphs/tree/
+{README.md, working_notes.md, results/*}`. Full findings in
+`families/graphs/tree/auditor_suggestions.md` F-tree-1, F-tree-2. Nothing
+applied; I do not edit family code. Construction (n=7, n=10 hand-checked),
+label convention, rank-8 site-selection algorithm (n=12/16 cross-check),
+and the n=16 mixed rank-8-vs-exact 0.72% gap (consistent with C-prism-1,
+`max_resid ~ 1e-14` rules out Lanczos non-convergence) all checked out --
+see the "what I checked" section of the auditor_suggestions.md.*
+
+1. **F-tree-1.** README states the same-sector true argmax is "weight
+   `n-1`... at every `n` checked" (n=8,10,12), but the cited n=8 data is
+   weight-6 (`n-2`), not weight-7. Verify whether this is a parity effect
+   (same sector's two parity classes might not both have a live weight-`n-1`
+   label at n=8) before restating, or re-run at one more small n to see if
+   n=8 is itself the outlier.
+2. **F-tree-2.** A `argmax_check.py` Method B row appended to
+   `working_notes.md` during this review shows n=16 same-sector's
+   amplitude-proxy ratio at ~132x the probe (single-zero not even in the
+   top-5), two orders of magnitude above the 1.4-1.7x band measured by the
+   exact Method A at n=8,10,12. The two ratios are different units (T_reach
+   vs. amplitude proxy) so this is not a direct contradiction, but it is an
+   unreconciled signal that the same-sector gap may grow with `n` rather
+   than stay flat, right at n=16 -- the largest `n` the exact route has
+   produced and the value currently plotted in
+   `figures/rank_r_addstrong_cayley.py`. Run `argmax_check.py --family tree
+   --n 16 --method a --sector same` (affordable: n=16 both-sector exact
+   already ran in 137.9s) before trusting the n=16 same-sector entry in
+   `results/exact_addstrong_maxsite.json`.
+
+Owner: whoever next touches `families/graphs/tree/`.

@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}[lemma]{Remark}
+
+\providecommand{\eps}{\varepsilon}
+
+\title{\texttt{graphs/tree}: an attempt at $\lambda_1(n,q)$ --- status,
+best-fit constant, and what did not work}
+\date{}
+
+\begin{document}
+\maketitle
+
+\textbf{Scope.} Bounded to one session (\texttt{PATTERN.md} 13--19). This is
+a \emph{failed derivation with a solid measurement}, filed here rather than
+in \texttt{theory.tex} (\texttt{PATTERN.md}'s empty scaffold for this
+family) because nothing below is a proved closed form. Family-specific;
+nothing here belongs in shared \texttt{theory/}.
+
+\section{Measured $n(1-\lambda_1)$}
+
+\textbf{Source data.} \texttt{results/rank8\_maxsite\_n\{12,16..21\}.json}
+(field \texttt{lam}, top-8 per sector, $q=2$), plus a same-sign \emph{dense}
+$2^n\times2^n$ eigensolve at $n=3..10$ built directly from
+\texttt{shared.kernels.apply\_row\_transfer} on \texttt{ensemble.edges(n)}
+(scratchpad script, not committed; the same-sign kernel is block-diagonal in
+label parity, so the dense spectrum carries \emph{two} unit eigenvalues and
+$\lambda_1$ is the top eigenvalue below $1-10^{-9}$). [VERIFIED at $n\le10$
+by direct dense diagonalization; the $n\ge12$ points are the rank-8 route's
+own $\lambda_1$, [VERIFIED] only up to that route's own residual
+($\le5\times10^{-15}$ in \texttt{max\_resid}).]
+
+\begin{center}
+\begin{tabular}{r|rrrrrrrr}
+\toprule
+$n$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+$n(1-\lambda_1)$ & 0.900 & 0.579 & 0.536 & 0.418 & 0.402 & 0.375 & 0.368 & 0.372\\
+\bottomrule
+\end{tabular}
+
+\begin{tabular}{r|rrrrrrr}
+\toprule
+$n$ & 12 & 16 & 17 & 18 & 19 & 20 & 21\\
+$n(1-\lambda_1)$, same & 0.3531 & 0.3551 & 0.3537 & 0.3533 & 0.3525 & 0.3524 & 0.3518\\
+$n(1-\lambda_1)$, mixed & 0.3528 & 0.3550 & 0.3537 & 0.3533 & 0.3525 & 0.3524 & 0.3518\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both sectors agree to $\le 2\times10^{-4}$ at every $n$ tested -- consistent
+with, and not independent evidence for, \texttt{convergence\_reductions.tex}'s
+\texttt{prop:sectorsim} (cross-sector kernel similarity), so this agreement
+certifies the \emph{code path}, not a new fact about this family
+(\texttt{theory/README.md}'s ``a check can certify a line of code'' rule).
+
+\begin{lemma}[unconditional, from the table]\label{lem:bottleneck}
+$n(1-\lambda_1)$ neither vanishes nor diverges over $n=3..21$: it falls
+monotonically from the $n=3$ value ($0.9$, see \S\ref{sec:n3}) to a plateau
+around $0.35$--$0.37$ by $n\sim8$ and stays there to $n=21$. [VERIFIED]
+\end{lemma}
+
+This settles idea (iii) of the assignment in one direction: despite the
+tree's diameter being $\Theta(\log n)$ (small-world), the dominant decaying
+eigenvalue's rate is $\Theta(1/n)$, the \emph{edge-count} scale, not the
+diameter scale. A least-squares fit $y=A+B/n$ on the $n\ge12$ points gives
+$A=0.3510$ (same), $A=0.3515$ (mixed), residuals $\le1.8\times10^{-3}$ (fit
+script in scratchpad, not committed). The residuals do not shrink smoothly
+with more $1/n^k$ terms -- adding a $1/n^2$ term overfits (coefficient
+$\sim-7$, residuals do not improve) -- because the BFS-fill construction is
+not smooth in $n$: height increments in jumps at $n=2^k$, so $n(1-\lambda_1)$
+has a small sawtooth riding on the trend. \textbf{Best empirical estimate:
+$n(1-\lambda_1)\to 0.35\pm0.01$ at $q=2$, from data alone, no closed form.}
+
+\subsection{The $n=3$ point is exact and is a coincidence with \texttt{path}, not a
+tree fact}\label{sec:n3}
+
+At $n=3$ the binary tree (root + 2 leaves) \emph{is} the 3-site path (two
+edges sharing an endpoint), so $\lambda_1$ must equal \texttt{path}'s
+$e_1=(1-2c\cos(\pi/n))/(n-1)$ at $n=3$: $\cos(\pi/3)=1/2$, $c=2/5$ at $q=2$,
+giving $\lambda_1=1-0.3=0.7$, $n(1-\lambda_1)=0.9$ -- matches the table
+exactly. [VERIFIED, and unconditional: $n=3$ is the same graph, not an
+approximation.] This is the only $n$ at which tree and path coincide; by
+$n=4$ the tree already branches and the match ends (path's own limit is
+$1-2c=0.2$, which \S\ref{sec:candidates} rejects for the tree).
+
+\section{Candidate closed forms, and why each is rejected}\label{sec:candidates}
+
+Write $c=q/(q^2+1)$ (\texttt{shared.kernels.gate\_coefficient}); at $q=2$,
+$1-2c=0.2$.
+
+\begin{itemize}
+\item \textbf{Single-edge bottleneck} (idea ii, one specific edge):
+  $n(1-\lambda_1)\to 1-2c = 0.2$. \textbf{Rejected}: off by $-0.15$, i.e.\
+  the measured plateau is $75\%$ higher. This is \texttt{path}'s own limit
+  (\S\ref{sec:n3}), and the tree is not a path once $n>3$.
+\item \textbf{Root-degree bottleneck} (idea ii, either of the root's 2 child
+  edges heals the slowest mode): $n(1-\lambda_1)\to 2(1-2c)=0.4$, matching
+  \texttt{cycle}'s own limit exactly (\texttt{all\_families.tex} line 427).
+  \textbf{Rejected as exact}: off by $+0.05$, $\sim13\%$ too high, and the
+  gap does not close with $n$ (no trend toward $0.4$ visible from $n=12$ to
+  $n=21$ in Table 1 -- if anything the trend is slightly downward).
+\item \textbf{No closed form found} that lands inside the residual band of
+  the $n\ge16$ points ($\pm2\times10^{-3}$). $0.35\approx\tfrac78(1-2c)\cdot2
+  = \tfrac{7}{5}(1-2c)$ at $q=2$ is a numerical near-match with no derivation
+  behind it -- flagged explicitly as \textbf{not a claim}, since a rational
+  multiple of $1-2c$ with no mechanism is exactly the kind of coincidence
+  \texttt{theory/README.md} warns against reporting as a finding.
+\end{itemize}
+
+\section{Why idea (i) (edge-parity transfer matrix) did not close}
+
+\texttt{families/graphs/path/wall\_form.py} derives its exact one-wall
+spectrum in \emph{character} (Fourier) space: on $\chi_A(a)=(-1)^{|A\cap a|}$,
+a single-edge gate is block lower-triangular in \emph{wall number}
+(cardinality of $A$'s cut-edge set), and the one-wall block is a Dirichlet
+Laplacian on the path's $n-1$ edge positions -- diagonalized by sines because
+the path's edges are linearly ordered.
+
+I attempted the direct analogue in \emph{real-space} bit coordinates first,
+since \texttt{ensemble.edges} gives a tree, not a line, and hoped the
+same-sign edge kernel (\texttt{shared.kernels.edge\_kernel(q,'same')}, rows
+$00,11\to(p,0,0,r)$, rows $01,10\to(0,\tfrac12,\tfrac12,0)$, $p=(1+2c)/2$,
+$r=(1-2c)/2$) would turn out to \emph{conserve} the wall variable
+$w_e=a_i\oplus a_j$ on its own edge and only move it to neighbouring edges.
+It does not, in real space: applying the gate to edge $(i,j)$ leaves $w_e$
+exactly invariant (rows $00,11$ both stay in $\{00,11\}$; rows $01,10$ both
+stay in $\{01,10\}$), so \emph{no} wall ever crosses the edge it sits on
+under this coordinate reading -- movement must instead come from the
+\emph{value} at $i$ or $j$ flipping and thereby changing $w$ on a
+\emph{different}, adjacent edge, and the flip probability is
+value-dependent ($f=r$ if the pair agreed at $0$, $f=p$ if at $1$, $f=1/2$ if
+disagreeing) rather than a clean wall-only rule. [DERIVED, by direct
+computation on \texttt{edge\_kernel}; not previously written down.] This
+means the tree's wall-hopping structure, if it exists at all, is a Fourier
+statement exactly as it is for \texttt{path} -- not a real-space one -- and
+generalizing it requires wall dynamics on the tree's \emph{line graph}
+(walls hopping between the $\le3$ edges meeting at a shared vertex when a
+gate fires there), which is a genuinely different, harder eigenproblem than
+a 1-D chain and was \textbf{not solved this session}. Flagged as the open
+item most likely to yield an exact form.
+
+\section{Open items}
+
+\begin{enumerate}
+\item No closed form for $\lim_n n(1-\lambda_1(n,2))\approx0.35$: only a
+  three-decimal empirical estimate, not a derivation.
+\item The line-graph wall-hopping eigenproblem (\S3) is unattempted at
+  the level of an actual spectral computation, only identified as the right
+  object.
+\item $q$-dependence entirely unmeasured here (all data above is $q=2$); no
+  claim is made about how the $0.35$-type constant scales with $c(q)$.
+\item The small sawtooth in the $n\ge12$ residuals (peaks near $n=16$, a
+  power of two) is noted but not explained -- plausibly the height jump at
+  $n=2^k$, unconfirmed.
+\end{enumerate}
+
+\end{document}

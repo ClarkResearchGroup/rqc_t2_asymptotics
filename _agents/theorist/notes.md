@@ -654,3 +654,18 @@ symptom. Recorded as `rem:argmaxsign`.
   `kappa_4`.
 - Mixed sector untouched: the strong amplitudes are a different object
   (`q^{leading ones}`) and this route does not obviously carry.
+
+---
+
+## T-tree-1 (2026-09-03). `graphs/tree`: rate attempt, no closed form yet
+
+Wrote `families/graphs/tree/theory_rate_attempt.tex` (new file, mine).
+Measured $n(1-\lambda_1)\to0.35\pm0.01$ at $q=2$ from both a from-scratch
+dense eigensolve ($n=3..10$) and the existing rank8 data ($n=12..21$) — it's
+$\Theta(1/n)$ (bottleneck-limited like `path`/`cycle`), NOT $\Theta(1/\log n)$
+despite the tree's $O(\log n)$ diameter. Two clean candidate constants
+($1-2c=0.2$, $2(1-2c)=0.4$) both rejected by residual. No exact form found;
+the wall-hopping generalization needs a line-graph eigenproblem
+(dead ends logged in `log.md`, tagged T-tree-1). Family-specific, nothing
+promoted to shared `theory/`. `families/graphs/tree/theory.tex` itself
+untouched (empty scaffold, not mine to fill).

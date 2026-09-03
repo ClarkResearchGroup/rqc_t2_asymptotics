@@ -3010,3 +3010,49 @@ updated `sec:gap`'s summary ratio from the old (wrong-comparator) "5-6x" to
 the MC-anchored "~3.4-4.9x, falling, common across four families; complete
 2.5-2.75". Source: `families/graphs/lightcone/README.md` and
 `results/lightcone_cover.json`.
+
+---
+
+## T-tree-1 (2026-09-03). `graphs/tree` rate attempt: dead ends
+
+Assigned: attempt $\lambda_1(n,q)$ for `graphs/tree`'s label kernel; wrote up
+what I have in `families/graphs/tree/theory_rate_attempt.tex` (not
+`theory.tex`, which I was not permitted to edit and left as the empty
+scaffold it was).
+
+**Dead end 1 — naive real-space wall conservation.** Guessed the same-sign
+edge kernel would conserve $w_e = a_i\oplus a_j$ on its own edge $e$ and only
+move it to neighbours, mirroring `path`'s wall-hopping picture. Checked
+directly against `shared.kernels.edge_kernel(q,'same')`: it DOES conserve
+$w_e$ on its own edge exactly (rows 00/11 stay in {00,11}; rows 01/10 stay in
+{01,10}) — so a wall literally never crosses the edge it sits on in this
+coordinate. That's not a partial win, it kills the naive hopping picture
+outright: movement, if any, has to come from the flip of the VALUE at $i$ or
+$j$ propagating to a DIFFERENT edge, and that flip probability depends on
+which value the pair agreed on ($f=r$ at $00$, $f=p$ at $11$), not a clean
+Z2-symmetric wall rule. Concluded (write-up section 3) that path's
+wall-hopping is a genuinely Fourier/character-space fact
+(`wall_form.py`'s own derivation already says this — I just hadn't checked
+whether it also held in real space, and it doesn't), so the tree analogue
+needs the line-graph eigenproblem, not a direct generalization of
+`sigma_j`. Did not attempt the line-graph eigenproblem itself this session —
+flagged as the open item most likely to close it.
+
+**Dead end 2 — two clean bottleneck constants, both rejected by data.**
+Single-edge bottleneck ($1-2c=0.2$ at $q=2$, `path`'s own limit) and
+root-degree-2 bottleneck ($2(1-2c)=0.4$, `cycle`'s own limit) bracket the
+measured plateau ($\approx0.35$) but neither matches it — residuals $-0.15$
+and $+0.05$ respectively, and the $+0.05$ gap does not visibly close from
+$n=12$ to $n=21$ (rank8 data), so it isn't a slow-converging $0.4$ either.
+No mechanism found that lands at $0.35$; the near-coincidence
+$0.35=\tfrac75(1-2c)$ at $q=2$ is recorded ONLY as flagged-not-a-claim in the
+write-up, per the standing rule against reporting unmechanized numerical
+coincidences.
+
+**What worked:** a from-scratch dense eigensolve at $n=3..10$ (scratchpad,
+`shared.kernels.apply_row_transfer` on `ensemble.edges(n)`), gated against
+the existing `rank8_maxsite_n{12,16..21}.json` data at $n\ge12$ — same
+plateau, both independently. $n=3$ matches `path`'s exact $e_1$ formula
+exactly (the $n=3$ tree literally IS the 3-site path), which is a clean
+[VERIFIED] sanity check on the whole pipeline, not evidence about the tree
+family past $n=3$.

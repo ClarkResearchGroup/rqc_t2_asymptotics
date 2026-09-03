@@ -175,20 +175,99 @@ def cover_stats(edges, n, sources, n_samples, rng, max_layers):
     }
 
 
+# Families for which "worst == typical by symmetry" (test only source 0) is
+# actually licensed: genuinely vertex-transitive graphs.  random_regular is
+# NOT in this list -- a random d-regular instance generically has trivial
+# automorphism group (see families/graphs/random_regular/README.md, "Non-
+# vertex-transitivity"); it was wrongly included here before F-lc-1.
+VERTEX_TRANSITIVE_ALLOWLIST = ('cycle', 'hypercube', 'complete', 'prism',
+                               'cayley')
+
+# random_regular: test EVERY site (it is not vertex-transitive), but shrink
+# samples/site to keep the total batch size (K * samples_per_source) bounded.
+RR_SAMPLES_PER_SITE = 200
+
+# tree: exhaustive (every site) up to this n; beyond it, root + all leaves +
+# one internal node per depth level, budgeted the same way.
+TREE_EXHAUSTIVE_N_MAX = 64
+TREE_TOTAL_SAMPLE_BUDGET = 20000  # K * samples_per_source, approx
+
+
+def _degrees(edges, n):
+    deg = np.zeros(n, dtype=np.int64)
+    for u, v in edges:
+        deg[u] += 1
+        deg[v] += 1
+    return deg
+
+
+def _tree_structure(n, edges):
+    """ children/depth for the BFS tree built by tree_edges(); returns
+    (children: list[list[int]], depth: list[int]). """
+    children = [[] for _ in range(n)]
+    for p, c in edges:
+        children[p].append(c)
+    depth = [0] * n
+    queue = [0]
+    while queue:
+        p = queue.pop(0)
+        for c in children[p]:
+            depth[c] = depth[p] + 1
+            queue.append(c)
+    return children, depth
+
+
+def tree_sites(n, edges):
+    """ F-lc-1: exhaustive over all n sites for n <= TREE_EXHAUSTIVE_N_MAX;
+    beyond that, root + every leaf + one internal node per depth level
+    (still covers the extremes a tree's asymmetry can produce, at bounded
+    cost). """
+    if n <= TREE_EXHAUSTIVE_N_MAX:
+        return list(range(n))
+    children, depth = _tree_structure(n, edges)
+    leaves = [v for v in range(n) if not children[v]]
+    sources = {0}
+    sources.update(leaves)
+    seen_depths = set()
+    for v in range(n):
+        if children[v] and depth[v] not in seen_depths:
+            sources.add(v)
+            seen_depths.add(depth[v])
+    return sorted(sources)
+
+
 def pick_sources(family, n, edges):
     """ Which source sites to test.  Vertex-transitive families need only
-    one (worst == typical by symmetry).  Others get a small hand-picked set
-    covering the plausible extremes. """
-    if family in ('cycle', 'hypercube', 'complete', 'prism', 'cayley',
-                  'random_regular'):
+    one (worst == typical by symmetry) -- checked, not assumed.  Others are
+    tested exhaustively (random_regular, tree up to n<=64) or over a set
+    that covers the plausible extremes (star, tree beyond n=64). """
+    if family in VERTEX_TRANSITIVE_ALLOWLIST:
+        deg = _degrees(edges, n)
+        assert np.all(deg == deg[0]), (
+            f'{family} at n={n}: claimed vertex-transitive but degrees are '
+            f'not all equal ({sorted(set(deg.tolist()))}) -- remove it from '
+            f'VERTEX_TRANSITIVE_ALLOWLIST and test all sites instead')
         return [0]
     if family == 'star':
         # hub = 0, a leaf = 1
         return [0, 1]
     if family == 'tree':
-        # root = 0, and the last-created leaf (deepest / most-recent BFS leaf)
-        return [0, n - 1]
+        return tree_sites(n, edges)
+    if family == 'random_regular':
+        # NOT vertex-transitive in general (F-lc-1) -- test every site.
+        return list(range(n))
     return [0]
+
+
+def samples_per_source(family, n_sources):
+    """ Per-source sample count, shrunk for families where pick_sources now
+    returns many sources, to keep total batch size (and wall time) bounded.
+    Vertex-transitive/star families (n_sources small, fixed) are unaffected. """
+    if family == 'random_regular':
+        return RR_SAMPLES_PER_SITE
+    if family == 'tree' and n_sources > 2:
+        return max(100, TREE_TOTAL_SAMPLE_BUDGET // max(n_sources, 1))
+    return N_SAMPLES
 
 
 def max_layers_for(family, n):
@@ -267,7 +346,8 @@ def run_family(family, n_grid, rng, log):
                 for seed in range(4):
                     edges = edges_random_regular(n, seed)
                     sources = pick_sources(family, n, edges)
-                    stats = cover_stats(edges, n, sources, N_SAMPLES, rng,
+                    n_samp = samples_per_source(family, len(sources))
+                    stats = cover_stats(edges, n, sources, n_samp, rng,
                                          max_layers_for(family, n))
                     stats['seed'] = seed
                     seed_rows.append(stats)
@@ -286,6 +366,8 @@ def run_family(family, n_grid, rng, log):
                     'typical_site_cover_sem': float(typical_sem),
                     'all_pairs_causal_time': float(causal),
                     'seed_rows': seed_rows,
+                    'n_sources_tested': len(seed_rows[0]['sources']),
+                    'n_samples_per_source': n_samp,
                 }
             else:
                 if family == 'cycle':
@@ -305,9 +387,11 @@ def run_family(family, n_grid, rng, log):
                 else:
                     raise ValueError(family)
                 sources = pick_sources(family, n, edges)
-                stats = cover_stats(edges, n, sources, N_SAMPLES, rng,
+                n_samp = samples_per_source(family, len(sources))
+                stats = cover_stats(edges, n, sources, n_samp, rng,
                                      max_layers_for(family, n))
                 row = {'n': n, **stats}
+                row['n_samples_per_source'] = n_samp
         except Exception as exc:
             log(f'  [{family}] n={n} FAILED: {exc}')
             continue

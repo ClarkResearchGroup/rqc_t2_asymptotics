@@ -28,9 +28,36 @@ def r_squared(y, yhat):
     return 1.0 - ss_res / ss_tot if ss_tot > 0 else float('nan')
 
 
+def fit_power_law(ns, ys, p_grid=None):
+    """ F-lc-2: free power-law fit g(n) = a*n^p + b, grid-searched over p
+    (least squares in a,b at each p; report the best p by R^2).  ln(n) and
+    n^p for small p are numerically close over any finite n-range, so this
+    is expected to land near p~0 and be near-indistinguishable in R^2 from
+    the ln_n fit in fit_scaling -- that degeneracy is the point: it is
+    reported explicitly rather than letting the fixed-form comparison imply
+    ln n is established as the true functional form. """
+    if p_grid is None:
+        p_grid = np.arange(0.02, 1.001, 0.02)
+    ns = np.asarray(ns, dtype=float)
+    ys = np.asarray(ys, dtype=float)
+    best = None
+    for p in p_grid:
+        x = ns ** p
+        A = np.vstack([x, np.ones_like(x)]).T
+        coef, *_ = np.linalg.lstsq(A, ys, rcond=None)
+        yhat = A @ coef
+        r2 = r_squared(ys, yhat)
+        if best is None or r2 > best['r2']:
+            best = {'p': float(p), 'a': float(coef[0]), 'b': float(coef[1]),
+                    'r2': float(r2)}
+    return best
+
+
 def fit_scaling(ns, ys):
     """ Fit g(n) = a*f(n) + b for f in {ln n, sqrt n, n}; report R^2 for
-    each and the best. """
+    each and the best.  Also report a free power-law fit n^p (F-lc-2) next
+    to these three fixed candidates -- see fit_power_law's docstring for why
+    it is reported separately rather than folded into 'best'. """
     ns = np.asarray(ns, dtype=float)
     ys = np.asarray(ys, dtype=float)
     forms = {
@@ -50,6 +77,7 @@ def fit_scaling(ns, ys):
         }
     best = max(out, key=lambda k: out[k]['r2'])
     out['best'] = best
+    out['power'] = fit_power_law(ns, ys)
     return out
 
 
@@ -183,10 +211,12 @@ def main():
             continue
         best = info['scaling_fit']['best']
         r2 = info['scaling_fit'][best]['r2']
+        pw = info['scaling_fit']['power']
         print(f'{fam:16s} best-fit class: {best:8s} R^2={r2:.4f}  '
               f'(ln_n R2={info["scaling_fit"]["ln_n"]["r2"]:.4f}, '
               f'sqrt_n R2={info["scaling_fit"]["sqrt_n"]["r2"]:.4f}, '
-              f'n R2={info["scaling_fit"]["n"]["r2"]:.4f})')
+              f'n R2={info["scaling_fit"]["n"]["r2"]:.4f})  '
+              f'free power fit: p={pw["p"]:.2f} R^2={pw["r2"]:.4f}')
 
     print()
     for fam, rows in summary['ratios'].items():

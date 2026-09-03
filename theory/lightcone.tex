@@ -306,6 +306,42 @@ family-dependent, slowly-shrinking factor, and it happens to be visible early
 for prism only because its cover-time asymptote is reached slowly.
 \end{remark}
 
+\paragraph{2026-09-03 (overnight): tree data against the heuristic.}
+The incomplete binary tree ($d=2$, bounded degree $3$, diameter
+$\approx2\log_2n$) has now been measured directly, closing the row the
+table's ``tree (bottleneck path)'' derivation above only estimated.
+\texttt{additive\_strong} gates per site $T/n$, taken as the max over
+sectors and over single-zero sites (\texttt{families/graphs/tree/results/}
+\texttt{exact\_addstrong\_maxsite.json}, exact for $n=4..16$;
+\texttt{rank8\_maxsite\_n*.json}, rank-8 for $n=17..21$): $13.1$ ($n=4$),
+$24.6$ ($8$), $30.3$ ($12$), $34.1$ ($16$), and $\approx35$ at $n=20$--$21$.
+\textbf{[VERIFIED exact to $n=16$}; rank-8 beyond agrees with exact to
+$0.7\%$ at $n=16]$.
+
+The mixed sector dominates at every $n$ measured, its lead over the
+same-sign sector rising from $1.1\times$ to $1.9\times$ over $n=5..16$, and
+its true argmax over all $2^n$ labels (\texttt{results/argmax\_check.json},
+exhaustive Method A) is a single-zero label, within $0.7\%$ of the
+max-over-sites probe value at $n=8,10,12$ \textbf{[VERIFIED by exhaustive
+search]}. The same-sign sector's own argmax is different in kind ---
+``all zeros except one leaf'' --- and sits $1.4$--$1.7\times$ above the
+single-zero probe; this only matters for weak notions that restrict to the
+same-sign sector, since mixed dominates the family-level max throughout.
+
+Against the Monte Carlo cover time (\texttt{families/graphs/lightcone/}
+\texttt{results/lightcone\_cover.json}, via
+\texttt{figures/lightcone\_vs\_measured.py}) the tree's measured/predicted
+ratio is $4.3$ (near the other families' small-$n$ range) falling to $4.0$
+at $n=20$ --- the same falling band every other family in this document
+shows ($3.1$--$4.0$ here; complete lower still at $2.5$). In absolute terms
+the tree sits $\approx1.8\times$ above \texttt{random\_regular} at equal
+$n$, matching what the root-bottleneck heuristic predicted, and it sits
+\emph{above} the cycle for every $n\le16$ measured even though the tree's
+cover time is $\Theta(\ln n)$ against the cycle's $\Theta(n)$ ---
+consistent with the crossover not yet having been reached; the Monte Carlo
+places it near $n\approx30$--$40$ \textbf{[GUARD: not yet observed directly
+--- extrapolated from the fitted curves, not measured past $n=16$]}.
+
 \section{What the bound does not give}
 \label{sec:gap}
 

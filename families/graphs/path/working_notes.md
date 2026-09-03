@@ -1797,3 +1797,23 @@ Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for 
 - n=8 same: single-zero is NOT the argmax: true max T_reach=197 (label: weight-6 (zeros at sites [1, 2, 3, 4, 5, 6])) vs probe T_reach=110 (ratio 1.791x)
 - n=8 mixed: single-zero (this site) IS the argmax (T_reach=252, tied with the global max)
 
+## 2026-09-03 exact_addstrong_check.py
+
+New script `families/graphs/path/exact_addstrong_check.py`, propagating the deviation row exactly (`shared.solvers.exact_l1_curve`, no eigen-truncation) at `n = 4, 6, 8, 10, 12, 14`, both sectors, at the family's own `additive_strong` argmax orbit (single-zero label at a chain END) with the single-zero label at the MIDDLE site propagated alongside as a check. Result: `results/exact_addstrong_check.json`.
+
+Confirms the argmax orbit claim in `mixed_form.amp_relative_strong`'s docstring: in the MIXED sector the end site beats the middle site at every `n` tested (headline `T_reach_max` = end row in all 6 mixed rows), which is the notion the closed-form model (`results/path__additive_strong__mixed__formula.json`) targets. In the SAME sector the ordering flips -- middle beats end -- but `additive_strong` is a max-over-sectors notion and mixed dominates same at every `n` here, so this does not change the headline.
+
+Compared against the closed-form rank-2 model (`deliverables.rows`, computed directly rather than only reading the n <= 12 already on disk, so n=14 is included) -- the model's own docstring only gates itself against propagated data at `n <= 10`:
+
+| n | exact (mixed, end site) | model | rel. diff |
+|---|---|---|---|
+| 4 | 52.509 | 52.509 | -2.2e-7 |
+| 6 | 139.511 | 139.514 | -2.2e-5 |
+| 8 | 251.953 | 252.029 | -3.0e-4 |
+| 10 | 385.386 | 385.985 | -1.6e-3 |
+| 12 | 538.633 | 541.085 | -4.5e-3 |
+| 14 | 711.196 | 718.001 | -9.5e-3 |
+
+The model over-estimates `T_reach` slightly and the relative gap grows monotonically but stays under 1% through n=14 -- consistent with the model's own stated `O(n^-1) ln(n/eps)` error term, not a sign of a wrong asymptotic form. This is the first check of the model beyond n=10.
+
+Wired into `figures/rank_r_addstrong_cayley.py`: `load_path_dense_exact` now reads this file (via `_load_dense_exact_by_family`, max over sectors) instead of the empty `additive.json` scan it used before -- "path: exact (dense)" now has 6 filled points (n=4..14) alongside the "path: closed-form rank-2 model" dashed line. `figures/lightcone_vs_measured.py` still does not carry a `path` series: `lightcone_cover.json` has no MC curve for this family, so there's nothing to fit these points against; noted in that script's docstring instead of forcing a series with no curve to compare to.

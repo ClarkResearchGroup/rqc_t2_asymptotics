@@ -25,10 +25,14 @@ Reads (never writes) two upstream artefacts:
   * the measured-gate loaders already written and exercised in
     `rank_r_addstrong_cayley.py` (imported, not reimplemented) for
     random_regular (exact max-over-sites + rank-8 max-over-sites, SEM
-    bars), prism (exact + rank-8), cycle (exact), star (exact), complete
-    (closed-form), hypercube (exact), cayley (exact), and tree (exact
-    max-over-sites + rank-8 max-over-sites, guarded on the results dir
-    existing).
+    bars), prism (exact + rank-8), cycle (exact + rank-8), star (exact),
+    complete (closed-form), hypercube (exact), cayley (exact), and tree
+    (exact max-over-sites + rank-8 max-over-sites, guarded on the results
+    dir existing).
+
+    `path` is NOT in `FAMILIES`: `lightcone_cover.json` has no MC curve for
+    it (`results` carries no `'path'` key), so there is nothing here to fit
+    the family's `exact_addstrong_check.json`/closed-form points against.
 
 Owns and writes only:
   `figures/lightcone_vs_measured.png` / `.json` (this script's own output;
@@ -140,7 +144,15 @@ def measured_points(fam):
                             [(n, T) for n, T, op in R.load_rank_r_points('graphs/prism')
                              if not op])
     elif fam == 'cycle':
-        pts = [(n, T, 'exact') for n, T, _ in R.load_cycle_dense_exact()]
+        # exact (dense, `results/exact_addstrong_check.json`, argmax-labelled
+        # single-zero probe, n <= 16) preferred; rank-8 (`load_rank_r_points`,
+        # n = 18, 20, 22 as of this run) fills in where no exact point
+        # exists -- same preference order as `prism`/`tree` above. Guarded:
+        # a no-op wherever a range has no source.
+        pts = dedupe_prefer(
+            [(n, T) for n, T, _ in R.load_cycle_dense_exact()],
+            [(n, T) for n, T, op in R.load_rank_r_points('graphs/cycle')
+             if not op])
     elif fam == 'hypercube':
         pts = [(n, T, 'exact') for n, T, _ in R.load_hypercube_dense_exact()]
     elif fam == 'cayley':

@@ -174,30 +174,18 @@ def load_path_closed_form():
 
 
 def load_path_dense_exact():
-    """ Guarded: as of this run, `additive.json` carries no propagated
-    mixed-sector `additive_strong` series -- its only list-valued field with
-    exact/propagated rows is `exact_same`, and those rows carry `notion ==
-    "additive_weak"`, `sector == "same"`, a different quantity, not a second
-    sector of this one. Scans every list-valued field for rows matching
-    `notion == "additive_strong"`, `sector == "mixed"`,
-    `route == "dense_2n_deviation_row"` so a propagated series added later
-    is picked up with no edit here. """
-    p = f'{ROOT}/families/graphs/path/results/additive.json'
-    doc = json.load(open(p))
-    out = []
-    for val in doc.values():
-        if not isinstance(val, list):
-            continue
-        for row in val:
-            if not isinstance(row, dict):
-                continue
-            if (row.get('notion') == 'additive_strong'
-                    and row.get('sector') == 'mixed'
-                    and row.get('route') == 'dense_2n_deviation_row'):
-                T = row.get('T_reach_0.001')
-                if T is not None:
-                    out.append((row['n'], T))
-    return sorted(set(out))
+    """ Guarded: reads `results/exact_addstrong_check.json`
+    (`exact_addstrong_check.py`), which propagates the deviation row exactly
+    (no eigen-truncation, no closed form) at the family's own
+    `additive_strong` argmax orbit -- the single-zero label at a chain END --
+    with the single-zero label at the MIDDLE site propagated alongside as a
+    check. Uses `_load_dense_exact_by_family`'s generic `rows`/`T_reach_0_001`
+    reader, max over sectors, same convention as every other "exact (dense)"
+    series here; a point built from only one sector is marked OPEN the same
+    way. `additive.json`'s `exact_same`/`additive_weak` rows are a different
+    quantity and are not read here. """
+    return _load_dense_exact_by_family(
+        f'{ROOT}/families/graphs/path/results/exact_addstrong_check.json')
 
 
 def load_complete_exact():

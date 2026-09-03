@@ -1034,3 +1034,18 @@ Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for 
 - n=12 same: single-zero is NOT the argmax: true max T_reach=198 (label: all-zero) vs probe T_reach=125 (ratio 1.584x)
 - n=12 mixed: single-zero (this site) IS the argmax (T_reach=282, tied with the global max)
 
+## 2026-09-03 rank-8 sweep to n=22
+
+`families/graphs/lps/rank_r_sweep_local.py 22 cycle --k 8` for the cross-family figures (`rank_r_addstrong_cayley.py`, `lightcone_vs_measured.py`), extending the rank-8 route past the n=16/20 already on disk. Rank 8 is legal in both sectors at n=18, 20, 22 (`8 in legal_ranks`), so all three land as filled points.
+
+`T_reach_by_r['8']` (query row the fixed cross-family probe `b=(1<<n)-2`, not this family's own argmax label -- see `rank_r_sweep_local.py`'s docstring):
+
+| n | same | mixed |
+|---|---|---|
+| 18 | 217.8 | 569.6 |
+| 20 | 247.3 | 683.8 |
+| 22 | 275.7 | 807.3 |
+
+n=18 and n=20 ran as one `--sector both` invocation (34s, 130s respectively -- comfortably under the 600s cap). n=22 did NOT: three separate `--sector both` attempts each ran past 600s wall-clock without finishing even the `same` sector's solve (killed each time), despite the standalone-sector runs converging in 190-215s (same) and 390-515s (mixed) individually -- ARPACK restart-count variance under shared-machine load (`os.getloadavg()` 2.7-4.9 across attempts), not a fixed cost. Worked around by running `--sector same` and `--sector mixed` as two separate invocations and merging the two single-row result files by hand into one `rank_r_sweep_n22__graphs_cycle.json` (script unchanged; the merge and the reason for it are recorded in that file's own `note` field). Both sector runs individually stayed inside the 600s cap.
+
+`figures/lightcone_vs_measured.py`'s `cycle` series previously only read `load_cycle_dense_exact()` (exact/dense, n <= 16). Added a rank-8 fallback (`dedupe_prefer`, same pattern as `prism`/`tree`) so n=18, 20, 22 now show up there too, provenance `rank 8`. Re-ran both figures; `rank_r_addstrong_cayley.py` now reports "rank 8: cycle 6" (was 3) and the lightcone figure's cycle last-point moved from n=16 to n=22 (measured/MC ratio 3.47 at n=22, close to the n=16 value -- no sign the ratio is drifting at the new n).

@@ -85,6 +85,40 @@ run.
 3. F-tree-1/2 and the clique_path table fix are in `_agents/TASKS.md`.
 4. Whether to pursue the tree closed form next (root bottleneck + subtree
    recursion looks tractable) or the row-of-cliques `k -> infinity` limit.
+5. Whether the two-constant form `T = A*cover + B*n` is the semi-empirical
+   formula to adopt, with `A` and `B*deg` the fitted constants (`PATTERN 25`
+   wants each constant named and what it absorbs).
+6. Raise the default cap to 1800 s?
+
+### Addendum, 2026-09-03
+
+- **`random_regular` `n = 22` (`k = 3`, overnight 3600 s cap exception)
+  merged**: per-seed `additive_strong` `T/n` (max over sectors of
+  `T_reach_argmax_site / 22`, from `results/rank8_maxsite_n22_seed{0,1,2}.json`)
+  — seed 0 `17.26`, seed 1 `19.41`, seed 2 `18.53`; mean `18.40`, SEM `0.62`.
+  `n = 24` seed 0 was still running at time of writing (file:
+  `results/rank8_maxsite_n24_seed0.json` when done).
+- **`clique_path` `(7, 7)`** mixed single-zero-end curve converged (`586 s`):
+  `T/n = 18.08` at `n = 49`; the family is now on both figures and in the
+  lightcone MC; its measured/MC ratio `2.8` at `n = 49` sits inside the
+  degree-3 families' `3.1–4.0` band and below complete's `2.5`. Audit F-cp-1
+  (the `(4, 2)` table row was `(8, 2)/8`) fixed; `(4, 2)`/`(2, 4)` are now in
+  the battery JSON.
+- **Tree rate** (`families/graphs/tree/theory_rate_attempt.tex`):
+  `n(1 - lambda_1)` plateaus at `0.35 +/- 0.01` over `n = 12..21`, both
+  sectors **[VERIFIED]** — bottleneck-limited like path (`0.2`) and cycle
+  (`0.4`), not expander-like (LPS `1.09`, complete `1.16`); candidates `0.2`
+  and `0.4` rejected. Domain walls do not hop in real space on the tree, so a
+  line-graph eigenproblem is the open route (`T-tree-1`). Tree true-max
+  confirmation at `n = 13, 14, 16` (same sector) is in progress
+  (`results/truemax.json` when done).
+- **Mixing factor** (`families/graphs/lightcone/mixing_factor.py`):
+  `T/n = A*cover/n + B` fits every family (`R^2 >= 0.94`); `B*mean_degree ~
+  13–20` for all bounded-degree families (the constant-gates-per-site
+  mixing-tail model), complete breaks it (`B*deg ~ 900`, degree `~ n`).
+  Degree and expansion class are confounded in the current nine families —
+  the unconfounded test, `random_regular` at `d = 4` and `d = 5`, is running
+  now.
 
 ---
 

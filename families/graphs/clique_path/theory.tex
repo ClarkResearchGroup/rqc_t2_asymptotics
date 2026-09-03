@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{multirow}
+
+\providecommand{\Err}{\operatorname{Err}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\TVD}{\operatorname{TVD}}
+
+\title{Row of cliques (\texttt{graphs/clique\_path}): statement of results}
+\date{}
+
+\begin{document}
+\maketitle
+
+%% ===================================================================
+%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
+%% before editing.  Section 1 is the table, Section 2 the boxes,
+%% Section 3 the derivations, Section 4 the accuracy.
+%% ===================================================================
+
+\section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
+
+No closed-form asymptotic has been fit yet. The family is $m$ cliques of
+size $k$ ($n=mk$ qubits), consecutive cliques joined by a complete bipartite
+graph, defined in \texttt{families/graphs/clique\_path/README.md}.
+\texttt{LAYER\_RULE = edge\_averaged}, the same layer rule as
+\texttt{complete}, \texttt{star}, \texttt{path}, \texttt{cycle},
+\texttt{prism}, \texttt{lps}, \texttt{hypercube}, \texttt{cayley},
+\texttt{random\_regular}, \texttt{tree}.
+
+The exact \texttt{additive\_strong} $T_{\mathrm{reach}}(10^{-3})$ table (both
+sectors, $b=0$ and single-zero at the end and an interior clique, every
+$(m,k)$ in \texttt{ensemble.routes()}) is in
+\texttt{working\_notes.md} pending promotion here once a fit is attempted.
+
+\section{Open}
+
+\begin{itemize}
+\item Fit $T_{\mathrm{reach}}/n$ as a function of $(m,k)$ or $(m,k \to
+  \infty)$/$(k, m \to \infty)$ separately (\texttt{PATTERN.md} items 1--4).
+\item Confirm the mixed-sector argmax label and its clique position
+  analytically (\texttt{PATTERN.md} item 14); numerically confirmed at
+  $(3,3)$ and $(2,4)$ via \texttt{families/graphs/argmax\_check.py} Method A
+  (\texttt{working\_notes.md}).
+\end{itemize}
+
+\end{document}

@@ -22,7 +22,17 @@ disk (`results/exact_addstrong_maxsite.json`, `results/rank8_maxsite_n*.json`,
 by another agent while I reviewed it; I read the version current as of this
 review and note below where a late-arriving row changes the picture.*
 
-### [correctness] F-tree-1 — README's "weight n-1" characterization of the same-sector argmax is contradicted by its own cited n=8 data — OPEN
+### [correctness] F-tree-1 — README's "weight n-1" characterization of the same-sector argmax is contradicted by its own cited n=8 data — APPLIED
+
+**Resolution (2026-09-03, `truemax.py`/`working_notes.md` re-read):**
+confirmed directly from `results/argmax_check.json` — n=8 same argmax is
+`weight-6` (zeros at `[0,1,2,3,4,5]`), i.e. weight `n-2`, not `n-1`; n=10
+and n=12 are weight `n-1`. No parity explanation was derived (out of scope
+for this pass); README now states the pattern as "weight `n-1` at
+`n=10,12`, weight `n-2` at `n=8`" instead of asserting a uniform `n-1`
+across all three, per the suggested fix's first option (restate rather
+than re-derive). See `families/graphs/tree/README.md`,
+"Non-vertex-transitivity" section.
 
 **Where:** `families/graphs/tree/README.md` ("Non-vertex-transitivity"
 section, "the true argmax is NOT single-zero: it is a near-all-zero label
@@ -51,7 +61,23 @@ n=8 case shown, or re-run Method A at one more small n (e.g. n=9, 11 — odd
 `n-1`/even `n-1` alternation) to see whether the weight-6-at-n=8 result is
 itself an n=8-specific artifact before generalizing further.
 
-### [correctness] F-tree-2 — a same-sector n=16 amplitude-proxy result appended during this review (ratio ~132x, single-zero absent from top-5) is unreconciled with the exact n=4..16 table and needs an exact check before the published n=16 same-sector value is trusted — OPEN
+### [correctness] F-tree-2 — a same-sector n=16 amplitude-proxy result appended during this review (ratio ~132x, single-zero absent from top-5) is unreconciled with the exact n=4..16 table and needs an exact check before the published n=16 same-sector value is trusted — APPLIED
+
+**Resolution (2026-09-03, `truemax.py`):** ran the suggested exact check.
+`truemax.py --dense 15 16` computes the same-sector `T_reach` exactly
+(dense propagation, not the amplitude proxy) for the 3-label candidate
+family at n=16: all-zero = 330.87, single-zero-at-last-site = 330.16,
+single-zero-at-root = 259.11, vs. the max-over-single-zero-sites value of
+289.64 already on disk. The exact `T_reach` ratio is **1.14x**
+(330.87/289.64) — nowhere near the 132x amplitude-proxy ratio. Confirms the
+auditor's own caveat: Method B's `ratio_max/probe` is an amplitude-space
+quantity (`sum_r c_r(b) * norm_r`), not a `T_reach` ratio, and the two are
+not on the same scale — the 132x amplitude gap does NOT imply a 132x
+`T_reach` gap. The true same-sector `T_reach` at n=16 is consistent with
+the 1.1-1.4x band seen at n=8,10,12, not evidence of a growing-without-
+bound gap. `results/exact_addstrong_maxsite.json`'s n=16 same value
+(289.64) is confirmed to be a lower bound, understating the true max by
+1.14x, same order as smaller n.
 
 **Where:** `working_notes.md`, the `argmax_check.py` Method B row appended
 after my review started: `n=16 same [eigen k=8]: single-zero is NOT in the

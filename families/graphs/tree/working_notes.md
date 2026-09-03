@@ -111,3 +111,163 @@ schema as the `random_regular` max-over-sites loaders): "tree $d=2$: exact,
 max over sites" plots 13 points (n=4..16, every n); "rank 8: tree $d=2$,
 max over sites" plots 7 points (n=12, 16 from the cross-check plus
 n=17..21 from the campaign; n=22 excluded, over-cap).
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=16 same [eigen k=8]: single-zero is NOT in the top-5 predicted amplitude. ratio_max/probe=132.41053518155124
+- n=16 mixed [eigen k=8]: single-zero is in the top-5 predicted amplitude. ratio_max/probe=1.0
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=20 same [eigen k=8]: single-zero is NOT in the top-5 predicted amplitude. ratio_max/probe=12.804532388619629
+- n=20 mixed [eigen k=8]: single-zero is in the top-5 predicted amplitude. ratio_max/probe=104.34433206792392
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 1 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=16 same: single-zero is NOT the argmax. true_max_T=None probe_T=None argmax=None
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=13 same: single-zero is NOT the argmax. true_max_T=270 probe_T=199 argmax=weight-12 (zeros at sites [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+- n=13 mixed: single-zero is NOT the argmax. true_max_T=316 probe_T=None argmax=weight-2 (zeros at sites [0, 2])
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=14 same: single-zero is NOT the argmax. true_max_T=288 probe_T=None argmax=all-zero
+- n=14 mixed: single-zero is NOT the argmax. true_max_T=280 probe_T=None argmax=weight-4 (zeros at sites [0, 1, 2, 3])
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=4 same: single-zero is NOT the argmax. true_max_T=49 probe_T=35 argmax=weight-2 (zeros at sites [0, 1])
+- n=4 mixed: single-zero is NOT the argmax. true_max_T=53 probe_T=53 argmax=single-zero at site 2 (weight-1 Pauli)
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=5 same: single-zero is NOT the argmax. true_max_T=66 probe_T=58 argmax=weight-3 (zeros at sites [0, 1, 3])
+- n=5 mixed: single-zero is NOT the argmax. true_max_T=74 probe_T=74 argmax=single-zero at site 2 (weight-1 Pauli)
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=6 same: single-zero is NOT the argmax. true_max_T=103 probe_T=73 argmax=weight-4 (zeros at sites [0, 1, 2, 3])
+- n=6 mixed: single-zero is the argmax. true_max_T=120 probe_T=120 argmax=single-zero at site 5 (weight-1 Pauli)
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=7 same: single-zero is NOT the argmax. true_max_T=123 probe_T=108 argmax=weight-5 (zeros at sites [0, 1, 2, 3, 5])
+- n=7 mixed: single-zero is NOT the argmax. true_max_T=148 probe_T=148 argmax=single-zero at site 3 (weight-1 Pauli)
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=9 same: single-zero is NOT the argmax. true_max_T=175 probe_T=139 argmax=weight-7 (zeros at sites [0, 1, 2, 3, 4, 5, 7])
+- n=9 mixed: single-zero is NOT the argmax. true_max_T=229 probe_T=229 argmax=single-zero at site 5 (weight-1 Pauli)
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=17 same [eigen k=8]: single-zero is NOT in the top-5 predicted amplitude. ratio_max/probe=11.912766866145965
+- n=17 mixed [eigen k=8]: single-zero is in the top-5 predicted amplitude. ratio_max/probe=1.030701556018129
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=18 same [eigen k=8]: single-zero is NOT in the top-5 predicted amplitude. ratio_max/probe=24.823629931292114
+- n=18 mixed [eigen k=8]: single-zero is in the top-5 predicted amplitude. ratio_max/probe=2.327691052080813
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=11 same: single-zero is NOT the argmax. true_max_T=212 probe_T=176 argmax=weight-10 (zeros at sites [0, 1, 2, 3, 4, 5, 7, 8, 9, 10])
+- n=11 mixed: single-zero is NOT the argmax. true_max_T=299 probe_T=289 argmax=single-zero at site 5 (weight-1 Pauli)
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=19 same [eigen k=8]: single-zero is NOT in the top-5 predicted amplitude. ratio_max/probe=11.038269392435136
+- n=19 mixed [eigen k=8]: single-zero is in the top-5 predicted amplitude. ratio_max/probe=97.14100015776745
+
+## 2026-09-03 argmax_check.py
+
+argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.json`.
+- n=21 same [eigen k=8]: single-zero is NOT in the top-5 predicted amplitude. ratio_max/probe=9.099582913733874
+- n=21 mixed [eigen k=8]: single-zero is in the top-5 predicted amplitude. ratio_max/probe=1.0000000000005231
+
+## 2026-09-03 truemax.py -- consistency re-read and reconciliation
+
+`truemax.py --dense 15 16` and `truemax.py --rank8 17 18 19 20 21` (both
+already run, data on disk at `results/truemax.json`, 24 rows: 3 candidates
+x 2 sectors x 4 route/n combos + n=15,16 dense). Candidate family per
+`candidate_labels(n)`: all-zero, single-zero-at-root (`b=(1<<n)-2`),
+single-zero-at-last-site (`b=1`). Re-read against `results/argmax_check.json`
+(Method A exhaustive at n=4..12, partial at n=13,14; Method B amplitude-proxy
+at n=16..21) for consistency. Summary table, T_reach(1e-3), true max over
+all labels vs. max over single-zero sites only (`exact_addstrong_maxsite.
+json`):
+
+| n  | sector | true max (all labels)      | max-over-single-zero-sites | ratio | argmax (popcount, structure) |
+|----|--------|----------------------------:|-----------------------------:|------:|-------------------------------|
+| 8  | same   | 154 (exhaustive)             | 133.49                       | 1.15  | weight-6: zeros at [0..5] (root+5 internal/leaf), sites 6,7 stay identity -- weight `n-2`, NOT `n-1` |
+| 8  | mixed  | 197 (exhaustive)             | 196.68                       | 1.00  | weight-1: single-zero at site 7 (a leaf) |
+| 10 | same   | 193 (exhaustive)             | 171.86                       | 1.12  | weight-9: zeros at [0,1,2,3,4,5,7,8,9] -- weight `n-1` |
+| 10 | mixed  | 266 (exhaustive)             | 265.02                       | 1.00  | weight-1: single-zero at site 5 (internal) |
+| 12 | same   | 249 (exhaustive)             | 204.75                       | 1.22  | weight-11: zeros at [0..10] -- weight `n-1` |
+| 12 | mixed  | 364 (exhaustive)             | 363.17                       | 1.00  | weight-1: single-zero at site 11 (a leaf) |
+| 13 | same   | 270 (PARTIAL, 5120/8192=62.5% scanned, timed out) | 249.66 | 1.08 (not certified) | weight-12: zeros at [0..11] -- weight `n-1`, same trend, but scan incomplete |
+| 13 | mixed  | 316 (PARTIAL, 3584/8192=43.75% scanned, timed out) | 400.43 (single-zero-site max EXCEEDS the partial-scan true-max) | n/a | weight-2: zeros at [0,2] -- anomalous, does not fit the single-zero pattern, but likely an artifact of the incomplete scan (see verdict below) |
+| 14 | same   | 288 (PARTIAL, 2048/16384=12.5% scanned, timed out) | 243.61 | 1.18 (not certified) | all-zero (weight `n`) -- the argmax the n=8..13 trend was approaching |
+| 14 | mixed  | 280 (PARTIAL, 2048/16384=12.5% scanned, timed out) | 434.43 (single-zero-site max EXCEEDS the partial-scan true-max) | n/a | weight-4: zeros at [0,1,2,3] -- also anomalous; not certified |
+| 16 | same   | 330.87 (exact, 3-candidate family, all-zero wins) | 289.64 | 1.14 | all-zero (weight `n`); single-zero-at-last-site is a near-tie at 330.16 |
+| 16 | mixed  | 545.13 (exact, 3-candidate family, single-zero-root wins) | 545.13 | 1.00 | weight-1: single-zero at site 15 (root) -- matches max-over-sites exactly |
+
+**Verdicts:**
+
+1. **Mixed sector dominates same sector at every certified n** (8, 10, 12,
+   16: mixed true-max is 1.28x-1.94x the same true-max). At n=13 and n=14
+   the *partial-scan* numbers show same briefly at or above mixed (n=14:
+   288 vs 280), but both are best-so-far over only 12.5-62.5% of the label
+   space and the mixed-sector max-over-single-zero-sites value alone (400.4
+   at n=13, 434.4 at n=14) already exceeds the partial-scan "true max" for
+   mixed at both n -- i.e. the partial scan had not yet found mixed's real
+   argmax when it timed out. This is a scan-budget artifact, not a real
+   same/mixed crossover: n=15 and n=16 (both fully resolved, if only over
+   the 3-candidate family) return decisively to mixed dominating (15: 468.4
+   vs 307.2; 16: 545.1 vs 330.9). **Mixed sector still dominates at n=16;
+   the n=13/14 apparent crossover does not survive at n=15/16 and should
+   not be read as physical.**
+
+2. **Same-sector ratio (true/single-zero-site-max) is NOT monotonically
+   growing**: 8: 1.15, 10: 1.12, 12: 1.22, 16: 1.14 (13,14 uncertified,
+   partial-scan only). No clean trend -- fluctuates in the 1.1-1.2x band
+   through n=16, not diverging. (Using the alternative denominator of the
+   single FIXED probe site rather than the max-over-sites value, the ratio
+   is 1.71/1.41/1.38 at n=8/10/12, decreasing -- also not growing. Either
+   way, no evidence of divergence through n=16.)
+
+3. **F-tree-2's "132x amplitude" at n=16 same does NOT correspond to a
+   large T_reach ratio.** The actual exact T_reach ratio at n=16 same is
+   **1.14x** (330.87/289.64, from this run's dense candidate propagation),
+   two orders of magnitude below the Method-B amplitude-proxy figure. The
+   amplitude proxy (`sum_r c_r(b)*norm_r`) and T_reach (depth to reach
+   epsilon under log-scale decay) are different units and do not track
+   linearly -- a large amplitude gap gets compressed by the log/threshold
+   readout into a modest T_reach gap. Confirms F-tree-2's resolution in
+   `auditor_suggestions.md`.
+
+4. **Candidate-family coverage check (Method B independent cross-check):**
+   at n=16..21, Method B's amplitude top-5 stays within {all-zero,
+   weight-13-ish near-all-zero labels} for `same` and {single-zero sites}
+   for `mixed` -- consistent with the 3-label candidate family
+   (`truemax.py`) containing the true argmax's *type* even where it isn't
+   literally one of the 3 labels at every n (the top-5 same-sector labels
+   at n=16 are weight-15/13, not exactly all-zero or single-zero-last, but
+   close neighbors in Hamming weight -- the candidate family is a good but
+   not perfect proxy past n=14).

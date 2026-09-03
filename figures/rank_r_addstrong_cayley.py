@@ -51,6 +51,12 @@ EPS = 1e-3
 #: rank kept for the truncated route.  Top-level constant, not a magic 8.
 RANK = 8
 
+#: how the random_regular series' vertical bars are drawn: 'sem' (standard
+#: error of the mean over seeds, std/sqrt(k) with ddof=1, no bar when k=1 --
+#: the default) or 'minmax' (the old min-max-over-seeds range). Either way
+#: the min-max range is kept in the companion JSON for the record.
+BAR_MODE = 'sem'
+
 #: `(cell-family-name-as-written-in-rank_r_sweep-rows, plot label)`.  The
 #: sweep's `rec['family']` is the folder under `families/`, e.g.
 #: `graphs/hypercube` -- see `shared/registry.py:folder`.
@@ -301,9 +307,12 @@ def load_random_regular_dense_exact(d=RANDOM_REGULAR_D):
     to `RANDOM_REGULAR_D` (this figure's series is one fixed degree, not a
     family swept over `d`). Per `(n, seed)`, `additive_strong` is `max` over
     sectors (same convention as every other series here); per `n`, the
-    figure plots the MEAN over seeds with a vertical MIN-MAX bar across
-    seeds, so a single random instance is never mistaken for the family's
-    typical behaviour. Returns `[(n, mean_T, lo_T, hi_T, n_seeds), ...]`. """
+    figure plots the MEAN over seeds with a vertical bar across seeds (see
+    `BAR_MODE`: standard error of the mean by default, min-max kept
+    alongside it always in the returned tuple and the companion JSON), so a
+    single random instance is never mistaken for the family's typical
+    behaviour. Returns `[(n, mean_T, lo_T, hi_T, sem_T, n_seeds), ...]`;
+    `sem_T` is `None` when only one seed contributed. """
     if not os.path.exists(RANDOM_REGULAR_EXACT_PATH):
         return []
     doc = json.load(open(RANDOM_REGULAR_EXACT_PATH))
@@ -321,7 +330,9 @@ def load_random_regular_dense_exact(d=RANDOM_REGULAR_D):
     for (n, seed), T in by_ns.items():
         by_n.setdefault(n, []).append(T)
     return sorted((n, float(np.mean(Ts)), float(min(Ts)), float(max(Ts)),
-                  len(Ts)) for n, Ts in by_n.items())
+                  (float(np.std(Ts, ddof=1) / np.sqrt(len(Ts)))
+                   if len(Ts) > 1 else None), len(Ts))
+                 for n, Ts in by_n.items())
 
 
 def load_random_regular_rank_r_points(family_folder=RANDOM_REGULAR_FAMILY):
@@ -341,10 +352,11 @@ def load_random_regular_rank_r_points(family_folder=RANDOM_REGULAR_FAMILY):
     `(family, n, sector, seed)`. Per `(n, seed)`: worst-sector `T` at
     `RANK`, OPEN if `RANK` is illegal in a sector or a sector is missing --
     same rule as `load_rank_r_points`. Per `n`: MEAN over seeds with a
-    MIN-MAX bar across seeds; a point is additionally OPEN if only ONE seed
-    contributed at that `n` (the spread itself is then undefined, so "open"
-    is the only honest marker). Returns
-    `[(n, mean_T, lo_T, hi_T, n_seeds, is_open), ...]`. """
+    vertical bar across seeds (see `BAR_MODE`; min-max kept alongside the
+    SEM always); a point is additionally OPEN if only ONE seed contributed
+    at that `n` (the spread itself is then undefined, so "open" is the only
+    honest marker, and `sem_T` is `None`). Returns
+    `[(n, mean_T, lo_T, hi_T, sem_T, n_seeds, is_open), ...]`. """
     local_glob = sorted(glob.glob(
         f'{ROOT}/families/graphs/random_regular/results/rank8_n*_seed*.json'))
     sources = [(f, 2) for f in local_glob]
@@ -390,8 +402,9 @@ def load_random_regular_rank_r_points(family_folder=RANDOM_REGULAR_FAMILY):
     for n, recs in sorted(by_n.items()):
         Ts = [r['T'] for r in recs]
         open_ = (len(recs) == 1) or any(r['open'] for r in recs)
+        sem = float(np.std(Ts, ddof=1) / np.sqrt(len(Ts))) if len(Ts) > 1 else None
         out.append((n, float(np.mean(Ts)), float(min(Ts)), float(max(Ts)),
-                    len(recs), open_))
+                    sem, len(recs), open_))
     return out
 
 
@@ -414,8 +427,9 @@ def load_random_regular_dense_exact_maxsite(d=RANDOM_REGULAR_D):
     max-over-sectors. `d` is fixed to `RANDOM_REGULAR_D`. Per `(n, seed)`,
     `additive_strong` is `max` over sectors (same convention as every other
     series here); per `n`, the figure plots the MEAN over seeds with a
-    vertical MIN-MAX bar across seeds. Returns `[(n, mean_T, lo_T, hi_T,
-    n_seeds), ...]`, `[]` if the file does not exist yet. """
+    vertical bar across seeds (see `BAR_MODE`; min-max kept alongside the
+    SEM always). Returns `[(n, mean_T, lo_T, hi_T, sem_T, n_seeds), ...]`,
+    `[]` if the file does not exist yet. """
     if not os.path.exists(RANDOM_REGULAR_EXACT_MAXSITE_PATH):
         return []
     doc = json.load(open(RANDOM_REGULAR_EXACT_MAXSITE_PATH))
@@ -433,7 +447,9 @@ def load_random_regular_dense_exact_maxsite(d=RANDOM_REGULAR_D):
     for (n, seed), T in by_ns.items():
         by_n.setdefault(n, []).append(T)
     return sorted((n, float(np.mean(Ts)), float(min(Ts)), float(max(Ts)),
-                  len(Ts)) for n, Ts in by_n.items())
+                  (float(np.std(Ts, ddof=1) / np.sqrt(len(Ts)))
+                   if len(Ts) > 1 else None), len(Ts))
+                 for n, Ts in by_n.items())
 
 
 def load_random_regular_rank_r_points_maxsite(family_folder=RANDOM_REGULAR_FAMILY):
@@ -451,9 +467,10 @@ def load_random_regular_rank_r_points_maxsite(family_folder=RANDOM_REGULAR_FAMIL
     `additive_strong` is `max` over the two sectors' `T_reach_argmax_site`
     (OPEN if a sector's row or its `T_reach_argmax_site` is missing, since
     the sector-max is not trustworthy without both); per `n`, MEAN over
-    seeds with a MIN-MAX bar across seeds (OPEN if only one seed
-    contributed). Returns `[(n, mean_T, lo_T, hi_T, n_seeds, is_open),
-    ...]`, `[]` if no matching files exist yet. """
+    seeds with a vertical bar across seeds (see `BAR_MODE`; OPEN if only
+    one seed contributed, min-max kept alongside the SEM always). Returns
+    `[(n, mean_T, lo_T, hi_T, sem_T, n_seeds, is_open), ...]`, `[]` if no
+    matching files exist yet. """
     local_glob = sorted(glob.glob(
         f'{ROOT}/families/graphs/random_regular/results/'
         'rank8_maxsite_n*_seed*.json'))
@@ -491,9 +508,32 @@ def load_random_regular_rank_r_points_maxsite(family_folder=RANDOM_REGULAR_FAMIL
     for n, recs in sorted(by_n.items()):
         Ts = [r['T'] for r in recs]
         open_ = (len(recs) == 1) or any(r['open'] for r in recs)
+        sem = float(np.std(Ts, ddof=1) / np.sqrt(len(Ts))) if len(Ts) > 1 else None
         out.append((n, float(np.mean(Ts)), float(min(Ts)), float(max(Ts)),
-                    len(recs), open_))
+                    sem, len(recs), open_))
     return out
+
+
+def _rr_yerr(Ts, Ts_lo, Ts_hi, Ts_sem, ks):
+    """ Vertical-bar half-widths for a random_regular series, per
+    `BAR_MODE`. `Ts`, `Ts_lo`, `Ts_hi` are already gates-per-site (divided
+    by `n`); `Ts_sem` is the SEM in the SAME already-divided units, `None`
+    entries (single-seed points) becoming a zero-length bar either way.
+    'minmax' reproduces the original min-max-over-seeds bar; 'sem' is
+    std/sqrt(k) with ddof=1, no visible bar when `k == 1`. """
+    if BAR_MODE == 'minmax':
+        return np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+    sem = np.array([0.0 if (s is None or k <= 1) else s
+                    for s, k in zip(Ts_sem, ks)])
+    return sem
+
+
+def _rr_annotate_k(ax, ns, Ts, ks):
+    """ Tiny "k=<seed count>" label next to each random_regular point. """
+    for x, y, k in zip(ns, Ts, ks):
+        ax.annotate(f'k={int(k)}', (x, y), xytext=(3, 3),
+                    textcoords='offset points', fontsize=5, alpha=.7,
+                    zorder=4)
 
 
 def main():
@@ -539,13 +579,18 @@ def main():
         means = np.array([p[1] for p in rr_rank_pts])
         los = np.array([p[2] for p in rr_rank_pts])
         his = np.array([p[3] for p in rr_rank_pts])
-        openm = np.array([p[5] for p in rr_rank_pts])
+        sems = np.array([p[4] for p in rr_rank_pts], dtype=object)
+        ks = np.array([p[5] for p in rr_rank_pts])
+        openm = np.array([p[6] for p in rr_rank_pts])
         Ts = means / ns
         Ts_lo = los / ns
         Ts_hi = his / ns
-        yerr = np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+        Ts_sem = np.array([None if s is None else s / n
+                           for s, n in zip(sems, ns)], dtype=object)
+        yerr = _rr_yerr(Ts, Ts_lo, Ts_hi, Ts_sem, ks)
         ax.errorbar(ns, Ts, yerr=yerr, color=c, lw=FS.LW, zorder=2,
                     fmt='none', capsize=2.5, elinewidth=1.0)
+        _rr_annotate_k(ax, ns, Ts, ks)
         if (~openm).any():
             ax.plot(ns[~openm], Ts[~openm], color=c, marker='o', ls='none',
                     ms=FS.MS / 2, zorder=3, label=f'rank {RANK}: random_regular '
@@ -568,13 +613,18 @@ def main():
         means = np.array([p[1] for p in rr_maxsite_pts])
         los = np.array([p[2] for p in rr_maxsite_pts])
         his = np.array([p[3] for p in rr_maxsite_pts])
-        openm = np.array([p[5] for p in rr_maxsite_pts])
+        sems = np.array([p[4] for p in rr_maxsite_pts], dtype=object)
+        ks = np.array([p[5] for p in rr_maxsite_pts])
+        openm = np.array([p[6] for p in rr_maxsite_pts])
         Ts = means / ns
         Ts_lo = los / ns
         Ts_hi = his / ns
-        yerr = np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+        Ts_sem = np.array([None if s is None else s / n
+                           for s, n in zip(sems, ns)], dtype=object)
+        yerr = _rr_yerr(Ts, Ts_lo, Ts_hi, Ts_sem, ks)
         ax.errorbar(ns, Ts, yerr=yerr, color=c, lw=FS.LW, zorder=2,
                     fmt='none', capsize=2.5, elinewidth=1.0)
+        _rr_annotate_k(ax, ns, Ts, ks)
         if (~openm).any():
             ax.plot(ns[~openm], Ts[~openm], color=c, marker='s', ls='none',
                     ms=FS.MS / 2, zorder=3, label=rr_maxsite_label)
@@ -682,13 +732,18 @@ def main():
         means = np.array([p[1] for p in rr_exact_pts])
         los = np.array([p[2] for p in rr_exact_pts])
         his = np.array([p[3] for p in rr_exact_pts])
+        sems = np.array([p[4] for p in rr_exact_pts], dtype=object)
+        ks = np.array([p[5] for p in rr_exact_pts])
         Ts = means / ns
         Ts_lo = los / ns
         Ts_hi = his / ns
-        yerr = np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+        Ts_sem = np.array([None if s is None else s / n
+                           for s, n in zip(sems, ns)], dtype=object)
+        yerr = _rr_yerr(Ts, Ts_lo, Ts_hi, Ts_sem, ks)
         ax.errorbar(ns, Ts, yerr=yerr, color=c, ls='-', lw=1.3, alpha=.9,
                     marker='h', ms=3.3, mfc=c, mec=c, capsize=2.5,
                     elinewidth=1.0, zorder=2, label=rr_exact_label)
+        _rr_annotate_k(ax, ns, Ts, ks)
 
     # site-selected (max-over-sites) sibling of the block above -- guarded,
     # no points until `exact_addstrong_maxsite.json` exists.
@@ -703,13 +758,18 @@ def main():
         means = np.array([p[1] for p in rr_exact_maxsite_pts])
         los = np.array([p[2] for p in rr_exact_maxsite_pts])
         his = np.array([p[3] for p in rr_exact_maxsite_pts])
+        sems = np.array([p[4] for p in rr_exact_maxsite_pts], dtype=object)
+        ks = np.array([p[5] for p in rr_exact_maxsite_pts])
         Ts = means / ns
         Ts_lo = los / ns
         Ts_hi = his / ns
-        yerr = np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+        Ts_sem = np.array([None if s is None else s / n
+                           for s, n in zip(sems, ns)], dtype=object)
+        yerr = _rr_yerr(Ts, Ts_lo, Ts_hi, Ts_sem, ks)
         ax.errorbar(ns, Ts, yerr=yerr, color=c, ls='-', lw=1.3, alpha=.9,
                     marker='*', ms=5, mfc=c, mec=c, capsize=2.5,
                     elinewidth=1.0, zorder=2, label=rr_exact_maxsite_label)
+        _rr_annotate_k(ax, ns, Ts, ks)
 
     # faint guide lines through the path model point at n=16, proportional
     # to ln n and n -- slope references for gates/site, not fits.  Anchored
@@ -794,6 +854,7 @@ def main():
     payload = {
         'rank': RANK,
         'eps': EPS,
+        'bar_mode': BAR_MODE,
         'series': {
             f'rank {RANK}: {label}': [
                 {'n': n, 'T': T, 'illegal_in_a_sector': bool(op)}
@@ -807,19 +868,21 @@ def main():
             {'n': p[0], 'T': p[1], 'single_sector_only': bool(p[2]) if len(p) > 2 else False}
             for p in pts]
     payload['series'][f'rank {RANK}: random_regular'] = [
-        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_,
-         'is_open': bool(op)}
-        for n, mT, lo, hi, ns_, op in rr_rank_pts]
+        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'sem_T': sem,
+         'n_seeds': ns_, 'is_open': bool(op)}
+        for n, mT, lo, hi, sem, ns_, op in rr_rank_pts]
     payload['series'][rr_exact_label] = [
-        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_}
-        for n, mT, lo, hi, ns_ in rr_exact_pts]
+        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'sem_T': sem,
+         'n_seeds': ns_}
+        for n, mT, lo, hi, sem, ns_ in rr_exact_pts]
     payload['series'][rr_maxsite_label] = [
-        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_,
-         'is_open': bool(op)}
-        for n, mT, lo, hi, ns_, op in rr_maxsite_pts]
+        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'sem_T': sem,
+         'n_seeds': ns_, 'is_open': bool(op)}
+        for n, mT, lo, hi, sem, ns_, op in rr_maxsite_pts]
     payload['series'][rr_exact_maxsite_label] = [
-        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_}
-        for n, mT, lo, hi, ns_ in rr_exact_maxsite_pts]
+        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'sem_T': sem,
+         'n_seeds': ns_}
+        for n, mT, lo, hi, sem, ns_ in rr_exact_maxsite_pts]
     with open(out_json, 'w') as f:
         json.dump(payload, f, indent=1)
 

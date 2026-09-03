@@ -27,6 +27,8 @@ families/
     hypercube/
     cayley/
     random_regular/
+    tree/
+    clique_path/
 ```
 
 This is the full set we care to handle for now. Adding an architecture is a
@@ -50,6 +52,19 @@ cells of:
 | hypercube | `graphs/hypercube` | — | — |
 | cayley | `graphs/cayley` | — | — |
 | random regular | `graphs/random_regular` | — | — |
+| tree | `graphs/tree` | — | — |
+| clique path | `graphs/clique_path` | — | — |
+
+**`graphs/clique_path` is the fourth corner of a degree x locality 2x2.**
+`complete`/`star` are high degree and not geometrically local; `path`/`cycle`
+are low degree and local; `hypercube`/`lps`/`random_regular` are high degree
+and NOT geometrically local (small-world). `clique_path` -- `m` cliques of
+size `k`, consecutive cliques joined by a complete bipartite graph -- is high
+degree (`O(k)`) but geometrically local: a 1D chain of `m` mean-field blocks.
+`k -> infinity` at fixed `m` gives a chain of complete graphs; `m ->
+infinity` at fixed `k` gives a path of mean-field patches. It is also the
+high-degree, shallow-lightcone foil to the low-degree, deep-lightcone
+question `graphs/tree` studies.
 
 **Sharing a row does not make two families the same.** `brickwork/open_boundary`
 and `graphs/path` sit on the same connectivity but are different ensembles: the
@@ -87,6 +102,7 @@ propagate the old name.
 | `brickwork/open_boundary` | shares path connectivity with `graphs/path` — **not the same family**. Upstream has no unqualified name for it; see below. |
 | `brickwork_open`, `brickwork_periodic` | our names. **Upstream's bare `brickwork` means PERIODIC** — `periodic=True` is its default and `architectures()` calls it bare — while the Belkin paper's 50-qubit figure is the **open** one. `registry.translate('brickwork')` refuses the bare name, and that refusal is doing real work. |
 | `brickwork/periodic_boundary` | shares cycle connectivity with `graphs/cycle` — **not the same family** |
+| `graphs/clique_path` | "row of cliques", "blow-up of the path by a clique". Not upstream; see below. |
 
 `PM` and `PCG` are synonyms, both denoting the perfect-matching ensemble.
 **Perfect Matching is the name currently preferred in the literature**, which is

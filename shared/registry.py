@@ -55,7 +55,7 @@ import importlib
 #: NOT a third axis -- it is a choice within connectivity, open selecting
 #: `path` and periodic selecting `cycle`.
 CONNECTIVITIES = ('path', 'cycle', 'complete', 'star', 'lps', 'hypercube',
-                  'prism', 'cayley', 'random_regular')
+                  'prism', 'cayley', 'random_regular', 'tree', 'clique_path')
 
 #: Axis 2: how a layer is drawn from that graph.  This column is doing real
 #: work: `graphs/path` and `brickwork/open_boundary` share a connectivity and
@@ -102,6 +102,8 @@ GRID = {
     ('prism', 'edge_averaged'): 'graphs/prism',
     ('cayley', 'edge_averaged'): 'graphs/cayley',
     ('random_regular', 'edge_averaged'): 'graphs/random_regular',
+    ('tree', 'edge_averaged'): 'graphs/tree',
+    ('clique_path', 'edge_averaged'): 'graphs/clique_path',
     ('path', 'alternating_disjoint'): 'brickwork/open_boundary',
     ('cycle', 'alternating_disjoint'): 'brickwork/periodic_boundary',
     ('complete', 'uniform_random_matching'): 'perfect_matching',
@@ -137,7 +139,9 @@ ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('hypercube', 'edge_averaged'),
                     ('prism', 'edge_averaged'),
                     ('cayley', 'edge_averaged'),
-                    ('random_regular', 'edge_averaged')})
+                    ('random_regular', 'edge_averaged'),
+                    ('tree', 'edge_averaged'),
+                    ('clique_path', 'edge_averaged')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our
@@ -163,6 +167,9 @@ ALIASES = {
     'prism': ('prism', 'edge_averaged'),
     'cayley': ('cayley', 'edge_averaged'),
     'random_regular': ('random_regular', 'edge_averaged'),
+    'tree': ('tree', 'edge_averaged'),
+    'clique_path': ('clique_path', 'edge_averaged'),
+    'row_of_cliques': ('clique_path', 'edge_averaged'),
     'brickwork_open': ('path', 'alternating_disjoint'),
     'brickwork_periodic': ('cycle', 'alternating_disjoint'),
     'pcg': ('complete', 'uniform_random_matching'),

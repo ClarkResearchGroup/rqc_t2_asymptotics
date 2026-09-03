@@ -92,11 +92,14 @@ CELLS = {
     'random_regular': ('random_regular', 'edge_averaged'),
     'cycle': ('cycle', 'edge_averaged'),
     'path': ('path', 'edge_averaged'),
+    'tree': ('tree', 'edge_averaged'),
+    'clique_path': ('clique_path', 'edge_averaged'),
 }
 
 FAMILY_FOLDER = {
     'hypercube': 'hypercube', 'prism': 'prism', 'cayley': 'cayley',
     'random_regular': 'random_regular', 'cycle': 'cycle', 'path': 'path',
+    'tree': 'tree', 'clique_path': 'clique_path',
 }
 
 

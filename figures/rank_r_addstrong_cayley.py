@@ -514,6 +514,78 @@ def load_random_regular_rank_r_points_maxsite(family_folder=RANDOM_REGULAR_FAMIL
     return out
 
 
+TREE_EXACT_MAXSITE_PATH = (
+    f'{ROOT}/families/graphs/tree/results/exact_addstrong_maxsite.json')
+TREE_D = 2
+
+
+def load_tree_dense_exact_maxsite(d=TREE_D):
+    """ `graphs/tree`'s max-over-sites exact series -- same schema as
+    `load_random_regular_dense_exact_maxsite` (`exact_addstrong_maxsite.json`,
+    rows carrying `n, d, sector, T_reach_max_over_sites`) but NO SEED AXIS:
+    `graphs/tree` names one canonical deterministic graph at each `n`
+    (`ensemble.py`'s BFS-fill construction), unlike `random_regular`'s
+    seeded draws, so there is nothing to average over seeds and this loader
+    returns plain 3-tuples `(n, T, is_open)` -- the same shape
+    `_load_dense_exact_by_family` returns for `hypercube`/`cycle`/`prism`/
+    `cayley` -- rather than the mean/lo/hi/sem/n_seeds 6-tuple the
+    random_regular loader needs. `additive_strong` at one `n` is `max` over
+    sectors; a point is OPEN if only one sector's row is present. Guarded:
+    `[]` until `exact_addstrong.py`'s output exists. """
+    if not os.path.exists(TREE_EXACT_MAXSITE_PATH):
+        return []
+    doc = json.load(open(TREE_EXACT_MAXSITE_PATH))
+    rows = doc['rows'] if isinstance(doc, dict) else doc
+    by_n = {}
+    for r in rows:
+        if r.get('d') != d:
+            continue
+        T = r.get('T_reach_max_over_sites')
+        if T is None:
+            continue
+        n = r['n']
+        sector = r.get('sector')
+        rec = by_n.setdefault(n, {'T': None, 'sectors': set()})
+        rec['T'] = T if rec['T'] is None else max(rec['T'], T)
+        rec['sectors'].add(sector)
+    return sorted((n, rec['T'], rec['sectors'] != {'same', 'mixed'})
+                 for n, rec in by_n.items())
+
+
+def load_tree_rank_r_points_maxsite():
+    """ `graphs/tree`'s site-selected rank-8 series -- same schema as
+    `load_random_regular_rank_r_points_maxsite` (`rank8_maxsite_n<n>.json`,
+    written by `families/graphs/tree/rank8_maxsite.py`, top-level `n` and a
+    `rows` dict keyed by sector, each row carrying `T_reach_argmax_site`)
+    but NO SEED AXIS (module docstring above) -- one file per `n`, not per
+    `(n, seed)`, and this loader returns plain 3-tuples `(n, T, is_open)`
+    instead of a seed-averaged 6-tuple. `additive_strong` at one `n` is
+    `max` over the two sectors' `T_reach_argmax_site`; OPEN if a sector's
+    row or its `T_reach_argmax_site` is missing. Guarded: `[]` until
+    `rank8_maxsite.py`'s output exists. """
+    local_glob = sorted(glob.glob(
+        f'{ROOT}/families/graphs/tree/results/rank8_maxsite_n*.json'))
+    out = []
+    for path in local_glob:
+        with open(path) as f:
+            doc = json.load(f)
+        n = doc.get('n')
+        rows = doc.get('rows', {})
+        Ts = []
+        missing = False
+        for sector in ('same', 'mixed'):
+            row = rows.get(sector)
+            T = row.get('T_reach_argmax_site') if row else None
+            if T is None:
+                missing = True
+                continue
+            Ts.append(T)
+        if not Ts:
+            continue
+        out.append((n, max(Ts), missing))
+    return sorted(out)
+
+
 def _rr_yerr(Ts, Ts_lo, Ts_hi, Ts_sem, ks):
     """ Vertical-bar half-widths for a random_regular series, per
     `BAR_MODE`. `Ts`, `Ts_lo`, `Ts_hi` are already gates-per-site (divided
@@ -564,6 +636,31 @@ def main():
         if openm.all():
             ax.plot([], [], color=c, marker='o', ls='-', lw=FS.LW,
                     ms=FS.MS / 2, label=f'rank {RANK}: {label}')
+
+    # `tree` (d=TREE_D)'s site-selected rank-8 series -- NO seed axis
+    # (`load_tree_rank_r_points_maxsite`'s docstring), so this is plotted
+    # exactly like the CAYLEY-loop families above (plain (n, T, is_open)
+    # 3-tuples, no bars) rather than random_regular's seed-averaged block
+    # below. Guarded -- no points until `rank8_maxsite_n*.json` files exist.
+    tree_maxsite_label = f'rank {RANK}: tree $d={TREE_D}$, max over sites'
+    tree_maxsite_pts = load_tree_rank_r_points_maxsite()
+    found[tree_maxsite_label] = len(tree_maxsite_pts)
+    if tree_maxsite_pts:
+        c = PALETTE[ci % len(PALETTE)]
+        ci += 1
+        ns = np.array([p[0] for p in tree_maxsite_pts])
+        Ts = np.array([p[1] for p in tree_maxsite_pts]) / ns
+        openm = np.array([p[2] for p in tree_maxsite_pts])
+        ax.plot(ns, Ts, color=c, lw=FS.LW, zorder=2)
+        ax.plot(ns[~openm], Ts[~openm], color=c, marker='o', ls='none',
+                ms=FS.MS / 2, zorder=3, label=tree_maxsite_label)
+        if openm.any():
+            ax.plot(ns[openm], Ts[openm], color=c, marker='o', ls='none',
+                    ms=FS.MS / 2, mfc='none', mew=1.1, zorder=3,
+                    label=f'{tree_maxsite_label} (single sector)')
+        if openm.all():
+            ax.plot([], [], color=c, marker='o', ls='-', lw=FS.LW,
+                    ms=FS.MS / 2, label=tree_maxsite_label)
 
     # `random_regular` (d=RANDOM_REGULAR_D) is seed-averaged, unlike the
     # other Cayley families above: MEAN over seeds per n, MIN-MAX bar across
@@ -663,6 +760,8 @@ def main():
          load_prism_dense_exact(), 'exact'),
         ('cayley: exact (dense)',
          load_cayley_dense_exact(), 'exact'),
+        (f'tree $d={TREE_D}$: exact, max over sites',
+         load_tree_dense_exact_maxsite(), 'exact'),
     ]
     #: distinct MARKER per 'exact' series (colour is already distinct via
     #: PALETTE cycling below) -- default 's' for any exact series not named
@@ -883,6 +982,9 @@ def main():
         {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'sem_T': sem,
          'n_seeds': ns_}
         for n, mT, lo, hi, sem, ns_ in rr_exact_maxsite_pts]
+    payload['series'][tree_maxsite_label] = [
+        {'n': n, 'T': T, 'single_sector_only': bool(op)}
+        for n, T, op in tree_maxsite_pts]
     with open(out_json, 'w') as f:
         json.dump(payload, f, indent=1)
 

@@ -89,3 +89,10 @@ Expected ~20-25 min (the `same`-sector run at the same `n` took 1232s) and
 under 1 GiB RSS (`same` peaked at 483 MB). On completion it will merge a
 `sym_tc n=24 mixed` row into `results/exact_addstrong.json` alongside the
 three rows already there, leaving them untouched.
+## 2026-09-02 argmax_check.py
+
+Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for additive_strong, per sector? (2 row(s), `families/graphs/cayley/results/argmax_check.json`)
+
+- n=6 same: single-zero is NOT the argmax: true max T_reach=51 (label: all-zero) vs probe T_reach=31 (ratio 1.645x)
+- n=6 mixed: single-zero (this site) IS the argmax (T_reach=62, tied with the global max)
+

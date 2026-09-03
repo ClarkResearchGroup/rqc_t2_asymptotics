@@ -228,3 +228,16 @@ units explicitly.
 7. Single query label only (`b=(1<<n)-2`), same caveat the README already
    carries; mixed-sector truncation drift up to `2.7e-3` at `n=16` noted
    there, not re-derived here.
+## 2026-09-02 argmax_check.py
+
+Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for additive_strong, per sector? (8 row(s), `families/graphs/prism/results/argmax_check.json`)
+
+- n=8 same: single-zero is NOT the argmax: true max T_reach=71 (label: all-zero) vs probe T_reach=51 (ratio 1.392x)
+- n=8 mixed: single-zero (this site) IS the argmax (T_reach=92, tied with the global max)
+- n=10 same: single-zero is NOT the argmax: true max T_reach=92 (label: all-zero) vs probe T_reach=71 (ratio 1.296x)
+- n=10 mixed: single-zero (this site) IS the argmax (T_reach=128, tied with the global max)
+- n=12 same: single-zero is NOT the argmax: true max T_reach=114 (label: all-zero) vs probe T_reach=91 (ratio 1.253x)
+- n=12 mixed: single-zero (this site) IS the argmax (T_reach=169, tied with the global max)
+- n=16 same [Method B, eigen k=8]: single-zero is NOT the top label: ratio max/probe amplitude = 56.132, top label = weight-15 (zeros at sites [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+- n=16 mixed [Method B, eigen k=8]: single-zero IS the (tied) top-amplitude label
+

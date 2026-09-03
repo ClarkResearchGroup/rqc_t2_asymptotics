@@ -54,6 +54,13 @@ RANK = 8
 #: `(cell-family-name-as-written-in-rank_r_sweep-rows, plot label)`.  The
 #: sweep's `rec['family']` is the folder under `families/`, e.g.
 #: `graphs/hypercube` -- see `shared/registry.py:folder`.
+#: `hypercube`/`cycle`/`prism` read off a single query label
+#: (`b=(1<<n)-2`, the weight-1 Pauli row), not a max over labels, but
+#: `families/graphs/argmax_check.py` (`results/argmax_check.json`) verified
+#: for these vertex-transitive families that the single-zero label IS the
+#: mixed-sector argmax and mixed dominates same, so this route already gives
+#: the true additive_strong -- no `[single-zero row]` tag needed. `lps`
+#: was never tagged -- its route maxes over the 28 symmetric labels.
 CAYLEY = [
     ('graphs/hypercube', 'hypercube'),
     ('graphs/cycle', 'cycle'),
@@ -388,6 +395,103 @@ def load_random_regular_rank_r_points(family_folder=RANDOM_REGULAR_FAMILY):
     return out
 
 
+RANDOM_REGULAR_EXACT_MAXSITE_PATH = (
+    f'{ROOT}/families/graphs/random_regular/results/'
+    'exact_addstrong_maxsite.json')
+
+
+def load_random_regular_dense_exact_maxsite(d=RANDOM_REGULAR_D):
+    """ Guarded, max-over-sites sibling of `load_random_regular_dense_exact`.
+
+    `families/graphs/random_regular/results/exact_addstrong_maxsite.json`
+    (route `dense_2n_maxsite`), rows carrying `family, n, d, seed, sector,
+    T_reach_0_001` where `T_reach_0_001` is already the MAX over sites for
+    that `(n, seed, sector)` -- unlike the fixed-site file this reruns, this
+    one needs no per-site max here. Same `(n, seed)` -> max-over-sectors,
+    then per-`n` mean/min/max-over-seeds convention as the fixed-site
+    loader. Returns `[(n, mean_T, lo_T, hi_T, n_seeds), ...]`, `[]` if the
+    file does not exist yet. """
+    if not os.path.exists(RANDOM_REGULAR_EXACT_MAXSITE_PATH):
+        return []
+    doc = json.load(open(RANDOM_REGULAR_EXACT_MAXSITE_PATH))
+    rows = doc['rows'] if isinstance(doc, dict) else doc
+    by_ns = {}   # (n, seed) -> max T over sectors
+    for r in rows:
+        if r.get('d') != d:
+            continue
+        T = r.get('T_reach_0_001', r.get('T_reach_0.001'))
+        if T is None:
+            continue
+        key = (r['n'], r.get('seed'))
+        by_ns[key] = T if key not in by_ns else max(by_ns[key], T)
+    by_n = {}
+    for (n, seed), T in by_ns.items():
+        by_n.setdefault(n, []).append(T)
+    return sorted((n, float(np.mean(Ts)), float(min(Ts)), float(max(Ts)),
+                  len(Ts)) for n, Ts in by_n.items())
+
+
+def load_random_regular_rank_r_points_maxsite(family_folder=RANDOM_REGULAR_FAMILY):
+    """ Guarded, site-selected sibling of `load_random_regular_rank_r_points`.
+
+    Source: `families/graphs/random_regular/results/rank8_maxsite_n<n>_
+    seed<s>.json`, same `rank_r_sweep_local`-shaped doc as the fixed-site
+    file but built from the argmax site per `(n, seed, sector)` rather than
+    a fixed one. Same dedup/aggregation rules as the fixed-site loader:
+    per-`(n, seed)` worst-sector `T` at `RANK` (OPEN if `RANK` illegal in a
+    sector or a sector missing), then per-`n` mean/min/max over seeds (OPEN
+    if only one seed contributed). Returns `[(n, mean_T, lo_T, hi_T,
+    n_seeds, is_open), ...]`, `[]` if no matching files exist yet. """
+    local_glob = sorted(glob.glob(
+        f'{ROOT}/families/graphs/random_regular/results/'
+        'rank8_maxsite_n*_seed*.json'))
+    if not local_glob:
+        return []
+    best_source = {}
+    by_ns = {}   # (n, seed) -> {'T':..,'open':bool,'sectors':set()}
+    for path in local_glob:
+        with open(path) as f:
+            doc = json.load(f)
+        for row in doc.get('rows', []):
+            if row.get('family') != family_folder:
+                continue
+            if not row.get('reachable', False):
+                continue
+            n = row.get('n')
+            sector = row.get('sector')
+            seed = row.get('seed')
+            key = (family_folder, n, sector, seed)
+            if key in best_source:
+                continue
+            T_by_r = row.get('T_reach_by_r', {})
+            Tr = T_by_r.get(str(RANK))
+            if Tr is None:
+                continue
+            best_source[key] = True
+            illegal = RANK in row.get('illegal_ranks', [])
+            rec = by_ns.setdefault((n, seed),
+                                   {'T': None, 'open': False, 'sectors': set()})
+            if rec['T'] is None or Tr > rec['T']:
+                rec['T'] = Tr
+            rec['open'] = rec['open'] or illegal
+            rec['sectors'].add(sector)
+    for rec in by_ns.values():
+        if rec['sectors'] != {'same', 'mixed'}:
+            rec['open'] = True
+    by_n = {}
+    for (n, seed), rec in by_ns.items():
+        if rec['T'] is None:
+            continue
+        by_n.setdefault(n, []).append(rec)
+    out = []
+    for n, recs in sorted(by_n.items()):
+        Ts = [r['T'] for r in recs]
+        open_ = (len(recs) == 1) or any(r['open'] for r in recs)
+        out.append((n, float(np.mean(Ts)), float(min(Ts)), float(max(Ts)),
+                    len(recs), open_))
+    return out
+
+
 def main():
     found = {}
 
@@ -441,12 +545,39 @@ def main():
         if (~openm).any():
             ax.plot(ns[~openm], Ts[~openm], color=c, marker='o', ls='none',
                     ms=FS.MS / 2, zorder=3, label=f'rank {RANK}: random_regular '
-                    f'$d={RANDOM_REGULAR_D}$')
+                    f'$d={RANDOM_REGULAR_D}$ [single-zero row]')
         if openm.any():
             ax.plot(ns[openm], Ts[openm], color=c, marker='o', ls='none',
                     ms=FS.MS / 2, mfc='none', mew=1.1, zorder=3,
                     label=f'rank {RANK}: random_regular $d={RANDOM_REGULAR_D}$ '
-                    '(single seed)')
+                    '[single-zero row] (single seed)')
+
+    # site-selected (max-over-sites) sibling of the block above -- guarded,
+    # no points until `rank8_maxsite_n*_seed*.json` files exist.
+    rr_maxsite_label = f'rank {RANK}: random_regular $d={RANDOM_REGULAR_D}$, max over sites'
+    rr_maxsite_pts = load_random_regular_rank_r_points_maxsite()
+    found[rr_maxsite_label] = len(rr_maxsite_pts)
+    if rr_maxsite_pts:
+        c = PALETTE[ci % len(PALETTE)]
+        ci += 1
+        ns = np.array([p[0] for p in rr_maxsite_pts])
+        means = np.array([p[1] for p in rr_maxsite_pts])
+        los = np.array([p[2] for p in rr_maxsite_pts])
+        his = np.array([p[3] for p in rr_maxsite_pts])
+        openm = np.array([p[5] for p in rr_maxsite_pts])
+        Ts = means / ns
+        Ts_lo = los / ns
+        Ts_hi = his / ns
+        yerr = np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+        ax.errorbar(ns, Ts, yerr=yerr, color=c, lw=FS.LW, zorder=2,
+                    fmt='none', capsize=2.5, elinewidth=1.0)
+        if (~openm).any():
+            ax.plot(ns[~openm], Ts[~openm], color=c, marker='s', ls='none',
+                    ms=FS.MS / 2, zorder=3, label=rr_maxsite_label)
+        if openm.any():
+            ax.plot(ns[openm], Ts[openm], color=c, marker='s', ls='none',
+                    ms=FS.MS / 2, mfc='none', mew=1.1, zorder=3,
+                    label=f'{rr_maxsite_label} (single seed)')
 
     # `(label, points, kind)`.  `kind` is `'closed-form'` (a fitted/derived
     # formula, not propagated data -- thin dashed line, small unfilled-style
@@ -455,16 +586,29 @@ def main():
     # docstring above.  `path: exact (dense)`, `hypercube: exact (dense)`
     # and `cycle: exact (dense)` are only added when their source file
     # exists -- none of the three exist as of this run.
+    #: `hypercube`/`cycle`/`prism`/`cayley` exact-dense labels read
+    #: `T_reach_0_001` off the single query label `b=(1<<n)-2`, not a max
+    #: over labels -- but `families/graphs/argmax_check.py`
+    #: (`results/argmax_check.json`) verified for these vertex-transitive
+    #: families that the single-zero label IS the mixed-sector argmax and
+    #: mixed dominates same, so this is already additive_strong: no
+    #: `[single-zero row]` tag. `path`/`complete`/`star` were never tagged --
+    #: their routes already max over labels (path/complete: closed-form
+    #: sector max; star: `stab_orbit_chain` propagated route).
     series_specs = [
         ('path: closed-form rank-2 model', load_path_closed_form(),
          'closed-form'),
         ('path: exact (dense)', load_path_dense_exact(), 'exact'),
         ('complete: closed-form', load_complete_exact(), 'closed-form'),
         ('star: exact', load_star_exact(), 'exact'),
-        ('hypercube: exact (dense)', load_hypercube_dense_exact(), 'exact'),
-        ('cycle: exact (dense)', load_cycle_dense_exact(), 'exact'),
-        ('prism: exact (dense)', load_prism_dense_exact(), 'exact'),
-        ('cayley: exact (dense)', load_cayley_dense_exact(), 'exact'),
+        ('hypercube: exact (dense)',
+         load_hypercube_dense_exact(), 'exact'),
+        ('cycle: exact (dense)',
+         load_cycle_dense_exact(), 'exact'),
+        ('prism: exact (dense)',
+         load_prism_dense_exact(), 'exact'),
+        ('cayley: exact (dense)',
+         load_cayley_dense_exact(), 'exact'),
     ]
     #: distinct MARKER per 'exact' series (colour is already distinct via
     #: PALETTE cycling below) -- default 's' for any exact series not named
@@ -519,10 +663,16 @@ def main():
     # rank-8 sibling above.  Guarded -- no points until its exact-dense file
     # exists.
     rr_exact_pts = load_random_regular_dense_exact()
-    rr_exact_label = f'random_regular $d={RANDOM_REGULAR_D}$: exact (dense)'
+    rr_exact_label = (f'random_regular $d={RANDOM_REGULAR_D}$: exact (dense) '
+                      '[single-zero row]')
     found[rr_exact_label] = len(rr_exact_pts)
     if rr_exact_pts:
-        c = PALETTE[ci % len(PALETTE)]
+        # NOT `PALETTE[ci % len(PALETTE)]`: by this point `ci` has wrapped
+        # past `len(PALETTE)` (12 series plotted, 10-colour palette) and
+        # would land back on PALETTE[1] = '#c00000', the same red already
+        # used by `cycle`'s rank-8 series above. Hardcoded to a colour not
+        # used by any other series in this figure instead.
+        c = '#d81b60'
         ci += 1
         ns = np.array([p[0] for p in rr_exact_pts])
         means = np.array([p[1] for p in rr_exact_pts])
@@ -535,6 +685,27 @@ def main():
         ax.errorbar(ns, Ts, yerr=yerr, color=c, ls='-', lw=1.3, alpha=.9,
                     marker='h', ms=3.3, mfc=c, mec=c, capsize=2.5,
                     elinewidth=1.0, zorder=2, label=rr_exact_label)
+
+    # site-selected (max-over-sites) sibling of the block above -- guarded,
+    # no points until `exact_addstrong_maxsite.json` exists.
+    rr_exact_maxsite_label = (
+        f'random_regular $d={RANDOM_REGULAR_D}$: exact, max over sites')
+    rr_exact_maxsite_pts = load_random_regular_dense_exact_maxsite()
+    found[rr_exact_maxsite_label] = len(rr_exact_maxsite_pts)
+    if rr_exact_maxsite_pts:
+        c = '#00695c'
+        ci += 1
+        ns = np.array([p[0] for p in rr_exact_maxsite_pts])
+        means = np.array([p[1] for p in rr_exact_maxsite_pts])
+        los = np.array([p[2] for p in rr_exact_maxsite_pts])
+        his = np.array([p[3] for p in rr_exact_maxsite_pts])
+        Ts = means / ns
+        Ts_lo = los / ns
+        Ts_hi = his / ns
+        yerr = np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+        ax.errorbar(ns, Ts, yerr=yerr, color=c, ls='-', lw=1.3, alpha=.9,
+                    marker='*', ms=5, mfc=c, mec=c, capsize=2.5,
+                    elinewidth=1.0, zorder=2, label=rr_exact_maxsite_label)
 
     # faint guide lines through the path model point at n=16, proportional
     # to ln n and n -- slope references for gates/site, not fits.  Anchored
@@ -576,6 +747,11 @@ def main():
     ax.set_title(
         r'additive_strong at $\varepsilon=10^{-3}$: gates per site vs $n$',
         fontsize=10.5)
+    fig.text(0.5, 0.965,
+             'random_regular: single-zero row at a fixed site; the argmax '
+             'site varies by instance (underestimate 0-2.4% in T at '
+             'n<=12, ~5% at n=16); max-over-sites rerun pending',
+             ha='center', va='top', fontsize=6.5, color=FS.INK, alpha=.75)
 
     handles, labels = ax.get_legend_handles_labels()
     open_key = Line2D([], [], color=FS.INK, marker='o', ls='none',
@@ -610,6 +786,13 @@ def main():
     payload['series'][rr_exact_label] = [
         {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_}
         for n, mT, lo, hi, ns_ in rr_exact_pts]
+    payload['series'][rr_maxsite_label] = [
+        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_,
+         'is_open': bool(op)}
+        for n, mT, lo, hi, ns_, op in rr_maxsite_pts]
+    payload['series'][rr_exact_maxsite_label] = [
+        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_}
+        for n, mT, lo, hi, ns_ in rr_exact_maxsite_pts]
     with open(out_json, 'w') as f:
         json.dump(payload, f, indent=1)
 

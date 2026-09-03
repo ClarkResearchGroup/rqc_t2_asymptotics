@@ -263,6 +263,14 @@ lumping, and read its structure in S4 representation terms; no n-trend.
 
 Recommendation: (c).
 
+**Flagged by the user (2026-09-02, late)**: all `additive_strong` values for
+hypercube, prism, cayley and random_regular are the TVD of ONE query row,
+`b=(1<<n)-2` (weight-1 Pauli), not the max over labels. That orbit is the
+verified mixed-sector argmax on path, cycle, complete and (among 28 symmetric
+labels) LPS, but has not been checked on the new families; until
+`families/graphs/argmax_check.py` reports, treat those curves as lower
+bounds. Figure legends now say `[single-zero row]`.
+
 **Follow-up (2026-09-02, user):** filed as a standing task in `_agents/TASKS.md` — exploit Aut(Cay(G,S))-equivariance of the label kernel (lem:equivariance) via Stab(b)-orbit lumping, irrep block-diagonalization to reach n=120 (S5), or an S_m transfer-matrix coordinate; not scheduled yet.
 
 **State at session end 2026-09-02:**
@@ -379,6 +387,17 @@ bipartite graphs: high degree, local, lumpable to `(k+1)^m` states) as the
 fourth cell of the degree x locality 2x2 -- not started; (c) audit findings
 F-rr-1..4 applied (`networkx` pinned 3.6.1, explicit seed, fingerprint
 test).
+
+**Argmax check (2026-09-02):** Argmax check done
+(`families/graphs/argmax_check.py`; per-family `results/argmax_check.json`):
+hypercube, prism, cayley, cycle, path -- mixed-sector argmax is the
+single-zero label (tied over sites by vertex-transitivity), same-sector
+argmax is `b=0`, and mixed dominates at every size, so all reported
+`additive_strong` values stand. random_regular -- the argmax is a
+single-zero label but the site varies per instance: fixed-site probe
+underestimates `T_reach` by 0-2.4% at `n<=12` and the amplitude by 1.88x at
+`n=16` seed 0; being rerun as max over sites. Method B (eigenvector
+readout, PATTERN 14) at `n=16` agrees with Method A's labels.
 
 ---
 

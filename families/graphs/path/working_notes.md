@@ -1790,3 +1790,10 @@ thing this project has been burned by twice, so it is recorded as four
 measured numbers and not as a formula. The route to deriving it is the `1/n^2`
 Edgeworth term, i.e. `kappa_6` and `kappa_4^2`, plus the `O(n^-2)` correction
 to `sum_j c_j^4 Lambda''''(0)` from the sines' slow variation.
+## 2026-09-02 argmax_check.py
+
+Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for additive_strong, per sector? (2 row(s), `families/graphs/path/results/argmax_check.json`)
+
+- n=8 same: single-zero is NOT the argmax: true max T_reach=197 (label: weight-6 (zeros at sites [1, 2, 3, 4, 5, 6])) vs probe T_reach=110 (ratio 1.791x)
+- n=8 mixed: single-zero (this site) IS the argmax (T_reach=252, tied with the global max)
+

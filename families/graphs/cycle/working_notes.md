@@ -1025,3 +1025,12 @@ without a live-depth gate is the same shape of error the finding is about.
 ("merge, **stated**" should read "measured `[V]`, `T >= T*(n)` tabulated").
 Reported up. The PDFs (`theory_working_notes.pdf`, `theory.pdf`) are stale —
 no LaTeX on this machine.
+## 2026-09-02 argmax_check.py
+
+Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for additive_strong, per sector? (4 row(s), `families/graphs/cycle/results/argmax_check.json`)
+
+- n=8 same: single-zero is NOT the argmax: true max T_reach=109 (label: all-zero) vs probe T_reach=62 (ratio 1.758x)
+- n=8 mixed: single-zero (this site) IS the argmax (T_reach=137, tied with the global max)
+- n=12 same: single-zero is NOT the argmax: true max T_reach=198 (label: all-zero) vs probe T_reach=125 (ratio 1.584x)
+- n=12 mixed: single-zero (this site) IS the argmax (T_reach=282, tied with the global max)
+

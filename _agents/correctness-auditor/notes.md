@@ -3114,3 +3114,193 @@ fifth shape again (name claims a stronger property than the body checks),
 now one file downstream of where C5 first found it, on a check whose own
 name borrows the phrase "dense" from the exact test file it does not call
 into.
+
+---
+
+## C28 — the follow-up on 6cd4fcb. F117 fixed correctly; two new gaps, both provenance/coverage rather than a wrong number
+
+*2026-09-02, `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+Scope: `families/graphs/lps/autgroup.py`, `lumped.py`, `shared/orbits.py`'s
+`relax` strategy and vectorized `build_lumped_chain`, `results/lumped_b0_*`,
+`working_notes.md`. Filed `families/graphs/lps/auditor_suggestions.md` F118,
+F119; marked F117 APPLIED after confirming the fix in code and by test run.*
+
+### A `CODE_VERSION` constant that disagrees with the field it stamps is a provenance defect, and it is cheap to catch
+
+`lumped.py:56` has `CODE_VERSION = 2`. The stored `[V]`-tagged results
+(`code_version: 3`) were produced, per `working_notes.md`'s own account, by
+a repair pass that recomputed `flat_rate`/`lambda_eff` fields from
+already-stored raw curves after a crashed write — not by rerunning
+`lumped.py`. No commit ever set the constant to `3`, and no recovery script
+is committed. So the single most-quoted number in the commit
+(`n(1-lambda_eff) = 1.086`) currently fails my own C14/C17 standing question
+("is it regenerable from committed code today?") in the cheapest possible
+way to check: `grep CODE_VERSION` against the JSON's own field. **Add this
+to the routine grep set** — whenever a result JSON claims `generated_by:
+<script>`, diff its stamped version field against that script's own
+constant before trusting anything else in the file. It costs one grep and
+would have caught this in the time it takes to type it.
+
+### A theory doc's prescribed guard and the guard actually run can differ, and the difference is invisible if both are called "the A7 check"
+
+`theory_working_notes.tex` is unusually specific for exactly this
+situation — `n=24` past the reach of the direct `n<=5` dense check other
+families used for A7 — and names the fallback: `rank(K_Haar)==2` with
+idempotence and absorption, "one line," on the object `haar_row` already
+returns. `lumped.py` calls `haar_row` and never runs that check. What it
+runs instead (`_forbidden_orbit_mask` + `max_A7_leak<1e-9`) is a real,
+correctly-implemented guard, but it is a **different, strictly weaker**
+property: no-leak-from-an-assumed-class, not verification-of-the-class-
+count. The zero leak observed is genuine evidence and is not nothing — but
+it cannot distinguish "the two-class decomposition is exactly right" from
+"a third class exists and `b`'s mass never happened to reach it." This is
+C5's fifth shape (a guard named for a stronger property than it checks)
+arriving with the *theory document itself* supplying the name that gets
+borrowed — previously this shape has always been a code docstring
+overclaiming; here the overclaim is `_forbidden_orbit_mask`'s own docstring
+("each sector has two closed classes... must never appear in the other"),
+which restates the claim being tested as though restating it were proof of
+it. **Standing addition to the C5 check:** when a theory doc prescribes a
+specific guard for a specific reason (here: "the usual check doesn't reach
+this `n`"), grep the family code for that guard by the property it names
+(`rank`, in this case), not by proximity to a docstring that sounds like it
+— a nearby, well-written, passing guard is not evidence the prescribed one
+was run.
+
+### Two false negatives avoided by re-deriving rather than trusting the docstring
+
+Two claims here read as "obviously fine" and were checked anyway, both
+useful to record as validated:
+
+- `autgroup.py`'s right-translation condition. The code computes
+  `s^{-1} t s` for `t in S` and compares to `S`; the docstring derives this
+  from the edge `{v,vs}` mapping under `rho_s: v -> vs`. Traced the algebra
+  by hand rather than trusting the variable names (`si = inv(s)`,
+  `mul(mul(si,t),s)` reads left-to-right as `(s^{-1} t) s`, which *is*
+  `s^{-1} t s` — easy to misread as `t s^{-1} s = t` on a fast pass).
+- `canonical_labels`'s `relax` strategy converging without ever composing an
+  explicit inverse generator. Sound only because the group is finite
+  (`g^{-1} = g^{ord(g)-1}` is a positive word), stated as fact in the
+  docstring without the one-line reason; re-derived it before accepting the
+  strategy rather than taking the "it's tested against `sweep`" cross-check
+  as sufficient (a cross-check against a slower-but-correct alternative
+  proves agreement on the tested sizes, not that the *argument* for why they
+  must agree in general is right — same C1 "what wrong inputs does this
+  check also accept" question, here applied to a numerical cross-check
+  rather than a guard).
+
+### Nothing here is a wrong-number finding, and that is itself worth recording
+
+Both F118 and F119 are gaps between what is claimed checked and what
+actually is, not evidence of an incorrect propagation — everything under
+"what I checked and found correct" (the structural automorphism argument,
+independently reproduced at `|Aut|=1152`; the vectorized assembly's
+duplicate-summing; the `edge_averaged` convention match across all seven
+`graphs/*` families, so no factor-of-`n`/`2` conversion is owed on the
+reference-table comparison; the roundoff-exclusion fix in `_flat_from`) held
+up. Recorded as a data point for the "uncomfortable answer is not
+automatically the checked one" symmetric rule from the adjudication pass:
+this review's two filed findings are both about missing verification
+infrastructure, not about a number being wrong, and that conclusion needed
+checking as much as an alarming one would have.
+
+---
+
+## Prism review, 2026-09-02 — a clean pass, and `depth_error_bound`'s gap confirmed on a second family
+
+*Scope: commit `0746b56`, `families/graphs/prism/*`,
+`families/graphs/hypercube/exact_addstrong.py`. Filed
+`families/graphs/prism/auditor_suggestions.md` F-prism-1;
+`_agents/TASKS.md` C-prism-1.*
+
+Worth recording because it is the first review this pass where a from-scratch
+independent reconstruction (n=6, own `apply_layer` call, bypassing
+`layer_matvec`/`exact_l1_curve` entirely) matched the stored curve to
+`~1e-16` at every point checked, and every structural claim (edge count,
+cubic-ness, automorphism group order via **closure**, `n`-vs-`m` plumbing)
+held up on direct re-derivation. Recorded as a data point for the "an
+uncomfortable answer is not automatically the checked one" symmetric rule:
+a clean family is possible, and reporting "nothing blocking" needs the same
+rigor as reporting a finding, not less.
+
+**The one real finding is a second instance of a gap already named in
+`TASKS.md`** (the "for the speed/correctness auditors" note on
+`depth_error_bound`, filed against hypercube before I picked up this
+review): the ~1e-12 `depth_error_bound` and the measured `1e-4`–`2.7e-3`
+rank-8-vs-exact discrepancy are **different quantities by construction**,
+not a contradiction. `depth_error_bound`'s own docstring says exactly this
+("a necessary condition... IF the top Ritz value has locked onto the top
+eigenvalue") — the function is not mis-named in the C5 sense (its docstring
+doesn't overclaim), but nothing downstream repeats the caveat, so a reader
+who only sees the family README's results table (which quotes the rel. diff
+but never `depth_error_bound`) or only sees the sweep JSON (which has
+`depth_error_bound` but not the exact comparison) never sees both halves
+together. This is the "unlabelled assumption" shape again (an
+older note in this file) but on a **derived quantity's scope** rather than a
+theory assumption: the caveat exists, in one docstring, and the two numbers
+that need to be read against it live in two different files that never cite
+each other.
+
+**Confirmed twice now (hypercube, prism) is enough to call it a class:**
+whenever a rank-r spectral-truncation route reports a residual-based
+"error bound" next to a family's measured discrepancy against an exact
+route, check whether the bound is a Lanczos-convergence bound (bounds
+"has mode 1 converged") or a truncation-remainder bound (bounds "how much
+do the un-solved modes contribute") before reading the two numbers as
+comparable. They will differ by many orders of magnitude whenever the
+kept rank is well below the number of slow modes the operator actually
+has — which, on a family with automorphism-induced near-degenerate
+multiplets (prism's `m=4`-type structure, LPS's own vertex-transitive
+symmetry), is generic, not exceptional.
+
+---
+
+## `random_regular` review, 2026-09-02 — the "port reproducibility" question turns out to be a real gap, and it's a new instance of the C14 "undeclared dependency" family
+
+*Scope: commit `a702a65`, `families/graphs/random_regular/*`. Filed
+`families/graphs/random_regular/auditor_suggestions.md` F-rr-1..4;
+`_agents/TASKS.md` follow-up below. Interpreter:
+`/opt/miniconda3/envs/rqc-t2/bin/python`, networkx 3.6.1.*
+
+A clean review overall — the exclusion-by-value logic for trivial
+eigenvalues, edge-list canonicalisation, the `exact_l1_curve` propagation,
+and the registry cell all checked out on independent reconstruction (n=6
+from-scratch spot check against `shared.kernels.apply_layer` matched the
+stored curve to full printed precision; the bipartite `n=6,seed=1` instance
+is exactly `K_{3,3}` and both `±d` were correctly excluded).
+
+**The one real finding, and it's worth generalising.** `environment.yml`
+floors every numeric dependency this project touches *except* `networkx`,
+which this family imports at module level and depends on for 100% of its
+numbers. The determinism claim ("same seed -> same edges", pinned by a
+test) is real *within one networkx version* but rests on an **undocumented
+implementation detail** — which internal RNG calls `random_regular_graph`'s
+Steger-Wormald construction makes, and how many — that networkx does not
+promise to keep stable across releases. `test_same_seed_gives_same_edges`
+cannot catch a version-driven drift because it only checks self-consistency
+within whatever networkx happens to be importable in the process that runs
+it.
+
+**This is the same shape as the C14 "undeclared dependency" class, one level
+down the stack.** C14/C17 were about assumptions (A1, layer rules) held only
+in family code with no cross-check against an independent statement of the
+same fact. Here the missing cross-check is even more basic: a *package
+version* that the correctness of every stored number depends on is not
+recorded anywhere — not in `environment.yml` (absent entirely), not in the
+results JSON's metadata (no `networkx_version` field), not in a test. The
+generalisable question to ask on every future family that wraps an external
+graph/sampling library (this project's only other candidate so far is
+`networkx.random_regular_graph`, but `lps`'s Cayley/PSL construction or any
+future `scipy.sparse` combinatorial dependency would qualify too): **is the
+external call's seeding contract documented and version-stable, or merely
+observed-stable on whatever's currently installed?** If the latter, floor
+the dependency and record the version next to every generated number, the
+same way this project already insists on recording `(d, seed)` for this very
+family.
+
+Filed as F-rr-1 (environment.yml gap, medium-high) and F-rr-2 (a smaller,
+free-standing instance of C5's "check calibrated to look load-bearing and
+isn't": `np.random.seed(seed)` in the same function is dead code for the
+current call shape — networkx's `@py_random_state(2)` resolves `seed=None`
+to the stdlib `random` module only, never numpy, confirmed by reading the
+decorator source rather than assuming from the name).

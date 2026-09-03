@@ -58,6 +58,7 @@ CAYLEY = [
     ('graphs/hypercube', 'hypercube'),
     ('graphs/cycle', 'cycle'),
     ('graphs/lps', 'lps'),
+    ('graphs/prism', 'prism'),
 ]
 
 #: family-keyed palette (not eps-keyed: this figure's colour carries WHICH
@@ -66,7 +67,8 @@ CAYLEY = [
 #: the first three so the two figures agree where they can; the rest are
 #: added here because this figure draws more series than `figstyle` was
 #: written for.
-PALETTE = FS.SERIES + ['#2e7d32', '#e08214', '#8e44ad', '#00838f']
+PALETTE = FS.SERIES + ['#2e7d32', '#e08214', '#8e44ad', '#00838f',
+                       '#b2182b', '#4393c3', '#6a3d9a']
 
 
 def find_sweep_files():
@@ -102,7 +104,7 @@ def load_rank_r_points(family_folder):
     whichever was seen first rather than double-counting.
     """
     best_source = {}   # (family, n, sector) -> priority of the row kept
-    by_n = {}           # n -> {'T': worst-sector T, 'open': bool}
+    by_n = {}           # n -> {'T': worst-sector T, 'open': bool, 'sectors': set}
     for path, prio in sorted(find_sweep_files(), key=lambda x: -x[1]):
         with open(path) as f:
             doc = json.load(f)
@@ -122,10 +124,18 @@ def load_rank_r_points(family_folder):
                 continue
             best_source[key] = prio
             illegal = RANK in row.get('illegal_ranks', [])
-            rec = by_n.setdefault(n, {'T': None, 'open': False})
+            rec = by_n.setdefault(n, {'T': None, 'open': False, 'sectors': set()})
             if rec['T'] is None or Tr > rec['T']:
                 rec['T'] = Tr
             rec['open'] = rec['open'] or illegal
+            rec['sectors'].add(sector)
+    # a point drawn from only ONE sector (e.g. hypercube n=4, whose
+    # same-sector solve failed and only mixed exists) is also OPEN: it is
+    # not the max-over-sectors value additive_strong actually needs, only
+    # the one sector that happened to solve.
+    for rec in by_n.values():
+        if rec['sectors'] != {'same', 'mixed'}:
+            rec['open'] = True
     return sorted((n, rec['T'], rec['open']) for n, rec in by_n.items()
                  if rec['T'] is not None)
 
@@ -219,16 +229,20 @@ def load_star_exact():
 
 
 def _load_dense_exact_by_family(path):
-    """ Guarded loader shared by the two Cayley "exact (dense)" series:
-    `families/graphs/hypercube/results/exact_addstrong.json` and
-    `families/graphs/cycle/results/exact_addstrong_check.json`. Both are
-    wired now so a point appears as soon as either lands, with no further
-    edit -- as of this run both files exist. The rows live under a top-level
-    `"rows"` key (not a bare top-level list) and the depth field is spelled
-    `T_reach_0_001` (underscore, not the dotted `T_reach_0.001` used
-    elsewhere in this repo -- confirmed by inspecting an actual row).
-    `additive_strong` at one `n` is `max` over sectors, same convention as
-    the rank-`r` route. """
+    """ Guarded loader shared by the Cayley "exact (dense)" series
+    (hypercube, cycle, prism, cayley). Wired so a point appears as soon as
+    its source file lands, with no further edit. The rows live under a
+    top-level `"rows"` key (not a bare top-level list) and the depth field
+    is spelled `T_reach_0_001` (underscore, not the dotted `T_reach_0.001`
+    used elsewhere in this repo -- confirmed by inspecting an actual row).
+
+    Returns `[(n, T, is_open), ...]`. `additive_strong` at one `n` needs
+    `max` over BOTH sectors; a point built from only one sector (e.g.
+    `cayley` n=24, whose `mixed` solve is still running as of this run and
+    whose file says so via `n24_status`) is not that max, only the sector
+    that happened to finish -- such a point is marked OPEN rather than
+    silently plotted as if it were the max, same treatment as the rank-`r`
+    route's single-sector points. """
     if not os.path.exists(path):
         return []
     doc = json.load(open(path))
@@ -239,8 +253,12 @@ def _load_dense_exact_by_family(path):
         if T is None:
             continue
         n = r['n']
-        by_n[n] = T if n not in by_n else max(by_n[n], T)
-    return sorted(by_n.items())
+        sector = r.get('sector')
+        rec = by_n.setdefault(n, {'T': None, 'sectors': set()})
+        rec['T'] = T if rec['T'] is None else max(rec['T'], T)
+        rec['sectors'].add(sector)
+    return sorted((n, rec['T'], rec['sectors'] != {'same', 'mixed'})
+                 for n, rec in by_n.items())
 
 
 def load_hypercube_dense_exact():
@@ -251,6 +269,123 @@ def load_hypercube_dense_exact():
 def load_cycle_dense_exact():
     return _load_dense_exact_by_family(
         f'{ROOT}/families/graphs/cycle/results/exact_addstrong_check.json')
+
+
+def load_prism_dense_exact():
+    return _load_dense_exact_by_family(
+        f'{ROOT}/families/graphs/prism/results/exact_addstrong.json')
+
+
+def load_cayley_dense_exact():
+    return _load_dense_exact_by_family(
+        f'{ROOT}/families/graphs/cayley/results/exact_addstrong.json')
+
+
+RANDOM_REGULAR_D = 3
+
+RANDOM_REGULAR_EXACT_PATH = (
+    f'{ROOT}/families/graphs/random_regular/results/exact_addstrong.json')
+RANDOM_REGULAR_FAMILY = 'graphs/random_regular'
+
+
+def load_random_regular_dense_exact(d=RANDOM_REGULAR_D):
+    """ Guarded. `families/graphs/random_regular/results/exact_addstrong.json`,
+    rows carrying `family, n, d, seed, sector, T_reach_0_001`. `d` is fixed
+    to `RANDOM_REGULAR_D` (this figure's series is one fixed degree, not a
+    family swept over `d`). Per `(n, seed)`, `additive_strong` is `max` over
+    sectors (same convention as every other series here); per `n`, the
+    figure plots the MEAN over seeds with a vertical MIN-MAX bar across
+    seeds, so a single random instance is never mistaken for the family's
+    typical behaviour. Returns `[(n, mean_T, lo_T, hi_T, n_seeds), ...]`. """
+    if not os.path.exists(RANDOM_REGULAR_EXACT_PATH):
+        return []
+    doc = json.load(open(RANDOM_REGULAR_EXACT_PATH))
+    rows = doc['rows'] if isinstance(doc, dict) else doc
+    by_ns = {}   # (n, seed) -> max T over sectors
+    for r in rows:
+        if r.get('d') != d:
+            continue
+        T = r.get('T_reach_0_001', r.get('T_reach_0.001'))
+        if T is None:
+            continue
+        key = (r['n'], r.get('seed'))
+        by_ns[key] = T if key not in by_ns else max(by_ns[key], T)
+    by_n = {}
+    for (n, seed), T in by_ns.items():
+        by_n.setdefault(n, []).append(T)
+    return sorted((n, float(np.mean(Ts)), float(min(Ts)), float(max(Ts)),
+                  len(Ts)) for n, Ts in by_n.items())
+
+
+def load_random_regular_rank_r_points(family_folder=RANDOM_REGULAR_FAMILY):
+    """ Guarded, seed-aware sibling of `load_rank_r_points`.
+
+    Primary source: `families/graphs/random_regular/results/rank8_n<n>_
+    seed<s>.json`, one file per `(n, seed)`, each a `rank_r_sweep_local`
+    doc (`{'rows': [...]}` with per-sector rows carrying `T_reach_by_r`,
+    `legal_ranks`/`illegal_ranks`, and top-level `n`/`seed`). Fallback (old
+    location, kept for compatibility): `find_sweep_files`'s
+    `rank_r_sweep_n*__*.json` glob, filtered to rows whose `family` is
+    `family_folder` (this was the original -- and so far always-empty --
+    source before the local-file glob was added).
+
+    Rows may carry a `seed` field and several seeds per `n`, unlike the
+    other Cayley families' rank-r files. Dedup key is therefore
+    `(family, n, sector, seed)`. Per `(n, seed)`: worst-sector `T` at
+    `RANK`, OPEN if `RANK` is illegal in a sector or a sector is missing --
+    same rule as `load_rank_r_points`. Per `n`: MEAN over seeds with a
+    MIN-MAX bar across seeds; a point is additionally OPEN if only ONE seed
+    contributed at that `n` (the spread itself is then undefined, so "open"
+    is the only honest marker). Returns
+    `[(n, mean_T, lo_T, hi_T, n_seeds, is_open), ...]`. """
+    local_glob = sorted(glob.glob(
+        f'{ROOT}/families/graphs/random_regular/results/rank8_n*_seed*.json'))
+    sources = [(f, 2) for f in local_glob]
+    sources += sorted(find_sweep_files(), key=lambda x: -x[1])
+    best_source = {}
+    by_ns = {}   # (n, seed) -> {'T':..,'open':bool,'sectors':set()}
+    for path, prio in sources:
+        with open(path) as f:
+            doc = json.load(f)
+        doc_seed = doc.get('seed')
+        for row in doc.get('rows', []):
+            if row.get('family') != family_folder:
+                continue
+            if not row.get('reachable', False):
+                continue
+            n = row.get('n')
+            sector = row.get('sector')
+            seed = row.get('seed')
+            key = (family_folder, n, sector, seed)
+            if key in best_source:
+                continue
+            T_by_r = row.get('T_reach_by_r', {})
+            Tr = T_by_r.get(str(RANK))
+            if Tr is None:
+                continue
+            best_source[key] = prio
+            illegal = RANK in row.get('illegal_ranks', [])
+            rec = by_ns.setdefault((n, seed),
+                                   {'T': None, 'open': False, 'sectors': set()})
+            if rec['T'] is None or Tr > rec['T']:
+                rec['T'] = Tr
+            rec['open'] = rec['open'] or illegal
+            rec['sectors'].add(sector)
+    for rec in by_ns.values():
+        if rec['sectors'] != {'same', 'mixed'}:
+            rec['open'] = True
+    by_n = {}
+    for (n, seed), rec in by_ns.items():
+        if rec['T'] is None:
+            continue
+        by_n.setdefault(n, []).append(rec)
+    out = []
+    for n, recs in sorted(by_n.items()):
+        Ts = [r['T'] for r in recs]
+        open_ = (len(recs) == 1) or any(r['open'] for r in recs)
+        out.append((n, float(np.mean(Ts)), float(min(Ts)), float(max(Ts)),
+                    len(recs), open_))
+    return out
 
 
 def main():
@@ -271,16 +406,47 @@ def main():
         openm = np.array([p[2] for p in pts])
         ax.plot(ns, Ts, color=c, lw=FS.LW, zorder=2)
         ax.plot(ns[~openm], Ts[~openm], color=c, marker='o', ls='none',
-                ms=FS.MS, zorder=3, label=f'rank {RANK}: {label}')
+                ms=FS.MS / 2, zorder=3, label=f'rank {RANK}: {label}')
         if openm.any():
             ax.plot(ns[openm], Ts[openm], color=c, marker='o', ls='none',
-                    ms=FS.MS, mfc='none', mew=1.3, zorder=3)
+                    ms=FS.MS / 2, mfc='none', mew=1.1, zorder=3)
         # if EVERY point for this family is open, the filled-marker legend
         # entry above never actually got drawn -- add it via a proxy so the
         # family is still in the legend once.
         if openm.all():
-            ax.plot([], [], color=c, marker='o', ls='-', lw=FS.LW, ms=FS.MS,
-                    label=f'rank {RANK}: {label}')
+            ax.plot([], [], color=c, marker='o', ls='-', lw=FS.LW,
+                    ms=FS.MS / 2, label=f'rank {RANK}: {label}')
+
+    # `random_regular` (d=RANDOM_REGULAR_D) is seed-averaged, unlike the
+    # other Cayley families above: MEAN over seeds per n, MIN-MAX bar across
+    # seeds, OPEN marker where only one seed contributed (see
+    # `load_random_regular_rank_r_points`).  Guarded -- no points until its
+    # local rank-8 sweep files exist.
+    rr_rank_pts = load_random_regular_rank_r_points()
+    found[f'rank {RANK}: random_regular'] = len(rr_rank_pts)
+    if rr_rank_pts:
+        c = PALETTE[ci % len(PALETTE)]
+        ci += 1
+        ns = np.array([p[0] for p in rr_rank_pts])
+        means = np.array([p[1] for p in rr_rank_pts])
+        los = np.array([p[2] for p in rr_rank_pts])
+        his = np.array([p[3] for p in rr_rank_pts])
+        openm = np.array([p[5] for p in rr_rank_pts])
+        Ts = means / ns
+        Ts_lo = los / ns
+        Ts_hi = his / ns
+        yerr = np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+        ax.errorbar(ns, Ts, yerr=yerr, color=c, lw=FS.LW, zorder=2,
+                    fmt='none', capsize=2.5, elinewidth=1.0)
+        if (~openm).any():
+            ax.plot(ns[~openm], Ts[~openm], color=c, marker='o', ls='none',
+                    ms=FS.MS / 2, zorder=3, label=f'rank {RANK}: random_regular '
+                    f'$d={RANDOM_REGULAR_D}$')
+        if openm.any():
+            ax.plot(ns[openm], Ts[openm], color=c, marker='o', ls='none',
+                    ms=FS.MS / 2, mfc='none', mew=1.1, zorder=3,
+                    label=f'rank {RANK}: random_regular $d={RANDOM_REGULAR_D}$ '
+                    '(single seed)')
 
     # `(label, points, kind)`.  `kind` is `'closed-form'` (a fitted/derived
     # formula, not propagated data -- thin dashed line, small unfilled-style
@@ -297,9 +463,27 @@ def main():
         ('star: exact', load_star_exact(), 'exact'),
         ('hypercube: exact (dense)', load_hypercube_dense_exact(), 'exact'),
         ('cycle: exact (dense)', load_cycle_dense_exact(), 'exact'),
+        ('prism: exact (dense)', load_prism_dense_exact(), 'exact'),
+        ('cayley: exact (dense)', load_cayley_dense_exact(), 'exact'),
     ]
-    largest_path_pt = None
-    for label, pts, kind in series_specs:
+    #: distinct MARKER per 'exact' series (colour is already distinct via
+    #: PALETTE cycling below) -- default 's' for any exact series not named
+    #: here.
+    EXACT_MARKERS = {
+        'star: exact': 's',
+        'hypercube: exact (dense)': '^',
+        'cycle: exact (dense)': 'v',
+        'prism: exact (dense)': 'D',
+        'cayley: exact (dense)': 'P',
+        'path: exact (dense)': 'X',
+    }
+    anchor_pt = None
+    for label, raw_pts, kind in series_specs:
+        # closed-form loaders return `(n, T)`; the "exact (dense)" loaders
+        # return `(n, T, is_open)` -- a point built from only one sector
+        # (see `_load_dense_exact_by_family`).  Normalise to 3-tuples here
+        # so the rest of this loop is one code path.
+        pts = [(p[0], p[1], p[2] if len(p) > 2 else False) for p in raw_pts]
         found[label] = len(pts)
         if not pts:
             continue
@@ -307,20 +491,58 @@ def main():
         ci += 1
         ns = np.array([p[0] for p in pts])
         Ts = np.array([p[1] for p in pts]) / ns
+        openm = np.array([p[2] for p in pts])
         if kind == 'closed-form':
             ax.plot(ns, Ts, color=c, ls='--', lw=1.1, alpha=.85, zorder=1,
-                    marker='.', ms=6, label=label)
+                    marker='.', ms=3, label=label)
         else:
-            ax.plot(ns, Ts, color=c, ls='-', lw=1.3, alpha=.9, zorder=1,
-                    marker='s', ms=6.5, mfc=c, mec=c, label=label)
+            mk = EXACT_MARKERS.get(label, 's')
+            ax.plot(ns, Ts, color=c, ls='-', lw=1.3, alpha=.9, zorder=1)
+            if (~openm).any():
+                ax.plot(ns[~openm], Ts[~openm], color=c, marker=mk,
+                        ls='none', ms=3.3, mfc=c, mec=c, zorder=2,
+                        label=label)
+            if openm.any():
+                ax.plot(ns[openm], Ts[openm], color=c, marker=mk,
+                        ls='none', ms=3.3, mfc='none', mec=c, mew=1.0,
+                        zorder=2, label=f'{label} (same only)')
         if label == 'path: closed-form rank-2 model':
-            largest_path_pt = (ns[-1], Ts[-1])
+            # anchor the slope guides at n=16 (not the largest n) so they
+            # stay inside the now-restricted axis window -- a point at
+            # n=64 would put the guide lines' visible span mostly off-plot.
+            at16 = [(n, T) for n, T in zip(ns, Ts) if n == 16]
+            if at16:
+                anchor_pt = at16[0]
 
-    # faint guide lines through the path point at its largest n, proportional
-    # to ln n and n -- slope references for gates/site, not fits.
-    if largest_path_pt is not None:
-        n0, T0 = largest_path_pt
-        n_grid = np.array(sorted({n for _, pts, _ in series_specs for n, _ in pts}
+    # `random_regular d=RANDOM_REGULAR_D`: exact (dense), seed-averaged --
+    # MEAN over seeds per n with a MIN-MAX bar, same convention as its
+    # rank-8 sibling above.  Guarded -- no points until its exact-dense file
+    # exists.
+    rr_exact_pts = load_random_regular_dense_exact()
+    rr_exact_label = f'random_regular $d={RANDOM_REGULAR_D}$: exact (dense)'
+    found[rr_exact_label] = len(rr_exact_pts)
+    if rr_exact_pts:
+        c = PALETTE[ci % len(PALETTE)]
+        ci += 1
+        ns = np.array([p[0] for p in rr_exact_pts])
+        means = np.array([p[1] for p in rr_exact_pts])
+        los = np.array([p[2] for p in rr_exact_pts])
+        his = np.array([p[3] for p in rr_exact_pts])
+        Ts = means / ns
+        Ts_lo = los / ns
+        Ts_hi = his / ns
+        yerr = np.vstack([Ts - Ts_lo, Ts_hi - Ts])
+        ax.errorbar(ns, Ts, yerr=yerr, color=c, ls='-', lw=1.3, alpha=.9,
+                    marker='h', ms=3.3, mfc=c, mec=c, capsize=2.5,
+                    elinewidth=1.0, zorder=2, label=rr_exact_label)
+
+    # faint guide lines through the path model point at n=16, proportional
+    # to ln n and n -- slope references for gates/site, not fits.  Anchored
+    # at n=16 (not the largest available n) so both guides stay visible
+    # inside the restricted [~3,1e2] x [~5,1e2] axis window.
+    if anchor_pt is not None:
+        n0, T0 = anchor_pt
+        n_grid = np.array(sorted({p[0] for _, pts, _ in series_specs for p in pts}
                                  | {n for fam, _ in CAYLEY
                                     for n, _, _ in load_rank_r_points(fam)}))
         if len(n_grid) >= 2:
@@ -340,6 +562,11 @@ def main():
 
     ax.set_xscale('log')
     ax.set_yscale('log')
+    # restrict both axes to <= 1e2, per the coordinator's request: this
+    # clips the `complete` series and the large-n path model points out of
+    # view (they stay in the underlying data/JSON, only the view is cropped).
+    ax.set_xlim(3, 100)
+    ax.set_ylim(5, 100)
     FS.logminor(ax, 'x')
     FS.logminor(ax, 'y')
     FS.grid(ax)
@@ -347,13 +574,12 @@ def main():
     ax.set_ylabel('gates per site to reach '
                   r'$\mathrm{additive\_strong}$ at $\varepsilon=10^{-3}$')
     ax.set_title(
-        rf'additive_strong, $\varepsilon=10^{{-3}}$: rank-{RANK} route and '
-        'exact dense (Cayley) vs closed-form models (path, complete)',
+        r'additive_strong at $\varepsilon=10^{-3}$: gates per site vs $n$',
         fontsize=10.5)
 
     handles, labels = ax.get_legend_handles_labels()
     open_key = Line2D([], [], color=FS.INK, marker='o', ls='none',
-                      ms=FS.MS, mfc='none', mew=1.3,
+                      ms=FS.MS / 2, mfc='none', mew=1.1,
                       label=f'rank {RANK} illegal in a sector (open)')
     FS.legend(ax, handles + [open_key], loc='upper left')
 
@@ -374,7 +600,16 @@ def main():
         },
     }
     for label, pts, _ in series_specs:
-        payload['series'][label] = [{'n': n, 'T': T} for n, T in pts]
+        payload['series'][label] = [
+            {'n': p[0], 'T': p[1], 'single_sector_only': bool(p[2]) if len(p) > 2 else False}
+            for p in pts]
+    payload['series'][f'rank {RANK}: random_regular'] = [
+        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_,
+         'is_open': bool(op)}
+        for n, mT, lo, hi, ns_, op in rr_rank_pts]
+    payload['series'][rr_exact_label] = [
+        {'n': n, 'mean_T': mT, 'lo_T': lo, 'hi_T': hi, 'n_seeds': ns_}
+        for n, mT, lo, hi, ns_ in rr_exact_pts]
     with open(out_json, 'w') as f:
         json.dump(payload, f, indent=1)
 

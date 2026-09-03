@@ -42,6 +42,7 @@ import os
 import sys
 import time
 
+import networkx as nx
 import numpy as np
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
@@ -166,6 +167,7 @@ def main():
 
     out = dict(
         generated_by='families/graphs/random_regular/exact_addstrong.py',
+        networkx_version=nx.__version__,
         q=Q, d=D, seeds=list(SEEDS), eps=EPS, route='dense_2n_deviation',
         eps_unit='sum_a |w_T(a)| = 2*TVD (same convention as '
                  'families/graphs/lps/rank_r_sweep_local.py)',

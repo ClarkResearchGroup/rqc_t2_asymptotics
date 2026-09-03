@@ -57,6 +57,19 @@ dependencies:
   - mpmath >=1.3
   - sympy >=1.12
 
+  # `families/graphs/random_regular/ensemble.py` draws its instances via
+  # `nx.random_regular_graph` (Steger-Wormald). Floor, not preference: pinned
+  # to what's installed (3.6.1) because determinism here rests on an
+  # undocumented networkx implementation detail -- the exact sequence of RNG
+  # draws the algorithm makes is not a stable contract, so a version bump can
+  # silently draw a *different* graph for the same (d, seed). `ensemble.py`
+  # now passes the seed explicitly (`seed=random.Random(seed)`, not global
+  # `random` state) and records `networkx.__version__` in every
+  # `instance_info()` row so a future version drift is caught, not merely
+  # suspected -- see `families/graphs/random_regular/auditor_suggestions.md`
+  # F-rr-1.
+  - networkx >=3.6.1
+
   # Figures.  The project's deliverable is a graph per (family, notion) pair,
   # so this is a requirement rather than a convenience.
   - matplotlib >=3.8

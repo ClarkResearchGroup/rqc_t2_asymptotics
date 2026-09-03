@@ -1,0 +1,127 @@
+# Random regular graphs
+
+**Status:** exact `additive_strong` data on disk at `n = 6, 8, 10, 12, 14,
+16` (`d=3`, seeds `0, 1, 2, 3`, both sectors) plus a site-choice sweep at
+`n <= 12`; a rank-8 route explored separately (see
+`families/graphs/random_regular/working_notes.md`). No asymptotic derivation
+yet -- `theory.tex`'s result table is empty.
+
+## Definition
+
+Fix a degree `d` and a seed. An **instance** is a `d`-regular graph on `n`
+vertices, drawn by rejection sampling (`ensemble.py`'s `_build`, ported from
+the user's `graph_convergence.py`'s `random_ramanujan`):
+
+1. draw `G = networkx.random_regular_graph(d, n, seed=...)` (Steger-Wormald);
+2. require `G` connected -- retry on failure, never assert (a disconnected
+   draw is an ordinary outcome of the sampler, not a bug);
+3. compute the adjacency eigenvalues; the eigenvalue `+d` (always present,
+   the Perron mode) and `-d` (present iff `G` is bipartite) are *trivial*,
+   every other eigenvalue is *nontrivial*;
+4. accept iff every nontrivial eigenvalue satisfies the Ramanujan bound
+   `|lambda| <= 2*sqrt(d-1)` (the Alon-Boppana asymptotic optimum for
+   `d`-regular graphs); otherwise retry, up to `MAX_ATTEMPTS = 10000`.
+
+The accepted graph's sorted edge list is cached and reused -- calling
+`edges`/`layers`/`instance_info` twice on the same key never re-samples.
+
+Default `d = 3` (needs `n` even, since a `d`-regular graph on `n` vertices
+needs `n*d` even). `LAYER_RULE = edge_averaged`: one edge drawn uniformly per
+layer, one Haar two-site gate -- same layer rule as `complete`, `star`,
+`path`, `cycle`, `prism`, `lps`, `hypercube`, `cayley`.
+
+## Instance key: `(n, d, seed)`, not a canonical graph
+
+Every other `graphs/*` cell (`path`, `cycle`, `complete`, `star`, `prism`,
+`hypercube`, `lps`, `cayley`) names one specific graph at each `n`. This
+family cannot: "a random `d`-regular Ramanujan graph on `n` vertices" is a
+*distribution*, not a graph. The instance key is `(d, seed)` on top of `n`,
+and every result row this family produces records its own `seed` -- a number
+from this family is not reproducible without it. `edges`/`layers`/
+`instance_info` all take `d=None, seed=None`, resolved at call time to
+`DEFAULT_D=3`/`DEFAULT_SEED=0` (looked up inside the function body, not bound
+at `def` time, so an external driver with no other way to plumb a seed
+through can select an instance by assigning to the module attribute before
+calling).
+
+Consequence: curves from this family are reported per seed, and as
+mean/min/max over seeds -- never as a single instance standing in for "the"
+graph at that `n`.
+
+## Non-vertex-transitivity: the site-choice spread
+
+Unlike every other `graphs/*` cell but `lps`'s general instances, a random
+regular instance is **not vertex-transitive** in general -- different
+vertices are not related by any automorphism, so which vertex the query
+probe sits on can matter. `exact_addstrong.py`'s default probe is the fixed
+site `b = (1<<n) - 2` (bit 0 clear); it also sweeps every single-zero label
+`b_site(k) = ((1<<n)-1) ^ (1<<k)` for all `k`, at `n <= 12`.
+
+Measured result (`results/exact_addstrong.json['site_sweep']`, `n=8`, all
+four seeds, both sectors): `T_reach_max_over_sites - T_reach_site0` is at
+most **1.8%** of `T_reach` in every case checked (same-sector `T_reach ~
+50-52`, spread `<= 0.90`; mixed-sector `T_reach ~ 96-99`, spread `<= 1.53`).
+The fixed site-0 probe is never observed to be the max over sites in this
+sample, but stays close to it -- the non-vertex-transitivity effect is real
+but small at `n=8`.
+
+## Determinism caveat (networkx)
+
+`ensemble.py` passes an explicit `seed=random.Random(seed)` to
+`nx.random_regular_graph` (rather than relying on stdlib `random`'s global
+state) so a call is reentrant and self-contained. This was verified, by
+hand, to reproduce the *same* edge lists as the prior global-seed approach
+for every `(n, d, seed)` triple already on disk in
+`results/exact_addstrong.json` (24 combos, all matching bit-for-bit) --
+see `auditor_suggestions.md`, finding F-rr-1.
+
+The determinism claim still rests on an *undocumented* networkx
+implementation detail: the exact sequence of RNG draws the Steger-Wormald
+algorithm makes is not a stable public contract, so a future networkx
+version bump could in principle change which graph a given `(d, seed)` draws
+-- this would be silent unless caught. Mitigations in place: `networkx` is
+pinned in `environment.yml` (floored at the installed `3.6.1`, with this
+hazard stated inline); `networkx.__version__` is recorded in every
+`instance_info()` row and in `exact_addstrong.py`'s output metadata; and
+`tests/test_random_regular_ensemble.py` pins a fingerprint edge list for
+`n=8, d=3, seed=0` so a version-driven change is caught by the test suite
+rather than only suspected.
+
+## Status
+
+- Ensemble, tests, registry cell: done (`ensemble.py`,
+  `tests/test_random_regular_ensemble.py`, `shared/registry.py` cell
+  `('random_regular', 'edge_averaged')`).
+- Exact `additive_strong` (`dense_2n_deviation` route): `n = 6..16` (even),
+  `d=3`, seeds `0..3`, both sectors, on disk
+  (`results/exact_addstrong.json`, not committed -- see repo convention on
+  result data). `routes()['dense_2n']['valid_n']` names the *constructible*
+  range (`6..22`, spot-checked by instance construction alone);
+  `valid_n_exact_run` names what has actually been run (`6..16`) --
+  see `auditor_suggestions.md` F-rr-4.
+- Rank-8 route: explored separately, see `working_notes.md`.
+- Asymptotic derivation: not started. `theory.tex`'s result table is empty.
+
+## File index
+
+- `ensemble.py` -- instance sampler, `edges`/`layers`/`instance_info`/
+  `routes`.
+- `exact_addstrong.py` -- exact `additive_strong` driver (fixed probe +
+  site sweep), writes `results/exact_addstrong.json`.
+- `theory.tex` -- result statement (currently: definition and status only,
+  no derivation).
+- `working_notes.md` -- rank-8 route notes (owned by another agent; not
+  edited from this file's changes).
+- `auditor_suggestions.md` -- correctness-auditor findings and their
+  disposition.
+- `results/` -- generated data, not committed (`file_cache`, per repo
+  convention).
+
+## Aliases elsewhere
+
+Random `d`-regular graph, Ramanujan graph (when the bound is achieved
+asymptotically -- this family conditions each *finite* instance on
+satisfying it, which is stronger than the asymptotic guarantee, hence "the
+Ramanujan bound" rather than "a Ramanujan graph" in the code), random
+`d`-regular expander, uniform random regular graph (the unconditioned
+distribution before rejection).

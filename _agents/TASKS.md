@@ -8183,3 +8183,91 @@ underestimates truncation error: hypercube n=16 mixed, rank 8, bound
 (`families/graphs/hypercube/results/exact_addstrong.json`). Determine what
 the bound measures (Lanczos residual vs truncation remainder) and fix or
 relabel.
+
+## C-prism-1 — `depth_error_bound`'s scope, answered (for `prism`; same mechanism applies to the earlier hypercube ask above) — TODO — Implementer
+
+Answers the earlier "For the speed/correctness auditors" note above
+(`depth_error_bound` underestimates truncation error, hypercube n=16 mixed:
+bound `9.4e-13` vs measured `6.4e-3`) for the `prism` instance of the same
+gap (`n=16` mixed: bound `1.18e-12` vs measured `2.7e-3`).
+
+**What the bound measures, read from `RankK.depth_error_bound`'s own
+docstring (`shared/solvers.py:368-403`):** the Lanczos residual of the
+single *leading excited* Ritz pair, converted to a relative depth error —
+"a necessary condition on convergence... IF the top Ritz value has locked
+onto the top eigenvalue." It does not, and structurally cannot, measure the
+mass carried by modes 9+ that a rank-8 model never solved for. That is a
+different error source (truncation-to-rank-8 vs Lanczos-convergence-of-
+rank-1), and the two are ~9 orders of magnitude apart on both hypercube and
+prism instances measured.
+
+**This is not a bug in the function — its docstring is honest about scope
+— but the name invites reading it as a bound on the whole rank-r
+approximation**, and no family README currently says otherwise next to a
+table that quotes both a `depth_error_bound`-adjacent solve and a measured
+rel. diff. Filed in detail, with the `n=6` from-scratch spot-check and the
+`lam` field evidence, at `families/graphs/prism/auditor_suggestions.md`
+F-prism-1.
+
+**Suggested fix (unclear which is preferred, needs a decision):**
+1. Rename `depth_error_bound` to something scoped, e.g.
+   `leading_mode_convergence_bound`, and add a **separate** quantity for
+   the rank-r truncation remainder (e.g. `RankK.weights()` summed below the
+   kept rank, if computable from a stored `eigen_model` solve without a
+   re-solve) — OR
+2. Leave the function as is (its docstring is already correct) and instead
+   add one sentence to every family README's results table pointing out
+   that `depth_error_bound` and the measured rel. diff are different
+   quantities, so a reader doesn't need to re-derive this each time.
+
+Owner: whoever next touches `shared/solvers.py::RankK` or a family README
+quoting both numbers side by side.
+
+## Symmetry exploitation for Cayley graphs — TODO — filed by user, 2026-09-02
+
+TODO (user, 2026-09-02): exploit the symmetries of the Cayley graphs when we
+get a chance. The label kernel commutes with Aut(Cay(G,S)) (left
+translations, generator-set normaliser, inversion; lem:equivariance).
+Options: (a) Stab(b)-orbit lumping via `shared/orbits.py` for the
+single-zero query label (Stab = point stabiliser), which at n=24 for the S4
+instance gives ~2^24/|Stab| orbits; (b) block-diagonalise the label kernel
+by irreps of G acting on labels (subsets of G) to reach n=120 (S5) where
+the dense 2^n route is impossible; (c) for the S_m tower, a
+transfer-matrix-style coordinate on labels if one exists. Relevant:
+`families/graphs/cayley`, `families/graphs/lps/autgroup.py` (structural
+Aut), `shared/orbits.py`, the star family's note that full-G lumping sees
+only the trivial isotypic block.
+
+## C-rr-1 — `random_regular`: pin/record `networkx`, and fix the dead `np.random.seed` call — TODO — Implementer
+
+Filed by Adam Auditor, 2026-09-02, review of commit `a702a65`. Full detail in
+`families/graphs/random_regular/auditor_suggestions.md` (F-rr-1..4).
+
+Summary: `environment.yml` does not list `networkx` at all, though
+`families/graphs/random_regular/ensemble.py` depends on it for every number
+it produces, and the family's determinism claim ("same seed -> same edges")
+rests on an *undocumented* networkx implementation detail (which internal
+`random`-module calls `random_regular_graph`'s Steger-Wormald construction
+makes) rather than a version-stable API contract. Two actions:
+
+1. Add `networkx` to `environment.yml` with a floor, and record
+   `networkx.__version__` somewhere a re-run can check it against (e.g.
+   `instance_info()` or the results JSON's top-level metadata) — this repo
+   already insists on recording `(d, seed)` per number for this exact
+   reason; the interpreter version generating the graph deserves the same
+   treatment.
+2. `ensemble.py:104`'s `np.random.seed(seed)` is dead code for the current
+   call (`nx.random_regular_graph(d, n)` with no `seed=` kwarg resolves
+   `seed=None` to the stdlib `random` module only, per `py_random_state`'s
+   source, never `np.random`) — either delete it and the "seed both random
+   and numpy" docstring clause, or make it load-bearing by passing an
+   explicit `seed=` into the networkx call.
+
+Also flagged, lower severity, same file: `theory.tex:27` cites a
+`README.md` that doesn't exist yet in this family (F-rr-3); `routes()`
+declares `dense_2n` valid to `n=22` but the exact route has only been run to
+`n=16` (F-rr-4, informational — ensemble construction itself does work at
+18-22, just not the dense propagation).
+
+Owner: whoever next touches `families/graphs/random_regular/ensemble.py` or
+`environment.yml`.

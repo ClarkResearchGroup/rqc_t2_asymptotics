@@ -7,10 +7,14 @@ Ported from the user's `graph_convergence.py` (`random_ramanujan`).  A member
 at qubit count `n` is not a single graph: it is **one instance**, drawn by a
 rejection sampler and identified by the pair `(d, seed)`.
 
-CONSTRUCTION (`_build`, verbatim port).  Seed both `random` and `numpy` from
-`seed`, then loop up to `MAX_ATTEMPTS = 10000` times:
+CONSTRUCTION (`_build`).  Build a private `random.Random(seed)` instance and
+pass it explicitly as `seed=` to networkx (per its docstring: "seed :
+integer, random_state, or None" -- an int-seeded `random.Random` is accepted
+directly and used as the RNG for that call, not the stdlib global instance),
+then loop up to `MAX_ATTEMPTS = 10000` times:
 
-  1. `G = networkx.random_regular_graph(d, n)` (uses the module-seeded RNGs);
+  1. `G = networkx.random_regular_graph(d, n, seed=rng)` (uses the
+     call-local RNG, not global state);
   2. require `G` connected -- **retry on failure, never assert** (a
      disconnected draw is an ordinary, expected outcome of the sampler, not a
      bug);
@@ -20,6 +24,15 @@ CONSTRUCTION (`_build`, verbatim port).  Seed both `random` and `numpy` from
      eigenvalue is *nontrivial*;
   4. accept iff every nontrivial eigenvalue has `|lambda| <= 2*sqrt(d-1)`,
      the Ramanujan bound (Alon--Boppana asymptotic optimum, `d`-regular).
+
+F-rr-1 (2026-09-02, correctness audit): verified the explicit-`seed=`
+call-local-RNG path reproduces, bit-for-bit, the same edge lists as the
+prior `random.seed(seed); nx.random_regular_graph(d, n)` global-state
+approach for all 24 `(n, d, seed)` triples already on disk in
+`results/exact_addstrong.json` -- see `auditor_suggestions.md`. Switched to
+the explicit path since it verified clean; `networkx.__version__` is now
+recorded in `instance_info()` so a future networkx upgrade that changes the
+Steger-Wormald draw is *detected*, not merely suspected.
 
 The accepted graph's sorted edge list is cached under `(n, d, seed)`;
 everything downstream (`edges`, `layers`, `instance_info`) reads the cache
@@ -100,14 +113,13 @@ def _build(n, d, seed):
             f'vertices needs an even number of half-edges), got '
             f'n={n}, d={d}')
 
-    random.seed(seed)
-    np.random.seed(seed)
+    rng = random.Random(seed)
 
     bound = 2.0 * np.sqrt(d - 1) if d >= 1 else 0.0
     G = None
     attempts = 0
     for attempts in range(1, MAX_ATTEMPTS + 1):
-        candidate = nx.random_regular_graph(d, n)
+        candidate = nx.random_regular_graph(d, n, seed=rng)
         if not nx.is_connected(candidate):
             continue                                    # retry, never assert
         A = nx.to_numpy_array(candidate)
@@ -169,7 +181,8 @@ def instance_info(n, d=None, seed=None):
         satisfies_ramanujan_bound=bool(second_largest_abs <= bound + 1e-9),
         bipartite=bool(nx.is_bipartite(G)),
         attempts=int(built['attempts']),
-        diameter=int(nx.diameter(G)))
+        diameter=int(nx.diameter(G)),
+        networkx_version=nx.__version__)
 
 
 def routes():
@@ -188,13 +201,24 @@ def routes():
                     'the n*d/2 edges of one random d-regular, Ramanujan-'
                     'bound-satisfying instance, drawn by rejection sampling '
                     'and keyed by (d, seed)',
+            # F-rr-4 (correctness audit, 2026-09-02): 'valid_n' names the
+            # THEORETICAL range -- construction (ensemble.py's rejection
+            # sampler) is spot-checked to work up to n=22, all four default
+            # seeds, in 1-2 attempts each. It is NOT the range this route has
+            # actually been RUN at: exact_addstrong.py's own NS stops at 16,
+            # and results/exact_addstrong.json has no row above n=16. See
+            # 'valid_n_exact_run' for what is actually on disk.
             'valid_n': tuple(range(6, 23, 2)),          # d=3 needs n even
+            'valid_n_exact_run': tuple(range(6, 17, 2)),  # on disk today
             'exact': True,
             'note': 'instances are keyed by seed: two calls with different '
                     'seeds at the same n are different graphs, and a '
                     'reported value is only reproducible together with its '
                     '(d, seed). Cost is (n*d/2) * 2^n per depth -- linear in '
                     'the mixture size, same as path/cycle/lps/hypercube/'
-                    'prism/cayley; the wall is 2^n memory.',
+                    'prism/cayley; the wall is 2^n memory. valid_n is the '
+                    'constructible range (verified by instance construction '
+                    'alone, not by running this route); valid_n_exact_run is '
+                    'what results/exact_addstrong.json actually contains.',
         },
     }

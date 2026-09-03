@@ -361,6 +361,25 @@ mean/min/max over seeds; purpose is the scaling class of the
 `additive_strong` amplitude (polynomial vs exponential in `n`), not a closed
 form. Cross-family figure: `figures/rank_r_addstrong_cayley.py`.
 
+**random_regular results (end of 2026-09-02):** `d=3` exact dense `n=6..16` x
+4 seeds and rank-8 `n=18,20` x 3 seeds (`n=22` over the 600 s cap);
+`additive_strong` gates per site `T/n` mean (min-max): `n=6` 10.08
+(9.65-10.22), `8` 12.26 (11.97-12.42), `10` 15.16 (13.01-17.26), `12` 16.53
+(13.86-18.58), `14` 16.32 (14.38-19.57), `16` 16.40 (15.54-17.56), `18`
+16.60 (15.68-17.74), `20` 20.35 (19.89-20.65); rank-8 vs exact 0.0-0.1% at
+`n=12,16`; the degree-3 families (random_regular, prism, cayley) overlap in
+gates per site while the cycle (degree 2) sits well above: degree, not
+locality, organises the picture at `n <= 24` `[GUARD: n <= 20, one probe
+label]`. Caveat: on random instances the single-zero probe label's site
+matters by up to 26.7 depth units (~13% of `T`) at `n=12` (max over sites vs
+fixed site), so future runs should max over a few sites. Open: (a) `n=22+`
+needs the cap raised or lumping; (b) user's proposal of a "row of cliques"
+family (blow-up of the path, `m` cliques of size `k` joined by complete
+bipartite graphs: high degree, local, lumpable to `(k+1)^m` states) as the
+fourth cell of the degree x locality 2x2 -- not started; (c) audit findings
+F-rr-1..4 applied (`networkx` pinned 3.6.1, explicit seed, fingerprint
+test).
+
 ---
 
 ## The headline: you asked for a zero-free-parameter prediction. Here it is.

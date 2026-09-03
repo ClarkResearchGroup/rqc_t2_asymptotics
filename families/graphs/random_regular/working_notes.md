@@ -664,3 +664,29 @@ were completed: `run_seeds.py` gained `--d` pass-through and d-aware job
 dir/merge (`exact_maxsite_d<d>/`, `summary_maxsite_d<d>.json`, never
 touching the shared d=3 files); `tests/test_random_regular_ensemble.py`
 still passes (26/26) after both edits.
+
+**d=3 rank8_maxsite: n=22 merged, n=24 seed 0 over-cap.**
+n=22 per-seed T/n (max over sectors, max over argmax/fixed site;
+`results/rank8_maxsite_n22_seed{0,1,2}.json`, already on disk from the
+prior session): seed0 17.2647, seed1 19.4121, seed2 18.5278 -- mean
+18.4015, SEM 0.6231, min 17.2647, max 19.4121 (k=8, 3 seeds). Merged into
+`results/summary_maxsite.json`'s `by_n["22"]`.
+
+n=24 seed 0 (`rank8_maxsite.py 24 0 --k 8`, both sectors in one job,
+BLAS threads pinned to 1, run under a Python-enforced `subprocess.run
+(..., timeout=3600)` per the overnight-cap exception): did NOT finish.
+Killed at wall=3600.01s (over-cap, rc=124); peak RSS was climbing but
+last observed ~4.3 GiB (well under the 6 GiB cap) with no sign of memory
+blowup -- it is a genuine wall-time bottleneck at this n, not a memory
+one. No output file was written (`rank8_maxsite.py` writes its JSON only
+after both sectors finish), so nothing to merge for n=24 this session.
+`summary_maxsite.json`'s note field records the omission. `figures/
+rank_r_addstrong_cayley.py` (unedited) regenerated cleanly and its
+`random_regular $d=3$, max over sites` rank-8 series now runs
+n=16,18,20,22 (4 points; n=22 mean_T=404.83, n_seeds=3).
+
+Retrying n=24 would need either a longer overnight cap or profiling
+where the eigen_model solve spends its time at n=24 (k=8) -- not
+attempted this session; not this agent's script to edit
+(`rank8_maxsite.py`/`exact_addstrong.py` are owned by the d=4/5 agent
+per session convention).

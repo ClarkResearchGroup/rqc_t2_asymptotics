@@ -727,3 +727,5 @@ generally. The summary table is agreed, written and compiling. The elbow is
 closed. PCG phase was a workflow test, not a pivot; TRS holds for PCG and the
 label tie is not its instance; PB gets no folder and stays in the assumption
 audit trail as the standing counterexample.*
+
+*Overnight addendum 3 (2026-09-03, early morning):* random_regular d=3 n=24 seed 0 hit the 3600 s overnight cap (wall 3600 s, 4.3 GiB) and produced nothing; the d=3 ladder ends at n=22 (k=3, T/n 18.40 +/- 0.62) until the cap is raised or the route changes. Path closed-form model checked against exact dense propagation n=4..14 (families/graphs/path/exact_addstrong_check.py): within 1%, model slightly high with an O(1/n) gap [VERIFIED]. Cycle rank-8 extended to n=22 (T/n mixed 31.6, 34.2, 36.7 at n=18, 20, 22). Both figures regenerated. Note: summary_maxsite.json reports k=8 at n=22; the true seed count there is 3 — fix on next touch.

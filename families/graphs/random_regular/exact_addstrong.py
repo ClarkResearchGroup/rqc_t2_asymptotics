@@ -37,6 +37,7 @@ script's own note; `n=6..16` x 4 seeds x 2 sectors is the bulk of the wall
 here. Not attempted past `n=16` for the same reason `hypercube` stops there.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -64,6 +65,7 @@ STOP = 1e-4
 TMAX = 4096
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS_DIR = os.path.join(HERE, 'results')
+MAXSITE_PATH = os.path.join(RESULTS_DIR, 'exact_addstrong_maxsite.json')
 
 CELL = ('random_regular', 'edge_averaged')
 
@@ -120,6 +122,171 @@ def exact_row(mod, n, seed, sector, b, tag):
         eps_curve=dict(sorted(sparse.items(), key=lambda kv: int(kv[0]))),
         eps_final=float(E[-1]), T_final=int(T[-1]), reached_eps=reached,
         route='dense_2n_deviation', wall_s=wall)
+
+
+def _depth_to_reach_cols(Tarr, Ecols, target):
+    """ `SV.depth_to_reach`'s log-interpolated readout, applied per COLUMN of
+    `Ecols` (shape `(len(Tarr), L)`) instead of once -- same formula, batched,
+    so the maxsite route's `T_reach` is not a coarser (integer-only) readout
+    than the fixed-probe route's. Returns a length-`L` array with `-1` where
+    the column never reaches `target` inside `Tarr`. """
+    Tarr = np.asarray(Tarr, float)
+    L = Ecols.shape[1]
+    out = np.full(L, -1.0)
+    below = Ecols <= target
+    for j in range(L):
+        idx = np.flatnonzero(below[:, j])
+        if idx.size == 0:
+            continue
+        i = int(idx[0])
+        if i == 0:
+            out[j] = float(Tarr[0])
+            continue
+        lo, hi = float(Ecols[i - 1, j]), float(Ecols[i, j])
+        if lo <= 0.0 or hi <= 0.0:
+            out[j] = float(Tarr[i])
+            continue
+        f = (np.log(lo) - np.log(target))/(np.log(lo) - np.log(hi))
+        out[j] = float(Tarr[i - 1] + f*(Tarr[i] - Tarr[i - 1]))
+    return out
+
+
+def maxsite_row(mod, n, seed, sector, tmax=TMAX, time_budget=580.0):
+    """ MAX-OVER-SITES `T_reach(1e-3)`, batched: propagate the `n` single-zero
+    deviation rows (one per site, `single_zero_label(n, site)` for
+    `site = 0..n-1`) TOGETHER as a trailing batch axis through
+    `shared.kernels.apply_layer` (PATTERN mirrored from
+    `families/graphs/argmax_check.py`'s `method_a`: the applier already
+    supports a batch axis, so this is the SAME layer rule call as the
+    single-column route, not a second copy of it).
+
+    Every single-zero label has the SAME popcount (`n - 1`), hence the SAME
+    `same`-sector parity and the SAME stationary row `pi` -- one `pi` serves
+    the whole batch in both sectors, unlike a generic label sweep.
+
+    COST: `O(T_reach * n * 2^n)` for the WHOLE batch (`n` columns), i.e. the
+    same total work as calling `exact_row` once per site -- batching saves
+    Python-level overhead, not asymptotic work. `n = 16`'s worst single-column
+    wall (`~9s`, mixed sector, per `results/exact_addstrong.json`) times `n =
+    16` columns is `~150s`; a `time_budget` guard stops a runaway seed short
+    of the 600s process cap instead of timing out mid-write.
+    """
+    kind = SV.LAYER_KIND[mod.LAYER_RULE]
+    spec = mod.layers(n, d=D, seed=seed)
+    got_n = SV.spec_sites(spec, kind)
+    assert got_n == n, f'random_regular: layers(n={n}) names {got_n} sites'
+    N = 1 << n
+    shape = (2,) * n
+    if sector == 'same':
+        parity = (n - 1) & 1          # every single-zero label has weight n-1
+        pi = K.stationary(n, Q, 'same', parity)
+    else:
+        pi = K.stationary(n, Q, 'mixed')
+    b_list = np.array([single_zero_label(n, site) for site in range(n)],
+                      dtype=np.int64)
+    assert np.all(pi[b_list] > 0), (
+        f'random_regular n={n} {sector}: a single-zero label is not live')
+    L = n
+    live_mask = pi > 0
+
+    cur = np.zeros(shape + (L,))
+    curf = cur.reshape(N, L)
+    curf[b_list, np.arange(L)] = 1.0
+    curf -= pi[:, None]
+
+    t0 = time.perf_counter()
+    Ts, Es = [0], [np.abs(curf[live_mask, :]).sum(axis=0)]
+    T = 0
+    timed_out = False
+    while T < tmax:
+        T += 1
+        out = np.empty_like(cur)
+        K.apply_layer(cur, spec, Q, sector, out=out)
+        cur = out
+        curf = cur.reshape(N, L)
+        epsL = np.abs(curf[live_mask, :]).sum(axis=0)
+        Ts.append(T)
+        Es.append(epsL)
+        if epsL.max() < STOP:
+            break
+        if time.perf_counter() - t0 > time_budget:
+            timed_out = True
+            break
+    wall = time.perf_counter() - t0
+
+    Ecols = np.stack(Es, axis=0)          # (len(Ts), L)
+    Treach = _depth_to_reach_cols(Ts, Ecols, EPS)
+    per_site = [dict(site=site, b_int=int(b_list[site]),
+                     b=probe_row(int(b_list[site]), n),
+                     T_reach_0_001=(None if Treach[site] < 0
+                                    else float(Treach[site])),
+                     eps_final=float(Ecols[-1, site]))
+               for site in range(L)]
+    reached = [r for r in per_site if r['T_reach_0_001'] is not None]
+    if reached:
+        argmax = max(reached, key=lambda r: r['T_reach_0_001'])
+        max_over_sites = argmax['T_reach_0_001']
+        argmax_site = argmax['site']
+    else:
+        max_over_sites = None
+        argmax_site = None
+    site0 = per_site[0]['T_reach_0_001']       # site 0 == the fixed probe
+
+    return dict(
+        n=n, d=D, seed=seed, sector=sector, eps=EPS,
+        route='dense_2n_maxsite', timed_out=timed_out, wall_s=wall,
+        T_final=int(Ts[-1]), eps_final_max=float(Ecols[-1, :].max()),
+        T_reach_site0=site0,
+        T_reach_max_over_sites=max_over_sites,
+        argmax_site=argmax_site,
+        spread=(None if site0 is None or max_over_sites is None
+               else max_over_sites - site0),
+        per_site=per_site)
+
+
+def _save_maxsite(rows):
+    payload = (json.load(open(MAXSITE_PATH)) if os.path.exists(MAXSITE_PATH)
+              else dict(rows=[]))
+    payload.setdefault('rows', [])
+    # key on (n, seed, sector): a re-run of the same triple replaces its row
+    # instead of duplicating it.
+    key = lambda r: (r['n'], r['seed'], r['sector'])
+    have = {key(r): i for i, r in enumerate(payload['rows'])}
+    for r in rows:
+        k = key(r)
+        if k in have:
+            payload['rows'][have[k]] = r
+        else:
+            have[k] = len(payload['rows'])
+            payload['rows'].append(r)
+    payload['generated_by'] = 'families/graphs/random_regular/exact_addstrong.py --maxsite'
+    payload['route'] = 'dense_2n_maxsite'
+    payload['eps'] = EPS
+    payload['q'], payload['d'] = Q, D
+    with open(MAXSITE_PATH, 'w') as f:
+        json.dump(payload, f, indent=1)
+    return MAXSITE_PATH
+
+
+def run_maxsite(ns, seeds):
+    mod = R.load(CELL)
+    rows = []
+    for n in ns:
+        for seed in seeds:
+            info = mod.instance_info(n, d=D, seed=seed)
+            for sector in ('same', 'mixed'):
+                row = maxsite_row(mod, n, seed, sector)
+                row['instance_info'] = info
+                rows.append(row)
+                print(f'maxsite n={n:3d} seed={seed} {sector:5s} '
+                      f'site0={row["T_reach_site0"]!r} '
+                      f'max_over_sites={row["T_reach_max_over_sites"]!r} '
+                      f'argmax_site={row["argmax_site"]} '
+                      f'wall={row["wall_s"]:.1f}s'
+                      + (' TIMED OUT' if row['timed_out'] else ''))
+                path = _save_maxsite(rows)
+    print(f'wrote {path}')
+    return 0
 
 
 def main():
@@ -187,5 +354,25 @@ def main():
     return 0
 
 
+def _parse_args():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--maxsite', action='store_true',
+                    help='max-over-sites route (dense_2n_maxsite) instead of '
+                         'the default fixed-probe + n<=12 site-sweep run')
+    ap.add_argument('--n', type=int, nargs='*', default=None,
+                    help='--maxsite only: restrict to these n (default '
+                         '6..16 even)')
+    ap.add_argument('--seed', type=int, nargs='*', default=None,
+                    help='--maxsite only: restrict to these seeds (default '
+                         '0..3)')
+    return ap.parse_args()
+
+
 if __name__ == '__main__':
+    args = _parse_args()
+    if args.maxsite:
+        os.makedirs(RESULTS_DIR, exist_ok=True)
+        ns = args.n if args.n else list(NS)
+        seeds = args.seed if args.seed else list(SEEDS)
+        raise SystemExit(run_maxsite(ns, seeds))
     raise SystemExit(main())

@@ -388,6 +388,14 @@ fourth cell of the degree x locality 2x2 -- not started; (c) audit findings
 F-rr-1..4 applied (`networkx` pinned 3.6.1, explicit seed, fingerprint
 test).
 
+**2026-09-02:** random_regular max-over-sites done: exact (n=6..16, 4 seeds)
+max over single-zero sites exceeds the fixed-site value by 0-6.4% in T;
+rank-8 with eigenvector site selection (n=16,18,20, 3 seeds) by 0.1-3.7%
+except n=20 seeds 0 and 2 at 10-19%; exact vs rank-8 agree to <0.2% at n=16;
+no correlation of the argmax site with eccentricity or local girth.
+random_regular additive_strong is reported as max over sites from now on
+(figure series "max over sites").
+
 **Argmax check (2026-09-02):** Argmax check done
 (`families/graphs/argmax_check.py`; per-family `results/argmax_check.json`):
 hypercube, prism, cayley, cycle, path -- mixed-sector argmax is the

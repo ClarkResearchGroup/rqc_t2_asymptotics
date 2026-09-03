@@ -238,3 +238,140 @@ argmax-site reporting once n exceeds ~8.
 No exact runs added at n>16 or seeds 4-5 this pass -- time went to
 closing the rank-8 gaps and the n=22 attempt instead (per the task's
 stated order, exact seeds 4-5 was the last, "if time permits" item).
+## 2026-09-02 argmax_check.py
+
+Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for additive_strong, per sector? (14 row(s), `families/graphs/random_regular/results/argmax_check.json`)
+
+- n=8 seed=0 same: single-zero is NOT the argmax: true max T_reach=78 (label: all-zero) vs probe T_reach=53 (ratio 1.472x)
+- n=8 seed=0 mixed: single-zero (this site) IS the argmax (T_reach=100, tied with the global max)
+- n=8 seed=1 same: single-zero is NOT the argmax: true max T_reach=78 (label: all-zero) vs probe T_reach=53 (ratio 1.472x)
+- n=8 seed=1 mixed: single-zero is NOT the argmax: true max T_reach=100 (label: single-zero at site 0 (weight-1 Pauli)) vs probe T_reach=98 (ratio 1.020x)
+- n=10 seed=0 same: single-zero is NOT the argmax: true max T_reach=129 (label: all-zero) vs probe T_reach=96 (ratio 1.344x)
+- n=10 seed=0 mixed: single-zero is NOT the argmax: true max T_reach=172 (label: single-zero at site 4 (weight-1 Pauli)) vs probe T_reach=168 (ratio 1.024x)
+- n=10 seed=1 same: single-zero is NOT the argmax: true max T_reach=129 (label: all-zero) vs probe T_reach=86 (ratio 1.500x)
+- n=10 seed=1 mixed: single-zero (this site) IS the argmax (T_reach=173, tied with the global max)
+- n=12 seed=0 same: single-zero is NOT the argmax: true max T_reach=113 (label: all-zero) vs probe T_reach=93 (ratio 1.215x)
+- n=12 seed=0 mixed: single-zero is NOT the argmax: true max T_reach=170 (label: single-zero at site 1 (weight-1 Pauli)) vs probe T_reach=167 (ratio 1.018x)
+- n=12 seed=1 same: single-zero is NOT the argmax: true max T_reach=160 (label: all-zero) vs probe T_reach=97 (ratio 1.649x)
+- n=12 seed=1 mixed: single-zero is NOT the argmax: true max T_reach=225 (label: single-zero at site 5 (weight-1 Pauli)) vs probe T_reach=223 (ratio 1.009x)
+- n=16 seed=0 same [Method B, eigen k=8]: single-zero is NOT the top label: ratio max/probe amplitude = 2.928, top label = weight-15 (zeros at sites [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15])
+- n=16 seed=0 mixed [Method B, eigen k=8]: single-zero is NOT the top label: ratio max/probe amplitude = 1.876, top label = single-zero at site 8 (weight-1 Pauli)
+
+
+## 2026-09-02 max-over-sites reporting: exact_addstrong.py --maxsite, rank8_maxsite.py
+
+Motivation (`argmax_check.py`, `results/argmax_check.json`): on random
+d-regular instances the mixed-sector argmax label over the FULL `2^n` label
+set is (with rare exceptions) a single-zero (weight-1 Pauli) label, but the
+SITE it sits on varies by instance -- the fixed probe `b = (1<<n)-2` (bit 0
+clear, "site 0") underestimates `T_reach` by 0-2.4% at `n<=12` and the
+top-label amplitude by up to 1.9x at `n=16`. From this pass on,
+`additive_strong` for this family is reported as the MAX OVER SINGLE-ZERO
+SITES, not the fixed site-0 probe (see `README.md`).
+
+Note: the SAME-sector TRUE global argmax is the *all-zero* label (per
+`argmax_check.py`), not a single-zero one -- out of scope here, which only
+ever compares the `n` single-zero labels against each other in both
+sectors, per the task's framing.
+
+### Exact route (`exact_addstrong.py --maxsite`, `dense_2n_maxsite`, batched
+propagation of all `n` single-zero rows), `n=6..16` even, seeds `0..3`, both
+sectors -- `results/exact_addstrong_maxsite.json`
+
+T/n, mean (min-max) over the 4 seeds; spread% = (T_reach_max_over_sites -
+T_reach_site0)/T_reach_site0, mean (min-max) over seeds:
+
+| n  | sector | T/n site0        | T/n max-over-sites | spread%          |
+|----|--------|-------------------|---------------------|------------------|
+| 6  | same   | 5.12 (4.97-5.16)  | 5.12 (4.97-5.16)    | 0.00 (0.00-0.00) |
+| 6  | mixed  | 10.08 (9.65-10.22)| 10.08 (9.65-10.22)  | 0.00 (0.00-0.00) |
+| 8  | same   | 6.48 (6.35-6.55)  | 6.53 (6.46-6.55)    | 0.71 (0.00-1.77) |
+| 8  | mixed  | 12.26 (11.97-12.42)| 12.31 (11.97-12.43)| 0.43 (0.00-1.57) |
+| 10 | same   | 8.19 (7.30-9.57)  | 8.43 (7.30-9.57)    | 2.72 (0.00-10.89)|
+| 10 | mixed  | 15.16 (13.01-17.25)| 15.38 (13.26-17.25)| 1.47 (0.00-2.30) |
+| 12 | same   | 8.21 (7.74-9.06)  | 8.75 (7.74-10.10)   | 6.36 (0.00-13.92)|
+| 12 | mixed  | 16.53 (13.86-18.57)| 17.36 (14.15-20.73)| 4.85 (0.71-12.01)|
+| 14 | same   | 8.07 (7.70-8.46)  | 8.43 (7.71-9.67)    | 4.30 (0.14-14.41)|
+| 14 | mixed  | 16.31 (14.38-19.57)| 16.37 (14.48-19.62)| 0.33 (0.00-0.72) |
+| 16 | same   | 8.16 (8.06-8.24)  | 8.26 (8.11-8.45)    | 1.22 (0.17-2.70) |
+| 16 | mixed  | 16.40 (15.53-17.56)| 16.68 (16.08-17.58)| 1.78 (0.00-3.74) |
+
+Spread is noisy and seed-dependent, not monotone in `n` (matches the
+`n<=12` site-sweep already on record in `results/exact_addstrong.json`),
+but is real and never negative: the max-over-sites `T/n` is >= the site-0
+`T/n` at every `(n, seed, sector)` checked, as it must be by construction.
+
+### Rank-8 route with site selection (`rank8_maxsite.py`, `k=8`),
+`n=16,18,20`, seeds `0,1,2` (`n=16` also cross-checked against the exact
+route above) -- `results/rank8_maxsite_n<n>_seed<seed>.json`
+
+| n  | seed | sector | T/n argmax | T/n fixed | spread% | argmax site | ecc | local girth |
+|----|------|--------|-----------:|----------:|--------:|-------------:|----:|-------------:|
+| 16 | 0 | same  | 8.10  | 8.09  | 0.14  | 9  | 4 | 4 |
+| 16 | 0 | mixed | 16.09 | 15.52 | 3.68  | 7  | 4 | 5 |
+| 18 | 0 | same  | 8.53  | 8.29  | 2.99  | 14 | 4 | 5 |
+| 18 | 0 | mixed | 17.87 | 17.74 | 0.77  | 9  | 4 | 3 |
+| 18 | 1 | same  | 7.96  | 7.95  | 0.19  | 11 | 3 | 6 |
+| 18 | 1 | mixed | 15.86 | 15.68 | 1.15  | 11 | 3 | 6 |
+| 18 | 2 | same  | 8.19  | 8.16  | 0.42  | 13 | 4 | 5 |
+| 18 | 2 | mixed | 16.88 | 16.38 | 3.06  | 17 | 4 | 4 |
+| 20 | 0 | same  | 10.14 | 8.50  | 19.33 | 13 | 4 | 3 |
+| 20 | 0 | mixed | 22.67 | 20.50 | 10.62 | 12 | 4 | 3 |
+| 20 | 1 | same  | 8.84  | 8.85  | -0.10 | 9  | 5 | 3 |
+| 20 | 1 | mixed | 20.01 | 19.89 | 0.59  | 4  | 5 | 3 |
+| 20 | 2 | same  | 10.16 | 8.60  | 18.14 | 10 | 5 | 4 |
+| 20 | 2 | mixed | 23.12 | 20.65 | 11.93 | 17 | 5 | 5 |
+
+Spread is again noisy and seed-dependent -- `n=20` seeds 0 and 2 show large
+(10-19%) same-sector spreads, seed 1 shows essentially none (-0.1%, within
+the route's own rank-8-vs-exact noise floor) -- so this is a per-instance
+effect, not a systematic function of `n` alone.
+
+### n=16 cross-check: exact max-over-sites vs rank8 site-selected, seed 0
+
+| sector | exact T_reach(max-over-sites) | exact argmax site | rank8 T_reach(argmax site) | rank8 argmax site |
+|--------|-------------------------------:|--------------------:|-----------------------------:|---------------------:|
+| same   | 129.69 | 10 | 129.64 | 9 |
+| mixed  | 257.86 | 4  | 257.46 | 7 |
+
+`T_reach` VALUES agree to <0.2% (same 0.04%, mixed 0.15%), well inside the
+rank-8-vs-exact tolerance already established elsewhere in this family's
+notes (0.00-0.10% at `n=12/16` for the fixed-site route). The argmax SITE
+differs between the two routes at both sectors -- consistent with several
+sites carrying near-degenerate amplitude at `n=16` (Method B's `amp(b)`
+proxy, used by `rank8_maxsite.py` to pick a site without evaluating
+`T_reach` at all `n` sites, can pick among close competitors) rather than a
+route error: the rank-8 route's own `T_reach` at ITS chosen site is within
+the agreement band of the exact max, not below it by any meaningful margin.
+
+### Argmax-site local diagnostics (degree is always `d=3`, so eccentricity
+and local girth -- shortest cycle through the site, via `rank8_maxsite.
+local_girth` -- are the site-varying quantities recorded instead)
+
+`n=16`, all 4 seeds, exact route's argmax site vs the fixed site-0:
+
+| seed | sector | argmax site | ecc | local girth | fixed site ecc | fixed site local girth |
+|------|--------|-------------:|----:|-------------:|-----------------:|--------------------------:|
+| 0 | same  | 10 | 4 | 3 | 4 | 4 |
+| 0 | mixed | 4  | 4 | 4 | 4 | 4 |
+| 1 | same  | 2  | 4 | 5 | 4 | 4 |
+| 1 | mixed | 11 | 4 | 4 | 4 | 4 |
+| 2 | same  | 13 | 3 | 5 | 4 | 3 |
+| 2 | mixed | 0 (=fixed) | 4 | 3 | 4 | 3 |
+| 3 | same  | 4  | 3 | 5 | 4 | 3 |
+| 3 | mixed | 15 | 3 | 5 | 4 | 3 |
+
+`n=18,20` rank8 argmax sites (from the table above): eccentricity 3-5,
+local girth 3-6, spanning most of the range instance diameters allow, with
+no consistent direction relative to the fixed site.
+
+**No detected correlation** between the argmax site and either local
+invariant: argmax sites are neither uniformly higher- nor lower-eccentricity
+than the fixed site, and local girth at the argmax site ranges from BELOW
+the global girth (girth 3 at `n=16` per `instance_info`, matching some
+argmax sites) to well above it (girth 6 at some `n=18` argmax sites). Since
+degree never varies on a regular graph, whatever selects the argmax site is
+presumably encoded in the eigenvector overlap (Method B's `amp(b)`) rather
+than in these two simple graph-local statistics -- consistent with
+`rank_r_sweep_local.py`'s and `argmax_check.py`'s own framing of the
+readout as a spectral, not combinatorial, quantity.

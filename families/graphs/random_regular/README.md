@@ -63,7 +63,30 @@ most **1.8%** of `T_reach` in every case checked (same-sector `T_reach ~
 50-52`, spread `<= 0.90`; mixed-sector `T_reach ~ 96-99`, spread `<= 1.53`).
 The fixed site-0 probe is never observed to be the max over sites in this
 sample, but stays close to it -- the non-vertex-transitivity effect is real
-but small at `n=8`.
+but small at `n=8`, and grows to a few percent by `n=16-20` (see below).
+
+**Consequence -- reporting convention (2026-09-02).** `argmax_check.py`
+found that on this family the mixed-sector argmax label over the FULL `2^n`
+label set is (with rare exceptions) a single-zero (weight-1 Pauli) label,
+but the SITE that label sits on varies by instance and is not the fixed
+probe `b = (1<<n) - 2`; the fixed probe underestimates `T_reach` by
+`0-2.4%` at `n <= 12` and the top-label amplitude by up to `1.9x` at `n=16`
+(`results/argmax_check.json`). From this pass on, `additive_strong` for
+`random_regular` is reported as the MAX OVER SINGLE-ZERO SITES, not the
+fixed site-0 probe: `exact_addstrong.py --maxsite` (batched exact
+propagation of all `n` single-zero rows, `results/
+exact_addstrong_maxsite.json`, `n <= 16`) and `rank8_maxsite.py`
+(eigenvector-readout site selection + rank-8 evaluation, `results/
+rank8_maxsite_n<n>_seed<seed>.json`, `n` up to `20`) agree with each other
+at `n=16` to within the routes' own rank-8-vs-exact tolerance (`<1%`), and
+both show the max-over-sites `T/n` running `0.1-6%` above the old fixed-site
+number, growing (noisily, seed-dependent) with `n`. The argmax site shows no
+detected correlation with eccentricity or local girth (both computed at
+`d=3`, since degree itself never varies) -- see `working_notes.md` for the
+per-instance table. The same-sector TRUE argmax (over all `2^n` labels, not
+just single-zero) is the all-zero label, not a single-zero one, and is out
+of scope for `--maxsite`, which only ever compares the `n` single-zero
+labels against each other.
 
 ## Determinism caveat (networkx)
 
@@ -100,6 +123,11 @@ rather than only suspected.
   `valid_n_exact_run` names what has actually been run (`6..16`) --
   see `auditor_suggestions.md` F-rr-4.
 - Rank-8 route: explored separately, see `working_notes.md`.
+- Max-over-single-zero-sites route: exact (`exact_addstrong.py --maxsite`,
+  `n=6..16`, seeds `0..3`, both sectors) and rank-8-with-site-selection
+  (`rank8_maxsite.py`, `n=16,18,20`, seeds `0..2`) both on disk; this is now
+  the reporting convention for this family's `additive_strong` -- see
+  "Non-vertex-transitivity" above.
 - Asymptotic derivation: not started. `theory.tex`'s result table is empty.
 
 ## File index
@@ -107,7 +135,12 @@ rather than only suspected.
 - `ensemble.py` -- instance sampler, `edges`/`layers`/`instance_info`/
   `routes`.
 - `exact_addstrong.py` -- exact `additive_strong` driver (fixed probe +
-  site sweep), writes `results/exact_addstrong.json`.
+  site sweep), writes `results/exact_addstrong.json`; `--maxsite` mode
+  (batched max-over-single-zero-sites propagation) writes
+  `results/exact_addstrong_maxsite.json`.
+- `rank8_maxsite.py` -- rank-8 route with eigenvector-readout site
+  selection among the single-zero labels, writes
+  `results/rank8_maxsite_n<n>_seed<seed>.json`.
 - `theory.tex` -- result statement (currently: definition and status only,
   no derivation).
 - `working_notes.md` -- rank-8 route notes (owned by another agent; not

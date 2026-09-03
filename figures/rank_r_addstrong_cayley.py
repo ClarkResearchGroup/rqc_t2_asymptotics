@@ -404,13 +404,18 @@ def load_random_regular_dense_exact_maxsite(d=RANDOM_REGULAR_D):
     """ Guarded, max-over-sites sibling of `load_random_regular_dense_exact`.
 
     `families/graphs/random_regular/results/exact_addstrong_maxsite.json`
-    (route `dense_2n_maxsite`), rows carrying `family, n, d, seed, sector,
-    T_reach_0_001` where `T_reach_0_001` is already the MAX over sites for
-    that `(n, seed, sector)` -- unlike the fixed-site file this reruns, this
-    one needs no per-site max here. Same `(n, seed)` -> max-over-sectors,
-    then per-`n` mean/min/max-over-seeds convention as the fixed-site
-    loader. Returns `[(n, mean_T, lo_T, hi_T, n_seeds), ...]`, `[]` if the
-    file does not exist yet. """
+    (route `dense_2n_maxsite`, written by `exact_addstrong.py`'s
+    `maxsite_row`/`_save_maxsite`), a flat `{'rows': [...]}` list, one row
+    per `(n, seed, sector)`, each carrying `n, d, seed, sector,
+    T_reach_max_over_sites` where `T_reach_max_over_sites` is ALREADY the
+    max over sites (the argmax found by exhaustive per-site
+    `depth_to_reach`) for that `(n, seed, sector)` -- unlike the fixed-site
+    file this reruns, this one needs no per-site max here, only a
+    max-over-sectors. `d` is fixed to `RANDOM_REGULAR_D`. Per `(n, seed)`,
+    `additive_strong` is `max` over sectors (same convention as every other
+    series here); per `n`, the figure plots the MEAN over seeds with a
+    vertical MIN-MAX bar across seeds. Returns `[(n, mean_T, lo_T, hi_T,
+    n_seeds), ...]`, `[]` if the file does not exist yet. """
     if not os.path.exists(RANDOM_REGULAR_EXACT_MAXSITE_PATH):
         return []
     doc = json.load(open(RANDOM_REGULAR_EXACT_MAXSITE_PATH))
@@ -419,7 +424,7 @@ def load_random_regular_dense_exact_maxsite(d=RANDOM_REGULAR_D):
     for r in rows:
         if r.get('d') != d:
             continue
-        T = r.get('T_reach_0_001', r.get('T_reach_0.001'))
+        T = r.get('T_reach_max_over_sites')
         if T is None:
             continue
         key = (r['n'], r.get('seed'))
@@ -435,49 +440,48 @@ def load_random_regular_rank_r_points_maxsite(family_folder=RANDOM_REGULAR_FAMIL
     """ Guarded, site-selected sibling of `load_random_regular_rank_r_points`.
 
     Source: `families/graphs/random_regular/results/rank8_maxsite_n<n>_
-    seed<s>.json`, same `rank_r_sweep_local`-shaped doc as the fixed-site
-    file but built from the argmax site per `(n, seed, sector)` rather than
-    a fixed one. Same dedup/aggregation rules as the fixed-site loader:
-    per-`(n, seed)` worst-sector `T` at `RANK` (OPEN if `RANK` illegal in a
-    sector or a sector missing), then per-`n` mean/min/max over seeds (OPEN
-    if only one seed contributed). Returns `[(n, mean_T, lo_T, hi_T,
-    n_seeds, is_open), ...]`, `[]` if no matching files exist yet. """
+    seed<s>.json`, written by `rank8_maxsite.py`. This is NOT a
+    `rank_r_sweep_local`-shaped doc (no `T_reach_by_r`/`illegal_ranks`/
+    `reachable`/flat `rows` list) -- it is a single rank-`K_PAIRS` (== this
+    figure's `RANK`, both `8`) solve, one file per `(n, seed)`, top-level
+    `n`/`seed` and a `rows` DICT keyed by sector (`'same'`/`'mixed'`), each
+    sector's row carrying `T_reach_argmax_site` (`shared.solvers.
+    depth_to_reach_model` evaluated exactly at the amplitude-proxy argmax
+    site -- see the module docstring's SAFETY paragraph). Per `(n, seed)`,
+    `additive_strong` is `max` over the two sectors' `T_reach_argmax_site`
+    (OPEN if a sector's row or its `T_reach_argmax_site` is missing, since
+    the sector-max is not trustworthy without both); per `n`, MEAN over
+    seeds with a MIN-MAX bar across seeds (OPEN if only one seed
+    contributed). Returns `[(n, mean_T, lo_T, hi_T, n_seeds, is_open),
+    ...]`, `[]` if no matching files exist yet. """
     local_glob = sorted(glob.glob(
         f'{ROOT}/families/graphs/random_regular/results/'
         'rank8_maxsite_n*_seed*.json'))
     if not local_glob:
         return []
-    best_source = {}
-    by_ns = {}   # (n, seed) -> {'T':..,'open':bool,'sectors':set()}
+    by_ns = {}   # (n, seed) -> {'T':.., 'open':bool}
     for path in local_glob:
         with open(path) as f:
             doc = json.load(f)
-        for row in doc.get('rows', []):
-            if row.get('family') != family_folder:
+        n = doc.get('n')
+        seed = doc.get('seed')
+        rows = doc.get('rows', {})
+        Ts = []
+        missing = False
+        for sector in ('same', 'mixed'):
+            row = rows.get(sector)
+            T = row.get('T_reach_argmax_site') if row else None
+            if T is None:
+                missing = True
                 continue
-            if not row.get('reachable', False):
-                continue
-            n = row.get('n')
-            sector = row.get('sector')
-            seed = row.get('seed')
-            key = (family_folder, n, sector, seed)
-            if key in best_source:
-                continue
-            T_by_r = row.get('T_reach_by_r', {})
-            Tr = T_by_r.get(str(RANK))
-            if Tr is None:
-                continue
-            best_source[key] = True
-            illegal = RANK in row.get('illegal_ranks', [])
-            rec = by_ns.setdefault((n, seed),
-                                   {'T': None, 'open': False, 'sectors': set()})
-            if rec['T'] is None or Tr > rec['T']:
-                rec['T'] = Tr
-            rec['open'] = rec['open'] or illegal
-            rec['sectors'].add(sector)
-    for rec in by_ns.values():
-        if rec['sectors'] != {'same', 'mixed'}:
-            rec['open'] = True
+            Ts.append(T)
+        if not Ts:
+            continue
+        rec = by_ns.setdefault((n, seed), {'T': None, 'open': False})
+        Tmax = max(Ts)
+        if rec['T'] is None or Tmax > rec['T']:
+            rec['T'] = Tmax
+        rec['open'] = rec['open'] or missing
     by_n = {}
     for (n, seed), rec in by_ns.items():
         if rec['T'] is None:

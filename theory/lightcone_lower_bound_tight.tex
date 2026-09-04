@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\title{Lightcone lower bound on the strong additive error}
+\author{}\date{}
+\begin{document}\maketitle
+
+\paragraph{Claim.} For any ensemble $\cE$ of depth-$T$ circuits on a graph $G$,
+the strong additive error (notion \#6 of \texttt{convergence\_notions.tex}) is
+within $2\cdot4^{-m}$ of its maximum value $2$ whenever some site has $m\ge1$
+sites at graph distance $>T$. Hence $\varepsilon_a^{\rm strong}<1$ forces
+$T\ge\operatorname{diam}(G)-O(1)$: linear depth on a path or ring, $n^{1/D}$ on a
+$D$-dimensional lattice, and no obstruction beyond $O(\log n)$ on expanders.
+The bound is ensemble-independent (no A1, A3, A4) and is a statement about the
+mixed $(1,1)$ sector only; the same-sign sector is blind to it.
+
+\paragraph{Setting.} The mixed-sector channel on $n$ sites $A$ and a second copy
+$A'$ is $\Phi^{(1,1)}_\cE(\rho)=\mathbb E_{U\sim\cE}\,(U\otimes\bar U)\rho
+(U\otimes\bar U)^\dagger$, and $\varepsilon_a^{\rm mixed}
+=\|\Phi^{(1,1)}_\cE-\Phi^{(1,1)}_{\rm Haar}\|_\diamond$. Let
+$\ket\Omega=\bigotimes_i\ket{\Omega_i}$ be the product of per-site Bell pairs
+across $A,A'$. Two identities:
+\begin{align}
+(X\otimes I)\ket\Omega&=(I\otimes X^{T})\ket\Omega, \label{eq:tt}\\
+(U\otimes\bar U)(W\otimes I)\ket\Omega&=(UWU^\dagger\otimes I)\ket\Omega.
+\label{eq:heis}
+\end{align}
+\eqref{eq:heis} follows from \eqref{eq:tt} applied to $\bar U$:
+$(UW\otimes\bar U)\ket\Omega=(UW\otimes I)(U^\dagger\otimes I)\ket\Omega$.
+So one use of the mixed channel on a Pauli-rotated Bell state produces the
+Choi state of the Heisenberg-evolved operator $UWU^\dagger$.
+
+\paragraph{Bob's experiment.} Fix a site $x$ and a single-site Pauli $W_x$.
+Let $B=\{y:\operatorname{dist}(x,y)\le T\}$ be the lightcone and
+$S=V(G)\setminus B$, $|S|=m$.
+\begin{enumerate}
+\item Prepare $\rho=(W_x\otimes I)\ket\Omega\bra\Omega(W_x\otimes I)$. In the
+kernel's label language this is the single-zero label $\vec b$ with
+$b_x=0$, $b_y=1$ otherwise (site $x$ carries a Bell state orthogonal to
+$\ket{\Omega_x}$, so it lies in $\Pi_0=I-\ket{\Omega_x}\bra{\Omega_x}$).
+\item Apply the channel once.
+\item Measure the projector $A_S=\bigotimes_{y\in S}\ket{\Omega_y}\bra{\Omega_y}
+\otimes I_{B}$, i.e.\ a Bell-basis measurement on every site outside the
+lightcone. Guess ``$\cE$'' on outcome $A_S$, ``Haar'' otherwise.
+\end{enumerate}
+
+\paragraph{Analysis.} For every $U$ of depth $T$ with gates on the edges of $G$,
+$UW_xU^\dagger$ is supported on $B$, so by \eqref{eq:heis} the output is
+$\ket{\Omega_y}$ on every $y\in S$ exactly, and
+$\operatorname{Tr}[A_S\,\Phi_\cE(\rho)]=1$.
+
+For Haar $U$, expand $O=UW_xU^\dagger=\sum_{P\ne I}c_P P$ in Pauli strings,
+$\sum_P|c_P|^2=1$, $\mathbb E|c_P|^2=(4^n-1)^{-1}$ by unitary invariance. The
+vectors $(P\otimes I)\ket\Omega$ are orthonormal and $A_S$ keeps exactly those
+with $P_y=I$ for all $y\in S$, so
+\[
+\operatorname{Tr}[A_S\,\Phi_{\rm Haar}(\rho)]
+=\frac{4^{\,n-m}-1}{4^{\,n}-1}<4^{-m}.
+\]
+Since $\|\sigma-\tau\|_1\ge2(\operatorname{Tr}A\sigma-\operatorname{Tr}A\tau)$
+for any projector $A$,
+\begin{equation}\label{eq:bound}
+\varepsilon_a^{\rm strong}\;\ge\;\varepsilon_a^{\rm mixed}\;\ge\;
+\|\Phi_\cE(\rho)-\Phi_{\rm Haar}(\rho)\|_1\;\ge\;2\,(1-4^{-m}).
+\end{equation}
+In the game of \texttt{convergence\_notions.tex} (success $=\tfrac12+\varepsilon/4$)
+Bob wins with probability $\ge1-\tfrac12 4^{-m}$.
+
+\begin{theorem}
+Let $\cE$ be any distribution over depth-$T$ circuits whose gates act on edges
+of $G$ (arbitrary gate distribution, correlated or adaptive). If some site $x$
+has $m\ge1$ sites at distance $>T$, then \eqref{eq:bound} holds.
+\end{theorem}
+
+\begin{corollary}
+Path on $n$ sites, $x$ an endpoint: $m=n-1-T$, so $\varepsilon_a^{\rm strong}
+\ge2-2\cdot4^{-(n-1-T)}$ and $\varepsilon_a^{\rm strong}<1$ requires
+$T\ge n-2$. Ring: $m=n-2T-1$, requiring $T\ge(n-2)/2$. $D$-dimensional
+torus of side $L$: $T\gtrsim L/2=n^{1/D}/2$. Bounded-degree graph of diameter
+$\Delta$: $T\ge\Delta-O(1)$; on expanders $\Delta=O(\log n)$ and the bound is
+consistent with $O(\log n)$ convergence.
+\end{corollary}
+
+\paragraph{Remarks.}
+\begin{itemize}
+\item The bound is on the mixed sector. The same-sign $(2,0)$ channel gives Bob
+$U\otimes U$ only; no inverse is available, \eqref{eq:heis} has no analogue, and
+Schuster--Haferkamp--Huang show $O(\log n)$-depth 1D circuits are additive-error
+$t$-designs in that sense. This is the ``forward queries only vs.\ inverses''
+distinction of \texttt{convergence\_notions.tex} \S2.
+\item Literal $U\otimes U^\dagger$ on the two copies is the wrong channel:
+$(U\otimes U^\dagger)(W\otimes I)\ket\Omega=(UW\bar U\otimes I)\ket\Omega$,
+which is not a Heisenberg conjugate. The $(1,1)$ sector's $\bar U=(U^\dagger)^T$
+is what makes the test work; the transpose is absorbed by the Bell state.
+\item In kernel language: the single-zero row $\mathcal K^T(\vec b,\cdot)$ has
+all its mass on labels equal to $1$ outside the lightcone, while the Haar row
+puts mass $<4^{-m}$ there. So the mixed additive error should sit at its ceiling
+$2$ (up to $4^{-m}$) until $T\approx\operatorname{diam}(G)$; this is a direct
+numerical check on the Grand Table's mixed-sector rows.
+\item The bound says nothing about the rate after the lightcone closes; that is
+where the linear-depth \emph{convergence} (as opposed to the linear-depth
+\emph{onset}) must be established separately.
+\end{itemize}
+\end{document}

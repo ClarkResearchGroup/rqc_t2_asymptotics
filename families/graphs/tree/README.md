@@ -1,10 +1,11 @@
 # Incomplete d-ary trees
 
-**Status:** ensemble, tests, registry cell done. Exact `additive_strong`
-max-over-sites data on disk at `n = 4..16` (every `n`, both sectors). Rank-8
-site-selected data on disk at `n = 17..22` (every `n`, unless recorded
-over-cap). No asymptotic derivation yet -- `theory.tex`'s result table is
-empty.
+**Status:** ensemble, tests, registry cell done. EXACT `additive_strong`
+max-over-sites data on disk at `n = 4..31` (every `n`, both sectors), from
+`shape_lumped.py`'s orbit route -- superseding the `n <= 16` dense ceiling and
+the rank-8 numbers at `n = 17..21`, which it measures to be 0.7-8.4% LOW in the
+mixed sector. No asymptotic derivation yet -- `theory.tex`'s result table is
+empty -- but the data now supports `T ~ n log n` (see "Scaling" below).
 
 ## Definition
 
@@ -91,15 +92,178 @@ zero-sites numbers on disk are a LOWER BOUND on the true same-sector
 runs did not finish an exhaustive scan and their "true max" is a
 best-so-far over a small fraction of labels, not a certified maximum).
 
+## The shape-lumped exact route (`shape_lumped.py`)
+
+`exact_addstrong.py` propagates a deviation row over the full `2^n` label
+space, which stops at `n = 16` inside the run cap; `rank8_maxsite.py` trades
+exactness for reach and gets to `n = 21`. `shape_lumped.py` is EXACT and
+reaches `n = 31` (and, in float32, `n = 32`).
+
+WHY IT IS EXACT. The reported query label is `b_v` = all ones with site `v`
+cleared. `b_v` is fixed by `Stab(v) <= Aut(tree)`, and the label chain commutes
+with `Aut(tree)`, so a row that starts constant on `Stab(v)`-orbits stays
+constant on them forever: propagating on the orbit space loses nothing. This
+is NOT the full-`Aut` lumping of a symmetric state -- that carries only
+trivial-irrep modes, so a single-zero row, which is not `Aut`-invariant, can be
+treated there at rank 1 only.
+
+WHY IT FACTORISES. Writing the root-to-`v` path (the SPINE) as
+`v_0 = root, ..., v_d = v`,
+
+    Stab(v) = prod_i Aut(subtree hanging off v_i)  x  Aut(subtree rooted at v)
+
+is a DIRECT product acting on disjoint vertex sets, so its orbits on `{0,1}^n`
+are exactly products of the factors' orbits and the orbit space is a TENSOR
+PRODUCT: the spine bits, the "shape space" of each hanging subtree, and the
+shape space of the subtree at `v`. Every tree edge touches at most two of those
+factors, so one layer is a handful of small matrix applications rather than a
+`2^n` matvec.
+
+SIZES. For the complete binary tree of height `h` the shape count obeys
+`A(0) = 2`, `A(h) = A(h-1)(A(h-1)+1)` -> `2, 6, 42, 1806, 3263442`. At `n = 31`
+the marked-site state spaces run 3.3M (root) to 29.1M (deepest leaf) against
+`2^31 = 2.1e9`. The ceiling is around `n = 35`: BFS-fill asymmetry inflates the
+orbit count fast (largest state space 65M at `n = 30`, 29M at `n = 31` because
+that tree is COMPLETE, then 260M at `n = 32`, 780M at `n = 34`), and the next
+complete tree, `n = 63`, would need `~1e13` orbits.
+
+QUERY FAMILIES. `--query single_zero` (this family's reported max-over-sites
+probe), `single_one` and `all_zero`. The last two are exactly the labels
+`truemax.py` identified as the SAME sector's argmax over all `2^n` labels, so
+the route gives the same-sector true max over that candidate family EXACTLY at
+every `n` it reaches, where before it was rank-8 above `n = 16`.
+
+BIT CONVENTION. Bit `v` of a label integer is graph VERTEX `v`, and per-site
+results name real vertices. See `auditor_suggestions.md` F-tree-3 for why that
+distinction matters here.
+
+VALIDATION. `tests/test_tree_shape_lumped.py`: agreement with an independent
+dense `2^n` propagation to 1e-9 (`n = 6, 8, 10`, both sectors, every site, all
+three query families); agreement with `results/exact_addstrong_maxsite.json` to
+1e-8 at `n = 12, 14, 16`; structural checks on the orbit masses. Separately
+cross-checked against `shared/orbits.py`'s brute-force `Stab(b)`-orbit
+enumeration -- orbit counts AND the full multiset of orbit sizes match at every
+vertex for `n = 8, 10, 12, 14`. float32 runs (used only above `n = 31`) were
+calibrated against float64 at `n = 24` with `T ~ 1100`: 4.2e-5 relative.
+
+Two `n = 32` sites are LOG-RECOVERED rather than read out in-process: those runs
+passed their `1e-3` crossing and then tripped a float32 mass-conservation guard
+that had been scaled against `eps(T)` instead of `eps(0)`, so the guard's ratio
+grew as `eps` decayed even though the absolute roundoff did not.  The crossing
+is read back off the run log's `(T, eps)` samples by `recover.py`, whose
+log-interpolation was calibrated two ways: against 80 finished runs (worst
+6.8e-5 relative for the <=50-layer brackets these have, degrading to 9e-3 for
+>100-layer brackets), and directly at `n = 32` site 16, which finished after
+its own recovery had been computed -- recovered 1295.6116 against 1295.6391
+read out in-process, 2.1e-5.  The guard is now scaled against `eps(0)`.  The
+`n = 32` MAXIMUM is a completed run, not a recovery.
+
+
+## Scaling: the exact curve, and what it says
+
+`T_reach(eps = 1e-3)`, EXACT (`shape_lumped.py`, float64 unless marked),
+max over the `n` single-zero sites. `additive_strong` is the max over
+SECTORS, so the mixed column IS the reported curve -- mixed dominates at every
+`n`, by a ratio growing 1.32 (`n = 4`) -> 1.88 (16) -> 2.14 (31).
+
+| n | mixed T | mixed T/n | argmax site (role, depth) | same T | same T/n | same all-zero |
+|---|---|---|---|---|---|---|
+| 4 | 52.509 | 13.127 | 3 (leaf, 2) | 39.906 | 9.976 | 40.946 |
+| 5 | 73.864 | 14.773 | 2 (leaf, 1) | 65.037 | 13.007 | 58.796 |
+| 6 | 119.721 | 19.953 | 5 (leaf, 2) | 85.007 | 14.168 | 94.159 |
+| 7 | 147.622 | 21.089 | 3 (leaf, 2) | 120.662 | 17.237 | 117.725 |
+| 8 | 196.675 | 24.584 | 7 (leaf, 3) | 133.487 | 16.686 | 147.003 |
+| 9 | 228.372 | 25.375 | 5 (leaf, 2) | 167.550 | 18.617 | 170.845 |
+| 10 | 265.024 | 26.502 | 5 (leaf, 2) | 171.857 | 17.186 | 190.117 |
+| 11 | 298.197 | 27.109 | 5 (leaf, 2) | 201.617 | 18.329 | 209.441 |
+| 12 | 363.168 | 30.264 | 11 (leaf, 3) | 204.746 | 17.062 | 242.815 |
+| 13 | 400.432 | 30.802 | 11 (leaf, 3) | 249.663 | 19.205 | 268.224 |
+| 14 | 434.427 | 31.030 | 11 (leaf, 3) | 243.609 | 17.401 | 287.328 |
+| 15 | 468.405 | 31.227 | 7 (leaf, 3) | 279.584 | 18.639 | 307.174 |
+| 16 | 545.132 | 34.071 | 15 (leaf, 4) | 289.637 | 18.102 | 330.866 |
+| 17 | 586.367 | 34.492 | 15 (leaf, 4) | 318.987 | 18.764 | 353.264 |
+| 18 | 624.073 | 34.671 | 15 (leaf, 4) | 331.152 | 18.397 | 374.132 |
+| 19 | 664.043 | 34.950 | 11 (leaf, 3) | 355.615 | 18.717 | 395.392 |
+| 20 | 711.375 | 35.569 | 11 (leaf, 3) | 370.922 | 18.546 | 416.359 |
+| 21 | 754.992 | 35.952 | 11 (leaf, 3) | 395.026 | 18.811 | 437.489 |
+| 22 | 798.960 | 36.316 | 11 (leaf, 3) | 412.309 | 18.741 | 457.961 |
+| 23 | 842.101 | 36.613 | 11 (leaf, 3) | 433.472 | 18.847 | 479.038 |
+| 24 | 944.316 | 39.347 | 23 (leaf, 4) | 437.126 | 18.214 | 503.770 |
+| 25 | 992.264 | 39.691 | 23 (leaf, 4) | 472.338 | 18.894 | 526.210 |
+| 26 | 1034.976 | 39.807 | 23 (leaf, 4) | 479.714 | 18.451 | 545.773 |
+| 27 | 1077.175 | 39.895 | 23 (leaf, 4) | 506.066 | 18.743 | 566.245 |
+| 28 | 1119.326 | 39.976 | 23 (leaf, 4) | 519.128 | 18.540 | 586.979 |
+| 29 | 1161.543 | 40.053 | 23 (leaf, 4) | 545.430 | 18.808 | 607.790 |
+| 30 | 1203.661 | 40.122 | 23 (leaf, 4) | 560.979 | 18.699 | 626.929 |
+| 31 | 1245.723 | 40.185 | 15 (leaf, 4) | 582.269 | 18.783 | 647.183 |
+| 32 | 1371.293 f32, root+leaf orbits | 42.853 | 31 (leaf, 5) | - | - | - |
+
+THE ARGMAX SITE IS ALWAYS A LEAF, at every one of the 27 `n` where the sweep
+is complete -- and specifically the most ISOLATED deep leaf: a lone child (an
+orbit of size 1) whenever the BFS fill leaves one, which is what produces the
+sawtooth. Two examples: at `n = 24` node 11 acquires a single child, node 23,
+and `T/n` jumps 36.61 -> 39.35; at `n = 32` node 15 acquires a single child,
+node 31, the first depth-5 vertex, and `T/n` jumps 40.19 -> 42.85.
+
+MIXED SECTOR: `T ~ n log n`, and the log lives in the BAND STRUCTURE. Inside
+one BFS depth band `T` is very nearly LINEAR in `n` -- fitting `n = 24..31`
+gives `T = 42.765 n - 78.57` with a maximum residual of 3.5 layers (0.32%).
+The per-band slope grows band to band: 33.12 (`h = 2`), 40.52 (`h = 3`),
+48.98 (`h = 4`). Taking the band-END `T/n` values,
+
+    T/n = 8.898 log2(n) - 3.773        max residual 0.239 over n = 7, 15, 31
+
+so `T ~ c n log n` with the log coming from the accumulated band jumps, NOT
+from curvature within a band. Extrapolated: `T/n(63) = 49.4`,
+`T/n(127) = 58.4`. THREE band-end points, so this is a shape claim, not a
+fitted constant to quote.
+
+SAME SECTOR: linear, not `n log n`. `T/n` sits in 18.1-18.9 for every
+`n >= 16` with no drift, and the per-band slope has stopped growing -- 26.22
+(`h = 2`), 19.52 (`h = 3`), 19.10 (`h = 4`) -- against the mixed sector's
+33 -> 40.5 -> 49. Fitting the last band gives `T = 19.10 n - 10.30`. So the
+two sectors are in DIFFERENT growth classes, which the old data (exact to 16,
+rank-8 to 21) could not resolve, and it is why the mixed/same ratio keeps
+growing. Two band transitions is thin evidence; it is a lead, not a result.
+
+SAME-SECTOR TRUE MAX, now exact. `truemax.py` found the same sector's argmax
+over all `2^n` labels to be the ALL-ZERO label from `n = 15` up, making the
+max-over-single-zero-sites number a lower bound. That is now confirmed exactly
+at every `n = 16..31`: all-zero beats max-over-single-zero-sites by a factor
+1.105-1.152 (mean 1.115, no trend), and beats the best single-ONE label at
+every `n`. The mixed sector is the other way round -- max-over-single-zero
+dominates all-zero by ~2.8x -- consistent with the exhaustive `argmax_check`
+verdict that the mixed argmax IS a single-zero label.
+
+RANK-8 WAS LOW. Against these exact values the rank-8 numbers on disk
+(`n = 17..21`, mixed) are 0.7-8.4% LOW, non-monotonically (worst at
+`n = 19`), and rank-8's mixed all-zero values are 9.0-12.6% low. Same-sector
+rank-8 is essentially exact (within 0.0007%). So the truncation error is
+sector-dependent, and the previously plotted mixed-sector curve above
+`n = 16` was an undercount.
+
+
 ## Status
 
 - Ensemble, tests, registry cell: done (`ensemble.py`,
   `tests/test_tree_ensemble.py`, `shared/registry.py` cell
   `('tree', 'edge_averaged')`).
-- Exact `additive_strong` max-over-single-zero-sites
-  (`dense_2n_maxsite` route): `n = 4..16` (every `n`), both sectors, on disk
-  (`results/exact_addstrong_maxsite.json`, not committed -- results are
-  `file_cache`, see repo convention).
+- Exact `additive_strong` max-over-single-zero-sites: `n = 4..31` (every
+  `n`), both sectors, EVERY site orbit, on disk
+  (`results/shape_lumped_merged.json`, from `shape_lumped.py`; the older
+  `dense_2n_maxsite` route's `n = 4..16` is at
+  `results/exact_addstrong_maxsite.json` and the two agree to the last digit
+  wherever both exist). Results are not committed -- `file_cache`, see repo
+  convention.
+- Same-sector TRUE max over the `truemax.py` candidate family (all-zero,
+  every single-one, every single-zero): exact at `n = 4..31`, both sectors,
+  in the same file. The all-zero label wins the same sector at every
+  `n >= 16`, by 1.105-1.152x over max-over-single-zero-sites.
+- `n = 32`: float32, restricted to the root and leaf site orbits (the argmax
+  is a leaf at all 27 complete `n`), so its max is a certified lower bound
+  and almost certainly the max: all six root/leaf orbits are done and the winner
+  is site 31, the LONE DEPTH-5 LEAF, at `T = 1371.29` -- 4% clear of the best
+  depth-4 leaf and 29% clear of the root.
 - Argmax check (`argmax_check.py` Method A): exhaustive `2^n` sweep at
   `n = 4..12`, both sectors, done; `n = 13, 14` only partial (scan timed
   out at 25-46% of labels, so their "true max" is best-so-far, not
@@ -117,8 +281,19 @@ best-so-far over a small fraction of labels, not a certified maximum).
   `working_notes.md`.
 - Rank-8 site-selected (`rank8_maxsite.py`): `n = 17..22` (every `n` unless
   recorded over-cap), on disk (`results/rank8_maxsite_n<n>.json`).
-- Cross-check, rank-8 vs exact: `n = 12, 16`, on disk.
-- Asymptotic derivation: not started. `theory.tex`'s result table is empty.
+  SUPERSEDED by the exact route, and measured against it: 0.7-8.4% low in
+  the mixed sector, essentially exact in the same sector. Kept for the
+  cross-check, not for the curve.
+- Cross-check, rank-8 vs exact: `n = 12, 16` (old), and `n = 17..21` against
+  the exact route (see "Rank-8 was low" above).
+- Asymptotic derivation: not started. `theory.tex`'s result table is empty --
+  but the exact curve now supports `T ~ n log n` in the mixed sector and
+  `T ~ n` in the same sector, on the band-structure evidence above, which is
+  the input a derivation would have to reproduce.
+- OPEN correctness finding F-tree-3 (`auditor_suggestions.md`): every
+  per-site role/depth annotation produced by `exact_addstrong.py` and
+  `rank8_maxsite.py` names the reversed vertex. Values unaffected, labels
+  wrong. `shape_lumped.py` is not affected.
 
 ## File index
 
@@ -133,6 +308,12 @@ best-so-far over a small fraction of labels, not a certified maximum).
   the exhaustive Method-A argmax check past `n=12` via a 3-label candidate
   family (all-zero, single-zero-at-root, single-zero-at-last-site), exact
   at `n=15,16` and rank-8 at `n=17..21`; writes `results/truemax.json`.
+- `shape_lumped.py` -- the EXACT orbit route described above; reaches
+  `n = 31` (float64) / `n = 32` (float32).
+- `run_shape.py` -- its driver: one job per `(n, sector, query)`, one
+  propagation per SITE ORBIT (`T_reach` depends only on the site's
+  `Aut(tree)`-orbit, so the max over all `n` sites is the max over
+  representatives), writing after every site so a killed job keeps its work.
 - `theory.tex` -- result statement (currently: definition and status only,
   no derivation).
 - `theory_working_notes.tex` -- family-specific theory scratch (nothing yet).

@@ -53,6 +53,9 @@ sits `~1.8x` above random_regular and **above** the cycle for `n <= 16`, as the
 root-bottleneck heuristic predicted; the MC predicts the cycle overtakes near
 `n ~ 30–40` **[GUARD]**. Audit F-tree-1/2 open (a README wording error; an
 `n = 16` same-sector check in progress).
+[Superseded by the 2026-09-04 section below: exact now runs to `n = 31`,
+rank-8 above `n = 16` measured low, and the cycle crossing is at `n ~ 21`,
+not `30–40`.]
 
 **`families/graphs/random_regular`**: `k = 8` seeds at `n = 6..18` (`k = 6` at
 20), max over sites, SEM `~0.5–0.7`. `T/n`: `10.15`, `12.91`, `13.66`, `15.03`,
@@ -79,12 +82,15 @@ run.
 1. Accept the lightcone classification (expansion, not degree) as the
    organising principle, and decide whether the local-mixing factor `~3.3` is
    worth deriving.
-2. `n = 22–24` random_regular and tree need the cap raised permanently, or
-   symmetry lumping — random instances have none; trees have subtree swaps
-   only.
+2. `n = 22–24` random_regular needs the cap raised permanently, or symmetry
+   lumping — random instances have none. [The tree half is done: subtree
+   swaps turned out to be enough, because the query row's stabiliser
+   factorises — see 2026-09-04 below, exact now to `n = 31`.]
 3. F-tree-1/2 and the clique_path table fix are in `_agents/TASKS.md`.
 4. Whether to pursue the tree closed form next (root bottleneck + subtree
    recursion looks tractable) or the row-of-cliques `k -> infinity` limit.
+   [The exact curve now gives it a target to reproduce: `T ~ n log n` mixed,
+   `T ~ n` same-sector, with the per-band slopes in the 2026-09-04 section.]
 5. Whether the two-constant form `T = A*cover + B*n` is the semi-empirical
    formula to adopt, with `A` and `B*deg` the fitted constants (`PATTERN 25`
    wants each constant named and what it absorbs).
@@ -155,6 +161,11 @@ run.
    class, is the two-variable picture (class x degree) the one to write up,
    and which family pair is the cleanest demonstration (`random_regular`
    `d = 3/4/5` for degree; prism vs `random_regular` `d = 3` for class)?
+8. F-tree-3 (2026-09-04 section below): the site-index reversal is label-only
+   for `tree` (maxima unaffected), but it changes actual numbers in
+   `random_regular/rank8_maxsite.py::site_diagnostics`, where the wrong
+   vertex reaches `nx.eccentricity`/`local_girth`. Needs a fix and a rerun of
+   those diagnostics.
 
 ---
 
@@ -225,6 +236,90 @@ It worked completely on the star this afternoon.
 
 ---
 
+## Overnight 2026-09-04 — tree family, exact to n = 31
+
+**The route.** New file `families/graphs/tree/shape_lumped.py` (driver
+`run_shape.py`, tests `tests/test_tree_shape_lumped.py`, 29 tests, 33s)
+computes `additive_strong` exactly by lumping the `2^n` label chain onto the
+orbits of `Stab(v)`, `v` the query label's marked site. Exact, not a rank
+truncation: `b_v` is fixed by `Stab(v)` and the chain commutes with
+`Aut(tree)`, so a row constant on `Stab(v)`-orbits stays constant on them. It
+factorises because for a rooted tree `Stab(v)` is a **direct product** of the
+automorphism groups of the subtrees hanging off the root-to-`v` path — the
+orbit space is a tensor product of per-subtree shape spaces, and every edge
+touches at most two factors. At `n = 31` that's 3.3M-29.1M states instead of
+`2^31 = 2.1e9`. Ceiling ~`n = 35`; `n = 63` needs ~1e13 orbits.
+
+**Validation** [VERIFIED]: matches independent dense `2^n` propagation to
+1e-9 (n = 6, 8, 10, both sectors, every site, query families
+single_zero/single_one/all_zero); reproduces `results/exact_addstrong_maxsite.json`
+to the last digit at n = 4..16; orbit decomposition matches `shared/orbits.py`'s
+brute-force enumeration in both orbit count and the full multiset of orbit
+sizes, every vertex, n = 8, 10, 12, 14. float32 (used only above n = 31)
+calibrated against float64 at n = 24, T ~ 1100: 4.2e-5 relative.
+
+**Data**: `results/shape_lumped_merged.json` (file_cache, not committed) —
+exact `additive_strong` max-over-single-zero-sites at every n = 4..31, both
+sectors, every site orbit, plus all-zero and single-one for the same-sector
+true max. n = 32 partial (float32, root + leaf orbits only).
+
+Mixed-sector `T/n` (exact, the reported curve — mixed dominates at every n):
+n=16: 34.071, n=20: 35.569, n=24: 39.347, n=28: 39.976, n=30: 40.122,
+n=31: 40.185; n=32 best-so-far 42.853. Same-sector `T/n`: 18.102 (n=16) to
+18.783 (n=31), flat.
+
+**`T ~ n log n` mixed, `T ~ n` same-sector** — the sharpest new claim, needs
+your eye. Within one BFS depth band, `T` is nearly linear in `n`: mixed
+n = 24..31 fits `T = 42.765 n - 78.57`, max residual 3.5 layers (0.32%).
+Per-band slope grows: 33.12 (h=2), 40.52 (h=3), 48.98 (h=4). Band-end `T/n`
+fits `8.898 log2 n - 3.773`, max residual 0.239 over n = 7, 15, 31 — so the
+log comes from band jumps, not in-band curvature; extrapolates to
+`T/n(63) = 49.4`. Same sector's per-band slope has stopped growing (26.22,
+19.52, 19.10) and its last-band fit is `T = 19.10 n - 10.30` — a different
+growth class. [GUARD]: three band-end points, two band transitions.
+
+**Argmax site is always a leaf**, at all 27 complete n — specifically the
+most isolated deep leaf, a lone child (orbit size 1) whenever the BFS fill
+leaves one. That's the sawtooth: at n = 24 node 11 gains a single child
+(node 23) and T/n jumps 36.61 -> 39.35; at n = 32 node 15 gains node 31, the
+first depth-5 vertex, and it jumps 40.19 -> 42.85. [VERIFIED]
+
+**Rank-8 was low, sector-dependently** [VERIFIED]: against exact, on-disk
+rank-8 mixed-sector numbers at n = 17..21 are 0.7-8.4% low (non-monotone,
+worst at n = 19); rank-8's mixed all-zero values are 9.0-12.6% low.
+Same-sector rank-8 is exact to within 0.0007%. The previously plotted mixed
+curve above n = 16 was an undercount.
+
+**Same-sector true max, now exact** [VERIFIED]: all-zero is the same
+sector's argmax at every n = 16..31, beating max-over-single-zero-sites by
+1.105-1.152x (mean 1.115, no trend) and beating the best single-one label at
+every n. Confirms and quantifies the lower-bound caveat that was rank-8
+above n = 16.
+
+**New open finding, F-tree-3** (filed in
+`families/graphs/tree/auditor_suggestions.md`): `apply_layer` maps site `i`
+to flat bit `n-1-i`, but `exact_addstrong.py` clears flat bit `site` and
+annotates it with `ensemble.site_roles(...)[site]`. Every per-site role/depth
+on record — every `argmax_site`/`argmax_role`/`argmax_depth` — names the
+**reversed** vertex. Proved at n = 8: `max|eps_apply[k] - eps_direct[n-1-k]|
+= 6.7e-15` against 2.7e-1 for the un-reversed comparison. Maxima are
+unaffected (same multiset, permuted). Same cause hits `rank8_maxsite.py` in
+both `tree` and `random_regular` — in
+`random_regular/rank8_maxsite.py::site_diagnostics` it changes numbers,
+since the wrong vertex reaches `nx.eccentricity`/`local_girth`. `truemax.py`'s
+`single_zero_root` is really single-zero at a leaf; its `single_zero_last` is
+a weight-(n-1) single-one label. `argmax_check.py` is correct, no change
+needed.
+
+**The n ~ 30-40 cycle/tree crossing [GUARD] does not survive.** The cycle's
+on-disk curve (T/n = 36.69 at n = 22, rank-8, cross-validated exact to
+n = 16) passes the exact tree curve at n = 21 +/- 2, not 30-40. Caveat: the
+tree's sawtooth pushes T/n back to 39.35 at n = 24, so it's not a clean
+single crossing, and the cycle has no data past n = 22 — nothing beyond
+there without new cycle runs.
+
+---
+
 ## Needs you
 
 The running list of decisions waiting on you. This section is the contract: if
@@ -241,6 +336,8 @@ it's empty, nothing is blocked on you. Answered items move to *Settled* below.
 | 20 | **A claim's recorded range contradicts its own exceptions list**, in `brickwork/periodic_boundary`. One-line fix, not made, because a range is part of a claim and claims are yours. Detail below. | now |
 | 21 | **Is the exact `2^(n/2)` brickwork route still worth building?** Its job has changed rather than gone away. Detail below. | when the grid is next planned |
 | 22 | **Which small-world Cayley family next, given every smooth one has ≤3 members below n=28.** Detail below. | before LPS work continues |
+| 23 | **F-tree-3: the site-index reversal.** `apply_layer` puts site `i` at flat bit `n-1-i`; `tree/exact_addstrong.py` and both `rank8_maxsite.py` do not, so every per-site role/depth and every `argmax_role`/`argmax_depth` on record names the reversed vertex. Label-only for `tree` (maxima unaffected, same multiset permuted), but it changes NUMBERS in `random_regular/rank8_maxsite.py::site_diagnostics`, where the wrong vertex reaches `nx.eccentricity`/`local_girth`. Filed OPEN in `families/graphs/tree/auditor_suggestions.md` with the decisive n=8 experiment and a suggested fix; not applied, because it touches two families' drivers. | now |
+| 24 | **Does the plotted tree curve get regenerated from the exact data?** The rank-8 mixed-sector numbers at `n = 17..21` are measured 0.7-8.4% LOW against exact, non-monotonically, and rank-8's mixed all-zero values 9.0-12.6% low. Exact now covers `n = 4..31` both sectors. Figures and `summary_table/` (which has no `tree` row yet) were left untouched. | before the tree curve is shown |
 
 ### 18 — figures: I have been breaking a `[user]`-marked convention
 

@@ -195,3 +195,70 @@ the n=16 same-sector entry in `exact_addstrong_maxsite.json` as final.
   issue even though the underlying same-sector number is an undercount —
   but this conclusion is only as good as the same-sector numbers used to
   reach it, which is exactly what F-tree-2 puts in question at n=16.
+
+---
+
+# Review 2026-09-04, shape-lumped route
+
+*Scope: raised while building `shape_lumped.py`, which had to pin its own
+site<->bit convention against the existing route's.  Verified by direct
+numerical experiment, not by reading.*
+
+### [correctness] F-tree-3 — every per-site ROLE/DEPTH annotation on record is attributed to the reversed vertex — OPEN
+
+**Where:** `families/graphs/tree/exact_addstrong.py`, `single_zero_label`
+(clears flat bit `site`) joined with `roles[site]` from
+`ensemble.site_roles` (indexed by graph vertex) in `maxsite_row`'s
+`per_site` construction; the same join in `rank8_maxsite.py`'s
+`site_diagnostics`.
+
+**Finding:** `shared.kernels.apply_layer` carries a state of shape `(2,)*n`
+with AXIS `i` = site `i`; a C-order reshape to length `2^n` puts axis `i` at
+flat BIT `n-1-i`.  So the label `((1<<n)-1) ^ (1<<k)` is the single-zero
+query at graph vertex `n-1-k`, not at vertex `k`.  The repo already knows
+this: `families/graphs/argmax_check.py::label_desc` computes
+`zero_sites = sorted(n - 1 - j for j in zero_bits)` with the comment "Site i
+is bit n-1-i (apply_layer's convention)".  `exact_addstrong.py` never applies
+that correction before indexing `roles[site]`.
+
+Decisive experiment (n=8, `same`): propagating the same `n` single-zero
+labels two ways -- (A) through `apply_layer` exactly as `maxsite_row` does,
+(B) through an independent implementation in which bit `v` IS vertex `v` --
+gives `max_k max_T |eps_A[k] - eps_B[k]| = 2.675e-01` but
+`max_k max_T |eps_A[k] - eps_B[n-1-k]| = 6.661e-15`.
+
+Concretely on disk, `results/exact_addstrong_maxsite.json` at n=8 mixed
+records `argmax_site=0, argmax_role='root', argmax_depth=0`; the row is
+really vertex 7, a LEAF at depth 3.  `working_notes.md` line 219, sourced
+from the (correct) `argmax_check.py`, says of the identical measurement
+"single-zero at site 7 (a leaf)" -- the repo contradicts itself.
+
+**What is NOT affected:** every reported MAXIMUM.  `{eps[k]}` and
+`{eps[n-1-k]}` are the same multiset, so `T_reach_max_over_sites`, the
+mixed/same ratios and every published `additive_strong` number stand.  Only
+the argmax's site id, role and depth are backwards.
+
+**Also hit by the same cause:**
+- `families/graphs/tree/rank8_maxsite.py` -- `argmax_diagnostics` /
+  `fixed_diagnostics` role and depth.
+- `families/graphs/random_regular/rank8_maxsite.py::site_diagnostics` --
+  passes the raw index to `nx.eccentricity(G, v=site)` and `local_girth`,
+  so those graph statistics are computed for the wrong vertex.  This one
+  changes numbers, not just labels.
+- `families/graphs/tree/truemax.py` -- the candidate NAMES.  `(1<<n)-2`
+  clears flat bit 0, i.e. vertex `n-1`, which can never have a child, so
+  `single_zero_root` is single-zero at a LEAF.  And `single_zero_last = 1`
+  is a weight-`(n-1)` (single-ONE) label, not a single-zero label at all.
+  The stored `zero_sites`/`weight` fields are correct (they go through
+  `label_desc`); the names and the prose quoting them are not.
+- `families/graphs/argmax_check.py` is CORRECT and needs no change.
+
+**Suggested fix:** in `exact_addstrong.py` and both `rank8_maxsite.py`,
+index roles/diagnostics by `n - 1 - site`, or (cleaner) build the query
+label as `((1<<n)-1) ^ (1 << (n-1-site))` so that `site` means the graph
+vertex everywhere.  Rename `truemax.py`'s candidates.  Regenerating data is
+NOT required -- the values are right, only the labels move.
+
+`families/graphs/tree/shape_lumped.py` is unaffected: it marks real graph
+vertices and states its own convention (bit `v` = vertex `v`) in its
+module docstring.

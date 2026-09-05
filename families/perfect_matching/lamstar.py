@@ -3,11 +3,11 @@
 """
 `lambda_*`'s finite-`n` residual coefficient, MEASURED HERE rather than imported.
 
-WHY THIS FILE EXISTS.  `theory.tex` section "which `1/N` to use" once cited an
+WHY THIS FILE EXISTS.  `docs/theory/theory.tex` section "which `1/N` to use" once cited an
 upstream residual pair (`1.57` at `n=64`, `1.37` at `n=256`) as the evidence for
 `lambda_* = 2/(q^2+1) + 1/(N-1)`.  The Archivist found that pair is `~3x` the
 two other upstream statements of the same quantity and *decreasing* in `n`,
-which no genuine `c/N^2` residual does; it was discarded (theory.tex, Correction
+which no genuine `c/N^2` residual does; it was discarded (docs/theory/theory.tex, Correction
 2026-08-29).  What replaced it were the OTHER TWO UPSTREAM NUMBERS -- `+0.53`
 from `pcg_notes.tex` and `a_2 - 1 = 0.524` from the eigenstructure note.  Better
 evidence, still imported.  `PATTERN.md` section 0.8 item 2 is explicit that a
@@ -367,7 +367,7 @@ VALUE_FLOOR = 5e-15
 def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
     """ The two parity blocks' subdominant eigenvalues, and how fast they close.
 
-    THE MIXED DOUBLET IS THIS DIFFERENCE (`theory.tex`, "the mixed sector's top
+    THE MIXED DOUBLET IS THIS DIFFERENCE (`docs/theory/theory.tex`, "the mixed sector's top
     pair"): `lambda_1(mixed) = lambda_1(same, even)` and
     `lambda_2(mixed) = lambda_1(same, odd)`, so the doublet's closing gap is a
     same-sign quantity and this chain can measure it.

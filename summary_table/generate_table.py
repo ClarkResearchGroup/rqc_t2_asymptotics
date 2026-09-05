@@ -64,7 +64,7 @@ SOURCES, do not hand-type a constant.
     (cross-checked, not re-derived) per that section's own r and amplitude
     powers.
   - Every other family: transcribed from that family's theory.tex Section 1
-    (reference implementation: families/perfect_matching/theory_revised.tex)
+    (reference implementation: families/perfect_matching/docs/theory/theory.tex)
     or, where theory.tex is stale, from README.md -- see per-row comments.
 
 BOARD STATE (as of the coordinator's most recent update): perfect_matching,

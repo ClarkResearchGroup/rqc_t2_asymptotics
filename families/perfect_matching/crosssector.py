@@ -84,7 +84,7 @@ That is a real gap, not bookkeeping: a cheaper same-sign route would close it,
 and the shape of one is visible -- `stab_chain.py`'s `(j,i)` orbit chain is
 `O(n^4)` in the worst `h` and its census recursion is sector-independent; only
 `_edge_law` and `orbit_reference` are mixed-specific.  Nobody has built the
-same-sign twin, so nobody may assume its answer.  See `working_notes.md`.
+same-sign twin, so nobody may assume its answer.  See `docs/working_notes.md`.
 """
 
 import json

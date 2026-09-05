@@ -22,15 +22,37 @@ not nested in it — the `PCG` abbreviation invites that misreading.
 
 ## Files
 
-- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
-  the same rows written out at arbitrary `q`.
-- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
-  derivations, structural facts, assumptions, open questions and refuted list
-  that the two sections above are drawn from.
-- `optimizations.md` — short summary of what the code does cleverly, and why.
-- `working_notes.md` — the long append-only record. Detail goes here, so the
+`docs/` holds every write-up, each LaTeX document in its own subfolder — a
+deliberate departure from the flat family-folder layout used elsewhere in
+`families/`, because this family alone had accumulated four LaTeX documents
+and its own extra notes files.
+
+- `docs/theory/theory.tex` — the reference implementation of the house style
+  (`STYLE_RESULTS.md`): the `q=2` large-`n` summary table, the same rows at
+  arbitrary `q`, where they come from, and how accurate they are. (Promoted
+  2026-09 from `theory_revised.tex`; the previous `theory.tex` — 2875 lines,
+  the old skeleton plus an admitted `Mess` tail — is retired, its unique
+  content folded into `theory_working_notes.tex` below.)
+- `docs/theory_working_notes/theory_working_notes.tex` — everything the
+  four-section skeleton above has no room for: the ensemble, symmetries and
+  structure (including the mixed sector's `(j,i)` stabiliser chain,
+  `sec:stabchain`), what the code computes and how far, the ablation ladder,
+  coincidences between notions, assumptions, and open questions.
+- `docs/old_pcg_theory_notes/old_pcg_theory_notes.tex` — the pre-"nine
+  notions" writeup (second-moment operator, Schur-Weyl, the Koenigs
+  linearizer), from before this project's current framing. Superseded, kept
+  for its derivations.
+- `docs/formulas.md` — the 2026-08-29 per-notion formula compilation (F-I
+  through F-VI) that `docs/theory/theory.tex` was distilled from. Likely
+  overlaps with it now; not yet reconciled.
+- `docs/addstrong_T_equation_notes.md` — a scratch note on one closed form
+  (`eq:rv-addstrongexplicit`) in `docs/theory/theory.tex`.
+- `docs/optimizations.md` — short summary of what the code does cleverly, and why.
+- `docs/working_notes.md` — the long append-only record. Detail goes here, so the
   files above can stay short.
-- `auditor_suggestions.md` — correctness and speed findings.
+- `docs/auditor_suggestions.md` — correctness and speed findings. Its older
+  entries cite line numbers in the now-retired 2875-line `theory.tex`; those
+  pointers are stale until swept.
 - `results/` — plots and the data behind them; created with the first result.
 
 Scope rule for all of them: family-specific only. Anything that generalises goes
@@ -98,10 +120,10 @@ The lumped routes are stated in **mass coordinates** — class multiplicities
 appear only in the Haar reference, never in a readout. For a ratio readout the
 `sum_C Pi[C] = 1` guard is *not* sufficient; **detailed balance is the guard
 that catches a renormalised wrong reference**, and both are asserted before any
-number is read. See `working_notes.md` for the corruption table that
+number is read. See `docs/working_notes.md` for the corruption table that
 demonstrates each guard firing.
 
-## The data behind `theory.tex`'s "Asymptotic forms in full"
+## The data behind `docs/theory/theory.tex`'s "Asymptotic forms in full"
 
 Four depth-to-reach panels, all at `q = 2`, all regenerable from a clean
 checkout. Two of them were drawn from a scratch directory until 2026-08-31;
@@ -167,7 +189,7 @@ Three things a reader of those numbers needs and will not infer:
   layers at `n = 128` where the truth is `191.212`, and — the part that
   matters — that wrong answer sits **below its own round-off floor**, so the
   floor guard passes it. The gate that catches it is the four `eps = 1`
-  crossings copied out of `theory.tex` `sec:f-relstrong`.
+  crossings copied out of `docs/theory/theory.tex` `sec:f-relstrong`.
 - **A crossing at or past `floored_from` is recorded as `null`, not as a
   number.** Past the floor the ratio gauge returns a flat, plausible, wrong
   constant. On the current sweep nothing is refused, and that emptiness is
@@ -228,7 +250,7 @@ Three things a reader of those numbers needs and will not infer:
   says the two do not transfer.
 - **The additive route's floor is measured, not modelled**, and an
   `a priori` "chain size x machine epsilon" is wrong by a factor of 22 at
-  `n = 4096` — see `working_notes.md`, 2026-08-31. Targets clear it by
+  `n = 4096` — see `docs/working_notes.md`, 2026-08-31. Targets clear it by
   `>= 4.1e7` on the main sweep and `>= 411x` at the tightest cell of the
   `eps` sweep, and a deliberate in-band probe is recorded so the refusal is
   demonstrated.

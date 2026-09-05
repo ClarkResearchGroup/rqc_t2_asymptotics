@@ -10,7 +10,7 @@ exist yet and `shared/` is not the Implementer's to write.  Nothing below
 mentions perfect matchings: it takes a gate-set mixture and a depth and returns
 a kernel, so `CONVENTIONS.md` section 1's second boundary test ("would a second
 family re-implement it?") answers yes and the destination is settled.  Promoting
-it should be a move, not a rewrite.  See `working_notes.md`, 2026-08-29.
+it should be a move, not a rewrite.  See `docs/working_notes.md`, 2026-08-29.
 
 CONVENTION, and it is the one that produces wrong numbers silently.  `K[b, a]`
 is the ROW convention: row `b` is a probability vector, the transfer acts on the

@@ -3,7 +3,7 @@
 """
 The mixed sector's extremal row is the weight-one Pauli -- measured here.
 
-WHY IT NEEDED ITS OWN FILE.  `theory.tex` section 4 reads the Koenigs linearizer
+WHY IT NEEDED ITS OWN FILE.  `docs/theory/theory.tex` section 4 reads the Koenigs linearizer
 a distance `delta = q^2/N` from the repelling fixed point, and the whole `n^p`
 of the strong measurable/additive row comes from that `delta`.  `delta = q^2/N`
 is `v = q^2(1 - h/N)` evaluated at `h = 1`, so **the exponent rests on a
@@ -104,7 +104,7 @@ def stage_argmax_row(sizes=(8, 10, 12), qs=(2, 3), depths=(4, 8, 12)):
                 if h != 1:
                     raise AssertionError(
                         f'the mixed extremal row at n={n}, q={q}, T={T} has '
-                        f'Pauli support h={h}, not 1. theory.tex section 4 '
+                        f'Pauli support h={h}, not 1. docs/theory/theory.tex section 4 '
                         f'reads the Koenigs linearizer at delta = q^2/N '
                         f'BECAUSE h=1; a different h is a different delta and '
                         f'a different exponent p, not a worse constant.')

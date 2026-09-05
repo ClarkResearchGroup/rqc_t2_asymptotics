@@ -578,7 +578,7 @@ thinking about ways to make the code fast."* **Think first, then spend.**
 The house style for a family `theory.tex` — the four-section skeleton, what §1
 carries versus §2, when two notions share a subsection, how terse a subsection
 is allowed to be, and where ranges and status go — is **`STYLE_RESULTS.md`**.
-The reference implementation is `families/perfect_matching/theory_revised.tex`.
+The reference implementation is `families/perfect_matching/docs/theory/theory.tex`.
 Read both before writing or editing one of these.
 
 ## Compiling the documents

@@ -3,7 +3,7 @@
 """
 F30's blast radius, measured on this family: does any PM number move?
 
-THE FINDING BEING CHECKED (audit F30, `auditor_suggestions.md`).  The support
+THE FINDING BEING CHECKED (audit F30, `docs/auditor_suggestions.md`).  The support
 mask in `shared.notions.row_functionals` was `H > SUPPORT_TOL * rowmax` with
 `SUPPORT_TOL = 1e-12`.  The tolerance is relative -- which is what `PATTERN.md`
 section 0.6 item 2 asks for -- but relative to the ROW MAXIMUM, while the thing
@@ -45,7 +45,7 @@ THREE THINGS ARE MEASURED, and the third was not in the finding.
                used to form `Pi[C] = m(C) pi(w)` as a product of two floats, and
                `pi(w)` UNDERFLOWS float64 hundreds of sizes before `Pi` does;
                `shell_curve`'s `keep = Pi > 0` then silently dropped the classes
-               that underflowed.  At `n = 1024` -- a size `theory.tex` quotes as
+               that underflowed.  At `n = 1024` -- a size `docs/theory/theory.tex` quotes as
                `[V] here` -- that was 307 of 513 even classes gone and 11%
                relative error in the survivors.  `shell_reference` now forms the
                same expression as one big-integer division (422 of 513 at
@@ -287,7 +287,7 @@ def stage_shell(sizes=(200, 512, 1024), q=2, Tmax=40):
                 f'the anticoncentration curve at n={n} moves by {moved:.3e} '
                 f'when the reference is formed without the underflowing '
                 f'intermediate. That is a published [V]-here number changing, '
-                f'not a latent hazard: theory.tex section 2 has to move with '
+                f'not a latent hazard: docs/theory/theory.tex section 2 has to move with '
                 f'it.')
     cap.check(tok)
     write(out, 'shell')

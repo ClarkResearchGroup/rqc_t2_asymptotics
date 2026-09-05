@@ -1,12 +1,15 @@
 # House style for a statement of results
 
-**The reference implementation is `families/perfect_matching/theory_revised.tex`.**
-Read it before writing or editing one of these. (The 2875-line
-`families/perfect_matching/theory.tex` beside it is an *archive* — material piled
-up rather than curated. It is a source of notes and is not a model of anything.)
+**The reference implementation is `families/perfect_matching/docs/theory/theory.tex`.**
+Read it before writing or editing one of these. (Its former archive companion,
+the 2875-line `families/perfect_matching/theory.tex`, has been retired — the
+material unique to it (derivations, structural facts, assumptions, open
+questions, the (j,i) stabiliser-chain proposition) is folded into
+`families/perfect_matching/docs/theory_working_notes/theory_working_notes.tex`.)
 
-This file governs **seven** documents: the six family `theory.tex` files under
-`families/`, plus the reference itself. They are in various states of drift.
+This file governs **fourteen** documents: the family `theory.tex` files under
+`families/`, one of which (perfect_matching's own) doubles as the reference
+implementation. They are in various states of drift.
 
 ---
 
@@ -23,7 +26,7 @@ section still carries the section, templated and empty.
 | 4 | `How accurate are they?` | Ranges, status, gates, dropped terms, caveats. |
 
 §3 and §4 open with the reference's short italic preamble saying what the
-section is for — **copy it verbatim** so the seven documents read alike.
+section is for — **copy it verbatim** so the fourteen documents read alike.
 
 **§1 is the table plus a short note.** The note defines any symbol the table
 uses and states any caveat that changes how a cell is read — nothing else. No
@@ -108,7 +111,7 @@ it does not belong.
    earlier subsection, use it silently.
 3. **Nothing shared across families.** Reference measures, readout definitions,
    general lemmas — point at `theory/` at the point of use, do not restate. A
-   fact copied into seven family documents is seven things to keep in sync.
+   fact copied into fourteen family documents is fourteen things to keep in sync.
 4. **No discussion at all.** No assumptions, no empirical findings, no
    provenance, no verified ranges, no `q` values, no status tags, no "why". There
    is time for that later and it is a different section.

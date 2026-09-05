@@ -1,7 +1,8 @@
 # The strong-additive T equation: what's wrong, and a more accurate closed form
 
-Scope: this is about equation (13) in `families/perfect_matching/theory.tex`
-§2.4 (`eq:rv-addstrongexplicit`), and whether a better closed form exists.
+Scope: this is about equation (13) in
+`families/perfect_matching/docs/theory/theory.tex` §2.4
+(`eq:rv-addstrongexplicit`), and whether a better closed form exists.
 Everything numeric below is q=2, checked against `S.addstrong_zero_depth_form`
 ("solid" — the fully exact implicit solve) using
 `AD.constants(2)` for all constants.

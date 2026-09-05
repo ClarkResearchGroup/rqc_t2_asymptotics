@@ -93,7 +93,7 @@ def edge_rule(q):
 
 def lam_inf(q):
     """ `2/(q^2+1)`: the multiplier of the mean map's attracting fixed point
-    (`theory.tex`, eq. meanmap).  Equal to `2*w1` -- the probability that a
+    (`docs/theory/theory.tex`, eq. meanmap).  Equal to `2*w1` -- the probability that a
     touched pair leaves exactly one site non-identity.  That coincidence is
     the resonance of the Fable note; it is checked, not assumed, in
     `assert_resonance`. """

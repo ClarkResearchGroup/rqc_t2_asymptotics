@@ -582,7 +582,7 @@ def stage_depth(ns=DEPTH_SIZES, q=2, epss=(1e-2, 1e-4)):
     incorrect one.  Asserted at `1e-9` layers rather than bitwise, and the
     bitwise count is printed -- 12 of 15 reproduce exactly and three
     (`n = 32, 200, 1024`) are one ULP away, because `lumped.py` changed after
-    those records were written (`working_notes.md`, 2026-08-31).
+    those records were written (`docs/working_notes.md`, 2026-08-31).
 
     THE SECOND GATE, new, and it is the one that ties the unit down: the
     corrected depth at `eps` must equal the TVD depth at `eps/2` to `1e-12`

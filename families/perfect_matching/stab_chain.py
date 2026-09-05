@@ -105,7 +105,7 @@ handing the other `n-2` sites to the support-size chain.  That does not
 generalise: at `h >= 2` the remaining sites see a matching that is no longer
 independent of what the marked sites did, and the joint statistics of `h`
 marked sites under a uniform perfect matching are what the auditor priced at a
-day and declined to build unreviewed (`auditor_suggestions.md`, F52 gate 2).
+day and declined to build unreviewed (`docs/auditor_suggestions.md`, F52 gate 2).
 
 The route taken here avoids those statistics entirely.  Colour every site by
 its pair of memberships,
@@ -413,7 +413,7 @@ class census_memo:
 
         n = 32/48/64: 0.008 / 0.070 / 0.351 GiB, IDENTICAL to the per-h memo.
 
-    `optimizations.md` recorded this trick as REJECTED at "11x faster, 1.5 GB
+    `docs/optimizations.md` recorded this trick as REJECTED at "11x faster, 1.5 GB
     at n=64".  The 1.5 GB is the memo with **no** eviction -- the union over
     all `h`, 1.87 GiB measured -- and the union is never needed at once.  The
     peak is `max_h` (per-`h` set), and that is what both routes pay.

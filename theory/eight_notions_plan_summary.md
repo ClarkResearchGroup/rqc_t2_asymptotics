@@ -137,7 +137,8 @@ is worth imitating.
 
 - **Family-specific asymptotics.** No closed forms, no `kappa`, no Koenigs
   machinery — those are in the PCG documents, collated into
-  `families/perfect_matching/theory.tex`.
+  `families/perfect_matching/docs/theory/theory.tex` and
+  `families/perfect_matching/docs/theory_working_notes/theory_working_notes.tex`.
 - **Anything at `t > 2`** beyond identifying why the reductions fail there.
 - **The construction results** of Mele et al.; it consumes them.
 

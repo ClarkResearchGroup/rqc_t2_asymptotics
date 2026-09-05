@@ -124,7 +124,7 @@ def rate_and_amplitude(n, q, target=1e-13, window=4, Tcap=200):
     The plateau still carries the second mode, decaying like
     `(lambda_2/lambda_1)^T`, so the amplitude wants `T` as large as possible --
     and the ratio gauge's roundoff floor is `~20 eps_mach`, INDEPENDENT of `n`
-    (`working_notes.md`, Phase 1.3), so "as large as possible" means running the
+    (`docs/working_notes.md`, Phase 1.3), so "as large as possible" means running the
     curve down to `target` and stopping. A fixed `Tmax = 40` leaves a `4e-7`
     residual at `n = 16` and is wasteful at `n = 512`. The returned
     `plateau_drift` is the amplitude's error bar and must be quoted with it.
@@ -397,7 +397,7 @@ def lam_star(n, q):
     `lambda_1`, and the `1/(N-1)` form's error improves like `N^-2`, which is
     the conjecture's own stated error bar.  `PATTERN.md` 2.6 names this
     near-tie as a standing hazard; the choice is recorded with the evidence
-    rather than inherited (`working_notes.md`, 2026-08-29).
+    rather than inherited (`docs/working_notes.md`, 2026-08-29).
     """
     return 2.0/(q*q + 1.0) + 1.0/(n - 1.0)
 
@@ -531,7 +531,7 @@ def stage_depth(q=2, epss=(1e-2, 1e-4), Tmax=60):
 
     THE GATE is the 7-size overlap with `anticoncentration.json:ladder`'s
     `depth_to_reach_E0_exact` at `eps = 1e-2`, asserted here.  See
-    `working_notes.md` (2026-08-31) for what it found: 6 of 7 reproduce
+    `docs/working_notes.md` (2026-08-31) for what it found: 6 of 7 reproduce
     BITWISE and `n = 64` is one ULP away, because `lumped.py` changed after
     those records were written.  The assertion is therefore at `1e-9` layers,
     with the bitwise count printed -- a bitwise assert would be a gate that

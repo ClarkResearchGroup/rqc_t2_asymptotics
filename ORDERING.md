@@ -625,7 +625,7 @@ deliver its exact rung and its gap and cannot deliver a scheme.
 *(The eigenvalue-convention ambiguity that stood here as item 1 is resolved —
 P14 swept `PATTERN.md` to `theory/`'s indexing, with the worked `0.5854`/`0.4533`
 pair recorded in §0.6 item 7 and §A G3 so a future drift is visible. The
-remaining unswept consumer is `families/perfect_matching/working_notes.md`,
+remaining unswept consumer is `families/perfect_matching/docs/working_notes.md`,
 which names the same number `λ₂` in its §1.1 and `λ₁` in its §2.4.)*
 
 **2. `rem:gapwindow` constrains what step 1 may claim, and the constraint is not

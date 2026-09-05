@@ -196,7 +196,8 @@ SECTORS, so the mixed column IS the reported curve -- mixed dominates at every
 | 29 | 1161.543 | 40.053 | 23 (leaf, 4) | 545.430 | 18.808 | 607.790 |
 | 30 | 1203.661 | 40.122 | 23 (leaf, 4) | 560.979 | 18.699 | 626.929 |
 | 31 | 1245.723 | 40.185 | 15 (leaf, 4) | 582.269 | 18.783 | 647.183 |
-| 32 | 1371.293 f32, root+leaf orbits | 42.853 | 31 (leaf, 5) | - | - | - |
+| 32 | 1371.293 f32, root+leaf orbits | 42.853 | 31 (leaf, 5) | 600.053 (root orbit) | 18.752 | 671.729 |
+| 33 | 1424.154 f32, root+leaf orbits | 43.156 | 31 (leaf, 5) | 625.469 (root orbit) | 18.954 | 694.387 |
 
 THE ARGMAX SITE IS ALWAYS A LEAF, at every one of the 27 `n` where the sweep
 is complete -- and specifically the most ISOLATED deep leaf: a lone child (an

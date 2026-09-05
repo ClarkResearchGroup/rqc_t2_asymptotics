@@ -68,7 +68,7 @@ claim's verified range (`q = 2`, `n in {4,6,8,14}`, `T = 1..12`, gated by
 **At `q = 3` and `q = 5` the label claim has NO verified range at all** -- the
 `2^n` route never recorded those `q` -- so every `q != 2` row here is recorded
 as a lower bound, `status='[V] lower bound'`, and must not be quoted as the
-notion.  That is a real gap, not a formality; see `working_notes.md`.
+notion.  That is a real gap, not a formality; see `docs/working_notes.md`.
 """
 
 import json

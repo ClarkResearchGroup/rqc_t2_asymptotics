@@ -290,7 +290,8 @@ sector on a different chain.
 ### [correctness] F78 — the mixed `lambda_1 - lambda_2` reaches the float64 floor from `n = 32` at `q >= 3`, five sizes earlier than the recorded `n ~ 56`, and the recorded number is `q = 2` — APPLIED where it is mine
 
 **Where:** `families/graphs/complete/theory.tex` / `additive.py`'s mixed record
-and `families/perfect_matching/theory.tex` §`sec:pmcluster`, which cites this
+and `families/perfect_matching/docs/theory_working_notes/theory_working_notes.tex`
+§`sec:pmcluster`, which cites this
 family as *"`[V]` there for `n <= 48`; above `n ~ 56` it reaches the float64
 floor"*.
 

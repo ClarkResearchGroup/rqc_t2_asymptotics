@@ -92,7 +92,7 @@ over n+1 representatives` to `5.6e-16` (tvd) / `7.3e-12` (pair). Also
 exact reach from n=8 to n=14. It is **family-specific** — the licence is
 conditional uniformity of the uniform PM measure — and the measured table shows
 the other two layer rules never carried a factorial at all, so there is nothing
-to promote. See `families/perfect_matching/auditor_suggestions.md` SF1 and SF6.
+to promote. See `families/perfect_matching/docs/auditor_suggestions.md` SF1 and SF6.
 
 ### Layer-rule cost model, so nobody re-measures it
 Depth-1 dense layer build, float64, one sector:

@@ -3,7 +3,7 @@
 """
 Depth residuals AT TWO TARGETS, with their sign, and the handover depth between.
 
-TWO WRITEUP CONVENTIONS, BOTH DECIDED AFTER `theory.tex` WAS WRITTEN, AND THIS
+TWO WRITEUP CONVENTIONS, BOTH DECIDED AFTER `docs/theory/theory.tex` WAS WRITTEN, AND THIS
 IS THE FILE THAT SUPPLIES THE NUMBERS FOR THEM.
 
 **1. A one-signed residual belongs with the formula, not in an error bar.**  An
@@ -48,7 +48,7 @@ problem: it is one number per depth, computed in the ratio gauge whose floor is
 `~eps_mach` independent of `n`.
 
 THE NOTION.  Anticoncentration, `q = 2`, same-sign, the `k = 0` (all-zeros)
-label; which is also relative weak above `T*` (theory.tex section 2).  This is
+label; which is also relative weak above `T*` (docs/theory/theory.tex section 2).  This is
 the one row of this family that is `[V] here` over a wide `n` range, so it is
 the row on which a convention about how to quote residuals can be exercised on
 our own numbers rather than on imported ones.
@@ -70,7 +70,7 @@ OUT = HERE/'reference'/'residuals.json'
 CODE_VERSION = 1
 GENERATED_BY = 'families/perfect_matching/residuals.py'
 
-#: The fitted affine amplitude of `theory.tex` section 2, `A(n) = c n + d`.
+#: The fitted affine amplitude of `docs/theory/theory.tex` section 2, `A(n) = c n + d`.
 #: `c` recovers `gamma(2) = 2.159339733` to `1.3e-4` relative, so it is
 #: `gamma` and not an independent parameter; `d` is the one new constant.
 AFFINE_C, AFFINE_D = 2.159056, -4.0911
@@ -227,7 +227,7 @@ def stage_handover(sizes=(64, 128, 256, 512, 1024), q=2, eta=0.01):
 
 
 def stage_additive(sizes=(8, 32, 128, 200, 512, 1024), q=2):
-    """ The same two targets on the ADDITIVE/MEASURABLE WEAK row of `theory.tex`
+    """ The same two targets on the ADDITIVE/MEASURABLE WEAK row of `docs/theory/theory.tex`
     section 3, so that row is quoted under the convention too.
 
     The delivered formula is `ladder.py`'s top rung E5 (the erf readout on the

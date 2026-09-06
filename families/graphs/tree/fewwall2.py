@@ -242,7 +242,10 @@ def run_part3_structure(n, q, edge_list, children, parent):
     the deepest available seed leaf's ancestor chain), Q^(v in H) for root
     and deepest leaf, and which |H| sizes dominate m_n -- from the largest-k
     truncated Q available for this (n,q). """
-    ks = [4, 3, 2, 1]
+    ks = [3, 4, 2, 1]  # k=3 first: full m_n sum stays fast there; k=4 can
+    # take many minutes once |states| exceeds a few thousand (see
+    # compute_m_n's docstring), which the structural read (rho_j, top |H|
+    # sizes) does not need.
     states = Qv = k_used = None
     for k in ks:
         p, sc, reason = fw.enumerate_states(n, k, parent)
@@ -291,9 +294,10 @@ def run_part3_structure(n, q, edge_list, children, parent):
     Q_root = Q_notin(states, Qv, root_v)
     Q_leaf = Q_notin(states, Qv, leaf_v0)
 
-    # m_n dominant contributions by |H|: histogram of Qi*Qj*q^{2pc-n} by
-    # min(|Hi|,|Hj|) bucket (coarse), reusing compute_m_n's restricted set
-    m_n, meta = compute_m_n(states, Qv, n, q)
+    # m_n itself is a diagnostic aside here (the qsd_amplitude() call already
+    # reports it at the k the main grid ran); cap the pair budget hard so a
+    # k=4 support here can't turn a "structure" pass into a multi-minute one.
+    m_n, meta = compute_m_n(states, Qv, n, q, max_pairs=3e8)
     Sarr = states
     pcH = np.array([bin(((1 << n) - 1) ^ s).count('1') for s in Sarr])
     buckets = {}

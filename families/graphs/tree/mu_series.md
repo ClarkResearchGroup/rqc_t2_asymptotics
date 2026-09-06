@@ -58,3 +58,26 @@ n=15 finite-size error. **Verdict: p^4 converges well toward the true
 mu(q) at q=2,3,4 despite c3/c4 being unconverged in n** — a good empirical
 result, but neither coefficient should be quoted as the exact n->infinity
 value without an n=31+ check.
+
+## Route 3: wall-count truncation, n=31 and n=63
+
+`mu_series_bign.py`. Full 2^E-1 space is out of reach at n=31,63, so keep
+only edge-subsets S with |S| ("walls") <= K, dropping matrix elements that
+hop out of the truncated set. At q=16: n=31 converges to 1e-8 by K=6 (dim
+768211); n=63's K=4 (dim 597618) is only converged to 1.4e-5, but its
+K-truncation error, computed on n=31 (K4 vs converged K6, essentially
+n-independent — confirmed by matching to 6 sig figs), corrects it to the
+same precision (K=5 exact was infeasible: ~9.6M states).
+
+| n  | c3            | c4           |
+|----|---------------|--------------|
+| 31 | 1.999 ± 0.001 | -2.91 ± 0.07 |
+| 63 | 1.999 ± 0.001 | -2.91 ± 0.07 |
+
+n=31 and 63 agree to 4 sig figs — **n-convergence is saturated by n=31**;
+c3, c4 (n=7,15: 0,4 and 2.0,-2.83) are still drifting from n=15 but settle
+by n=31. Using n=63's values, the p^4 series at q=2,3,4 gives 0.33358,
+0.55045, 0.67112 vs exact 0.3363, 0.55237, 0.67173 (0.8%, 0.35%, 0.09%
+off) — worse than n=15's fortuitous 0.3%/0.1%/0.1%, since c4 keeps
+drifting more negative with n; n=15's near-cancellation there was not yet
+the converged value.

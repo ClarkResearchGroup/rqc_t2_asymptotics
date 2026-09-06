@@ -302,7 +302,7 @@ transpose), and the Ritz decomposition's `u0 = sum_k a_k y_k` correctly
 expands the deviation row in that operator's eigenbasis. No finding; this
 closes item 1 of the brief at the size it is affordable to check exactly.
 
-### [correctness] F-tree-5 — modes reported with a "None" gap are, at high mode-index, complex-Arnoldi ARTIFACTS that do not match ARPACK's independently-computed (real) spectrum, and `pattern_run.py`'s `D`/`kappa_C`/`handover_s`/rank-k formulas do not filter on the mismatch before using them — OPEN
+### [correctness] F-tree-5 — modes reported with a "None" gap are, at high mode-index, complex-Arnoldi ARTIFACTS that do not match ARPACK's independently-computed (real) spectrum, and `pattern_run.py`'s `D`/`kappa_C`/`handover_s`/rank-k formulas do not filter on the mismatch before using them — APPLIED 2026-09-06: diagnostics gated on `ritz_arpack_diff < 4e-3`, 3/99 rows marked unresolved (n=13, 21, 22), three k=24/m=96 reruns recorded in `pattern_series.json`
 
 **Where:** `spectral.py`'s `ritz_decompose`/mode-matching (lines 140-293);
 `pattern_run.py`'s `truncation_D`, `kappa_cluster`, `handover_depth`,

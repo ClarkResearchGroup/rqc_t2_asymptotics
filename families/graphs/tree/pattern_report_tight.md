@@ -5,17 +5,17 @@ Full record: `results/pattern_series.json` (params: k=16, m=64, cluster tol=0.12
 
 ## Formulas
 
-**mixed/single_zero@argmax**: `T=(n-1)/mu*[ln(1/eps)+a*log2(n)+c]`, mu=0.3359, 3pt(n=7,15,31) fit a=2.6479 c=-6.0565 (resid 0.15-0.37%); all-n(8-31) fit a=2.5772 c=-5.3899 (resid up to 4.16%).
+**mixed@argmax**: `T=(n-1)/mu*[ln(1/eps)+a*log2n+c]`, mu=0.3359, 3pt(7,15,31): a=2.6479 c=-6.0565 (resid 0.37% max); all-n(8-31): a=2.5772 c=-5.3899 (resid 4.16% max).
 
-**same/single_zero@root**: `T=(n-1)/mu*[ln(1/eps)+c']`, mu=0.3361, c'=-0.3526 (n>=12 only; resid 0.11-6.27%).
+**same@root**: `T=(n-1)/mu*[ln(1/eps)+c']`, mu=0.3361, c'=-0.3526 (n>=12; resid 6.27% max).
 
-**same/all_zero (true argmax)**: `T=(n-1)/mu*[ln(1/eps)+c']`, mu=0.3368, c'=0.4682 (n>=12 only; resid 0.01-2.02%, systematically negative -- open gap, see below).
+**same/all_zero (true argmax)**: same form, mu=0.3368, c'=0.4682 (n>=12; resid 2.02% max, systematically negative -- open gap).
 
 
 ## Per-series data (n = 7,11,15,19,23,24,27, where reached)
 
 
-**mixed/single_zero**
+**mixed/single_zero** (1/24 rows gated)
 
 | n | gap | r_need | D | kappaC | s(1) | T_exact | T_rank | T_fit |
 |---|---|---|---|---|---|---|---|---|
@@ -27,7 +27,7 @@ Full record: `results/pattern_series.json` (params: k=16, m=64, cluster tol=0.12
 | 24 | 0.3348 | 4 | 0.6311 | 1.23 | 3037 | 944.3 | 944.3 | 913.0 |
 | 27 | 0.3359 | 4 | 0.4894 | 28.32 | 2625 | 1077.2 | 1077.1 | 1066.0 |
 
-**mixed/all_zero**
+**mixed/all_zero** (2/25 rows gated)
 
 | n | gap | r_need | D | kappaC | s(1) | T_exact | T_rank |
 |---|---|---|---|---|---|---|---|
@@ -39,7 +39,7 @@ Full record: `results/pattern_series.json` (params: k=16, m=64, cluster tol=0.12
 | 24 | 0.3634 | 4 | 0.7755 | 1.89 | 2845 | 342.9 | 342.8 |
 | 27 | 0.3945 | 3 | 0.9615 | 3.57 | 5129 | 381.2 | 380.9 |
 
-**same/single_zero**
+**same/single_zero** (0/25 rows gated)
 
 | n | gap | r_need | D | kappaC | s(1) | T_exact | T_rank | T_fit |
 |---|---|---|---|---|---|---|---|---|
@@ -51,7 +51,7 @@ Full record: `results/pattern_series.json` (params: k=16, m=64, cluster tol=0.12
 | 24 | 0.3363 | 3 | 0.9401 | 1.77 | 1862 | 437.1 | 437.1 | 448.5 |
 | 27 | 0.3345 | 3 | 1.2686 | 8.25 | 1768 | 506.1 | 506.1 | 507.0 |
 
-**same/all_zero**
+**same/all_zero** (0/25 rows gated)
 
 | n | gap | r_need | D | kappaC | s(1) | T_exact | T_rank | T_fit |
 |---|---|---|---|---|---|---|---|---|
@@ -63,9 +63,19 @@ Full record: `results/pattern_series.json` (params: k=16, m=64, cluster tol=0.12
 | 24 | 0.3351 | 3 | 0.4696 | 2.80 | 1784 | 503.8 | 503.8 | 503.7 |
 | 27 | 0.3362 | 2 | 0.2893 | 3.14 | 1942 | 566.2 | 566.0 | 569.4 |
 
+Gating (F-tree-5): D/kappa_C/s at rank r use only Ritz modes independently matched to ARPACK (diff<0.004); 3/99 rows have r_needed past the matched prefix, marked "unres." (T_exact/T_rank unaffected -- verified via the full-mode reconstruction).
+
+
+## Higher-res reruns (k=24, m=96): n_matched before->after
+
+n=15 mixed/single_zero: 8->13, n=27 same/single_zero: 5->7, n=22 mixed/single_zero: 5->10 (RESOLVED).
+
+n=22, an actually-gated row, resolves. n=27 same/root, a larger 12-14-member multiplet, only partly resolves -- needs more k/m.
+
+
 ## Ablation (PATTERN 22/23)
 
-In mixed/single_zero, s(1) exceeds T_reach(1e-3) from n=5 onward -- essentially the whole reached range, reaching 2000-3000+ layers by n~20-27 against T_reach(1e-3)~800-1100. Rank-1 alone is never the operative truncation at eps=1e-3 here; r_needed (the rank-r cluster that reproduces T_reach to 0.1%) is.
+In mixed/single_zero, s(1) exceeds T_reach(1e-3) from n=5 onward -- nearly every n. Rank-1 alone is never the operative truncation at eps=1e-3 here; r_needed (the rank-r cluster that reproduces T_reach to 0.1%) is.
 
 The fitted (n-1)/mu*ln(1/eps) slope uses mu = gap_mu_n (the eps->0 asymptotic rate). The local rate actually measured between the stored eps=1e-3 and eps~1e-4 points (0.309/edge at n=27, vs. gap 0.336/edge, if available) can differ -- the fit is only certified over n at FIXED eps=1e-3, not as an eps-dependence claim between 1e-3 and 1e-4.
 
@@ -75,20 +85,9 @@ The fitted (n-1)/mu*ln(1/eps) slope uses mu = gap_mu_n (the eps->0 asymptotic ra
 Verified: n in [4, 31], eps in [0.0001, 0.001]. n first at fixed eps=1e-3; eps -> 0 at fixed n is NOT explored beyond eps~1e-4 (the T_final/eps_final ablation column)
 
 
-## What each constant absorbs
+## Constants and gaps
 
-- mu: the shared one-layer gap (n-1)(1-lambda_1).
+- mu: shared one-layer gap (n-1)(1-lambda_1). mixed a: growth of ln A(n) per depth h=log2(n). c/c': ln A(n) offset, near 0 for single_zero-root, nonzero+trending for all_zero (open gap, shrinking 43%->2.5% over n=4-31, not fully explained).
 
-- mixed a: growth of slow-mode log-amplitude ln A(n) per depth level h=log2(n).
-
-- mixed c, same-sector c': ln A(n) offset for that label -- near 0 for single_zero-root; nonzero with a residual trend for the true (all_zero) argmax (open gap).
-
-
-## Open gaps
-
-- same/all_zero c' residual shrinks slowly with n (43% at n=4 to ~2.5% at n=31): ln A(n) is not exactly flat there; no n-dependence derived yet.
-
-- n=29-31 exceed the 600s cap in every series; absent here.
-
-- mu drift not settled: 0.322-0.336 over n=12..28, still rising slightly at the largest n reached.
+- n=29-31 exceed the 600s cap in every series. mu drift not fully settled: 0.322-0.336 over n=12..28, still rising slightly.
 

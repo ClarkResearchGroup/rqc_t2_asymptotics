@@ -271,3 +271,39 @@ json`):
    at n=16 are weight-15/13, not exactly all-zero or single-zero-last, but
    close neighbors in Hamming weight -- the candidate family is a good but
    not perfect proxy past n=14).
+
+## 2026-09-06 — dual growth process, QSD, and the amplitude (coordinator, unverified until dual_qsd.md lands)
+
+Mixed sector at q: labels = Pauli supports, bit 1 = identity. Observables
+x_S(b) = [S subset of identity set of b] are closed under the edge kernel:
+K_e x_S = w1 x_{S\v} + (1-w1) x_{S+u} for a boundary edge (v in S, u not),
+w1 = 1/(q^2+1). So the coefficient vector of f = sum_S c_S x_S evolves under a
+Markov chain on subsets S: pick an edge; if it is a wall (boundary edge of S),
+S shrinks w.p. w1 or grows w.p. 1-w1. Empty and full are absorbing. The slow
+right eigenfunction is f_1(b) = Q(S subset I(b)) - phi_0 with Q the QSD of the
+subset chain and phi_0 the QSD's probability of eventually dying (into empty)
+rather than filling. Sign structure (+ at low Pauli weight, - at high) is
+automatic. Amplitude on the single-zero label at v:
+A(v) ~ (Q(v not in S) - phi_0)/phi_0 * E_pi|f_1|, so the n-growth of the
+amplitude is 1/phi_0, the inverse dying probability of the QSD.
+
+Path check: S = {1..k}, a single wall doing a biased walk (right w.p. 1-w1 = a,
+left w.p. w1 = b). Killed-walk ground state: rate 1 - 2 sqrt(ab) cos(pi/n),
+sqrt(ab) = q/(q^2+1) = p — the wall notes' p and the exact path rate. QSD is
+tilted by (a/b)^{k/2} toward the filling end, so phi_0 ~ (b/a)^{n/2} = q^{-n}
+at... (b/a = 1/q^2), ln(1/phi_0) ~ n ln q: the path's T ~ n^2 is n/mu times a
+log-amplitude linear in n. Tree: same mechanism, but the QSD's tilt must be
+per LEVEL not per vertex to give ln A ~ log n; that is the thing to read off
+dual_qsd.md (Q by #walls and by subtree shape, phi_0 vs n).
+
+Correction after dual_qsd.md: phi_0 = 1/(2^n+1) exactly (universal), so 1/phi_0
+is NOT the amplitude driver; the driver is 1/N, N^2 = E_pi[(Q(S subset I(b)) -
+phi_0)^2], which is set by the QSD's mass on MID-size few-wall subsets. Exact
+identity (derived here, to be verified by fewwall.py): P(S -> S') =
+q^{2(|S'|-|S|)} P(V\S -> V\S') because the wall count at the moving vertex is
+the same in both pictures, so q^{2|S|} Q(V\S) is a left eigenvector too, hence
+Q(S) = q^{2|S|-n} Q(V\S): the QSD is q^{|S|-n/2} times a complement-symmetric
+function. Matches the measured ratios 1/2, 1/512, 1/8192 at n=15. Amplitude in
+these terms: A(v) ~ E_pi|f_1| * Q(V\{v}) / N, with Q(V\{v}) flat in n and
+1/N growing; the plan is a <=k-wall truncation of the QSD (polynomial state
+space, reaches n = 127) as the heuristic, and a leaf-cluster fragment for mu(q).

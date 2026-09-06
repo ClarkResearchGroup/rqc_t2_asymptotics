@@ -8474,3 +8474,26 @@ scratch code, not committed).
 
 Owner: whoever next touches `families/graphs/tree/walk_fpp.py` or
 `lightcone_model.py`.
+
+## Follow-up from F-tree-8 (2026-09-06, Adam Auditor)
+
+*Scope: fix the large-h asymptote claim in `families/graphs/tree/
+walk_fpp_tight.md` and `heuristic_tight.md`. See `families/graphs/tree/
+auditor_suggestions.md` F-tree-8 for the full finding; items 1-3 of the
+F-tree-7 follow-up (Gillespie check, leaf-distance check, Model B
+normalization/error reproduction) all PASSED and need no further work.*
+
+Needed: `walk_fpp_tight.md`'s "slope -> 2/(a-b)... converged by h~8...
+saturates into a per-doubling constant" and `heuristic_tight.md`'s "settles
+to 2/(a-b)... converging down toward the limit, slowly" are both refuted by
+rerunning `walk_fpp.modelB_root` four more doublings (h=11..14, ~20s, no new
+code needed): the per-doubling increment is flat at ~5.65-5.67 (q=2, vs the
+claimed ballistic 3.33) and ~2.73-2.75 (q=8, vs claimed 2.06), not
+converging toward the ballistic value. Replace the ballistic-asymptote prose
+in both docs with the empirically-fit slope, and re-derive any `n log n`
+coefficient that was built from `2/(a-b)` (checked: `scaling_tight.md`'s own
+`n log n` claim uses the exact spectral gap mu, not this slope, so it is
+NOT affected — only `heuristic_tight.md`'s R2 paragraph is).
+
+Owner: whoever next touches `families/graphs/tree/walk_fpp.py`,
+`walk_fpp_tight.md`, or `heuristic_tight.md`.

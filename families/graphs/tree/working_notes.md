@@ -339,3 +339,18 @@ the n log n coefficient has two sources: the arrival-time fluctuation factor
 (a/(a-mu))^{2h} (exact in this model, dominant at large q) and the polynomial
 growth of the hole-relaxation weight (the QSD amplitude, dominant at q=2).  The
 latter is what the few-wall truncation should give as rho(q).
+
+### Biased-walk first passage reproduces T at eps=1e-3 with no constants (2026-09-06)
+
+front_chain.md: on a path the Pauli-support front is exactly a birth-death walk,
+up a = q^2/(q^2+1), down b = 1/(q^2+1).  Quantile at eps of the killed-walk survival
+over k = 2h edges (S = e0^T exp(Gt) 1, G rows = source) vs exact T/(n-1):
+q=8 union over far leaves: +0.3..3.5% at all n, both probes; q=2 leaf probe, single
+far leaf: +3.9, +3.3, +0.1, -0.7, -3.3% at n=7..31; q=2 root: union +2% at n>=23;
+q=3,4 in between (1-10%).  The walk's tail rate is (sqrt a - sqrt b)^2 = 1-2p =
+path mu (0.2 at q=2) < tree mu (0.336): so this model's eps-slope is too steep at
+q=2 below 1e-3; the true eps->0 tail is the QSD slow mode.  Two regimes:
+(R2) fixed eps ~ 1e-3, n up to ~100: T = (n-1) * quantile of the walk FPP on the
+tree (walk_fpp.py pending: proper max over leaves with the shared climb);
+(R1) eps -> 0 at fixed n: T = (n-1)/mu(q) [ln(1/eps) + ln A], mu(q) = 1 - p - 2p^2
++ 2p^3 - 2.91p^4 (mu_series.md), ln A polynomial from the QSD (fewwall2 pending).

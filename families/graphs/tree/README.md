@@ -329,6 +329,14 @@ sector-dependent, and the previously plotted mixed-sector curve above
   exact shape-lumped layer; rank-`k` `T_reach` predictions vs exact; writes
   `results/spectral/spectral_n<n>_<sector>_site<v>.json`.
 - `scaling_tight.md` -- the `T ~ n log n` argument in one page.
+- `heuristic_tight.md` -- the q-dependent heuristic formula in plain language
+  (two regimes: walk first passage at eps ~ 1e-3; spectral tail with mu(q)
+  series and QSD amplitude as eps -> 0). Supporting files: `front_chain.py`
+  (front on a path = biased walk, exact), `walk_fpp.py` (tree first-passage
+  quantiles vs exact), `mu_series*.py` (series of mu in p = q/(q^2+1)),
+  `dual_qsd.py`, `eigfn_anatomy.py`, `fewwall*.py` (dual QSD and its few-wall
+  truncation), `q_sweep.py` (exact data at q = 3, 4, 8), `lightcone_model.py`,
+  `front_mc.py` (Monte Carlo of the front).
 - `pattern_run.py` -- PATTERN 13-17, 22-25 sweep over `n`, both sectors, both
   query families; writes `results/pattern_series.json` and the cached mode
   decompositions in `results/pattern_spectral/`.

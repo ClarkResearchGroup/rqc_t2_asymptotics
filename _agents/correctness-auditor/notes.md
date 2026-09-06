@@ -3570,3 +3570,18 @@ the *smallest eigenvalue*, not a derived series coefficient, isolated
 "is the operator right" from "is the K-truncation converged" cleanly — both
 turned out fine, but a re-derivation that reused the file's own function
 would not have told you which.
+
+## F-tree-8 — a "converging slowly toward the limit" claim refuted by rerunning four more data points
+
+Small addition to the C1-adjacent pattern list. `heuristic_tight.md`/`walk_fpp_tight.md`
+claimed a max-over-leaves quantile's per-doubling cost was "converging down,
+slowly" toward a ballistic asymptote `2/(a-b)`, citing h=4..10. Extending the
+same script four more doublings (h=11..14, ~20s total) shows the increment is
+flat to 0.03 and *ticking up*, not converging toward the cited limit — the
+true asymptotic slope is a stable ~1.3-1.7x the claimed one. The general
+lesson: **"slowly converging" is a claim about a limit, and a limit claim
+checked at only 3-4 points spanning less than one order of magnitude in the
+independent variable is unfalsified, not verified.** Where the compute is
+cheap (here: seconds per extra doubling), push the range before trusting the
+word "slowly" — it is doing the same evidentiary work as "eventually" and
+costs nothing to falsify here.

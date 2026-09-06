@@ -24,12 +24,16 @@ crude leaf-by-leaf sum). This reproduces the exact numerical answer to a few
 percent across q = 2 to 8 and n = 7 to 31, using nothing but the walk's two
 rates — no fitted amplitude or offset.
 
-At large depth h = log2((n+1)/2), the time needed per extra doubling of n
-settles to `2/(a-b) = 2(q^2+1)/(q^2-1)`, so `T` grows like `n log n` with a
-coefficient you can write down from q alone. At the tree sizes we can check
-directly, the *effective* per-doubling cost is still noticeably higher than
-this limit (e.g. 8.5 vs the asymptotic 3.3 at q=2) — it's converging down
-toward the limit, slowly.
+At large depth h = log2((n+1)/2), the time per extra doubling of n has two
+parts: a ballistic part `2/(a-b) = 2(q^2+1)/(q^2-1)` (the front must cross 2h
+edges at net speed a-b) and an extreme-value part from waiting for the slowest
+of 2^h leaves, about `ln 2 / lambda` with lambda the arrival tail rate. Taking
+the true tail rate mu(q) for lambda gives the heuristic coefficient
+`c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q)`: 5.4 at q=2, 2.9 at q=8. The walk model
+itself gives 5.65 and 2.73, flat out to h=14. At the tree sizes we can check
+exactly the effective per-doubling cost is higher (8.5 at q=2, 4.5 at q=8 for
+n up to 31) and decreasing. So `T ~ c(q) n log2 n`: n log n with a coefficient
+written down from q alone.
 
 ## R1: the true eps -> 0 tail (fixed n)
 
@@ -40,23 +44,23 @@ different, slower rate than the walk's (0.336 vs 0.2 at q=2 — see the
 crossover note below).
 
 `mu(q)` is not fitted either: it comes from a small-parameter expansion in
-`p = q/(q^2+1)`, computed exactly to third order by degenerate perturbation
-theory and extended numerically to fourth order, converging in tree size by
-n=31. It matches the exact rate to under 1% at q = 2, 3, 4.
+`p = q/(q^2+1)`, computed exactly to second order by degenerate perturbation
+theory (and to fourth order exactly at n=7) and extended numerically to
+fourth order, converging in tree size by n=31. It matches the exact rate to under 1% at q = 2, 3, 4.
 
 The other ingredient, the amplitude `A(n,v;q)` sitting inside `ln A`, comes
 from a "dual" process: instead of tracking where the error support is, track
-a quasi-stationary distribution over which subsets of edges have been
-"crossed." The amplitude is a specific ratio of statistics of that
+a quasi-stationary distribution over which set of sites the operator has
+left untouched (the "holes"). The amplitude is a specific ratio of statistics of that
 distribution (checked to match the exact value at one data point, n=15,
 q=2: 82 vs 83). What's still missing is a closed-form rate at which this
-ratio grows with tree depth — that requires characterizing how the
-quasi-stationary distribution behaves on subsets with only a few crossed
-edges. That piece was still running at the time of writing.
-
-**[PENDING fewwall.md]** — the amplitude's growth exponent (a per-level ratio
-we call rho(q)) is not yet derived; slot left open above and in `theory.tex`
-until that analysis lands.
+ratio grows with tree depth. The natural attempt is to keep only hole sets
+with few boundary edges. That was tried (`fewwall.md`): keeping only configurations with up to
+four boundary edges reproduces the exact amplitude at n = 7 and 15, but fails
+beyond, because the normalization is carried by mid-size hole sets with many
+boundary edges, exactly the configurations the truncation drops. So the
+amplitude's growth exponent stays a measurement: ln A grows like 3.8 ln n at
+q=2 (exact slow-mode amplitudes at n = 7 to 24), not a derivation.
 
 ## Why two regimes, and which one governs at accessible n
 

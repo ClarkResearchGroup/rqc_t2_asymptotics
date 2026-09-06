@@ -110,9 +110,17 @@ behind the front), up rate $a$, down rate $b$, reflecting at $0$.
 \end{gather}
 No fitted constants: $a$ is a derived transition probability, and
 ``farthest leaves'' is read off the tree shape. Large-$h$: the quantile grows
-linearly in $h$ with slope $2/(a-b)$ from above plus an $O(1)$ excess, i.e.
-$T\sim\frac{2(q^2+1)}{q^2-1}\,n\log_2 n$ -- $n\log n$ with a derived,
-$q$-dependent coefficient.
+linearly in $h$: a ballistic part $2h/(a-b)$ plus an extreme-value part from
+the max over $2^{h}$ leaves, $\approx h\ln2/\lambda$ with $\lambda$ the
+arrival tail rate. Heuristically, with the true tail rate $\lambda=\mu(q)$,
+\[
+  T\approx c(q)\,(n-1)\log_2 n,\qquad
+  c(q)=\frac{2(q^2+1)}{q^2-1}+\frac{\ln 2}{\mu(q)}
+\]
+($5.4$ at $q=2$, $2.9$ at $q=8$; the walk model itself gives $5.65$ and $2.73$,
+flat from $h=4$ to $14$; the exact data at $n\le31$ sit higher, $8.5$ and
+$4.5$ per doubling, and are decreasing). $n\log n$ with a derived, $q$-dependent
+coefficient.
 
 \paragraph{R1: $\eps\to0$ at fixed $n$ -- the true spectral tail.}
 \begin{gather}\label{eq:treeaddstrongR1}
@@ -124,8 +132,10 @@ $q$-dependent coefficient.
 $\ln A(n,v;q)$ is polynomial in $n$, from the dual quasi-stationary
 distribution of the subset/wall chain: $A=2\theta\,Q^\complement(v\in H)/m_n$
 (\S\ref{sec:accuracy}) \textbf{[CONDITIONAL]}; its growth exponent is set by
-a per-level QSD ratio $\rho(q)$ -- \textbf{[PENDING fewwall.md]}, not yet
-landed.
+the tilted overlap moment $m_n$, which few-wall truncations of the QSD cannot
+reproduce beyond $n=15$ (\texttt{fewwall.md}): the exponent is measured,
+$\ln A\propto 3.8\ln n$ at $q=2$ from exact rank-1 amplitudes at $n=7$--$24$,
+not derived.
 
 \paragraph{Crossover.} $R2$'s walk has eps-slope (tail rate) $1-2p$ (path
 value; $0.2$ at $q=2$), strictly below the true tail rate $\mu(q)$
@@ -184,9 +194,9 @@ side). The proper max-over-leaves recursion (model B, retreat cap $r=3$)
 gives $+3.4\%$ mean error over $q=2$--$8$, $n=7$--$31$; not uniformly better
 than the union bound (overshoots at $q=2$, undershoots at $q=8$), but has the
 smallest all-$q$ mean bias. Large-$h$ per-doubling increment is measured
-$5.66$--$5.74$ ($q=2$) and $2.73$--$2.79$ ($q=8$) against the asymptotic
-$2/(a-b)=3.33$ and $2.06$ -- convergent from above, not yet at the asymptotic
-rate by $h=10$ ($n=2047$).
+$5.65$--$5.74$ ($q=2$) and $2.73$--$2.79$ ($q=8$), flat from $h=4$ to $14$
+(audit F-tree-8): the ballistic $2/(a-b)=3.33$, $2.06$ plus an extreme-value
+term that is itself linear in $h$, $\approx\ln2/\lambda$ per doubling.
 
 \subsection*{Accuracy of $\mu(q)$ (\texttt{mu\_series.md})}
 Exact to $p^3$ by symmetric Rayleigh--Schr\"odinger perturbation theory at
@@ -199,10 +209,11 @@ $A=2\theta\,Q^\complement(v\in H)/m_n$ from the dual QSD of the subset/wall
 chain: $82$ vs.\ exact $83$ at $n=15$, $q=2$ -- the one point checked.
 \textbf{[CONDITIONAL]} on $\theta$ (measured $0.47$ at $n=15$, not shown
 constant in $n$) and on $m_n$'s asymptotic form (conjectured $\sim n^{-4}$
-from a half-tree QSD ansatz, not derived). The per-level ratio $\rho(q)$
-that would fix $\ln A$'s growth exponent in closed form is
-\textbf{[PENDING fewwall.md]}: that analysis has not landed at the time of
-writing, and the exponent above is a placeholder for it.
+from a half-tree QSD ansatz, not derived). The few-wall truncation of the QSD reproduces $A$ at $n=7,15$ ($k=4$:
+$2.63/4.35$ vs exact $2.74/4.42$, root/leaf) but not beyond: $m_n$ is carried
+by mid-size hole sets with many walls, which the truncation drops
+(\texttt{fewwall.md}), so the growth exponent stays measured ($\approx3.8$ in
+$\ln n$ at $q=2$), not derived.
 
 \subsection*{What licenses each step, by label}
 \texttt{edge\_averaged} is a convex mixture of single-edge projectors, which
@@ -225,9 +236,9 @@ $n\sim10$ (\texttt{pattern\_report.md}).
 
 \subsection*{What is not settled}
 $\mu(q)$'s closed form is a truncated series ($O(p^5)$ dropped), not exact;
-$\ln A$'s exponent (the per-level QSD ratio $\rho(q)$) is
-\textbf{[PENDING fewwall.md]}, so R1's amplitude is stated but not derived
-end-to-end. R2 is a heuristic reduction (front dynamics on a path, extended
+$\ln A$'s exponent is measured, not derived (the QSD's mid-size, many-wall
+structure sets $m_n$ and is out of reach of few-wall truncations), so R1's
+amplitude is stated but not derived end-to-end. R2 is a heuristic reduction (front dynamics on a path, extended
 by a max-over-leaves recursion to the tree) verified numerically, not proved
 for the tree the way the path case is proved in \texttt{front\_chain.md}.
 The mode expansion behind R1 is non-normal (subleading modes 20--50$\times$

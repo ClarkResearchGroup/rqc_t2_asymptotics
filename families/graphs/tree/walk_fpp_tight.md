@@ -60,8 +60,8 @@ r=3 is the headline value; r=infinity sits somewhat above r=4.
 | 8 | 511 | 60.87 | 5.67 | 28.18 | 2.75 |
 | 10 | 2047 | 72.18 | 5.66 | 33.65 | 2.73 |
 
-Quantile grows linearly in h (slope -> 2/(a-b): q=2 per-level 5.66-5.74 vs
-ballistic 3.33; q=8 per-level 2.73-2.79 vs 2.06), plus a near-constant excess
-over 2h/(a-b) (~39 at q=2, ~13 at q=8, converged by h~8): the
-max-over-2^h-leaves correction saturates into a per-doubling constant rather
-than growing like log(n), at this r=3 truncation.
+Quantile grows linearly in h with per-doubling increment 5.65-5.74 (q=2) and
+2.73-2.79 (q=8), flat from h=4 to h=14 (audit F-tree-8 extended the table):
+it does NOT converge to the ballistic 2/(a-b) = 3.33 / 2.06. The excess is
+the max-over-2^h-leaves (extreme-value) term, itself linear in h, about
+ln2/lambda per doubling with lambda the arrival tail rate.

@@ -262,3 +262,174 @@ NOT required -- the values are right, only the labels move.
 `families/graphs/tree/shape_lumped.py` is unaffected: it marks real graph
 vertices and states its own convention (bit `v` = vertex `v`) in its
 module docstring.
+
+---
+
+# Review 2026-09-06, Adam Auditor
+
+*Scope: `families/graphs/tree/spectral.py` (17,545 bytes, last modified
+2026-09-06 08:53, stable during this review) and `pattern_run.py`
+(35,989 bytes — grew from 25,358 to 35,989 bytes while this review was in
+progress; the version audited below is the one on disk as of 11:46, i.e.
+the version behind `results/pattern_series.json`/`pattern_report_tight.md`,
+generated with `k=16, m=64`). Interpreter:
+`/opt/miniconda3/envs/rqc-t2/bin/python`.*
+
+### [correctness] F-tree-4 — spectral.py's row/column convention and mode expansion VERIFIED, no finding, recorded so it is not re-derived
+
+**What I checked.** Item 1 of the brief: whether `spectral.py`'s ARPACK
+eigenvalues are genuinely those of the layer transfer and whether the
+Arnoldi coefficients `c_k` correctly expand `u0` in that operator's own
+basis, so `eps(T) = ||Re(sum_k c_k lam_k^T y_k)||_1` reconstructs the true
+propagation.
+
+**Method, independent of both `shape_lumped.py` and `spectral.py`'s own
+internal cross-check.** Built the full `2^n` label-space transfer directly
+from `shared.kernels.edge_kernel` and `shared.kernels.stationary` (n=8,
+BFS-fill tree edges from `shape_lumped.build_tree`, both sectors, leaf
+`v=4`), propagated `u0 = delta_b - pi` for `T` up to 200 by dense matrix
+power, and compared `eps(T) = ||u_T||_1` against `spectral.py`'s rank-12
+Ritz reconstruction at `T = 50, 100, 200`.
+
+**Result: agreement to 4 significant figures or better at every point**
+(same-sector ratios rank12/dense = 1.0000032, 0.9999999999, 1.0000000000;
+mixed-sector ratios = 0.9998, 1.0000002, 0.9999999999999 at T=50,100,200
+respectively). This confirms both halves of item 1: `apply_layer`'s
+row-vector action `v -> v @ M` is used identically by `make_matvec` for
+both ARPACK and the Arnoldi build (no transpose mismatch is possible
+because it is the literal same Python function object, not a re-derived
+transpose), and the Ritz decomposition's `u0 = sum_k a_k y_k` correctly
+expands the deviation row in that operator's eigenbasis. No finding; this
+closes item 1 of the brief at the size it is affordable to check exactly.
+
+### [correctness] F-tree-5 — modes reported with a "None" gap are, at high mode-index, complex-Arnoldi ARTIFACTS that do not match ARPACK's independently-computed (real) spectrum, and `pattern_run.py`'s `D`/`kappa_C`/`handover_s`/rank-k formulas do not filter on the mismatch before using them — OPEN
+
+**Where:** `spectral.py`'s `ritz_decompose`/mode-matching (lines 140-293);
+`pattern_run.py`'s `truncation_D`, `kappa_cluster`, `handover_depth`,
+`find_leading_cluster` (lines 200-244, 169-192), all of which consume
+`modes[j]['lam']`/`contrib_l1` uncritically.
+
+**Finding.** Checked `results/pattern_spectral/spectral_n27_same_site0.json`
+(same-sector, root probe, `k=12, m=60`). ARPACK's own top-14 eigenvalues
+(computed independently of the Arnoldi/Ritz route, `eigs(..., which='LM')`)
+are **all real** and packed into the narrow band `[0.973, 0.987]` — a
+genuine large near-degenerate multiplet (7 pairs differing at the 6th-9th
+decimal, e.g. `0.98706951` / `0.98706951` printed to 7 digits identical).
+This is exactly the structural symmetry-driven degeneracy the tree's
+automorphism group produces, and is consistent with reversibility implying
+a real spectrum (per the task's own premise).
+
+The Arnoldi/Ritz decomposition used for the mode list, by contrast, only
+matches ARPACK closely (`ritz_arpack_diff < 4e-3`) for its top ~5 entries.
+From rank 6 on, the "modes" are **complex conjugate pairs** — `0.9556 ±
+0.0020i`, `0.9085 ± 0.0046i`, `0.8795 ± 0.0081i`, `0.8467 ± 0.0099i` — whose
+`ritz_arpack_diff` grows monotonically to `0.017`-`0.13`, i.e. two to four
+orders of magnitude worse than the `~1e-6` convergence the module's own
+docstring claims ("cross-checked against ARPACK to 1e-6"). These are not
+small-imaginary-part real doublets: their imaginary part is up to ~1% of
+the real part and their nearest ARPACK match is nowhere close. This is the
+textbook Arnoldi failure mode for an under-resolved cluster — with 14 real
+eigenvalues packed into one band and only `m=60` Krylov steps, the
+Hessenberg matrix's QR step returns spurious complex pairs approximating
+the *cluster* rather than any individual member, exactly because `m=60`
+was not enough to separate a 14-member near-degenerate multiplet (`k=12`
+top modes requested is itself *inside* that multiplet — the PATTERN 16
+violation named by the brief's own reversibility premise).
+
+**Confirmed with a second, independent instance at n=15** (mixed sector,
+leaf site 14 — the same case `scaling_tight.md` §2 already documents as
+"non-normal, rank 1 is a guide not a bound"): `ritz_arpack_diff` again
+grows from `1e-6` at rank 2 to `0.021` at rank 9 and `0.061` at rank 12,
+tracking mode index rather than staying flat, and the two large-amplitude
+"cancelling pairs" `scaling_tight.md` reports (contrib_l1 ~556, ~314) sit
+at the ranks (3-4, 7-8) where the diff is still small (`3e-4`, `6e-3`) — so
+that specific published pair is likely fine — but the pattern shows the
+same degradation-with-rank on a case already flagged as fragile, not a
+one-off.
+
+**Why this is a "plausibly wrong number" rather than a crash.** Nothing
+downstream refuses on this. `truncation_D`/`kappa_cluster`/`handover_depth`
+take `modes[j]['lam']`/`['amp']` at face value regardless of
+`ritz_arpack_diff`; `find_leading_cluster` groups on `eigengaps`, computed
+from the same possibly-spurious complex `lam` values. Where `r_cluster` or
+`r_needed` (`pattern_run.py`'s automatically-chosen truncation rank) lands
+past the last well-matched mode, `D_cluster`/`kappa_C_cluster`/
+`handover_s_cluster` are built on an eigenvalue that does not correspond to
+any eigenvalue ARPACK found. `results/pattern_report_tight.md`'s own table
+shows `kappa_C` values up to `546.75` (n=15, same/single_zero, r_need=2)
+and `D` swinging `0.22`-`1.84` with no visible trend across n — consistent
+with, though not conclusively caused by, unconverged modes entering the
+sum. I could **not** determine from the current output alone which
+specific table rows are affected, because `pattern_run.py`'s cached JSONs
+do not carry `ritz_arpack_diff` through to `analyze_case`'s output — it is
+read from `out['modes']` inside `spectral.py`'s own run but never checked
+against a tolerance before being used.
+
+**What is NOT affected, checked directly.** `T_exact`/`T_rank` (the
+`T_reach_0_001` predictions, which is what `r_needed`'s own search
+optimizes and what feeds the fitted formulas in `scaling_tight.md`) agree
+to 0.1-0.3 layers at every row in `pattern_report_tight.md` — because
+`spectral.py`'s residual check uses the **full `m_eff`-mode** Arnoldi
+reconstruction (not the truncated top-`k`), and that full reconstruction
+was independently confirmed accurate to `2.9e-12` at n=27 (`T_check=64`
+against exact propagation). The corruption, if any, is confined to the
+individual-mode diagnostics (`D`, `kappa_C`, `handover_s`) built from a
+*subset* of Ritz pairs read as if each were individually a converged
+eigenvalue-eigenvector pair of the physical operator — a genuinely
+different claim from "the top-`k` reconstruction of `eps(T)` is accurate,"
+which the residual check does certify.
+
+**Suggested fix.** (1) Before `analyze_case` uses a mode in `D`/`kappa_C`/
+`handover_s`, check `ritz_arpack_diff` against a fixed tolerance (e.g. the
+docstring's own claimed `1e-6`, or a looser but explicit one) and refuse
+(report `None`, as the code already does for the "no discarded mode
+qualifies" case) rather than silently using an unconverged value. (2) Have
+`spectral.py` report, per run, the ARPACK-only near-degenerate cluster size
+at the top (e.g. how many ARPACK eigenvalues lie within `CLUSTER_TOL` of
+`lambda_1`) so `pattern_run.py` can compare it against `k`/`r_cluster`
+directly rather than inferring cluster structure from the same
+possibly-corrupted Ritz `lam` values via `eigengaps`. (3) Increase `m`
+(Arnoldi length) when the ARPACK cluster size approaches `k`, or raise `k`
+to clear the cluster, whichever is cheaper, and record which was done.
+
+### [correctness] F-tree-6 — `pattern_run.py`'s exact-T inputs, mu-drift handling, and 3-point fit provenance checked and correct — no finding, recorded so it is not re-derived
+
+Checked against the brief's item 3. `fit_mixed_formula`'s `exact_T(n)`
+reads `row_for(merged, n, 'mixed')['T_reach_max_over_single_zero_sites']`
+directly from `shape_lumped_merged.json` for every point in
+`fit_on([7, 15, 31])`, never through a spectral rank-k prediction — so the
+3-point fit at `n=31` (which the brief notes has no spectral run) is not
+silently substituting a spectral extrapolation for the missing exact point;
+it uses the same merged JSON row every other exact-`T` consumer in this
+family uses. `mu` is frozen at `gap_mu_n` from the *largest-n spectral run
+in that series* (n=27 for mixed/single_zero) and applied uniformly across
+the fit including at `n=31` where no spectral run exists to check it
+locally; I checked the drift directly (`series_mu_drift`'s own output,
+`results/pattern_series.json`) and `mu` is visibly converged by n=16-27
+(`0.3329`-`0.3359`, non-monotonic, span `<1%`) rather than still trending,
+so extrapolating it unchanged to n=31 is a small, bounded assumption, not
+an unchecked one. `truncation_D`'s "largest discarded eigenvalue with
+amplitude at your label" rule is implemented as `contrib_l1 >
+AMP_REL_FLOOR*eps0_L1`, a numeric floor on the *lumped* L1 contribution
+rather than a literal per-label amplitude test — a reasonable operational
+stand-in given the orbit-lumped representation, and consistent with
+PATTERN 15's own allowance that a mode "not fixed by the stabiliser of a*"
+has *no* amplitude (i.e., is exactly, not just numerically, filtered).
+
+### On item 4 of the brief (does anything here change a quoted number in `scaling_tight.md`)
+
+**No quoted number in `scaling_tight.md` changes.** Its headline claim
+(`mu = 0.335`, the `T ~ n log n` shape, the `ln A` table) is built entirely
+from **exact** `T_reach_0_001` values (the `shape_lumped.py` orbit route,
+independently validated to `1e-9`/`1e-8` against dense propagation per
+`README.md`), not from spectral rank-k reconstructions — the rank-1/2/4/8
+numbers in its own §2 table are presented explicitly as a *consistency
+check*, and the document already states the rank-1 expansion is
+"non-normal" and "a guide, not a bound" where it disagrees. F-tree-5's
+finding lands on `pattern_run.py`'s **derived diagnostics**
+(`D`/`kappa_C`/`handover_s` in `pattern_report_tight.md`), which are a
+separate downstream artifact not yet cited by `scaling_tight.md`, so
+nothing currently published needs correction — but any future document that
+quotes `D`, `kappa_C` or `handover_s` from `pattern_report_tight.md`
+without applying F-tree-5's fix first would be quoting a number built on an
+unfiltered Arnoldi artifact in the cases it lands on.

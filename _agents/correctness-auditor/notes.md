@@ -974,6 +974,63 @@ taken from the driver that calls it. Four steps, reusable:
 **A shared-layer fix does not shrink a blast radius that has copies.** Enumerate
 the copies before quoting a radius, and say which copies the fix does not reach.
 
+---
+
+## tree `spectral.py` review, 2026-09-06 — a ninth shape: a residual check that certifies the whole but is read as certifying the parts
+
+*Scope: `families/graphs/tree/{spectral.py,pattern_run.py}`. Full findings
+`families/graphs/tree/auditor_suggestions.md` F-tree-4/5/6.*
+
+**The independent-dense-reconstruction check (item 1 of the brief) passed
+cleanly** — built the full `2^n` label transfer straight from
+`shared.kernels.edge_kernel`/`stationary`, bypassing `shape_lumped.py`
+entirely, and the rank-12 Ritz reconstruction matched dense `eps(T)` to 4+
+significant figures at n=8, T=50/100/200, both sectors. Worth recording as
+a clean instance: the row/column convention here is airtight *because*
+`make_matvec` hands ARPACK and Arnoldi the literal same Python closure —
+there is no separately-derived transpose for the two routes to disagree
+about, which is a stronger guarantee than "we checked they agree" (C1's
+`assert_reversible`-style constant-check risk does not apply here; the two
+callers share one function object, not two independently-written ones that
+happen to agree on tested inputs).
+
+**The real finding is a new shape, adjacent to C5/C14 but distinct: a check
+that only certifies a SUM certifies each of its SUMMANDS to a careless
+reader.** `spectral.py`'s own residual check compares the FULL `m_eff`-mode
+(here 64) Arnoldi reconstruction against exact propagation, at
+`T_check <= m_eff`, and passes to `2.9e-12` at n=27. That is a real,
+strong, correctly-scoped certificate — it says "the 64-dimensional Krylov
+space this run built reconstructs the true dynamics essentially exactly at
+depths within that space." It says nothing about whether any *individual*
+one of those 64 Ritz pairs is close to an actual eigenpair of the operator.
+At n=27 same-sector, ARPACK (run independently, on the same operator)
+finds 14 real eigenvalues packed into `[0.973,0.987]`; the Arnoldi/Ritz
+decomposition used for the mode list matches ARPACK only for its top ~5
+entries, then returns complex-conjugate pairs with `ritz_arpack_diff` up to
+`0.13` (vs. a docstring-claimed `1e-6`) for the rest — a textbook
+under-resolved-cluster artifact (14 real eigenvalues, `m=60` Krylov steps,
+`k=12` requested inside the multiplet). `pattern_run.py`'s
+`truncation_D`/`kappa_cluster`/`handover_depth` read `modes[j]['lam']`
+directly, with no check against `ritz_arpack_diff`, so wherever the
+auto-chosen truncation rank (`r_cluster`/`r_needed`) reaches past the last
+well-matched mode, the reported `D`/`kappa_C`/`handover_s` are built from
+an eigenvalue that doesn't correspond to anything ARPACK found — while the
+`T_reach` numbers that actually get cited in `scaling_tight.md` stay
+correct, because *those* are read off the full-`m_eff` sum the residual
+check actually certifies, not off any individual truncated mode.
+
+**Generalisable version, worth adding to the standing list next to C5's
+"necessary vs. sufficient" and C14's "what does it vary with": when a
+residual/convergence check operates on a SUM or a SUBSPACE (a truncated
+reconstruction, a merged cluster, a lumped class), ask separately whether
+any downstream consumer reads out one TERM of that sum individually — the
+check's pass does not transfer to the term, and nothing about the check
+being strong (`2.9e-12` is about as strong as a numerical certificate
+gets) implies otherwise.** The failure mode is not the check being wrong;
+it is the same object — "this converged" — being asked to answer two
+different questions, one about the aggregate and one about a piece, and
+only the first one being true.
+
 ### On contradicting another agent's finding
 
 A parallel finding (`F30`) had the mechanism exactly right — including the

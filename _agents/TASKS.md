@@ -8418,3 +8418,37 @@ reads it yet.*
    12 instances are present.
 
 Owner: whoever next touches `families/graphs/clique_path/`.
+
+---
+
+## tree `spectral.py`/`pattern_run.py` follow-up — filed by correctness auditor, 2026-09-06
+
+*Scope: `families/graphs/tree/spectral.py`, `pattern_run.py` (audited at the
+11:46 version, k=16/m=64). Full findings in
+`families/graphs/tree/auditor_suggestions.md` F-tree-4/5/6.*
+
+1. **F-tree-5 (OPEN, the one that matters):** at n=27 (same-sector, root
+   probe) ARPACK independently finds 14 real eigenvalues packed into
+   `[0.973,0.987]` (a genuine near-degenerate multiplet), but the
+   Arnoldi/Ritz mode list `spectral.py` builds only matches ARPACK for its
+   top ~5 entries; from rank 6 on the "modes" are complex-conjugate pairs
+   with `ritz_arpack_diff` up to `0.13` -- two to four orders of magnitude
+   worse than the module's own claimed `1e-6` convergence, and not
+   negligible-imaginary-part real doublets. `pattern_run.py`'s
+   `truncation_D`/`kappa_cluster`/`handover_depth`/`find_leading_cluster`
+   use `modes[j]['lam']` without checking `ritz_arpack_diff` first, so
+   `D`/`kappa_C`/`handover_s` in `pattern_report_tight.md` are, in the rows
+   where `r_cluster`/`r_needed` reaches past the last well-matched mode,
+   built on values that do not correspond to any eigenvalue ARPACK found.
+   `T_exact`/`T_rank` (what `scaling_tight.md` actually cites) are NOT
+   affected -- confirmed via the independent `m_eff`-mode residual check,
+   accurate to `2.9e-12` at n=27. Fix: gate `D`/`kappa_C`/`handover_s` on a
+   `ritz_arpack_diff` tolerance before use; report the ARPACK-only cluster
+   size at the top so `k`/`m` can be chosen to clear it.
+2. F-tree-4 and F-tree-6 are clean passes (row/column convention and mode
+   expansion verified against an independent dense n=8 reconstruction to
+   4+ significant figures; 3-point fit's exact-T provenance and mu-drift
+   handling both checked correct) -- recorded so they are not re-derived.
+
+Owner: whoever next touches `families/graphs/tree/pattern_run.py` or
+`spectral.py`.

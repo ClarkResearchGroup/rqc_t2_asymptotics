@@ -307,3 +307,35 @@ function. Matches the measured ratios 1/2, 1/512, 1/8192 at n=15. Amplitude in
 these terms: A(v) ~ E_pi|f_1| * Q(V\{v}) / N, with Q(V\{v}) flat in n and
 1/N growing; the plan is a <=k-wall truncation of the QSD (polynomial state
 space, reaches n = 127) as the heuristic, and a leaf-cluster fragment for mu(q).
+
+### Amplitude as QSD statistics (coordinator derivation, 2026-09-06, checked at n=15 only)
+
+Hole-set form of the dual: H = V\S, Q^(H) := Q(V\H). Exact: Q^(H) = q^{n-2|H|} Q^(V\H).
+f_1(b) = (Q^(H ⊇ Z(b)) - phi_0)/N with Z(b) the Pauli support.
+  phi_0 = E_pi[Q^(H ⊇ Z)] ~ q^{-n}  (= 1/(2^n+1) at q=2, dual_qsd.md)
+  N^2   = q^{-n} m_n,  m_n := E_{Q^ x Q^}[ q^{2|G ∩ G'| - n} ]  (two independent QSD hole sets)
+  E_pi|f_1| = 2 theta phi_0 / N,  theta in (0,1], theta = 0.47 at n=15
+  => A_1(v) = f_1(b_v) E|f_1| = 2 theta Q^(v in H) / m_n.        [n=15: 82 vs exact 83]
+m_n is dominated by mid-size few-wall hole sets (half-trees): the tilt q^{-2|H|} in
+Q^ is cancelled by the pi-weight q^{-2|H^c|} there.  Measured m_n = 0.070, 0.0098,
+0.0026 at n = 7, 11, 15.  If Q^(complete subtree of height j) ~ (kappa/#leaves) rho^j
+with rho ~ 0.5 (n=15: 0.052, 0.046, 0.022 for j = 0,1,2), then Q^(half-tree) ~ 1/n^2,
+m_n ~ n^{-4}, and the per-doubling growth of ln A is a ~ 2 ln2 + 2 ln(1/rho) - delta,
+delta from Q^(v in H) ~ n^{-0.7}: 2.3-2.8 vs fitted 2.65.  So the q-dependence sits in
+two local numbers of the hole process: mu(q) and rho(q).  Earlier worry that A_1 ~
+q^{n/2} (=> n^2 at fixed eps) was an error: E|f_1| ~ q^{-n/2} cancels it.
+
+### Lightcone + hole model, tested on the q sweep (2026-09-06, lightcone_model.py)
+
+Front from the probe crosses each edge after Exp(a), a = q^2/(q^2+1); site at
+distance k reached at Gamma(k,a); after arrival its hole cluster relaxes at mu(q)
+with weight kappa.  eps ~ sum_leaves [P(tau_w > t) + kappa (a/(a-mu))^k e^{-mu t} ...].
+q=8: pure first passage (kappa=0) reproduces T/(n-1) to 0.5-2% at n=7..31, no
+fitted constant.  q=2: first passage is negligible at eps=1e-3; the hole term
+carries all of it, and the weight the data demand grows with n: leaf kappa =
+0.19, 0.32, 0.61, 0.88, 1.54 at n = 7, 11, 15, 23, 31 (~n^1.4), root ~n^1.0;
+q=3 leaf 0.19 -> 0.46, q=4 0.12 -> 0.30, q=8 ~0.06 -> 0.11.  So the q-dependence of
+the n log n coefficient has two sources: the arrival-time fluctuation factor
+(a/(a-mu))^{2h} (exact in this model, dominant at large q) and the polynomial
+growth of the hole-relaxation weight (the QSD amplitude, dominant at q=2).  The
+latter is what the few-wall truncation should give as rho(q).

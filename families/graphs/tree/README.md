@@ -296,10 +296,17 @@ sector-dependent, and the previously plotted mixed-sector curve above
   cross-check, not for the curve.
 - Cross-check, rank-8 vs exact: `n = 12, 16` (old), and `n = 17..21` against
   the exact route (see "Rank-8 was low" above).
-- Asymptotic derivation: not started. `theory.tex`'s result table is empty --
-  but the exact curve now supports `T ~ n log n` in the mixed sector and
-  `T ~ n` in the same sector, on the band-structure evidence above, which is
-  the input a derivation would have to reproduce.
+- PATTERN run (2026-09-06): done, steps 13-25, `pattern_run.py` ->
+  `results/pattern_series.json` (full record) and `pattern_report_tight.md`.
+  `theory.tex` result table filled: mixed `T = (n-1)/mu [ln(1/eps) + a log2 n
+  + c]`, `mu = 0.336` (measured, no closed form), `a = 2.65`, `c = -6.06`
+  (3-point fit on complete trees, residual <= 0.4%; all-n fit +-4% from the
+  sawtooth), CONDITIONAL on `mu` having a limit and `ln A` linear in depth.
+  Rank needed to reproduce exact `T` at 1e-3: 1-6 modes; the rank-1 handover
+  depth exceeds `T_reach(1e-3)`, so the rank-1 form is the `eps -> 0`
+  asymptote and the local 1e-3..1e-4 rate (0.309) is below the gap (0.336).
+  Open: derivation of `mu`, `a`, `c`; same-sector all-zero amplitude may drift
+  slowly with `n`.
 - OPEN correctness finding F-tree-3 (`auditor_suggestions.md`): every
   per-site role/depth annotation produced by `exact_addstrong.py` and
   `rank8_maxsite.py` names the reversed vertex. Values unaffected, labels
@@ -322,6 +329,11 @@ sector-dependent, and the previously plotted mixed-sector curve above
   exact shape-lumped layer; rank-`k` `T_reach` predictions vs exact; writes
   `results/spectral/spectral_n<n>_<sector>_site<v>.json`.
 - `scaling_tight.md` -- the `T ~ n log n` argument in one page.
+- `pattern_run.py` -- PATTERN 13-17, 22-25 sweep over `n`, both sectors, both
+  query families; writes `results/pattern_series.json` and the cached mode
+  decompositions in `results/pattern_spectral/`.
+- `pattern_report_tight.md` -- the PATTERN deliverable (formula, rank, cluster
+  condition number, handover depth, ablation, box, what each constant absorbs).
 - `shape_lumped.py` -- the EXACT orbit route described above; reaches
   `n = 31` (float64) / `n = 32` (float32).
 - `run_shape.py` -- its driver: one job per `(n, sector, query)`, one

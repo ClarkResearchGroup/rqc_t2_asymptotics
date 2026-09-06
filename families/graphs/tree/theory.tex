@@ -23,29 +23,21 @@
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
-The family is the incomplete $d$-ary tree on $n$ nodes, defined in
-\texttt{families/graphs/tree/README.md}: BFS fill from root $0$, each parent
-receiving $\min(d, \text{remaining})$ children in id order. Default $d=2$
-(binary). Unlike every other \texttt{graphs/*} cell but \texttt{lps}'s
-general instances and \texttt{random\_regular}, this graph is \emph{not}
-vertex-transitive -- root, internal and leaf sites are structurally
-different -- so results are reported per site role where that matters.
-\texttt{LAYER\_RULE = edge\_averaged}, the same layer rule as
-\texttt{complete}, \texttt{star}, \texttt{path}, \texttt{cycle},
-\texttt{prism}, \texttt{lps}, \texttt{hypercube}, \texttt{cayley},
-\texttt{random\_regular}.
-
-No asymptotic results exist yet for this family -- only exact small-$n$ data
-points and a rank-8 route (\texttt{results/}). The table below has the same
-column headers used by every other family in \texttt{families/graphs/} and is
-left empty until a derivation lands.
+The family is the incomplete $d$-ary tree on $n$ nodes (default $d=2$),
+\texttt{LAYER\_RULE = edge\_averaged}. Unlike every vertex-transitive
+\texttt{graphs/*} cell, the argmax label and site are not free -- root,
+internal and leaf sites differ structurally, and the table below is read at
+each row's own argmax. \textbf{Every quantity below is fitted at $q=2$ only;
+no general-$q$ form was attempted (no second $q$ was run).} Depths in layers
+(one layer = one gate).
 
 \begin{center}
 \begin{tabular}{lll}
 \toprule
-\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
+\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{$q=2$ asymptotic formula} \\
 \midrule
-\multicolumn{2}{l}{spectral gap} & --- \\
+\multicolumn{2}{l}{spectral gap} &
+  $1-\lambda_1 = \mu/(n-1)$, $\mu\to\mu_\infty\approx0.336$ \textbf{[CONDITIONAL]} \\
 \midrule
 \multicolumn{2}{l}{anticoncentration} & --- \\
 \midrule
@@ -55,23 +47,132 @@ left empty until a derivation lands.
   & relative   & --- \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & --- \\
+  & additive   & $\dfrac{n-1}{\mu}\Bigl[\ln\tfrac1\eps+a\log_2 n+c\Bigr]$
+                 \textbf{[CONDITIONAL]} \\
   & measurable & --- \\
   & relative   & --- \\
 \bottomrule
 \end{tabular}
 \end{center}
 
+\noindent
+$\mu=0.3358$--$0.3376$ over $n=20$--$31$ with no closed form found
+(\S\ref{sec:accuracy}); $a=2.65$, $c=-6.06$ fitted on the three complete trees
+$n=7,15,31$, argmax mixed sector / deepest leaf. Same-sector additive-strong is
+$\tfrac{n-1}{\mu}[\ln\tfrac1\eps+c']$, $c'=0.47$ fitted on $n\ge12$, at the all-zero argmax
+(smaller than the mixed row at every $n$ measured, so it is not the table
+entry; its residual is one-signed and still $2.5\%$ at $n=31$, so a slow
+$n$-drift in this label's amplitude is not excluded).
+
 \section{Asymptotic forms in full}
 
-Nothing yet.
+%% -------------------------------------------------------------------
+\subsection{Dominant eigenspace}
+
+\subsubsection{Eigenvalue}
+No closed form. $\mu(n)=(n-1)(1-\lambda_1(n))$ is measured $n$-independent to
+$\sim3\%$ across $n=4$--$31$ (both sectors agree to 6 digits,
+\texttt{wall\_reformulation\_notes.md}), with a residual drift consistent
+with a limit $\mu_\infty\approx0.336$ but not settled: the complete-tree
+sequence $\mu(3,7,15,31)=0.600,0.344,0.333,0.338$ is non-monotone, so $1/3$ is
+not the limit. Two closed-form attempts both failed to reach $q=2$: the
+large-$q$ series $\mu=1-p-2p^2+O(p^3)$ ($p=q/(q^2+1)$) needs resummation
+before $p=0.4$, and the trivalent-tree second-order form $\mu=1-(3+\sqrt3)p^2$
+is exact only for the degree-3 family, not the rooted binary tree (its
+first-order term does not vanish there).
+
+\subsubsection{Eigenvector}
+Not a closed form; a hierarchically compressible object (tree-tensor-network
+bond dimension 2 to $2\%$, bond 4 to $3\times10^{-4}$,
+\texttt{wall\_reformulation\_notes.md}), conjectured but not derived to admit
+a cavity recursion with a 2--3 component message per edge.
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Strong)}
+
+\begin{gather}\label{eq:treeaddstrong}
+  \boxed{\;T(n,\eps)=\frac{n-1}{\mu}\Bigl[\ln\frac1\eps+a\log_2 n+c\Bigr]\;}
+\end{gather}
+at the mixed-sector, deepest-leaf argmax. $a$ is the per-doubling growth of
+the slow mode's log-amplitude with tree depth $h=\log_2 n$; $c$ is the
+intercept plus whatever a 2-parameter fit at $h=0$ cannot separate from a
+finite-size term. No general-$q$ form: $a,c$ come from one $q$.
 
 \section{Where did the asymptotic formulas come from?}
 
-Nothing yet.
+\textit{Every formula below shares the same general strategy: expand in small
+$\varepsilon$ and/or large $n$ along some particular path or order of limits,
+then take the resulting closed form and hope it generalizes to other paths.
+The purpose of this section is to present each calculation in some detail ---
+mostly math, with only as much text as the calculation needs.}
+
+\subsection*{Order of limits}
+$n\to\infty$ at fixed $\eps=10^{-3}$; $\eps\to0$ at fixed $n$ is checked only
+to $\eps\sim10^{-4}$ (\texttt{pattern\_series.json}'s ablation column). At
+$\eps=10^{-3}$ the handover depth $s(r{=}1)$ -- where the rank-1 truncation's
+own residual reaches $\eps$ -- exceeds $T_{\rm reach}$ at every $n\ge17$ for
+the mixed/single-zero row ($s(1)\sim10^3$--$10^5$ against
+$T_{\rm reach}\sim500$--$1000$), so the rank-1 form is the genuine
+$\eps\to0$ asymptote there; a rank-4 (occasionally rank-8) cluster reproduces
+the stored $\eps=10^{-3}$ curve to $\lesssim1\%$ at every $n$ tried (both from
+\texttt{results/pattern\_series.json}).
+
+\subsection*{Derivation status: \texttt{prop:sectorsim} transports the query,
+not the eigenvector}
+\texttt{convergence\_reductions.tex}'s \texttt{prop:sectorsim} gives
+$M_n\,\mathcal K^{\rm same}=\mathcal K^{\rm mixed}\,M_n$,
+$M_n=m^{\otimes n}$, $m=\begin{pmatrix}1&-1\\3&1\end{pmatrix}$ at $q=2$.
+Transporting the mixed single-zero query row at site $v$ through $M_n^{-1}$
+lands \emph{exactly} (verified to machine precision, dense $2^n\times2^n$
+matrices, $n=4,5,6$, this session) on $\pi^{\rm same}(b)\,\phi_v(b)$ within
+$b$'s parity class, $\phi_v(b)=1/3$ if $b_v=0$, $-1$ if $b_v=1$ -- a
+single-site, $\pi$-mean-zero function, times the class's own stationary
+measure. So the mixed amplitude is
+$\mathbb E_\pi[f_1\phi_v]/\mathbb E_\pi[f_1^2]$ times the transformed slow
+mode's $\ell^1$ norm, $f_1$ the same-sector slow eigenfunction -- which has no
+closed form (\S\ref{sec:accuracy}'s eigenvector paragraph); that ratio is the
+open gap, not the sector transport.
 
 \section{How accurate are they?}
+\label{sec:accuracy}
 
-Nothing yet.
+\textit{Accuracy is argued primarily from the theory side; a few supporting
+figures may be added later. For now, for each formula: along which path(s)
+the asymptotic expansion actually converges, and what its leading dropped
+term looks like.}
+
+\subsection*{Fit quality}
+3-point fit ($n=7,15,31$) residuals $\le0.4\%$; extrapolated to $n=8$--$31$ the
+same $(a,c)$ residual grows to $\pm3$--$4\%$, so \eqref{eq:treeaddstrong} is a
+two-point-calibrated shape claim, not a verified asymptotic series.
+
+\subsection*{What licenses each step, by label}
+\texttt{edge\_averaged} is a convex mixture of single-edge projectors, which
+gives A1$''$ (PSD vectorization / diagonal collapse) at every depth for this
+family along with every other \texttt{graphs/*} cell
+(\texttt{convergence\_reductions.tex} \S A1$''$, ``graphs (any) --
+convex combination of projectors''). The layer sequence is i.i.d.\ (A2), which
+makes A6 (sector reversibility) free: both per-edge kernels are heat-bath
+resamples of the pair under the one weight
+$(q^2-1)^{\#{\rm zeros}}=3^{\#{\rm zeros}}$ -- the same-sign kernel within
+$\{00,11\}$ (weights $9{:}1$) or within $\{01,10\}$ ($1{:}1$), the mixed kernel
+within the non-identity pairs $\{00,01,10\}$ ($3{:}1{:}1$) -- so each satisfies
+detailed balance w.r.t.\ $3^{\#{\rm zeros}}$, and reversibility survives the
+layer-average and the layer power under A2. The tree is
+not vertex-transitive, so every row above is an argmax over sites, not a
+free identity -- measured to be the deepest lone leaf for mixed/single-zero
+(scaling\_tight.md \S3: a lone deep leaf beats a same-depth orbit of size 8 at
+$n=24$) and the all-zero label (not single-zero) for the same-sector row past
+$n\sim10$ (\texttt{pattern\_report.md}).
+
+\subsection*{What is not settled}
+No closed form for $\mu_\infty$, $a$, $c$; no general-$q$ point; the mode
+expansion is non-normal (subleading modes 20--50$\times$ the leading
+amplitude, cancelling in pairs), so rank-1/rank-4 truncation is a numerical
+guide, not a rigorous bound. Independent check: the lightcone first-passage
+bound (\texttt{theory/lightcone\_lower\_bound\_tight.tex}) gives
+$T/(n-1)\gtrsim16.5,21,26$ at $n=7,15,31$ against exact $24.6,33.5,41.5$ -- a
+ratio of $1.5$--$1.6$, flat across the only three doublings reachable exactly,
+consistent with but not proof of the $n\log n$ shape.
 
 \end{document}

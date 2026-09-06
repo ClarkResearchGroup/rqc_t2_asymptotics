@@ -66,13 +66,27 @@ MERGED_JSON = os.path.join(_HERE, 'results', 'shape_lumped_merged.json')
 
 
 # --------------------------------------------------------------- stored data
-def find_stored(n, sector, site, path=MERGED_JSON):
-    """ `per_site` entry for `site` (or its orbit-mate) at (n, sector). """
+def find_stored(n, sector, site, path=MERGED_JSON, query='single_zero'):
+    """ Exact-data lookup for comparison. For `query='single_zero'`, the
+    `per_site` entry for `site` (or its orbit-mate) at (n, sector) -- as
+    before. For `query='all_zero'`, there is no per-site row (the label is
+    fixed, not swept over sites): synthesize an equivalent dict from the
+    row-level `T_reach_all_zero` field (no stored `T_final`/`eps_final` for
+    that query, so those come back `None` -- callers fall back to `m_eff`
+    for `T_check` in that case, same as the "no stored row" path already
+    did). """
     with open(path) as f:
         d = json.load(f)
     for r in d['rows']:
         if r['n'] != n or r['sector'] != sector:
             continue
+        if query == 'all_zero':
+            tr = r.get('T_reach_all_zero')
+            if tr is None:
+                return None
+            return dict(site=None, orbit=[], role='all_zero', depth=None,
+                        T_reach_0_001=tr, T_final=None, eps_final=None,
+                        provenance='row_level_all_zero')
         for ps in r['per_site']:
             if ps['site'] == site or site in ps.get('orbit', []):
                 return ps
@@ -149,11 +163,18 @@ def reconstruct_eps(Ytopk, coefs, lams, k, T):
 
 def rank_k_T_reach(Ytopk, coefs, lams, k, target=EPS_TARGET, tmax=1 << 20):
     """ First (log-interpolated) `T` where the rank-`k` reconstruction's L1
-    norm drops below `target`, `depth_to_reach`-style. """
+    norm drops below `target`, `depth_to_reach`-style. `depth_to_reach`
+    already handles the "already below target at T=Ts[0]" case (returns
+    `Ts[0]`) via its own `idx==0` branch -- this function only needs to
+    avoid indexing `Ts[-2]` when the while loop below never ran (i.e. `e(1)`
+    is already `< target`, which a wide enough `k` sweep can hit at small
+    `T=1` for the earlier, already-converged ranks). """
     def e(T):
         return reconstruct_eps(Ytopk, coefs, lams, k, T)
     T = 1
     Ts, Es = [1], [e(1)]
+    if Es[-1] < target:
+        return depth_to_reach(Ts, Es, target)
     while Es[-1] >= target and Ts[-1] < tmax:
         Ts.append(Ts[-1]*2)
         Es.append(e(Ts[-1]))
@@ -171,9 +192,17 @@ def rank_k_T_reach(Ytopk, coefs, lams, k, target=EPS_TARGET, tmax=1 << 20):
 
 # ------------------------------------------------------------------- driver
 def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
-        verbose=True):
+        verbose=True, query='single_zero', rank_ks=None):
+    """ `query='all_zero'` makes `site` a no-op (passed through to
+    `shape_lumped.build`, which ignores `marked` for that query and sets
+    `F.marked = None`); pass `site=None` for clarity at call sites.
+    `rank_ks`: which ranks to compute `T_reach_rank_k` predictions for --
+    defaults to `(1, 2, 4, 8, 12)` (unchanged) but a caller doing cluster-
+    boundary work (PATTERN 15/16) can pass e.g. `range(1, k+1)` to get every
+    rank up to `k`; each still costs only a cheap `rank_k_T_reach` call
+    reusing the already-materialized `Ytopk`/`coefs_top`. """
     t0 = time.perf_counter()
-    F = build(n, sector, site, d=d, q=q, verbose=verbose)
+    F = build(n, sector, site, d=d, q=q, verbose=verbose, query=query)
     alloc_buffers(F, np.float64)
     kern = edge_kernel(q, sector)
     dim = F.dim
@@ -187,6 +216,8 @@ def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
     u0[index_of(F, F.query_mask)] += 1.0
     del pim
     u0_flat = u0.reshape(-1).copy()
+
+    eps0_L1 = float(np.abs(u0_flat).sum())
 
     buf = np.empty(F.dims, dtype=np.float64)
     matvec = make_matvec(F, kern, n, buf)
@@ -230,12 +261,34 @@ def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
         matches.append(diff)
 
     # per-mode Ritz vectors / L1 contributions, top `kk` modes, one at a time
-    Ytopk = np.empty((dim, len(order)), dtype=np.complex128)
-    contrib_l1 = []
+    Ytopk_raw = np.empty((dim, len(order)), dtype=np.complex128)
+    contrib_l1_raw = []
     for col, i in enumerate(order):
         y = mode_vector(Q, S, i)
-        Ytopk[:, col] = y
-        contrib_l1.append(float(np.abs(amps[i])*np.abs(y).sum()))
+        Ytopk_raw[:, col] = y
+        contrib_l1_raw.append(float(np.abs(amps[i])*np.abs(y).sum()))
+
+    # --- drop GHOST Ritz values: Arnoldi on a non-normal operator can return
+    # spurious Ritz values that ARPACK's independent LM computation does not
+    # see and that carry (numerically) zero amplitude in u0's own expansion
+    # -- e.g. n=8 mixed single_zero@7 has a top-by-magnitude Ritz value
+    # 0.999042 with contrib_l1 ~ 2.5e-14 (vs. ARPACK's real top of 0.953180,
+    # matched here at rank 2) and ritz_arpack_diff ~4.6e-2, four orders of
+    # magnitude off any converged mode. Left in, this corrupts "rank 1" for
+    # every downstream reader (PATTERN 15's own floor for a DISCARDED mode's
+    # amplitude, `contrib_l1 > 1e-6*eps(0)`, is applied here to the KEPT
+    # modes too, since a kept mode with no amplitude is exactly as fictional
+    # as a discarded one). Ghosts are rare in-range for the dims/k used by
+    # earlier callers of this function (hence no behaviour change for them
+    # in practice) but real at small dim / high k, so always filtered.
+    ghost_floor = 1e-6*max(eps0_L1, 1e-300)
+    keep = [j for j, c in enumerate(contrib_l1_raw) if c > ghost_floor]
+    if not keep:                       # degenerate: nothing passes -- keep
+        keep = list(range(len(order)))  # the raw top rather than emptying
+    order = [order[j] for j in keep]
+    Ytopk = Ytopk_raw[:, keep]
+    contrib_l1 = [contrib_l1_raw[j] for j in keep]
+    matches = [matches[j] for j in keep]
     lams_top = evals[order]
     coefs_top = amps[order]
 
@@ -244,8 +297,9 @@ def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
     # modes kept above) -- at T_check ~ m_eff many of the ~60 Ritz modes are
     # still non-negligible (the spectrum is a near-degenerate band, see the
     # mode table), so a top-12-only reconstruction understates eps badly.
-    stored = find_stored(n, sector, site)
-    T_final_stored = stored['T_final'] if stored else m_eff
+    stored = find_stored(n, sector, site, query=query)
+    T_final_stored = (stored['T_final'] if stored and stored['T_final']
+                       else m_eff)
     T_check = min(T_final_stored, m_eff)
     u = u0_flat.copy()
     for _ in range(T_check):
@@ -259,17 +313,28 @@ def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
 
     # --- rank-k T predictions vs exact T_reach_0_001 (stored)
     T_exact = stored['T_reach_0_001'] if stored else None
+    ks_wanted = rank_ks if rank_ks is not None else (1, 2, 4, 8, 12)
     preds = {}
-    for kc in (1, 2, 4, 8, 12):
+    eps_at_T_final = {}
+    for kc in ks_wanted:
         kc_eff = min(kc, len(order))
+        if kc_eff < 1:
+            continue
         preds[kc] = rank_k_T_reach(Ytopk, coefs_top, lams_top, kc_eff)
+        # rank-kc closed-form (no T-cap: reconstruct_eps is analytic in T,
+        # unlike the T_check residual above which is bounded by m_eff)
+        # prediction of eps at the STORED T_final -- the second-eps
+        # (~1e-4) ablation PATTERN 22/23 asks for.
+        eps_at_T_final[kc] = reconstruct_eps(Ytopk, coefs_top, lams_top,
+                                              kc_eff, T_final_stored)
     T1_closed = None
     if contrib_l1 and abs(lams_top[0]) not in (0, 1):
         T1_closed = float(np.log(contrib_l1[0]/EPS_TARGET) /
                           -np.log(np.abs(lams_top[0])))
 
     out = dict(
-        n=n, sector=sector, site=site, dim=dim, d=d, q=q,
+        n=n, sector=sector, site=site, query=query, dim=dim, d=d, q=q,
+        eps0_L1=eps0_L1,
         arnoldi_m_requested=m, arnoldi_m_eff=m_eff,
         wall_build_s=t1 - t0, wall_arpack_s=t_arpack, wall_arnoldi_s=t_arnoldi,
         arpack_eigs=[[float(z.real), float(z.imag)] for z in arp_vals],
@@ -287,12 +352,14 @@ def run(n, sector, site, k=TOPK, m=ARNOLDI_M, q=2, d=2, outdir=None,
         T_reach_0_001_stored=T_exact,
         T1_closed_form=T1_closed,
         T_reach_rank_k=preds,
+        eps_at_T_final_rank_k=eps_at_T_final,
         stored_per_site=stored,
     )
 
     if outdir:
         os.makedirs(outdir, exist_ok=True)
-        path = os.path.join(outdir, f'spectral_n{n}_{sector}_site{site}.json')
+        site_tag = f'site{site}' if query != 'all_zero' else 'allzero'
+        path = os.path.join(outdir, f'spectral_n{n}_{sector}_{site_tag}.json')
         with open(path, 'w') as f:
             json.dump(out, f, indent=1)
         if verbose:
@@ -319,15 +386,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--n', type=int, required=True)
     ap.add_argument('--sector', choices=['mixed', 'same'], required=True)
-    ap.add_argument('--site', type=int, required=True)
+    ap.add_argument('--site', type=int, default=None,
+                     help='required unless --query all_zero')
+    ap.add_argument('--query', choices=['single_zero', 'all_zero'],
+                     default='single_zero')
     ap.add_argument('--k', type=int, default=TOPK)
     ap.add_argument('--m', type=int, default=ARNOLDI_M)
     ap.add_argument('--d', type=int, default=2)
     ap.add_argument('--q', type=int, default=2)
     ap.add_argument('--outdir', default=os.path.join(_HERE, 'results', 'spectral'))
     args = ap.parse_args()
+    if args.query != 'all_zero' and args.site is None:
+        ap.error('--site is required unless --query all_zero')
     run(args.n, args.sector, args.site, k=args.k, m=args.m, d=args.d,
-        q=args.q, outdir=args.outdir)
+        q=args.q, outdir=args.outdir, query=args.query)
 
 
 if __name__ == '__main__':

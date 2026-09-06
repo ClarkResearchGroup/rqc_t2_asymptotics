@@ -3526,3 +3526,47 @@ draws from a results file, the table's own existence is not evidence the file
 backs every row; check that every row the table reports has a matching entry
 in the file, by value AND by an incidental column, before trusting rows that
 look internally consistent.
+
+## Tree review, 2026-09-06 — a clean pass, and where "the module's own check" quietly wasn't independent
+
+*Scope: `front_chain.py`, `dual_qsd.py`, `q_sweep.py`/`shape_lumped.py`,
+`mu_series.py`/`mu_series_bign.py`. Filed `families/graphs/tree/
+auditor_suggestions.md` F-tree-7. `walk_fpp.py`/`lightcone_model.py` not
+reached this pass.*
+
+**All four items checked came back clean, but two of them only *looked*
+independently verified in the repo and weren't.** `front_chain.py`'s own
+`full_chain_validate` rebuilds its ground-truth generator from the *assumed*
+rates `w0=a-b, w1=b`, never touching `shared.kernels.edge_kernel` — a bug in
+the rate identification itself (I initially suspected one, from a wrong bit
+convention guess: had it backwards as support=1/identity=0 before checking
+`shape_lumped.query_mask_of`'s `single_zero` mask, which settled it) would
+sail through that check every time. Built a real absorbing full-bit-pattern
+generator from `edge_kernel(q,'mixed')` directly; agreed to 1.2e-14. Same
+shape as C1's fake self-consistency checks, but on physics code rather than a
+guard function — a "validated against a brute-force chain" claim is only as
+independent as what built the brute-force chain.
+
+**A structural fact was true and interesting and not what the readout needed.**
+The non-absorbing full chain leaks 85% of its mass off the "clean prefix"
+pattern by t~10 (islands genuinely form behind the front from spontaneous
+resampling of `00`-type interior pairs), which looked like it should break
+the birth-death reduction — but the FPT-to-level-k functional the docs
+actually quote only depends on the boundary edge and matched exactly anyway.
+Before concluding a structural violation invalidates a claim, check which
+functional the claim is actually used for.
+
+**`dual_qsd.py` hardcodes q=2 everywhere** (`Q_LOCALDIM`, `W1`, the dual
+kernel) — the complement identity `Q(S)=q^{2|S|-n}Q(V\S)` used elsewhere in
+the project's reasoning (`working_notes.md`, marked "to be verified") has
+never actually been run at q≠2 in committed code. I generalized it by hand in
+scratch and it holds (n=7, q=3, max rel err 2.2e-8), but the repo itself has
+no regression test at q≠2 — a future edit to the q=2 hardcoding would have
+nothing catching a regression in the q-dependence.
+
+**One good instance of a cheap, decisive independent check:** re-coding
+`mu_series_bign.py`'s operator from scratch (not importing it) and comparing
+the *smallest eigenvalue*, not a derived series coefficient, isolated
+"is the operator right" from "is the K-truncation converged" cleanly — both
+turned out fine, but a re-derivation that reused the file's own function
+would not have told you which.

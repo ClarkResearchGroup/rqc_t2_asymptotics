@@ -47,8 +47,8 @@ no general-$q$ form was attempted (no second $q$ was run).} Depths in layers
   & relative   & --- \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & $\dfrac{n-1}{\mu}\Bigl[\ln\tfrac1\eps+a\log_2 n+c\Bigr]$
-                 \textbf{[CONDITIONAL]} \\
+  & additive   & \eqref{eq:treeaddstrongR2} \textbf{[VERIFIED numerically,
+                 heuristic]} \\
   & measurable & --- \\
   & relative   & --- \\
 \bottomrule
@@ -56,9 +56,14 @@ no general-$q$ form was attempted (no second $q$ was run).} Depths in layers
 \end{center}
 
 \noindent
-$\mu=0.3358$--$0.3376$ over $n=20$--$31$ with no closed form found
-(\S\ref{sec:accuracy}); $a=2.65$, $c=-6.06$ fitted on the three complete trees
-$n=7,15,31$, argmax mixed sector / deepest leaf. Same-sector additive-strong is
+Additive-strong at $q=2$: the row above is $R2$ (\S\ref{sec:addstrong}), the
+$n\lesssim100$, $\eps\sim10^{-3}$ regime actually reported; $T/(n-1)$ is the
+$(1-\eps)$-quantile of the first-passage time, in ring units, of a biased
+birth-death walk (up $a=q^2/(q^2+1)=0.8$, down $b=0.2$) to distance $2h$
+edges, $h=\log_2\tfrac{n+1}2$. No fitted constants. The true $\eps\to0$ tail
+at fixed $n$ ($R1$) is instead $\tfrac{n-1}{\mu(q)}[\ln\tfrac1\eps+\ln A]$,
+$\mu(2)=0.336$ \textbf{[DERIVED series]}, $\ln A$ \textbf{[CONDITIONAL]} --
+see \S\ref{sec:addstrong}. Same-sector additive-strong is
 $\tfrac{n-1}{\mu}[\ln\tfrac1\eps+c']$, $c'=0.47$ fitted on $n\ge12$, at the all-zero argmax
 (smaller than the mixed row at every $n$ measured, so it is not the table
 entry; its residual is one-signed and still $2.5\%$ at $n=31$, so a slow
@@ -89,14 +94,44 @@ a cavity recursion with a 2--3 component message per edge.
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Strong)}
+\label{sec:addstrong}
+Two regimes, differing in the order of limits between $n\to\infty$ and
+$\eps\to0$ (\texttt{PATTERN} \S2--3). At the mixed-sector, deepest-leaf
+argmax; $p:=q/(q^2+1)$, $a:=q^2/(q^2+1)=1-1/(q^2+1)$, $b:=1-a$.
 
-\begin{gather}\label{eq:treeaddstrong}
-  \boxed{\;T(n,\eps)=\frac{n-1}{\mu}\Bigl[\ln\frac1\eps+a\log_2 n+c\Bigr]\;}
+\paragraph{R2: fixed $\eps\sim10^{-3}$, $n$ up to $\sim100$ -- the reported
+curve.} On any root-to-leaf path the Pauli-support front is \emph{exactly} a
+birth--death walk (proved, not assumed: \texttt{front\_chain.md} -- the
+advance and recede streams are independent Poisson regardless of the pattern
+behind the front), up rate $a$, down rate $b$, reflecting at $0$.
+\begin{gather}\label{eq:treeaddstrongR2}
+  \boxed{\;\frac{T(n,\eps)}{n-1}=Q_{1-\eps}\bigl(\text{walk }(a,b)\text{
+  FPT to farthest leaves, dist.\ }2h\bigr),\quad h=\log_2\tfrac{n+1}2\;}
 \end{gather}
-at the mixed-sector, deepest-leaf argmax. $a$ is the per-doubling growth of
-the slow mode's log-amplitude with tree depth $h=\log_2 n$; $c$ is the
-intercept plus whatever a 2-parameter fit at $h=0$ cannot separate from a
-finite-size term. No general-$q$ form: $a,c$ come from one $q$.
+No fitted constants: $a$ is a derived transition probability, and
+``farthest leaves'' is read off the tree shape. Large-$h$: the quantile grows
+linearly in $h$ with slope $2/(a-b)$ from above plus an $O(1)$ excess, i.e.
+$T\sim\frac{2(q^2+1)}{q^2-1}\,n\log_2 n$ -- $n\log n$ with a derived,
+$q$-dependent coefficient.
+
+\paragraph{R1: $\eps\to0$ at fixed $n$ -- the true spectral tail.}
+\begin{gather}\label{eq:treeaddstrongR1}
+  \boxed{\;T(n,\eps)=\frac{n-1}{\mu(q)}\Bigl[\ln\frac1\eps+\ln A(n,v;q)\Bigr]\;}
+\end{gather}
+\begin{gather*}
+  \mu(q)=1-p-2p^2+2p^3-2.91p^4+O(p^5)\quad\textbf{[DERIVED series]}
+\end{gather*}
+$\ln A(n,v;q)$ is polynomial in $n$, from the dual quasi-stationary
+distribution of the subset/wall chain: $A=2\theta\,Q^\complement(v\in H)/m_n$
+(\S\ref{sec:accuracy}) \textbf{[CONDITIONAL]}; its growth exponent is set by
+a per-level QSD ratio $\rho(q)$ -- \textbf{[PENDING fewwall.md]}, not yet
+landed.
+
+\paragraph{Crossover.} $R2$'s walk has eps-slope (tail rate) $1-2p$ (path
+value; $0.2$ at $q=2$), strictly below the true tail rate $\mu(q)$
+($0.336$ at $q=2$): $R2$ is not the $\eps\to0$ limit, it is the regime that
+holds at $\eps\sim10^{-3}$, $n\le31$, where the rank-1 ($R1$) form already
+overshoots exact $T$ by $5\%$ at $n=24$ and $20\%$ at $n=31$.
 
 \section{Where did the asymptotic formulas come from?}
 
@@ -141,10 +176,33 @@ figures may be added later. For now, for each formula: along which path(s)
 the asymptotic expansion actually converges, and what its leading dropped
 term looks like.}
 
-\subsection*{Fit quality}
-3-point fit ($n=7,15,31$) residuals $\le0.4\%$; extrapolated to $n=8$--$31$ the
-same $(a,c)$ residual grows to $\pm3$--$4\%$, so \eqref{eq:treeaddstrong} is a
-two-point-calibrated shape claim, not a verified asymptotic series.
+\subsection*{Accuracy of R2 (biased-walk FPT, \texttt{walk\_fpp\_tight.md})}
+Union-over-leaves single-path bound: $0.3$--$3.5\%$ at $q=8$, all $n=7$--$31$.
+Single far-leaf probe: within $4\%$ at $q=2$ (root probe worse, $-20$ to
+$-31\%$: the bare single-path model misses the branch on the tree's other
+side). The proper max-over-leaves recursion (model B, retreat cap $r=3$)
+gives $+3.4\%$ mean error over $q=2$--$8$, $n=7$--$31$; not uniformly better
+than the union bound (overshoots at $q=2$, undershoots at $q=8$), but has the
+smallest all-$q$ mean bias. Large-$h$ per-doubling increment is measured
+$5.66$--$5.74$ ($q=2$) and $2.73$--$2.79$ ($q=8$) against the asymptotic
+$2/(a-b)=3.33$ and $2.06$ -- convergent from above, not yet at the asymptotic
+rate by $h=10$ ($n=2047$).
+
+\subsection*{Accuracy of $\mu(q)$ (\texttt{mu\_series.md})}
+Exact to $p^3$ by symmetric Rayleigh--Schr\"odinger perturbation theory at
+$n=7$; $p^4$ coefficient converged in $n$ by $n=31$ (matches $n=63$ to 4
+sig.\ figs.). Series value vs.\ exact $\mu(q)$: $0.8\%$, $0.35\%$, $0.09\%$
+off at $q=2,3,4$. \textbf{[DERIVED series]}, general-$q$, not a fit.
+
+\subsection*{Accuracy of $\ln A$ (\texttt{dual\_qsd.md})}
+$A=2\theta\,Q^\complement(v\in H)/m_n$ from the dual QSD of the subset/wall
+chain: $82$ vs.\ exact $83$ at $n=15$, $q=2$ -- the one point checked.
+\textbf{[CONDITIONAL]} on $\theta$ (measured $0.47$ at $n=15$, not shown
+constant in $n$) and on $m_n$'s asymptotic form (conjectured $\sim n^{-4}$
+from a half-tree QSD ansatz, not derived). The per-level ratio $\rho(q)$
+that would fix $\ln A$'s growth exponent in closed form is
+\textbf{[PENDING fewwall.md]}: that analysis has not landed at the time of
+writing, and the exponent above is a placeholder for it.
 
 \subsection*{What licenses each step, by label}
 \texttt{edge\_averaged} is a convex mixture of single-edge projectors, which
@@ -166,13 +224,19 @@ $n=24$) and the all-zero label (not single-zero) for the same-sector row past
 $n\sim10$ (\texttt{pattern\_report.md}).
 
 \subsection*{What is not settled}
-No closed form for $\mu_\infty$, $a$, $c$; no general-$q$ point; the mode
-expansion is non-normal (subleading modes 20--50$\times$ the leading
-amplitude, cancelling in pairs), so rank-1/rank-4 truncation is a numerical
-guide, not a rigorous bound. Independent check: the lightcone first-passage
-bound (\texttt{theory/lightcone\_lower\_bound\_tight.tex}) gives
-$T/(n-1)\gtrsim16.5,21,26$ at $n=7,15,31$ against exact $24.6,33.5,41.5$ -- a
-ratio of $1.5$--$1.6$, flat across the only three doublings reachable exactly,
-consistent with but not proof of the $n\log n$ shape.
+$\mu(q)$'s closed form is a truncated series ($O(p^5)$ dropped), not exact;
+$\ln A$'s exponent (the per-level QSD ratio $\rho(q)$) is
+\textbf{[PENDING fewwall.md]}, so R1's amplitude is stated but not derived
+end-to-end. R2 is a heuristic reduction (front dynamics on a path, extended
+by a max-over-leaves recursion to the tree) verified numerically, not proved
+for the tree the way the path case is proved in \texttt{front\_chain.md}.
+The mode expansion behind R1 is non-normal (subleading modes 20--50$\times$
+the leading amplitude, cancelling in pairs), so rank-1/rank-4 truncation is
+a numerical guide, not a rigorous bound. Independent check: the lightcone
+first-passage bound (\texttt{theory/lightcone\_lower\_bound\_tight.tex})
+gives $T/(n-1)\gtrsim16.5,21,26$ at $n=7,15,31$ against exact
+$24.6,33.5,41.5$ -- a ratio of $1.5$--$1.6$, flat across the only three
+doublings reachable exactly, consistent with but not proof of the
+$n\log n$ shape.
 
 \end{document}

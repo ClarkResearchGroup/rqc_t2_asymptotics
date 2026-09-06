@@ -433,3 +433,70 @@ nothing currently published needs correction — but any future document that
 quotes `D`, `kappa_C` or `handover_s` from `pattern_report_tight.md`
 without applying F-tree-5's fix first would be quoting a number built on an
 unfiltered Arnoldi artifact in the cases it lands on.
+
+### [correctness] F-tree-7 — front_chain.py's birth-death claim, dual_qsd.py's complement identity, and q_sweep/shape_lumped's T_reach convention all checked independently of the modules' own internal cross-checks; all three pass, no finding
+
+**Method, independent of each module's own self-check.**
+1. *front_chain.py*: front_chain's own `full_chain_validate` builds its
+   "ground truth" generator by re-deriving `w0=a-b, w1=b` from the *assumed*
+   rates, not from `shared.kernels.edge_kernel` — so it cannot catch an error
+   in the rate identification itself. Built an independent absorbing
+   full-2^k-bit-pattern generator directly from `edge_kernel(q,'mixed')`
+   (bit convention: 1=identity, 0=support — confirmed by the docstring's "row
+   11 is the absorbing identity Pauli" and cross-checked against
+   `shape_lumped.query_mask_of`'s `single_zero` mask, which sets every site
+   to identity except the marked site), with the virtual site beyond the
+   requested level held fixed at identity (handles "site behind/ahead of
+   front is identity" exactly). Survival curve vs `front_chain.bd_generator(k,
+   a, b)` at q=2, k=8: max|S_true-S_bd| = 1.2e-14 over t in [0,40]. Exact.
+   (Side note, not a finding: a naive *non-absorbing* full-chain build with
+   every edge continuously resampling leaks 85% of probability mass off the
+   "contiguous prefix" pattern by t~10 — islands do form in the interior —
+   but this doesn't affect the FPT-to-level-k quantity front_chain.md
+   actually quotes, since that only depends on the boundary edge; flagging so
+   nobody assumes the *full* bit-pattern stays domain-wall-shaped from this
+   reduction, only the queried first-passage functional is exact.)
+2. *dual_qsd.py*: the module hardcodes `Q_LOCALDIM=2` throughout (w1, dual
+   kernel, everything) — it does not run at q=3 at all as shipped. The
+   complement identity `Q(S) = q^{2|S|-n} Q(V\S)` is stated only in
+   `working_notes.md` (marked "derived here, to be verified by fewwall.py")
+   and is not itself in any committed, executed code path at q≠2. Generalized
+   `dual_qsd.dual_kernel`/`build_layer_operator` to q=3 manually and computed
+   the QSD via the same ARPACK route at n=7: max relative error over all 126
+   transient subsets S is 2.2e-8 (ARPACK-tolerance level). Confirmed, but
+   **only in this audit's scratch code** — nothing in the repo runs this
+   check at q≠2, so a future change to `dual_qsd.py`'s q=2 hardcoding would
+   have no regression test for it.
+3. *q_sweep.py* vs *shape_lumped.py*: `q_sweep.py` only drives
+   `shape_lumped.curve`/`spectral.run` unmodified, so this reduces to
+   checking `curve`'s own `eps=L1, depth_to_reach=log-interpolated crossing`
+   convention. Built an independent dense 2^7-state mixed-sector propagation
+   at q=3, n=7 (own `edge_kernel`-based layer operator, own
+   `depth_to_reach`-equivalent log-interpolation, reusing only
+   `shared.kernels.stationary`/`edge_kernel` and `shape_lumped.build_tree`
+   for the tree edges) against `curve(7,'mixed',0,q=3,query='single_zero')`:
+   T_reach(1e-3) = 88.885740848007 (independent) vs 88.885740848003
+   (`shape_lumped`) — agree to 10 significant figures.
+4. *mu_series.py*: independently re-coded the full (untruncated, dim
+   2^14-1=16383) subset operator for the n=15 complete binary tree (E=14
+   edges) from scratch and diagonalized via ARPACK at q=16: mu=0.930430252711.
+   `mu_series_bign.py`'s own K-truncated code agrees to 2e-13 already at
+   K=6 (dim 6475) through K=14 (full). Confirms the n=15 Route-1 numbers are
+   not contaminated by K-truncation or an operator-construction bug. (The
+   published p^4 fit using n=15's own c3=1.998/c4=-2.83 predicts
+   mu=0.930430977, 7.8e-7 off the exact value — consistent with the doc's own
+   framing of the series as an approximation, not evidence of a bug.)
+
+**Not checked, and why:** `walk_fpp.py`'s row/column orientation of the
+killed generator, its quantile root-finding, and the union/model-B
+recursions — `walk_fpp_tight.md`'s own error table already reports signed,
+sometimes large (-31% to +14%) discrepancies against exact data as an
+*honest property of a heuristic model*, which makes it hard to distinguish
+"the model is a stated approximation" from "there's a convention bug hiding
+inside the approximation" without a line-by-line trace I did not have budget
+for this pass. `lightcone_model.py` not opened at all. Flagging both as
+open rather than passed.
+
+Owner: whoever next touches `families/graphs/tree/walk_fpp.py` or
+`lightcone_model.py` — recommend a follow-up pass scoped to those two files
+alone, since this pass could not reach them.

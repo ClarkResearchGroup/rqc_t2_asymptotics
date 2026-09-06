@@ -8452,3 +8452,25 @@ Owner: whoever next touches `families/graphs/clique_path/`.
 
 Owner: whoever next touches `families/graphs/tree/pattern_run.py` or
 `spectral.py`.
+
+## tree: F-tree-7 follow-up — filed by correctness auditor, 2026-09-06
+
+*Scope: `families/graphs/tree/walk_fpp.py`, `lightcone_model.py` — not
+reached in the F-tree-7 pass. See `families/graphs/tree/
+auditor_suggestions.md` F-tree-7 for what WAS checked (front_chain.py,
+dual_qsd.py, q_sweep.py/shape_lumped.py conventions, mu_series.py/
+mu_series_bign.py) and passed independently.*
+
+Needed: a pass on `walk_fpp.py`'s row/column orientation of the killed
+generator, its quantile root-finding, and the union/model-B recursions.
+`walk_fpp_tight.md`'s own error table reports large signed discrepancies
+against exact data (-31% to +14%) as a property of the heuristic models —
+this makes "stated approximation" and "convention bug inside the
+approximation" hard to tell apart without a full trace, which this pass did
+not have budget for. Also: `dual_qsd.py` hardcodes q=2 throughout with no
+regression test at other q for the complement identity it's built on
+(`Q(S)=q^{2|S|-n}Q(V\S)`, currently only checked by hand in this audit's
+scratch code, not committed).
+
+Owner: whoever next touches `families/graphs/tree/walk_fpp.py` or
+`lightcone_model.py`.

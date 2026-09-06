@@ -17,7 +17,7 @@ them to grow.
 `results/spectral/`).
 
 1. Gap is `n`-independent in gate-per-edge units. `(n-1)(1 - lambda_1)`:
-   0.3443 (n=7), 0.3384 (11), 0.3331 (15), 0.3365 (23), 0.3345 (24). Identical
+   0.3443 (n=7), 0.3384 (11), 0.3331 (15), 0.3365 (23), 0.3345 (24), 0.330 (31, root). Identical
    top eigenvalue in the mixed and same sectors to 6 digits.
 2. A few modes are exact. Truncating the mode expansion of `eps(T)` to the top
    `k` modes reproduces the exact `T_reach`:
@@ -29,6 +29,7 @@ them to grow.
    | 15, leaf 14 | 468.40 | 242.8 | 475.9 | 458.5 (rank 8: 468.41) |
    | 23, leaf 11 | 842.10 | 868.5 | 854.1 | 842.10 |
    | 24, leaf 23 | 944.32 | 991.7 | 966.4 | 944.33 |
+   | 31, root | 1008.46 | 943.8 | 1011.0 | 1010.9 |
 
    Rank 1 is within 3-7% except at `n=15` leaf, where a second eigenvalue
    (gap 0.317) sits above the 0.333 mode with near-zero amplitude and rank 2
@@ -60,5 +61,5 @@ if `ln A` is linear in `h`. Not settled: a derivation of `a` and `b`. The
 lightcone first-passage bound gives `T/(n-1) >~ 16.5, 21, 26` at `n = 7, 15,
 31` against exact 24.6, 33.5, 41.5, a ratio 1.5-1.6 with no trend, which is
 independent support for `n log n`. Only three complete trees are reachable
-exactly (`n=63` needs `1e13` orbits), so the shape claim rests on two
+exactly (`n=63` needs `1e13` orbits; the `n=31` deepest-leaf eigenproblem, 29M orbits, did not converge inside the 600 s cap), so the shape claim rests on two
 doublings plus the per-depth structure inside each tree.

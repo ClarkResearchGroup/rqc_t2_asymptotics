@@ -219,6 +219,15 @@ from curvature within a band. Extrapolated: `T/n(63) = 49.4`,
 `T/n(127) = 58.4`. THREE band-end points, so this is a shape claim, not a
 fitted constant to quote.
 
+SPECTRAL EXPLANATION (2026-09-06, `spectral.py`, `scaling_tight.md`). The
+one-layer transfer's gap is `0.335/(n-1)` in both sectors, constant in
+gate-per-edge units from `n = 7` to `24`, and four eigenmodes reproduce the
+exact mixed `T_reach` to five digits (rank 1 alone is within 3-7% except at
+`n = 15` leaf). The `log n` therefore sits in the slow mode's AMPLITUDE,
+`ln A ~ 1.8-2.1 per doubling of n + 0.5-0.9 per level of probe depth`, with
+per-level increments that shrink slightly with `n` -- so `T ~ n log n`, not
+`n log^2 n`. See `scaling_tight.md`.
+
 SAME SECTOR: linear, not `n log n`. `T/n` sits in 18.1-18.9 for every
 `n >= 16` with no drift, and the per-band slope has stopped growing -- 26.22
 (`h = 2`), 19.52 (`h = 3`), 19.10 (`h = 4`) -- against the mixed sector's
@@ -309,6 +318,10 @@ sector-dependent, and the previously plotted mixed-sector curve above
   the exhaustive Method-A argmax check past `n=12` via a 3-label candidate
   family (all-zero, single-zero-at-root, single-zero-at-last-site), exact
   at `n=15,16` and rank-8 at `n=17..21`; writes `results/truemax.json`.
+- `spectral.py` -- top eigenvalues (ARPACK) and Arnoldi mode amplitudes of the
+  exact shape-lumped layer; rank-`k` `T_reach` predictions vs exact; writes
+  `results/spectral/spectral_n<n>_<sector>_site<v>.json`.
+- `scaling_tight.md` -- the `T ~ n log n` argument in one page.
 - `shape_lumped.py` -- the EXACT orbit route described above; reaches
   `n = 31` (float64) / `n = 32` (float32).
 - `run_shape.py` -- its driver: one job per `(n, sector, query)`, one

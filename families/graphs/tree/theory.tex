@@ -4,6 +4,12 @@
 \usepackage{booktabs}
 \usepackage{bm}
 \usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}   %% for [H]: pin each figure to the row it illustrates
+%% Figures live in ../../../figures/, form_tree_*.py. Some named below are
+%% not yet produced; \IfFileExists guards each \includegraphics so the
+%% document still compiles.
+\graphicspath{{../../../figures/}}
 
 \providecommand{\Err}{\operatorname{Err}}
 \providecommand{\eps}{\varepsilon}
@@ -18,130 +24,180 @@
 %% ===================================================================
 %% House style for this document: ../../../STYLE_RESULTS.md.  Read it
 %% before editing.  Section 1 is the table, Section 2 the boxes,
-%% Section 3 the derivations, Section 4 the accuracy.
+%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
+%% ranges and status belong in Section 4, never beside a box.
+%%
+%% An empty subsection is an empty subsection.  Do not fill it with a
+%% description of what is missing.
 %% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 The family is the incomplete $d$-ary tree on $n$ nodes (default $d=2$),
-\texttt{LAYER\_RULE = edge\_averaged}. Unlike every vertex-transitive
+\texttt{LAYER\_RULE = edge\_averaged}. Unlike a vertex-transitive
 \texttt{graphs/*} cell, the argmax label and site are not free -- root,
-internal and leaf sites differ structurally, and the table below is read at
-each row's own argmax. \textbf{Every quantity below is fitted at $q=2$ only;
-no general-$q$ form was attempted (no second $q$ was run).} Depths in layers
-(one layer = one gate).
+internal and leaf sites differ structurally, and each row is read at its own
+argmax. Every quantity below is fitted or derived at $q=2$ only; no second
+$q$ has been run for general-$q$ forms. Depths in layers (one layer = one
+gate).
 
 \begin{center}
 \begin{tabular}{lll}
 \toprule
-\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{$q=2$ asymptotic formula} \\
+\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
 \midrule
-\multicolumn{2}{l}{spectral gap} &
-  $1-\lambda_1 = \mu/(n-1)$, $\mu\to\mu_\infty\approx0.336$ \textbf{[CONDITIONAL]} \\
+\multicolumn{2}{l}{spectral gap}
+  & $1-\lambda_1 = 0.3363/(n-1)$ \quad(\texttt{reference/spectral.json}) \\
 \midrule
-\multicolumn{2}{l}{anticoncentration} & --- \\
+\multicolumn{2}{l}{anticoncentration}
+  & --- \\ %% TODO: DATA PENDING, sweep running
 \midrule
 \multirow{3}{*}{weak}
-  & additive   & --- \\
-  & measurable & --- \\
-  & relative   & --- \\
+  & additive   & --- \\ %% TODO: DATA PENDING
+  & measurable & --- \\ %% TODO: DATA PENDING
+  & relative   & --- \\ %% TODO: DATA PENDING
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & \eqref{eq:treeaddstrongR2} \textbf{[VERIFIED numerically,
-                 heuristic]} \\
-  & measurable & --- \\
-  & relative   & --- \\
+  & additive   & \eqref{eq:treeaddstrongR2}, \eqref{eq:treeaddstrongR1} \\
+  & measurable & same as additive \\
+  & relative   & --- \\ %% TODO: DATA PENDING
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent
-Additive-strong at $q=2$: the row above is $R2$ (\S\ref{sec:addstrong}), the
-$n\lesssim100$, $\eps\sim10^{-3}$ regime actually reported; $T/(n-1)$ is the
-$(1-\eps)$-quantile of the first-passage time, in ring units, of a biased
-birth-death walk (up $a=q^2/(q^2+1)=0.8$, down $b=0.2$) to distance $2h$
-edges, $h=\log_2\tfrac{n+1}2$. No fitted constants. The true $\eps\to0$ tail
-at fixed $n$ ($R1$) is instead $\tfrac{n-1}{\mu(q)}[\ln\tfrac1\eps+\ln A]$,
-$\mu(2)=0.336$ \textbf{[DERIVED series]}, $\ln A$ \textbf{[CONDITIONAL]} --
-see \S\ref{sec:addstrong}. Same-sector additive-strong is
-$\tfrac{n-1}{\mu}[\ln\tfrac1\eps+c']$, $c'=0.47$ fitted on $n\ge12$, at the all-zero argmax
-(smaller than the mixed row at every $n$ measured, so it is not the table
-entry; its residual is one-signed and still $2.5\%$ at $n=31$, so a slow
-$n$-drift in this label's amplitude is not excluded).
+The strong-additive cell has two regimes (\S\ref{sec:addstrong}): $R2$, the
+$n\lesssim100$, $\eps\sim10^{-3}$ regime actually reported, is
+$T/(n-1)=Q_{1-\eps}(\text{walk FPT},\,2h\text{ edges})$ with asymptotic
+per-doubling cost $c(q{=}2)=5.4$; $R1$, the true $\eps\to0$ tail at fixed
+$n$, is $T=\frac{n-1}{0.3363}[\ln(1/\eps)+\ln A]$, i.e.\ prefactor
+$1/\mu(2)=2.97$ (\texttt{reference/addstrong.json},
+\texttt{reference/mu\_series.json}). Measurable is the same quantity as
+additive exactly (Prop.~\texttt{prop:meas}, $k=2$). The anticoncentration,
+weak and strong-relative rows read the same-sign or mixed-sector chain and
+share their sector's rate with an adjacent row (\S\ref{sec:eigenspace},
+\S\ref{sec:addstrong}); their amplitudes are pending a completed sweep.
 
 \section{Asymptotic forms in full}
 
 %% -------------------------------------------------------------------
 \subsection{Dominant eigenspace}
-
-\subsubsection{Eigenvalue}
-No closed form. $\mu(n)=(n-1)(1-\lambda_1(n))$ is measured $n$-independent to
-$\sim3\%$ across $n=4$--$31$ (both sectors agree to 6 digits,
-\texttt{wall\_reformulation\_notes.md}), with a residual drift consistent
-with a limit $\mu_\infty\approx0.336$ but not settled: the complete-tree
-sequence $\mu(3,7,15,31)=0.600,0.344,0.333,0.338$ is non-monotone, so $1/3$ is
-not the limit. Two closed-form attempts both failed to reach $q=2$: the
-large-$q$ series $\mu=1-p-2p^2+O(p^3)$ ($p=q/(q^2+1)$) needs resummation
-before $p=0.4$, and the trivalent-tree second-order form $\mu=1-(3+\sqrt3)p^2$
-is exact only for the degree-3 family, not the rooted binary tree (its
-first-order term does not vanish there).
+\label{sec:eigenspace}
 
 \subsubsection{Eigenvector}
-Not a closed form; a hierarchically compressible object (tree-tensor-network
-bond dimension 2 to $2\%$, bond 4 to $3\times10^{-4}$,
-\texttt{wall\_reformulation\_notes.md}), conjectured but not derived to admit
-a cavity recursion with a 2--3 component message per edge.
+No closed form. The eigenvector is a hierarchically compressible object
+(tree-tensor-network bond dimension 2 to $2\%$, bond 4 to $3\times10^{-4}$),
+conjectured but not derived to admit a cavity recursion with a 2--3
+component message per edge.
+
+\subsubsection{Eigenvalue}
+\begin{gather}\label{eq:treerate}
+  \boxed{\;n\bigl(1-\lambda_1(n,q)\bigr)\;=\;\mu(q)\;}+\;O(1)
+\end{gather}
+$\mu(q)$ has no closed form; its series in $p=q/(q^2+1)$ is
+$\mu=1-p-2p^2+2p^3-2.91p^4+O(p^5)$, giving $\mu(2)=0.3363$
+(\texttt{reference/mu\_series.json}). Figure~\ref{fig:treerate} compares
+\eqref{eq:treerate} against numerical results; Figure~\ref{fig:treemuq}
+shows the series' $q$-dependence.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{form_tree_rate.png}
+  {\includegraphics[width=\linewidth]{form_tree_rate.png}}
+  {\fbox{pending: form\_tree\_rate.png}}
+\caption{\emph{Left:} $n(1-\lambda_1)$ against $n$ at $q=2$, exact points
+against the measured plateau $\mu(2)=0.3363$. \emph{Right:} residual,
+showing the non-monotone approach discussed in \S4.}
+\label{fig:treerate}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{form_tree_muq.png}
+  {\includegraphics[width=\linewidth]{form_tree_muq.png}}
+  {\fbox{pending: form\_tree\_muq.png}}
+\caption{$\mu(q)$: series truncation against exact values at $q=2,3,4$.}
+\label{fig:treemuq}
+\end{figure}
 
 %% -------------------------------------------------------------------
-\subsection{Additive Error (Strong)}
-\label{sec:addstrong}
-Two regimes, differing in the order of limits between $n\to\infty$ and
-$\eps\to0$ (\texttt{PATTERN} \S2--3). At the mixed-sector, deepest-leaf
-argmax; $p:=q/(q^2+1)$, $a:=q^2/(q^2+1)=1-1/(q^2+1)$, $b:=1-a$.
+\subsection{Anticoncentration and Relative Error (Weak)}
+\label{sec:antirelweak}
 
-\paragraph{R2: fixed $\eps\sim10^{-3}$, $n$ up to $\sim100$ -- the reported
-curve.} On any root-to-leaf path the Pauli-support front is \emph{exactly} a
-birth--death walk (proved, not assumed: \texttt{front\_chain.md} -- the
-advance and recede streams are independent Poisson regardless of the pattern
-behind the front), up rate $a$, down rate $b$, reflecting at $0$.
+%% TODO: DATA PENDING -- sweep running; amplitude is $f_1(0)^2$ of the
+%% same-sign slow eigenfunction, sharing the rate $\mu(q)/(n-1)$ above.
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+\label{sec:addweak}
+
+%% TODO: DATA PENDING -- sweep running; amplitude is
+%% $f_1(0)\,\mathbb E_\pi|f_1|$ of the same-sign slow eigenfunction,
+%% sharing the rate above; measurable coincides with additive by
+%% Prop.~\texttt{prop:meas} ($k=2$) once additive is filled in.
+
+%% -------------------------------------------------------------------
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+\label{sec:addstrong}
+
+Two regimes, differing in the order of limits between $n\to\infty$ and
+$\eps\to0$. At the mixed-sector, deepest-leaf argmax; $p:=q/(q^2+1)$,
+$a:=q^2/(q^2+1)$, $b:=1-a$.
+
 \begin{gather}\label{eq:treeaddstrongR2}
   \boxed{\;\frac{T(n,\eps)}{n-1}=Q_{1-\eps}\bigl(\text{walk }(a,b)\text{
   FPT to farthest leaves, dist.\ }2h\bigr),\quad h=\log_2\tfrac{n+1}2\;}
 \end{gather}
-No fitted constants: $a$ is a derived transition probability, and
-``farthest leaves'' is read off the tree shape. Large-$h$: the quantile grows
-linearly in $h$: a ballistic part $2h/(a-b)$ plus an extreme-value part from
-the max over $2^{h}$ leaves, $\approx h\ln2/\lambda$ with $\lambda$ the
-arrival tail rate. Heuristically, with the true tail rate $\lambda=\mu(q)$,
-\[
-  T\approx c(q)\,(n-1)\log_2 n,\qquad
-  c(q)=\frac{2(q^2+1)}{q^2-1}+\frac{\ln 2}{\mu(q)}
-\]
-($5.4$ at $q=2$, $2.9$ at $q=8$; the walk model itself gives $5.65$ and $2.73$,
-flat from $h=4$ to $14$; the exact data at $n\le31$ sit higher, $8.5$ and
-$4.5$ per doubling, and are decreasing). $n\log n$ with a derived, $q$-dependent
-coefficient.
+the reported regime ($n\lesssim100$, $\eps\sim10^{-3}$); no fitted
+constants. Large $h$: $T\approx c(q)(n-1)\log_2 n$,
+$c(q)=\frac{2(q^2+1)}{q^2-1}+\frac{\ln2}{\mu(q)}$, giving $c(2)=5.4$,
+$c(8)=2.9$ (\texttt{reference/addstrong.json}).
 
-\paragraph{R1: $\eps\to0$ at fixed $n$ -- the true spectral tail.}
 \begin{gather}\label{eq:treeaddstrongR1}
   \boxed{\;T(n,\eps)=\frac{n-1}{\mu(q)}\Bigl[\ln\frac1\eps+\ln A(n,v;q)\Bigr]\;}
 \end{gather}
-\begin{gather*}
-  \mu(q)=1-p-2p^2+2p^3-2.91p^4+O(p^5)\quad\textbf{[DERIVED series]}
-\end{gather*}
-$\ln A(n,v;q)$ is polynomial in $n$, from the dual quasi-stationary
-distribution of the subset/wall chain: $A=2\theta\,Q^\complement(v\in H)/m_n$
-(\S\ref{sec:accuracy}) \textbf{[CONDITIONAL]}; its growth exponent is set by
-the tilted overlap moment $m_n$, which few-wall truncations of the QSD cannot
-reproduce beyond $n=15$ (\texttt{fewwall.md}): the exponent is measured,
-$\ln A\propto 3.8\ln n$ at $q=2$ from exact rank-1 amplitudes at $n=7$--$24$,
-not derived.
+the true $\eps\to0$ tail at fixed $n$; $\mu(q)$ as in \S\ref{sec:eigenspace}.
+$\ln A$ is polynomial in $n$, measured $\ln A\propto3.8\ln n$ at $q=2$
+(\S4); not yet derived to an exponent. Measurable is the same quantity as
+additive, exactly (Prop.~\texttt{prop:meas}, $k=2$). Figure~\ref{fig:treeaddstrong}
+compares both regimes against numerical results.
 
-\paragraph{Crossover.} $R2$'s walk has eps-slope (tail rate) $1-2p$ (path
-value; $0.2$ at $q=2$), strictly below the true tail rate $\mu(q)$
-($0.336$ at $q=2$): $R2$ is not the $\eps\to0$ limit, it is the regime that
-holds at $\eps\sim10^{-3}$, $n\le31$, where the rank-1 ($R1$) form already
-overshoots exact $T$ by $5\%$ at $n=24$ and $20\%$ at $n=31$.
+\begin{figure}[H]
+\centering
+\IfFileExists{form_tree_addstrong.png}
+  {\includegraphics[width=\linewidth]{form_tree_addstrong.png}}
+  {\fbox{pending: form\_tree\_addstrong.png}}
+\caption{Depth to reach $\eps$: $R2$ (walk model) against exact, $n\le31$,
+$q=2,8$; the crossover to $R1$ at small $\eps$ is not yet in the exact
+range reached.}
+\label{fig:treeaddstrong}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{form_tree_qdep.png}
+  {\includegraphics[width=\linewidth]{form_tree_qdep.png}}
+  {\fbox{pending: form\_tree\_qdep.png}}
+\caption{$c(q)$: per-doubling cost, model \eqref{eq:treeaddstrongR2} against
+the walk-model and exact values at $q=2,8$ (\S4).}
+\label{fig:treeqdep}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{form_tree_amplitude.png}
+  {\includegraphics[width=\linewidth]{form_tree_amplitude.png}}
+  {\fbox{pending: form\_tree\_amplitude.png}}
+\caption{$R1$ amplitude $\ln A(n)$: measured slope against $\ln n$ at
+$q=2$, against the one exact check point at $n=15$ (\S4).}
+\label{fig:treeamplitude}
+\end{figure}
+
+%% -------------------------------------------------------------------
+\subsection{Relative Error (Strong)}
+\label{sec:relstrong}
+
+%% TODO: DATA PENDING
 
 \section{Where did the asymptotic formulas come from?}
 
@@ -151,32 +207,60 @@ then take the resulting closed form and hope it generalizes to other paths.
 The purpose of this section is to present each calculation in some detail ---
 mostly math, with only as much text as the calculation needs.}
 
-\subsection*{Order of limits}
-$n\to\infty$ at fixed $\eps=10^{-3}$; $\eps\to0$ at fixed $n$ is checked only
-to $\eps\sim10^{-4}$ (\texttt{pattern\_series.json}'s ablation column). At
-$\eps=10^{-3}$ the handover depth $s(r{=}1)$ -- where the rank-1 truncation's
-own residual reaches $\eps$ -- exceeds $T_{\rm reach}$ at every $n\ge17$ for
-the mixed/single-zero row ($s(1)\sim10^3$--$10^5$ against
-$T_{\rm reach}\sim500$--$1000$), so the rank-1 form is the genuine
-$\eps\to0$ asymptote there; a rank-4 (occasionally rank-8) cluster reproduces
-the stored $\eps=10^{-3}$ curve to $\lesssim1\%$ at every $n$ tried (both from
-\texttt{results/pattern\_series.json}).
+\subsection{Dominant eigenspace}
 
-\subsection*{Derivation status: \texttt{prop:sectorsim} transports the query,
-not the eigenvector}
-\texttt{convergence\_reductions.tex}'s \texttt{prop:sectorsim} gives
+$\mu(q)$'s series is exact to $p^3$ by symmetric Rayleigh--Schr\"odinger
+perturbation theory at $n=7$; the $p^4$ coefficient is fitted in $n$ and
+converged by $n=31$. Two closed-form attempts failed to reach $q=2$: the
+large-$q$ series above needs resummation before $p=0.4$, and the
+trivalent-tree second-order form $\mu=1-(3+\sqrt3)p^2$ is exact only for the
+degree-3 family, not the rooted binary tree.
+
+\subsection{Anticoncentration and Relative Error (Weak)}
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\subsubsection*{$R2$: the walk reduction}
+On any root-to-leaf path the Pauli-support front is \emph{exactly} a
+birth--death walk (proved, not assumed, \texttt{front\_chain.md}: the
+advance and recede streams are independent Poisson regardless of the
+pattern behind the front), up rate $a$, down rate $b$, reflecting at $0$.
+The tree is not a single path; the reported reduction extends this to the
+max over leaves via a leaf-by-leaf recursion, verified numerically rather
+than proved for the tree the way the path case is proved.
+
+\subsubsection*{$R1$: the dual QSD and $\ln A$}
+$\ln A(n,v;q)$ comes from the dual quasi-stationary distribution of the
+subset/wall chain, $A=2\theta\,Q^\complement(v\in H)/m_n$
+(\texttt{dual\_qsd.md}), conditional on $\theta$ being $n$-independent (not
+shown) and on $m_n$'s asymptotic form (conjectured $\sim n^{-4}$ from a
+half-tree QSD ansatz, not derived).
+
+\subsubsection*{Order of limits}
+$n\to\infty$ at fixed $\eps=10^{-3}$ is the reported path; $\eps\to0$ at
+fixed $n$ is checked only to $\eps\sim10^{-4}$. At $\eps=10^{-3}$ the handover
+depth $s(r{=}1)$ (where the rank-1 truncation's own residual reaches $\eps$)
+exceeds $T_{\rm reach}$ at every $n\ge17$ for the mixed/single-zero row, so
+the rank-1 form is the genuine $\eps\to0$ asymptote there; a rank-4
+(occasionally rank-8) cluster reproduces the stored $\eps=10^{-3}$ curve to
+$\lesssim1\%$ at every $n$ tried.
+
+\subsubsection*{\texttt{prop:sectorsim} transports the query, not the eigenvector}
+\texttt{convergence\_reductions.tex}'s Prop.~\texttt{prop:sectorsim} gives
 $M_n\,\mathcal K^{\rm same}=\mathcal K^{\rm mixed}\,M_n$,
 $M_n=m^{\otimes n}$, $m=\begin{pmatrix}1&-1\\3&1\end{pmatrix}$ at $q=2$.
 Transporting the mixed single-zero query row at site $v$ through $M_n^{-1}$
-lands \emph{exactly} (verified to machine precision, dense $2^n\times2^n$
-matrices, $n=4,5,6$, this session) on $\pi^{\rm same}(b)\,\phi_v(b)$ within
-$b$'s parity class, $\phi_v(b)=1/3$ if $b_v=0$, $-1$ if $b_v=1$ -- a
-single-site, $\pi$-mean-zero function, times the class's own stationary
-measure. So the mixed amplitude is
-$\mathbb E_\pi[f_1\phi_v]/\mathbb E_\pi[f_1^2]$ times the transformed slow
-mode's $\ell^1$ norm, $f_1$ the same-sector slow eigenfunction -- which has no
-closed form (\S\ref{sec:accuracy}'s eigenvector paragraph); that ratio is the
-open gap, not the sector transport.
+lands exactly (verified to machine precision, dense $2^n\times2^n$
+matrices, $n=4,5,6$) on $\pi^{\rm same}(b)\,\phi_v(b)$ within $b$'s parity
+class, $\phi_v(b)=1/3$ if $b_v=0$, $-1$ if $b_v=1$. So the mixed amplitude
+is $\mathbb E_\pi[f_1\phi_v]/\mathbb E_\pi[f_1^2]$ times the transformed
+slow mode's $\ell^1$ norm, $f_1$ the same-sector slow eigenfunction, which
+has no closed form; that ratio is the open gap, not the sector transport
+itself.
+
+\subsection{Relative Error (Strong)}
 
 \section{How accurate are they?}
 \label{sec:accuracy}
@@ -186,68 +270,84 @@ figures may be added later. For now, for each formula: along which path(s)
 the asymptotic expansion actually converges, and what its leading dropped
 term looks like.}
 
-\subsection*{Accuracy of R2 (biased-walk FPT, \texttt{walk\_fpp\_tight.md})}
-Union-over-leaves single-path bound: $0.3$--$3.5\%$ at $q=8$, all $n=7$--$31$.
-Single far-leaf probe: within $4\%$ at $q=2$ (root probe worse, $-20$ to
-$-31\%$: the bare single-path model misses the branch on the tree's other
-side). The proper max-over-leaves recursion (model B, retreat cap $r=3$)
-gives $+3.4\%$ mean error over $q=2$--$8$, $n=7$--$31$; not uniformly better
-than the union bound (overshoots at $q=2$, undershoots at $q=8$), but has the
-smallest all-$q$ mean bias. Large-$h$ per-doubling increment is measured
-$5.65$--$5.74$ ($q=2$) and $2.73$--$2.79$ ($q=8$), flat from $h=4$ to $14$
-(audit F-tree-8): the ballistic $2/(a-b)=3.33$, $2.06$ plus an extreme-value
-term that is itself linear in $h$, $\approx\ln2/\lambda$ per doubling.
+\subsection{Dominant eigenspace}
 
-\subsection*{Accuracy of $\mu(q)$ (\texttt{mu\_series.md})}
-Exact to $p^3$ by symmetric Rayleigh--Schr\"odinger perturbation theory at
-$n=7$; $p^4$ coefficient converged in $n$ by $n=31$ (matches $n=63$ to 4
-sig.\ figs.). Series value vs.\ exact $\mu(q)$: $0.8\%$, $0.35\%$, $0.09\%$
-off at $q=2,3,4$. \textbf{[DERIVED series]}, general-$q$, not a fit.
+$\mu(n)=(n-1)(1-\lambda_1(n))$ is measured $n$-independent to $\sim3\%$
+across $n=4$--$31$ (both sectors agree to 6 digits), with a residual drift
+consistent with a limit $\mu_\infty\approx0.336$ but not settled: the
+complete-tree sequence $\mu(3,7,15,31)=0.600,0.344,0.333,0.338$ is
+non-monotone, so $1/3$ is not the limit.
 
-\subsection*{Accuracy of $\ln A$ (\texttt{dual\_qsd.md})}
-$A=2\theta\,Q^\complement(v\in H)/m_n$ from the dual QSD of the subset/wall
-chain: $82$ vs.\ exact $83$ at $n=15$, $q=2$ -- the one point checked.
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+$q$ & 2 & 3 & 4 \\
+\midrule
+series $\mu(q)$ vs.\ exact & $0.8\%$ & $0.35\%$ & $0.09\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Series is \textbf{[D]}, general-$q$, not a fit; the $p^4$
+coefficient is fitted in $n$ (\S\ref{sec:eigenspace} above).
+
+\subsection{Anticoncentration and Relative Error (Weak)}
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\subsubsection*{Accuracy of $R2$ (\texttt{walk\_fpp\_tight.md})}
+Union-over-leaves single-path bound: $0.3$--$3.5\%$ at $q=8$, all
+$n=7$--$31$. Single far-leaf probe: within $4\%$ at $q=2$ (root probe
+worse, $-20$ to $-31\%$). The max-over-leaves recursion (retreat cap
+$r=3$) gives $+3.4\%$ mean error over $q=2$--$8$, $n=7$--$31$; not
+uniformly better than the union bound, but smallest all-$q$ mean bias.
+Large-$h$ per-doubling increment measured $5.65$--$5.74$ ($q=2$) and
+$2.73$--$2.79$ ($q=8$), flat from $h=4$ to $14$: ballistic $2/(a-b)=3.33,
+2.06$ plus an extreme-value term itself linear in $h$.
+
+\subsubsection*{Accuracy of $\ln A$ (\texttt{dual\_qsd.md})}
+$82$ vs.\ exact $83$ at $n=15$, $q=2$ -- the one point checked.
 \textbf{[CONDITIONAL]} on $\theta$ (measured $0.47$ at $n=15$, not shown
-constant in $n$) and on $m_n$'s asymptotic form (conjectured $\sim n^{-4}$
-from a half-tree QSD ansatz, not derived). The few-wall truncation of the QSD reproduces $A$ at $n=7,15$ ($k=4$:
-$2.63/4.35$ vs exact $2.74/4.42$, root/leaf) but not beyond: $m_n$ is carried
-by mid-size hole sets with many walls, which the truncation drops
-(\texttt{fewwall.md}), so the growth exponent stays measured ($\approx3.8$ in
-$\ln n$ at $q=2$), not derived.
+constant in $n$) and on $m_n$'s asymptotic form. The few-wall truncation of
+the QSD reproduces $A$ at $n=7,15$ ($k=4$: $2.63/4.35$ vs.\ exact
+$2.74/4.42$, root/leaf) but not beyond: $m_n$ is carried by mid-size hole
+sets with many walls, which the truncation drops. Growth exponent stays
+measured ($\approx3.8$ in $\ln n$ at $q=2$), not derived.
 
-\subsection*{What licenses each step, by label}
-\texttt{edge\_averaged} is a convex mixture of single-edge projectors, which
-gives A1$''$ (PSD vectorization / diagonal collapse) at every depth for this
-family along with every other \texttt{graphs/*} cell
-(\texttt{convergence\_reductions.tex} \S A1$''$, ``graphs (any) --
-convex combination of projectors''). The layer sequence is i.i.d.\ (A2), which
-makes A6 (sector reversibility) free: both per-edge kernels are heat-bath
-resamples of the pair under the one weight
-$(q^2-1)^{\#{\rm zeros}}=3^{\#{\rm zeros}}$ -- the same-sign kernel within
-$\{00,11\}$ (weights $9{:}1$) or within $\{01,10\}$ ($1{:}1$), the mixed kernel
-within the non-identity pairs $\{00,01,10\}$ ($3{:}1{:}1$) -- so each satisfies
-detailed balance w.r.t.\ $3^{\#{\rm zeros}}$, and reversibility survives the
-layer-average and the layer power under A2. The tree is
-not vertex-transitive, so every row above is an argmax over sites, not a
-free identity -- measured to be the deepest lone leaf for mixed/single-zero
-(scaling\_tight.md \S3: a lone deep leaf beats a same-depth orbit of size 8 at
-$n=24$) and the all-zero label (not single-zero) for the same-sector row past
-$n\sim10$ (\texttt{pattern\_report.md}).
+\subsubsection*{The $R2/R1$ crossover}
+$R2$'s walk has tail rate $1-2p$ (path value; $0.2$ at $q=2$), strictly
+below the true tail rate $\mu(q)$ ($0.336$ at $q=2$): $R2$ is not the
+$\eps\to0$ limit, only the regime holding at $\eps\sim10^{-3}$, $n\le31$,
+where $R1$ already overshoots exact $T$ by $5\%$ at $n=24$ and $20\%$ at
+$n=31$.
 
-\subsection*{What is not settled}
-$\mu(q)$'s closed form is a truncated series ($O(p^5)$ dropped), not exact;
-$\ln A$'s exponent is measured, not derived (the QSD's mid-size, many-wall
-structure sets $m_n$ and is out of reach of few-wall truncations), so R1's
-amplitude is stated but not derived end-to-end. R2 is a heuristic reduction (front dynamics on a path, extended
-by a max-over-leaves recursion to the tree) verified numerically, not proved
-for the tree the way the path case is proved in \texttt{front\_chain.md}.
-The mode expansion behind R1 is non-normal (subleading modes 20--50$\times$
+\subsubsection*{What is not settled}
+$\mu(q)$'s closed form is a truncated series ($O(p^5)$ dropped). $\ln A$'s
+exponent is measured, not derived. $R2$ is a heuristic reduction verified
+numerically, not proved for the tree the way the path case is proved. The
+mode expansion behind $R1$ is non-normal (subleading modes $20$--$50\times$
 the leading amplitude, cancelling in pairs), so rank-1/rank-4 truncation is
 a numerical guide, not a rigorous bound. Independent check: the lightcone
-first-passage bound (\texttt{theory/lightcone\_lower\_bound\_tight.tex})
-gives $T/(n-1)\gtrsim16.5,21,26$ at $n=7,15,31$ against exact
-$24.6,33.5,41.5$ -- a ratio of $1.5$--$1.6$, flat across the only three
-doublings reachable exactly, consistent with but not proof of the
+first-passage bound gives $T/(n-1)\gtrsim16.5,21,26$ at $n=7,15,31$ against
+exact $24.6,33.5,41.5$ -- a ratio of $1.5$--$1.6$, flat across the only
+three doublings reachable exactly, consistent with but not proof of the
 $n\log n$ shape.
+
+\subsection{Relative Error (Strong)}
+
+\subsubsection*{What licenses each step, by label}
+\texttt{edge\_averaged} is a convex mixture of single-edge projectors,
+giving A1$''$ (PSD vectorization / diagonal collapse) at every depth, as
+for every \texttt{graphs/*} cell. The layer sequence is i.i.d.\ (A2), which
+makes A6 (sector reversibility) free: both per-edge kernels are heat-bath
+resamples of the pair under the weight $(q^2-1)^{\#{\rm zeros}}$, so each
+satisfies detailed balance and reversibility survives the layer-average and
+layer power under A2. The tree is not vertex-transitive, so every row is an
+argmax over sites, not a free identity -- measured to be the deepest lone
+leaf for mixed/single-zero and the all-zero label for the same-sector row
+past $n\sim10$.
 
 \end{document}

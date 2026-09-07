@@ -6,18 +6,111 @@
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
 
-\title{Incomplete $d$-ary trees: Empirical Formulas and Assumptions}
+\providecommand{\eps}{\varepsilon}
+
+\title{Incomplete $d$-ary trees: working notes}
 \date{}
 
 \begin{document}
 \maketitle
 
 %% ===================================================================
-%% Family-specific theory.  SCOPE RULE: only what is true of THIS
-%% family.  Notation is fixed in theory/convergence_notions.tex Sec 1.
-%% Status tags: [V] verified / [D] derived / [F] fitted / [I] imported.
+%% Stream-of-consciousness / overflow material moved out of theory.tex
+%% to keep that document in house-style format. Nothing here is a
+%% result the way theory.tex's boxes are; it is context, alternative
+%% argmax, and plain-language restatement kept for whoever picks this
+%% up next.
 %% ===================================================================
 
-Nothing yet.
+\section{Same-sector additive-strong (not the table entry)}
+
+Alongside the mixed-sector, deepest-leaf argmax reported in
+\texttt{theory.tex} \S\ref{sec:addstrong}, the same-sector chain (all-zero
+label argmax) gives
+\[
+  T(n,\eps) \approx \frac{n-1}{\mu}\Bigl[\ln\frac1\eps + c'\Bigr],
+  \qquad c' = 0.47 \ \text{(fitted, } n\ge12\text{)}.
+\]
+This is smaller than the mixed-sector row at every $n$ measured, so it is
+not the argmax and not the table entry. Its residual is one-signed and
+still $2.5\%$ at $n=31$, so a slow $n$-drift in this label's amplitude is
+not excluded -- unlike the mixed-sector $R2$/$R1$ forms, this one has a
+genuinely fitted constant ($c'$) with no derivation offered for it.
+
+\section{Plain-language restatement of the $R2$/$R1$ split}
+
+(From \texttt{heuristic\_tight.md}, kept here since \texttt{theory.tex}
+carries only the boxed forms and their status.)
+
+Picture the operator error as tracked by the spread of a Pauli operator's
+support outward from a probe site. On any single root-to-leaf path, the
+leading edge of that support does a simple biased random walk -- it steps
+outward at rate $a=q^2/(q^2+1)$ and inward at rate $b=1-a$, regardless of
+what the support looks like behind it. That is an exact reduction on a
+path. The tree is not a single path, but a probe's error is dominated by
+whichever leaf is slowest to be reached; modelling threshold-crossing as
+the walk's time to reach the tree's farthest leaves (maximized via a
+leaf-by-leaf recursion, not a crude sum) reproduces the exact answer to a
+few percent across $q=2$ to $8$, $n=7$ to $31$, with no fitted amplitude or
+offset. That is $R2$.
+
+If instead $n$ is fixed and $\eps\to0$ genuinely, a different, slower rate
+controls the answer: not the walk's own tail ($1-2p$, i.e.\ $0.2$ at
+$q=2$) but the true slow decay rate $\mu(q)$ of the chain ($0.336$ at
+$q=2$). That is $R1$. The walk model's rate is too fast to be the true
+long-run tail; it is a good approximation only until $\eps$ gets small
+enough that the true slow mode takes over. At the $\eps\sim10^{-3}$ actually
+used, and $n\le31$, $R2$ is still the right regime -- $R1$, extrapolated
+into that range anyway, already overshoots the exact answer by $5\%$ at
+$n=24$ and $20\%$ at $n=31$, because it is extrapolating the true
+asymptotic tail into a regime where the walk's finite-$\eps$ behavior still
+dominates.
+
+$R1$'s amplitude $A(n,v;q)$ comes from a ``dual'' process: instead of
+tracking where the error support is, track a quasi-stationary distribution
+over which sites the operator has left untouched (the ``holes''). $A$ is a
+specific ratio of statistics of that distribution, checked to match the
+exact value at one data point ($n=15$, $q=2$: $82$ vs.\ $83$). The natural
+attempt at a closed form -- keep only hole sets with few boundary edges --
+reproduces the exact amplitude at $n=7,15$ but fails beyond, because the
+normalization is carried by mid-size hole sets with \emph{many} boundary
+edges, exactly what the truncation drops (\texttt{fewwall.md}). So the
+amplitude's growth exponent stays a measurement ($\ln A\propto3.8\ln n$ at
+$q=2$), not a derivation.
+
+\section{Loose ends / scripts not yet folded in}
+
+\begin{itemize}
+\item \texttt{front\_mc.py}, \texttt{front\_mc\_analyze.py},
+  \texttt{front\_mc.md}: Monte Carlo cross-check of the front/walk
+  reduction, referenced but not separately quoted in \texttt{theory.tex}.
+\item \texttt{q\_sweep.py}, \texttt{q\_sweep.md}: the $q=2,3,4,5,8$ sweep
+  underlying the $c(q)$ and $K(q)$-style checks; raw sweep, not yet reduced
+  to a \texttt{reference/*.json}.
+\item \texttt{rank8\_maxsite.py}, \texttt{shape\_lumped.py},
+  \texttt{run\_shape.py}, \texttt{run\_ns.py}: argmax-site and lumped-chain
+  exploration scripts behind the ``deepest lone leaf'' and ``all-zero
+  label'' argmax claims in \texttt{theory.tex}'s licensing paragraph.
+\item \texttt{mu\_closedform.py}, \texttt{mu\_closedform.md}: abandoned
+  attempt at a closed form for $\mu(q)$ beyond the series (superseded by
+  \texttt{mu\_series.md}, kept for the record of what was tried and failed
+  -- the large-$q$ resummation and trivalent-tree comparison mentioned in
+  \texttt{theory.tex} \S3.1).
+\item \texttt{optimizations.md}, \texttt{auditor\_suggestions.md},
+  \texttt{wall\_reformulation\_notes.md}, \texttt{working\_notes.md}: prior
+  session notes, superseded by \texttt{heuristic\_tight.md} and this file.
+\item \texttt{theory\_rate\_attempt.tex}: an earlier, abandoned attempt at
+  a closed-form eigenvalue rate; superseded by the series in
+  \texttt{theory.tex} \S\ref{sec:eigenspace} (equation~\ref{eq:treerate}
+  there).
+\end{itemize}
+
+\section{Pending: general-$q$ forms}
+
+No general-$q$ form has been attempted for any row except the spectral gap
+and additive-strong (both already $q$-dependent through $p=q/(q^2+1)$).
+Anticoncentration, weak additive/measurable/relative, and strong relative
+are $q=2$-only in every script currently in this directory; the running
+sweep referenced in \texttt{theory.tex} is filling these in at $q=2$ first.
 
 \end{document}

@@ -154,6 +154,6 @@ ax.set_title('Why the ring stops earlier: its bond does not saturate',
              fontsize=10.5)
 
 fig.tight_layout()
-out = f'{ROOT}/figures/tn_brickwork.png'
+out = f'{ROOT}/families/brickwork/open_boundary/figures/tn_brickwork.png'
 fig.savefig(out, dpi=170)
 print('wrote', out)

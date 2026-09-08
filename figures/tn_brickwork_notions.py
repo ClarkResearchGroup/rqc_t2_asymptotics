@@ -133,6 +133,6 @@ ax.grid(alpha=.25, which='both')
 ax.legend(fontsize=7.5, loc='upper left')
 
 fig.tight_layout()
-out = f'{ROOT}/figures/tn_brickwork_notions.png'
+out = f'{ROOT}/families/brickwork/figures/tn_brickwork_notions.png'
 fig.savefig(out, dpi=170)
 print('wrote', out)

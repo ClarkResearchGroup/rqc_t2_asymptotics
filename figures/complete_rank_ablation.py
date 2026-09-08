@@ -85,8 +85,8 @@ fig.suptitle(r"graphs/complete, mixed sector, additive$_{\rm strong}$: "
              r"exact vs. rank-2 vs. rank-1 (same functional, numeric "
              r"eigenpairs only) $-$ $q=2$", fontsize=10)
 fig.tight_layout(rect=(0, 0, 1, 0.95))
-fig.savefig(f'{ROOT}/figures/complete_rank_ablation.png', dpi=170)
-print('wrote figures/complete_rank_ablation.png')
+fig.savefig(f'{ROOT}/families/graphs/complete/figures/complete_rank_ablation.png', dpi=170)
+print('wrote families/graphs/complete/figures/complete_rank_ablation.png')
 
 for eps in epss:
     key = f'{eps:g}'

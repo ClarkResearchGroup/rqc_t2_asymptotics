@@ -68,6 +68,6 @@ fig.suptitle('The star eigenvector is the degree-1 Krawtchouk mode times a '
              r'blind to it; the amplitudes read $\Psi$ at $y=0$ and $y=1$.',
              fontsize=10.5)
 fig.tight_layout(rect=[0, 0, 1, 0.945])
-fig.savefig('/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/figures/'
+fig.savefig('/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/star/figures/'
             'star_tilt.png', dpi=155)
 print('written', worst)

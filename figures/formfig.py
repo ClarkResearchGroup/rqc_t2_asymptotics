@@ -21,7 +21,7 @@ ax.set_title('Exact against the asymptotic form:   '
              'circles = exact eigensolve   |   dashed = the form   |   graphs/star, same-sign',
              fontsize=10.5)
 ax.legend(fontsize=9,loc='upper right',framealpha=.95); ax.grid(alpha=.25)
-fig.tight_layout(); fig.savefig('form_star_gap.png',dpi=170)
+fig.tight_layout(); fig.savefig('../families/graphs/star/figures/form_star_gap.png',dpi=170)
 for q in (2,3):
     rows=d[f'q{q}']; ns=np.array([r['n'] for r in rows],float)
     lam=np.array([r['anti']['lambda_1'] for r in rows]); cf=1-q**-2.0

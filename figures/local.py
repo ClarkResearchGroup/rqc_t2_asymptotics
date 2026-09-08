@@ -29,4 +29,4 @@ a2.semilogy(Tm,A,'o-',ms=4,color='#1f4e79',label='local amplitude implied by the
 a2.axvspan(10,15,color='#ffd966',alpha=.45,zorder=0)
 a2.text(12.5,3e3,'deliverable band',ha='center',fontsize=9,color='#7f6000')
 a2.set_xlabel('depth $T$ (layers)'); a2.set_ylabel('local $A$'); a2.grid(alpha=.25); a2.legend(fontsize=9)
-fig.tight_layout(); fig.savefig('local.png',dpi=170); print('wrote local.png')
+fig.tight_layout(); fig.savefig('../families/perfect_matching/figures/local.png',dpi=170); print('wrote local.png')

@@ -73,7 +73,7 @@ ax.set_title('Exact against the asymptotic form:   '
 ax.legend(fontsize=9, loc='lower right', framealpha=.95)
 ax.grid(alpha=.25)
 fig.tight_layout()
-fig.savefig(f'{ROOT}/figures/form_star_depthgap.png', dpi=170)
+fig.savefig(f'{ROOT}/families/graphs/star/figures/form_star_depthgap.png', dpi=170)
 
 for eps in styles:
     g = [(r[f'relative_weak@{eps}'] - r[f'anticoncentration@{eps}']) / r['n'] for r in rows]

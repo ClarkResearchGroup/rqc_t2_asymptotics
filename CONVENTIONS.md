@@ -587,9 +587,13 @@ Read both before writing or editing one of these.
 
 **Regenerate figures first.** Per §8, rendered PNGs are gitignored, and family
 `theory.tex` files `\includegraphics` them — a clean checkout will not compile
-until they exist on disk. Each figure is written by its own script in
-`figures/` (e.g. `figures/form_pm.py` writes all four `form_pm_*.png` for
-`perfect_matching`; the star family's are one script per figure) reading the
+until they exist on disk. Each figure is written by its own script, which
+lives in `figures/` (e.g. `figures/form_pm.py` writes all of `perfect_matching`'s
+`form_pm_*.png`; the star family's are one script per figure) but writes its
+output into that family's own `families/<family>/figures/` (e.g.
+`families/perfect_matching/figures/`) — the split is per family, not per
+boundary condition, so brickwork's two boundary cells share
+`families/brickwork/figures/` where a figure covers both. Each script reads the
 family's tracked `reference/*.json` / `results/*.json` — run the relevant
 script(s) before compiling that family's document.
 

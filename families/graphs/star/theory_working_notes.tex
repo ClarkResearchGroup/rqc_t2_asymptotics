@@ -4,12 +4,12 @@
 \usepackage{graphicx}
 \usepackage[font=small]{caption}
 \usepackage{float}   % [H]: a figure belongs BESIDE its formula, not floated away
-%% Figures live in the repo-wide figures/ directory, one per WRITTEN-OUT
+%% Figures live in this family's figures/ directory, one per WRITTEN-OUT
 %% formula, sitting beside that formula.  Each plots the exact data against the
 %% asymptotic form, scaled so the form is a horizontal line, with the form's
-%% value and the final relative error in the legend.  The generating script is
-%% named in every caption.
-\graphicspath{{../../../figures/}}
+%% value and the final relative error in the legend.  The generating script
+%% (in the repo-wide ../../../figures/) is named in every caption.
+\graphicspath{{figures/}}
 \setlength{\emergencystretch}{3em}   % long \texttt{} paths set badly otherwise
 
 \newtheorem{proposition}{Proposition}

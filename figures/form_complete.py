@@ -82,7 +82,7 @@ def _xaxis(axes, n):
 
 def _save(fig, out):
     fig.tight_layout()
-    fig.savefig(f'{ROOT}/figures/{out}.png', dpi=DPI)
+    fig.savefig(f'{ROOT}/families/graphs/complete/figures/{out}.png', dpi=DPI)
     plt.close(fig)
     print('wrote', out)
 

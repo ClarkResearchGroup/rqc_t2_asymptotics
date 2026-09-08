@@ -58,7 +58,7 @@ ax[2].legend(fontsize=8.5,loc='center left'); ax[2].grid(alpha=.25)
 
 fig.suptitle('graphs/star: anticoncentration and relative weak do NOT merge  '
              r'($q=2$, $\varepsilon=10^{-2}$)',fontsize=12)
-fig.tight_layout(rect=[0,0,1,0.94]); fig.savefig('star_relweak.png',dpi=165)
+fig.tight_layout(rect=[0,0,1,0.94]); fig.savefig('../families/graphs/star/figures/star_relweak.png',dpi=165)
 print('gap layers:', dict(zip(ns.tolist(),[round(x,1) for x in gap])))
 print('gap per site:', [round(x,4) for x in (gap/ns)])
 print('2 ln 3 =', 2*math.log(3))

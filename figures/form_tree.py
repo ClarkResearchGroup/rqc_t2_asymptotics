@@ -77,7 +77,7 @@ def _q_keys(qs, label='q'):
 
 def _save(fig, out):
     fig.tight_layout()
-    fig.savefig(f'{ROOT}/figures/{out}.png', dpi=DPI)
+    fig.savefig(f'{ROOT}/families/graphs/tree/figures/{out}.png', dpi=DPI)
     plt.close(fig)
     print('wrote', out)
 

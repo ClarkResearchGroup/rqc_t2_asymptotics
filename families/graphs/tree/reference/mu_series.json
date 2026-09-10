@@ -1,0 +1,190 @@
+{
+ "family": "graphs/tree",
+ "generated_by": "families/graphs/tree/reference_emit.py",
+ "sources": [
+  "families/graphs/tree/mu_series.md",
+  "families/graphs/tree/wall_reformulation_notes.md",
+  "families/graphs/tree/results/q_sweep/q8_n23_mixed_spectral_site0.json",
+  "families/graphs/tree/results/pattern_series.json"
+ ],
+ "p_definition": "p = q / (q^2 + 1)",
+ "series_form": "mu(q) = c0 + c1*p + c2*p^2 + c3*p^3 + c4*p^4 + O(p^5)",
+ "series_coeffs": {
+  "c0": {
+   "value": 1,
+   "exact": true,
+   "provenance": "mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)"
+  },
+  "c1": {
+   "value": -1,
+   "exact": true,
+   "provenance": "mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)"
+  },
+  "c2": {
+   "value": -2,
+   "exact": true,
+   "provenance": "mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)"
+  },
+  "c3": {
+   "value": 1.999,
+   "error": 0.001,
+   "exact": false,
+   "provenance": "mu_series.md Route 3 (mu_series_bign.py), wall-count-truncated fit at n=31 and n=63 (agree to 4 sig figs; n-convergence saturated by n=31); UNCONVERGED at n=7,15 (mu_series.py Route 1)"
+  },
+  "c4": {
+   "value": -2.91,
+   "error": 0.07,
+   "exact": false,
+   "provenance": "mu_series.md Route 3 (mu_series_bign.py), wall-count-truncated fit at n=31 and n=63 (agree to 4 sig figs; n-convergence saturated by n=31); UNCONVERGED at n=7,15 (mu_series.py Route 1)"
+  }
+ },
+ "exact_large_n_mu": [
+  {
+   "q": 2,
+   "mu": 0.3363,
+   "route": "Aitken extrapolation (non-monotone in h), wall_reformulation_notes.md line ~191"
+  },
+  {
+   "q": 3,
+   "mu": 0.55237,
+   "route": "Aitken extrapolation (monotone, fast), wall_reformulation_notes.md line ~192"
+  },
+  {
+   "q": 4,
+   "mu": 0.67173,
+   "route": "Aitken extrapolation (monotone, fast), wall_reformulation_notes.md line ~192"
+  },
+  {
+   "q": 8,
+   "mu": 0.849707,
+   "route": "(n-1)(1-lam) at n=23 from results/q_sweep/q8_n23_mixed_spectral_site0.json arpack_eigs[0][0]=0.9613769664698266 -> (23-1)*(1-0.9613769664698266)=0.8497067376638143"
+  }
+ ],
+ "finite_n_gap_mu_n": {
+  "q": 2,
+  "sector": "mixed/single_zero",
+  "note": "gap_mu_n = (n-1)*(1-lambda1) at finite n, from pattern_series.json (single weight-1-Pauli query row, not a max over labels)",
+  "rows": [
+   {
+    "n": 4,
+    "gap_mu_n": 0.43431457505076076,
+    "lambda1": 0.8552284749830797
+   },
+   {
+    "n": 5,
+    "gap_mu_n": 0.4284009174361314,
+    "lambda1": 0.8928997706409671
+   },
+   {
+    "n": 6,
+    "gap_mu_n": 0.3482128928912015,
+    "lambda1": 0.9303574214217597
+   },
+   {
+    "n": 7,
+    "gap_mu_n": 0.3442612887079701,
+    "lambda1": 0.9426231185486716
+   },
+   {
+    "n": 8,
+    "gap_mu_n": 0.3277365256446132,
+    "lambda1": 0.9531804963364838
+   },
+   {
+    "n": 9,
+    "gap_mu_n": 0.3266988170813816,
+    "lambda1": 0.9591626478648273
+   },
+   {
+    "n": 10,
+    "gap_mu_n": 0.3346147596008763,
+    "lambda1": 0.9628205822665693
+   },
+   {
+    "n": 11,
+    "gap_mu_n": 0.3384847842912597,
+    "lambda1": 0.966151521570874
+   },
+   {
+    "n": 12,
+    "gap_mu_n": 0.3233952879817754,
+    "lambda1": 0.9706004283652931
+   },
+   {
+    "n": 13,
+    "gap_mu_n": 0.3223803288056404,
+    "lambda1": 0.97313497259953
+   },
+   {
+    "n": 14,
+    "gap_mu_n": 0.3283294158360036,
+    "lambda1": 0.9747438910895382
+   },
+   {
+    "n": 15,
+    "gap_mu_n": 0.32614063834414453,
+    "lambda1": 0.9767042401182754
+   },
+   {
+    "n": 16,
+    "gap_mu_n": 0.33291773475362996,
+    "lambda1": 0.977805484349758
+   },
+   {
+    "n": 17,
+    "gap_mu_n": 0.33284762985373106,
+    "lambda1": 0.9791970231341418
+   },
+   {
+    "n": 18,
+    "gap_mu_n": 0.33371340426111773,
+    "lambda1": 0.980369799749346
+   },
+   {
+    "n": 19,
+    "gap_mu_n": 0.33404411356937924,
+    "lambda1": 0.98144199369059
+   },
+   {
+    "n": 20,
+    "gap_mu_n": 0.33433933088454526,
+    "lambda1": 0.9824031931113397
+   },
+   {
+    "n": 21,
+    "gap_mu_n": 0.33440200510318263,
+    "lambda1": 0.9832798997448409
+   },
+   {
+    "n": 22,
+    "gap_mu_n": 0.3366037199242782,
+    "lambda1": 0.9839712514321772
+   },
+   {
+    "n": 23,
+    "gap_mu_n": 0.33527758083206693,
+    "lambda1": 0.9847601099621788
+   },
+   {
+    "n": 24,
+    "gap_mu_n": 0.33476480847815493,
+    "lambda1": 0.9854450083270367
+   },
+   {
+    "n": 25,
+    "gap_mu_n": 0.33562827906995274,
+    "lambda1": 0.9860154883720853
+   },
+   {
+    "n": 26,
+    "gap_mu_n": 0.3354494224728499,
+    "lambda1": 0.986582023101086
+   },
+   {
+    "n": 27,
+    "gap_mu_n": 0.3359066733361247,
+    "lambda1": 0.9870805125639952
+   }
+  ]
+ }
+}

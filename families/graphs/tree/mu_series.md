@@ -81,3 +81,11 @@ by n=31. Using n=63's values, the p^4 series at q=2,3,4 gives 0.33358,
 off) — worse than n=15's fortuitous 0.3%/0.1%/0.1%, since c4 keeps
 drifting more negative with n; n=15's near-cancellation there was not yet
 the converged value.
+
+## Correction (2026-09-10, mu_algebraic.md)
+
+The q=2 limit quoted above, 0.3363, came from Aitken on the non-monotone
+n=7,15,31 triple. The wall-truncated route at n=15,31,63 is monotone
+(0.3331, 0.3381, 0.3390) and extrapolates to **mu(2) = 0.3392 +- 0.001**. Against
+that, the p^4 series (0.3353 with the n=63 coefficients) is 1.2% low at q=2;
+q=3, 4 unchanged (0.35%, 0.09%).

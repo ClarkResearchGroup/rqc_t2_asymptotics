@@ -54,7 +54,7 @@ def emit_mu_series():
     # Exact large-n mu(q) = lim_n (n-1)(1-lambda_1), Aitken-extrapolated or
     # read directly off a large-n ARPACK top eigenvalue.
     exact_mu = [
-        {'q': 2, 'mu': 0.3363, 'route': 'Aitken extrapolation (non-monotone in h), wall_reformulation_notes.md line ~191'},
+        {'q': 2, 'mu': 0.3392, 'route': 'Aitken on the monotone n=15,31,63 wall-truncated sequence 0.3331, 0.3381, 0.3390 (mu_algebraic.md); the older 0.3363 used the non-monotone n=7,15,31 triple'},
         {'q': 3, 'mu': 0.55237, 'route': 'Aitken extrapolation (monotone, fast), wall_reformulation_notes.md line ~192'},
         {'q': 4, 'mu': 0.67173, 'route': 'Aitken extrapolation (monotone, fast), wall_reformulation_notes.md line ~192'},
         {'q': 8, 'mu': 0.849707,
@@ -228,7 +228,7 @@ def emit_walk_fpp(shape_rows):
 
 
 # mu(q) values needed by c(q); reuse the exact large-n numbers from mu_series.json
-MU_EXACT = {2: 0.3363, 3: 0.55237, 4: 0.67173, 8: 0.849707}
+MU_EXACT = {2: 0.3392, 3: 0.55237, 4: 0.67173, 8: 0.849707}
 
 
 # ---------------------------------------------------------------------------

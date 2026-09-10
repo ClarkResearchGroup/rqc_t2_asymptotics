@@ -22,9 +22,35 @@ def fmt(x, nd=2):
     return f'{x:.{nd}f}'
 
 
+def mu_n_series(pattern_series, ns):
+    """gap_mu_n from pattern_series.json's same/all_zero series, linearly
+    extrapolated (fit over n>=21) for any n in `ns` not present on disk --
+    gap_mu_n plateaus near n>=20, so this is a mild extrapolation."""
+    s = pattern_series['series']['same/all_zero']
+    mu = {r['n']: r['gap_mu_n'] for r in s}
+    missing = [n for n in ns if n not in mu]
+    if missing:
+        fit_ns = [n for n in mu if n >= 21]
+        fit_ys = [mu[n] for n in fit_ns]
+        nmean = sum(fit_ns) / len(fit_ns)
+        ymean = sum(fit_ys) / len(fit_ys)
+        num = sum((n - nmean) * (y - ymean) for n, y in zip(fit_ns, fit_ys))
+        den = sum((n - nmean) ** 2 for n in fit_ns)
+        slope = num / den
+        intercept = ymean - slope * nmean
+        for n in missing:
+            mu[n] = slope * n + intercept
+    return mu
+
+
 def main():
     na = load(os.path.join('notions', 'notions_all.json'))
     merged = load('shape_lumped_merged.json')
+    pattern_series = load('pattern_series.json')
+    t2 = load(os.path.join('notions', 'task2_same_sign_extra.json'))
+    t3 = load(os.path.join('notions', 'task3_relative_strong_extra.json'))
+    t2_by = {(r['n'], r.get('q', 2)): r for r in t2}
+    t3_by = {r['n']: r for r in t3}
     rows_by = {}
     for r in merged['rows']:
         rows_by.setdefault((r['n'], r['sector']), r)
@@ -123,6 +149,39 @@ def main():
             f'{k}={fmt(inc.get(f"lnA_{k}"), 2)}' for k in notions_order)
         for inc in na.get('lnA_per_doubling', [])) + '\n')
 
+    import math
+    t2_ns_q2 = sorted(n for (n, q) in t2_by if q == 2)
+    mu = mu_n_series(pattern_series, t2_ns_q2)
+    ln1e3 = math.log(1e3)
+
+    def lnA_eff(n, notion):
+        r = t2_by.get((n, 2))
+        if r is None:
+            return None
+        T = r.get('crossing', {}).get(notion, {}).get('0.001')
+        if T is None or n not in mu:
+            return None
+        return mu[n] * T / (n - 1) - ln1e3
+
+    out.append('### Effective amplitude, extended (n = 11..31, q = 2)\n')
+    out.append(
+        '`ln A_eff(n) = mu_n*T(1e-3)/(n-1) - ln(1e3)`, `mu_n` = `gap_mu_n` '
+        'from `pattern_series.json` (n=29-31 linearly extrapolated from '
+        'n=21..28, where `mu_n` plateaus near 0.335-0.337). '
+        'anticoncentration/additive_weak by n: ' + ' '.join(
+            f'{n}:{fmt(lnA_eff(n, "anticoncentration"))}/'
+            f'{fmt(lnA_eff(n, "additive_weak"))}'
+            for n in [11, 15, 20, 25, 28, 31]) + '.\n')
+    def lnA_delta(a, b, notion):
+        va, vb = lnA_eff(a, notion), lnA_eff(b, notion)
+        return None if va is None or vb is None else vb - va
+
+    doublings = [(11, 22), (15, 30)]
+    out.append('ln A_eff per doubling: ' + '; '.join(
+        f'{a}->{b}: anti={fmt(lnA_delta(a, b, "anticoncentration"))} '
+        f'addw={fmt(lnA_delta(a, b, "additive_weak"))}'
+        for a, b in doublings) + '\n')
+
     out.append('## 3. Lumped route: n up to 31, q = 2, [V]\n')
     out.append(
         'Exact via `shape_lumped.py`\'s `Stab(v)`-orbit lumping (same-sign, '
@@ -136,14 +195,78 @@ def main():
                'relative_weak(1e-3) |')
     out.append('|---|---|---|---|')
     for r in na.get('lumped_extra', []):
-        c = r['crossing']
+        c = r.get('crossing', {})
         note = ' (timed out, 550s)' if r.get('timed_out') else ''
-        out.append(f"| {r['n']}{note} | {fmt(c['additive_weak'].get('0.001'))} | "
-                   f"{fmt(c['anticoncentration'].get('0.001'))} | "
-                   f"{fmt(c['relative_weak'].get('0.001'))} |")
+        out.append(f"| {r['n']}{note} | "
+                   f"{fmt(c.get('additive_weak', {}).get('0.001'))} | "
+                   f"{fmt(c.get('anticoncentration', {}).get('0.001'))} | "
+                   f"{fmt(c.get('relative_weak', {}).get('0.001'))} |")
     out.append('')
     out.append(
         'Not run: q=3,4 at n=15,23,31; n=17..31 besides the 5 above.\n')
+
+    out.append(
+        '## 4. Same-sign all-zero-row notions, extended (lumped route, '
+        'n up to 31)\n')
+    argmax_exceptions = [f'n={n},q={q}' for (n, q) in sorted(t2_by)
+                        if not t2_by[(n, q)].get(
+                            'relative_weak_argmax_is_query_orbit', True)]
+    exc_note = ('True everywhere' if not argmax_exceptions else
+               'True except ' + ', '.join(argmax_exceptions))
+    out.append(
+        'Same route as §3, extending q=2 to every n and adding q=3,4 at '
+        'n=7,11,15,23,31. `relative_weak_argmax_is_query_orbit`: '
+        + exc_note + '.\n')
+    out.append('T(1e-3), q=2, n=11..31 (additive_weak/anticoncentration/'
+               'relative_weak; n=30 timed out at 560s, crossing still '
+               'valid):\n')
+
+    def notion_str(r):
+        c = r.get('crossing', {})
+        return '/'.join(fmt(c.get(k, {}).get('0.001'))
+                        for k in ['additive_weak', 'anticoncentration',
+                                  'relative_weak'])
+
+    line = []
+    for n in t2_ns_q2:
+        r = t2_by[(n, 2)]
+        tag = f'{n}*' if r.get('timed_out') else str(n)
+        line.append(f'{tag}:{notion_str(r)}')
+    out.append(' '.join(line) + '\n')
+    out.append('q=3,4 at n=7,11,15,23,31 (same order):\n')
+    for q in [3, 4]:
+        line = [f'{n}:{notion_str(t2_by[(n, q)])}'
+               for n in [7, 11, 15, 23, 31] if (n, q) in t2_by]
+        out.append(f'q={q}: ' + ' '.join(line) + '\n')
+
+    out.append('## 5. Relative_strong orbit-max, mixed sector '
+               '(n=11..24, q=2)\n')
+    t3_ns = sorted(t3_by)
+    all_zero_vals = {t3_by[n].get('argmax_orbit_is_all_zero') for n in t3_ns}
+    query_orbit_vals = {t3_by[n].get('argmax_orbit_is_query_row_orbit')
+                        for n in t3_ns}
+    role_vals = {t3_by[n].get('argmax_site_role') for n in t3_ns}
+    depths = [t3_by[n].get('argmax_site_depth') for n in t3_ns]
+    out.append(
+        f'Mixed-sector, argmax single-zero query row. argmax_orbit_is_'
+        f'all_zero is constant ({sorted(all_zero_vals)[0] if len(all_zero_vals) == 1 else "varies"}); '
+        f'argmax_orbit_is_query_row_orbit is constant '
+        f'({sorted(query_orbit_vals)[0] if len(query_orbit_vals) == 1 else "varies"}); '
+        f'argmax_site_role is always '
+        f'{"leaf" if role_vals == {"leaf"} else "not always leaf"}. '
+        f'argmax_site_depth by n (does not track log2(n) cleanly, '
+        f'non-monotonic, mostly 3): ' + ' '.join(
+            f'{n}:{d}' for n, d in zip(t3_ns, depths)) + '.\n')
+    out.append('T(1e-3), n=11..24 (additive_strong/'
+               'relative_strong_orbit_max):\n')
+    line = []
+    for n in t3_ns:
+        r = t3_by[n]
+        c = r.get('crossing', {})
+        line.append(
+            f"{n}:{fmt(c.get('additive_strong', {}).get('0.001'))}/"
+            f"{fmt(c.get('relative_strong_orbit_max', {}).get('0.001'))}")
+    out.append(' '.join(line) + '\n')
 
     skipped_ns = sorted({s['n'] for s in na.get('dense_skipped', [])
                         if s.get('route', 'dense_2n') == 'dense_2n'})

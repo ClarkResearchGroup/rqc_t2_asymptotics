@@ -53,6 +53,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
+from matplotlib.lines import Line2D
 
 import tree_series as S
 import figstyle as FS
@@ -337,7 +338,157 @@ def fig_amplitude(q=2):
     return d
 
 
-TREE_FIGS = (fig_rate, fig_addstrong, fig_qdep, fig_muq, fig_amplitude)
+# ==================================================== 6. antidepth (anti/relweak)
+def fig_antidepth(qs=(2, 3, 4), eps=1e-3):
+    """`T(1e-3)` vs `n`: anticoncentration (dots) and relative_weak (open
+    x, same colour), q=2,3,4 -- EXACT, `reference/notions.json` `crossings`
+    (dense route at small n, lumped-extra route at larger n; see each row's
+    own `route` field there). MODEL, per q, both using a SINGLE FIXED
+    amplitude read off at the largest n available for that q (no per-n
+    interpolation, no fitting): rank-1 form (dashed)
+    `(n-1)/mu(q)*ln(f1(0)^2/eps)`, f1(0) the same-sign slow mode's root
+    value; band form (solid) `(n-1)/mu(q)*ln(C_a/eps)`, `C_a` the measured
+    effective amplitude `A_eff` for anticoncentration at that same n.
+    `mu(q)` is `reference/mu_series.json`'s exact large-n value. Right
+    panel: `|form/exact-1|` for anticoncentration against both forms;
+    relative_weak carries no form here (the two notions' T(1e-3) coincide
+    almost everywhere per `notions.md`'s argmax note, so it is shown only
+    for comparison).
+    """
+    anti = S.notions_series('anticoncentration', qs)
+    relw = S.notions_series('relative_weak', qs)
+    fig, (axL, axR) = _panels()
+
+    for q in qs:
+        c = Q_COLOUR[q]
+        if q in anti:
+            n, T = anti[q]
+            n_dense = np.linspace(n.min(), n.max(), 200)
+            r1 = np.array([S.antidepth_form(x, q, 'rank1', eps) for x in n_dense])
+            bd = np.array([S.antidepth_form(x, q, 'band', eps) for x in n_dense])
+            axL.plot(n_dense, r1, '--', color=c, lw=FS.LW, zorder=2)
+            axL.plot(n_dense, bd, '-', color=c, lw=FS.LW, zorder=2)
+            axL.plot(n, T, '.', color=c, ms=FS.MS, zorder=4)
+
+            r1n = np.array([S.antidepth_form(x, q, 'rank1', eps) for x in n])
+            bdn = np.array([S.antidepth_form(x, q, 'band', eps) for x in n])
+            with np.errstate(divide='ignore', invalid='ignore'):
+                axR.plot(n, np.abs(r1n / T - 1.0), '.', color=c, ms=FS.MS * .85, zorder=3)
+                axR.plot(n, np.abs(bdn / T - 1.0), 'x', color=c, ms=FS.MS * .8, mew=1.2, zorder=3)
+        if q in relw:
+            n, T = relw[q]
+            axL.plot(n, T, 'x', color=c, ms=FS.MS * .9, mew=1.3, zorder=4)
+
+    keys = [FS.exact_key('anticoncentration'),
+            Line2D([], [], color=FS.INK, marker='x', ls='none', ms=FS.MS * .9,
+                   mew=1.3, label='relative_weak (exact)'),
+            FS.form_key('rank-1 form (dashed)', ls='--'),
+            FS.form_key('band form (solid)', ls='-')]
+    keys += _q_keys(qs)
+    FS.legend(axL, keys, loc='upper left')
+    axL.set_xlabel('$n$'); axR.set_xlabel('$n$')
+    axL.set_ylabel(r'$T_{\rm reach}(10^{-3})$   [layers]')
+    axR.set_ylabel(r'$|{\rm form}/{\rm exact}-1|$   (anticoncentration; $\bullet$ rank-1, $\times$ band)')
+    FS.logminor(axR, 'y')
+    for ax in (axL, axR):
+        FS.grid(ax)
+    _save(fig, 'form_tree_antidepth')
+    return dict(anti=anti, relw=relw)
+
+
+# ======================================================== 7. additive weak
+def fig_addweak(qs=(2, 3, 4), eps=1e-3):
+    """`T(1e-3)` vs `n` for additive_weak (= measurable_weak), q=2,3,4 --
+    EXACT, `reference/notions.json` `crossings`. MODEL (solid): the rank-1
+    form `(n-1)/mu(q)*ln(f1(0)*E|f1|/eps)`, a SINGLE fixed amplitude
+    (`f1(0)*E|f1|`, the same-sign slow mode's root value times its L1 norm)
+    read off at the largest n available per q -- nothing fitted. Right
+    panel: `|form/exact-1|` on log y.
+    """
+    d = S.notions_series('additive_weak', qs)
+    fig, (axL, axR) = _panels()
+
+    for q in qs:
+        if q not in d:
+            continue
+        c = Q_COLOUR[q]
+        n, T = d[q]
+        n_dense = np.linspace(n.min(), n.max(), 200)
+        form_dense = np.array([S.addweak_form(x, q, eps) for x in n_dense])
+        axL.plot(n_dense, form_dense, '-', color=c, lw=FS.LW, zorder=2)
+        axL.plot(n, T, '.', color=c, ms=FS.MS, zorder=4)
+
+        form_at_n = np.array([S.addweak_form(x, q, eps) for x in n])
+        with np.errstate(divide='ignore', invalid='ignore'):
+            axR.plot(n, np.abs(form_at_n / T - 1.0), '.', color=c, ms=FS.MS, zorder=3)
+
+    keys = [FS.form_key(r'rank-1 form $(n{-}1)/\mu\,\ln(f_1(0)E|f_1|/\varepsilon)$'),
+            FS.exact_key('exact additive_weak')]
+    keys += _q_keys([q for q in qs if q in d])
+    FS.legend(axL, keys, loc='upper left')
+    axL.set_xlabel('$n$'); axR.set_xlabel('$n$')
+    axL.set_ylabel(r'$T_{\rm reach}(10^{-3})$   [layers]')
+    axR.set_ylabel(r'$|{\rm form}/{\rm exact}-1|$')
+    FS.logminor(axR, 'y')
+    for ax in (axL, axR):
+        FS.grid(ax)
+    _save(fig, 'form_tree_addweak')
+    return d
+
+
+# ==================================================== 8. relative strong
+def fig_relstrong(q=2, eps=1e-3, n_match=24):
+    """`T(1e-3)` vs `n`, log-log, q=2. EXACT dots: relative_strong (dense
+    route n=4..10, orbit-max route n=11..24 -- both merged in
+    `reference/notions.json`'s `crossings`, one continuous series) and
+    additive_strong (dense n=4..10, orbit-max n=11..24, shape_lumped tail
+    n=25..33) shown for comparison, no form drawn for it. MODEL (solid,
+    relative_strong only): `(n-1)/mu(q)*[ln(1/eps) + n*ln2 + c]`, with the
+    additive constant `c` SOLVED so the form matches the exact value at
+    n={n_match} exactly (one point pins one parameter -- not a least-squares
+    fit). Right panel: `|form/exact-1|` for relative_strong only.
+    """
+    relS = S.notions_series('relative_strong', (q,))[q]
+    addS = S.notions_series('additive_strong', (q,))[q]
+    c = S.relstrong_form_c(q, eps, n_match)
+    fig, (axL, axR) = _panels()
+
+    n_r, T_r = relS
+    n_a, T_a = addS
+    n_dense = np.linspace(n_r.min(), max(n_r.max(), n_a.max()), 300)
+    form_dense = np.array([S.relstrong_form(x, q, eps, c) for x in n_dense])
+
+    c_rel, c_add = Q_COLOUR[q], FS.SERIES[1]
+    axL.plot(n_dense, form_dense, '-', color=c_rel, lw=FS.LW, zorder=2)
+    axL.plot(n_r, T_r, '.', color=c_rel, ms=FS.MS, zorder=4)
+    axL.plot(n_a, T_a, '.', color=c_add, ms=FS.MS, zorder=3)
+    axL.axvline(n_match, color=FS.INK, lw=.8, ls=':', alpha=.5, zorder=1)
+
+    form_at_n = np.array([S.relstrong_form(x, q, eps, c) for x in n_r])
+    with np.errstate(divide='ignore', invalid='ignore'):
+        axR.plot(n_r, np.abs(form_at_n / T_r - 1.0), '.', color=c_rel, ms=FS.MS, zorder=3)
+
+    keys = [FS.form_key(r'form, $c$ matched at $n{=}%d$' % n_match),
+            Patch(facecolor=c_rel, label='relative_strong (exact)'),
+            Patch(facecolor=c_add, label='additive_strong (exact, comparison only)')]
+    FS.legend(axL, keys, loc='upper left', title=f'$q={q}$')
+    axL.set_xscale('log'); axL.set_yscale('log')
+    FS.logticks(axL, [4, 8, 16, 32], axis='x')
+    FS.logminor(axL, 'y')
+    axR.set_xscale('log')
+    FS.logticks(axR, [4, 8, 16, 32], axis='x')
+    axL.set_xlabel('$n$'); axR.set_xlabel('$n$')
+    axL.set_ylabel(r'$T_{\rm reach}(10^{-3})$   [layers]')
+    axR.set_ylabel(r'$|{\rm form}/{\rm exact}-1|$   (relative_strong)')
+    FS.logminor(axR, 'y')
+    for ax in (axL, axR):
+        FS.grid(ax)
+    _save(fig, 'form_tree_relstrong')
+    return dict(relS=relS, addS=addS, c=c)
+
+
+TREE_FIGS = (fig_rate, fig_addstrong, fig_qdep, fig_muq, fig_amplitude,
+             fig_antidepth, fig_addweak, fig_relstrong)
 
 
 if __name__ == '__main__':

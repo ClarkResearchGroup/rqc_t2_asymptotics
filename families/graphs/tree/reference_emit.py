@@ -232,6 +232,152 @@ MU_EXACT = {2: 0.3392, 3: 0.55237, 4: 0.67173, 8: 0.849707}
 
 
 # ---------------------------------------------------------------------------
+# 4b. notions.json
+# ---------------------------------------------------------------------------
+
+# Same-sign slow mode (lam1, f1(0), E|f1|) per (n,q), copied verbatim from
+# /tmp/same_slowmode_run.log (same_slowmode.py's own stdout; the JSON write
+# crashed downstream of these lines, so the log is the source of record --
+# same_slowmode.md's tables are a rounded subset of this).
+SLOWMODE_LOG = [
+    (7, 2, 0.942623, 1.18235, 0.88776), (11, 2, 0.966152, 1.55318, 0.87945),
+    (15, 2, 0.976210, 1.85773, 0.88364), (19, 2, 0.981448, 1.86777, 0.88286),
+    (23, 2, 0.984759, 1.71554, 0.88492), (27, 2, 0.987070, 1.72579, 0.88700),
+    (31, 2, 0.988744, 1.56075, 0.88555), (16, 2, 0.977813, 1.93256, 0.88000),
+    (20, 2, 0.982379, 1.81248, 0.88466), (24, 2, 0.985436, 1.79851, 0.88275),
+    (7, 3, 0.909198, 1.53429, 0.85067), (15, 3, 0.960595, 1.69027, 0.85450),
+    (23, 3, 0.974910, 1.59099, 0.85217), (31, 3, 0.981590, 1.49056, 0.84929),
+    (7, 4, 0.889245, 1.65489, 0.84257), (15, 4, 0.952028, 1.57758, 0.82823),
+    (23, 4, 0.969469, 1.53259, 0.82722), (31, 4, 0.977609, 1.48752, 0.82606),
+]
+
+# same_band.md table (a): N_band/W_band, |gap_k-mu|<=0.15, mu=gap_1. Only 5
+# (n,q) rows exist (same_band.py runs).
+BAND_TABLE = [
+    (15, 2, 0.333, 2, 7.54), (19, 2, 0.334, 5, 10.92), (23, 2, 0.335, 4, 14.21),
+    (15, 4, 0.672, 2, 12.42), (23, 4, 0.672, 4, 21.05),
+]
+
+NOTIONS_EPS = ('0.1', '0.01', '0.001')
+SAME_NOTIONS = ('anticoncentration', 'additive_weak', 'relative_weak')
+STRONG_NOTIONS = ('additive_strong', 'relative_strong')
+
+
+def emit_notions():
+    dense = _load(os.path.join(RESULTS, 'notions', 'notions_all.json'))
+    task2 = _load(os.path.join(RESULTS, 'notions', 'task2_same_sign_extra.json'))
+    task3 = _load(os.path.join(RESULTS, 'notions', 'task3_relative_strong_extra.json'))
+    addstrong = _load(os.path.join(OUT, 'addstrong.json'))
+
+    # crossings, keyed by (q, n): eps -> T for each notion, plus route/argmax
+    # flags carried per row where the source has them.
+    rows = {}
+
+    def _row(q, n, route):
+        return rows.setdefault((q, n), {'q': q, 'n': n, 'route': route})
+
+    # -- dense route (n=4..10 q=2, n=4..8 q=3): additive_strong and
+    # relative_strong (= 'measurable_strong'/'relative_strong' keys) come
+    # from here too, since the dense run has every notion.
+    for r in dense['dense']:
+        q, n = r.get('q', 2), r['n']
+        row = _row(q, n, 'dense')
+        c = r['crossing']
+        for notion in SAME_NOTIONS + STRONG_NOTIONS:
+            src_key = notion if notion in c else None
+            if src_key is None:
+                continue
+            row[notion] = {e: c[src_key].get(e) for e in NOTIONS_EPS}
+
+    # -- task2: same-sign lumped extra, n=11..31 (q=2), n=7,11,15,23,31 (q=3,4)
+    for r in task2:
+        q, n = r['q'], r['n']
+        row = _row(q, n, 'lumped_same_sign_extra')
+        c = r['crossing']
+        for notion in SAME_NOTIONS:
+            if notion in c:
+                row[notion] = {e: c[notion].get(e) for e in NOTIONS_EPS}
+        row['relative_weak_argmax_is_query_orbit'] = r.get('relative_weak_argmax_is_query_orbit')
+
+    # -- task3: mixed-sector orbit-max strong notions, n=11..24 (q=2 only)
+    for r in task3:
+        q, n = r['q'], r['n']
+        row = _row(q, n, 'lumped_mixed_strong_extra')
+        c = r['crossing']
+        if 'additive_strong' in c:
+            row['additive_strong'] = {e: c['additive_strong'].get(e) for e in NOTIONS_EPS}
+        if 'relative_strong_orbit_max' in c:
+            row['relative_strong'] = {e: c['relative_strong_orbit_max'].get(e) for e in NOTIONS_EPS}
+        row['argmax_orbit_is_query_row_orbit'] = r.get('argmax_orbit_is_query_row_orbit')
+        row['argmax_site_role'] = r.get('argmax_site_role')
+        row['argmax_site_depth'] = r.get('argmax_site_depth')
+
+    # -- addstrong.json shape_lumped, mixed sector, n=25..33: additive_strong
+    # at eps=1e-3 only (that's the single eps the upstream sweep stored).
+    for r in addstrong['shape_lumped']:
+        if r['sector'] != 'mixed' or r['n'] < 25:
+            continue
+        row = _row(2, r['n'], 'shape_lumped_tail')
+        row.setdefault('additive_strong', {})['0.001'] = r.get('T_reach_max_over_single_zero_sites')
+        row['additive_strong_complete'] = r.get('complete')
+
+    argmax_facts = {
+        'relative_weak_attained_at_all_zero_orbit': 'True except n=12 (task2_same_sign_extra.json '
+            "relative_weak_argmax_is_query_orbit field; the all-zero row IS the query row here)",
+        'relative_strong_attained_at_query_row_orbit': True,
+        'relative_strong_argmax_role': 'leaf (constant across n=11..24, task3_relative_strong_extra.json '
+            'argmax_site_role); argmax_orbit_is_all_zero is constant False; depth does not track '
+            'log2(n) cleanly (same_band.md notes non-monotonic depths, mostly 3)',
+    }
+
+    slowmode = [{'n': n, 'q': q, 'lambda1': lam1, 'f1_0': f0, 'Eabs_f1': eab}
+                for (n, q, lam1, f0, eab) in SLOWMODE_LOG]
+    slow_by_nq = {(n, q): (lam1, f0, eab) for (n, q, lam1, f0, eab) in SLOWMODE_LOG}
+
+    band = [{'n': n, 'q': q, 'mu': mu, 'N_band': nb, 'W_band': wb}
+            for (n, q, mu, nb, wb) in BAND_TABLE]
+
+    # derived: rank-1 amplitudes and A_eff = eps*lam1^-T at eps=1e-3, per
+    # notion, at the (n,q) where both a slowmode row and a crossing T(1e-3)
+    # exist.
+    derived = []
+    eps3 = 1e-3
+    for (n, q), (lam1, f0, eab) in sorted(slow_by_nq.items()):
+        row = rows.get((q, n))
+        d = {'n': n, 'q': q, 'lambda1': lam1,
+             'rank1_anti_amp': f0 ** 2, 'rank1_add_amp': f0 * eab,
+             'A_eff': {}}
+        if row is not None:
+            for notion in SAME_NOTIONS + STRONG_NOTIONS:
+                T = row.get(notion, {}).get('0.001') if isinstance(row.get(notion), dict) else None
+                if T is not None:
+                    d['A_eff'][notion] = eps3 * lam1 ** (-T)
+        derived.append(d)
+
+    obj = {
+        'family': 'graphs/tree',
+        'generated_by': 'families/graphs/tree/reference_emit.py',
+        'sources': [
+            'families/graphs/tree/results/notions/notions_all.json (dense route)',
+            'families/graphs/tree/results/notions/task2_same_sign_extra.json (lumped same-sign extra)',
+            'families/graphs/tree/results/notions/task3_relative_strong_extra.json (lumped mixed strong extra)',
+            'families/graphs/tree/reference/addstrong.json (shape_lumped tail, n=25..33, additive_strong eps=1e-3 only)',
+            '/tmp/same_slowmode_run.log (same-sign slow mode lam1,f1(0),E|f1| per (n,q))',
+            'families/graphs/tree/same_band.md (band table (a), N_band/W_band)',
+        ],
+        'notions_eps_grid': [float(e) for e in NOTIONS_EPS],
+        'notion_key_note': 'additive_weak == measurable_weak; relative_strong (task3 field '
+            "'relative_strong_orbit_max') is the mixed-sector orbit-max readout",
+        'crossings': [rows[k] for k in sorted(rows, key=lambda k: (k[0], k[1]))],
+        'argmax_facts': argmax_facts,
+        'slowmode': slowmode,
+        'band': band,
+        'derived': derived,
+    }
+    _write('notions.json', obj)
+
+
+# ---------------------------------------------------------------------------
 # 4. spectral.json
 # ---------------------------------------------------------------------------
 
@@ -286,8 +432,12 @@ def load(name):
 
 if __name__ == '__main__':
     t0 = time.time()
-    emit_mu_series()
-    shape_rows = emit_addstrong()
-    emit_walk_fpp(shape_rows)
-    emit_spectral()
+    if '--notions-only' in sys.argv:
+        emit_notions()
+    else:
+        emit_mu_series()
+        shape_rows = emit_addstrong()
+        emit_walk_fpp(shape_rows)
+        emit_spectral()
+        emit_notions()
     print(f'done in {time.time() - t0:.1f}s')

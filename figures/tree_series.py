@@ -329,5 +329,110 @@ def amplitude_data(q=2):
             ' (exact T, mu(n)); results/spectral/*.json (rank-1 contrib_l1)')
 
 
+# ======================================= 6. notions.json (antidepth/addweak/relstrong)
+#
+# `reference/notions.json` (built by `reference_emit.py:emit_notions`) is the
+# single source for all three: `crossings` (T(eps) per (q,n) per notion,
+# dense route n<=10/8 + lumped-extra route n>=11, `derived` (rank-1 and
+# effective amplitudes at the largest n per q), copied verbatim from upstream
+# JSON/log, nothing re-derived except the arithmetic explicitly marked
+# "derived" there (f1(0)^2, f1(0)*E|f1|, A_eff=eps*lam1^-T).
+
+_NOTIONS = None
+_MU_REF = None
+
+
+def _notions():
+    global _NOTIONS
+    if _NOTIONS is None:
+        _NOTIONS = _load('reference/notions.json')
+    return _NOTIONS
+
+
+def mu_ref(q):
+    """mu(q), reference/mu_series.json's exact_large_n_mu (Aitken-extrapolated
+    large-n limit) -- NOT tree_series.MU_EXACT above, which is an older,
+    slightly different transcription used by the other four figures."""
+    global _MU_REF
+    if _MU_REF is None:
+        d = _load('reference/mu_series.json')
+        _MU_REF = {r['q']: r['mu'] for r in d['exact_large_n_mu']}
+    return _MU_REF[q]
+
+
+def notions_series(notion, qs=(2, 3, 4)):
+    """T(1e-3) vs n, per q, for one notion key in notions.json's `crossings`
+    rows. Returns {q: (n_array, T_array)}, n ascending."""
+    out = {}
+    for q in qs:
+        ns, Ts = [], []
+        for r in _notions()['crossings']:
+            if r['q'] != q:
+                continue
+            v = r.get(notion)
+            if not v or v.get('0.001') is None:
+                continue
+            ns.append(r['n']); Ts.append(v['0.001'])
+        if ns:
+            order = np.argsort(ns)
+            out[q] = (np.array(ns, float)[order], np.array(Ts, float)[order])
+    return out
+
+
+def notions_amp_at_max_n(field, qs=(2, 3, 4)):
+    """The `derived` row's `field` (either 'rank1_anti_amp'/'rank1_add_amp'
+    or an `A_eff` notion key) at the LARGEST n available per q -- the single
+    fixed amplitude the form lines below use (no per-n interpolation, no
+    fitting). Returns {q: (n_used, value)}."""
+    by_q = {}
+    for r in _notions()['derived']:
+        if r['q'] in qs:
+            by_q.setdefault(r['q'], []).append(r)
+    out = {}
+    for q, rs in by_q.items():
+        r = max(rs, key=lambda r: r['n'])
+        val = r[field] if field in ('rank1_anti_amp', 'rank1_add_amp') else r['A_eff'].get(field)
+        if val is not None:
+            out[q] = (r['n'], val)
+    return out
+
+
+def antidepth_form(n, q, kind, eps=1e-3):
+    """`(n-1)/mu(q) * ln(C/eps)`. `kind='rank1'`: C = f1(0)^2 at the largest
+    n per q (`rank1_anti_amp`). `kind='band'`: C = the measured effective
+    amplitude `A_eff['anticoncentration']` at that same largest n."""
+    mu = mu_ref(q)
+    field = 'rank1_anti_amp' if kind == 'rank1' else 'anticoncentration'
+    _, C = notions_amp_at_max_n(field, (q,))[q]
+    return (n - 1) / mu * math.log(C / eps)
+
+
+def addweak_form(n, q, eps=1e-3):
+    """`(n-1)/mu(q) * ln(C/eps)`, C = f1(0)*E|f1| at the largest n per q
+    (`rank1_add_amp`)."""
+    mu = mu_ref(q)
+    _, C = notions_amp_at_max_n('rank1_add_amp', (q,))[q]
+    return (n - 1) / mu * math.log(C / eps)
+
+
+def relstrong_form_c(q=2, eps=1e-3, n_match=24):
+    """The additive constant `c` in `relstrong_form` s.t. the form matches
+    the exact `relative_strong` T(1e-3) at n=n_match exactly (solved, not
+    fitted in a least-squares sense -- one point pins one parameter)."""
+    mu = mu_ref(q)
+    n, T = notions_series('relative_strong', (q,))[q]
+    idx = int(np.where(n == n_match)[0][0])
+    T_match = T[idx]
+    return T_match * mu / (n_match - 1) - math.log(1.0 / eps) - n_match * math.log(2.0)
+
+
+def relstrong_form(n, q=2, eps=1e-3, c=None):
+    """`(n-1)/mu(q) * [ln(1/eps) + n*ln2 + c]`."""
+    mu = mu_ref(q)
+    if c is None:
+        c = relstrong_form_c(q, eps)
+    return (n - 1) / mu * (math.log(1.0 / eps) + n * math.log(2.0) + c)
+
+
 ALL = dict(rate=rate_data, addstrong=addstrong_data, qdep=qdep_data,
            muq=muq_exact, amplitude=amplitude_data)

@@ -8497,3 +8497,29 @@ NOT affected — only `heuristic_tight.md`'s R2 paragraph is).
 
 Owner: whoever next touches `families/graphs/tree/walk_fpp.py`,
 `walk_fpp_tight.md`, or `heuristic_tight.md`.
+
+## Follow-up from F-tree-9 (2026-09-10, Adam Auditor)
+
+*Scope: `families/graphs/tree/task2_task3_extra.py`'s `run_task3`. See
+`families/graphs/tree/auditor_suggestions.md` F-tree-9 for the full finding;
+all four requested checks (dense/lumped row convention, lumped
+anticoncentration/relative_weak orbit-max cancellation, same_slowmode
+normalization against exact dense values at n=7/11, task3's mixed-sector
+all-ones exclusion) PASSED, including two independently-reproduced n=8/n=10
+numeric matches — but the n=8/10 match is not in checked-in code or output.*
+
+Needed: add n=8 (site=7) and n=10 (site=5) calls to
+`relative_strong_lumped_curve(n, 'mixed', site, q=2)` in `run_task3` (or a
+small gate alongside it, same shape as `notions_run.py`'s `gate` list) and
+assert/record agreement with `notions_n{8,10}_q2.json`'s
+`crossing.relative_strong` at eps=1e-3. Confirmed by hand this pass:
+n=8 lumped `307.52195360023427` vs dense `307.5219535998803`; n=10 lumped
+`452.081117200879` vs dense `452.0811172002407` — both agree to 8+ sig figs,
+so this is packaging or existing correct code into a reproducible gate.
+
+Also optional, low priority: `notions_run.py`/`task2_task3_extra.py`'s
+`_log_interp` differs from `shape_lumped.depth_to_reach` (abs() + an extra
+`lo<=hi` fallback) despite a docstring claiming they're the same rule; either
+cite the difference or unify into one shared helper.
+
+Owner: whoever next touches `families/graphs/tree/task2_task3_extra.py`.

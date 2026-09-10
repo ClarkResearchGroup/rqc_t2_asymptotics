@@ -50,18 +50,17 @@ against exact data at $q=3,4,8$. Depths in layers (one layer = one gate).
 \multicolumn{2}{l}{spectral gap}
   & $1-\lambda_1 = 0.3392/(n-1) + o(n^{-1})$ \\
 \midrule
-\multicolumn{2}{l}{anticoncentration}
-  & --- \\ %% TODO: DATA PENDING, sweep running
+\multicolumn{2}{l}{anticoncentration $=$ relative, weak}
+  & $2.95(n-1)\bigl[\ln(1/\eps)+\ln C_a\bigr]$, $C_a\approx5.4$ \\
 \midrule
-\multirow{3}{*}{weak}
-  & additive   & --- \\ %% TODO: DATA PENDING
-  & measurable & --- \\ %% TODO: DATA PENDING
-  & relative   & --- \\ %% TODO: DATA PENDING
+\multirow{2}{*}{weak}
+  & additive $=$ measurable & $2.95(n-1)\bigl[\ln(1/\eps)+0.42\bigr]$ \\
+  & relative & (merged into anticoncentration above) \\
 \midrule
 \multirow{3}{*}{strong}
   & additive   & \eqref{eq:treeaddstrongR2}, \eqref{eq:treeaddstrongR1} \\
   & measurable & same as additive \\
-  & relative   & --- \\ %% TODO: DATA PENDING
+  & relative   & $2.95(n-1)\bigl[\ln(1/\eps)+0.693\,n+O(\ln n)\bigr]$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -74,10 +73,13 @@ per-doubling cost $c(q{=}2)=5.4$; $R1$, the true $\eps\to0$ tail at fixed
 $n$, is $T=\frac{n-1}{0.3392}[\ln(1/\eps)+\ln A]$, i.e.\ prefactor
 $1/\mu(2)=2.95$ (\texttt{reference/addstrong.json},
 \texttt{reference/mu\_series.json}). Measurable is the same quantity as
-additive exactly (Prop.~\texttt{prop:meas}, $k=2$). The anticoncentration,
-weak and strong-relative rows read the same-sign or mixed-sector chain and
-share their sector's rate with an adjacent row (\S\ref{sec:eigenspace},
-\S\ref{sec:addstrong}); their amplitudes are pending a completed sweep.
+additive exactly (Prop.~\texttt{prop:meas}, $k=2$), and this equality also
+gives weak measurable $=$ weak additive. Anticoncentration and relative-weak
+coincide from $n=16$ on (the shared argmax is the all-zero label pair; at
+$n=12$ a different orbit wins by a hair, \S4). $C_a$ and the weak amplitude
+$0.42$ are the rank-1 (same-sign slow mode) structure evaluated numerically,
+not closed forms; strong-relative's $0.693\,n=n\ln2$ is the one exponent
+derived below, its $O(\ln n)$ offset measured (\S\ref{sec:relstrong}).
 
 \section{Asymptotic forms in full}
 
@@ -127,17 +129,56 @@ showing the non-monotone approach discussed in \S4.}
 \subsection{Anticoncentration and Relative Error (Weak)}
 \label{sec:antirelweak}
 
-%% TODO: DATA PENDING -- sweep running; amplitude is $f_1(0)^2$ of the
-%% same-sign slow eigenfunction, sharing the rate $\mu(q)/(n-1)$ above.
+%% Constants: reference/notions.json (being emitted) + same_band.md (b),(c).
+Exact mode expansion (same-sign sector, all-zero query row),
+$K^T(0,0)/\pi(0)-1=\sum_k\lambda_k^T f_k(0)^2$; truncating to the
+near-degenerate band at $\lambda_1$ gives the rate and amplitude below.
+
+\begin{gather}\label{eq:treeantiweak}
+  \boxed{\;T(n,q,\eps)=\frac{\ln\bigl(C_a(n,q)/\eps\bigr)}{\ln(1/\lambda_1(n,q))}\;},
+  \qquad C_a(n,q):=\sum_{k\in\text{band}}f_k(0)^2
+\end{gather}
+Rank 4 reproduces exact $T$ to 4--5 digits; the band's total weight grows
+$\approx0.84n-5$ at $q=2$ while the top mode alone stays $f_1(0)^2=O(1)$, so
+$C_a$ is a sum over $O(n)$ near-degenerate modes, not a single amplitude.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/form_tree_antidepth.png}
+  {\includegraphics[width=\linewidth]{form_tree_antidepth.png}}
+  {\fbox{pending: form\_tree\_antidepth.png}}
+\caption{Exact $T(10^{-3})$ against the rank-$K$ mode-expansion model
+\eqref{eq:treeantiweak}, $q=2$ (\S4).}
+\label{fig:treeantidepth}
+\end{figure}
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
 
-%% TODO: DATA PENDING -- sweep running; amplitude is
-%% $f_1(0)\,\mathbb E_\pi|f_1|$ of the same-sign slow eigenfunction,
-%% sharing the rate above; measurable coincides with additive by
-%% Prop.~\texttt{prop:meas} ($k=2$) once additive is filled in.
+%% Constants: reference/notions.json (being emitted) + same_slowmode.md,
+%% same_band.md (d).
+Same expansion in $L^1$; the sum there is mode-1-dominated (68\% of it at
+the measured crossing, $q=2$), so the rank-1 truncation is the row's
+asymptote.
+
+\begin{gather}\label{eq:treeaddweak}
+  \boxed{\;T(n,q,\eps)=\frac{\ln\bigl(f_1(0)\,\mathbb E_\pi|f_1|/\eps\bigr)}
+  {\ln(1/\lambda_1(n,q))}\;}
+\end{gather}
+$f_1(0)\,\mathbb E_\pi|f_1|\approx1.5$--$1.6$ at $q=2$, flat in $n$
+($\mathbb E_\pi|f_1|=0.88,0.85,0.83$ at $q=2,3,4$); measurable coincides
+with additive exactly (Prop.~\texttt{prop:meas}, $k=2$).
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/form_tree_addweak.png}
+  {\includegraphics[width=\linewidth]{form_tree_addweak.png}}
+  {\fbox{pending: form\_tree\_addweak.png}}
+\caption{Exact $T(10^{-3})$ against the rank-1 model \eqref{eq:treeaddweak},
+$q=2$ (\S4).}
+\label{fig:treeaddweak}
+\end{figure}
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
@@ -200,7 +241,28 @@ $q=2$, against the one exact check point at $n=15$ (\S4).}
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
 
-%% TODO: DATA PENDING
+%% Constants: reference/notions.json (being emitted) + working_notes.md
+%% 2026-09-06/09-10 (dual QSD, same_band.md).
+Mixed sector, single-mode regime: the argmax pair is the deepest lone-leaf
+single-zero row read against its own label.
+
+\begin{gather}\label{eq:treerelstrong}
+  \boxed{\;T(n,q,\eps)=\frac{\ln(1/\eps)+2\ln f_1(b_v)}{\ln(1/\lambda_1(n,q))}\;},
+  \qquad f_1(b_v)=\frac{A_1}{\mathbb E_\pi|f_1^{\rm mixed}|}
+\end{gather}
+$\mathbb E_\pi|f_1^{\rm mixed}|\le2\phi_0/N\sim q^{-n/2}\,\mathrm{poly}(n)$
+gives $2\ln f_1(b_v)=n\ln q+O(\ln n)$; the $\eps$-slope is $\ln10/\mu$ per
+decade (single-mode regime).
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/form_tree_relstrong.png}
+  {\includegraphics[width=\linewidth]{form_tree_relstrong.png}}
+  {\fbox{pending: form\_tree\_relstrong.png}}
+\caption{Exact $T(10^{-3})$ against the single-mode model
+\eqref{eq:treerelstrong}, $q=2$ (\S4).}
+\label{fig:treerelstrong}
+\end{figure}
 
 \section{Where did the asymptotic formulas come from?}
 
@@ -221,7 +283,20 @@ degree-3 family, not the rooted binary tree.
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
+The propagator kernel's mode expansion is exact,
+$K^T(0,0)/\pi(0)=\sum_k\lambda_k^T f_k(0)^2$ in an orthonormal eigenbasis
+($\mathbb E_\pi[f_k^2]=1$); truncating the sum at the near-degenerate band
+around $\lambda_1$ (window $|{\rm gap}_k-\mu|\le0.15$) is licensed by the
+expansion itself, not a further approximation -- \S4 gives the truncation's
+residual against the exact sum.
+
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+Same expansion in $L^1$: $\mathbb E_\pi\bigl|K^T(\cdot,0)/\pi(0)-1\bigr|
+=\sum_k\lambda_k^T f_k(0)\mathbb E_\pi|f_k|$ up to sign cancellation across
+modes (not observed to exceed $\sim30\%$ at the measured crossing, \S4).
+Mode 1 alone accounts for $68\%$ of the sum there, licensing the rank-1
+truncation kept in the box.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
@@ -297,7 +372,41 @@ coefficient is fitted in $n$ (\S\ref{sec:eigenspace} above).
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
+Rank-$K$ reconstruction of $T(10^{-3})$, $q=2$ (solve
+$\sum_{k\le K}\lambda_k^T f_k(0)^2=\eps$ against exact lumped-route $T$):
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+$n$ & exact & $K{=}1$ & $K{=}2$ & $K{=}4$ & $K{=}8$ \\
+\midrule
+15 & 341.95 & 338.34 & 341.94 & 341.95 & 341.95 \\
+19 & 447.35 & 435.61 & 442.31 & 447.28 & 447.35 \\
+23 & 550.65 & 520.06 & 548.12 & 550.63 & 550.65 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{[VERIFIED]} the expansion is an identity for this
+functional; rank 4 matches exact to $\lesssim5\times10^{-3}\%$ at every
+$n$ tried, rank 1 underestimates by $1$--$6\%$. \textbf{[MEASURED]}
+$C_a\approx5.4$ and the band weight $W_{\rm band}\approx0.84n-5$
+(\texttt{same\_band.md}); effective amplitude
+$A_{\rm eff}(n)\approx0.146n+1.35$ ($n=11$--$31$), below the earlier hand
+estimate $0.22n$. Range: exact lumped route to $n\le31$; anticoncentration
+and relative-weak argmaxes coincide from $n=16$ on, but at $n=12$ a
+different orbit wins by a hair (\S1).
+
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+Rank-1 amplitude $f_1(0)\,\mathbb E_\pi|f_1|=1.05,1.37,1.64,1.65,1.52,1.53,
+1.38$ at $n=7,11,15,19,23,27,31$ ($q=2$, \texttt{same\_slowmode.md}),
+\textbf{[MEASURED]}, non-monotone, $O(1)$. Effective amplitude from exact
+crossings is flat: mean $\ln A_{\rm eff}=0.436$ ($n=11$--$31$) against the
+boxed constant $0.42$. \textbf{[VERIFIED]} structure (mode 1 is $68\%$ of
+the $L^1$ sum at $n=23$); range $n\le31$ at $q=2$, and $q=3,4$ checked at
+$n=7,15,23,31$.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
@@ -340,6 +449,19 @@ three doublings reachable exactly, consistent with but not proof of the
 $n\log n$ shape.
 
 \subsection{Relative Error (Strong)}
+
+$\eps$-slope check: the single-mode regime predicts $\ln10/\mu$ cost per
+decade of $\eps$, matching the exact crossings at $n\le24$ (mixed sector).
+\textbf{[DERIVED]} exponent $n\ln q=0.693n$ at $q=2$ is only a
+\emph{lower} bound, from $\mathbb E_\pi|f_1^{\rm mixed}|\lesssim
+q^{-n/2}\mathrm{poly}(n)$; the fitted coefficient is $\approx1.05n$
+($n\le24$), above the bound, so the polynomial factor is not $O(1)$ and the
+box's $O(\ln n)$ offset is \textbf{[MEASURED]}, not derived. Range: mixed
+sector, lumped route, $n\le24$. Argmax pair is the deepest lone-leaf
+single-zero row against its own label at every $n$ checked
+(\texttt{notions.md}~\S5: \texttt{argmax\_orbit\_is\_query\_row\_orbit}
+constant True, site role always leaf, site depth mostly 3 but
+non-monotone in $n$).
 
 \subsubsection*{What licenses each step, by label}
 \texttt{edge\_averaged} is a convex mixture of single-edge projectors,

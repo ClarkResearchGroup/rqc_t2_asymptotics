@@ -366,3 +366,17 @@ transform between the sectors' slow modes is exact and site-local
 mode it overshoots A by x2-2.5, growing.  Consequence pursued next: the
 same-sign amplitudes f_1(0), E|f_1| are QSD moments through that transform,
 and those moments are dominated by few-wall hole sets — weak_qsd.py.
+
+### 2026-09-10 — weak rows: rank-1 amplitude is O(1), the log n is a band (same_slowmode log)
+
+Aut-lumped same-sign chain, all-zero row, q=2: f_1(0) = 1.18, 1.55, 1.86, 1.87,
+1.72, 1.56 at n = 7, 11, 15, 19, 23, 31 (non-monotone), E_pi|f_1| = 0.88 flat.
+But the anticoncentration depths give ln A_eff = mu T/(n-1) - ln 1e3 rising like
+ln(0.22 n): the log is a band of near-degenerate modes (f_2(0) = 2.99 > f_1(0)
+at n=23), the same structure as the mixed sector's packet.  Additive weak:
+ln A_eff = 0.44, 0.43, 0.39 at n = 16, 24, 28 — flat, so that row is linear:
+T = (n-1)/mu [ln(1/eps) + 0.4].  mu_anchored.md: the top mode is root-weighted
+at n = 31, 63 (76-89% of L2 mass with the deepest wall at the top level),
+contradicting the wall notes' "walls at the deepest level" (different gauge or
+different mode); no small transfer matrix at q=2 (wall-count mass still rising
+at K=6).  mu(2) corrected to 0.3392 (monotone n=15,31,63).

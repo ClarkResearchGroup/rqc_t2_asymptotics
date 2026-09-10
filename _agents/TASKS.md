@@ -8523,3 +8523,27 @@ Also optional, low priority: `notions_run.py`/`task2_task3_extra.py`'s
 cite the difference or unify into one shared helper.
 
 Owner: whoever next touches `families/graphs/tree/task2_task3_extra.py`.
+
+---
+
+## Task: fix theory.tex per F-tree-10 (correctness audit)
+
+Filed by Adam Auditor, `families/graphs/tree/auditor_suggestions.md`
+`F-tree-10`. Three items, ranked by whether they change a quoted number:
+
+1. `C_a≈5.4` in §1/§2's anticoncentration box is quoted as an n-independent
+   constant; `reference/notions.json`'s own `derived[].A_eff.anticoncentration`
+   and §4's own fit (`A_eff(n)≈0.146n+1.35`, n=11-31) show it grows linearly
+   with n (1.40 at n=7 to 5.73 at n=31) — 5.4 is only the value near n=24-27.
+   Needs the box/table to carry the n-dependence, not a bare constant; also
+   not traceable to any `reference/*.json` field (STYLE_RESULTS "emit, don't
+   type" violation).
+2. §4's series-accuracy table quotes `0.8%` for the q=2 series-vs-exact error;
+   `mu_series.md`'s own 2026-09-10 correction note says, against the corrected
+   `mu(2)=0.3392` that theory.tex's §2 box already uses, the error is `1.2%`.
+   Stale pre-correction number sitting next to post-correction q=3/q=4 values.
+3. §4 Dominant-eigenspace note: "Series is [D]... not a fit; the p^4
+   coefficient is fitted in n" is self-contradictory as written. Rephrase per
+   suggestion in F-tree-10.
+
+Owner: whoever next touches `families/graphs/tree/theory.tex`.

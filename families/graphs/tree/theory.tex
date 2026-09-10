@@ -51,7 +51,7 @@ against exact data at $q=3,4,8$. Depths in layers (one layer = one gate).
   & $1-\lambda_1 = 0.3392/(n-1) + o(n^{-1})$ \\
 \midrule
 \multicolumn{2}{l}{anticoncentration $=$ relative, weak}
-  & $2.95(n-1)\bigl[\ln(1/\eps)+\ln C_a\bigr]$, $C_a\approx5.4$ \\
+  & $2.95(n-1)\bigl[\ln(1/\eps)+\ln(0.146\,n+1.35)\bigr]$ \\
 \midrule
 \multirow{2}{*}{weak}
   & additive $=$ measurable & $2.95(n-1)\bigl[\ln(1/\eps)+0.42\bigr]$ \\
@@ -76,7 +76,8 @@ $1/\mu(2)=2.95$ (\texttt{reference/addstrong.json},
 additive exactly (Prop.~\texttt{prop:meas}, $k=2$), and this equality also
 gives weak measurable $=$ weak additive. Anticoncentration and relative-weak
 coincide from $n=16$ on (the shared argmax is the all-zero label pair; at
-$n=12$ a different orbit wins by a hair, \S4). $C_a$ and the weak amplitude
+$n=12$ a different orbit wins by a hair, \S4). The band amplitude
+$0.146n+1.35$ (a fit over $n=11$--$31$, \texttt{reference/notions.json}) and the weak amplitude
 $0.42$ are the rank-1 (same-sign slow mode) structure evaluated numerically,
 not closed forms; strong-relative's $0.693\,n=n\ln2$ is the one exponent
 derived below, its $O(\ln n)$ offset measured (\S\ref{sec:relstrong}).
@@ -362,13 +363,14 @@ non-monotone, so $1/3$ is not the limit.
 \toprule
 $q$ & 2 & 3 & 4 \\
 \midrule
-series $\mu(q)$ vs.\ exact & $0.8\%$ & $0.35\%$ & $0.09\%$ \\
+series $\mu(q)$ vs.\ exact & $1.2\%$ & $0.35\%$ & $0.09\%$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent Series is \textbf{[D]}, general-$q$, not a fit; the $p^4$
-coefficient is fitted in $n$ (\S\ref{sec:eigenspace} above).
+\noindent Series coefficients are \textbf{[D]}: exact to $p^2$ by degenerate
+perturbation theory, $c_3$, $c_4$ extracted from the exact operator at large $q$
+and converged in $n$ by $n=31$; nothing is fitted to depth data.
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
@@ -391,7 +393,7 @@ $n$ & exact & $K{=}1$ & $K{=}2$ & $K{=}4$ & $K{=}8$ \\
 \noindent \textbf{[VERIFIED]} the expansion is an identity for this
 functional; rank 4 matches exact to $\lesssim5\times10^{-3}\%$ at every
 $n$ tried, rank 1 underestimates by $1$--$6\%$. \textbf{[MEASURED]}
-$C_a\approx5.4$ and the band weight $W_{\rm band}\approx0.84n-5$
+$C_a(n)$ ($5.7$ at $n=31$) and the band weight $W_{\rm band}\approx0.84n-5$
 (\texttt{same\_band.md}); effective amplitude
 $A_{\rm eff}(n)\approx0.146n+1.35$ ($n=11$--$31$), below the earlier hand
 estimate $0.22n$. Range: exact lumped route to $n\le31$; anticoncentration

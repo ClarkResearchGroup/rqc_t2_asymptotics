@@ -380,3 +380,15 @@ at n = 31, 63 (76-89% of L2 mass with the deepest wall at the top level),
 contradicting the wall notes' "walls at the deepest level" (different gauge or
 different mode); no small transfer matrix at q=2 (wall-count mass still rising
 at K=6).  mu(2) corrected to 0.3392 (monotone n=15,31,63).
+
+### 2026-09-10 — band analysis (same_band.md) settles the weak rows' structure
+
+Anticoncentration K^T(0,0)/pi(0) - 1 = sum_k lam_k^T f_k(0)^2 exactly; rank-4
+reproduces T(1e-3) to 4-5 digits.  The band |gap - mu| <= 0.15 has total weight
+W_band ~ 0.84 n - 5 at q=2 (7.5, 10.9, 14.2 at n = 15, 19, 23), i.e. the
+amplitude's growth with n is the band's total weight, linear in n, while the
+top mode alone is O(1).  Effective amplitude A_eff(anti) ~ 0.146 n + 1.35
+(n = 11..31), not the 0.22 n guessed by hand.  Additive weak: rank-1 with
+f_1(0) E|f_1| ~ 1.5-1.6 (mode 1 carries 68% of the L1 sum), flat in n.
+Strong relative: single-mode regime (eps-slope ln10/mu per decade), amplitude
+f_1(b_v)^2 = (A_1/E|f_1^mixed|)^2 ~ q^n poly, measured ln A ~ 1.05 n at n<=24.

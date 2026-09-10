@@ -354,3 +354,15 @@ q=2 below 1e-3; the true eps->0 tail is the QSD slow mode.  Two regimes:
 tree (walk_fpp.py pending: proper max over leaves with the shared climb);
 (R1) eps -> 0 at fixed n: T = (n-1)/mu(q) [ln(1/eps) + ln A], mu(q) = 1 - p - 2p^2
 + 2p^3 - 2.91p^4 (mu_series.md), ln A polynomial from the QSD (fewwall2 pending).
+
+### 2026-09-10 — weight-profile hypothesis for the same-sign slow mode: REFUTED
+
+weight_profile.py part 1: fraction of E_pi[f_1^2] explained by Hamming weight
+alone is 0.50 (n=7), 0.24 (n=11), falling; the linear Krawtchouk mode alone
+0.43, 0.14.  So the same-sign slow mode is a wall mode too (the anatomy's
+"close to weight-only" was wrong beyond n=7).  Part 2: the prop:sectorsim
+transform between the sectors' slow modes is exact and site-local
+(reproduces every mixed single-zero amplitude to 1e-12), but fed the linear
+mode it overshoots A by x2-2.5, growing.  Consequence pursued next: the
+same-sign amplitudes f_1(0), E|f_1| are QSD moments through that transform,
+and those moments are dominated by few-wall hole sets — weak_qsd.py.

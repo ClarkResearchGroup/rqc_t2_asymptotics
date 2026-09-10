@@ -296,6 +296,14 @@ sector-dependent, and the previously plotted mixed-sector curve above
   cross-check, not for the curve.
 - Cross-check, rank-8 vs exact: `n = 12, 16` (old), and `n = 17..21` against
   the exact route (see "Rank-8 was low" above).
+- Full result table (2026-09-10): `theory.tex` carries all eight rows in the
+  house format with figures in `figures/`. Weak rows read the same-sign
+  all-zero chain (Aut-lumped, exact to n = 31): additive = measurable weak is
+  rank-1 with an O(1) amplitude (linear in n); anticoncentration = relative
+  weak from n = 16 with a band amplitude growing ~0.15 n (same_band.md);
+  strong relative is single-mode with amplitude ~ q^n poly (n ln q exponent
+  derived, offset measured). mu(2) = 0.3392. Constants in `reference/*.json`
+  (emitted by `reference_emit.py`); depths per notion in `notions.md`.
 - PATTERN run (2026-09-06): done, steps 13-25, `pattern_run.py` ->
   `results/pattern_series.json` (full record) and `pattern_report_tight.md`.
   `theory.tex` result table filled: mixed `T = (n-1)/mu [ln(1/eps) + a log2 n

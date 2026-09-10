@@ -3,7 +3,7 @@
 **Claim.** For the BFS-filled binary tree, `edge_averaged` layers, `q = 2`,
 `eps = 1e-3`, the mixed-sector depth is
 
-    T(n) = (n-1)/mu * [ ln(1/eps) + ln A(n) ] * (1 + small),    mu = 0.335,
+    T(n) = (n-1)/mu * [ ln(1/eps) + ln A(n) ] * (1 + small),    mu = 0.339 (limit; 0.335 at n=24),
 
 where `mu/(n-1)` is the spectral gap of the one-layer transfer (the SAME
 constant in both sectors, and the same as the wall-operator gap in
@@ -63,3 +63,6 @@ lightcone first-passage bound gives `T/(n-1) >~ 16.5, 21, 26` at `n = 7, 15,
 independent support for `n log n`. Only three complete trees are reachable
 exactly (`n=63` needs `1e13` orbits; the `n=31` deepest-leaf eigenproblem, 29M orbits, did not converge inside the 600 s cap), so the shape claim rests on two
 doublings plus the per-depth structure inside each tree.
+
+
+**Update 2026-09-10.** mu(2) = 0.3392 from the monotone n = 15, 31, 63 sequence (mu_algebraic.md); the 0.336 used above is the n <= 31 plateau. The weak rows and the strong-relative row are now in theory.tex (band picture: same_band.md).

@@ -40,7 +40,7 @@ written down from q alone.
 If instead you fix n and ask what happens as eps really goes to zero, a
 different rate controls the answer: not the walk's own tail, but the true
 slow decay rate `mu(q)` of the underlying Markov chain. This is a genuinely
-different, slower rate than the walk's (0.336 vs 0.2 at q=2 — see the
+different, slower rate than the walk's (0.339 vs 0.2 at q=2 — see the
 crossover note below).
 
 `mu(q)` is not fitted either: it comes from a small-parameter expansion in
@@ -75,3 +75,6 @@ dominates.
 
 Everything above concerns the mixed-sector, deepest-leaf argmax; the
 same-sector row is unaffected and unchanged.
+
+
+**Update 2026-09-10.** mu(2) = 0.3392 from the monotone n = 15, 31, 63 sequence (mu_algebraic.md); the 0.336 used above is the n <= 31 plateau. The weak rows and the strong-relative row are now in theory.tex (band picture: same_band.md).

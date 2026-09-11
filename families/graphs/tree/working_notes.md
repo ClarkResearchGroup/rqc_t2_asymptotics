@@ -403,3 +403,20 @@ weight per leaf 0.5-0.9 (q=2), 1.2-1.6 (q=4), drifting.  rootleaf part 3's
 "root mode not localised" (0.12% of pi-mass on top-3-level labels at n=31) is a
 gauge artefact: pi itself gives such labels ~1e-3 mass; localisation is a
 symmetric-gauge statement (mu_anchored: 76-89% at the top level).
+
+### 2026-09-11 — structural tests of the slow mode, all negative (fraction of E_pi f_1^2 captured)
+
+weight-only 0.50/0.24 (n=7/11); top-L region: ~0 for any fixed L at n=31;
+cherry-additive 0.12 (n=15, pairwise cross-block 0.58); wall-linear 0.56, 0.21,
+0.055, 0.015, 3e-5 (n = 7..31), wall-quadratic ~2x that.  Every fixed-order
+ansatz decays with n.  Meanwhile the RATE is captured by a 6-wall truncation to
+1e-8 and by the height-3 tree to 0.3%: the rate is a few-wall, near-vacuum
+property; the amplitudes are normalisation properties of the mode on typical
+many-wall labels (PATTERN 19's class-wide denominator), for which the tree has
+no class variable.  The exact reductions that survive are the QSD moments
+(A = 2 theta Q^(v in H)/m_n; f_1^same(0) as a QSD moment) — the tree's analogue
+of the exchangeable class sum is the tilted overlap moment m_n of the dual
+growth process, carried by the half-tree "eaten cascade" states.  Two-term
+(root mode + leaf band) model reproduces anticoncentration depths to 0.1% at
+n=31 with parameters read at n=23; mu_leaf(p) is a local quantity, the band
+weight per leaf is not.

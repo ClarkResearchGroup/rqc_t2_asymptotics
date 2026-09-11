@@ -436,3 +436,13 @@ smoothing.py (branching first passage: per-level increment -> BRW speed v*(a,b),
 Bramson -(3/2s*) ln j correction).  QSD Markov-field test negative (qsd_markov):
 the cascade recursion will not close on a short message; the first-passage
 (smoothing transform) formulation is the remaining route.
+
+smoothing_tight.md: the descent's per-level cost in T/(n-1) converges to the
+binary branching-random-walk speed v* = inf_s [ln 2 + ln phi(s)]/s, phi the walk's
+edge-crossing MGF (closed form): 6.45 (q=2), 2.84 (q=8); the walk recursion's
+per-level increment (5.7, 2.75 at j<=14) is still drifting up to it (Bramson
+-(3/2 s*) ln j correction present at ~0.7x).  So the n log n coefficient of the
+R2 row is DERIVED from (a,b): c(q) = v*(q) for the root probe, climb + v* for the
+leaf probe; the earlier c = 2(q^2+1)/(q^2-1) + ln2/mu was a coincidence.
+Remaining for R2: the bath correction to the edge law (front_bath, pending),
+which should move the tail rate from 1-2p to mu and hence the eps-slope.

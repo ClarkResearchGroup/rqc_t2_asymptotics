@@ -232,6 +232,56 @@ MU_EXACT = {2: 0.3392, 3: 0.55237, 4: 0.67173, 8: 0.849707}
 
 
 # ---------------------------------------------------------------------------
+# 3b. v* addendum to walk_fpp.json (branching velocity, replaces c(q))
+# ---------------------------------------------------------------------------
+
+def emit_vstar():
+    """Adds a 'vstar' block to the existing walk_fpp.json: v*, s* (r=infinity
+    closed form and r=3 numeric, matching smoothing.py/smoothing_tight.md),
+    and the leaf-probe per-doubling prediction climb+v*(r=3). Does not touch
+    the 'rows' (Model A/B) already in the file -- loads and re-writes only
+    this block, so it stays under smoothing.py's own (cheap, <10s) cost
+    rather than re-running the ~280s Model A/B sweep."""
+    import smoothing as S
+
+    path = os.path.join(OUT, 'walk_fpp.json')
+    obj = _load(path)
+
+    vstar = {}
+    for q in (2, 3, 4, 8):
+        a, b = S.ab(q)
+        mu = (math.sqrt(a) - math.sqrt(b)) ** 2
+        s_inf, v_inf = S.vstar(lambda s: S.mgf_closed_form(a, b, s), mu)
+        x3 = S.edge_pdf(a, b, 3)
+        s3, v3 = S.vstar(lambda s: S.mgf_numeric(x3, s), mu)
+        Fs = S.climb_recursion(x3, hmax=14)
+        ts = [S.quantile(1 - F, 1e-3) for F in Fs]
+        climb_incr_h14 = ts[-1] - ts[-2]
+        vstar[str(q)] = {
+            'v_star_r_inf': v_inf, 's_star_r_inf': s_inf,
+            'v_star_r3': v3, 's_star_r3': s3,
+            'climb_per_level_h14': climb_incr_h14,
+            'leaf_probe_prediction_per_doubling': climb_incr_h14 + v3,
+        }
+
+    obj['vstar'] = vstar
+    obj['vstar_definition'] = ('v* = inf_{s>0} [ln2 + ln phi(s)]/s, phi(s) = '
+        'E[e^{sX}] (closed form at r=infinity from front_chain.md busy-period '
+        'MGF; numeric trapezoid on the DT=0.02 grid at r=3, matching the r=3 '
+        'headline walk model). s_star is the minimiser. climb_per_level_h14 '
+        'is smoothing.py climb_recursion\'s single-path eps=1e-3 quantile '
+        'increment at h=14 (still decreasing toward mean(X) as h grows -- an '
+        'upper estimate, not the h->infinity limit). '
+        'leaf_probe_prediction_per_doubling = climb_per_level_h14 + v_star_r3, '
+        'the number to compare against a genuine leaf-probe (not root-probe) '
+        'per-doubling cost; replaces the c(q) heuristic, which was a '
+        'coincidental fit (smoothing_tight.md).')
+    obj['sources'] = obj.get('sources', []) + ['families/graphs/tree/smoothing.py']
+
+    _write('walk_fpp.json', obj)
+
+
+# ---------------------------------------------------------------------------
 # 4b. notions.json
 # ---------------------------------------------------------------------------
 
@@ -434,6 +484,8 @@ if __name__ == '__main__':
     t0 = time.time()
     if '--notions-only' in sys.argv:
         emit_notions()
+    elif '--vstar-only' in sys.argv:
+        emit_vstar()
     else:
         emit_mu_series()
         shape_rows = emit_addstrong()

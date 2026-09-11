@@ -24,16 +24,20 @@ crude leaf-by-leaf sum). This reproduces the exact numerical answer to a few
 percent across q = 2 to 8 and n = 7 to 31, using nothing but the walk's two
 rates — no fitted amplitude or offset.
 
-At large depth h = log2((n+1)/2), the time per extra doubling of n has two
-parts: a ballistic part `2/(a-b) = 2(q^2+1)/(q^2-1)` (the front must cross 2h
-edges at net speed a-b) and an extreme-value part from waiting for the slowest
-of 2^h leaves, about `ln 2 / lambda` with lambda the arrival tail rate. Taking
-the true tail rate mu(q) for lambda gives the heuristic coefficient
-`c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q)`: 5.4 at q=2, 2.9 at q=8. The walk model
-itself gives 5.65 and 2.73, flat out to h=14. At the tree sizes we can check
-exactly the effective per-doubling cost is higher (8.5 at q=2, 4.5 at q=8 for
-n up to 31) and decreasing. So `T ~ c(q) n log2 n`: n log n with a coefficient
-written down from q alone.
+At large depth h = log2((n+1)/2), the descent is a binary branching random
+walk in the per-edge crossing time X, and its velocity is derived, not
+fitted: `v* = inf_{s>0} [ln2 + ln phi(s)]/s`, phi the MGF of X (closed form
+at r=infinity, front_chain.md's busy-period MGF). This gives v*(2) = 6.45,
+v*(8) = 2.84, using only (a,b). The walk recursion itself, at finite depth
+(r=3, j<=14), converges up to v* from below -- 5.69/2.75 at j=14, with a
+slow Bramson -3/(2s*) ln j correction -- and that is a root-probe number.
+The tree sizes we can check exactly are leaf-probe (they include a climb
+term): 8.5 at q=2, 4.5 at q=8 for n up to 31, matching climb+v*(r=3) =
+8.53/4.29 to a few percent and still decreasing toward it. So `T ~ v*(q) n
+log2 n` for a root probe, plus a climb term for a leaf probe. The earlier
+candidate `c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q)` (5.4/2.9) used the
+hole-relaxation rate mu(q) in place of the walk's own tail rate -- its
+apparent fit was coincidental, not a derivation (smoothing_tight.md).
 
 ## R1: the true eps -> 0 tail (fixed n)
 

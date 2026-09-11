@@ -68,8 +68,9 @@ against exact data at $q=3,4,8$. Depths in layers (one layer = one gate).
 \noindent
 The strong-additive cell has two regimes (\S\ref{sec:addstrong}): $R2$, the
 $n\lesssim100$, $\eps\sim10^{-3}$ regime actually reported, is
-$T/(n-1)=Q_{1-\eps}(\text{walk FPT},\,2h\text{ edges})$ with asymptotic
-per-doubling cost $c(q{=}2)=5.4$; $R1$, the true $\eps\to0$ tail at fixed
+$T/(n-1)=Q_{1-\eps}(\text{walk FPT},\,2h\text{ edges})$ with per-doubling
+cost $\to v^*(2)=6.45$ (branching-random-walk velocity, root probe,
+\S\ref{sec:addstrong}); $R1$, the true $\eps\to0$ tail at fixed
 $n$, is $T=\frac{n-1}{0.3392}[\ln(1/\eps)+\ln A]$, i.e.\ prefactor
 $1/\mu(2)=2.95$ (\texttt{reference/addstrong.json},
 \texttt{reference/mu\_series.json}). Measurable is the same quantity as
@@ -194,9 +195,21 @@ $a:=q^2/(q^2+1)$, $b:=1-a$.
   FPT to farthest leaves, dist.\ }2h\bigr),\quad h=\log_2\tfrac{n+1}2\;}
 \end{gather}
 the reported regime ($n\lesssim100$, $\eps\sim10^{-3}$); no fitted
-constants. Large $h$: $T\approx c(q)(n-1)\log_2 n$,
-$c(q)=\frac{2(q^2+1)}{q^2-1}+\frac{\ln2}{\mu(q)}$, giving $c(2)=5.4$,
-$c(8)=2.9$ (\texttt{reference/addstrong.json}).
+constants. Large $h$, root probe:
+\begin{gather}\label{eq:treevstar}
+  \boxed{\;\frac{T}{n-1}\sim v^*(q)\log_2 n + O(\ln\ln n),\qquad
+  v^*=\inf_{s>0}\frac{\ln2+\ln\phi(s)}{s},\quad \phi(s)=\mathbb E[e^{sX}]\;}
+\end{gather}
+\textbf{[DERIVED]} from $(a,b)$ alone: the descent is a binary
+branching random walk in the per-edge crossing law $X$, $v^*$ its
+Biggins/Hammersley velocity, $\phi$ closed-form at $r=\infty$
+(\texttt{smoothing.py}); $v^*(2)=6.45$, $v^*(8)=2.84$
+(\texttt{reference/walk\_fpp.json}'s \texttt{vstar} block). A leaf probe
+adds a climb term on top (\S4). The measured per-doubling cost at
+$n\le31$ (leaf probe: $8.5$ at $q=2$, $4.5$ at $q=8$) sits above $v^*$ and
+is still decreasing; the walk recursion's own root-probe increments
+approach $v^*$ from below, with a Bramson $-\frac{3}{2s^*}\ln j$
+correction (\S4).
 
 \begin{gather}\label{eq:treeaddstrongR1}
   \boxed{\;T(n,\eps)=\frac{n-1}{\mu(q)}\Bigl[\ln\frac1\eps+\ln A(n,v;q)\Bigr]\;}
@@ -223,7 +236,7 @@ range reached.}
 \IfFileExists{figures/form_tree_qdep.png}
   {\includegraphics[width=\linewidth]{form_tree_qdep.png}}
   {\fbox{pending: form\_tree\_qdep.png}}
-\caption{$c(q)$: per-doubling cost, model \eqref{eq:treeaddstrongR2} against
+\caption{$v^*(q)$: per-doubling cost, model \eqref{eq:treevstar} against
 the walk-model and exact values at $q=2,8$ (\S4).}
 \label{fig:treeqdep}
 \end{figure}
@@ -421,6 +434,33 @@ uniformly better than the union bound, but smallest all-$q$ mean bias.
 Large-$h$ per-doubling increment measured $5.65$--$5.74$ ($q=2$) and
 $2.73$--$2.79$ ($q=8$), flat from $h=4$ to $14$: ballistic $2/(a-b)=3.33,
 2.06$ plus an extreme-value term itself linear in $h$.
+
+\paragraph{$v^*$ against the walk recursion and exact data.}
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+$q$ & $v^*(r{=}\infty)$ & $v^*(r{=}3)$ & walk recursion, $j{=}14$ (root) &
+  climb$+v^*(r{=}3)$ (leaf pred.) & exact, $n\le31$ (leaf) \\
+\midrule
+2 & 6.45 & 6.00 & 5.69 & 8.53 & 8.5 \\
+8 & 2.84 & 2.82 & 2.75 & 4.29 & 4.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The root-probe walk-recursion increment ($j=14$, $r=3$) sits below
+$v^*(r{=}3)$, converging up to it with a Bramson $-\frac3{2s^*}\ln j$
+correction: the fitted slope has the right sign at $\eps=10^{-1}$ and is
+$\sim0.7$--$0.75\times$ the predicted coefficient, $j=6$--$14$ being too
+short a range to pin it exactly (\texttt{smoothing\_tight.md}). The
+leaf-probe prediction (climb, \texttt{smoothing.py}'s single-path $h=14$
+quantile increment at $\eps=10^{-3}$, itself still falling toward
+$\mathbb E[X]$, plus $v^*(r{=}3)$) matches the exact $n\le31$ leaf-probe
+cost to $\sim1\%$ at $q=2$ and $\sim5\%$ at $q=8$. The retired heuristic
+$c(q)=\frac{2(q^2+1)}{q^2-1}+\frac{\ln2}{\mu(q)}$ ($5.4$/$2.9$) used the
+hole-relaxation rate $\mu(q)$ in place of the walk's own tail rate
+$\mu_{\rm tail}=(\sqrt a-\sqrt b)^2$; its apparent match to the data was a
+numerical coincidence, not a derivation (\texttt{smoothing\_tight.md}).
 
 \subsubsection*{Accuracy of $\ln A$ (\texttt{dual\_qsd.md})}
 $82$ vs.\ exact $83$ at $n=15$, $q=2$ -- the one point checked.

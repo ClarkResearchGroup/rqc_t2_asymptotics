@@ -9332,5 +9332,43 @@
    "c_q": 2.8792405280333058,
    "tail_rate": 0.7538461538461538
   }
+ ],
+ "vstar": {
+  "2": {
+   "v_star_r_inf": 6.448352628379185,
+   "s_star_r_inf": 0.18510779972523378,
+   "v_star_r3": 6.003898727973605,
+   "s_star_r3": 0.19999979683128946,
+   "climb_per_level_h14": 2.5303879389117157,
+   "leaf_probe_prediction_per_doubling": 8.534286666885322
+  },
+  "3": {
+   "v_star_r_inf": 3.9607877328269847,
+   "s_star_r_inf": 0.349044061476717,
+   "v_star_r3": 3.9003888410638123,
+   "s_star_r3": 0.36348451631706735,
+   "climb_per_level_h14": 1.819825058305689,
+   "leaf_probe_prediction_per_doubling": 5.720213899369501
+  },
+  "4": {
+   "v_star_r_inf": 3.3461344458877864,
+   "s_star_r_inf": 0.4425361158395921,
+   "v_star_r3": 3.325730179459001,
+   "s_star_r3": 0.4476918081673734,
+   "climb_per_level_h14": 1.6258895975854202,
+   "leaf_probe_prediction_per_doubling": 4.951619777044421
+  },
+  "8": {
+   "v_star_r_inf": 2.8350125274348152,
+   "s_star_r_inf": 0.5698701616977087,
+   "v_star_r3": 2.824532596150989,
+   "s_star_r3": 0.5700643480359757,
+   "climb_per_level_h14": 1.4608865200652623,
+   "leaf_probe_prediction_per_doubling": 4.285419116216252
+  }
+ },
+ "vstar_definition": "v* = inf_{s>0} [ln2 + ln phi(s)]/s, phi(s) = E[e^{sX}] (closed form at r=infinity from front_chain.md busy-period MGF; numeric trapezoid on the DT=0.02 grid at r=3, matching the r=3 headline walk model). s_star is the minimiser. climb_per_level_h14 is smoothing.py climb_recursion's single-path eps=1e-3 quantile increment at h=14 (still decreasing toward mean(X) as h grows -- an upper estimate, not the h->infinity limit). leaf_probe_prediction_per_doubling = climb_per_level_h14 + v_star_r3, the number to compare against a genuine leaf-probe (not root-probe) per-doubling cost; replaces the c(q) heuristic, which was a coincidental fit (smoothing_tight.md).",
+ "sources": [
+  "families/graphs/tree/smoothing.py"
  ]
 }

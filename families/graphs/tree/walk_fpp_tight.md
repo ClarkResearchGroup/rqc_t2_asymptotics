@@ -63,5 +63,11 @@ r=3 is the headline value; r=infinity sits somewhat above r=4.
 Quantile grows linearly in h with per-doubling increment 5.65-5.74 (q=2) and
 2.73-2.79 (q=8), flat from h=4 to h=14 (audit F-tree-8 extended the table):
 it does NOT converge to the ballistic 2/(a-b) = 3.33 / 2.06. The excess is
-the max-over-2^h-leaves (extreme-value) term, itself linear in h, about
-ln2/lambda per doubling with lambda the arrival tail rate.
+the max-over-2^h-leaves (extreme-value) term, itself linear in h, and its
+derived rate is the branching-random-walk velocity v* = inf_s [ln2 +
+ln phi(s)]/s (phi the MGF of the edge law): v*(2) = 6.45, v*(8) = 2.84 at
+r=infinity, 6.00/2.82 at r=3. The measured increments above sit just below
+v*(r=3) and are still rising toward it (smoothing_tight.md); the earlier
+candidate c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q) borrowed the wrong rate
+(hole-relaxation mu(q), not the walk's own tail) and its numeric match was
+coincidental, not derived.

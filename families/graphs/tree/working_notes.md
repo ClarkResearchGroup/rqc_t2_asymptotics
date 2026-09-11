@@ -392,3 +392,14 @@ top mode alone is O(1).  Effective amplitude A_eff(anti) ~ 0.146 n + 1.35
 f_1(0) E|f_1| ~ 1.5-1.6 (mode 1 carries 68% of the L1 sum), flat in n.
 Strong relative: single-mode regime (eps-slope ln10/mu per decade), amplitude
 f_1(b_v)^2 = (A_1/E|f_1^mixed|)^2 ~ q^n poly, measured ln A ~ 1.05 n at n<=24.
+
+### 2026-09-11 — root mode + leaf band: two-term model validated (rootleaf_tight.md)
+
+eps_anti(t) = f_1(0)^2 e^{-mu t} + W_band e^{-mu_leaf t}, parameters read at
+(n,q) = (23,2)/(23,4), W_band scaled by leaf count: predicts T(1e-3) to 0.05-0.12%
+at n=31 (q=2) and 0.67% (q=4), errors falling with n as the band fades; K=24 mode
+sum exact to <0.01%.  Band: gaps 0.39-0.46 in both sectors, count ~ leaf count,
+weight per leaf 0.5-0.9 (q=2), 1.2-1.6 (q=4), drifting.  rootleaf part 3's
+"root mode not localised" (0.12% of pi-mass on top-3-level labels at n=31) is a
+gauge artefact: pi itself gives such labels ~1e-3 mass; localisation is a
+symmetric-gauge statement (mu_anchored: 76-89% at the top level).

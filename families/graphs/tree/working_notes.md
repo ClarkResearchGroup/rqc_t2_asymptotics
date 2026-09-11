@@ -420,3 +420,19 @@ growth process, carried by the half-tree "eaten cascade" states.  Two-term
 (root mode + leaf band) model reproduces anticoncentration depths to 0.1% at
 n=31 with parameters read at n=23; mu_leaf(p) is a local quantity, the band
 weight per leaf is not.
+
+### 2026-09-11 — perfect-matching template transcribed to the tree (in progress)
+
+PM's mixed row: boundary label (weight-1 Pauli) -> power of n from the Koenigs
+linearizer (N^{2 alpha}, alpha = ln(1/lambda)/ln m); branching-phase pgf
+conjugate to the mean map -> resonance (p_1 = lambda), E[W^{-alpha}] marginal ->
+amplitude affine in depth, l1 clock shift ((alpha+1/2)/g) ln n.  Tree
+analogue: branching phase = the support front (walk FPP); resonance = duality
+(front arrival tail and hole survival share the gap); marginal moment = the
+tilted overlap moment m_n / the MGF E[e^{mu tau}].  Running: branching_phase.py
+(g(q), martingale left tail beta vs alpha = mu/g; check 2 alpha ~ 3.8),
+front_bath.py (front on the spine with sibling bath: does its tail rate -> mu?),
+smoothing.py (branching first passage: per-level increment -> BRW speed v*(a,b),
+Bramson -(3/2s*) ln j correction).  QSD Markov-field test negative (qsd_markov):
+the cascade recursion will not close on a short message; the first-passage
+(smoothing transform) formulation is the remaining route.

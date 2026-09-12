@@ -179,3 +179,78 @@ calculation and it is not done.
   Under the clause above they still cannot be green, and I think that is right:
   the chart would otherwise say "converged" about a sequence with nothing to
   converge to.
+
+---
+
+# 2026-09-09 — the `tree` column, added
+
+Read from `families/graphs/tree/theory.tex` (current, Section 1's summary
+table is authoritative) and `auditor_suggestions.md`, not scanned. Also fixed
+something the reading turned up: all 5 of `theory.tex`'s figures were
+rendering as `pending: ...` placeholders — `\IfFileExists` doesn't consult
+`\graphicspath`, so it was checking for the bare filename in the wrong
+directory and always failing, independent of whether the PNG existed. Added
+the `figures/` prefix to each `\IfFileExists` check; confirmed via `pdftotext`
+that all 5 now embed (`theory.pdf` 81KB of placeholders -> 557KB of plots).
+**Without that fix, `plots` would read `no` and every `data` cell would be red
+regardless of the numbers below**, by the standing invariant below.
+
+## form / writeup
+
+`theory.tex` §1's table is the source: three of the eight notions have a boxed
+form (`spectral_gap`, `additive_strong`, `measurable_strong` — the last two
+via the same eigenspace, `additive_strong \eqref` and `measurable = additive`
+by `prop:meas`), the other five are literally `--- %% TODO: DATA PENDING` —
+no form, no data, not `stuck` (no named obstruction, just not reached yet).
+`form`/`writeup` are `done` for the three, `no` for the other five.
+
+## data
+
+Used the standing definition — max `n` with a *trusted* depth-to-reach, not
+max `n` a curve was run to. For the three notions with a form: `theory.tex`
+§4's accuracy section is explicit that this is **not settled** at any `n` —
+`mu(q)`'s series is a truncation (`O(p^5)` dropped) with a residual drift the
+document itself calls non-monotone ("`1/3` is not the limit"), and the
+`additive_strong`/`measurable_strong` `R1` tail is flagged **[CONDITIONAL]**
+(on `theta` and on `m_n`'s asymptotic form) and is shown overshooting exact
+`T` by 5% at `n=24`, 20% at `n=31`. So: `max_n = 31` (the exact-comparison
+range both cite, §3-4), `converged = False` for all three — red numbers, not
+gray, per the legend ("the data exists and nobody has looked at it" reads
+right here: it exists and *has* been looked at, and the look says not yet).
+The other five notions get `[null, False]` — no data claimed, matching
+`theory.tex`'s own TODO.
+
+**This is a judgement call, not a mechanical read, and the most likely one to
+be worth overriding.** `spectral_gap`'s constant matches to ~3% and the
+`R2` walk form matches exact `T` to 0.3-4% within its own stated regime
+(`eps~1e-3`, `n<=~100`) — both look closer to "done, modulo polish" than a
+flat "not converged" suggests. I chose the conservative reading because
+`theory.tex` uses the word "settled" itself and says no, twice, and because
+that is the failure mode `provenance.md`'s own July invariant exists to
+guard against (asserting convergence without the judgement being load-bearing
+on a plot). If you read the residual drift as good enough, flip these three to
+`True` — the plot now actually renders, so you can look at it and decide.
+
+## theory
+
+`partial`. The dominant *label* is identified and stated per row (deepest
+lone leaf for mixed/single-zero, all-zero for same-sector past `n~10`,
+§3.5), but the dominant *eigenvector* has no closed form — TTN-compressible,
+a cavity recursion is conjectured, not derived (§2.1).
+
+## audited
+
+`no`. Two open findings in `auditor_suggestions.md`: **F-tree-3** (site-index
+reversal — label-only for `tree`, maxima unaffected, but still unfixed) and
+**F-tree-8** (the large-`h` "ballistic asymptote" claim in
+`walk_fpp_tight.md`, refuted by its own reproduced table). `STATUS.md` item 27
+says F-tree-8's *prose* was since corrected, but `auditor_suggestions.md`
+itself — the primary record — still headlines it `OPEN` and I did not find a
+closing entry, so I left it open rather than resolve the discrepancy myself.
+Worth a two-minute check next time you're in that file.
+
+## families list
+
+Appended at the end (`[..., 'brick/peri', 'tree']`) rather than interleaved —
+no existing ordering rule to slot it into, and appending doesn't reshuffle
+the columns you already know how to read.

@@ -256,7 +256,8 @@
   "cycle",
   "path",
   "brick/open",
-  "brick/peri"
+  "brick/peri",
+  "tree"
  ],
  "identified_to": {
   "_q": "All three strong rows are q=2 chains; the series are published at q=2,3,5. Adam F66.",
@@ -496,6 +497,65 @@
    "measurable_weak": "done",
    "relative_strong": "done",
    "relative_weak": "done",
+   "spectral_gap": "done"
+  }
+ },
+ "tree": {
+  "audited": "no",
+  "data": {
+   "additive_strong": [
+    31,
+    false
+   ],
+   "additive_weak": [
+    null,
+    false
+   ],
+   "anticoncentration": [
+    null,
+    false
+   ],
+   "measurable_strong": [
+    31,
+    false
+   ],
+   "measurable_weak": [
+    null,
+    false
+   ],
+   "relative_strong": [
+    null,
+    false
+   ],
+   "relative_weak": [
+    null,
+    false
+   ],
+   "spectral_gap": [
+    31,
+    false
+   ]
+  },
+  "form": {
+   "additive_strong": "done",
+   "additive_weak": "no",
+   "anticoncentration": "no",
+   "measurable_strong": "done",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "no",
+   "spectral_gap": "done"
+  },
+  "plots": "done",
+  "theory": "partial",
+  "writeup": {
+   "additive_strong": "done",
+   "additive_weak": "no",
+   "anticoncentration": "no",
+   "measurable_strong": "done",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "no",
    "spectral_gap": "done"
   }
  }

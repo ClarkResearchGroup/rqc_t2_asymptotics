@@ -446,3 +446,10 @@ R2 row is DERIVED from (a,b): c(q) = v*(q) for the root probe, climb + v* for th
 leaf probe; the earlier c = 2(q^2+1)/(q^2-1) + ln2/mu was a coincidence.
 Remaining for R2: the bath correction to the edge law (front_bath, pending),
 which should move the tail rate from 1-2p to mu and hence the eps-slope.
+
+## 2026-09-14 — PM-template round closed
+
+Wins: v*(a,b) (branching-random-walk speed) is the derived n log n coefficient; leaf-probe per-doubling climb+v* = 8.53 vs exact 8.5 (q=2), 4.29 vs 4.5 (q=8). Front-with-bath tail rate 0.32-0.36 vs mu = 0.339 (q=2); width of the bath closes the gap, depth does not (front_bath2_tight.md).
+Negatives: no Koenigs resonance (alpha = mu/g < beta by 2x); per-level QSD ratio route unsupported (rho_level_tight.md: k<=4 unresolved at n>=31, n=15 predicts 4.9 vs 3.8); >=3-wall share of m_n grows with n.
+Still measured, not derived: mixed deep-tail exponent (~3.8 ln n), anticoncentration band amplitude 0.146n+1.35, additive-weak ln A = 0.42, strong-relative offset.
+Next candidate: exact m_n at n = 23, 31 from an Aut-lumped subset chain, to pin the deep-tail exponent.

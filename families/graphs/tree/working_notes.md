@@ -499,3 +499,8 @@ The growth law of ln A1 in n is open (q=2 increments still growing at n=31;
 q=3 leaf increments nearly constant). theory.tex, scaling_tight.md and the
 `form_tree_amplitude.png` figure now state and plot this instead of the
 spectral.py number.
+
+## 2026-09-20 (later) — what m_n is
+
+mn_anatomy_tight.md: m_n = E_{Q̂⊗Q̂}[q^{-2|S∩T|}] exactly (complement identity), and 63-69% of it comes from S inside one root subtree (+root), T inside the other. So m_n ≈ c·p_n², p_n = Q̂(S⊆L) = 0.0756, 0.01366, 0.001794 (n=7,15,31), c = 15.1, 14.2, 12.8. −2Δln p_n = 3.42, 4.06 vs exact Δln(1/m_n) = 3.49, 4.16.
+Candidate (NOT established): p_n ~ exp(−mu·τ_fill) with τ_fill ≈ v*·h, giving Δln(1/m_n) → 2·mu·v* = 4.37 (q=2), 4.38 (q=3), 4.50 (q=4) per doubling; observed 3.49→4.16 (q=2), 4.56→~4.1 (q=3, second value uncertain), 5.02 (q=4, first step). mu·v* is nearly q-independent (2.19-2.25). Obstacle: the path-walk MGF phi(s) diverges at s = (√a−√b)² = 0.2 < mu = 0.339, so E[e^{mu τ}] is not given by the bare walk; needs the bath-dressed front (front_bath2) whose tail rate ≈ mu, i.e. the moment is critical, which would produce slowly-converging increments.

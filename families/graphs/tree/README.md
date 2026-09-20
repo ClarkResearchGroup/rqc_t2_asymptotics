@@ -336,6 +336,20 @@ sector-dependent, and the previously plotted mixed-sector curve above
 - `spectral.py` -- top eigenvalues (ARPACK) and Arnoldi mode amplitudes of the
   exact shape-lumped layer; rank-`k` `T_reach` predictions vs exact; writes
   `results/spectral/spectral_n<n>_<sector>_site<v>.json`.
+- `mn_exact.py` -- exact `m_n`/`theta`/`Qhat`/`A1` on the binary (`q=2`)
+  tree: Route A (full enumeration, `dual_qsd`/`qsd_markov`) and Route B
+  (`--stage lanczos`, Stab(v)-lumped two-pass Lanczos); writes
+  `results/mn_exact/*.json`.
+- `mn_exact_tight.md` -- the exact `m_n`/`A1` table across `n`, root and
+  leaf, complete and incomplete trees.
+- `amp_reconcile_tight.md` -- why `mn_exact.py`'s rank-1 amplitude is right
+  and `spectral.py`'s is not (unconverged Ritz vectors near the clustered
+  top of the spectrum); the corrected `ln A1` table.
+- `mn_arity.py` -- extends `mn_exact.py` along branching arity `d` and local
+  dimension `q`; writes `results/mn_arity/*.json`.
+- `mn_arity_tight.md` -- the arity/dimension sweep, its two bug fixes
+  (`shape_lumped.py`'s `<=2`-children hard-wiring; `phi0`'s general form),
+  and the q=3 amplitude sequence.
 - `scaling_tight.md` -- the `T ~ n log n` argument in one page.
 - `heuristic_tight.md` -- the q-dependent heuristic formula in plain language
   (two regimes: walk first passage at eps ~ 1e-3; spectral tail with mu(q)

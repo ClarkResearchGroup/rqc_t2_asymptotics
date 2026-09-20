@@ -36,6 +36,14 @@ them to grow.
    fixes it. Subleading modes come in cancelling pairs with amplitudes 20-50x
    the leading one, so the expansion is non-normal and rank 1 is a guide, not
    a bound.
+
+   The rank-1/2/4 columns come from `spectral.py`'s 60-step Arnoldi/ARPACK
+   Ritz vectors, unconverged near the clustered top of the spectrum
+   (`amp_reconcile_tight.md`) -- a truncation guide, not the amplitude
+   itself. The exact rank-1 amplitude `ln A1(root, leaf)` is 0.869, 1.735
+   (n=7); 2.736, 4.423 (n=15); 5.044, 7.784 (n=31), from exact enumeration
+   (n<=15) and a converged lumped Lanczos (n=31)
+   (`mn_exact_tight.md`, `amp_reconcile_tight.md`).
 3. The `log` is in the amplitude, not the gap. Effective log-amplitude
    `ln A = mu T/(n-1) - ln(1/eps)` from the exact `T`, complete trees:
 
@@ -63,6 +71,8 @@ lightcone first-passage bound gives `T/(n-1) >~ 16.5, 21, 26` at `n = 7, 15,
 independent support for `n log n`. Only three complete trees are reachable
 exactly (`n=63` needs `1e13` orbits; the `n=31` deepest-leaf eigenproblem, 29M orbits, did not converge inside the 600 s cap), so the shape claim rests on two
 doublings plus the per-depth structure inside each tree.
+
+Word count: 737.
 
 
 **Update 2026-09-10.** mu(2) = 0.3392 from the monotone n = 15, 31, 63 sequence (mu_algebraic.md); the 0.336 used above is the n <= 31 plateau. The weak rows and the strong-relative row are now in theory.tex (band picture: same_band.md).

@@ -275,7 +275,12 @@ def muq_exact():
 # ============================================================= 5. amplitude
 def amplitude_data(q=2):
     """ln(A_eff) = mu(n) T(n)/(n-1) - ln(1e3), q=2, root and argmax-leaf
-    probes, plus the top-mode's own ln(contrib_l1) at the same (n, site).
+    probes, plus the EXACT rank-1 amplitude ln(A1) at the same (n, site),
+    from `reference/amplitude.json` (`mn_exact_tight.md`/`amp_reconcile_tight.md`
+    -- exact enumeration n<=15, converged lumped Lanczos n=23,24,31; NOT the
+    old `spectral.py` `contrib_l1`, whose Ritz vectors are unconverged near
+    the clustered top of the spectrum). Also returns the q=3 leaf exact ln(A1)
+    points (n=7,15,31) for cross-q comparison.
 
     mu(n): `pattern_series.json` mixed/single_zero `gap_mu_n`, n=4..27.
     T(n): `shape_lumped_merged.json` mixed rows -- leaf =
@@ -283,10 +288,6 @@ def amplitude_data(q=2):
     `addstrong_data` uses), root = `per_site[role=='root']['T_reach_0_001']`.
     Only n present in BOTH pattern_series and shape_lumped_merged are used
     (n=4..27, the pattern_series ceiling).
-
-    Rank-1 markers: `results/spectral/spectral_n{n}_mixed_site{v}.json`
-    `modes[0]['contrib_l1']`, n=7,11,15,23 (root+leaf) and n=24 (leaf only --
-    no stored root run at n=24; see `rank1_sites` below).
     """
     rows = [r for r in _shape_lumped() if r['sector'] == 'mixed']
     by_n = {r['n']: r for r in rows}
@@ -303,21 +304,18 @@ def amplitude_data(q=2):
     lnA_leaf = mu * leaf_T / (ns - 1) - ln1000
     lnA_root = mu * root_T / (ns - 1) - ln1000
 
-    #: (root_site_suffix or None, leaf_site_suffix) -- same table as the old
-    #: script; n=24 has no stored root spectral run.
-    rank1_sites = {7: ('site0', 'site6'), 11: ('site0', 'site5'),
-                   15: ('site0', 'site14'), 23: ('site0', 'site11'),
-                   24: (None, 'site23')}
+    amp = json.load(open(f'{TREE}/reference/amplitude.json'))
     rank1_root_n, rank1_root_ln = [], []
     rank1_leaf_n, rank1_leaf_ln = [], []
-    for n, (rs, ls) in rank1_sites.items():
-        if rs:
-            d = json.load(open(f'{TREE}/results/spectral/spectral_n{n}_mixed_{rs}.json'))
-            rank1_root_n.append(n)
-            rank1_root_ln.append(math.log(d['modes'][0]['contrib_l1']))
-        d = json.load(open(f'{TREE}/results/spectral/spectral_n{n}_mixed_{ls}.json'))
-        rank1_leaf_n.append(n)
-        rank1_leaf_ln.append(math.log(d['modes'][0]['contrib_l1']))
+    q3_leaf_n, q3_leaf_ln = [], []
+    for r in amp['rows']:
+        if r['q'] == q:
+            if r.get('ln_A1_root') is not None:
+                rank1_root_n.append(r['n']); rank1_root_ln.append(r['ln_A1_root'])
+            if r.get('ln_A1_leaf') is not None:
+                rank1_leaf_n.append(r['n']); rank1_leaf_ln.append(r['ln_A1_leaf'])
+        if r['q'] == 3 and r.get('ln_A1_leaf') is not None:
+            q3_leaf_n.append(r['n']); q3_leaf_ln.append(r['ln_A1_leaf'])
 
     return dict(
         n=ns, lnA_root=lnA_root, lnA_leaf=lnA_leaf,
@@ -325,8 +323,10 @@ def amplitude_data(q=2):
         rank1_root_ln=np.array(rank1_root_ln, float),
         rank1_leaf_n=np.array(rank1_leaf_n, float),
         rank1_leaf_ln=np.array(rank1_leaf_ln, float),
+        q3_leaf_n=np.array(q3_leaf_n, float),
+        q3_leaf_ln=np.array(q3_leaf_ln, float),
         src='families/graphs/tree/results/{shape_lumped_merged,pattern_series}.json'
-            ' (exact T, mu(n)); results/spectral/*.json (rank-1 contrib_l1)')
+            ' (exact T, mu(n)); reference/amplitude.json (exact rank-1 ln A1)')
 
 
 # ======================================= 6. notions.json (antidepth/addweak/relstrong)

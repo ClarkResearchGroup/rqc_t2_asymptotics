@@ -41,9 +41,11 @@ EPISTEMIC STATUS, PER FIGURE (also stated in each function's own docstring):
   form_tree_amplitude    EXACT dots: ln(A_eff), root and leaf probes,
                         MEASURED T (no model line is drawn -- see that
                         function's own docstring for why). OPEN markers:
-                        the top ARPACK mode's own ln(contrib_l1), a
-                        SEPARATE exact quantity, not a form. Right panel is
-                        NOT a form-vs-exact residual; it is the gap between
+                        the EXACT rank-1 amplitude ln A1 (root/leaf, q=2,
+                        plus leaf, q=3), from exact enumeration and a
+                        converged lumped Lanczos -- a SEPARATE exact
+                        quantity, not a form. Right panel is NOT a
+                        form-vs-exact residual; it is the gap between
                         these two exact-ish quantities (see docstring).
 """
 import math
@@ -277,29 +279,31 @@ def fig_muq():
 def fig_amplitude(q=2):
     """`ln(A_eff) = mu(n) T(n)/(n-1) - ln(1e3)` vs `log2(n)`, q=2, root and
     argmax-leaf probes -- EXACT dots, both `mu(n)` and `T(n)` measured
-    (`tree_series.amplitude_data`).  OPEN markers: `ln(contrib_l1)` of the
-    TOP ARPACK mode at the same (n, site) -- a SEPARATE exact quantity
-    (rank-1 truncation of the same expansion), not a model.
+    (`tree_series.amplitude_data`).  OPEN markers: the EXACT rank-1 amplitude
+    `ln A1 = ln(f_1(b_v) * E_pi|f_1|)`, from exact enumeration (n<=15) and a
+    converged lumped Lanczos (n=23,24,31) (`reference/amplitude.json`,
+    `mn_exact_tight.md`, `amp_reconcile_tight.md`) -- a SEPARATE exact
+    quantity (rank-1 truncation of the same expansion), not a model. A third
+    q=3 leaf series (triangles) is included for cross-q comparison
+    (`mn_arity_tight.md`).
 
-    NO FORM/MODEL LINE IS DRAWN.  The amplitude has a DERIVED structure
-    (`scaling_tight.md`: it is what carries the `log n` in `T ~ n log n`,
-    the gap itself being n-independent) but only a MEASURED exponent -- there
-    is no closed form for `A_eff(n)` to draw as a line, per that file's own
-    account, and drawing one would overstate what is established.
+    NO FORM/MODEL LINE IS DRAWN. The growth law of `ln A1` in `n` is open
+    (q=2 increments still growing at n=31; q=3 leaf increments nearly
+    constant) -- there is no closed form to draw as a line.
 
-    RIGHT PANEL IS NOT A FORM-VS-EXACT RESIDUAL.  It is
-    `|ln(contrib_l1) - ln(A_eff)|` -- the gap between the two EXACT-ish
-    quantities on the left panel (rank-1 mode amplitude vs the full
-    multi-mode effective amplitude), at the n where both are available.
-    The mode expansion is non-normal (`scaling_tight.md`: sub-leading modes
-    can be 20-50x the leading one and mostly cancel), so this gap can be
-    large in either direction -- it measures how much rank-1 truncation
-    misses, not a formula's error.
+    RIGHT PANEL IS NOT A FORM-VS-EXACT RESIDUAL. It is
+    `|ln A1 - ln(A_eff)|` -- the gap between the two EXACT-ish quantities on
+    the left panel (rank-1 amplitude vs the full multi-mode effective
+    amplitude), at the n where both are available. The mode expansion is
+    non-normal (`scaling_tight.md`: sub-leading modes can be 20-50x the
+    leading one and mostly cancel), so this gap can be large in either
+    direction -- it measures how much rank-1 truncation misses, not a
+    formula's error.
     """
     d = S.amplitude_data(q)
     n = d['n']
     fig, (axL, axR) = _panels()
-    C_ROOT, C_LEAF = Q_COLOUR[2], '#c00000'
+    C_ROOT, C_LEAF, C_Q3 = Q_COLOUR[2], '#c00000', Q_COLOUR[3]
 
     axL.plot(np.log2(n), d['lnA_root'], '.', color=C_ROOT, ms=FS.MS, zorder=3)
     axL.plot(np.log2(n), d['lnA_leaf'], '.', color=C_LEAF, ms=FS.MS, zorder=3)
@@ -307,6 +311,8 @@ def fig_amplitude(q=2):
               mec=C_ROOT, ms=FS.MS * 1.1, mew=1.3, zorder=4)
     axL.plot(np.log2(d['rank1_leaf_n']), d['rank1_leaf_ln'], 'o', mfc='none',
               mec=C_LEAF, ms=FS.MS * 1.1, mew=1.3, zorder=4)
+    axL.plot(np.log2(d['q3_leaf_n']), d['q3_leaf_ln'], '^', mfc='none',
+              mec=C_Q3, ms=FS.MS * 1.1, mew=1.3, zorder=4)
 
     def _resid(rank1_n, rank1_ln, eff_n, eff_ln, color):
         eff = dict(zip(eff_n.astype(int), eff_ln))
@@ -325,11 +331,13 @@ def fig_amplitude(q=2):
     keys = [Patch(facecolor=C_ROOT, label='root probe'),
             Patch(facecolor=C_LEAF, label='leaf probe (argmax)'),
             FS.exact_key(r'exact $\ln A_{\rm eff}$ (from exact $T$)'),
-            FS.big_key('exact rank-1 $\\ln(\\mathrm{contrib\\_l1})$')]
+            FS.big_key('exact rank-1 $\\ln A_1$ ($q=2$)'),
+            Line2D([0], [0], marker='^', mfc='none', mec=C_Q3, mew=1.3,
+                   ls='none', ms=FS.MS * 1.1, label='exact rank-1 $\\ln A_1$, leaf ($q=3$)')]
     FS.legend(axL, keys, loc='upper left', title=f'$q={q}$')
     axL.set_xlabel(r'$\log_2 n$'); axR.set_xlabel(r'$\log_2 n$')
     axL.set_ylabel(r'$\ln A$')
-    axR.set_ylabel(r'$|\ln(\mathrm{contrib\_l1})-\ln A_{\rm eff}|$'
+    axR.set_ylabel(r'$|\ln A_1-\ln A_{\rm eff}|$'
                     '\n(rank-1 vs effective; NOT a form residual)')
     FS.logminor(axR, 'y')
     for ax in (axL, axR):

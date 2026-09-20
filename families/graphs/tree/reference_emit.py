@@ -473,6 +473,131 @@ def emit_spectral():
 
 
 # ---------------------------------------------------------------------------
+# 5. amplitude.json -- exact rank-1 (R1) amplitude ln A1, complete binary
+#    (q=2) and ternary (q=3) trees, root and deepest-leaf normalisations.
+#    Route A = full enumeration (n<=15); Route B = Stab(v)-lumped two-pass
+#    Lanczos (n=23,24,31), converged (resid column) unless noted.
+# ---------------------------------------------------------------------------
+
+def emit_amplitude():
+    import math
+
+    def _try(path):
+        p = os.path.join(RESULTS, path)
+        return _load(p) if os.path.exists(p) else None
+
+    rows = []
+
+    # q=2 complete/incomplete trees, n=7,11,15 (Route A, full enumeration).
+    for n in (7, 11, 15):
+        d = _try(f'mn_exact/route_a_n{n}.json')
+        if d is None:
+            continue
+        rows.append({
+            'q': 2, 'n': n, 'route': 'A_full_enumeration',
+            'A1_root': d.get('A1_root'), 'A1_leaf': d.get('A1_leaf'),
+            'ln_A1_root': math.log(d['A1_root']) if d.get('A1_root') else None,
+            'ln_A1_leaf': d.get('ln_A1_leaf'),
+            'source': f'results/mn_exact/route_a_n{n}.json',
+        })
+
+    # q=2, n=23 (Route B, both root and leaf in one file).
+    d = _try('mn_exact/route_b_n23.json')
+    if d is not None:
+        rows.append({
+            'q': 2, 'n': 23, 'route': 'B_lumped_lanczos',
+            'status': d.get('status'),
+            'A1_root': d.get('A1_root'), 'A1_leaf': d.get('A1_leaf'),
+            'ln_A1_root': math.log(d['A1_root']) if d.get('A1_root') else None,
+            'ln_A1_leaf': d.get('ln_A1_leaf'),
+            'source': 'results/mn_exact/route_b_n23.json',
+        })
+
+    # q=2, n=24 and n=31 (Route B, separate root/leaf lanczos files).
+    for n in (24, 31):
+        rt = _try(f'mn_exact/lanczos_n{n}_root.json')
+        lf = _try(f'mn_exact/lanczos_n{n}_leaf.json')
+        if rt is None and lf is None:
+            continue
+        row = {'q': 2, 'n': n, 'route': 'B_lumped_lanczos'}
+        if rt is not None:
+            row['A1_root'] = rt.get('A1_v')
+            row['ln_A1_root'] = math.log(rt['A1_v']) if rt.get('A1_v') else None
+            row['root_resid'] = rt.get('resid')
+        if lf is not None:
+            row['A1_leaf'] = lf.get('A1_v')
+            row['ln_A1_leaf'] = math.log(lf['A1_v']) if lf.get('A1_v') else None
+            row['leaf_resid'] = lf.get('resid')
+        row['source'] = [p for p, ok in
+                          ((f'results/mn_exact/lanczos_n{n}_root.json', rt),
+                           (f'results/mn_exact/lanczos_n{n}_leaf.json', lf))
+                          if ok is not None]
+        rows.append(row)
+
+    # q=3 leaf, n=7,15 (Route A, mn_arity.py) and n=31 (Route B lanczos,
+    # root/leaf disagree ~29% on N per mn_arity_tight.md -- both kept).
+    for n in (7, 15):
+        d = _try(f'mn_arity/route_a_q3_n{n}.json')
+        if d is None:
+            continue
+        rows.append({
+            'q': 3, 'n': n, 'route': 'A_full_enumeration',
+            'A1_root': d.get('A1_root'), 'A1_leaf': d.get('A1_leaf'),
+            'ln_A1_root': math.log(d['A1_root']) if d.get('A1_root') else None,
+            'ln_A1_leaf': d.get('ln_A1_leaf'),
+            'source': f'results/mn_arity/route_a_q3_n{n}.json',
+        })
+
+    rt = _try('mn_arity/lanczos_d2_q3_n31_root.json')
+    lf = _try('mn_arity/lanczos_d2_q3_n31_leaf.json')
+    if rt is not None or lf is not None:
+        row = {'q': 3, 'n': 31, 'route': 'B_lumped_lanczos',
+               'note': 'root/leaf N estimates disagree ~29% at this point (mn_arity_tight.md); both kept, value uncertain'}
+        if rt is not None:
+            row['A1_root'] = rt.get('A1_v')
+            row['ln_A1_root'] = math.log(rt['A1_v']) if rt.get('A1_v') else None
+            row['root_resid'] = rt.get('resid')
+        if lf is not None:
+            row['A1_leaf'] = lf.get('A1_v')
+            row['ln_A1_leaf'] = math.log(lf['A1_v']) if lf.get('A1_v') else None
+            row['leaf_resid'] = lf.get('resid')
+        row['source'] = [p for p, ok in
+                          (('results/mn_arity/lanczos_d2_q3_n31_root.json', rt),
+                           ('results/mn_arity/lanczos_d2_q3_n31_leaf.json', lf))
+                          if ok is not None]
+        rows.append(row)
+
+    obj = {
+        'family': 'graphs/tree',
+        'notion': 'additive_strong_R1_amplitude',
+        'generated_by': 'families/graphs/tree/reference_emit.py',
+        'law': 'eps(T) -> A1(v)*lambda1^T exactly (no fitted 1/2 factor); '
+               'A1(v) = |f_1(v)| * E_pi|f_1|, f_1 the unit-pi-norm slow-mode '
+               'eigenfunction (amp_reconcile_tight.md)',
+        'growth_law_status': 'OPEN: q=2 root/leaf per-doubling increments of '
+            'ln A1 are still growing at n=31 (three points fit a*h^2, n^0.3, '
+            'or a slowly-saturating a*h); q=3 leaf increments are nearly '
+            'constant, supporting a*log2(n) with a~3.8 at q=3. The earlier '
+            '"ln A ~ 3.8 ln n" statement (spectral.py rank-1 Ritz modes, '
+            '60-step unconverged Krylov) does not hold: mn_exact_tight.md, '
+            'mn_arity_tight.md, amp_reconcile_tight.md.',
+        'incomplete_tree_argmax': 'On incomplete trees (n=11,23,24) the '
+            'max-A1 site is a shallow-side leaf, not the deepest leaf '
+            '(n=23 site 11: A1=13285; n=24 site 12: A1=20317); only complete '
+            'trees (n=7,15,31) form a clean scaling sequence.',
+        'sources': [
+            'families/graphs/tree/mn_exact_tight.md',
+            'families/graphs/tree/amp_reconcile_tight.md',
+            'families/graphs/tree/mn_arity_tight.md',
+            'families/graphs/tree/results/mn_exact/*.json',
+            'families/graphs/tree/results/mn_arity/*.json',
+        ],
+        'rows': rows,
+    }
+    _write('amplitude.json', obj)
+
+
+# ---------------------------------------------------------------------------
 
 def load(name):
     """Loader for downstream code: reference_emit.load('mu_series') etc."""
@@ -492,4 +617,5 @@ if __name__ == '__main__':
         emit_walk_fpp(shape_rows)
         emit_spectral()
         emit_notions()
+        emit_amplitude()
     print(f'done in {time.time() - t0:.1f}s')

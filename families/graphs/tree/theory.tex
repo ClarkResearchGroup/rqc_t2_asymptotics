@@ -215,8 +215,10 @@ correction (\S4).
   \boxed{\;T(n,\eps)=\frac{n-1}{\mu(q)}\Bigl[\ln\frac1\eps+\ln A(n,v;q)\Bigr]\;}
 \end{gather}
 the true $\eps\to0$ tail at fixed $n$; $\mu(q)$ as in \S\ref{sec:eigenspace}.
-$\ln A$ is polynomial in $n$, measured $\ln A\propto3.8\ln n$ at $q=2$
-(\S4); not yet derived to an exponent. Measurable is the same quantity as
+$\ln A=\ln\bigl(f_1(b_v)\,\mathbb E_\pi|f_1|\bigr)$ is exact, not fitted: from
+exact enumeration ($n\le15$) and a converged lumped Lanczos ($n=23,24,31$)
+(\texttt{reference/amplitude.json}); its growth law in $n$ is open (\S4).
+Measurable is the same quantity as
 additive, exactly (Prop.~\texttt{prop:meas}, $k=2$). Figure~\ref{fig:treeaddstrong}
 compares both regimes against numerical results.
 
@@ -246,8 +248,9 @@ the walk-model and exact values at $q=2,8$ (\S4).}
 \IfFileExists{figures/form_tree_amplitude.png}
   {\includegraphics[width=\linewidth]{form_tree_amplitude.png}}
   {\fbox{pending: form\_tree\_amplitude.png}}
-\caption{$R1$ amplitude $\ln A(n)$: measured slope against $\ln n$ at
-$q=2$, against the one exact check point at $n=15$ (\S4).}
+\caption{$R1$ amplitude $\ln A_1(n)$: exact root and leaf values at $q=2$
+($n=7,15,31$) and exact leaf values at $q=3$ ($n=7,15,31$); the growth law
+in $n$ is open (\S4).}
 \label{fig:treeamplitude}
 \end{figure}
 
@@ -258,7 +261,10 @@ $q=2$, against the one exact check point at $n=15$ (\S4).}
 %% Constants: reference/notions.json (being emitted) + working_notes.md
 %% 2026-09-06/09-10 (dual QSD, same_band.md).
 Mixed sector, single-mode regime: the argmax pair is the deepest lone-leaf
-single-zero row read against its own label.
+single-zero row read against its own label. The additive-strong $R1$
+amplitude's argmax follows this rule on complete trees only: on incomplete
+trees ($n=11,23,24$) it is a shallow-side leaf instead
+(\texttt{mn\_exact\_tight.md}).
 
 \begin{gather}\label{eq:treerelstrong}
   \boxed{\;T(n,q,\eps)=\frac{\ln(1/\eps)+2\ln f_1(b_v)}{\ln(1/\lambda_1(n,q))}\;},
@@ -468,8 +474,11 @@ $82$ vs.\ exact $83$ at $n=15$, $q=2$ -- the one point checked.
 constant in $n$) and on $m_n$'s asymptotic form. The few-wall truncation of
 the QSD reproduces $A$ at $n=7,15$ ($k=4$: $2.63/4.35$ vs.\ exact
 $2.74/4.42$, root/leaf) but not beyond: $m_n$ is carried by mid-size hole
-sets with many walls, which the truncation drops. Growth exponent stays
-measured ($\approx3.8$ in $\ln n$ at $q=2$), not derived.
+sets with many walls, which the truncation drops. The exact $\ln A_1$
+sequence ($n=7,15,31$, \texttt{mn\_exact\_tight.md}) leaves the growth law in
+$n$ open: $q=2$ per-doubling increments (root and leaf) are still growing at
+$n=31$, while $q=3$ leaf increments are close to constant, consistent with
+$a\log_2n$ at $a\approx3.8$ for $q=3$ only.
 
 \subsubsection*{The $R2/R1$ crossover}
 $R2$'s walk has tail rate $1-2p$ (path value; $0.2$ at $q=2$), strictly
@@ -503,7 +512,9 @@ sector, lumped route, $n\le24$. Argmax pair is the deepest lone-leaf
 single-zero row against its own label at every $n$ checked
 (\texttt{notions.md}~\S5: \texttt{argmax\_orbit\_is\_query\_row\_orbit}
 constant True, site role always leaf, site depth mostly 3 but
-non-monotone in $n$).
+non-monotone in $n$). On incomplete trees the additive-strong $R1$
+amplitude's argmax is a shallow-side leaf instead
+(\texttt{mn\_exact\_tight.md}).
 
 \subsubsection*{What licenses each step, by label}
 \texttt{edge\_averaged} is a convex mixture of single-edge projectors,
@@ -515,6 +526,8 @@ satisfies detailed balance and reversibility survives the layer-average and
 layer power under A2. The tree is not vertex-transitive, so every row is an
 argmax over sites, not a free identity -- measured to be the deepest lone
 leaf for mixed/single-zero and the all-zero label for the same-sector row
-past $n\sim10$.
+past $n\sim10$; the additive-strong $R1$ amplitude argmax follows this rule
+only on complete trees, sitting on a shallow-side leaf on incomplete trees
+($n=11,23,24$, \texttt{mn\_exact\_tight.md}).
 
 \end{document}

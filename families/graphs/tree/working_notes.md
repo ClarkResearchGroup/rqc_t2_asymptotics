@@ -453,3 +453,49 @@ Wins: v*(a,b) (branching-random-walk speed) is the derived n log n coefficient; 
 Negatives: no Koenigs resonance (alpha = mu/g < beta by 2x); per-level QSD ratio route unsupported (rho_level_tight.md: k<=4 unresolved at n>=31, n=15 predicts 4.9 vs 3.8); >=3-wall share of m_n grows with n.
 Still measured, not derived: mixed deep-tail exponent (~3.8 ln n), anticoncentration band amplitude 0.146n+1.35, additive-weak ln A = 0.42, strong-relative offset.
 Next candidate: exact m_n at n = 23, 31 from an Aut-lumped subset chain, to pin the deep-tail exponent.
+
+## 2026-09-20 — exact rank-1 amplitude
+
+`spectral.py`'s rank-1 numbers (the "~3.8 ln n" ln A exponent quoted above and
+in scaling_tight.md/theory.tex) were wrong: it ranks its 60-step
+Arnoldi/ARPACK eigenvalues by raw magnitude and calls the top one "rank 1"
+with no check that its *eigenvector* converged. Near the spectrum's top,
+subtree symmetry packs eigenvalues into tight clusters (root: an exact
+near-degenerate pair; n=23 site 11: four eigenvalues with gap 0.335-0.459)
+that 60 Krylov vectors cannot resolve. Two concrete failures: at n=31 root,
+Arnoldi returns a spurious complex-conjugate "mode 0" (arpack_diff 7.6e-4,
+not converged) instead of ARPACK's real top eigenvalue; at n=23 site 11 the
+eigenvalue is correct but the Ritz vector is contaminated by neighbors
+20-30x its amplitude, undershooting the truth by that factor.
+
+`mn_exact.py` (`dual_qsd`/`qsd_markov`, exact enumeration) and
+`mn_exact.py --stage lanczos` (Stab(v)-lumped two-pass Lanczos, one
+eigenvector converged deliberately, checked to 1e-9/1e-10 against the exact
+route) avoid both failure modes. Two formula fixes went with this: (1) the
+normalisation `N = -phi0/f1(0)` (phi0 the dual QSD's absorption rate at the
+boundary, f1(0) the slow-mode eigenfunction at the reference site); (2)
+`m_n = [(N^2+phi0^2)(q^(2n)-1)+1]/q^n`, replacing an ad hoc estimate.
+`mn_exact.py`'s `phi0 = 1/(2^n+1)` is a q=2 coincidence, not general -- the
+correct form, checked against the independent QSD-flux definition, is
+`phi0 = 1/(q^n+1)` (mn_arity_tight.md); the arity sweep also found
+`shape_lumped.py`'s shape combinatorics hard-wired to <=2 children, silently
+reproducing the binary shape count on a d=3 build, fixed by rewriting the
+multiset recursion.
+
+Cap violations hit along the way: n=24 root Lanczos has an Arnoldi clock bug
+that logged 1980 s wall (the run itself finished; the timer did not); n=31
+leaf Lanczos was killed at 641 s (over the 600 s cap) and its stored result
+is the approximate one flagged in mn_exact_tight.md (residual 5e-8, N
+agreement 1e-4, vs 1e-15/3e-9 elsewhere); q=8, n=15 (`mn_arity.py`) was
+killed at the 600 s cap with no partial result (dense `eigsh`, no
+checkpoint).
+
+Corrected `ln A1`, exact: mn_exact_tight.md (q=2, n=7,11,15,23,24,31,
+root/leaf), amp_reconcile_tight.md (q=2 complete-tree summary + doubling
+increments), mn_arity_tight.md (arity d and dimension q sweeps, q=3 leaf to
+n=31). Result files: `results/mn_exact/*.json`, `results/mn_arity/*.json`,
+emitted to `reference/amplitude.json` by `reference_emit.py:emit_amplitude`.
+The growth law of ln A1 in n is open (q=2 increments still growing at n=31;
+q=3 leaf increments nearly constant). theory.tex, scaling_tight.md and the
+`form_tree_amplitude.png` figure now state and plot this instead of the
+spectral.py number.

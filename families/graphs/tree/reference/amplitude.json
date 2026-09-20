@@ -1,0 +1,124 @@
+{
+ "family": "graphs/tree",
+ "notion": "additive_strong_R1_amplitude",
+ "generated_by": "families/graphs/tree/reference_emit.py",
+ "law": "eps(T) -> A1(v)*lambda1^T exactly (no fitted 1/2 factor); A1(v) = |f_1(v)| * E_pi|f_1|, f_1 the unit-pi-norm slow-mode eigenfunction (amp_reconcile_tight.md)",
+ "growth_law_status": "OPEN: q=2 root/leaf per-doubling increments of ln A1 are still growing at n=31 (three points fit a*h^2, n^0.3, or a slowly-saturating a*h); q=3 leaf increments are nearly constant, supporting a*log2(n) with a~3.8 at q=3. The earlier \"ln A ~ 3.8 ln n\" statement (spectral.py rank-1 Ritz modes, 60-step unconverged Krylov) does not hold: mn_exact_tight.md, mn_arity_tight.md, amp_reconcile_tight.md.",
+ "incomplete_tree_argmax": "On incomplete trees (n=11,23,24) the max-A1 site is a shallow-side leaf, not the deepest leaf (n=23 site 11: A1=13285; n=24 site 12: A1=20317); only complete trees (n=7,15,31) form a clean scaling sequence.",
+ "sources": [
+  "families/graphs/tree/mn_exact_tight.md",
+  "families/graphs/tree/amp_reconcile_tight.md",
+  "families/graphs/tree/mn_arity_tight.md",
+  "families/graphs/tree/results/mn_exact/*.json",
+  "families/graphs/tree/results/mn_arity/*.json"
+ ],
+ "rows": [
+  {
+   "q": 2,
+   "n": 7,
+   "route": "A_full_enumeration",
+   "A1_root": 2.385209745381579,
+   "A1_leaf": 5.668663426313974,
+   "ln_A1_root": 0.8692870640297142,
+   "ln_A1_leaf": 1.734953362670132,
+   "source": "results/mn_exact/route_a_n7.json"
+  },
+  {
+   "q": 2,
+   "n": 11,
+   "route": "A_full_enumeration",
+   "A1_root": 13.870688473287252,
+   "A1_leaf": 13.838631949655555,
+   "ln_A1_root": 2.629777870678632,
+   "ln_A1_leaf": 2.6274640977355403,
+   "source": "results/mn_exact/route_a_n11.json"
+  },
+  {
+   "q": 2,
+   "n": 15,
+   "route": "A_full_enumeration",
+   "A1_root": 15.417995010096213,
+   "A1_leaf": 83.32507897737533,
+   "ln_A1_root": 2.735535334395574,
+   "ln_A1_leaf": 4.422749572016641,
+   "source": "results/mn_exact/route_a_n15.json"
+  },
+  {
+   "q": 2,
+   "n": 23,
+   "route": "B_lumped_lanczos",
+   "status": "converged",
+   "A1_root": 1214.1118867209827,
+   "A1_leaf": 204.88489713146456,
+   "ln_A1_root": 7.1017681310637215,
+   "ln_A1_leaf": 5.32244834404345,
+   "source": "results/mn_exact/route_b_n23.json"
+  },
+  {
+   "q": 2,
+   "n": 24,
+   "route": "B_lumped_lanczos",
+   "A1_root": 1575.2738063260258,
+   "ln_A1_root": 7.362184381436759,
+   "root_resid": 3.723919732016901e-14,
+   "A1_leaf": 457.9982327486843,
+   "ln_A1_leaf": 6.126865325479414,
+   "leaf_resid": 2.8743024469894707e-15,
+   "source": [
+    "results/mn_exact/lanczos_n24_root.json",
+    "results/mn_exact/lanczos_n24_leaf.json"
+   ]
+  },
+  {
+   "q": 2,
+   "n": 31,
+   "route": "B_lumped_lanczos",
+   "A1_root": 155.14316836834308,
+   "ln_A1_root": 5.044348357494015,
+   "root_resid": 1.073879069596596e-15,
+   "A1_leaf": 2402.98872243163,
+   "ln_A1_leaf": 7.784468542605036,
+   "leaf_resid": 5.482698975455143e-08,
+   "source": [
+    "results/mn_exact/lanczos_n31_root.json",
+    "results/mn_exact/lanczos_n31_leaf.json"
+   ]
+  },
+  {
+   "q": 3,
+   "n": 7,
+   "route": "A_full_enumeration",
+   "A1_root": 4.722738935203187,
+   "A1_leaf": 22.418143294727546,
+   "ln_A1_root": 1.5523889141804879,
+   "ln_A1_leaf": 3.109870599528138,
+   "source": "results/mn_arity/route_a_q3_n7.json"
+  },
+  {
+   "q": 3,
+   "n": 15,
+   "route": "A_full_enumeration",
+   "A1_root": 46.04323354772581,
+   "A1_leaf": 891.224661124012,
+   "ln_A1_root": 3.8295808148306483,
+   "ln_A1_leaf": 6.792596540607949,
+   "source": "results/mn_arity/route_a_q3_n15.json"
+  },
+  {
+   "q": 3,
+   "n": 31,
+   "route": "B_lumped_lanczos",
+   "note": "root/leaf N estimates disagree ~29% at this point (mn_arity_tight.md); both kept, value uncertain",
+   "A1_root": 386.4897301260598,
+   "ln_A1_root": 5.957105296202418,
+   "root_resid": 6.62356719962821e-16,
+   "A1_leaf": 39711.51340275987,
+   "ln_A1_leaf": 10.589396434775553,
+   "leaf_resid": 1.585774481309748e-11,
+   "source": [
+    "results/mn_arity/lanczos_d2_q3_n31_root.json",
+    "results/mn_arity/lanczos_d2_q3_n31_leaf.json"
+   ]
+  }
+ ]
+}

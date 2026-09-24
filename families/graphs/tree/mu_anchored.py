@@ -51,7 +51,9 @@ import scipy.sparse.linalg as spla
 from math import comb
 
 
-TARGETS = {0.4: 0.3392, 0.3: 0.55237, 4 / 17: 0.67173, 8 / 65: 0.8497}
+from mu_ref import MU
+
+TARGETS = {q / (q * q + 1): mu for q, mu in MU.items()}   # keyed by p
 
 
 # ---------------------------------------------------------------- geometry --

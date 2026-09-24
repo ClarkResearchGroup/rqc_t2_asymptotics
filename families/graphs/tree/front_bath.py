@@ -57,7 +57,7 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
-MU = {2: 0.3392, 3: 0.55237, 4: 0.67173, 8: 0.8497}
+from mu_ref import MU
 
 
 def rates(q):

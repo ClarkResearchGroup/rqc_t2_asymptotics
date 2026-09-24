@@ -34,6 +34,8 @@ import scipy.sparse.linalg as spla
 from fractions import Fraction
 import sympy as sy
 
+from mu_ref import MU
+
 
 def p_of_q(q):
     return q / (q**2 + 1.0)
@@ -296,7 +298,7 @@ def summary(coeffs, route1_fits):
     print(f"  n=15 route-1 fit   : c3={route1_fits[15][0]:.6f}, c4={route1_fits[15][1]:.4f}"
           "  (finite-size shifted; not the n->inf limit)")
 
-    true_mu = {2: 0.3363, 3: 0.55237, 4: 0.67173}
+    true_mu = {q: MU[q] for q in (2, 3, 4)}
     c3, c4 = route1_fits[15][0], route1_fits[15][1]  # use n=15 as best finite-n estimate
     print(f"\n  Using n=15 route-1 (c3={c3:.4f}, c4={c4:.4f}) series at q=2,3,4:")
     print(f"  {'q':>3} {'exact mu':>10} {'p3-series':>10} {'p4-series':>10} "

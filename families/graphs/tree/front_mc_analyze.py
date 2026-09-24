@@ -4,7 +4,7 @@ import numpy as np
 from scipy import stats
 
 RESDIR = 'results/front_mc'
-MU = {2: 0.3363, 8: 0.8497}
+from mu_ref import MU
 
 
 def rate_a(q):

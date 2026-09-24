@@ -9,7 +9,7 @@ import glob
 
 import numpy as np
 
-MU = {2: 0.3392, 3: 0.55237, 4: 0.67173, 8: 0.8497}
+from mu_ref import MU
 
 # q_sweep.md section 4, leaf 7->15 increment (nats)
 LEAF_7_15 = {2: 2.673, 3: 3.292, 4: 3.677, 8: 4.193}

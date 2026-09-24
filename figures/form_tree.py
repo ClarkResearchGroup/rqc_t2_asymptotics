@@ -31,8 +31,8 @@ EPISTEMIC STATUS, PER FIGURE (also stated in each function's own docstring):
                         (modelA_single at v=n-1) -- deliberately the naive
                         assumption this time, since the deepest leaf IS the
                         probe by construction here. Nothing fitted.
-  form_tree_muq         EXACT dots: mu(q) at q=2,3,4,8 (n=31/63-converged
-                        best estimate, hand-transcribed from mu_series.md,
+  form_tree_muq         EXACT dots: mu(q) at q=2,3,4,8 (TTN-DMRG n=255
+                        value, tree_series.MU_EXACT from ttn_dmrg_tight.md,
                         not re-derived here). MODEL: the p^4 series (solid)
                         plus its p^2/p^3 truncations (thin) -- an
                         independent small-p expansion, NOT fitted to these

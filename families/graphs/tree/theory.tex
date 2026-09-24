@@ -48,19 +48,19 @@ against exact data at $q=3,4,8$. Depths in layers (one layer = one gate).
 \multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
 \midrule
 \multicolumn{2}{l}{spectral gap}
-  & $1-\lambda_1 = 0.3392/(n-1) + o(n^{-1})$ \\
+  & $1-\lambda_1 = 0.33777/(n-1) + o(n^{-1})$ \\
 \midrule
 \multicolumn{2}{l}{anticoncentration $=$ relative, weak}
-  & $2.95(n-1)\bigl[\ln(1/\eps)+\ln(0.146\,n+1.35)\bigr]$ \\
+  & $2.96(n-1)\bigl[\ln(1/\eps)+\ln(0.146\,n+1.35)\bigr]$ \\
 \midrule
 \multirow{2}{*}{weak}
-  & additive $=$ measurable & $2.95(n-1)\bigl[\ln(1/\eps)+0.42\bigr]$ \\
+  & additive $=$ measurable & $2.96(n-1)\bigl[\ln(1/\eps)+0.42\bigr]$ \\
   & relative & (merged into anticoncentration above) \\
 \midrule
 \multirow{3}{*}{strong}
   & additive   & \eqref{eq:treeaddstrongR2}, \eqref{eq:treeaddstrongR1} \\
   & measurable & same as additive \\
-  & relative   & $2.95(n-1)\bigl[\ln(1/\eps)+0.693\,n+O(\ln n)\bigr]$ \\
+  & relative   & $2.96(n-1)\bigl[\ln(1/\eps)+0.693\,n+O(\ln n)\bigr]$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -71,8 +71,8 @@ $n\lesssim100$, $\eps\sim10^{-3}$ regime actually reported, is
 $T/(n-1)=Q_{1-\eps}(\text{walk FPT},\,2h\text{ edges})$ with per-doubling
 cost $\to v^*(2)=6.45$ (branching-random-walk velocity, root probe,
 \S\ref{sec:addstrong}); $R1$, the true $\eps\to0$ tail at fixed
-$n$, is $T=\frac{n-1}{0.3392}[\ln(1/\eps)+\ln A]$, i.e.\ prefactor
-$1/\mu(2)=2.95$ (\texttt{reference/addstrong.json},
+$n$, is $T=\frac{n-1}{0.33777}[\ln(1/\eps)+\ln A]$, i.e.\ prefactor
+$1/\mu(2)=2.96$ (\texttt{reference/addstrong.json},
 \texttt{reference/mu\_series.json}). Measurable is the same quantity as
 additive exactly (Prop.~\texttt{prop:meas}, $k=2$), and this equality also
 gives weak measurable $=$ weak additive. Anticoncentration and relative-weak
@@ -101,8 +101,8 @@ it is derived.
   \boxed{\;n\bigl(1-\lambda_1(n,q)\bigr)\;=\;\mu(q)\;}+\;O(1)
 \end{gather}
 $\mu(q)$ has no closed form; its series in $p=q/(q^2+1)$ is
-$\mu=1-p-2p^2+2p^3-2.91p^4+O(p^5)$ ($0.3353$ at $q=2$ against the
-exact $0.3392$)
+$\mu=1-p-2p^2+2p^3-2.91p^4+O(p^5)$ ($0.3353$ at $q=2$, $0.7\%$ below the
+exact $0.33777$, TTN-DMRG at $n=255$, \texttt{ttn\_dmrg\_tight.md})
 (\texttt{reference/mu\_series.json}). Figure~\ref{fig:treerate} compares
 \eqref{eq:treerate} against numerical results; Figure~\ref{fig:treemuq}
 shows the series' $q$-dependence.
@@ -113,7 +113,7 @@ shows the series' $q$-dependence.
   {\includegraphics[width=\linewidth]{form_tree_rate.png}}
   {\fbox{pending: form\_tree\_rate.png}}
 \caption{\emph{Left:} $n(1-\lambda_1)$ against $n$ at $q=2$, exact points
-against the measured plateau $\mu(2)=0.3392$. \emph{Right:} residual,
+against the plateau $\mu(2)=0.33777$. \emph{Right:} residual,
 showing the non-monotone approach discussed in \S4.}
 \label{fig:treerate}
 \end{figure}
@@ -217,7 +217,7 @@ correction (\S4).
 the true $\eps\to0$ tail at fixed $n$; $\mu(q)$ as in \S\ref{sec:eigenspace}.
 $\ln A=\ln\bigl(f_1(b_v)\,\mathbb E_\pi|f_1|\bigr)$ is exact, not fitted: from
 exact enumeration ($n\le15$) and a converged lumped Lanczos ($n=23,24,31$)
-(\texttt{reference/amplitude.json}); its growth law in $n$ is open (\S4).
+(\texttt{reference/amplitude.json}); its growth law in $n$ is bracketed, not derived (\S4).
 Measurable is the same quantity as
 additive, exactly (Prop.~\texttt{prop:meas}, $k=2$). Figure~\ref{fig:treeaddstrong}
 compares both regimes against numerical results.
@@ -371,10 +371,11 @@ term looks like.}
 \subsection{Dominant eigenspace}
 
 $\mu(n)=(n-1)(1-\lambda_1(n))$ is measured $n$-independent to $\sim3\%$
-across $n=4$--$31$ (both sectors agree to 6 digits), with a residual drift
-consistent with a limit $\mu_\infty\approx0.336$ but not settled: the
-complete-tree sequence $\mu(3,7,15,31)=0.600,0.344,0.333,0.338$ is
-non-monotone, so $1/3$ is not the limit.
+across $n=4$--$31$ (both sectors agree to 6 digits). On complete trees the
+sequence $\mu(3,7,15,31)=0.600,0.344,0.333,0.338$ is non-monotone; TTN-DMRG
+continues it to $0.3377720,0.3377740,0.3377740$ at $n=63,127,255$
+(\texttt{ttn\_dmrg\_tight.md}), so $\mu(2)=0.33777$, with
+$\mu(3)=0.552307$, $\mu(4)=0.671731$, $\mu(8)=0.849708$.
 
 \begin{center}
 \small
@@ -479,10 +480,24 @@ sequence ($n=7,15,31$, \texttt{mn\_exact\_tight.md}) leaves the growth law in
 $n$ open: $q=2$ per-doubling increments (root and leaf) are still growing at
 $n=31$, while $q=3$ leaf increments are close to constant, consistent with
 $a\log_2n$ at $a\approx3.8$ for $q=3$ only.
+\textbf{Growth law of $\ln A_1$: status (parked).} Write $\ln A_1\simeq s(q)\log_2n$.
+\emph{Exact:} $\ln A_1(\mathrm{root})=\ln(2\theta)+\ln Q(\mathrm{root}\notin S)-\ln m_n$
+up to $q^{-n}$ corrections (\texttt{ttn\_dmrg\_tight.md}); the $n=31$ near-degeneracy
+is the root-swap symmetric/antisymmetric pair, so leaf probes are rank~2.
+\emph{Derived, large $q$:} $\ln A_1(\mathrm{root})=(h-1)\ln(1/p)+h\ln2+O(p)$, leaf
+$(2h-1)\ln(1/p)+(h-1)\ln2+O(p)$, so $s\to\ln(2/p)$: the averaged (first-moment)
+mechanism with the slow root pair's stage removed; the typical value $\mu v^*$
+is ruled out at large $q$ (\texttt{largeq\_tight.md}).
+\emph{Not derived:} the $O(p)$ correction (the fit-free stage formula
+$\ln2+\ln(\nu_2/(\nu_2-\mu))$ misses it by $\approx3.4p$) and $\theta$, measured
+$0.54,0.47,0.41$ ($q=2$, $n=7,15,31$) and falling at every $q$. At $q=2,3,4$, $s$
+is bracketed, $[1.88,2.50]$, $[2.05,2.35]$, $[2.16,2.49]$, against exact
+$15\to31$ increments $2.31,2.13,2.20$; a dated held-out prediction for
+$n\ge63$ is in \texttt{prediction\_tight.md}.
 
 \subsubsection*{The $R2/R1$ crossover}
 $R2$'s walk has tail rate $1-2p$ (path value; $0.2$ at $q=2$), strictly
-below the true tail rate $\mu(q)$ ($0.336$ at $q=2$): $R2$ is not the
+below the true tail rate $\mu(q)$ ($0.338$ at $q=2$): $R2$ is not the
 $\eps\to0$ limit, only the regime holding at $\eps\sim10^{-3}$, $n\le31$,
 where $R1$ already overshoots exact $T$ by $5\%$ at $n=24$ and $20\%$ at
 $n=31$.

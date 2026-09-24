@@ -54,9 +54,9 @@ def emit_mu_series():
     # Exact large-n mu(q) = lim_n (n-1)(1-lambda_1), Aitken-extrapolated or
     # read directly off a large-n ARPACK top eigenvalue.
     exact_mu = [
-        {'q': 2, 'mu': 0.3392, 'route': 'Aitken on the monotone n=15,31,63 wall-truncated sequence 0.3331, 0.3381, 0.3390 (mu_algebraic.md); the older 0.3363 used the non-monotone n=7,15,31 triple'},
-        {'q': 3, 'mu': 0.55237, 'route': 'Aitken extrapolation (monotone, fast), wall_reformulation_notes.md line ~192'},
-        {'q': 4, 'mu': 0.67173, 'route': 'Aitken extrapolation (monotone, fast), wall_reformulation_notes.md line ~192'},
+        {'q': 2, 'mu': 0.33777405, 'route': 'TTN-DMRG (ttn_dmrg.py) (n-1)(1-lambda_1) at n=255, chi-stable to 3e-9; n=127 gives 0.33777400. Validated against ED (n=7,15, 1e-13) and the exact n=31 lumped Lanczos (0.33767938). Replaces 0.3392, an Aitken extrapolation of a wall-truncated sequence whose n=31 entry (0.3381) overshot the exact 0.33768'},
+        {'q': 3, 'mu': 0.55230701, 'route': 'TTN-DMRG (ttn_dmrg.py) (n-1)(1-lambda_1) at n=255, chi-stable to 1e-11'},
+        {'q': 4, 'mu': 0.67173073, 'route': 'TTN-DMRG (ttn_dmrg.py) (n-1)(1-lambda_1) at n=255, chi-stable to 1e-11'},
         {'q': 8, 'mu': 0.849707,
          'route': "(n-1)(1-lam) at n=23 from results/q_sweep/q8_n23_mixed_spectral_site0.json arpack_eigs[0][0]=0.9613769664698266 -> (23-1)*(1-0.9613769664698266)=0.8497067376638143"},
     ]
@@ -228,7 +228,7 @@ def emit_walk_fpp(shape_rows):
 
 
 # mu(q) values needed by c(q); reuse the exact large-n numbers from mu_series.json
-MU_EXACT = {2: 0.3392, 3: 0.55237, 4: 0.67173, 8: 0.849707}
+MU_EXACT = {2: 0.33777405, 3: 0.55230701, 4: 0.67173073, 8: 0.849707}
 
 
 # ---------------------------------------------------------------------------

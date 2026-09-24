@@ -84,7 +84,7 @@ SERIES_COEFFS = dict(c2=-2.0, c3=2.0, c4=-2.91)
 #: q_sweep.md / mu_series.md's n=31/63-converged best estimate of
 #: mu(q) = lim_n (n-1)(1-lambda_1).  Hand-transcribed (documented here, not
 #: re-derived); finite-n values (`rate_data`) approach these from below.
-MU_EXACT = {2: 0.3363, 3: 0.55237, 4: 0.67173, 8: 0.8497}
+MU_EXACT = {2: 0.33777405, 3: 0.55230701, 4: 0.67173073, 8: 0.84970774}  # TTN-DMRG n=255 (tree/ttn_dmrg_tight.md)
 
 
 def p_of_q(q):
@@ -350,9 +350,8 @@ def _notions():
 
 
 def mu_ref(q):
-    """mu(q), reference/mu_series.json's exact_large_n_mu (Aitken-extrapolated
-    large-n limit) -- NOT tree_series.MU_EXACT above, which is an older,
-    slightly different transcription used by the other four figures."""
+    """mu(q), reference/mu_series.json's exact_large_n_mu (TTN-DMRG large-n
+    limit); tree_series.MU_EXACT above carries the same values."""
     global _MU_REF
     if _MU_REF is None:
         d = _load('reference/mu_series.json')

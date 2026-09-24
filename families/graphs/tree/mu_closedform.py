@@ -137,7 +137,7 @@ def part1():
     print("  n=7 (E=6, dim 63): a full symbolic minimal polynomial over Q(q)")
     print("  needs the ~21-orbit automorphism lumping the notes describe; not")
     print("  pursued here (see module docstring) -- part 3's empirical fit")
-    print("  already matches the exact large-n mu (reference/mu_series.json).")
+    print("  already matches the exact large-n mu (reference/mu_series.json) to <0.2%.")
 
 
 # ------------------------------------------------------ PART 2: fragments

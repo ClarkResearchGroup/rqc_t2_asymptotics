@@ -55,13 +55,28 @@ the exactness `PATTERN.md`/`CONVENTIONS.md` requires before a `parallel=True`
 path may be used at all; measured to 1e-14 relative equal to the
 `parallel=False` path in `tests/test_kernels_numba.py`.
 
-WHAT WAS NOT CHANGED.  Nothing under `shared/kernels.py`, `shared/solvers.py`
-or `families/graphs/random_regular/` -- a seed run is in progress against
-those files.  This module is additive and imports `shared.kernels` read-only
-(`edge_transfer`, for the 4x4 edge kernel).  Integration into
-`shared.kernels.apply_layer` behind a flag is proposed, not applied -- see
-`families/graphs/random_regular/optimizations.md`.
+FAST PATH (edge-outer rank-2 butterfly).  For every q, `edge_transfer` in
+both sectors is exchange-symmetric in the two sites and of rank 2 on the
+symmetrized coordinates `x = (s00, s01+s10, s11)`: mixed pools
+`u = s00+s01+s10` into `((q^2-1)u, u, u)/(q^2+1)` and keeps `s11`; same-sign
+pools `g1 = s00+s11` into `((q+1)^2, (q-1)^2) g1 / (2(q^2+1))` on
+(00, 11) and `g2 = s01+s10` evenly onto (01, 10).  `transfer_factors` writes
+this as `T = Rmap @ (A @ B) @ Cmap` (`A` 3x2, `B` 2x3) and checks it against
+`edge_transfer` at dispatch.  The fast kernels loop EDGES OUTERMOST (first edge
+writes `out`, later edges accumulate; `1/|E|` is folded into `A`) and walk the
+four contiguous-stride quad elements `l, l+2^a, l+2^b, l+2^a+2^b` with no
+per-element index arithmetic or `w != 0` branch.  Parallel variant: `prange`
+over the quad index within each edge (disjoint writes per edge; edges stay
+sequential).  Summation order over edges is the same fixed order, so
+threading does not change rounding.  `RQC_NUMBA_KERNEL=old` (read per call)
+or `fast=False` forces the dense kernels, which are the test oracle.
+
+DISPATCH.  `shared.kernels.apply_layer` routes uniform edge-averaged layers
+here when `USE_NUMBA` is on (`RQC_USE_NUMBA`); this module imports
+`shared.kernels` read-only (`edge_transfer`, for the 4x4 edge kernel).
 """
+
+import os
 
 import numpy as np
 from numba import njit, prange
@@ -224,8 +239,224 @@ def _kernel_batched_parallel(Sflat, out_flat, pis, pjs, Kmat, num_edges):
             out_flat[lab, col] = scale * acc
 
 
+
+# ------------------------------------------------- rank-2 factorization (fast)
+_FACTOR_TOL = 1e-14
+_CMAP = np.array([[1., 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 1]])
+_RMAP = (0, 1, 1, 2)          # 4-vector index -> symmetrized (3,) index
+
+
+def transfer_factors(q, sector):
+    """ Closed-form rank-2 factorization `T = (A @ B @ Cmap)[Rmap]` of
+    `edge_transfer(q, sector)`, valid for every q.  On `x = (s00, s01+s10,
+    s11)`, with `r = q^2 + 1`:
+
+      mixed:  pool u = s00+s01+s10, keep s11;
+              out = ((q^2-1)/r * u, u/r, u/r, s11)
+      same:   pool g1 = s00+s11, g2 = s01+s10;
+              out = ((q+1)^2/(2r) * g1, g2/2, g2/2, (q-1)^2/(2r) * g1)
+
+    Returns `(A (3,2), B (2,3))`, or None for a sector with no closed form
+    here (the dense kernels then run).  Checked against `edge_transfer` at
+    dispatch: a mismatch is a bug in one of the two, so it raises. """
+    r = q * q + 1.0
+    if sector == 'mixed':
+        B = np.array([[1., 1, 0], [0, 0, 1]])
+        A = np.array([[(q * q - 1.0) / r, 0], [1.0 / r, 0], [0, 1.]])
+    elif sector == 'same':
+        B = np.array([[1., 0, 1], [0, 1, 0]])
+        A = np.array([[(q + 1.0) ** 2 / (2 * r), 0], [0, 0.5],
+                      [(q - 1.0) ** 2 / (2 * r), 0]])
+    else:
+        return None
+    T = K.edge_transfer(q, sector)
+    err = np.abs((A @ B @ _CMAP)[list(_RMAP)] - T).max()
+    if err > _FACTOR_TOL:
+        raise AssertionError(
+            f'transfer_factors: closed form disagrees with edge_transfer('
+            f'{q}, {sector!r}) by {err:.2e}')
+    return A, B
+
+
+# co = [B (2x3 row-major), A (3x2 row-major, already scaled by 1/|E|)].
+# Per quad (s00, s01, s10, s11): x = (s00, s01+s10, s11); v = B x; o = A v;
+# out = (o0, o1, o1, o2).  Edge 0 writes `out`, later edges accumulate.
+
+@njit(cache=True, fastmath=False)
+def _edge_single_r2(S, out, a, b, co, first):
+    N = S.shape[0]
+    sa = 1 << a
+    sb = 1 << b
+    b00 = co[0]; b01 = co[1]; b02 = co[2]
+    b10 = co[3]; b11 = co[4]; b12 = co[5]
+    a00 = co[6]; a01 = co[7]
+    a10 = co[8]; a11 = co[9]
+    a20 = co[10]; a21 = co[11]
+    for h in range(0, N, 2 * sb):
+        for mid in range(h, h + sb, 2 * sa):
+            for l in range(mid, mid + sa):
+                x0 = S[l]
+                x1 = S[l + sa] + S[l + sb]
+                x2 = S[l + sa + sb]
+                v0 = b00 * x0 + b01 * x1 + b02 * x2
+                v1 = b10 * x0 + b11 * x1 + b12 * x2
+                o00 = a00 * v0 + a01 * v1
+                o01 = a10 * v0 + a11 * v1
+                o11 = a20 * v0 + a21 * v1
+                if first:
+                    out[l] = o00
+                    out[l + sa] = o01
+                    out[l + sb] = o01
+                    out[l + sa + sb] = o11
+                else:
+                    out[l] += o00
+                    out[l + sa] += o01
+                    out[l + sb] += o01
+                    out[l + sa + sb] += o11
+
+
+@njit(cache=True, fastmath=False)
+def _layer_single_r2(S, out, pas, pbs, co):
+    for e in range(pas.shape[0]):
+        _edge_single_r2(S, out, pas[e], pbs[e], co, e == 0)
+
+
+@njit(cache=True, fastmath=False, parallel=True)
+def _edge_single_r2_par(S, out, a, b, co, first):
+    N = S.shape[0]
+    sa = 1 << a
+    sb = 1 << b
+    b00 = co[0]; b01 = co[1]; b02 = co[2]
+    b10 = co[3]; b11 = co[4]; b12 = co[5]
+    a00 = co[6]; a01 = co[7]
+    a10 = co[8]; a11 = co[9]
+    a20 = co[10]; a21 = co[11]
+    for k in prange(N >> 2):
+        x = ((k >> a) << (a + 1)) | (k & (sa - 1))      # insert 0 at bit a
+        l = ((x >> b) << (b + 1)) | (x & (sb - 1))      # insert 0 at bit b
+        x0 = S[l]
+        x1 = S[l + sa] + S[l + sb]
+        x2 = S[l + sa + sb]
+        v0 = b00 * x0 + b01 * x1 + b02 * x2
+        v1 = b10 * x0 + b11 * x1 + b12 * x2
+        o00 = a00 * v0 + a01 * v1
+        o01 = a10 * v0 + a11 * v1
+        o11 = a20 * v0 + a21 * v1
+        if first:
+            out[l] = o00
+            out[l + sa] = o01
+            out[l + sb] = o01
+            out[l + sa + sb] = o11
+        else:
+            out[l] += o00
+            out[l + sa] += o01
+            out[l + sb] += o01
+            out[l + sa + sb] += o11
+
+
+@njit(cache=True, fastmath=False)
+def _layer_single_r2_parallel(S, out, pas, pbs, co):
+    for e in range(pas.shape[0]):
+        _edge_single_r2_par(S, out, pas[e], pbs[e], co, e == 0)
+
+
+@njit(cache=True, fastmath=False)
+def _edge_batched_r2(S, out, a, b, co, first):
+    N = S.shape[0]
+    Lc = S.shape[1]
+    sa = 1 << a
+    sb = 1 << b
+    b00 = co[0]; b01 = co[1]; b02 = co[2]
+    b10 = co[3]; b11 = co[4]; b12 = co[5]
+    a00 = co[6]; a01 = co[7]
+    a10 = co[8]; a11 = co[9]
+    a20 = co[10]; a21 = co[11]
+    for h in range(0, N, 2 * sb):
+        for mid in range(h, h + sb, 2 * sa):
+            for l in range(mid, mid + sa):
+                i01 = l + sa
+                i10 = l + sb
+                i11 = l + sa + sb
+                for c in range(Lc):
+                    x0 = S[l, c]
+                    x1 = S[i01, c] + S[i10, c]
+                    x2 = S[i11, c]
+                    v0 = b00 * x0 + b01 * x1 + b02 * x2
+                    v1 = b10 * x0 + b11 * x1 + b12 * x2
+                    o00 = a00 * v0 + a01 * v1
+                    o01 = a10 * v0 + a11 * v1
+                    o11 = a20 * v0 + a21 * v1
+                    if first:
+                        out[l, c] = o00
+                        out[i01, c] = o01
+                        out[i10, c] = o01
+                        out[i11, c] = o11
+                    else:
+                        out[l, c] += o00
+                        out[i01, c] += o01
+                        out[i10, c] += o01
+                        out[i11, c] += o11
+
+
+@njit(cache=True, fastmath=False)
+def _layer_batched_r2(S, out, pas, pbs, co):
+    for e in range(pas.shape[0]):
+        _edge_batched_r2(S, out, pas[e], pbs[e], co, e == 0)
+
+
+@njit(cache=True, fastmath=False, parallel=True)
+def _edge_batched_r2_par(S, out, a, b, co, first):
+    N = S.shape[0]
+    Lc = S.shape[1]
+    sa = 1 << a
+    sb = 1 << b
+    b00 = co[0]; b01 = co[1]; b02 = co[2]
+    b10 = co[3]; b11 = co[4]; b12 = co[5]
+    a00 = co[6]; a01 = co[7]
+    a10 = co[8]; a11 = co[9]
+    a20 = co[10]; a21 = co[11]
+    for k in prange(N >> 2):
+        x = ((k >> a) << (a + 1)) | (k & (sa - 1))
+        l = ((x >> b) << (b + 1)) | (x & (sb - 1))
+        i01 = l + sa
+        i10 = l + sb
+        i11 = l + sa + sb
+        for c in range(Lc):
+            x0 = S[l, c]
+            x1 = S[i01, c] + S[i10, c]
+            x2 = S[i11, c]
+            v0 = b00 * x0 + b01 * x1 + b02 * x2
+            v1 = b10 * x0 + b11 * x1 + b12 * x2
+            o00 = a00 * v0 + a01 * v1
+            o01 = a10 * v0 + a11 * v1
+            o11 = a20 * v0 + a21 * v1
+            if first:
+                out[l, c] = o00
+                out[i01, c] = o01
+                out[i10, c] = o01
+                out[i11, c] = o11
+            else:
+                out[l, c] += o00
+                out[i01, c] += o01
+                out[i10, c] += o01
+                out[i11, c] += o11
+
+
+@njit(cache=True, fastmath=False)
+def _layer_batched_r2_parallel(S, out, pas, pbs, co):
+    for e in range(pas.shape[0]):
+        _edge_batched_r2_par(S, out, pas[e], pbs[e], co, e == 0)
+
+
+def _use_fast(fast):
+    if fast is not None:
+        return bool(fast)
+    return os.environ.get('RQC_NUMBA_KERNEL', 'fast').lower() not in (
+        'old', 'dense', '0')
+
 # ---------------------------------------------------------------- the public API
-def apply_layer_numba(S, gatesets, q, sector, out=None, parallel=False):
+def apply_layer_numba(S, gatesets, q, sector, out=None, parallel=False,
+                      fast=None):
     """ SAME signature/semantics as `shared.kernels.apply_layer`, restricted
     to edge-averaged layers (see module docstring for why).  `S` shape
     `(2,)*n` or `(2,)*n + (L,)`; `out`, if given, must not be `S` (same
@@ -239,6 +470,11 @@ def apply_layer_numba(S, gatesets, q, sector, out=None, parallel=False):
     exact to 1e-14 relative against the serial path (see
     `tests/test_kernels_numba.py`), never applied by default -- caller's
     choice, per the module docstring's determinism note.
+
+    `fast=None` (default) uses the rank-2 edge-outer kernels whenever
+    `transfer_factors` has a closed form for `sector` and `RQC_NUMBA_KERNEL` is not
+    `old`; `fast=False` / `RQC_NUMBA_KERNEL=old` forces the dense kernels
+    (the oracle); `fast=True` ignores the env var.
     """
     if out is not None and out is S:
         raise ValueError(
@@ -265,18 +501,35 @@ def apply_layer_numba(S, gatesets, q, sector, out=None, parallel=False):
     num_edges = len(edges)
 
     if out is None:
-        out = np.zeros_like(S)
+        out = np.zeros(S.shape, dtype=S.dtype)    # C-order whatever S's layout
     if not out.flags['C_CONTIGUOUS']:
         raise ValueError('apply_layer_numba: out must be C-contiguous')
+
+    factors = transfer_factors(q, sector) if _use_fast(fast) else None
+    if factors is not None:
+        A, B = factors
+        co = np.concatenate([B.ravel(), (A / num_edges).ravel()])
+        lo = np.minimum(pis, pjs).astype(np.int64)
+        hi = np.maximum(pis, pjs).astype(np.int64)
 
     if batched:
         L = S.shape[-1]
         Sflat = np.ascontiguousarray(S).reshape(N, L)
         out_flat = out.reshape(N, L)
+        if factors is not None:
+            kern = (_layer_batched_r2_parallel if parallel
+                    else _layer_batched_r2)
+            kern(Sflat, out_flat, lo, hi, co)
+            return out
         kern = _kernel_batched_parallel if parallel else _kernel_batched
     else:
         Sflat = np.ascontiguousarray(S).reshape(N)
         out_flat = out.reshape(N)
+        if factors is not None:
+            kern = (_layer_single_r2_parallel if parallel
+                    else _layer_single_r2)
+            kern(Sflat, out_flat, lo, hi, co)
+            return out
         kern = _kernel_single_parallel if parallel else _kernel_single
 
     kern(Sflat, out_flat, pis, pjs, Kmat, num_edges)

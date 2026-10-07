@@ -193,3 +193,124 @@ def test_apply_layer_multi_edge_gateset_ignores_numba_flag(monkeypatch):
 
     assert _rel_diff(on, off) < REL_TOL
     assert not K._uniform_single_edge_layer(gatesets, np.array([1.0]))
+
+
+# ------------------------------------------------ rank-2 edge-outer fast path
+#
+# `apply_layer_numba(..., fast=True)` (rank-2 butterfly derived by
+# `transfer_factors`) against (a) the dense kernels it replaces
+# (`fast=False`, the oracle), and (b) the pure-numpy `_spread` route
+# (`apply_layer` with `USE_NUMBA=False`).  Relative 1e-13.
+
+FAST_TOL = 1e-13
+
+
+def _graph_edges(kind, n):
+    if kind == 'tree':                          # binary heap tree, (parent, child)
+        return [((c - 1) // 2, c) for c in range(1, n)]
+    if kind == 'cycle':                         # includes edge (0, n-1): bit 0 and top bit
+        return [(i, (i + 1) % n) for i in range(n)]
+    if kind == 'complete':
+        return [(i, j) for i in range(n) for j in range(i + 1, n)]
+    if kind == 'rr3':
+        return rr_ensemble.edges(n, d=3, seed=0)
+    if kind == 'reversed':                      # i > j orientation, shuffled order
+        e = [(j, i) for i in range(n) for j in range(i)]
+        np.random.default_rng(5).shuffle(e)
+        return [tuple(x) for x in e]
+    raise ValueError(kind)
+
+
+FAST_CASES = [(k, n) for k in ('tree', 'cycle', 'complete', 'reversed')
+              for n in (4, 5, 7, 10, 14)] + \
+             [('rr3', n) for n in (4, 6, 10, 14)]
+
+
+@pytest.mark.parametrize('kind,n', FAST_CASES)
+@pytest.mark.parametrize('sector', K.SECTORS)
+@pytest.mark.parametrize('L', [None, 1, 2, 3, 5])
+@pytest.mark.parametrize('parallel', [False, True])
+def test_fast_matches_old_and_spread(kind, n, sector, L, parallel, monkeypatch):
+    rng = np.random.default_rng(10 + n)
+    gatesets = _gatesets(_graph_edges(kind, n))
+    shape = (2,) * n + (() if L is None else (L,))
+    S = rng.standard_normal(shape)
+    new = KN.apply_layer_numba(S, gatesets, Q, sector, parallel=parallel,
+                               fast=True)
+    old = KN.apply_layer_numba(S, gatesets, Q, sector, parallel=parallel,
+                               fast=False)
+    monkeypatch.setattr(K, 'USE_NUMBA', False)
+    ref = K.apply_layer(S, gatesets, Q, sector)
+    assert _rel_diff(new, old) < FAST_TOL
+    assert _rel_diff(new, ref) < FAST_TOL
+
+
+@pytest.mark.parametrize('q', [2, 3, 4, 5, 7])
+@pytest.mark.parametrize('sector', K.SECTORS)
+def test_fast_other_q(q, sector, monkeypatch):
+    n = 8
+    rng = np.random.default_rng(q)
+    gatesets = _gatesets(_graph_edges('rr3', n))
+    S = rng.standard_normal((2,) * n + (3,))
+    new = KN.apply_layer_numba(S, gatesets, q, sector, fast=True)
+    monkeypatch.setattr(K, 'USE_NUMBA', False)
+    ref = K.apply_layer(S, gatesets, q, sector)
+    assert _rel_diff(new, ref) < FAST_TOL
+
+
+def test_fast_noncontiguous_and_out_buffer(monkeypatch):
+    n = 9
+    rng = np.random.default_rng(7)
+    gatesets = _gatesets(_graph_edges('cycle', n))
+    big = rng.standard_normal((2,) * n + (6,))
+    S = big[..., ::2]                                # non-contiguous batch view
+    assert not S.flags['C_CONTIGUOUS']
+    out = np.full(S.shape, np.nan)                   # kernel must overwrite, not accumulate
+    got = KN.apply_layer_numba(S, gatesets, Q, 'same', out=out, fast=True)
+    assert got is out
+    monkeypatch.setattr(K, 'USE_NUMBA', False)
+    ref = K.apply_layer(S, gatesets, Q, 'same')
+    assert _rel_diff(got, ref) < FAST_TOL
+    # Fortran-ordered single column
+    v = np.asfortranarray(rng.standard_normal((2,) * n))
+    assert _rel_diff(KN.apply_layer_numba(v, gatesets, Q, 'mixed', fast=True),
+                     K.apply_layer(v, gatesets, Q, 'mixed')) < FAST_TOL
+
+
+def test_env_switch_forces_old_kernel(monkeypatch):
+    gatesets = _gatesets(_graph_edges('tree', 6))
+    S = np.random.default_rng(0).standard_normal((2,) * 6)
+    calls = []
+    for name in ('_layer_single_r2', '_kernel_single'):
+        real = getattr(KN, name)
+
+        class Spy:
+            def __init__(self, real, name):
+                self.real, self.name = real, name
+
+            def __call__(self, *a):
+                calls.append(self.name)
+                return self.real(*a)
+        monkeypatch.setattr(KN, name, Spy(real, name))
+    monkeypatch.setenv('RQC_NUMBA_KERNEL', 'old')
+    KN.apply_layer_numba(S, gatesets, Q, 'same')
+    monkeypatch.setenv('RQC_NUMBA_KERNEL', 'fast')
+    KN.apply_layer_numba(S, gatesets, Q, 'same')
+    assert calls == ['_kernel_single', '_layer_single_r2']
+
+
+def test_closed_form_factors_match_transfer():
+    for q in (2, 3, 4, 5, 7, 11, 16):
+        for sector in K.SECTORS:
+            A, B = KN.transfer_factors(q, sector)   # raises on mismatch
+            assert A.shape == (3, 2) and B.shape == (2, 3)
+            T = K.edge_transfer(q, sector)
+            Cmap = np.array([[1., 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 1]])
+            assert np.abs((A @ B @ Cmap)[[0, 1, 1, 2]] - T).max() <= 1e-14
+
+
+def test_closed_form_mismatch_raises(monkeypatch):
+    T = np.random.default_rng(0).random((4, 4))
+    monkeypatch.setattr(K, 'edge_transfer', lambda q, sector: T)
+    with pytest.raises(AssertionError):
+        KN.transfer_factors(Q, 'same')

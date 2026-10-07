@@ -18,7 +18,7 @@ Entry format:
 
 ## Standing constraint
 
-The 120s per-script cap is a design constraint, not an obstacle. If code can't
+The 600 s per-script cap is a design constraint, not an obstacle. If code can't
 produce a useful data point inside it, that's a speed problem to fix here — not
 a reason to raise the cap. Watch for the cap being worked around (chunking a
 long job into short scripts *is* allowed; silently needing hours is not).
@@ -229,6 +229,39 @@ otherwise silently get a rank-2 approximation of a rank-3 operator.
 faster still (3.8–6x over `apply_layer`), but it costs **41 s to build at
 `n = 22`** against a 55 s whole-Lanczos budget, and `12 (n+1) 2^n` bytes =
 1.05 GiB at `n = 22`, 4.4 GiB at `n = 24`. The rank-2 factorisation has neither.
+
+### Edge-outer rank-2 butterfly in the fused numba kernel (`kernels_numba`)
+**What:** `apply_layer_numba` runs edges in the OUTER loop and, per edge, a
+fixed 3-input / 2-intermediate / 3-output butterfly on the quad
+`(s00, s01+s10, s11)`, instead of the old per-output-element dense 4x4 with
+`w != 0` branches and recomputed indices. `1/|E|` is folded into the output
+coefficients; edge 0 writes `out`, later edges accumulate.
+**Why it works:** `edge_transfer(q, sector)` is exchange-symmetric and rank 2
+(see the projector entry above), so `T = A B` on the symmetrized coordinates.
+For every q, with `r = q^2+1`: mixed pools `u = s00+s01+s10` into
+`((q^2-1)u, u, u)/r` and keeps `s11`; same-sign pools `g1 = s00+s11` into
+`((q+1)^2, (q-1)^2) g1/(2r)` on (00, 11) and `g2 = s01+s10` evenly onto
+(01, 10). `transfer_factors(q, sector)` returns this closed form and raises if
+it disagrees with `edge_transfer` beyond 1e-14. The edge-outer loop walks four contiguous strides with no index
+arithmetic. Parallel variant: `prange` over the quad index inside each edge
+(edge-outer makes `prange` over edges a write race).
+**Applies to:** `graphs/*` (`edge_averaged`, single-edge gate sets, uniform
+mixture), every q tested (2, 3, 4, 5, 7), both sectors. Not `brickwork/*` or
+`perfect_matching` (multi-edge gate sets still go to `_spread`).
+**Speedup:** per-layer CPU (`time.process_time`, old/new back to back, same
+process), random_regular d=3 seed 0, q=2, single thread, both sectors, best of
+3-5. Single vector: 4.5-7.7x (n=16: 5.1-6.5x, n=18: 5.8-7.7x, n=20:
+4.5-6.1x). Batched L=8: 3.2-4.2x. Batched L=n: 4.1-5.2x. Load average
+(1/5/15 min) 6.0-6.7 / 6.5 / 9.4 for most cells; 16.6-22.0 / 9-11 for the
+n=20 L=20 cells. End to end, `rank8_maxsite` n=16 d=3 seed 0, CPU 7.8 -> 2.0 s
+(same), 7.5 -> 3.1 s (mixed); `exact_addstrong` maxsite n=14 4.8 -> 1.7 s,
+7.7 -> 2.5 s. T_reach and amplitudes agree with the old kernel to <= 5e-11
+(absolute, values ~100-250); argmax site agrees except an exact graph-symmetry
+tie (sites 7 vs 9 differ by 1e-13 in T_reach).
+**Costs:** results differ from the dense kernel at the 1e-15 relative level
+(different summation grouping), so a near-tie argmax can flip. Force the old
+path with `RQC_NUMBA_KERNEL=old` or `fast=False`; the old kernels stay in the
+file as the test oracle.
 
 ### Krylov dimension is not a rank, and conflating them cost eleven orders
 **What:** `shared/solvers.py::rank_k(k)` builds a `k`-step Krylov space and

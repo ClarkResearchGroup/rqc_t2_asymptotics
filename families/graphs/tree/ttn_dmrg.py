@@ -72,18 +72,30 @@ W_ANTI = 50.0     # penalty on the wrong swap-parity sector inside Lanczos
 
 
 # ----------------------------------------------------------------- the model
+def q_alpha(gauge):
+    """Exponent alpha of a Q gauge, x(S) = q^(-alpha|S|) c(S)."""
+    if gauge.startswith('Qa'):
+        return float(gauge[2:])
+    return {'Q': 0.0, 'Qb': 1.0, 'Qh': 2.0}[gauge]
+
+
 def model(q, gauge='psi'):
     """gauge 'psi': symmetric Kt = D^1/2 K D^-1/2 (Hermitian DMRG).
     gauge 'Q': Kc = (Tq x Tq) Kt (Tq x Tq)^-1, the dual-QSD coefficient
     transport (c = (x)Tq psi); non-symmetric, its transient-block Perron
-    vector is the QSD Q itself, so truncation acts in Q's own norm."""
+    vector is the QSD Q itself, so truncation acts in Q's own norm.
+    gauge 'Qb': the Q gauge rescaled by diag(1, 1/q) per site (x(S) =
+    q^-|S| c(S)); keeps Q-readouts positive and makes the slow eigenvalue
+    well-conditioned (see ttn_qsolve.py). 'Qh': diag(1, 1/q^2) (hole-weighted).
+    'Qa<alpha>' (e.g. 'Qa0.5'): diag(1, q^-alpha), any real alpha."""
     K = np.array(edge_kernel(q, 'mixed'))
     d1 = np.array([q*q - 1.0, 1.0])
     d = np.kron(d1, d1)
     Ks = np.sqrt(d)[:, None]*K/np.sqrt(d)[None, :]
     assert np.allclose(Ks, Ks.T, atol=1e-14)
     Tq = np.array([[1.0, 0.0], [-1.0, 1.0]])@np.diag(1.0/np.sqrt(d1))
-    if gauge == 'Q':
+    if gauge != 'psi':       # rescaled Q gauges (ttn_qsolve.py): x = diag(1, q^-alpha) c
+        Tq = np.diag([1.0, float(q)**-q_alpha(gauge)])@Tq
         T2 = np.kron(Tq, Tq)
         Ks = T2@Ks@np.linalg.inv(T2)
         Ks[np.abs(Ks) < 1e-15] = 0.0

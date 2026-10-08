@@ -72,3 +72,28 @@ def test_ttn_n7_reference_json():
     res, _ = run_one(N_SITES, 2, chi=8, sweeps=3, mc=0, verbose=False)
     assert abs(res['ln_A1_root_exactabs'] - 0.8692870640297142) < 1e-8
     assert abs(res['ln_A1_leaf_exactabs'] - 1.734953362670132) < 1e-8
+
+
+# ---------------------------------------------------------------- Q gauge
+@pytest.mark.parametrize('n,q,chi', [(7, 2, 8), (7, 3, 8), (15, 2, 24), (15, 4, 24)])
+def test_qgauge_solver_matches_psi_readout(n, q, chi):
+    """ttn_qsolve (native Q-gauge solver: exact absorbing states in every
+    basis, eigenvalue targeting, left+right basis selection) against the
+    psi-gauge TTN + (x)Tq readout, which is exact at n <= 15. Balanced gauge
+    x(S) = q^-|S| Q(S): the slow eigenvalue's condition number stays O(1)."""
+    from families.graphs.tree.ttn_qsolve import (psi_reference, solve, depth_marginals,
+                                                 psi_to_gauge, kappa)
+    from families.graphs.tree.ttn_qgauge import QGauge
+    E_ref, tp = psi_reference(n, q, chi=16)
+    ref = QGauge(tp)
+    A0 = psi_to_gauge(tp, 'Qb')
+    tt, _, _ = solve(n, q, chi, E_ref, A0, sweeps=4, left_w=1.0)
+    qg = QGauge(tt)
+    assert abs(tt.E['S'][0] - E_ref) < 1e-9
+    d, dr = qg.diagnostics(), ref.diagnostics()
+    for key in ('Q_root_out', 'Q_leaf_out', 'p_n'):
+        assert abs(d[key]/dr[key] - 1) < 1e-4, key
+    assert abs(qg.m_n()/ref.m_n() - 1) < 1e-4
+    assert abs(d['Q_empty']) < 1e-12 and abs(d['Q_V']) < 1e-12
+    assert min(depth_marginals(qg)) > 0
+    assert kappa(tt) < 10

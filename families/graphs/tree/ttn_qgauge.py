@@ -31,7 +31,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-from ttn_dmrg import run_one, RESULTS_DIR  # noqa: E402
+from ttn_dmrg import run_one, RESULTS_DIR, q_alpha  # noqa: E402
 
 
 def tq(q):
@@ -114,7 +114,9 @@ class QGauge:
         n, q = self.n, tt.q
         self.gauge = tt.mdl.get('gauge', 'psi')
         # per-site map from S-membership functionals to the TTN's physical index
-        self.T = T = tq(q) if self.gauge == 'psi' else np.eye(2)
+        # 'Qb' (balanced Q gauge, ttn_qsolve.py): TTN coords x = diag(1,1/q) c
+        self.T = T = (tq(q) if self.gauge == 'psi' else
+                      np.diag([1.0, float(q)**q_alpha(self.gauge)]))
         k = tt.h - 2
         self.v_sum = T.T@np.array([1.0, 1.0])
         self.v_out = T.T@np.array([1.0, 0.0])       # site not in S
@@ -138,7 +140,8 @@ class QGauge:
         CZ = C*math.exp(-Zc[1])/abs(Zc[0])
         # S=empty is (x)e0 = q^n (x)u^-ish in psi gauge (Tq^-1 e0 = q u), (x)e0 in Q gauge
         fac = math.exp(n*math.log(q)) if self.gauge == 'psi' else 1.0
-        CQ = CZ - cV*ee - cE*fac*uu
+        facV = math.exp(-q_alpha(self.gauge)*n*math.log(q)) if self.gauge != 'psi' else 1.0
+        CQ = CZ - cV*facV*ee - cE*fac*uu
         self.C = self.sgn*CQ
         self.phi0 = 1.0/(q**float(n) + 1.0)
 

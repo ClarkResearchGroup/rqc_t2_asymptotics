@@ -124,7 +124,20 @@ and the climb is shared by all of them:
 
 Code: `leaf_theory.py`, `leaf_mc.py`, `leaf_analyze.py`.
 
-## 7. Status
+## 7. Log corrections (MC, root, h <= 13, `logcorr_*.py`)
+
+- **Cover time.** Fixing c = c(y) and fitting t = c h − b ln h + a over
+  h = 5-13 gives b = 1.3-1.55x the Bahadur-Rao value 1/(2θ*) (q=2,
+  y=0.25: 2.82 vs 1.84; q=4: 1.44 vs 0.93). b is degenerate with c: a 1%
+  change in c moves b by about 0.5. With b fixed at 1/(2θ*), the fitted c
+  is 0.7-1.8% below c(y). Not resolved; the q=2 window-size drift in c is
+  a candidate.
+- **TV lag.** At q=2, ln[P(cover > t)/TV] is better fit by β ln h
+  (β = 1.2-1.3) than by κ h (ΔAIC +4 to +12). That is the poly(h) form,
+  with β below the crude heuristic (~2). At q=4 t_TV is not smooth in h,
+  likely from the lower-bound statistic, so the test is inconclusive.
+
+## 8. Status
 
     T/(n-1) = c(y) log2 n - O(ln log n),   eps = n^{-y/ln2},
 

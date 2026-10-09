@@ -65,5 +65,10 @@ shared by all of them.
   increments are 9-14% under.
 - The leaf exceeds the root at every y and q checked.
 
-**Open.** The log-correction exponent, and a proof of the cluster
+**Model uncertainty.** At q=2, c(y) depends on the window chain's bath
+depth at the 1% level (D -> infinity: c(0.25) ≈ 6.47, c(0.5) ≈ 7.31, vs
+6.51 / 7.41 at D=1). At q=4 it is converged to 0.05%.
+
+**Open.** The log-correction exponent (cover-time coefficient matches
+Bahadur-Rao at q=2 once D is extrapolated, but is 1.3-1.5x at q=4), and a proof of the cluster
 argument.

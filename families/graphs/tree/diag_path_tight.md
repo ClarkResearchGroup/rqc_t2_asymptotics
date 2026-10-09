@@ -19,8 +19,11 @@ It holds while θ* < μ: y < 3.8 (q=4), y < 4.3 (q=3). At q=2 the window
 tail rate is below μ for w >= 5, so there is no edge at finite y. c(y) is
 converged in window size w: to 5 digits at q=4 by w=5; at q=2 the w=6
 values are 0.014-0.026% below the w -> infinity limit (w <= 10,
-`cw_*.py`). The bath depth D=1 is not extrapolated; v* moves 0.5% from
-D=1 to D=2.
+`cw_*.py`). Bath depth D matters at q=2 only (`cw_depth.py`): c is
+not monotone in D (6.507, 6.421, 6.453 at D=1,2,3, y=0.25), and an
+additive extrapolation gives c(0.25) = 6.47 ± 0.01 and c(0.5) = 7.31 ±
+0.01, i.e. 0.5-1.4% below D=1. At q=4, D moves c by <= 0.05%. So the q=2
+c values carry about 1% model uncertainty.
 
 | q | v* | s* | c(0.5) | c(1) | c(2) | θ*(1) |
 |---|---|---|---|---|---|---|
@@ -132,9 +135,10 @@ Code: `leaf_theory.py`, `leaf_mc.py`, `leaf_analyze.py`.
   h = 5-13 gives b = 1.3-1.55x the Bahadur-Rao value 1/(2θ*) (q=2,
   y=0.25: 2.82 vs 1.84; q=4: 1.44 vs 0.93). b is degenerate with c: a 1%
   change in c moves b by about 0.5. With b fixed at 1/(2θ*), the fitted c
-  is 0.7-1.8% below c(y). Window size is ruled out: with c at its w -> infinity
-  limit, b stays 1.3-1.5x 1/(2θ*). Remaining candidates are the bath
-  depth D (c about 1% too high) and pre-asymptotic corrections.
+  is 0.7-1.8% below c(y). Window size is ruled out (b stays 1.3-1.5x with c at w ->
+  infinity). Bath depth explains it at q=2, y=0.5 (b/b_BR = 1.0 with the
+  D -> infinity c), and about half of it at y=0.25. It does not explain
+  q=4 (b/b_BR = 1.3-1.56), so pre-asymptotic corrections remain there.
 - **TV lag.** At q=2, ln[P(cover > t)/TV] is better fit by β ln h
   (β = 1.2-1.3) than by κ h (ΔAIC +4 to +12). That is the poly(h) form,
   with β below the crude heuristic (~2). At q=4 t_TV is not smooth in h,

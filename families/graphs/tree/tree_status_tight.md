@@ -56,8 +56,14 @@ w.p. 1/q². Time is gates/(n−1).
   heuristic; MC shows the right drift but has not converged.
 - Low: the log-correction exponent, and the θ guess in item 6.
 
-**Gaps for the deliverable.**
-- Every path-law result uses the root probe. The reported quantity is the
-  max over sites, which sits at the deepest leaf. The leaf probe's climb
-  term along the path still needs deriving and checking.
-- No proof yet of the log correction or of the cluster argument.
+**Deepest leaf (the reported max over sites).** The same law holds with
+c_leaf(y) = v* + c(y − ln2) for y < ln2, and 2 c((y − ln2)/2) for
+y >= ln2. The farthest 2^{h−1} leaves are 2h edges away, and the climb is
+shared by all of them.
+- c_leaf(0.5) = 10.36/6.93/6.04 at q = 2/3/4.
+- Leaf cover time (MC, h <= 11) is 4-7% under it and rising; TV-based
+  increments are 9-14% under.
+- The leaf exceeds the root at every y and q checked.
+
+**Open.** The log-correction exponent, and a proof of the cluster
+argument.

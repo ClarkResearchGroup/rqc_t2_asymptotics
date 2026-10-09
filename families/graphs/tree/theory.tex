@@ -250,6 +250,33 @@ $q$ & $v^*=c(0^+)$ & $s^*$ & $c(0.5)$ & $c(1)$ & $c(2)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
+\eqref{eq:treeaddstrongR3} is for the root probe. The reported max over sites
+sits at a deepest leaf. Its farthest $2^{h-1}$ leaves lie $2h$ edges away,
+and the climb is shared by all of them, so
+\begin{gather}\label{eq:treeaddstrongR3leaf}
+  \boxed{\;\frac{T_{\rm leaf}}{n-1}=c_{\rm leaf}(y)\log_2n-O(\ln\log n),\quad
+  c_{\rm leaf}(y)=\begin{cases}v^*+c(y-\ln2), & y<\ln2,\\
+  2\,c\bigl(\tfrac{y-\ln2}{2}\bigr), & y\ge\ln2,\end{cases}\;}
+\end{gather}
+with $c$ continued to negative argument ($\theta<s^*$). Climbing and descending
+edges give the same window chain. $c_{\rm leaf}(0)=v^*+m$, with $m$ the mean
+per-edge crossing time.
+\textbf{[DERIVED]} given the window chain. Leaf cover time, by Monte Carlo to
+$h=11$, has secant slopes $4$--$7\%$ below $c_{\rm leaf}$ and rising; TV-based
+slopes are $9$--$14\%$ below (\texttt{leaf\_theory.py}, \texttt{leaf\_mc.py}).
+The leaf exceeds the root at every $y$ and $q$ checked.
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+$q$ & $c_{\rm leaf}(0)$ & $c_{\rm leaf}(0.25)$ & $c_{\rm leaf}(0.5)$ & $c_{\rm leaf}(1)$ & $c_{\rm leaf}(2)$ \\
+\midrule
+2 & 7.32 & 9.25 & 10.36 & 12.30 & 15.91 \\
+3 & 4.99 & 6.24 & 6.93 & 8.11 & 10.28 \\
+4 & 4.37 & 5.45 & 6.04 & 7.03 & 8.85 \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \begin{figure}[H]
 \centering

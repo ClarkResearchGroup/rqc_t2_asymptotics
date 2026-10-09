@@ -99,7 +99,32 @@ asymptotic level is c(y).
   (q = 2/3/4), between c(y - ln2/2) = 5.18/3.47/3.02 and c(y) =
   6.51/4.27/3.70, drifting upward.
 
-## 6. Status
+## 6. Deepest-leaf probe (D given the window chain; MC)
+
+Climbing and descending edges give the same window chain. From a deepest
+leaf, the farthest 2^{h-1} leaves (2h edges away) dominate the first moment,
+and the climb is shared by all of them:
+
+    c_leaf(y) = v* + c(y − ln2)   (y < ln2),    2 c((y − ln2)/2)   (y >= ln2).
+
+| q | c_leaf(0) | c_leaf(0.25) | c_leaf(0.5) | c_leaf(1) | c_leaf(2) |
+|---|---|---|---|---|---|
+| 2 | 7.32 | 9.25 | 10.36 | 12.30 | 15.91 |
+| 3 | 4.99 | 6.24 | 6.93 | 8.11 | 10.28 |
+| 4 | 4.37 | 5.45 | 6.04 | 7.03 | 8.85 |
+
+- **Cover time (MC, h <= 11).** Secant slopes are 4-7% under c_leaf and
+  rising.
+- **TV (MC).** TV_best slopes are 9-14% under at y = 0.25.
+- **Exact (E, h = 2->3).** Increments are 69-93% of c_leaf. The local
+  rates sit 0-10% above the predicted tilt.
+- **Leaf vs root.** The leaf exceeds the root at every y and q.
+- **Capture.** The global count statistics capture 0.82-0.94 of the exact
+  leaf eps at h = 2, 3.
+
+Code: `leaf_theory.py`, `leaf_mc.py`, `leaf_analyze.py`.
+
+## 7. Status
 
     T/(n-1) = c(y) log2 n - O(ln log n),   eps = n^{-y/ln2},
 

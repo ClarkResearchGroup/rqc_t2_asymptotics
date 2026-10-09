@@ -4,11 +4,18 @@ from muq_load import load
 D=load()
 pf=lambda q:q/(q*q+1)
 def truth(q):
+    """n -> infinity estimate: last-n value + geometric tail d/(r-1); r measured from 3 n's when
+    available, else assumed (r=40 for q>=2, 25 at q=1.75, 8 at q<=1.25)."""
     d=D[q]; ns=sorted({k[0] for k in d}); n=ns[-1]
-    ks=[k for k in d if k[0]==n]; return d[max(ks,key=lambda k:k[1])]
-# overrides with n=255 TTN values (ttn_dmrg_tight.md)
-REF={2.0:0.337774046,3.0:0.552307008,4.0:0.671730727}
-def T(q): return REF.get(q, truth(q))
+    E={m:max((k for k in d if k[0]==m),key=lambda k:k[1]) for m in ns}
+    E={m:d[k] for m,k in E.items()}
+    if len(ns)>=3 and ns[-1]==2*ns[-2]+1 and ns[-2]==2*ns[-3]+1:
+        d1=E[ns[-1]]-E[ns[-2]]; d0=E[ns[-2]]-E[ns[-3]]; r=d0/d1
+    else:
+        r=40.0 if q>=2 else (25.0 if q>=1.7 else (14.5 if q>=1.4 else 8.0))
+        d1=E[ns[-1]]-E[ns[-2]] if len(ns)>=2 else 0.0
+    return E[ns[-1]]+d1/(r-1)
+def T(q): return truth(q)
 c_exact=[1,-1,-2]
 c_ext=[2.0,-3.0,1.5]        # c3,c4,c5 extracted (c3,c4 probably exact)
 def series(p,c): return sum(ci*p**i for i,ci in enumerate(c))

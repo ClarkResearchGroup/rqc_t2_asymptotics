@@ -12,6 +12,7 @@
  "_q_caveat": "perfect_matching's large-n series are q=2 ONLY. q=3 and q=5 appear at n<=64 in lamstar.json's parity split and n=16 in support_audit.json, nowhere else. My earlier scan reported q=[2,3,5] for the gap because those q appear somewhere in those records, not because a large-n series exists at them -- the same over-report class as the n=4 failure.",
  "_relative_strong": "MAY BE INTRACTABLE, and the user has said that is acceptable. Its depth is Theta(n) rather than Theta(log n), so it is bounded by a different resource and its row will likely stay red. A permanently red relative_strong row is NOT a failure of the metric -- read the board with that row discounted.",
  "_schema": "data{notion:[max_n, converged?]}  form/writeup{notion: done|partial|stuck|no}  plots, theory.",
+ "_tree_update_2026-10-07": "tree column re-read 2026-10-07 against theory.tex (all eight rows boxed since fc88fce, 2026-09-10) and TTN-DMRG/amplitude work to 2026-10-03. form/writeup done for all eight, with the letter in form_status saying what is derived and what is fitted; theory stays partial (no closed-form dominant eigenvector, STATUS 29); audited stays no (F-tree-3, F-tree-8 open; nothing since 2026-09-20 audited). Details in status/provenance.md, 2026-10-07 section.",
  "_writeup_reconciled": "2026-08-31: the writeup cells were set before the theory_revised -> theory rename moved content between files, and were UNDERSTATED. Verified against the documents: each of these carries both its summary-table row and a boxed T(n,q,eps) in section 2. brick/open is NOT among them -- its anticoncentration and relative-weak boxes are genuinely empty.",
  "brick/open": {
   "audited": "no",
@@ -259,6 +260,29 @@
   "brick/peri",
   "tree"
  ],
+ "form_status": {
+  "_what": "Letter on a form cell = epistemic status of the boxed form. E exact numerics, no closed form; D derived (closed form or cited theorem); I imported from a published source and checked here; F contains a fitted or measured constant/amplitude; C conditional on a named assumption. Blank = not annotated (only tree and brick/* annotated 2026-10-07).",
+  "brick/open": {
+   "anticoncentration": "I",
+   "relative_weak": "I",
+   "spectral_gap": "D"
+  },
+  "brick/peri": {
+   "anticoncentration": "F",
+   "relative_weak": "F",
+   "spectral_gap": "D"
+  },
+  "tree": {
+   "additive_strong": "C",
+   "additive_weak": "F",
+   "anticoncentration": "F",
+   "measurable_strong": "C",
+   "measurable_weak": "F",
+   "relative_strong": "F",
+   "relative_weak": "F",
+   "spectral_gap": "E"
+  }
+ },
  "identified_to": {
   "_q": "All three strong rows are q=2 chains; the series are published at q=2,3,5. Adam F66.",
   "_stabchain": "stab_chain.py makes the per-label diagonal EXACT at any weight, so the argmax search is now exhaustive rather than assumed. 14 -> 64 for the mixed strong rows. additive/measurable WEAK are same-sign and untouched by this chain -- still 14.",
@@ -310,6 +334,23 @@
     60,
     null,
     "q=2. Full max over all n leaf weights to n=60 (phase1.NFULL); from n=64 the max is over the 7-weight subset in leaf_weights(), recorded per-record as h_set. Adam F112."
+   ]
+  },
+  "tree": {
+   "additive_weak": [
+    10,
+    null,
+    "q=2. Same-sign weak max is over ALL query rows; dense all-rows route verifies it only to n=10, where the argmax row is NOT the all-zero row (n=8: 153.76 dense vs 147.00 all-zero, 4.6%). n=11..31 are the exact lumped value at the ALL-ZERO row only: a lower bound on the notion above n=10. notions.md s1,s3-4."
+   ],
+   "measurable_weak": [
+    10,
+    null,
+    "same as additive_weak (measurable = additive exactly, prop:meas k=2)."
+   ],
+   "relative_weak": [
+    10,
+    null,
+    "q=2. Dense all-rows to n=10. n=11..31 is the orbit-max over columns at the all-zero ROW (exact), a lower bound on the row max; the row/column argmax coincides with anticoncentration from n=16 but at n=12 a different orbit wins by a hair. notions.md s3-4, theory.tex s1."
    ]
   }
  },
@@ -508,11 +549,11 @@
     false
    ],
    "additive_weak": [
-    null,
+    31,
     false
    ],
    "anticoncentration": [
-    null,
+    31,
     false
    ],
    "measurable_strong": [
@@ -520,42 +561,42 @@
     false
    ],
    "measurable_weak": [
-    null,
+    31,
     false
    ],
    "relative_strong": [
-    null,
+    24,
     false
    ],
    "relative_weak": [
-    null,
+    31,
     false
    ],
    "spectral_gap": [
-    31,
-    false
+    255,
+    true
    ]
   },
   "form": {
    "additive_strong": "done",
-   "additive_weak": "no",
-   "anticoncentration": "no",
+   "additive_weak": "done",
+   "anticoncentration": "done",
    "measurable_strong": "done",
-   "measurable_weak": "no",
-   "relative_strong": "no",
-   "relative_weak": "no",
+   "measurable_weak": "done",
+   "relative_strong": "done",
+   "relative_weak": "done",
    "spectral_gap": "done"
   },
   "plots": "done",
   "theory": "partial",
   "writeup": {
    "additive_strong": "done",
-   "additive_weak": "no",
-   "anticoncentration": "no",
+   "additive_weak": "done",
+   "anticoncentration": "done",
    "measurable_strong": "done",
-   "measurable_weak": "no",
-   "relative_strong": "no",
-   "relative_weak": "no",
+   "measurable_weak": "done",
+   "relative_strong": "done",
+   "relative_weak": "done",
    "spectral_gap": "done"
   }
  }

@@ -137,12 +137,26 @@ def model_T_reach(ns):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--n', type=int, nargs='+',
+                    help='run only these sizes (default: NS) and write '
+                         'exact_addstrong_check_n<...>.json under --outdir '
+                         'instead of the standard file')
+    ap.add_argument('--outdir', help='required with --n')
+    a = ap.parse_args()
+    if (a.n is None) != (a.outdir is None):
+        ap.error('--n and --outdir go together')
+    ns = tuple(a.n) if a.n else NS
+    results_dir = os.path.abspath(a.outdir) if a.outdir else RESULTS_DIR
+    out_name = ('exact_addstrong_check.json' if not a.n else
+                'exact_addstrong_check_n' + '_'.join(map(str, ns)) + '.json')
     sys.path.insert(0, HERE)
-    os.makedirs(RESULTS_DIR, exist_ok=True)
+    os.makedirs(results_dir, exist_ok=True)
     cell = R.translate('path')
 
     rows = []
-    for n in NS:
+    for n in ns:
         for sector in ('same', 'mixed'):
             for site, name in ((0, 'end'), (n // 2, 'middle')):
                 row = exact_row(cell, n, sector, site, name)
@@ -151,9 +165,9 @@ def main():
                       f'T_reach(1e-3)={row["T_reach_0_001"]} '
                       f'wall={row["wall_s"]:.3f}s')
 
-    model = model_T_reach(NS)
+    model = model_T_reach(ns)
     comparison = []
-    for n in NS:
+    for n in ns:
         for sector in ('same', 'mixed'):
             end = next(r for r in rows
                       if r['n'] == n and r['sector'] == sector
@@ -191,10 +205,10 @@ def main():
                   'single-zero label at the MIDDLE site (n // 2) is also '
                   'propagated as a check and the headline T_reach is the '
                   'max of the two',
-        notion='additive_strong', ns=list(NS),
+        notion='additive_strong', ns=list(ns),
         comparison_to_closed_form_model=comparison,
         rows=rows)
-    p = os.path.join(RESULTS_DIR, 'exact_addstrong_check.json')
+    p = os.path.join(results_dir, out_name)
     with open(p, 'w') as f:
         json.dump(out, f, indent=1)
     print(f'wrote {p}')

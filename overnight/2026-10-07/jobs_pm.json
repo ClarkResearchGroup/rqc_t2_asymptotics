@@ -1,0 +1,38 @@
+[
+ {
+  "ladder": "pm_samesign_pair_chain",
+  "label": "addsweep_n88",
+  "cwd": ".",
+  "cmd": "PM_PHASE13_OUT=results/overnight_2026-10-07/pm/phase13_n88.json PM_PHASE13_CAP=1190 /opt/miniconda3/envs/rqc-t2/bin/python -m families.perfect_matching.phase13 addsweep 88 88"
+ },
+ {
+  "ladder": "pm_samesign_pair_chain",
+  "label": "sweep_n88",
+  "cwd": ".",
+  "cmd": "PM_PHASE13_OUT=results/overnight_2026-10-07/pm/phase13_n88.json PM_PHASE13_CAP=1190 /opt/miniconda3/envs/rqc-t2/bin/python -m families.perfect_matching.phase13 sweep 88 88"
+ },
+ {
+  "ladder": "pm_samesign_pair_chain",
+  "label": "addsweep_n96",
+  "cwd": ".",
+  "cmd": "PM_PHASE13_OUT=results/overnight_2026-10-07/pm/phase13_n96.json PM_PHASE13_CAP=1190 /opt/miniconda3/envs/rqc-t2/bin/python -m families.perfect_matching.phase13 addsweep 96 96"
+ },
+ {
+  "ladder": "pm_samesign_pair_chain",
+  "label": "sweep_n96",
+  "cwd": ".",
+  "cmd": "PM_PHASE13_OUT=results/overnight_2026-10-07/pm/phase13_n96.json PM_PHASE13_CAP=1190 /opt/miniconda3/envs/rqc-t2/bin/python -m families.perfect_matching.phase13 sweep 96 96"
+ },
+ {
+  "ladder": "pm_samesign_pair_chain",
+  "label": "addsweep_n104",
+  "cwd": ".",
+  "cmd": "PM_PHASE13_OUT=results/overnight_2026-10-07/pm/phase13_n104.json PM_PHASE13_CAP=1190 /opt/miniconda3/envs/rqc-t2/bin/python -m families.perfect_matching.phase13 addsweep 104 104"
+ },
+ {
+  "ladder": "pm_samesign_pair_chain",
+  "label": "sweep_n104",
+  "cwd": ".",
+  "cmd": "PM_PHASE13_OUT=results/overnight_2026-10-07/pm/phase13_n104.json PM_PHASE13_CAP=1190 /opt/miniconda3/envs/rqc-t2/bin/python -m families.perfect_matching.phase13 sweep 104 104"
+ }
+]

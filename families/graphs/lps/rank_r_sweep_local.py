@@ -7,7 +7,7 @@ LOCAL COPY of `families/rank_r_sweep.py`, owned by `families/graphs/lps/`.
 this file is a fork carrying the changes this session's LPS n=24 run needed,
 so the fork and the original can be reconciled later by diffing the two.
 
-    python families/graphs/lps/rank_r_sweep_local.py <n> [family ...] [--k K] [--sector same|mixed|both]
+    python families/graphs/lps/rank_r_sweep_local.py <n> [family ...] [--k K] [--sector same|mixed|both] [--outdir DIR]
     python families/graphs/lps/rank_r_sweep_local.py --probe <n> [family ...]
 
 Everything below this point through `main` is unchanged from
@@ -101,6 +101,9 @@ Local changes vs families/rank_r_sweep.py
    editing the file.
 5. `code_version` bumped to distinguish this fork's output files from
    `families/rank_r_sweep.py`'s in any downstream comparison.
+6. `--outdir DIR` redirects the output file; a single-sector run
+   (`--sector same|mixed`) gets a `__<sector>` suffix so it cannot overwrite
+   a both-sector file or the other sector's file.
 """
 
 import json
@@ -367,6 +370,7 @@ def main(argv):
     probe_only = False
     k = K_PAIRS
     sector_filter = 'both'                              # LOCAL CHANGE (4)
+    outdir = RESULTS_DIR                                # LOCAL CHANGE (6)
     positional = []
     i = 0
     while i < len(args):
@@ -376,6 +380,9 @@ def main(argv):
         elif a == '--k':
             i += 1
             k = int(args[i])
+        elif a == '--outdir':
+            i += 1
+            outdir = os.path.abspath(args[i])
         elif a == '--sector':
             i += 1
             sector_filter = args[i]
@@ -421,10 +428,12 @@ def main(argv):
                    error_unit='relative depth error at eps, |T_r - T_exact|/T_exact',
                    cost_seconds=time.time() - t0,
                    load_at_start=os.getloadavg(), rows=rows)
-        os.makedirs(RESULTS_DIR, exist_ok=True)
-        p = os.path.join(RESULTS_DIR, f'rank_r_sweep_n{n_target}'
+        os.makedirs(outdir, exist_ok=True)
+        p = os.path.join(outdir, f'rank_r_sweep_n{n_target}'
                          + ('__probe' if probe_only else '')
-                         + f'__{_family_tag(folder)}.json')
+                         + f'__{_family_tag(folder)}'
+                         + ('' if sector_filter == 'both'
+                            else f'__{sector_filter}') + '.json')
         with open(p, 'w') as f:
             json.dump(out, f, indent=1)
         written.append(p)

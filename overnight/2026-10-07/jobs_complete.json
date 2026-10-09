@@ -1,0 +1,38 @@
+[
+ {
+  "ladder": "complete_margin",
+  "label": "n256",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/margin_point.py 256 2"
+ },
+ {
+  "ladder": "complete_margin",
+  "label": "n320",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/margin_point.py 320 2"
+ },
+ {
+  "ladder": "complete_margin",
+  "label": "n384",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/margin_point.py 384 2"
+ },
+ {
+  "ladder": "complete_margin",
+  "label": "n448",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/margin_point.py 448 2"
+ },
+ {
+  "ladder": "complete_margin",
+  "label": "n480",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/margin_point.py 480 2"
+ },
+ {
+  "ladder": "complete_margin",
+  "label": "n500",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/margin_point.py 500 2"
+ }
+]

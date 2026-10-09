@@ -128,7 +128,45 @@ def exact_row(cell, n, sector, q=Q):
         route='dense_2n_deviation', wall_s=wall)
 
 
+def main_single(family, n, outdir):
+    """ One `(family, n)`, both sectors, written to its own file under
+    `outdir` -- never to the standard `results/` files, so a ladder point can
+    be added without re-running or overwriting the fixed-`n` records. """
+    cell = R.translate(family)
+    rows = []
+    for sector in ('same', 'mixed'):
+        row = exact_row(cell, n, sector)
+        rows.append(row)
+        print(f'{family} n={n:3d} {sector:5s} '
+              f'T_reach(1e-3)={row["T_reach_0_001"]} '
+              f'wall={row["wall_s"]:.3f}s')
+    out = dict(
+        generated_by='families/graphs/hypercube/exact_addstrong.py --family '
+                     f'{family} --n {n}',
+        q=Q, eps=EPS, route='dense_2n_deviation',
+        eps_unit='sum_a |w_T(a)| = 2*TVD (same convention as '
+                 'families/graphs/lps/rank_r_sweep_local.py)',
+        b_rule='(1<<n) - 2, the rank-r driver\'s fixed probe row',
+        rows=rows)
+    os.makedirs(outdir, exist_ok=True)
+    p = os.path.join(outdir, f'exact_addstrong_{family}_n{n}.json')
+    with open(p, 'w') as f:
+        json.dump(out, f, indent=1)
+    print(f'wrote {p}')
+    return 0
+
+
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--family', choices=('cycle', 'hypercube'))
+    ap.add_argument('--n', type=int)
+    ap.add_argument('--outdir', help='required with --n/--family')
+    a = ap.parse_args()
+    if a.n is not None or a.family is not None or a.outdir is not None:
+        if a.n is None or a.family is None or a.outdir is None:
+            ap.error('--family, --n and --outdir go together')
+        return main_single(a.family, a.n, os.path.abspath(a.outdir))
     os.makedirs(RESULTS_DIR, exist_ok=True)
     os.makedirs(CYCLE_RESULTS_DIR, exist_ok=True)
 

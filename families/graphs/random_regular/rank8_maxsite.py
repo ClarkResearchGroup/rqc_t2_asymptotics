@@ -45,7 +45,9 @@ site) < T_reach(fixed site)` rather than trusted blindly.
 Usage:
     python families/graphs/random_regular/rank8_maxsite.py <n> <seed> [--k 8]
 
-Writes `results/rank8_maxsite_n<n>_seed<seed>.json`.
+Writes `results/rank8_maxsite_n<n>_seed<seed>.json` (both sectors); with
+`--sector same|mixed` writes `..._seed<seed>_<sector>.json`; `--outdir DIR`
+redirects the file.
 """
 
 import argparse
@@ -209,11 +211,19 @@ def main():
     ap.add_argument('n', type=int)
     ap.add_argument('seed', type=int)
     ap.add_argument('--k', type=int, default=K_PAIRS)
+    ap.add_argument('--sector', choices=('same', 'mixed', 'both'),
+                    default='both',
+                    help='one sector only: output gets a `_<sector>` suffix')
+    ap.add_argument('--outdir', default=None,
+                    help='directory for the output file (default results/); '
+                         'use it to rerun a stored point without overwriting')
     args = ap.parse_args()
 
-    os.makedirs(RESULTS_DIR, exist_ok=True)
+    outdir = RESULTS_DIR if args.outdir is None else os.path.abspath(args.outdir)
+    os.makedirs(outdir, exist_ok=True)
     rows = {}
-    for sector in ('same', 'mixed'):
+    sectors = ('same', 'mixed') if args.sector == 'both' else (args.sector,)
+    for sector in sectors:
         row = rank8_maxsite(args.n, args.seed, sector, k=args.k)
         row['argmax_diagnostics'] = site_diagnostics(
             args.n, args.seed, row['argmax_site'])
@@ -232,8 +242,9 @@ def main():
         generated_by='families/graphs/random_regular/rank8_maxsite.py',
         n=args.n, seed=args.seed, d=D, q=Q, k=args.k, eps=EPS,
         route='rank8_maxsite', rows=rows)
+    suffix = '' if args.sector == 'both' else f'_{args.sector}'
     out_path = os.path.join(
-        RESULTS_DIR, f'rank8_maxsite_n{args.n}_seed{args.seed}.json')
+        outdir, f'rank8_maxsite_n{args.n}_seed{args.seed}{suffix}.json')
     with open(out_path, 'w') as f:
         json.dump(out, f, indent=1)
     print(f'wrote {out_path}')

@@ -1,0 +1,68 @@
+[
+ {
+  "ladder": "brick_open_q2_a",
+  "label": "q2_n320",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 320 --q 2 --rtol 1e-13 --out results/overnight_2026-10-07/brick_open/q2_n320.json"
+ },
+ {
+  "ladder": "brick_open_q2_a",
+  "label": "q2_n512",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 512 --q 2 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q2_n512.json"
+ },
+ {
+  "ladder": "brick_open_q2_a",
+  "label": "q2_n768",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 768 --q 2 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q2_n768.json"
+ },
+ {
+  "ladder": "brick_open_q2_a",
+  "label": "q2_n1536",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 1536 --q 2 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q2_n1536.json"
+ },
+ {
+  "ladder": "brick_open_q2_b",
+  "label": "q2_n384",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 384 --q 2 --rtol 1e-13 --out results/overnight_2026-10-07/brick_open/q2_n384.json"
+ },
+ {
+  "ladder": "brick_open_q2_b",
+  "label": "q2_n640",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 640 --q 2 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q2_n640.json"
+ },
+ {
+  "ladder": "brick_open_q2_b",
+  "label": "q2_n1024",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 1024 --q 2 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q2_n1024.json"
+ },
+ {
+  "ladder": "brick_open_q3",
+  "label": "q3_n96",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 96 --q 3 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q3_n96.json"
+ },
+ {
+  "ladder": "brick_open_q3",
+  "label": "q3_n128",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 128 --q 3 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q3_n128.json"
+ },
+ {
+  "ladder": "brick_open_q3",
+  "label": "q3_n192",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 192 --q 3 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q3_n192.json"
+ },
+ {
+  "ladder": "brick_open_q3",
+  "label": "q3_n256",
+  "cwd": ".",
+  "cmd": "/opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_point.py 256 --q 3 --rtol 1e-14 --out results/overnight_2026-10-07/brick_open/q3_n256.json"
+ }
+]

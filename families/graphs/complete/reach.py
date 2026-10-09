@@ -253,6 +253,7 @@ def certificate(n, q, sector, hstar, Tp=None, Tdeep=None, lam=None):
                 lambda_1=lam, beta_relative=beta_r, beta_additive=beta_a,
                 alpha_hstar=float(alpha[hstar]),
                 alpha_runner_up=float(off.max()),
+                runner_up_h=int(np.delete(np.arange(n + 1), hstar)[off.argmax()]),
                 survivors_relative=sr, survivors_additive=sa,
                 closes_relative=(sr == [hstar]),
                 closes_additive=(sa == [hstar]),

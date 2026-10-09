@@ -15,3 +15,4 @@ families/graphs/notions_sweep*.json
 families/graphs/rank_k_reach*.json
 figures/*.json
 _agents/**/*.json
+/results/overnight_*/

@@ -392,9 +392,15 @@ class LabelMPS:
                     for a in (0, 1):
                         T[p, a, (p + a) % 2] = g[a]
                 A.append(T)
-            D = float(q)**n
-            Z = (D + 1)/2.0 if parity == 0 else (D - 1)/2.0
-            return cls(_close_bond(A, 0, parity), log_norm=-math.log(Z))
+            if n*math.log(q) < 700.0:
+                D = float(q)**n
+                Z = (D + 1)/2.0 if parity == 0 else (D - 1)/2.0
+                log_Z = math.log(Z)
+            else:
+                # float(q)**n overflows past n ~ 1023 at q=2; the (D +- 1)
+                # correction is below e^-700 relative there.
+                log_Z = n*math.log(q) - math.log(2.0)
+            return cls(_close_bond(A, 0, parity), log_norm=-log_Z)
         if sector == 'mixed':
             w = (float(q*q - 1), 1.0)
             prod = cls.from_product([[w[0], w[1]]]*n)

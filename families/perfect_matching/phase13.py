@@ -56,6 +56,7 @@ range, **not** as the reason the assertion cannot catch it.
 """
 
 import json
+import os
 import sys
 import time
 from math import comb
@@ -73,6 +74,10 @@ from .phase1 import crossing_depth
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE/'reference'/'phase13.json'
+#: Overnight/side runs write to their own file instead of the tracked reference
+#: record (set `PM_PHASE13_OUT`); sections are then merged by hand.
+if os.environ.get('PM_PHASE13_OUT'):
+    OUT = Path(os.environ['PM_PHASE13_OUT'])
 CODE_VERSION = 1
 GENERATED_BY = 'families/perfect_matching/phase13.py'
 
@@ -568,7 +573,7 @@ def stage_sweep(lo=4, hi=80):
     happened to be launched under the overnight cap.
     """
     rows = _load_section('sweep')
-    deadline = cap.hard_cap(120)
+    deadline = cap.hard_cap(float(os.environ.get("PM_PHASE13_CAP", 120)))
     depths = list(range(1, 41))
     # Upper limit is MEMORY, not time: the DP holds every count vector at
     # level n, C(n+3,3) of them, each an array of up to (n/2+1)^2 floats.
@@ -995,7 +1000,7 @@ def stage_addsweep(lo=4, hi=80):
     # the temporary overnight 600 s (`CONVENTIONS.md`).  This stage installs
     # its own, smaller, deadline rather than inheriting the larger one --
     # `hard_cap` permits only downward.
-    deadline = cap.hard_cap(120)
+    deadline = cap.hard_cap(float(os.environ.get("PM_PHASE13_CAP", 120)))
     for n in range(lo, hi + 1, 2):
         # measured anchors, not a formula: 1.89 GB and 24.4 s at n = 80,
         # scaling n^4.7 / n^4.6 (both fit the 64/72/80 triple to 1%).

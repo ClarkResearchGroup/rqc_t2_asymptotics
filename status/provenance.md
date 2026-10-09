@@ -254,3 +254,90 @@ Worth a two-minute check next time you're in that file.
 Appended at the end (`[..., 'brick/peri', 'tree']`) rather than interleaved —
 no existing ordering rule to slot it into, and appending doesn't reshuffle
 the columns you already know how to read.
+
+---
+
+# 2026-10-07 — tree column refreshed; form-status letters added
+
+Scope: `git log --since=2026-09-07` shows chart-relevant changes only in
+`families/graphs/tree/` (the other seven families' notes are unchanged since
+the 2026-09-08 cleanup, confirmed per family). No other column was edited.
+Sources are `theory.tex` (all eight rows boxed since fc88fce, 2026-09-10),
+`notions.md`, `reference/*.json`, `ttn_dmrg_tight.md`, `mn_exact_tight.md`,
+`crossover_tight.md`, `prediction_tight.md`, `auditor_suggestions.md`.
+
+## tree changes
+
+- **form / writeup: done for all eight** (were `no` for five). Each now has a
+  boxed form in `theory.tex` §1. The epistemic status is in the new letter, not
+  the colour:
+  - spectral_gap **E**: `1-lambda_1 = 0.33777/(n-1)`; mu(2)=0.337774046 from
+    TTN-DMRG (chi-stable 1e-11) at n=255 (`ttn_dmrg_tight.md`); no closed form;
+    series in p=q/(q^2+1) is truncated.
+  - anticoncentration, relative_weak **F**: rate exact numerics, band amplitude
+    `0.146n+1.35` is a fit over n=11..31 (`reference/notions.json`); mode
+    expansion is a verified identity (rank 4 within 5e-3 %).
+  - additive_weak, measurable_weak **F**: O(1) amplitude 0.42 measured (mean
+    ln A_eff 0.436 over n=11..31); measurable = additive exactly (prop:meas).
+  - additive_strong, measurable_strong **C**: R2 (walk first passage) is a
+    verified heuristic reduction, R1 is conditional on theta and m_n's growth;
+    the growth law of ln A1 is PARKED (2026-09-24) and R2 is not the eps->0
+    limit (`theory.tex` §4, `prediction_tight.md`).
+  - relative_strong **F**: exponent n ln q is a derived LOWER bound; fitted
+    slope ~1.05 n (n<=24) lies above it; the O(ln n) offset is measured.
+- **data**: spectral_gap `[255, True]` (TTN-DMRG on complete trees; relative gap
+  to the n=255 value 2.8e-4 at n=31, 5e-6 at n=63). Weak rows and anticoncentration
+  `[31, False]`: exact Aut-lumped values at the all-zero row, q=2
+  (`notions.md` §3-4; n=30 hit the 600 s cap but its crossing is valid).
+  relative_strong `[24, False]`: lumped mixed orbit-max (`notions.md` §5).
+  Strong additive/measurable unchanged at 31.
+- **identified_to for tree** (new; my judgement, most worth overriding):
+  additive_weak, measurable_weak, relative_weak capped at **10**, because
+  dense all-rows data show the weak argmax row is NOT the all-zero row at small
+  n (n=8: 153.76 dense vs 147.00 all-zero), so n=11..31 are lower bounds on
+  the row max. anticoncentration is a single entry and needs no cap. Strong
+  rows were NOT capped: the single-zero argmax is verified exhaustively only
+  at n=8,10,12 and by candidate family to 16, and F-tree-9 notes there is no
+  dense-vs-lumped gate for relative_strong, so a cap of ~12-16 is arguable.
+- **theory: partial (unchanged)**: no closed-form dominant eigenvector; STATUS 29
+  records every local ansatz failing (wall-linear captured fraction 0.56 -> 3e-5,
+  n=7 -> 31); Schmidt rank at the root edge is known at only 3 sizes.
+- **audited: no (unchanged)**: F-tree-3 and F-tree-8 headline are OPEN; nothing
+  after 2026-09-20 (TTN-DMRG, amplitude decomposition, cutoff test, stage model,
+  prediction, largeq, crossover) has been audited.
+- **Stale statements left in the tree notes, not fixed here**: README Status
+  says the theory table is empty; `scaling_tight.md` and `heuristic_tight.md`
+  quote mu(2)=0.339 and `ln A ~ 3.8 ln n` (both superseded); `theory.tex` still
+  quotes "R1 overshoots exact T by 20% at n=31" while `crossover_tight.md` §5
+  finds 5-6% with the exact ln A1.
+
+## form_status letters (new schema field, `render.py` draws them on form cells)
+
+E exact numerics, no closed form; D derived or cited theorem; I imported and
+checked here; F contains a fitted or measured constant; C conditional on a
+named assumption. Only tree and brick/* are annotated. brick/open
+spectral_gap D (Deneris Thm 1, matches to 2e-16), anticoncentration and
+relative_weak I (Belkin manuscript forms, residual [-0.12,+1.02] layers,
+n=4..256). brick/peri spectral_gap D; anticoncentration/relative_weak F
+(`eq:ringband`: lambda_k derived, amplitudes C_k "verified, NOT derived").
+
+## Inconsistencies found and NOT fixed (for the owner of each file)
+
+- brick/peri anticoncentration/relative_weak: this file's 2026-08-31 section
+  records form `no`, data red; `status.json` now has form `done`, data green.
+  `eq:ringanti` landed in commit 71ad380 from "another session"; no log entry
+  records the green decision.
+- status.json `identified_to` has no `complete` entry although complete's
+  relative_weak/additive rows rest on a label max whose dominance margin decays
+  like 1/n (AS F110; crossing predicted anywhere from n~474 to never).
+- `_q_caveat` (PM large-n series q=2 only) is wrong for additive/measurable
+  strong: `addstrong_deep.json` holds q=2,3,5 to n=4096. Same file's PM data
+  paragraph near the top ("strong notions all 14") predates the 4096 chain.
+- `_cycle_forms` calls three cycle strong forms PARTIAL; the cycle README and the
+  form cells say done, but the amplitude E|u1^mix| is symbolic (A_mix n^3/q^n
+  peaks at n=16 then falls to 10.7 at n=512).
+- cycle additive_strong shows 16 but rank-8 approximate points exist at
+  n=18,20,22 (`lps/results/rank_r_sweep_*`); path additive_strong shows 10 but
+  exact dense reaches 14 (`path/results/exact_addstrong_check.json`).
+- Brickwork README says class route exact to n=16; cached `tn_classes.json`
+  stops at n=14 (`status.json` uses 14).

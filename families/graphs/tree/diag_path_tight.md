@@ -17,8 +17,10 @@ first moment, so along eps = e^{-y h}:
 with maximiser θ*(y), the local decay rate; y -> 0 gives the BRW speed v*.
 It holds while θ* < μ: y < 3.8 (q=4), y < 4.3 (q=3). At q=2 the window
 tail rate is below μ for w >= 5, so there is no edge at finite y. c(y) is
-converged in window size w at q=3,4, and creeps up 0.1% per window site at
-q=2.
+converged in window size w: to 5 digits at q=4 by w=5; at q=2 the w=6
+values are 0.014-0.026% below the w -> infinity limit (w <= 10,
+`cw_*.py`). The bath depth D=1 is not extrapolated; v* moves 0.5% from
+D=1 to D=2.
 
 | q | v* | s* | c(0.5) | c(1) | c(2) | θ*(1) |
 |---|---|---|---|---|---|---|
@@ -130,8 +132,9 @@ Code: `leaf_theory.py`, `leaf_mc.py`, `leaf_analyze.py`.
   h = 5-13 gives b = 1.3-1.55x the Bahadur-Rao value 1/(2θ*) (q=2,
   y=0.25: 2.82 vs 1.84; q=4: 1.44 vs 0.93). b is degenerate with c: a 1%
   change in c moves b by about 0.5. With b fixed at 1/(2θ*), the fitted c
-  is 0.7-1.8% below c(y). Not resolved; the q=2 window-size drift in c is
-  a candidate.
+  is 0.7-1.8% below c(y). Window size is ruled out: with c at its w -> infinity
+  limit, b stays 1.3-1.5x 1/(2θ*). Remaining candidates are the bath
+  depth D (c about 1% too high) and pre-asymptotic corrections.
 - **TV lag.** At q=2, ln[P(cover > t)/TV] is better fit by β ln h
   (β = 1.2-1.3) than by κ h (ΔAIC +4 to +12). That is the poly(h) form,
   with β below the crude heuristic (~2). At q=4 t_TV is not smooth in h,

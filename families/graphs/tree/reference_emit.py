@@ -8,6 +8,7 @@ evaluations, not re-diagonalizations of the exact operator.
 Run: python reference_emit.py   (writes families/graphs/tree/reference/*.json)
 """
 import json, math, os, sys, time
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.join(HERE, 'results')
@@ -34,21 +35,23 @@ def _write(name, obj):
 # ---------------------------------------------------------------------------
 
 def emit_mu_series():
-    # Series mu(q) = 1 - p - 2p^2 + c3 p^3 + c4 p^4 + O(p^5), p = q/(q^2+1).
-    # c0..c2 exact (mu_closedform.md route, restated in mu_series.md's header
-    # chain); c3, c4 from mu_series.md Route 3 (n=31/63 wall-truncation fit,
-    # n-convergence saturated by n=31, quoted with the fit spread as error).
-    coeffs = {
-        'c0': {'value': 1, 'exact': True,
-               'provenance': 'mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)'},
-        'c1': {'value': -1, 'exact': True,
-               'provenance': 'mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)'},
-        'c2': {'value': -2, 'exact': True,
-               'provenance': 'mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)'},
-        'c3': {'value': 1.999, 'error': 0.001, 'exact': False,
-               'provenance': 'mu_series.md Route 3 (mu_series_bign.py), wall-count-truncated fit at n=31 and n=63 (agree to 4 sig figs; n-convergence saturated by n=31); UNCONVERGED at n=7,15 (mu_series.py Route 1)'},
-        'c4': {'value': -2.91, 'error': 0.07, 'exact': False,
-               'provenance': 'mu_series.md Route 3 (mu_series_bign.py), wall-count-truncated fit at n=31 and n=63 (agree to 4 sig figs; n-convergence saturated by n=31); UNCONVERGED at n=7,15 (mu_series.py Route 1)'},
+    # Series mu(q) = sum_{k=0}^{16} c_k p^k + O(p^17), p = q/(q^2+1). All c_k
+    # are exact rationals from results/museries/coeffs.json (museries_tight.md).
+    from fractions import Fraction
+    mc = _load(os.path.join(RESULTS, 'museries', 'coeffs.json'))
+    MU_PROV = ('mu_series_exact.py, exact rational RS perturbation theory on the infinite '
+               'tree; height saturation verified (museries_tight.md)')
+    coeffs = {}
+    for k in range(17):
+        s_k = mc['coeffs'][f'c{k}']
+        coeffs[f'c{k}'] = {'value': s_k, 'value_float': float(Fraction(s_k)),
+                           'exact': True, 'provenance': MU_PROV}
+    # Earlier wall-truncation-fit values (mu_series.md Route 3), superseded.
+    superseded = {
+        'c3': '1.999 +- 0.001 (fit; exact value 2)',
+        'c4': '-2.91 +- 0.07 (fit; exact value -3)',
+        'note': 'previous emitter hard-coded these two fitted values with form O(p^5); '
+                'replaced by exact c3, c4 (and c5..c16) from museries/coeffs.json',
     }
 
     # Exact large-n mu(q) = lim_n (n-1)(1-lambda_1), Aitken-extrapolated or
@@ -72,18 +75,62 @@ def emit_mu_series():
         gap_rows.append({'n': row['n'], 'gap_mu_n': row['gap_mu_n'], 'lambda1': row['lambda1']})
     gap_rows.sort(key=lambda r: r['n'])
 
+    # [8/8] Pade of the exact p-series (17 terms) evaluated at p = q/(q^2+1),
+    # against the TTN-DMRG n -> infinity references (results/muq/summary.json).
+    import mpmath as mp
+    mp.mp.dps = 50
+    Cm = [mp.mpf(Fraction(mc['coeffs'][f'c{k}']).numerator) / Fraction(mc['coeffs'][f'c{k}']).denominator
+          for k in range(17)]
+    Pn, Qd = mp.pade(Cm, 8, 8)
+    muq = {r['q']: r['mu'] for r in _load(os.path.join(RESULTS, 'muq', 'summary.json'))['rows']}
+    pade_rows = []
+    for q in (1.5, 2, 3):
+        pp = mp.mpf(q) / (mp.mpf(q) ** 2 + 1)
+        val = mp.polyval(Pn[::-1], pp) / mp.polyval(Qd[::-1], pp)
+        ref = muq[q]
+        pade_rows.append({'q': q, 'p': float(pp), 'pade_8_8': float(val),
+                          'reference_ttn': ref,
+                          'abs_error': float(val - ref), 'rel_error': float((val - ref) / ref)})
+    pade_block = {
+        'definition': '[8/8] Pade (mpmath, 50 digits) of the exact degree-16 series; error = pade - reference',
+        'reference_source': 'results/muq/summary.json rows (TTN-DMRG n -> infinity extrapolation)',
+        'reference_caveat': 'mu_gap_tight.md / results/mu_gap/validation.txt: the TTN references at q=3 and q=4 '
+            'are too high by about 1e-10 (>= 1.2e-10 at q=3, >= 2.9e-11 at q=4), because mu_gap.py\'s rigorous '
+            'Perron-Frobenius upper bound lies below them (q=3 value from mu_gap runs: 0.5523070076). Irrelevant '
+            'for the Pade errors here (>= 7e-8) but relevant for the 8-digit exact_large_n_mu entries at q=3, 4.',
+        'rows': pade_rows,
+        'note_q_le_1p5': 'for q <= 1.5 the v-series (v = 2/(q+1)) is better (mu_gap_tight.md, structure search)',
+    }
+    mu_gap_note = {
+        'source': 'families/graphs/tree/mu_gap_tight.md; results/mu_gap/validation.txt',
+        'finding': 'mu_gap.py (cost-truncated infinite-tree wall operator, Collatz-Wielandt certified) gives rigorous '
+                   'upper bounds on mu. At q=3 the upper bound (and the estimate 0.5523070076) lies below the TTN '
+                   'value 0.5523070081255, so the TTN value is too high by >= 1.2e-10; at q=4 the bound is 2.9e-11 '
+                   'below the TTN value 0.6717307274696. Hence exact_large_n_mu entries at q=3, 4 (8 digits) are '
+                   'good to 8 digits but their TTN-derived digits beyond ~1e-10 are not reliable. q=2 agrees to 2e-8 or better; q=8 to 1e-12.',
+        'ttn_overestimate': {'3': '>= 1.2e-10', '4': '>= 2.9e-11'},
+    }
+
     obj = {
         'family': 'graphs/tree',
         'generated_by': 'families/graphs/tree/reference_emit.py',
         'sources': [
-            'families/graphs/tree/mu_series.md',
+            'families/graphs/tree/results/museries/coeffs.json (exact c0..c16, museries_tight.md)',
+            'families/graphs/tree/results/muq/summary.json (TTN references for the Pade errors)',
+            'families/graphs/tree/mu_gap_tight.md',
+            'families/graphs/tree/mu_series.md (superseded fit values only)',
             'families/graphs/tree/wall_reformulation_notes.md',
             'families/graphs/tree/results/q_sweep/q8_n23_mixed_spectral_site0.json',
             'families/graphs/tree/results/pattern_series.json',
         ],
         'p_definition': 'p = q / (q^2 + 1)',
-        'series_form': 'mu(q) = c0 + c1*p + c2*p^2 + c3*p^3 + c4*p^4 + O(p^5)',
+        'series_form': 'mu(q) = sum_{k=0}^{16} c_k p^k + O(p^17); EXACT rational coefficients (value = rational string, value_float = its double)',
+        'series_status': 'EXACT (rational arithmetic, no truncation: left-vector supports are exactly the states <= k-1 forward hops from the root-edge orbit; '
+                        'infinite tree, height saturation c_k(h) = c_k(inf) for h >= floor(k/2)+1). Radius of convergence about 1/2 in p (inferred, not proven).',
         'series_coeffs': coeffs,
+        'superseded_fit_values': superseded,
+        'pade_8_8': pade_block,
+        'mu_gap_finding': mu_gap_note,
         'exact_large_n_mu': exact_mu,
         'finite_n_gap_mu_n': {
             'q': 2, 'sector': 'mixed/single_zero',
@@ -220,11 +267,63 @@ def emit_walk_fpp(shape_rows):
         'model': 'front = biased birth-death walk (a=q^2/(q^2+1) up, b=1-a down), ring units; Model A = single-farthest-leaf / union-over-leaves FPT, Model B = per-vertex subtree-completion recursion (r=3 retreat cap)',
         'unit': 't is per-(n-1) (ring units); T = t*(n-1) is the gate count',
         'note_modelB': f'Model B only computed for n <= {B_N_CAP} and only kept if the call finished under {B_TIME_CAP}s',
-        'c_q_definition': 'c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q)',
+        'c_q_definition': C_Q_RETIRED_DEFINITION,
+        'c_q_status': C_Q_RETIRED_STATUS,
         'tail_rate_definition': '1 - 2p, p = q/(q^2+1)',
         'rows': rows,
     }
     _write('walk_fpp.json', obj)
+
+
+C_Q_RETIRED_DEFINITION = ('RETIRED heuristic c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q); the per-row "c_q" values are kept '
+                          'for the record only')
+C_Q_RETIRED_STATUS = ('RETIRED: its apparent match to the data was a numerical coincidence (it used the hole-relaxation '
+                      'rate mu(q) in place of the walk\'s own tail rate (sqrt(a)-sqrt(b))^2; smoothing_tight.md). '
+                      'Superseded by the branching velocity v* (blocks "vstar" for the bare r=3 / r=infinity walk, '
+                      '"window_chain_vstar" for the window chain) and, along eps = n^(-y/ln2), by the path law '
+                      'c(y) in reference/addstrong_r3.json.')
+
+
+def _aitken_last(seq):
+    """Aitken delta^2 limit from the last three terms of a sequence (None if degenerate)."""
+    a, b, c = seq[-3:]
+    d1, d2 = b - a, c - b
+    den = d2 - d1
+    return None if den == 0 else c - d2 * d2 / den
+
+
+def _window_chain_vstar():
+    """v*, s* of the window-chain branching random walk (the y -> 0 end of the path law c(y)).
+    w = 6 recomputed from results/diag_path/L_q{q}_w6.npz (Legendre transform of L(theta) = ln rho(theta),
+    leaf_theory.Law). w -> infinity: q = 2 Aitken extrapolation of the stored w = 7, 8, 9 values
+    (results/cw/ext.json); q = 4 the w = 8 value (results/cw/leg.json, converged to 1e-9); q = 3 none stored."""
+    import leaf_theory as LT
+    ext = _load(os.path.join(RESULTS, 'cw', 'ext.json'))
+    leg = _load(os.path.join(RESULTS, 'cw', 'leg.json'))
+    out = {}
+    for q in (2, 3, 4):
+        G = LT.Law(q, 6)
+        d = {'v_star_w6': float(G.vstar), 's_star_w6': float(G.s0),
+             'mean_crossing_time_per_edge_m': float(G.m),
+             'v_star_w_infinity': None, 's_star_w_infinity': None, 'w_infinity_route': 'not stored for this q (w = 6 only)'}
+        if q == 2:
+            vs = [ext['v_s'][str(w)] for w in (7, 8, 9)]
+            d['v_star_w_by_window'] = {str(w): ext['v_s'][str(w)][0] for w in range(5, 10)}
+            d['s_star_w_by_window'] = {str(w): ext['v_s'][str(w)][1] for w in range(5, 10)}
+            d['v_star_w_infinity'] = _aitken_last([v[0] for v in vs])
+            d['s_star_w_infinity'] = _aitken_last([v[1] for v in vs])
+            d['w_infinity_route'] = 'Aitken delta^2 on the stored w = 7, 8, 9 values (results/cw/ext.json); w = 9 value is 1.7e-5 below'
+        if q == 4:
+            d['v_star_w_infinity'] = leg['4,8']['v']
+            d['s_star_w_infinity'] = leg['4,8']['s']
+            d['w_infinity_route'] = 'w = 8 value (results/cw/leg.json); w=5..8 agree to 1e-9'
+        out[str(q)] = d
+    return out
+
+
+def _mark_cq_retired(obj):
+    obj['c_q_definition'] = C_Q_RETIRED_DEFINITION
+    obj['c_q_status'] = C_Q_RETIRED_STATUS
 
 
 # mu(q) values needed by c(q); reuse the exact large-n numbers from mu_series.json
@@ -265,6 +364,19 @@ def emit_vstar():
         }
 
     obj['vstar'] = vstar
+    # Window-chain values (finite-memory front chain; y -> 0 end of the addstrong_r3 path law):
+    # NOT the bare r = infinity walk value v*(2) = 6.45 above.
+    obj['window_chain_vstar'] = _window_chain_vstar()
+    obj['window_chain_vstar_definition'] = (
+        'v*, s* of the window-chain branching random walk (per-edge crossing time = Markov-additive process of '
+        'prediction_s.py MAP, bath depth D = 1, window w; L(theta) = ln rho(theta)); v* = c(0), s* = theta*(0) in '
+        'reference/addstrong_r3.json. Distinct from the bare r = infinity walk value in "vstar" '
+        '(v*(2) = 6.45, no window/memory structure) and from the r = 3 walk value: at q = 2 they are 5.563 '
+        '(window chain, w -> infinity) vs 6.45 (r = infinity) vs 6.00 (r = 3). Window-chain values are the ones '
+        'used by theory.tex eq. (treevstar)/(treeaddstrongR3). w = 6 recomputed from results/diag_path/L_q*_w6.npz; '
+        'w -> infinity from results/cw (q = 2 Aitken, q = 4 w = 8). Epistemic status: DERIVED given the window chain; '
+        'q = 2 carries ~1% model uncertainty from bath depth (see addstrong_r3.json bath_depth).')
+    _mark_cq_retired(obj)
     obj['vstar_definition'] = ('v* = inf_{s>0} [ln2 + ln phi(s)]/s, phi(s) = '
         'E[e^{sX}] (closed form at r=infinity from front_chain.md busy-period '
         'MGF; numeric trapezoid on the DT=0.02 grid at r=3, matching the r=3 '
@@ -276,9 +388,287 @@ def emit_vstar():
         'the number to compare against a genuine leaf-probe (not root-probe) '
         'per-doubling cost; replaces the c(q) heuristic, which was a '
         'coincidental fit (smoothing_tight.md).')
-    obj['sources'] = obj.get('sources', []) + ['families/graphs/tree/smoothing.py']
+    srcs = obj.get('sources', [])
+    for extra in ('families/graphs/tree/smoothing.py', 'families/graphs/tree/leaf_theory.py (window-chain Law)',
+                  'families/graphs/tree/results/diag_path/L_q*_w6.npz', 'families/graphs/tree/results/cw/ext.json, leg.json'):
+        if extra not in srcs:
+            srcs.append(extra)
+    obj['sources'] = srcs
 
     _write('walk_fpp.json', obj)
+
+
+# ---------------------------------------------------------------------------
+# 3c. addstrong_r3.json -- path law T/(n-1) = c(y) log2 n along eps = n^(-y/ln2)
+# ---------------------------------------------------------------------------
+
+R3_YS = (0.0, 0.25, 0.5, 1.0, 2.0)
+
+# Hand-typed values as they appear in theory.tex (tables at eq. treeaddstrongR3 and treeaddstrongR3leaf) and
+# diag_path_tight.md; used ONLY to flag disagreement with the recomputed numbers, never as data.
+HAND_ROOT = {   # q -> {y: c}   (v* = c(0); theory.tex gives c(0.5), c(1), c(2); diag_path_tight.md sec. 5 gives c(0.25) to 3 sig figs)
+    2: {0.0: '5.563', 0.25: '6.51', 0.5: '7.41', 1.0: '9.16', 2.0: '12.52'},
+    3: {0.0: '3.703', 0.25: '4.27', 0.5: '4.82', 1.0: '5.846', 2.0: '7.794'},
+    4: {0.0: '3.218', 0.25: '3.70', 0.5: '4.15', 1.0: '5.014', 2.0: '6.628'}}
+HAND_S = {2: '0.258', 3: '0.423', 4: '0.501'}
+HAND_THETA1 = {2: '0.291', 3: '0.497', 4: '0.597'}
+HAND_LEAF = {
+    2: {0.0: '7.32', 0.25: '9.25', 0.5: '10.36', 1.0: '12.30', 2.0: '15.91'},
+    3: {0.0: '4.99', 0.25: '6.24', 0.5: '6.93', 1.0: '8.11', 2.0: '10.28'},
+    4: {0.0: '4.37', 0.25: '5.45', 0.5: '6.04', 1.0: '7.03', 2.0: '8.85'}}
+
+
+def _cmp(recomputed, hand_str):
+    """Compare a recomputed number with a hand-typed one (given as the string as typed, so trailing zeros count)
+    at the hand-typed precision."""
+    hand = float(hand_str)
+    nd = len(hand_str.split('.')[1]) if '.' in hand_str else 0
+    half = 0.5 * 10 ** (-nd)
+    return {'hand_typed': hand_str, 'recomputed_minus_hand': recomputed - hand,
+            'recomputed_rounded_to_hand_digits': round(recomputed, nd),
+            'agrees_to_hand_precision': bool(abs(recomputed - hand) <= half + 1e-12)}
+
+
+def _nan_none(x):
+    x = float(x)
+    return None if x != x else x
+
+
+def _parse_leaf_table(path):
+    """Parse results/leaf_path/table_all.txt (leaf_analyze.py output): per (q, y, h) rows of the leaf-probe
+    cover-time and best-TV-statistic MC, plus the secant-slope summary."""
+    import re
+    blocks, secant = {}, []
+    cur = None
+    in_secant = False
+    for line in open(path):
+        m = re.match(r'--- q=(\d+) y=([\d.]+): .*c_leaf FM=([\d.]+) corr=([\d.]+) \| root c\(y\)=([\d.]+)', line)
+        if m:
+            cur = (int(m.group(1)), float(m.group(2)))
+            blocks[cur] = {'c_leaf_FM_printed': float(m.group(3)), 'c_leaf_corr_printed': float(m.group(4)), 'rows': []}
+            in_secant = False
+            continue
+        if line.startswith('SECANT SLOPES'):
+            in_secant = True
+            continue
+        if in_secant:
+            m = re.match(r'\s*(\d+)\s+([\d.]+)\s+\|\s+h(\d+)-(\d+)\s+([\d.]+)\+-([\d.]+)\s+\[\s*([\d.]+)%\]\s+\|\s+h(\d+)-(\d+)\s+'
+                         r'([\d.]+)\+-([\d.]+)\s+\[\s*([\d.]+)%\]\s+\|\s+([\d.]+)', line)
+            if m:
+                g = m.groups()
+                secant.append({'q': int(g[0]), 'y': float(g[1]),
+                               'cover_h_range': [int(g[2]), int(g[3])], 'cover_slope': float(g[4]), 'cover_slope_se': float(g[5]),
+                               'cover_pct_below_c_leaf_corr_printed': float(g[6]),
+                               'bestTV_h_range': [int(g[7]), int(g[8])], 'bestTV_slope': float(g[9]), 'bestTV_slope_se': float(g[10]),
+                               'bestTV_pct_below_c_leaf_corr_printed': float(g[11]), 'K_TV_slope': float(g[12])})
+            continue
+        if cur is not None and '|' in line and not line.strip().startswith('h '):
+            parts = line.split('|')
+            f0 = parts[0].split()
+            if len(f0) < 4 or not f0[0].isdigit():
+                continue
+            m1 = re.match(r'\s*(\S+)\s+(\S+)\+-\s*(\S+)\s+(\S+)\s+(\S+)', parts[1])
+            tv = parts[2].split()
+            ts, se = f0[2].split('+-')
+            blocks[cur]['rows'].append({
+                'h': int(f0[0]), 'N': int(f0[1]), 't_cover': _nan_none(ts), 't_cover_se': _nan_none(se),
+                't_best_TV': _nan_none(m1.group(2)), 't_best_TV_se': _nan_none(m1.group(3)), 'best_stat': m1.group(5),
+                'TV_over_x_K_C1_C2_best': [_nan_none(v) for v in tv[:4]]})
+    return blocks, secant
+
+
+def _root_cover_mc(Gs):
+    """Root-probe cover-time MC (cover_mc.py samples): t_y(h) = ring time at which P(cover > t) = eps/2,
+    eps = e^(-y h); secant slope over 3 levels against the recomputed c(y)."""
+    import cover_mc as CM
+    out = {}
+    for q in (2, 3, 4):
+        for y in (0.25, 0.5, 0.75, 1.0):
+            rows = []
+            for h in range(2, 15):
+                G = CM.load_G(q, h)
+                if G is None:
+                    break
+                n = 2 ** (h + 1) - 1
+                t, lo, hi, cnt = CM.quantile_t(G, n, np.exp(-y * h) / 2)
+                if cnt < 30:
+                    break
+                rows.append({'h': h, 'samples': int(len(G)), 'tail_count': float(cnt), 't': float(t), 'sigma': float((hi - lo) / 2)})
+            c = float(Gs[q].c_of_y(y)[0])
+            slopes = []
+            for i, r in enumerate(rows):
+                prev = [x for x in rows if x['h'] == r['h'] - 3]
+                if prev:
+                    sl = (r['t'] - prev[0]['t']) / 3
+                    se = float(np.hypot(r['sigma'], prev[0]['sigma']) / 3)
+                    slopes.append({'h': r['h'], 'secant_slope': float(sl), 'se': se, 'pct_below_c_w6': float(100 * (1 - sl / c))})
+            good = [s_ for s_ in slopes if s_['se'] <= 0.1]
+            out[f'{q},{y}'] = {'c_w6': c, 'rows': rows, 'secant_slopes_3level': slopes,
+                               'slope_at_largest_h': slopes[-1] if slopes else None,
+                               'slope_at_largest_h_with_se_le_0.1': good[-1] if good else None}
+    return out
+
+
+def emit_addstrong_r3():
+    import leaf_theory as LT
+    ext = _load(os.path.join(RESULTS, 'cw', 'ext.json'))
+    scen = _load(os.path.join(RESULTS, 'cw', 'scen.json'))
+    wc = _window_chain_vstar()
+    LN2 = math.log(2)
+
+    Gs = {q: LT.Law(q, 6) for q in (2, 3, 4)}
+    root, leaf = {}, {}
+    for q, G in Gs.items():
+        rrows, lrows = {}, {}
+        for y in R3_YS:
+            if y == 0.0:
+                c, th = float(G.vstar), float(G.s0)
+            else:
+                c, th = (float(v) for v in G.c_of_y(y))
+            r = {'c_w6': c, 'theta_star_w6': th, 'compare_theory_tex': _cmp(c, HAND_ROOT[q][y])}
+            key = f'{q},{y}'
+            if y == 0.0:
+                vi = wc[str(q)]['v_star_w_infinity']
+                if vi is not None:
+                    r['c_w_infinity'] = vi
+                    r['theta_star_w_infinity'] = wc[str(q)]['s_star_w_infinity']
+                    r['w_infinity_route'] = wc[str(q)]['w_infinity_route']
+            elif key in ext:
+                e = ext[key]
+                r['c_w_infinity'] = e['c_inf']
+                r['c_w_infinity_err'] = e['c_err']
+                r['theta_star_w_infinity'] = e['th_inf']
+                r['w_infinity_route'] = ('results/cw/ext.json: ' + ('Aitken delta^2 on w = 6..10 (w = 10 via local polynomial)'
+                                         if q == 2 else 'w = 8 value (w = 5..8 agree to 1e-8)'))
+                if 'c_w' in e:
+                    r['c_by_window'] = e['c_w']
+            if y == 1.0:
+                r['compare_theta_star_1_diag_path_tight'] = _cmp(th, HAND_THETA1[q])
+            rrows[str(y)] = r
+        root[str(q)] = {'s_star_w6': float(G.s0), 'compare_s_star_theory_tex': _cmp(float(G.s0), HAND_S[q]),
+                        'window_chain_vstar_block': wc[str(q)], 'rows': rrows}
+        for y in R3_YS:
+            if y == 0.0:
+                c_corr, th_corr = float(G.vstar + G.m), 0.0
+                c_fm, th_fm = (float(v) for v in G.leaf_fm(0.0))
+            else:
+                c_corr, th_corr = (float(v) for v in G.leaf_corr(y))
+                c_fm, th_fm = (float(v) for v in G.leaf_fm(y))
+            lrows[str(y)] = {'c_leaf_w6': c_corr, 'theta_star_w6': th_corr,
+                             'c_leaf_first_moment_only_w6': c_fm,
+                             'formula': ('v* + c(y - ln2)' if y < LN2 else '2 c((y - ln2)/2)'),
+                             'compare_theory_tex': _cmp(c_corr, HAND_LEAF[q][y])}
+        leaf[str(q)] = {'c_leaf_0_equals_vstar_plus_m': float(G.vstar + G.m), 'rows': lrows}
+
+    # theta*(1) as its own block (all q)
+    theta1 = {str(q): {'theta_star_1_w6': root[str(q)]['rows']['1.0']['theta_star_w6'],
+                       'compare_diag_path_tight': root[str(q)]['rows']['1.0']['compare_theta_star_1_diag_path_tight']}
+              for q in Gs}
+
+    # Bath depth (q = 2 matters; q = 4 <= 0.05%).
+    D1 = scen['D1 (cw_ext)']; DI = scen['D->inf (additive extrap)']
+    bath = {
+        'status': 'EXTRAPOLATION (additive in D from D = 1, 2, 3; stated uncertainty +-0.01, diag_path_tight.md sec. 1), not a converged D -> infinity limit',
+        'source': 'results/cw/scen.json (cw_depth.py); fit_depth_all.txt',
+        'note': 'c is not monotone in D at q = 2, y = 0.25: 6.507, 6.421, 6.453 at D = 1, 2, 3 (D = 2 value is at w = 5, D = 3 at w = 3 plus a window correction)',
+        'q2_D_infinity': {'c(0.25)': DI['2,0.25']['c'], 'theta_star(0.25)': DI['2,0.25']['th'],
+                          'c(0.5)': DI['2,0.5']['c'], 'theta_star(0.5)': DI['2,0.5']['th'],
+                          'rel_change_vs_D1_pct': {'0.25': 100 * (DI['2,0.25']['c'] / D1['2,0.25']['c'] - 1),
+                                                   '0.5': 100 * (DI['2,0.5']['c'] / D1['2,0.5']['c'] - 1)}},
+        'q4_D_infinity': {'c(0.25)': DI['4,0.25']['c'], 'c(0.5)': DI['4,0.5']['c'],
+                          'rel_change_vs_D1_pct': {'0.25': 100 * (DI['4,0.25']['c'] / D1['4,0.25']['c'] - 1),
+                                                   '0.5': 100 * (DI['4,0.5']['c'] / D1['4,0.5']['c'] - 1)}},
+        'scenarios_as_stored': scen,
+        'consequence': 'q = 2 c values in this file (D = 1) carry about 1% model uncertainty; 0.5-1.4% below D = 1 for the D -> infinity estimate',
+    }
+
+    # Exact (E) finite-h increments, leaf and root (leaf_theory.py `exact`), small h only.
+    UW = LT.UW
+    exact = {}
+    for q in (2, 3, 4):
+        G = Gs[q]
+        mleaf = UW.LEAF_M[q]
+        for y in (0.25, 0.5, 1.0, 2.0):
+            tl, tr = {}, {}
+            for h in (2, 3):
+                n = 2 ** (h + 1) - 1
+                te, ee = UW.load_exact(q, n, mleaf[n]); tl[h] = UW.cross(te, ee, np.exp(-y * h))
+            for h in (2, 3, 4):
+                n = 2 ** (h + 1) - 1
+                te, ee = UW.load_exact(q, n, 0); tr[h] = UW.cross(te, ee, np.exp(-y * h))
+            cl = float(G.leaf_corr(y)[0]); c = float(G.c_of_y(y)[0])
+            exact[f'{q},{y}'] = {
+                'leaf_increment_h2_to_3': float(tl[3] - tl[2]), 'c_leaf_w6': cl,
+                'leaf_increment_over_c_leaf': float((tl[3] - tl[2]) / cl),
+                'root_increment_h2_to_3': float(tr[3] - tr[2]), 'root_increment_h3_to_4': float(tr[4] - tr[3]),
+                'c_w6': c, 'root_increment_h3_to_4_over_c': float((tr[4] - tr[3]) / c)}
+
+    # Leaf-probe MC (results/leaf_path/table_all.txt) and count_tv validation lines.
+    blocks, secant = _parse_leaf_table(os.path.join(RESULTS, 'leaf_path', 'table_all.txt'))
+    leaf_mc = {f'{q},{y}': b for (q, y), b in blocks.items()}
+    for sct in secant:
+        c_corr = leaf[str(sct['q'])]['rows'][str(sct['y'])]['c_leaf_w6']
+        sct['c_leaf_w6_recomputed'] = c_corr
+        sct['cover_pct_below_recomputed'] = 100 * (1 - sct['cover_slope'] / c_corr)
+        sct['bestTV_pct_below_recomputed'] = 100 * (1 - sct['bestTV_slope'] / c_corr)
+
+    import re
+    tvval = []
+    for line in open(os.path.join(RESULTS, 'count_tv', 'analysis.txt')):
+        m = re.match(r'q=(\d+) h=(\d+) y=([\d.]+) N=(\d+)\s+leaf-set ([\d.]+)\+-([\d.]+) .*all-set ([\d.]+)\+-([\d.]+)', line)
+        if m:
+            g = m.groups()
+            tvval.append({'q': int(g[0]), 'h': int(g[1]), 'y': float(g[2]), 'N': int(g[3]),
+                          'TV_leaf_count_over_exact_eps': float(g[4]), 'se_leaf': float(g[5]),
+                          'TV_all_site_over_exact_eps': float(g[6]), 'se_all': float(g[7])})
+
+    obj = {
+        'family': 'graphs/tree',
+        'notion': 'additive_strong',
+        'regime': 'R3: eps = n^(-y/ln2) = e^(-y h), h = log2 n, y fixed',
+        'generated_by': 'families/graphs/tree/reference_emit.py (emit_addstrong_r3)',
+        'law': 'T/(n-1) = c(y) log2 n - O(ln log n); c(y) = inf_{theta>0} [ln2 + y + L(theta)]/theta, equivalently '
+               'sup_theta[theta c - L(theta)] - ln2 = y with maximiser theta*(y); L(theta) = ln rho(theta) is the window-chain '
+               'per-edge cumulant generating function (prediction_s.py); y -> 0 gives v* = c(0), s* = theta*(0). '
+               'Leaf probe: c_leaf(y) = v* + c(y - ln2) for y < ln2, 2 c((y - ln2)/2) for y >= ln2; c_leaf(0) = v* + m.',
+        'epistemic_status': {
+            'root_c_and_leaf_c': 'DERIVED given the window chain (no fitted constants). RECOMPUTED here from the stored '
+                'L(theta) grids, not copied from prose. w = 6 window everywhere; w -> infinity where stored (see c_w_infinity).',
+            'window_convergence': 'q = 2: w = 6 values are 0.014-0.026% below the w -> infinity limit at y = 0.25, 0.5 (c_by_window); '
+                'q = 4 converged to 5 digits by w = 5. Leaf c has w = 6 only.',
+            'bath_depth': 'D = 1 throughout; q = 2 carries ~1% model uncertainty (bath_depth block, an extrapolation).',
+            'monte_carlo': 'MC of the true dynamics; cover time confirms root c(y) to 1-3% for h <= 11, secant slopes rising from below.',
+            'exact': 'E: exact finite-h increments (h = 2..4 only).',
+            'log_correction': 'OPEN: exponent of the ln log n correction not established (diag_path_tight.md sec. 7-8).'},
+        'validity_range': {'theta_star_below_mu': 'y < 4.35 (q = 3), y < 3.82 (q = 4) (L grid edge y_edge); q = 2: window tail rate below mu for w >= 5, no edge at finite y (y_edge = 283 at w = 6)'},
+        'sources': [
+            'families/graphs/tree/diag_path_tight.md',
+            'families/graphs/tree/leaf_theory.py (Law class: Legendre transform of results/diag_path/L_q{q}_w6.npz)',
+            'families/graphs/tree/results/diag_path/L_q{2,3,4}_w6.npz',
+            'families/graphs/tree/results/cw/ext.json, leg.json, scen.json',
+            'families/graphs/tree/results/leaf_path/table_all.txt',
+            'families/graphs/tree/results/count_tv/analysis.txt',
+            'families/graphs/tree/results/cover_mc/G_q*_h*_s*.npy',
+            'families/graphs/tree/theory.tex (hand-typed numbers, comparison only)'],
+        'y_grid': list(R3_YS),
+        'root_c': root,
+        'leaf_c': leaf,
+        'theta_star_at_y1': theta1,
+        'bath_depth': bath,
+        'mc_validation': {
+            'root_cover_time': {
+                'description': 'ring time t at which P(cover > t) = eps/2, eps = e^(-y h), per height h (cover_mc.py samples), and 3-level secant slopes vs the recomputed c(y). Slopes rise toward c(y) from below.',
+                'by_q_y': _root_cover_mc(Gs)},
+            'leaf_cover_time_and_TV': {
+                'description': 'leaf probe, table_all.txt: t_cover and best count-statistic TV time per height; secant slopes vs recomputed c_leaf (percent below recomputed in *_pct_below_recomputed).',
+                'by_q_y': leaf_mc, 'secant_slopes': secant},
+            'tv_leaf_count_vs_exact_eps': {
+                'description': 'count_tv.py: TV of the identity-leaf count (rigorous lower bound on eps) divided by exact eps, h = 2..4',
+                'rows': tvval}},
+        'exact_finite_h': {'description': 'leaf_theory.py exact: increments of the exact crossing time (additive error eps = e^(-y h)) between small heights, against c_leaf and c', 'by_q_y': exact},
+        'retired': 'The c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q) heuristic is retired (see walk_fpp.json c_q_status).',
+    }
+    _write('addstrong_r3.json', obj)
 
 
 # ---------------------------------------------------------------------------
@@ -611,10 +1001,16 @@ if __name__ == '__main__':
         emit_notions()
     elif '--vstar-only' in sys.argv:
         emit_vstar()
+    elif '--mu-only' in sys.argv:
+        emit_mu_series()
+    elif '--r3-only' in sys.argv:
+        emit_addstrong_r3()
     else:
         emit_mu_series()
         shape_rows = emit_addstrong()
         emit_walk_fpp(shape_rows)
+        emit_vstar()
+        emit_addstrong_r3()
         emit_spectral()
         emit_notions()
         emit_amplitude()

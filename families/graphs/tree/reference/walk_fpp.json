@@ -4,7 +4,7 @@
  "model": "front = biased birth-death walk (a=q^2/(q^2+1) up, b=1-a down), ring units; Model A = single-farthest-leaf / union-over-leaves FPT, Model B = per-vertex subtree-completion recursion (r=3 retreat cap)",
  "unit": "t is per-(n-1) (ring units); T = t*(n-1) is the gate count",
  "note_modelB": "Model B only computed for n <= 63 and only kept if the call finished under 20.0s",
- "c_q_definition": "c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q)",
+ "c_q_definition": "RETIRED heuristic c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q); the per-row \"c_q\" values are kept for the record only",
  "tail_rate_definition": "1 - 2p, p = q/(q^2+1)",
  "rows": [
   {
@@ -9369,6 +9369,51 @@
  },
  "vstar_definition": "v* = inf_{s>0} [ln2 + ln phi(s)]/s, phi(s) = E[e^{sX}] (closed form at r=infinity from front_chain.md busy-period MGF; numeric trapezoid on the DT=0.02 grid at r=3, matching the r=3 headline walk model). s_star is the minimiser. climb_per_level_h14 is smoothing.py climb_recursion's single-path eps=1e-3 quantile increment at h=14 (still decreasing toward mean(X) as h grows -- an upper estimate, not the h->infinity limit). leaf_probe_prediction_per_doubling = climb_per_level_h14 + v_star_r3, the number to compare against a genuine leaf-probe (not root-probe) per-doubling cost; replaces the c(q) heuristic, which was a coincidental fit (smoothing_tight.md).",
  "sources": [
-  "families/graphs/tree/smoothing.py"
- ]
+  "families/graphs/tree/smoothing.py",
+  "families/graphs/tree/leaf_theory.py (window-chain Law)",
+  "families/graphs/tree/results/diag_path/L_q*_w6.npz",
+  "families/graphs/tree/results/cw/ext.json, leg.json"
+ ],
+ "window_chain_vstar": {
+  "2": {
+   "v_star_w6": 5.56292317487759,
+   "s_star_w6": 0.257987927282588,
+   "mean_crossing_time_per_edge_m": 1.7539862730273488,
+   "v_star_w_infinity": 5.5632477065770685,
+   "s_star_w_infinity": 0.2578835552496966,
+   "w_infinity_route": "Aitken delta^2 on the stored w = 7, 8, 9 values (results/cw/ext.json); w = 9 value is 1.7e-5 below",
+   "v_star_w_by_window": {
+    "5": 5.562062759912616,
+    "6": 5.562923675289327,
+    "7": 5.563158713270419,
+    "8": 5.563223227599286,
+    "9": 5.563240973257723
+   },
+   "s_star_w_by_window": {
+    "5": 0.25820467892489424,
+    "6": 0.2579867139238349,
+    "7": 0.2579162138764447,
+    "8": 0.25789378414178094,
+    "9": 0.2578867590045293
+   }
+  },
+  "3": {
+   "v_star_w6": 3.7024822167980407,
+   "s_star_w6": 0.42323177045617,
+   "mean_crossing_time_per_edge_m": 1.2826065136687546,
+   "v_star_w_infinity": null,
+   "s_star_w_infinity": null,
+   "w_infinity_route": "not stored for this q (w = 6 only)"
+  },
+  "4": {
+   "v_star_w6": 3.217582046982873,
+   "s_star_w6": 0.5013934834705862,
+   "mean_crossing_time_per_edge_m": 1.1504760486437653,
+   "v_star_w_infinity": 3.2175821388031873,
+   "s_star_w_infinity": 0.5013940021124543,
+   "w_infinity_route": "w = 8 value (results/cw/leg.json); w=5..8 agree to 1e-9"
+  }
+ },
+ "window_chain_vstar_definition": "v*, s* of the window-chain branching random walk (per-edge crossing time = Markov-additive process of prediction_s.py MAP, bath depth D = 1, window w; L(theta) = ln rho(theta)); v* = c(0), s* = theta*(0) in reference/addstrong_r3.json. Distinct from the bare r = infinity walk value in \"vstar\" (v*(2) = 6.45, no window/memory structure) and from the r = 3 walk value: at q = 2 they are 5.563 (window chain, w -> infinity) vs 6.45 (r = infinity) vs 6.00 (r = 3). Window-chain values are the ones used by theory.tex eq. (treevstar)/(treeaddstrongR3). w = 6 recomputed from results/diag_path/L_q*_w6.npz; w -> infinity from results/cw (q = 2 Aitken, q = 4 w = 8). Epistemic status: DERIVED given the window chain; q = 2 carries ~1% model uncertainty from bath depth (see addstrong_r3.json bath_depth).",
+ "c_q_status": "RETIRED: its apparent match to the data was a numerical coincidence (it used the hole-relaxation rate mu(q) in place of the walk's own tail rate (sqrt(a)-sqrt(b))^2; smoothing_tight.md). Superseded by the branching velocity v* (blocks \"vstar\" for the bare r=3 / r=infinity walk, \"window_chain_vstar\" for the window chain) and, along eps = n^(-y/ln2), by the path law c(y) in reference/addstrong_r3.json."
 }

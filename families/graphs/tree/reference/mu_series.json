@@ -2,40 +2,164 @@
  "family": "graphs/tree",
  "generated_by": "families/graphs/tree/reference_emit.py",
  "sources": [
-  "families/graphs/tree/mu_series.md",
+  "families/graphs/tree/results/museries/coeffs.json (exact c0..c16, museries_tight.md)",
+  "families/graphs/tree/results/muq/summary.json (TTN references for the Pade errors)",
+  "families/graphs/tree/mu_gap_tight.md",
+  "families/graphs/tree/mu_series.md (superseded fit values only)",
   "families/graphs/tree/wall_reformulation_notes.md",
   "families/graphs/tree/results/q_sweep/q8_n23_mixed_spectral_site0.json",
   "families/graphs/tree/results/pattern_series.json"
  ],
  "p_definition": "p = q / (q^2 + 1)",
- "series_form": "mu(q) = c0 + c1*p + c2*p^2 + c3*p^3 + c4*p^4 + O(p^5)",
+ "series_form": "mu(q) = sum_{k=0}^{16} c_k p^k + O(p^17); EXACT rational coefficients (value = rational string, value_float = its double)",
+ "series_status": "EXACT (rational arithmetic, no truncation: left-vector supports are exactly the states <= k-1 forward hops from the root-edge orbit; infinite tree, height saturation c_k(h) = c_k(inf) for h >= floor(k/2)+1). Radius of convergence about 1/2 in p (inferred, not proven).",
  "series_coeffs": {
   "c0": {
-   "value": 1,
+   "value": "1",
+   "value_float": 1.0,
    "exact": true,
-   "provenance": "mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)"
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
   },
   "c1": {
-   "value": -1,
+   "value": "-1",
+   "value_float": -1.0,
    "exact": true,
-   "provenance": "mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)"
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
   },
   "c2": {
-   "value": -2,
+   "value": "-2",
+   "value_float": -2.0,
    "exact": true,
-   "provenance": "mu_closedform.md chain (wall_reformulation_notes.md subset/wall operator), mu = 1 - p - 2p^2 + O(p^3)"
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
   },
   "c3": {
-   "value": 1.999,
-   "error": 0.001,
-   "exact": false,
-   "provenance": "mu_series.md Route 3 (mu_series_bign.py), wall-count-truncated fit at n=31 and n=63 (agree to 4 sig figs; n-convergence saturated by n=31); UNCONVERGED at n=7,15 (mu_series.py Route 1)"
+   "value": "2",
+   "value_float": 2.0,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
   },
   "c4": {
-   "value": -2.91,
-   "error": 0.07,
-   "exact": false,
-   "provenance": "mu_series.md Route 3 (mu_series_bign.py), wall-count-truncated fit at n=31 and n=63 (agree to 4 sig figs; n-convergence saturated by n=31); UNCONVERGED at n=7,15 (mu_series.py Route 1)"
+   "value": "-3",
+   "value_float": -3.0,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c5": {
+   "value": "3/2",
+   "value_float": 1.5,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c6": {
+   "value": "-1/12",
+   "value_float": -0.08333333333333333,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c7": {
+   "value": "-325/72",
+   "value_float": -4.513888888888889,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c8": {
+   "value": "-19/144",
+   "value_float": -0.13194444444444445,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c9": {
+   "value": "36575/2592",
+   "value_float": 14.110725308641975,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c10": {
+   "value": "-1638053/25920",
+   "value_float": -63.196489197530866,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c11": {
+   "value": "118120147/1166400",
+   "value_float": 101.26898748285322,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c12": {
+   "value": "-4897836553/46656000",
+   "value_float": -104.97763530949932,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c13": {
+   "value": "-1094880259153/8398080000",
+   "value_float": -130.37268746582552,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c14": {
+   "value": "109508788183159/235146240000",
+   "value_float": 465.705036079501,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c15": {
+   "value": "-1032634808656181749/1481421312000000",
+   "value_float": -697.05680638688,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  },
+  "c16": {
+   "value": "-203232407616765770029/207398983680000000",
+   "value_float": -979.9103351940098,
+   "exact": true,
+   "provenance": "mu_series_exact.py, exact rational RS perturbation theory on the infinite tree; height saturation verified (museries_tight.md)"
+  }
+ },
+ "superseded_fit_values": {
+  "c3": "1.999 +- 0.001 (fit; exact value 2)",
+  "c4": "-2.91 +- 0.07 (fit; exact value -3)",
+  "note": "previous emitter hard-coded these two fitted values with form O(p^5); replaced by exact c3, c4 (and c5..c16) from museries/coeffs.json"
+ },
+ "pade_8_8": {
+  "definition": "[8/8] Pade (mpmath, 50 digits) of the exact degree-16 series; error = pade - reference",
+  "reference_source": "results/muq/summary.json rows (TTN-DMRG n -> infinity extrapolation)",
+  "reference_caveat": "mu_gap_tight.md / results/mu_gap/validation.txt: the TTN references at q=3 and q=4 are too high by about 1e-10 (>= 1.2e-10 at q=3, >= 2.9e-11 at q=4), because mu_gap.py's rigorous Perron-Frobenius upper bound lies below them (q=3 value from mu_gap runs: 0.5523070076). Irrelevant for the Pade errors here (>= 7e-8) but relevant for the 8-digit exact_large_n_mu entries at q=3, 4.",
+  "rows": [
+   {
+    "q": 1.5,
+    "p": 0.46153846153846156,
+    "pade_8_8": 0.17454036517596586,
+    "reference_ttn": 0.17373962009472751,
+    "abs_error": 0.0008007450812383364,
+    "rel_error": 0.004608880120733248
+   },
+   {
+    "q": 2,
+    "p": 0.4,
+    "pade_8_8": 0.337795449578523,
+    "reference_ttn": 0.3377740477349454,
+    "abs_error": 2.1401843577562757e-05,
+    "rel_error": 6.336142081098247e-05
+   },
+   {
+    "q": 3,
+    "p": 0.3,
+    "pade_8_8": 0.5523070827267849,
+    "reference_ttn": 0.5523070081254658,
+    "abs_error": 7.46013189788054e-08,
+    "rel_error": 1.3507219332958101e-07
+   }
+  ],
+  "note_q_le_1p5": "for q <= 1.5 the v-series (v = 2/(q+1)) is better (mu_gap_tight.md, structure search)"
+ },
+ "mu_gap_finding": {
+  "source": "families/graphs/tree/mu_gap_tight.md; results/mu_gap/validation.txt",
+  "finding": "mu_gap.py (cost-truncated infinite-tree wall operator, Collatz-Wielandt certified) gives rigorous upper bounds on mu. At q=3 the upper bound (and the estimate 0.5523070076) lies below the TTN value 0.5523070081255, so the TTN value is too high by >= 1.2e-10; at q=4 the bound is 2.9e-11 below the TTN value 0.6717307274696. Hence exact_large_n_mu entries at q=3, 4 (8 digits) are good to 8 digits but their TTN-derived digits beyond ~1e-10 are not reliable. q=2 agrees to 2e-8 or better; q=8 to 1e-12.",
+  "ttn_overestimate": {
+   "3": ">= 1.2e-10",
+   "4": ">= 2.9e-11"
   }
  },
  "exact_large_n_mu": [

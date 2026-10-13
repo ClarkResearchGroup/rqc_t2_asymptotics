@@ -118,7 +118,49 @@ singularities at $p=\pm\tfrac12$ ($q=1$, where $\mu\to0$). For evaluation,
 the fit-free $[8/8]$ Pad\'e of the exact series gives relative error
 $6\times10^{-5}$ at $q=2$, $10^{-7}$ at $q=3$, and $5\times10^{-3}$ at
 $q=1.5$. Reference values: $\mu(2)=0.33777405$, $\mu(3)=0.55230701$,
-$\mu(4)=0.67173073$, numerically converged to $\sim10^{-9}$. Figure~\ref{fig:treerate} compares
+$\mu(4)=0.67173073$, numerically converged to $\sim10^{-9}$.
+
+\paragraph{$\mu$ as a principal eigenvalue.}
+Let $\mathbb T$ be the infinite rooted binary tree. The root has degree~2 and
+every other vertex degree~3. Fix an edge $e_0$ at the root, and write
+$\partial v$ for the set of edges at $v$. Label the vertices $\pm$ and call
+an edge a \emph{wall} if its endpoints disagree. Start from the labelling
+that is $-$ on the subtree below $e_0$ and $+$ elsewhere; its only wall is
+$e_0$. A \emph{flip} at a vertex $v$ touching a wall reverses the label of
+$v$, so $S\mapsto S\triangle\partial v$. Let $\mathcal C_k$ be the set of
+wall sets that are reachable from $\{e_0\}$ by at most $k$ flips, up to
+automorphisms of the rooted tree. Define the matrix
+\begin{gather}\label{eq:treeA}
+  A_{SS}=|S|,\qquad A_{S,\,S\triangle\partial v}=-p\,|S\cap\partial v|
+  \quad(S\cap\partial v\neq\emptyset),\qquad p=\tfrac{q}{q^2+1}.
+\end{gather}
+Each wall is resolved at rate~1, moving its disagreement onto either
+endpoint with weight~$p$; the remaining weight $1-2p$ is lost. Then
+\begin{gather}\label{eq:treemuchar}
+  \boxed{\;\mu(q)=\lim_{k\to\infty}\lambda_k=\inf_k\lambda_k,\qquad
+  \lambda_k=\text{smallest real eigenvalue of }A\big|_{\mathcal C_k}\;}
+\end{gather}
+The off-diagonal entries of $-A$ are nonnegative, so $\lambda_k$ is a
+Perron eigenvalue. By Perron--Frobenius it is non-increasing in~$k$, and
+$\lambda_k\ge\mu_n$ for every tree tall enough to contain
+$\mathcal C_k$. Each $\lambda_k$ is therefore a \textbf{[RIGOROUS]} upper
+bound. That the limit equals $\lim_n\mu_n$ is \textbf{[NUMERICAL]}: it agrees
+with the exact series and with TTN-DMRG to $\le10^{-8}$. Lumping
+$\mathcal C_k$ by tree automorphisms leaves about $2.6^k$ states.
+$\lambda_k-\mu$ decays geometrically, by factors $0.68,\,0.51,\,0.35$ per
+flip at $q=1.5,2,3$, so $\varepsilon$-accuracy costs time
+$\varepsilon^{-\alpha}$ with $\alpha\approx2.5,\,1.4,\,0.9$
+(\texttt{mu\_gap.py}, option \texttt{hop}; its default cost-weighted
+truncation is somewhat faster). No rigorous lower bound is known:
+$A$ is not diagonally symmetrizable, so Temple-type bounds do not apply,
+and one would need a positive $f$ with $Af\ge\lambda f$.
+At $k=1$, $\mathcal C_1$ consists of the two root edges and their child-edge
+pairs. Its Perron vector is automorphism-invariant, which reduces it to the
+$2\times2$ matrix $\bigl(\begin{smallmatrix}1-p&-p\\-2p&2\end{smallmatrix}\bigr)$
+and gives
+$\lambda_1=\tfrac12\bigl[(3-p)-\sqrt{(1+p)^2+8p^2}\bigr]$, exact through~$p^3$.
+
+Figure~\ref{fig:treerate} compares
 \eqref{eq:treerate} against numerical results; Figure~\ref{fig:treemuq}
 shows the series' $q$-dependence.
 

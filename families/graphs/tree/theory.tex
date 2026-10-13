@@ -51,10 +51,10 @@ against exact data at $q=3,4,8$. Depths in layers (one layer = one gate).
   & $1-\lambda_1 = 0.33777/(n-1) + o(n^{-1})$ \\
 \midrule
 \multicolumn{2}{l}{anticoncentration $=$ relative, weak}
-  & $2.96(n-1)\bigl[\ln(1/\eps)+\ln(0.146\,n+1.35)\bigr]$ \\
+  & $2.46(n-1)\bigl[\ln(n/\eps)-0.53\bigr]$ \\
 \midrule
 \multirow{2}{*}{weak}
-  & additive $=$ measurable & $2.96(n-1)\bigl[\ln(1/\eps)+0.42\bigr]$ \\
+  & additive $=$ measurable & $2.46(n-1)\bigl[\ln(\sqrt n/\eps)-0.49\bigr]$ \\
   & relative & (merged into anticoncentration above) \\
 \midrule
 \multirow{3}{*}{strong}
@@ -81,10 +81,10 @@ $1/\mu(2)=2.96$ (\texttt{reference/addstrong.json},
 additive exactly (Prop.~\texttt{prop:meas}, $k=2$), and this equality also
 gives weak measurable $=$ weak additive. Anticoncentration and relative-weak
 coincide from $n=16$ on (the shared argmax is the all-zero label pair; at
-$n=12$ a different orbit wins by a hair, \S4). The band amplitude
-$0.146n+1.35$ (a fit over $n=11$--$31$, \texttt{reference/notions.json}) and the weak amplitude
-$0.42$ are the rank-1 (same-sign slow mode) structure evaluated numerically,
-not closed forms; in strong-relative, $n\ln q$ is the exact leading term and $B_n$ (measured)
+$n=12$ a different orbit wins by a hair, \S4). In the weak rows the constants are $1/\nu_2(2)=2.46$, $\nu_2(2)=0.40614$ and
+$\omega_\infty(2)=2.35$ (\S2); they hold along $\eps=n^{-\gamma}$ for
+$\gamma<4.9$ (anticoncentration) and $\gamma<2.5$ (additive), and are
+conditional on the cherry weight $\omega_\infty$ (\S4); in strong-relative, $n\ln q$ is the exact leading term and $B_n$ (measured)
 is the slow-mode normalisation $\ln(1/m_n)$ plus $2\ln Q(v\notin S)$
 (\S\ref{sec:relstrong}).
 
@@ -192,58 +192,60 @@ showing the non-monotone approach discussed in \S4.}
 \subsection{Anticoncentration and Relative Error (Weak)}
 \label{sec:antirelweak}
 
-%% Constants: reference/notions.json (being emitted) + same_band.md (b),(c).
-Exact mode expansion (same-sign sector, all-zero query row),
-$K^T(0,0)/\pi(0)-1=\sum_k\lambda_k^T f_k(0)^2$; truncating to the
-near-degenerate band at $\lambda_1$ gives the rate and amplitude below.
+Same-sign sector, all-zero query row: a root bound state (gap $\mu$) plus a
+band of $(n+1)/4$ cherry modes (gap $\nu_2$).
 
 \begin{gather}\label{eq:treeantiweak}
-  \boxed{\;T(n,q,\eps)=\frac{\ln\bigl(C_a(n,q)/\eps\bigr)}{\ln(1/\lambda_1(n,q))}\;},
-  \qquad C_a(n,q):=\sum_{k\in\text{band}}f_k(0)^2
+  \boxed{\;\frac{K^T(0,0)}{\pi(0)}-1\;\approx\;w_R\,\lambda_R^{T}+W_B\,\lambda_B^{T}\;},
+  \qquad \lambda_R=1-\frac{\mu}{n-1},\quad \lambda_B=1-\frac{\nu_2}{n-1},
+  \quad W_B=\omega_\infty\frac{n+1}{4}
 \end{gather}
-Rank 4 reproduces exact $T$ to 4--5 digits; the band's total weight grows
-$\approx0.84n-5$ at $q=2$ while the top mode alone stays $f_1(0)^2=O(1)$, so
-$C_a$ is a sum over $O(n)$ near-degenerate modes, not a single amplitude.
+Along $\eps=n^{-\gamma}$:
+\begin{equation}\label{eq:treeantilarge}
+  \boxed{\;\frac{T(n,q,\eps)}{n-1}=
+  \begin{cases}
+    \dfrac1{\nu_2}\Bigl[\ln\dfrac n\eps+\ln\dfrac{\omega_\infty}{4}\Bigr]+o(1),
+      & \gamma<\dfrac{\mu}{\nu_2-\mu},\\[2ex]
+    \dfrac1\mu\ln\dfrac{w_R}{\eps}+o(1), & \text{otherwise,}
+  \end{cases}\;}
+\end{equation}
+so $C=1/\nu_2$, $\kappa=1$.
 
-\begin{figure}[H]
-\centering
-\IfFileExists{figures/form_tree_antidepth.png}
-  {\includegraphics[width=\linewidth]{form_tree_antidepth.png}}
-  {\fbox{pending: form\_tree\_antidepth.png}}
-\caption{Exact $T(10^{-3})$ against the rank-$K$ mode-expansion model
-\eqref{eq:treeantiweak}, $q=2$ (\S4).}
-\label{fig:treeantidepth}
-\end{figure}
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+$q$ & 2 & 3 & 4 & 8 \\
+\midrule
+$\mu$ & 0.33777 & 0.55231 & 0.67173 & 0.84971 \\
+$\nu_2$ & 0.40614 & 0.64970 & 0.77289 & 0.93172 \\
+$\omega_\infty$ & $2.35\pm0.02$ & 2.997 & 2.950 & 2.812 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$\nu_2(2)=0.40614$ is the $n\to\infty$ value (rigorous upper bound).
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
 
-%% Constants: reference/notions.json (being emitted) + same_slowmode.md,
-%% same_band.md (d).
-Same expansion in $L^1$; the sum there is mode-1-dominated (68\% of it at
-the measured crossing, $q=2$), so the rank-1 truncation is the row's
-asymptote.
+Same two classes in $L^1$; $a_R=f_1(0)\,\mathbb E_\pi|f_1|$.
 
 \begin{gather}\label{eq:treeaddweak}
-  \boxed{\;T(n,q,\eps)=\frac{\ln\bigl(f_1(0)\,\mathbb E_\pi|f_1|/\eps\bigr)}
-  {\ln(1/\lambda_1(n,q))}\;}
+  \boxed{\;\Err_{L^1}(T)\;\approx\;\Bigl[a_R^{2}\lambda_R^{2T}+\tfrac2\pi\,W_B\,\lambda_B^{2T}\Bigr]^{1/2}\;}
 \end{gather}
-$f_1(0)\,\mathbb E_\pi|f_1|\approx1.5$--$1.6$ at $q=2$, flat in $n$
-($\mathbb E_\pi|f_1|=0.88,0.85,0.83$ at $q=2,3,4$); measurable coincides
-with additive exactly (Prop.~\texttt{prop:meas}, $k=2$).
+\begin{equation}\label{eq:treeaddlarge}
+  \boxed{\;\frac{T(n,q,\eps)}{n-1}=
+  \begin{cases}
+    \dfrac1{\nu_2}\Bigl[\ln\dfrac{\sqrt n}\eps+\dfrac12\ln\dfrac{\omega_\infty}{2\pi}\Bigr]+o(1),
+      & \gamma<\dfrac{\mu}{2(\nu_2-\mu)},\\[2ex]
+    \dfrac1\mu\ln\dfrac{a_R}{\eps}+o(1), & \text{otherwise,}
+  \end{cases}\;}
+\end{equation}
+so $C=1/\nu_2$, $\kappa=\tfrac12$ ($\mu,\nu_2,\omega_\infty$ as tabulated above).
+Measurable coincides with additive exactly (Prop.~\texttt{prop:meas}, $k=2$).
 
-\begin{figure}[H]
-\centering
-\IfFileExists{figures/form_tree_addweak.png}
-  {\includegraphics[width=\linewidth]{form_tree_addweak.png}}
-  {\fbox{pending: form\_tree\_addweak.png}}
-\caption{Exact $T(10^{-3})$ against the rank-1 model \eqref{eq:treeaddweak},
-$q=2$ (\S4).}
-\label{fig:treeaddweak}
-\end{figure}
 
-%% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
@@ -432,26 +434,68 @@ $\eps$ with a rigorous upper bound, in empirical time $\eps^{-\alpha}$.
 
 The slowest mode is a bound state at the binary tree's degree-2 root. The
 degree-3 Cayley tree has no such vertex. Its gap is set by the leaf-pair
-band, which is the binary tree's second band $\nu_2=0.404,\,0.650,\,0.773$ at
-$q=2,3,4$, with a series in $p^2$ over $\mathbb Q(\sqrt3)$
+band, which is the binary tree's second band $\nu_2=0.406,\,0.650,\,0.773$ at
+$q=2,3,4$ ($n\to\infty$), with a series in $p^2$ over $\mathbb Q(\sqrt3)$
 (\texttt{holo\_tight.md}).
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
 The propagator kernel's mode expansion is exact,
-$K^T(0,0)/\pi(0)=\sum_k\lambda_k^T f_k(0)^2$ in an orthonormal eigenbasis
-($\mathbb E_\pi[f_k^2]=1$); truncating the sum at the near-degenerate band
-around $\lambda_1$ (window $|{\rm gap}_k-\mu|\le0.15$) is licensed by the
-expansion itself, not a further approximation -- \S4 gives the truncation's
-residual against the exact sum.
+$K^T(0,0)/\pi(0)-1=\sum_{k\ge1}\lambda_k^T f_k(0)^2$ in an orthonormal
+eigenbasis ($\mathbb E_\pi[f_k^2]=1$). Each mode is located by splitting its
+gap over edges, $\mathrm{gap}_k=\sum_e\langle f_k,(1-P_e)f_k\rangle_\pi$. This
+sorts the slow modes into classes:
+\begin{itemize}
+\item \emph{Root bound state} $R$: gap $\mu$, the two root edges supply
+  $75\%$ ($q=2$) to $98\%$ ($q=8$) of it; weight $w_R=f_1(0)^2=O(1)$.
+\item \emph{Cherry band} $B$: $(n+1)/4$ modes localised on a leaf pair and
+  the edge above it, with gap at the bottom of the degree-3 band,
+  $\nu_2$ ($=$ the Cayley tree's gap, \texttt{holo\_tight.md}). The lowest
+  band mode is the single-cherry mode; the others are many-cherry
+  superpositions.
+\item \emph{Multi-wall modes}: gap $\ge2\mu$; they change $T$ by $\le1.5\%$
+  at $\eps=0.1$ and are dropped.
+\end{itemize}
+\emph{Band additivity.} A cherry's share $\omega$ of $f(0)^2$ depends only
+on its local environment: cherries at the same depth have the same $\omega$
+in different trees (to $1\%$ at $q\ge3$, $6\%$ at $q=2$). On the infinite
+(canopy) tree $\omega(d)\to\omega_\infty$ as the neighbourhood is deepened
+(the leaf-local solver, \texttt{leaf\_local.py}, whose lowest eigenvalue is
+a rigorous upper bound on $\nu_2$). Hence $W_B=\omega_\infty(n+1)/4$.
+
+\emph{Large-$n$ forms.} Along $\eps=n^{-\gamma}$ the band crossing is at
+$T/(n-1)=\nu_2^{-1}(1+\gamma)\ln n+O(1)$, where the root term is
+$n^{-\mu(1+\gamma)/\nu_2}$. This is below $\eps$ iff
+$\gamma<\mu/(\nu_2-\mu)$, which gives the first branch of
+\eqref{eq:treeantilarge}; otherwise the root crossing
+$(1/\mu)\ln(w_R/\eps)$ is the later of the two. Fixed $\eps$ is $\gamma=0$,
+so $C=1/\nu_2$, $\kappa=1$.
+
+\emph{Why the root mode dominated at $n\le23$.} The band decays at $\nu_2$,
+faster than $\mu$, but carries $3$--$4\times$ the weight. At
+$n\le23$, $\eps=10^{-3}$, the factor $e^{-(\nu_2-\mu)T/(n-1)}\approx0.2$ at
+$T/(n-1)\approx25$ cancels most of that excess, so a rank-1 (root-only)
+estimate worked; at $n=31$ it is $10\%$ low. The changeover (equal root and
+band terms) is late: $n^*\approx22$ at $\eps=10^{-3}$, $q=2$ for
+anticoncentration, and $n^*\approx115$ for additive weak.
+
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
-Same expansion in $L^1$: $\mathbb E_\pi\bigl|K^T(\cdot,0)/\pi(0)-1\bigr|
-=\sum_k\lambda_k^T f_k(0)\mathbb E_\pi|f_k|$ up to sign cancellation across
-modes (not observed to exceed $\sim30\%$ at the measured crossing, \S4).
-Mode 1 alone accounts for $68\%$ of the sum there, licensing the rank-1
-truncation kept in the box.
+Same expansion in $L^1$, with root and band treated as separate
+classes: $\|K^T(\cdot,0)/\pi(0)-1\|_{L^1}\approx\bigl[a_R^2\lambda_R^{2T}+\tfrac2\pi
+W_B\lambda_B^{2T}\bigr]^{1/2}$, where $a_R=f_1(0)\mathbb E_\pi|f_1|$. For
+the band, $L^1\approx\sqrt{2/\pi}\,L^2$ and $L^2=(W_B\lambda_B^{2T})^{1/2}$
+scales as $\sqrt n$, not $n$: the band is a superposition of $O(n)$
+localised cherry contributions, close to Gaussian ($\mathbb E f^4=2.4$--$3.4$),
+and measured $L^1/L^2=0.800,\,0.802,\,0.799$ at $n=63,127,255$ ($q=2$)
+against $\sqrt{2/\pi}=0.798$. The exponent $\tfrac12$ holds from both
+sides ($L^1\le L^2$ above; H\"older with bounded kurtosis below).
+Repeating the large-$n$ step with $\eps^2$: band crossing
+$T/(n-1)=\nu_2^{-1}(\gamma+\tfrac12)\ln n+O(1)$, root term
+$n^{-\mu(\gamma+1/2)/\nu_2}<n^{-\gamma}$ iff $\gamma<\mu/(2(\nu_2-\mu))$;
+$\kappa=\tfrac12$. Measurable coincides with additive exactly
+(Prop.~\texttt{prop:meas}, $k=2$).
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
@@ -546,41 +590,61 @@ those of~\eqref{eq:treemuchar}.
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
-Rank-$K$ reconstruction of $T(10^{-3})$, $q=2$ (solve
-$\sum_{k\le K}\lambda_k^T f_k(0)^2=\eps$ against exact lumped-route $T$):
+Two-class model~\eqref{eq:treeantiweak} against exact $T$ (exact lumped
+route), $n=11$--$31$, $q\in\{2,3,4,8\}$, $\eps=10^{-1}$--$10^{-6}$:
+within $\pm1.7\%$. Constants (all at $n\to\infty$):
 
 \begin{center}
 \small
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lll}
 \toprule
-$n$ & exact & $K{=}1$ & $K{=}2$ & $K{=}4$ & $K{=}8$ \\
+constant & status & source \\
 \midrule
-15 & 341.95 & 338.34 & 341.94 & 341.95 & 341.95 \\
-19 & 447.35 & 435.61 & 442.31 & 447.28 & 447.35 \\
-23 & 550.65 & 520.06 & 548.12 & 550.63 & 550.65 \\
+$\mu$, $\nu_2$ & a priori; rigorous upper bounds & \texttt{mu\_gap.py}, \texttt{leaf\_local.py} \\
+$\omega_\infty$ & numerical (local solver on the canopy tree) & $\omega(d)$, $d\le5$ \\
+$w_R$, $a_R$ & numerical (exact, $n\le31$) & $w_R=2.2$--$2.5$ at $n=31$ \\
+$\nu_2^{(n\to\infty)}=\lim_n$ band gap & numerical identification & holo ED, $n=63,127$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent \textbf{[VERIFIED]} the expansion is an identity for this
-functional; rank 4 matches exact to $\lesssim5\times10^{-3}\%$ at every
-$n$ tried, rank 1 underestimates by $1$--$6\%$. \textbf{[MEASURED]}
-$C_a(n)$ ($5.7$ at $n=31$) and the band weight $W_{\rm band}\approx0.84n-5$
-(\texttt{same\_band.md}); effective amplitude
-$A_{\rm eff}(n)\approx0.146n+1.35$ ($n=11$--$31$), below the earlier hand
-estimate $0.22n$. Range: exact lumped route to $n\le31$; anticoncentration
-and relative-weak argmaxes coincide from $n=16$ on, but at $n=12$ a
-different orbit wins by a hair (\S1).
+\noindent The Cayley tree (all internal degrees $3$, no root vertex) has no
+root mode and is pure band: its exact anticoncentration depth ($n\le30$,
+against the binary tree's $n\le31$; Fig.~\ref{fig:cayleyanti}) has late-time
+gap $0.39$--$0.41$ at $q=2$ ($n=24$--$30$) and $0.63$--$0.65$ at $q=3$
+($n=21$--$24$), against $\nu_2=0.406,\,0.650$. The $\omega_\infty$
+extrapolation is the weakest link: the sequence $\omega(2),\omega(3),\dots$
+is non-monotone and $q=2$, $d\ge4$ entries do not resolve the root mode
+(possible bias $\le0.05$). Earlier fitted forms ($A_{\rm eff}\approx0.146n+1.35$,
+band weight $0.84n-5$, rank-$K$ truncations) are superseded: the $n\le31$
+window sits before the changeover ($n^*\approx22$ at $\eps=10^{-3}$, $q=2$),
+so the amplitude looked linear in $n$. Anticoncentration and relative-weak
+argmaxes coincide from $n=16$ on, but at $n=12$ a different orbit wins by a
+hair (\S1).
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/cayley_vs_binary_anti.png}
+  {\includegraphics[width=\linewidth]{cayley_vs_binary_anti.png}}
+  {\fbox{pending: cayley\_vs\_binary\_anti.png}}
+\caption{Anticoncentration depth, degree-3 Cayley tree against the binary
+tree, $q=2$, exact.}
+\label{fig:cayleyanti}
+\end{figure}
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
-Rank-1 amplitude $f_1(0)\,\mathbb E_\pi|f_1|=1.05,1.37,1.64,1.65,1.52,1.53,
-1.38$ at $n=7,11,15,19,23,27,31$ ($q=2$, \texttt{same\_slowmode.md}),
-\textbf{[MEASURED]}, non-monotone, $O(1)$. Effective amplitude from exact
-crossings is flat: mean $\ln A_{\rm eff}=0.436$ ($n=11$--$31$) against the
-boxed constant $0.42$. \textbf{[VERIFIED]} structure (mode 1 is $68\%$ of
-the $L^1$ sum at $n=23$); range $n\le31$ at $q=2$, and $q=3,4$ checked at
-$n=7,15,23,31$.
+Two-class model~\eqref{eq:treeaddweak} against exact $T$, same ranges: within
+$+2.7\%$ at $\eps=10^{-1}$ and $\pm1.4\%$ for $\eps\le10^{-2}$. The model
+treats the band as Gaussian: measured band $L^1/L^2=0.800,\,0.802,\,0.799$
+($\pm0.0035$) at $n=63,127,255$, kurtosis $3.04,\,2.97,\,3.01$, against
+$\sqrt{2/\pi}=0.798$ (canopy mode, $q=2$). $a_R=f_1(0)\,\mathbb E_\pi|f_1|=1.05,\,1.37,\,1.64,\,1.65,\,1.52,\,1.53,\,1.38$ at
+$n=7,11,\dots,31$ ($q=2$), non-monotone, $O(1)$; $\mathbb E_\pi|f_1|=0.88,\,0.85,\,0.83$ at
+$q=2,3,4$. Status of constants as above. At $\eps=10^{-3}$, $q=2$ the model
+is still root-dominated for $n<n^*\approx115$, beyond the exact range
+($n\le31$), so the $\ln\sqrt n$ growth is extrapolated, not observed. The
+earlier flat amplitude ($\ln A_{\rm eff}\approx0.44$, boxed constant $0.42$) is
+superseded.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 

@@ -60,7 +60,7 @@ against exact data at $q=3,4,8$. Depths in layers (one layer = one gate).
 \multirow{3}{*}{strong}
   & additive   & \eqref{eq:treeaddstrongR3} (headline), \eqref{eq:treeaddstrongR2}, \eqref{eq:treeaddstrongR1} \\
   & measurable & same as additive \\
-  & relative   & $2.96(n-1)\bigl[\ln(1/\eps)+c\,n\bigr]$, $c\approx1.05$ \\
+  & relative   & $\frac{n-1}{\mu}\bigl[\ln(1/\eps)+n\ln q+\ln2+B_n\bigr]$, $B_n=O(\mathrm{polylog}\,n)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -84,9 +84,9 @@ coincide from $n=16$ on (the shared argmax is the all-zero label pair; at
 $n=12$ a different orbit wins by a hair, \S4). The band amplitude
 $0.146n+1.35$ (a fit over $n=11$--$31$, \texttt{reference/notions.json}) and the weak amplitude
 $0.42$ are the rank-1 (same-sign slow mode) structure evaluated numerically,
-not closed forms; strong-relative's $n\ln2=0.693\,n$ is a derived lower bound on the
-exponent only; the measured coefficient is $\approx1.05\,n$ ($n\le24$) and the
-excess is unexplained; $c\approx1.05$ in the table is that measured value, $c\ge\ln2$ the derived bound (\S\ref{sec:relstrong}).
+not closed forms; in strong-relative, $n\ln q$ is the exact leading term and $B_n$ (measured)
+is the slow-mode normalisation $\ln(1/m_n)$ plus $2\ln Q(v\notin S)$
+(\S\ref{sec:relstrong}).
 
 \section{Asymptotic forms in full}
 
@@ -389,10 +389,19 @@ trees ($n=11,23,24$) it is a shallow-side leaf instead
   \boxed{\;T(n,q,\eps)=\frac{\ln(1/\eps)+2\ln f_1(b_v)}{\ln(1/\lambda_1(n,q))}\;},
   \qquad f_1(b_v)=\frac{A_1}{\mathbb E_\pi|f_1^{\rm mixed}|}
 \end{gather}
-$\mathbb E_\pi|f_1^{\rm mixed}|\le2\phi_0/N\sim q^{-n/2}\,\mathrm{poly}(n)$
-gives the derived lower bound $2\ln f_1(b_v)\gtrsim n\ln q$. The measured
-coefficient is $\approx1.05\,n$ ($n\le24$); the excess over $n\ln q$ is not
-explained, and no $O(\ln n)$ offset is derived. The $\eps$-slope is $\ln10/\mu$
+The amplitude decomposes exactly. With $f_1(b_v)=(Q(v\notin S)-\phi_0)/N$
+and $N^2=(q^nm_n-1)/(q^{2n}-1)-\phi_0^2$,
+\begin{gather}\label{eq:treerelstrongdecomp}
+  \ln A_{\rm rel}=n\ln q+\ln2+\underbrace{\ln(1/m_n)+2\ln Q(v\notin S)}_{B_n}
+  +O\bigl(q^{-n}/m_n\bigr).
+\end{gather}
+The $\ln 2$ comes from the root-swap antisymmetric partner, which is
+degenerate with $f_1$ up to $e^{-\Omega(n)}$ and has equal weight at $b_v$.
+So $n\ln q$ is the exact leading term, and $B_n$ grows only polylogarithmically:
+$B_n=0.69,3.00,5.87$ at $n=7,15,31$ ($q=2$). At $q=3$ and $4$, $B_n$ is linear
+in $\log_2n$ with slope $\approx3.0$ and $3.4$. The earlier ``$\approx1.05n$'' was a fit
+through the origin over a sawtooth of incomplete trees, not a linear
+coefficient. The $\eps$-slope is $\ln10/\mu$
 per decade (single-mode regime).
 
 \begin{figure}[H]
@@ -691,11 +700,18 @@ $n\log n$ shape.
 
 $\eps$-slope check: the single-mode regime predicts $\ln10/\mu$ cost per
 decade of $\eps$, matching the exact crossings at $n\le24$ (mixed sector).
-\textbf{[DERIVED]} $n\ln q=0.693n$ at $q=2$ is a \emph{lower} bound on the
-exponent, from $\mathbb E_\pi|f_1^{\rm mixed}|\lesssim
-q^{-n/2}\mathrm{poly}(n)$. \textbf{[MEASURED]} the fitted coefficient is
-$\approx1.05n$ ($n\le24$), above the bound; the excess is not explained, and
-no $O(\ln n)$ offset is derived. Range: mixed
+\textbf{[EXACT]} \eqref{eq:treerelstrongdecomp}: the identity
+$f_1(b_v)=(Q(v\notin S)-\phi_0)/N$ is checked against the direct eigenvector
+to $7\times10^{-10}$ ($q=2$, $n=7$--$16$, all trees and sites) and at
+$n=31$ to $3\times10^{-4}$ (lumped Lanczos vs.\ the Q-gauge TTN). The pair term
+$\ln2$ is \textbf{[NUMERICAL]}: $0.67$--$0.70$ for $n\le16$, $0.6931$ at $n=23$,
+and $0.689$--$0.693$ at $q=3,4$. \textbf{[MEASURED]} $B_n$, the same $m_n$ growth that blocks
+$s(q)$. The ``$1.05n$'' was a through-origin fit to the incomplete-tree
+sawtooth (jumps of $2.4$--$2.8$ at $n=15\to16$, $18\to19$, $23\to24$);
+complete trees give local slopes $0.98$ and $0.87$ per site, falling toward
+$\ln q$ (\texttt{relstrong\_*.py}). The pattern-series $\lambda_1$ at $n=15$
+in \texttt{reference/notions.json} is wrong (it gives $13.7$; the correct
+value gives $14.16$). Range: mixed
 sector, lumped route, $n\le24$. Argmax pair is the deepest lone-leaf
 single-zero row against its own label at every $n$ checked
 (\texttt{notions.md}~\S5: \texttt{argmax\_orbit\_is\_query\_row\_orbit}

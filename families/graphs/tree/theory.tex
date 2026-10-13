@@ -58,15 +58,18 @@ against exact data at $q=3,4,8$. Depths in layers (one layer = one gate).
   & relative & (merged into anticoncentration above) \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & \eqref{eq:treeaddstrongR2}, \eqref{eq:treeaddstrongR1} \\
+  & additive   & \eqref{eq:treeaddstrongR3} (headline), \eqref{eq:treeaddstrongR2}, \eqref{eq:treeaddstrongR1} \\
   & measurable & same as additive \\
-  & relative   & $2.96(n-1)\bigl[\ln(1/\eps)+0.693\,n+O(\ln n)\bigr]$ \\
+  & relative   & $2.96(n-1)\bigl[\ln(1/\eps)+c\,n\bigr]$, $c\approx1.05$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent
-The strong-additive cell has two regimes (\S\ref{sec:addstrong}): $R2$, the
+The strong-additive cell has three regimes (\S\ref{sec:addstrong}). $R3$ is
+the path law $T/(n-1)=c(y)\log_2n$ along $\eps=n^{-y/\ln2}$ (eq.~\eqref{eq:treeaddstrongR3},
+leaf version~\eqref{eq:treeaddstrongR3leaf}), the headline for small $\eps$ and
+large $n$. The other two: $R2$, the
 $n\lesssim100$, $\eps\sim10^{-3}$ regime actually reported, is
 $T/(n-1)=Q_{1-\eps}(\text{walk FPT},\,2h\text{ edges})$ with per-doubling
 cost $\to v^*(2)=6.45$ (bare $r=\infty$ walk; the window-chain value is
@@ -81,8 +84,9 @@ coincide from $n=16$ on (the shared argmax is the all-zero label pair; at
 $n=12$ a different orbit wins by a hair, \S4). The band amplitude
 $0.146n+1.35$ (a fit over $n=11$--$31$, \texttt{reference/notions.json}) and the weak amplitude
 $0.42$ are the rank-1 (same-sign slow mode) structure evaluated numerically,
-not closed forms; strong-relative's $0.693\,n=n\ln2$ is the one exponent
-derived below, its $O(\ln n)$ offset measured (\S\ref{sec:relstrong}).
+not closed forms; strong-relative's $n\ln2=0.693\,n$ is a derived lower bound on the
+exponent only; the measured coefficient is $\approx1.05\,n$ ($n\le24$) and the
+excess is unexplained; $c\approx1.05$ in the table is that measured value, $c\ge\ln2$ the derived bound (\S\ref{sec:relstrong}).
 
 \section{Asymptotic forms in full}
 
@@ -386,8 +390,10 @@ trees ($n=11,23,24$) it is a shallow-side leaf instead
   \qquad f_1(b_v)=\frac{A_1}{\mathbb E_\pi|f_1^{\rm mixed}|}
 \end{gather}
 $\mathbb E_\pi|f_1^{\rm mixed}|\le2\phi_0/N\sim q^{-n/2}\,\mathrm{poly}(n)$
-gives $2\ln f_1(b_v)=n\ln q+O(\ln n)$; the $\eps$-slope is $\ln10/\mu$ per
-decade (single-mode regime).
+gives the derived lower bound $2\ln f_1(b_v)\gtrsim n\ln q$. The measured
+coefficient is $\approx1.05\,n$ ($n\le24$); the excess over $n\ln q$ is not
+explained, and no $O(\ln n)$ offset is derived. The $\eps$-slope is $\ln10/\mu$
+per decade (single-mode regime).
 
 \begin{figure}[H]
 \centering
@@ -409,12 +415,17 @@ mostly math, with only as much text as the calculation needs.}
 
 \subsection{Dominant eigenspace}
 
-$\mu(q)$'s series is exact to $p^3$ by symmetric Rayleigh--Schr\"odinger
-perturbation theory at $n=7$; the $p^4$ coefficient is fitted in $n$ and
-converged by $n=31$. Two closed-form attempts failed to reach $q=2$: the
-large-$q$ series above needs resummation before $p=0.4$, and the
-trivalent-tree second-order form $\mu=1-(3+\sqrt3)p^2$ is exact only for the
-degree-3 family, not the rooted binary tree.
+$\mu(q)$'s series~\eqref{eq:treemuq} is exact through $p^{16}$ (exact rational
+Rayleigh--Schr\"odinger theory, \texttt{museries\_tight.md}); the
+characterisation of $\mu$ as the limit of Perron eigenvalues on $k$-flip balls
+is~\eqref{eq:treemuchar}. \texttt{mu\_gap.py} computes $\mu$ to accuracy
+$\eps$ with a rigorous upper bound, in empirical time $\eps^{-\alpha}$.
+
+The slowest mode is a bound state at the binary tree's degree-2 root. The
+degree-3 Cayley tree has no such vertex. Its gap is set by the leaf-pair
+band, which is the binary tree's second band $\nu_2=0.404,\,0.650,\,0.773$ at
+$q=2,3,4$, with a series in $p^2$ over $\mathbb Q(\sqrt3)$
+(\texttt{holo\_tight.md}).
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
@@ -512,16 +523,17 @@ $\mu(3)=0.552307$, $\mu(4)=0.671731$, $\mu(8)=0.849708$.
 \small
 \begin{tabular}{lrrr}
 \toprule
-$q$ & 2 & 3 & 4 \\
+$q$ & 1.5 & 2 & 3 \\
 \midrule
-series $\mu(q)$ vs.\ exact & $1.2\%$ & $0.35\%$ & $0.09\%$ \\
+$[8/8]$ Pad\'e of the $p^{16}$ series, relative error & $5\times10^{-3}$ & $6\times10^{-5}$ & $10^{-7}$ \\
+$k$-flip-ball convergence factor of $\lambda_k-\mu$, per flip & $0.68$ & $0.51$ & $0.35$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent Series coefficients are \textbf{[D]}: exact to $p^2$ by degenerate
-perturbation theory, $c_3$, $c_4$ extracted from the exact operator at large $q$
-and converged in $n$ by $n=31$; nothing is fitted to depth data.
+\noindent Series coefficients are \textbf{[EXACT]} through $p^{16}$ and
+fitted to nothing (\texttt{museries\_tight.md}); the $k$-flip factors are
+those of~\eqref{eq:treemuchar}.
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
@@ -663,7 +675,8 @@ $n=24$ and, at $n=31$, by $\sim5\%$ (root) and $5$--$6\%$ (deepest leaf)
 (\texttt{crossover\_tight.md}).
 
 \subsubsection*{What is not settled}
-$\mu(q)$'s closed form is a truncated series ($O(p^5)$ dropped). $\ln A$'s
+$\mu(q)$ has no closed form; the series is exact to $p^{16}$, and a rigorous
+lower bound is missing. $\ln A$'s
 exponent is measured, not derived. $R2$ is a heuristic reduction verified
 numerically, not proved for the tree the way the path case is proved. The
 mode expansion behind $R1$ is non-normal (subleading modes $20$--$50\times$
@@ -678,11 +691,11 @@ $n\log n$ shape.
 
 $\eps$-slope check: the single-mode regime predicts $\ln10/\mu$ cost per
 decade of $\eps$, matching the exact crossings at $n\le24$ (mixed sector).
-\textbf{[DERIVED]} exponent $n\ln q=0.693n$ at $q=2$ is only a
-\emph{lower} bound, from $\mathbb E_\pi|f_1^{\rm mixed}|\lesssim
-q^{-n/2}\mathrm{poly}(n)$; the fitted coefficient is $\approx1.05n$
-($n\le24$), above the bound, so the polynomial factor is not $O(1)$ and the
-box's $O(\ln n)$ offset is \textbf{[MEASURED]}, not derived. Range: mixed
+\textbf{[DERIVED]} $n\ln q=0.693n$ at $q=2$ is a \emph{lower} bound on the
+exponent, from $\mathbb E_\pi|f_1^{\rm mixed}|\lesssim
+q^{-n/2}\mathrm{poly}(n)$. \textbf{[MEASURED]} the fitted coefficient is
+$\approx1.05n$ ($n\le24$), above the bound; the excess is not explained, and
+no $O(\ln n)$ offset is derived. Range: mixed
 sector, lumped route, $n\le24$. Argmax pair is the deepest lone-leaf
 single-zero row against its own label at every $n$ checked
 (\texttt{notions.md}~\S5: \texttt{argmax\_orbit\_is\_query\_row\_orbit}

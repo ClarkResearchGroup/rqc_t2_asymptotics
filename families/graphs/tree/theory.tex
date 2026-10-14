@@ -164,6 +164,32 @@ $2\times2$ matrix $\bigl(\begin{smallmatrix}1-p&-p\\-2p&2\end{smallmatrix}\bigr)
 and gives
 $\lambda_1=\tfrac12\bigl[(3-p)-\sqrt{(1+p)^2+8p^2}\bigr]$, exact through~$p^3$.
 
+\paragraph{$\nu_2$ as a principal eigenvalue.}
+The cherry-band rate has the same characterisation on a different tree. Take
+the operator~\eqref{eq:treeA} on the \emph{canopy tree}: levels
+$0,1,2,\dots$ going up forever, leaves at level~0 of degree~1, and every
+vertex above level~0 with two children and one parent. Start from a single
+wall on a leaf edge, and let $\mathcal C_k$ be the wall sets reachable in at
+most $k$ flips, up to automorphisms fixing the starting leaf. A flip at a
+leaf whose edge is a wall removes it; $S=\emptyset$ is absorbing and excluded
+as before. Walls are therefore absorbed at the leaves, and a lone wall moves
+up one level by flipping a leaf pair's parent and then the other leaf, so
+this sector is a band, not a bound state. Then
+\begin{gather}\label{eq:treenu2char}
+  \boxed{\;\nu_2(q)=\lim_{k\to\infty}\lambda_k=\inf_k\lambda_k,\qquad
+  \lambda_k=\text{smallest real eigenvalue of }A\big|_{\mathcal C_k}\;}
+\end{gather}
+is the bottom of that band. It is the gap of the degree-3 Cayley tree and the
+rate of the weak rows. Perron--Frobenius gives, as for $\mu$, that each
+$\lambda_k$ is a \textbf{[RIGOROUS]} upper bound; that the limit is the
+$n\to\infty$ band bottom is \textbf{[NUMERICAL]}: $\lambda_k$ decreases toward the
+independent Walsh-basis values $0.40614,\,0.64970,\,0.77289,\,0.93172$ at
+$q=2,3,4,8$, agreeing to $10^{-4},\,10^{-6},\,10^{-7},\,10^{-10}$ with about
+$5\times10^5$ orbits. The states number about $2.66^k$, and
+$\lambda_k-\nu_2$ falls irregularly, by factors between $0.25$ and $0.6$
+per flip, with no clean geometric rate. The cost-weighted truncation of
+\texttt{mu\_gap.py} is somewhat better at equal size (\texttt{nu2\_gap.py}).
+
 Figure~\ref{fig:treerate} compares
 \eqref{eq:treerate} against numerical results; Figure~\ref{fig:treemuq}
 shows the series' $q$-dependence.

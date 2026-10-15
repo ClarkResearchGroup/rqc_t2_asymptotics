@@ -246,6 +246,8 @@ $q$ & 2 & 3 & 4 & 8 \\
 $\mu$ & 0.33777 & 0.55231 & 0.67173 & 0.84971 \\
 $\nu_2$ & 0.40614 & 0.64970 & 0.77289 & 0.93172 \\
 $\omega_\infty$ & $2.35\pm0.02$ & 2.997 & 2.950 & 2.812 \\
+$w_R$ & $2.102\pm0.004$ & 2.1884 & 2.2045 & 2.1654 \\
+$a_R$ & $1.284\pm0.001$ & 1.2564 & 1.2264 & 1.1462 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -619,8 +621,10 @@ those of~\eqref{eq:treemuchar}.
 Two-class model~\eqref{eq:treeantiweak} against exact $T$ (exact lumped
 route), $n=11$--$31$, $q\in\{2,3,4,8\}$, $\eps=10^{-1}$--$10^{-6}$:
 within $\pm1.4\%$ (measured per-$n$ band weights, $n\to\infty$ rates $\mu,\nu_2$;
-with the a-priori $W_B=\omega_\infty(n+1)/4$ instead: mean $2.1\%$, max $+16\%$ at $n=11$, $\eps=10^{-1}$,
-$\le+4.5\%$ for $\eps\le10^{-3}$). Constants (all at $n\to\infty$):
+with every weight a priori ($\omega_\infty$, $w_R$, $a_R$ at $n\to\infty$): anticoncentration
+mean $1.7\%$, max $15\%$ at $n=11$, $\eps=10^{-1}$, and $\le3.5\%$ for $\eps\le10^{-3}$;
+additive weak mean $1.2\%$, max $8.3\%$, and $\le3.5\%$ for $\eps\le10^{-3}$. The worst cases sit at small $n$, where the leaf
+corrections to $w_R$ are large: $w_R=1.40,3.45,2.40,2.14,2.10$ at $n=7,15,31,63,127$). Constants (all at $n\to\infty$):
 
 \begin{center}
 \small
@@ -630,7 +634,7 @@ constant & status & source \\
 \midrule
 $\mu$, $\nu_2$ & a priori; rigorous upper bounds & \texttt{mu\_gap.py}, \texttt{leaf\_local.py} \\
 $\omega_\infty$ & numerical (local solver on the canopy tree) & $\omega(d)$, $d\le5$ \\
-$w_R$, $a_R$ & numerical (exact, $n\le31$) & $w_R=2.2$--$2.5$ at $n=31$ \\
+$w_R$, $a_R$ & numerical (root-local solver; $\mathbb E_\pi|f_1|$ by Monte Carlo) & \texttt{root\_local.py} \\
 $\nu_2^{(n\to\infty)}=\lim_n$ band gap & numerical identification & holo ED, $n=63,127$ \\
 \bottomrule
 \end{tabular}

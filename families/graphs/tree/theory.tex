@@ -199,9 +199,7 @@ shows the series' $q$-dependence.
 \IfFileExists{figures/form_tree_rate.png}
   {\includegraphics[width=\linewidth]{form_tree_rate.png}}
   {\fbox{pending: form\_tree\_rate.png}}
-\caption{\emph{Left:} $n(1-\lambda_1)$ against $n$ at $q=2$, exact points
-against the plateau $\mu(2)=0.33777$. \emph{Right:} residual,
-showing the non-monotone approach discussed in \S4.}
+\caption{$\mu_n/\mu(q)$, $\mu_n=(n-1)(1-\lambda_1)$, at $q=2,3,4$: exact (ED, lumped Lanczos; $n\le23$) and TTN-DMRG ($n=15$--$255$) points against the limit $\mu(q)$ (line at 1). \emph{Below:} $|\mu_n-\mu_{255}|/\mu_{255}$ on a log axis; $q=2$ approaches non-monotonically.}
 \label{fig:treerate}
 \end{figure}
 
@@ -210,7 +208,7 @@ showing the non-monotone approach discussed in \S4.}
 \IfFileExists{figures/form_tree_muq.png}
   {\includegraphics[width=\linewidth]{form_tree_muq.png}}
   {\fbox{pending: form\_tree\_muq.png}}
-\caption{$\mu(q)$: series truncation against exact values at $q=2,3,4$.}
+\caption{\emph{Left:} $\mu(q)$ (exact $p$-series, [8/8] Pad\'e) against TTN-DMRG $n\to\infty$ values, and $\nu_2(q)$ (exact Cayley-tree series, $q\ge3$) against the canopy-tree wall-operator values. \emph{Right:} $\nu_2-\mu$.}
 \label{fig:treemuq}
 \end{figure}
 
@@ -272,6 +270,15 @@ Same two classes in $L^1$; $a_R=f_1(0)\,\mathbb E_\pi|f_1|$.
 \end{equation}
 so $C=1/\nu_2$, $\kappa=\tfrac12$ ($\mu,\nu_2,\omega_\infty$ as tabulated above).
 Measurable coincides with additive exactly (Prop.~\texttt{prop:meas}, $k=2$).
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/form_tree_addweak.png}
+  {\includegraphics[width=\linewidth]{form_tree_addweak.png}}
+  {\fbox{pending: form\_tree\_addweak.png}}
+\caption{Additive weak depth $T(\eps)/(n-1)$, $\eps=10^{-2},10^{-3},10^{-4}$: exact (dots; $n\le31$) against the fully a-priori two-class model (lines; $\mu,\nu_2,\omega_\infty,w_R,a_R$ all $n\to\infty$ constants; beyond $n=31$ extrapolated). Residuals: $q=2$ up to $-5.7\%$ (finite-$n$ $w_R$ swing, incomplete trees included), $q=3,4$ within $1.4\%$.}
+\label{fig:treeaddweak}
+\end{figure}
 
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
@@ -376,10 +383,17 @@ $q$ & $c_{\rm leaf}(0)$ & $c_{\rm leaf}(0.25)$ & $c_{\rm leaf}(0.5)$ & $c_{\rm l
 \IfFileExists{figures/form_tree_addstrong.png}
   {\includegraphics[width=\linewidth]{form_tree_addstrong.png}}
   {\fbox{pending: form\_tree\_addstrong.png}}
-\caption{Depth to reach $\eps$: $R2$ (walk model) against exact, $n\le31$,
-$q=2,8$; the crossover to $R1$ at small $\eps$ is not yet in the exact
-range reached.}
+\caption{Depth to reach $\eps=10^{-3}$, $q=2$, exact ($n=4$--$31$) against $R2$ (walk model; farthest leaf only, and union over leaves) and $R1$ (exact $A_1$, complete trees), root and deepest-leaf probes; the crossover to $R1$ at small $\eps$ is not yet in the exact range reached.}
 \label{fig:treeaddstrong}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/form_tree_addstrong_path.png}
+  {\includegraphics[width=\linewidth]{form_tree_addstrong_path.png}}
+  {\fbox{pending: form\_tree\_addstrong\_path.png}}
+\caption{Path law $\eps=e^{-yh}$: per-level increments of $T/(n-1)$ for the root and deepest-leaf probes against the a-priori $c(y)$, $c_{\rm leaf}(y)$ (window chain, no fit). Exact ($h\le4$), cover-time MC ($h\le13$) and TV-statistic MC ($h\le11$).}
+\label{fig:treeaddstrongpath}
 \end{figure}
 
 \begin{figure}[H]
@@ -387,8 +401,7 @@ range reached.}
 \IfFileExists{figures/form_tree_qdep.png}
   {\includegraphics[width=\linewidth]{form_tree_qdep.png}}
   {\fbox{pending: form\_tree\_qdep.png}}
-\caption{$v^*(q)$: per-doubling cost, model \eqref{eq:treevstar} against
-the walk-model and exact values at $q=2,8$ (\S4).}
+\caption{$v^*(q)$: per-doubling cost of the root probe, window-chain $v^*(q)$ and $c(0.25)$ against the bare walk model, exact fixed-$\eps$ slopes and cover-time MC (\S4).}
 \label{fig:treeqdep}
 \end{figure}
 
@@ -397,9 +410,7 @@ the walk-model and exact values at $q=2,8$ (\S4).}
 \IfFileExists{figures/form_tree_amplitude.png}
   {\includegraphics[width=\linewidth]{form_tree_amplitude.png}}
   {\fbox{pending: form\_tree\_amplitude.png}}
-\caption{$R1$ amplitude $\ln A_1(n)$: exact root and leaf values at $q=2$
-($n=7,15,31$) and exact leaf values at $q=3$ ($n=7,15,31$); the growth law
-in $n$ is open (\S4).}
+\caption{$R1$ amplitude $\ln A_1$. \emph{Left:} $q=2$, effective amplitude from exact $T(10^{-3})$ against the exact rank-1 $\ln A_1$. \emph{Middle, right:} $\ln A_1$ at complete trees, root and deepest leaf, $q=2,3,4$, with a straight-line fit (not a prediction); the growth law in $n$ is open (\S4).}
 \label{fig:treeamplitude}
 \end{figure}
 
@@ -428,7 +439,7 @@ and $N^2=(q^nm_n-1)/(q^{2n}-1)-\phi_0^2$,
 The $\ln 2$ comes from the root-swap antisymmetric partner, which is
 degenerate with $f_1$ up to $e^{-\Omega(n)}$ and has equal weight at $b_v$.
 So $n\ln q$ is the exact leading term, and $B_n$ grows only polylogarithmically:
-$B_n=0.69,3.00,5.87$ at $n=7,15,31$ ($q=2$). At $q=3$ and $4$, $B_n$ is linear
+$B_n=0.53,2.98,5.87$ at $n=7,15,31$ ($q=2$; including $\delta_n$, $2\ln f_1-n\ln q=0.69,3.00,5.87$). At $q=3$ and $4$, $B_n$ is linear
 in $\log_2n$ with slope $\approx3.0$ and $3.4$. The earlier ``$\approx1.05n$'' was a fit
 through the origin over a sawtooth of incomplete trees, not a linear
 coefficient. The $\eps$-slope is $\ln10/\mu$
@@ -439,8 +450,7 @@ per decade (single-mode regime).
 \IfFileExists{figures/form_tree_relstrong.png}
   {\includegraphics[width=\linewidth]{form_tree_relstrong.png}}
   {\fbox{pending: form\_tree\_relstrong.png}}
-\caption{Exact $T(10^{-3})$ against the single-mode model
-\eqref{eq:treerelstrong}, $q=2$ (\S4).}
+\caption{Relative strong, $q=2$. \emph{Left:} exact $\delta$ in $2\ln f_1(b_v)=n\ln q+B_n+\delta$ against $2/(q^nm_n)$. \emph{Middle:} exact $T(\eps)$ against \eqref{eq:treerelstrong} in the form $\frac{n-1}{\mu}[\ln\frac1\eps+n\ln q+\ln2+B_n]$ with $B_n$ measured. \emph{Right:} measured $B_n$ against $\log_2n$ (\S4).}
 \label{fig:treerelstrong}
 \end{figure}
 
@@ -662,6 +672,15 @@ hair (\S1).
 \caption{Anticoncentration depth, degree-3 Cayley tree against the binary
 tree, $q=2$, exact.}
 \label{fig:cayleyanti}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{figures/form_tree_holo.png}
+  {\includegraphics[width=\linewidth]{form_tree_holo.png}}
+  {\fbox{pending: form\_tree\_holo.png}}
+\caption{Degree-3 holographic Cayley tree: exact-diagonalisation gap at $n=10,22$ against the limit $\nu_2(q)$.}
+\label{fig:treeholo}
 \end{figure}
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}

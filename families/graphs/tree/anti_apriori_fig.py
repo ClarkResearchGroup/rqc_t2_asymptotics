@@ -18,7 +18,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MU, NU2, OMEGA, WR = 0.33777405, 0.40614, 2.35, 2.102
+MU, NU2, OMEGA, WR = 0.3377740476, 0.4061384, 2.3408, 2.09948
 EPSS = (1e-2, 1e-3, 1e-4)
 BLUE, ORANGE = '#2a78d6', '#eb6834'
 INK, MUTED = '#222222', '#6b6b6b'

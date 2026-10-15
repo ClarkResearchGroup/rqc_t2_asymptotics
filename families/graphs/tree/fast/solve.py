@@ -78,6 +78,7 @@ def davidson(A, d, v0, tol=1e-11, maxsub=24, maxit=2000):
 def solve(ex, N=None, v0=None, k=1, tol=1e-13):
     N = ex.n if N is None else min(N, ex.n)
     t0 = time.process_time()
+    dav = None
     Ls, (br, bc, bv), order, a = prefix_matrix(ex, N)
     if N <= 3000:
         w, V = np.linalg.eigh(Ls.toarray())
@@ -91,6 +92,7 @@ def solve(ex, N=None, v0=None, k=1, tol=1e-13):
             v0 = v0[:N]
         lam_, y_, it, rn = davidson(Ls, Ls.diagonal(), v0, tol=max(tol, 1e-12))
         w, V = np.array([lam_]), y_[:, None]
+        dav = (it, rn)
     else:
         if v0 is not None and len(v0) < N:
             v0 = np.concatenate([v0, np.full(N - len(v0), 1e-9)])
@@ -121,6 +123,8 @@ def solve(ex, N=None, v0=None, k=1, tol=1e-13):
     res = dict(N=N, lam=lam, e2=e2, pt2=lam - e2, f0=f0, df0=df0, f0sq=f0 * f0,
                f0c=(f0 + df0), f0csq=(f0 + df0) ** 2, resid=math.sqrt(r2),
                nbnd=len(ub), lam2=float(w[1]) if k > 1 else None,
+               dav_it=None if dav is None else int(dav[0]),
+               dav_res=None if dav is None else float(dav[1]),
                t_solve=time.process_time() - t0)
     return res, y
 

@@ -334,17 +334,20 @@ function (\texttt{prediction\_s.py}); $c(y)$ has no fitted constants.
 \textbf{[DERIVED]} given the window chain; confirmed for the cover time by
 Monte Carlo to $h=11$ at $1$--$3\%$. For $\eps$ it holds at leading order
 through the exact duality, with a larger log correction: TV-based increments
-at $h=11$ are still $9$--$14\%$ below $c(y)$. Table values use bath depth
-$D=1$. At $q=2$ deeper baths lower $c$ by $0.5$--$1.4\%$ ($D\to\infty$:
-$c(0.25)\approx6.47$, $c(0.5)\approx7.31$; \texttt{cw\_depth.py}); at $q=4$
-the effect is $\le0.05\%$.
+at $h=11$ are still $9$--$14\%$ below $c(y)$. The window chain is the low-rank
+object here. Its rank is set by the window size $w$ and the bath depth $D$,
+and $c(y)$ converges as both grow. It is converged to $10^{-5}$ in $w$. At
+$q\ge3$ it is converged to $\le0.05\%$ in $D$. At $q=2$, the $w\to\infty$ values of $c(0.25)$ at
+$D=1,\dots,5$ are $6.507,6.421,6.453,6.464,6.466$; the increments shrink by
+about $0.3$ per step toward $6.468\pm0.003$ (\texttt{cwD\_lib.py}). The $q=2$ row below
+uses $D=4$, $w=5$ except $c(2)$, which is $D=1$ and about $1.5\%$ high.
 \begin{center}
 \small
 \begin{tabular}{lrrrrr}
 \toprule
 $q$ & $v^*=c(0^+)$ & $s^*$ & $c(0.5)$ & $c(1)$ & $c(2)$ \\
 \midrule
-2 & 5.563 & 0.258 & 7.41 & 9.16 & 12.52 \\
+2 & 5.577 & 0.2721 & 7.301 & 8.885 & 12.52$^*$ \\
 3 & 3.702 & 0.423 & 4.82 & 5.846 & 7.794 \\
 4 & 3.218 & 0.501 & 4.15 & 5.014 & 6.628 \\
 \bottomrule
@@ -371,7 +374,7 @@ The leaf exceeds the root at every $y$ and $q$ checked.
 \toprule
 $q$ & $c_{\rm leaf}(0)$ & $c_{\rm leaf}(0.25)$ & $c_{\rm leaf}(0.5)$ & $c_{\rm leaf}(1)$ & $c_{\rm leaf}(2)$ \\
 \midrule
-2 & 7.32 & 9.25 & 10.36 & 12.29 & 15.91 \\
+2 & 7.39 & 9.33 & 10.42 & 12.26 & 15.91$^*$ \\
 3 & 4.99 & 6.24 & 6.93 & 8.11 & 10.28 \\
 4 & 4.37 & 5.45 & 6.04 & 7.03 & 8.85 \\
 \bottomrule

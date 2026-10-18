@@ -1,0 +1,6 @@
+for n in 12 14 16; do for s in same mixed; do $PY families/brickwork/exact_push.py dense_classes cell=open n=$n sector=$s chunk=0 nchunks=1 T=$((40+4*n)) out=families/brickwork/exact_results/val/dc_open_n${n}_${s}_c0.npz; done; done
+for n in 12 14 16; do for s in same mixed; do $PY families/brickwork/exact_push.py dense_classes cell=periodic n=$n sector=$s chunk=0 nchunks=1 T=$((40+4*n)) out=families/brickwork/exact_results/val/dc_periodic_n${n}_${s}_c0.npz; done; done
+$PY families/brickwork/exact_push.py dense_classes cell=open n=20 sector=mixed chunk=0 nchunks=32 T=20 out=families/brickwork/exact_results/cal/dc_open_n20_mixed_c0.npz
+$PY families/brickwork/exact_push.py dense_classes cell=open n=22 sector=same chunk=0 nchunks=64 T=12 out=families/brickwork/exact_results/cal/dc_open_n22_same_c0.npz
+$PY families/brickwork/exact_push.py dense_single cell=open n=28 T_cap=5 eps_stop=1e-4 out=families/brickwork/exact_results/cal/single_open_n28.json
+$PY families/brickwork/exact_push.py tn_classes cell=open n=18 sector=same chunk=0 nchunks=64 T=100 stride=6 t_first=40 out=families/brickwork/exact_results/cal/tn_open_n18_same_c0.npz

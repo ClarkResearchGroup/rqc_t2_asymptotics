@@ -7,8 +7,7 @@ Points are `eps_diag` at the entangled-boundaries label `[1 0 ... 0 1]` from
 `f(n,q,eps) = alpha (ln n - ln eps) + beta`
 (`theory/sources/belkin_2designs.tex` eq. brickwork_alpha/brickwork_beta), which
 had never been compared against data in this repo -- `theory.tex` open question
-4.  Two vertical marks say what is new: `n = 13`, where the exact all-label
-route stops, and `n = 50`, where the paper's figure stops.
+4.  The dashed vertical line at `n = 50` is where the paper's figure stops.
 
 MIDDLE -- the residual, which is the actual result and is not visible in the top
 panel because it is under one layer everywhere.  The paper says the deviations
@@ -33,26 +32,42 @@ parity blocks not being isospectral, and the leader label -- four differences,
 one cause.
 
 Data: both cells' `results/tn.json`.  No re-run required.
+
+CAPTION (no titles, no floating text).  Colour = eps.  Crosses: APPROXIMATE,
+matrix-product route (eps_diag at the entangled-boundaries label, rtol 1e-11,
+n <= 256).  Dots: EXACT float64, relative-weak = max over ALL labels from the
+compressed 2^(n/2) route (`exact_results/compressed/merged_*_same.json`,
+open n = 18..36, periodic n = 18..40).  Lines: the paper's f.
+TOP -- depth to reach, open cell.  MIDDLE -- |T - f| on a log axis (sign
+changes at small n with the odd/even alternation); legend gives the drift of the TN residual per ln n.  BOTTOM --
+depth to eps = 1e-6, both cells (left axis; crosses/lines TN, dots exact), and
+the TN route's peak MPS bond (right axis, dashed, approximate route only).
+Exact files are globbed, so newly merged sizes appear on rerun.
 """
 import json
+import sys
 
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
-OPEN = json.load(open(f'{ROOT}/families/brickwork/open_boundary/results/tn.json'))
-RING = json.load(open(
-    f'{ROOT}/families/brickwork/periodic_boundary/results/tn.json'))
-
-import sys
 sys.path.insert(0, ROOT)
-from families.brickwork import tn_curves as TC                    # noqa: E402
+import figstyle as FS                                              # noqa: E402
+import brickwork_exact as BX                                       # noqa: E402
+from families.brickwork import tn_curves as TC                     # noqa: E402
+
+OPEN = json.load(open(f'{ROOT}/families/brickwork/open_boundary/results/tn.json'))
+RING = json.load(open(f'{ROOT}/families/brickwork/periodic_boundary/results/tn.json'))
 
 EPS = ('0.1', '0.01', '0.001', '0.0001', '1e-05', '1e-06')
 COL = {'0.1': '#7b3fa0', '0.01': '#1f4e79', '0.001': '#2e7d32',
        '0.0001': '#c07000', '1e-05': '#c00000', '1e-06': '#444444'}
+EXO = {e: BX.reach_exact('open', float(e))['relative_weak'] for e in EPS}
+EXR = {e: BX.reach_exact('periodic', float(e))['relative_weak'] for e in EPS}
 
 
 def series(rec, key):
@@ -63,95 +78,80 @@ def series(rec, key):
 
 
 fig, axes = plt.subplots(3, 1, figsize=(7.8, 10.4))
+NMAX = max(r['n'] for r in OPEN['reach'])
+TICKS = [t for t in (4, 6, 8, 12, 16, 24, 32, 50, 80, 128, 256) if t <= NMAX]
 
 # ---------------------------------------------------------------- top
 ax = axes[0]
-NMAX = max(r['n'] for r in OPEN['reach'])
 grid = np.logspace(np.log10(4), np.log10(NMAX*1.1), 300)
 for e in ('0.01', '0.0001', '1e-06'):
     ns, v = series(OPEN, f'T_{e}')
     ax.plot(grid, [TC.paper_depth(n, float(e), 2) for n in grid], '-',
             color=COL[e], lw=1.1, alpha=.85, zorder=1)
-    ax.plot(ns, v, 'o', color=COL[e], ms=4.5, zorder=3,
-            label=rf'$\varepsilon={float(e):g}$')
-ax.axvline(13, color='0.55', ls=':', lw=1.2)
-ax.axvline(50, color='0.25', ls='--', lw=1.2)
-ax.text(13, 3, ' exact route stops', rotation=90, va='bottom', ha='right',
-        fontsize=7.5, color='0.4')
-ax.text(50, 3, " paper's figure stops", rotation=90, va='bottom', ha='right',
-        fontsize=7.5, color='0.3')
-ax.set_xscale('log')
-TICKS = [t for t in (4, 6, 8, 10, 13, 20, 32, 50, 80, 128, 256) if t <= NMAX]
-ax.set_xticks(TICKS)
-ax.set_xticklabels([str(t) for t in TICKS])
-ax.minorticks_off()
+    ax.plot(ns, v, 'x', color=COL[e], ms=5, mew=1.1, alpha=.7, zorder=2)
+    ax.plot(*EXO[e], 'o', color=COL[e], ms=4.5, zorder=3)
+ax.axvline(50, color='0.25', ls='--', lw=1.0)
+FS.logticks(ax, TICKS)
 ax.set_xlim(3.6, NMAX*1.15)
 ax.set_ylabel('depth to reach, in LAYERS')
 ax.set_xlabel('$n$')
-ax.set_title('Open brickwork: measured $\\varepsilon_{\\rm diag}$ crossing '
-             '(points) vs the paper\'s $f(n,q,\\varepsilon)$ (lines)',
-             fontsize=10.5)
-ax.grid(alpha=.25)
-ax.legend(fontsize=8, loc='upper left')
+FS.grid(ax)
+FS.legend(ax, [Patch(facecolor=COL[e], label=FS.eps_label(float(e)))
+               for e in ('0.01', '0.0001', '1e-06')]
+          + [FS.form_key("paper's $f(n,q,\\varepsilon)$"),
+             Line2D([], [], color='k', marker='o', ls='none', ms=4.5,
+                    label='exact, max over all labels'),
+             Line2D([], [], color='k', marker='x', ls='none', ms=5, alpha=.7,
+                    label='approximate: matrix-product route')],
+          loc='upper left')
+ax.set_ylim(top=135)
 
 # -------------------------------------------------------------- middle
 ax = axes[1]
 for e in EPS:
     ns, T = series(OPEN, f'T_{e}')
     f = np.array([TC.paper_depth(n, float(e), 2) for n in ns])
-    d = OPEN['model_drift'][e]
-    ax.plot(ns, T - f, 'o-', color=COL[e], ms=4, lw=1.1,
-            label=rf'$\varepsilon={float(e):g}$: drift/$\ln n$ '
-                  rf'$={d["slope_per_ln_n"]:+.3f}$')
-ax.axhline(0.0, color='0.3', lw=1.0)
-ax.set_xscale('log')
-T2 = [t for t in (4, 8, 16, 32, 64, 128, 256) if t <= NMAX]
-ax.set_xticks(T2)
-ax.set_xticklabels([str(t) for t in T2])
-ax.minorticks_off()
+    ax.plot(ns, np.abs(T - f), 'x', color=COL[e], ms=5, mew=1.1, alpha=.7)
+    xn, xv = EXO[e]
+    ax.plot(xn, np.abs(xv - np.array([TC.paper_depth(n, float(e), 2) for n in xn])),
+            'o', color=COL[e], ms=4.5)
+FS.logticks(ax, TICKS)
+FS.logminor(ax, 'y')
 ax.set_xlim(3.6, NMAX*1.15)
-ax.set_ylabel(r'$T_{\rm measured} - f$  (layers)')
+ax.set_ylabel(r'$|T - f|$  (layers)')
 ax.set_xlabel('$n$')
-ax.set_title('The residual: under one layer everywhere, shrinking in '
-             r'$\varepsilon$, GROWING in $n$', fontsize=10.5)
-ax.annotate('odd/even $n$ alternation, not noise', xy=(8.0, -0.10),
-            xytext=(11.5, -0.19), fontsize=7.5, color='0.35',
-            arrowprops=dict(arrowstyle='->', color='0.55', lw=.8))
-ax.set_ylim(-0.26, None)
-ax.grid(alpha=.25)
-ax.legend(fontsize=7.5, loc='upper left', ncol=2)
+FS.grid(ax)
+FS.legend(ax, [Patch(facecolor=COL[e],
+                     label=rf'{FS.eps_label(float(e))}: drift/$\ln n$ '
+                           rf'$={OPEN["model_drift"][e]["slope_per_ln_n"]:+.3f}$')
+               for e in EPS], loc='lower right')
 
 # -------------------------------------------------------------- bottom
 ax = axes[2]
-for rec, name, c, m in ((OPEN, 'open', '#1f4e79', 'o'),
-                        (RING, 'periodic', '#c00000', 's')):
+for rec, ex, name, c, m in ((OPEN, EXO, 'open', '#1f4e79', 'o'),
+                            (RING, EXR, 'periodic', '#c00000', 's')):
     ns, v = series(rec, 'T_1e-06')
-    ax.plot(ns, v, m + '-', color=c, ms=4.5, lw=1.2,
-            label=f'{name}: depth to $\\varepsilon=10^{{-6}}$')
-ax.set_xscale('log')
-T2 = [t for t in (4, 8, 16, 32, 64, 128, 256) if t <= NMAX]
-ax.set_xticks(T2)
-ax.set_xticklabels([str(t) for t in T2])
-ax.minorticks_off()
+    ax.plot(ns, v, 'x', color=c, ms=5, mew=1.1, alpha=.7)
+    ax.plot(*ex['1e-06'], m, color=c, ms=4.5)
+FS.logticks(ax, [t for t in (4, 8, 16, 32, 64, 128, 256) if t <= NMAX])
 ax.set_xlim(3.6, NMAX*1.15)
-ax.set_ylabel('depth to reach, in LAYERS')
+ax.set_ylim(top=125)
+ax.set_ylabel(r'depth to reach $\varepsilon=10^{-6}$, LAYERS')
 ax.set_xlabel('$n$')
-ax.grid(alpha=.25)
-
+FS.grid(ax)
 ax2 = ax.twinx()
-for rec, name, c, m in ((OPEN, 'open', '#1f4e79', 'o'),
-                        (RING, 'periodic', '#c00000', 's')):
+for rec, c, m in ((OPEN, '#1f4e79', 'o'), (RING, '#c00000', 's')):
     ns = np.array([r['n'] for r in rec['reach']], float)
     bd = np.array([r['bond'] for r in rec['reach']], float)
-    ax2.plot(ns, bd, m + '--', color=c, ms=3.5, lw=1.0, alpha=.55,
-             label=f'{name}: peak MPS bond')
+    ax2.plot(ns, bd, m + '--', color=c, ms=3.5, lw=1.0, alpha=.45)
 ax2.set_yscale('log')
-ax2.set_ylabel('peak bond dimension (dashed)')
-h1, l1 = ax.get_legend_handles_labels()
-h2, l2 = ax2.get_legend_handles_labels()
-ax.legend(h1 + h2, l1 + l2, fontsize=7.5, loc='upper left')
-ax.set_title('Why the ring stops earlier: its bond does not saturate',
-             fontsize=10.5)
+ax2.set_ylabel('peak MPS bond (dashed, approximate route)')
+ax.legend(handles=[
+    Patch(facecolor='#1f4e79', label='open'), Patch(facecolor='#c00000', label='periodic'),
+    Line2D([], [], color='k', marker='o', ls='none', ms=4.5, label='exact, max over all labels'),
+    Line2D([], [], color='k', marker='x', ls='none', ms=5, alpha=.7,
+           label='approximate: matrix-product route')],
+    fontsize=8.5, loc='upper left', framealpha=.95)
 
 fig.tight_layout()
 out = f'{ROOT}/families/brickwork/open_boundary/figures/tn_brickwork.png'

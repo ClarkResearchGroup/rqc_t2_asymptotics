@@ -1,0 +1,5 @@
+$PY families/graphs/star/cluster_reach.py task strong 128 0 44
+$PY families/graphs/star/cluster_reach.py task strong 128 44 69
+$PY families/graphs/star/cluster_reach.py task strong 128 69 96
+$PY families/graphs/star/cluster_reach.py task strong 128 96 128
+$PY families/graphs/star/cluster_reach.py task weak 60 0 60

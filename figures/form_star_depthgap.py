@@ -36,6 +36,20 @@ for f in ('phase1', 'phase1_large', 'phase1_xl'):
     rows += json.load(open(f'{RES}/{f}.json'))
 rows = sorted((r for r in rows if r['n'] >= 16), key=lambda r: r['n'])
 
+# Full max over ALL rows (not the h subset), weak notions, exact float64:
+# results/weak_reach/n*_full_q2.json.  These replace the subset-max rows at the
+# same n (they agree to ~1e-13) and add sizes the older runs lacked; n=68 is
+# the only size left on the documented h subset.
+import glob
+_have = {r['n']: r for r in rows}
+for f in glob.glob(f'{RES}/weak_reach/n*_full_q2.json'):
+    w = json.load(open(f))
+    _have[w['n']] = dict(n=w['n'], h_set='all',
+                         **{k: w[k] for k in w if '@' in k and
+                            k.split('@')[0] in ('relative_weak', 'anticoncentration')})
+rows = sorted(_have.values(), key=lambda r: r['n'])
+subset_only = [r for r in rows if r['n'] >= 68 and r.get('h_set') == 'subset']
+
 q = 2
 form = 2 * math.log((q + 1) / (q - 1))          # 2 ln 3 = 2.1972245773
 ns = np.array([r['n'] for r in rows], float)
@@ -51,10 +65,15 @@ for eps, (col, mk) in styles.items():
             label=fr'$\varepsilon={float(eps):g}$ ({len(ns)} pts):  '
                   fr'form $={form:.4f}$,  exact within {abs(g[-1]-form)/form*100:.2f}%')
 
+for eps, (col, mk) in styles.items():   # subset-only sizes: open, behind a filled dot
+    ax.plot([r['n'] for r in subset_only],
+            [(r[f'relative_weak@{eps}'] - r[f'anticoncentration@{eps}']) / r['n']
+             for r in subset_only], 'o', mfc='white', mec=col, ms=7, mew=1.3, zorder=4)
+
 # the [F] range the boxed claim carries, and the h_set boundary, are the same n
 ax.axvline(68, color='#7f7f7f', ls=':', lw=1.3, zorder=2)
-ax.annotate("$n\\geq68$: the claim's $[F]$ range,\nand the documented $h$ subset",
-            xy=(73, 1.93), fontsize=8.5, color='#5a5a5a', va='center')
+ax.annotate("$n\\geq68$: the claim's $[F]$ range.\nFull max over all rows for $n\\geq64$\n(open circle, $n=68$: documented $h$ subset only)",
+            xy=(73, 1.90), fontsize=8.5, color='#5a5a5a', va='center')
 ax.annotate('the three $\\varepsilon$ separate only here\n'
             '(parity-block drift below $T_{\\rm cross}$)',
             xy=(19.5, 1.755), xytext=(16.3, 2.10), fontsize=8.5, color='#5a5a5a',

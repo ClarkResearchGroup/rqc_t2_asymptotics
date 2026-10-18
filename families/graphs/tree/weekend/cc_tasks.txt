@@ -1,0 +1,22 @@
+$PY families/graphs/tree/weekend_run.py relstrong 29 23
+$PY families/graphs/tree/weekend_run.py strong 32 same 11
+$PY families/graphs/tree/weekend_run.py allzero 33 same
+$PY families/graphs/tree/weekend_run.py relstrong 28 23
+$PY families/graphs/tree/weekend_run.py strong 32 same 19
+$PY families/graphs/tree/weekend_run.py strong 32 same 5
+$PY families/graphs/tree/weekend_run.py strong 32 same 9
+$PY families/graphs/tree/weekend_run.py allzero 32 same
+$PY families/graphs/tree/weekend_run.py strong 32 same 17
+$PY families/graphs/tree/weekend_run.py strong 32 same 0
+$PY families/graphs/tree/weekend_run.py strong 32 same 1
+$PY families/graphs/tree/weekend_run.py strong 32 same 2
+$PY families/graphs/tree/weekend_run.py strong 32 same 3
+$PY families/graphs/tree/weekend_run.py strong 32 same 4
+$PY families/graphs/tree/weekend_run.py strong 32 same 7
+$PY families/graphs/tree/weekend_run.py strong 32 same 8
+$PY families/graphs/tree/weekend_run.py strong 32 same 15
+$PY families/graphs/tree/weekend_run.py strong 32 same 16
+$PY families/graphs/tree/weekend_run.py strong 32 same 31
+$PY families/graphs/tree/weekend_run.py relstrong 27 23
+$PY families/graphs/tree/weekend_run.py relstrong 26 23
+$PY families/graphs/tree/weekend_run.py relstrong 25 23

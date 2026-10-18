@@ -6,9 +6,14 @@ predictions are closed-form evaluations (no sweeps run here).
 
 Data (all exact crossings of the stored eps(T) curve at eps = 1e-2, max over labels):
   tree  families/graphs/tree/reference/notions.json  crossings[q=2].relative_weak['0.01']
-        (dense n=4..10; lumped same-sign orbit n=11..31)
+        (dense n=4..10; lumped same-sign orbit n=11..31), extended to n=37 by the
+        all-zero-row runs of tree/weekend (exact, float64; all-zero is the argmax)
   star  families/graphs/star/results/phase1{,_large,_xl}.json  'relative_weak@0.01'
-        (stabiliser-orbit chain gated vs dense; max over (hub bit, weight) classes)
+        (stabiliser-orbit chain gated vs dense; max over (hub bit, weight) classes);
+        weak_reach/n*_full_q2.json 'relative_weak@0.01' (full max, to n=448) overrides
+  path  (new) results/exact_weekend_2026-10-16/path_zero_same_n*.json, n=17..26:
+        exact dense float64 at the ALL-ZERO row only (same sector) -- a single-row
+        lower bound on the max over labels; argmax label is 10...01 (see footnote)
   path  families/graphs/path/results/path__relative_weak__same.json (dense, n=4..10)
         and ..._formula.json (rank-1 closed-form amplitude x exact lambda_1, n>=12; both
         parity blocks, max taken) -- semi-analytic, drawn open.
@@ -18,6 +23,8 @@ Predictions at eps = 1e-2:
   path  path/theory.tex eq:relweakdepth, lambda_1 = (1 - 0.8 cos(pi/n))/(n-1)
 """
 import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import exact_weekend as W
 import numpy as np
 from scipy.optimize import brentq
 import matplotlib
@@ -34,12 +41,11 @@ MU, NU2, OMEGA, WR = 0.33777405, 0.40614, 2.35, 2.102
 
 # ---------------- data ----------------
 tree = json.load(open(f'{G}/tree/reference/notions.json'))['crossings']
-TREE = sorted((c['n'], c['relative_weak']['0.01']) for c in tree
-              if c['q'] == 2 and 'relative_weak' in c)
+TREE = sorted(W.tree_zero('relative_weak', '0.01').items())
 STAR = []
 for f in ('phase1', 'phase1_large', 'phase1_xl'):
     STAR += [(r['n'], r['relative_weak@0.01']) for r in json.load(open(f'{G}/star/results/{f}.json'))]
-STAR = sorted(set(STAR))
+STAR = sorted({**dict(sorted(set(STAR))), **W.star_weak('relative_weak', '0.01')}.items())
 PATH_X = sorted((r['n'], r['T_reach_0.01']) for r in
                 json.load(open(f'{G}/path/results/path__relative_weak__same.json')))
 pf = json.load(open(f'{G}/path/results/path__relative_weak__same__formula.json'))
@@ -47,6 +53,7 @@ d = {}
 for r in pf:                       # two parity blocks: take the max per n
     d[r['n']] = max(d.get(r['n'], 0), r['T_reach_0.01'])
 PATH_C = sorted((n, v) for n, v in d.items() if n > 10)
+PATH_Z = sorted(W.path_zero_rel('0.01').items())   # exact, all-zero row only
 
 # ---------------- predictions ----------------
 def binary_children(n):
@@ -88,9 +95,9 @@ if __name__ == '__main__':
 
     fig, ax = plt.subplots(figsize=(8.4, 5.6))
     lw, ms, rim = 1.6, 6, 1.4
-    def pts(dat, col, filled=True, mk='o'):
+    def pts(dat, col, filled=True, mk='o', m=ms):
         x = np.log2([n for n, _ in dat]); y = [t/(n - 1) for n, t in dat]
-        ax.plot(x, y, mk, ms=ms, color=col, mfc=col if filled else SURF, mec=col if not filled else SURF,
+        ax.plot(x, y, mk, ms=m, color=col, mfc=col if filled else SURF, mec=col if not filled else SURF,
                 mew=rim if filled else 1.3, zorder=5, ls='none')
     # tree
     ntg = np.unique(np.round(np.geomspace(11, 1023, 90)).astype(int))
@@ -105,6 +112,7 @@ if __name__ == '__main__':
     npth = np.unique(np.round(np.geomspace(8, 1024, 90)).astype(int))
     ax.plot(np.log2(npth), [path_pred(n) for n in npth], '-', color=GREEN, lw=lw, zorder=3)
     pts(PATH_X, GREEN); pts(PATH_C, GREEN, filled=False)
+    pts(PATH_Z, GREEN, mk='D', m=4)
 
     ax.set_xlim(1.8, 10.9); ax.set_ylim(0, 56)
     ax.set_xticks(range(2, 11)); ax.set_xticklabels([str(k) for k in range(2, 11)])
@@ -131,6 +139,9 @@ if __name__ == '__main__':
         Line2D([], [], color=MUTED, ls='none', marker='o', ms=ms, label='filled marker: exact numerics'),
         Line2D([], [], color=MUTED, ls='none', marker='o', ms=ms, mfc=SURF, mew=1.3,
                label='open marker: path closed form (rank-1 amplitude $\\times$ exact $\\lambda_1$)'),
+        Line2D([], [], color=MUTED, ls='none', marker='D', ms=ms - 1,
+               label='diamond: path exact at the all-zero row only (n = 17..26;\n'
+                     '   single-row lower bound, argmax is 10...01)'),
         Line2D([], [], color=MUTED, lw=lw, label='line: prediction'),
     ]
     l1 = ax.legend(handles=fam, loc='upper left', frameon=False, fontsize=8.4, labelcolor=INK,
@@ -139,9 +150,9 @@ if __name__ == '__main__':
     ax.legend(handles=key, loc='lower right', frameon=False, fontsize=8.4, labelcolor=INK,
               bbox_to_anchor=(1.0, 0.0))
     fig.text(0.01, -0.02,
-             'Each point is the max over labels of the relative weak error, crossing eps = 1e-2 on the stored curve.\n'
+             'Each point is the max over labels of the relative weak error (diamonds: one row only), crossing eps = 1e-2 on the stored curve.\n'
              'Argmax: tree all-zero label (from n = 16; other orbit at n = 12), path 10...01, star (hub 0, weight n-1).\n'
-             'Exact range: tree n = 4..31, star 6..448 (every 4th n shown for 13..40), path dense 4..10.\n'
+             'Exact range: tree n = 4..37 (all-zero row), star 6..448 (every 4th n shown for 13..40), path dense 4..10, 17..26 at the all-zero row.\n'
              'Sources: families/graphs/{tree,star,path}; predictions evaluated, not refitted.',
              fontsize=7.6, color=MUTED, va='top', ha='left')
     fig.savefig(os.path.join(ROOT, 'figures', 'relweak_tree_star_path_q2.png'), dpi=170, bbox_inches='tight',

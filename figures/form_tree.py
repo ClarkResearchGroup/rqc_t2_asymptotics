@@ -16,9 +16,9 @@ EPISTEMIC STATUS, PER FIGURE (also stated in each function's own docstring):
                         MODEL: horizontal line at the series limit mu(q),
                         4th-order small-p expansion, nothing fitted.
   form_tree_addstrong   EXACT dots (T_reach, argmax over probe site).
-                        n=32,33: OPEN markers -- float32, incomplete
-                        site-orbit sweep (`complete: false`), not a verified
-                        argmax. MODEL: walk-FPP first-passage quantile
+                        n<=31 lumped; n=32..34 float64 shape-lumped
+                        weekend runs, complete over all site orbits (these
+                        replace the old float32 partial n=32,33 open markers). MODEL: walk-FPP first-passage quantile
                         (modelA_single, solid; modelB_leaf, thin dotted),
                         both evaluated at the TRUE reported argmax site's own
                         leaf-distances -- not the naive "farthest leaf is
@@ -165,9 +165,10 @@ def fig_addstrong(q=2, eps=1e-3):
         axR.plot(alln, rel, '.' + ls, color=c, ms=FS.MS * .85, lw=1.0, zorder=3)
 
     keys = [FS.form_key('model A (solid)'),
-            FS.exact_key('exact (argmax over probe site)'),
-            FS.big_key('$n{=}32,33$: float32, partial sweep')]
-    FS.legend(axL, keys, loc='upper left', title=f'$q={q}$')
+            FS.exact_key('exact, max over all site orbits\n($n\\leq31$ lumped; $n=32..34$ float64 shape-lumped)')]
+    if len(n_open):
+        keys.append(FS.big_key('float32, partial sweep'))
+    FS.legend(axL, keys, loc='lower right', title=f'$q={q}$')
     axL.set_xscale('log'); axL.set_yscale('log')
     FS.logticks(axL, [4, 8, 16, 32], axis='x')
     FS.logminor(axL, 'y')
@@ -387,13 +388,14 @@ def fig_antidepth(qs=(2, 3, 4), eps=1e-3):
             n, T = relw[q]
             axL.plot(n, T, 'x', color=c, ms=FS.MS * .9, mew=1.3, zorder=4)
 
-    keys = [FS.exact_key('anticoncentration'),
+    keys = [FS.exact_key('anticoncentration (exact)'),
             Line2D([], [], color=FS.INK, marker='x', ls='none', ms=FS.MS * .9,
                    mew=1.3, label='relative_weak (exact)'),
             FS.form_key('rank-1 form (dashed)', ls='--'),
             FS.form_key('band form (solid)', ls='-')]
     keys += _q_keys(qs)
-    FS.legend(axL, keys, loc='upper left')
+    FS.legend(axL, keys, loc='lower right')
+    axL.set_title('exact, all-zero row: $q=2$ $n\\leq31$ lumped, $n=32..37$ shape-lumped float64', fontsize=8.5)
     axL.set_xlabel('$n$'); axR.set_xlabel('$n$')
     axL.set_ylabel(r'$T_{\rm reach}(10^{-3})$   [layers]')
     axR.set_ylabel(r'$|{\rm form}/{\rm exact}-1|$   (anticoncentration; $\bullet$ rank-1, $\times$ band)')
@@ -431,9 +433,9 @@ def fig_addweak(qs=(2, 3, 4), eps=1e-3):
             axR.plot(n, np.abs(form_at_n / T - 1.0), '.', color=c, ms=FS.MS, zorder=3)
 
     keys = [FS.form_key(r'rank-1 form $(n{-}1)/\mu\,\ln(f_1(0)E|f_1|/\varepsilon)$'),
-            FS.exact_key('exact additive_weak')]
+            FS.exact_key('exact additive_weak ($q=2$: to $n=37$, weekend float64)')]
     keys += _q_keys([q for q in qs if q in d])
-    FS.legend(axL, keys, loc='upper left')
+    FS.legend(axL, keys, loc='lower right')
     axL.set_xlabel('$n$'); axR.set_xlabel('$n$')
     axL.set_ylabel(r'$T_{\rm reach}(10^{-3})$   [layers]')
     axR.set_ylabel(r'$|{\rm form}/{\rm exact}-1|$')
@@ -470,15 +472,25 @@ def fig_relstrong(q=2, eps=1e-3, n_match=24):
     axL.plot(n_dense, form_dense, '-', color=c_rel, lw=FS.LW, zorder=2)
     axL.plot(n_r, T_r, '.', color=c_rel, ms=FS.MS, zorder=4)
     axL.plot(n_a, T_a, '.', color=c_add, ms=FS.MS, zorder=3)
+    wk = S.weekend_relstrong()
+    n_c = np.array([n for n in sorted(wk) if n > n_match], float)
+    T_c = np.array([wk[int(n)][0] for n in n_c])
+    axL.plot(n_c, T_c, 'D', mfc='none', mec=c_rel, ms=FS.MS * .75, mew=1.2, zorder=4)
     axL.axvline(n_match, color=FS.INK, lw=.8, ls=':', alpha=.5, zorder=1)
 
     form_at_n = np.array([S.relstrong_form(x, q, eps, c) for x in n_r])
     with np.errstate(divide='ignore', invalid='ignore'):
         axR.plot(n_r, np.abs(form_at_n / T_r - 1.0), '.', color=c_rel, ms=FS.MS, zorder=3)
 
+    form_c = np.array([S.relstrong_form(x, q, eps, c) for x in n_c])
+    axR.plot(n_c, np.abs(form_c / T_c - 1.0), 'D', mfc='none', mec=c_rel,
+             ms=FS.MS * .75, mew=1.2, zorder=3)
+
     keys = [FS.form_key(r'form, $c$ matched at $n{=}%d$' % n_match),
-            Patch(facecolor=c_rel, label='relative_strong (exact)'),
-            Patch(facecolor=c_add, label='additive_strong (exact, comparison only)')]
+            Patch(facecolor=c_rel, label='relative_strong (exact, orbit-max, $n\\leq24$)'),
+            Line2D([], [], color=c_rel, marker='D', mfc='none', ls='none', mew=1.2,
+                   ms=FS.MS * .75, label='relative_strong, $n=25..33$: exact at ONE site orbit,\nCONDITIONAL on it being the argmax (= additive argmax)'),
+            Patch(facecolor=c_add, label='additive_strong (exact, all site orbits, to $n=34$)')]
     FS.legend(axL, keys, loc='upper left', title=f'$q={q}$')
     axL.set_xscale('log'); axL.set_yscale('log')
     FS.logticks(axL, [4, 8, 16, 32], axis='x')
@@ -487,7 +499,7 @@ def fig_relstrong(q=2, eps=1e-3, n_match=24):
     FS.logticks(axR, [4, 8, 16, 32], axis='x')
     axL.set_xlabel('$n$'); axR.set_xlabel('$n$')
     axL.set_ylabel(r'$T_{\rm reach}(10^{-3})$   [layers]')
-    axR.set_ylabel(r'$|{\rm form}/{\rm exact}-1|$   (relative_strong)')
+    axR.set_ylabel(r'$|{\rm form}/{\rm exact}-1|$   (relative_strong; open = conditional)')
     FS.logminor(axR, 'y')
     for ax in (axL, axR):
         FS.grid(ax)

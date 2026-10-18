@@ -70,6 +70,8 @@ ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
 TREE = f'{ROOT}/families/graphs/tree'
 if TREE not in sys.path:
     sys.path.insert(0, TREE)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 import walk_fpp as W                                             # noqa: E402
 
 QS = (2, 3, 4, 8)
@@ -148,6 +150,55 @@ def _spectral(n, sector, site):
         return None
 
 
+# --------------------------------------------- weekend runs (exact float64, q=2)
+# families/graphs/tree/results/weekend/*.json, read directly (not via the
+# merge.py output file).  task 'strong': one row per (n, sector, probe site
+# orbit); complete when every site orbit is present.  task 'allzero': the
+# all-zero row, same sector.  task 'relstrong': a single site orbit (the
+# additive argmax), so CONDITIONAL on that orbit also being the relative
+# argmax.
+_WEEKEND = None
+
+
+def _weekend():
+    global _WEEKEND
+    if _WEEKEND is None:
+        import glob
+        _WEEKEND = [json.load(open(f))
+                    for f in sorted(glob.glob(f'{TREE}/results/weekend/*.json'))]
+    return _WEEKEND
+
+
+def weekend_strong(sector='mixed'):
+    """{n: (T_reach_max, argmax_site)} for n whose site-orbit sweep is
+    COMPLETE (n_done == number of site orbits, float64).  Orbit count from
+    `run_shape.site_orbits`; max over the per-orbit rows."""
+    from families.graphs.tree import run_shape as R
+    by = {}
+    for r in _weekend():
+        if r.get('task') == 'strong' and r['sector'] == sector:
+            by.setdefault(r['n'], []).append(r)
+    out = {}
+    for n, L in by.items():
+        if len({r['marked'] for r in L}) == len(R.site_orbits(n)):
+            b = max(L, key=lambda r: r['T_reach_0_001'])
+            out[n] = (b['T_reach_0_001'], b['marked'])
+    return out
+
+
+def weekend_allzero(notion):
+    """{n: T(1e-3)} for the all-zero row, same sector, exact float64."""
+    return {r['n']: r['crossing'][notion]['0.001']
+            for r in _weekend() if r.get('task') == 'allzero'}
+
+
+def weekend_relstrong():
+    """{n: (T(1e-3), site)}: relative_strong at ONE site orbit (the additive
+    argmax), n=24..33.  Conditional on that orbit being the relative argmax."""
+    return {r['n']: (r['crossing']['relative_strong_orbit_max']['0.001'], r['marked'])
+            for r in _weekend() if r.get('task') == 'relstrong'}
+
+
 # ============================================================ 1. rate (mu(n,q))
 def rate_data(qs=QS):
     """(n-1)(1-lambda_1) vs n, per q.  q=2: `pattern_series.json`
@@ -203,6 +254,15 @@ def addstrong_data(sector='mixed'):
     part = sorted((r['n'], r['T_reach_max_over_single_zero_sites'])
                   for r in rows if not r['complete'])
     argmax_site = {r['n']: r['argmax_site'] for r in rows}
+    if sector in ('mixed', 'same'):
+        # weekend float64 complete sweeps (n=32..34) replace the float32
+        # partial n=32,33 rows and extend to n=34
+        wk = weekend_strong(sector)
+        part = [p for p in part if p[0] not in wk]
+        full = sorted([f for f in full if f[0] not in wk] +
+                      [(n, v[0]) for n, v in wk.items()])
+        for n, v in wk.items():
+            argmax_site[n] = v[1]
     nf, Tf = (np.array(x, float) for x in zip(*full)) if full else (np.array([]),) * 2
     no, To = (np.array(x, float) for x in zip(*part)) if part else (np.array([]),) * 2
     return dict(n_full=nf, T_full=Tf, n_open=no, T_open=To,
@@ -372,6 +432,18 @@ def notions_series(notion, qs=(2, 3, 4)):
             if not v or v.get('0.001') is None:
                 continue
             ns.append(r['n']); Ts.append(v['0.001'])
+        if q == 2:
+            if notion == 'additive_strong':
+                wk = {n: v[0] for n, v in weekend_strong('mixed').items()}
+            elif notion in ('anticoncentration', 'relative_weak', 'additive_weak'):
+                wk = weekend_allzero(notion)
+            else:
+                wk = {}
+            for n, T in wk.items():       # weekend exact float64 supersedes
+                if n in ns:
+                    Ts[ns.index(n)] = T
+                else:
+                    ns.append(n); Ts.append(T)
         if ns:
             order = np.argsort(ns)
             out[q] = (np.array(ns, float)[order], np.array(Ts, float)[order])

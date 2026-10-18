@@ -60,6 +60,22 @@ ax.grid(alpha=.25)
 
 ax = axes[1]
 rows = [r for r in add['I_recorded'] if 'ratio@0.01' in r]
+
+# Full max over all rows, exact float64 (results/weak_reach/n*_full_q2.json),
+# replaces the recorded values at the same n (they agree to ~1e-13) and adds
+# sizes the recorded runs lacked.  The form is the one printed in the title.
+import glob, math
+_q = 2
+_c = (1 / ((_q - 1) / (_q + 1))) * ((_q - 1) / _q) ** (2 / _q ** 2)
+_lam_n = lambda n: n / (1 - _q ** -2)
+_form = lambda n, e: _lam_n(n) * (math.log(1 / e) + .5 * math.log(n) + .5 * math.log(2 * _c / math.pi))
+_by = {r['n']: r for r in rows}
+for f in glob.glob(f'{ROOT}/families/graphs/star/results/weak_reach/n*_full_q2.json'):
+    w = json.load(open(f))
+    _by[w['n']] = {**_by.get(w['n'], {}), 'n': w['n'], 'h_set': 'all',
+                   **{f'ratio@{e:g}': w[f'additive_weak@{e:g}'] / _form(w['n'], e)
+                      for e in (0.1, 0.01, 0.001)}}
+rows = [_by[n] for n in sorted(_by)]
 ns = np.array([r['n'] for r in rows], float)
 for eps, mk in ((0.1, 's'), (0.01, 'o'), (0.001, '^')):
     y = np.array([r[f'ratio@{eps:g}'] for r in rows])
@@ -77,6 +93,8 @@ ax.set_title(r'$T_a(\varepsilon)\ \to\ \frac{n}{1-q^{-2}}'
              r'[\ln\frac{1}{\varepsilon}+\frac{1}{2}\ln n'
              r'+\frac{1}{2}\ln\frac{2c_{\rm lead}}{\pi}]$'
              '   (depth to reach; $q=2$)', fontsize=10.5, pad=4)
+ax.text(0.30, 0.20, 'exact. $n\\geq64$: full max over\nall rows (weak_reach, float64);\nsmaller $n$: earlier recorded runs',
+        transform=ax.transAxes, fontsize=8, color='#5a5a5a')
 ax.legend(fontsize=9, loc='lower right', framealpha=.95)
 ax.grid(alpha=.25)
 

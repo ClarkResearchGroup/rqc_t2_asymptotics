@@ -44,6 +44,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 import figstyle as FS
+import exact_weekend as W
 
 ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
 EPS = 1e-3
@@ -184,8 +185,9 @@ def load_path_dense_exact():
     series here; a point built from only one sector is marked OPEN the same
     way. `additive.json`'s `exact_same`/`additive_weak` rows are a different
     quantity and are not read here. """
-    return _load_dense_exact_by_family(
-        f'{ROOT}/families/graphs/path/results/exact_addstrong_check.json')
+    # extended to n = 26 by results/exact_weekend_2026-10-16 (exact_weekend.py);
+    # n > 16 is exact at the single end/middle row, argmax certified only to 16.
+    return [(n, T, False) for n, T in W.path_strong().items()]
 
 
 def load_complete_exact():
@@ -268,13 +270,14 @@ def load_hypercube_dense_exact():
 
 
 def load_cycle_dense_exact():
-    return _load_dense_exact_by_family(
-        f'{ROOT}/families/graphs/cycle/results/exact_addstrong_check.json')
+    # + overnight n = 18 and results/exact_weekend_2026-10-16 n = 19..26 (probe row;
+    # argmax certified only to n = 16)
+    return [(n, T, False) for n, T in W.cycle_strong().items()]
 
 
 def load_prism_dense_exact():
-    return _load_dense_exact_by_family(
-        f'{ROOT}/families/graphs/prism/results/exact_addstrong.json')
+    # + results/exact_weekend_2026-10-16 even n = 18..26 (probe row)
+    return [(n, T, False) for n, T in W.prism_strong().items()]
 
 
 def load_cayley_dense_exact():

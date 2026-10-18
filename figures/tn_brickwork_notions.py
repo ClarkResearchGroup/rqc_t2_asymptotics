@@ -1,34 +1,25 @@
-"""Seven of the nine notions, both brickwork cells, from the `2^(n/2)`
-label-class reduction — and the two things a plot is needed to judge.
+"""The five brickwork depth families, both cells: exact data from the compressed
+`2^(n/2)` pair-label route (n = 18..40) beside the class-reduced matrix-product
+route (approximate, n <= 14), and the diagonal-collapse check.
 
-This is the figure the status chart's `plots` row is about, and the chart's own
-invariant is why it exists: *a data cell may be green only if that family's
-plots cell is green, because whether a sequence has converged to a clean
-asymptotic form is a judgement made FROM a plot.* Before this, the brickwork
-`data` block was entirely red — the numbers existed and nobody had looked at
-them.
+CAPTION (the figure carries no title and no floating text).
+TOP -- depth to reach eps = 1e-3, per notion; left open, right periodic.  Dots:
+EXACT, max over ALL 2^n labels, float64 (compressed route; same sector gives the
+weak notions, mixed the strong ones, read at odd depth and interpolated within
+the odd subsequence -- hollow dots).  Triangles: EXACT, single label 0
+(`single_*.json`, n = 44, 48, 52): anticoncentration, and on the ring also
+relative-weak (label 0 is the ring's leader).  Crosses (faded): APPROXIMATE,
+matrix-product route with rtol 1e-11, `results/tn_classes.json`, n <= 14.
+Additive and measurable coincide (prop:meas at k=2).  The open cell has no
+exact anticoncentration between n = 14 and n = 44.
+MIDDLE -- the same depths as ratios to relative-weak at the same n; a merge is
+a ratio of 1.  Open ratios exist only where an all-label relative-weak exists.
+BOTTOM -- APPROXIMATE route only: relative gap between the matrix-product
+relative-weak and the max over all 2^n labels of the diagonal, n <= 14.  The
+dotted line is the truncation floor of that route (rtol 1e-11).
 
-TOP — depth-to-reach at `eps = 1e-4`, per notion, per cell. Every point is an
-EXACT maximum over all `2^n` labels (`tn_curves.max_over_classes`; the row
-functional is exactly a class function, so `2^(n/2)` representatives suffice).
-The four strong notions exist at ODD depth only — `A1` is false at even
-brickwork depth — so they are interpolated within the odd subsequence, and that
-is what the open circles mark.
-
-MIDDLE — which notions MERGE, which is the whole content of the summary table's
-five rows against nine notions. Ratios to `relative_weak`, so a merge is a
-horizontal line at 1. The ring's `anticoncentration = relative_weak` exactly
-(its leader IS the all-zeros label); the chain's does not, and the gap is the
-dominant-label question made visible.
-
-BOTTOM — the diagonal collapse, `max_{b,a} = max_b diag(b)`, CHECKED rather than
-assumed. It is one of the two unproved claims the single-label route to `n = 256`
-rests on, and it was `[V]` only to `n = 12`. The line is the relative gap
-between the exact `relative_weak` and the max of the diagonal over all `2^n`
-labels; it sits at the truncation floor, which is what "holds exactly" looks
-like when the route carrying it is truncated.
-
-Data: both cells' `results/tn_classes.json`. No re-run required.
+Data: `exact_results/compressed/` (globbed; newly merged files are picked up on
+rerun) and both cells' `results/tn_classes.json`.
 """
 import json
 
@@ -36,101 +27,112 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
-CELLS = [('open', f'{ROOT}/families/brickwork/open_boundary/results/'
-                  'tn_classes.json', '#1f4e79', 'o'),
-         ('periodic', f'{ROOT}/families/brickwork/periodic_boundary/results/'
-                      'tn_classes.json', '#c00000', 's')]
-D = {name: (json.load(open(path)), col, mk) for name, path, col, mk in CELLS}
+import figstyle as FS
+import brickwork_exact as BX
 
-WEAK = ('anticoncentration', 'relative_weak', 'additive_weak')
-STRONG = ('relative_strong', 'additive_strong')
-COL = {'anticoncentration': '#7b3fa0', 'relative_weak': '#1f4e79',
-       'additive_weak': '#2e7d32', 'relative_strong': '#c07000',
-       'additive_strong': '#c00000'}
-EPS = '0.0001'
+ROOT = BX.ROOT
+EPS = 1e-3
+COL, STRONG = BX.COL, BX.STRONG
+NOTIONS = ('anticoncentration', 'relative_weak', 'additive_weak',
+           'relative_strong', 'additive_strong')
+LAB = {'anticoncentration': 'anticoncentration',
+       'relative_weak': 'relative error, weak',
+       'additive_weak': 'additive = measurable, weak',
+       'relative_strong': 'relative error, strong',
+       'additive_strong': 'additive = measurable, strong'}
+CELLS = ('open', 'periodic')
+TICKS = [6, 8, 12, 16, 24, 32, 48]
 
-fig, axes = plt.subplots(3, 1, figsize=(7.8, 10.6))
+fig, axes = plt.subplots(3, 2, figsize=(11.6, 12.6))
 
 
-def reach(rec, key):
+def draw(ax, ex, sg, tn, ratio_to=None, notions=NOTIONS):
+    for k in sorted(notions, key=lambda k: k == 'anticoncentration'):
+        kw = dict(color=COL[k], mfc='none' if k in STRONG else COL[k], ls='none')
+        for src, m, ms, extra in ((tn, 'x', 5, dict(alpha=.55, mfc=COL[k])),
+                                  (ex, 'o', 4.5, {}),
+                                  (sg, '^', 5 if k == 'anticoncentration' else 9, {})):
+            if k not in src or not len(src[k][0]):
+                continue
+            ns, v = src[k]
+            if ratio_to is not None:
+                bn, bv = ratio_to[src is tn][0], ratio_to[src is tn][1]
+                bmap = dict(zip(bn, bv))
+                keep = [i for i, n in enumerate(ns) if n in bmap and bmap[n] == bmap[n]]
+                ns, v = ns[keep], v[keep]/np.array([bmap[n] for n in ns])
+            if m == 'x':
+                ax.plot(ns, v, m, ms=ms, mew=1.1, **{**kw, **extra})
+            else:
+                ax.plot(ns, v, m, ms=ms, **kw)
+
+
+for j, cell in enumerate(CELLS):
+    ex, sg, tn = BX.reach_exact(cell, EPS), BX.reach_single(cell, EPS), BX.reach_tn(cell, EPS)
+    # ---------------------------------------------------------------- top
+    ax = axes[0, j]
+    draw(ax, ex, sg, tn)
+    FS.logticks(ax, TICKS)
+    ax.set_xlim(5, 62)
+    FS.grid(ax)
+    ax.set_xlabel('$n$')
+    if j == 0:
+        ax.set_ylabel(r'$T_{\rm reach}(\varepsilon=10^{-3})$   (layers)')
+    # -------------------------------------------------------------- middle
+    ax = axes[1, j]
+    base = (ex['relative_weak'], tn['relative_weak'])
+    if cell == 'periodic':      # anticoncentration = relative_weak on the ring
+        sg_r = {'anticoncentration': (sg['anticoncentration'][0],
+                                      np.ones_like(sg['anticoncentration'][0]))}
+    else:
+        sg_r = {}
+    draw(ax, ex, {}, tn, ratio_to=base,
+         notions=('anticoncentration', 'additive_weak', 'relative_strong', 'additive_strong'))
+    for k, (ns, v) in sg_r.items():
+        ax.plot(ns, v, '^', ms=5, color=COL[k], ls='none')
+    ax.axhline(1.0, color='0.3', lw=1.0)
+    ax.set_xscale('log')
+    ax.set_yscale('log')
+    FS.logticks(ax, TICKS)
+    ax.set_xlim(5, 62)
+    FS.logticks(ax, [0.5, 1, 2, 5, 10], axis='y')
+    FS.grid(ax)
+    ax.set_xlabel('$n$')
+    if j == 0:
+        ax.set_ylabel(r'$T_{\rm reach}$ / $T_{\rm reach}$(relative error, weak)')
+    # -------------------------------------------------------------- bottom
+    ax = axes[2, j]
+    rec = json.load(open(f'{ROOT}/families/brickwork/{BX.CELLDIR[cell]}/results/tn_classes.json'))
     ns = np.array([r['n'] for r in rec['reach']], float)
-    v = np.array([r.get(key) if r.get(key) is not None else np.nan
-                  for r in rec['reach']], float)
-    return ns, v
+    g = np.array([r['diagonal_collapse_max_rel_gap'] for r in rec['reach']], float)
+    ax.plot(ns, np.abs(g), 'x', ms=6, mew=1.2, color='0.3')
+    ax.axhline(1e-11, color='0.6', ls=':', lw=1.0)
+    FS.logticks(ax, [6, 8, 10, 12, 14])
+    FS.logminor(ax, 'y')
+    FS.grid(ax)
+    ax.set_xlabel('$n$')
+    if j == 0:
+        ax.set_ylabel('relative gap (approximate route)')
 
-
-# ------------------------------------------------------------------ top
-ax = axes[0]
-for name, (rec, col, mk) in D.items():
-    ls = '-' if name == 'open' else '--'
-    for notion in WEAK + STRONG:
-        ns, v = reach(rec, f'T_{EPS}_{notion}')
-        if np.all(np.isnan(v)):
-            continue
-        strong = notion in STRONG
-        ax.plot(ns, v, mk + ls, color=COL[notion], ms=4.5 if not strong else 5,
-                lw=1.1, mfc='none' if strong else COL[notion], alpha=.9,
-                label=(f'{notion}' if name == 'open' else None))
-ax.set_xscale('log')
-ax.set_xticks([6, 8, 10, 12, 14, 16])
-ax.set_xticklabels(['6', '8', '10', '12', '14', '16'])
-ax.minorticks_off()
-ax.set_xlabel('$n$')
-ax.set_ylabel(r'depth to reach $\varepsilon=10^{-4}$, LAYERS')
-ax.set_title('Seven notions, exact maxima over all $2^n$ labels\n'
-             'solid = open, dashed = periodic; hollow = strong (odd depth only,'
-             ' $A1$ false at even)', fontsize=10)
-ax.grid(alpha=.25)
-ax.legend(fontsize=7.5, loc='upper left', ncol=2)
-
-# --------------------------------------------------------------- middle
-ax = axes[1]
-for name, (rec, col, mk) in D.items():
-    ls = '-' if name == 'open' else '--'
-    ns, base = reach(rec, f'T_{EPS}_relative_weak')
-    for notion in ('anticoncentration', 'additive_weak', 'relative_strong',
-                   'additive_strong'):
-        _, v = reach(rec, f'T_{EPS}_{notion}')
-        if np.all(np.isnan(v)):
-            continue
-        ax.plot(ns, v/base, mk + ls, color=COL[notion], ms=4, lw=1.1,
-                mfc='none' if notion in STRONG else COL[notion], alpha=.9,
-                label=(f'{notion} / relative_weak' if name == 'open' else None))
-ax.axhline(1.0, color='0.3', lw=1.0)
-ax.set_xscale('log')
-ax.set_xticks([6, 8, 10, 12, 14, 16])
-ax.set_xticklabels(['6', '8', '10', '12', '14', '16'])
-ax.minorticks_off()
-ax.set_xlabel('$n$')
-ax.set_ylabel('depth ratio to $\\mathrm{relative\\_weak}$')
-ax.set_title('Which notions merge: a merge is the line at 1', fontsize=10)
-ax.grid(alpha=.25)
-ax.legend(fontsize=7.5, loc='best', ncol=2)
-
-# --------------------------------------------------------------- bottom
-ax = axes[2]
-for name, (rec, col, mk) in D.items():
-    ns = np.array([r['n'] for r in rec['reach']], float)
-    g = np.array([r['diagonal_collapse_max_rel_gap'] for r in rec['reach']],
-                 float)
-    ax.plot(ns, g, mk + '-', color=col, ms=5, lw=1.2,
-            label=f'{name}: $|$relative_weak $-\\max_b|$diag$||$ / relative_weak')
-ax.axhline(1e-11, color='0.6', ls=':', lw=1.0)
-ax.text(6.1, 1.3e-11, 'truncation floor of this route ($rtol=10^{-11}$)',
-        fontsize=7.5, color='0.4')
-ax.set_xscale('log')
-ax.set_yscale('log')
-ax.set_xticks([6, 8, 10, 12, 14, 16])
-ax.set_xticklabels(['6', '8', '10', '12', '14', '16'])
-ax.minorticks_off()
-ax.set_xlabel('$n$')
-ax.set_ylabel('relative gap')
-ax.set_title('The diagonal collapse, CHECKED not assumed — it was $[V]$ only '
-             'to $n=12$', fontsize=10)
-ax.grid(alpha=.25, which='both')
-ax.legend(fontsize=7.5, loc='upper left')
+FS.legend(axes[0, 0], [Patch(facecolor=COL[k], label=LAB[k]) for k in NOTIONS],
+          loc='upper left')
+axes[0, 1].legend(handles=[
+    Line2D([], [], color='k', marker='o', ls='none', ms=4.5, label='exact, max over all labels'),
+    Line2D([], [], color='k', marker='^', ls='none', ms=6,
+           label='exact, single label (ring: anticoncentration = relative weak)'),
+    Line2D([], [], color='k', marker='x', ls='none', ms=5, alpha=.55,
+           label='approximate: matrix-product route'),
+    Line2D([], [], color='k', marker='o', mfc='none', ls='none', ms=4.5,
+           label='hollow = strong (odd depth)')],
+    fontsize=8.5, loc='upper left', framealpha=.95)
+axes[0, 1].set_ylim(top=150)
+axes[0, 0].set_ylim(top=260)
+axes[2, 0].legend(handles=[
+    Line2D([], [], color='0.3', marker='x', ls='none', label='|relative-weak - max diag| / relative-weak'),
+    Line2D([], [], color='0.6', ls=':', label='truncation floor, rtol $10^{-11}$')],
+    fontsize=8.5, loc='upper left', framealpha=.95)
 
 fig.tight_layout()
 out = f'{ROOT}/families/brickwork/figures/tn_brickwork_notions.png'

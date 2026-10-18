@@ -11,3 +11,14 @@ work day. Full notes: ~/vibecoding/GROUP_COMPUTER_NOTES.md.
 - `cluster/gc_fetch.sh <results dir>` pulls results back.
 
 Never `pkill -f` a pattern that also appears in your own ssh command line.
+
+# Running on the UIUC Campus Cluster
+
+Needs the user's open ControlMaster connection (`ssh campuscluster` + Duo, lasts 8 h); see
+~/vibecoding/GROUP_COMPUTER_NOTES.md. Code at `~/rqc_t2`, venv `~/envs/rqc_t2` (uv, python 3.12,
+numpy/scipy/numba 0.67/networkx/mpmath), logs `~/rqc_t2/logs/`. SLURM only, never compute on the login node.
+
+- `cluster/cc_sync.sh [paths]` pushes code (default `shared/ families/`).
+- `cluster/cc_job.sbatch TASKFILE` runs one line of TASKFILE per array task (`secondary`, 4 h max;
+  as of 2026-10-16 4 h jobs start within hours, multi-day partitions wait ~2 days). Jobs over 4 h must checkpoint and requeue.
+- `cluster/cc_ssh.sh '<cmd>'`, `cluster/cc_fetch.sh <results dir>`.

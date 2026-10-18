@@ -1,0 +1,6 @@
+$PY families/graphs/tree/weekend_run.py strong 34 mixed 23
+$PY families/graphs/tree/weekend_run.py strong 34 mixed 11
+$PY families/graphs/tree/weekend_run.py allzero 37 same
+$PY families/graphs/tree/weekend_run.py strong 34 same 23
+$PY families/graphs/tree/weekend_run.py allzero 36 same
+$PY families/graphs/tree/weekend_run.py strong 34 same 11

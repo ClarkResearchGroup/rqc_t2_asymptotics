@@ -2,16 +2,24 @@
 Depth T = number of gates (one random edge per layer).
 
 Exact only, read from stored files, no new numerics:
-  * cycle, path, hypercube: dense 2^n propagation, stored
-    eps(T) curves thresholded at eps, max over the stored sectors.
+  * cycle, path: dense 2^n propagation, stored crossing at eps, max over
+    sectors (path: also over the 'end' and 'middle' rows).  n <= 18 / 16 from
+    the earlier files, n up to 26 from results/exact_weekend_2026-10-16 (via
+    exact_weekend.py).  The probe row is certified as the argmax only to
+    n = 16, so points at n > 16 are exact AT THAT SINGLE ROW (translucent
+    halo), not certified maxima.
+  * hypercube: dense 2^n propagation, stored eps(T) curves thresholded at eps,
+    max over the stored sectors.
   * random_regular (d=3): dense max over sites and sectors, mean +- SEM over
     8 seeds (summary_maxsite.json, n <= 16; n >= 18 there is rank 8).
-  * tree: Stab(v)-orbit lumping, exact, n = 4..31 (shape_lumped_merged.json).
-  * star: stab_orbit_chain (exact reduced chain), stored `meas@eps`.
+  * tree: Stab(v)-orbit lumping, max over ALL site orbits, exact, n = 4..34
+    (shape_lumped_merged.json to 31, tree/weekend to 34).
+  * star: stab_orbit_chain (exact reduced chain, true max over all labels):
+    additive_strong.json, extended to n = 256 by results/strong_reach.
   * complete: exact symmetry-reduced curves (phase1.json for n <= 64,
     additive_strong.json above).
 
-Not shown: prism, cayley, clique_path (by choice); lps (one n);
+Not shown: prism (exact to n = 26 is in exact_weekend.py), cayley, clique_path (by choice); lps (one n);
 perfect_matching, brickwork (parallel layers, not one edge per layer).
 
     python figures/addstrong_depth_vs_n.py
@@ -29,10 +37,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, ROOT]
 import figstyle as FS
+import exact_weekend as W
 from shared.solvers import depth_to_reach
 
 EPS = 1e-3
-NMAX = 64
+NMAX = 256
 G = f'{ROOT}/families/graphs'
 
 
@@ -59,8 +68,10 @@ def dense(fam, fname, d=None):
 
 def star():
     doc = json.load(open(f'{G}/star/results/additive_strong.json'))
-    return {r['n']: [r[f'meas@{EPS}']] for r in doc['G_recorded']
-            if r.get('q') == 2 and r.get(f'meas@{EPS}') is not None}
+    out = {r['n']: [r[f'meas@{EPS}']] for r in doc['G_recorded']
+           if r.get('q') == 2 and r.get(f'meas@{EPS}') is not None}
+    out.update({n: [T] for n, T in W.star_strong().items()})
+    return out
 
 
 def complete():
@@ -90,19 +101,12 @@ def random_regular():
 
 
 def tree():
-    doc = json.load(open(f'{G}/tree/results/shape_lumped_merged.json'))
-    assert doc['eps'] == EPS
-    out = {}
-    for r in doc['rows']:
-        if r['complete']:  # n = 32, 33 are partial
-            out[r['n']] = [max(out.get(r['n'], [0.0])[0],
-                               r['T_reach_truemax_candidates'])]
-    return out
+    return {n: [T] for n, T in W.tree_strong().items()}
 
 
 FAMILIES = [
-    ('path',           dense('path', 'exact_addstrong_check.json'),  'o'),
-    ('cycle',          dense('cycle', 'exact_addstrong_check.json'), 's'),
+    ('path',           {n: [T] for n, T in W.path_strong().items()},  'o'),
+    ('cycle',          {n: [T] for n, T in W.cycle_strong().items()}, 's'),
     ('tree',           tree(),                                        'X'),
     ('star',           star(),                                        '*'),
     ('random regular (d=3)', random_regular(),                        'v'),
@@ -124,14 +128,23 @@ def main():
                        for n in ns]) / ns
         ax.errorbar(ns, m, yerr=se if se.any() else None, marker=mk, ms=6,
                     lw=FS.LW, color=c, capsize=2, label=name)
-        record[name] = [dict(n=n, T_over_n=float(t), sem=float(s))
+        if name in ('path', 'cycle'):
+            rown = [i for i, n in enumerate(ns) if W.is_row_only(n)]
+            ax.plot(np.array(ns)[rown], m[rown], 'o', ms=12, mec='none',
+                    color=c, alpha=FS.HALO_ALPHA, zorder=1)
+        record[name] = [dict(n=n, T_over_n=float(t), sem=float(s),
+                             row_only=bool(name in ('path', 'cycle')
+                                           and W.is_row_only(n)))
                         for n, t, s in zip(ns, m, se)]
-    FS.logticks(ax, [4, 8, 16, 32, 64], 'x')
+    FS.logticks(ax, [4, 8, 16, 32, 64, 128, 256], 'x')
     FS.grid(ax)
     ax.set_xlabel('$n$')
     ax.set_ylabel('depth $T/n$ (gates per site)')
-    ax.set_title(r'additive_strong, $\varepsilon=10^{-3}$, $q=2$, exact')
-    ax.legend(fontsize=9, loc='upper left')
+    ax.set_title(r'additive_strong, $\varepsilon=10^{-3}$, $q=2$, exact (float64)',
+                 fontsize=10)
+    h, l = ax.get_legend_handles_labels()
+    h.append(FS.big_key('path, cycle $n>16$: exact at one row,\nargmax certified only to $n=16$'))
+    ax.legend(handles=h, fontsize=8.5, loc='center right')
     fig.tight_layout()
     fig.savefig(f'{HERE}/addstrong_depth_vs_n.png', dpi=160)
     json.dump(dict(eps=EPS, q=2, unit='gates per site', data=record),

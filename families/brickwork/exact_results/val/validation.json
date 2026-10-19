@@ -1,0 +1,70 @@
+[
+ {
+  "cell": "open",
+  "n": 12,
+  "max_rel_diff_relative_weak": 3.5772718121052094e-11,
+  "max_rel_diff_additive_weak": 8.757083946875355e-11,
+  "max_rel_diff_relative_strong": 2.120525977034049e-14,
+  "max_rel_diff_additive_strong": 2.425837308805967e-13,
+  "stored_tn_depth": 57,
+  "A_rel_new": 191650.9862462863,
+  "A_rel_stored": 191650.9862469495,
+  "A_rel_rel_diff": -3.4604541454541504e-12,
+  "plateau_T": 87
+ },
+ {
+  "cell": "open",
+  "n": 14,
+  "max_rel_diff_relative_weak": 1.3959988720557703e-10,
+  "max_rel_diff_additive_weak": 3.4036107265933424e-10,
+  "max_rel_diff_relative_strong": 2.6978419498391304e-14,
+  "max_rel_diff_additive_strong": 3.9168668308775523e-13,
+  "stored_tn_depth": 59,
+  "A_rel_new": 2019730.2853815493,
+  "A_rel_stored": 2019730.2853819435,
+  "A_rel_rel_diff": -1.9517720772910252e-13,
+  "plateau_T": 95
+ },
+ {
+  "cell": "open",
+  "n": 16,
+  "A_rel_new": 22391583.68627788,
+  "A_rel_stored": 22391583.68631435,
+  "A_rel_rel_diff": -1.6288081994275672e-12,
+  "plateau_T": 103
+ },
+ {
+  "cell": "periodic",
+  "n": 12,
+  "max_rel_diff_relative_weak": 4.5117198865796126e-10,
+  "max_rel_diff_additive_weak": 9.216247764953778e-10,
+  "max_rel_diff_relative_strong": 1.2467804566540508e-13,
+  "max_rel_diff_additive_strong": 2.509548124862704e-12,
+  "stored_tn_depth": 31,
+  "A_rel_new": 61890.66004581735,
+  "A_rel_stored": 61944.98398115104,
+  "A_rel_rel_diff": -0.0008769706898337226,
+  "plateau_T": 81
+ },
+ {
+  "cell": "periodic",
+  "n": 14,
+  "max_rel_diff_relative_weak": 1.895610335367337e-10,
+  "max_rel_diff_additive_weak": 4.366937922384295e-10,
+  "max_rel_diff_relative_strong": 8.271161533457416e-14,
+  "max_rel_diff_additive_strong": 2.8916868899386827e-12,
+  "stored_tn_depth": 31,
+  "A_rel_new": 576994.1477669369,
+  "A_rel_stored": 1184559.0265205645,
+  "A_rel_rel_diff": -0.5129038445118631,
+  "plateau_T": 87
+ },
+ {
+  "cell": "periodic",
+  "n": 16,
+  "A_rel_new": 5766073.729400053,
+  "A_rel_stored": 11561090.43205473,
+  "A_rel_rel_diff": -0.5012517406305541,
+  "plateau_T": 97
+ }
+]

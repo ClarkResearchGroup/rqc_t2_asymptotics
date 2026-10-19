@@ -6,6 +6,9 @@
 \usepackage{multirow}
 
 \providecommand{\Err}{\operatorname{Err}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\ditto}{\ensuremath{''}}
 
 \title{Brickwork, open boundary (\texttt{brickwork/open\_boundary}):
 statement of results}
@@ -15,21 +18,23 @@ statement of results}
 \maketitle
 
 %% ===================================================================
-%% Sections 1 and 2 only.  Section 1 is the summary table at q = 2 with
-%% the large-n scaling extracted; Section 2 is every row of that table
-%% at general q, one boxed T(n,q,epsilon) each, with the finite-n
-%% corrections the table drops.  Nothing else belongs in this file.
+%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
+%% before editing.  Section 1 is the table, Section 2 the boxes,
+%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
+%% ranges and status belong in Section 4, never beside a box.
 %%
 %% An empty subsection is an empty subsection.  Do not fill it with a
 %% description of what is missing.
+%%
+%% Section 1's constants are EMITTED by wall_band.summary_rows(q) into
+%% reference/asymptotics.json.  Take them from there, never by hand.
 %% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 \noindent
-Eigenvalues are per \textbf{period}; a period is two layers, applying
-$\lfloor n/2\rfloor$ gates and then $\lfloor (n-1)/2\rfloor$, i.e.\ $n-1$ gates
-per period. Depths are in layers.
+Eigenvalues are per \textbf{period}: two layers, $n-1$ gates. Depths are in
+\textbf{layers} and odd.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -37,17 +42,18 @@ per period. Depths are in layers.
 \multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
 \midrule
 \multicolumn{2}{l}{spectral gap}
-  & $\lambda_1 = \tfrac{16}{25}\cos^{2}\tfrac{\pi}{n} = 0.64 + O(n^{-2})$
-    \ \ per period \\[6pt]
+  & $\lambda_1 = \tfrac{16}{25}\cos^{2}\tfrac{\pi}{n} = 0.64 + O(n^{-2})$ \\[6pt]
 \midrule
 \multicolumn{2}{l}{anticoncentration}
-  & $4.4814\,\ln\!\big(0.30396\,n/\varepsilon\big)
-    + O\big(n^{-2}\ln(n/\varepsilon)\big)$ \\[2pt]
+  & $4.4814\,\ln\!\big(0.375\,n/\varepsilon\big)
+    + O\big(\varepsilon + n^{-1}\sqrt{\ln(n/\varepsilon)}\big)$ \\[2pt]
 \midrule
 \multirow{3}{*}{weak}
-  & additive   & \\
-  & measurable & \\
-  & relative   & same as anticoncentration, to $O(n^{-2})$ \\
+  & additive   & $4.4814\,\ln\!\big(0.5463\,\sqrt{n}/\varepsilon\big)
+                 + O\big(\varepsilon + n^{-1}\sqrt{\ln(n/\varepsilon)}\big)$ \\
+  & measurable & same as additive \\
+  & relative   & same as anticoncentration,
+                 $+\;24.02\big/\big(n\sqrt{\ln(0.375\,n/\varepsilon)}\big)$ \\
 \midrule
 \multirow{3}{*}{strong}
   & additive   & \\
@@ -57,58 +63,109 @@ per period. Depths are in layers.
 \end{tabular}
 \end{center}
 
+\noindent
+$4.4814=1/\ln\tfrac54$. Every row is $n\to\infty$ along a path with
+$\ln(1/\eps)=o(n^2)$. Along $\ln(1/\eps)\gtrsim n^2$ the constants $0.375$ and
+$0.5463$ fall toward $0.30396$ and $0.4918$, reached when $\ln(1/\eps)\gg n^2$.
+``Same as additive'' is exact at every $n$ and depth (\texttt{prop:meas} at
+$k=2$).
+
 \section{Asymptotic forms in full}
 
 %% -------------------------------------------------------------------
 \subsection{Dominant eigenspace}
 \label{sec:eigenspace}
 
+Take $n$ even, $m=n/2$, layer $1$ on the pairs $(2k,2k+1)$, and odd $T$. For a
+label $a$ of parity $p=|a|\bmod2$ write
+$P_k(a)=(-1)^{a_0+\dots+a_{2k-1}}$, and $\theta_j=2\pi j/n$.
+
 \subsubsection{Eigenvector}
+
+For $j=1,\dots,m-1$, the same-sign parity-$p$ block's eigenvector at $\mu_j$ is
+\begin{gather}\label{eq:evec}
+  \boxed{\;
+  u_j(a)\;\propto\;\sum_{k=1}^{m-1}\sin(k\theta_j)\,P_k(a)\;+\;w_j,
+  \qquad
+  w_j=\begin{cases}
+      \dfrac{-2q^{2}\sin\theta_j}{q^{4}-2q^{2}\cos\theta_j+1}, & j+p \text{ odd},\\[8pt]
+      0, & \text{otherwise},
+    \end{cases}\;}
+\end{gather}
+normalised so that $\mathbb{E}_\pi[u_j^2]=1$, $\pi$ the parity-$p$ Haar row.
+This is exact at every even $n$.
 
 \subsubsection{Eigenvalue}
 \label{sec:rate}
 \begin{gather}\label{eq:rate}
-  \boxed{\;\lambda_1(n,q)\;=\;\Bigl[\frac{2q}{q^{2}+1}\cos\frac{\pi}{n}\Bigr]^{2}\;}
-  \qquad\text{per period}
+  \boxed{\;\mu_j(n,q)\;=\;\frac{2q}{q^{2}+1}\cos\frac{j\pi}{n}\ \ \text{per layer},
+    \qquad \lambda_j=\mu_j^{2}\ \ \text{per period},
+    \qquad j=1,\dots,m-1\;}
 \end{gather}
+One parity block's nonzero spectrum per period is exactly
+$\bigl\{\prod_{j\in S}\lambda_j : S\subseteq\{1,\dots,m-1\}\bigr\}$.
+The anticoncentration and relative rows solve $\eps=\sum_{j\ \mathrm{odd}}A_j\,\mu_j^{T-1}$ for $T$ with
+the rates exact and $A_j/A_1$ replaced by $j^{-2}$, through
+\begin{equation}\label{eq:band}
+  B_n(T)\;=\;\sum_{\substack{j<m\\ j\ \mathrm{odd}}} j^{-2}
+    \Bigl(\frac{\cos(j\pi/n)}{\cos(\pi/n)}\Bigr)^{T-1},
+\end{equation}
+which is $\pi^2/8$ for $T\ll n^2$ and $1$ for $T\gg n^2$.
 
 %% -------------------------------------------------------------------
 \subsection{Anticoncentration}
 \label{sec:anti}
 
-Write $\mu=\lambda_1(n,q)^{-1/2}=\dfrac{q^{2}+1}{2q\cos(\pi/n)}$ and
-\begin{gather}\label{eq:denom}
-  D(n,q)\;=\;n^{2}\bigl(q^{4}-1\bigr)
-    \Bigl[(q^{2}+1)^{2}-4q^{2}\cos^{2}\tfrac{\pi}{n}\Bigr]
-    \;-\;8q^{4}n\sin^{2}\tfrac{2\pi}{n}.
-\end{gather}
-The depth to reach $\varepsilon$ is
+Write
+$D(n,q)=n^{2}(q^{4}-1)\bigl(q^{4}-2q^{2}\cos\theta_1+1\bigr)-8q^{4}n\sin^{2}\theta_1$.
 \begin{gather}\label{eq:antidepth}
-  \boxed{\;T(n,q,\varepsilon)\;=\;
-    \frac{\ln\!\left[\dfrac{4\mu\,(q^{2}-1)^{4}\cot^{2}(\pi/n)}{D(n,q)}
-          \cdot\dfrac{n}{\varepsilon}\right]}
-         {\ln\mu}\;}
+  \boxed{\;
+  \begin{aligned}
+  T(n,q,\eps)&=T_1+\frac{\ln B_n(T_1)}{\ln\bigl(1/\mu_1(n,q)\bigr)},
+  \qquad
+  T_1=1+\frac{\ln\bigl(A_{\text{ac}}/\eps\bigr)}{\ln\bigl(1/\mu_1(n,q)\bigr)},\\[4pt]
+  A_{\text{ac}}&=\frac{4\,(q^{2}-1)^{4}\cot^{2}(\pi/n)}{D(n,q)}\cdot n
+  \end{aligned}\;}
+  \;+\;O\bigl(\eps+n^{-1}\bigr)
 \end{gather}
 
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Weak)}
 \label{sec:relweak}
 
-The depth to reach $\varepsilon$ is
 \begin{gather}\label{eq:relweakdepth}
-  \boxed{\;T(n,q,\varepsilon)\;=\;
-    \frac{\ln\!\left[\dfrac{4\mu\bigl[(q^{2}+1)^{2}-4q^{2}\cos(2\pi/n)\bigr]^{2}
-                            \cot^{2}(\pi/n)}{D(n,q)}
-          \cdot\dfrac{n}{\varepsilon}\right]}
-         {\ln\mu}\;}
+  \boxed{\;
+  \begin{aligned}
+  T(n,q,\eps)&=T_1+\frac{\ln B_n(T_1)}{\ln\bigl(1/\mu_1(n,q)\bigr)},
+  \qquad
+  T_1=1+\frac{\ln\bigl(A_{\text{rw}}/\eps\bigr)}{\ln\bigl(1/\mu_1(n,q)\bigr)},\\[4pt]
+  A_{\text{rw}}&=\frac{4\,\bigl[(q^{2}+1)^{2}-4q^{2}\cos\theta_1\bigr]^{2}\cot^{2}(\pi/n)}{D(n,q)}\cdot n
+  \end{aligned}\;}
+  \;+\;O\bigl(\eps+n^{-1}\bigr)
 \end{gather}
-It exceeds the anticoncentration depth by
-$\dfrac{16\pi^{2}q^{2}}{(q^{2}-1)^{2}\,n^{2}\ln\mu}+O(n^{-4})$ layers,
-independently of $\varepsilon$.
+at the label $10\cdots01$. It exceeds anticoncentration by
+\begin{equation}\label{eq:antirel}
+  T_{\text{rw}}-T_{\text{ac}}\;=\;
+  \frac{16\pi^{2}q^{2}}{(q^{2}-1)^{2}\,n^{2}\ln\bigl(1/\mu_1\bigr)}\cdot
+  \frac{B^{0}_n(T)}{B_n(T)}\ \ \text{layers},
+  \qquad
+  B^{0}_n(T)=\sum_{\substack{j<m\\ j\ \mathrm{odd}}}
+    \Bigl(\frac{\cos(j\pi/n)}{\cos(\pi/n)}\Bigr)^{T-1},
+\end{equation}
+which is independent of $\eps$ for $T\gg n^2$.
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
+
+Here $\eps_a=2\max_b\TVD_b$.
+\begin{gather}\label{eq:addweakdepth}
+  \boxed{\;T(n,q,\eps)\;=\;\tfrac12\Bigl[\,1+T_{\text{rw}}\bigl(n,q,\tfrac{\pi}{2}\eps^{2}\bigr)\Bigr]\;}
+  \;+\;O\bigl(\eps+n^{-1}\bigr)
+\end{gather}
+with $T_{\text{rw}}$ the box \eqref{eq:relweakdepth}: the additive error at depth
+$T$ is $\sqrt{(2/\pi)\,\eps_{\text{rw}}(2T-1)}$, so the coefficient of $\ln n$ is
+half that of $\ln(1/\eps)$. Measurable (weak) is the same quantity.
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
@@ -117,5 +174,316 @@ independently of $\varepsilon$.
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
+
+\section{Where did the asymptotic formulas come from?}
+
+\textit{Every formula below shares the same general strategy: expand in small
+$\varepsilon$ and/or large $n$ along some particular path or order of limits,
+then take the resulting closed form and hope it generalizes to other paths.
+The purpose of this section is to present each calculation in some detail ---
+mostly math, with only as much text as the calculation needs.}
+
+\subsection{Dominant eigenspace}
+
+Two-copy notation: $I,S$ are the identity and swap on one site's two copies,
+$\Pi_0=(I+S)/2$, $\Pi_1=(I-S)/2$, $\Pi_a=\bigotimes_i\Pi_{a_i}$; the kernel $K$
+and Haar row $\pi$ are those of \texttt{theory/convergence\_notions.tex} \S1.
+
+\subsubsection*{Wall states and the label measure}
+
+After an A layer the same-sign sector lies in the span of A-pair products of
+$I\otimes I$ and $S\otimes S$. Split by the global flip $I\leftrightarrow S$:
+\[
+  v^{\pm}_k=S^{\otimes2k}\otimes I^{\otimes(n-2k)}\;\pm\;I^{\otimes2k}\otimes S^{\otimes(n-2k)},
+  \qquad k=0,\dots,m-1,
+\]
+$v^\pm_0$ the Haar states and $v^\pm_k$ ($k\ge1$) one wall at bond $2k$. Since
+$I=\Pi_0+\Pi_1$ and $S=\Pi_0-\Pi_1$, every product of $I$ and $S$ is diagonal in
+the labels:
+\[
+  v^{\pm}_k=2\sum_{|a|\equiv p}P_k(a)\,\Pi_a,\qquad p=0\ (+),\;1\ (-),
+\]
+so on block $p$ the Hilbert--Schmidt product is $\mathbb{E}_\pi[xy]$ up to a
+constant, with $\pi(a)\propto\operatorname{Tr}\Pi_a
+=\bigl(\tfrac{q(q+1)}2\bigr)^{n-|a|}\bigl(\tfrac{q(q-1)}2\bigr)^{|a|}$. Under $\pi$
+the A-pair parities $z_k=(-1)^{a_{2k}+a_{2k+1}}$ are independent with
+$\Pr(z_k=-1)=\frac{q^2-1}{2q^2}$, conditioned on $\prod_kz_k=(-1)^p$, and
+$P_k=z_0\cdots z_{k-1}$. Hence
+\[
+  \mathbb{E}_\pi[P_iP_k]=\frac{q^{-2|i-k|}+(-1)^p\,q^{2|i-k|-n}}{1+(-1)^p\,q^{-n}} .
+\]
+
+\subsubsection*{One layer moves a wall by one site}
+
+The Haar average of one gate is the Hilbert--Schmidt projection onto
+$\operatorname{span}\{I\otimes I,S\otimes S\}$ on its pair ($I\otimes S$: $I$ on its first site, $S$ on its second):
+\[
+  \Phi_{\text{gate}}(I\otimes S)=\Phi_{\text{gate}}(S\otimes I)
+  =h\,(I\otimes I+S\otimes S),\qquad h=\frac{q}{q^{2}+1},
+\]
+and it fixes $I\otimes I$ and $S\otimes S$. A B layer sends a wall at bond $2k$ to
+bonds $2k\pm1$ with weight $h$ each, and the next A layer sends it back to even
+bonds. No layer creates a wall, and a wall reaching bond $0$ or $n$ becomes
+$v_0$. On one-wall coefficients $X=\sum_kc_kv_k$, two layers act as
+\[
+  c_k\;\mapsto\;h^{2}\,(c_{k-1}+2c_k+c_{k+1}),\qquad c_0=c_m\equiv0,
+\]
+with eigenvectors $c_k=\sin(k\theta_j)$ and eigenvalues
+$\bigl(2h\cos\frac{j\pi}{n}\bigr)^{2}=\lambda_j$, \eqref{eq:rate}.
+
+\subsubsection*{The offset $w_j$}
+
+$P_AP_BP_A$ is self-adjoint on the image of $P_A$, and $v_0$ is its
+eigenvalue-$1$ vector, so $\mathbb{E}_\pi[u_j]=0$:
+$w_j=-\sum_k\sin(k\theta_j)\,\mathbb{E}_\pi[P_k]$. With $x=q^{-2}$,
+$\sin\bigl((m-k)\theta_j\bigr)=(-1)^{j+1}\sin(k\theta_j)$ and
+\[
+  \sum_{k=1}^{m-1}\sin(k\theta)\,x^{k}
+  =\frac{\bigl(x-(-1)^{j}x^{m+1}\bigr)\sin\theta}{1-2x\cos\theta+x^{2}},
+\]
+the two terms of $\mathbb{E}_\pi[P_k]$ add for $j+p$ odd and cancel for $j+p$
+even. For $j+p$ odd the factor $1+(-1)^pq^{-n}$ cancels the denominator of
+$\mathbb{E}_\pi[P_k]$, which leaves \eqref{eq:evec} with no $O(q^{-n})$
+remainder.
+
+\subsubsection*{The readout}
+
+At odd $T$ the moment operator is $P_A(P_BP_A)^{(T-1)/2}$, so
+\[
+  f_b(a)\;\equiv\;\frac{K^{T}(b,a)}{\pi(a)}-1
+  \;=\;\sum_{j}\mu_j^{\,T-1}\,u_j(b)\,u_j(a)\;+\;O\bigl((\mu_1\mu_2)^{T-1}\bigr),
+\]
+the remainder being the two-wall levels. Every weak row is a readout of $f_b$.
+
+\subsection{Anticoncentration}
+
+Anticoncentration is $f_0(0)$. At $a=0$, $P_k=1$ and
+$\sum_{k=1}^{m-1}\sin(k\theta_j)=\cot\frac{\theta_j}2$ for odd $j$, $0$ for even
+$j$, so only odd $j$ enter, with
+\[
+  u_j(0)\;\propto\;\cot\tfrac{\theta_j}{2}+w_j
+  \;=\;\cot\tfrac{\theta_j}{2}\;\frac{(q^{2}-1)^{2}}{q^{4}-2q^{2}\cos\theta_j+1}.
+\]
+The normalisation $N_j=\mathbb{E}_\pi\bigl[(\sum_k\sin(k\theta_j)P_k+w_j)^2\bigr]$,
+with its geometric sums extended to infinity at both ends, is
+\[
+  N_j=\frac{D_j(n,q)}{4n\,(q^{4}-2q^{2}\cos\theta_j+1)^{2}},\qquad
+  D_j(n,q)=n^{2}(q^{4}-1)\bigl(q^{4}-2q^{2}\cos\theta_j+1\bigr)-8q^{4}n\sin^{2}\theta_j ,
+\]
+so $A^{\text{ac}}_j=u_j(0)^2=4n(q^2-1)^4\cot^2(j\pi/n)/D_j$, and $D_1=D$. Then
+\[
+  \eps_{\text{ac}}(T)=\sum_{j\ \mathrm{odd}}A^{\text{ac}}_j\,\mu_j^{\,T-1}+O(\eps^2),
+  \qquad
+  \frac{A^{\text{ac}}_j}{A^{\text{ac}}_1}=j^{-2}\bigl(1+O(j^2/n^2)\bigr),
+\]
+so $\eps=A_{\text{ac}}\,\mu_1^{T-1}B_n(T)$, i.e.\
+$T=1+[\ln(A_{\text{ac}}/\eps)+\ln B_n(T)]/\ln(1/\mu_1)$.
+\eqref{eq:antidepth} is its first fixed-point step from $B_n=1$.
+
+\subsubsection*{Large $n$, every path}
+
+$(\mu_j/\mu_1)^{T-1}=e^{-(j^2-1)a}\bigl(1+O(T/n^4)\bigr)$ with
+$a=\pi^2(T-1)/2n^2$, so
+\[
+  B_n\;\to\;e^{a}S(a),\qquad S(a)=\sum_{j\ \mathrm{odd}}\frac{e^{-aj^2}}{j^2}.
+\]
+Jacobi's identity
+\[
+  \sum_{j\ \mathrm{odd}\,\ge1}e^{-aj^{2}}
+  =\tfrac14\sqrt{\pi/a}\,\Bigl[1+2\sum_{k\ge1}(-1)^{k}e^{-\pi^{2}k^{2}/4a}\Bigr]
+\]
+integrates to $S(a)=\frac{\pi^2}{8}-\frac12\sqrt{\pi a}+O\bigl(a^{3/2}e^{-\pi^2/4a}\bigr)$,
+and $S(a)\to e^{-a}$ as $a\to\infty$. With
+$\ln(1/\mu_1)=\ln\frac{q^2+1}{2q}+\frac{\pi^2}{2n^2}+O(n^{-4})$ and
+$A_{\text{ac}}=\frac{4(q^2-1)}{\pi^2(q^2+1)}\,n\,\bigl(1+O(n^{-2})\bigr)$,
+\[
+  T=\frac{\ln\!\Bigl[\dfrac{2(q^{2}-1)}{\pi^{2}q}\,S\bigl(\tfrac{\pi^{2}T}{2n^{2}}\bigr)\cdot\dfrac{n}{\eps}\Bigr]}
+         {\ln\frac{q^{2}+1}{2q}}
+    \;+\;O\bigl(n^{-1}T^{-1/2}\bigr),
+\]
+uniformly in the path. $S\to\pi^2/8$ gives Section~1's
+$\frac{q^2-1}{4q}=0.375$ and its leading correction
+$-2\sqrt{2/\pi}\,\sqrt{T}/\bigl(n\ln\frac{q^2+1}{2q}\bigr)$; $S\to e^{-a}$ gives
+$\frac{2(q^2-1)}{\pi^2q}=0.30396$.
+
+\subsection{Relative Error (Weak)}
+
+At $b^\ast=10\cdots01$, $P_k(b^\ast)=-1$ for $k\ge1$:
+\[
+  u_j(b^\ast)\;\propto\;-\cot\tfrac{\theta_j}{2}+w_j
+  \;=\;-\cot\tfrac{\theta_j}{2}\;\frac{(q^{2}+1)^{2}-4q^{2}\cos\theta_j}{q^{4}-2q^{2}\cos\theta_j+1},
+\]
+\[
+  A^{\text{rw}}_j=\frac{4n\bigl[(q^2+1)^2-4q^2\cos\theta_j\bigr]^2\cot^2(j\pi/n)}{D_j}.
+\]
+The $2^m$ labels sharing $b^\ast$'s A-pair parities share its $P_k$, hence its
+row. Since $(q^2+1)^2-4q^2\cos\theta=(q^2-1)^2+4q^2(1-\cos\theta)$,
+\[
+  \frac{A^{\text{rw}}_j}{A^{\text{ac}}_j}
+  =1+\frac{16\pi^{2}q^{2}j^{2}}{(q^{2}-1)^{2}n^{2}}+O(j^4/n^4),
+\]
+a $j$-independent excess on each $A^{\text{ac}}_j\propto j^{-2}$. Summed with
+weights $(\mu_j/\mu_1)^{T-1}$ it gives
+$\ln(\eps_{\text{rw}}/\eps_{\text{ac}})=\frac{16\pi^2q^2}{(q^2-1)^2n^2}\,B^0_n/B_n$,
+which is \eqref{eq:antirel}. At small $a$, $B^0_n/B_n\to\frac{2}{\pi^2}\,n\sqrt{2/\pi T}$,
+so
+\[
+  T_{\text{rw}}-T_{\text{ac}}\;\to\;
+  \frac{32\,q^{2}}{(q^{2}-1)^{2}\,n\,\ln\frac{q^{2}+1}{2q}}\sqrt{\frac{2}{\pi T}},
+\]
+Section~1's $24.02/\bigl(n\sqrt{\ln(0.375\,n/\eps)}\bigr)$.
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+$\eps_a=\max_b\mathbb{E}_\pi|f_b|$. On the $b^\ast$ class
+$f_{b^\ast}=\sum_j\mu_j^{T-1}u_j(b^\ast)\,u_j+O(\eps^2)$ is a linear form in
+$P_1,\dots,P_{m-1}$, a $\pm1$ Markov chain in $k$ with flip probability
+$\frac{q^2-1}{2q^2}$ per step, bridged to $P_m=(-1)^p$. It sums ${\sim}m$ terms
+with correlation length $1/(2\ln q)$, so
+\[
+  \mathbb{E}_\pi|f_{b^\ast}|=\sqrt{2/\pi}\;\|f_{b^\ast}\|_{L^2(\pi)}\bigl(1+O(n^{-1})\bigr),
+  \qquad
+  \|f_{b^\ast}\|^{2}_{L^2(\pi)}=\sum_j\mu_j^{\,2(T-1)}u_j(b^\ast)^{2}=\eps_{\text{rw}}(2T-1),
+\]
+by orthonormality. So $\eps_a(T)=\sqrt{(2/\pi)\,\eps_{\text{rw}}(2T-1)}\,(1+O(n^{-1}))$,
+which solved for $T$ is \eqref{eq:addweakdepth}. With the large-$n$ form above,
+\[
+  T_{\text{aw}}=\frac{\ln\!\Bigl[\sqrt{\dfrac{q^{4}-1}{4\pi q^{2}}}\cdot\dfrac{\sqrt n}{\eps}\Bigr]}
+                     {\ln\frac{q^{2}+1}{2q}}
+  \;-\;\frac{2}{\sqrt\pi}\,\frac{\sqrt T}{n\ln\frac{q^{2}+1}{2q}}\;+\;\dots
+\]
+for $\ln(1/\eps)=o(n^2)$: the worst label's deviation grows like $n$, its row's
+$L^1$ norm like $\sqrt n$.
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\subsection{Relative Error (Strong)}
+
+\section{How accurate are they?}
+
+\textit{Accuracy is argued primarily from the theory side; a few supporting
+figures may be added later. For now, for each formula: along which path(s)
+the asymptotic expansion actually converges, and what its leading dropped
+term looks like.}
+
+\subsection{Dominant eigenspace}
+
+\eqref{eq:evec} and \eqref{eq:rate} are exact at every even $n$, so what is
+reported for them is the gate. The rate is \emph{[D]} (Deneris Thm.~1, and the
+wall argument above); the eigenvector is \emph{[D]}; the product spectrum is
+\emph{[V]}, not proved. Everything holds at \textbf{odd depth only}: at even
+depth A1 fails (\texttt{prop:brickeven} in
+\texttt{theory/}\allowbreak\texttt{convergence\_reductions.tex}), and the one-wall sum misses the exact curves by
+$0.8$--$2.8\%$ (relative) and ${\le}0.34\%$ (additive) at $n=18$--$36$.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} & \textbf{Range} & \textbf{Residual} \\
+\midrule
+$f_b(a)$ vs.\ one-wall sum, every label pair, both $p$
+  & $q=2$: $n=8,10,12$, $T=41$--$61$ & $7.3\times10^{-7}$ \\
+\ditto & $q=3$: $n=8,10,12$, $T=21$--$25$ & $7.6\times10^{-7}$ \\
+$\mathbb{E}_\pi[u_j]$ & \ditto & $3\times10^{-16}$ \\
+$\lambda_1$ vs.\ dense in-class eigensolve & $q=2$, $n=3..12$; $q=3$, $n=3..7$ & $1.2\times10^{-15}$ \\
+spectrum, as a whole multiset & $q=2,3$; $n=4..12$; both $p$ & $5.0\times10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The $f_b$ residuals are the two-wall remainder, not an error in
+\eqref{eq:evec}.
+
+\subsection{Anticoncentration}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} ($q=2$ unless stated) & \textbf{Range} & \textbf{Residual} \\
+\midrule
+one-wall sum vs.\ exact, label $0$ & $n=44,48,52$, odd $T\ge21$ & $0.38\,\eps$ rel. \\
+$T$: one-wall sum vs.\ MPS, $\eps=10^{-6}$ & $q=2$: $n\le1536$; $q=3$: $n\le256$ & $0.006$ layers \\
+\ditto, $\eps=10^{-2}$ & \ditto & $0.025$ layers \\
+\eqref{eq:antidepth} vs.\ one-wall sum & $n=16..4096$, $\eps=10^{-2}..10^{-10}$ & $0.030$ layers \\
+\ditto & $q=3$, \ditto & $0.013$ layers \\
+\S3 large-$n$ form vs.\ one-wall sum & $n=50$, $\eps=10^{-2}..10^{-100}$ & $0.056$ layers \\
+\ditto & $n=1024$, \ditto & $0.002$ layers \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Paths.} The table's constant is the $S\to\pi^2/8$ end of
+Section~3's large-$n$ form:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Path} & $B_n$ & \textbf{Constant} ($q=2$) \\
+\midrule
+$\ln(1/\eps)=o(n^2)$ & $\pi^2/8$ & $\frac{q^2-1}{4q}=0.375$ \\
+$\ln(1/\eps)\sim c\,n^2$ & $e^{a}S(a)$, $a=\pi^2c/2\ln\frac{q^2+1}{2q}$ & between \\
+$\ln(1/\eps)/n^2\to\infty$ & $1$ & $\frac{2(q^2-1)}{\pi^2q}=0.30396$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Along the first path the leading dropped term is
+$-2\sqrt{2/\pi}\,\sqrt T/(n\ln\frac{q^2+1}{2q})$ layers. Without it the
+Section~1 form is $+0.16$ to $+0.31$ layers high at $n=256$; with it, within
+$0.04$ for $n\ge128$. The $O(\eps)$ is the two-wall levels: $+0.02$ layers at
+$\eps=10^{-2}$. The $j=1$ closed form $A_{\text{ac}}$ is off the exact one-wall
+amplitude by $-7.8\times10^{-4}$, $-1.4\times10^{-4}$, $-1.8\times10^{-5}$ at
+$n=36,64,128$.
+
+\subsection{Relative Error (Weak)}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} ($q=2$ unless stated) & \textbf{Range} & \textbf{Residual} \\
+\midrule
+one-wall sum at $b^\ast$ vs.\ exact max, all labels & $n=18..36$, odd $T=21..101$ & $0.34\,\eps$ rel. \\
+one-wall sum vs.\ exact, label $b^\ast$ & $n=44,48,52$, odd $T\ge21$ & $0.38\,\eps$ rel. \\
+$T$: one-wall sum vs.\ MPS & as anticoncentration & $0.006$; $0.025$ layers \\
+\eqref{eq:relweakdepth} vs.\ one-wall sum & $n=8..4096$, $\eps=10^{-2}..10^{-10}$ & $0.055$ layers \\
+\ditto & $q=3$, \ditto & $0.011$ layers \\
+\eqref{eq:antirel} vs.\ one-wall sums & $q=2,3$; $n\le4096$; $\eps\ge10^{-30}$ & $0.3$--$8\%$ of gap \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{The argmax is the one empirical input.} The $b^\ast$ class
+--- A-pair parities $(-,+,\dots,+,-)$, $2^m$ \emph{labels} exactly tied --- is
+the measured maximum over all labels: exhaustively over classes for $n\le16$,
+$T=4..20$, and over all $2^n$ labels for $n=18..36$ at every depth
+$2\le T\le101$, odd and even. It is not proved; at $n\le12$ it fails for $T<4$. Residuals quoted as
+multiples of $\eps$ are the two-wall levels. \eqref{eq:antirel} is the
+leading term of the gap, and its error falls as $T$ grows.
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} ($q=2$) & \textbf{Range} & \textbf{Residual} \\
+\midrule
+exact $\mathbb{E}_\pi|f_{b^\ast}|$ vs.\ exact max, all rows & $n=18..36$, odd $T=41..81$ & $10^{-6}$ rel. \\
+\ditto, even $T$ & $n=18..36$, $T=42,82$ & $3.4\times10^{-3}$ rel. \\
+exact $\mathbb{E}_\pi|f_b|$ vs.\ exact, rows $b^\ast$ and $0$ & $n=44,48,52$, odd $T\ge21$ & $2\times10^{-5}$ rel. \\
+Gaussian closure vs.\ exact $\mathbb{E}_\pi|f_{b^\ast}|$ & $n=18..36$ & $1.4$--$3.4\%$ low \\
+\S1 form with its $\sqrt T/n$ term vs.\ exact & $n=52..80$, $\eps=10^{-2}..10^{-8}$ & $0.16$ layers \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The argmax row is the $b^\ast$ class at every depth $2\le T\le101$,
+$n=18..36$. The Gaussian closure's $O(n^{-1})$ is measured, not derived:
+it puts the depth low by $2.0$--$2.5/n$ layers at $q=2$ and
+${\approx}0.6/n$ at $q=3$, nearly independent of $\eps$. That direction under-reports
+the depth.
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\subsection{Relative Error (Strong)}
 
 \end{document}

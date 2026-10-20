@@ -618,13 +618,12 @@
    "data:measurable_weak": "Green on the strength of the notes: exact all-label max to n=36 agrees with the form to the stated O(1/n) closure error. I have not looked at the plot.",
    "form:measurable_weak": "Derived, but conditional on the Gaussian closure E|f|~sqrt(2/pi)|f|_2 (error measured 1.4-3.4%, ~-2.5/n layers) and on the b* argmax. Called done with letter C.",
    "data:additive_strong": "Exact all-label mixed max to n=34 agrees with the walk box to 2.6e-6, but the section-1 fixed-eps form is off by -4.5/-15/-39 layers at eps=1e-2/1e-4/1e-8. Called green because the box, not that form, is the law. Plot not viewed.",
-   "form:additive_strong": "Leading ballistic front derived; the O(1) is MEASURED (+1.3..2.4 layers at n=64..512). Called done with letter F; arguably partial.",
+   "form:additive_strong": "Letter F (measured O(1), +1.3..2.4 layers); under the F-is-yellow rule this cell counts as not done. F vs C is the guess.",
    "data:measurable_strong": "Exact all-label mixed max to n=34 agrees with the walk box to 2.6e-6, but the section-1 fixed-eps form is off by -4.5/-15/-39 layers at eps=1e-2/1e-4/1e-8. Called green because the box, not that form, is the law. Plot not viewed.",
-   "form:measurable_strong": "Leading ballistic front derived; the O(1) is MEASURED (+1.3..2.4 layers at n=64..512). Called done with letter F; arguably partial.",
+   "form:measurable_strong": "Letter F (measured O(1), +1.3..2.4 layers); under the F-is-yellow rule this cell counts as not done. F vs C is the guess.",
    "form:relative_strong": "Derived (symmetric walk to absorbing end), conditional on the argmax 1^(n-1)0 (measured exact to n=34). Called done with letter C.",
    "form:anticoncentration": "Letter I -> D: single-wall mode derivation now in theory.tex; two-wall terms O(eps^2) are checked, not proved.",
-   "form:relative_weak": "Letter I -> C: derived, conditional on the b* argmax (measured exact to n=36, not proved).",
-   "audited": "Yellow (ripe) only because every other cell in the column is now green; several of those greens are starred guesses."
+   "form:relative_weak": "Letter I -> C: derived, conditional on the b* argmax (measured exact to n=36, not proved)."
   },
   "brick/peri": {
    "data:anticoncentration": "FYI, not a status change: an independent check found the k=1-only form residual grows with n (0.004 layers at n=18, 0.14 at n=52), contradicting the O(n^-2 ln) claim in theory.tex, and the constant 0.05699 vs 9/128. Letter F kept."

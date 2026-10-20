@@ -362,7 +362,9 @@ a letter reflects the weakest named assumption.
   relative_strong C (argmax 1^(n-1)0), additive_strong and measurable_strong F (measured O(1)).
   The strong-additive green is the weakest call: the section-1 fixed-eps form is off by −4.5/−15/−39 layers
   at eps=1e-2/1e-4/1e-8; the walk box, not that form, matches the exact max (2.6e-6).
-- Consequence: the whole column is green, so AUDITED turns yellow (ripe).
+- Rule from the user, 2026-10-20: letter C = complete (green), letter F = not complete (yellow). Enforced in
+  `render.py`, so the F forms (brick/open strong additive/measurable, brick/peri anticoncentration and
+  relative_weak, tree relative_strong) draw yellow and AUDITED stays red.
 
 ## brick/peri
 - Nothing derived since 2026-09-08. Data only: exact all-label max to n=40 for all five open rows; label 0

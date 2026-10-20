@@ -3,6 +3,14 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 S=json.load(open('status/status.json'))
 NOT=S['notions']; FAM=S['families']
+# RULE (2026-10-20): a form lettered C is complete (green); a form lettered F
+# (fitted or measured constant) is NOT complete -- it draws yellow (ripe) or red,
+# never green, and keeps AUDITED from turning ripe.  Enforced here, not in the JSON.
+for _f in FAM:
+    _d = S.get(_f)
+    for _n, _l in ((S.get('form_status', {}).get(_f, {}) or {}).items()):
+        if _d and _l == 'F' and _d['form'].get(_n) == 'done':
+            _d['form'][_n] = 'partial'
 C={'done':'#4a7c2f','partial':'#b02020','no':'#b02020','stuck':'#6a3d9a',None:'#d9d9d9'}
 C['ripe']='#d4a017'          # yellow: not done, but nothing is blocking it
 
@@ -96,7 +104,7 @@ ax.legend(h,['complete','RIPE - nothing blocking it','blocked on a prerequisite'
              'stuck','NOT YET INVENTORIED'],loc='upper center',
           bbox_to_anchor=(.5,-.105),ncol=5,fontsize=8.5,frameon=False)
 ax.text(.5,-.165,'letter on a FORM cell: E exact numerics, no closed form  |  D derived / cited theorem  |  I imported + checked here\n'
-        'F has a fitted or measured constant  |  C conditional on a named assumption  |  blank = not annotated\n'
+        'F fitted or measured constant (NOT complete: yellow)  |  C conditional on a named assumption (complete: green)  |  blank = not annotated\n'
         '* = best guess where "done" is ambiguous (reason in status.json, "unsure")',
         transform=ax.transAxes,ha='center',va='top',fontsize=7.5)
 ax.set_title('Project status — numbers in the data block are max $n$\n'

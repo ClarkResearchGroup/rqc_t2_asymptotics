@@ -18,31 +18,31 @@
   "audited": "no",
   "data": {
    "additive_strong": [
-    14,
-    false
+    34,
+    true
    ],
    "additive_weak": [
-    14,
-    false
+    36,
+    true
    ],
    "anticoncentration": [
-    256,
+    1536,
     true
    ],
    "measurable_strong": [
-    14,
-    false
+    34,
+    true
    ],
    "measurable_weak": [
-    14,
-    false
+    36,
+    true
    ],
    "relative_strong": [
-    10,
-    false
+    34,
+    true
    ],
    "relative_weak": [
-    256,
+    1536,
     true
    ],
    "spectral_gap": [
@@ -51,24 +51,24 @@
    ]
   },
   "form": {
-   "additive_strong": "partial",
-   "additive_weak": "partial",
+   "additive_strong": "done",
+   "additive_weak": "done",
    "anticoncentration": "done",
-   "measurable_strong": "partial",
-   "measurable_weak": "partial",
-   "relative_strong": "partial",
+   "measurable_strong": "done",
+   "measurable_weak": "done",
+   "relative_strong": "done",
    "relative_weak": "done",
    "spectral_gap": "done"
   },
   "plots": "done",
   "theory": "done",
   "writeup": {
-   "additive_strong": "no",
-   "additive_weak": "no",
+   "additive_strong": "done",
+   "additive_weak": "done",
    "anticoncentration": "done",
-   "measurable_strong": "no",
-   "measurable_weak": "no",
-   "relative_strong": "no",
+   "measurable_strong": "done",
+   "measurable_weak": "done",
+   "relative_strong": "done",
    "relative_weak": "done",
    "spectral_gap": "done"
   }
@@ -77,31 +77,31 @@
   "audited": "no",
   "data": {
    "additive_strong": [
-    14,
+    40,
     false
    ],
    "additive_weak": [
-    14,
+    40,
     false
    ],
    "anticoncentration": [
-    40,
+    52,
     true
    ],
    "measurable_strong": [
-    14,
+    40,
     false
    ],
    "measurable_weak": [
-    14,
+    40,
     false
    ],
    "relative_strong": [
-    12,
+    40,
     false
    ],
    "relative_weak": [
-    40,
+    52,
     true
    ],
    "spectral_gap": [
@@ -263,9 +263,14 @@
  "form_status": {
   "_what": "Letter on a form cell = epistemic status of the boxed form. E exact numerics, no closed form; D derived (closed form or cited theorem); I imported from a published source and checked here; F contains a fitted or measured constant/amplitude; C conditional on a named assumption. Blank = not annotated (only tree and brick/* annotated 2026-10-07).",
   "brick/open": {
-   "anticoncentration": "I",
-   "relative_weak": "I",
-   "spectral_gap": "D"
+   "anticoncentration": "D",
+   "relative_weak": "C",
+   "spectral_gap": "D",
+   "additive_weak": "C",
+   "measurable_weak": "C",
+   "relative_strong": "C",
+   "additive_strong": "F",
+   "measurable_strong": "F"
   },
   "brick/peri": {
    "anticoncentration": "F",
@@ -274,12 +279,12 @@
   },
   "tree": {
    "additive_strong": "C",
-   "additive_weak": "F",
-   "anticoncentration": "F",
+   "additive_weak": "C",
+   "anticoncentration": "C",
    "measurable_strong": "C",
-   "measurable_weak": "F",
+   "measurable_weak": "C",
    "relative_strong": "F",
-   "relative_weak": "F",
+   "relative_weak": "C",
    "spectral_gap": "E"
   }
  },
@@ -290,16 +295,16 @@
   "_what": "data = how far the VALUE was computed. identified_to = how far it was verified to BE the notion, as [max_n, max_T, note]. They differ by 73x in n and 129x in T on the strong rows. Adam C21 / F46-F52.",
   "brick/open": {
    "relative_weak": [
-    16,
+    36,
     null,
-    "q=2, even n. TWO claims: the dominant-label claim (exhaustive over 2^ceil(n/2) row classes to n=16, over all 2^n labels to n=10, exception at T<4) AND the diagonal collapse, which A1'' proves at ODD depth only for this layer rule and is measured to n<=16 at even depth. Above n=16 the value is eps_diag at ONE label: a lower bound on the notion. Adam F114."
+    "q=2. Argmax = class b*=10..01 is the exact max over ALL 2^n labels at every depth for n=18..36 (OT:577-583; compressed exact route), and over all row classes to n=16. Beyond n=36 the value is a single row: b* exact to n=52, MPS leader label to n=1536 (within 0.006 layers). Form is DERIVED but CONDITIONAL on that argmax (measured, not proved)."
    ]
   },
   "brick/peri": {
    "relative_weak": [
-    12,
+    40,
     null,
-    "q=2, even n. TWO claims: the all-symmetric even-bond wall class is the argmax ([V] n=6..12), and anticoncentration = relative_weak exactly ([V] n=6..12, n=4 an exception at 0.1296) -- that identity is what licenses reading the max off one entry. Above n=12 the value is a single-label lower bound. Adam F116."
+    "q=2. Exact all-label max to n=40 (compressed route, weekend 2026-10-18). Beyond that: label 0 exact to n=52 (= anticoncentration, the notion itself). Argmax class is the same for every n=18..40."
    ]
   },
   "perfect_matching": {
@@ -351,6 +356,11 @@
     10,
     null,
     "q=2. Dense all-rows to n=10. n=11..31 is the orbit-max over columns at the all-zero ROW (exact), a lower bound on the row max; the row/column argmax coincides with anticoncentration from n=16 but at n=12 a different orbit wins by a hair. notions.md s3-4, theory.tex s1."
+   ],
+   "relative_strong": [
+    24,
+    null,
+    "q=2. Exact orbit-max over columns to n=24. n=25..33 is ONE site orbit assumed to be the additive argmax: conditional, and at n=33 argmax_orbit_is_query_row_orbit is False for the first time (True for n<=32)."
    ]
   }
  },
@@ -545,31 +555,31 @@
   "audited": "no",
   "data": {
    "additive_strong": [
-    31,
+    34,
     false
    ],
    "additive_weak": [
-    31,
+    37,
     false
    ],
    "anticoncentration": [
-    31,
+    37,
     false
    ],
    "measurable_strong": [
-    31,
+    34,
     false
    ],
    "measurable_weak": [
-    31,
+    37,
     false
    ],
    "relative_strong": [
-    24,
+    33,
     false
    ],
    "relative_weak": [
-    31,
+    37,
     false
    ],
    "spectral_gap": [
@@ -598,6 +608,34 @@
    "relative_strong": "done",
    "relative_weak": "done",
    "spectral_gap": "done"
+  }
+ },
+ "unsure": {
+  "brick/open": {
+   "data:anticoncentration": "1536 is MPS (0.006 layers of the exact route); exact only to n=52. Anticoncentration is label 0 itself, so no identification gap.",
+   "data:additive_weak": "Green on the strength of the notes: exact all-label max to n=36 agrees with the form to the stated O(1/n) closure error. I have not looked at the plot.",
+   "form:additive_weak": "Derived, but conditional on the Gaussian closure E|f|~sqrt(2/pi)|f|_2 (error measured 1.4-3.4%, ~-2.5/n layers) and on the b* argmax. Called done with letter C.",
+   "data:measurable_weak": "Green on the strength of the notes: exact all-label max to n=36 agrees with the form to the stated O(1/n) closure error. I have not looked at the plot.",
+   "form:measurable_weak": "Derived, but conditional on the Gaussian closure E|f|~sqrt(2/pi)|f|_2 (error measured 1.4-3.4%, ~-2.5/n layers) and on the b* argmax. Called done with letter C.",
+   "data:additive_strong": "Exact all-label mixed max to n=34 agrees with the walk box to 2.6e-6, but the section-1 fixed-eps form is off by -4.5/-15/-39 layers at eps=1e-2/1e-4/1e-8. Called green because the box, not that form, is the law. Plot not viewed.",
+   "form:additive_strong": "Leading ballistic front derived; the O(1) is MEASURED (+1.3..2.4 layers at n=64..512). Called done with letter F; arguably partial.",
+   "data:measurable_strong": "Exact all-label mixed max to n=34 agrees with the walk box to 2.6e-6, but the section-1 fixed-eps form is off by -4.5/-15/-39 layers at eps=1e-2/1e-4/1e-8. Called green because the box, not that form, is the law. Plot not viewed.",
+   "form:measurable_strong": "Leading ballistic front derived; the O(1) is MEASURED (+1.3..2.4 layers at n=64..512). Called done with letter F; arguably partial.",
+   "form:relative_strong": "Derived (symmetric walk to absorbing end), conditional on the argmax 1^(n-1)0 (measured exact to n=34). Called done with letter C.",
+   "form:anticoncentration": "Letter I -> D: single-wall mode derivation now in theory.tex; two-wall terms O(eps^2) are checked, not proved.",
+   "form:relative_weak": "Letter I -> C: derived, conditional on the b* argmax (measured exact to n=36, not proved).",
+   "audited": "Yellow (ripe) only because every other cell in the column is now green; several of those greens are starred guesses."
+  },
+  "brick/peri": {
+   "data:anticoncentration": "FYI, not a status change: an independent check found the k=1-only form residual grows with n (0.004 layers at n=18, 0.14 at n=52), contradicting the O(n^-2 ln) claim in theory.tex, and the constant 0.05699 vs 9/128. Letter F kept."
+  },
+  "tree": {
+   "form:anticoncentration": "Letter F -> C. Constants (nu2, omega_inf, w_R, a_R) now come from solvers, not fits to T data, but the form is conditional on band additivity and on omega_inf/canopy convergence being extrapolated.",
+   "form:relative_weak": "Letter F -> C. Constants (nu2, omega_inf, w_R, a_R) now come from solvers, not fits to T data, but the form is conditional on band additivity and on omega_inf/canopy convergence being extrapolated.",
+   "form:additive_weak": "Letter F -> C. Constants (nu2, omega_inf, w_R, a_R) now come from solvers, not fits to T data, but the form is conditional on band additivity and on omega_inf/canopy convergence being extrapolated.",
+   "form:measurable_weak": "Letter F -> C. Constants (nu2, omega_inf, w_R, a_R) now come from solvers, not fits to T data, but the form is conditional on band additivity and on omega_inf/canopy convergence being extrapolated.",
+   "data:additive_strong": "n=34 is exact over all site orbits of the single-zero row (complete sweeps). That the single-zero row is the max over labels is verified exhaustively only to n=12 (candidate family to n=16). Previous chart showed 31 on the same footing.",
+   "data:measurable_strong": "n=34 is exact over all site orbits of the single-zero row (complete sweeps). That the single-zero row is the max over labels is verified exhaustively only to n=12 (candidate family to n=16). Previous chart showed 31 on the same footing."
   }
  }
 }

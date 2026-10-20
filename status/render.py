@@ -75,6 +75,9 @@ for j,f in enumerate(FAM):
                 # epistemic status of a boxed form (E/D/I/F/C), when annotated
                 txt = ((S.get('form_status', {}).get(f, {}) or {}).get(n, '')
                        if sec == 'form' else '')
+        # '*' = best-guess call where "done" is ambiguous; reason in status.json 'unsure'
+        if d is not None and ((sec+':'+n) if n else sec) in (S.get('unsure', {}).get(f, {}) or {}):
+            txt += '*'
         ax.add_patch(Rectangle((j,y),1,1,facecolor=col,edgecolor='white',lw=1.5))
         if txt: ax.text(j+.5,y+.5,txt,ha='center',va='center',color='white',fontsize=8.5,weight='bold')
 lab=[f'data  ·  {n}' for n in NOT]+[f'form  ·  {n}' for n in NOT]+[f'writeup  ·  {n}' for n in NOT]+['PLOTS in writeup','THEORY in writeup','AUDITED (Adam)']
@@ -93,7 +96,8 @@ ax.legend(h,['complete','RIPE - nothing blocking it','blocked on a prerequisite'
              'stuck','NOT YET INVENTORIED'],loc='upper center',
           bbox_to_anchor=(.5,-.105),ncol=5,fontsize=8.5,frameon=False)
 ax.text(.5,-.165,'letter on a FORM cell: E exact numerics, no closed form  |  D derived / cited theorem  |  I imported + checked here\n'
-        'F has a fitted or measured constant  |  C conditional on a named assumption  |  blank = not annotated',
+        'F has a fitted or measured constant  |  C conditional on a named assumption  |  blank = not annotated\n'
+        '* = best guess where "done" is ambiguous (reason in status.json, "unsure")',
         transform=ax.transAxes,ha='center',va='top',fontsize=7.5)
 ax.set_title('Project status — numbers in the data block are max $n$\n'
              'the number is how far we have data we can TRUST for this notion -- computed AND identified with it\ndata green also requires plots green, since convergence is judged FROM a plot',fontsize=11)

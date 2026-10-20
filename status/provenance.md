@@ -341,3 +341,47 @@ n=4..256). brick/peri spectral_gap D; anticoncentration/relative_weak F
   exact dense reaches 14 (`path/results/exact_addstrong_check.json`).
 - Brickwork README says class route exact to n=16; cached `tn_classes.json`
   stops at n=14 (`status.json` uses 14).
+
+---
+
+# 2026-10-20 — brickwork and tree refresh
+
+Sources: brickwork `open_boundary/theory.tex` (OT, rewritten 2026-10-18/20), `exact_results/compressed`
+(exact all-label route, n up to 36 open / 40 periodic), `tree/theory.tex` plus the `*_tight.md` notes,
+`tree/results/weekend_merged.json` (gitignored; new exact data to n=37, in no tree document yet).
+Cells marked `*` on the chart are listed with reasons under `"unsure"` in `status.json`. Where "done"
+was ambiguous the rule was: green if the notes quote form-vs-exact agreement over the stated range;
+a letter reflects the weakest named assumption.
+
+## brick/open
+- **data**: spectral_gap 256 (unchanged). weak rows 36, strong rows 34 (true max over all labels, exact).
+  anticoncentration 1536 (MPS, within 0.006 layers; exact to 52). relative_weak raw 1536, identified 36
+  (b* argmax verified over all 2^n labels n=18..36; beyond that a single row).
+- **form / writeup**: the five rows that were `partial`/`no` are now `done`/`done`. Letters: anticoncentration
+  I→D, relative_weak I→C (b* argmax), additive_weak and measurable_weak C (Gaussian closure + argmax),
+  relative_strong C (argmax 1^(n-1)0), additive_strong and measurable_strong F (measured O(1)).
+  The strong-additive green is the weakest call: the section-1 fixed-eps form is off by −4.5/−15/−39 layers
+  at eps=1e-2/1e-4/1e-8; the walk box, not that form, matches the exact max (2.6e-6).
+- Consequence: the whole column is green, so AUDITED turns yellow (ripe).
+
+## brick/peri
+- Nothing derived since 2026-09-08. Data only: exact all-label max to n=40 for all five open rows; label 0
+  exact to n=52. Data cells stay yellow (no form to judge convergence from). Writeups stay `no`.
+- FYI, not a status change: a re-check found the k=1-only anticoncentration form's residual grows with n
+  (0.004 layers at n=18, 0.14 at n=52), against the O(n^-2 ln) claim, and the constant 0.05699 vs 9/128
+  (a +0.47-layer shift). The same effect was fixed for the open cell.
+
+## tree
+- **data**: anticoncentration 37 (exact, single entry). Weak rows 37 raw, still displayed 10 (identified_to).
+  strong additive/measurable 34 (exact over all site orbits of the single-zero row; that row is the
+  label max only to n=12 exhaustive / 16 candidate family; the old chart's 31 stood on the same footing).
+  relative_strong raw 33, displayed 24; at n=33 `argmax_orbit_is_query_row_orbit` is False for the first time.
+- **form**: four weak rows F→C (constants now from solvers, not fits; conditional on band additivity and on
+  omega_inf/canopy extrapolation). THEORY stays `partial`.
+- Stale: tree `theory.tex` captions still say n<=31 and `STATUS.md` has no October tree entry.
+
+## summary table
+- New `graphs/tree` column. Open brickwork cells filled (1.12 ln n, 0.83 n*, 3.11 n). Periodic brickwork
+  still `~`. Tree weak rows use 1/nu2, not 1/mu (`given`, no p/r check). Starred cells: brickwork/open
+  strong additive/measurable, tree strong additive/measurable, tree strong relative (reasons in
+  `table_data.json`).

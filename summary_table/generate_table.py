@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Assemble the seven families' Section-1 (or Section-4, for cycle) summary
+Assemble the eight families' Section-1 (or Section-4, for cycle) summary
 tables into one comparison grid, in one common unit: GATES PER SITE
 (circuit size / n), at q = 2.
 
@@ -17,7 +17,7 @@ families/<f>/ensemble.py):
     brickwork/open_boundary      alternating_disjoint       n-1  gates/period
     brickwork/periodic_boundary  alternating_disjoint       n    gates/period
 
-Putting seven T(n,q,eps) numbers side by side in native units compares
+Putting eight T(n,q,eps) numbers side by side in native units compares
 layers-or-periods against layers-or-periods, not circuit size against
 circuit size -- meaningless, since a PM layer is n/2 gates and a graphs/*
 layer is 1.  Every cell below is `size/n = gates per site`; there is no
@@ -67,19 +67,17 @@ SOURCES, do not hand-type a constant.
     (reference implementation: families/perfect_matching/docs/theory/theory.tex)
     or, where theory.tex is stale, from README.md -- see per-row comments.
 
-BOARD STATE (as of the coordinator's most recent update): perfect_matching,
-graphs/complete, graphs/star, graphs/cycle and graphs/path are all 8/8 --
-graphs/complete's strong_additive/measurable closed via
-reference/additive_strong.json (K(q) = 1.5/theta_1(q) = 1.25 at q=2). The
-only cells left out of the grid are the two brickwork families' five rows
-each (weak_additive, weak_measurable, strong_additive, strong_measurable,
-strong_relative) -- 10 of 56, and they are PARTIAL, not open: both families
-have reference/forms.json with gated argmaxes and measured amplitudes for
-exactly these five rows, just no resummed closed form yet. The `partial`
-row kind (see openrow/partial below) renders as a shaded "~" rather than
-the "--" a genuinely untouched cell gets, so the two statuses are never
-visually identical; run_checks()/main() report open and partial counts
-separately.
+BOARD STATE (2026-10-20): perfect_matching, graphs/complete, graphs/star,
+graphs/cycle, graphs/path, brickwork/open_boundary and graphs/tree are 8/8.
+Only brickwork/periodic_boundary has `partial` rows (weak_additive,
+weak_measurable, strong_additive, strong_measurable, strong_relative: 5 of 56
+cells): reference/forms.json has gated argmaxes and measured amplitudes for
+them and exact all-label data to n=40 exists, but no resummed closed form.
+The `partial` row kind (see openrow/partial below) renders as a shaded "~"
+rather than the "--" a genuinely untouched cell gets, so the two statuses are
+never visually identical; run_checks()/main() report open and partial counts
+separately.  Cells resting on a best-guess convention are listed in UNSURE and
+drawn with a superscript *.
 
 VERIFICATION.  r is computed from each family's own spectral-gap formula,
 independently of the coefficient any row states -- run_checks() recomputes
@@ -106,6 +104,7 @@ ROOT = os.path.dirname(HERE)
 FAMILY_ORDER = [
     'perfect_matching', 'graphs/complete', 'graphs/star', 'graphs/cycle',
     'graphs/path', 'brickwork/open_boundary', 'brickwork/periodic_boundary',
+    'graphs/tree',
 ]
 FAMILY_LABEL = {
     'perfect_matching': 'perfect matching',
@@ -115,6 +114,7 @@ FAMILY_LABEL = {
     'graphs/path': 'graphs/path',
     'brickwork/open_boundary': 'brickwork/open',
     'brickwork/periodic_boundary': 'brickwork/periodic',
+    'graphs/tree': 'graphs/tree',
 }
 MEASURES = [
     'spectral_gap', 'anticoncentration',
@@ -146,6 +146,7 @@ R_FAMILY = {
     'graphs/path': sp.Rational(1, 5),                            # g=1, n(1-lam1)->1/5
     'brickwork/open_boundary': sp.log(sp.Rational(25, 16)),      # g=n-1/period, lam->16/25
     'brickwork/periodic_boundary': sp.log(sp.Rational(625, 256)),  # g=n/period, lam->256/625
+    'graphs/tree': sp.Float('0.3377740476307'),                  # g=1, n(1-lam1)->mu(2), tree/theory.tex l.51, l.106
 }
 GAP_NATIVE = {
     'perfect_matching': (r'\lambda_*=0.4+O(1/n)', 'per layer'),
@@ -157,7 +158,28 @@ GAP_NATIVE = {
                                  'per period, $n{-}1$ gates'),
     'brickwork/periodic_boundary': (r'\lambda_1=\tfrac{256}{625}\cos^4\tfrac{\pi}{n}',
                                      'per period, $n$ gates'),
+    'graphs/tree': (r'1{-}\lambda_1=\tfrac{\mu}{n-1},\ \mu(2)=0.33777', 'per layer'),
 }
+
+# Cells whose value or form rests on a best-guess choice, not on a settled
+# convention. Rendered with a superscript * on the page and listed under
+# 'unsure' in table_data.json. Keyed (family, measure).
+UNSURE = {
+    ('brickwork/open_boundary', 'strong_additive'):
+        'Fixed-eps ballistic front (5/3) n layers = 0.83 n gates/site. The cycle/path '
+        'strong_additive cells are ln(base)/r exponential-amplitude values; the open-brickwork '
+        'analogue is 4.4814 ln(2^n/eps) = 1.55 n, valid only when ln(1/eps) >> n. Different '
+        'regimes; 0.83 n chosen because the table is large n at fixed eps.',
+    ('graphs/tree', 'strong_additive'):
+        'Headline law T/(n-1) = c(y) log2 n along eps = n^(-y/ln2); taken at y->0 (fixed eps) '
+        'for the DEEPEST-LEAF row, c_leaf(0) = 7.392 (root probe gives 5.577 -> 8.05 ln n). '
+        'Conditional on the window chain; the log correction is open.',
+    ('graphs/tree', 'strong_relative'):
+        'ln q / mu = 2.05 n uses amplitude q^n (tree/theory.tex l.438-441, B_n measured polylog). '
+        'The other columns use a 4^n amplitude (2 ln q / r). Transcribed, not re-derived here.',
+}
+for (_f, _m) in [k for k in UNSURE if k[1] == 'strong_additive']:
+    UNSURE[(_f, 'strong_measurable')] = UNSURE[(_f, _m)]   # measurable = additive (same_as)
 
 R = {k: float(v) for k, v in R_FAMILY.items()}
 
@@ -404,41 +426,47 @@ DATA['graphs/path'] = {
 }
 
 # === brickwork/open_boundary =====================================================
-# theory.tex \S1 (3/8 filled). weak_additive/measurable and all three
-# strong rows: blank in theory.tex, but PARTIAL not open -- forms.py +
-# reference/forms.json measure the building blocks (ratio k(q), gated
-# mixed-sector amplitudes and argmaxes, a relative_strong layers/site slope
-# trending toward but not reaching the closed asymptote
-# 2 ln q/ln((q^2+1)/2q) = 6.2126) but contain no finished boxed T(n,q,eps)
-# for any of the five rows -- ten cells reading identically to genuinely
-# untouched ones would understate where this work stands (coordinator).
+# theory.tex \S1, fully filled as of 2026-10-20 (commits 68fa45b, 104cc43;
+# reference/asymptotics.json). Native forms in LAYERS (1/r_layer = 4.4814,
+# q=2, odd depth); gates/site = layers (n-1)/(2n) -> layers/2.
+#   anticoncentration  4.4814 ln(0.375 n/eps)            DERIVED (single-wall mode)
+#   weak additive      4.4814 ln(0.5463 sqrt(n)/eps)     DERIVED, CONDITIONAL on
+#                      the Gaussian closure and the b* argmax (measured to n=36)
+#   strong relative    4.4814 ln(0.06107 4^n/(n^1.5 eps))  DERIVED, CONDITIONAL on
+#                      the argmax 1^(n-1)0 (exact all-label max to n=34)
+#   strong additive    (5/3) n + 1.721 z sqrt(n) layers at fixed eps (ballistic
+#                      front, DERIVED leading term, measured O(1))
 DATA['brickwork/open_boundary'] = {
     'anticoncentration': poly(
-        1, 'doc: theory.tex \\S1 (0.30396 n; native T=4.4814 ln(.../eps) '
-           'in LAYERS = 2/r, gates/site = T*(n-1)/(2n) -> (1/r) at leading '
-           'order -- the (n-1)/n factor degrades the native O(n^-2) error '
-           'to O(n^-1) after conversion, noted in the remark)',
+        1, 'doc: theory.tex \\S1 (4.4814 ln(0.375 n/eps) layers; was 0.30396 n '
+           'before 2026-10-18 -- the ln n coefficient is unchanged, only the '
+           'constant inside the log moved). gates/site = layers*(n-1)/(2n) -> '
+           '(1/r) at leading order -- the (n-1)/n factor degrades the native '
+           'O(n^-2) error to O(n^-1) after conversion, noted in the remark)',
         remark=r'native error $O(n^{-2}\ln)\to O(n^{-1}\ln)$ after size/$n$'),
-    'weak_additive': partial(
-        'forms.py/reference/forms.json measure the building blocks (k(q) '
-        'ratio, mixed-sector amplitudes) but do not yet state a closed '
-        'T(n,q,eps) for this row',
-        'doc: theory.tex \\S1 -- blank; forms.py stages ablate/ratio -- '
-        'measured, not closed'),
+    'weak_additive': poly(
+        sp.Rational(1, 2),
+        'doc: theory.tex \\S1 (4.4814 ln(0.5463 sqrt(n)/eps) layers, odd depth); '
+        'amplitude ~ sqrt(n), p=1/2. CONDITIONAL on the Gaussian closure '
+        'E|f| ~ sqrt(2/pi)|f|_2 (measured error 1.4-3.4%, ~-2.5/n layers) and on '
+        'the b* argmax (exact all-label max to n=36)'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
-    'strong_additive': partial(
-        'forms.py has the mixed-sector amplitude scaling (Theta(q^{2n})) '
-        'and a gated argmax but no finished closed form',
-        'doc: theory.tex \\S1 -- blank; forms.py stages mixed_amp/mixed_gate '
-        '-- measured, not closed'),
+    'strong_additive': given(
+        sp.Rational(5, 6), 'n',
+        'doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site '
+        '= 5/3 layers per site (ballistic front at fixed eps) -> 5/6 gates/site. '
+        'Leading term derived (first passage of a q^2/(q^2+1)-biased walk), O(1) '
+        'measured +1.3..2.4 layers; conditional on the argmax (exact to n=34). '
+        'NOT the exponential-amplitude value ln(2^n)/r = 1.55 n used for the '
+        'cycle/path cells; see UNSURE.'),
     'strong_measurable': same_as('strong_additive'),
-    'strong_relative': partial(
-        'forms.py stage `slope` measures ~6.36 layers/site numerically '
-        '(q=2, trending toward 2 ln q/ln((q^2+1)/2q) = 6.2126, not yet '
-        'converged in n) but has not resummed this into a boxed T(n,q,eps)',
-        'doc: theory.tex \\S1 -- blank; forms.py stage_slope -- measured, '
-        'not closed'),
+    'strong_relative': expo(
+        4,
+        'doc: theory.tex \\S1 (4.4814 ln(0.06107 4^n/(n^1.5 eps)) layers; '
+        'rs_slope_layers_per_site = 6.2126 = 2 ln q/ln((q^2+1)/2q)); amplitude '
+        '~ 4^n, ln4/r = 3.106 n gates/site. Conditional on the argmax 1^(n-1)0 '
+        '(exact all-label max to n=34); walk vs exact max 5e-9 relative'),
 }
 
 # === brickwork/periodic_boundary ==================================================
@@ -473,6 +501,47 @@ DATA['brickwork/periodic_boundary'] = {
         'and has not been resummed into a boxed T(n,q,eps)',
         'doc: theory.tex \\S1 -- blank; forms.py stage_slope -- measured, '
         'not closed'),
+}
+
+
+# === graphs/tree ================================================================
+# graphs/tree/theory.tex \S1 (l.46-65), q=2, binary tree d=2, layer = one gate
+# (LAYER_RULE edge_averaged), so gates/site = T/n and r = mu(2) = 0.33777.
+# The four WEAK rows are governed by the cherry-band rate nu2 = 0.40614, NOT by
+# r = mu: 1/nu2 = 2.462 vs 1/mu = 2.961. So they are `given` with no p/r check
+# (a check would fail by design: the "same dominant eigenvalue" identity of the
+# docstring does not hold on the tree for weak rows).
+#   anticoncentration = relative_weak: 2.46 (n-1) [ln(n/eps) - 0.54]
+#   additive_weak = measurable_weak:   2.46 (n-1) [ln(sqrt(n)/eps) - 0.49]
+#   strong_relative:  (n-1)/mu [ln(1/eps) + n ln q + ln2 + B_n]
+#   strong_additive:  T/(n-1) = c(y) log2 n, eps = n^(-y/ln2)   (R3)
+DATA['graphs/tree'] = {
+    'anticoncentration': given(
+        1 / 0.4061384068, 'ln n',
+        'doc: tree/theory.tex l.54, l.229-235: T/(n-1) = (1/nu2)[ln(n/eps) + '
+        'ln(omega_inf/4)], 1/nu2 = 2.462. Constants a priori (solvers, not fits); '
+        'form conditional on band additivity and on omega_inf/canopy extrapolation. '
+        'Within 3.5% of exact data for eps<=1e-3'),
+    'weak_additive': given(
+        0.5 / 0.4061384068, 'ln n',
+        'doc: tree/theory.tex l.57, l.266-269: T/(n-1) = (1/nu2)[ln(sqrt(n)/eps) + ...], '
+        '1/(2 nu2) = 1.231. Same status as anticoncentration. The ln sqrt(n) growth is '
+        'extrapolated beyond all data (crossover n*~126 at eps=1e-3)'),
+    'weak_measurable': same_as('weak_additive'),
+    'weak_relative': same_as('anticoncentration'),
+    'strong_additive': given(
+        7.392 / float(sp.log(2)), 'ln n',
+        'doc: tree/theory.tex l.328-331 (R3, headline), tree/cwD_tight.md:20: deepest-leaf '
+        'c_leaf(0) = 7.392 in T/(n-1) = c log2 n, so c/ln2 ln n = 10.66 ln n gates/site '
+        '(root probe c(0+) = 5.577 -> 8.05 ln n). Fixed eps = y->0 limit. DERIVED given the '
+        'window chain; log correction and heuristic unreached-subtree argument open'),
+    'strong_measurable': same_as('strong_additive'),
+    'strong_relative': given(
+        float(sp.log(2)) / 0.3377740476307, 'n',
+        'doc: tree/theory.tex l.63, l.438-441: (n-1)/mu [ln(1/eps) + n ln q + ln2 + B_n], '
+        'amplitude q^n, so ln(q)/mu = 2.052 n gates/site; B_n = O(polylog n) measured '
+        '(0.53, 2.98, 5.87 at n=7, 15, 31)',
+        check=('expo', 2)),
 }
 
 
@@ -543,7 +612,8 @@ def render_amp_cell(family, measure):
         print('NOTE: unrecognised form %r on %s/%s -- bolding it and '
               'flagging per the coordinator\'s instruction' % (form, family, measure))
     body = r'%s\,%s' % (fmt(c), form.replace('ln n', r'\ln n'))
-    return (r'\textbf{$%s$}' % body) if form != 'ln n' else (r'$%s$' % body)
+    star = r'\textsuperscript{*}' if (family, measure) in UNSURE else ''
+    return ((r'\textbf{$%s$}' % body) if form != 'ln n' else (r'$%s$' % body)) + star
 
 
 def render_cell(family, measure):
@@ -650,6 +720,8 @@ def build_data_json():
                 continue
             row = resolve(f, m)
             entry = {'kind': row['kind'], 'provenance': DATA[f][m].get('provenance', '')}
+            if (f, m) in UNSURE:
+                entry['unsure'] = UNSURE[(f, m)]
             if row['kind'] in ('poly', 'expo', 'given'):
                 entry['gates_per_site_leading_coeff'] = leading_coeff(f, row)
                 entry['form'] = row_form(row)

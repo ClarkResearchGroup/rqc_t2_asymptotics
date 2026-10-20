@@ -1821,3 +1821,4 @@ Wired into `figures/rank_r_addstrong_cayley.py`: `load_path_dense_exact` now rea
 ## 2026-10-20 exact dense push (campus cluster)
 
 `exact_dense.py` runs via `cluster/cc_chain.sbatch` (self-resubmits on exit 3), tasks in `cluster/tasks_graphs/dense.txt`, results `families/graphs/path/results/exact_dense/`. [VERIFIED] laptop path n=14 end-row T_reach(1e-3)=711.196 matches exact_addstrong_check. All numbers exact (dense 2^n float64, no truncation); additive_strong from the single-zero mixed row (argmax verified n<=12 only), zero row = same sector b=0. Finished by handback: n=22-26 (see report); n=26-32 still running.
+Finished (exact dense, T_reach(L1=1e-3), T/n): chain-end single-zero mixed row [argmax verified n<=14] n=22 1589.4 (72.2), 24 1854.6 (77.3); b=0 same row n=22 760.8 (34.6), 24 843.8 (35.2), 26 927.0 (35.7). Wall 73/383 s (end row). n=26 end row and n=28-32 running as chain jobs dn_p*; n=34 dropped by user decision.

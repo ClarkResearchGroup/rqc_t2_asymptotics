@@ -56,36 +56,43 @@
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.2407100588622746,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (9n^2/(16 pi^2); merged row \"anticoncentration, and relative (weak)\"; g=n/period gives an EXACT n/2 conversion, unlike the open cell)"
+   "provenance": "doc: theory.tex \\S1 (2.2407 ln(0.07031 n^2/eps) layers; constant 9/128, was 0.05699 before 2026-10-20 -- the ln n coefficient is unchanged); g=n/period gives an EXACT layers/2 conversion, unlike the open cell"
   },
   "r": 0.8925742052568391,
   "r_exact": "log(625/256)",
   "spectral_gap_native": "\\lambda_1=\\tfrac{256}{625}\\cos^4\\tfrac{\\pi}{n}",
   "spectral_gap_unit": "per period, $n$ gates",
   "strong_additive": {
-   "kind": "partial",
-   "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- measured, not closed",
-   "reason": "forms.py stages mixed_amp/mixed_gate have a gated argmax and measured amplitude scaling but no finished closed form"
+   "form": "n",
+   "gates_per_site_leading_coeff": 0.4166666666666667,
+   "kind": "given",
+   "provenance": "doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site = 5/6 layers per site (ballistic front at fixed eps) -> 5/12 gates/site. Leading term derived (first passage); O(1) measured, box over-reports exact by +1.7..3.9 layers (n=18..34); conditional on the argmax class. NOT the exponential-amplitude value ln(2^n)/r = 0.78 n used for the cycle/path cells; see UNSURE.",
+   "unsure": "Fixed-eps ballistic front (5/6) n layers = 0.42 n gates/site; same convention question as brickwork/open: the exponential-amplitude analogue is 2.2407 ln(2^n/eps) layers = 0.78 n gates/site, valid only when ln(1/eps) >> n. Box over-reports the exact max by 1.7-3.9 layers."
   },
   "strong_measurable": {
-   "kind": "partial",
+   "form": "n",
+   "gates_per_site_leading_coeff": 0.4166666666666667,
+   "kind": "given",
    "provenance": "",
-   "reason": "forms.py stages mixed_amp/mixed_gate have a gated argmax and measured amplitude scaling but no finished closed form"
+   "unsure": "Fixed-eps ballistic front (5/6) n layers = 0.42 n gates/site; same convention question as brickwork/open: the exponential-amplitude analogue is 2.2407 ln(2^n/eps) layers = 0.78 n gates/site, valid only when ln(1/eps) >> n. Box over-reports the exact max by 1.7-3.9 layers."
   },
   "strong_relative": {
-   "kind": "partial",
-   "provenance": "doc: theory.tex \\S1 -- blank; forms.py stage_slope -- measured, not closed",
-   "reason": "forms.py stage `slope` has not converged at reachable n (slope_gates_per_site climbs 10.70 -> 19.72 over n=6..16, q=2) and has not been resummed into a boxed T(n,q,eps)"
+   "form": "n",
+   "gates_per_site_leading_coeff": 1.553141859752695,
+   "kind": "expo",
+   "provenance": "doc: theory.tex \\S1 (2.2407 ln(0.08145 4^n/(n^2 eps)) layers; rs_slope_layers_per_site = 3.106); amplitude ~ 4^n, ln4/r = 1.553 n gates/site. Conditional on the argmax 1^(n-1)0 (exact all-label max to n=40; walk vs exact 1e-6 to n=30)"
   },
   "weak_additive": {
-   "kind": "partial",
-   "provenance": "doc: theory.tex \\S1 -- blank; forms.py -- measured, not closed",
-   "reason": "forms.py/reference/forms.json (stages ablate/ratio, mirroring brickwork/open_boundary) measure building blocks but do not yet state a closed T(n,q,eps) for this row"
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.1203550294311373,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \\S1 (2.2407 ln(0.2268 n/eps) layers); amplitude ~ n, p=1. CONDITIONAL on the chi^2_1 (Gaussian) closure (box minus exact -0.21..-0.08 layers, n=18..40) and the label-0 argmax"
   },
   "weak_measurable": {
-   "kind": "partial",
-   "provenance": "",
-   "reason": "forms.py/reference/forms.json (stages ablate/ratio, mirroring brickwork/open_boundary) measure building blocks but do not yet state a closed T(n,q,eps) for this row"
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.1203550294311373,
+   "kind": "poly",
+   "provenance": ""
   },
   "weak_relative": {
    "form": "ln n",

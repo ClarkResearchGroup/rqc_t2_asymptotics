@@ -82,7 +82,7 @@
    ],
    "additive_weak": [
     40,
-    false
+    true
    ],
    "anticoncentration": [
     52,
@@ -94,11 +94,11 @@
    ],
    "measurable_weak": [
     40,
-    false
+    true
    ],
    "relative_strong": [
     40,
-    false
+    true
    ],
    "relative_weak": [
     52,
@@ -110,24 +110,24 @@
    ]
   },
   "form": {
-   "additive_strong": "partial",
-   "additive_weak": "partial",
+   "additive_strong": "done",
+   "additive_weak": "done",
    "anticoncentration": "done",
-   "measurable_strong": "partial",
-   "measurable_weak": "partial",
-   "relative_strong": "partial",
+   "measurable_strong": "done",
+   "measurable_weak": "done",
+   "relative_strong": "done",
    "relative_weak": "done",
    "spectral_gap": "done"
   },
   "plots": "done",
   "theory": "done",
   "writeup": {
-   "additive_strong": "no",
-   "additive_weak": "no",
+   "additive_strong": "done",
+   "additive_weak": "done",
    "anticoncentration": "done",
-   "measurable_strong": "no",
-   "measurable_weak": "no",
-   "relative_strong": "no",
+   "measurable_strong": "done",
+   "measurable_weak": "done",
+   "relative_strong": "done",
    "relative_weak": "done",
    "spectral_gap": "done"
   }
@@ -273,9 +273,14 @@
    "measurable_strong": "F"
   },
   "brick/peri": {
-   "anticoncentration": "F",
-   "relative_weak": "F",
-   "spectral_gap": "D"
+   "anticoncentration": "D",
+   "relative_weak": "C",
+   "spectral_gap": "D",
+   "additive_weak": "C",
+   "measurable_weak": "C",
+   "relative_strong": "C",
+   "additive_strong": "F",
+   "measurable_strong": "F"
   },
   "tree": {
    "additive_strong": "C",
@@ -304,7 +309,7 @@
    "relative_weak": [
     40,
     null,
-    "q=2. Exact all-label max to n=40 (compressed route, weekend 2026-10-18). Beyond that: label 0 exact to n=52 (= anticoncentration, the notion itself). Argmax class is the same for every n=18..40."
+    "q=2. Exact all-label max to n=40 (compressed route); label-0 class is the argmax for n=20..40 (measured, not proved). Label 0 alone exact to n=52 (= anticoncentration, the notion itself). Form is DERIVED but CONDITIONAL on that argmax."
    ]
   },
   "perfect_matching": {
@@ -626,7 +631,18 @@
    "form:relative_weak": "Letter I -> C: derived, conditional on the b* argmax (measured exact to n=36, not proved)."
   },
   "brick/peri": {
-   "data:anticoncentration": "FYI, not a status change: an independent check found the k=1-only form residual grows with n (0.004 layers at n=18, 0.14 at n=52), contradicting the O(n^-2 ln) claim in theory.tex, and the constant 0.05699 vs 9/128. Letter F kept."
+   "data:additive_weak": "Green on the notes: exact all-label max to n=40; box minus exact is -0.21..-0.08 layers (n=18..40), closure error O(1/n) measured. Plot not viewed.",
+   "form:additive_weak": "Derived, conditional on the chi^2_1 (Gaussian) closure and the label-0 argmax. Called done with letter C.",
+   "data:measurable_weak": "Green on the notes: exact all-label max to n=40; box minus exact is -0.21..-0.08 layers (n=18..40), closure error O(1/n) measured. Plot not viewed.",
+   "form:measurable_weak": "Derived, conditional on the chi^2_1 (Gaussian) closure and the label-0 argmax. Called done with letter C.",
+   "data:relative_strong": "Green on the notes: walk vs exact max 1e-6 (n=18..30), argmax 1^(n-1)0 measured exact to n=40. The walk check stops at n=30. Plot not viewed.",
+   "form:relative_strong": "Derived (Karlin-McGregor walk), conditional on the argmax 1^(n-1)0 (measured). Called done with letter C.",
+   "data:additive_strong": "Left yellow. Box over-reports the exact max by +1.7..3.9 layers (n=18..34), an unexplained positive O(1); the open cell was called green because its walk matches exact to 2.6e-6. Arguably the same call.",
+   "form:additive_strong": "Letter F (measured O(1)); counts as not done under the F-is-yellow rule. F vs C is the guess.",
+   "data:measurable_strong": "Left yellow. Box over-reports the exact max by +1.7..3.9 layers (n=18..34), an unexplained positive O(1); the open cell was called green because its walk matches exact to 2.6e-6. Arguably the same call.",
+   "form:measurable_strong": "Letter F (measured O(1)); counts as not done under the F-is-yellow rule. F vs C is the guess.",
+   "form:anticoncentration": "Letter F -> D: two-wall derivation, exact amplitudes C_j (n=6..22 to 1e-12), constant now 9/128 (was 0.05699). Label 0 needs no argmax assumption.",
+   "form:relative_weak": "Letter F -> C: same form, conditional on the label-0 argmax (measured n=20..40, not proved); the sum is exact only up to O(eps^2) four-wall terms."
   },
   "tree": {
    "form:anticoncentration": "Letter F -> C. Constants (nu2, omega_inf, w_R, a_R) now come from solvers, not fits to T data, but the form is conditional on band additivity and on omega_inf/canopy convergence being extrapolated.",

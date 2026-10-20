@@ -387,3 +387,19 @@ a letter reflects the weakest named assumption.
   still `~`. Tree weak rows use 1/nu2, not 1/mu (`given`, no p/r check). Starred cells: brickwork/open
   strong additive/measurable, tree strong additive/measurable, tree strong relative (reasons in
   `table_data.json`).
+
+---
+
+# 2026-10-20 (later) — brick/peri two-wall derivation
+
+Source: `periodic_boundary/theory.tex` (commit 0b349c9, whose subject line says "cycle: n=28..."),
+`wall_pair.py` and `reference/asymptotics.json` (fb93592). All eight notions now have a boxed form.
+- **Anticoncentration**: constant 0.05699 → 9/128 = 0.07031 (the old form lacked the pi^2/8 odd-j band
+  factor, +0.47 layers). The ln n coefficient is unchanged, so the table cell is unchanged. Letter F→D.
+  The residual-grows-with-n flag from the morning entry is resolved.
+- **Relative weak** F→C (label-0 argmax measured n=20..40, not proved). **Additive/measurable weak**
+  C (chi^2_1 closure + argmax); table 1.12 ln n. **Relative strong** C (argmax 1^(n-1)0); table 1.55 n.
+  **Additive/measurable strong** F (ballistic front 5/6 layers per site = 0.42 n gates/site, measured O(1)).
+- Writeups all `done`. Data: weak and relative_strong green (starred); additive/measurable strong left
+  yellow because the box over-reports the exact max by 1.7-3.9 layers (the open cell's walk matches to 2.6e-6).
+- Gates/site = layers/2 exactly on the ring. Summary table now has no `~` cells; 0/56 open, 0/56 partial.

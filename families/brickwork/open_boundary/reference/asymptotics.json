@@ -1,5 +1,11 @@
 {
  "2": {
+  "A_rs_over_q2n": 0.7565127687612353,
+  "rs_slope_layers_per_site": 6.21256743901078,
+  "rs_logn_coef": 6.722130176586824,
+  "K_rs": 0.061068830263663304,
+  "as_slope_layers_per_site": 1.6666666666666667,
+  "as_sqrt_coef": 1.721325931647741,
   "q": 2,
   "lambda_inf_per_period": 0.6400000000000001,
   "C_layers": 4.481420117724549,
@@ -9,6 +15,12 @@
   "K_anti_rel_j1_limit": 0.3039635509270133
  },
  "3": {
+  "A_rs_over_q2n": 0.10098226472661265,
+  "rs_slope_layers_per_site": 4.301320206174247,
+  "rs_logn_coef": 2.9364227834568264,
+  "K_rs": 0.0188664936880102,
+  "as_slope_layers_per_site": 1.25,
+  "as_sqrt_coef": 0.8385254915624211,
   "q": 3,
   "lambda_inf_per_period": 0.36,
   "C_layers": 1.9576151889712174,

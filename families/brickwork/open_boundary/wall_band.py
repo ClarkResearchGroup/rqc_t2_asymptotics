@@ -126,10 +126,82 @@ def T_asym(n, q, eps):
     return T0 - 2 * np.sqrt(2 / np.pi) * np.sqrt(T0) / (n * r)
 
 
+def bstar_strong(n, q, Tlist):
+    """Mixed sector, row b* = 1^(n-1)0, odd T: exact (relative, additive) = (f(b*), E_pi|f|).
+    After layer 1 the deviation is one L-wall at bond n-2; p_k = c_k E_pi[lambda_k]/x_H is a
+    stochastic walk (Doob transform of the symmetric hop), absorbed at bond 0.  No truncation."""
+    from scipy.special import logsumexp
+    m, h, L = n // 2, q / (q * q + 1), np.log(q)
+    k = np.arange(1, m)
+    lg = np.log1p(-q ** (-2.0 * n))
+    loge = -2 * k * L + np.log1p(-np.exp((4 * k - 2 * n) * L)) - lg       # log E_pi[lambda_k]
+    logr = 2 * k * L - loge
+    ll = np.arange(n)
+    logPl = -2 * ll * L + np.log1p(-q ** -2.0) - lg                       # P(leading ones = l)
+    up, dn = np.exp(loge[1:] - loge[:-1]), np.exp(loge[:-1] - loge[1:])
+    p, ls, out, want = np.r_[np.zeros(m - 2), 1.0], 0.0, {}, set(Tlist)
+    for tau in range((max(Tlist) - 1) // 2 + 1):
+        T = 1 + 2 * tau
+        if T in want:
+            with np.errstate(divide='ignore'):
+                lp = np.log(p) + ls
+            P = np.exp(logsumexp(lp))
+            cum = np.logaddexp.accumulate(lp + logr)
+            t = ll // 2
+            A = np.where(t >= 1, np.exp(cum[np.maximum(t - 1, 0)] + logPl), 0.0)
+            out[T] = (np.exp(logsumexp(lp + logr)) - P, np.sum(np.abs(A - P * np.exp(logPl))))
+        nxt = 2 * p
+        nxt[1:] += up * p[:-1]
+        nxt[:-1] += dn * p[1:]
+        p = h * h * nxt
+        s = p.max()
+        p, ls = p / s, ls + np.log(s)
+    return out
+
+
+def eps_rs_modes(n, q, T):
+    """relative_strong as a mode sum, rank-2 per j reduced to the left wall: sum_j A_j mu_j^(T-1)."""
+    j = np.arange(1, n // 2)
+    th = 2 * np.pi * j / n
+    lA = (2 * n + 4) * np.log(q) + np.log(4 * np.sin(th) ** 2 / (n * (q**4 - 1) * (q**4 - 2 * q * q * np.cos(th) + 1)))
+    from scipy.special import logsumexp
+    return np.exp(logsumexp(lA + (T - 1) * np.log(2 * q / (q * q + 1) * np.cos(np.pi * j / n))))
+
+
+def T_rs_W(n, q, eps):
+    """T << n^2 limit: eps = A_rs q^(2n) (T-1)^(-3/2) mu_inf^(T-1), solved by Lambert W."""
+    from scipy.special import lambertw
+    r = np.log((q * q + 1) / (2 * q))
+    LA = np.log(8 * np.sqrt(2 / np.pi) * q**4 / ((q * q + 1) * (q * q - 1) ** 3)) + 2 * n * np.log(q) - np.log(eps)
+    return 1 + 1.5 / r * np.real(lambertw(2 * r / 3 * np.exp(2 * LA / 3)))
+
+
+def T_as_fp(n, q, eps):
+    """1 + smallest t with 2 P(tau_{n-2} > t) <= eps; tau_D the first passage of a +-1 walk,
+    P(+1) = q^2/(q^2+1), via the hitting-time theorem.  Real-valued by log-interpolation."""
+    from scipy.special import gammaln, logsumexp
+    pp, D = q * q / (q * q + 1), n - 2
+    s = np.arange(D, 200 * n, 2)
+    lpmf = (np.log(D / s) + gammaln(s + 1) - gammaln((s + D) / 2 + 1) - gammaln((s - D) / 2 + 1)
+            + (s + D) / 2 * np.log(pp) + (s - D) / 2 * np.log(1 - pp))
+    tail = np.logaddexp.accumulate(lpmf[::-1])[::-1]                         # log P(tau >= s)
+    lsurv = np.r_[tail[1:], -np.inf] + np.log(2)                             # log 2P(tau > s)
+    i = np.argmax(lsurv < np.log(eps))
+    return 1 + s[i - 1] + (np.log(eps) - lsurv[i - 1]) / (lsurv[i] - lsurv[i - 1]) * 2
+
+
 def summary_rows(q):
     """Section 1 constants (n -> inf along ln(1/eps) = o(n^2)); theory.tex copies these."""
     r = np.log((q * q + 1) / (2 * q))
+    A_rs = 8 * np.sqrt(2 / np.pi) * q**4 / ((q * q + 1) * (q * q - 1) ** 3)
+    kappa = 2 * np.log(q) / r
     return {
+        'A_rs_over_q2n': A_rs,
+        'rs_slope_layers_per_site': kappa,
+        'rs_logn_coef': 1.5 / r,
+        'K_rs': A_rs * np.exp(r) * kappa ** -1.5,
+        'as_slope_layers_per_site': (q * q + 1) / (q * q - 1),
+        'as_sqrt_coef': 2 * q * np.sqrt(q * q + 1) / (q * q - 1) ** 1.5,
         'q': q,
         'lambda_inf_per_period': (2 * q / (q * q + 1)) ** 2,
         'C_layers': 1 / r,
@@ -180,6 +252,14 @@ if __name__ == '__main__':
         a0, _ = eps_add_band(n, q, 41, 'zero')
         aL, _ = eps_add_band(n, q, 41, 'leader')
         print(f"n={n}  T=41: label-0 row {cur[41]['additive'][0] / a0:.6f}   leader row {cur[41]['additive'][1] / aL:.6f}")
+    print('\nstrong (mixed sector), row 1^(n-1)0: exact data / single-wall walk, odd T, above the float floor')
+    for n in range(18, 36, 4):
+        cur = {r['T']: r for r in json.load(open(os.path.join(_CMP, f'merged_open_n{n}_mixed.json')))['curve']}
+        Ts = [T for T in cur if T % 2 and T >= 3 and cur[T]['additive'] > 1e-10]
+        res = bstar_strong(n, 2, Ts)
+        print(f"n={n}  relative max|dev| {max(abs(cur[T]['relative'] / res[T][0] - 1) for T in Ts):.1e}"
+              f"  additive max|dev| {max(abs(cur[T]['additive'] / res[T][1] - 1) for T in Ts):.1e}"
+              f"  mode sum (11) vs walk {max(abs(eps_rs_modes(n, 2, T) / res[T][0] - 1) for T in Ts if T > 41):.1e}")
     print('\npaper f + alpha ln B vs band, q=2, eps=1e-2..1e-10: max |error| (layers)')
     for n in (16, 50, 256, 1024):
         A, mu = amps_closed(n, q, 'leader')

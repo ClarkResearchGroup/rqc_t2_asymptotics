@@ -117,4 +117,6 @@ and it tends to −0.94. Options:
 - The periodic cell, where walls come in pairs and the leading sector is
   two-wall, with amplitude ~n^2.
 - A derivation of the 1/n closure correction to additive (from the kurtosis of the telegraph sum).
-- Strong notions.
+- Strong notions: done in `theory.tex` (sections 2.5-2.6, 3.5-3.6). The row 1^(n-1)0 is exactly one wall in the
+  mixed sector; relative = return of a symmetric walk to an absorbing end (q^{2n} T^{-3/2} mu^T),
+  additive = 2 x survival of a q^2/(q^2+1)-biased walk across n-2 sites (ballistic front, (q^2+1)/(q^2-1) n).

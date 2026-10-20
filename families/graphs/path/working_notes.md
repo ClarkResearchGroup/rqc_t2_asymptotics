@@ -1817,3 +1817,7 @@ Compared against the closed-form rank-2 model (`deliverables.rows`, computed dir
 The model over-estimates `T_reach` slightly and the relative gap grows monotonically but stays under 1% through n=14 -- consistent with the model's own stated `O(n^-1) ln(n/eps)` error term, not a sign of a wrong asymptotic form. This is the first check of the model beyond n=10.
 
 Wired into `figures/rank_r_addstrong_cayley.py`: `load_path_dense_exact` now reads this file (via `_load_dense_exact_by_family`, max over sectors) instead of the empty `additive.json` scan it used before -- "path: exact (dense)" now has 6 filled points (n=4..14) alongside the "path: closed-form rank-2 model" dashed line. `figures/lightcone_vs_measured.py` still does not carry a `path` series: `lightcone_cover.json` has no MC curve for this family, so there's nothing to fit these points against; noted in that script's docstring instead of forcing a series with no curve to compare to.
+
+## 2026-10-20 exact dense push (campus cluster)
+
+`exact_dense.py` runs via `cluster/cc_chain.sbatch` (self-resubmits on exit 3), tasks in `cluster/tasks_graphs/dense.txt`, results `families/graphs/path/results/exact_dense/`. [VERIFIED] laptop path n=14 end-row T_reach(1e-3)=711.196 matches exact_addstrong_check. All numbers exact (dense 2^n float64, no truncation); additive_strong from the single-zero mixed row (argmax verified n<=12 only), zero row = same sector b=0. Finished by handback: n=22-26 (see report); n=26-32 still running.

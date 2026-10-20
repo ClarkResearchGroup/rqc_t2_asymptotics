@@ -6,6 +6,9 @@
 \usepackage{multirow}
 
 \providecommand{\Err}{\operatorname{Err}}
+\providecommand{\eps}{\varepsilon}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\ditto}{\ensuremath{''}}
 
 \title{Brickwork, periodic boundary (\texttt{brickwork/periodic\_boundary}):
 statement of results}
@@ -15,20 +18,23 @@ statement of results}
 \maketitle
 
 %% ===================================================================
-%% Sections 1 and 2 only.  Section 1 is the summary table at q = 2 with
-%% the large-n scaling extracted; Section 2 is every row of that table
-%% at general q, one boxed T(n,q,epsilon) each, with the finite-n
-%% corrections the table drops.  Nothing else belongs in this file.
+%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
+%% before editing.  Section 1 is the table, Section 2 the boxes,
+%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
+%% ranges and status belong in Section 4, never beside a box.
 %%
 %% An empty subsection is an empty subsection.  Do not fill it with a
 %% description of what is missing.
+%%
+%% Section 1's constants are EMITTED by wall_pair.summary_rows(q) into
+%% reference/asymptotics.json.  Take them from there, never by hand.
 %% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 \noindent
-$n$ even. Eigenvalues are per \textbf{period}; a period is two layers, each of
-$n/2$ gates, i.e.\ $n$ gates per period. Depths are in layers.
+$n$ even. Eigenvalues are per \textbf{period}: two layers of $n/2$ gates.
+Depths are in \textbf{layers}.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -36,25 +42,35 @@ $n/2$ gates, i.e.\ $n$ gates per period. Depths are in layers.
 \multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
 \midrule
 \multicolumn{2}{l}{spectral gap}
-  & $\lambda_1 = \tfrac{256}{625}\cos^{4}\tfrac{\pi}{n} = 0.4096 + O(n^{-2})$
-    \ \ per period \\[6pt]
+  & $\lambda_1 = \tfrac{256}{625}\cos^{4}\tfrac{\pi}{n} = 0.4096 + O(n^{-2})$ \\[6pt]
 \midrule
 \multicolumn{2}{l}{anticoncentration, and relative (weak)}
-  & $T = \tfrac{1}{2\ln(5/4)}\ln\tfrac{9n^{2}}{16\pi^{2}\varepsilon}
-        = 2.2407\ln\tfrac{0.05699\,n^{2}}{\varepsilon}
-        + O(n^{-2}\ln\tfrac{n}{\varepsilon})$ \\[6pt]
+  & $2.2407\,\ln\!\big(0.07031\,n^{2}/\varepsilon\big)
+    + O\big(\varepsilon + n^{-1}\sqrt{\ln(n/\varepsilon)}\big)$ \\[2pt]
 \midrule
 \multirow{2}{*}{weak}
-  & additive   & \\
-  & measurable & \\
+  & additive   & $2.2407\,\ln\!\big(0.2268\,n/\varepsilon\big)
+                 + O\big(\varepsilon + n^{-1}\sqrt{\ln(n/\varepsilon)}\big)$ \\
+  & measurable & same as additive \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & \\
-  & measurable & \\
-  & relative   & \\
+  & additive   & $\tfrac56\,n+0.8607\,z_{\varepsilon/2}\sqrt{n}
+                 +O\big(z_{\varepsilon/2}^{2}\big)$ \\
+  & measurable & same as additive \\
+  & relative   & $2.2407\,\ln\!\big(0.08145\cdot4^{\,n}/(n^{2}\varepsilon)\big)
+                 + O\big(n^{-1}\ln(n/\varepsilon)\big)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\noindent
+$2.2407=1/(2\ln\tfrac54)$; $z_{\eps/2}$ is the standard normal upper
+$\eps/2$-quantile. Every row is $n\to\infty$ along a path with
+$\ln(1/\eps)=o(n^2)$, except additive strong, which is at fixed $\eps$: a
+ballistic front, becoming $2.2407\ln(2^n/\eps)$ once $\ln(1/\eps)\gg n$. Along
+$\ln(1/\eps)\gtrsim n^2$ the constants $0.07031$ and $0.2268$ fall toward
+$0.05699$ and $0.2042$, reached when $\ln(1/\eps)\gg n^2$. ``Same as additive''
+is exact at every $n$ and depth (\texttt{prop:meas} at $k=2$).
 
 \section{Asymptotic forms in full}
 
@@ -62,62 +78,351 @@ $n/2$ gates, i.e.\ $n$ gates per period. Depths are in layers.
 \subsection{Dominant eigenspace}
 \label{sec:eigenspace}
 
+Take $n$ even, $m=n/2$, layer $1$ on the pairs $(2k,2k+1)$ and the other layer
+on $(2k+1,2k+2)$ mod $n$. For a label $a$ write
+$P_x(a)=(-1)^{a_0+\dots+a_{2x-1}}$, $x\in\mathbb{Z}_m$, and $\theta_j=2\pi j/n$.
+
 \subsubsection{Eigenvector}
+
+For odd $j<m$, the same-sign even-parity block's zero-momentum eigenvector at
+$\mu_j^2$ per layer is
+\begin{gather}\label{eq:evec}
+  \boxed{\;
+  u_j(a)\;\propto\;\sum_{x\neq y}\sin\!\Bigl(\tfrac{j\pi\,((y-x)\bmod m)}{m}\Bigr)P_x(a)P_y(a)\;+\;w_j,
+  \qquad w_j=\frac{-2m\,q^{2}\sin\theta_j}{q^{4}-2q^{2}\cos\theta_j+1}\;}
+\end{gather}
+with $\mathbb{E}_\pi[(\cdot)^2]=m^2(q^4-1)^2/(q^4-2q^2\cos\theta_j+1)^2$ before
+normalisation, $\pi$ the even-parity Haar row. These are the only modes a
+translation-invariant label sees, and the formula is exact at every even $n$.
 
 \subsubsection{Eigenvalue}
 \label{sec:rate}
 \begin{gather}\label{eq:rate}
-  \boxed{\;\lambda_1(n,q)\;=\;\Bigl[\frac{2q}{q^{2}+1}\cos\frac{\pi}{n}\Bigr]^{4}\;}
-  \qquad\text{per period}
+  \boxed{\;\lambda_1(n,q)\;=\;\mu_1^{4}\ \ \text{per period},
+    \qquad \mu_j(n,q)=\frac{2q}{q^{2}+1}\cos\frac{j\pi}{n}\;}
 \end{gather}
+The modes \eqref{eq:evec} decay as $\mu_j^2$ per layer. The weak rows sum them
+through
+\begin{equation}\label{eq:band}
+  B_n(T)\;=\;\sum_{\substack{j<m\\ j\ \mathrm{odd}}}
+    \frac{\sin^2(\pi/n)}{\sin^2(j\pi/n)}
+    \Bigl(\frac{\cos(j\pi/n)}{\cos(\pi/n)}\Bigr)^{2T},
+\end{equation}
+which is $\pi^2/8$ for $T\ll n^2$ and $1$ for $T\gg n^2$.
 
 %% -------------------------------------------------------------------
 \subsection{Anticoncentration and Relative Error (Weak)}
 \label{sec:anti}
 
-Equal exactly for even $n\ge6$; $n=4$ is an exception and is excluded.
-
+Equal exactly for even $n\ge6$, at the label $0$.
 \begin{gather}\label{eq:ringanti}
-  \boxed{\;T(n,q,\varepsilon)\;=\;
-    \frac{\ln\!\Bigl[\dfrac{(q^{2}-1)^{2}}
-                          {4q^{2}\sin^{2}(\pi/n)\;\varepsilon}\Bigr]}
-         {2\ln\!\Bigl[\dfrac{q^{2}+1}{2q\cos(\pi/n)}\Bigr]}\;}
+  \boxed{\;
+  T(n,q,\eps)=T_1+\frac{\ln B_n(T_1)}{2\ln\bigl(1/\mu_1(n,q)\bigr)},
+  \qquad
+  T_1=\frac{\ln\!\Bigl[\dfrac{(q^{2}-1)^{2}}{4q^{2}\sin^{2}(\pi/n)}\cdot\dfrac{1}{\eps}\Bigr]}
+           {2\ln\bigl(1/\mu_1(n,q)\bigr)}\;}
+  \;+\;O(\eps)
 \end{gather}
-
-The correction the table drops is $\sin^{-2}(\pi/n)$ against $n^{2}/\pi^{2}$.
-The amplitude grows like $n^{2}$, against $n$ on the open chain, so this form
-carries $2\ln n$ where that one carries $\ln n$; and
-$\alpha = \tfrac12\alpha_{\text{open}}$ exactly.
-
-Equation~\eqref{eq:ringanti} is the $k=1$ term of
+the one-step solution of
 \begin{gather}\label{eq:ringband}
-  \varepsilon(T)\;=\;\sum_{\substack{k\ \text{odd}\\ 1\le k<n/2}}
-     \frac{(q^{2}-1)^{2}}{4q^{2}\sin^{2}(k\pi/n)}
-     \left[\frac{2q}{q^{2}+1}\cos\frac{k\pi}{n}\right]^{2T},
-     \qquad T\ \text{even},
+  \eps(T)\;=\;\sum_{\substack{j<m\\ j\ \mathrm{odd}}}
+     \frac{(q^{2}-1)^{2}}{4q^{2}\sin^{2}(j\pi/n)}\;\mu_j^{\,2T},
 \end{gather}
-which holds above a handover depth $T^{*}(n)$; even $k$ and every multi-wall
-product have amplitude zero, measured at $10^{-30}$.
-
-$\lambda_k$ is \eqref{eq:rate} at momentum $k$ and is derived. The amplitude is
-\emph{verified, not derived}: $C_1$ against the closed form to
-$10^{-9}\ldots10^{-7}$ at $q=2,3$ and $n=6\ldots40$, $C_3/C_1$ against
-$\sin^{2}(\pi/n)/\sin^{2}(3\pi/n)$ to five digits at $n=20$, and the
-$q$-dependence a pure factor $(q^{2}-1)^{2}/q^{2}$ at every $n$ and $k$.
-Residual against exact numerics over $n=6\ldots40$, $q=2,3$,
-$\varepsilon=10^{-2}\ldots10^{-6}$: $|T-f|\le0.0009$ layers from
-\eqref{eq:ringband} and $\le0.094$ from \eqref{eq:ringanti} alone.
+at every depth, odd or even.
 
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
 
+Here $\eps_a=2\max_b\TVD_b$, attained at the row $0$.
+\begin{gather}\label{eq:addweakdepth}
+  \boxed{\;T(n,q,\eps)\;=\;\tfrac12\Bigl[\,1+T_{\text{ac}}\bigl(n,q,\eps^{2}/\kappa^{2}\bigr)\Bigr],
+  \qquad \kappa=\frac{2e^{-1/2}}{\sqrt\pi}\;}
+  \;+\;O\bigl(\eps+n^{-1}\bigr)
+\end{gather}
+with $T_{\text{ac}}$ the box \eqref{eq:ringanti}: the additive error at depth $T$
+is $\kappa\sqrt{\eps_{\text{ac}}(2T-1)}$, a $\chi^2_1$ closure, not a Gaussian one.
+Measurable (weak) is the same quantity.
+
 %% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
+Here $\eps_a=2\max_b\TVD_b$, attained at the row $\hat b=1^{n-1}0$. With $\tau_D$
+the first-passage time to height $D$ of a $\pm1$ walk that steps up with
+probability $p=q^2/(q^2+1)$,
+\begin{gather}\label{eq:addstrongdepth}
+  \boxed{\;
+  \begin{aligned}
+  T(n,q,\eps)&=1+\tfrac12\,t_\eps,\qquad 2\Pr\bigl[\tau_{n-2}>t_\eps\bigr]=\eps,\\[2pt]
+  \Pr[\tau_D=s]&=\frac{D}{s}\binom{s}{\frac{s+D}{2}}\,p^{\frac{s+D}{2}}(1-p)^{\frac{s-D}{2}}
+  \end{aligned}\;}
+  \;+\;O(1)
+\end{gather}
+At fixed $\eps$ this is
+$T=\frac{q^2+1}{2(q^2-1)}\,n+\frac{q\sqrt{q^2+1}}{(q^2-1)^{3/2}}\,z_{\eps/2}\sqrt n+O(z_{\eps/2}^2)$;
+for $n\ll\ln(1/\eps)\ll n^2$ it tends to
+$\bigl[n\ln q+\ln(1/\eps)\bigr]/\bigl(2\ln\frac{q^2+1}{2q}\bigr)$. Measurable
+(strong) is the same quantity.
+
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
+
+At the label $\hat b$, with $r_q=\ln\frac{q^2+1}{2q}$,
+\begin{gather}\label{eq:relstrongdepth}
+  \boxed{\;
+  T(n,q,\eps)=1+\frac{1}{r_q}\,W_0\!\Bigl(r_q\Bigl(\frac{A_{\text{rs}}\,q^{2n}}{\eps}\Bigr)^{1/2}\Bigr),
+  \qquad
+  A_{\text{rs}}=\frac{8\,q^{4}}{\pi\,(q^{2}-1)^{4}}\;}
+  \;+\;O\bigl(n^{-1}+T/n^{2}\bigr)
+\end{gather}
+the solution of $\eps=A_{\text{rs}}\,q^{2n}(T-1)^{-2}\mu_\infty^{2(T-1)}$,
+$\mu_\infty=\frac{2q}{q^2+1}$. Both strong rows take the mixed sector over the
+same-sign one.
+
+\section{Where did the asymptotic formulas come from?}
+
+\textit{Every formula below shares the same general strategy: expand in small
+$\varepsilon$ and/or large $n$ along some particular path or order of limits,
+then take the resulting closed form and hope it generalizes to other paths.
+The purpose of this section is to present each calculation in some detail ---
+mostly math, with only as much text as the calculation needs.}
+
+\subsection{Dominant eigenspace}
+
+Notation as in the open cell's Section~3: $I,S$ identity and swap on a site's
+two copies, labels $\Pi_0=(I+S)/2$, $\Pi_1=(I-S)/2$, Haar gate on a pair
+$\Phi_{\text{gate}}(I\otimes S)=h(I\otimes I+S\otimes S)$, $h=q/(q^2+1)$.
+
+\subsubsection*{Walls come in pairs}
+
+On the ring a product of $I$ and $S$ has an even number of walls. The
+two-wall states are $S$ on an arc of A-pairs $[x,y)$ and $I$ elsewhere, plus
+the flip; on even-parity labels they read $2P_xP_y$. Each wall moves one site
+per layer with weight $h$ per side, and two walls landing on the same bond
+annihilate into the Haar state. In sites the separation $D=X_2-X_1$ therefore
+moves by $\pm2$ with weight $h^2$ each and stays with weight $2h^2$ per layer,
+killed at $D=0$ and $D=n$: in pairs, $d=D/2$ does per \emph{layer} what the open
+cell's single wall does per period. At zero total momentum the coefficients are
+$\sin(j\pi d/m)$ with eigenvalue $(2h\cos\frac{j\pi}{n})^2=\mu_j^2$ per layer;
+the flip identifies $d$ with $m-d$, which keeps odd $j$ on even-parity labels.
+
+\subsubsection*{Offset and normalisation}
+
+Under $\pi$ the pair parities $z_x=P_xP_{x+1}$ are independent with
+$\Pr(z_x=-1)=\frac{q^2-1}{2q^2}$, conditioned on $\prod z_x=1$, so with
+$x_q=q^{-2}$ and points $y_1\le y_2\le y_3\le y_4$ in cyclic order
+\begin{gather*}
+  \mathbb{E}_\pi[P_{y_1}P_{y_2}]=\frac{x_q^{\,y_2-y_1}+x_q^{\,m-y_2+y_1}}{1+x_q^{\,m}},\\
+  \mathbb{E}_\pi[P_{y_1}P_{y_2}P_{y_3}P_{y_4}]=x_q^{(y_2-y_1)+(y_4-y_3)}+O(x_q^{\,m}).
+\end{gather*}
+Summing the first against $\sin(j\pi d/m)$ as in the open cell gives
+\[
+  w_j=-2m\sigma_j,\qquad \sigma_j=\frac{q^2\sin\theta_j}{q^4-2q^2\cos\theta_j+1},
+\]
+the factor $1+x_q^m$ cancelling exactly. In the second moment the four-point rule
+turns the sum over two arcs into a translation sum ($m$), the identification
+$d\leftrightarrow m-d$ ($2$), $\sum_d\sin^2$ ($m/2$) and a squared Poisson kernel,
+\[
+  \Bigl|\sum_\alpha x_q^{|\alpha|}e^{i\alpha\theta_j}\Bigr|^2=\Bigl[\frac{q^4-1}{q^4-2q^2\cos\theta_j+1}\Bigr]^2,
+\]
+which is the normalisation in \eqref{eq:evec}.
+
+\subsubsection*{The mixed sector and the row $\hat b$}
+
+Partial transposition carries the walls and rates over with $S\to\Omega$, and
+$\Omega$ reads $q\,[a_i=1]$. $\Pi_{\hat b}=q^{1-n}(\Omega^{\otimes(n-1)}\otimes I-q^{-1}\Omega^{\otimes n})$,
+and layer $1$ makes it $q^{1-n}h$ times one $I$-arc on the last pair, plus a
+multiple of $\Omega^{\otimes n}$, which reads $0$ off $1^n$. Its two walls then
+hop independently; the arc dies at length $0$ (into $\Omega^{\otimes n}$) and
+joins the Haar state at length $n$. With $c(X_1,D)$ the arc's coefficient,
+$e_D=\mathbb{E}_\pi\bigl[q^{n-D}[\text{$a\equiv1$ off the arc}]\bigr]$ and
+$x_H=(q^2-1)/(q^{2n}-1)$,
+\[
+  f_{\hat b}(a)=\frac1{x_H}\Bigl(\sum_{\text{arcs with }a\equiv1\text{ off them}}c\,q^{n-D}-\sum c\,e_D\Bigr).
+\]
+
+\subsection{Anticoncentration and Relative Error (Weak)}
+
+At $a=0$ every $P_xP_y=1$ and $\sum_{d=1}^{m-1}\sin(j\pi d/m)=\cot\frac{\theta_j}{2}$, so
+\[
+  u_j(0)\;\propto\;m\cot\tfrac{\theta_j}{2}-2m\sigma_j
+  =m\cot\tfrac{\theta_j}{2}\,\frac{(q^2-1)^2}{q^4-2q^2\cos\theta_j+1},
+\]
+and with the normalisation of \eqref{eq:evec},
+$u_j(0)^2=\frac{(q^2-1)^2}{(q^2+1)^2}\cot^2\frac{\theta_j}{2}=\mu_j^2\,\frac{(q^2-1)^2}{4q^2\sin^2(j\pi/n)}$.
+At odd $T$ the moment operator is $P_A(P_BP_A)^{(T-1)/2}$, which weights mode $j$
+by $\mu_j^{2(T-1)}$; that is \eqref{eq:ringband}, and the shift automorphism
+carries it to even $T$. Four-wall modes enter at $O(\eps^2)$.
+
+\subsubsection*{Large $n$, every path}
+
+As in the open cell, with $a=\pi^2T/n^2$ and $S(a)=\sum_{j\ \mathrm{odd}}e^{-aj^2}/j^2
+=\frac{\pi^2}{8}-\frac12\sqrt{\pi a}+O(a^{3/2}e^{-\pi^2/4a})$,
+\[
+  T=\frac{\ln\!\Bigl[\dfrac{(q^2-1)^2}{4\pi^2q^2}\,S\bigl(\tfrac{\pi^2T}{n^2}\bigr)\cdot\dfrac{n^2}{\eps}\Bigr]}{2\ln\frac{q^2+1}{2q}}
+  +O\bigl(n^{-1}T^{-1/2}\bigr).
+\]
+$S\to\pi^2/8$ gives Section~1's $\frac{(q^2-1)^2}{32q^2}=0.07031$ and its leading
+correction $-\frac{2}{\sqrt\pi}\sqrt T/\bigl(n\ln\frac{q^2+1}{2q}\bigr)$;
+$S\to e^{-a}$ gives $\frac{(q^2-1)^2}{4\pi^2q^2}=0.05699$.
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+Row $0$ is translation invariant, so
+\[
+  f_0(a)=\sum_{x\neq y}G_T(y-x)\,P_xP_y+c_T,\qquad
+  G_T(d)=\sum_{j\ \mathrm{odd}}\mu_j^{2(T-1)}\,u_j(0)\,\frac{\sin(j\pi d/m)}{\sqrt{N_j}} ,
+\]
+a quadratic form in $P$. For $T\ll n^2$ the weights go as $1/j$ and
+$\sum_{j\ \mathrm{odd}}\sin(j\phi)/j=\pi/4$, so $G_T$ is flat except within
+$\sqrt T$ of $d=0,m$, and $f_0\propto(\sum_xP_x)^2-\mathbb{E}$. $\sum_xP_x$ is a
+sum of a short-range $\pm1$ chain, Gaussian at large $m$, so $f_0\propto Z^2-1$:
+\[
+  \frac{\mathbb{E}|Z^2-1|}{\|Z^2-1\|_2}=\frac{4\varphi(1)}{\sqrt2}=\frac{2e^{-1/2}}{\sqrt\pi}=\kappa,
+  \qquad \|f_0\|^2_{L^2(\pi)}=\sum_j\mu_j^{4(T-1)}u_j(0)^2=\eps_{\text{ac}}(2T-1).
+\]
+So $\eps_a(T)=\kappa\sqrt{\eps_{\text{ac}}(2T-1)}$, which solved for $T$ is
+\eqref{eq:addweakdepth}; with Section~3.2's large-$n$ form it gives
+$\frac{\kappa(q^4-1)}{8\sqrt2q^2}=0.2268$.
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+With $p(X_1,D)=c\,e_D/x_H$: $e_{D\pm2}/e_D=q^{\pm2}\bigl(1+O(q^{2D-2n})\bigr)$, so each
+wall steps outward with probability $q^2/(q^2+1)$ and $p$ is a stochastic walk;
+$e_0=0$ keeps the arc from dying (a Doob transform), and it is absorbed at
+$D=n$. As in the open cell, $\eps_a=2P$ up to an $O(1)$ factor, with $P$ the
+survival probability, and the separation needs $n-2$ net outward wall-steps at
+two per layer: \eqref{eq:addstrongdepth}. The fixed-$\eps$ and
+$\ln(1/\eps)\gg n$ forms follow as there, with $T-1$ halved.
+
+\subsection{Relative Error (Strong)}
+
+$f_{\hat b}(\hat b)$ counts arcs that contain site $n-1$, dominated by short
+ones. For two $\pm1$ walks from $n-2$ and $n$, killed on meeting, the
+Karlin--McGregor determinant after $t=T-1$ steps is
+$\frac{4D}{\pi t^2}\bigl(1+O(t^{-1})\bigr)$ at small separation $D$ near the
+start, and $D/2$ arc positions of the right parity contain site $n-1$:
+\[
+  \eps_{\text{rs}}=\frac{c\,q^n}{x_H}\,\mu_\infty^{2t}\sum_{D\ \mathrm{even}}q^{-D}\,\frac D2\,\frac{4D}{\pi t^2}
+  =\frac{8\,q^{2n+4}}{\pi(q^2-1)^4}\,t^{-2}\,\mu_\infty^{2t}\bigl(1+O(t^{-1})\bigr),
+\]
+the $t^{-3/2}$ of the separation times the $t^{-1/2}$ of the arc's centre
+returning to the zero. Solved for $T$ it is \eqref{eq:relstrongdepth}; with
+$T-1\approx(\ln q/r_q)\,n$ inside the logarithm it is Section~1's form,
+\[
+  T=\frac{1}{2r_q}\ln\!\Bigl(A_{\text{rs}}\,e^{2r_q}\Bigl(\frac{\ln q}{r_q}\Bigr)^{-2}\frac{q^{2n}}{n^2\eps}\Bigr).
+\]
+
+\section{How accurate are they?}
+
+\textit{Accuracy is argued primarily from the theory side; a few supporting
+figures may be added later. For now, for each formula: along which path(s)
+the asymptotic expansion actually converges, and what its leading dropped
+term looks like.}
+
+\subsection{Dominant eigenspace}
+
+\eqref{eq:evec} is exact at every even $n$; \eqref{eq:rate} is \emph{[D]}
+(Deneris Thm.~1: the closed chain's gap is the square of the open one's). The
+full spectrum, with its multiplicities $2$ and $4$, is not used and not
+derived here. The shift automorphism makes every row hold at both depth
+parities.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} ($q=2$) & \textbf{Range} & \textbf{Residual} \\
+\midrule
+$N_j$, $u_j(0)$ closed forms vs.\ enumeration & $n=6..22$ & $10^{-12}$ \\
+zero-momentum model vs.\ exact, row $0$ (rel., add.) & $n=18..38$, odd $T\ge31$ & $2\times10^{-6}$ \\
+$\hat b$ walk vs.\ exact maxima (rel., add.) & $n=18..30$, odd $T\ge3$ & $10^{-6}$ \\
+$\lambda_1$ vs.\ dense eigensolve & $n=4..12$; $q=3$: $n=4..8$ & $1.4\times10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Anticoncentration and Relative Error (Weak)}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} ($q=2$ unless stated) & \textbf{Range} & \textbf{Residual} \\
+\midrule
+\eqref{eq:ringband} vs.\ exact max & $n=18..40$, $T\ge20$ & $4.5\times10^{-4}$ rel. \\
+\ditto & \ditto, $T\ge30$ & $8\times10^{-5}$ rel. \\
+\eqref{eq:ringanti} vs.\ \eqref{eq:ringband} & $q=2,3$; $n\le4096$; $\eps\ge10^{-10}$ & $7\times10^{-4}$ layers \\
+\S1 form vs.\ \eqref{eq:ringband} & $n=64$; $256$; $1024$ & $+0.41..0.74$; $+0.11..0.17$; $+0.03$ \\
+\ditto, with its $\sqrt T/n$ term & $n=64$; $256$ & $+0.03..0.10$; ${\le}0.01$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The argmax is the label-$0$ class (all A-pairs even, $2^m$
+\emph{labels} tied), the measured maximum over all labels at every depth
+$T\ge2$ for $n=20..40$ ($T\ge3$ at $n=18$); $n=4$ is an exception. It is not
+proved. The residuals scale with $\eps$, as four-wall terms should. Along
+$\ln(1/\eps)=o(n^2)$ the constant is $0.07031$; for $\ln(1/\eps)\gg n^2$ it is
+$0.05699$, with $B_n$ interpolating.
+
+\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} ($q=2$) & \textbf{Range} & \textbf{Residual} \\
+\midrule
+\eqref{eq:addweakdepth} vs.\ exact & $n=18$; $26$; $34$; $40$ & $-0.21$; $-0.13$; $-0.09$; $-0.08$ \\
+$\mathbb{E}|f_0|/\|f_0\|_2$, exact; Monte Carlo & $n=22$; $64$; $256$; ${\ge}1024$ & $0.734$; $0.69$; $0.685$; $0.68$ \\
+\S1 form vs.\ \eqref{eq:addweakdepth} & $n=64$; $256$; $1024$ & $+0.24..0.53$; $+0.06..0.11$; $+0.02$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Depth residuals are in layers; the Monte Carlo error is $\pm0.005$. The
+argmax row is the label-$0$ class at every depth $T\ge2$, $n=20..40$. The closure constant approaches $\kappa=0.6844$ from above, so
+\eqref{eq:addweakdepth} under-reports the depth by an $\eps$-independent
+$O(n^{-1})$, measured and not derived.
+
+\subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} ($q=2$) & \textbf{Range} & \textbf{Residual} \\
+\midrule
+\eqref{eq:addstrongdepth} vs.\ exact & $n=18..34$, $\eps=10^{-2}..10^{-10}$ & $+1.7..3.9$ layers \\
+\ditto\ vs.\ $2P$ & $n=64..256$, \ditto & $+0.3..1.0$ layers \\
+$2P$ vs.\ exact & $n=18..34$, \ditto & $+0.9..1.4$ layers \\
+fixed-$\eps$ form vs.\ \eqref{eq:addstrongdepth} & $n=64..256$; $\eps=10^{-2}..10^{-10}$ & $-2.0$ to $-27$ layers \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The argmax row is the class with one non-$11$ pair wherever $\eps_a$
+is below saturation and above the float floor, $n=18..40$; $\eps_a=2$ up to
+$T=n/2-3$. The $O(1)$ in \eqref{eq:addstrongdepth} is measured, not derived,
+and positive. The fixed-$\eps$ form's error is independent of $n$ and grows like
+$z_{\eps/2}^2$, as its remainder says.
+
+\subsection{Relative Error (Strong)}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Check} ($q=2$) & \textbf{Range} & \textbf{Residual} \\
+\midrule
+\eqref{eq:relstrongdepth} vs.\ $\hat b$ walk, $\eps=10^{-2}..10^{-10}$ & $n=18$; $34$; $64$; $256$ & $+0.5..1.0$; $+0.2$; $+0.1$; $+0.03$ \\
+exact walk $/$ $A_{\text{rs}}q^{2n}t^{-2}\mu_\infty^{2t}$ & $n=64$; $128$; $256$ & $0.95$; $0.975$; $0.988$ \\
+Section~1 form vs.\ \eqref{eq:relstrongdepth} & $n=64$; $256$ & $-0.34..{+0.55}$; $-0.12..{+0.11}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Residuals in the first and last rows are in layers. The argmax is
+$(\hat b,\hat b)$ up to rotation, the class with one non-$11$ pair, at every
+depth in the data, $n=18..40$. The $T/n^2$ remainder is the far side of the
+ring, visible at $n=18$.
 
 \end{document}

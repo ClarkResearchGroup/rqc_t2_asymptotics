@@ -5,7 +5,8 @@ Exact only, read from stored files, no new numerics:
   * cycle, path: dense 2^n propagation, stored crossing at eps, max over
     sectors (path: also over the 'end' and 'middle' rows).  n <= 18 / 16 from
     the earlier files, n up to 26 from results/exact_weekend_2026-10-16 (via
-    exact_weekend.py).  The probe row is certified as the argmax only to
+    exact_weekend.py), cycle to n = 32 and path to n = 30 (end row only) from
+    the 2026-10-21 campus-cluster values transcribed in exact_weekend.NOTES.  The probe row is certified as the argmax only to
     n = 16, so points at n > 16 are exact AT THAT SINGLE ROW (translucent
     halo), not certified maxima.
   * hypercube: dense 2^n propagation, stored eps(T) curves thresholded at eps,
@@ -136,9 +137,12 @@ def main():
                              row_only=bool(name in ('path', 'cycle')
                                            and W.is_row_only(n)))
                         for n, t, s in zip(ns, m, se)]
-    FS.logticks(ax, [4, 8, 16, 32, 64, 128, 256], 'x')
+    # linear axes: the O(n)-class families (path, cycle, tree) are the point; star and
+    # complete are flat and continue to n = 256 off the right edge (data kept in the JSON)
+    ax.set_xlim(0, 70)
+    ax.set_xticks(range(0, 71, 10))
     FS.grid(ax)
-    ax.set_xlabel('$n$')
+    ax.set_xlabel('$n$   (star, complete continue flat to $n=256$, off axis)')
     ax.set_ylabel('depth $T/n$ (gates per site)')
     ax.set_title(r'additive_strong, $\varepsilon=10^{-3}$, $q=2$, exact (float64)',
                  fontsize=10)

@@ -35,12 +35,29 @@ def _old(paths):
     return out
 
 
+# Exact dense 2^n float64 T_reach(L1 = 1e-3) from the campus-cluster chain jobs of
+# 2026-10-20/21, transcribed from families/graphs/<fam>/working_notes.md because
+# the n >= 28 JSONs have not been fetched (`cluster/cc_fetch.sh`).  Same rows as
+# the stored files: cycle probe row (mixed sector), path chain-end single-zero row.
+# Path n >= 28 is the end row only (the middle row was not run), and n = 32 is
+# still running.  A fetched JSON for the same (fam, row, n) is merged by max.
+NOTES = {('cycle', 'probe'): {28: 1231.5, 30: 1390.0, 32: 1557.1},
+         ('path', 'end'): {28: 2438.0, 30: 2755.8}}
+
+
 def _new(fam, rows):
     out = {}
-    for f in glob.glob(f'{WK}/{fam}_*_n*.json'):
+    files = (glob.glob(f'{WK}/{fam}_*_n*.json')
+             + glob.glob(f'{G}/{fam}/results/exact_dense/**/{fam}_*_n*.json',
+                         recursive=True))
+    for f in files:
         d = json.load(open(f))
         if d['row'] in rows and d.get('T_reach_0_001'):
             out[d['n']] = max(out.get(d['n'], 0.0), d['T_reach_0_001'])
+    for (f, row), vals in NOTES.items():
+        if f == fam and row in rows:
+            for n, T in vals.items():
+                out[n] = max(out.get(n, 0.0), T)
     return out
 
 

@@ -1021,15 +1021,12 @@ def main():
             ax.text(x_lbl, k_n * x_lbl, r' $n$', color=FS.INK,
                     alpha=.6, fontsize=8, va='center', clip_on=True)
 
-    ax.set_xscale('log')
-    ax.set_yscale('log')
-    # restrict both axes to <= 1e2, per the coordinator's request: this
-    # clips the `complete` series and the large-n path model points out of
-    # view (they stay in the underlying data/JSON, only the view is cropped).
-    ax.set_xlim(3, 100)
-    ax.set_ylim(5, 100)
-    FS.logminor(ax, 'x')
-    FS.logminor(ax, 'y')
+    # linear axes (strong notions are suspected O(n) per site).  Both axes are
+    # cropped, x to n <= 70 and y to <= 100: this clips the `complete` series and
+    # the large-n path model points out of view (they stay in the underlying
+    # data/JSON, only the view is cropped).
+    ax.set_xlim(0, 70)
+    ax.set_ylim(0, 100)
     FS.grid(ax)
     ax.set_xlabel(r'$n$')
     ax.set_ylabel('gates per site to reach '

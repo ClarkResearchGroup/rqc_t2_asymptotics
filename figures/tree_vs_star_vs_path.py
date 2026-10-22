@@ -19,10 +19,10 @@ readout at once.
 
 WHAT IS EXACT AND WHAT IS NOT, drawn rather than captioned:
   solid    exact (float64 dense / orbit-lumped / reduced chain)
-  halo     path `n = 17..26`: exact AT THE SINGLE 'end'/'middle' row
-           (results/exact_weekend_2026-10-16); argmax certified only to
-           `n = 16`
-  dashed   path's rank-2 wall model above `n = 26`; it OVER-predicts by a
+  halo     path `n = 17..30`: exact AT THE SINGLE 'end'/'middle' row
+           (results/exact_weekend_2026-10-16; n = 28, 30 are the end row only,
+           from the campus-cluster notes); argmax certified only to `n = 16`
+  dashed   path's rank-2 wall model above `n = 30`; it OVER-predicts by a
            growing amount (+0.95% at `n = 14`, +5% at `n = 24`), so it is a
            guide and not data
 Tree: max over ALL site orbits, complete, n = 4..34 (shape_lumped_merged to 31,
@@ -61,7 +61,7 @@ STAR = [(6, 71.6187), (8, 102.5007), (10, 134.2588), (12, 165.7020),
         (36, 568.7066), (40, 638.0327)]
 STAR_FIT = list(STAR)          # the growth-class fit stays on its original range n <= 40
 STAR = sorted({**dict(STAR), **W.star_strong()}.items())   # + full max to n = 256
-# --- path: exact dense 2^n to n=26 (n >= 17 at the single end/middle row); -----
+# --- path: exact dense 2^n to n=30 (n >= 17 at the single end/middle row); -----
 # --- rank-2 wall model above ---------------------------------------------------
 PATH_X = sorted(W.path_strong().items())
 PATH_ROW = [p for p in PATH_X if W.is_row_only(p[0])]
@@ -106,6 +106,12 @@ for ax, tf, ylab, title in (
     ax.xaxis.set_minor_formatter(NullFormatter())
 
 axes[0].set_yscale('log')
+# right panel (T/n, suspected O(n) for the strong notions): linear x; x <= 72 shows
+# the path/tree/star data that matter, the star continues flat to n = 256 off axis
+axes[1].set_xscale('linear')
+axes[1].set_xticks(range(0, 71, 10))
+axes[1].set_xlim(0, 72)
+axes[1].set_xlabel('$n$  (sites)   (star continues flat to $n=256$, off axis)')
 axes[0].yaxis.set_major_locator(LogLocator(base=10))
 axes[0].yaxis.set_minor_formatter(NullFormatter())
 
@@ -133,11 +139,11 @@ for pw, yat, lab in ((1.0, 62.0, r'$\propto n$'), (2.0, 165.0, r'$\propto n^2$')
     axes[0].annotate(lab, xy=(58, yat*(58/6.0)**pw), fontsize=8.5, color=INK,
                      alpha=.75, va='center', ha='left')
 
-# the path model leaves the frame above n = 26
-axes[1].set_ylim(8, 90)
+# the path model leaves the frame above n = 30
+axes[1].set_ylim(8, 96)
 axes[1].annotate(r'$T/n\ \propto\ n$  (i.e. $T\sim n^2$)' + '\n'
                  + r'rank-2 model off-scale: 105 at $n{=}32$, 208 at $n{=}64$',
-                 xy=(26.0, 82.2), xytext=(46.0, 72.0), fontsize=8.2, color=C['path'],
+                 xy=(30.0, 91.9), xytext=(46.0, 78.0), fontsize=8.2, color=C['path'],
                  ha='left', va='top',
                  arrowprops=dict(arrowstyle='->', color=C['path'], lw=.9, alpha=.8))
 axes[1].annotate(rf'tree:  $T/n = {ct[0]:.2f}\,\log_2 n {ct[1]:+.2f}$' + '\n'
@@ -159,8 +165,8 @@ handles = ([
     Line2D([], [], color=C['star'], lw=1.9, marker='^', ms=4,
            label='star — diameter 2'),
     Line2D([], [], color=INK, lw=1.4, ls='--', marker='o', ms=3.2, mfc='white',
-           label='path $n>26$: rank-2 model, over-predicts'),
-    FS.big_key('path $n=17..26$: exact at one row,\nargmax certified only to $n=16$'),
+           label='path $n>30$: rank-2 model, over-predicts'),
+    FS.big_key('path $n=17..30$: exact at one row,\nargmax certified only to $n=16$'),
 ])
 axes[0].legend(handles=handles, fontsize=8.2, loc='upper left', framealpha=.92)
 

@@ -1824,3 +1824,5 @@ Wired into `figures/rank_r_addstrong_cayley.py`: `load_path_dense_exact` now rea
 Finished (exact dense, T_reach(L1=1e-3), T/n): chain-end single-zero mixed row [argmax verified n<=14] n=22 1589.4 (72.2), 24 1854.6 (77.3); b=0 same row n=22 760.8 (34.6), 24 843.8 (35.2), 26 927.0 (35.7). Wall 73/383 s (end row). n=26 end row and n=28-32 running as chain jobs dn_p*; n=34 dropped by user decision.
 Addendum: path end row n=26 finished: T_reach 2137.5 (T/n 82.2), wall 1136 s, exact dense [single-zero row].
 Addendum: path b=0 same row n=28: T_reach 1010.4 (T/n 36.1), wall 1907 s, exact dense.
+Addendum (2026-10-21): path b=0 same row n=30: T_reach 1094.0 (T/n 36.5), wall 8943 s; n=32: 1177.8 (T/n 36.8), wall 28024 s, 131 GB. Exact dense.
+Addendum (2026-10-21): path chain-end single-zero mixed row n=28: T_reach 2438.0 (T/n 87.1), wall 4316 s; n=30: 2755.8 (T/n 91.9), wall 19881 s. Exact dense [single-zero row; argmax verified only n<=14]. n=32 resumed from checkpoint t=1629 as job 11718796 (previous chain died on a /scratch I/O error).

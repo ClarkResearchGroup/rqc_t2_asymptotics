@@ -1056,3 +1056,5 @@ n=18 and n=20 ran as one `--sector both` invocation (34s, 130s respectively -- c
 Finished (exact dense, T_reach(L1=1e-3), T/n): single-zero mixed row [argmax verified n<=12] n=22 808.0 (36.7), 24 940.4 (39.2), 26 1081.6 (41.6); b=0 same row n=22 426.1 (19.4), 24 472.8 (19.7), 26 519.8 (20.0). Wall 36/200/842 s (16 threads). n=28-32 running as chain jobs dn_c*; n=34 dropped by user decision.
 Addendum: cycle b=0 same row n=28 finished: T_reach 567.1 (T/n 20.3), wall 1237 s, exact dense.
 Addendum: cycle single-zero mixed row n=28: T_reach 1231.5 (T/n 44.0), wall 1834 s, exact dense [single-zero row].
+Addendum (2026-10-21): cycle b=0 same row n=30: T_reach 614.6 (T/n 20.5), wall 5730 s; n=32: 662.4 (T/n 20.7), wall 16292 s, 131 GB. Exact dense.
+Addendum (2026-10-21): cycle single-zero mixed row n=30: T_reach 1390.0 (T/n 46.3), wall 10165 s; n=32: 1557.1 (T/n 48.7), wall 42960 s, 98 GB. Exact dense [single-zero row; argmax verified only n<=12].

@@ -403,3 +403,17 @@ Source: `periodic_boundary/theory.tex` (commit 0b349c9, whose subject line says 
 - Writeups all `done`. Data: weak and relative_strong green (starred); additive/measurable strong left
   yellow because the box over-reports the exact max by 1.7-3.9 layers (the open cell's walk matches to 2.6e-6).
 - Gates/site = layers/2 exactly on the ring. Summary table now has no `~` cells; 0/56 open, 0/56 partial.
+
+---
+
+# 2026-10-21 — cycle and path exact dense data
+
+Source: `families/graphs/{cycle,path}/working_notes.md` addenda (commits 9d602af..9f68735); local JSONs in
+`families/graphs/{cycle,path}/results/exact_dense/` go to n=26, n=28-32 are only in the notes (cluster).
+Route: dense 2^n float64, one propagated row per run (b=0 same sector; mixed single-zero row; path end row).
+- **anticoncentration** cycle 18→32*, path 10→32* (label-0 diagonal is the notion itself).
+- **additive/measurable strong** cycle 16→32*, path 10→30* (single-zero mixed row; max over labels verified
+  only n<=12 cycle / n<=14 path; same footing as the old displayed numbers and as tree 34*).
+- **weak rows and relative_weak**: raw reach 32 recorded, displayed n unchanged (identified_to = the old
+  all-row dense ranges), because b=0 is not verified as the argmax row. relative_strong, spectral_gap unchanged.
+- Colors unchanged: both columns are red because their plots cell is not done.

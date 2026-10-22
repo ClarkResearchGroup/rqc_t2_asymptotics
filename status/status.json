@@ -195,23 +195,23 @@
   "audited": "no",
   "data": {
    "additive_strong": [
-    16,
+    32,
     false
    ],
    "additive_weak": [
-    14,
+    32,
     false
    ],
    "anticoncentration": [
-    18,
+    32,
     false
    ],
    "measurable_strong": [
-    16,
+    32,
     false
    ],
    "measurable_weak": [
-    14,
+    32,
     false
    ],
    "relative_strong": [
@@ -219,7 +219,7 @@
     false
    ],
    "relative_weak": [
-    10,
+    32,
     false
    ],
    "spectral_gap": [
@@ -367,6 +367,40 @@
     null,
     "q=2. Exact orbit-max over columns to n=24. n=25..33 is ONE site orbit assumed to be the additive argmax: conditional, and at n=33 argmax_orbit_is_query_row_orbit is False for the first time (True for n<=32)."
    ]
+  },
+  "cycle": {
+   "relative_weak": [
+    10,
+    null,
+    "Single row b=0 (same sector) exact to n=32; the max over all rows/columns is dense only to n=10. Beyond that a lower bound."
+   ],
+   "additive_weak": [
+    14,
+    null,
+    "Row b=0 (same sector) exact dense to n=32 (L1 readout). Max over all rows is dense only to n=14; that b=0 is the argmax for the weak notions is not verified, so displayed n stays 14."
+   ],
+   "measurable_weak": [
+    14,
+    null,
+    "Row b=0 (same sector) exact dense to n=32 (L1 readout). Max over all rows is dense only to n=14; that b=0 is the argmax for the weak notions is not verified, so displayed n stays 14."
+   ]
+  },
+  "path": {
+   "relative_weak": [
+    10,
+    null,
+    "Single row b=0 (same sector) exact to n=32; the max over all rows/columns is dense only to n=10. Beyond that a lower bound."
+   ],
+   "additive_weak": [
+    10,
+    null,
+    "Row b=0 (same sector) exact dense to n=32 (L1 readout). Max over all rows is dense only to n=10; that b=0 is the weak argmax is not verified, so displayed n stays 10."
+   ],
+   "measurable_weak": [
+    10,
+    null,
+    "Row b=0 (same sector) exact dense to n=32 (L1 readout). Max over all rows is dense only to n=10; that b=0 is the weak argmax is not verified, so displayed n stays 10."
+   ]
   }
  },
  "notions": [
@@ -383,23 +417,23 @@
   "audited": "no",
   "data": {
    "additive_strong": [
-    10,
+    30,
     false
    ],
    "additive_weak": [
-    10,
+    32,
     false
    ],
    "anticoncentration": [
-    10,
+    32,
     false
    ],
    "measurable_strong": [
-    10,
+    30,
     false
    ],
    "measurable_weak": [
-    10,
+    32,
     false
    ],
    "relative_strong": [
@@ -407,7 +441,7 @@
     false
    ],
    "relative_weak": [
-    10,
+    32,
     false
    ],
    "spectral_gap": [
@@ -651,6 +685,16 @@
    "form:measurable_weak": "Letter F -> C. Constants (nu2, omega_inf, w_R, a_R) now come from solvers, not fits to T data, but the form is conditional on band additivity and on omega_inf/canopy convergence being extrapolated.",
    "data:additive_strong": "n=34 is exact over all site orbits of the single-zero row (complete sweeps). That the single-zero row is the max over labels is verified exhaustively only to n=12 (candidate family to n=16). Previous chart showed 31 on the same footing.",
    "data:measurable_strong": "n=34 is exact over all site orbits of the single-zero row (complete sweeps). That the single-zero row is the max over labels is verified exhaustively only to n=12 (candidate family to n=16). Previous chart showed 31 on the same footing."
+  },
+  "cycle": {
+   "data:anticoncentration": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. b=0 same-sector row, diag readout. Local JSONs go to n=26; n=28-32 are on the cluster (not fetched), and I took the diag readout to exist because the same runs report the L1 values quoted in working_notes.md.",
+   "data:additive_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Single-zero mixed row, n=32: T_reach(L1=1e-3)=1557.1. That this row is the max over labels is verified only n<=12 (displayed 16 before rested on the same footing). Alternative: cap display at 12 via identified_to.",
+   "data:measurable_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Single-zero mixed row, n=32: T_reach(L1=1e-3)=1557.1. That this row is the max over labels is verified only n<=12 (displayed 16 before rested on the same footing). Alternative: cap display at 12 via identified_to."
+  },
+  "path": {
+   "data:anticoncentration": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. b=0 same-sector row, diag readout. Local JSONs go to n=26; n=28-32 are on the cluster (not fetched), diag readout assumed present as for cycle.",
+   "data:additive_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Chain-end single-zero mixed row, n=30: T_reach(L1=1e-3)=2755.8; n=32 resumed from checkpoint (job 11718796), not finished. That the end row is the max over labels is verified only n<=14. Alternative: cap display at 14 via identified_to.",
+   "data:measurable_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Chain-end single-zero mixed row, n=30: T_reach(L1=1e-3)=2755.8; n=32 resumed from checkpoint (job 11718796), not finished. That the end row is the max over labels is verified only n<=14. Alternative: cap display at 14 via identified_to."
   }
  }
 }

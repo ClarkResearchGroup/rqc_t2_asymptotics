@@ -15,15 +15,13 @@
    "form": "n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "given",
-   "provenance": "doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site = 5/3 layers per site (ballistic front at fixed eps) -> 5/6 gates/site. Leading term derived (first passage of a q^2/(q^2+1)-biased walk), O(1) measured +1.3..2.4 layers; conditional on the argmax (exact to n=34). NOT the exponential-amplitude value ln(2^n)/r = 1.55 n used for the cycle/path cells; see UNSURE.",
-   "unsure": "Fixed-eps ballistic front (5/3) n layers = 0.83 n gates/site. The cycle/path strong_additive cells are ln(base)/r exponential-amplitude values; the open-brickwork analogue is 4.4814 ln(2^n/eps) = 1.55 n, valid only when ln(1/eps) >> n. Different regimes; 0.83 n chosen because the table is large n at fixed eps."
+   "provenance": "doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site = 5/3 layers per site (ballistic front at fixed eps) -> 5/6 gates/site. Leading term derived (first passage of a q^2/(q^2+1)-biased walk), O(1) measured +1.3..2.4 layers; conditional on the argmax (exact to n=34). The exponential-amplitude value 4.4814 ln(2^n/eps) = 1.55 n gates/site is the ln(1/eps) >> n limit; strong_additive is at fixed eps for every 1D family."
   },
   "strong_measurable": {
    "form": "n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "given",
-   "provenance": "",
-   "unsure": "Fixed-eps ballistic front (5/3) n layers = 0.83 n gates/site. The cycle/path strong_additive cells are ln(base)/r exponential-amplitude values; the open-brickwork analogue is 4.4814 ln(2^n/eps) = 1.55 n, valid only when ln(1/eps) >> n. Different regimes; 0.83 n chosen because the table is large n at fixed eps."
+   "provenance": ""
   },
   "strong_relative": {
    "form": "n",
@@ -66,15 +64,13 @@
    "form": "n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "given",
-   "provenance": "doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site = 5/6 layers per site (ballistic front at fixed eps) -> 5/12 gates/site. Leading term derived (first passage); O(1) measured, box over-reports exact by +1.7..3.9 layers (n=18..34); conditional on the argmax class. NOT the exponential-amplitude value ln(2^n)/r = 0.78 n used for the cycle/path cells; see UNSURE.",
-   "unsure": "Fixed-eps ballistic front (5/6) n layers = 0.42 n gates/site; same convention question as brickwork/open: the exponential-amplitude analogue is 2.2407 ln(2^n/eps) layers = 0.78 n gates/site, valid only when ln(1/eps) >> n. Box over-reports the exact max by 1.7-3.9 layers."
+   "provenance": "doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site = 5/6 layers per site (ballistic front at fixed eps) -> 5/12 gates/site. Leading term derived (first passage); O(1) measured, box over-reports exact by +1.7..3.9 layers (n=18..34); conditional on the argmax class. The exponential-amplitude value 2.2407 ln(2^n/eps) = 0.78 n gates/site is the ln(1/eps) >> n limit."
   },
   "strong_measurable": {
    "form": "n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "given",
-   "provenance": "",
-   "unsure": "Fixed-eps ballistic front (5/6) n layers = 0.42 n gates/site; same convention question as brickwork/open: the exponential-amplitude analogue is 2.2407 ln(2^n/eps) layers = 0.78 n gates/site, valid only when ln(1/eps) >> n. Box over-reports the exact max by 1.7-3.9 layers."
+   "provenance": ""
   },
   "strong_relative": {
    "form": "n",
@@ -164,13 +160,13 @@
   "spectral_gap_unit": "per layer",
   "strong_additive": {
    "form": "n",
-   "gates_per_site_leading_coeff": 1.73287,
+   "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "given",
-   "provenance": "doc: theory.tex \\S4: \"additive = measurable strong: 1.73287 n\" -- E_pi|u_1^mix| kept symbolic (no convergent limit: A_mix n^3/q^n measured 16.6->23.9 (n=6..16) then falling to 10.7 by n=512, a small-n read would be wrong by 2.2x) but the leading gates/site coefficient depends only on the q^{2n} rate, not that amplitude, and is exact: half of relative_strong (= half of path's own additive_strong, since r_cycle = 2 r_path). Amplitude ~ q^n = 2^n (a single-readout TVD, not the pair dynamic range), check base 2."
+   "provenance": "JSON: cycle/reference/front.json[\"2\"].a_n2 = (q^2+1)/(2(q^2-1)) = 5/6 (layers per site^2 = gates/site / n): fixed-eps ballistic front, T = 5/6 n^2 + 1.076 z_{eps/2} n^{3/2} + O(z^2 n) layers (theory.tex \\S1-2, wall_front.py; wall-pair walk matches dense to 0.4%, n=22..32; T/n^2 -> 5/6 checked to n=384). The previous cell 1.73287 n (ln(2^n)/r) is the ln(1/eps) >> n limit."
   },
   "strong_measurable": {
    "form": "n",
-   "gates_per_site_leading_coeff": 1.73287,
+   "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "given",
    "provenance": ""
   },
@@ -212,13 +208,13 @@
   "spectral_gap_unit": "per layer",
   "strong_additive": {
    "form": "n",
-   "gates_per_site_leading_coeff": 3.46574,
+   "gates_per_site_leading_coeff": 1.6666666666666667,
    "kind": "given",
-   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth.additive_strong = \"3.46574 n^2\" (layers) / n -- Daniel's anchor"
+   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.additive_strong_fixed_eps.a_n2 = (q^2+1)/(q^2-1) = 5/3: fixed-eps ballistic front, T = 5/3 n^2 + 2.152 z_{eps/2} n^{3/2} + O(z^2 n) layers (wall_front.py: exact one-wall walk = dense to 4e-10, n=5..30; T/n^2 -> 5/3 checked to n=768). leading_depth[\"additive_strong, ln(1/eps) >> n\"] = \"3.46574 n^2\" is the limit (Daniel's anchor, still checked)."
   },
   "strong_measurable": {
    "form": "n",
-   "gates_per_site_leading_coeff": 3.46574,
+   "gates_per_site_leading_coeff": 1.6666666666666667,
    "kind": "given",
    "provenance": ""
   },

@@ -1,6 +1,6 @@
 {
  "code_version": 1,
- "cost_seconds": 11.051,
+ "cost_seconds": 115.293,
  "family": "graphs/path",
  "forms": {
   "additive_strong": {
@@ -269,6 +269,12 @@
  ],
  "summary_rows": {
   "2": {
+   "additive_strong_fixed_eps": {
+    "a_n2": 1.6666666666666667,
+    "b_zn32": 2.151657414559676,
+    "form": "1.66667 n^2 + 2.15166 z_{eps/2} n^(3/2) + O(z^2 n)",
+    "note": "z_{eps/2} = standard normal upper eps/2 quantile; measurable_strong is the same quantity"
+   },
    "amplitudes": {
     "additive_strong": "39.4784 * 2^n / n^3",
     "additive_weak": "0.414739 * sqrt(n)",
@@ -283,7 +289,8 @@
     "weak rows": "O(n^-1 ln(n/eps)) layers"
    },
    "leading_depth": {
-    "additive_strong": "3.46574 n^2",
+    "additive_strong": "1.66667 n^2  (fixed eps: ballistic front)",
+    "additive_strong, ln(1/eps) >> n": "3.46574 n^2",
     "additive_weak, measurable_weak": "2.5 n ln n  (HALF: the amplitude is sqrt(n), not n)",
     "anticoncentration, relative_weak": "5 n ln n",
     "relative_strong": "6.93147 n^2"
@@ -295,6 +302,12 @@
    "s": 0.3333333333333333
   },
   "3": {
+   "additive_strong_fixed_eps": {
+    "a_n2": 1.25,
+    "b_zn32": 1.3975424859373684,
+    "form": "1.25 n^2 + 1.39754 z_{eps/2} n^(3/2) + O(z^2 n)",
+    "note": "z_{eps/2} = standard normal upper eps/2 quantile; measurable_strong is the same quantity"
+   },
    "amplitudes": {
     "additive_strong": "9.8696 * 3^n / n^3",
     "additive_weak": "0.507949 * sqrt(n)",
@@ -309,7 +322,8 @@
     "weak rows": "O(n^-1 ln(n/eps)) layers"
    },
    "leading_depth": {
-    "additive_strong": "2.74653 n^2",
+    "additive_strong": "1.25 n^2  (fixed eps: ballistic front)",
+    "additive_strong, ln(1/eps) >> n": "2.74653 n^2",
     "additive_weak, measurable_weak": "1.25 n ln n  (HALF: the amplitude is sqrt(n), not n)",
     "anticoncentration, relative_weak": "2.5 n ln n",
     "relative_strong": "5.49306 n^2"
@@ -321,6 +335,12 @@
    "s": 0.5
   },
   "5": {
+   "additive_strong_fixed_eps": {
+    "a_n2": 1.0833333333333333,
+    "b_zn32": 1.1275690830441552,
+    "form": "1.08333 n^2 + 1.12757 z_{eps/2} n^(3/2) + O(z^2 n)",
+    "note": "z_{eps/2} = standard normal upper eps/2 quantile; measurable_strong is the same quantity"
+   },
    "amplitudes": {
     "additive_strong": "2.4674 * 5^n / n^3",
     "additive_weak": "0.586529 * sqrt(n)",
@@ -335,7 +355,8 @@
     "weak rows": "O(n^-1 ln(n/eps)) layers"
    },
    "leading_depth": {
-    "additive_strong": "2.61534 n^2",
+    "additive_strong": "1.08333 n^2  (fixed eps: ballistic front)",
+    "additive_strong, ln(1/eps) >> n": "2.61534 n^2",
     "additive_weak, measurable_weak": "0.8125 n ln n  (HALF: the amplitude is sqrt(n), not n)",
     "anticoncentration, relative_weak": "1.625 n ln n",
     "relative_strong": "5.23067 n^2"
@@ -347,6 +368,12 @@
    "s": 0.6666666666666666
   },
   "7": {
+   "additive_strong_fixed_eps": {
+    "a_n2": 1.0416666666666667,
+    "b_zn32": 1.0631465897496433,
+    "form": "1.04167 n^2 + 1.06315 z_{eps/2} n^(3/2) + O(z^2 n)",
+    "note": "z_{eps/2} = standard normal upper eps/2 quantile; measurable_strong is the same quantity"
+   },
    "amplitudes": {
     "additive_strong": "1.09662 * 7^n / n^3",
     "additive_weak": "0.622108 * sqrt(n)",
@@ -361,7 +388,8 @@
     "weak rows": "O(n^-1 ln(n/eps)) layers"
    },
    "leading_depth": {
-    "additive_strong": "2.70265 n^2",
+    "additive_strong": "1.04167 n^2  (fixed eps: ballistic front)",
+    "additive_strong, ln(1/eps) >> n": "2.70265 n^2",
     "additive_weak, measurable_weak": "0.694444 n ln n  (HALF: the amplitude is sqrt(n), not n)",
     "anticoncentration, relative_weak": "1.38889 n ln n",
     "relative_strong": "5.40531 n^2"

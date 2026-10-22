@@ -62,7 +62,12 @@ SOURCES, do not hand-type a constant.
     which landed while this script was being written and gives this exact
     quantity directly for all four of its non-trivial rows; used as given
     (cross-checked, not re-derived) per that section's own r and amplitude
-    powers.
+    powers.  strong_additive is READ from cycle/reference/front.json.
+  - strong_additive is the fixed-eps ballistic front for every 1D family
+    (path, cycle, brickwork): a_n2 from path's summary_rows
+    additive_strong_fixed_eps and cycle's reference/front.json.  The older
+    exponential-amplitude cells (path 3.466 n, cycle 1.733 n) are the
+    ln(1/eps) >> n limit and are kept in the provenance.
   - Every other family: transcribed from that family's theory.tex Section 1
     (reference implementation: families/perfect_matching/docs/theory/theory.tex)
     or, where theory.tex is stale, from README.md -- see per-row comments.
@@ -80,7 +85,9 @@ every row's leading coefficient as p/r or ln(base)/r and compares it
 against the family's own quoted number (theory.tex/README/JSON), printing
 any mismatch rather than reconciling it silently.  Two anchors (Daniel's
 hand-normalised values) pin the whole pipeline: perfect_matching
-strong_additive -> 1.337 ln n, graphs/path strong_additive -> 3.466 n.
+strong_additive -> 1.337 ln n, and graphs/path strong_additive -> 3.466 n,
+which since 2026-10-22 is checked as that cell's ln(1/eps) >> n limit; the
+cell itself is the fixed-eps front, 5/3 n.
 
 Run:
     /opt/miniconda3/envs/rqc-t2/bin/python summary_table/generate_table.py
@@ -160,15 +167,6 @@ GAP_NATIVE = {
 # convention. Rendered with a superscript * on the page and listed under
 # 'unsure' in table_data.json. Keyed (family, measure).
 UNSURE = {
-    ('brickwork/open_boundary', 'strong_additive'):
-        'Fixed-eps ballistic front (5/3) n layers = 0.83 n gates/site. The cycle/path '
-        'strong_additive cells are ln(base)/r exponential-amplitude values; the open-brickwork '
-        'analogue is 4.4814 ln(2^n/eps) = 1.55 n, valid only when ln(1/eps) >> n. Different '
-        'regimes; 0.83 n chosen because the table is large n at fixed eps.',
-    ('brickwork/periodic_boundary', 'strong_additive'):
-        'Fixed-eps ballistic front (5/6) n layers = 0.42 n gates/site; same convention question '
-        'as brickwork/open: the exponential-amplitude analogue is 2.2407 ln(2^n/eps) layers = 0.78 n '
-        'gates/site, valid only when ln(1/eps) >> n. Box over-reports the exact max by 1.7-3.9 layers.',
     ('graphs/tree', 'strong_additive'):
         'Headline law T/(n-1) = c(y) log2 n along eps = n^(-y/ln2); taken at y->0 (fixed eps) '
         'for the DEEPEST-LEAF row, c_leaf(0) = 7.392 (root probe gives 5.577 -> 8.05 ln n). '
@@ -227,6 +225,9 @@ def same_as(key):
 # DATA.  q = 2.
 # ---------------------------------------------------------------------------
 DATA = {}
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_PATH_SR = json.load(open(os.path.join(_ROOT, 'families/graphs/path/reference/asymptotics.json')))['summary_rows']['2']
+_CYCLE_FRONT = json.load(open(os.path.join(_ROOT, 'families/graphs/cycle/reference/front.json')))
 
 # === perfect_matching ========================================================
 # theory_revised.tex \S1 (reference implementation). All amplitude powers
@@ -363,16 +364,12 @@ DATA['graphs/cycle'] = {
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
     'strong_additive': given(
-        sp.Float(1.73287), 'n',
-        'doc: theory.tex \\S4: "additive = measurable strong: 1.73287 n" '
-        '-- E_pi|u_1^mix| kept symbolic (no convergent limit: A_mix n^3/q^n '
-        'measured 16.6->23.9 (n=6..16) then falling to 10.7 by n=512, a '
-        'small-n read would be wrong by 2.2x) but the leading gates/site '
-        'coefficient depends only on the q^{2n} rate, not that amplitude, '
-        'and is exact: half of relative_strong (= half of path\'s own '
-        'additive_strong, since r_cycle = 2 r_path). Amplitude ~ q^n = 2^n '
-        '(a single-readout TVD, not the pair dynamic range), check base 2.',
-        check=('expo', 2)),
+        sp.nsimplify(_CYCLE_FRONT['2']['a_n2']), 'n',
+        'JSON: cycle/reference/front.json["2"].a_n2 = (q^2+1)/(2(q^2-1)) = 5/6 '
+        '(layers per site^2 = gates/site / n): fixed-eps ballistic front, T = 5/6 n^2 '
+        '+ 1.076 z_{eps/2} n^{3/2} + O(z^2 n) layers (theory.tex \\S1-2, wall_front.py; '
+        'wall-pair walk matches dense to 0.4%, n=22..32; T/n^2 -> 5/6 checked to n=384). '
+        'The previous cell 1.73287 n (ln(2^n)/r) is the ln(1/eps) >> n limit.'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': given(
         sp.Float(3.46574), 'n',
@@ -412,10 +409,12 @@ DATA['graphs/path'] = {
         'classification for this family, not a contradiction of it)',
         check=('poly', 1)),
     'strong_additive': given(
-        sp.Float(3.46574), 'n',
-        'JSON: reference/asymptotics.json#summary_rows.2.leading_depth'
-        '.additive_strong = "3.46574 n^2" (layers) / n -- Daniel\'s anchor',
-        check=('expo', 2)),
+        sp.nsimplify(_PATH_SR['additive_strong_fixed_eps']['a_n2']), 'n',
+        'JSON: reference/asymptotics.json#summary_rows.2.additive_strong_fixed_eps.a_n2 '
+        '= (q^2+1)/(q^2-1) = 5/3: fixed-eps ballistic front, T = 5/3 n^2 + 2.152 z_{eps/2} '
+        'n^{3/2} + O(z^2 n) layers (wall_front.py: exact one-wall walk = dense to 4e-10, '
+        'n=5..30; T/n^2 -> 5/3 checked to n=768). leading_depth["additive_strong, '
+        'ln(1/eps) >> n"] = "3.46574 n^2" is the limit (Daniel\'s anchor, still checked).'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': given(
         sp.Float(6.93147), 'n',
@@ -457,8 +456,8 @@ DATA['brickwork/open_boundary'] = {
         '= 5/3 layers per site (ballistic front at fixed eps) -> 5/6 gates/site. '
         'Leading term derived (first passage of a q^2/(q^2+1)-biased walk), O(1) '
         'measured +1.3..2.4 layers; conditional on the argmax (exact to n=34). '
-        'NOT the exponential-amplitude value ln(2^n)/r = 1.55 n used for the '
-        'cycle/path cells; see UNSURE.'),
+        'The exponential-amplitude value 4.4814 ln(2^n/eps) = 1.55 n gates/site is '
+        'the ln(1/eps) >> n limit; strong_additive is at fixed eps for every 1D family.'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': expo(
         4,
@@ -498,8 +497,8 @@ DATA['brickwork/periodic_boundary'] = {
         'doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site = 5/6 '
         'layers per site (ballistic front at fixed eps) -> 5/12 gates/site. Leading term '
         'derived (first passage); O(1) measured, box over-reports exact by +1.7..3.9 '
-        'layers (n=18..34); conditional on the argmax class. NOT the exponential-amplitude '
-        'value ln(2^n)/r = 0.78 n used for the cycle/path cells; see UNSURE.'),
+        'layers (n=18..34); conditional on the argmax class. The exponential-amplitude '
+        'value 2.2407 ln(2^n/eps) = 0.78 n gates/site is the ln(1/eps) >> n limit.'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': expo(
         4, 'doc: theory.tex \\S1 (2.2407 ln(0.08145 4^n/(n^2 eps)) layers; '
@@ -649,8 +648,14 @@ def run_checks():
 
     row = resolve('graphs/path', 'strong_additive')
     c_path = leading_coeff('graphs/path', row)
-    print('graphs/path strong_additive: %.4f n  (expect 3.466 n)' % c_path)
-    if abs(c_path - 3.466) > 0.002:
+    print('graphs/path strong_additive: %.4f n  (expect 1.667 n, fixed-eps front)' % c_path)
+    if abs(c_path - 5 / 3) > 0.002:
+        print('  ** MISMATCH **'); ok = False
+    c_lim = float(_PATH_SR['leading_depth']['additive_strong, ln(1/eps) >> n'].split()[0])
+    c_lim_r = float(sp.log(2)) / R['graphs/path']
+    print('graphs/path strong_additive, ln(1/eps) >> n limit: JSON %.4f n, ln2/r = %.4f n  '
+          '(expect 3.466 n, Daniel\'s anchor)' % (c_lim, c_lim_r))
+    if abs(c_lim - 3.466) > 0.002 or abs(c_lim_r - 3.466) > 0.002:
         print('  ** MISMATCH **'); ok = False
 
     print()

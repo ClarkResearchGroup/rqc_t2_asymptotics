@@ -533,6 +533,7 @@ def summary_rows(q=2, digits=6):
     s = (q - 1.0)/(q + 1.0)
     c = q/(q*q + 1.0)
     d = 1.0 - 2.0*c
+    v = (q*q - 1.0)/(q*q + 1.0)
     f = f'.{digits}g'
     return dict(
         q=q,
@@ -564,7 +565,16 @@ def summary_rows(q=2, digits=6):
                                               '(HALF: the amplitude is '
                                               'sqrt(n), not n)',
             'relative_strong': f'{2*np.log(q)/d:{f}} n^2',
-            'additive_strong': f'{np.log(q)/d:{f}} n^2'})
+            'additive_strong': f'{1/v:{f}} n^2  (fixed eps: ballistic front)',
+            'additive_strong, ln(1/eps) >> n': f'{np.log(q)/d:{f}} n^2'},
+        # Fixed-eps additive_strong (wall_front.py): the single-zero row is one
+        # wall; its tilted walk must cross the chain.  The `amplitudes`
+        # entry above is the eps -> 0 at fixed n form, valid for ln(1/eps) >> n.
+        additive_strong_fixed_eps=dict(
+            form=f'{1/v:{f}} n^2 + {v**-1.5:{f}} z_{{eps/2}} n^(3/2) + O(z^2 n)',
+            a_n2=1/v, b_zn32=v**-1.5,
+            note='z_{eps/2} = standard normal upper eps/2 quantile; '
+                 'measurable_strong is the same quantity'))
 
 
 def main():

@@ -26,6 +26,9 @@
 %% description of what is missing.  One row's amplitude keeps a symbol
 %% unevaluated by design (Section 2.4) -- that is a derived result, not
 %% a gap, and it is not filled in either.
+%%
+%% The additive-strong constants of Sections 1-2 are EMITTED by
+%% wall_front.front_constants(q) into reference/front.json.
 %% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
@@ -56,8 +59,8 @@ $\Theta(\ln n)$ in $\tau$ and the strong rows $\Theta(n)$ in $\tau$
   & relative   & same as anticoncentration \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & $P(n)\,\ln\!\big(4.18879\cdot2^{\,n}\,\mathbb E_\pi|u_1^{\rm mix}|
-                 /(n^{3}\varepsilon)\big) + o(1)$ \\
+  & additive   & $0.83333\,n^{2}+1.07583\,z_{\varepsilon/2}\,n^{3/2}
+                 + O\big(z_{\varepsilon/2}^{2}\,n\big)$ \\
   & measurable & same as additive \\
   & relative   & $P(n)\,\ln\!\big(78.9568\cdot4^{\,n}/(n^{4}\varepsilon)\big) + o(1)$ \\
 \bottomrule
@@ -68,10 +71,12 @@ $\Theta(\ln n)$ in $\tau$ and the strong rows $\Theta(n)$ in $\tau$
 $P(n) = \dfrac{5n}{2}-\dfrac12-\dfrac{49.3814}{n}+O(n^{-2})$ is the expansion
 of $1/\ln(1/\lambda_1)$ at $q=2$. Anticoncentration and relative error (weak)
 coincide exactly on this family (\S2.2); ``same as'' on the strong rows is
-\texttt{prop:meas} at $k=2$, exact at every $n$ and depth. $\mathbb
-E_\pi|u_1^{\rm mix}|$ has no closed form or $n$-independent limit (\S2.4,
-\S4) and is not a number to substitute --- it is kept symbolic here
-deliberately, not as a placeholder.
+\texttt{prop:meas} at $k=2$, exact at every $n$ and depth. Additive strong
+is at fixed $\varepsilon$, a ballistic front, with $z_{\varepsilon/2}$ the
+standard normal upper $\varepsilon/2$-quantile; for $\ln(1/\varepsilon)\gg n$ it
+becomes $P(n)\ln\!\big(4.18879\cdot2^{n}\,\mathbb E_\pi|u_1^{\rm
+mix}|/(n^{3}\varepsilon)\big)$, whose $\mathbb E_\pi|u_1^{\rm mix}|$ has no
+closed form or $n$-independent limit (\S2.4, \S4).
 
 \section{Asymptotic forms in full}
 
@@ -154,15 +159,28 @@ Measurable is the same quantity, exactly (\texttt{prop:meas}, $k=2$).
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
-Again $\eps_a=2\max_b\TVD_b$.
-\begin{gather}\label{eq:addstrongdepth}
-  \boxed{\;T(n,q,\eps)\;=\;
-    \frac{\ln\big(A_{\rm mix}/\eps\big)}{\ln\big(1/\lambda_1(n,q)\big)},
-    \qquad A_{\rm mix}=\frac{2\pi q}{q^{2}-1}\;\frac{q^{\,n}\,\mathbb
-    E_\pi|u_1^{\rm mix}|}{n^{3}}\;\big(1+O(n^{-1})\big)\;}
+Again $\eps_a=2\max_b\TVD_b$, at the single-zero orbit. Let $\tau$ be the
+first layer at which a walk that jumps with probability $2/n$ per layer, up
+with probability $p=q^2/(q^2+1)$, has gained $D=n-1$.
+\begin{gather}\label{eq:addstrongfront}
+  \boxed{\;
+  \begin{aligned}
+  T(n,q,\eps)&=t_\eps,\qquad 2\Pr[\tau>t_\eps]=\eps,\\[2pt]
+  \Pr[\tau>t]&=\sum_{s\ge D}\frac{D}{s}\binom{s}{\frac{s+D}{2}}\,p^{\frac{s+D}{2}}(1-p)^{\frac{s-D}{2}}
+     \,\Pr\bigl[\mathrm{Bin}\bigl(t,\tfrac{2}{n}\bigr)<s\bigr]
+  \end{aligned}\;}
+  \;+\;O(n)
 \end{gather}
-At the single-zero orbit; $\mathbb E_\pi|u_1^{\rm mix}|$ has no $n$-independent
-limit (\S4) and stays inside the box rather than a number. The mixed sector
+At fixed $\eps$ this is
+$T=\frac{q^2+1}{2(q^2-1)}\,n^2+\frac{z_{\eps/2}}{2v^{3/2}}\,n^{3/2}+O(z_{\eps/2}^2\,n)$,
+$v=\frac{q^2-1}{q^2+1}$. For $\ln(1/\eps)\gg n$ it crosses over to the
+$\eps\to0$ form at fixed $n$,
+\begin{equation}\label{eq:addstrongdepth}
+  T(n,q,\eps)=\frac{\ln\big(A_{\rm mix}/\eps\big)}{\ln\big(1/\lambda_1(n,q)\big)},
+  \qquad A_{\rm mix}=\frac{2\pi q}{q^{2}-1}\;\frac{q^{\,n}\,\mathbb
+    E_\pi|u_1^{\rm mix}|}{n^{3}}\;\big(1+O(n^{-1})\big),
+\end{equation}
+where $\mathbb E_\pi|u_1^{\rm mix}|$ has no $n$-independent limit (\S4). The mixed sector
 dominates the same-sign one by a factor $\sim q^n/\mathrm{poly}(n)$, so it is
 the mixed amplitude here, unlike \S2.2--2.3. Measurable is the same
 quantity, exactly (\texttt{prop:meas}, $k=2$).
@@ -194,6 +212,36 @@ mostly math, with only as much text as the calculation needs.}
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\subsubsection*{At fixed $\varepsilon$: a ballistic front}
+
+With $\Omega=\sum_{ij}|ii\rangle\langle jj|$ and the mixed labels
+$\Pi_1=\Omega/q$, $\Pi_0=I-\Omega/q$, the row $1^{n-1}0$ is
+$q^{1-n}\bigl(\Omega^{\otimes(n-1)}\otimes I-q^{-1}\Omega^{\otimes n}\bigr)$: an
+$I$-arc of one site between two walls, plus $\Omega^{\otimes n}$, which reads $0$
+off $1^n$. A gate on either wall's edge moves that wall one site either way
+with weight $q/(q^2+1)$, so the arc length $D$ jumps by $\pm1$ with probability
+$2/n$ per layer; the arc dies at $D=0$ (into $\Omega^{\otimes n}$) and joins the
+Haar state at $D=n$. With $\gamma(X_1,D)$ the arc's coefficient,
+$e_D=\mathbb{E}_\pi\bigl[q^{\,n-D}[a\equiv1\text{ off the arc}]\bigr]$ and
+$x_H=(q^2-1)/(q^{2n}-1)$, $p=\gamma e_D/x_H$ is a stochastic walk in $D$ (each
+jump outward with probability $q^2/(q^2+1)$), never killed at $D=0$ because
+$e_0=0$. Its survival probability $P$ gives
+\[
+  \eps_a=2P\,R_T,\qquad R_T=\mathbb{E}_\pi\bigl[(1-S/M)^+\bigr]\in[0,1],
+\]
+$S$ the arc sum over runs of ones of $a$ and $M$ its mean: $R_T$ is an $O(1)$
+factor from mass near the absorbing end ($0.51$--$0.96$ measured). So the depth
+is a first passage over $n-1$ sites at rate $2/n$; with $v=\frac{q^2-1}{q^2+1}$,
+\[
+  T(n,q,\eps)=\frac{q^2+1}{2(q^2-1)}\,n^2+\frac{z_{\eps/2}}{2v^{3/2}}\,n^{3/2}+O\bigl(z_{\eps/2}^2\,n\bigr),
+\]
+$z_{\eps/2}$ the standard normal upper $\eps/2$-quantile. For $\ln(1/\eps)\gg n$
+a walk stalled at speed $D/T$ pays the decay rate and this crosses over to
+\eqref{eq:addstrongdepth}, the $\eps\to0$ limit at fixed $n$. The rank-1
+readout $\mathbb E_\pi|u_1^{\rm mix}|$ has no limit for the same reason: it
+weights arcs by where the surviving walk is at $T\to\infty$, which is not where
+it is at the fixed-$\eps$ depth.
 
 \subsection{Relative Error (Strong)}
 
@@ -316,6 +364,30 @@ logarithm is what is known, and \eqref{eq:addstrongdepth}'s three-factor
 product is exact, which is why it is the deliverable and a fitted constant is
 not.
 
+\textbf{At fixed $\eps$ the depth is \eqref{eq:addstrongfront}, not
+\eqref{eq:addstrongdepth}.} The wall-pair walk (exact $2$D dynamics, Monte Carlo
+readout $R_T$) matches the dense $L^1$ curve of $1^{n-1}0$ to $0.4\%$ at
+$n=22..32$, and exact enumeration to $0.1\%$ at $n=11,13$. $T(10^{-3})/n^2$,
+$q=2$:
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$n$ & 22 & 26 & 30 & 32 & 64 & 128 & 256 & 384 \\
+\midrule
+exact (dense; walk for $n\ge64$) & 1.670 & 1.600 & 1.544 & 1.521 & 1.307 & 1.161 & 1.061 & 1.018 \\
+front, $\tfrac56n^2+1.076\,z\,n^{3/2}$ & 1.588 & 1.528 & 1.480 & 1.459 & 1.276 & 1.146 & 1.055 & 1.014 \\
+\eqref{eq:addstrongfront} & 1.816 & 1.722 & 1.649 & 1.618 & 1.356 & 1.187 & 1.075 & 1.027 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The exact curve tends to $5/6$ with the predicted $n^{-1/2}$ approach;
+the front's error is $\approx-2n$ layers and the first-passage form's
+$\approx+3.3n$, both $O(n)$. The gates-per-site coefficient below, $1.733$, is
+the $\ln(1/\eps)\gg n$ limit; at fixed $\eps$ it is $0.833$.
+
 \textbf{The $\operatorname{erf}$ closure diverges here, not merely
 mismatches.} $\mathbb E_\pi|u_1^{\rm mix}|/\operatorname{sd}$ runs $0.368$,
 $0.182$, $0.079$, $0.049$, $0.037$ at $n=8,16,32,48,60$ ($q=2$) against the
@@ -356,6 +428,7 @@ anticoncentration, relative weak & $\dfrac{q^2+1}{(q-1)^2}\ln n$ & $5\ln n$ \\[4
 additive, measurable weak & half the above & $2.5\ln n$ \\[4pt]
 relative strong & $\dfrac{(q^2+1)\ln q}{(q-1)^2}\,n$ & $3.46574\,n$ \\[4pt]
 additive, measurable strong & half the above & $1.73287\,n$ \\
+\quad at fixed $\eps$ & $\dfrac{q^2+1}{2(q^2-1)}\,n$ & $0.83333\,n$ \\
 \bottomrule
 \end{tabular}
 \end{center}

@@ -55,8 +55,8 @@ Depths are in \textbf{layers}, and one layer is one gate.
   & relative   & same as anticoncentration, $+\;394.784/n$ \\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & $P(n)\,\ln\!\big(39.4784\cdot 2^{\,n}/(n^{3}\varepsilon)\big)
-                 + O\big(n^{-1}\ln(n/\varepsilon)\big)$ \\
+  & additive   & $1.66667\,n^{2}+2.15166\,z_{\varepsilon/2}\,n^{3/2}
+                 + O\big(z_{\varepsilon/2}^{2}\,n\big)$ \\
   & measurable & same as additive \\
   & relative   & $P(n)\,\ln\!\big(26.3189\cdot 4^{\,n}/(n^{3}\varepsilon)\big)
                  + O\big(n^{-1}\ln(n/\varepsilon)\big)$ \\
@@ -72,7 +72,10 @@ layers at $q=2$ --- $132.3$, $133.2$, $133.8$ at $n=64,128,192$ --- which does
 not shrink. On the weak rows $\ln A\sim\ln n$ and dropping it stays inside the
 stated error. The relative-weak excess is independent of $\varepsilon$.
 ``Same as additive'' is exact at every $n$ and every depth
-(\texttt{prop:meas} at $k=2$).
+(\texttt{prop:meas} at $k=2$). Additive strong is at fixed $\varepsilon$, a
+ballistic front, with $z_{\varepsilon/2}$ the standard normal upper
+$\varepsilon/2$-quantile; for $\ln(1/\varepsilon)\gg n$ it becomes
+$P(n)\ln\!\big(39.4784\cdot2^n/(n^3\varepsilon)\big)$.
 
 \section{Asymptotic forms in full}
 
@@ -125,8 +128,9 @@ $u_{\text{anti}}\propto F(R)-F(L)-w$.
 One same-sign parity block's spectrum is exactly the $2^{n-1}$ subset sums
 $1-\sum_{k\in S}e_k$, so \eqref{eq:rate} needs no eigensolve at any $n$.
 
-Every notion has this rate and differs only in its amplitude, so each box below
-is $\eps=A\lambda_1^{T}$ solved for $T$. \textbf{$\lambda_1$ is left exact
+Every notion but additive strong has this rate and differs only in its
+amplitude, so each such box below is $\eps=A\lambda_1^{T}$ solved for $T$;
+additive strong at fixed $\eps$ is a first passage (\S2.5). \textbf{$\lambda_1$ is left exact
 throughout Section 2}, and only the amplitude is expanded; the prefactor $P(n)$
 of Section 1 is its expansion, needed there because that table is at fixed
 $q=2$.
@@ -185,19 +189,30 @@ quantity.
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
-Again $\eps_a=2\max_b\TVD_b$.
-\begin{gather}\label{eq:addstrongdepth}
-  \boxed{\;T(n,q,\eps)\;=\;
-    \frac{\ln\bigl(A_{\text{as}}/\eps\bigr)}{\ln\bigl(1/\lambda_1(n,q)\bigr)},
-    \qquad
-    A_{\text{as}}=\frac{4\pi^{2}\,q^{\,n}}{(q-1)^{2}\,n^{3}}
-      \bigl[1+O(n^{-2})\bigr]\;}
+Again $\eps_a=2\max_b\TVD_b$, at the row $01\cdots1$. Let $\tau$ be the
+first layer at which a walk that jumps with probability $1/(n-1)$ per layer,
+up with probability $p=q^2/(q^2+1)$, has gained $D=n-1$.
+\begin{gather}\label{eq:addstrongfront}
+  \boxed{\;
+  \begin{aligned}
+  T(n,q,\eps)&=t_\eps,\qquad 2\Pr[\tau>t_\eps]=\eps,\\[2pt]
+  \Pr[\tau>t]&=\sum_{s\ge D}\frac{D}{s}\binom{s}{\frac{s+D}{2}}\,p^{\frac{s+D}{2}}(1-p)^{\frac{s-D}{2}}
+     \,\Pr\bigl[\mathrm{Bin}\bigl(t,\tfrac{1}{n-1}\bigr)<s\bigr]
+  \end{aligned}\;}
+  \;+\;O(n)
 \end{gather}
-\textbf{This grows like $q^{\,n}$, not $q^{\,2n}$}: the $\ell_1$ readout sees the
-\emph{centered} combination
-$u_{\text{sym}}(b)u_{\text{sym}}+u_{\text{anti}}(b)u_{\text{anti}}$, so its scale
-is $F[n-1]\,m_1/N^{2}$ rather than $F[n-1]^{2}/N^{2}$. Measurable (strong) is the
-same quantity.
+At fixed $\eps$ this is
+$T=\frac{q^2+1}{q^2-1}\,n^2+v^{-3/2}z_{\eps/2}\,n^{3/2}+O(z_{\eps/2}^2\,n)$,
+$v=\frac{q^2-1}{q^2+1}$. For $\ln(1/\eps)\gg n$ it crosses over to the
+$\eps\to0$ form at fixed $n$,
+\begin{equation}\label{eq:addstrongdepth}
+  T(n,q,\eps)=\frac{\ln\bigl(A_{\text{as}}/\eps\bigr)}{\ln\bigl(1/\lambda_1(n,q)\bigr)},
+  \qquad
+  A_{\text{as}}=\frac{4\pi^{2}\,q^{\,n}}{(q-1)^{2}\,n^{3}}\bigl[1+O(n^{-2})\bigr],
+\end{equation}
+which grows like $q^{\,n}$, not $q^{\,2n}$: the $\ell_1$ readout sees the
+centered combination $u_{\text{sym}}(b)u_{\text{sym}}+u_{\text{anti}}(b)u_{\text{anti}}$.
+Measurable (strong) is the same quantity.
 
 %% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
@@ -231,6 +246,41 @@ mostly math, with only as much text as the calculation needs.}
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\subsubsection*{At fixed $\varepsilon$: a ballistic front}
+
+With $\Omega=\sum_{ij}|ii\rangle\langle jj|$ and the mixed labels
+$\Pi_1=\Omega/q$, $\Pi_0=I-\Omega/q$, the row $01\cdots1$ is
+$q^{1-n}\bigl(I\otimes\Omega^{\otimes(n-1)}-q^{-1}\Omega^{\otimes n}\bigr)$: exactly
+one wall, at the bond next to the zero, plus $\Omega^{\otimes n}$, which reads $0$
+off $1^n$. A gate on the wall's edge moves it one site either way with weight
+$h=c$; every other gate leaves it. Its label function is
+$q^k[\text{the $k$ sites on its $\Omega$ side are all }1]$, with $\pi$-mean $e_k$.
+With $\gamma_k$ its coefficient at bond distance $k$ and $p_k=\gamma_ke_k/x_H$, $x_H=(q^2-1)/(q^{2n}-1)$: since
+$e_{k\pm1}/e_k=q^{\mp1}\bigl(1+O(q^{2k-2n})\bigr)$ and $c\,(q+q^{-1})=1$, $p$ is a
+stochastic walk that jumps with probability $1/(n-1)$ per layer, toward the
+far end with probability $p=q^2/(q^2+1)$. $e$ vanishes at the $\Omega^{\otimes n}$
+end, so it is never killed there (a Doob transform); at the far end it is
+absorbed into the Haar state. Writing $P=\sum_kp_k$, its survival probability,
+\[
+  \eps_a=\sum_{l<n}\Pr_\pi[\ell=l]\,\Bigl|\sum_{k\le l}p_k\frac{q^k}{e_k}-P\Bigr|
+  =2P\,R_T,
+\]
+with $\ell$ the run of ones from the wall's side and $R_T$ an $O(1)$ factor
+from walk mass within a few sites of the absorbing end ($0.77$--$0.99$
+measured, $n=32..384$). So the
+depth is a first passage over $n-1$ sites. With $v=\frac{q^2-1}{q^2+1}$ the jump
+count has mean $(n-1)/v$ and variance $(n-1)(1-v^2)/v^3$, and each jump waits a
+geometric $n-1$ layers, so
+\[
+  T(n,q,\eps)=\frac{q^2+1}{q^2-1}\,n^2+\frac{z_{\eps/2}}{v^{3/2}}\,n^{3/2}+O\bigl(z_{\eps/2}^2\,n\bigr),
+\]
+$z_{\eps/2}$ the standard normal upper $\eps/2$-quantile; exactly, $T$ solves
+$2\Pr[\tau>T]=\eps$ for that chain, $\Pr[\tau=s\text{ jumps}]=\frac{D}{s}\binom{s}{(s+D)/2}p^{(s+D)/2}(1-p)^{(s-D)/2}$,
+$D=n-1$, up to $O(n)$ layers. A walk stalled at speed $\beta=D/T$ pays
+$e^{-TI(\beta)}$, and $I(\beta)\to$ the decay rate as $\beta\to0$, so for
+$\ln(1/\eps)\gg n$ this crosses over to \eqref{eq:addstrongdepth}, the
+$\eps\to0$ limit at fixed $n$.
 
 \subsection{Relative Error (Strong)}
 
@@ -287,11 +337,12 @@ anticoncentration, relative weak & $5\,n\ln n$ & $\tfrac{q^2+1}{(q-1)^2}\,n\ln n
 additive, measurable weak & $2.5\,n\ln n$ & half the above \\
 relative strong & $6.93147\,n^{2}$ & $\tfrac{2(q^2+1)\ln q}{(q-1)^2}\,n^{2}$ \\
 additive, measurable strong & $3.46574\,n^{2}$ & half the above \\
+\quad at fixed $\eps$ & $1.66667\,n^{2}$ & $\tfrac{q^2+1}{q^2-1}\,n^{2}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent Both strong rows are $\Theta(n^2)$, and \textbf{their coefficients
+\noindent Every row but the last is the $\eps\to0$ limit at fixed $n$. Both strong rows are $\Theta(n^2)$, and \textbf{their coefficients
 differ by exactly $2$} --- $A_{\text{as}}\sim q^{\,n}$ against
 $A_{\text{rs}}\sim q^{\,2n}$. Saying only that both are $\Theta(n^2)$ hides
 that factor. The weak split is the same shape: the additive amplitude is
@@ -325,9 +376,10 @@ strong one is $\Theta(n)$ and \textbf{does not saturate} --- $1.79\times$ low at
 $n=128$, with the ceiling growing like ${\sim}0.83\,n$ and
 $\exp(-(e_2-e_1)T_{\text{reach}})\to1$. So \textbf{a strong amplitude quoted on
 its own is wrong by a growing factor.} In the \emph{depth} it is $0.2$--$0.34\%$
-strong and $3.4\%$ weak, because the depth is a logarithm of the amplitude ---
-so the rows of Section 1, which are depths, are right to a fraction of a
-percent. The multi-wall levels are in neither figure; in the same-sign sector
+strong and $3.4\%$ weak, because the depth is a logarithm of the amplitude.
+These residuals were never compared with exact data above $n=14$, and for
+additive strong at fixed $\eps$ the row is not right to a fraction of a
+percent: it is off by $10\%$ at $n=32$ and the gap grows (Section~4.5). The multi-wall levels are in neither figure; in the same-sign sector
 they die with $n$ (exact/one-wall $=81.3,\;5.09,\;1.52,\;1.13$ at
 $n=6,8,10,12$), and in the mixed sector they have not been measured.
 
@@ -369,6 +421,30 @@ is the binding cost and stops at $n=64$; the asymptotic form above does not
 depend on it and is verified to $n=192$. Both this row and the relative-strong
 one are $\Theta(n^2)$ with coefficients differing by exactly $2$, and the mixed
 rank-2 truncation applies to both --- the same-sign $16\%/1.41\%$ figures do not.
+
+\textbf{At fixed $\eps$ the depth is \eqref{eq:addstrongfront}, not
+\eqref{eq:addstrongdepth}.} The exact one-wall walk reproduces the dense $L^1$
+curve of the row $01\cdots1$ to $4\times10^{-10}$ at every depth, $n=5..30$, so
+it is the exact curve beyond the dense reach. $T(10^{-3})/n^2$, $q=2$:
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+$n$ & 32 & 64 & 128 & 256 & 384 & 768 \\
+\midrule
+exact (one-wall walk) & 3.018 & 2.617 & 2.329 & 2.129 & 2.041 & 1.928 \\
+front, $\tfrac53n^2+2.152\,z\,n^{3/2}$ & 2.918 & 2.552 & 2.292 & 2.109 & 2.028 & 1.922 \\
+\eqref{eq:addstrongfront} & 3.142 & 2.673 & 2.356 & 2.142 & 2.050 & 1.933 \\
+\eqref{eq:addstrongdepth} & 3.311 & 3.245 & 3.278 & 3.332 & 3.361 & 3.400 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The exact curve tends to $5/3$ with the predicted $n^{-1/2}$ approach.
+The front's error is $\approx-5\,n$ layers and the first-passage form's
+$\approx+3.5\,n$, both $O(n)$, against $T\sim n^2$. \eqref{eq:addstrongdepth}
+tends to $3.466$: it is exact only for $\ln(1/\eps)\gg n$.
 
 \subsection{Relative Error (Strong)}
 

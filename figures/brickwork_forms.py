@@ -35,7 +35,7 @@ families/brickwork/exact_results/compressed/):
     for them.  open: ac = 'diag0' (label 0), relative_weak = 'relative' at b*,
     additive_weak = 'additive' at b*.  periodic: label 0 for all.
   * results/overnight_2026-10-07/brick_open/q2_n*.json (MPS, approximate,
-    n = 320..1536; continuous T, stated within 0.006 layers at eps = 1e-6):
+    n = 64..1536 (64-256 added 2026-10-22, rtol 1e-13 as n=320); continuous T, stated within 0.006 layers at eps = 1e-6):
     T_anti = anticoncentration, T_leader = relative_weak.  Small crosses.
 
 DEPTH PARITY.  The compressed files list every layer T = 1, 2, ...  The open
@@ -56,7 +56,7 @@ with the 'anti' amplitude (a 3-line wrapper checked against T_paper_banded for
 from reference/asymptotics.json.  A few theory.tex equations are re-coded
 literally in selfcheck() and compared with the library.
 
-TABLE (printed to stdout; the run of 2026-10-21 is pasted at the end of this
+TABLE (printed to stdout; the run of 2026-10-22 is pasted at the end of this
 docstring).  Residual = exact - boxed form in layers.  'trend' compares |res| at
 the first and last of the last 4 points of the series: shrinking if |res| fell
 by more than both 0.02 layers and 25% of max(|first|, 0.02), growing if it rose
@@ -65,39 +65,39 @@ minimum 3).
 
     python figures/brickwork_forms.py
 
-Run of 2026-10-21 (exact-S1 = exact - Section-1 form at the largest n of the series):
+Run of 2026-10-22 (exact-S1 = exact - Section-1 form at the largest n of the series):
 
 [open]  residual = exact crossing depth - boxed form, layers
 notion                   eps series    n range #pts  res@n_min  res@n_max    trend: |res| first->last of last 4  exact-S1@n_max
 ac anticoncentration   1e-03 single      44-52    3    -0.0230    -0.0229            flat 0.023->0.023 (last 3)         -1.0592
-ac anticoncentration   1e-03 MPS      320-1536    7    -0.0054    +0.0006                     flat 0.002->0.001         -0.0350
-ac anticoncentration   1e-06 MPS      320-1536    7    -0.0059    -0.0013                     flat 0.003->0.001         -0.0454
-rw relative_weak       1e-03 exact       18-36   10    -0.0205    +0.0355                     flat 0.026->0.036         -1.5052
-rw relative_weak       1e-06 exact       18-36   10    -0.0245    +0.0110                     flat 0.002->0.011         -2.0862
+ac anticoncentration   1e-03 MPS       64-1536   12    -0.0210    +0.0006                     flat 0.002->0.001         -0.0350
+ac anticoncentration   1e-06 MPS       64-1536   12    -0.0143    -0.0013                     flat 0.003->0.001         -0.0454
+rw relative_weak       1e-03 exact        6-36   16    -0.1481    +0.0355                     flat 0.026->0.036         -1.5052
+rw relative_weak       1e-06 exact        6-36   16    -0.1481    +0.0110                     flat 0.002->0.011         -2.0862
 rw relative_weak       1e-03 single      44-52    3    +0.0411    +0.0423            flat 0.041->0.042 (last 3)         -1.0271
-rw relative_weak       1e-03 MPS      320-1536    7    +0.0162    +0.0049                     flat 0.009->0.005         -0.0348
-rw relative_weak       1e-06 MPS      320-1536    7    +0.0095    +0.0023                     flat 0.005->0.002         -0.0451
-aw additive_weak       1e-03 exact       18-36   10    +0.1247    +0.0672                     flat 0.078->0.067         -0.8803
-aw additive_weak       1e-06 exact       18-36   10    +0.1268    +0.0668                     flat 0.081->0.067         -1.4256
+rw relative_weak       1e-03 MPS       64-1536   12    +0.0509    +0.0049                     flat 0.009->0.005         -0.0348
+rw relative_weak       1e-06 MPS       64-1536   12    +0.0264    +0.0023                     flat 0.005->0.002         -0.0451
+aw additive_weak       1e-03 exact        6-36   16    +0.2243    +0.0672                     flat 0.078->0.067         -0.8803
+aw additive_weak       1e-06 exact        6-36   16    +0.2243    +0.0668                     flat 0.081->0.067         -1.4256
 aw additive_weak       1e-03 single      44-52    3    +0.0572    +0.0503            flat 0.057->0.050 (last 3)         -0.5821
-rs relative_strong     1e-03 exact       18-34    9    -0.7156    -0.2198                     flat 0.278->0.220         -0.0234
-rs relative_strong     1e-06 exact       18-34    9    -1.1683    -0.2011                shrinking 0.282->0.201         -0.9233
-as additive_strong     1e-03 exact       18-34    9    -2.3763    -1.7762                     flat 1.914->1.776         +6.4285
-as additive_strong     1e-06 exact       18-34    9    -3.8420    -2.5181                     flat 2.814->2.518        +24.3907
+rs relative_strong     1e-03 exact        6-34   15    -9.0909    -0.2198                     flat 0.278->0.220         -0.0234
+rs relative_strong     1e-06 exact        6-34   15   -17.8253    -0.2011                shrinking 0.282->0.201         -0.9233
+as additive_strong     1e-03 exact        6-34   15    -6.2571    -1.7762                     flat 1.914->1.776         +6.4285
+as additive_strong     1e-06 exact        6-34   15   -14.8925    -2.5181                     flat 2.814->2.518        +24.3907
 
 
 [periodic]  residual = exact crossing depth - boxed form, layers
 notion                   eps series    n range #pts  res@n_min  res@n_max    trend: |res| first->last of last 4  exact-S1@n_max
-ac anticoncentration   1e-03 exact       18-40   12    +0.0000    -0.0002                     flat 0.000->0.000         -0.7437
-ac anticoncentration   1e-06 exact       18-40   12    +0.0000    -0.0000                     flat 0.000->0.000         -0.9935
+ac anticoncentration   1e-03 exact        6-40   18    +0.0000    -0.0002                     flat 0.000->0.000         -0.7437
+ac anticoncentration   1e-06 exact        6-40   18    +0.0000    -0.0000                     flat 0.000->0.000         -0.9935
 ac anticoncentration   1e-03 single      44-52    3    -0.0002    -0.0003            flat 0.000->0.000 (last 3)         -0.5655
-aw additive_weak       1e-03 exact       18-40   12    +0.2130    +0.0823                     flat 0.096->0.082         -0.4013
-aw additive_weak       1e-06 exact       18-40   12    +0.2120    +0.0755                     flat 0.091->0.076         -0.6335
+aw additive_weak       1e-03 exact        6-40   18    +0.5157    +0.0823                     flat 0.096->0.082         -0.4013
+aw additive_weak       1e-06 exact        6-40   18    +0.5157    +0.0755                     flat 0.091->0.076         -0.6335
 aw additive_weak       1e-03 single      44-52    3    +0.0743    +0.0621            flat 0.074->0.062 (last 3)         -0.2975
-rs relative_strong     1e-03 exact       18-40   12    -0.5147    -0.1859                     flat 0.217->0.186         +0.0891
-rs relative_strong     1e-06 exact       18-40   12    -0.6616    -0.1671                     flat 0.195->0.167         -0.4312
-as additive_strong     1e-03 exact       18-40   12    -1.9983    -1.9942                     flat 1.969->1.994         +2.6361
-as additive_strong     1e-06 exact       18-40   12    -2.8355    -2.3553                     flat 2.403->2.355        +11.5391
+rs relative_strong     1e-03 exact        6-40   18    -4.1912    -0.1859                     flat 0.217->0.186         +0.0891
+rs relative_strong     1e-06 exact        6-40   18    -7.9357    -0.1671                     flat 0.195->0.167         -0.4312
+as additive_strong     1e-03 exact        6-40   18    -3.3044    -1.9942                     flat 1.969->1.994         +2.6361
+as additive_strong     1e-06 exact        6-40   18    -7.6221    -2.3553                     flat 2.403->2.355        +11.5391
 """
 import glob
 import json
@@ -406,8 +406,9 @@ def plot(cell, rows, fname):
         nhi = max(n.max() for n in npts)
         log = r['xs'] == 'log'
         if log:
-            lo, hi = 14, (1.9 * nhi if nhi > 100 else 1.5 * nhi)
-            ng = grid(max(16, 0.9 * nlo if nlo > 100 else 16), nhi * (1.0 if nhi > 100 else 1.2), 110)
+            n0 = min(nlo, 16)                     # form lines start at 16, or at the smallest exact n if lower
+            lo, hi = (0.85 * n0 if n0 < 16 else 14), (1.9 * nhi if nhi > 100 else 1.5 * nhi)
+            ng = grid(max(n0, 0.9 * nlo if nlo > 100 else n0), nhi * (1.0 if nhi > 100 else 1.2), 110)
         else:
             lo, hi = 0, 42
             ng = grid(6, 42, 60, log=False)
@@ -433,6 +434,8 @@ def plot(cell, rows, fname):
         for ax in (axL, axR):
             if log:
                 ticks = [16, 20, 24, 32, 40, 48, 64] if hi < 100 else [16, 32, 64, 128, 256, 512, 1024]
+                if lo < 14:
+                    ticks = ([6, 8, 10, 12] if hi < 100 else [8]) + ticks
                 FS.logticks(ax, ticks)
                 ax.set_xlim(lo, hi)
             else:

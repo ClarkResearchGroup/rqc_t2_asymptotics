@@ -448,3 +448,17 @@ were built where none existed (`figures/brickwork_forms.py`, `star_strong.py`, `
 - complete strong rows (identification stops at 64, per-eps fitted O1), relative_strong (two doublings only);
   star relative_strong (residual drifts -0.94 per doubling, form misses a term); PM additive weak (borderline)
   and additive strong (eps-dependent plateau).
+
+---
+
+# 2026-10-22 — gap fill (laptop, all runs far under the 600 s cap)
+
+Gaps came from campaign scope: early dense scans stopped at n<=10-16, cluster/weekend single-row jobs started at
+n=17-19 (cycle/path) and n=18 (brickwork), so the cheap intermediate n were never run. Filled, no file overwritten:
+- cycle zero_same n=11..18; path zero_same n=11..16; cycle probe mixed n=9,10,11,13,14,15,17; path end/middle mixed
+  odd n=5..15. Re-runs of n=22 match the cluster values to 1e-10 or better.
+- brickwork exact all-label max, open and periodic, same and mixed, n=6..16 (compressed route; n=18 re-run bit-identical;
+  dense route agrees to 5e-9). Open MPS leader-label n=64, 96, 128, 192, 256 (chi_max 512, rtol 1e-13; within 0.006 layers).
+- Finding: cycle and path anticoncentration residuals (data minus theory form) grow smoothly with n with no kink
+  (cycle -0.3 at n=11 to +2.3 at n=32; path U-shaped, min +0.5..0.7 near n=16-18, +5.8 at n=32), so the forms do not
+  converge in this range. Brickwork additive_strong offset is large at small n (-6 at n=6) and shrinks into 18..40.

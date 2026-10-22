@@ -3,7 +3,6 @@
 *Long, append-only, timestamped, messy. This file exists so the short documents
 can stay short.*
 
-Nothing yet.
 ## 2026-09-02 argmax_check.py
 
 Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for additive_strong, per sector? (2 row(s), `families/graphs/hypercube/results/argmax_check.json`)
@@ -11,3 +10,318 @@ Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for 
 - n=8 same: single-zero is NOT the argmax: true max T_reach=71 (label: all-zero) vs probe T_reach=51 (ratio 1.392x)
 - n=8 mixed: single-zero (this site) IS the argmax (T_reach=92, tied with the global max)
 
+## 2026-10-21 exact curves, certified argmax, spectra, audit rounds 1-2 (n = 4, 8, 16; n = 32 running)
+
+Consistent with the 2026-09-02 entry above: n=8 same b=0 is the same-sector
+argmax (70.09 here; "71" there is the integer-rounded reach), n=8 mixed probe is
+the mixed argmax.
+
+**Labels.** "exact dense" = float64 dense `2^n` deviation-gauge propagation of
+one row, no fit, no truncation. "exact lumped" = same row propagated on the
+`Stab_Aut(b)`-orbit chain (b=0: `Aut(Q_m)`, 402 orbits at n=16; single-zero:
+vertex stabiliser, 3984 orbits at n=16), agrees with dense to <= 7e-13 rel.
+Units: L1 = sum_a |K^T(b,a) - pi(a)| = 2 TVD; rel = max_a |.|/pi(a); diag =
+|.|(b)/pi(b); T in layers = gates. `q = 2`. Rows: same b=0 (all-zero label);
+mixed single-zero `b = (1<<n) - 2` (hypercube is vertex-transitive, so any
+single zero is equivalent).
+
+### Coordinator edits to `families/graphs/cycle/exact_dense.py`
+
+- `--family hypercube` added (choices, docstring; probe row `b=(1<<n)-2`).
+- `--also-rel R`: a non-`zero` row stops only when L1 < `--stop-l1` AND rel < R.
+- Default behaviour unchanged (audit: path n=10 end/mixed, path n=10 zero/same,
+  cycle n=9 probe/mixed give bit-identical curves, all keys equal except
+  `wall_s`, `peak_mem_MB`).
+- Open (audit F-hc-2): the JSON records only `reached_stop`, not the stop flags
+  (`stop_l1`, `stop_rel`, `also_rel`, `tmax`); `peak_mem_MB` is `ru_maxrss/1024`,
+  which is bytes on macOS, so the stored ~1.2e5 "MB" is ~117 MB. Not fixed:
+  the edit would change the JSON bytes while the path n=32 chain runs.
+- The n=4,8,16 curves were run with non-default stops: T_final = 115 / 279 / 481
+  (same b=0), 136 / 336 / 643 (mixed), final E down to 1.7e-13 (same), 2.7e-15
+  (mixed L1) at n=16.
+
+### Named rows, `T_reach` [exact dense; `results/exact_dense/*.json`, `argmax_orbits.json` reference_rows]
+
+eps in L1 (= 2 TVD) units for L1, ratio units for rel/diag. Log-interpolated
+between integer T. The mixed single-zero curves reproduce
+`results/exact_addstrong.json` (n=16: 205.04449263570748 there vs 205.0444926357071).
+
+| row | n | readout | 1e-1 | 1e-2 | 1e-3 | 1e-6 |
+|---|---|---|---|---|---|---|
+| same b=0 | 4 | L1 | 8.34 | 17.75 | 27.16 | 55.37 |
+| | | rel | 10.60 | 20.01 | 29.41 | 57.63 |
+| | | diag | 7.63 | 17.04 | 26.44 | 54.66 |
+| same b=0 | 8 | L1 | 25.74 | 47.91 | 70.09 | 136.62 |
+| | | rel = diag | 34.41 | 56.59 | 78.77 | 145.29 |
+| same b=0 | 16 | L1 | 53.03 | 90.21 | 126.74 | 235.64 |
+| | | rel = diag | 82.38 | 117.87 | 153.88 | 262.56 |
+| mixed single-zero | 4 | L1 | 13.15 | 22.56 | 31.96 | 60.18 |
+| | | rel = diag | 20.90 | 29.93 | 39.18 | 67.32 |
+| mixed single-zero | 8 | L1 | 45.83 | 69.14 | 91.70 | 158.42 |
+| | | rel = diag | 89.65 | 111.44 | 133.48 | 199.93 |
+| mixed single-zero | 16 | L1 | 119.00 | 163.66 | 205.04 | 322.49 |
+| | | rel = diag | 318.51 | 354.28 | 390.14 | 497.99 |
+
+(Same b=0 n=4: rel and diag differ; n >= 8 they coincide. The exact_dense JSONs
+list `T_reach` only at eps = 1e-1, 1e-2, 1e-3 (their curves go to ~1e-13); the
+1e-6 column is from `argmax_orbits.json` `reference_rows`.)
+
+Late behaviour (corrected; the coordinator's brief values in the left column):
+
+| quantity | brief | exact | status |
+|---|---|---|---|
+| mixed late lambda, n=4 / 8 | 0.782843 / 0.901376 | 0.7828427 / 0.9013752 | n=8 brief value is pre-asymptotic (overshoot 8e-7) |
+| mixed late lambda, n=16 | 0.940075 | **0.9384799196** | brief value is the L1 per-step ratio at T~510 (0.94007), 0.93959 at T=642; not a decay rate |
+| mixed late rel/L1, n=4 / 8 | 5.74 / 74.3 | 5.742 / 74.30 | converged |
+| mixed late rel/L1, n=16 | 3.79e4 | **1.214e4** | 3.44e4 at T=643 (dense, not converged), 2.27e4 at T=1000, 1.44e4 at T=2000, 1.214e4 at T=8000 [exact lumped]; 12138.07 from spectral amplitudes (audit, independent) |
+| same b=0 late lambda, n=4 / 8 / 16 | 0.782843 / 0.901375 / 0.938480 | = lambda_1 | agree |
+| same b=0 rel/L1 at T_final, n=4 / 8 / 16 | -- | 1.739 / 2.462 / 5.522 | local rate flat to 1e-3 well before T_final (n=16: from T=166 L1, 194 rel/diag); diag/L1 at n=4 is 0.8395 |
+
+Mixed n=16 mechanism: two modes split by 1.3e-3, even-block 0.938480 and
+odd-block 0.937281, both visible at the label with opposite-sign L1
+coefficients (+2829, -3093); D(r=1) = 0.020, kappa_C ~ 22.4. Local rate flat to
+1e-3 from T = 2456 (L1, E~1e-64) and 2365 (rel/diag, E~1e-57); to 1e-2 from
+T = 933 (L1, E~1e-22) and 399 (rel/diag, E~1e-3.3) [exact lumped, 3984 orbits;
+audit reproduced all four]. At the end of the dense run r_loc is 1.9% below
+r = -ln(lambda_1) = 0.0634938 for L1 and 0.65% above for rel/diag. A 21-point
+window (T 622-642) of mixed n=16 L1 is flat to 1e-3 against itself, at 0.06228:
+1.9% off the true rate. PATTERN 15 truncation is not licensed at mixed n=16.
+Flat-from-T table (|r_loc/r - 1| < 1e-3 through T_final; "L1 / rel-diag"):
+
+| row | n=4 | n=8 | n=16 |
+|---|---|---|---|
+| same b=0 | 4 / 5 (diag 4) | 24 / 23 | 166 / 194 |
+| mixed single-zero | 14 / 59 | 142 / 162 | none / none |
+
+The tails at n=16 (1.7e-13 same, 2.7e-15 mixed L1) are below the raw-gauge
+floor 2^n * 2.2e-16 = 1.4e-11; dense and lumped agree to <= 6.5e-13 rel there and
+r_loc does not collapse, so no floor artefact.
+
+### Certified argmax over ALL labels [exact dense per `Aut(Q_m)`-orbit representative; `argmax_orbits.json`]
+
+Orbit counts (Burnside, audit): `Aut(Q_4/Q_8/Q_16)` 6 / 22 / 402 same-sector;
+5 / 21 / 401 mixed (all-ones/identity-Pauli label excluded, pi = 0, contributes
+exactly 0). Equivariance gate: T_reach of every label equals its representative's
+to <= 1e-15 (exhaustive n=4, 8; 10 random labels n=16); a non-automorphism swap
+gives 0.22, so the gate can fail. Tie counts are in **labels**.
+
+T at eps = 1e-3, L1 / rel / diag:
+
+| n, sector | argmax orbit (labels) | T | runner-up (labels) | gap |
+|---|---|---|---|---|
+| 4 same | checkerboard (2): zeros on one bipartition class | 30.13 / 32.39 / 32.39 | all-ones, all antisymmetric (1) | 1.20 / 1.20 / 2.40 |
+| 8 same | b=0 (1) | 70.09 / 78.77 / 78.77 | checkerboard (2) | 4.91 / 4.91 / 9.82 |
+| 16 same | b=0 (1) | 126.74 / 153.88 / 153.88 | all-ones (1) for L1, rel; single-one (16) for diag | 10.75 / 11.38 / 18.93 |
+| 4 mixed | single-zero (4) | 31.96 / 39.18 / 39.18 | adjacent zero pair (4) | 5.26 / 5.16 / 9.91 |
+| 8 mixed | single-zero (8) | 91.70 / 133.48 / 133.48 | adjacent zero pair (12) | 10.18 / 10.32 / 20.56 |
+| 16 mixed | single-zero (16) | 205.04 / 390.14 / 390.14 | adjacent zero pair (32) | 22.64 / 27.34 / 54.57 |
+
+- Argmax orbit identical at eps = 1e-1, 1e-2, 1e-3, 1e-6 in every cell (grid
+  only). Audit extended the deciding pairs with exact lumped tails to
+  eps = 1e-20: n=16 odd class, single-one minus single-zero converges to
+  +0.217 / +0.217 / +0.433 (L1/rel/diag), a near-tie (~0.2% of T) that never
+  flips; even class, b=0 minus all-ones: 11.057 / 11.057 / 22.113. Other orbits
+  were not followed below 1e-6. Open (F-hc-7): record `margin_eps_to_0` in the JSON.
+- Is b=0 / single-zero the argmax? Mixed single-zero: yes at every n, readout,
+  eps. Same b=0: no at n=4 (checkerboard slower by 2.98 in L1 and rel, 5.95 in
+  diag), yes at n=8, 16. (Older exact_addstrong "same" probe `b=(1<<n)-2` is an
+  odd-class row: 10.81, 50.65, 115.05 at n=4, 8, 16, not the sector argmax.)
+- rel and diag T agree at the argmax in all 12 closed-class cells at all four
+  eps; per-row curves differ off the argmax (PATTERN 7).
+- Parity split, same sector (even and odd are closed classes, each with its own
+  pi). Even argmax: b=0 at n=8, 16; checkerboard at n=4. Odd argmax: single-one
+  for rel/diag at all n and for L1 at n=4, 16; at n=8 the odd L1 argmax is a
+  3-zero orbit (8 labels, no edges inside the zero set, gap 0.38 to
+  single-one). Odd T(1e-3) L1 / rel: 19.37 / 21.61, 51.12 / 58.07,
+  115.60 / 134.94 at n=4, 8, 16; even is slower, so the sector max is the even class.
+- Parity, mixed sector: the layer leaks 0.6 row mass across popcount parity, so
+  even/odd are label-subset maxima, not closed classes. Odd subset contains
+  single-zero (global argmax). Even-subset argmax is the adjacent zero pair
+  (orbit sizes 4, 12, 32), T_L1 = 26.70 / 81.51 / 182.41 at n=4, 8, 16.
+
+### Collapse check, n=4, 8 [exact dense explicit K^T; `collapse_check.json`]
+
+- max over (b,a) of |K^T/pi - 1| equals max over b of the diagonal readout at
+  every T in all six blocks (same even, same odd, mixed; n=4, 8): ratio 1.0 to
+  rounding; Gram min eigenvalue / dmax >= -2.4e-14; detailed balance residual
+  <= 3.5e-17; lambda_min of the layer >= -1.7e-16. This is forced by
+  lem:gramcollapse given PSD layers (a convex mix of PSD projectors, i.i.d.
+  word), so it is a regression guard, not independent evidence (F-hc-5).
+- Gauge: the recursion D_{T+1} = D_T K needs a row re-projection every step;
+  without it noise / small pi gave spurious violations of 1e-5 to 7e-3 at late T.
+
+| block | diagonal argmax by T |
+|---|---|
+| n=4 same even | all-ones at T=1, checkerboard from T=2 |
+| n=4 same odd | single-zero for T <= 4, single-one after |
+| n=8 same even | all-ones (T <= 3), antipodal zero-pair orbit (2 zeros, 4 labels) (T=4-6), checkerboard (7-16), b=0 from T=17 (dmax = 0.61) |
+| n=8 same odd | single-one from T=16 |
+| n=4, 8 mixed | single-zero at all T |
+
+(The argmax report called the T=4-6 n=8 orbit a "6-zero orbit"; the JSON and
+the audit's independent K8 give the 2-zero antipodal pair, audit F-hc-4.)
+Off-diagonal pairs inside the argmax tie set reach the same value at late T
+(rank-1 tail); their excess over the diagonal is never above rounding.
+
+### Spectra [`spectrum.py`, `results/spectrum.json`]
+
+Routes: n=4, 8 exact dense eigendecomposition of the symmetrised blocks;
+n=16 labels exact orbit-chain eigendecomposition (Aut for b=0, vertex
+stabiliser for single-zero); n=16 same-sign global spectrum exact (translation
+group Z_2^4 momentum blocks, dense per block, full multiplicities). ARPACK
+(k=40, residual <= 9e-15) is approximate and truncates 1 multiplet in same0, 2
+in same1, so no ARPACK multiplicities are quoted. Mixed spectrum = the two
+same-sign blocks stacked (prop:mixedparity, [DERIVED]); checked on the full
+multiset at n=4, 8 (<= 2.4e-15 / 7.9e-15) and, by audit round 2, at n=16
+(65535 mixed eigenvalues plus the absorbing label = even + odd, 1.1e-14).
+`spectrum.json` still tags the n=16 mixed spectrum "conditional" (F-hc-5, open).
+
+Gates: kernel from `apply_layer` vs independent 4x4 edge-kernel construction
+<= 2.8e-16; detailed balance <= 2e-19, spectrum real in [0,1] (min -4.5e-17);
+unit eigenvalues exactly 2 per sector (one per parity block in same-sign; one in
+the mixed block plus the absorbing all-ones label); lumped vs dense masses
+<= 2.6e-15 over layers 1-50; spectral reconstruction of the row vs propagation
+<= 1.6e-12; n=4 spectrum equals `graphs/cycle`'s closed form (Q_2 = C_4), 5.6e-16.
+
+Distinct non-unit levels (multiplicity), k = Hamming weight of the translation character:
+
+| n | block | levels |
+|---|---|---|
+| 4 | even | 0.782843(1), 0.5(4), 0.217157(1), 0(1); i.e. 0.5 +- 0.2 sqrt2 |
+| 4 | odd | 0.7(2), 0.5(2), 0.3(2), 0(1) |
+| 8 | even | 0.901375(1,k0), 0.833345(3,k1), 0.803695(3,k2), 0.791493(2), 0.781054(1), 0.75(1,k3), ... |
+| 8 | odd | 0.862030(1,k0), 0.861172(3,k1), 0.802642(3), 0.773553(3), 0.75(1), ... |
+| 16 | even | 0.9384799196(1,k0), 0.923274(4,k1), 0.908493(6,k2), 0.908330(1,k0), 0.892364(4,k3), 0.883357(3), 0.879522(4), 0.875(1,k4), ... |
+| 16 | odd | 0.9372807753(1,k0), 0.923879(4,k1), 0.908454(6,k2), 0.895091(4), 0.892361(4,k3), 0.888648(1), 0.875(1,k4), ... |
+
+Distinct levels at n=16: 6427 / 6568 (the two parity blocks; audit's independent
+momentum-block spectrum matches `spectrum.json` top 40 to 5.6e-15, with the
+same C(m,k) x small-integer shell multiplicities).
+Sector spectra: the two sectors have equal full multisets; mixed levels are the
+union of the two parity blocks (n=16: 0.938480 from even, 0.937281 from odd).
+n(1 - lambda_1) = 0.869, 0.789, 0.984 (even block and mixed); 1.200, 1.104,
+1.0035 (odd block) at n = 4, 8, 16. Non-monotone because the even block dips at n=8.
+
+- Exact eigenvalue 1 - 2/n: f(a) = sum_v (-1)^{|v|} 1[a_v = 1]; each edge gate
+  annihilates the edge-antisymmetric part g(a_v) - g(a_w), so K f = (1 - d/|E|) f
+  = (1 - 2/n) f for any d-regular bipartite graph under an edge-uniform layer,
+  both sectors [DERIVED, audit F-hc-6]; verified ||Kf - (1-2/n)f|| = 8.9e-16
+  (same), 6.7e-16 (mixed) at n=8. That it is the TOP of the `t = 1^m` momentum
+  block is [VERIFIED n=4, 8, 16], not derived.
+- Even/odd top splitting: 0.083, 0.039, 0.0012 at n=4, 8, 16 (relative 0.106,
+  0.044, 0.0013); 7.6e-8 at n=32 in the Aut-trivial sector (audit, exact
+  lumped). Signed shell-top splitting (even minus odd), n=16, k=0..4:
+  +1.20e-3, -6.05e-4, +3.9e-5, +2.9e-6, 0. The odd block is on top in the k=1
+  shell, so "odd slower nowhere" holds for the block tops only (F-hc-11).
+- Multiplicities are C(m,k) times a small integer (momentum shell k = the S_m
+  permutation module on k-subsets); full Z_2^m x| S_m irreps not decomposed.
+- Not free-fermion at m=3 (tested only an even-subset-sum ansatz with 8 free
+  levels: fails at n=8 by 4e-2 in both parities; the cycle fits to 7e-15).
+- No linear band: shell-top differences at n=16 are 0.0152, 0.0148, 0.0161,
+  0.0174 (not constant in m - 2k).
+
+Per-label visibility [exact lumped / dense; "vis" = level has weight at the
+label; amplitude floor 1e-6 * L1(0) for lambda_next, D, kappa_C]. c_E = spectral
+weight, A_L1 / A_diag = coefficient of lambda^T in L1 / diag; D(r=1) =
+ln(lambda_1/lambda_next) / ln(1/lambda_1) (recomputed here from the listed
+levels: 5.24, 0.457, 1.38, 0.430, 0.514, 0.020 for n=4..16, 0.814 at n=32):
+
+| n | label | lambda_1 (vis) | c_E / A_L1 / A_diag | lambda_next, D(1) |
+|---|---|---|---|---|
+| 4 | b0 same | 0.782843 | .386 / .771 / .648 | 0.2172, 5.24 |
+| 4 | single-zero mixed | 0.782843 | .169 / 2.50 | 0.7, 0.457 |
+| 8 | b0 same | 0.901375 | .711 / 1.448 / 3.56 | 0.78105, 1.38 |
+| 8 | single-zero mixed | 0.901375 | .047 / 13.9 | 0.86203, 0.430 |
+| 16 | b0 same | 0.9384799 | .348 / 3.147 / 17.4 | 0.90833, 0.514 |
+| 16 | single-zero mixed | 0.9384799 | .024 / 2829 | 0.937281, **0.020** |
+
+At n=16 b=0 sees only the k=0 levels (k=1..4 shells have c_E = 0 exactly by Aut
+symmetry); single-zero mixed has c_E >= 3.7e-3 for each of the top 11 levels,
+its 0.88336 (k=0, x3) level is invisible, and its c_E noise floor is ~1e-20.
+n=4 single-zero same-sign (odd) label: top visible level 0.5, the global top 0.7
+(x2) has zero weight there. n=16 single-zero same-sign (odd): lambda_1 =
+0.937281 (global multiplicity 1, c = 6.7e-9), next 0.923879 (D = 0.22).
+Handover depth (PATTERN 24) for the mixed n=16 pair: s = 3672 at eta = 0.01,
+R = 1.095 (spectrum.py:335).
+
+### b=0 at n=32 [exact lumped `Aut(Q_5)` chain, 616126 even orbits = Burnside; audit round 2, scratchpad code, NOT in the repo]
+
+| quantity | value |
+|---|---|
+| lambda_1 | 0.966917811228085 |
+| next visible level, D(1) | 0.940802861, 0.814 |
+| D(1) over n=4, 8, 16, 32 | 5.24, 1.38, 0.514, 0.814 (reverses; the spectrum report's "one-mode truncation at b=0 fails near n=32" is refuted) |
+| rel/L1 asymptote | 6.996669 |
+| diag(T=1) | 4478.7325388265 |
+| T_L1 at eps 1e-1 / 1e-2 / 1e-3 / 1e-5 / 1e-10 | 111.3605 / 180.6618 / 249.2273 / 386.1364 / 728.3579 |
+| T_rel = T_diag at the same eps | 173.5772 / 239.1540 / 307.1548 / 443.9666 / 786.1858 |
+| local rate flat to 1e-3 from | T = 231 (L1), 336 (rel/diag) |
+
+Mixed n=32: even and odd Aut-trivial tops are 0.966917811228085 and
+0.966917735517532 (split 7.6e-8, D = 2.3e-6), so for any accessible depth the
+pair decays as one mode; the k >= 1 shells at n=32 and the mixed single-zero
+next visible level were not computed. No exact reference exists for hc_p32 (the
+S_5-lumped chain has ~3.6e7 orbits, ~46 GB).
+
+### n=32 cluster jobs (campus cluster; running, not touched)
+
+- `hc_z32` = job 11719320: same sector, row b=0, `--stop-rel` as in
+  `cluster/tasks_graphs/hypercube_dense.txt` line 1 (local file reads 1e-5 at
+  the time of this entry; the cluster copy was not checked; an earlier local
+  edit set 1e-10, which the audit showed buys nothing for lambda_1). The JSON
+  does not record the applied stop; read it from `curve.rel[-1]`. Acceptance:
+  agree with the b=0 n=32 table above to <= 1e-8 relative before quoting
+  (F-hc-9); quote lambda_1 from it only if flat against a reference rate not
+  taken from the same curve. Audit prediction, not yet checked on the landed
+  JSON: at the old stop (T~444) r_loc is within 2.8e-6 (L1) and 5.1e-5 (rel)
+  of lambda_1; the exact value above is the reference (F-hc-3 withdrawn).
+- `hc_p32` = job 11719321: mixed sector, row single-zero, `--stop-l1 1e-4
+  --also-rel 1e-4`. Quote T_reach only; no late lambda and no late rel/L1 (the
+  n=16 analogue is pre-asymptotic until T~2400; F-hc-1, F-hc-10).
+- Results land in `results/exact_dense/hypercube_{zero_same,probe_mixed}_n32.json`.
+
+### Audit status (Adam Auditor, 2026-10-21; findings in `auditor_suggestions.md`, all still OPEN there)
+
+Round 1: the numbers above are reproduced by routes sharing only the moment-
+operator definition and the label projectors (full two-replica Weingarten
+oracle at n=4, own propagator and edge list, own 384-element Aut(Q_4) with
+Burnside counts, own Aut and Stab lumped chains, own eigsh). Gates passed:
+oracle <= 5.6e-16 (n=4; n=8 factorised, 2.8e-16); corruption rejected (0.17-1.0);
+ergodic class (rank K_Haar = 2, all-ones row exactly delta); route overlap
+(all six dense curves to 9.4e-14; full argmax at n=4, 8, 16, 803 orbits at n=16,
+to 2.6e-14, 0 of 36 summary cells disagree); curve floor / liveness; collapse
+(a regression guard); `exact_dense.py` default behaviour unchanged.
+Round 2: full n=16 momentum-block spectrum (6427 / 6568 distinct levels per parity block) and the
+mixed = even + odd multiset reproduced; exact n=32 b=0 chain (above); corrupted
+flip target in the lumped chain raises detailed-balance asymmetry 2.8e-17 -> 9.4e-3.
+Not checked: n=32 dense jobs; q != 2; non-factorised oracle beyond n=4; the
+k >= 1 shells at n=32.
+Applied in these notes (the code and JSON text are unchanged): F-hc-1 (late
+lambda and rel/L1 relabelled), F-hc-4 (antipodal zero pair), F-hc-6 (derivation
+of 1 - 2/n, eta and R for the handover), F-hc-8/9/10 (n=32 reference and job
+rules), F-hc-11 (signed splittings, all four band differences). Open on the
+code/JSON side: F-hc-2 (stop flags, `peak_mem_MB`), F-hc-5 (assumption labels in
+`argmax_orbits.py` meta and `spectrum.py` tags), F-hc-7 (`margin_eps_to_0`).
+
+### PATTERN.md defects reported by the implementers (facts that sent them to `theory/` or other code)
+
+1. PATTERN 7: does not say the collapse is per closed class C with pi_C and
+   u = K^T/pi_C - 1, nor that A1'' means PSD of Phi^T - Phi_Haar at depth T
+   (needed `theory/convergence_reductions.tex`, lem:gramcollapse); does not say
+   the mixed sector has no popcount-parity blocks.
+2. PATTERN 6, 7: do not say the mixed class carries both parity blocks' spectra
+   or that its unit count is 2 (block + absorbing label) (needed
+   prop:mixedparity).
+3. PATTERN 17: does not define c_i for an L1 or rel readout, nor that kappa_C is
+   basis-dependent inside an exact multiplet (convention: f = sign of the top
+   mode's row at late time).
+4. PATTERN 15: no numeric floor for "has amplitude at the label" (used
+   1e-6 * L1(0), from `families/graphs/tree/pattern_run.py`).
+5. PATTERN 24: does not define R_r (took the A_L1 ratio from the same tree file).
+
+### Compute record (one thread per process, laptop)
+
+Dense curves 0.1-0.4 s (n=4, 8), ~1.1 s each (n=16 single-row, to the stops
+above); argmax n=4, 8 under 1 s, n=16 as 4 parallel chunks of 98 s (same) and
+136 s (mixed) wall each; `validate` 19 s, `rloc` 15 s, `collapse` 2 s; spectrum
+total ~70 s (n=16 lumped ~45 s). All under the 600 s run cap.

@@ -1,0 +1,2 @@
+$PY families/graphs/cycle/exact_dense.py --family hypercube --n 32 --sector same --row zero --stop-rel 1e-5 --outdir families/graphs/hypercube/results/exact_dense
+$PY families/graphs/cycle/exact_dense.py --family hypercube --n 32 --sector mixed --row probe --stop-l1 1e-4 --also-rel 1e-4 --outdir families/graphs/hypercube/results/exact_dense

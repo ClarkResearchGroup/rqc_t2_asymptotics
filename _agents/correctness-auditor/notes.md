@@ -3585,3 +3585,139 @@ independent variable is unfalsified, not verified.** Where the compute is
 cheap (here: seconds per extra doubling), push the range before trusting the
 word "slowly" — it is doing the same evidentiary work as "eventually" and
 costs nothing to falsify here.
+
+## Hypercube round 1, 2026-10-21 — a "late" value is a property of where the run stopped, and amplitudes converge D-times slower than rates
+
+*Scope: `families/graphs/hypercube/{argmax_orbits,spectrum}.py`, their JSONs,
+the `exact_dense.py --family hypercube/--also-rel` diff. Filed F-hc-1..7 in
+`families/graphs/hypercube/auditor_suggestions.md`. Everything was checked by
+an independent route: a full two-replica Weingarten oracle at n=4, my own
+numba propagator, my own Aut/Stab lumped chains, and eigsh on my own operator.
+The Implementers' numbers all survived. The defects were in the
+coordinator's "known facts" and in provenance.*
+
+**The quantity that was wrong is one nobody flagged: a late amplitude ratio,
+not the late rate.** The Implementers caught that the coordinator's n=16
+mixed "late λ = 0.940075" was pre-asymptotic: the rate is off by 1.9% at the
+end of the dense curve. The same curve's "late rel/L1 = 3.79e4" is off by
+**3.1×** from its asymptote of 1.214e4, and nobody flagged that. The reason
+generalises. With two visible modes and x = (A₂/A₁)(λ₂/λ₁)^T:
+- the local rate errs by ≈ D·|x|, where D = ln(λ₁/λ₂)/ln(1/λ₁);
+- any amplitude or ratio-of-readouts errs by ≈ |x|.
+
+> **When D is small, a local rate that looks converged to 2% can sit next to
+> an amplitude that is off by a factor of 3 at the same depth.** Never certify
+> an amplitude, or a ratio of two readouts, by the flatness of the rate. Check
+> it against the lumped/spectral asymptote. Here D = 0.02, so the rate
+> suppresses x by 50× and the amplitude does not.
+
+**Where to expect it:** wherever `prop:mixedparity` puts the even-block and
+odd-block tops at one mixed label with opposite-sign L1 coefficients. Here
+that was κ_C = 22. The same-sign even/odd splitting predicts it before any
+mixed run: 0.083, 0.039, 0.0012 at n = 4, 8, 16. The n=4 and n=8 values were
+converged, which made the n=16 value read as the next point on a trend. That
+is the tenth shape again: a converged small-n column lends its status to the
+unconverged large-n entry.
+
+**A self-flat window is not flatness.** The Implementer found a 21-point
+window at the dense end flat to 1e-3 against itself and 1.9% off the true
+rate. Flatness must be measured against a reference the curve did not
+produce.
+
+**Positive, and worth making the default:** an exhaustive orbit argmax is
+cheap to re-run independently. 803 orbit representatives at n=16, all
+readouts and 4 eps, took ~250 s on 4 threads with a batched numba kernel of
+my own. It matched to 2.6e-14 with all 72 summary cells identical. Rebuilding
+the group from scratch (384 elements, checked edge-preserving) and checking
+counts against Burnside (402/3984) took 2 s. For a "certified argmax" claim,
+redo the certificate rather than spot-checking it.
+
+**Method note:** the stop rule of a cheap exact run decides which "late"
+numbers exist. The `exact_dense` JSON does not record its stop flags (F-hc-2),
+so the depth a late value was read at cannot be recovered from the file.
+
+## Hypercube round 2, 2026-10-21 — my own prospective risk was a three-point trend, and the coordinator spent cluster time on it
+
+*Scope: the round-1 "could not check" list. Filed F-hc-8..11; withdrew F-hc-3.*
+
+**The incident.** In round 1 I filed F-hc-3, a *risk*: D(1) at b=0 falls 5.24,
+1.38, 0.51 over n=4,8,16, so the n=32 tail might not isolate λ₁. The
+coordinator acted on it within minutes and moved a running cluster job's stop
+from rel<1e-5 to 1e-10, which is +77% layers at n=32. In round 2 I built the
+exact Aut(Q₅)-lumped chain at n=32: 616k orbits, about 3 minutes on 4
+threads. It gives **D(1) = 0.814**, so the trend reverses. The old stop was
+already flat to 5e-5. Two lessons:
+- **A risk filed by the auditor is read as a fact by whoever acts on it.** If
+  the risk rests on an extrapolation, say so in the title. Price the check
+  that would settle it; here that was 3 minutes of laptop time, cheaper than
+  the cluster change it triggered.
+- **This is the tenth shape again, committed by me.** Three monotone points
+  are not a trend. The amplitude ratio at the label also moved by 10× (c₂/c₁ =
+  1.1 → 11.6), and nobody would have predicted that from n ≤ 16.
+
+**The splitting I called "worse at larger n" is better for the rate.**
+- The even/odd top splitting is 0.083, 0.039, 0.0012, **7.6e-8** over n=4..32.
+- When the splitting δ satisfies δ·T ≪ 1 over every accessible T, a
+  near-degenerate pair decays as one mode.
+- The bad case is an *intermediate* splitting, where the separation falls
+  inside the accessible window. Here that was n=16 (D=0.02).
+- The rule: for a two-mode pathology, compute the separation depth
+  1/ln(λ₁/λ₂). Compare it with the depths anyone will ever read. Do not
+  extrapolate "smaller gap means worse".
+
+**Cheap exact references exist past the dense limit, for symmetric rows.**
+- b=0 is fixed by all of Aut, so the lumped chain is about 2^n/|Aut|.
+- Canonicalisation with byte lookup tables (tab[byte, value, g], g
+  contiguous), early-exit canonical enumeration and Burnside validation took
+  52 s + 111 s + 17 s at n=32.
+- Detailed balance of the lumped chain w.r.t. |orbit|·π is the corruption
+  detector: one redirected target gives an asymmetry of 9e-3, against 1e-17
+  clean.
+- Before trusting a cluster run's "λ₁", ask whether its row has a big
+  stabiliser.
+
+**Pencil beats flatness for λ₁ on positive-sum readouts.** The diag readout is
+Σ cᵢλᵢ^T with cᵢ ≥ 0. A 4-mode matrix pencil on 120 layers recovers λ₁ to 1e-8
+where r_loc is off by 1e-3. L1 is unsuitable until its sign pattern freezes.
+
+**Verified this round, so it is not re-done next time:**
+- the full n=16 hypercube spectrum: all 16 momenta, 6427/6568 levels, S_m
+  equivalence, and the mixed multiset = even ⊎ odd to 1e-14.
+
+## Hypercube round 3, 2026-10-21 — a reduction licensed for one query row was reused for the next row the code needed
+
+*Scope: the `lumped_aut.py` port of my round-2 scratch. Filed F-hc-12..15.*
+
+**The port is right. Its one wrong number came from my scratch.**
+- The n=32 reps, stabilisers and CSR chain equal my scratch entry by entry,
+  to 1.1e-16.
+- The curve is bit-identical on re-run.
+- λ₁ (even and odd) is confirmed by power iteration to 1.6e-15, independent
+  of Lanczos.
+- The defect is in the odd-class "visible / λ_next / D1 / c" fields. The
+  Aut-invariant spectrum licenses those only at an Aut-FIXED row. The odd
+  class has no such row, so a weight-1 label was chosen, and its stabiliser
+  is |G|/n. The licence was in the module's own label ("the modes visible at
+  an Aut-fixed row"), and the second row broke it silently.
+- At n=16 the true D1 there is 0.222, against the recorded 0.823: a k=1
+  shell mode sits above the recorded λ_next. c was |O| times too big, which
+  is C1 class 1 again.
+- My scratch had the same field (D1 at argmax Π for PAR=1). I never quoted
+  it, but the port copied it. **A field I compute and don't quote still
+  ships when someone ports the code.** Audit my own scratch outputs field by
+  field before handing them over as a reference.
+
+**The check that catches it is one line, and it was in the sibling
+function.** `run_curve` asserts `stab[b] == ng`. `run_spec` does not. For any
+symmetry-reduced readout at a query row, compare |Stab(b)| with the order of
+the group that was reduced by. If they differ, the mode set is incomplete
+(PATTERN 15).
+
+**"Independent implementation" is not "route overlap".** Two codes sharing
+no repo path agreed to 1e-15. That certifies the port. It does not certify
+the factorisation, which both share by design. CONVENTIONS §11's
+reduced-vs-generic overlap is what certifies the lumping, and at n=32 that
+is still pending (hc_z32). Say which of the two a gate is.
+
+**Burnside with the enumeration's own G checks the canonicaliser, not the
+group.** It is the ninth shape: both sides use the same G.

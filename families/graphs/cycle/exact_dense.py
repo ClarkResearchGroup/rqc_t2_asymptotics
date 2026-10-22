@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Exact dense 2^n single-row propagation for graphs/{cycle,path,prism}, built for
+Exact dense 2^n single-row propagation for graphs/{cycle,path,prism,hypercube}, built for
 long cluster runs (multithreaded, checkpointed).  One invocation = one
 (family, n, sector, row).  Exact: no truncation, no Krylov, float64.
 
@@ -15,7 +15,7 @@ Per-depth readouts of the one propagated row (all exact functionals of w_T):
   rel   max_a |w_T(a)| / pi(a) over live a (single-row relative error)
   diag  |w_T(b)| / pi(b)                   (anticoncentration when b = 0, same)
 
-Rows:  probe  b=(1<<n)-2 (cycle, prism; the earlier fixed probe)
+Rows:  probe  b=(1<<n)-2 (cycle, prism, hypercube; the earlier fixed probe)
        end / middle  single-zero label at site 0 / n//2 (path)
        zero   b = 0 (anticoncentration, relative_weak; same sector)
 
@@ -100,7 +100,7 @@ def pick_row(n, sector, row):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--family', required=True, choices=('cycle', 'path', 'prism'))
+    ap.add_argument('--family', required=True, choices=('cycle', 'path', 'prism', 'hypercube'))
     ap.add_argument('--n', type=int, required=True)
     ap.add_argument('--sector', required=True, choices=('same', 'mixed'))
     ap.add_argument('--row', required=True,
@@ -115,6 +115,8 @@ def main():
     ap.add_argument('--stop-l1', type=float, default=1e-4)
     ap.add_argument('--stop-rel', type=float, default=3e-4,
                     help='for row=zero: stop when rel and diag are below this')
+    ap.add_argument('--also-rel', type=float, default=None,
+                    help='other rows: also require rel < this before stopping')
     ap.add_argument('--tmax', type=int, default=20000)
     a = ap.parse_args()
     n, sector, q = a.n, a.sector, Q
@@ -190,7 +192,7 @@ def main():
             if rel < a.stop_rel and DIAG[-1] < a.stop_rel:
                 finished = True
                 break
-        elif l1 < a.stop_l1:
+        elif l1 < a.stop_l1 and (a.also_rel is None or rel < a.also_rel):
             finished = True
             break
         now = time.perf_counter()

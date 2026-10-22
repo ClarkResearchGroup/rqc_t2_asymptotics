@@ -8547,3 +8547,83 @@ Filed by Adam Auditor, `families/graphs/tree/auditor_suggestions.md`
    suggestion in F-tree-10.
 
 Owner: whoever next touches `families/graphs/tree/theory.tex`.
+
+---
+
+## Follow-up from hypercube audit round 1 (2026-10-21, Adam Auditor)
+
+Filed `families/graphs/hypercube/auditor_suggestions.md` F-hc-1..7. Nothing
+against the Implementers' numbers: argmax (n=4,8,16 both sectors), spectra,
+lumped tails and collapse were independently reproduced.
+
+- **Coordinator, F-hc-1 (blocking for propagation):** the n=16 mixed
+  single-zero "late λ = 0.940075" and "late rel/L1 = 3.79e4" are
+  pre-asymptotic. Use λ₁ = 0.9384799196 [exact, lumped + eigsh] and rel/L1 =
+  1.214e4 [exact lumped, T=8000]. Quote no late λ or late ratio from hc_p32.
+- **Coordinator, F-hc-2:** add the stop flags to the `exact_dense.py` JSON
+  and fix `peak_mem_MB` on darwin, **after** the path n=32 chain finishes.
+- **Coordinator, F-hc-3:** gate any λ₁ read from hc_z32 with `flat_from`
+  against an independent reference rate.
+- **argmax Implementer, F-hc-4, F-hc-5, F-hc-7:**
+  - fix the prose error ("6-zero" should be the antipodal 2-zero orbit);
+  - cite assumption labels by name, and tag the collapse ratio [GUARD];
+  - record the eps→0 margins (n=16 odd 0.217/0.217/0.433).
+- **spectrum Implementer, F-hc-5, F-hc-6:**
+  - relabel the n=16 mixed spectrum [DERIVED] via prop:mixedparity;
+  - record the 1−2/n eigenvector proof;
+  - state η = 0.01 and R for s ≈ 3672.
+
+Owner: as listed.
+
+## Follow-up from hypercube audit round 2 (2026-10-21, Adam Auditor)
+
+Filed `families/graphs/hypercube/auditor_suggestions.md` F-hc-8..11. Withdrew
+my own F-hc-3. Nothing against the Implementers' numbers: the full n=16
+spectrum, including mixed = even ⊎ odd, was reproduced independently.
+
+- **Coordinator, F-hc-8:** at n=32, b=0, the exact Aut-lumped D(1) is 0.814,
+  not the extrapolated ~0.2. The hc_z32 change to `--stop-rel 1e-10` buys
+  nothing for λ₁: the old stop at T≈444 is already within 5e-5. Fix the
+  submit-script comment, and revert the stop if the job has not passed
+  T≈444. When the JSON lands, read `rel[-1]` to see which stop applied.
+- **Coordinator, F-hc-9:** gate hc_z32 against the exact lumped values:
+  - T_L1(1e-3) = 249.2273 and T_rel = T_diag(1e-3) = 307.1548;
+  - λ₁ = 0.966917811228085.
+- **Coordinator, F-hc-10:** revise the F-hc-1 hc_p32 bullet. The even/odd
+  pair is split by 7.6e-8 at n=32 (effectively degenerate). Quote a late rate
+  only if it is flat against 0.966917811228085 (conditional), and quote a late
+  rel/L1 only as the pair ratio.
+- **spectrum Implementer, F-hc-8, F-hc-10, F-hc-11:**
+  - drop the "fails near n=32" extrapolation;
+  - record the n=32 split;
+  - sign the shell splittings: the k=1 shell has the odd block on top.
+
+Owner: as listed.
+
+## Follow-up from hypercube audit round 3 (2026-10-21, Adam Auditor)
+
+Filed `families/graphs/hypercube/auditor_suggestions.md` F-hc-12..15 against
+the `lumped_aut.py` port. Nothing is wrong in the even-class/b=0 numbers. The
+n=32 reps, chain, spectrum and curve all reproduce, and the chain matches my
+scratch entry by entry to 1.1e-16.
+
+- **lumped_aut Implementer, F-hc-12 (medium):**
+  - The odd-class `c_at_query`, `visible`, `lam_next_visible` and
+    `D1_PATTERN15` come from the Aut-invariant sector at label 1, but label 1
+    is not Aut-fixed.
+  - At n=16 the true D1 at label 1 is 0.2224, not 0.8226, because the k=1
+    shell at 0.9238786 is visible there.
+  - c is |O| = n times the per-label weight.
+  - Drop or relabel these fields, and assert `stab[b] == ng` in `run_spec`.
+- **lumped_aut Implementer, F-hc-13, F-hc-14, F-hc-15 (low):**
+  - add `class_top_status`, saying conditional at n=32;
+  - relabel the n=32 `gates` entry as same-route port reproducibility, with
+    the dense overlap pending hc_z32;
+  - replace the `/private/tmp` reference path;
+  - add `depth_unit`;
+  - fix the Burnside test docstring.
+- **Coordinator:** quote 0.9669177355175309 as the "Aut-invariant odd top"
+  and never as the odd-class top. Do not quote any odd D1 from
+  `lumped_aut_n{16,32}.json`.
+
+Owner: as listed.

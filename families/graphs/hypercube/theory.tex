@@ -18,21 +18,25 @@
 %% ===================================================================
 %% House style for this document: ../../../STYLE_RESULTS.md.  Read it
 %% before editing.  Section 1 is the table, Section 2 the boxes,
-%% Section 3 the derivations, Section 4 the accuracy.
+%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
+%% ranges and status belong in Section 4, never beside a box.
+%%
+%% An empty subsection is an empty subsection.  Do not fill it with a
+%% description of what is missing.
 %% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 The family is the Cayley graph $Q_m = \mathrm{Cay}(\mathbb{Z}_2^m,
-\{e_1,\dots,e_m\})$, defined in \texttt{families/graphs/hypercube/README.md}:
+\{e_1,\dots,e_m\})$, defined in this family's \texttt{README.md}:
 $n = 2^m$ qubits, one per vertex, edges between vertices at Hamming distance
 1. \texttt{LAYER\_RULE = edge\_averaged}, the same layer rule as
 \texttt{complete}, \texttt{star}, \texttt{path}, \texttt{cycle},
 \texttt{prism}, \texttt{lps}.
 
-No results exist yet for this family. The table below has the same column
-headers used by every other family in \texttt{families/graphs/} and is left
-empty until a derivation lands.
+\noindent
+Depths are in \textbf{layers}, and one layer is one gate (one uniformly random
+edge per layer).
 
 \begin{center}
 \begin{tabular}{lll}
@@ -58,14 +62,19 @@ empty until a derivation lands.
 
 \section{Asymptotic forms in full}
 
-Nothing yet.
-
 \section{Where did the asymptotic formulas come from?}
 
-Nothing yet.
+\textit{Every formula below shares the same general strategy: expand in small
+$\varepsilon$ and/or large $n$ along some particular path or order of limits,
+then take the resulting closed form and hope it generalizes to other paths.
+The purpose of this section is to present each calculation in some detail ---
+mostly math, with only as much text as the calculation needs.}
 
 \section{How accurate are they?}
 
-Nothing yet.
+\textit{Accuracy is argued primarily from the theory side; a few supporting
+figures may be added later. For now, for each formula: along which path(s)
+the asymptotic expansion actually converges, and what its leading dropped
+term looks like.}
 
 \end{document}

@@ -417,3 +417,34 @@ Route: dense 2^n float64, one propagated row per run (b=0 same sector; mixed sin
 - **weak rows and relative_weak**: raw reach 32 recorded, displayed n unchanged (identified_to = the old
   all-row dense ranges), because b=0 is not verified as the argmax row. relative_strong, spectral_gap unchanged.
 - Colors unchanged: both columns are red because their plots cell is not done.
+
+---
+
+# 2026-10-21 (later) — plot review of every data cell
+
+Rule applied (user, 2026-10-21): a data cell is green if the exact data in a plot make the trend clear. Tests used:
+the discriminating trend (ln n vs n, etc.) is visible over the plotted range; the claimed form is overlaid and the
+residual is flat or shrinking; no unresolved discrepancy in the notes. Six reviewers viewed every figure; new plots
+were built where none existed (`figures/brickwork_forms.py`, `star_strong.py`, `graphs_weak_Tvn.py`,
+`graphs_strong_Tvn_form.py`, `graphs_gap.py`). Cycle/path campus-cluster JSONs (n up to 32) fetched.
+
+**Turned green**
+- brick/open: weak, relative_strong (plot-backed, residual <=0.2 layers, flat or shrinking); additive/measurable
+  strong* (linear in n, box over-reports ~2 layers, not growing; the O(1) sits in the F form cell).
+- brick/peri: relative_strong, additive weak (plot-backed); additive/measurable strong* (same call as open).
+- star: additive/measurable weak (448; exact full max, amplitude plateau, ratio 0.998); additive/measurable
+  strong* (256 full max, data parallel to the K=1.00 slope guide, residual still creeping +0.04 per doubling).
+  Also relative_weak identified_to 60 -> 448 (full max for n>=64 per weak_reach).
+- complete: relative_weak*, additive/measurable weak (form tracks T within <0.5 layer, n<=64).
+- perfect_matching: relative_strong* (slope 1 over n=16..80 only; residual 6 -> 0.25 layers).
+
+**Stay not green, and why**
+- tree: every non-gap cell. Residuals for the weak rows are anchored at the largest n; strong rows are single-row
+  beyond n=12; relative_strong form is pinned at n=24. Several plots stop at n=31 while the cells say 37.
+- cycle, path: the forms do not converge at n<=32 (cycle anticoncentration residual grows to +2.3 layers; cycle
+  additive_weak sits +4..5 layers off; path anticoncentration drifts to +5.8; strong model over-predicts by
+  5-9% and growing, against 0.2-0.34% claimed in path/theory.tex). Also blocked by the rule that a data cell
+  needs the family's plots-in-writeup cell, which is not done for these two.
+- complete strong rows (identification stops at 64, per-eps fitted O1), relative_strong (two doublings only);
+  star relative_strong (residual drifts -0.94 per doubling, form misses a term); PM additive weak (borderline)
+  and additive strong (eps-dependent plateau).

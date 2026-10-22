@@ -11,7 +11,7 @@ Data (all exact crossings of the stored eps(T) curve at eps = 1e-2, max over lab
   star  families/graphs/star/results/phase1{,_large,_xl}.json  'relative_weak@0.01'
         (stabiliser-orbit chain gated vs dense; max over (hub bit, weight) classes);
         weak_reach/n*_full_q2.json 'relative_weak@0.01' (full max, to n=448) overrides
-  path  (new) results/exact_weekend_2026-10-16/path_zero_same_n*.json, n=17..26:
+  path  (new) results/exact_weekend_2026-10-16 + families/graphs/path/results/exact_dense path_zero_same_n*.json, n=17..32:
         exact dense float64 at the ALL-ZERO row only (same sector) -- a single-row
         lower bound on the max over labels; argmax label is 10...01 (see footnote)
   path  families/graphs/path/results/path__relative_weak__same.json (dense, n=4..10)
@@ -140,7 +140,7 @@ if __name__ == '__main__':
         Line2D([], [], color=MUTED, ls='none', marker='o', ms=ms, mfc=SURF, mew=1.3,
                label='open marker: path closed form (rank-1 amplitude $\\times$ exact $\\lambda_1$)'),
         Line2D([], [], color=MUTED, ls='none', marker='D', ms=ms - 1,
-               label='diamond: path exact at the all-zero row only (n = 17..26;\n'
+               label='diamond: path exact at the all-zero row only (n = 17..32;\n'
                      '   single-row lower bound, argmax is 10...01)'),
         Line2D([], [], color=MUTED, lw=lw, label='line: prediction'),
     ]
@@ -152,7 +152,7 @@ if __name__ == '__main__':
     fig.text(0.01, -0.02,
              'Each point is the max over labels of the relative weak error (diamonds: one row only), crossing eps = 1e-2 on the stored curve.\n'
              'Argmax: tree all-zero label (from n = 16; other orbit at n = 12), path 10...01, star (hub 0, weight n-1).\n'
-             'Exact range: tree n = 4..37 (all-zero row), star 6..448 (every 4th n shown for 13..40), path dense 4..10, 17..26 at the all-zero row.\n'
+             'Exact range: tree n = 4..37 (all-zero row), star 6..448 (every 4th n shown for 13..40), path dense 4..10, 17..32 at the all-zero row.\n'
              'Sources: families/graphs/{tree,star,path}; predictions evaluated, not refitted.',
              fontsize=7.6, color=MUTED, va='top', ha='left')
     fig.savefig(os.path.join(ROOT, 'figures', 'relweak_tree_star_path_q2.png'), dpi=170, bbox_inches='tight',

@@ -21,7 +21,7 @@ WHAT IS EXACT AND WHAT IS NOT, drawn rather than captioned:
   solid    exact (float64 dense / orbit-lumped / reduced chain)
   halo     path `n = 17..30`: exact AT THE SINGLE 'end'/'middle' row
            (results/exact_weekend_2026-10-16; n = 28, 30 are the end row only,
-           from the campus-cluster notes); argmax certified only to `n = 16`
+           from path/results/exact_dense); argmax certified only to `n = 16`
   dashed   path's rank-2 wall model above `n = 30`; it OVER-predicts by a
            growing amount (+0.95% at `n = 14`, +5% at `n = 24`), so it is a
            guide and not data
@@ -107,11 +107,11 @@ for ax, tf, ylab, title in (
 
 axes[0].set_yscale('log')
 # right panel (T/n, suspected O(n) for the strong notions): linear x; x <= 72 shows
-# the path/tree/star data that matter, the star continues flat to n = 256 off axis
+# the path/tree/star data that matter, the star continues (slow ln n rise) to n = 256 off axis
 axes[1].set_xscale('linear')
 axes[1].set_xticks(range(0, 71, 10))
 axes[1].set_xlim(0, 72)
-axes[1].set_xlabel('$n$  (sites)   (star continues flat to $n=256$, off axis)')
+axes[1].set_xlabel('$n$  (sites)   (star continues, rising slowly like $\\ln n$, off axis)')
 axes[0].yaxis.set_major_locator(LogLocator(base=10))
 axes[0].yaxis.set_minor_formatter(NullFormatter())
 

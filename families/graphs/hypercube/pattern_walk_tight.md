@@ -1,7 +1,7 @@
 # PATTERN walk -- graphs/hypercube (tight)
 
 `graphs/hypercube` (Q_m, n=2^m in {4,8,16,32}, `edge_averaged`: one uniform
-random edge per layer, so T counts gates), q=2, 2026-10-21. eps: L1 =
+random edge per layer, so T counts gates), q=2, 2026-10-22. eps: L1 =
 sum_a|w_T(a)| = 2 TVD; rel and diag in ratio units. Single-zero: b=(1<<n)-2.
 Routes: **exact dense** = float64 2^n deviation propagation
 (`families/graphs/cycle/exact_dense.py --family hypercube`); **exact lumped** =
@@ -15,9 +15,9 @@ F-hc-N: findings in `auditor_suggestions.md`.
    corrections, with lambda_1 and A guessed in n.
 2. **done (intent).** Table row: n first at fixed eps=1e-3 (four n only).
    Second form: eps->0 at fixed n, toward C log(n/eps)+O(1).
-3. **partial.** The mixed-sector even/odd tops differ by 1.3e-3 (n=16) and
-   7.6e-8 (n=32) [exact lumped]: eps-first resolves them at n=32 only near
-   eps~1e-190000; n-first sees one mode. Next: name the order on every mixed row.
+3. **partial.** Mixed even/odd tops differ by 1.3e-3 (n=16), 7.6e-8 (n=32)
+   [exact lumped]: eps-first resolves them only at absurd eps; n-first sees one
+   mode. Next: name the order on every mixed row.
 4. **n.a.** No self-consistency in use.
 
 ## Set up
@@ -32,16 +32,13 @@ F-hc-N: findings in `auditor_suggestions.md`.
    0.9372807753. Mixed spectrum = even plus odd (prop:mixedparity [DERIVED];
    full multiset checked n<=16 to 1.1e-14).
 7. **done.** Same sector: odd is faster (odd argmax T_L1(1e-3) 19.37, 51.12,
-   115.60), so max(even,odd) = even. Mixed has no parity blocks (one gate moves
-   0.6 of row mass across parity). Pair max = diagonal max at every T, n=4,8
-   [GUARD: forced by lem:gramcollapse]; rel T = diag T at the argmax in all 12
-   cells x 4 eps, but not off it (b=0, n=4: 29.41 vs 26.44).
-8. **done.** A1, A2, A3, A4, A5 (depth-2 Markov check 1.4e-15); A1'' at every
-   depth (convex mix of PSD projectors; lambda_min(layer) >= -1.7e-16); A6
-   (detailed balance <= 2e-19); A7 (rank K_Haar=2: oracle n=4, lim K^T n=8; two
-   unit eigenvalues per sector, n<=16). lem:equivariance also needs an
-   Aut(Q_m)-invariant layer: gate passed to 1e-15. Labels missing from
-   `argmax_orbits.py` meta (F-hc-5).
+   115.60), so max(even,odd) = even. Mixed has no parity blocks. Pair max =
+   diagonal max at every T, n=4,8 [GUARD; forced by lem:gramcollapse]; rel T =
+   diag T at the argmax in every cell.
+8. **done.** A1-A5 (depth-2 Markov check 1.4e-15); A1'' (convex mix of PSD
+   projectors); A6 (detailed balance <= 2e-19); A7 (rank K_Haar = 2; holds
+   exactly when the edge support is connected). lem:equivariance's
+   Aut(Q_m)-invariant layer: gate passed to 1e-15.
 
 ## Get exact data
 
@@ -56,15 +53,13 @@ F-hc-N: findings in `auditor_suggestions.md`.
     0.966917811228083 [exact lumped; matches an independent scratch build to
     1e-13]. Mixed n=32 Stab chain: ~3.6e7 orbits, ~46 GB. Next: Stab chain on
     the group computer.
-11. **done, n<=16 and n=32 b=0.** Local rate flat to 1e-3 against the exact
-    lambda_1, L1: b=0 from T=4, 24, 166, 231 (n=32 lumped); single-zero mixed
-    from T=14, 142, and at n=16 not within the dense run (T<=643), only from
-    T=2456 (E~1e-64) [exact lumped]. There the per-step ratio at T~510
-    (0.940075) and rel/L1 (3.79e4) are pre-asymptotic; asymptotes 0.9384799196
-    and 1.214e4 (F-hc-1). Compare a local rate to the eigenvalue, not the curve.
-12. **done.** n=16 dense tails reach 1.7e-13 (same), 2.7e-15 (mixed L1), below
-    the raw floor 1.4e-11, and match lumped to 6.5e-13. The collapse check needs
-    per-step row re-projection (without it, spurious 1e-5 to 7e-3).
+11. **done, n<=16 and n=32 b=0.** Local L1 rate flat to 1e-3 against the exact
+    lambda_1: b=0 from T=4, 24, 166, 231 (n=4..32); single-zero mixed from
+    T=14, 142 (n=4, 8), and at n=16 only from T=2456 (E~1e-64), beyond any
+    dense run, because of the even/odd pair (F-hc-1). Compare a local rate to
+    the eigenvalue, not to the curve.
+12. **done.** Deviation gauge: n=16 dense tails reach 1e-13 to 1e-15, below the
+    raw floor 1.4e-11, and match lumped to 6.5e-13.
 
 ## Build the formula
 
@@ -79,8 +74,8 @@ F-hc-N: findings in `auditor_suggestions.md`.
     closed-form eigenvector to derive it.
 15. **partial.** b=0, r=1: D = 5.24, 1.38, 0.514, 0.814 (n=4..32), legal.
     Single-zero mixed, r=1: D = 0.457, 0.430, 0.020, illegal at n=16 (even/odd
-    pair); D=2.3e-6 within the pair at n=32. Next: pair as one cluster, D at r=2
-    for n=16, 32.
+    pair). Pair as one cluster: D_pair = 0.44, 0.25 (n=8, 16) [exact]; n=32
+    awaits the Stab chain. If D_pair -> 0 the rank-2 cut fails asymptotically.
 16. **partial.** b=0 cuts fall between non-degenerate levels. Mixed: never split
     the pair; inside exact multiplets (e.g. 0.923274 x4) kappa_C is
     basis-dependent.
@@ -99,28 +94,40 @@ F-hc-N: findings in `auditor_suggestions.md`.
     6/5 with deficit c/m, c >= 12/25. b=0 amplitude A_L1 = 0.771, 1.448, 3.147,
     4.38 (n=4..32) [exact spectral / exact lumped]. Next: closed-form trial
     bounds in m to degree 3; a lower bound.
-19. **open.** No closed form for u_1. The even top is Aut-symmetric, so it lives on the
-    Aut orbits (6, 22, 222, 616126 even), not a product set; sec:labelsum does
-    not apply as is. Next: try f affine in orbit invariants, test
-    c_1(b) = f(b)^2/E_pi[f^2] on the lumped eigenvector.
+19. **partial.** No closed form for u_1 (Aut orbits, not a product set).
+    Amplitudes read from exact eigenvectors (`amplitude_theory.py`,
+    theory_working_notes sec:hcamp): b=0 c_1/n = 0.16, 0.45, 1.09, 0.96 and
+    A_L1/sqrt(n) = 0.386, 0.512, 0.787, 0.775 (n=4..32), 1.18 and 1.10 x K_n's
+    at n=32; no convergence to K_n visible. The bare |a| mode is not the
+    eigenvector even on K_n (tilt 3/2 at b=0). Strong relative: A_mix =
+    theta(n)/(n pi_b) [D, prop:hcsim, sector similarity], theta = 0.79, 0.80,
+    0.89 (n=8,16,32). Rank-1/rank-2 spectral T match exact T to <= 0.1%.
 20. **open.** No linearizer named. Q_m = Q_{m-1} x K_2 is the natural recursion;
-    b=0 is an extreme label, so a boundary power of n is possible. After 19.
-21. **n.a.** L1 is read exactly; no closure.
+    b=0 is an extreme label, so a boundary power of n is possible.
+21. **n.a.** L1 is read exactly; no closure. Diag rows have a one-sided bound:
+    T >= ln(c_1/eps)/ln(1/lambda_1) [D, prop:hcposlb].
 
 ## Reconcile and deliver
 
-22. **partial.** 0.940075 traced to the unresolved even/odd pair (items 11, 17).
+22. **partial.** Mixed-row discrepancies at n=16 trace to the even/odd pair (items 11, 17).
 23. **open.** Nothing fitted. Next: with a rate form, ablate r=1 vs r=2 at the
     mixed label against the dense curves.
 24. **partial.** Mixed n=16 one-mode cut: s = 3672 at eta=0.01, R=1.095. Next:
     s(1) for b=0, n=4..32.
-25. **open.** Box: n<=16 exact dense, all labels; n=32 b=0 exact lumped; argmax
-    at eps 1e-1 to 1e-6; tails to E~1e-64. Next: series JSON.
+25. **partial.** Box: n<=16 exact dense, all labels; n=32 b=0 exact lumped;
+    argmax at eps 1e-1 to 1e-6. Draft table entry
+    `reference/table_entry_draft.json`, every cell UNSURE (r = 6/5 [GUARD]):
+    anticoncentration and weak relative 5/6 ln n, weak additive 5/12 ln n,
+    strong additive 5/4 ln n (K_n shape carried over, untested; F-hc-37),
+    strong relative ln4/r n = 1.16 n. Predictions for hc_p32: strong-additive
+    T(1e-3) 424.5 rank-1, ~448-452 expected; >= 15 gates above 424.5 drops that
+    cell to partial.
 
 ## Next actions
 
-1. Gate hc_z32 against the n=32 lumped values (item 10); hc_p32: T_reach only.
-2. Run the n=32 mixed Stab(vertex) chain on the group computer.
-3. Mixed label at r=2: D and s at n=16, 32.
-4. Closed-form trial bounds on the gap in m (degree <= 3); then A_L1(n) at b=0.
-5. Certify the n=32 same-sector argmax (b=0 vs checkerboard, all-ones).
+1. Gate hc_z32 against the n=32 lumped values (item 10); test hc_p32 against
+   the item-25 predictions.
+2. Run the n=32 mixed Stab(vertex) chain (`lumped_stab.py`, ~28 GB spec) on
+   the group computer.
+3. A lower bound on the gap (r = 6/5 is the load-bearing conjecture).
+4. Certify the n=32 same-sector argmax (b=0 vs checkerboard, all-ones).

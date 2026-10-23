@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Assemble the eight families' Section-1 (or Section-4, for cycle) summary
+Assemble the nine families' Section-1 (or Section-4, for cycle) summary
 tables into one comparison grid, in one common unit: GATES PER SITE
 (circuit size / n), at q = 2.
 
@@ -17,7 +17,7 @@ families/<f>/ensemble.py):
     brickwork/open_boundary      alternating_disjoint       n-1  gates/period
     brickwork/periodic_boundary  alternating_disjoint       n    gates/period
 
-Putting eight T(n,q,eps) numbers side by side in native units compares
+Putting nine T(n,q,eps) numbers side by side in native units compares
 layers-or-periods against layers-or-periods, not circuit size against
 circuit size -- meaningless, since a PM layer is n/2 gates and a graphs/*
 layer is 1.  Every cell below is `size/n = gates per site`; there is no
@@ -104,13 +104,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 FAMILY_ORDER = [
-    'perfect_matching', 'graphs/complete', 'graphs/star', 'graphs/cycle',
+    'perfect_matching', 'graphs/complete',
+    'graphs/hypercube',   # r = 6/5 like complete; K_n-analogue amplitude powers
+    'graphs/star', 'graphs/cycle',
     'graphs/path', 'brickwork/open_boundary', 'brickwork/periodic_boundary',
     'graphs/tree',
 ]
 FAMILY_LABEL = {
     'perfect_matching': 'perfect matching',
     'graphs/complete': 'graphs/complete',
+    'graphs/hypercube': 'graphs/hypercube',
     'graphs/star': 'graphs/star',
     'graphs/cycle': 'graphs/cycle',
     'graphs/path': 'graphs/path',
@@ -143,6 +146,9 @@ MEASURE_LABEL = {
 R_FAMILY = {
     'perfect_matching': 2 * sp.log(sp.Rational(5, 2)),          # g=n/2, lambda_*->2/5
     'graphs/complete': sp.Rational(6, 5),                        # g=1, n(1-lam1)->6/5
+    # g=1; n(1-lam1)->6/5 is a GUARD (conjectured limit), only n(1-lam1)<6/5 is proved
+    # (hypercube/theory_working_notes.tex sec:hcdeficit); see UNSURE spectral_gap
+    'graphs/hypercube': sp.Rational(6, 5),
     'graphs/star': sp.Rational(3, 4),                            # g=1, n(1-lam1)->3/4
     'graphs/cycle': sp.Rational(2, 5),                           # g=1, n(1-lam1)->2/5
     'graphs/path': sp.Rational(1, 5),                            # g=1, n(1-lam1)->1/5
@@ -152,7 +158,8 @@ R_FAMILY = {
 }
 GAP_NATIVE = {
     'perfect_matching': (r'\lambda_*=0.4+O(1/n)', 'per layer'),
-    'graphs/complete': (r'1{-}\lambda_1=\tfrac{18}{5(3n+2)}', 'per layer'),
+    'graphs/complete': (r'1{-}\lambda_1=\tfrac{18}{5(3n+2)}+O(n^{-3})', 'per layer'),
+    'graphs/hypercube': (r'1{-}\lambda_1<\tfrac{6}{5n}', 'per layer'),
     'graphs/star': (r'1{-}\lambda_1=\tfrac{3}{4n}', 'per layer'),
     'graphs/cycle': (r'1{-}\lambda_1=\tfrac{2(1-2c)}{n},c=\tfrac{q}{q^2+1}', 'per layer'),
     'graphs/path': (r'1{-}\lambda_1=\tfrac{1}{5(n-1)}', 'per layer'),
@@ -177,6 +184,105 @@ UNSURE = {
 }
 for (_f, _m) in [k for k in UNSURE if k[1] == 'strong_additive']:
     UNSURE[(_f, 'strong_measurable')] = UNSURE[(_f, _m)]   # measurable = additive (same_as)
+
+# graphs/hypercube: every cell rests on r = 6/5, which is a GUARD (conjectured
+# limit; only n(1-lam1) < 6/5 is proved), so all eight cells -- the gap cell
+# included -- are starred. Reasons transcribed from
+# families/graphs/hypercube/reference/table_entry_draft.json["UNSURE"]; the
+# draft's trailing "MERGE BLOCKER (F-hc-38)" sentence on spectral_gap is dropped
+# (it was a note to the merger about this very file, resolved by render_gap_cell
+# and build_data_json now honouring (family, 'spectral_gap') in UNSURE).
+# Placed after the strong_additive->strong_measurable copy above so the draft's
+# own strong_measurable text is kept.
+_HC_GUARD = (
+    'r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only '
+    'n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on '
+    'the coefficient of the spectral depth formula given the amplitude '
+    'power (on T_reach itself only for the diag rows, prop:hcposlb), '
+    'with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, '
+    '0.789, 0.984, 1.059 at n = 4..32.')
+UNSURE.update({
+    ('graphs/hypercube', 'spectral_gap'):
+        _HC_GUARD,
+    ('graphs/hypercube', 'anticoncentration'):
+        _HC_GUARD +
+        ' Amplitude power p = 1 is the K_n analogue (c_1(0) -> (3/4)n on K_n '
+        '[D]) plus a measured trend only: c_1(0)/n = 0.162, 0.445, 1.086, '
+        '0.958 (n = 4..32, exact lumped spectral); ratio to K_n at the same '
+        'n 1.184, 1.180 (n = 16, 32), no approach to 1 visible. Pointwise at '
+        'the extremal label, so the L2 overlap does not certify it (PATTERN '
+        '18).',
+    ('graphs/hypercube', 'weak_additive'):
+        _HC_GUARD +
+        ' p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n on K_n [D]) plus '
+        'a measured trend only: A_L1/sqrt n = 0.386, 0.512, 0.787, 0.775 (n '
+        '= 4..32).',
+    ('graphs/hypercube', 'weak_measurable'):
+        'same_as weak_additive (prop:meas, a k = 2 fact). ' +
+        _HC_GUARD +
+        ' p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n on K_n [D]) plus '
+        'a measured trend only: A_L1/sqrt n = 0.386, 0.512, 0.787, 0.775 (n '
+        '= 4..32).',
+    ('graphs/hypercube', 'weak_relative'):
+        'Same cell as anticoncentration (rel = diag at b = 0 because '
+        'argmax_a|f_1(a)| = 0, measured n = 8, 16, 32; false at n = 4). ' +
+        _HC_GUARD,
+    ('graphs/hypercube', 'strong_additive'):
+        _HC_GUARD +
+        " The 3/2 = 1/2 + 1 is K_n's tunnelling shape lambda^T b(n)(T - "
+        'T_0), b -> 1.244 sqrt n (complete README item 6), TRANSPORTED, not '
+        "derived, and UNTESTED at any n where K_n's own shape holds: K_n's "
+        'local b/sqrt n at the 1e-3 crossing is 0.011, 0.58, 0.96, 1.10 (n = '
+        '8, 16, 32, 64; exact). The n = 8, 16 depth agreement of the K_n '
+        "curve on Q_m's rate (+1.5%, -1.4%) is an amplitude ratio Q/K at the "
+        'crossing of 0.86, 1.18 (exact): below 1 then above 1, not '
+        'agreement. The only n = 32 handle points the other way: pair '
+        'splitting Q/K = 1.08, 1.67, 2.43 (n = 8, 16, 32; n = 32 conditional '
+        'on F-hc-13), and splitting x 2^n has local exponent 2.05 on Q_m '
+        'against 1.50 on K_n (derived 3/2, which is what makes b ~ sqrt n) '
+        'over n = 16 -> 32. In the linear regime b = splitting x member L1 '
+        'amplitude / lambda (K_n n = 32: 5.436 against measured 5.433), so '
+        'b_Q/b_K(32) ~ 2.07-2.34 and exact T(1e-3) at n = 32 is expected '
+        '24-28 gates ABOVE the 424.5 transport prediction (approximate, '
+        "conditional: F-hc-13, member-amplitude ratio, shared T_0). If Q_m's "
+        'exponent persisted the coefficient would be ~(3/2 + 0.55)/1.2 = '
+        '1.70: one doubling, NOT a claim. Downgrade to partial if hc_p32 '
+        'lands >= 15 gates above 424.5. No n = 32 mixed curve here (Stab '
+        'chain ~46 GB). The next Stab-visible modes approach the pair: '
+        'D_pair = 0.44, 0.25 (n = 8, 16).',
+    ('graphs/hypercube', 'strong_measurable'):
+        'same_as strong_additive (prop:meas, a k = 2 fact). ' +
+        _HC_GUARD +
+        " The 3/2 = 1/2 + 1 is K_n's tunnelling shape lambda^T b(n)(T - "
+        'T_0), b -> 1.244 sqrt n (complete README item 6), TRANSPORTED, not '
+        "derived, and UNTESTED at any n where K_n's own shape holds: K_n's "
+        'local b/sqrt n at the 1e-3 crossing is 0.011, 0.58, 0.96, 1.10 (n = '
+        '8, 16, 32, 64; exact). The n = 8, 16 depth agreement of the K_n '
+        "curve on Q_m's rate (+1.5%, -1.4%) is an amplitude ratio Q/K at the "
+        'crossing of 0.86, 1.18 (exact): below 1 then above 1, not '
+        'agreement. The only n = 32 handle points the other way: pair '
+        'splitting Q/K = 1.08, 1.67, 2.43 (n = 8, 16, 32; n = 32 conditional '
+        'on F-hc-13), and splitting x 2^n has local exponent 2.05 on Q_m '
+        'against 1.50 on K_n (derived 3/2, which is what makes b ~ sqrt n) '
+        'over n = 16 -> 32. In the linear regime b = splitting x member L1 '
+        'amplitude / lambda (K_n n = 32: 5.436 against measured 5.433), so '
+        'b_Q/b_K(32) ~ 2.07-2.34 and exact T(1e-3) at n = 32 is expected '
+        '24-28 gates ABOVE the 424.5 transport prediction (approximate, '
+        "conditional: F-hc-13, member-amplitude ratio, shared T_0). If Q_m's "
+        'exponent persisted the coefficient would be ~(3/2 + 0.55)/1.2 = '
+        '1.70: one doubling, NOT a claim. Downgrade to partial if hc_p32 '
+        'lands >= 15 gates above 424.5. No n = 32 mixed curve here (Stab '
+        'chain ~46 GB). The next Stab-visible modes approach the pair: '
+        'D_pair = 0.44, 0.25 (n = 8, 16).',
+    ('graphs/hypercube', 'strong_relative'):
+        _HC_GUARD +
+        ' Amplitude A = [(4^n-1)/(3n)] theta(n) is [D] (prop:hcsim, exact '
+        'given the class tops are Aut-invariant: verified n = 8, 16; '
+        'conditional at n = 32, F-hc-13); base 4 needs theta = e^{-o(n)}: '
+        'theta = 0.790, 0.796, 0.888 (n = 8, 16 exact; 32 conditional). '
+        'Given that, coefficient >= ln4/(6/5) is [D] (positivity, A6 + '
+        "A1''), = iff the GUARD.",
+})
 
 R = {k: float(v) for k, v in R_FAMILY.items()}
 
@@ -547,6 +653,56 @@ DATA['graphs/tree'] = {
         check=('expo', 2)),
 }
 
+# === graphs/hypercube ============================================================
+# families/graphs/hypercube/reference/table_entry_draft.json (audited), q=2,
+# layer = one gate (edge_averaged), so gates/site = T/n and r = 6/5 (GUARD).
+# All seven cells are conditional on r = 6/5 and on K_n-analogue amplitude
+# powers (measured trend n <= 32); see UNSURE for the per-cell reasons.
+# strong_additive's check ('poly', 3/2) only re-derives 1.25 = (3/2)/r, so it is
+# not evidence; it is kept so a change to R_FAMILY flags the hard-coded 1.25.
+DATA['graphs/hypercube'] = {
+    'anticoncentration': poly(
+        1,
+        'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp '
+        '(diag at b = 0; exact c_1(0) at n = 4..32 from the Aut-lumped top '
+        'eigenvector; K_n analogue (3/4) n); JSON '
+        'results/amplitude_theory.json reach.same_b0',
+        remark='evidence: conditional on r = 6/5 [GUARD] and on the K_n-analogue '
+               'power p = 1 (measured trend n <= 32)'),
+    'weak_additive': poly(
+        sp.Rational(1, 2),
+        'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp '
+        '(L1 at b = 0; A_L1 = |f_1(0)| E_pi|f_1|, exact n = 4..32; K_n '
+        'analogue sqrt(2(1-q^-2)n/pi) = 0.691 sqrt n)',
+        remark='evidence: conditional on r = 6/5 [GUARD] and on the K_n-analogue '
+               'power p = 1/2 (measured trend n <= 32)'),
+    'weak_measurable': same_as('weak_additive'),
+    'weak_relative': same_as('anticoncentration'),
+    'strong_additive': given(
+        sp.Float(1.25), 'ln n',
+        'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp '
+        '(L1 at the single-zero mixed label; K_n depth law K = 1.5/theta_1 '
+        '(complete README item 6) with theta_1 -> r = 6/5 [GUARD]; exact on '
+        'Q_m only n <= 16; transport test: JSON '
+        'results/amplitude_theory.json tunnel)',
+        remark="evidence: conditional on r = 6/5 [GUARD] AND on transporting K_n's "
+               'tunnelling shape b(n)(T - T_0), b ~ sqrt n, which is untested at '
+               'any n where K_n is in that regime; the only n = 32 handle (pair '
+               'splitting) points to a larger power; weakest cell, downgrade to '
+               'partial if hc_p32 lands >= 15 gates above the 424.5 prediction',
+        check=('poly', sp.Rational(3, 2))),
+    'strong_measurable': same_as('strong_additive'),
+    'strong_relative': expo(
+        4,
+        'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp '
+        '(diag = rel at the single-zero mixed label; A = [(4^n-1)/(3n)] '
+        'theta(n), prop:hcsim [D]; theta = mean squared Corr(|a|, f_1) of '
+        'the two parity-class tops)',
+        remark='evidence: amplitude form derived (prop:hcsim), base 4 conditional '
+               'on theta(n) = e^{-o(n)} (measured); rate conditional on r = 6/5 '
+               '[GUARD]'),
+}
+
 
 def resolve(family, measure):
     row = DATA[family][measure]
@@ -595,8 +751,12 @@ def render_gap_cell(family):
     """Daniel (second correction): the r row keeps its number, nothing
     else -- no r=..., no native lambda_* expression, no per-layer/per-period
     unit. Those live in GAP_NATIVE (kept in the source for documentation)
-    and in table_data.json, not on the page."""
-    return r'$%s$' % fmt(R[family])
+    and in table_data.json, not on the page.  Exception: a (family,
+    'spectral_gap') entry in UNSURE (r itself conjectured, not proved) puts
+    a superscript * on the number; the reason goes to table_data.json under
+    'spectral_gap_unsure'."""
+    star = r'\textsuperscript{*}' if (family, 'spectral_gap') in UNSURE else ''
+    return r'$%s$' % fmt(R[family]) + star
 
 
 def render_amp_cell(family, measure):
@@ -724,6 +884,8 @@ def build_data_json():
             'spectral_gap_native': native_latex,
             'spectral_gap_unit': native_unit,
         }
+        if (f, 'spectral_gap') in UNSURE:
+            out[f]['spectral_gap_unsure'] = UNSURE[(f, 'spectral_gap')]
         for m in MEASURES:
             if m == 'spectral_gap':
                 continue

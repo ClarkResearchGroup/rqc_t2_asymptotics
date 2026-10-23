@@ -149,6 +149,44 @@ def test_class_top_status_is_conditional_at_n32():
     assert 'CONDITIONALLY' not in LA.class_top_status(4, 0)
 
 
+def test_class_top_status_per_n_parity_from_comparison(tmp_path):
+    """ F-hc-19: the status is the outcome of comparing the computed Aut-invariant
+    top with the class top, per (n, parity).  At n = 4 odd the class top 0.7 is not
+    Aut-invariant (Aut-invariant top 0.5), so the status must say NOT equal. """
+    recs = {}
+    for n in (4, 8):
+        for p in (0, 1):
+            LA.run_enum(n, p, str(tmp_path))
+            LA.run_chain(n, p, str(tmp_path))
+            recs[n, p] = LA.run_spec(n, p, str(tmp_path))
+    r = recs[4, 1]
+    assert r['lam1'] == pytest.approx(0.5, abs=1e-12)
+    assert LA.CLASS_TOP_REF[4, 1] == pytest.approx(0.7, abs=1e-12)
+    assert 'does NOT equal the class top' in r['class_top_status']
+    assert 'equals the class top' not in r['class_top_status'].replace('does NOT equal', '')
+    assert '0.5' in r['class_top_status'] and '0.7' in r['class_top_status']
+    assert 'F-hc-19' in r['class_top_status']
+    for key in [(4, 0), (8, 0), (8, 1)]:
+        assert 'equals the class top' in recs[key]['class_top_status'], key
+        assert 'does NOT' not in recs[key]['class_top_status'], key
+    # same lam1 vs a different (n, parity): the verdict follows the comparison
+    assert 'does NOT equal' in LA.class_top_status(8, 0, 0.5)
+    assert 'equals the class top' in LA.class_top_status(4, 1, 0.7)
+    assert 'no comparison' in LA.class_top_status(4, 1)
+    # n = 32 conditional text names the n = 4 odd exception
+    assert 'n = 4 odd' in LA.class_top_status(32, 0)
+
+
+def test_class_top_ref_matches_spectrum_json():
+    sp = HC / 'results' / 'spectrum.json'
+    if not sp.exists():
+        pytest.skip('results/spectrum.json not present (gitignored)')
+    blocks = {(b['n'], b['block']): b['lambda1']
+              for b in json.loads(sp.read_text())['summary']['blocks']}
+    for (n, p), v in LA.CLASS_TOP_REF.items():
+        assert v == pytest.approx(blocks[n, f'same_parity{p}'], abs=1e-12)
+
+
 def test_odd_record_has_no_label_visibility_fields(run16):
     """ F-hc-12: the odd query label 1 is not fixed by Aut, so c / visibility /
     lam_next / D1 computed in the Aut-invariant sector are not label-complete

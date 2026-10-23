@@ -8627,3 +8627,65 @@ scratch entry by entry to 1.1e-16.
   `lumped_aut_n{16,32}.json`.
 
 Owner: as listed.
+
+## Follow-up from hypercube audit round 4 (2026-10-22, Adam Auditor)
+
+Filed `families/graphs/hypercube/auditor_suggestions.md` F-hc-16..19 against the
+spectral-gap claims. **No theory text existed to audit** (the Theorist report
+was null, and `theory.tex` is unchanged with empty boxes). I checked the claims
+as the brief stated them, by independent derivation.
+
+- **Theorist, F-hc-16 (blocking for any text that states it generally):**
+  n(1-λ₁) ≤ 6/5 holds for edge_averaged layers, n ≥ 3, even class, and hence
+  the mixed sector and the slowest class. It is false class-wise: K_n odd gives
+  1.6..1.23 at n=3..8, and every n=2 graph gives 2.0. The odd-class form is
+  ≤ (6/5)(1+(3n-8)2^-n). Do not compare it with the table's r for multi-gate
+  layers: PM's r = 1.83 is a log-rate, while its linear per-layer gap 0.6
+  saturates the bound.
+- **Theorist, F-hc-17, F-hc-18 (major):**
+  - Product-measure degree-2 closed forms are not bounds at m ≤ 3.
+  - The deficit is ≥ (12/25)/m, so any order faster than 1/m is refuted.
+  - c = 12/25 is a conjecture.
+- **lumped_aut Implementer + coordinator, F-hc-19 (minor):** the
+  `class_top_status` "n ≤ 16" claim is false at n=4 odd (Aut-invariant top
+  0.5, class top 0.7). Fix the string, and qualify `pattern_walk_tight.md`
+  items 18 and 19.
+- **Re-audit when the gap theory is actually written.** Compare its closed
+  forms and overlaps against the tables in the round-4 entry.
+
+Owner: as listed.
+
+## Follow-up from hypercube audit round 4b — `lumped_stab.py` (2026-10-22, Adam Auditor)
+
+Filed `families/graphs/hypercube/auditor_suggestions.md` F-hc-20..27 (numbered
+after the parallel round-4 entry's F-hc-16..19). **Nothing against the route's
+numbers.** At n=4, 8, 16 the integer chain is identical to mine. The curves
+match my dense run to ≤6.4e-13. Label-completeness is confirmed by full-space
+Lanczos. The n=16 odd D1(label 1) = 0.2223514 [exact; 3 routes], which
+confirms round 3. At n=32 the orbit counts are exact (37333247 mixed live,
+18666624 odd), 3603 sampled chain rows are exact, and nothing is 2^n-sized.
+CSR ≈ 13.3 GB mixed / 8.9 GB odd, so spec peaks ≈ 28 / 16 GB.
+
+- **lumped_stab Implementer, F-hc-23 (major, before any n=32 spec is
+  quoted):** null the D/λ_next fields when ARPACK does not fully converge.
+  Calibrate visibility to residuals, not to 1e-20. Cross-check λ_next with a
+  pencil on the diag curve.
+- **lumped_stab Implementer, F-hc-20, 21, 22, 24, 25, 26 (minor):**
+  - add a chunk-resume fingerprint;
+  - make curve/spec require a passed check;
+  - run the n=16 dense gate to the full curve;
+  - add the odd r=2 cluster D;
+  - fix the range and licence labels;
+  - delete or fix the dead `_row_stats`.
+- **Coordinator, F-hc-27:** I could not reach either host (GC ssh timeout; no
+  campus ControlMaster), and the repo has no launch artefact. Check the real
+  launch line:
+  - `NUMBA_NUM_THREADS` must be set inline, because `gc_run.sh` exports 1
+    and `--threads` is capped silently;
+  - mixed spec ≈ 28 GB, never on the laptop;
+  - spec has no checkpoint, so it may not fit campus's 4 h on few cores;
+  - run mixed and odd sequentially, or at 6+6 threads.
+- **Coordinator:** quote no n=32 lumped_stab D until F-hc-23 lands. When n=32
+  lands, gate the mixed top pair against F-hc-9's even/odd values.
+
+Owner: as listed.

@@ -3056,3 +3056,72 @@ plateau, both independently. $n=3$ matches `path`'s exact $e_1$ formula
 exactly (the $n=3$ tree literally IS the 3-site path), which is a clean
 [VERIFIED] sanity check on the whole pipeline, not evidence about the tree
 family past $n=3$.
+
+---
+
+## 2026-10-22 — hypercube gap theory (round after audit F-hc-16..18)
+
+Conclusions are in `theory/gap_upper_bound.tex` and
+`families/graphs/hypercube/theory_working_notes.tex` §`sec:hcgap`. Only the
+side-roads are here.
+
+**Why the product-measure forms undershoot at small m (F-hc-17), worked out
+before writing it down.** The product measure nu is p_e pi_even + p_o pi_odd,
+which is stationary for the *full* same-sign kernel. That kernel has a doubly
+degenerate eigenvalue 1, so its "gap" is 0, and a nu-Rayleigh quotient bounds
+nothing. Concretely, Var_nu f = p_e Var_e + p_o Var_o + p_e p_o (E_e f - E_o f)^2.
+Without that last term the nu-quotient of each f would be a mediant of the two
+class quotients, hence >= the slower class's gap. The between-class term breaks
+even that: k = |a| has class means 0.82 vs 1.20 at n=4 (O(n 2^-n) in general),
+and at m=2 the product V2a value 0.800 is below both class gaps. This is not a numerical
+accident to be patched by m >= 4. It is the reason the product form is an
+approximation and never a bound.
+
+**Lower bound on the gap: not attempted beyond a sketch.** The obvious route
+is Diaconis--Saloff-Coste comparison of Q_m against K_n. Write each K_n pair
+move (swap if unequal, flip-both if equal) as a <= 3-step word of Q_m edge
+moves along a bit-fixing path. The pair (i,k) with j between them works: for
+(x,x,x), flip(j,k) then swap(i,j); for (x,xbar,x), swap(i,j) then flip(j,k).
+Path length O(m) and edge congestion O(n) suggest a constant A = O(m^2), so
+n(1-lambda_1) >= c/m^2. Not done, for two reasons. The moves have unequal
+weights (1/10 vs 9/10 on flips), so the comparison constant needs the pi-weights
+of every intermediate state. And K_n's own gap is known only numerically, from
+the weight chain, so the result would be conditional on an import anyway.
+Recorded as the route most likely to give *some* lower bound. No claim made.
+
+**Checked and discarded:** reading the summary-table PM value lambda_* = 0.4 as
+saturating the commuting-gate bound at finite n. At n = 4, 6, 8 the even-class
+per-layer gap is 0.453, 0.416, 0.426, well below 0.6. The 0.4 is an n -> infinity
+value with a large O(1/n) correction, so "saturates" is asymptotic only. The
+shared doc says so.
+
+## 2026-10-22 -- hypercube amplitudes (sec:hcamp), dead ends only
+
+**Discarded: "trap band" reading of the n=16 mixed modes 3,4 (0.92388, 0.92327).**
+Their n(1-lambda) = 1.218, 1.228 sits next to the single-zero escape rate 2 w0 = 6/5
+(graph-independent on any regular graph: 0.6 x 2/n), so I read them as the k=0
+trap mode detuned from a sub-6/5 bulk. The similarity check says otherwise: they
+are the SECOND Stab(v)-visible modes of the odd/even same-sector classes, not
+Aut-invariant (Aut-covariance formula gives 1e-20). Whether they approach the
+top pair (D_pair 0.44 -> 0.25) is recorded as open in sec:hcamp, without the
+trap story.
+
+**Discarded: perturbative estimate that the b=0 amplitude ratio diverges.**
+P_w K_Q P_w = K_K on weight functions (Dirichlet forms agree, thm:gbweight), so
+alpha_j (lambda - lambda_j^K) = <(K_Q - K_K) u_j^K, h>. Counting the edge-count
+fluctuation Var(N_11 | k) = (nm/2) p^2 (1-p)^2 gave ||h|| ~ m^{-1/2}, alpha_2 ~ 1/m,
+and with u_2^K(0)/u_1^K(0) ~ 0.61 sqrt n a divergent correction sqrt(n)/m. Wrong
+step: a smooth O(1/m) modulation of u_1^K has alpha_2 ~ 1/(m sqrt n) in the Hermite
+basis, and the tail sum resums to the pointwise modulation. Net: ratio 1 + O(1/m)
+IF the modulation is O(1/m) pointwise down to y=0, which is the unproved
+pointwise statement. Kept in the tex only as "heuristic, unproved".
+
+## 2026-10-22 hypercube F-hc-37: n=32 member L1 amplitude (dead end)
+Wanted A_mem(32) on Q_m to turn b = delta A_mem / lambda into a number rather than the
+2.07-2.34 range. The mixed top pair is M_n f_j with f_j Aut-invariant, so g_j is Aut-invariant
+and E_pi|g_j| would live on Aut orbits. But M_n = m^{(x)n} does not lump to a sparse orbit
+operator (dense orbit x orbit, or a 2^32 fast transform at ~32 GB), and there is no Aut-lumped
+mixed chain in lumped_aut.py. Not pursued; the range uses n=8,16 member ratios and sqrt(theta ratio).
+Also: the auditor's Q/K amplitude ratios 1.206/1.240 at n=16 came from Delta T * ln(1/lambda); evaluating
+the rescaled K_n curve directly at Q's crossing gives 1.184/1.226 (the local log-slope is not ln lambda
+in the b(T - T0) regime). Conclusion unchanged.

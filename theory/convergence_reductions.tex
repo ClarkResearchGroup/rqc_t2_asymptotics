@@ -1079,6 +1079,17 @@ stationary distributions, one per parity block
 unrestricted kernel is $1$, not the gap. The block restriction is not an
 optimisation; it is what makes the quantity the gap.
 
+\emph{Upper bounds on \#2 by a Rayleigh quotient} (evaluating a trial function
+instead of $\lambda_1$; one direction only) are in \texttt{gap\_upper\_bound.tex}.
+They are licensed by \textbf{A6} in its one-layer form and \textbf{A7}. For a
+single-edge layer A7 holds iff $\operatorname{supp}\mu$ is a connected graph on
+all $n$ sites (its Fact~1$'$). Without it the bounds fail as stated, because
+the Rayleigh principle then bounds an eigenvalue $1$ (F-hc-29). The
+worst-sector form also needs \texttt{prop:mixedparity} and \textbf{A4}. For
+single-edge layers, $n(1-\lambda_1)\le6/5$ holds for the even class at every
+$n\ge3$, and for the max over classes. For the odd class it holds at $n\ge9$
+(\texttt{thm:gbw2}) and \textbf{fails} at $n=3..8$ ($K_n$).
+
 \paragraph{\#2$'=$\#2 identically: the two sectors' label kernels are similar,
 by an explicit per-site conjugation.} \textbf{This paragraph replaces one that
 said the opposite}; the retraction is recorded in

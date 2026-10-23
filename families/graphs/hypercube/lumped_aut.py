@@ -30,8 +30,9 @@ ROUTE NAME / LABEL (every number written by this module carries them).
                          Aut-INVARIANT sector only, i.e. exactly the modes
                          that can be visible at an Aut-fixed row (b = 0, even
                          class).  They are NOT the class-wide top eigenvalues;
-                         each spec record carries `class_top_status` saying
-                         when the Aut-invariant top equals the class top.
+                         each spec record carries `class_top_status`, set per
+                         (n, parity) from the comparison with the class top
+                         (equal at n=4 even and n=8, 16 both; NOT at n=4 odd).
     sector      same-sign (2,0) only.  Mixed (1,1) = even + odd stacked
                 (`prop:mixedparity`), verified separately at n <= 16.
 
@@ -720,19 +721,49 @@ def label_visibility(ev, V, b, stab, ng):
                 lam_next_visible=nxt[0] if nxt else None, D1_PATTERN15=D1)
 
 
-def class_top_status(n, parity):
+# CLASS-wide top eigenvalues of the same-sign (2,0) sector, per (n, parity), copied
+# from results/spectrum.json `summary.blocks[*].lambda1` for block same_parity{0,1}
+# [exact: dense 2^n eigh at n = 4, 8; Z_2^m-Fourier blocks, ARPACK-confirmed, at
+# n = 16].  There is no class-wide spectrum at n = 32.  A test re-reads
+# spectrum.json (when present) and checks this table against it.
+CLASS_TOP_REF = {
+    (4, 0): 0.7828427124746191, (4, 1): 0.6999999999999996,
+    (8, 0): 0.9013752193868138, (8, 1): 0.8620303780939655,
+    (16, 0): 0.9384799196109654, (16, 1): 0.9372807752641105,
+}
+CLASS_TOP_TOL = 1e-9              # spectrum.json meta.degen_tol
+
+
+def class_top_status(n, parity, lam1=None):
     """ Text status of `lam1` / `top` / `n_times_gap` as a CLASS-wide claim
-    (F-hc-13).  lam1 is always the top of the Aut-invariant sector. """
-    if n <= 16:
-        s = ('lam1 is the top of the Aut-invariant sector of this parity class; at '
-             'n <= 16 it equals the class top (verified against dense/momentum-block '
-             'spectra).')
+    (F-hc-13, F-hc-19).  lam1 is always the top of the Aut-invariant sector.
+    For (n, parity) in CLASS_TOP_REF the status comes from the comparison of
+    `lam1` with the class top, not from a blanket statement: it says "equals the
+    class top" or "does NOT equal the class top".  `lam1` None -> no comparison
+    is made and the status says so.  n = 32: no class spectrum, conditional. """
+    head = 'lam1 is the top of the Aut-invariant sector of this parity class; '
+    ref = CLASS_TOP_REF.get((n, parity))
+    if ref is None:
+        s = head + ('it is the class top only CONDITIONALLY on the class top lying in '
+                    'the Aut-invariant sector (UNVERIFIED at n = 32: the non-trivial '
+                    'Aut isotypic sectors are not computed).  Quote it as '
+                    '"Aut-invariant top", or as "class top, conditional".  The '
+                    'comparison at small n is mixed: Aut-invariant top = class top at '
+                    'n = 4 even and at n = 8, 16 both parities, but NOT at n = 4 odd '
+                    '(F-hc-19), so "Aut-symmetric at n <= 16" is not a clean induction.')
+    elif lam1 is None:
+        s = head + (f'no comparison with the class top {ref:.10g} was made for this '
+                    f'record (n = {n}, parity {parity}).')
+    elif abs(lam1 - ref) <= CLASS_TOP_TOL:
+        s = head + (f'at n = {n}, parity {parity} it equals the class top '
+                    f'{ref:.10g} (|diff| = {abs(lam1 - ref):.1e} <= {CLASS_TOP_TOL:g}; '
+                    'exact spectrum.json class top, dense/momentum-block route); '
+                    'verified for this (n, parity) only.')
     else:
-        s = ('lam1 is the top of the Aut-invariant sector of this parity class; it '
-             'is the class top only CONDITIONALLY on the class top lying in the '
-             'Aut-invariant sector (UNVERIFIED at n = 32: the non-trivial Aut '
-             'isotypic sectors are not computed).  Quote it as "Aut-invariant top", '
-             'or as "class top, conditional".')
+        s = head + (f'at n = {n}, parity {parity} it does NOT equal the class top: '
+                    f'Aut-invariant top {lam1:.10g} < class top {ref:.10g} '
+                    '(spectrum.json, exact), so the class-top mode has no Aut-invariant '
+                    'eigenvector; quote lam1 as "Aut-invariant top" only (F-hc-19).')
     if parity == 0:
         s += (' For the b = 0 row it is unconditional: b = 0 is fixed by the whole '
               'group, so lam1 is the top mode visible there.')
@@ -786,7 +817,7 @@ def run_spec(n, parity, workdir=WORKDIR, json_path=None, k=10):
                sym_dot_test_rel=sym_dot, unit_mode_residual=unit_check,
                label='eigenvalues of the Aut-invariant sector of this parity '
                      'class (exact up to the recorded residuals)',
-               class_top_status=class_top_status(n, parity))
+               class_top_status=class_top_status(n, parity, lam1))
     if stab[b] == ng:
         # query label fixed by the whole group (even class, b = 0): label-complete
         rec.update(query_label=lab, query_orbit=b,

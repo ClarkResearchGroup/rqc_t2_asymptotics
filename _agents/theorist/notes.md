@@ -669,3 +669,19 @@ the wall-hopping generalization needs a line-graph eigenproblem
 (dead ends logged in `log.md`, tagged T-tree-1). Family-specific, nothing
 promoted to shared `theory/`. `families/graphs/tree/theory.tex` itself
 untouched (empty scaffold, not mine to fill).
+
+---
+
+## Gap round, findings F-hc-28/29/30 (2026-10-22)
+
+- F-hc-28 accepted; proved the requested all-n statement as `thm:gbw2` in
+  `theory/gap_upper_bound.tex`: weight trial `phi_n = k - 4k(k-1)/(5n)`,
+  parity-exact closed form `6/5 - nR = (2/5) N/V` (polys in n, t = +-2^-n).
+  The odd `N > 0` for n>=11 by a crude bound, and n=9,10 are two exact numbers.
+  The even `N > 0` holds for n>=4, with N=0 at n=3. Code: `gap_theory.py --stage w2`.
+  Auditor's "min 1.13736 at n=12" is wrong: the min is 1.134281 at n=14.
+- F-hc-29 accepted: `Fact 1'` (A7 <=> supp mu connected, single-edge layers),
+  cited in Fact 2, thm:gbdeg1, cor:gbcover, thm:gbweight, prop:gbcommuting;
+  bipartite is exempt. `class_spectrum` asserts deflated top < 1 - 1e-9.
+- F-hc-30: reproduced; owner coordinator. Also the two-term 6/5-4/(5n) exceeds
+  the weight chain (true n^-2 coefficient negative). One guard bullet added.

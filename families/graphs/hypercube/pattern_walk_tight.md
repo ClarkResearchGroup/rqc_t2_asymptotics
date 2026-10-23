@@ -59,11 +59,9 @@ F-hc-N: findings in `auditor_suggestions.md`.
 11. **done, n<=16 and n=32 b=0.** Local rate flat to 1e-3 against the exact
     lambda_1, L1: b=0 from T=4, 24, 166, 231 (n=32 lumped); single-zero mixed
     from T=14, 142, and at n=16 not within the dense run (T<=643), only from
-    T=2456 (E~1e-64) [exact lumped]. The coordinator's mixed n=16 "late
-    lambda 0.940075" (a per-step ratio at T~510) and "late rel/L1 3.79e4" are
-    pre-asymptotic; the asymptotes are 0.9384799196 and 1.214e4 [exact lumped]
-    (F-hc-1). A self-flat 21-point window there is 1.9% off: compare to the
-    eigenvalue, not the curve.
+    T=2456 (E~1e-64) [exact lumped]. There the per-step ratio at T~510
+    (0.940075) and rel/L1 (3.79e4) are pre-asymptotic; asymptotes 0.9384799196
+    and 1.214e4 (F-hc-1). Compare a local rate to the eigenvalue, not the curve.
 12. **done.** n=16 dense tails reach 1.7e-13 (same), 2.7e-15 (mixed L1), below
     the raw floor 1.4e-11, and match lumped to 6.5e-13. The collapse check needs
     per-step row re-projection (without it, spurious 1e-5 to 7e-3).
@@ -88,17 +86,20 @@ F-hc-N: findings in `auditor_suggestions.md`.
     basis-dependent.
 17. **partial.** Mixed n=16 pair: A_L1 = +2829/-3093, kappa_C = 22.4, so one rate
     fails on L1, as observed. b=0: kappa_C = 1.
-18. **partial.** Rate numerical only: n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059
-    (n=4..32) [exact; n=32 is the Aut-symmetric top, the class top only if, as
-    at n<=16, the top is Aut-symmetric]; non-monotone from an even-block dip at
-    n=8 (odd: 1.200, 1.104, 1.0035, 1.059). b=0 amplitude A_L1 = 0.771, 1.448,
-    3.147 [exact spectral], 4.38 at n=32 [from exact lumped T(1e-5), T(1e-10)
-    at fixed lambda_1]. Conjecture [GUARD]: n(1-lambda_1) -> 6/5, the
-    linearised mean-field rate of the uniform density mode on any regular graph
-    (per-gate pair update delta' = (delta_u + delta_v)/5 at rho* = 3/4) and
-    `graphs/complete`'s exact r. Deficit 0.41, 0.22, 0.14 (m=3,4,5): slow in m,
-    form unknown. Next: derive the 1/m correction.
-19. **open.** No closed form for u_1. It is Aut-symmetric, so it lives on the
+18. **partial.** Rate: n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059
+    (n=4..32) [exact; n=32 is the Aut-symmetric top, the class top only if
+    Aut-symmetric, as for the even class at n<=16 -- not the n=4 odd class
+    (Aut top 0.5, class top 0.7; F-hc-19)]; odd: 1.200, 1.104, 1.0035, 1.059.
+    Bounds [D, F-hc-16/18]: trial f = |a| gives n(1-lambda_1) <= 6/5 for the
+    even class (n>=3), hence the mixed sector and lambda_1 (odd can exceed
+    it); `graphs/complete` saturates it. Degree-2 trials: deficit 6/5 -
+    n(1-lambda_1) >= (12/25)/m (1+O(1/m)), so any approach to 6/5 is
+    Omega(1/log2 n). Exact m x deficit 1.233, 0.863, 0.707 (m=3,4,5); the
+    degree-3 trial bound already gives 0.695 at m=5. Conjecture [GUARD]: r =
+    6/5 with deficit c/m, c >= 12/25. b=0 amplitude A_L1 = 0.771, 1.448, 3.147,
+    4.38 (n=4..32) [exact spectral / exact lumped]. Next: closed-form trial
+    bounds in m to degree 3; a lower bound.
+19. **open.** No closed form for u_1. The even top is Aut-symmetric, so it lives on the
     Aut orbits (6, 22, 222, 616126 even), not a product set; sec:labelsum does
     not apply as is. Next: try f affine in orbit invariants, test
     c_1(b) = f(b)^2/E_pi[f^2] on the lumped eigenvector.
@@ -121,5 +122,5 @@ F-hc-N: findings in `auditor_suggestions.md`.
 1. Gate hc_z32 against the n=32 lumped values (item 10); hc_p32: T_reach only.
 2. Run the n=32 mixed Stab(vertex) chain on the group computer.
 3. Mixed label at r=2: D and s at n=16, 32.
-4. Guess n(1-lambda_1)(m) and A_L1(n) at b=0; ablate; write the series JSON.
+4. Closed-form trial bounds on the gap in m (degree <= 3); then A_L1(n) at b=0.
 5. Certify the n=32 same-sector argmax (b=0 vs checkerboard, all-ones).

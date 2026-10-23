@@ -325,3 +325,91 @@ Dense curves 0.1-0.4 s (n=4, 8), ~1.1 s each (n=16 single-row, to the stops
 above); argmax n=4, 8 under 1 s, n=16 as 4 parallel chunks of 98 s (same) and
 136 s (mixed) wall each; `validate` 19 s, `rloc` 15 s, `collapse` 2 s; spectrum
 total ~70 s (n=16 lumped ~45 s). All under the 600 s run cap.
+
+### lumped_stab: F-hc-23 fix (2026-10-22; D fields of the spec stage and the diag-curve cross-check)
+
+Finding: at n = 32 the D / lam_next fields were computed from whatever ARPACK returned
+(including the partial set on `ArpackNoConvergence`), with an absolute visibility floor
+`VISIBLE_C = 1e-20`. Applied, with two deliberate deviations from the suggested fix (below).
+Nothing had run at n = 32, so no number was affected; no remote job exists to stop (GC ssh
+times out, campus login needs a password; no `hypercube_stab*` task files in `cluster/`).
+
+What changed in `lumped_stab.py` [V: tests/test_hypercube_lumped_stab.py, 24 tests, ~5 s]:
+- Non-convergence (`status != converged`): `D1_PATTERN15`, `lam_next_visible`,
+  `D_top_pair_as_cluster`, `lam_next_visible_below_top_pair` and the brackets are None;
+  `D_status` / `D_pair_status` start with "NULL". The partial Ritz values stay in `top` /
+  `residual`. Zero converged pairs now writes a record (was: raise before any JSON). The
+  CLI exits 4 when the spec is not fully converged (as exit 3 for an unfinished curve).
+- `VISIBLE_C` is gone. Ritz values the solver cannot separate (spacing <= max(1e-9,
+  10 * residual)) form a cluster; a cluster's weight C = sum c_i is judged against its own
+  floor (resid_F/gap)^2 (gap = distance to the nearest other returned eigenvalue; Davis-Kahan):
+  visible iff C > 100 floor; invisible iff C <= floor AND floor <= 1e-14 * (largest cluster
+  weight); the last returned cluster is `edge` (its lower gap is unknown) unless a dense solve
+  returned the whole spectrum; anything else is `undetermined`. D is a number only if the top
+  cluster is visible and one eigenvalue (pure ties <= 1e-9) and no undetermined/edge cluster
+  lies between it and the first visible one; otherwise None plus `D1_bracket = [D_lower,
+  D_upper]` (D_upper assumes every undetermined cluster is invisible; D too large is the failure
+  mode). Per mode: `vis_state`, `c_floor` (of its cluster), `cluster_of`; per cluster:
+  `clusters`. The pair D uses the same rules below the cluster(s) of modes 0 and 1.
+  `top_pair_resolved` is now "modes 0 and 1 are in different clusters".
+- The residual is now that of the deflated operator (S - top top^T), which is what is
+  diagonalised (the old S-residual of the deflated unit mode was ~1 at tiny N), and the
+  deflated unit mode is dropped from the dense list.
+- New stage `crosscheck` (`python lumped_stab.py --n N --case C --stage crosscheck`; part of
+  `--stage all`; no matvec, reads the JSON): matrix pencil (Prony) on the last W = ceil(k /
+  ln(1/lam1)) gates of the diag curve, k = 9, 14, 20 e-folds. diag = sum c_i lam_i^T / Pi_b has
+  positive coefficients, so the r-term pencil nodes are Gauss (Ritz) nodes of a positive
+  measure and interlace: rho_j <= lam_j (j-th largest visible eigenvalue). Checks |rho_1 -
+  lam_1| <= 1e-4 and rho_j <= lam_j + 1e-4 for j >= 2 against the spec eigenvalues that are
+  not `invisible`. One-sided: a failure proves a missed mode; consistency does not prove
+  completeness. Record: `crosscheck.status` ("consistent" / "FAILED: ..." / "INCONCLUSIVE"),
+  `quotable_D`.
+- Rule for the coordinator: quote an n = 32 D only if `spec.D_status` starts "determined" AND
+  `crosscheck.status` starts "consistent".
+
+Verified range [V]: n = 4, 8, 16, cases mixed / same_odd / same_even, stage `all` (JSONs
+`results/lumped_stab_n{4,8,16}_{case}.json`, gates passed at n = 8, 16). D values are
+bit-identical to the pre-fix module (lam1, D1, pair D, lam_next; all 15 (n, case, solver) combinations at n = 4, 8, 16): n = 16 same_odd D1 = 0.2223514 (lam_next
+0.9238785807), mixed D1 = 0.0201369, pair D = 0.2469658; n = 8 mixed 0.4298327 / pair
+0.4394231, same_odd 0.0067073. At n = 16 all top-11 clusters are `visible` in both Lanczos
+(tol 1e-13 and 1e-7) and dense runs. Pencil on the real curves: |rho_1 - lam_1| <= 2.7e-7,
+largest POSITIVE excess rho_j - lam_j over all genuine runs 4.4e-11 (negative values to -1e-2
+are normal: a rank-r fit sits below the j-th eigenvalue), ranks 3-6 resolved at n = 8, 16.
+Dropping the spec's 2nd or 3rd eigenvalue makes the cross-check FAIL at n = 8 and 16 (mixed,
+same_odd), for both windows. Not verified: any n = 32 numerics (floors there depend on the
+Ritz residuals ~1e-8..4e-8 at tol 1e-7; with weights ~1e-2 the top clusters should still
+come out visible, but this is an expectation, not a measurement).
+
+Evidence on the finding itself. Forcing a partial ARPACK run with the OLD module at n = 16
+(tol 1e-13 / 1e-7 / 1e-4, maxiter 3..12, mixed and same_odd; 14 configurations: 10 partial
+returns, 2 full convergences, 2 zero-pair raises): the old D1 was correct in all 12 that
+returned (the extremal Ritz pairs converge first, so the returned subset was always the top
+2-10). So the missed-mode failure was NOT reproduced; the old code just could not tell. The
+null policy is therefore a guarantee, not a repair of an observed wrong number.
+
+Deviations from the suggested fix:
+1. The suggestion marks every mode that is not visible as `undetermined`. Taken literally, the
+   gate case same_even (n = 8, 16) has symmetry-invisible modes (c ~ 1e-26..1e-33, floors
+   1e-25..1e-28) sitting between lam_1 and the next visible mode, so D1 would be null there for
+   a known value (n = 16: 0.5142889). I added `invisible` for C <= floor with floor <= 1e-14 *
+   (largest weight), i.e. a detection limit below the double-precision resolution of every
+   curve; it can only fire for dense/tight solves, never for tol = 1e-7 Lanczos (floors
+   >= 1e-13), where such modes stay `undetermined` and D falls back to the bracket (n = 16
+   same_even, k = 4, tol 1e-7: D1 None, bracket [0.5115, None]).
+2. The floor is per CLUSTER, not per mode: the n = 32 mixed top pair (split 7.6e-8, residual up
+   to 4e-8) is an unresolved 2-d subspace whose individual c_i are basis-dependent; a per-mode
+   floor (resid/gap)^2 ~ 0.3 would call both modes undetermined for the wrong reason. The
+   single-mode D1 is None for such a top cluster (it needs the same-sign blocks), the pair D
+   is given.
+
+PATTERN.md: not needed for this task; no `theory/` file opened. Not touched (other findings
+F-hc-20, 21, 22, 24, 25, 26, 27 are untouched, outside this task).
+
+## 2026-10-22 F-hc-19 applied: class_top_status per (n, parity)
+`lumped_aut.class_top_status(n, parity, lam1)` now compares lam1 with
+`CLASS_TOP_REF` (copied from spectrum.json summary.blocks, tol 1e-9) [V, exact]:
+equal at n=4 even, n=8 both, n=16 both; NOT equal at n=4 odd (Aut-invariant top
+0.5 vs class top 0.7). n=32 stays CONDITIONAL and now names the n=4 odd exception.
+Tests: test_class_top_status_per_n_parity_from_comparison, test_class_top_ref_matches_spectrum_json.
+results/lumped_aut_n{16,32}.json status text rewritten in place (n=4, 8 have no spec JSON).
+pattern_walk_tight.md items 18/19 still say "Aut-symmetric at n<=16" (not mine to edit).

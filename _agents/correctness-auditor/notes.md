@@ -3721,3 +3721,97 @@ is still pending (hc_z32). Say which of the two a gate is.
 
 **Burnside with the enumeration's own G checks the canonicaliser, not the
 group.** It is the ninth shape: both sides use the same G.
+
+## Hypercube round 4, 2026-10-22 — a bound proved for one parity class, quoted for all, and a theory audit with no theory
+
+*Scope: the brief's spectral-gap claims (a)-(e). No theory text existed (the
+Theorist report was `null`), so I checked the claims as the brief named them.
+Filed F-hc-16..19.*
+
+**The "general bound" was a theorem for one class.**
+- The degree-1 trial f=|a| under the exact parity-conditioned π gives
+  n·R ≤ 6/5 in the even class and n·R > 6/5 in the odd class. In both, the
+  correction is ±(6/5)(3n-8)2^-n.
+- The odd-class statement is genuinely false: K_n odd gives 1.6 down to 1.23
+  over n=3..8.
+- Conditioning on "not the identity string" in the mixed sector also pushes
+  the quotient UP: (6/5)(4^n-1)/(4^n-1-3n).
+- So a conditioning correction has a sign, and the sign differs by class. The
+  "general" form only survives by routing through the class that has the
+  favourable sign (even) plus prop:mixedparity.
+- **Standing check:** for any bound from a trial function on a conditioned
+  measure, compute the exact quotient at n=3..8 in EVERY class before
+  accepting "≤". Exact rationals make it a 1-second check.
+
+**An upper bound on the gap is a lower bound on the deficit.** That is the
+cheap way to refute a claimed convergence order. The degree-2 trial forced the
+6/5 deficit to be ≥ (12/25)/m. That killed any O(1/n) or O(1/m²) story before
+anyone fitted one to three points (m·deficit = 1.23, 0.86, 0.71).
+
+**A product-measure closed form is not a bound where conditioning matters.** At
+m ≤ 3 it undershoots the exact gap. Undershooting is the tell, and the brief's
+"bound ≥ exact" check catches it, but only if it is run at the small sizes too.
+
+**The smallest size broke the symmetry induction.** n=4 odd has a
+non-Aut-invariant class top (0.7 against an Aut-invariant 0.5). "Verified at
+n ≤ 16" was really n=8, 16 plus n=4 even. Before reading a "verified at
+n ≤ N" claim as an induction base, check each (n, class) cell separately.
+
+**Units again.** perfect_matching's r = 1.83 > 6/5 is a log-rate per n gates.
+The bound is a linear gap per layer, and in that unit PM saturates it exactly
+(0.6). Comparing r with a linear-gap bound is the convention-drift trap.
+
+## Hypercube round 4b, 2026-10-22 — the `lumped_stab.py` route: clean numbers, and the risk sits at the size nobody can gate
+
+*Scope: the Stab(vertex)-lumped route (mixed single-zero row, odd weight-1
+row). Filed F-hc-20..27. A parallel instance filed "round 4" as F-hc-16..19
+an hour earlier in the same file. I found it only because `git status`
+showed the file modified since I first read it. **Re-read the tail of a shared
+findings file immediately before appending**, and number after the last label
+actually present, not the last one you remember (the label-collision shape,
+C14/C17).*
+
+**Two cheap, lumping-free tests that should be the default for any
+"label-complete" or "visible spectrum" claim:**
+- **Krylov from e_b in the full space.** The spectral measure of e_b under
+  the symmetrised kernel is exactly {(λ_i, c_i(b))}. With full
+  reorthogonalisation, 260 Lanczos steps at n=16 (2^16) took 18 s. Every
+  converged Ritz pair must match a lumped visible pair, and no lumped visible
+  pair above the lowest converged Ritz value may be missing. Spurious
+  Lanczos copies carry near-zero weight; dedupe by max weight.
+- **At n where no generic route reaches, check the chain BUILDER, not the
+  chain.** Call the module's own row-builder on a few contiguous blocks,
+  including the query block. Compare sampled rows integer by integer with an
+  independent row constructor (own group, own canonicaliser, own kernel).
+  3603 rows at n=32 took seconds. It certifies the stored object at the
+  production size, which no n ≤ 16 gate does.
+
+**Cost estimates for a lumped CSR: Monte-Carlo over uniform labels, not
+blocks of reps.** nnz = |class|·E_a[rowlen(a)/|O(a)|] is unbiased. Contiguous
+rep blocks are biased by label magnitude: they gave 45-68 per row against the
+true 69 per orbit.
+
+**Visibility is a solver-calibrated tolerance.** `c > 1e-20` separates
+invisible from visible under dense eigh (noise 1e-25..1e-33). Under Lanczos
+at tol 1e-7 the floor is about (resid/gap)² ≈ 1e-8. Same shape as C23. A D
+computed from a partial ARPACK set is the F-hc-12 failure (D too large)
+reached by a different road. Whenever a "next visible eigenvalue" is read
+from an iterative solver, require convergence of the whole returned set, and
+cross-check with a pencil on the positive-sum diag readout.
+
+**A resume path validated by its own rewritten metadata is the ninth shape.**
+The meta file is regenerated from the reused chunks, so "nnz == meta" holds
+by construction. The Implementer's own scratch showed a 17-hour-old chunk
+reused under a fresh reps file. It was harmless, which is exactly how this
+survives until a code fix lands between a crash and a resume.
+
+**D at the odd weight-1 label: 0.943, 0.0067, 0.222 (n=4, 8, 16).** At n=8
+the k=1 shell top sits 8.6e-4 below the Aut-invariant top. That makes the
+third non-monotone D sequence in this family (b=0: 5.24, 1.38, 0.51, 0.81).
+Never let a structural "no partner" argument stand in for the gap test.
+
+**Unreachable hosts are a "could not check", not a pass.** The group computer
+timed out, and campus has no ControlMaster. The repo held no launch artefact,
+so I could not even confirm a launch happened. I filed the launch traps
+against the scripts (gc_run.sh's `NUMBA_NUM_THREADS=1` silently caps
+`--threads`) and asked for a recheck against the real launch line.

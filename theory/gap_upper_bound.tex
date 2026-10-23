@@ -1,0 +1,457 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
+%% so fragments can be \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\vectorize}{\operatorname{vec}}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Variational upper bounds on the spectral gap\\for single-edge (\texttt{edge\_averaged}) layers}
+\author{RQC 2nd-Moment Convergence-Rate Project}
+\date{}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\paragraph{Status tags.} As in \texttt{approximations.tex}:
+\textbf{[DERIVED]} proved here from stated assumptions; \textbf{[VERIFIED]}
+checked numerically, range stated; \textbf{[IMPORTED]} quoted from another
+document, not re-derived; \textbf{[GUARD]} recorded, not established.
+Numbers are from \texttt{families/graphs/hypercube/gap\_theory.py}
+(\texttt{results/gap\_theory.json}) unless another source is named.
+
+\paragraph{What this document is for.} Every result below is an \emph{upper}
+bound on a gap $1-\lambda_1$ (a \emph{lower} bound on $\lambda_1$), obtained by
+evaluating a Rayleigh quotient in place of the eigenvalue. No lower bound on
+any gap is proved here. The results hold for every graph with a
+single-edge layer \emph{whose edge distribution has connected support}
+(\textbf{A7}, Fact~1$'$), so they are filed here rather than in a family
+folder. Every graph family in the repository has connected support
+(\texttt{graphs/random\_regular} rejects disconnected draws in its
+\texttt{ensemble.py}). The
+hypercube-specific material that prompted them is in
+\texttt{families/graphs/hypercube/theory\_working\_notes.tex}.
+
+\section{Setup, and the two facts the bounds use}
+\label{sec:gbsetup}
+
+$G=(V,E)$, $n=|V|$, $\mu$ a probability vector on $E$. One layer applies one
+Haar gate on an edge drawn from $\mu$. \texttt{edge\_averaged} is $\mu$ uniform;
+nothing below needs uniformity except Props.~\ref{prop:gbdeg2}
+and~\ref{prop:bipartite}. $q=2$ except
+where stated. Same-sign labels $a\in\{0,1\}^n$; parity class $P\in\{0,1\}$
+($|a|\equiv P$); $\pi_P(a)\propto 3^{\,n-|a|}$ on the class
+(\texttt{shared/kernels.py} \texttt{stationary}, bit $1$ the lighter state).
+For an edge $e=\{i,j\}$ let $\sigma_e$ be the information
+$(a_{V\setminus e},\,a_i\oplus a_j)$.
+
+\paragraph{Fact 1 (each gate is a conditional expectation).}
+\textbf{[DERIVED, all $q$]} The per-edge same-sign kernel is
+$K_ef=\mathbb{E}_{\pi}[f\mid\sigma_e]$. From the closed form in
+\texttt{shared/kernels.py} \texttt{edge\_kernel}: an equal pair goes to
+$(00,11)$ with probabilities proportional to $(q+1)^2:(q-1)^2$, which is
+$\pi(00):\pi(11)$; an unequal pair goes to $(01,10)$ with $1/2,1/2$, which is
+$\pi(01):\pi(10)$. Since $\sigma_e$ determines the global parity, the same
+holds under each $\pi_P$. Hence each $K_e$ is a $\pi_P$-orthogonal projection,
+and $L=\sum_e\mu_eK_e$ is $\pi_P$-self-adjoint with spectrum in $[0,1]$. This is
+the one-layer form of \textbf{A6} (\texttt{convergence\_reductions.tex},
+\texttt{sec:a6}), which the variational principle needs. $\lambda_1$ is taken
+within the class, which is \textbf{A7} (\texttt{sec:a7}).
+
+\paragraph{Fact 1$'$ (when A7 holds).} \textbf{[DERIVED]} For a single-edge
+layer, A7 holds iff the graph $(V,\operatorname{supp}\mu)$ is connected (for
+$n\ge2$ this includes every vertex lying on an edge of positive weight).
+\emph{If:} $01\leftrightarrow10$ carries a $1$ along an edge and
+$00\leftrightarrow11$ creates or removes a pair, each with positive probability.
+Move one $1$ along a path towards another; if the next site holds a $1$, remove
+both. So every label reaches a label of weight $\le1$ of its own parity, and a
+weight-one label can be moved to any site. $L$ is $\pi_P$-self-adjoint with full
+support, so every move is reversible. Each class is then one communicating class
+and the unit eigenvalue is simple in it. \emph{Only if:} if
+$\operatorname{supp}\mu$ has components $C_1,\dots,C_r$ with $r\ge2$ (an
+isolated vertex is a component), the parity of $|a_{C_i}|$ is conserved for each
+$i$. Each class then splits into $2^{r-1}$ closed sets, and the eigenvalue $1$ has
+multiplicity $2^{r-1}$ in it. For Prop.~\ref{prop:gbcommuting}, read
+$\operatorname{supp}\mu$ as the union of the edges that $M$ takes with positive
+probability.
+
+\textbf{Without A7 the bounds below are false as stated}, with $\lambda_1$ the
+largest non-unit eigenvalue (\texttt{sec:gap}(b)). The Rayleigh principle bounds
+the second eigenvalue \emph{counted with multiplicity}, which is then $1$.
+\textbf{[VERIFIED]} Witness (F-hc-29): $n=4$, $\mu$ uniform on the matching
+$\{01,23\}$. The eigenvalue $1$ is double in each class, and the largest non-unit
+eigenvalue gives $n(1-\lambda_1)=2.000$ in both, against $nR(|a|)=1.0303$
+(even). Prop.~\ref{prop:bipartite} alone does not need A7: it exhibits an exact
+non-unit eigenvalue.
+
+\paragraph{Fact 2 (Rayleigh quotient).} \textbf{[DERIVED, standard]} Given
+Fact~1 and \textbf{A7} (Fact~1$'$), for every non-constant $f$ on the class,
+\[
+1-\lambda_{1,P}\;\le\;R_P(f):=\frac{\cE_P(f)}{\operatorname{Var}_{\pi_P}f},
+\qquad
+\cE_P(f)=\sum_e\mu_e\,\mathbb{E}_{\pi_P}\!\big[\operatorname{Var}(f\mid\sigma_e)\big],
+\]
+with equality iff $f-\mathbb{E}f$ is a top eigenvector. \textbf{Without A6
+there is no such bound}: for a non-self-adjoint operator (brickwork at even
+depth, \texttt{convergence\_reductions.tex} \texttt{lem:period}) a Rayleigh
+quotient does not bound $|\lambda_1|$ from either side.
+
+\section{The degree-one trial: \texorpdfstring{$n(1-\lambda_1)\le6/5$}{n(1-lambda1) <= 6/5} for the even class}
+\label{sec:gbdeg1}
+
+\begin{theorem}[degree-one trial]\label{thm:gbdeg1}
+\textbf{[DERIVED]} For every graph $G$, every edge distribution $\mu$ and
+every $n\ge3$, with $t=+2^{-n}$ ($P$ even) or $t=-2^{-n}$ ($P$ odd), the
+identity \eqref{eq:gbdeg1} holds. The bounds on $1-\lambda_1$ in (i)--(ii) need
+\textbf{A7} as well ($\operatorname{supp}\mu$ connected, Fact~1$'$).
+\begin{equation}\label{eq:gbdeg1}
+n\,R_P(|a|)\;=\;\frac65\,\rho_P(n),\qquad
+\rho_P(n)=\frac{(1+4t)(1+t)}{1+3(n-1)t-4t^2}.
+\end{equation}
+\begin{enumerate}
+\item[(i)] \emph{Even:} $\rho_{\rm even}(n)\le1$, with equality iff $n=3$. Hence
+$n(1-\lambda_{1,\rm even})\le\frac65\rho_{\rm even}(n)\le\frac65$.
+\item[(ii)] \emph{Odd:} $\rho_{\rm odd}(n)>1$ for every $n\ge3$, with
+$\rho_{\rm odd}-1=\dfrac{(3n-8)2^{-n}+8\cdot4^{-n}}{1-3(n-1)2^{-n}-4\cdot4^{-n}}$.
+The trial gives only $n(1-\lambda_{1,\rm odd})\le\frac65\rho_{\rm odd}(n)$, which
+is $2.8,\,2.0,\,1.2819,\,1.2007$ at $n=3,4,8,16$. A different trial puts the odd
+class below $6/5$ for $n\ge9$ (Theorem~\ref{thm:gbw2}). At $n=3..8$ it is above
+$6/5$ on $K_n$ (Remark~\ref{rem:gbfail}).
+\item[(iii)] \emph{Mixed sector, direct trial} ($f=$ number of non-identity
+sites, $\pi\propto3^{|x|}$ on $x\ne\emptyset$):
+$nR=\frac65\,\frac{4^n-1}{4^n-1-3n}>\frac65$ for every $n$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof.} Per edge: if $a_i\ne a_j$ then $a_i+a_j=1$ is
+$\sigma_e$-measurable; if $a_i=a_j$ then $a_i+a_j\in\{0,2\}$ with conditional
+probabilities $9/10,1/10$, variance $9/25$. So
+$\cE_P(|a|)=\frac{9}{25}\pi_P(a_i=a_j)$ for every edge, and $\sum_e\mu_e=1$
+removes $G$ and $\mu$. For the parity conditioning let $\nu$ be the product
+measure with $\nu(a_i=1)=1/4$, and $\tilde\nu$ the product signed measure with
+$\tilde\nu(a_i=1)=-1/2$, $\tilde\nu(a_i=0)=3/2$. Since
+$\nu\big((-1)^{|a|}g\big)=2^{-n}\tilde\nu(g)$,
+\[
+\pi_P(g)=\frac{\nu(g)+t\,\tilde\nu(g)}{1+t}.
+\]
+With $\nu(a_i)=\frac14$, $\tilde\nu(a_i)=-\frac12$ and independence across
+sites: $\pi_P(a_i=a_j)=\frac{5/8+5t/2}{1+t}$ and
+$\operatorname{Var}_P|a|=n\,\frac{3/16+9(n-1)t/16-3t^2/4}{(1+t)^2}$, which gives
+\eqref{eq:gbdeg1}. The denominator of $\rho$ is $\ge3/16$ for $n\ge3$, so
+$\rho\le1\iff8t^2\le(3n-8)t$. For $t>0$ this is $2^{3-n}\le3n-8$: true for
+$n\ge3$, equality only at $n=3$. For $t<0$ and $n\ge3$ the right side is
+negative, so $\rho>1$. (iii) is the same computation with $\nu(x_i=1)=3/4$
+conditioned on $x\ne\emptyset$; the per-edge variance is $6/25$ on
+$x_e\ne00$. \hfill$\square$
+
+\emph{Verified:} \eqref{eq:gbdeg1} and (iii) equal direct binomial sums in exact
+rationals for $n=2..80$; the sign pattern of (i)--(iii) holds in exact
+rationals for $n=3..400$; on the operator (dense, built from the $4\times4$
+kernel) $nR$ matches the closed form to $6\times10^{-15}$ on $K_n$, $C_n$,
+$P_n$, star and $Q_m$ ($n\le16$), and every exact class top in that list obeys
+the bound its class gets. \textbf{[VERIFIED]}
+
+\begin{corollary}[what the theorem covers]\label{cor:gbcover}
+\textbf{[DERIVED]} For every $G$, every $\mu$ with connected support
+(\textbf{A7}, Fact~1$'$) and every $n\ge3$:
+\[
+n\,(1-\lambda_1)\;\le\;\tfrac65\,\rho_{\rm even}(n)\;\le\;\tfrac65
+\]
+for (a) the even same-sign class; (b) the mixed sector; (c) the worst sector,
+i.e. deliverable \#2$'$. In addition, (d) the odd class has
+$n(1-\lambda_1)<\frac65$ for $n\ge9$ only, by Theorem~\ref{thm:gbw2} and not by
+the degree-one trial. For $n\ge9$ the bound therefore holds in every class. (b) follows \emph{only} through \texttt{prop:mixedparity}
+(\texttt{convergence\_reductions.tex}): the non-unit mixed spectrum is the even
+and odd non-unit spectra stacked, so
+$\lambda_{1,\rm mixed}=\max(\lambda_{1,\rm even},\lambda_{1,\rm odd})\ge\lambda_{1,\rm even}$.
+That proposition rests on \texttt{prop:sectorsim}, an identity of the
+\emph{Haar} per-edge kernel. For (c): \#2 is the max over the two parity blocks
+(\texttt{sec:gap}(b)), and \#2$'=$\#2 by \texttt{prop:sectorsim} given
+\textbf{A4} (\texttt{sec:a4}), which makes same and mixed the only sectors. The direct mixed
+trial (iii) does \emph{not} give (b): conditioning on a non-identity string
+raises the quotient above $6/5$.
+\end{corollary}
+
+\begin{remark}[where it fails, and what not to compare it with]\label{rem:gbfail}
+\leavevmode
+\begin{itemize}
+\item \textbf{The odd class at $n=3..8$: the bound is false there, not just
+unproved.} \textbf{[VERIFIED]} $K_n$ odd class: $n(1-\lambda_1)=1.600,\,1.509,\,
+1.492,\,1.424,\,1.304,\,1.231$ at $n=3..8$, so every $n$ in that range has a
+counterexample. $C_4=Q_2$ odd class: exactly $1.2$ ($\lambda_1=0.7$), from a
+doubly degenerate top that is orthogonal to every $\mathrm{Aut}$-invariant
+function. From $n=9$ on, the odd class is below $6/5$ on every graph
+(Theorem~\ref{thm:gbw2}, \textbf{[DERIVED]}). So ``$n(1-\lambda_1)\le6/5$ in each
+class, on every graph'' holds exactly for $n\ge9$. At $n=3..8$ it holds for the
+even class and for the max over classes only. (The range-less ``never about each
+class'' that stood here was wrong past $n=8$; F-hc-28.)
+\item \textbf{$n=2$.} One edge; $\lambda_1=0$ in every class and sector, so
+$n(1-\lambda_1)=2$ \textbf{[VERIFIED]}. The theorem needs $n\ge3$.
+\item \textbf{Layers of several gates.} Proposition~\ref{prop:gbcommuting}. The
+summary table's $r$ is a log-rate per $n$ gates, a different unit from the
+linear per-gate gap bounded here. Do not compare them:
+\texttt{perfect\_matching} has $r=2\ln(5/2)=1.833>6/5$ and is not a
+counterexample.
+\item \textbf{Fitted forms quoted without their remainder.}
+\texttt{summary\_table/table\_data.json} prints \texttt{graphs/complete}'s gap
+as $18/(5(3n+2))$, a two-term fit (\textbf{[IMPORTED]}; F-hc-30). Times $n$ it
+exceeds the weight-chain value at $n=32,128,1024,8192$ ($1.19921926$ against
+$1.19921594$ at $n=1024$, \textbf{[VERIFIED]}), so read as exact it would
+contradict Theorem~\ref{thm:gbweight}. It is not a counterexample: the fit's
+$1/n^2$ term is not the true one.
+\item \textbf{Brickwork / alternating layers} are outside the theorem: the
+period operator is a product of non-commuting projections, not self-adjoint
+(Fact~2).
+\item \textbf{$q\ne2$.} Fact~1 holds at all $q$. Under the product measure the
+same computation gives $2(q^2-1)/(q^2+1)$ in place of $6/5$ (the
+\texttt{graphs/complete} constant $\theta_1$). The parity-exact form and the
+$n\ge3$ threshold are derived for $q=2$ only.
+\end{itemize}
+\end{remark}
+
+\begin{proposition}[layers of commuting gates]\label{prop:gbcommuting}
+\textbf{[DERIVED]} Let one layer be $L=\mathbb{E}_M\prod_{e\in M}K_e$, with $M$ a
+random set of pairwise disjoint edges and $g=\mathbb{E}|M|$, and let the edges $M$
+takes with positive probability form a connected graph on $V$ (\textbf{A7},
+Fact~1$'$). Then for $n\ge3$
+\[
+1-\lambda_{1,P}(L)\;\le\;g\cdot\frac{6}{5n}\,\rho_P(n),
+\]
+so the even class, the mixed sector and the worst sector have per-layer linear
+gap $\le 6g/(5n)$.
+\end{proposition}
+
+\emph{Proof.} Disjoint-edge gates commute, and each is a $\pi_P$-orthogonal
+projection (Fact~1), so each product is a projection and $L$ is self-adjoint.
+For commuting projections, $I-\prod_eK_e\le\sum_e(I-K_e)$, since
+$I-K_1K'=(I-K_1)+K_1(I-K')$ and $0\le K_1(I-K')\le I-K'$. Then
+$\langle f,(I-L)f\rangle\le g\,\cE_P^{(1)}(|a|)$ with the per-edge value of
+Theorem~\ref{thm:gbdeg1}, which does not depend on the edge. \hfill$\square$
+
+\emph{Verified} on the uniform perfect-matching layer ($g=n/2$), $n=4,6,8$:
+$1-\lambda_1=0.4533,\,0.4160,\,0.4264$ (even) against bounds $0.5152,\,0.5249,\,
+0.5654$; odd $0.6667,\,0.6720,\,0.5829$ against $1.0,\,0.7241,\,0.6409$.
+\textbf{[VERIFIED]} \texttt{perfect\_matching}'s $\lambda_*=0.4+O(1/n)$
+(\texttt{summary\_table/table\_data.json}, \textbf{[IMPORTED]}) saturates the
+bound $3/5$ as $n\to\infty$.
+
+\section{Functions of the weight: every graph is bounded by \texorpdfstring{$K_n$}{K\_n}}
+\label{sec:gbweight}
+
+\begin{theorem}[weight trials are graph-independent]\label{thm:gbweight}
+\textbf{[DERIVED]} For every $G$, $\mu$ and class $P$, and every function
+$\varphi$, $R_P(\varphi(|a|))$ does not depend on $G$ or $\mu$. Hence, given
+\textbf{A7} ($\operatorname{supp}\mu$ connected, Fact~1$'$),
+\[
+1-\lambda_{1,P}(G,\mu)\;\le\;1-\lambda^{\rm sym}_{1,P}(K_n),
+\]
+where $\lambda^{\rm sym}_{1,P}(K_n)$ is the top non-unit eigenvalue of the
+complete graph's $S_n$-invariant sector (the weight chain).
+\end{theorem}
+
+\emph{Proof.} $\mathbb{E}_{\pi_P}[\operatorname{Var}(\varphi(|a|)\mid\sigma_e)]$
+depends only on the joint law of $(a_i,a_j,|a|)$, which is the same for every
+pair because $\pi_P$ is exchangeable. So $\cE_P$ is the same for every $\mu$,
+including uniform on all pairs. Minimising over $\varphi$ gives the top of the
+weight chain. \hfill$\square$
+
+\emph{Verified:} the weight-chain value equals the hypercube's best weight
+trial at $n=4,8,16,32$ in both classes, to $10^{-8}$; at $n=3..8$ the $K_n$ even
+class top \emph{is} $S_n$-invariant, so there no single-edge graph has a larger
+even-class gap than $K_n$. The odd class top of $K_n$ is not $S_n$-invariant at
+$n=3,4,5$ (e.g. $n=4$: class $1.509$, weight chain $2.0$). \textbf{[VERIFIED]}
+The weight-chain value is $n(1-\lambda^{\rm sym}_{1})=\frac65-\frac{4}{5n}+O(n^{-2})$,
+measured to $n=8192$ (\texttt{families/graphs/complete/README.md} item 1,
+\textbf{[IMPORTED]}; reproduced here to $n=8192$, below). Since $\{|a|\}$ is a weight
+function, Theorem~\ref{thm:gbweight} contains Theorem~\ref{thm:gbdeg1}; the
+latter is kept because it is closed-form.
+
+\emph{Weight-chain scan} \textbf{[VERIFIED]} (\texttt{eigh\_tridiagonal},
+$n=3..3000$, $4096$, $8192$; \texttt{asym.weight\_chain\_scan}). Odd class: above
+$6/5$ exactly at $n=3..8$ ($2.8,\,2.0,\,1.6269,\,1.4236,\,1.3041,\,1.2314$). It is
+$1.186958$ at $n=9$, has its minimum over $n\ge9$ at $n=14$ ($1.134281$; the
+$n=12$ value is $1.137357$), and rises to $1.199902$ at $n=8192$.
+$n(\frac65-\text{value})=0.80295,\,0.80098,\,0.80036$ at $n=1000,3000,8192$. Even
+class: never above $6/5$, equal only at $n=3$. The two classes differ by
+$1.3\times10^{-3}$ at $n=20$ and $10^{-11}$ at $n=50$, and agree to float precision
+from $n=60$.
+
+\begin{theorem}[degree-two weight trial; the odd class from $n=9$]\label{thm:gbw2}
+\textbf{[DERIVED]} Let $\varphi_n(k)=k-\frac{4}{5n}k(k-1)$, $k=|a|$. For every
+$G$, $\mu$, class $P$ and $n\ge3$, with $t$ as in Theorem~\ref{thm:gbdeg1},
+\begin{gather}
+\tfrac65-n\,R_P(\varphi_n)=\tfrac25\,\frac{N(n,t)}{V(n,t)},\qquad
+V(n,t)=400n(1+t)^2\operatorname{Var}_{\pi_P}\varphi_n>0,\label{eq:gbw2}\\
+N=18(3n+11)+81(12n^3-76n^2+161n-122)\,t-72(81n^2-180n+140)\,t^2,\notag\\
+V=3(9n^2+18n-2)+81(n-1)(4n^2-9n+6)\,t-12(81n^2-96n+40)\,t^2.\notag
+\end{gather}
+$N>0$ for $P$ even and $n\ge4$, and for $P$ odd and $n\ge9$; $N=0$ for $P$ even
+and $n=3$. Hence, given \textbf{A7}:
+\begin{enumerate}
+\item[(i)] $n(1-\lambda_{1,P})<\frac65$ in \emph{both} classes for every
+$n\ge9$.
+\item[(ii)] $n(1-\lambda_{1,P})\le\frac65-\frac{12(3n+11)}{5(9n^2+18n-2)}
++O(n^32^{-n})=\frac65-\frac{4}{5n}+O(n^{-2})$ in both classes. So on every
+graph the deficit $\frac65-n(1-\lambda_1)$ is at least
+$\frac{4}{5n}(1+O(1/n))$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof.} By Theorem~\ref{thm:gbweight}, $R_P(\varphi_n)$ is the $K_n$
+weight-chain quotient. Per edge,
+$\cE_P=\frac{9}{100}\mathbb{E}_P[p_{00}(k)\Delta(k)^2+p_{11}(k)\Delta(k-2)^2]$, with
+$\Delta(k)=\varphi(k+2)-\varphi(k)$, $p_{00}=\frac{(n-k)(n-k-1)}{n(n-1)}$ and
+$p_{11}=\frac{k(k-1)}{n(n-1)}$. Detailed balance,
+$\pi_P(k)p_{00}(k)\frac1{10}=\pi_P(k+2)p_{11}(k+2)\frac9{10}$, folds this into
+$\cE_P=\frac1{10}\mathbb{E}_P[p_{00}(k)\Delta(k)^2]$. Here
+$\Delta(k)=2-\frac{4}{5n}(4k+2)$, so every term is a polynomial of degree $\le4$
+in $k$. The moments are $\pi_P[(k)_j]=(n)_j\,(4^{-j}+t(-2)^{-j})/(1+t)$. This
+follows from $\pi_P=(\nu+t\tilde\nu)/(1+t)$ (proof of Theorem~\ref{thm:gbdeg1})
+and $\mathbb{E}[(k)_j]=(n)_jp^j$ for a product measure of total mass $1$ and site
+weight $p$ ($\nu$: $p=\frac14$; $\tilde\nu$: $p=-\frac12$). Collecting terms
+gives $N$ and $V$.
+
+\emph{Sign of $N$.} Write $p(n)=12n^3-76n^2+161n-122$ and
+$q(n)=81n^2-180n+140$. Both quadratics $q$ and $-76n^2+161n-122$ have negative
+discriminant, so $0<q\le81n^2$ and $p\le12n^3$ for $n\ge1$. Also $p'$ has
+negative discriminant and $p(3)=1$, so $p>0$ for $n\ge3$.
+\emph{Even} ($t=2^{-n}$): $N\ge18(3n+11)-5832\,n^24^{-n}$, which is positive for
+$n\ge4$ ($414>364.5$ at $n=4$, and $n^24^{-n}$ decreases). At $n=3$,
+$N=360+\frac{81}{8}-\frac{72\cdot329}{64}=0$. That is right: the class has two
+states, so every trial is exact.
+\emph{Odd} ($t=-2^{-n}$): $N\ge18(3n+11)-972\,n^32^{-n}-5832\,n^24^{-n}$. This
+lower bound increases for $n\ge4$ and equals $160.1$ at $n=11$. At $n=9,10$
+directly: $N=684-\frac{81\cdot3919}{512}-\frac{72\cdot5081}{4^9}=62.61$ and
+$N=738-\frac{81\cdot5888}{1024}-\frac{72\cdot6440}{4^{10}}=271.81$. Finally,
+$\operatorname{Var}\varphi_n>0$ because $\varphi_n(3)\ne\varphi_n(1)$ for
+$n\ge3$. (ii) is \eqref{eq:gbw2} at $t=0$, plus $|t|\le2^{-n}$. \hfill$\square$
+
+\emph{Verified} \textbf{[VERIFIED]} (\texttt{gap\_theory.py --stage w2}).
+\eqref{eq:gbw2} equals the per-edge definition (no detailed-balance step) in exact
+rationals for $n=3..400$, both classes. It is re-derived by \texttt{sympy}. The
+sign pattern holds over $n=3..400$: odd above $6/5$ exactly at $n=3..8$. On the
+operator, $nR(\varphi_n)$ matches the closed form to $3\times10^{-14}$ on $K_9$,
+$C_9$, $P_{10}$, star$_{11}$, $K_{12}$, $Q_4$, and on $C_{10}$ plus three chords
+with random non-uniform $\mu$. Each exact class top at $n\le12$ is below it.
+Odd values: $1.18935,\,1.16387,\,1.14429$ at $n=9,10,12$, against weight-chain
+values $1.18696,\,1.16031,\,1.13736$.
+
+\emph{Scope.} $n\ge9$ is where the class-wise statement starts to hold, not a
+limitation of the trial: at $n=8$ the weight chain itself is $1.2314$, so no
+weight trial works, and $K_8$ is a counterexample. On $K_n$, $\varphi_n$ is
+Prop.~\ref{prop:gbdeg2}'s trial (there $\sum_{i<j}y_iy_j$ is a function of $|a|$)
+at the leading-order optimum, made parity-exact. Its product-measure value
+($t=0$) is $1.19921747$ at $n=1024$. The coefficient $\frac45$ in (ii) is the
+complete graph's measured term (\textbf{[IMPORTED]}). For other graphs (ii) is
+only a floor on the deficit. On the hypercube the deficit is of order $1/m$,
+far above it.
+
+\section{The degree-two trial on regular graphs: the \texorpdfstring{$1/d$}{1/d} deficit}
+\label{sec:gbdeg2}
+
+\begin{proposition}[degree two, product measure]\label{prop:gbdeg2}
+\textbf{[DERIVED, as an approximation]} Let $G$ be $d$-regular, $\mu$ uniform,
+$\bar t$ the mean number of triangles per edge, and $y_i=a_i-\frac14$. Under the
+product measure $\nu$ (\emph{not} the class measure), the quotient of
+$f=\sum_iy_i+\beta\sum_{\{i,j\}\in E}y_iy_j$ is
+\begin{equation}\label{eq:gbdeg2}
+nR_\nu(\beta)=\frac{\frac{9}{160}\big[(2+\beta/2)^2+(d-1-\bar t/4)\beta^2\big]}
+{\frac{3}{16}+\frac{9}{512}d\beta^2}.
+\end{equation}
+With $\tau=\bar t/d$ held fixed, its minimum over $\beta$ is
+\begin{equation}\label{eq:gbdeficit}
+\min_\beta nR_\nu=\frac65-\frac{c(\tau)}{d}+O(d^{-2}),\qquad
+c(\tau)=\frac{12}{25-10\tau},\qquad\beta^*\simeq-\frac{8}{(5-2\tau)d}.
+\end{equation}
+\end{proposition}
+
+\emph{Proof.} For edge $\{i,j\}$ write $u,v$ for the sums of $y$ over the other
+neighbours of $i$ and of $j$; they share $t_e$ sites. On an equal pair,
+$y_i=y_j=z$ with $z^2=\frac z2+\text{const}$, so
+$\operatorname{Var}(f\mid\sigma_e)=\frac{9}{100}(2+\beta/2+\beta(u+v))^2$. On an
+unequal pair it is $\frac{\beta^2}{4}(u-v)^2$. Average over
+$\nu(a_i=a_j)=5/8$ with $\nu(u^2)=\nu(v^2)=\frac{3}{16}(d-1)$ and
+$\nu(uv)=\frac{3}{16}t_e$. Distinct edges' $y_iy_j$ are uncorrelated, so
+$\operatorname{Var}_\nu f=\frac{3n}{16}+\frac{9}{256}\frac{nd}{2}\beta^2$. Put
+$\beta=b/d$ and expand to $O(1/d)$:
+$nR=\frac65+\frac{3}{10d}\big(2b+(\frac58-\frac\tau4)b^2\big)$, minimised at
+$b=-1/(\frac58-\frac\tau4)$. \hfill$\square$
+
+\paragraph{Status: an approximation, not a bound.} $\nu$ mixes the two parity
+classes. A function correlated with parity picks up between-class variance
+under $\nu$, so $R_\nu$ is \emph{not} an upper bound on either class gap. The
+parity-exact quotient differs by $O(\mathrm{poly}(n)\,2^{-n})$: every pencil
+entry is $(\nu(g)+t\tilde\nu(g))/(1+t)$ for a degree-$\le4$ polynomial $g$ with
+$\mathrm{poly}(n)$ coefficients. That is a routine perturbation argument, with
+the constant not made explicit. At small $n$ the difference is not small, and
+\eqref{eq:gbdeg2} undershoots the exact gap. On the hypercube at $m\le3$ it is
+not a bound (\texttt{families/graphs/hypercube/theory\_working\_notes.tex},
+F-hc-17).
+
+\paragraph{Coverage, family by family.}
+\begin{itemize}
+\item $\tau=0$ (triangle-free): $c=12/25$. Among our families only the
+hypercube is triangle-free with growing degree ($d=m=\log_2n$), and only there
+is \eqref{eq:gbdeficit} an asymptotic statement.
+\item $\tau\to1$, $d=n-1$: $K_n$, $c=4/5$. This reproduces the complete
+graph's measured $n(1-\lambda_1)=\frac65-\frac{4}{5n}+O(n^{-2})$
+(\textbf{[IMPORTED]}, as above). At $n=1024$, \eqref{eq:gbdeg2} with $\bar t=n-2$
+gives $1.1992175$, between the exact weight-chain value $1.1992159$ and the
+two-term form $1.1992188$. \textbf{[VERIFIED]} So
+on $K_n$ the degree-two trial already carries the whole $1/n$ term. That is
+\emph{not} evidence that it does so on the hypercube.
+\item Fixed-degree families (cycle $d=2$, LPS, random regular): the minimum is
+a fixed constant below $6/5$; nothing asymptotic follows.
+\end{itemize}
+
+\section{An exact eigenvalue on regular bipartite graphs}
+\label{sec:gbbip}
+
+\begin{proposition}\label{prop:bipartite}
+\textbf{[DERIVED]} Let $G$ be $d$-regular and bipartite with sign
+$\chi(i)=\pm1$, and $\mu$ uniform. Then $f=\sum_i\chi(i)a_i$ satisfies
+$Lf=(1-\frac2n)f$, in each same-sign class and (with $a_i$ the label bit) in the
+mixed sector. It is orthogonal to constants, so $\lambda_1\ge1-2/n$, i.e.
+$n(1-\lambda_1)\le2$, in \emph{every} class, odd included.
+\end{proposition}
+
+\emph{Proof.} $\sigma_e$ and its conditional law are symmetric under swapping
+the edge's two sites, so $K_e(a_i-a_j)=0$, while $K_e$ fixes every other term.
+For each edge $\chi(i)=-\chi(j)$, so $(I-K_e)f=\chi(i)(a_i-a_j)$. Summing over
+edges, each site appears $d$ times, so $(I-L)f=\frac{d}{|E|}f=\frac2nf$. The
+mean is zero because the bipartition is balanced and $\pi$ is exchangeable.
+No measure enters the eigen-equation. \hfill$\square$
+
+\emph{Verified:} residual $\le3\times10^{-15}$ on $Q_2,Q_3,Q_4$ and $C_6,C_8,C_{10}$,
+in every class. \textbf{[VERIFIED]} On the hypercube this is the top of the
+all-ones Walsh shell (F-hc-6).
+
+\section{Open}
+\begin{itemize}
+\item \textbf{Any lower bound on a gap.} Nothing here bounds $1-\lambda_1$ from
+below, for any family.
+\item Whether degree $\ge3$ trials change $c$ in \eqref{eq:gbdeficit} at order
+$1/d$ for $\tau=0$. On the hypercube at $m=5$ they visibly move the bound
+(hypercube notes).
+\item The parity-exact version of Prop.~\ref{prop:gbdeg2} in closed form for
+$\tau<1$ (the weight-function case $\tau=1$ is Theorem~\ref{thm:gbw2}), and of
+everything here at $q\ne2$.
+\end{itemize}
+
+\end{document}

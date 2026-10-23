@@ -1,6 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\providecommand{\cE}{\mathcal{E}}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{definition}[proposition]{Definition}
@@ -11,13 +14,615 @@
 
 \begin{document}
 \maketitle
+\sloppy
 
 %% ===================================================================
 %% Family-specific theory.  SCOPE RULE: only what is true of THIS
 %% family.  Notation is fixed in theory/convergence_notions.tex Sec 1.
-%% Status tags: [V] verified / [D] derived / [F] fitted / [I] imported.
+%% Status tags: [V] verified / [D] derived / [F] fitted / [I] imported;
+%% [GUARD] = conjecture, recorded and not established.
 %% ===================================================================
 
-Nothing yet.
+\section{Spectral gap: bounds and exact data}
+\label{sec:hcgap}
+
+$Q_m$, $n=2^m$, \texttt{edge\_averaged} (one uniformly random edge per layer, so
+one layer is one gate), $q=2$. Same-sign class $P$, $\pi_P(a)\propto3^{n-|a|}$
+(bit $1$ is the lighter state, as in \texttt{shared/kernels.py}
+\texttt{stationary}). Mixed spectrum $=$ even $\uplus$ odd
+(\texttt{prop:mixedparity}). Units throughout: $n(1-\lambda_1)$, the linear gap
+per gate times $n$. This is \emph{not} the summary table's log-rate $r$.
+Numbers: \texttt{gap\_theory.py} $\to$ \texttt{results/gap\_theory.json}.
+
+\paragraph{Where the general results live.} Every bound below that holds for
+all graphs is proved in \texttt{theory/gap\_upper\_bound.tex}. This section
+specialises them to $Q_m$ and adds what is cube-specific: the trial spaces
+built from cube distances, their product-measure closed forms, and the $1/m$
+deficit.
+
+\subsection{What is proved for \texorpdfstring{$Q_m$}{Q\_m}}
+
+\begin{proposition}[gap upper bounds on $Q_m$]\label{prop:hcbounds}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textbf{[D]} \emph{Even class, mixed sector, worst sector}, every
+$m\ge2$: $n(1-\lambda_1)\le\frac65\rho_{\rm even}(n)<\frac65$.
+($\rho$ is as in \texttt{thm:gbdeg1}; $\frac65\rho_{\rm even}=1.0303,\,1.1308,\,1.1993,\,1.19999998$ at $n=4..32$.)
+The licences are each gate being a conditional expectation (Fact~1 there,
+i.e.\ the one-layer \textbf{A6}) and \textbf{A7}. A7 holds because $Q_m$ is
+connected (Fact~1$'$ there).
+The mixed sector also needs \texttt{prop:mixedparity}, and the worst sector
+needs \textbf{A4} (\texttt{cor:gbcover}). The direct mixed trial does
+\emph{not} give it.
+\item[(b)] \emph{Odd class.} $m=2$: \emph{exactly} $6/5$ \textbf{[V]}.
+$m=3$: $1.1038$, the exact class top \textbf{[V]}. $m\ge4$ ($n\ge16$):
+$n(1-\lambda_1)\le nR_{\rm odd}(\varphi_n)<\frac65$ \textbf{[D]}, by
+\texttt{thm:gbw2} (every graph with connected support, $n\ge9$). Its values are
+$1.1473,\,1.1738$ at $m=4,5$ \textbf{[exact\_rational]}. The best weight trial
+$V_w$ (the weight chain) gives the smaller $1.1386,\,1.1716$ \textbf{[V]}. So (b)
+holds at every $m\ge3$. The degree-one trial alone gives only
+$\frac65\rho_{\rm odd}(n)=2.0,\,1.2819,\,1.2007,\,1.20000002$ ($n=4..32$), above
+$6/5$. The class-wise statement for \emph{all} graphs is false at $n=3..8$
+($K_n$, \texttt{rem:gbfail}). For large $m$, (d) gives the stronger deficit of
+order $1/m$.
+\item[(c)] \textbf{[D]} $1-2/n$ is an exact eigenvalue in every class
+(\texttt{prop:bipartite}; on $Q_m$ it is the top of the all-ones Walsh shell,
+F-hc-6). So $n(1-\lambda_1)\le2$ in every class.
+\item[(d)] \textbf{[D]} \emph{The deficit is at least of order $1/m$.} In
+both classes, as $m\to\infty$,
+\[
+\tfrac65-n(1-\lambda_1)\;\ge\;\frac{12/25}{m}\,\big(1+O(1/m)\big).
+\]
+This is \texttt{prop:gbdeg2} with $d=m$ and no triangles, plus the
+parity-conditioning step (an $O(\mathrm{poly}(n)2^{-n})$ perturbation, constant
+not made explicit; \S\ref{sec:hcprod}). An upper bound on the gap is a
+\emph{lower} bound on the deficit. So any claimed approach to $6/5$ faster than
+$1/m=1/\log_2n$ is refuted, whether $O(1/n)$, $O(1/m^2)$ or exponentially
+small.
+\end{enumerate}
+\end{proposition}
+
+\paragraph{Not proved.} No lower bound on the gap is known at any $m$. The
+limit $n(1-\lambda_1)\to6/5$ is \textbf{[GUARD]} (\S\ref{sec:hcdeficit}).
+
+\subsection{Exact class tops}
+
+\begin{center}
+\begin{tabular}{rrllll}
+\toprule
+$m$ & $n$ & $\lambda_1$ even & $n(1-\lambda_1)$ even & $\lambda_1$ odd & $n(1-\lambda_1)$ odd\\
+\midrule
+2 & 4  & 0.7828427125 & 0.86863 & 0.7 (mult.\ 2, not Aut-inv.) & 1.20000\\
+3 & 8  & 0.9013752194 & 0.78900 & 0.8620303781 & 1.10376\\
+4 & 16 & 0.9384799196 & 0.98432 & 0.9372807753 & 1.00351\\
+5 & 32 & 0.966917811228 & 1.05863 & 0.966917735518 & 1.05863\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\emph{Status.} For $m\le4$ these are class tops \textbf{[V]}: the
+full class operator was built from the $4\times4$ kernel and diagonalised
+(dense for $m\le3$, \texttt{eigsh} tol $10^{-13}$ for $m=4$), with residual
+$\le5\times10^{-14}$. They match the brief's values. For $m=5$ they are the
+tops of the \emph{Aut-invariant} sector, from the cached
+\texttt{lumped\_aut} chains \textbf{[V]}. The chain gates pass: detailed
+balance $2.7\times10^{-20}$, the orbit sizes sum to $2^{31}$, and the top
+agrees with \texttt{lumped\_aut\_n32.json} to $3\times10^{-15}$. They are class
+tops only \emph{conditionally} (F-hc-13), because \textbf{the class top need
+not be Aut-invariant}. At $m=2$ odd it is not (F-hc-19): its top eigenspace has
+zero overlap with every Aut-invariant function (overlap table in \S\ref{sec:hctrials},
+row $m=2$).
+
+\subsection{Aut-invariant trial spaces (parity-exact)}
+\label{sec:hctrials}
+
+Let $S_d=\sum_{\{p,p'\}:\,d(p,p')=d}a_pa_{p'}$ (cube distance $d$), and let
+$T_{d_1d_2d_3}$ be the sum of $a_ua_va_w$ over 3-sets with pairwise distances
+$\{d_1,d_2,d_3\}$. Then
+$V_1=\{k\}$, $V_{2a}=\{k,S_1\}$, $V_2=\{k,S_1..S_m\}$, $V_3=V_2\cup\{T\}$, and
+$V_w=\{\varphi(k)\}$, where $k=|a|$; constants are included throughout.
+\textbf{[D]} $V_2$ and $V_3$ are \emph{all} the Aut-invariant polynomials of
+degree $\le2$ and $\le3$. This holds because $a_p^2=a_p$, and the Aut orbits on
+2-sets and 3-sets are labelled by their distance multisets. For 3-sets:
+translate one point to $0$; then $S_m$ moves any $(v,w)$ to any other with the
+same overlap counts $(n_{10},n_{01},n_{11})$, and those counts are fixed by the
+three distances. At $m=5$ there are 10 triple types.
+
+Each entry is $n\mu$, with $\mu$ the minimum Rayleigh quotient over the space.
+It is computed on the parity-conditioned class measure: by the full operator for
+$m\le4$, and by the lumped chain for $m=5$. Every entry is an
+\textbf{unconditional upper bound on the class gap}, $m=5$ included, by
+Fact~2 of \texttt{gap\_upper\_bound.tex} (A7 holds since $Q_m$ is connected).
+\textbf{[V]} Each entry is $\ge$ the exact value in its row. All agree to every
+printed digit with the auditor's independent table (F-hc-17).
+
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rllllll}
+\toprule
+$m$ & $V_1$ & $V_{2a}$ & $V_2$ & $V_3$ & $V_w$ & exact\\
+\midrule
+2 & 1.0303 / 2.0 & 0.8686 / 2.0 & 0.8686 / 2.0 & 0.8686 / 2.0 & 0.9851 / 2.0 & 0.8686 / 1.2000\\
+3 & 1.1308 / 1.2819 & 0.8770 / 1.1141 & 0.8517 / 1.1106 & 0.7937 / 1.1038 & 0.9405 / 1.2314 & 0.7890 / 1.1038\\
+4 & 1.1993 / 1.2007 & 1.0441 / 1.0471 & 1.0323 / 1.0363 & 1.0005 / 1.0095 & 1.1271 / 1.1386 & 0.9843 / 1.0035\\
+5 & 1.2000 / 1.2000 & 1.0827 / 1.0827 & 1.0755 / 1.0755 & 1.0610 / 1.0610 & 1.1716 / 1.1716 & 1.0586 / 1.0586\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Even / odd. ``Exact'' at $m=5$ is the Aut-invariant top.}
+\end{center}
+
+$V_w$ does not depend on the graph: it equals the $K_n$ weight chain at
+$n=4..32$ in both classes, to $10^{-8}$ (\texttt{thm:gbweight}) \textbf{[V]}.
+
+\begin{center}
+\begin{tabular}{rlllll}
+\toprule
+$m$ & $V_1$ & $V_{2a}$ & $V_2$ & $V_3$ & $V_w$\\
+\midrule
+2 & 0.929 / 0 & 1.000 / 0 & 1.000 / 0 & 1.000 / 0 & 0.953 / 0\\
+3 & 0.704 / 0.891 & 0.925 / 0.995 & 0.956 / 0.998 & 0.998 / 1.000 & 0.914 / 0.933\\
+4 & 0.767 / 0.825 & 0.904 / 0.953 & 0.927 / 0.970 & 0.977 / 0.996 & 0.897 / 0.912\\
+5 & 0.888 / 0.888 & 0.978 / 0.978 & 0.987 / 0.987 & 0.9986 / 0.9986 & 0.925 / 0.926\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Squared $L^2(\pi_P)$ overlap of each space's optimal trial vector with
+the top eigenspace \textbf{[V]}; even / odd. At $m=5$ the top is the
+Aut-invariant one.}
+\end{center}
+
+\noindent The overlaps are not monotone in $m$, so they show no trend. The
+best $V_3$ vector is close to $u_1$ at $m=5$ ($0.9986$). Even so, the bound
+moves from $V_2$ to $V_3$ by $0.0145$ in $n\mu$, so degree-3 terms carry real
+weight at this size.
+
+\subsection{Product-measure closed forms: valid for \texorpdfstring{$m\ge4$}{m>=4} only}
+\label{sec:hcprod}
+
+\textbf{[D]} Under the product measure $\nu$ (bits i.i.d., $\nu(a_p=1)=\frac14$,
+\emph{no} parity conditioning), put $y=a-\frac14$ and
+$f=\alpha\sum y+\sum_d\beta_d\sum_{d(p,p')=d}y_py_{p'}$. The edge $\{0,e_1\}$ is
+representative, since $Q_m$ is edge-transitive. A vertex $k$ of weight $w$ is at
+distances $(w,w+1)$ from the two ends if $k_1=0$, and $(w,w-1)$ if $k_1=1$.
+The computation of \texttt{prop:gbdeg2} then gives
+\begin{align*}
+\cE_\nu&=\tfrac{9}{160}\big(2\alpha+\tfrac{\beta_1}{2}\big)^2
++\tfrac{27}{1280}\sum_{w=1}^{m-1}\tbinom{m-1}{w}(\beta_w+\beta_{w+1})^2
++\tfrac{9}{256}\sum_{w=1}^{m-1}\tbinom{m-1}{w}(\beta_w-\beta_{w+1})^2,\\
+\tfrac1n\operatorname{Var}_\nu f&=\tfrac{3}{16}\alpha^2+\tfrac{9}{512}\sum_{d=1}^m\tbinom md\beta_d^2,
+\qquad\beta_{m+1}:=0 .
+\end{align*}
+$V_{2a}$ keeps only $\beta_1$, and its value is \texttt{eq:gbdeg2} with $d=m$,
+$\bar t=0$. Minimising gives an $(m+1)\times(m+1)$ generalised eigenproblem.
+These forms are \textbf{approximations} to the parity-exact bounds, and are
+\textbf{not themselves bounds}. A function correlated with parity picks up
+between-class variance under $\nu$.
+
+\begin{center}
+\begin{tabular}{rllll}
+\toprule
+$m$ & product $V_{2a}$ / $V_2$ & parity-exact $V_{2a}$ / $V_2$ (even) & exact even / odd & bound?\\
+\midrule
+2 & 0.8000 / 0.7650 & 0.8686 / 0.8686 & 0.8686 / 1.2000 & \textbf{no}\\
+3 & 0.9754 / 0.9560 & 0.8770 / 0.8517 & 0.7890 / 1.1038 & \textbf{no} (odd)\\
+4 & 1.04560 / 1.03433 & 1.04405 / 1.03231 & 0.9843 / 1.0035 & yes\\
+5 & 1.0827315 / 1.0755356 & 1.0827315 / 1.0755355 & 1.0586 / 1.0586 & yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \textbf{[V]} The product form minus the parity-exact form is
+$\pm1.5\times10^{-3}$ / $\pm2.0\times10^{-3}$ at $m=4$ and $\pm5.8\times10^{-8}$ /
+$\pm8.0\times10^{-8}$ at $m=5$, with sign $+$ for even and $-$ for odd. That is
+consistent with $\approx1.5\,n\,m\,2^{-n}$ \textbf{[F, two points]}.
+\textbf{Rule:} quote a product-measure form only for $m\ge4$, as the
+parity-exact bound up to $O(\mathrm{poly}(n)2^{-n})$. At $m\le3$ quote the
+parity-exact values of \S\ref{sec:hctrials}. For $m\ge6$ the product form bounds
+the gap only up to that additive error.
+
+\subsection{The deficit \texorpdfstring{$6/5-n(1-\lambda_1)$}{6/5 - n(1-lambda1)}}
+\label{sec:hcdeficit}
+
+\textbf{[D]} Expanding the $V_{2a}$ form with $\beta_1=b/m$ gives an optimum at
+$b\to-8/5$ and $n\mu_{V_{2a}}=\frac65-\frac{12/25}{m}+O(m^{-2})$. This is the
+$\tau=0$ case of \texttt{eq:gbdeficit}. \textbf{[V]} on the closed form:
+
+\begin{center}
+\begin{tabular}{lllllllll}
+\toprule
+$m$ & 2 & 3 & 4 & 5 & 10 & 20 & 60 & 200\\
+\midrule
+$m\cdot$deficit, $V_{2a}$ (product)$^*$ & 0.800 & 0.674 & 0.618 & 0.586 & 0.530 & 0.504 & 0.488 & 0.482\\
+$m^2\,n(\mu_{V_{2a}}-\mu_{V_2})$ & 0.140 & 0.174 & 0.180 & 0.180 & 0.171 & 0.163 & 0.157 & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small $^*$Closed form; at $m\le3$ it is not a bound (\S\ref{sec:hcprod}).}
+
+\noindent So the remaining distance degrees in $V_2$ change the deficit only at
+$O(m^{-2})$ \textbf{[V, $m\le60$]}. The exact values, which are \emph{not} a
+trend:
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+$m$ & exact $m\cdot$deficit (even / odd) & bound side: $V_2$ & $V_3$\\
+\midrule
+3 & 1.233 / 0.289 & 1.045 / 0.268 & 1.219 / 0.289\\
+4 & 0.863 / 0.786 & 0.671 / 0.655 & 0.798 / 0.762\\
+5 & 0.707 / 0.707 (Aut-inv.\ top) & 0.622 / 0.622 & 0.695 / 0.695\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Conjecture [GUARD].} $n(1-\lambda_1)\to\frac65$, with deficit
+$\sim c/m$ and $c\ge\frac{12}{25}$. Neither the limit nor the $c/m$ form follows
+from any upper bound. $c=\frac{12}{25}$ exactly would need degree $\ge3$ to enter
+only at $O(m^{-2})$. At $m=5$, $V_3$ moves the bound from $0.622$ to $0.695$:
+that is evidence neither way about the order. \textbf{Do not fit} an order or
+a $c$ to the three exact points. On $K_n$ the degree-two coefficient
+$c(1)=\frac45$ is the whole $1/n$ term (\texttt{prop:gbdeg2}, coverage). That
+is a different graph and is not evidence here.
+
+\subsection{Findings addressed}
+\begin{itemize}
+\item \textbf{F-hc-16:} the theorem is restated class by class:
+Prop.~\ref{prop:hcbounds}(a,b), with the general form and its failures in
+\texttt{thm:gbdeg1}, \texttt{cor:gbcover}, \texttt{rem:gbfail} and the
+multi-gate form \texttt{prop:gbcommuting}. Agreed in full; reproduced
+independently ($K_n$ odd values, $n=2$, PM).
+\item \textbf{F-hc-17:} \S\ref{sec:hcprod}. The product forms are quoted for
+$m\ge4$ only, and the table of parity-exact values is used at $m\le3$. Agreed.
+The mechanism is the between-class variance under $\nu$.
+\item \textbf{F-hc-18:} Prop.~\ref{prop:hcbounds}(d) and
+\S\ref{sec:hcdeficit}. $c=\frac{12}{25}$ and the limit are tagged [GUARD].
+Agreed. Addition: the same expansion with triangle density $\tau$ gives
+$c(\tau)=12/(25-10\tau)$, which reproduces $K_n$'s measured $4/(5n)$.
+\item \textbf{F-hc-19} is not ours (\texttt{lumped\_aut} status string), but the
+table above already carries its correction.
+\item \textbf{F-hc-28:} agreed. The range-less ``never about each class'' is
+replaced by the ranged statement in \texttt{rem:gbfail}, \texttt{cor:gbcover}(d),
+the \texttt{sec:gap} pointer, the README row and (b) above. The requested proof
+for all $n\ge9$ is \texttt{thm:gbw2}: a parity-exact closed form for the
+degree-two weight trial, whose sign is settled analytically for $n\ge11$ and by
+two exact numbers at $n=9,10$. One correction to the evidence: the odd
+weight-chain minimum over $n\ge9$ is $1.134281$ at $n=14$, not $1.13736$ at
+$n=12$ \textbf{[V]}. ($1.137357$ is the $n=12$ value; $n=13,14$ are lower.) The
+scan is in \texttt{gap\_theory.py --stage asym}.
+\item \textbf{F-hc-29:} agreed and reproduced. A7 is now a stated hypothesis
+everywhere. Fact~1$'$ proves that for single-edge layers A7 is equivalent to
+$\operatorname{supp}\mu$ being connected. \texttt{class\_spectrum} now asserts
+that the deflated top is $<1-10^{-9}$, and \texttt{--stage w2} records the $n=4$
+matching witness. \texttt{prop:bipartite} does not need A7.
+\item \textbf{F-hc-30:} reproduced: $18n/(5(3n+2))$ exceeds the weight chain in
+both classes at $n=32,128,1024,8192$. So does the two-term form $\frac65-\frac4{5n}$:
+the true $1/n^2$ coefficient is negative. The fix is the coordinator's
+(\texttt{summary\_table/}). \texttt{rem:gbfail} gains one bullet saying that the
+fit is not a counterexample.
+\end{itemize}
+
+%% ===================================================================
+\section{Amplitudes at the label, and the table entries}
+\label{sec:hcamp}
+
+Script \texttt{amplitude\_theory.py} $\to$ \texttt{results/amplitude\_theory.json};
+table draft \texttt{reference/table\_entry\_draft.json}. Every row is
+$\varepsilon(T)\approx A(n)\,\lambda_1^T$ at one label. $A$ is read off the
+eigenvectors \emph{at the label} (PATTERN~18), never fitted to a curve. With $f_j$
+normalised in $L^2(\pi_p)$ of the label's class,
+$c_j(b)=f_j(b)^2$ (diag), $A_{L1}=|f_1(b)|\,\mathbb E_\pi|f_1|$ and
+$A_{\rm rel}=|f_1(b)|\max|f_1|$. Labels: weak rows and anticoncentration at
+$b=0$, strong rows at the single-zero mixed label (argmaxes from
+\texttt{pattern\_walk\_tight.md} item~14).
+
+\emph{Routes.} \textbf{Exact} $=$ eigenpairs of the $\pi$-symmetrised
+Aut-lumped ($b=0$) or Stab$(v)$-lumped (single-zero) chain: dense \texttt{eigh},
+or Lanczos at $n=32$ with residual $\le10^{-12}$. Exact curves are read from
+\texttt{exact\_dense/}, \texttt{lumped\_aut\_n32.json} and
+\texttt{lumped\_stab\_n*\_mixed.json}. \textbf{$K_n$ analogue} $=$ the exact
+$K_n$ chain at the \emph{same} $n$: weight-lumped (same sector) or lumped by
+$(a_v,|a_{-v}|)$ (mixed). Its same-sector top is also the $V_w$ optimum on
+$Q_m$ (\texttt{thm:gbweight}), so it is the ``weight mode'' of PATTERN~19 with
+$K_n$'s tilt included. \textbf{Oracle} [V]: it reproduces
+$c_1(0)/(n+2)\to0.75$, $A_{L1}/\sqrt n\to0.6910$ and
+$A_{\rm mix}\,n\pi_b/(1-\kappa_2/n)\to1$ ($0.99993$ at $n=256$), the values
+in \texttt{complete/README.md} items 4, 5 and 7.
+
+\subsection{One-sided depth bounds from positivity}
+
+\begin{proposition}\label{prop:hcposlb}
+\textbf{[D]} At any label $b$, $\mathrm{diag}_b(T)=\sum_jc_j(b)\lambda_j^T$ with
+every term $\ge0$: $c_j=f_j(b)^2$ needs \textbf{A6}, and $\lambda_j\ge0$ needs
+\textbf{A1$''$}. So $\mathrm{rel}_b(T)\ge\mathrm{diag}_b(T)\ge c_1(b)\lambda_1^T$
+at every $T$, and
+\[
+T_{\rm reach}(\varepsilon)\;\ge\;\frac{\ln(c_1(b)/\varepsilon)}{\ln(1/\lambda_1)}
+\;\ge\;\frac{n\,\ln(c_1(b)/\varepsilon)}{\tfrac65\,(1+O(1/n))},
+\]
+where the second step uses Prop.~\ref{prop:hcbounds}(a) (even class; mixed via
+\texttt{prop:mixedparity}). The two diagonal rows (anticoncentration, strong
+relative) therefore have coefficient $\ge p\cdot\frac56$ or $\ge\ln4\cdot\frac56$,
+\emph{given} the amplitude's power or base. Equality needs the [GUARD] $r=\frac65$.
+For $L^1$ rows there is no such bound, since the readout is not single-signed.
+\end{proposition}
+
+\subsection{The strong-relative amplitude is a bulk covariance}
+\label{sec:hcsim}
+
+\begin{proposition}[single-zero spectral weight through the sector similarity]
+\label{prop:hcsim}
+\textbf{[D]} Take $q=2$, $b$ the single-zero mixed label with its zero at
+vertex $v$, and $f_j$ a same-sector eigenmode of class $p$, orthonormal in
+$L^2(\pi_p)$ (\textbf{A6}). Then the mixed mode $M_nf_j$
+(\texttt{prop:sectorsim}) has
+\[
+c_j^{\rm mix}(b)=\nu(p)\,\frac{4^n-1}{9}\,X_j^2,\qquad
+X_j=\mathbb E_{\pi_p}\big[(1-4a_v)f_j\big],\qquad
+\nu(p)=\tfrac12\big(1\pm2^{-n}\big).
+\]
+If $f_j$ is invariant under a vertex-transitive group (Aut$(Q_m)$ suffices),
+then $X_j=-\frac4n\operatorname{Cov}_{\pi_p}(|a|,f_j)$. For the mixed top pair
+$=\{$even top, odd top$\}$ (\texttt{prop:mixedparity}) this gives
+\[
+A_{\rm mix}(n)=\frac{\theta(n)}{n\,\pi_b(b)},\qquad
+\theta(n)=\frac{16}{3n}\sum_{p}\nu(p)\operatorname{Var}_{\pi_p}(|a|)\,\rho_p^2,
+\qquad \rho_p=\operatorname{Corr}_{\pi_p}\big(|a|,f_1^{(p)}\big),
+\]
+with $\pi_b(b)=3/(4^n-1)$. Since $\operatorname{Var}\approx3n/16$ and
+$\nu\approx\frac12$, $\theta\approx\frac12(\rho_{\rm even}^2+\rho_{\rm odd}^2)$.
+\end{proposition}
+
+\emph{Proof.} $(K^{\rm same})^T=\sum\lambda^Tf\,(\pi_pf)^{\!\top}$, so
+$c_j^{\rm mix}(b)=(M_nf_j)(b)\,\big((\pi_pf_j)^{\!\top}M_n^{-1}\big)(b)/\pi_b(b)$.
+Row $b$ of $M_n$ is $\bigotimes_{i\ne v}(3,1)\otimes(1,-1)_v=4^{n-1}\nu_{-v}\otimes(1,-1)_v$
+($\nu$ the product measure, $\nu(a_i{=}1)=\frac14$). Column $b$ of $M_n^{-1}$ is
+$4^{-n}(1-4a_v)$. So $(M_nf_j)(b)=\frac{4^n}3\nu(p)X_j$ and the column factor is
+$4^{-n}X_j$. Vertex transitivity gives $\mathbb E[a_vf_j]=\mathbb E[|a|f_j]/n$,
+and $\mathbb E f_j=0$. \hfill$\square$
+
+\emph{Only the row and column at $b$ are transported, and both are product
+vectors} (\texttt{rem:transportscope}(3)). In the $L^2(\pi)$ metric the
+amplification is $\sqrt3/|X_j|\approx\sqrt{n}/\rho$, not $\kappa(m)^n$.
+
+\textbf{[V]} At $n=8,16$, every one of the top 8 mixed modes (Stab-lumped mixed
+chain) matches the formula evaluated on the Stab-lumped same-sector chains to
+$\le10^{-12}$ relative. The Aut form matches the top pair at $n=8,16$. It fails
+at $n=4$ for the odd top, which is not Aut-invariant (F-hc-19), as it must.
+\textbf{Second family [V]:} on $K_n$, the mixed $(a_v,k)$ chain against the two
+same-sector weight chains agrees to $3\times10^{-13}$ at $n=8..256$, and
+$n(1-\theta_{K})=0.898,1.199,0.845,0.745,0.703,0.685$ ($n=8..256$) approaches
+$\kappa_2=\frac23$. So README item~7's $\kappa_q/n$ is the affine-overlap deficit
+of the same-sector tops. That is a second route to it, checked at $q=2$ only.
+
+\textbf{Scope.} The proof uses only \texttt{prop:sectorsim} and A6, so it
+holds for \emph{every} family at $q=2$. For general $q$, replace $1-4a_v$ by
+$(q-1)-2qa_v$ and $\frac{4^n-1}9$ by $\frac{q^{2n}-1}{(q^2-1)^2}$
+[D, not checked numerically]. The covariance form needs a vertex-transitive
+invariance group: $K_n$, cycle, hypercube, PM, periodic brickwork; not path,
+star, tree or open brickwork. \textbf{It belongs in
+\texttt{convergence\_reductions.tex} next to \texttt{rem:transportscope}.} It is
+kept here only until that move is approved, and it should then be moved, not
+copied.
+
+\begin{proposition}[variational floor on $\theta$]\label{prop:hcthetalb}
+\textbf{[D]} For a unit $f$ with gap-Rayleigh quotient $\mu$,
+$|\langle f,\phi_1\rangle|^2\ge(g_2-\mu)/(g_2-g_1)$ whenever $g_2>\mu$. Here
+$g_j=1-\lambda_j$ over the Aut-invariant modes; $f_{\rm aff}=|a|-\mathbb E|a|$ is
+Aut-invariant, so only those modes count. With $n\mu=$ the $V_1$ column of
+\S\ref{sec:hctrials} (reproduced to every digit), the floor on $\rho^2$ is
+$0.554/0.747$ at $n=16$ (exact $0.767/0.825$) and $0.831/0.831$ at $n=32$
+(exact $0.888/0.888$). As $n\to\infty$ it would need $n g_2$ bounded away above
+$\frac65$. No gap \emph{lower} bound exists, so $\theta=e^{-o(n)}$ stays
+measured.
+\end{proposition}
+
+So the strong-relative amplitude is an $L^2$ quantity. The overlap with $|a|$
+certifies it, which is the opposite of PATTERN~18's warning, and that warning does
+apply to the $b=0$ rows below. Its ratio to $K_n$ is
+$\theta_Q/\theta_K\approx\alpha_1^2$ ($0.912$ against $0.925$ at $n=32$).
+
+\subsection{Same sector, \texorpdfstring{$b=0$}{b=0}}
+
+\begin{center}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rlllllllll}
+\toprule
+$n$ & $n(1{-}\lambda_1)$ & $c_1(0)$ & $c_1/n$ & $c_1/c_1^{K}$ & $A_{L1}$ & $A_{L1}/\sqrt n$ & $A_{L1}/A_{L1}^K$ & $\alpha_1^2$ & $\|P_wf_1\|^2$\\
+\midrule
+4  & 0.8686 & 0.6476 & 0.162 & 0.955 & 0.7714 & 0.386 & 0.955 & 0.953 & 0.954\\
+8  & 0.7890 & 3.5636 & 0.445 & 0.942 & 1.4476 & 0.512 & 0.959 & 0.914 & 0.917\\
+16 & 0.9843 & 17.378 & 1.086 & 1.184 & 3.1469 & 0.787 & 1.082 & 0.897 & 0.907\\
+32 & 1.0586 & 30.656 & 0.958 & 1.180 & 4.3816 & 0.775 & 1.100 & 0.925 & 0.927\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Exact lumped spectral ($n=32$: Aut-invariant top, the class top only
+conditionally, F-hc-13). The superscript $K$ marks $K_n$ at the same $n$; $K_n$'s
+own $c_1/(n+2)=0.816,0.764$ at $n=16,32$, tending to $0.75$. $\alpha_1=\langle
+f_1,u_1^K\rangle$; $P_w$ is the projector onto weight functions. Here
+$A_{\rm rel}=c_1(0)$ at $n=8,16,32$, since $\arg\max|f_1|=0$; at $n=4$ it is not.}
+\end{center}
+
+\textbf{Attribution [D identity, V numbers].} $0$ is alone in its weight
+shell, so the part of $f_1$ orthogonal to weight functions vanishes there. Hence,
+exactly, $f_1(0)=\sum_j\alpha_ju_j^K(0)$. At $n=32$ this is
+$5.537=4.903+0.772-0.188+0.054-\dots$, against $u_1^K(0)=5.097$. The overlap
+$\alpha_1=0.962$ lowers $f_1(0)$ by $4\%$. $u_2^K$ raises it by $16\%$, because
+$u_j^K(0)$ grows like $n^{j/2}$ ($u_2^K(0)/u_1^K(0)=3.5$), so a $4\%$ coefficient
+becomes a $16\%$ shift. At $n=16$ the sum is $4.169=3.630+0.562-0.023$. The
+$L^1$ ratio factors as $\sqrt{c\text{ ratio}}\times\mathbb E|f_1|/\mathbb E|u_1^K|
+=1.086\times1.012$ at $n=32$. \textbf{No trend is claimed}: the ratio runs
+$0.955,0.942,1.184,1.180$, and $\alpha_2\sqrt n=0.17,0.40,0.24$ ($n=8..32$).
+Do not fit. Heuristically, if $f_1$ differs from $u_1^K$ by a modulation that is
+$O(1/m)$ \emph{pointwise} down to $y=0$, the Hermite tails resum to that, and the
+ratio goes to 1 like $1+O(1/m)$. That is unproved, and it is exactly the
+pointwise asymptotic PATTERN~18 says no $L^2$ bound certifies.
+
+\textbf{The affine mode is not the mean-field mode at the label, even on $K_n$.}
+$f=|a|-\mathbb E|a|$ gives $c(0)=(\mathbb E|a|)^2/\operatorname{Var}|a|\to n/3$
+against $K_n$'s $\frac34n$, because the M\"obius tilt is $\Psi(0)=\frac32$
+(\texttt{complete/README.md} item~4). On $Q_m$, $c_1/c_{\rm aff}=0.98,1.47,3.26,2.87$.
+
+\subsection{Mixed sector, single-zero label}
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rllllllll}
+\toprule
+$n$ & $\lambda_1,\lambda_2$ & $\kappa_C(L^1)$ & $\sum_{\rm pair}c_j(b)$ & $\theta$ & $\theta_K$ & $A/A^K_{\rm closed}$ & $D_{\rm pair}$ & $L^1$ cluster\\
+\midrule
+8  & 0.901375, 0.862030 & 7.56 & 2156.96 & 0.790 & 0.888 & 0.862 & 0.44 & 9.88\\
+16 & 0.938480, 0.937281 & 22.4 & $7.1237\times10^{7}$ & 0.796 & 0.925 & 0.831 & 0.25 & 294.7\\
+32 & 0.96691781, 0.96691774 & --- & $1.706\times10^{17}$ & 0.888 & 0.974 & 0.907 & --- & ---\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small $n\le16$: exact, Stab-lumped, dense eigh. $n=32$: Prop.~\ref{prop:hcsim}
+on the Aut-lumped tops, \textbf{conditional} on the class tops being
+Aut-invariant (F-hc-13); there is no $n=32$ mixed chain (about 46\,GB). $D_{\rm pair}
+=\ln(\lambda_1/\lambda_3)/\ln(1/\lambda_1)$, where $\lambda_3$ is the next
+Stab-visible mode (a non-Aut same-sector second mode). ``$L^1$ cluster'' is the
+pair projector's $L^1$ at $T=0$. Pair splittings are in the next table.}
+\end{center}
+
+\textbf{Strong additive: projector for the amplitude, members' eigenvalues for
+the curve (PATTERN~17) [V].} At $n=16$, $\varepsilon=10^{-3}$, exact
+$T=205.04$. Rank 1 gives $233.97$, which fails ($\kappa_C=22.4$). The cluster
+projector with one rate gives $198.35$. Rank 2 with both members' eigenvalues gives
+$205.00$, and rank 12 gives $205.04$. At $10^{-6}$: exact $322.49$, rank 2
+$322.49$. There is no constant amplitude: $\varepsilon/\lambda_1^{T}$ at the
+crossing is $451$ at $10^{-3}$ and $781$ at $10^{-6}$. \textbf{Caveat:} the
+next Stab-visible modes approach the pair ($D_{\rm pair}=0.44,0.25$). If
+$D_{\rm pair}\to0$, the rank-2 cut is not legal asymptotically (PATTERN~15).
+At $n=16$ they move $T$ by $<0.05$ gates.
+
+\textbf{The $\frac32$ is $K_n$'s shape transported, and the transport is
+untested (F-hc-37).} On $K_n$ the curve is $\lambda_1^Tb(n)(T-T_0)$ with
+$b\to c_2\sqrt n$, $c_2=1.244$ [D] (\texttt{complete/README.md} item~6); that is
+the $\frac12+1$. Three facts, exact unless marked (\texttt{amplitude\_theory.py
+--stage tunnel}):
+(a) $K_n$ is not in its own regime at $n\le16$. Its local slope
+$b(T^*)=\frac{d}{dT}[L^1/\lambda_1^T]$ at the $10^{-3}$ crossing gives
+$b/\sqrt n=0.011,0.58$ there (table below).
+(b) The earlier ``$K_n$ curve on $Q_m$'s rate within $1.5\%$'' compared depths.
+As amplitude ratios at $Q_m$'s crossing it is $0.86$ then $1.18$ ($n=8,16$):
+below 1, then above. A $20\%$ amplitude error moves $T$ by only about 3 gates
+at these $n$, so the depth percentages hid it.
+(c) Write $\lambda_2=\lambda_1-\delta$, $D_j$ the members' label rows and
+$A_{\rm mem}=\|D_j\|_1$. To first order in $\delta T$, and once the slope term
+dominates $D_1+D_2$, $b=\delta A_{\rm mem}/\lambda_1$ [D]. On $K_n$ at $n=32$ this
+gives $5.436$ against the measured $5.433$ [V]. So $b$'s power of $n$ is that of
+$\delta\cdot2^n$ times $A_{\rm mem}2^{-n}$, and the splittings differ:
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rllllll}
+\toprule
+$n$ & $\delta_Q$ & $\delta_K$ & $\delta_Q/\delta_K$ & $b_K/\sqrt n$ & $b_Q/\sqrt n$ & $A_Q/A_K$ at $T^*$ ($10^{-3}$/$10^{-6}$)\\
+\midrule
+8  & $3.9345\times10^{-2}$ & $3.6362\times10^{-2}$ & 1.08 & 0.011 & 0.005 & 0.86 / 0.86\\
+16 & $1.1991\times10^{-3}$ & $7.1993\times10^{-4}$ & 1.67 & 0.58 & 0.75 & 1.18 / 1.23\\
+32 & $7.5711\times10^{-8}$\,c & $3.1145\times10^{-8}$ & 2.43\,c & 0.96 & --- & ---\\
+64 & --- & --- & --- & 1.10 & --- & ---\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small c: conditional. $\delta_Q(32)$ is from the Aut-invariant tops
+(F-hc-13). The member ratio $A_{\rm mem}^Q/A_{\rm mem}^K$ is $0.86,0.96$ ($n=8$) and
+$0.85,0.90$ ($n=16$). $b$ is at the $10^{-3}$ crossing. $A_Q/A_K$ is $Q_m$'s curve over the $K_n$ curve rescaled to $Q_m$'s rate, at $Q_m$'s crossing $T^*$.}
+\end{center}
+
+From $n=16$ to $32$, $\delta\cdot2^n$ has local exponent $1.50$ on $K_n$, the
+derived $\frac32$ that makes $b\sim\sqrt n$. On $Q_m$ it is $2.05$ (conditional).
+The earlier remark that $K_n$ ``has the same splitting scale'' holds only at the
+exponential scale $2^{-n}$. The polynomial prefactor is what sets the
+coefficient, so the remark is withdrawn. If $Q_m$'s exponent persisted, the
+coefficient would be $(\frac32+0.55)/\frac65\approx1.70$. That comes from one
+doubling and is \textbf{not} a claim. Like the $b=0$ amplitudes, $b$ is read at
+the extremal label, so no $L^2$ overlap certifies it (PATTERN~18).
+
+\textbf{$n=32$ predictions, conditional, for checking against \texttt{hc\_p32}.}
+Strong relative: $T=1384.8$ ($10^{-3}$) and $1590.1$ ($10^{-6}$), from
+Prop.~\ref{prop:hcsim} with one rate. Strong additive: the $K_n$ curve on $Q_m$'s
+rate gives $424.5$ and $646.6$, and the exact value is \emph{expected above}
+these. Estimate [approximate; conditional on F-hc-13, on $A^Q_{\rm mem}/A^K_{\rm mem}(32)$
+lying in the range of the $n=8,16$ ratios and $\sqrt{\theta_Q/\theta_K}(32)=0.955$,
+and on a shared $T_0$]: $b_Q/b_K(32)\approx2.43\times(0.85\text{--}0.96)=2.07\text{--}2.34$,
+which gives $T\approx448\text{--}452$ and $669\text{--}673$, i.e.\ $+24$ to $+28$
+gates. \textbf{Decision rule:} if \texttt{hc\_p32} lands $\ge15$ gates above
+$424.5$, the strong-additive cell drops to \texttt{partial}.
+
+\subsection{Finite-\texorpdfstring{$n$}{n} accuracy of \texorpdfstring{$T_{\rm pred}=\ln(A_{\rm pred}/\varepsilon)/\ln(1/\lambda_1)$}{T\_pred}}
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+row & $n$ & $T_{\rm exact}$ ($10^{-3}$ / $10^{-6}$) & exact $A$ & $A^K$ same $n$ & $A^K$ closed & table, $r=\frac65$\\
+\midrule
+anticonc.\ & 16 & 153.88 / 262.56 & $-0.07$ / $0.00$ & $-1.8$ / $-1.0$ & $-3.9$ / $-2.2$ & $-18.6$ / $-17.2$\\
+           & 32 & 307.15 / 512.41 & $-0.03$ / $0.00$ & $-1.6$ / $-1.0$ & $-2.4$ / $-1.4$ & $-12.4$ / $-11.6$\\
+weak add.\ & 16 & 126.74 / 235.64 & $+0.09$ / $0.00$ & $-0.9$ / $-0.5$ & $-1.5$ / $-0.9$ & $-16.6$ / $-16.1$\\
+           & 32 & 249.23 / 454.58 & $+0.01$ / $0.00$ & $-1.1$ / $-0.6$ & $-1.4$ / $-0.7$ & $-11.5$ / $-11.0$\\
+strong rel.\ & 8 & 133.48 / 199.93 & $-0.04$ / $0.00$ & --- & $+6.3$ / $+4.2$ & $-26.4$ / $-27.8$\\
+             & 16 & 390.14 / 497.99 & $-0.04$ / $-0.01$ & --- & $+1.6$ / $+1.5$ & $-14.0$ / $-14.1$\\
+strong add.\ & 8 & 91.70 / 158.42 & $0.00$ / $0.00$ & $+1.5$ / $+0.9$ & --- & $-27.1$ / $-28.7$\\
+             & 16 & 205.04 / 322.49 & $-0.02$ / $0.00$ & $-1.4$ / $-1.1$ & --- & $-28.0$ / $-25.7$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Percent error of $T_{\rm pred}$. Strong rows: ``exact $A$'' is the rank-2
+cluster with members' eigenvalues; for strong additive, ``$A^K$ same $n$'' is
+the rescaled $K_n$ curve, whose small depth error is an amplitude error of
+$-14\%$, $+18\%$ (F-hc-37). ``Table'' is the full asymptotic formula with
+$\lambda_1\to e^{-6/(5n)}$, and for strong additive $\frac54\ln n+\frac56\ln(1/\varepsilon)$
+per site. Its error is mostly the rate: $\frac65/n(1-\lambda_1)=1.22,1.13$ at
+$n=16,32$.}
+\end{center}
+
+\subsection{Table entries (\texttt{reference/table\_entry\_draft.json})}
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllp{0.13\textwidth}p{0.36\textwidth}}
+\toprule
+row & readout, label & form & coefficient & evidence\\
+\midrule
+gap, $r$ & --- & --- & $\frac65$ & [GUARD]; $n(1-\lambda_1)<\frac65$ [D]\\
+anticoncentration & diag, $0$ & $\ln n$ & $1/r=0.83$ & cond.\ $r$ + $K_n$-analogue $p=1$ (trend $n\le32$); $\ge$ [D] given $p$\\
+weak additive & $L^1$, $0$ & $\ln n$ & $\frac12/r=0.42$ & cond.\ $r$ + $K_n$-analogue $p=\frac12$ (trend $n\le32$)\\
+weak measurable & $=$ weak add.\ & & & \texttt{prop:meas} ($k=2$ only)\\
+weak relative & rel $=$ diag, $0$ & $\ln n$ & $0.83$ & as anticoncentration; argmax measured\\
+strong additive & $L^1$, single-zero & $\ln n$ & $\frac32/r=1.25$ & cond.\ $r$ + $K_n$'s $b\sim\sqrt n$, \emph{untested}; $\delta_Q/\delta_K$ grows; weakest\\
+strong measurable & $=$ strong add.\ & & & \texttt{prop:meas} ($k=2$ only)\\
+strong relative & diag $=$ rel, single-zero & $n$ & $\ln4/r=1.16$ & form [D] (Prop.~\ref{prop:hcsim}), $\theta$ measured; cond.\ $r$; $\ge$ [D] given $\theta$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent All cells are UNSURE in the draft, with reasons. Order of limits: $n$
+first at fixed $\varepsilon$ (PATTERN~2). For the strong-additive row this
+matters in shape: $\varepsilon$ first resolves the pair and gives an exponential
+amplitude ($2829$ at $n=16$), i.e.\ form $n$ (item~3 of the walk).
+\textbf{Subleading, not $o(1)$:} if $n(1-\lambda_1)=\frac65-c/m$, then
+gates/site picks up $+p\,c\ln2/r^2$, an $O(1)$ term. With the $m=5$ value
+$c\approx0.71$, used only for illustration, that is $0.34p$.
+
+\paragraph{Open.} (i) A lower bound on the gap, and the limit $r$. (ii) The
+amplitude power on $Q_m$ for the $b=0$ rows. That needs a pointwise statement at
+$y=0$; no $L^2$ argument reaches it. (iii) $\theta=e^{-o(n)}$, e.g.\ via
+$ng_2>\frac65+\delta$ in Prop.~\ref{prop:hcthetalb}. (iv) The mixed rows at
+$n=32$: $D_{\rm pair}$, and whether $b(n)\sim\sqrt n$ transports. That turns on
+the growth of $\delta_Q/\delta_K=1.08,1.67,2.43$; $b$ is read at the extremal
+label, so it is a pointwise question like (ii). (v) Moving
+Prop.~\ref{prop:hcsim} to \texttt{theory/}.
 
 \end{document}

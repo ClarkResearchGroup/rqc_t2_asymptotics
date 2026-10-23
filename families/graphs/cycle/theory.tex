@@ -23,9 +23,10 @@
 %% ranges and status belong in Section 4, never beside a box.
 %%
 %% An empty subsection is an empty subsection.  Do not fill it with a
-%% description of what is missing.  One row's amplitude keeps a symbol
-%% unevaluated by design (Section 2.4) -- that is a derived result, not
-%% a gap, and it is not filled in either.
+%% description of what is missing.  One formula keeps a symbol
+%% unevaluated by design: the ln(1/eps) >> n limit of additive strong
+%% (Section 2.4), whose E_pi|u_1^mix| has no closed form or limit -- a
+%% derived result, not a gap, and it is not filled in either.
 %%
 %% The additive-strong constants of Sections 1-2 are EMITTED by
 %% wall_front.front_constants(q) into reference/front.json.
@@ -254,6 +255,8 @@ term looks like.}
 
 \subsection{Dominant eigenspace}
 
+\noindent\textbf{Status.} [D], exact; the checks below are gates.
+
 Every spectral statement below is \textbf{exact}, not asymptotic --- what is
 reported is the gate against an independent construction, not an error.
 
@@ -286,6 +289,8 @@ identity-runs.
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
+\noindent\textbf{Status.} amplitude $a(q)$ [D] at rank 1; merge and argmax [V] ($q=2$, $n=7..10$); [C] on the rank-1 truncation, checked only at $n\le10$, where $T\gtrsim n^2$; for $T\ll n^2$ the other odd-$j$ modes are not resummed.
+
 \textbf{The merge is a fact of this family, verified at $q=2$, $n=7..10$}:
 the two argmaxes agree from $T\ge3n$ on and are the all-zeros label,
 uniquely, from $n\ge7$. \textbf{Exceptions:} $n=4,5,6$, where the argmax is a
@@ -307,6 +312,8 @@ $0^n$), so the top mode simply does not see the continuum.
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
+\noindent\textbf{Status.} [D] given $\kappa$; $\kappa$ is [V], measured at $q=2,3,5$ to $n=256$; [C] on the rank-1 truncation, as above.
+
 With the closed-form $u_1$ and no fit, $\eps_a(T)=\lambda_1^T\max_b|u_1|\,
 \mathbb E_\pi|u_1|$ reproduces the exact plateau to $1.000000$ at $q=2$,
 $n=7..14$, and to $0.99966$ or better at $q=3$ (the miss there is the exact
@@ -322,6 +329,8 @@ by a flat factor $1.1832$ --- $+0.42\,n$ layers at $q=2$. $q$-independence of
 $\kappa$ is measured at $q=2,3,5$ to $n=256$.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
+
+\noindent\textbf{Status.} front, leading two terms [D]; the $O(n)$ offset and the Monte Carlo readout ($0.4\%$) [V]; [C] on the single-zero argmax (all-label scans $n\le16$).
 
 \textbf{Which sector wins is derived, not observed:} $A_{\rm mix}/A_{\rm
 same}=4.3$ at $n=6$ and $148$ at $n=16$ ($q=2$), growing like $q^n$ over a
@@ -399,6 +408,8 @@ warning about this closure; direction is recorded per family and per sector,
 never carried across.
 
 \subsection{Relative Error (Strong)}
+
+\noindent\textbf{Status.} amplitude $c_1(b^\ast)$ [D] at rank 1; [C] on the single-zero argmax and on rank 1; exact depth data only at $n=8..16$.
 
 \textbf{The orbit-mass bound is not saturated, and now has a rate.}
 $c_1(b^*)\,|O|\,\pi_b(b^*)\to2\pi^2q^2(q+1)/((q-1)^3n^3)=236.87/n^3$ at

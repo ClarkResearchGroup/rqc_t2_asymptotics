@@ -657,4 +657,446 @@ extremal label like (ii), and $D_{\rm pair}$ at $n=32$ (the Stab chain,
 \texttt{hc\_stab32}, running). (v) Moving
 Prop.~\ref{prop:hcsim} to \texttt{theory/}.
 
+%% ===================================================================
+\section{The eigenvalue ladder at the single-zero mixed label}
+\label{sec:hcladder}
+
+Script \texttt{ladder\_theory.py} $\to$ \texttt{results/ladder\_theory.json}
+(stages \texttt{shells}, \texttt{bounds}, \texttt{n32}, \texttt{second},
+\texttt{model}, \texttt{general}, \texttt{aut\_build}, \texttt{aut\_curve}).
+$b$ is the single-zero mixed label (one non-identity site, at vertex $v$).
+At $n=32$ its visible levels come in pairs $1.0586,1.2342,1.4142,1.6003,1.7945$
+(in $n(1-\lambda)$), so $D_{\rm pair}=0.44,0.25,0.169$ ($n=8,16,32$) and
+PATTERN~15 says escalate. This section identifies the ladder and shows what it
+does to each strong readout. \textbf{Summary.} The ladder is the Walsh-momentum
+decomposition of the label. It enters the diag (strong-relative) readout
+linearly with exact weights $\binom mk/n$, and is suppressed there by
+$T\sim n^2$. In the $L^1$ (strong-additive) readout its first-order term
+vanishes identically. What remains is a sign-flip term inside translation
+orbits, bounded by $L^1(w_h)/L^1(w_0)$ ($w_h=$ shells $k\ge1$), and small while
+that ratio is small. At $n\le32$ the ladder moves every strong depth by
+$\le0.16$ gate (exact). The $K_n$-transport miss (F-hc-37) is entirely in the
+momentum-zero sector. At large $n$, nothing derived bounds the ladder's effect
+on $L^1$ from above (F-hc-51).
+
+\subsection{What the ladder is: momentum shells}
+
+\textbf{[D] Shells.} The translations $\tau_c:u\mapsto u\oplus c$ of $Q_m$ are
+automorphisms, so they commute with the kernel. The Walsh characters
+$\chi_S(u)=(-1)^{|S\cap u|}$, $S\subseteq[m]$, split every sector into momentum
+blocks; shell $k=|S|$. $H=\sum_{l}\tau_{e_l}$ commutes with the kernel and with
+$\mathrm{Stab}(v)=S_m$, so it acts on the Stab-lumped chain; it equals $m-2k$ on
+shell $k$. Joint diagonalisation of the lumped chain and $H$ gives each visible
+mode's shell exactly (\texttt{shells}, $n=4,8,16$; $[M,H]\le1.1\times10^{-15}$).
+Parity classes come from matching to the same-sign momentum blocks
+(\texttt{spectrum.py} Fourier route; mixed $=$ even $\uplus$ odd by
+\texttt{prop:mixedparity}).
+
+\begin{proposition}[shell weights at a single-site label]\label{prop:hcshellweight}
+\textbf{[D]} In $L^2(1/\pi)$, $\|P_Se_b\|^2=\|e_b\|^2/n$ for every $S$, since
+$P_Se_b=\frac1n\sum_c\chi_S(c)e_{\tau_cb}$ and the $n$ translates of $b$ are
+distinct. So the return weight $c_{\rm ret}=\pi_b\,c_{\rm diag}$ summed over all
+modes of shell $k$ is exactly $\binom mk/n$ (for $k=0$, minus the unit mode's
+$\pi_b$). Write $\theta_k$ for the fraction carried by the shell's top pair.
+Then $\theta_m=1$ exactly: the shell-$m$ trial $Y_S$ is itself the eigenvector
+(\texttt{prop:bipartite}), and by Prop.~\ref{prop:hcsim} a mode's weight is
+$\propto\langle Y_S,f_j\rangle^2$, $Y_S=\sum_u\chi_S(u)a_u$.
+\end{proposition}
+
+\noindent\textbf{[V]} Shell totals $\times\,n/\binom mk=1.00000$ at $n=8,16$ for
+every $k$ (the $k=0$ entry is $1-n\pi_b$: $0.99963$ at $n=8$). The
+proposition is a property of the label, not of the dynamics. It holds for any
+group acting freely on the label's orbit.
+
+\textbf{Identification.} At $n=8,16$ it is exact (above). At $n=32$:
+$k=0$ is the pair equal to the Aut-invariant even/odd tops of
+\texttt{lumped\_aut\_n32.json} to $10^{-9}$. For $k\ge1$, the parity-exact
+degree-two bound of shell $k'$ (table in the next subsection) lies below the
+level for every $k'<k$, so the level is not the top of any lower shell. Order
+and weights then fix the assignment. $k=m$ is $1-2/n$
+(\texttt{prop:bipartite}). The identification is \textbf{[D]-constrained,
+[V]-matched}.
+
+\begin{center}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{r|lll|lll|ll}
+\toprule
+& \multicolumn{3}{c|}{$n(1-\lambda)$ of the shell's top pair (even / odd)} & \multicolumn{3}{c|}{$\theta_k$} & \multicolumn{2}{c}{splitting $\delta_k$}\\
+$k$ & $n=8$ & $n=16$ & $n=32$ & 8 & 16 & 32 & 16 & 32\\
+\midrule
+0 & 0.7890 / 1.1038 & 0.9843 / 1.0035 & 1.05863 (pair) & 0.790 & 0.796 & 0.888 & $1.2\times10^{-3}$ & $7.6\times10^{-8}$\\
+1 & 1.3332 / 1.1106 & 1.2276 / 1.2179 & 1.23424 (pair) & 0.744 & 0.806 & 0.890 & $6.0\times10^{-4}$ & $2.8\times10^{-8}$\\
+2 & 1.5704 / 1.5789 & 1.4641 / 1.4647 & 1.41425 (pair) & 0.791 & 0.840 & 0.899 & $3.9\times10^{-5}$ & $2.3\times10^{-9}$\\
+3 & 2 / 2 & 1.72218 / 1.72223 & 1.60027 (pair) & 1 & 0.903 & 0.915 & $2.9\times10^{-6}$ & $1.5\times10^{-10}$\\
+4 & & 2 / 2 & 1.79451 (pair) & & 1 & 0.947 & 0 & $2.4\times10^{-11}$\,u\\
+5 & & & 2 / 2 & & & 1 & & 0\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Exact (Stab-lumped spectral). $\theta_k=$ top-pair return weight
+$\times\,n/\binom mk$. At $n=32$ the $c_{\rm ret}$ are from
+\texttt{lumped\_stab\_n32\_mixed.json} (Lanczos, residual $\le7.7\times10^{-8}$);
+u: the $k=4$ pair is not resolved (its residual exceeds the splitting).
+$\theta_m=1$ is [D]. The $n=32$ shell-0 second level ($1.8943$, $\theta=0.029$)
+equals the Aut-invariant second tops.}
+\end{center}
+
+\noindent So the $\binom mk$ structure is exact, the top pair of each shell
+carries $\theta_k\in[0.89,1]$ of it at $n=32$, and $\theta_k$ rises with $k$ to
+$\theta_m=1$. \emph{Each shell is a pair because} the mixed spectrum is the even
+and odd spectra stacked and translations preserve parity (\textbf{[D]}). That the
+two members are nearly degenerate, with $\delta_k$ falling fast in $k$, is
+\textbf{measured}, not derived.
+
+\subsection{Shell rates: mean field, bounds, deficit}
+
+\begin{proposition}[degree-one shell trial]\label{prop:hcshelldeg1}
+\textbf{[D]} For $1\le k\le m$, class $P$, $t=\pm2^{-n}$ and $\kappa=k/m$,
+\[
+n\,R_P(Y_S)\;=\;2\kappa+\tfrac65(1-\kappa)\,\frac{1+4t}{1-4t},
+\]
+and $\frac65\rho_P(n)$ for $k=0$ (\texttt{thm:gbdeg1}). This is an upper bound on
+$n(1-\lambda)$ for the top of the class-$P$ momentum-$S$ block. Licences:
+Fact~1 (one-layer \textbf{A6}) and Fact~2 of \texttt{gap\_upper\_bound.tex}.
+\textbf{A7} is not needed for $k\ge1$: the block contains no constants. Since
+$\langle Y_S,f_j\rangle\ne0$ is exactly visibility at $b$
+(Prop.~\ref{prop:hcsim}), $Y_S$ lies in the span of the visible modes, so the
+bound also holds for the top \emph{visible} level of the shell. At $t=0$ it is
+$\frac65+\frac{4k}{5m}$, the coordinator's linearised mean-field rate. It is
+exact at $k=m$ ($=2$, \texttt{prop:bipartite}).
+\end{proposition}
+
+\emph{Proof.} It is the case $\ell=2k$, $d=m$ of the general $d$-regular
+statement now in \texttt{gap\_upper\_bound.tex}, \texttt{prop:gblaplace}.
+\textbf{[V]} The closed form equals the parity-exact numeric quotient to
+$4\times10^{-16}$ ($m=2..5$, every $k$, both classes).
+
+\textbf{Degree two.} For $f=Y_S+\beta Z_S$, with $Z_S$ the momentum-$S$ sum of
+$y_py_q$ over edges in directions $\notin S$ ($y=a-\frac14$), the product
+measure gives \textbf{[D]}
+\[
+nR_\nu(\beta)=\frac{\tfrac1m\big[k\big(\tfrac38+\tfrac{9}{160}(m-k)\beta^2\big)+(m-k)\tfrac{9}{160}\big((2+\tfrac\beta2)^2+(m-k-1)\beta^2\big)\big]}{\tfrac3{16}+\tfrac{9}{512}(m-k)\beta^2}.
+\]
+Its minimum is $\frac65+\frac{4\kappa}5-\frac{12}{25}\,\frac{1-\kappa}{1-2\kappa/5}\,
+\frac1m+O(m^{-2})$ at fixed $\kappa$. Edges along $S$ do not couple $Y_S$ to
+pairs, because $\chi_S(u)+\chi_S(u\oplus e_l)=0$ for $l\in S$. Only $m-k$
+directions feed the deficit. \textbf{[V]} On the closed form, $m\cdot$deficit
+equals $0.4805,0.4178,0.3433,0.2530,0.1414$ at $m=1000$ against the leading
+$0.48,0.4174,0.3429,0.2526,0.1412$ ($\kappa=0,0.2,..,0.8$). As in
+\S\ref{sec:hcprod}, $R_\nu$ is an approximation; the bounds below are the
+parity-exact quotients (exchangeable moments, \texttt{bounds}).
+
+\begin{center}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{r|llll|llll|l}
+\toprule
+& \multicolumn{4}{c|}{$m=5$ ($n=32$)} & \multicolumn{4}{c|}{$m=4$ ($n=16$), even / odd} & \\
+$k$ & mean field & nn & all pairs & exact & mean field & nn & all pairs & exact & $m\cdot$def.\ $m{=}5$\\
+\midrule
+0 & 1.2000 & 1.0827 & 1.0755 & 1.0586 & 1.1993 / 1.2007 & 1.0441 / 1.0472 & 1.0323 / 1.0363 & 0.9843 / 1.0035 & 0.707\\
+1 & 1.3600 & 1.2551 & 1.2494 & 1.2342 & 1.4001 / 1.3999 & 1.2655 / 1.2648 & 1.2574 / 1.2564 & 1.2276 / 1.2179 & 0.629\\
+2 & 1.5200 & 1.4307 & 1.4267 & 1.4143 & 1.6001 / 1.5999 & 1.4919 / 1.4916 & 1.4876 / 1.4872 & 1.4641 / 1.4647 & 0.529\\
+3 & 1.6800 & 1.6108 & 1.6088 & 1.6003 & 1.8000 / 1.8000 & 1.7310 / 1.7309 & 1.7310 / 1.7309 & 1.7222 / 1.7222 & 0.399\\
+4 & 1.8400 & 1.7983 & 1.7983 & 1.7945 & 2 & 2 & 2 & 2 & 0.227\\
+5 & 2 & 2 & 2 & 2 & & & & & 0\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small $n(1-\lambda)$. ``Mean field'' is Prop.~\ref{prop:hcshelldeg1}
+(parity-exact; at $m=5$ the parity terms are $<10^{-8}$). nn $=\{Y_S,Z_S\}$;
+all pairs $=Y_S$ plus every pair class $(|w\cap S|$ even, $|w\setminus S|)$.
+Every entry is a parity-exact Rayleigh quotient, hence an \textbf{upper bound}
+on the block top. ``Exact'': Fourier block top ($n\le16$), identified visible
+top ($n=32$). \textbf{[V]} Every bound is $\ge$ its exact top at $m=2,3,4$,
+both classes, every $k$ (36 rows, \texttt{bounds}). At $m=5$ this check is
+\emph{not independent}, because the identification used the nn bounds.}
+\end{center}
+
+\noindent\textbf{Deficit.} $\frac65+\frac{4k}{5m}-n(1-\lambda_k)$ is
+\textbf{[D]} zero at $k=m$. It is $\ge\frac{12}{25}\frac{1-\kappa}{(1-2\kappa/5)m}
+(1+O(1/m))$ by the degree-two trial, with the same parity-conditioning caveat as
+Prop.~\ref{prop:hcbounds}(d). Measured $m\cdot$deficit at $m=5$ is
+$0.707,0.629,0.529,0.399,0.227,0$: about $1.5\times$ the leading bound at every
+$k$, and falling with $k$ as $(1-\kappa)/(1-2\kappa/5)$ does. That the deficit
+is $O(1/m)$, i.e.\ that the spacing tends to $\frac4{5m}$, is \textbf{[GUARD]}:
+no gap lower bound exists for any shell. Measured spacings in $n(1-\lambda)$:
+$0.176,0.180,0.186,0.194,0.205$ ($m=5$) against $\frac4{5m}=0.16$.
+
+\subsection{What the ladder does to the two strong readouts}
+
+\begin{proposition}[symmetrisation bounds]\label{prop:hcsymlb}
+\textbf{[D]} Let $P_0$ average a row over the translations. Then $P_0w_T$ is the
+Aut-invariant (shell-0) part of the deviation row. It propagates exactly on the
+Aut-lumped \emph{mixed} chain (\texttt{lem:equivariance}), started from unit
+mass on the $n$ weight-one labels.
+\begin{enumerate}
+\item[(i)] $L^1(w_T)\ge L^1(P_0w_T)$, with equality iff $w_T$ has constant sign
+on every translation orbit. \emph{Proof:} $P_0$ is an average of
+$L^1$-isometries (label permutations), so the triangle inequality applies, with
+equality iff no orbit mixes signs. \emph{Unconditional.}
+\item[(ii)] $\mathrm{diag}_b(T)=\sum_k\mathrm{diag}_k(T)$, with each shell term
+$\sum_{j\in k}c_j\lambda_j^T\ge0$, so $\mathrm{diag}_b\ge\mathrm{diag}_0$.
+\emph{Licences:} $c_j=f_j(b)^2$ needs \textbf{A6}, and $\lambda_j\ge0$ needs
+\textbf{A1$''$} (as in Prop.~\ref{prop:hcposlb}).
+\item[(iii)] With $w_0=P_0w_T$ and $w_h=w_T-w_0$,
+$\sum_a\mathrm{sign}(w_0(a))\,w_h(a)=0$. \emph{Proof:} $w_0$, hence its sign,
+is constant on translation orbits, and $P_0w_h=0$ says $w_h$ sums to zero on
+each orbit. \emph{Unconditional}; it needs only a translation-invariant
+measure for $L^1$ (here counting measure on labels).
+\item[(iv)] For $s\ge0$, if $w_0$ has no zeros (otherwise add
+$s\sum_{w_0=0}|w_h|$),
+\[
+L^1(w_0+sw_h)-L^1(w_0)=2\!\!\sum_{a:\,w_0(a)w_h(a)<0}\!\!\big(s|w_h(a)|-|w_0(a)|\big)_+ .
+\]
+\emph{Proof:} pointwise, $|w_0+sw_h|-|w_0|-s\,\mathrm{sign}(w_0)w_h$ equals
+$2(s|w_h|-|w_0|)_+$ where $w_h$ opposes $w_0$ and $0$ elsewhere. Sum, and use
+(iii). So the relative excess $\Delta(s)$ is $0$ below the threshold
+$s_*=\min_{\rm opposed}|w_0/w_h|$, convex in $s$, and
+$\Delta(s)\le s\,\rho_h$ with $\rho_h=L^1(w_h)/L^1(w_0)$ (also the triangle
+inequality). By (iii), its slope tends to $\rho_h$ as $s\to\infty$.
+\emph{Unconditional.}
+\end{enumerate}
+So dropping the ladder ($k\ge1$) gives an exact \emph{lower} bound on both
+strong depths, and (iv) gives the matching upper bound $0\le\Delta\le\rho_h$
+on $L^1$. Nothing derived bounds $\rho_h$. \textbf{Scope:} any automorphism group acting on the label's
+orbit, any family. It belongs in \texttt{convergence\_reductions.tex} next to
+\texttt{rem:transportscope}. It is kept here until that move is approved, and
+should then be moved, not copied.
+\end{proposition}
+
+The two readouts therefore differ in kind. \textbf{Diag} is \emph{linear} in
+the ladder: the coordinator's sum $\sum_k\binom mk\theta_k\lambda_k^T/(n\pi_b)$
+is exact up to the modes below each shell top. \textbf{$L^1$} is not. By
+(iii) its first-order term in $w_h$ vanishes identically. By (iv) the ladder
+enters only at sites where $w_h$ opposes $w_0$ and exceeds it:
+$\Delta(1)=\rho_h\,\varphi$, with $\varphi\le1$ the $|w_h|$-weighted share of
+the opposed mass that has flipped (net of $|w_0|$). ``Second order'' means
+$\varphi\ll1$. That holds while $w_h$ is small against $w_0$ on most of the
+$L^1$ mass. It is not a theorem at large $n$.
+
+\textbf{[V] Excess vs scale} (\texttt{second}; exact on the Stab-lumped chain,
+shell projection by $H$). With $w=w_0+s\,w_h$:
+\begin{itemize}
+\item $n=16$, $T=205$ (the $10^{-3}$ crossing): $\Delta=0$, $1.1\times10^{-4}$,
+$8.1\times10^{-4}$, $3.4\times10^{-3}$, $1.1\times10^{-2}$ at
+$s=\frac14,\frac12,1,2,4$; $\rho_h=0.040$, so $\varphi=0.020$. Local exponents
+of $\Delta$ in $s$: $2.84,2.09,1.65$ over $s=\frac12\to1\to2\to4$.
+\item $n=16$, $T=100$: $\rho_h=0.184$, $\varphi=0.054$; local exponents
+$1.84,1.90,2.01,2.51$ over $s=\frac14\to\dots\to4$.
+\item $n=8$, $T=40$: $\rho_h=0.180$, $\varphi=0.050$; exponents
+$1.53,1.33,2.30,2.35$. At $T=92$ (the $10^{-3}$ crossing), $\rho_h=0.020$ and
+$\Delta=0$ to round-off at every $s\le4$: no orbit mixes signs.
+\end{itemize}
+So the excess is superlinear in $s$ and above a threshold, but it is not a
+clean $s^2$ law, and by (iv) it must turn linear once $s\rho_h$ is large.
+\textbf{[V]} At $T\le205$, (iii) holds to $\le1.4\times10^{-10}$ of $L^1(w_h)$
+and (iv) at $s=1$ to $\le3\times10^{-12}$ of $L^1(w_0)$. At the late points
+($T=158$, $n=8$; $T=322$, $n=16$) both degrade to projection round-off. $\rho_h$ at $n=32$ is
+\emph{not recorded}: it needs the $n=32$ Stab chain. That one ratio decides
+whether the ladder stays second order there.
+
+\textbf{RSS law} (heuristic: bulk density waves of different momenta are
+uncorrelated and near-Gaussian under $\pi$, so their $L^1$ adds in quadrature).
+With the per-shell tunnelling slopes $b_k=\delta_kA_{{\rm mem},k}/\lambda_k$
+(\texttt{complete/README.md} item 6(c), applied shell by shell),
+\[
+\varepsilon_{L^1}(T)\;\approx\;L^1_0(T)\,\Big[1+\sum_{k\ge1}(b_k/b_0)^2(\lambda_k/\lambda_0)^{2T}\Big]^{1/2}.
+\]
+At $n=16$ this is parameter-free ($b_1/b_0=0.97$, $b_2/b_0=0.09$). It predicts
+a ladder shift of $+0.0151$ gate at $10^{-3}$ against the exact $+0.0141$
+\textbf{[V]}. At $n=8$ it predicts $+0.004$ against exact $0$, below the
+sign-mixing threshold. At $n=32$ the members' $L^1$ is not recorded for $k\ge1$.
+Inverting the exact shift gives $(b_1/b_0)^2=0.47$, i.e.\
+$A_{{\rm mem},1}/A_{{\rm mem},0}\approx1.86$ given $\delta_1/\delta_0=0.37$, against
+$1.89$ measured at $n=16$: consistent, \textbf{[F, one number]}.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll|ll|ll|ll}
+\toprule
+& & \multicolumn{2}{c|}{strong additive ($L^1$)} & \multicolumn{2}{c|}{strong relative (diag)} & \multicolumn{2}{c}{linear ladder on $L^1$}\\
+$n$ & $\varepsilon$ & exact & shell 0 alone & exact & shell 0 alone & $T$ & shift\\
+\midrule
+8  & $10^{-3}$ & 91.695 & 91.695 & 133.479 & 133.425 & 92.37 & $+0.67$\\
+   & $10^{-6}$ & 158.424 & 158.424 & 199.929 & 199.926 & 158.47 & $+0.05$\\
+16 & $10^{-3}$ & 205.044 & 205.030 & 390.144 & 389.989 & 207.86 & $+2.83$\\
+   & $10^{-6}$ & 322.491 & 322.491 & 497.989 & 497.960 & 322.96 & $+0.47$\\
+32 & $10^{-3}$ & 445.262 & 445.212 & 1384.817 & 1384.761 & 457.09 & $+11.87$\\
+   & $10^{-6}$ & 668.934 & 668.930 & 1590.110\,$^\dagger$ & 1590.093 & 672.34 & $+3.40$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Gates. ``Exact'': the full curve (Stab-lumped, $n\le16$; $n=32$
+\texttt{lumped\_stab\_n32\_mixed.json}). ``Shell 0 alone'': exact Aut-lumped
+mixed chain, built here (1\,228\,157 orbits $=$ the union of
+\texttt{lumped\_aut}'s even and odd reps; row sums $1.6\times10^{-15}$, sampled
+detailed balance $5\times10^{-15}$; at $n=16$ it reproduces the $H$-projected
+shell-0 depths to $3\times10^{-9}$ gate at $10^{-3}$ and $2\times10^{-6}$ at
+$10^{-6}$, the latter being projection round-off). By Prop.~\ref{prop:hcsymlb} it is a lower
+bound on every column to its left. $^\dagger$\,Exact eigenvalues and weights of
+the 12 recorded modes plus shell $m$; that sum reproduces the exact
+$T_{\rm diag}(10^{-3})$ to $6\times10^{-11}$ gate and the curve to $10^{-12}$
+relative for $T\ge1000$. The run stopped at $T=1454$. ``Linear ladder'':
+$L^1_0(T)[1+\sum_k\binom mk\frac{\theta_k}{\theta_0}(\lambda_k/\lambda_0)^T]$
+with exact $\lambda_k,\theta_k$, i.e.\ the coordinator's lead applied to $L^1$.}
+\end{center}
+
+\noindent\textbf{Read-off.} At $n\le32$ the ladder moves strong additive by
+$\le0.050$ gate and strong relative by $\le0.155$ gate (the maximum is at
+$n=16$, $10^{-3}$). The linear ladder overshoots by $0.7$, $2.8$ and $11.9$
+gates at $10^{-3}$: \textbf{refuted} for $L^1$ at $n\le32$ by the table
+(exact), by two orders of magnitude at $n=32$. At $n\le16$ it is also excluded
+by the \emph{upper} bound (iv) and one exact number per point. The linear
+ladder needs $\Delta_{\rm lin}=0.073$ ($n=8$, $T=92$) and $0.183$ ($n=16$,
+$T=205$), but $\Delta\le\rho_h=0.020$ and $0.040$. At every recorded $T$,
+$\rho_h/\Delta_{\rm lin}=0.16$--$0.28$, so even the triangle-inequality
+ceiling sits $3.6$--$6.3\times$ below it. (Prop.~\ref{prop:hcsymlb}(i) is a lower
+bound and cannot exclude a larger $L^1$.) The $+20.8$-gate miss of the $K_n$ transport at $n=32$ (F-hc-37) is a
+shell-0 effect: shell 0 alone gives $445.21$. The ladder does not explain it,
+so the open question is $b_Q(n)$ and $T_0$ inside the Aut-invariant sector.
+
+\subsection{Curve shapes and large-$n$ forms}
+
+\textbf{Strong relative} \textbf{[D form; exact weights]}. With $g_k=n(1-\lambda_k)$,
+\[
+\varepsilon_{\rm diag}(T)=\frac1{n\pi_b}\sum_{k=0}^m\binom mk\sum_{p}\theta_{k,p}\lambda_{k,p}^T+(\text{lower modes}),
+\]
+so
+\[
+T=\frac{\ln(\theta_0/n\pi_b)+\ln(1/\varepsilon)}{\ln(1/\lambda_0)}+\Delta T_{\rm lad},
+\qquad
+\Delta T_{\rm lad}\approx\frac n{g_0}\,m\frac{\theta_1}{\theta_0}\,e^{-(g_1-g_0)T/n}.
+\]
+At $T\simeq n^2\ln4/r$ the ladder term is $e^{-\Theta(n/m)}$, \emph{provided}
+$g_1-g_0\ge c/m$ (\textbf{[GUARD]} beyond $m=5$; there $m(g_1-g_0)=0.88$). So
+the ladder changes neither the leading coefficient $\ln4/r=1.16$ nor the $O(1)$
+term. The amplitude $\theta_0/(n\pi_b)\sim4^n/n$ dominates, as
+Prop.~\ref{prop:hcsim} has it. The mean-field ladder ($g_k=g_0+\frac{4k}{5m}$,
+$\theta_k=\theta_0$) gives $1384.91$ and $1590.15$ at $n=32$, against
+$1384.82$ and $1590.11$ for exact eigenvalues and weights. The shell picture is
+right; its error is the spacing. \textbf{New number:} $T_{\rm rel}(10^{-6},n=32)
+=1590.11$ (exact spectral, residual-limited), $\ge1590.093$ exactly by
+Prop.~\ref{prop:hcsymlb}(ii). It is conditional on the argmax staying at $b$, as
+it did through $T=1454$.
+
+\textbf{Strong additive.} The derived, fitted and conjectured parts are kept
+apart, and so are the two orders of limits.
+\[
+\varepsilon_{L^1}(T)=L^1_0(T)\,\big(1+\Delta(T)\big),\qquad 0\le\Delta(T)\le\rho_h(T).
+\]
+\begin{itemize}
+\item \textbf{[D], unconditional.} The display, with $L^1_0$ the exact
+momentum-zero row on the Aut-lumped mixed chain and $\rho_h=L^1(w_h)/L^1(w_0)$
+(Prop.~\ref{prop:hcsymlb}(i),(iv)). $\Delta=0$ iff no translation orbit mixes
+signs. Consequently, on any path the ladder can add a power $n^q$ to
+$\varepsilon$ only if $\rho_h$ grows at least as fast:
+$q\le\limsup\ln(1+\rho_h(T_\varepsilon))/\ln n$. Nothing derived bounds $\rho_h$;
+it is $0.020$ and $0.040$ at the $10^{-3}$ crossings of $n=8,16$ [exact], and
+unrecorded at $n=32$.
+\item \textbf{[F] The shell-0 factor.} $L^1_0(T)\simeq\lambda_0^T\,b(n)\,(T-T_0)$
+is $K_n$'s tunnelling form, [D] on $K_n$ and transported here. On $Q_m$ its
+constants are fitted ($b_Q=12.14$, $T_0=181.7$ at $n=32$, \S\ref{sec:hcamp}).
+It needs a rank-2 cut inside shell 0 and $\delta_0T\ll1$. The top pair is the
+even/odd Aut-invariant pair, and the next visible level gives
+$D_0=1.38,0.51,0.81$ ($n=8,16,32$) [exact], so the cut is legal at these $n$.
+Whether $D_0$ stays bounded is not known. The ``1'' in $1+p_b+q$ below is
+this factor's $T$, so the form depends on it.
+\item \textbf{[heuristic; V at $n=16$]} RSS law:
+$1+\Delta\approx\big[1+\sum_{k\ge1}(b_k/b_0)^2(\lambda_k/\lambda_0)^{2T}\big]^{1/2}$.
+\item \textbf{[GUARD] Large $n$ at fixed $\varepsilon$.} At $T=Kn\ln n$,
+$(\lambda_k/\lambda_0)^{2T}\to2^{-8Kk/5}$, which is \emph{not} small. If the
+per-momentum ratio is geometric, $(b_k/b_0)^2\approx\binom mk\beta^{2k}$, the
+RSS law gives $1+\Delta\simeq\rho_h\simeq n^{q}$ with
+$q=\frac12\log_2(1+\beta^2 2^{-8K/5})$. This is the regime $\rho_h\gg1$, where
+$\varphi\to1$ and the ladder is no longer second order. $\beta^2$ is $0.23$
+($n=16$) and $0.094$ ($n=32$, inferred from one number through the RSS law,
+which runs 7\% high on the $n=16$ shift). Shells $k\ge2$ fall faster than
+geometric: the $k=2$ per-momentum ratio at $n=16$ is $1.4\times10^{-3}$,
+$39\times$ below $\beta^4$. Two readings, neither fixed by two points:
+$\beta^2$ frozen at $0.094$ gives $q=0.017$; $\beta^2$ still falling gives
+$q\to0$.
+\end{itemize}
+
+\textbf{Proposed form [GUARD].} \emph{Path: $n\to\infty$ at fixed
+$\varepsilon$.} Conditional on $D_0=\Theta(1)$, $\delta_0T\ll1$, the tunnelling
+form of $L^1_0$ with $b(n)\propto n^{p_b}$, and the RSS + geometric model of
+$\Delta$ with mean-field spacing:
+\[
+\frac Tn=K_{\rm SA}\ln n+\frac{\ln\ln n+\ln(1/\varepsilon)+O(1)}{r+h},\qquad
+K_{\rm SA}=\frac{1+p_b+q}{r},\qquad h=\tfrac45\big(1-2^{-2q}\big),
+\]
+with $r=\frac65$ [GUARD]. The subleading coefficient is $1/(r+h)$, not $1/r$,
+because on this path the ladder factor $(1+\beta^2e^{-8T/(5mn)})^{m/2}$ still
+depends on $T$: expanding about $T/n=Km\ln2$ gives an extra decay rate $h$. On
+the opposite path ($\varepsilon\to0$ at fixed $n$) the ladder decays away, $q$
+does not appear, and the $\ln(1/\varepsilon)$ coefficient is $1/r$.
+\textbf{[V, arithmetic inside the model]} (\texttt{order}): at $m=160$,
+$d(T/n)/d\ln(1/\varepsilon)=0.8270$ ($\beta^2=0.094$) and $0.7565$ ($\beta=1$),
+against limits $1/(r+h)=0.8210$ and $0.7442$, and $1/r=0.8333$. The approach is
+slow: $T(10^{-3})/(n\ln n)=1.352$ and $1.450$ at $m=160$, against
+$K_{\rm SA}=1.264$ and $1.369$.
+
+\emph{Regime.} $q$ is visible only once $q\ln n\gtrsim1$, i.e.\
+$\log_2n\gtrsim2/\ln(1+\beta^2x)$ with $x=2^{-8K/5}$. That is about $87$ at
+$\beta^2=0.094$ and about $10$ at $\beta=1$. The path also needs
+$\ln(1/\varepsilon)\ll\ln n$. Every measured point is on the
+$\varepsilon$-dominated side: $T(10^{-3})/(n\ln n)=5.5,4.6,4.0$ at $n=8,16,32$,
+against $K_{\rm SA}\approx1.3$. That is why the measured ladder is suppressed by
+$(\lambda_1/\lambda_0)^{2T}=0.006$ at $n=32$ rather than by $x\approx0.25$.
+
+\emph{The unknowns.}
+\begin{itemize}
+\item $q\ge0$ is [D] (from $\Delta\ge0$). $q\le\limsup\ln(1+\rho_h)/\ln n$ is [D],
+but $\rho_h$ is unbounded by anything derived. $q\le0.14$ is \textbf{[GUARD]}:
+it assumes geometric decay in $k$ with $\beta\le1$, and neither is argued.
+$\beta\approx(\delta_k/\delta_0)\times$(per-momentum $A_{\rm mem}$ ratio) has no
+ordering theorem, so $\beta=1$ is not a worst case.
+\item $p_b$, the power of $n$ in the shell-0 slope $b(n)$, is the larger
+unknown by a wide margin. It is $\frac12$ on $K_n$ [D]. On $Q_m$,
+$b_Q/\sqrt n=0.005,0.746,2.15$ ($n=8,16,32$), a local $n=16\to32$ exponent of
+$\approx2.0$ (fitted $b_Q$; conditional, F-hc-13).
+\item Brackets, arithmetic only: $p_b=\frac12$ gives
+$K_{\rm SA}\in[1.25,1.37]$; $p_b=2$ would give $K_{\rm SA}\in[2.50,2.54]$. No
+value is preferred.
+\end{itemize}
+The coordinator's linear channel ($q_{\rm lin}=\log_2(1+\theta2^{-4K/5})\approx
+0.45$, $\Delta K\approx0.37$) is excluded at $n\le32$ by the table [exact], and
+at $n\le16$ also by $\Delta\le\rho_h<\Delta_{\rm lin}$. Its first-order term
+vanishes identically (Prop.~\ref{prop:hcsymlb}(iii)). At large $n$ it could
+return only if $\rho_h$ became $O(1)$ or larger, and then with size $\rho_h$,
+not the diag-weighted sum.
+
+\textbf{Evidence class.} \textbf{[D]}: $\varepsilon=L^1_0(1+\Delta)$,
+$0\le\Delta\le\rho_h$, with $L^1_0$ the exact shell-0 row; and at $n\le32$ the
+ladder moves strong additive by $\le0.050$ gate [exact]. \textbf{[F]}: the
+tunnelling form of $L^1_0$ on $Q_m$. \textbf{[GUARD]}: the $T/n$ form, $K_{\rm
+SA}$, $p_b$, $q$ and $r$. The cell stays \texttt{partial}. At reachable $n$ the
+ladder is not the blocker; $b_Q(n)$ and $T_0$ in the Aut-invariant sector are.
+At large $n$ the ladder's effect is a $q\ge0$ that nothing derived bounds from
+above.
+
+\textbf{Derived vs conjectured.} Derived: shells and their exact $\binom mk/n$
+weights; the pairing; the degree-one shell bound and its $k=m$ exactness; the
+$(1-\kappa)/(1-2\kappa/5)$ form of the degree-two deficit; both symmetrisation
+bounds, the sign identity, and the flip-set form with $0\le\Delta\le\rho_h$;
+the linear diag ladder. Measured: every eigenvalue, $\theta_k$, $\delta_k$,
+$\rho_h$ ($n\le16$), and the ladder shifts. Fitted: $b_Q$, $T_0$.
+Conjectured: spacing $\to\frac4{5m}$ (needs a gap lower bound), the RSS law
+beyond $n=16$, $\rho_h$ and $\beta$ at large $n$, $p_b$, $r$.
+\textbf{Not to be read as general}: the RSS law and the pairing are hypercube
+observations. Prop.~\ref{prop:hcshellweight} and Prop.~\ref{prop:hcsymlb} are
+general.
+
+\textbf{Open.} (i) $b_Q(n)$ and $T_0$ in the Aut-invariant sector; this is now
+the whole strong-additive question at reachable $n$. (ii) $\rho_h$ at $n=32$,
+and the $s$-scan there. Record both the next time the $n=32$ Stab chain is on
+the group computer. (iii) A lower bound on $g_1-g_0$; it is needed to close
+the strong-relative ladder statement. (iv) $\delta_k$ and $A_{{\rm mem},k}$ at
+large $m$, which fix $\beta$. (v) The variational floor of
+Prop.~\ref{prop:hcthetalb} per shell, which needs the shell's second
+invariant level.
+
 \end{document}

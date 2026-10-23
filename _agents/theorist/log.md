@@ -3125,3 +3125,26 @@ mixed chain in lumped_aut.py. Not pursued; the range uses n=8,16 member ratios a
 Also: the auditor's Q/K amplitude ratios 1.206/1.240 at n=16 came from Delta T * ln(1/lambda); evaluating
 the rescaled K_n curve directly at Q's crossing gives 1.184/1.226 (the local log-slope is not ln lambda
 in the b(T - T0) regime). Conclusion unchanged.
+
+## 2026-10-23 hypercube ladder: per-shell splitting from linear density waves (dead end)
+Tried to get delta_S/delta_0 at large m from the K_n tunnelling formula delta = 2 sqrt(pi_sh) dn |u_bulk(weight 2)|
+with u_S ~ Y_S/sqrt(Var) (linear density wave). Trap_S escapes only through the m-k non-S directions,
+and Y_S at a weight-2 (adjacent-pair) label is 2 chi_S(v)/sqrt(3n/16) against u_0 ~ sqrt(3n): predicts
+delta_1/delta_0 ~ (1-1/m) 8/(3n) = 0.07 at n=32. Measured 0.37 (n=32), 0.50 (n=16). Wrong step: the
+bulk modes' values at extremal labels are not the linear density wave (tilt / Hermite tail, PATTERN 18),
+same failure as the b=0 amplitude. So q (the ladder's power of n in strong additive) is not derivable this
+way; it stays [GUARD]. Also noted: the old "no Aut-lumped mixed chain" wall (2026-10-22 entry) is gone:
+ladder_theory.py --stage aut_build builds it at n=32 from lumped_aut's even+odd reps (1,228,157 orbits,
+83M nnz, ~160 s in 8 parts); A_mem(32) via eigsh on it is possible but the pair (delta 7.6e-8) needs
+residuals below that. Not attempted.
+
+## 2026-10-23 ladder revision for F-hc-50/51 (audit round)
+Looked for a derived upper bound on the ladder's L1 effect. Got only Delta <= rho_h = L1(w_h)/L1(w_0)
+(triangle inequality; the flip-set identity prop:hcsymlb(iv) gives the same ceiling, no better: using
+sum sign(w0) w_h = 0, 2 sum_{opposed}|w_h| = L1(w_h)). Bounding rho_h itself: Cauchy-Schwarz on
+L1(w_h) is useless (auditor), and per-momentum L1(w_S)/L1(w_0) has no handle. Not pursued further.
+Side note: the auditor's "s-scan drifts toward linear" holds at n=16 T=205 (2.84 -> 1.65) but not at
+T=100 (1.84 -> 2.51) or n=8 T=40 (1.53, 1.33, 2.30, 2.35). (iv) makes Delta(s) convex with slope -> rho_h,
+so linear eventually is forced; at s ~ 1 the exponent is T-dependent. Recorded in the tex as "superlinear,
+not a clean s^2". The regime threshold for q: I use q ln n >~ 1, i.e. log2 n >~ 2/ln(1+beta^2 x) (87 at
+beta^2 = 0.094, 10 at beta = 1); the auditor's 43 is the same order with a different "much greater" convention.

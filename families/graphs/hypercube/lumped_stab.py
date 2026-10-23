@@ -84,12 +84,14 @@ STAGES (separate processes at n = 32; stage state lives in WORKDIR):
              between it and the first visible one (a bracket [D_lower, D_upper] is given
              otherwise).  Exit code 4 if ARPACK did not fully converge.
     curve    L1, rel, diag per depth until L1 < STOP_L1 and rel < STOP_REL; resumable.
-    crosscheck  (no matvec; reads the JSON) matrix pencil on the tail of the diag curve
-             (positive-coefficient sum of the visible eigenvalues) vs the spec: lam_1
-             must agree and no pencil node may lie above the spec eigenvalue of its rank
-             (a violation = a mode the eigensolver did not return).  An n = 32 D is
-             quotable only if spec `D_status` is "determined" AND this status is
-             "consistent".
+    crosscheck  (no matvec; reads the JSON) the listed spectrum against the exact diag curve.
+             PRIMARY (rank-free, F-hc-46): diag(T) minus the listed modes' c_diag*lam^T must decay
+             no slower than the lowest listed level (tail rate fitted over the last 200 gates
+             above 1e-10 relative; fires at lowest level + 5e-4).  SECONDARY: matrix pencil on the
+             tail (lam_1 must agree; no pencil node may lie above the spec eigenvalue of its rank,
+             spec members closer than the tolerance merged first).  The pencil alone is blind to a
+             missing even/odd pair in the mixed case (F-hc-46).  An n = 32 D is quotable only if
+             spec `D_status` is "determined" AND this status is "consistent".
     gates    (n = 8, 16) dense / generic-route / rational / spectrum comparisons.
     summary  per-stage wall and peak RSS into the JSON record.
     all      enum, chain, check, spec, curve, crosscheck, gates, summary in one process
@@ -169,6 +171,19 @@ PENCIL_EFOLDS = (9, 14, 20)    # diag-curve tail windows for the matrix-pencil c
 PENCIL_SV_FLOOR = 1e-12         # Hankel singular values below this (relative) are noise
 PENCIL_RMAX = 6
 PENCIL_TOL = 1e-4               # pencil root vs spec eigenvalue agreement (measured 1e-7..4e-5 at n=16)
+# Residual test (F-hc-46): diag(T) - sum_listed c_diag lam^T must decay no slower than the lowest
+# listed level.  Rank-free: it does not count modes, so an even/odd pair is no problem.
+RESID_REL_FLOOR = 1e-10         # |R|/diag below this is not used: two decades above the float floor
+                                # (the auditor measured <= 2e-12 on the n = 32 records for T >= 900;
+                                # on n = 4 the complete spectrum reproduces the curve to 2e-14)
+RESID_WINDOW = 200              # the rate is fitted over the last RESID_WINDOW gates above the floor
+RESID_MIN_POINTS = 20           # fewer points above the floor: INCONCLUSIVE, never 'consistent'
+RESID_TOL = 5e-4                # fire iff fitted tail rate > lowest listed level + RESID_TOL.  The
+                                # clean records (n = 8, 16, 32; mixed, same_odd, same_even) sit BELOW
+                                # the lowest listed level, by 2.7e-3 at the smallest (n = 16 odd; n = 32:
+                                # 3.4e-3 mixed, 4.6e-3 odd), so the tolerance is noise margin only.  A
+                                # missed mode within RESID_TOL of the lowest listed level is below the
+                                # test's resolution (and sits in the 'edge' cluster).
 DENSE_MAX = 4000                # lumped chains up to this size use dense eigh
 BLK = 4096                      # fixed reduction block (thread-count independent sums)
 ROUTE = 'lumped_stab'
@@ -257,15 +272,18 @@ def _provenance(n, case):
                       'for --stage all it is cumulative)')
 
 
-def merge_write(json_path, n, case, keys, value):
-    """ Set json[keys...] = value (nested), refresh provenance, write atomically. """
+def merge_write(json_path, n, case, keys, value, refresh_provenance=True):
+    """ Set json[keys...] = value (nested), refresh provenance, write atomically.  With
+    refresh_provenance=False an existing record keeps its host/versions/thread fields (a stage
+    that only re-reads the record, like `crosscheck`, must not relabel a remote run as local). """
     if json_path is None:
         return
     rec = {}
     if os.path.exists(json_path):
         with open(json_path) as f:
             rec = json.load(f)
-    rec.update(_provenance(n, case))
+    if refresh_provenance or 'host' not in rec:
+        rec.update(_provenance(n, case))
     rec['updated'] = datetime.datetime.now().isoformat(timespec='seconds')
     d = rec
     for k in keys[:-1]:
@@ -1174,28 +1192,44 @@ def label_visibility(ev, V, b, Pi, pair=True, resid=None, converged=True,
     return out
 
 
+def top_pair_note(resolved):
+    """ The caveat on the per-mode fields of the mixed top pair, or None when there is none
+    (F-hc-49: it used to be written unconditionally, next to top_pair_resolved True, and told
+    readers to discard per-mode fields that were valid to residual 2.5e-15). """
+    if resolved is True:
+        return None
+    return (f'top_pair_resolved {resolved}: the two Ritz vectors may be an arbitrary rotation '
+            f'inside the 2-d top eigenspace, so per-mode fields (c_return, c_diag, A_*, s_*, '
+            f'kappa_C) are basis-dependent; use the cluster_* totals (projector-only).  The '
+            f'individual eigenvalues are then known from the same-sign blocks (lumped_aut n=32: '
+            f'even Aut-invariant top, odd Aut-invariant top; or this module with --case '
+            f'same_odd / same_even).')
+
+
 def run_spec(n, case, workdir=WORKDIR, json_path=None, threads=4, k=12, ncv=None,
              tol=None, method='auto', chain=None, maxiter=None):
     """ Top-k eigenvalues of S = Pi^1/2 M Pi^-1/2 with the unit mode deflated.
 
     method 'dense' (N <= DENSE_MAX): eigh, exact to rounding.  Otherwise Lanczos
-    (ARPACK, which='LA').  `tol` default: 1e-13 below n = 32, 1e-7 at n = 32.  Reason:
-    at n = 32 the mixed top pair (the even/odd same-sign blocks, prop:mixedparity) is
-    split by d ~ 7.6e-8.  A Krylov polynomial separating two eigenvalues d apart at the
-    top of the spectrum needs degree ~ sqrt((lam1-lam3)(lam1-lam_min))/d ~ 1e6 (estimate,
-    not measured), so the pair stays an unresolved 2-d invariant subspace whose Ritz
-    vectors have residual up to d/2 ~ 4e-8; a tolerance below that does not terminate.  With tol = 1e-7 the
-    pair is accepted as a cluster (eigenvalues known to ~d, projector to ~tol/gap),
-    isolated eigenvalues carry error <= tol^2/gap ~ 1e-12 (Rayleigh-Ritz), and the TRUE
-    residual of every returned vector is recomputed and recorded;
-    `top_pair_resolved` says whether the two Ritz values fall in different clusters
-    (spacing > max(LINK_ABS, LINK_RESID * residual)).  `maxiter` caps ARPACK restarts
-    (default unlimited below n = 32, 80 at n = 32).  On non-convergence the converged
-    subset is still recorded (`top`, `residual`) and `status` says so, but EVERY D /
-    lam_next field is None and `D_status` / `D_pair_status` say why (F-hc-23): a partial
-    set can miss the true next mode, which makes D too large.  Visibility is judged per
-    cluster against its own measured noise floor (see `label_visibility`); the diag-curve
-    cross-check (`run_crosscheck`) must also pass before an n = 32 D is quoted. """
+    (ARPACK, which='LA').  `tol` default: 1e-13 below n = 32, 1e-7 at n = 32.  The 1e-7 was set
+    on an ESTIMATE (not measured) that the mixed top pair, split by d ~ 7.6e-8 at n = 32, needs
+    a Krylov polynomial of degree ~ sqrt((lam1-lam3)(lam1-lam_min))/d ~ 1e6 to separate, so that
+    it would stay an unresolved 2-d invariant subspace (Ritz vectors with residual up to d/2) and a
+    tolerance below that would not terminate.  OBSERVED at n = 32 mixed (tol 1e-7, ncv 28,
+    seeded v0, record lumped_stab_n32_mixed.json): converged in 274 matvecs, the top pair WAS
+    resolved (true residuals 2.5e-15, `top_pair_resolved` True), so the estimate is refuted for
+    the top pair.  What stayed unseparated is the k = 4 pair (split 2.4e-11, residuals 7.7e-8 and
+    4.8e-9): accepted as ONE cluster at tol 1e-7.  Whether a tighter tol would terminate was not
+    tested.  The TRUE residual of every returned vector is recomputed and recorded, and
+    `top_pair_resolved` says whether the two top Ritz values fall in different clusters (spacing >
+    max(LINK_ABS, LINK_RESID * residual)); `top_pair_note` is written only when it is not True.
+    `maxiter` caps ARPACK restarts (default unlimited below n = 32, 80 at n = 32).  On
+    non-convergence the converged subset is still recorded (`top`, `residual`) and `status`
+    says so, but EVERY D / lam_next field is None and `D_status` / `D_pair_status` say why
+    (F-hc-23): a partial set can miss the true next mode, which makes D too large.  Visibility is
+    judged per cluster against its own measured noise floor (see `label_visibility`); the
+    diag-curve cross-check (`run_crosscheck`: residual test first, F-hc-46) must also pass before an
+    n = 32 D is quoted. """
     from scipy.sparse.linalg import eigsh, LinearOperator, ArpackNoConvergence
     t0 = time.time()
     thr = set_threads(threads)
@@ -1295,13 +1329,9 @@ def run_spec(n, case, workdir=WORKDIR, json_path=None, threads=4, k=12, ncv=None
                **vis)
     if mixed and len(ev) > 1:
         rec['top_pair_amplitudes'] = cluster_amplitudes(V, ev, Pi, b, [0, 1])
-        rec['top_pair_note'] = (
-            'top_pair_resolved False: the two Ritz vectors are an arbitrary rotation inside '
-            'the 2-d top eigenspace, so per-mode fields (c_return, c_diag, A_*, s_*, kappa_C) '
-            'are basis-dependent; use the cluster_* totals (projector-only).  The individual '
-            'eigenvalues are then known from the same-sign blocks (lumped_aut n=32: even '
-            'Aut-invariant top, odd Aut-invariant top; or this module with --case '
-            'same_odd / same_even).')
+        note = top_pair_note(vis.get('top_pair_resolved'))
+        if note is not None:
+            rec['top_pair_note'] = note
     rec.update(threads=thr, wall_s=time.time() - t0, peak_rss_MB=peak_rss_mb(),
                wall_split_s=dict(load=t_load, eigensolve=t_eig,
                                  post=time.time() - t0 - t_load - t_eig))
@@ -1374,6 +1404,18 @@ def propagate(ch, stop_l1=STOP_L1, stop_rel=STOP_REL, tmax=TMAX, ckpt=None,
                 step_wall=float(np.mean(step_times)) if step_times else None)
 
 
+_LATE_RATIO_NOTE = {
+    'mixed': ('DIAGNOSTIC, NOT A RATE ESTIMATE for the L1 readout on mixed rows (F-hc-49): the mixed '
+              'L1 tail is lam1^T (a + b T) (tunnelling between the even/odd members of the top pair), '
+              'so its local ratio sits about 1/(T - T0) above lam1 until T >> 1/split (split 7.6e-8 '
+              'at n = 32, so 1/split ~ 1e7); at n = 32 L1_last50 = 0.96770 against lam1 = 0.96692 '
+              'with spread 3e-5.  A window flat to its own spread is not a rate.  The rate is lam1 '
+              'from the spec stage; rel_last50 is a diagnostic of the same kind.'),
+    'same': ('diagnostic only: mean one-step ratio over the last 50 gates; a flat window is not a '
+             'rate.  The rate is lam1 from the spec stage.'),
+}
+
+
 def local_rate(x, T, k=50):
     """ per-step ratio x[T]/x[T-1] averaged over the last k steps and its spread. """
     r = x[1:] / x[:-1]
@@ -1406,8 +1448,10 @@ def run_curve(n, case, workdir=WORKDIR, json_path=None, threads=4, chain=None,
                T_reach=reach,
                T_reach_note='first depth with E <= eps, interpolated in log E '
                             '(shared.solvers.depth_to_reach); T in gates',
-               late_per_step_ratio=dict(L1_last50=r1, L1_spread=spread1, rel_last50=rr,
-                                        rel_spread=spreadr),
+               late_per_step_ratio=dict(
+                   L1_last50=r1, L1_spread=spread1, rel_last50=rr, rel_spread=spreadr,
+                   L1_is_rate=(False if c['sector'] == 'mixed' else None),
+                   note=_LATE_RATIO_NOTE[c['sector']]),
                rel_over_L1_final=float(REL[-1] / L1[-1]),
                mean_step_wall_s=res['step_wall'],
                curve=dict(T=T.tolist(), L1=L1.tolist(), rel=REL.tolist(), diag=DG.tolist()),
@@ -1451,26 +1495,155 @@ def pencil_fit(y, window, rmax=PENCIL_RMAX):
                 noise_plateau=noise)
 
 
-def crosscheck_spec_curve(spec, diag, windows=None, tol=PENCIL_TOL):
-    """ F-hc-23 cross-check of the spec's lam1 and of its list of eigenvalues against the
-    diag curve (no matvec).  For each tail window the pencil nodes rho_1 > rho_2 > ... are
-    compared with the spec eigenvalues that are not 'invisible' (lam_1 >= lam_2 >= ...):
-        lam1 check      |rho_1 - lam_1| <= tol;
-        missed mode     rho_j > lam_j + tol for some j >= 2.
-    A violation of the second kind means the curve contains a decaying component FASTER
-    to decay than lam_1 but SLOWER than the spec's j-th eigenvalue: a mode the eigensolver
-    did not return (so any D from the spec would be too large).  Also compares the
-    pencil's second node with the spec's lam_next.  The check is one-sided: it can show a
-    missed mode, not prove there is none (a missed mode below the resolved depth of the
-    tail is invisible to it). """
+def residual_test(spec, diag, T=None, tol=RESID_TOL, rel_floor=RESID_REL_FLOOR,
+                  window=RESID_WINDOW, min_points=RESID_MIN_POINTS):
+    """ Rank-free completeness test of the listed spectrum against the exact diag curve (F-hc-46).
+
+    The diag curve is diag(T) = sum_i c_diag,i lam_i^T over ALL modes visible at b, so
+        R(T) = diag(T) - sum_{listed i} c_diag,i lam_i^T
+    is the sum over the UNLISTED modes (plus the round-off of the listed ones).  The listed
+    modes are the top-k of the spectrum, so every unlisted mode lies at or below the lowest
+    listed level lam_min, and R(T) (positive weights) decays no slower than lam_min^T.  A mode
+    the eigensolver missed BETWEEN listed levels decays slower than that: it makes R's tail rate
+    exceed lam_min.  The test counts nothing, so an even/odd pair that the matrix pencil sees as
+    one node (the F-hc-46 blind spot: delete the k=1 pair and the pencil still agrees) cannot hide
+    a missing member: the missing member's c_diag lam^T stays in R.
+
+    Procedure (all numbers recorded).  R/diag is evaluated on every gate; the window is the last
+    `window` gates up to the LAST gate with |R|/diag > `rel_floor` (below that, R is within two
+    decades of the float floor and is not used); the tail rate is exp of the
+    least-squares slope of log|R| over the window's gates that are above the floor.  FAILED iff
+    rate > lam_min + `tol`.  INCONCLUSIVE if the spec has no c_diag, the curve is unusable, or
+    fewer than `min_points` gates are above the floor.  If no gate is above the floor the
+    listed modes reproduce the curve to `rel_floor` everywhere: passed (the only case in which
+    a complete small spectrum, n = 4, lands).
+
+    What a pass means (and does not): an unlisted mode with eigenvalue above lam_min + tol
+    carries at most `rel_resid_at_window_start` of diag(T_start) and `rel_resid_at_window_end`
+    (~ rel_floor) of diag(T_end), because R contains it with positive weight.  Weight below
+    that is invisible here (a mode there changes D only through a weight that small).  Per-mode
+    c_diag inside an UNRESOLVED cluster are basis dependent, but the sum over the cluster is
+    not, and the members differ by less than the eigenvalue error, so R does not care.
+    `T` defaults to 1, 2, ...  (the curve stores e_T after T gates, T = 1 first). """
+    ev = np.asarray(spec.get('top') or [], float)
+    c = spec.get('c_diag')
+    out = dict(rule=(f'R(T) = diag(T) - sum_listed c_diag lam^T; fit the last {window} gates up to the '
+                     f'last gate with |R|/diag > {rel_floor:g}; FAILED iff fitted rate > lowest listed '
+                     f'level + {tol:g}'),
+               tol=tol, rel_floor=rel_floor, window_max=window, min_points=min_points)
+    if len(ev) == 0 or c is None or len(c) != len(ev):
+        out.update(status='INCONCLUSIVE: the spec record has no per-mode c_diag', passed=False)
+        return out
+    c = np.asarray(c, float)
+    y = np.asarray(diag, float)
+    Tg = np.arange(1, len(y) + 1) if T is None else np.rint(np.asarray(T, float)).astype(np.int64)
+    if len(Tg) != len(y) or (T is not None and not np.allclose(T, Tg)):
+        out.update(status='INCONCLUSIVE: curve depths are not integer gate counts', passed=False)
+        return out
+    lam_min = float(ev.min())
+    out['lam_min_listed'] = lam_min
+    model = np.zeros(len(y))
+    for ci, li in zip(c, ev):
+        model += ci * np.power(float(li), Tg)
+    ok = np.isfinite(y) & (y > 0)
+    R = y - model
+    rel = np.full(len(y), np.inf)
+    rel[ok] = np.abs(R[ok]) / y[ok]
+    above = np.where(ok & (rel > rel_floor))[0]
+    out['n_gates'] = int(len(y))
+    out['n_above_floor'] = int(len(above))
+    out['rel_resid_max'] = float(rel[ok].max()) if ok.any() else None
+    if len(above) == 0:
+        out.update(status=f'passed: the listed modes reproduce the curve to {rel_floor:g} (relative) at '
+                          f'every gate', passed=True, rate=None, fired=False)
+        return out
+    e = int(above[-1])
+    s0 = max(0, e - window + 1)
+    sel = np.arange(s0, e + 1)
+    sel = sel[ok[sel] & (rel[sel] > rel_floor)]
+    out.update(T_start=int(Tg[sel[0]]), T_end=int(Tg[e]), n_points=int(len(sel)),
+               rel_resid_at_window_start=float(rel[sel[0]]), rel_resid_at_window_end=float(rel[e]),
+               resid_sign_changes=int(np.sum(np.diff(np.sign(R[sel])) != 0)))
+    if len(sel) < min_points:
+        out.update(status=f'INCONCLUSIVE: only {len(sel)} gates above the {rel_floor:g} floor in the '
+                          f'final window (need {min_points})', passed=False, rate=None, fired=None)
+        return out
+    slope = float(np.polyfit(Tg[sel].astype(float), np.log(np.abs(R[sel])), 1)[0])
+    rate = float(np.exp(slope))
+    fired = bool(rate > lam_min + tol)
+    out.update(rate=rate, rate_minus_lam_min=rate - lam_min, fired=fired, passed=not fired)
+    if fired:
+        out['status'] = (f'FAILED: the listed modes leave a residual decaying at {rate:.6g} > lowest '
+                         f'listed level {lam_min:.6g} + {tol:g} (gates {out["T_start"]}..{out["T_end"]}, '
+                         f'residual/diag {out["rel_resid_at_window_start"]:.2e} -> '
+                         f'{out["rel_resid_at_window_end"]:.2e}): A MODE WAS MISSED (or a listed c_diag/'
+                         f'lam is wrong); rate ~ the missed eigenvalue')
+    else:
+        out['status'] = (f'passed: residual tail rate {rate:.6g} <= lowest listed level {lam_min:.6g} + '
+                         f'{tol:g} (gates {out["T_start"]}..{out["T_end"]}, residual/diag '
+                         f'{out["rel_resid_at_window_start"]:.2e} -> {out["rel_resid_at_window_end"]:.2e})')
+    return out
+
+
+def merge_close(lam, merge):
+    """ Merge consecutive (descending) eigenvalues whose spacing is < `merge` into one atom,
+    chain-wise, keeping the TOP member (the lenient value for an upper-bound comparison).
+    Returns (tops, sizes).  Used before the pencil's rank matching: the pencil cannot resolve
+    members closer than its comparison tolerance, so counting them twice shifts every later rank
+    by a rung and blinds the rank test (F-hc-46). """
+    tops, sizes, last = [], [], None
+    for x in lam:
+        x = float(x)
+        if tops and last - x < merge:
+            sizes[-1] += 1
+        else:
+            tops.append(x)
+            sizes.append(1)
+        last = x
+    return np.array(tops), sizes
+
+
+def crosscheck_spec_curve(spec, diag, windows=None, tol=PENCIL_TOL, T=None, merge=None,
+                          resid_tol=RESID_TOL):
+    """ Cross-check of the spec's list of eigenvalues against the exact diag curve (no matvec).
+    Two parts; BOTH must pass for status 'consistent' (= `quotable_D` True, together with the
+    spec's own D_status).
+
+    1. PRIMARY, rank-free (F-hc-46): `residual_test` -- the diag curve minus the listed modes'
+       contribution must decay no slower than the lowest listed level.  It sees a missed pair or a
+       missed single pair member anywhere between the listed levels.  This is the licence for an
+       n = 32 D; the pencil below is not.
+    2. SECONDARY, matrix pencil on the diag tail (3 windows, W = ceil(k/ln(1/lam1)) gates):
+         lam1 check      |rho_1 - lam_1| <= tol;
+         missed mode     rho_j > lam'_j + tol for some j >= 2, where lam' is the spec list with
+                         members closer than `merge` (default `tol`) merged into one atom.
+       WITHOUT the merge the check is blind in the mixed case: an even/odd pair is one pencil
+       node but two spec entries, so pencil node j is compared with the spec eigenvalue one rung
+       higher and "node above its rank" cannot fire below the top pair (F-hc-46: deleting the k=1
+       pair still reported 'consistent').  The pencil check is one-sided and heuristic (rank-
+       truncated nodes are not Gauss nodes of the measure): a failure is a flag, a pass proves
+       nothing about completeness, and it cannot see a missing single member of a pair (the
+       residual test does).
+    `T` (depths of `diag`) defaults to 1, 2, ... (what `propagate` writes). """
     ev = np.array(spec['top'], float)
     state = spec.get('vis_state') or ['visible'] * len(ev)
+    merge = tol if merge is None else merge
     if windows is None:
         windows = [int(np.ceil(k / np.log(1 / ev[0]))) for k in PENCIL_EFOLDS]
     lam = np.array([ev[i] for i in range(len(ev)) if state[i] != 'invisible'])
-    out = dict(spec_lam=[float(x) for x in lam[:PENCIL_RMAX]], tolerance=tol, windows=[],
+    lam_m, sizes = merge_close(lam, merge)
+    res = residual_test(spec, diag, T=T, tol=resid_tol)
+    out = dict(residual_test=res,
+               spec_lam=[float(x) for x in lam[:PENCIL_RMAX]],
+               spec_lam_merged=[float(x) for x in lam_m[:PENCIL_RMAX]],
+               spec_lam_merged_sizes=[int(x) for x in sizes[:PENCIL_RMAX]],
+               merge_rule=f'consecutive spec eigenvalues closer than {merge:g} are one atom '
+                          f'(top member kept) before pencil rank matching',
+               tolerance=tol, windows=[],
                window_rule=f'W = ceil(k/ln(1/lam1)) gates, k = {PENCIL_EFOLDS} e-folds of the top mode')
     flags = []
+    if res['status'].startswith('FAILED'):
+        flags.append('residual test ' + res['status'])
     for w in windows:
         if w > len(diag):
             continue
@@ -1480,9 +1653,9 @@ def crosscheck_spec_curve(spec, diag, windows=None, tol=PENCIL_TOL):
             continue
         rho = f['roots']
         d1 = rho[0] - lam[0] if len(lam) else None
-        exc = [float(rho[j] - lam[j]) if j < len(lam) else None for j in range(len(rho))]
+        exc = [float(rho[j] - lam_m[j]) if j < len(lam_m) else None for j in range(len(rho))]
         f['rho1_minus_lam1'] = d1
-        f['excess_rho_j_minus_lam_j'] = exc
+        f['excess_rho_j_minus_lam_j'] = exc          # against the MERGED list lam'
         bad_l1 = d1 is None or abs(d1) > tol
         bad_missed = [j + 1 for j in range(1, len(rho)) if exc[j] is None or exc[j] > tol]
         f['lam1_ok'] = not bad_l1
@@ -1491,27 +1664,31 @@ def crosscheck_spec_curve(spec, diag, windows=None, tol=PENCIL_TOL):
         if bad_l1:
             flags.append(f'window {w}: pencil rho_1 - spec lam_1 = {d1:+.2e} (> {tol:g})')
         if bad_missed:
-            flags.append(f'window {w}: pencil node(s) {bad_missed} lie above the spec eigenvalue '
-                         f'of that rank by > {tol:g}: A MODE WAS MISSED')
+            flags.append(f'window {w}: pencil node(s) {bad_missed} lie above the (merged) spec '
+                         f'eigenvalue of that rank by > {tol:g}: A MODE WAS MISSED')
     used = [w for w in out['windows'] if 'roots' in w]
     out['n_windows_used'] = len(used)
     out['pencil_lam1'] = used[0]['roots'][0] if used else None
     out['pencil_lam_next'] = used[0]['roots'][1] if used and len(used[0]['roots']) > 1 else None
     out['flags'] = flags
-    if not used:
-        out['status'] = 'INCONCLUSIVE: no usable tail window'
-    elif flags:
+    if flags:
         out['status'] = 'FAILED: ' + '; '.join(flags)
+    elif not res.get('passed'):
+        out['status'] = 'INCONCLUSIVE: residual test ' + res['status']
+    elif not used:
+        out['status'] = 'INCONCLUSIVE: no usable pencil tail window (residual test ' + res['status'] + ')'
     elif max(w['rank'] for w in used) < 2:
         out['status'] = 'INCONCLUSIVE: fewer than 2 pencil nodes resolved; lam_1 agrees'
     else:
-        out['status'] = (f'consistent: pencil lam_1 within {tol:g} of the spec and no pencil '
-                         f'node above the spec eigenvalue of its rank (windows '
-                         f'{[w["window"] for w in used]}, ranks {[w["rank"] for w in used]})')
+        out['status'] = ('consistent: residual test ' + res['status'] + f'; pencil lam_1 within {tol:g} '
+                         f'of the spec and no pencil node above the merged spec eigenvalue of its rank '
+                         f'(windows {[w["window"] for w in used]}, ranks {[w["rank"] for w in used]})')
     out['quotable_D'] = bool(out['status'].startswith('consistent'))
-    out['note'] = ('one-sided: a failure proves a missed mode; consistency does not prove '
-                   'completeness.  The spec D fields are quotable only if the spec '
-                   'D_status is "determined" AND this status is "consistent".')
+    out['note'] = ('primary = residual test (rank-free; a failure proves a missed mode or a wrong '
+                   'listed lam/c_diag, a pass bounds what an unlisted mode above the lowest listed '
+                   'level can weigh by residual_test.rel_resid_at_window_start at gate T_start).  '
+                   'secondary = pencil (heuristic, one-sided).  The spec D fields are quotable only if '
+                   'the spec D_status is "determined" AND this status is "consistent".')
     return out
 
 
@@ -1528,10 +1705,11 @@ def run_crosscheck(n, case, json_path=None, spec=None, curve=None):
         out = dict(status='INCONCLUSIVE: the spec stage returned no eigenvalues',
                    quotable_D=False)
     else:
-        out = crosscheck_spec_curve(spec, curve['diag'])
+        out = crosscheck_spec_curve(spec, curve['diag'], T=curve.get('T'))
     out.update(spec_status=spec.get('status'), spec_D_status=spec.get('D_status'),
-               wall_s=time.time() - t0, peak_rss_MB=peak_rss_mb())
-    merge_write(json_path, n, case, ['crosscheck'], out)
+               computed_on=socket.gethostname(), wall_s=time.time() - t0,
+               peak_rss_MB=peak_rss_mb())
+    merge_write(json_path, n, case, ['crosscheck'], out, refresh_provenance=False)
     return out
 
 

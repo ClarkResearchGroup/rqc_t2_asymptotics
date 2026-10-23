@@ -454,4 +454,59 @@ $\tau<1$ (the weight-function case $\tau=1$ is Theorem~\ref{thm:gbw2}), and of
 everything here at $q\ne2$.
 \end{itemize}
 
+\section{Note: Laplacian-eigenvector trials, and the weight-one shell}
+\label{sec:gblaplace}
+
+Added from the hypercube ladder work (\texttt{sec:hcladder} of the
+hypercube \texttt{theory\_working\_notes.tex}). Both statements hold for every $d$-regular graph with
+$\mu$ uniform; neither uses vertex transitivity.
+
+\begin{proposition}[Laplacian-eigenvector trial]\label{prop:gblaplace}
+\textbf{[DERIVED]} Let $G$ be $d$-regular, $\mu$ uniform, $n\ge3$, and let
+$\varphi\perp\mathbf 1$ satisfy $(D-A)\varphi=\ell\varphi$. With $t$ as in
+Theorem~\ref{thm:gbdeg1} and $f=\sum_i\varphi_ia_i$,
+\[
+n\,R_P(f)=\frac{\ell}{d}+\frac65\Big(1-\frac{\ell}{2d}\Big)\frac{1+4t}{1-4t}.
+\]
+At $t=0$ this is $\frac65+\frac{2\ell}{5d}$; at $\ell=2d$ (bipartite top) it is
+exactly $2$, which is Prop.~\ref{prop:bipartite}.
+\end{proposition}
+
+\emph{Proof.} As for Theorem~\ref{thm:gbdeg1}: per edge,
+$\operatorname{Var}(f\mid\sigma_e)$ is $\frac{9}{100}(\varphi_i+\varphi_j)^2$ on
+an equal pair and $\frac14(\varphi_i-\varphi_j)^2$ on an unequal one. Use
+$\sum_e(\varphi_i-\varphi_j)^2=\ell\|\varphi\|^2$,
+$\sum_e(\varphi_i+\varphi_j)^2=(2d-\ell)\|\varphi\|^2$,
+$\pi_P(a_i{=}a_j)=\frac58\frac{1+4t}{1+t}$, and
+$\operatorname{Var}_Pf=(p_1-p_2)\|\varphi\|^2=\frac3{16}\frac{1-4t}{1+t}\|\varphi\|^2$,
+where $p_j=\pi_P[a_{u_1}\cdots a_{u_j}]$ and $\sum\varphi=0$. \hfill$\square$
+
+\textbf{What it bounds.} For $\ell>0$ the value exceeds
+Theorem~\ref{thm:gbdeg1}'s, so it says nothing new about $\lambda_1$. It bounds
+the top of any $L$-invariant subspace that contains $f$: for example a character
+block when an abelian group acts regularly ($Q_m$ Walsh, $C_n$ Fourier), or an
+isotypic block of an automorphism group. By Fact~2 this needs Fact~1
+(\textbf{A6}); \textbf{A7} is not needed when the block contains no constants.
+\textbf{[VERIFIED]} Against the dense class operator, for every Laplacian
+eigenvector and both classes, on $C_8$, $K_6$, $Q_3$ and the Petersen graph
+(not a Cayley graph), to $1.3\times10^{-15}$
+(\texttt{ladder\_theory.py --stage general}). Also against the parity-exact
+quotient on $Q_m$, $m=2..5$.
+
+\begin{remark}[the weight-one shell has the same rates]\label{rem:gbtrap}
+\textbf{[DERIVED, every graph]} In the mixed sector a gate on an edge touching
+the single non-identity site of a weight-one label keeps it there w.p.\
+$\frac15$, moves it across w.p.\ $\frac15$, and raises the weight w.p.\
+$\frac35$ (\texttt{shared/kernels.py} \texttt{edge\_kernel(2,'mixed')}). So the
+kernel restricted to the $n$ weight-one labels is
+$I-\frac1{|E|}\big[\frac35D+\frac15(D-A)\big]$. On a $d$-regular graph its
+eigenvalues are $1-\frac1n\big(\frac65+\frac{2\ell}{5d}\big)$, the $t=0$
+values above. \textbf{[VERIFIED]} On the same four graphs, to
+$8\times10^{-16}$. For $\varphi=\mathbf 1$ this is \texttt{graphs/complete}
+README item 4b's ``escape rate equals bulk rate''. \textbf{Not claimed:} that
+this coincidence causes the near-degeneracy of the mixed top pairs. Those pairs
+are the even and odd tops stacked (\texttt{prop:mixedparity}), and how close
+they are is measured, not derived.
+\end{remark}
+
 \end{document}

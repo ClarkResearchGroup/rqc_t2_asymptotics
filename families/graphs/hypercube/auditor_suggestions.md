@@ -1460,3 +1460,382 @@ Seven minor findings (F-hc-39..45). I nearly filed an eighth, a false one; see t
 - The general-q clause beyond q = 3, 4 and n ≤ 8.
 - The theorist's two dead ends in `_agents/theorist/log.md`.
 - The proposed move itself. Approving it is not mine to do.
+
+---
+
+# Review 2026-10-23 (round 6: the n=32 Stab-lumped spectra and curves, and the coordinator's ladder lead), Adam Auditor
+
+*Scope:
+- `results/lumped_stab_n32_{mixed,same_odd}.json` (fetched from the group computer; the 13 GB chains were not rebuilt);
+- `results/exact_dense/hypercube_probe_mixed_n32.json` (hc_p32);
+- the n=8, 16 `lumped_stab` records;
+- the coordinator's lead: mean-field Walsh density waves, and its claimed consequence for strong additive.
+
+Scratch: session scratchpad `audit/r6/`. Independent routes, all my own code except where marked:
+- `s1`, `s4`: shells from my round-2 Z₂^m momentum-block spectra (`audit/momentum.py`, all 2^m momenta, own oracle kernel);
+- `aut_mixed.py`, `curve32.py`: my own Aut(Q_m)-lumped MIXED chain at n=8, 16, 32 (own group, canonicaliser, integer kernel, Haar weights; 1228157 orbits at n=32, Burnside-checked);
+- `s8`: my round-2 Aut odd chains;
+- `s3`, `s10`: the listed spectrum against the exact diag curve.
+I ran one repo function, `lumped_stab.crosscheck_spec_curve`, which is pure and writes nothing. I edited nothing except this file.*
+
+**Verdict: the n=32 numbers are right. One guard and one theory direction are wrong.**
+- **Numbers.** Both spectra and both curves survive every independent check I could run. The dense/lumped agreement is as quoted.
+- **The guard (F-hc-46, major).** The pencil cross-check, which is the stated licence for quoting an n=32 D, cannot see a missed mode in the mixed case. A planted deletion of the k=1 rung passes, with D_pair 2× too large. The D values are confirmed instead by a rank-free check (below), which should replace it.
+- **The ladder (F-hc-47, major).** The ladder is real:
+  - it is the Walsh shells (exact at n=8, 16);
+  - the mean-field levels are an exact degree-1 Rayleigh bound;
+  - the binomial weights are exact.
+  But its claimed consequence for strong additive is refuted at n ≤ 32. L1 sees the k ≥ 1 shells only at second order, by an identity. Measured, they move T_L1(1e-3) by 0.000, +0.014 and +0.050 gates (n=8, 16, 32). The whole +20.8-gate K_n-transport miss sits in shell 0, the Aut-averaged row.
+- **Minor.** Two minor findings (F-hc-48, 49) cover ladder wording and record labels.
+
+## Gates and checks run
+
+| claim | what I ran | result |
+|---|---|---|
+| (1) spec records converged, residuals honest | read every field; recomputed D, D_pair, the pencil windows | status converged (274 / 248 matvecs). Residuals ≤ 6.7e-14 on the top 8 mixed and top 9 odd. The k=4 mixed pair has 7.7e-8 / 4.8e-9 at split 2.4e-11, so it is correctly one cluster. D_pair = ln(0.9669178112/0.9614300320)/ln(1/0.9669178112) = 0.16919. Odd D = 0.16918. Windows 268/417/595 = ceil({9,14,20}/0.033642) [exact arithmetic] |
+| (1) listed spectrum is label-complete above the k=1 rung | `s3`: diag(T) − Σ over the 12 listed modes of c_diag λ^T, against the exact diag curve | mixed: residual/diag 9.8e-9 (T=600), 2.2e-11 (800), then a floor ≤ 2.0e-12 (T ≥ 900). Residual rate 0.9373, below λ_last = 0.94075, tending to 1−2/n = 0.9375. Odd: rate 0.9195 < 0.92404, floor 1.6e-12. So a missed mode anywhere in (0.9614, λ₁) carries less than ~1e-8 of the total weight just above the k=1 rung, and less than ~1e-11 near λ₁ [exact curve × listed spectrum; independent of eigsh's residuals and of the pencil] |
+| (1) k=0 levels | mixed and odd n=32 tops against my round-2 Aut chains (`aut_n32`, `aut_n32_p1`) | eigenvalues agree to ≤ 4e-15 (0.966917811228, 0.966917735518, 0.940802861255, 0.940749516132, 0.925277885513). Odd c_return × 32 = my Aut orbit weight: 0.040021, 0.200822, 0.074231 [exact, two codes]. Mixed cluster c_diag 1.706020e17 = my round-5b prop:hcsim value |
+| (2) shells at n=8, 16 | `s1`/`s4`: every visible level matched to the momentum blocks of my full spectra, tolerance 1e-9; parity from the same0/same1 blocks | every top-of-shell level has a unique shell and parity. Ladder order is monotone in k at both n. Details in F-hc-48 [exact] |
+| (2) shells at n=32 | Aut-invariant = shell 0; the rest from weights | levels 0, 1, 10, 11 are shell 0 (equal to my Aut tops). Rungs 2–9 are not shell 0, and their c_return ratios to the top pair are 5.015, 10.120, 10.311, 5.331, i.e. C(5,k) for k=1..4. k=2 vs 3 is fixed by eigenvalue order, as at n=8, 16 [conditional on that order] |
+| (2) mean-field formula | derived; checked against the exact shell tops | see F-hc-47 [D]; every shell top, both parities, lies at or below it at n=8, 16, and at n=32 for k ≤ 4 [exact] |
+| (3) dense vs lumped, n=32 mixed | `s2`: elementwise over T=1..1454, both JSONs | L1: max \|Δ\| 2.0e-11 at T=24 (L1 ≈ 2, the dense sum over 2^32 labels), max relative 1.0e-11, median 3.5e-13. rel = diag: max relative 2.8e-14. T_reach agree to ≤ 3.2e-11 gates. rel == diag bit-for-bit at every T in BOTH routes. The dense rel is a max over all 2^32 labels, so for this row the strong-relative argmax is b itself at every T ≤ 1454 [exact] |
+| (4) odd n=32 curve | `s8`: L1 of the Aut-averaged weight-1 row on my own Aut odd chain. By Jensen it is a lower bound on L1_b at every T | holds at all 700 depths (min ratio 1.000034). T(1e-3): bound 241.817 ≤ 242.053; T(1e-6): 447.169 ≤ 447.189. At n=16: 115.257 ≤ 115.604 [exact, own chain]. The odd chain has no generic-route overlap at n=32; this and the k=0 match are the partial independent checks |
+| shell-0 L1 at n=32 | `aut_mixed.py` + `curve32.py`, validated at n=8, 16 against the shell-0 projection of the Stab eigendecomposition (T_reach agree to 1e-3 gates) | T_L1(1e-3) = 445.2122 against exact 445.2619 (+0.0497). T_L1(1e-6) = 668.9299 against 668.9338 (+0.0039). Jensen L1_b ≥ L1₀ holds at all 700 depths. At T=445, L1 exact/shell-0 = 1.0015, while diag exact/shell-0 = 1.4615, the ladder factor (1.079)^5 in a linear readout. Chain: 81855910 off-diagonal + 1228157 diagonal = 83084067 entries, rowsum 4e-16, detailed balance 2e-16. The curve equals the parallel `ladder_theory.py` shell-0 curve to 4.1e-13: two codes sharing only the definition [exact] |
+
+## Claims I tried to refute (all survived)
+- "Mixed spectrum converged, pencil-crosschecked." Converged: yes. Pencil-crosschecked: the check passed, but in the mixed case it could not have failed (F-hc-46). The spectrum is confirmed by the residual test above.
+- "Matches hc_p32 to 1e-11 (L1), 3e-14 (rel)." Yes. The 1e-11 is the dense route's summation error at L1 ≈ 2. It is not a lumping error.
+- "Same-odd label-complete D = 0.169, T_L1(1e-3) = 242.05." Yes: residual test; Jensen bound from an independent chain; k=0 eigenpairs from an independent chain.
+- "Visible top levels come in even/odd pairs." At n=16, 32: yes. At n=8: no (F-hc-48).
+- "Deficits shrink with k and vanish at k=m." Yes at n=16, 32. In n(1−λ) units at n=32: 0.141, 0.126, 0.106, 0.080, 0.045, 0. The last is the [D] staggered mode.
+- "Shell k's weight at the single-zero label ~ C(m,k) × per-mode weight." Yes, and better than "~":
+  - the total weight of shell k at b is exactly C(m,k)/n, because e_b has norm² 1/n in each momentum block and π is translation invariant [D];
+  - the top-of-shell pair carries 0.02774, 0.02783, 0.02808, 0.02861, 0.02958 per momentum, out of 1/n = 0.03125 [exact].
+
+### [correctness] F-hc-46 — the pencil cross-check is blind to a missed mode in the mixed case: a planted deletion of the k=1 rung passes as "consistent", with D_pair 2× too large — OPEN
+**Where:** `lumped_stab.py` `crosscheck_spec_curve` (l.1454ff), rank matching `exc = rho[j] - lam[j]`. Records: `lumped_stab_n32_mixed.json` `crosscheck`.
+
+**Finding.**
+- **The mechanism.** The pencil cannot resolve an even/odd pair. Splits are 7.6e-8 to 2.4e-11, while the windows resolve about 1/W ≈ 2e-3. So it returns one node per rung. The spec list counts both members, so pencil node j is compared with a spec eigenvalue one rung higher. In the record, excess_j for j ≥ 2 is −0.0055, −0.0056, −0.0115. Those are rung spacings, not agreement. "Missed mode" fires only if a node lies above the eigenvalue one rung up, so below the top pair the test cannot fire. This is the F-hc-23 failure (D too large) behind the guard written to catch it.
+- **Witness** (`s7`; the module's own function, real n=32 diag curve):
+
+  | planted deletion from the spec list | crosscheck status | quotable_D | D the record would carry |
+  |---|---|---|---|
+  | mixed, k=1 pair (0.96143003, 0.96143000) | consistent | True | 0.344 (true 0.169) |
+  | mixed, k=2 pair | consistent | True | (D_pair unchanged; λ_next list wrong) |
+  | same_odd, k=1 level | FAILED, "A MODE WAS MISSED" | False | — |
+  | same_odd, k=2 level | FAILED | False | — |
+
+- **The recorded numbers are not affected.** The rank-free residual test in the table above confirms the n=32 lists.
+
+**Suggested fix:**
+- Make the primary completeness check the residual test.
+  - Compute diag(T) − Σ_listed c_diag,i λ_i^T on the exact diag curve.
+  - Fire if its tail rate exceeds min(listed λ) + tol, measured over the last ~200 gates where residual/diag > 1e-10. Otherwise it sits at the float floor.
+  - It is rank-free and uses the c_diag the spec already stores. It can see a missing single pair member, which the pencil never can.
+  - Validated in `s10`. Control: passes on both real records (rates 0.93732 vs λ_last 0.94075; 0.91945 vs 0.92404). Witness: fires on all 7 planted deletions (k=1, 2, 4 pairs; one top-pair member; odd k=1, k=2, and the 0.94075 level). The fired rates equal the deleted eigenvalues to ≤ 8e-5.
+- Keep the pencil only for λ₁.
+- If the pencil's rank test stays, merge spec eigenvalues closer than 1/W before rank matching.
+- Correct the docstring's claim that this check certifies the D fields in the mixed case.
+
+### [correctness] F-hc-47 — the Walsh ladder is real, but it does not change the strong-additive amplitude power: L1 sees shells k ≥ 1 only at second order, and they move T_L1(1e-3) by 0.000, +0.014, +0.050 gates (n=8, 16, 32) — OPEN
+**Where:**
+- the coordinator's lead (this round's brief);
+- `pattern_walk_tight.md` item 15 ("So the top tends to a continuum: escalate (PATTERN 15)") and Next actions 2 ("its sum gives the curve shape the K_n transport missed").
+
+**Finding.** What survives, then what does not.
+
+1. **The mean-field formula is the exact degree-1 Walsh Rayleigh quotient [D].**
+   - Take f_S(a) = Σ_w χ_S(w) x_w, where x_w = 1 if site w is non-identity, under the product measure Bernoulli(3/4).
+   - One gate on edge (u,v) resamples a non-identity pair from ν = (10: 1/5, 01: 1/5, 11: 3/5), independently of the old pair. So its Dirichlet form is (15/16)Var_ν(c_u x_u + c_v x_v) = (3/80)(4c_u² + 4c_v² − 2c_u c_v).
+   - Average over edges, with c_u c_v = −1 on the fraction k/m of edges whose direction lies in S. Divide by Var f_S = 3n/16. This gives n·R_k = 6/5 + 4k/(5m) exactly, the coordinator's levels.
+   - So, up to the O(n·4^{−n}) all-identity conditioning, each value is a rigorous upper bound on n(1−λ) at the top of shell k in the mixed sector. Per parity it is measured only: every shell top in both parities lies at or below it at n=8, 16, and at n=32 for k ≤ 4 [exact].
+   - At k=m, c_u + c_v = 0 on every edge, so K f_S = (1−2/n) f_S exactly. That is F-hc-6's staggered mode, and the reason the deficit vanishes there.
+2. **The binomial weight is exact [D].** See the claims list.
+3. **The (1 + e^{−4T/(5mn)})^m factor is right for a LINEAR readout at a single-site label (the return probability, diag), and wrong for L1.**
+   - Write the deviation row as f = f₀ + f_>, where f₀ is the shell-0 part (the translation average, i.e. the row started uniformly on the n single-zero labels) and f_> the shells k ≥ 1.
+   - f₀ and sign(f₀) are constant on translation orbits, and f_> sums to zero on every translation orbit. So Σ_a sign(f₀(a)) f_>(a) = 0 identically, and
+     L1(f) − L1(f₀) = Σ_a (|f₀ + f_>| − |f₀| − sign(f₀) f_>) ≥ 0.
+   - The excess is nonzero only where |f_>| > |f₀| with opposite sign. The k ≥ 1 shells enter L1 at second order, and L1(f₀) is a lower bound at every T [D].
+4. **Measured shift in T_L1 from shells k ≥ 1** [exact]:
+
+   | n | T_L1(1e-3), all shells | shell 0 only | shift | route |
+   |---|---|---|---|---|
+   | 8 | 91.695 | 91.695 | 0.000 | Stab eigendecomposition with shell tags; own Aut-mixed chain |
+   | 16 | 205.044 | 205.030 | +0.014 | same |
+   | 32 | 445.262 | 445.212 | +0.050 | hc_p32 / lumped_stab; own Aut-mixed chain (1228157 orbits) |
+
+   - At 1e-6 the shift is 0.000, 0.000, +0.004. At 1e-1 it is +0.050, +0.129, +0.287 (n=8, 16, 32).
+   - At n=16 the top pair alone gives 204.998. Everything beyond the k=0 pair adds 0.046 gates.
+   - For comparison: at the n=32 1e-3 crossing the k=1 rung is suppressed only by (λ_{k=1}/λ₁)^T = 0.079 relative to the pair. A linear readout would see a factor of about (1.079)^5 ≈ 1.46. It does: at T=445 the exact diag at b is 1.4615 × its shell-0 part. L1 is 1.0015 × its shell-0 part at the same depth.
+5. **The diag readout does carry the full ladder, but the only single-site diag row is strong relative, at T ~ n².**
+   - At n=32 the top pair alone gives T_diag(1e-3) = 1384.761; all 12 listed modes give 1384.817, which is exact [exact spectral, from the JSON].
+   - So the ladder is worth +0.056 gates there, suppressed like e^{−Θ(n/log n)}.
+   - Weak rows read b=0, which is Aut-fixed, so the ladder is invisible there.
+
+**Consequences:**
+- **The +20.8-gate K_n-transport miss (F-hc-37) is entirely in shell 0.** That is the Aut-averaged single-zero row, whose spectrum is the Aut-invariant one.
+- **For the L1 rows the operative truncation D is the shell-0 D_pair.** Next shell-0 level after the top pair: D = 1.38, 0.514, 0.814 at n=8, 16, 32. That is Θ(1) at n ≤ 32 and equal to b=0's D(1) [exact].
+- **The all-shell D_pair = 0.44, 0.25, 0.169 → 0 is a property of the diag spectral measure at b.** Its escalation is needed for neither strong row at n ≤ 32:
+  - strong relative: depth beats the 1/m gap;
+  - strong additive: the readout is blind to shells k ≥ 1 at first order.
+
+**Range.** The shift grows 0, 0.014, 0.050 at 1e-3, and 0.05, 0.13, 0.29 at 1e-1, over three sizes. That is not a trend and I do not extrapolate it. The only all-n statement is the second-order identity, which bounds the effect by the L1 mass on the sign-flip set. That set's size at large n is unmeasured.
+
+**Suggested fix:**
+- Replace Next actions 2 with: "Strong additive: theory of the shell-0 (Aut-averaged) single-zero row. Its top pair's tunnelling (b_Q, F-hc-37) carries the transport miss. Shells k ≥ 1 enter L1 only at second order: +0.014, +0.050 gates at n=16, 32."
+- In item 15:
+  - keep the ladder and D_pair → 0 as statements about the diag measure;
+  - add the shell-0 D for L1 rows;
+  - say "escalate" applies to linear readouts at single-site labels, and that strong relative is exempt by depth (+0.056 gates).
+- Tag the mean-field levels [D] as the degree-1 Walsh Rayleigh bound per shell, with the k=m equality as F-hc-6. Do not call them "linearised mean field" without that.
+- Record the Jensen bound L1_b ≥ L1(Aut-averaged row) as [D]. It is a free, rigorous lower bound for every strong-additive cell, at any n where the Aut chain fits.
+
+### [correctness] F-hc-48 — ladder wording: n=8 is not a pair ladder; D_pair(n=8) is a different object; the spacings are a range, not a number — OPEN
+**Where:** `pattern_walk_tight.md` item 15; the coordinator's lead ("D_pair = 0.169 (0.44, 0.25 at n=8, 16)", "ladder spacing at n=8, 16, 32 ~ 0.35, 0.25, 0.18").
+
+**Finding.** Shell-identified visible levels at the single-zero label, in n(1−λ) units [exact; momentum blocks at n=8, 16].
+
+**n=8 (m=3).**
+- Order: k0 even 0.789, k0 odd 1.104, k1 odd 1.111, k1 even 1.333, k2 even 1.570, k2 odd 1.579, then k=3 at 2.000 in both parities.
+- The k=0 and k=1 "pairs" are split by 0.315 and 0.223, which is the size of the spacing. The odd k=0 and odd k=1 levels are 0.007 apart, so the rungs interleave.
+- D_pair = 0.44 is a cut 8.6e-4 (in λ) below the pair's lower member. The discarded k=1 odd level carries c_return 0.117, more than either kept member (0.047, 0.051). So it is not the n=16, 32 quantity.
+
+**n=16 (m=4).**
+- Pairs at 0.984/1.004, 1.218/1.228, 1.464/1.465, 1.722/1.722, then 2.000 (k=4, both parities).
+- Pair splits are 0.019, 0.0097, 6e-4 and 4.7e-5, against a spacing of about 0.24.
+- Four off-ladder levels are also visible, with c_return 4e-3 to 1.5e-2:
+  - k=0 second modes: 1.4667 (even), 1.7816 (odd);
+  - k=1 second modes: 1.6785 (odd), 1.9276 (even).
+
+**Pair-midpoint spacings.** They grow with k at every n:
+- n=8: 0.28, 0.35, 0.43;
+- n=16: 0.23, 0.24, 0.26, 0.28;
+- n=32: 0.176, 0.180, 0.186, 0.194, then 0.206 to the k=m level 2.
+- m × spacing lies in [0.83, 1.28], [0.92, 1.11] and [0.88, 1.03] respectively. The degree-1 bound's spacing is exactly 4/(5m).
+
+**Pair ordering.** Within a pair the even member is higher at every k < m except k=1, where the odd member is higher, at n=8, 16 and 32. At k=m the two are equal. A signed split is needed wherever a pair's members are combined (F-hc-11's shape).
+
+**Suggested fix:**
+- State "even/odd pairs on a near-even ladder" for n=16, 32 only.
+- Mark the n=8 D_pair as "not an isolated pair".
+- Quote the spacing as the per-k range above, with "growing with k", not as one number per n.
+
+### [correctness] F-hc-49 — record labels in the n=32 JSONs: a note contradicting its flag, a docstring refuted by its own run, and an L1 "late ratio" that is not a rate — OPEN
+**Where:** `lumped_stab.py` `run_spec` (docstring and `top_pair_note`, l.1177ff, 1298) and `propagate` (`late_per_step_ratio`, l.1409). Records: `lumped_stab_n32_mixed.json`.
+
+**Finding:**
+- **The note contradicts its flag.** `top_pair_note` begins "top_pair_resolved False: … per-mode fields … are basis-dependent; use the cluster_* totals". It is written unconditionally, and here it sits next to `top_pair_resolved: true`. The pair was resolved to residual 2.5e-15, so the per-mode fields are valid. A reader of the note would discard them.
+- **The docstring is refuted by its own run.** It predicts that at n=32 the pair "stays an unresolved 2-d invariant subspace … a tolerance below that does not terminate". The n=32 run resolved it in 274 matvecs.
+- **The L1 late ratio is not a rate.** `late_per_step_ratio.L1_last50` = 0.967696, against λ₁ = 0.966918: 8.0e-4 relative above it, with "spread" 3.1e-5. The mixed L1 tail is λ₁^T(a + bT), the pair tunnelling, so its local ratio sits about 1/(T − T₀) above λ₁ until T ≫ 1/δ ≈ 1.3e7. A self-flat window is not a rate (round-1 lesson). No consumer reads the field today.
+- **The single-mode D at n=32 is not listed.** `pattern_walk_tight.md` item 15 lists the single-mode D only to n=16. The n=32 value is 2.33e-6, determined.
+
+**Suggested fix:**
+- Emit `top_pair_note` only when `top_pair_resolved` is False.
+- Rewrite the docstring sentence as an observation: resolved at n=32, tol 1e-7, residual 2.5e-15.
+- Label `late_per_step_ratio` "not a rate estimate on mixed rows (pair tunnelling)", or drop the L1 half.
+- Add D(r=1) = 2.3e-6 at n=32 to item 15.
+
+## Not checked (round 6)
+- Anything needing the n=32 Stab chains themselves (13 GB, group computer): the k ≥ 1 part of the n=32 L1 is known only as total minus shell 0. I did not decompose it by shell at n=32.
+- The k=2 vs k=3 assignment at n=32 rests on eigenvalue order (equal binomial weights). The parallel `ladder_theory.py` uses degree-2 bounds for this; I did not audit that file (untracked, in progress).
+- The growth of the second-order L1 excess beyond n=32.
+- Per-parity validity of the degree-1 shell bound beyond the measured n=8, 16, 32.
+- The odd n=32 chain has no generic-route overlap. My checks there are partial (k=0 eigenpairs, the Jensen bound, the residual test).
+
+---
+
+# Review 2026-10-23 (round 6b: the ladder theory — `ladder_theory.py`, `sec:hcladder`, `sec:gblaplace`), Adam Auditor
+
+*Scope:
+- `ladder_theory.py` (untracked; read in full, not run, because it writes into `results/`);
+- `results/ladder_theory.json` (14:34);
+- `theory_working_notes.tex` `sec:hcladder` (l.661–1001);
+- `theory/gap_upper_bound.tex` `sec:gblaplace` (l.457–512);
+- the Theorist's report.
+
+Scratch: session scratchpad `audit/ladder/`. All code is my own except where marked.
+- `s1_mom.py`: Z₂^m momentum blocks with eigenvectors, on the full label space, with my own oracle kernel, Haar rows and translation group. No Stab lumping, no H operator. It gives each block eigenvector's weight at b, and rebuilds member L¹ rows over the C(m,k) momentum copies by coordinate permutation.
+- `s2_bounds.py`, `s8_k0_m5.py`: the per-shell trials as explicit vectors on my own full-space class operator (`audit/gap2/ops.py`), m = 2..4, and the product-measure closed form at m = 5.
+- `s3_full.py`: full 2^n mixed propagation at n = 8, 16, with shell 0 taken as the translation average.
+- `s4_n32_shell0.py`: the Theorist's n = 32 shell-0 curve against the round-6 instance's Aut-mixed chain (`audit/r6/autmix_n32`; own group, canonicaliser and kernel).
+- `s5_general.py`: prop:gblaplace and rem:gbtrap on graphs with no vertex transitivity.
+- `s6`, `s7`: the n = 32 spectral sums from the JSON, the RSS inversion, the q arithmetic, and the proposed form solved inside its own model.
+
+I edited nothing except this file.*
+
+**Verdict: every number reproduces. One tag is blocking, and the large-n reasoning claims more than it derives.**
+- **Numbers.** All of the following reproduce by independent routes (table below):
+  - shells, parities, θ_k and δ_k at n = 8, 16;
+  - every trial bound at m = 2..4, and the nn column at m = 5;
+  - all 12 strong-row depths (exact and shell 0) at n = 8, 16, 32;
+  - the second-order scan, the RSS column and the linear-ladder column;
+  - T_rel(1e-6, n=32) = 1590.110.
+
+  prop:gblaplace and rem:gbtrap also hold on a graph with trivial automorphism group.
+- **F-hc-50 (blocking, tag only).** The proposed strong-additive form is tagged "[D] in structure". It is not derived:
+  - its shell-0 factor λ₀^T b(n)(T−T₀) is fitted on Q_m;
+  - on the path that defines q (n first, ε fixed), its ln ln n and ln(1/ε) coefficients are 1/(r + (4/5)(1−2^{−2q})), not 1/r.
+- **F-hc-51 (major).** Nothing derived bounds the ladder's large-n effect on L¹ from above.
+  - The linear channel is "excluded" by citing a lower bound.
+  - The top end of q ∈ [0, 0.14] is an assumption.
+  - "Probably 1.26" assumes p_b = ½, which this document's own n = 16→32 data do not support.
+- **Minor.** F-hc-52 (the n = 32 identification argument), F-hc-53 (code), F-hc-54 (wording and tags).
+
+## Gates and checks run
+
+| claim | what I ran | result |
+|---|---|---|
+| shells, parity, θ_k, δ_k (n = 8, 16) | `s1`: one S per shell (S_m-equivalence checked on a second S, 1.3e-13); parity by eigenvalue match to the same0/same1 blocks of the same S | Every level, parity, c_ret, θ_k and δ_k in the tex table reproduces [exact]: θ = 0.78992, 0.74423, 0.79061, 1 (n=8) and 0.79613, 0.80579, 0.83992, 0.90262, 1 (n=16); δ(16) = 1.199e-3, 6.05e-4, 3.90e-5, 2.94e-6. Every visible level has exactly one parity. Shell totals × n/C(m,k) = 1, and 1 − nπ_b at k = 0 [an identity in this route] |
+| member L¹ and b_k (n=16) | `s1`: basis-free projector row over the C(m,k) copies | b_k = 3.7857, 3.6693, 0.3485, 0.0231; b₁/b₀ = 0.969, b₂/b₀ = 0.092 [exact]. Equal to the JSON |
+| per-shell bounds, m = 2..4 | `s2`: deg-1, nn and all-pairs trials as vectors; generalised Rayleigh quotient on π_P | All 24 rows equal the JSON `bounds` to ≤ 9e-14. Every bound is ≥ my own block top in both classes at every k: 0 violations [exact]. The product closed form nR_ν(β) equals my numeric quotient to ≤ 8e-15 at m = 2, 3, 4 for every k including k = 0, at 2–3 values of β |
+| nn bounds, m = 5 | `s8`: the verified closed form, minimised | 1.0827315, 1.2551433, 1.4306525, 1.6107632, 1.7983362. These match the JSON's parity-exact values to ≤ 6e-8, which is the parity term [independent route] |
+| deficit asymptotics | `s6`: closed-form minimum at m = 1e3, 1e5, 1e7 | m·deficit → 0.48000, 0.41739, 0.34286, 0.25263, 0.14118, i.e. (12/25)(1−κ)/(1−2κ/5) [arithmetic] |
+| exact and shell-0 depths (n = 8, 16) | `s3`: full 2^n propagation | L¹ (exact / shell 0): 91.695253 / 91.695253; 158.423921 / 158.423921; 205.044493 / 205.030359; 322.490779 / 322.490779. diag: 133.479338 / 133.424956; 199.929098 / 199.926499; 390.143628 / 389.989208; 497.989368 / 497.960223 [exact]. rel = diag and rel₀ = diag₀ at every T. L¹ ≥ L¹₀ and diag ≥ diag₀ at every T |
+| second-order scan | `s3` at T = 205 (n=16) and T = 92 (n=8) | n=16: 0, 1.13e-4, 8.06e-4, 3.42e-3, 1.07e-2 at s = ¼..4; L¹(w_h)/L¹(w₀) = 0.0398. n=8: ≤ 2e-16 at every s; ratio 0.0198. Σ sign(w₀)·w_h = 5e-21, against L¹(w_h) = 4e-5 [exact] |
+| linear and RSS ladders (n = 8, 16) | `s3`: the tex's formulas on my shell-0 curve and my pair data | linear 92.3693, 158.4731, 207.8572, 322.9581; RSS 91.6990, 205.0455. Equal to the JSON |
+| shell 0 at n = 32 | `s4`: the Theorist's curve against the round-6 chain. Its nnz is 81 855 910 off-diagonal + 1 228 157 diagonal, which equals the Theorist's 83 084 067 | Relative difference ≤ 4.1e-13 (L¹) and ≤ 1.0e-12 (diag) over T = 1..700. T_L1 = 445.212208 (1e-3) and 668.929883 (1e-6) in both [exact, two codes] |
+| n = 32 weights not fitted | read `lumped_stab.label_visibility` | c_return = V[b,i]² of the eigsh Ritz vectors, with no fit. The pair ratios to the k = 0 pair are 5.015, 10.120, 10.311, 5.331 |
+| T_rel(1e-6, n=32) = 1590.110 | `s6`: Σ c_diag λ^T over the 12 JSON modes, plus (1/n)/π_b·(1−2/n)^T | 1590.110439. T(1e-3) = 1384.816810 equals the exact curve. The sum matches the curve to 1.0e-12 at T = 1000 [exact spectral] |
+| strong-relative ΔT_lad | re-derived; evaluated at n = 32 | It predicts +0.0175 (1e-6) and +0.0563 (1e-3). Exact shifts: +0.0175, +0.0563 |
+| RSS inversion (n = 32) | `s6` | (b₁/b₀)² = 0.4721, giving β² = 0.0944 (0.0943 if geometric k ≥ 2 is included) [F, one number]. At 1e-6 it gives 668.93357 against an exact 668.93376 |
+| q and K_SA arithmetic | `s6`: fixed-point iteration | q = 0.0165 / 0.0389 / 0.1429 for β² = 0.094 / 0.23 / 1, so K_SA = 1.2638 / 1.2825 / 1.3691. Linear channel: q = 0.4451, ΔK = 0.371 [arithmetic] |
+| prop:gblaplace, rem:gbtrap without transitivity | `s5`: the Frucht graph (12 vertices, cubic, trivial automorphism group) and random 4- and 3-regular graphs on 10 vertices. Every Laplacian eigenspace (random vector inside degenerate ones), both classes | Closed form ≤ 2.9e-15; trap spectrum ≤ 1.7e-15 [V]. Re-derived by hand: π_P(a_i=a_j) = (5/8)(1+4t)/(1+t), Var_P f = (3/16)(1−4t)/(1+t)‖φ‖², and per-edge conditional variances 9/100 and 1/4 |
+| the proposed form in its own model | `s7`: solve ln ε = −rτ + p_b ln n + ln(nτ) + (m/2) ln(1+β²e^{−8τ/(5m)}) at m = 20..160 | see F-hc-50 |
+
+## Claims I tried to refute (all survived)
+- **prop:hcshellweight and θ_m = 1**, including the route through prop:hcsim: X_j ∝ ⟨Y_S, f_j⟩ follows from E[a_u f_j] = χ_S(u⊕v)·E[a_v f_j].
+- **prop:hcshelldeg1 extended to the top *visible* level.** For k ≥ 1, Y_S has zero mean and lies in the span of the modes with X_j ≠ 0. This holds for degree one only (F-hc-52).
+- **Per-parity validity of the degree-1 shell bound.** Round 6 left this open. It is now closed: the parity-exact closed form is a Rayleigh quotient, so it is a bound at every n [D], and it equals my full-space quotients to 6e-14.
+- **prop:hcsymlb (i) and (ii)**, and the strong-relative claim. It needs g₁ − g₀ ≥ c/m [GUARD], which the text states.
+- **The RSS + geometric model's power, q = ½log₂(1+β²2^{−8K/5}).** The power is right. It is also robust to the k-dependent deficits: c(0) − c(κ) = O(κ) moves the saddle term by an O(1) factor, not by a power.
+- **"Deficit O(1/m) ⇒ spacing → 4/(5m)".** This holds at fixed k, and at every κ if c(κ) is smooth.
+
+### [correctness] F-hc-50 — "Proposed form … [D] in structure" is a conjecture tagged derived. Its shell-0 factor is fitted on Q_m, and on the path that defines q its ln ln n and ln(1/ε) coefficients are not 1/r — OPEN (blocking, for the tag only)
+**Where:** `theory_working_notes.tex` l.970–981 ("Proposed form … **Evidence class:** form [D] in structure; p_b and q conjectural"), and the report's "Proposed strong-additive form".
+
+**Finding.**
+1. **The shell-0 factor λ₀^T b(n)(T−T₀) is not derived on Q_m.**
+   - b_Q = 12.14 and T₀ = 181.7 are two constants fitted at n = 32.
+   - The rank-2 cut inside shell 0 is legal only while D₀ stays bounded, and l.952 says that is unknown.
+   - The b·T form also needs δ₀T ≪ 1.
+   - On K_n this factor is [D]. On Q_m it is transported, and §hcamp records that the transport failed at n = 32. The "1" in 1 + p_b + q comes from this factor's T, so the structure itself depends on it.
+2. **The form mixes two orders of limits.**
+   - q lives on the path n → ∞ at fixed ε, with T = Kn ln n. On that path the model's ladder factor (1+β²e^{−8T/(5mn)})^{m/2} still varies with T.
+   - So d ln(1/ε)/d(T/n) = r + h, with h = (4/5)β²x/(1+β²x) = (4/5)(1−2^{−2q}).
+   - Expanding τ = mσ₀ + σ₁ gives T/n = K ln n + [ln ln n + ln(1/ε) + O(1)]/(r + h). K is unchanged.
+   - The form's "/r" on ln ln n and on ln(1/ε) is the ε-first coefficient. On the ε-first path, at fixed n, the ladder decays away and q never appears.
+   - `s7` checks this inside the model [model arithmetic]. At m = 160, d(T/n)/d ln(1/ε) = 0.8270 for β² = 0.094 and 0.7565 for β = 1. The expected values are 1/(r+h) = 0.8221 and 0.7499; 1/r would be 0.8333. That is 1.3% off at the favoured q and 10% off at the bracket's top.
+   - T/(n ln n) at m = 160 is 1.352 and 1.450, against limits of 1.264 and 1.369. So the limit is approached very slowly.
+3. **The regime where q exists is outside every data point.**
+   - It needs ln n ≫ ln(1/ε), and m ≫ 1/(β²x) ≈ 43 (β² = 0.094, x = 2^{−8K/5} = 0.247).
+   - At n = 32, T(1e-3)/(n ln n) = 4.0, not 1.26. That is why the measured ladder is suppressed by (λ₁/λ₀)^{2T} = 0.006 rather than by x = 0.25.
+   - Below m ≈ 43 the model's factor is 1 + ½mβ²x ≈ 1 + 0.012 log₂ n. That is a ln ln n-type correction, not a power of n.
+
+**Suggested fix:**
+- Split the evidence-class line into two:
+  - **[D]:** ε = L¹₀(1+Δ), Δ ≥ 0, where L¹₀ is the exact Aut-lumped shell-0 row (Prop. hcsymlb).
+  - **[GUARD]:** the T/n form, conditional on D₀ = Θ(1), δ₀T ≪ 1, and the tunnelling form of L¹₀ on Q_m.
+- Name the path on the T/n line ("n → ∞ at fixed ε"). Write its subleading terms as [ln ln n + ln(1/ε) + O(1)]/(r + (4/5)(1−2^{−2q})), and state that on the ε-first path q = 0 and the coefficient is 1/r.
+- Add the regime condition: m ≫ 1/(β²x) and ln n ≫ ln(1/ε).
+- The fix is three lines. Nothing downstream moves, because the cell is already `partial`. It is blocking only in the sense that the form must not be quoted with the [D] tag.
+
+### [correctness] F-hc-51 — nothing derived bounds the ladder's large-n effect on L¹ from above: the linear channel is "excluded" by a lower bound, the q bracket's top is assumed, and "probably 1.26" sits on p_b = ½ — OPEN (major)
+**Where:**
+- l.979–981 ("excluded by Prop. hcsymlb(i) and by the table");
+- l.976–978 ("q ∈ [0,0.14] [GUARD], likely near 0.02 … If p_b = ½, then K_SA ∈ [1.25,1.37], probably 1.26");
+- l.835–837 ("above it quadratically");
+- the report's headline, "The ladder does not change the strong-additive answer".
+
+**Finding.**
+1. **The citation is wrong. The conclusion is right at n ≤ 32 for a different reason.**
+   - Prop. hcsymlb(i) gives L¹(w) ≥ L¹(P₀w). That is a lower bound. The linear channel predicts a *larger* L¹, so (i) can exclude it only where (i) is an equality, i.e. with no sign mixing, as at n = 8.
+   - What kills the first-order term is the identity Σ_a sign(w₀)·w_h = 0. The text states it in prose below the proposition. I checked it: 5e-21 against L¹(w_h) = 4e-5 at n = 16.
+   - The identity makes the excess second order only while w_h is small against w₀ on most of the L¹ mass.
+   - The n = 16 scan already drifts toward linear: local exponents 2.84, 2.09, 1.65 over s = ½→1→2→4 [exact, `s3`].
+   - The quantity that controls this is L¹(w_h)/L¹(w₀): 0.020 at n = 8 and 0.040 at n = 16 [exact]. It is not recorded at n = 32. RSS puts it at ≈ 0.055 there [approximate; RSS is 4% high at n = 16].
+   - So the linear channel is excluded at n ≤ 32 by the table [exact]. At large n it is excluded only while that ratio stays small, which is not derived.
+2. **The bracket.**
+   - q ≥ 0 is [D], from Δ ≥ 0.
+   - The top end, q = 0.14 at β = 1, assumes two things nobody argues: that the per-momentum slope ratio is geometric in k, and that β ≤ 1. β ≈ (δ_k/δ₀) × the per-momentum A ratio, and no ordering theorem bounds it. "No decay in k" is not the worst case.
+   - No derived upper bound on Δ exists. Cauchy–Schwarz gives L¹(w_h) ≤ diag_h(2T)^{1/2} ~ 2^n/√n, which is useless.
+3. **"Likely near 0.02" freezes β at its last value, and the data lean the other way.**
+   - β² falls from 0.23 (n = 16) to 0.094 (n = 32). The n = 32 value is inferred through the RSS law, which is 7% high on the n = 16 shift and +0.004 against 0 at n = 8.
+   - At n = 16 the k = 2 per-momentum ratio, 0.0921²/6 = 1.4e-3, is 39× below the geometric β⁴ = 0.055.
+   - Both favour q → 0, i.e. K_SA = (1+p_b)/r. Two points fix neither reading.
+4. **"Probably 1.26" assumes p_b = ½.**
+   - The same document's §hcamp table has b_Q/√n going from 0.746 to 2.15 between n = 16 and 32. That is a local p_b ≈ 2.0 (conditional, F-hc-13).
+   - p_b is the larger unknown by a wide margin. A "probable" K_SA set next to it will be read as an estimate.
+
+**Suggested fix:**
+- Replace "excluded by Prop. hcsymlb(i)" with:
+
+  > excluded at n ≤ 32 (table, exact). The first-order term vanishes identically (Σ sign(w₀)·w_h = 0), so the channel can return at large n only if L¹(w_h)/L¹(w₀) becomes O(1). That ratio is 0.020 and 0.040 at n = 8, 16, and unrecorded at n = 32.
+
+- Move the identity into the proposition as (iii). Qualify "above it quadratically" with "for L¹(w_h) ≪ L¹(w₀)", and give the measured exponents.
+- Write the bracket as "q ≥ 0 [D]; q ≤ 0.14 [GUARD: geometric decay with β ≤ 1]". Drop "likely near 0.02", or give both readings: frozen β gives 0.017, falling β gives q → 0.
+- Delete "probably 1.26", or write "if p_b = ½ (K_n's value; Q_m's local n = 16→32 exponent is ≈ 2)".
+- In the report, change the headline to: "at n ≤ 32 the ladder moves strong additive by ≤ 0.05 gate [exact]; at large n its effect is a q ≥ 0 that nothing derived bounds from above".
+- When an n = 32 Stab chain is next on the group computer, record L¹(w_h)/L¹(w₀) and the s-scan. That one ratio decides whether the ladder stays second order.
+
+### [correctness] F-hc-52 — the n = 32 shell identification argues from degree-2 bounds, which bound block tops, not visible levels. Degree-1 bounds do the job, and the remaining assumption should be named — OPEN (minor)
+**Where:** l.705–714 ("For k ≥ 1, the parity-exact degree-two bound of shell k′ lies below the level … so the level is not the top of any lower shell"), and `stage_n32` (`allowed[0]`).
+
+**Finding.**
+- **The degree-2 step is a gap in the stated reasoning, not a wrong result.**
+  - Nobody shows that Y_S + βZ_S lies in the span of the visible modes. So its quotient bounds the block top, which may be invisible at b, rather than the top visible level.
+  - "Not the top of a lower shell" also leaves two cases open: a non-top level of a lower shell, and a level from a higher shell.
+  - The code assigns the lowest shell not excluded, which builds in the ladder-order assumption.
+  - At n ≤ 16 every block top is visible: my block tops equal the visible tops for every (k, p). So nothing goes wrong there, but this is unproven at n = 32.
+- **A cleaner route uses only [D] pieces and one exact check.**
+  - prop:hcshelldeg1 *does* apply to the top visible level, because its own argument places Y_S in the visible span. So shell k's top visible level has n(1−λ) ≤ 6/5 + 4k/25 at m = 5.
+  - The recorded list is label-complete down to λ = 0.9408 (round 6's residual test against the exact curve).
+  - Shell 0 is exactly the Aut-invariant list.
+  - Hence shell 1's top visible level must be L1 (1.2342 ≤ 1.36), and shell 2's must be L2 (1.4143 ≤ 1.52, with L1 taken). L3 and L4 follow the same way.
+  - The margins over the next lower shell's degree-1 value are 0.034, 0.054, 0.080 and 0.115.
+- **What remains assumed:** the two members of each pair belong to the same shell, i.e. no near-degeneracy across shells. The pair weight ratios 5.015, 10.120, 10.311, 5.331 ≈ C(5,k)θ_k/θ₀ support this [exact numbers; the reading is V].
+- This also settles round 6's open point that "k = 2 vs k = 3 rests on eigenvalue order".
+
+**Suggested fix:**
+- State the identification through the degree-1 argument, and name the same-shell-pair assumption.
+- Keep "[V]-matched" for the weights.
+- Keep the m = 5 bound-vs-exact rows marked as not independent, as they are now.
+
+### [correctness] F-hc-53 — `ladder_theory.py`: code defects (bundle) — OPEN (minor)
+- **`stage_n32` drops the last recorded mode.**
+  - `while j < len(lam) - 1` exits before it appends an unpaired final mode. So mode 12 (0.940749516, c_ret 9.21e-4), the odd member of the shell-0 second level, is missing from `levels` and from the diag model.
+  - T_reach is unaffected to 1e-9 gate. `rel_err_T300` is 1.83e-5; with the mode it is 1.44e-5.
+  - The tex footnote says "the 12 recorded modes", but the code sums 11.
+  - Fix: loop `while j < len(lam)`, and guard `j+1`.
+- **`R = {(r['m'], r['k']): max(r['deg2_nn'], r['deg2_nn']) …}`** takes the max of one value, and the dict keeps whichever parity comes last. If a max over parities was meant, key by k and take the max over p. Harmless at m = 5 (1e-7).
+- **`stage_aut_curve --resume` reloads `x, L1, dg, T` with no chain fingerprint.**
+  - This is F-hc-20's shape: a part rebuilt between segments would be silently mixed in.
+  - The current n = 32 output is fine. My independent chain matches it to 4e-13 for T ≤ 700. Beyond that, diag₀ matches the pair-only spectral value (1590.0929 vs 1590.093).
+  - Fix: store N, nnz and the part-file sizes in the checkpoint, and assert them on resume.
+- **`stage_shells` does not check pair parity.** It takes the top two visible modes of shell k as the "pair" without checking that their parities differ. At n = 4 the k = 0 "pair" is (even, both-at-2.0). n = 4 is not quoted. Fix: select one mode per parity, or assert.
+- **Wall time.** `shells` at n = 16 took 237 s under memory pressure, over the project's 120 s cap (README "Standing constraints"). The docstring records it.
+- **Not a defect, for the record.** At 1e-6 the n = 16 `shells` route gives exact L¹ = 322.4907758, *below* shell 0 at 322.4907768. Taken literally, that violates hcsymlb(i). It is reconstruction round-off: the full-space value is 322.4907789 for both. Quote n = 16 1e-6 depths to 5 digits, as the tex already does.
+
+### [correctness] F-hc-54 — wording and tags (bundle) — OPEN (minor)
+- **"36 rows" (l.810; the report says "All 36 rows at m=2..4").** m = 2..4 has 24 rows. The other 12 are the m = 5 rows, which the same sentence calls not independent. Write "24 independent rows (m = 2..4)".
+- **Table, l.794, m = 4 nn odd:** 1.0472 → **1.0471**. The JSON has 1.047148, and l.147 already prints 1.0471.
+- **l.955–957, "[V] The tunnelling form of L¹₀ is the one already fitted".** b_Q and T₀ are two constants fitted at one n, so the tag is [F].
+- **l.735–736, "shell-0 second level (1.8943, θ=0.029) equals the Aut-invariant second tops".** There are two members: 1.8943 (even, θ 0.0292) and 1.8960 (odd, θ 0.0295), summing to θ = 0.0587. The odd member is the one F-hc-53 drops.
+- **Scope of prop:hcsymlb ("any automorphism group …, any family").**
+  - (i) is unconditional.
+  - (ii) needs A6 + A1″, as the proposition itself says, so write "every A6 + A1″ family" for (ii). This is F-hc-44's shape.
+  - Carry this into the proposed move to `convergence_reductions.tex`.
+- **The [VERIFIED] list for prop:gblaplace and rem:gbtrap.** All four graphs (C₈, K₆, Q₃, Petersen) are vertex-transitive, but the note's point is that transitivity is not used. Add:
+  - the Frucht graph (trivial automorphism group): closed form ≤ 2.9e-15, trap spectrum ≤ 1.7e-15 (`s5`);
+  - two random regular graphs on 10 vertices.
+- **Report: "splittings … 2.4e-11 at n=32".** The k = 4 pair has residual 7.7e-8, so Bauer–Fike certifies each Ritz value only to within 7.7e-8. The tex marks it "u"; the report should as well.
+- **Upgrade, not an error (prop:hcshelldeg1 and the deficit).** For k ≥ 1, the product-measure quotient is already a rigorous bound on the *higher* of the two class tops, because a momentum-S trial is orthogonal to both class indicators. The "parity-conditioning caveat" is therefore needed only per class.
+
+## Not checked (round 6b)
+- **Anything that needs the n = 32 Stab chains** (13 GB, group computer): L¹(w_h)/L¹(w₀) and the s-scan at n = 32, and the per-shell δ_k and A_mem,k for k ≥ 1. So the n = 32 RSS inversion, (b₁/b₀)² = 0.47, is reproduced as arithmetic, not checked as physics.
+- Whether every shell's block top is visible at n = 32. It is at n ≤ 16.
+- The m = 5 all-pairs column. I checked only m ≤ 4 and the m = 5 nn column.
+- `stage_aut_build` as code. I checked its output against an independent chain, not its lines.
+- Running `ladder_theory.py` itself: it writes into `results/`, so I did not run it.
+- q ≠ 2.
+- The proposed moves into `convergence_reductions.tex`. Approving them is not mine to do.

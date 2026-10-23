@@ -42,19 +42,15 @@ F-hc-N: findings in `auditor_suggestions.md`.
 
 ## Get exact data
 
-9. **done.** Dense: n<=16 all labels, ~1 s per row, laptop. n=32, two rows, campus
-   cluster (32 cores; wall = memory, 32 GiB per vector): hc_z32 (b=0 same) 8.1 h,
-   T=444; hc_p32 (single-zero mixed) 27.4 h, T=1454, stopped at rel<1e-4. F-hc-9
-   passed: hc_z32 matches the item-10 lumped curve to 7.9e-13 (rel, diag), 1.3e-9
-   (L1); hc_p32 matches the Stab-lumped curve to 1e-11 (L1), 3e-14 (rel).
-10. **partial.** Orbits (Burnside-checked) at n=4,8,16: Aut 6/22/402,
-    Stab(vertex) 12/80/3984. n=32 b=0: `lumped_aut.py`, an Aut(Q_5) chain
-    (616126 even + 612032 odd orbits, table-free canonicaliser, 5 min laptop):
-    T_L1(1e-3) = 249.2273, T_rel = T_diag = 307.1548, lambda_1 =
-    0.966917811228083 [exact lumped; matches an independent scratch build to
-    1e-13]. n=32 Stab(vertex) chains (`lumped_stab.py`, group computer, 12
-    threads): mixed single-zero 37.3M orbits, 1.3 h, peak 25 GB; same-odd
-    weight-1 18.7M orbits; spectra converged and pencil-crosschecked.
+9. **done.** Dense: n<=16 all labels, ~1 s per row, laptop. n=32 (campus, 32
+   cores, 32 GiB per vector): hc_z32 (b=0 same) 8.1 h; hc_p32 (single-zero
+   mixed) 27.4 h. Both match the item-10 lumped curves: 8e-13 (rel/diag), 1e-9
+   to 1e-11 (L1).
+10. **done.** Orbits (Burnside-checked) n=4,8,16: Aut 6/22/402, Stab(vertex)
+    12/80/3984. n=32: `lumped_aut.py` (Aut(Q_5), 1.23M orbits, 5 min laptop;
+    b=0 T_L1(1e-3) = 249.2273, T_rel = 307.1548, lambda_1 = 0.966917811228)
+    and `lumped_stab.py` (Stab(v); mixed single-zero 37.3M orbits, 1.3 h,
+    25 GB, group computer; same-odd weight-1 18.7M orbits).
 11. **done, n<=16 and n=32 b=0.** Local L1 rate flat to 1e-3 against the exact
     lambda_1: b=0 from T=4, 24, 166, 231 (n=4..32); single-zero mixed from
     T=14, 142 (n=4, 8), and at n=16 only from T=2456 (E~1e-64), beyond any
@@ -75,17 +71,20 @@ F-hc-N: findings in `auditor_suggestions.md`.
     +0.217 layers as eps->0, a near-tie (F-hc-7). Open: n=32 argmax; no
     closed-form eigenvector to derive it.
 15. **partial.** b=0, r=1: D = 5.24, 1.38, 0.514, 0.814 (n=4..32), legal.
-    Single-zero mixed, r=1: D = 0.457, 0.430, 0.020, illegal at n=16 (even/odd
+    Single-zero mixed, r=1: D = 0.457, 0.430, 0.020, 2.3e-6 (n=4..32), illegal from n=16 (even/odd
     pair). Pair as one cluster: D_pair = 0.44, 0.25, 0.169 (n=8, 16, 32)
-    [exact]. The visible levels are even/odd pairs on a near-even ladder,
-    n(1-lambda) = 1.059, 1.234, 1.414, 1.600, 1.795 at n=32; spacing 0.35, 0.25,
-    0.18 (n=8..32), roughly 1/m. So the top tends to a continuum: escalate
-    (PATTERN 15). Odd weight-1 label, label-complete D = 0.169 at n=32.
+    [exact]. Visible levels = Walsh-weight shells k=0..m, each an even/odd pair
+    (n=16, 32; n=8 interleaves), n(1-lambda_k) <= 6/5 + 4k/(5m) [D, per-shell
+    trial], exact at k=m; shell weight at the label exactly C(m,k)/n [D]. The
+    ladder sets diag (strong relative) but enters L1 only at second order
+    (shells k>=1 cancel on translation orbits [D]): <= 0.05 gates at n<=32. For
+    L1 the relevant D is shell 0's: 1.38, 0.51, 0.81 (n=8..32).
 16. **partial.** b=0 cuts fall between non-degenerate levels. Mixed: never split
     the pair; inside exact multiplets (e.g. 0.923274 x4) kappa_C is
     basis-dependent.
-17. **partial.** Mixed n=16 pair: A_L1 = +2829/-3093, kappa_C = 22.4, so one rate
-    fails on L1, as observed. b=0: kappa_C = 1.
+17. **partial.** Mixed shell-0 pair (n=16): A_L1 = +2829/-3093, kappa_C = 22.4,
+    so one rate fails on L1; the pair gives K_n's tunnelling shape
+    lambda^T b(n)(T-T0) [F on Q_m]. b=0: kappa_C = 1.
 18. **partial.** Rate: n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059
     (n=4..32) [exact; n=32 is the Aut-symmetric top, the class top only if
     Aut-symmetric, as for the even class at n<=16 -- not the n=4 odd class
@@ -126,13 +125,15 @@ F-hc-N: findings in `auditor_suggestions.md`.
     strong relative 1.16 n (n=32 T_rel(1e-3) predicted 1384.76, exact 1384.82).
     **Strong additive and measurable: partial.** hc_p32 T_L1(1e-3) = 445.26 (1e-6:
     668.93) vs the K_n-transport 424.5 (646.6): +20.8 (+22.3) gates, F-hc-37
-    threshold 15. b_Q/sqrt n = 0.005, 0.746, 2.15 (n=8,16,32) still rises where
-    K_n's saturates at 1.244; 5/4 ln n is unsupported.
+    threshold 15. The miss lies wholly in shell 0 (ladder <= 0.05 gates).
+    Coefficient (1+p_b+q)/r [GUARD], p_b = power of n in the pair slope b(n):
+    1/2 on K_n [D], local ~2 on Q_m (b_Q/sqrt n = 0.005, 0.75, 2.15); q in
+    [0, 0.14] the ladder's power. Bracket 1.25-2.54 ln n: unresolved.
 
 ## Next actions
 
 1. Done 2026-10-23: hc_z32 gated, hc_p32 tested, n=32 Stab chains run (items 9, 10, 25).
-2. Strong additive: theory of the visible ladder at the single-zero label
-   (spacing ~1/(nm)); its sum gives the curve shape the K_n transport missed.
+2. Strong additive: b(n) of the shell-0 even/odd pair (tunnelling slope and
+   splitting, 7.6e-8 at n=32) in theory; n=64 is out of numerical reach.
 3. A lower bound on the gap (r = 6/5 is the load-bearing conjecture).
 4. Certify the n=32 same-sector argmax (b=0 vs checkerboard, all-ones).

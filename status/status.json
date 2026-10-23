@@ -258,7 +258,8 @@
   "path",
   "brick/open",
   "brick/peri",
-  "tree"
+  "tree",
+  "hypercube"
  ],
  "form_status": {
   "_what": "Letter on a form cell = epistemic status of the boxed form. E exact numerics, no closed form; D derived (closed form or cited theorem); I imported from a published source and checked here; F contains a fitted or measured constant/amplitude; C conditional on a named assumption. Blank = not annotated (only tree and brick/* annotated 2026-10-07).",
@@ -400,6 +401,23 @@
     10,
     null,
     "Row b=0 (same sector) exact dense to n=32 (L1 readout). Max over all rows is dense only to n=10; that b=0 is the weak argmax is not verified, so displayed n stays 10."
+   ]
+  },
+  "hypercube": {
+   "relative_weak": [
+    16,
+    null,
+    "q=2. b=0 same-sector row exact (Aut-lumped) at n=32; all-label argmax certified only n<=16 (n=32 argmax open)."
+   ],
+   "additive_weak": [
+    16,
+    null,
+    "q=2. b=0 same-sector row exact (Aut-lumped) at n=32; all-label argmax certified only n<=16 (n=32 argmax open)."
+   ],
+   "measurable_weak": [
+    16,
+    null,
+    "q=2. b=0 same-sector row exact (Aut-lumped) at n=32; all-label argmax certified only n<=16 (n=32 argmax open)."
    ]
   }
  },
@@ -683,11 +701,15 @@
   },
   "cycle": {
    "data:additive_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Single-zero mixed row, n=32: T_reach(L1=1e-3)=1557.1. That this row is the max over labels is verified only n<=12 (displayed 16 before rested on the same footing). Alternative: cap display at 12 via identified_to.",
-   "data:measurable_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Single-zero mixed row, n=32: T_reach(L1=1e-3)=1557.1. That this row is the max over labels is verified only n<=12 (displayed 16 before rested on the same footing). Alternative: cap display at 12 via identified_to."
+   "data:measurable_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Single-zero mixed row, n=32: T_reach(L1=1e-3)=1557.1. That this row is the max over labels is verified only n<=12 (displayed 16 before rested on the same footing). Alternative: cap display at 12 via identified_to.",
+   "form:additive_strong": "Since 48ca9e1 the cell is the fixed-eps ballistic front (z_{eps/2} n^{3/2} term, remainder O(z^2 n)), derived by an exact absorbed-walk argument; the ln(1/eps)>>n exponential form is its limit. Called done; no letter assigned (column unannotated). Remainder O(z^2 n) is stated, not proved sharp.",
+   "form:measurable_strong": "Since 48ca9e1 the cell is the fixed-eps ballistic front (z_{eps/2} n^{3/2} term, remainder O(z^2 n)), derived by an exact absorbed-walk argument; the ln(1/eps)>>n exponential form is its limit. Called done; no letter assigned (column unannotated). Remainder O(z^2 n) is stated, not proved sharp."
   },
   "path": {
    "data:additive_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Chain-end single-zero mixed row, n=30: T_reach(L1=1e-3)=2755.8; n=32 resumed from checkpoint (job 11718796), not finished. That the end row is the max over labels is verified only n<=14. Alternative: cap display at 14 via identified_to.",
-   "data:measurable_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Chain-end single-zero mixed row, n=30: T_reach(L1=1e-3)=2755.8; n=32 resumed from checkpoint (job 11718796), not finished. That the end row is the max over labels is verified only n<=14. Alternative: cap display at 14 via identified_to."
+   "data:measurable_strong": "Exact dense 2^n float64, campus cluster (families/graphs/<f>/exact_dense.py), 2026-10-20/21. Chain-end single-zero mixed row, n=30: T_reach(L1=1e-3)=2755.8; n=32 resumed from checkpoint (job 11718796), not finished. That the end row is the max over labels is verified only n<=14. Alternative: cap display at 14 via identified_to.",
+   "form:additive_strong": "Since 48ca9e1 the cell is the fixed-eps ballistic front (z_{eps/2} n^{3/2} term, remainder O(z^2 n)), derived by an exact absorbed-walk argument; the ln(1/eps)>>n exponential form is its limit. Called done; no letter assigned (column unannotated). Remainder O(z^2 n) is stated, not proved sharp.",
+   "form:measurable_strong": "Since 48ca9e1 the cell is the fixed-eps ballistic front (z_{eps/2} n^{3/2} term, remainder O(z^2 n)), derived by an exact absorbed-walk argument; the ln(1/eps)>>n exponential form is its limit. Called done; no letter assigned (column unannotated). Remainder O(z^2 n) is stated, not proved sharp."
   },
   "perfect_matching": {
    "data:relative_strong": "Borderline. Slope 1 over n=16..80 (only a factor ~5, T~30..130); eps=1e-4 residual falls 6 -> 0.25 layers; further points to 1024 are faded (unverified). Identification stops at n=80."
@@ -698,6 +720,76 @@
   "star": {
    "data:additive_strong": "Green on figures/star_strong.png: mixed-sector full max over all labels n=24..256 (single-row b* hollow to 480), data parallel to the slope-1.00 guide (K=1). Residual still creeps +0.04 per doubling (slowing from +0.06), level depends on eps. Only the mixed sector was run; that the same sector is shallower is verified only to n=40.",
    "data:measurable_strong": "Green on figures/star_strong.png: mixed-sector full max over all labels n=24..256 (single-row b* hollow to 480), data parallel to the slope-1.00 guide (K=1). Residual still creeps +0.04 per doubling (slowing from +0.06), level depends on eps. Only the mixed sector was run; that the same sector is shallower is verified only to n=40."
+  },
+  "hypercube": {
+   "data:spectral_gap": "n<=16 exact (dense/class eigsh/Stab-lumped). n=32 lambda_1=0.966917811 is the Aut-symmetric top; it is the class top only if, as at n<=16, the top is Aut-symmetric. Shown 16.",
+   "data:anticoncentration": "Label-0 diagonal, b=0 Aut-lumped chain exact at n=32 (T_L1(1e-3)=249.2273). Shown 32. Not yet cross-checked against the n=32 dense job hc_z32 (F-hc-9); converged False anyway.",
+   "data:relative_weak": "Raw reach 32 (b=0 only); displayed capped at 16 by identified_to because the all-label argmax is certified only n<=16.",
+   "data:additive_weak": "Raw reach 32 (b=0, L1); displayed capped at 16 by identified_to. Whether the additive-weak max is the b=0 row is shown only n<=16.",
+   "data:measurable_weak": "Same as additive_weak.",
+   "data:additive_strong": "Single-zero mixed row exact dense to n=16 only; n=32 mixed Stab chain (~3.6e7 orbits, ~46 GB) not run, hc_p32 unfinished. n=16 mixed tail is pre-asymptotic until T~2456 (pattern_walk item 11).",
+   "data:measurable_strong": "Same as additive_strong.",
+   "data:relative_strong": "Single-zero mixed row to n=16; relative at single-zero is the diagonal there, off-argmax rel != diag. n=32 not run.",
+   "theory": "theory.tex Section 1 and every box are '---' (README: 'no asymptotic form yet'). Called no on form/writeup/theory. Only closed-form facts in hand: adjacency spectrum of Q_m, lambda_1 = 1-2/n (the k=m shell top, not the dominant mode)."
+  }
+ },
+ "hypercube": {
+  "audited": "no",
+  "data": {
+   "additive_strong": [
+    16,
+    false
+   ],
+   "additive_weak": [
+    32,
+    false
+   ],
+   "anticoncentration": [
+    32,
+    false
+   ],
+   "measurable_strong": [
+    16,
+    false
+   ],
+   "measurable_weak": [
+    32,
+    false
+   ],
+   "relative_strong": [
+    16,
+    false
+   ],
+   "relative_weak": [
+    32,
+    false
+   ],
+   "spectral_gap": [
+    16,
+    false
+   ]
+  },
+  "form": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "no",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "no",
+   "spectral_gap": "no"
+  },
+  "plots": "no",
+  "theory": "no",
+  "writeup": {
+   "additive_strong": "no",
+   "additive_weak": "no",
+   "anticoncentration": "no",
+   "measurable_strong": "no",
+   "measurable_weak": "no",
+   "relative_strong": "no",
+   "relative_weak": "no",
+   "spectral_gap": "no"
   }
  }
 }

@@ -462,3 +462,22 @@ n=17-19 (cycle/path) and n=18 (brickwork), so the cheap intermediate n were neve
 - Finding: cycle and path anticoncentration residuals (data minus theory form) grow smoothly with n with no kink
   (cycle -0.3 at n=11 to +2.3 at n=32; path U-shaped, min +0.5..0.7 near n=16-18, +5.8 at n=32), so the forms do not
   converge in this range. Brickwork additive_strong offset is large at small n (-6 at n=6) and shrinks into 18..40.
+
+---
+
+# 2026-10-22 (evening) — hypercube column added; cycle/path/brick re-read
+
+- **hypercube** (new column, last): sources `families/graphs/hypercube/{README.md,theory.tex,pattern_walk_tight.md}`.
+  theory.tex Section 1 and all boxes are `---`, so form, writeup, theory = no; plots, audited = no. Data (all converged False):
+  spectral_gap 16 (n=32 lambda_1 = 0.966917811 is the Aut-symmetric top, class top only if that holds there);
+  anticoncentration 32 (b=0 Aut-lumped chain exact at n=32); relative_weak / additive_weak / measurable_weak raw 32 (b=0 row)
+  but identified_to 16 (all-label argmax certified n<=16, n=32 argmax open), so displayed 16; relative_strong,
+  additive_strong, measurable_strong 16 (single-zero mixed row exact dense; n=32 mixed Stab chain not run, hc_p32 unfinished).
+  Doubts listed under `unsure.hypercube`. No row in the summary table: no boxed form exists to read a coefficient from.
+- **cycle / path** (48ca9e1): additive/measurable strong forms are now the fixed-eps front (path 5/3 n^2 layers, cycle 5/6 n^2,
+  i.e. 5/3 n and 5/6 n gates/site). Form cells stay `done` (derived by an exact walk; path matches dense to 4e-10, n=5..30);
+  letters stay unannotated. Data maxima unchanged (cycle 32, path 30; max-over-labels check still only n<=12 / n<=14). The
+  2026-10-21 note that strong forms over-predict by 5-9% concerned the older exponential-amplitude cell and no longer applies.
+  Columns stay red: plots cell is not done.
+- **brick/open, brick/peri** (4c6ad42): gap fill below n=18 and open MPS n=64..256 lie inside existing maxima
+  (all-label exact 34-40, MPS leader label 1536); no data cell changes.

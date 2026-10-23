@@ -42,10 +42,11 @@ F-hc-N: findings in `auditor_suggestions.md`.
 
 ## Get exact data
 
-9. **partial.** Dense: n<=16, ~1 s per row, laptop. n=32 dense running on the
-   campus cluster (hc_z32 11719320: b=0 same; hc_p32 11719321: single-zero
-   mixed); wall = memory, 32 GiB per vector. Next: gate hc_z32 against item 10
-   to <=1e-8 (F-hc-9); quote only T_reach from hc_p32.
+9. **done.** Dense: n<=16 all labels, ~1 s per row, laptop. n=32, two rows, campus
+   cluster (32 cores; wall = memory, 32 GiB per vector): hc_z32 (b=0 same) 8.1 h,
+   T=444; hc_p32 (single-zero mixed) 27.4 h, T=1454, stopped at rel<1e-4. F-hc-9
+   passed: hc_z32 matches the item-10 lumped curve to 7.9e-13 (rel, diag), 1.3e-9
+   (L1). Quote only T_reach from hc_p32.
 10. **partial.** Orbits (Burnside-checked) at n=4,8,16: Aut 6/22/402,
     Stab(vertex) 12/80/3984. n=32 b=0: `lumped_aut.py`, an Aut(Q_5) chain
     (616126 even + 612032 odd orbits, table-free canonicaliser, 5 min laptop):
@@ -114,20 +115,21 @@ F-hc-N: findings in `auditor_suggestions.md`.
     mixed label against the dense curves.
 24. **partial.** Mixed n=16 one-mode cut: s = 3672 at eta=0.01, R=1.095. Next:
     s(1) for b=0, n=4..32.
-25. **partial.** Box: n<=16 exact dense, all labels; n=32 b=0 exact lumped;
-    argmax at eps 1e-1 to 1e-6. Draft table entry
-    `reference/table_entry_draft.json`, every cell UNSURE (r = 6/5 [GUARD]):
+25. **partial.** Box: n<=16 exact dense, all labels, argmax at eps 1e-1 to 1e-6;
+    n=32 exact dense (b=0, single-zero) and b=0 lumped. Draft
+    `reference/table_entry_draft.json`; starred cells UNSURE (r = 6/5 [GUARD]):
     anticoncentration and weak relative 5/6 ln n, weak additive 5/12 ln n,
-    strong additive 5/4 ln n (K_n shape carried over, untested; F-hc-37),
-    strong relative ln4/r n = 1.16 n. Predictions for hc_p32: strong-additive
-    T(1e-3) 424.5 rank-1, ~448-452 expected; >= 15 gates above 424.5 drops that
-    cell to partial.
+    strong relative 1.16 n (n=32 T_rel(1e-3) predicted 1384.76, exact 1384.82).
+    **Strong additive and measurable: partial.** hc_p32 T_L1(1e-3) = 445.26 (1e-6:
+    668.93) vs the K_n-transport 424.5 (646.6): +20.8 (+22.3) gates, F-hc-37
+    threshold 15. b_Q/sqrt n = 0.005, 0.746, 2.15 (n=8,16,32) still rises where
+    K_n's saturates at 1.244; 5/4 ln n is unsupported.
 
 ## Next actions
 
-1. Gate hc_z32 against the n=32 lumped values (item 10); test hc_p32 against
-   the item-25 predictions.
-2. Run the n=32 mixed Stab(vertex) chain (`lumped_stab.py`, ~28 GB spec) on
-   the group computer.
+1. Done 2026-10-23: hc_z32 gated (item 9); hc_p32 tested (item 25).
+2. n=32 mixed Stab(vertex) chain (`lumped_stab.py`, ~28 GB spec): running as
+   hc_stab32 on the group computer since 2026-10-23 14:48 UTC.
 3. A lower bound on the gap (r = 6/5 is the load-bearing conjecture).
 4. Certify the n=32 same-sector argmax (b=0 vs checkerboard, all-ones).
+5. Strong additive: b_Q(n) and T0(n) past n=32 (T0 181.7 vs K_n's 131.5).

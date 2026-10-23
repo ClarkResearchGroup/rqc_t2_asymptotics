@@ -220,10 +220,16 @@ def main():
         route='dense_2n_deviation_numba_parallel', exact=True,
         exact_label='exact dense 2^n propagation of one row; no truncation',
         dtype='float64', q=q, threads=int(os.environ.get('RQC_NUMBA_THREADS', '1')),
+        # F-hc-2: ru_maxrss is bytes on Darwin, KiB on Linux (both -> MiB)
         wall_s=wall, peak_mem_MB=__import__('resource').getrusage(
-            __import__('resource').RUSAGE_SELF).ru_maxrss / 1024.0,
+            __import__('resource').RUSAGE_SELF).ru_maxrss
+        / (1048576.0 if sys.platform == 'darwin' else 1024.0),
         host=socket.gethostname(), slurm_job=os.environ.get('SLURM_JOB_ID'),
         reached_stop=finished, T_final=int(T[-1]),
+        # F-hc-2: the stop settings this run used (which of the two stop rules
+        # applied is set by row: 'zero' uses stop_rel; others stop_l1/also_rel)
+        stop_l1=a.stop_l1, stop_rel=a.stop_rel, also_rel=a.also_rel,
+        tmax=a.tmax,
         eps_unit='L1 = sum_a|w_T(a)| = 2*TVD; rel = max_a |w_T|/pi; '
                  'diag = |w_T(b)|/pi(b)',
         T_reach_L1={str(tg): reach(L1, tg) for tg in (1e-1, 1e-2, 1e-3)},

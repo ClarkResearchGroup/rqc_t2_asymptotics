@@ -1,5 +1,5 @@
 {
- "schema": "mirrors summary_table/generate_table.py: DATA[family][measure] rows built by poly/expo/given/same_as (p, base, value as exact strings for sp.nsimplify); UNSURE[(family, measure)] = reason; R_FAMILY[family] (sympy); GAP_NATIVE[family] = (latex, unit). Not merged into summary_table/ -- coordinator decides.",
+ "schema": "mirrors summary_table/generate_table.py: DATA[family][measure] rows built by poly/expo/given/same_as (p, base, value as exact strings for sp.nsimplify); UNSURE[(family, measure)] = reason; R_FAMILY[family] (sympy); GAP_NATIVE[family] = (latex, unit). Merged into summary_table/generate_table.py (2026-10-22); 2026-10-23: strong_additive/strong_measurable hand-edited to partial after the n = 32 landing (amplitude_theory.py --stage draft would regenerate the pre-landing content).",
  "family": "graphs/hypercube",
  "family_label": "graphs/hypercube",
  "q": 2,
@@ -58,15 +58,9 @@
    "ref": "anticoncentration"
   },
   "strong_additive": {
-   "kind": "given",
-   "value": "1.25",
-   "form": "ln n",
-   "check": [
-    "poly",
-    "3/2"
-   ],
-   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp (L1 at the single-zero mixed label; K_n depth law K = 1.5/theta_1 (complete README item 6) with theta_1 -> r = 6/5 [GUARD]; exact on Q_m only n <= 16; transport test: JSON results/amplitude_theory.json tunnel)",
-   "remark": "evidence: conditional on r = 6/5 [GUARD] AND on transporting K_n's tunnelling shape b(n)(T - T_0), b ~ sqrt n, which is untested at any n where K_n is in that regime; the only n = 32 handle (pair splitting) points to a larger power; weakest cell, downgrade to partial if hc_p32 lands >= 15 gates above the 424.5 prediction"
+   "kind": "partial",
+   "reason": "n = 32 exact dense (float64, campus, 2026-10-23): T_L1(1e-3) = 445.26, T_L1(1e-6) = 668.93, against the rank-1 K_n-tunnelling-shape prediction 424.5 / 646.6 (F-hc-37): 20.8 / 22.3 gates above, the pre-set threshold being 15. The K_n tunnelling shape did not transport, so 1.25 ln n (= (3/2)/r, 3/2 = 1/2 + 1 from K_n's b ~ sqrt n) is unsupported: on Q_m the local b/sqrt n is still rising (0.005, 0.746, 2.146 at n = 8, 16, 32) where K_n's saturates at 1.244. No other closed form yet; exact T_L1(1e-3) = 91.70, 205.04, 445.26 at n = 8, 16, 32.",
+   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp (transport test and n = 32 landing); JSON results/amplitude_theory.json landing_n32; exact dense results/exact_dense/hypercube_probe_mixed_n32.json (slurm 11742957)"
   },
   "strong_measurable": {
    "kind": "same_as",
@@ -75,19 +69,17 @@
   "strong_relative": {
    "kind": "expo",
    "base": "4",
-   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp (diag = rel at the single-zero mixed label; A = [(4^n-1)/(3n)] theta(n), prop:hcsim [D]; theta = mean squared Corr(|a|, f_1) of the two parity-class tops)",
+   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp (diag = rel at the single-zero mixed label; A = [(4^n-1)/(3n)] theta(n), prop:hcsim [D]; theta = mean squared Corr(|a|, f_1) of the two parity-class tops); n = 32 prediction T_rel(1e-3) = 1384.8 (sec:hcamp, conditional on F-hc-13) CONFIRMED by exact dense results/exact_dense/hypercube_probe_mixed_n32.json: 1384.82 (1e-6 not reached; JSON results/amplitude_theory.json landing_n32)",
    "remark": "evidence: amplitude form derived (prop:hcsim), base 4 conditional on theta(n) = e^{-o(n)} (measured); rate conditional on r = 6/5 [GUARD]"
   }
  },
  "UNSURE": {
-  "spectral_gap": "r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32. MERGE BLOCKER (F-hc-38): generate_table.py render_gap_cell ignores UNSURE and build_data_json skips spectral_gap, so this reason would be dropped and the cell would print 1.20 with no star. Do not merge the hypercube column until the gap cell is starred and the reason reaches table_data.json (coordinator).",
+  "spectral_gap": "r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32.",
   "anticoncentration": "r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32. Amplitude power p = 1 is the K_n analogue (c_1(0) -> (3/4)n on K_n [D]) plus a measured trend only: c_1(0)/n = 0.162, 0.445, 1.086, 0.958 (n = 4..32, exact lumped spectral); ratio to K_n at the same n 1.184, 1.180 (n = 16, 32), no approach to 1 visible. Pointwise at the extremal label, so the L2 overlap does not certify it (PATTERN 18).",
   "weak_additive": "r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32. p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n on K_n [D]) plus a measured trend only: A_L1/sqrt n = 0.386, 0.512, 0.787, 0.775 (n = 4..32).",
   "weak_relative": "Same cell as anticoncentration (rel = diag at b = 0 because argmax_a|f_1(a)| = 0, measured n = 8, 16, 32; false at n = 4). r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32.",
-  "strong_additive": "r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32. The 3/2 = 1/2 + 1 is K_n's tunnelling shape lambda^T b(n)(T - T_0), b -> 1.244 sqrt n (complete README item 6), TRANSPORTED, not derived, and UNTESTED at any n where K_n's own shape holds: K_n's local b/sqrt n at the 1e-3 crossing is 0.011, 0.58, 0.96, 1.10 (n = 8, 16, 32, 64; exact). The n = 8, 16 depth agreement of the K_n curve on Q_m's rate (+1.5%, -1.4%) is an amplitude ratio Q/K at the crossing of 0.86, 1.18 (exact): below 1 then above 1, not agreement. The only n = 32 handle points the other way: pair splitting Q/K = 1.08, 1.67, 2.43 (n = 8, 16, 32; n = 32 conditional on F-hc-13), and splitting x 2^n has local exponent 2.05 on Q_m against 1.50 on K_n (derived 3/2, which is what makes b ~ sqrt n) over n = 16 -> 32. In the linear regime b = splitting x member L1 amplitude / lambda (K_n n = 32: 5.436 against measured 5.433), so b_Q/b_K(32) ~ 2.07-2.34 and exact T(1e-3) at n = 32 is expected 24-28 gates ABOVE the 424.5 transport prediction (approximate, conditional: F-hc-13, member-amplitude ratio, shared T_0). If Q_m's exponent persisted the coefficient would be ~(3/2 + 0.55)/1.2 = 1.70: one doubling, NOT a claim. Downgrade to partial if hc_p32 lands >= 15 gates above 424.5. No n = 32 mixed curve here (Stab chain ~46 GB). The next Stab-visible modes approach the pair: D_pair = 0.44, 0.25 (n = 8, 16).",
   "strong_relative": "r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32. Amplitude A = [(4^n-1)/(3n)] theta(n) is [D] (prop:hcsim, exact given the class tops are Aut-invariant: verified n = 8, 16; conditional at n = 32, F-hc-13); base 4 needs theta = e^{-o(n)}: theta = 0.790, 0.796, 0.888 (n = 8, 16 exact; 32 conditional). Given that, coefficient >= ln4/(6/5) is [D] (positivity, A6 + A1''), = iff the GUARD.",
-  "weak_measurable": "same_as weak_additive (prop:meas, a k = 2 fact). r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32. p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n on K_n [D]) plus a measured trend only: A_L1/sqrt n = 0.386, 0.512, 0.787, 0.775 (n = 4..32).",
-  "strong_measurable": "same_as strong_additive (prop:meas, a k = 2 fact). r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32. The 3/2 = 1/2 + 1 is K_n's tunnelling shape lambda^T b(n)(T - T_0), b -> 1.244 sqrt n (complete README item 6), TRANSPORTED, not derived, and UNTESTED at any n where K_n's own shape holds: K_n's local b/sqrt n at the 1e-3 crossing is 0.011, 0.58, 0.96, 1.10 (n = 8, 16, 32, 64; exact). The n = 8, 16 depth agreement of the K_n curve on Q_m's rate (+1.5%, -1.4%) is an amplitude ratio Q/K at the crossing of 0.86, 1.18 (exact): below 1 then above 1, not agreement. The only n = 32 handle points the other way: pair splitting Q/K = 1.08, 1.67, 2.43 (n = 8, 16, 32; n = 32 conditional on F-hc-13), and splitting x 2^n has local exponent 2.05 on Q_m against 1.50 on K_n (derived 3/2, which is what makes b ~ sqrt n) over n = 16 -> 32. In the linear regime b = splitting x member L1 amplitude / lambda (K_n n = 32: 5.436 against measured 5.433), so b_Q/b_K(32) ~ 2.07-2.34 and exact T(1e-3) at n = 32 is expected 24-28 gates ABOVE the 424.5 transport prediction (approximate, conditional: F-hc-13, member-amplitude ratio, shared T_0). If Q_m's exponent persisted the coefficient would be ~(3/2 + 0.55)/1.2 = 1.70: one doubling, NOT a claim. Downgrade to partial if hc_p32 lands >= 15 gates above 424.5. No n = 32 mixed curve here (Stab chain ~46 GB). The next Stab-visible modes approach the pair: D_pair = 0.44, 0.25 (n = 8, 16)."
+  "weak_measurable": "same_as weak_additive (prop:meas, a k = 2 fact). r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on the coefficient of the spectral depth formula given the amplitude power (on T_reach itself only for the diag rows, prop:hcposlb), with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, 0.789, 0.984, 1.059 at n = 4..32. p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n on K_n [D]) plus a measured trend only: A_L1/sqrt n = 0.386, 0.512, 0.787, 0.775 (n = 4..32)."
  },
  "preview": {
   "anticoncentration": {
@@ -107,12 +99,16 @@
    "form": "ln n"
   },
   "strong_additive": {
-   "gates_per_site_leading_coeff": 1.25,
-   "form": "ln n"
+   "kind": "partial",
+   "gates_per_site_leading_coeff": null,
+   "form": null,
+   "note": "1.25 ln n unsupported after the n = 32 landing (2026-10-23); see DATA.strong_additive.reason"
   },
   "strong_measurable": {
-   "gates_per_site_leading_coeff": 1.25,
-   "form": "ln n"
+   "kind": "partial",
+   "gates_per_site_leading_coeff": null,
+   "form": null,
+   "note": "1.25 ln n unsupported after the n = 32 landing (2026-10-23); see DATA.strong_additive.reason"
   },
   "strong_relative": {
    "gates_per_site_leading_coeff": 1.1552453009332422,
@@ -341,7 +337,7 @@
    }
   },
   "n32_mixed_predictions": {
-   "status": "CONDITIONAL, no exact n = 32 mixed curve",
+   "status": "PRE-REGISTERED (conditional) predictions; LANDED 2026-10-23, see exact_n32",
    "strong_relative_T": {
     "0.001": 1384.7621711519623,
     "1e-06": 1590.0948002569717
@@ -389,8 +385,25 @@
      }
     },
     "downgrade_rule": "if exact hc_p32 T(1e-3) >= T_Kn_transport + 15 gates, strong additive -> partial"
+   },
+   "exact_n32": {
+    "source": "results/exact_dense/hypercube_probe_mixed_n32.json (exact dense float64, campus, slurm 11742957); full record in results/amplitude_theory.json landing_n32",
+    "strong_relative_T_exact": {
+     "0.001": 1384.8168100188975,
+     "1e-06": null
+    },
+    "strong_relative_note": "1e-6 not reached (stop rel < 1e-4 at T_final = 1454); 1e-3 predicted 1384.762: confirmed to 4e-5 relative (0.055 gate)",
+    "strong_additive_T_exact": {
+     "0.001": 445.2619039417711,
+     "1e-06": 668.933758533573
+    },
+    "strong_additive_shift_over_Kn_transport_gates": {
+     "0.001": 20.776528687581788,
+     "1e-06": 22.337806346486445
+    },
+    "strong_additive_vs_theorist_estimate": "exact 3.1-7.2 gates below the 448.4-452.5 range at 1e-3, 0.5-4.4 below 669.5-673.4 at 1e-6 (estimate used a shared T0; exact T0_Q = 181.7 vs T0_K = 131.5)",
+    "downgrade_rule_outcome": "FIRED (20.8 >= 15): strong additive -> partial"
    }
   }
- },
- "merge_blocker": "F-hc-38: generate_table.py drops UNSURE for spectral_gap (no star, no table_data.json reason); fix there before merging this column."
+ }
 }

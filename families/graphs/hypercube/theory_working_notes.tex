@@ -502,8 +502,8 @@ next Stab-visible modes approach the pair ($D_{\rm pair}=0.44,0.25$). If
 $D_{\rm pair}\to0$, the rank-2 cut is not legal asymptotically (PATTERN~15).
 At $n=16$ they move $T$ by $<0.05$ gates.
 
-\textbf{The $\frac32$ is $K_n$'s shape transported, and the transport is
-untested (F-hc-37).} On $K_n$ the curve is $\lambda_1^Tb(n)(T-T_0)$ with
+\textbf{The $\frac32$ is $K_n$'s shape transported; the transport failed at
+$n=32$ (F-hc-37, landing below).} On $K_n$ the curve is $\lambda_1^Tb(n)(T-T_0)$ with
 $b\to c_2\sqrt n$, $c_2=1.244$ [D] (\texttt{complete/README.md} item~6); that is
 the $\frac12+1$. Three facts, exact unless marked (\texttt{amplitude\_theory.py
 --stage tunnel}):
@@ -528,7 +528,7 @@ $n$ & $\delta_Q$ & $\delta_K$ & $\delta_Q/\delta_K$ & $b_K/\sqrt n$ & $b_Q/\sqrt
 \midrule
 8  & $3.9345\times10^{-2}$ & $3.6362\times10^{-2}$ & 1.08 & 0.011 & 0.005 & 0.86 / 0.86\\
 16 & $1.1991\times10^{-3}$ & $7.1993\times10^{-4}$ & 1.67 & 0.58 & 0.75 & 1.18 / 1.23\\
-32 & $7.5711\times10^{-8}$\,c & $3.1145\times10^{-8}$ & 2.43\,c & 0.96 & --- & ---\\
+32 & $7.5711\times10^{-8}$\,c & $3.1145\times10^{-8}$ & 2.43\,c & 0.96 & 2.15\,c & 1.88 / 2.03\,c\\
 64 & --- & --- & --- & 1.10 & --- & ---\\
 \bottomrule
 \end{tabular}
@@ -536,7 +536,10 @@ $n$ & $\delta_Q$ & $\delta_K$ & $\delta_Q/\delta_K$ & $b_K/\sqrt n$ & $b_Q/\sqrt
 \smallskip
 {\small c: conditional. $\delta_Q(32)$ is from the Aut-invariant tops
 (F-hc-13). The member ratio $A_{\rm mem}^Q/A_{\rm mem}^K$ is $0.86,0.96$ ($n=8$) and
-$0.85,0.90$ ($n=16$). $b$ is at the $10^{-3}$ crossing. $A_Q/A_K$ is $Q_m$'s curve over the $K_n$ curve rescaled to $Q_m$'s rate, at $Q_m$'s crossing $T^*$.}
+$0.85,0.90$ ($n=16$). $b$ is at the $10^{-3}$ crossing. $A_Q/A_K$ is $Q_m$'s curve over the $K_n$ curve rescaled to $Q_m$'s rate, at $Q_m$'s crossing $T^*$.
+$n=32$ $b_Q$ and $A_Q/A_K$ are from the exact dense $L^1$ curve of \texttt{hc\_p32}
+with $\lambda_1$ the Aut-invariant top (c); the step slope of $L^1/\lambda_1^T$ is flat to $10^{-3}$ over
+$T^*\pm3$, which is the check on $\lambda_1$.}
 \end{center}
 
 From $n=16$ to $32$, $\delta\cdot2^n$ has local exponent $1.50$ on $K_n$, the
@@ -548,16 +551,33 @@ coefficient would be $(\frac32+0.55)/\frac65\approx1.70$. That comes from one
 doubling and is \textbf{not} a claim. Like the $b=0$ amplitudes, $b$ is read at
 the extremal label, so no $L^2$ overlap certifies it (PATTERN~18).
 
-\textbf{$n=32$ predictions, conditional, for checking against \texttt{hc\_p32}.}
+\textbf{$n=32$ predictions (pre-registered, conditional) and the landing of
+\texttt{hc\_p32} [exact dense, 2026-10-23].}
 Strong relative: $T=1384.8$ ($10^{-3}$) and $1590.1$ ($10^{-6}$), from
-Prop.~\ref{prop:hcsim} with one rate. Strong additive: the $K_n$ curve on $Q_m$'s
-rate gives $424.5$ and $646.6$, and the exact value is \emph{expected above}
-these. Estimate [approximate; conditional on F-hc-13, on $A^Q_{\rm mem}/A^K_{\rm mem}(32)$
-lying in the range of the $n=8,16$ ratios and $\sqrt{\theta_Q/\theta_K}(32)=0.955$,
-and on a shared $T_0$]: $b_Q/b_K(32)\approx2.43\times(0.85\text{--}0.96)=2.07\text{--}2.34$,
-which gives $T\approx448\text{--}452$ and $669\text{--}673$, i.e.\ $+24$ to $+28$
-gates. \textbf{Decision rule:} if \texttt{hc\_p32} lands $\ge15$ gates above
-$424.5$, the strong-additive cell drops to \texttt{partial}.
+Prop.~\ref{prop:hcsim} with one rate. Exact: $T_{\rm rel}(10^{-3})=1384.82$, i.e.\
+$+0.055$ gate ($4\times10^{-5}$), confirmed; $10^{-6}$ is not reached (the run
+stops at $\mathrm{rel}<10^{-4}$, $T=1454$). Strong additive: the $K_n$ curve on
+$Q_m$'s rate gave $424.5$ and $646.6$, with the exact value \emph{expected
+above}; the estimate was $448$--$452$ and $669$--$673$ [approximate; conditional
+on F-hc-13, on $A^Q_{\rm mem}/A^K_{\rm mem}(32)$ in the range of the $n=8,16$
+ratios and $\sqrt{\theta_Q/\theta_K}(32)=0.955$, and on a shared $T_0$]. Exact:
+$T_{L^1}=445.26$ and $668.93$, i.e.\ $+20.8$ and $+22.3$ gates over the
+transport value, and $3.1$--$7.2$ and $0.5$--$4.4$ gates below the estimate.
+\textbf{Decision rule fired} ($20.8\ge15$): the strong-additive cell is
+\texttt{partial}. \textbf{Diagnosis} [exact curve; $\lambda_1$ the Aut-invariant
+top (c)]: near the $10^{-3}$ crossing $L^1=\lambda_1^Tb(T-T_0)$ with
+$b_Q=12.14$ ($b_Q/\sqrt n=0.005,0.746,2.15$ at $n=8,16,32$) and $T_0=181.7$, and
+this form returns the crossing to $0.03$ gate. $b_Q/b_K=2.23$ is inside the
+predicted $2.07$--$2.34$; the overshoot of the estimate is the shared-$T_0$
+assumption ($T_0^K=131.5$; $b_Q$ with $T_0^K$ gives $450.96$). So the transport
+fails by the factor $b_Q/b_K$, not by the shape. But $b_Q/\sqrt n$ is still
+rising where $K_n$'s saturates at $1.244$, so no $b\sim\sqrt n$ is visible on
+$Q_m$ and the $\frac32$, hence $1.25\ln n$, is unsupported. Late rates: the
+local rel rate at $T=1400$ is $0.033652$ against $-\ln\lambda_1=0.033642$
+($3\times10^{-4}$, falling toward it); the local $L^1$ rate is $0.03282$ and still
+rising (the $(T-T_0)$ factor). \texttt{hc\_z32} ($b=0$, same sector) matches the
+exact Aut-lumped curve over $T\le444$ to $7.9\times10^{-13}$ (rel, diag) and
+$1.3\times10^{-9}$ ($L^1$) (gate F-hc-9 passed).
 
 \subsection{Finite-\texorpdfstring{$n$}{n} accuracy of \texorpdfstring{$T_{\rm pred}=\ln(A_{\rm pred}/\varepsilon)/\ln(1/\lambda_1)$}{T\_pred}}
 
@@ -573,8 +593,10 @@ weak add.\ & 16 & 126.74 / 235.64 & $+0.09$ / $0.00$ & $-0.9$ / $-0.5$ & $-1.5$ 
            & 32 & 249.23 / 454.58 & $+0.01$ / $0.00$ & $-1.1$ / $-0.6$ & $-1.4$ / $-0.7$ & $-11.5$ / $-11.0$\\
 strong rel.\ & 8 & 133.48 / 199.93 & $-0.04$ / $0.00$ & --- & $+6.3$ / $+4.2$ & $-26.4$ / $-27.8$\\
              & 16 & 390.14 / 497.99 & $-0.04$ / $-0.01$ & --- & $+1.6$ / $+1.5$ & $-14.0$ / $-14.1$\\
+             & 32 & 1384.82 / --- & $-0.004$\,c / --- & --- & --- & $-10.3$ / ---\\
 strong add.\ & 8 & 91.70 / 158.42 & $0.00$ / $0.00$ & $+1.5$ / $+0.9$ & --- & $-27.1$ / $-28.7$\\
              & 16 & 205.04 / 322.49 & $-0.02$ / $0.00$ & $-1.4$ / $-1.1$ & --- & $-28.0$ / $-25.7$\\
+             & 32 & 445.26 / 668.93 & --- / --- & $-4.7$ / $-3.3$ & --- & $-27.5$ / $-24.2$\\
 \bottomrule
 \end{tabular}
 
@@ -585,7 +607,14 @@ the rescaled $K_n$ curve, whose small depth error is an amplitude error of
 $-14\%$, $+18\%$ (F-hc-37). ``Table'' is the full asymptotic formula with
 $\lambda_1\to e^{-6/(5n)}$, and for strong additive $\frac54\ln n+\frac56\ln(1/\varepsilon)$
 per site. Its error is mostly the rate: $\frac65/n(1-\lambda_1)=1.22,1.13$ at
-$n=16,32$.}
+$n=16,32$. The $n=32$ strong rows are exact dense (\texttt{hc\_p32}); ``---'' at
+$10^{-6}$ for strong relative is not reached. There ``exact $A$'' is the one-rate
+cluster amplitude (Prop.~\ref{prop:hcsim}), c: conditional on the Aut-invariant
+tops (F-hc-13), since there is no $n=32$ mixed chain for a rank-2 cut. For strong additive at $n=32$,
+``$A^K$ same $n$'' is the $424.5/646.6$ transport prediction: $-4.7\%$ / $-3.3\%$,
+an amplitude factor of $1.88$ / $2.03$ at the crossing (previously $-14\%$, $+18\%$ at $n=8,16$).
+The $n=32$ $b=0$ rows' $T_{\rm exact}$ are exact lumped and are matched by exact
+dense (\texttt{hc\_z32}) to $8\times10^{-13}$.}
 \end{center}
 
 \subsection{Table entries (\texttt{reference/table\_entry\_draft.json})}
@@ -601,14 +630,14 @@ anticoncentration & diag, $0$ & $\ln n$ & $1/r=0.83$ & cond.\ $r$ + $K_n$-analog
 weak additive & $L^1$, $0$ & $\ln n$ & $\frac12/r=0.42$ & cond.\ $r$ + $K_n$-analogue $p=\frac12$ (trend $n\le32$)\\
 weak measurable & $=$ weak add.\ & & & \texttt{prop:meas} ($k=2$ only)\\
 weak relative & rel $=$ diag, $0$ & $\ln n$ & $0.83$ & as anticoncentration; argmax measured\\
-strong additive & $L^1$, single-zero & $\ln n$ & $\frac32/r=1.25$ & cond.\ $r$ + $K_n$'s $b\sim\sqrt n$, \emph{untested}; $\delta_Q/\delta_K$ grows; weakest\\
+strong additive & $L^1$, single-zero & --- & \emph{partial} (was $\frac32/r=1.25$) & $K_n$ transport failed at $n=32$ (+20.8 gates over 424.5; rule 15); $1.25\ln n$ unsupported\\
 strong measurable & $=$ strong add.\ & & & \texttt{prop:meas} ($k=2$ only)\\
 strong relative & diag $=$ rel, single-zero & $n$ & $\ln4/r=1.16$ & form [D] (Prop.~\ref{prop:hcsim}), $\theta$ measured; cond.\ $r$; $\ge$ [D] given $\theta$\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent All cells are UNSURE in the draft, with reasons. Order of limits: $n$
+\noindent All cells except strong additive/measurable (now partial) are UNSURE in the draft, with reasons. Order of limits: $n$
 first at fixed $\varepsilon$ (PATTERN~2). For the strong-additive row this
 matters in shape: $\varepsilon$ first resolves the pair and gives an exponential
 amplitude ($2829$ at $n=16$), i.e.\ form $n$ (item~3 of the walk).
@@ -619,10 +648,13 @@ $c\approx0.71$, used only for illustration, that is $0.34p$.
 \paragraph{Open.} (i) A lower bound on the gap, and the limit $r$. (ii) The
 amplitude power on $Q_m$ for the $b=0$ rows. That needs a pointwise statement at
 $y=0$; no $L^2$ argument reaches it. (iii) $\theta=e^{-o(n)}$, e.g.\ via
-$ng_2>\frac65+\delta$ in Prop.~\ref{prop:hcthetalb}. (iv) The mixed rows at
-$n=32$: $D_{\rm pair}$, and whether $b(n)\sim\sqrt n$ transports. That turns on
-the growth of $\delta_Q/\delta_K=1.08,1.67,2.43$; $b$ is read at the extremal
-label, so it is a pointwise question like (ii). (v) Moving
+$ng_2>\frac65+\delta$ in Prop.~\ref{prop:hcthetalb}. (iv) The strong-additive row.
+The transport test is done: \texttt{hc\_p32} landed $+20.8$ gates over the $K_n$
+prediction and the cell is \texttt{partial}. What remains is the growth of
+$b_Q(n)$ ($b_Q/\sqrt n=0.005,0.746,2.15$, still rising; $\delta_Q/\delta_K=1.08,1.67,2.43$\,c)
+and of $T_0$ ($181.7$ against $131.5$ at $n=32$), a pointwise question at the
+extremal label like (ii), and $D_{\rm pair}$ at $n=32$ (the Stab chain,
+\texttt{hc\_stab32}, running). (v) Moving
 Prop.~\ref{prop:hcsim} to \texttt{theory/}.
 
 \end{document}

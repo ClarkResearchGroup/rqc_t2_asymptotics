@@ -186,8 +186,10 @@ for (_f, _m) in [k for k in UNSURE if k[1] == 'strong_additive']:
     UNSURE[(_f, 'strong_measurable')] = UNSURE[(_f, _m)]   # measurable = additive (same_as)
 
 # graphs/hypercube: every cell rests on r = 6/5, which is a GUARD (conjectured
-# limit; only n(1-lam1) < 6/5 is proved), so all eight cells -- the gap cell
-# included -- are starred. Reasons transcribed from
+# limit; only n(1-lam1) < 6/5 is proved), so the gap cell and the amplitude cells
+# other than strong_additive/_measurable are starred (those two became `partial`
+# on 2026-10-23 and, like every partial cell, take no UNSURE entry; their
+# reason is in the partial() call). Reasons transcribed from
 # families/graphs/hypercube/reference/table_entry_draft.json["UNSURE"]; the
 # draft's trailing "MERGE BLOCKER (F-hc-38)" sentence on spectral_gap is dropped
 # (it was a note to the merger about this very file, resolved by render_gap_cell
@@ -227,53 +229,6 @@ UNSURE.update({
         'Same cell as anticoncentration (rel = diag at b = 0 because '
         'argmax_a|f_1(a)| = 0, measured n = 8, 16, 32; false at n = 4). ' +
         _HC_GUARD,
-    ('graphs/hypercube', 'strong_additive'):
-        _HC_GUARD +
-        " The 3/2 = 1/2 + 1 is K_n's tunnelling shape lambda^T b(n)(T - "
-        'T_0), b -> 1.244 sqrt n (complete README item 6), TRANSPORTED, not '
-        "derived, and UNTESTED at any n where K_n's own shape holds: K_n's "
-        'local b/sqrt n at the 1e-3 crossing is 0.011, 0.58, 0.96, 1.10 (n = '
-        '8, 16, 32, 64; exact). The n = 8, 16 depth agreement of the K_n '
-        "curve on Q_m's rate (+1.5%, -1.4%) is an amplitude ratio Q/K at the "
-        'crossing of 0.86, 1.18 (exact): below 1 then above 1, not '
-        'agreement. The only n = 32 handle points the other way: pair '
-        'splitting Q/K = 1.08, 1.67, 2.43 (n = 8, 16, 32; n = 32 conditional '
-        'on F-hc-13), and splitting x 2^n has local exponent 2.05 on Q_m '
-        'against 1.50 on K_n (derived 3/2, which is what makes b ~ sqrt n) '
-        'over n = 16 -> 32. In the linear regime b = splitting x member L1 '
-        'amplitude / lambda (K_n n = 32: 5.436 against measured 5.433), so '
-        'b_Q/b_K(32) ~ 2.07-2.34 and exact T(1e-3) at n = 32 is expected '
-        '24-28 gates ABOVE the 424.5 transport prediction (approximate, '
-        "conditional: F-hc-13, member-amplitude ratio, shared T_0). If Q_m's "
-        'exponent persisted the coefficient would be ~(3/2 + 0.55)/1.2 = '
-        '1.70: one doubling, NOT a claim. Downgrade to partial if hc_p32 '
-        'lands >= 15 gates above 424.5. No n = 32 mixed curve here (Stab '
-        'chain ~46 GB). The next Stab-visible modes approach the pair: '
-        'D_pair = 0.44, 0.25 (n = 8, 16).',
-    ('graphs/hypercube', 'strong_measurable'):
-        'same_as strong_additive (prop:meas, a k = 2 fact). ' +
-        _HC_GUARD +
-        " The 3/2 = 1/2 + 1 is K_n's tunnelling shape lambda^T b(n)(T - "
-        'T_0), b -> 1.244 sqrt n (complete README item 6), TRANSPORTED, not '
-        "derived, and UNTESTED at any n where K_n's own shape holds: K_n's "
-        'local b/sqrt n at the 1e-3 crossing is 0.011, 0.58, 0.96, 1.10 (n = '
-        '8, 16, 32, 64; exact). The n = 8, 16 depth agreement of the K_n '
-        "curve on Q_m's rate (+1.5%, -1.4%) is an amplitude ratio Q/K at the "
-        'crossing of 0.86, 1.18 (exact): below 1 then above 1, not '
-        'agreement. The only n = 32 handle points the other way: pair '
-        'splitting Q/K = 1.08, 1.67, 2.43 (n = 8, 16, 32; n = 32 conditional '
-        'on F-hc-13), and splitting x 2^n has local exponent 2.05 on Q_m '
-        'against 1.50 on K_n (derived 3/2, which is what makes b ~ sqrt n) '
-        'over n = 16 -> 32. In the linear regime b = splitting x member L1 '
-        'amplitude / lambda (K_n n = 32: 5.436 against measured 5.433), so '
-        'b_Q/b_K(32) ~ 2.07-2.34 and exact T(1e-3) at n = 32 is expected '
-        '24-28 gates ABOVE the 424.5 transport prediction (approximate, '
-        "conditional: F-hc-13, member-amplitude ratio, shared T_0). If Q_m's "
-        'exponent persisted the coefficient would be ~(3/2 + 0.55)/1.2 = '
-        '1.70: one doubling, NOT a claim. Downgrade to partial if hc_p32 '
-        'lands >= 15 gates above 424.5. No n = 32 mixed curve here (Stab '
-        'chain ~46 GB). The next Stab-visible modes approach the pair: '
-        'D_pair = 0.44, 0.25 (n = 8, 16).',
     ('graphs/hypercube', 'strong_relative'):
         _HC_GUARD +
         ' Amplitude A = [(4^n-1)/(3n)] theta(n) is [D] (prop:hcsim, exact '
@@ -656,10 +611,13 @@ DATA['graphs/tree'] = {
 # === graphs/hypercube ============================================================
 # families/graphs/hypercube/reference/table_entry_draft.json (audited), q=2,
 # layer = one gate (edge_averaged), so gates/site = T/n and r = 6/5 (GUARD).
-# All seven cells are conditional on r = 6/5 and on K_n-analogue amplitude
-# powers (measured trend n <= 32); see UNSURE for the per-cell reasons.
-# strong_additive's check ('poly', 3/2) only re-derives 1.25 = (3/2)/r, so it is
-# not evidence; it is kept so a change to R_FAMILY flags the hard-coded 1.25.
+# The starred amplitude cells (anticoncentration, weak_additive, weak_relative,
+# strong_relative; weak_measurable = weak_additive) are conditional on r = 6/5
+# and on K_n-analogue amplitude powers (measured trend n <= 32); see UNSURE.
+# strong_additive (and strong_measurable = strong_additive) is PARTIAL since the
+# 2026-10-23 n = 32 exact dense landing: the 1.25 ln n form transported K_n's
+# tunnelling shape, and the pre-set rule (>= 15 gates above the 424.5
+# prediction) fired (exact 445.26, +20.8 gates).
 DATA['graphs/hypercube'] = {
     'anticoncentration': poly(
         1,
@@ -678,26 +636,30 @@ DATA['graphs/hypercube'] = {
                'power p = 1/2 (measured trend n <= 32)'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
-    'strong_additive': given(
-        sp.Float(1.25), 'ln n',
+    'strong_additive': partial(
+        'n = 32 exact dense (float64, campus, 2026-10-23): T_L1(1e-3) = 445.26, '
+        'T_L1(1e-6) = 668.93, against the rank-1 K_n-tunnelling-shape '
+        'prediction 424.5 / 646.6 (F-hc-37): 20.8 / 22.3 gates above, the '
+        'pre-set threshold being 15. The K_n tunnelling shape did not '
+        "transport, so 1.25 ln n (= (3/2)/r, 3/2 = 1/2 + 1 from K_n's "
+        'b ~ sqrt n) is unsupported: on Q_m the local b/sqrt n is still rising '
+        "(0.005, 0.746, 2.146 at n = 8, 16, 32) where K_n's saturates at "
+        '1.244. No other closed form yet; exact T_L1(1e-3) = 91.70, 205.04, '
+        '445.26 at n = 8, 16, 32.',
         'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp '
-        '(L1 at the single-zero mixed label; K_n depth law K = 1.5/theta_1 '
-        '(complete README item 6) with theta_1 -> r = 6/5 [GUARD]; exact on '
-        'Q_m only n <= 16; transport test: JSON '
-        'results/amplitude_theory.json tunnel)',
-        remark="evidence: conditional on r = 6/5 [GUARD] AND on transporting K_n's "
-               'tunnelling shape b(n)(T - T_0), b ~ sqrt n, which is untested at '
-               'any n where K_n is in that regime; the only n = 32 handle (pair '
-               'splitting) points to a larger power; weakest cell, downgrade to '
-               'partial if hc_p32 lands >= 15 gates above the 424.5 prediction',
-        check=('poly', sp.Rational(3, 2))),
+        '(transport test and n = 32 landing); JSON '
+        'results/amplitude_theory.json landing_n32; exact dense '
+        'results/exact_dense/hypercube_probe_mixed_n32.json (slurm 11742957)'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': expo(
         4,
         'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp '
         '(diag = rel at the single-zero mixed label; A = [(4^n-1)/(3n)] '
         'theta(n), prop:hcsim [D]; theta = mean squared Corr(|a|, f_1) of '
-        'the two parity-class tops)',
+        'the two parity-class tops); n = 32 prediction T_rel(1e-3) = 1384.8 '
+        '(sec:hcamp, conditional on F-hc-13) CONFIRMED by exact dense '
+        'results/exact_dense/hypercube_probe_mixed_n32.json: 1384.82 (1e-6 not '
+        'reached; JSON results/amplitude_theory.json landing_n32)',
         remark='evidence: amplitude form derived (prop:hcsim), base 4 conditional '
                'on theta(n) = e^{-o(n)} (measured); rate conditional on r = 6/5 '
                '[GUARD]'),

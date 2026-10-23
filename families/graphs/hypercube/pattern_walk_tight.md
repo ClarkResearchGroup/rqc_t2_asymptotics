@@ -46,14 +46,15 @@ F-hc-N: findings in `auditor_suggestions.md`.
    cluster (32 cores; wall = memory, 32 GiB per vector): hc_z32 (b=0 same) 8.1 h,
    T=444; hc_p32 (single-zero mixed) 27.4 h, T=1454, stopped at rel<1e-4. F-hc-9
    passed: hc_z32 matches the item-10 lumped curve to 7.9e-13 (rel, diag), 1.3e-9
-   (L1). Quote only T_reach from hc_p32.
+   (L1); hc_p32 matches the Stab-lumped curve to 1e-11 (L1), 3e-14 (rel).
 10. **partial.** Orbits (Burnside-checked) at n=4,8,16: Aut 6/22/402,
     Stab(vertex) 12/80/3984. n=32 b=0: `lumped_aut.py`, an Aut(Q_5) chain
     (616126 even + 612032 odd orbits, table-free canonicaliser, 5 min laptop):
     T_L1(1e-3) = 249.2273, T_rel = T_diag = 307.1548, lambda_1 =
     0.966917811228083 [exact lumped; matches an independent scratch build to
-    1e-13]. Mixed n=32 Stab chain: ~3.6e7 orbits, ~46 GB. Next: Stab chain on
-    the group computer.
+    1e-13]. n=32 Stab(vertex) chains (`lumped_stab.py`, group computer, 12
+    threads): mixed single-zero 37.3M orbits, 1.3 h, peak 25 GB; same-odd
+    weight-1 18.7M orbits; spectra converged and pencil-crosschecked.
 11. **done, n<=16 and n=32 b=0.** Local L1 rate flat to 1e-3 against the exact
     lambda_1: b=0 from T=4, 24, 166, 231 (n=4..32); single-zero mixed from
     T=14, 142 (n=4, 8), and at n=16 only from T=2456 (E~1e-64), beyond any
@@ -75,8 +76,11 @@ F-hc-N: findings in `auditor_suggestions.md`.
     closed-form eigenvector to derive it.
 15. **partial.** b=0, r=1: D = 5.24, 1.38, 0.514, 0.814 (n=4..32), legal.
     Single-zero mixed, r=1: D = 0.457, 0.430, 0.020, illegal at n=16 (even/odd
-    pair). Pair as one cluster: D_pair = 0.44, 0.25 (n=8, 16) [exact]; n=32
-    awaits the Stab chain. If D_pair -> 0 the rank-2 cut fails asymptotically.
+    pair). Pair as one cluster: D_pair = 0.44, 0.25, 0.169 (n=8, 16, 32)
+    [exact]. The visible levels are even/odd pairs on a near-even ladder,
+    n(1-lambda) = 1.059, 1.234, 1.414, 1.600, 1.795 at n=32; spacing 0.35, 0.25,
+    0.18 (n=8..32), roughly 1/m. So the top tends to a continuum: escalate
+    (PATTERN 15). Odd weight-1 label, label-complete D = 0.169 at n=32.
 16. **partial.** b=0 cuts fall between non-degenerate levels. Mixed: never split
     the pair; inside exact multiplets (e.g. 0.923274 x4) kappa_C is
     basis-dependent.
@@ -127,9 +131,8 @@ F-hc-N: findings in `auditor_suggestions.md`.
 
 ## Next actions
 
-1. Done 2026-10-23: hc_z32 gated (item 9); hc_p32 tested (item 25).
-2. n=32 mixed Stab(vertex) chain (`lumped_stab.py`, ~28 GB spec): running as
-   hc_stab32 on the group computer since 2026-10-23 14:48 UTC.
+1. Done 2026-10-23: hc_z32 gated, hc_p32 tested, n=32 Stab chains run (items 9, 10, 25).
+2. Strong additive: theory of the visible ladder at the single-zero label
+   (spacing ~1/(nm)); its sum gives the curve shape the K_n transport missed.
 3. A lower bound on the gap (r = 6/5 is the load-bearing conjecture).
 4. Certify the n=32 same-sector argmax (b=0 vs checkerboard, all-ones).
-5. Strong additive: b_Q(n) and T0(n) past n=32 (T0 181.7 vs K_n's 131.5).

@@ -39,7 +39,21 @@ STAGES / usage  (each invocation is < 120 s; results merge into the JSON, an
 existing key is skipped unless --force, --budget stops starting new graphs):
   python degree_scan.py gates
   python degree_scan.py scan --n 16 --groups rr,circ,cayley,prod,dense [--budget 100]
+        [--keys n16/bip_rr_d5_s101,...  --force]
   python degree_scan.py summary
+  python degree_scan.py verify      # every record's stored edges/hash vs a fresh catalogue
+  python degree_scan.py backfill    # attach edges+hash to records that predate them (F-hc-59)
+
+PROVENANCE (F-hc-59).  Every record stores its edge list (`edges`), `edges_sha256`
+(of the sorted i<j list, see edges_hash) and `code_stamp` (SAMPLER_VERSION, networkx,
+numpy).  `scan` treats a stored record as STALE, and recomputes it, if its
+seed_used or edges_sha256 differs from a fresh catalogue call; `verify` reports the
+same.  Regeneration from scratch (each call < 120 s, resumable, merges into the JSON):
+  for n in 12 16 18 20:  python degree_scan.py scan --n $n --groups rr,circ,cayley,tf,prod,dense
+  python degree_scan.py gates ; python degree_scan.py kn ; python degree_scan.py summary
+(the n = 20 dense group, 3 graphs, was never run: no record.)  `backfill` exists only
+because 137 records predate the edge fields; it refuses any record whose seed_used or
+graph invariants (d, |E|, tbar, c4/edge, adj_lam2) differ from the catalogue graph.
 
 DEFINITIONS (stated once).  d = degree (regular graphs only).  tbar = mean number
 of triangles through an edge (= number of common neighbours of the endpoints, edge
@@ -52,6 +66,7 @@ deficit = 6/5 - R;  d_deficit = d * deficit;  c_tau = 12/(25 - 10 tau).
 """
 
 import argparse
+import hashlib
 import itertools
 import json
 import os
@@ -79,6 +94,11 @@ OUT = os.path.join(_HERE, 'results', 'degree_scan.json')
 SPECTRUM_JSON = os.path.join(_HERE, 'results', 'spectrum.json')
 SIX_FIFTHS = 1.2
 TOL = 1e-12
+#: Stamp every record with the sampler it came from.  Bump when ANY graph sampler in
+#: `catalogue` changes the graph it returns for a given (n, d, seed).
+#: v1 (before 2026-10-31): bipartite sampler had no `comp` branch (d random perfect
+#: matchings for every d).  v2: `comp` branch for d > h//2 (samples the complement).
+SAMPLER_VERSION = 'v2: g_random_bipartite_regular samples the (h-d)-regular complement when d > h//2'
 EXACT_LABEL = ('EXACT: ARPACK Lanczos (shared.solvers.eigenpairs, tol 1e-12), '
                'per-pair residual ||S v - lam v|| in the record; unit mode found '
                'once per class and discarded')
@@ -93,6 +113,16 @@ def _clean(n, edges):
         if i != j:
             s.add((min(i, j), max(i, j)))
     return sorted(s)
+
+
+def edges_hash(n, edges):
+    """ sha256 hex of the canonical edge list (sorted unique i<j pairs, with n). """
+    es = _clean(n, edges)
+    return hashlib.sha256((f'n={n};' + ';'.join(f'{i}-{j}' for i, j in es)).encode()).hexdigest()
+
+
+def code_stamp():
+    return dict(sampler_version=SAMPLER_VERSION, networkx=nx.__version__, numpy=np.__version__)
 
 
 def g_circulant(n, S):
@@ -259,6 +289,9 @@ def solve_graph(n, edges):
 def full_record(n, name, family, params, edges):
     st = stats(n, edges)
     rec = dict(n=n, name=name, family=family, params=params, **st)
+    rec['edges'] = [[int(i), int(j)] for i, j in _clean(n, edges)]
+    rec['edges_sha256'] = edges_hash(n, edges)
+    rec['code_stamp'] = code_stamp()
     if not (st['regular'] and st['connected']):
         rec['skipped'] = 'not regular or not connected'
         return rec
@@ -387,13 +420,30 @@ def catalogue(n, groups):
         yield (f'K_{n}', 'complete', dict(d=n - 1), g_complete(n))
 
 
-def stage_scan(n, groups, budget, force):
+def stale_reason(rec, params, edges, n):
+    """ None if the stored record `rec` is the record the current catalogue would
+    build for this key; else a short reason (F-hc-59). """
+    if rec.get('params', {}).get('seed_used') != params.get('seed_used'):
+        return f'seed_used stored {rec.get("params", {}).get("seed_used")} != fresh {params.get("seed_used")}'
+    if 'edges_sha256' not in rec:
+        return None            # predates the stamp: `backfill` checks and stamps it
+    if rec['edges_sha256'] != edges_hash(n, edges):
+        return 'edges_sha256 differs from fresh catalogue'
+    return None
+
+
+def stage_scan(n, groups, budget, force, keys=None):
     t_start = time.time()
     cur = load().get('records', {})
     for name, fam, params, edges in catalogue(n, groups):
         key = f'n{n}/{name}'
-        if key in cur and not force:
+        if keys is not None and key not in keys:
             continue
+        if key in cur and not force:
+            why = stale_reason(cur[key], params, edges, n)
+            if why is None:
+                continue
+            print(f'  {key:42s} STALE ({why}); recomputing', flush=True)
         if time.time() - t_start > budget:
             print(f'  [budget {budget}s reached; re-run to resume; stopped before {key}]', flush=True)
             return False
@@ -410,6 +460,85 @@ def stage_scan(n, groups, budget, force):
               f'c(tau)={rec["c_tau"]:.3f} resid={rec["sanity"]["resid_max"]:.0e} '
               f'({time.time() - t0:.1f}s)', flush=True)
     return True
+
+
+ALL_GROUPS = ['rr', 'circ', 'cayley', 'tf', 'prod', 'dense']
+INV_KEYS = ('d', 'n_edges', 'tbar', 'c4_per_edge', 'adj_lam2')
+
+
+def _fresh_catalogue():
+    out = {}
+    for n in (12, 16, 18, 20):
+        for g in ALL_GROUPS:
+            for name, fam, params, edges in catalogue(n, [g]):
+                out[f'n{n}/{name}'] = (n, params, edges)
+    return out
+
+
+def stage_verify():
+    """ Every stored record against a fresh catalogue: seed_used, edges_sha256, and
+    (when `edges` is stored) the edge list itself.  Exit status 1 on any mismatch. """
+    recs = load().get('records', {})
+    fresh = _fresh_catalogue()
+    bad, unstamped, absent = [], [], []
+    for key, rec in recs.items():
+        if key not in fresh:
+            absent.append(key)
+            continue
+        n, params, edges = fresh[key]
+        why = stale_reason(rec, params, edges, n)
+        if why is None and 'edges' in rec and [tuple(e) for e in rec['edges']] != _clean(n, edges):
+            why = 'stored edges differ from fresh catalogue'
+        if why:
+            bad.append((key, why))
+        elif 'edges_sha256' not in rec:
+            unstamped.append(key)
+    print(f'verify: {len(recs)} records, {len(bad)} STALE, {len(unstamped)} unstamped (no hash), '
+          f'{len(absent)} not in catalogue')
+    for k, w in bad:
+        print('  STALE', k, w)
+    for k in absent:
+        print('  not in catalogue', k)
+    return not bad and not absent
+
+
+def stage_backfill():
+    """ Attach edges / edges_sha256 / code_stamp to records that predate them.  A record
+    is stamped only if seed_used AND the stored graph invariants equal the fresh
+    catalogue graph's (so the stored R belongs to that graph); otherwise it is left
+    alone and reported -- re-run it with `scan --keys K --force`. """
+    D = load()
+    recs = D.get('records', {})
+    fresh = _fresh_catalogue()
+    done, refused = [], []
+    for key, rec in recs.items():
+        if 'edges_sha256' in rec or key not in fresh:
+            continue
+        n, params, edges = fresh[key]
+        why = stale_reason(rec, params, edges, n)
+        if why is None:
+            st = stats(n, edges)
+            for f in INV_KEYS:
+                if abs(float(rec[f]) - float(st[f])) > 1e-9 * max(1.0, abs(float(rec[f]))):
+                    why = f'invariant {f}: stored {rec[f]} != fresh {st[f]}'
+                    break
+        if why:
+            refused.append((key, why))
+            continue
+        rec['edges'] = [[int(i), int(j)] for i, j in _clean(n, edges)]
+        rec['edges_sha256'] = edges_hash(n, edges)
+        rec['code_stamp'] = dict(code_stamp(), backfilled=time.strftime('%Y-%m-%d'),
+                                 backfill_check='seed_used and d, n_edges, tbar, c4_per_edge, adj_lam2 equal the catalogue graph')
+        done.append(key)
+    D['records'] = recs
+    D.setdefault('meta', {})['updated'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    tmp = OUT + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(D, f, indent=1, default=float)
+    os.replace(tmp, OUT)
+    print(f'backfill: stamped {len(done)}, refused {len(refused)}')
+    for k, w in refused:
+        print('  REFUSED', k, w)
 
 
 # ------------------------------------------------------------------ gates
@@ -664,20 +793,28 @@ def stage_summary():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('stage', choices=('gates', 'scan', 'summary', 'kn'))
+    ap.add_argument('stage', choices=('gates', 'scan', 'summary', 'kn', 'verify', 'backfill'))
     ap.add_argument('--n', type=int, default=16)
     ap.add_argument('--groups', default='rr,circ,cayley,prod,dense')
     ap.add_argument('--budget', type=float, default=100.0)
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--keys', default=None, help='comma list of full keys, e.g. n12/bip_rr_d4_s101')
     a = ap.parse_args()
     t0 = time.time()
     if a.stage == 'gates':
         stage_gates()
     elif a.stage == 'scan':
-        done = stage_scan(a.n, set(a.groups.split(',')), a.budget, a.force)
+        keys = set(a.keys.split(',')) if a.keys else None
+        done = stage_scan(a.n, set(a.groups.split(',')), a.budget, a.force, keys)
         print('complete' if done else 'INCOMPLETE (budget)')
     elif a.stage == 'kn':
         stage_kn()
+    elif a.stage == 'verify':
+        ok = stage_verify()
+        print(f'verify done in {time.time() - t0:.1f}s')
+        sys.exit(0 if ok else 1)
+    elif a.stage == 'backfill':
+        stage_backfill()
     else:
         stage_summary()
     print(f'{a.stage} done in {time.time() - t0:.1f}s -> {OUT}')

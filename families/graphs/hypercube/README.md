@@ -1,20 +1,33 @@
 # Hypercube graphs
 
-**Status (2026-10-21):** ensemble, exact curves, certified argmax and spectra
-at `n = 4, 8, 16`; no asymptotic form yet (every `theory.tex` cell is `---`).
-`n = 32` dense rows are running on the campus cluster (jobs `hc_z32`,
-`hc_p32`); no `n = 32` result file exists yet. `shared.registry.load(('hypercube',
-'edge_averaged'))` resolves (cell in `GRID` and `ACTIVE`). Depths are in
-layers; `edge_averaged` draws one edge per layer, so 1 layer = 1 gate.
+**Status (2026-10-31):** exact dense at `n = 4, 8, 16` (all labels, certified
+argmax) and `n = 32` (two labels, argmax not certified). **The gap limit is a
+theorem:** `n(1 - lambda_1) = 6/5 - (12/25)/log2 n + O(log^-2 n) < 6/5`
+(`theory/gap_lower_bound.tex` thm:glsharp, audited). Table entry
+(`reference/table_entry_draft.json`, `summary_table/`): gap `r = 6/5` unstarred;
+anticoncentration and weak relative `0.83 ln n`, weak additive `0.42 ln n`, strong
+relative `1.16 n`, starred for the amplitude power or base only; strong additive
+and measurable `partial`. **Two different offsets above these slopes.** (i) Formal
+large-`n` constant, from `R_m = 6/5 - (12/25)/log2 n`: `T/n` exceeds `(5p/6) ln n`
+by `0.231 p` gates per site, which does not vanish. (ii) Observed at `n = 32`: the
+exact curve exceeds the closed form by `+0.99 / +1.19` gates per site (`eps =
+1e-2 / 1e-3`, anticoncentration). At `eps = 1e-2` about `0.74` of it is the rate
+(`n ln(1/lambda_1) = 1.077` against `6/5`, acting on `ln(A/eps)`) and `0.23` the
+amplitude (`c_1(0) = 30.66` against the `K_n` form `24`); the amplitude part vanishes
+only if the amplitude approaches the `K_n` form, which is unproved (the `0.23` is not
+the formal constant). `theory.tex` cells are still `---`.
+1 layer = 1 gate. `shared.registry.load(('hypercube', 'edge_averaged'))` resolves.
 
 Measured, all **exact dense `2^n`** float64 propagation (no fit, no truncation),
-`q = 2`, verified range `n = 4, 8, 16`, `eps in {1e-1, 1e-2, 1e-3, 1e-6}`:
+`q = 2`, verified range `n = 4, 8, 16` (all labels) and `n = 32` (two labels),
+`eps in {1e-1, 1e-2, 1e-3, 1e-6}`:
 
 | `n` | same sector, argmax over all labels | mixed sector, argmax over all labels |
 |---|---|---|
 | 4 | 30.13 / 32.39 (checkerboard) | 31.96 / 39.18 (single-zero) |
 | 8 | 70.09 / 78.77 (`b = 0`) | 91.70 / 133.48 (single-zero) |
 | 16 | 126.74 / 153.88 (`b = 0`) | 205.04 / 390.14 (single-zero) |
+| 32 | 249.23 / 307.15 (`b = 0`; argmax not certified) | 445.26 / 1384.82 (single-zero; argmax not certified) |
 
 `T_reach(eps = 1e-3)`, layers, L1 (`= 2 TVD`) / rel (`= diag` at the argmax).
 "Argmax over all labels" = every label via one representative per `Aut(Q_m)`
@@ -22,10 +35,12 @@ orbit (402 / 401 orbits at `n = 16`); the argmax orbit is the same at all four
 `eps`.
 
 Top eigenvalue (exact; dense eigendecomposition at `n = 4, 8`, class `eigsh`
-and `Stab(b)`-lumped chain at `n = 16`), same for the even-parity class and the
-mixed sector: `lambda_1 = 0.782843, 0.901375, 0.9384799196` at `n = 4, 8, 16`
-(`n(1 - lambda_1) = 0.869, 0.789, 0.984`); odd-parity class at `n = 16`:
-`0.9372807753`. **Caution:** the `n = 16` mixed single-zero row's dense tail
+and `Stab(b)`-lumped chain at `n = 16`, `Aut`-lumped chain at `n = 32`), same for
+the even-parity class and the mixed sector: `lambda_1 = 0.782843, 0.901375,
+0.9384799196, 0.966917811228` at `n = 4, 8, 16, 32` (`n(1 - lambda_1) = 0.869,
+0.789, 0.984, 1.059`; the `n = 32` even value is the class top unconditionally,
+prop:hclimit(a)); odd-parity class at `n = 16`: `0.9372807753`. **Caution:** the
+`n = 16` mixed single-zero row's dense tail
 (`T <= 643`) is still pre-asymptotic: its L1 per-step ratio is 0.94007 at
 `T = 510` and 0.93959 at `T = 642`, against `lambda_1 = 0.93848`, and its local
 rate is flat to `1e-3` only from `T = 2456` (exact `Stab(b)`-lumped route). Do
@@ -104,6 +119,18 @@ set, `Boolean hypercube` when the vertex set is read as `{0,1}^m` directly
   canonicaliser (nothing `2^n`-sized), runs `n = 32` in ~5 min on the laptop.
   Writes `results/lumped_aut_n{16,32}.json`. Test:
   `tests/test_hypercube_lumped_aut.py`.
+- `gap_theory.py` -- gap upper-bound checks (trials, class tops). `results/gap_theory.json`.
+- `gap_lower.py` -- gap lower bound and the `6/5` limit: certified brackets, series,
+  143-graph scan (stages: `--help`). `results/gap_lower.json`.
+- `degree_scan.py` -- `n(1 - lambda_1)` on arbitrary regular graphs. `results/degree_scan.json`.
+- `amplitude_theory.py` -- amplitudes at the label, `K_n` analogue; `--stage draft`
+  rewrites `reference/table_entry_draft.json` (hand-edited since 2026-10-23: do not
+  run). `results/amplitude_theory.json`.
+- `ladder_theory.py` -- Walsh-momentum shell ladder at the single-zero label,
+  `n = 4, 8, 16`. `results/ladder_theory.json`.
+- `landing_n32.py` -- adds `landing_n32` to `amplitude_theory.json` from the `n = 32` dense runs.
+- `lumped_stab.py` -- `Stab(v)`-lumped chain (mixed single-zero, same-odd weight-1)
+  to `n = 32`, group computer. `results/lumped_stab_n*.json`.
 - Single-row dense curves come from `families/graphs/cycle/exact_dense.py
   --family hypercube` (shared with cycle / path / prism; `--also-rel R` makes a
   non-`zero` row also wait for `rel < R` before stopping). Run lines for the
@@ -112,15 +139,14 @@ set, `Boolean hypercube` when the vertex set is read as `{0,1}^m` directly
 - `results/` (gitignored cache): `exact_addstrong.json`, `argmax_check.json`
   (`families/graphs/argmax_check.py`), `argmax_orbits.json`,
   `collapse_check.json`, `spectrum.json`,
-  `exact_dense/hypercube_{zero_same,probe_mixed}_n{4,8,16}.json` (`n = 32`
-  files land here when the cluster jobs finish).
+  `exact_dense/hypercube_{zero_same,probe_mixed}_n{4,8,16,32}.json`.
 - `theory.tex` -- statement of results; all table cells `---`.
-- `theory_working_notes.tex` -- derivations, assumptions, open questions;
-  currently a stub.
+- `theory_working_notes.tex` -- derivations, assumptions, open questions (gap
+  bounds and limit, amplitudes, ladder, table entries).
 - `optimizations.md` -- family-specific tricks.
 - `pattern_walk_tight.md` -- the step-by-step PATTERN walk for this family (tight).
 - `working_notes.md` -- the long append-only record (tables, audit status).
-- `auditor_suggestions.md` -- correctness findings, review rounds 1-2 of
-  2026-10-21.
-
-Not yet present: `reference/`; created on first use per `families/README.md`.
+- `auditor_suggestions.md` -- correctness findings (F-hc-N).
+- `reference/table_entry_draft.json` -- this family's `summary_table` entry
+  (`R_FAMILY`, `GAP_NATIVE`, `UNSURE`, `DATA`), mirrored in
+  `summary_table/generate_table.py`.

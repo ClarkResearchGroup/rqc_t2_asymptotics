@@ -146,8 +146,8 @@ MEASURE_LABEL = {
 R_FAMILY = {
     'perfect_matching': 2 * sp.log(sp.Rational(5, 2)),          # g=n/2, lambda_*->2/5
     'graphs/complete': sp.Rational(6, 5),                        # g=1, n(1-lam1)->6/5
-    # g=1; n(1-lam1)->6/5 is a GUARD (conjectured limit), only n(1-lam1)<6/5 is proved
-    # (hypercube/theory_working_notes.tex sec:hcdeficit); see UNSURE spectral_gap
+    # g=1; n(1-lam1)->6/5 is [D] on Q_m (theory/gap_lower_bound.tex thm:glsharp, audited;
+    # hypercube/theory_working_notes.tex prop:hclimit): 6/5 - (12/25)/log2 n + O(log^-2 n)
     'graphs/hypercube': sp.Rational(6, 5),
     'graphs/star': sp.Rational(3, 4),                            # g=1, n(1-lam1)->3/4
     'graphs/cycle': sp.Rational(2, 5),                           # g=1, n(1-lam1)->2/5
@@ -159,7 +159,8 @@ R_FAMILY = {
 GAP_NATIVE = {
     'perfect_matching': (r'\lambda_*=0.4+O(1/n)', 'per layer'),
     'graphs/complete': (r'1{-}\lambda_1=\tfrac{18}{5(3n+2)}+O(n^{-3})', 'per layer'),
-    'graphs/hypercube': (r'1{-}\lambda_1<\tfrac{6}{5n}', 'per layer'),
+    'graphs/hypercube': (r'1{-}\lambda_1=\tfrac1n\big(\tfrac65-\tfrac{12}{25\log_2 n}+O(\log^{-2}n)\big)',
+                         'per layer'),
     'graphs/star': (r'1{-}\lambda_1=\tfrac{3}{4n}', 'per layer'),
     'graphs/cycle': (r'1{-}\lambda_1=\tfrac{2(1-2c)}{n},c=\tfrac{q}{q^2+1}', 'per layer'),
     'graphs/path': (r'1{-}\lambda_1=\tfrac{1}{5(n-1)}', 'per layer'),
@@ -185,59 +186,77 @@ UNSURE = {
 for (_f, _m) in [k for k in UNSURE if k[1] == 'strong_additive']:
     UNSURE[(_f, 'strong_measurable')] = UNSURE[(_f, _m)]   # measurable = additive (same_as)
 
-# graphs/hypercube: every cell rests on r = 6/5, which is a GUARD (conjectured
-# limit; only n(1-lam1) < 6/5 is proved), so the gap cell and the amplitude cells
-# other than strong_additive/_measurable are starred (those two became `partial`
-# on 2026-10-23 and, like every partial cell, take no UNSURE entry; their
-# reason is in the partial() call). Reasons transcribed from
-# families/graphs/hypercube/reference/table_entry_draft.json["UNSURE"]; the
-# draft's trailing "MERGE BLOCKER (F-hc-38)" sentence on spectral_gap is dropped
-# (it was a note to the merger about this very file, resolved by render_gap_cell
-# and build_data_json now honouring (family, 'spectral_gap') in UNSURE).
-# Placed after the strong_additive->strong_measurable copy above so the draft's
-# own strong_measurable text is kept.
-_HC_GUARD = (
-    'r = 6/5 is [GUARD] (theory_working_notes.tex sec:hcdeficit): only '
-    'n(1-lambda_1) < 6/5 is [D], so p/r with r = 6/5 is a LOWER bound on '
-    'the coefficient of the spectral depth formula given the amplitude '
-    'power (on T_reach itself only for the diag rows, prop:hcposlb), '
-    'with equality iff the GUARD holds; exact n(1-lambda_1) = 0.869, '
-    '0.789, 0.984, 1.059 at n = 4..32.')
+# graphs/hypercube: r = 6/5 is [D] on Q_m since 2026-10-31 (thm:glsharp, audited), so
+# the gap cell has no UNSURE entry and no star. The amplitude cells other than
+# strong_additive/_measurable stay starred, for the amplitude power or base only
+# (those two are `partial` since 2026-10-23 and, like every partial cell, take no
+# UNSURE entry; their reason is in the partial() call). Reasons mirror
+# families/graphs/hypercube/reference/table_entry_draft.json["UNSURE"]. Placed after
+# the strong_additive->strong_measurable copy above so the draft's own text is kept.
+_HC_R = (
+    'r = 6/5 is [D] on Q_m (theory/gap_lower_bound.tex thm:glsharp, audited; '
+    'theory_working_notes.tex prop:hclimit): n(1-lambda_1) < 6/5 and n(1-lambda_1) '
+    '= 6/5 - (12/25)/log2 n + O(log^-2 n); exact n(1-lambda_1) = 0.869, 0.789, '
+    '0.984, 1.059 at n = 4..32. The star is the amplitude, not the rate.')
+_HC_LB = (
+    " One-sided [D] (prop:hcposlb; A6 + A1''): diag_b(T) >= c_1(b) lambda_1^T "
+    'termwise and rel >= diag, so given c_1(b) = n^(p+o(1)) the coefficient is a '
+    'TRUE LOWER bound, T/n >= (5p/6) ln n; equality needs the top mode to carry '
+    'the curve at depth T (rank-1 T within 0.1% of exact, n <= 32).')
 UNSURE.update({
-    ('graphs/hypercube', 'spectral_gap'):
-        _HC_GUARD,
     ('graphs/hypercube', 'anticoncentration'):
-        _HC_GUARD +
-        ' Amplitude power p = 1 is the K_n analogue (c_1(0) -> (3/4)n on K_n '
-        '[D]) plus a measured trend only: c_1(0)/n = 0.162, 0.445, 1.086, '
-        '0.958 (n = 4..32, exact lumped spectral); ratio to K_n at the same '
-        'n 1.184, 1.180 (n = 16, 32), no approach to 1 visible. Pointwise at '
-        'the extremal label, so the L2 overlap does not certify it (PATTERN '
-        '18).',
+        _HC_R + ' Conditional: amplitude power p = 1 is the K_n analogue '
+        '(c_1(0) -> (3/4)n on K_n [D]) plus a measured trend only: c_1(0)/n = '
+        '0.162, 0.445, 1.086, 0.958 (n = 4..32, exact lumped spectral); ratio to '
+        'K_n at the same n 1.184, 1.180 (n = 16, 32), no approach to 1 visible. '
+        'Pointwise at the extremal label, so the L2 overlap does not certify it '
+        '(PATTERN 18).' + _HC_LB,
     ('graphs/hypercube', 'weak_additive'):
-        _HC_GUARD +
-        ' p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n on K_n [D]) plus '
-        'a measured trend only: A_L1/sqrt n = 0.386, 0.512, 0.787, 0.775 (n '
-        '= 4..32).',
+        _HC_R + ' Conditional: p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n '
+        'on K_n [D]) plus a measured trend only: A_L1/sqrt n = 0.386, 0.512, '
+        '0.787, 0.775 (n = 4..32). L1 is not single-signed, so there is no '
+        'one-sided bound on this row.',
     ('graphs/hypercube', 'weak_measurable'):
         'same_as weak_additive (prop:meas, a k = 2 fact). ' +
-        _HC_GUARD +
-        ' p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n on K_n [D]) plus '
-        'a measured trend only: A_L1/sqrt n = 0.386, 0.512, 0.787, 0.775 (n '
-        '= 4..32).',
+        _HC_R + ' Conditional: p = 1/2 is the K_n analogue (A_L1 -> 0.691 sqrt n '
+        'on K_n [D]) plus a measured trend only: A_L1/sqrt n = 0.386, 0.512, '
+        '0.787, 0.775 (n = 4..32). No one-sided bound (L1 is not single-signed).',
     ('graphs/hypercube', 'weak_relative'):
         'Same cell as anticoncentration (rel = diag at b = 0 because '
         'argmax_a|f_1(a)| = 0, measured n = 8, 16, 32; false at n = 4). ' +
-        _HC_GUARD,
+        _HC_R + ' Conditional: amplitude power p = 1, as anticoncentration.' +
+        _HC_LB,
     ('graphs/hypercube', 'strong_relative'):
-        _HC_GUARD +
-        ' Amplitude A = [(4^n-1)/(3n)] theta(n) is [D] (prop:hcsim, exact '
-        'given the class tops are Aut-invariant: verified n = 8, 16; '
-        'conditional at n = 32, F-hc-13); base 4 needs theta = e^{-o(n)}: '
-        'theta = 0.790, 0.796, 0.888 (n = 8, 16 exact; 32 conditional). '
-        'Given that, coefficient >= ln4/(6/5) is [D] (positivity, A6 + '
-        "A1''), = iff the GUARD.",
+        _HC_R + ' Conditional: amplitude A = [(4^n-1)/(3n)] theta(n) is [D] '
+        '(prop:hcsim, exact given the class tops are Aut-invariant: verified n '
+        '= 8, 16; n = 32 even class unconditional, prop:hclimit(a), the odd top '
+        'is not, F-hc-13); base 4 needs theta = e^{-o(n)}: theta = 0.790, 0.796, '
+        '0.888 (n = 8, 16, 32, measured; theta(32) is conditional on the odd top '
+        "only). Given that, coefficient >= (5/6) ln4 = 1.155 is [D] "
+        "(positivity, A6 + A1'', prop:hcposlb); equality needs the top pair to "
+        'carry the curve.',
 })
+_HC_FS_LN = (
+    'Finite-size correction [formal expansion of 1/R_m, R_m = n(1-lambda_1) = '
+    '6/5 - (12/25)/m, m = log2 n]: T/n = p ln n / R_m = (5p/6) ln n + p (12/25) '
+    'ln2/(6/5)^2 + O(1/log2 n); the additive constant (ln2/3) p = 0.231 p gates '
+    'per site does not vanish, so the cell is the large-n slope, not an '
+    'offset-free fit. At reachable n the data sit further above the form: n = '
+    '32, eps = 1e-2 / 1e-3: %s gates per site [exact dense minus the closed-form '
+    '(n/r) ln(A_form/eps), figures/hypercube_rows.py]; that excess also carries '
+    'the eps term ln(1/eps)(1/R_m - 1/r), which tends to 0 only like 1/log2 n, '
+    'and an amplitude part (exact amplitude against the K_n form). The amplitude '
+    'part vanishes only if the amplitude approaches the K_n form, which is not '
+    'claimed; the cell needs only the power p.')
+_HC_FS_N = (
+    'Finite-size correction [formal expansion of 1/R_m, R_m = 6/5 - (12/25)/m, '
+    'm = log2 n]: T/n = n ln4 / R_m = (5 ln4/6) n + (ln4)(12/25)/(6/5)^2 '
+    'n/log2 n + O(n/log2^2 n) = 1.155 n + 0.462 n/log2 n + ...; the second term '
+    'is o(n) but relatively 0.40/log2 n of the first. At n = 32 it is 2.96 '
+    'gates per site against an observed excess over the form of +4.15 / +4.37 '
+    '(eps = 1e-2 / 1e-3; exact dense minus (n/r) ln(A_form/eps), '
+    'figures/hypercube_rows.py): the O(m^-2) terms of R_m are not small at m = 5 '
+    '(deficit 0.141, against 0.096 from the 12/25 term alone).')
 
 R = {k: float(v) for k, v in R_FAMILY.items()}
 
@@ -610,10 +629,11 @@ DATA['graphs/tree'] = {
 
 # === graphs/hypercube ============================================================
 # families/graphs/hypercube/reference/table_entry_draft.json (audited), q=2,
-# layer = one gate (edge_averaged), so gates/site = T/n and r = 6/5 (GUARD).
-# The starred amplitude cells (anticoncentration, weak_additive, weak_relative,
-# strong_relative; weak_measurable = weak_additive) are conditional on r = 6/5
-# and on K_n-analogue amplitude powers (measured trend n <= 32); see UNSURE.
+# layer = one gate (edge_averaged), so gates/site = T/n.
+# r = 6/5 is [D] on Q_m (thm:glsharp). The starred amplitude cells (anticoncentration,
+# weak_additive, weak_relative, strong_relative; weak_measurable = weak_additive)
+# stay conditional on K_n-analogue amplitude powers / the base (measured trend
+# n <= 32); see UNSURE. Each remark carries the finite-size correction.
 # strong_additive (and strong_measurable = strong_additive) is PARTIAL since the
 # 2026-10-23 n = 32 exact dense landing: the 1.25 ln n form transported K_n's
 # tunnelling shape, and the pre-set rule (>= 15 gates above the 424.5
@@ -625,15 +645,15 @@ DATA['graphs/hypercube'] = {
         '(diag at b = 0; exact c_1(0) at n = 4..32 from the Aut-lumped top '
         'eigenvector; K_n analogue (3/4) n); JSON '
         'results/amplitude_theory.json reach.same_b0',
-        remark='evidence: conditional on r = 6/5 [GUARD] and on the K_n-analogue '
-               'power p = 1 (measured trend n <= 32)'),
+        remark='evidence: r = 6/5 is [D]; conditional on the K_n-analogue power '
+               'p = 1 (measured trend n <= 32). ' + _HC_FS_LN % '+0.99 / +1.19'),
     'weak_additive': poly(
         sp.Rational(1, 2),
         'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcamp '
         '(L1 at b = 0; A_L1 = |f_1(0)| E_pi|f_1|, exact n = 4..32; K_n '
         'analogue sqrt(2(1-q^-2)n/pi) = 0.691 sqrt n)',
-        remark='evidence: conditional on r = 6/5 [GUARD] and on the K_n-analogue '
-               'power p = 1/2 (measured trend n <= 32)'),
+        remark='evidence: r = 6/5 is [D]; conditional on the K_n-analogue power '
+               'p = 1/2 (measured trend n <= 32). ' + _HC_FS_LN % '+0.67 / +0.90'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
     'strong_additive': partial(
@@ -660,9 +680,8 @@ DATA['graphs/hypercube'] = {
         '(sec:hcamp, conditional on F-hc-13) CONFIRMED by exact dense '
         'results/exact_dense/hypercube_probe_mixed_n32.json: 1384.82 (1e-6 not '
         'reached; JSON results/amplitude_theory.json landing_n32)',
-        remark='evidence: amplitude form derived (prop:hcsim), base 4 conditional '
-               'on theta(n) = e^{-o(n)} (measured); rate conditional on r = 6/5 '
-               '[GUARD]'),
+        remark='evidence: r = 6/5 is [D]; amplitude form derived (prop:hcsim), '
+               'base 4 conditional on theta(n) = e^{-o(n)} (measured). ' + _HC_FS_N),
 }
 
 
@@ -714,7 +733,7 @@ def render_gap_cell(family):
     else -- no r=..., no native lambda_* expression, no per-layer/per-period
     unit. Those live in GAP_NATIVE (kept in the source for documentation)
     and in table_data.json, not on the page.  Exception: a (family,
-    'spectral_gap') entry in UNSURE (r itself conjectured, not proved) puts
+    'spectral_gap') entry in UNSURE (r not established for that family) puts
     a superscript * on the number; the reason goes to table_data.json under
     'spectral_gap_unsure'."""
     star = r'\textsuperscript{*}' if (family, 'spectral_gap') in UNSURE else ''

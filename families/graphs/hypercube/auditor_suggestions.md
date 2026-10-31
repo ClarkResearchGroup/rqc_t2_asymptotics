@@ -2024,3 +2024,218 @@ Change the report line to match.
 - **`rem:glfirst`'s general-q formula.** Re-derived by hand; not run.
 - **`rem:planetaxonomy`'s reflection-parity reading of the path.** I confirmed only that the even and odd tops coincide.
 - **The odd class top at n = 32.** Pinned to 7.6e-8 by the two values, and no closer.
+
+# Review 2026-10-31 (round 8: the items written after round 7: `prop:glspec`, the revised K_n cover, the F-hc-60 sweep, hypothesis (E)), Adam Auditor
+
+*Scope:
+- `theory/gap_lower_bound.tex`: `prop:glspec`, `rem:glcg` and its table, `prop:glcover`, `sec:glcoverage`, `sec:glopen`;
+- `theory/gap_upper_bound.tex` and `theory/README.md`, for the sweep;
+- `theory_working_notes.tex`, `sec:hcgap`, `sec:hclower` and every status line;
+- `results/gap_lower.json`, read only.
+
+Scratch: session scratchpad `audit/r8/`, scripts `s1`–`s10`. All code is mine, with one exception: `s10` imports `gap_lower.phi_ritz` and `rook_moves`, to compare against them. No stage was run and nothing was merged. I edited nothing except this file. Per the brief I did not touch `notes.md` or `TASKS.md`, so **nobody is notified by this entry; the Manager must file the follow-up.***
+
+**Verdict: `prop:glspec`, its Jensen floor and every constant of `prop:hclimit` are correct. The formal equality next to them is not, and that error is mine.**
+- **Item 1.** `prop:glspec` is correct: I rederived every constant, and the bound and floor hold on 59 real graphs by an independent route. **But the equality R = 6/5 − c(G)/d + o(1/d), tagged [DERIVED, formal] with "(E)" as its stated need, is false on non-vertex-transitive graphs that satisfy (E)** (F-hc-62, blocking). I introduced it in F-hc-56 and missed the same assumption. It is true on every vertex-transitive family tested, including three new exact ones. No theorem depends on it, and nothing about Q_m changes.
+- **Item 2. The Theorist is right and I was wrong.** The K_n cover closes through Bessel (F-hc-63). I withdraw the "route fails" half of F-hc-55.
+- **Item 3.** The sweep is nearly clean. Two stale lines remain in the notes and one overclaim remains in `gap_lower_bound.tex` (F-hc-65, 67). `r` is still listed under "Conjectured" at notes l.1091. The odd class stays conditional everywhere it should.
+- **Item 4.** (E) is verified for Q_m. `thm:glsharp`'s m ≥ 16 constants hold. Among the repo's families, only `complete` and `hypercube` meet the hypotheses of `thm:gluniv`.
+
+## Gates and checks run
+
+| claim | what I ran | result |
+|---|---|---|
+| `eq:glquot` | By hand, from the block rules of `prop:glphi`(a), which I re-derived from ν = (3/4, 1/4) | Identity holds with no approximation |
+| `prop:glspec` bound | By hand, line by line: D, tr g², Φ ∈ [5/7, 5/3], 8n/75d, 56/75 = 16/75 + 40/75, δ² ≤ (9/2)n²/(4ⁿ−1), 12/5 · δ² ≤ 11n²4⁻ⁿ (needs n ≥ 3; δ² ≤ ½ needs n ≥ 4) | All hold [D] |
+| Jensen floor; expansion; "exactly when" | By hand. w_s sums to 1 because tr A² = nd. tr A⁴ ≤ nd²(1+t). c → 12/25 ⟺ tr A⁴ = o(nd³) both ways, using τ ≥ 0 | All hold [D] |
+| Five limit values | By hand from the spectra; H(D,k) from multiplicities: c = 0.553846 (D=3), 0.533333 (D=4) at k = 2²⁰, equal to the floor | 12/25, 4/7, 3/5, 16/25, 4/5 [exact] |
+| Bound and floor on real graphs | `s2`: Perron root of W_T from `eq:glU`, own numba matvec on all 2ⁿ subsets, against my own eigvalsh. 59 graphs, n ≤ 18 (K_n, K_{s,s}, K_{s,s,s}, K_{4×4}, H(2,3..4), Paley 5–17, Q₂₋₄, C_n, Petersen, Clebsch, Shrikhande, Frucht, 22 random regular) | 59/59, residual ≤ 8e-12. Smallest margin 0.0243 (K₁₆). K₈,₈, Clebsch, Shrikhande equal the round-7 values to 10 digits [exact float] |
+| Is c(G) the coefficient? New exact spectra | `s3`, `s5`: Walsh chain on cell occupancies, no Ritz. Gated on K₈,₈ and K₄,₄,₄, K₅,₅,₅ from `s2` | See F-hc-64 |
+| H(2,k) by a second route | `s9`, `s10`: Walsh U on orbits of subsets, |A| ≤ W, own canonicaliser, against `phi_ritz` | See F-hc-64 |
+| Trial energy on the heterogeneous graph | `s4`: closed form against brute force in L²(ν), own pair rule, real 17-site graph, t = 1, 2 | 4.4e-16. t = 0 reproduces `phi_ritz` k = 2 at H(2,16): 0.61913 |
+| Localisation | `s6`: unconstrained weight ≤ 2 Ritz on actual graphs, n = 320, 1088, 1280, own matvec | See F-hc-62 |
+| K_n cover | `s1`: own dense even-class H, n = 3..12; ker H_{−v} diagonalised directly | See F-hc-63 |
+| (E) on Q_m | `s7`: exact Harper profile, K ≤ 32, at the smallest allowed m and the next | min b_min/(Km) ≥ 1.000, equality at K = 1, 2, 8, 16, 32 |
+| `prop:hclimit`(c) | By hand, every step of `thm:glsharp`; `s7` at m = 16..4096 | See below |
+| `thm:glsharp` on sets at m = 16, 24, 32 | `s7`: direct edge-by-edge F(A), not the Lemma's formula; subcubes to dim 11, balls of radius 1, 2 (radius 2 at m ≤ 24), initial segments w ≤ 400, then a grid to 3000 | S ≥ 0. Min S/(w+γi) = 0.467, 0.331, 0.254, at a pair. This closes round 7's "not re-run" item, on these sets only |
+| The compile | Tectonic on a scratch copy | No undefined references |
+
+**Item 4 in detail.**
+- **(E) on Q_m.** The proof says only "(E) from the same Harper bound". That is right. Filled in: b ≥ w(m − log₂w) is concave, so its minimum on [w_K, n/2] is at an end. With w_K = 2K: 2K(m − log₂2K) ≥ Km when m ≥ 2 log₂(2K), and n/2 ≥ Km for large m.
+- **`thm:glsharp` at m ≥ 16.** θ ≤ 0.7. 1.1 · 0.3 · 7.6 = 2.508 ≥ 2.496. B ≥ 0.072m³ (the exact Harper minimum over w > m² is 2062 at m = 16, against the formula's 2048). (8/5) · 7.6 · (1 + 3/(5m)) ≤ 12.616 ≤ 13. 2δ/d ≤ 1.92n c^{n/2} ≤ 2n2^{−n/3}, since c ≤ 0.53 < 2^{−2/3}. The c^{n−2w} step needs W ≤ n/4, and that is in the hypothesis. All hold [D].
+- **Repo families against `thm:gluniv`** (regular, d → ∞, μ uniform, (E)):
+
+| family | status |
+|---|---|
+| `complete` | Satisfies it. w(n−w) ≥ wn/2, so w_K = 2K |
+| `hypercube` | Satisfies it, as above. A spectral argument does not work here (d − a₂ = 2), so Harper is needed |
+| `cycle`, `prism`, `lps`, `cayley`, `random_regular` | d fixed along the family, so the theorem does not apply |
+| `star`, `path`, `tree`, `clique_path` | Not regular (`clique_path` has degrees 2k−1 and 3k−1) |
+| `perfect_matching`, `brickwork` | Not single-edge layers |
+
+The test graphs K_{d,d}, H(2,k), Paley and K_{s×t} are not repo families. They satisfy (E) through b ≥ (d − a₂)w/2, with d − a₂ a fixed fraction of d. `sec:glcoverage` is consistent with this table.
+
+## Claims I tried to refute (all survived)
+- **`prop:glspec` at the edges of its range.** d = 2 (cycles), d = n−1 (K_n), bipartite a = −d. M ≥ 3d/5 > 0 throughout, and g has zero diagonal by construction. The two uses of "A has zero diagonal" are the only places D could leak, and both are clean.
+- **The parity step.** Removing the Z component leaves Hu unchanged, and the denominator costs 1 − δ². Q ≤ 6/5 is what turns this into 12/5 · δ², and Q ≤ 6/5 is established first (the excess is negative because Φ ≥ 5/7).
+- **`thm:glsharp`'s assembly.** δc^w ≥ 1.6Xn c^{n−w} needs exactly w ≤ n/4. The case W < w ≤ n/2 uses F ≥ X(·) on both A and A^c.
+- **`rem:glfirst`'s t = o(d).** With H1 for all pairs, tr A⁴ ≤ nd²(1+t), so c_i → 12/25 uniformly. F-hc-62 cannot occur under (H1) with t = o(d).
+- **`sec:glcover` arithmetic.** R ≥ R′(M−Σ)d′/(νd), both instances, and the Q_m "1/m" and K_n "n⁻³" products.
+- **The doc's numbers against `gap_lower.json`.** Margin 0.016, ratio 1.28–4.77, all five Richardson limits, the K_{d,d} chain row, and `s3`'s own K_{d,d} chain to d = 2048 (Richardson 0.57143).
+
+### [correctness] F-hc-62 — `rem:glcg`'s equality R = 6/5 − c(G)/d + o(1/d) is false on non-transitive graphs satisfying (E). The upper bound `prop:glspec` stands — OPEN (blocking: a [DERIVED, formal] statement is wrong in its stated generality; no theorem or Q_m result depends on it)
+**Where:** `theory/gap_lower_bound.tex` l.526–535 (first bullet); also l.56–58 (intro item 4), l.469 (the title "the coefficient is spectral"), l.682 (coverage row), l.703–704 (open item v). `theory/README.md` `gap_lower_bound.tex` row. `gap_upper_bound.tex` l.407–408. Notes l.1257–1259.
+
+**Finding.** The derivation fixes the weight-one amplitude to be uniform and solves only for g. On a vertex-transitive graph `thm:glperron` forces that. On any other graph it is an assumption, and it fails. This is my own error: F-hc-56 proposed c(G) as "[D, formal]" and I did not state the assumption. All five test spectra are vertex-transitive, so none of them could have shown it (C5's "what wrong inputs does this also accept").
+
+**Mechanism.** Let c_i = (12/25)(A²M⁻¹)_ii, so c(G) is their mean. If c_i differs between two regions, the amplitude moves to the region with the larger c_i. The Laplacian charges (1/5)αᵀLα for that. If the regions are joined by few edges relative to their size, the charge is small. So the coefficient is then the larger c_i, not the mean.
+
+**Counterexample.** Y = H(2,k), d = 2(k−1); X = Q_d. Remove t disjoint edges from each and join their ends, 2t edges in all, to get G_k, which is connected and d-regular on n = 2^d + k² sites.
+- **(E) holds when t/d → ∞ and t = o(k²)** [D, by hand]. Each boundary changes by at most t, so b_G(A) ≥ max(b_Y(A∩Y), b_X(A∩X)) − t. Use b_Y(S) ≥ k·min(|S|, n_Y−|S|)/2 and Harper on X. If either part of A is far from trivial, the boundary is ≥ t. Otherwise A is small (then b ≥ |A|d/2), or nearly Y (then ≥ 2t − o(t) switched edges cross), or a complement of one of those.
+- **c(G) = c(Q_d) → 12/25** [D]. Interlacing gives |c(G) − (n_X c(Q_d) + n_Y c(Y))/n| ≤ 0.48 · 4t · 2.38d/n, and n_Y/n → 0.
+- **Trial on Y only.** u = αΣ_Yφ_y + g₁Σ_{adjacent}φφ + g₂Σ_{non-adjacent}φφ. Edges inside X contribute 0, a removed edge removes one edge energy, and a cut edge (y,x) contributes (4/5)Σ_{S∋y}f_S². Minimised exactly over (α, g₁, g₂). A Rayleigh quotient, so a rigorous upper bound on R(G_k), with δ² negligible. Validated against brute force to 4.4e-16.
+
+With t = ⌈d log₂log₂d⌉ [exact arithmetic on a rigorous bound; float, not interval]:
+
+| k | d | t | t/n_Y | R(G_k) ≤ | d·deficit ≥ | c(G) |
+|---|---|---|---|---|---|---|
+| 64 | 126 | 354 | 0.086 | 1.19576384 | 0.53376 | 0.48183 |
+| 256 | 510 | 1617 | 0.025 | 1.19886025 | 0.58127 | 0.48045 |
+| 1024 | 2046 | 7078 | 0.0067 | 1.19970925 | 0.59487 | 0.48011 |
+| 4096 | 8190 | 30307 | 0.0018 | 1.19992691 | 0.59862 | 0.48003 |
+| 2²⁰ | 2097150 | 9.2e6 | 8e-6 | 1.19999971 | 0.59999 | 0.48000 |
+
+So the deficit coefficient of G_k is ≥ 3/5 while c(G) → 12/25. The formal equality fails by at least 0.12/d, and the upper bound of `prop:glspec` is not sharp there. (I bounded R(G_k) from above only. The true coefficient could be larger still.)
+
+**Independent confirmation, unconstrained.** Weight ≤ 2 Ritz on actual graphs, Y = H(2,k), X a random bipartite circulant [rigorous upper bound on R; not asymptotic]:
+
+| d | n (Y, X) | t | c_i on Y / X | uniform trial d·deficit | unconstrained d·deficit | α² mass on Y | Y's share of sites |
+|---|---|---|---|---|---|---|---|
+| 14 | 1088 (64, 1024) | 14 | 0.589 / 0.494 | 0.5278 | 0.5376 | 0.276 | 0.059 |
+| 30 | 1280 (256, 1024) | 30 | 0.597 / 0.489 | 0.5251 | 0.5547 | 0.739 | 0.200 |
+| 30 | 1280 (256, 1024) | 60 | 0.595 / 0.489 | 0.5245 | 0.5366 | 0.436 | 0.200 |
+
+**Where the formula survives.** A heterogeneous c_i alone does not break it; it needs a small Laplacian gap as well.
+- On a non-transitive family with growing gap, the formula holds. Cells: clique s, independent s+1, clique s, complete between neighbouring cells; d = 2s, n = 3s+1, d − a₂ = s+1. Local c_i = 0.715 and 0.666 at s = 128. The exact chain to d = 8192 gives d·deficit → 0.7000 by Richardson, against c(G) → 0.70 [exact chain; truncation W = 28].
+- With d − a₂ ≫ 1 the amplitude cannot move. With d − a₂ = O(1) and non-constant c_i, it can.
+- `rem:glcg`'s (E) does not separate these. `thm:glsharp` is unaffected: t = o(d) makes c_i uniform.
+
+**Suggested fix.** Replace the first bullet's displayed claim with:
+
+> **Equality is formal, and it needs more than (E).** One side, deficit $\ge c(G)/d-O(1/d^2)$, is Prop.~\ref{prop:glspec}, on every regular graph. For the other, on a \emph{vertex-transitive} $G$, Thm.~\ref{thm:glperron} forces a uniform weight-one amplitude; solving the weight-two amplitudes at leading order then gives $g_*$, and weight three feeds back only at relative order $1/d$. So, given (E), $R=\frac65-\frac{c(G)}d+o(1/d)$ \textbf{[DERIVED, formal; vertex-transitive]}. On a non-transitive graph the uniform amplitude is an assumption. With $c_i=\frac{12}{25}(A^2M^{-1})_{ii}$, the formula survives if $d-a_2\to\infty$ \textbf{[VERIFIED on one family]} and fails if $c_i$ varies between regions joined by few edges: $Q_d$ joined to $H(2,k)$ by $t$ switches, $d\ll t\ll k^2$, satisfies (E) and has $c(G)\to\frac{12}{25}$, with deficit coefficient $\ge\frac35$ \textbf{[DERIVED]}.
+
+Also:
+- Title of `prop:glspec`: "a spectral bound on the coefficient".
+- Intro item 4: "through its adjacency spectrum on vertex-transitive graphs".
+- Coverage row: "equality formal on vertex-transitive graphs; false in general".
+- Open item (v): add "and for non-transitive graphs, the right coefficient".
+- `theory/README.md`: "Equality is formal, on vertex-transitive graphs, needs (E)".
+- `gap_upper_bound.tex` l.408: "on vertex-transitive graphs the coefficient is spectral". The floor claim stays, because it is on every regular graph.
+- Notes l.1258–1259: same restriction. The scan's random graphs are not transitive, so there c(G) is a bound, not the coefficient.
+- "Walk-regular" is a natural weakening, because it makes c_i constant. I did not test it and do not recommend stating it.
+
+### [correctness] F-hc-63 — K_n by K_{n−1}: the Theorist is right, the cover closes through Bessel. I withdraw F-hc-55's "the route fails" — CLOSED in the Theorist's favour (minor; no text change needed)
+**Where:** `gap_lower_bound.tex` l.609–628; notes l.1238–1240, l.1275–1277.
+
+**Finding.** F-hc-55 was right about the energy, (4/5)(n−1), and wrong about the conclusion. I compared only Chebyshev to the "Σ ≲ 1" requirement and never tried the Gram matrix. The r_v share a kernel direction by only ρ_n, and the exact value is ρ_n = 3ε/(1−4ε²), ε = 2⁻ⁿ [D, by hand, from the class moments]. So Σ ≤ 1 + (n−1)ρ_n, and R_n ≥ R_{n−1}(1−ρ_n).
+
+`s1`, own dense even-class H, sharing no code with `--stage cover` [exact float]:
+
+| n | R_n | Σ, exact | Bessel 1+(n−1)ρ_n | Gram top | R_n/R_{n−1} | 1−ρ_n |
+|---|---|---|---|---|---|---|
+| 3 | 1.200000 | 1.8 | 1.8 | 1.8 | 0.6 (R₂ = 2) | 0.6 |
+| 4 | 0.985083 | 1.54508 | 1.57143 | 1.57143 | 0.82090 | 0.80952 |
+| 5 | 0.915114 | 1.30640 | 1.37647 | 1.37647 | 0.92897 | 0.90588 |
+| 6 | 0.901597 | 1.11525 | 1.23460 | 1.23460 | 0.98523 | 0.95308 |
+| 7 | 0.914527 | 0.97667 | 1.14066 | 1.14066 | 1.01434 | 0.97656 |
+| 8 | 0.940499 | 0.88514 | 1.08204 | 1.08204 | 1.02840 | 0.98828 |
+| 9 | 0.972236 | 0.83260 | 1.04688 | 1.04688 | 1.03374 | 0.99414 |
+| 10 | 1.005172 | 0.81102 | 1.02637 | 1.02637 | 1.03388 | 0.99707 |
+| 11 | 1.036224 | 0.81244 | 1.01465 | 1.01465 | 1.03089 | 0.99854 |
+| 12 | 1.063422 | 0.82865 | 1.00806 | 1.00806 | 1.02625 | 0.99927 |
+
+Also checked at every n:
+- ker H_{−v} in the even class has dimension exactly 2, so rank one beyond {1}, as the Bessel clause requires.
+- The directly computed projection on that kernel equals the sum over r_v.
+- G′_min from H_{−v} equals R_{n−1}(n−2)/2 to 1e-15, so the "both classes" reading is right.
+- At n = 3 the recursion holds with equality: Σ = Gram, R₃ = R₂(1−ρ₃) = 1.2.
+
+The document's stated values are all reproduced. Its "Chebyshev 1.85, 1.80, 2.06, 2.44" matches my 1.846, 1.798, 2.057, 2.443.
+
+One reading note, no change needed: "monotone up to a summable correction" is a statement about the bound. R_n itself falls by 25% from n = 3 to n = 6 and rises from n = 7.
+
+### [correctness] F-hc-64 — the table's "measured d·deficit" is one-sided on H(2,k) and Paley, the same side as the proposition. Three new exact spectra and a second route are available — OPEN (minor, upgrade)
+**Where:** `gap_lower_bound.tex` l.550–574 (table and caption), l.704 "tested on five spectra".
+
+**Finding.**
+1. **What the column can test.** φ-Ritz is an upper bound on R, so a lower bound on the deficit, which is the side `prop:glspec` already proves. Only K_n, K_{d,d} (exact chains) and Q_m (`thm:glsharp`) have a lower side. For H(2,k) and Paley, agreement with c(G) is k-stability, not a test from the other side. The caption says "lower bound on the deficit" and then "these test the formal equality on five spectra". The second clause overstates what two of the rows do.
+2. **Rigorous bracket for H(2,k).** `thm:gliso`'s J on Lindsey's exact profile [I] gives d·deficit ≤ 0.8829, 0.8369, 0.8175, 0.8085, 0.8042 at k = 16..256. So the rigorous coefficient bracket there is [0.60, 0.80], not 0.60.
+3. **Second route for H(2,k), same side but no shared code.** Walsh U on orbits, truncated at |A| ≤ W [rigorous upper bound on R; approximate as an estimate of R]:
+
+| k | φ-Ritz k=2, 3, 4 | W = 10 | W = 11 | W = 12 |
+|---|---|---|---|---|
+| 16 | 1.17936228, 1.17877353, 1.17875788 | 1.17883726 | 1.17878204 | 1.17876489 |
+| 32 | 1.19017313, 1.19004314, 1.19004156 | 1.19011287 | 1.19006330 | not finished (cap) |
+| 64 | 1.19520189, 1.19517130, 1.19517112 | 1.19523916 | 1.19519179 | not finished (cap) |
+
+At k = 16 the Walsh sequence falls by ratios of about 3.2 and extrapolates to about 1.178757 [approximate, geometric extrapolation], against Ritz k = 4's 1.178758. So the plateau in k is real at that size. This is evidence, not a lower bound.
+
+4. **New exact chains on vertex-transitive spectra, no Ritz.** Each cell of twins lumps exactly, so these test c(G) from both sides [exact chain, truncation W stated; d·deficit, then one Richardson step]:
+
+| family | τ | c(G) | W | largest d | d·deficit | Richardson |
+|---|---|---|---|---|---|---|
+| K_{s,s,s} | ½ | 2/3 | 40 | 4096 | 0.66703 | 0.66667 |
+| K_{s×4} | ⅔ | 12/17 = 0.70588 | 28 | 3072 | 0.70645 | 0.70588 |
+| C₅[s] (blow-up) | 0 | 16/29 = 0.55172 | 16 | 2048 | 0.55206 | 0.5516–0.5517 |
+
+C₅[s]'s last Richardson steps drift by 1e-4 from truncation error, which grows with d at W = 16. K_{s,s,s} is the one that matters: at τ = ½ it gives 2/3, where H(2,k) gives 3/5 and Paley gives 16/25. So τ = ½ alone now has three values, one of them from an exact chain. Likewise τ = 0 has 12/25, 16/29 and 4/7.
+
+**Suggested fix.**
+- In the caption, replace "these test the formal equality on five spectra" with "exact from both sides on K_n and K_{d,d} and rigorous on Q_m; on H(2,k) and Paley they are one-sided and test only stability in k".
+- Add K_{s,s,s}, K_{s×4}, C₅[s] as exact rows and port `s3_chains.py`.
+- Add the Lindsey bracket for H(2,k).
+
+### [correctness] F-hc-65 — the sweep missed two lines: `r` is still under "Conjectured", and "no gap lower bound exists for any shell" — OPEN (minor; finishes F-hc-60)
+**Where:** notes l.1091, l.827–828; `gap_lower_bound.tex` l.719–723.
+
+**Finding.** Everything `sec:glopen` lists as swept was swept, and I checked each line. `gap_upper_bound.tex` and `theory/README.md` are consistent with what is proved, apart from the F-hc-62 clause. Remaining:
+- **Notes l.1091:** "Conjectured: spacing → 4/(5m) (needs a gap lower bound), the RSS law beyond n = 16, ρ_h and β at large n, p_b, r." The last item is r. This is the first recorded incident's shape: l.1115 says [D], and this line says conjectured.
+- **Notes l.828:** "no gap lower bound exists for any shell". Shell 0 now has one. The [GUARD] on the spacing stands, for the reason `sec:glopen`(i) gives.
+- **`sec:glopen`'s coordinator list is short.** It names one cell of `summary_table`. `summary_table/table_data.json` carries `r = 6/5 [GUARD]` in at least 11 hypercube fields (the `spectral_gap_unsure` field and the `remark` or `unsure` fields of the anticoncentration, weak_additive, weak_measurable, weak_relative and strong_relative cells). `pattern_walk_tight.md` l.123 also says it, next to the listed l.138.
+
+**Suggested fix.**
+- l.1091: delete ", $r$" and change "(needs a gap lower bound)" to "(needs a certificate on non-zero momentum blocks)".
+- l.828: "no gap lower bound exists for any shell with $k\ge1$".
+- `sec:glopen`: add the two coordinator items.
+
+### [correctness] F-hc-66 — `prop:hcbounds`(d) is tagged [D] in both classes, but the explicit constant it cites is even-only — OPEN (minor)
+**Where:** notes l.71–78, l.1273–1274 (F-hc-17 "discharged by (b)").
+
+**Finding.** (d) says "in both classes" and that the parity constant "is made explicit, 3n2⁻ⁿ, in Prop. `hclimit`(b)". `thm:glupper` and `prop:glspec` bound ρ, or "the smallest non-zero eigenvalue over both classes", which is the even top. Neither says anything about the odd top. `prop:hclimit`(e) is fine, because R_m is the slowest class and its odd clause is only the limit. The statement is almost certainly true: the two classes differ by ~2.4e-6 in R at m = 5 and exponentially less beyond. But the odd member has no proof in the text.
+
+**Suggested fix.** Add one line. For P₋ = (1−Z)/2, the class-restricted quotient of the `prop:glspec` trial is (⟨u,Hu⟩ − ⟨u,ZHu⟩)/(‖u‖² − ⟨u,Zu⟩). Since E_ν[Zφ_S] = 2⁻ⁿ3^{|S|/2} and u, Hu have degree ≤ 3, both cross terms are poly(n)·2⁻ⁿ·‖u‖². Then say "(even: 3n2⁻ⁿ; odd: poly(n)2⁻ⁿ, not made explicit)". Change l.1273 likewise.
+
+### [correctness] F-hc-67 — wording, licences, and the state of the round-7 items (bundle) — OPEN (minor)
+- **`gap_lower_bound.tex` l.309–310.** "The complete graph plays no part. Only the fact that a small set's boundary is ≃ d|A| does." Forty lines later: "(E) is not decoration". Two cliques joined by few edges have that small-set boundary and R → 0. Write "Given (E), only the fact…".
+- **`gap_lower_bound.tex` l.567.** "a rigorous upper bound on R up to δ²": add "and float round-off", matching the notes' footnote.
+- **`prop:glspec` licences.** A7 appears only inside the proof and A6 not at all. Add "(**A6**, **A7**)" to the statement, as `prop:glcover` does.
+- **`prop:hclimit` proof.** Spell out (E) in one line: w_K = 2K, m ≥ 2 log₂(2K), n/2 ≥ Km, concavity.
+- **Round-7 items still open, checked against the current text:**
+  - F-hc-57: "improves to 3.45" (l.1138).
+  - F-hc-58: "falls inside at m = 8, 9, 10" (l.1222); "(d) is better at every m" (l.1237); no Ritz column in the notes' table, although `sec:glopen` quotes R₁₀ ≤ 1.14313.
+  - F-hc-59: code unchanged; `--stage cg` works around it by excluding the six records.
+  - F-hc-61: the forest sentence (l.354–356); `hybrid` still has `range(6)` with no convergence assert; `stage_series`' print still says −1, −2.
+- **Rounding, from F-hc-61, stated exactly because the footnote says "rigorous".** Every certified lower bound at m = 6..10 is printed rounded UP: 1.0907980 → 1.09080, 1.1106965 → 1.11070, 1.1238181 → 1.12382, 1.1341784 → 1.13418, 1.1420450 → 1.14205. Three upper bounds are rounded DOWN: 1.1146420 → 1.11464, 1.1333416 → 1.13334, 1.1430508 → 1.14305. So the printed bracket is not a bracket at 1e-5, a far larger error than float round-off. Round outward.
+
+## Not checked (round 8)
+- **The lower side of R at large d on Paley and H(2,k).** None exists. On H(2,k) the rigorous bracket is [0.60, 0.80] (F-hc-64). On Paley I have no independent large-d route: exact only at p ≤ 17, and I did not re-run the Paley Ritz.
+- **The true R(G_k).** I have an upper bound only. The coefficient on G_k could exceed 3/5.
+- **(E) on G_k.** Argued by hand. It cannot be enumerated on 2^d sites.
+- **The hypothesis d − a₂ → ∞.** Tested on one family. No proof.
+- **Walk-regular non-transitive graphs.** Not tested.
+- **W = 12 on H(2,k) at k = 32, 64.** Stopped by the 600 s cap.
+- **K₁₈'s margin 0.016.** My list stops at K₁₆ (0.0243). The hand value 0.0158 agrees.
+- **`gap_lower.py` stages.** Not run, because `merge` writes into `results/`. I read `cg`, `cover` and `cluster` from the JSON and imported only `phi_ritz` and `rook_moves`.
+- **Round-off.** Neither they nor I used interval arithmetic. "Rigorous" throughout this entry means rigorous up to float.
+- **The largest cluster rows.** Still not rebuilt (round 7's item).
+- **`thm:glsharp` on every set at m ≥ 16.** Hand proof plus the adversary families above. No exhaustive check exists at that size.

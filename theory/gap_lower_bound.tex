@@ -54,8 +54,9 @@ edge-isoperimetric profile, exactly on $K_n$, cycle and path
 \item the constant $\theta_1(q)=2(q^2-1)/(q^2+1)$ is the limit for
 \emph{every} regular family with growing degree and mild expansion, not a
 complete-graph constant (Thm.~\ref{thm:gluniv}). The graph enters at the next
-order, through its adjacency spectrum and not through $\tau$ alone
-(Thms.~\ref{thm:glupper},~\ref{thm:glsharp}, Prop.~\ref{prop:glspec}).
+order, through its adjacency spectrum on vertex-transitive graphs and not through
+$\tau$ alone (Thms.~\ref{thm:glupper},~\ref{thm:glsharp}, Prop.~\ref{prop:glspec},
+Rem.~\ref{rem:glcg}).
 \end{enumerate}
 The hypercube instance is in \texttt{families/graphs/hypercube/theory\_working\_notes.tex},
 \texttt{sec:hclower}.
@@ -306,8 +307,9 @@ $h=w(w-1/s)q^{-w}$. \hfill$\square$
 \smallskip\noindent
 So $6/5$ at $q=2$ is the survival rate of a critical branching process with killing:
 each site of $A$ dies or branches at equal rate and each boundary event kills the
-run with probability $1-2\eta$. The complete graph plays no part. Only the fact that a small
-set's boundary is $\simeq d|A|$ does. \textbf{Not claimed:} that this explains
+run with probability $1-2\eta$. The complete graph plays no part. Given hypothesis (E) of
+Thm.~\ref{thm:gluniv}, only the fact that a small set's boundary is $\simeq d|A|$ does.
+\textbf{Not claimed:} that this explains
 the near-degeneracy of the mixed pairs (\texttt{rem:gbtrap}).
 
 \begin{proposition}[upper side, every regular graph, every $q$]\label{prop:gltrunc}
@@ -351,9 +353,11 @@ $q\ne2$ an odd-class upper bound is not derived here. \hfill$\square$
 \smallskip\noindent
 \textbf{(E) is not decoration.} Two cliques joined by $o(d)$ edges fail it, and
 Cor.~\ref{cor:glmincut} gives $R\to0$. $d$ fixed also fails: the
-limit is then below $\theta_1$ (Thm.~\ref{thm:glupper}). Forest profile
-$b(w)=(d-2)w+2$ gives $0.868,0.984,1.074,1.144$ at $d=3,4,6,12$, a bound for sets
-small against the girth, \textbf{[VERIFIED]} (\texttt{--stage iso}).
+limit is then below $\theta_1$ (Thm.~\ref{thm:glupper}). The forest profile
+$b(w)=(d-2)w+2$ gives $R_J=0.868,0.984,1.074,1.144$ at $d=3,4,6,12$ (\texttt{--stage iso};
+this certifies arithmetic only). A connected $d$-regular graph has
+$\min_{|A|=w}b(A)\le(d-2)w+2$, so these are upper bounds on its $R_J$, not bounds on $R$:
+$Q_4$ has exact $R=0.98432$, above the $d=4$ value $0.98416$.
 
 \section{Regular graphs: the first correction}
 \label{sec:glreg}
@@ -459,16 +463,16 @@ to a pair, and the pair carries the extra weight $\gamma$ of its internal edge. 
 answers \texttt{gap\_upper\_bound.tex}'s open question: degree $\ge3$ does not change
 $c$ when $t=o(d)$.
 \item Without $t=o(d)$ the coefficient changes, and it is not a function of $\tau$:
-see Prop.~\ref{prop:glspec}.
+see Prop.~\ref{prop:glspec} and Rem.~\ref{rem:glcg}.
 \item At general $q$ the same expansion gives
 $R=\theta_1(q)\big(1-\frac{2}{(q^2+1)d}\big)+o(1/d)$ for $t=o(d)$
 \textbf{[DERIVED, formal]}.
 \end{itemize}
 \end{remark}
 
-\begin{proposition}[the coefficient is spectral]\label{prop:glspec}
+\begin{proposition}[a spectral bound on the coefficient]\label{prop:glspec}
 \textbf{[DERIVED]} Let $G$ be connected and $d$-regular on $n\ge4$ sites, with
-adjacency matrix $A$ and eigenvalues $a_s$, $\mu$ uniform, $q=2$. Put
+adjacency matrix $A$ and eigenvalues $a_s$, $\mu$ uniform, $q=2$ (\textbf{A6}, \textbf{A7}). Put
 \[
 c(G)=\frac{12}{25}\,\frac1n\sum_s\frac{a_s^2}{d-\frac25a_s},
 \qquad \tau=\frac{\operatorname{tr}A^3}{nd^2}=\frac{\bar t}{d}.
@@ -516,23 +520,31 @@ $\sum_sw_sa_s/d=\tau$. Jensen. \hfill$\square$
 \smallskip\noindent
 \textbf{[VERIFIED]} \eqref{eq:glquot} against a dense $K$ from \texttt{shared.kernels}, on
 $Q_3,K_5,K_6,C_8$, Petersen with the trial $g$ and random $g$: $2.7\times10^{-15}$. The bound and the
-floor hold on all 137 usable scan graphs (\texttt{--stage cg}; six records excluded, F-hc-59), with
-smallest margin $0.016$, on $K_{18}$. The bound is a test at $n\le20$ only of the arithmetic: there
+floor hold on all 143 scan graphs (\texttt{--stage cg}; six records rebuilt at their stored seed, stored
+$R$ reconfirmed by a Perron root of $W_{\mathcal T}$, F-hc-59), with smallest margin $0.016$, on $K_{18}$. The bound is a test at $n\le20$ only of the arithmetic: there
 $d\cdot$deficit$/c(G)$ is $1.28$--$4.77$, because $1/d$ is not small.
 
 \begin{remark}[$c(G)$ as the coefficient]\label{rem:glcg}
 \leavevmode
 \begin{itemize}
-\item \textbf{Equality is formal.} One side, deficit $\ge c(G)/d-O(1/d^2)$, is
-Prop.~\ref{prop:glspec}. For the other, solving the weight-two amplitudes at leading order in $1/d$
-gives exactly $g_*$, from $dg-\frac15(Ag+gA)=bA$, and weight three feeds back only at relative
-order $1/d$. So
+\item \textbf{Equality is formal, and it needs more than (E).} One side, deficit
+$\ge c(G)/d-O(1/d^2)$, is Prop.~\ref{prop:glspec}, on every regular graph. For the other, on a
+\emph{vertex-transitive} $G$, Thm.~\ref{thm:glperron} forces a uniform weight-one amplitude;
+solving the weight-two amplitudes at leading order in $1/d$ then gives exactly $g_*$, from
+$dg-\frac15(Ag+gA)=bA$, and weight three feeds back only at relative order $1/d$. So, given (E),
 \[
-R=\frac65-\frac{c(G)}d+o(1/d)\qquad\text{\textbf{[DERIVED, formal]}},
+R=\frac65-\frac{c(G)}d+o(1/d)\qquad\text{\textbf{[DERIVED, formal; vertex-transitive]}},
 \]
 with no remainder bound on the lower side of $R$, except at $t=o(d)$ (Thm.~\ref{thm:glsharp}).
-\textbf{It needs (E):} two cliques joined by few edges have $c(G)\approx\frac45$ and $R\to0$
+\textbf{(E) is needed:} two cliques joined by few edges have $c(G)\approx\frac45$ and $R\to0$
 (Cor.~\ref{cor:glmincut}). The formula describes the low-weight mode only.
+\item \textbf{Off vertex-transitive graphs the uniform amplitude is an assumption.} $c(G)$ is the
+mean of $c_i=\frac{12}{25}(A^2M^{-1})_{ii}$. Weight one has energy
+$\frac35d\|\alpha\|^2+\frac15\alpha^T(d-A)\alpha$, so the amplitude moves toward larger $c_i$ at
+that Laplacian price. The formula survives if $d-a_2\to\infty$, \textbf{[VERIFIED]} on one family
+(below), and fails if $c_i$ varies between regions joined by few edges, even under (E)
+(Prop.~\ref{prop:glhetero}). \textbf{Scope:} every family in the table below is
+vertex-transitive, so none of its rows tests this bullet.
 \item \textbf{Why $\tau$ does not fix $c$.} $c(G)=\frac{12}{25}\big[1+\frac25\tau+\frac4{25}
 \operatorname{tr}A^4/(nd^3)+\dots\big]$: the first correction is triangles, the second is
 4-cycles. So $\tau=0$ alone does not give $12/25$. $c(G)\to\frac{12}{25}$ exactly when
@@ -542,36 +554,108 @@ is $o(d)$ (quasi-random, $\tau=d/n$), then $c(G)\to\frac{12}{25}(1+\frac23\tau)$
 $12/(25-10\tau)$ of \texttt{prop:gbdeg2} is the Jensen floor. It is reached when the weights $w_s$
 concentrate on one eigenvalue: on $K_n$, on $H(2,k)$ at $\tau=\frac12$ (table below), and on
 $H(D,k)$ at $\tau=1/D$, $k\to\infty$, from the spectrum only. So the $c(\tau)$ column of the degree
-scan is a floor, not a prediction, and $\tau=\frac12$ alone gives $0.60$ on one family and
-$0.64$ on another.
+scan is a floor, not a prediction. $\tau=\frac12$ alone gives $0.60$, $0.64$ and $\frac23$ on
+three families, and $\tau=0$ gives $\frac{12}{25}$, $\frac{16}{29}$ and $\frac47$.
 \end{itemize}
 \end{remark}
 
 \begin{center}
-\small\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lllll}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llllll}
 \toprule
-Family & $\tau$ & $c(G)$, limit & measured $d\cdot$deficit, limit & route\\
+Family & $\tau$ & $c(G)$, limit & $d\cdot$deficit, limit & sides & route\\
 \midrule
-$Q_m$ & $0$ & $12/25=0.48$ & $0.48000$ & Ritz, $m\le4096$\\
-$K_{d,d}$ & $0$ & $4/7=0.57143$ & $0.57143$; $0.57142$ & Ritz, $d\le4096$; exact chain, $d\le1024$\\
-$H(2,k)$ & $\frac12$ & $3/5=0.6$ & $0.60000$ & Ritz, $k\le16384$\\
-Paley$(p)$ & $\frac12$ & $16/25=0.64$ & $0.64000$ & Ritz, actual graphs, $p\le10009$\\
-$K_n$ & $1$ & $4/5=0.8$ & $0.80000$ & Ritz, $n\le16384$\\
+$Q_m$ & $0$ & $12/25=0.48$ & $0.48000$ & both & Ritz, $m\le4096$; Thm.~\ref{thm:glsharp}\\
+$C_5[s]$ & $0$ & $16/29=0.55172$ & 0.5516--0.5517 & both & exact chain, $d\le2048$\\
+$K_{d,d}$ & $0$ & $4/7=0.57143$ & $0.57143$; $0.57142$ & both & Ritz, $d\le4096$; exact chain, $d\le1024$\\
+$H(2,k)$ & $\frac12$ & $3/5=0.6$ & $0.60000$ & one & Ritz, $k\le16384$\\
+Paley$(p)$ & $\frac12$ & $16/25=0.64$ & $0.64000$ & one & Ritz, actual graphs, $p\le10009$\\
+$K_{s,s,s}$ & $\frac12$ & $2/3=0.66667$ & 0.66667 & both & exact chain, $d\le4096$\\
+$K_{s\times4}$ & $\frac23$ & $12/17=0.70588$ & 0.70588 & both & exact chain, $d\le3072$\\
+$K_n$ & $1$ & $4/5=0.8$ & $0.80000$ & both & Ritz, $n\le16384$; Prop.~\ref{prop:gleq}\\
 \bottomrule
 \end{tabular}
 
 \smallskip
-{\small \textbf{[VERIFIED]} (\texttt{--stage cg}). Ritz: $H$ compressed to the orbit sums of
-$\phi_S$, $|S|\le k$ with $k\le4$ ($k\le3$ on $Q_m$, BFS depth 5; on Paley $k\le3$ at $p\le1601$ and
-$k=2$ at $p=10009$). That is a subspace, so a rigorous upper bound on $R$ up to $\delta^2$, hence a
-lower bound on the deficit. $k=3\to4$ moves $d\cdot$deficit by at most $3.1\times10^{-6}$ at
-$d\ge1000$. The limit column is one Richardson step in $1/d$ on the last two sizes at the top $k$, not
-a fit; on Paley that is $k=2$, and $k=3$ on $p=401,1601$ gives $0.63999$. Exact chain:
-$W_{\mathcal T}$ on $(x,y)$, $x+y\le60$, gate $K_{8,8}$. It shares no code with the Ritz route and agrees
-with it: $0.58695,0.57522,0.57237$ at $d=64,256,1024$. These test the formal equality on five
-spectra; they do not prove it.}
+{\small \textbf{[VERIFIED]} (\texttt{--stage cg}, \texttt{--stage chains}). All eight families are
+vertex-transitive. Ritz: $H$ compressed to the orbit sums of $\phi_S$, $|S|\le k$ with $k\le4$ ($k\le3$
+on $Q_m$, BFS depth 5; on Paley $k\le3$ at $p\le1601$ and $k=2$ at $p=10009$). That is a subspace, so
+a rigorous upper bound on $R$ up to $\delta^2$ and float round-off, hence a lower bound on the deficit,
+the side Prop.~\ref{prop:glspec} already proves. $k=3\to4$ moves $d\cdot$deficit by at most
+$3.1\times10^{-6}$ at $d\ge1000$. The limit column is one Richardson step in $1/d$ on the last two
+sizes at the top $k$, not a fit; on Paley that is $k=2$, and $k=3$ on $p=401,1601$ gives $0.63999$.
+Exact chain: $W_{\mathcal T}$ on occupancy vectors of twin cells, $|x|\le W$, with $W=60$ on
+$K_{d,d}$, $40$ on $K_{s,s,s}$, $28$ on $K_{s\times4}$, $16$ on $C_5[s]$. The lumping is exact (the
+cells' symmetric groups lie in $\mathrm{Aut}$), and the cut at $W$ is the only error. Gates: $K_{4,4,4}$,
+$K_{3,3,3,3}$, $C_5[2]$ against $W_{\mathcal T}$ on all subsets ($3\times10^{-13}$), and $K_{8,8}$.
+The chain shares no code with the Ritz route and agrees with it on $K_{d,d}$:
+$0.58695,0.57522,0.57237$ at $d=64,256,1024$. On $C_5[s]$ the Richardson steps drift with $d$ at
+$W=16$ by about $10^{-4}$ [approximate].
+
+\textbf{What the rows test.} Exact from both sides on $K_n$ and the chain rows, up to the cut at $W$;
+rigorous on $Q_m$ (Thm.~\ref{thm:glsharp}). On $H(2,k)$ and Paley they are one-sided and test only
+stability in $k$. The other side on $H(2,k)$ is Thm.~\ref{thm:gliso} on Lindsey's exact profile
+(\textbf{[IMPORTED]}, brute-forced at $k=3,4$): $d\cdot$deficit $\le0.8829,0.8369,0.8175,0.8086,0.8043$
+at $k=16,\dots,256$. Its upper end tends to $0.80$, because on small sets the profile is $K_{d+1}$'s, so
+the rigorous bracket there is $[0.60,0.80]$ in the limit. The auditor's Walsh
+truncation at $k=16$, $W\le12$, sharing no code with the Ritz route, extrapolates to $1.178757$
+against Ritz $1.178758$ (F-hc-64, \textbf{[IMPORTED]}, [approximate]): evidence for the plateau in $k$,
+not a lower bound.}
 \end{center}
+
+\begin{proposition}[$c(G)$ is not the coefficient in general]\label{prop:glhetero}
+\textbf{[DERIVED]} Let $Y=H(2,k)$, $d=2(k-1)$, $X=Q_d$. Delete a matching of $t$ edges from each and
+join their ends by $2t$ cross edges, to get a connected $d$-regular graph $G_k$ on
+$n=2^d+k^2$ sites, with $t/d\to\infty$ and $t=o(k^2)$, $\mu$ uniform, $q=2$ (\textbf{A6},
+\textbf{A7}). Then, for large $k$, $G_k$ satisfies (E) with $w_K=2K$, $c(G_k)\to\frac{12}{25}$, and
+\[
+n(1-\lambda_1)\;\le\;\frac65-\frac1d\Big[c(Y)-\frac{56}{75\,d}-\frac{16}5\,\frac t{k^2}
+\Big(1+\frac4{3d}\Big)\Big]+11\,k^4\,4^{-n},
+\]
+so the deficit coefficient is at least $\frac35$. The formula of Rem.~\ref{rem:glcg} would give
+$\frac{12}{25}$.
+\end{proposition}
+
+\emph{Proof.} \emph{(E).} Harper gives $b_X(S)\ge\min(|S|,2^d-|S|)$, and $d-a_2=k$ on $Y$ gives
+$b_Y(S)\ge\frac k2\min(|S|,k^2-|S|)$. A matching meets the boundary of a set $S$ in at most $|S|$ edges,
+and these bounds exceed that except at $|S|=2^{d-1}$ in $X$, where $b_X>t$, so $G_k$ is connected. The
+deleted edges change each boundary by at most $t$. Fix $K$, put
+$T=t+Kd$, and let $|A|\le n/2$, $A_X=A\cap X$, $A_Y=A\cap Y$. If $\min(|A_X|,2^d-|A_X|)\ge T$ or
+$\min(|A_Y|,k^2-|A_Y|)\ge2T/k$, then $b(A)\ge T-t=Kd$. Otherwise, for large $k$, $|A|\le n/2$
+forces $|A_X|<T$, and two cases remain. If $|A_Y|<2T/k$: the mean internal degree of $A$ is at most
+$\log_2T+2T/k+1=o(d)$, by $i\le\frac w2\log_2w$ in $X$, $i\le\binom w2$ in $Y$, and one cross edge per
+site, so $b(A)\ge\frac d2|A|\ge Kd$ once $|A|\ge2K$. If $k^2-|A_Y|<2T/k$: the $2t$ cross edges have
+distinct ends, so at least $2t-T-2T/k\ge Kd$ of them lie in $\partial A$.
+
+\emph{$c(G_k)$.} The adjacency matrix differs from $A_X\oplus A_Y$ on $4t$ sites, so by rank at most $4t$,
+and $f(a)=a^2/(d-\frac25a)$ has variation at most $2.4\,d$ on $[-d,d]$. Interlacing gives
+$|c(G_k)-(2^dc(X)+k^2c(Y))/n|\le0.48\cdot4t\cdot2.4\,d/n\to0$, and $k^2/n\to0$, $c(Q_d)\to\frac{12}{25}$.
+
+\emph{Bound.} Take the trial of Prop.~\ref{prop:glspec} on $Y$ alone,
+$u=\sum_{y\in Y}\phi_y+\sum_{i<j}g_{ij}\phi_i\phi_j$. Edges inside $X$ annihilate $u$. A deleted edge
+only lowers the energy. By Prop.~\ref{prop:glphi}(a) a cross edge at $y$ adds
+$\frac45\sum_{S\ni y}u_S^2=\frac45(1+(g^2)_{yy})$, and $(g^2)_{yy}=\operatorname{tr}g^2/k^2\le\frac4{3d}$
+because $Y$ is vertex-transitive. So $\langle u,H_Gu\rangle\le\langle u,H_Yu\rangle+\frac85t(1+\frac4{3d})$
+with $\|u\|^2\ge k^2$, and Prop.~\ref{prop:glspec}'s bound on the quotient for $Y$ gives the display. The
+parity step is the same, with $\delta^2\le\frac92k^4/(4^n-1)$. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} (\texttt{--stage hetero}). The three-parameter trial on $Y$ (minimised over the
+amplitudes of $\phi_y$, adjacent pairs, non-adjacent pairs) against a Rayleigh quotient built from
+\texttt{shared.kernels}, on a 17-site graph, $t=0,1,2$: $1.3\times10^{-15}$. With
+$t=\lceil d\log_2\log_2d\rceil$ it gives $R(G_k)\le1.19886026$ at $d=510$ ($d\cdot$deficit
+$\ge0.58127$, $c(G)=0.48045$) and $R(G_k)\le1.19999972$ at $d=2097150$ ($d\cdot$deficit $\ge0.59999$,
+$c(G)=0.48000$), a rigorous upper bound up to float round-off, and above the analytic floor at
+every size. Only an upper bound on $R$ is known: the true coefficient on $G_k$ may exceed $\frac35$.
+Unconstrained weight-$\le2$ Ritz on an actual graph, $Y=H(2,16)$ joined to a bipartite
+circulant, $d=30$, $n=1280$, $t=30$: the $\alpha^2$ mass on $Y$ is $0.739$ against a site share of
+$0.200$, and $d\cdot$deficit is $\ge0.5547$ against the uniform trial's $0.5251$.
+
+\textbf{Where $c(G)$ survives.} Cells clique $s$, independent $s+1$, clique $s$, complete between
+neighbouring cells: non-transitive, $d=2s$, $n=3s+1$, $d-a_2=s+1$, $c_i=0.715,0.666$ at $s=128$. The
+exact chain ($W=28$, $d\le8192$) gives $d\cdot$deficit $\to0.70000$ (one Richardson step) against
+$c(G)\to0.70$. One family, no proof: the hypothesis $d-a_2\to\infty$ is not derived.
+Thm.~\ref{thm:glsharp} is unaffected, because $t=o(d)$ makes $c_i$ uniform.
 
 \section{Subgraph covers (coordinator's lead A)}
 \label{sec:glcover}
@@ -628,8 +712,9 @@ Bessel's $1.235,1.082,1.026,1.008$; Chebyshev's $1.85,1.80,2.06,2.44$ (rising to
 $4$). The recursion holds at every step.
 
 Hamming graphs by direction removal satisfy the hypothesis; their leak is not
-computed. On the cube the recursion is superseded by Thm.~\ref{thm:gliso} and on $K_n$ by
-Prop.~\ref{prop:gleq}. It is recorded because it needs only spectral input at the smaller
+computed. On the cube, Thm.~\ref{thm:gliso} beats the recursion seeded at $m=4,5$ at every $m$;
+seeded from a certified row the recursion beats $J$ from $m=8$, and the cluster certificate beats
+both (\texttt{sec:hclower}). On $K_n$ it is superseded by Prop.~\ref{prop:gleq}. It is recorded because it needs only spectral input at the smaller
 size, not an isoperimetric profile.
 
 \section{The Pauli-product basis (coordinator's lead B)}
@@ -667,11 +752,20 @@ triangularity has already removed the Haar mode (Prop.~\ref{prop:glcw}(c)). That
 the whole difference between the two bases. The $\phi_S$ and $Z_A$ are
 dual: $Z_i=\frac12+\frac{\sqrt3}2\phi_i$.
 
+(c) fails only through the overlap with $Z$. Since $\mathbb E_\nu[Z\phi_S]=2^{-n}3^{|S|/2}$, a unit
+vector in $\operatorname{span}\{\phi_S:1\le|S|\le k\}$ has squared overlap with the normalised
+centred $Z$ of at most $\delta^2=\sum_{j\le k}\binom nj3^j/(4^n-1)$. Removing that component, as in
+Prop.~\ref{prop:glspec}, shows that the smallest non-zero $H$-eigenvalue is at most $X/(1-\delta^2)$,
+with $X$ the bottom of $H$ on any subspace of that span (\textbf{A6}, \textbf{A7}). So the truncation
+\emph{is} a bound on $\lambda_1$ from below, with $R\le2X/(d(1-\delta^2))$, once $\delta$ is small:
+$\delta^2=0.32$ at $Q_3$, $k=5$, and $3\times10^{-12}$ at $Q_5$. That is the upper side of
+\texttt{--stage cluster}.
+
 \section{Coverage, family by family}
 \label{sec:glcoverage}
 
 \begin{center}
-\footnotesize\setlength{\tabcolsep}{3pt}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lll}
 \toprule
 Family & Applies & Result\\
@@ -679,11 +773,13 @@ Family & Applies & Result\\
 \texttt{graphs/complete} & Prop.~\ref{prop:gleq} & $\lambda_1=\rho(J)$ exactly, all $n,q$\\
 \texttt{graphs/cycle}, \texttt{path} & Prop.~\ref{prop:gleq} & closed form proved, all $n,q$\\
 \texttt{graphs/hypercube} & Thms.~\ref{thm:gluniv}--\ref{thm:glsharp} & $R\to6/5$, $c=12/25$\\
-any regular graph & Prop.~\ref{prop:glspec} & $R\le\frac65-c(G)/d+\dots$; equality formal\\
+any regular graph & Prop.~\ref{prop:glspec} & $R\le\frac65-c(G)/d+\dots$; equality formal on
+vertex-transitive graphs,\\
+ & & false in general (Prop.~\ref{prop:glhetero})\\
 \texttt{graphs/star} & Thm.~\ref{thm:gliso} & $R_J\to0.6$; not sharp (measured $0.75$)\\
 \texttt{graphs/tree} & Cor.~\ref{cor:glmincut} & $R\ge0.2$; measured $0.335$\\
-\texttt{random\_regular}, \texttt{lps}, \texttt{cayley}, \texttt{prism}, \texttt{clique\_path}
- & Thm.~\ref{thm:glperron}, Cor.~\ref{cor:glmincut} & Aut-lumping exact; $J$ needs a profile\\
+\texttt{random\_regular}, \texttt{lps}, \texttt{cayley}, & Thm.~\ref{thm:glperron}, Cor.~\ref{cor:glmincut} & Aut-lumping exact; $J$ needs a profile\\
+\quad\texttt{prism}, \texttt{clique\_path} & & \\
 \texttt{perfect\_matching}, \texttt{brickwork} & Thm.~\ref{thm:glperron} only & \S\ref{sec:glcert} onward needs single-edge layers\\
 \bottomrule
 \end{tabular}
@@ -700,8 +796,10 @@ conjecture stays \textbf{[GUARD]}.
 (iii) Bounds for matching and brickwork layers beyond Thm.~\ref{thm:glperron}.
 (iv) Lower-order terms of Thm.~\ref{thm:glsharp} at fixed degree; the bound is
 useful only for large $d$, and for fixed $d$ only Thm.~\ref{thm:gliso} applies.
-(v) The lower side of $R$ matching Prop.~\ref{prop:glspec} when $t\ne o(d)$. Equality in
-Rem.~\ref{rem:glcg} is formal, tested on five spectra.
+(v) The lower side of $R$ matching Prop.~\ref{prop:glspec} when $t\ne o(d)$, and for
+non-transitive graphs the right coefficient. Equality in Rem.~\ref{rem:glcg} is formal on
+vertex-transitive graphs, tested from both sides on six spectra and one-sidedly on two, and
+false in general.
 
 \textbf{Statements elsewhere that this overtakes} (the back-link \texttt{README.md}
 asks for).
@@ -716,11 +814,14 @@ table draft; the three lines calling $r=\frac65$ [GUARD] (after \texttt{prop:hcp
 with its ``cond.\ $r$'' entries, the proposed strong-additive form). F-hc-13 is closed for the even top and narrowed to $8\times10^{-8}$ in $\lambda$ for
 the odd top. \texttt{theory/README.md}: the \texttt{gap\_upper\_bound.tex} row.
 
-\emph{Not swept, owned by the coordinator.} \texttt{pattern\_walk\_tight.md} l.138 (``$r=6/5$ is the
+\emph{Not swept, owned by the coordinator.} \texttt{pattern\_walk\_tight.md} l.123 and l.138 (``$r=6/5$ is the
 load-bearing conjecture''). \texttt{reference/table\_entry\_draft.json}, which still says $r=6/5$
-[GUARD] in its status, remark and comment fields. The \texttt{summary\_table} hypercube gap cell, which must carry the
+[GUARD] in its status, remark and comment fields. \texttt{summary\_table/table\_data.json}, which carries
+$r=6/5$ [GUARD] in at least 11 hypercube fields (\texttt{spectral\_gap\_unsure}, and the \texttt{remark} or
+\texttt{unsure} fields of the anticoncentration, weak-additive, weak-measurable, weak-relative and
+strong-relative cells). The \texttt{summary\_table} hypercube gap cell, which must carry the
 correction: $1.20$ is a limit, $R=\frac65-\frac{12}{25\log_2n}+\dots$, with $R_5=1.0586$ exact and
-$R_{10}\le1.14313$ (Ritz, $k=4$, the route of Rem.~\ref{rem:glcg}'s table, not yet in the notes' table).
+$R_{10}\le1.14313$ ($\phi$-Ritz, the upper column of the notes' table).
 
 \emph{Must stay conditional.} The hypercube notes' $n=32$ pair quantities, in \S``Amplitudes at
 the label'' and \S``Curve shapes'': $\delta_Q(32)$, $b_Q(32)$, the rows marked conditional on F-hc-13.

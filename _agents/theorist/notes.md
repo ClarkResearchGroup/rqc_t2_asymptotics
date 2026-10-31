@@ -685,3 +685,17 @@ untouched (empty scaffold, not mine to fill).
   bipartite is exempt. `class_spectrum` asserts deflated top < 1 - 1e-9.
 - F-hc-30: reproduced; owner coordinator. Also the two-term 6/5-4/(5n) exceeds
   the weight chain (true n^-2 coefficient negative). One guard bullet added.
+
+---
+
+## Gap theory, round 8 findings F-hc-57..67 (2026-10-31)
+
+- F-hc-62 accepted and proved: `prop:glhetero` in `theory/gap_lower_bound.tex`
+  (E on `Q_d + H(2,k)`, interlacing for `c(G)`, a trial on `Y` alone). Equality
+  `R = 6/5 - c(G)/d` is formal on vertex-transitive graphs only.
+- Upper side of `--stage cluster` is now phi-Ritz (`cube_ritz`, `ritz_column`);
+  `hybrid` asserts convergence; all 23 cluster rows re-run, peak 2.05 GB.
+- `stage_scan` and `stage_cg` compare `seed_used` and rebuild the six F-hc-59
+  graphs at the stored seed, so both report 143 graphs.
+- Still open, not my files: F-hc-59's `degree_scan.py` side (store edges) and
+  F-hc-61's `degree_scan.py` l.548 label.

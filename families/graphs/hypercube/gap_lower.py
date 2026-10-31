@@ -41,7 +41,10 @@ STAGES (each under the 600 s cap; run separately):
              exhaustive sign checks, Theorems' conditions, certified R_m.
     cluster  Aut-orbits of all subsets of size <= W on Q_m; truncated Perron
              (rigorous upper bound on R_m) and the hybrid certificate (rigorous
-             lower bound on R_m); series comparison.
+             lower bound on R_m); series comparison.  Its upper side is the
+             phi-basis Rayleigh-Ritz column (F-hc-58): a compression of H to orbit
+             sums of phi_S, tighter than the truncated Perron root; also the
+             estimate of the m^-3 coefficient and the seeded cover recursion.
     cover    lead (A): the subcube recursion; K_n by K_{n-1}, where Chebyshev is
              a constant factor too weak and Bessel closes it.
     phi      lead (B): the Pauli-product basis, non-negativity, Collatz-Wielandt
@@ -53,9 +56,17 @@ STAGES (each under the 600 s cap; run separately):
     cg       prop:glspec: the closed-form Rayleigh quotient against a dense K, the
              bound on the scan graphs, and c(G) against phi-Ritz and exact chains
              on K_n, Q_m, K_{d,d}, H(2,k), Paley (F-hc-56).
+    chains   exact Walsh chains on occupancy vectors of twin cells, no Ritz:
+             K_{s,s,s}, K_{s x 4}, C_5[s] (F-hc-64); Lindsey-profile J on H(2,k),
+             the other side of the bracket there.
+    hetero   prop:glhetero, c(G) is not the coefficient off vertex-transitive
+             graphs: closed-form trial on Q_d joined to H(2,k), checked against a
+             kernel-built Rayleigh quotient; unconstrained weight <= 2 Ritz on
+             actual graphs; the non-transitive cell family where c(G) survives
+             (F-hc-62).
 
-Usage:  python gap_lower.py --stage {walsh,iso,series,bounds,cluster,cover,phi,scan,general,cg}
-        (cluster also takes --plan m:W,m:W,...)
+Usage:  python gap_lower.py --stage {walsh,iso,series,bounds,cluster,cover,phi,scan,general,cg,chains,hetero}
+        (cluster also takes --plan m:W,m:W,... and --ritz-only)
 """
 
 import os
@@ -75,7 +86,8 @@ from math import comb, log2                                         # noqa: E402
 import numpy as np                                                  # noqa: E402
 import scipy.linalg as sla                                          # noqa: E402
 import scipy.sparse as sp                                           # noqa: E402
-from scipy.sparse.linalg import eigs, eigsh                         # noqa: E402
+from scipy.sparse.linalg import LinearOperator, eigs, eigsh, splu   # noqa: E402
+from scipy.special import gammaln                                   # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -212,6 +224,37 @@ def class_tops(P, n, q):
     return out
 
 
+def walsh_sparse(n, edges, keep_unit=False):
+    """ W on all 2^n subsets from the closed form of lem:glwalsh, sparse; the block
+    W_T on the proper non-empty subsets unless keep_unit. """
+    N = 1 << n
+    rows, cols, vals = [], [], []
+    A = np.arange(N, dtype=np.int64)
+    for (i, j) in edges:
+        ii, jj = (A >> i) & 1, (A >> j) & 1
+        same = np.where(ii == jj)[0]
+        rows.append(same), cols.append(same), vals.append(np.ones(len(same)))
+        diff = np.where(ii != jj)[0]
+        u = np.where(ii[diff] == 1, i, j)
+        v = np.where(ii[diff] == 1, j, i)
+        rows.extend([diff, diff])
+        cols.extend([diff & ~(1 << u), diff | (1 << v)])
+        vals.extend([ETA * np.ones(len(diff))] * 2)
+    W = sp.csr_matrix((np.concatenate(vals) / len(edges),
+                       (np.concatenate(rows), np.concatenate(cols))), shape=(N, N))
+    if keep_unit:
+        return W
+    keep = np.arange(1, N - 1)
+    return W[keep][:, keep]
+
+
+def R_walsh(n, edges):
+    """ n(1 - rho(W_T)) by ARPACK, for connected graphs up to n = 18 or so. """
+    vals = eigs(walsh_sparse(n, edges), k=1, which='LM', tol=1e-12, ncv=40,
+                return_eigenvectors=False)
+    return n * (1 - float(vals[0].real))
+
+
 def stage_walsh():
     t0 = time.time()
     recs = []
@@ -295,22 +338,8 @@ def stage_walsh():
     m, n = 4, 16
     edges = g_cube(4)
     N = 1 << n
-    rows, cols, vals = [], [], []
-    A = np.arange(N, dtype=np.int64)
-    for (i, j) in edges:
-        ii, jj = (A >> i) & 1, (A >> j) & 1
-        same = np.where(ii == jj)[0]
-        rows.append(same), cols.append(same), vals.append(np.ones(len(same)))
-        diff = np.where(ii != jj)[0]
-        u = np.where(ii[diff] == 1, i, j)
-        v = np.where(ii[diff] == 1, j, i)
-        rows.extend([diff, diff])
-        cols.extend([diff & ~(1 << u), diff | (1 << v)])
-        vals.extend([ETA * np.ones(len(diff))] * 2)
-    W = sp.csr_matrix((np.concatenate(vals) / len(edges),
-                       (np.concatenate(rows), np.concatenate(cols))), shape=(N, N))
     keep = np.arange(1, N - 1)
-    WT = W[keep][:, keep]
+    WT = walsh_sparse(n, edges)
     vals_, vecs = eigs(WT, k=2, which='LM', tol=1e-13, ncv=40)
     o = np.argsort(-np.abs(vals_))
     rho = float(vals_[o[0]].real)
@@ -440,15 +469,17 @@ def stage_iso():
         star_large.append(dict(n=n, R_J=n * (1 - J_top(b, n - 1))))
         print('star n=%d R_J=%.6f' % (n, star_large[-1]['R_J']))
     other['star_large_n'] = star_large
-    # fixed degree, forest profile b(w) = (d-2) w + 2: a bound for sets that
-    # span forests, i.e. at sizes below the girth region
+    # fixed degree, forest profile b(w) = (d-2) w + 2.  On a connected d-regular
+    # graph beta(w) <= (d-2) w + 2, so this is an UPPER bound on R_J of that graph,
+    # not a bound on R: Q_4 has R = 0.98432 above the d = 4 value 0.98416.
     tree = []
     for d in (3, 4, 5, 6, 8, 12, 16, 32, 64, 256):
         W = 2000
         b = np.array([(d - 2) * w + 2 for w in range(1, W + 1)], dtype=float)
         X = 1 - J_top(b, 1.0)
         tree.append(dict(d=d, R_tree=2 * X / d, d_deficit=d * (1.2 - 2 * X / d),
-                         status='exact_float, Dirichlet truncation w <= 2000'))
+                         status='exact_float, Dirichlet truncation w <= 2000; an '
+                                'upper bound on R_J, not a bound on R (arithmetic only)'))
         print('tree d=%3d R=%.6f d*def=%.4f' % (d, 2 * X / d, d * (1.2 - 2 * X / d)))
     merge('iso', dict(Q_m=rows, large_m=large, c_J=cJ, other=other,
                       forest_profile=tree, seconds=time.time() - t0))
@@ -571,7 +602,7 @@ def stage_series():
         r0, r1, r2 = scales(m)
         res.append(dict(m=m, order0=r0, order1=r1, order2=r2))
         print('m=%5d relres: X0 %.3e  X1 %.3e  X2 %.3e' % (m, r0, r1, r2))
-    # scaling exponents between the last two m
+    # log2 of the fall between the last two m (a factor 4), not a power of 1/m
     expo = [float(np.log2(res[-2]['order%d' % k] / res[-1]['order%d' % k]))
             for k in range(3)]
     # K_n: J exact.  c(K_n) = lim n(6/5 - R).  Long rationals not needed.
@@ -613,7 +644,8 @@ def stage_series():
                          status='formal (identity at each order, remainder '
                                 'not bounded); residual exponents are the check',
                          seconds=time.time() - t0))
-    print('residual exponents (expect 0 for X0 relres, -1 -> order1, -2 -> order2 in 1/m): ', expo)
+    print('log2 of the residual fall over m = 1024 -> 4096, a factor 4 in m '
+          '(expect 0, 2, 4, i.e. powers 0, 1, 2 of 1/m): ', expo)
 
 
 # ------------------------------------------------------------------ bounds
@@ -925,6 +957,7 @@ class Orbits:
         self.N = len(self.reps)
         self.size = np.array(self.size)
         self.build()
+        self.index = self.reps = None        # needed only by build(); 1 GB at m = 10
 
     def lookup(self, rows, w):
         b = self.canon(rows, w, self.m, self.perms[w], len(self.perms[w]))
@@ -968,9 +1001,9 @@ class Orbits:
 
     def top(self, U=None, v0=None):
         """ Smallest eigenvalue of U and its positive vector (Perron top of the
-        non-negative matrix c I - U, by ARPACK above 3000 states). """
+        non-negative matrix c I - U, by ARPACK above 400 states). """
         U = self.U if U is None else U
-        if self.N <= 3000:
+        if self.N <= 400:
             ev, vec = sla.eig(U.toarray())
             k = np.argmin(ev.real)
             return float(ev[k].real), np.abs(vec[:, k].real)
@@ -1002,6 +1035,9 @@ def tail_ratio(m, W, X):
     return {w: t[w] / t[W] for w in t}, b
 
 
+HYBRID_MAXIT, HYBRID_TOL = 400, 1e-10
+
+
 def hybrid(orb):
     """ Rigorous lower bound on R_m: h on orbits |A| <= W, t(w) on levels w > W with
     the worst-case boundary b_min(w), the mirror on |A| > n/2. """
@@ -1012,7 +1048,8 @@ def hybrid(orb):
     X, h = orb.top()
     levelW = np.where(orb.size == W)[0]
     Xc = X
-    for it in range(6):
+    converged = False
+    for it in range(HYBRID_MAXIT):
         res = tail_ratio(m, W, Xc)
         if res is None:
             return None
@@ -1025,10 +1062,13 @@ def hybrid(orb):
                            shape=orb.U.shape)
         Xnew, h = orb.top((orb.U - dU).tocsr(), v0=h)
         h = h / np.max(h[levelW])
-        if abs(Xnew - Xc) < 1e-10:
-            Xc = Xnew
-            break
+        done = abs(Xnew - Xc) < HYBRID_TOL
         Xc = Xnew
+        if done:
+            converged = True
+            break
+    # A short fixed-point run gives a valid but loose certificate (F-hc-61: m = 4).
+    assert converged, 'hybrid fixed point not converged: m=%d W=%d' % (m, W)
     # the certificate: direct evaluation with the final h and tail
     res = tail_ratio(m, W, Xc)
     t, bprof = res
@@ -1040,10 +1080,96 @@ def hybrid(orb):
     # given h <= t(W) = 1 on level W
     assert np.max(h[levelW]) <= 1 + 1e-12
     Xcert = min(ratio, Xc)
-    return dict(X=Xcert, R=2 * Xcert / m, zeta=t[W + 1])
+    return dict(X=Xcert, R=2 * Xcert / m, zeta=t[W + 1], iterations=it + 1)
 
 
-def stage_cluster(mlist=None, spec=None):
+def update_cluster(**kw):
+    """ merge() replaces a whole key; the records, the Ritz column and the rest of
+    'cluster' are written by different runs. """
+    d = {}
+    if os.path.exists(JSON):
+        d = json.load(open(JSON)).get('cluster', {})
+    d.update(kw)
+    merge('cluster', d)
+
+
+def delta2(n, k):
+    """ Largest squared overlap of a unit vector in span{phi_S : 1 <= |S| <= k} with
+    the normalised centred Z: sum_{1<=j<=k} C(n,j) 3^j / (4^n - 1), since
+    E_nu[Z phi_S] = 2^-n 3^{|S|/2}.  Below 2^-1900 past n = 1000; returned as 0. """
+    if n > 1000:
+        return 0.
+    return float(Fr(sum(comb(n, j) * 3 ** j for j in range(1, k + 1)), 4 ** n - 1))
+
+
+def cube_ritz(m, k=5, depth=7):
+    """ The upper side of --stage cluster (F-hc-58).  H compressed to Aut-orbit sums
+    of phi_S, 1 <= |S| <= k, and BFS depth <= depth for m >= 7 (m = 5, 6: all orbits).
+    A subspace orthogonal to 1, so removing the Z component gives a vector orthogonal
+    to ker H, and X/(1 - delta2) bounds the smallest non-zero eigenvalue over both
+    classes, which is the even top (thm:glperron).  This is what prop:glphi(c) leaves
+    of "a Pauli truncation is not a bound": it fails only through delta. """
+    D = None if m <= 6 else depth
+    X, N, asym = phi_ritz((0,), canon_cube, *cube_moves(m), k, D)
+    d2 = delta2(1 << m, k)
+    R = 2 * X / m / (1 - d2)
+    return dict(m=m, n=1 << m if m < 63 else float(2 ** m), k=k, depth=D, orbits=N,
+                delta2=d2, R_ritz=R, m_deficit=m * (1.2 - R),
+                series_2=1.2 - .48 / m - .7424 / m ** 2, asym=asym,
+                status='rigorous upper bound on R_m up to float round-off (Rayleigh-'
+                       'Ritz on a subspace, X/(1-delta^2)); also a near-exact '
+                       'estimate of R_m [approximate]')
+
+
+def ritz_column():
+    """ phi-Ritz upper side; m^-3 estimate; cover recursion seeded from a certified
+    row.  Needs 'iso', 'cover' and 'cluster' records in the JSON. """
+    t0 = time.time()
+    rows = []
+    for m in (5, 6, 7, 8, 9, 10, 12, 16, 20, 24, 32):
+        r = cube_ritz(m)
+        rows.append(r)
+        print('m=%2d k=%d D=%s orbits=%d delta2=%.1e R<=%.7f m*def>=%.5f series2 %.6f' % (
+            m, r['k'], r['depth'], r['orbits'], r['delta2'], r['R_ritz'], r['m_deficit'],
+            r['series_2']), flush=True)
+        assert r['asym'] < 1e-9
+        assert r['series_2'] > r['R_ritz'], 'the series is above R at every m tested'
+        if m in TOPS:
+            assert r['R_ritz'] >= (1 << m) * (1 - TOPS[m][0]) - 1e-12
+    d = json.load(open(JSON))
+    for r in d['cluster']['records']:
+        if r['R_lower'] is not None:
+            bound = [x for x in rows if x['m'] == r['m']]
+            assert not bound or r['R_lower'] <= bound[0]['R_ritz'] + 1e-9, r
+    # c_3: R = 6/5 - .48/m - .7424/m^2 - c_3/m^3.  [approximate]: k = 4, 5 compared
+    large = []
+    ms = (128, 256, 512, 1024)
+    for k, D in ((4, 7), (5, 7)):
+        est = []
+        for m in ms:
+            X, N, _ = phi_ritz((0,), canon_cube, *cube_moves(m), k, D)
+            est.append(m ** 3 * (1.2 - .48 / m - .7424 / m ** 2 - 2 * X / m))
+        rich = [2 * est[i + 1] - est[i] for i in range(len(ms) - 1)]
+        large.append(dict(k=k, depth=D, m=list(ms), m3_residual=est, richardson=rich))
+        print('c3 k=%d D=%d: %s  Richardson %s' % (k, D, np.round(est, 4), np.round(rich, 4)),
+              flush=True)
+    # R_m >= R_{m-1}(1 - eps_m), seeded from the certified row at m - 1
+    eps = {r['m']: r['epsilon'] for r in d['cover']['rows']}
+    J = {r['m']: r['R_J'] for r in d['iso']['Q_m']}
+    best = {}
+    for r in d['cluster']['records']:
+        if r['R_lower'] is not None:
+            best[r['m']] = max(best.get(r['m'], 0.), r['R_lower'])
+    seeded = [dict(m=m, seed_R=best[m - 1], recursion=best[m - 1] * (1 - eps[m]),
+                   R_J=J[m], cluster=best[m],
+                   status='arithmetic on certified inputs') for m in (8, 9, 10)]
+    for r in seeded:
+        print(r, flush=True)
+    update_cluster(ritz=rows, ritz_c3=large, seeded_recursion=seeded,
+                   ritz_seconds=time.time() - t0)
+
+
+def stage_cluster(mlist=None, spec=None, ritz_only=False):
     t0 = time.time()
     plan = [(3, 3), (3, 4), (4, 4), (4, 5), (4, 6), (5, 4), (5, 5), (5, 6), (5, 7),
             (5, 8), (6, 5), (6, 6), (6, 7), (6, 8), (7, 5), (7, 6), (7, 7),
@@ -1052,6 +1178,8 @@ def stage_cluster(mlist=None, spec=None):
         plan = [(m, w) for (m, w) in plan if m in mlist]
     if spec is not None:
         plan = [tuple(int(x) for x in p.split(':')) for p in spec.split(',')]
+    if ritz_only:
+        plan = []
     recs = []
     for m, W in plan:
         if time.time() - t0 > 520:
@@ -1065,22 +1193,29 @@ def stage_cluster(mlist=None, spec=None):
         s2 = 1.2 - .48 / m - .7424 / m ** 2
         rec = dict(m=m, W=W, orbits=orb.N, R_upper=rup,
                    R_lower=None if hy is None else hy['R'],
+                   hybrid_iterations=None if hy is None else hy['iterations'],
                    series_2=s2, seconds=time.time() - t1,
                    status='certified: R_upper = truncated Perron (W_T restricted '
                           'to |A|<=W, so rho >= its root); R_lower = hybrid '
-                          'supersolution evaluated on every orbit and level')
+                          'supersolution evaluated on every orbit and level, fixed '
+                          'point converged')
         if m in TOPS:
             rec['R_exact_even'] = (1 << m) * (1 - TOPS[m][0])
         recs.append(rec)
-        print('m=%2d W=%d orbits=%6d R in [%s, %.6f] series2 %.6f exact %s (%.1fs)' % (
-            m, W, orb.N, 'None' if hy is None else '%.6f' % hy['R'], rup, s2,
-            rec.get('R_exact_even', '-'), rec['seconds']), flush=True)
+        print('m=%2d W=%d orbits=%6d R in [%s, %.6f] iterations %s series2 %.6f exact %s (%.1fs)' % (
+            m, W, orb.N, 'None' if hy is None else '%.6f' % hy['R'], rup,
+            rec['hybrid_iterations'], s2, rec.get('R_exact_even', '-'), rec['seconds']),
+            flush=True)
         d = {}
         if os.path.exists(JSON):
             d = json.load(open(JSON)).get('cluster', {})
         old = d.get('records', [])
         old = [r for r in old if not (r['m'] == m and r['W'] == W)]
-        merge('cluster', dict(records=sorted(old + [rec], key=lambda r: (r['m'], r['W']))))
+        update_cluster(records=sorted(old + [rec], key=lambda r: (r['m'], r['W'])))
+    if ritz_only or time.time() - t0 < 400:      # about 150 s
+        ritz_column()
+    else:
+        print('Ritz column skipped for the 600 s cap: run --ritz-only')
 
 
 # ------------------------------------------------------------------ cover (A)
@@ -1313,20 +1448,59 @@ def b_profile(n, edges):
     return out[1:n]
 
 
+def scan_graphs(recs):
+    """ key -> (n, edges) for degree_scan.json.  F-hc-59: six records were made by a
+    sampler the catalogue no longer has, so catalogue edges pair the stored R with a
+    different graph.  seed_used is compared on every record; on a mismatch the graph
+    is rebuilt at the stored seed by the direct path (d random perfect matchings) and
+    the stored R is asserted against an independent Perron root of W_T.  Storing edges
+    in the record is degree_scan.py's side of the finding. """
+    import degree_scan as DS
+    built = {}
+    for n in (12, 16, 18, 20):
+        for g in ['rr', 'circ', 'cayley', 'tf', 'prod', 'dense']:
+            for item in DS.catalogue(n, [g]):
+                built['n%d/%s' % (n, item[0])] = (n, item[3], item[2].get('seed_used'))
+    out = {}
+    rebuilt = []
+    for key, r in recs.items():
+        if key not in built:
+            continue
+        n, edges, used = built[key]
+        stored = r.get('params', {}).get('seed_used')
+        if 'edges_sha256' in r:
+            # F-hc-59 fixed: the record carries its own graph.  Use it, and assert it
+            # is hash-consistent and equals the current catalogue graph.
+            es = [tuple(e) for e in r['edges']]
+            assert DS.edges_hash(n, es) == r['edges_sha256'], key
+            assert stored == used and DS.edges_hash(n, edges) == r['edges_sha256'], key
+            out[key] = (n, es)
+            continue
+        if stored != used:
+            h, d = n // 2, int(r['d'])
+            rng = np.random.default_rng(stored)
+            es = set()
+            for _ in range(d):
+                p = rng.permutation(h)
+                es.update((i, h + int(p[i])) for i in range(h))
+            assert len(es) == h * d, key
+            edges = sorted(es)
+            Rw = R_walsh(n, edges)
+            assert abs(Rw - float(r['R'])) < 1e-8, (key, Rw, r['R'])
+            rebuilt.append(dict(key=key, seed_stored=stored, seed_catalogue=used,
+                                R_stored=float(r['R']), R_walsh=Rw))
+        out[key] = (n, edges)
+    return out, rebuilt
+
+
 def stage_scan():
     t0 = time.time()
-    import degree_scan as DS
     d = json.load(open(os.path.join(RESULTS, 'degree_scan.json')))
     recs = d['records']
     rows = []
     bad = 0
     missing = 0
-    groups = ['rr', 'circ', 'cayley', 'tf', 'prod', 'dense']
-    built = {}
-    for n in (12, 16, 18, 20):
-        for g in groups:
-            for item in DS.catalogue(n, [g]):
-                built['n%d/%s' % (n, item[0])] = (n, item[3])
+    built, rebuilt = scan_graphs(recs)
     for key, r in recs.items():
         if key not in built:
             missing += 1
@@ -1344,7 +1518,8 @@ def stage_scan():
         rows.append(dict(key=key, n=n, d=dd, tau=r.get('tau'), R=R, R_J=RJ,
                          R_upper=ub, ratio=RJ / R, ok=bool(ok)))
     print('graphs', len(rows), 'missing', missing, 'violations', bad)
-    merge('scan', dict(rows=rows, violations=bad, missing=missing,
+    print('rebuilt at the stored seed (F-hc-59):', rebuilt)
+    merge('scan', dict(rows=rows, violations=bad, missing=missing, rebuilt=rebuilt,
                        seconds=time.time() - t0,
                        status='R exact (degree_scan.py); R_J from the exact min '
                               'of b(A) over all subsets; R_upper closed form'))
@@ -1759,20 +1934,13 @@ def stage_cg():
     print('closed-form quotient vs dense K: max err %.2e' % worst)
 
     # (2) the bound and the Jensen floor on the scan graphs
-    import degree_scan as DS
     d_ = json.load(open(os.path.join(RESULTS, 'degree_scan.json')))
     recs = d_['records']
-    built = {}
-    for n in (12, 16, 18, 20):
-        for g in ['rr', 'circ', 'cayley', 'tf', 'prod', 'dense']:
-            for item in DS.catalogue(n, [g]):
-                built['n%d/%s' % (n, item[0])] = (n, item[3])
-    stale = {'n12/bip_rr_d4_s101', 'n12/bip_rr_d4_s102', 'n12/bip_rr_d5_s101',
-             'n12/bip_rr_d5_s102', 'n16/bip_rr_d5_s101', 'n16/bip_rr_d5_s102'}   # F-hc-59
+    built, rebuilt = scan_graphs(recs)
     srows = []
     viol = floor_viol = 0
     for key, r in recs.items():
-        if key in stale or key not in built:
+        if key not in built:
             continue
         n, edges = built[key]
         Adj = np.zeros((n, n))
@@ -1795,8 +1963,7 @@ def stage_cg():
                        floor_violations=int(floor_viol),
                        ratio_deficit_over_cG=[min(rat), float(np.median(rat)), max(rat)],
                        ratio_deficit_over_floor=[min(rat0), float(np.median(rat0)), max(rat0)],
-                       excluded='six records of F-hc-59: stored R is for a graph the '
-                                'current catalogue no longer builds',
+                       rebuilt=rebuilt,
                        status='R exact (degree_scan.py); bound closed form')
     print('scan: %d graphs, bound violations %d, floor violations %d; deficit/cG %s, '
           'deficit/floor %s' % (len(srows), viol, floor_viol, out['scan']['ratio_deficit_over_cG'],
@@ -1866,16 +2033,416 @@ def stage_cg():
     print('seconds %.1f' % out['seconds'])
 
 
+# ------------------------------------------------------------------ chains (F-hc-64)
+def cell_chain(cells, adj, W):
+    """ Walsh U on occupancy vectors x, 1 <= |x| <= W, of a graph whose sites split
+    into cells of twins: adj[p][q] says cells p, q are completely joined (p = q: the
+    cell is a clique).  The product of the Sym(cell) lies in Aut, so x is an orbit
+    label and the lumping is exact (thm:glperron).  The cut at W is a truncation of
+    W_T, a rigorous upper bound on R (prop:glcw(c)). """
+    assert W < sum(cells)
+    t = len(cells)
+    st = [x for x in itertools.product(*[range(min(W, s) + 1) for s in cells])
+          if 1 <= sum(x) <= W]
+    idx = {x: i for i, x in enumerate(st)}
+    I, J, V = [], [], []
+    for x, i in idx.items():
+        b = 0.
+        for p in range(t):
+            for r in range(t):
+                c = x[p] * (cells[r] - x[r]) * bool(adj[p][r])
+                if c == 0:
+                    continue
+                b += c
+                y = list(x)
+                y[p] -= 1
+                z = list(x)
+                z[r] += 1
+                for T in (tuple(y), tuple(z)):
+                    if T in idx:
+                        I.append(i), J.append(idx[T]), V.append(-ETA * c)
+        I.append(i), J.append(i), V.append(b)
+    return sp.csc_matrix((V, (I, J)), shape=(len(st), len(st))), len(st)
+
+
+def low_inverse(U, guess):
+    """ Smallest (Perron) eigenvalue of the M-matrix U by inverse iteration. """
+    N = U.shape[0]
+    sigma = guess * .7
+    lu = splu((U - sigma * sp.identity(N, format='csc')).tocsc())
+    v = np.ones(N) / np.sqrt(N)
+    mu = guess
+    for _ in range(300):
+        w = lu.solve(v)
+        v = w / np.linalg.norm(w)
+        mu2 = sigma + 1 / (v @ lu.solve(v))
+        if abs(mu2 - mu) < 1e-13 * abs(mu2):
+            mu = mu2
+            break
+        mu = mu2
+    res = float(np.abs(U @ v - mu * v).max() / np.abs(v).max())
+    assert (v > 0).all() or (v < 0).all()
+    assert res < 1e-8
+    return float(mu), res
+
+
+def cell_R(cells, adj, W, guess=.6):
+    d = sum(c for c, a in zip(cells, adj[0]) if a) - bool(adj[0][0])
+    U, N = cell_chain(cells, adj, W)
+    X, res = low_inverse(U, guess * d)
+    return 2 * X / d, d, N, res
+
+
+def multipartite(t):
+    return [[p != r for r in range(t)] for p in range(t)]
+
+
+def blow5():
+    return [[((p - r) % 5 in (1, 4)) for r in range(5)] for p in range(5)]
+
+
+def edges_of(cells, adj):
+    """ Edge list of a twin-cell graph, for the gates. """
+    lab = [p for p, s in enumerate(cells) for _ in range(s)]
+    n = len(lab)
+    return n, [(i, j) for i in range(n) for j in range(i + 1, n) if adj[lab[i]][lab[j]]]
+
+
+def spec_multipartite(s, t):
+    return [(t - 1.) * s, 0., -s * 1.], [1., t * (s - 1.), t - 1.], (t - 1) * s, s * t
+
+
+def spec_blow5(s):
+    return ([2 * s * np.cos(2 * np.pi * j / 5) for j in range(5)] + [0.],
+            [1.] * 5 + [5 * (s - 1.)], 2 * s, 5 * s)
+
+
+def rook_profile(k):
+    """ b_min(w) on H(2,k): Lindsey (1964) [imported], rows filled in order. """
+    n = k * k
+    w = np.arange(1, n, dtype=np.int64)
+    a, r = w // k, w % k
+    e = a * k * (k - 1) // 2 + k * a * (a - 1) // 2 + r * (r - 1) // 2 + r * a
+    return 2 * (k - 1) * w - 2 * e
+
+
+def g_rook(k):
+    return [(i, j) for i in range(k * k) for j in range(i + 1, k * k)
+            if i // k == j // k or i % k == j % k]
+
+
+def stage_chains():
+    t0 = time.time()
+    out = {}
+    # gates: a dense K from shared.kernels (small), or W_T on all subsets
+    gates = []
+    for name, cells, adj in (('K_{4,4,4}', [4] * 3, multipartite(3)),
+                             ('K_{3,3,3,3}', [3] * 4, multipartite(4)),
+                             ('C5[2]', [2] * 5, blow5())):
+        n, edges = edges_of(cells, adj)
+        R = cell_R(cells, adj, n - 1)[0]
+        Rw = R_walsh(n, edges)
+        gates.append(dict(graph=name, n=n, R_chain=R, R_walsh=Rw, diff=abs(R - Rw)))
+        print(gates[-1], flush=True)
+        assert abs(R - Rw) < 1e-9
+    assert abs(cell_R([8, 8], multipartite(2), 15)[0] - 1.1013001777) < 1e-8
+    out['gates'] = gates
+
+    def fam(name, cells_of, adj, sizes, W, spec, target):
+        rows = []
+        for s in sizes:
+            t1 = time.time()
+            R, d, N, res = cell_R(cells_of(s), adj, W)
+            a, mult, dd, n = spec(s)
+            assert dd == d
+            rows.append(dict(s=s, d=d, n=n, R=R, d_deficit=d * (1.2 - R),
+                             cG=c_of_G(a, mult, d, n), states=N, res=res))
+            print(name, s, {k: rows[-1][k] for k in ('d', 'd_deficit', 'cG', 'states')},
+                  round(time.time() - t1, 1), flush=True)
+        rich = [(y['d_deficit'] - x['d'] / y['d'] * x['d_deficit']) / (1 - x['d'] / y['d'])
+                for x, y in zip(rows, rows[1:])]
+        print('  Richardson %s, c(G) limit %.5f' % (np.round(rich, 5), target), flush=True)
+        return dict(rows=rows, W=W, richardson=rich, cG_limit=target,
+                    status='exact chain, both sides of the coefficient; a truncation at '
+                           '|x|<=W (rigorous upper bound on R); Richardson one step in 1/d')
+    out['K_sss'] = fam('K_sss', lambda s: [s] * 3, multipartite(3),
+                       [256, 512, 1024, 2048], 40, lambda s: spec_multipartite(s, 3), 2 / 3)
+    out['K_s4'] = fam('K_s4', lambda s: [s] * 4, multipartite(4),
+                      [512, 1024], 28, lambda s: spec_multipartite(s, 4), 12 / 17)
+    out['C5s'] = fam('C5s', lambda s: [s] * 5, blow5(),
+                     [256, 512, 1024], 16, spec_blow5, 16 / 29)
+    # the other side of the bracket on H(2,k): J on Lindsey's profile
+    for k in (3, 4):
+        assert np.all(b_profile(k * k, g_rook(k)) == rook_profile(k))
+    lind = []
+    for k in (16, 32, 64, 128, 256):
+        b = rook_profile(k)
+        assert np.all(b == b[::-1])
+        R = k * k * (1 - J_top(b, k * k * (k - 1)))
+        d = 2 * (k - 1)
+        a, mult, _, n = spec_rook(k)
+        lind.append(dict(k=k, d=d, R_J=R, d_deficit_upper=d * (1.2 - R),
+                         cG=c_of_G(a, mult, d, n)))
+        print(lind[-1], flush=True)
+    out['lindsey_H2k'] = dict(rows=lind, status='certified lower bound on R by thm:gliso, '
+                              "given Lindsey's profile [imported, brute-forced at k = 3, 4]")
+    out['seconds'] = time.time() - t0
+    merge('chains', out)
+
+
+# ------------------------------------------------------------------ hetero (F-hc-62)
+SWITCH_B = 2 * np.sqrt(3) / 5
+
+
+def rook_edge_energy(al, g1, g2, k):
+    """ <u,(1-K_e)u> for one edge of H(2,k), u = al sum phi_i + g1 (adjacent pairs) +
+    g2 (non-adjacent pairs).  Blocks of prop:glphi(a): S = {} gives (al, al, g1);
+    S = {l} gives (g_li, g_lj, 0) with k-2 sites (g1,g1), 2(k-1) sites (g1,g2) and
+    (k-1)(k-2) sites (g2,g2). """
+    t0 = 2 * al * al + g1 * g1 - (2 * al / np.sqrt(5) + np.sqrt(.6) * g1) ** 2
+    return (t0 + (k - 2) * 1.2 * g1 * g1 + 2 * (k - 1) * (g1 * g1 + g2 * g2 - (g1 + g2) ** 2 / 5)
+            + (k - 1) * (k - 2) * 1.2 * g2 * g2)
+
+
+def rook_site_mass(al, g1, g2, k):
+    """ sum_{S contains y} u_S^2. """
+    return al * al + 2 * (k - 1) * g1 * g1 + (k - 1) ** 2 * g2 * g2
+
+
+def switched_trial(k, t):
+    """ Rook-supported trial on Q_d + H(2,k) with t switches: minimum of the quadratic
+    form over (al, g1, g2), so a rigorous upper bound on R(G) up to delta^2 and float.
+    Edges inside the cube act as 0; t edges of the rook part are gone (edge-transitive,
+    so any t cost the same); each of the 2t cut edges costs (4/5) sum_{S contains y} u_S^2. """
+    def energy(x):
+        return ((k * k * (k - 1) - t) * rook_edge_energy(*x, k)
+                + 2 * t * .8 * rook_site_mass(*x, k))
+    norm = np.array([k * k, k * k * (k - 1.), k * k * (k - 1.) ** 2 / 2])
+    I = np.diag(1 / np.sqrt(norm))
+    Q = np.zeros((3, 3))
+    for i in range(3):
+        for j in range(3):
+            Q[i, j] = (energy(I[i] + I[j]) - energy(I[i] - I[j])) / 4
+    ev, vec = np.linalg.eigh((Q + Q.T) / 2)
+    return float(ev[0]), I @ vec[:, 0]
+
+
+def rayleigh_kernel(n, A, u):
+    """ Rayleigh quotient of H in L^2(nu) on the 2^n-vector u, with K_e from
+    shared.kernels applied entrywise: no block rule. """
+    Ke = np.asarray(SK.edge_kernel(2, 'same'), dtype=float)
+    N = 1 << n
+    codes = np.arange(N, dtype=np.int64)
+    Hu = np.zeros(N)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if not A[i, j]:
+                continue
+            ai, aj = (codes >> i) & 1, (codes >> j) & 1
+            s = 2 * ai + aj
+            base = codes & ~((1 << i) | (1 << j))
+            Ku = np.zeros(N)
+            for t in range(4):
+                Ku += Ke[s, t] * u[base | ((t >> 1) << i) | ((t & 1) << j)]
+            Hu += u - Ku
+    bits = ((codes[:, None] >> np.arange(n)) & 1)
+    nu = np.prod(np.where(bits == 1, .25, .75), axis=1)
+    return float(np.sum(nu * u * Hu) / np.sum(nu * u * u))
+
+
+def cube_c(m):
+    j = np.arange(m + 1, dtype=float)
+    w = np.exp(gammaln(m + 1) - gammaln(j + 1) - gammaln(m - j + 1) - m * np.log(2.))
+    return c_of_G(m - 2 * j, w, m, 1)
+
+
+def switched_graph(k, NX, t, seed=5):
+    """ Y = H(2,k) joined by t disjoint edge switches to X, a random connected
+    bipartite circulant of degree d on NX sites. """
+    d, nY = 2 * (k - 1), k * k
+    n = nY + NX
+    A = np.zeros((n, n), dtype=np.int8)
+    for i, j in g_rook(k):
+        A[i, j] = A[j, i] = 1
+    N = NX // 2
+    rng = np.random.default_rng(seed)
+    while True:
+        S = rng.choice(N, d, replace=False)
+        A[nY:, nY:] = 0
+        for i in range(N):
+            for x in S:
+                u, v = nY + i, nY + N + (i + x) % N
+                A[u, v] = A[v, u] = 1
+        if sp.csgraph.connected_components(sp.csr_matrix(A[nY:, nY:]), directed=False)[0] == 1:
+            break
+    cnt = 0
+    for r in range(k):
+        for c in range(0, k - 1, 2):
+            if cnt == t:
+                break
+            y, yp = r * k + c, r * k + c + 1
+            u, v = nY + cnt, nY + N + (cnt + int(S[0])) % N
+            assert A[y, yp] and A[u, v]
+            A[y, yp] = A[yp, y] = A[u, v] = A[v, u] = 0
+            A[y, u] = A[u, y] = A[yp, v] = A[v, yp] = 1
+            cnt += 1
+    assert cnt == t and (A.sum(0) == d).all()
+    return A, d, nY
+
+
+def ritz_weight2(A, d):
+    """ H compressed to all phi_i and phi_i phi_j, unconstrained, by the block rules.
+    A subspace: a rigorous upper bound on R up to delta^2. """
+    n = len(A)
+    Asp = sp.csr_matrix(A.astype(float))
+    iu = np.triu_indices(n, 1)
+    M = len(iu[0])
+
+    def mv(x):
+        x = np.asarray(x).ravel()
+        al = x[:n]
+        g = np.zeros((n, n))
+        g[iu] = x[n:]
+        g = g + g.T
+        Ag = Asp @ g
+        ya = .8 * d * al - .2 * (Asp @ al) - SQ3_5 * Ag.diagonal()
+        Yg = (1.6 * d - 1.2 * A) * g - .2 * (Ag + Ag.T) - SQ3_5 * A * (al[:, None] + al[None, :])
+        return np.concatenate([ya, Yg[iu]])
+    L = LinearOperator((n + M, n + M), matvec=mv, dtype=float)
+    v0 = np.concatenate([np.ones(n) / np.sqrt(n), np.zeros(M)])
+    v0 += 1e-3 * np.random.default_rng(1).normal(size=n + M) / np.sqrt(n + M)
+    ev, vec = eigsh(L, k=1, which='SA', v0=v0, tol=1e-7, ncv=40, maxiter=2000)
+    return float(ev[0]), vec[:, 0]
+
+
+def uniform_trial(A, d):
+    """ The trial of prop:glspec on A: uniform weight-one amplitude. """
+    n = len(A)
+    Af = A.astype(float)
+    a, Q = np.linalg.eigh(Af)
+    gs = SWITCH_B * (Q * (a / (d - .4 * a))) @ Q.T
+    g = gs - np.diag(np.diag(gs))
+    Mg = d * g - .4 * Af @ g
+    num = -SWITCH_B * np.sum(Af * g) + .5 * np.sum(g * Mg) - .6 * np.sum(Af * g * g)
+    return .6 * d + num / (n + .5 * np.sum(g * g)), c_of_G(a, np.ones(n), d, n), \
+        .48 * np.sum((Q * Q) * (a * a / (d - .4 * a))[None, :], axis=1)
+
+
+def stage_hetero():
+    t0 = time.time()
+    out = {}
+    # (1) the closed-form energy against the kernel: Y = H(2,3), X = K_{4,4}, n = 17
+    worst = 0.
+    k = 3
+    nY, n = 9, 17
+    AY = np.zeros((nY, nY), dtype=int)
+    for i, j in g_rook(k):
+        AY[i, j] = AY[j, i] = 1
+    codes = np.arange(1 << n, dtype=np.int64)
+    bits = ((codes[:, None] >> np.arange(nY)) & 1).astype(float)
+    ph = (1 - 4 * bits) / np.sqrt(3)
+    for t in (0, 1, 2):
+        A = np.zeros((n, n), dtype=int)
+        A[:nY, :nY] = AY
+        A[nY:13, 13:] = A[13:, nY:13] = 1
+        for r in range(t):
+            y, yp, x, xp = 3 * r, 3 * r + 1, 9 + r, 13 + r
+            assert A[y, yp] and A[x, xp]
+            A[y, yp] = A[yp, y] = A[x, xp] = A[xp, x] = 0
+            A[y, x] = A[x, y] = A[yp, xp] = A[xp, yp] = 1
+        assert (A.sum(0)[:nY] == 4).all() and (A.sum(0)[nY:] == 4).all()
+        ev, (al, g1, g2) = switched_trial(k, t)
+        G = np.where(AY == 1, g1, g2)
+        np.fill_diagonal(G, 0.)
+        u = al * ph.sum(1) + .5 * np.einsum('ai,ij,aj->a', ph, G, ph, optimize=True)
+        worst = max(worst, abs(ev - rayleigh_kernel(n, A, u)))
+    out['closed_form_vs_kernel'] = dict(max_err=worst, graph='H(2,3) + K_{4,4}, n = 17, t = 0,1,2',
+                                        status='exact_float, K_e from shared.kernels')
+    print('closed-form trial vs kernel: %.2e' % worst, flush=True)
+    assert worst < 1e-11
+    # (2) Q_d + H(2,k), t = ceil(d log2 log2 d); the analytic floor of prop:glhetero
+    rows = []
+    for k in (64, 256, 1024, 4096, 1 << 20):
+        d = 2 * (k - 1)
+        t = int(np.ceil(d * log2(log2(d))))
+        X, _ = switched_trial(k, t)
+        R = 2 * X / d
+        a, mult, _, n_ = spec_rook(k)
+        cY = c_of_G(a, mult, d, n_)
+        floor = cY - (16 / 5) * (t / k ** 2) * (1 + 4 / (3 * d)) - (56 / 75) / d
+        rows.append(dict(k=k, d=d, t=t, t_over_nY=t / k ** 2, R_upper=R,
+                         d_deficit_lower=d * (1.2 - R), analytic_floor=floor, c_rook=cY,
+                         c_cube=cube_c(d)))
+        print(rows[-1], flush=True)
+        assert rows[-1]['d_deficit_lower'] >= floor - 1e-9
+    out['switched'] = dict(rows=rows, status='rigorous upper bound on R(G_k) up to delta^2 and '
+                           'float; c(G) equals c_cube up to the interlacing term, below 1e-30')
+    # (3) unconstrained weight <= 2 Ritz on actual graphs: does the amplitude move?
+    loc = []
+    for (k, NX, t) in ((8, 1024, 14), (16, 1024, 30), (16, 1024, 60)):
+        t1 = time.time()
+        A, d, nY = switched_graph(k, NX, t)
+        n = len(A)
+        Q2, c, ci = uniform_trial(A, d)
+        ev, x = ritz_weight2(A, d)
+        al = x[:n]
+        loc.append(dict(k=k, d=d, n=n, t=t, c_G=c, c_i_Y=float(ci[:nY].mean()),
+                        c_i_X=float(ci[nY:].mean()), uniform_d_deficit=d * (1.2 - 2 * Q2 / d),
+                        ritz_d_deficit=d * (1.2 - 2 * ev / d),
+                        mass_on_Y=float(np.sum(al[:nY] ** 2) / np.sum(al ** 2)),
+                        site_share_Y=nY / n, seconds=time.time() - t1))
+        print(loc[-1], flush=True)
+    out['localisation'] = dict(rows=loc, status='rigorous upper bound on R up to delta^2; not '
+                               'asymptotic; X a random bipartite circulant')
+    # (4) non-transitive, d - a_2 growing: the cell family, where c(G) survives
+    adj = [[True, True, False], [True, False, True], [False, True, True]]
+    for s in (2, 3):
+        cells = [s, s + 1, s]
+        n, edges = edges_of(cells, adj)
+        e_, _ = class_tops(dense_K(n, edges), n, 2)
+        R = cell_R(cells, adj, n - 1)[0]
+        print('cell gate s=%d: chain %.10f dense %.10f' % (s, R, n * (1 - e_)), flush=True)
+        assert abs(R - n * (1 - e_)) < 1e-9
+    cell = []
+    for s in (1024, 2048, 4096):
+        cells = [s, s + 1, s]
+        R, d, N, res = cell_R(cells, adj, 28, .55)
+        a = np.array([2. * s, s - 1., -(s + 1.), -1., 0.])
+        mult = np.array([1., 1., 1., 2. * (s - 1), s * 1.])
+        n = 3 * s + 1
+        assert abs(mult.sum() - n) < 1e-9 and abs((mult * a * a).sum() - n * d) < 1e-3
+        cell.append(dict(s=s, d=d, n=n, gap=d - (s - 1), R=R, d_deficit=d * (1.2 - R),
+                         cG=c_of_G(a, mult, d, n)))
+        print(cell[-1], flush=True)
+    A = np.zeros((385, 385), dtype=np.int8)
+    lab = [p for p, c in enumerate([128, 129, 128]) for _ in range(c)]
+    for i in range(385):
+        for j in range(i + 1, 385):
+            if adj[lab[i]][lab[j]]:
+                A[i, j] = A[j, i] = 1
+    _, _, ci = uniform_trial(A, 256)
+    x0, x1 = cell[-2]['d_deficit'], cell[-1]['d_deficit']
+    out['cells'] = dict(rows=cell, richardson=2 * x1 - x0,
+                        c_i_s128=[float(ci[0]), float(ci[128]), float(ci[-1])],
+                        status='exact chain, truncation W = 28; [V] on one family only')
+    print('cell family: Richardson %.5f; c_i at s = 128 %s' % (2 * x1 - x0, out['cells']['c_i_s128']))
+    out['seconds'] = time.time() - t0
+    merge('hetero', out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', required=True,
                     choices=['walsh', 'iso', 'series', 'bounds', 'cluster',
-                             'cover', 'phi', 'scan', 'general', 'cg'])
+                             'cover', 'phi', 'scan', 'general', 'cg', 'chains',
+                             'hetero'])
     ap.add_argument('--m', type=int, nargs='*', default=None)
     ap.add_argument('--plan', type=str, default=None, help='m:W,m:W,...')
+    ap.add_argument('--ritz-only', action='store_true',
+                    help='cluster: skip the orbit rows, compute the Ritz column')
     a = ap.parse_args()
     if a.stage == 'cluster':
-        stage_cluster(a.m, a.plan)
+        stage_cluster(a.m, a.plan, a.ritz_only)
     else:
         globals()['stage_' + a.stage]()
 

@@ -39,7 +39,7 @@ Numbers are from \texttt{families/graphs/hypercube/gap\_theory.py}
 \paragraph{What this document is for.} Every result below is an \emph{upper}
 bound on a gap $1-\lambda_1$ (a \emph{lower} bound on $\lambda_1$), obtained by
 evaluating a Rayleigh quotient in place of the eigenvalue. No lower bound on
-any gap is proved here. The results hold for every graph with a
+any gap is proved here; lower bounds are in \texttt{gap\_lower\_bound.tex}. The results hold for every graph with a
 single-edge layer \emph{whose edge distribution has connected support}
 (\textbf{A7}, Fact~1$'$), so they are filed here rather than in a family
 folder. Every graph family in the repository has connected support
@@ -402,7 +402,10 @@ $\mathrm{poly}(n)$ coefficients. That is a routine perturbation argument, with
 the constant not made explicit. At small $n$ the difference is not small, and
 \eqref{eq:gbdeg2} undershoots the exact gap. On the hypercube at $m\le3$ it is
 not a bound (\texttt{families/graphs/hypercube/theory\_working\_notes.tex},
-F-hc-17).
+F-hc-17). Parity-exact replacements, with explicit constants, are
+\texttt{thm:glupper} and \texttt{prop:glspec} of \texttt{gap\_lower\_bound.tex}. There
+$c(\tau)$ turns out to be a floor on the deficit, not its value: the coefficient is
+spectral.
 
 \paragraph{Coverage, family by family.}
 \begin{itemize}
@@ -444,14 +447,13 @@ all-ones Walsh shell (F-hc-6).
 
 \section{Open}
 \begin{itemize}
-\item \textbf{Any lower bound on a gap.} Nothing here bounds $1-\lambda_1$ from
-below, for any family.
-\item Whether degree $\ge3$ trials change $c$ in \eqref{eq:gbdeficit} at order
-$1/d$ for $\tau=0$. On the hypercube at $m=5$ they visibly move the bound
-(hypercube notes).
-\item The parity-exact version of Prop.~\ref{prop:gbdeg2} in closed form for
-$\tau<1$ (the weight-function case $\tau=1$ is Theorem~\ref{thm:gbw2}), and of
-everything here at $q\ne2$.
+\item \emph{Resolved in \texttt{gap\_lower\_bound.tex}:} a lower bound on a gap. Nothing
+in this document bounds $1-\lambda_1$ from below.
+\item \emph{Resolved there, \texttt{thm:glsharp}:} degree $\ge3$ does not change $c$ when
+codegree is $o(d)$. At $\tau=0$ alone it can: $K_{d,d}$ has $c=4/7$ (\texttt{prop:glspec}).
+\item The parity-exact version of Prop.~\ref{prop:gbdeg2} for $\tau<1$ is resolved by
+\texttt{prop:glspec}, with a different trial (the weight-function case $\tau=1$ is
+Theorem~\ref{thm:gbw2}). Open: everything here at $q\ne2$.
 \end{itemize}
 
 \section{Note: Laplacian-eigenvector trials, and the weight-one shell}

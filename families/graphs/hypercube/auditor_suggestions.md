@@ -1839,3 +1839,188 @@ I edited nothing except this file.*
 - Running `ladder_theory.py` itself: it writes into `results/`, so I did not run it.
 - q ≠ 2.
 - The proposed moves into `convergence_reductions.tex`. Approving them is not mine to do.
+
+---
+
+# Review 2026-10-31 (round 7: is the limit really 6/5? `theory/gap_lower_bound.tex`, `sec:hclower`, `gap_lower.py`, `degree_scan.py`), Adam Auditor
+
+*Scope:
+- `theory/gap_lower_bound.tex` (all of it, line by line);
+- `theory_working_notes.tex` `sec:hclower` (l.1103–1277);
+- `gap_lower.py` (read in full, not run, because it writes into `results/`);
+- `results/gap_lower.json`;
+- `degree_scan.py` (catalogue and solver) and `results/degree_scan.json`;
+- the Theorist's and the degree-scan reports.
+
+Scratch: session scratchpad `audit/limit/`. All code is my own, with one exception: `s5b` takes its edge lists from `degree_scan.catalogue`. I edited nothing except this file. Per the brief I did not touch `notes.md` or `TASKS.md`, so **nobody is notified by this entry; the Manager must file the follow-up.***
+
+**Verdict: r = 6/5 survives. I treated it as a hypothesis to refute and could not refute it.**
+- **The limit is proved.** lim R_m = 6/5 with coefficient exactly 12/25 [D]. I checked every step of `lem:glwalsh`, `prop:gltri`, `thm:glperron`, `prop:glcw`, `thm:gliso`, `prop:gljinf`, `prop:gltrunc`, `thm:gluniv`, `lem:glident`, `thm:glupper`, `thm:glsharp` and `prop:hclimit` by hand, and I found no gap. The mirror and the bulk are handled correctly (see below).
+- **The user's premise is half right.** 6/5 is not special to K_n; every regular family with d → ∞ and hypothesis (E) has it. The hypercube differs at the next order, and the correction is 1/log₂n.
+- **New, independent of the Walsh route.** A Rayleigh–Ritz calculation in the φ_S basis gives a rigorous *upper* bound on R_m that is tighter than every upper bound in the document. It also lands inside every certified bracket (F-hc-58).
+
+| m | n | R_m certified lower | R_m ≤ (φ-Ritz, this audit) | m × deficit ≥ | document's upper |
+|---|---|---|---|---|---|
+| 5 | 32 | 1.05863 (exact) | 1.058678 | 0.7066 | 1.06040 |
+| 6 | 64 | 1.09080 | 1.091319 | 0.6521 | 1.09259 |
+| 7 | 128 | 1.11070 | 1.111546 | 0.6192 | 1.11464 |
+| 8 | 256 | 1.12382 | 1.125378 | 0.5970 | 1.13334 |
+| 9 | 512 | 1.13418 | 1.135451 | 0.5809 | 1.14305 |
+| 10 | 1024 | 1.14205 | 1.143121 | 0.5688 | 1.15047 |
+| 16 | 65536 | 1.15648 (J) | 1.166773 | 0.5316 | 1.16844 |
+| 24 | 1.7e7 | 1.17197 (J) | 1.178618 | 0.5132 | 1.17931 |
+| 32 | 4.3e9 | not computed (`iso` stops at 24) | 1.184237 | 0.5044 | not in table |
+
+The Ritz column is certified up to float round-off, the same standard as the document's. The lower column is `gap_lower.json`. At m = 5 the Ritz value is 4.8e-5 above the exact value; k = 4 → 5 moves it by 6e-5 at m = 6 and 2e-7 at m = 16. So these are also near-exact estimates [approximate].
+
+**One finding is blocking, for one sentence only.** F-hc-55: the stated reason K_n-by-K_{n-1} fails uses a wrong constant. No theorem depends on it. Another finding is major: c is not a function of τ, and the "no reachable graph" claim is false (F-hc-56). The rest are minor or bookkeeping.
+
+## Gates and checks run
+
+| claim | what I ran | result |
+|---|---|---|
+| `lem:glwalsh`, `prop:gltri`, `thm:glperron`, `thm:gliso`, `cor:glmincut` | `s1`: own K_e from the pair rule; 7 graphs including two irregular; uniform and Dirichlet μ; q = 2, 3, 5 (42 cases) | Walsh identity ≤ 1.1e-16; spec(W_T) = non-unit spec(K) ≤ 6.8e-15 (n ≤ 7); ρ = even top ≤ 1e-10; odd ≤ even; λ₁ ≤ ρ(J); both min-cut sides: 42/42 [exact float] |
+| `prop:gleq` closed forms, path degeneracy | `s1`: C_n, P_n, n = 5..9, q = 2, 3, 7, against dense class tops | Forms ≤ 2.4e-15. Path even − odd ≤ 4.2e-15, and also with random μ [exact float] |
+| `lem:glident`, `thm:glupper` | Expanded by hand. `s6`: Frucht graph (no symmetry) at 4000 random (A, c, γ); all 4094 subsets | Identity 2.4e-14. I₀ equals the closed form. max S = 0 ≤ 0 [exact float] |
+| `thm:glsharp`, `prop:hclimit`(c) | By hand, every inequality: τ ≥ 1.1ε, I₀ ≥ −0.96γ, the θ split, C_A + C_O ≤ t·C(w,2), the assembly with δ = 1.6Xn c^{n/2}, ε = 7.6/m², B ≥ 0.072m³ | All hold. 1.1·0.3·7.6 = 2.508 ≥ 2.496, so ε = 7.6/m² is tight at m = 16 |
+| Collatz–Wielandt direction, thm:gluniv and thm:glsharp shapes | `s6`: exhaustive on Q₄, all 65534 subsets, c = 0.51..0.9 and four (ε, γ) | min Uh/h ≤ X_true = 1.96864 every time. A flipped inequality would have fired |
+| Lead A: cover identity | `s2`: (m−1)H = Σ_l H_{−l} on a random vector, m = 3, 4, both classes | ≤ 1.1e-13 |
+| Lead A: kernel, rank | `s2`: eigsh of H_{−l}, class-restricted | dim ker = 2 in each class, so rank 1 beyond the global kernel. ‖H_{−l} r‖ ≤ 1.5e-15. ‖Π_l u‖² = ⟨r,u⟩² exactly |
+| Lead A: closed forms b, Var | `s2`: r centred and normalised in the class, against the Fraction forms | m = 3 even: 2.41882353, 0.95614671; m = 4 even: 4.80014649, 1.91997070; both equal [exact]. Naive 3n/10, 3n/25 differ only by the conditioning |
+| Lead A: the leak | `s2` | Σ_l‖Π_l u‖² = 0.77267 (m=3 even), 0.04582 (m=4 even), 0 to 1e-26 (odd). Bound 1.880, 0.958. Σ_l‖E′_l u‖² = 1.6197, 2.5296 (even), 1.9613, 2.4841 (odd). K_n analogue Σ_v‖E′_v u‖² = 6.587, 11.753, 20.146 at n = 6, 8, 10 [exact float] |
+| Lead A: ε_m and r | `s2`: own class-exact ε, product to m = 61 | ε₅..₇ = 0.08815, 0.03156, 0.01313; nε₁₀ = 1.387 → 4/3. r ≥ 0.848067 (m=4), 1.000267 (m=5). The recursion alone also gives existence of the limit: R_m/∏(1−ε_j) is non-decreasing and bounded |
+| Cluster brackets | `s4`: own numba canonicaliser, BFS, U, tail. (m,W) = (4,4–6), (5,5–7), (6,5–6), (7,5), (8,5), (9,5) | Orbit counts equal. R_upper equal to 8 digits. R_lower equal to ≤ 1e-8 for m ≥ 5. m = 4 differs, see F-hc-61 |
+| Hybrid certificate on every set | `s4b`: own h, including mirror and tail, m = 4, W = 4, 5, 6, all 65534 subsets; m = 5, 6 on 9000 random, growth, subcube, ball sets at every level | min Uh/h = certificate X to 8 digits, no violation. It is attained in the bulk (|A| = 8, 9; |A| = 32 at m = 6), as the J tail predicts |
+| φ-Ritz route | `s3`: orbit-lumped φ_S basis, |S| ≤ k, own canonicaliser | Reproduces `prop:glphi`(c) at Q₃: 1.2, 0.95602, 0.88040, 0.82227, 0.74658. Orbit counts equal the cluster's (m=4: 30, 57; m=5: 63, 194; m=6: 623) |
+| c₁, c₂ | `s3b`: φ-Ritz at m = 256..8192; Richardson in 1/m, not a fit. Also by hand: U₁, U₀ on w, i, Ch, C_O | k=2: c₂ = 0.6144. k=3,4,5: **0.742400** (464/625 = 0.7424). m×deficit → 0.48. By hand: x = 1.856, y = 1.28, z = 0.48, Λ₁ = −232/625 [formal + V] |
+| c₃ (not computed upstream) | `s3b`, `s3c` | c₃ ≈ +1.19 in the deficit [approximate, k=4,5 agree to 4 digits]. It gives the document's "negative m⁻³ term". Residual vs m implies c₄ ≈ 2.2–3.3 |
+| J chain | `s6`: own Dirichlet tridiagonal, Harper brute-forced at m = 4 | R_J = 1.014645, 1.057962, 1.125614, 1.156477, 1.171966 at m = 5, 6, 10, 16, 24, equal to JSON |
+| K_n, star, forest | `s6`, `s5` | 1.06342, 1.12707, 1.14080, 1.17162, 1.199216 at n = 12, 16, 18, 32, 1024. Star n=10: 0.6427 (J), 0.7510 (exact). Forest: 0.8678, 0.9842, 1.0738, 1.1441 |
+| Degree scan, independent route | `s5`, `s5b`: Perron root of W_T by own numba matvec, against label kernel + `shared.solvers`. Own Clebsch, Shrikhande, K₈,₈, K₂□K₈, circ(1,2), K₁₆; K₈,₈ also by the exact (x,y) chain | R = 1.0447483023, 1.0473670220, 1.1013001777, 0.9954037766, 0.7868511150, 1.1270660993: ≤ 1.1e-12, except K₂□K₈ at 8.2e-11. All 143 by catalogue: 140 agree to 1e-8; 3 differ, see F-hc-59 |
+
+## Claims I tried to refute (all survived)
+- **The mirror.** h(A) = g(|A|) + g(n−|A|) needs h(V) = 0 and h(∅) = 0 at true values. Both directions were checked: thm:gluniv and thm:glsharp benefit from the true values ("only increases"). thm:glupper pays for them on singletons and co-singletons, and 1.6·g(V) ≤ 3n2⁻ⁿ holds because γd ≤ 1.7 at d ≥ 2.
+- **The bulk.** thm:gluniv's w ≥ w_K branch needs b ≥ Kd up to n/2. On Q_m, b ≥ w(m − log₂w) is concave, so its minimum is at an endpoint, and (E) holds with w_K = 2K for m ≥ 2 log₂(2K). In the hybrid certificate the half-cube level has the reflecting t, and it is the tightest level at m = 6.
+- **thm:gluniv's w < w_K branch.** b ≥ dw − w(w−1) needs nothing else, and the mirror part is smaller by n c^{n−2w_K}. n → ∞ follows from d → ∞.
+- **ρ < 1 and the eigenvector.** K(Σ y_A Z_A) has equal coefficients on 1 and Z only because y is complement-symmetric. That is why the argument gives the even class and says nothing about the odd one. The caveat in `rem:glcaveats` is right.
+- **Reducibility.** Perron–Frobenius without irreducibility gives ρ and a non-negative left vector, which is all that is used. Prefix and suffix on the path are closed classes, so their indicators give left eigenvectors of both complement parities. That proves even = odd exactly.
+- **Orbit completeness and lumping.** BFS adds every vertex to every rep, and the canonical form is complete: row perms within equal keys, column complement, column sort. U is row-lumped, so no multiplicity enters (C1 class 1 cannot occur).
+- **The hybrid's float path.** `tail_ratio`'s rescale can underflow t near n/2 to 0. Only the last two values and z are used, so this is harmless.
+- **Lead A end to end, including r orthonormalised against {1, Z}.** On the half-cube the mean is 2^{1−n/2} and the code does centre. The defect is on K_n, not here (F-hc-55).
+- **Odd class in `prop:hclimit`(e).** thm:gbw2 gives R_odd < 6/5 for n ≥ 9, and thm:glperron gives R_odd ≥ R_even. Both are needed and both are cited.
+
+### [correctness] F-hc-55 — the stated reason K_n-by-K_{n-1} fails is wrong: the extra kernel has energy (4/5)(n−1), not (3/5)(n−1). The denominator does not vanish, and the leak IS bounded a priori — OPEN (blocking: a wrong constant in a stated reason; no theorem depends on it)
+**Where:** `theory/gap_lower_bound.tex` l.499–503; the same claim in the Theorist's report ("the extra kernel has the same energy as μ"); the pointer at notes l.1234.
+
+**Finding.** This is the project's signature failure: the conclusion is right and the reason is wrong.
+- The vector r must be centred. Z_v has mean ½, so r = (Z_v − ½)/(√3/2) = φ_v. Then ⟨r,Hr⟩ = (4/5)(n−1). The value (3/5)(n−1) is the *uncentred* ⟨Z_v,HZ_v⟩ with ‖Z_v‖ = 1, which is off by the factor 1/(3/4).
+- The half-cube never shows this, because its mean is exponentially small. The code centres correctly for the half-cube, and the K_n sentence was not produced by that code.
+- `s2`, even class [exact float]:
+
+| n | μ | (3/5)(n−1) | ⟨Z_v,HZ_v⟩ uncentred | (4/5)(n−1) | ⟨r,Hr⟩ | Var | n·Var/(⟨r,Hr⟩−μ)² | exact Σ |
+|---|---|---|---|---|---|---|---|---|
+| 6 | 2.25399 | 3.0 | 2.9077 | 4.0 | 4.00293 | 0.94134 | 1.85 | 1.11525 |
+| 8 | 3.29175 | 4.2 | 4.1673 | 5.6 | 5.60026 | 1.19768 | 1.80 | 0.88514 |
+| 10 | 4.52327 | 5.4 | 5.3895 | 7.2 | 7.20002 | 1.47364 | 2.06 | 0.81102 |
+
+- So β − μ ≥ (1/5)(n−1) > 0, and Var → (4/25)(n−1). Chebyshev gives Σ ≲ 4n/(n−1) at μ ≤ (3/5)(n−1), up to exponentially small class corrections. "Nothing bounds it a priori" is false.
+- **The real reason.** In this cover ν = n−2 and M = n, so R_n ≥ R_{n−1}(n−Σ)/(n−1). A non-decaying recursion needs Σ_n (Σ(n)−1)/n < ∞, roughly Σ(n) ≤ 1. The Chebyshev bound of about 4 gives R_n ≥ R_{n−1}(1 − 3/(n−1)), whose product decays like n⁻³. The exact Σ < 1 at n = 8, 10 would be enough. So the route fails because the bound is a constant factor too weak, not because of a resonance.
+
+**Suggested fix.** Replace l.499–503 with:
+
+> **It does not close for $K_n$ by $K_{n-1}$.** There the extra kernel is $\{1,Z_v\}$, and after centring it has energy $\frac45(n-1)$, not $\mu\le\frac35(n-1)$. So $\sum_C\|\Pi_Cu\|^2\lesssim4$, while the cover gives $R_n\ge R_{n-1}(n-\sum_C\|\Pi_Cu\|^2)/(n-1)$. That needs $\sum_C\|\Pi_Cu\|^2\lesssim1$. The bound is too weak by a constant factor, and the product decays as $n^{-3}$. \textbf{[VERIFIED]} $\sum_C\|\Pi_Cu\|^2=1.115,0.885,0.811$ at $n=6,8,10$.
+
+Change the report line to match.
+
+### [correctness] F-hc-56 — c is not a function of τ. `rem:glfirst`'s "no reachable graph tests it" and "agreeing only at the endpoints" are false as read, and a spectral form fits all five families — OPEN (major)
+**Where:** `theory/gap_lower_bound.tex` l.460–471; `theory/README.md` new row; the report's "Conjectured or formal" bullet; the `c(τ)` column in the degree-scan table.
+
+**Finding.**
+- **τ = 1/2, H(2,k) = K_k□K_k.** φ-Ritz with k = 2, 3, 4 is stable (`s7`). d·deficit = 0.60206, 0.60051, 0.60013, 0.60003 at k = 256..16384 [Ritz, so a rigorous lower bound on the deficit; near-exact]. The limit is 0.600 = 12/(25−10τ), and the quasi-random formula would give 0.640. So `prop:gbdeg2`'s value is attained at an interior τ.
+- **τ = 0, K_{d,d}, t = d.** Exact (x,y) chain: d·deficit = 0.58695, 0.57906, 0.57522, 0.57331, 0.57237 at d = 64..1024. One Richardson step gives 0.57142, and order-by-order by hand gives Λ₀ = −2/7, so c = **4/7**, not 12/25. So τ = 0 alone does not give 12/25. This is what the hypothesis t = o(d) is for, and it upgrades the report's (D)(iii) from "expected" to a number.
+- **τ = 1/2, Paley parameters.** The degree-≤2 all-pairs trial gives 0.64000 (3×3 block at p = 1e8 scale). So 0.64 is reachable and is a floor on a real family; it needs the non-adjacent pair orbit that `prop:gbdeg2`'s trial omits.
+- **Why.** Solving the pair amplitudes at leading order in 1/d, from d g − (1/5)(A g + g A) = (2√3/5)A, gives
+
+  c(G) = (12/25) · (1/n) Σ_s a_s² / (d − (2/5) a_s), with a_s the adjacency eigenvalues. **[D, formal]** (derived here, no remainder).
+
+  It returns 12/25 on Q_m (0.49448, 0.48361 at m = 16, 64), 4/5 on K_n, 4/7 on K_{d,d}, 0.600 on H(2,k) and (12/25)(1+1/3) = 0.64 on quasi-random τ = ½.
+- It expands as (12/25)[1 + (2/5)tr A³/(nd²) + (4/25) tr A⁴/(nd³) + …], so the first correction is τ and the second is the 4-cycle count. That is exactly why t = o(d) is the condition, and why triangles alone cannot fix c.
+- The quasi-random line is the special case with only a₁ = d outside the bulk.
+
+**Suggested fix.**
+- Keep (12/25)(1+2τ/3), but say it is the quasi-random case. Replace "agreeing only at the endpoints" with "a floor; attained on H(2,k) at τ = ½ [V], and by c(G) on H(D,k) at τ = 1/D [formal]".
+- Delete "no reachable graph tests it".
+- Add c(G), tagged [D, formal], with the five families as [V]. K_{d,d} is the cleanest case because it has an exact chain.
+- In the degree-scan table, do not read the `c(τ)` column as a prediction: it is a floor.
+
+### [correctness] F-hc-57 — "the constant improves to 3.45 as m → ∞": nothing in the proof or the code produces 3.45 — OPEN (minor)
+**Where:** notes l.1134.
+
+**Finding.** The proof's condition at large m is (1−θ) m² τ ≥ 2.496, with τ → 1.2ε and θ → 0. So κ → 2.08 and (8/5)κ → **3.33** [exact arithmetic; `s6`: 3.3808, 3.3325, 3.3282 at m = 1024, 16384, 2²⁰]. With the theorem's stated τ ≥ 1.1ε it is 3.63. 3.45 is a true bound for large m, because it is above 3.33, so nothing wrong follows. The value is simply unsourced.
+
+**Suggested fix:** write 10/3, or delete the sentence.
+
+### [correctness] F-hc-58 — upgrade: a tighter rigorous upper column. "Inside the bracket at m = 8, 9, 10" is an artefact of the bracket's width, and "(d) is better at every m" is too strong — OPEN (minor)
+**Where:** notes l.1190–1221 and l.1232–1233; `gap_lower_bound.tex` l.503–505.
+
+**Finding.**
+1. **Rigorous route.** The φ_S orbit sums with |S| ≤ k span a subspace orthogonal to 1. Its overlap with the centred Z satisfies δ² = Σ_{j≤k} C(n,j)3^j/(4ⁿ−1), which is 2.8e-12 at m = 5 and 5.6e-30 at m = 6. So μ_true ≤ X_V/(1−δ²), by Rayleigh on the vector with Z removed. That makes the "Pauli truncation is not a bound" of `prop:glphi`(c) precise: it fails only through δ, which matters at m = 3 and is negligible from m = 5. The table at the top of this entry is k = 5 with depth 7 (m ≥ 7 is depth-limited; still a subspace). It is near-exact: 482 orbits suffice at any m.
+2. **The series.** The 2-term series exceeds this rigorous upper bound at *every* m = 5..32 (1.1284 > 1.12538 at m = 8; 1.14458 > 1.14312 at m = 10; 1.18428 > 1.18424 at m = 32). So "falls inside at m = 8, 9, 10" means only that the bracket was wide. With c₃ ≈ 1.19 the remainder is 2.5e-3, 2.7e-4, 2e-6 at m = 6, 10, 32 [approximate].
+3. **"(d) is better at every m" / "superseded on every family".** True for the recursion seeded at m = 4 or 5. Seeded from a certified row it beats J from m = 8: R₇ ≥ 1.110696 gives R₈ ≥ 1.10411, against J's 1.10249; also 1.12067 vs 1.11562 at m = 9 and 1.13264 vs 1.12561 at m = 10 [arithmetic on certified inputs]. The cluster certificate beats both. "On every family" is unsupported: J needs a profile, and Hamming graphs were not compared.
+
+**Suggested fix.**
+- Add the Ritz column (port `s3_phi_series.py`; 480 orbits, seconds) to `--stage cluster` as the upper side, keeping the W_T value as well. Then m·deficit gets a monotone column toward 0.48.
+- Reword the series paragraph: "above R_m at every m tested; negative m⁻³ term, c₃ ≈ 1.19 [approximate]".
+- Change (d) to "better than the seeded recursion at every m", and "superseded on every family" to "superseded on the cube".
+
+### [correctness] F-hc-59 — `degree_scan.py` does not regenerate `degree_scan.json`: 6 of 143 records came from an earlier sampler, and no record stores its edges — OPEN (minor, provenance)
+**Where:** `degree_scan.py` `g_random_bipartite_regular` (the `comp` branch); `gap_lower.py` `stage_scan` (rebuilds edges from the catalogue and pairs them with the stored R).
+
+**Finding.**
+- `params.seed_used` differs from a fresh `catalogue` call on: n12/bip_rr_d4_s101, n12/bip_rr_d4_s102, n12/bip_rr_d5_s101, n12/bip_rr_d5_s102, n16/bip_rr_d5_s101, n16/bip_rr_d5_s102 (e.g. 116102 stored vs 2102 now).
+- The direct path (no `comp`) at the stored seed reproduces every stored R to ≤ 3e-12 [V, Walsh route], so **the stored numbers are right, for graphs the current code no longer builds.**
+- The current code gives different graphs: R = 0.93398 vs 0.93745 (n12 s102), 1.03604 vs 1.03648, 1.03694 vs 1.03728 (n16). That is a shift of up to 3.5e-3.
+- `stage_scan` therefore pairs a stored R with a possibly different graph. Effect: none measured. I rebuilt J on the true six graphs and the R_J and ratios equal the stored ones (0.8977, 0.8977, 0.9560, 0.9560, 0.9261, 0.9254). So "ratio 0.707–1.0" and "0 violations" stand.
+- The n = 16 "0.78–0.84 at d = 5" range is unaffected.
+- No code version is stamped, so the JSON cannot say which sampler produced a record (C24's "edited to agree" shape).
+
+**Suggested fix:** store the edge list or a hash in each record, assert `seed_used` equality in `stage_scan`, and re-run those six keys so that the JSON and the code agree.
+
+### [correctness] F-hc-60 — overtaken statements still read as live, and `sec:glopen`'s list is incomplete — OPEN (major until swept; do after F-hc-55, 56)
+**Where and what.** `sec:glopen` lists most of these as "not edited here". Those already listed:
+- `gap_upper_bound.tex` l.41, the first two bullets of its §Open, and the `prop:gbdeg2` status paragraph;
+- notes l.74–81 (`prop:hcbounds`(d)), l.85–86 ("No lower bound … [GUARD]"), the Conjecture in `sec:hcdeficit`;
+- `theory/README.md` l.24 "No lower bound on any gap".
+
+**Missing from the list:**
+- notes l.111 ("class tops only conditionally"; for the even top this is now unconditional);
+- notes l.282 ("c and the limit are tagged [GUARD]");
+- notes l.648 ("Open. (i) A lower bound on the gap, and the limit r");
+- `pattern_walk_tight.md` l.138 ("r = 6/5 is the load-bearing conjecture");
+- the `summary_table` hypercube gap cell, which must carry the 1/log₂n correction: r = 1.20 is a limit, and R₅ = 1.0586, R₁₀ ≤ 1.1431.
+
+**Stays conditional, do not sweep:** the odd member at n = 32. Notes l.445, 488, 536–538, 562, 613 and 1060 use δ_Q(32) and pair quantities, which need the odd class top. That is pinned only to 7.6e-8 (`prop:hclimit`(a)). Sweep the even member only.
+
+**Finding.** A file that says "[D]" at l.1120 and "[GUARD]" at l.85 is the first recorded incident's shape, and a reader who stops at §1 gets the wrong status. This matters more here because `sec:hcgap` is the first section.
+
+**Suggested fix:** after F-hc-55 and 56 land, sweep in one commit and add the five missing items to `sec:glopen`'s list. `pattern_walk_tight.md` and `summary_table` belong to the coordinator.
+
+### [correctness] F-hc-61 — wording and tags (bundle) — OPEN (minor)
+- **"Forest profile … a bound for sets small against the girth" (l.354–355).** State the direction. It is an upper bound on R_J, not a bound on R: Q₄ has exact 0.98432 above the d = 4 forest value 0.98416. Its `[VERIFIED]` certifies arithmetic only.
+- **Exponents.** The report says residuals "scale as 1/m and 1/m² (measured exponents 1.9986 and 3.9984)". Those are log₂ of the fall over a factor 4 in m, so the exponents are 0.9993 and 1.9992. The tex (l.1182) is right. `stage_series`' final print says "expect … −1, −2": it should say 2, 4.
+- **`hybrid`'s fixed point.** Six iterations do not converge at m = 4: JSON R_lower = 0.78808, 0.93460, 0.95163 at W = 4, 5, 6, against converged 0.92094, 0.94008, 0.95172 (`s4`, brute-force verified). Valid but loose, and not quoted. For m ≥ 5 the JSON equals the converged value to ≤ 1e-8. Add a convergence assert.
+- **`degree_scan` label.** "weight chain … conditional on a symmetric top" for K_n at n > 18 is now unconditional in the even class, by `cor:glconseq`(c). Relabel.
+- **Report.** "21 cases … plus Petersen and brickwork": Petersen is among the 21.
+- **Table rounding.** Lower bounds are rounded up in the last digit (1.110696 → 1.11070, 1.142045 → 1.14205). Round lower bounds down and upper bounds up (1.114642 → 1.11464 and 1.133342 → 1.13334 go the wrong way).
+
+## Not checked (round 7)
+- **The largest cluster rows.** I did not rebuild (6,7), (6,8), (7,6), (7,7), (8,6), (9,6), (10,5), (10,6): my Python BFS hit the 600 s cap at (6,7). So the table's actual lower values at m = 6..10 are reproduced only in the sense that the same code path matched at smaller (m,W), and that each lower value lies below my Ritz upper. Their code was not re-run, because `merge` writes into `results/`.
+- **Float round-off in "certified".** Neither they nor I used interval arithmetic.
+- **`thm:glsharp` numerically at m ≥ 16.** Hand-checked only. I did not re-run the adversary, and the theorem does not need it.
+- **Product and brickwork layers (`prop:gltri`, `cor:glconseq` last line).** Algebra read; not re-run numerically.
+- **Harper's theorem.** [I], brute-forced only at m = 4.
+- **c(G) of F-hc-56.** No remainder bound. H(2,k) and K_{d,d} are numerics. Paley is at degree ≤ 2 from its parameters, with no degree-3 check and no actual Paley graph.
+- **c₃ and c₄** are numerical estimates, not derived.
+- **`rem:glfirst`'s general-q formula.** Re-derived by hand; not run.
+- **`rem:planetaxonomy`'s reflection-parity reading of the path.** I confirmed only that the even and odd tops coincide.
+- **The odd class top at n = 32.** Pinned to 7.6e-8 by the two values, and no closer.

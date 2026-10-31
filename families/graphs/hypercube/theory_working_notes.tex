@@ -74,16 +74,17 @@ both classes, as $m\to\infty$,
 \tfrac65-n(1-\lambda_1)\;\ge\;\frac{12/25}{m}\,\big(1+O(1/m)\big).
 \]
 This is \texttt{prop:gbdeg2} with $d=m$ and no triangles, plus the
-parity-conditioning step (an $O(\mathrm{poly}(n)2^{-n})$ perturbation, constant
-not made explicit; \S\ref{sec:hcprod}). An upper bound on the gap is a
+parity-conditioning step (an $O(\mathrm{poly}(n)2^{-n})$ perturbation; the constant is
+made explicit, $3n2^{-n}$, in Prop.~\ref{prop:hclimit}(b)). An upper bound on the gap is a
 \emph{lower} bound on the deficit. So any claimed approach to $6/5$ faster than
 $1/m=1/\log_2n$ is refuted, whether $O(1/n)$, $O(1/m^2)$ or exponentially
 small.
 \end{enumerate}
 \end{proposition}
 
-\paragraph{Not proved.} No lower bound on the gap is known at any $m$. The
-limit $n(1-\lambda_1)\to6/5$ is \textbf{[GUARD]} (\S\ref{sec:hcdeficit}).
+\paragraph{Lower bounds.} This subsection lists upper bounds only. The lower
+bounds, and the limit $n(1-\lambda_1)\to6/5$ with coefficient exactly $12/25$, are
+\textbf{[D]}: Prop.~\ref{prop:hclimit}.
 
 \subsection{Exact class tops}
 
@@ -107,9 +108,10 @@ $\le5\times10^{-14}$. They match the brief's values. For $m=5$ they are the
 tops of the \emph{Aut-invariant} sector, from the cached
 \texttt{lumped\_aut} chains \textbf{[V]}. The chain gates pass: detailed
 balance $2.7\times10^{-20}$, the orbit sizes sum to $2^{31}$, and the top
-agrees with \texttt{lumped\_aut\_n32.json} to $3\times10^{-15}$. They are class
-tops only \emph{conditionally} (F-hc-13), because \textbf{the class top need
-not be Aut-invariant}. At $m=2$ odd it is not (F-hc-19): its top eigenspace has
+agrees with \texttt{lumped\_aut\_n32.json} to $3\times10^{-15}$. The even value is the
+class top unconditionally (Prop.~\ref{prop:hclimit}(a)). The odd value is a class
+top only \emph{conditionally} (F-hc-13), because \textbf{the odd class top need
+not be Aut-invariant}. At $m=2$ it is not (F-hc-19): its top eigenspace has
 zero overlap with every Aut-invariant function (overlap table in \S\ref{sec:hctrials},
 row $m=2$).
 
@@ -259,12 +261,11 @@ $m$ & exact $m\cdot$deficit (even / odd) & bound side: $V_2$ & $V_3$\\
 \end{tabular}
 \end{center}
 
-\paragraph{Conjecture [GUARD].} $n(1-\lambda_1)\to\frac65$, with deficit
-$\sim c/m$ and $c\ge\frac{12}{25}$. Neither the limit nor the $c/m$ form follows
-from any upper bound. $c=\frac{12}{25}$ exactly would need degree $\ge3$ to enter
-only at $O(m^{-2})$. At $m=5$, $V_3$ moves the bound from $0.622$ to $0.695$:
-that is evidence neither way about the order. \textbf{Do not fit} an order or
-a $c$ to the three exact points. On $K_n$ the degree-two coefficient
+\paragraph{Status: the former conjecture is proved.} $n(1-\lambda_1)\to\frac65$, with
+deficit $\sim c/m$ and $c=\frac{12}{25}$ exactly, is \textbf{[D]}
+(Prop.~\ref{prop:hclimit}). Degree $\ge3$ enters only at $O(m^{-2})$. At $m=5$, $V_3$
+moves the bound from $0.622$ to $0.695$, because $O(m^{-2})$ is not small there.
+\textbf{Do not fit} an order or a $c$ to the three exact points. On $K_n$ the degree-two coefficient
 $c(1)=\frac45$ is the whole $1/n$ term (\texttt{prop:gbdeg2}, coverage). That
 is a different graph and is not evidence here.
 
@@ -279,9 +280,10 @@ independently ($K_n$ odd values, $n=2$, PM).
 $m\ge4$ only, and the table of parity-exact values is used at $m\le3$. Agreed.
 The mechanism is the between-class variance under $\nu$.
 \item \textbf{F-hc-18:} Prop.~\ref{prop:hcbounds}(d) and
-\S\ref{sec:hcdeficit}. $c=\frac{12}{25}$ and the limit are tagged [GUARD].
-Agreed. Addition: the same expansion with triangle density $\tau$ gives
-$c(\tau)=12/(25-10\tau)$, which reproduces $K_n$'s measured $4/(5n)$.
+\S\ref{sec:hcdeficit}. $c=\frac{12}{25}$ and the limit were tagged [GUARD];
+both are now \textbf{[D]} (Prop.~\ref{prop:hclimit}). Addition: the same expansion with
+triangle density $\tau$ gives $c(\tau)=12/(25-10\tau)$, which reproduces $K_n$'s measured
+$4/(5n)$. That is a floor in general, not the value: \texttt{prop:glspec}.
 \item \textbf{F-hc-19} is not ours (\texttt{lumped\_aut} status string), but the
 table above already carries its correction.
 \item \textbf{F-hc-28:} agreed. The range-less ``never about each class'' is
@@ -346,7 +348,8 @@ T_{\rm reach}(\varepsilon)\;\ge\;\frac{\ln(c_1(b)/\varepsilon)}{\ln(1/\lambda_1)
 where the second step uses Prop.~\ref{prop:hcbounds}(a) (even class; mixed via
 \texttt{prop:mixedparity}). The two diagonal rows (anticoncentration, strong
 relative) therefore have coefficient $\ge p\cdot\frac56$ or $\ge\ln4\cdot\frac56$,
-\emph{given} the amplitude's power or base. Equality needs the [GUARD] $r=\frac65$.
+\emph{given} the amplitude's power or base. Equality needs $r=\frac65$, which is now
+\textbf{[D]} (Prop.~\ref{prop:hclimit}).
 For $L^1$ rows there is no such bound, since the readout is not single-signed.
 \end{proposition}
 
@@ -625,7 +628,7 @@ dense (\texttt{hc\_z32}) to $8\times10^{-13}$.}
 \toprule
 row & readout, label & form & coefficient & evidence\\
 \midrule
-gap, $r$ & --- & --- & $\frac65$ & [GUARD]; $n(1-\lambda_1)<\frac65$ [D]\\
+gap, $r$ & --- & --- & $\frac65$ & limit [D], Prop.~\ref{prop:hclimit}, reached as $1/\log_2n$; $n(1-\lambda_1)<\frac65$ [D]\\
 anticoncentration & diag, $0$ & $\ln n$ & $1/r=0.83$ & cond.\ $r$ + $K_n$-analogue $p=1$ (trend $n\le32$); $\ge$ [D] given $p$\\
 weak additive & $L^1$, $0$ & $\ln n$ & $\frac12/r=0.42$ & cond.\ $r$ + $K_n$-analogue $p=\frac12$ (trend $n\le32$)\\
 weak measurable & $=$ weak add.\ & & & \texttt{prop:meas} ($k=2$ only)\\
@@ -637,7 +640,8 @@ strong relative & diag $=$ rel, single-zero & $n$ & $\ln4/r=1.16$ & form [D] (Pr
 \end{tabular}
 \end{center}
 
-\noindent All cells except strong additive/measurable (now partial) are UNSURE in the draft, with reasons. Order of limits: $n$
+\noindent ``cond.\ $r$'' in the table is discharged by Prop.~\ref{prop:hclimit}; the row's other conditions stand. The JSON draft still says [GUARD] for $r$.
+All cells except strong additive/measurable (now partial) are UNSURE in the draft, with reasons. Order of limits: $n$
 first at fixed $\varepsilon$ (PATTERN~2). For the strong-additive row this
 matters in shape: $\varepsilon$ first resolves the pair and gives an exponential
 amplitude ($2829$ at $n=16$), i.e.\ form $n$ (item~3 of the walk).
@@ -645,7 +649,7 @@ amplitude ($2829$ at $n=16$), i.e.\ form $n$ (item~3 of the walk).
 gates/site picks up $+p\,c\ln2/r^2$, an $O(1)$ term. With the $m=5$ value
 $c\approx0.71$, used only for illustration, that is $0.34p$.
 
-\paragraph{Open.} (i) A lower bound on the gap, and the limit $r$. (ii) The
+\paragraph{Open.} (i) Closed: the gap limit is Prop.~\ref{prop:hclimit}. (ii) The
 amplitude power on $Q_m$ for the $b=0$ rows. That needs a pointwise statement at
 $y=0$; no $L^2$ argument reaches it. (iii) $\theta=e^{-o(n)}$, e.g.\ via
 $ng_2>\frac65+\delta$ in Prop.~\ref{prop:hcthetalb}. (iv) The strong-additive row.
@@ -1028,7 +1032,7 @@ $\Delta$ with mean-field spacing:
 \frac Tn=K_{\rm SA}\ln n+\frac{\ln\ln n+\ln(1/\varepsilon)+O(1)}{r+h},\qquad
 K_{\rm SA}=\frac{1+p_b+q}{r},\qquad h=\tfrac45\big(1-2^{-2q}\big),
 \]
-with $r=\frac65$ [GUARD]. The subleading coefficient is $1/(r+h)$, not $1/r$,
+with $r=\frac65$ \textbf{[D]} (Prop.~\ref{prop:hclimit}); the form itself stays [GUARD]. The subleading coefficient is $1/(r+h)$, not $1/r$,
 because on this path the ladder factor $(1+\beta^2e^{-8T/(5mn)})^{m/2}$ still
 depends on $T$: expanding about $T/n=Km\ln2$ gives an extra decay rate $h$. On
 the opposite path ($\varepsilon\to0$ at fixed $n$) the ladder decays away, $q$
@@ -1098,5 +1102,190 @@ the strong-relative ladder statement. (iv) $\delta_k$ and $A_{{\rm mem},k}$ at
 large $m$, which fix $\beta$. (v) The variational floor of
 Prop.~\ref{prop:hcthetalb} per shell, which needs the shell's second
 invariant level.
+
+%% ===================================================================
+\section{Gap lower bounds: the limit is \texorpdfstring{$6/5$}{6/5}, reached slowly}
+\label{sec:hclower}
+
+Script \texttt{gap\_lower.py} $\to$ \texttt{results/gap\_lower.json}. General
+statements are in \texttt{theory/gap\_lower\_bound.tex} (pointers, not copies).
+$R_m=n(1-\lambda_1)$ is the slowest class.
+
+\textbf{Summary.} $6/5$ is the $K_n$ limit, and it is \emph{also} the $Q_m$ limit:
+\textbf{[D]}. It is the limit of every regular family with growing degree and mild
+expansion (\texttt{thm:gluniv}), so it was never a complete-graph constant. The
+hypercube differs at the next order, and strongly: $R_m=\frac65-\frac{12}{25\,m}+O(m^{-2})$
+against $K_n$'s $\frac65-\frac{4}{5n}$. In $n$ that is $1/\log_2n$ against $1/n$. At
+$n=32$ the two are $1.0586$ and $1.1716$. So at every reachable size the hypercube
+is well below $6/5$.
+
+\subsection{What is proved}
+
+\begin{proposition}[gap on $Q_m$]\label{prop:hclimit}
+\textbf{[D]} Licences: Fact~1 of \texttt{gap\_upper\_bound.tex} (one-layer \textbf{A6}),
+\textbf{A7} ($Q_m$ is connected, Fact~1$'$); \texttt{prop:mixedparity} for the mixed
+sector and \textbf{A4} for the worst sector.
+\begin{enumerate}
+\item[(a)] $\lambda_1$ is the top of the even class, and it is
+$\mathrm{Aut}(Q_m)$-invariant (\texttt{thm:glperron}). So the $n=32$ even value $R_5=1.05863$
+is unconditional, closing F-hc-13 for the even class. The odd-class top lies in
+$[0.966917735518,\,0.966917811228]$ in $\lambda$: above by \texttt{thm:glperron}, below by the
+Aut-invariant odd value. That is a width of $7.6\times10^{-8}$.
+\item[(b)] $R_m\le\frac65-\frac{12}{25\,m}-\frac{2}{5\,m^2}+3n2^{-n}$ for $m\ge2$
+(\texttt{thm:glupper}). This removes the unspecified parity constant of
+Prop.~\ref{prop:hcbounds}(d).
+\item[(c)] $R_m\ge\frac65-\frac{12}{25\,m}-\frac{13}{m^2}-2n2^{-n/3}$ for $m\ge16$. The
+constant improves to $3.45$ as $m\to\infty$.
+\item[(d)] $R_m\ge n(1-\rho(J_m))$ at every $m$, with $J_m$ the chain of
+\texttt{thm:gliso} on Harper's profile $b_{\min}(w)=mw-2\sum_{i<w}s_2(i)$, $s_2$ the
+binary digit sum.
+\item[(e)] Hence $\lim_mR_m=\frac65$ in every class and sector, and the coefficient of
+$1/m$ is exactly $12/25$. The odd class follows from $R_{\rm odd}\ge R_{\rm even}$ and
+Prop.~\ref{prop:hcbounds}(b).
+\end{enumerate}
+\end{proposition}
+
+\emph{Proof of (c).} \texttt{thm:glsharp} with $d=m$, $t=2$ (a pair at distance 2 has
+exactly two common neighbours, others have none), $W=m^2$, $\ell=2\log_2m$, using
+$i(A)\le\frac w2\log_2w$ (Harper; induction on a coordinate split).
+For $m^2<w\le n/2$, $b\ge w(m-\log_2w)$, concave in $w$, so
+$B=\min(m^2(m-2\log_2m),\,n/2)$. For $m\ge16$: $\ell/m\le\frac12$, so
+$\theta\le0.7$, and $\varepsilon=7.6/m^2\le0.03$ meets both conditions, since
+$B\ge0.072\,m^3$. Then $\frac85\cdot7.6(1+\frac3{5m})\le12.7$.
+(e): \texttt{thm:gluniv} with (E) from the same Harper bound. \hfill$\square$
+
+\noindent\textbf{[V]} \texttt{--stage bounds}. Each inequality of the proof, with exact
+$\tau,a,e,I_0$ and a brute-force maximum over $w\le m^2$, at
+$m=16,\dots,4096$. The actual $S(A)$ is positive on adversarial sets (subcubes,
+balls, spheres, random clusters) at $m=16,24,32,64$; the tightest are subcube$_8$
+and the ball of radius 1. (b): $\max_AS\le0$ exhaustively on $Q_2,Q_3,Q_4$.
+
+\subsection{Second order, and exact values past \texorpdfstring{$n=32$}{n=32}}
+
+\textbf{[D, formal; $Q_m$ only]} Write $F$ for $2^{|A|}h(A)$ and
+$U=\sum_{\partial A}[F(A)-\frac45F(A\setminus u)-\frac15F(A\cup v)]$. Let $i$ be the internal edges,
+$\mathrm{Ch}=C_A$ the cherries inside $A$, $C_O$ as in \texttt{lem:glident}. At leading order
+in $m$, with $v$ a generic neighbour, $U=mU_1$ and
+\[
+U_1w=\tfrac35w,\quad U_1i=\tfrac85i-\tfrac15w,\quad
+U_1\mathrm{Ch}=\tfrac{12}5\mathrm{Ch}-\tfrac25i,\quad
+U_1C_O=\tfrac85C_O-\tfrac45\mathrm{Ch}-\tfrac25i.
+\]
+The removal step uses that a cherry dies with any of its three sites and that
+removing a centre turns its cherries into $C_O$ pairs; the addition step uses
+$t=2$: a new site $v$ at $u$ makes one new cherry and one new $C_O$ pair per
+$A$-neighbour of $u$. Solving order by order,
+\[
+F=w+\frac{6}{5m}\,i+\frac1{m^2}\big(1.856\,i+1.28\,\mathrm{Ch}+0.48\,C_O\big),\qquad
+\frac{Rm}{2}=\frac35m-\frac6{25}-\frac{232}{625\,m},
+\]
+so
+\[
+R_m=\frac65-\frac{12}{25\,m}-\frac{464}{625\,m^2}+O(m^{-3}).
+\]
+\textbf{[V]} On explicit sets, $(UF-\frac{Rm}2F)/F$ falls by $2^{1.9986}$ at first order and
+$2^{3.9984}$ at second over $m=1024\to4096$, the factors $4$ and $16$ expected. A wrong
+$232/625$ would leave the second residual at the first-order rate. The order $m^{-3}$
+term was not computed. \textbf{Do not read $464/625$ as general:} it uses codegree
+exactly 2. It is also \emph{not} a bound.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrlllll}
+\toprule
+$m$ & $n$ & $R_m$ lower & $R_m$ upper & route & 2-term series & $m\cdot$deficit\\
+\midrule
+3 & 8 & 0.78900 & 0.78900 & exact & 0.9575 & 1.233\\
+4 & 16 & 0.98432 & 0.98432 & exact & 1.0336 & 0.863\\
+5 & 32 & 1.05863 & 1.05863 & exact, by (a) & 1.0743 & 0.707\\
+6 & 64 & 1.09080 & 1.09259 & certified, $W=8$ & 1.0994 & 0.645--0.655\\
+7 & 128 & 1.11070 & 1.11464 & certified, $W=7$ & 1.1163 & 0.598--0.625\\
+8 & 256 & 1.12382 & 1.13334 & certified, $W=6$ & 1.1284 & 0.533--0.610\\
+9 & 512 & 1.13418 & 1.14305 & certified, $W=6$ & 1.1375 & 0.513--0.592\\
+10 & 1024 & 1.14205 & 1.15047 & certified, $W=6$ & 1.1446 & 0.495--0.580\\
+16 & 65536 & 1.15648 & 1.16844 & $J_m$; (b) & 1.1671 & 0.505--0.696\\
+24 & $1.7\times10^7$ & 1.17197 & 1.17931 & $J_m$; (b) & 1.1787 & 0.497--0.673\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Certified (\texttt{--stage cluster}): $R$ upper is the Perron root of
+$W_{\mathcal T}$ on all $\mathrm{Aut}$-orbits of subsets of size $\le W$ (up to
+$1.68\times10^6$ orbits at $m=10$), so it is rigorous by \texttt{prop:glcw}(c). $R$ lower
+is a positive test function, the truncated vector plus $J_m$'s tail, evaluated on
+every orbit and level. The $m=5$ run brackets the imported exact value:
+$[1.05757,1.06040]$ at $W=8$. Series: formal. All entries are rigorous up to float
+round-off except the series column.}
+\end{center}
+
+\noindent The series overshoots the bracket at $m=5,6,7$ by $0.016,\,0.0068,\,0.0016$ at
+least, a negative $m^{-3}$ term of plausible size, and falls inside at $m=8,9,10$. No
+coefficient was fitted. $m\cdot$deficit falls through the whole table toward
+$0.48$. It looked like $0.707$ at $m=5$ because $464/625$ and the unknown $m^{-3}$ term are not
+small there; reading $0.707$ as $c$ would have been wrong.
+
+\subsection{The coordinator's leads}
+
+\textbf{(A) Subcube recursion: correct, superseded.} \texttt{prop:glcover}. One fix:
+in a class, each $\Pi_l$ minus the global kernel has rank 1, not 2, so the leak is half the
+sketch's. $G_{m-1}$ must be the minimum over both classes, as sketched.
+$R_m\ge R_{m-1}(1-\varepsilon_m)$, with $\varepsilon_m=\mathrm{Var}/(b-\mu)^2$ in the
+exact binomial moments at $\mu\le\frac35m$: $\varepsilon_5,\varepsilon_6,\varepsilon_7=0.088,0.032,0.013$
+and $n\varepsilon_m\to\frac43$ \textbf{[V]}. Bases: $r\ge0.848$ from $m=4$, $r\ge1.0003$ from
+$m=5$. Exact leak at $m=4$ even: $0.046$ against the bound $0.96$. Chebyshev
+is loose but sufficient. It survives only as a statement that $R_m$ cannot fall by more than
+$\sim\frac4{3n}$ in one step; (d) is better at every $m$.
+\textbf{The $K_n$ by $K_{n-1}$ extension closes}, but through Bessel and not Chebyshev:
+$R_n\ge R_{n-1}(1-\rho_n)$, $\rho_n\simeq3\cdot2^{-n}$ (\texttt{sec:glcover}). The first draft here
+said it fails, and gave the wrong energy for the extra kernel.
+
+\textbf{(B) Pauli product basis: correct as far as it goes.} \texttt{prop:glphi}. The
+algebra is right. What it could not reach is the second eigenvalue, because $\lambda_1$ is not the
+Perron root there. The Walsh basis factors the Haar mode out exactly, which closes
+the gap the lead identified. No mode can give $r<6/5$: that possibility is
+\textbf{excluded}.
+
+\textbf{(C) $1/m$ expansion.} $c_1=12/25$: \textbf{[D]} by (b), (c). Degree 3
+does not change it (F-hc-18 resolved): degree-3 trials move only $O(m^{-2})$. $c_2=464/625$
+\textbf{[D, formal]}. The lead's ``weight-truncated Dirichlet eigenvalues are rigorous
+lower bounds on $\lambda_1$'' is \textbf{false} in the Pauli basis (\texttt{prop:glphi}(c):
+$0.747<0.789$ at $m=3$) and was replaced by the truncation of $W_{\mathcal T}$, where it is
+true.
+
+\textbf{(D) Degree scan.} Nothing in it bears on the limit, and it could not have.
+(i) ``Even slowest, 143/143'' is now a theorem, so a \textbf{[GUARD]}.
+(ii) ``Degree alone does not set $R$'' is explained: $R$ is set by the boundary profile of
+small sets, and at the next order by the adjacency spectrum. (iii) Its $c(\tau)$ column is a floor,
+not a prediction: the coefficient is $c(G)$ of \texttt{prop:glspec}, not a function of $\tau$.
+Its triangle-free graphs have codegree comparable to $d$; on $K_{d,d}$, $t=d$, the coefficient is
+$4/7$, not $12/25$ \textbf{[V]}. At $n\le20$, $1/d$ is not small either:
+$d\cdot$deficit$/c(G)$ is $1.28$--$4.77$. (iv) $Q_m$ is not atypical: $R_J\le R\le$
+\texttt{thm:glupper} on all 143 graphs, $R_J/R\in[0.707,1]$ \textbf{[V]}, and $R_J$
+there is a true test (exact minimum over subsets, a different route from $R$).
+
+\subsection{Findings addressed, and what stays open}
+
+\begin{itemize}
+\item \textbf{F-hc-13:} closed for the even class and the worst sector; odd class
+narrowed to $7.6\times10^{-8}$ (Prop.~\ref{prop:hclimit}(a)).
+\item \textbf{F-hc-18:} degree 3 enters at $O(m^{-2})$. $c=12/25$ is now
+\textbf{[D]}, not [GUARD].
+\item \textbf{F-hc-17:} the parity caveat on the deficit is discharged by (b), an explicit
+$3n2^{-n}$. The product-measure forms of \S\ref{sec:hcprod} remain approximations.
+\item \textbf{F-hc-55:} the extra kernel on $K_n$ has energy $\frac45(n-1)$ after centring, agreed.
+\emph{Not} agreed: that the route fails. Chebyshev is a constant factor too weak, and Bessel closes it
+(\texttt{sec:glcover}).
+\item \textbf{F-hc-56:} agreed, and extended: one side of $c(G)$ is proved on every regular
+graph (\texttt{prop:glspec}), and Paley is tested on actual graphs, $p\le10009$.
+\item \textbf{Swept (F-hc-60):} the even member's statements in \S\ref{sec:hcgap}; the
+full list is in \texttt{sec:glopen}. The odd member at $n=32$ stays conditional.
+\item \textbf{Open:} the $m^{-3}$ term; the shell ladder's spacing
+$\frac4{5m}$, still \textbf{[GUARD]}, because a non-zero momentum block has no Perron
+structure; and the amplitudes.
+\end{itemize}
+
+\textbf{Not to be read as general:} Harper's inequality, $t=2$ and $464/625$ are the
+cube's. Everything else in this section is a specialisation of
+\texttt{theory/gap\_lower\_bound.tex}.
 
 \end{document}

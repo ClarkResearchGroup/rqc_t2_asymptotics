@@ -1,0 +1,730 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
+%% so fragments can be \input into a master document without collision.
+\providecommand{\cE}{\mathcal{E}}
+\providecommand{\cK}{\mathcal{K}}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\vectorize}{\operatorname{vec}}
+\providecommand{\TVD}{\operatorname{TVD}}
+\providecommand{\Err}{\operatorname{Err}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Lower bounds on the spectral gap:\\the Walsh form of the label kernel}
+\author{RQC 2nd-Moment Convergence-Rate Project}
+\date{}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\paragraph{Status tags.} As in \texttt{gap\_upper\_bound.tex}:
+\textbf{[DERIVED]} proved here from stated assumptions; \textbf{[VERIFIED]}
+checked numerically, range stated; \textbf{[IMPORTED]} quoted from another
+document, not re-derived; \textbf{[GUARD]} recorded, not established.
+\textbf{[DERIVED, formal]} means an order-by-order identity whose remainder is not
+bounded. Numbers are from \texttt{families/graphs/hypercube/gap\_lower.py}
+(\texttt{results/gap\_lower.json}).
+
+\paragraph{What this document is for.} In the basis of subset-parity functions
+the label kernel is block triangular, and its non-unit block is entrywise
+non-negative. So the subdominant eigenvalue $\lambda_1$ is a Perron root. That is
+what \texttt{gap\_upper\_bound.tex} lacked: a positive certificate from
+\emph{above} on $\lambda_1$. The consequences:
+\begin{enumerate}
+\item $\lambda_1$ always lies in the even class, and in the
+$\mathrm{Aut}$-invariant sector (Thm.~\ref{thm:glperron});
+\item $\lambda_1$ has two-sided bounds from any positive test function, and
+$(1-2\eta)\kappa\le1-\lambda_1\le\kappa$ with $\kappa$ the minimum cut
+(Prop.~\ref{prop:glcw}, Cor.~\ref{cor:glmincut});
+\item $\lambda_1$ is bounded by a one-dimensional chain built from the graph's
+edge-isoperimetric profile, exactly on $K_n$, cycle and path
+(Thm.~\ref{thm:gliso}, Prop.~\ref{prop:gleq});
+\item the constant $\theta_1(q)=2(q^2-1)/(q^2+1)$ is the limit for
+\emph{every} regular family with growing degree and mild expansion, not a
+complete-graph constant (Thm.~\ref{thm:gluniv}). The graph enters at the next
+order, through its adjacency spectrum and not through $\tau$ alone
+(Thms.~\ref{thm:glupper},~\ref{thm:glsharp}, Prop.~\ref{prop:glspec}).
+\end{enumerate}
+The hypercube instance is in \texttt{families/graphs/hypercube/theory\_working\_notes.tex},
+\texttt{sec:hclower}.
+
+\section{The Walsh form}
+\label{sec:glwalsh}
+
+$G=(V,E)$, $n=|V|$. $\Omega=\{0,1\}^V$ is the set of same-sign labels of both
+parities, and $\mathcal F$ the functions on $\Omega$. Put $Z_i=(-1)^{a_i}$,
+$Z_A=\prod_{i\in A}Z_i$ for $A\subseteq V$, $Z=Z_V$, and
+\[
+\eta=\frac{q}{q^2+1}<\frac12.
+\]
+Let $\mathcal T$ be the proper non-empty subsets of $V$. $\partial A$ is the set of
+edges with one end in $A$; a boundary edge is written $(i,j)$ with $i\in A$,
+$j\notin A$. The per-edge kernel $K_e$ acts on $\mathcal F$ as in
+\texttt{gap\_upper\_bound.tex} Fact~1.
+
+\paragraph{Licences for \S\S\ref{sec:glwalsh}--\ref{sec:glcert}.} Everything
+rests on Lemma~\ref{lem:glwalsh}, an identity of the \emph{Haar} per-edge kernel.
+It fails for a fixed gate set, like \textbf{A3} and \textbf{A5}. \textbf{A2}
+(i.i.d.\ layers) is what makes $K^T$ the depth-$T$ kernel; it is not used, since
+every statement is about the spectrum of one layer. \textbf{A6} is used only where
+stated. \textbf{A7} enters only through $\rho<1$.
+
+\begin{lemma}[Walsh action]\label{lem:glwalsh}
+\textbf{[DERIVED, all $q$]} For $e=\{i,j\}$:
+\[
+K_eZ_A=Z_A\ \text{ if } |A\cap e|\in\{0,2\},\qquad
+K_eZ_A=\eta\,\big(Z_{A\setminus i}+Z_{A\cup j}\big)\ \text{ if } A\cap e=\{i\}.
+\]
+\end{lemma}
+
+\emph{Proof.} $Z_iZ_j$ is a function of $a_i\oplus a_j$, so it and every
+$Z_B$ with $B\cap e=\emptyset$ are $\sigma_e$-measurable. On an equal pair,
+$\mathbb E[Z_i]=\frac{(q+1)^2-(q-1)^2}{(q+1)^2+(q-1)^2}=2\eta$. On an unequal pair,
+$\mathbb E[Z_i]=0$. So $K_eZ_i=2\eta\cdot\frac{1+Z_iZ_j}{2}$. \hfill$\square$
+
+\begin{proposition}[triangular form]\label{prop:gltri}
+\textbf{[DERIVED]} Let $K$ be any word in the $K_e$, or a convex mixture of words.
+Write $KZ_A=\sum_BW(A,B)Z_B$. Then $W\ge0$ entrywise, $KZ_\emptyset=Z_\emptyset$,
+$KZ_V=Z_V$, and
+\[
+\operatorname{spec}(K)=\{1,1\}\uplus\operatorname{spec}(W_{\mathcal T}),\qquad
+W_{\mathcal T}=(W(A,B))_{A,B\in\mathcal T},
+\]
+with algebraic multiplicities, over both parity classes together. For a
+single-edge layer $K=\sum_e\mu_eK_e$,
+\begin{equation}\label{eq:glW}
+W(A,A)=1-\mu(\partial A),\quad
+W(A,A\setminus i)=\eta\,\mu(\partial A\ni i),\quad
+W(A,A\cup j)=\eta\,\mu(\partial A\ni j),
+\end{equation}
+where $\mu(\partial A\ni x)$ is the $\mu$-weight of the boundary edges at $x$.
+\end{proposition}
+
+\emph{Proof.} The $2^n$ functions $Z_A$ are a basis of $\mathcal F$. Each $K_e$
+has a non-negative matrix fixing $\emptyset$ and $V$, by Lemma~\ref{lem:glwalsh},
+and these properties survive products and mixtures. In the order
+$(\mathcal T,\{\emptyset,V\})$ the matrix is block triangular. \hfill$\square$
+
+\smallskip\noindent
+\textbf{Reading.} $W_{\mathcal T}$ is a voter model with killing: pick an edge; if
+it is a boundary edge of $A$, then with probability $\eta$ the set loses $i$, with
+probability $\eta$ it gains $j$, and with probability $1-2\eta$ the run is
+killed. The two unit modes are its absorbing states $\emptyset$ and $V$. For $q=2$,
+$\eta=\frac25$. This is the permutation-basis gate identity of the
+domain-wall literature, restated in label functions. It is the
+same kernel as \texttt{prop:sectorsim} of \texttt{convergence\_reductions.tex};
+what is new here is only the use of positivity.
+
+\textbf{[VERIFIED]} Dense $K$ from \texttt{shared.kernels.edge\_kernel} against
+$W_{\mathcal T}$ from \eqref{eq:glW} (\texttt{--stage walsh}), so the two sides do
+not share a line: 21 cases at $q=2,3$ ($K_n$, $C_n$, $P_n$, star, $Q_2$, $Q_3$,
+Petersen, binary tree): spectra agree to $1.7\times10^{-14}$. Product layers
+(brickwork period on $C_6$, uniform perfect matching on $K_4,K_6$, $q=2,3$) agree to
+$10^{-9}$. $Q_4$ by ARPACK on all 65534 states: $\rho=0.9384799196$, the class top.
+
+\section{Perron consequences}
+\label{sec:glperron}
+
+\begin{theorem}[where $\lambda_1$ lives]\label{thm:glperron}
+\textbf{[DERIVED, all $q$]} Let $K$ be as in Prop.~\ref{prop:gltri},
+$\rho=\rho(W_{\mathcal T})<1$, and $\Gamma$ a group of permutations of $V$
+commuting with $K$. Then $\rho$ is an eigenvalue of $K$ with an eigenfunction
+\[
+f=\sum_{A\in\mathcal T}y_AZ_A+c\,(1+Z),\qquad y\ge0,\ y\ne0,\quad y_{A^c}=y_A,\quad
+y_{gA}=y_A\ (g\in\Gamma).
+\]
+In particular $Zf=f$, so $f$ is supported on the even class, and $f$ is
+$\Gamma$-invariant. Every other non-unit eigenvalue of $K$ has modulus $\le\rho$.
+\end{theorem}
+
+\emph{Proof.} Perron--Frobenius gives $y\ge0$, $y\ne0$, with
+$y^TW_{\mathcal T}=\rho y^T$. It needs no irreducibility. $W_{\mathcal T}$ commutes with
+$\Gamma$, because the group permutes the basis. It commutes with $A\mapsto A^c$,
+because $Z\cdot Z_A=Z_{A^c}$ and $Z$ commutes with $K$. Averaging $y$ over the
+group generated by both gives a non-negative, non-zero, invariant left vector with
+the same eigenvalue. Then $K\sum_Ty_AZ_A=\rho\sum_Ty_AZ_A+t(1+Z)$, with
+$t=\sum_Ty_AW(A,\emptyset)=\sum_Ty_AW(A,V)$ by the complement symmetry, and
+$c=t/(\rho-1)$ closes the eigen-equation. $f\ne0$ by independence of the $Z_A$.
+The modulus claim is Prop.~\ref{prop:gltri}. \hfill$\square$
+
+\begin{corollary}\label{cor:glconseq}
+\textbf{[DERIVED]} Given \textbf{A6} (one layer self-adjoint; every
+\texttt{edge\_averaged} and matching layer), the eigenvalues are real and:
+\begin{enumerate}
+\item[(a)] $\lambda_{1,\rm even}\ge\lambda_{1,\rm odd}$ on every graph. Through
+\texttt{prop:mixedparity}, $\lambda_{1,\rm mixed}=\lambda_{1,\rm even}$, and through
+\texttt{prop:sectorsim} plus \textbf{A4}, so is the worst sector.
+\item[(b)] The top of the even class is attained in the $\Gamma$-lumped chain, for
+every automorphism group $\Gamma$. So an $\mathrm{Aut}$-lumped even-class chain gives
+the worst-sector $\lambda_1$ exactly, with no further hypothesis.
+\item[(c)] $K_n$: the even top is the weight chain's, at every $n$ and $q$.
+\texttt{gap\_upper\_bound.tex} measured this at $n=3..8$.
+\end{enumerate}
+Without \textbf{A6} (brickwork period), $\rho$ is still a real positive eigenvalue
+in the even class, of largest modulus among non-unit eigenvalues.
+\end{corollary}
+
+\begin{remark}[what this does not say]\label{rem:glcaveats}
+\leavevmode
+\begin{itemize}
+\item \textbf{Nothing about the top of the odd class.} $f$ is forced even because
+$y$ is forced complement-symmetric, and an antisymmetric vector has no sign
+structure. The odd top need not be $\mathrm{Aut}$-invariant; on $Q_2$ it is not
+(F-hc-19, \textbf{[IMPORTED]}).
+\item \textbf{Not simplicity, and not strictness.} $W_{\mathcal T}$ is usually
+reducible: on a bipartite graph a bipartition class has no incoming move. On a
+2-connected graph, all singletons and co-singletons lie in one final class: grow
+$\{v\}$ to $V\setminus\{u\}$ by search in $G-u$, then take complements. On a path
+there are two final classes, the prefixes and the suffixes, exchanged by complement.
+So $\rho$ is doubled there, and the even and odd tops of \texttt{graphs/path} coincide
+exactly at every $n$ \textbf{[DERIVED]}. This is a mechanism for the exact
+degeneracy recorded in \texttt{rem:planetaxonomy}.
+\item \textbf{A check that became a guard.} ``The even class is the slowest'' can no
+longer fail on any graph, so the 143/143 of \texttt{degree\_scan.py} is a
+\textbf{[GUARD]} on the code, not evidence (\texttt{theory/README.md}, ``a check can
+certify a line'').
+\end{itemize}
+\end{remark}
+
+\section{Two-sided certificates}
+\label{sec:glcert}
+
+For a single-edge layer and $h$ on $\mathcal T$, extended by
+$h(\emptyset)=h(V)=0$, \eqref{eq:glW} gives
+\begin{equation}\label{eq:glU}
+\big((I-W_{\mathcal T})h\big)(A)=\sum_{(i,j)\in\partial A}\mu_{ij}
+\big[h(A)-\eta\,h(A\setminus i)-\eta\,h(A\cup j)\big].
+\end{equation}
+
+\begin{proposition}[Collatz--Wielandt]\label{prop:glcw}
+\textbf{[DERIVED, standard]} (a) If $h>0$ on $\mathcal T$ and
+$(I-W_{\mathcal T})h\ge\xi h$, then $1-\rho\ge\xi$.
+(b) If $h\ge0$, $h\ne0$, and $(I-W_{\mathcal T})h\le\xi h$, then $1-\rho\le\xi$.
+(c) For any $\mathcal A\subset\mathcal T$, the Perron root of the submatrix on
+$\mathcal A$ is $\le\rho$. So a truncation of $W_{\mathcal T}$ gives a rigorous
+\emph{upper} bound on the gap. Compare Prop.~\ref{prop:glphi}(c).
+\end{proposition}
+
+\begin{corollary}[minimum cut]\label{cor:glmincut}
+\textbf{[DERIVED, all $q$]} With $\kappa=\min_{A\in\mathcal T}\mu(\partial A)$,
+\[
+(1-2\eta)\,\kappa\;\le\;1-\lambda_1\;\le\;\kappa .
+\]
+\end{corollary}
+
+\emph{Proof.} Row sums of $W_{\mathcal T}$ are $\le1-(1-2\eta)\mu(\partial A)$, and
+$\rho$ is at most the largest row sum. For the other side, (b) with $h$ supported on
+one set. \hfill$\square$
+
+\smallskip\noindent
+So the gap is the minimum cut up to a factor $1/(1-2\eta)$ (5 at $q=2$), with no
+Cheeger square root. A $d$-edge-connected $d$-regular graph has
+$\frac25\le n(1-\lambda_1)\le2$ at $q=2$.
+
+\section{The isoperimetric chain}
+\label{sec:gliso}
+
+Let $\beta(w)=\min_{|A|=w}\mu(\partial A)$, $1\le w\le n-1$, and let $J$ be the
+tridiagonal matrix on $\{1,\dots,n-1\}$ with $J(w,w)=1-\beta(w)$ and
+$J(w,w\pm1)=\eta\,\beta(w)$.
+
+\begin{theorem}[isoperimetric comparison]\label{thm:gliso}
+\textbf{[DERIVED, all $q$]} Given \textbf{A7} ($\operatorname{supp}\mu$ connected,
+\texttt{gap\_upper\_bound.tex} Fact~1$'$), $\rho(J)<1$ and $\lambda_1\le\rho(J)$.
+\end{theorem}
+
+\emph{Proof.} $\beta>0$, so $J$ is irreducible with a positive eigenvector $t$;
+row sums $<1$ give $\rho(J)<1$. So
+$T(w):=t(w)-\eta t(w-1)-\eta t(w+1)=(1-\rho(J))\,t(w)/\beta(w)>0$. Put
+$h(A)=t(|A|)$. By \eqref{eq:glU}, for $|A|=w$,
+$((I-W_{\mathcal T})h)(A)=\mu(\partial A)\,T(w)\ge\beta(w)\,T(w)=(1-\rho(J))\,h(A)$.
+Prop.~\ref{prop:glcw}(a) finishes. \hfill$\square$
+
+\begin{proposition}[when $J$ is exact]\label{prop:gleq}
+\textbf{[DERIVED]} If a family $\mathcal A\subseteq\mathcal T$ has a member of every
+size, is closed under the moves of \eqref{eq:glW}, and has
+$\mu(\partial A)=\beta(|A|)$ on it, then $\lambda_1=\rho(J)$ (under \textbf{A6},
+\textbf{A7}). This covers: $K_n$ uniform ($\mathcal A=\mathcal T$); the cycle
+(arcs); the path (prefixes). Hence, for all $n$, $q$,
+\[
+\lambda_1(C_n)=1-\frac2n\Big(1-2\eta\cos\frac\pi n\Big),\qquad
+\lambda_1(P_n)=1-\frac1{n-1}\Big(1-2\eta\cos\frac\pi n\Big).
+\]
+\end{proposition}
+
+\emph{Proof.} On $\mathcal A$, $h(A)=t(|A|)$ is an eigenvector of the
+closed block, so $\rho\ge\rho(J)$ by Prop.~\ref{prop:glcw}(c). $J$ on the two families
+is $(1-\beta)I+\eta\beta\,\mathrm{Adj}(P_{n-1})$. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} $J$ equals the dense class top to machine zero on $K_6,K_8$,
+$C_{6,8,10}$, $P_{6,8,10}$. The cycle form is that of
+\texttt{graphs/cycle/README.md} (\textbf{[IMPORTED]}), now derived for every $n$,
+$q$. On the star the hypothesis fails (adding the centre leaves the family) and
+$J$ is a strict bound: $0.642$ against $0.751$ at $n=10$. On 143 regular graphs at
+$n=12..20$, with $\beta$ the exact minimum over all subsets, $n(1-\rho(J))\le
+n(1-\lambda_1)$ in every case, with ratio between $0.707$ and $1$ (\texttt{--stage
+scan}). On 60 random connected irregular graphs with random $\mu$ at $q=2,3,5$,
+$n=5..9$, Thm.~\ref{thm:gliso} and Cor.~\ref{cor:glmincut} hold, with gap ratio
+$0.65$--$0.996$ (\texttt{--stage general}). These checks can fail; they are evidence.
+
+\section{Why \texorpdfstring{$\theta_1(q)$}{theta1(q)}: the limit for growing degree}
+\label{sec:gluniv}
+
+Let $G$ be $d$-regular, $\mu$ uniform, $b(A)=|\partial A|$, $U=|E|(I-W_{\mathcal T})$
+(the sum in \eqref{eq:glU} without the weights), and put
+$R=n(1-\lambda_1)$, so $R=2X/d$ when $1-\lambda_1=X/|E|$. A site in a small set has
+$\simeq d$ outward edges, so $b(A)\simeq d|A|$. Keeping only that term turns
+\eqref{eq:glU} into a birth--death equation on $w=|A|$.
+
+\begin{proposition}[the limit chain]\label{prop:gljinf}
+\textbf{[DERIVED, all $q$]} With $s=\frac{q^2-1}{q^2+1}$ and $h(0)=0$,
+\[
+w\big[h(w)-\eta h(w-1)-\eta h(w+1)\big]=x\,h(w)
+\quad\text{is solved by}\quad h(w)=w\,q^{-w},\ x=s,
+\]
+so $R=2x=\theta_1(q)$. Higher solutions are $h=w\,p_{j-1}(w)\,q^{-w}$, $p_{j-1}$ of
+degree $j-1$, with $x=js$. That is \texttt{graphs/complete}'s $j\theta_1$ ladder.
+\end{proposition}
+
+\emph{Proof.} Direct substitution: the $w^2$ terms cancel because
+$\eta(q+q^{-1})=1$, and what remains is $\eta(q-q^{-1})=s$. For $j=2$:
+$h=w(w-1/s)q^{-w}$. \hfill$\square$
+
+\smallskip\noindent
+So $6/5$ at $q=2$ is the survival rate of a critical branching process with killing:
+each site of $A$ dies or branches at equal rate and each boundary event kills the
+run with probability $1-2\eta$. The complete graph plays no part. Only the fact that a small
+set's boundary is $\simeq d|A|$ does. \textbf{Not claimed:} that this explains
+the near-degeneracy of the mixed pairs (\texttt{rem:gbtrap}).
+
+\begin{proposition}[upper side, every regular graph, every $q$]\label{prop:gltrunc}
+\textbf{[DERIVED]} Let $x_W$ be the smallest $x$ on $\{1,..,W\}$ with
+$h(W+1)=0$. For a $d$-regular graph with $n>W+1$, $R\le2x_W$, and $x_W\downarrow s$.
+\end{proposition}
+
+\emph{Proof.} Take $h(A)=h_W(|A|)$ for $|A|\le W$, zero otherwise. Since $b(A)\le
+d|A|$ and the bracket is positive, $(I-W_{\mathcal T})h\le(dx_W/|E|)h$ on the support;
+use Prop.~\ref{prop:glcw}(b). $x_W$ is a Rayleigh minimum over a growing set whose
+infimum is attained by truncations of $wq^{-w}$. \hfill$\square$
+
+\begin{theorem}[universal limit]\label{thm:gluniv}
+\textbf{[DERIVED, all $q$]} Let $G_k$ be connected and $d_k$-regular on $n_k$ sites
+with $\mu$ uniform (\textbf{A6}, \textbf{A7} hold) and $d_k\to\infty$. Suppose
+\begin{itemize}
+\item[\textbf{(E)}] for every $K$ there are $w_K,k_K$ with $b(A)\ge Kd_k$ whenever
+$w_K\le|A|\le n_k/2$, $k\ge k_K$.
+\end{itemize}
+Then $n_k(1-\lambda_1)\to\theta_1(q)$ in the even class, the mixed sector and the worst
+sector (the last given \textbf{A4}), and at $q=2$ also in the odd class.
+\end{theorem}
+
+\emph{Proof.} Upper side: Prop.~\ref{prop:gltrunc}. Lower side: fix $c\in(1/q,1)$,
+$\tau=1-\eta(c+1/c)>0$, $\sigma=\eta(1/c-c)$, so $\tau+\sigma=1-2\eta c$. Let
+$g(w)=wc^w$ and $h(A)=g(|A|)+g(n-|A|)$. Since $g(w)-\eta g(w-1)-\eta g(w+1)=c^w(\tau
+w+\sigma)$ and replacing $g(n)$ by the true $h(V)=0$ only increases \eqref{eq:glU},
+for $w=|A|\le n/2$
+\[
+(Uh)(A)\;\ge\;b(A)\big[c^w(\tau w+\sigma)+c^{n-w}(\tau(n-w)+\sigma)\big].
+\]
+Take $K=(\tau+\sigma)/\tau$. If $w\ge w_K$: $b(A)\tau\ge K d\tau=d(\tau+\sigma)$, so both
+terms are $\ge d(\tau+\sigma)$ times their share of $h$. If $w<w_K$: $b(A)\ge
+d w(1-w_K/d)$, so the first term is $\ge d(1-w_K/d)(\tau+\sigma)c^ww$, and the second part
+of $h$ is smaller by a factor $n\,c^{n-2w_K}\to0$. So $R\ge2(\tau+\sigma)(1-o(1))$.
+Letting $c\downarrow1/q$ gives $2(1-2\eta/q)=\theta_1(q)$. Sectors:
+Cor.~\ref{cor:glconseq}. The odd class has $\lambda_{1,\rm odd}\le\lambda_{1,\rm
+even}$, so its gap is at least as large; its upper side at $q=2$ is \texttt{thm:gbw2}. At
+$q\ne2$ an odd-class upper bound is not derived here. \hfill$\square$
+
+\smallskip\noindent
+\textbf{(E) is not decoration.} Two cliques joined by $o(d)$ edges fail it, and
+Cor.~\ref{cor:glmincut} gives $R\to0$. $d$ fixed also fails: the
+limit is then below $\theta_1$ (Thm.~\ref{thm:glupper}). Forest profile
+$b(w)=(d-2)w+2$ gives $0.868,0.984,1.074,1.144$ at $d=3,4,6,12$, a bound for sets
+small against the girth, \textbf{[VERIFIED]} (\texttt{--stage iso}).
+
+\section{Regular graphs: the first correction}
+\label{sec:glreg}
+
+$q=2$, $\eta=\frac25$. For $A\in\mathcal T$ let $w=|A|$, $i=i(A)$ the internal edges,
+$\deg_A$ the number of neighbours in $A$, and
+\[
+C_A=\sum_{u\in A}\tbinom{\deg_Au}{2},\qquad C_O=\sum_{v\notin A}\tbinom{\deg_Av}{2}.
+\]
+$C_A+C_O$ counts pairs in $A$ weighted by their common neighbours.
+
+\begin{lemma}[identity]\label{lem:glident}
+\textbf{[DERIVED]} Let $G$ be $d$-regular, $c\in(0,1)$, $\gamma\ge0$,
+$g(A)=c^{|A|}(|A|+\gamma\,i(A))$ on all subsets, $a=\eta/c$, $e=\eta c$,
+$\tau=1-a-e$, $\sigma=a-e$, $X=d(1-2e-\gamma e)$. Then for $A\in\mathcal T$
+\begin{gather*}
+\tilde Ug(A):=\sum_{(u,v)\in\partial A}\big[g(A)-\eta g(A\setminus u)-\eta g(A\cup v)\big]
+=c^{w}\big[S(A)+X(w+\gamma i)\big],\\
+S(A)=d\tau w(w-1)+i\big[I_0+\tau w(d\gamma-2)-2\tau\gamma i\big]-2a\gamma C_A-2e\gamma C_O,\\
+I_0=-2\sigma+2a\gamma d-2a\gamma+2e\gamma-\gamma X.
+\end{gather*}
+\end{lemma}
+
+\emph{Proof.} Per boundary edge the bracket is
+$c^w[\tau(w+\gamma i)+\sigma+\gamma(a\deg_Au-e\deg_Av)]$. Sum with
+$\sum_{\partial A}\deg_Au=2id-\sum_{u\in A}\deg_A^2u$,
+$\sum_{\partial A}\deg_Av=\sum_{v\notin A}\deg_A^2v$, $\sum_{u\in A}\deg_A^2u=2i+2C_A$,
+$\sum_{v\notin A}\deg_A^2v=b(A)+2C_O$, $b(A)=dw-2i$. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} Against direct evaluation at random $(c,\gamma,A)$ on $Q_3,Q_4$,
+Petersen, $K_6$, $C_8$: $7.6\times10^{-14}$.
+
+\begin{theorem}[upper bound, every regular graph]\label{thm:glupper}
+\textbf{[DERIVED]} For every connected $d$-regular graph on $n\ge3$ sites, $\mu$
+uniform, $q=2$:
+\[
+n(1-\lambda_1)\;\le\;\frac65-\frac{12}{25\,d}-\frac{2}{5\,d^2}+3n\,2^{-n}.
+\]
+\end{theorem}
+
+\emph{Proof.} $c=\frac12$, $\gamma=(\frac65+\frac1d)/d$. Then $\tau=0$ and
+$I_0=\frac1d(1-1.152)+\frac1{d^2}(-0.72+\frac{0.2}{d})<0$, so $S\le0$ on every $A$.
+Let $h=g+g\circ{}^c$. With the formula values $g(V)\ne0$, the complement symmetry of
+\eqref{eq:glU} gives $\tilde Uh\le Xh$. Setting the true $h(\emptyset)=h(V)=0$ adds
+$\eta\,d\,g(V)$ on singletons and co-singletons only, where $h\ge\frac12$. So
+$(I-W_{\mathcal T})h\le\frac{X+0.8\,d\,g(V)}{|E|}h$, and Prop.~\ref{prop:glcw}(b) gives
+$R\le\frac{2X}{d}+1.6\,g(V)$, with $g(V)=n2^{-n}(1+\frac12\gamma d)$. \hfill$\square$
+
+\smallskip\noindent
+This replaces \texttt{prop:gbdeg2}'s product-measure deficit at $\tau=0$, which was an
+approximation, with a parity-exact bound on every regular graph. It is a bound on
+$\lambda_{1,\rm even}$, and so on the worst sector. \textbf{[VERIFIED]} Exhaustively on
+$Q_2,Q_3,Q_4$ ($\max S\le0$ over all subsets), and $R\le$ the bound on all 143
+scan graphs. The $3n2^{-n}$ is the whole of the parity conditioning.
+
+\begin{theorem}[lower bound, sharp first correction]\label{thm:glsharp}
+\textbf{[DERIVED]} Let $G$ be connected, $d$-regular, $\mu$ uniform, $q=2$, and
+suppose:
+\begin{itemize}
+\item[\textbf{(H1)}] any two sites have at most $t$ common neighbours;
+\item[\textbf{(H2)}] $i(A)\le\ell|A|/2$ whenever $|A|\le W$, with $W\le n/4$;
+\item[\textbf{(H3)}] $b(A)\ge B$ whenever $W<|A|\le n/2$.
+\end{itemize}
+Let $\theta=\frac\ell d(\frac45+\frac{6\ell}{5d})<1$, and let $0<\varepsilon\le0.03$
+satisfy $1.1(1-\theta)\,d^2\varepsilon\ge0.96\,t+0.576$ and $1.1\,\varepsilon B\ge0.6\,d$.
+Then
+\[
+n(1-\lambda_1)\;\ge\;\frac65-\frac{12}{25\,d}-\frac85\,\varepsilon\Big(1+\frac3{5d}\Big)-2n\,2^{-n/3}.
+\]
+\end{theorem}
+
+\emph{Proof.} Take $c=\frac12+\varepsilon$, $\gamma=\frac6{5d}$ in
+Lemma~\ref{lem:glident}. Then $a\le\frac45$, $e=\frac15+\frac25\varepsilon$, $\tau\ge1.1\varepsilon$,
+$\sigma-\gamma ed>0$, $X\le0.6d$, and $\frac{2X}{d}$ is the stated value without the last
+term. $I_0=0.4a+4.4e-1.2-2a\gamma+3.2e\gamma\ge-0.96\gamma$.
+
+\emph{All $A$.} Writing $F=S+X(w+\gamma i)$, Lemma~\ref{lem:glident}'s proof gives
+$F\ge b\tau(w+\gamma i)+b(\sigma-\gamma ed)\ge0$, since $\sum_{v\notin A}\deg_A^2v\le db$.
+
+\emph{Size $2\le w\le W$.} Use $C_A+C_O\le t\binom w2$, $i\le\binom w2$, $i\le\ell w/2$,
+$w^2\le2w(w-1)$:
+\[
+S\ge w(w-1)\Big[(1-\theta)d\tau-\frac{0.96t+0.576}{d}\Big]\ge0.
+\]
+For $w=1$, $S=0$.
+
+\emph{Size $W<w\le n/2$.} $b\tau\ge X$, so $S(A),S(A^c)\ge(b\tau-X)(\cdot)\ge0$.
+
+\emph{Assembly.} Let $h=g+g\circ{}^c$; true boundary values only increase
+\eqref{eq:glU}, so $Uh(A)\ge c^wF(A)+c^{n-w}F(A^c)$. In the last case
+$Uh\ge Xh$. In the small case $F(A)\ge X(w+\gamma i)$ and $F(A^c)\ge0$, and
+$n-|A|+\gamma i(A^c)\le1.6n$, so $Uh\ge(X-\delta)h$ with $\delta=1.6Xn\,c^{n/2}$. Then
+Prop.~\ref{prop:glcw}(a), and $2\delta/d\le2n2^{-n/3}$. \hfill$\square$
+
+\begin{remark}[reading the two theorems]\label{rem:glfirst}
+\leavevmode
+\begin{itemize}
+\item With $t=o(d)$, $\ell=o(d)$ and $B$ large enough for the second condition, one can
+take $\varepsilon=o(1/d)$, so $R=\frac65-\frac{12}{25\,d}+o(1/d)$: the coefficient is
+exactly $12/25$. It comes from one term, the $-\gamma ed$ in $X$: the singleton grows
+to a pair, and the pair carries the extra weight $\gamma$ of its internal edge. This
+answers \texttt{gap\_upper\_bound.tex}'s open question: degree $\ge3$ does not change
+$c$ when $t=o(d)$.
+\item Without $t=o(d)$ the coefficient changes, and it is not a function of $\tau$:
+see Prop.~\ref{prop:glspec}.
+\item At general $q$ the same expansion gives
+$R=\theta_1(q)\big(1-\frac{2}{(q^2+1)d}\big)+o(1/d)$ for $t=o(d)$
+\textbf{[DERIVED, formal]}.
+\end{itemize}
+\end{remark}
+
+\begin{proposition}[the coefficient is spectral]\label{prop:glspec}
+\textbf{[DERIVED]} Let $G$ be connected and $d$-regular on $n\ge4$ sites, with
+adjacency matrix $A$ and eigenvalues $a_s$, $\mu$ uniform, $q=2$. Put
+\[
+c(G)=\frac{12}{25}\,\frac1n\sum_s\frac{a_s^2}{d-\frac25a_s},
+\qquad \tau=\frac{\operatorname{tr}A^3}{nd^2}=\frac{\bar t}{d}.
+\]
+Then
+\[
+n(1-\lambda_1)\;\le\;\frac65-\frac{c(G)}{d}+\frac{56}{75\,d^2}+11\,n^2\,4^{-n},
+\qquad
+c(G)\;\ge\;\frac{12}{25-10\tau}.
+\]
+\end{proposition}
+
+\emph{Proof.} Work in $L^2(\nu)$, $\nu$ the product measure, so both classes at once, with
+the orthonormal $\phi_S$ of Prop.~\ref{prop:glphi}. Let $g$ be real symmetric with zero
+diagonal, $u=\sum_i\phi_i+\sum_{i<j}g_{ij}\phi_i\phi_j$, $b=2\sqrt3/5$, $M=d-\frac25A$.
+Then $\|u\|^2=n+\frac12\operatorname{tr}g^2$. The block rule of
+Prop.~\ref{prop:glphi}(a) gives, with no approximation,
+\begin{equation}\label{eq:glquot}
+\langle u,Hu\rangle-\tfrac{3d}5\|u\|^2
+=-b\operatorname{tr}(Ag)+\tfrac12\operatorname{tr}(gMg)-\tfrac35\sum_{i,j}A_{ij}g_{ij}^2.
+\end{equation}
+Take $g=g_*-D$, with $g_*=bAM^{-1}$ and $D$ its diagonal. Since $Mg_*=bA$ and $A$ has zero
+diagonal, $\operatorname{tr}(gMg)=\operatorname{tr}(g_*Mg_*)+d\operatorname{tr}D^2$ and
+$\operatorname{tr}(Ag)=\operatorname{tr}(Ag_*)$, so the right side of \eqref{eq:glquot} is
+at most $-\frac6{25}\operatorname{tr}(A^2M^{-1})+\frac d2\operatorname{tr}D^2$.
+Bounds: expanding $AM^{-1}=\sum_{k\ge1}(\frac25)^{k-1}A^k/d^k$ with $(A)_{ii}=0$ and
+$|(A^k)_{ii}|\le d^{k-1}$ for $k\ge2$ gives $|D_{ii}|\le\frac{2b}{3d}$, so
+$\frac d2\operatorname{tr}D^2\le\frac{8n}{75d}$. Since $\frac35d\le M\le\frac75d$ and
+$\operatorname{tr}A^2=nd$, $\Phi:=\frac1n\operatorname{tr}(A^2M^{-1})\in[\frac57,\frac53]$, and
+$\frac12\operatorname{tr}g^2\le\frac12\operatorname{tr}g_*^2\le\frac{2n}{3d}$. So the excess
+is negative, and dividing by $\|u\|^2\le n(1+\frac2{3d})$ with $c(G)=\frac{12}{25}\Phi\le\frac45$
+gives $\frac2d\frac{\langle u,Hu\rangle}{\|u\|^2}\le\frac65-\frac{c(G)}d+\frac{56}{75d^2}$.
+
+Parity: $u\perp1$, and $Z=2^{-n}\prod_i(1+\sqrt3\phi_i)$, so the overlap of $u/\|u\|$ with
+the normalised centred $Z$ satisfies $\delta^2\le\sum_{1\le|S|\le2}3^{|S|}/(4^n-1)\le\frac92n^2/(4^n-1)$,
+which is $\le\frac12$ at $n\ge4$. Removing that component leaves $Hu$ unchanged, costs a factor
+$1-\delta^2$ in the norm, and leaves a vector orthogonal to $\ker H=\{1,Z\}$ (\textbf{A7}). So the
+smallest non-zero eigenvalue over both classes, which is the even top's by
+Thm.~\ref{thm:glperron}, is at most the quotient over $1-\delta^2$. That adds at most
+$\frac{12}5\delta^2\le11n^24^{-n}$ to $R$.
+
+Floor: $w_s=a_s^2/(nd)$ sum to 1, $x\mapsto1/(1-\frac25x)$ is convex on $[-1,1]$, and
+$\sum_sw_sa_s/d=\tau$. Jensen. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} \eqref{eq:glquot} against a dense $K$ from \texttt{shared.kernels}, on
+$Q_3,K_5,K_6,C_8$, Petersen with the trial $g$ and random $g$: $2.7\times10^{-15}$. The bound and the
+floor hold on all 137 usable scan graphs (\texttt{--stage cg}; six records excluded, F-hc-59), with
+smallest margin $0.016$, on $K_{18}$. The bound is a test at $n\le20$ only of the arithmetic: there
+$d\cdot$deficit$/c(G)$ is $1.28$--$4.77$, because $1/d$ is not small.
+
+\begin{remark}[$c(G)$ as the coefficient]\label{rem:glcg}
+\leavevmode
+\begin{itemize}
+\item \textbf{Equality is formal.} One side, deficit $\ge c(G)/d-O(1/d^2)$, is
+Prop.~\ref{prop:glspec}. For the other, solving the weight-two amplitudes at leading order in $1/d$
+gives exactly $g_*$, from $dg-\frac15(Ag+gA)=bA$, and weight three feeds back only at relative
+order $1/d$. So
+\[
+R=\frac65-\frac{c(G)}d+o(1/d)\qquad\text{\textbf{[DERIVED, formal]}},
+\]
+with no remainder bound on the lower side of $R$, except at $t=o(d)$ (Thm.~\ref{thm:glsharp}).
+\textbf{It needs (E):} two cliques joined by few edges have $c(G)\approx\frac45$ and $R\to0$
+(Cor.~\ref{cor:glmincut}). The formula describes the low-weight mode only.
+\item \textbf{Why $\tau$ does not fix $c$.} $c(G)=\frac{12}{25}\big[1+\frac25\tau+\frac4{25}
+\operatorname{tr}A^4/(nd^3)+\dots\big]$: the first correction is triangles, the second is
+4-cycles. So $\tau=0$ alone does not give $12/25$. $c(G)\to\frac{12}{25}$ exactly when
+$\operatorname{tr}A^4=o(nd^3)$, which $t=o(d)$ implies.
+\item \textbf{Two formulas in $\tau$, neither general.} If only $a=d$ lies outside a bulk that
+is $o(d)$ (quasi-random, $\tau=d/n$), then $c(G)\to\frac{12}{25}(1+\frac23\tau)$, as on Paley. The value
+$12/(25-10\tau)$ of \texttt{prop:gbdeg2} is the Jensen floor. It is reached when the weights $w_s$
+concentrate on one eigenvalue: on $K_n$, on $H(2,k)$ at $\tau=\frac12$ (table below), and on
+$H(D,k)$ at $\tau=1/D$, $k\to\infty$, from the spectrum only. So the $c(\tau)$ column of the degree
+scan is a floor, not a prediction, and $\tau=\frac12$ alone gives $0.60$ on one family and
+$0.64$ on another.
+\end{itemize}
+\end{remark}
+
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lllll}
+\toprule
+Family & $\tau$ & $c(G)$, limit & measured $d\cdot$deficit, limit & route\\
+\midrule
+$Q_m$ & $0$ & $12/25=0.48$ & $0.48000$ & Ritz, $m\le4096$\\
+$K_{d,d}$ & $0$ & $4/7=0.57143$ & $0.57143$; $0.57142$ & Ritz, $d\le4096$; exact chain, $d\le1024$\\
+$H(2,k)$ & $\frac12$ & $3/5=0.6$ & $0.60000$ & Ritz, $k\le16384$\\
+Paley$(p)$ & $\frac12$ & $16/25=0.64$ & $0.64000$ & Ritz, actual graphs, $p\le10009$\\
+$K_n$ & $1$ & $4/5=0.8$ & $0.80000$ & Ritz, $n\le16384$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small \textbf{[VERIFIED]} (\texttt{--stage cg}). Ritz: $H$ compressed to the orbit sums of
+$\phi_S$, $|S|\le k$ with $k\le4$ ($k\le3$ on $Q_m$, BFS depth 5; on Paley $k\le3$ at $p\le1601$ and
+$k=2$ at $p=10009$). That is a subspace, so a rigorous upper bound on $R$ up to $\delta^2$, hence a
+lower bound on the deficit. $k=3\to4$ moves $d\cdot$deficit by at most $3.1\times10^{-6}$ at
+$d\ge1000$. The limit column is one Richardson step in $1/d$ on the last two sizes at the top $k$, not
+a fit; on Paley that is $k=2$, and $k=3$ on $p=401,1601$ gives $0.63999$. Exact chain:
+$W_{\mathcal T}$ on $(x,y)$, $x+y\le60$, gate $K_{8,8}$. It shares no code with the Ritz route and agrees
+with it: $0.58695,0.57522,0.57237$ at $d=64,256,1024$. These test the formal equality on five
+spectra; they do not prove it.}
+\end{center}
+
+\section{Subgraph covers (coordinator's lead A)}
+\label{sec:glcover}
+
+\begin{proposition}[cover recursion]\label{prop:glcover}
+\textbf{[DERIVED]} Let $H=\sum_e(1-K_e)$ (\textbf{A6}), and let $\{E_C\}_{C=1}^M$ be edge
+sets with each edge in exactly $\nu$ of them, each $E_C$ a disjoint union of copies of a
+graph $G'$ with smallest non-zero $H$-eigenvalue $G'_{\min}$ over both classes. For a
+unit eigenvector $u$ with eigenvalue $\mu$ and $\Pi_C$ the projector on $\ker H_C$,
+\[
+\nu\mu\;\ge\;G'_{\min}\Big(M-\sum_C\|\Pi_Cu\|^2\Big).
+\]
+Two bounds on the leak, for $u\perp\ker H$ (take $\Pi_C$ modulo $\ker H$). Chebyshev: if
+$r\in\ker H_C$ is a unit vector orthogonal to $\ker H$ and $\beta>\mu$, then
+$|\langle u,r\rangle|\le\|(H-\beta)r\|/(\beta-\mu)$. Bessel: if each $\Pi_C$ modulo
+$\ker H$ has rank one, with unit vector $r_C$, then
+$\sum_C\|\Pi_Cu\|^2\le\lambda_{\max}\big(\langle r_C,r_{C'}\rangle\big)_{C,C'}$.
+\end{proposition}
+
+\emph{Proof.} $\nu H=\sum_CH_C$, $H_C\ge G'_{\min}(1-\Pi_C)$, and
+$(\beta-\mu)\langle u,r\rangle=\langle u,(\beta-H)r\rangle$. For Bessel, $T:u\mapsto
+(\langle r_C,u\rangle)_C$ has $\|T\|^2=\|TT^*\|$, and $TT^*$ is the Gram matrix.
+\hfill$\square$
+
+\smallskip\noindent
+Which bound is needed depends on the cover. Dividing by the degrees,
+$R\ge R'\,(M-\sum_C\|\Pi_Cu\|^2)\,d'/(\nu d)$, where $d'$ is the degree of $G'$.
+
+\emph{$Q_m$ by $Q_{m-1}$:} $R_m\ge R_{m-1}(1-\sum_C\|\Pi_Cu\|^2/m)$, so the leak must
+be small. Only Chebyshev gives that, because the half-cube parities are high-energy:
+$R_m\ge R_{m-1}(1-\varepsilon_m)$ with $\varepsilon_m\simeq\frac4{3n}$
+(\texttt{sec:hclower}). Bessel would give only $\lesssim1$, and a product decaying
+as $1/m$.
+
+\emph{$K_n$ by $K_{n-1}$ (delete a site):} $M=n$, $\nu=n-2$, so
+$R_n\ge R_{n-1}(n-\sum_C\|\Pi_Cu\|^2)/(n-1)$, and a leak up to $1$ is free. In a class
+the extra kernel is one function, the centred $Z_v$, which is $\phi_v$ up to
+exponentially small class corrections. Its energy is $\frac45(n-1)$; the value
+$\frac35(n-1)$ is the \emph{uncentred} $\langle Z_v,HZ_v\rangle$, too small by the
+normalisation $\frac34$. With $\mu\le\frac35(n-1)$ and variance $\to\frac4{25}(n-1)$,
+Chebyshev gives a leak $\lesssim4n/(n-1)$, and a product decaying as $n^{-3}$. That is a
+constant factor too weak, not a failure of the route. Bessel closes it: the $r_v$ are
+nearly orthonormal, the Gram matrix has top eigenvalue $1+(n-1)\rho_n$ with
+$\rho_n=\operatorname{corr}(Z_u,Z_v)=3\cdot2^{-n}(1+o(1))$, and so
+\[
+R_n\;\ge\;R_{n-1}(1-\rho_n)
+\qquad\text{(even class of $K_n$; \texttt{thm:glperron} identifies $G'_{\min}$).}
+\]
+So $R_n$ on $K_n$ is monotone up to a summable correction, and its limit exists by this
+route alone. It does not give the value; Prop.~\ref{prop:gleq} does.
+\textbf{[VERIFIED]} Dense, even class, $n=3..12$ (\texttt{--stage cover}): energies
+$4.00293,5.60026,7.20002,8.80000$ at $n=6,8,10,12$; leak $1.115,0.885,0.811,0.829$ against
+Bessel's $1.235,1.082,1.026,1.008$; Chebyshev's $1.85,1.80,2.06,2.44$ (rising toward
+$4$). The recursion holds at every step.
+
+Hamming graphs by direction removal satisfy the hypothesis; their leak is not
+computed. On the cube the recursion is superseded by Thm.~\ref{thm:gliso} and on $K_n$ by
+Prop.~\ref{prop:gleq}. It is recorded because it needs only spectral input at the smaller
+size, not an isoperimetric profile.
+
+\section{The Pauli-product basis (coordinator's lead B)}
+\label{sec:glphi}
+
+\begin{proposition}\label{prop:glphi}
+\textbf{[DERIVED]} Let $\phi_i=(1-4a_i)/\sqrt3$ at $q=2$, $\phi_S=\prod_{i\in S}\phi_i$,
+orthonormal in the product measure $\nu$.
+\begin{enumerate}
+\item[(a)] $K$ is symmetric and entrywise non-negative in this basis. On the block
+$\{\phi_i,\phi_j,\phi_i\phi_j\}$, $K_e$ is the rank-one projector on
+$(\frac1{\sqrt5},\frac1{\sqrt5},\sqrt{\frac35})$.
+\item[(b)] With $g(S)=a^{|S|}$,
+$(Kg/g)(S)=1-\frac1{|E|}[b(S)\alpha-i(S)\beta]$, $\alpha=\frac{3-\sqrt3a}{5}$,
+$\beta=\frac{2\sqrt3/a-2}{5}$. With an edge-isoperimetric inequality, this bounds the
+Perron root of $K$ on low-weight regions.
+\item[(c)] \textbf{This basis cannot finish the proof.} On $S\ne\emptyset$ the Perron
+vector is $3^{|S|/2}$, i.e.\ $Z$, the Haar mode at eigenvalue 1, and $\lambda_1$ is
+\emph{not} its Perron root. So a weight-truncated Dirichlet top is \emph{not} a lower
+bound on $\lambda_1$: the truncation approaches 1 from the Haar mode as the region
+grows.
+\end{enumerate}
+\end{proposition}
+
+\emph{Proof.} Direct, from $\nu(\mathbf 1[a_i=a_j]\phi_i)$ and
+$\nu(\mathbf 1[a_i=a_j]\phi_i\phi_j)$. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} (\texttt{--stage phi}, $Q_3$) (a) minimum entry $-5\times10^{-16}$.
+(b) to $4\times10^{-9}$. (c) the truncations $|S|\le1..5$ give $R=1.2,0.956,0.880,0.822,
+0.747$ against the exact $0.789$, so the last one has crossed. Thus the
+expected statement ``Dirichlet tops are rigorous lower bounds on $\lambda_1$'' is
+\textbf{false} in this basis and true in the Walsh basis, where
+triangularity has already removed the Haar mode (Prop.~\ref{prop:glcw}(c)). That is
+the whole difference between the two bases. The $\phi_S$ and $Z_A$ are
+dual: $Z_i=\frac12+\frac{\sqrt3}2\phi_i$.
+
+\section{Coverage, family by family}
+\label{sec:glcoverage}
+
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}
+\toprule
+Family & Applies & Result\\
+\midrule
+\texttt{graphs/complete} & Prop.~\ref{prop:gleq} & $\lambda_1=\rho(J)$ exactly, all $n,q$\\
+\texttt{graphs/cycle}, \texttt{path} & Prop.~\ref{prop:gleq} & closed form proved, all $n,q$\\
+\texttt{graphs/hypercube} & Thms.~\ref{thm:gluniv}--\ref{thm:glsharp} & $R\to6/5$, $c=12/25$\\
+any regular graph & Prop.~\ref{prop:glspec} & $R\le\frac65-c(G)/d+\dots$; equality formal\\
+\texttt{graphs/star} & Thm.~\ref{thm:gliso} & $R_J\to0.6$; not sharp (measured $0.75$)\\
+\texttt{graphs/tree} & Cor.~\ref{cor:glmincut} & $R\ge0.2$; measured $0.335$\\
+\texttt{random\_regular}, \texttt{lps}, \texttt{cayley}, \texttt{prism}, \texttt{clique\_path}
+ & Thm.~\ref{thm:glperron}, Cor.~\ref{cor:glmincut} & Aut-lumping exact; $J$ needs a profile\\
+\texttt{perfect\_matching}, \texttt{brickwork} & Thm.~\ref{thm:glperron} only & \S\ref{sec:glcert} onward needs single-edge layers\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Open, and what this overtakes}
+\label{sec:glopen}
+
+\textbf{Open.}
+(i) A positive certificate for the top of a non-zero momentum block
+(the hypercube ladder): $W_{\mathcal T}$ has no sign structure there, so the spacing
+conjecture stays \textbf{[GUARD]}.
+(ii) The top of the odd class, where it is not the even top's partner.
+(iii) Bounds for matching and brickwork layers beyond Thm.~\ref{thm:glperron}.
+(iv) Lower-order terms of Thm.~\ref{thm:glsharp} at fixed degree; the bound is
+useful only for large $d$, and for fixed $d$ only Thm.~\ref{thm:gliso} applies.
+(v) The lower side of $R$ matching Prop.~\ref{prop:glspec} when $t\ne o(d)$. Equality in
+Rem.~\ref{rem:glcg} is formal, tested on five spectra.
+
+\textbf{Statements elsewhere that this overtakes} (the back-link \texttt{README.md}
+asks for).
+
+\emph{Swept: each now points here.} \texttt{gap\_upper\_bound.tex}: header, the first three bullets of
+\S``Open'', the \texttt{prop:gbdeg2} status paragraph. Hypercube notes:
+\texttt{prop:hcbounds}(d) ``constant not made explicit''; the ``Not proved'' paragraph after it; the
+status paragraph after the exact-tops table, for the even member only; the
+[GUARD] conjecture in \texttt{sec:hcdeficit}; the F-hc-18 entry of
+\S``Findings addressed'' (``tagged [GUARD]''); item (i) of the ``Open'' paragraph after the
+table draft; the three lines calling $r=\frac65$ [GUARD] (after \texttt{prop:hcposlb}, the table's gap row
+with its ``cond.\ $r$'' entries, the proposed strong-additive form). F-hc-13 is closed for the even top and narrowed to $8\times10^{-8}$ in $\lambda$ for
+the odd top. \texttt{theory/README.md}: the \texttt{gap\_upper\_bound.tex} row.
+
+\emph{Not swept, owned by the coordinator.} \texttt{pattern\_walk\_tight.md} l.138 (``$r=6/5$ is the
+load-bearing conjecture''). \texttt{reference/table\_entry\_draft.json}, which still says $r=6/5$
+[GUARD] in its status, remark and comment fields. The \texttt{summary\_table} hypercube gap cell, which must carry the
+correction: $1.20$ is a limit, $R=\frac65-\frac{12}{25\log_2n}+\dots$, with $R_5=1.0586$ exact and
+$R_{10}\le1.14313$ (Ritz, $k=4$, the route of Rem.~\ref{rem:glcg}'s table, not yet in the notes' table).
+
+\emph{Must stay conditional.} The hypercube notes' $n=32$ pair quantities, in \S``Amplitudes at
+the label'' and \S``Curve shapes'': $\delta_Q(32)$, $b_Q(32)$, the rows marked conditional on F-hc-13.
+They use the odd member, whose class top is pinned only to $8\times10^{-8}$, and
+Thm.~\ref{thm:glperron} says nothing about it.
+
+\end{document}

@@ -56,10 +56,16 @@ edge-isoperimetric profile, exactly on $K_n$, cycle and path
 complete-graph constant (Thm.~\ref{thm:gluniv}). The graph enters at the next
 order, through its adjacency spectrum on vertex-transitive graphs and not through
 $\tau$ alone (Thms.~\ref{thm:glupper},~\ref{thm:glsharp}, Prop.~\ref{prop:glspec},
-Rem.~\ref{rem:glcg}).
+Rem.~\ref{rem:glcg});
+\item at $\vec0$ the eigenvector is a positive law, so the amplitude's power of $n$
+and its constant are provable on vertex-transitive families with growing degree
+(Thm.~\ref{thm:glamp}). The matching upper bound on the depth needs (RL$_0$) and (ARG),
+which are not proved (\S\ref{sec:glamp});
+\item the splitting of the even/odd pair is one functional of the biased voter,
+bounded from below on every regular graph (\S\ref{sec:glsweep}).
 \end{enumerate}
 The hypercube instance is in \texttt{families/graphs/hypercube/theory\_working\_notes.tex},
-\texttt{sec:hclower}.
+\texttt{sec:hclower}, \texttt{sec:hcperron} and \texttt{sec:hctunnel}.
 
 \section{The Walsh form}
 \label{sec:glwalsh}
@@ -810,18 +816,13 @@ asks for).
 status paragraph after the exact-tops table, for the even member only; the
 [GUARD] conjecture in \texttt{sec:hcdeficit}; the F-hc-18 entry of
 \S``Findings addressed'' (``tagged [GUARD]''); item (i) of the ``Open'' paragraph after the
-table draft; the three lines calling $r=\frac65$ [GUARD] (after \texttt{prop:hcposlb}, the table's gap row
-with its ``cond.\ $r$'' entries, the proposed strong-additive form). F-hc-13 is closed for the even top and narrowed to $8\times10^{-8}$ in $\lambda$ for
+table draft; the lines calling $r=\frac65$ [GUARD] (after \texttt{prop:hcposlb}, and the table's gap row
+with its ``cond.\ $r$'' entries). F-hc-13 is closed for the even top and narrowed to $8\times10^{-8}$ in $\lambda$ for
 the odd top. \texttt{theory/README.md}: the \texttt{gap\_upper\_bound.tex} row.
 
-\emph{Not swept, owned by the coordinator.} \texttt{pattern\_walk\_tight.md} l.123 and l.138 (``$r=6/5$ is the
-load-bearing conjecture''). \texttt{reference/table\_entry\_draft.json}, which still says $r=6/5$
-[GUARD] in its status, remark and comment fields. \texttt{summary\_table/table\_data.json}, which carries
-$r=6/5$ [GUARD] in at least 11 hypercube fields (\texttt{spectral\_gap\_unsure}, and the \texttt{remark} or
-\texttt{unsure} fields of the anticoncentration, weak-additive, weak-measurable, weak-relative and
-strong-relative cells). The \texttt{summary\_table} hypercube gap cell, which must carry the
-correction: $1.20$ is a limit, $R=\frac65-\frac{12}{25\log_2n}+\dots$, with $R_5=1.0586$ exact and
-$R_{10}\le1.14313$ ($\phi$-Ritz, the upper column of the notes' table).
+\emph{Swept by the coordinator.} \texttt{pattern\_walk\_tight.md}, \texttt{reference/table\_entry\_draft.json}
+and \texttt{summary\_table/table\_data.json} carry $r=\frac65$ as [D]. The hypercube gap cell reads $1.20$ as a limit,
+$R=\frac65-\frac{12}{25\log_2n}+\dots$; $R_5=1.0586$ exact and $R_{10}\le1.14313$ ($\phi$-Ritz, the upper column of the notes' table).
 
 \emph{Must stay conditional.} The hypercube notes' $n=32$ pair quantities, in \S``Amplitudes at
 the label'' and \S``Curve shapes'': $\delta_Q(32)$, $b_Q(32)$, the rows marked conditional on F-hc-13.
@@ -876,8 +877,8 @@ $f=\sum y_AZ_A+2c$, and $\mathbb E_\pi f=0$ fixes the constant. \hfill$\square$
 \max_a|f(a)|\;\le\;\frac{1+\bar m}{1-\bar m}\,f(\vec0),\qquad
 \bar m=\frac{\sum y_Am_A}{\sum y_A}\le m_{\rm singleton}=\frac12+O(2^{-n})\ \ (q=2).
 \]
-So $\max_a|f|\le3f(\vec0)(1+o(1))$ at $q=2$. It is \textbf{false} that positivity makes $\vec0$ the argmax of $|f|$: at
-$n=4$ on $Q_2$, and on $K_6$, it is not (\texttt{--stage walsh}), and $\vec 0$ ties the all-ones label at
+So $\max_a|f|\le3f(\vec0)(1+o(1))$ at $q=2$. It is \textbf{false} that positivity makes $\vec0$ the argmax of $|f|$: on $Q_2$ at $q=2,3$, and
+on $K_6$ at $q=2$ (not at $q=3$), it is not (\texttt{--stage walsh}), and $\vec 0$ ties the all-ones label at
 leading order on $K_n$ (\texttt{complete/README.md} item~4) and on $Q_m$ (\texttt{sec:hcperron}), with
 opposite sign. Positivity bounds $f(a)$ from above by $f(\vec0)$; the negative side is a separate question.
 \end{proposition}
@@ -930,7 +931,7 @@ $X/d\to s_0$ (Thm.~\ref{thm:gluniv}). Lemma~\ref{lem:glduality}(c) gives $Y_1>0$
 $\beta_{w+1}=\eta^{-1}(1-X/\bar b_w)\beta_w-\beta_{w-1}$. In the limit this is the recursion of Prop.~\ref{prop:gljinf}, so
 $\beta_w\to wq^{1-w}$ and $P_w/P_1\to q^{1-w}$ at each fixed $w$. The uniform tail then normalises.
 
-\emph{Pairs.} Fix $s$ with $1/q<s<(q^2+3)/(4q)$ and $s<q$, and $L=\lfloor n/2\rfloor-2$. For $u\ne v$ let
+\emph{Pairs.} Fix $s$ with $1/q<s<(q^2+3)/(4q)$ and $s\le1$, and $L=\lfloor n/2\rfloor-2$. For $u\ne v$ let
 $\Phi(u,v)=\sum_{A\ni u,v,\,|A|\le L}p_As^{|A|}$, $\Phi_1=\sum_{A\ni v,\,|A|\le L}p_As^{|A|}$, $M=\max_{u\ne v}\Phi(u,v)$. Apply
 Lemma~\ref{lem:glduality}(a) to $g=s^{|A|}\mathbf 1[u,v\in A,\ |A|\le L]$. For $A\ni u,v$ with $|A|\le L$, $Ug(A)\ge
 s^{|A|}[\kappa(s)b(A)+\frac\eta s(b_u(A)+b_v(A))]$, $b_x$ the boundary edges at $x$. For $A$ containing $u$ but not $v$, with $|A|<L$,
@@ -1040,6 +1041,20 @@ $W_{\mathcal T}(t_T\circ|\cdot|)(A)=t_T-\mu(\partial A)Lt_T\le t_T-\beta Lt_T=t_
 on other graphs: its mass sits on bulk sets, $|A|\approx n/(q+1)$, where the worst-case profile is far from the typical one. On the cube it is $1.19\times$ the exact depth at $n=16,32$, and its
 per-site increments per doubling are still rising at $m=14$ (\texttt{sec:hcperron}), with no large-$m$ law derived. So it does \emph{not} prove the coefficient.
 
+\begin{corollary}[the row of $\vec0$ at every depth]\label{cor:glsigneddepth}
+\textbf{[DERIVED, any connected graph, any $\mu$, all $q$]} (Lemma~\ref{lem:glwalsh}, \textbf{A2}, \textbf{A6}.) On the even class let $F_T(a)=K^T(\vec0,a)/\pi(a)-1$. Then $F_T(\vec0)=\mathrm{diag}_{\vec0}(T)=\max_aF_T(a)$ and
+\[
+\max_a|F_T(a)|\;\le\;\frac{1+\bar m_T}{1-\bar m_T}\,F_T(\vec0),\qquad
+\bar m_T=\frac{\sum y^{(T)}_Bm_B}{\sum y^{(T)}_B}\le m_{\rm singleton}.
+\]
+So the row's relative error is at most $\frac{q+1}{q-1}(1+O(q^{1-n}))\,\mathrm{diag}_{\vec0}(T)$, which is $3(1+o(1))$ times it at $q=2$, at every $T$ and with no statement about modes.
+\end{corollary}
+
+\emph{Proof.} From the proof of Prop.~\ref{prop:glsuper}, $F_T=\sum_{\mathcal T}y^{(T)}_B(Z_B-m_B)$ on the even class, with $y^{(T)}=\alpha\mathbf 1^TW_{\mathcal T}^T\ge0$. Then argue as for Prop.~\ref{prop:glsigned}: $Z_B(a)\le1=Z_B(\vec0)$ and $Z_B(a)\ge-1$. On $\mathcal T$, $m_B\le m_{\rm singleton}$. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} Aut-lumped even chains, every $T$ down to $F_T(\vec0)=10^{-11}$: $\max_aF_T/F_T(\vec0)=1$ exactly, and $\max_T(-\min_aF_T)/F_T(\vec0)=2.07,0.61,0.50$ at $n=4,8,16$ (F-hc-73, reproduced). It fixes the row $\vec0$, so it does not give (ARG) below.
+
 \begin{corollary}[strong relative]\label{cor:glstrongrel}
 \textbf{[DERIVED, $q=2$]} Under the hypotheses of Thm.~\ref{thm:glamp}, with \textbf{A1$''$}, \textbf{A4}, \textbf{A6}. For polynomial depth, $b$ the single-zero mixed label,
 \[
@@ -1054,6 +1069,9 @@ lower modes beyond $|\lambda_j|\le\lambda_1$.
 the odd window of Prop.~\ref{prop:glmirror}: each block contributes $\frac12\cdot\frac{4^n}{9}\cdot\frac{16}{n^2}\operatorname{Var}(|a|)\,(1-o(1))$, and $\lambda_j^T=\lambda_1^T(1-o(1))$ on the window at polynomial $T$. All $c_j\ge0$ (\textbf{A6}). Upper: the pair max is
 a diagonal (\texttt{lem:gramcollapse}, \textbf{A1$''$}), $\mathrm{diag}_x(T)=\sum_jc_j(x)\lambda_j^T\le\lambda_1^T\sum_jc_j(x)$ and $\sum_jc_j(x)=1/\pi(x)-1$. \hfill$\square$
 
+\smallskip\noindent
+The lower side uses the window of Prop.~\ref{prop:glmirror}, not the pair: the odd top need not carry the odd block. The even top alone gives $\frac12(1-o(1))$ in place of $1-o(1)$, which is all the coefficient of $n$ needs, so Prop.~\ref{prop:glmirror} enters only in the $O(1)$.
+
 \subsection*{What this does not reach}
 
 Throughout, $\mathrm{diag}_b(T)=K^T(b,b)/\pi_b(b)-1$ with $\pi_b$ the parity-class measure of $b$. $c_1(b)=f(b)^2/\mathbb E_\pi f^2$ for $b$ in the even class.
@@ -1063,7 +1081,7 @@ needs the following, which is \textbf{not proved} here on any family (on $K_n$ i
 \begin{itemize}
 \item[\textbf{(RL$_0$)}] there are $\varepsilon_0,C$ independent of $n$ with $\mathrm{diag}_{\vec0}(T)\le C\,c_1(\vec0)\lambda_1^T$ whenever $c_1(\vec0)\lambda_1^T\le\varepsilon_0$.
 \end{itemize}
-A spectral gap above $\lambda_1$ does \textbf{not} imply (RL$_0$): $\sum_jc_j=1/\pi-1$ is exponential, and with $c_2\sim c_1^2/2$ the second mode alone needs the truncation exponent
+A spectral gap above $\lambda_1$ does \textbf{not} imply (RL$_0$): $\sum_jc_j=1/\pi-1$ is exponential, and with $c_2\sim c_1^2/2$ (the $\mathrm{He}_2$ level: a $K_n$ fact, $c_2/c_1^2=0.148,0.475,0.479,0.489,0.494$ at $n=16..256$, formal elsewhere, and on $Q_5$ a band of several modes, \texttt{sec:hcperron}) the second mode alone needs the truncation exponent
 $D\ge1-O(1/\ln n)$, because the relative residual at $c_1\lambda_1^T=\varepsilon$ is $\frac{c_2}{c_1}(\varepsilon/c_1)^{D}\sim c_1^{1-D}\varepsilon^D$. ``$D$ of order one'' is not the legal test here. Nothing in the Perron
 structure touches $\lambda_2$: a Dirichlet truncation of $W_{\mathcal T}$ at singletons is an oblique, not orthogonal, compression, so it does not interlace, and a non-Perron eigenvector has no sign.
 
@@ -1087,7 +1105,7 @@ So the statement for other labels has to be read at the depth set by $\vec0$:
 \begin{itemize}
 \item[\textbf{(ARG)}] there are $\varepsilon_0,C'$ independent of $n$ with $\max_b\mathrm{diag}_b(T)\le C'\,\mathrm{diag}_{\vec0}(T)$ whenever $c_1(\vec0)\lambda_1^T\le\varepsilon_0$, the max over both classes.
 \end{itemize}
-Prop.~\ref{prop:glsigned}'s $\max|f|\le3f(\vec0)$ does not imply (ARG): it is rank 1 and even class.
+Prop.~\ref{prop:glsigned}'s $\max|f|\le3f(\vec0)$ does not imply (ARG): it is rank 1 and even class. Nor does Cor.~\ref{cor:glsigneddepth}, which fixes the row $\vec0$.
 
 \begin{lemma}[one number per $n$]\label{lem:glGn}
 \textbf{[DERIVED]} Licences: \textbf{A6}, Thm.~\ref{thm:glperron}. Let $T_0=\lceil\ln(c_1(\vec0)/\varepsilon_0)/\ln(1/\lambda_1)\rceil$, $\ell(T)=c_1(\vec0)\lambda_1^T$, $S_n=\mathrm{diag}_{\vec0}(T_0)/\ell(T_0)$, $G_n=\max_b\mathrm{diag}_b(T_0)/\ell(T_0)$. For
@@ -1127,7 +1145,7 @@ This is the correct form of the argmax lead: on the full diagonal, not on $f$, p
 \texttt{--stage argkn} [exact weight chain, every weight, both classes, $n=8..512$]: on $K_n$, $C'=1$ at $c_1(\vec0)\lambda_1^T\le0.3,0.1,0.03,0.01$, i.e.\ $\vec0$ is the argmax of the diagonal at those depths, and $G_n=S_n$. At $0.1$, $S_n=1.092,1.088,1.064,1.058,1.055,1.053$ for $n=16..512$. All-ones over $\vec0$ tends to $1$ from below ($0.989$ at $n=512$), the tie of Prop.~\ref{prop:glsigned}. Evidence for both assumptions on $K_n$, not a proof, and $K_n$ has no spatial labels. Cube data: \texttt{sec:hcperron}.
 
 \textbf{Coverage addition.}
-Every vertex-transitive family with growing degree and (E): Thm.~\ref{thm:glamp}, Prop.~\ref{prop:glmirror}, Prop.~\ref{prop:glrlfalse}, Cors.~\ref{cor:glwilson}, \ref{cor:glstrongrel}, \ref{cor:glconditional}. Prop.~\ref{prop:glsigned}, \ref{prop:glsuper}, \ref{prop:glargweight} and Lemma~\ref{lem:glGn}: every connected graph. Fixed degree: those four only.
+Every vertex-transitive family with growing degree and (E): Thm.~\ref{thm:glamp}, Prop.~\ref{prop:glmirror}, Prop.~\ref{prop:glrlfalse}, Cors.~\ref{cor:glwilson}, \ref{cor:glstrongrel}, \ref{cor:glconditional}. Props.~\ref{prop:glsigned}, \ref{prop:glsuper}, \ref{prop:glargweight}, Cor.~\ref{cor:glsigneddepth} and Lemma~\ref{lem:glGn}: every connected graph. Fixed degree: those five only.
 
 \section{The pair splitting is a sweep of the biased voter}
 \label{sec:glsweep}

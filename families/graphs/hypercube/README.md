@@ -1,21 +1,35 @@
 # Hypercube graphs
 
-**Status (2026-10-31):** exact dense at `n = 4, 8, 16` (all labels, certified
-argmax) and `n = 32` (two labels, argmax not certified). **The gap limit is a
-theorem:** `n(1 - lambda_1) = 6/5 - (12/25)/log2 n + O(log^-2 n) < 6/5`
-(`theory/gap_lower_bound.tex` thm:glsharp, audited). Table entry
-(`reference/table_entry_draft.json`, `summary_table/`): gap `r = 6/5` unstarred;
-anticoncentration and weak relative `0.83 ln n`, weak additive `0.42 ln n`, strong
-relative `1.16 n`, starred for the amplitude power or base only; strong additive
-and measurable `partial`. **Two different offsets above these slopes.** (i) Formal
-large-`n` constant, from `R_m = 6/5 - (12/25)/log2 n`: `T/n` exceeds `(5p/6) ln n`
-by `0.231 p` gates per site, which does not vanish. (ii) Observed at `n = 32`: the
-exact curve exceeds the closed form by `+0.99 / +1.19` gates per site (`eps =
-1e-2 / 1e-3`, anticoncentration). At `eps = 1e-2` about `0.74` of it is the rate
-(`n ln(1/lambda_1) = 1.077` against `6/5`, acting on `ln(A/eps)`) and `0.23` the
-amplitude (`c_1(0) = 30.66` against the `K_n` form `24`); the amplitude part vanishes
-only if the amplitude approaches the `K_n` form, which is unproved (the `0.23` is not
-the formal constant). `theory.tex` cells are still `---`.
+**Status (2026-11-01):** exact dense at `n = 4, 8, 16` (all labels, certified
+argmax) and `n = 32` (two labels; the same-sector argmax is certified at finite depth
+only among `{0, all-ones, odd weight-1}` and at rank 1 on the even class, F-hc-72).
+**The gap limit is a theorem:** `n(1 - lambda_1) = 6/5 - (12/25)/log2 n + O(log^-2 n) < 6/5`
+(`theory/gap_lower_bound.tex` thm:glsharp, audited). **The `b = 0` amplitudes are
+proved [D]** (`theory_working_notes.tex` sec:hcperron): `c_1(0)/n -> 3/4`,
+`A_L1/sqrt(n) -> sqrt(3/(2 pi)) = 0.691`, `K_n`'s constants, with a `1/m` transient
+`c_1/n = (3/4)(1 + 0.7331/m)` [D, formal]; the ratio `1.18` to `K_n` at `n = 16, 32`
+is that transient. Table entry (`reference/table_entry_draft.json`, `summary_table/`):
+gap `r = 6/5`, no star. **Strong relative `1.16 n`: closed two-sided [D]**
+(`cor:glstrongrel`), no star; the `n = 32` `theta = 0.888` is a finite-size number
+conditional on the odd top (F-hc-13), the limit `theta -> 1` is [D]. **Anticoncentration
+`0.83 ln n`:** amplitude and depth lower side [D]; star = upper side, conditional on
+(RL_0). **Weak relative `0.83 ln n`, weak additive and measurable `0.42 ln n`:**
+amplitude and lower side [D]; star = upper side, conditional on (RL_0) + (ARG)
+(`cor:glconditional`; about `b = 0` and the argmax, rank 1 at every label is false,
+`prop:glrlfalse`). **Strong additive and measurable `1.282 ln n`, starred:**
+[formal] `K_SA = (1 + p_b + q)/r`, `p_b = 0.5307`, `q = 0.0076` from `nu_2 = 2.0307`
+(`sec:hctunnel`; upper side of `nu_2` unproved); proved `K_SA >= 0.979` [D]
+(`thm:hcsandwich`) and "`K_n` with a `1/m` drift" is false [D]; the walker form on `Q_m`
+is [F]; the `n = 32` local exponent `2.05` is finite-size. Conditional shell-0
+predictions: `n = 64` `T(1e-3) = 956-959`, `T(1e-6) = 1392-1395`. **Two different offsets
+above the slopes.** (i) Formal large-`n` constant, from `R_m = 6/5 - (12/25)/log2 n`: `T/n`
+exceeds `(5p/6) ln n` by `0.231 p` gates per site, which does not vanish. (ii) Observed at
+`n = 32`: the exact curve exceeds the closed form by `+0.99 / +1.19` gates per site
+(`eps = 1e-2 / 1e-3`, anticoncentration); at `eps = 1e-2` about `0.74` of it is the rate
+(`n ln(1/lambda_1) = 1.077` against `6/5`) and `0.23` the amplitude (`c_1(0) = 30.66`
+against the `K_n` form `24`), the `1/m` transient above. Open: (RL_0), (ARG) on bulk
+labels, a lower bound on `lambda_2`, the upper side of `nu_2`, the odd top's identity.
+`theory.tex` cells are still `---`.
 1 layer = 1 gate. `shared.registry.load(('hypercube', 'edge_averaged'))` resolves.
 
 Measured, all **exact dense `2^n`** float64 propagation (no fit, no truncation),
@@ -123,6 +137,12 @@ set, `Boolean hypercube` when the vertex set is read as `{0,1}^m` directly
 - `gap_lower.py` -- gap lower bound and the `6/5` limit: certified brackets, series,
   143-graph scan (stages: `--help`). `results/gap_lower.json`.
 - `degree_scan.py` -- `n(1 - lambda_1)` on arbitrary regular graphs. `results/degree_scan.json`.
+- `amplitude_perron.py` -- the `b = 0` amplitudes from the Perron vector of the dual
+  biased voter: `N, Q, E`, `c_1(0)`, `A_L1`, `1/m` coefficients, Fleming-Viot to `m = 48`,
+  `(RL_0)` / `(ARG)` evidence at `n <= 32`. `results/amplitude_perron.json`.
+- `tunnelling.py` -- the shell-0 pair splitting as a sweep of the biased voter (exact
+  `n <= 32`, Monte Carlo to `n = 2^24`), mean-field `nu_2`, walker-form checks, shell-0
+  predictions, the proved bounds. `results/tunnelling.json`, `results/tunnelling_cache/`.
 - `amplitude_theory.py` -- amplitudes at the label, `K_n` analogue; `--stage draft`
   rewrites `reference/table_entry_draft.json` (hand-edited since 2026-10-23: do not
   run). `results/amplitude_theory.json`.

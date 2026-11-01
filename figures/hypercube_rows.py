@@ -9,7 +9,7 @@ and nothing is re-run.
 
 PANELS (one per table row, plus the gap and its ladder)
   1  gap     n(1 - lambda_1) at n = 4..32, even / odd class tops, vs the proved bound 6/5 [D]
-             (= the conjectured limit [GUARD]) and the degree-2 trial bound (theory thm:gbw2, exact
+             (and the proved limit n(1 - lambda_1) -> 6/5 [D], thm:glsharp) and the degree-2 trial bound (theory thm:gbw2, exact
              closed form in n, drawn for m = 2..10, n = 4..1024; stored values families/graphs/
              hypercube/results/gap_theory.json w2.classes.{even,odd}.values at n = 4..20, 64..400
              gate the evaluation).  Class tops n <= 16: results/spectrum.json summary.blocks
@@ -29,6 +29,20 @@ PANELS (one per table row, plus the gap and its ladder)
   4  weak additive       L1 (= 2 TVD) at the all-label argmax  (= measurable_weak)
   5  strong additive     L1 at the single-zero mixed label, all-label argmax  (= measurable_strong)
   6  strong relative     rel = diag at the single-zero mixed label, all-label argmax
+
+TABLE STATUS OF THE ROWS (2026-11-01; hypercube notes sec:hcperron, sec:hctunnel; theory/gap_lower_bound.tex)
+  2, 3, 4  amplitude powers [D] (c_1(0)/n -> 3/4, A_L1/sqrt(n) -> 0.691) and depth LOWER sides [D]; the table star
+           is the UPPER side: (RL_0) for anticoncentration, (RL_0) + (ARG) for the weak rows (about b = 0 and the
+           argmax, not rank 1 at every label: prop:glrlfalse).  The dotted forms below are the leading forms with
+           the K_n-analogue amplitude, not new claims.
+  6        strong relative: closed two-sided [D] (cor:glstrongrel), no star.  The drawn form is its leading term
+           (coefficient (5/6) ln4 of n) at finite n; n = 32 theta = 0.888 is a finite-size number conditional on the
+           odd top (F-hc-13), the limit theta -> 1 is [D].
+  5        strong additive: table cell 1.282 ln n, starred, [formal] ((1 + p_b + q)/r, p_b = 0.5307, q = 0.0076,
+           from nu_2 = 2.0307 whose upper side is unproved); proved lower bound 0.979 ln n [D]; "K_n with a 1/m drift"
+           is false [D].  The dotted line is the [formal] walker form (K_n's function, the measured shell-0 slope b
+           as its single input; results/tunnelling.json slope.walker_checks), eps = 1e-3, n = 16, 32 only.  The
+           shell-0 n = 64 prediction (T(1e-3) = 956-959, [conditional]) is OFF this axis (n <= 40), so it is not drawn.
 
 EXACT DATA (rows 2-6; all exact dense 2^n float64, no truncation, no fit)
   b = 0 same-sector rows: results/exact_dense/hypercube_zero_same_n{4,8,16,32}.json
@@ -67,8 +81,14 @@ MODELS (a): finite-n spectral prediction, T = first T with sum_j c_j lambda_j^T 
       curve_L1); CONDITIONAL (K_n tunnelling shape assumed to carry over).  This is the test that
       FAILED at n = 32: 424.5 against exact 445.3 at 1e-3 (pre-set threshold 15 gates, 20.8 seen;
       landing_n32, F-hc-37).  eps = 1e-3 / 1e-6 stored, 1e-2 evaluated from the stored K_n curve.
+      [formal] WALKER FORM (row 5, dotted line, crosses): T = ln(g_0/g_eps)/r_layer, g_0 = b/(sqrt(2/pi) r_layer),
+      the K_n walker function W transported to Q_m with the measured shell-0 slope b at the same eps as its single
+      input (tunnelling.json slope.walker_checks, built from curve.{16,32}.crossing); eps = 1e-3, n = 16, 32.
+      It tests W only (a weak test: T depends on T_0 logarithmically; T_0 is low by 10% at n = 32) and does
+      not remove a parameter [F].  Gated against the stored shell-0 depths (which equal the dense single-zero
+      L1 depths to <= 0.06 layer) and the K_SA = (1 + p_b + q)/r = 1.282 arithmetic.
 
-FORM (b): dotted line, T = n ln(A_form(n)/eps) / (r) with r = 6/5 [GUARD] (lambda_1 -> exp(-(6/5)/n)),
+FORM (b): dotted line, T = n ln(A_form(n)/eps) / (r) with r = 6/5 [D as n -> infinity] (lambda_1 -> exp(-(6/5)/n)),
   A_form the K_n-analogue closed-form amplitude exactly as reference/table_entry_draft.json
   finite_n_accuracy T_table_r65 evaluates it (gated to 1e-9 at n = 4..32, eps = 1e-3, 1e-6):
       anticoncentration, weak relative   A = (3/4) n                       [K_n: c_1(0)/n -> 1 - q^-2]
@@ -77,12 +97,13 @@ FORM (b): dotted line, T = n ln(A_form(n)/eps) / (r) with r = 6/5 [GUARD] (lambd
           prop:hcsim amplitude is (4^n-1)/(3n) theta(n), theta = 0.790, 0.796, 0.888 measured,
           no closed form; the draft's own n = 32 T_table_r65 = 1242.29 uses the measured
           cluster amplitude, this line gives 1244.90 there]
-      strong additive                    NO LINE: the table cell is 'partial' since the n = 32
-          landing (1.25 ln n = (3/2)/r ln n is unsupported).
+      strong additive                    NOT this form.  Its own [formal] line (walker form, see MODELS
+          below) replaces the former 'PARTIAL, no form' text; the K_n-transport 1.25 ln n failed at n = 32.
   Leading coefficients per site (table draft preview, T/n = coeff * ln n unless noted): anticoncentration
   and weak relative 5/6 = 0.8333, weak additive and measurable 5/12 = 0.4167, strong relative
-  T/n = 1.1552 n (= (5/6) ln 4 n), strong additive none.  All are lower bounds on the coefficient given
-  the amplitude power (prop:hcposlb), equalities iff the [GUARD] r = 6/5 holds.
+  T/n = 1.1552 n (= (5/6) ln 4 n) [D, two-sided], strong additive 1.282 ln n [formal].  Rows 2, 3 are lower
+  bounds on the coefficient (prop:hcposlb); the amplitude powers are now [D], so the open side of rows 2-4 is the
+  upper depth bound (RL_0, ARG).
 
 MARKERS
   filled circle      exact dense: the notion itself (row 2) or the certified all-label argmax (rows 3-6)
@@ -97,6 +118,7 @@ MARKERS
 OUTPUT (2026-10-23 run; the full per-n table and every gate are printed to stdout)
     data - model, max |.| in layers: anticoncentration 0.52, weak relative 0.52, weak additive 0.37,
         strong additive 0.05 (eps = 1e-3, n <= 16 only), strong relative 0.27 (n = 4..32)
+    strong additive data - [formal] walker form (eps = 1e-3): +0.21 (n = 16), -1.79 (n = 32) layers
     data - form at n = 32 (eps 1e-2 / 1e-3): anticoncentration, weak relative +31.6 / +38.2;
         weak additive +21.5 / +28.7; strong relative +132.9 / +139.9 (the form uses r = 6/5 where the
         exact lambda_1 gives n(1-lambda_1) = 1.059 at n = 32, and it grows with n)
@@ -170,6 +192,7 @@ LAD = jload(f'{RES}/ladder_theory.json')
 LAUT = jload(f'{RES}/lumped_aut_n32.json')
 LST_M = jload(f'{RES}/lumped_stab_n32_mixed.json')
 LST_O = jload(f'{RES}/lumped_stab_n32_same_odd.json')
+TUN = jload(f'{RES}/tunnelling.json')
 
 DZ, DP = {}, {}
 for n in NS:
@@ -306,6 +329,20 @@ for n in NS:                               # K_n transport on Q_m's lambda_1
           else {k: AMP['reach']['mixed_single_zero'][str(n)]['strong_additive']['reach'][k]
                 ['T_Kn_curve_on_Qm_rate'] for k in ('0.001', '1e-06')})
     gate(f'K_n transport vs stored n={n}', abs(knt[n][1e-3] - st['0.001']), 1e-9)
+
+# ---- [formal] walker form (row 5): stored in tunnelling.json, eps = 1e-3, n = 16, 32 (shell-0 slope b as input)
+WALK = {}
+for n in (16, 32):
+    w = TUN['slope']['walker_checks'][str(n)]['0.001']
+    WALK[n] = w['T_walker']
+    gate(f'shell-0 stored depth vs dense single-zero L1, n={n}, 1e-3',
+         abs(w['T_shell0_exact'] - DP[n]['T_reach_L1']['0.001']), 0.06)
+P_SA = 1 + TUN['mf']['first_moment']['p_b'] + TUN['mf']['limit_richardson']['q']      # 1 + p_b + q
+K_SA = P_SA / R_GUARD
+gate('K_SA = (1 + p_b + q)/r vs the table cell 1.282', abs(K_SA - 1.282), 5e-4)
+gate('p_b = nu_2 - 3/2', abs(TUN['mf']['first_moment']['p_b'] - (TUN['mf']['first_moment']['nu2'] - 1.5)), 1e-12)
+P64 = {r['n']: r for r in TUN['slope']['predictions']}[64]
+PRED64 = (P64['T_0.001_lo'], P64['T_0.001_hi'])     # shell 0, [conditional]; n = 64 is off this axis, not drawn
 
 # ---- forms (b)
 LN4 = float(np.log(4.0))
@@ -444,8 +481,8 @@ XT = [4, 8, 16, 32]
 TITLE = {'ac': 'anticoncentration: diag at $b=0$ (the notion)',
          'wr': 'weak relative: rel at the all-label argmax ($n=4$: checkerboard)',
          'wa': 'weak additive (= measurable): $L^1$ at the argmax ($n=4$: checkerboard)',
-         'sa': 'strong additive (= measurable), single-zero mixed: table PARTIAL',
-         'sr': 'strong relative (diag = rel), single-zero mixed label'}
+         'sa': 'strong additive (= measurable), single-zero mixed: $1.28\\ln n$* [formal]',
+         'sr': 'strong relative (diag = rel), single-zero mixed: form [D]'}
 
 
 def mark(a, st, n, y, c, small=False):
@@ -481,6 +518,13 @@ def draw_row(ax, axr, p):
                 ax.plot(n, kT / n, 'D', ms=5.5, mfc='white', mec=c, mew=1.3, zorder=5)
                 rec.append(('knt', st, n, T - kT, c))
                 rlo, rhi = min(rlo, T - kT), max(rhi, T - kT)
+                if e == 1e-3 and n in WALK:                      # [formal] walker form, eps = 1e-3 only
+                    ax.plot(n, WALK[n] / n, 'x', ms=7.5, mew=1.5, color=c, zorder=6)
+                    rec.append(('formal', st, n, T - WALK[n], c))
+                    rlo, rhi = min(rlo, T - WALK[n]), max(rhi, T - WALK[n])
+        if p == 'sa' and e == 1e-3:
+            nw = sorted(WALK)
+            ax.plot(nw, [WALK[k] / k for k in nw], ':', color=c, lw=1.6, zorder=2)
     pad = 0.2 * max(rhi - rlo, 1.5)
     axr.set_ylim(rlo - pad, rhi + pad)
     for kind, st, n, R, c in rec:
@@ -488,6 +532,8 @@ def draw_row(ax, axr, p):
             mark(axr, st, n, R, c, small=True)
         elif kind == 'model':
             axr.plot(n, R, '+', ms=8, mew=1.4, color=c, zorder=5)
+        elif kind == 'formal':
+            axr.plot(n, R, 'x', ms=7.5, mew=1.5, color=c, zorder=6)
         else:
             axr.plot(n, R, 'D', ms=5.5, mfc='white', mec=c, mew=1.3, zorder=5)
     for i, e in enumerate(EPS):      # dotted guides through the form residuals
@@ -501,6 +547,8 @@ def draw_row(ax, axr, p):
     FS.grid(ax)
     ax.tick_params(labelbottom=False, labelsize=8.5)
     ax.margins(y=0.12)
+    if p == 'sa':                       # headroom below the data for the annotation block
+        ax.set_ylim(0.0, 15.5)
     axr.axhline(0, color=FS.INK, lw=0.8, zorder=1)
     FS.logticks(axr, XT, axis='x')
     axr.set_xlim(*XLIM)
@@ -509,18 +557,24 @@ def draw_row(ax, axr, p):
     axr.set_ylabel('data $-$ ref\n(layers)', fontsize=8)
     if mres:
         axr.text(0.015, 0.94, f'max |data $-$ model| = {max(mres):.2f} layers' +
-                 ('  (eps $=10^{-3}$ only)\nreference = $K_n$ transport (diamonds)' if p == 'sa' else ''),
+                 ('  (eps $=10^{-3}$ only)\nreference = $K_n$ transport (diamonds); $\\times$ = data $-$ [formal] form' if p == 'sa' else ''),
                  transform=axr.transAxes, fontsize=7.4, color='#555555', ha='left', va='top')
     if p == 'sa':
-        ax.text(0.98, 0.04, 'table cell PARTIAL: $1.25\\ln n$ unsupported after the $n=32$ landing; no form drawn.\n'
-                            'Diamonds = $K_n$ transport (failed at $n=32$).  Model (+): stored rank-2\n'
-                            'members, eps $=10^{-3}$ only; none at $n=32$.',
-                transform=ax.transAxes, fontsize=7.6, color='#444444', va='bottom', ha='right')
+        ax.text(0.98, 0.04,
+                'table cell $1.282\\ln n$*: $K_{\\rm SA}=(1+p_b+q)/r$ [formal], $p_b=0.5307$, $q=0.0076$\n'
+                '(from $\\nu_2=2.0307$, upper side unproved); proved: $K_{\\rm SA}\\geq0.979$ [D];\n'
+                '"$K_n$ with a $1/m$ drift" is false [D].  Dotted, $\\times$: [formal] walker form,\n'
+                '$K_n$\'s function with the measured shell-0 slope $b$ as its one input\n'
+                '(eps $=10^{-3}$, $n=16,32$ only; a weak test, [F] on $Q_m$).  Diamonds: $K_n$\n'
+                'transport, the FAILED test.  Model (+): stored rank-2 members (eps $=10^{-3}$,\n'
+                f'$n\\leq16$).  Shell-0 $n=64$, off axis: $T(10^{{-3}})={PRED64[0]:.0f}$--{PRED64[1]:.0f} '
+                '[predicted, not data].',
+                transform=ax.transAxes, fontsize=7.0, color='#444444', va='bottom', ha='right')
 
 
 def draw_gap(ax):
     ax.axhline(1.2, color=FS.INK, lw=1.3, zorder=2)
-    ax.text(1300, 1.215, '$6/5$: proved bound [D] (even class)\n= conjectured limit [GUARD]', fontsize=7.6,
+    ax.text(1300, 1.215, '$6/5$: proved bound and proved limit [D]\n(thm:glsharp; even class)', fontsize=7.6,
             va='bottom', ha='right', color=FS.INK)
     mm = np.array([2 ** m for m in range(2, 11)], float)      # closed form at n = 2^m, joined in log n
     ax.plot(mm, w2_nR(mm, 0), '-s', ms=3.8, lw=1.4, color='#7f7f7f', zorder=3)
@@ -609,7 +663,11 @@ def main():
     h = FS.eps_keys(EPS) + [
         Line2D([], [], color=FS.INK, lw=1.6, ls=':',
                label='form (b): $T=n\\ln(A_{\\rm form}/\\varepsilon)/(6/5)$, $K_n$-analogue $A_{\\rm form}$,\n'
-                     '$r=6/5$ [GUARD]; none for strong additive (partial)'),
+                     '$r=6/5$ [D, $n\\to\\infty$]; strong relative: leading term of cor:glstrongrel [D];\n'
+                     'strong additive: its own [formal] line (next entry)'),
+        Line2D([], [], color=FS.INK, marker='x', ls=':', ms=7.5, mew=1.5, lw=1.6,
+               label='[formal] walker form (strong additive): $K_n$\'s function, measured shell-0 slope\n'
+                     'as input; eps $=10^{-3}$, $n=16,32$ only; shell-0 $n=64$ prediction is off-axis'),
         Line2D([], [], color=FS.INK, marker='o', ls='none', ms=5,
                label='exact dense: the notion itself (anticoncentration panel) /\ncertified all-label argmax ($n\\leq16$)'),
         FS.big_key('exact dense at ONE row, $n=32$: argmax over labels NOT certified\n'
@@ -617,7 +675,7 @@ def main():
         Line2D([], [], color=FS.INK, marker='+', ls='none', ms=8, mew=1.4,
                label='model (a): stored exact eigenvalue(s) $\\times$ amplitude(s) at the label'),
         Line2D([], [], color=FS.INK, marker='D', ls='none', ms=5.5, mfc='white', mew=1.3,
-               label='$K_n$-transport prediction (strong additive), conditional;\nthe pre-registered test that failed at $n=32$'),
+               label='$K_n$-transport prediction (strong additive), conditional;\nthe pre-registered test that FAILED at $n=32$'),
         Line2D([], [], color=FS.INK, marker='o', ls=':', ms=3.6, lw=1.0,
                label='strips (layers, signed): data $-$ form (dots, dotted), data $-$ model (+),\ndata $-$ $K_n$ transport (diamonds)'),
     ]
@@ -627,15 +685,17 @@ def main():
     fig.text(0.07, 0.012,
              'Depth $T$ = layers = gates.  Colours: blue $\\varepsilon=10^{-2}$, red $10^{-3}$.  Strip scale is set by data $-$ form (or $K_n$ transport); '
              'model residuals: strip text, stdout.\n'
-             'Form $T=n\\ln(A/\\varepsilon)/(6/5)$ [r = 6/5 is GUARD], $A$ = $K_n$-analogue closed amplitude: $A=\\frac{3}{4}n$ '
+             'Form $T=n\\ln(A/\\varepsilon)/(6/5)$ [$r=6/5$ is [D] as $n\\to\\infty$], $A$ = $K_n$-analogue closed amplitude: $A=\\frac{3}{4}n$ '
              '(anticoncentration, weak relative; leading $\\frac{5}{6}\\ln n$ per site),\n'
              '$A=0.691\\sqrt{n}$ (weak additive; $\\frac{5}{12}\\ln n$),  '
-             '$A=\\frac{4^n-1}{3n}(1-\\frac{2}{3n})$ (strong relative; $T/n\\to1.1552\\,n=\\frac{5}{6}\\ln4\\cdot n$).  '
-             'Strong additive: partial, no form.  Nothing fitted.\n'
+             '$A=\\frac{4^n-1}{3n}(1-\\frac{2}{3n})$ (strong relative; $T/n\\to1.1552\\,n=\\frac{5}{6}\\ln4\\cdot n$ [D], two-sided).  '
+             'Amplitude powers [D]; the stars on rows 2-4 are the upper depth side ((RL$_0$), (ARG)).\n'
+             'Strong additive: table $1.282\\ln n$* [formal] (lower bound $0.979\\ln n$ [D]); the dotted line is the walker form, '
+             'one measured input (b, same n and eps).  No other fit.\n'
              'Row panels at $n=32$ are single-row values (argmax not certified); no model point at $n=4$ in the weak-row panels (checkerboard argmax).  '
              'Additive rows: $\\varepsilon$ is on $L^1=2\\,$TVD.\n'
              'Data: families/graphs/hypercube/results (exact_dense, argmax_orbits, amplitude_theory, spectrum, lumped_aut_n32, '
-             'lumped_stab_n32_mixed, gap_theory, ladder_theory).',
+             'lumped_stab_n32_mixed, gap_theory, ladder_theory, tunnelling).',
              fontsize=7.2, color='#555555', va='bottom', ha='left')
     fig.savefig(f'{HERE}/hypercube_rows.png', dpi=150)
     print(f'wrote {HERE}/hypercube_rows.png')

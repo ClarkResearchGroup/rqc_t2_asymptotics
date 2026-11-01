@@ -699,3 +699,22 @@ untouched (empty scaffold, not mine to fill).
   graphs at the stored seed, so both report 143 graphs.
 - Still open, not my files: F-hc-59's `degree_scan.py` side (store edges) and
   F-hc-61's `degree_scan.py` l.548 label.
+
+---
+
+## Hypercube notes sweep after the amplitude and tunnelling rounds (2026-11-01)
+
+- Swept `theory_working_notes.tex` to one statement of current results; family
+  lists pending in other files are now `sec:hcpending` only. The `[GUARD]` on
+  bounded `c` is stated as false past m=5 in `sec:hctunnel` ("The boundary profile").
+- New `cor:glsigneddepth` (F-hc-73); F-hc-72, 74, 80 applied. Re-run in scratch:
+  every number in those bundles, including the n=32 rows of 0, all-ones, odd
+  weight-1, and the checkerboard limit -0.74046 by my own characteristics solve.
+- Differences from the auditor's text, all recomputed: F-hc-80's `+41 of +50`
+  is `+39 of +51` (167.5-128.6 against 182.5-131.5); He_2 squared overlap of
+  mode 2 at n=32 is 0.52 (auditor 0.484, definition not stated there; mode 4 agrees);
+  `c_2/c_1^2` at K_256 is 0.494 (auditor 0.4925); `max(-min F_T)/F_T(0)` at n=8 is 0.607.
+- Stale claims removed that no list named: "no n=32 mixed chain" (the Stab mixed
+  chain exists, `D_pair = 0.169`), the even-class `c_1` caption conditional on
+  F-hc-13, and `r` among the `[GUARD]` items of `sec:hcladder`.
+

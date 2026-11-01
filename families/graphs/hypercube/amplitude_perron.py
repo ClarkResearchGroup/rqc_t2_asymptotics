@@ -30,7 +30,7 @@ Stages
            (ARG) and G_n, the bounded-weight comparison prop:glargweight
   argkn    the same comparison on K_n, exact weight chain, n <= 512 (control family)
   arg32    the weight-1 odd label against b = 0 at n = 8, 16, 32, stored exact curves
-  resid    eq:truncexp as printed against the corrected form, direct evaluation;
+  resid    eq:truncexp, with and without its c_1^-D, against direct evaluation;
            same-n local exponents of the splitting
 
 Usage:  python amplitude_perron.py --stage NAME [--m ...]
@@ -1251,8 +1251,8 @@ def stage_argkn(ns=(8, 16, 32, 64, 128, 256, 512)):
 
 
 def stage_resid():
-    """ eq:truncexp as printed, (c_next/c_1) eps^D, against the lemma's own substitution,
-    (c_next/c_1)(eps/c_1)^D, and direct evaluation. b = 0, r = 1, even Aut sector. """
+    """ eq:truncexp, (c_next/c_1)(eps/c_1)^D, and its form before the c_1^-D was restored,
+    (c_next/c_1) eps^D, against direct evaluation. b = 0, r = 1, even Aut sector. """
     rl = json.load(open(JSON))['rl']
     rows = []
     for r in rl:

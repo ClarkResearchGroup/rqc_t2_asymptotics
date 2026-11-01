@@ -2230,7 +2230,7 @@ and it decays with $n$ on every family whose gap closes --- including families
 where rank $1$ is legal. The quantity that answers ``is this cut legal'' is a
 ratio of logarithms rather than a difference.
 
-\begin{lemma}[the truncation residual is a power of the tolerance]
+\begin{lemma}[the truncation residual is a power of $\varepsilon/c_1$]
 \label{lem:truncexp}
 \textbf{[DERIVED, unconditional given \eqref{eq:master}]} Let $\lambda_{\rm
 next}$ be the largest eigenvalue below the cut \emph{with non-zero amplitude at
@@ -2241,7 +2241,7 @@ $c_1\lambda_1^{T}=\varepsilon$. Then
 \begin{equation}\label{eq:truncexp}
 \frac{\text{residual}}{\text{leading}}\;=\;
 \frac{c_{\rm next}}{c_1}\,\Big(\frac{\lambda_{\rm next}}{\lambda_1}\Big)^{T_{\rm reach}}
-\;=\;\frac{c_{\rm next}}{c_1}\;\varepsilon^{\,D},
+\;=\;\frac{c_{\rm next}}{c_1}\,\Big(\frac{\varepsilon}{c_1}\Big)^{D},
 \qquad
 D\;:=\;\frac{\ln(\lambda_1/\lambda_{\rm next})}{\ln(1/\lambda_1)} .
 \end{equation}
@@ -2256,12 +2256,21 @@ by $\alpha$. So $D$, unlike $g_{\rm out}$, may be compared between a
 and collect. The invariance is the ratio of two logarithms each scaling by
 $\alpha$. \hfill$\square$
 
-\noindent \textbf{The operative reading}: rank $r$ is legal iff
-$D=\Theta(1)$. $D\ge1$ puts the first live discarded mode below the tolerance
-itself; $D\to0$ means it is not suppressed at any depth anyone will quote,
+\noindent \textbf{The operative reading}: with $c_{\rm next}/c_1$ bounded in $n$
+and $\varepsilon\ll c_1$, rank $r$ is legal iff $D=\Theta(1)$. $D\to0$ means the
+first live discarded mode is not suppressed at any depth anyone will quote,
 however healthy $g_{\rm out}$ looks. A vanishing $D$ is what
 Rem.~\ref{rem:exactdegen}'s clustered arm and the continuum arm have in common
 and what separates both from the isolated arm.
+
+If $c_{\rm next}/c_1$ grows with $n$, the exponent alone does not decide; read
+\eqref{eq:truncexp} whole. For $D\ge1$ and $\varepsilon\le c_1$ the ratio is at
+most $(c_{\rm next}/c_1^2)\,\varepsilon$, which is below the tolerance iff
+$c_{\rm next}\le c_1^2$. With $c_{\rm next}\sim c_1^2/2$ and $c_1\to\infty$ it is
+$\sim\tfrac12c_1^{1-D}\varepsilon^D$, so legality uniform in $n$ needs
+$D\ge1-O(1/\ln c_1)$, and at fixed $D<1$ the discarded mode sets the coefficient
+of $\ln n$ in the depth, at $2/(1+D)$ times the rank-$1$ value when $c_1$ is a
+power of $n$ (\texttt{gap\_lower\_bound.tex} \texttt{sec:glamp}).
 
 \begin{remark}[two numerators, and only one of them is \eqref{eq:truncexp}]
 \label{rem:truncnumerator}
@@ -2277,12 +2286,14 @@ $D$ is the residual-to-leading exponent and is what \eqref{eq:truncexp}
 derives; $D_{\rm cut}$ measures the block's separation from below \emph{against
 the block's own internal timescale}, i.e.\ the quality of the cut, and is the
 conservative of the two. \textbf{Using $D_{\rm cut}$ in place of $D$
-under-states the suppression}, so it errs safe for a legality test and errs
-wrong for a quoted residual --- at $\lambda_1=0.9$, $\lambda_r=0.98\lambda_1$
-and $\varepsilon=10^{-12}$ the two differ by a factor $200$ on the residual
-(\textbf{[V]}, three parameter sets, agreement of \eqref{eq:truncexp} with the
-direct evaluation to float64 round-off). Say which you have quoted; the
-invariance of Lem.~\ref{lem:truncexp} holds for both.
+under-states the suppression}, by the factor $(c_1/\varepsilon)^{D-D_{\rm cut}}$
+on the residual, so it errs safe for a legality test and errs wrong for a quoted
+residual --- at $\lambda_1=0.9$, $\lambda_r=0.98\lambda_1$ and
+$\varepsilon=10^{-12}$ that factor is $200$ at $c_1=1$ and $355$ at $c_1=20$
+(\textbf{[V]}, \texttt{tests/test\_truncexp.py}: five parameter sets, $c_1$ from
+$0.25$ to $20$, \eqref{eq:truncexp} against direct evaluation of the two-mode
+ratio to float64 round-off). Say which you have quoted; the invariance of
+Lem.~\ref{lem:truncexp} holds for both.
 \end{remark}
 
 \subsection{The two gaps: which object is conditioned, and which is not}

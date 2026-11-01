@@ -10,9 +10,9 @@ done** — the additive amplitude is *derived* from the same eigenvector with no
 half A of its reduction is a theorem for this layer rule. **All nine notions
 now have a form, and `additive_strong`'s depth law is now general-`q` code**
 (`additive_strong.py`, item 6, 2026-09-02): `gates/site -> K(q) ln(n)`,
-`K(q) = 0.75(q^2+1)/(q^2-1)` `[D]`, verified `q = 2,3,4,5`. Open: the `O(1)`
-term of the same-sign amplitude, `additive_strong`'s `O(1)` term (`T_0(n)`,
-still `[F]`), and one proof (below).
+`K(q) = 0.75(q^2+1)/(q^2-1)` `[formal]`, verified `q = 2,3,4,5`. Open: the `O(1)`
+term of the same-sign amplitude, and one proof (below). `additive_strong`'s
+`O(1)` term and `T_0(n)` are `[formal]`, no fitted constant (item 6).
 **Aliases elsewhere:** upstream calls it `complete` too. **Do not read
 `figure_common.FIGURE_MAX_N['complete'] = 20` as a reach** — it is where an old
 cluster run stopped, and it is wrong by more than an order of magnitude.
@@ -188,6 +188,28 @@ and that ambiguity is what made it a question rather than a lookup whether the
    factor `1.40` over the fitted window. The depth is `Theta(n log n)`: the
    `1.16 n^2` on record is the *relative* strong error, not this one.
 
+   **That form is the small-`g` tail of one curve** (`theory/gap_lower_bound.tex`
+   `prop:glwalker`, `[formal]`, all `q`, no fitted constant). From the weight-1
+   label, `|S_T|` grows as a Yule process, so `|S_T| e^{rT} -> W ~ Exp(1)`, with
+   `r = ln(1/lambda_1)`; then the weight follows a logistic ramp at the same
+   rate `r`, which is why `T` appears as a prefactor. So
+
+       eps_a(T) = W(g_0 lambda_1^T),  g_0 = sqrt((q^2-1)/n) S,  S ~ (1-q^-2) n^2
+       W(g) = sqrt(2/pi) g [ln(1/g) + C] + o(g),  C = 1 - (3/2)gamma + (1/2)ln 2 = 0.4808
+
+   and the top pair splits as `prop:glknpair` (`[formal]` in the remainder at
+   `q = 2`; the first form `[V]` at `q = 3,4,5,7`):
+
+       delta = 4(q^2-1)^3/(q^2(q^2+1)) n q^-n (1 + O(1/n))
+       delta 2^n = (27/5)(n - 22/3) + O(1/n)    (q = 2)
+
+   Exact chain, `delta 2^n` over the second form: `1.00425 / 1.00106 / 1.00026 /
+   1.00002 / 1.0000003` at `n = 32, 64, 128, 512, 4096`. **The limit exponent of
+   `delta 2^n` is `1`.** The local exponents `1.50 / 1.20 / 1.09 / 1.04 / 1.02 /
+   1.01 / 1.005 / 1.003` over the doublings `n = 16..4096` are the shift `22/3`,
+   not a `3/2` law. `S/n^2 = 0.6258 / 0.7344 / 0.7461` at `n = 32, 256, 1024`
+   `[V]`, limit `3/4` at `q = 2`.
+
    **`b(n)` is `[D]` as of 2026-09-01**, by two-level tunnelling on the item-4b
    cluster (`mixed_eigenvector.b_tunnelling`). The two members have equal
    diagonals in the effective `2x2` — that is item 4b's degeneracy identity —
@@ -230,45 +252,70 @@ and that ambiguity is what made it a question rather than a lookup whether the
    accessible probe of the splitting, not the other way round** — and do not
    read the `1e-16` rows of `stage_basis_wall` as splittings.
 
-   `T_0(n)` is still `[F]`. It is `-1/b` plus the trap direction's near-shell
-   tail — the `O(sqrt(kappa_q/n))` piece `stage_additive_shape` names.
+   `T_0(n) = (ln g_0 - C)/r`, `[formal]`, and this form gives `b = sqrt(2/pi) r
+   g_0`, the same `c_q` as above. It is the `eps -> 0` limit of the local tangent
+   and is reached slowly: at `eps = 1e-6`, `n = 2048`, local `19048`, form `19146`.
 
-   **The depth law itself is now general-`q` code** (2026-09-02,
-   `additive_strong.py`). Solving `eps_a = eps` for `T` self-consistently
-   (`ln A = ln b + ln(T-T_0)`, needing only `T_0 = Theta(n log n)` — the same
-   order as `T` — not its constant, so `ln(T-T_0) = ln T + O(1)`):
+   **The depth law is general-`q` code** (`additive_strong.py`). The depth is
+   `T = ln(g_0/g_eps)/r` with `W(g_eps) = eps`, so
 
        gates/site(n,q,eps)  ->  K(q) ln(n)  +  O1(q,eps)  +  ln(1/eps)/theta_1(q)
-       K(q) = 1.5/theta_1(q) = 0.75 (q^2+1)/(q^2-1)                        [D]
+       K(q) = 1.5/theta_1(q) = 0.75 (q^2+1)/(q^2-1)                        [formal]
+       O1(q,eps) = [ln((q^2-1)^{3/2}/q^2) + ln(eps/g_eps)]/theta_1(q)      [formal]
 
-   `1.25 / 0.9375 / 0.85 / 0.8125` at `q = 2,3,4,5`. **`K(q)`'s `q`-dependence
-   sits entirely in `theta_1(q)`** — the `1.5` (`0.5` from `ln b`, `1` from
-   `ln(T-T_0)`) is a property of powers of `n`, not of `q` — and this is now
-   checked, not assumed: the successive-doubling slope of `C(n) ln(n)`
-   (`C` the `ln n`-coefficient read backwards off the exact mixed-sector
-   curve, after removing the `ln(1/eps)` piece with the EXACT finite-`n`
-   `lambda_1`) converges to `K(q)` to `0.3%–0.5%` by `n = 4096`, at every
-   `q = 2,3,4,5` (`n = 64..4096`, `eps in {0.1,0.01,0.001}`) — the same
-   flatness diagnostic that read `1.25` off the `q=2` data (`working_notes.md`
-   2026-09-02), now general.
+   `1.25 / 0.9375 / 0.85 / 0.8125` at `q = 2,3,4,5`. **`K(q)` keeps its value and
+   is `[formal]`, not `[D]`:** its first derivation took `T_0/T -> f < 1`, which
+   is false, and `prop:glwalker` is the derivation that remains. **Its
+   `q`-dependence sits entirely in `theta_1(q)`** — the `1.5` (`0.5` from `b`, `1`
+   from `T-T_0`) is a property of powers of `n`, not of `q`. Checked: the
+   successive-doubling slope of `C(n) ln(n)` (`C` the `ln n`-coefficient read
+   backwards off the exact mixed-sector curve, after removing the `ln(1/eps)`
+   piece with the EXACT finite-`n` `lambda_1`) converges to `K(q)` to `0.3%–0.5%`
+   by `n = 4096`, at every `q = 2,3,4,5` (`n = 64..4096`,
+   `eps in {0.1,0.01,0.001}`).
 
-   **`O1` is not a clean `eps`-independent constant at reachable `n`** —
-   new since the `q=2`-only measurement. `(C-K) ln(n)` differs by `5%–10%`
-   relative across `eps in {0.1,0.01,0.001}` at fixed `n`, shrinking only
-   slowly (roughly `1/ln n`) out to `n = 4096`, at every `q`. The mechanism is
-   the same finite-`T_0/T` effect already flagged as "still creeping": the
-   ratio's `n -> infinity` limit is `eps`-independent (the `ln(1/eps)` term in
-   `T` is subdominant to `1.5 ln n` there), but the rate of approach is not,
-   so at reachable `n` the `O1` this file measures is reported *per* `eps`,
-   not as one number. At `eps = 1e-2`: `1.64 / 1.64 / 1.70 / 1.76` at
-   `q = 2,3,4,5` — creeping up mildly with `q`, unlike `K(q)` itself.
-   `predict_T`/`predict_gates_per_site` (`additive_strong.py`) take this `O1`
-   as an explicit argument (default `0`, the pure derived asymptote) rather
-   than hard-coding it, and `stage_forward_check` calibrates it at the
-   largest `n` reached and checks back down the grid: `+1.0%` to `+1.5%`
-   relative at `n = 64` closing to `0.00%` at `n = 4096` (by construction, all
-   four `q`), i.e. under half a layer of residual at the smallest `n` tested.
-   `T_0(n)` itself was not derived by this step and stays `[F]` above.
+   **`T_0/T -> 1`, and the depth has no `ln ln n` term.** `T - T_0 = Theta(n)` at
+   fixed `eps` while `T = Theta(n ln n)`, so `1 - T_0/T = Theta(1/ln n)`. That
+   limit is too slow to see directly: `T_0/T = 0.42–0.74` at `n = 4096`. What the
+   exact curve shows is that `(T-T_0)/n` is flat: `7.96 / 8.00 / 8.00 / 7.98` at
+   `n = 256, 2048, 4096, 8192`, `eps = 1e-3`, `q = 2`. A bounded `f` would make
+   it grow like `ln n` and would put `ln ln(n)/theta_1 = 0.83 ln ln n` into
+   gates/site. Measured `O1` at that `eps` moves `1.8971 -> 1.9057` over
+   `n = 1024 -> 32768`, where that term would add `0.34`.
+
+   **`O1` depends on `eps` in the limit**, through `ln(eps/g_eps)`, so the
+   `5%–10%` spread of `(C-K) ln(n)` across `eps` is real and does not close with
+   `n`. **`W` read at `x = 0` leaves a constant behind.** Given `W`, the weight is
+   a unit Gaussian shifted by `-g/W`. `prop:glwalker` evaluates the
+   distribution-function gap at `x = 0`; the `L1` distance is its maximum over
+   `x`, at `x_c -> -sqrt(pi/2)/ln(1/g)`:
+
+       W_max(g) = 2 max_x E_W[Phi(x + g/W) - Phi(x)] = W(g)[1 + (pi/4)/ln^2(1/g) + ...]   [formal]
+
+   `C` and the limit of `T_0` do not move. `O1` does, and the exact curve
+   approaches `W_max`, with the gap shrinking by about `1/sqrt 2` per doubling;
+   `W` stays low by a fixed amount per site. `q = 2`:
+
+   | `eps` | `O1` from `W` | from `W_max` | exact `n = 4096` | `8192` | `16384` | `32768` |
+   |---|---|---|---|---|---|---|
+   | `1e-1` | `1.1748` | `1.2333` | `1.2261` | `1.2286` | `1.2301` | `1.2312` |
+   | `1e-2` | `1.6242` | `1.6429` | `1.6384` | `1.6401` | `1.6411` | `1.6417` |
+   | `1e-3` | `1.8975` | `1.9066` | `1.9033` | `1.9045` | `1.9053` | `1.9057` |
+   | `1e-6` | `2.3858` | `2.3884` | `2.3862` | `2.3871` | `2.3876` | `2.3879` |
+
+   At `eps = 1e-2`, `q = 2,3,4,5`: `W` gives `1.62 / 1.63 / 1.69 / 1.75`, `W_max`
+   gives `1.643 / 1.645 / 1.700 / 1.765`, exact at `n = 4096` is
+   `1.638 / 1.641 / 1.695 / 1.760`. Every `(q, eps)` on the grid is within `0.01`
+   of `W_max` at `n = 4096` (`stage_walker`). `W_max` also gives `(T-T_0)/n`:
+   `3.76 / 5.90 / 8.01 / 14.17` against exact `3.75 / 5.89 / 7.98 / 14.16` at
+   `n = 8192`, `eps = 1e-1, 1e-2, 1e-3, 1e-6`.
+
+   `predict_T`/`predict_gates_per_site` (`additive_strong.py`) take `O1` as an
+   explicit argument (default `0`, the bare asymptote); `o1_walker(q, eps)` is
+   the no-fit value. `stage_forward_check` instead calibrates it at the largest
+   `n` reached and checks back down the grid: `+1.0%` to `+1.5%` relative at
+   `n = 64` closing to `0.00%` at `n = 4096` (by construction, all four `q`),
+   i.e. under half a layer of residual at the smallest `n` tested.
 
    **The rank ablation locates the derived asymptote's overshoot** (2026-09-02,
    `rank_ablation.py`, `results/rank_ablation.json`,
@@ -282,7 +329,7 @@ and that ambiguity is what made it a question rather than a lookup whether the
    confirming `r=2` is required (item 3) as a number rather than a remembered
    claim. **So the closed-form asymptote's overshoot is not the rank
    truncation** — it sits in the closed-form eigenvector standing in for the
-   numerical `u_1,u_2` here, or in `T_0(n)`, still `[F]` above. Stopped at
+   numerical `u_1,u_2` here, or in `T_0(n)`. Stopped at
    `n<=48`: rank-1 and rank-2 as built here read `u_1`, `u_2` apart, and
    `lambda_1-lambda_2=Theta(q^-n)` reaches the float64 floor at `n=56`
    (`q=2`, `stage_basis_wall`) — the ratio to noise is already down to `3.6e3`
@@ -362,17 +409,18 @@ and that ambiguity is what made it a question rather than a lookup whether the
   ablation reads; `stage_gap` reports `lambda_1-lambda_2` against the float64
   floor. Writes `results/rank_ablation.json`; plotted by
   `figures/complete_rank_ablation.py`.
-- `additive_strong.py` — **the depth law, general `q`** (item 6, 2026-09-02):
-  solves `eps_a^mixed(T) = eps` for `T` self-consistently to get `gates/site
-  -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q)`, `K(q)` `[D]` and
-  `q`-independent in its derivation, `O1` `[F]`/measured per `(q,eps)`.
+- `additive_strong.py` — **the depth law, general `q`** (item 6):
+  `gates/site -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q)`, `K(q)` and
+  `O1` `[formal]`, the latter also measured per `(q,eps)`.
   `stage_depth_law` reads the coefficient backwards off `additive.mixed_curve`
   (EXACT `lambda_1` via `spectral.weight_chain_gap`, ASYMPTOTIC amplitude
   `mixed_eigenvector.c_additive` — `b_tunnelling`'s exact route underflows
   float64 well below the `n` reached here) and asserts the successive-doubling
   slope converges to `K(q)` within `2%`; `stage_forward_check` calibrates
-  `predict_T`'s `O1` at the largest `n` and checks it back down the grid.
-  Writes `reference/additive_strong.json`.
+  `predict_T`'s `O1` at the largest `n` and checks it back down the grid;
+  `stage_walker` checks `prop:glwalker`, `W_max`, `T_0/T` and the absence of a
+  `ln ln n` term on the same curves, no fitted constant. Writes
+  `reference/additive_strong.json` and `results/additive_strong_walker.json`.
 - `optimizations.md`, `working_notes.md`, `auditor_suggestions.md`,
   `reference/*.json`, `results/*.json`.
 
@@ -448,9 +496,8 @@ other; they are different resources.
 ## What is not done
 
 - ~~`b(n)` and `T_0(n)` in `additive_strong`'s form are `[F]`~~ — **`b(n)` is
-  `[D]`** (item 6, 2026-09-01); `T_0(n)` is still `[F]` and needs the same
-  missing third. What follows is the state as of the two-thirds point, kept
-  because the off-shell ratio is what `T_0` still needs
+  `[D]`** and **`T_0(n)` is `[formal]`** (item 6). What follows is the state as
+  of the two-thirds point, kept for the off-shell ratio
   (`mixed_eigenvector.stage_additive_shape`).
   The blocker named here — "this family does not have the mixed eigenvector" —
   is gone (item 4b). Measured, `q = 2`, `n = 12..24`:
@@ -472,12 +519,11 @@ other; they are different resources.
      cancels the cross term inside the `l1`. **Nothing was fitted to close
      it.** `E_pi|u_bulk| -> sqrt(2/pi)` is settled separately (`q = 2,3,5`,
      `n = 16..256`, ratio `0.9972`–`0.9999` at `n = 256`).
-- **`additive_strong`'s depth law is now general-`q` code** (2026-09-02,
-  `additive_strong.py`) — closing the board's last two yellow form cells
-  (`additive_strong`, `measurable_strong` with it by `prop:meas`) — but the
-  leading coefficient `K(q)` is all it derives. `T_0(n)`'s missing third above
-  is exactly what would turn the measured `O1(q,eps)` this file reports (not
-  `eps`-independent at reachable `n`, §item 6) into a derived one.
+- **`additive_strong`'s depth law is general-`q` code** (`additive_strong.py`)
+  — closing the board's last two yellow form cells (`additive_strong`,
+  `measurable_strong` with it by `prop:meas`). Its `K(q)`, `O1(q,eps)` and
+  `T_0(n)` are `[formal]`, item 6: what is missing is a proof of
+  `prop:glwalker`, in particular the upper side.
 - The `O(1)` term of the amplitude. Its leading term is derived
   (`A/n -> 1-q^-2`) and `(3/4)(n+2)`'s `+2` is fitted, `q=2`-only.
 - ~~The mixed sector's rank-2 scheme: no projector-based amplitude has been

@@ -828,4 +828,465 @@ the label'' and \S``Curve shapes'': $\delta_Q(32)$, $b_Q(32)$, the rows marked c
 They use the odd member, whose class top is pinned only to $8\times10^{-8}$, and
 Thm.~\ref{thm:glperron} says nothing about it.
 
+\section{Amplitudes at the all-zero label: the Perron vector as a law}
+\label{sec:glamp}
+
+Numbers: \texttt{families/graphs/hypercube/amplitude\_perron.py}
+(\texttt{results/amplitude\_perron.json}). Cube instance, the $1/m$ coefficients and the row
+statuses: \texttt{sec:hcperron} of the family notes.
+
+\paragraph{Licences.} Lemma~\ref{lem:glwalsh} (Haar edge; fails for fixed gate sets), single-edge
+layers with $\mu$ uniform, \textbf{A6} (each $K_e$ is a conditional expectation), \textbf{A7},
+\textbf{A2} for $K^T$. All $q$ unless stated. Vertex transitivity and (E) are used where stated, and
+they are not decoration: see Rem.~\ref{rem:glampscope}.
+
+\paragraph{Notation.} $\nu$ is the product measure on $\Omega$ with $\nu(a_i{=}1)=\frac{q-1}{2q}$, so
+$\mathbb E_\nu Z_A=q^{-|A|}$ and $K_e$ is the $\nu$-conditional expectation given
+$(a_i\oplus a_j,\ a_{V\setminus e})$. $\varepsilon_n=q^{-n}$. $\pi=\nu(\cdot\,|\,Z{=}1)$ is the even class, and
+$m_A=\mathbb E_\pi Z_A=(q^{-|A|}+q^{-(n-|A|)})/(1+\varepsilon_n)$. $\rho=\lambda_1$, $X=|E|(1-\rho)$, $s_0=\frac{q^2-1}{q^2+1}$,
+$\kappa(t)=1-\eta(t+1/t)$, positive on $(1/q,q)$. Take $f$, $y$, $c$ from Thm.~\ref{thm:glperron}
+with $\Gamma=\mathrm{Aut}(G)$. $(Ug)(A)=\sum_{(i,j)\in\partial A}[g(A)-\eta g(A\setminus i)-\eta g(A\cup j)]$ on
+$\mathcal T$ with $g(\emptyset)=g(V)=0$. An eigenfunction of $K$ is a \emph{left} vector of $W_{\mathcal T}$, so
+Thm.~\ref{thm:glsharp}'s test functions (right vectors) bound $\rho$ and say nothing direct about $y$.
+
+\begin{lemma}[duality]\label{lem:glduality}
+\textbf{[DERIVED, any graph]}
+\begin{enumerate}
+\item[(a)] For every $g$ on $\mathcal T$: $\sum_{\mathcal T}y_A(Ug)(A)=X\sum_{\mathcal T}y_Ag(A)$.
+\item[(b)] $h(A):=\mathbb E_\nu[Z_Af]$ is a right eigenvector, $W_{\mathcal T}h=\rho h$, with
+$h(\emptyset)=h(V)=0$, and $\mathbb E_\pi f^2=2\langle y,h\rangle/(1+\varepsilon_n)$.
+\item[(c)] With $Y_w=\sum_{|A|=w}y_A$, $B_w=\sum_{|A|=w}y_Ab(A)$, $b(A)=|\partial A|$: for $1\le w\le n-1$,
+$B_w-XY_w=\eta(B_{w+1}+B_{w-1})$, with $B_0=B_n=0$.
+\item[(d)] On the even class $f=\sum_{\mathcal T}y_A(Z_A-m_A)$, and
+\[
+f(\vec0)=\sum_{\mathcal T}y_A(1-m_A),\qquad 1-m_A=\frac{(1-q^{-|A|})(1-q^{-(n-|A|)})}{1+\varepsilon_n}>0.
+\]
+\end{enumerate}
+\end{lemma}
+
+\emph{Proof.} (a) is $y^TW_{\mathcal T}=\rho y^T$ applied to $g$, with \eqref{eq:glU}. (b) $K$ is $\nu$-self-adjoint,
+so $\rho h(A)=\mathbb E_\nu[Z_AKf]=\mathbb E_\nu[(KZ_A)f]=\sum_BW(A,B)h(B)$; at $A=\emptyset,V$ this reads
+$\rho h=h$, so $h=0$ there. $\mathbb E_\nu f^2=\sum y_Ah(A)+c(h(\emptyset)+h(V))$, and $f$ vanishes on the odd class,
+which has $\nu$-mass $(1-\varepsilon_n)/2$. (c) is (a) with $g=\mathbf 1[|A|=w]$. (d) On the even class
+$f=\sum y_AZ_A+2c$, and $\mathbb E_\pi f=0$ fixes the constant. \hfill$\square$
+
+\begin{proposition}[positivity at the label: signed, not absolute]\label{prop:glsigned}
+\textbf{[DERIVED, any graph]} $f(\vec0)>0$, $f(\vec0)=\max_af(a)$ over the even class, and
+\[
+\max_a|f(a)|\;\le\;\frac{1+\bar m}{1-\bar m}\,f(\vec0),\qquad
+\bar m=\frac{\sum y_Am_A}{\sum y_A}\le m_{\rm singleton}=\frac12+O(2^{-n})\ \ (q=2).
+\]
+So $\max_a|f|\le3f(\vec0)(1+o(1))$ at $q=2$. It is \textbf{false} that positivity makes $\vec0$ the argmax of $|f|$: at
+$n=4$ on $Q_2$, and on $K_6$, it is not (\texttt{--stage walsh}), and $\vec 0$ ties the all-ones label at
+leading order on $K_n$ (\texttt{complete/README.md} item~4) and on $Q_m$ (\texttt{sec:hcperron}), with
+opposite sign. Positivity bounds $f(a)$ from above by $f(\vec0)$; the negative side is a separate question.
+\end{proposition}
+
+\emph{Proof.} Lemma~\ref{lem:glduality}(d), with $Z_A(a)\le1$ for the maximum and $Z_A(a)\ge-1$ for the
+minimum. \hfill$\square$
+
+\paragraph{The law $p$.} Identify $A\sim A^c$: $p_A=2y_A/Y'$ on $1\le|A|<n/2$, $p_A=y_A/Y'$ on $|A|=n/2$, with
+$Y'=\sum_{\mathcal T}y_A$. $p$ is the quasi-stationary law of the voter process with killing, modulo
+complement. Put $P_w=p(|A|=w)$ and
+\[
+N=\mathbb E_p[1-m_A],\quad Q=\mathbb E_p\big[|A|q^{-|A|}\big],\quad \Psi(S)=\sum_{A\supseteq S}p_Aq^{-|A|},\quad
+E=\frac{\sum_{|S|\ge2}(q^2-1)^{|S|}\Psi(S)^2}{(q^2-1)\sum_v\Psi(\{v\})^2}.
+\]
+$f(\vec0)=Y'N$ exactly. In the orthonormal $\phi_S$ of $\nu$, $Z_i=q^{-1}(1+\sqrt{q^2-1}\,\phi_i)$, so the
+coefficient of $\phi_S$ in $\sum_Ap_AZ_A$ is $(q^2-1)^{|S|/2}\Psi(S)\ge0$. So $E$ is the ratio of the degree-$\ge2$ to the
+degree-1 variance of $f$. On a vertex-transitive graph $\Psi(\{v\})=Q/n$, and up to terms exponentially small
+in $n$ (parity conditioning, below):
+\begin{equation}\label{eq:glampid}
+c_1(\vec0)=\frac{f(\vec0)^2}{\mathbb E_\pi f^2}=\frac{n\,N^2}{(q^2-1)\,Q^2\,(1+E)},\qquad
+\operatorname{Corr}_\pi^2(|a|,f)=\frac1{1+E}.
+\end{equation}
+Numerically $1+E=\langle p,h/h(\{v\})\rangle/(qQ)$, which needs one left and one right Perron vector.
+\textbf{[VERIFIED]} Dense $K$ against $W_{\mathcal T}$ (eigen-residual, Lemma~\ref{lem:glduality}(b), (c), (d)): machine zero on
+$Q_2,Q_3,Q_4,K_6,K_8$, Petersen, $q=2,3$. \eqref{eq:glampid} on the exact $Q_5$ chain: $N,Q$ from a Krawtchouk transform of
+the label histogram, $c_1$ and the correlation from the labels: the ratio of the two sides is $0.99999864$ at $n=32$, and $0.983$, $0.674$ at $n=16,8$, where the
+exponentially small terms are not small.
+
+\begin{theorem}[$c_1(\vec 0)=\Theta(n)$, with the $K_n$ constants]\label{thm:glamp}
+\textbf{[DERIVED, all $q$]} Let $G_k$ be connected, $d_k$-regular and vertex-transitive with $d_k\to\infty$, satisfying (E) of
+Thm.~\ref{thm:gluniv}, $\mu$ uniform (\textbf{A6}, \textbf{A7}). Then:
+\begin{enumerate}
+\item[(i)] $P_w\to(q-1)q^{-w}$ for each $w$, and for every $t<q$ there are $C_t$, $k_t$ with $\mathbb E_p[t^{|A|}]\le C_t$ for
+$k\ge k_t$.
+\item[(ii)] $E=O(d^{-1+\delta})$ for every $\delta>0$.
+\item[(iii)] $c_1(\vec0)/n\to1-q^{-2}$, and $\operatorname{Corr}_\pi^2(|a|,f)\to1$.
+\item[(iv)] $\mathbb E_\pi|f|/\|f\|_\pi\to\sqrt{2/\pi}$, so $A_{L1}=|f(\vec0)|\,\mathbb E_\pi|f|/\|f\|^2_\pi$ has
+$A_{L1}/\sqrt n\to\sqrt{2(1-q^{-2})/\pi}$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof.} \emph{Tail.} Fix $t\in(1,q)$. By Prop.~\ref{prop:gltrunc}, $X\le(s_0+o(1))d$. Take $w_0=w_K$ from (E) with $K=2(s_0+1)/\kappa(t)$,
+so $\kappa(t)b(A)\ge2X$ for $w_0\le|A|\le n/2$. Let $g(A)=t^{\min(|A|,n-|A|)}$. Then
+$g(w)-\eta g(w-1)-\eta g(w+1)=\kappa(t)g(w)$ away from $w=1,n/2,n-1$, it is larger at those three (with $g(0)=g(n)=0$, and $t\ge1$ at the kink), so
+$Ug\ge\kappa(t)\,b\,g$. Lemma~\ref{lem:glduality}(a) gives $\sum_Ap_At^{|A|}(\kappa b(A)-X)\le0$. So
+$\sum_{|A|\ge w_0}p_At^{|A|}\le\sum_{|A|<w_0}p_At^{|A|}\le t^{w_0}$, which is the second half of (i).
+
+\emph{Weight law.} Put $\bar b_w=B_w/Y_w$. Any $A$ has $w(d-w+1)\le b(A)\le dw$, so $\bar b_w/(dw)\to1$ at fixed $w$, and
+$X/d\to s_0$ (Thm.~\ref{thm:gluniv}). Lemma~\ref{lem:glduality}(c) gives $Y_1>0$ and, with $\beta_w=B_w/(dY_1)$,
+$\beta_{w+1}=\eta^{-1}(1-X/\bar b_w)\beta_w-\beta_{w-1}$. In the limit this is the recursion of Prop.~\ref{prop:gljinf}, so
+$\beta_w\to wq^{1-w}$ and $P_w/P_1\to q^{1-w}$ at each fixed $w$. The uniform tail then normalises.
+
+\emph{Pairs.} Fix $s$ with $1/q<s<(q^2+3)/(4q)$ and $s<q$, and $L=\lfloor n/2\rfloor-2$. For $u\ne v$ let
+$\Phi(u,v)=\sum_{A\ni u,v,\,|A|\le L}p_As^{|A|}$, $\Phi_1=\sum_{A\ni v,\,|A|\le L}p_As^{|A|}$, $M=\max_{u\ne v}\Phi(u,v)$. Apply
+Lemma~\ref{lem:glduality}(a) to $g=s^{|A|}\mathbf 1[u,v\in A,\ |A|\le L]$. For $A\ni u,v$ with $|A|\le L$, $Ug(A)\ge
+s^{|A|}[\kappa(s)b(A)+\frac\eta s(b_u(A)+b_v(A))]$, $b_x$ the boundary edges at $x$. For $A$ containing $u$ but not $v$, with $|A|<L$,
+$Ug(A)=-\eta s^{|A|+1}\deg_A(v)$, and symmetrically. For $|A|=L+1$, $Ug(A)\ge-\eta s^Lb(A)$. Elsewhere $Ug=0$. So
+\[
+\sum_{A\ni u,v,\,|A|\le L}p_As^{|A|}\big[\kappa(s) b(A)+\tfrac\eta s(b_u+b_v)-X\big]
+\;\le\;\eta s\Big[\sum_{x\sim v}\Phi(u,x)+\sum_{x\sim u}\Phi(x,v)\Big]+e_L,
+\]
+with $\Phi(u,u):=\Phi_1$ and $e_L=\eta s^L\sum_{|A|=L+1}p_Ab(A)$, exponentially small against $\Phi_1$ by the tail. Take $w_1$ from (E) so
+that $\kappa(s)b(A)\ge(2+s_0)d$ for $w_1\le|A|\le n/2$. For $|A|<w_1$: $b_u,b_v\ge d-w_1$ and $b(A)\ge2(d-w_1)$. Since
+$2\kappa(s)+2\eta/s=2-2\eta s$, the bracket is $\ge\Theta d$ on all $A$, with $\Theta=2-2\eta s-s_0-o(1)$. At the maximising pair,
+$\Theta dM\le2\eta sdM+2\eta s\Phi_1+e_L$, and $\Theta>2\eta s$ is exactly the condition on $s$. So
+\begin{equation}\label{eq:glpair}
+\max_{u\ne v}\sum_{A\ni u,v}p_As^{|A|}\;\le\;\frac{C_s}{d}\,\Phi_1,\qquad \Phi_1\le\frac{\mathbb E_p|A|}{n}.
+\end{equation}
+Both are vertex transitivity only through $\Phi_1$. No stabiliser is used.
+
+\emph{Excess.} $|S|=k\ge2$: up to the exponentially small sets above $L$, $\Psi(S)\le\min(M,\ q^{-k}\mathbb E_p|A|/n)$, since $q^{-|A|}\le s^{|A|}$ and $q^{-|A|}\le q^{-k}$. And
+$\sum_{|S|=k}\Psi(S)=\mathbb E_p[q^{-|A|}\binom{|A|}k]\le C(qt-1)^{-k}$ by the tail. With $\Psi(\{v\})=Q/n$, and $Q\ge P_1/q$ bounded below,
+\[
+E\;\le\;C\sum_{k\ge2}\Big(\frac{q^2-1}{qt-1}\Big)^k\min\big(d^{-1},\,q^{-k}\big),
+\]
+and $t\uparrow q$ makes the ratio $q^{\delta}$, which gives (ii).
+
+\emph{Parity.} Cut $f/Y'$ at $|A|\le n/4$: the remainder is at most $2\mathbb E_p[\mathbf1_{|A|>n/4}]$ in sup norm. For $|C|\le n/2$,
+$|\mathbb E_\pi Z_C-q^{-|C|}|\le2q^{-n/2}$, so $\pi$- and $\nu$-covariances of the kept $Z_A$ differ by $O(q^{-n/2})$, against a variance of order
+$1/n$. This is \eqref{eq:glampid}.
+
+(iii) $N\to q/(q+1)$ and $Q\to q^2/((q-1)(q+1)^2)$ by (i), then \eqref{eq:glampid} with (ii).
+
+(iv) Write $f/\|f\|=\pm\rho'W+(1-\rho'^2)^{1/2}g$, with $W$ the standardised $|a|$, $\|g\|_\pi=1$ and $\rho'^2=1/(1+E)$. So
+$|\mathbb E_\pi|f|/\|f\|-\rho'\mathbb E_\pi|W||\le\sqrt{E}$, and $|a|$ under $\pi$ is a binomial conditioned on parity. \hfill$\square$
+
+\smallskip\noindent
+\textbf{What is notable.} (iv) needs no CLT for $f$. The correlation with $|a|$ tends to 1, so $f$ is $L^2$-close to a sum of independent bits.
+PATTERN~18's warning is right that an $L^2$ overlap cannot certify a pointwise value: \eqref{eq:glampid}'s $N$ is not an $L^2$ quantity. It
+is a linear functional of the positive law $p$, and that is what the Perron structure buys. On $K_n$ the formula also returns item~7's
+$\kappa_q$ with no input from that item: only $|S|=2$ survives at order $1/n$, $\Psi(S)=\mathbb E_p[q^{-|A|}\binom{|A|}2]/\binom n2$, and
+$E=\frac{2/(q^2-1)}{n}(1+o(1))=\kappa_q/n$ \textbf{[DERIVED, formal in the remainder]}. So $\kappa_q$ is the pair excess.
+
+\begin{remark}[scope]\label{rem:glampscope}
+\leavevmode
+\begin{itemize}
+\item \textbf{Covers} every vertex-transitive family with growing degree and (E). (E) holds on $Q_m$ by Harper, and whenever $d-a_2\ge cd$, since then $b(A)\ge\frac12(d-a_2)|A|$ for $|A|\le n/2$: that is $K_n$, $H(D,k)$ at fixed $D$, Paley, $K_{d,d}$, $K_{s,s,s}$, $C_5[s]$. \textbf{[VERIFIED]} $K_{d,d}$,
+codegree $d$, far from the tree regime, by the exact occupancy chain at $d\le4096$: see \texttt{--stage kdd} and \texttt{sec:hcperron}.
+\item \textbf{Vertex transitivity} enters at $\Psi(\{v\})=Q/n$. Without it, Cauchy--Schwarz gives only the one-sided
+$c_1(\vec0)\le n N^2/((q^2-1)Q^2)$, so a localised $y$ (Prop.~\ref{prop:glhetero}) can have a smaller amplitude. Not claimed there.
+\item \textbf{$d\to\infty$} enters at $\bar b_w/(dw)\to1$. Fixed degree is not covered: at $d=m=5$, $P_1=0.36$ and not $0.5$. Cycle, path, star, tree have a different $y$.
+\item \textbf{(E)} enters at the tail. Without it the law $p$ need not be supported near small sets at all.
+\end{itemize}
+\end{remark}
+
+\begin{remark}[the isoperimetric chain with the true profile]\label{rem:glmeanchain}
+\textbf{[DERIVED]} Lemma~\ref{lem:glduality}(c) says that $\rho$ is \emph{exactly} the top of $J$ of Thm.~\ref{thm:gliso} with $\beta(w)$ replaced by the
+$y$-mean boundary $\bar b_w/|E|$, with left vector $(Y_w)$ and right vector $(B_w)$. So Thm.~\ref{thm:gliso}'s loss is exactly $\bar b_w$ against $\min b$.
+No statement about $\lambda_2$ follows: this reduction is mode-specific.
+\end{remark}
+
+\begin{proposition}[the odd mirror]\label{prop:glmirror}
+\textbf{[DERIVED, all $q$]} Under the hypotheses of Thm.~\ref{thm:glamp}, for every $t<q$ and $k\ge k_t$,
+\[
+0\;\le\;\lambda_{1,\rm even}-\lambda_{1,\rm odd}\;\le\;C_t\,t^{-n}.
+\]
+Moreover the $\mathrm{Aut}$-invariant odd modes within $t^{-n/2}$ of $\rho$ carry all but $C_tt^{-n/2}$ of the trial $G$ below, and
+$\operatorname{Corr}^2_{\pi_{\rm odd}}(|a|,G)\to1$.
+\end{proposition}
+
+\emph{Proof.} Let $y^-_A=\operatorname{sgn}(n/2-|A|)y_A$ and $G=\sum_{\mathcal T}y^-_AZ_A+c^-(1-Z)$ with $\mathbb E_\nu G=0$, so $ZG=-G$. Then
+$KG-\rho G=\sum_Br_BZ_B+e(1-Z)$ with $r=(y^-)^TW_{\mathcal T}-\rho y^-$ supported on $|B|\in\{n/2,n/2\pm1\}$ (on $|B|=(n\pm1)/2$ for odd $n$), so
+$\|r\|_1\le CY't^{-n/2}$ by the tail. By $\nu$-self-adjointness, $\langle G,(K-\rho)G\rangle_\nu=\sum_Br_Bh^-(B)$ with $h^-(B)=\mathbb E_\nu[Z_BG]$. For $|B|\approx n/2$ and $A$
+on the small side, $q^{-|A\triangle B|}\le q^{|A|-|B|}$, and $\sum_wP_wq^{w-n/2}\le Cnt^{-n/2}$ by the tail, so $|h^-(B)|\le CnY't^{-n/2}$. The norm is as in \eqref{eq:glampid}, $\|G\|_\nu^2\ge
+cY'^2/n$. So the Rayleigh quotient of $G$ is $\ge\rho-Cn^2t^{-n}$, $\lambda_{1,\rm odd}$ is at least that, and $\lambda_{1,\rm odd}\le\rho$ is
+Thm.~\ref{thm:glperron}. The spectral measure of $G/\|G\|$ has mean $\ge\rho-Cn^2t^{-n}$ on $(-\infty,\rho]$; Markov gives the window statement. The correlation is
+\eqref{eq:glampid} on the odd class. \hfill$\square$
+
+\begin{corollary}[additive lower bound, Wilson's method]\label{cor:glwilson}
+\textbf{[DERIVED, all $q$]} Under the hypotheses of Thm.~\ref{thm:glamp}, normalise $\mathbb E_\pi f^2=1$. A gate changes $f$ by at most
+$\Delta=4Y'\mathbb E_p|A|/n$, and $\Delta^2=O(1/n)$. So $\operatorname{Var}_{K^T(b,\cdot)}(f)\le C:=\Delta^2/(1-\lambda_1^2)=O(1)$ for every $T$ and every even-class $b$. With
+$a=\lambda_1^Tf(\vec0)$,
+\[
+\|K^T(\vec0,\cdot)-\pi\|_1\;\ge\;\frac{a^2}{C+1+a^2},\qquad\text{so}\qquad
+T_{L^1}(\varepsilon)\;\ge\;\frac{\ln\big(f(\vec0)\big/\sqrt{\varepsilon(C+1)/(1-\varepsilon)}\big)}{\ln(1/\lambda_1)}.
+\]
+At fixed $\varepsilon$ this is $\frac n{R}\big(\frac12\ln n+O(1)\big)$. No statement about the other modes is used.
+\end{corollary}
+
+\emph{Proof.} $f=Y'\sum p_A(Z_A-m_A)$ on the class, and $Z_A$ changes only if $A$ meets the gate, so the Lipschitz bound is vertex transitivity. $K(f^2)=\lambda_1^2f^2+V$ with
+$V\le\Delta^2$, so $\mathbb E_{T+1}f^2\le\lambda_1^2\mathbb E_Tf^2+\Delta^2$ and $\operatorname{Var}_T(f)\le\Delta^2/(1-\lambda_1^2)$ (Wilson). For an optimal coupling $(X,X')$ of $K^T(\vec0,\cdot)$
+and $\pi$, $a=\mathbb E[(f(X)-f(X'))\mathbf1_{X\ne X'}]\le\sqrt{\mathrm{TV}}\,\sqrt{2(C+1+a^2)}$. \hfill$\square$
+
+\begin{proposition}[diagonal upper bound from the isoperimetric chain]\label{prop:glsuper}
+\textbf{[DERIVED, any connected graph, any $\mu$, all $q$]} Let $J$ and $\beta$ be those of Thm.~\ref{thm:gliso}, $\hat w(w)=1-m(w)$,
+$\alpha=(\frac q{q+1})^n\frac{1+\varepsilon_n}2$, $\mathrm{diag}_{\vec0}(T)=K^T(\vec0,\vec0)/\pi(\vec0)-1$ (\textbf{A2}, \textbf{A6}). Then
+\[
+\mathrm{diag}_{\vec0}(T)\;=\;\alpha\sum_{A\in\mathcal T}\big(W_{\mathcal T}^T(1-m_\cdot)\big)(A)\;\le\;\alpha\sum_{w=1}^{n-1}\binom nw\,(J^T\hat w)(w),
+\]
+with equality on $K_n$.
+\end{proposition}
+
+\emph{Proof.} On the even class $\delta_{\vec0}/\pi(\vec0)=\alpha\sum_{A\subseteq V}Z_A$. Propagating, the deviation from $1$ is
+$\sum_{B\in\mathcal T}y^{(T)}_B(Z_B-m_B)$ with $y^{(T)}=\alpha\mathbf1^TW_{\mathcal T}^T$; read it at $\vec0$. For the bound let $L=I-\eta\,\mathrm{Adj}$ on $\{1..n-1\}$, $D=\mathrm{diag}\,\beta$, $J=I-DL$, $t_T=J^T\hat w$. Since
+$m(w)-\eta m(w-1)-\eta m(w+1)=0$ and $\hat w(0)=\hat w(n)=0$, $L\hat w=1-2\eta>0$. And $Lt_{T+1}=(I-LD)Lt_T$, with $I-LD$ entrywise non-negative, so $Lt_T\ge0$ for all $T$. Hence
+$W_{\mathcal T}(t_T\circ|\cdot|)(A)=t_T-\mu(\partial A)Lt_T\le t_T-\beta Lt_T=t_{T+1}$, and $W_{\mathcal T}\ge0$ propagates the inequality. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} Equality on $K_n$: the depth at which the right side crosses $10^{-3}$, $10^{-6}$ equals the exact integer depth of the weight chain at $n=8,16,32$. The bound is rigorous at every $n$ but not sharp
+on other graphs: its mass sits on bulk sets, $|A|\approx n/(q+1)$, where the worst-case profile is far from the typical one. On the cube it is $1.19\times$ the exact depth at $n=16,32$, and its
+per-site increments per doubling are still rising at $m=14$ (\texttt{sec:hcperron}), with no large-$m$ law derived. So it does \emph{not} prove the coefficient.
+
+\begin{corollary}[strong relative]\label{cor:glstrongrel}
+\textbf{[DERIVED, $q=2$]} Under the hypotheses of Thm.~\ref{thm:glamp}, with \textbf{A1$''$}, \textbf{A4}, \textbf{A6}. For polynomial depth, $b$ the single-zero mixed label,
+\[
+\mathrm{diag}_b(T)\;\ge\;\frac{1-o(1)}{n\,\pi_b(b)}\,\lambda_1^T,\qquad
+\max_{x,y}\Big|\frac{K^T(x,y)}{\pi(y)}-1\Big|\;\le\;\frac{\lambda_1^T}{\pi_{\min}},\quad \pi_{\min}\ge\tfrac12\,4^{-n}.
+\]
+So the strong-relative depth satisfies $\frac{1}{\ln(1/\lambda_1)}[n\ln4-\ln n+O(1)+\ln\frac1\varepsilon]\le T\le\frac1{\ln(1/\lambda_1)}[n\ln4+\ln2+\ln\frac1\varepsilon]$, two-sided, with no statement about
+lower modes beyond $|\lambda_j|\le\lambda_1$.
+\end{corollary}
+
+\emph{Proof.} Lower: \texttt{prop:hcsim} of the hypercube notes (its proof uses only \texttt{prop:sectorsim} and A6, and vertex transitivity for the covariance form), summed over the even top and
+the odd window of Prop.~\ref{prop:glmirror}: each block contributes $\frac12\cdot\frac{4^n}{9}\cdot\frac{16}{n^2}\operatorname{Var}(|a|)\,(1-o(1))$, and $\lambda_j^T=\lambda_1^T(1-o(1))$ on the window at polynomial $T$. All $c_j\ge0$ (\textbf{A6}). Upper: the pair max is
+a diagonal (\texttt{lem:gramcollapse}, \textbf{A1$''$}), $\mathrm{diag}_x(T)=\sum_jc_j(x)\lambda_j^T\le\lambda_1^T\sum_jc_j(x)$ and $\sum_jc_j(x)=1/\pi(x)-1$. \hfill$\square$
+
+\subsection*{What this does not reach}
+
+Throughout, $\mathrm{diag}_b(T)=K^T(b,b)/\pi_b(b)-1$ with $\pi_b$ the parity-class measure of $b$. $c_1(b)=f(b)^2/\mathbb E_\pi f^2$ for $b$ in the even class.
+
+\textbf{The upper side at $\vec0$.} The positivity bound of \texttt{prop:hcposlb}, $\mathrm{diag}_{\vec0}(T)\ge c_1\lambda_1^T$, and Cor.~\ref{cor:glwilson} are lower bounds on depth. The matching upper bound at fixed $\varepsilon$
+needs the following, which is \textbf{not proved} here on any family (on $K_n$ it is the $\mathrm{He}_j$ form of \texttt{complete/README.md} item~4, one approximation, not a theorem):
+\begin{itemize}
+\item[\textbf{(RL$_0$)}] there are $\varepsilon_0,C$ independent of $n$ with $\mathrm{diag}_{\vec0}(T)\le C\,c_1(\vec0)\lambda_1^T$ whenever $c_1(\vec0)\lambda_1^T\le\varepsilon_0$.
+\end{itemize}
+A spectral gap above $\lambda_1$ does \textbf{not} imply (RL$_0$): $\sum_jc_j=1/\pi-1$ is exponential, and with $c_2\sim c_1^2/2$ the second mode alone needs the truncation exponent
+$D\ge1-O(1/\ln n)$, because the relative residual at $c_1\lambda_1^T=\varepsilon$ is $\frac{c_2}{c_1}(\varepsilon/c_1)^{D}\sim c_1^{1-D}\varepsilon^D$. ``$D$ of order one'' is not the legal test here. Nothing in the Perron
+structure touches $\lambda_2$: a Dirichlet truncation of $W_{\mathcal T}$ at singletons is an oblique, not orthogonal, compression, so it does not interlace, and a non-Perron eigenvector has no sign.
+
+\textbf{Back-link: this residual contradicts \texttt{eq:truncexp} as printed.} The substitution in the proof of \texttt{lem:truncexp} gives $\frac{c_{\rm next}}{c_1}(\varepsilon/c_1)^D$. The printed $\frac{c_{\rm next}}{c_1}\varepsilon^D$ drops $c_1^{-D}$ and holds only at $c_1=1$. Exact at $n=32$ on $Q_5$, $\vec0$, $\varepsilon=10^{-3}$: direct evaluation $0.00260$, the form above $0.00260$, the printed form $0.0422$, a factor $c_1^D=16.2$ (\texttt{--stage resid}). The operative reading of \texttt{lem:truncexp} and PATTERN~15, ``$r$ is legal iff $D=\Theta(1)$'', assumes $c_{\rm next}/c_1$ bounded in $n$. With $c_{\rm next}\sim c_1^2$ and $D<1$, the second mode sets the coefficient of $\ln n$ in the depth to $2/(1+D)$ times the rank-1 value.
+
+\textbf{Labels other than $\vec 0$.} The weak rows take a max over $b$ in both classes. The obvious extension of (RL$_0$), the same inequality with $c_1(b)$ at every $b$, is false.
+
+\begin{proposition}[rank 1 at every label fails]\label{prop:glrlfalse}
+\textbf{[DERIVED]} Under the hypotheses of Thm.~\ref{thm:glamp}, fix $\varepsilon_0,C$. There is $c(\varepsilon_0)>0$ such that for all large $n$, even labels of total $\pi$-mass at least $c(\varepsilon_0)$ have
+$c_1(b)\le\varepsilon_0$ and $\mathrm{diag}_b(0)>C\,c_1(b)$. At odd labels $f=0$, so the statement has no content for the even top, and the odd top is not identified.
+\end{proposition}
+
+\emph{Proof.} Put $\delta=\sqrt{\varepsilon_0}/2$, $W$ the standardised $|a|$. In the decomposition of Thm.~\ref{thm:glamp}(iv), $\|f/\|f\|_\pi\mp W\|_\pi^2\le2E\to0$. By Chebyshev, $|f(b)|/\|f\|_\pi\le2\delta$ on $\{|W|\le\delta\}$ off a set of mass $o(1)$, and
+$\pi(|W|\le\delta)\to\mathbb P(|N(0,1)|\le\delta)$. There $c_1(b)\le\varepsilon_0$, while $\mathrm{diag}_b(0)=1/\pi(b)-1\ge\frac12(2q/(q+1))^n-1$. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED, exact, $Q_4$]} $\varepsilon_0=0.1$: $24.8\%$ of the even class's $\pi$-mass has $c_1(b)\le0.1$. At the first depth with $c_1(b)\lambda_1^T\le0.1$, $\mathrm{diag}/(c_1\lambda_1^T)=2.0\times10^7$ at the smallest positive $c_1$, $1.1\times10^5$ at the $\pi$-10\% quantile of $c_1$, $69.6$ at the $\pi$-median and $1.08$ at $\vec0$ (\texttt{--stage labels}).
+
+\smallskip
+So the statement for other labels has to be read at the depth set by $\vec0$:
+\begin{itemize}
+\item[\textbf{(ARG)}] there are $\varepsilon_0,C'$ independent of $n$ with $\max_b\mathrm{diag}_b(T)\le C'\,\mathrm{diag}_{\vec0}(T)$ whenever $c_1(\vec0)\lambda_1^T\le\varepsilon_0$, the max over both classes.
+\end{itemize}
+Prop.~\ref{prop:glsigned}'s $\max|f|\le3f(\vec0)$ does not imply (ARG): it is rank 1 and even class.
+
+\begin{lemma}[one number per $n$]\label{lem:glGn}
+\textbf{[DERIVED]} Licences: \textbf{A6}, Thm.~\ref{thm:glperron}. Let $T_0=\lceil\ln(c_1(\vec0)/\varepsilon_0)/\ln(1/\lambda_1)\rceil$, $\ell(T)=c_1(\vec0)\lambda_1^T$, $S_n=\mathrm{diag}_{\vec0}(T_0)/\ell(T_0)$, $G_n=\max_b\mathrm{diag}_b(T_0)/\ell(T_0)$. For
+$T\ge T_0$ and every $b$, $\mathrm{diag}_b(T)\le G_n\ell(T)$, and $\mathrm{diag}_{\vec0}(T)\le S_n\ell(T)$. So (RL$_0$) is the statement $S_n=O(1)$, and (RL$_0$) and (ARG) hold together iff $G_n=O(1)$.
+\end{lemma}
+
+\emph{Proof.} By \textbf{A6}, $K$ is a mean of projections, so $\mathrm{diag}_b(T)=\sum_jc_j(b)\lambda_j^T$ with $c_j\ge0$, $\lambda_j\ge0$, and $\lambda_j\le\lambda_1$ on both classes. So $\mathrm{diag}_b(T)/\lambda_1^T$ is non-increasing. If $G_n\le G$: (RL$_0$) with $C=G$, and (ARG) with $C'=G$ because $\ell\le\mathrm{diag}_{\vec0}$. Conversely $G_n\le CC'$. \hfill$\square$
+
+\begin{corollary}[what each row needs]\label{cor:glconditional}
+\textbf{[DERIVED, conditional as stated]} Under the hypotheses of Thm.~\ref{thm:glamp}, with $R=n(1-\lambda_1)$, at fixed $\varepsilon$:
+\begin{enumerate}
+\item[(a)] anticoncentration, needing (RL$_0$): $T=\frac nR(\ln n+O_\varepsilon(1))$;
+\item[(b)] additive at the single label $\vec0$, needing (RL$_0$): $T=\frac nR(\frac12\ln n+O_\varepsilon(1))$, by $\|K^T(\vec0,\cdot)-\pi\|_1\le\sqrt{\mathrm{diag}_{\vec0}(2T)}$ above and Cor.~\ref{cor:glwilson} below;
+\item[(c)] weak relative and weak additive, needing (RL$_0$) \emph{and} (ARG): the same with $p=1$ and $p=\frac12$. The relative row is $\max_b\mathrm{diag}_b$ (\texttt{lem:gramcollapse}, \textbf{A1$''$}, discharged by \texttt{cor:gramgaterule}). The additive row uses $\max_b\|K^T(b,\cdot)-\pi_b\|_1\le\sqrt{\max_b\mathrm{diag}_b(2T)}$. The lower sides are those at $\vec0$. For the additive row (ARG) is sufficient, not necessary: it is an $L^2$ statement about an $L^1$ row.
+\end{enumerate}
+\end{corollary}
+
+\begin{proposition}[what positivity does prove about other labels]\label{prop:glargweight}
+\textbf{[DERIVED, any connected graph, any $\mu$, all $q$]} (Lemma~\ref{lem:glwalsh}, \textbf{A2}, \textbf{A6}.) For every label $b$ in either class and every $T$,
+\[
+\mathrm{diag}_b(T)\;\le\;\Big(\frac{q+1}{q-1}\Big)^{|b|+1}\big(1+O(q^{1-n})\big)\,\mathrm{diag}_{\vec0}(T).
+\]
+So (ARG) restricted to $|b|\le B$ holds at every depth, with $C'=3^{B+1}(1+o(1))$ at $q=2$. This includes the weight-1 odd label. The constant is exponential at bulk and heavy labels, so the full max stays open.
+\end{proposition}
+
+\emph{Proof.} Let $\sigma=Z(b)$, $m_B^\sigma=\mathbb E_{\pi_\sigma}Z_B=(q^{-|B|}+\sigma q^{-(n-|B|)})/(1+\sigma\varepsilon_n)$, and $\alpha_b=2^{-n}/\pi_\sigma(b)=(\frac q{q+1})^n(\frac{q+1}{q-1})^{|b|}\frac{1+\sigma\varepsilon_n}2$. From $\delta_b=2^{-n}\sum_AZ_A(b)Z_A$, and because the absorbing
+coefficients of $K^TZ_A$ are constant on the class and cancel in the mean, as in Prop.~\ref{prop:glsuper},
+\[
+\mathrm{diag}_b(T)=\alpha_b\sum_{A,B\in\mathcal T}Z_A(b)\,W_{\mathcal T}^T(A,B)\,\big(Z_B(b)-m_B^\sigma\big).
+\]
+$W_{\mathcal T}\ge0$ gives $\mathrm{diag}_b(T)\le\alpha_b\sum_{A,B}W_{\mathcal T}^T(A,B)(1+|m_B^\sigma|)$, against $\mathrm{diag}_{\vec0}(T)=\alpha_{\vec0}\sum_{A,B}W_{\mathcal T}^T(A,B)(1-m_B^+)$, and $(1+|m_B^\sigma|)/(1-m_B^+)\le\frac{q+1}{q-1}(1+O(q^{1-n}))$ on $\mathcal T$, the worst case being $|B|=1$. \hfill$\square$
+
+\smallskip\noindent
+This is the correct form of the argmax lead: on the full diagonal, not on $f$, positivity gives comparison up to $\pi(\vec0)/\pi(b)$, and that ratio is its whole cost. It cannot be removed at small depth, since $\mathrm{diag}_b(0)/\mathrm{diag}_{\vec0}(0)\approx3^{|b|}$ at $q=2$. Any proof of (ARG) must use the depth.
+
+\textbf{[VERIFIED]} \texttt{--stage labels}: the bound holds at every $T$ and every orbit on $Q_3$, $Q_4$, with worst ratio to the bound $0.42$, $0.34$, at $T=0$ on all-ones.
+\texttt{--stage argkn} [exact weight chain, every weight, both classes, $n=8..512$]: on $K_n$, $C'=1$ at $c_1(\vec0)\lambda_1^T\le0.3,0.1,0.03,0.01$, i.e.\ $\vec0$ is the argmax of the diagonal at those depths, and $G_n=S_n$. At $0.1$, $S_n=1.092,1.088,1.064,1.058,1.055,1.053$ for $n=16..512$. All-ones over $\vec0$ tends to $1$ from below ($0.989$ at $n=512$), the tie of Prop.~\ref{prop:glsigned}. Evidence for both assumptions on $K_n$, not a proof, and $K_n$ has no spatial labels. Cube data: \texttt{sec:hcperron}.
+
+\textbf{Coverage addition.}
+Every vertex-transitive family with growing degree and (E): Thm.~\ref{thm:glamp}, Prop.~\ref{prop:glmirror}, Prop.~\ref{prop:glrlfalse}, Cors.~\ref{cor:glwilson}, \ref{cor:glstrongrel}, \ref{cor:glconditional}. Prop.~\ref{prop:glsigned}, \ref{prop:glsuper}, \ref{prop:glargweight} and Lemma~\ref{lem:glGn}: every connected graph. Fixed degree: those four only.
+
+\section{The pair splitting is a sweep of the biased voter}
+\label{sec:glsweep}
+
+Numbers: \texttt{families/graphs/hypercube/tunnelling.py} (\texttt{results/tunnelling.json}). Cube instance, $\nu_2$ and the strong-additive cell: \texttt{sec:hctunnel} of the family notes.
+
+\paragraph{Licences.} Lemma~\ref{lem:glwalsh} (Haar edge; fails for fixed gate sets), single-edge layers with $\mu$ uniform, \textbf{A2} for $K^T$. Lemma~\ref{lem:glbiased} and Lemma~\ref{lem:gldual}: any graph, all $q$. Prop.~\ref{prop:glsecular}: vertex-transitive, Aut-invariant modes. Props.~\ref{prop:glfirstmoment},~\ref{prop:glsweeplower}: $d$-regular, $q\ge2$; Lemma~\ref{lem:gldual} for the mixed-chain reading. Prop.~\ref{prop:glsandwich}: those of Prop.~\ref{prop:glsecular}. Props.~\ref{prop:glknpair},~\ref{prop:glwalker}: $K_n$.
+
+\paragraph{Notation.} $\alpha=\frac{q^2}{q^2+1}$, $\beta=\frac1{q^2+1}$, so $\eta=\alpha/q=\beta q$ and $\alpha-\beta=s_0$. $\mathbb Q$ is the \emph{biased voter}: pick a boundary edge $(i,j)$ of $A$ uniformly; $A\to A\cup j$ with probability $\alpha$, $A\to A\setminus i$ with probability $\beta$. There is no killing. $\emptyset$ and $V$ are absorbing. This is the Williams--Bjerknes model with fitness ratio $q^2$. $P$ is the jump chain of $W_{\mathcal T}$: the same edge choice, gain and loss $\eta$ each, killed with probability $1-2\eta$. For $X<\min_{\mathcal T}b$, $\phi_X(A)=(1-X/b(A))^{-1}$. Below, $Q$ remains the quantity of \S\ref{sec:glamp}, and $\mathbb Q$ the measure.
+
+\begin{lemma}[the graph enters only through holding times]\label{lem:glbiased}
+\textbf{[DERIVED, any graph, all $q$]}
+\begin{enumerate}
+\item[(a)] For every path $A_0,\dots,A_k$ in $\mathcal T$: $P(\text{path})=q^{|A_0|-|A_k|}\,\mathbb Q(\text{path})$.
+\item[(b)] If $y^TW_{\mathcal T}=\rho y^T$, then $z_A=b(A)y_A$ satisfies $z_B=\phi_X(B)\sum_Az_AP(A,B)$.
+\item[(c)] $\phi_X(A)=\mathbb E[\rho^{-\mathrm{hold}}]$, with $\mathrm{hold}\ge1$ the geometric number of gates spent at $A$ (success $b(A)/|E|$). So a sum over paths with $\prod\phi_X$ is $\mathbb E[\rho^{-T}]$, $T$ the path's duration in gates.
+\end{enumerate}
+\end{lemma}
+
+\emph{Proof.} (a) $\eta=\alpha/q=\beta q$, step by step. (b) is \eqref{eq:glW} divided by $\rho-W(B,B)=(b(B)-X)/|E|$. (c) is a geometric sum. \hfill$\square$
+
+\smallskip\noindent
+So $|A|$ under $P$ is a walk with killing that does not know the graph, and the decay $q^{-1}$ per layer is the root of $\eta(x+1/x)=1$. Everything graph-dependent is in the time $\mathbb Q$ takes.
+
+\begin{proposition}[secular equation of the pair]\label{prop:glsecular}
+\textbf{[DERIVED, all $q$]} Licences above, $G$ vertex-transitive and $d$-regular. Let $y$ be an Aut-invariant left eigenvector with $y_{A^c}=\sigma y_A$, $\sigma=\pm1$, and $Y_1\ne0$; let $\mathcal I$ be the layers $2\le|A|\le n-2$, and suppose $X<X_{\mathcal I}=|E|(1-\rho(W_{\mathcal I}))$. Run $\mathbb Q$ from a uniform random edge until $\tau$, the first hit of layer $1$ or $n-1$, and put
+\[
+V_w(X)=\mathbb E_{\mathbb Q}\Big[\sum_{k<\tau,\ |A_k|=w}\ \prod_{i\le k}\phi_X(A_i)\Big],\qquad
+\mathfrak S(X)=\mathbb E_{\mathbb Q}\Big[\prod_{i<\tau}\phi_X(A_i);\ |A_\tau|=n-1\Big]=\alpha V_{n-2}(X).
+\]
+\begin{enumerate}
+\item[(a)] $B_w=\eta B_1\big(q^{2-w}V_w+\sigma q^{w+2-n}V_{n-w}\big)$ for $2\le w\le n-2$.
+\item[(b)] $1-X/d=\eta^2V_2(X)+\sigma\,\eta\,q^{3-n}\,\mathfrak S(X)$, exactly.
+\item[(c)] Let $F(X)=1-X/d-\eta^2V_2(X)$ and $F(X_0)=0$. Then $X_\pm=X_0\mp\eta q^{3-n}\mathfrak S(X_0)/|F'(X_0)|$ up to the square of that shift, and $|F'(X_0)|^{-1}=B_1h_1/\langle y,h\rangle_L=dP_1/(qQ(1+E))$ up to exponentially small terms, with $\langle\cdot\rangle_L$ the half $|A|<n/2$. Hence
+\begin{equation}\label{eq:glsweepdelta}
+\delta\,q^n\;=\;\frac{4\eta q^2}{n}\;\frac{P_1}{Q\,(1+E)}\;\mathfrak S(X_0)\,\big(1+O(\mathrm{poly}(n)\,q^{-n})\big).
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\emph{Proof.} (a) On $\mathcal I$, $y(\rho-W_{\mathcal I})=y_1W_{1\to\mathcal I}+y_{n-1}W_{n-1\to\mathcal I}$. Because $X<X_{\mathcal I}$ the resolvent is $(\rho-W_{\mathcal I})^{-1}=(I-\Phi P)^{-1}\Phi D^{-1}$, $D=b/|E|$. Aut-invariance makes $y$ constant on singletons, so $y_1W_{1\to\mathcal I}$ is $\eta B_1/|E|$ times the uniform law on edges. Lemma~\ref{lem:glbiased}(a) with $|A_0|=2$ gives the first term. The second is its image under $A\mapsto A^c$, which commutes with $W$. (b) is Lemma~\ref{lem:glduality}(c) at $w=1$, $B_1(1-X/d)=\eta B_2$, with (a), and $\mathfrak S=\alpha V_{n-2}$ because the last step is one up-step from layer $n-2$. (c) $F$ is decreasing, so solve (b) to first order. For $F'$: let $y(X)$ solve the left equation with the source at singletons only, and $h$ be the right vector of the same left-well problem at $X_0$. Then $y(X)(U-X)h=F(X)B_1h_1$; differentiating at $X_0$ gives $\langle y,h\rangle_L=|F'|B_1h_1$. The last equality is \eqref{eq:glampid}'s normalisation, $\langle p,h/h_1\rangle=qQ(1+E)$. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} (b) on the exact $K_n$ chain at both tops: residual $\le10^{-84}$ of the sweep term, $n=8..512$. \eqref{eq:glsweepdelta} with exact $B_1h_1/\langle y,h\rangle_L$: ratio $0.9999968$ at $n=32$, $1$ to $10^{-14}$ at $n\ge64$. (b) on all $2^n$ subsets of $Q_3$, $Q_4$, by linear solve, no Monte Carlo and no Aut reduction (\texttt{--stage allsub}): residual $\le4\times10^{-14}$ at both tops. (a) on $Q_5$: exact $B^L_w2^w/B_1$ from the Aut-lumped pair against Monte Carlo $V_w$: ratio $1.001$--$1.008$, $w=2..16$.
+
+\smallskip\noindent
+\textbf{(b) is a resolvent identity.} With $V_2$, $\mathfrak S$ read through $(\rho-W_{\mathcal I})^{-1}$ it holds at every $X$ outside the spectrum of $W_{\mathcal I}$; only the reading as a positive expectation needs $X<X_{\mathcal I}$. This is not idle: on $Q_3$, $X_-=1.6556>X_{\mathcal I}=1.5262$, the series diverges, and (b) holds with the continued value $\mathfrak S(X_-)=-59.9$ (residual $2\times10^{-14}$). So $n=8$ is not a two-level problem: the first-order formula of (c) with exact $\mathfrak S(X_0)$, $F'(X_0)$ gives $0.54\,\delta$ there and $0.989\,\delta$ at $n=16$. In (c), $|F'(X_0)|^{-1}$ is not $B_1h_1/\langle y,h\rangle$ of the even mode until the two differ by less than the shift: at $n=16$ they are $1.2449$ and $1.1794$ ($5.5\%$), at $n=32$ they agree to $10^{-5}$ [exact]. Prop.~\ref{prop:glsandwich} replaces (c)'s ``first order'' by inequalities.
+
+\smallskip\noindent
+\textbf{What this replaces.} Lemma~\ref{lem:glduality}(c) also holds for the odd class, and at even $n$ antisymmetry gives $Y_{n/2}=B_{n/2}=0$ there. So both tops solve one layer recursion, Dirichlet (odd) or reflecting (even) at the middle, with their own mean boundaries $\bar b_w^\pm$, and
+\[
+\sum_{w<n/2}\big[X_-B^+_wY^-_w-X_+B^-_wY^+_w\big]=\eta\,B^-_{n/2-1}B^+_{n/2}\qquad\textbf{[DERIVED, any graph]}.
+\]
+Rem.~\ref{rem:glmeanchain}'s mean chain uses $\bar b^+$ for both tops, and the term in $\bar b^+-\bar b^-$ is what it misses. The exact formula above has no such term, because $\mathfrak S$ runs through the whole sweep and never compares two conditional laws.
+
+\begin{proposition}[$K_n$]\label{prop:glknpair}
+\textbf{[DERIVED, formal in the remainder, $q=2$; the first form at other $q$ is VERIFIED, $q=3,4$ here and $q=5,7$ by the auditor]}
+\[
+\delta=\frac{4(q^2-1)^3}{q^2(q^2+1)}\,n\,q^{-n}\,(1+O(1/n)),\qquad
+\delta\,2^n=\frac{27}5\Big(n-\frac{22}3\Big)+O(1/n)\quad(q=2),\qquad\mathfrak S\sim(1-q^{-2})n^2.
+\]
+\end{proposition}
+
+\emph{Proof, $q=2$.} Put $X=an$ and $B_w=2^{-w}u(w)$ in $B_{w+1}+B_{w-1}=\frac52(1-\frac an(\frac1w+\frac1{n-w}))B_w$. For $w\ll n$, $\frac1{n-w}\approx\frac1n$ and the generating function of $B_w/w$ is $[(s-x)/(s-1/x)]^\theta$, with $x+1/x=\frac52(1-a/n)$. The solution decays exactly when $\theta=1$: $a=\frac35-\frac1n$, $B_w=B_1wx^{w-1}$, $2x=1+\frac1n$. In the bulk, $-\frac32u'+\frac54u''=-\frac52\varepsilon u$ gives $(\ln u)'=(1-\frac5{3n})(\frac1w+\frac1{n-w})+\frac56(\frac2{w(n-w)}+\frac2{(n-w)^2})$. The $\frac2{w(n-w)}$ term cancels the $-\frac5{3n}$, so there is no $\ln n/n$: $u=A\frac w{n-w}e^{5/(3(n-w))}$. Matching gives $A=2B_1n(1-\frac8{3n})$, so $C=B^L_{n/2}=2^{1-n/2}B_1n(1+\frac2{3n})$. The Wronskian at the middle is $\frac32C^2(1-\frac{20}{3n})$, and $\sum_{w<n/2}B_w^2/b_w=\frac{16B_1^2}{9n}(1+\frac3n)$. Dividing, with $|E|=\binom n2$, the terms sum to $-\frac{22}{3n}$. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} Exact chain (mpmath): $\delta2^n$ over the form is $1.00425,1.00106,1.00026,1.00002,1.0000003$ at $n=32,64,128,512,4096$. $\mathfrak S/n^2=0.6258,0.7344,0.7461$ at $n=32,256,1024$. $q=3,4$: ratio to the first form $1-c/n$ with $n=512$ value $0.9909$ at $q=4$. The shift alone gives the local exponent $\log_2\frac{32-22/3}{16-22/3}=1.51$ of $\delta2^n$ at $n=16..32$ (exact $1.50$), so that is finite size, with limit 1 (F-hc-70).
+
+\begin{lemma}[duality: the mixed chain and the biased voter]\label{lem:gldual}
+\textbf{[DERIVED, any graph, all $q$]} The mixed chain is the Pauli-support chain: pick an edge; if it meets $S$, replace $S\cap e$ by $e$ with probability $s_0$ and by each single site with probability $\beta$ (\textbf{[IMPORTED]} \texttt{shared/kernels.py}, \texttt{edge\_kernel}, mixed rows). For all $S$, $B$ and $T$,
+\[
+\Pr[S_T\cap B=\emptyset\mid S_0=S]\;=\;\mathbb Q[S\cap B_T=\emptyset\mid B_0=B].
+\]
+Consequently, on a vertex-transitive graph, from singletons, $\mathbb E|S_T|=\mathbb E_{\mathbb Q}|B_T|$ at every $T$. The stationary density $1-q^{-2}$ of the mixed chain is the fixation probability of one biased-voter seed.
+\end{lemma}
+
+\emph{Proof.} One edge $e=\{i,j\}$, by cases. If $S\cap e=\emptyset$ or $B\cap e=\emptyset$, the move cannot change whether $S$ and $B$ meet. If $e\subseteq B$ and $S$ meets $e$, both sides are $0$. If $B\cap e=\{j\}$ and $S$ meets $e$: on the left $S_1$ avoids $j$ only for the single site $\{i\}$, probability $\beta$; on the right $B$ avoids $S\cap e$ only by losing $j$, probability $\beta$. Iterate. With $S=\{v\}$, $B=\{u\}$: $\Pr[u\in S_T]=\mathbb Q[v\in B_T]$. Sum over $u$; by transitivity $\sum_u\mathbb Q[v\in B^{(u)}_T]=\sum_{v'}\mathbb Q[v'\in B^{(w)}_T]$ for any $w$ (both sides are the double sum over $n$). \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED]} All subsets of $Q_2,Q_3,K_5,P_5$, star$_5$, $q=2,3$, mixed chain built from \texttt{shared.kernels}: residual $\le6\times10^{-16}$, mean identity $\le9\times10^{-15}$ over $T\le40$ (\texttt{--stage dual}).
+
+\begin{proposition}[the strong-additive curve on $K_n$: wait, then ramp]\label{prop:glwalker}
+\textbf{[DERIVED, formal, all $q$]} Let $\mathcal W(g)=\mathbb E_{W\sim\mathrm{Exp}(1)}\operatorname{erf}(g/(\sqrt2W))$, $g_0=\sqrt{(q^2-1)/n}\;\mathfrak S$, $r=-\ln\lambda_1$. In the mixed sector at the weight-one label,
+\[
+\varepsilon_{L^1}(T)\simeq\mathcal W(g_0\lambda_1^T),\qquad\mathcal W(g)=\sqrt{2/\pi}\,g\,\big[\ln(1/g)+C\big]+o(g),\quad C=1-\tfrac32\gamma+\tfrac12\ln2=0.4808.
+\]
+So $\varepsilon\simeq\lambda_1^Tb(T-T_0)$ with $b=\sqrt{2/\pi}\,r\,g_0$ and $T_0=(\ln g_0-C)/r$, and the depth is $T=\ln(g_0/g_\varepsilon)/r$, $\mathcal W(g_\varepsilon)=\varepsilon$. With $\mathfrak S\sim(1-q^{-2})n^2$, $b/\sqrt n$ is exactly $c_q$ of \texttt{complete/README.md} item~6.
+\end{proposition}
+
+\emph{Derivation.} $|S_T|$ from one site is a Yule process of rate $r$ while sparse, so $|S_T|e^{rT}\to W\sim\mathrm{Exp}(1)$. $W$ carries both the wait (small $W$ is a late first birth, $\Pr[W<e^{-rs}]\approx e^{-rs}$) and the early noise. After that the weight follows a deterministic logistic ramp with the same rate $r$. Given $W$ the mean deficit in units of $\sigma=\sqrt{n(1-q^{-2})q^{-2}}$ is $g_0\lambda_1^T/W$, by Lemma~\ref{lem:gldual} and $V_T=\mathfrak Se^{-rT}/W$ (holes of the voter). The bulk law is Gaussian about that shift. All shifts have one sign, so the deviations add before the absolute value: to leading order $L^1=2\,\mathbb E_W[\Phi(g/W)-\frac12]$. The factor $T$ is the resonance: wait rate equals ramp rate. \hfill$\square$
+
+\smallskip\noindent
+\textbf{[VERIFIED, no fitted constant]} Exact chain against $\ln(g_0/g_\varepsilon)/r$, $\varepsilon=10^{-3}$: $378.25/380.76$, $817.01/819.40$, $7907.95/7907.99$, $35201.7/35195.4$ at $n=32,64,512,2048$; $\varepsilon=10^{-6}$: $579.43/581.66$, $47981.6/47985.3$ at $n=32,2048$. $T_0$ local at $\varepsilon=10^{-6}$ against the form: $131.7/128.6$, $19048/19146$ at $n=32,2048$. The mixture of $L^1$'s, $\mathbb E_W2\operatorname{erf}(g/(2\sqrt2W))$, is an upper bound with $C=1.174$, and it runs $0.06n$ high.
+
+\smallskip\noindent
+\textbf{Consequences on $K_n$; these overtake \texttt{complete/README.md} item~6 and the \texttt{additive\_strong.py} docstring (not edited).} $T_0$ is no longer [F] there. $T-T_0=\Theta(n)$ at fixed $\varepsilon$ (exact $(T-T_0)/n=7.75,7.96,8.00$ at $n=64,256,2048$, $\varepsilon=10^{-3}$), so $T_0/T\to1$, not the $f<1$ assumed there. There is no $\ln\ln n$ term in the depth. $K(q)$ is unchanged. The ``$O_1$'' is $\frac1{\theta_1}\big(\ln\frac{(q^2-1)^{3/2}}{q^2}+\ln(\varepsilon/g_\varepsilon)\big)$: at $\varepsilon=10^{-2}$ this is $1.62,1.63,1.69,1.75$ at $q=2,3,4,5$, against the $1.64,1.64,1.70,1.76$ that item~6 measured at $n=4096$ \textbf{[VERIFIED, no fit]}.
+
+\smallskip\noindent
+\textbf{The rule for other families.} If $\mathfrak S=n^{\nu_2+o(1)}$, then $\delta q^n=n^{\nu_2-1+o(1)}$ by \eqref{eq:glsweepdelta}, the shell-0 slope has $p_b=\nu_2-\frac32$ given $A_{\rm mem}\sim q^nn^{-1/2}$, and the shell-0 coefficient is $K_0=(\nu_2-\frac12)/\theta_1$. By Lemma~\ref{lem:glbiased}(c), $\nu_2\ln n$ is $\ln\mathbb E[\lambda_1^{-T_{\rm fix}}]$, the fixation time of $\mathbb Q$ at the rate $r$. $\nu_2\ge2$ for growing degree is now a theorem about $\mathfrak S$, Cor.~\ref{cor:glnu2}; it had been only the remark that $b(A)\le d\min(|A|,n-|A|)$ makes each half of the sweep at least as slow as on $K_n$.
+
+\begin{proposition}[what the first moment proves]\label{prop:glfirstmoment}
+\textbf{[DERIVED, $G$ connected and $d$-regular, all $q\ge2$]} Licences: Lemmas~\ref{lem:glbiased},~\ref{lem:gldual}. Edges ring at rate 1, so depth $T$ is time $t=T/|E|$ up to a Poisson window $O(\sqrt T)$; the transfer to gates is trivial because $\mathbb E|S_T|$ and the row $L^1$ are monotone in $T$. Let $L=\alpha\,\mathrm{Adj}-\beta d$, $U^B(t)=e^{tL}\mathbf 1_B$ and $P_F=(1-q^{-2})/(1-q^{-2n})$, the fixation probability of one seed.
+\begin{enumerate}
+\item[(a)] $\mathbb Q[x\in B_t\mid B_0=B]\le U^B_x(t)$.
+\item[(b)] For the mixed chain from $\{v\}$ and every $B\subseteq V$: $\Pr[S_t\cap B=\emptyset]\ge1-U^B_v(t)$. Hence the row's $L^1$ distance is at least $2(1-U^B_v(t)-q^{-2|B|})$.
+\item[(c)] Let $D(t)=nP_F-\mathbb E_{\mathbb Q}|A_t|$, $A_0=\{v\}$. For $t\ge t_1\ge0$,
+\[
+D(t)\ge e^{-s_0d(t-t_1)}\Big[\sum_x\big(P_F-U^{\{v\}}_x(t_1)\big)_+-q^{-2}\Big]-2q^{-2}.
+\]
+On a vertex-transitive graph $D(t)$ is exactly the mean deficit of $|S_t|$ below stationarity (Lemma~\ref{lem:gldual}).
+\end{enumerate}
+\end{proposition}
+
+\emph{Proof.} (a) $\dot u_x=\alpha\sum_{y\sim x}u_y-\beta du_x-s_0\sum_{y\sim x}\mathbb Q[x,y\in A_t]$, and the last term is $\le0$. $L$ has non-negative off-diagonal entries, so $e^{tL}\ge0$ and Duhamel gives $u\le U$. (b) Lemma~\ref{lem:gldual} with $S=\{v\}$, then (a); $\pi[S\cap B=\emptyset]\le q^{-2|B|}$. (c) The up/down steps of $|A|$ are iid (Lemma~\ref{lem:glbiased}), so $\mathbb Q[\text{extinct}\mid|A|=w]\le q^{-2w}$. Split $D=h-e$, $h=\mathbb E[n-|A_t|;\text{fix}]$, $e=\mathbb E[|A_t|;\text{extinct}]\le\sup_wwq^{-2w}=q^{-2}$. Now $\dot D=-s_0\mathbb E\,b(A_t)$ and $b\le d\min(|A|,n-|A|)$, so $\mathbb E\,b\le d(h+e)=d(D+2e)$. Integrate $\frac{d}{dt}(e^{s_0dt}D)\ge-2s_0d\,q^{-2}e^{s_0dt}$ from $t_1$, and use $h(t_1)=\sum_x\mathbb Q[\text{fix},x\notin A_{t_1}]\ge\sum_x(P_F-u_x(t_1))_+$ with (a). \hfill$\square$
+
+\begin{proposition}[the sweep functional is an exponential moment of the sweep time]\label{prop:glsweeplower}
+\textbf{[DERIVED, $G$ connected and $d$-regular, all $q\ge2$]} Run $\mathbb Q$ in continuous time from an edge $e$, let $\tau$ be the first time at layer $1$ or $n-1$, and call the event ``layer $n-1$ first'' the sweep, of probability $P_s=(1-q^{-2})/(1-q^{-2(n-2)})$. For $X<X_{\mathcal I}$, $\mathfrak S(X)$ is the average over $e$ of $\mathfrak S_e(X)=\mathbb E_e[e^{X\tau};\text{sweep}]$. Let $t_1\ge0$, $C\subseteq V$ with $U^e_x(t_1)\le\theta$ on $C$, $H=\lceil|C|/2\rceil\ge2$. Then
+\[
+\ln\mathfrak S_e(X)\ \ge\ \ln\big(P_s-2\theta-q^{-2(H-1)}\big)+Xt_1+\frac X{s_0d}(1-q^{2-n})\,\Gamma_q(H),\qquad
+\Gamma_q(H)=\sum_{\ell=2}^H\frac{1-q^{-2(\ell-1)}}\ell\ \ge\ \ln H-0.58.
+\]
+\end{proposition}
+
+\emph{Proof.} $\phi_X(A)=b/(b-X)$ is $\mathbb E\,e^{X\,\mathrm{Exp}(b)}$, which is Lemma~\ref{lem:glbiased}(c) in continuous time, so the first claim is the definition of $\mathfrak S$. Write $H_t=n-|A_t|$. By (a) of Prop.~\ref{prop:glfirstmoment} and Markov, $\mathbb Q[|A_{t_1}\cap C|>\frac12|C|]\le2\theta$. Let $G$ be the sweep together with $\{\tau>t_1,\ H_{t_1}\ge H\}$. If $\tau\le t_1$ and $H_{t_1}\ge H$, the hole count climbed from $1$ to $H$ against ratio $q^{-2}$, of probability $\le q^{-2(H-1)}$. So $\mathbb Q[G]\ge P_s-2\theta-q^{-2(H-1)}$, and $\mathfrak S_e\ge e^{Xt_1}\mathbb Q[G]\exp(X\,\mathbb E[\tau-t_1\mid G])$ by Jensen. After $t_1$ the path is a sequence of iid up/down steps and independent $\mathrm{Exp}(1)$ clocks, the $k$-th holding time being $\mathrm{Exp}(1)/b(A_k)\ge\mathrm{Exp}(1)/(dH_k)$. So $\mathbb E[\tau-t_1\mid G]\ge d^{-1}\mathbb E[\sum_k1/H_k\mid G]$. Given the sweep, the walk $H_k$ passes every level $\ell\in[2,H]$, and the expected visits are $h(\ell)(1-q^{-2(\ell-1)})/s_0$ with $h(\ell)=\mathbb Q_\ell[\text{hit 1 before }n-1]\ge1-q^{2-n}$: gambler's ruin, with the conditioning changing only the factor $h$. \hfill$\square$
+
+\begin{corollary}[$\nu_2\ge2$]\label{cor:glnu2}
+\textbf{[DERIVED, vertex-transitive and $d$-regular, all $q\ge2$]} Take $e^{s_0dt_1}=n/64$ and $\theta=\frac1{16}$. Since $\sum_xU^e_x(t_1)=2e^{s_0dt_1}$, at most $n/2$ sites have $U^e_x>\theta$, so $|C|\ge n/2$ and
+\[
+\ln\mathfrak S(X)\ge\frac X{s_0d}\big(2\ln n-O(1)\big),\qquad X<X_{\mathcal I}.
+\]
+At $X_+=\frac d2R$, $X/(s_0d)=R/(2s_0)$. So $\mathfrak S(X_+)\ge n^{2-O(1/d)}$ under Thm.~\ref{thm:gluniv}, and with $c(G)/d$ corrections it is $\ge cn^2$ when $d\ge c'\ln n$. At fixed degree the exponent is $R/s_0<2$. Sharp on $K_n$ (Prop.~\ref{prop:glknpair}), where this reads $\mathfrak S\ge cn^2$.
+\end{corollary}
+
+\begin{proposition}[the pair, two-sided]\label{prop:glsandwich}
+\textbf{[DERIVED, all $q$]} Licences of Prop.~\ref{prop:glsecular}; $X_\pm$ the Aut-invariant tops; suppose $X_-<X_{\mathcal I}$. Put $T=\eta q^{3-n}\mathfrak S$.
+\begin{enumerate}
+\item[(a)] On $[0,X_{\mathcal I})$, $F$ is concave and decreasing with $|F'|\ge1/d$, $T$ is increasing, $X_+<X_0<X_-$, and $X_0<X_{\mathcal I}$ always. Consequently
+\[
+\frac{2T(X_+)}{|F'(X_-)|}\ \le\ X_--X_+\ \le\ \frac{2T(X_-)}{|F'(X_+)|}.
+\]
+\item[(b)] If $b(A)\ge b_{\min}(|A|)>X$ on $\mathcal I$, then $V_2$, $\mathfrak S$ and their derivatives are at most those of the layer walk with $\phi^{1D}_X(w)=(1-X/b_{\min}(w))^{-1}$.
+\item[(c)] If $y>0$ on layers $2..n-2$, $y_1=y_{n-1}=0$, and $\phi^{1D}_X(w)\,\eta\,(y_{w+1}+y_{w-1})\le\kappa y_w$ with $\kappa<1$, then $X<X_{\mathcal I}$.
+\end{enumerate}
+\end{proposition}
+
+\emph{Proof.} (a) Each $\phi_X$ is increasing and log-convex in $X$, so $V_2$ and $\mathfrak S$ are too, being sums of products. $F(0)=1-\beta(1+o(1))>0$ and $V_2\uparrow\infty$ at $X_{\mathcal I}$ give the unique root $X_0<X_{\mathcal I}$. $W_{\mathcal I}$ is a principal submatrix of the irreducible $W_{\mathcal T}$, so $X_+<X_{\mathcal I}$. Prop.~\ref{prop:glsecular}(b) reads $F(X_\pm)=\pm T(X_\pm)$, which places $X_\pm$ about $X_0$. Then $F(X_+)-F(X_-)=T(X_+)+T(X_-)\in[2T(X_+),2T(X_-)]$, and concavity gives $|F'(X_+)|(X_--X_+)\le F(X_+)-F(X_-)\le|F'(X_-)|(X_--X_+)$. (b) Lemma~\ref{lem:glbiased}: the layer walk is autonomous, and $\phi_X(A)\le\phi^{1D}_X(|A|)$ with the same for $\partial_X$, term by term. (c) Collatz--Wielandt for $\Phi_XP$ in the $W$ form, where the radial function $y(|A|)$ needs nothing but the layer walk. \hfill$\square$
+
+\smallskip\noindent
+Prop.~\ref{prop:glfirstmoment}(b) is the experiment of \texttt{lightcone\_lower\_bound\_tight.tex} with the sure light cone replaced by the first moment, so it reaches depths $T\gg\operatorname{diam}(G)$ of single-edge circuits, where the sure cone has nothing left. It overtakes Cor.~\ref{cor:glwilson} as a strong-additive lower bound, because Wilson sees only the rate. At $q=2$ it gives $\frac56n\ln n$ on $K_n$ and $0.979\,n\ln n$ on $Q_m$, against Wilson's $\frac5{12}n\ln n$. Nothing in these propositions is mean field: the only inputs are the linear inequality (a), the iid layer steps, and $b\le d\min(|A|,n-|A|)$. The cube instance is \texttt{thm:hcsandwich}.
+
+\begin{remark}[scope]\label{rem:glsweepscope}
+\leavevmode
+\begin{itemize}
+\item \textbf{Covers.} Lemmas~\ref{lem:glbiased},~\ref{lem:gldual} and the layer identity: every graph, $\mu$ uniform (Lemma~\ref{lem:gldual} needs only single-edge moves). Prop.~\ref{prop:glsecular}: every vertex-transitive graph, for Aut-invariant modes. It does not identify the odd class top (\S\ref{sec:glopen}(ii)). It shows only that an Aut-invariant odd mode solves (b). Eq.~\eqref{eq:glsweepdelta} needs the normalisation of \eqref{eq:glampid}, so Thm.~\ref{thm:glamp}'s hypotheses for its last form.
+\item \textbf{$X<X_{\mathcal I}$} is what makes the sums positive and convergent. Exact: $X_{\mathcal I}=1.5262,2.4634,3.7476$ on $Q_3,Q_4,Q_5$ (all subsets at $n=8,16$; the Aut even block with $\Pi$ removing Walsh layers $0,1,n-1,n$ at $n=16,32$, the same value at $n=16$). It holds at both tops on $K_n$, $n=8..512$, and on $Q_4,Q_5$. It fails at the odd top of $Q_3$. For $X_0$ and $X_+$ it is automatic (Prop.~\ref{prop:glsandwich}(a)). For $X_-$ on $Q_m$, $m\ge5$, it is proved in \texttt{thm:hcsandwich}. With a smaller $\mathcal I$ it is easier.
+\item \textbf{Tail index.} $\tau$ has an exponential tail at rate $X_{\mathcal I}$, so $e^{X\tau}$ has tail index $X_{\mathcal I}/X$: $1.24,1.42$ on $Q_4,Q_5$, and $1.37,1.55,1.60,1.62,1.63,1.635$ on $K_n$, $n=16..512$ [exact]. Below 2 the weight has infinite variance, and a Monte Carlo estimate of $\mathfrak S$ is a skewed draw with no error bar in the usual sense.
+\item \textbf{Prop.~\ref{prop:glwalker}} is a $K_n$ statement. Its Gaussian bulk, Yule start and single ramp are not general. On the cube it is transported, not derived: its constant is off there ($C_Q(32)=-0.14$ against $0.4808$), \texttt{sec:hctunnel}.
+\item \textbf{Proved lower bounds} (Props.~\ref{prop:glfirstmoment}--\ref{prop:glsandwich}, Cor.~\ref{cor:glnu2}) hold on every regular graph; only the cube has $t_{\rm fill}$ in closed form. An upper bound on $\mathfrak S$ needs an isoperimetric profile (Prop.~\ref{prop:glsandwich}(b)) and on the cube is only quasi-polynomial.
+\end{itemize}
+\end{remark}
+
 \end{document}

@@ -2239,3 +2239,378 @@ C₅[s]'s last Richardson steps drift by 1e-4 from truncation error, which grows
 - **Round-off.** Neither they nor I used interval arithmetic. "Rigorous" throughout this entry means rigorous up to float.
 - **The largest cluster rows.** Still not rebuilt (round 7's item).
 - **`thm:glsharp` on every set at m ≥ 16.** Hand proof plus the adversary families above. No exhaustive check exists at that size.
+
+# Review 2026-10-31 (round 9: the b=0 amplitudes from the Perron vector: `sec:glamp`, `sec:hcperron`, `amplitude_perron.py`), Adam Auditor
+
+*Scope:
+- `theory/gap_lower_bound.tex` `sec:glamp` (l.831–1073), read line by line against the rest of that file;
+- `theory_working_notes.tex` `sec:hcperron` (l.1319–1453), and `sec:hcamp`, `sec:hcladder` where it corrects them;
+- `amplitude_perron.py` and `results/amplitude_perron.json`.
+
+Scratch: `/private/tmp/claude-501/-Users-danielbelkin-vibecoding-rqc-t2-asymptotics/02a934f1-3d4c-4d8d-b219-2033ed843cbb/scratchpad/audit/amp/`. All code there is mine. It reads the stored Aut-lumped chains in `results/lumped_aut/` and the JSONs. No stage was run and nothing was merged. I edited nothing except this file. Per the brief I did not touch `notes.md` or `TASKS.md`, so **nobody is notified by this entry; the Manager must file the follow-up.***
+
+**Verdict: the theorems stand; the row statuses built on them do not, as written.**
+- **Correct, proof read step by step and numbers reproduced:** `thm:glamp` (i)–(iv), `lem:glduality`, `prop:glsigned`, `prop:glmirror`, `cor:glwilson`, `prop:glsuper`, `cor:glstrongrel`. So c₁(0)/n → 3/4, A_L1/√n → 0.691, θ → 1 and the two-sided strong-relative row are right, [D]. The 1/m coefficients are right, [D, formal]. I found no error in any of them.
+- **Blocking (F-hc-68).** The weak rows' upper side is stated as conditional on (RL_b) "on all labels". That hypothesis is false, by a one-line argument at T = 0. The report's "one unproved assumption" is two different assumptions for the weak rows.
+- **Blocking by the brief's rule, one clause (F-hc-69).** "T_diag/n ≤ 2.4 ln n at m ≤ 14, rigorously" is false at m ≤ 10 for the bound, and false for the exact value at m = 4, 5.
+- **Major (F-hc-70).** "Q_m's 2.05 is no evidence for p_b ≠ 1/2" does not follow. The correction of K_n's exponent is right; the inference from it is wrong.
+- **Major, upstream (F-hc-71).** The Theorist's residual formula is right and `eq:truncexp` in `approximations.tex` is not. The two have never been read together.
+
+## Gates and checks run
+
+All [exact] unless marked. Full-space means 2^n labels, K_e built as the ν-conditional expectation, sharing no code with `shared/` or the family.
+
+| check | result |
+|---|---|
+| Full-space Lanczos, n = 4, 8, 16: λ_even, λ_odd | 0.782843, 0.700; 0.901375, 0.862030; 0.9384799196, 0.9372807753 |
+| y = Walsh transform of f on the even class | y ≥ 0 on 𝒯 to 3e-16 relative, y_A = y_{A^c} to 0 at n = 4, 8, 16 |
+| Left, not right: yᵀW_𝒯 = λ₁yᵀ; h(A) = E_ν[Z_A f] right vector, h(∅) = h(V) = 0 | residuals ≤ 3.5e-14, ≤ 4.5e-15, 1e-16 |
+| Gram E_ν[Z_A Z_B] = q^−\|AΔB\| | 2e-16 at q = 2, 3. It is a ν identity. Under π the mirror term gives the 0.674, 0.983 at n = 8, 16 |
+| f(0) = Σ y_A(1 − m_A) | 15 digits; the lead's Σ y_A is 5.43 against 4.17 at n = 16 |
+| Same at q = 3, n = 4, 8 | all residuals ≤ 2e-15 |
+| c₁/n, A_L1/√n, Corr² | 0.16190, 0.44545, 1.08615, 0.95801; 0.38570, 0.51180, 0.78672, 0.77456; even 0.70428, 0.76701, 0.88784 |
+| θ(n) | 0.7899, 0.7961 (n = 8, 16, full-space), 0.8878 (n = 32, own Lanczos on the stored chain, class tops 0.96691781, 0.96691774) |
+| argmax over all labels, n = 4, 8, 16 | n = 4: labels 6, 9 (checkerboard), f = −2.07 f(0). n = 8, 16: b = 0. Signed max at b = 0 at all three. n = 16: runner-up 𝟏, −0.4956 |
+| n = 32, all 616126 orbits | argmax\|f\| = b = 0; next 0.669 (adjacent pair), −0.6526 (𝟏), −0.6053 (checkerboard) |
+| c₂/c₁², D at n = 16, 32 | 0.0640, 0.5143; 0.3802, 0.8139 |
+| Wilson | C = 134.02, 90.73; T ≥ 38.24, 86.36 |
+| Formal coefficients (sympy, exact) | I₀, 𝒫₁ solve their ODEs identically; 0.7331, 1.3183, 6/25, N, Q, P₁ all confirmed. E hand-derived from the pair count |
+| K_n, mpmath, n to 512 | δ2ⁿ = 47.18, 133.77, 306.33, 651.77, 1342.9, 2725.2; local exponents 1.50, 1.20, 1.09, 1.04, 1.02; δ2ⁿ/n → 5.4 |
+| K_n limits, q = 2, 3, 5, n = 512 | c₁/n = 0.75297, 0.89108, 0.96142 (limits 0.75, 0.88889, 0.96); A/√n = 0.69142, 0.75348, 0.78321 (limits 0.69099, 0.75225, 0.78176) |
+| K_{d,d} q = 2, 3; K_{s,s,s} q = 2 (new family) | 0.7509 (d = 1024), 0.8920 (d = 256); 0.7520 (n = 768) [approximate at cut w ≤ 24, 18, 14] |
+| `prop:glsuper` identity, every T ≤ 120 | Q₃, K₆, K₈, q = 2, 3, to round-off. Equality on K₆, K₈ at every T, which is stronger than the two crossings in the code |
+| Harper J chain, m = 2..14, own code | T_J/n = 11.44, 11.47, 12.08, 14.18, 16.81, 19.80, 23.06 at the quoted m. Increments 1.46, 1.53, 1.60, 1.66 |
+
+## Findings
+
+### [correctness] F-hc-68 — (RL_b) "on all labels" is false, so the weak rows are conditional on a false statement; they need (RL₀) plus a separate label assumption — OPEN (blocking)
+
+**Where:** `gap_lower_bound.tex` l.1062 (definition), l.1069; notes l.1422–1423 (the upper-side cells), l.1453 "the one thing between the b=0 rows and [D]"; report table and headline ("one unproved assumption").
+
+**Finding.** (RL_b) says diag_b(T) ≤ C c₁(b) λ₁^T whenever c₁(b) λ₁^T ≤ ε₀, with C, ε₀ independent of n. It is sensible at b = 0, where c₁ ~ n forces T ~ n ln n. It fails at bulk labels.
+- **Proof, any large n.** f/‖f‖ → standardised |a| in L²(π) (`thm:glamp`), so a positive π-fraction of labels has c₁(b) ≤ ε₀. For those the premise already holds at T = 0, and diag_b(0) = 1/π(b) − 1 is exponentially large.
+- **Exact, n = 16, even class, ε₀ = 0.1.** 24.8% of the π-mass has c₁(b) ≤ 0.1.
+
+| label | c₁(b) | T* | diag_b(T*) | c₁λ₁^T* | ratio |
+|---|---|---|---|---|---|
+| smallest c₁ (b = 525) | 2.06e-4 | 0 | 4040 | 2.06e-4 | 2.0e7 |
+| π-10% quantile | 0.0368 | 0 | 4040 | 0.0368 | 1.1e5 |
+| π-median (b = 288) | 0.439 | 24 | 6.66 | 0.0957 | 69.6 |
+| b = 0 | 17.38 | 82 | 0.1026 | 0.0953 | 1.08 |
+
+- **At odd labels the statement is not defined.** The even top vanishes there, so c₁(b) = 0, and the odd top is not identified. `gap_lower_bound.tex` l.1069 notes the second point, but the table and l.1453 do not carry it.
+- The anticoncentration row and "weak additive at b = 0 alone" are unaffected: they use (RL₀) only.
+
+**Suggested fix.** Keep (RL) at b = 0 only and add a label assumption:
+- **(ARG)** there are C′, ε₀ independent of n with max_b diag_b(T) ≤ C′ diag₀(T) once c₁(0) λ₁^T ≤ ε₀, the max over both classes.
+- (RL₀) + (ARG) give max_b diag_b(T) ≤ C C′ c₁(0) λ₁^T. Then rel = max diag (`lem:gramcollapse`, A1″) and L¹ ≤ √diag_b(2T) give T/n = (p/r) ln n + O(1) on the weak rows.
+- Rewrite l.1069, the two table cells, l.1453 and the report's headline: anticoncentration needs one assumption, the weak rows two. `max|f| ≤ 3f(0)` does not imply (ARG): it is rank 1 and even class only.
+- Evidence to quote with it: n = 8, all labels, dense: max_b diag/(c₁(0)λ₁^T) = 1.0004, 1.00006, 1.00001, 1.000002 at a = 0.3..0.01, attained at b = 0. n = 16: b = 0 is the argmax at ε = 1e-1..1e-6 in `argmax_orbits.json`. n = 32: three labels only, F-hc-72.
+
+### [correctness] F-hc-69 — "at m ≤ 14, T_diag/n ≤ 2.4 ln n rigorously" is false on most of its range — OPEN (blocking by the brief's rule; one clause, and nothing depends on it)
+
+**Where:** notes l.1437, report "Other new results".
+
+**Finding.** The same sentence refutes it. T_J/(n ln n) at ε = 1e-3 [exact, own code]:
+
+| m | 4 | 5 | 6 | 8 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|---|---|---|
+| ratio | 4.13 | 3.31 | 2.90 | 2.56 | 2.43 | 2.40 | 2.38 | 2.375 | 2.377 |
+
+The bound is below 2.4 only at m = 11..14. The exact value also violates it: T_diag/n = 9.62, 9.60 at m = 4, 5 against 2.4 ln n = 6.65, 8.32. The ratio also carries the (5/6) ln(1/ε) offset, so it is not a coefficient, and it has turned upward at m = 14.
+
+**Suggested fix.** "At m = 11..14 and ε = 1e-3, T_diag/n ≤ T_J/n ≤ 2.40 ln n." Same change in the report.
+
+### [correctness] F-hc-70 — "So Q_m's 2.05 is no evidence for p_b ≠ 1/2" does not follow, and the 1.70 is not built on the wrong exponent — OPEN (major)
+
+**Where:** notes l.1444, l.1451 ("the 1.70 built on it (wrong exponent, above)"), report correction 4.
+
+**Finding.** The correction itself is right: K_n's δ2ⁿ exponent is 1, and 1.50 at n = 16→32 is a finite-size value. I reproduced this to n = 512. The inference is not right. K_n's overshoot explains Q_m's 2.05 only if Q_m carries the same overshoot and no more, and the evidence was always the difference at the same n:
+
+| n | 8→16 | 16→32 |
+|---|---|---|
+| K_n local exponent of δ2ⁿ | 2.34 | 1.50 |
+| Q_m | 2.96 | 2.05 (c) |
+| difference = local exponent of δ_Q/δ_K | 0.62 | 0.55 |
+
+- K_n's exponent fell by 0.84 over those two doublings. The difference barely moved. Changing K_n's limit from 3/2 to 1 does not touch it.
+- If the difference persisted, the limiting exponent would be about 1.55 and p_b about 1.05. That is the old reading, with the same weakness: two doublings, one of them conditional.
+- The 1.70 is (3/2 + 0.55)/(6/5). There 3/2 is K_n's shape exponent, 1 + p_b, which is correct, and 0.55 is the same-n difference. So the arithmetic does not rest on the wrong "derived 3/2". Its defect is that it extrapolates one difference. An absolute reading of 2.05 would give 2.1, not 1.70.
+- The [GUARD] paragraph needs δ_Q/δ_K → const. The data so far are 1.08, 1.67, 2.43, still rising.
+
+**Suggested fix.** Replace the last clause of l.1444 by: "K_n's local exponent at these n is 0.5 above its limit, so 2.05 is not a limit either. But the excess over K_n at the same n is 0.62, 0.55 and unexplained. p_b on Q_m is undecided by these data." In l.1451 keep the deletion of "the derived 3/2", and give the 1.70 its real defect: one doubling, not a claim.
+
+### [correctness] F-hc-71 — `eq:truncexp` drops c₁^−D. The Theorist's form is right, and it contradicts `lem:truncexp` and PATTERN 15 without saying so — OPEN (major, upstream; not this Theorist's text)
+
+**Where:** `theory/approximations.tex` l.2241–2246, l.2259; `PATTERN.md` item 15; against `gap_lower_bound.tex` l.1065–1066, notes l.1439.
+
+**Finding.**
+- `lem:truncexp` reads the residual at c₁λ₁^T = ε and states (c_next/c₁) ε^D. Its proof substitutes T_reach = ln(c₁/ε)/ln(1/λ₁), which gives (c_next/c₁)(ε/c₁)^D. The stated form holds only for c₁ = 1.
+- Exact at n = 32, b = 0, ε = 1e-3: direct evaluation gives 0.00260, as does (ε/c₁)^D. `eq:truncexp` gives 0.0422, 16.2× too large (c₁^D = 16.2).
+- `sec:glamp` uses the correct form and concludes "D of order one is not the legal test here". PATTERN 15 and the "operative reading" at l.2259 say r is legal iff D = Θ(1). The Theorist's section does not cite either. Two statements about one label that have never met is the collision the notes warn about.
+- The Theorist's reasoning is right. When c_next grows like c₁², D = Θ(1) is not sufficient: below 1 the second mode sets the depth coefficient, 2/(1 + D) in place of 1.
+
+**Suggested fix.** In `approximations.tex`, correct `eq:truncexp` to (c_next/c₁)(ε/c₁)^D. Re-check `rem:truncnumerator`'s "[V], three parameter sets", which can only have passed with c₁ = 1. Add to the operative reading and to PATTERN 15: "D = Θ(1) assumes c_next/c₁ bounded in n; when amplitudes grow with n, use (c_next/c₁)(ε/c₁)^D directly". In `sec:glamp`, add the back-link. Owner: the coordinator; PATTERN is not this Theorist's file.
+
+### [correctness] F-hc-72 — upgrade: the n = 32 argmax, stated at the level the coordinator's item needs, and the tightest competitor is the odd weight-1 label — OPEN (minor, upgrade)
+
+**Where:** notes l.1408–1411, `pattern_walk_tight.md` Next action 2.
+
+**Finding.** "Closing … at that level" is rank 1, even class. Exact data take it further, and show which competitor is tightest.
+
+| label, n = 32 | diag T(1e-3) | L¹ T(1e-3) | rel T(1e-3) | diag, L¹ T(1e-6) | route |
+|---|---|---|---|---|---|
+| b = 0 | 307.15 | 249.23 | 307.15 | 512.41, 454.58 | own propagation, stored Aut chain |
+| 𝟏 | 281.77 | 236.58 | 294.32 | 487.03, 441.89 | same (Aut-fixed row) |
+| odd weight-1 | 294.06 | 242.05 | 294.06 | 498.13, 447.19 | `lumped_stab_n32_same_odd.json`, read |
+
+- b = 0 wins at every ε in 1e-1..1e-6 against both. The checkerboard has only rank 1: f/f(0) = −0.4929, −0.6053 at n = 16, 32. Its leading-order limit is −0.7405 [D, formal, mine: the two-type version of the 𝒫 equation, solved along characteristics]. Among bipartite product labels 𝟏 is the minimum on a 41×41 grid [formal]. So the checkerboard does not overtake. This supports "0 wins", and the n = 4 reversal does not persist.
+- **Rank 1 does not cross classes at small n.** At n = 8, an odd label of weight 5 has c/c₁(0) = 1.21. b = 0 stays the exact argmax only because λ_odd/λ_even = 0.956 there.
+- **The tightest margin is not 1.318/m.** c_odd(e_v)/c₁(0) = 0.2856, 0.6092 at n = 16, 32. The mirror trial predicts (1 − 2w̄/(nN))² = 0.271, 0.6093, with w̄ = E_p|A|. So the ratio tends to 1 − 12/n [formal], and the lead over this label is about 2w̄/(NR) → 5 gates in L¹ at every large n (7.2 exact at n = 32). Against 𝟏 the lead grows like n/m. "Worst competitor" should name the odd weight-1 label for the same-sector max.
+
+**Suggested fix.** Add this table to l.1410. Say that Next action 2 is certified at finite depth for {0, 𝟏, odd weight-1}, and at rank 1 for the even class and the checkerboard. Replace "For the odd class there is no statement" with the numbers above, marked exact at n = 32 (odd top Aut-invariant, conditional on F-hc-13) and formal beyond.
+
+### [correctness] F-hc-73 — upgrade: `prop:glsigned` holds at every depth, with no mode statement — OPEN (minor, upgrade)
+
+**Where:** after `prop:glsigned`; the proof of `prop:glsuper` already has the vector.
+
+**Finding.** y^(T) = α 𝟏ᵀW_𝒯^T is non-negative and complement-symmetric at every T. So F_T(a) := K^T(0,a)/π(a) − 1 = Σ y^(T)_B (Z_B(a) − m_B), and the argument of `prop:glsigned` applies at each depth:
+- F_T(0) = max_a F_T(a) over the even class, on any graph;
+- min_a F_T ≥ −[(1 + m̄_T)/(1 − m̄_T)] F_T(0), so rel₀(T) ≤ 3(1 + o(1)) diag₀(T) at q = 2 with no rank-1 assumption.
+
+[exact] At every T to F₀ = 1e-11, n = 4, 8, 16: max_a F_T(a)/F_T(0) = 1 exactly, and max(−min F_T)/F_T(0) = 2.07, 0.60, 0.50. It does not give (ARG), since it fixes the row b = 0.
+
+**Suggested fix.** State it as a one-line corollary; it replaces the rank-1 argument for b = 0's own row.
+
+### [correctness] F-hc-74 — evidence wording, table labels, small repairs (bundle) — OPEN (minor)
+
+- **(RL₀) evidence, notes l.1436.** n = 32 is available exactly, not as a five-mode lower bound: the full Aut curve gives S(0.1) = 1.134 and S(0.3) = 1.377 (n = 16: 1.079, 1.139). The K_n comparator should be at the same n, not 1 + a/2: S_K(0.1) = 1.095, 1.091, 1.065, 1.058, 1.055 and S_K(0.3) = 1.19, 1.28, 1.20, 1.18, 1.175 at n = 16..256. K_n also rises from 16 to 32 and then falls. So the rise on Q_m is not alarming, and two points are not evidence of a bound. Say "no contrary sign at n ≤ 32".
+- **"c₂ ~ c₁²/2", `sec:glamp`, l.1436.** This is a K_n fact (0.148, 0.475, 0.479, 0.489, 0.4925 at n = 16..256). At n = 32 on Q_m, mode 2 carries 0.484 of He₂ and mode 4 carries 0.205. c₄/c₁² = 1.29 exceeds c₂/c₁² = 0.38, and Σ_{j=2..14} c_j/c₁² = 4.2. So 0.380 against 1/2 compares one member of an unresolved band with a level total. Keep the premise, marked formal; drop the comparison.
+- **The notes' table, E column, m = 3, 4.** It is 1/Corr² − 1, not E as defined. From Ψ(S) directly (superset transform on the exact p) E = 0.2724 at n = 16, against the table's 0.3038. Change the caption. They agree at n = 32 to the parity term.
+- **Notes l.1437, "the lower bound 11.87 at m = 11".** This is `lower_rank1_56` = (5/6) ln(0.75 n/ε). It uses the limit c₁/n = 3/4, and FV has 0.81 there. Not a bound at finite m: call it the rank-1 estimate.
+- **`prop:glsigned`, "on K₆".** q = 2 only: `--stage walsh` has argmax 0 on K₆ at q = 3, and the section is "all q unless stated".
+- **`thm:glamp`, pairs step.** Φ₁ ≤ E_p|A|/n needs s ≤ 1, and the allowed interval goes above 1 at q ≥ 4. Add "and s ≤ 1". No effect on the result.
+- **Report table, θ → 1 [D].** It is the window sum of `prop:glmirror`, not a pair statement: say so. Worth adding: the even top alone gives θ ≥ ½(1 − o(1)), which is all the n-coefficient of the row needs. So the row's form does not depend on `prop:glmirror`, only its O(1) does.
+- **Sweep list, notes l.1451.** Add the weak-measurable and strong-measurable rows, which inherit (`prop:meas`).
+
+## Claims I tried to refute (all survived)
+
+- **Left against right, even against odd.** c₁(0) reads the left vector, even class. `lem:glduality` (a)–(d) proved and checked.
+- **Tail, weight law, pairs, excess.** Every inequality re-derived, including the kink at n/2, the case split in Ug, the Θ > 2ηs condition (it is exactly s < (q²+3)/(4q)), the generating bound (qt−1)^−k and the crossover in k. Y_w > 0 needs the recursion, which the proof has.
+- **Non-simple ρ.** W_𝒯 is reducible on bipartite graphs. Two non-negative invariant left vectors would both have Corr → 1, so they cannot be orthogonal. The proof does not need simplicity at large k.
+- **Parity.** The cut at n/4 and the O(q^−n/2) covariance difference both hold.
+- **Mirror.** e-term vanishes because ZG = −G. c⁻ contributes O(q^−n/2), below t^−n/2.
+- **Wilson.** The Lipschitz constant, the variance recursion, the coupling step and the factor 2 between L¹ and TV. Limit C = 45 confirmed by hand.
+- **Strong relative.** The block sum gives 4ⁿ/(3n) = 1/(nπ_b). The upper side also follows by Cauchy–Schwarz without `lem:gramcollapse`.
+- **`prop:glsuper`.** Lm̂ = 1 − 2η, (I − LD) ≥ 0, and the induction.
+- **Scope list.** (E) from d − a₂ ≥ cd checked on each named family. K_{s,s,s} added as a third family, numerically.
+- **K_n exponent 1.** Confirmed. δ·3ⁿ/n = 15.6, 19.1, 20.9, 21.8 at q = 3 (n = 16..128) also tends to a constant, which is consistent with `prop:glmirror` at q = 3.
+- **n = 4 and K₆.** The absolute argmax is not b = 0 and the signed one is, as stated.
+
+## Not checked (round 9)
+
+- **(RL₀) and (ARG) themselves.** Open. I have no route to diag₀(T) beyond n = 32, and no exhaustive label check at n = 32.
+- **FV.** Not re-run independently. I read the kernel, including the translation sum for E. Its m = 5 gate is E = 0.12627 against exact 0.12633. I checked the formal limits analytically, so the FV column matters only for the transient. Numbers above m = 5 are the Theorist's.
+- **`--stage ritz2`, `--stage trunc`.** Read from the JSON, not re-run. The Ritz sense (upper bound on R₂) checked by reasoning only.
+- **The first-order formula on vertex-transitive graphs that are not edge-transitive.** E = (6/25)/d uses equal Ψ on all edges, which the cube has. "Not cube-specific" is not verified for that case.
+- **The [GUARD] on the mean chain.** Numbers read (1.045, 1.139, 1.356 confirmed from the JSON); not re-derived.
+- **Round-off.** No interval arithmetic. "Exact" means float64 on the exact chain, or mpmath where stated.
+- **`lumped_stab_n32_same_odd.json`.** Read, not re-run. Its top matches my Aut odd top and c(e_v) = 18.675 to all printed digits.
+
+# Review 2026-11-01 (round 10: the shell-0 pair and the strong-additive shape: `sec:glsweep`, `sec:hctunnel`, `tunnelling.py`), Adam Auditor
+
+*Scope:
+- `theory/gap_lower_bound.tex` `sec:glsweep` (l.1132–1235), read line by line;
+- `theory_working_notes.tex` `sec:hctunnel` (l.1470–1587);
+- `tunnelling.py` (all stages read), `results/tunnelling.json`.
+
+Scratch: `/private/tmp/claude-501/-Users-danielbelkin-vibecoding-rqc-t2-asymptotics/02a934f1-3d4c-4d8d-b219-2033ed843cbb/scratchpad/audit/tun/`. All code there is mine. Where it calls `tunnelling.py` kernels it does so read-only: nothing was merged into the JSON. Every run was under 120 s, ≤ 4 processes. I edited nothing except this file. Per the brief I did not touch `notes.md` or `TASKS.md`, so **nobody is notified by this entry; the Manager must file the follow-up.***
+
+**Verdict: every exact statement holds. I found no wrong theorem, power or constant. The evidence around them is weaker than stated in four places, and in one direction it is stronger than the Theorist knew.**
+- **Reproduced by independent code, all subsets, no project code:** `lem:glbiased`, `prop:glsecular` (a), (b), (c) at both tops, `prop:glknpair` with each intermediate constant of its proof, `prop:glwalker`'s depths with my own mixed chain, C = 0.48075, the Wronskian, the duality (by hand), the first-moment constants.
+- **The lead's embedded walk is right, and exact.** Up/down/lost is η, η, 1 − 2η for every A in 𝒯 on every graph. At |A| = 1 and n − 1 the "down" (or "up") step lands on an absorbing state, so under W_𝒯 the survival per event there is η, not 2η. `lem:glbiased` handles this correctly, because it speaks only of paths inside 𝒯, and ℚ keeps ∅ and V absorbing.
+- **Blocking by the brief's rule, one table cell and one sentence (F-hc-75).** On Q_m the walker form is tagged [D formal]. There it is the definition of g₀ plus a K_n function. T₀ from the form is 10% low [exact, n = 32] and the "constant" C is −0.14, not +0.48.
+- **Major (F-hc-76).** The table's 𝔖 row at n = 8, 16 is not a verification. Exact 𝔖 at the Monte Carlo's X is 50.57 and 314.8, against 34.4 ± 1.7 and 345 ± 12. The n = 8 "agreement" with 32.5 is an accident, and at n = 8 the proposition's hypothesis fails at the odd top.
+- **Major (F-hc-77).** The Monte Carlo weights have infinite variance: X_𝓘/X = 1.19, 1.24, 1.42 at n = 8, 16, 32, and 1.64 on K_n. At n = 32 the estimator is 1.1% low at 3.4σ.
+- **Major (F-hc-78).** "At m ≥ 16 the measured exponent matches the mean field" is not like-for-like, and it is not evidence for 0.0307. Direct local exponents at m ≤ 26 sit below the limit at q = 2 and at q = ∞. The accounting of the 0.55 also omits a prefactor that carries 19–49% of it.
+- **Upgrade (F-hc-79).** The lower side of ν₂ needs neither the front for β > 0 nor mean-field closure: five lines, verified exactly at n = 8, 16. So "Q_m is not K_n with a 1/m drift" is provable for the mean deficit, and F-hc-78's low local exponents are transients by theorem, not evidence against 0.0307.
+
+## Gates and checks run
+
+All [exact] unless marked. Exact Q_m checks are all 2ⁿ subsets, W built from `lem:glwalsh` in my own code.
+
+| check | result |
+|---|---|
+| Tops from W_𝒯, left and right, complement-projected, n = 8, 16 | 0.9013752194, 0.8620303781; 0.9384799196, 0.9372807753. Same as Aut-lumped, so n = 16's odd top is the class top |
+| `glsecular`(b), direct sum over paths | residual 9e-14 (n = 8, even), 2e-14, 2e-13 (n = 16, even, odd) |
+| `glsecular`(a) | ≤ 3e-13 even, ≤ 5e-13 odd off the middle layer, n = 16 |
+| X_𝓘 = \|E\|(1 − ρ(W_𝓘)) | 1.5262, 2.4634, 3.7476 at n = 8, 16, 32. n = 32 from Π K Π on the Aut even block, Π removing layers 0, 1, n−1, n; same value as all-subsets at n = 16 |
+| \|F′\|⁻¹ at n = 32, own resolvent solve on the Aut chain | even-sector secular residual 1e-12. 1.97823 against code Γ 1.97826 and dP₁/(qQ(1+E)) 1.97827. So 𝔖 = 2054.70, conditional on F-hc-13 |
+| K_n, own shooting, n to 1024, q = 2 | n × (δ2ⁿ/[(27/5)(n − 22/3)] − 1) = 0.0041 at n = 1024, so the remainder is O(1/n²) relative. a = 3/5 − 1/n − 1.07/n². C, Σ, B₂, B₅ of the proof at n = 1024: ratio to the stated forms 1 + 6e-6, 1 + 1.5e-5, 1 + 3.5e-6, 1 + 2e-5 |
+| K_n, q = 3, 4, 5, 7 | n(1 − ratio to the first form) = 5.24, 4.66, 4.41, 4.20 at n = 512, flat. First form confirmed; q = 5, 7 are new |
+| K_n mixed chain, own rule (chain on \|S\| from the support rule), L¹ at weight 1 | T = 378.25, 817.01, 3728.83, 7907.95 (ε = 1e-3), 579.43, 1217.73, 5327.58, 11103.59 (1e-6) at n = 32, 64, 256, 512. Matches the JSON and the quoted depths. The form's 𝔖 was read from the JSON, and `kn_sweep` itself is checked only through S/n² → 3/4 |
+| 𝒲 tail | (𝒲/(√(2/π) g)) − ln(1/g) = 0.4808127, 0.4807507, 0.4807501 at g = 1e-4, 1e-6, 1e-8 |
+| Path constraint on t_f(ξ) | Along the optimal lineage to shell ξ, ξ = 0.3..1, expected count in the pattern class stays ≥ 1 and per-vertex first moment stays ≤ 1, for all s. No barrier active (first-moment front not refuted) |
+| Own kernel: mean sweep time, q = ∞ (Richardson), m to 26 | table in F-hc-78 [approximate: statistics] |
+| Hole bound of F-hc-79, all T, n = 8, 16 | (D + 2e)/LB ≥ 1.094, 1.036. u ≤ U at every T, n = 8 |
+| Both `.tex` files | compile, no undefined references |
+
+## Findings
+
+### [correctness] F-hc-75 — on Q_m the walker form is tagged [D formal]; it is a definition plus a transported function, and T₀ is 10% off — OPEN (blocking by the brief's rule; one cell, one sentence, no number moves)
+
+**Where:** notes l.1575 (cell row "form"), l.1585 ("Formal: … the walker form on Q_m"), l.1559 ("two-parameter form with one parameter removed"), report task 5 ("no fit" bullets sit beside the Q_m line).
+
+**Finding.** `prop:glwalker` is K_n. `rem:glsweepscope` l.1233 says its Gaussian bulk, Yule start and single ramp are not general, and l.1559 says "Not derived on Q_m". The cell still tags the form [D formal, V]. On Q_m, g₀ is *defined* from b, b is read off the same exact curve at the same ε (`stage_slope`, `bs`), and the check returns T. T depends on T₀ only logarithmically, so this is a weak test.
+
+| n = 32, exact shell-0 curve to T = 1612 [exact, c] | value |
+|---|---|
+| b at T = 445, 669, 1000, 1600 | 12.169, 12.266, 12.281, 12.285 |
+| T₀ at the same depths | 182.5, 185.2, 185.9, 186.2 |
+| T₀ from the form | 167.5–167.8 |
+| C implied by T₀(∞), against 0.4808 | −0.14 |
+| K_n at the same n: local T₀ / form | 131.7 / 128.6 |
+
+- An 18-gate error in T₀ moves T by 2 gates, which is the "0.4%". The shape parameter is off by 6 times K_n's error at the same n.
+- ".4%" is also exceeded in the table itself: n = 16, ε = 1e-6 is 0.56%.
+- `stage_slope` pairs the full-curve b (12.14, Stab route) with shell-0 depths. The shell-0 b at T* is 12.17. Effect 0.07 gate, but the label says shell 0.
+
+**Suggested fix.** Cell row: "[D formal] on K_n; on Q_m [F, one parameter b, K_n's function transported], tested at n = 16, 32 to 0.6% in T, T₀ low by 10% at n = 32." Move "the walker form on Q_m" from Formal to a new "Transported" line at l.1585. At l.1559 replace "one parameter removed" by the T₀ row above, with C_Q(32) = −0.14. The headline form still has the right *leading* n-dependence, because that sits in b and not in C.
+
+### [correctness] F-hc-76 — the table's "𝔖 implied / 𝔖 Monte Carlo" at n = 8, 16 is not a check; three different numbers are being compared and the n = 8 agreement is an accident — OPEN (major)
+
+**Where:** notes l.1485–1486, caption l.1492; report task 2; `gap_lower_bound.tex` l.1232.
+
+**Finding.** Direct exact sums, no splitting, no two-level step (n = 8 also by sparse solve, 50.569):
+
+| n | X₊ | X₀ | X_mid | X₋ | X_𝓘 | 𝔖(X₊) | 𝔖(X₀) | 𝔖(X_mid) | "implied" | table MC |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 8 | 1.1835 | 1.2846 | 1.4196 | **1.6556** | 1.5262 | 11.42 | 18.51 | 50.57 | 32.5 | 34.4 ± 1.7 |
+| 16 | 1.9686 | 1.9862 | 1.9878 | 2.0070 | 2.4634 | 283.97 | 312.10 | 314.83 | 333.2 | 345 ± 12 |
+
+- **n = 8.** X₋ > X_𝓘, so the hypothesis of `prop:glsecular` fails at the odd top and the series diverges (my sum overflows). The pair is not a two-level problem: the first-order formula with exact 𝔖(X₀) and F′ gives 0.54 δ. 𝔖 at the Monte Carlo's own X is 50.57. The Monte Carlo reads 34.4, and my reruns of the same kernel read 35.9 (N = 4e5, s.e. 1.7%) and 40.4 (N = 4e4). So it is 30% low with an error bar that does not cover it. 32.5 ≈ 34.4 is a coincidence of two wrong numbers.
+- **n = 16.** "Implied" uses the even mode's B₁h₁/⟨y,h⟩_L = 1.1795, which is exactly 1/|F₊′| (F₊ includes the +T(X) term: my resolvent gives 1.17941), not 1/|F′| = 1.2449. The two differ by T′, 5.5% here. At n = 32 they agree to 1e-5. The first-order formula with exact 𝔖(X₀) and F′ gives 0.989 δ. My reruns: 308 ± 5 and 309 ± 6 against exact 314.8.
+- The sentence at l.1232 can now be replaced by numbers. K_n satisfies X₋ < X_𝓘 at n = 8..512 (powers of 2, exact); Q_3 does not; Q_4, Q_5 do.
+
+**Suggested fix.** Replace the two columns for n ≤ 16 by the exact row above. Drop n = 8 from any statement about the pair, or mark it "hypothesis fails". Keep n = 32: `implied` is right there (F-hc-77). In `gap_lower_bound.tex` l.1174 add the all-subset residuals. They are stronger than the Monte Carlo ratio 1.001–1.008 quoted for (a).
+
+### [correctness] F-hc-77 — the Monte Carlo weights have infinite variance, the n = 32 estimate is 1.1% low at 3.4σ, and the quoted errors carry statistics only — OPEN (major for the wording; the table's trends survive)
+
+**Where:** notes l.1499 ("the estimator is unbiased … error bars are empirical"), l.1487, table l.1510–1517; `stage_sweep`, `local_exp_se`.
+
+**Finding.** The tail of Πφ = e^{Xt} has index X_𝓘/X, because the time spent near small sets has an exponential tail at rate X_𝓘. Second moment needs index > 2. Index [exact]: 1.19, 1.24, 1.42 at n = 8, 16, 32. On K_n it rises to 1.64 and stays there (n = 512: 1.635). So the variance is infinite at every n this project reaches, on both graphs. Resampling confines the effect to the lowest levels of each end, but it does not remove it.
+
+| n = 32, X_mid | value |
+|---|---|
+| Exact 𝔖 (δ exact, F′ by resolvent) | 2054.7, c |
+| Same kernel, N = 4e4, 150 replicas [approximate] | 2031.4 ± 6.9, 1.1% low, 3.4σ. Quantiles 10/90%: 1938, 2136. Max 2370 |
+| Table | 2086 ± 29, one 8-replica draw |
+
+"Unbiased" is right in expectation. What a finite run returns is a skewed draw, typically low. Reasoning, not measured: the deficit sits in the first few levels, so it should be nearly common to all m and cancel in local exponents. The checks that do exist are good. Kernel overlap at m = 7: three-stage 10.878(13) against full 10.852(13). m = 12: ls = 32, 18.110(7); ls = 128, 18.103(11); table 18.103(11). So the estimator break between m = 12 and 16 is not an artefact.
+
+The error bars omit FV. At m = 5, R_fv is 1.4e-4 high, which moves ln 𝔖 by 8e-4; P₁/(Q(1+E)) is good to about 0.1%. Both are negligible, but the table does not say so.
+
+**Suggested fix.** At l.1499 add: "The weight has tail index X_𝓘/X < 2 (1.42 at n = 32), so its variance is infinite and the empirical errors are not error bars. At n = 32 the estimator is 1.1% low at N = 4e4." In the n = 32 row quote 2031 ± 7 (150 replicas). State a floor of 1–2% on δ at m ≥ 6. The T predictions at l.1561 are insensitive (0.6 gate).
+
+### [correctness] F-hc-78 — "the measured exponent matches the mean field" is not like-for-like and is not evidence; and the 0.55 is not all scale-by-scale correlation — OPEN (major)
+
+**Where:** notes l.1526 (accounting), l.1475 ("2.05 is finite-size", "clean negative"), table l.1515–1517 and caption, l.1576, l.1580; report task 3.
+
+**Finding 1: what the three columns contain.** The "measured" column is δ2ⁿ, which includes the drift of P₁/(Q(1+E)). The "mean field" column is (3/5) m t_fill, which uses neither that drift nor the X actually in 𝔖. Like-for-like, on ln 𝔖 alone:
+
+| m | local exp. ln 𝔖 | mean field with actual X | (3/5)m t_fill | difference from the X column |
+|---|---|---|---|---|
+| 12→16 | 2.0119(59) | 2.0322 | 2.0205 | −3.5σ |
+| 16→20 | 2.0187(75) | 2.0264 | 2.0179 | −1.0σ |
+| 20→24 | 2.0072(125) | 2.0262 | 2.0229 | −1.5σ |
+| 12→24 | 2.0126(39) | 2.0283 | 2.0204 | −4.0σ |
+
+The two mean-field columns differ by 0.008, which is an O(1/m²) ambiguity of the comparison itself. So agreement at this level has no content. The measured 𝔖 exponent over m = 12..24 is 2.0126(39), 4.6σ below 2.0307.
+
+**Finding 2: a sharper test at the largest effect.** At q = ∞ the first moment gives 2.0701, the effect is 2.3 times larger, and there is no tilt. Own kernel, mean edge time to one hole [approximate: statistics]:
+
+| m | 16 | 18 | 20 | 22 | 24 | 26 |
+|---|---|---|---|---|---|---|
+| m t̄ | 24.295(2) | 27.139(4) | 29.970(3) | 32.790(8) | 35.626(18) | 38.399(37) |
+| local exp. | 2.0550(15) | 2.0513(30) | 2.0421(27) | 2.0345(60) | 2.046(14) | 2.00(3) |
+| ODE at the same m | 2.0607 | 2.0600 | 2.0515 | 2.0605 | 2.0614 | ≈2.06 |
+
+Over m = 20→26 it is 2.027(9), against ODE ≈ 2.062. So direct local exponents are moving *away* from the limit at the largest m reachable. m t̄ minus the ODE value is 1.032, 1.020, 1.007, 0.971, 0.949, 0.861, and a constant + a/m fitted at m = 16, 20 misses m = 22, 24, 26 by 3.4σ, 2.3σ, 3.3σ. This does **not** refute 0.0701: F-hc-79 shows the limit cannot be below it. It shows that transients of 0.03–0.04 persist to m = 26, so local exponents at reachable m say nothing about ν₂ − 2 either way.
+
+**Finding 3: the constant is not "still being built" at m ≥ 16.** D(m) = ln 𝔖 − X t_fill(m) is 1.36, 1.48, 1.61, 1.65, 1.66, 1.60, 1.58, 1.53 at m = 5, 6, 8, 10, 12, 16, 20, 24: a peak near m = 12, then a fall. It splits into two slow opposite transients. The bulk delay X(t_sim − t_mf) rises 1.27, 1.37, 1.40 at m = 16, 20, 24. The ends fall 0.32, 0.19, 0.12. The same drift is in "the constant": ln g₀ − 1.5307 ln n is 1.63–1.69 at m = 12, 1.60–1.66, 1.57–1.64, 1.52–1.58 at m = 16, 20, 24 (Z spread), not 1.55–1.63.
+
+**Finding 4: a share of the 0.55 is not in 𝔖.** Local exponent of [P₁/(Q(1+E))]_Q / [same]_K, out of the ratio exponent [approximate above m = 5]:
+
+| step | 16→32 | 32→64 | 64→128 | 128→256 | 256→1024 | 1024→4096 | 4096→2¹⁶ | 2¹⁶→2²⁰ | 2²⁰→2²⁴ |
+|---|---|---|---|---|---|---|---|---|---|
+| prefactor part | 0.236 | 0.079 | 0.051 | 0.037 | 0.028 | 0.017 | 0.011 | 0.005 | 0.004 |
+| of ratio exponent | 0.545 | 0.350 | 0.232 | 0.192 | 0.109 | 0.058 | 0.022 | 0.024 | 0.011 |
+
+So 19–49% is P₁ → ½, Q → 4/9, E → 0. That is a law on small sets. It is a 1/m effect but it is not "accumulated scale by scale". The conclusion "finite-size" stands; this part of the reason does not. Right conclusion, partly wrong reasoning.
+
+**Suggested fix.** Replace the last two sentences of l.1526 by: "At m ≤ 26 local exponents are not converged: they sit below the limit at q = 2 and q = ∞ by 0.02–0.04 (F-hc-79 fixes the sign of the gap). The MF column is a guide, not a check." Name the prefactor share. Quote the constant as drifting. At l.1576 keep [formal] and drop any suggestion that 0.51–0.52 supports 0.5307: it is 4.6σ below it, for a known reason.
+
+### [correctness] F-hc-79 — upgrade: the lower side of ν₂ is elementary; no front for β > 0, no mean-field closure — OPEN (upgrade, recommended)
+
+**Where:** notes l.1539 ("three steps unproved"), l.1585 Open (i), (iv); `gap_lower_bound.tex` l.1226.
+
+**Statement (proposed, [D], any q, Q_m; the argument is general for vertex-transitive G).** Edges ring at rate 1, A₀ one site, s₀ = α − β, U_x(t) the first moment, h = n − |A|. Put D(t) = (1 − q⁻²)n − E|A_t| up to the exponentially small fixation correction. For every ξ ≥ ½ and t ≥ t_f(ξ),
+
+D(t) ≥ (1 − o(1)) (1 − q⁻²) C(m, ⌈ξm⌉) exp(−s₀ m (t − t_f(ξ))).
+
+Hence D(t) ≥ exp(s₀ m (t_fill − t) − o(m)) for t ≥ t_f(ξ*), with **the same t_fill** as the formal calculation.
+
+*Proof.*
+1. u̇_x = αΣ_y u_y − βm u_x − s₀ Σ_y P(x, y ∈ A), and the last term is ≤ 0 because α > β. The linear part has non-negative off-diagonals, so u ≤ U entrywise. So shells beyond ξ are empty at t_f(ξ) − o(1).
+2. d/dt E|A_t| = s₀ E[b], exact, and b ≤ m min(|A|, h).
+3. D = E[h; fix] − e(t), e(t) = E[|A_t|; extinct later] ≤ max_w w q^{−2w} · P(A_t ∈ 𝒯, small). So Ḋ ≥ −s₀ m (D + 2e). P(A_t ∈ 𝒯, small) decays at rate X_𝓘, so e(t) stays far below D until well past t_fill.
+4. Integrate from t_f(ξ), where D ≥ (1 − q⁻² − o(1)) × the shells beyond ξ. Maximise over ξ. ∎
+
+The gate version is the same with (1 − s₀m/|E|) per gate and (I + L/|E|)ᵀ. [exact] Over all T, (D + 2e)/LB ≥ 1.094, 1.036 at n = 8, 16, and u ≤ U at every T at n = 8.
+
+**What it buys.**
+- By `lem:gldual`, D(t) is exactly the mean deficit of |S_T|. So at rescaled depth t the mean deficit on Q_m exceeds the K_n law exp(s₀m(2.31049 − t)) by a factor n^{0.0307−o(1)}. The Theorist's "clean negative" is then **proved** at the level of the mean deficit, not only formal.
+- Only the *upper* side of ν₂ stays formal. The q = ∞ data push the same way: t̄ falls fast enough that a pure a/m would land at 1.405, below the bound 1.4349, so the bound must bite and the exponent must come back up. That is why F-hc-78's low exponents are transient.
+- Open (iv): if Var|S_T| = O(n), Chebyshev gives K_SA ≥ t₀/(2 ln 2) = 1.2756, so K_SA > 5/4 rigorously. An L¹ bound needs this variance step: the bare bound L¹ ≥ 2D/n gives only K ≥ 0.86.
+- To reach 𝔖 and δ: D(T) = λᵀ δ a (T − T_m)/λ + faster modes. Controlling those at T ≫ t_fill |E| gives δ2ⁿ ≥ n^{ν₂−1−o(1)}. I have not written that step, so it is a route, not a claim.
+
+**Suggested fix.** Add it after `lem:gldual`, or in `sec:hctunnel` for the cube. At l.1539 change "three steps unproved" to "lower side [D]; upper side needs (1) closure, (2) tilt, (3) the front". At l.1226 the same bound gives the "ν₂ ≥ 2" sentence a provable form on any regular graph: `b ≤ d·min(|A|, h)`.
+
+### [correctness] F-hc-80 — provenance, ranges, small repairs (bundle) — OPEN (minor)
+
+- **`prop:glknpair`, "all q".** The proof at l.1191 is q = 2. The first form at other q is [V]. It holds: q = 3, 4, 5, 7 all flat. Say "[D formal] q = 2, [V] q = 3, 4, 5, 7", or give the general q shift.
+- **The n = 32 Z.** `stage_slope` back-solves A_mem from b, so `Z = 0.94` is a restatement of the measured curve, not an input, and the relation b = δA_mem/λ is untested at n = 32. Using b(∞) = 12.285, Z = 0.952 [exact, c]. Late-time, b(∞) = δA_mem/λ is an identity, so that is the right definition of A_mem from the curve. The T band at l.1561 moves by < 0.5 gate.
+- **The b relation at n = 16 fails.** δA_mem/λ = 3.61, 3.96 against measured 2.98 (`amplitude_theory.json`, `tunnel`), because δT = 0.25 is not small. So the `b/√n` column changes meaning between m = 5 and m = 6: curve slope at the crossing, then the relation. Footnote it. Item (iii)'s "local exponent 1.5 of n = 16..32" inherits a low n = 16 point; through the relation it is about 1.2.
+- **Retraction, l.1541.** Right as stated, and the data say more. b_sim/b_mf at w = n/64, n/2, 7n/8 give (1 − ratio)m = 2.15, 1.70, 0.93 (m = 16) and 2.2, 1.68, 0.92 (m = 20). So the *correlation* part is (m − c′) with c′ bounded, and stable. What grows is the mean-field part. That is direct support for "the 1/m correlation gives the constant". Add it.
+- **"+1.1 gates/site over K_n", l.1580.** That compares with fixed R. With the coefficient fixed at 1/θ₁, R_m = 6/5 − (12/25)/m adds (2/5)(5/6)(1.5307 ln 2) = +0.35 gates/site. Say which form is meant.
+- **"+50 gates", l.1559.** The form gives T₀^Q − T₀^K = 41. The other 9 is F-hc-75's C. Say "+41 of the +50".
+- **"The same number by the Walsh route and the walker route", l.1563.** These are one algebraic identity: t_fill − (5/6) ln 2 = 2 ln 2 (ν₂ − ½)/(6/5). Not two checks.
+- **Order of limits (PATTERN 2).** The cell has none. "n → ∞ at fixed ε, T ≪ 1/δ" should head the row. Step (ii) of l.1565 is about the other order.
+- **Last-hole mean, l.1539.** Not an error, and it supports the picture. The hole Hamilton–Jacobi flow at zero momentum is ξ̇ = β(1 − 2ξ), so the saddle relaxes from 0.5656 at t_f to ξ = 0.5416 at t_fill. The data 0.533 at m = 16 are compared with that, not with 0.5656. A reader will compare them with 0.5656.
+
+## Claims I tried to refute (all survived)
+
+- **Up/down/lost at |A| = 1 and at absorbing states.** Lemma states paths inside 𝒯; ℚ absorbs at ∅ and V; both directions of (a) re-derived. "X < min b" is needed for (c) and holds: X < d.
+- **`prop:glsecular`.** (a), (b), (c) re-derived by hand. The source mass, ηB₁ on uniform edges, is right, including the 2 incidences per edge. `𝔖 = αV_{n−2}` right. The sign of σ in the shift right.
+- **Normalisation of (c).** A factor 2 in my first resolvent was mine: the source is Σ Z_i + Σ Z_{i^c} = 2E on even labels. After that the residual is 1e-12.
+- **Duality.** All four cases of `lem:gldual` by hand. The mean identity's transitivity step is the double sum, which needs no regular subgroup. Stationary density and fixation probability agree.
+- **K_n.** Every intermediate of the proof, numerically. The 22/3 is right.
+- **Walker.** The logistic gives V_T = 𝔖 e^{−rT}/W at q = 2 with 𝔖 = (3/4)n²; b = c_q √n is an exact identity; the erf mixture and C are right; `T₀/T → 1` follows.
+- **Path constraint on the front (the time-inhomogeneous BRW trap).** Not active. The first-moment front stands, and the bound in F-hc-79 uses only its easy side.
+- **Rare-event dominance of the tilt.** Stalling costs more than it pays above the first levels, and the tail index is what it is at the ends. Bulk tilt is small: ln mean e^Λ − X t̄ = 0.017, 0.015, 0.010 at m = 16, 20, 24. With 4–32 runs that cannot see a rare event, so this is an argument, not a measurement.
+- **`levels`, `bulk_run`.** b updates, boundary-edge sampling, weight indexing at level joins, the Dirichlet ends, resampling. All right. The kill at Lmax is negligible.
+- **Closed forms.** t_half, t_fill, ξ*, K₀, K_SA, q. `max_ξ` is right, not only an ansatz: the min of h-relative action moves at exactly s₀, so t_fill ≥ the max always, and slopes below ξ* give equality at mean-field level.
+- **β = 0 antipode.** ln(1 + √2) re-derived from the formula.
+
+## Not checked (round 10)
+
+- **The upper side of ν₂.** Open. No route tried beyond the q = ∞ data. The Richardson literature citations are from memory, mine and the Theorist's.
+- **An own ODE integrator.** I read `mf_run` and ran it at q = 2, 5, ∞. The closed forms I did recompute. So the ODE columns are the Theorist's integrator on my inputs.
+- **A_mem(32) from the eigenvector, independently of δ.** Only the late-time identity. Would need the Aut mixed eigenvector resolved to δ.
+- **The RSS law, K_SA, q, and "the coefficient stays 1/r".** Arithmetic and code read; the reasoning is not validated, and q cannot be observed at reachable size.
+- **FV.** Not re-run. Numbers above m = 5 are the Theorist's; the sensitivity is estimated.
+- **Stages `dual`, `hole`, `profile`, `qscan`, `knshape_O1`.** Read from the JSON, not re-run; `dual` proved by hand instead.
+- **X_𝓘 above n = 32.** Not computed. "Index < 2 at all m" is K_n's value plus the three exact points, not a theorem.
+- **Monte Carlo at m ≥ 16.** Not rerun: cost. m = 12 and overlap m = 7 were.
+- **F-hc-79 at n = 32.** Exact D(T) there needs a mean series I did not extract.
+- **Round-off.** No interval arithmetic. "Exact" means float64 on the exact chain, mpmath where stated.

@@ -43,7 +43,7 @@ property of the label's stabiliser.
 |---|---|---|
 | **dominant eigenvector** | `u_1(a) = sqrt(n)[G(y) + c_b H(y)/(n-1)]`, `y = \|a\|/n` — the degree-1 Krawtchouk mode times a tilt `[1 + 2q(y-ybar)/(q^2-1)]^{-1/q^2}`, plus the hub's back-reaction. **Derived, no fitted constant** | `q = 2,3,4,5`, `n = 16..448`, pointwise |
 | **amplitude** | `A(a)/n -> G(\|a\|/n)^2`; `A_anti/n -> s((q+1)/q)^{2/q^2} = 1/sqrt6` and `A_lead/n -> (1/s)((q-1)/q)^{2/q^2} = 3/sqrt2` at `q=2` | `q = 2,3,4`, `n = 16..448` |
-| gap | `1 - lambda_1 = (1 - q^-2)/n + O(n^-2)`, and the whole ladder `n(1-lambda_j) -> j(1-q^-2)` — **derived from the eigenvector** | `q = 2,3,4,5`, `n = 16..1024` |
+| gap | `1 - lambda_1 = (1 - q^-2)/n + O(n^-2)`, and the whole ladder `n(1-lambda_j) -> j(1-q^-2)` — **derived from the eigenvector**. The limit at `j = 1` is **proved two-sided**, no ansatz (`prop:stargap`, 2026-11-02); the `O(n^-2)` and `j >= 2` stay as derived | `q = 2,3,4,5`, `n = 16..1024` |
 | top of spectrum | equally spaced ladder; `u_j -> He_j(sqrt(n) G)/sqrt(j!)`, so `G` is the Koenigs linearizer; **rank 1 is legal** | `q = 2,3,4,5`, `n = 32..1024` |
 | leader label | `(hub bit, leaf weight) = (0, n-1)`, tie count 1 — and **derived**: `A(0,n-1) - A(1,n-1) -> (4/q)((q-1)/q)^{2/q^2} > 0` | curve claim **at `eps = 1e-2`**, `q = 2`, `n = 12..60` full max; margin at `q = 2,3,4`, `n = 32..448` |
 | anticoncentration/2-design gap | `-> 2 n ln((q+1)/(q-1))` | `q = 2`, `n = 68..448`; `q = 3,4`, `n = 64..256` |

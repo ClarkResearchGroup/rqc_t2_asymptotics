@@ -155,9 +155,18 @@ $\lambda_k-\mu$ decays geometrically, by factors $0.68,\,0.51,\,0.35$ per
 flip at $q=1.5,2,3$, so $\varepsilon$-accuracy costs time
 $\varepsilon^{-\alpha}$ with $\alpha\approx2.5,\,1.4,\,0.9$
 (\texttt{mu\_gap.py}, option \texttt{hop}; its default cost-weighted
-truncation is somewhat faster). No rigorous lower bound is known:
-$A$ is not diagonally symmetrizable, so Temple-type bounds do not apply,
-and one would need a positive $f$ with $Af\ge\lambda f$.
+truncation is somewhat faster). $A$ is not diagonally symmetrizable, so
+Temple-type bounds do not apply, but a positive $f$ with $Af\ge\lambda f$ is
+enough, and $A$ is the Walsh block of \texttt{theory/gap\_lower\_bound.tex} on walls
+(\texttt{prop:glcw}). So there are \textbf{[RIGOROUS]} lower bounds at every finite
+$n$. $f\equiv1$ gives $\mu_n\ge1-2p$ (\texttt{cor:glmincut}), with $\mu_n\le1$. The
+isoperimetric chain on the tree's exact edge profile, computed by a min-plus knapsack, gives
+far more (\texttt{thm:gliso}): on complete trees
+$\mu_n\ge0.31541,\,0.54287,\,0.66748,\,0.84927$ at $q=2,3,4,8$, every $n=2^h-1$ from $127$ to
+$4095$ (stable to five digits there, so the limit is \textbf{[NUMERICAL]}). Against the
+$\mu$ above that is a bracket of $6.6\%,\,1.7\%,\,0.6\%,\,0.05\%$. Over all BFS-filled trees
+$n=4..512$, $q=2$, the smallest value is $0.244$ at $n=12$.
+(\texttt{families/graphs/walsh\_consequences.py}, stage \texttt{tree}.)
 At $k=1$, $\mathcal C_1$ consists of the two root edges and their child-edge
 pairs. Its Perron vector is automorphism-invariant, which reduces it to the
 $2\times2$ matrix $\bigl(\begin{smallmatrix}1-p&-p\\-2p&2\end{smallmatrix}\bigr)$

@@ -16,6 +16,45 @@ checked against `networkx`), and `sym_star`'s girth/diameter at `n=24`.
 per-sector budget, `1232s`, so `mixed` at `n=24` was not attempted; see that
 file).
 
+## Spectral gap (2026-11-02)
+
+Exact, `q = 2`, `R = n(1-lambda_1)`, from folded Walsh blocks lumped by `Aut`
+(`families/graphs/walsh_consequences.py`, stages `core`, `big`). `lambda_1` is the
+even class's top and `Aut`-invariant at every `n`, `q`, so the lump is exact for it
+(`thm:glperron`, `theory/gap_lower_bound.tex`). `R_odd` is the top of the
+`Aut`-invariant odd sector; the true odd top is not covered. `R_J` is the rigorous lower
+bound from the exact edge profile.
+
+| instance | `n` | `d` | `R` | `R_odd` | `R_J` |
+|---|---|---|---|---|---|
+| `sym_tc` | 6 | 3 | `0.781124` | -- | `0.698980` |
+| `sym_tc` | 24 | 3 | `0.879156` | `0.880358` | `0.745676` |
+| `sym_bubble` | 24 | 3 | `0.879156` | `0.880358` | `0.745676` |
+| `sym_star` | 24 | 3 | `0.908420` | `0.908860` | `0.849237` |
+
+`sym_tc` at `n=6` is the prism `Y_3`. At `n=24` it is isomorphic to `sym_bubble`,
+the truncated octahedron (`networkx.is_isomorphic`), so `n=24` has two distinct graphs,
+not three. Every degree-3 instance has `0.4 <= R <= 0.9956 + 3n 2^-n` (`cor:glmincut`
+with Mader's theorem, `thm:glupper`).
+
+**`sym_star` and `sym_bubble` have growing degree** (`d = m-1`), are vertex-transitive,
+and satisfy (E) of `thm:gluniv` [D]. Let `b(A)` be the edge boundary, `w = |A| <= n/2`.
+
+- `sym_star` has no 4-cycles (girth 6), so its mean internal degree on `A` is
+  `<= 1 + sqrt w`, and `b(A) >= w(d/2 - 1)` for `w <= d^2/4`. Above that use
+  `b(A) >= (d - a_2) w/2`, with `d - a_2 = 1`.
+- `sym_bubble` is a partial cube (labels are inversion sets), so Harper's bound gives
+  `b(A) >= w(d - log2 w)`. Above `w = 2^(d/2)` use the spectral bound, with
+  `d - a_2 = 2(1 - cos(pi/m))`.
+
+The two spectral gaps are [imported], and match the adjacency spectrum at `m = 4..7`. The
+set-size bounds were checked on all `2^24` subsets at `m = 4`. So as `m -> infinity`
+`R -> 6/5`, `thm:glamp` gives `c_1(0)/n -> 3/4`, and `prop:glmirror`,
+`cor:glwilson` and `cor:glstrongrel` hold; `c(G) -> 12/25` (`0.5050`, `0.5135` at `m = 7`).
+**None of these limits is tested:** `m = 4` has `d = 3` and is far off (`P_1 = 0.247`
+against `0.5`, `c_1(0)/n = 1.14` against `0.75` on `sym_star`). `sym_tc` has fixed
+degree and `sec:glamp`'s theorems do not apply to it.
+
 Not yet wired into `shared.registry`: this folder was built by an agent
 forbidden from touching `shared/registry.py` (a concurrent edit was in
 flight); see `EXACT REGISTRY LINES TO ADD` below for what a human applies

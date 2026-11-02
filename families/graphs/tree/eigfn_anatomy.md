@@ -14,8 +14,12 @@ Exact, full `2^n` label space (`families/graphs/tree/eigfn_anatomy.py`).
 | 15 | 0.976210 | 0.976203, 0.969537 | 0.969537, 0.969396 | 0.33306 |
 
 Matches stored spectral values (0.942623 at n=7, 0.976210 at n=15) to 6
-digits. Same-sector parity-1 `lam_1` equals parity-0's `lam_2` at every n
-(0.942319/0.966067/0.976203): the parity blocks share one spectrum.
+digits. Same-sector parity-1 `lam_1` equals the MIXED `lam_2` at every n
+(0.942319/0.966067/0.976203), because the mixed spectrum is the union of the two
+parity blocks. Corrected 2026-11-02: this file said "parity-0's `lam_2`" and "the
+parity blocks share one spectrum", which is false, as the table above already shows
+(parity-0 `lam_2` = 0.887779 at n=7; exact tops of both blocks in
+`families/graphs/walsh_consequences.py`, stage `tree`).
 
 ## 2. Mixed slow mode: amplitude at single-zero (weight-1) labels
 

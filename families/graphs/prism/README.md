@@ -146,3 +146,11 @@ Rank-8 tracks exact to `<3e-3` relative at both cross-checked `n`, and the
 mixed sector's `T/n` is roughly double the same sector's — both sectors grow
 smoothly with `n`, no sign of the parity gap (`n` always even here) showing up
 in the trend. `n=20` was run at 1M states x 30 edges/layer.
+
+**`same` above is the probe's parity class, which is odd** (`b` has weight `n-1`).
+The same-sector `lambda_1` is the even top and equals the mixed one (`thm:glperron`,
+`theory/gap_lower_bound.tex`): `n(1-lambda_1) = 0.788139, 0.786757, 0.785796, 0.785138`
+at `n = 12, 16, 20, 24` [exact]. Its limit is bracketed in `[0.5917, 0.9956]` [proved]
+and `0.785` is not extrapolated. The odd class's top at `n >= 16` is a momentum doublet
+with amplitude `0.018` of its maximum at a single-zero label: small, not zero, and not a
+stabiliser effect, since one member is fixed by `Stab(b)`.

@@ -5,7 +5,9 @@ contraction on the orbit coordinate) + dense reference (`exact_addstrong.py`)
 + tests. `additive_strong` `T_reach(1e-3)` recorded for every instance in
 `routes()` -- see `working_notes.md` for the table.
 `shared.registry.load(('clique_path', 'edge_averaged'))` resolves: the cell
-is in `GRID` and `ACTIVE`.
+is in `GRID` and `ACTIVE`. Spectral gap: exact on the occupancy chain, min-cut
+bounds and a `k -> infinity` form, `theory.tex` `sec:cpgap` (2026-11-02). `m = 2` is
+`K_{2k}`, so the rows `(2,k)` are `graphs/complete`.
 
 ## Definition
 

@@ -4,7 +4,10 @@
 exact `Stab(b)`-lumped chains (`eig_lumped.py`, `results/eig_b0.json`,
 `results/eig_single_zero.json`) gives `lambda_1 = 0.9547579`,
 `n(1-lambda_1) = 1.0858`, identical across sectors to ~1e-11
-(`prop:sectorsim` confirmed exact on this family). `|Aut(X^{5,3})| = 1152`
+(`prop:sectorsim` confirmed exact on this family). This is the worst-sector top
+with no class caveat, and `lambda_2 = 0.9547502` is the odd class's top
+(`thm:glperron`, `theory/gap_lower_bound.tex`; both classes solved separately,
+`families/graphs/walsh_consequences.py`). `|Aut(X^{5,3})| = 1152`
 (structural, `autgroup.py`, confirmed by exhaustive search). Argmax over a
 28-label symmetric sweep: `b=0` dominates anticoncentration/relative_weak
 (same sector), the single-zero label dominates additive_strong (mixed

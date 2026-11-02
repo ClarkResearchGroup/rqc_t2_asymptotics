@@ -97,7 +97,9 @@ Same-sign, even-parity block, $q=2$, $n=12$:
   \lambda_2 = 0.89065723\ (\times 1)
 \end{array}
 \]
-$\lambda_1$ is the same eigenvalue; $\lambda_2$ is not.  The full block's second
+$\lambda_1$ is the same eigenvalue, at every $n$ and $q$ by \texttt{thm:glperron} of
+\texttt{theory/gap\_lower\_bound.tex} (the top is $\mathrm{Aut}$-invariant on any graph);
+$\lambda_2$ is not.  The full block's second
 level has multiplicity exactly $n-2$ for $n=4..13$ --- the dimension of the
 standard representation of $S_{n-1}$ --- and \textbf{a leaf-symmetric label has
 exactly zero amplitude on it}.  So $g_{\mathrm{out}}(1)$ read off the full block
@@ -830,6 +832,49 @@ settled the same way.
   equation componentwise, the eigenvalue ladder, both amplitudes, their ratio,
   the leader margin and its sign, at $q=2,3,4,5$ over $n=16..448$.
 \end{itemize}
+
+\subsection{The gap constant, proved}
+\label{sec:stargap}
+
+\begin{proposition}\label{prop:stargap}
+\textbf{[D, rigorous]}, $q\ge2$, $c=q/(q^2+1)$, $N=n-1$.
+$N(1-\lambda_1)\to1-q^{-2}$, and $N(1-\lambda_1)\le1-q^{-2}+O(n^2q^{-n})$ at every $n$.
+\end{proposition}
+
+\emph{Proof.} By \texttt{thm:glperron} $\lambda_1$ is the Perron root of the Walsh block,
+and a positive $S_N$-invariant complement-symmetric $h$ is a function $u$ of the leaf
+weight $w=1..N$ of the set with the hub out. By \texttt{eq:glU},
+\[
+(Uu)(w)=w\big[u(w)-c\,u(w-1)-c\,u(N-w)\big],\qquad u(0)=0 .
+\]
+Take $a(w)=wt^w$, $b(j)=(\alpha j+\gamma)t^j$, $u(w)=a(w)+b(N-w)$, and put
+$E(w)=a(w)-ca(w-1)-cb(w)$, $D(j)=b(j)-cb(j+1)-ca(j)$. Then
+$(Uu)(w)=w[E(w)+D(N-w)]+e(w)$, with $0\le e\le cNb(N)$ supported on $w=1,N$ (the true
+$u(0)$ against the formula's $b(N)$). Also
+$E(w)=t^w[w(1-c/t-c\alpha)+c/t-c\gamma]$.
+
+\emph{Upper side.} $t=1/q$, $\alpha=c/(1-ct)$, $\gamma=ct\alpha/(1-ct)$. Then $D\equiv0$,
+the coefficient of $w$ vanishes, and $c/t-c\gamma=1-q^{-2}$, so $(Uu)(w)\le(1-q^{-2})a(w)+e(w)$,
+and $a\le u$. \texttt{prop:glcw}(b).
+
+\emph{Lower side.} Fix $t\in(1/q,1)$ and small $\tau>0$, with
+$\alpha=(c+\tau)/(1-ct)$, $\gamma=(ct\alpha+\tau)/(1-ct)$. Then $D(j)=\tau(j+1)t^j\ge\tau'b(j)$,
+$\tau'=\tau/\max(\alpha,\gamma)$, and $E(w)=t^w[w\Phi+\Psi]$ with $\Phi>0$ for small $\tau$. Put
+$\xi=\Phi+\Psi$, so $wE(w)\ge\xi a(w)$. For $w\ge\xi/\tau'$, $wD(N-w)\ge\xi b(N-w)$ too. For
+$w<\xi/\tau'$, $b(N-w)$ is exponentially small against $a(w)$, which costs
+$\delta=O(nt^{\,n-\xi/\tau'})$. So $N(1-\lambda_1)\ge\xi-\delta$ by \texttt{prop:glcw}(a).
+Let $n\to\infty$, $\tau\downarrow0$, $t\downarrow1/q$: $\xi\to1-q^{-2}$. \hfill$\square$
+
+\smallskip\noindent
+So \S3.1's gap constant needs no smoothness ansatz. This is the star's form of
+\texttt{prop:gljinf}, $h(w)=wq^{-w}$, with the reflected tail $b$ in place of the cut at
+$n/2$. The eigenvector forms and the ladder at $j\ge2$ stay as above.
+\textbf{[VERIFIED]} (\texttt{families/graphs/walsh\_consequences.py}, stage \texttt{starcw}; the
+two sides evaluated, exact $N(1-\lambda_1)$ between them):
+$0.748624\le0.749847\le0.75$ at $q=2$, $n=2048$; $0.886703\le0.888646\le0.888889$ at $q=3$,
+$n=512$; $0.959590\le0.959918\le0.96$ at $q=5$, $n=512$. The folded even and odd blocks on
+leaf weight alone, $(n-1)\times(n-1)$, reproduce \S3.1's values to all printed digits
+(stage \texttt{star}), with $n(1-\lambda_1)=0.750007$ at $n=65536$.
 
 \section{Assumptions used}
 

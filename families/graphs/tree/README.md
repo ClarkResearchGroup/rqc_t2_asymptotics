@@ -219,7 +219,9 @@ from curvature within a band. Extrapolated: `T/n(63) = 49.4`,
 `T/n(127) = 58.4`. THREE band-end points, so this is a shape claim, not a
 fitted constant to quote.
 
-SPECTRAL EXPLANATION (2026-09-06, `spectral.py`, `scaling_tight.md`). The
+SPECTRAL EXPLANATION (2026-09-06, `spectral.py`, `scaling_tight.md`; rigorous
+bracket added 2026-11-02: `theory.tex` after `eq:treeA`, `0.31541 <= (n-1)(1-lambda_1)`
+at `q=2` on complete trees, `n = 127..4095`, from the isoperimetric chain). The
 one-layer transfer's gap is `0.335/(n-1)` in both sectors, constant in
 gate-per-edge units from `n = 7` to `24`, and four eigenmodes reproduce the
 exact mixed `T_reach` to five digits (rank 1 alone is within 3-7% except at

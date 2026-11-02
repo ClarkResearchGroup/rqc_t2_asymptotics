@@ -121,9 +121,23 @@ all $2^{n-1}$ subsets, which is the block's dimension --- so this is a bijection
 $|S|$ is the wall number and $S$ the set of occupied one-wall momenta.
 \end{proposition}
 
-\textbf{Status \emph{[V]}, and this is a whole-multiset match rather than a check
-of the top few.} Maximum difference between the sorted measured block spectrum
-and the sorted prediction:
+\textbf{Status \emph{[D]}, every $n$, $q$, either parity block.} Proof, in the
+subset-parity form of \texttt{theory/gap\_lower\_bound.tex}. A class's non-unit
+spectrum is that of $M_s(A,B)=W(A,B)+s\,W(A,B^c)$ on the sets $A\not\ni0$,
+$A\ne\varnothing$, with $s=+1$ the even class and $s=-1$ the odd one. Such an $A$ is fixed by its
+wall set, a non-empty subset of the $n-1$ bonds. A move flips one site next to a wall:
+the wall hops one bond if that bond is empty, annihilates with its neighbour if not,
+and leaves the chain at an end, each with weight $c/(n-1)$. So the wall number $k$ never
+rises and $M_s$ is triangular in $k$. Site $0$ flips only when a wall leaves at that
+end, which lowers $k$, so the term $W(A,B^c)$ never enters a diagonal block, and
+\emph{$M_+$ and $M_-$ have the same diagonal blocks}: $1-k/(n-1)$ plus $k$ hard-core
+particles hopping on a line of $n-1$ sites with Dirichlet ends. Hard-core hopping on a
+line is free-fermion hopping, so a block's eigenvalues are $1-\sum_{i\in S}e_i$,
+$|S|=k$, and $\sum_{k\ge1}\binom{n-1}k=2^{n-1}-1$ exhausts them. \hfill$\square$
+
+The check below is a whole-multiset match rather than a check of the top few.
+Maximum difference between the sorted measured block spectrum and the sorted
+prediction:
 
 \begin{center}
 \begin{tabular}{c|ccccc}
@@ -136,11 +150,13 @@ $3$ & $5.6$e$-16$ & $2.4$e$-15$ & $6.6$e$-15$ & $1.1$e$-14$ & $2.6$e$-14$
 \textbf{Verified range:} $q\in\{2,3\}$ for $n=4..12$ (block dimension $2048$ at
 $n=12$); $q\in\{4,5,7\}$ for $n=6,8,10$, all $\le1.4\times10^{-14}$. Nothing is
 checked above $n=12$, where the dense eigensolve stops being affordable.
+$M_\pm$ against the formula, $n=4..12$, $q=2,3,5$: $4.2\times10^{-14}$
+(\texttt{families/graphs/walsh\_consequences.py}, stage \texttt{wall}).
 
 \emph{Provenance, kept with the claim.} The one-wall ($|S|=1$) case was derived
-here from the edge kernel; the many-wall generalisation is upstream's
+here from the edge kernel; the many-wall generalisation came as upstream's
 exhaustively verified free-fermion result for the \texttt{linear} graph, relayed
-and then checked independently against our kernel. Upstream's $\varepsilon_k$
+and then checked independently against our kernel, and is now proved above. Upstream's $\varepsilon_k$
 relates to ours by $k\mapsto n-k$: $\varepsilon_k = e_{n-k}$, since
 $\cos((n-k)\pi/n)=-\cos(k\pi/n)$. Upstream never implemented the label curves it
 licenses.
@@ -160,18 +176,26 @@ licenses.
   layers --- and one layer is one gate, so $\Theta(n)$ gates to relax at fixed
   $\varepsilon$, per site $\Theta(1)$.
 \item \textbf{The two same-sign parity blocks are exactly isospectral} as full
-  multisets: $1.8$e$-15$ to $1.2$e$-14$ at $n=4..10$, $q=2$, equal dimension
-  $2^{n-1}$ \emph{[V]}. \emph{This is not a connectivity fact} --- it holds for
-  the path and for a single fixed matching and fails for cycle, star, complete
-  and the uniform perfect-matching mixture.
-\item \textbf{Every eigenvalue has even multiplicity, in both sectors.} With
+  multisets, every $n$, $q$ \emph{[D]}: the equal diagonal blocks in the proof of
+  Prop.~\ref{prop:ff}. The mechanism is that the bit of site $0$ is conserved at
+  fixed wall number. On a ring there is no end, a wall can carry site $0$ across, and
+  $s$ becomes a boundary phase. Measured: $1.8$e$-15$ to $1.2$e$-14$ at $n=4..10$,
+  $q=2$, equal dimension $2^{n-1}$. \emph{This is not a connectivity fact} --- it
+  holds for the path and for a single fixed matching and fails for cycle, star,
+  complete and the uniform perfect-matching mixture.
+\item \textbf{Every eigenvalue has even multiplicity, in both sectors} \emph{[D]}. With
   \texttt{prop:mixedparity} ($\operatorname{spec}(\text{mixed}) =
   \operatorname{spec}(\text{same,even}) \uplus \operatorname{spec}(\text{same,odd})$)
   the isospectrality above doubles the whole spectrum, so \emph{a simple
-  eigenvalue anywhere on a path is a bug}. \emph{[V]}: zero odd-multiplicity
+  eigenvalue anywhere on a path is a bug}. Measured: zero odd-multiplicity
   clusters out of $378$ at $n=10$, for every clustering tolerance from
   $10^{-13}$ to $10^{-5}$; multiplicities reach $12$. Checked $q\in\{2,3\}$,
   $n=4..10$, both sectors.
+\item \textbf{The bound of \texttt{prop:glsigned} is attained.} On the prefixes and
+  suffixes that carry the top mode, $Z_A=-1$ at $b=10\dots01$, so
+  $\max_a|f|/f(\vec0)=(1+\bar m)/(1-\bar m)$ exactly, at this family's argmax label.
+  Measured $1.273$ against $1.273$ at $n=12$, $q=2$, and equal at $n=6,7,8,10$
+  (stage \texttt{core}).
 \item \textbf{Mixed-sector restriction.} Deleting the absorbing all-ones row and
   column leaves the doubled multiset with exactly one unit eigenvalue removed:
   $\le2.4\times10^{-14}$ at $q=2$, $n=6,8,10$ \emph{[V]}. The residual grows with

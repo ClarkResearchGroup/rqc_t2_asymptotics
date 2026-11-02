@@ -88,6 +88,33 @@ just single-zero) is the all-zero label, not a single-zero one, and is out
 of scope for `--maxsite`, which only ever compares the `n` single-zero
 labels against each other.
 
+## Spectral gap (2026-11-02)
+
+Every statement of `theory/gap_lower_bound.tex` for fixed degree applies to each
+instance; `thm:gluniv` and `sec:glamp`'s theorems do not (fixed `d`, not
+vertex-transitive). Exact, `q = 2`, folded Walsh blocks with no lumping
+(`families/graphs/walsh_consequences.py`, stages `core`, `rr`):
+
+| `n`, seed | min cut | `R = n(1-lambda_1)` | `R_odd` | `R_J` (rigorous) |
+|---|---|---|---|---|
+| 12, 1 | 2 | `0.54885` | `0.55383` | `0.44065` |
+| 12, 2 | 2 | `0.51369` | `0.51673` | `0.41922` |
+| 14, 0 | 3 | `0.77101` | `0.81178` | `0.59290` |
+| 16, 0 | 3 | `0.81047` | `0.83074` | `0.59272` |
+| 18, 0 | 3 | `0.76034` | `0.76583` | `0.54477` |
+| 20, 0 | 2 | `0.55890` | `0.55903` | `0.41852` |
+| 20, 1 | 3 | `0.72885` | `0.74122` | `0.51155` |
+| 20, 2 | 2 | `0.55902` | `0.55912` | `0.43531` |
+| 22, 0 | 3 | `0.83989` | `0.84099` | `0.62240` |
+
+`lambda_1` is the even class's top, and the worst sector, on every instance
+(`thm:glperron`). The scatter in `n` is the instance's minimum cut: the Ramanujan filter
+admits 2-edge cuts at these sizes, and `R <= 0.56` on all five such instances here against
+`R >= 0.69` on all seven with cut 3. `thm:glupper` gives `R <= 6/5 - 12/(25d) - 2/(5d^2)
++ 3n 2^-n`: `0.9956, 1.055, 1.088` at `d = 3, 4, 5` as `n` grows, so `6/5` is not this family's
+limit. A fixed-probe same-sector curve reads the odd class at even `n`; see
+`working_notes.md`, 2026-11-02.
+
 ## Determinism caveat (networkx)
 
 `ensemble.py` passes an explicit `seed=random.Random(seed)` to

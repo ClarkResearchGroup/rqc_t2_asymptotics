@@ -241,3 +241,22 @@ Verify/refute: is the fixed probe b=(1<<n)-2 the argmax over all 2^n labels for 
 - n=16 same [Method B, eigen k=8]: single-zero is NOT the top label: ratio max/probe amplitude = 56.132, top label = weight-15 (zeros at sites [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
 - n=16 mixed [Method B, eigen k=8]: single-zero IS the (tied) top-amplitude label
 
+## 2026-11-02: the Walsh Perron results (`theory/gap_lower_bound.tex`)
+
+Script `families/graphs/walsh_consequences.py`, stages `core`, `prism`. Corrects the
+reading of the `lambda_1(n)` table above; the numbers stand.
+
+- `lambda_1^{same}` in that table is the top with amplitude in the probe's parity class,
+  which is odd. The same-sector top is even and equals `lambda_1^{mixed}`; the
+  `R` values of `theory_transfer_matrix.tex` are that row to four digits, as they must be.
+- Odd class, exact: singlet `R = 0.922837` at `n=12`; from `n=16` a doublet sits above it
+  (`0.946310687` against `0.946225422` at `n=16`, `0.958501446` against `0.958392265` at
+  `n=20`). So the crossing is real and the doublet is not `Aut`-invariant: the case
+  `rem:glcaveats` allows.
+- "Carries no amplitude ... a mode not fixed by the stabiliser" is not the mechanism.
+  One member of the doublet is fixed by `Stab(b)`. Its amplitude at a single-zero label is
+  `|f(b)|/max|f| = 0.018, 0.019` at `n=16,20`, on the whole eigenspace, against `0.92` for
+  the singlet at `n=12`. Small, not zero. On the cycle the same doublet vanishes exactly
+  (`cycle/theory_working_notes.tex`); the prism has no such identity.
+- `true_lambda1()`'s 15% rule can stay as a diagnostic; `lambda_1` itself needs no heuristic.
+

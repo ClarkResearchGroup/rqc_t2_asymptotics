@@ -116,7 +116,9 @@ Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
   `c = q/(q^2+1)` and the single-particle band
   `e_k = (1 - 2c cos(k*pi/n))/(n-1)`, one same-sign parity block's spectrum is
   exactly the `2^(n-1)` subset sums `1 - sum_{k in S} e_k` — a free-fermion
-  spectrum over domain walls. Verified as a whole-multiset match to `2.9e-14`
+  spectrum over domain walls. Proved at every `n`, `q` for both blocks (2026-11-02,
+  `theory_working_notes.tex`, from the wall grading of the Walsh block of
+  `theory/gap_lower_bound.tex`). Verified as a whole-multiset match to `2.9e-14`
   for `q in {2,3}`, `n = 4..12`, and to `1.4e-14` for `q in {4,5,7}` at
   `n = 6,8,10`. So `lambda_1 = 1 - e_1` needs **no eigensolve at any `n`**.
 - **The top of the spectrum is a continuum, not an isolated mode.**
@@ -139,8 +141,10 @@ Details and verified ranges in `theory.tex`; the record is `working_notes.md`.
 - **`A6` holds at every depth** (i.i.d. layers), which is what licenses the
   relative-error readout on any lumped route here — not the constancy of `pi`
   on classes.
-- **Every eigenvalue has even multiplicity, both sectors** (`n = 4..10`,
-  `q = 2,3`). Path-only: it fails on the cycle.
+- **Every eigenvalue has even multiplicity, both sectors**, at every `n`, `q`
+  (proved with the spectrum; measured at `n = 4..10`, `q = 2,3`). The two parity
+  blocks are isospectral because site 0's bit is conserved at fixed wall number.
+  Path-only: it fails on the cycle.
 
 ## The amplitudes in closed form at large `n`
 

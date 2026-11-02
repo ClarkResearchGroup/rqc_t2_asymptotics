@@ -49,7 +49,7 @@ is in the \emph{number} of distinct rows ($\sim 2^n/2n$ bracelets).  This is a
 genuine structural difference from \texttt{graphs/complete} ($S_n$) and
 \texttt{graphs/star} ($S_{n-1}$), which do reduce to $O(n^3)$ per depth.
 
-\subsection{What it does give: two free-fermion rings \texttt{[V]}}
+\subsection{What it does give: two free-fermion rings \texttt{[D]}}
 
 \begin{proposition}[Closed-form same-sign spectrum]
 Let $c=q/(q^2+1)$ and
@@ -77,12 +77,43 @@ wall on a ring has no end to fall off.  $W=\varnothing$ gives the unit
 eigenvalue, one per block, so the same-sign kernel has unit multiplicity $2$, as
 the two-closed-class structure requires.
 
-\textbf{Status \texttt{[V]}.}  Verified eigenvalue by eigenvalue against the
+\textbf{Status \texttt{[D]}, every $n\ge3$, $q$.}  Proof, in the subset-parity
+form of \texttt{theory/gap\_lower\_bound.tex}.  There $K$ is block triangular
+with non-unit block $W$, and a class's non-unit spectrum is that of
+$M_s(A,B)=W(A,B)+s\,W(A,B^c)$ on the sets $A\not\ni0$, $A\neq\varnothing$, with
+$s=+1$ the even class and $s=-1$ the odd one.  Such an $A$ is fixed by its wall
+set, an even non-empty subset of the $n$ bonds.  A move flips one site next to a
+wall: that wall hops one bond if the bond is empty and annihilates with its
+neighbour if not, each with weight $c/n$.  So the wall number $k$ never rises, $M_s$
+is triangular in $k$, and its diagonal block is $1-k/n$ plus $k$ hard-core particles
+hopping on the ring, with a factor $s$ on the hop that flips site $0$ (it lands on the
+complement of a rep).  Hard-core hopping is free-fermion hopping, and carrying a
+fermion across the seam permutes $k$ particles, of sign $(-1)^{k-1}=-1$.  So the
+momenta obey $e^{ipn}=-s$, the block's eigenvalues are
+$1-\sum_{p\in W}(1-2c\cos p)/n$ with $|W|=k$, and
+$\sum_{k\ge2\text{ even}}\binom nk=2^{n-1}-1$ exhausts the block.  With
+$\theta=\pi-p$ this is the proposition, including its parity rule.
+
+\textbf{Checks.}  Eigenvalue by eigenvalue against the
 dense $2^n$ route: $n=4,\dots,12$, $q=2$ and $q=3$, both parity blocks, all
 $2^{n-1}$ eigenvalues per block.  Worst absolute deviation $7.1\times10^{-15}$
 (at $n=12$; the residual tracks the size of the object).  Parity leakage
 $0.0$ exactly.  Code \texttt{spectrum.py}, artifact
-\texttt{reference/spectrum.json}.
+\texttt{reference/spectrum.json}.  $M_\pm$ against the formula, $n=4..12$,
+$q=2,3,5$: $4.2\times10^{-14}$ (\texttt{families/graphs/walsh\_consequences.py},
+stage \texttt{wall}).
+
+\textbf{The top of the odd block.}  Since every $1-2c\cos p>0$, adding walls only
+lowers $\lambda$, so each block's top has $|W|=2$.  In the odd class $p\in2\pi\mathbb
+Z/n$, so
+\[
+  \lambda_{1,\rm odd}=1-\frac{(1-2c)+\bigl(1-2c\cos(2\pi/n)\bigr)}{n},\qquad
+  W=\{0,\pm2\pi/n\},\quad\text{multiplicity }2,
+\]
+a momentum doublet, and
+$\lambda_1-\lambda_{1,\rm odd}=\frac{4c}{n}\cos\frac\pi n\bigl(1-\cos\frac\pi n\bigr)>0$
+at every $n$, $q$.  The doublet is the worked case of \texttt{rem:glcaveats}: the
+even top is $\mathrm{Aut}$-invariant by \texttt{thm:glperron}, the odd top is not.
 
 By the sector similarity (\texttt{PATTERN.md} \S A G2) the mixed sector has the
 identical spectrum with identical multiplicities, so this is
@@ -122,6 +153,28 @@ exactly, and the visible amplitudes are $c_j(0^n)\to a n^2/j^2$.  Verified
 $j=1,\dots,5$, $n=7,8,9,10,12$, $q=2,3$; $j=n/2$ excluded (the self-conjugate
 mode degenerates).
 
+\textbf{A third rule, at the single-zero label \texttt{[D]}, $n$ even.}  This answers
+the question left open in F105 of \texttt{auditor\_suggestions.md}: the top of the odd
+block has no amplitude on a single-zero row, as a theorem.  Let $W=\{0,p\}$ with
+$p\in2\pi\mathbb Z/n$, $p\ne0,\pi$, and let $b$ have its one zero at $v$.  A left eigenvector of
+a two-wall level is supported on two-wall sets, because moves only lower the wall
+number.  Cut the ring at $v$: the sets are arcs from bond $x_1$ to bond $x_2$ not
+containing $v$, the vector is $y=e^{ipx_2}-e^{ipx_1}$, and $Z_A(b)=(-1)^{x_2-x_1}$.  The
+function has momentum $p\ne0$, so its $\pi$-mean vanishes, and with $r=x_2-x_1$
+\[
+  f(b)\;\propto\;\sum_{r=1}^{n-1}(-1)^r\sum_{x_1=0}^{n-1-r}\bigl(e^{ip(x_1+r)}-e^{ipx_1}\bigr)
+  \;=\;\frac1{e^{ip}-1}\sum_{r=0}^{n-1}(-1)^r\,(2-2\cos pr)\;=\;0,
+\]
+because $e^{ipn}=1$, $e^{ip}\neq-1$ and $n$ is even.  So the rate of the odd-block row
+$b=1\dots10$ is the top level with zero total momentum,
+$W=\{\pm2\pi/n\}$, $\lambda=1-\frac2n(1-2c\cos(2\pi/n))$, which is F105's ``leading
+excited mode''.  The doublet does reach weight-one labels (the same sum without the sign
+is $2n/(e^{ip}-1)$), so this is a statement about the row, not the block.  It is not
+the stabiliser filter: the reflection-even combination is fixed by $\mathrm{Stab}(b)$ and
+still vanishes.  \textbf{[VERIFIED]} $n=8..16$, $q=2$, on the whole two-dimensional
+eigenspace, from $M_-$: $|f(b)|/\max|f|\le2.5\times10^{-14}$, and the two levels
+reproduce F105's table to nine digits (stage \texttt{wall}).
+
 \section{Empirical asymptotic formulas}
 
 Throughout: same-sign sector, $c=q/(q^2+1)$, dominant parity block $p=0$.
@@ -139,7 +192,10 @@ Throughout: same-sign sector, $c=q/(q^2+1)$, dominant parity block $p=0$.
 Attained in the parity-$0$ block at every $n$, because the modes nearest
 $\theta=\pi$ are $\pi\pm\pi/n$, which are odd multiples of $\pi/n$ at even $n$
 (antiperiodic) and even multiples at odd $n$ (periodic).  Verified range
-$n=4,\dots,12$, $q\in\{2,3\}$; \texttt{[D]} beyond that from the proposition.
+$n=4,\dots,12$, $q\in\{2,3\}$; \texttt{[D]} beyond that from the proposition, and
+independently from \texttt{prop:gleq} of \texttt{theory/gap\_lower\_bound.tex} (arcs).
+That the top lies in parity $0$ and is the worst sector is \texttt{thm:glperron}, on
+any graph.
 
 \textbf{The ring removes two wall modes where the path removes one.}  With
 $1-\lambda_1(\text{path},N)=[1-2c\cos(\pi/N)]/(N-1)$ the ratio of gaps is

@@ -186,93 +186,60 @@ UNSURE = {
 for (_f, _m) in [k for k in UNSURE if k[1] == 'strong_additive']:
     UNSURE[(_f, 'strong_measurable')] = UNSURE[(_f, _m)]   # measurable = additive (same_as)
 
-# graphs/hypercube.  r = 6/5 is [D] on Q_m since 2026-10-31 (thm:glsharp, audited), so
-# the gap cell has no UNSURE entry and no star.  Since 2026-11-01 (hypercube notes
-# sec:hcperron, sec:hctunnel; theory/gap_lower_bound.tex sec:glamp, cor:glstrongrel,
-# cor:glconditional, prop:glrlfalse):
-#   strong_relative   closed two-sided [D] (cor:glstrongrel; A1'', A4, A6): no UNSURE entry,
-#                     no star.  The n = 32 theta is still a finite-size number conditional on
-#                     the odd top (F-hc-13); the limit theta -> 1 is [D].
-#   anticoncentration amplitude c_1(0)/n -> 3/4 [D] and the depth lower bound [D]; the star is
-#                     the UPPER side, conditional on (RL_0).
-#   weak_additive / weak_relative / weak_measurable   amplitude [D], lower side [D]; the star is
-#                     the upper side, conditional on (RL_0) + (ARG) (cor:glconditional(c)).
-#   strong_additive / strong_measurable   `given` 1.282 ln n, starred: K_SA = (1 + p_b + q)/r
-#                     [formal], with the proved lower bound 0.979 [D] in the reason.
-# Reasons mirror families/graphs/hypercube/reference/table_entry_draft.json["UNSURE"].  Placed
-# after the strong_additive->strong_measurable copy above so the draft's own text is kept (the
-# two hypercube strong keys are therefore entered explicitly).
+# graphs/hypercube.  Only strong_additive and strong_measurable are starred: their value is
+# the large-n form at fixed eps with T << 1/delta, and its constant 1.282 is [formal] (a
+# mean-field estimate of nu_2) and untested at reachable n.  No other hypercube cell is
+# starred: r = 6/5 [D] (thm:glsharp), the amplitude powers are [D] (prop:hcperron), and the
+# rank-1 reading at b = 0 ((RL_0)) and the label-0 argmax ((ARG)) are assumptions with exact
+# support at n up to 32, stated in each cell's remark.  strong_relative is [D]
+# (cor:glstrongrel).  Numbers from families/graphs/hypercube/reference/table_entry_draft.json.
+# Placed after the strong_additive->strong_measurable copy above, so both strong keys are
+# entered explicitly.
 _HC_R = (
-    'r = 6/5 is [D] on Q_m (theory/gap_lower_bound.tex thm:glsharp, audited; '
-    'theory_working_notes.tex prop:hclimit): n(1-lambda_1) < 6/5 and n(1-lambda_1) '
-    '= 6/5 - (12/25)/log2 n + O(log^-2 n); exact n(1-lambda_1) = 0.869, 0.789, '
-    '0.984, 1.059 at n = 4..32. The star is the upper side of the depth, not the '
-    'rate and not the amplitude power.')
-_HC_LB = (
-    " Lower side [D] (prop:hcposlb; A6 + A1''): diag_b(T) >= c_1(b) lambda_1^T "
-    'termwise and rel >= diag, so T/n >= (5/6) ln n + O(1) is a theorem; equality '
-    'is the upper side below (rank-1 T within 0.1% of exact, n <= 32).')
-_HC_RL0 = (
-    ' Upper side CONDITIONAL on (RL_0) of theory/gap_lower_bound.tex sec:glamp '
-    '[unproved]: diag_0(T) <= C c_1(0) lambda_1^T once c_1(0) lambda_1^T <= eps_0, '
-    'C and eps_0 independent of n (S_n = O(1), lem:glGn). Evidence [exact]: '
-    'S(0.1) = diag_0/(c_1 lambda_1^T) = 1.077, 1.131 and S(0.3) = 1.139, 1.371 at '
-    'n = 16, 32 (K_n at the same n: 1.092, 1.088 and 1.184, 1.279; no contrary sign at '
-    'n <= 32). A gap above lambda_1 does not imply it, and "D = Theta(1)" is not the '
-    'legal test: with c_2 ~ c_1^2/2 uniform rank-1 legality needs D >= 1 - O(1/m) '
-    '(exact D = 0.514, 0.814 at n = 16, 32; no lower bound on lambda_2 exists).')
+    ' Rate r = 6/5 [D] (theory/gap_lower_bound.tex thm:glsharp, audited; '
+    'theory_working_notes.tex prop:hclimit): R_m = n(1-lambda_1) = 6/5 - (12/25)/m '
+    '+ O(m^-2), m = log2 n; exact R_m = 0.869, 0.789, 0.984, 1.059 at n = 4..32.')
 _HC_AMP_AC = (
-    ' Amplitude [D]: c_1(0)/n -> 3/4 (prop:hcperron(b), thm:glamp; K_n\'s constant), so '
-    'p = 1; exact c_1(0)/n = 0.162, 0.445, 1.086, 0.958 (n = 4..32), ratio to K_n 1.18 '
-    'at n = 16, 32 is a 1/m transient with formal coefficient 0.7331 '
-    '(c_1/n = (3/4)(1 + 0.7331/m)), not a trend to fit.')
+    ' Amplitude c_1(0)/n -> 3/4 [D] (prop:hcperron(b), thm:glamp; K_n\'s constant), so '
+    'p = 1; exact c_1(0)/n = 0.162, 0.445, 1.086, 0.958 (n = 4..32); the ratio 1.18 to '
+    'K_n at n = 16, 32 is the 1/m transient given in the finite-size correction.')
 _HC_AMP_WA = (
-    ' Amplitude [D]: A_L1/sqrt(n) -> sqrt(3/(2 pi)) = 0.691 (prop:hcperron(b); K_n\'s '
+    ' Amplitude A_L1/sqrt(n) -> sqrt(3/(2 pi)) = 0.691 [D] (prop:hcperron(b); K_n\'s '
     'constant), so p = 1/2; exact A_L1/sqrt(n) = 0.386, 0.512, 0.787, 0.775 (n = 4..32), '
-    'a 1/m transient. Lower side [D]: T/n >= (5/12) ln n + O_eps(1) (cor:glwilson).')
+    'a 1/m transient.')
+_HC_RL0 = (
+    ' The rank-1 reading at b = 0 is assumed ((RL_0), theory/gap_lower_bound.tex '
+    'sec:glamp, unproved) and supported [exact] by S(0.1) = diag_0/(c_1 lambda_1^T) = '
+    '1.077, 1.131 and S(0.3) = 1.139, 1.371 at n = 16, 32 (K_n at the same n: 1.092, '
+    '1.088 and 1.184, 1.279); the rank-1 depth is within 0.1% of exact at n up to 32. '
+    'If D stayed below 1, the second mode (c_2 ~ c_1^2/2 [formal]) would multiply the '
+    'ln n coefficient by 2/(1 + D); D -> 1 is [formal] (Fock structure of the Aut '
+    'sector, R_2 -> 12/5), exact D = 0.514, 0.814 at n = 16, 32 (sec:glamp).')
 _HC_ARG = (
-    ' The assumption is about b = 0 and the argmax over labels, NOT rank 1 at every '
-    'label, which is false (prop:glrlfalse; exact Q_4, first depth with c_1(b) '
-    'lambda_1^T <= 0.1: diag/(c_1 lambda_1^T) = 1.08 at b = 0 and up to 2e7 at small '
-    'c_1(b)). (ARG) is [D] on labels of bounded weight (prop:glargweight, C\' = 9 at '
-    'weight 1); open on bulk labels. n = 32 argmax among same-sector labels is '
-    'certified at finite depth for {0, all-ones, odd weight-1} and at rank 1 on the '
-    'even class only (sec:hcperron, F-hc-72).')
+    ' The max over labels is taken at b = 0 up to an n-independent factor ((ARG)), '
+    'which does not move the ln n coefficient: [D] for labels of bounded weight '
+    '(prop:glargweight), open on bulk labels; at n = 32 the argmax among same-sector '
+    'labels is certified at finite depth for the labels 0, all-ones and odd weight-1, '
+    'and at rank 1 on the even class (sec:hcperron, F-hc-72). Rank 1 fails at labels '
+    'with small c_1(b) (exact Q_4, at the first depth where c_1(b) lambda_1^T reaches '
+    '0.1: diag/(c_1 lambda_1^T) up to 2e7, against 1.08 at b = 0; prop:glrlfalse); only b = 0 and the argmax enter the value.')
 _HC_SA = (
-    'K_SA = 1.282 is [formal]: K_SA = (1 + p_b + q)/r with r = 6/5 [D], p_b = '
-    'nu_2 - 3/2 = 0.5307 and q = 0.0076, from nu_2 = 3 t_fill/(5 ln2) = 2.0307 (first-'
-    'moment front of the biased-voter sweep, shell ladder for q), whose UPPER side is '
-    'unproved (mean-field closure, the tilt, the front for beta > 0; the lower side is '
-    '[D]). Proved [D] (thm:hcsandwich): K_SA >= 0.979 = t_f(1)/(2 ln2) at any fixed '
-    'eps < 2; and, for the Aut-invariant pair (class-top identification F-hc-13), '
-    'delta 2^n >= c n^1.0307/sqrt(m), so "Q_m is K_n with a 1/m drift" (p_b = 1/2, 1.25 '
-    'ln n) is FALSE [D], though only by 0.03 in the exponent; the K_n transport 1.25 is low by 2.5% '
-    'if the formal value stands. The n = 32 local exponent 2.05 of delta 2^n is '
-    'finite-size (1 + 0.50 + 0.55 accounting; direct estimates at n = 64..2^24 '
-    'give 1.55, 1.32, 1.23, 1.13, 1.06, 1.02, 1.02, 1.01 [approximate]), not a '
-    'power. The walker form on Q_m is [F] (K_n\'s function, one measured input b), '
-    'not derived; A_mem is not proved. n = 32 data conditional on F-hc-13.')
+    'Regime and value. The cell is the large-n form at fixed eps with T << 1/delta '
+    '(delta the even/odd splitting, 1/delta the tunnelling time). Its constant 1.282 = '
+    '(1 + p_b + q)/r is [formal]: r = 6/5 [D], p_b = nu_2 - 3/2 = 0.5307 and q = 0.0076, '
+    'from a mean-field estimate nu_2 = 3 t_fill/(5 ln2) = 2.0307 (first-moment front of '
+    'the biased-voter sweep, shell ladder for q; unproved steps: mean-field closure, the '
+    'tilt, the front for beta > 0), not yet tested at reachable n: the '
+    'n = 32 local exponent 2.05 of delta 2^n is finite-size (1 + 0.50 + 0.55 accounting; '
+    'direct estimates at n = 64..2^24 give 1.55, 1.32, 1.23, 1.13, 1.06, 1.02, 1.02, '
+    '1.01 [approximate], against the formal limit nu_2 - 1 = 1.0307, not reached by '
+    'n = 2^24), not a power. "Q_m is K_n with a 1/m drift" (p_b = 1/2, 1.25 '
+    'ln n) is excluded [D] (thm:hcsandwich(iii), Aut-invariant pair, class-top '
+    'identification F-hc-13), though only by 0.03 in the exponent of delta 2^n; the K_n '
+    'transport 1.25 is 2.5% below 1.282. The walker form on Q_m is [F] (K_n\'s function, '
+    'one measured input b), not derived; A_mem is not proved. n = 32 data conditional '
+    'on F-hc-13.')
 UNSURE.update({
-    ('graphs/hypercube', 'anticoncentration'):
-        _HC_R + _HC_AMP_AC + _HC_LB + _HC_RL0 +
-        ' Pointwise at the extremal label by the Perron vector, not by an L2 '
-        'overlap (PATTERN 18).',
-    ('graphs/hypercube', 'weak_additive'):
-        _HC_R + _HC_AMP_WA + ' Upper side CONDITIONAL on (RL_0) at b = 0 and (ARG) '
-        '(cor:glconditional(c); (ARG) is sufficient, not necessary, for this L1 row: it '
-        'is an L2 statement about an L1 row). L1 is not single-signed, so prop:hcposlb '
-        'does not apply; the lower side is cor:glwilson.' + _HC_ARG,
-    ('graphs/hypercube', 'weak_measurable'):
-        'same_as weak_additive (prop:meas, a k = 2 fact). ' +
-        _HC_R + _HC_AMP_WA + ' Upper side CONDITIONAL on (RL_0) at b = 0 and (ARG) '
-        '(cor:glconditional(c)).' + _HC_ARG,
-    ('graphs/hypercube', 'weak_relative'):
-        'At b = 0, rel_0 <= 3(1 + o(1)) diag_0 at every depth [D] (cor:glsigneddepth); '
-        'rel = diag at b = 0 at n = 8, 16, 32 (argmax_a |f_1(a)| = 0, rank 1, even '
-        'class), false at n = 4 (checkerboard). ' +
-        _HC_R + _HC_AMP_AC + _HC_LB + ' Upper side CONDITIONAL on (RL_0) and (ARG) '
-        '(cor:glconditional(c)): two unproved assumptions, equivalent to G_n = O(1) '
-        '(lem:glGn).' + _HC_ARG,
     ('graphs/hypercube', 'strong_additive'): _HC_SA,
     ('graphs/hypercube', 'strong_measurable'): _HC_SA,
 })
@@ -299,7 +266,7 @@ _HC_FS_N = (
     'figures/hypercube_rows.py): the O(m^-2) terms of R_m are not small at m = 5 '
     '(deficit 0.141, against 0.096 from the 12/25 term alone). The 1.155 n is the '
     'coefficient of cor:glstrongrel [D]; the correction terms are [D, formal], '
-    'the -ln n/R_m and O(1) terms of that corollary are o(n).')
+    'the -ln(3n)/R_m and ln theta(n) terms of ln(A/eps) are o(n).')
 
 R = {k: float(v) for k, v in R_FAMILY.items()}
 
@@ -390,14 +357,16 @@ DATA['perfect_matching'] = {
 # now CLOSED too, from families/graphs/complete/reference/additive_strong.json
 # (families/graphs/complete/additive_strong.py), READ DIRECTLY rather than
 # transcribed: depth_law[0] = {q:2, K:1.25, theta_1:1.2}. Its own `form`
-# field: "gates/site -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q),
-# K(q) = 0.75(q^2+1)/(q^2-1) [D]; O1 measured per (q,eps), still creeping in
-# n [F]; T_0(n) itself stays [F]". K(q) = 1.5/theta_1(q) = (p/r) with
-# p = 3/2 -- an amplitude ~ n^1.5, not the fitted O1/T_0, is what fixes the
-# leading coefficient, so this is `given` with a `check` against poly p=3/2
-# (verified q=2,3,4,5, n=64..4096, slopes within 0.30-0.53%). O1 and T_0
-# stay [F] and are NOT eps-independent at reachable n -- kept out of the
-# grid (Daniel: bare numbers) but recorded in table_data.json's remark.
+# field: "gates/site -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q)".
+# Tags per families/graphs/complete/README.md item 6 (commit 530ed57; the JSON's
+# form field still carries the older [D]/[F] tags): K(q) = 0.75(q^2+1)/(q^2-1)
+# [formal] (prop:glwalker; the first derivation took T_0/T -> f < 1, which is
+# false); O1(q,eps) [formal], also measured per (q,eps); T_0(n) [formal].
+# K(q) = 1.5/theta_1(q) = (p/r) with p = 3/2 -- an amplitude ~ n^1.5, not
+# O1/T_0, is what fixes the leading coefficient, so this is `given` with a
+# `check` against poly p=3/2 (verified q=2,3,4,5, n=64..4096, slopes within
+# 0.30-0.53%). O1 depends on eps -- kept out of the grid (Daniel: bare
+# numbers) but recorded in table_data.json's remark.
 DATA['graphs/complete'] = {
     'anticoncentration': poly(1, 'doc: theory.tex \\S1 (0.75 n)'),
     'weak_additive': poly(
@@ -409,12 +378,12 @@ DATA['graphs/complete'] = {
     'strong_additive': given(
         sp.Float(1.25), 'ln n',
         'JSON: families/graphs/complete/reference/additive_strong.json'
-        '#depth_law[q=2].K = 1.25 (K(q) = 1.5/theta_1(q), theta_1(2) = 1.2, '
-        'matches r); form field: "gates/site -> K(q) ln(n) + O1(q,eps) + '
-        'ln(1/eps)/theta_1(q)" -- O1 and T_0 are [F], not eps-independent '
-        'at reachable n, and deliberately excluded from this leading term',
-        remark='O1(q,eps) [F], not cleanly eps-independent at reachable n; '
-               'T_0(n) [F] too, though K(q) does not depend on it -- both '
+        '#depth_law[q=2].K = 1.25 (K(q) = 1.5/theta_1(q) [formal], theta_1(2) = 1.2, '
+        'matches r; README.md item 6, prop:glwalker); form field: "gates/site -> '
+        'K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q)" -- O1 and T_0 are [formal], '
+        'O1 depends on eps, and both are deliberately excluded from this leading term',
+        remark='K(q) [formal] (README.md item 6). O1(q,eps) [formal], depends on eps; '
+               'T_0(n) [formal], though K(q) does not depend on it -- both '
                'kept out of the grid, not out of this record',
         check=('poly', sp.Rational(3, 2))),
     'strong_measurable': same_as('strong_additive'),
@@ -674,56 +643,57 @@ DATA['graphs/tree'] = {
 # families/graphs/hypercube/reference/table_entry_draft.json (audited), q=2,
 # layer = one gate (edge_averaged), so gates/site = T/n.
 # r = 6/5 is [D] on Q_m (thm:glsharp).  Amplitude powers are [D] (hcperron: c_1(0)/n -> 3/4,
-# A_L1/sqrt(n) -> sqrt(3/2pi), K_n's constants) and the depth LOWER sides are [D]; the
-# starred cells (anticoncentration; weak_additive, weak_relative, weak_measurable) are
-# starred for the UPPER side, conditional on (RL_0) [+ (ARG)]; see UNSURE.  strong_relative
-# is closed two-sided [D] (cor:glstrongrel): no star.  strong_additive (and
-# strong_measurable = strong_additive) is `given` 1.282 ln n since 2026-11-01, starred:
-# [formal] K_SA = (1 + p_b + q)/r = 1.5382/1.2, p_b = nu_2 - 3/2 = 0.5307 and q = 0.0076
-# recomputed from results/tunnelling.json (mf.first_moment.p_b, mf.limit_richardson.q), with
-# the proved lower bound 0.979 [D]; it was `partial` 2026-10-23..31 after the K_n-tunnelling
-# 1.25 ln n failed at n = 32 (exact 445.26 vs 424.5 predicted, F-hc-37).  Each remark carries
-# the finite-size correction.
+# A_L1/sqrt(n) -> sqrt(3/2pi), K_n's constants).  The weak cells and anticoncentration
+# assume the rank-1 reading at b = 0 ((RL_0)) and, for the weak cells, the label-0 argmax
+# ((ARG)); each remark gives the exact support.  strong_relative is [D] (cor:glstrongrel).
+# strong_additive (and strong_measurable = strong_additive) is `given` 1.282 ln n since
+# 2026-11-01, starred: [formal] K_SA = (1 + p_b + q)/r = 1.5382/1.2, p_b = nu_2 - 3/2 =
+# 0.5307 and q = 0.0076 recomputed from results/tunnelling.json (mf.first_moment.p_b,
+# mf.limit_richardson.q); it was `partial` 2026-10-23..31 after the K_n-tunnelling 1.25 ln n
+# failed at n = 32 (exact 445.26 vs 424.5 predicted, F-hc-37).  Each remark carries the
+# finite-size correction.
 _HC_P_SA = 1 + 0.5306868964207032 + 0.00755848337639518      # = 1.538245, tunnelling.json
 DATA['graphs/hypercube'] = {
     'anticoncentration': poly(
         1,
         'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcperron '
-        '(c_1(0)/n -> 3/4 [D], prop:hcperron; lower side prop:hcposlb [D]; upper side '
-        'conditional on (RL_0), theory/gap_lower_bound.tex sec:glamp, cor:glconditional(a)); '
-        'exact c_1(0) at n = 4..32 from the Aut-lumped top eigenvector; JSON '
-        'results/amplitude_theory.json reach.same_b0, results/amplitude_perron.json',
-        remark='evidence: r = 6/5 [D]; amplitude power p = 1 [D] (c_1(0)/n -> 3/4, '
-               'K_n\'s constant); lower side T/n >= (5/6) ln n + O(1) [D]; the '
-               'upper side is conditional on (RL_0). ' + _HC_FS_LN % '+0.99 / +1.19'),
+        '(c_1(0)/n -> 3/4 [D], prop:hcperron; rank-1 reading at b = 0 assumed, (RL_0) of '
+        'theory/gap_lower_bound.tex sec:glamp, cor:glconditional(a)); exact c_1(0) at '
+        'n = 4..32 from the Aut-lumped top eigenvector; JSON results/amplitude_theory.json '
+        'reach.same_b0, results/amplitude_perron.json',
+        remark='(5/6) ln n.' + _HC_R + _HC_AMP_AC + _HC_RL0 +
+               ' Amplitude read pointwise at the extremal label from the Perron vector, '
+               'not from an L2 overlap (PATTERN 18). ' + _HC_FS_LN % '+0.99 / +1.19'),
     'weak_additive': poly(
         sp.Rational(1, 2),
         'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcperron '
-        '(A_L1/sqrt(n) -> sqrt(3/(2 pi)) = 0.691 [D], prop:hcperron; lower side '
-        'cor:glwilson [D]; upper side conditional on (RL_0) + (ARG), cor:glconditional(c)); '
-        'exact A_L1 = |f_1(0)| E_pi|f_1| at n = 4..32; K_n analogue '
-        'sqrt(2(1-q^-2)n/pi) = 0.691 sqrt n',
-        remark='evidence: r = 6/5 [D]; amplitude power p = 1/2 [D] (A_L1/sqrt(n) -> '
-               '0.691, K_n\'s constant); lower side T/n >= (5/12) ln n + O_eps(1) [D]; '
-               'the upper side is conditional on (RL_0) + (ARG). ' + _HC_FS_LN % '+0.67 / +0.90'),
+        '(A_L1/sqrt(n) -> sqrt(3/(2 pi)) = 0.691 [D], prop:hcperron; (RL_0) at b = 0 and '
+        '(ARG) assumed, cor:glconditional(c)); exact A_L1 = |f_1(0)| E_pi|f_1| at '
+        'n = 4..32; K_n analogue sqrt(2(1-q^-2)n/pi) = 0.691 sqrt n',
+        remark='(5/12) ln n; weak_measurable is the same quantity (prop:meas, k = 2).' +
+               _HC_R + _HC_AMP_WA + _HC_RL0 + _HC_ARG +
+               ' This row needs the L1 argmax at b = 0, which the L2 statement (ARG) '
+               'implies. ' + _HC_FS_LN % '+0.67 / +0.90'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': poly(
         1,
         'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcperron (rel = diag '
-        'at b = 0 at n = 8, 16, 32; amplitude as anticoncentration; lower side '
-        'prop:hcposlb [D]; upper side conditional on (RL_0) + (ARG), cor:glconditional(c))',
-        remark='evidence: r = 6/5 [D]; amplitude power p = 1 [D] (c_1(0)/n -> 3/4, '
-               'K_n\'s constant); lower side T/n >= (5/6) ln n + O(1) [D]; the '
-               'upper side is conditional on (RL_0) + (ARG). ' + _HC_FS_LN % '+0.99 / +1.19'),
+        'at b = 0 at n = 8, 16, 32; amplitude as anticoncentration; (RL_0) and (ARG) '
+        'assumed, cor:glconditional(c))',
+        remark='(5/6) ln n. rel = diag at b = 0 at n = 8, 16, 32 (argmax_a |f_1(a)| = 0, '
+               'rank 1, even class), not at n = 4 (checkerboard).' +
+               _HC_R + _HC_AMP_AC + _HC_RL0 + _HC_ARG + ' ' + _HC_FS_LN % '+0.99 / +1.19'),
     'strong_additive': given(
         1.282, 'ln n',
         'doc: families/graphs/hypercube/theory_working_notes.tex sec:hctunnel '
         '(K_SA = (1 + p_b + q)/r = 1.5382/1.2 [formal]; p_b = nu_2 - 3/2 = 0.5307, q = 0.0076; '
-        'lower bound K_SA >= 0.979 [D], thm:hcsandwich(iv); walker form on Q_m [F]); '
+        'K_n transport excluded [D], thm:hcsandwich(iii); walker form on Q_m [F]); '
         'theory/gap_lower_bound.tex sec:glsweep; JSON results/tunnelling.json (mf, slope, '
         'curve, sweep); exact dense results/exact_dense/hypercube_probe_mixed_n32.json '
         '(slurm 11742957)',
-        remark='[formal]; upper side of nu_2 unproved, lower side [D]. Large-n form '
+        remark='[formal], from a mean-field estimate of nu_2 (unproved steps: mean-field '
+               'closure, the tilt, the front for beta > 0), not yet tested at reachable n. '
+               'Large-n form '
                '(n -> infinity at fixed eps, T << 1/delta): T/n = (1/R)[ln g_0(n) + '
                'ln(1/g_eps)], g_0 = b/(sqrt(2/pi) (-ln lambda_1)) ~ n^(1 + p_b) with b(n) ~ '
                'n^(p_b) the shell-0 slope, so the coefficient of ln n is (1 + p_b + q)/r '
@@ -747,16 +717,16 @@ DATA['graphs/hypercube'] = {
         4,
         'doc: families/graphs/hypercube/theory_working_notes.tex sec:hcperron / '
         'prop:hcsim [D]; theory/gap_lower_bound.tex cor:glstrongrel [D, q = 2; A1\'\', A4, '
-        'A6]: two-sided, [n ln4 - ln n + O(1) + ln(1/eps)] <= T ln(1/lambda_1) <= '
-        '[n ln4 + ln2 + ln(1/eps)] at polynomial depth, A = [(4^n-1)/(3n)] theta(n) with '
-        'theta -> 1 as the window sum of prop:glmirror [D]; finite-size theta = 0.790, '
-        '0.796, 0.888 (n = 8, 16, 32), theta(32) conditional on the odd top (F-hc-13); '
-        'n = 32 prediction T_rel(1e-3) = 1384.8 CONFIRMED by exact dense '
+        'A6]: T ln(1/lambda_1) = ln(A/eps) = n ln4 - ln(3n) + ln theta(n) + ln(1/eps) at '
+        'polynomial depth; amplitude A = theta(n) (4^n-1)/(3n) with theta -> 1 as the window sum of '
+        'prop:glmirror [D]; finite-size theta = 0.790, 0.796, 0.888 (n = 8, 16, 32), '
+        'theta(32) conditional on the odd top (F-hc-13); n = 32 prediction '
+        'T_rel(1e-3) = 1384.8 CONFIRMED by exact dense '
         'results/exact_dense/hypercube_probe_mixed_n32.json: 1384.82 (1e-6 not '
         'reached; JSON results/amplitude_theory.json landing_n32)',
-        remark='[D] two-sided (cor:glstrongrel), no star: r = 6/5 [D], base 4 [D] (theta '
-               'enters only the O(1)); needs neither (RL_0) nor (ARG), nor the odd top. '
-               + _HC_FS_N),
+        remark='[D] (cor:glstrongrel): (ln4/r) n = 1.155 n with r = 6/5 [D] and base 4 [D] '
+               '(theta enters only the O(1)); needs neither (RL_0) nor (ARG), nor the odd '
+               'top. ' + _HC_FS_N),
 }
 
 

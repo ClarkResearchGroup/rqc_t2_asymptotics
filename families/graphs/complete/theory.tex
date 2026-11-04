@@ -69,9 +69,9 @@ in $\tau$ and the strong rows $\Theta(n)$ in $\tau$ (coefficients in \S4).
 Anticoncentration and relative error (weak) coincide exactly on this family
 (\S2.2); ``same as'' on the weak measurable row, and on the strong
 additive/measurable row, is \texttt{prop:meas} at $k=2$, exact at every $n$
-and every depth. The strong additive/measurable row's leading order is now
-derived (\S2.4); its remainder is $O(n)$, not $O(1)$ like every other row,
-because $T_0(n)$ is still fitted.
+and every depth. The strong additive/measurable row's leading order is
+\textbf{[formal]} (\S2.4); its remainder is $O(n)$, not $O(1)$ like every other
+row, because the per-site constant $O1(q,\eps)$ (\textbf{[formal]}) is not in the box.
 
 \section{Asymptotic forms in full}
 
@@ -264,7 +264,7 @@ the flatness diagnostic $|(C-K(q))\ln n|$, $C$ the $\ln n$-coefficient read
 backwards off the exact curve at each $(n,\eps)$: three roughly
 \emph{horizontal} bands over the six doublings $n=64..4096$, not a
 decaying residual. That flatness is what establishes $K(q)$ --- the
-successive-doubling slope reads $1.2537$ against the derived $K(2)=1.25$,
+successive-doubling slope reads $1.2537$ against the \textbf{[formal]} $K(2)=1.25$,
 $0.30\%$ off by $n=2048\to4096$ (\S4).}
 \label{fig:addstrongdepth}
 \end{figure}
@@ -364,7 +364,8 @@ quoted without that scope.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
-$K(q)$ in \eqref{eq:addstrongdepth} is \textbf{[D]}, and its $q$-dependence
+$K(q)$ in \eqref{eq:addstrongdepth} is \textbf{[formal]} (\texttt{prop:glwalker};
+an earlier derivation took $T_0/T\to f<1$, which is false), and its $q$-dependence
 is checked rather than assumed: reading $C(n,q,\eps)$ (the $\ln n$
 coefficient) backwards off the exact mixed-sector curve, using the exact
 $\lambda_1(n,q)$, the successive-doubling slope of $C(n)\ln n$ converges to
@@ -385,17 +386,17 @@ reldiff & $0.30\%$ & $0.41\%$ & $0.47\%$ & $0.53\%$ \\
 \end{center}
 
 \noindent $K(q)$ does not depend on $T_0$'s value, only on
-$T_0=\Theta(n\log n)$; $T_0(n)$ itself is still \textbf{[F]}. Convergence is
+$T_0=\Theta(n\log n)$; $T_0(n)$ itself is \textbf{[formal]}. Convergence is
 slow and looks like a failure before it is read correctly: at $q=2$,
 $\eps=10^{-2}$, $C(64)=1.616$ is $29\%$ above $K(2)$, but $(C-K)\ln n$ is
 \emph{flat} across six doublings ($1.52\to1.64$) --- that flatness, not
 $C$'s closeness, is what establishes \eqref{eq:addstrongdepth}.
 
-$O1(q,\eps)$ is \textbf{[F]}, measured per $(q,\eps)$, and is not a single
+$O1(q,\eps)$ is \textbf{[formal]}, also measured per $(q,\eps)$, and is not a single
 constant: $(C-K)\ln n$ spreads $5\%$--$10\%$ across
-$\eps\in\{0.1,0.01,0.001\}$ at fixed $(n,q)$, shrinking like $1/\ln n$ out to
-$n=4096$. The mechanism is that $T_0/T$ has an $\eps$-independent limit but
-a rate of approach that does not. At $\eps=10^{-2}$:
+$\eps\in\{0.1,0.01,0.001\}$ at fixed $(n,q)$, and the spread does not close with
+$n$: $O1$ depends on $\eps$ in the limit, through $\ln(\eps/g_\eps)$ (README
+item 6). At $\eps=10^{-2}$:
 $O1=1.64/1.64/1.70/1.76$ at $q=2,3,4,5$.
 
 Verified range: $q=2,3,4,5$; $n=64..4096$; $\eps\in\{0.1,0.01,0.001\}$;
@@ -432,8 +433,8 @@ additive, measurable strong & $\dfrac{3(q^2+1)}{4(q^2-1)}\ln n$ & $1.25\,\ln n$ 
 
 \noindent Unlike the other three rows, whose remainder is $O(1)$ layers, the
 additive/measurable strong remainder is $O(n)$ layers: $O1(q,\eps)$ is
-\textbf{[F]} and not yet resolved to a constant (\S\ref{sec:addstrong}
-above).
+\textbf{[formal]}, depends on $\eps$, and is not in the box
+(\S\ref{sec:addstrong} above).
 
 \noindent \texttt{perfect\_matching} shares this graph but draws a whole
 matching per layer, not one edge: one of its layers is $n/2$ of these, so

@@ -88,12 +88,17 @@ with \texttt{eig\_lumped.py} and diagonalized directly:
 \end{itemize}
 Top sub-unit eigenvalues (both $b=0$ and $b=\mathtt{0x7fffff}$ chains agree):
 $\lambda_1 = 0.9547579$, $\lambda_2 = 0.954750$ (split $8\times10^{-6}$ from
-$\lambda_1$ -- \textbf{[GUARD]}, most likely the two weight-parity closed
-classes of the same-sign sector each carrying a top mode, not checked by
-restricting to one class), $\lambda_3 = 0.942592$ ($b=\mathtt{0x7fffff}$
-chains) or $0.920828$ ($b=0$ chains, smaller because the full-$\mathrm{Aut}$
-lumping merges more of the subleading spectrum). $\lambda_1$ sits in the
-trivial isotypic block, present already under the full automorphism group.
+$\lambda_1$: the two parity classes' tops, $\lambda_1$ even and $\lambda_2$ odd,
+\textbf{[VERIFIED]} on each class separately by folded Walsh blocks to $10^{-10}$ on both the
+full-$\mathrm{Aut}$ and the $\mathrm{Stab}(\mathtt{0x7fffff})$ lumps;
+\texttt{families/graphs/walsh\_consequences.py}, stage \texttt{big}), $\lambda_3 = 0.942592$
+($b=\mathtt{0x7fffff}$ chains; odd class, with an even partner at $0.942590$) or $0.920828$
+($b=0$ chains; even class, smaller because the full-$\mathrm{Aut}$
+lumping merges more of the subleading spectrum). That $\lambda_1$ sits in the
+trivial isotypic block is \texttt{thm:glperron} of \texttt{theory/gap\_lower\_bound.tex}, so the
+full-$\mathrm{Aut}$ chain gives the worst-sector $\lambda_1$ exactly. Every $X^{5,r}$ has
+$0.4\le n(1-\lambda_1)\le1.1089+3n2^{-n}$ at $q=2$ (\texttt{cor:glmincut} with Mader's
+theorem, \texttt{thm:glupper}); here $1.0858$, against $R_J=1.0511$ from the exact profile.
 Rate $\ln(1/\lambda_1) = 0.046297$ per edge-averaged layer, $n(1-\lambda_1) =
 1.0858$.
 

@@ -690,3 +690,26 @@ where the eigen_model solve spends its time at n=24 (k=8) -- not
 attempted this session; not this agent's script to edit
 (`rank8_maxsite.py`/`exact_addstrong.py` are owned by the d=4/5 agent
 per session convention).
+
+## 2026-11-02: the Walsh Perron results (`theory/gap_lower_bound.tex`)
+
+Script `families/graphs/walsh_consequences.py`, stages `core`, `rr`. Three earlier
+readings change; the numbers stand.
+
+- **"The ~2x gap in measured `T_reach` between sectors is entirely an amplitude effect,
+  not a different eigenvalue" is too strong for the fixed probe.** The two sectors'
+  spectra are equal as multisets, but `b=(1<<n)-2` has odd weight at even `n`, so the
+  same-sector row reads the odd block only, and the odd top is strictly below the even top
+  on every instance here (`thm:glperron` says `<=`). n=14 seed 0: `0.944928` against
+  `0.942016`, `R = 0.771` against `0.812`.
+- **n=20 seed 0's "`0.972049` ... near-zero overlap with the probe row".** That eigenvalue
+  is the odd block's top, so it is in the probe's class, and the even partner is
+  `0.972055`. This instance has a 2-edge cut; `R = 0.5589` is the true gap. The overlap is
+  small by the mechanism proved on the cycle (`cycle/theory_working_notes.tex`): at a
+  single-zero label `Z_A(b) = +-(-1)^|A|`, so a mode supported on large sets of both parities
+  nearly cancels. This is a reading, not a theorem here. The band "0.77-0.90 / 0.50-0.75"
+  is tail slopes of rows, not `lambda_1`; the exact `R` by instance is in `README.md`.
+- **n=16 seed 0's same-sector Method B label "weight-15" (one `1`) is an odd-class label.**
+  Method B reads the probe's block, which does not contain the all-zero label. No conflict
+  with the all-zero argmax of the exhaustive scans.
+

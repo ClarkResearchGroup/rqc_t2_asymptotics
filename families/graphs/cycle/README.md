@@ -28,15 +28,22 @@ Every one of the `2^n` same-sign eigenvalues is
 `lambda(W) = 1 - sum_{k in W} eps_k` with `|W|` **even** and
 `eps_k = [1 + 2c cos(theta_k)]/n`, `c = q/(q^2+1)` — the momenta periodic for
 one parity block and antiperiodic for the other. **The cycle is two
-free-fermion rings.** Verified eigenvalue by eigenvalue against the dense route
-at `n = 4..12`, `q = 2, 3`, worst deviation `7.1e-15`. Hence
+free-fermion rings.** Proved at every `n`, `q` (2026-11-02,
+`theory_working_notes.tex`, from the wall grading of the Walsh block of
+`theory/gap_lower_bound.tex`), and verified eigenvalue by eigenvalue against the
+dense route at `n = 4..12`, `q = 2, 3`, worst deviation `7.1e-15`. Hence
 
 ```
 lambda_1(n,q) = 1 - 2[1 - 2c cos(pi/n)]/n
+lambda_1,odd  = 1 - [(1-2c) + (1 - 2c cos(2 pi/n))]/n    (momentum doublet)
 ```
 
 and, by the sector similarity, the same number in both sectors. **The
 eigensolver is retired on this family.** See `theory.tex`.
+
+The odd doublet has exactly zero amplitude on single-zero labels at even `n`
+(proved; F105's open question), so the odd row `b = 1...10` decays at
+`1 - (2/n)(1 - 2c cos(2 pi/n))`.
 
 ## The second headline result: the dominant eigenvector
 

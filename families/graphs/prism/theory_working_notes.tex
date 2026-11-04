@@ -100,6 +100,18 @@ extrapolated past $n=20$ --- $c_{\rm same}=22.14$ is almost certainly an
 artifact of fitting a 3-parameter rational form through the level crossing
 of \S\ref{sec:multiplet}, not a trustworthy large-$n$ tail.
 
+\textbf{Which class these are (2026-11-02).} The probe $b=(1<<n)-2$ has weight
+$n-1$, odd here, so the rows marked ``same'' read the \emph{odd} class and are not
+the same-sector $\lambda_1$. There is one $\lambda_1$: \texttt{thm:glperron} puts it in
+the even class, and it is the ``mixed'' row at every $n$ above
+(\texttt{cor:glconseq}(a); the even-block values of \texttt{theory\_transfer\_matrix.tex} are
+the same numbers). Exact, from folded Walsh blocks
+(\texttt{families/graphs/walsh\_consequences.py}): $n(1-\lambda_1)=0.785437,\,0.785138$ at
+$n=22,24$ by $\mathrm{Aut}$ lumping, which is exact for this mode. So $a_{\rm mixed}$
+is the rate; $a_{\rm same}$ is a fit to the odd singlet. The rigorous bracket for the
+limit is $[0.5917,\,0.9956]$: below, \texttt{thm:gliso} on the exact profile
+$3,4,5,4,5,\dots$, with $(x-4)(x-5)=12.8$ and $R_J=\frac23x$; above, \texttt{thm:glupper}.
+
 \subsection*{Candidate closed forms --- all rejected at reachable $n$}
 
 Writing $m=n/2$ (ring size) and $c_q = q/(q^2+1)=0.4$ at $q=2$ (the cycle's

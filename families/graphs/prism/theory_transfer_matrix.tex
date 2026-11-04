@@ -63,7 +63,9 @@ $\|\mathrm{SWAP}\,u_1+u_1\|_\infty\sim0.3$--$0.5$ at $n=6,8,10$ (dense
 eigensolve of the full same-sign even block, built from
 \texttt{shared.kernels.apply\_layer}). So the top mode does live in the
 swap-symmetric channel, as the ansatz's ``one internal vector shared by
-outer and inner'' would require.
+outer and inner'' would require. That part is now \textbf{[DERIVED]} at every $m$, $q$:
+\texttt{thm:glperron} of \texttt{theory/gap\_lower\_bound.tex} gives an
+$\mathrm{Aut}$-invariant eigenfunction at the top. Simplicity is still only measured.
 
 \paragraph{What is false: the ansatz collapses one coordinate too far.}
 \textbf{[VERIFIED, $n=6$, $q=2$]} If $u_1$ were a Fourier mode in $i$ of a

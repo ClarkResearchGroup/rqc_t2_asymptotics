@@ -1,119 +1,120 @@
-# PATTERN — the steps to guessing an asymptotic formula
+# PATTERN — guessing the large-n formula for a convergence time
 
-*A procedure for producing a closed form that will land on the exact curve.
-Verification is not here: the comparison against exact numerics happens at the
-end, and correctness auditing after that. Predecessor archived at
-`_agents/planner/PATTERN-archive-2026-09-01.md` (tree `6583a19`); old sections
-map through the table below. Cite bullets as `PATTERN 15`.*
+*A recipe for one summary-table cell (family, notion). It produces a best guess at
+T(n, ε), not a bound. The target is `C ln(n^p/ε) + O(1)` gates per site, with
+exact ln n and ln(1/ε) coefficients; some cells are linear in n. Definitions:
+`theory/convergence_notions.tex`, `theory/convergence_reductions.tex`. Cite steps as
+`PATTERN S5`.*
 
-## The method
+**S1. Set up.** Build the second-moment kernel in both sectors. Read every spectrum inside
+one closed class, against the starting label's own Haar row. Fix gates per depth unit
+(`LAYER_RULE`), and list which assumptions hold.
 
-1. **We do not solve the model; we expand it.** Every row comes from an
-   expansion in small `eps` and/or large `n` along one path, then quoted as if
-   it held everywhere.
-2. **Name the path in the claim** — which of `n`, `T`, `eps` went first, and
-   what was held fixed. A row without its order of limits is not checkable.
-3. **The two orders disagree in shape, not only in constants.**
-   `perfect_matching` strong additive: `lim_n lim_eps = inf`, `lim_eps lim_n`
-   finite (`rem:epsfirstdiverges`). `graphs/complete`: one order gives a
-   prefactor linear in `T`, the other a plain exponential.
-4. **Solve self-consistencies; never evaluate them at their own leading order.**
-   The error then carries no `n`, so no `n` closes it (`sec:resonantinvert`); it
-   shows as a residual flat in `n` but moving with `eps`.
+**S2. Exact data.** Run the unreduced solver, then lump by symmetry (`lem:equivariance`).
+Given A6, lumping the even class by the automorphism group gives λ_1 (`cor:glconseq`).
+Lumping by a label's stabiliser gives that label's curve. Say whether lumped numbers are
+orbit totals or per member. Propagate the deviation from Haar, and re-project it every
+step (`sec:reproject`).
+*Test:* compute the local rate `(ε(T+p)/ε(T))^{1/p}`, where p is the schedule period.
+- Flat → S3.
+- Drifting → expect a cluster or band (S6), and do not fit the early drop.
+- Plateau near 1e-16 → the re-projection is missing.
 
-## Set up
+**S3. Worst sector and label.** For each notion, find the label a* that is worst at late
+depth, since truncation comes before the label choice (`prop:order`). For strong notions,
+also find the worse sector (so far it has always been mixed). There are three ways to get
+a*:
+- measure it;
+- read it off coefficient signs, if the top eigenvector is affine in a coordinate mapping
+  the class onto a product set (`eq:argmaxsign`; otherwise this gives only an upper bound);
+- for relative notions under A1'' and A7, take the diagonal maximum (`lem:gramcollapse`;
+  global, not per row).
 
-5. **Build `K(b,a) = Tr[Pi_a Phi(Pi_b)] / Tr Pi_b` in both sectors** — same-sign
-   `(2,0)`, mixed `(1,1)`; weak reads same-sign, strong the worse. Name the
-   applier's direction: rows carry probability, columns do not.
-6. **Say which `pi` you mean (A7); read spectra inside one class.** `pi_b` is
-   the Haar row of `b`'s own class — each sector has two — so "the stationary
-   measure" does not denote. On the whole sector `lambda_1` is `1`, and every
-   bound is vacuous without erroring.
-7. **Split parity, then collapse to the diagonal only under `A1'' + A6 + A7`.**
-   Odd-weight labels decay strictly faster: combine as `max(eps_even,
-   eps_odd)`. The collapse is the global max over `(b,a)`; rowwise it is false.
-8. **List the assumptions your family satisfies, by label**
-   (`theory/convergence_reductions.tex` §3). Each step below cites what it
-   needs.
+In the same-sign sector, check both parity classes. Odd labels decay no slower
+(`thm:glperron`), but they can win on amplitude.
+*Out:* a*, the tie count, and whether a* is measured (to which n), derived or assumed.
+*Test:*
+- Stable in n → S4.
+- Shifting, or a close runner-up → carry all contenders to S7.
 
-## Get exact data
+**S4. Eigenmodes.** A ratio readout is `Σ_k c_k(a*) λ_k^T`. Use the first structure that
+applies:
+- (a) free fermions (lines, rings): closed forms;
+- (b) exchangeable (the layer law is invariant under site permutations, possibly fixing a
+  hub): the weight fraction follows a 1D map F, and the top eigenvector is F's Koenigs
+  linearizer;
+- (c) positivity: in the subset-parity basis, λ_1 is a Perron root (`prop:gltri`);
+- (d) none of these: numerics.
 
-9. **Run the generic route; record its reach in `n` and depth, wall named** —
-   time, memory, or dynamic range. Fix gates-per-layer from `LAYER_RULE` before
-   comparing a slope across families.
-10. **If it does not reach, lump by symmetry** (`lem:equivariance`). Carry
-    masses, not representatives, and name the coordinate in any multiplicity
-    claim.
-11. **Check the asymptotic regime has appeared**: a local decay rate flat to a
-    stated tolerance over a stated range. Fitting inside the elbow is the
-    default failure.
-12. **Carry the deviation, not the state** (`theory/numerics.tex`) — the raw
-    gauge floors near chain-size × `1e-16`, the deviation gauge reaches `1e-30`
-    in float64.
+**S5. Gap, then amplitude.** Get the rate `r = lim (n/g) ln(1/λ_1)`:
+- (a, b): closed form or 1/n perturbation;
+- (c): positive test functions (`prop:glcw`); the limit needs growing degree
+  (`thm:gluniv`);
+- (d): extrapolation.
 
-## Build the formula
+The amplitude c_1(a*) sets the ln n coefficient. It needs the eigenvector at one label,
+often an extreme one, and L2 accuracy does not give that (`sec:pointwise`).
+- In (b), a label near F's repelling fixed point gains a power of n
+  (`lem:koenigsboundary`). It grows early as a branching process (`lem:pgfconjugacy`). At
+  resonance its amplitude becomes affine in depth (`sec:koenigsresonance`).
+- In (c), c_1(0) comes from a voter model's quasi-stationary law (`thm:glamp`). This covers
+  label 0 only.
 
-13. **Eigenspace step first, label step second** (`prop:order`); label-first
-    needs a depth-dependent claim for a worse bound. Never two approximations in
-    one step.
-14. **Measure the dominant label — or, with a closed form, derive it.** From a
-    closed-form eigenvector the argmax is read off the coefficient signs
-    (`eq:argmaxsign`), valid at every `n` rather than on a swept range, and
-    single-signed only at the top mode. Record the tie count: a degenerate
-    argmax multiplies the amplitude.
-15. **Fix the truncation rank per sector and per label.** `r` is legal iff
-    `D = ln(lambda_1/lambda_next) / ln(1/lambda_1) = Theta(1)` (`lem:truncexp`),
-    `lambda_next` the largest discarded eigenvalue with amplitude at your label
-    — a mode not fixed by the stabiliser of `a*` has none. If none qualifies,
-    the top is a continuum: escalate.
-16. **Cut at cluster boundaries, never inside a multiplet**, where the quantity
-    is basis-dependent, not a number (`lem:cutbasis`).
-17. **At `r > 1`: projector for the amplitude, members' eigenvalues for the
-    curve.** One rate is loose on a quadratic readout, fatal on an `l1` one.
-    Check `kappa_C = sum|c_i| / |sum c_i|` first.
-18. **Get the rate first — the gap alone certifies only `T = O(n)` — then the
-    amplitude, the *normalised* eigenvector squared at one label** (A6+A7). It
-    needs a pointwise asymptotic valid down to the extremal label; no `L2` bound
-    certifies one.
-19. **The amplitude is a ratio: pointwise numerator, class-wide denominator.**
-    A closed form for `u_1` arrives unnormalised, so
-    `c_1(b) = f(b)^2 / E_pi[f^2]`, and all the `n`-dependence sits in that
-    denominator's sum over the whole class. Where the class coordinate is a
-    bijection onto a product set, `pi` a Markov field in it and `f` affine, the
-    sum, `max_b|f|` and `E_pi|f|` are `O(n)` transfer-matrix objects
-    (`sec:labelsum`), and `f`'s offset is forced by `E_pi[f] = 0`
-    (`lem:zeromean`).
-20. **Read the linearizer at the named fixed point; is your label at the
-    boundary?** A boundary reading gives a power of `n` (`lem:koenigsboundary`);
-    a resonant one makes the amplitude affine in depth
-    (`sec:koenigsresonance`).
-21. **Declare any readout closure a separate approximation with its own
-    error.** The `erf`/CLT closure of an `l1` readout is a third approximation;
-    its depth argument is `2T`.
+*Test:*
+- `c_1 ~ n^p` → S6.
+- `c_1 ~ base^n` with a ratio readout → `T = (ln(base)/r) n + O(ln n)`; go to S7.
+- `c_1 ~ base^n` with an additive readout → eigenmodes cover only ln(1/ε) ≫ n; take the S7
+  front branch.
 
-## Reconcile and deliver
+**S6. How many modes.** The kept modes must dominate at the target depth: the residual
+`(c_next/c_1)(ε/c_1)^D` must be small, where `D = ln(λ_1/λ_next)/ln(1/λ_1)`
+(`lem:truncexp`).
+*Test:*
+- c_next/c_1 bounded and D bounded away from 0 → rank 1.
+- c_next/c_1 growing → use the whole residual. With `c_next ~ c_1²/2` (complete graph),
+  rank 1 needs `D ≥ 1 − O(1/ln c_1)`. Resum the tower if it follows a pattern (perfect
+  matching: `ε = e^{c_1 λ_1^T} − 1`).
+- Multiplet or near-degenerate pair → keep the cluster whole (`lem:cutbasis`). A pair split
+  by δ gives `λ^T(a + bT)` for T ≪ 1/δ. The pair can be exact (complete graph, star). It
+  can also be the even and odd parity tops, which share the mixed spectrum
+  (`prop:mixedparity`; hypercube tunnelling).
+- Continuum, where no rank has D bounded away from 0 (lines, rings, tree) → drop single
+  modes (`rem:trichotomy`). Sum the band, or read the needed rank off the data.
+- Nothing dominates at the target depth (tree) → take the S7 front branch.
 
-22. **Attribute a discrepancy by depth dependence**: geometric is the
-    truncation, flat is the label. An unresolved cluster inverts the test — use
-    `kappa_C` and the local-rate diagnostic.
-23. **Ablate before you fit**, one approximation off at a time against exact
-    data; fit only what survives.
-24. **Quote the handover depth `s >~ ln(R_r/eta) / ln(lambda_1/lambda_{r+1})`**,
-    not "valid at large depth" — that denominator, never `g_out(r)`.
-25. **Deliver: the order of limits, the verified `(n, depth, eps)` box, the
-    assumption labels, each fitted constant and what it absorbs, the open
-    gaps.** The series JSON is the artifact, not the plot.
+**S7. Assemble T.** Solve readout(T) = ε along a named working order of limits, usually
+n → ∞ at fixed ε, then small ε. This order is a nonrigorous route to the guess, and S9
+checks it over a range of ε. The target keeps both exact coefficients. The two orders can
+give different forms (perfect-matching strong additive, `epsilon_scaling.tex`
+`prop:order`). Then take one of three branches:
+- **Rank 1:** `T = ln(A/ε)/ln(1/λ_1)`, with `A = c_1` for a ratio readout or
+  `A = √c_1 · E_π|u_1|` for an additive one. The Gaussian value `E_π|u_1| ≈ √(2/π)` is a
+  separate approximation, and it fails on the cycle.
+- **Amplitude affine in depth:** solve the implicit equation exactly
+  (`lem:resonantdepth`). Substituting the leading-order T leaves a residual that does not
+  depend on n but moves with ε.
+- **Front:** at fixed ε the deviation must first cross a distance L(n), so `T ≈ L/v`.
+  - Lines and rings: a domain wall drifts with bias q²/(q²+1), giving T ∝ n.
+  - Tree: the deviation spreads as a branching random walk. Quote T along
+    ε = n^(−y/ln 2), at y → 0.
 
-## Old section numbers
+**S8. Finite-size corrections.** Derive what you can of the O(1) and 1/n terms. Fit the
+rest, and say what each fit absorbs. Tag each constant: [D] derived, formal (always spelled
+out), numerical, [F] fitted, or conditional (name the condition).
 
-`0.1`→5 · `0.2`→7 · `0.3`→15–19 · `0.5`→13,22 · `0.6`→5,6,10,12 · `0.7`→9 ·
-`1.1`–`1.3`→9–11 · `2.1`,`2.2`→14 · `2.3`–`2.5b`→15–19 · `2.6`,`2.7`→18–20 ·
-`2.8`,`2.9`→23 · `3`→25 · `A`–`D`→`theory/approximations.tex`
-§`sec:othernotions` · `rule N`→22–25.
+**S9. Compare** with exact T over S2's (n, depth, ε) range. Before any fit, switch off one
+approximation at a time.
+*Test:*
+- Residual decaying geometrically in depth → S6.
+- Flat in depth → S3 or S5.
+- Flat in n but moving with ε → S7.
 
-Verification material formerly here is not lost. `0.4`'s sign rule is
-`approximations.tex` `prop:signrule`; `0.8`'s `[GUARD]`/`[VERIFIED]` rule is
-`theory/README.md`; `Phase 0`/`0b`'s oracle and corruption gates, and the
-route-overlap, curve-floor and vary-`q` gates, are `CONVENTIONS.md` §11. The
-rest is in the archive.
+An unresolved cluster can mimic any of these, so check S2's local rate first. If the
+residuals shrink with n, deliver.
+*Out:* one formula per cell, with no brackets or bounds. Attach its working order of
+limits, the range compared, the tags, the assumptions, and what is open. Star unsettled
+regimes.
+
+*Earlier numberings: `_agents/planner/PATTERN-archive-2026-11-07.md` (25 bullets, e.g.
+`PATTERN 15`) and `_agents/planner/PATTERN-archive-2026-09-01.md` (sections). Each opens
+with a map to these steps.*

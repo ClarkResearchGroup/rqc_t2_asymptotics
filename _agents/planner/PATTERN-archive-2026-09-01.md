@@ -1,3 +1,17 @@
+# Map from this archive's section numbers to the current PATTERN.md steps
+
+*Added 2026-11-07, when `PATTERN.md` became steps S1–S9. The intermediate 25-bullet version
+is `_agents/planner/PATTERN-archive-2026-11-07.md`.*
+
+`0.1`→S1 · `0.2`→S3 · `0.3`→S5, S6 · `0.5`→S3, S9 · `0.6`→S1, S2 · `0.7`, `1.1`–`1.3`→S2 ·
+`2.1`, `2.2`→S3 · `2.3`–`2.5b`→S5, S6 · `2.6`, `2.7`→S4, S5 · `2.8`, `2.9`, `3`→S9 ·
+`A`–`D`→`theory/approximations.tex` `sec:othernotions` · rules 1, 11→S3 · rule 2→S9 ·
+rule 6→S6 · rules 4, 15, 21→`CONVENTIONS.md` §11 · other rules: this archive only.
+`0.4` (sign rule) is `approximations.tex` `prop:signrule`. `0.8` and `Phase 0`/`0b` are in
+`theory/README.md` and `CONVENTIONS.md` §11.
+
+---
+
 # PATTERN — how to work a (family, notion) cell
 
 *Living document. A procedural playbook: the order to run numerical

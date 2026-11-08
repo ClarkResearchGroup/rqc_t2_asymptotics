@@ -46,11 +46,11 @@ if _ROOT not in sys.path:
 
 from families.graphs.tree.shape_lumped import build_tree, subtree_vertices   # noqa: E402
 from families.graphs.tree.dual_qsd import compute_qsd, W1                     # noqa: E402
+from families.graphs.tree.mu_ref import MU                                    # noqa: E402
 
 RESULTS_DIR = os.path.join(_HERE, 'results', 'fill_moment')
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
-MU = {2: 0.3392, 3: 0.55237, 4: 0.67173, 8: 0.8497}
 
 
 def mask_of(vertices):

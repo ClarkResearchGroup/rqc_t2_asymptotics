@@ -16,7 +16,7 @@ from scipy.stats import gamma
 from scipy.optimize import brentq
 from shape_lumped import build_tree
 
-MU = {2: 0.3363, 3: 0.55237, 4: 0.67173, 8: 0.8497}   # exact large-n gaps (q_sweep, wall notes)
+from mu_ref import MU   # exact large-n gaps, reference/mu_series.json
 
 def leaf_distances(n, v):
     edges, *_ = build_tree(n); adj = {i: [] for i in range(n)}

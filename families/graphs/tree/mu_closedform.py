@@ -18,12 +18,10 @@ with S ranging over subsets of the E = n-1 edges, S = empty deleted (it is
 absorbing), d(v) the incident-edge set of vertex v, deg_S(v) = |S n d(v)|.
 mu_1 = the smallest eigenvalue of A on this space; mu(q) = lim_h mu_1(h).
 
-Exact values used throughout (from wall_reformulation_notes.md "mu_1 data",
-q=2,3,4 columns, and its Aitken extrapolate for q=2):
+Exact values used throughout: MU from reference/mu_series.json
+(exact_large_n_mu, TTN-DMRG at n=255; see ttn_dmrg_tight.md):
 
-    mu(2) = 0.3363 +/- 0.001      (Aitken; n=7,15,31 = .3443,.3331,.3377)
-    mu(3) = 0.55237               (Aitken on n=7,15,31)
-    mu(4) = 0.67173               (Aitken on n=7,15,31)
+    mu(2) = 0.33777405, mu(3) = 0.55230701, mu(4) = 0.67173073
 
 PART 1 -- exact small trees.
 n=3 (single cherry, E=2) is diagonalised symbolically: mu_1 = 1 - p exactly,
@@ -68,6 +66,8 @@ PART 3 -- candidate closed forms, checked against mu(2,3,4) above.
 import math
 import numpy as np
 import sympy as sp
+
+from mu_ref import MU
 
 
 # --------------------------------------------------------------- the chain
@@ -137,7 +137,7 @@ def part1():
     print("  n=7 (E=6, dim 63): a full symbolic minimal polynomial over Q(q)")
     print("  needs the ~21-orbit automorphism lumping the notes describe; not")
     print("  pursued here (see module docstring) -- part 3's empirical fit")
-    print("  already matches the exact n=7/15/31 Aitken limit to 0.1-0.4%.")
+    print("  already matches the exact large-n mu (reference/mu_series.json) to <0.2%.")
 
 
 # ------------------------------------------------------ PART 2: fragments
@@ -145,7 +145,7 @@ def part2():
     print("=" * 70)
     print("PART 2: local leaf-cluster / cavity fragments")
 
-    true_mu = {2: 0.3363, 3: 0.55237, 4: 0.67173}
+    true_mu = {q: MU[q] for q in (2, 3, 4)}
 
     # ---- cherry (E=2 dynamical: e1=u-c1, e2=u-c2), apex u
     print("\n-- cherry (apex u, 2 leaves), boundary = edge above u --")
@@ -210,7 +210,7 @@ def part2():
 def part3():
     print("=" * 70)
     print("PART 3: candidate closed forms vs exact mu(q)")
-    true_mu = {2: 0.3363, 3: 0.55237, 4: 0.67173}
+    true_mu = {q: MU[q] for q in (2, 3, 4)}
     qs = [2, 3, 4]
 
     def report(name, f):

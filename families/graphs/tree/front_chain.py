@@ -38,7 +38,7 @@ from scipy.sparse import lil_matrix, diags
 from scipy.sparse.linalg import expm_multiply
 from scipy.optimize import brentq
 
-MU = {2: 0.3363, 3: 0.55237, 4: 0.67173, 8: 0.8497}
+from mu_ref import MU
 
 
 def rates(q):

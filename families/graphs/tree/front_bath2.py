@@ -38,7 +38,7 @@ import scipy.sparse.linalg as spla
 from scipy.sparse.linalg import expm_multiply
 from scipy.optimize import minimize_scalar
 
-MU = {2: 0.3392, 3: 0.55237, 4: 0.67173, 8: 0.8497}
+from mu_ref import MU
 VSTAR_BARE = {2: 6.448, 8: 2.835}  # smoothing.py, r=infinity closed form
 TREE_INCR = {2: 8.5, 8: 4.5}       # exact-tree leaf-probe per-doubling incr, n<=31
 

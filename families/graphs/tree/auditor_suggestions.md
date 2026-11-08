@@ -67,7 +67,7 @@ itself an n=8-specific artifact before generalizing further.
 `truemax.py --dense 15 16` computes the same-sector `T_reach` exactly
 (dense propagation, not the amplitude proxy) for the 3-label candidate
 family at n=16: all-zero = 330.87, single-zero-at-last-site = 330.16,
-single-zero-at-root = 259.11, vs. the max-over-single-zero-sites value of
+single-zero-at-root [corrected 2026-11-08, F-tree-3: really single-zero at leaf n-1] = 259.11, vs. the max-over-single-zero-sites value of
 289.64 already on disk. The exact `T_reach` ratio is **1.14x**
 (330.87/289.64) — nowhere near the 132x amplitude-proxy ratio. Confirms the
 auditor's own caveat: Method B's `ratio_max/probe` is an amplitude-space
@@ -142,13 +142,13 @@ the n=16 same-sector entry in `exact_addstrong_maxsite.json` as final.
    n=12, 15/0 at n=16), independently confirmed by reading
    `results/rank8_maxsite_n{12,16}.json` directly rather than trusting the
    working-notes table. At n=20 the rank-8-selected site (`8`, internal,
-   depth 3, mixed sector) is internally consistent with the algorithm (uses
+   depth 3, mixed sector [corrected 2026-11-08, F-tree-3: label bit 8 is vertex 11, a leaf at depth 3; the 'internal' was the reversed vertex])  is internally consistent with the algorithm (uses
    the same b-independent `W`/`lam` eigenbasis solved once at the fixed
    probe, per `argmax_check.py`'s Method B derivation, applied via the
    closed-form `c_r(b)` — I traced this formula and it does not depend on
    which site was used to seed the Lanczos solve, so re-using one `eigen_
    model` solve across all `n` candidate sites is sound). **What I could
-   not check:** whether the root-to-internal switch seen at n=17-21 is
+   not check:** whether the root-to-internal switch seen at n=17-21 [corrected 2026-11-08, F-tree-3: no such switch: the argmax is a leaf at every n; it was a labelling artifact] is
    physical or a rank-8 selection artifact, because the exact route has no
    data past n=16 (the stated `dense_2n` wall) to compare against — this is
    an open gap, not a checked-and-passed item, and should be recorded as
@@ -204,7 +204,7 @@ the n=16 same-sector entry in `exact_addstrong_maxsite.json` as final.
 site<->bit convention against the existing route's.  Verified by direct
 numerical experiment, not by reading.*
 
-### [correctness] F-tree-3 — every per-site ROLE/DEPTH annotation on record is attributed to the reversed vertex — OPEN
+### [correctness] F-tree-3 — every per-site ROLE/DEPTH annotation on record is attributed to the reversed vertex — RESOLVED 2026-11-08 (tree drivers index roles by `n-1-site`, rows carry `*_vertex`, stored JSONs relabelled, `truemax` candidates renamed `single_zero_leaf`/`single_one_leaf`; random_regular fixed 2026-11-07)
 
 **Where:** `families/graphs/tree/exact_addstrong.py`, `single_zero_label`
 (clears flat bit `site`) joined with `roles[site]` from

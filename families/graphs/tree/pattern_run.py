@@ -10,6 +10,9 @@ affordable under the 600s wall cap:
   mixed / all_zero                        -- same-sector's true argmax shape,
                                              also a mixed-sector candidate
   same  / single_zero @ site 0 (root)     -- the reported single-zero probe
+                                             (shape_lumped bit-v=vertex-v
+                                             convention: site 0 IS the real
+                                             root; unaffected by F-tree-3)
   same  / all_zero                        -- same sector's TRUE argmax
                                              (`auditor_suggestions.md`,
                                              `working_notes.md`: same-sector
@@ -823,6 +826,10 @@ def build_formula_block(result, merged):
                      '2-parameter log2(n) fit cannot separate from a '
                      'constant (finite-size/boundary terms at small n).'),
         ),
+        # NOTE: key name 'same_single_zero_root' is historical (stored outputs
+        # use it). Site 0 here is the true root (shape_lumped convention), so
+        # the name is accurate for this script; F-tree-3 concerns only the
+        # exact_addstrong/rank8/truemax drivers, where '(1<<n)-2' is a leaf.
         same_single_zero_root=dict(
             formula="T = (n-1)/mu * [ln(1/eps) + c']",
             fit=same_root,

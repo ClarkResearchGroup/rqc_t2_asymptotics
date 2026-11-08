@@ -75,8 +75,11 @@ CELL = ('tree', 'edge_averaged')
 
 
 def candidate_labels(n):
-    return dict(all_zero=0, single_zero_root=(1 << n) - 2,
-                single_zero_last=1)
+    # Vertex v is bit n-1-v: (1<<n)-2 clears bit 0 = vertex n-1, a LEAF; label 1
+    # sets only bit 0, i.e. a single ONE at that leaf. (These were named
+    # single_zero_root / single_zero_last until 2026-11-08, F-tree-3.)
+    return dict(all_zero=0, single_zero_leaf=(1 << n) - 2,
+                single_one_leaf=1)
 
 
 def label_desc(b, n):

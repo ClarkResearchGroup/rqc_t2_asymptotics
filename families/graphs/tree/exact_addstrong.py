@@ -79,7 +79,9 @@ def probe_row(b, n):
 
 def single_zero_label(n, site):
     """ `b_site(k) = ((1<<n)-1) ^ (1<<k)`, the label with exactly bit `k`
-    clear. Same convention as `random_regular.exact_addstrong`. """
+    clear. Same convention as `random_regular.exact_addstrong`. Bit `k` is
+    graph VERTEX `n-1-k` (`shared/orbits.py` BIT CONVENTION), so `site` here
+    is a bit index; per-site rows carry the vertex separately (F-tree-3). """
     return ((1 << n) - 1) ^ (1 << site)
 
 
@@ -161,9 +163,11 @@ def maxsite_row(mod, n, sector, tmax=TMAX, time_budget=580.0):
     Ecols = np.stack(Es, axis=0)          # (len(Ts), L)
     Treach = _depth_to_reach_cols(Ts, Ecols, EPS)
     roles = mod.site_roles(n, d=D)
-    per_site = [dict(site=site, b_int=int(b_list[site]),
+    per_site = [dict(site=site, vertex=n - 1 - site,
+                     b_int=int(b_list[site]),
                      b=probe_row(int(b_list[site]), n),
-                     role=roles[site]['role'], depth=roles[site]['depth'],
+                     role=roles[n - 1 - site]['role'],
+                     depth=roles[n - 1 - site]['depth'],
                      T_reach_0_001=(None if Treach[site] < 0
                                     else float(Treach[site])),
                      eps_final=float(Ecols[-1, site]))
@@ -173,14 +177,16 @@ def maxsite_row(mod, n, sector, tmax=TMAX, time_budget=580.0):
         argmax = max(reached, key=lambda r: r['T_reach_0_001'])
         max_over_sites = argmax['T_reach_0_001']
         argmax_site = argmax['site']
+        argmax_vertex = argmax['vertex']
         argmax_role = argmax['role']
         argmax_depth = argmax['depth']
     else:
         max_over_sites = None
         argmax_site = None
+        argmax_vertex = None
         argmax_role = None
         argmax_depth = None
-    site0 = per_site[0]['T_reach_0_001']       # site 0 == the root
+    site0 = per_site[0]['T_reach_0_001']       # bit 0 == vertex n-1, a LEAF
 
     return dict(
         n=n, d=D, sector=sector, eps=EPS,
@@ -188,7 +194,8 @@ def maxsite_row(mod, n, sector, tmax=TMAX, time_budget=580.0):
         T_final=int(Ts[-1]), eps_final_max=float(Ecols[-1, :].max()),
         T_reach_site0=site0,
         T_reach_max_over_sites=max_over_sites,
-        argmax_site=argmax_site, argmax_role=argmax_role,
+        argmax_site=argmax_site, argmax_vertex=argmax_vertex,
+        argmax_role=argmax_role,
         argmax_depth=argmax_depth,
         spread=(None if site0 is None or max_over_sites is None
                else max_over_sites - site0),

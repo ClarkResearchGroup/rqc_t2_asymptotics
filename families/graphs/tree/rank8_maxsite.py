@@ -119,7 +119,9 @@ def rank8_maxsite(n, sector, k=K_PAIRS, ncv=None):
         max_resid=float(base.resid.max()),
         argmax_site=int(argmax_site), argmax_b_int=int(argmax_b),
         argmax_b=probe_row(int(argmax_b), n),
-        fixed_site=0, fixed_b_int=int(b_list[0]),
+        # `*_site` is a bit index k; the graph vertex is n-1-k (F-tree-3).
+        argmax_vertex=int(n - 1 - argmax_site),
+        fixed_site=0, fixed_vertex=int(n - 1), fixed_b_int=int(b_list[0]),
         T_reach_argmax_site=T_argmax,
         T_reach_fixed_site=T_fixed,
         spread=(None if T_argmax is None or T_fixed is None
@@ -131,7 +133,8 @@ def rank8_maxsite(n, sector, k=K_PAIRS, ncv=None):
 
 
 def site_diagnostics(n, site):
-    """ ROLE (root/internal/leaf) and depth from `ensemble.site_roles` --
+    """ `site` is a graph VERTEX (vertex v = bit n-1-v), not a bit index.
+    Records ROLE (root/internal/leaf) and depth from `ensemble.site_roles` --
     the tree-specific analogue of `random_regular.rank8_maxsite`'s
     eccentricity/local-girth diagnostics (a tree has no interior cycles, so
     local girth is undefined; role and depth are the natural per-site
@@ -153,9 +156,9 @@ def main():
     for sector in ('same', 'mixed'):
         row = rank8_maxsite(args.n, sector, k=args.k)
         row['argmax_diagnostics'] = site_diagnostics(args.n,
-                                                      row['argmax_site'])
+                                                      row['argmax_vertex'])
         row['fixed_diagnostics'] = site_diagnostics(args.n,
-                                                     row['fixed_site'])
+                                                     row['fixed_vertex'])
         rows[sector] = row
         print(f'n={args.n:3d} {sector:5s} '
               f'argmax_site={row["argmax_site"]:3d} '

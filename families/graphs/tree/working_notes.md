@@ -23,6 +23,8 @@ Task: incomplete binary tree (d=2), no seed (one canonical graph per n).
 
 ### T/n (max over sites, max over sectors), argmax site role/depth, route, wall
 
+**[corrected 2026-11-08, F-tree-3: the role/depth columns in both tables below were attributed to the reversed vertex (site k read as vertex k, truly n-1-k). Corrected argmax role/depth for the sector with max T (mixed), from the regenerated JSONs: ALWAYS leaf; depth = 2,1,2,2,3,2,2,2,3,3,3,3,4 for n=4..16 and 3,3,4,3,4 for n=17..21. The 'root, depth 0' and 'internal' entries below are wrong. All T/n values are unaffected.]**
+
 | n  | T/n same | T/n mixed | T/n max | argmax role (sector w/ max T) | depth | route | wall (both sectors) |
 |----|---------:|----------:|--------:|-------------------------------|------:|-------|---------------------:|
 |  4 |   9.976 |   13.127 | 13.127 | root      |     0 | exact (dense_2n_maxsite) |   0.9s |
@@ -61,7 +63,7 @@ SAME: true argmax is NOT single-zero at any `n` checked -- it is a
 near-all-zero label (weight `n-1`: every site projected to `0` except
 exactly one), running well above the fixed single-zero probe:
 
-| n  | true_max (all labels) | probe (fixed site 0) | ratio | argmax label |
+| n  | true_max (all labels) | probe (fixed `b=(1<<n)-2` = single-zero at vertex n-1, a LEAF; header said 'site 0') | ratio | argmax label |
 |----|------------------------:|------------------------:|------:|---------------|
 | 8  | 154 | 90  | 1.71 | weight-6 (zeros at [0,1,2,3,4,5]) |
 | 10 | 193 | 137 | 1.41 | weight-9 (zeros at [0,1,2,3,4,5,7,8,9]) |
@@ -207,7 +209,7 @@ argmax_check: 2 row(s) written to `families/graphs/tree/results/argmax_check.jso
 already run, data on disk at `results/truemax.json`, 24 rows: 3 candidates
 x 2 sectors x 4 route/n combos + n=15,16 dense). Candidate family per
 `candidate_labels(n)`: all-zero, single-zero-at-root (`b=(1<<n)-2`),
-single-zero-at-last-site (`b=1`). Re-read against `results/argmax_check.json`
+single-zero-at-last-site (`b=1`) [corrected 2026-11-08, F-tree-3: `(1<<n)-2` is single-zero at vertex n-1, a LEAF, not the root; `b=1` is a single-ONE label at that leaf, not single-zero. Now named single_zero_leaf / single_one_leaf in truemax.py.] Re-read against `results/argmax_check.json`
 (Method A exhaustive at n=4..12, partial at n=13,14; Method B amplitude-proxy
 at n=16..21) for consistency. Summary table, T_reach(1e-3), true max over
 all labels vs. max over single-zero sites only (`exact_addstrong_maxsite.
@@ -225,8 +227,8 @@ json`):
 | 13 | mixed  | 316 (PARTIAL, 3584/8192=43.75% scanned, timed out) | 400.43 (single-zero-site max EXCEEDS the partial-scan true-max) | n/a | weight-2: zeros at [0,2] -- anomalous, does not fit the single-zero pattern, but likely an artifact of the incomplete scan (see verdict below) |
 | 14 | same   | 288 (PARTIAL, 2048/16384=12.5% scanned, timed out) | 243.61 | 1.18 (not certified) | all-zero (weight `n`) -- the argmax the n=8..13 trend was approaching |
 | 14 | mixed  | 280 (PARTIAL, 2048/16384=12.5% scanned, timed out) | 434.43 (single-zero-site max EXCEEDS the partial-scan true-max) | n/a | weight-4: zeros at [0,1,2,3] -- also anomalous; not certified |
-| 16 | same   | 330.87 (exact, 3-candidate family, all-zero wins) | 289.64 | 1.14 | all-zero (weight `n`); single-zero-at-last-site is a near-tie at 330.16 |
-| 16 | mixed  | 545.13 (exact, 3-candidate family, single-zero-root wins) | 545.13 | 1.00 | weight-1: single-zero at site 15 (root) -- matches max-over-sites exactly |
+| 16 | same   | 330.87 (exact, 3-candidate family, all-zero wins) | 289.64 | 1.14 | all-zero (weight `n`); single-zero-at-last-site is a near-tie at 330.16 [corrected 2026-11-08, F-tree-3: this is the single-ONE-at-leaf label, i.e. the weight-(n-1) near-all-zero type]|
+| 16 | mixed  | 545.13 (exact, 3-candidate family, single-zero-root wins) | 545.13 | 1.00 | weight-1: single-zero at site 15 (root) [corrected 2026-11-08, F-tree-3: vertex 15 is a LEAF (depth 4); 'root' was the candidate name] -- matches max-over-sites exactly |
 
 **Verdicts:**
 
@@ -248,7 +250,7 @@ json`):
    growing**: 8: 1.15, 10: 1.12, 12: 1.22, 16: 1.14 (13,14 uncertified,
    partial-scan only). No clean trend -- fluctuates in the 1.1-1.2x band
    through n=16, not diverging. (Using the alternative denominator of the
-   single FIXED probe site rather than the max-over-sites value, the ratio
+   single FIXED probe site [corrected 2026-11-08, F-tree-3: that probe is a LEAF (vertex n-1), not the root] rather than the max-over-sites value, the ratio
    is 1.71/1.41/1.38 at n=8/10/12, decreasing -- also not growing. Either
    way, no evidence of divergence through n=16.)
 
@@ -268,7 +270,7 @@ json`):
    for `mixed` -- consistent with the 3-label candidate family
    (`truemax.py`) containing the true argmax's *type* even where it isn't
    literally one of the 3 labels at every n (the top-5 same-sector labels
-   at n=16 are weight-15/13, not exactly all-zero or single-zero-last, but
+   at n=16 are weight-15/13, not exactly all-zero or single-zero-last [single-ONE at a leaf, F-tree-3], but
    close neighbors in Hamming weight -- the candidate family is a good but
    not perfect proxy past n=14).
 

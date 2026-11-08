@@ -66,7 +66,7 @@ node has both a parent and up to `d` children, a leaf has a parent and no
 children. So which site an `additive_strong` query probe sits on matters
 here exactly as it does for `random_regular` -- `exact_addstrong.py`'s
 per-site sweep records the site's role (root / internal / leaf) and depth
-alongside every `T_reach`. `argmax_check.py` (Method A, `n = 8, 10, 12`,
+alongside every `T_reach` (before the 2026-11-08 F-tree-3 fix those annotations named the reversed vertex `n-1-k`; the stored JSONs are regenerated). `argmax_check.py` (Method A, `n = 8, 10, 12`,
 both sectors) checked whether the argmax label over the FULL `2^n` label
 set is even a single-zero label before trusting a single-zero max-over-sites
 sweep as the reporting convention. Verdict: **sector-dependent**. In the
@@ -83,7 +83,7 @@ identity), running **1.15-1.38x** larger than the max-over-single-zero-sites
 value (`n=8`: 154 vs 133.5, 1.15x; `n=10`: 193 vs 171.9, 1.12x; `n=12`: 249
 vs 204.7, 1.22x) and by `n=15,16` the true argmax (checked over a
 three-label candidate family: all-zero, single-zero-at-root,
-single-zero-at-last-site, since a full `2^n` sweep is no longer affordable)
+single-zero-at-last-site, since a full `2^n` sweep is no longer affordable; see `auditor_suggestions.md` F-tree-3: those names are historical -- the 'root' label is a leaf and the 'last-site' label is single-ONE)
 is the all-zero label itself, still above the max-over-single-zero-sites
 value (`n=16`: 330.9 vs 289.6, 1.14x) -- so the same-sector max-over-single-
 zero-sites numbers on disk are a LOWER BOUND on the true same-sector
@@ -286,7 +286,7 @@ sector-dependent, and the previously plotted mixed-sector curve above
   under the true same-sector max at `n=8,10,12`.
 - True-max-over-all-labels, extended past the exhaustive-sweep range
   (`truemax.py`, candidate family {all-zero, single-zero-at-root,
-  single-zero-at-last-site}): exact at `n=15,16`, rank-8 at `n=17..21`, on
+  single-zero-at-last-site} -- historical names, F-tree-3: really single-zero at leaf n-1 and single-ONE at leaf n-1): exact at `n=15,16`, rank-8 at `n=17..21`, on
   disk (`results/truemax.json`). Confirms the mixed-sector argmax stays
   single-zero and the same-sector argmax stays all-zero (or
   near-all-zero) through `n=16`. See "Non-vertex-transitivity" above and
@@ -317,10 +317,11 @@ sector-dependent, and the previously plotted mixed-sector curve above
   asymptote and the local 1e-3..1e-4 rate (0.309) is below the gap (0.336).
   Open: derivation of `mu`, `a`, `c`; same-sector all-zero amplitude may drift
   slowly with `n`.
-- OPEN correctness finding F-tree-3 (`auditor_suggestions.md`): every
-  per-site role/depth annotation produced by `exact_addstrong.py` and
-  `rank8_maxsite.py` names the reversed vertex. Values unaffected, labels
-  wrong. `shape_lumped.py` is not affected.
+- F-tree-3 (`auditor_suggestions.md`), RESOLVED 2026-11-08: `exact_addstrong.py`
+  and `rank8_maxsite.py` now attribute role/depth to vertex `n-1-site` and
+  record `*_vertex`; stored JSONs relabelled. Corrected: over single-zero
+  labels the mixed-sector argmax is always a leaf and the same-sector argmax
+  the root (`n >= 5`). Values were never affected.
 
 ## File index
 
@@ -333,7 +334,7 @@ sector-dependent, and the previously plotted mixed-sector curve above
   `results/rank8_maxsite_n<n>.json`.
 - `truemax.py` -- true max over ALL `2^n` labels (both sectors), extending
   the exhaustive Method-A argmax check past `n=12` via a 3-label candidate
-  family (all-zero, single-zero-at-root, single-zero-at-last-site), exact
+  family (all-zero, single-zero-at-root, single-zero-at-last-site -- historical names; really single-zero at leaf `n-1` and single-ONE at leaf `n-1`, F-tree-3), exact
   at `n=15,16` and rank-8 at `n=17..21`; writes `results/truemax.json`.
 - `spectral.py` -- top eigenvalues (ARPACK) and Arnoldi mode amplitudes of the
   exact shape-lumped layer; rank-`k` `T_reach` predictions vs exact; writes

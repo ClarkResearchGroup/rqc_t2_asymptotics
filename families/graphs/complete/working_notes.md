@@ -2630,3 +2630,54 @@ verified `n = 16..80`, `q = 2`. `A1_LICENSED = True`: `[D]`, theorem
 (`lem:palindrome(3)`), not a measurement, unbounded range in `n`/`T`/`q`.
 `same_max_over_h0_peak` and `same_argmax_h_at_T1` (new diagnostic fields):
 `[V]`, same range.
+## 2026-08-31 — the half-A tie count was in the wrong unit (F49's shape, here)
+
+`relative_strong.py` assigned the key `tie_count_labels` from **two different
+quantities in one file**, separated by a class multiplicity:
+
+- `stage_collapse` (half A) set it from `pair_functional`'s per-row reduction,
+  i.e. the count of **columns `a` tied within the winning row `b`** — `1` at
+  every one of the 30 recorded cells;
+- `stage_which_diagonal` (half B) set it from `C(n, h)`, a genuine **label**
+  count — `1, 12, 16, 24, 32, 48`, and printed as *"ties N weights = M
+  labels"*.
+
+That is `perfect_matching`'s **F49** exactly (*"the recorded tie count on the
+relative-strong argmax is the COLUMN count, and it is quoted as if it were the
+label-pair count"*), on a different file, and `PATTERN.md` rule 11 and §C 2.1
+now require the unit on the field. Fixed by naming the two apart and recording
+the number the half-A claim is actually about.
+
+**The claim is about a class, so the pair count is the one that carries it.**
+Measured exhaustively over all `2^n x 2^n` entries at the global max:
+
+| sector | n=4 | n=6 | n=8 |
+|---|---|---|---|
+| mixed, every `T` | **4** | **6** | **8** |
+| same-sign, `T=1` | 1 | 1 | 1 |
+| same-sign, `T>=2` | 4 then 6, 6 | 6, 6 then 15 | 8, 8 |
+
+The mixed count is `n` at every cell — the weight-1 Pauli class, which is the
+multiplicity that licenses the `S_n` lumping, and the `1` on record said the
+opposite. Same-sign moves with depth (`1`, then `n`, then `C(n,2)`); it is not
+a fixed function of `n`, which is the reason a single unlabelled integer here
+cannot be read. Every tied entry is on the diagonal at every cell, consistent
+with half A.
+
+**Nothing recorded was numerically wrong** — the `1` is a correct column count
+— and no downstream gate, test or figure reads this JSON, so nothing was
+computed from the wrong reading. The defect was the name.
+
+What changed: `_pair_and_diagonal` returns both counts; `collapse` rows carry
+`tie_count_cols`, `tie_count_pairs` and a `tie_unit` string; `which_diagonal`
+carries `tie_unit` in `additive.json`'s wording (*"query weights h (n+1 of
+them); the same argmax is C(n,h) labels"*) and keeps `tie_count_weights` /
+`tie_count_labels`, which were already distinct and already right. Both prints
+now name the unit — half B's mixed branch said `ties 1 =` where its same-sign
+branch said `ties 1 weights =`. `reference/relative_strong.json` regenerated,
+**2.7 s**; only the tie keys and `cost_seconds` moved. Suite 421 passed / 10
+skipped.
+
+F49 itself stays OPEN: its named locations are `perfect_matching`'s
+`theory.tex` `sec:f-relstrong` and `shared/notions.py` `notions_at_depth`, and
+neither is touched here.

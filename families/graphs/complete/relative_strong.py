@@ -99,6 +99,25 @@ def _pair_and_diagonal(Kt, H):
     generalized Choi spectrum.  Including it exercises the reference at the one
     label where a closed form is most likely to be wrong; the caller asserts
     the zero.
+
+    TWO TIE COUNTS COME BACK AND THEY ARE DIFFERENT INTEGERS (rule 11, section
+    C 2.1).  `pair_functional` reduces per ROW, so its `ties[b]` counts the
+    COLUMNS `a` tied within the winning row `b` -- here `1` at every cell.  The
+    number the half-A claim is about is the count of label PAIRS `(b, a)` tied
+    at the GLOBAL max, and it is not `1`: measured here it is `n` at every
+    mixed cell (`4, 6, 8` at `n = 4, 6, 8`, the weight-1 Pauli class), and in
+    the same-sign sector it is `1` at `T = 1` and then `n` or `C(n,2)`
+    depending on depth (`6` and `15` are the `C(n,2)` at `n = 4, 6`).  Both
+    numbers are correct and neither is the other; quoting the column count
+    under a label name is a live audit finding (`perfect_matching` F49), not a
+    hypothetical, and this file carried it.
+
+    The global count is formed here rather than in `shared/` because it is a
+    reduction over the whole array and `pair_functional`'s contract is row-wise
+    -- the same reason the diagonal above is formed here.  `H > 0` is
+    `pair_functional`'s own `closed_form` support mask, and off-support entries
+    contribute `|1 - 1| = 0` there and `0` here, so the two agree entry by
+    entry.
     """
     val, col, at, ties = NO.pair_functional(Kt, H, reference='closed_form')
     N = Kt.shape[0]
@@ -107,7 +126,12 @@ def _pair_and_diagonal(Kt, H):
     diag = np.zeros(N)
     diag[sup] = np.abs(Kt[rows, rows][sup]/H[rows, rows][sup] - 1.0)
     b = int(np.argmax(val))
-    return (float(val.max()), float(diag.max()), b, int(col[b]), int(ties[b]),
+    p = float(val.max())
+    supP = H > 0
+    dev = np.zeros(H.shape, float)
+    dev[supP] = np.abs(Kt[supP]/H[supP] - 1.0)
+    tie_pairs = int(np.count_nonzero(dev >= p - NO.TIE_TOL*max(abs(p), 1.0)))
+    return (p, float(diag.max()), b, int(col[b]), int(ties[b]), tie_pairs,
             float(at[b]), val, diag)
 
 
@@ -136,12 +160,18 @@ def stage_collapse(verbose=True):
             H = K.haar_kernel(n, q, sector)
             for T in depths:
                 Kt = phase0.production_kernel(n, q, sector, depth=T)
-                p, d, b, col, ties, at, val, diag = _pair_and_diagonal(Kt, H)
+                p, d, b, col, tcols, tpairs, at, val, diag = \
+                    _pair_and_diagonal(Kt, H)
                 rec = dict(n=n, q=q, sector=sector, T=T, pair_max=p,
                            diag_max=d, ratio=float(p/d) if d > 0 else None,
                            residual=float(p - d), argmax_b=b,
                            argmax_col=col, on_diagonal=bool(col == b),
-                           tie_count_labels=ties,
+                           tie_count_cols=tcols, tie_count_pairs=tpairs,
+                           tie_unit='tie_count_cols is columns a tied within '
+                                    'the argmax row b; tie_count_pairs is '
+                                    'label PAIRS (b,a) tied at the global max '
+                                    '-- the class the half-A claim is about, '
+                                    'and a different integer',
                            pi_argmax_over_pi_max=at)
                 if sector == 'mixed':
                     # Section 0.6 item 5, asserted rather than excluded.  The
@@ -162,9 +192,17 @@ def stage_collapse(verbose=True):
                     (f'the global pair max is NOT on the diagonal at n={n} '
                      f'q={q} {sector} T={T}: {p} vs {d}')
             if verbose:
+                mine = [r for r in out if r['n'] == n and r['q'] == q
+                        and r['sector'] == sector]
+                # BOTH tie counts, both named.  The columns run 1 everywhere
+                # and the pairs do not; printing only the first is how the
+                # column count came to be recorded under a label name.
                 print(f'  n={n} q={q} {sector:>5}: pair/diagonal = 1 to the '
                       f'last bit at T={list(depths)}, residual max '
-                      f'{max(abs(r["residual"]) for r in out if r["n"] == n and r["q"] == q and r["sector"] == sector):.1e}')
+                      f'{max(abs(r["residual"]) for r in mine):.1e}; ties '
+                      f'{[r["tie_count_cols"] for r in mine]} cols in the '
+                      f'argmax row = {[r["tie_count_pairs"] for r in mine]} '
+                      f'label pairs')
     return out
 
 
@@ -183,7 +221,8 @@ def stage_collapse_teeth(verbose=True):
         H = witness.haar_label_kernel(sector, n=3)
         for T in (4, 5, 6, 7):
             Kt = witness.moment_kernel(T, sector, n=3, G=G)
-            p, d, b, col, ties, at, val, diag = _pair_and_diagonal(Kt, H)
+            p, d, b, col, tcols, tpairs, at, val, diag = \
+                _pair_and_diagonal(Kt, H)
             r = float(p/d) if d > 0 else float('nan')
             out.append(dict(ensemble='witness/COE', n=3, sector=sector, T=T,
                             pair_max=p, diag_max=d, ratio=r,
@@ -212,7 +251,10 @@ def stage_which_diagonal(ns, q=2, verbose=True):
     out = []
     for n in ns:
         rec = dict(n=n, q=q, unit='eps_r = max over label pairs |K^T/pi - 1|',
-                   eps_unit='eps_r', by_sector={})
+                   eps_unit='eps_r',
+                   tie_unit='query weights h (n+1 of them); the same argmax '
+                            'is C(n,h) labels',
+                   by_sector={})
         # ONE depth for both sectors.  Reading each sector at the depth where
         # its OWN curve crosses a target and then comparing the two is a
         # comparison of two different experiments -- it returns "0.0 nats
@@ -253,7 +295,7 @@ def stage_which_diagonal(ns, q=2, verbose=True):
             print(f'  n={n:>3}: same h={s["argmax_h"]} (ties '
                   f'{s["tie_count_weights"]} weights = {s["tie_count_labels"]} '
                   f'labels, margin {s["margin_nats"]:.2f} nats) | mixed '
-                  f'h={m["argmax_h"]} (ties {m["tie_count_weights"]} = '
+                  f'h={m["argmax_h"]} (ties {m["tie_count_weights"]} weights = '
                   f'{m["tie_count_labels"]} labels, margin '
                   f'{m["margin_nats"]:.2f} nats, log10 pi/pimax '
                   f'{m["log10_pi_argmax_over_pi_max"]:.1f}); '

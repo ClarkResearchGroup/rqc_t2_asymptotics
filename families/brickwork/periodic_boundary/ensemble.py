@@ -332,7 +332,7 @@ LABEL_CLAIM = {
     'statistic': 'even-bond wall class: (sym, sym, ..., sym)',
     'representative': 'a = [0 0 ... 0] (the all-zeros collision label)',
     'tie_count': '2^(n/2), exactly tied',
-    'verified_n': (4, 10),
+    'verified_n': (6, 10),
     'verified_T': (14, 14),
     'q': (2,),
     'status': '[V] measured. NOT stated anywhere upstream -- the paper writes '

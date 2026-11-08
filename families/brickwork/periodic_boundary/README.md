@@ -95,8 +95,8 @@ Phase 0b, this family's layer word is its live wrong-rule corruption, caught at
   `n = 4`.** At `n = 4` the max is attained by `0101`/`1010` and the all-zeros
   label sits at ratio `0.1296`, at every depth including `T >= 4`. The claim's
   exceptions list already says the two cells agree at `n = 4` and the contrast
-  starts at `n = 6`; `LABEL_CLAIM['verified_n'] = (4, 10)` contradicts its own
-  exceptions list and should read `(6, 10)`. Flagged, not silently edited.
+  starts at `n = 6`; `LABEL_CLAIM['verified_n']` now reads `(6, 10)` to match its own
+  exceptions list (it read `(4, 10)` until 2026-11-07).
 - **The open cell's free-fermion product spectrum does NOT transfer.** That cell's
   whole nonzero block spectrum is exactly `{ prod_{j in S} mu_j^2 }` over subsets
   of `{1..floor(n/2)}`, multiplicity one. Here that form fails, and so do the two

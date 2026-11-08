@@ -80,10 +80,14 @@ exact_addstrong_maxsite.json`, `n <= 16`) and `rank8_maxsite.py`
 rank8_maxsite_n<n>_seed<seed>.json`, `n` up to `20`) agree with each other
 at `n=16` to within the routes' own rank-8-vs-exact tolerance (`<1%`), and
 both show the max-over-sites `T/n` running `0.1-6%` above the old fixed-site
-number, growing (noisily, seed-dependent) with `n`. The argmax site shows no
-detected correlation with eccentricity or local girth (both computed at
-`d=3`, since degree itself never varies) -- see `working_notes.md` for the
-per-instance table. The same-sector TRUE argmax (over all `2^n` labels, not
+number, growing (noisily, seed-dependent) with `n`. In the mixed sector the argmax
+vertex lies on a triangle (local girth 3) in 41/49 exact-route instances
+(`n=10..16`, base rate 45% of vertices) and 15/18 rank-8 instances
+(`n=16..22`, base rate 29%); in the same sector it is on a triangle less
+often than the base rate (12/49). Eccentricity shows no pattern. A site
+label is a BIT index `k`; the vertex is `n-1-k` (F-tree-3, fixed
+2026-11-07; earlier tables used the bit index as the vertex and reported no
+correlation) -- see `working_notes.md`. The same-sector TRUE argmax (over all `2^n` labels, not
 just single-zero) is the all-zero label, not a single-zero one, and is out
 of scope for `--maxsite`, which only ever compares the `n` single-zero
 labels against each other.

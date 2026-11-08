@@ -348,6 +348,10 @@ the agreement band of the exact max, not below it by any meaningful margin.
 and local girth -- shortest cycle through the site, via `rank8_maxsite.
 local_girth` -- are the site-varying quantities recorded instead)
 
+> **SUPERSEDED (2026-11-07, F-tree-3):** this table and the "no detected
+> correlation" conclusion below evaluated the diagnostics at vertex `k`
+> instead of vertex `n-1-k`. See the 2026-11-07 entry at the end of this file.
+
 `n=16`, all 4 seeds, exact route's argmax site vs the fixed site-0:
 
 | seed | sector | argmax site | ecc | local girth | fixed site ecc | fixed site local girth |
@@ -713,3 +717,29 @@ readings change; the numbers stand.
   Method B reads the probe's block, which does not contain the all-zero label. No conflict
   with the all-zero argmax of the exhaustive scans.
 
+
+
+---
+
+## 2026-11-07 -- site-index fix (F-tree-3) and the corrected argmax-site diagnostics
+
+`argmax_site` / `fixed_site` are bit indices `k` of the cleared bit; the graph
+vertex is `n-1-k` (`shared/orbits.py` BIT CONVENTION). `rank8_maxsite.main`
+passed `k` to `site_diagnostics` as a vertex. Fixed: rows now carry
+`argmax_vertex` / `fixed_vertex` and the diagnostics use them. The 24 stored
+`rank8_maxsite_n*.json` files (here and `results/overnight_2026-10-07/rr/`) had
+their diagnostic blocks recomputed in place; `T_reach_*`, `amp_*` and the
+maxima are unaffected (only which vertex the diagnostics describe changed).
+
+Corrected local girth of the argmax vertex [V, counts over stored instances, d=3]:
+
+| route | sector | girth 3 | 4 | 5 | 6 | N | base rate of girth-3 vertices |
+|---|---|---:|---:|---:|---:|---:|---:|
+| exact maxsite, n=10..16 | mixed | 41 | 8 | 0 | 0 | 49 | 0.45 |
+| exact maxsite, n=10..16 | same  | 12 | 21 | 11 | 5 | 49 | 0.45 |
+| rank-8, n=16..22 | mixed | 15 | 3 | 0 | 0 | 18 | 0.29 |
+| rank-8, n=16..22 | same  | 4 | 5 | 6 | 3 | 18 | 0.29 |
+
+So the mixed-sector max over single-zero sites sits on a triangle far more
+often than chance, and the same-sector max avoids triangles. This replaces
+the earlier "no detected correlation". Not yet explained.

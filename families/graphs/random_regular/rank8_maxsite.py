@@ -151,9 +151,12 @@ def rank8_maxsite(n, seed, sector, k=K_PAIRS, ncv=None):
         route='rank8_maxsite', t_solve_s=t_solve, wall_s=wall,
         lam=[float(x) for x in base.lam],
         max_resid=float(base.resid.max()),
-        argmax_site=int(argmax_site), argmax_b_int=int(argmax_b),
+        # `*_site` is the BIT index k of the cleared bit; the graph vertex is
+        # n-1-k (site i = bit n-1-i, `shared/orbits.py` BIT CONVENTION).
+        argmax_site=int(argmax_site), argmax_vertex=int(n - 1 - argmax_site),
+        argmax_b_int=int(argmax_b),
         argmax_b=probe_row(int(argmax_b), n),
-        fixed_site=0, fixed_b_int=int(b_list[0]),
+        fixed_site=0, fixed_vertex=int(n - 1), fixed_b_int=int(b_list[0]),
         T_reach_argmax_site=T_argmax,
         T_reach_fixed_site=T_fixed,
         spread=(None if T_argmax is None or T_fixed is None
@@ -195,7 +198,8 @@ def instance_graph(n, seed):
 
 
 def site_diagnostics(n, seed, site):
-    """ Degree is always `D=3` (regular), so record eccentricity and local
+    """ `site` is a graph VERTEX, not a bit index (vertex i = bit n-1-i; this
+    was passed the bit index until 2026-11-07, F-tree-3). Degree is always `D=3` (regular), so record eccentricity and local
     girth of `site` instead -- the two per-vertex quantities that CAN vary on
     a non-vertex-transitive instance. """
     G = instance_graph(n, seed)
@@ -226,12 +230,12 @@ def main():
     for sector in sectors:
         row = rank8_maxsite(args.n, args.seed, sector, k=args.k)
         row['argmax_diagnostics'] = site_diagnostics(
-            args.n, args.seed, row['argmax_site'])
+            args.n, args.seed, row['argmax_vertex'])
         row['fixed_diagnostics'] = site_diagnostics(
-            args.n, args.seed, row['fixed_site'])
+            args.n, args.seed, row['fixed_vertex'])
         rows[sector] = row
         print(f'n={args.n:3d} seed={args.seed} {sector:5s} '
-              f'argmax_site={row["argmax_site"]:3d} '
+              f'argmax_site={row["argmax_site"]:3d} (vertex {row["argmax_vertex"]}) '
               f'(ecc={row["argmax_diagnostics"]["eccentricity"]}, '
               f'local_girth={row["argmax_diagnostics"]["local_girth"]}) '
               f'T_reach(argmax)={row["T_reach_argmax_site"]!r} '

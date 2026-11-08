@@ -48,7 +48,7 @@ so loudly and put it in the family's own doc, not `theory/`.
 - **Shared theory only** in `theory/`. Family-specific material goes to
   `families/<family>/theory.tex`. When something turns out to generalise, move
   it up and leave a pointer — never a copy.
-- **120s cap** on any script. Project-wide.
+- **600s cap** on any script. Project-wide.
 - Source repo `../graph_t2_simplified` is **read-only**.
 - Two-tier discipline: derivations that went nowhere go in
   `_agents/theorist/log.md`; conclusions go in the `.tex`. Don't blur them.

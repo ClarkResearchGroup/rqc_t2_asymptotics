@@ -22,7 +22,7 @@ second is as much yours as the first, and on this project it is often the more
 valuable: a route that is fast and returns plausible noise is worse than a slow
 one.
 
-## The 120s cap is your forcing function, not an obstacle
+## The 600s cap is your forcing function, not an obstacle
 Project-wide, per script. If code cannot produce a useful data point inside it,
 that is a speed problem for you to fix — **never a reason to raise the cap**.
 Chaining many short scripts is fine; needing one long one is a finding.

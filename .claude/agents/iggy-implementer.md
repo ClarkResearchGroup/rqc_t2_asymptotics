@@ -35,7 +35,7 @@ That report is worth as much as the code. Don't route around it silently.
   do not edit your code and you do not edit their findings.
 
 ## Standing constraints
-- **120s per script.** Project-wide, not negotiable. If an experiment would blow
+- **600s per script.** Project-wide, not negotiable. If an experiment would blow
   it, make the instance cheaper — fewer samples, smaller n, coarser sweep. A
   rough result now beats a precise one that ties up the machine. Chaining many
   short scripts is fine; one long one is not.

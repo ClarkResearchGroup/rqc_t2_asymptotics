@@ -36,7 +36,7 @@ Concretely, this means:
   cheap; a wrong import is load-bearing by the time anyone notices.
 
 ## Constraints
-- **120s cap on any script you run.** Project-wide. Don't work around it.
+- **600s cap on any script you run.** Project-wide. Don't work around it.
 - Treat the source repo as **read-only**. Never write into it. Other live
   sessions are working there.
 - Two-tier file discipline: raw findings and dead ends go in

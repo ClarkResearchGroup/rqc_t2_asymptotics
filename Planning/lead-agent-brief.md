@@ -87,7 +87,7 @@ Once ready, the import job is:
 ## 5. Compute budget: local machine constraints
 
 Everything right now runs on your laptop, not a cluster. **Project-wide cap: no script
-runs longer than 120s.** Applies to every agent (Implementer, Auditors, ad hoc exploration)
+runs longer than 600s.** Applies to every agent (Implementer, Auditors, ad hoc exploration)
 and every phase, not just PCG — this isn't a PCG-specific rule.
 
 - If an experiment would blow the budget, the fix is a cheaper instance (fewer samples,
@@ -96,7 +96,7 @@ and every phase, not just PCG — this isn't a PCG-specific rule.
 - This doubles as a forcing function for the Speed Auditor once it's spun up (§7): if code
   can't produce a useful data point within budget, that's a speed problem to fix, not a
   reason to raise the cap.
-- Anything that structurally needs more than 120s — large system sizes, dense sweeps,
+- Anything that structurally needs more than 600s — large system sizes, dense sweeps,
   whatever "heavy" ends up meaning — is out of scope until cluster time is available. Don't
   work around the cap; wait for the resource that fits the job.
 - The cap is per script/process, not per task — a task can still chain many short scripts,

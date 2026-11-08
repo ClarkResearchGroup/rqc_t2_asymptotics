@@ -52,7 +52,7 @@ Plus, specific to here:
   claim. Dominant-label facts upstream each carry exceptions.
 
 ## Constraints
-- **120s cap** on any script. `../graph_t2_simplified` is **read-only**.
+- **600s cap** on any script. `../graph_t2_simplified` is **read-only**.
 - You do not edit the Implementer's code. You file findings; they apply them.
 - Report to the Manager (`SendMessage` to `main`).
 - Say plainly when you could not check something and why. An unchecked item

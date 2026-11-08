@@ -152,17 +152,17 @@ and a proof status tag. **The exceptions list is not optional** — see
 by inspection: *which route produced this number*. We answer it by construction
 — the route name is a field on every recorded value.
 
-## 4. The 120s cap as architecture
+## 4. The 600s cap as architecture
 
 The cap shapes the shared layer; it is not something the shared layer works
 around.
 
 - **Every sweep is a checkpointed loop over instances ordered cheapest-first**,
-  never a monolith. A 120s window always yields some usable rows; the next
+  never a monolith. A 600s window always yields some usable rows; the next
   window resumes. Chaining short scripts is allowed; needing hours is not.
 - **Estimate before running.** `budget.py` gives every long entry point a cost
   estimate and a dry-run mode, so a job that will not fit is known before it
-  starts rather than after 120s.
+  starts rather than after 600s.
 - **Heartbeat and incremental write.** Partial results are on disk before the
   process ends, however it ends.
 - **`cost_seconds` is a recorded field** on reference values (§7).
@@ -241,7 +241,7 @@ Every record carries, without exception:
 | `generated_by`, `code_version` | a stale value is detectable and reproducible |
 | `status` | `[V]` verified numerically / `[D]` derived / `[F]` fitted / `[I]` imported |
 | `tolerance` | the harness needs one, and it belongs with the value |
-| `cost_seconds` | makes the 120s cap visible in the data (§4) |
+| `cost_seconds` | makes the 600s cap visible in the data (§4) |
 
 **Cache keys are explicit**: `(function name, declared integer version, the
 argument tuple)`. Never a source hash, never a file location. If a function
@@ -270,7 +270,7 @@ architecture-search/percolation activity that is not in our scope, and 775 of
 the 804 files are `.npy`. Two further reasons to diverge: some of their tracked
 stores predate their current solvers and may not be reproducible, which makes
 them evidence rather than data — and one of their tests gates against exactly
-such a pickle, so an unreproducible binary silently became an oracle. Our 120s
+such a pickle, so an unreproducible binary silently became an oracle. Our 600s
 cap also means nothing we produce *should* be expensive enough to need binary
 preservation; if something is, that is a signal, not a storage problem.
 
@@ -409,7 +409,7 @@ procedure: `q` is fixed while a formula is being found, and swept once it is.
     /opt/miniconda3/envs/rqc-t2/bin/python
 
 Python 3.14.7, numpy 2.5.2. Full suite: **191 passed, 3 skipped, 13.3 s**, well
-inside the 120 s cap. Created 2026-08-29 by the user; agents still do not create
+inside the 600 s cap. Created 2026-08-29 by the user; agents still do not create
 or modify it.
 
 Every measurement taken before that date ran under `qaravan-env` — a borrowed

@@ -46,7 +46,7 @@ promoted up into a living document.
 
 ## Standing constraints
 
-- **No script runs longer than 120s.** Project-wide, every agent, every phase.
+- **No script runs longer than 600s wall.** Project-wide, every agent, every phase.
   If an experiment would blow it, make the instance cheaper — don't raise the
   cap. Anything structurally heavier waits for cluster time.
 - **All families under study have time-reversal-symmetric moment operators.**

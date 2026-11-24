@@ -1,0 +1,272 @@
+{
+ "A1_licensed": true,
+ "A1_status": "[V] measured at n=4,5, depths 1..3(n-1): the nine notions of the reversed gate word equal the forward word, and the dense kernels equal the definitions oracle, to <1e-10 (stage_a1); the reversed word is the spiral relabelled by leaf reflection, which leaves max-over-label notions unchanged. NOT measured at n>=6.",
+ "a1_summary": {
+  "all_ok": true,
+  "depths": "1..3(n-1)",
+  "notions_compared": [
+   "anticoncentration",
+   "spectral_gap_weak",
+   "spectral_gap_strong",
+   "relative_weak",
+   "relative_strong",
+   "additive_weak",
+   "additive_strong",
+   "measurable_weak",
+   "measurable_strong"
+  ],
+  "ns": [
+   4,
+   5
+  ],
+  "route": "definitions_oracle_cycle vs dense_2n; forward vs reversed gate word (both dense_2n)",
+  "status": "[V]",
+  "tolerance": 1e-10,
+  "worst_fwd_vs_rev_abs": 8.881784197001252e-16,
+  "worst_fwd_vs_rev_rel": 2.909655162323916e-14,
+  "worst_oracle_kernel_maxabs": 1.1102230246251565e-15,
+  "worst_oracle_notion_abs": 4.263256414560601e-14,
+  "worst_oracle_notion_rel": 7.638214913792175e-15
+ },
+ "code_version": 1,
+ "family": "spiral_staircase",
+ "generated_by": "families/spiral_staircase/notions_all.py",
+ "notions_by_n_depth": {
+  "n4_T1": {
+   "additive_strong": 1.9764705882352942,
+   "additive_weak": 1.9,
+   "anticoncentration": 0.5111111111111111,
+   "measurable_strong": 1.9764705882352942,
+   "measurable_weak": 1.9,
+   "relative_strong": 84.0,
+   "relative_weak": 19.0,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n4_T2": {
+   "additive_strong": 1.9764705882352942,
+   "additive_weak": 1.5882352941176472,
+   "anticoncentration": 0.3600000000000001,
+   "measurable_strong": 1.9764705882352942,
+   "measurable_weak": 1.5882352941176472,
+   "relative_strong": 84.0,
+   "relative_weak": 9.0,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n4_T3": {
+   "additive_strong": 1.8823529411764706,
+   "additive_weak": 0.8705882352941177,
+   "anticoncentration": 0.2240000000000002,
+   "measurable_strong": 1.8823529411764706,
+   "measurable_weak": 0.8705882352941177,
+   "relative_strong": 16.0,
+   "relative_weak": 4.0,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n4_T4": {
+   "additive_strong": 1.5058823529411764,
+   "additive_weak": 0.5082352941176471,
+   "anticoncentration": 0.13937777777777804,
+   "measurable_strong": 1.5058823529411764,
+   "measurable_weak": 0.5082352941176471,
+   "relative_strong": 16.0,
+   "relative_weak": 2.0736000000000003,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n4_T5": {
+   "additive_strong": 0.6023529411764705,
+   "additive_weak": 0.34823529411764703,
+   "anticoncentration": 0.09344000000000019,
+   "measurable_strong": 0.6023529411764705,
+   "measurable_weak": 0.34823529411764703,
+   "relative_strong": 16.0,
+   "relative_weak": 0.8768,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n4_T6": {
+   "additive_strong": 0.48188235294117654,
+   "additive_weak": 0.19952941176470576,
+   "anticoncentration": 0.05814044444444466,
+   "measurable_strong": 0.48188235294117654,
+   "measurable_weak": 0.19952941176470576,
+   "relative_strong": 2.944000000000001,
+   "relative_weak": 0.42951111111111095,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n4_T7": {
+   "additive_strong": 0.48188235294117643,
+   "additive_weak": 0.1227294117647058,
+   "anticoncentration": 0.0372508444444446,
+   "measurable_strong": 0.48188235294117643,
+   "measurable_weak": 0.1227294117647058,
+   "relative_strong": 2.944000000000001,
+   "relative_weak": 0.3188736000000001,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n4_T8": {
+   "additive_strong": 0.1517929411764706,
+   "additive_weak": 0.08688941176470583,
+   "anticoncentration": 0.024252871111111185,
+   "measurable_strong": 0.1517929411764706,
+   "measurable_weak": 0.08688941176470583,
+   "relative_strong": 2.9440000000000004,
+   "relative_weak": 0.20127288888888883,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n4_T9": {
+   "additive_strong": 0.12143435294117652,
+   "additive_weak": 0.05156141176470581,
+   "anticoncentration": 0.015262606222222308,
+   "measurable_strong": 0.12143435294117652,
+   "measurable_weak": 0.05156141176470581,
+   "relative_strong": 1.2032000000000007,
+   "relative_weak": 0.09721173333333333,
+   "spectral_gap_strong": 0.26243830687575187,
+   "spectral_gap_weak": 0.26243830687575187
+  },
+  "n5_T1": {
+   "additive_strong": 1.9941348973607038,
+   "additive_weak": 1.9772727272727273,
+   "anticoncentration": 0.9555555555555557,
+   "measurable_strong": 1.9941348973607038,
+   "measurable_weak": 1.9772727272727273,
+   "relative_strong": 340.0,
+   "relative_weak": 87.0,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T10": {
+   "additive_strong": 0.6822662756598241,
+   "additive_weak": 0.13141643636363637,
+   "anticoncentration": 0.07654440960000053,
+   "measurable_strong": 0.6822662756598241,
+   "measurable_weak": 0.13141643636363637,
+   "relative_strong": 13.076480000000004,
+   "relative_weak": 0.34933145600000004,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T11": {
+   "additive_strong": 0.2895787917888563,
+   "additive_weak": 0.10934197527272724,
+   "anticoncentration": 0.05843470108444482,
+   "measurable_strong": 0.2895787917888563,
+   "measurable_weak": 0.10934197527272724,
+   "relative_strong": 13.076480000000002,
+   "relative_weak": 0.22659891200000004,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T12": {
+   "additive_strong": 0.23144970510263935,
+   "additive_weak": 0.07258923752727267,
+   "anticoncentration": 0.04335347666488909,
+   "measurable_strong": 0.23144970510263935,
+   "measurable_weak": 0.07258923752727267,
+   "relative_strong": 6.4419840000000015,
+   "relative_weak": 0.13136494592000014,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T2": {
+   "additive_strong": 1.9941348973607038,
+   "additive_weak": 1.8870967741935485,
+   "anticoncentration": 0.7600000000000002,
+   "measurable_strong": 1.9941348973607038,
+   "measurable_weak": 1.8870967741935485,
+   "relative_strong": 340.0,
+   "relative_weak": 43.0,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T3": {
+   "additive_strong": 1.9941348973607038,
+   "additive_weak": 1.559090909090909,
+   "anticoncentration": 0.5840000000000003,
+   "measurable_strong": 1.9941348973607038,
+   "measurable_weak": 1.559090909090909,
+   "relative_strong": 340.0,
+   "relative_weak": 21.0,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T4": {
+   "additive_strong": 1.970674486803519,
+   "additive_weak": 0.9236363636363636,
+   "anticoncentration": 0.4256000000000004,
+   "measurable_strong": 1.970674486803519,
+   "measurable_weak": 0.9236363636363636,
+   "relative_strong": 67.2,
+   "relative_weak": 10.0,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T5": {
+   "additive_strong": 1.8768328445747802,
+   "additive_weak": 0.6516363636363637,
+   "anticoncentration": 0.3074844444444449,
+   "measurable_strong": 1.8768328445747802,
+   "measurable_weak": 0.6516363636363637,
+   "relative_strong": 67.2,
+   "relative_weak": 4.584960000000001,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T6": {
+   "additive_strong": 1.501466275659824,
+   "additive_weak": 0.4334545454545455,
+   "anticoncentration": 0.23833600000000055,
+   "measurable_strong": 1.501466275659824,
+   "measurable_weak": 0.4334545454545455,
+   "relative_strong": 67.2,
+   "relative_weak": 2.784,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T7": {
+   "additive_strong": 0.85283284457478,
+   "additive_weak": 0.39042909090909095,
+   "anticoncentration": 0.18314240000000037,
+   "measurable_strong": 0.85283284457478,
+   "measurable_weak": 0.39042909090909095,
+   "relative_strong": 67.2,
+   "relative_weak": 1.5167999999999995,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T8": {
+   "additive_strong": 0.6885724340175953,
+   "additive_weak": 0.22746763636363637,
+   "anticoncentration": 0.13471971555555595,
+   "measurable_strong": 0.6885724340175953,
+   "measurable_weak": 0.22746763636363637,
+   "relative_strong": 13.076480000000004,
+   "relative_weak": 0.7592959999999995,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  },
+  "n5_T9": {
+   "additive_strong": 0.687311202346041,
+   "additive_weak": 0.20036701090909093,
+   "anticoncentration": 0.1004320995555561,
+   "measurable_strong": 0.687311202346041,
+   "measurable_weak": 0.20036701090909093,
+   "relative_strong": 13.076480000000004,
+   "relative_weak": 0.49265049599999977,
+   "spectral_gap_strong": 0.32293135363962894,
+   "spectral_gap_weak": 0.32293135363962894
+  }
+ },
+ "q": 2,
+ "route": "dense_2n gated against definitions_oracle_cycle",
+ "status": "[V] n=4,5 depths 1..3(n-1), dense == oracle to 1e-10",
+ "tolerance": 1e-10,
+ "what": "gated sizes/depths only; the n>=6 curves are dense_2n alone (no independent route exists)."
+}

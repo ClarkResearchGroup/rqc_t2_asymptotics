@@ -35,4 +35,45 @@ With $R$ the cyclic leaf rotation carrying spoke $k$ to $k+1$, $M_t=(G_{01}R)^tR
 \end{proposition}
 \emph{Proof.} $G_{(s)}=R^sG_{01}R^{-s}$, so the product telescopes.
 
+
+\section{Gap}
+Work in the permutation basis: per site $\sigma\in\{I,S\}$, the two pairings of
+two copies. A Haar gate on $(a,b)$ fixes $\sigma\sigma$ and sends
+$\sigma\tau\ (\sigma\neq\tau)$ to $w(\sigma\sigma+\tau\tau)$ with
+$w=q/(q^2+1)$. In the helix picture the gates sweep a ring, and a gate never
+creates a domain wall (a ring bond with unequal labels). The per-gate operator is
+therefore block-triangular in the wall number, and its spectrum is the union of
+the blocks' spectra. The 0-wall block carries the two Haar eigenvalues $1$.
+
+\emph{One wall} (formal). When the sweep reaches a wall, the wall moves forward
+or back by one bond, with weight $w$ each. Forward puts it under the next gate
+again. After $k$ hits it is left behind, and the sweep returns to it
+$n+k-2$ gates after the first hit. A per-gate eigenvalue $\mu$ therefore solves
+the renewal equation
+\[
+  \sum_{k\ge1} w^k\mu^{-(n+k-2)}=1
+  \iff \mu^{n-2}(\mu-w)=w .
+\]
+\emph{Two walls}, the top non-trivial block. Far apart, the two walls evolve
+independently under the same shift, so $\mu_1=\mu_s^2$ up to their contact
+interaction. This gives
+\[
+  n\ln\frac1{\mu_1}=c+\frac bn+O(n^{-2}),\qquad
+  c=2\ln\frac{q^2-q+1}{q},\qquad b=c\,\frac{(q-1)^2}{q^2-q+1}.
+\]
+At $q=2$, $c=0.8109$, against $1-q^{-2}=0.75$ for the random star. The random
+star pays a coupon-collector cost, because leaves can go unhit for many gates.
+The sweep hits every leaf once per period, and its slow objects are walls that
+ride along with it.
+
+\emph{Contact} (heuristic). Between sweeps the domain length changes by
+$k_2-k_1$, with $k_i$ i.i.d.\ geometric with ratio $w$. It is killed at $0$ and at
+$n$, which adds $A/n^2$ to $n\ln(1/\mu_1)$ with $A\to\pi^2w/(1-w)^2$.
+
+\emph{Checks}, against exact spectra of the per-gate operator $K$ in both sectors
+at $q=2,3,4$ and $n\le20$--$22$. A four-term fit gives
+$c=0.8114(5),\,1.6946(2),\,2.3570(3)$ and $b\approx0.24,\,0.97,\,1.65$. The
+measured $n^2\,[n\ln(1/\mu_1)-n\ln(1/\mu_s^2)]$ is $11.9,\,7.06,\,4.74$ at the
+largest $n$, falling towards $A=10.97,\,6.04,\,3.97$.
+
 \end{document}

@@ -19,11 +19,24 @@ Verified at `n = 4..7`, both sectors, all `t <= 2(n-1)n`, to 1e-12 (`tests/test_
 
 ## Status
 
-Set up; no PATTERN steps yet. Routes declared: `dense_2n`, `matrix_free_2n`, `definitions_oracle_cycle` (checked at n=4), `helix`. No `LABEL_CLAIM`.
+PATTERN S2 done (exact dense, `n = 4..12`, both sectors, `q = 2`); S5 gap rate derived and checked. No `LABEL_CLAIM` yet; amplitudes (S5), truncation (S6) and depth forms (S7) open.
+
+| | | status / verified at |
+|---|---|---|
+| **gap** | per gate, `n ln(1/mu_1) -> c(q) = 2 ln((q^2-q+1)/q)` (`0.8109` at `q=2`; random star `1-q^-2 = 0.75`), with `1/n` coefficient `c (q-1)^2/(q^2-q+1)` | formal (domain-wall renewal, `theory.tex`); fit to exact spectra `n <= 20-22`: `c = 0.8114(5), 1.6946(2), 2.3570(3)` at `q = 2,3,4` |
+| `1/n^2` term | walls annihilating on contact; coefficient `-> pi^2 w/(1-w)^2`, `w = q/(q^2+1)` | heuristic; measured coefficient `8-20%` above it at `n <= 22`, decreasing |
+| sectors | `same` and `mixed` spectra identical | to `1.4e-10`, `n <= 18` |
+| A1 | holds (transposed word = spiral relabeled by a leaf reflection) | oracle, `n = 4, 5` only |
+| strong-notion sector | mixed, every `n` and `eps` | `n = 4..12` |
+| vs random star | depths `10-25%` shorter at `n <= 12` (`T_spiral/T_star` at `eps=1e-2`, `n=12`: `0.76-0.91` by notion), ratio rising with `n` | exact dense |
+| argmax labels | weak notions: label 0 (`n >= 9`); `additive_strong`: hub 1, leaves `1...10` (weight-1 Pauli on the last leaf), tie count 1; `relative_strong` row moves between leaves | measured, `n <= 12` |
+| local rate (S2) | flat for the four weak notions; slow drift for `additive_strong`, clear drift for `relative_strong` at `eps >= 1e-3` | `n = 12` |
 
 ## Files
 
+- `notions_all.py` -- S2 exact dense data, all nine notions (`results/notions_all*.json`, gated `reference/notions_all.json`)
+- `spectrum.py` -- per-gate spectrum of `K`, both sectors, `q = 2,3,4` (`results/spectrum.json`)
 - `ensemble.py` -- definition, `layers`, `apply_gates`, `helix_apply_gates`, `apply_helix_relabeling`, `comoving_step`, `routes`
-- `theory.tex` -- definition and the two identities (stub)
+- `theory.tex` -- definition, the two identities, the gap derivation
 - `theory_working_notes.tex`, `working_notes.md` -- notes
 - `optimizations.md`, `auditor_suggestions.md` -- stubs

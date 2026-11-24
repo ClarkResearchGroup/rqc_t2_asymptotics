@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{proposition}{Proposition}
+\title{Spiral staircase (\texttt{spiral\_staircase}): statement of results}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Definition}
+Star graph, hub $0$, leaves $1,\dots,n-1$. Layer $t$ applies one Haar two-site
+gate on the spoke $(0,\,1+(t \bmod (n-1)))$. Let $G_{ij}$ be the row-stochastic
+moment kernel of a Haar gate on $(i,j)$ (either sector) and
+$M_t=G_{(0)}G_{(1)}\cdots G_{(t-1)}$ the depth-$t$ kernel, $G_{(s)}$ the gate of
+layer $s$. Period $n-1$.
+
+\section{Swap absorption}
+For a Haar gate $U$, $\mathrm{SWAP}\cdot U$ has the same law, so
+$G_{ij}=\Sigma_{ij}G_{ij}=G_{ij}\Sigma_{ij}$, $\Sigma_{ij}$ the site swap.
+(Checked directly on the closed-form $4\times4$ kernels in both sectors.)
+
+\section{Identities}
+\begin{proposition}[helix]
+$M_t=H_tP_t$, where $H_t$ is the depth-$t$ kernel of gates on bonds
+$(s \bmod n,(s+1)\bmod n)$ and $P_t$ is the site permutation obtained by swapping
+axes $(0,1),(1,2),\dots,(t-2,t-1)$ (mod $n$) in this order.
+\end{proposition}
+\emph{Proof.} Inductively, after $t$ gates the hub is at position $t-1$ and the
+next leaf at $t+1$, and $G_{t-1,t+1}=\Sigma_{t-1,t}G_{t,t+1}\Sigma_{t-1,t}$; the
+left $\Sigma$ is absorbed by the previous gate on $(t-1,t)$, the right one is
+carried into $P_{t+1}$.
+
+\begin{proposition}[co-moving]
+With $R$ the cyclic leaf rotation carrying spoke $k$ to $k+1$, $M_t=(G_{01}R)^tR^{-t}$.
+\end{proposition}
+\emph{Proof.} $G_{(s)}=R^sG_{01}R^{-s}$, so the product telescopes.
+
+\end{document}

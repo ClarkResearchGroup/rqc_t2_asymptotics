@@ -107,6 +107,7 @@ GRID = {
     ('path', 'alternating_disjoint'): 'brickwork/open_boundary',
     ('cycle', 'alternating_disjoint'): 'brickwork/periodic_boundary',
     ('complete', 'uniform_random_matching'): 'perfect_matching',
+    ('star', 'alternating_disjoint'): 'spiral_staircase',
 }
 
 #: Which cells have code behind them.  `perfect_matching` was the one to
@@ -141,7 +142,8 @@ ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('cayley', 'edge_averaged'),
                     ('random_regular', 'edge_averaged'),
                     ('tree', 'edge_averaged'),
-                    ('clique_path', 'edge_averaged')})
+                    ('clique_path', 'edge_averaged'),
+                    ('star', 'alternating_disjoint')})
 
 #: Upstream and literature names -> our coordinates.  Translation happens once,
 #: here, on import; a source-repo name never propagates into our code or our
@@ -172,6 +174,8 @@ ALIASES = {
     'row_of_cliques': ('clique_path', 'edge_averaged'),
     'brickwork_open': ('path', 'alternating_disjoint'),
     'brickwork_periodic': ('cycle', 'alternating_disjoint'),
+    'spiral_staircase': ('star', 'alternating_disjoint'),
+    'star_sweep': ('star', 'alternating_disjoint'),
     'pcg': ('complete', 'uniform_random_matching'),
     'pm': ('complete', 'uniform_random_matching'),
     'pm_ensemble': ('complete', 'uniform_random_matching'),

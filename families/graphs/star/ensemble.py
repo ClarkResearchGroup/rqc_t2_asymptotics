@@ -9,12 +9,11 @@ is the hub; sites `1 .. n-1` are leaves and are never coupled to each other.
 Gates are drawn i.i.d. across depth, so the depth-`T` kernel is the `T`-th power
 of the one-layer kernel.
 
-THE RULE IS `edge_averaged`.  `families/README.md`'s grid has no
-`alternating_disjoint` cell on the star connectivity, and that is a fact about
-the star rather than an omission: a star has **matching number 1**, so an
-"alternating disjoint layer" on it is a single deterministic gate and the two
-rules degenerate onto the same one-gate-per-layer object differing only in
-whether the edge is drawn at random.  See `phase0.py`, stage `teeth`, for the
+THE RULE IS `edge_averaged`.  The star's `alternating_disjoint` cell is a
+different family, `families/spiral_staircase`: a star has matching number 1, so
+a disjoint layer is one spoke, and the deterministic cycle of single-spoke
+layers (spokes swept in fixed order) is an ensemble with deterministic gate
+placement, not this one.  See `phase0.py`, stage `teeth`, for the
 corruption this family runs in place of Phase 0b's named one.
 
 ONE LAYER IS ONE GATE HERE (`PATTERN.md` section 0.7): the paper's circuit-size

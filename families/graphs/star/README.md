@@ -17,8 +17,9 @@ Active in `shared.registry`.
 Interaction graph is a star: hub at site `0`, leaves `1..n-1`, the `n-1` spokes
 `(0,i)`, no leaf-leaf coupling. Layer rule `edge_averaged` — **one spoke drawn
 uniformly per layer, one gate per layer**, so `s = T` and there is no
-gates-per-layer factor. The grid has no `alternating_disjoint` cell here because
-a star has matching number 1.
+gates-per-layer factor. The star's `alternating_disjoint`
+cell is a different family, `families/spiral_staircase` (spokes swept in fixed
+order).
 
 ## What is different about this family
 

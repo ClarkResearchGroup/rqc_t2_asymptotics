@@ -17,6 +17,7 @@ families/
     open_boundary/
     periodic_boundary/
   perfect_matching/          <- PM / PCG, the current active phase
+  spiral_staircase/          <- star, spokes swept in fixed cyclic order
   graphs/
     complete/
     star/
@@ -46,7 +47,7 @@ cells of:
 | path | `graphs/path` | `brickwork/open_boundary` | — |
 | cycle | `graphs/cycle` | `brickwork/periodic_boundary` | — |
 | complete | `graphs/complete` | — | `perfect_matching` |
-| star | `graphs/star` | — | — |
+| star | `graphs/star` | `spiral_staircase` | — |
 | prism | `graphs/prism` | — | — |
 | LPS | `graphs/lps` | — | — |
 | hypercube | `graphs/hypercube` | — | — |
@@ -97,6 +98,7 @@ propagate the old name.
 | `graphs/path` | `linear` |
 | `graphs/cycle` | `circle` |
 | `perfect_matching` | `PM`, `PCG`, `pm_ensemble` |
+| `spiral_staircase` | `star_sweep` (our name; the star's `alternating_disjoint` cell) |
 | `graphs/star` | implemented upstream as the degenerate complete bipartite `K(1,n-1)` |
 | `brickwork/open_boundary`, `brickwork/periodic_boundary` | upstream's single `brickwork` maps to **both** of these cells. `registry.translate('brickwork')` refuses to guess — resolve it by hand at every import. |
 | `brickwork/open_boundary` | shares path connectivity with `graphs/path` — **not the same family**. Upstream has no unqualified name for it; see below. |

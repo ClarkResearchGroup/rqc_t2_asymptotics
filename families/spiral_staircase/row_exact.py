@@ -49,7 +49,7 @@ if _ROOT not in sys.path:
 
 from shared import kernels as K                         # noqa: E402
 
-Q = 2
+Q = 2          # default local dimension; every function takes q explicitly
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = {'zero': 'same', 'probe': 'mixed'}
 
@@ -118,6 +118,23 @@ def _reproject(w, tab, mask_parity, s, b):
     return l1, rel, w[b] / pb
 
 
+@njit(cache=True)
+def _argrel(w, tab, mask_parity):
+    best = -1.0
+    arg = 0
+    for i in range(w.shape[0]):
+        c = _popcount(i)
+        p = tab[c]
+        if mask_parity >= 0 and (c & 1) != mask_parity:
+            p = 0.0
+        if p > 0.0:
+            a = abs(w[i]) / p
+            if a > best:
+                best = a
+                arg = i
+    return arg
+
+
 @njit(parallel=True, cache=True)
 def _init(w, tab, mask_parity):
     for i in prange(w.shape[0]):
@@ -128,16 +145,17 @@ def _init(w, tab, mask_parity):
         w[i] = -p
 
 
-def pi_table(n, sector):
-    """ pi(a) = tab[popcount(a)] times the parity mask (same sector, parity 0). """
+def pi_table(n, sector, q=Q, parity=0):
+    """ pi(a) = tab[popcount(a)] times the parity mask (same sector: the parity
+    class `parity` of |a|; mixed: no mask, tab[n] = 0 excludes the identity). """
     c = np.arange(n + 1)
     if sector == 'mixed':
-        row = 3.0 ** (n - c)
+        row = float(q * q - 1) ** (n - c)
         row[n] = 0.0
         return row / (row * np.array([_binom(n, int(x)) for x in c])).sum(), -1
-    D = float(Q) ** n
-    tr = D * 1.5 ** (n - c) * 0.5 ** c
-    return tr / (D * (D + 1) / 2), 0
+    D = float(q) ** n
+    tr = D * ((q + 1) / 2.0) ** (n - c) * ((q - 1) / 2.0) ** c
+    return tr / (D * (D + 1) / 2 if parity == 0 else D * (D - 1) / 2), parity
 
 
 def _binom(n, k):
@@ -145,22 +163,38 @@ def _binom(n, k):
     return float(comb(n, k))
 
 
+def _popcount_py(x):
+    return bin(int(x)).count('1')
+
+
 def row_label(n, row):
     return 0 if row == 'zero' else (1 << n) - 2
 
 
 class RowState:
-    def __init__(self, n, row):
-        self.n, self.row = n, row
-        self.sector = ROWS[row]
-        self.b = row_label(n, row)
-        self.tab, self.par = pi_table(n, self.sector)
-        self.k = np.ascontiguousarray(K.edge_kernel(Q, self.sector))
+    """ Single-row propagation.  `row` is 'zero' / 'probe' (named rows, as
+    before) or None with an explicit integer `label` and `sector`. """
+
+    def __init__(self, n, row=None, q=Q, label=None, sector=None):
+        self.n, self.row, self.q = n, row, q
+        if row is not None:
+            self.sector = ROWS[row]
+            self.b = row_label(n, row)
+        else:
+            self.sector, self.b = sector, int(label)
+        par = _popcount_py(self.b) & 1 if self.sector == 'same' else 0
+        self.tab, self.par = pi_table(n, self.sector, q, par)
+        self.k = np.ascontiguousarray(K.edge_kernel(q, self.sector))
         self.w = np.empty(1 << n)
         _init(self.w, self.tab, self.par)
         self.w[self.b] += 1.0
         self.t = 0
         self.T, self.L1, self.REL, self.DIAG = [], [], [], []
+
+    def argrel_col(self):
+        """ column attaining the relative error of the current row (output
+        label in the HELIX site order; Hamming weight is permutation invariant). """
+        return int(_argrel(self.w, self.tab, self.par))
 
     def step(self):
         n = self.n
@@ -192,9 +226,9 @@ def depth_to_reach(T, E, target):
     return float(T[i - 1] + f * (T[i] - T[i - 1]))
 
 
-def run_curves(n, row, stop=1e-4, tmax=20000):
+def run_curves(n, row, stop=1e-4, tmax=20000, q=Q, **kw):
     """ in-memory run (no checkpoint) for gates and small n. """
-    st = RowState(n, row)
+    st = RowState(n, row, q, **kw)
     while st.t < tmax:
         st.step()
         if st.L1[-1] < stop and abs(st.REL[-1]) < stop:
@@ -205,7 +239,11 @@ def run_curves(n, row, stop=1e-4, tmax=20000):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--n', type=int)
+    ap.add_argument('--q', type=int, default=Q, help='local dimension (default 2)')
+    ap.add_argument('--gate-n', default=None, help='gate sizes lo-hi (default 8-12 at q=2)')
     ap.add_argument('--row', choices=tuple(ROWS))
+    ap.add_argument('--label', default=None, help='explicit row label, hub-first bit string (with --sector); replaces --row')
+    ap.add_argument('--sector', choices=('same', 'mixed'), default=None)
     ap.add_argument('--gate', action='store_true')
     ap.add_argument('--merge', action='store_true',
                     help='merge parts/*.json into results/row_exact.json')
@@ -217,11 +255,19 @@ def main():
     ap.add_argument('--tmax', type=int, default=20000)
     a = ap.parse_args()
     if a.gate:
-        return gate()
+        return gate(a.q, a.gate_n)
     if a.merge:
-        return merge(a.outdir)
+        return merge(a.outdir, a.q)
     n, row = a.n, a.row
-    tag = f'{row}_n{n}'
+    q = a.q
+    lab = None
+    if a.label is not None:
+        lab = int(a.label.replace('|', ''), 2)
+        row = f'{a.sector}_{format(lab, f"0{n}b")}'
+        sector = a.sector
+    else:
+        sector = ROWS[row]
+    tag = f'{row}_n{n}' if q == 2 else f'q{q}_{row}_n{n}'
     os.makedirs(a.outdir, exist_ok=True)
     outp = os.path.join(a.outdir, tag + '.json')
     if os.path.exists(outp):
@@ -230,7 +276,7 @@ def main():
     use_ckpt = n >= a.ckpt_min_n
     ckp = os.path.join(a.ckpt, tag + '.npz')
     t0 = time.perf_counter()
-    st = RowState(n, row)
+    st = RowState(n, row if lab is None else None, q, label=lab, sector=sector)
     wall_prev = 0.0
     if use_ckpt and os.path.exists(ckp):
         z = np.load(ckp)
@@ -256,7 +302,7 @@ def main():
             return 3
     wall = wall_prev + time.perf_counter() - t0
     rec = dict(
-        family='spiral_staircase', n=n, q=Q, sector=ROWS[row], row=row,
+        family='spiral_staircase', n=n, q=q, sector=sector, row=row,
         b=format(st.b, f'0{n}b'), T_final=st.t, reached_stop=finished, stop=a.stop,
         route='helix_single_row_exact', status='[V] exact: float64 single-row '
         'propagation on the helix ring; row = spiral row up to output site permutation',
@@ -275,18 +321,20 @@ def main():
 
 
 # ------------------------------------------------------------------ merge
-def merge(parts):
+def merge(parts, q=Q):
     import glob
     out = []
     for f in sorted(glob.glob(os.path.join(parts, '*.json'))):
         r = json.load(open(f))
+        if r['q'] != q:
+            continue
         n, c = r['n'], r['curve']
         T = np.array(c['T'])
-        for notion, (row, key) in READ.items():
+        for notion, (row, key) in MERGE_READ.items():
             if r['row'] != row:
                 continue
             E = np.abs(np.array(c[key]))
-            rec = dict(family='spiral_staircase', notion=notion, n=n, q=Q,
+            rec = dict(family='spiral_staircase', notion=notion, n=n, q=q,
                        sector=r['sector'], row_label=r['b'], route='helix_single_row_exact',
                        status='[V] exact (float64 single-row propagation; helix identity)',
                        generated_by='families/spiral_staircase/row_exact.py', code_version=1,
@@ -303,7 +351,7 @@ def merge(parts):
             rec['curve_thinned'] = dict(T=[int(T[i]) for i in idx], eps=[float(E[i]) for i in idx])
             rec['rate_tail'] = float(E[-1] / E[-2])
             out.append(rec)
-    path = os.path.join(HERE, 'results', 'row_exact.json')
+    path = os.path.join(HERE, 'results', 'row_exact.json' if q == 2 else f'row_exact_q{q}.json')
     with open(path, 'w') as f:
         json.dump(dict(records=out), f)
     print(f'wrote {len(out)} records to {path}')
@@ -317,9 +365,13 @@ READ = {  # notion -> (row, curve key)
     'additive_weak': ('zero', 'L1'),
     'additive_strong': ('probe', 'L1'),
 }
+#: merge also records the relative readout (max over columns) of the additive_strong row
+MERGE_READ = dict(READ, relative_of_additive_strong_row=('probe', 'rel'))
 
 
-def gate():
+def gate(q=Q, gate_n=None):
+    if q != 2:
+        return gate_perdepth(q, gate_n)
     curves = json.load(open(os.path.join(HERE, 'results', 'notions_all_curves.json')))
     bad = False
     for rec in sorted(curves, key=lambda r: r['n']):
@@ -349,11 +401,11 @@ def gate():
     worst = 0.0
     for row, sector in ROWS.items():
         b = row_label(n, row)
-        st = run_curves(n, row, stop=1e-6, tmax=120)
-        pi = K.stationary(n, Q, sector, 0) if sector == 'same' else K.stationary(n, Q, 'mixed')
+        st = run_curves(n, row, stop=1e-6, tmax=120, q=q)
+        pi = K.stationary(n, q, sector, 0) if sector == 'same' else K.stationary(n, q, 'mixed')
         S = np.eye(N).reshape((2,) * n + (N,))
         for t in range(len(st.T)):
-            S = ES.apply_gates(S, t, t + 1, Q, sector)
+            S = ES.apply_gates(S, t, t + 1, q, sector)
             M = S.reshape(N, N)
             # find the orientation: row b = input label b
             cand = [M[b, :], M[:, b]]
@@ -370,6 +422,46 @@ def gate():
         print(f'dense n=8 row={row}: worst ABSOLUTE deviation of (L1, rel) over {len(st.T)} depths = {worst:.2e}')
     print('GATE', 'FAILED' if bad or worst > 1e-11 else 'PASSED')
     return 1 if bad or worst > 1e-11 else 0
+
+
+def gate_perdepth(q, gate_n=None):
+    """ Per-depth gate of the four readouts against the dense notions_all parts
+    (results/parts_q{q}/n{n}.json diagnostics_by_depth), every depth. """
+    lo, hi = (int(x) for x in (gate_n or '6-10').split('-'))
+    worst_all = 0.0
+    for n in range(lo, hi + 1):
+        pp = os.path.join(HERE, 'results', f'parts_q{q}', f'n{n}.json')
+        d = json.load(open(pp))['diagnostics_by_depth']
+        ts = sorted(int(t) for t in d)
+        sts = {r: run_curves(n, r, stop=1e-12, tmax=max(ts), q=q) for r in ROWS}
+        for notion, (row, key) in READ.items():
+            st = sts[row]
+            E = {'L1': st.L1, 'rel': st.REL, 'diag': st.DIAG}[key]
+            dev = [(abs(E[t - 1] - d[str(t)][notion]), t, d[str(t)][notion]) for t in ts if t <= len(E)]
+            w = max(x[0] for x in dev)
+            late = [x for x in dev if x[2] <= 0.1]
+            wl = max((x[0] for x in late), default=0.0)
+            first_bad = next((x[1] for x in dev if x[0] > 1e-10), None)
+            print(f'q={q} n={n:2d} {notion:18s} NAMED row {row}: depths 1..{ts[-1]}: worst abs dev {w:.2e} '
+                  f'(value<=0.1: {wl:.2e}); first depth over 1e-10: {first_bad}')
+            if notion in ('relative_weak', 'additive_weak'):
+                # the dense argmax label at each depth (same sector), propagated as its own row
+                akey = 'arg_additive_same' if notion == 'additive_weak' else 'arg_relative_same'
+                cache = {}
+                wd = 0.0
+                for t in ts:
+                    lab = int(d[str(t)][akey])
+                    if lab not in cache:
+                        cache[lab] = run_curves(n, None, stop=1e-12, tmax=max(ts), q=q, label=lab, sector='same')
+                    E2 = cache[lab].L1 if key == 'L1' else cache[lab].REL
+                    wd = max(wd, abs(E2[t - 1] - d[str(t)][notion]))
+                print(f'q={q} n={n:2d} {notion:18s} ARGMAX label per depth ({len(cache)} distinct labels): '
+                      f'worst abs dev over all depths {wd:.2e}')
+                worst_all = max(worst_all, wd)
+            else:
+                worst_all = max(worst_all, wl)
+    print('GATE (anticoncentration, additive_strong on named rows; weak notions on dense-argmax label per depth)', 'PASSED' if worst_all < 1e-10 else 'FAILED', f'worst {worst_all:.2e}')
+    return 0 if worst_all < 1e-10 else 1
 
 
 if __name__ == '__main__':

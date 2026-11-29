@@ -44,13 +44,15 @@ from shared import notions as N                                     # noqa: E402
 from families.spiral_staircase import ensemble as E                 # noqa: E402
 
 FAMILY = 'spiral_staircase'
-Q = 2
+#: local dimension; override with SPIRAL_Q=3 (outputs then get a _q3 suffix)
+Q = int(os.environ.get('SPIRAL_Q', '2'))
+QSUF = '' if Q == 2 else f'_q{Q}'
 ROUTE = 'dense_2n'
 GENERATED_BY = 'families/spiral_staircase/notions_all.py'
 CODE_VERSION = 1
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESDIR = os.path.join(HERE, 'results')
-PARTS = os.path.join(RESDIR, 'parts')
+PARTS = os.path.join(RESDIR, 'parts' + QSUF)
 
 #: Outcome of `stage_a1` (n = 4, 5, depths 1..3(n-1)); set by the check, see
 #: results/notions_all.json['a1_check'].
@@ -483,9 +485,9 @@ def merge():
            'ratio_to_random_star': ratio,
            'cost_seconds_by_n': {str(r['n']): r['cost_seconds'] for r in summ},
            'records': [x for n in sorted(parts) for x in parts[n]['records']]}
-    with open(os.path.join(RESDIR, 'notions_all.json'), 'w') as f:
+    with open(os.path.join(RESDIR, f'notions_all{QSUF}.json'), 'w') as f:
         json.dump(res, f)
-    with open(os.path.join(RESDIR, 'notions_all_curves.json'), 'w') as f:
+    with open(os.path.join(RESDIR, f'notions_all_curves{QSUF}.json'), 'w') as f:
         json.dump(summ, f, indent=1, sort_keys=True)
     # gated reference: n = 4, 5 only (those compared with the oracle)
     ref = {'family': FAMILY, 'q': Q, 'route': 'dense_2n gated against '
@@ -509,7 +511,7 @@ def merge():
                 k: float(o[k]) for k in N.NOTIONS}
     rd = os.path.join(HERE, 'reference')
     os.makedirs(rd, exist_ok=True)
-    with open(os.path.join(rd, 'notions_all.json'), 'w') as f:
+    with open(os.path.join(rd, f'notions_all{QSUF}.json'), 'w') as f:
         json.dump(ref, f, indent=1, sort_keys=True)
     print('merged', sorted(parts))
 

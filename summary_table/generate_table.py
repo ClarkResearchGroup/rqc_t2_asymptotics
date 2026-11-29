@@ -188,10 +188,6 @@ UNSURE = {
         'ln q / mu = 2.05 n uses amplitude q^n (tree/theory.tex l.438-441, B_n measured polylog). '
         'The other columns use a 4^n amplitude (2 ln q / r). Transcribed, not re-derived here.',
 }
-UNSURE[('spiral_staircase', 'strong_relative')] = (
-    'Tentative: the fit on the argmax row (n <= 30) has T/n^2 = 1.55 at n = 30 and is '
-    'still rising, and the argmax row is verified only at n <= 12. '
-    'See families/spiral_staircase/README.md Status table.')
 for (_f, _m) in [k for k in UNSURE if k[1] == 'strong_additive']:
     UNSURE[(_f, 'strong_measurable')] = UNSURE[(_f, _m)]   # measurable = additive (same_as)
 
@@ -442,15 +438,18 @@ DATA['graphs/star'] = {
 # README.md Status table; q = 2, one gate per layer, r = 2 ln(3/2) = 0.81093.
 DATA['spiral_staircase'] = {
     'anticoncentration': poly(
-        2, 'doc: theory.tex "Amplitudes and depth forms": amplitude n(n-1)a^2/2, '
-           'a = (q-1)/(q+1), from the column transfer matrix (numerical); exact rows n <= 30'),
+        2, 'doc: pattern_walk_tight.md S5-S7: amplitude power 2 (two walls, free fermions), '
+           'c_1 proportional to n^2 measured from exact eigenvectors at q=2 (n<=20) and q=3 (n<=18); rank-1 '
+           'T matches exact T to <0.35 gates at n=10..20 (q=2)'),
     'weak_additive': poly(
-        1, 'doc: theory.tex "Amplitudes and depth forms": A_w = 0.178 n - 0.9, '
-           'fitted on exact rows n = 12..30'),
+        1, 'doc: pattern_walk_tight.md S5-S7: rank-1 additive amplitude |R_1(0)| E_pi|L_1/pi| '
+           'is linear in n (exact eigenvectors, q=2 n<=20, q=3 n<=18): power 1 = sqrt(c_1) x O(1); '
+           'rank-1 T matches exact T to <0.35 gates (q=2, n=10..20)'),
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': poly(
-        2, 'doc: README.md Status table; same value as anticoncentration',
-        remark='identical T to anticoncentration at every n <= 30'),
+        2, 'doc: pattern_walk_tight.md S3/S5: row = column = label 0 (all-label max, q=2,3, '
+           'n=8..14); at rank 1 max|R_1| and max|L_1/pi| both sit at label 0',
+        remark='equals anticoncentration at rank 1'),
     'strong_additive': given(
         sp.Rational(4, 15), 'n',
         'doc: theory.tex "Amplitudes and depth forms": a cover time; front speeds '
@@ -460,9 +459,10 @@ DATA['spiral_staircase'] = {
                'as the leading term at n <= 30'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': expo(
-        4, 'doc: README.md Status table (tentative); ln(4)/r = 2 ln 2 / c',
-        remark='tentative; fit on the argmax row (n <= 30) has T/n^2 = 1.55 at n = 30 '
-               'and is still rising; argmax row verified only at n <= 12'),
+        4, 'doc: pattern_walk_tight.md S5/S9: rank-1 amplitude R_1(probe) max|L_1/pi| ~ q^(2n)/n^4 '
+           'from exact eigenvectors (base ln 9 to 3 digits at q=3; q=2 n<=20); rank-1 T within 3% of '
+           'exact T at n=10..20 (q=2); ln(q^2)/r = 2 ln q / c',
+        remark='n^-4 prefactor fitted; argmax column cycles over a period'),
 }
 
 # === graphs/cycle ================================================================

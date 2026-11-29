@@ -26,3 +26,11 @@
 - My first front estimate (right advance 4 per sweep, total ~4.8) was too fast. It assumed the site under the gate on arrival is always non-identity. A two-state chain (front site non-identity or not) gives P = 3/4. That result is exact in the window MC, although the chain's own transition rates were approximate. v_R = q^2-1 and v_L = 1-q^-2 to 3e-4.
 - Straight fits a n^2 + ... gave 0.36-0.53 because the CLT spread z sqrt(D/v^3) n^1.5 is as large as n^2/v at n <= 30. At n = 240 the quantile excess over n^2/v, divided by n^1.5, is 1.595 against the CLT value 1.443 (eps = 1e-2), still falling. The remainder is O(n): a mean shift of about 1.1 n plus skewness of the geometric rides.
 - relative_strong: probe-row rel readout (already in row_exact_parts) equals dense relative_strong at n <= 12; T/n^2 -> ? (1.55 at n=30). Fits ln A = 2n ln 2 - 2 ln n - C; tentative.
+
+## 2026-11-29 -- PATTERN redo (S3-S9)
+- The user asked whether PATTERN was followed. It was not, systematically: S4 was skipped, S5 amplitudes were fitted, and there were no S9 ablations. This entry is the redo; pattern_walk_tight.md holds the result.
+- S4(a): the helix is free-fermionic. Each gate G_b = lim exp(beta X) with X^2 = -X. Two-wall eigenvalues are products of single-wall ones with antiperiodic wrap (periodic fails at 1e-2). My earlier "contact correction" (pi^2 w/(1-w)^2 heuristic) is the antiperiodic momentum. The exact gap root is mu^(n-2)(mu-w) = -w, not +w. The +w root (mu_s) is the free-pair rate, which is the relevant one at the working order (band unresolved).
+- S5 (exact left/right eigenvectors at a*): weak additive power 1 comes from the rank-1 additive formula, as on the cycle. The fitted 0.178 n slope was with the free rate; the rank-1 slope with mu_1 is 0.142 n. Strong relative base is q^2 (ln 9 at q=3 to 3 digits) with an n^-4 prefactor.
+- S9: rank-1 with exact c_1/A and lambda_1 matches exact T to <0.35 gates (weak cells, n=10..20) and within 3% (strong relative). Strong relative unstarred in the summary table.
+- S3 surprise (q=3): row 0 is the weak argmax only at late depth. Strong-relative row has a 9-way tie at q=3, n=14 (unexplained).
+- The group computer became unreachable mid-run (stale VPN tunnel utun4 on the laptop). q=3 rows n=13..24 and contender sets n=15..20 are not done; remote state is in ~/rqc_t2/s3logs (s3_all2.sh, s3_next.sh).

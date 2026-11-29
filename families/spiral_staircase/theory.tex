@@ -36,46 +36,53 @@ With $R$ the cyclic leaf rotation carrying spoke $k$ to $k+1$, $M_t=(G_{01}R)^tR
 \emph{Proof.} $G_{(s)}=R^sG_{01}R^{-s}$, so the product telescopes.
 
 
-\section{Gap}
-Work in the permutation basis: per site $\sigma\in\{I,S\}$, the two pairings of
-two copies. A Haar gate on $(a,b)$ fixes $\sigma\sigma$ and sends
-$\sigma\tau\ (\sigma\neq\tau)$ to $w(\sigma\sigma+\tau\tau)$ with
-$w=q/(q^2+1)$. In the helix picture the gates sweep a ring, and a gate never
-creates a domain wall (a ring bond with unequal labels). The per-gate operator is
-therefore block-triangular in the wall number, and its spectrum is the union of
-the blocks' spectra. The 0-wall block carries the two Haar eigenvalues $1$.
+\section{Gap (PATTERN S4(a): free fermions)}
+Work in the permutation (Walsh) basis: per site $\sigma\in\{I,S\}$. A Haar gate on
+$(a,b)$ fixes $\sigma\sigma$ and sends $\sigma\tau$ ($\sigma\neq\tau$) to
+$w(\sigma\sigma+\tau\tau)$, with $w=q/(q^2+1)$. In the helix picture the gates sweep a
+ring. A domain wall is a ring bond whose two labels differ. When a gate hits a wall,
+the wall hops to a neighbouring bond with weight $w$ each way. Walls annihilate on
+contact and are never created.
 
-\emph{One wall} (formal). When the sweep reaches a wall, the wall moves forward
-or back by one bond, with weight $w$ each. Forward puts it under the next gate
-again. After $k$ hits it is left behind, and the sweep returns to it
-$n+k-2$ gates after the first hit. A per-gate eigenvalue $\mu$ therefore solves
-the renewal equation
+\emph{Gaussianity} (derived). Jordan--Wigner the walls to fermions $c_b$. The gate on
+bond $b$ is $G_b=1-n_b+w\,M c_b$, with $M=(c^\dagger_{b+1}+c_{b+1})+(c^\dagger_{b-1}-c_{b-1})$.
+Write $X=-n_b+wMc_b$. Then $X^2=-X$, so $e^{\beta X}=1+X(1-e^{-\beta})$ and
+$G_b=\lim_{\beta\to\infty}e^{\beta X}$. Every gate is therefore a limit of exponentials
+of fermion bilinears. Products of gates in any order stay Gaussian, so the helix
+kernel is free-fermionic. Within the $k$-wall block, the many-wall eigenvalues are
+products of $k$ distinct single-wall eigenvalues. Exclusion supplies the
+annihilation-on-contact boundary condition. The fermion sign makes the
+single-wall problem antiperiodic in the two-wall sector.
+
+\emph{Single wall.} In the co-moving frame (gate on bond $0$, then shift) a wall
+on bond $b>0$ moves to $b-1$. On bond $0$ it either stays (it rode with the
+sweep), with weight $w$, or it is left behind at bond $n-2$, with weight $-w$ after
+the antiperiodic sign. Its eigenvalues are the roots of
 \[
-  \sum_{k\ge1} w^k\mu^{-(n+k-2)}=1
-  \iff \mu^{n-2}(\mu-w)=w .
+  \mu^{n-2}(\mu-w)=-w .
 \]
-\emph{Two walls}, the top non-trivial block. Far apart, the two walls evolve
-independently under the same shift, so $\mu_1=\mu_s^2$ up to their contact
-interaction. This gives
+\emph{Gap} (exact at every $n$). The top non-trivial eigenvalue per gate is
+$\lambda_1=|\mu_*|^2$, where $\mu_*,\bar\mu_*$ are the conjugate pair of largest
+modulus. Write $\gamma_0=\ln\frac{q^2-q+1}{q}$ and expand the root in $1/N$, with
+$N=n-2+\frac1{1-w}$:
 \[
-  n\ln\frac1{\mu_1}=c+\frac bn+O(n^{-2}),\qquad
-  c=2\ln\frac{q^2-q+1}{q},\qquad b=c\,\frac{(q-1)^2}{q^2-q+1}.
+  n\ln\frac1{\lambda_1}=c+\frac{c\,\delta}{n}+\frac{A}{n^2}+O(n^{-3}),\qquad
+  c=2\gamma_0,\quad \delta=\frac{(q-1)^2}{q^2-q+1},\quad
+  A=c\delta^2+\frac{w(\pi^2-\gamma_0^2)}{(1-w)^2}.
 \]
-At $q=2$, $c=0.8109$, against $1-q^{-2}=0.75$ for the random star. The random
-star pays a coupon-collector cost, because leaves can go unhit for many gates.
-The sweep hits every leaf once per period, and its slow objects are walls that
-ride along with it.
+At $q=2$ this gives $c=0.8109$, against $1-q^{-2}=0.75$ for the random star. The
+$\pi^2$ in $A$ comes from the antiperiodic momentum $\pm\pi/n$, i.e.\ from exclusion.
 
-\emph{Contact} (heuristic). Between sweeps the domain length changes by
-$k_2-k_1$, with $k_i$ i.i.d.\ geometric with ratio $w$. It is killed at $0$ and at
-$n$, which adds $A/n^2$ to $n\ln(1/\mu_1)$ with $A\to\pi^2w/(1-w)^2$.
-
-\emph{Checks}, against exact spectra of the per-gate operator $K$ in both sectors
-at $q=2,3,4$ and $n\le20$--$22$. A four-term fit gives
-$c=0.8114(5),\,1.6946(2),\,2.3570(3)$ and $b\approx0.24,\,0.97,\,1.65$. The
-measured $n^2\,[n\ln(1/\mu_1)-n\ln(1/\mu_s^2)]$ is $11.9,\,7.06,\,4.74$ at the
-largest $n$, falling towards $A=10.97,\,6.04,\,3.97$.
-
+\emph{Checks} (\texttt{free\_fermion.py}).
+\begin{itemize}
+\item The two-wall block's top six eigenvalues equal the products of distinct
+single-wall eigenvalues to $10^{-14}$ ($q=2,3$, $n=6$--$20$). Periodic wrap fails
+at $10^{-2}$.
+\item $|\mu_*|^2$ equals the dense/Arnoldi $\lambda_1$ of the full kernel, in both
+sectors, to $10^{-14}$ ($n\le20$--$22$, $q=2,3,4$).
+\item The remainder of the expansion, multiplied by $n^3$, settles to a constant by
+$n=10^4$ ($q=2,3,4$).
+\end{itemize}
 
 \section{Amplitudes and depth forms ($q=2$ checks)}
 Notation: $\mu_s(n)$ is the root in $(w,1)$ of $\mu^{n-2}(\mu-w)=w$, and
@@ -113,13 +120,18 @@ $T\ln(1/\mu_s^2)-\ln(n(n-1)/2\varepsilon)$ is $-2.86,-2.59,-2.47,-2.42$ at
 $n=12,18,24,30$ ($\varepsilon=10^{-2}$). It rises towards $\ln a^2=-2.197$ with a
 deficit $\approx 8.7/n$ [F], so the form is $8$--$10$ gates long at $n=30$.
 
-\emph{additive\_weak.} Here $\varepsilon_{\rm add}=A_w\,\mu_s^{2T}$ with
-$A_w=0.178\,n-0.9$ [F] on $n=12$--$30$. The slope agrees at
-$\varepsilon=10^{-2}$ and $10^{-3}$ to $0.4\%$. A linear $A_w$ is what an $L^1$
-norm gives for a sum of $\binom n2$ weakly correlated pair terms (conjectured).
+\emph{additive\_weak} (PATTERN S5/S7, additive rank 1). Write
+$K^t(b,y)=\pi(y)+\sum_k\mu_k^tR_k(b)L_k(y)$, with right and left eigenvectors
+normalized so that $\langle L_k,R_k\rangle=1$. The rank-1 amplitude at row $0$ is
+$A_{\rm add}=|R_1(0)|\,E_\pi|L_1/\pi|$. Here $R_1(0)L_1(0)/\pi(0)=c_1\propto n^2$,
+and $L_1/\pi$ is a two-wall quadratic form whose normalized mean absolute value
+tends to a constant. So $A_{\rm add}\propto n$ [D, as on the cycle], and
 \[
-  T_{\rm add}\sim\frac nc\Big[\ln n+\ln\frac1\varepsilon+\ln 0.178\Big].
+  T_{\rm add}\sim\frac nc\Big[\ln n+\ln\frac1\varepsilon+K_w\Big].
 \]
+From exact eigenvectors the slope of $A_{\rm add}$ in $n$ is $0.142$ ($q=2$,
+$n\le20$) and $0.227$ ($q=3$, $n\le18$). The rank-1 form, with exact $A_{\rm add}$ and
+$\lambda_1$, matches exact $T$ to $<0.35$ gates at $n=10$--$20$ ($q=2$).
 
 \emph{additive\_strong} (mixed sector, row = one non-identity Pauli on the last
 leaf; labels $0$ = non-identity, $1$ = identity). The total variation distance
@@ -151,11 +163,17 @@ $q^2n^2/(q^4-1)=0.267\,n^2$. At $n\le30$ the $n^{3/2}$ term is about as large as
 the leading one, which is why direct fits returned $0.4$--$0.5\,n^2$. The mean
 cover time is $0.271\,n^2$ at $n=240$.
 
-\emph{relative\_strong} (tentative). The argmax row is the same one. It equals the
-full maximum at $n\le12$, and only that row is computed at larger $n$. Its exact
-$T(10^{-2})/n^2$ rises from $1.43$ to $1.55$ over $n=8$--$30$. That is consistent
-with $T\simeq(2\ln q/c)\,n^2-(2/c)\,n\ln n+O(n)$, with leading coefficient
-$1.71$, as for the random star's ``ratio with base $q^{2n}$'' row. [F]
+\emph{relative\_strong} (PATTERN S5, ratio readout with an exponential amplitude). The
+worst pair is the probe row and a single-non-identity column $y$, whose position
+cycles over a period. The rank-1 amplitude $|R_1({\rm probe})|\max_y|L_1(y)/\pi(y)|$
+grows like $q^{2n}/n^4$. Its base is $1/\pi(y)$ per site: the fit gives $\ln 9$ to
+three digits at $q=3$, and is consistent with $\ln4$ at $q=2$. The $n^{-4}$ is [F]. So
+\[
+  T_{\rm rel}\simeq\frac{2\ln q}{c}\,n^2-\frac4c\,n\ln n+O(n),
+\]
+which is $1.71\,n^2$ at $q=2$. The rank-1 form with exact amplitudes is within $3\%$
+of exact $T$ at $n=10$--$20$. The second mode is nearly degenerate ($D_2=0.03$) with
+amplitude ratio about $0.95$, which affects only the $n\ln n$ and lower terms.
 
 \emph{Against the random star.} The spiral has the better rate,
 $c=0.811>0.75$. Its $\ln n$ coefficients are larger: $2/c=2.47$ against $1.33$

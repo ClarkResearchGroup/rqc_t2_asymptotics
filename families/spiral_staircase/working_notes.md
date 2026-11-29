@@ -13,3 +13,10 @@
 - `spectrum.py`: same and mixed spectra identical. The no-wall-creation check FAILS in the repo's label basis (same: 00 <-> 11 flips; mixed: 00 -> 01). That is a basis effect: the repo's labels are not the permutation basis. In the I/S permutation basis the gate sends sigma-tau to w(sigma-sigma + tau-tau), which creates no walls.
 - The coordinator first guessed that the 1/n term in c_n vanishes. That was wrong. The renewal equation mu^{n-2}(mu-w) = w (the sweep returns n+k-2 gates after the first of k hits) gives b = c(q-1)^2/(q^2-q+1), matching the fits at q = 3, 4. The q = 2 fit is poorly determined.
 - Not done: a two-wall O(n^2)-state route in the permutation basis. It would give the gap exactly to n ~ 10^3 and settle the contact coefficient A.
+
+## 2026-11-28 -- amplitudes, large-n rows, depth forms
+- First wrong guess: that A_anti is the top-mode c_1 with mu_1. At n <= 20 that fits better (amplitude within 0.1), but only because the wall pair's relative-coordinate band is resolved at small n. The large-n regime is free walls (mu_s^2), and its amplitude converges slowly, with an O(1/n) deficit.
+- Column transfer matrix (column_tm.py): x(s)/rho^s -> (q-1)/(q+1). It dips first (q=2 minimum 0.293 at s=2) and then recovers. It looks exact; no proof.
+- row_exact.py: helix single-row propagation. Gate passed at n=8..12 (one n=8 relative_weak case where the pair-max argmax is not row 0). n=13..30 on the group computer, about 32 min in total; n=30 needed one checkpoint.
+- additive_strong: the curve oscillates with period n-1 (eps changes by a factor of about 2 within a period) and has a slow tail. Amplitude ln A ~ 0.4 n. Naive infection-front estimate: the right front rides the sweep with continue probability 4/5 (about 4 sites per sweep), giving T ~ 0.21 n^2. That is a factor of about 2 below the data, so the readout's slow object is not the infection front. Open.
+- `row_exact.py --gate` passes (rerun 2026-11-28). The n=8 relative_weak eps=0.1 mismatch is annotated in place as the expected pair-max argmax case.

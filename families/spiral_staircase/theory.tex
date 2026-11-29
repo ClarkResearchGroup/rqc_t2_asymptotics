@@ -76,4 +76,62 @@ $c=0.8114(5),\,1.6946(2),\,2.3570(3)$ and $b\approx0.24,\,0.97,\,1.65$. The
 measured $n^2\,[n\ln(1/\mu_1)-n\ln(1/\mu_s^2)]$ is $11.9,\,7.06,\,4.74$ at the
 largest $n$, falling towards $A=10.97,\,6.04,\,3.97$.
 
+
+\section{Amplitudes and depth forms ($q=2$ checks)}
+Notation: $\mu_s(n)$ is the root in $(w,1)$ of $\mu^{n-2}(\mu-w)=w$, and
+$\rho=q/(q^2-q+1)$ is the per-sweep factor of one wall.
+
+\emph{Anticoncentration.} In the permutation basis the initial state and the
+readout both overlap $I$ and $S$ equally at each site. So
+$E[Z]/E_{\rm Haar}[Z]=W(T)/W(\infty)$ with $W(T)=\mathbf 1^{\!\top}M^T\mathbf 1$, a sum
+of wall weights over all $2^n$ starting configurations. At late times the walls
+are dilute and evolve independently, which gives the tower
+\[
+  \varepsilon_{\rm anti}\simeq\tfrac12\big[(1+x)^n+(1-x)^n\big]-1
+  \simeq\binom n2 x^2,\qquad x=a\,\mu_s^{T}.
+\]
+The per-wall amplitude $a$ is fixed at $n\to\infty$ by a column transfer matrix
+(\texttt{column\_tm.py}). After $s$ sweeps, $\lim_n n^{-1}\ln W(sn)=\ln\lambda(s)$
+with $\lambda(\infty)=(q+1)/q$, and
+$x(s)=\lambda(s)\,q/(q+1)-1$. Numerically
+\[
+  x(s)/\rho^s\to a=\frac{q-1}{q+1}=x(0),
+\]
+to $2\times10^{-7}$ at $q=3$ ($s=18$) and $10^{-7}$ at $q=4$ ($s=14$). At $q=2$
+($s=22$) it is $7.5\times10^{-5}$ short and still converging. The early-time
+wall interactions thus leave the amplitude undressed. This is unproved. The
+relative-coordinate band of the wall pair is unresolved at these depths, because
+the pair has diffused only $\sqrt{\ln n}\ll n$ (PATTERN S6, continuum). So the
+rate is the free one, $\mu_s^2$, and not $\mu_1$. Hence
+\[
+  T_{\rm anti}=\frac{\ln\!\big(n(n-1)a^2/2\varepsilon\big)}{\ln(1/\mu_s^2)}
+  \sim\frac nc\Big[2\ln n+\ln\frac1\varepsilon+\ln\frac{a^2}2\Big].
+\]
+\texttt{relative\_weak} has the same $T$ as anticoncentration at every
+$n\le30$. Check against exact rows at $n=12$--$30$: the effective log-amplitude
+$T\ln(1/\mu_s^2)-\ln(n(n-1)/2\varepsilon)$ is $-2.86,-2.59,-2.47,-2.42$ at
+$n=12,18,24,30$ ($\varepsilon=10^{-2}$). It rises towards $\ln a^2=-2.197$ with a
+deficit $\approx 8.7/n$ [F], so the form is $8$--$10$ gates long at $n=30$.
+
+\emph{additive\_weak.} Here $\varepsilon_{\rm add}=A_w\,\mu_s^{2T}$ with
+$A_w=0.178\,n-0.9$ [F] on $n=12$--$30$. The slope agrees at
+$\varepsilon=10^{-2}$ and $10^{-3}$ to $0.4\%$. A linear $A_w$ is what an $L^1$
+norm gives for a sum of $\binom n2$ weakly correlated pair terms (conjectured).
+\[
+  T_{\rm add}\sim\frac nc\Big[\ln n+\ln\frac1\varepsilon+\ln 0.178\Big].
+\]
+
+\emph{additive\_strong} (mixed sector, row = one non-identity Pauli on the last
+leaf). $T=\Theta(n^2)$: fits give $0.36$--$0.53\,n^2$ plus lower orders at
+$n\le30$, and the amplitude grows like $e^{0.4n}$. This is PATTERN S7's front
+branch. The front's velocity and the coefficient are open.
+
+\emph{Against the random star.} The spiral has the better rate,
+$c=0.811>0.75$. Its $\ln n$ coefficients are larger: $2/c=2.47$ against $1.33$
+for anticoncentration, and $1/c=1.23$ against $0.67$ for additive\_weak. For
+additive\_strong it is $n^2$ against $n\ln n$. The spiral is faster at small
+$n$ and slower asymptotically. Exact crossovers at $\varepsilon=10^{-2}$ are
+$n\approx19$ (anticoncentration) and $n\approx14$ (additive\_strong). For
+additive\_weak the fitted form puts it at $n\approx140$.
+
 \end{document}

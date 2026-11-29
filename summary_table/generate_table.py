@@ -106,7 +106,9 @@ ROOT = os.path.dirname(HERE)
 FAMILY_ORDER = [
     'perfect_matching', 'graphs/complete',
     'graphs/hypercube',   # r = 6/5 like complete; K_n-analogue amplitude powers
-    'graphs/star', 'graphs/cycle',
+    'graphs/star',
+    'spiral_staircase',   # star with spokes in fixed cyclic order; r = 2 ln(3/2)
+    'graphs/cycle',
     'graphs/path', 'brickwork/open_boundary', 'brickwork/periodic_boundary',
     'graphs/tree',
 ]
@@ -115,6 +117,7 @@ FAMILY_LABEL = {
     'graphs/complete': 'graphs/complete',
     'graphs/hypercube': 'graphs/hypercube',
     'graphs/star': 'graphs/star',
+    'spiral_staircase': 'spiral staircase',
     'graphs/cycle': 'graphs/cycle',
     'graphs/path': 'graphs/path',
     'brickwork/open_boundary': 'brickwork/open',
@@ -150,6 +153,7 @@ R_FAMILY = {
     # hypercube/theory_working_notes.tex prop:hclimit): 6/5 - (12/25)/log2 n + O(log^-2 n)
     'graphs/hypercube': sp.Rational(6, 5),
     'graphs/star': sp.Rational(3, 4),                            # g=1, n(1-lam1)->3/4
+    'spiral_staircase': 2 * sp.log(sp.Rational(3, 2)),           # g=1, n(1-mu_1)->2 ln(3/2)  (theory.tex "Gap")
     'graphs/cycle': sp.Rational(2, 5),                           # g=1, n(1-lam1)->2/5
     'graphs/path': sp.Rational(1, 5),                            # g=1, n(1-lam1)->1/5
     'brickwork/open_boundary': sp.log(sp.Rational(25, 16)),      # g=n-1/period, lam->16/25
@@ -162,6 +166,7 @@ GAP_NATIVE = {
     'graphs/hypercube': (r'1{-}\lambda_1=\tfrac1n\big(\tfrac65-\tfrac{12}{25\log_2 n}+O(\log^{-2}n)\big)',
                          'per layer'),
     'graphs/star': (r'1{-}\lambda_1=\tfrac{3}{4n}', 'per layer'),
+    'spiral_staircase': (r'1{-}\mu_1=\tfrac{2\ln(3/2)}{n}', 'per layer'),
     'graphs/cycle': (r'1{-}\lambda_1=\tfrac{2(1-2c)}{n},c=\tfrac{q}{q^2+1}', 'per layer'),
     'graphs/path': (r'1{-}\lambda_1=\tfrac{1}{5(n-1)}', 'per layer'),
     'brickwork/open_boundary': (r'\lambda_1=\tfrac{16}{25}\cos^2\tfrac{\pi}{n}',
@@ -183,6 +188,10 @@ UNSURE = {
         'ln q / mu = 2.05 n uses amplitude q^n (tree/theory.tex l.438-441, B_n measured polylog). '
         'The other columns use a 4^n amplitude (2 ln q / r). Transcribed, not re-derived here.',
 }
+UNSURE[('spiral_staircase', 'strong_relative')] = (
+    'Tentative: the fit on the argmax row (n <= 30) has T/n^2 = 1.55 at n = 30 and is '
+    'still rising, and the argmax row is verified only at n <= 12. '
+    'See families/spiral_staircase/README.md Status table.')
 for (_f, _m) in [k for k in UNSURE if k[1] == 'strong_additive']:
     UNSURE[(_f, 'strong_measurable')] = UNSURE[(_f, _m)]   # measurable = additive (same_as)
 
@@ -426,6 +435,34 @@ DATA['graphs/star'] = {
         check=('poly', sp.Rational(3, 4))),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': expo(4, 'doc: theory.tex \\S1 (4^n/3)'),
+}
+
+# === spiral_staircase ============================================================
+# families/spiral_staircase/theory.tex ("Gap", "Amplitudes and depth forms") and
+# README.md Status table; q = 2, one gate per layer, r = 2 ln(3/2) = 0.81093.
+DATA['spiral_staircase'] = {
+    'anticoncentration': poly(
+        2, 'doc: theory.tex "Amplitudes and depth forms": amplitude n(n-1)a^2/2, '
+           'a = (q-1)/(q+1), from the column transfer matrix (numerical); exact rows n <= 30'),
+    'weak_additive': poly(
+        1, 'doc: theory.tex "Amplitudes and depth forms": A_w = 0.178 n - 0.9, '
+           'fitted on exact rows n = 12..30'),
+    'weak_measurable': same_as('weak_additive'),
+    'weak_relative': poly(
+        2, 'doc: README.md Status table; same value as anticoncentration',
+        remark='identical T to anticoncentration at every n <= 30'),
+    'strong_additive': given(
+        sp.Rational(4, 15), 'n',
+        'doc: theory.tex "Amplitudes and depth forms": a cover time; front speeds '
+        'v_R = q^2-1, v_L = 1-q^-2, numerical to 3e-4; T ~ q^2 n^2/(q^4-1) layers, '
+        'so gates/site = q^2/(q^4-1) n = 4/15 n',
+        remark='an n^{3/2} central-limit term z_eps sqrt(D/v^3) n^{3/2} is as large '
+               'as the leading term at n <= 30'),
+    'strong_measurable': same_as('strong_additive'),
+    'strong_relative': expo(
+        4, 'doc: README.md Status table (tentative); ln(4)/r = 2 ln 2 / c',
+        remark='tentative; fit on the argmax row (n <= 30) has T/n^2 = 1.55 at n = 30 '
+               'and is still rising; argmax row verified only at n <= 12'),
 }
 
 # === graphs/cycle ================================================================

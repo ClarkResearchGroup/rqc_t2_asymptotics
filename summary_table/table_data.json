@@ -448,5 +448,58 @@
    "kind": "poly",
    "provenance": ""
   }
+ },
+ "spiral_staircase": {
+  "anticoncentration": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 2.4663034623764317,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \"Amplitudes and depth forms\": amplitude n(n-1)a^2/2, a = (q-1)/(q+1), from the column transfer matrix (numerical); exact rows n <= 30"
+  },
+  "r": 0.8109302162163288,
+  "r_exact": "2*log(3/2)",
+  "spectral_gap_native": "1{-}\\mu_1=\\tfrac{2\\ln(3/2)}{n}",
+  "spectral_gap_unit": "per layer",
+  "strong_additive": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 0.26666666666666666,
+   "kind": "given",
+   "provenance": "doc: theory.tex \"Amplitudes and depth forms\": a cover time; front speeds v_R = q^2-1, v_L = 1-q^-2, numerical to 3e-4; T ~ q^2 n^2/(q^4-1) layers, so gates/site = q^2/(q^4-1) n = 4/15 n",
+   "remark": "an n^{3/2} central-limit term z_eps sqrt(D/v^3) n^{3/2} is as large as the leading term at n <= 30"
+  },
+  "strong_measurable": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 0.26666666666666666,
+   "kind": "given",
+   "provenance": "",
+   "remark": "an n^{3/2} central-limit term z_eps sqrt(D/v^3) n^{3/2} is as large as the leading term at n <= 30"
+  },
+  "strong_relative": {
+   "form": "n",
+   "gates_per_site_leading_coeff": 1.7095112913514547,
+   "kind": "expo",
+   "provenance": "doc: README.md Status table (tentative); ln(4)/r = 2 ln 2 / c",
+   "remark": "tentative; fit on the argmax row (n <= 30) has T/n^2 = 1.55 at n = 30 and is still rising; argmax row verified only at n <= 12",
+   "unsure": "Tentative: the fit on the argmax row (n <= 30) has T/n^2 = 1.55 at n = 30 and is still rising, and the argmax row is verified only at n <= 12. See families/spiral_staircase/README.md Status table."
+  },
+  "weak_additive": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.2331517311882159,
+   "kind": "poly",
+   "provenance": "doc: theory.tex \"Amplitudes and depth forms\": A_w = 0.178 n - 0.9, fitted on exact rows n = 12..30"
+  },
+  "weak_measurable": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 1.2331517311882159,
+   "kind": "poly",
+   "provenance": ""
+  },
+  "weak_relative": {
+   "form": "ln n",
+   "gates_per_site_leading_coeff": 2.4663034623764317,
+   "kind": "poly",
+   "provenance": "doc: README.md Status table; same value as anticoncentration",
+   "remark": "identical T to anticoncentration at every n <= 30"
+  }
  }
 }

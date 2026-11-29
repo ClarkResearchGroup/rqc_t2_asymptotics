@@ -19,26 +19,27 @@ Verified at `n = 4..7`, both sectors, all `t <= 2(n-1)n`, to 1e-12 (`tests/test_
 
 ## Status
 
-PATTERN S2 done (exact dense, `n = 4..12`, both sectors); S5 gap derived; amplitudes and S7 depth forms for the weak notions written out and compared with exact single-row data to `n = 30`. Open: `additive_strong` coefficient (front branch), `relative_strong` beyond `n = 12`, a proof of the amplitude identity. Every cell is `q = 2` unless stated.
+PATTERN S2 done (exact dense, `n = 4..12`, both sectors); S5 gap derived; amplitudes and S7 depth forms for the weak notions written out and compared with exact single-row data to `n = 30`. Open: proofs of the amplitude identity and of the front speeds; `relative_strong`'s coefficient. Every cell is `q = 2` unless stated.
 
 | | form | status / verified at |
 |---|---|---|
 | **gap** | per gate `n ln(1/mu_1) -> c(q) = 2 ln((q^2-q+1)/q)` (`0.8109`; random star `0.75`), `1/n` coefficient `c (q-1)^2/(q^2-q+1)` | formal (domain-wall renewal); fits to exact spectra `n <= 20-22`, `q = 2,3,4`, agree to `5e-4` |
 | **anticoncentration = relative_weak** | `T = ln(n(n-1) a^2/(2 eps)) / ln(1/mu_s^2)`, `a = (q-1)/(q+1)`, `mu_s` the root of `mu^(n-2)(mu-w) = w`, `w = q/(q^2+1)`; so `T ~ (n/c)[2 ln n + ln(1/eps) + ln(a^2/2)]` | `a` numerical (column transfer matrix, exact `n -> inf`); form formal; exact rows `n = 12..30` approach it, formula `8-10` gates long at `n = 30` (O(1), [F]) |
 | **additive_weak = measurable_weak** | `eps = A_w mu_s^(2T)`, `A_w = 0.178 n - 0.9`; `T ~ (n/c)[ln n + ln(1/eps) + ln 0.178]` | linear-in-`n` conjectured, constants [F] on exact rows `n = 12..30` (slope equal at `eps = 1e-2, 1e-3` to `0.4%`) |
-| **additive_strong = measurable_strong** * | `T = Theta(n^2)`, `~0.4-0.5 n^2` at `n <= 30`; amplitude grows like `e^(0.4 n)`: PATTERN S7 front branch | [F], mechanism and coefficient open; argmax row (single non-identity Pauli on the last leaf, mixed sector) measured `n <= 12`, assumed above |
-| relative_strong * | exact dense only, `n <= 12`; local rate still drifting | open |
+| **additive_strong = measurable_strong** | `T = n^2/v + z_eps sqrt(D/v^3) n^(3/2) + O(n)`, `v = (q^4-1)/q^2` (`15/4`), so `T ~ q^2 n^2/(q^4-1) = 0.267 n^2`; `z_eps = Phi^-1(1-eps)`, `D ~ 20.3`. Mechanism: the readout is P(operator support has not yet covered the ring); the right front rides the sweep (`v_R = q^2-1`), the left front creeps (`v_L = 1-q^-2`) | `v` numerical (front-window MC, `3e-4`, `q = 2,3`), closed form conjectured; P(not covered) quantiles match exact `T` at `n = 12, 20` (and `30` to MC noise); `D` MC; argmax row measured `n <= 12`, assumed above |
+| relative_strong * | tentatively `T ~ (2 ln q/c) n^2 - (2/c) n ln n + O(n)`, `1.71 n^2` | [F] on the argmax row (exact single row, `n <= 30`; equals the full max at `n <= 12`): `T/n^2 = 1.43 -> 1.55`, still rising |
 | sectors | `same` and `mixed` spectra identical; strong notions set by mixed | `1.4e-10`, `n <= 18`; `n <= 12` |
 | A1 | holds (transposed word = spiral relabeled by a leaf reflection) | oracle, `n = 4, 5` |
 | **vs random star** | spiral faster at small `n`, slower asymptotically: `ln n` coefficients `2/c = 2.47` vs `1.33` (anticoncentration), `1/c = 1.23` vs `0.67` (additive_weak); `n^2` vs `n ln n` (additive_strong). Exact crossover (`eps = 1e-2`): anticoncentration `n ~ 19`, additive_strong `n ~ 14`; additive_weak predicted `n ~ 140` (`~200` at `1e-3`) | exact rows `n <= 28` both families; additive_weak crossover extrapolates the [F] form |
 
-Why the spiral loses: its slowest object is a pair of domain walls, which can sit anywhere, giving an `n^2` amplitude where the random star's single-site mode gives `n`. Its rate per gate is better (`0.811` vs `0.75`) because every leaf is hit once per period, so there is no coupon-collector wait. For `additive_strong`, a low-weight operator spreads only from its front, a few sites per sweep, instead of being picked up by the hub from anywhere.
+Why the spiral loses: its slowest object is a pair of domain walls, which can sit anywhere, giving an `n^2` amplitude where the random star's single-site mode gives `n`. Its rate per gate is better (`0.811` vs `0.75`) because every leaf is hit once per period, so there is no coupon-collector wait. For `additive_strong`, a low-weight operator spreads only from its two fronts, `(q^4-1)/q^2` sites per sweep in total, so covering the ring takes `n/v` sweeps (`n^2/v` gates); in the random star the hub picks the operator up from any infected leaf, giving `n ln n`.
 
 ## Files
 
 - `notions_all.py` -- S2 exact dense data, all nine notions (`results/notions_all*.json`, gated `reference/notions_all.json`)
 - `row_exact.py` -- exact single-row propagation in the helix picture, `n <= 30` on the group computer (`results/row_exact.json`)
 - `column_tm.py` -- infinite-`n` column transfer matrix for the anticoncentration amplitude `a`
+- `front_speed.py`, `cover_time.py` -- front speeds and cover-time quantiles for `additive_strong` (Monte Carlo, light)
 - `spectrum.py` -- per-gate spectrum of `K`, both sectors, `q = 2,3,4` (`results/spectrum.json`)
 - `ensemble.py` -- definition, `layers`, `apply_gates`, `helix_apply_gates`, `apply_helix_relabeling`, `comoving_step`, `routes`
 - `theory.tex` -- definition, the two identities, the gap derivation

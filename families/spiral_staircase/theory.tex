@@ -122,14 +122,45 @@ norm gives for a sum of $\binom n2$ weakly correlated pair terms (conjectured).
 \]
 
 \emph{additive\_strong} (mixed sector, row = one non-identity Pauli on the last
-leaf). $T=\Theta(n^2)$: fits give $0.36$--$0.53\,n^2$ plus lower orders at
-$n\le30$, and the amplitude grows like $e^{0.4n}$. This is PATTERN S7's front
-branch. The front's velocity and the coefficient are open.
+leaf; labels $0$ = non-identity, $1$ = identity). The total variation distance
+from this row equals, to within Monte Carlo error, the probability that the
+operator's support has not yet covered the ring. The cover-time quantiles match
+the exact $T$ at $n=12$ and $20$, and at $n=30$ to within the Monte Carlo noise.
+The support grows from two fronts.
+\begin{itemize}
+\item \emph{Right front.} The sweep leaves the infected region here. If the site
+under the gate is non-identity, the next site becomes non-identity with
+probability $q^2/(q^2+1)$, and the sweep moves onto it. So a ride extends the
+support by a geometric number of sites with mean $q^2$. The site under the gate
+on arrival is non-identity with the $\pi$ probability $1-q^{-2}$. Hence
+$v_R=q^2-1$.
+\item \emph{Left front.} The sweep enters the infected region here. It advances at
+most one site per sweep, at rate $v_L=1-q^{-2}$.
+\end{itemize}
+A front-window Monte Carlo gives $v_R=2.9995(10)$, $v_L=0.74991(12)$ at $q=2$, and
+$7.9995(21)$, $0.88887(8)$ at $q=3$. The two closed forms are conjectured. The
+ingredient not yet shown exactly is that the carry arriving at the right front is
+$\pi$-distributed. With $v=v_R+v_L=(q^4-1)/q^2$ and the renewal central limit
+theorem,
+\[
+  T_{\rm strong}=\frac{n^2}{v}+z_\varepsilon\sqrt{D/v^3}\;n^{3/2}+O(n),\qquad
+  z_\varepsilon=\Phi^{-1}(1-\varepsilon),
+\]
+with $D\approx20.3$ at $q=2$ (Monte Carlo). The leading term is
+$q^2n^2/(q^4-1)=0.267\,n^2$. At $n\le30$ the $n^{3/2}$ term is about as large as
+the leading one, which is why direct fits returned $0.4$--$0.5\,n^2$. The mean
+cover time is $0.271\,n^2$ at $n=240$.
+
+\emph{relative\_strong} (tentative). The argmax row is the same one. It equals the
+full maximum at $n\le12$, and only that row is computed at larger $n$. Its exact
+$T(10^{-2})/n^2$ rises from $1.43$ to $1.55$ over $n=8$--$30$. That is consistent
+with $T\simeq(2\ln q/c)\,n^2-(2/c)\,n\ln n+O(n)$, with leading coefficient
+$1.71$, as for the random star's ``ratio with base $q^{2n}$'' row. [F]
 
 \emph{Against the random star.} The spiral has the better rate,
 $c=0.811>0.75$. Its $\ln n$ coefficients are larger: $2/c=2.47$ against $1.33$
 for anticoncentration, and $1/c=1.23$ against $0.67$ for additive\_weak. For
-additive\_strong it is $n^2$ against $n\ln n$. The spiral is faster at small
+additive\_strong it is $n^2/v=0.267\,n^2$ against $n\ln n$. The spiral is faster at small
 $n$ and slower asymptotically. Exact crossovers at $\varepsilon=10^{-2}$ are
 $n\approx19$ (anticoncentration) and $n\approx14$ (additive\_strong). For
 additive\_weak the fitted form puts it at $n\approx140$.

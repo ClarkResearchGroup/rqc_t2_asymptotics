@@ -20,3 +20,9 @@
 - row_exact.py: helix single-row propagation. Gate passed at n=8..12 (one n=8 relative_weak case where the pair-max argmax is not row 0). n=13..30 on the group computer, about 32 min in total; n=30 needed one checkpoint.
 - additive_strong: the curve oscillates with period n-1 (eps changes by a factor of about 2 within a period) and has a slow tail. Amplitude ln A ~ 0.4 n. Naive infection-front estimate: the right front rides the sweep with continue probability 4/5 (about 4 sites per sweep), giving T ~ 0.21 n^2. That is a factor of about 2 below the data, so the readout's slow object is not the infection front. Open.
 - `row_exact.py --gate` passes (rerun 2026-11-28). The n=8 relative_weak eps=0.1 mismatch is annotated in place as the expected pair-max argmax case.
+
+## 2026-11-28 -- additive_strong is a cover time
+- Monte Carlo of the mixed-sector support chain: P(not covered) crosses 1e-2 at the exact additive_strong T (114 vs 114.8 at n=12, 269 vs 270.7 at n=20). So the readout is the cover time.
+- My first front estimate (right advance 4 per sweep, total ~4.8) was too fast. It assumed the site under the gate on arrival is always non-identity. A two-state chain (front site non-identity or not) gives P = 3/4. That result is exact in the window MC, although the chain's own transition rates were approximate. v_R = q^2-1 and v_L = 1-q^-2 to 3e-4.
+- Straight fits a n^2 + ... gave 0.36-0.53 because the CLT spread z sqrt(D/v^3) n^1.5 is as large as n^2/v at n <= 30. At n = 240 the quantile excess over n^2/v, divided by n^1.5, is 1.595 against the CLT value 1.443 (eps = 1e-2), still falling. The remainder is O(n): a mean shift of about 1.1 n plus skewness of the geometric rides.
+- relative_strong: probe-row rel readout (already in row_exact_parts) equals dense relative_strong at n <= 12; T/n^2 -> ? (1.55 at n=30). Fits ln A = 2n ln 2 - 2 ln n - C; tentative.

@@ -67,3 +67,12 @@
   - Weak additive (row 0): one instance improved, n=6 seed 1 depth 11, by 0.65%.
   - The user says the censoring construction is subtler; awaiting their explanation.
 - S3 caveat: at n=5 the weak argmax is hub 0 / all leaves 1, not row 0. A1 fails mid-sweep (strong additive 0.058 at n=5) and holds at sweep boundaries.
+
+## 2026-12-13 -- quenched star (one fixed random spoke sequence, known)
+- graphs/star/quenched.py (exact): strong additive is 15-40% above the averaged star at n = 8..24. Relative strong and anticoncentration are about equal to it.
+  - At n <= 24 the strong-additive T/n (13-17, noisy across seeds) is as high as the spiral's. I first called it n ln n-like; the exact data alone could not tell.
+  - Strong uses max over {forward, reversed} x {same, mixed} kernels at n <= 11 and the forward word only above. Weak uses row 0 only above n = 11 (the weak argmax is word-dependent).
+- graphs/star/quenched_cover.py (Monte Carlo cover-time proxy, worst start j, same words): exact/proxy = 0.81-0.93 at n = 12..24.
+  - max_j T/(n ln n) is flat over n = 24..192 (3.7-4.5 at P = 0.1, 4.5-5.4 at P = 0.01), while T/n^2 falls 0.55 -> 0.10. So it is n ln n.
+  - Knowing the sequence costs a constant factor, not the scaling. The overlap with the spiral at small n is a coincidence of constants (0.27 n^2 vs ~4-5 n ln n cross near n ~ 60).
+- Summary across five ensembles: strong additive is n^2 exactly when one order is kept for the whole circuit (known or unknown). Fresh randomness per sweep or per gate gives n ln n, and so does a fixed random sequence. Observer knowledge changes constants: spiral vs permuted ~5%, quenched vs averaged star ~15-40%. For weak additive it changes the spiral's ln n term.

@@ -168,21 +168,36 @@ def run_rows(q, n, kind, workers, tlimit, extra, nrand, chunk, stop=1e-4, tmax=6
 
 
 # ------------------------------------------------------------------ analysis
-def load(q, n, kind):
+def load(q, n, kind, tcap=1500):
+    """ curves of every row as (rows x tcap) matrices, each row padded with its
+    last value.  Depths beyond tcap are dropped (memory: the uncapped matrix is
+    rows x 6000 doubles and was OOM-killed at n = 16). """
     d = os.path.join(PARTS, f'q{q}_n{n}_{kind}')
-    S, Lb, V1, VR = [], [], [], []
-    for f in sorted(glob.glob(os.path.join(d, 'c*.npz'))):
+    files = sorted(glob.glob(os.path.join(d, 'c*.npz')))
+    S, Lb = [], []
+    meta = []
+    for f in files:
+        z = np.load(f)
+        S += ['same' if x == 0 else 'mixed' for x in z['sector']]
+        Lb += [int(x) for x in z['label']]
+        meta.append(f)
+    nrows = len(S)
+    V1 = np.empty((nrows, tcap))
+    VR = np.empty((nrows, tcap))
+    r = 0
+    longest = 0
+    for f in meta:
         z = np.load(f)
         off = np.concatenate([[0], np.cumsum(z['lens'])])
         for k in range(len(z['lens'])):
-            S.append('same' if z['sector'][k] == 0 else 'mixed')
-            Lb.append(int(z['label'][k]))
-            V1.append(z['L1'][off[k]:off[k + 1]])
-            VR.append(z['REL'][off[k]:off[k + 1]])
-    Tm = max(len(v) for v in V1)
-    pad = lambda v: np.concatenate([v, np.full(Tm - len(v), v[-1])])  # noqa: E731
-    return (np.array(S), np.array(Lb), {'L1': np.array([pad(v) for v in V1]),
-                                        'REL': np.array([pad(v) for v in VR])})
+            a, b = off[k], off[k + 1]
+            m = min(b - a, tcap)
+            longest = max(longest, int(b - a))
+            for M, key in ((V1, 'L1'), (VR, 'REL')):
+                M[r, :m] = z[key][a:a + m]
+                M[r, m:] = M[r, m - 1]
+            r += 1
+    return np.array(S), np.array(Lb), {'L1': V1, 'REL': VR}, longest
 
 
 def helix_to_spiral_col(n, a, t):
@@ -205,11 +220,11 @@ def winner_col(q, n, sector, lab, t):
                 row_weight=hw(lab), col_equals_row=(s == lab))
 
 
-def analyze(q, n, kind, extra=(), cols=True):
-    S, Lb, V = load(q, n, kind)
+def analyze(q, n, kind, extra=(), cols=True, tcap=1500):
+    S, Lb, V, longest = load(q, n, kind, tcap)
     Tm = V['L1'].shape[1]
     cl = np.array([cls(n, int(l), s, set(int(x) for x in extra)) for s, l in zip(S, Lb)])
-    out = dict(q=q, n=n, rowset=kind, nrows=int(len(S)), Tmax=Tm,
+    out = dict(q=q, n=n, rowset=kind, nrows=int(len(S)), Tmax=Tm, longest_row_depth=longest, tcap=tcap,
                status=('[V] exact max over all labels (single-row helix propagation, float64)'
                        if kind == 'all' else
                        '[V] exact rows, max over the CONTENDER SET only (not the full max)'))

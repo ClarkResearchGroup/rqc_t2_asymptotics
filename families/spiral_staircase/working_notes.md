@@ -34,3 +34,13 @@
 - S9: rank-1 with exact c_1/A and lambda_1 matches exact T to <0.35 gates (weak cells, n=10..20) and within 3% (strong relative). Strong relative unstarred in the summary table.
 - S3 surprise (q=3): row 0 is the weak argmax only at late depth. Strong-relative row has a 9-way tie at q=3, n=14 (unexplained).
 - The group computer became unreachable mid-run (stale VPN tunnel utun4 on the laptop). q=3 rows n=13..24 and contender sets n=15..20 are not done; remote state is in ~/rqc_t2/s3logs (s3_all2.sh, s3_next.sh).
+
+## 2026-12-13 -- q = 3 checks, simplified comparison figure
+- The group computer came back. The Nov 29 remote runs had all finished. Merged into results/labels_s3.json (all-label n<=16, contender sets to n=20, q=2,3) and results/row_exact_q3.json (n=13..24).
+- S3: winners unchanged through n=20 at both q. Weak runner-up ratio rises to 0.88 at n=20.
+  - Strong-relative ties are exact equalities among rows the sweep has not yet reached in the current period.
+  - The earlier killed n=16 analysis came from the old loader; rerun peak RSS was 6.3 GB. Not memory-capped.
+- S9 at q=3: rank-1 forms with exact eigenvectors are within 1.5 gates (weak cells) and 4% (strong relative). The cover-time quantile matches exact strong additive to the gate.
+  - Mean cover/n^2 reaches 0.1153 at n=480 against 1/v = 0.1125.
+  - At q=3 the L1/P(not covered) ratio drifts 1.29 -> 1.61 (n=13..24). Not understood; it only affects the n^1.5 term.
+- The user asked for a simpler comparison figure: one panel, T/n vs n <= 100, exact points and the two forms only.

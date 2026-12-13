@@ -19,7 +19,7 @@ Verified at `n = 4..7`, both sectors, all `t <= 2(n-1)n`, to 1e-12 (`tests/test_
 
 ## Status
 
-PATTERN S2 done (exact dense, `n = 4..12`, both sectors); S5 gap derived; amplitudes and S7 depth forms for the weak notions written out and compared with exact single-row data to `n = 30`. Walked step by step in `pattern_walk_tight.md`. Open: proofs of `s = (q-1)/(q+1)` and of the front speeds; `q = 3` exact rows past `n = 12`. Every cell is `q = 2` unless stated.
+PATTERN S2 done (exact dense, `n = 4..12`, both sectors); S5 gap derived; amplitudes and S7 depth forms for the weak notions written out and compared with exact single-row data to `n = 30`. Walked step by step in `pattern_walk_tight.md`. Every cell's leading term is also checked at `q = 3` against exact rows `n = 13..24` (rank-1 forms within 1.5 gates or 4%; strong additive via the cover time, converging to `n^2/v` by `n = 480`). Open: proofs of `s = (q-1)/(q+1)` and of the front speeds. Numbers are `q = 2` unless stated.
 
 | | form | status / verified at |
 |---|---|---|

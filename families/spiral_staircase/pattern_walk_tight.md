@@ -3,7 +3,7 @@
 Family: the star (hub 0, leaves 1..n-1), one Haar gate per layer on spoke (0, 1 + t mod (n-1)).
 T counts gates, and a period is n-1 gates. Equivalent up to output relabeling: the helix,
 where gate t acts on ring bond t mod n. Steps follow `PATTERN.md` S1-S9. Status as of
-2026-11-29. Tags: [D] derived (formal), [N] numerical exact, [F] fitted, [C] conjectured
+2026-12-13. Tags: [D] derived (formal), [N] numerical exact, [F] fitted, [C] conjectured
 closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
 
 ## S1. Set up
@@ -18,21 +18,22 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
   propagation: q=2 n<=30 for rows 0 and (1<<n)-2. No symmetry lumping (only Z_{n-1}).
 - **done.** Local-rate test. The weak notions are flat. The strong notions drift: a band
   (mixed sector, mu_2 -> mu_1), sent to S6.
-- **open (group computer unreachable 2026-11-29).** q=3 rows n=13..24.
+- **done.** q=3 helix rows n=13..24, for row 0 (same sector) and the probe row (mixed sector).
 
 ## S3. Worst label [N]
 | cell | a* | ties | runner-up | range |
 |---|---|---|---|---|
 | anticoncentration | label 0 (definition) | - | - | - |
-| weak relative | row = col = label 0 (same sector) | 2 | 0.58-0.79 | q=2,3, n=8..14, all labels |
-| weak additive | label 0 (same) | 2 | 0.61-0.81 | same |
-| strong additive | (1<<n)-2: hub 1, one non-identity Pauli on the last leaf (mixed) | 1 | 0.64-0.99 | same |
-| strong relative | row (1<<n)-2; column a different single-non-identity label; the column's position cycles over a period | 1, but 9 at q=3 n=14 (unexplained) | 0.92 | same |
+| weak relative | row = col = label 0 (same sector) | 2 | 0.58 -> 0.88 | q=2,3: all labels n<=16, contenders to n=20 |
+| weak additive | label 0 (same) | 2 | 0.61 -> 0.85 | same |
+| strong additive | (1<<n)-2: hub 1, one non-identity Pauli on the last leaf (mixed) | 1 | 0.64-0.99 (q=3: n mod 3 pattern) | same |
+| strong relative | a single-non-identity row (which leaf cycles over a period), paired with a single-non-identity column at another leaf | 1, or up to n-1 exact ties | 0.54-0.96 | same |
 
 - At q=3, row 0 is the weak argmax only at late depth (early-depth deviation up to 3e-2).
+- The weak runner-up ratio climbs with n (0.88 at n=20). The margin shrinks, but the winner is unchanged through n=20.
+- Strong-relative ties are exact: every row whose non-identity leaf the sweep has not reached since its last pass has the same value. The tie count falls by one per gate across the period.
 - Rank-1 argmax read from the eigenvectors (S5) agrees, n<=20: max|R_1| and max|L_1/pi| sit at
   label 0 (same sector) and at the single-non-identity labels (mixed sector).
-- **open.** Contender sets at n=15..20 (group computer).
 
 ## S4. Structure
 - **done [D].** Branch (a): free fermions. In the Walsh/permutation basis every gate is
@@ -90,10 +91,16 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
 - Ablations: the band-summed free pair is -8..-13 gates; leading-only is -13..-16 gates.
   Both residuals are flat in n.
 - Strong additive: cover-time quantiles match exact T at n=12, 20.
-- **open.** q=3 comparison (needs the S2 q=3 rows); strong relative against exact beyond n=12
-  (rows exist for q=2 n<=30; the -4 ln n term is untested).
+- **done (q=3, n=13..24).** Nothing refitted:
+  - Rank 1 with exact eigenvectors: anticoncentration within 0.8 gates; weak additive within 1.5 gates;
+    strong relative within 4%.
+  - The asymptotic anticoncentration form is within 3.4-5.3 gates.
+  - Strong additive: the cover-time quantile equals the exact T to the gate (n=13..24). The mean cover
+    time per n^2 goes 0.140, 0.127, 0.119, 0.115 at n=60..480, towards 1/v = 0.1125 (q=2: 0.2695 at
+    n=480 vs 4/15). The exact L1 / P(not covered) ratio drifts 1.29 -> 1.61 over n=13..24 at q=3
+    (1.15 at q=2); this affects only the n^1.5 term.
+- **open.** Strong relative's -4 ln n term is untested beyond the rank-1 comparison.
 
 ## Open
 - Proofs: s = (q-1)/(q+1) (no dressing); v_R = q^2-1, v_L = 1-q^-2; the strong-relative base.
-- q=3 exact rows and the contender search (group computer unreachable).
-- The 9-way strong-relative row tie at q=3, n=14.
+- The weak-notion winner margin shrinks with n; it is checked only to n=20.

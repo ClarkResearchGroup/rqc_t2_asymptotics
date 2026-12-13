@@ -56,3 +56,14 @@
   - Tentative (n <= 24).
 - Anticoncentration is identical by construction. Strong relative is 1-3% faster than the spiral.
 - S3 for the permuted ensemble: weak argmax is row 0 (n >= 6). The strong argmax is the single-non-identity class at every n <= 12 and eps.
+
+## 2026-12-13 -- spiral with a fresh random order every sweep (random-permutation scan)
+- Exact via an exchangeable lumped chain (hub, marked leaf, visited/unvisited counts): sweep_permuted.py, n <= 400. Gates against the dense average over all orders at n=4..6 agree to 6e-13.
+- Strong additive T(1e-2): 84 / 155 / 232 at n = 12 / 20 / 28, against star 127 / 230 / 337 and spiral 115 / 271 / 489. T/(n ln n) is 2.94 (n=8), 2.12 (100), 1.89 (400), still falling: n ln n-like, not n^2.
+  - Fresh randomness per sweep destroys the ring geometry. A fixed order (known or unknown) keeps it, which is consistent with the geometry explanation.
+- Faster than the star at every n >= 8 for all four readouts at matched gate count. This is NOT a censoring violation: at matched star depth the censored circuit has only ~1/H_{n-1} of the gates.
+- Direct per-realization censoring check (scratch, n=6..10, 3 seeds, greedy no-repeat-until-all-touched deletion, forward-sector stand-in for strong):
+  - Strong additive: never improved by censoring.
+  - Weak additive (row 0): one instance improved, n=6 seed 1 depth 11, by 0.65%.
+  - The user says the censoring construction is subtler; awaiting their explanation.
+- S3 caveat: at n=5 the weak argmax is hub 0 / all leaves 1, not row 0. A1 fails mid-sweep (strong additive 0.058 at n=5) and holds at sweep boundaries.

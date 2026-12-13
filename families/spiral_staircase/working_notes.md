@@ -44,3 +44,15 @@
   - Mean cover/n^2 reaches 0.1153 at n=480 against 1/v = 0.1125.
   - At q=3 the L1/P(not covered) ratio drifts 1.29 -> 1.61 (n=13..24). Not understood; it only affects the n^1.5 term.
 - The user asked for a simpler comparison figure: one panel, T/n vs n <= 100, exact points and the two forms only.
+
+## 2026-12-13 -- permuted spiral (user's test of the "geometry, not ignorance" explanation)
+- Ensemble: one uniformly random leaf order, kept for the whole circuit. The kernel is the spiral's depth-t kernel averaged over leaf relabelings. Code permuted_avg.py; exact data: dense orbit-averaged n <= 12, lumped single rows n <= 24 (group computer).
+- Strong additive: T_perm / T_spiral = 0.92-0.96 at every n = 10..24, no trend. T/n^2 tracks the spiral (0.613 vs 0.645 at n = 24), not the star (0.492).
+  - T_perm <= T_spiral exactly: L1 is convex and pi is relabeling-invariant.
+  - Counting the sites the perturbation has reached needs no order, so T_perm >= n^2/v - O(n^1.5) (heuristic).
+  - Leading term unchanged: the n^2 is dynamics (fronts), not observer ignorance.
+- Weak additive: ignorance matters. The effective amplitude eps*lambda_1^-T is flat in n for the permuted spiral (ln A = -0.05 +- 0.07, n = 12..24); the spiral's grows ~ n^0.8 -> n.
+  - Reading: the spiral's n comes from correlations between leaves adjacent on the hidden ring, visible only to someone who knows the order. Relabeling-invariant statistics keep only an O(1) part.
+  - Tentative (n <= 24).
+- Anticoncentration is identical by construction. Strong relative is 1-3% faster than the spiral.
+- S3 for the permuted ensemble: weak argmax is row 0 (n >= 6). The strong argmax is the single-non-identity class at every n <= 12 and eps.

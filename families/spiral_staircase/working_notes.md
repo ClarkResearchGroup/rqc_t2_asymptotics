@@ -76,3 +76,11 @@
   - max_j T/(n ln n) is flat over n = 24..192 (3.7-4.5 at P = 0.1, 4.5-5.4 at P = 0.01), while T/n^2 falls 0.55 -> 0.10. So it is n ln n.
   - Knowing the sequence costs a constant factor, not the scaling. The overlap with the spiral at small n is a coincidence of constants (0.27 n^2 vs ~4-5 n ln n cross near n ~ 60).
 - Summary across five ensembles: strong additive is n^2 exactly when one order is kept for the whole circuit (known or unknown). Fresh randomness per sweep or per gate gives n ln n, and so does a fixed random sequence. Observer knowledge changes constants: spiral vs permuted ~5%, quenched vs averaged star ~15-40%. For weak additive it changes the spiral's ln n term.
+
+## 2026-12-13 -- quenched star, 20 sequences (group computer)
+- Data in graphs/star/results/quenched.json (gitignored): dense n = 6..11 and forward-word rows n = 12..24, 20 sequences each; rows n = 25, 26, 10 sequences; cover proxy n = 12..384, 20 sequences, M = 2000. n = 27, 28 not run (a row at n = 26 already costs ~700 s).
+- Forward-only vs the {fwd, rev} x {same, mixed} max (dense, n = 6..11, 120 cases): median T moves 0.03 gates, max 22 gates (+19%), median T/n unchanged to 0.1%.
+- Strong additive T(1e-2)/n, median [IQR]: 10.9 [10.3, 11.4] at n = 8, 15.1 [14.0, 15.7] at n = 24, 14.8 [14.0, 16.3] at n = 26. Seed spread is wide (min-max 12.5-19.3 at n = 24).
+- Exact/proxy (P = 0.01), pooled over 260 (n, sequence) pairs at n = 12..24: median 0.861, range 0.67-1.00, per-n medians 0.81-0.88 with no drift.
+- Proxy x 0.861, median T/n: 16.0 (n = 32) -> 23.1 (n = 384). T/(n ln n) falls 4.63 -> 3.88. Over n = 32..384 the local slope of T/n in ln n is 2.9, against 1.2 for the averaged star's depth form over the same range. [P]: assumes the exact/proxy ratio holds at large n.
+- Figures: figures/five_ensembles.png (pink now median + IQR band of 20), figures/quenched_star_large_n.png (log-n axis to 400 with the sweep-permuted spiral and the averaged star).

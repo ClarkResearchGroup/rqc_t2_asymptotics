@@ -280,8 +280,20 @@ def dense(n, seed, budget=560.0, Tcap=None):
     S = {s: NA.ident(n) for s in K.SECTORS}
     curve, keep = {}, {}
     why = 'Tcap'
-    for t in range(1, Tcap + 1):
+    t_first, cost0 = 1, 0.0
+    ck = os.path.join(os.environ.get('QCKPT', PARTS),
+                      f'ckpt_dense_n{n}_s{seed}.pkl')
+    if os.path.exists(ck):
+        import pickle
+        S, curve, keep, t_first, cost0 = pickle.load(open(ck, 'rb'))
+    for t in range(t_first, Tcap + 1):
         if time.time() - t_start > budget:
+            if os.environ.get('QCKPT'):
+                import pickle
+                pickle.dump((S, curve, keep, t, cost0 + time.time() - t_start),
+                            open(ck, 'wb'))
+                print(f'dense n={n} seed={seed} checkpoint at t={t}', flush=True)
+                sys.exit(3)
             why = 'budget'
             break
         for s in K.SECTORS:
@@ -294,7 +306,9 @@ def dense(n, seed, budget=560.0, Tcap=None):
         if max(abs(v[k]) for k in DEPTH_KEYS) < 5e-4:
             why = 'ok'
             break
-    cost = round(time.time() - t_start, 2)
+    cost = round(cost0 + time.time() - t_start, 2)
+    if os.path.exists(ck):
+        os.remove(ck)
     rec = dict(n=n, q=Q, seed=seed, family=FAMILY, ensemble=ENSEMBLE,
                route=ROUTE_DENSE, stop=why, Tmax_evaluated=max(curve),
                Tcap=Tcap, A1_status=A1_STATUS, cost_seconds=cost,
@@ -514,6 +528,24 @@ def merge_rows(n, seed):
     return rec
 
 
+# ================================================================ cover proxy
+def cover_run(n, seed, M=2000):
+    """ worst-start cover-time quantiles (quenched_cover.py), one part file. """
+    import quenched_cover as QC
+    t0 = time.time()
+    b = QC.worst_start_quantiles(n, seed, M)
+    rec = dict(n=n, seed=seed, M=M, q=Q, T_P0p1=b[0.1], T_P0p01=b[0.01],
+               route='cover-time proxy (Monte Carlo over the support chain)',
+               status='[P] proxy, not exact; M samples per start',
+               cost_seconds=round(time.time() - t0, 1),
+               generated_by='families/graphs/star/quenched_cover.py',
+               code_version=1)
+    os.makedirs(PARTS, exist_ok=True)
+    with open(os.path.join(PARTS, f'cover_n{n}_s{seed}.json'), 'w') as f:
+        json.dump(rec, f)
+    print(rec, flush=True)
+
+
 # ================================================================= comparison
 CMP_KEYS = ('additive_strong', 'relative_strong', 'additive_weak',
             'anticoncentration')
@@ -554,7 +586,7 @@ def compare(res):
         for src, rs in q[n].items():
             for k in CMP_KEYS:
                 v = [r[f'{k}@0.01'] for r in rs]
-                if None in v or len(v) != len(SEEDS):
+                if None in v or len(v) < 1:
                     continue
                 e[f'{k}[{src}]'] = dict(median=float(np.median(v)),
                                         min=min(v), max=max(v),
@@ -563,6 +595,94 @@ def compare(res):
             if n in oth[fam]:
                 e[fam] = {k: oth[fam][n].get(k) for k in CMP_KEYS}
         out[str(n)] = e
+    return out
+
+
+def _q(v):
+    v = np.asarray(v, float)
+    return dict(n=int(len(v)), median=float(np.median(v)),
+                q25=float(np.percentile(v, 25)), q75=float(np.percentile(v, 75)),
+                min=float(v.min()), max=float(v.max()))
+
+
+def cover_calibration(res):
+    """ exact (rows, forward) strong-additive T over the proxy, per (n, seed):
+    T@1e-2 vs proxy P=0.01 and T@1e-1 vs proxy P=0.1. """
+    ex = {(r['n'], r['seed']): r for r in res['rows']}
+    out = []
+    for c in res['cover_proxy']:
+        r = ex.get((c['n'], c['seed']))
+        if r is None:
+            continue
+        out.append(dict(n=c['n'], seed=c['seed'],
+                        ratio_1e2=r['additive_strong@0.01']/c['T_P0p01'],
+                        ratio_1e1=r['additive_strong@0.1']/c['T_P0p1']))
+    return out
+
+
+def fwd_shift(res):
+    """ how much dropping the reversed prefix underestimates additive_strong
+    T (dense, n <= 11): fraction of (n,seed) affected (> 1e-6 gates), and the
+    absolute / relative shift (max rule minus forward-only). """
+    out = {}
+    for e in ('0.01', '0.001'):
+        rows = [r for r in res['dense'] if r['stop'] == 'ok']
+        by = {}
+        for r in rows:
+            a, b = r[f'additive_strong@{e}'], r[f'additive_strong_fwd@{e}']
+            by.setdefault(r['n'], []).append((a - b, (a - b)/a))
+        d = {}
+        for n, v in sorted(by.items()):
+            ab = np.array([x[0] for x in v])
+            rl = np.array([x[1] for x in v])
+            d[str(n)] = dict(
+                n_seeds=len(v), frac_affected=float(np.mean(ab > 1e-6)),
+                median_abs=float(np.median(ab)), max_abs=float(ab.max()),
+                median_rel=float(np.median(rl)), max_rel=float(rl.max()),
+                median_abs_among_affected=(float(np.median(ab[ab > 1e-6]))
+                                           if (ab > 1e-6).any() else 0.0))
+        allab = np.array([x[0] for nn, v in by.items() if nn >= 6 for x in v])
+        allrl = np.array([x[1] for nn, v in by.items() if nn >= 6 for x in v])
+        d['all_n6_11'] = dict(n_cases=len(allab), frac_affected=float(np.mean(allab > 1e-6)),
+                        median_abs_among_affected=float(np.median(allab[allab > 1e-6])),
+                        median_abs=float(np.median(allab)), max_abs=float(allab.max()),
+                        median_rel=float(np.median(allrl)), max_rel=float(allrl.max()))
+        out[f'T@{e}'] = d
+    return out
+
+
+def stats_by_n(res):
+    """ per n: T(1e-2)/n over seeds (median, quartiles, min, max) for strong
+    additive (exact: dense max rule for n <= 11 and rows forward-only; proxy P=0.01),
+    weak additive and anticoncentration. """
+    out = {}
+    for src, key in (('dense', 'dense'), ('rows', 'rows')):
+        for r in res[key]:
+            if src == 'dense' and r['stop'] != 'ok':
+                continue
+            n = r['n']
+            e = out.setdefault(str(n), {}).setdefault(src, {})
+            for k in ('additive_strong', 'relative_strong', 'additive_weak',
+                      'relative_weak', 'anticoncentration'):
+                v = r.get(f'{k}@0.01')
+                if v is not None:
+                    e.setdefault(k, []).append(v/n)
+            if src == 'dense':
+                e.setdefault('additive_strong_fwdonly', []).append(
+                    r['additive_strong_fwd@0.01']/n)
+    for c in res['cover_proxy']:
+        e = out.setdefault(str(c['n']), {}).setdefault('proxy', {})
+        e.setdefault('P0.01', []).append(c['T_P0p01']/c['n'])
+        e.setdefault('P0.1', []).append(c['T_P0p1']/c['n'])
+    for n, d in out.items():
+        for src, dd in d.items():
+            for k in list(dd):
+                dd[k] = _q(dd[k])
+    cal = {}
+    for c in res['cover_vs_exact']:
+        cal.setdefault(str(c['n']), []).append(c['ratio_1e2'])
+    for n, v in cal.items():
+        out[n]['exact_over_proxy_1e2'] = _q(v)
     return out
 
 
@@ -586,12 +706,22 @@ def merge():
     ns = sorted({int(os.path.basename(p).split('_')[1][1:])
                  for p in glob.glob(os.path.join(PARTS, 'row_n*_s*_*.json'))})
     for n in ns:
-        for seed in SEEDS:
+        seeds = sorted({int(os.path.basename(p).split('_')[2][1:])
+                        for p in glob.glob(os.path.join(
+                            PARTS, f'row_n{n}_s*_z.json'))})
+        for seed in seeds:
             r = merge_rows(n, seed)
             if r is not None:
                 r.pop('curve_every', None)
                 res['rows'].append(r)
+    res['seeds'] = sorted({r['seed'] for r in res['dense']}
+                          | {r['seed'] for r in res['rows']})
+    res['cover_proxy'] = [json.load(open(p)) for p in sorted(glob.glob(
+        os.path.join(PARTS, 'cover_n*_s*.json')))]
+    res['cover_vs_exact'] = cover_calibration(res)
+    res['forward_only_shift'] = fwd_shift(res)
     res['comparison_eps0.01'] = compare(res)
+    res['stats_by_n'] = stats_by_n(res)
     with open(os.path.join(RESDIR, 'quenched.json'), 'w') as f:
         json.dump(NA.jsonable(res), f)
     print('merged', len(res['dense']), 'dense,', len(res['rows']), 'rows')
@@ -605,5 +735,8 @@ if __name__ == '__main__':
         dense(int(sys.argv[2]), int(sys.argv[3]))
     elif cmd == 'row':
         row(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
+    elif cmd == 'cover':
+        cover_run(int(sys.argv[2]), int(sys.argv[3]),
+                  int(sys.argv[4]) if len(sys.argv) > 4 else 2000)
     elif cmd == 'merge':
         merge()

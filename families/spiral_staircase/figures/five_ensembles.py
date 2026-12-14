@@ -7,7 +7,7 @@ sequence on the star graph:
   sweep-permuted    fresh random order every sweep         (sweep_permuted.py)
   random star       fresh random spoke every gate          (graphs/star)
   quenched star     one fixed random spoke sequence, known (graphs/star/quenched.py; median and
-                    min-max over 3 seeds)
+                    interquartile range over 20 sequences, 10 at n = 25, 26)
 All values exact, except the quenched star at n >= 12. There, strong additive uses the forward word
 only and weak additive uses row 0 only; both are lower bounds on T (hollow markers).
 Runtime: about a second.
@@ -65,8 +65,11 @@ def quenched(notion):
     for r in d['rows']:
         if r['n'] >= 12 and r.get(key(notion)) is not None:
             by.setdefault(r['n'], {})[r['seed']] = (r[key(notion)], False)
-    return {n: (np.median([v for v, _ in s.values()]), min(v for v, _ in s.values()),
-                max(v for v, _ in s.values()), all(e for _, e in s.values())) for n, s in by.items()}
+    out = {}
+    for n, s in by.items():
+        v = np.array([x for x, _ in s.values()])
+        out[n] = (np.median(v), np.percentile(v, 25), np.percentile(v, 75), all(e for _, e in s.values()))
+    return out
 
 
 def main():
@@ -91,9 +94,9 @@ def main():
         hi = np.array([q[n][2] for n in ns])/ns
         exact = np.array([q[n][3] for n in ns])
         ax.plot(ns, med, '-', color=MAGENTA, lw=1.2, alpha=0.6)
-        ax.errorbar(ns, med, yerr=[med - lo, hi - med], fmt='none', ecolor=MAGENTA, elinewidth=1, alpha=0.7)
+        ax.fill_between(ns, lo, hi, color=MAGENTA, alpha=0.18, lw=0)
         ax.plot(ns[exact], med[exact], 'v', color=MAGENTA, ms=6, mec='white', mew=0.9,
-                label='random star, one fixed sequence, known (median, min-max of 3)')
+                label='random star, one fixed sequence, known (median and IQR of 20)')
         ax.plot(ns[~exact], med[~exact], 'v', mfc='white', mec=MAGENTA, mew=1.4, ms=6,
                 label='  same, lower bound (n ≥ 12, see note)')
         ax.set_xlim(0, NMAX + 1)
@@ -110,9 +113,10 @@ def main():
     fig.suptitle('Which spoke-order randomness matters?  Strong additive is n² only when one order is kept for the whole circuit',
                  x=0.01, ha='left', fontsize=12)
     fig.text(0.01, 0.01, 'All exact, q = 2. Full max over labels at small n, worst row only above (spiral n > 12, permuted '
-             'n > 12). Quenched star, n ≥ 12 (hollow): strong additive uses the forward word only and weak additive\n'
-             'row 0 only; both are lower bounds on T. Random star: even n ≤ 28. Fresh-order-each-sweep data continue '
-             'to n = 400 (T/(n ln n) = 1.89 for strong additive at n = 400).', fontsize=7.5, color=INK2)
+             'n > 12). Quenched star, n ≥ 12 (hollow): strong additive uses the forward word only (moves the median\n'
+             'by < 0.1% where checked, n ≤ 11) and weak additive row 0 only; both are lower bounds on T. Random star: even n ≤ 28.\n'
+             'Fresh-order-each-sweep data continue to n = 400 (T/(n ln n) = 1.89 for strong additive at n = 400). '
+             'Quenched star to n = 384: quenched_star_large_n.png.', fontsize=7.5, color=INK2)
     fig.tight_layout(rect=(0, 0.17, 1, 0.95))
     out = os.path.join(HERE, 'five_ensembles.png')
     fig.savefig(out, dpi=160)

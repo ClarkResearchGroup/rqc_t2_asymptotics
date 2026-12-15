@@ -56,8 +56,9 @@ def star(notion):
     return {r['n']: r[key(notion)] for r in json.load(open(os.path.join(STAR, 'notions_all_curves.json')))}
 
 
-def quenched(notion):
-    d = json.load(open(os.path.join(STAR, 'quenched.json')))
+def quenched(notion, path=os.path.join(STAR, 'quenched.json')):
+    """Fixed-word ensembles: {n: (median, q25, q75, all-exact)} over seeds."""
+    d = json.load(open(path))
     by = {}
     for r in d['dense']:
         if r.get(key(notion)) is not None:

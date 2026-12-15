@@ -65,13 +65,54 @@ def cover(word, n, j, M, seed, q):
     return out
 
 
-def word(n, seed, length):
-    return np.random.default_rng([20261213, seed, n]).integers(1, n, size=length)
+MODEL_ID = {'sweep': 1, 'rotate': 2}
+_RBLK = 1024
 
 
-def worst_start_quantiles(n, seed, M, Ps=(0.1, 0.01), q=2):
+def word(n, seed, length, ens='star', rforce=None):
+    """ spoke sequence s_1..s_length (entry i is s_{i+1}), leaves 1..n-1.
+    'star'  : i.i.d. uniform, rng([20261213, seed, n])  (the original quenched star)
+    'sweep' : each period (n-1 gates) an independent uniform permutation of 1..n-1
+    'rotate': each period the cyclic order r, r+1, .., n-1, 1, .., r-1, r uniform and
+              independent per period (r drawn in blocks of 1024, so any length is a
+              prefix of any longer one); `rforce` fixes r (r=1 gives the spiral)
+    'spiral': 1, 2, .., n-1 repeated.
+    sweep/rotate use rng([20261214, seed, n, model_id]). """
+    if ens == 'star':
+        return np.random.default_rng([20261213, seed, n]).integers(1, n, size=length)
+    m = n - 1
+    nper = -(-length // m)
+    if ens == 'spiral':
+        return np.tile(np.arange(1, n), nper)[:length]
+    rng = np.random.default_rng([20261214, seed, n, MODEL_ID[ens]])
+    if ens == 'sweep':
+        return np.concatenate([rng.permutation(m) + 1 for _ in range(nper)])[:length]
+    if ens == 'rotate':
+        r = period_r(n, seed, nper, rforce)
+        k = np.arange(m)
+        return (((r[:, None] - 1 + k[None, :]) % m) + 1).ravel()[:length]
+    raise ValueError(ens)
+
+
+def period_r(n, seed, nper, rforce=None):
+    """ the per-period rotation offsets r of the 'rotate' word. """
+    if rforce is not None:
+        return np.full(nper, int(rforce), np.int64)
+    rng = np.random.default_rng([20261214, seed, n, MODEL_ID['rotate']])
+    out = [rng.integers(1, n, size=_RBLK) for _ in range(-(-nper // _RBLK))]
+    return np.concatenate(out)[:nper]
+
+
+def length_for(n, ens):
+    """ word length: the original 60 n ln n for 'star'; max(60 n ln n, 3 n^2)
+    for the fixed-sequence variants (their cover time can be ~ n^2/3.75). """
     L = int(60*n*np.log(n))
-    w = word(n, seed, L).astype(np.int64)
+    return L if ens == 'star' else max(L, 3*n*n)
+
+
+def worst_start_quantiles(n, seed, M, Ps=(0.1, 0.01), q=2, ens='star'):
+    L = length_for(n, ens)
+    w = word(n, seed, L, ens).astype(np.int64)
     best = {P: 0.0 for P in Ps}
     for j in range(1, n):
         ct = cover(w, n, j, M, 1000 + j, q)
@@ -79,6 +120,108 @@ def worst_start_quantiles(n, seed, M, Ps=(0.1, 0.01), q=2):
         for P in Ps:
             best[P] = max(best[P], float(np.quantile(ct, 1 - P)))
     return best
+
+
+def start_chunk(n, seed, M, jlo, jhi, ens, q=2):
+    """ per-start quantiles for starts jlo..jhi (inclusive) of one word, plus the
+    number of samples that never cover within the word (set to L in the quantile).
+    Same per-start random stream as worst_start_quantiles (seed 1000 + j). """
+    L = length_for(n, ens)
+    w = word(n, seed, L, ens).astype(np.int64)
+    out = []
+    for j in range(jlo, jhi + 1):
+        ct = cover(w, n, j, M, 1000 + j, q)
+        never = int((ct < 0).sum())
+        ct = np.where(ct < 0, L, ct)
+        out.append(dict(j=j, T_P0p1=float(np.quantile(ct, 0.9)),
+                        T_P0p01=float(np.quantile(ct, 0.99)), never=never,
+                        mean=float(ct.mean())))
+    return L, out
+
+
+# ---------------------------------------------------------------------------
+# typical-start scaling to large n: compact word, expanded inside the loop
+KIND = {'star': 0, 'sweep': 1, 'rotate': 2, 'spiral': 3}
+
+
+@nb.njit
+def cover_typ(kind, data, n, start, M, base_seed, cap):
+    """ cover times (-1 = never within `cap` gates) of M samples, one fixed word.
+    kind 0: data = the word (flat); 1: data = permutations, period p at
+    data[p*(n-1):(p+1)*(n-1)]; 2: data = r per period (rotate); 3: data unused. """
+    m = n - 1
+    w1 = 1/5.0
+    w0 = 1 - 2*w1
+    out = np.full(M, -1, np.int64)
+    S = np.ones(n, np.int8)
+    ever = np.zeros(n, np.bool_)
+    for s in range(M):
+        np.random.seed(base_seed + s)
+        S[:] = 1
+        S[start] = 0
+        ever[:] = False
+        ever[start] = True
+        cnt = 1
+        for t in range(cap):
+            if kind == 0:
+                if t >= data.shape[0]:
+                    break
+                k = data[t]
+            elif kind == 1:
+                if t >= data.shape[0]:
+                    break
+                k = data[t]
+            elif kind == 2:
+                p = t // m
+                if p >= data.shape[0]:
+                    break
+                k = (data[p] - 1 + t % m) % m + 1
+            else:
+                k = t % m + 1
+            if not (S[0] == 1 and S[k] == 1):
+                u = np.random.random()
+                if u < w0:
+                    S[0] = 0
+                    S[k] = 0
+                elif u < w0 + w1:
+                    S[0] = 0
+                    S[k] = 1
+                else:
+                    S[0] = 1
+                    S[k] = 0
+                if S[0] == 0 and not ever[0]:
+                    ever[0] = True
+                    cnt += 1
+                if S[k] == 0 and not ever[k]:
+                    ever[k] = True
+                    cnt += 1
+                if cnt == n:
+                    out[s] = t + 1
+                    break
+    return out
+
+
+def typ_data(ens, n, seed):
+    """ compact word data and the adaptive gate cap for `cover_typ`. """
+    m = n - 1
+    if ens == 'star':
+        L = int(30*n*np.log(n))
+        return np.random.default_rng([20261213, seed, n]).integers(
+            1, n, size=L).astype(np.int64), L
+    if ens == 'spiral':
+        return np.zeros(1, np.int64), int(0.6*n*n)
+    nper = int(0.6*n*n/m) + 2 if ens == 'rotate' else 60
+    if ens == 'rotate':
+        return period_r(n, seed, nper).astype(np.int64), nper*m
+    rng = np.random.default_rng([20261214, seed, n, MODEL_ID['sweep']])
+    return np.concatenate([rng.permutation(m) + 1 for _ in range(nper)]
+                          ).astype(np.int64), nper*m
+
+
+def typ_chunk(ens, n, seed, mlo, mhi, start=1):
+    data, cap = typ_data(ens, n, seed)
+    out = cover_typ(KIND[ens], data, n, start, mhi - mlo, 777*seed + 7919*mlo + 13, cap)
+    return cap, out
 
 
 def main():

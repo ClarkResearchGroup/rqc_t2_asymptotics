@@ -62,13 +62,20 @@ from families.spiral_staircase import notions_all as NA             # noqa: E402
 from families.spiral_staircase import row_exact as RX               # noqa: E402
 
 FAMILY = 'graphs/star'
-ENSEMBLE = 'quenched_star'
+ENS = os.environ.get('QENS', 'star')
+RFORCE = int(os.environ['QRFORCE']) if os.environ.get('QRFORCE') else None
+ENSEMBLE = 'quenched_star' if ENS == 'star' else f'quenched_{ENS}'
 Q = 2
 GENERATED_BY = 'families/graphs/star/quenched.py'
 CODE_VERSION = 1
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESDIR = os.path.join(HERE, 'results')
-PARTS = os.path.join(RESDIR, 'quenched_parts')
+TYPPARTS = os.environ.get('QTYPPARTS') or os.path.join(
+    HERE, '..', '..', 'spiral_staircase', 'results', 'quenched_typ_parts')
+STARRES = os.path.join(HERE, 'results')
+RESDIR = (STARRES if ENS == 'star' else os.path.join(
+    HERE, '..', '..', 'spiral_staircase', 'results'))
+PARTS = os.environ.get('QPARTS') or os.path.join(
+    RESDIR, 'quenched_parts' if ENS == 'star' else f'quenched_{ENS}_parts')
 EPS = NA.EPS
 DEPTH_KEYS = NA.DEPTH_KEYS
 STRONG = ('additive_strong', 'relative_strong', 'measurable_strong')
@@ -83,9 +90,42 @@ A1_STATUS = ('[V] reversed-prefix kernel = mu-adjoint of the forward kernel, '
 
 
 # ============================================================ word and kernels
-def word(n, seed, length):
-    """ spoke sequence s_1..s_length (entry i is s_{i+1}), i.i.d. on 1..n-1. """
-    return np.random.default_rng([20261213, seed, n]).integers(1, n, size=length)
+MODEL_ID = {'sweep': 1, 'rotate': 2}
+_RBLK = 1024
+
+
+def word(n, seed, length, ens='star', rforce=None):
+    """ spoke sequence s_1..s_length (entry i is s_{i+1}), leaves 1..n-1.
+    'star'  : i.i.d. uniform, rng([20261213, seed, n])  (the original quenched star)
+    'sweep' : each period (n-1 gates) an independent uniform permutation of 1..n-1
+    'rotate': each period the cyclic order r, r+1, .., n-1, 1, .., r-1, r uniform and
+              independent per period (r drawn in blocks of 1024, so any length is a
+              prefix of any longer one); `rforce` fixes r (r=1 gives the spiral)
+    'spiral': 1, 2, .., n-1 repeated.
+    sweep/rotate use rng([20261214, seed, n, model_id]). """
+    if ens == 'star':
+        return np.random.default_rng([20261213, seed, n]).integers(1, n, size=length)
+    m = n - 1
+    nper = -(-length // m)
+    if ens == 'spiral':
+        return np.tile(np.arange(1, n), nper)[:length]
+    rng = np.random.default_rng([20261214, seed, n, MODEL_ID[ens]])
+    if ens == 'sweep':
+        return np.concatenate([rng.permutation(m) + 1 for _ in range(nper)])[:length]
+    if ens == 'rotate':
+        r = period_r(n, seed, nper, rforce)
+        k = np.arange(m)
+        return (((r[:, None] - 1 + k[None, :]) % m) + 1).ravel()[:length]
+    raise ValueError(ens)
+
+
+def period_r(n, seed, nper, rforce=None):
+    """ the per-period rotation offsets r of the 'rotate' word. """
+    if rforce is not None:
+        return np.full(nper, int(rforce), np.int64)
+    rng = np.random.default_rng([20261214, seed, n, MODEL_ID['rotate']])
+    out = [rng.integers(1, n, size=_RBLK) for _ in range(-(-nper // _RBLK))]
+    return np.concatenate(out)[:nper]
 
 
 def mu_table(n, sector, q=Q):
@@ -274,7 +314,7 @@ def row_leaf_info(n, label, order):
 def dense(n, seed, budget=560.0, Tcap=None):
     t_start = time.time()
     Tcap = Tcap or int(6*n*n + 100)
-    w = word(n, seed, Tcap)
+    w = word(n, seed, Tcap, ENS, RFORCE)
     H = {s: K.haar_kernel(n, Q, s) for s in K.SECTORS}
     mu = {s: mu_table(n, s) for s in K.SECTORS}
     S = {s: NA.ident(n) for s in K.SECTORS}
@@ -410,7 +450,7 @@ def row(n, seed, spec, stop=1e-3, Tcap=None, budget=540.0):
     t_start = time.time()
     sector, b = row_label_of(n, spec)
     Tcap = Tcap or int(6*n*n + 100)
-    w = word(n, seed, Tcap)
+    w = word(n, seed, Tcap, ENS, RFORCE)
     par = bin(b).count('1') & 1 if sector == 'same' else 0
     tab, mp = RX.pi_table(n, sector, Q, par)
     kk = np.ascontiguousarray(K.edge_kernel(Q, sector))
@@ -498,7 +538,7 @@ def merge_rows(n, seed):
     rec = dict(n=n, seed=seed, route=ROUTE_ROWS, Tmax=Tm,
                cost_seconds=round(sum(r['cost_seconds']
                                       for r in parts.values()), 1))
-    w = word(n, seed, max(Tm + 1, 1))
+    w = word(n, seed, max(Tm + 1, 1), ENS, RFORCE)
     for k in DEPTH_KEYS:
         for e in EPS:
             T, a, b = NA.depth_to_reach(curve, k, e)
@@ -546,6 +586,34 @@ def cover_run(n, seed, M=2000):
     print(rec, flush=True)
 
 
+def coverchunk_run(n, seed, jlo, jhi, M=2000):
+    import quenched_cover as QC
+    t0 = time.time()
+    L, out = QC.start_chunk(n, seed, M, jlo, jhi, ENS)
+    rec = dict(n=n, seed=seed, M=M, ens=ENS, L=L, jlo=jlo, jhi=jhi, starts=out,
+               cost_seconds=round(time.time() - t0, 1))
+    os.makedirs(PARTS, exist_ok=True)
+    with open(os.path.join(PARTS, f'coverchunk_n{n}_s{seed}_{jlo}_{jhi}.json'), 'w') as f:
+        json.dump(rec, f)
+    print(f'coverchunk n={n} s={seed} j={jlo}..{jhi} never={sum(x["never"] for x in out)} '
+          f'cost={rec["cost_seconds"]}s', flush=True)
+
+
+def typ_run(n, seed, mlo, mhi):
+    import quenched_cover as QC
+    t0 = time.time()
+    cap, out = QC.typ_chunk(ENS, n, seed, mlo, mhi)
+    rec = dict(n=n, seed=seed, ens=ENS, mlo=mlo, mhi=mhi, cap=int(cap),
+               cover_times=[int(x) for x in out], never=int((out < 0).sum()),
+               cost_seconds=round(time.time() - t0, 1), start=1,
+               status='[P] proxy, Monte Carlo over the support chain')
+    os.makedirs(TYPPARTS, exist_ok=True)
+    with open(os.path.join(TYPPARTS, f'typ_{ENS}_n{n}_s{seed}_{mlo}_{mhi}.json'), 'w') as f:
+        json.dump(rec, f)
+    print(f'typ {ENS} n={n} s={seed} m={mlo}..{mhi} never={rec["never"]} '
+          f'cost={rec["cost_seconds"]}s', flush=True)
+
+
 # ================================================================= comparison
 CMP_KEYS = ('additive_strong', 'relative_strong', 'additive_weak',
             'anticoncentration')
@@ -554,7 +622,7 @@ CMP_KEYS = ('additive_strong', 'relative_strong', 'additive_weak',
 def _other_families():
     sd = os.path.join(HERE, '..', '..', 'spiral_staircase', 'results')
     out = {'star': {}, 'spiral': {}, 'permuted': {}}
-    for r in json.load(open(os.path.join(RESDIR, 'notions_all_curves.json'))):
+    for r in json.load(open(os.path.join(STARRES, 'notions_all_curves.json'))):
         out['star'][r['n']] = {k: r[f'{k}@0.01'] for k in CMP_KEYS}
     for r in json.load(open(os.path.join(sd, 'notions_all_curves.json'))):
         out['spiral'][r['n']] = {k: r[f'{k}@0.01'] for k in CMP_KEYS}
@@ -687,6 +755,48 @@ def stats_by_n(res):
 
 
 # ===================================================================== merge
+def merge_chunks(glob):
+    """ combine per-start chunks into one record per (n, seed): max over starts. """
+    by = {}
+    for p in sorted(glob.glob(os.path.join(PARTS, 'coverchunk_n*_s*_*.json'))):
+        r = json.load(open(p))
+        by.setdefault((r['n'], r['seed']), []).append(r)
+    out = []
+    for (n, seed), rs in sorted(by.items()):
+        st = [x for r in rs for x in r['starts']]
+        if len(st) != n - 1 or len({x['j'] for x in st}) != n - 1:
+            continue
+        out.append(dict(
+            n=n, seed=seed, M=rs[0]['M'], L=rs[0]['L'],
+            T_P0p1=max(x['T_P0p1'] for x in st), T_P0p01=max(x['T_P0p01'] for x in st),
+            n_never=sum(x['never'] for x in st), cost_seconds=sum(r['cost_seconds'] for r in rs),
+            route='cover-time proxy (Monte Carlo over the support chain)',
+            status='[P] proxy, not exact'))
+    return out
+
+
+def merge_typ(glob, ens=None):
+    by = {}
+    for p in sorted(glob.glob(os.path.join(TYPPARTS, 'typ_*_n*_s*_*.json'))):
+        r = json.load(open(p))
+        if ens is not None and r['ens'] != ens:
+            continue
+        by.setdefault((r['ens'], r['n'], r['seed']), []).append(r)
+    out = []
+    for (e_, n, seed), rs in sorted(by.items()):
+        ct = np.array([x for r in rs for x in r['cover_times']])
+        cap = rs[0]['cap']
+        never = int((ct < 0).sum())
+        v = np.where(ct < 0, cap, ct).astype(float)
+        out.append(dict(
+            n=n, seed=seed, ens=e_, M=len(ct), cap=cap, never=never,
+            P0p5=float(np.quantile(v, 0.5)), P0p1=float(np.quantile(v, 0.9)),
+            P0p01=float(np.quantile(v, 0.99)), mean=float(v.mean()),
+            cost_seconds=sum(r['cost_seconds'] for r in rs),
+            status='[P] proxy, start on leaf 1, fixed word'))
+    return out
+
+
 def merge():
     import glob
     res = {'family': FAMILY, 'ensemble': ENSEMBLE, 'q': Q,
@@ -718,11 +828,19 @@ def merge():
                           | {r['seed'] for r in res['rows']})
     res['cover_proxy'] = [json.load(open(p)) for p in sorted(glob.glob(
         os.path.join(PARTS, 'cover_n*_s*.json')))]
+    if ENS != 'star':
+        res['ensemble'] = ENSEMBLE
+        res['word'] = ('quenched.word(n, seed, length, ens); rng([20261214, seed, n, '
+                       'model_id]); sweep=1, rotate=2')
+        res['cover_proxy'] = merge_chunks(glob)
+        res['typical_start'] = merge_typ(glob, ENS)
     res['cover_vs_exact'] = cover_calibration(res)
     res['forward_only_shift'] = fwd_shift(res)
-    res['comparison_eps0.01'] = compare(res)
+    if ENS == 'star':
+        res['comparison_eps0.01'] = compare(res)
     res['stats_by_n'] = stats_by_n(res)
-    with open(os.path.join(RESDIR, 'quenched.json'), 'w') as f:
+    with open(os.path.join(RESDIR, 'quenched.json' if ENS == 'star'
+                           else f'quenched_{ENS}.json'), 'w') as f:
         json.dump(NA.jsonable(res), f)
     print('merged', len(res['dense']), 'dense,', len(res['rows']), 'rows')
 
@@ -738,5 +856,15 @@ if __name__ == '__main__':
     elif cmd == 'cover':
         cover_run(int(sys.argv[2]), int(sys.argv[3]),
                   int(sys.argv[4]) if len(sys.argv) > 4 else 2000)
+    elif cmd == 'coverchunk':
+        coverchunk_run(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]),
+                       int(sys.argv[5]), int(sys.argv[6]) if len(sys.argv) > 6 else 2000)
+    elif cmd == 'typ':
+        typ_run(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]))
+    elif cmd == 'mergetyp':
+        import glob
+        with open(os.path.join(HERE, '..', '..', 'spiral_staircase', 'results',
+                               'quenched_typ.json'), 'w') as f:
+            json.dump(NA.jsonable(merge_typ(glob)), f)
     elif cmd == 'merge':
         merge()

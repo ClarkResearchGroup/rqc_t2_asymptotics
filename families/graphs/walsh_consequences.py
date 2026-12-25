@@ -32,7 +32,7 @@ STAGES (each under the 600 s cap; run separately):
            prop:glargweight, at every label and depth.
     wall   the full free-fermion spectra of path and cycle from the wall grading of
            W_T, n <= 12, q = 2, 3, 5, dense K where it fits; the odd top of the cycle
-           and its vanishing amplitude at single-zero labels (F105).
+           and its vanishing amplitude at single-zero labels.
     big    n = 24 (LPS X^{5,3}, Cayley sym_*): Aut-lumped folded blocks and the
            exact profile.
     prism, rr, star, tree, clique   family-specific reach; see each function.
@@ -726,7 +726,7 @@ def stage_wall():
             rows.append(r)
     worst = max(v for r in rows for k, v in r.items() if 'formula' in k)
     print('worst |spectrum - formula|, n = 4..12, q = 2,3,5: %.2e' % worst)
-    # the odd top of the cycle and its selection rule (F105)
+    # the odd top of the cycle and its selection rule
     sel = []
     for n in (8, 10, 12, 14, 16):
         eta = .4

@@ -28,8 +28,8 @@ The chain assembly and the `canonical_labels` cost that this file used to work
 around locally now live in `shared/orbits.py` (a vectorized
 `build_lumped_chain`, and `canonical_labels`'s `'relax'` strategy), so there is
 exactly one implementation of the site-to-bit convention.  That matters: the
-local copy this file used to carry had the F117 convention backwards, which is
-silent -- it builds a well-formed chain for the wrong graph.
+local copy with that convention backwards is
+silent about it -- it builds a well-formed chain for the wrong graph.
 """
 
 import argparse
@@ -81,7 +81,7 @@ def _forbidden_orbit_mask(chain, sector, b):
 
 
 def closed_class_count(chain):
-    """ F119 (A7 guard, the doc-prescribed check translated to the lumped
+    """ A7 guard (the doc-prescribed check translated to the lumped
     chain): decompose the directed graph of nonzero entries of `chain.M`
     into strongly connected components, and count how many of them are
     CLOSED -- i.e. have no outgoing edge into a different component.  A
@@ -173,7 +173,7 @@ def validate_against_reference(verbose=True):
     `build_lumped_chain` against `shared.orbits._build_lumped_chain_reference`,
     the obviously-correct python-loop version, on fixtures small enough to run
     both.  Includes an ASYMMETRIC fixture, because the site-to-bit convention
-    (F117) is invisible on any graph whose `i -> n-1-i` relabelling is itself
+    is invisible on any graph whose `i -> n-1-i` relabelling is itself
     an automorphism -- which the hypercube's is.
     """
     from shared.orbits import _build_lumped_chain_reference
@@ -196,7 +196,7 @@ def validate_against_reference(verbose=True):
             assert all(tuple(sorted((int(g[i]), int(g[j])))) in eset
                        for i, j in edges), (name, 'bad generator')
         # the fixture's whole job: make `i -> n-1-i` NOT an automorphism, so a
-        # reversed site-to-bit convention cannot pass this gate (F117).
+        # reversed site-to-bit convention cannot pass this gate.
         rev = [n - 1 - i for i in range(n)]
         reversal_is_aut = all(
             tuple(sorted((rev[i], rev[j]))) in eset for i, j in edges)
@@ -395,12 +395,12 @@ def _write_results(results, b):
 
 
 def refit(path, verbose=True, extra=None):
-    """ F118: re-derive `flat_rate`/`flat_T`/`lambda_eff`/
+    """ Re-derive `flat_rate`/`flat_T`/`lambda_eff`/
     `n_times_one_minus_lambda_eff`/`entry_flat_*`/`pair_max_flat_rate` from
     the raw curves ALREADY stored in the results JSON at `path`, using the
     committed `_flat_from` -- no re-propagation.  Rewrites the JSON in place
     with `code_version = CODE_VERSION`.  `extra`, if given, is a dict of
-    additional fields (e.g. F119's `closed_classes`/`unit_eigenvalue_count`)
+    additional fields (e.g. `closed_classes`/`unit_eigenvalue_count`)
     merged into the record in the same rewrite -- also compared old-vs-new
     and folded into the returned diff.  Returns a dict of
     {field: (old_value, new_value)} for every field whose value changed

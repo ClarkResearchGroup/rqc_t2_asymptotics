@@ -34,7 +34,7 @@ ROUTES (every number written carries one)
         exact for every same-sector mode f_j [D]; for an Aut-invariant f_j,
         X_j = -(4/n) Cov_{pi_p}(|a|, f_j).  Checked against the Stab-lumped
         mixed chain at n = 4, 8, 16; used at n = 32 CONDITIONALLY on the class
-        tops being Aut-invariant (F-hc-13).
+        tops being Aut-invariant.
   Exact curves (T_reach) are READ from results/exact_dense/*.json (n <= 16),
   results/lumped_aut_n32.json and results/lumped_stab_n*_mixed.json.
 
@@ -47,7 +47,7 @@ STAGES (each run separately, each well under the 120 s cap; n = 32 ~ 40-70 s):
                                    similarity check against the same-sector
                                    Stab chains
   --stage reach                    T_pred vs exact T_reach; theta(32)
-  --stage tunnel                   strong-additive transport test (F-hc-37): pair
+  --stage tunnel                   strong-additive transport test: pair
                                    splitting, local slope b(T*) at the crossing,
                                    Q/K amplitude ratio; K_n n = 8..64, Q n = 8, 16
                                    (+ n = 32 splitting, conditional)
@@ -703,7 +703,7 @@ def _slope_at(T, L1, lam, eps):
 
 
 def stage_tunnel():
-    """ F-hc-37.  The strong-additive cell transports K_n's shape L1 ~ lam^T b(n)(T - T0),
+    """ The strong-additive analysis transports K_n's shape L1 ~ lam^T b(n)(T - T0),
     b ~ c2 sqrt n.  In the linear regime (delta T << 1) b = delta * A_member / lambda, with
     delta the pair splitting and A_member one member's L1 amplitude at the label.  This
     stage records, all EXACT unless marked: K_n's local b/sqrt n at the crossing (is K_n in

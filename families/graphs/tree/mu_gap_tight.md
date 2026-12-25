@@ -1,6 +1,6 @@
 # mu_gap: μ(q) to accuracy ε
 
-**Verdict.** The criterion is met, with one caveat. `mu_gap.py` (353 lines, numpy/scipy) returns an estimate and a rigorous upper bound, at a cost that is a power of 1/ε for each q > 1. The caveat: the ε guarantee rests on a measured decay rate and a heuristic stopping rule.
+**Summary.** `mu_gap.py` (numpy/scipy) computes μ(q) to a requested accuracy ε: it returns an estimate and a rigorous upper bound, at a cost that is a power of 1/ε for each q > 1. The caveat: the ε guarantee rests on a measured decay rate and a heuristic stopping rule.
 
 **Construction.** The wall operator A (diagonal |S|, off-diagonal −p·deg_S(v) per vertex flip) acts on wall sets of the infinite binary tree reached from the root wall, lumped by tree automorphisms. A hop into state T costs log(|T|/p). The truncation keeps states with path cost ≤ τ (Dijkstra). μ_τ is its lowest eigenvalue (ARPACK), extrapolated geometrically over checkpoints where the orbit count doubles.
 
@@ -18,6 +18,4 @@
 
 **Why not r-flip/depth truncation.** Depth must grow with r, with about D^(2r−2) orbits, so cost is ε^(−O(log log 1/ε)). At q = 2, error 1.4e-4 takes 3.5e5 orbits there, 10^3 here.
 
-**Revision.** A proven error bar needs a positive supersolution of the infinite operator (a lower bound). Until then, read the criterion as: rigorous upper bound plus validated estimate.
-
-Word count: 363 by wc for the whole file; about 340 of prose
+**What a proven error bar needs.** A positive supersolution of the infinite operator (a lower bound). Without one, the output is a rigorous upper bound plus a validated estimate.

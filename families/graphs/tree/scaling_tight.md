@@ -1,5 +1,8 @@
 # Tree `additive_strong`: `T ~ n log n`, from one slow mode with a depth-dependent amplitude
 
+Values of mu quoted below are finite-size estimates; the limit is
+mu(2) = 0.33777 (`theory.tex`).
+
 **Claim.** For the BFS-filled binary tree, `edge_averaged` layers, `q = 2`,
 `eps = 1e-3`, the mixed-sector depth is
 
@@ -7,7 +10,7 @@
 
 where `mu/(n-1)` is the spectral gap of the one-layer transfer (the SAME
 constant in both sectors, and the same as the wall-operator gap in
-`wall_reformulation_notes.md`), and `ln A(n)` is the log-amplitude of the slow
+`exploration/wall_reformulation_notes.md`), and `ln A(n)` is the log-amplitude of the slow
 mode in the initial deviation row. `ln A` grows by a roughly constant amount per
 tree level, so `T/n` is linear in `log n`. The evidence is against `log^2 n`:
 the per-level increments of `ln A` shrink slightly with `n`; a `log^2` law needs
@@ -71,8 +74,3 @@ lightcone first-passage bound gives `T/(n-1) >~ 16.5, 21, 26` at `n = 7, 15,
 independent support for `n log n`. Only three complete trees are reachable
 exactly (`n=63` needs `1e13` orbits; the `n=31` deepest-leaf eigenproblem, 29M orbits, did not converge inside the 600 s cap), so the shape claim rests on two
 doublings plus the per-depth structure inside each tree.
-
-Word count: 737.
-
-
-**Update 2026-09-10.** mu(2) = 0.3392 from the monotone n = 15, 31, 63 sequence (mu_algebraic.md); the 0.336 used above is the n <= 31 plateau. The weak rows and the strong-relative row are now in theory.tex (band picture: same_band.md).

@@ -193,8 +193,7 @@ def test_h1_attains_both_maxima_over_all_h():
 
 def test_series_grids_cover_the_label_claim_window():
     """ Every depth series must contain every size in the window where its
-    value IS the notion.  `n = 14` was missing from three of the four until
-    2026-08-31 while being the LARGEST size in that window. """
+    value IS the notion.  `n = 14` is the LARGEST size in that window. """
     from families.perfect_matching import ensemble as E
     from families.perfect_matching import ladder as LA
     from families.perfect_matching import mixed_chain as MC
@@ -208,30 +207,30 @@ def test_series_grids_cover_the_label_claim_window():
         E.assert_series_covers_label_claim((4, 6, 8, 10, 12, 16), 'control')
 
 
-# ------------------------ F51: the conditionality has to reach `status`
-# ------------------------ F55: and the conditionality is TWO steps, not one
+# ------------------------ the conditionality has to reach `status`
+# ------------------------ and the conditionality is TWO steps, not one
 def test_mixed_chain_status_carries_the_label_claim_range():
     """ Every `[V]` row of `mixed_chain.json` outside the range on which the
     curve IS the notion is labelled `[V | label claim ...]`, and rows inside
     it are not.
 
-    F51: the recorded value is the curve of ONE label. It IS the notion only
-    where the dominant-label claim holds. That conditionality used to live in
-    `note`, which nothing reads, while `status` -- the field the board and
-    every downstream reader use -- said a bare `[V]`.
+    First: the recorded value is the curve of ONE label. It IS the notion only
+    where the dominant-label claim holds. That conditionality must not live only
+    in `note`, which nothing reads, while `status` -- the field every
+    downstream reader uses -- says a bare `[V]`.
 
-    F55: and the label claim is only HALF of it. A strong notion is the max
+    Second: the label claim is only HALF of it. A strong notion is the max
     over BOTH sectors, so a mixed-sector curve is the notion only where the
     mixed sector has been shown to be the worse one -- a second step with its
     own, SHORTER range.
 
-    **THE BOUNDARY IS READ, NOT WRITTEN HERE.** This test used to carry
-    `n <= 64 and T <= 4n` as a literal; that was the label step's range and it
-    was stale by 16 in `n` and had nothing to say about the cross-sector step
-    at all. It now asks `crosssector.identified_range` where the boundary is,
+    **THE BOUNDARY IS READ, NOT WRITTEN HERE.** A literal such as
+    `n <= 64 and T <= 4n` would be only the label step's range, and would have
+    nothing to say about the cross-sector step
+    at all. The test asks `crosssector.identified_range` where the boundary is,
     which is the same object the code under test uses -- so what is being
-    tested is that `status` AGREES with the range, which is the defect F51 and
-    F55 both are, rather than that the range has a particular value.
+    tested is that `status` AGREES with the range, which is the defect both
+    points above describe, rather than that the range has a particular value.
     """
     import json
     from pathlib import Path
@@ -278,7 +277,7 @@ def test_mixed_chain_status_carries_the_label_claim_range():
 
 
 def test_the_cross_sector_step_is_recorded_and_is_shorter_than_the_label_step():
-    """ F55: `identified_to` promoted a MIXED-sector search to a claim about a
+    """ `identified_to` must not promote a MIXED-sector search to a claim about a
     notion defined as a max over BOTH sectors.
 
     The two steps are independent and the cross-sector one is the shorter, so

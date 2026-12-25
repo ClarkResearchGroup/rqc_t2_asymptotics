@@ -71,7 +71,7 @@ def test_every_alias_lands_on_a_declared_cell():
 
 
 def test_the_upstream_names_are_all_translatable():
-    """ The names `graph_t2_simplified` actually uses, each translated once. """
+    """ The names an earlier implementation uses, each translated once. """
     assert R.translate('linear') == ('path', 'edge_averaged')
     assert R.translate('circle') == ('cycle', 'edge_averaged')
     assert R.translate('complete') == ('complete', 'edge_averaged')
@@ -87,7 +87,7 @@ def test_our_own_names_translate_to_themselves():
 
 # --------------------------------------------------- the refusals
 def test_bare_brickwork_refuses_to_guess():
-    """ Upstream's one `brickwork` is two families here, separated by a keyword.
+    """ The name `brickwork` covers two families here, separated by a keyword.
 
     A single alias would have to pick one and silently discard the other, which
     is precisely the "silent rename" that `families/README.md` warns turns two
@@ -102,7 +102,7 @@ def test_bare_brickwork_refuses_to_guess():
 
 def test_unknown_names_raise():
     with pytest.raises(KeyError, match='unknown family name'):
-        R.translate('pbfe')                 # upstream has it; we do not
+        R.translate('pbfe')                 # not a family here
 
 
 def test_declared_but_unimplemented_raises_its_own_error(monkeypatch):
@@ -116,12 +116,8 @@ def test_declared_but_unimplemented_raises_its_own_error(monkeypatch):
     Version 1 named `perfect_matching`, the one cell `registry.py`'s docstring
     says will activate first, and went red when it did.  Version 2 derived the
     fixture as *every inactive cell* and asserted the list was non-empty, so
-    the terminal case would fail loudly rather than pass vacuously.  It did
-    exactly that, on 2026-08-30, when brickwork's activation put **all seven
-    declared cells in ACTIVE** -- the tripwire firing on its designed terminal
-    case, three agents reporting it rather than silencing it, and the project
-    reaching full grid coverage.  Recorded here because that milestone should
-    outlive the assertion that detected it.
+    the terminal case would fail loudly rather than pass vacuously.  Every
+    declared family can be in ACTIVE, which leaves that list empty.
 
     Version 2's flaw is not that it rotted; it is that deriving the fixture
     moved the failure from "the named cell came online" to "the LAST cell came
@@ -147,7 +143,7 @@ def test_declared_but_unimplemented_raises_its_own_error(monkeypatch):
         'the whole point is that this is distinguishable from the typo case')
 
     # Every REAL inactive cell must behave the same way. Allowed to be empty --
-    # as of 2026-08-30 it is, and that is a milestone rather than a failure.
+    # when every family is active it is, and that is not a failure.
     for real in (c for c in R.cells() if c not in R.active()):
         with pytest.raises(R.FamilyNotImplemented, match='no code'):
             R.load(real)
@@ -168,7 +164,7 @@ def test_load_checks_the_family_interface(monkeypatch):
     """ A family missing `routes()` must fail at load, not mid-sweep.
 
     `routes()` is what lets a recorded value say which route produced it, which
-    is the question upstream could only answer by inspection.
+    is a question otherwise answered only by inspection.
     """
     import sys
     import types
@@ -192,7 +188,7 @@ def test_load_checks_the_family_interface(monkeypatch):
 def test_a_family_may_not_declare_a_rule_other_than_its_cells(monkeypatch):
     """ The module and the grid cannot disagree.
 
-    This is the registry half of audit finding F3. A family that declares
+    The registry half of the layer-rule check. A family that declares
     `edge_averaged` while sitting in the matching column would get an operator
     with a different decay rate, and every structural oracle would accept the
     result.

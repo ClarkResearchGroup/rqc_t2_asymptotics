@@ -53,7 +53,7 @@ which is `O(k^2)` extra `2^n`-length divisions.
 
 AND THE CONDITIONING WALL IS NOT WHERE THE STANDING BOUND PUTS IT.  See
 `l1_reconstruction_floor`: the `eps*||u||` amplitude bound
-(`shared.numerics.amplitude_bound`, validated by the correctness audit F17 on a
+(`shared.numerics.amplitude_bound`, validated on a
 DENSE surrogate) overstates the error of THIS readout by up to ten orders of
 magnitude, and the reason is structural -- it is a dense-matrix bound and this
 operator has `n+1` nonzeros per row.  Read that docstring before quoting a
@@ -76,7 +76,7 @@ SUGGESTED_K = 40
 #: (a two-set layer) and `[[[e1]], [[e2]]]` (a two-layer cycle) are three
 #: different operators and two of the three confusions are numerically silent
 #: -- row-stochastic, non-negative, same Haar limit, `||dK||_max = 0.81` with
-#: the diagonal moving by exactly `0.0` (`shared.kernels`, audit F3).
+#: the diagonal moving by exactly `0.0` (`shared.kernels`).
 LAYER_KIND = {
     'edge_averaged': 'layer',
     'uniform_random_matching': 'layer',
@@ -337,7 +337,7 @@ class RankK:
 
     def l1_curve(self, Ts):
         """ `eps_a(T) = sum_a |w_T(a)|` -- `2 * TVD`, the diamond-norm distance,
-        the unit every `additive_*` cell in this repo is recorded in.
+        the unit every `additive_*` entry in this repo is recorded in.
 
         This is a BULK functional over the whole row, not a diagonal and not a
         quadratic form, which is why it survives conditioning that would refuse
@@ -406,7 +406,7 @@ class RankK:
         """ Refuse to report a depth this model cannot certify to `rtol`.
 
         TWO clauses, and they are two checks and not one because they are
-        calibrated against different quantities (`_agents/correctness-auditor`,
+        calibrated against different quantities (the principle being
         "a guard calibrated to the same constant as the thing it guards"):
 
         1. `depth_error_bound(target) <= rtol` -- the residual, converted into
@@ -551,7 +551,7 @@ def eigen_model(matvec, pi, b, k, ncv=None, tol=0.0, maxiter=None, v0=None,
 
     The unit mode is ASSERTED, not assumed:
       - exactly one Ritz value within `unit_tol` of `1.0`.  None means the
-        solve did not find the stationary mode and something upstream is
+        solve did not find the stationary mode and something earlier is
         wrong; two means the chain has more than one ergodic class on this
         block and the whole readout is a different question.
       - after dropping it, no kept Ritz value exceeds `1 - unit_tol`.

@@ -12,7 +12,7 @@ EXACT, not approximate. Behind M we track a WINDOW of w sites (depths
 0..w-1, depth 0 = M itself) each carrying BOTH its spine occupancy s_i and
 its off-spine neighbour's occupancy y_i -- no assumption that s_0 = 1;
 site M can flicker back to identity and later revive (the "re-seeding" the
-task describes) without any information loss, because both bits at every
+model describes) without any information loss, because both bits at every
 tracked depth are carried across an M-advance by a plain shift register
 (exact within the window, y_{M+1}=0 and s after the shift set by which of
 the two advancing outcomes fired).

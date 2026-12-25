@@ -1,3 +1,7 @@
+""" Writes families/graphs/star/figures/form_star_gap.png: the exact
+`-n ln lambda_1` of graphs/star (same-sign, q = 2, 3) against the asymptotic
+value `1 - q^-2`.  Reads families/graphs/star/results/amplitude.json.  The output
+path is relative to figures/, so run it from that directory. """
 import os
 import json, math, numpy as np, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -23,6 +27,7 @@ ax.set_title('Exact against the asymptotic form:   '
              'circles = exact eigensolve   |   dashed = the form   |   graphs/star, same-sign',
              fontsize=10.5)
 ax.legend(fontsize=9,loc='upper right',framealpha=.95); ax.grid(alpha=.25)
+os.makedirs('../families/graphs/star/figures', exist_ok=True)
 fig.tight_layout(); fig.savefig('../families/graphs/star/figures/form_star_gap.png',dpi=170)
 for q in (2,3):
     rows=d[f'q{q}']; ns=np.array([r['n'] for r in rows],float)

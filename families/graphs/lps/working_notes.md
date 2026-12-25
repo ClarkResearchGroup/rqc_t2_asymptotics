@@ -461,3 +461,284 @@ Result data (rank-8 sweep JSON, exact-propagation JSON, LPS eig/sweep/lumped
 JSON) are file_cache: kept on disk under each family's `results/` directory
 (`families/graphs/*/results/`) and `.gitignore`d, not committed. Only the
 generating scripts and the figure are tracked in git.
+
+
+# Earlier README text (archived)
+
+# LPS (Lubotzky–Phillips–Sarnak) graphs
+
+**Status:** Settled at `X^{5,3}` (`n=24`, `q=2`): direct eigensolve of the
+exact `Stab(b)`-lumped chains (`eig_lumped.py`, `results/eig_b0.json`,
+`results/eig_single_zero.json`) gives `lambda_1 = 0.9547579`,
+`n(1-lambda_1) = 1.0858`, identical across sectors to ~1e-11
+(`prop:sectorsim` confirmed exact on this family). This is the worst-sector top
+with no class caveat, and `lambda_2 = 0.9547502` is the odd class's top
+(`thm:glperron`, `theory/gap_lower_bound.tex`; both classes solved separately,
+`families/graphs/walsh_consequences.py`). `|Aut(X^{5,3})| = 1152`
+(structural, `autgroup.py`, confirmed by exhaustive search). Argmax over a
+28-label symmetric sweep: `b=0` dominates anticoncentration/relative_weak
+(same sector), the single-zero label dominates additive_strong (mixed
+sector, prefactor ~300x the `b=0` same-sign prefactor); the sweep's earlier
+apparent slower rate for single-zero/mixed was a transient, retracted. See
+`theory.tex` for the full n=24 table and `working_notes.md` for the
+eigensolve details. Open: no closed form yet for `lambda_1` on
+`Cay(S4, 4-cycles)`; no second `n` exists below `n=2184` to fit against.
+`ensemble.py` builds `X^{p,r}` (`_validate`, `_lipschitz_quadruples`,
+`_generator_matrices`, `group_kind`, `is_bipartite`, `_group_elements`,
+`_build`, `n_qubits`, `edges`, `layers`, `LAYER_RULE='edge_averaged'`) and now
+also exposes `routes()` (one entry, `dense_2n`, the generic full-`2^n` route
+-- no orbit reduction exists for this family yet).  `r = 1 mod 4` is no
+longer required (see "General embedding" below); `_build` raises
+`ValueError`, rather than returning a wrong graph, when the `p+1` generators
+collide on a group too small to hold them (e.g. `(p,r)=(13,3)`).
+`tests/test_lps_ensemble.py` checks vertex count, `(p+1)`-regularity,
+connectivity, bipartiteness against `group_kind`, the `edge_averaged` layer
+shape, and the Ramanujan bound `|lambda| <= 2 sqrt(p)`, for `(p,r) in
+{(13,5), (5,13), (5,17), (13,17), (5,3)}`, plus the `(13,3)` `ValueError`
+and `(5,3)`'s diameter and girth.
+`shared.registry.load(('lps', 'edge_averaged'))` still raises `KeyError`: the
+`lps` cell is listed in `families/README.md`'s grid table but `shared/
+registry.py`'s `CONNECTIVITIES`/`GRID`/`ACTIVE` have not been updated to
+include it -- a `shared/` change, out of this family's scope, needed before
+any registry-driven harness can reach this family. Per `families/README.md`,
+placed in the `edge-averaged` column: one edge drawn uniformly per layer, one
+Haar two-site gate, same layer rule as `complete`/`star`/`path`/`cycle`/`prism`.
+
+**Notation warning, read before writing any code here:** the literature's
+usual name for this construction's second prime is `q`. **This project
+already uses `q` project-wide for the local qudit dimension**
+(`shared/kernels.py`, every other family's `q = 2,3,4,5`). Using the
+literature's `q` for anything in this family's code would silently collide
+with that. This README renames the construction's two primes `p` and `r`
+throughout — `p` unchanged from the literature (it sets the regularity, no
+collision), `r` standing in for the literature's `q` (the modulus prime).
+Translate on import from any source that writes `(p,q)`; never let the
+literature's `q` reach code or theory here.
+
+## Definition
+
+Fix two **distinct odd primes `p`, `r`**, with `p = 1 mod 4` (this sets the
+Jacobi four-square parity trick in step 1 and is not relaxed). The
+construction (Lubotzky, Phillips & Sarnak 1988, "Ramanujan graphs",
+*Combinatorica*; extended below to `r = 3 mod 4` via the general quaternion-
+algebra embedding) builds a `(p+1)`-regular Cayley graph `X^{p,r}` in three
+steps.
+
+1. **The `p+1` generators, from Jacobi's four-square theorem.** There are
+   exactly `p+1` integer solutions of
+   `p = a_0^2 + a_1^2 + a_2^2 + a_3^2` with `a_0` odd and positive and
+   `a_1, a_2, a_3` even. Each solution is a Lipschitz quaternion of norm `p`.
+
+2. **Reduce mod `r`.** The original paper's route needs `i = sqrt(-1) mod r`,
+   which exists only for `r = 1 mod 4`:
+
+   ```
+   M(a_0,a_1,a_2,a_3) = [ a_0 + i a_1,   a_2 + i a_3  ]   mod r
+                         [ -a_2 + i a_3, a_0 - i a_1  ]
+   ```
+
+   **General embedding (any odd prime `r != p`), implemented in
+   `ensemble.py`'s `_generator_matrices`:** pick integers `(x, y)` with
+   `x^2 + y^2 + 1 = 0 mod r` — always solvable for prime `r` (the sets
+   `{x^2 mod r}` and `{-1-y^2 mod r}` each have `(r+1)/2` elements out of
+   `r`, so they intersect) — and reduce each quadruple via
+
+   ```
+   M(a_0,a_1,a_2,a_3) = [ a_0 + a_1 x + a_3 y,   a_1 y - a_2 - a_3 x ]   mod r
+                         [ a_1 y + a_2 - a_3 x,  a_0 - a_1 x - a_3 y ]
+   ```
+
+   This is a quaternion-multiplication homomorphism (`M(q_1) @ M(q_2) =
+   M(q_1 q_2)`, verified numerically over random quaternions at `r = 3, 5, 7,
+   11, 13, 19`) and reduces to the `r = 1 mod 4` matrix above at `y = 0, x =
+   i`. `ensemble.py` keeps the original `i = sqrt(-1)`-based formula for
+   `r = 1 mod 4` (so every graph built there is bit-for-bit unchanged) and
+   uses the general `(x,y)` form only for `r = 3 mod 4`.
+
+   In both cases, `det M = a_0^2+a_1^2+a_2^2+a_3^2 = p mod r` for every
+   generator — `p != 0 mod r` since `p != r`, so every `M` is invertible and
+   the images in `PGL(2,r)` are a `p+1`-element symmetric generating set `S`
+   (no self-inverse element, since `p` is not itself a square of a rational).
+   `S` generates a genuinely `(p+1)`-regular, simple graph **unless `p+1` is
+   comparable to `|PSL/PGL(2,r)|`**, in which case distinct generators can
+   collide at a vertex (e.g. `(p,r)=(13,3)`, `p+1=14 > |PSL(2,3)|=12`);
+   `_build` detects this by checking the resulting degree sequence and
+   raises `ValueError` rather than returning an under-regular graph.
+
+3. **Pick the group by a quadratic-residue test.** Whether `S` lands in
+   `PSL(2,r)` or only in `PGL(2,r)` turns on whether `det = p` is a square
+   mod `r`:
+   - **`p` a quadratic residue mod `r`:** `S subset PSL(2,r)` (after
+     rescaling by `1/sqrt(p) mod r`). `X^{p,r} = Cay(PSL(2,r), S)`,
+     `(p+1)`-regular, non-bipartite, on `|PSL(2,r)| = r(r^2-1)/2` vertices.
+   - **`p` a quadratic non-residue mod `r`:** `X^{p,r} = Cay(PGL(2,r), S)`,
+     `(p+1)`-regular, **bipartite**, on `|PGL(2,r)| = r(r^2-1)` vertices.
+
+   The bipartite/non-bipartite split is a structural fact about the graph, not
+   an implementation footnote — it changes what a layer's Haar-gate ensemble
+   looks like (edges only ever cross the two parts in the `PGL` case) and
+   should be carried into `ensemble.py` when this family is implemented.
+
+**Why this construction, and not an arbitrary `(p+1)`-regular Cayley graph:**
+the point of LPS is that `X^{p,r}` is **Ramanujan** — every eigenvalue
+`lambda` of the adjacency matrix other than the trivial `+-(p+1)` satisfies
+`|lambda| <= 2 sqrt(p)`, the Alon–Boppana bound, so these graphs are
+asymptotically optimal expanders. The proof routes through the Ramanujan
+conjecture for weight-2 holomorphic forms (Eichler/Deligne, via the
+Jacquet–Langlands correspondence) applied to the `p+1` generators' free
+structure as Hecke operators — not a spectral computation on the graph
+itself. `X^{p,r}` also has large girth, `>= (4/3) log_p N` for `N` the vertex
+count — no short cycles, which was part of the original motivation (best
+known explicit large-girth expanders at time of publication).
+
+## `n` means qubit count, resolved
+
+Settled by the user: **`n` always means the number of qubits**, project-wide.
+Here the constructor's natural parameters are the two primes `(p, r)`, not a
+single integer, and the qubit count falls out as the vertex count:
+
+```
+n(p, r) = r(r^2-1)/2   if p is a quadratic residue mod r      (PSL case)
+n(p, r) = r(r^2-1)      if p is a quadratic non-residue mod r  (PGL case)
+```
+
+`n` is realized only at the discrete values this formula produces for valid
+`(p, r)` — there is no `X^{p,r}` at an arbitrary qubit count, unlike every
+other `graphs/*` cell. **The natural growth axis is: fix `p` (it sets the
+regularity `p+1`, i.e. it plays the role a `graphs/*` family's own fixed
+structural parameter plays), and grow `r` over odd primes `!= p`** (any
+residue mod 4, since the general embedding above lifts the old `r = 1 mod 4`
+restriction) — growing `p` instead would change the regularity at every
+step, i.e. hop between different `(p+1)`-regular families rather than
+growing one of them. Not yet decided: which small `p` to fix as the working
+family (`p=5` is the smallest available, being the smallest prime `= 1 mod
+4`). With `r = 3 mod 4` now allowed, the smallest member of the `p=5` family
+is `X^{5,3}` (`p=5` a quadratic non-residue mod `r=3`, `PGL` case,
+`n = 3*(9-1) = 24`), ahead of the next-smallest `X^{5,13}` (`PGL`,
+`n = 13*(169-1) = 2184`).
+
+## Notes for later generalization (not part of the base construction above)
+
+The original LPS paper requires `r = 1 mod 4`; this is no longer a
+restriction here — see the general `(x,y)` embedding in the Definition above,
+which handles `r = 3 mod 4` directly (verified as a quaternion-multiplication
+homomorphism, and load-bearing tested via `tests/test_lps_ensemble.py`'s
+`(5,3)` and `(13,3)` cases). Morgenstern (1994) additionally extended the
+construction to prime-power `r` (not just prime `r`); that further extension
+is not implemented here and is recorded so it isn't rediscovered from
+scratch if prime-power `r` turns out to matter for the numerics.
+
+## Aliases elsewhere
+
+`LPS graphs`; `Ramanujan graphs` (LPS is one construction among several —
+Ramanujan is the spectral *property*, not synonymous with this family); the
+graph is denoted `X^{p,q}` in the original paper and in most literature,
+**with the literature's `q` being this README's `r`** — see the notation
+warning above.
+
+## Files
+
+- `ensemble.py` -- the construction (`_validate` through `_build`), plus
+  `n_qubits`, `edges`, `layers`, `LAYER_RULE`, and `routes()`.
+- `tests/test_lps_ensemble.py` (repo-level `tests/`, not under this folder --
+  see `CONVENTIONS.md`) -- the checked-in version of the docstring's
+  "VERIFIED, not just implemented" claim.
+- `theory.tex` -- statement of results; currently a stub, no results yet.
+- `theory_working_notes.tex` -- derivations, assumptions, open questions;
+  currently a stub.
+- `optimizations.md` -- family-specific tricks; currently a stub.
+- `working_notes.md` -- the long append-only record; currently a stub.
+- `auditor_suggestions.md` -- correctness/speed findings; currently a stub.
+
+Not yet present: `reference/`, `results/`. Per `families/README.md`'s
+per-family convention, these are created on first use.
+
+
+# Profiling notes (moved from optimizations.md)
+
+## Speed/stability audit of `shared/orbits.py` at LPS target scale (n=24, |G|<=48, 72 edges, up to 8M orbits, chain nnz up to ~2e8, up to 3000 layers)
+
+*Sammy Speedster, 2026-09-02. `python` 3.14.7,
+numpy 2.5.2, scipy, Apple M2, 24 GiB. Load 9.4-16.7 (1-min avg) at measurement
+time — below the box's worst (>200), but not idle; single-shot small-n timings
+below are not contention-proof the way a repeated-call comparison would be, say
+so plainly. Measured at n<=20 per instructions; n=22/24 points below are two
+short (3-27s) single calls run to directly answer the reach question, not a
+full sweep — flagged inline. `shared/orbits.py` is not edited by me.
+
+| finding | measured | projected at target | verdict |
+|---|---|---|---|
+| `canonical_labels`, per-group-element cost | `bit_permute` alone: 8.3/16.8/140/722/3032 ms at n=16/18/20/22/24 (cyclic gens, single call, warmed) | n=24, `\|G\|`=48: ~3.03s/element x 48 ~= **146-162s** (linear-in-`\|G\|` check: `\|G\|`=8 measured directly at **26.98s**, `x6 = 162s`) | **[speed] breaches the 120s cap on its own**, before `build_lumped_chain` or propagation even start |
+| `build_lumped_chain`, Python-loop assembly | 5.0-5.5 us/(rep x edge), flat across n=16/20 and edge count 24/72 | 8e6 orbits x 72 edges x 5e-6s ~= **2880s (48 min)**; even at the low end, 350k orbits x 72 x 5e-6 ~= **126s**, already over cap | **[speed] breaches the cap at every orbit count in the stated range, not only the top end** |
+| vectorized assembly (edge-outer-loop, numpy over all reps per edge, `np.concatenate` into `coo`) | prototyped in scratch, exact match to the original (`abs(M_vec - M_orig).max() < 1e-10`, sparsity-pattern identical): 14.3x / 13.6x / 20.2x / 11.2x speedup at (n,edges) = (16,24)/(16,72)/(20,24)/(20,72); n=20,72-edge: 1.75s vs 19.6s | scaling exponent from n=16->20 (72 edges) is ~1.10 in orbit count (mildly superlinear, likely `orbit_of[a]` cache misses on a 2^24-entry lookup table); 8e6 orbits x 72 edges -> **~350-400s**, still over cap alone | **[speed] necessary but not sufficient** — needs pairing with edge-orbit grouping (below) |
+| edge-orbit grouping (not yet prototyped, but the file already has `canonical_edges` for exactly this) | n/a | `canonical_edges(edges, stab)` on 72 edges under a `\|Stab\|`-order group collapses the inner loop by up to `\|Stab\|`-many duplicate edges (bounded, family-dependent); combined with vectorization this is the only route that plausibly clears the cap at 8M orbits | **[speed] the actual fix, not vectorization alone** — the file's own docstring flags "no edge-orbit grouping" as the trade it made for correctness-over-speed; that trade needs revisiting at this scale |
+| memory of the *unvectorized* assembly loop, before any sparse conversion | not measured directly (would OOM the box); reasoned from CPython object sizes | `rows_idx`/`cols_idx`/`vals` are plain Python lists of boxed `int`/`float` (list pointer 8B + object header+payload ~24-32B each) accumulated one scalar at a time via `.append()`. At 200M nonzeros that is **~90-100 bytes/entry x 3 lists ~= 18-20 GB of pure Python-object overhead**, before `coo_matrix` even copies them into typed arrays | **[speed+stability] a memory wall independent of runtime**, and the vectorized numpy-array-of-arrays-then-`concatenate` version above removes it as a side effect (numpy int64/float64 buffers throughout, ~12 bytes/nonzero pre-conversion) |
+| propagation, `d = d @ chain.M`, CSR vs CSC | CSR: 7.51 ms/step, CSC: 8.42 ms/step at nnz=2.89M (n=20, 72 edges, mixed) — CSR is not slower for the row-vector-times-matrix convention this code uses; scipy handles the transpose-view internally either way | at nnz=2e8 (~69x the measured nnz), linear scaling gives **~0.52 s/step**; x3000 layers = **~1560s (26 min)** for one `(n,q,sector,b)` propagation | **[speed] the single largest cost in the whole pipeline**, and CSR-vs-CSC is not the lever — depth is. Same shape as SP-K's finding on `graphs/path`/`graphs/cycle` ("the cap binds on depth, not state space"); a rank-`k` Krylov compression of `chain.M` (already built in `shared/solvers.py::RankK` per those notes) turns 3000 sequential matvecs into `k` matvecs plus O(1)-per-depth Ritz readout, and should be tried here before trying to shave the matvec constant |
+| dynamic range, `tvd`/`pair_max` in `lumped_row_curve` | measured n=20, mixed, q=3, 24 edges, 52488 orbits, min `pi_mass`(>0) = **1.32e-17** (already far below the `2^-24 ~ 6e-8` heuristic in the task description — some orbit masses are exponentially smaller than the naive floor). `tvd` (positive-part sum, 52488 terms) floors at **1.96e-15** by depth ~1000 and stays flat there for 200+ further layers (a genuine roundoff floor, not physical decay — visible as the curve going flat then failing to keep dropping). `pair_max` tracked smoothly down to 3.1e-10 by depth 1180 with **no floor visible yet** at that depth — i.e. I did not reach the regime where it goes noisy | at 8M orbits (~152x the terms summed into `tvd`), a floor that scales with the number of summed terms projects to **~3e-13** — close enough to the stated "decays to 1e-13" target that late-depth `tvd` points risk sitting *in* the roundoff floor, not above it. `pair_max`'s risk is structural, not yet witnessed: it is `max_o \|d_o/pi_mass_o\|` and the smallest `pi_mass` will only get smaller at n=24 (both the `2^-24` base and orbit-specific rarity), so once some orbit's `d_o` decays into that orbit's own roundoff floor, dividing by its tiny `pi_mass_o` can produce an arbitrarily large **spurious** `pair_max` that has nothing to do with the true worst-case ratio | **[stability] a floor risk, not yet a demonstrated failure** — I pushed depth past where `tvd` floors and `pair_max` was still clean; I did not push far enough (would need n=24 exact chains, unreachable at n<=20 with the same `pi_mass` structure) to see `pair_max` actually go noisy. Flag as open, recommend the implementer floor `pair_max`'s denominator support at a level tied to the propagation's own roundoff budget (e.g. `pi_mass_o > C * n_orbits * eps`), not merely `pi_mass_o > 0`, and report whichever `pi_mass`-support cut was used next to any `pair_max` curve |
+| memory of the finished chain (`M` in CSR) | n=20, 72 edges: nnz=2.89M, well within budget | 2e8 nnz x (8B float64 + 4B int32 indices) = **2.4 GB**, acceptable against the ~8 GiB working ceiling other audits have used on this box | **[ok]**, but `sp.coo_matrix(...).tocsr()` holds the COO triplet arrays and the CSR arrays simultaneously during conversion — a transient **~2x** on top of the 2.4 GB (and, per the row above, the *pre*-conversion Python-list version transiently needs ~20 GB, not 2x) |
+
+### Ranked recommendations
+
+1. **[speed, highest payoff] `build_lumped_chain`: vectorize the edge-outer
+   loop over all reps at once (numpy bit ops + `orbit_of` fancy-indexing,
+   accumulate into numpy arrays, single `coo`->`csr` at the end), and add
+   edge-orbit grouping via the file's own `canonical_edges` under `Stab_G(b)`.**
+   Vectorization alone measured 11-20x and is necessary but insufficient (still
+   ~350-400s projected at 8M orbits); edge-orbit grouping is needed to clear
+   120s. This also fixes the ~20 GB Python-list memory blowup as a side effect.
+2. **[speed] `canonical_labels` at `\|G\|` near 48: replace the full-group
+   sweep with the fixed-point relaxation against generators that the function's
+   own docstring already names as the documented alternative for large `\|G\|`.**
+   Measured group-element cost (~3s at n=24) means the 48-pass sweep alone is
+   146-162s, over budget before anything else runs. Not prototyped by me here
+   (scratch was scoped to n<=20 with two short exceptions); the docstring's
+   claim that min-relaxation converges to the same fixed point is sound
+   (monotonicity of elementwise min) but its convergence *rate* (number of
+   sweeps to fixed point) was not measured and should be, on the actual LPS
+   generator sets, before relying on it.
+3. **[speed, largest single cost] Propagation: do not run 1000-3000 sequential
+   sparse matvecs against a ~2e8-nnz chain in one script.** Projected ~26 min
+   at that scale, mechanically identical to the `graphs/path`/`cycle`
+   depth-binds-the-cap shape SP-K already found and fixed with `RankK` in
+   `shared/solvers.py`. Reuse that route rather than re-deriving a lumped-chain
+   version of the same fix.
+4. **[stability] `pair_max` in `lumped_row_curve`: the `pi_mass_o > 0` support
+   cut is not the right floor.** Measured min nonzero `pi_mass` already at
+   1.3e-17 at n=20 (mixed); `tvd`'s own roundoff floor was measured at 1.96e-15
+   (52488 terms) and projects to ~3e-13 at 8M terms, uncomfortably close to the
+   family's target "decays to 1e-13". Any orbit whose `pi_mass_o` is smaller
+   than the propagation's roundoff floor divided by the target ratio will read
+   a `pair_max` that is pure noise. Not demonstrated failing (I could not push
+   depth far enough at n=20 to see it go noisy), but the mechanism is real and
+   the fix is cheap: floor the support test on something tied to `n_orbits *
+   eps`, and report that cutoff next to any `pair_max` curve.
+5. **[ok, no action] Finished-chain CSR memory (2.4 GB at 2e8 nnz) and
+   CSR-vs-CSC for the propagation matvec (7.5 vs 8.4 ms/step, not a real
+   lever) are both fine as written.**
+
+### Cross-check against `families/graphs/lps/lumped.py` (not the file I was asked
+to review, but the sole caller of `shared/orbits.py` at this scale, and it
+independently confirms two of the above)
+
+`lumped.py` already vectorizes the assembly (`_build_lumped_chain_vectorized`,
+validated to ~1 ULP against `shared.orbits.build_lumped_chain` on an n=8
+fixture) — recommendation 1 above is already applied at the family level, and
+its own working-notes entry states the stock loop timed "~1.5s/2000 reps" and
+"extrapolated to ~260-400s for the full orbit set" — independent confirmation,
+same order of magnitude as my 126-2880s range measured directly.
+
+**What is not yet addressed, and looks live**: `lumped.py`'s `main()` calls
+`stab_orbits(n=24, aut_gens, b=0)` — i.e. `canonical_labels` at `\|G\|=48`,
+recommendation 2's exact case — and then propagates **both** sectors to
+`T_MAX=3000` in the same script, un-chunked. `families/graphs/lps/results/`
+is empty and I found no wall-time record in `working_notes.md`, so this script
+has apparently not been run to completion. Projected cost from the numbers
+above: `canonical_labels` alone ~146-162s, plus ~14s vectorized build, plus
+~50ms/matvec-step x 3000 x 2 sectors ~= 300s propagation — **on the order of
+500-600s total, well over the 120s cap, in one script**, before any Krylov fix
+is applied. This is worth flagging to whoever runs `lumped.py` next before
+they hit it live: split into a `canonical_labels`/`stab_orbits` script that
+checkpoints `(reps, counts, orbit_of, stab)`, a build script that checkpoints
+`chain.M`/`pi_mass`, and a chunked propagation script per `PATTERN.md`'s
+"chaining many short scripts is fine" — rather than discovering the breach at
+the top of a >500s run.

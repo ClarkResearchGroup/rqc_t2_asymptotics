@@ -12,10 +12,9 @@ affordable under the 600s wall cap:
   same  / single_zero @ site 0 (root)     -- the reported single-zero probe
                                              (shape_lumped bit-v=vertex-v
                                              convention: site 0 IS the real
-                                             root; unaffected by F-tree-3)
+                                             root)
   same  / all_zero                        -- same sector's TRUE argmax
-                                             (`auditor_suggestions.md`,
-                                             `working_notes.md`: same-sector
+                                             (`working_notes.md`: same-sector
                                              true max is near-all-zero, not
                                              single-zero, past n~10)
 
@@ -86,21 +85,21 @@ REL_TOL_NEEDED = 0.001            # 0.1% -- PATTERN 23's ablation threshold
 SAME_SECTOR_FIT_NMIN = 12         # same-sector c' fit excludes n<12 (small-n
                                    # finite-size contamination, per audit)
 AMP_REL_FLOOR = 1e-6              # PATTERN 15: amplitude floor, relative to eps(0)
-RITZ_ARPACK_MATCH_TOL = 4e-3      # F-tree-5: a Ritz "mode" is trusted for
+RITZ_ARPACK_MATCH_TOL = 4e-3      # A Ritz "mode" is trusted for
                                    # D/kappa_C/handover_s only if its
                                    # ritz_arpack_diff is below this. NOT the
                                    # module docstring's claimed 1e-6 -- that
                                    # is unattainable even for the best-matched
                                    # top mode in real cached data (e.g.
                                    # n=27 same/root's rank-1 diff is 6.6e-5).
-                                   # 4e-3 is F-tree-5's OWN calibration point:
-                                   # it reports that exact n=27 same/root row
+                                   # 4e-3 is calibrated on one case:
+                                   # the exact n=27 same/root row
                                    # matching "closely (ritz_arpack_diff <
                                    # 4e-3) for its top ~5 entries" before the
                                    # complex-artifact jump to 1.8e-2+ from
                                    # rank 6 on -- so 4e-3 reproduces the
-                                   # auditor's own read of "good" vs "bad"
-                                   # on the case that motivated the finding.
+                                   # reading of "good" vs "bad"
+                                   # on the case that motivated it.
                                    # T_reach/T_rank are unaffected (verified
                                    # via the full-mode reconstruction) -- only
                                    # the per-mode diagnostics are gated here.
@@ -201,7 +200,7 @@ def eigengaps(modes, n):
 
 
 def matched_prefix_len(modes, tol=RITZ_ARPACK_MATCH_TOL):
-    """ F-tree-5: count the leading run of modes (by |lambda| rank, the
+    """ Count the leading run of modes (by |lambda| rank, the
     order they are already stored in) whose `ritz_arpack_diff` is below
     `tol` -- i.e. how many of the top Ritz "modes" are independently
     confirmed by ARPACK's own eigenvalue computation, not Arnoldi artifacts
@@ -219,7 +218,7 @@ def matched_prefix_len(modes, tol=RITZ_ARPACK_MATCH_TOL):
 
 
 def arpack_cluster_size(out, n, tol=CLUSTER_TOL):
-    """ F-tree-5 suggestion (2): how many of ARPACK's OWN top eigenvalues
+    """ How many of ARPACK's OWN top eigenvalues
     (independent of the Arnoldi/Ritz route) sit within `tol` of the top one,
     in `(n-1)(1-|lambda|)` units -- a trustworthy cluster-size cross-check
     that never touches the possibly-spurious Ritz `lam` values. """
@@ -342,7 +341,7 @@ def analyze_case(out, n):
     """ Bundle PATTERN 15-17, 22-24 diagnostics for one spectral_run() output
     dict. Returns a plain dict, JSON-safe.
 
-    F-tree-5 gating: `D`/`kappa_C`/`handover_s` are only computed from a
+    Gating: `D`/`kappa_C`/`handover_s` are only computed from a
     mode at rank `r` when `r <= n_matched` (`n_matched` = the leading run of
     modes whose `ritz_arpack_diff` is below `RITZ_ARPACK_MATCH_TOL` -- see
     `matched_prefix_len`). `r_cluster`'s search itself is confined to the
@@ -507,10 +506,10 @@ def main():
 
 
 HIGHER_RES_TARGETS = [
-    # (n, sector, query) -- F-tree-5 fix item (3): rerun at k=24, m=96 and
+    # (n, sector, query) -- rerun at k=24, m=96 and
     # see whether the multiplet resolves. n=15 mixed and n=27 same/root are
-    # the auditor's own two worked examples; n=22 mixed/single_zero is one
-    # of this fix's own r_needed_unresolved rows (r_needed=6 > n_matched=5
+    # two worked examples of the problem; n=22 mixed/single_zero is one
+    # of the r_needed_unresolved rows (r_needed=6 > n_matched=5
     # at k=16/m=64), picked so the rerun is a direct test of whether more
     # k/m clears an ACTUAL unresolved row, not just a demonstration case.
     (15, 'mixed', 'single_zero'),
@@ -521,7 +520,7 @@ HIGHER_RES_K, HIGHER_RES_M = 24, 96
 
 
 def rerun_higher_res(targets=HIGHER_RES_TARGETS, k=HIGHER_RES_K, m=HIGHER_RES_M):
-    """ F-tree-5 fix item (3). Reruns each target from scratch at higher
+    """ Reruns each target from scratch at higher
     (k, m) -- NOT from the cached k=16/m=64 decomposition, since resolving
     a multiplet needs a longer/wider Krylov run, not post-processing of the
     existing one. Writes to a SEPARATE file (`..._k24m96.json`), never
@@ -828,7 +827,7 @@ def build_formula_block(result, merged):
         ),
         # NOTE: key name 'same_single_zero_root' is historical (stored outputs
         # use it). Site 0 here is the true root (shape_lumped convention), so
-        # the name is accurate for this script; F-tree-3 concerns only the
+        # the name is accurate for this script; the bit-index/vertex distinction concerns only the
         # exact_addstrong/rank8/truemax drivers, where '(1<<n)-2' is a leaf.
         same_single_zero_root=dict(
             formula="T = (n-1)/mu * [ln(1/eps) + c']",

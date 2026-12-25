@@ -1,8 +1,5 @@
 # Optimizations — incomplete d-ary trees
 
-*Short. Current. A summary of what was done and why it works — not a record of
-how it was arrived at. That belongs in `working_notes.md`.*
-
 - `ensemble._build` computes the edge list, per-vertex children/parent maps,
   degree count, BFS depths and diameter directly from one BFS-fill pass plus
   two more BFS passes (depth from root, two-pass diameter) — all `O(n)`,
@@ -18,5 +15,4 @@ how it was arrived at. That belongs in `working_notes.md`.*
   (`_uniform_single_edge_layer`) — no family-specific change needed to
   benefit from it.
 
-Nothing else measured yet — this file is a stub until a speed audit is run
-on this family specifically.
+No other performance measurements have been made for this family.

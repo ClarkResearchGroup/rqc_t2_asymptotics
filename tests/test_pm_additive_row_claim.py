@@ -4,8 +4,8 @@ THE ADDITIVE-WEAK DOMINANT **ROW** CLAIM, and the reduction that widened it.
 WHAT MOVED.  `families/perfect_matching/ladder.py` evaluates `additive_weak` /
 `measurable_weak` at the extremal row `h = 0`.  The notion is `2 max_b TVD`
 over ALL same-sign rows (`prop:add`), so that row's dominance is a
-dominant-label claim like any other -- and until 2026-08-31 its only evidence
-was the dense `2^n` route, `n <= 14`, while the curve was plotted to
+dominant-label claim like any other -- and without this file its only evidence
+would be the dense `2^n` route, `n <= 14`, while the curve is plotted to
 `n = 1024`.
 
 The same-sign pair chain (`lumped.pair_layer_matrix` + `lumped.reference`,
@@ -277,7 +277,7 @@ def test_the_curve_is_above_its_roundoff_floor_everywhere_reported():
     `sum_C Pi[C] = 1`, so its absolute roundoff is at most
     `eps_mach max_h max_C |u|`; `headroom_min` is the reported value over that
     bound, at its worst depth.  Plateau: the `h = 0` curve's local decay rate
-    over the last 20 depths.  The floor alone is insufficient -- upstream has
+    over the last 20 depths.  The floor alone is insufficient -- there is
     an `n = 4` curve that drifted back ABOVE its floor while being noise.
     """
     by = {}
@@ -413,7 +413,7 @@ def test_rows_past_the_verified_range_are_not_labelled_as_holding():
 
 def test_the_units_are_on_every_additive_row():
     """ TWO unit fields, never one: `unit` for `value`, `eps_unit` for the
-    target.  The half that was wrong on 2026-08-31 was the target's.
+    target.  The half that is easy to get wrong is the target's.
     """
     for section in ('addgate', 'addsweep'):
         for r in _blob('phase13', section):

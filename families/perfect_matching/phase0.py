@@ -149,7 +149,7 @@ def stage_notions():
         P = {s: dense.layer_matrix(n, q, s, g) for s in K_.SECTORS}
         cost = round(time.time() - t0, 3)
         for T in depths:
-            # `sector_collapse_licensed` has no default (audit F15) because
+            # `sector_collapse_licensed` has no default because
             # A1 -- the reversed layer word having the same law -- is FALSE at
             # even depth for brickwork, both boundary conditions.  It is True
             # here for a reason specific to this family and stated in
@@ -260,7 +260,7 @@ def stage_teeth():
     Two deliberate corruptions, each a bug this project has actually shipped
     or guarded against, fed to the same comparison the gate runs:
 
-      F3, the wrong layer rule -- the edge-averaged mixture over the same six
+      the wrong layer rule -- the edge-averaged mixture over the same six
       edges.  `PATTERN.md` and `shared/kernels.py` both record that this is
       numerically silent: row-stochastic, non-negative, same Haar limit, every
       assert-oracle passes.  The oracle must reject it.
@@ -301,9 +301,9 @@ def stage_teeth():
 
 def stage_crosscheck():
     """ Three constructions, not two: gate this family's kernel against the
-    correctness auditor's Weingarten-free oracle as well as ours.
+    independent Weingarten-free oracle as well as ours.
 
-    `tests/test_independent_kernel.py` landed mid-Phase-0 and is a SECOND
+    `tests/test_independent_kernel.py` is a SECOND
     independent construction, and a strictly more independent one: it takes the
     two-fold twirl from invariant theory (the image is two-dimensional, so the
     map is fixed by `(Tr X, Tr BX)` and a 2x2 Gram matrix) and never touches
@@ -355,7 +355,7 @@ def stage_crosscheck():
 
 
 def _recursion_gate(cases, stage):
-    """ SF1's gate: the recursion against the route it replaces, entrywise.
+    """ The recursion gate: the recursion against the route it replaces, entrywise.
 
     KEEPING `dense_2n` AND GATING AGAINST IT IS THE WHOLE POINT.  The recursion
     changes what is computed from "average this explicit list of `(n-1)!!`
@@ -408,7 +408,7 @@ def _recursion_gate(cases, stage):
 
 
 def stage_recursion_gate():
-    """ `n = 2..8`, `q = 2, 3, 5`: the cheap half of SF1's gate. """
+    """ `n = 2..8`, `q = 2, 3, 5`: the cheap half of the recursion gate. """
     _recursion_gate([(2, 2), (2, 3), (2, 5), (4, 2), (4, 3), (4, 5),
                      (6, 2), (6, 3), (8, 2)], 'recursion_gate')
 

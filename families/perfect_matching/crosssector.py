@@ -23,8 +23,7 @@ value recorded under a strong-notion name.  `stab_chain.py` and
 `mixed_chain.py` and `addstrong_deep.py` all hard-code `sector='mixed'` in
 their `record()` and none of them calls `additive_error` or `relative_error`.
 The cross-sector step -- that mixed is the worse sector -- was checked at
-`n <= 14` by the dense `2^n` route and then carried past it in prose (audit
-F55).
+`n <= 14` by the dense `2^n` route only.
 
 **What is new here is not the answer; it is the route.**  Mixed does win at
 every cell anyone has measured, and no recorded value moves.  What changes is
@@ -220,7 +219,7 @@ def mixed_grid(notion):
 def _strong(notion, mixed, same):
     """ The strong notion at one cell, THROUGH `shared/notions.py`.
 
-    `same is None` means the same-sign sector has no value at this cell.  The
+    `same is None` means the same-sign sector has no value at this family.  The
     shared functionals REFUSE that case -- `_sectors_for` raises when a sector
     is missing, "the result would be a max over a subset, which is not a
     supremum and does not announce itself" -- and that refusal is the whole
@@ -246,7 +245,7 @@ def _strong(notion, mixed, same):
 
 def _winner(mixed, same):
     """ `shared.notions._winning_sector`, which reports `'tie'` rather than
-    picking one -- a bare `>` calls an exact tie `'same'` (audit F20). """
+    picking one -- a bare `>` calls an exact tie `'same'`. """
     return N_._winning_sector(mixed, same)
 
 
@@ -428,8 +427,8 @@ def identified_range(notion):
       * the **cross-sector** step -- the mixed sector attains the max over
         BOTH sectors (`verified`, from this module).
 
-    Every mixed-sector series in this family used to state only the first and
-    call the result the notion (audit F55).  Both are read from records, so a
+    A mixed-sector series that states only the first must not call the
+    result the notion.  Both are read from records, so a
     sweep moving moves the range instead of leaving a literal behind.
     """
     lab, xs = label_range(notion), verified(notion)

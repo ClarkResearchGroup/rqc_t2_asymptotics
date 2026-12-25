@@ -148,7 +148,7 @@ def test_r_3_mod_4_generators_are_the_general_quaternion_embedding():
     """`(5,3)`: the smallest LPS member once `r = 1 mod 4` is no longer
     required (README's "n-resolution" section).  `n=24`, `PGL(2,3)=S4`,
     6-regular, connected, bipartite; also pins the diameter and girth a
-    previous agent computed by an independent networkx build."""
+    separate networkx build computes."""
     p, r = 5, 3
     assert E.group_kind(p, r) == 'PGL'
     assert E.n_qubits(p, r) == 24

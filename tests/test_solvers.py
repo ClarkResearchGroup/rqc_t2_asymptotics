@@ -61,7 +61,7 @@ def test_rank_k_reproduces_the_exact_curve_in_depth_units(family, sector):
 
 @pytest.mark.parametrize('family', ['path', 'cycle'])
 def test_the_two_gauges_agree(family):
-    """ Daniel's ordering (`sym`: Lanczos on the symmetric gauge, similarity
+    """ The symmetric-gauge ordering (`sym`: Lanczos on the symmetric gauge, similarity
     applied once to the `k` Ritz vectors) against the `pi^{-1}`-inner-product
     route that never forms `D^{+-1/2}`.  They are the same operator in two
     gauges and must give the same depth; `q = 5` mixed is included because that
@@ -81,11 +81,11 @@ def test_unit_mode_guard_refuses_a_non_decaying_ritz_value():
     """ The guard, shown firing, and it MOVED -- record the move rather than
     deleting the old test.
 
-    It used to live in the caller ("deflate, or the curve flattens"). It now
-    lives in `RankK.__init__` as a bound on the KEPT RITZ VALUES, so it holds
+    The guard lives in `RankK.__init__` as a bound on the KEPT RITZ VALUES, not
+    in the caller, so it holds
     however they were obtained -- deflated operator, or ARPACK finding the unit
     mode and the caller dropping it. Consequence: `rank_k(deflate=False)`,
-    which used to RETURN a model with a spurious `lam = 1`, now raises.
+    which would otherwise return a model with a spurious `lam = 1`, raises.
     """
     pi, mv, b = _setup('cycle', 10, 2, 'mixed')
     with pytest.raises(AssertionError, match='plateau test'):
@@ -153,7 +153,7 @@ def test_l1_curve_refuses_a_fractional_depth():
 
 
 def test_depth_error_bound_is_above_the_measured_error():
-    """ The bound is a REFUSAL, not an error bar (audit F17's distinction), so
+    """ The bound is a REFUSAL, not an error bar, so
     what must hold is one-sided: it never reports less error than there is. """
     pi, mv, b = _setup('path', 8, 2, 'same')
     T, E = SV.exact_l1_curve(mv, pi, b, 1500)

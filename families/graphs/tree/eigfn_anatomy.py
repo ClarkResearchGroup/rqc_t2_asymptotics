@@ -20,8 +20,7 @@ Mixed sector: bit=1 means "identity" (trivial local operator); the all-ones
 label is the absorbing global identity, EXCLUDED from pi's support. Bit=0
 means "non-identity" -- W = #zeros is the Pauli weight. Single-zero labels
 (all bits 1 except one v) are weight-1 Pauli strings -- the argmax used by
-the additive_strong query row (see MEMORY.md's `single-row-additive-strong-
-gap`). The all-zero label is weight n, the highest-weight Pauli.
+the additive_strong query row (one query row, not the max over labels). The all-zero label is weight n, the highest-weight Pauli.
 
 Same sector: pi lives on one parity block (of |b| = Hamming weight) at a
 time; the all-zero label (weight 0) is the argmax of pi in both parity-0 and
@@ -104,8 +103,8 @@ def walsh_coeffs(farr, n, p0=0.75, p1=0.25):
     axis-wise (per-bit) contraction -- exact under the product measure with
     per-site marginal (p0, p1); `farr` is the dense 2^n array of f-values
     (0 at any excluded label, e.g. the mixed sector's all-ones point --
-    "the small correction from the excluded all-ones label" the task calls
-    out, negligible at O(3^{-n}) relative weight). """
+    "the small correction from the excluded all-ones label",
+    negligible at O(3^{-n}) relative weight). """
     psi0 = (0 - 0.25)/np.sqrt(3.0/16)
     psi1 = (1 - 0.25)/np.sqrt(3.0/16)
     T = np.array([[p0, p1], [p0*psi0, p1*psi1]])
@@ -294,7 +293,7 @@ def main():
         res_mixed = analyze(n, 'mixed', edge_list, parent, depth_arr)
         res_same = analyze(n, 'same', edge_list, parent, depth_arr)
 
-        # same-sector parity-1 block: lambda_1 only, for the note in the task
+        # same-sector parity-1 block: lambda_1 only
         N = 1 << n
         M_same = build_M_sector(n, edge_list, 'same')
         pi1 = stationary(n, Q, 'same', parity=1)

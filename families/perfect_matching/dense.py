@@ -6,11 +6,11 @@ application of the layer.
 
 **THIS FILE IS FAMILY-INDEPENDENT AND IS MARKED FOR PROMOTION TO
 `shared/solvers.py`.**  It lives here only because `shared/solvers.py` does not
-exist yet and `shared/` is not the Implementer's to write.  Nothing below
+exist yet and `shared/` is kept family-independent.  Nothing below
 mentions perfect matchings: it takes a gate-set mixture and a depth and returns
 a kernel, so `CONVENTIONS.md` section 1's second boundary test ("would a second
 family re-implement it?") answers yes and the destination is settled.  Promoting
-it should be a move, not a rewrite.  See `docs/working_notes.md`, 2026-08-29.
+it should be a move, not a rewrite.  See `docs/working_notes.md`.
 
 CONVENTION, and it is the one that produces wrong numbers silently.  `K[b, a]`
 is the ROW convention: row `b` is a probability vector, the transfer acts on the
@@ -80,7 +80,7 @@ def kernel_at_depths(n, q, sector, gatesets, depths, probs=None):
     `gatesets` is the layer as `shared.kernels.apply_layer` wants it: the outer
     list is a MIXTURE, the inner list a SIMULTANEOUS product.  This function has
     no opinion about which; a family's `layers(n)` supplies it, and passing an
-    edge list where a mixture-of-matchings is meant is the F3 error.
+    edge list where a mixture-of-matchings is meant applies the wrong layer rule.
 
     Depths are collected in one pass rather than recomputed per depth: `K^T` is
     a power only because this family's layers are i.i.d. across depth, but the

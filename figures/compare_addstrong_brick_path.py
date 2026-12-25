@@ -226,6 +226,7 @@ def main():
                  r'brickwork vs path vs cycle; thick lines = ballistic front '
                  r'$T=an^2+bz_{\epsilon/2}n^{3/2}$', fontsize=11)
     fig.tight_layout(rect=(0, .13, 1, .95))
+    os.makedirs(HERE, exist_ok=True)
     fig.savefig(f'{HERE}/compare_addstrong_brick_path.png', dpi=150)
     print('wrote figures/compare_addstrong_brick_path.png')
     for k in ('path', 'cycle'):

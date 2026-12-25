@@ -13,7 +13,7 @@ monolith.
 **Even `n` only, and `2^(n/2)` propagations rather than `2^n`.**  The row
 `K^T(b, .)` is exactly a function of the label class -- the even-bond wall
 pattern -- so `relative_weak` is a class function and one representative per
-class gives the max over every label.  Measured cost, open cell, BOTH sectors: 5 s at
+class gives the max over every label.  Measured cost, open chain, BOTH sectors: 5 s at
 `n = 10`, 14 s at `n = 12`, 37 s at `n = 14`, 115 s at `n = 16` -- about `2.7x`
 per step of two.  So `n = 6..14` is the default at ~60 s and **`n = 16` is one
 argument away at ~115 s**, which is inside the 120 s cap on its own and not

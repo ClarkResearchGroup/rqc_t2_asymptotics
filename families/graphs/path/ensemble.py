@@ -9,10 +9,10 @@ drawn i.i.d. across depth, so the depth-`T` kernel is the `T`-th power of the
 one-layer kernel.
 
 THE RULE IS `edge_averaged`, AND THE FAMILY IT IS NOT IS `brickwork/open_boundary`.
-Those two cells of `families/README.md`'s grid sit on **the same connectivity**
+Those two families of `families/README.md`'s grid sit on **the same connectivity**
 and are different ensembles: this one draws gates sequentially and i.i.d., the
-brickwork cell applies alternating disjoint layers.  Same row, different cell,
-and nothing weaker than a shared cell licenses reusing code across them.  The
+brickwork family applies alternating disjoint layers.  Same row, different family,
+and nothing weaker than a shared ensemble licenses reusing code across them.  The
 difference is not small and it is not a constant: measured here at `n = 6`,
 `q = 2`, `T = 6`, replacing this layer rule by the alternating-disjoint one over
 the same edges moves the full kernel by `||dK||_max = 4.6e-1` (same-sign) --
@@ -31,8 +31,8 @@ and a brickwork layer is `~n/2` gates; a `graphs/*` layer is one.  So for this
 family the paper's circuit-size variable `s` and the layer count `T` coincide,
 and there is no factor of order `n` to reconcile between them.
 
-Aliases: upstream calls this family `linear` (`families/README.md`).  The
-upstream name is translated on import by `shared.registry.translate` and is
+Aliases: this family is also called `linear` (`families/README.md`).  That
+name is translated on import by `shared.registry.translate` and is
 never propagated into code or filenames here.
 """
 
@@ -46,7 +46,7 @@ def edges(n):
     """ The `n-1` edges of the open chain, as `(i, i+1)` with `i < i+1`.
 
     Open, not periodic: `(n-1, 0)` is absent, and adding it would make this
-    `graphs/cycle`, a different cell of the grid.
+    `graphs/cycle`, a different family of the grid.
     """
     if n < 2:
         raise ValueError(f'a path needs at least 2 sites, got n={n}')

@@ -1,6 +1,4 @@
-"""The `graphs/tree` form figures: five PNGs, replacing the five old-style
-scripts `form_tree_additive.py`, `form_tree_qdep.py`, `form_tree_gap.py`,
-`form_tree_amplitude.py`, `form_tree_muq.py`.
+"""The `graphs/tree` form figures: one PNG per formula.
 
 Built on the `complete_series.py`/`form_complete.py` split: all data loading
 lives in `tree_series.py` (which reads `families/graphs/tree/results/*.json`
@@ -81,6 +79,7 @@ def _q_keys(qs, label='q'):
 
 def _save(fig, out):
     fig.tight_layout()
+    os.makedirs(f'{ROOT}/families/graphs/tree/figures', exist_ok=True)
     fig.savefig(f'{ROOT}/families/graphs/tree/figures/{out}.png', dpi=DPI)
     plt.close(fig)
     print('wrote', out)
@@ -126,7 +125,7 @@ def fig_addstrong(q=2, eps=1e-3):
     """`T_reach(1e-3)` vs `n`, log-log.  EXACT dots: mixed sector, argmax
     over probe site (`T_reach_max_over_single_zero_sites`).  n=32,33 are
     OPEN markers -- `dtype: float32`, `complete: false` (partial site-orbit
-    sweep upstream), not a fully verified argmax.  MODEL (solid):
+    sweep in the source data), not a fully verified argmax.  MODEL (solid):
     `walk_fpp.modelA_single`, the walk first-passage quantile, evaluated at
     the TRUE reported argmax site's own leaf-distances -- not the naive
     "farthest leaf is n-1" assumption, which differs from the true argmax at
@@ -189,7 +188,7 @@ def fig_addstrong(q=2, eps=1e-3):
 def fig_qdep(qs=S.QS, eps=1e-3):
     """`T_reach(1e-3)/(n-1)` vs `log2(n)`, deepest-leaf probe (`v=n-1`),
     across q.  EXACT dots: `q_sweep/q{q}_n{n}_mixed_leaf.json`, n=7,11,15,
-    23,31 (q=3,4 at n=31 timed out upstream and are simply absent -- never
+    23,31 (q=3,4 at n=31 timed out and are simply absent -- never
     plotted as zero).  MODEL (solid line, colour-keyed by q): the
     single-far-leaf walk-FPP form (`walk_fpp.modelA_single` at `v=n-1`) --
     the naive assumption is exactly right here, since the probe IS the

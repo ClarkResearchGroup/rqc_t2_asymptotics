@@ -15,8 +15,7 @@ the forms are quoted at.  Here it is: `spectral.weight_chain_gap(n,q,0)` is
 an `O(n)`-state tridiagonal solve, exact at `n` in the thousands, and
 `theory.tex`'s \\S2 boxes all write `lambda_1(n,q)` meaning that EXACT value
 -- `additive_strong.py`'s own module docstring is explicit that only the
-AMPLITUDE is asymptotic, "lambda_1 alone is EXACT ... that is the only the
-amplitude expanded half of the task".  So every `*_form` function below
+AMPLITUDE is asymptotic; lambda_1 alone is exact.  So every `*_form` function below
 substitutes the exact solve for `ln(1/lambda_1(n,q))` and keeps the
 approximation where the family's own theory keeps it: in the amplitude.
 
@@ -32,7 +31,7 @@ THE FOUR `*_depth` ACCESSORS (`antidepth`, `addweak`, `relstrong`,
 `forms`, `resid`, keyed by `eps`.  See that file's header for why.
 
 `addstrong` is the one row with a fifth field, `flat`: `{eps: (n, (C-K) ln
-n)}`, the diagnostic `working_notes.md` (2026-09-02) and `additive_strong.py`
+n)}`, the diagnostic `working_notes.md` and `additive_strong.py`
 use to certify `K(q)` -- NOT closeness of `T_form` to `T_exact` at any one
 `n`, but FLATNESS of this quantity across six doublings.  See `addstrong`'s
 own docstring before drawing anything else from this row.
@@ -347,7 +346,7 @@ def relstrong(q=2, epss=(1e-1, 1e-2, 1e-3)):
 
 # ===================================================== 7. additive strong
 def addstrong(q=2, epss=(0.1, 0.01, 0.001)):
-    """\\S2.4 (new row, 2026-09-02).  Mixed sector,
+    """\\S2.4 .  Mixed sector,
     `n = 64,128,256,512,1024,2048,4096` -- SIX DOUBLINGS, and that count
     matters: the row's evidence is FLATNESS of a diagnostic across them, not
     closeness at the last one. `reference/additive_strong.json:depth_law`.

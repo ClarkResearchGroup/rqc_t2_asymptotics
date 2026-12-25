@@ -151,7 +151,7 @@ def test_bit_permute_matches_hamming_weight_invariance():
 def test_bit_permute_site_mapping_direction():
     # site 0 -> site 2 under this perm; label with only site0's bit set must
     # land on site2's bit. Site i's bit lives at position n-1-i (MSB = site
-    # 0), matching `apply_layer`'s convention -- see F117 / module docstring.
+    # 0), matching `apply_layer`'s convention -- see module docstring.
     n = 4
     perm = np.array([2, 1, 0, 3])
     site0_bit = 1 << (n - 1 - 0)   # = 0b1000
@@ -369,7 +369,7 @@ def test_lumped_matches_dense_hypercube(n, aut_order):
 
 # ===================================== validation 2b: asymmetric fixtures
 #
-# F117: `cycle`, `path` and `hypercube` above are all invariant, as edge
+# `cycle`, `path` and `hypercube` above are all invariant, as edge
 # lists, under the site reversal i -> n-1-i -- ring symmetry, the path's own
 # reflection, and Q_3's bit-complement automorphism respectively. That
 # reversal is EXACTLY the difference between `orbits.py`'s old (wrong)
@@ -391,7 +391,7 @@ def _star_leaf_gens(n):
 
 def test_lumped_matches_dense_star_n4_asymmetric():
     """ n=4 star centred at site 0, `edges=[(0,1),(0,2),(0,3)]` -- the exact
-    fixture from F117's independent check: NOT invariant under i -> 3-i
+    fixture: NOT invariant under i -> 3-i
     (edge (0,1) would map to (3,2), not present). Automorphism group is S_3
     on the leaves. """
     n = 4
@@ -416,7 +416,7 @@ def test_lumped_matches_dense_pendant_n7_asymmetric():
     invariant under i -> 6-i (edge (0,1) would map to (6,5), not present --
     5 and 6 are not adjacent). Its automorphism group includes the
     transposition swapping the two pendants (5 6), which fixes everything
-    else -- the auditor's suggested `Stab` example -- so `gens` here is
+    else -- a `Stab` example -- so `gens` here is
     exactly that one nontrivial, non-reversal generator. """
     n = 7
     edges = [(0, 1), (1, 2), (2, 3), (3, 4), (2, 5), (2, 6)]

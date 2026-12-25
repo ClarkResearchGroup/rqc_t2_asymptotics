@@ -39,7 +39,7 @@ regressed on `{1, a_j}`, `{1, (-1)^{a_j}}`, `{1, walls}` and
 `{1, signed walls}` leaves relative max residuals `0.20`-`0.85` at `n = 6, 8`.
 It is a Slater determinant over the wall modes and the pointwise formula is
 unwritten -- this family's `README.md` already lists it as the open item, and
-`PATTERN.md`'s coverage table records that no cell on the grid has a derived
+`PATTERN.md`'s coverage table records that no family on the grid has a derived
 amplitude.  So the amplitudes below are `[V]` measurements over a stated `n`
 range, and the additive one is `[D]` *given* the relative one, which is a
 strictly weaker and honest claim than a closed form.
@@ -83,8 +83,8 @@ def b_star(n):
 
     This is a CANDIDATE the code checks, never an input it trusts:
     `stage_amplitude` measures `argmax_b |u_1(b)|` over all labels and records
-    whether it agrees.  Auditor F44 reports the same label as the
-    `relative_weak` pair argmax, measured independently on the curve.
+    whether it agrees.  The same label is the
+    `relative_weak` pair argmax on the curve, measured independently.
     """
     if n < 2:
         raise ValueError(f'need n >= 2, got n={n}')
@@ -95,7 +95,7 @@ def eigensystem(n, q, sector='same', p=0, top=8, allow_mixed_columns=False):
     """ `(labels, lambdas, U, pi)` for one ergodic class.
 
     **REFUSES THE MIXED SECTOR BY DEFAULT, AND THE REFUSAL IS THE POINT.**  On
-    this family every non-unit mixed level is exactly two-fold (F76), so an
+    this family every non-unit mixed level is exactly two-fold, so an
     individual `u_i` there is defined only up to a rotation inside its doublet
     and every per-mode or per-label number read off one member is a LAPACK basis
     artefact.  `lem:cutbasis` sharpens that from "moves by up to 2.2x" to "no

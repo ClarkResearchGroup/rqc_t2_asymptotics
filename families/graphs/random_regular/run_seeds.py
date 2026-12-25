@@ -136,7 +136,7 @@ def merge_exact_maxsite(d=None):
     `results/exact_maxsite_d<d>/` (written by `exact_addstrong.py
     --maxsite-job --d <d>`, per its own docstring) into a SEPARATE output
     file `results/summary_maxsite_d<d>.json`, never touching
-    `EXACT_JOB_DIR`/`MAXSITE_PATH` (the d=3 files another agent owns) --
+    `EXACT_JOB_DIR`/`MAXSITE_PATH` (the d=3 files) --
     same schema, same dedup-by-`(n, seed, sector)` rule, just a different
     job dir in and a different summary file out. """
     if d is None or d == 3:

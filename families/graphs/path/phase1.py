@@ -68,7 +68,7 @@ EPS_TARGETS = (1e-1, 1e-2, 1e-3)
 
 #: How far above the roundoff floor a value must sit to be usable.  Argmax
 #: labels and tie counts are invalid anywhere below it: every class ties at
-#: roundoff, so a bare argmax reports index order as a finding.
+#: roundoff, so a bare argmax reports index order as a result.
 FLOOR_MARGIN = 100.0
 
 

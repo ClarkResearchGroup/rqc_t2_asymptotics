@@ -46,7 +46,7 @@ def emit_mu_series():
         s_k = mc['coeffs'][f'c{k}']
         coeffs[f'c{k}'] = {'value': s_k, 'value_float': float(Fraction(s_k)),
                            'exact': True, 'provenance': MU_PROV}
-    # Earlier wall-truncation-fit values (mu_series.md Route 3), superseded.
+    # Wall-truncation-fit values (mu_series.md Route 3), less precise.
     superseded = {
         'c3': '1.999 +- 0.001 (fit; exact value 2)',
         'c4': '-2.91 +- 0.07 (fit; exact value -3)',
@@ -753,7 +753,7 @@ def emit_notions():
         row['argmax_site_depth'] = r.get('argmax_site_depth')
 
     # -- addstrong.json shape_lumped, mixed sector, n=25..33: additive_strong
-    # at eps=1e-3 only (that's the single eps the upstream sweep stored).
+    # at eps=1e-3 only (that's the single eps the source sweep stored).
     for r in addstrong['shape_lumped']:
         if r['sector'] != 'mixed' or r['n'] < 25:
             continue

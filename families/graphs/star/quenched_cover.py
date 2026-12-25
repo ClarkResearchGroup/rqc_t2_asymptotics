@@ -13,7 +13,7 @@ exact / proxy = 0.81-0.93 at n = 12..24, drifting down slowly.  On the star one 
 does not push the row's TVD to 1 (unlike an uncovered block on the spiral).  So this is a proxy
 for the scaling, not an equality.
 
-Result (q = 2, 2000 samples per start, 3 seeds; group computer, 2026-12-13): max_j T / (n ln n)
+Result (q = 2, 2000 samples per start, 3 seeds): max_j T / (n ln n)
 is flat at 3.7-4.5 (P = 0.1) and 4.5-5.4 (P = 0.01) over n = 24..192, while T / n^2 falls from
 0.55 to 0.10.  So it is n ln n, not n^2.
 

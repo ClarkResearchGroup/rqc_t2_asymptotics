@@ -77,7 +77,7 @@ EPS_TARGETS = (1e-1, 1e-2, 1e-3)
 
 #: How far above the roundoff floor a value must sit to be usable.  Same
 #: constant and same reason as `phase1.FLOOR_MARGIN`: below it every label ties
-#: at roundoff, so an argmax reports index order as a finding.
+#: at roundoff, so an argmax reports index order as a result.
 FLOOR_MARGIN = 100.0
 
 #: The additive argmax's tie tolerance, relative.  Reported with its UNIT in
@@ -209,7 +209,7 @@ def stage_exact(ns=NS, qs=(2,), sector='same', verbose=True):
             usable = c['depths'] <= max(last, 1)
             # argmax, read only above the floor.  argmax_valid_to_T is recorded
             # because an argmax read at a depth chosen by ANOTHER notion's curve
-            # was wrong by 5.3e3 on graphs/complete (registry WC8).
+            # was wrong by 5.3e3 on graphs/complete.
             am = c['argmax_row'][usable]
             tc = c['tie_count'][usable]
             deep = slice(max(0, int(usable.sum()) - 20), int(usable.sum()))
@@ -280,7 +280,7 @@ def stage_rank(ns=NS, qs=QS, verbose=True):
 
     Test 1 (local rate) is measured on the exact curve, so it sees the
     amplitudes; tests 2 and 3 come from `eigenvector` and `spectrum`.  Where
-    they disagree, the disagreement is the finding.
+    they disagree, the disagreement is the result.
     """
     rows = []
     for n in ns:

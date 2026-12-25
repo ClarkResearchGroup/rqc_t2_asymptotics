@@ -44,7 +44,7 @@ amplitude"* -- the permitted relative error is `2 eta / sqrt(sigma(b))` with
 therefore NOT self-certifying at the leader label however small its residual is,
 and route P is what certifies it.  The two are compared wherever both reach.
 
-GUARDS (`_agents/correctness-auditor/notes.md` C1, classes 1-3).  Each asserts a
+GUARDS.  Each asserts a
 KNOWN VALUE OF THE OBJECT rather than a property of the numbers, and each is
 demonstrated able to fail by `stage_teeth`:
 
@@ -219,7 +219,7 @@ def amplitude_argmax(n, q, sector='same'):
         # at |a| = 0, so the ratio is s^|argmax| with no multiplicity in it.
         'pi_ratio_label': s**(c + w),
         # and in the CLASS-MASS coordinate, where the binomial moves the argmax
-        # off the bottom (`PATTERN.md` 0.6 item 2 / auditor F34).
+        # off the bottom (`PATTERN.md` 0.6 item 2).
         'pi_ratio_class': (comb(n - 1, w)*s**(c + w) /
                            max(comb(n - 1, j)*s**(i + j)
                                for i in (0, 1) for j in range(n))),
@@ -418,7 +418,7 @@ def stage_teeth(n=12, q=2, sector='same'):
         want = closed_form_inverse_mass(n, q, c, w)
         clean = abs(1.0/float(Pib[home]) - want)/want
         # corruption: the unrestricted stationary measure, restricted after the
-        # fact -- the "mixture of the two class limits" of C1 class 3.
+        # fact -- the "mixture of the two class limits".
         Pi = reduced.lumped_stationary(n, q, sector)
         bad = Pi[keep]                      # NOT renormalised to the block
         dirty = abs(1.0/float(bad[home]) - want)/want

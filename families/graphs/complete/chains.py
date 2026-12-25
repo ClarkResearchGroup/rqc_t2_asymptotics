@@ -27,9 +27,9 @@ TWO ROUTES, TWO LICENCES -- do not collapse them.  `h = 0` (the all-zeros query
 label) has `Stab(b) = S_n`, so its orbit chain collapses to the `n+1`-state
 **Hamming-weight chain**: that is the `anticoncentration` / single-label curve,
 and it is `O(n)` per depth.  The **max over labels** needs the `O(n^2)`-state
-orbit chain at every `h`.  Upstream verified the handover between them only to
+orbit chain at every `h`.  The handover between them has been verified only to
 `N <= 24` and it is unproven generally; porting only the cheap one and calling
-it the family's error is the trap the Archivist flagged.
+it the family's error is a trap.
 
 CARRY CLASS MASSES, NEVER PER-STATE PROBABILITIES.  `P[(k,l)]` here is the total
 probability of the orbit, `sum_{a in O} K^T(b,a)`, and `TVD = (1/2) sum_O |P[O]
@@ -41,26 +41,24 @@ that do fire are here and are run by `gate.py`: total mass 1 at every depth,
 `sum_O m(O) = 2^n`, and **detailed balance** of the lumped kernel against the
 lumped reference -- that last one is the guard.
 
-*An earlier version of this paragraph said the corruption "always under-reports".
-**That is withdrawn** (SP2-j; it was the speed auditor's claim and he retracted
-it).  It under-reports on this family at every instance measured -- 1.4x to 3.1x,
+It is not true in general that the corruption "always under-reports".
+It under-reports on this family at every instance measured -- 1.4x to 3.1x,
 `n = 6`, both sectors, `gate.py` stage `teeth` -- but it is not a theorem: on
 `graphs/star` at `n = 8` it **over-reports** in same-sign (0.645 against 0.609)
 while under-reporting in mixed (0.579 against 0.602).  **The direction is not a
-guard.  Do not reason from it.***
+guard.  Do not reason from it.**
 
 MULTIPLICITIES ARE CARRIED IN LOGS.  `C(n, n/2)` overflows float64 at `n ~ 1030`
 and `pi(a)` underflows at the same sizes, while their product `Pi[O]` is an
 ordinary probability.  Forming `m * pi` directly is the float64-dynamic-range
-failure the Archivist named as this project's unnamed third resource: it is
+failure: it is
 silent (`inf * 0 = nan`, comparisons go False, crossing detection reports the
 wrong depth).  So `reference_masses` builds `log m + log pi` and exponentiates
 once.
 
 THE SUPPORT TEST IS TAKEN ON THE LOGS, AND A MASK HAS **TWO** WALLS THAT ARE NOT
-THE SAME NUMBER.  This is SP2-a/SP2-b, and the distinction below is the whole
-content -- an earlier version of this docstring got the argument backwards by
-comparing one kind of wall against the other.
+THE SAME NUMBER.  The distinction below is the whole
+content -- it is easy to get the argument backwards by
 
   * the **support-set wall** -- the first `n` at which the mask discards a
     structurally supported state, any state.  A defect in the object.
@@ -98,13 +96,12 @@ The earlier text said the exact-zero mask "is worse than what it replaces, by a
 factor of four in `n`" -- 538 against 2404.  **That compared the exact-zero
 mask's SUPPORT-SET wall against the absolute mask's ANSWER wall.**  Measured
 like against like, the exact-zero mask's answer wall is **2593**, i.e. *better*
-than the absolute mask's 2404, and the "obvious fix is worse" claim is
-withdrawn.  It was a plausible wrong answer of exactly the kind this project
-keeps producing, and it survived because both numbers were true.
+than the absolute mask's 2404, so the claim "the obvious fix is worse" is
+false.  It is a plausible wrong answer, because both numbers in it are true.
 
 `PATTERN.md` 0.6 item 2's rule ("closed-form references have exact zeros and are
 safe; computed ones are not") is still incomplete for a third reason, which the
-retraction does not touch: it does not cover a closed form evaluated at a size
+does not cover: a closed form evaluated at a size
 where its own *nonzero* values underflow.  On this family that begins at
 `n = 544` and it is a support-set defect from there, whatever it does to the
 answer.
@@ -355,7 +352,7 @@ def detailed_balance_residual(n, h, q, sector):
     `n = 538`.  It is inert at the sizes this is called at and is fixed here
     anyway, because a support convention that differs between two functions of
     one module is how `gate.py` came to validate a mask production does not use
-    (SP2-b). """
+    """
     W = orbit_transition(n, h, q, sector)
     log_pi = log_reference_masses(n, h, q, sector)
     Pi = np.exp(log_pi)
@@ -492,7 +489,7 @@ def relative_error_row(w, log_pi, sup=None, n=None):
     a lumped RATIO route has no cheap normalisation guard and needs the
     full-space gate instead (audit C1 Class 1).
 
-    **Signature changed at SP2-b.** It used to take `(P, Pi, logm, rtol=1e-12)`
+    **Why the signature.** Taking `(P, Pi, logm, rtol=1e-12)`
     and mask with `Pi > rtol*Pi.max()`, which under-reported by 146x at n=400 by
     masking out its own argmax.  It now takes the deviation and the log
     reference, and it raises rather than returning a plausible number when the

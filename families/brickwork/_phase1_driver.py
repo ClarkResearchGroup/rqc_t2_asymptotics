@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The `PATTERN.md` Phase 1 runner, shared by the two brickwork cells.
+The `PATTERN.md` Phase 1 runner, shared by the two brickwork families.
 
 **STAGING LOCATION**, same argument as `cycle_driver.py` and `curves.py`: both
-cells need it, `CONVENTIONS.md` section 9 forbids duplicated infrastructure, and
-both cells are one owner's.  `families/brickwork/*/phase1.py` are the entry
-points and carry the per-cell reasoning; this file carries the loop.
+families need it and `CONVENTIONS.md` section 9 forbids duplicated
+infrastructure.  `families/brickwork/*/phase1.py` are the entry
+points and carry the per-family reasoning; this file carries the loop.
 """
 
 import sys

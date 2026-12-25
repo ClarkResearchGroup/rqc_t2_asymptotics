@@ -64,7 +64,7 @@ not pinned down quantitatively at this depth.
 ## The lambda in "ln2/lambda": tail rate, not the hole-relaxation mu(q)
 
 The BRW velocity uses phi's finite-domain edge at `s* < mu_tail =
-(sqrt(a)-sqrt(b))^2` (front_chain.md's walk tail rate). The task's
+(sqrt(a)-sqrt(b))^2` (front_chain.md's walk tail rate). The
 candidate heuristic `c(q) = 2(q^2+1)/(q^2-1) + ln2/mu` (5.4/2.9 at q=2/8)
 instead used `mu = MU[q]` from `lightcone_model.py` (0.336/0.850) — the
 **hole-relaxation rate**, a different physical quantity, not the walk's
@@ -81,5 +81,3 @@ comparison is v* alone, not climb+v*: v*(r=3) = 6.04 (q=2) / 2.82 (q=8),
 plateau is still rising toward v* rather than converged. Adding a climb
 term (mean(X)=1.65/1.02, converging slowly to 1/(2a-1)=1.667/1.032) would
 only apply to a genuine leaf-probe number, not to the cited root-probe one.
-
-(~640 words)

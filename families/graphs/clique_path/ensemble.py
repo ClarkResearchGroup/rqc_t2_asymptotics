@@ -71,7 +71,7 @@ in `routes()`, including `(7,7)` (`n=49`), without ever enumerating a label.
 Aliases: "blow-up of the path by a clique", "clique chain", "path of complete
 graphs".  Not to be confused with `graphs/complete` (`m=1`) or `graphs/path`
 (`k=1`, both degenerate cases `m_of`/`k_of` below refuse for the reasons
-`graphs/prism.m_of` refuses `m<3`: an existing cell already owns each
+`graphs/prism.m_of` refuses `m<3`: an existing family already owns each
 degeneracy under its own name).
 """
 
@@ -105,7 +105,7 @@ def resolve(n, m=None, k=None):
     broken toward the LARGER `k`, i.e. the smaller `m`), `m = n // k`.
 
     Raises if `m < 2` or `k < 2`: `m=1` is `graphs/complete` under another
-    name, `k=1` is `graphs/path` under another name, and both cells already
+    name, `k=1` is `graphs/path` under another name, and both families already
     exist (see the module docstring's "not to be confused with").
     """
     if n < 4:

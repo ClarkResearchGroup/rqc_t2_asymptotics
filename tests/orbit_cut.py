@@ -262,7 +262,7 @@ def point_range_over_bases(Phi, pi, O, b, idx, s):
 def relabelled(K, pi, seed=1):
     """ `(P K P^T, P pi)` for a random permutation `P`: an EXACT similarity.
 
-    The cheapest basis-dependence test there is (auditor C23's method note).
+    The cheapest basis-dependence test there is.
     Anything that moves under it is a property of the eigensolver's output, not
     of the kernel.
     """

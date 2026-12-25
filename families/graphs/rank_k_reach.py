@@ -22,7 +22,7 @@ STAGES, SEPARATELY RUNNABLE, because no single invocation may approach the cap:
 
   gate       rank-`k` against `exact_l1_curve` on the overlap, in depth units.
   deflation  the stationary-deflation guard, shown FIRING.
-  gauge      Daniel's ordering (`sym`) against the `pi^{-1}` route (`row`).
+  gauge      the symmetric-gauge ordering (`sym`) against the `pi^{-1}` route (`row`).
   selection  the leading-EXCITED-mode correction, shown mattering.
   reach      timings and memory at one `n`, for the reach table.
   assemble   collect the stage outputs already on disk into the results JSON.
@@ -64,7 +64,7 @@ def query_label(n):
     (`families/graphs/path/README.md`, dominant-label table) and one of the two
     single-zero labels on `graphs/cycle`.  Fixed here rather than swept: this
     file measures a ROUTE, and sweeping the query would mix the route's error
-    with the argmax question, which is a different cell's work. """
+    with the argmax question, which is a different family's work. """
     return (1 << n) - 2
 
 
@@ -194,7 +194,7 @@ def stage_deflation(family, n=10, q=2, ks=(60,), verbose=True):
 
 # -------------------------------------------------------------------- gauge
 def stage_gauge(family, ns=(8, 10, 12), qs=(2, 3, 5), k=40, verbose=True):
-    """ Daniel's ordering -- Lanczos on the symmetric gauge, similarity applied
+    """ The symmetric-gauge ordering -- Lanczos on the symmetric gauge, similarity applied
     ONCE to the `k` Ritz vectors, depth taken on the `k` eigenvalues afterwards
     -- against the `pi^{-1}`-inner-product route that never forms `D^{+-1/2}`
     at all.  Reported with `sqrt(pi_max/pi_min)`, which is the number people

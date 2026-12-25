@@ -7,8 +7,7 @@ to go red.
 Every number this file asserts is quoted in that section, and every number
 quoted there that is basis-independent is asserted here.  The point of the pair
 (`tests/orbit_cut.py` is the generator) is that the remark's `[VERIFIED]` tag
-now has a producer: before this existed, `grep '1\\.4517'` over the repo returned
-nothing and the remark could not be re-run (auditor C23).
+now has a producer, so the remark can be re-run.
 
 THE ONE THING THIS FILE DELIBERATELY DOES NOT PIN.  The `point` side of a cut
 that splits a multiplet.  It is a property of the eigensolver's arbitrary basis

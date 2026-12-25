@@ -17,7 +17,7 @@ a no-op.  `graphs/path` reported the same defect and substituted
 `alternating_disjoint` on the same connectivity (its `brickwork` sibling).  That
 substitution is **not available here**: the star has matching number 1, so
 `alternating_disjoint` on a star is a single deterministic gate, and
-`families/README.md`'s grid has no such cell.  The live confusion for a star is
+`families/README.md`'s grid has no such family.  The live confusion for a star is
 instead the **sweep** -- all `n-1` spokes applied as a sequential product in one
 layer, `n-1` gates per layer instead of 1 -- which is exactly the
 gates-per-layer hazard of `PATTERN.md` section 0.7 in the shape this

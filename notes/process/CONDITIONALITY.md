@@ -221,7 +221,7 @@ number.
   certificate closed at `256`".
 - **published where.** `status.json` currently shows `relative_weak [64, false]`
   — **honest today**. The exposure is the proposal in
-  `auditor_suggestions.md` F-C1.8 to publish the `h = 0` weight-chain value to
+  `notes/audits/complete.md` F-C1.8 to publish the `h = 0` weight-chain value to
   `n = 2470`; that is a `10x` extrapolation of a decaying margin and should ship
   as `[2470 computed, 256 identified]`, never as one number.
 
@@ -233,7 +233,7 @@ number.
 - **if false.** Same as above: the strong rows become lower bounds.
 - **margin — ALSO SHRINKING, and by a sharper law than the record says.**
   `3.549 / 3.208 / 2.938 / 2.721 / 2.541 / 2.254 / 1.848` nats over
-  `n = 32..192`. `auditor_suggestions.md` F-C1.4 calls this "`~1/log n`-ish" and
+  `n = 32..192`. `notes/audits/complete.md` F-C1.4 calls this "`~1/log n`-ish" and
   "a far more robust fact". **The first is the wrong functional form and the
   second needs a range.** Measured 2026-09-02:
 
@@ -373,7 +373,7 @@ number.
   in the amplitude at `n = 8..384`, against `0.00% / .03 / .20 / .34 / .33 /
   .30 / .26 / 0.21%` in the depth.
 - **open findings.** `F82`, `F83`, `F84` in
-  `families/graphs/path/auditor_suggestions.md` are all this entry: the
+  `notes/audits/path.md` are all this entry: the
   same-sign residual is stamped on mixed rows, the same-sign handover depth is
   stamped on mixed rows (`5.0x` too small at `n = 128`), and the README's
   "carry the `1.4%` with any `n >= 32` row" attaches a same-sign weak number to

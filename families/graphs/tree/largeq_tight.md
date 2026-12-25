@@ -1,7 +1,7 @@
 # Large-q expansion of the rank-1 amplitude (complete binary trees)
 
-Code: `largeq.py` (exact, h = 1..3), `largeq_stage.py` (stage test). Data:
-`results/largeq/`. p = q/(q²+1) = √(ab). Labels: **D** derived, **M** exact
+Code: `largeq.py` (exact, h = 1..3), `largeq_stage.py` (stage test). Output
+(not tracked): `results/largeq/`. p = q/(q²+1) = √(ab). Labels: **D** derived, **M** exact
 numerics, **H** heuristic, **F** fitted.
 
 ## 1. Exact increments of ln A1 (M)
@@ -109,5 +109,3 @@ ln(ν2/(ν2−mu)). Its small-p coefficient is d_stage = c − 2 ≈ 2.76, where
 At q = 2/3/4 the exact 15→31 increments are 2.31/2.13/2.20 and the θ
 decrements −0.16/−0.20/−0.25, giving s_stage + Δln θ = 2.32/2.39/2.47: this
 agrees at q = 2 but is 0.26–0.27 too high at q = 3 and 4.
-
-Word count: 600 (prose, tables excluded)

@@ -4,8 +4,6 @@
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
 
-%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
-%% so fragments can be \input into a master document without collision.
 \providecommand{\cE}{\mathcal{E}}
 \providecommand{\cK}{\mathcal{K}}
 \providecommand{\ket}[1]{\left|#1\right\rangle}
@@ -33,19 +31,21 @@
 \textbf{[DERIVED]} proved here from stated assumptions; \textbf{[VERIFIED]}
 checked numerically, range stated; \textbf{[IMPORTED]} quoted from another
 document, not re-derived; \textbf{[GUARD]} recorded, not established.
+The assumption labels are those of \texttt{convergence\_reductions.tex}: \textbf{A4}
+conjugation invariance of the gate set, \textbf{A6} reversibility of the sector kernel,
+\textbf{A7} restriction to one ergodic class.
 Numbers are from \texttt{families/graphs/hypercube/gap\_theory.py}
-(\texttt{results/gap\_theory.json}) unless another source is named.
+unless another source is named.
 
 \paragraph{What this document is for.} Every result below is an \emph{upper}
 bound on a gap $1-\lambda_1$ (a \emph{lower} bound on $\lambda_1$), obtained by
 evaluating a Rayleigh quotient in place of the eigenvalue. No lower bound on
 any gap is proved here; lower bounds are in \texttt{gap\_lower\_bound.tex}. The results hold for every graph with a
 single-edge layer \emph{whose edge distribution has connected support}
-(\textbf{A7}, Fact~1$'$), so they are filed here rather than in a family
-folder. Every graph family in the repository has connected support
+(\textbf{A7}, Fact~1$'$). Every graph family in the repository has connected support
 (\texttt{graphs/random\_regular} rejects disconnected draws in its
 \texttt{ensemble.py}). The
-hypercube-specific material that prompted them is in
+hypercube-specific material is in
 \texttt{families/graphs/hypercube/theory\_working\_notes.tex}.
 
 \section{Setup, and the two facts the bounds use}
@@ -94,7 +94,7 @@ probability.
 \textbf{Without A7 the bounds below are false as stated}, with $\lambda_1$ the
 largest non-unit eigenvalue (\texttt{sec:gap}(b)). The Rayleigh principle bounds
 the second eigenvalue \emph{counted with multiplicity}, which is then $1$.
-\textbf{[VERIFIED]} Witness (F-hc-29): $n=4$, $\mu$ uniform on the matching
+\textbf{[VERIFIED]} Witness: $n=4$, $\mu$ uniform on the matching
 $\{01,23\}$. The eigenvalue $1$ is double in each class, and the largest non-unit
 eigenvalue gives $n(1-\lambda_1)=2.000$ in both, against $nR(|a|)=1.0303$
 (even). Prop.~\ref{prop:bipartite} alone does not need A7: it exhibits an exact
@@ -174,7 +174,7 @@ the bound its class gets. \textbf{[VERIFIED]}
 n\,(1-\lambda_1)\;\le\;\tfrac65\,\rho_{\rm even}(n)\;\le\;\tfrac65
 \]
 for (a) the even same-sign class; (b) the mixed sector; (c) the worst sector,
-i.e. deliverable \#2$'$. In addition, (d) the odd class has
+i.e. the strong spectral gap, \#2$'$. In addition, (d) the odd class has
 $n(1-\lambda_1)<\frac65$ for $n\ge9$ only, by Theorem~\ref{thm:gbw2} and not by
 the degree-one trial. For $n\ge9$ the bound therefore holds in every class. (b) follows \emph{only} through \texttt{prop:mixedparity}
 (\texttt{convergence\_reductions.tex}): the non-unit mixed spectrum is the even
@@ -199,8 +199,7 @@ doubly degenerate top that is orthogonal to every $\mathrm{Aut}$-invariant
 function. From $n=9$ on, the odd class is below $6/5$ on every graph
 (Theorem~\ref{thm:gbw2}, \textbf{[DERIVED]}). So ``$n(1-\lambda_1)\le6/5$ in each
 class, on every graph'' holds exactly for $n\ge9$. At $n=3..8$ it holds for the
-even class and for the max over classes only. (The range-less ``never about each
-class'' that stood here was wrong past $n=8$; F-hc-28.)
+even class and for the max over classes only.
 \item \textbf{$n=2$.} One edge; $\lambda_1=0$ in every class and sector, so
 $n(1-\lambda_1)=2$ \textbf{[VERIFIED]}. The theorem needs $n\ge3$.
 \item \textbf{Layers of several gates.} Proposition~\ref{prop:gbcommuting}. The
@@ -210,7 +209,7 @@ linear per-gate gap bounded here. Do not compare them:
 counterexample.
 \item \textbf{Fitted forms quoted without their remainder.}
 \texttt{summary\_table/table\_data.json} prints \texttt{graphs/complete}'s gap
-as $18/(5(3n+2))$, a two-term fit (\textbf{[IMPORTED]}; F-hc-30). Times $n$ it
+as $18/(5(3n+2))$, a two-term fit (\textbf{[IMPORTED]}). Times $n$ it
 exceeds the weight-chain value at $n=32,128,1024,8192$ ($1.19921926$ against
 $1.19921594$ at $n=1024$, \textbf{[VERIFIED]}), so read as exact it would
 contradict Theorem~\ref{thm:gbweight}. It is not a counterexample: the fit's
@@ -277,7 +276,7 @@ class top \emph{is} $S_n$-invariant, so there no single-edge graph has a larger
 even-class gap than $K_n$. The odd class top of $K_n$ is not $S_n$-invariant at
 $n=3,4,5$ (e.g. $n=4$: class $1.509$, weight chain $2.0$). \textbf{[VERIFIED]}
 The weight-chain value is $n(1-\lambda^{\rm sym}_{1})=\frac65-\frac{4}{5n}+O(n^{-2})$,
-measured to $n=8192$ (\texttt{families/graphs/complete/README.md} item 1,
+measured to $n=8192$ (\texttt{families/graphs/complete/working\_notes.md}, item 1,
 \textbf{[IMPORTED]}; reproduced here to $n=8192$, below). Since $\{|a|\}$ is a weight
 function, Theorem~\ref{thm:gbweight} contains Theorem~\ref{thm:gbdeg1}; the
 latter is kept because it is closed-form.
@@ -401,8 +400,7 @@ entry is $(\nu(g)+t\tilde\nu(g))/(1+t)$ for a degree-$\le4$ polynomial $g$ with
 $\mathrm{poly}(n)$ coefficients. That is a routine perturbation argument, with
 the constant not made explicit. At small $n$ the difference is not small, and
 \eqref{eq:gbdeg2} undershoots the exact gap. On the hypercube at $m\le3$ it is
-not a bound (\texttt{families/graphs/hypercube/theory\_working\_notes.tex},
-F-hc-17). Parity-exact replacements, with explicit constants, are
+not a bound (\texttt{families/graphs/hypercube/theory\_working\_notes.tex}). Parity-exact replacements, with explicit constants, are
 \texttt{thm:glupper} and \texttt{prop:glspec} of \texttt{gap\_lower\_bound.tex}. There
 $c(\tau)$ turns out to be a floor on the deficit on every regular graph, not its value: on
 vertex-transitive graphs the coefficient is spectral (formal; the equality is false in
@@ -444,24 +442,25 @@ No measure enters the eigen-equation. \hfill$\square$
 
 \emph{Verified:} residual $\le3\times10^{-15}$ on $Q_2,Q_3,Q_4$ and $C_6,C_8,C_{10}$,
 in every class. \textbf{[VERIFIED]} On the hypercube this is the top of the
-all-ones Walsh shell (F-hc-6).
+all-ones Walsh shell.
 
 \section{Open}
 \begin{itemize}
-\item \emph{Resolved in \texttt{gap\_lower\_bound.tex}:} a lower bound on a gap. Nothing
-in this document bounds $1-\lambda_1$ from below.
-\item \emph{Resolved there, \texttt{thm:glsharp}:} degree $\ge3$ does not change $c$ when
+\item Nothing in this document bounds $1-\lambda_1$ from below; lower bounds are in
+\texttt{gap\_lower\_bound.tex}.
+\item By \texttt{thm:glsharp} there, degree $\ge3$ does not change $c$ when
 codegree is $o(d)$. At $\tau=0$ alone it can: $K_{d,d}$ has $c=4/7$ (\texttt{prop:glspec}).
-\item The parity-exact version of Prop.~\ref{prop:gbdeg2} for $\tau<1$ is resolved by
+\item A parity-exact version of Prop.~\ref{prop:gbdeg2} for $\tau<1$ is
 \texttt{prop:glspec}, with a different trial (the weight-function case $\tau=1$ is
-Theorem~\ref{thm:gbw2}). Open: everything here at $q\ne2$.
+Theorem~\ref{thm:gbw2}).
+\item Everything here at $q\ne2$ is open.
 \end{itemize}
 
 \section{Note: Laplacian-eigenvector trials, and the weight-one shell}
 \label{sec:gblaplace}
 
-Added from the hypercube ladder work (\texttt{sec:hcladder} of the
-hypercube \texttt{theory\_working\_notes.tex}). Both statements hold for every $d$-regular graph with
+See also \texttt{sec:hcladder} of the
+hypercube \texttt{theory\_working\_notes.tex}. Both statements hold for every $d$-regular graph with
 $\mu$ uniform; neither uses vertex transitivity.
 
 \begin{proposition}[Laplacian-eigenvector trial]\label{prop:gblaplace}
@@ -505,8 +504,7 @@ kernel restricted to the $n$ weight-one labels is
 $I-\frac1{|E|}\big[\frac35D+\frac15(D-A)\big]$. On a $d$-regular graph its
 eigenvalues are $1-\frac1n\big(\frac65+\frac{2\ell}{5d}\big)$, the $t=0$
 values above. \textbf{[VERIFIED]} On the same four graphs, to
-$8\times10^{-16}$. For $\varphi=\mathbf 1$ this is \texttt{graphs/complete}
-README item 4b's ``escape rate equals bulk rate''. \textbf{Not claimed:} that
+$8\times10^{-16}$. For $\varphi=\mathbf 1$ this is item~4b of \texttt{graphs/complete/working\_notes.md}: ``escape rate equals bulk rate''. \textbf{Not claimed:} that
 this coincidence causes the near-degeneracy of the mixed top pairs. Those pairs
 are the even and odd tops stacked (\texttt{prop:mixedparity}), and how close
 they are is measured, not derived.

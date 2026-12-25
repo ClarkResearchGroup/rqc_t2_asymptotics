@@ -3,10 +3,10 @@
 """
 All nine `shared/notions.py` notions for `graphs/tree`, dense route (small n)
 plus a lumped-route extension (large n) for the same-sign all-zero-row
-notions, per the task brief.
+notions.
 
 A1 (sector-collapse licensing for the four STRONG notions): licensed True,
-same argument as every other `edge_averaged` `graphs/*` cell (`star`,
+same argument as every other `edge_averaged` `graphs/*` family (`star`,
 `complete`, ...): one layer draws ONE uniformly random edge and applies ONE
 Haar gate on it, i.i.d. across depth, so the depth-T layer word is a single
 repeated letter -- trivially a palindrome at every depth. That is the whole
@@ -19,7 +19,7 @@ depth-to-reach at eps in (1e-1, 1e-2, 1e-3) for every notion. Wall/memory
 cost is `O((n-1) * 4^n)` per layer, `O(4^n)` doubles per sector held in
 memory -- infeasible much past n=12 for this family's `relative_strong`
 depth (which needs ~n*ln(q^2) extra e-folds beyond the weak notions). Run at
-n = 4..12, q=2 and n = 4..10, q=3 (task's requested range up to n=14
+n = 4..12, q=2 and n = 4..10, q=3 (the target range up to n=14 was
 attempted but capped -- see SKIPPED in the output and notions.md).
 
 Route 2, LUMPED: `families/graphs/tree/shape_lumped.py`'s Stab(v)-orbit
@@ -28,7 +28,7 @@ lumping, exact for the single-zero/all-zero query rows. Reuses
 (-> additive_weak same-sign) and `T_reach_max_over_single_zero_sites` (->
 gate target for additive_strong). Adds two NEW readouts on top of the same
 build: anticoncentration (the query-orbit's own diagonal entry) and
-relative_weak with the orbit-max ratio readout the task asks for.
+relative_weak with the orbit-max ratio readout.
 """
 
 import json
@@ -204,7 +204,7 @@ def lumped_extra_curve(n, sector, d=2, q=2, tmax=SL.TMAX, stop=SL.STOP,
     anticoncentration (the query orbit's own diagonal entry / its pi mass),
     and relative_weak (max over orbits of |mass/pi_mass - 1| -- orbit size
     cancels between numerator and denominator, so this equals the max over
-    LABELS the task's relative_weak wants, not an approximation to it).
+    LABELS that relative_weak is defined by, not an approximation to it).
     """
     F = SL.build(n, sector, None, d=d, q=q, cap=cap_shape, verbose=False,
                 query='all_zero')
@@ -275,7 +275,7 @@ def main():
     # strong notions (which need O(n^2) extra depth on top of an O(L^2)
     # per-depth cost) and is SKIPPED, not attempted -- see notions.md.
     ns_dense_q2 = list(range(4, 11))          # 4..10
-    ns_dense_q3 = list(range(4, 9))           # 4..8 (task wants <=10; 9,10
+    ns_dense_q3 = list(range(4, 9))           # 4..8 (target <=10; 9,10
                                               # measured too slow at q=3's
                                               # larger pre-asymptotic depth)
     ns_dense_extra_attempt = []               # 11..14: not attempted, see below
@@ -423,7 +423,7 @@ def main():
 
     checkpoint()
 
-    # ---------------- rate + amplitude extraction (task step 2) ----------
+    # ---------------- rate + amplitude extraction (step 2) ----------
     try:
         series = load_pattern_series()['series']
     except Exception:

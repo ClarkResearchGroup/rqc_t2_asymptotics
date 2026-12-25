@@ -4,8 +4,6 @@
 \usepackage{booktabs}
 \usepackage{bm}
 
-%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
-%% so fragments can be \input into a master document without collision.
 \providecommand{\cE}{\mathcal{E}}
 \providecommand{\cK}{\mathcal{K}}
 \providecommand{\ket}[1]{\left|#1\right\rangle}
@@ -27,43 +25,16 @@
 \maketitle
 
 \begin{abstract}
-The mathematics of \emph{computing} the convergence notions stably, as opposed
-to the mathematics of what they mean. Gauges and conditioning, floors and
-plateaus, evaluation near a repelling fixed point, log-domain products, and the
-conventions that silently change an answer.
+This is a working reference on how to \emph{compute} the convergence notions
+stably, for someone writing or debugging code. It is not a paper. It covers
+gauges and conditioning, floors and plateaus, evaluation near a repelling fixed
+point, log-domain products, and the conventions that silently change an answer.
 
-\textbf{This document is written to be read on its own.} It restates what it
-needs from \texttt{convergence\_notions.tex} and
-\texttt{convergence\_reductions.tex} rather than citing it, which inverts this
-project's usual rule and does so deliberately: the audience is someone about to
-write or debug code, and sending them on a three-document tour to find out why
-\texttt{eigh} is the wrong call at $n=400$ is how the information fails to
-arrive. Where a statement here is a restatement, the normative version is named
-so that a reader can tell which one to fix if the two ever drift.
+Read \texttt{convergence\_notions.tex} first, for the definitions. This document
+can then be read on its own: it restates what it needs from that file and from
+\texttt{convergence\_reductions.tex}. Where a statement here is a restatement,
+the normative version is named.
 \end{abstract}
-
-%% =====================================================================
-%% WHAT BELONGS IN THIS FILE
-%% Anything whose mathematics is about computing stably rather than about
-%% what a quantity means. Gauges, conditioning, floors, cancellation,
-%% overflow, iteration order, and conventions whose violation produces a
-%% plausible wrong number rather than an error.
-%%
-%% WHAT DOES NOT
-%% What a notion IS -> convergence_notions.tex.
-%% What we evaluate instead of the definition, and the assumption
-%% licensing that substitution -> convergence_reductions.tex.
-%% Anything true of only one circuit family -> families/<f>/theory.tex.
-%%
-%% THE TEST: if the statement would still be true for a completely
-%% different Markov kernel with the same structure, it belongs here.
-%%
-%% ORIGIN: this file exists because the two-gauge explanation went missing
-%% for a while -- it lived only in a module docstring, was summarised
-%% wrongly at one remove, and the summary was the thing that travelled.
-%% Material about how to compute needs a home of its own, or it ends up
-%% as a footnote in a document about something else and decays there.
-%% =====================================================================
 
 \section{What you need to know to read this}
 
@@ -103,18 +74,17 @@ At $q=2$ both measures span a factor $3^{n}$ (same-sign, per block) and
 $3^{n-1}$ (mixed, on the support) between their largest and smallest entries.
 That single number is the source of most of \S2.
 
-\textbf{``Its stationary measure'' does not denote until a class is fixed, and
-that has already cost this project a wrong answer.} Each sector splits into two
-closed classes --- same-sign by parity, mixed into the absorbing all-ones label
-and its complement --- so the unit eigenvalue is doubly degenerate and there is
-a two-parameter family of stationary and of reversing measures. \textbf{Every
-$\pi$ in this document means one class's Haar reference row
-$\cK_{\rm Haar}(\vec b,\cdot)$, and every $\lambda_1$ means the within-class
+\textbf{``Its stationary measure'' has no meaning until a class is fixed.} Each
+sector splits into two closed classes --- same-sign by parity, mixed into the
+absorbing all-ones label and its complement --- so the unit eigenvalue is doubly
+degenerate and there is a two-parameter family of stationary and of reversing
+measures. \textbf{Every $\pi$ in this document means one class's Haar reference
+row $\cK_{\rm Haar}(\vec b,\cdot)$, and every $\lambda_1$ means the within-class
 one}; read off the unrestricted sector kernel, $\lambda_1$ is $1$ and every
-bound built on it is vacuous without erroring. This is assumption \textbf{A7} of
-\texttt{convergence\_reductions.tex} \S3, added after an audit found the
-identities of \S3 holding perfectly against the wrong measure while the error
-curve sat flat at every depth.
+bound built on it is vacuous without raising an error. This is assumption
+\textbf{A7} of \texttt{convergence\_reductions.tex} \S3. Without it, identities
+can hold to machine precision against the wrong measure while the error curve
+stays flat at every depth.
 
 \paragraph{Reversibility is the structural property this document leans on.}
 $\pi(\vec a)\cK(\vec a,\vec b)=\pi(\vec b)\cK(\vec b,\vec a)$, equivalently
@@ -175,7 +145,7 @@ difference between minutes and hours.
 \qquad\text{for any } a+b=t,
 \end{equation}
 so keeping the current and the previous vector yields depths $2k-1$ and $2k$
-from the $k$-th matvec: \textbf{$T$ depths for $T/2$ matvecs}. Verified upstream
+from the $k$-th matvec: \textbf{$T$ depths for $T/2$ matvecs}. Verified with an earlier implementation
 to $2\times10^{-15}$ against direct iteration. $S$ is still non-negative, so the
 no-cancellation property of the Hadamard basis survives the change of gauge.
 This is a real factor of two that is \emph{only} available in this gauge, and it
@@ -198,21 +168,17 @@ the architecture enters.} Within one ergodic class the constant is explicit:
 which at $q=2$ is $3^{n/2}$ and $3^{(n-1)/2}$ --- \emph{nearly} the same in both
 sectors, and not exactly.
 
-\begin{remark}[two corrections to this formula, both from the Auditor's F9]
-The same-sign expression is confirmed against the measured
-$\pi_{\max}/\pi_{\min}$ at $n=4,6,8,10$. The mixed one previously read
-$(q^2-1)^{n/2}$, too large by $\sqrt{q^2-1}=1.73$ at $q=2$: on the support
-$\pi\propto(q^2-1)^{\#\{i\,:\,a_i=0\}}$ and the exponent ranges over $n-1$
-values, not $n$.
+\begin{remark}[the domain of this formula]
+The same-sign expression agrees with the measured $\pi_{\max}/\pi_{\min}$ at
+$n=4,6,8,10$. In the mixed sector the exponent is $(n-1)/2$ and not $n/2$: on
+the support $\pi\propto(q^2-1)^{\#\{i\,:\,a_i=0\}}$, and the exponent ranges
+over $n-1$ values.
 
-The second correction matters more than the factor. \textbf{``On the full label
-space'' was the wrong domain}: the mixed sector's absorbing all-ones label
-carries $\pi=0$, so $\pi_{\min}=0$ and $\kappa$ is \emph{infinite} there. The
-formula is a statement about one ergodic class, and $\kappa$ is only defined
-once a class is fixed. Same-sign has the same structure for a different reason:
-its two parity blocks are separate classes and the expression is per block.
-The exhaustion column below is unchanged --- the mixed $q=3$ entry is $36$ under
-the corrected exponent, which is the number already printed.
+\textbf{The domain is one ergodic class, not the full label space.} The mixed
+sector's absorbing all-ones label carries $\pi=0$, so on the full space
+$\pi_{\min}=0$ and $\kappa$ is \emph{infinite}. $\kappa$ is defined only once a
+class is fixed. Same-sign has the same structure for a different reason: its two
+parity blocks are separate classes and the expression is per block.
 \end{remark}
 
 \begin{center}
@@ -343,16 +309,14 @@ just as here you compute $S$ without $\pi$ rather than with it.
 For the perfect-matching family's lumped Hamming-weight shell chain at $q=2$,
 the measured crossover is $N\sim200$: past that, a dense eigensolve in the
 symmetrised gauge returns noise in the tails. \textbf{That number is a
-family-side measurement on a family-side chain} and belongs in
-\texttt{families/perfect\_matching/}; the phenomenon and the form
+measurement on one family's chain}; the phenomenon and the form
 \eqref{eq:gaugecond} are shared. A lumped measure carries class multiplicities
 and so has a different dynamic range from the label measure --- same formula,
 different input.
 
 \begin{remark}[do not re-derive a family's crossover from \eqref{eq:gaugecond}]
 \label{rem:crossover}
-We could not reproduce $N\sim200$ from \eqref{eq:gaugecond}, and the discrepancy
-is worth recording rather than hiding. Applying it to a binomially weighted
+Equation~\eqref{eq:gaugecond} does not reproduce $N\sim200$. Applying it to a binomially weighted
 shell measure $\pi(h)\propto\binom{n}{h}s^{h}$ predicts exhaustion near
 $n\approx54$ and gives $\kappa\approx4\times10^{59}$ at $n=200$ --- vastly more
 pessimistic than what is observed.
@@ -386,24 +350,16 @@ this transport, so \textbf{no float64 route may rely on it unmeasured}; the
 honest statement is ``eigenvalue free at every $n$, eigenvector unvalidated
 above $n=8$ \emph{in floating point}''.
 
-\textbf{Narrowed 2026-08-31, and the earlier wording was too strong.} An
-earlier version of this paragraph said ``no route may currently rely on it'',
-with no qualifier, which reads as a prohibition on the transport rather than on
-one implementation of it --- and it closed off the only route two families have
-to a mixed-sector eigenvector. $\kappa(M_n)$ is a \emph{conditioning} ceiling,
-so it vanishes in exact arithmetic: a symbolic transport of an \emph{exact}
-closed form is licensed outright. What survives exact arithmetic is the
-\emph{input's} own remainder, and for a scalar readout the factor multiplying
-it is not $\kappa(m)^n$ but an explicitly computable
+This is a statement about floating point. $\kappa(M_n)$ is a
+\emph{conditioning} ceiling, so it vanishes in exact arithmetic: a symbolic
+transport of an \emph{exact} closed form is licensed outright. What survives
+exact arithmetic is the \emph{input's} own remainder, and for a scalar readout
+the factor multiplying it is not $\kappa(m)^n$ but an explicitly computable
 $A(\vec b)=2^{z/2}(2q^2+2)^{(n-z)/2}\|u^{\rm same}\|_2/|u^{\rm mix}(\vec b)|$,
 measured three orders \emph{below} $\kappa(m)^n$ at $n=10$ and separating.
 Full statement, table and scope:
-\texttt{convergence\_reductions.tex} \texttt{rem:transportscope}. \textbf{Where
-this propagated:} \texttt{convergence\_reductions.tex}
-\texttt{rem:simnotfree}(2), corrected in place by the same remark;
-\texttt{PATTERN.md} \S2.5 carries the unconditional reading and is flagged to
-the Planner, not edited. The distinction matters because the eigenvalue route is exactly the one
-that will be used, and its correctness does not depend on any of this.
+\texttt{convergence\_reductions.tex} \texttt{rem:transportscope}. The eigenvalue
+route is the one most used, and its correctness does not depend on any of this.
 
 \section{The $\ell^1$-vs-$\ell^2$ readout, and the depth argument}
 
@@ -458,22 +414,18 @@ and below the pre-asymptotic knee --- and read \emph{three} things:
 \end{enumerate}
 
 \textbf{The check this replaces, and why the replacement matters more than the
-factor of two.} An earlier form of this check --- still live in
-\texttt{PATTERN.md} \S0.7 at the time of writing --- gave
-$\varepsilon_r\approx D$ and $\Err=\operatorname{erf}(\sqrt{D/2}/2)$ ``with the
-same $D=A\lambda_*^{2t}$ in both'' and told the reader to expect
-$\ln\varepsilon_r$ to have slope $2\ln\lambda_*$. Run on a \emph{correct}
-$\varepsilon_r$ curve it reports a clean factor of $2$ and instructs the reader
-to go and fix a convention that is not broken. \textbf{A self-check whose
-failure branch is ``your convention is wrong'' is dangerous exactly when its
-prediction is wrong}, because the branch is always available and always
-plausible. So: \textbf{if a slope comes out a clean multiple of a prediction,
-check the prediction against \eqref{eq:readouts} before touching the
+factor of two.} In particular, setting $\varepsilon_r\approx D$ and
+$\Err=\operatorname{erf}(\sqrt{D/2}/2)$ with the same $D=A\lambda_*^{2t}$ in
+both would predict slope $2\ln\lambda_*$ for $\ln\varepsilon_r$. That
+prediction is wrong, and a check built on it reports a clean factor of $2$ on a
+\emph{correct} curve. So: \textbf{if a slope comes out a clean multiple of a
+prediction, check the prediction against \eqref{eq:readouts} before touching the
 convention.} Measured on \texttt{perfect\_matching} at $n=64$ and $n=200$,
 $\varepsilon_r/D$ moves by three orders of magnitude over $T=12\to20$ while
 $\varepsilon_r/\sqrt D$ is constant to $0.3\%$ --- so on that family the slope
-is $\ln\lambda_*$ and the old check misfires (\texttt{families/perfect\_matching/theory.tex}
-\S\texttt{sec:readout}).
+is $\ln\lambda_*$
+(\texttt{families/perfect\_matching/docs/theory/theory.tex}
+\texttt{eq:d-2T}).
 
 \paragraph{The depth doubling is not a convention.} It is an identity. For a
 reversible kernel,
@@ -534,7 +486,7 @@ the floor \emph{and} the plateau.
 to choose}
 \label{sec:signfloor}
 
-\textbf{[VERIFIED here; reproduced independently of the route that found it]}
+\textbf{[VERIFIED]}
 Every floor rule above this one needs something remembered --- a measured
 crossover $n$, a tolerance, or a second route to disagree with. There is one
 that needs none of the three.
@@ -546,10 +498,9 @@ assertion, and it cannot go vacuously green --- because the sign is not
 something the computation is free to choose.
 \end{quote}
 
-\noindent It is the rare guard that is \emph{not} an instance of
-\texttt{theory/README.md}'s ``a check comparing two quantities through the same
-line of code certifies the line''. Nothing is compared; the arithmetic is asked
-to contradict itself.
+\noindent It is the rare guard that compares nothing: the usual hazard of a check
+comparing two quantities computed through the same line of code does not arise,
+because the arithmetic is asked to contradict itself.
 
 \paragraph{But it is one-sided, and the asymmetry is larger than it looks.}
 Measured on a difference of two top eigenvalues that is positive by
@@ -591,9 +542,8 @@ the whole of how it must be stated:
 a detector, never a gate, and it must be paired with a magnitude floor.
 \end{quote}
 
-\noindent \emph{Ground for that negative half}, per this project's rule that a
-claim that some inference is unavailable cites its ground: the four passing
-rows above, whose errors run to eighteen orders of magnitude.
+\noindent The ground for that negative half is the four passing rows above,
+whose errors run to eighteen orders of magnitude.
 
 \paragraph{And clearing a floor is not enough for an extrapolation.}
 \textbf{[VERIFIED, two independent routes]} A magnitude floor set where the
@@ -626,19 +576,17 @@ it.}
 \noindent This is the other half of ``feed a difference-based extrapolation full
 precision, never a printed table'' (\S\ref{sec:floors}): full precision is
 necessary and not sufficient, because the \emph{sizes} must also sit far enough
-above the floor. Both halves were learned by getting them wrong --- the first by
-extrapolating on a four-digit table, the second by fitting inside a guard that
-had just been written and that the bad point cleared.
+above the floor.
 
 \subsection{A degeneracy tolerance is a floor \emph{and} a ceiling, and both of
 them move}
 \label{sec:degentol}
 
-\textbf{[VERIFIED here, $n\le12$, $q=2,3,5$, four graph families; generator
-\texttt{tests/orbit\_cut.py}, \texttt{degeneracy\_margins}. The two entries
-marked C23 are the auditor's and are not re-measured here.]} A tolerance that
+\textbf{[VERIFIED, $n\le12$, $q=2,3,5$, four graph families; generator
+\texttt{tests/orbit\_cut.py}, \texttt{degeneracy\_margins}, except where an
+independent kernel is named.]} A tolerance that
 decides ``is this one level or one eigenspace'' is not a constant of the
-project. It has to sit above the largest split a solver puts \emph{inside} a
+problem. It has to sit above the largest split a solver puts \emph{inside} a
 genuine multiplet and below the smallest \emph{genuine} gap in the levels being
 read, and both sides move with the family, the sector, the chain, the solver,
 $n$ and $q$.
@@ -668,13 +616,13 @@ sees}, and the non-symmetric solve is the reason. Under \texttt{eigh} the noise
 side is at machine precision and roughly flat; under \texttt{np.linalg.eig} it
 is an order worse \emph{and grows with $n$} --- $2.0,\ 4.4,\ 8.8,
 \ 30.5\times10^{-15}$ on the star at $n=6,8,10,12$; $3.0,\ 4.4,\ 17,
-\ 21\times10^{-15}$ on the path (C23, on an independent kernel: $3.9\times
+\ 21\times10^{-15}$ on the path (on an independent kernel: $3.9\times
 10^{-14}$ at \texttt{path}, $n=12$). This is not academic:
 \texttt{families/graphs/star}'s amplitude, eigenvector and additive routes all
 call \texttt{np.linalg.eig}. \textbf{A tolerance calibrated with \texttt{eigh}
 and then used on an \texttt{eig} spectrum has lost a decade of its floor.}
 
-\textbf{On two cells the ceiling is not bounded below at all.} C23:
+\textbf{For two circuit families the ceiling is not bounded below at all.}
 \texttt{graphs/complete} and \texttt{perfect\_matching} have a mixed top pair
 splitting like $q^{-n}$ --- $6.6\times10^{-9}$ at complete $n=16$, $q=5$,
 $3.3\times10^{-13}$ at $n=32$, $q=3$, and $2.5\times10^{-10}$ at PM $n=48$ ---
@@ -704,7 +652,7 @@ Carry $u=R_{\vec b}/\pi_{\vec b}-1$ rather than $R_{\vec b}$. Reversibility
 turns the row recursion into $u\mapsto Mu$ with $M\mathbf 1=\mathbf 1$, and
 every notion reads $u$ directly: $\varepsilon_r=\max|u|$,
 $\TVD=\sum\pi\,u^{+}$, and the diagonal entry is the multiplicative error the
-legacy routes already compute.
+diagonal-only routes compute.
 
 \textbf{Claim exactly what this buys and no more.} It is \emph{not} a
 cancellation-free scheme --- $u$ has mixed signs. What it buys is that the one
@@ -811,7 +759,7 @@ subtraction-free at all depends on the family's $F$ factoring appropriately,
 which is a property of that mean map. The worked instance --- the quadratic mean
 map of the perfect-matching family, where $v_*-F(v)$ factors and the recursion
 is stable down to $\delta\sim10^{-300}$ --- is in
-\texttt{families/perfect\_matching/theory.tex}. A family whose $F$ does not
+\texttt{families/perfect\_matching/docs/theory/theory.tex}. A family whose $F$ does not
 factor gets the logarithms and the coordinate change but not the exactness.
 
 \section{Log-domain matrix products, and refusing rather than lying}
@@ -891,7 +839,7 @@ applier for the direction it carries.} (Normative:
 
 Form ratios only where $\pi_{\vec b}(\vec a)>0$. A reference row computed from
 traces places its exact zeros at $\pm10^{-17}$, and a bare \texttt{> 0} test
-admits them, after which the ratio is noise --- upstream this produced a
+admits them, after which the ratio is noise --- an earlier implementation produced a
 spurious $\varepsilon_r=1.078$ on an ensemble whose true value is exactly $0$.
 Closed-form references have exact zeros and are safe; computed ones are not.
 (Normative: \texttt{convergence\_reductions.tex} \S1.)

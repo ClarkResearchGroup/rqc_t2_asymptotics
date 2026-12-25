@@ -4,7 +4,7 @@ reappear.
 
 The failure this pins is measured, not hypothetical.  "Dropping the class
 multiplicity always under-reports" was withdrawn in one notes file on
-2026-08-30 and was then found in thirteen further files -- in a theory
+and was then found in thirteen further files -- in a theory
 document, in two family modules' docstrings, and in a place where it was the
 stated reason for making a gate optional -- one at a time, always by someone
 tripping over it while doing something else.
@@ -46,7 +46,7 @@ def test_the_registry_is_well_formed_and_not_empty():
 def test_every_live_copy_names_a_task():
     """ A known-defective occurrence may be recorded, but not parked.  Filing
     does not notify anyone, so an `allow: ... live` with no task is a defect
-    with no owner -- which is how all thirteen copies of WC1 survived. """
+    with no owner. """
     for cid, c in REGISTRY.items():
         for path, count, kind, task in c['allow']:
             assert kind in ('history', 'retraction', 'live'), (cid, path, kind)
@@ -93,7 +93,7 @@ def test_no_new_copies_of_a_withdrawn_claim(claim):
 
 def test_the_scanner_sees_through_wrapping_and_emphasis():
     """ THE CONTROL, and it is not decorative: a plain `grep` for two of the
-    live copies of WC1 finds NOTHING, because one wraps mid-phrase and one is
+    live copies of such a claim finds NOTHING, because one wraps mid-phrase and one is
     written `always **under**-reports`.  A scanner that missed those would go
     green on this whole file while the copies sat in the tree.
     """

@@ -199,7 +199,7 @@ def instance_graph(n, seed):
 
 def site_diagnostics(n, seed, site):
     """ `site` is a graph VERTEX, not a bit index (vertex i = bit n-1-i; this
-    was passed the bit index until 2026-11-07, F-tree-3). Degree is always `D=3` (regular), so record eccentricity and local
+    do not pass the bit index). Degree is always `D=3` (regular), so record eccentricity and local
     girth of `site` instead -- the two per-vertex quantities that CAN vary on
     a non-vertex-transitive instance. """
     G = instance_graph(n, seed)

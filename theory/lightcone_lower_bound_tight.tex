@@ -16,8 +16,9 @@ within $2\cdot4^{-m}$ of its maximum value $2$ whenever some site has $m\ge1$
 sites at graph distance $>T$. Hence $\varepsilon_a^{\rm strong}<1$ forces
 $T\ge\operatorname{diam}(G)-O(1)$: linear depth on a path or ring, $n^{1/D}$ on a
 $D$-dimensional lattice, and no obstruction beyond $O(\log n)$ on expanders.
-The bound is ensemble-independent (no A1, A3, A4) and is a statement about the
-mixed $(1,1)$ sector only; the same-sign sector is blind to it.
+The bound holds for every ensemble on $G$ (it needs none of assumptions A1, A3,
+A4 of \texttt{convergence\_reductions.tex}) and concerns the mixed $(1,1)$ sector
+only; the same-sign sector is blind to it.
 
 \paragraph{Setting.} The mixed-sector channel on $n$ sites $A$ and a second copy
 $A'$ is $\Phi^{(1,1)}_\cE(\rho)=\mathbb E_{U\sim\cE}\,(U\otimes\bar U)\rho
@@ -89,9 +90,10 @@ consistent with $O(\log n)$ convergence.
 \paragraph{Remarks.}
 \begin{itemize}
 \item The bound is on the mixed sector. The same-sign $(2,0)$ channel gives Bob
-$U\otimes U$ only; no inverse is available, \eqref{eq:heis} has no analogue, and
-Schuster--Haferkamp--Huang show $O(\log n)$-depth 1D circuits are additive-error
-$t$-designs in that sense. This is the ``forward queries only vs.\ inverses''
+$U\otimes U$ only; no inverse is available and \eqref{eq:heis} has no analogue.
+Schuster, Haferkamp and Huang (arXiv:2407.07754) show that certain
+$O(\log n)$-depth 1D circuit ensembles are relative-error designs in that sense.
+This is the ``forward queries only vs.\ inverses''
 distinction of \texttt{convergence\_notions.tex} \S2.
 \item Literal $U\otimes U^\dagger$ on the two copies is the wrong channel:
 $(U\otimes U^\dagger)(W\otimes I)\ket\Omega=(UW\bar U\otimes I)\ket\Omega$,
@@ -101,9 +103,9 @@ is what makes the test work; the transpose is absorbed by the Bell state.
 all its mass on labels equal to $1$ outside the lightcone, while the Haar row
 puts mass $<4^{-m}$ there. So the mixed additive error should sit at its ceiling
 $2$ (up to $4^{-m}$) until $T\approx\operatorname{diam}(G)$; this is a direct
-numerical check on the Grand Table's mixed-sector rows.
-\item The bound says nothing about the rate after the lightcone closes; that is
-where the linear-depth \emph{convergence} (as opposed to the linear-depth
-\emph{onset}) must be established separately.
+numerical check on the strong rows of the summary table.
+\item The bound says nothing about the rate after the lightcone closes:
+linear-depth \emph{convergence}, as opposed to linear-depth \emph{onset}, must be
+established separately.
 \end{itemize}
 \end{document}

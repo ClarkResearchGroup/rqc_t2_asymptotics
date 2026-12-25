@@ -43,7 +43,7 @@ def _gatesets(edges):
 
 def _rel_diff(a, b):
     """ max abs diff over the vector, divided by max abs -- exactly the norm
-    named in the task: not a plain allclose, and not scaled per-entry
+    used here: not a plain allclose, and not scaled per-entry
     (which would blow up on the near-zero entries every deviation row has). """
     diff = np.abs(a - b).max()
     denom = max(np.abs(a).max(), np.abs(b).max(), 1e-300)

@@ -8,7 +8,7 @@ single-edge gate sets), reimplemented as one `@njit` loop over the flat `2^n`
 state instead of `_spread`'s per-edge `moveaxis` + strided-`+=` passes.
 
 WHY THIS EXISTS.  `families/graphs/random_regular/optimizations.md`'s speed
-audit (F-rr-speed-3, 2026-09-02) profiled `K._spread`'s per-edge term loop at
+audit profiled `K._spread`'s per-edge term loop at
 95.6% of the exact dense route's wall and measured a ~3x per-term dispatch
 overhead versus one full-array op of the same element count, but could not
 prototype a fused kernel because `numba` was not installed. It now is
@@ -131,7 +131,7 @@ def _bit_positions(edges, n):
 #
 # Four variants (single-column / batched) x (serial / parallel prange over
 # the output label `lab`).  `fastmath=False` throughout: reassociating this
-# sum is exactly the "bit-identity" tradeoff the 2026-08-30 `apply_layer`
+# sum is exactly the "bit-identity" tradeoff the `apply_layer`
 # allocation fix already characterized (worst |old-new| 3.55e-15), and this
 # module's own exactness test is the gate for it, not an assumption.
 

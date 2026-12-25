@@ -189,7 +189,7 @@ def _corr_transfer(n, q, p):
 def exact_norm(n, q, p):
     """ `E_pi[raw_1^2]`, EXACTLY, in closed form -- the module head's identity.
 
-    Independently derived by Theo (theorist) from the exact eigenvector while
+    Independently derived from the exact eigenvector while
     this file was being written, and agreeing with the expansion here to every
     coefficient.  Kept as the primary statement because an exact finite-`n`
     normaliser is strictly better than the `O(n^-3)`-boundary-defect argument
@@ -325,8 +325,8 @@ def stage_rho(ns=(4, 5, 6, 8, 10, 12, 16, 24, 40), qs=QS, verbose=True):
         every `(j, l)`, both parities -- this is the identity itself;
     (b) both closed forms against the DENSE `2^n` stationary measure at the
         small `n` where that exists -- this is the one that would catch a
-        wrong `pi`, which `_agents/correctness-auditor/notes.md` C1 class 3
-        names as the failure mode no structural oracle sees;
+        wrong `pi`, which is
+        the failure mode no structural oracle sees;
     (c) `(1 - mu)/(1 + mu) == s` executed, since that involution is what puts
         `s = (q-1)/(q+1)` back into every amplitude.
     """
@@ -511,7 +511,7 @@ def depth_row(n, q, eps, notion):
 
 
 def summary_rows(q=2, digits=6):
-    """ The seven summary-table cells, EMITTED rather than typed, so the
+    """ The seven summary-table entries, EMITTED rather than typed, so the
     constants in `theory.tex` cannot drift from the ones this file verifies.
 
     Written in `families/brickwork/open_boundary/theory.tex`'s shape --

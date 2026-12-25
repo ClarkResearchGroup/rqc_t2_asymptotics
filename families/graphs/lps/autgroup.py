@@ -40,7 +40,7 @@ small graphs by `exhaustive_automorphisms` -- an independent, exhaustive
 backtracking search over distance-preserving bijections, which is an upper
 bound on `Aut` because every automorphism preserves distances.  For `X^{5,3}`
 the two routes agree exactly at order 1152, so 1152 is `|Aut(X^{5,3})|`
-outright, not a lower bound (`tests/test_lps_autgroup.py` pins this).
+outright, not a lower bound.
 
 `|Aut(X^{5,3})| = 1152`, NOT 48.  The 48 that appears in this family's earlier
 notes is the `n=8` hypercube fixture's group order, transcribed by mistake; it

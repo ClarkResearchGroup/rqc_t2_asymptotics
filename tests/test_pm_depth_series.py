@@ -2,8 +2,8 @@
 The four depth-to-reach series behind `theory.tex`'s "Asymptotic forms in full", and the
 negative tests that show their gates can fire.
 
-WHY THIS FILE EXISTS.  Two of the four series existed only as scratch scripts
-until 2026-08-31: the document referenced figures the repo could not rebuild.
+WHY THIS FILE EXISTS.  Without scripts in the repository
+the document would reference figures the repo cannot rebuild.
 Persisting them fixes the reproducibility hole, but a persisted number is only
 as good as the check that it is the right number -- and every failure mode here
 is of this project's characteristic kind, a plausible wrong answer:
@@ -53,21 +53,21 @@ HOUSE = ('family', 'sector', 'notion', 'n', 'q', 'T', 'value', 'route',
          'generated_by', 'code_version', 'status', 'tolerance', 'cost_seconds')
 
 # Counts, not ranges.  A count is what catches a stage that half-ran; an
-# inequality is what lets one quietly shrink.  The 2026-08-31 pass added
+# inequality is what lets one quietly shrink.  The grids include
 # n = 4, 6, 10, 12 to three sweeps (they are where the dense 2^n route can
 # check the label claims) and split the additive-weak rows into a NOTION
 # section and a kept TVD one, so every count here moved -- deliberately.
 #
-# The 2026-08-31 EVENING pass added `n = 14` to all four series.  It is the
-# LARGEST size in the dominant-label claim's verified window and it was absent
-# from three of the four -- each grid jumped `12 -> 16`, so the series looked
+# All four series include `n = 14`.  It is the
+# LARGEST size in the dominant-label claim's verified window and a grid
+# that jumps `12 -> 16` omits it, so the series looks
 # complete on its own grid while missing the one point that carries no
 # assumption.  `ensemble.assert_series_covers_label_claim` is now the guard
 # and `test_pm_stab_chain.py` runs it on all four grids; these counts are the
 # consequence.
 #
-# The 2026-08-31 NIGHT pass added `n = 80` -- the TOP of the verified range,
-# and on three of these series the grid stepped straight over it (`64 -> 96`,
+# The grids include `n = 80` -- the TOP of the verified range,
+# which a grid can step straight over (`64 -> 96`,
 # `64 -> 128`), so the largest point drawable as the notion was `64` for a
 # grid reason and not a verification one.  `ladder` also gained `72, 76`, so
 # the top of the verified band is visible rather than inferred from one point.
@@ -105,8 +105,8 @@ def test_appended_not_rewritten(fname, name, count):
     blob = json.loads((REF/f'{fname}.json').read_text())
     prior = {'anticoncentration': ('curve', 'gate', 'ladder', 'regime'),
              # `additive_weak_depth_tvd` is the notion-unit correction's
-             # receipt: the values `additive_weak_depth` held before
-             # 2026-08-31, kept so nothing that cites one finds it gone.
+             # receipt: the values in the TVD unit,
+             # kept so nothing that cites one finds it gone.
              'ladder': ('same_sign_ladder', 'additive_weak_depth_tvd'),
              'mixed_chain': ('relative_strong',),
              'addstrong_deep': ('gates',)}[fname]
@@ -299,7 +299,7 @@ def test_the_additive_label_claim_holds_and_keeps_its_exception():
     n = 2 is still the exception (Pauli support 2, sectors tie).
 
     THE RANGE IS PINNED AS A TUPLE, NOT AS A LOWER BOUND, and when it widened
-    on 2026-08-31 this test failed -- correctly.  n = 10 and 12 were always
+    this test must fail until it is updated.  n = 10 and 12 were always
     inside the dense route's reach; they were being ERASED from
     `all_notions.json` because `stage_sweep_fast` replaced its section instead
     of merging, so whichever of the two `sweep_fast` stages ran last won.
@@ -434,7 +434,7 @@ def test_the_eps_residual_plateaus_in_n_and_does_not_settle_in_eps():
 # grids that have one.  `lambda_*` has none -- it is an eigenvalue of the shell
 # chain, not a max over labels -- so that guard has nothing to key on, never
 # looked at it, and it was the one PM series still missing `n = 14` after the
-# 2026-08-31 pass added `n = 14` everywhere the guard could see.  This test is
+# requirement of `n = 14` everywhere that guard can see.  This test is
 # keyed on the ACCESSORS instead: whatever `figures/pm_series.py` exposes as a
 # series, with no required arguments, must carry the family's small-`n` core.
 # So a new series is covered the day it is written rather than the day someone
@@ -506,7 +506,7 @@ def test_every_pm_series_carries_the_small_n_core(name):
 
 def test_the_small_n_core_check_fires_on_the_grid_that_got_past_the_old_one():
     """ The control, on a SYNTHETIC grid rather than on project state: this is
-    `lambda_*`'s size list as it stood before the evening of 2026-08-31, which
+    `lambda_*`'s size list without the small-`n` core, which
     `assert_series_covers_label_claim` cannot see and this one must. """
     from families.perfect_matching import ensemble as E
     with pytest.raises(AssertionError) as e:

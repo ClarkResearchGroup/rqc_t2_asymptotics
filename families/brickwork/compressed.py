@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Compressed exact propagation for both brickwork cells (even n).
+Compressed exact propagation for both brickwork families (even n).
 
 FACT USED.  After a Haar-averaged covering layer every gated pair carries one of two
 fixed pair distributions, selected by a one-bit label z of the pair

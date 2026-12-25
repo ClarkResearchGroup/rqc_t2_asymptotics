@@ -15,9 +15,9 @@ PANELS (one per table row, plus the gap and its ladder)
              gate the evaluation).  Class tops n <= 16: results/spectrum.json summary.blocks
              (exact dense / Fourier blocks).  n = 32: Aut-invariant tops, results/lumped_aut_n32.json
              spec.{even,odd}.n_times_gap (cross-checked against lumped_stab_n32_same_odd.json and
-             lumped_stab_n32_mixed.json): the CLASS top only CONDITIONALLY (F-hc-13), halo.
+             lumped_stab_n32_mixed.json): the CLASS top only CONDITIONALLY, halo.
              n = 4 odd: the class top is 1.2 (spectrum.json), NOT the Aut-invariant 2.0 that
-             reference/table_entry_draft.json measured_n_times_gap lists (F-hc-19).
+             reference/table_entry_draft.json measured_n_times_gap lists.
   1b ladder  n(1 - lambda_k) of the top of each Walsh-momentum shell k, x = k/m, m = 3, 4, 5,
              vs the per-shell [D] bound 6/5 + 4k/(5m), 2^-n terms dropped (a straight line in k/m, the same for all m):
              results/ladder_theory.json bounds.rows exact_top (n <= 16: Fourier-block tops; n = 32:
@@ -30,15 +30,15 @@ PANELS (one per table row, plus the gap and its ladder)
   5  strong additive     L1 at the single-zero mixed label, all-label argmax  (= measurable_strong)
   6  strong relative     rel = diag at the single-zero mixed label, all-label argmax
 
-TABLE STATUS OF THE ROWS (2026-11-01; hypercube notes sec:hcperron, sec:hctunnel; theory/gap_lower_bound.tex)
+TABLE STATUS OF THE ROWS (hypercube notes sec:hcperron, sec:hctunnel; theory/gap_lower_bound.tex)
   2, 3, 4  amplitude powers [D] (c_1(0)/n -> 3/4, A_L1/sqrt(n) -> 0.691) and depth LOWER sides [D]; the table star
            is the UPPER side: (RL_0) for anticoncentration, (RL_0) + (ARG) for the weak rows (about b = 0 and the
            argmax, not rank 1 at every label: prop:glrlfalse).  The dotted forms below are the leading forms with
            the K_n-analogue amplitude, not new claims.
   6        strong relative: closed two-sided [D] (cor:glstrongrel), no star.  The drawn form is its leading term
            (coefficient (5/6) ln4 of n) at finite n; n = 32 theta = 0.888 is a finite-size number conditional on the
-           odd top (F-hc-13), the limit theta -> 1 is [D].
-  5        strong additive: table cell 1.282 ln n, starred, [formal] ((1 + p_b + q)/r, p_b = 0.5307, q = 0.0076,
+           odd top, the limit theta -> 1 is [D].
+  5        strong additive: table entry 1.282 ln n, starred, [formal] ((1 + p_b + q)/r, p_b = 0.5307, q = 0.0076,
            from nu_2 = 2.0307 whose upper side is unproved); proved lower bound 0.979 ln n [D]; "K_n with a 1/m drift"
            is false [D].  The dotted line is the [formal] walker form (K_n's function, the measured shell-0 slope b
            as its single input; results/tunnelling.json slope.walker_checks), eps = 1e-3, n = 16, 32 only.  The
@@ -67,20 +67,20 @@ MODELS (a): finite-n spectral prediction, T = first T with sum_j c_j lambda_j^T 
   rows 2, 3, 4  rank 1: T = ln(A/eps)/ln(1/lambda_1), A = c_1(0) (diag; rel: A_rel = c_1 for
       n >= 8) or A_L1 = |f_1(0)| E_pi|f_1| (L1); lambda_1, A from results/amplitude_theory.json
       same.{n}.even (Aut-lumped top, exact; n = 32: the Aut-invariant top is label-complete at
-      b = 0, so the prediction does not need F-hc-13).  Gated against reach.same_b0 T_rank1_exact_A.
+      b = 0, so the prediction does not rest on the conditional class top).  Gated against reach.same_b0 T_rank1_exact_A.
       No model at n = 4 for rows 3, 4: the argmax there is the checkerboard, the model is for b = 0.
   row 6 the even/odd top pair as ONE cluster with BOTH eigenvalues: diag(T) = c_a lam_a^T + c_b
       lam_b^T, n = 4, 8, 16 from amplitude_theory.json mixed.{n}.pair (c_diag, lam), n = 32 from the
       exact Stab(v)-lumped top pair in lumped_stab_n32_mixed.json spec (top, top_pair_amplitudes.
       c_diag; label-complete).  Gated against reach..strong_relative T_rank2_members (n <= 16) and
-      T_pred (n = 32, F-hc-13 route; they differ by 0.0016 layer).
+      T_pred (n = 32, the conditional odd-top route; they differ by 0.0016 layer).
   row 5 stored rank-2 members' L1 curve, eps = 1e-3 only (mixed.{n}.rank_r.2.L1; its eigenvector
       overlaps are not stored, so no 1e-2 value), n = 4, 8, 16.  No spectral model at n = 32.
       K_n TRANSPORT (diamonds): the exact K_n mixed L1 curve at the same n, rescaled by
       (lambda_1^Q/lambda_1^K)^T, n = 4, 8, 16, 32 (amplitude_theory.json kn.{n}.mixed_single_zero.
       curve_L1); CONDITIONAL (K_n tunnelling shape assumed to carry over).  This is the test that
       FAILED at n = 32: 424.5 against exact 445.3 at 1e-3 (pre-set threshold 15 gates, 20.8 seen;
-      landing_n32, F-hc-37).  eps = 1e-3 / 1e-6 stored, 1e-2 evaluated from the stored K_n curve.
+      landing_n32).  eps = 1e-3 / 1e-6 stored, 1e-2 evaluated from the stored K_n curve.
       [formal] WALKER FORM (row 5, dotted line, crosses): T = ln(g_0/g_eps)/r_layer, g_0 = b/(sqrt(2/pi) r_layer),
       the K_n walker function W transported to Q_m with the measured shell-0 slope b at the same eps as its single
       input (tunnelling.json slope.walker_checks, built from curve.{16,32}.crossing); eps = 1e-3, n = 16, 32.
@@ -115,7 +115,7 @@ MARKERS
   strips             signed, layers: data - form (small dots, dotted), data - model (+); the
                      strip scale is set by data - form; max |data - model| is printed in the strip.
 
-OUTPUT (2026-10-23 run; the full per-n table and every gate are printed to stdout)
+OUTPUT (the full per-n table and every gate are printed to stdout)
     data - model, max |.| in layers: anticoncentration 0.52, weak relative 0.52, weak additive 0.37,
         strong additive 0.05 (eps = 1e-3, n <= 16 only), strong relative 0.27 (n = 4..32)
     strong additive data - [formal] walker form (eps = 1e-3): +0.21 (n = 16), -1.79 (n = 32) layers
@@ -697,6 +697,7 @@ def main():
              'Data: families/graphs/hypercube/results (exact_dense, argmax_orbits, amplitude_theory, spectrum, lumped_aut_n32, '
              'lumped_stab_n32_mixed, gap_theory, ladder_theory, tunnelling).',
              fontsize=7.2, color='#555555', va='bottom', ha='left')
+    os.makedirs(HERE, exist_ok=True)
     fig.savefig(f'{HERE}/hypercube_rows.png', dpi=150)
     print(f'wrote {HERE}/hypercube_rows.png')
 

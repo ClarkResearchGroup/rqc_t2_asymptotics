@@ -53,8 +53,7 @@ NS_MAXSITE = (12, 14, 16)
 # --------------------------------------------------------- dense reference
 def dense_curve(n, sector, marked, d=2, q=2, tmax=4096, stop=1e-4,
                  query='single_zero'):
-    """ Brute-force reference, ported from the source script's own
-    `val_dense.py` (an independent dense-propagation check written against
+    """ Brute-force reference, from an earlier implementation (an independent dense-propagation check written against
     `shape_lumped`, not derived from it): propagate the deviation row over
     the FULL `2^n` label space directly -- no lumping at all -- in
     `shape_lumped`'s OWN bit convention (bit `v` of a label int is tree

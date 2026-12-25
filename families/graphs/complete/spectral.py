@@ -298,7 +298,7 @@ def stage_gap_scaling(ns, verbose=True):
     WHY THIS NUMBER.  The depth to reach a fixed `eps` is
     `~ [ln A(n) + ln(1/eps)] / (1 - lambda_1)`, and one layer is one gate here,
     so the **gates per site** is `T/n = [ln A + ln(1/eps)] / [n(1 - lambda_1)]`.
-    Upstream's headline conjecture for this family is that the gates-per-site
+    The headline conjecture for this family is that the gates-per-site
     slope tends to `s_inf = 5/6` (`0.834 +- 0.002` by extrapolation).  If
     `n(1 - lambda_1) -> 6/5` then `s_inf = 1/(6/5) = 5/6` **exactly**, and the
     conjecture becomes a statement about one spectral limit rather than about a

@@ -2,8 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Same-sign parity-0 slow mode (lambda_1, f_1, and the rank-2 correction
-lambda_2/f_2) on Aut(tree)-lumped orbits, at n up to 31.  See
-families/graphs/tree/same_slowmode.md.
+lambda_2/f_2) on Aut(tree)-lumped orbits, at n up to 31.
 
 Reuses shape_lumped.py's exact all-zero-query lumped layer (build/apply_layer/
 pi_mass/index_of/alloc_buffers) the same way weight_profile.py's Part 3 does

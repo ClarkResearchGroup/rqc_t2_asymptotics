@@ -3,56 +3,49 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{booktabs}
 \usepackage{bm}
-\usepackage{multirow}
 
-\providecommand{\Err}{\operatorname{Err}}
-\providecommand{\eps}{\varepsilon}
-\providecommand{\TVD}{\operatorname{TVD}}
-
-\title{Row of cliques (\texttt{graphs/clique\_path}): statement of results}
+\title{Row of cliques (\texttt{graphs/clique\_path}): partial results}
 \date{}
 
 \begin{document}
 \maketitle
+\sloppy
 
-%% ===================================================================
-%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
-%% before editing.  Section 1 is the table, Section 2 the boxes,
-%% Section 3 the derivations, Section 4 the accuracy.
-%% ===================================================================
+\section{Summary}
 
-\section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
+The family is $m$ cliques of size $k$ ($n=mk$ qubits), consecutive cliques
+joined by a complete bipartite graph; one layer applies one Haar two-site gate
+to a uniformly random edge (\texttt{README.md}).
 
-No closed-form depth asymptotic has been fit yet; the spectral gap is in
-\S\ref{sec:cpgap}. The family is $m$ cliques of
-size $k$ ($n=mk$ qubits), consecutive cliques joined by a complete bipartite
-graph, defined in \texttt{families/graphs/clique\_path/README.md}.
-\texttt{LAYER\_RULE = edge\_averaged}, the same layer rule as
-\texttt{complete}, \texttt{star}, \texttt{path}, \texttt{cycle},
-\texttt{prism}, \texttt{lps}, \texttt{hypercube}, \texttt{cayley},
-\texttt{random\_regular}, \texttt{tree}.
+\textbf{No asymptotic depth formula is given.} What exists is the spectral gap
+(\S\ref{sec:cpgap}) and exact strong additive depths at $\varepsilon=10^{-3}$ for
+instances up to $(m,k)=(7,7)$, tabulated in \texttt{README.md}.
 
-The exact \texttt{additive\_strong} $T_{\mathrm{reach}}(10^{-3})$ table (both
-sectors, $b=0$ and single-zero at the end and an interior clique, every
-$(m,k)$ in \texttt{ensemble.routes()}) is in
-\texttt{working\_notes.md} pending promotion here once a fit is attempted.
+Tags: \textbf{[D]}, proved; \textbf{[formal]}, an asymptotic argument whose
+remainder is not bounded; \textbf{[numerical]}, computed from the exact chain.
 
 \section{The spectral gap}
 \label{sec:cpgap}
 
-$R=n(1-\lambda_1)$, $q=2$ unless stated. From \texttt{theory/gap\_lower\_bound.tex}:
-$\lambda_1$ is the even class's top and is $S_k^m$-invariant (\texttt{thm:glperron}), so the folded
-Walsh block on occupancy vectors, $(k+1)^m/2$ states, gives it exactly. The
-family is irregular, so \texttt{thm:gluniv}, \texttt{thm:glupper} and \S\texttt{glamp}
-do not apply.
+$R=n(1-\lambda_1)$, with $q=2$ unless stated. Labels such as \texttt{thm:glperron} refer
+to \texttt{theory/gap\_lower\_bound.tex}. The largest non-unit eigenvalue $\lambda_1$
+belongs to the even parity class and is $S_k^m$-invariant (\texttt{thm:glperron}), so
+a block of the kernel on occupancy vectors (the number of chosen sites in each
+clique), in the basis of subset-parity functions, with $(k+1)^m/2$ states, gives it
+exactly. The family is irregular, so the theorems there for regular graphs
+(\texttt{thm:gluniv}, \texttt{thm:glupper} and the amplitude theorem
+\texttt{thm:glamp}) do not apply. Below, $E$ is the edge set, $\eta=q/(q^2+1)$,
+$\theta_1(q)=2(q^2-1)/(q^2+1)$ is the growing-degree limit of $R$ on regular graphs,
+and $J$ is the one-dimensional chain built from the graph's edge-boundary profile
+(\texttt{thm:gliso}), with $R_J$ the lower bound on $R$ that it gives.
 
-\textbf{[DERIVED]} The minimum cut is $2k-1$, at a site of an end clique: a clique that
+\textbf{[D]} The minimum cut is $2k-1$, at a site of an end clique: a clique that
 $A$ splits lies in a $K_{2k}$ with a neighbour, and otherwise a whole join of $k^2$ edges is
 cut. So $(1-2\eta)(2k-1)/|E|\le1-\lambda_1\le(2k-1)/|E|$.
 $m=2$ is $K_{2k}$: the row $(2,k)$ is \texttt{graphs/complete}, and $J$ is exact
 (\texttt{prop:gleq}).
 
-\textbf{[DERIVED, formal in $k$]} With $g_c=1+\deg_{P_m}(c)$, $a=q^2/(q^2+1)$,
+\textbf{[formal in $k$]} With $g_c=1+\deg_{P_m}(c)$, $a=q^2/(q^2+1)$,
 $b=1/(q^2+1)$ and $B=a\,\mathrm{diag}(g)-b(I+\mathrm{Adj}(P_m))$, for fixed $m$
 \[
 \lim_{k\to\infty}R=\frac{m\,\lambda_{\min}(B)}{\frac32m-1}.
@@ -63,26 +56,25 @@ $\eta(q+1/q)=1$ cancels the term in $\sum_cu_cw_c$. So $u$ is the positive botto
 $B$. $m=2$ gives $\theta_1(q)$. $m\to\infty$ gives $0.9$ at $q=2$, with $u$ decaying
 as $4^{-c}$ from the ends: the mode sits at the end cliques, where the degree is lowest.
 
-\textbf{[VERIFIED]} exact chain against the limit, gap closing as $1/k$:
+\textbf{[numerical]} Exact chain against the limit, gap closing as $1/k$:
 $(3,k)$: $R=1.07798,1.10246,1.11312,1.11812$ at $k=8,16,32,64$, limit $1.12294$. $(4,k)$:
 $1.02910,1.05199,1.05883$ at $k=8,16,24$, limit $1.07156$. $q=3$: $(3,32)$ $1.43228$ against
 $1.43854$. Fixed $k$ is another regime: $(8,2)$ has $R=0.53525$ against the $k\to\infty$ value
 $0.98179$, and there the Perron law sits on large sets (mean $\min(|A|,n-|A|)=4.8$ of $8$,
 mass $0.33$ on unions of whole cliques, $0.18$ on $|A|\le2$), against $(7,7)$'s small sets (mass
 $0.73$ on $|A|\le2$, none on unions of cliques). $(7,7)$: $R=0.94561$, $R_J=0.80813$, cut
-bounds $[0.289,1.444]$. All 24 grid points satisfy
-\texttt{cor:glmincut} and \texttt{thm:gliso} (\texttt{families/graphs/walsh\_consequences.py},
-stage \texttt{clique}).
+bounds $[0.289,1.444]$. All 24 computed $(m,k)$ satisfy
+the minimum-cut bounds (\texttt{cor:glmincut}) and \texttt{thm:gliso}
+(\texttt{families/graphs/walsh\_consequences.py}, stage \texttt{clique}).
 
 \section{Open}
 
 \begin{itemize}
-\item Fit $T_{\mathrm{reach}}/n$ as a function of $(m,k)$ or $(m,k \to
-  \infty)$/$(k, m \to \infty)$ separately (\texttt{PATTERN.md} items 1--4).
-\item Confirm the mixed-sector argmax label and its clique position
-  analytically (\texttt{PATTERN.md} item 14); numerically confirmed at
-  $(3,3)$ and $(2,4)$ via \texttt{families/graphs/argmax\_check.py} Method A
-  (\texttt{working\_notes.md}).
+\item The depth $T/n$ as a function of $(m,k)$, in the limits $k\to\infty$ at
+fixed $m$ and $m\to\infty$ at fixed $k$.
+\item Which label is slowest in the mixed sector. Exhaustive searches at
+$(m,k)=(3,3)$ and $(2,4)$ find a label with a single 0 bit in an end clique
+(\texttt{families/graphs/argmax\_check.py}); there is no analytic argument.
 \end{itemize}
 
 \end{document}

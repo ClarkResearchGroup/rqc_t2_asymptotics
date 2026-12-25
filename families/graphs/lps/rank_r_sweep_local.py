@@ -4,7 +4,7 @@
 LOCAL COPY of `families/rank_r_sweep.py`, owned by `families/graphs/lps/`.
 
 `families/rank_r_sweep.py` is not production code and is not edited in place;
-this file is a fork carrying the changes this session's LPS n=24 run needed,
+this file is a fork carrying the changes the LPS n=24 run needs,
 so the fork and the original can be reconciled later by diffing the two.
 
     python families/graphs/lps/rank_r_sweep_local.py <n> [family ...] [--k K] [--sector same|mixed|both] [--outdir DIR]
@@ -285,7 +285,7 @@ def run_one(cell, n_target, q=Q, sector='same', k=K_PAIRS, ncv=NCV,
     `1...10` when it is in the live block, else `1...1`.  It is deliberately NOT
     each family's own argmax: this file measures a ROUTE across families, and a
     per-family argmax would mix the route's error with the dominant-label
-    question, which is a different cell's work and is family code.
+    question, which is a different family's work and is family code.
     """
     rec = probe(cell, n_target, q=q, k=k, ncv=ncv)
     rec['sector'] = sector

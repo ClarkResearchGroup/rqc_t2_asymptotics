@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The runner for the matrix-product route, shared by the two brickwork cells.
+The runner for the matrix-product route, shared by the two brickwork families.
 **STAGING LOCATION**, same argument as `_phase1_driver.py`.
 
 Five stages, and the order is the point: **nothing large runs until the gate
@@ -13,9 +13,9 @@ the right order of magnitude.
 
     0   gate       every label, every depth, against `all_labels_cycle`
     0b  corrupt    five deliberate breakages, each with its measured margin
-    1   curves     eps_diag at the cell's claimed leader, out to large n
+    1   curves     eps_diag at the family's claimed leader, out to large n
     2   model      the paper's closed-form f(n,q,eps) against those curves
-    2b  q          the same two things at q=3 -- `STATUS.md`'s standing rule
+    2b  q          the same two things at q=3 -- the standing rule
                    that a coefficient matched only at q=2 has not been checked
     3   accuracy   the same curve at two truncation tolerances
     ----------------------------------------------------------------------
@@ -47,8 +47,8 @@ from families.brickwork import cycle_driver as drv
 Q = 2
 CODE_VERSION = 1
 
-#: The first depth at which either cell's dominant-label claim is asserted.
-#: `LABEL_CLAIM['verified_T']` is `(4, 20)` in the open cell and the exceptions
+#: The first depth at which either family's dominant-label claim is asserted.
+#: `LABEL_CLAIM['verified_T']` is `(4, 20)` in the open chain and the exceptions
 #: list in both says the claim is *not checked* below it, because the argmax
 #: changes identity at shallow depth. Scoring the claim from `T = 1` reports a
 #: failure of something nobody claimed -- see stage 4.
@@ -67,7 +67,7 @@ def corruptions(ens, n=6, q=Q, sector='same', depth=6):
         `edge_kernel` where `edge_transfer` belongs -- `shared/kernels.py`'s
         documented convention trap.  **Reported on the deviation VECTOR and on
         the diagonal separately, because the whole content of the trap is that
-        the diagonal cannot see it**: upstream measured the kernel moving by
+        the diagonal cannot see it**: the kernel has been measured moving by
         0.62 and the diagonal by 7.8e-16.  A route whose only readout is the
         diagonal -- which is exactly this route's headline readout -- is
         therefore blind to it, and this row is where that is on record.
@@ -81,7 +81,7 @@ def corruptions(ens, n=6, q=Q, sector='same', depth=6):
         the cycle started on the odd half-layer instead of the even one (`t0=1`).
         On the open chain the two half-layers have DIFFERENT gate counts, so
         this is a different operator; on the ring they are conjugate and it is
-        not, which is why the two cells report different margins here and that
+        not, which is why the two families report different margins here and that
         difference is itself the check.
     no_reprojection
         the stationary component left in.  Not a wrong operator -- a right
@@ -118,7 +118,7 @@ def corruptions(ens, n=6, q=Q, sector='same', depth=6):
                 # ACROSS depth. An MPS can express a mixture only as a sum of
                 # states, which is exactly why a mixture is a bond-2 MPO and a
                 # brickwork half-layer is bond 1 -- the cost difference that
-                # archived upstream's MPS route lives in this line.
+                # would make a mixture-based MPS route slow lives in this line.
                 a = _gates(st.copy(), cyc[0][0], ET)
                 c = _gates(st.copy(), cyc[1 % len(cyc)][0], ET)
                 st = a.scaled(0.5).add(c.scaled(0.5))
@@ -239,7 +239,7 @@ def q_cross_check(ens, ns, qs=(3,), model_mode=None, rtol=tn.DEFAULT_RTOL,
                   chi_max=tn.DEFAULT_CHI_MAX, deadline=None):
     """ The same curves at `q != 2`, against the same closed forms.
 
-    **This project's standing rule, and it is not optional here.**  `STATUS.md`:
+    **This project's standing rule, and it is not optional here.**
     *"q=3 sits beside q=2 throughout, with the two derived coefficients 1.76x
     apart and both matched -- which is the check that rules out another q=2
     coincidence."*  Everything in this route is `q`-parametric by construction,
@@ -283,7 +283,7 @@ def estimate(ns, exhaustive_ns, curve_cost, accuracy_n=None):
     """ The cost estimate `shared.budget.predict` wants, by stage.
 
     `curve_cost(n)` is FAMILY-SPECIFIC and is passed in rather than guessed:
-    the open cell's bond saturates around 37 so its curve is linear in `n`,
+    the open chain's bond saturates around 37 so its curve is linear in `n`,
     and the ring's does not, so the same formula for both is wrong by two
     orders of magnitude at `n = 40`.  That asymmetry is the family's own and
     belongs to the family (`families/brickwork/*/optimizations.md`), not to
@@ -504,7 +504,7 @@ def _f(x, d=2):
 
 def _period_rate(rows, window=(1e-6, 1e-2)):
     """ `eps(T+2)/eps(T)` averaged over the window: the measured one-PERIOD
-    decay rate, to be compared against the cell's closed-form `lambda_1`.
+    decay rate, to be compared against the family's closed-form `lambda_1`.
 
     Per period and not per layer, for the reason `curves.local_rates` gives:
     the two half-layers are different operators, so the per-layer ratio
@@ -516,7 +516,7 @@ def _period_rate(rows, window=(1e-6, 1e-2)):
 
 
 def _alpha_gap_check(ns, ens, q):
-    """ `1/alpha == ln(1/sqrt(lambda_1))`, with `lambda_1` the cell's own
+    """ `1/alpha == ln(1/sqrt(lambda_1))`, with `lambda_1` the family's own
     closed-form period gap.  Two independently derived objects; equal by
     identity, so a difference is a transcription error in one of them.
     """
@@ -557,7 +557,7 @@ def leader_test(ens, family, ns, q=Q, sector='same', rtol=tn.DEFAULT_RTOL,
     about the ARGMAX's identity, which is settled long before the tail.  The
     range that buys is still `T = 4..~48` at `n = 10` against the `T = 4..20`
     the claim was recorded over, i.e. more than double.  Measured at `1e-6` the
-    open cell's sweep ran 114 s under load, which is inside the 120 s cap by too
+    open chain's sweep ran 114 s under load, which is inside the 120 s cap by too
     little to be a design.
     """
     deadline = cap.hard_cap()
@@ -577,7 +577,7 @@ def leader_test(ens, family, ns, q=Q, sector='same', rtol=tn.DEFAULT_RTOL,
         mine, _ = TC.diagonal_curve(ens, n, b, q, sector, trunc=t,
                                     eps_stop=0.0, depth_cap=meta['depth'])
         claimed = {r['T']: abs(r['eps']) for r in mine}
-        # THE CLAIM IS ABOUT T >= 4 AND THE RECORD SAYS SO.  Both cells'
+        # THE CLAIM IS ABOUT T >= 4 AND THE RECORD SAYS SO.  Both families'
         # LABEL_CLAIM carries the exception verbatim -- "not checked at T < 4,
         # where PATTERN 2.1 warns the argmax changes identity with depth" --
         # it is not a hedge: measured here at n=10 open, the depth-1 argmax is
@@ -635,7 +635,7 @@ def class_leader_test(ens, family, ns, q=Q, rtol=tn.DEFAULT_RTOL,
         exactly, as maxima over every label;
       * `relative_strong`, `additive_strong`, `measurable_strong` exactly **at
         odd depth**, withheld at even depth because `A1` is false there;
-      * whether the cell's claimed leader attains the max;
+      * whether the family's claimed leader attains the max;
       * **the diagonal collapse**, checked -- it was `[V]` only to `n = 12` and
         it is one of the two unproved claims the single-label route to `n = 256`
         rests on.
@@ -645,7 +645,7 @@ def class_leader_test(ens, family, ns, q=Q, rtol=tn.DEFAULT_RTOL,
     where they live.
 
     Gated against `shared.notions.notions_at_depth` on dense kernels at
-    `n = 6, 8`, both cells: worst relative disagreement `1.1e-13` across all
+    `n = 6, 8`, both families: worst relative disagreement `1.1e-13` across all
     seven.
     """
     deadline = cap.hard_cap()

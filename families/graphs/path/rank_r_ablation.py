@@ -32,7 +32,7 @@ are requested, the stationary `lam = 1` pair is asserted present (exactly one,
 to `1e-12`) and DROPPED, and 20 decaying modes are kept.**  Asking for 20 and
 dropping one would make "rank 20" silently mean rank 19, which is the axis the
 whole ablation is read on.  Letting ARPACK find the unit mode rather than
-deflating it inside the matvec is Daniel's call and measured no slower; the
+deflating it inside the matvec is measured no slower; the
 two routes agree to `5.7e-15` in every eigenvalue. One solve per
 `(n, sector)`; every `r` is a slice of the same 20 vectors.
 

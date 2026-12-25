@@ -11,7 +11,7 @@ duplicating one route would not be.
 
 Several tests below pin CONVENTIONS rather than values -- the row/column
 stochastic direction, the absorbing label, the two same-sign stationary
-measures.  Those are the things upstream records as easy to get wrong, and a
+measures.  Those are easy to get wrong, and a
 convention that is only in a docstring is one refactor from being lost.
 """
 
@@ -96,7 +96,7 @@ def test_inter_layer_local_invariance_holds(q, tol):
     Markov -- and it is exercised in full at q=2 on every run. The q=3 case is
     a SIZE check on that same property: `d**4 = 6561`, so it is two 6561x6561
     matmuls, ~94 s under load against 0.12 s at q=2. It changes rarely and
-    every agent pays it on every suite invocation, which under contention can
+    every run of the suite pays it, which under contention can
     push an otherwise-compliant run past the 120 s cap and send someone hunting
     a performance problem in their own code that does not exist. Run it with
     `--runslow` when `kernels.py`'s moment route changes.
@@ -110,7 +110,7 @@ def test_reversibility_holds(q, tol):
     """ Detailed balance against the stationary measure.
 
     Relied on by the symmetrised eigensolve routes and every real-spectrum
-    argument, and nowhere checked upstream.
+    argument.
     """
     assert K.assert_reversible(q, 'mixed') < tol['exact']
     for parity in (0, 1):
@@ -145,13 +145,13 @@ def test_stationary_is_normalised_and_invariant(q, tol):
 
     `stationary(..., 'mixed')` ends in `row/row.sum()`, so `abs(pi.sum() - 1)`
     is `O(eps_mach)` for ANY row it could possibly build -- the clause that used
-    to stand here could not fail, on any input, ever (audit C18).  A check whose
-    result something upstream has already guaranteed is not a check.
+    to stand here could not fail, on any input, ever.  A check whose
+    result something earlier has already guaranteed is not a check.
 
     So the mixed sector is pinned against the normaliser its own docstring
     states, `q^(2n) - 1`, which is an INDEPENDENT statement of the same fact.
     Demonstrated firing: drop the `row[N-1] = 0` line (i.e. let the identity
-    Pauli into the measure, `PATTERN.md` 0.6 item 5, a recorded upstream
+    Pauli into the measure, `PATTERN.md` 0.6 item 5, a recorded
     failure) and the sum-to-one clause still reports exactly `0.0` while this
     one reports `6.25e-2` at q=2, n=2.
 

@@ -1,5 +1,9 @@
 # The strong-additive T equation: what's wrong, and a more accurate closed form
 
+> Historical note. It analyses an earlier, truncated form of
+> `eq:rv-addstrongexplicit` (called equation (13) below). The current
+> `theory/theory.tex` uses the resummed closed form derived here.
+
 Scope: this is about equation (13) in
 `families/perfect_matching/docs/theory/theory.tex` §2.4
 (`eq:rv-addstrongexplicit`), and whether a better closed form exists.

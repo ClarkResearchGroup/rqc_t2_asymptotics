@@ -3,7 +3,7 @@
 All the content is in `pm_series.py`, which reads
 `families/perfect_matching/reference/*.json` and computes no physics.  This
 file only draws.  Nothing here opens a JSON file, and nothing here evaluates a
-formula that section 2 boxes -- both live upstream, so a figure cannot drift
+formula that section 2 boxes -- both live in the accessors, so a figure cannot drift
 away from the row it illustrates without the accessor drifting first.
 
     python figures/form_pm.py
@@ -123,7 +123,7 @@ def _stab_h(notion, sections=None):
                          if isinstance(r, dict)
                          if r.get('notion') == notion
                          and 'argmax over ALL h' in str(r.get('route', ''))}))
-#: F55: stab_chain is MIXED-ONLY and a strong notion is a max over BOTH
+#: stab_chain is MIXED-ONLY and a strong notion is a max over BOTH
 #: sectors.  That cross-sector step is checked to n=80 (phase13 addsweep
 #: vs stab_chain argmax, 65/65 cells, tightest ratio 1.148 at (80,1)); at
 #: n=88,96,100 there is no cross-sector check at all.  So cap at 80.
@@ -165,6 +165,7 @@ def _xaxis(axes, n):
 
 def _save(fig, out):
     fig.tight_layout()
+    os.makedirs(f'{ROOT}/families/perfect_matching/figures', exist_ok=True)
     fig.savefig(f'{ROOT}/families/perfect_matching/figures/{out}.png', dpi=DPI)
     plt.close(fig)
     print('wrote', out)
@@ -390,7 +391,7 @@ def fig_addstrong():
       it is for.
 
     `addstrong_depth_form` was never drawn here and still is not: it is the
-    superseded `epsilon_scaling.tex` eq:current, kept only because the archived
+    `eq:current`, superseded, kept only because the archived
     detail subsection quotes numbers against it.
     """
     d = S.addstrong_depth()
@@ -432,9 +433,9 @@ Q_EPS = 1e-9
 def fig_addstrong_q(qs=(2, 3, 5), eps=Q_EPS):
     """**eq:rv-addstrongexplicit** across q -- the SAME row fig_addstrong draws.
 
-    Changed 2026-09-01 with fig_addstrong: both figures for this row now draw
-    the equation \\S2.4 states. Two figures of one row drawing two different
-    formulas is the defect F98 was filed for.
+    Both this figure and fig_addstrong draw
+    the equation \\S2.4 states: two figures of one row must not draw two different
+    formulas.
 
     TWO RENDERINGS THAT ARE NOT DECORATION.
 

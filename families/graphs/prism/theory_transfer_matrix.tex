@@ -1,18 +1,8 @@
-%% ===================================================================
-%% Standalone section, Theorist, T-prism-1.  Not a full theory.tex --
-%% material for whoever merges families/graphs/prism/theory_working_notes.tex.
-%% Task: PATTERN.md 13-19, generalise the cycle's closed-form lambda_1(n,q)
-%% derivation (families/graphs/cycle/theory.tex sec:rate/eq:evec) to the
-%% prism Y_m = C_m x K_2 via a rung transfer matrix.  RESULT: the closed
-%% class structure generalises cleanly (\S1); the rung-Fourier-mode ansatz
-%% does NOT close in the form PATTERN suggested (\S2); the large-n rate
-%% a(q) is measured but not derived in closed form (\S3).  Every claim is
-%% tagged [DERIVED]/[VERIFIED]/[GUARD] per the Theorist's standing
-%% instructions.  Numerics: /opt/miniconda3/bin/python3 (the project
-%% python3 has no numpy on this machine), dense eig at n=6,8,10,12 and a
-%% matrix-free ARPACK (`scipy.sparse.linalg.eigs`, LinearOperator wrapping
-%% `shared.kernels.apply_layer`) at n=14,16, all within the 120s cap.
-%% ===================================================================
+%% Transfer-matrix approach to lambda_1(n,q) on the prism C_m x K_2 (a fragment,
+%% without preamble).  The closed class structure of the cycle generalises; the
+%% rung-Fourier ansatz does not close, and the large-n rate is measured but not
+%% derived.  Tags: [DERIVED], [VERIFIED] (against exact numerics), [GUARD]
+%% (regression check only).
 
 \section*{Prism graphs: the rung transfer matrix, attempted}
 

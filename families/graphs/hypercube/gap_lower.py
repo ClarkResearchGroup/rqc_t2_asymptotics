@@ -42,7 +42,7 @@ STAGES (each under the 600 s cap; run separately):
     cluster  Aut-orbits of all subsets of size <= W on Q_m; truncated Perron
              (rigorous upper bound on R_m) and the hybrid certificate (rigorous
              lower bound on R_m); series comparison.  Its upper side is the
-             phi-basis Rayleigh-Ritz column (F-hc-58): a compression of H to orbit
+             phi-basis Rayleigh-Ritz column: a compression of H to orbit
              sums of phi_S, tighter than the truncated Perron root; also the
              estimate of the m^-3 coefficient and the seeded cover recursion.
     cover    lead (A): the subcube recursion; K_n by K_{n-1}, where Chebyshev is
@@ -55,15 +55,14 @@ STAGES (each under the 600 s cap; run separately):
              weights, q = 2, 3, 5.
     cg       prop:glspec: the closed-form Rayleigh quotient against a dense K, the
              bound on the scan graphs, and c(G) against phi-Ritz and exact chains
-             on K_n, Q_m, K_{d,d}, H(2,k), Paley (F-hc-56).
+             on K_n, Q_m, K_{d,d}, H(2,k), Paley.
     chains   exact Walsh chains on occupancy vectors of twin cells, no Ritz:
-             K_{s,s,s}, K_{s x 4}, C_5[s] (F-hc-64); Lindsey-profile J on H(2,k),
+             K_{s,s,s}, K_{s x 4}, C_5[s]; Lindsey-profile J on H(2,k),
              the other side of the bracket there.
     hetero   prop:glhetero, c(G) is not the coefficient off vertex-transitive
              graphs: closed-form trial on Q_d joined to H(2,k), checked against a
              kernel-built Rayleigh quotient; unconstrained weight <= 2 Ritz on
-             actual graphs; the non-transitive cell family where c(G) survives
-             (F-hc-62).
+             actual graphs; the non-transitive cell family where c(G) survives.
 
 Usage:  python gap_lower.py --stage {walsh,iso,series,bounds,cluster,cover,phi,scan,general,cg,chains,hetero}
         (cluster also takes --plan m:W,m:W,... and --ritz-only)
@@ -1067,7 +1066,7 @@ def hybrid(orb):
         if done:
             converged = True
             break
-    # A short fixed-point run gives a valid but loose certificate (F-hc-61: m = 4).
+    # A short fixed-point run gives a valid but loose certificate (e.g. m = 4).
     assert converged, 'hybrid fixed point not converged: m=%d W=%d' % (m, W)
     # the certificate: direct evaluation with the final h and tail
     res = tail_ratio(m, W, Xc)
@@ -1103,7 +1102,7 @@ def delta2(n, k):
 
 
 def cube_ritz(m, k=5, depth=7):
-    """ The upper side of --stage cluster (F-hc-58).  H compressed to Aut-orbit sums
+    """ The upper side of --stage cluster.  H compressed to Aut-orbit sums
     of phi_S, 1 <= |S| <= k, and BFS depth <= depth for m >= 7 (m = 5, 6: all orbits).
     A subspace orthogonal to 1, so removing the Z component gives a vector orthogonal
     to ker H, and X/(1 - delta2) bounds the smallest non-zero eigenvalue over both
@@ -1449,12 +1448,12 @@ def b_profile(n, edges):
 
 
 def scan_graphs(recs):
-    """ key -> (n, edges) for degree_scan.json.  F-hc-59: six records were made by a
-    sampler the catalogue no longer has, so catalogue edges pair the stored R with a
+    """ key -> (n, edges) for degree_scan.json.  Some records may have been made by a
+    sampler that differs from the catalogue's, so catalogue edges would pair the stored R with a
     different graph.  seed_used is compared on every record; on a mismatch the graph
     is rebuilt at the stored seed by the direct path (d random perfect matchings) and
     the stored R is asserted against an independent Perron root of W_T.  Storing edges
-    in the record is degree_scan.py's side of the finding. """
+    in the record is degree_scan.py's side of this. """
     import degree_scan as DS
     built = {}
     for n in (12, 16, 18, 20):
@@ -1469,7 +1468,7 @@ def scan_graphs(recs):
         n, edges, used = built[key]
         stored = r.get('params', {}).get('seed_used')
         if 'edges_sha256' in r:
-            # F-hc-59 fixed: the record carries its own graph.  Use it, and assert it
+            # The record carries its own graph.  Use it, and assert it
             # is hash-consistent and equals the current catalogue graph.
             es = [tuple(e) for e in r['edges']]
             assert DS.edges_hash(n, es) == r['edges_sha256'], key
@@ -1586,7 +1585,7 @@ def stage_general():
         min(r), float(np.median(r)), max(r)))
 
 
-# ------------------------------------------------------------------ cg (F-hc-56)
+# ------------------------------------------------------------------ cg
 SQ3_5 = np.sqrt(3) / 5
 
 
@@ -2033,7 +2032,7 @@ def stage_cg():
     print('seconds %.1f' % out['seconds'])
 
 
-# ------------------------------------------------------------------ chains (F-hc-64)
+# ------------------------------------------------------------------ chains
 def cell_chain(cells, adj, W):
     """ Walsh U on occupancy vectors x, 1 <= |x| <= W, of a graph whose sites split
     into cells of twins: adj[p][q] says cells p, q are completely joined (p = q: the
@@ -2190,7 +2189,7 @@ def stage_chains():
     merge('chains', out)
 
 
-# ------------------------------------------------------------------ hetero (F-hc-62)
+# ------------------------------------------------------------------ hetero
 SWITCH_B = 2 * np.sqrt(3) / 5
 
 

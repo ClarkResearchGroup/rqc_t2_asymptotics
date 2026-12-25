@@ -258,7 +258,7 @@ def build_trunc_matrix_from_structure(struct, n, w1):
 
 def build_trunc_matrix_slow(states, state_idx, n, edge_list, w1):
     """ Plain-Python fallback for n>63 (bitmask doesn't fit int64): only
-    reached for n=127 in this task's grid, where state_count is capped
+    reached for n=127 in the grid used here, where state_count is capped
     small enough (<=~7e5, k<=3) to stay well under the 600s budget. """
     m = len(states)
     scale = 1.0 / (n - 1)

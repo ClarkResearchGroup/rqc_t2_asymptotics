@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 `PATTERN.md` section C for `graphs/complete`: `additive_weak` and
-`additive_strong`, and by `prop:meas` at `k = 2` the two `measurable_*` cells
+`additive_strong`, and by `prop:meas` at `k = 2` the two `measurable_*` notions
 with them.
 
 THE UNIT, FIRST, BECAUSE IT IS WHERE THIS NOTION IS MOST OFTEN GOT WRONG.
@@ -92,8 +92,8 @@ def tvd_rows(n, q, sector, tmax):
     `eps_r < 1e-5` and pads the rest of the grid with that row's last value;
     for a max over rows that is safe at the depths where every row is still
     live and WRONG afterwards, because a frozen row overtakes a live one.  It
-    is what produced this family's retracted `h = n/4 + 1` additive argmax
-    (`working_notes.md`, this date): at the mixed-sector depth where
+    is what would produce a spurious `h = n/4 + 1` additive argmax
+    (`working_notes.md`): at the mixed-sector depth where
     `eps_r = 1e-2` -- which is `T ~ n^2` there, far past where the light rows
     had stopped -- the padded table reported `h = 6, 7, 9, 11, 13, 17` where
     the truth is `h = n-1` by a factor of `5.3e3` to `2.5e4`.
@@ -206,14 +206,12 @@ def stage_argmax(ns, q=2, verbose=True):
 
 
 def stage_retraction(ns, q=2, verbose=True):
-    """ The padded-argmax artefact, measured so the retraction is a number.
+    """ The padded-argmax artefact, measured.
 
-    This family recorded `additive argmax h = n/4 + 1 exactly for n = 20..64`
-    in the mixed sector, tagged `[V]`, and drew from it the conclusion that
-    complete is "the cleanest possible demonstration" that the additive and
-    relative dominant-label claims differ.  Both the measurement and the
-    conclusion are withdrawn: the table was read off `phase1.sweep_n`'s PADDED
-    array at a depth past where most rows had stopped.  The true argmax is
+    The padded array `phase1.sweep_n` returns gives the spurious `additive argmax
+    h = n/4 + 1 exactly for n = 20..64` in the mixed sector when read at a
+    depth past where most rows have stopped.  It is not evidence that the
+    additive and relative dominant-label claims differ.  The true argmax is
     `h = n-1` -- the SAME label the relative readout picks -- at every depth
     from `T = 2`.
     """
@@ -412,7 +410,7 @@ def mixed_slope(n, q, lo=1e-9, hi=1e-13):
     (T - T_0)`, by a RELATIVE-weighted least squares of `B(T) = eps_a/lam^T`
     against `a + bT` on the window `eps_a in (hi, lo)`.
 
-    THE WINDOW IS PART OF THE MEASUREMENT AND IT MOVED (2026-09-01).  It was
+    THE WINDOW IS PART OF THE MEASUREMENT.  A window
     `eps_a in (1e-13, 1e-5)`, whose upper end is still inside the two-mode
     form's own error: the neglected term is `O((T delta)^2)` and the residual
     there tracked the splitting `delta` (`1.9e-2` at `n = 16`, where `delta` is
@@ -558,7 +556,7 @@ def stage_mixed(ns, qs=(2, 3), verbose=True):
         scale differently in kind in this sector.  Measured
         `T(eps_a = 1e-3) = 173, 274, 379, 595` at `n = 16, 24, 32, 48`.
 
-    `b` IS NOW DERIVED, `T_0` IS STILL `[F]` (2026-09-01).  The shape is `[D]`
+    `b` IS DERIVED, `T_0` IS `[F]`.  The shape is `[D]`
     from the rank-2 structure and `[V]` by the local-rate identity.  The slope
     is `[D]` too, by a two-level tunnelling argument on this sector's cluster
     (`mixed_eigenvector.b_tunnelling`, `stage_tunnelling`, `stage_b_derived`):
@@ -642,10 +640,9 @@ def stage_strong_max(ns, q=2, verbose=True):
     from `T = settles_at_T` on (`stage_argmax`'s own field: `T = 25/44/64/109`
     at `n = 16/24/32/48`) -- before that the true same-sign max sits at a
     DIFFERENT weight and the old `h = 0` propagation was a LOWER BOUND on the
-    sector, not its value.  So the cross-sector comparison used to read
-    `mixed_curve` against a lower bound from `T = 1`.  Auditor finding
-    F-C1.5/F-C1.9(3): `reference/additive.json:strong_max[n=48]
-    .mixed_wins_from_T` was recorded `1` where the true value is `2`, and at
+    sector, not its value.  Comparing
+    `mixed_curve` against such a lower bound from `T = 1` is wrong:
+    `reference/additive.json:strong_max[n=48]
     `n = 64, 80` (added to this grid here) it is `8` and `6` respectively --
     the same-sign sector genuinely attains the additive strong max at
     `T = 1..7` when `n = 64`.  **Blast radius: that field only** -- mixed
@@ -717,7 +714,7 @@ def stage_strong_max(ns, q=2, verbose=True):
 def stage_conditioning(ns, q=2, verbose=True):
     """ Section C 2.3b asks for `C/A` beside every number this notion
     produces, and `C` is NOT OBTAINABLE by a route this project licenses --
-    that is a named open hole in `PATTERN.md`, with the Theorist, not a detail
+    that is a named open hole in `PATTERN.md`, not a detail
     to substitute a proxy for.  So: report `A`, report the rank `r` and the
     `g_out(r)` that justifies it, and say plainly what is missing.
 

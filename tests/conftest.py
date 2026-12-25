@@ -1,7 +1,7 @@
 """
 Shared test harness.
 
-GREENFIELD, NOT A PORT.  Upstream has 420 tests but no harness: its
+GREENFIELD, NOT A PORT.  The earlier implementation had tests but no harness: its
 `conftest.py` is four lines of `sys.path` munging, every test file re-derives
 its own `q`, tolerances and label generators, and slow paths are gated by ad-hoc
 environment variables.  This file exists so we do not reproduce that.
@@ -88,9 +88,9 @@ def isolate_cache(tmp_path, monkeypatch):
     """ Point any cache at a per-test temporary directory.
 
     Autouse and unconditional: a test that reads a value another test wrote is
-    not a test.  Upstream had no such isolation and one of its tests gates
-    against a stored pickle that predates its current solvers, which is how an
-    unreproducible binary silently became an oracle.
+    not a test.  Without such isolation a test can gate
+    against a stored pickle that predates the current solvers, which is how an
+    unreproducible binary silently becomes an oracle.
     """
     monkeypatch.setenv('RQC_CACHE_DIR', str(tmp_path / 'cache'))
     monkeypatch.setenv('RQC_REFERENCE_DIR', str(tmp_path / 'reference'))

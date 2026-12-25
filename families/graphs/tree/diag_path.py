@@ -4,9 +4,9 @@
 L(theta)=ln rho(theta) from prediction_s.MAP (window chain, D=1).  Parametric Legendre:
   c(theta)=L'(theta), y(theta)=theta L' - L - ln2, theta*(y)=theta.
 CLI: python diag_path.py grid          # L(theta) grids, all (q,w), cached
-     python diag_path.py tables        # task 1 tables
-     python diag_path.py exact         # task 2
-     python diag_path.py model         # task 3
+     python diag_path.py tables        # the summary tables
+     python diag_path.py exact         # exact comparison
+     python diag_path.py model         # model
 Outputs: results/diag_path/ (gitignored).
 """
 import os, sys, time, json

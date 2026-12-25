@@ -4,8 +4,6 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 
-%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
-%% so fragments can be \input into a master document without collision.
 \providecommand{\cE}{\mathcal{E}}
 \providecommand{\cK}{\mathcal{K}}
 \providecommand{\ket}[1]{\left|#1\right\rangle}
@@ -27,22 +25,21 @@
 
 \begin{document}
 \maketitle
+\sloppy
 
 \paragraph{Status tags.} As in \texttt{approximations.tex}:
 \textbf{[DERIVED]} proved here from stated assumptions; \textbf{[VERIFIED]}
-checked numerically, range stated; \textbf{[GUARD]} recorded as reported, not
-established or re-derived here; untagged sentences are definitions or
-arithmetic.
+checked numerically, range stated; \textbf{[GUARD]} recorded, not
+established here; untagged sentences are definitions or
+arithmetic. \textbf{A2} (i.i.d.\ layers) and \textbf{A7} (restriction to one ergodic
+class) are assumption labels of \texttt{convergence\_reductions.tex}.
 
-\begin{quote}
-\textbf{[GUARD]}, as given by the user: ``a lightcone argument shows that any
-graph needs depth sufficient for information to travel between any pair of
-nodes,'' hence the program seeks graphs as geometrically local as possible
-while still having exponential-size lightcones (binary trees first). This
-document does not re-derive that sentence in general; it derives the specific
-instance the project's kernels support (\S\ref{sec:setup}--\ref{sec:bound}) and
-is explicit about what is proved versus asserted.
-\end{quote}
+The motivating heuristic is that any graph needs depth sufficient for information to
+travel between any pair of sites, which directs attention to graphs that are as
+geometrically local as possible while still having exponentially large lightcones
+(binary trees first). This document derives the instance of that heuristic that the
+label kernels support (\S\ref{sec:setup}--\ref{sec:bound}) and separates what is
+proved from what is estimated.
 
 \section{Setup: the causal lightcone under \texorpdfstring{$\texttt{edge\_averaged}$}{edge\_averaged}}
 \label{sec:setup}
@@ -51,7 +48,7 @@ Fix a graph $G=(V,E)$, $|V|=n$. \texttt{LAYER\_RULE = edge\_averaged}
 (\texttt{shared/registry.py}) means: layer $t$ draws an edge $e_t\in E$
 uniformly at random, independently across $t$ (\textbf{A2}), and applies one
 Haar-random two-site gate on $e_t$; every other site is acted on by identity.
-This is the layer rule of every \texttt{families/graphs/*} cell.
+This is the layer rule of every circuit family under \texttt{families/graphs/}.
 
 \paragraph{The per-edge label kernel is exactly two-site local.} Work in the
 mixed sector's label chain: a label is a support pattern $x\subseteq V$,
@@ -151,7 +148,7 @@ ball only rarely.
 covered'']\label{rem:coverage}
 Write $q_T:=\Pr_H[R_T(x)\ne V]$, the probability that the causal lightcone has
 \emph{not} covered the whole graph by depth $T$ --- the quantity
-\S\ref{sec:setup} of the task asked to be bounded against. For a single fixed
+one would naturally want to bound against. For a single fixed
 witness $y\ne x$ ($k=1$), $\{y\notin R_T(x)\}\subseteq\{R_T(x)\ne V\}$, so
 $p_y(T):=\Pr_H[y\notin R_T(x)]\le q_T$ for every $y$: Thm.~\ref{thm:edgeavg}
 proves a bound in terms of $p_y(T)$, a quantity \emph{dominated by} $q_T$, not
@@ -198,18 +195,17 @@ neglects correlations between successive draws and, for non-vertex-transitive
 graphs, the specific path taken} --- it is a first-passage estimate, not a
 proof, and it is exactly the heuristic the Monte Carlo
 (\texttt{families/graphs/lightcone/}) is checking. \textbf{The asymptotic
-forms in the table below are leading order only.} At the $n\le20$--$64$ range
-where \texttt{additive\_strong} is measured, the family's own finite-$n$
-Monte Carlo cover time (\texttt{families/graphs/lightcone/README.md},
-\texttt{results/lightcone\_cover.json}, worst-site cover $\max_s\mathbb
-E[C(s)]/n$, 2000 samples/point) is the right comparator, \textbf{not} the
-asymptotic constant --- e.g.\ prism's own finite-$n$ curve is only
-$4.59$ at $n=16$, far below the $n/4=4$ its $\Theta(n^2)$ asymptote would
-extrapolate to at $n=16$ by coincidence but diverges from immediately after
-(\S\ref{sec:epidemic}, Remark~\ref{rem:prismopen}).
+forms in the table below are leading order only.} In the range $n\le20$--$64$
+where the strong additive depth is measured, the family's own finite-$n$
+Monte Carlo cover time (\texttt{families/graphs/lightcone/README.md};
+worst-site cover $\max_s\mathbb E[C(s)]/n$, 2000 samples/point) is the right comparator, \textbf{not} the
+asymptotic constant: e.g.\ prism's finite-$n$ value is
+$4.59$ at $n=16$, above the leading-order $n/4=4$
+(Remark~\ref{rem:prismopen}).
 
 \begin{center}
-\begin{tabular}{lll}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lp{0.29\textwidth}p{0.43\textwidth}}
 \toprule
 family & $\delta(s)$, $|E|$ & $T/n$ prediction \\
 \midrule
@@ -224,7 +220,7 @@ bounded-degree expander & $\delta(s)\approx d\min(s,n{-}s)$, $|E|=nd/2$ &
 tree (bottleneck path) & $D=\log_2n$ specific single edges, $|E|\approx n$ &
   $\approx n\log_2n$, so $T/n\to c\ln n$, $c=1/\ln2\approx1.443$ \\
 prism/ladder & $\delta(s)\approx3$ (bounded), $|E|\approx1.5n$ &
-  $\approx n^2/4$, so $T/n\to n/4$ \\
+  $\approx n^2/4$, so $T/n\to n/4$ (rough; see Remark~\ref{rem:prismopen}) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -246,13 +242,14 @@ per-family and not a single formula). Ladder: $n/2$ rungs, $|E|\approx1.5n$,
 boundary $\approx3$ throughout, $\sum_{s=1}^{n/2}|E|/3\approx n^2/4$.
 
 \begin{center}
-\begin{tabular}{lrrrl}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lp{0.13\textwidth}p{0.25\textwidth}p{0.17\textwidth}l}
 \toprule
-family & asymptotic $T/n$ & finite-$n$ MC cover$/n$ & measured $T/n$ & ratio (meas./MC) \\
+family & asymptotic $T/n$ & Monte Carlo cover$/n$, fit & measured $T/n$ & ratio (meas./MC) \\
 \midrule
 cycle & $\to n/2$ & $n=8,12,16$: MC-fit $R^2(n){=}1.000$ & $n=8,12,16$ &
   $4.91\to3.90$, falling \\
-prism & $\to n/2$ (\emph{not} $n/4$; see below) & $n=6..16$: $R^2(n){=}1.000$ &
+prism & $\to n/4$ & $n=6..16$: $R^2(n){=}1.000$ &
   $n=6..16$ & $4.92\to3.60$, falling \\
 star & $\to\ln n$ & $n=6..24$: $R^2(\ln n){=}0.995$ & $n=6..24$ &
   $4.63\to3.36$, falling \\
@@ -264,8 +261,8 @@ complete & $\to\ln n$ & $n=64,128$: $R^2(\ln n){=}0.998$ & $n=64,128$ &
 \end{tabular}
 \end{center}
 
-\textbf{[VERIFIED]}, generator \texttt{families/graphs/lightcone/analyze.py},
-data \texttt{results/lightcone\_cover.json}. Four families (cycle, prism,
+\textbf{[VERIFIED]}, generated by \texttt{families/graphs/lightcone/analyze.py}
+from the Monte Carlo of \texttt{lightcone\_cover.py}. Four families (cycle, prism,
 star, random\_regular) cluster at ratio $\approx3.4$--$4.9$ over this range,
 falling by about the same relative amount each; complete's ratio ($2.5$--$2.75$)
 is measured only at $n=64,128$ and is falling similarly. \textbf{None of the
@@ -276,72 +273,50 @@ shared, slowly-shrinking local-mixing factor that these families track
 together; a common asymptotic ratio in the $2$--$3$ range as $n\to\infty$ is
 not excluded by the data checked here, and is not established by it either.
 
-\begin{remark}[prism's asymptote is $n/2$, not $n/4$ --- and is not reached by
-$n=20$]\label{rem:prismopen}
-\textbf{Correction, made against the Monte Carlo.} This section's earlier
-version compared prism's measured $T/n$ against the crude bounded-frontier
-estimate $n/4$ (\S\ref{sec:epidemic}'s hand-derivation, $\delta(s)\approx3$
-throughout) and against the expander estimate $\ln n$, and read the mismatch
-as prism behaving like an expander despite its geometric locality. That
-comparison used the \emph{asymptotic leading term} at $n\le20$, where it has
-not remotely kicked in. The Monte Carlo
-(\texttt{families/graphs/lightcone/README.md},
-\texttt{results/lightcone\_cover.json}) fits prism's worst-site cover$/n$
-against $\ln n$, $\sqrt n$ and $n$ over $n=6..128$ and finds
-$\textbf{linear in }n$ the clean winner ($R^2(n)=1.0000$, against $R^2(\ln
-n)=0.847$) --- prism is in the \emph{same} scaling class as the cycle
-(cover time $\sim n^2$, i.e.\ $T/n\to c\cdot n$; the hand-derived constant
-above, $c=1/4$, is one candidate value of $c$, not independently confirmed),
-\textbf{not} the expander class. What made it look otherwise is that the
-finite-$n$ curve is far below any of its own asymptotic extrapolations at
-$n\le20$: the MC's own worst-site cover$/n$ is only $4.59$ at $n=16$, and
-$8.66$ at $n=32$, $16.93$ at $n=64$ --- climbing far more slowly than $n/4$
-predicts at small $n$ and only later catching up (by $n=64$ prism has already
-overtaken \texttt{tree}'s $n\ln n$ curve). \textbf{Against its own finite-$n$
-MC value (not the asymptotic form), prism's measured/MC ratio is $4.92\to3.60$
-over $n=6..16$} --- falling, and falling in step with cycle ($4.91\to3.90$),
-star, and random\_regular (table above), not anomalously. \textbf{Prism is
-not the unresolved row}; it is an instance of the general open point
-(\S\ref{sec:gap}): the measured/predicted ratio is a nontrivial,
-family-dependent, slowly-shrinking factor, and it happens to be visible early
-for prism only because its cover-time asymptote is reached slowly.
+\begin{remark}[prism: linear in $n$, with coefficient near $1/4$]\label{rem:prismopen}
+The prism (ladder) graph is in the same scaling class as the cycle, not the expander
+class: its cover time grows as $n^2$, so $T/n$ grows linearly in $n$. The Monte Carlo
+(\texttt{families/graphs/lightcone/README.md}) fits worst-site cover$/n$ over
+$n=6..128$ against $\ln n$, $\sqrt n$ and $n$, and the linear form wins
+($R^2(n)=1.0000$, against $R^2(\ln n)=0.847$). The values are $4.59$, $8.66$,
+$16.93$ and $33.25$ at $n=16,32,64,128$, that is, $0.287\,n$, $0.271\,n$,
+$0.265\,n$ and $0.260\,n$. The coefficient decreases with $n$
+towards the estimate $n/4$ of \S\ref{sec:epidemic} and is still above it at
+$n=128$ \textbf{[VERIFIED]}; its limit is not derived. At $n=64$ the prism value exceeds that of the binary tree, whose cover time
+is $\Theta(n\ln n)$. Against its finite-$n$ Monte Carlo value, the measured/predicted
+ratio of prism is $4.92\to3.60$ over $n=6..16$, falling in step with cycle
+($4.91\to3.90$), star and random\_regular (table above). So prism is one instance of
+the general open point of \S\ref{sec:gap}: the ratio of measured depth to cover time
+is a family-dependent, slowly shrinking factor.
 \end{remark}
 
-\paragraph{2026-09-03 (overnight): tree data against the heuristic.}
-The incomplete binary tree ($d=2$, bounded degree $3$, diameter
-$\approx2\log_2n$) has now been measured directly, closing the row the
-table's ``tree (bottleneck path)'' derivation above only estimated.
-\texttt{additive\_strong} gates per site $T/n$, taken as the max over
-sectors and over single-zero sites (\texttt{families/graphs/tree/results/}
-\texttt{exact\_addstrong\_maxsite.json}, exact for $n=4..16$;
-\texttt{rank8\_maxsite\_n*.json}, rank-8 for $n=17..21$): $13.1$ ($n=4$),
-$24.6$ ($8$), $30.3$ ($12$), $34.1$ ($16$), and $\approx35$ at $n=20$--$21$.
-\textbf{[VERIFIED exact to $n=16$}; rank-8 beyond agrees with exact to
-$0.7\%$ at $n=16]$.
+\paragraph{Tree data against the heuristic.}
+The incomplete binary tree ($d=2$, maximum degree $3$, diameter
+$\approx2\log_2n$) is measured directly, where the ``tree (bottleneck path)''
+derivation above only estimates. The strong additive depth in gates per site $T/n$,
+taken as the maximum over sectors and over single-zero sites (exact for $n=4..16$;
+rank-8 eigenmode truncation for $n=17..21$;
+\texttt{families/graphs/tree/}), is $13.1$ ($n=4$), $24.6$ ($8$), $30.3$ ($12$),
+$34.1$ ($16$), and $\approx35$ at $n=20$--$21$. \textbf{[VERIFIED} exact to $n=16$;
+rank-8 agrees with exact to $0.7\%$ at $n=16$\textbf{]}.
 
-The mixed sector dominates at every $n$ measured, its lead over the
-same-sign sector rising from $1.1\times$ to $1.9\times$ over $n=5..16$, and
-its true argmax over all $2^n$ labels (\texttt{results/argmax\_check.json},
-exhaustive Method A) is a single-zero label, within $0.7\%$ of the
-max-over-sites probe value at $n=8,10,12$ \textbf{[VERIFIED by exhaustive
-search]}. The same-sign sector's own argmax is different in kind ---
-``all zeros except one leaf'' --- and sits $1.4$--$1.7\times$ above the
-single-zero probe; this only matters for weak notions that restrict to the
-same-sign sector, since mixed dominates the family-level max throughout.
+The mixed sector dominates at every measured $n$, its lead over the same-sign sector
+rising from $1.1\times$ to $1.9\times$ over $n=5..16$, and its maximising label among
+all $2^n$ is a single-zero label, within $0.7\%$ of the maximum-over-sites value at
+$n=8,10,12$ \textbf{[VERIFIED by exhaustive search]}. The same-sign sector's maximising
+label is different in kind (``all zeros except one leaf'') and sits $1.4$--$1.7\times$
+above the single-zero value; this matters only for weak notions, which are restricted
+to the same-sign sector.
 
-Against the Monte Carlo cover time (\texttt{families/graphs/lightcone/}
-\texttt{results/lightcone\_cover.json}, via
-\texttt{figures/lightcone\_vs\_measured.py}) the tree's measured/predicted
-ratio is $4.3$ (near the other families' small-$n$ range) falling to $4.0$
-at $n=20$ --- the same falling band every other family in this document
-shows ($3.1$--$4.0$ here; complete lower still at $2.5$). In absolute terms
-the tree sits $\approx1.8\times$ above \texttt{random\_regular} at equal
-$n$, matching what the root-bottleneck heuristic predicted, and it sits
-\emph{above} the cycle for every $n\le16$ measured even though the tree's
-cover time is $\Theta(\ln n)$ against the cycle's $\Theta(n)$ ---
-consistent with the crossover not yet having been reached; the Monte Carlo
-places it near $n\approx30$--$40$ \textbf{[GUARD: not yet observed directly
---- extrapolated from the fitted curves, not measured past $n=16$]}.
+Against the Monte Carlo cover time (\texttt{figures/lightcone\_vs\_measured.py}), the
+tree's measured/predicted ratio is $4.3$ (near the other families' small-$n$ range)
+falling to $4.0$ at $n=20$, the same falling band as the other families here
+($3.1$--$4.0$; complete is lower still at $2.5$). In absolute terms the tree sits
+$\approx1.8\times$ above \texttt{random\_regular} at equal $n$, as the root-bottleneck
+heuristic predicts, and above the cycle at every measured $n\le16$, although the tree's
+cover time per site is $\Theta(\ln n)$ against the cycle's $\Theta(n)$. The Monte Carlo
+places the crossover near $n\approx30$--$40$ \textbf{[GUARD}: extrapolated from fitted
+curves, not measured past $n=16$\textbf{]}.
 
 \section{What the bound does not give}
 \label{sec:gap}
@@ -354,9 +329,9 @@ nothing about:
 \item \textbf{The rate after the lightcone closes.} Once $R_T(x)=V$ with high
 probability, the row $\cK^T(b,\cdot)$ can still be far from $\pi$; the further
 decay is governed by the spectral gap of the label chain, not by coverage. This
-is exactly the amplitude/rate machinery of \texttt{approximations.tex}
-(PATTERN 13--21), and it is the entire content of the gap between the
-finite-$n$ Monte Carlo cover time and the measured \texttt{additive\_strong}
+is the subject of the amplitude and rate analysis of
+\texttt{approximations.tex}, and it is the entire content of the gap between the
+finite-$n$ Monte Carlo cover time and the measured strong additive
 $T/n$ in \S\ref{sec:epidemic}: a measured/MC ratio $\approx3.4$--$4.9$,
 common across cycle, prism, star and random\_regular and falling slowly
 with $n$ (complete: $2.5$--$2.75$, at larger $n$), \textbf{not} constant and
@@ -367,7 +342,8 @@ guarantees the same-sign and mixed label chains are similar (identical
 spectra), so the \emph{rate} half of the gap is sector-independent; nothing
 here says whether the coverage-heuristic's mean-field boundary
 $\delta(s)$ is even the right object once correlations across boundary
-edges are accounted for (Lem.~\texttt{lem:equivariance} gives the exact
+edges are accounted for (Lemma \texttt{lem:equivariance} of
+\texttt{convergence\_reductions.tex} gives the exact
 symmetry-reduced chain for $S_n$-symmetric families, which \emph{would}
 let the mean-field approximation of \S\ref{sec:epidemic} be checked exactly
 rather than by Monte Carlo, for those families only --- not attempted here).
@@ -376,7 +352,7 @@ witness $p_y(T)\le q_T$ (Remark~\ref{rem:coverage}). Closing that gap --- a
 genuine union/coupling argument over the witness set --- is open.
 \end{itemize}
 
-The honest summary: \S\ref{sec:bound} proves an onset depth is necessary;
+In summary, \S\ref{sec:bound} proves an onset depth is necessary;
 \S\ref{sec:epidemic} predicts its order and, for four of six families, a
 constant that is testable now; \S\ref{sec:gap} is the reminder that the
 \emph{measured} $T/n$ is answering a different, harder question (mixing, not

@@ -33,7 +33,7 @@ Nothing in it is fitted.  It SUPERSEDES `eq:current` -- the row
 `figures/pm_series.addstrong_depth_form` implements -- which carries a fitted
 amplitude inside its `O(1)` remainder and an explicit `-corr/n` term.  **The
 `-corr/n` term must NOT be added on top of this one**: the exact `Lam` at
-`q^2(1 - 1/n)` already contains it (Theo, T23 verification).
+`q^2(1 - 1/n)` already contains it.
 
 THE UNIT, SAID AT EVERY RECORD RATHER THAN IMPLIED.  `prop:add` of
 `theory/convergence_notions.tex` settles it: the additive error is
@@ -109,9 +109,9 @@ LAYERS = 'layers (depth)'
 #: the form is WORST; recording them is `PATTERN.md` 2.2's "record the range,
 #: do not pad it", read in the direction that keeps the bad end visible.
 #:
-#: `80` added 2026-08-31 (night): it is the TOP OF THE VERIFIED RANGE --
+#: `80` is on the grid: it is the TOP OF THE VERIFIED RANGE --
 #: `crosssector.identified_range('additive_strong')['n_max']` -- and the grid
-#: stepped `64 -> 128` over it, so the largest point this series could draw as
+#: a grid that steps `64 -> 128` over it would limit the largest point drawn as
 #: the notion rather than as a lower bound was `64`, for a grid reason.
 DEEP_SIZES = (4, 6, 8, 10, 12, 14, 16, 32, 64, 80, 128, 256, 512, 1024, 2048,
               4096)
@@ -463,7 +463,7 @@ def gate_koenigs(qs=DEEP_QS, tol=1e-13):
     branch, on the overlap `1 < v < q^2/2` where both are defined.
 
     `ladder.log_Lam` has been in this family since the same-sign ladder and is
-    gated there against the upstream ablation; `log_Lam_boundary` is new code
+    gated there against reference data; `log_Lam_boundary` is new code
     for a region that one refuses.  Comparing them where they overlap is the
     only check available that does not re-derive the linearizer.
     """
@@ -520,7 +520,7 @@ def gate_overlap(ns=OVERLAP_SIZES, q=2, epss=OVERLAP_EPSS):
 
     layers.  A fixed tolerance would either pass everything at large `eps` or
     fail everything at small `eps`; this one scales with both the floor and
-    the target, which is what makes each cell a real comparison.  `OVERLAP_
+    the target, which is what makes each family a real comparison.  `OVERLAP_
     MARGIN` of headroom sits on top and the measured ratio is recorded per
     cell, so a reader sees how tight it is rather than that it passed.
 
@@ -755,7 +755,7 @@ def record(rows, **kw):
     """ One row.  `sector='mixed'` is the SECTOR THE CURVE WAS PROPAGATED IN
     and is not a claim about the notion: `additive_strong` is the max over
     BOTH sectors, and whether this mixed curve attains it is the CROSS-SECTOR
-    step, which has its own range and is stamped on every row below (F55).
+    step, which has its own range and is stamped on every row below.
 
     `q != 2` rows get `cross_sector = 'not applicable'` rather than a range:
     the same-sign sweep is `q = 2` only, so there is nothing to compare
@@ -953,7 +953,7 @@ def stage_sweep(q=2, ns=DEEP_SIZES, epss=DEEP_EPSS):
     # once the n=4096 build is warm -- a 4x spread on the same work, so
     # `cap.predict` reports a COST MODEL MISS on the warm runs and that is the
     # safe direction.  Do not lower it to the warm number: the cold number is
-    # the one a fresh session pays.  q=2 is the slow q because `deep_smax`
+    # the one a fresh process pays.  q=2 is the slow q because `deep_smax`
     # scales like 1/ln(1/lam_*), 3x longer at q=2 than at q=5.
     tok = cap.predict(f'addstrong_deep sweep q={q}, {len(ns)} sizes, '
                       f'{len(epss)} targets', 70.0, ns=ns[-1])

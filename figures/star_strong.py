@@ -1,7 +1,6 @@
 """graphs/star, q = 2, strong notions: exact data against the theory.tex boxed laws.
 
-Why: the status chart's strong cells were stale at n = 40 although exact data
-exist to n = 256 (full max over all labels) and, at the single row b* =
+Exact data exist to n = 256 (full max over all labels) and, at the single row b* =
 (hub 1, leaf weight n-2), to n = 480.  This is the plot of that data against
 the boxed laws; nothing is fitted.
 
@@ -324,6 +323,7 @@ def main():
     fig.legend(handles=handles, loc='upper center', bbox_to_anchor=(0.5, 0.905), ncol=3,
                fontsize=8.5, framealpha=.95, title='$q=2$, mixed sector, edge-averaged layers',
                title_fontsize=8.5)
+    os.makedirs(HERE, exist_ok=True)
     fig.savefig(f'{HERE}/star_strong.png', dpi=150)
     print(f'-> {HERE}/star_strong.png')
 

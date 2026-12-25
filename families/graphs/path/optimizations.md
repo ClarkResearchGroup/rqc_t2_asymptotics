@@ -1,19 +1,10 @@
-# Optimizations — Path graph
+# Optimizations: path graph
 
-*Short. Current. A summary of what was done and why it works — not a record of
-how it was arrived at. That belongs in `working_notes.md`.*
-
-**Family-specific tricks only.** Anything that would help another family is in
-the wrong file: promote it to the shared optimization notes and leave a pointer,
-or the same trick gets independently rediscovered in seven folders and
-re-audited seven times.
-
-Entry format — keep each to a few lines:
-
-> ### <name of the trick>
-> **What:** one line.
-> **Why it works:** the structural fact it exploits (usually a symmetry).
-> **Speedup:** measured, with the instance it was measured on.
-> **Costs:** what it gives up — precision, generality, readability.
-
-Nothing recorded yet.
+### Closed forms instead of `2^n` eigensolves
+**What:** the spectrum is given by subset sums of `n-1` single-particle levels
+(`spectrum.py`), and the dominant eigenvectors are explicit functions of the
+label (`wall_form.py`, `mixed_form.py`).
+**Why it works:** in the domain-wall basis the chain is a free-fermion problem.
+**Speedup:** the gap needs no eigensolve at any `n`; the same-sign eigenvector
+costs `O(n)` per label.
+**Costs:** explicit eigenvectors are written only for the one-wall modes.

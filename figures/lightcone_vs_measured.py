@@ -16,7 +16,7 @@ number) vs `n`, all families on one axis, to show whether the ratio is
 converging to a common constant. Horizontal guide at the mean of each
 family's LAST (largest-n) plotted ratio.
 
-Reads (never writes) two upstream artefacts:
+Reads (never writes) two input files:
   * `families/graphs/lightcone/results/lightcone_cover.json` -- MC curves
     (`results[fam]` = list of `{n, worst_site_cover_mean,
     worst_site_cover_sem, ...}`, one row per simulated `n`; units are
@@ -300,6 +300,7 @@ def main():
 
     fig.tight_layout()
     out_png = f'{ROOT}/figures/lightcone_vs_measured.png'
+    os.makedirs(os.path.dirname(out_png) or '.', exist_ok=True)
     fig.savefig(out_png, dpi=170, bbox_inches='tight')
 
     out_json = f'{ROOT}/figures/lightcone_vs_measured.json'

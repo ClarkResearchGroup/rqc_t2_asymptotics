@@ -148,7 +148,7 @@ def eigh_mode(n, q, parity, j=1):
     """ The `eigh` route: `v = phi/sqrt(Pi)`, in logs, WITH ITS OWN REFUSAL
     BOUND.
 
-    `_agents/correctness-auditor/notes.md` C1 class 2, as validated there on a
+    As validated on a
     reversible birth-death chain with exactly this shape of `pi`: an eigenvector
     entry `O(n)` nats below the vector's own norm is noise, and
     `rel_bound(i) = 2 eps_mach ||phi|| / |phi_i|` tracks the true relative error

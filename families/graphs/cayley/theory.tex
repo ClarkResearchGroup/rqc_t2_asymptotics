@@ -1,75 +1,41 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb}
 \usepackage[margin=1in]{geometry}
-\usepackage{booktabs}
-\usepackage{bm}
-\usepackage{multirow}
 
-\providecommand{\Err}{\operatorname{Err}}
-\providecommand{\eps}{\varepsilon}
-\providecommand{\TVD}{\operatorname{TVD}}
-
-\title{Cayley graphs (\texttt{graphs/cayley}): statement of results}
+\title{Cayley graphs of symmetric groups (\texttt{graphs/cayley}): status}
 \date{}
 
 \begin{document}
 \maketitle
+\sloppy
 
-%% ===================================================================
-%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
-%% before editing.  Section 1 is the table, Section 2 the boxes,
-%% Section 3 the derivations, Section 4 the accuracy.
-%% ===================================================================
+\noindent \textbf{No asymptotic depth formula is given for this family.}
 
-\section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
+\paragraph{Ensemble.} The vertices are the $n=m!$ elements of $S_m$, with edges
+$g\sim gs$ for $s$ in a symmetric generating set $S$. Three sets are
+implemented: a transposition and the $m$-cycle with its inverse
+(\texttt{sym\_tc}, degree 3), star transpositions (\texttt{sym\_star}) and
+adjacent transpositions (\texttt{sym\_bubble}), both of degree $m-1$. One layer
+applies one Haar two-site gate to a uniformly random edge.
 
-The family is the generic Cayley graph $\mathrm{Cay}(G, S)$, defined in
-\texttt{families/graphs/cayley/README.md}: vertices are elements of a finite
-group $G$ given as permutations, edges $g \sim gs$ for $s \in S$ (right
-multiplication). The default instance family is the bounded-degree tower on
-the symmetric groups, $G = S_m$, with three named instances (\texttt{sym\_tc},
-\texttt{sym\_star}, \texttt{sym\_bubble}), $n = m!$.
-\texttt{LAYER\_RULE = edge\_averaged}, the same layer rule as
-\texttt{complete}, \texttt{star}, \texttt{path}, \texttt{cycle},
-\texttt{prism}, \texttt{lps}, \texttt{hypercube}.
+\paragraph{Exact data.} The strong additive depth at one fixed label is computed
+for \texttt{sym\_tc} at $n=6$ (both sectors) and $n=24$ (same-sign sector).
 
-No asymptotic results exist yet for this family -- only one exact small-$n$
-data point (\texttt{results/exact\_addstrong.json}). The table below has the
-same column headers used by every other family in \texttt{families/graphs/}
-and is left empty until a derivation lands.
+\paragraph{Spectral gap.} At $q=2$, exactly, $n(1-\lambda_1)=0.781124$ at $n=6$
+(\texttt{sym\_tc}); at $n=24$, $0.879156$ (\texttt{sym\_tc} and
+\texttt{sym\_bubble}, which give the same graph) and $0.908420$
+(\texttt{sym\_star}). Every degree-3 instance satisfies
+$0.4\le n(1-\lambda_1)\le 0.9956+3n\,2^{-n}$, by the minimum-cut bound with
+Mader's theorem and the upper bound for regular graphs
+(\texttt{theory/gap\_lower\_bound.tex}: \texttt{cor:glmincut},
+\texttt{thm:glupper}).
 
-\begin{center}
-\begin{tabular}{lll}
-\toprule
-\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
-\midrule
-\multicolumn{2}{l}{spectral gap} & --- \\
-\midrule
-\multicolumn{2}{l}{anticoncentration} & --- \\
-\midrule
-\multirow{3}{*}{weak}
-  & additive   & --- \\
-  & measurable & --- \\
-  & relative   & --- \\
-\midrule
-\multirow{3}{*}{strong}
-  & additive   & --- \\
-  & measurable & --- \\
-  & relative   & --- \\
-\bottomrule
-\end{tabular}
-\end{center}
+\paragraph{Large $m$.} \texttt{sym\_star} and \texttt{sym\_bubble} have growing
+degree and satisfy the expansion condition of \texttt{thm:gluniv} and
+\texttt{thm:glamp}, given the known adjacency gaps of the two generating sets. Hence $n(1-\lambda_1)\to 6/5$ and the leading-mode weight at
+the all-zero label satisfies $c_1/n\to 3/4$ as $m\to\infty$. These limits are
+not tested numerically: $m=4$ is far from them.
 
-\section{Asymptotic forms in full}
-
-Nothing yet.
-
-\section{Where did the asymptotic formulas come from?}
-
-Nothing yet.
-
-\section{How accurate are they?}
-
-Nothing yet.
+\paragraph{Details.} \texttt{README.md} in this folder.
 
 \end{document}

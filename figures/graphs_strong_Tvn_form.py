@@ -76,7 +76,7 @@ for path relative_strong): ratio last/first of those 4 > 1.1 growing,
 
     python figures/graphs_strong_Tvn_form.py
 
-OUTPUT (2026-10-22 run; regenerate by running the script)
+OUTPUT (regenerate by running the script)
     [gate] path_strong() vs end-row/mixed files, n=5..30 (18 pts): max |ratio-1| = 0.0e+00
     [gate] path rank-2 model vs path__additive_strong__mixed__formula.json at n=[4, 6, 8, 10, 12, 16, 24, 32]: max |T/T_json-1| = 0.0e+00
     [gate] cycle Monte-Carlo E|u_1^mix| (n>=19, 1e+06 samples): max SE effect on T = 0.057 layers
@@ -510,6 +510,7 @@ def main():
     fig.suptitle('graphs/cycle and graphs/path, strong notions: claimed form vs exact data  '
                  '(row a: log n axis; row b: linear axes; $q=2$, edge-averaged layers, 1 gate per layer)',
                  fontsize=10.5, y=.985)
+    os.makedirs(HERE, exist_ok=True)
     fig.savefig(f'{HERE}/graphs_strong_Tvn_form.png', dpi=150)
     tab = fmt_table()
     print(tab)

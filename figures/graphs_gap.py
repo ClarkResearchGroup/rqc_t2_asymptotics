@@ -37,7 +37,7 @@ float64 floor and are tagged 'floor'.
 
     python figures/graphs_gap.py
 
-OUTPUT (2026-10-21 run; regenerate by running the script)
+OUTPUT (regenerate by running the script)
     [note] cycle reference g_out rows: n=4..24, status ['[D]', '[V]']; max |one_minus_lambda_1 - closed| = 0.0e+00.  Rows n>12 are closed-form only.
     [gate] cycle: written-out closed form vs spectrum.lambda_1, n=4..64: max |diff| = 3.1e-15
     [form] cycle: n(1-lambda_1) at n=8,16,32,64,1000 = 0.521793, 0.430744, 0.407704, 0.401927, 0.400008   limit 0.4
@@ -234,6 +234,7 @@ def main():
     fig.suptitle(r'spectral gap of graphs/cycle and graphs/path: closed form vs dense '
                  r'eigenvalues, $q=2$ (dense data reach $n=12$ / $n=10$ only)',
                  fontsize=10.5, y=.985)
+    os.makedirs(HERE, exist_ok=True)
     fig.savefig(f'{HERE}/graphs_gap.png', dpi=150)
     lo, hi, st, dev = gout_rows()
     print(f'[note] cycle reference g_out rows: n={lo}..{hi}, status {st}; '

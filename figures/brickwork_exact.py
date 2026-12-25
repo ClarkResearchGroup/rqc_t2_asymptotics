@@ -144,5 +144,6 @@ if __name__ == '__main__':
         fontsize=8.5, loc='upper left', framealpha=.95)
     fig.tight_layout()
     out = f'{ROOT}/families/brickwork/figures/brickwork_exact.png'
+    os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     fig.savefig(out, dpi=170)
     print('wrote', out)

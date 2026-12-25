@@ -19,11 +19,12 @@ It holds while θ* < μ: y < 3.8 (q=4), y < 4.3 (q=3). At q=2 the window
 tail rate is below μ for w >= 5, so there is no edge at finite y. c(y) is
 converged in window size w: to 5 digits at q=4 by w=5; at q=2 the w=6
 values are 0.014-0.026% below the w -> infinity limit (w <= 10,
-`cw_*.py`). Bath depth D matters at q=2 only (`cw_depth.py`): c is
+`exploration/cw_*.py`). Bath depth D matters at q=2 only (`cw_depth.py`): c is
 not monotone in D (6.507, 6.421, 6.453 at D=1,2,3, y=0.25), and an
 additive extrapolation gives c(0.25) = 6.47 ± 0.01 and c(0.5) = 7.31 ±
 0.01, i.e. 0.5-1.4% below D=1. At q=4, D moves c by <= 0.05%. So the q=2
 c values carry about 1% model uncertainty.
+The tables below are at D=1, w=6; `theory.tex` quotes q=2 at D=4.
 
 | q | v* | s* | c(0.5) | c(1) | c(2) | θ*(1) |
 |---|---|---|---|---|---|---|
@@ -129,7 +130,7 @@ and the climb is shared by all of them:
 
 Code: `leaf_theory.py`, `leaf_mc.py`, `leaf_analyze.py`.
 
-## 7. Log corrections (MC, root, h <= 13, `logcorr_*.py`)
+## 7. Log corrections (MC, root, h <= 13, `exploration/logcorr_*.py`)
 
 - **Cover time.** Fixing c = c(y) and fitting t = c h − b ln h + a over
   h = 5-13 gives b = 1.3-1.55x the Bahadur-Rao value 1/(2θ*) (q=2,

@@ -15,7 +15,7 @@ uses, so a difference between the two numbers is not an artefact of two
 interpolation rules.
 
 WHY THIS FAMILY NEEDS ITS OWN DRIVER, NOT A GENERIC ONE.  Every other
-`graphs/*` cell names one canonical graph at each `n`; `layers(n)` alone
+`graphs/*` family names one canonical graph at each `n`; `layers(n)` alone
 selects it.  `graphs/random_regular` names an INSTANCE, keyed by `(d, seed)`
 (`families/graphs/random_regular/ensemble.py`'s module docstring), so this
 driver loops seeds explicitly and every row records its own `seed` -- a
@@ -26,7 +26,7 @@ QUERY ROW.  `b = (1<<n) - 2`, the rank-r driver's fixed probe
 label with bit 0 clear. Also swept: EVERY single-zero label `b_site(k) =
 ((1<<n)-1) ^ (1<<k)` for `k = 0, ..., n-1` (`b_site(0)` is exactly the default
 probe), but only at `n <= 12` -- this family is NOT vertex-transitive
-(unlike every other `graphs/*` cell but `lps`'s general instances), so
+(unlike every other `graphs/*` family but `lps`'s general instances), so
 different bit positions are genuinely inequivalent and the choice of site
 matters; the site-sweep records how much.
 

@@ -6,18 +6,18 @@ class, so the gap is a SYMMETRIC eigenproblem and ARPACK reaches it.
 
 **THIS FILE IS FAMILY-INDEPENDENT AND IS MARKED FOR PROMOTION TO
 `shared/notions.py`, ALONGSIDE (NOT REPLACING) `subdominant_modulus`.**  It
-lives here only because `shared/` is not the Implementer's to write, which is
+lives here only because `shared/` is kept family-independent, which is
 the same reason `dense.py` and `deviation.py` sit here; promoting it should be
 a move, not a rewrite.  Nothing below mentions perfect matchings.  The two
 inputs it needs are shared facts, not family facts: `A7`'s two closed classes
 per sector, and `A6`'s reversibility of ONE layer, which holds for every
 architecture in the grid (for a *product* of layers only when the layer word is
-a palindrome -- see the availability note below).  Speed-audit finding SF3.
+a palindrome -- see the availability note below).
 
 WHY.  `np.linalg.eigvals` computes the entire nonsymmetric spectrum of a
 `2^n x 2^n` matrix to return one number: measured 26.9 s (same) / 35.4 s
 (mixed) at `n = 12`, and `N -> 4N` per size makes that `~1700-2200 s` at
-`n = 14` -- on its own 15-18x the 120 s cap, and (SF7) a single LAPACK call, so
+`n = 14` -- on its own 15-18x the 120 s cap, and a single LAPACK call, so
 `budget.hard_cap` would not stop it until it finished.  Restricting to a closed
 class, gauging to the reversible form and asking ARPACK for the top few modes
 is 149-186x faster at `n = 12` and puts `n = 14` inside the cap.
@@ -76,7 +76,7 @@ from shared import kernels as K_
 STATIONARY_TOL = 1e-8
 
 #: How many modes ARPACK is asked for.  `k` bounds the unit-mode guard: with
-#: `eigsh(k)` the count can only see up to `k` near-unit modes, so F14's check
+#: `eigsh(k)` the count can only see up to `k` near-unit modes, so the check
 #: weakens from exact to "detects up to `k-1` spurious unit modes per class".
 #: The failure it exists to catch is a frozen site, which multiplies the unit
 #: eigenspace by `2^(#frozen)`, so `k = 8` keeps it comfortably above the
@@ -142,7 +142,7 @@ def _gauge(K, idx, pi):
     so scattering `x` into a full-length vector, applying `K`, and gathering
     the class entries back is the same operator on `4^n` bytes we already hold.
     Extracting the submatrix instead would cost an extra copy of up to `4^n`
-    bytes, which at `n = 14` is 2 GiB the machine does not have (SF5).
+    bytes, which at `n = 14` is 2 GiB the machine does not have.
     """
     s = np.sqrt(np.asarray(pi, float)[idx])
     if not np.all(s > 0):
@@ -259,7 +259,7 @@ def subdominant_modulus_reversible(K, n, q, sector, k=DEFAULT_K,
     BOTH ergodic classes, not `lambda_1` within the class of any one starting
     label -- and gated against it on the overlap `n <= 12` by
     `all_notions.stage_gap_gate`.  Do not substitute either for the
-    within-class quantity that `eq:gaptotvd` bounds a TVD by (audit F5).
+    within-class quantity that `eq:gaptotvd` bounds a TVD by.
 
     `detail=True` additionally returns the per-class record: the class name,
     its subdominant modulus, the self-adjointness residual, the unit-mode

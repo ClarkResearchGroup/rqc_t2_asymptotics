@@ -4,9 +4,7 @@
 how it was arrived at. That belongs in `working_notes.md`.*
 
 **Family-specific tricks only.** Anything that would help another family is in
-the wrong file: promote it to the shared optimization notes and leave a pointer,
-or the same trick gets independently rediscovered in seven folders and
-re-audited seven times.
+the wrong file: promote it to the shared optimization notes and leave a pointer.
 
 Entry format — keep each to a few lines:
 
@@ -32,10 +30,6 @@ dense layer; `n = 64` all-`h` to `T = 256` in 71 s where the dense route needs
 **Costs:** `base='weight_chain'` trades self-containedness for a per-row memo
 and is what reaches `n = 1024`.
 
-*Correction 2026-08-31 (audit SF10). The line that used to sit here — "sharing
-the memo across `h` would be 11x faster and needs 1.5 GB, so it is not done" —
-was **wrong about the resource** and is withdrawn. See the next entry.*
-
 ### Sharing the census memo across the `h` sweep, with interval eviction
 **What:** one `_census_law` memo for the whole ascending all-`h` sweep, with
 each key retired the moment `h` passes the end of its interval
@@ -49,9 +43,8 @@ already held.
 `n=48` 12.46 -> 2.67 s, **`n=64` 54.21 -> 9.36 s (5.8x)**; the recorded
 `argmax64` stage went 53.20 s -> 8.58 s. `n = 100` now runs in 70.5 s.
 **Costs:** **none measured.** Peak live memo is identical to the byte
-(0.008 / 0.070 / 0.351 GiB at `n = 32/48/64`) — the 1.5 GB in the withdrawn
-line above is the memo with *no* eviction, i.e. the union over all `h`
-(1.87 GiB measured at `n = 64`), which is never needed at once. The layer
+(0.008 / 0.070 / 0.351 GiB at `n = 32/48/64`) — without eviction the memo holds the union over all `h`
+(1.87 GiB at `n = 64`), which is never needed at once. The layer
 matrices are **bit-identical**, not merely close (`array_equal` over 264 of
 them, `q=2,3,5`, `n=4..18`, every `h`), and every numeric field of
 `reference/stab_chain.json` reproduced unchanged. The eviction is exact only

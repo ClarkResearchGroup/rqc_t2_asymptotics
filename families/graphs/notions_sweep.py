@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ADDITIVE AND MEASURABLE, WEAK AND STRONG, for the `edge_averaged` graph cells.
+ADDITIVE AND MEASURABLE, WEAK AND STRONG, for the `edge_averaged` graph families.
 
-Fills four of the columns left `--` in `theory/all_families.tex` for
+Fills four of the columns left `--` in `notes/superseded/all_families.tex` for
 `graphs/complete`, `graphs/cycle` and `graphs/path`.  `relative_strong` is
-DELIBERATELY NOT COMPUTED HERE -- it is assigned to a dedicated agent, it is in
+DELIBERATELY NOT COMPUTED HERE -- it is computed separately, it is in
 a different complexity class (`T = Theta(n)` against `Theta(ln n)`), and it is
 the one notion with no dominant-pair theorem for any family.  Asking for it
 raises rather than returning a number.
 
 WHY ONE FILE AND NOT THREE.  The only family-specific input below is
 `ensemble.layers(n)`.  Everything else -- the sector loop, the row convention,
-the readouts -- is identical across the four `edge_averaged` graph cells, and
+the readouts -- is identical across the four `edge_averaged` graph families, and
 `CONVENTIONS.md` Section 1 forbids duplicating family-independent code into
 `families/`.  It sits at `families/graphs/` because that is the scope it
 actually covers.  `graphs/star` is INCLUDED in the family table below but is
@@ -20,13 +20,13 @@ NOT run by default: its own `notions_all.py` already computes these notions by
 an orbit reduction that reaches `n = 28`, and re-deriving them densely to
 `n = 10` would be a worse number wearing the same name.
 
-OWNERSHIP.  Manager-written, cross-family.  It is not any implementer's file.
-If a family's own implementer produces a better route for its cell -- as star
+SCOPE.  Cross-family.
+If a family has a better route of its own -- as star
 did -- that route wins and this one becomes the gate it is checked against.
 
 THE THREE THINGS THAT ARE NOT BOOKKEEPING:
 
-1. **`A1` is DECLARED `True`, status `[D]`, per cell.**  `shared/notions.py`
+1. **`A1` is DECLARED `True`, status `[D]`, per family.**  `shared/notions.py`
    refuses a default, correctly.  Every layer of an `edge_averaged` family is
    ONE Haar gate on one uniformly drawn edge, drawn i.i.d. across depth, so the
    depth-`T` layer word is a single repeated letter and is trivially a
@@ -46,8 +46,7 @@ THE THREE THINGS THAT ARE NOT BOOKKEEPING:
    at five times the price, to less precision, is not a check.
 
 3. **Depth-to-reach is read off the local rate, never off a fit.**  Per the
-   user's standing decision (no curve fitting) and `STATUS.md`: the adjacent-
-   pair local rate `lam(T) = eps(T+1)/eps(T)` is watched until it plateaus, the
+   standing rule (no curve fitting): the adjacent-
    amplitude is `A = eps(T)/lam^T` read in the plateau, and depth-to-reach
    follows in closed form.  The plateau has an UPPER end as well as a lower one
    -- the local rate turns back up at the float64 floor -- so the plateau
@@ -75,7 +74,7 @@ if _ROOT not in sys.path:
 import shared.kernels as K            # noqa: E402
 import shared.notions as N            # noqa: E402
 
-#: The `edge_averaged` graph cells this file covers. `star` is listed so the
+#: The `edge_averaged` graph families this file covers. `star` is listed so the
 #: coverage is legible, and excluded from the default run for the reason in
 #: the module docstring.
 FAMILIES = ('complete', 'cycle', 'path')

@@ -11,7 +11,7 @@ independent Poisson process of rate a=q^2/(q^2+1), and the RECEDE stream
 Poisson of rate b=1-a=w1. So **front(t) is exactly a birth-death walk** with
 up-rate a, down-rate b, reflecting at 0 — no dependence on any site pattern
 behind it. Validated against a literal 2^k bit-pattern absorbing chain
-(k=8, q=2): survival curves agree to 1e-14. This makes the requested L=14,
+(k=8, q=2): survival curves agree to 1e-14. This makes an explicit L=14,
 2^14-state chain unnecessary — FPT-to-k lives entirely in a (k+1)-state
 tridiagonal generator, solved by eigendecomposition (exact, dense, instant).
 
@@ -25,7 +25,7 @@ tridiagonal generator, solved by eigendecomposition (exact, dense, instant).
 |8|8|8.24|20.54|-0.768| 13.55*/20.33 |
 |8|12|12.37|26.73|-0.761| 20.71*/26.46 |
 
-(*tree mean rows are q=2; q=8 MC means weren't quoted, quantiles match well.)
+(*tree mean rows are q=2; q=8 MC means are not listed; quantiles match well.)
 Per-edge mean (mean(k=12)/12): q=2: 1.62 (MC climb ~1.8); q=8: 1.030 (MC
 ~1.0) — good agreement, path "climb" reproduces the tree's per-edge rate.
 
@@ -45,7 +45,7 @@ s < tail rate.
 Tail rate < mu(q) at every q tested, so M(mu) is infinite everywhere — the
 naive Gamma-model target ln(a/(a-mu)) (0.55,0.95,1.25,1.99) is never
 realized; the true per-edge tail is heavier than mu(q) at all four q. This
-explains front_mc.md's q=2 sub-Gamma anomaly and predicts the same
+explains `exploration/front_mc.md`'s q=2 sub-Gamma anomaly and predicts the same
 divergence (just less visible in mean/quantile stats) at q=8.
 
 **Truncated chain (m recursion levels behind front) convergence**: mean
@@ -62,6 +62,6 @@ not for the mean.
 |8|17.23|20.54|23.69|26.73| 16.79/20.33/23.56/26.46 |
 
 q=8 matches MC to 2-3%; q=2 runs ~5% above (tree branching adds extra
-variance the bare path climb doesn't capture, consistent with front_mc.md's
+variance the bare path climb doesn't capture, consistent with `front_mc.md`'s
 "q=2 markedly non-Gamma" note — our model already reproduces the heavy tail
 qualitatively via divergence of M at mu).

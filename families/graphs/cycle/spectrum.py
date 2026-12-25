@@ -65,7 +65,7 @@ Hence, for every `n >= 4` and every `q`,
                  - [1 - 2c cos(3 pi/n)]/n              (multiplicity 4)
 
 **`graphs/path` removes ONE wall mode and the cycle removes TWO.**  That is the
-whole of the ~1.8x gap ratio the path Implementer measured: with
+whole of the ~1.8x gap ratio measured against `graphs/path`: with
 `1 - lambda_1(path, N) = [1 - 2c cos(pi/N)]/(N-1)`, the ratio is exactly
 `2(N-1)/N`, which is `1.8` at `N = 10`.  An exact consequence, not a
 coincidence, and it is the "walls come in even numbers" mechanism showing up as

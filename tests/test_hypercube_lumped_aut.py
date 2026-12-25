@@ -13,7 +13,7 @@ GATES (what is pinned, and against what).
     not label-complete there: the odd record has no such fields,
     `label_visibility` is called with an assert, and a dense label-1
     propagation shows the extra decay rate (0.92388, the k = 1 momentum-shell
-    top) that the Aut-invariant sector misses (F-hc-12).
+    top) that the Aut-invariant sector misses.
   - n = 16 b=0 curve (L1, rel, diag, all 481 depths) against the exact dense
     2^n propagation `results/exact_dense/hypercube_zero_same_n16.json` to 1e-12
     relative (skipped if that gitignored file is absent), and always against a
@@ -35,14 +35,14 @@ GATES (what is pinned, and against what).
   - the detailed-balance check has teeth (a perturbed chain fails it).
   - if `results/lumped_aut_n32.json` exists (gitignored), its headline numbers
     equal the reference values of an independent IMPLEMENTATION OF THE SAME
-    ROUTE (recorded when the route was ported).  This certifies the port, not
+    ROUTE.  This certifies the port, not
     the lumping (both share the Aut-lumped factorisation and canonicaliser);
-    the generic-route overlap at n = 32 waits on hc_z32 (F-hc-9).  Skipped,
+    the generic-route overlap at n = 32 waits on hc_z32.  Skipped,
     not failed, when absent.
   - the group: certified by `LA.group()`, which asserts order 2^m m! and edge
     preservation (a subgroup of Aut(Q_m) of full order is Aut(Q_m)).  The
     Burnside agreement inside the enum stage checks the canonicaliser and the
-    enumeration against the group used, not the group itself (F-hc-15).
+    enumeration against the group used, not the group itself.
 
 TIMING.  The n = 16 pipeline is ~1 s once numba is warm (~20 s cold compile);
 the rational check and the shared cross-checks are a few seconds.  Nothing
@@ -67,9 +67,9 @@ HC = Path(LA.__file__).resolve().parent
 DENSE_JSON = HC / 'results' / 'exact_dense' / 'hypercube_zero_same_n16.json'
 N32_JSON = HC / 'results' / 'lumped_aut_n32.json'
 
-# n = 32 reference values from the auditor's independent implementation of the
+# n = 32 reference values from a second, independent implementation of the
 # same route (own group, own oracle edge kernel, own Haar row, own
-# interpolation); recorded when the route was ported.  Rounded copy of
+# interpolation).  Rounded copy of
 # LA.REF32_SCRATCH, which the `gates` block records in full (a test below ties
 # the two together).
 REF32 = dict(
@@ -133,7 +133,7 @@ def test_n16_eigenvalues(run16):
     assert max(ev['residual']) < 1e-12 and max(od['residual']) < 1e-12
     assert all(ev['visible'])                # every listed mode is visible at b = 0
     assert ev['top'] == sorted(ev['top'], reverse=True)
-    for r in (ev, od):                       # F-hc-13
+    for r in (ev, od):                   
         assert 'Aut-invariant sector' in r['class_top_status']
         assert 'equals the class top' in r['class_top_status']      # n <= 16: verified
         assert 'CONDITIONALLY' not in r['class_top_status']
@@ -150,7 +150,7 @@ def test_class_top_status_is_conditional_at_n32():
 
 
 def test_class_top_status_per_n_parity_from_comparison(tmp_path):
-    """ F-hc-19: the status is the outcome of comparing the computed Aut-invariant
+    """ The status is the outcome of comparing the computed Aut-invariant
     top with the class top, per (n, parity).  At n = 4 odd the class top 0.7 is not
     Aut-invariant (Aut-invariant top 0.5), so the status must say NOT equal. """
     recs = {}
@@ -188,7 +188,7 @@ def test_class_top_ref_matches_spectrum_json():
 
 
 def test_odd_record_has_no_label_visibility_fields(run16):
-    """ F-hc-12: the odd query label 1 is not fixed by Aut, so c / visibility /
+    """ The odd query label 1 is not fixed by Aut, so c / visibility /
     lam_next / D1 computed in the Aut-invariant sector are not label-complete
     there and must not be recorded.  The eigenvalues are. """
     out, wd, jp = run16
@@ -216,7 +216,7 @@ def test_odd_record_has_no_label_visibility_fields(run16):
 
 
 def test_n16_label1_row_has_modes_outside_the_aut_invariant_sector(run16):
-    """ F-hc-12 negative control, dense 2^16.  The Aut-invariant prediction of
+    """ Negative control, dense 2^16.  The Aut-invariant prediction of
     the signed label-1 readout w_t(1)/pi(1) is d_t[O]/Pi_O (lumped odd chain
     from e_O).  The dense label-1 propagation differs from it by modes fixed by
     Stab(1) but not by Aut; they decay at the k = 1 momentum-shell top
@@ -290,7 +290,7 @@ def test_n16_curve_vs_exact_rational(run16):
 
 
 def test_gates_block_is_written_by_the_module(run16):
-    """ F-hc-14: the `gates` block is produced by LA.run_gates, with the ranges
+    """ The `gates` block is produced by LA.run_gates, with the ranges
     and function names of the tests above, and says what T counts. """
     out, _, jp = run16
     g = json.loads(Path(jp).read_text())['gates']

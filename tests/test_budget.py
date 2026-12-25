@@ -37,8 +37,8 @@ def test_the_cap_fires_on_a_pure_python_divergence():
                 x += 1
     elapsed = time.time() - t0
     # Fires at the budget, not merely eventually. The upper bound is loose
-    # because this suite runs under contention with other agent sessions --
-    # see the note in `_agents/archivist/notes.md` about load average.
+    # because this suite can run under contention with other processes, at a
+    # high load average.
     assert 0.25 <= elapsed <= 5.0, elapsed
 
 
@@ -60,10 +60,9 @@ def test_the_cap_is_disarmed_even_when_it_fired():
 
 def test_hard_cap_refuses_to_raise_the_project_cap():
     """ Shared code is not where a family quietly buys itself more time. """
-    # Derived from the constant, not a literal: this test previously pinned
-    # 600, which stopped being above the cap the moment the cap was raised.
-    # Same failure the auditor fixed in test_registry.py -- a fixture that is
-    # the thing most likely to change.
+    # Derived from the constant, not a literal: a literal of 600 would stop
+    # being above the cap the moment the cap was raised to 600.  A fixture like
+    # that is the thing most likely to change.
     with pytest.raises(ValueError, match='not raised'):
         budget.hard_cap(budget.CAP_SECONDS * 2)
     budget.clear_cap()
@@ -138,7 +137,7 @@ def test_the_measured_ceiling_is_a_real_fraction_of_real_ram():
 def test_a_single_blas_call_is_not_interrupted():
     """ SIGALRM is delivered between bytecodes. One `matmul` is one bytecode,
     so a 0.2 s cap on a ~3 s GEMM overshoots by the length of the GEMM.
-    Measured 3.34 s against a 0.20 s cap on 2026-08-29 -- a factor of 17.
+    Measured 3.34 s against a 0.20 s cap -- a factor of 17.
 
     This is the limitation stated in `shared/budget.py`, measured. It is why a
     route whose cost is one huge dense call needs `predict_bytes` and a size

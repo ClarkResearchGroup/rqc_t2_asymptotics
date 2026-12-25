@@ -2,8 +2,8 @@
 
 Code: `walk_fpp.py`. Front = biased birth-death walk, up rate a=q^2/(q^2+1),
 down rate b=1-a, time in ring units (front_chain.md), so quantiles compare
-directly to exact T/(n-1). Exact data: `results/q_sweep/q{q}_n{n}_mixed_
-{leaf,root}.json` (`T_reach_0_001`; `T_final`/`eps_final` log-interpolated
+directly to exact T/(n-1). Exact data (not
+tracked): `results/q_sweep/q{q}_n{n}_mixed_{leaf,root}.json` (`T_reach_0_001`; `T_final`/`eps_final` log-interpolated
 to an exact eps=1e-4 crossing).
 
 **A(single)**: eps(t)=P(front hasn't crossed the k=max leaf-distance edges),
@@ -31,7 +31,7 @@ levels of squaring.
 | 8 | -12.6 [-21,-3.3] | +1.1 | -5.5 | -9.6 | +1.7 | -3.5 |
 | all | -11.7 | +3.7 | +3.4 | -8.5 | +4.1 | +5.4 |
 
-Reproduces the coordinator's headline numbers: q=8 union within 0.3-3.5%,
+In brief: q=8 union within 0.3-3.5%,
 q=2 single vs leaf-only within 4% (root is worse, -20 to -31%: k=h misses
 the branch on the tree's *other* side). Errors barely shift between eps
 decades (already locally exponential at 1e-3). B is not uniformly better
@@ -61,13 +61,13 @@ r=3 is the headline value; r=infinity sits somewhat above r=4.
 | 10 | 2047 | 72.18 | 5.66 | 33.65 | 2.73 |
 
 Quantile grows linearly in h with per-doubling increment 5.65-5.74 (q=2) and
-2.73-2.79 (q=8), flat from h=4 to h=14 (audit F-tree-8 extended the table):
+2.73-2.79 (q=8), flat from h=4 to h=14:
 it does NOT converge to the ballistic 2/(a-b) = 3.33 / 2.06. The excess is
 the max-over-2^h-leaves (extreme-value) term, itself linear in h, and its
 derived rate is the branching-random-walk velocity v* = inf_s [ln2 +
 ln phi(s)]/s (phi the MGF of the edge law): v*(2) = 6.45, v*(8) = 2.84 at
 r=infinity, 6.00/2.82 at r=3. The measured increments above sit just below
-v*(r=3) and are still rising toward it (smoothing_tight.md); the earlier
-candidate c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q) borrowed the wrong rate
-(hole-relaxation mu(q), not the walk's own tail) and its numeric match was
+v*(r=3) and are still rising toward it (smoothing_tight.md); the
+formula c(q) = 2(q^2+1)/(q^2-1) + ln2/mu(q) uses the wrong rate
+(hole-relaxation mu(q), not the walk's own tail); its numeric match is
 coincidental, not derived.

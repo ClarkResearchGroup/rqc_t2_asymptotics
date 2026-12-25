@@ -1,6 +1,6 @@
 """Brickwork (q = 2): exact crossing depths T(eps) against the asymptotic forms.
 
-One figure per cell -- brickwork_forms_open.png, brickwork_forms_periodic.png --
+One figure per boundary condition -- brickwork_forms_open.png, brickwork_forms_periodic.png --
 one row per notion, two panels per row:
   left  : T (layers) vs n at eps = 1e-3 and 1e-6; dots = exact data; solid line =
           the boxed finite-n form of theory.tex; dashed line = the Section-1
@@ -26,8 +26,8 @@ families/brickwork/exact_results/compressed/):
       mixed sector -> strong notions: relative_strong ('relative'),
                       additive_strong = measurable_strong ('additive').
     The merged files carry NO anticoncentration readout (the label-0 diagonal),
-    so the open-cell anticoncentration row has no all-label exact points; it
-    shows single-label exact points and MPS only.  On the periodic cell
+    so the open-chain anticoncentration row has no all-label exact points; it
+    shows single-label exact points and MPS only.  On the periodic chain
     anticoncentration = relative_weak (argmax label 0), one row.
   * single_{cell}_n{44,48,52}.json: exact rows for chosen labels (open: label 0
     and leader b* = 10..01; periodic: label 0).  NOT a max over labels.  Hollow
@@ -35,11 +35,11 @@ families/brickwork/exact_results/compressed/):
     for them.  open: ac = 'diag0' (label 0), relative_weak = 'relative' at b*,
     additive_weak = 'additive' at b*.  periodic: label 0 for all.
   * results/overnight_2026-10-07/brick_open/q2_n*.json (MPS, approximate,
-    n = 64..1536 (64-256 added 2026-10-22, rtol 1e-13 as n=320); continuous T, stated within 0.006 layers at eps = 1e-6):
+    n = 64..1536 (rtol 1e-13 at n=64-256 as at n=320); continuous T, stated within 0.006 layers at eps = 1e-6):
     T_anti = anticoncentration, T_leader = relative_weak.  Small crosses.
 
 DEPTH PARITY.  The compressed files list every layer T = 1, 2, ...  The open
-cell's forms hold at ODD depth only (theory.tex, 'Dominant eigenspace': at even
+family's forms hold at ODD depth only (theory.tex, 'Dominant eigenspace': at even
 depth the one-wall sum misses the data), so open crossings use odd T only
 (interpolating between odd depths 2 apart).  Periodic weak notions hold at every
 depth (theory.tex), so they use all integer T; periodic strong notions use odd T
@@ -56,7 +56,7 @@ with the 'anti' amplitude (a 3-line wrapper checked against T_paper_banded for
 from reference/asymptotics.json.  A few theory.tex equations are re-coded
 literally in selfcheck() and compared with the library.
 
-TABLE (printed to stdout; the run of 2026-10-22 is pasted at the end of this
+TABLE (printed to stdout; a run is pasted at the end of this
 docstring).  Residual = exact - boxed form in layers.  'trend' compares |res| at
 the first and last of the last 4 points of the series: shrinking if |res| fell
 by more than both 0.02 layers and 25% of max(|first|, 0.02), growing if it rose
@@ -65,7 +65,7 @@ minimum 3).
 
     python figures/brickwork_forms.py
 
-Run of 2026-10-22 (exact-S1 = exact - Section-1 form at the largest n of the series):
+Output of a run (exact-S1 = exact - Section-1 form at the largest n of the series):
 
 [open]  residual = exact crossing depth - boxed form, layers
 notion                   eps series    n range #pts  res@n_min  res@n_max    trend: |res| first->last of last 4  exact-S1@n_max
@@ -470,6 +470,7 @@ def plot(cell, rows, fname):
                  'Single-label curves stop at eps = 5e-4, so they appear at eps = 1e-3 only.',
                  fontsize=9, y=0.005, va='bottom')
     fig.tight_layout(rect=(0, 0.015, 1, 1 - 0.45 / (3.35 * nr + 0.9)))
+    os.makedirs(os.path.dirname(fname) or '.', exist_ok=True)
     fig.savefig(fname, dpi=130)
     plt.close(fig)
 

@@ -8,7 +8,7 @@ WHAT LIVES HERE AND WHY IT IS ONE FILE.  Every other notion's amplitude step
 needs three things from the spectrum and they are not independent: the
 in-class subdominant eigenvalue (G1), which of the levels below it are LIVE at
 the label being propagated (2.4 test 2), and the degeneracy tolerance that says
-where a rank cut may fall (F76).  Two copies of a tolerance drift, so
+where a rank cut may fall.  Two copies of a tolerance drift, so
 `DEGEN_TOL` and `close_multiplet` are defined once, here, and imported.
 
 THE CLOSED FORM.  One same-sign parity block's `2^(n-1)` eigenvalues are exactly
@@ -36,8 +36,8 @@ all consequential:
       spectrum is the union of the two blocks' spectra (`prop:mixedparity`) and
       (a) makes that union a doubling.  **In the mixed sector the legal cuts are
       exactly the EVEN ranks.**  `r = 1`, `r = 3`, `r = 5` land strictly inside
-      a doublet and break `lem:orbitamp` silently.  This is auditor finding F76
-      and this module is its first consumer: `close_multiplet` is what enforces
+      a doublet and break `lem:orbitamp` silently.
+      This module is the first to need this: `close_multiplet` is what enforces
       it, and `mixed_levels` returns levels with multiplicities rather than a
       flat list, so a caller cannot index into a multiplet by accident.
 
@@ -115,7 +115,7 @@ def close_multiplet(w_desc, r, tol_=DEGEN_TOL, ceiling=MAX_CLOSABLE_RANK):
     the supplied spectrum, or when closing it would need a cut above
     `MAX_CLOSABLE_RANK`.  An unclosable cut is not a smaller problem than a cut
     inside a multiplet: `PATTERN.md` section 0.3, "truncate by clusters, never
-    inside one", and F76's "every odd-rank cut in the mixed sector is illegal".
+    inside one"; every odd-rank cut in the mixed sector is illegal.
     """
     if r < 1:
         raise ValueError(f'rank must be >= 1, got {r}')
@@ -361,7 +361,7 @@ def stage_closed_form(ns=NS, qs=QS, verbose=True):
 
 
 def stage_mixed_multiplicity(ns=(4, 5, 6, 7, 8, 9, 10), qs=QS, verbose=True):
-    """ F76's fact, measured here because this module is its first consumer:
+    """ The multiplet structure, measured here because this module needs it:
     the mixed complement's spectrum is one unit eigenvalue plus exact doublets,
     and it equals the union of the two same-sign blocks minus one unit.
 

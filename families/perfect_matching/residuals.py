@@ -239,11 +239,11 @@ def stage_additive(sizes=(8, 32, 128, 200, 512, 1024), q=2):
     two, one in band and one above the handover.
 
     `eta = 0.05` is kept as the third column because it is the target the
-    upstream ablation is quoted at and the overlap comparison lives there.
+    inherited ablation is quoted at and the overlap comparison lives there.
 
-    **THE UNIT (2026-08-31).**  `ladder()`'s rungs are TVD and the notion is
-    `2 TVD` (`prop:add`), so this stage used to cross TVD curves at a target it
-    labelled `additive_weak`.  It now crosses `ladder_notion()`'s curves --
+    **THE UNIT.**  `ladder()`'s rungs are TVD and the notion is
+    `2 TVD` (`prop:add`), so crossing TVD curves at a target
+    labelled `additive_weak` would be wrong.  It crosses `ladder_notion()`'s curves --
     `NOTION_PER_TVD` applied in `ladder.py`, once, and never here.
 
     **How much the numbers move, MEASURED rather than argued.**  The residual

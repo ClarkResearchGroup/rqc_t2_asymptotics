@@ -10,12 +10,12 @@ different about the ring is written here**, and three things are:
 
 **1. EVEN `n` ONLY, AND THE COST LADDER HAS A HOLE IN IT.**  A periodic
 brickwork layer pair is a proper 2-edge-colouring of `C_n`, which exists iff `n`
-is even (`ensemble._check_n` raises otherwise, where upstream silently returns
+is even (`ensemble._check_n` raises otherwise, rather than silently returning
 the OPEN-boundary layers).  So the oracle's `n = 3` and `n = 5` rungs -- which
-the open cell uses to cover `q = 3` cheaply and to check a second odd size --
+the open chain uses to cover `q = 3` cheaply and to check a second odd size --
 **do not exist here**, and the next rung after `n = 4` is `n = 6`, where the
 oracle state jumps from `0.5 MB` to `134 MB` per label.  That is a real
-thinness in this cell's Phase 0 relative to the open one and it is recorded
+thinness in this family's Phase 0 relative to the open one and it is recorded
 rather than papered over: the `q = 3` gate below runs at `n = 4` on **one row**,
 via a memory-lean row-at-a-time oracle, because sixteen `q = 3` projectors at
 `n = 4` is `5.5 GB`.
@@ -43,7 +43,7 @@ POINT.**  On the open chain it is a genuinely different ensemble and the teeth
 catch it at `1.5e-1` to `9.6e-1`.  On the ring it moves the kernel entrywise by
 the same order and moves **no notion at all**.  It is run in `stage_teeth`
 anyway, labelled `relabelling_not_corruption`, because a stage that quietly
-dropped it would lose the one measurement that separates this cell from the
+dropped it would lose the one measurement that separates this family from the
 open one.
 """
 
@@ -238,7 +238,7 @@ def stage_gate(verbose=True):
 
 def stage_alternation(verbose=True):
     """ The defining property, with the margin recorded rather than a bare
-    `not allclose`.  See the open cell for the reasoning. """
+    `not allclose`.  See the open chain for the reasoning. """
     out = []
     q = 2
     for n in (4, 6, 8):
@@ -290,12 +290,12 @@ def stage_shift(verbose=True):
 
     **At EVEN depth the reversed layer word IS the `t0 = 1` word** (`(K_o
     K_e)^{T/2}` against `(K_e K_o)^{T/2}`), so part 3 at even depth is exactly
-    the statement that this cell is rescued from `A1`'s even-depth failure --
+    the statement that this family is rescued from `A1`'s even-depth failure --
     for max-over-labels functionals, and for those only.
 
     The same measurement on `brickwork/open_boundary` fails at part 1: the
     chain has no such automorphism.  Recorded here as the contrasting number
-    rather than left as an assertion about the other cell.
+    rather than left as an assertion about the other family.
     """
     out = []
     q = 2
@@ -338,8 +338,8 @@ def stage_oracles(verbose=True):
     """ Assert-oracles, `A7` as a positive gate, and `A6` per depth parity.
 
     `shared.kernels.reversibility_residual` is reported beside the measured
-    detailed balance for the same reason as in the open cell: it takes no `n`,
-    no layer word and no depth (audit F21), so it is green at exactly the
+    detailed balance for the same reason as in the open chain: it takes no `n`,
+    no layer word and no depth, so it is green at exactly the
     depths where the property is false here.
     """
     out = []
@@ -396,7 +396,7 @@ def stage_teeth(verbose=True):
 
     `wrong_cycle_phase` is included and is **labelled a relabelling, not a
     corruption** -- see the module docstring.  It is caught entrywise and moves
-    no notion, and that pair of facts is this cell's whole difference from the
+    no notion, and that pair of facts is this family's whole difference from the
     open one.
     """
     out = []
@@ -489,10 +489,10 @@ def stage_notions(verbose=True):
     **`A1` is false at even depth here too** -- both boundary conditions,
     measured at `n = 4` and `n = 6` -- so this stage answers
     `sector_collapse_licensed` with `ensemble.a1_holds(T)` and the four strong
-    notions are withheld at even depth, exactly as in the open cell.
+    notions are withheld at even depth, exactly as in the open chain.
 
     **That is the honest answer to the question the parameter asks and it is
-    the wrong answer to the question the caller wants**, and this cell is the
+    the wrong answer to the question the caller wants**, and this family is the
     only place in the grid where the two come apart: `stage_shift` measures that
     the max over labels does not move under reversal here, so the strong
     notions withheld above are in fact correct.  The two facts are recorded

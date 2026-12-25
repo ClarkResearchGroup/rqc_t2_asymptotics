@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The five open cells of this family's column: `additive_weak`, `measurable_weak`,
+The five entries of this family's column: `additive_weak`, `measurable_weak`,
 `additive_strong`, `measurable_strong`, `relative_strong`.
 
-Worked by `PATTERN.md` (2026-09-01 rewrite); bullets are cited as `PATTERN nn`.
+Worked by `PATTERN.md`; bullets are cited as `PATTERN nn`.
 `measurable_* = additive_*` exactly at `k = 2` (`prop:meas`,
-`shared.notions._measurable_from_additive`), so the five cells are three
+`shared.notions._measurable_from_additive`), so the five entries are three
 objects.
 
 WHAT THIS FILE ESTABLISHES, in one sentence each.
@@ -369,7 +369,7 @@ def _mixed_amp(n, q, rows, T_last, headroom=1e3, gauge='deviation'):
 
 
 def stage_gauge(ns=(6, 8, 10), qs=(2, 3)):
-    """ `PATTERN 12`, measured on this cell rather than inherited.
+    """ `PATTERN 12`, measured on this family rather than inherited.
 
     The state gauge and the deviation gauge must agree wherever the state gauge
     has headroom, and the deviation gauge must keep going where it does not.
@@ -423,7 +423,7 @@ def stage_mixed_amp(ns=range(6, 17, 2), qs=(2, 3)):
 
     The rate is `lambda_1` -- the same one as the same-sign sector, because the
     mixed spectrum is the union of the two isospectral same-sign parity blocks
-    (audit F79 on this cell).  `stage_mixed_rate` measures it rather than
+    (checked on this family).  `stage_mixed_rate` measures it rather than
     inheriting it.  What makes the strong rows a different complexity class is
     the AMPLITUDE, and it is exponential in `n`.
 
@@ -573,7 +573,7 @@ def depth_to_reach(A, n, q, eps):
 
 def depth_to_reach_gates(A, n, q, eps):
     """ The same depth, converted to GATES PER SITE -- `size/n`, the unit every
-    other family in the grid reports (task brief, `README.md`'s `g = n - 1`
+    other family in the grid reports (`README.md`'s `g = n - 1`
     per period).
 
     `size/n = ln(A/eps) / r` with `r = (n/g) ln(1/lambda_1(period))`,
@@ -650,7 +650,7 @@ def stage_slope(amp_rows, add_rows, q=2, eps=1e-2):
     # theory.tex; the measured layers/site sequence (6.50 -> 5.91 over
     # n=6..16, still falling) does not visibly approach it -- a naive
     # 1/n-linear extrapolation of the same five points lands near 5.4, well
-    # below it.  Flagged in working_notes.md 2026-09-02 rather than carried
+    # below it.  Flagged in working_notes.md rather than carried
     # here looking checked.  This is the exact failure PATTERN.md's callers
     # were warned about: a field added because "the structure is sharp enough
     # to pin as a relation" is not thereby verified.
@@ -661,7 +661,7 @@ def stage_phase(ns=(7, 8, 9, 10), q=2, T=41):
     """ The one corruption only this family can express, fed to the three
     readouts that are new here.
 
-    Recorded for this cell: a DIAGONAL readout cannot see the cycle phase at
+    Recorded for this family: a DIAGONAL readout cannot see the cycle phase at
     EVEN depth.  At the ODD depths where the strong notions are licensed, the
     axis is the parity of `n` instead.  `t0 = 0` (even half-layer first) is the
     definition in `ensemble.layers`; `t0 = 1` is the corruption.

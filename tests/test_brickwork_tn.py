@@ -184,11 +184,11 @@ def test_starting_on_the_wrong_half_layer_is_a_corruption_only_on_the_CHAIN():
 
     Measured here at `n = 6`, `q = 2`, depth 6, from the MPS route:
 
-        cell        vector      diagonal at the cell's own leader
+        family      vector      diagonal at the cell's own leader
         open        5.85e-01    1.50e+01
         periodic    8.10e-02    8.88e-16
 
-    The periodic cell's `phase0.stage_shift` measures the same fact from the
+    The periodic chain's `phase0.stage_shift` measures the same fact from the
     permutation side (`|K_rev - P K_fwd P^T| <= 5.6e-17`, rows moving by up to
     `4.0e-1`, notions by `0`) and `ensemble.strong_notions_rescued_by_shift`
     states it.  **The `8.88e-16` in the diagonal column is that statement, and
@@ -389,7 +389,7 @@ def test_non_disjoint_gate_set_is_refused():
 
 # ------------------------------------------------------- the paper's model
 def test_paper_alpha_is_the_repos_own_spectral_gap(q):
-    """ `1/alpha == ln(1/sqrt(lambda_1))` with the OPEN cell's independently
+    """ `1/alpha == ln(1/sqrt(lambda_1))` with the OPEN chain's independently
     verified closed form.  Two objects derived by different people from
     different arguments; equal by identity, so a difference is a transcription
     error in one of them.
@@ -402,7 +402,7 @@ def test_paper_alpha_is_the_repos_own_spectral_gap(q):
 
 def test_paper_beta_matches_the_source_repos_transcription(q):
     """ `paper_model` against an INDEPENDENT transcription of the same two
-    equations -- the one in the user's `random_circuit_concentration`
+    equations -- the one in the separate package `random_circuit_concentration`
     (`scripts/s08_19_brickwork_t2_plots.compute_alpha_j`, which computes the
     argument of beta's logarithm as `alpha_j` with `omega = 2 pi j / N`).
 
@@ -439,7 +439,7 @@ def test_the_two_paper_modes_differ_only_in_betas_numerator(q):
 @pytest.mark.parametrize('q', [2, 3])
 @pytest.mark.parametrize('n', [6, 8, 10, 12])
 def test_periodic_closed_form_reproduces_the_curve(n, q):
-    """ **The periodic cell's closed form, gated against the exact curve.**
+    """ **The periodic chain's closed form, gated against the exact curve.**
 
         eps_anti(T) = sum_{k odd, 1<=k<n/2} C_k lam_k^{T/2}
         lam_k = [(2q/(q^2+1)) cos(k pi/n)]^4          [D], Deneris Thm 1 squared
@@ -469,7 +469,7 @@ def test_periodic_depth_form_is_exact_to_a_thousandth_of_a_layer(q):
 
     `full` is essentially exact -- **0.001 layers** -- which is four orders of
     magnitude tighter than the Belkin manuscript's chain form manages on its own
-    cell (about one layer). `leading` keeps only `k = 1` and is the analogue of
+    family (about one layer). `leading` keeps only `k = 1` and is the analogue of
     what the manuscript writes; it is good to `0.1` layers.
     """
     for n in (6, 10, 16, 24):
@@ -500,7 +500,7 @@ def test_periodic_amplitude_q_dependence_is_a_pure_factor():
 
 def test_periodic_alpha_is_half_the_chain_alpha():
     """ Deneris' Corollary 1's factor of two, as an identity between the two
-    cells' forms rather than as a remark. """
+    families' forms rather than as a remark. """
     for q in (2, 3):
         for n in (6, 10, 24, 40):
             a_chain, _ = TC.paper_model(n, q)

@@ -1,29 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The matrix-product (TEBD) route for the two brickwork cells.  **STAGING
-LOCATION**, same argument as `cycle_driver.py` and `curves.py`: both cells need
-it, `CONVENTIONS.md` section 9 forbids duplicated infrastructure, and both cells
-are one owner's.
+The matrix-product (TEBD) route for the two brickwork families.  **STAGING
+LOCATION**, same argument as `cycle_driver.py` and `curves.py`: both families need
+it and `CONVENTIONS.md` section 9 forbids duplicated infrastructure.
 
-WHY BRICKWORK IS THE EASY CASE FOR THIS, AND WHY THAT IS NOT OBVIOUS.  The
-Archivist's survey (`_agents/archivist/brickwork-upstream-2026-08-30.md` section
-4) records that upstream's MPS module `tools/mps_t2.py` was ARCHIVED for being
+WHY BRICKWORK IS THE EASY CASE FOR THIS, AND WHY THAT IS NOT OBVIOUS.  In an
+earlier implementation an MPS module was set aside for being
 `90-700x slower than dense CSR`.  That cost is entirely the edge AVERAGE: its
 layer is `K = (1/m) sum_e G_e`, a bond-6 MPO, and it pays `O(m n)` small
 factorisations per layer compressing after every edge-add.  **A brickwork
 half-layer is not a sum. It is a product of DISJOINT nearest-neighbour gates --
 a bond-1 MPO -- so it is a textbook TEBD sweep: `n/2` two-site gates, one SVD
-each.**  The penalty that archived that route is a penalty this family does not
-pay.  Anyone reading only the STATUS line of that file concludes the opposite.
+each.**  The penalty that makes an MPS slow for edge-averaged layers is one this
+family does not pay.
 
-WHAT THIS REPLACES.  The `n ~ 40` brickwork numbers in the user's
-`random_circuit_concentration` repo come from a different reduction: the
+WHAT THIS REPLACES.  The `n ~ 40` brickwork numbers in the
+separate `random_circuit_concentration` package come from a different reduction: the
 two-site gate has rank 2, so slicing every gate in half puts the state on the
 `n/2` gate bonds and gives an exact `2^(n/2)` state
 (`building_brickworks.permutation_basis_double_brickwork`, driven by
-`multiplicative_errors_t2.IrrepData`).  That is route **R5** of the Archivist's
-survey and it is a good route.  Two things are different here:
+`multiplicative_errors_t2.IrrepData`).  That is a good route.  Two things are
+different here:
 
   * **The basis.**  That code works in the PERMUTATION basis.
     `shared/kernels.py`'s header is explicit about why this repo does not:
@@ -33,7 +31,7 @@ survey and it is a good route.  Two things are different here:
     Hadamard/domain-wall label basis, where the layer is entrywise non-negative
     and the state is a probability vector at every depth.
   * **The scaling.**  `2^(n/2)` is still exponential; `n -> n + 2` doubles it.
-    An MPS with a bounded bond is LINEAR in `n`.  Measured below: the open cell
+    An MPS with a bounded bond is LINEAR in `n`.  Measured below: the open chain
     at `n = 160` costs 2.2 s at bond 32, against R5's `2^80`.
 
 THE FOUR THINGS THAT MAKE THIS WORK, IN THE ORDER THEY MATTER
@@ -46,14 +44,14 @@ between a route that dies at `eps ~ 1e-6` and one that does not.  A truncation
 commits an error proportional to the CURRENT 2-norm of what is being carried;
 `||d||` decays with the answer while `||K^T(b,.)||` does not, so the deviation
 gauge holds the relative error fixed instead of letting it grow like `1/eps`.
-Measured, open cell `n = 8`, against the dense route, at `eps = 6.5e-8`:
+Measured, open chain `n = 8`, against the dense route, at `eps = 6.5e-8`:
 **2.3e-8 relative in the deviation gauge, 3.3e-6 in the row gauge** -- and the
 gap is exactly the factor by which `eps` has fallen since depth 10.
-`PATTERN.md` section 0.6 item 6 prescribes this; the open cell's `phase1.py`
+`PATTERN.md` section 0.6 item 6 prescribes this; the open chain's `phase1.py`
 records an EXEMPTION from it (it reads `eps_r` only down to `1e-5`), and this
 module is where that exemption is discharged.  Note it must be the ADDITIVE
 gauge, not the ratio gauge, because the ratio gauge needs `A6` and `A6` fails at
-even depth in both cells.
+even depth in both families.
 
 **2. Reproject onto the closed classes every layer.**  `sum_a d(a)` is
 identically zero and is CONSERVED by the layer (the kernel is row-stochastic).
@@ -62,7 +60,7 @@ stationary mode -- **and the stationary mode is the one thing that does not
 decay**, so an error injected at depth 4 is still there, at full size, when the
 signal has fallen six orders of magnitude.  This is not a small effect and it is
 the whole reason a naive TEBD looks fine at `T = 10` and is worthless at
-`T = 34`.  Measured, periodic cell `n = 28`, `T = 34`, against `rtol = 1e-13`:
+`T = 34`.  Measured, periodic chain `n = 28`, `T = 34`, against `rtol = 1e-13`:
 
     rtol      no reprojection      with reprojection
     1e-10          4.0e-05                 1.0e-09
@@ -87,7 +85,7 @@ transposed applier moves the kernel by 0.62 and the diagonal by 7.8e-16
 that corruption.
 
 **4. The ring's wrap bond costs `O(n)` swaps and NOT a squared bond.**  The
-periodic cell's odd layer carries `(0, n-1)`, which is not nearest-neighbour in
+periodic chain's odd layer carries `(0, n-1)`, which is not nearest-neighbour in
 the site ordering.  It is applied by a swap network -- move site `n-1` down to
 position `i+1`, apply, move it back.  Measured: the transient bond during the
 swap network never exceeds the bond the state already has at the end of the
@@ -111,15 +109,15 @@ MAX OVER THE COLUMN `a`.  Two separate facts rescue the quantity the paper
 actually plots and NEITHER is proved:
 
   * the **diagonal collapse** -- `max_{b,a} |K/H - 1| = max_b |K(b,b)/H(b,b) -
-    1|` -- is `[V]` at `n = 4..12` in both cells (each cell's
+    1|` -- is `[V]` at `n = 4..12` in both families (each family's
     `theory_working_notes.tex` records it as an observation and does not use it);
   * the **dominant-label claim** -- which `b` attains that max -- is `[V]` over
-    each cell's recorded range, and is a *curve* claim, not an amplitude claim.
+    each family's recorded range, and is a *curve* claim, not an amplitude claim.
 
 So what this module returns for one label is `eps_diag(b)`, an exact number and
 a LOWER BOUND on `relative_weak`; calling it `relative_weak` needs both claims
 above, and the caller says so.  `families/brickwork/tn_curves.py` carries the
-labels each cell's claim names, plus the competitors, and reports the ratio.
+labels each family's claim names, plus the competitors, and reports the ratio.
 
 REACH, MEASURED (Apple M2, `rqc-t2`, q=2, `rtol=1e-11`, deviation gauge with
 reprojection).  `T` is LAYERS, and each row is the ~100 layers that reach
@@ -127,7 +125,7 @@ reprojection).  `T` is LAYERS, and each row is the ~100 layers that reach
 at `T ~ 4` and DECAYS after, so the interesting depths are on the cheap side of
 the peak:
 
-    cell        n      time     peak bond   err bar    note
+    family      n      time     peak bond   err bar    note
     open       32     0.82 s       38       1.9e-10
     open       64     2.78 s       37       7.3e-10    bond has SATURATED
     open      128     6.99 s       37       1.5e-08    still 37
@@ -137,7 +135,7 @@ the peak:
     periodic   32     9.18 s      187
     periodic   40    17.2  s      239      cost ~ chi^3, chi still climbing
 
-**The open cell's bond saturates and the ring's does not.**  An MPS cut of a
+**The open chain's bond saturates and the ring's does not.**  An MPS cut of a
 ring is two cuts of the physical system, so the ring pays for both arcs; the
 chain pays for one.  That is the same structural fact behind every other
 open/periodic difference in these two folders -- the exponent 4 rather than 2 in
@@ -167,7 +165,7 @@ from the state, and the measured growth is slower than the small-`n` fit
 (`8.8e5` at `n = 256` against `1.6e7` extrapolated).
 
 **Three gauges were compared, by measurement, before settling on the plain
-deviation** -- exact route, open cell, entangled-boundaries label, ratio taken
+deviation** -- exact route, open chain, entangled-boundaries label, ratio taken
 at the depth where `eps ~ 1e-4`:
 
     n        d        d/sqrt(pi)     d/pi
@@ -185,8 +183,8 @@ reversible gauge, which is the right one for a SPECTRAL question and the wrong
 one here.  None of that is obvious from the outside, which is why it is a table
 rather than a sentence.
 
-PROVENANCE.  Written here, not ported.  `tools/mps_t2.py` upstream is the
-`graphs/path` cell (`K = (1/m) sum_e G_e`, the `edge_averaged` rule) and porting
+PROVENANCE.  Written here, not ported.  An edge-averaged MPS module is the
+`graphs/path` family (`K = (1/m) sum_e G_e`, the `edge_averaged` rule) and porting
 it under a brickwork name is precisely the same-connectivity-wrong-rule error
 `shared/registry.py`'s `LAYER_RULE` exists to catch.  Two of its disciplines are
 taken deliberately: a carried `log_norm` rather than a renormalised state, and a
@@ -208,8 +206,8 @@ from shared import kernels as K
 #: tolerance with the number.
 DEFAULT_RTOL = 1e-11
 
-#: Default hard bond cap.  Reached only by the periodic cell above `n ~ 40`;
-#: the open cell saturates at 34.  Exceeding it RAISES rather than truncating
+#: Default hard bond cap.  Reached only by the periodic chain above `n ~ 40`;
+#: the open chain saturates at 34.  Exceeding it RAISES rather than truncating
 #: silently -- see `ChiExceeded`.
 DEFAULT_CHI_MAX = 512
 
@@ -373,7 +371,7 @@ class LabelMPS:
         mixed
             `pi(a) = (q^2-1)^(n-|a|)/(q^{2n}-1)` with the all-ones label set to
             zero -- a product measure MINUS a delta, hence bond 2 as well.
-            `parity` is ignored, as it is upstream.
+            `parity` is ignored.
 
         Gated against `shared.kernels.stationary` in
         `tests/test_brickwork_tn.py`; this is a second implementation of a
@@ -750,7 +748,7 @@ def reproject(state, modes, trunc):
     docstring's point 2 has the numbers.  It is `PATTERN.md` section 0.6 item 6
     -- "carry the deviation and reproject every step" -- and it is the ADDITIVE
     form of that rule, which is the only form available here: the ratio gauge
-    needs `A6`, and `A6` fails at even depth in both brickwork cells.
+    needs `A6`, and `A6` fails at even depth in both brickwork families.
 
     The leak is reported rather than swallowed because its SIZE is the
     diagnostic that says whether `rtol` was the accuracy.  A leak that is small
@@ -815,7 +813,7 @@ def apply_cycle(state, layer_cycle, q, sector, depth, t0=0, trunc=None,
     operator is the ordered PRODUCT and not a power of anything.  `t0` is not
     decoration: composing two segments needs the second to know where it starts,
     and getting it wrong swaps the two half-layers, which at even `n` in the
-    open cell is a different gate count.
+    open chain is a different gate count.
 
     `modes` is the closed-class list from `closed_class_modes`; when given, the
     state is reprojected after every layer.  Passing `None` disables the

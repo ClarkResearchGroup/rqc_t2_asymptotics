@@ -22,8 +22,8 @@ on all three:
    over pairs, not over the diagonal.  On our families the two agree, so no
    family test can distinguish them.  Here they differ by ~5x.
 
-WHAT CHANGED, AND WHY THE FILE NOW REACHES `n=3` (F53, F54).  The same-sign
-half of item 2 used to be represented by `test_same_sign_collapse_holds`, which
+WHY THE FILE REACHES `n=3`.  The same-sign
+half of item 2 cannot be represented by `test_same_sign_collapse_holds` alone,
 called itself the positive half of the counterexample pair.  It is not evidence
 of anything: at `n=2` the same-sign Haar-supported blocks are `2x2`, the
 deviation `u` is rank one, and a rank-one `u = +-ff^T` satisfies the collapse
@@ -127,7 +127,7 @@ def test_shared_haar_kernel_matches_the_invariant_theory_twirl(sector):
 
 
 def test_the_absorbing_row_really_is_absorbing():
-    """ Pinned separately because it is the exact bug upstream shipped. """
+    """ Pinned separately because it is an easy bug to ship. """
     H = W.label_kernel(W.haar_super('mixed'), 'mixed')
     assert abs(H[-1, -1] - 1.0) < 1e-12
     assert abs(H[-1, :-1]).max() < 1e-12
@@ -153,7 +153,7 @@ def test_the_extremal_input_is_a_normalised_projector(sector, T):
 
     The achievability half of the additive-error identity
     `(1/2)||Phi_E - Phi_Haar||_diamond = max_b TVD`, which is what makes
-    `additive_error` an EQUALITY rather than a bound.  `I1` in `TASKS.md` turns
+    `additive_error` an EQUALITY rather than a bound.  Much turns
     on that word.
     """
     KE, KH, Delta, _ = W.kernels_at_depth(T, sector)
@@ -186,7 +186,7 @@ def test_generalized_spectrum_is_the_set_of_kernel_ratios(sector, T):
 # ------------------------------------ 3. the counterexample, in both directions
 @pytest.mark.parametrize('T', DEPTHS)
 def test_same_sign_collapse_holds_at_n2_because_it_cannot_do_otherwise(T):
-    """ A SHAPE GUARD, NOT A CONTROL.  **This test cannot fail** (F53).
+    """ A SHAPE GUARD, NOT A CONTROL.  **This test cannot fail**.
 
     It pins that the `n=2` same-sign kernel is block-`2x2`, hence that `u` is
     rank one, hence that the pair max collapses onto the diagonal identically --
@@ -195,7 +195,7 @@ def test_same_sign_collapse_holds_at_n2_because_it_cannot_do_otherwise(T):
     positive mode gives `1.0000`; the worst ratio over 40 independent gates x
     `T=1..6` is `1.0000000034`.  It is a fine regression pin on the machinery
     and it is worthless as evidence for Theorem 1, which is what its docstring
-    used to claim it was.
+    might suggest it is.
 
     The real control is `test_same_sign_collapse_FAILS_at_n3` below.
     """
@@ -474,7 +474,7 @@ def test_assert_layer_psd_is_one_sided():
     mixed sector the collapse then really does fail, by ~5x at odd depth.  In
     the same-sign sector it holds at every depth.  One value, two opposite
     truths: `eigvalsh` on the symmetrised kernel is SUFFICIENT, never a
-    discriminator, and it was recorded as two-directional evidence once (F53).
+    discriminator: it is not two-directional evidence.
 
     Anyone who trips this assertion on a fine ensemble and is tempted to relax
     it should read this test first: that is what it is here for.
@@ -513,7 +513,7 @@ def test_the_witness_has_A1_which_is_why_the_line_above_may_say_so():
 
     `notions_at_depth` now requires A1 (transposition invariance) to be
     declared before it will collapse the orientation words onto two sectors
-    (audit F15).  The witness word is `V_T G V_{T-1} G ... G V_0` with the
+    The witness word is `V_T G V_{T-1} G ... G V_0` with the
     `V_i` INDEPENDENT and `G` fixed, so reversing it gives
     `V_0 G V_1 ... G V_T`, which is the same distribution letter for letter --
     A1 holds at every depth, for the trivial reason that a word of independent
@@ -547,7 +547,7 @@ def test_no_entangled_input_beats_the_projector(sector, rng):
 
     A statistical check, not a proof -- it can only fail, never confirm.  Each
     sample is a 256x256 Hermitian eigendecomposition at n=2, so 20 of them cost
-    about a second and this stays in the default suite; upstream ran 60 in a
+    about a second and this stays in the default suite; 60 can be run in a
     standalone script.  Measured before choosing the count, per
     `CONVENTIONS.md` section 4: the fix for a job that does not fit the cap is
     a cheaper instance, and the corollary is that a job that does fit should

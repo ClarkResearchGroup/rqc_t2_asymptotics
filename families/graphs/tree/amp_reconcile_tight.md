@@ -1,4 +1,4 @@
-# Rank-1 amplitude reconciliation: `mn_exact.py` is right, `spectral.py`'s rank-1 numbers are not
+# The rank-1 amplitude: use `mn_exact.py`, not `spectral.py`'s rank-1 values
 
 **Law.** `eps(T) -> A1(v)*lambda1^T`, exactly, no 1/2. Reversibility gives `u_T(x) = sum_k c_k
 lambda_k^T pi(x) f_k(x)` with `c_k=f_k(v)` (unit-pi-norm eigenfunctions), so the k=1 term is
@@ -6,7 +6,7 @@ lambda_k^T pi(x) f_k(x)` with `c_k=f_k(v)` (unit-pi-norm eigenfunctions), so the
 `eps(T)/(A1*lambda1^T) -> 1` monotonically (0.40 at T=64, 1.05 at T=600); `0.5*A1*lambda1^T`
 diverges to ~2 and is ruled out.
 
-**Cause of the disagreement.** `spectral.py` ranks its 60-step Arnoldi/ARPACK eigenvalues by raw
+**Why they differ.** `spectral.py` ranks its 60-step Arnoldi/ARPACK eigenvalues by raw
 magnitude and calls the top one "rank 1," with no check that its *eigenvector* converged. Near
 the spectrum's top, subtree symmetry packs eigenvalues into tight clusters (root: an exact
 near-degenerate pair; n=23 site 11: four eigenvalues with gap 0.335-0.459) that 60 Krylov vectors
@@ -17,12 +17,10 @@ amplitude, undershooting the truth by that factor. `mn_exact.py` avoids both: Ro
 exactly (`eigsh`, `which='LA'`, no ghosts); Route B's two-pass Lanczos converges one eigenvector
 deliberately, checked to 1e-9 against Route A.
 
-**Corrected ln A1**, complete trees:
+**ln A1**, complete trees:
 
 | n | root | leaf | doubling (root) | doubling (leaf) |
 |---|---|---|---|---|
 | 7 | 0.869 | 1.735 | | |
 | 15 | 2.736 | 4.423 | 1.866 | 2.688 |
 | 31 | 5.044 | 7.784 | 2.309 | 3.362 |
-
-Word count: 247.

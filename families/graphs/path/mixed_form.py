@@ -81,7 +81,7 @@ from families.graphs.path import wall_form as WF                   # noqa: E402
 #: the extremal class `(0, n-1)` holds exactly one label and its reflection
 #: `(n-1, 0)` another, while a bulk class holds `2^{n-l-r-2}` labels.  Quoting
 #: a class count as a label count is exactly the error `PATTERN.md` C 2.1 has
-#: on record as a live audit finding.
+#: on record.
 TIE_UNIT = ('labels (the mixed sector is not split by parity, so this is the '
             'count over all 2^n - 1 non-absorbing labels; the (l,r) CLASS '
             'count of the same argmax is 2 as well here, because the extremal '
@@ -103,7 +103,7 @@ def class_mass(n, q, l, r):
     x = q*q - 1.0
     # Written with the `q^{2n}` DIVIDED OUT rather than formed and cancelled:
     # `q**(2.0*n)` overflows a float64 at `q=5, n>=110` (and `OverflowError`s
-    # on a Python int), which used to make the mixed route -- and with it
+    # on a Python int), which would make the mixed route -- and with it
     # `deliverables.amplitudes` -- unreachable at exactly the `(n, q)` the
     # asymptotics need.  Algebraically identical, term by term:
     #   bulk       x^2 q^{2(n-l-r-2)} / (q^{2n}-1) = x^2 q^{-2(l+r+2)}/(1-q^{-2n})
@@ -188,7 +188,7 @@ def amp_additive_strong(n, q, k=1, max_classes=4000):
 
     **The members enter separately and the cancellation between them is the
     content**, which is why a projector-only route closes `relative_strong` on
-    this cell and does not close this one.
+    this family and does not close this one.
     """
     l, r, mass, us, ua = members(n, q, k)
     if l.size > max_classes:
@@ -251,7 +251,7 @@ def stage_transport(ns=NS_GATE, qs=QS, verbose=True):
 
     (a) the componentwise eigenvalue equation for each member -- basis-free and
         therefore the only per-member check that is well posed in a sector
-        where every level is two-fold (F76, `lem:cutbasis`);
+        where every level is two-fold (`lem:cutbasis`);
     (b) `<u_sym, u_anti>_{L2(pi)}`, which says the split is the orthogonal one
         and not merely a spanning pair;
     (c) `u_sym^2 + u_anti^2` against `eigenvector.mixed_projector`'s diagonal,

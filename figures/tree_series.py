@@ -1,8 +1,6 @@
 """Data selection for the `graphs/tree` form figures.  NO PLOTTING HERE.
 
-Ports five old-style tree scripts (`form_tree_additive.py`, `form_tree_qdep.py`,
-`form_tree_gap.py`, `form_tree_amplitude.py`, `form_tree_muq.py`) onto the
-`complete_series.py`/`form_complete.py` split: every accessor here reads a
+Follows the `complete_series.py`/`form_complete.py` split: every accessor here reads a
 persisted JSON/md source under `families/graphs/tree/` (or `results/` at the
 repo root, which is the same tree) and calls `walk_fpp.py`'s model functions
 directly -- nothing is re-derived or re-run.  `figures/form_tree.py` imports
@@ -21,7 +19,7 @@ Sources, and what each accessor below reads from them:
 
   families/graphs/tree/results/q_sweep/q{q}_n{n}_mixed_leaf.json
       `T_reach_0_001` at the deepest-leaf probe (`v=n-1`), n=7,11,15,23,31,
-      q=2,3,4,8.  `qdep_data`.  q=3,4 at n=31 are absent (upstream 590s cap)
+      q=2,3,4,8.  `qdep_data`.  q=3,4 at n=31 are absent (590 s run cap)
       -- not present as keys, never plotted as zero.
 
   families/graphs/tree/results/q_sweep/q{q}_n{n}_mixed_spectral_site0.json
@@ -45,7 +43,7 @@ Sources, and what each accessor below reads from them:
       Hand-transcribed here (not re-parsed): the n=31/63-converged series
       coefficients c2=-2, c3=+2, c4=-2.91 in
           mu(q) = 1 - p - 2p^2 + 2p^3 - 2.91p^4,   p = q/(q^2+1),
-      and the four q_sweep.md/mu_series.md "exact" mu(q) values at
+      and the four `exploration/q_sweep.md` / `mu_series.md` "exact" mu(q) values at
       q=2,3,4,8 used as the muq figure's exact points.
 
   families/graphs/tree/walk_fpp.py
@@ -151,7 +149,7 @@ def _spectral(n, sector, site):
         return None
 
 
-# --------------------------------------------- weekend runs (exact float64, q=2)
+# --------------------------------------------- results/weekend runs (exact float64, q=2)
 # families/graphs/tree/results/weekend/*.json, read directly (not via the
 # merge.py output file).  task 'strong': one row per (n, sector, probe site
 # orbit); complete when every site orbit is present.  task 'allzero': the
@@ -293,7 +291,7 @@ def addstrong_form_B(n, argmax_site, q=2, eps=1e-3):
 # =========================================================== 3. q-dependence
 def qdep_data(qs=QS, ns=NS_QSWEEP):
     """T_reach(1e-3)/(n-1) vs n, deepest-leaf probe (v=n-1), per q.
-    `q_sweep/q{q}_n{n}_mixed_leaf.json`.  q=3,4 at n=31 timed out upstream
+    `q_sweep/q{q}_n{n}_mixed_leaf.json`.  q=3,4 at n=31 timed out
     (590s cap) and are absent from the source -- not plotted as zero.
 
     Returns {q: (n_array, T_over_nm1_array)}.
@@ -395,7 +393,7 @@ def amplitude_data(q=2):
 # `reference/notions.json` (built by `reference_emit.py:emit_notions`) is the
 # single source for all three: `crossings` (T(eps) per (q,n) per notion,
 # dense route n<=10/8 + lumped-extra route n>=11, `derived` (rank-1 and
-# effective amplitudes at the largest n per q), copied verbatim from upstream
+# effective amplitudes at the largest n per q), copied verbatim from the source
 # JSON/log, nothing re-derived except the arithmetic explicitly marked
 # "derived" there (f1(0)^2, f1(0)*E|f1|, A_eff=eps*lam1^-T).
 

@@ -49,8 +49,8 @@ THE CONSTRUCTION, in the code's terms (full derivation in `README.md`):
      representative so the adjacency does not depend on which lift of a
      projective class was multiplied.
 
-VERIFIED, not just implemented (2026-09-02, ad hoc script, not yet a checked-in
-test -- promote to `phase0.py` when this family is picked up): for
+VERIFIED, not just implemented (ad hoc script, not yet a checked-in
+test; it belongs in `phase0.py`): for
 `(p,r) in {(13,5), (17,13), (5,13), (5,17), (13,17)}`, the resulting graph is
 exactly `(p+1)`-regular, has exactly `|PSL(2,r)|` or `|PGL(2,r)|` vertices
 matching `group_kind`, and is connected -- and for the three of those small

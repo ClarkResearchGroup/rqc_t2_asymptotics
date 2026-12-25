@@ -189,7 +189,7 @@ def row_readouts(n, h, q, sector, T):
     `g` is returned in LOGS and read as `log w[home] - log Pi[home]`, never as
     a ratio of two floats.  `Pi[home]` is `~q^(-2n)` and underflows to `0.0`
     from `n ~ 538`, at which point the ratio route returns `inf` and the log
-    route is unharmed -- SP3's rule that a dynamic-range wall belongs to the
+    route is unharmed -- the rule that a dynamic-range wall belongs to the
     (route, READOUT) pair, applied before it bites rather than after.
 
     `eps_a = |w|_1` (not `2 x TVD` computed as `2 * 0.5 * |w|_1`; same number,
@@ -333,7 +333,7 @@ def stage_gate(ns=(32, 48, 64), q=2, verbose=True):
     """ The certificate against the EXHAUSTIVE all-`h` sweep, at every depth
     in `[Tp, Tdeep]` -- not at one depth, and not at the cheapest size.
 
-    SP4's standing question: *does this gate's instance size reach the regime
+    The standing question: *does this gate's instance size reach the regime
     the failure lives in?*  The failure mode being gated is "an excluded row
     overtakes `h*` at a depth nobody looked at", so the gate compares at EVERY
     depth on the grid, and the mixed grid runs to `1.3 n^2` -- eight times past

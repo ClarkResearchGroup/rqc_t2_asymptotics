@@ -8,13 +8,13 @@ The one-period layer kernel WITHOUT enumerating the `(n-1)!!` matchings.
 `(n-1)!! * (n/2) * 4^n` becomes `O(n * 4^n)`.  Measured against the route it
 replaces (`dense.layer_matrix` fed `ensemble.layers(n)`): 74x at `n = 8`,
 ~1000x at `n = 10`, and it puts `n = 12` and `n = 14` inside the 120 s cap for
-the first time.  Speed-audit finding SF1.
+the first time.
 
 THIS FILE IS FAMILY-SPECIFIC AND MUST STAY THAT WAY.  `dense.py` and
 `deviation.py` next door carry a promotion marker; this one carries the
 opposite.  The licence below is a property of the UNIFORM perfect-matching
 measure and of nothing else, so there is no version of this function for
-`graphs/*` or `brickwork/*` -- and per speed-audit SF6 those rules never
+`graphs/*` or `brickwork/*` -- and those rules never
 carried the cost anyway (`edge_averaged` is `O(|E| 4^n)`,
 `alternating_disjoint` is `O(n 4^n)`; `(n-1)!!` was the grid's only
 super-exponential prefactor).
@@ -178,7 +178,7 @@ def layer_matrix_recursive(n, q, sector, measure='uniform', probs=None,
     ek = np.asarray(K_.edge_kernel(q, sector)).reshape(2, 2, 2, 2)
     # Nonzeros only: 8 of 16 terms same-sign, 9 mixed.  Each is one strided
     # add of a 4^(m-2) block, which is why `budget.hard_cap` bounds this route
-    # tightly (SF7): the granularity is ~0.1 s at n=14, not one LAPACK call.
+    # tightly: the granularity is ~0.1 s at n=14, not one LAPACK call.
     nz = [(c0, cj, d0, dj, float(ek[c0, cj, d0, dj]))
           for c0 in range(2) for cj in range(2)
           for d0 in range(2) for dj in range(2) if ek[c0, cj, d0, dj] != 0.0]

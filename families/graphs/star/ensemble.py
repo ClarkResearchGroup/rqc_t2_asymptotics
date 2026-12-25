@@ -9,7 +9,7 @@ is the hub; sites `1 .. n-1` are leaves and are never coupled to each other.
 Gates are drawn i.i.d. across depth, so the depth-`T` kernel is the `T`-th power
 of the one-layer kernel.
 
-THE RULE IS `edge_averaged`.  The star's `alternating_disjoint` cell is a
+THE RULE IS `edge_averaged`.  The star's `alternating_disjoint` family is a
 different family, `families/spiral_staircase`: a star has matching number 1, so
 a disjoint layer is one spoke, and the deterministic cycle of single-spoke
 layers (spokes swept in fixed order) is an ensemble with deterministic gate
@@ -28,7 +28,7 @@ automorphism group is `S_1 x S_{n-1}` -- the hub is fixed, the leaves are freely
 interchangeable.  That is a **non-trivial automorphism group that is not `S_n`**,
 which no other family in the grid has: `complete` has all of `S_n`, `path` has
 only a reflection, `cycle` a dihedral group whose point stabilisers are trivial
-for generic labels.  Measured consequences (speed audit, 2026-08-30, n=6, q=2,
+for generic labels.  Measured consequences (n=6, q=2,
 both sectors): the layer commutes with the full leaf symmetry to `3.3e-16`, rows
 are constant on `Stab(b)`-orbits to `9.7e-17` after 5 layers, and the orbit count
 at n=6 is 24 of 64 states.  The reduced state is a **4-index occupation grid**
@@ -36,7 +36,7 @@ at n=6 is 24 of 64 states.  The reduced state is a **4-index occupation grid**
 NOT a rescaling of `perfect_matching`/`complete` -- it is a different reduction
 of the same kind.
 
-Aliases: upstream calls this family `star` too (`families/README.md`).
+Aliases: `star` (`families/README.md`).
 """
 
 #: Axis 2 of the registry grid.  Required, no default.

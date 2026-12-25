@@ -1,15 +1,50 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
 \newtheorem{proposition}{Proposition}
-\title{Spiral staircase (\texttt{spiral\_staircase}): statement of results}
+\title{Spiral staircase (\texttt{spiral\_staircase}): asymptotic formulas}
 \date{}
 \begin{document}
 \maketitle
 
+\section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
+
+\noindent One layer is one gate, so depths below count gates. Here
+$c=2\ln\frac32=0.8109$ and $a=\frac13$. The convergence measures are defined in
+\texttt{theory/convergence\_notions.tex}.
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Convergence measure} & \textbf{Asymptotic formula} & \textbf{Status} \\
+\midrule
+spectral gap & $n\ln(1/\lambda_1)=c+O(1/n)$ & exact root, derived \\
+\midrule
+anticoncentration & $\frac nc\big[2\ln n+\ln\frac1\varepsilon+\ln\frac{a^2}2\big]$
+  & leading derived; $a$ numerical \\[3pt]
+weak additive & $\frac nc\big[\ln n+\ln\frac1\varepsilon+K_w\big]$
+  & power derived; constant numerical \\[3pt]
+weak measurable & same as additive & \\
+weak relative & same as anticoncentration & rank one, argmax numerical \\
+\midrule
+strong additive & $\frac{4}{15}n^2+z_\varepsilon\sqrt{D/v^3}\,n^{3/2}+O(n)$
+  & front speeds conjectured \\
+strong measurable & same as additive & \\
+strong relative & $\frac{2\ln 2}{c}\,n^2-\frac4c\,n\ln n+O(n)$
+  & base numerical; $n\ln n$ term fitted \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent $K_w$ is a constant that is not given in closed form;
+$z_\varepsilon=\Phi^{-1}(1-\varepsilon)$, $v=15/4$ and $D\approx20.3$ (Monte
+Carlo). The notation is that of \S\ref{sec:amp}.
+
 \section{Definition}
 Star graph, hub $0$, leaves $1,\dots,n-1$. Layer $t$ applies one Haar two-site
-gate on the spoke $(0,\,1+(t \bmod (n-1)))$. Let $G_{ij}$ be the row-stochastic
+gate on the spoke $(0,\,1+(t \bmod (n-1)))$; sites have local dimension $q$. Let $G_{ij}$ be the row-stochastic
 moment kernel of a Haar gate on $(i,j)$ (either sector) and
 $M_t=G_{(0)}G_{(1)}\cdots G_{(t-1)}$ the depth-$t$ kernel, $G_{(s)}$ the gate of
 layer $s$. Period $n-1$.
@@ -36,7 +71,7 @@ With $R$ the cyclic leaf rotation carrying spoke $k$ to $k+1$, $M_t=(G_{01}R)^tR
 \emph{Proof.} $G_{(s)}=R^sG_{01}R^{-s}$, so the product telescopes.
 
 
-\section{Gap (PATTERN S4(a): free fermions)}
+\section{Spectral gap: free fermions}
 Work in the permutation (Walsh) basis: per site $\sigma\in\{I,S\}$. A Haar gate on
 $(a,b)$ fixes $\sigma\sigma$ and sends $\sigma\tau$ ($\sigma\neq\tau$) to
 $w(\sigma\sigma+\tau\tau)$, with $w=q/(q^2+1)$. In the helix picture the gates sweep a
@@ -84,8 +119,9 @@ sectors, to $10^{-14}$ ($n\le20$--$22$, $q=2,3,4$).
 $n=10^4$ ($q=2,3,4$).
 \end{itemize}
 
-\section{Amplitudes and depth forms ($q=2$ checks)}
-Notation: $\mu_s(n)$ is the root in $(w,1)$ of $\mu^{n-2}(\mu-w)=w$, and
+\section{Amplitudes and depth forms}
+\label{sec:amp}
+Tags: [D], derived (not a rigorous proof); [F], fitted. Notation: $\mu_s(n)$ is the root in $(w,1)$ of $\mu^{n-2}(\mu-w)=w$, and
 $\rho=q/(q^2-q+1)$ is the per-sweep factor of one wall.
 
 \emph{Anticoncentration.} In the permutation basis the initial state and the
@@ -106,26 +142,27 @@ $x(s)=\lambda(s)\,q/(q+1)-1$. Numerically
 \]
 to $2\times10^{-7}$ at $q=3$ ($s=18$) and $10^{-7}$ at $q=4$ ($s=14$). At $q=2$
 ($s=22$) it is $7.5\times10^{-5}$ short and still converging. The early-time
-wall interactions thus leave the amplitude undressed. This is unproved. The
-relative-coordinate band of the wall pair is unresolved at these depths, because
-the pair has diffused only $\sqrt{\ln n}\ll n$ (PATTERN S6, continuum). So the
-rate is the free one, $\mu_s^2$, and not $\mu_1$. Hence
+wall interactions thus leave the amplitude undressed. This is unproved. At these depths
+the wall pair has diffused only a distance of order $\sqrt{\ln n}\ll n$, so the
+band of relative-momentum modes of the pair is unresolved and must be summed
+as a whole. The relevant rate is therefore that of two free walls, $\mu_s^2$,
+not that of the top eigenvalue. Hence
 \[
   T_{\rm anti}=\frac{\ln\!\big(n(n-1)a^2/2\varepsilon\big)}{\ln(1/\mu_s^2)}
   \sim\frac nc\Big[2\ln n+\ln\frac1\varepsilon+\ln\frac{a^2}2\Big].
 \]
-\texttt{relative\_weak} has the same $T$ as anticoncentration at every
+The weak relative error has the same $T$ as anticoncentration at every
 $n\le30$. Check against exact rows at $n=12$--$30$: the effective log-amplitude
 $T\ln(1/\mu_s^2)-\ln(n(n-1)/2\varepsilon)$ is $-2.86,-2.59,-2.47,-2.42$ at
 $n=12,18,24,30$ ($\varepsilon=10^{-2}$). It rises towards $\ln a^2=-2.197$ with a
 deficit $\approx 8.7/n$ [F], so the form is $8$--$10$ gates long at $n=30$.
 
-\emph{additive\_weak} (PATTERN S5/S7, additive rank 1). Write
+\emph{Weak additive error} (rank one). Write
 $K^t(b,y)=\pi(y)+\sum_k\mu_k^tR_k(b)L_k(y)$, with right and left eigenvectors
 normalized so that $\langle L_k,R_k\rangle=1$. The rank-1 amplitude at row $0$ is
 $A_{\rm add}=|R_1(0)|\,E_\pi|L_1/\pi|$. Here $R_1(0)L_1(0)/\pi(0)=c_1\propto n^2$,
 and $L_1/\pi$ is a two-wall quadratic form whose normalized mean absolute value
-tends to a constant. So $A_{\rm add}\propto n$ [D, as on the cycle], and
+tends to a constant. So $A_{\rm add}\propto n$ [D], and
 \[
   T_{\rm add}\sim\frac nc\Big[\ln n+\ln\frac1\varepsilon+K_w\Big].
 \]
@@ -133,8 +170,7 @@ From exact eigenvectors the slope of $A_{\rm add}$ in $n$ is $0.142$ ($q=2$,
 $n\le20$) and $0.227$ ($q=3$, $n\le18$). The rank-1 form, with exact $A_{\rm add}$ and
 $\lambda_1$, matches exact $T$ to $<0.35$ gates at $n=10$--$20$ ($q=2$).
 
-\emph{additive\_strong} (mixed sector, row = one non-identity Pauli on the last
-leaf; labels $0$ = non-identity, $1$ = identity). The total variation distance
+\emph{Strong additive error} (mixed sector, row = one non-identity Pauli on the last leaf; labels $0$ = non-identity, $1$ = identity). The total variation distance
 from this row equals, to within Monte Carlo error, the probability that the
 operator's support has not yet covered the ring. The cover-time quantiles match
 the exact $T$ at $n=12$ and $20$, and at $n=30$ to within the Monte Carlo noise.
@@ -163,7 +199,7 @@ $q^2n^2/(q^4-1)=0.267\,n^2$. At $n\le30$ the $n^{3/2}$ term is about as large as
 the leading one, which is why direct fits returned $0.4$--$0.5\,n^2$. The mean
 cover time is $0.271\,n^2$ at $n=240$.
 
-\emph{relative\_strong} (PATTERN S5, ratio readout with an exponential amplitude). The
+\emph{Strong relative error} (ratio readout with an exponential amplitude). The
 worst pair is the probe row and a single-non-identity column $y$, whose position
 cycles over a period. The rank-1 amplitude $|R_1({\rm probe})|\max_y|L_1(y)/\pi(y)|$
 grows like $q^{2n}/n^4$. Its base is $1/\pi(y)$ per site: the fit gives $\ln 9$ to
@@ -177,10 +213,11 @@ amplitude ratio about $0.95$, which affects only the $n\ln n$ and lower terms.
 
 \emph{Against the random star.} The spiral has the better rate,
 $c=0.811>0.75$. Its $\ln n$ coefficients are larger: $2/c=2.47$ against $1.33$
-for anticoncentration, and $1/c=1.23$ against $0.67$ for additive\_weak. For
-additive\_strong it is $n^2/v=0.267\,n^2$ against $n\ln n$. The spiral is faster at small
+for anticoncentration, and $1/c=1.23$ against $0.67$ for the weak additive error. For the strong additive error it is $n^2/v=0.267\,n^2$ against $n\ln n$. The spiral is faster at small
 $n$ and slower asymptotically. Exact crossovers at $\varepsilon=10^{-2}$ are
-$n\approx19$ (anticoncentration) and $n\approx14$ (additive\_strong). For
-additive\_weak the fitted form puts it at $n\approx140$.
+$n\approx19$ (anticoncentration) and $n\approx14$ (strong additive). For the weak additive error the fitted form puts it at $n\approx140$.
+
+\paragraph{Related work.} Bensa and Znidaric (arXiv:2211.13565) study how the
+ordering of gates affects the purity decay rate of random circuits.
 
 \end{document}

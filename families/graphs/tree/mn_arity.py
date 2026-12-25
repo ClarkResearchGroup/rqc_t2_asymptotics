@@ -119,7 +119,7 @@ def mn_formulas(n, q, f1_at_0, f1_at_bv, Epi_abs_f1):
 # machinery. This section is a from-scratch (not edited-in-place) replacement
 # for exactly those three functions, generalized to any number of ISOMORPHIC
 # children (true of every internal node of a COMPLETE d-ary tree, which is
-# all this task needs -- a node with children split across >1 isomorphism
+# all is needed here -- a node with children split across >1 isomorphism
 # class raises `NotImplementedError` below rather than silently mishandling
 # it, the same failure mode the original code should have had).
 #
@@ -175,7 +175,7 @@ def shape_sizes_gen(children, iso, n):
 def plan_gen(n, d, marked, cap=SHAPE_CAP):
     """ Same recipe as `shape_lumped.plan`, using `shape_sizes_gen`; the
     MERGE_SIZE small-factor folding optimization is dropped (perf-only, not
-    needed at the sizes this task reaches). """
+    needed at the sizes reached here). """
     edges, children, parent = build_tree(n, d)
     iso = iso_class(children, n)
     sz = shape_sizes_gen(children, iso, n)

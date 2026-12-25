@@ -8,7 +8,7 @@ connected and acyclic (a tree, checked independently of `_build`'s own
 bookkeeping via a from-scratch BFS/union-find pass over the edge list), max
 degree `<= d+1 = 3`, and height `== floor(log2(n))` (the closed form for a
 BFS-filled binary tree). Also pins the hand-checked `n=7` construction from
-the task brief and a `routes()`/registry smoke test.
+independently of the code, and a `routes()`/registry smoke test.
 """
 
 import math
@@ -103,7 +103,7 @@ def test_d_below_1_raises():
 
 # ------------------------------------------------ hand-checked construction
 def test_n_7_matches_hand_checked_construction():
-    """ Task brief's own hand check: `incomplete_tree(7, 2)` gives edges
+    """ Hand check: `incomplete_tree(7, 2)` gives edges
     `(0,1),(0,2),(1,3),(1,4),(2,5),(2,6)` in exactly this order. """
     assert E.edges(7) == [(0, 1), (0, 2), (1, 3), (1, 4), (2, 5), (2, 6)]
 

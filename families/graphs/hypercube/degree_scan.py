@@ -42,9 +42,9 @@ existing key is skipped unless --force, --budget stops starting new graphs):
         [--keys n16/bip_rr_d5_s101,...  --force]
   python degree_scan.py summary
   python degree_scan.py verify      # every record's stored edges/hash vs a fresh catalogue
-  python degree_scan.py backfill    # attach edges+hash to records that predate them (F-hc-59)
+  python degree_scan.py backfill    # attach edges+hash to records that lack them
 
-PROVENANCE (F-hc-59).  Every record stores its edge list (`edges`), `edges_sha256`
+PROVENANCE.  Every record stores its edge list (`edges`), `edges_sha256`
 (of the sorted i<j list, see edges_hash) and `code_stamp` (SAMPLER_VERSION, networkx,
 numpy).  `scan` treats a stored record as STALE, and recomputes it, if its
 seed_used or edges_sha256 differs from a fresh catalogue call; `verify` reports the
@@ -96,7 +96,7 @@ SIX_FIFTHS = 1.2
 TOL = 1e-12
 #: Stamp every record with the sampler it came from.  Bump when ANY graph sampler in
 #: `catalogue` changes the graph it returns for a given (n, d, seed).
-#: v1 (before 2026-10-31): bipartite sampler had no `comp` branch (d random perfect
+#: v1: bipartite sampler had no `comp` branch (d random perfect
 #: matchings for every d).  v2: `comp` branch for d > h//2 (samples the complement).
 SAMPLER_VERSION = 'v2: g_random_bipartite_regular samples the (h-d)-regular complement when d > h//2'
 EXACT_LABEL = ('EXACT: ARPACK Lanczos (shared.solvers.eigenpairs, tol 1e-12), '
@@ -422,7 +422,7 @@ def catalogue(n, groups):
 
 def stale_reason(rec, params, edges, n):
     """ None if the stored record `rec` is the record the current catalogue would
-    build for this key; else a short reason (F-hc-59). """
+    build for this key; else a short reason. """
     if rec.get('params', {}).get('seed_used') != params.get('seed_used'):
         return f'seed_used stored {rec.get("params", {}).get("seed_used")} != fresh {params.get("seed_used")}'
     if 'edges_sha256' not in rec:
@@ -568,7 +568,7 @@ def dense_independent(n, edges, parity):
     d_ = np.sqrt(pi)
     S = d_[:, None] * B / d_[None, :]
     lam = np.sort(np.linalg.eigvalsh((S + S.T) / 2))[::-1]
-    # Haar gate (auditor class 3): every row of B^T must converge to THIS class's pi
+    # Haar gate: every row of B^T must converge to THIS class's pi
     BT = np.linalg.matrix_power(B, 4096)
     decay = float(np.abs(BT - pi[None, :]).max())
     return lam, rev, rows, decay
@@ -683,7 +683,7 @@ def stage_kn():
 
 
 # ------------------------------------------------------------------ summary
-#: Imported (task statement; [I]) hypercube anchors, NOT recomputed here except Q_4 (gate G2).
+#: Imported ([I]) hypercube anchors, NOT recomputed here except Q_4 (gate G2).
 HC_ANCHOR = {4: (0.869, 1.2), 8: (0.789, 1.104), 16: (0.98432, 1.0035), 32: (1.05863, 1.0586)}
 
 

@@ -27,11 +27,11 @@ is how the guard is shown to be a guard rather than assumed to be one.
 TWO CURVES, TWO LICENCES.  `h = 0` is the anticoncentration/single-label curve;
 `max over h` is the relative/additive error.  They are reported separately and
 their crossover is measured, because "the all-zeros label is the dominant one"
-is a claim with a verified range (upstream: `N <= 24`, unproven generally) and
+is a claim with a verified range (`N <= 24`, unproven generally) and
 not a definition.
 
 DEPTH UNIT.  One layer is ONE gate here.  `gates_per_site = T/n`, and that is the
-variable the Archivist's warning is stated in: the gates-per-site local slope is
+variable in which the following warning is stated: the gates-per-site local slope is
 0.2-0.4 over `N <= 20` and roughly quadruples by `N = 256`, so **the published
 `N <= 20` window is a plateau, not the asymptotics**.  This file therefore
 reports the local slope per `n` rather than a single fitted slope, and refuses to
@@ -65,7 +65,7 @@ def row_curve(n, h, q, sector, eps_stop=1e-5, tmax=None, reproject=True):
     below `eps_stop` -- `PATTERN.md` rule 10: large `T` is pure `lambda_*^T` and
     the informative depths sit near the crossing.
 
-    SUPPORT IS STRUCTURAL AND THE RATIO IS FORMED IN LOGS (SP2-a).  This used to
+    SUPPORT IS STRUCTURAL AND THE RATIO IS FORMED IN LOGS.  Suppose one were to
     mask with `sup = Pi > 1e-300`, an absolute floor.  The all-zeros row's own
     reference mass is `~10^(-0.125 n)`, so **the home state left its own support
     set at n = 2404** and the max was then taken over a set excluding the label
@@ -83,8 +83,8 @@ def row_curve(n, h, q, sector, eps_stop=1e-5, tmax=None, reproject=True):
     reference mass is `~10^(-0.125 n)` -- well above the row's lightest class
     (`10^-2.266` against `10^-13.717` at `n = 24`) but far enough down that
     every mask on the linear `Pi` reaches it eventually, at `n = 105` for the
-    relative mask.  *This sentence used to read "the SMALLEST reference mass in
-    the row", which is finding F38: false, and false in the direction that
+    relative mask.  *It would be wrong to say "the SMALLEST reference mass in
+    the row": false, and false in the direction that
     inverts the mechanism -- were it the smallest it would be the first class a
     mask deletes and the two walls would coincide.  Third copy of that sentence,
     after `chains.py:76-78` and `PATTERN.md` 0.6 item 2.*
@@ -141,9 +141,9 @@ def sweep_n(n, q, sector, verbose=True):
 
     This is not hypothetical: reading `argmax_h_additive` at the mixed-sector
     depth where `eps_r = 1e-2` -- which is `T ~ n^2` there, well past
-    `argmax_valid_to_T` -- produced this family's retracted `h = n/4 + 1`
-    additive-argmax claim, wrong by `5.3e3` to `2.5e4` (registry `WC8`,
-    `working_notes.md` 2026-08-31).  `additive.tvd_rows` is the route that does
+    `argmax_valid_to_T` -- produces the spurious `h = n/4 + 1`
+    additive argmax, wrong by `5.3e3` to `2.5e4`
+    (`working_notes.md`).  `additive.tvd_rows` is the route that does
     not pad; use it when the reading is past this window.
     """
     curves = {}
@@ -318,7 +318,7 @@ def stage_amplitude(ns, verbose=True):
             return dict(window_T=[int(T[win[0]]), int(T[win[-1]])],
                         window_eps=[hi, lo], amplitude=float(A.mean()),
                         plateau_spread=float((A.max() - A.min())/A.mean()))
-        # TWO windows, and the pair is the finding.  The shallow one is the
+        # TWO windows, and the pair is the point.  The shallow one is the
         # `eps in [1e-4, 1e-1]` band PATTERN.md 0.7's self-check names; the deep
         # one is above the roundoff floor and below the elbow.  They differ
         # because `g_out(1) = 0.42/n` is SMALL, so the handover depth

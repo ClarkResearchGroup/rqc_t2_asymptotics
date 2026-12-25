@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Phase 1 machinery shared by the two brickwork cells.  **STAGING LOCATION.**
+Phase 1 machinery shared by the two brickwork families.  **STAGING LOCATION.**
 
 Like `families/brickwork/cycle_driver.py` this sits at `families/brickwork/`
-rather than in one of the two cells, because both need it and
+rather than in one of the two families, because both need it and
 `CONVENTIONS.md` section 9 forbids duplicated *infrastructure*.  Every function
 here takes the family module `ens` as its first argument and touches nothing
 else family-specific, so it is a candidate for `shared/solvers.py` the moment a
@@ -15,10 +15,10 @@ brickwork facts and would be noise in a family whose layer word has period 1.
 
 `families/brickwork/*/phase1.py` are thin drivers on top of this.  The reasoning
 -- the parity sawtooth, the `PATTERN.md` gaps it exposes, the exemptions -- is
-in the open cell's `phase1.py` docstring and is not repeated here.
+in the open chain's `phase1.py` docstring and is not repeated here.
 
 DEPTHS ARE IN LAYERS EVERYWHERE IN THIS FILE.  `PATTERN.md` section 0.7's
-gates-per-layer factor is `(n-1)/2` for the open cell and `n/2` for the periodic
+gates-per-layer factor is `(n-1)/2` for the open chain and `n/2` for the periodic
 one, and it is applied by the caller, never here.
 """
 
@@ -45,11 +45,11 @@ def entangled_boundaries(n):
 
     Site 0 is the MOST significant bit, matching `_delta`/`_read`, so this is
     `2^(n-1) + 1`.  Named rather than inlined because it is a **claim from the
-    source** (`belkin_2designs.tex`, "we find empirically that the optimal
+    source** (the Belkin-Allen-Clark manuscript, "we find empirically that the optimal
     experiment always corresponds to preparing an antisymmetric state on the two
     endpoints of the line and a symmetric state in the bulk") and the whole
     point of carrying it here is that this file CHECKS it instead of assuming
-    it.  Status of that claim upstream: **measured, never proved.**
+    it.  Status of that claim: **measured, never proved.**
     """
     return (1 << (n - 1)) | 1
 
@@ -185,7 +185,7 @@ def in_class_spectrum(ens, n, q=Q, sector='same', keep=6):
     `K^T`.  Reported with multiplicities, as `(value, multiplicity)` pairs, per
     §0.6 item 7 -- an index is not a place to put a multiplicity, and this
     family has an exactly doubly-degenerate top mode in one of the periodic
-    cell's blocks, so the field is not decoration here.
+    family's blocks, so the field is not decoration here.
     """
     P = _read(drv.apply_cycle(_delta(n), ens.layers(n), q, sector,
                               ens.PERIOD), n)
@@ -296,7 +296,7 @@ def wall_amplitude(q=Q):
 def band(n, j, q=Q):
     """ `mu_j = (p - r) cos(j pi / n)` -- the conjectured one-wall band.
 
-    See each cell's `ensemble.predicted_period_lam1` for what is verified and
+    See each family's `ensemble.predicted_period_lam1` for what is verified and
     over what range.  This function is the shape; the claim is the family's.
     """
     return wall_amplitude(q)*np.cos(j*np.pi/n)

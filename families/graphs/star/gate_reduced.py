@@ -3,7 +3,7 @@
 """
 THE GATE THAT COMES BEFORE ANY REDUCED NUMBER IS RECORDED.
 
-Speed audit 2026-08-30: *"Gate the reduced chain against the dense `2^n` route
+The rule: *"Gate the reduced chain against the dense `2^n` route
 on TVD at n=6 and n=8, both sectors, depths 1..6, before recording a single
 reduced-route number. A fast wrong number is the cheapest thing to produce
 here."*  This file is that gate, plus its teeth.
@@ -13,7 +13,7 @@ Dropping `m(C)` under-reports and passes every upper-bound assertion; the guard
 that catches it is detailed balance, and the teeth stage below fires it.
 
 It also gates the Haar reference itself, which is the object this project has
-now gotten wrong three times (`_agents/correctness-auditor/notes.md`): the
+gotten wrong three times: the
 closed-form `orbit_haar` is compared against `shared.kernels.haar_row` lumped
 onto the same orbits, INCLUDING the mixed sector's all-ones row where the
 support measure would be wrong by exactly 1.0.
@@ -137,7 +137,7 @@ def _carry(p0, Q, ref, depth):
 
     Three numbers come back and they are three different objects.  The names say
     which object (reference vs propagated mass) and which placement (pre vs post
-    reprojection), because both distinctions decide the value -- F37.
+    reprojection), because both distinctions decide the value.
 
     WHAT THIS CAN FIRE ON.  `reference_mass_defect` is the guard `PATTERN.md`
     0.6 item 3 calls the lumped normalisation check.  Measured on this family,
@@ -155,7 +155,7 @@ def _carry(p0, Q, ref, depth):
           m(C) dropped, NOT renormalised         6.3e-02     1.9e-01
           m(C) dropped AND renormalised          6.3e-02     1.9e-01
 
-    THE MIDDLE ROW IS THE ONE THAT WAS MISSING, and the bottom row is F37:
+    THE MIDDLE ROW IS THE ONE THAT IS EASY TO MISS, and about the bottom row:
     `abs((x/x.sum()).sum() - 1)` is `O(eps_mach)` for every finite non-zero `x`,
     so on a **renormalised** corruption this guard is arithmetically incapable
     of returning anything else.  No tolerance repairs that.  The renormalised
@@ -165,7 +165,7 @@ def _carry(p0, Q, ref, depth):
     round-off.
 
     The readout itself does not separate them, and **which way it moves is a
-    property of the COORDINATE, not of the family** (auditor F39/`WC1`).  In
+    property of the COORDINATE, not of the family**.  In
     MASS coordinates -- `m(C)` dropped from the reference and renormalised,
     which is what this file builds and what the row above measures -- the
     lumped route OVER-reports: `tvd_bad = 0.645` against the true `0.609` at
@@ -192,8 +192,8 @@ def _carry(p0, Q, ref, depth):
     and not renormalised: `0.674, 0.454, 0.306, 0.206` -- geometric in `0.674`,
     which is `|1 - B|` from the table above, not an independent number.  PM's ratio
     gauge is a different object (its invariant is `<pi, u> = 0`, not a mass
-    sum), which is why the auditor's `8.0e-1` there does not transfer here --
-    reproducing it was part of the fix and the answer is that it does not exist
+    sum), which is why the `8.0e-1` measured there does not transfer here --
+    it does not exist
     on this route.  Recorded rather than dropped, because "this guard is
     structurally inert on this gauge" is the useful half.
 
@@ -218,7 +218,7 @@ def _carry(p0, Q, ref, depth):
         # the closed form above, checked rather than asserted in prose
         # `pre[k]` is read AFTER `k+1` applications of Q, so the exponent is
         # `k+1`.  Off by one here and the check reads 1.0 on every row while
-        # still looking like a check -- which is F37's own failure shape.
+        # still looking like a check.
         'propagated_mass_vs_closed_form':
             max(abs(a - abs(1.0 - B)**(k + 1)) for k, a in enumerate(pre)),
     }
@@ -241,7 +241,7 @@ def stage_teeth(n, q, sector, depth=4):
 
     # (a) drop the class multiplicity from the reference.  TWO VARIANTS, and
     #     they are different corruptions caught by different guards -- see
-    #     `_carry`'s docstring and F37.  `Pi/mult` is exactly "m(C) forgotten"
+    #     `_carry`'s docstring.  `Pi/mult` is exactly "m(C) forgotten"
     #     and nothing else; the earlier version rebuilt the closed form without
     #     multiplicities, which in the MIXED sector also silently restored the
     #     absorbing orbit that `orbit_haar` zeroes, so it was two corruptions at
@@ -319,7 +319,7 @@ def main():
     # THE TEETH ARE PART OF THE GATE, not a printout beside it (rule 15).
     # Each corruption is asserted against the guard that is supposed to see it,
     # AND against the guard that is supposed to be blind to it -- the second
-    # half is F37: a guard whose silence is never checked for is a guard whose
+    # half matters: a guard whose silence is never checked for is a guard whose
     # silence gets read as evidence.
     teeth_ok, teeth_notes = True, []
     for r in res['teeth']:

@@ -15,7 +15,7 @@ section D reduces to `relative_weak` with a max over the two sectors.
 
   * `stage_collapse` ASSERTS that, both sectors, rather than assuming it;
   * `stage_collapse_teeth` shows the assertion can fail, on
-    `tests/witness.py`'s COE ensemble, which is not a cell of this grid.
+    `tests/witness.py`'s COE ensemble, which is not a family of this grid.
 
 WHICH SECTOR, AND THIS IS THE ANSWER.  The MIXED sector attains the maximum at
 every depth and every `n` measured, by `4.6` to `17.6` nats -- so
@@ -29,16 +29,16 @@ AMPLITUDE is not, and it is not for a reason that is now a theorem rather than
 a gap in this file:
 
   * `graphs/complete`'s constant-free amplitude `A = 1/(|O| pi_b(b))` comes from
-    the Theorist's orbit-mass bound `A_C <= r/(|O| pi_b(b))` being SATURATED,
-    which needs every mode of the top cluster to be `G`-invariant.  He measured
+    the orbit-mass bound `A_C <= r/(|O| pi_b(b))` being SATURATED,
+    which needs every mode of the top cluster to be `G`-invariant.  It has been measured
     which families saturate it: `complete -> 1`, `star -> 1`, **`cycle -> 0`**,
     `path -> 0`.  This file measures the same ratio independently and confirms:
     on the MULTIPLET-CLOSED cut (`r = 3`, below) `A_C |O| pi_b(b)` runs
     `1.087, 0.662, 0.420, 0.278` over `n = 6, 8, 10, 12` at `q = 2` -- DECAYING,
     so there is no constant to recognise.
 
-    CORRECTED 2026-08-31, and the correction is a cut and not a measurement.
-    The previous pass recorded `0.431, 0.259, 0.160, 0.104` on the `r = 1` cut.
+    THE CUT MATTERS, and it is a choice of cut and not of measurement.
+    The series `0.431, 0.259, 0.160, 0.104` is taken on the `r = 1` cut.
     Those numbers are right for `r = 1` and are still computed here, but the
     cross-family table's entries are multiplet-closed TOP CLUSTERS, so quoting
     an `r = 1` value beside them compares two different objects.  This family's
@@ -84,10 +84,9 @@ from families.graphs.cycle.additive import orbit_id, _ties         # noqa: E402
 
 UNIT = 'eps_r^strong = max over sectors, label pairs of |K^T(b,a)/pi_b(a) - 1|'
 
-#: THE ORBIT-MASS CORRECTION, 2026-08-31.  Kept in the artifact, not silently
-#: overwritten, because the superseded series was quoted in `README.md`,
-#: `working_notes.md` and the Theorist's cross-family table and someone will
-#: meet it again.  The measurement was right; the CUT it was taken on was not
+#: THE ORBIT-MASS CUT.  Kept in the artifact, because the `r = 1` series is also
+#: quoted in `README.md` and `working_notes.md` and someone will
+#: meet it again.  The measurement is right; the CUT it is taken on is not
 #: the one the cross-family table compares.
 ORBIT_MASS_CORRECTION = dict(
     date='2026-08-31',
@@ -198,7 +197,7 @@ def stage_collapse_teeth(verbose=True):
     `pi`-symmetrised ratio matrix is symmetric under reversibility so a
     transposed applier moves the pair max by exactly zero.  The corruption has
     to break the hypothesis the theorem uses, which is PSD of `Phi^T`; the COE
-    witness at odd depth does exactly that and is not a cell of this grid.
+    witness at odd depth does exactly that and is not a family of this grid.
     """
     import witness                                                 # noqa: E402
     out = []
@@ -273,7 +272,7 @@ def stage_which_sector(ns=(6, 8, 10, 12), q=2, verbose=True):
 
     Both rows are propagated to a COMMON depth grid and compared depth by
     depth -- no early stop on one and padding of the other, which is the shape
-    that produced `graphs/complete`'s retracted argmax (registry WC8).
+    that produces a wrong argmax (seen on `graphs/complete`).
     """
     out = []
     for n in ns:
@@ -347,7 +346,7 @@ def stage_amplitude(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
     """ `A_mix(n)` from the exact diagonal curve, with the orbit-mass ratio.
 
     The reported quantity beside `A_mix` is `A_mix |O| pi_b(b)` with `|O| = n`
-    (the single-zero orbit) and `pi_b(b) = (q^2-1)/(q^{2n}-1)`.  The Theorist's
+    (the single-zero orbit) and `pi_b(b) = (q^2-1)/(q^{2n}-1)`.  The
     orbit-mass bound says this is `<= r` and `graphs/complete` SATURATES it at
     `r = 1`; his cross-family measurement puts cycle at `0`.  Measured here
     independently, from a different route (a depth curve, not a projector), so
@@ -547,7 +546,7 @@ def stage_amplitude_projector(ns=(6, 8, 10, 12), q=2, verbose=True,
     `sigma` is `7.2e-2` down to `8.7e-3` over `n = 6..12`, so the amplitude is
     well conditioned -- which is a fact about this label and does not transfer.
 
-    THE ORBIT MASS, CORRECTED 2026-08-31.  The quantity the cross-family
+    THE ORBIT MASS.  The quantity the cross-family
     orbit-mass table compares is `|O| pi_b(b) A_C(b*)` with `C` the TOP
     CLUSTER cut as a union of COMPLETE eigenspaces.  This family's mixed
     spectrum is `lambda_1` SIMPLE and then a momentum-`+-k` DOUBLET, so:
@@ -679,7 +678,7 @@ def depth_coefficient(q):
 
     `3.46574 n^2` at `q = 2`, `2.74653 n^2` at `q = 3` (`ln(q)(q^2+1)/(q-1)^2`
     is `2.5 ln 3`, not `ln 3` -- the bare `1.09861` written here until
-    2026-08-31 was the logarithm without its prefactor; the returned VALUE was
+    is the logarithm without its prefactor; the returned VALUE is
     always right and the JSON always carried it).  Compare
     `graphs/complete`'s `1.155245 n^2` and `graphs/star`'s `(4/3) ln 4`: same
     derivation, three different constants, and none of them transfers.

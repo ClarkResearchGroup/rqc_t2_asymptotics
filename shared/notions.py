@@ -20,24 +20,21 @@ for the relations.
     measurable_weak       = additive_weak, at k=2 only (see below)
     measurable_strong     = additive_strong, at k=2 only
 
-NINE, NOT EIGHT.  Five base notions, four of them carrying a weak and a strong
-version.  Upstream calls the same list "eight notions" and our `TASKS.md` and
-`theory/convergence_notions.tex` section 2.1 have both settled on nine; the
-count is closed and the old title is not inherited.  `CONVENTIONS.md` section 5
+NINE NOTIONS.  Five base notions, four of them carrying a weak and a strong
+version.  `theory/convergence_notions.tex` section 2.1 and `CONVENTIONS.md`
+section 5
 fixes these identifiers.
 
 THIS MODULE NEVER BUILDS A KERNEL.  It takes `K` and `H` and returns numbers.
-That restriction is the entire point of the surgery this file represents:
-upstream's `tools/eight_notions.py` computes the same nine functionals, but its
-entry points take `(n, q, layers, depths)` and build the kernels internally,
-which is how a hard-coded menu of six circuit families ended up inside the
-module that defines what a notion *is*.  The menu now lives in
+That restriction is the point of the module: a routine whose entry points take
+`(n, q, layers, depths)` and build the kernels internally ends up with a
+hard-coded menu of circuit families inside the
 `shared/registry.py`, kernel construction belongs to `shared/solvers.py`, and
 this file has no opinion about which family produced its argument.
 
-MEASURABLE = ADDITIVE IS A k=2 ACCIDENT.  Proposition 3 of the upstream merge
-document proves the adaptive (measurable) error equals the additive error, and
-a tester SDP certifies it numerically -- but the proof is specific to k=2 and
+MEASURABLE = ADDITIVE IS A k=2 ACCIDENT.  Proposition 3 of an earlier
+implementation's notes proves the adaptive (measurable) error equals the
+additive error, and an SDP certifies it numerically -- but the proof is specific to k=2 and
 **fails at k >= 3**.  The two names are kept distinct here, and the identity is
 applied in one visible place (`_measurable_from_additive`) rather than by
 writing the same expression twice, so that when a third moment arrives there is
@@ -62,21 +59,18 @@ TWO ASSUMPTIONS ARE LOAD-BEARING HERE AND BOTH ARE NAMED, which they were not.
 what `assert_haar_structure` and `subdominant_modulus`'s unit-mode count check;
 **A1** (transposition invariance) plus **A4** (conjugation invariance) are what
 license "max over these two sectors is the supremum" for the four STRONG
-notions.  A1 was previously unnamed and unchecked, and it is measured false at
+notions.  A1 is measured false at
 even brickwork depth -- so it is now a required argument
 (`sector_collapse_licensed`) with no default rather than a property of whichever
 family happens to be active.  A label is a collision detector: two statements
 about one assumption, given one name, must eventually be read together.
 
-PROVENANCE.  Adapted from `tools/eight_notions.py` of `graph_t2_simplified`
-(read-only).  Adapted, not copied: the architecture menu, the layer-kernel
-construction and the depth loop are all removed to other modules; the support
-mask is chosen by the caller's declared reference kind; `assert_haar_structure`,
-`assert_haar_reference`, `assert_support_gap`,
+PROVENANCE.  Adapted from an earlier implementation: the architecture menu, the
+layer-kernel construction and the depth loop are all removed to other modules;
+the support mask is chosen by the caller's declared reference kind;
+`assert_haar_structure`, `assert_haar_reference`, `assert_support_gap`,
 `assert_max_not_pinned_to_tolerance` and the structural-zero check are new; and
-the identifiers follow
-`CONVENTIONS.md` section 5 rather than upstream's `1_`..`8_` numbering,
-which encoded the count we do not inherit.
+the identifiers follow `CONVENTIONS.md` section 5.
 """
 
 import numpy as np
@@ -106,14 +100,13 @@ TIE_TOL = 1e-12
 #: WHY IT IS NOT THE DEFAULT ANY MORE, and this is a live bug that was found
 #: rather than reasoned about.  `PATTERN.md` section 0.6 item 2 prescribes a
 #: relative test **because a reference row computed from traces places its exact
-#: zeros at +/-1e-17** -- upstream, a bare `> 0` on such a row manufactured
+#: zeros at +/-1e-17** -- a bare `> 0` on such a row manufactured
 #: `eps_r = 1.078` on an ensemble whose true value is exactly 0.  The same
 #: paragraph says, of the other case, "closed-form references have exact zeros
 #: and are safe".  Taking the rule off the wrong half of that paragraph is what
-#: produced the star family's three fake results (auditor notes, "A constant
-#: that equals a tolerance is a bug"): at n=40 the mask kept **363 of 414**
+#: produced three fake results for the star family: at n=40 the mask kept **363 of 414**
 #: same-parity orbits, the leader label moved, a same-sign collapse appeared to
-#: break at n~52, and an upstream claim appeared to be refuted -- with nothing
+#: break at n~52, and a published claim appeared to be refuted -- with nothing
 #: raised, because the numbers moved smoothly.
 #:
 #: WHERE THE CLIFF IS, MEASURED, and it is NOT "n ~ 25" in general.  The mask
@@ -147,8 +140,8 @@ PINNED_MARGIN = 100.0
 #: `assert_max_not_pinned_to_tolerance` compares against on the closed-form
 #: branch, and its whole value is that it is NOT `SUPPORT_TOL` -- a guard
 #: calibrated to the same constant as the thing it guards is one check, not two
-#: (audit SH5), and one whose band an earlier guard already refuses is not a
-#: check at all (audit C18/F35).
+#: , and one whose band an earlier guard already refuses is not a
+#: check at all.
 UNDERFLOW_FLOOR = 1e-308
 
 #: The two kinds of Haar reference a caller can hold, and the caller is the
@@ -189,7 +182,7 @@ def assert_haar_structure(H, n, sector, tol=1e-12):
         as before.
     mixed: the absorbing row
         `H[N-1]` is `delta` at itself, not the stationary measure.  Checked
-        FIRST, because the recorded upstream incident is an instance of it and
+        FIRST, because a recorded incident is an instance of it and
         the rank clause below would catch that incident with a vaguer message.
     exactly two distinct rows
         which is `rank(H) == 2`: two DISTINCT probability vectors are
@@ -206,13 +199,13 @@ def assert_haar_structure(H, n, sector, tol=1e-12):
 
     WHY THE RANK CLAUSE IS THE LOAD-BEARING ONE.  The recurring incident is a
     **rank-1** stand-in -- a stationary measure broadcast over every row --
-    and rank is the single sharpest discriminator against it (auditor's C1,
-    companion 1).  Measured at n=4, q=2 with the same-sign parity-0 measure
+    and rank is the single sharpest discriminator against it (
+    ).  Measured at n=4, q=2 with the same-sign parity-0 measure
     broadcast: `eps_a` pinned at exactly `2.000000` at T=2,4,8,16 while the
     truth decays `0.81 -> 0.24 -> 0.022 -> 1.7e-4`.  With the TRACE measure
     (the mixture of the two class limits, which has full support) broadcast:
     `eps_a` pinned at `1.0625`, and every other oracle in this module passes.
-    Both are audit F13's; the second is the sharper one, since it also survives
+    The second is the sharper one, since it also survives
     `assert_no_leakage_off_support`.
     """
     N = 1 << n
@@ -297,8 +290,7 @@ def assert_haar_reference(H, n, q, sector, tol=1e-12, reference=None):
 
     **THE SIGNATURE GAINED `q`, AND THAT IS THE FIX.**  Without `q` this
     function could only ever check necessary conditions, and it was named for
-    the sufficient one -- audit F13, the sharpest instance of this pass's
-    recurring shape.  Its own docstring cited three wrong-Haar incidents as its
+    the sufficient one.  Its own docstring cited three wrong-Haar incidents as its
     reason for existing and it caught one of them; a rank-1 stand-in passed.
 
     WHY THE COMPARISON IS NOT CIRCULAR, and where it is.  When the caller
@@ -355,8 +347,8 @@ def assert_no_leakage_off_support(K, H, reference=None, tol=1e-12):
     the largest error in the problem.
 
     **IT TAKES `reference` BECAUSE IT MUST USE THE SAME SUPPORT DEFINITION THE
-    READOUT USES.**  It previously hard-coded the relative form while claiming
-    to be about *structural* zeros, and the mismatch made it near-inert on the
+    READOUT USES.**  A guard that hard-codes the relative form while claiming
+    to be about *structural* zeros is near-inert, through that mismatch, on the
     exact failure it sits next to: an entry the relative mask deletes has
     `H <= 1e-12*rowmax <= 1e-12` by construction, and this guard's threshold is
     an absolute `1e-12`, so any deviation small enough in ABSOLUTE terms passes
@@ -513,7 +505,7 @@ def assert_max_not_pinned_to_tolerance(pi_ratio, what, tol=SUPPORT_TOL,
     decides the answer.  `tol` is the tolerance in question and the CALLER
     supplies it, because which constant is deciding depends on the branch.
 
-    WHAT THIS CAN FIRE ON, per branch, measured (audit C18/F35).
+    WHAT THIS CAN FIRE ON, per branch, measured.
 
     `tol=UNDERFLOW_FLOOR`, the CLOSED-FORM branch -- **this is the live one.**
     That branch masks with `H > 0`, which has no tolerance in it, so a winner
@@ -599,7 +591,7 @@ def pair_functional(K, H, reference, tie_tol=TIE_TOL):
                                            tol=UNDERFLOW_FLOOR)
     # No `SUPPORT_TOL` call on the 'traced' branch: `_support_mask` has already
     # run `assert_support_gap`, which refuses the entire band such a call would
-    # fire on (0 firings in 20 000 constructed rows, audit C18/F35). Leaving it
+    # fire on (0 firings in 20 000 constructed rows). Leaving it
     # here would read as a second check and be none.
     return value, col, at, ties
 
@@ -683,8 +675,8 @@ def row_functionals(K, H, reference=None, rows=None):
     forms with exact zeros, at `q = 2` and `n <= 14` -- where the two masks
     agree, measured.  The one traced reference in the repo is
     `tests/witness.py`, and it declares `reference='traced'`.  Declaring
-    explicitly at every call site is still worth doing and is a follow-up in
-    `TASKS.md`; what this signature guarantees meanwhile is that not declaring
+    explicitly at every call site is still worth doing and remains to be done;
+    what this signature guarantees meanwhile is that not declaring
     cannot be wrong, only refused.
 
     tvd
@@ -714,8 +706,8 @@ def row_functionals(K, H, reference=None, rows=None):
         on a block and are returned normally in the same tuple.
 
     WHERE `diagonal` EQUALS `pair`, AND IT IS NOT A SAME-SIGN STATEMENT.  This
-    docstring used to call the collapse "a *same-sign* theorem".  Both halves
-    of that are false and the correct statement is split along a different
+    The collapse is not simply "a same-sign theorem".  Both halves
+    of that phrase are false and the correct statement is split along a different
     axis -- the ensemble's structure, not the sector.
 
     *The collapse is not restricted to same-sign.*  The Gram-collapse lemma of
@@ -729,7 +721,7 @@ def row_functionals(K, H, reference=None, rows=None):
     is a mixture of tensor products of independent Haar gates on disjoint
     supports, i.i.d. across depth -- **both sectors, every `n`, every `q`,
     every `T`, odd depths included.**  That covers `perfect_matching` and all
-    four `graphs/*` cells; `brickwork/*` fails the i.i.d. hypothesis and
+    four `graphs/*` families; `brickwork/*` fails the i.i.d. hypothesis and
     reaches the same collapse, where it reaches it, by the palindrome route
     instead.
 
@@ -777,7 +769,7 @@ def _row_functionals_detail(K, H, reference, rows=None):
 
     `tvd`, `pair` and the attainment are row-wise reductions over the full
     label axis and are already correct on a non-square block; `rows` exists for
-    `diagonal` alone, and the shape guard below is what turns SF4's silent
+    `diagonal` alone, and the shape guard below is what turns a silent
     wrong answer into a refusal.
     """
     K = np.asarray(K, float)
@@ -832,7 +824,7 @@ def row_functional_floor(n):
     read off it is noise.
 
     **This check alone is not sufficient and must never be used alone.**
-    Roundoff is not monotone: upstream measured an n=4 curve that had drifted
+    Roundoff is not monotone: an n=4 curve has been measured that had drifted
     back ABOVE this floor by depth 90 while being pure noise, returning an
     amplitude of 2.6e9.  What catches that is a plateau check -- the relative
     drift of the extracted amplitude over the last few layers -- because a real
@@ -847,7 +839,7 @@ def best_row(values, rows, tie_tol=TIE_TOL):
     THE TIE COUNT IS NOT DECORATION.  For the perfect-matching family the
     same-sign row TVD is exactly degenerate under `b -> ~b`, so every argmax
     comes in a pair and a bare `argmax` reports whichever index order happens
-    to reach first -- all-zeros in one upstream module and all-ones in another,
+    to reach first -- all-zeros in one module and all-ones in another,
     *from the same numbers*.  Reporting the count is what stops "the optimal
     label is the collision one" being read off a tie.  A separate n=4 anomaly
     has all six weight-2 labels attaining the same-sign maximum, where there is
@@ -877,7 +869,7 @@ def subdominant_modulus(K, tol=STATIONARY_TOL, unit_modes=2):
     an off-by-one in a path graph, a matching that fails to cover an odd `n` --
     leaves sites frozen, which MULTIPLIES the unit eigenspace and is invisible
     to every other oracle here: the kernel stays row-stochastic, non-negative
-    and reversible.  Measured (audit F14), same-sign, `q = 2`:
+    and reversible.  Measured, same-sign, `q = 2`:
 
         n=3, all edges     2 unit eigenvalues   ->  0.600000
         n=3, only (0,1)    4 unit eigenvalues   ->  1.11e-16
@@ -896,7 +888,7 @@ def subdominant_modulus(K, tol=STATIONARY_TOL, unit_modes=2):
     WHAT THIS RETURNS, precisely: the max over BOTH ergodic classes, not
     `lambda_2` within the class of any one starting label `b`.  That is the
     conservative choice for a strong notion and it is a **different quantity**
-    from the one `eq:gaptotvd` bounds a TVD by (audit F5) -- do not substitute
+    from the one `eq:gaptotvd` bounds a TVD by -- do not substitute
     one for the other.
 
     A MODULUS, NOT A MODE, and that restriction is deliberate.  The eigenvalue
@@ -907,11 +899,10 @@ def subdominant_modulus(K, tol=STATIONARY_TOL, unit_modes=2):
     while the projector onto the top PAIR moves by 1e-13.  Anything that needs
     a mode must therefore ask for the spectral projector of a CLUSTER and
     truncate by whole clusters, never inside one; that machinery belongs in
-    `shared/solvers.py` and `shared/koenigs.py`, and this function deliberately
-    offers no `dominant_eigenvector` for callers to reach for.  (Earlier
-    material in this repo called the pair "doubly degenerate"; that framing is
-    retracted -- the eigenvalue is simple at every finite n and the issue is
-    conditioning, not basis ambiguity.  See `TASKS.md` T9a.)
+    `shared/solvers.py`, and this function deliberately
+    offers no `dominant_eigenvector` for callers to reach for.  (The pair is not
+    "doubly degenerate": the eigenvalue is simple at every finite n and the
+    issue is conditioning, not basis ambiguity.)
     """
     raw = np.linalg.eigvals(np.asarray(K, float))
     ev = np.abs(raw)
@@ -945,7 +936,7 @@ def _sectors_for(by_sector, strong, what, licensed=None):
     getting it wrong made loud.
 
     TWO ASSUMPTIONS LICENSE "max over these two sectors is the supremum", and
-    this module used to name only one of them.
+    both are named here.
 
     **A4** (conjugation invariance) is what makes `(0,2)` a relabelling of
     `(2,0)` rather than a third sector to maximise over.  It is checked by
@@ -955,7 +946,7 @@ def _sectors_for(by_sector, strong, what, licensed=None):
 
     **A1** (transposition invariance) is what collapses the sixteen orientation
     words onto these two classes in the first place.  It was never named here,
-    and grep for `A1` in `shared/` returned nothing (audit F15).  It is not
+      It is not
     hypothetical: `theory/convergence_reductions.tex` section 3 records A1 as
     **measured false at even brickwork depth**, for both boundary conditions,
     which costs notions #6 and #8 there.  So a strong notion computed for
@@ -1055,7 +1046,7 @@ def _winning_sector(mixed, same, tie_tol=TIE_TOL):
     """ Which sector attains a strong notion: `'mixed'`, `'same'` or `'tie'`.
 
     A BARE `>` REPORTS `'same'` ON AN EXACT TIE, which is a silent wrong answer
-    rather than a close call -- audit F20.  A tie here is not exotic: the two
+    rather than a close call .  A tie here is not exotic: the two
     sectors' label kernels are conjugate and share a spectrum, so the SPECTRAL
     notions tie exactly by construction, and any family that is exactly Haar at
     some `n` ties at zero in every notion.  Reporting `'same'` there would be
@@ -1074,7 +1065,7 @@ def _measurable_from_additive(value):
     """ The measurable (adaptive) error equals the additive error -- AT k=2.
 
     THE ONE PLACE THIS IDENTITY IS APPLIED.  It is Proposition 3 of the
-    upstream merge document, proved there and separately certified by a tester
+    notes of an earlier implementation, proved there and separately certified by an
     SDP, and it is **a k=2 accident: it fails at k >= 3**.  Routing both
     measurable notions through this function rather than duplicating the
     additive expression means the third-moment project changes one annotated
@@ -1124,7 +1115,7 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         support mask then refuses unless the two possible masks agree on this
         `H`, so an undeclared call is either provably unaffected or stopped.
         A caller supplying `haar=` should state it. A traced reference read
-        with the closed-form test manufactured `eps_r = 1.078` upstream; a
+        with the closed-form test manufactured `eps_r = 1.078`; a
         closed form read with the relative test deleted genuine support and
         produced three fake star-family results. This project has been wrong
         in both directions, which is why neither is the default.
@@ -1136,7 +1127,7 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
     Returns a dict carrying the nine `NOTIONS` keys plus diagnostics: the
     argmax label and tie count of each max-over-rows notion, and which sector
     won each strong notion.  The provenance is returned alongside the value
-    because "which label/sector produced this" is a question upstream could
+    because "which label/sector produced this" is otherwise a question one could
     only answer by re-running with a print statement.
     """
     if check:
@@ -1196,8 +1187,7 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         # the one to place, and `H[b, b]/max(H[b])` is that placement.  This is
         # the diagnostic that caught the star family's three fake results, and
         # it is reported on every max in this module so that complying with the
-        # rule costs a family nothing (auditor notes, "A constant that equals a
-        # tolerance is a bug").  It is REPORTED, never asserted on, for the
+        # rule costs a family nothing.  It is REPORTED, never asserted on, for the
         # closed-form reference: PATTERN.md 0.3 says the worst label is by
         # construction in the tail of `pi`, so a small value here is expected
         # physics and only a value PINNED TO A TOLERANCE is a symptom.
@@ -1205,10 +1195,9 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
             reference_mass_ratio(H[s], [arg], [arg])[0])
         # THROUGH `best_row`, AND OVER EVERY ROW.  Both halves matter.  The
         # module's own rule is that an argmax is never reported without a tie
-        # count (see `best_row`: upstream read all-zeros in one module and
-        # all-ones in another from the same numbers), and this was the one
-        # argmax in the file exempt from it -- audit F20.  The relative
-        # functional is where a tie is MOST expected: F12 found the pair
+        # count (see `best_row`: one module read all-zeros and another all-ones
+        # from the same numbers), and this is an argmax like any other.  The
+        # relative functional is where a tie is MOST expected: the pair
         # maximum attained by a diagonal/off-diagonal tie rather than by
         # diagonal dominance.  `all_rows` rather than `rows[s]` because
         # `relative_error` maxes over every row (see its docstring), so a
@@ -1227,7 +1216,7 @@ def notions_at_depth(kernels, n, q, haar=None, period_kernels=None,
         out[f'arg_relative_col_{s}'] = col
         # ITS OWN TIE COUNT, because it is its own argmax.  `ties_relative_*`
         # counts tied ROWS; this counts tied COLUMNS within the winning row,
-        # and F12's instance -- the pair maximum attained by a
+        # and the instance where the pair maximum attained by a
         # diagonal/off-diagonal tie rather than by diagonal dominance -- is a
         # tie in THIS index, invisible to the other count.
         out[f'ties_relative_col_{s}'] = int(pair_ties[s][arg])

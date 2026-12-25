@@ -20,8 +20,8 @@ spec for exactly this family -- so nothing new is written on the oracle side.
 THE FIRST CORRUPTION FOR THIS FAMILY IS `uniform_random_matching`.
 `PATTERN.md` Phase 0b names "an edge-averaged mixture over the same edges" as
 the wrong-layer-rule corruption; on `graphs/complete` edge-averaging is the
-RIGHT rule, so that corruption is a no-op here (defect PLAN-D7, already filed by
-the `graphs/path` implementer -- this is a second sighting on a second family).
+RIGHT rule, so that corruption is a no-op here (the same holds on
+`graphs/path`).
 The wrong rule on THIS connectivity is `uniform_random_matching`, i.e.
 `perfect_matching`: same `K_n`, same edges, one matching per layer instead of
 one edge.  That is the same-graph-therefore-same-family error the taxonomy
@@ -213,7 +213,7 @@ def stage_oracles(verbose=True):
             half = float(np.abs(np.linalg.matrix_power(Kp, Tmix//2) - H).max())
             # detailed balance of K itself at this n and this layer word: A6
             # for THIS family.  `shared.kernels.assert_reversible` takes no n,
-            # no layer word and no depth, so it cannot answer this (audit F21).
+            # no layer word and no depth, so it cannot answer this.
             pis = ([K.stationary(n, q, 'same', p) for p in (0, 1)]
                    if sector == 'same' else [K.stationary(n, q, 'mixed')])
             P5 = np.linalg.matrix_power(Kp, 5)
@@ -298,7 +298,7 @@ def stage_teeth(verbose=True):
                     assert rec['caught_on_full'], f'{name} not caught -- gate inert'
 
     # A third tooth, for the OTHER gate in this file: `T -> infinity gives
-    # Haar` in `stage_oracles`.  The corruption is the auditor's C1 Class 3 --
+    # Haar` in `stage_oracles`.  The corruption is --
     # the trace/stationary measure standing in for the Haar row, this project's
     # most-repeated error class.
     for sector in K.SECTORS:

@@ -3,14 +3,12 @@
 """
 `lambda_*`'s finite-`n` residual coefficient, MEASURED HERE rather than imported.
 
-WHY THIS FILE EXISTS.  `docs/theory/theory.tex` section "which `1/N` to use" once cited an
-upstream residual pair (`1.57` at `n=64`, `1.37` at `n=256`) as the evidence for
-`lambda_* = 2/(q^2+1) + 1/(N-1)`.  The Archivist found that pair is `~3x` the
-two other upstream statements of the same quantity and *decreasing* in `n`,
-which no genuine `c/N^2` residual does; it was discarded (docs/theory/theory.tex, Correction
-2026-08-29).  What replaced it were the OTHER TWO UPSTREAM NUMBERS -- `+0.53`
-from `pcg_notes.tex` and `a_2 - 1 = 0.524` from the eigenstructure note.  Better
-evidence, still imported.  `PATTERN.md` section 0.8 item 2 is explicit that a
+WHY THIS FILE EXISTS.  Residual values quoted in earlier sources as evidence for
+`lambda_* = 2/(q^2+1) + 1/(N-1)` do not agree with one another (one pair is `~3x`
+the others and *decreasing* in `n`, which no genuine `c/N^2` residual does; see
+docs/theory/theory.tex).  The other two numbers -- `+0.53`
+from `docs/old_pcg_theory_notes/` and `a_2 - 1 = 0.524` from the eigenstructure note -- are
+better evidence, but imported.  `PATTERN.md` section 0.8 item 2 is explicit that a
 correct number under a stale provenance label is the failure that survives
 longest, so the repair is not finished while the supporting figure is somebody
 else's.  This file measures it on our own shell chain.
@@ -22,8 +20,8 @@ WHAT IS MEASURED, and it is two coefficients not one:
 `a_2` is the coefficient of the `1/n` expansion; the residual left after
 subtracting the `1/(N-1)` form is `a_2 - 1`, because
 `1/(N-1) = 1/N + 1/N^2 + O(N^-3)` absorbs exactly one of it.  Both are reported,
-because the two upstream sources quote different ones and conflating them is how
-the 3x error entered.
+because the two sources quote different ones and conflating them is how
+a 3x error enters.
 
 INDEXING.  `lambda_1` here is `PATTERN.md` section 0.6 item 7's -- the
 SUBDOMINANT eigenvalue, with `lambda_0 = 1` the Haar mode.  The same number is
@@ -64,7 +62,7 @@ GENERATED_BY = 'families/perfect_matching/lamstar.py'
 #: field is worth writing out: "dimensionless" and "no unit recorded" look the
 #: same in the data and mean different things.  THE `gate` AND `parity_split`
 #: SECTIONS ON DISK PREDATE THE FIELD and will acquire it when they are next
-#: regenerated; only `residual` was re-run on 2026-08-31.
+#: regenerated; only `residual` carries it.
 LAMBDA_UNIT = ('dimensionless: the SUBDOMINANT eigenvalue of the shell chain, '
                'lambda_0 = 1 being the Haar mode (PATTERN.md 0.6 item 7 '
                'indexing; the same number is lambda_2 in this family\'s older '
@@ -220,19 +218,19 @@ def stage_gate(sizes=(64, 200, 512, 1024), q=2):
 
 
 #: Sizes carried for the `lambda_*` PANEL but deliberately kept OUT of the
-#: Richardson extrapolation below.  Added 2026-08-31 at the user's request:
+#: Richardson extrapolation below:
 #: `n <= 12` is where the dense `2^n` route can check anything, so the panel
 #: wants them -- but a two-point `a_2 + a_3/n` fit run on `n = 4, 6` is an
 #: asymptotic extrapolation evaluated where the asymptotics do not hold, and
 #: it would land in the same `residual` section as the real fits.  So they are
 #: recorded as `lambda_1` values and as nothing else.
 #:
-#: `n = 14` JOINED THE LIST ON THE EVENING OF 2026-08-31, and the reason it was
-#: missing is the finding.  Every other PM series had `n = 14` added that day
+#: `n = 14` IS ON THE LIST, and it is easy to miss.  Every other PM series is
+#: covered
 #: under `ensemble.assert_series_covers_label_claim`, which is keyed on a
 #: series' dominant-LABEL claim.  `lambda_*` has no label claim -- it is an
 #: eigenvalue of the shell chain, not a max over labels -- so that guard has
-#: nothing to key on and never looked here.  The guard is correct and this is
+#: nothing to key on and never looks here.  The guard is correct and this is
 #: exactly the series it cannot see; `ensemble.assert_series_covers_small_n_core`
 #: is the second, weaker invariant that does cover it.  `n = 8, 12, 16, 24` on
 #: the same panel come from `anticon.py`'s curve, which is why the union looked
@@ -250,8 +248,8 @@ def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2,
     and a two-point Richardson `a_2 + a_3/n` fit on consecutive sizes.
 
     The two columns differ by exactly `1 + O(1/n)` at every `n` BY
-    CONSTRUCTION, which is the point: the 3x-off figure that used to be cited
-    here is consistent with the `1/N` column having been labelled `1/(N-1)`,
+    CONSTRUCTION, which is the point: the 3x-off figure quoted
+    above is consistent with the `1/N` column having been labelled `1/(N-1)`,
     and the two columns printed side by side is what makes that visible.
     """
     tok = cap.predict('lamstar.residual: 8 sizes to n=1024', 35.0,
@@ -312,8 +310,8 @@ def stage_residual(sizes=(64, 128, 200, 256, 400, 512, 800, 1024), q=2,
     write(out, 'residual')
 
 
-#: The exact-rational splittings the Theorist measured at 80 digits
-#: (`_agents/theorist/t20/splitting.py`), by `q` then by `n = 16,24,32,40,48`.
+#: Exact-rational splittings measured at 80 digits
+#: in a separate script, by `q` then by `n = 16,24,32,40,48`.
 #: Held here as the object `stage_parity_split` GATES OUR OWN ROUTE AGAINST --
 #: not as a source of numbers.  Where float64 cannot reach them, the stage says
 #: so and refuses to use them, rather than reporting agreement it cannot see.
@@ -327,7 +325,7 @@ SPLIT_SIZES = (16, 24, 32, 40, 48, 56, 64)
 #: Smallest splitting a WINDOW may contain and still have its fit reported.
 #: This is NOT the resolution floor of a single splitting, which is `~5e-15`
 #: (`stage_parity_split`) -- it is three orders above it, and the gap between
-#: the two numbers is the finding.  The three-parameter fit is a linear
+#: the two numbers is the point.  The three-parameter fit is a linear
 #: functional `L = c . y` of `y_i = -ln(split_i)` whose coefficients GROW with
 #: the window: `max|c|` is `0.74, 0.99, 1.24, 1.49, 1.74` on the five triples,
 #: so a `1%` relative error in one splitting moves `L/ln q` by `0.011` rising to
@@ -335,7 +333,7 @@ SPLIT_SIZES = (16, 24, 32, 40, 48, 56, 64)
 #: itself only `0.010`.  **A difference-based extrapolation needs headroom above
 #: the floor, not merely to clear it.**  Demonstrated ON TWO INDEPENDENTLY BUILT
 #: CHAINS AT ONCE: at `q=2, n=64` the exact splitting is `1.0023e-14`, our shell
-#: chain reads `8.60e-15` (`-14.2%`) and the Theorist's weight chain `9.21e-15`
+#: chain reads `8.60e-15` (`-14.2%`) and a weight chain `9.21e-15`
 #: (`-8.1%`).  Both are sign-correct, both CLEAR the `5e-15` value floor, and
 #: both are wrong; substituted into the `[48,56,64]` fit with the other two
 #: entries held fixed they give `1.2163`, `1.1246`, `1.0105` against the
@@ -354,7 +352,7 @@ FIT_FLOOR = 1e-12
 #: **THE SIGN TEST IS NEAR A COIN FLIP ON THE FLOOR, AND THIS CONSTANT IS THE
 #: GATE, NOT THAT.**  Floor noise is a few ulps of an eigenvalue of size `~0.1`
 #: and lands positive about as often as negative.  Measured independently by the
-#: Theorist over `q = 2,3,5` and `n = 32..64`: the sign test catches **three of
+#: over `q = 2,3,5` and `n = 32..64`: the sign test catches **three of
 #: seven** real failures, and the worst row it PASSES is `q=5, n=64` -- float64
 #: `+8.3e-17` against a truth of `1.4e-35`, wrong by `5.9e18` relative, with the
 #: correct sign.
@@ -386,7 +384,7 @@ def stage_parity_split(sizes=SPLIT_SIZES, qs=(2, 3, 5), agree=0.02):
     identification was made at `n=16` because that is where the ASSIGNMENT
     (which member is which block) resolves.  The SPLITTING is a different test
     and does not go vacuous: matching `2.51e-10` at `n=48` between the mixed
-    size chain (upstream, exact) and this chain's two parity blocks is not
+    size chain (exact) and this chain's two parity blocks is not
     something a wrong pairing produces.
 
     The reported exponent is a **three-parameter** fit

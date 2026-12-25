@@ -6,8 +6,8 @@ The BLOCK route: the exact all-`h` strong notions past `stab_chain.py`'s wall.
 `stab_chain.py` reaches `n = 100` (shallow) and `n = 80` (deep) and stops on
 MEMORY: its census memo holds one ARRAY of `(a+b+1)(c+d+1)` doubles per key,
 the peak live set grows like `n^6`, and at `n = 128` it is **16.94 GiB**
-counted -- 2.1x the project ceiling (`_agents/TASKS.md`, SF15, which concluded
-"the route has to change").  This file is that change.  It rests on two facts,
+counted -- 2.1x the project memory ceiling, so the route has to change.  This
+file is that change.  It rests on two facts,
 both verified here against `stab_chain.py` rather than assumed.
 
 --------------------------------------------------------------------------

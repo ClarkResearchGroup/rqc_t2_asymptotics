@@ -24,11 +24,10 @@ has not been shown to be a gate.  `teeth` is that second half, and it is **not
 optional** -- no upper-bound assertion can catch a dropped multiplicity, so
 these guards are the only thing between this route and a plausible wrong number.
 
-WHY NO ASSERTION CATCHES IT -- re-grounded after audit F39 (registered `WC1` in
-`_agents/withdrawn-claims.md`).  This docstring used to give the reason as a
-DIRECTION: "the auditor's Class 1 proof says a dropped multiplicity always
+WHY NO ASSERTION CATCHES IT.  It is tempting to give the reason as a
+DIRECTION: "a dropped multiplicity always
 under-reports, so the direction that would let an upper-bound assertion catch it
-is exactly the direction it never takes".  That reason is withdrawn, for two
+is exactly the direction it never takes".  That reason is wrong, for two
 reasons that are worth keeping apart:
 
   * the cited proof (`convergence_reductions.tex`) is about a DIFFERENT
@@ -365,7 +364,7 @@ def stage_teeth():
     C3 at every depth -- one guard disarming another, which is why the
     placement is named here and in `lumped.assert_no_drift`.
 
-    C3 is the one that matters.  The auditor's Class-1 note says the
+    C3 is the one that matters.  The
     normalisation guard does not cover a ratio route, because the
     multiplicities cancel between `P[C]` and `Pi[C]`; C3 is that case built
     deliberately.  It passes guards 1--3 and is caught only by stationarity /
@@ -494,7 +493,7 @@ def stage_plateau():
       * the local rate `rho(T) = eps(T+1)/eps(T)` over a late window.  Flat to
         `1e-12` means the curve is a single decaying exponential and not noise.
       * the PRE-projection drift `<Pi, u>`.  After the projection this is
-        identically zero and the auditor's `sum_C P[C] = 1` guard is vacuous,
+        identically zero and the `sum_C P[C] = 1` guard is vacuous,
         so the drift is where that guard still has content.
       * the reprojection ABLATION: the same curve with the guard off.  Reported
         as a measurement whichever way it comes out; `PATTERN.md` warns that a
@@ -545,7 +544,7 @@ def stage_plateau():
 #: `T = 16` and the table row it fed said "same-sign worst row is `h = n`,
 #: tied with `h = 0`" with no depth at all -- while at `T = 1` the argmax is
 #: `h = n/2`, beating the `h = 0` row by `4.96x` at `n = 8` rising to
-#: `115.97x` at `n = 32`, and at `T = 2` it is `h in {1, n-1}` (audit F59).
+#: `115.97x` at `n = 32`, and at `T = 2` it is `h in {1, n-1}`.
 #: The values were never wrong -- `relative_weak` is the max over `h` at every
 #: depth -- only the metadata claim was, and it was unfalsifiable because it
 #: was recorded at one depth.
@@ -569,8 +568,7 @@ def stage_sweep(lo=4, hi=80):
     `lo`/`hi` let a 120 s window take a slice; the section is MERGED, not
     replaced, so two windows compose.  The whole sweep is ~185 s measured
     (`23.7 s` at `n = 80` alone, growing like `n^4.6`), so it does not fit in
-    one and never did -- it was previously written as a single run that
-    happened to be launched under the overnight cap.
+    one.
     """
     rows = _load_section('sweep')
     deadline = cap.hard_cap(float(os.environ.get("PM_PHASE13_CAP", 120)))
@@ -625,7 +623,7 @@ def stage_sweep(lo=4, hi=80):
             record(rows, n=n, T=T, notion='extremal_row_share',
                    value=share_T, route='pair_chain',
                    unit='ratio, the h=0 row over the max over h')
-        # THE FIELD THAT MAKES THE CLAIM FALSIFIABLE (F59), `addsweep`'s
+        # THE FIELD THAT MAKES THE CLAIM FALSIFIABLE, `addsweep`'s
         # shape: how many distinct argmax sets occurred over T = 1..40.  `1`
         # is the claim; anything else means the argmax moves with depth and
         # a single-depth record was never entitled to state it.
@@ -717,8 +715,7 @@ def _add_record(rows, **kw):
     TWO unit fields, never one (`ladder.py`): `unit` is the unit of `value`
     and `eps_unit` the unit any target on the row is in.  A depth-to-reach row
     has `value` in layers and `eps` in the notion, and one field cannot say
-    both -- which is the confusion that reached a reported number in this
-    family on 2026-08-31.
+    both -- which is a confusion that can reach a reported number.
     """
     kw.setdefault('notion', 'additive_weak')
     kw.setdefault('unit', NOTION_UNIT)
@@ -754,8 +751,8 @@ def _add_argmax(col, n, tie=ADD_TIE_REL):
     `hs` is the set of query WEIGHTS attaining the max; `label_ties` the number
     of LABELS, `sum_{h in hs} C(n, h)`.
 
-    **Two tie counts, and they are different numbers** -- audit F49 is this
-    mistake made on the relative-strong row, where a column count was quoted as
+    **Two tie counts, and they are different numbers** -- the trap is the
+    relative-strong row, where a column count can be quoted as
     a label-pair count.  At `n = 4` the weight count is `1` and the label count
     is `6`; the dense route's `ties_additive_same` is the LABEL count, so that
     is the one the gate compares.  Both are recorded.
@@ -805,7 +802,7 @@ def stage_addgate():
     exception is a failure, not a silent improvement.
 
     THE OVERLAP IS ASSERTED NON-EMPTY (`PATTERN.md` 1.3).  `q = 2` only: the
-    dense route was never run at `q = 3` for this notion (audit F48), so a
+    dense route was never run at `q = 3` for this notion, so a
     `q = 3` comparison would be agreement on an empty overlap.
     """
     rows = []
@@ -996,8 +993,8 @@ def stage_addsweep(lo=4, hi=80):
     MERGED, not replaced, so two windows compose.
     """
     rows = _load_section('addsweep')
-    # The PROJECT cap is 120 s; `shared.budget.CAP_SECONDS` is still carrying
-    # the temporary overnight 600 s (`CONVENTIONS.md`).  This stage installs
+    # The PROJECT cap is 120 s and `shared.budget.CAP_SECONDS` is 600 s
+    # (`CONVENTIONS.md`).  This stage installs
     # its own, smaller, deadline rather than inheriting the larger one --
     # `hard_cap` permits only downward.
     deadline = cap.hard_cap(float(os.environ.get("PM_PHASE13_CAP", 120)))

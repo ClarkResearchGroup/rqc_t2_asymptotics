@@ -16,7 +16,7 @@ NOTIONS / SECTORS
   has none; `cap.capped` lives only in phase1.main).
 
 USAGE
-  task:  cluster_reach.py task  {strong|weak} N H0 H1 [q]     rows h in [H0,H1), both cb
+  job:   cluster_reach.py task  {strong|weak} N H0 H1 [q]     rows h in [H0,H1), both cb
          -> results/cluster_blocks/{kind}_n{N}_h{H0}-{H1}_q{q}.npz (+ .json meta)
   merge: cluster_reach.py merge {strong|weak} N [q]           needs blocks covering 0..N-1
   plan:  cluster_reach.py plan  {strong|weak} N TARGET_SECONDS  prints H0 H1 blocks

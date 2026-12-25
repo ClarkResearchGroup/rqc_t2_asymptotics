@@ -5,8 +5,7 @@ m_n / theta / Q-hat / A1 via two routes:
 
 Route A (exact, full enumeration, n<=15): `dual_qsd.compute_qsd` +
 `dual_qsd.compute_f1_direct` + `qsd_markov.m_n_exact`, combined with the
-corrected b=0-support-complement formulas (see module docstring in the task
-spec this script implements -- summarized in the header comments below).
+corrected b=0-support-complement formulas (summarized in the header comments below).
 
 Route B (orbit-lumped, any n): `shape_lumped.build`/`pi_mass`/`index_of` for
 the state space, `spectral.make_matvec`/`arnoldi`/`ritz_decompose` for the

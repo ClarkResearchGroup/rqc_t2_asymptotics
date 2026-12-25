@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """
 `additive_strong`'s DEPTH LAW, general `q` -- landing as code the closed form
-derived in `working_notes.md` (2026-09-02, "additive_strong's leading
+derived in `working_notes.md` ("additive_strong's leading
 gates/site coefficient, confirmed against exact data to n=4096") so the
 number is EMITTED rather than remembered, and sweeping it over `q` for the
-first time. This closes this family's last two yellow form cells:
+first time. This gives this family's last two forms:
 `additive_strong` itself, and `measurable_strong` with it by `prop:meas` at
 `k = 2` (`additive.py`'s header docstring names the reduction; not re-derived
 here).
@@ -71,14 +71,14 @@ THE AMPLITUDE USED HERE IS THE ASYMPTOTE, NOT THE NUMERIC `b_tunnelling`
 ROUTE. `mixed_eigenvector.b_tunnelling` reads `log Pi` off the trap shell and
 underflows float64 at `n ~ 644` (`q=2`) and earlier at larger `q`
 (`pi(shell) ~ q^-2n`) -- far short of the `n = 4096` this module reaches. The
-task is explicit that only the AMPLITUDE is to be expanded, so `b(n,q) =
+aim is to expand only the AMPLITUDE, so `b(n,q) =
 c_q sqrt(n)` (`mixed_eigenvector.c_additive`, no fitted constant) stands in
 for it throughout, exactly as it does in the derivation that produced the
 `1.5` in the first place, and already checked against `b_tunnelling` at
 `n <= 256`, every `q` (`README.md` item 6: `b_derived/b_fit = 1 + O(1/n)`).
 `lambda_1` alone is EXACT at every `n` here (`spectral.weight_chain_gap`, a
-tridiagonal solve) -- that is the "only the amplitude expanded" half of the
-task, and it is why `r_exact` below takes no asymptotic shortcut.
+tridiagonal solve) -- that is the "only the amplitude expanded" half, and it
+is why `r_exact` below takes no asymptotic shortcut.
 """
 
 import json
@@ -166,7 +166,7 @@ def r_exact(n, q):
     """ `(r, lambda_1) = (n ln(1/lambda_1(n,q)), lambda_1(n,q))`, EXACT
     `lambda_1` (`spectral.weight_chain_gap`, mixed = same-sign-even by
     `README.md` item 3), not the `n -> infinity` limit `theta_1(q)`. This is
-    the "lambda_1 exact" half of the task -- `r -> theta_1(q)` is a check
+    the "lambda_1 exact" half -- `r -> theta_1(q)` is a check
     (`stage_depth_law`'s `r` column), not an input. """
     lam = spectral.weight_chain_gap(n, q, 0)
     return n*np.log(1.0/lam), lam

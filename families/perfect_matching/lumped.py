@@ -28,13 +28,13 @@ classes too.  Both facts are needed; lumpability of the kernel alone would not
 let you read a relative error off the lumped chain.
 
 THE TRAP THIS FILE IS BUILT AROUND -- `PATTERN.md` section 0.6 item 3, and the
-correctness auditor's Class 1.  A lumped route that drops the class
+first lumping corruption.  A lumped route that drops the class
 multiplicity `m(C) = C(h,j) C(n-h,k)` reports a number that is positive, decays
 geometrically, and fits an exponential.  Dropping `m` always UNDER-reports a
 TVD, so **no upper-bound assertion can catch it** and no plausibility check
 will either.
 
-The fix upstream states is MASS COORDINATES, and it is the reason this file
+The fix is MASS COORDINATES, and it is the reason this file
 never carries a per-representative density:
 
     P[C] = sum_{a in C} R_b(a)        carried; row-stochastic transitions
@@ -47,8 +47,8 @@ never carries a per-representative density:
 dropped multiplicity moves `sum_C Pi[C]` off `1` and `assert_lumping` fires.
 
 **That guard is not sufficient on its own, and this file says so rather than
-leaning on it.**  The auditor's note is explicit: on a RATIO route the
-multiplicities cancel between numerator and denominator, so an implementer who
+leaning on it.**  On a RATIO route the
+multiplicities cancel between numerator and denominator, so code that
 drops `m` from `Pi` and then renormalises `Pi` to sum to `1` gets past the
 normalisation guard with a wrong number.  Three further guards exist for that
 case and each is demonstrated firing in `phase13.py::teeth`:
@@ -83,14 +83,14 @@ time-reversal.
 REPROJECTION.  `<Pi, u> = 0` exactly; `u -= Pi.dot(u)` every step
 (`PATTERN.md` section 0.6 item 6).  `run` returns the PRE-projection drift
 alongside the curve, because after projecting, `sum_C P[C] = 1` is an identity
-and the auditor's normalisation guard would be vacuous at depth -- the drift is
+and the normalisation guard would be vacuous at depth -- the drift is
 what still carries information.
 
     sum_C P[C] - 1   (after the projection)  ==  (sum_C Pi[C] - 1)(1 - <Pi,u>)
 
-verified to `3.3e-16`, audit C18/F32.  `assert_no_drift` is the guard that
-consumes the pre-projection number; before C18 `run` computed it and every
-caller discarded it, which reads as though the check existed.
+verified to `3.3e-16`.  `assert_no_drift` is the guard that
+consumes the pre-projection number; a `run` whose callers discard it
+reads as though the check existed.
 """
 
 from math import comb, factorial
@@ -209,7 +209,7 @@ def classes(n, h, drop=None):
     class, and `sum_C mult = 2^(n-1)`.
 
     `drop` omits the class with that `(j, k)` and is the third Class-1
-    corruption: a DROPPED ORBIT, which the auditor's note separates from a
+    corruption: a DROPPED ORBIT, which is separate from a
     dropped multiplicity because it is a different bug needing a different
     gate.  It is what `sum_C m(C) == 2^(n-1)` exists to catch.
     """
@@ -354,10 +354,10 @@ def shell_reference(n, q, multiplicity=True, renormalise=False):
     is a per-label probability and is `~q^{-2n}`.  So `pi` underflows float64
     hundreds of sizes before `Pi` does, and multiplying an underflowed `pi` by
     `C(n,k)` gives `0.0` for a class whose true mass is `1e-3`.  Measured on the
-    superseded formation at `n = 1024`: 307 of 513 even classes returned exactly
+    product-of-floats formation at `n = 1024`: 307 of 513 even classes returned exactly
     `0.0`, and the 206 survivors carried up to **11% relative error** from
     subnormal `pi`.  `shell_curve`'s `keep = Pi > 0` then silently drops the
-    zeros -- the same shape as audit F30 in `shared/`, arriving from underflow
+    zeros -- the same shape as the support-mask defect in `shared/`, arriving from underflow
     rather than from a tolerance, in this family's own code.
 
     **No published number moved.**  `support_audit.py::stage_shell` re-runs the
@@ -368,11 +368,11 @@ def shell_reference(n, q, multiplicity=True, renormalise=False):
     is a MEASUREMENT, not a reassurance -- it licenses the `k = 0` readout and
     nothing else.  **Any readout that maxes over classes** (`eps_r` on this
     chain) **is not licensed above `SHELL_REFERENCE_COMPLETE_TO`**, because a max
-    over a silently truncated class set is the F30 failure exactly; call
+    over a silently truncated class set is exactly that failure; call
     `assert_shell_reference_complete` there.
 
     `multiplicity=False` is the deliberate Class-1 corruption `phase13.py::teeth`
-    watches the guards fire on, and is left on the superseded formation on
+    watches the guards fire on, and is left on the product formation on
     purpose: a corruption that also changed the arithmetic would be testing two
     things.
     """
@@ -423,7 +423,7 @@ def assert_lumping(L, Pi, mult, n, tol=1e-12, what='pair chain'):
 
       1. `sum_C m(C) == 2^(n-1)`  -- the classes tile the parity block.  Catches
          a dropped or double-counted orbit, which is a DIFFERENT bug from a
-         dropped multiplicity (auditor Class 1).
+         dropped multiplicity.
       2. `L 1 == 1`               -- mass coordinates.  Catches a per-class
          DENSITY transition standing in for a mass one.
       3. `sum_C Pi[C] == 1`       -- catches a reference built without `m`.
@@ -517,7 +517,7 @@ def assert_no_drift(drift, curve, depths, what='pair chain', tol=DRIFT_TOL):
     """ The propagated-mass normalisation guard, taken where it is still alive.
 
     WHAT THIS CAN FIRE ON, measured rather than asserted (`PATTERN.md` 0.8
-    rule 4; audit C18/F32/F33).  `n = 8`, `q = 2`, same-sign, worst over query
+    rule 4).  `n = 8`, `q = 2`, same-sign, worst over query
     rows `h = 0..8` and `T = 1..80`, on `phase13.stage_teeth`'s own corruptions:
 
       | case                                   |   abs   |   rel   |
@@ -592,7 +592,7 @@ def run(L, Pi, start, depths, reproject=True):
     says so.
 
     Returns `(curves, drift)` where `drift[T]` is `<Pi, u>` BEFORE the
-    projection at depth `T`.  That number is the auditor's `sum_C P[C] = 1`
+    projection at depth `T`.  That number is the `sum_C P[C] = 1`
     guard: after projecting it is identically zero and tells you nothing, so it
     is reported from the one place it still carries information.
     """

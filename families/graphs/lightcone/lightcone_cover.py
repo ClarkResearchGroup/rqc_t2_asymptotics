@@ -67,7 +67,7 @@ def budget_left():
 # ---------------------------------------------------------------------------
 # tree(d=2): incomplete binary(-ish) tree, ported inline per the caller's
 # instruction not to import families/graphs/tree (being written concurrently
-# by another agent).  Root 0; each parent gets min(d, remaining) consecutive
+# at the time).  Root 0; each parent gets min(d, remaining) consecutive
 # children in BFS order.
 # ---------------------------------------------------------------------------
 def tree_edges(n, d=2):
@@ -179,7 +179,7 @@ def cover_stats(edges, n, sources, n_samples, rng, max_layers):
 # actually licensed: genuinely vertex-transitive graphs.  random_regular is
 # NOT in this list -- a random d-regular instance generically has trivial
 # automorphism group (see families/graphs/random_regular/README.md, "Non-
-# vertex-transitivity"); it was wrongly included here before F-lc-1.
+# vertex-transitivity"), so it must not be included here.
 VERTEX_TRANSITIVE_ALLOWLIST = ('cycle', 'hypercube', 'complete', 'prism',
                                'cayley')
 
@@ -225,7 +225,7 @@ def _tree_structure(n, edges):
 
 
 def tree_sites(n, edges):
-    """ F-lc-1: exhaustive over all n sites for n <= TREE_EXHAUSTIVE_N_MAX;
+    """ Exhaustive over all n sites for n <= TREE_EXHAUSTIVE_N_MAX;
     beyond that, root + every leaf + one internal node per depth level
     (still covers the extremes a tree's asymmetry can produce, at bounded
     cost). """
@@ -261,7 +261,7 @@ def pick_sources(family, n, edges):
     if family == 'tree':
         return tree_sites(n, edges)
     if family in RANDOM_REGULAR_FAMILIES:
-        # NOT vertex-transitive in general (F-lc-1) -- test every site.
+        # NOT vertex-transitive in general -- test every site.
         return list(range(n))
     return [0]
 
@@ -481,7 +481,7 @@ def main():
 
     # n grids per family: step-2 from 6..64 as specified, extended to 128
     # (in step-8 increments past 64, to control point count) for the
-    # families the task allows to go further.
+    # families allowed to go further.
     base_grid = list(range(6, 65, 2))
     extended_grid = base_grid + list(range(72, 129, 8))
 
@@ -494,7 +494,7 @@ def main():
         'tree': extended_grid,
         'random_regular': extended_grid,
         # d=4/d=5 degree-vs-expansion-class test (base_grid = n=6..64, per
-        # the task spec -- not extended to 128 like d=3's random_regular,
+        # not extended to 128 like d=3's random_regular,
         # since the comparison only needs to match the exact-route range).
         'random_regular_d4': base_grid,
         'random_regular_d5': base_grid,

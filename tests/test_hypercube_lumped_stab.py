@@ -1,5 +1,5 @@
 """
-Tests for the F-hc-23 fix in `families/graphs/hypercube/lumped_stab.py`: the D /
+Tests for `families/graphs/hypercube/lumped_stab.py`: the D /
 lam_next fields of the spectrum stage and the diag-curve cross-check.
 
 WHAT IS PINNED.
@@ -19,14 +19,14 @@ WHAT IS PINNED.
   - the matrix pencil recovers the nodes of a synthetic positive exponential sum, and
     `crosscheck_spec_curve` is consistent on the full spec but FAILS when a mode is
     removed from the spec or lam_1 is shifted.
-  - F-hc-46 (the guard was blind to a missed even/odd pair in the mixed case): the rank-free
+  - a missed even/odd pair in the mixed case must not slip past the guard: the rank-free
     `residual_test` (diag minus the listed modes must decay no slower than the lowest listed
     level) and the merged-pair pencil.  A synthetic curve built from the recorded n = 32 mixed
-    spectrum reproduces the auditor's witness (old pencil rule: 'consistent' after deleting the
+    spectrum reproduces the witness (a plain pencil rule says 'consistent' after deleting the
     k = 1 pair); planted deletions (a pair, one pair member, a single same_odd level) at n = 8,
     16 and, when the fetched JSONs exist, n = 32 must make the guard FAIL, and the real records
     must pass.
-  - F-hc-49: `top_pair_note` only when `top_pair_resolved` is not True; the mixed L1 late ratio
+  - `top_pair_note` only when `top_pair_resolved` is not True; the mixed L1 late ratio
     is labelled as not a rate.
   - real chains (n = 8, 16; mixed and same_odd): the D values are the three-route values
     of the correctness audit (n = 16 odd D1 = 0.2223514 [exact; 3 routes], mixed single-zero
@@ -212,7 +212,7 @@ def test_crosscheck_flags_missed_mode_and_lam1_shift():
     assert nc['status'].startswith('INCONCLUSIVE') and not nc['quotable_D']
 
 
-# ------------------------------------------- F-hc-46: residual test, merged-pair pencil
+# ------------------------------------------- residual test, merged-pair pencil
 def test_merge_close_chain_and_top_member_kept():
     tops, sizes = LS.merge_close([0.9669178112, 0.9669177355, 0.9614300320, 0.9614300041, 0.9558], 1e-4)
     assert sizes == [2, 2, 1]
@@ -397,7 +397,7 @@ def test_crosscheck_detects_a_dropped_mode_on_real_curves(real, key):
         assert x2['status'].startswith('FAILED') and not x2['quotable_D']
 
 
-# ------------------------------------------- F-hc-46 on real curves: planted deletions
+# ------------------------------------------- planted deletions on real curves
 def _real_inputs(real, key):
     return real[key]['spec'], real[key]['curve']['curve']
 
@@ -413,7 +413,7 @@ def test_real_records_pass_the_residual_test_with_margin(real, key):
     assert rt['rel_resid_at_window_end'] < 1.5 * LS.RESID_REL_FLOOR
 
 
-#: (key, indices into the spec lists) -- the n = 8 mixed chain is not a pair ladder (F-hc-48), its
+#: (key, indices into the spec lists) -- the n = 8 mixed chain is not a pair ladder, its
 #: near-degenerate pair is (1, 2); at n = 16 mixed the k = 1 pair is (2, 3)
 PLANTED = [
     ('pair', (8, 'mixed'), (1, 2)), ('pair', (16, 'mixed'), (2, 3)),
@@ -445,7 +445,7 @@ def test_any_single_deletion_in_the_upper_spectrum_fires(real, key):
         assert xc['status'].startswith('FAILED'), (key, i)
 
 
-# ------------------------------------------------ F-hc-46 on the fetched n = 32 records
+# ------------------------------------------------ the fetched n = 32 records
 N32 = {c: os.path.join(LS.RESULTS, f'lumped_stab_n32_{c}.json') for c in ('mixed', 'same_odd')}
 
 
@@ -471,7 +471,7 @@ def test_n32_real_records_pass_and_planted_deletions_fire(rec32):
         assert xc['residual_test']['rate'] == pytest.approx(sp['top'][idx[0]], abs=2e-4), (case, name)
 
 
-# --------------------------------------------------------------------------- F-hc-49
+# ---------------------------------------------------------------------------
 def test_top_pair_note_only_when_not_resolved():
     assert LS.top_pair_note(True) is None
     for flag in (False, None):

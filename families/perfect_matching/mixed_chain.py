@@ -5,7 +5,7 @@ The MIXED sector's two lumped chains for `perfect_matching`, and their gates.
 
 `lumped.py` carries the same-sign sector's pair and shell chains.  Nothing in
 this tree carried a mixed-sector lumped route, so the mixed claims in
-`_agents/fable/strong-notes-2026-08-30.md` had nothing here to be checked
+the strong-notion notes had nothing here to be checked
 against.  This file supplies that, from `shared.kernels.edge_kernel(q,'mixed')`
 and nothing else, and gates both chains against the full `2^n` route.
 
@@ -95,7 +95,7 @@ def lam_inf(q):
     """ `2/(q^2+1)`: the multiplier of the mean map's attracting fixed point
     (`docs/theory/theory.tex`, eq. meanmap).  Equal to `2*w1` -- the probability that a
     touched pair leaves exactly one site non-identity.  That coincidence is
-    the resonance of the Fable note; it is checked, not assumed, in
+    a resonance; it is checked, not assumed, in
     `assert_resonance`. """
     return 2.0/(q*q + 1.0)
 
@@ -299,8 +299,7 @@ def _big_log10(x):
 def assert_resonance(n, q, tol=1e-13):
     """ `W[1,1] = lam_inf`, `W[1,2] = 1 - lam_inf`, `W[1,k] = 0` otherwise, and
     `W[2,1] = lam_inf/(n-1)` -- as VALUES OF THE OBJECT, not as properties of
-    the numbers (`PATTERN.md`; and the fixed-point lesson in `_agents/TASKS.md`
-    of 2026-08-30).  Called by every readout below. """
+    the numbers (`PATTERN.md`).  Called by every readout below. """
     W = weight_layer_matrix(n, q)
     L = lam_inf(q)
     bad = []
@@ -451,13 +450,13 @@ def assert_diagonal_curve(n, q, smax=40, tol=1e-9):
 
 
 # --------------------------------------------------------------- the stage
-#: The sizes `theory_revised.tex` `sec:rv-relstrong`'s figure is drawn on.
-#: `4, 6, 10` added 2026-08-31, same reason as `ADDSTRONG_SIZES`: `n <= 12` is
+#: The sizes `docs/theory/theory.tex` `sec:rv-relstrong`'s figure is drawn on.
+#: `4, 6, 10` are included, same reason as `ADDSTRONG_SIZES`: `n <= 12` is
 #: where the dense `2^n` route can check the claim, and those points cost
 #: milliseconds.
-#: `80` added 2026-08-31 (night): it is the TOP OF THE VERIFIED RANGE -- the
+#: `80` is included: it is the TOP OF THE VERIFIED RANGE -- the
 #: largest `n` at which both the label step and the cross-sector step hold
-#: (`crosssector.identified_range`) -- and it was not on the grid, so the
+#: (`crosssector.identified_range`) -- and without it the
 #: figure's largest solid marker was `64` for a grid reason and not a
 #: verification one. Uneven spacing is the right trade: a tidy grid that omits
 #: the sizes we can vouch for is the worse failure.
@@ -545,28 +544,27 @@ ADDITIVE_UNIT = 'diamond = 2*max_b TVD = additive_strong (prop:add)'
 RELATIVE_UNIT = 'max over pairs |K/K_Haar - 1| (relative_strong)'
 
 
-#: F51.  THE CONDITIONALITY HAS TO REACH `status`, because `status` is the
-#: field the board and every downstream reader use, and `note` is not read.
+#: THE CONDITIONALITY HAS TO REACH `status`, because `status` is the
+#: field every downstream reader uses, and `note` is not read.
 #: What every row of this file computes is the curve of ONE label -- the
 #: weight-one mixed Pauli.  That curve IS the notion only where the
 #: dominant-label claim holds, and is a lower bound on it outside.
 #:
-#: The range widened on 2026-08-31 (evening) and this is where it is stated:
+#: The range is stated here:
 #: `stab_chain.py`'s `(j,i)` chain searches ALL `h = 0..n` exactly and finds
 #: `h = 1` attaining both strong maxima at every `T <= 4n` for `n = 8..64`
 #: (`q = 2`), and -- restricted to `h <= 6`, which is labelled a RESTRICTED max
-#: on every row it produces -- at every `T <= 3.2n` out to `n = 1024`.  Before
-#: that the range was `n <= 14`, `T <= 12`.
-#: F55.  **AND THE LABEL STEP IS NOT THE WHOLE IDENTIFICATION.**  A strong
+#: on every row it produces -- at every `T <= 3.2n` out to `n = 1024`.
+#:
+#: **AND THE LABEL STEP IS NOT THE WHOLE IDENTIFICATION.**  A strong
 #: notion is the max over BOTH sectors (`theory/convergence_notions.tex`), so a
 #: mixed-sector curve is the notion only where the mixed sector has been shown
 #: to be the worse one.  That second step has its own range and it is SHORTER
 #: in `n` than the label step's: the same-sign side stops at `n = 80` on
 #: memory (`lumped.matching_dp`, 1.89 GB there and growing like `n^4.7`) while
 #: the mixed all-`h` sweep reaches `n = 100`.  Both ranges are read out of the
-#: records by `crosssector.identified_range`, which is why the numbers that
-#: used to sit here as literals are gone -- the `n_max = 64` written here was
-#: already stale by 16 when it was replaced.
+#: records by `crosssector.identified_range` rather than written here as
+#: literals.
 IDENTIFICATION = ('the curve of the weight-one mixed Pauli (h = 1), in the '
                   'MIXED sector; equals the strong notion where the '
                   'dominant-label claim AND the cross-sector step both hold, '
@@ -620,8 +618,8 @@ def _identified(status, n, T=None, notion='additive_strong'):
     Applied in `record()` to every status that starts `[V]`, and to no other:
     an `[X]` control and an `[R]` refusal are already saying something stronger
     and must not be relabelled.  The qualifier goes in `status` and not in
-    `note` because `status` is the field the status board and every downstream
-    reader use, and `note` is the field nothing reads (F51).
+    `note` because `status` is the field every downstream
+    reader uses, and `note` is the field nothing reads.
 
     **FOUR OUTCOMES, NOT THREE**, because the identification is two
     independent steps and they run out at different places:
@@ -706,7 +704,7 @@ def write(rows, stage):
 
 def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
     """ **Depth-to-reach `eps` for `relative_strong`** -- the data behind
-    `theory_revised.tex` `sec:rv-relstrong`'s figure, in both coordinates.
+    `docs/theory/theory.tex` `sec:rv-relstrong`'s figure, in both coordinates.
 
     THREE THINGS THIS STAGE DOES THAT A SWEEP WOULD NOT.
 
@@ -739,11 +737,11 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
     linearly while the transient decays geometrically.  **So the "both
     coordinates agree" claim holds on `n >= 24`, is FALSE at `n = 8` at the
     tolerance one would naively use, and is out by 0.29 LAYERS at `n = 4`; the
-    range is part of the claim.**  `n = 4, 6, 10` were added on 2026-08-31 and
-    did not weaken the claim -- they measured where it starts.
+    range is part of the claim.**  `n = 4, 6, 10`
+    do not weaken the claim -- they measure where it starts.
     """
     E.assert_series_covers_label_claim(ns, 'mixed_chain.stage_relative_strong (relative_strong depth series)')
-    # 8 s, MEASURED (6.1 s on the 15 sizes, 2026-08-31), not guessed.  The
+    # 8 s, MEASURED (6.1 s on the 15 sizes), not guessed.  The
     # first estimate here was 40 s and `cap.check` reported it as a COST MODEL
     # MISS -- which is the module doing its job, so the number was corrected
     # rather than the tolerance widened.  Both chains are `O(n)` states with
@@ -896,14 +894,14 @@ def stage_relative_strong(ns=RELSTRONG_SIZES, q=2, epss=RELSTRONG_EPSS):
 
 #: The sizes the `sec:rv-addstrong` figure is drawn on.
 #:
-#: `4, 6, 10, 12` were added on 2026-08-31 at the user's request.  They are the
+#: `4, 6, 10, 12` are included.  They are the
 #: sizes at which `ADDSTRONG_GATE_SIZES` verifies the label claim, so they are
 #: the only points on the panel where the recorded value IS `additive_strong`
 #: rather than a lower bound on it -- the load-bearing points, not the small-n
 #: decoration.  Cost: `0.02 s` for all four together.
-#: `80` added 2026-08-31 (night), for the reason `RELSTRONG_SIZES` gives: it
+#: `80` is included, for the reason `RELSTRONG_SIZES` gives: it
 #: is the top of the range on which this curve IS `additive_strong` rather
-#: than a lower bound on it, and the grid jumped `64 -> 96` straight over it.
+#: than a lower bound on it, and a grid can jump `64 -> 96` straight over it.
 #: `20, 28, 40` join it in the same pass: they are inside the verified band
 #: and the grid sampled it at `16, 24, 32, 48`, so three of the sizes we can
 #: vouch for had no plottable point.  `88` and `100` join it too and are
@@ -965,9 +963,9 @@ ADDSTRONG_QUOTED = {(8, 1): 1.9973449301899757,
 #: `n = 2` is in the file and is EXCLUDED from the relative gate because the
 #: recorded value is exactly `0.0` there; it is gated as an exact zero instead.
 #:
-#: `n = 10, 12` were ADDED on 2026-08-31.  They were never missing from the
-#: `2^n` route's REACH -- `all_notions.STAGES['sweep_fast']` has always been
-#: `sizes=(10, 12)` -- they were missing from the FILE, because that stage
+#: `n = 10, 12` are included.  They are within the
+#: `2^n` route's REACH -- `all_notions.STAGES['sweep_fast']` is
+#: `sizes=(10, 12)`; that stage
 #: replaced the whole `sweep_fast` section instead of merging, so running
 #: `sweep_fast_n14` erased them.  `all_notions._merge_fast` is the fix; this
 #: list is the consequence, and the label claim's verified range grew from
@@ -1410,7 +1408,7 @@ def _addstrong_rows(rows, cur, epss, section_note):
 
 def stage_additive_strong(ns=ADDSTRONG_SIZES, q=2, epss=ADDSTRONG_EPSS):
     """ **Depth-to-reach `eps` for `additive_strong` and `measurable_strong`**
-    on 16 sizes `n = 8..4096` -- the data behind `theory_revised.tex`
+    on 16 sizes `n = 8..4096` -- the data behind `docs/theory/theory.tex`
     `sec:rv-addstrong`, which until now had none: `sec:f-addstrong` says "our
     own mixed-sector computation reaches `n <= 8`" and asks whoever gets past
     it to re-quote the row signed and at two targets.  This is that.
@@ -1597,7 +1595,7 @@ def stage_additive_strong_eps(ns=ADDSTRONG_EPS_SIZES, q=2,
     discriminate between the two and any prose that says "divergent" is
     reporting a fit choice as a finding.
 
-    `sec:f-addstrong` already records the same phenomenon from upstream at
+    `sec:f-addstrong` already records the same phenomenon at
     three targets (`+1.225, +1.761, +2.104` layers at `n = 8192` for
     `eps = 0.1, 0.01, 0.001`) and says one constant `kappa` "provably cannot
     represent it".  These are our own numbers for it, at nine targets, signed,

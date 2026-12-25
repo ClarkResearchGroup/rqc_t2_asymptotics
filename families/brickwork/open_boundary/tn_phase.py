@@ -6,10 +6,8 @@ experiment, at the paper's own sizes.
 
 **THIS IS THE FIGURE.**  `plots/brickwork_nscaling.png` is one fixed label --
 the entangled-boundaries experiment `a = [1 0 ... 0 1]` -- evolved to 50 qubits.
-The Archivist established that the code that made it does not exist anywhere,
-here or upstream: it came off a tensor-network codebase deleted before that
-repo's first commit (`_agents/archivist/brickwork-upstream-2026-08-30.md`
-section 2).  This file is that route, rebuilt, in this repo's basis and its
+The code that made it is not available: it came off an earlier tensor-network
+codebase.  This file is that route, rebuilt, in this repo's basis and its
 conventions, and it does not stop at 50.
 
 WHAT IS NEW HERE RELATIVE TO `phase1.py`, in one line each:
@@ -47,8 +45,8 @@ from families.brickwork.open_boundary import ensemble         # noqa: E402
 
 FAMILY = 'brickwork/open_boundary'
 
-#: Odd `n` is included deliberately -- this cell accepts it and the ring does
-#: not, so the odd points are the only place the two cells' `n` grids differ for
+#: Odd `n` is included deliberately -- this family accepts it and the ring does
+#: not, so the odd points are the only place the two families' `n` grids differ for
 #: a reason rather than by accident.  `n = 50` is in the list because it is the
 #: paper's figure's endpoint and a sweep that goes past it should still contain
 #: it.

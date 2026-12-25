@@ -17,24 +17,17 @@ statement of results}
 \begin{document}
 \maketitle
 
-%% ===================================================================
-%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
-%% before editing.  Section 1 is the table, Section 2 the boxes,
-%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
-%% ranges and status belong in Section 4, never beside a box.
-%%
-%% An empty subsection is an empty subsection.  Do not fill it with a
-%% description of what is missing.
-%%
-%% Section 1's constants are EMITTED by wall_pair.summary_rows(q) into
-%% reference/asymptotics.json.  Take them from there, never by hand.
-%% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 \noindent
-$n$ even. Eigenvalues are per \textbf{period}: two layers of $n/2$ gates.
-Depths are in \textbf{layers}.
+$n$ sites of local dimension $q$ on a ring, $n$ even. Each layer applies $n/2$
+independent Haar two-site gates, alternating between the bonds
+$(0,1),(2,3),\dots,(n-2,n-1)$ and the bonds $(1,2),(3,4),\dots,(n-1,0)$. The
+convergence measures are defined in \texttt{theory/}\allowbreak\texttt{convergence\_notions.tex}: a
+\emph{weak} measure queries $U$ only, a \emph{strong} one also $U^\dagger$, $U^T$
+and $U^*$. Eigenvalues are per \textbf{period}: two layers of $n/2$ gates. Depths
+are in \textbf{layers}.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -70,15 +63,21 @@ $\ln(1/\eps)=o(n^2)$, except additive strong, which is at fixed $\eps$: a
 ballistic front, becoming $2.2407\ln(2^n/\eps)$ once $\ln(1/\eps)\gg n$. Along
 $\ln(1/\eps)\gtrsim n^2$ the constants $0.07031$ and $0.2268$ fall toward
 $0.05699$ and $0.2042$, reached when $\ln(1/\eps)\gg n^2$. ``Same as additive''
-is exact at every $n$ and depth (\texttt{prop:meas} at $k=2$).
+is exact at every $n$ and depth for two queries
+(\texttt{theory/convergence\_notions.tex}, proposition ``measurable $=$
+additive'').
+
+\medskip\noindent
+\textbf{Prior work.} The leading term agrees with Dalzell et al.~(arXiv:2011.12277)
+for anticoncentration ($\ln n/\ln\frac54$ layers at $q=2$), proved there for the
+ring. The spectral gap is that of Deneris et al.~(arXiv:2408.11201).
 
 \section{Asymptotic forms in full}
 
-%% -------------------------------------------------------------------
 \subsection{Dominant eigenspace}
 \label{sec:eigenspace}
 
-Take $n$ even, $m=n/2$, layer $1$ on the pairs $(2k,2k+1)$ and the other layer
+Take $n$ even, $m=n/2$, layer $1$ on the pairs $(2k,2k+1)$ (the \emph{A-pairs}) and the other layer
 on $(2k+1,2k+2)$ mod $n$. For a label $a$ write
 $P_x(a)=(-1)^{a_0+\dots+a_{2x-1}}$, $x\in\mathbb{Z}_m$, and $\theta_j=2\pi j/n$.
 
@@ -110,7 +109,6 @@ through
 \end{equation}
 which is $\pi^2/8$ for $T\ll n^2$ and $1$ for $T\gg n^2$.
 
-%% -------------------------------------------------------------------
 \subsection{Anticoncentration and Relative Error (Weak)}
 \label{sec:anti}
 
@@ -130,7 +128,6 @@ the one-step solution of
 \end{gather}
 at every depth, odd or even.
 
-%% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
 
@@ -140,11 +137,10 @@ Here $\eps_a=2\max_b\TVD_b$, attained at the row $0$.
   \qquad \kappa=\frac{2e^{-1/2}}{\sqrt\pi}\;}
   \;+\;O\bigl(\eps+n^{-1}\bigr)
 \end{gather}
-with $T_{\text{ac}}$ the box \eqref{eq:ringanti}: the additive error at depth $T$
+with $T_{\text{ac}}$ given by \eqref{eq:ringanti}: the additive error at depth $T$
 is $\kappa\sqrt{\eps_{\text{ac}}(2T-1)}$, a $\chi^2_1$ closure, not a Gaussian one.
 Measurable (weak) is the same quantity.
 
-%% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
@@ -165,7 +161,6 @@ for $n\ll\ln(1/\eps)\ll n^2$ it tends to
 $\bigl[n\ln q+\ln(1/\eps)\bigr]/\bigl(2\ln\frac{q^2+1}{2q}\bigr)$. Measurable
 (strong) is the same quantity.
 
-%% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
 
@@ -182,16 +177,16 @@ $\mu_\infty=\frac{2q}{q^2+1}$. Both strong rows take the mixed sector over the
 same-sign one.
 
 \section{Where did the asymptotic formulas come from?}
+\label{sec:derivations}
 
-\textit{Every formula below shares the same general strategy: expand in small
-$\varepsilon$ and/or large $n$ along some particular path or order of limits,
-then take the resulting closed form and hope it generalizes to other paths.
-The purpose of this section is to present each calculation in some detail ---
-mostly math, with only as much text as the calculation needs.}
+Each formula comes from an expansion in small $\eps$, large $n$, or both, along
+a particular path or order of limits. Using it off that path is an
+extrapolation; Section~\ref{sec:accuracy} states where each one has been
+checked.
 
 \subsection{Dominant eigenspace}
 
-Notation as in the open cell's Section~3: $I,S$ identity and swap on a site's
+Notation as in Section~3 of the open-boundary document: $I,S$ identity and swap on a site's
 two copies, labels $\Pi_0=(I+S)/2$, $\Pi_1=(I-S)/2$, Haar gate on a pair
 $\Phi_{\text{gate}}(I\otimes S)=h(I\otimes I+S\otimes S)$, $h=q/(q^2+1)$.
 
@@ -204,7 +199,7 @@ per layer with weight $h$ per side, and two walls landing on the same bond
 annihilate into the Haar state. In sites the separation $D=X_2-X_1$ therefore
 moves by $\pm2$ with weight $h^2$ each and stays with weight $2h^2$ per layer,
 killed at $D=0$ and $D=n$: in pairs, $d=D/2$ does per \emph{layer} what the open
-cell's single wall does per period. At zero total momentum the coefficients are
+chain's single wall does per period. At zero total momentum the coefficients are
 $\sin(j\pi d/m)$ with eigenvalue $(2h\cos\frac{j\pi}{n})^2=\mu_j^2$ per layer;
 the flip identifies $d$ with $m-d$, which keeps odd $j$ on even-parity labels.
 
@@ -217,7 +212,7 @@ $x_q=q^{-2}$ and points $y_1\le y_2\le y_3\le y_4$ in cyclic order
   \mathbb{E}_\pi[P_{y_1}P_{y_2}]=\frac{x_q^{\,y_2-y_1}+x_q^{\,m-y_2+y_1}}{1+x_q^{\,m}},\\
   \mathbb{E}_\pi[P_{y_1}P_{y_2}P_{y_3}P_{y_4}]=x_q^{(y_2-y_1)+(y_4-y_3)}+O(x_q^{\,m}).
 \end{gather*}
-Summing the first against $\sin(j\pi d/m)$ as in the open cell gives
+Summing the first against $\sin(j\pi d/m)$ as in the open chain gives
 \[
   w_j=-2m\sigma_j,\qquad \sigma_j=\frac{q^2\sin\theta_j}{q^4-2q^2\cos\theta_j+1},
 \]
@@ -258,7 +253,7 @@ carries it to even $T$. Four-wall modes enter at $O(\eps^2)$.
 
 \subsubsection*{Large $n$, every path}
 
-As in the open cell, with $a=\pi^2T/n^2$ and $S(a)=\sum_{j\ \mathrm{odd}}e^{-aj^2}/j^2
+As in the open chain, with $a=\pi^2T/n^2$ and $S(a)=\sum_{j\ \mathrm{odd}}e^{-aj^2}/j^2
 =\frac{\pi^2}{8}-\frac12\sqrt{\pi a}+O(a^{3/2}e^{-\pi^2/4a})$,
 \[
   T=\frac{\ln\!\Bigl[\dfrac{(q^2-1)^2}{4\pi^2q^2}\,S\bigl(\tfrac{\pi^2T}{n^2}\bigr)\cdot\dfrac{n^2}{\eps}\Bigr]}{2\ln\frac{q^2+1}{2q}}
@@ -292,7 +287,7 @@ $\frac{\kappa(q^4-1)}{8\sqrt2q^2}=0.2268$.
 With $p(X_1,D)=c\,e_D/x_H$: $e_{D\pm2}/e_D=q^{\pm2}\bigl(1+O(q^{2D-2n})\bigr)$, so each
 wall steps outward with probability $q^2/(q^2+1)$ and $p$ is a stochastic walk;
 $e_0=0$ keeps the arc from dying (a Doob transform), and it is absorbed at
-$D=n$. As in the open cell, $\eps_a=2P$ up to an $O(1)$ factor, with $P$ the
+$D=n$. As in the open chain, $\eps_a=2P$ up to an $O(1)$ factor, with $P$ the
 survival probability, and the separation needs $n-2$ net outward wall-steps at
 two per layer: \eqref{eq:addstrongdepth}. The fixed-$\eps$ and
 $\ln(1/\eps)\gg n$ forms follow as there, with $T-1$ halved.
@@ -316,18 +311,21 @@ $T-1\approx(\ln q/r_q)\,n$ inside the logarithm it is Section~1's form,
 \]
 
 \section{How accurate are they?}
+\label{sec:accuracy}
 
-\textit{Accuracy is argued primarily from the theory side; a few supporting
-figures may be added later. For now, for each formula: along which path(s)
-the asymptotic expansion actually converges, and what its leading dropped
-term looks like.}
+For each formula: the path along which the expansion converges, its leading
+dropped term, and its status. \emph{Proved} refers to a published theorem,
+\emph{derived} to the calculations of Section~\ref{sec:derivations} (not rigorous
+proofs), and \emph{numerical} to a statement checked over the range given and not
+derived.
 
 \subsection{Dominant eigenspace}
 
-\noindent\textbf{Status.} zero-momentum eigenvector [D], exact; rate [D] (Deneris); the full spectrum is not derived.
+\noindent\textbf{Status.} zero-momentum eigenvector derived, exact; rate proved; the full spectrum is not derived.
 
-\eqref{eq:evec} is exact at every even $n$; \eqref{eq:rate} is \emph{[D]}
-(Deneris Thm.~1: the closed chain's gap is the square of the open one's). The
+\eqref{eq:evec} is exact at every even $n$; \eqref{eq:rate} is proved
+(Deneris et al.~(arXiv:2408.11201), Theorem~1: the closed chain's gap is the
+square of the open one's). The
 full spectrum, with its multiplicities $2$ and $4$, is not used and not
 derived here. The shift automorphism makes every row hold at both depth
 parities.
@@ -347,7 +345,7 @@ $\lambda_1$ vs.\ dense eigensolve & $n=4..12$; $q=3$: $n=4..8$ & $1.4\times10^{-
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
-\noindent\textbf{Status.} anticoncentration [D], exact amplitudes up to $O(\eps^2)$ four-wall terms; relative weak [C] on the label-0 argmax ([V] to $n=40$).
+\noindent\textbf{Status.} anticoncentration derived, with exact amplitudes up to $O(\eps^2)$ four-wall terms; relative (weak) assumes that label $0$ is the worst label (numerical, $n\le40$).
 
 \begin{center}
 \begin{tabular}{lll}
@@ -357,13 +355,13 @@ $\lambda_1$ vs.\ dense eigensolve & $n=4..12$; $q=3$: $n=4..8$ & $1.4\times10^{-
 \eqref{eq:ringband} vs.\ exact max & $n=18..40$, $T\ge20$ & $4.5\times10^{-4}$ rel. \\
 \ditto & \ditto, $T\ge30$ & $8\times10^{-5}$ rel. \\
 \eqref{eq:ringanti} vs.\ \eqref{eq:ringband} & $q=2,3$; $n\le4096$; $\eps\ge10^{-10}$ & $7\times10^{-4}$ layers \\
-\S1 form vs.\ \eqref{eq:ringband} & $n=64$; $256$; $1024$ & $+0.41..0.74$; $+0.11..0.17$; $+0.03$ \\
+Section~1 form vs.\ \eqref{eq:ringband} & $n=64$; $256$; $1024$ & $+0.41..0.74$; $+0.11..0.17$; $+0.03$ \\
 \ditto, with its $\sqrt T/n$ term & $n=64$; $256$ & $+0.03..0.10$; ${\le}0.01$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent The argmax is the label-$0$ class (all A-pairs even, $2^m$
+\noindent The worst label is in the label-$0$ class (all A-pairs even, $2^m$
 \emph{labels} tied), the measured maximum over all labels at every depth
 $T\ge2$ for $n=20..40$ ($T\ge3$ at $n=18$); $n=4$ is an exception. It is not
 proved. The residuals scale with $\eps$, as four-wall terms should. Along
@@ -372,7 +370,7 @@ $0.05699$, with $B_n$ interpolating.
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
-\noindent\textbf{Status.} [D] up to the $\chi^2_1$ closure, whose finite-$n$ approach is [V]; [C] on the label-0 argmax row.
+\noindent\textbf{Status.} derived up to the $\chi^2_1$ closure, whose finite-$n$ approach is numerical; assumes the label-$0$ worst row (numerical).
 
 \begin{center}
 \begin{tabular}{lll}
@@ -381,19 +379,19 @@ $0.05699$, with $B_n$ interpolating.
 \midrule
 \eqref{eq:addweakdepth} vs.\ exact & $n=18$; $26$; $34$; $40$ & $-0.21$; $-0.13$; $-0.09$; $-0.08$ \\
 $\mathbb{E}|f_0|/\|f_0\|_2$, exact; Monte Carlo & $n=22$; $64$; $256$; ${\ge}1024$ & $0.734$; $0.69$; $0.685$; $0.68$ \\
-\S1 form vs.\ \eqref{eq:addweakdepth} & $n=64$; $256$; $1024$ & $+0.24..0.53$; $+0.06..0.11$; $+0.02$ \\
+Section~1 form vs.\ \eqref{eq:addweakdepth} & $n=64$; $256$; $1024$ & $+0.24..0.53$; $+0.06..0.11$; $+0.02$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent Depth residuals are in layers; the Monte Carlo error is $\pm0.005$. The
-argmax row is the label-$0$ class at every depth $T\ge2$, $n=20..40$. The closure constant approaches $\kappa=0.6844$ from above, so
+worst row is in the label-$0$ class at every depth $T\ge2$, $n=20..40$. The closure constant approaches $\kappa=0.6844$ from above, so
 \eqref{eq:addweakdepth} under-reports the depth by an $\eps$-independent
 $O(n^{-1})$, measured and not derived.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
-\noindent\textbf{Status.} front, leading two terms [D]; the $O(1)$ offset [V]; [C] on the single-zero argmax class ([V] to $n=40$).
+\noindent\textbf{Status.} front and its leading two terms derived; the $O(1)$ offset numerical; assumes the single-zero worst class (numerical, $n\le40$).
 
 \begin{center}
 \begin{tabular}{lll}
@@ -408,15 +406,15 @@ fixed-$\eps$ form vs.\ \eqref{eq:addstrongdepth} & $n=64..256$; $\eps=10^{-2}..1
 \end{tabular}
 \end{center}
 
-\noindent The argmax row is the class with one non-$11$ pair wherever $\eps_a$
-is below saturation and above the float floor, $n=18..40$; $\eps_a=2$ up to
+\noindent The worst row is in the class with one non-$11$ pair wherever $\eps_a$
+is below saturation and above the floating-point noise floor, $n=18..40$; $\eps_a=2$ up to
 $T=n/2-3$. The $O(1)$ in \eqref{eq:addstrongdepth} is measured, not derived,
 and positive. The fixed-$\eps$ form's error is independent of $n$ and grows like
 $z_{\eps/2}^2$, as its remainder says.
 
 \subsection{Relative Error (Strong)}
 
-\noindent\textbf{Status.} [D], the $t^{-2}$ asymptote and $A_{\text{rs}}$; [C] on the single-zero argmax class ([V] to $n=40$).
+\noindent\textbf{Status.} the $t^{-2}$ asymptote and $A_{\text{rs}}$ derived; assumes the single-zero worst class (numerical, $n\le40$).
 
 \begin{center}
 \begin{tabular}{lll}
@@ -430,7 +428,7 @@ Section~1 form vs.\ \eqref{eq:relstrongdepth} & $n=64$; $256$ & $-0.34..{+0.55}$
 \end{tabular}
 \end{center}
 
-\noindent Residuals in the first and last rows are in layers. The argmax is
+\noindent Residuals in the first and last rows are in layers. The worst label pair is
 $(\hat b,\hat b)$ up to rotation, the class with one non-$11$ pair, at every
 depth in the data, $n=18..40$. The $T/n^2$ remainder is the far side of the
 ring, visible at $n=18$.

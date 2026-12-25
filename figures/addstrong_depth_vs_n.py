@@ -6,7 +6,7 @@ Exact only, read from stored files, no new numerics:
     sectors (path: also over the 'end' and 'middle' rows).  n <= 18 / 16 from
     the earlier files, n up to 26 from results/exact_weekend_2026-10-16 (via
     exact_weekend.py), cycle to n = 32 and path to n = 30 (end row only) from
-    families/graphs/{cycle,path}/results/exact_dense (campus cluster, 2026-10-21).  The probe row is certified as the argmax only to
+    families/graphs/{cycle,path}/results/exact_dense (computed on a cluster).  The probe row is certified as the argmax only to
     n = 16, so points at n > 16 are exact AT THAT SINGLE ROW (translucent
     halo), not certified maxima.
   * hypercube: dense 2^n propagation, stored eps(T) curves thresholded at eps,
@@ -150,6 +150,7 @@ def main():
     h.append(FS.big_key('path, cycle $n>16$: exact at one row,\nargmax certified only to $n=16$'))
     ax.legend(handles=h, fontsize=8.5, loc='center right')
     fig.tight_layout()
+    os.makedirs(HERE, exist_ok=True)
     fig.savefig(f'{HERE}/addstrong_depth_vs_n.png', dpi=160)
     json.dump(dict(eps=EPS, q=2, unit='gates per site', data=record),
               open(f'{HERE}/addstrong_depth_vs_n.json', 'w'), indent=1)

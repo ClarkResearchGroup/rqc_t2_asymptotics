@@ -1,6 +1,4 @@
-# Optimizations — Star graph
-
-*Short. Current. A summary of what was done and why it works.*
+# Optimizations: star graph
 
 ### The `Stab(b)` orbit chain
 **What:** replace the `2^n` label kernel by, per row `b`, a chain on
@@ -31,7 +29,7 @@ Use it for leaf-symmetric rows and for `lambda_1`; not for a full-block
 **What:** `S v = D^{-1/2}((D^{1/2} v) K)` fed to `eigsh`, using only the
 row-carrying applier and never forming a matrix.
 **Why it works:** the dense layer has exactly `|E| + 1 = n` nonzeros per column,
-and `A6` makes the symmetrised operator real symmetric.
+and reversibility makes the symmetrised operator real symmetric.
 **Speedup:** the top of the spectrum at `n = 18` in `46 s` where the dense layer
 would be `2 TB`.
 **Costs:** the gauge condition number is `sqrt(pi_max/pi_min) = 3^{n/2}`

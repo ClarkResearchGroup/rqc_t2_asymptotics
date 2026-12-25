@@ -112,7 +112,7 @@ def stage_sweep(sizes=SIZES, depths=DEPTHS, q=2):
         P = {s: dense.layer_matrix(n, q, s, gs) for s in K_.SECTORS}
         t1 = time.time()
         # THE GAP IS HOISTED, and `cost_gap` is now every eigensolve performed
-        # for this `n` rather than 1/13 of them (SF2).  `notions_at_depth`
+        # for this `n` rather than 1/13 of them.  `notions_at_depth`
         # recomputes `subdominant_modulus(P[s])` on every call it is given
         # `period_kernels` for, which inside a depth loop is 26 dense
         # nonsymmetric eigensolves per `n` where 2 are needed -- profiled at
@@ -208,7 +208,7 @@ def stage_sweep(sizes=SIZES, depths=DEPTHS, q=2):
     print(f'\nwrote {len(rows)} rows to {OUT}')
 
 
-# --------------------------------------------------------- SF2/SF3/SF4 stages
+# --------------------------------------------- gap, rows and recursion stages
 def _reach_row(**kw):
     row = dict(family='perfect_matching', q=2, n=None, sector=None,
                notion=None, T=None, value=None, route=None, status='[V]',
@@ -219,7 +219,7 @@ def _reach_row(**kw):
 
 
 def stage_gap_gate(sizes=(4, 6, 8, 10), q=2):
-    """ SF3's gate: the reversible-gauge gap against the dense `dgeev` one.
+    """ The gap route's gate: the reversible-gauge gap against the dense `dgeev` one.
 
     Both routes run on the SAME kernel, so this tests the eigensolver and the
     class decomposition and nothing else -- which is the point.  The overlap is
@@ -260,9 +260,9 @@ def stage_gap_gate(sizes=(4, 6, 8, 10), q=2):
 
 
 def stage_gap_gate_n12(q=2):
-    """ The `n = 12` half of SF3's gate, in its own script.
+    """ The `n = 12` half of the gap gate, in its own script.
 
-    SF7: `dgeev` at `N = 4096` is ONE LAPACK CALL of 26.9 s (same) / 35.4 s
+    `dgeev` at `N = 4096` is ONE LAPACK CALL of 26.9 s (same) / 35.4 s
     (mixed), and `budget.hard_cap` cannot interrupt it -- the alarm is
     delivered between bytecodes, so it arrives when the call returns.  62 s of
     the 120 s therefore has no enforcement behind it, and this is the LAST size
@@ -275,18 +275,18 @@ def stage_gap_gate_n12(q=2):
 
 
 def stage_gap_teeth(n=10, q=2):
-    """ Teeth for SF3's guards -- and the point is that NO ONE OF THEM SUFFICES.
+    """ Teeth for the gap route's guards -- and the point is that NO ONE OF THEM SUFFICES.
 
     Four corruptions of the same-sign parity-0 class, against the truth from
     the clean route.  Which guard catches which is the whole content:
 
-      A  the gauge applied to the wrong index (a bug the speed auditor wrote):
+      A  the gauge applied to the wrong index:
          every entry of `sqrt(pi)` is a legitimate value attached to the wrong
          label, so the array is positive, normalised and the right length.
       B  a measure of the right STRUCTURE and the wrong `q` -- the Class-3
          shape, a nearly-right reference.
       C  the mixed sector's measure used for a same-sign class, which is the
-         corruption the speed auditor reported.
+         corruption.
       D  the two parity blocks merged into one class, gauged by the trace
          measure that genuinely reverses the merged kernel.
 
@@ -353,7 +353,7 @@ def stage_gap_teeth(n=10, q=2):
             # thinks it is and the number it returns depends on the random
             # start vector: an earlier run of this stage reported 0.5485 for
             # case B and this one 0.9962.  That non-reproducibility is itself
-            # part of the finding, and pinning `v0` is what makes the recorded
+            # part of the result, and pinning `v0` is what makes the recorded
             # value quotable.
             v0 = np.ones(op.shape[0])/np.sqrt(op.shape[0])
             ev = np.sort(np.abs(SLA.eigsh(op, k=SPEC.DEFAULT_K, which='LM',
@@ -413,7 +413,7 @@ def _tie_count_for(key, a, b):
 
 
 def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
-    """ SF4's gate: the `n+1`-row route against the full `2^n` route, key by
+    """ The query-row route's gate: the `n+1`-row route against the full `2^n` route, key by
     key, plus the `S_n` licence it rests on.
 
     Two things are checked and they are different claims.  The LICENCE --
@@ -492,7 +492,7 @@ def stage_rows_gate(sizes=(6, 8, 10), depths=(1, 4, 8, 12), q=2):
                     # AN ARGMAX INSIDE A TIE IS NOT A REPRODUCIBLE NUMBER, and
                     # neither is anything read off it.  `PATTERN.md` 0.6 item 6:
                     # a bare argmax under a tie reports index order as a
-                    # finding.  Measured here, same-sign n=8 T=4: the winning
+                    # result.  Measured here, same-sign n=8 T=4: the winning
                     # row is b=0 on both routes, and its pair max is attained
                     # at an EXACT 2-fold tie between a=0 and a=255 -- the
                     # all-zeros and all-ones labels, which this family's
@@ -573,18 +573,18 @@ def _merge_fast(rows_out, reach):
 
 
 def stage_sweep_fast(sizes=(10, 12, 14), depths=DEPTHS, q=2):
-    """ The nine notions at `n = 14`: SF1 + SF2 + SF3 + SF4 together.
+    """ The nine notions at `n = 14`, using the recursion, the hoisted gap and the query rows.
 
     ONE SECTOR RESIDENT AT A TIME.  The peak is `8 * 4^n` bytes for the layer,
     2.00 GiB at `n = 14`; holding both sectors at once is 4.35 GB, and the
-    machine's measured AVAILABILITY mid-session was 5.60 GiB against 24 GiB
-    physical, with 12.93 of 14.34 GB of swap already in use (SF5).  A job in
+    machine's measured AVAILABILITY was 5.60 GiB against 24 GiB
+    physical, with 12.93 of 14.34 GB of swap already in use.  A job in
     the 5.6-8.0 GiB band is admitted by `budget`'s physical-RAM ceiling AND
     swaps, which silently turns a wall-time measurement into a swap
     measurement.  So the sectors are processed one at a time and their row
     functionals combined afterwards.
 
-    WHICH STAGE IS CAP-GUARDED, because they are not the same (SF7).  The
+    WHICH STAGE IS CAP-GUARDED, because they are not the same.  The
     kernel build is `(m-1) * |nz(ek)|` strided adds of `4^(m-2)` elements --
     granularity ~0.1 s at `n = 14`, so `hard_cap` bounds it tightly.  The depth
     propagation is a sequence of `(n+1, 2^n) x (2^n, 2^n)` GEMMs, likewise
@@ -621,7 +621,7 @@ def stage_sweep_fast(sizes=(10, 12, 14), depths=DEPTHS, q=2):
         # sixteenth of it) plus the row blocks (`depths * (n+1) * 2^n` per
         # sector, 24 MB at n=14 and negligible).  Holding both sectors at once
         # would be 4.35 GB, which the 8.0 GB ceiling admits and this machine's
-        # measured 5.60 GiB AVAILABILITY does not (SF5) -- so the loop below
+        # measured 5.60 GiB AVAILABILITY does not -- so the loop below
         # frees each layer before building the next, and this number is the
         # one it plans against.
         blk = 2*len(depths)*(n + 1)*(1 << n)*8

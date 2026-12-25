@@ -19,8 +19,8 @@ Done naively, the first is either 50x too slow or quietly wrong and the second
 multiplies each entry's absolute error by up to 1e38.  Both failure modes are
 documented below rather than left for the next person to rediscover.
 
-WHY THIS IS SHARED CODE AND NOT PM CODE.  Upstream it is a private helper
-`_log_matmul` inside `tools/fast_architectures.py`, a 1165-line module about the
+WHY THIS IS SHARED CODE AND NOT PM CODE.  In an earlier implementation it is a private helper
+`_log_matmul` inside a large module about the
 three "fast" architectures (PCG, PB, PBFE) whose docstring is entirely about
 perfect matchings.  Nothing in the function knows what a matching is: it is
 `log(exp(A) @ exp(B))` with an underflow guard.  Leaving it there would mean
@@ -29,13 +29,13 @@ easy to omit and impossible to notice omitting.  `CONVENTIONS.md` section 2
 lists this as one of three imports that need surgery on the way in; this module
 is that surgery.
 
-WHAT IS DELIBERATELY NOT HERE.  Upstream's neighbouring `_log_double_factorial`
+WHAT IS DELIBERATELY NOT HERE.  The neighbouring `_log_double_factorial`
 is the log of `(n-1)!!`, the count of perfect matchings -- that is the PM
 family's combinatorics wearing a numerics costume, and it belongs in
-`families/perfect_matching/`.  Sharing a file upstream is not evidence of a
+`families/perfect_matching/`.  Sharing a file is not evidence of a
 shared concern.
 
-THREE HAZARDS THIS MODULE EXISTS TO DOCUMENT, all of them measured upstream and
+THREE HAZARDS THIS MODULE EXISTS TO DOCUMENT, all of them measured and
 all of them producing *plausible* wrong numbers rather than errors:
 
 1. **Balancing is not optional** -- see `log_matmul`.  Omitting it moved a
@@ -56,19 +56,14 @@ not FFT.  An FFT convolution sprays roundoff at 1e-15 across the whole plane,
 and in a log-domain setting that is indistinguishable from a genuine tiny
 coefficient -- the exact thing these routines are built to preserve.
 
-PROVENANCE.  `log_matmul` is adapted from `_log_matmul` in
-`tools/fast_architectures.py` and `symmetrise_reversible` from the `symmetrise`
-step of `strong_pcg/fastchains.py`, both in `graph_t2_simplified` (read-only).
-Adapted, not copied: both are lifted out of family-specific modules; the
-`log_matmul` raise now has a working fallback in the same file instead of a
-docstring telling the caller to write one; the dtype guard is new here (upstream
-carries the float32 measurement in a test file that the function never sees);
-and `symmetrise_reversible` checks reversibility -- Kolmogorov's criterion via
-a spanning-forest potential -- which upstream assumes from context that does not
-travel.  `kolmogorov_residual`, `amplitude_bound` and `assert_row_is_a_measure`
-are not from upstream at all: they are this repo's correctness audit, and all
-three are validated in the refuted direction by `tests/test_numerics.py`
-(a cyclic-bias chain and a birth--death surrogate, both the auditor's).
+PROVENANCE.  `log_matmul` and `symmetrise_reversible` are adapted from an earlier
+implementation.  Both are lifted out of family-specific modules; the
+`log_matmul` raise has a working fallback in the same file; the dtype guard is
+new here; and `symmetrise_reversible` checks reversibility -- Kolmogorov's
+criterion via a spanning-forest potential -- rather than assuming it from
+context.  `kolmogorov_residual`, `amplitude_bound` and `assert_row_is_a_measure`
+are new here, and all three are validated in the refuted direction by
+`tests/test_numerics.py` (a cyclic-bias chain and a birth--death surrogate).
 """
 
 import numpy as np
@@ -130,9 +125,9 @@ def log_matmul_exact(A, B):
     """ `log(exp(A) @ exp(B))` by a per-cell log-sum-exp. The reference route.
 
     O(n^3) calls to `exp` and `log`, which is what makes it the *reference*
-    rather than the production path: upstream measured one PCG layer at N=2000
+    rather than the production path: one PCG layer was measured at N=2000
     taking 34 s this way, against ~50x faster for `log_matmul`.  Its virtue is
-    that it has no underflow story at all -- each cell is shifted against its
+    that it has no underflow story at all -- each family is shifted against its
     own maximum -- so it is both the fallback when `log_matmul` refuses and the
     oracle `log_matmul` is tested against.
 
@@ -283,9 +278,8 @@ def kolmogorov_residual(K, tol=1e-12):
     Returns `inf` when the SUPPORT pattern is already asymmetric: no potential
     exists there at all, and the residual would be `inf` termwise.
 
-    WHY THIS AND NOT THE SUPPORT PATTERN.  The support check that used to stand
-    here accepts every non-reversible chain whose support is symmetric, i.e.
-    the generic one (correctness audit F16).  See
+    WHY THIS AND NOT THE SUPPORT PATTERN.  A support check accepts every
+    non-reversible chain whose support is symmetric, i.e. the generic one.  See
     `tests/test_numerics.py::test_symmetrise_refuses_a_cyclic_bias_chain` for
     the counterexample that was passing.
     """
@@ -351,8 +345,8 @@ def symmetrise_reversible(K, tol=1e-12, rev_tol=1e-9):
     pattern.  If it does not hold, the geometric mean is still symmetric and is
     similar to nothing: its spectrum is simply a different set of numbers, and
     nothing downstream announces that.  The gate is validated in the refuted
-    direction against a 4-state cyclic-bias chain from the correctness audit
-    (F16), whose gap reads `0.4928` against a true `0.6` and whose top
+    direction against a 4-state cyclic-bias chain
+    whose gap reads `0.4928` against a true `0.6` and whose top
     eigenvalue reads `0.8928` against a true `1`.
 
     `rev_tol` is in **nats** -- it bounds the residual of `log(K_ij/K_ji)`
@@ -392,7 +386,7 @@ def amplitude_bound(u, i):
     per-family size ceiling: it needs nothing remembered and it is per-entry,
     which is the granularity the phenomenon actually has.
 
-    VALIDATED, by the correctness audit (F17), on a reversible birth--death
+    VALIDATED on a reversible birth--death
     surrogate with `pi_h ~ C(N,h) 3^{N-h}` -- the same shape as a lumped shell
     chain and needing no family data.  Against the measured relative error at
     the extreme label it is within a factor 2.4 at `N = 60`, 4.6 at `N = 200`,
@@ -445,9 +439,9 @@ def assert_row_is_a_measure(row, tol=1e-9):
     """ Non-negative and summing to one.  That is ALL this checks; see below.
 
     **RENAMED, and the old name was the bug.**  This was
-    `assert_reconstructed_row`, proposed by the correctness audit as the
+    `assert_reconstructed_row`, the
     positive companion to a measured size ceiling for a row coming back out of
-    the symmetrised gauge.  The audit then validated it (F17) and found that on
+    the symmetrised gauge.  Validation found that on
     the natural reconstruction -- `pi = u^2` for the top eigenvector `u` of the
     symmetrised matrix -- **both clauses are identities**: `u^2 >= 0` by
     construction, and `eigh` returns `u` `l2`-normalised so `sum(u^2) = 1` by

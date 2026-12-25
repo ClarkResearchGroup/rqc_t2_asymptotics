@@ -286,7 +286,7 @@ def main():
     results['generated_by'] = 'families/graphs/lps/eig_lumped.py'
     results['total_wall'] = time.time() - t_script0
 
-    # split into the two files the task asked for
+    # split into two files
     single_zero_out = dict(results['single_zero'])
     single_zero_out.update(n=n, p=P, r=R, q=Q, b=B_SINGLE_ZERO,
                             b_hex=f'{B_SINGLE_ZERO:x}',

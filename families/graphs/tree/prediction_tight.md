@@ -1,6 +1,6 @@
-# Frozen prediction: growth of ln A1(root) on complete binary trees
+# Held-out prediction: growth of ln A1(root) on complete binary trees
 
-Frozen 2026-09-24, before any n >= 63 amplitude data exist. Code: `prediction_s.py`,
+Made before any n >= 63 amplitude data existed. Code: `prediction_s.py`,
 `prediction_theta.py`.
 Labels: **D** derived from a, b, mu; **H** heuristic; **M** measured on exact
 small-tree spectra computed from a, b (not amplitude data).
@@ -51,7 +51,7 @@ so dropping the resonant mode gives unstable, even negative, values.
 1.96/1.96/2.01/2.15, D) predicts 15→31 increments of 1.31/1.48/1.58, against
 exact 2.31/2.13/2.20. Disfavoured. The averaged regime has no log term.
 
-## 3. Prediction (frozen; central = bracket midpoint, H)
+## 3. Prediction (held out; central = bracket midpoint, H)
 
 The increment is the same at every doubling. Error = ± bracket half-width,
 plus 0.1 finite-size drift on 31→63. Absolute values are anchored at exact
@@ -90,13 +90,11 @@ No front-configuration identification fit.
 | 3 | 2.28, 2.13 | yes, yes |
 | 4 | 2.39, 2.20 | yes, yes |
 
-Disclosure: I had read ttn_dmrg_tight.md's unconverged q=2, n=63 range
-(7.02–7.13). It was not used.
+The unconverged q=2, n=63 range of `ttn_dmrg_tight.md` (7.02–7.13) was
+known when this was made and was not used.
 
 ## 6. What would close it
 
 - The non-resonant crossing law's weight near ν2 on a large tree
   (Aut-lumped Dirichlet problems, n=31, depth ≥ 2).
 - Whether θ's position part saturates (QSD at n=31).
-
-Word count: 628 (tables excluded, headings included), after two editing passes.

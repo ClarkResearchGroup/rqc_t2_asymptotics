@@ -7,11 +7,10 @@ The 120 s cap, enforced by the machine rather than by arithmetic.
 before it starts rather than after 120 s".  `README.md`'s standing constraint is
 the rule; this is the only thing in the repo that *enforces* it.
 
-WHY THIS EXISTS RATHER THAN `timeout 120 ...`.  **There is no `timeout` binary
-on this machine** -- neither GNU coreutils' `timeout` nor `gtimeout` is on
-PATH, checked 2026-08-29.  The shell wrapper the obvious answer reaches for is
-simply unavailable here, and an agent that believes it is running under one is
-unguarded while believing the opposite.  The cap therefore has to be installed
+WHY THIS EXISTS RATHER THAN `timeout 120 ...`.  Not every machine has a
+`timeout` binary (stock macOS ships neither `timeout` nor `gtimeout`), and code
+that assumes the shell wrapper is there can run unguarded without saying so.
+The cap therefore has to be installed
 *inside* the process, which has the side benefit of surviving however the
 script is invoked -- `python -m`, an import from a notebook, a test.
 
@@ -96,20 +95,12 @@ import time
 
 import numpy
 
-#: `README.md`: no script runs longer than 120 s, project-wide.
-#: OVERNIGHT LIFT, 2026-08-30: 120 -> 600 by explicit user decision, to get
-#: exact numerics across the whole grid in one shift.  This is a temporary
-#: budget, not a change of policy: the 120s design constraint is what forced
-#: the (n-1)!! recursion, the lumped chains and the ARPACK gauge, and every one
-#: of those is a result the cap produced.
-#:
-#: 2026-08-31, EXPLICIT USER DECISION: **it stays at 600.**  This supersedes the
-#: "restore 120.0 when the shift ends" instruction above -- do not restore it,
-#: and do not file it as an outstanding item again.  Two audits have flagged it
-#: as un-restored; it is not un-restored, it is decided.  Note the consequence
-#: the flaggers were right about: a stage measured against 600 can overrun 120
-#: silently, so anything quoting the 120s design constraint must MEASURE against
-#: 120 explicitly rather than relying on hard_cap to enforce it.
+#: The wall-clock cap, in seconds, that `hard_cap` enforces.  The routes were
+#: designed under a 120 s budget, which is what forced the (n-1)!! recursion, the
+#: lumped chains and the ARPACK gauge; the cap enforced here is 600 s.  A stage
+#: measured against 600 can overrun 120 silently, so anything quoting the 120 s
+#: design constraint must MEASURE against 120 explicitly rather than rely on
+#: `hard_cap` to enforce it.
 CAP_SECONDS = 600.0
 
 #: Fire the in-process alarm slightly early, so the harness reports the
@@ -124,7 +115,7 @@ TOLERANCE_FACTOR = 4.0
 NOISE_SECONDS = 1.0
 
 #: Fraction of physical RAM a single job may plan to hold.  Not tuned: chosen
-#: so that (a) several agent sessions run concurrently on this machine and a
+#: so that (a) several jobs can run concurrently on one machine and a
 #: job that fits only when alone does not fit, and (b) a dense factorization
 #: needs the matrix plus LAPACK workspace plus at least one copy, so the array
 #: you sized is not the memory you use.  Above this a job is not slow, it

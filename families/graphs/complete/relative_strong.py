@@ -20,8 +20,7 @@ THE REDUCTION IS TWO CLAIMS AND THEY HAVE DIFFERENT STATUS.  Do not merge them.
   `pi`-symmetrised label kernel is a Gram matrix, whose largest entry in
   `|K/H - 1|` is on the diagonal by Cauchy-Schwarz.  Unconditional in `n`, `q`
   and `T`, odd depths included.  (`theory/convergence_reductions.tex`, the
-  Gram-collapse lemma and its gate-rule corollary; established for this cell by
-  `fix-shared-notions`, 2026-08-31, who also measured pair/diagonal `= 1` to the
+  Gram-collapse lemma and its gate-rule corollary; also measured, pair/diagonal `= 1` to the
   last bit at `q = 2, 3`, `n = 4..12`, `T <= 80`.)  `stage_collapse` re-measures
   it in-family and, per section 0.8 rule 4, **feeds it a case where it must
   fail**.
@@ -46,7 +45,7 @@ where `additive_strong` (an `l1` readout of the same cluster) does not.
 
 `1/(n pi_b(b))` has no fitted constant: it says the top cluster puts exactly
 half of its `L2(pi)` mass on the `n` weight-1 Pauli labels, equally by symmetry.
-That was measured and not proved until 2026-09-01; the mixed sector's 2.5b
+The mixed sector's 2.5b
 (`mixed_eigenvector.py`) now supplies the mechanism, and `kappa_q` with it.
 **One of the cluster's two directions IS the weight-1 Pauli shell's normalised
 indicator** -- the shell is a quasi-trap whose escape rate `2 w0/n` equals the
@@ -105,12 +104,12 @@ def _pair_and_diagonal(Kt, H):
     COLUMNS `a` tied within the winning row `b` -- here `1` at every cell.  The
     number the half-A claim is about is the count of label PAIRS `(b, a)` tied
     at the GLOBAL max, and it is not `1`: measured here it is `n` at every
-    mixed cell (`4, 6, 8` at `n = 4, 6, 8`, the weight-1 Pauli class), and in
+    mixed-sector point (`4, 6, 8` at `n = 4, 6, 8`, the weight-1 Pauli class), and in
     the same-sign sector it is `1` at `T = 1` and then `n` or `C(n,2)`
     depending on depth (`6` and `15` are the `C(n,2)` at `n = 4, 6`).  Both
     numbers are correct and neither is the other; quoting the column count
-    under a label name is a live audit finding (`perfect_matching` F49), not a
-    hypothetical, and this file carried it.
+    under a label name is a real trap (seen in `perfect_matching`), not a
+    hypothetical one.
 
     The global count is formed here rather than in `shared/` because it is a
     reduction over the whole array and `pair_functional`'s contract is row-wise
@@ -150,7 +149,7 @@ def stage_collapse(verbose=True):
 
     So the negative control is `tests/witness.py` at `n = 3` with the COE gate
     at ODD depth, where `lem:palindrome` gives `A1''` at even `T` only and the
-    middle letter of an odd word is indefinite.  That ensemble is not a cell of
+    middle letter of an odd word is indefinite.  That ensemble is not a family of
     the grid and exists to fail identities that hold for our families.
     """
     out = []
@@ -243,7 +242,7 @@ def stage_which_diagonal(ns, q=2, verbose=True):
     Read on the LUMPED route (`chains`), which is exact and reaches `n = 64`
     where the dense route stops at `n ~ 10`.  Every row is propagated to the
     same depth -- no early stop, no padding.  The padded version of this
-    reading is registry `WC8` and cost this family a `[V]` proposition.
+    reading gives a wrong `[V]` proposition.
 
     The reading depth is where `eps_r` (the running sector max) crosses
     `1e-2`, i.e. inside the deliverable band and twelve orders above the floor.
@@ -374,8 +373,8 @@ def stage_amplitude(ns, qs=(2, 3, 4, 5), verbose=True):
             lA, lam, lpb, shell = cluster_amplitude(n, q)
             target = -lpb - np.log(n)
             kappa = float(n*(1 - np.exp(lA + lpb)*n))
-            # DERIVED as of 2026-09-01, from the mixed sector's 2.5b
-            # (`mixed_eigenvector.py`), and it was `[F]` -- recognised at four
+            # DERIVED, from the mixed sector's 2.5b
+            # (`mixed_eigenvector.py`), not merely `[F]` -- recognised at four
             # `q` -- until then.  `kappa_q` is the trap direction's leak out of
             # the cluster: the top cluster is spanned by the weight-1 Pauli
             # shell's indicator and a smooth bulk mode, and second-order

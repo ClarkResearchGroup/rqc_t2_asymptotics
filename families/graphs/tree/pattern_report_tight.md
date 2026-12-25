@@ -1,6 +1,7 @@
-# PATTERN 13-17, 22-25 -- tree family (tight)
+# Tree: rank-r truncation of the mode expansion, strong measures (q = 2)
 
-Full record: `results/pattern_series.json` (params: k=16, m=64, cluster tol=0.12, amp floor=1e-06*eps(0), eta=0.01).
+A row is "gated" when some mode needed by a diagnostic is unmatched (below).
+Full record (not tracked): `results/pattern_series.json` (params: k=16, m=64, cluster tol=0.12, amp floor=1e-06*eps(0), eta=0.01).
 
 
 ## Formulas
@@ -63,24 +64,24 @@ Full record: `results/pattern_series.json` (params: k=16, m=64, cluster tol=0.12
 | 24 | 0.3351 | 3 | 0.4696 | 2.80 | 1784 | 503.8 | 503.8 | 503.7 |
 | 27 | 0.3362 | 2 | 0.2893 | 3.14 | 1942 | 566.2 | 566.0 | 569.4 |
 
-Gating (F-tree-5): D/kappa_C/s at rank r use only Ritz modes independently matched to ARPACK (diff<0.004); 3/99 rows have r_needed past the matched prefix, marked "unres." (T_exact/T_rank unaffected -- verified via the full-mode reconstruction).
+Gating: D/kappa_C/s at rank r use only Ritz modes independently matched to ARPACK (diff<0.004); 3/99 rows have r_needed past the matched prefix, marked "unres." (T_exact/T_rank unaffected -- verified via the full-mode reconstruction).
 
 
 ## Higher-res reruns (k=24, m=96): n_matched before->after
 
-n=15 mixed/single_zero: 8->13, n=27 same/single_zero: 5->7, n=22 mixed/single_zero: 5->10 (RESOLVED).
+n=15 mixed/single_zero: 8->13, n=27 same/single_zero: 5->7, n=22 mixed/single_zero: 5->10 (resolved).
 
-n=22, an actually-gated row, resolves. n=27 same/root, a larger 12-14-member multiplet, only partly resolves -- needs more k/m.
+n=22, a gated row, resolves. n=27 same/root, a larger 12-14-member multiplet, only partly resolves -- needs more k/m.
 
 
-## Ablation (PATTERN 22/23)
+## Ablation
 
 In mixed/single_zero, s(1) exceeds T_reach(1e-3) from n=5 onward -- nearly every n. Rank-1 alone is never the operative truncation at eps=1e-3 here; r_needed (the rank-r cluster that reproduces T_reach to 0.1%) is.
 
 The fitted (n-1)/mu*ln(1/eps) slope uses mu = gap_mu_n (the eps->0 asymptotic rate). The local rate actually measured between the stored eps=1e-3 and eps~1e-4 points (0.309/edge at n=27, vs. gap 0.336/edge, if available) can differ -- the fit is only certified over n at FIXED eps=1e-3, not as an eps-dependence claim between 1e-3 and 1e-4.
 
 
-## Box and limits
+## Range checked
 
 Verified: n in [4, 31], eps in [0.0001, 0.001]. n first at fixed eps=1e-3; eps -> 0 at fixed n is NOT explored beyond eps~1e-4 (the T_final/eps_final ablation column)
 
@@ -90,4 +91,3 @@ Verified: n in [4, 31], eps in [0.0001, 0.001]. n first at fixed eps=1e-3; eps -
 - mu: shared one-layer gap (n-1)(1-lambda_1). mixed a: growth of ln A(n) per depth h=log2(n). c/c': ln A(n) offset, near 0 for single_zero-root, nonzero+trending for all_zero (open gap, shrinking 43%->2.5% over n=4-31, not fully explained).
 
 - n=29-31 exceed the 600s cap in every series. mu drift not fully settled: 0.322-0.336 over n=12..28, still rising slightly.
-

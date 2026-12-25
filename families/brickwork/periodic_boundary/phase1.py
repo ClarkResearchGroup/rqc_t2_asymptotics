@@ -4,16 +4,16 @@
 `PATTERN.md` Phase 1 for `brickwork/periodic_boundary`: exact data, far enough out.
 
 The machinery is `families/brickwork/curves.py` and
-`families/brickwork/_phase1_driver.py`, shared with the open cell, and the
-open cell's `phase1.py` docstring carries the reasoning that applies to both --
+`families/brickwork/_phase1_driver.py`, shared with the open chain, and the
+open chain's `phase1.py` docstring carries the reasoning that applies to both --
 the parity sawtooth, the `PATTERN.md` gaps it exposes, the exemptions, and why
 the closed form is checked rather than used.  **Only the differences are here.**
 
 **EVEN `n` ONLY**, so the sweep is `4, 6, 8, 10, 12` and the `n` grid is half as
-dense as the open cell's.  That halves the resolution of 1.2's `dT/d ln n` fit
+dense as the open chain's.  That halves the resolution of 1.2's `dT/d ln n` fit
 over the same span, and it is a real cost of the boundary condition, not of the
 method.  `ensemble.layers` raises on odd `n` rather than silently returning the
-open-boundary layers the way upstream does.
+open-boundary layers.
 
 **THE PARITY SAWTOOTH IS SMALLER HERE, AND FOR A STRUCTURAL REASON.**  On the
 open chain the two half-layers differ in gate count (`n/2` against `n/2 - 1`),
@@ -21,7 +21,7 @@ so the per-layer decay alternates.  On the ring both layers are perfect
 matchings with `n/2` gates each and are related by the one-site shift, so the
 two half-steps are *conjugate* -- the alternation survives only in how the
 initial condition sits relative to each layer.  The measured per-layer local-rate
-spread is the number to compare between the two cells.
+spread is the number to compare between the two families.
 
 **THE DOMINANT LABEL IS A DIFFERENT ONE, AND THIS CELL EXISTS TO SHOW THAT.**
 The paper's entangled-boundaries experiment `[1 0 ... 0 1]` leads on the open

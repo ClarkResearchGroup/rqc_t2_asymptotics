@@ -28,7 +28,7 @@ exposed here as `m_of(n)`.  `n` only takes the discrete values `4, 8, 16, 32`
 (`m = 1`, a single edge) is EXCLUDED: `m_of` raises on it rather than
 returning a degenerate one-edge "hypercube", since a single edge is already
 covered by `graphs/path` at `n=2` and calling it `hypercube` would double an
-existing cell under a new name.
+existing family under a new name.
 
 CLOSED-FORM ADJACENCY SPECTRUM.  `Q_m`'s adjacency matrix is the `m`-fold
 graph tensor sum `A(Q_m) = sum_{i=1}^m I^{(i-1)} (x) A(K_2) (x) I^{(m-i)}`

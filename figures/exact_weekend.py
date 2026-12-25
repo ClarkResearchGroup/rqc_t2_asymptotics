@@ -1,4 +1,4 @@
-"""Loaders that merge the 2026-10-16 exact data into the older exact series.
+"""Loaders that merge the exact data in results/exact_weekend_2026-10-16 into the other exact series.
 
 All depths: q = 2, 2*TVD = L1 units, crossing of the stored curve.  Returned as
 {n: T}.  `strong` series for cycle / path / prism are `max over sectors` of the

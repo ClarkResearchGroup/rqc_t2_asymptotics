@@ -92,5 +92,6 @@ FS.legend(axes[0], handles, loc='center right', title=r'colour $= n$')
 
 fig.tight_layout()
 out = f'{ROOT}/families/graphs/path/figures/path_rank_r.png'
+os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
 fig.savefig(out, dpi=170)
 print(f'wrote {out}')

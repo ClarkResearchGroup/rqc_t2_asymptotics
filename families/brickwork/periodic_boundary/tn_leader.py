@@ -13,7 +13,7 @@ monolith.
 **Even `n` only, and `2^(n/2)` propagations rather than `2^n`.**  The row
 `K^T(b, .)` is exactly a function of the label class -- the even-bond wall
 pattern -- so `relative_weak` is a class function and one representative per
-class gives the max over every label.  Measured cost, open cell, BOTH sectors: 5 s at
+class gives the max over every label.  Measured cost, open chain, BOTH sectors: 5 s at
 `n = 10`, 14 s at `n = 12`, 37 s at `n = 14`, 115 s at `n = 16` -- about `2.7x`
 per step of two.  So `n = 6..14` is the default at ~60 s and **`n = 16` is one
 argument away at ~115 s**, which is inside the 120 s cap on its own and not
@@ -44,7 +44,7 @@ FAMILY = 'brickwork/periodic_boundary'
 
 #: Even only. `n = 12` is 4096 curves and breaks the cap; pass it on
 #: the command line. `n = 4` is included although the claim is known to FAIL
-#: there -- `LABEL_CLAIM`'s own exceptions list says the two cells agree at
+#: there -- `LABEL_CLAIM`'s own exceptions list says the two families agree at
 #: `n = 4` and the contrast starts at `n = 6` -- because a claim's stated
 #: exception is worth measuring rather than skipping.
 DEFAULT_NS = (6, 8, 10, 12, 14)

@@ -79,6 +79,7 @@ fig.suptitle('Exact against the asymptotic form: the two amplitude constants\n'
              'markers = exact amplitudes   |   dashed = the form   |   '
              'graphs/star, same-sign', fontsize=10.5)
 fig.tight_layout(rect=[0, 0, 1, 0.94])
+os.makedirs(f'{ROOT}/families/graphs/star/figures', exist_ok=True)
 fig.savefig(f'{ROOT}/families/graphs/star/figures/form_star_amplitude.png', dpi=170)
 
 for q, (ns, a_anti, a_lead, src) in series.items():

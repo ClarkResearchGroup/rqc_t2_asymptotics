@@ -11,14 +11,14 @@ Data (all exact crossings of the stored eps(T) curve at eps = 1e-2, max over lab
   star  families/graphs/star/results/phase1{,_large,_xl}.json  'relative_weak@0.01'
         (stabiliser-orbit chain gated vs dense; max over (hub bit, weight) classes);
         weak_reach/n*_full_q2.json 'relative_weak@0.01' (full max, to n=448) overrides
-  path  (new) results/exact_weekend_2026-10-16 + families/graphs/path/results/exact_dense path_zero_same_n*.json, n=17..32:
+  path  results/exact_weekend_2026-10-16 + families/graphs/path/results/exact_dense path_zero_same_n*.json, n=17..32:
         exact dense float64 at the ALL-ZERO row only (same sector) -- a single-row
         lower bound on the max over labels; argmax label is 10...01 (see footnote)
   path  families/graphs/path/results/path__relative_weak__same.json (dense, n=4..10)
         and ..._formula.json (rank-1 closed-form amplitude x exact lambda_1, n>=12; both
         parity blocks, max taken) -- semi-analytic, drawn open.
 Predictions at eps = 1e-2:
-  tree  two-class a-priori model of tree/anti_apriori_fig.py
+  tree  two-class a-priori model of tree/exploration/anti_apriori_fig.py
   star  star/theory.tex eq:relweakdepth, lambda_1 from results/lumped_spectrum.json
   path  path/theory.tex eq:relweakdepth, lambda_1 = (1 - 0.8 cos(pi/n))/(n-1)
 """
@@ -155,5 +155,6 @@ if __name__ == '__main__':
              'Exact range: tree n = 4..37 (all-zero row), star 6..448 (every 4th n shown for 13..40), path dense 4..10, 17..32 at the all-zero row.\n'
              'Sources: families/graphs/{tree,star,path}; predictions evaluated, not refitted.',
              fontsize=7.6, color=MUTED, va='top', ha='left')
+    os.makedirs(os.path.dirname(os.path.join(ROOT, 'figures', 'relweak_tree_star_path_q2.png')), exist_ok=True)
     fig.savefig(os.path.join(ROOT, 'figures', 'relweak_tree_star_path_q2.png'), dpi=170, bbox_inches='tight',
                 facecolor=SURF)

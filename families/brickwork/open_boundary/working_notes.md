@@ -1,36 +1,21 @@
-# Working notes — Brickwork — open boundary
+# Working notes: brickwork, open boundary
 
-*Long, append-only, timestamped, messy. This file exists so the short documents
-can stay short.*
-
-Detailed records go here: what was tried, what failed and why, parameter sweeps
-that went nowhere, half-finished derivations, reasoning that was superseded.
-Dead ends are worth writing down precisely because they are dead ends — the next
-agent should not re-walk them.
-
-Discipline, so this stays useful rather than becoming a swamp:
-- **Append; never rewrite.** Correct an earlier entry with a later one.
-- **Timestamp and sign every entry** (`## 2026-08-29 — Iggy Implementer`).
-- **Nothing here is authoritative.** When something settles, promote it into
-  `theory.tex`, `optimizations.md`, or `README.md`, and leave the raw record
-  here. A reader must never need this file to understand the family.
-- **Don't summarise.** The short docs are the summary; that's their job.
+Working record of what was built and measured, including dead ends. The current
+results are in `theory.tex` and `README.md`; where these notes differ, those are
+current.
 
 ---
 
-## 2026-08-30 — Iggy Implementer (brickwork) — the driver, and Phase 0/0b green
+## The driver, and Phase 0/0b checks
 
 ### What was built
 
 - `families/brickwork/cycle_driver.py` — `apply_cycle(S, layer_cycle, q, sector,
   depth, t0=0, ...)`, plus `averaged_layer` (the corruption) and
-  `period_layer_cycle`. **STAGING LOCATION.** It is proposed for
-  `shared/kernels.py` beside `apply_layer`; it sits under `families/brickwork/`
-  because both my cells need it and `CONVENTIONS.md` §9 forbids duplicated
-  infrastructure. Header carries the promotion checklist.
+  `period_layer_cycle`. It is a candidate for `shared/kernels.py` beside `apply_layer`; it sits under `families/brickwork/` because both families use it.
 - `families/brickwork/open_boundary/ensemble.py`,
   `families/brickwork/periodic_boundary/ensemble.py`.
-- Both cells added to `shared.registry.ACTIVE` (my registry entry).
+- Both families are in `shared.registry.ACTIVE`.
   `LAYER_RULE_APPLIERS['alternating_disjoint']` left at `None` deliberately:
   that key means *a shared applier is wired*, and none is yet.
 - `families/brickwork/open_boundary/phase0.py` — **PASSED, 36.6 s**, record at
@@ -56,8 +41,8 @@ Depths 1–3 (both parities). `[V]`.
 
 ### The defining property, measured rather than asserted
 
-Upstream pins `assert not np.allclose(K_even @ K_odd, avg @ avg)`. A `not
-allclose` passes on any difference at all, so I recorded the margin instead
+An earlier implementation asserts `assert not np.allclose(K_even @ K_odd, avg @ avg)`. A `not
+allclose` passes on any difference at all, so the margin is recorded instead
 (`stage_alternation`), q=2:
 
 | n | sector | `\|K_e K_o - avg^2\|` | on the DIAGONAL | `\|[K_e, K_o]\|` |
@@ -92,19 +77,16 @@ measure, `max |pi_b K(b,a) - pi_a K(a,b)|`:
 | 5, 2 | same | 1e-17 | **9.41e-3** | 3e-17 |
 | 5, 2 | mixed | 0.0 | **1.74e-3** | 0.0 |
 
-**Independent confirmation of audit F21, and a stronger one than the recorded
-instance.** `shared.kernels.reversibility_residual` takes `(q, sector, parity)`
+**The shared reversibility check does not see this.** `shared.kernels.reversibility_residual` takes `(q, sector, parity)`
 — no `n`, no layer word, no depth — so it returns `3e-17` and passes at every
 row of that table, including the eight where the property it is named for is
-false by 1e-2. The recorded instance was one point (n=4 q=2 open, depth 2,
-3.3e-2); this is eight points spanning two `q` and three `n`, and the residual
-is `O(1e-2)` to `O(1e-4)` throughout while the shared check is flat at machine
+false by 1e-2. Over eight points spanning two `q` and three `n`, the true residual is `O(1e-2)` to `O(1e-4)` throughout while the shared check is flat at machine
 epsilon. Nothing that consumes `assert_reversible` can distinguish this family's
 odd depths from its even ones.
 
 ### The diagonal collapse IS numerically exact at even depth, where it is unlicensed
 
-`PATTERN.md` §0.2's rider, confirmed at n=4, q=2, same-sign, T=1..8:
+Confirmed at n=4, q=2, same-sign, T=1..8:
 `max_{b,a} |K^T(b,a)/pi_b(a) - 1|` equals its diagonal restriction **exactly**
 (agreement to 1e-12 relative) at every depth of both parities — including
 T=2,4,6,8 where `A1''` and `A6` both fail.
@@ -118,8 +100,7 @@ its tie count would report index order here.
 ### The A1 failure reproduced from the other side
 
 `additive_weak` at n=4, q=2, T=2 comes out **0.8235294117647058**. That is
-exactly the `eps_a = 0.8235` recorded in `PATTERN.md` §C as *one of the two
-orientation-word values* for `brickwork/open_boundary` at n=4 depth 2 (the other
+*one of the two orientation-word values* for `brickwork/open_boundary` at n=4 depth 2 (the other
 is 1.2706). So the sector-reduced route returns the **smaller** of the two —
 independent confirmation, from a route that knows nothing about orientation
 words, that the under-report is real and is in the certificate-manufacturing
@@ -128,14 +109,14 @@ direction. `ensemble.a1_holds(T)` is `False` at even T and
 `additive_strong`, `measurable_strong`, `relative_strong` and
 `spectral_gap_strong` at T=2,4,6,8 rather than returning them wrong.
 
-### Phase 0b teeth — four corruptions, and the playbook's named one is LIVE here
+### Phase 0b: deliberate corruptions and the margin by which each is caught
 
 Margins as `full / diagonal`, q=2, over sectors and T=1..4. `n=4` is against the
 independent oracle; `n=6,8` against the already-gated production route.
 
 | corruption | full | diagonal |
 |---|---|---|
-| `averaged_layers_power` (upstream's pinned error) | 1.8e-1 .. 4.8e-1 | **1.2e-1 .. 4.8e-1 — CAUGHT** |
+| `averaged_layers_power` (an earlier implementation's asserted error) | 1.8e-1 .. 4.8e-1 | **1.2e-1 .. 4.8e-1 — CAUGHT** |
 | `transposed_applier` | 1.8e-1 .. 8.0e-1 | **0.0 .. 5.6e-16 — MISSED, always** |
 | `wrong_cycle_phase` (`t0=1`) | 1.5e-1 .. 9.6e-1 | 4.3e-2 .. 9.6e-1 at ODD T; **0.0 at EVEN T** |
 | `edge_averaged_same_edges` (= `graphs/path`) | 2.7e-1 .. 7.3e-1 | 2.7e-1 .. 7.3e-1 |
@@ -143,10 +124,7 @@ independent oracle; `n=6,8` against the already-gated production route.
 
 Three findings in that table.
 
-1. **PLAN-D7, from the other side of the boundary.** `PATTERN.md` Phase 0b's
-   *named* corruption — an edge-averaged mixture over the same edges — was found
-   inert on four of seven cells because it is those families' own rule. **On
-   brickwork it is live**, caught at 2.7e-1..7.3e-1 on both the full kernel and
+1. An edge-averaged mixture over the same edges is inert on families whose own rule it is. **On brickwork it is detected**, caught at 2.7e-1..7.3e-1 on both the full kernel and
    the diagonal, because edge-averaging these edges is `graphs/path`: a
    different cell of the grid on the same connectivity. So the general form
    ("the layer rule from a different cell on the same connectivity") is
@@ -158,8 +136,7 @@ Three findings in that table.
    even depth.** `wrong_cycle_phase` moves the full kernel by 1.5e-1..6.5e-1 at
    even T and the diagonal by **exactly 0.0 to 5.6e-17**. At odd T the diagonal
    does see it (4.3e-2..9.6e-1). No other family can express this corruption —
-   a length-1 cycle has one phase — and it is a second, independent instance of
-   §0.6 item 1's mechanism: at even depth the two phase-shifted words are
+   a length-1 cycle has one phase — and it is a second, independent instance of the same mechanism: at even depth the two phase-shifted words are
    `(K_e K_o)^{T/2}` and `(K_o K_e)^{T/2}`, which are conjugate, and their
    diagonals coincide to machine epsilon. **Verified range: n = 4, 6, 8; q = 2;
    T = 2, 4; both sectors.**
@@ -185,7 +162,7 @@ published leader is tied-optimal, not uniquely optimal, and `best_row` returns
 the lowest index among the ties. A bare argmax here would have reported `0101`
 as the finding, which is index order. Not yet a claim — n=4 only.
 
-## 2026-08-30 — Iggy Implementer (brickwork) — Phase 1, and a closed form for the gap
+## Phase 1, and a closed form for the gap
 
 `families/brickwork/open_boundary/phase1.py` (a thin driver on
 `families/brickwork/curves.py` + `_phase1_driver.py`, both shared with the
@@ -196,7 +173,7 @@ is). Ran `n = 4..12`, q=2, same-sign, in **81 s**. Record at
 Depths are in **LAYERS** everywhere. Gates per layer: `floor(n/2)` even,
 `floor((n-1)/2)` odd, mean `(n-1)/2`. Multiply by that for the paper's `s`.
 
-### THE HEADLINE: a closed form for the same-sign spectral gap
+### A closed form for the same-sign spectral gap
 
     lambda_1(one period = 2 layers)  =  [ (p - r) cos(pi/n) ]^2
                                      =  [ (2q/(q^2+1)) cos(pi/n) ]^2
@@ -223,7 +200,7 @@ at n = 12, `lambda_4 = 0.286621502` against `lambda_1 * lambda_2 =
 0.597128129 * 0.480000000 = 0.286621502` (agreement 1e-15). So the spectrum
 looks free-fermionic — products over distinct band members.
 
-**Conjectured mechanism** (offered to the Theorist, used nowhere): `p - r` is
+**Conjectured mechanism** (not used anywhere): `p - r` is
 the single-gate wall-survival factor, `cos(pi/n)` is a free-particle band
 factor, and the exponent counts wall–gate crossings per period. On the open
 chain **one** wall terminates on the boundary and crosses one gate in each of
@@ -233,11 +210,9 @@ walls: exponent 4. That single sentence predicts the measured relation
 leader is a boundary label while the periodic cell's is not — both of which are
 separately measured true.
 
-### §2.4: mechanism (i) IS present, but not in the form PATTERN predicts
+### The spectrum is a continuum, but the relaxation rate does not decay
 
-PATTERN §2.4 predicts a continuous top-of-spectrum for `graphs/path`,
-`graphs/cycle` and both brickwork cells, from the connectivity. Half right here,
-and the half that is wrong is the half a reader would carry:
+The connectivity suggests a continuous top of spectrum, as for `graphs/path` and `graphs/cycle`. That is half right here:
 
 - **`1 - lambda_1` does NOT decay.** It converges to a positive constant:
   `1 - lambda_1 -> 1 - (p-r)^2 = 0.36` at q=2. So the relaxation rate is `O(1)`
@@ -254,24 +229,19 @@ and the half that is wrong is the half a reader would carry:
   From the closed form, `g_out(1) = 1 - cos^2(2 pi/n)/cos^2(pi/n) -> 3 pi^2/n^2
   = 29.608/n^2`, and `n^2 g_out` is climbing to it monotonically.
 
-**PATTERN quotes `graphs/path`'s `g_out(1) ~ 3 pi^2 c/(n^2 (n-1))`. Ours is
+**`graphs/path` has `g_out(1) ~ 3 pi^2 c/(n^2 (n-1))`. Ours is
 `3 pi^2 / n^2` — the SAME numerator, one fewer power of `n`.** The missing
 `1/(n-1)` is exactly the path's gates-per-layer factor: it applies one gate per
 layer out of `n-1` edges, we apply the whole half-layer. So the two cells on
 this connectivity have **the same dispersion relation, differing only by the
-layer rule's gate count** — which is §0.7's normalisation factor showing up as
-the whole of the difference. Worth someone checking from the path side.
+layer rule's gate count** .
 
-**Verdict for §2.4: no legal truncation rank.** `g_out(1)` decays, the handover
-depth `ln(R/eta)/ln(lambda_1/lambda_2)` grows like `n^2`, and the depth-to-reach
-grows like `ln n`. That is §0.3's third case (polynomially tight continuum) in
-polynomial rather than exponential form — but reached with an `O(1)` gap, which
-PATTERN's third-case row does not describe. **§2.5–§2.7's "amplitude x
-lambda^T" shape is not licensed here and I did not fit one.**
+**No fixed truncation rank suffices:** `g_out(1)` decays, so the depth at which one
+mode dominates grows like `n^2` while the depth-to-reach grows like `ln n`.
 
-### PATTERN gaps this family exposes, with numbers
+### Effects of the alternating layers on standard diagnostics
 
-**(a) The local-rate diagnostic (§2.4) is unusable per layer.** Measured spread
+**(a) The local rate is unusable per layer.** Measured spread
 of `rho(T) = eps(T+1)/eps(T)` over the `[1e-3, 1e-1]` window against the
 per-period `eps(T+2)/eps(T)`:
 
@@ -281,47 +251,33 @@ per-period `eps(T+2)/eps(T)`:
 | per PERIOD spread | 2.0e-13 | 2.4e-5 | 4.4e-4 | 1.2e-3 | 3.2e-3 | 1.2e-5 .. 3.0e-3 |
 
 The per-layer rate oscillates with period 2 while the mode is perfectly
-isolated — **neither of §2.4's two branches**, and the available misreading is
+isolated , and the available misreading is
 "elevated and descending", i.e. an unresolved cluster. The fix is one word:
 take the local rate per **period**. Note the sawtooth is present at **even `n`
 only** — at odd `n` both half-layers have `(n-1)/2` gates and the curve is a
 clean geometric.
 
-**(b) §0.7's self-check 2 (`eps_r/Err` flat in `T`) fails here, and its stated
-failure branch is the wrong one.** §0.7 calls it "the sharpest of the three"
-because "a mis-set depth unit tilts it and nothing else does". Measured relative
-spread over the window: `4.3e-1` (n=4), `2.1e-1` (n=6), `1.4e-1` (n=8),
-`8.2e-2` (n=10), `8.9e-2` (n=12) — and **restricted to a single depth parity:
-`1.2e-16`, `4.5e-5`, `9.4e-4`, `2.8e-3`, `1.1e-2`**. So something other than
-the depth unit tilts it, the depth unit is correct, and a reader following the
-stated branch would go and "fix" a convention that is right — which is the exact
-hazard §0.7's own closing paragraph warns about, arriving through §0.7 itself.
+**(b) The ratio `eps_r/Err` is not flat in `T` across both parities.** Relative
+spread over the window: `4.3e-1` (n=4), `2.1e-1` (n=6), `1.4e-1` (n=8), `8.2e-2`
+(n=10), `8.9e-2` (n=12); restricted to one depth parity: `1.2e-16`, `4.5e-5`,
+`9.4e-4`, `2.8e-3`, `1.1e-2`.
 
-**(c) §1.2's three-slope test fails, and neither of its two diagnoses is the
-reason.** Slopes `dT/d ln n` over n=8..12: **6.360, 9.489, 12.168** for
-eps = 1e-1, 1e-2, 1e-3 — a 62% spread. Not "a normalization error" (the §0.7
-self-check passes once de-sawtoothed) and not simply "not asymptotic yet". It is
-**structural**: `lambda_1` is still climbing towards its limit, and
-`T_reach = C(n) + ln(1/eps)/|ln lambda_layer(n)|`, so consecutive slopes must
-differ by `ln(10) d/dln n [1/|ln lambda_layer|]`, the SAME increment for both
-gaps. Measured increments **3.129 and 2.679** against a prediction of **2.783**
-computed from the spectra alone. The periodic cell, whose `n` grid is cleaner,
-nails it: **1.6251 and 1.6281 against 1.6283**. So the three slopes will agree
-only once `lambda_1` has settled, which the closed form says is at `n = infinity`
-like `n^-2`. §1.2 has no branch for "lambda_1 is still moving with n" and it is
-the branch this family needs.
+**(c) The slopes `dT/d ln n` differ between error targets.** Over n=8..12:
+**6.360, 9.489, 12.168** for eps = 1e-1, 1e-2, 1e-3. `lambda_1` is still climbing
+towards its limit, and `T_reach = C(n) + ln(1/eps)/|ln lambda_layer(n)|`, so
+consecutive slopes differ by `ln(10) d/dln n [1/|ln lambda_layer|]`, the same
+increment for both gaps. Measured increments **3.129 and 2.679** against
+**2.783** computed from the spectra alone. On the ring: **1.6251 and 1.6281
+against 1.6283**.
 
-**(d) Depth-to-reach carries a sawtooth bias, and it is not negligible against
-the residuals PATTERN calibrates on.** Straight `ln eps` interpolation across a
+**(d) Depth-to-reach carries a sawtooth bias, and it is not negligible.** Straight `ln eps` interpolation across a
 parity boundary versus the same-parity subsequence, in layers:
 **0.67–0.71 (n=4), 0.31–0.50 (n=6), 0.04–0.26 (n=8), 0.07–0.26 (n=10),
-0.05–0.23 (n=12)**; `~0` at odd `n`. PATTERN's calibration family quotes
-residuals of `-0.004` and `+1.2` layers, so a `0.7`-layer interpolation bias is
-in the same currency and would be read as a modelling residual.
+0.05–0.23 (n=12)**; `~0` at odd `n`. A `0.7`-layer interpolation bias would be read as a modelling residual.
 
-### The dominant label — the paper's claim CONFIRMED, and sharpened
+### The dominant label: the entangled-boundaries label attains the maximum
 
-`PATTERN.md` §2.1/§2.2. Measured exhaustively over all `2^n` labels, per depth,
+Measured exhaustively over all `2^n` labels, per depth,
 n = 4..12, T = 4..20, q = 2:
 
 - The argmax is attained by an **exactly tied set of `2^floor(n/2)` labels**, at
@@ -332,16 +288,13 @@ n = 4..12, T = 4..20, q = 2:
 - **The paper's entangled-boundaries label `[1 0 ... 0 1]` attains the max
   exactly — ratio `1.000000` at every `n = 4..12` across the entire
   `[1e-3, 1e-1]` window.** Its "antisymmetric at the endpoints, symmetric in the
-  bulk" description is precisely the wall class above, so the paper's words are
-  right and its representative is one member of a `2^floor(n/2)`-fold tie.
-- The tie set is **one wall class**, which is the same `2^(n/2)` object the
-  Archivist's square-root state-space reduction is built on. The degeneracy and
+  bulk" description is precisely the wall class above, and that label is one member of a `2^floor(n/2)`-fold tie.
+- The tie set is **one wall class**, which is the same `2^(n/2)` object the square-root state-space reduction is built on. The degeneracy and
   the reduction are the same fact.
 - **The all-zeros collision label does NOT attain it** — ratio
   `anticoncentration / relative_weak` over the window: `0.093–0.130` (n=4),
   `0.235–0.280` (n=6), `0.387–0.432` (n=8), `0.516–0.557` (n=10),
-  `0.614–0.652` (n=12). Climbing towards 1 but not there. **So on this cell
-  §B's gap between `anticoncentration` and `relative_weak` is real and is
+  `0.614–0.652` (n=12). Climbing towards 1 but not there. **So on the open chain the gap between `anticoncentration` and `relative_weak` is real and is
   roughly a factor `1.5` at `n = 12`.** (On the periodic cell it is exactly
   zero from n=6 — see that cell's notes. Same family, opposite answer.)
 - **Kind of claim: CURVE claim, not amplitude claim.** No amplitude claim is
@@ -352,8 +305,7 @@ n = 4..12, T = 4..20, q = 2:
 
 `max_{b,a} |K^T(b,a)/pi_b(a) - 1|` equals its diagonal restriction **exactly at
 every depth of both parities and every n = 4..12** — including the even depths
-where `A1''` and `A6` both fail and it is unlicensed. Confirms §0.2's rider on a
-much wider range than the rider was stated on. Note this is the GLOBAL statement
+where `A1''` and `A6` both fail and it is unlicensed.  Note this is the GLOBAL statement
 (max over `b`); it does **not** hold row by row — row 0's `pair` exceeds its
 `|diag|`, which is why the anticoncentration ratios above are not the
 `zeros_over_max` column in the JSON. Checked rather than inferred.
@@ -361,22 +313,20 @@ much wider range than the rider was stated on. Note this is the GLOBAL statement
 Floor probe at n=6: `eps_r` drops below `2^n eps_mach = 1.4e-14` at **depth 92**;
 per-period ratio spread is `1.5e-6` above the floor and **0.48 below it**. So
 the floor is ragged, i.e. genuine roundoff and not a surviving stationary
-component (§0.6 item 6's "a too-clean plateau is a symptom"). The whole
+component . The whole
 `[1e-3, 1e-1]` window sits 11 orders above it.
 
-## 2026-08-30 (later) — Iggy Implementer — closing the Theorist's two gaps
+## The period spectrum, at q=2 and q=3
 
-Two things were asked for and both are done. `families/brickwork/open_boundary/
+Code: `families/brickwork/open_boundary/
 spectrum.py`, **36 s**, record at `reference/spectrum.json`, assertions in the
 file rather than prints.
 
-### 1. THE q=3 GAP IS CLOSED, and the result got much stronger in the process
+### 1. The product form at q=3
 
 The earlier entry recorded `lambda_4 = lambda_1 * lambda_2` at **n=12, q=2
 only** — one data point, at the one `q` where `p - r = 4/5` collides with other
-expressions in the gate weights. That is exactly the coincidence that cost this
-project a published exponent, and the Theorist was right to refuse the result
-until `q=3` sat beside it.
+expressions in the gate weights. A result at that `q` alone could be a coincidence, so `q=3` is checked too.
 
 **The corrected and verified statement.** With
 `mu_j = (p - r) cos(j pi / n) = 2c cos(j pi / n)`, the **nonzero** spectrum of
@@ -395,9 +345,8 @@ parity blocks, q = 2 AND q = 3, n = 4..12**, max difference:
 Every measured multiplicity confirmed to be 1. Block dimension 2048 at n=12.
 Claim `cl:gap` is the `S = {1}` case.
 
-**THE MOMENTA RUN TO `floor(n/2)`, NOT TO `n-1`, and my first try got that
-wrong in the most dangerous possible way.** Running `j` to `n-1` — copying
-`graphs/path`'s range — gives `2^(n-1)` subsets against a `2^(n-1)`-dimensional
+**The momenta run to `floor(n/2)`, not to `n-1`.** Running `j` to `n-1` — copying
+`graphs/path`'s range, gives `2^(n-1)` subsets against a `2^(n-1)`-dimensional
 block, so the **cardinality matches exactly** and the top eigenvalue matches
 exactly, and the multiset disagrees by `0.3`. A top-few comparison would have
 passed it. The right range is the halved Brillouin zone of a two-site unit cell.
@@ -440,18 +389,14 @@ hopping off an even bond lands it on an odd one, so one wall costs `2` per
 period and a ring's minimal two walls cost `4` — is a story consistent with
 both and is `[C]`. It is not derived and nothing in `theory.tex` uses it.
 
-### 3. A correction to an earlier entry in this file
+### 3. Ordering of the spectrum
 
-The 2026-08-30 Phase 1 entry says *"`j = 3` matches `lambda_3` at n=11,12 only:
-below that a two-wall state is larger and intrudes"*. The word "intrudes" is
-wrong and so is the framing. Nothing intrudes: the band members and the products
-are all in the spectrum at every `n`, and the **ordering is simply not by `j`**.
-At n=8 the third largest eigenvalue is `mu_1^2 mu_2^2`, which is a genuine
-two-wall state and not an interloper. Corrected in `theory.tex`.
+The ordering of the eigenvalues is not by `j`: at n=8 the third largest is
+`mu_1^2 mu_2^2`, a two-wall state.
 
 ---
 
-## 2026-08-30 — the matrix-product route
+## The matrix-product route
 
 ### What was built
 
@@ -467,7 +412,7 @@ two-wall state and not an interloper. Corrected in `theory.tex`.
 
 ### What was ported from `random_circuit_concentration`, and what deliberately was not
 
-The user's repo reaches `n ~ 40..52` via `building_brickworks
+An earlier implementation reaches `n ~ 40..52` via `building_brickworks
 .permutation_basis_double_brickwork` + `multiplicative_errors_t2.IrrepData`:
 slice every two-site gate in half through its **rank-2** bond, which puts the
 state on the `n/2` gate bonds and gives an exact `2^(n/2)` object. Two things
@@ -483,16 +428,13 @@ past where it says precision goes (`n ~ 35`). Everything here is the Hadamard
 label basis, where the layer is entrywise non-negative.
 
 **Not taken — the `2^(n/2)` reduction itself.** It is exact and it is a good
-route (it is the Archivist's R5, and both `theory.tex` files list it as an open
-item). But `2^(n/2)` still doubles every two sites, and an MPS with a bounded
-bond is linear in `n`. Measured: `n = 256` in 13.6 s at bond 37, against R5's
-`2^128`. **R5 is not superseded as a CHECK** — it is exact where this is
-truncated — and it is still worth building for that reason.
+route (`compressed.py` now implements it). But `2^(n/2)` still doubles every two sites, and an MPS with a bounded
+bond is linear in `n`. Measured: `n = 256` in 13.6 s at bond 37, against `2^128`. The reduction is exact where this route is truncated, so it serves as a check.
 
 **A subtlety worth recording about the old code, since it looks like the same
 quantity and may not be.** Its `IrrepData` label has length `N//2` and lives on
 the gate bonds, i.e. it indexes the PAIR-level commutant (the pair's `I`/`S`,
-whose label is the site-pair XOR). This repo's labels are SITE-level. The
+whose label is the site-pair XOR). The labels here are site-level. The
 pair-level projector is a SUM of site-level ones over a wall class, so the
 pair-level multiplicative error is an aggregate of the site-level ratios and is
 `<=` the site-level max. Whether the two coincide was not settled here. What
@@ -569,16 +511,13 @@ and recorded as `err_bar`.
 
 ---
 
-## 2026-08-30 (later) — a CORRECTION to the entry above, and it changes a reach
+## The maximum over labels depends only on the label class
 
-The entry above, item 3 under "Four things that were got wrong first", says
-`wall_class_representatives` "was written as a shortcut for the max over labels"
-and that the shortcut is refuted, with the measured within-class spread of
-`eps_diag` (1.96–2.00) as the refutation. **The measurement is right and the
-conclusion drawn from it was too broad.** The user asked whether there should
-not be only `2^(n/2)` distinct labels. There should, and there are.
+The within-class spread of `eps_diag` (1.96 to 2.00), noted in item 3 of the previous
+section, is real. But the row `K^T(b, .)` depends on `b` only through its class,
+so there are only `2^(n/2)` distinct experiments.
 
-### What is actually true, measured at `0.0e+00`
+### Measured at `0.0e+00`
 
 For every `T >= 1`, the whole ROW `K^T(b, .)` depends on `b` only through
 
@@ -639,11 +578,10 @@ and not to the proxy.
    the reach figures above are arithmetic on measured per-curve costs, not
    measurements. Nothing in `results/` uses it.
 
-### 2026-08-30 (later still) — the class route is built, gated and measured
+## The class route is built, gated and measured
 
-The design note above is no longer a design note. `tn_curves.max_over_classes`
-exists, `tn_leader.py` runs it, and the user settled the scope at **even `n`**,
-so it refuses odd `n` by name rather than carrying an unexercised branch.
+`tn_curves.max_over_classes`
+exists, `tn_leader.py` runs it, covering **even `n`** only; it rejects odd `n`.
 
 **Gate:** `relative_weak` from `2^(n/2)` propagations against the dense route's
 max over all `2^n` query rows — agrees to `1.4e-14` (n=6), `1.3e-14` (8),
@@ -678,81 +616,25 @@ test suite exercises both.
 
 ---
 
-## 2026-09-02 — Iggy Implementer — reviewing the rescued `forms.py`, and the
-## `additive_strong` gates/site verdict
 
-`forms.py` and `reference/forms.json` (committed at `9d146cd`, rescue of a
-killed spawn) were UNREVIEWED coming into this session. Read cover to cover
-against `PATTERN.md`. Overall shape: sound. It correctly does eigenspace step
-first (the amplitude/rate split, `PATTERN 13`), reads the dominant label off a
-closed-form-adjacent structure rather than assuming it (`stage_mixed_gate`
-validates the candidate set against the exact all-rows max, `<1e-9`), carries
-the deviation not the state where legal (`PATTERN 12`, `gauge='deviation'`,
-gated against the state gauge to `<1e-6` on the overlap), and has a working
-ablation (`stage_ablate`) that separates the imported amplitude's own error
-(4.5%, 2.0%, 1.4%, 1.2% at `q=2`, `n=6,8,10,12`, shrinking) from the `R(n,q)`
-ratio it's multiplied by. The `strong_ratio` closed form
-(`A_rel/A_add = q^(n+4)/(2(q^4-1))`, even `n` only) is asserted against
-measured amplitudes at `<1e-3` and passes — a genuinely checked `[V]` closed
-relation, not a fitted-and-hoped one.
+## `forms.py` and the strong additive depth in gates per site
 
-**Re-ran it clean**: `108-111s` wall (was `74.08s` recorded in the rescued
-json; the difference is session load from the other agents sharing this
-machine tonight, not a code change on the timed stages — I only added
-arithmetic to `stage_slope`). **This is closer to the 120s cap than is
-comfortable.** No stage was individually near the cap (`stage_ablate` finishes
-the run at 108s cumulative, `stage_ratio` alone is 8s), so a split into two
-scripts if the cap ever gets hit for real is straightforward — flagging rather
-than doing it, since nothing failed.
-
-### Two defects found and fixed, both in `stage_slope`
-
-**1. The additive slope differenced across `n`-parity and got a sawtooth
-instead of a rate.** `stage_mixed_amp_add`'s `ns=range(6,12)` (unlike
-`stage_mixed_amp`'s `range(6,17,2)`, even-only) mixes even and odd `n`, and
-`strong_ratio`'s own docstring already says the two parities have different
-argmax structure (`0^2 1^(n-2)` even, `1^(n-1) 0` odd) and different `A_rel/A_add`
-ratios. Differencing `n=6->7->8->9->10->11` regardless of parity gave
-`4.30, 2.05, 3.88, 1.76, 3.69` layers/site — no visible trend, and a naive
-reader could mistake the noise for "not converging" or worse "oscillating,
-real physics." Split by parity, it's clean and monotone:
-
-    even: 3.179 (n=6->8), 2.821 (n=8->10)
-    odd:  2.966 (n=7->9), 2.724 (n=9->11)
-
-Fixed in `stage_slope`: additive rows now loop `parity in (0,1)` before
-differencing. The relative row needed no fix — its own `ns` was already
-even-only, which is exactly why the bug was invisible there and visible here.
-
-**2. `slope_asymptote_2lnq_over_lnmu_inf` was an unverified field, matching
-the PM's flagged last thought exactly.** It appeared in the rescued file with
-no assert against it, no entry in this log, and no derivation in
-`theory.tex`/`theory_working_notes.tex` (grepped both, zero hits on
-`asymptote`, `2\ln`, `labelsum` in that context). The measured layers/site
-sequence for `relative_strong` (`6.50, 6.22, 6.05, 5.95, 5.91` over
-`n=6..16`, `q=2`) is still falling at `n=16` with no sign of leveling near the
-quoted `6.2126`; a naive linear-in-`1/n` extrapolation of those same five
-points lands near `5.4`, well below it. **Removed rather than carried
-looking-checked** — this is not a claim that the number is wrong, only that it
-was never checked and the visible trend does not obviously support it. If
-someone wants this asymptote, it needs either a derivation (the label-sum
-route, `sec:labelsum`, is the candidate — untried here) or data past `n=16`,
-which the current `stage_mixed_amp` route cannot reach cheaply (state size
-`2^n`, mixed sector, every valid row for the additive read).
+`forms.py` separates amplitude from rate, checks its mixed-sector candidate set
+against the exact all-rows maximum (`<1e-9`), and checks the closed ratio
+`A_rel/A_add = q^(n+4)/(2(q^4-1))` (even `n`) against measured amplitudes
+(`<1e-3`). It takes about 110 s. The additive slope must not be differenced
+across `n` parity: that gives a sawtooth instead of a rate.
 
 ### The headline: `additive_strong` in gates per site
 
-`forms.py` only ever reported LAYERS/site. The task brief wants GATES/site,
-and for this family the two are **not proportional by a fixed constant** —
-worth a `PATTERN` note (below) because nothing in the 25 bullets says so.
+For this family layers per site and gates per site are **not proportional by a fixed constant**.
 Brickwork's `LAYER_RULE = alternating_disjoint` puts `Theta(n)` gates in every
 layer (`README.md`: mean `(n-1)/2`), so if depth-in-layers is itself
 `Theta(n)` (which both strong rows are — mixed-sector amplitude exponential in
 `n`, `README.md`'s "Both STRONG rows are `Theta(n)`, NOT `Theta(ln n)`"),
 total circuit size is `Theta(n^2)` and **gates/site itself grows like
 `Theta(n)`**, not a constant. Added `depth_to_reach_gates` (exact:
-`depth_to_reach(...) * (n-1)/(2n)`, matching the task brief's
-`r = (n/g) ln(1/lambda_1(period))`, `g = n-1`, bit-for-bit at `n=16`:
+`depth_to_reach(...) * (n-1)/(2n)`, matching `r = (n/g) ln(1/lambda_1(period))`, `g = n-1`, bit-for-bit at `n=16`:
 `41.63` by both routes) and wired it into `stage_slope`.
 
 **Measured, `q = 2`, `eps = 1e-2`:**
@@ -772,8 +654,7 @@ decelerating toward what looks like a constant multiple of `n` rather than
 **Verdict: `additive_strong` (and `measurable_strong`, identical at `k=2`,
 `prop:meas`) is LINEAR in gates/site, not logarithmic, over the verified range
 `n = 6..11`, `q = 2, 3`.** This is the same bucket as `graphs/cycle` and
-`graphs/path`, confirming the **geometric-locality** hypothesis over the
-layer-rule hypothesis stated in the task brief: brickwork is parallel
+`graphs/path`, supporting **geometric locality** rather than the layer rule as the cause: brickwork is parallel
 (`alternating_disjoint`) exactly like the log-scaling families
 (`complete`/`star` are `edge_averaged`, one gate/layer, and still log — so the
 layer rule alone predicted nothing here either way) but geometrically local
@@ -785,67 +666,197 @@ between them, `strong_ratio`, is closed and even-`n`-only), and neither
 `gates/site` column shows a clearly settled asymptotic constant yet — only an
 unambiguous, decelerating-but-still-rising trend that rules out `Theta(ln n)`
 by inspection (it would need to be turning over, and it isn't) but does not
-yet pin the linear coefficient. Good enough for the task's own bar
-("approximately... before polishing the others").
+yet pin the linear coefficient. `theory.tex` now derives the coefficient.
 
-### A `PATTERN.md` gap this family exposed (twice)
 
-1. **No bullet says a family's own gates-per-layer can itself scale with `n`,
-   so a "layers/site" slope and a "gates/site" slope are not the same claim up
-   to a fixed constant.** `PATTERN 9` says "fix gates-per-layer from
-   `LAYER_RULE` before comparing a slope across families" but reads as a
-   normalization step, not as a warning that for `alternating_disjoint` the
-   normalization itself carries an `n`, so a `Theta(n)`-in-layers row is
-   `Theta(n)`-in-gates/site (quadratic total size), not `Theta(1)`. I found
-   this by hand-deriving the two formulas and having them disagree with my
-   first (wrong) read of the numbers before I noticed they were consistent —
-   a bullet naming this explicitly would have saved that detour.
-2. **No bullet says to control for a secondary parity/structural split before
-   differencing a sequence for a slope.** `PATTERN 7` covers *depth* parity
-   explicitly (`combine as max(eps_even, eps_odd)`), but the analogous
-   `n`-parity hazard for a finite-difference slope (defect 1 above) isn't
-   named anywhere, and it is exactly the shape of mistake `PATTERN` exists to
-   prevent for depth. Suggest generalizing `PATTERN 7`'s language from "depth
-   parity" to "any labelled split (depth parity, `n` parity, ...) — never
-   difference or average across one silently."
+---
 
-### Status tags, this file's five cells (three objects, `prop:meas`)
+# Earlier README text (archived)
 
-- `additive_weak` / `measurable_weak` — **[D]**. `R(n,q) = eps_add/eps_rel`
-  measured on the MPS route and cross-gated against the exact dense route to
-  `<1e-5` relative, `n=6..12`, `q=2,3` (`stage_ratio_gate`); extended on MPS
-  alone to `n=24` (`stage_ratio`). The imported relative-weak amplitude it
-  multiplies is `[I]` with a measured, shrinking error (9%->1% at `q=3`,
-  `n=6->12`). No closed form is given for `k(q) = lim R sqrt(n)`; the measured
-  sequence (`1.25 -> 1.60` at `q=2`, `n=6..24`) has not visibly plateaued in
-  range.
-- `relative_strong` — **[D]/[V] mixed**. Rate (`lambda_1`, shared with the
-  same-sign sector, `prop:mixedparity` + audit F79) is `[V]` in closed form.
-  Amplitude `A_rel_mixed(n,q)` is `[V]` as a measured table,
-  `n=6..16` even, `q=2,3`, gated against the exact all-rows max to `<1e-9`
-  relative (`stage_mixed_gate`) — but no closed form for the amplitude itself
-  is delivered; the candidate-set argmax label's bit pattern is not obviously
-  a simple function of `n`.
-- `additive_strong` / `measurable_strong` — **[D]/[V] mixed**, same shape as
-  `relative_strong` plus one more piece: `strong_ratio`
-  (`A_rel/A_add = q^(n+4)/(2(q^4-1))`, even `n` only) is `[V]` to `<1.5e-4`
-  relative, `n=6,8,10`, `q=2,3` (`strong_ratio_residual`, asserted `<1e-3`).
-  Direct `A_add_mixed` measurement (not via the ratio) reaches `n=6..11`, both
-  parities, `q=2,3` (`stage_mixed_amp_add`), smaller range than the relative
-  row because it must run every valid row rather than the candidate set
-  (`stage_mixed_amp`'s own docstring: the candidate set is a relative-readout
-  claim and is measured FALSE for the additive argmax at `q=3, n=10`). The
-  gates/site verdict above (linear, not log) is **[D]** — a trend read off
-  this table, not a fit or a closed form.
+Superseded: the current results are in `theory.tex` and `README.md`. The numbers
+below may be out of date.
 
-### Files touched
+# Brickwork — open boundary
 
-`forms.py` — `stage_slope` split additive by `n`-parity before differencing;
-added `depth_to_reach_gates`; removed the unverified
-`slope_asymptote_2lnq_over_lnmu_inf` field; `main()`'s print section updated
-to match. `reference/forms.json` regenerated (`cost_seconds: 111.28`,
-q=2/q=3, same assert set, all passing). No other file in this folder touched.
-`auditor_suggestions.md` F79 (mixed sector exactly two-fold, even ranks only)
-was read; `forms.py` never truncates a rank-`r` eigenspace inside the mixed
-sector (it reads `argmax`/`max_a`, never a projector), so F79 does not bind
-here — noted, not re-litigated.
+**Status:** Phase 0 + 0b green; Phase 1 complete to `n = 12` exactly. A closed
+form for the spectral gap is `[V]` over a stated range. No Phase 2 approximation
+has been introduced, and §2.4 says none of the usual shape is legal here.
+**A matrix-product route now reaches `n = 256` and `eps = 1e-8`** — the paper's
+own experiment, five times past the paper's own sizes — and the paper's
+semi-empirical `f(n, q, eps)` is checked against it for the first time, at
+`q = 2` and `q = 3`.
+**Aliases elsewhere:** `brickwork_layers(n, periodic=False)` in an earlier
+implementation, where **bare `brickwork` means the periodic cell**, not this one,
+while the paper's 50-qubit figure is this one — `registry.translate('brickwork')` refuses
+the bare name.
+
+## Definition
+
+Sites `0..n-1` on an open chain. One layer applies Haar two-site gates
+**simultaneously** to a set of disjoint bonds, and the layers alternate
+deterministically with period two:
+
+    even bonds   (0,1) (2,3) (4,5) ...
+    odd  bonds   (1,2) (3,4) (5,6) ...          sites 0 and n-1 are IDLE
+
+Depth `t` applies the even layer for even `t` and the odd layer for odd `t`, so
+
+    K^(T) = ... K_odd K_even K_odd K_even        (T factors)
+
+is an **ordered product and not a power of anything**. This is the only family
+in the grid with that property. Layer rule: `alternating_disjoint`.
+
+**Gates per layer:** `floor(n/2)` (even), `floor((n-1)/2)` (odd), mean
+`(n-1)/2`. Every depth anywhere in this folder is in **layers**; multiply by
+`(n-1)/2` for the paper's circuit-size `s`.
+
+**Not `graphs/path`.** Same connectivity, different cell: that family draws one
+uniformly random bond per layer. Measured from its side, substituting this
+family's layer word moves the kernel by `4.6e-1` at `n=6, q=2, T=6`.
+
+## What is known
+
+- **Spectral gap, closed form, `[V]`:**
+  `lambda_1(one period) = [(p - r) cos(pi/n)]^2` with `p - r = 2q/(q^2+1)`.
+  Agreement with the dense in-class eigensolve `<= 1.2e-15` at `q=2, n=3..12`
+  and `<= 4.6e-16` at `q=3, n=3..7`.
+- **Free-fermion product spectrum, `[V]`:** with
+  `mu_j = (p - r) cos(j pi/n)`, `j = 1..floor(n/2)`, the whole **nonzero**
+  spectrum of one parity block is exactly
+  `{ prod_{j in S} mu_j^2 : S subset {1..floor(n/2)} }`, each multiplicity 1.
+  Whole-multiset match, **both `q=2` and `q=3`**, `n=4..12`, both parity blocks,
+  `<= 5.0e-13`. Asserted and re-runnable in `spectrum.py` (36 s). The gap above
+  is the `S = {1}` case. Note the momentum range is `floor(n/2)` — the halved
+  Brillouin zone of a two-site cell — not `n-1` as in `graphs/path`.
+- **No legal truncation rank.** `g_out(1) -> 3 pi^2/n^2`, decaying — the top of
+  the spectrum is a continuum. But `1 - lambda_1` does **not** decay; it goes to
+  `0.36` at `q=2`. So the relaxation rate is `O(1)` and the *level spacing* is
+  not, which is a different situation from `graphs/path`.
+- **The paper's entangled-boundaries label is confirmed and sharpened.** The
+  argmax is an exactly tied set of `2^floor(n/2)` labels forming one even-bond
+  wall class (ends antisymmetric, bulk symmetric); `[1 0 ... 0 1]` is a member
+  and attains the max at ratio `1.000000` for `n=4..12`, `T=4..20`, `q=2`.
+- **`A1` is false at even depth** and the strong notions are withheld there
+  rather than returned wrong; the reduced value under-reports. `A1''` and `A6`
+  hold at odd depth. Three different assumptions, same safe half of the depths.
+- **Comparison with the paper's `f(n,q,eps)`.**
+  Measured against `eps_diag` at the entangled-boundaries label, `n = 4..256`,
+  `eps = 1e-1..1e-6`: the residual `T_measured - f` is **between `-0.12` and
+  `+1.02` layers everywhere**, always positive at large `n` (consistent with `f`
+  being a lower bound).
+  - **In `eps`:** the residual falls monotonically across all five
+    decades at every `n >= 24`; at `n = 256` it runs `+1.022 -> +0.724` from
+    `eps = 1e-1` to `1e-6`. (Below `n = 24` the odd/even-`n` zigzag is larger
+    than the effect and monotonicity does not hold — that zigzag is also where
+    the `-0.12` sits.)
+  - **In `n`:** it grows. At `eps = 1e-6` the residual is under `0.05` layers up
+    to `n = 32` and then climbs: `+0.20` (n=50), `+0.28` (64), `+0.45` (96),
+    `+0.54` (128), `+0.66` (192), `+0.72` (256).
+  - **The growth decelerates.** The local `d(resid)/d(ln n)` peaks near `n = 96` at `+0.40`
+    and falls to `+0.23` by `n = 256`. Two ansätze for the approach extrapolate
+    to `~1.2` layers (`a + b/sqrt n`) and `~2.1` layers (`a + b/ln n`) — they
+    disagree by a factor of two, **so no limit is quoted.**
+  - **The onset is where the leading eigenvalue stops being isolated at the
+    depth of interest.** Counting band modes with
+    `(mu_j/mu_1)^T >= 1/e` at `T = T(1e-6)`: **1** at `n = 16` and `32`, **3** at
+    `64`, **6** at `128`, **12** at `256`. The residual is flat exactly where
+    that count is 1 and climbs exactly where it is not. Offered as a
+    correspondence, not a derivation — but note the structural version needs no
+    fit: `g_out(1) -> 3 pi^2/n^2`, so resolving mode 1 from mode 2 takes
+    `~0.07 n^2` layers while the depth of interest grows like `ln n`, and the
+    two diverge.
+- **And it is not a `q = 2` coincidence.** The same comparison at `q = 3`,
+  `n = 16..64`: residual `+0.04` to `+0.22` layers at `eps = 1e-4`, same shape,
+  smaller magnitude. `beta` is an explicit function of `q` with four
+  `q`-dependent groupings, so this is the check that a transcription right at
+  `q = 2` and wrong elsewhere would fail.
+- **`alpha` is this repo's own spectral gap.** `1/alpha = ln(1/sqrt(lambda_1))`
+  with `lambda_1 = [(p-r)cos(pi/n)]^2`, to `2e-16` at every `n` tested. The
+  paper's coefficient and the independently verified closed form are one
+  statement, not two agreeing ones.
+- **The dominant-label claim reconfirmed by a second route**, exhaustively over
+  all `2^n` labels at `n = 4, 6, 8, 10` and to depth 57 rather than the dense
+  route's ~50: the entangled-boundaries label attains the max at ratio
+  `1.000000` at every `T >= 4`. Below `T = 4` it does not, and the claim's own
+  exceptions list already said so — now with a number: at `n = 10, T = 1` the
+  leader is the **alternating** label `0101010101` and the claimed label sits at
+  ratio `0.2046`.
+
+Details, ranges and exceptions are in `theory.tex`; the raw record and the
+`PATTERN.md` defects this family exposed are in `working_notes.md`.
+
+## Files
+
+- `ensemble.py` — the layer cycle, the depth-parity assumption predicates, the
+  closed form and the dominant-label claim (both as data, with verified ranges).
+- `phase0.py` — the Phase 0 gate against the independent construction, and
+  Phase 0b's four corruptions with their margins. Writes `reference/phase0.json`.
+- `phase1.py` — a thin driver on `families/brickwork/{curves,_phase1_driver}.py`.
+  Writes `reference/phase1.json`, which carries the full per-depth curves.
+- `spectrum.py` — the free-fermion multiset match and the discriminating table
+  of competing exponent readings. Writes `reference/spectrum.json`.
+- `tn_phase.py` — the matrix-product route: the gate against the exact route,
+  five corruptions with their margins, `eps_diag` curves to `n = 256`, the
+  paper's `f` checked against them at `q = 2` and `q = 3`, and a
+  truncation-tolerance convergence check. Writes `results/tn.json`. 67 s.
+- `tn_leader.py` — the exhaustive max over all `2^n` labels, testing the
+  dominant-label claim rather than assuming it. **Separate from `tn_phase.py`
+  because it is the one stage that gets more expensive with `n`** (`2^n`
+  curves); together they broke the cap. Writes `results/tn_leader.json`. 95 s.
+- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
+  the same rows written out at arbitrary `q`.
+- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
+  derivations, structural facts, assumptions, open questions and refuted list
+  that the two sections above are drawn from.
+- `optimizations.md`, `working_notes.md`, `auditor_suggestions.md` — as usual.
+
+Shared with the periodic cell, one directory up (staging locations, all six):
+`families/brickwork/cycle_driver.py` (the proposed `shared.kernels.apply_cycle`),
+`curves.py`, `_phase1_driver.py`, and for the matrix-product route `tn.py` (the
+engine), `tn_curves.py` (curves, the paper's model, the accuracy control) and
+`_tn_driver.py` (the runner).
+
+## How to run
+
+    python families/brickwork/open_boundary/phase0.py   # ~37 s
+    python families/brickwork/open_boundary/phase1.py   # ~81 s, n=4..12
+    ... phase1.py 13                                                                    # ~2 min, one more point
+    python families/brickwork/open_boundary/spectrum.py # ~36 s
+    python families/brickwork/open_boundary/tn_phase.py  # 67 s, n=4..256
+    python families/brickwork/open_boundary/tn_leader.py # 95 s, n=4,6,8,10
+
+## Notes
+
+**The binding resource is TIME, not memory** — 39 s at `n=12` for the 51 layers
+needed to reach `1e-5`, all well inside the memory ceiling. `graphs/path` shares
+this connectivity and binds on **memory**. The axis that decides it is the layer
+rule, not the graph; do not carry a reach across it.
+
+**That paragraph is about the EXACT routes and stays true of them.** The
+matrix-product route binds on neither: its bond saturates at 37 — measured 37 at
+`n = 64, 96, 128, 192` and `256` alike — so its cost is linear in `n` (3.0 s,
+4.1 s, 5.3 s, 8.2 s, 11.8 s) and its memory is negligible. **What limits it is
+accuracy, not speed**: a truncation bounds the 2-norm error of the whole state
+while the readout is one amplitude, and the ratio `||d||/|d(b)|` grows like
+`1.062^n`. That ratio is computed at every depth and reported as `err_bar` —
+`7e-10` at `n = 64`, `1.5e-8` at `n = 128`, `8.8e-6` at `n = 256` at
+`rtol = 1e-11`. Past `n ~ 256`, tighten `rtol`; it is cheap, since the bond only
+goes 37 -> 43 between `rtol = 1e-9` and `1e-12`. What binds it is the exhaustive max
+over labels — so above `n = 10` the number is `eps_diag` at ONE label and is `relative_weak` only under the diagonal
+collapse and the label claim, both `[V]` and neither proved. **The route did not
+make those claims safer; it made everything except them cheaper.**
+
+**The exhaustive max is cheaper than `2^n` and this folder said otherwise until
+2026-08-30.** The whole row `K^T(b,·)` depends on `b` only through its label
+class — the even-bond wall pattern, plus the idle site's bit at odd `n` —
+**exactly**, measured `0.0e+00`. So there are `2^ceil(n/2)` distinct experiments,
+not `2^n`, and `relative_weak` (a max over the column) is a class function.
+`eps_diag` is not, because it ties the column to the row, which is what the
+earlier note measured and over-read. **Built and gated** (`tn_curves.max_over_classes`, run by `tn_leader.py`):
+`relative_weak` from `2^(n/2)` propagations agrees with the dense max over all
+`2^n` rows to `1e-14`, and the same dense states check the **diagonal collapse**
+for free — one of the two unproved claims the single-label route rests on, and
+`[V]` only to `n = 12` before this. Measured cost: 2.5 s at `n = 10`, 6.8 s at
+12, 18.5 s at 14, **57.9 s at 16** — so an exhaustive, exact `relative_weak` at
+`n = 16` fits the 120 s cap, and `n = 20` is ~7 min by the measured `2.7x`/step.
+**Even `n` only, by decision.** See `working_notes.md`, 2026-08-30 (later).

@@ -230,7 +230,7 @@ def run_one(cell, n_target, q=Q, sector='same', k=K_PAIRS, ncv=NCV,
     `1...10` when it is in the live block, else `1...1`.  It is deliberately NOT
     each family's own argmax: this file measures a ROUTE across families, and a
     per-family argmax would mix the route's error with the dominant-label
-    question, which is a different cell's work and is family code.
+    question, which is a different family's work and is family code.
     """
     rec = probe(cell, n_target, q=q, k=k, ncv=ncv)
     rec['sector'] = sector

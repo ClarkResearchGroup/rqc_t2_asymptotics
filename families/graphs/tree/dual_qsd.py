@@ -55,7 +55,7 @@ def build_layer_operator(n, edge_list, K4):
     """ Generic sparse (1/(n-1)) sum_e K4(bits at e's endpoints), the same
     vectorized bit-trick as `eigfn_anatomy.build_M_sector` generalized to any
     4x4 row-stochastic kernel -- used here for the dual subset chain P (M
-    itself is obtained from `build_M_sector` directly, per the task). """
+    itself is obtained from `build_M_sector` directly). """
     N = 1 << n
     scale = 1.0/(n - 1)
     b = np.arange(N, dtype=np.int64)

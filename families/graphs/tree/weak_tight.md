@@ -1,6 +1,6 @@
 # Weak rows: root + cherry-band asymptotics
 
-Same sector, all-zero query row. That row is the argmax of the candidate family for n ≥ 16; at n ≤ 10 an exhaustive search finds labels at most 4% slower. t = T/(n−1). Code: `weak_anatomy.py`, `weak_model.py`, `weak_asym.py`. Data: `results/weak/`.
+Same sector, all-zero query row. That row is the argmax of the candidate family for n ≥ 16; at n ≤ 10 an exhaustive search finds labels at most 4% slower. t = T/(n−1). Code: `weak_asym.py`; `exploration/weak_anatomy.py`, `exploration/weak_model.py`. Output (not tracked): `results/weak/`.
 
 ## 1. Anatomy [EXACT, Aut-lumped, n = 7–31]
 
@@ -17,7 +17,7 @@ A mode is located by splitting its gap over edges: gap_k = Σ_e ⟨f_k,(1−P_e)
 - **B, single-wall band.** The lowest band mode is the cherry mode. Its gap is the degree-3 tree gap, and its energy sits on the leaf pair and the edge above. The weight is a sum over cherries, and each cherry's share depends only on its local environment. Cherries at the same depth have the same ω in different trees, to ≤1% at q ≥ 3 and ≤6% at q = 2. Bulk walls and upper cherry partners add ≤1.3 per edge. Modes that span many cherries are close to Gaussian: E f⁴ = 2.4–3.4, and at n = 31 the band's L1/L2 = 0.788 against √(2/π) = 0.798.
 - **M, multi-wall modes.** Gap ≥ 2μ. They change T by ≤1.5% at ε = 0.1.
 
-**The concern.** The band decays at ν₂, not near μ. Rank 1 works at n ≤ 23 and ε = 10⁻³ only because e^{−(ν₂−μ)t} ≈ 0.2 at t ≈ 25 cancels most of the band's 3–4× larger weight. At n = 31, rank 1 is 10% low.
+**Why rank 1 works at small n.** The band decays at ν₂, not near μ. Rank 1 works at n ≤ 23 and ε = 10⁻³ only because e^{−(ν₂−μ)t} ≈ 0.2 at t ≈ 25 cancels most of the band's 3–4× larger weight. At n = 31, rank 1 is 10% low.
 
 ## 2. Two-class model [TESTED]
 
@@ -43,5 +43,3 @@ The crossover comes late. At q = 2 and ε = 10⁻³ it is at n* ≈ 23 for antic
 - **A priori.** μ (`mu_gap.py`). ν₂: exact series, good to 10⁻⁴ at q ≥ 3; at q = 2 it is 0.40614, from the d = 5 leaf-local tree (leaf_local_tight.md). κ.
 - **Assumed.** ω converges as the cherry gets deeper. Only depths 2 → 3 were reachable: +2.6% at q = 8, ×2.2 at q = 2. If ω kept growing geometrically with depth, κ would be larger. Convergence is likely: the contribution of each successive level to ln w_R shrinks by a factor of about −0.2 at q = 2 and 0.03 at q = 8.
 - **Measured.** w_R, a_R and ω̄. They set only the O(1) terms and n*.
-
-Word count: 365 words of prose (622 wc tokens with numbers and symbols; tables and code names excluded).

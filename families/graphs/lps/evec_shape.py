@@ -5,7 +5,7 @@ Read off the SHAPE of the dominant label-kernel eigenvector for X^{5,3}
 (n=24, q=2) from the late-depth lumped b=0 deviation, within the
 Stab(0)-invariant block (PATTERN.md items 14, 18, 19).
 
-Owned by this task only: does not touch lumped.py/orbits.py/autgroup.py.
+Does not modify lumped.py/orbits.py/autgroup.py.
 Reuses their public entry points exactly as lumped.py's run() does:
   autgroup.automorphism_generators, shared.orbits.stab_orbits,
   shared.orbits.build_lumped_chain.

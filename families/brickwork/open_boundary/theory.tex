@@ -17,22 +17,16 @@ statement of results}
 \begin{document}
 \maketitle
 
-%% ===================================================================
-%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
-%% before editing.  Section 1 is the table, Section 2 the boxes,
-%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
-%% ranges and status belong in Section 4, never beside a box.
-%%
-%% An empty subsection is an empty subsection.  Do not fill it with a
-%% description of what is missing.
-%%
-%% Section 1's constants are EMITTED by wall_band.summary_rows(q) into
-%% reference/asymptotics.json.  Take them from there, never by hand.
-%% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 \noindent
+$n$ sites of local dimension $q$ on an open chain. Each layer applies independent
+Haar two-site gates, alternating between the bonds $(0,1),(2,3),\dots$ and the
+bonds $(1,2),(3,4),\dots$; the derivations take $n$ even. The convergence
+measures are defined in
+\texttt{theory/}\allowbreak\texttt{convergence\_notions.tex}: a \emph{weak}
+measure queries $U$ only, a \emph{strong} one also $U^\dagger$, $U^T$ and $U^*$.
 Eigenvalues are per \textbf{period}: two layers, $n-1$ gates. Depths are in
 \textbf{layers} and odd.
 
@@ -72,12 +66,19 @@ $\ln(1/\eps)=o(n^2)$, except additive strong, which is at fixed $\eps$: a
 ballistic front, not $C\ln(n/\eps)$, becoming $4.4814\ln(2^n/\eps)$ once
 $\ln(1/\eps)\gg n$. Along $\ln(1/\eps)\gtrsim n^2$ the constants $0.375$ and
 $0.5463$ fall toward $0.30396$ and $0.4918$, reached when $\ln(1/\eps)\gg n^2$.
-``Same as additive'' is exact at every $n$ and depth (\texttt{prop:meas} at
-$k=2$).
+``Same as additive'' is exact at every $n$ and depth for two queries
+(\texttt{theory/convergence\_notions.tex}, proposition ``measurable $=$
+additive'').
+
+\medskip\noindent
+\textbf{Prior work.} The leading term agrees with Dalzell et al.~(arXiv:2011.12277)
+for anticoncentration ($\ln n/\ln\frac54$ layers at $q=2$), proved there for the
+ring. The spectral gap is that of Deneris et al.~(arXiv:2408.11201). For the open
+chain, Thabet et al.~(arXiv:2612.34759) prove an $O(\log(n/\eps))$ upper bound on
+the approximate 2-design depth, about twice the leading term here.
 
 \section{Asymptotic forms in full}
 
-%% -------------------------------------------------------------------
 \subsection{Dominant eigenspace}
 \label{sec:eigenspace}
 
@@ -129,7 +130,6 @@ the rates exact and $A_j/A_1$ replaced by $j^{-2}$, through
 \end{equation}
 which is $\pi^2/8$ for $T\ll n^2$ and $1$ for $T\gg n^2$.
 
-%% -------------------------------------------------------------------
 \subsection{Anticoncentration}
 \label{sec:anti}
 
@@ -146,7 +146,6 @@ $D(n,q)=n^{2}(q^{4}-1)\bigl(q^{4}-2q^{2}\cos\theta_1+1\bigr)-8q^{4}n\sin^{2}\the
   \;+\;O\bigl(\eps+n^{-1}\bigr)
 \end{gather}
 
-%% -------------------------------------------------------------------
 \subsection{Relative Error (Weak)}
 \label{sec:relweak}
 
@@ -171,7 +170,6 @@ at the label $10\cdots01$. It exceeds anticoncentration by
 \end{equation}
 which is independent of $\eps$ for $T\gg n^2$.
 
-%% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
 
@@ -180,11 +178,10 @@ Here $\eps_a=2\max_b\TVD_b$.
   \boxed{\;T(n,q,\eps)\;=\;\tfrac12\Bigl[\,1+T_{\text{rw}}\bigl(n,q,\tfrac{\pi}{2}\eps^{2}\bigr)\Bigr]\;}
   \;+\;O\bigl(\eps+n^{-1}\bigr)
 \end{gather}
-with $T_{\text{rw}}$ the box \eqref{eq:relweakdepth}: the additive error at depth
+with $T_{\text{rw}}$ given by \eqref{eq:relweakdepth}: the additive error at depth
 $T$ is $\sqrt{(2/\pi)\,\eps_{\text{rw}}(2T-1)}$, so the coefficient of $\ln n$ is
 half that of $\ln(1/\eps)$. Measurable (weak) is the same quantity.
 
-%% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
@@ -205,7 +202,6 @@ for $n\ll\ln(1/\eps)\ll n^2$ it tends to
 $\bigl[n\ln q+\ln(1/\eps)\bigr]/\ln\frac{q^2+1}{2q}$. Measurable (strong) is the
 same quantity.
 
-%% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
 
@@ -225,18 +221,20 @@ the $T\ll n^2$ evaluation of the sum, exact up to $O(q^{-n})$,
 Both strong rows take the mixed sector over the same-sign one.
 
 \section{Where did the asymptotic formulas come from?}
+\label{sec:derivations}
 
-\textit{Every formula below shares the same general strategy: expand in small
-$\varepsilon$ and/or large $n$ along some particular path or order of limits,
-then take the resulting closed form and hope it generalizes to other paths.
-The purpose of this section is to present each calculation in some detail ---
-mostly math, with only as much text as the calculation needs.}
+Each formula comes from an expansion in small $\eps$, large $n$, or both, along
+a particular path or order of limits. Using it off that path is an
+extrapolation; Section~\ref{sec:accuracy} states where each one has been
+checked.
 
 \subsection{Dominant eigenspace}
 
 Two-copy notation: $I,S$ are the identity and swap on one site's two copies,
 $\Pi_0=(I+S)/2$, $\Pi_1=(I-S)/2$, $\Pi_a=\bigotimes_i\Pi_{a_i}$; the kernel $K$
-and Haar row $\pi$ are those of \texttt{theory/convergence\_notions.tex} \S1.
+and Haar row $\pi$ are those of \texttt{theory/convergence\_notions.tex} (Section~1 there). The
+\emph{A layer} acts on the \emph{A-pairs} $(2k,2k+1)$, the \emph{B layer} on the
+bonds $(2k+1,2k+2)$.
 
 \subsubsection*{Wall states and the label measure}
 
@@ -481,22 +479,26 @@ inside the logarithm, \eqref{eq:relstrongdepth} becomes Section~1's
 $\frac{1}{r_q}\ln\!\bigl(A_{\text{rs}}e^{r_q}(2\ln q/r_q)^{-3/2}\,q^{2n}/(n^{3/2}\eps)\bigr)$.
 
 \section{How accurate are they?}
+\label{sec:accuracy}
 
-\textit{Accuracy is argued primarily from the theory side; a few supporting
-figures may be added later. For now, for each formula: along which path(s)
-the asymptotic expansion actually converges, and what its leading dropped
-term looks like.}
+For each formula: the path along which the expansion converges, its leading
+dropped term, and its status. \emph{Proved} refers to a published theorem,
+\emph{derived} to the calculations of Section~\ref{sec:derivations} (not rigorous
+proofs), and \emph{numerical} to a statement checked over the range given and not
+derived.
 
 \subsection{Dominant eigenspace}
 
-\noindent\textbf{Status.} eigenvector and rate [D], exact; product spectrum [V] ($n\le12$); odd depth only.
+\noindent\textbf{Status.} rate proved, eigenvector derived, both exact; product spectrum numerical ($n\le12$); odd depth only.
 
-\eqref{eq:evec} and \eqref{eq:rate} are exact at every even $n$, so what is
-reported for them is the gate. The rate is \emph{[D]} (Deneris Thm.~1, and the
-wall argument above); the eigenvector is \emph{[D]}; the product spectrum is
-\emph{[V]}, not proved. Everything holds at \textbf{odd depth only}: at even
-depth A1 fails (\texttt{prop:brickeven} in
-\texttt{theory/}\allowbreak\texttt{convergence\_reductions.tex}), and the one-wall sum misses the exact curves by
+\eqref{eq:evec} and \eqref{eq:rate} are exact at every even $n$, so the table below
+checks them rather than measuring an error. The rate is proved (Deneris et al.~(arXiv:2408.11201), Theorem~1) and also
+follows from the wall argument of Section~\ref{sec:derivations}; the eigenvector
+is derived; the product spectrum is numerical, not proved. Everything holds at
+\textbf{odd depth only}: at even depth the circuit ensemble is not invariant under
+reversing the circuit
+(\texttt{theory/}\allowbreak\texttt{convergence\_reductions.tex}, proposition on
+even brickwork depth), and the one-wall sum misses the exact curves by
 $0.8$--$2.8\%$ (relative) and ${\le}0.34\%$ (additive) at $n=18$--$36$.
 
 \begin{center}
@@ -520,7 +522,7 @@ mixed one-wall sum vs.\ exact maxima & $q=2$, $n=18..34$, $T=41..161$ & $2\times
 
 \subsection{Anticoncentration}
 
-\noindent\textbf{Status.} [D] at odd depth: the one-wall band sum is exact up to $O(\eps^2)$; the box's $O(n^{-1})$ offset is [V].
+\noindent\textbf{Status.} derived at odd depth: the one-wall band sum is exact up to $O(\eps^2)$; the boxed formula's $O(n^{-1})$ offset is numerical.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -532,14 +534,14 @@ $T$: one-wall sum vs.\ MPS, $\eps=10^{-6}$ & $q=2$: $n\le1536$; $q=3$: $n\le256$
 \ditto, $\eps=10^{-2}$ & \ditto & $0.025$ layers \\
 \eqref{eq:antidepth} vs.\ one-wall sum & $n=16..4096$, $\eps=10^{-2}..10^{-10}$ & $0.030$ layers \\
 \ditto & $q=3$, \ditto & $0.013$ layers \\
-\S3 large-$n$ form vs.\ one-wall sum & $n=50$, $\eps=10^{-2}..10^{-100}$ & $0.056$ layers \\
+Section~\ref{sec:derivations} large-$n$ form vs.\ one-wall sum & $n=50$, $\eps=10^{-2}..10^{-100}$ & $0.056$ layers \\
 \ditto & $n=1024$, \ditto & $0.002$ layers \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent\textbf{Paths.} The table's constant is the $S\to\pi^2/8$ end of
-Section~3's large-$n$ form:
+the large-$n$ form of Section~\ref{sec:derivations}:
 
 \begin{center}
 \begin{tabular}{lll}
@@ -563,7 +565,7 @@ $n=36,64,128$.
 
 \subsection{Relative Error (Weak)}
 
-\noindent\textbf{Status.} [D] given the argmax; [C] on the $b^\ast$ class being the maximum over labels ([V] to $n=36$, not proved); odd depth.
+\noindent\textbf{Status.} derived given the worst label; that the $b^\ast$ class attains the maximum over labels is numerical ($n\le36$), not proved; odd depth.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -580,7 +582,7 @@ $T$: one-wall sum vs.\ MPS & as anticoncentration & $0.006$; $0.025$ layers \\
 \end{tabular}
 \end{center}
 
-\noindent\textbf{The argmax is the one empirical input.} The $b^\ast$ class
+\noindent\textbf{The worst label is the one empirical input.} The $b^\ast$ class
 --- A-pair parities $(-,+,\dots,+,-)$, $2^m$ \emph{labels} exactly tied --- is
 the measured maximum over all labels: exhaustively over classes for $n\le16$,
 $T=4..20$, and over all $2^n$ labels for $n=18..36$ at every depth
@@ -590,7 +592,7 @@ leading term of the gap, and its error falls as $T$ grows.
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
-\noindent\textbf{Status.} [D] up to the Gaussian closure, whose $O(n^{-1})$ is [V]; [C] on the $b^\ast$ argmax row; odd depth.
+\noindent\textbf{Status.} derived up to the Gaussian closure, whose $O(n^{-1})$ error is numerical; assumes the $b^\ast$ worst row (numerical); odd depth.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -601,12 +603,12 @@ exact $\mathbb{E}_\pi|f_{b^\ast}|$ vs.\ exact max, all rows & $n=18..36$, odd $T
 \ditto, even $T$ & $n=18..36$, $T=42,82$ & $3.4\times10^{-3}$ rel. \\
 exact $\mathbb{E}_\pi|f_b|$ vs.\ exact, rows $b^\ast$ and $0$ & $n=44,48,52$, odd $T\ge21$ & $2\times10^{-5}$ rel. \\
 Gaussian closure vs.\ exact $\mathbb{E}_\pi|f_{b^\ast}|$ & $n=18..36$ & $1.4$--$3.4\%$ low \\
-\S1 form with its $\sqrt T/n$ term vs.\ exact & $n=52..80$, $\eps=10^{-2}..10^{-8}$ & $0.16$ layers \\
+Section~1 form with its $\sqrt T/n$ term vs.\ exact & $n=52..80$, $\eps=10^{-2}..10^{-8}$ & $0.16$ layers \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent The argmax row is the $b^\ast$ class at every depth $2\le T\le101$,
+\noindent The worst row is in the $b^\ast$ class at every depth $2\le T\le101$,
 $n=18..36$. The Gaussian closure's $O(n^{-1})$ is measured, not derived:
 it puts the depth low by $2.0$--$2.5/n$ layers at $q=2$ and
 ${\approx}0.6/n$ at $q=3$, nearly independent of $\eps$. That direction under-reports
@@ -614,7 +616,7 @@ the depth.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
-\noindent\textbf{Status.} front, leading two terms [D]; the $O(1)$ offset [V]; [C] on the $\hat b$ argmax row ([V] to $n=34$); odd depth.
+\noindent\textbf{Status.} front and its leading two terms derived; the $O(1)$ offset numerical; assumes the $\hat b$ worst row (numerical, $n\le34$); odd depth.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -630,17 +632,17 @@ fixed-$\eps$ form vs.\ $\hat b$ walk & $n=64..1024$; $\eps=10^{-2},10^{-4},10^{-
 \end{tabular}
 \end{center}
 
-\noindent The argmax row is the $\hat b$ class wherever $\eps_a$ is below
-saturation and above the float floor, $n=18..34$; $\eps_a=2$ up to $T=n-7$.
+\noindent The worst row is in the $\hat b$ class wherever $\eps_a$ is below
+saturation and above the floating-point noise floor, $n=18..34$; $\eps_a=2$ up to $T=n-7$.
 The $O(1)$ in \eqref{eq:addstrongdepth} is measured, not derived, and positive:
-the box over-reports the depth. The fixed-$\eps$ form's error is independent of
+the boxed formula over-reports the depth. The fixed-$\eps$ form's error is independent of
 $n$ and grows like $z_{\eps/2}^2$, as its remainder says. \textbf{Odd depth
-only}: at even depth the row-$\ell^1$ notions are lost on this cell
-(\texttt{prop:brickeven}).
+only}: at even depth the reduction used for the row-$\ell^1$ measures fails for this
+family.
 
 \subsection{Relative Error (Strong)}
 
-\noindent\textbf{Status.} [D], exact mode sum and its $T\ll n^2$ limit; [C] on the $(\hat b,\hat b)$ argmax ([V] to $n=34$); odd depth.
+\noindent\textbf{Status.} exact mode sum and its $T\ll n^2$ limit derived; assumes the $(\hat b,\hat b)$ worst label (numerical, $n\le34$); odd depth.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -651,12 +653,12 @@ $\hat b$ walk vs.\ exact max, all labels & $n=18..34$, odd $T\ge3$ & $5\times10^
 \eqref{eq:relstrongsum} vs.\ $\hat b$ walk & $n=18..34$, odd $T\ge43$ & $1.5\times10^{-11}$ rel. \\
 \eqref{eq:relstrongdepth} vs.\ $\hat b$ walk, $\eps=10^{-2}..10^{-20}$ & $n=18$; $64$; $512$ & $+0.6..5.8$; $+0.08..0.12$; $+0.015$ \\
 \ditto & $q=3$: $n=18$; $64$; $256$ & $+0.19..0.55$; $+0.04..0.05$; $+0.012$ \\
-\S1 form vs.\ \eqref{eq:relstrongdepth}, \ditto & $n=64$; $256$ & $-0.36..{+2.3}$; $-0.13..{+0.62}$ \\
+Section~1 form vs.\ \eqref{eq:relstrongdepth}, \ditto & $n=64$; $256$ & $-0.36..{+2.3}$; $-0.13..{+0.62}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent Residuals in the last three rows are in layers. The argmax is $(\hat b,\hat b)$ and its mirror, the six labels whose
+\noindent Residuals in the last three rows are in layers. The worst label pair is $(\hat b,\hat b)$ and its mirror, the six labels whose
 first (last) $m-1$ pairs are all ones, exactly tied; it is the exact maximum
 over all labels at every depth $2\le T$, $n=18..34$. The $T/n^2$ remainder is
 the far end of the chain, visible at $n=18$ where $T\sim n^2$. Odd depth only,

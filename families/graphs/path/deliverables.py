@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Phase 3 for `graphs/path`: the seven non-`spectral_gap` cells, as depth curves,
+Phase 3 for `graphs/path`: the seven non-`spectral_gap` notions, as depth curves,
 in one place, with the tags and the ranges attached to every row.
 
 WHAT IS DELIVERED, AND IN WHAT SHAPE.  Every one of these notions has the SAME
@@ -26,12 +26,12 @@ substitution happens in `additive._measurable_from_additive`, one line, and is
 imported rather than repeated.
 
 WHAT THE ROWS SAY THAT A TABLE OF NUMBERS WOULD NOT.  The scaling stage is the
-deliverable's actual finding: `-ln lambda_1 ~ (1-2c)/(n-1)`, so `T_reach` is
-`(n-1)/(1-2c)` times `ln(A/eps)`, and the seven cells split by how `A` grows:
+main result: `-ln lambda_1 ~ (1-2c)/(n-1)`, so `T_reach` is
+`(n-1)/(1-2c)` times `ln(A/eps)`, and the seven notions split by how `A` grows:
 
-  * the three WEAK cells have `A` growing like `n` (`relative`,
+  * the three WEAK notions have `A` growing like `n` (`relative`,
     `anticoncentration`) or saturating (`additive`), so `T_reach = O(n ln n)`;
-  * the four STRONG cells have `A` growing EXPONENTIALLY -- the mixed
+  * the four STRONG notions have `A` growing EXPONENTIALLY -- the mixed
     eigenvector is `~q^{L}` in the number of leading ones -- so
     `T_reach = O(n^2)`.
 
@@ -87,7 +87,7 @@ def _weak_max(fn, n, q):
     return (v0, 0) if v0 >= v1 else (v1, 1)
 
 
-#: The three cells that need only `wall_form.py`.  Named so `weak_only=True`
+#: The three notions that need only `wall_form.py`.  Named so `weak_only=True`
 #: is a claim about WHICH NOTIONS, not about which module happens to be cheap.
 WEAK_NOTIONS = ('relative_weak', 'additive_weak', 'anticoncentration',
                 'measurable_weak')
@@ -222,7 +222,7 @@ def rows(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128), qs=(2, 3)):
                 # asymptotic, so it is a statement about depths ABOVE the
                 # handover, and below it the measured argmax is a different
                 # label -- all-ones or near it at T <= 2..25, measured at
-                # n = 4..9 in `working_notes.md` 2026-08-29.  Quoting an
+                # n = 4..9 in `working_notes.md`.  Quoting an
                 # amplitude without the depth it becomes valid at is the error
                 # PATTERN.md 2.5 calls "an unquantified large depth".
                 h = handover_depth(n, q)
@@ -258,7 +258,7 @@ def stage_scaling(recs, verbose=True):
     slope over successive `n`, which is what the deliverable is FOR.
 
     Reported as a local exponent rather than a fitted power, because the weak
-    cells are `n ln n` and no single exponent describes them: the local slope
+    notions are `n ln n` and no single exponent describes them: the local slope
     drifts down towards `1` and saying so is the honest statement.
     """
     out = []

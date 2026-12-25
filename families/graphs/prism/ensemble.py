@@ -24,7 +24,7 @@ reconcile.
 WHAT MAKES THIS FAMILY DIFFERENT FROM EVERY OTHER `graphs/*` CELL: it is
 **cubic** (degree exactly 3 at every vertex, every `m`).  `complete` and `star`
 have degree scaling with `n`; `path` and `cycle` are degree 2.  This is the
-first `graphs/*` cell whose degree is a constant independent of size.
+first `graphs/*` family whose degree is a constant independent of size.
 
 `n` VS `m` -- READ THIS BEFORE CALLING ANYTHING HERE WITH AN INTEGER.  Per
 `README.md`'s project-wide resolution, `n` is reserved for the qubit count,

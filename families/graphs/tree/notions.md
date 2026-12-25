@@ -1,8 +1,8 @@
-# `graphs/tree`: depth-to-eps for every convergence notion
+# `graphs/tree`: depth-to-eps for every convergence measure
 
-A1 (sector collapse, strong notions): licensed True, `[D]`, same argument as every `edge_averaged` graphs/* cell -- one random edge per layer i.i.d., so the layer word is trivially a palindrome.
+The strong measures collapse to the label sectors (derived): each layer is one random edge, i.i.d., so the layer word is a palindrome.
 
-## 1. Dense route (n = 4..10, q = 2), [V]
+## 1. Dense route (n = 4..10, q = 2), verified
 
 Full `2^n x 2^n` propagation, both sectors, `notions_at_depth` every depth. `n = 11..14` **not attempted**: row/pair functionals cost `O(4^n)`/depth and the strong notions need `O(n^2)` extra depth, projected an order of magnitude past the 600s cap (n=13,14 also cost 1.1-4.3 GB/sector). Lumped route substitutes at these n (§3).
 
@@ -20,7 +20,7 @@ Full `2^n x 2^n` propagation, both sectors, `notions_at_depth` every depth. `n =
 
 Sector (both strong notions, every n above): **mixed**. Weak notions are same-sign only (no sector choice). `additive_weak` argmax label by n: n=4:3, n=5:6, n=6:3, n=7:6, n=8:5, n=9:6, n=10:8.
 
-### Gate vs `results/shape_lumped_merged.json`
+### Check against the lumped route (`results/shape_lumped_merged.json`, not tracked)
 
 | n | additive_strong dense | max-over-single-zero (lumped) | match | additive_weak dense | all-zero row (lumped) | match |
 |---|---|---|---|---|---|---|
@@ -32,7 +32,7 @@ Where `additive_weak_match` is False: the weak notion is a same-sector max over 
 
 ## 2. Rate and amplitude
 
-`1-lambda_1` (one-period subdominant modulus) vs `mu_n/(n-1)` (`gap_mu_n` in `results/pattern_series.json`) -- exact match at every n below to 4 digits. `ln A(n) = ln(eps) + T(eps)*ln(1/lambda_1)`, eps=1e-3.
+`1-lambda_1` (one-period subdominant modulus) vs `mu_n/(n-1)` (`gap_mu_n` in `results/pattern_series.json`, not tracked) -- exact match at every n below to 4 digits. `ln A(n) = ln(eps) + T(eps)*ln(1/lambda_1)`, eps=1e-3.
 
 | n | 1-lambda_1 | mu_n/(n-1) | anticoncentration | additive_weak | additive_strong | relative_weak | relative_strong |
 |---|---|---|---|---|---|---|---|
@@ -52,9 +52,9 @@ ln A per doubling (n -> 2n): 4->8: anticoncentration=1.24, additive_weak=-0.24, 
 
 ln A_eff per doubling: 11->22: anti=0.66 addw=0.22; 15->30: anti=0.46 addw=-0.03
 
-## 3. Lumped route: n up to 31, q = 2, [V]
+## 3. Lumped route: n up to 31, q = 2, verified
 
-Exact via `shape_lumped.py`'s `Stab(v)`-orbit lumping (same-sign, all-zero query row). `additive_weak`/the strong-additive gate target reuse `results/shape_lumped_merged.json` (n=4..33 already on disk). `anticoncentration` and `relative_weak` (orbit-max readout `mass(o)/pi_mass(o)-1`, orbit size cancels so this is the exact label ratio) are new, added this task, cross-checked against dense n<=10 above.
+Exact via `shape_lumped.py`'s `Stab(v)`-orbit lumping (same-sign, all-zero query row). `additive_weak`/the strong-additive check values reuse `results/shape_lumped_merged.json` (n=4..33). `anticoncentration` and `relative_weak` (orbit-max readout `mass(o)/pi_mass(o)-1`, orbit size cancels so this is the exact label ratio) are cross-checked against dense n<=10 above.
 
 | n | additive_weak(1e-3) | anticoncentration(1e-3) | relative_weak(1e-3) |
 |---|---|---|---|
@@ -91,5 +91,3 @@ T(1e-3), n=11..24 (additive_strong/relative_strong_orbit_max):
 ## Skipped runs
 
 - dense route, q=2, n=[11, 12, 13, 14]: not attempted, cost projected past the 600s cap (row/pair functionals O(4^n)/depth, O(n^2) extra depth for the strong notions; n=13,14 also 1.1-4.3 GB/sector). Lumped route (§3) substitutes for the same-sign all-zero-row notions.
-
-<!-- word count: 893 -->

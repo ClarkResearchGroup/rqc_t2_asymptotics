@@ -1,5 +1,5 @@
 """
-Tests for the F-hc-53 fixes in `families/graphs/hypercube/ladder_theory.py`.
+Tests for edge cases in `families/graphs/hypercube/ladder_theory.py`.
 
   (a) `pair_modes` keeps an unpaired last mode (the n = 32 mixed record's 12th mode was dropped);
   (b) `shell_bound_table` is keyed by (m, k) with the max over parities (it was the max of one value,

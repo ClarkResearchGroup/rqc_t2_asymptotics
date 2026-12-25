@@ -19,16 +19,15 @@ route, and its entire value is that it shares nothing:
 
 **IT MUST NEVER IMPORT FROM `shared/`.**  Any refactor that lets it share a
 helper, a constant, or a closed form with production destroys the only property
-it has.  That includes "obvious" wins: see `auditor_suggestions.md` on why the
-PM-mixture prefix-sharing optimisation was recommended against for the other
-oracle.  If this file ever needs to be faster, make `n` smaller.
+it has.  That includes "obvious" wins such as sharing
+PM-mixture prefixes between depths.  If this file ever needs to be faster, make `n` smaller.
 
 REACH.  Memory is `q^{2n}` per operator and it stores one per label, so `n = 5`
 is comfortable, `n = 6` is not.  That is the point: it is meant to be obviously
 correct, not fast.
 
 Gated against `shared/kernels.py` at `n = 4, 5`, both sectors, agreeing to
-1.1e-15.  Adam Auditor, 2026-08-29/30.
+1.1e-15.
 """
 import numpy as np
 import itertools

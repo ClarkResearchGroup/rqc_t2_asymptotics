@@ -345,7 +345,7 @@ def vstar_bath(alpha, T, t0, lam_bath):
     return res.x, res.fun
 
 
-# measured local slopes of T/(n-1) vs ln(1/eps), n=31 (task-supplied)
+# measured local slopes of T/(n-1) vs ln(1/eps), n=31 (input values)
 EPS_SLOPE_MEASURED = {2: {'additive': 0.309, 'relative': 0.336}}
 
 

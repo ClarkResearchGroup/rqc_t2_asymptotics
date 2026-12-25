@@ -47,7 +47,7 @@ magnitude and floor at `~eps_mach` independent of `n`.  **So this route's floor
 grows with `n` and the ratio gauge's does not**; `floor_estimate` returns the
 predicted floor and the caller must gate on it.  A `direction='function'`
 option on `apply_layer` would remove the limitation entirely -- proposed to
-`main`, not implemented here, because `shared/` is not the Implementer's.
+`main`, not implemented here, because `shared/` is kept family-independent.
 """
 
 import numpy as np

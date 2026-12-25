@@ -22,7 +22,7 @@ by brute force at n = 4, 8 (all labels) and on a random sample at n = 16.
 Units: L1 = sum_a |K^T(b,a) - pi(a)| = 2*TVD; rel = max_a |.|/pi(a); diag =
 |K^T(b,b) - pi(b)|/pi(b).  T = layers = gates (edge_averaged, one edge/layer).
 
-Labels: bit n-1-i of the integer is site i (shared/orbits.py, F117).  Site i is
+Labels: bit n-1-i of the integer is site i (shared/orbits.py).  Site i is
 the cube vertex i (bit-string of length m).  Mixed sector: bit 0 = non-identity
 Pauli at that site; the ALL-ONES label (identity Pauli) is absorbing, has pi = 0
 and is excluded (valid_rows).  Same sector: bit 1 = antisymmetric projector; the

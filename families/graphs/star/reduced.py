@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 The star's symmetry reduction (`PATTERN.md` section 1.3), and the one structural
-fact that makes this family different from every other cell of the grid.
+fact that makes this family different from every other family of the grid.
 
 THE SYMMETRY IS `S_1 x S_{n-1}`, NOT `S_n` AND NOT TRIVIAL.  The hub is fixed;
 the `n-1` leaves are freely interchangeable.  `PATTERN.md` section 1.3 offers

@@ -1,4 +1,4 @@
-"""Builds results/amplitude_theory.json['landing_n32'] (2026-10-23) from the fetched n=32
+"""Builds results/amplitude_theory.json['landing_n32'] from the fetched n=32
 exact dense JSONs, lumped_aut_n32.json and the pre-landing predictions in
 amplitude_theory.json / reference/table_entry_draft.json; every number is recomputed
 from those files.  `python landing_n32.py` prints the record, `... write` adds it
@@ -21,7 +21,7 @@ def treach(c, key, eps):
     i = int(np.argmax(y <= eps))
     return float(T[i-1] + (math.log(y[i-1]) - math.log(eps)) / (math.log(y[i-1]) - math.log(y[i])) * (T[i] - T[i-1]))
 
-# --- gate F-hc-9 / route overlap, hc_z32 vs exact Aut-lumped
+# --- gate: route overlap, hc_z32 vs exact Aut-lumped
 zc = z['curve']; zT = np.array(zc['T'])
 assert (np.array(lc['T'])[:len(zT)] == zT).all()
 gate = {}

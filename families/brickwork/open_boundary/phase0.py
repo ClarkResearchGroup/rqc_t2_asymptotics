@@ -7,7 +7,7 @@ Phase 0 gates the production route against an INDEPENDENT construction; Phase 0b
 feeds that gate deliberate corruptions and records the margin by which each is
 caught, on the full kernel and on the diagonal alone.
 
-WHAT IS DIFFERENT HERE, AND IT IS THE WHOLE FAMILY.  Every other cell's depth-`T`
+WHAT IS DIFFERENT HERE, AND IT IS THE WHOLE FAMILY.  Every other family's depth-`T`
 kernel is a power of one layer operator.  This one's is an ordered ALTERNATING
 PRODUCT, so both sides of the gate need a depth-cycle driver, not a power:
 
@@ -28,15 +28,15 @@ family was missing everywhere else too.
 
 THE LIVE WRONG-LAYER-RULE CORRUPTION FOR THIS FAMILY IS `averaged_layers_power`:
 average the even and odd half-layers into one mixture and take its `T`-th power.
-That is upstream's own pinned refutation
-(`tests/test_eight_notions.py::test_brickwork_is_an_alternating_product_not_a_power`,
+An earlier implementation pins the same refutation
+(a test whose
 last line `assert not np.allclose(Ks[0] @ Ks[1], avg @ avg)`), and it is the
 error a "just take `K^T`" habit actually produces.
 
-PLAN-D7, FROM THE OTHER SIDE.  Four `graphs/*` implementers found `PATTERN.md`
+THE NAMED CORRUPTION, FROM THE OTHER SIDE.  Several `graphs/*` families find `PATTERN.md`
 Phase 0b's *named* corruption -- "an edge-averaged mixture over the same edges"
 -- inert, because edge-averaging is their own rule.  **On this family it is
-live**, since edge-averaging over these edges is `graphs/path`, a different cell
+live**, since edge-averaging over these edges is `graphs/path`, a different family
 on the same connectivity.  So this file runs it as `edge_averaged_same_edges`
 and records the margin: brickwork is where the playbook's named corruption
 works, and that is worth measuring rather than assuming.
@@ -140,7 +140,7 @@ def production_kernel(n, q, sector, depth=1, layer_cycle=None, t0=0,
     S = _delta_state(n)
     if averaged:
         # the two half-layers flattened into ONE mixture, then a power: the
-        # `K^T` habit, which is what upstream's test pins as false.
+        # `K^T` habit, which `layer_cycle`'s order dependence rules out.
         flat = drv.averaged_layer(layer_cycle)
         for _ in range(depth):
             S = K.apply_layer(S, flat, q, sector)
@@ -253,7 +253,7 @@ def stage_gate(verbose=True):
 def stage_alternation(verbose=True):
     """ The property that DEFINES this family, as a positive measurement.
 
-    Upstream pins it as `assert not np.allclose(K_even @ K_odd, avg @ avg)`.
+    The statement is `assert not np.allclose(K_even @ K_odd, avg @ avg)`.
     A `not allclose` is a weak assertion -- it passes on any difference at all,
     including one arising from a bug -- so the margin is recorded here and the
     assertion is made against `tol(n)` rather than against `allclose`'s
@@ -313,7 +313,7 @@ def stage_oracles(verbose=True):
     `detailed_balance` is computed at an ODD and an EVEN depth separately.
     `shared.kernels.assert_reversible` cannot answer this -- it takes
     `(q, sector, parity)` and no `n`, no layer word and no depth, so its answer
-    is constant across the whole grid (audit F21), and it returns `2.8e-17` and
+    is constant across the whole grid, and it returns `2.8e-17` and
     passes at exactly the depth where `A6` is false here.  So the number is
     computed rather than delegated, and both parities are reported, because a
     single-parity measurement of a parity-dependent property is the trap.
@@ -385,9 +385,9 @@ def stage_teeth(verbose=True):
     q = 2
     for n, truth_kind in ((4, 'oracle'), (6, 'production'), (8, 'production')):
         cyc = ensemble.layers(n)
-        # `PATTERN.md`'s NAMED corruption, which four graphs/* implementers
-        # found inert on their own cells: an edge-averaged mixture over the
-        # same edges.  On this family it is `graphs/path` -- a different cell
+        # `PATTERN.md`'s NAMED corruption, which is inert
+        # on several graphs/* families: an edge-averaged mixture over the
+        # same edges.  On this family it is `graphs/path` -- a different family
         # of the grid on the same connectivity -- and therefore live.
         edge_avg = [[[e] for layer in cyc for g in layer for e in g]]
         for sector in K.SECTORS:
@@ -421,7 +421,7 @@ def stage_teeth(verbose=True):
                               f'  diag {dd:.2e} '
                               f'{"CAUGHT" if rec["caught_on_diagonal"] else "MISSED"}')
 
-    # The wrong Haar reference -- the auditor's C1 Class 3, this project's
+    # The wrong Haar reference -- this project's
     # most-repeated error class.  Feeding it here turns `stage_oracles`'
     # decay check from an assertion into a demonstrated gate.
     for sector in K.SECTORS:

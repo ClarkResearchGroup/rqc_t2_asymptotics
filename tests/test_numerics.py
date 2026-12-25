@@ -94,7 +94,7 @@ def test_float32_is_refused():
     """ The dtype guard, pinned: hazard 3 of the module docstring.
 
     A float32 reduction along a C-ordered slow axis lost 0.25 relative at
-    N=20 upstream and moved a threshold crossing by 20 layers with every value
+    N=20 and moved a threshold crossing by 20 layers with every value
     still looking plausible.  Refusing at the door is cheap; detecting it
     afterwards is not possible from the output.
     """
@@ -107,7 +107,7 @@ def test_float32_is_refused():
 #: A product in which one cell's inner sum underflows outright.  The two
 #: factors peak at DIFFERENT `j` for that cell, which is the one thing
 #: balancing cannot fix -- balancing chooses a single `j`-dependent split for
-#: the whole matrix, and here the two cells of a row want opposite splits.
+#: the whole matrix, and here the two families of a row want opposite splits.
 _LOST_CELL = (np.array([[0.0, -1000.0], [-1000.0, 0.0]]),
               np.array([[-1000.0, 0.0], [0.0, -1000.0]]))
 
@@ -131,7 +131,7 @@ def test_guard_raises_rather_than_returning_a_wrong_matrix():
 def test_the_lost_cell_is_genuinely_lost():
     """ The premise of the test above, checked rather than assumed.
 
-    If a numpy or BLAS change ever made this cell survive, the guard test would
+    If a numpy or BLAS change ever made this family survive, the guard test would
     pass vacuously.  This asserts the input still has the defect it is chosen
     for: the fast route returns `-inf` where the exact route returns a finite
     number near log(2) - 1000.
@@ -198,18 +198,18 @@ def test_symmetrise_refuses_a_one_way_transition():
     then similar to nothing.  Silence is the whole risk, so it raises.
 
     This is the SUPPORT half of the check.  It is necessary and it is not
-    sufficient; the next test is the case it used to miss.
+    sufficient; the next test is the case it misses.
     """
     K = np.array([[0.5, 0.5], [0.0, 1.0]])
     with pytest.raises(ValueError, match='not reversible'):
         nm.symmetrise_reversible(K)
 
 
-#: Adam Auditor's F16 counterexample: a 4-state chain with full support and a
+#: Counterexample: a 4-state chain with full support and a
 #: cyclic bias.  Row-stochastic, positive everywhere, and grossly
 #: non-reversible -- Kolmogorov around `0 -> 1 -> 2 -> 0` gives 0.0360 forward
 #: against 0.0040 backward.  The support pattern is symmetric, so the guard
-#: that used to stand in `symmetrise_reversible` accepted it.
+#: alone would accept it.
 _CYCLIC_BIAS = np.array([[.10, .60, .10, .20],
                          [.20, .10, .60, .10],
                          [.10, .20, .10, .60],
@@ -220,7 +220,7 @@ def test_the_cyclic_bias_chain_is_genuinely_non_reversible():
     """ The premise, checked rather than assumed -- and the reason the FIRST
     counterexample built for this failed to prove anything.
 
-    Adam built a non-reversible BIRTH--DEATH chain first and got no spectral
+    A non-reversible BIRTH--DEATH chain gives no spectral
     discrepancy at all, because a tridiagonal support graph is a TREE: it
     carries no cycle, so `log(K_ij/K_ji)` is a potential difference
     automatically and every such chain is reversible whatever its rates.  The
@@ -246,7 +246,7 @@ def test_the_cyclic_bias_chain_is_genuinely_non_reversible():
 
 
 def test_symmetrise_refuses_a_cyclic_bias_chain():
-    """ The guard firing on the input that used to pass it (audit F16).
+    """ The guard firing on an input a support check would pass.
 
     Pinned with the spectra, because the point is not that a check now raises
     but that what it was letting through was WRONG: `sqrt(K.K^T)` is not
@@ -275,7 +275,7 @@ def test_row_is_a_measure_catches_noise_but_not_a_measure():
 
 # ------------------------------------------- Class 2: the eigenvector route
 def shell_chain(N, r=3.0):
-    """ Adam Auditor's F17 surrogate: a reversible birth--death chain on
+    """ Surrogate: a reversible birth--death chain on
     `h = 0..N` with `pi_h ~ C(N,h) r^{N-h}`.
 
     WHY THIS OBJECT AND NOT FAMILY DATA.  The symmetrised-gauge failure was
@@ -288,7 +288,7 @@ def shell_chain(N, r=3.0):
 
     Transitions are Metropolis on nearest neighbours, so detailed balance holds
     by construction and the chain is exactly reversible -- `kolmogorov_residual`
-    is asserted below at `1.1e-16`, which is also a live check that the F16
+    is asserted below at `1.1e-16`, which is also a live check that the Kolmogorov
     gate does not false-positive on a real chain.
     """
     h = np.arange(N + 1)
@@ -305,7 +305,7 @@ def shell_chain(N, r=3.0):
 
 
 #: Sizes, and what the eigenvector route does at each.  The middle column is
-#: the audit's F17 measurement of the relative error at `h = 0`; the last is
+#: a measurement of the relative error at `h = 0`; the last is
 #: `amplitude_bound` there.
 #:
 #:      N      audit's rel. err     re-run here      bound (both)
@@ -316,7 +316,7 @@ def shell_chain(N, r=3.0):
 #:    400          3.44e+17           3.29e+16        7.4e+00 / 2.4e+01
 #:
 #: THE LAST TWO ROWS DO NOT REPRODUCE, and that is a finding rather than a
-#: nuisance: the audit built `log C(N,h)` with `scipy.special.gammaln` and this
+#: nuisance: that measurement built `log C(N,h)` with `scipy.special.gammaln` and this
 #: file uses `math.lgamma`, a last-ulp difference, and past the crossover both
 #: the error and the bound move by orders of magnitude.  Where `u_0` is signal
 #: the bound is reproducible to every digit; where `u_0` is noise, nothing about
@@ -333,7 +333,7 @@ def _reconstruction(N):
 
 
 def test_the_surrogate_is_reversible_and_spans_hundreds_of_nats():
-    """ The premises of everything below, and a live check that F16's new gate
+    """ The premises of everything below, and a live check that the Kolmogorov gate
     does not false-positive on a real reversible chain.
 
     The Kolmogorov residual accumulates along the spanning path, so it grows
@@ -367,7 +367,7 @@ def test_the_reconstruction_really_does_go_wrong():
 
 
 def test_row_is_a_measure_cannot_fire_on_the_eigenvector_route():
-    """ F17's fifth shape: a guard whose clauses are IDENTITIES on the route
+    """ A guard whose clauses are IDENTITIES on the route
     that calls it, so it cannot fail on any input at all.
 
     `u**2` is non-negative by construction and `eigh` returns `u`
@@ -429,7 +429,7 @@ def test_amplitude_bound_is_an_estimate_only_below_the_crossover():
 
 
 def test_the_failure_is_the_spectral_route_not_the_gauge():
-    """ The correction F17 makes to this repo's recorded conditioning story.
+    """ A sharper statement of the conditioning story.
 
     "The symmetrised gauge is dangerous past `N ~ 200`" is too broad and
     mis-locates the risk.  A PROPAGATED row `K^T(b,.)` carried through the same

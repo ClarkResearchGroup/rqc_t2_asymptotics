@@ -385,7 +385,7 @@ def stage_regime(q=2):
 #: **The linear-in-`n` form is measured, not derived, and its `q`-law is
 #: OPEN.** `c` is `2.159`, `5.156`, `14.29` at `q = 2, 3, 5`, so `c/q^2` is
 #: `0.540, 0.573, 0.575` -- not a constant, and no closed form has been found.
-#: Escalated to the Theorist rather than fitted around.
+#: Left open rather than fitted around.
 AMP_FIT_Q2 = (2.159056, -4.0911)
 
 
@@ -397,7 +397,7 @@ def lam_star(n, q):
     `lambda_1`, and the `1/(N-1)` form's error improves like `N^-2`, which is
     the conjecture's own stated error bar.  `PATTERN.md` 2.6 names this
     near-tie as a standing hazard; the choice is recorded with the evidence
-    rather than inherited (`docs/working_notes.md`, 2026-08-29).
+    rather than inherited (`docs/working_notes.md`).
     """
     return 2.0/(q*q + 1.0) + 1.0/(n - 1.0)
 
@@ -515,7 +515,7 @@ def depth_sizes():
 
 def stage_depth(q=2, epss=(1e-2, 1e-4), Tmax=60):
     """ **Depth-to-reach `eps`, exact, on all 43 sizes** -- the data behind
-    `theory_revised.tex` `sec:rv-ac`'s figure.
+    `docs/theory/theory.tex` `sec:rv-ac`'s figure.
 
     Not a new quantity: it is `stage_ladder`'s `E0 exact` rung, on 43 sizes
     instead of 7 and at `eps = 1e-4` as well as `1e-2`.  It is a separate
@@ -531,7 +531,7 @@ def stage_depth(q=2, epss=(1e-2, 1e-4), Tmax=60):
 
     THE GATE is the 7-size overlap with `anticoncentration.json:ladder`'s
     `depth_to_reach_E0_exact` at `eps = 1e-2`, asserted here.  See
-    `docs/working_notes.md` (2026-08-31) for what it found: 6 of 7 reproduce
+    `docs/working_notes.md` for what it found: 6 of 7 reproduce
     BITWISE and `n = 64` is one ULP away, because `lumped.py` changed after
     those records were written.  The assertion is therefore at `1e-9` layers,
     with the bitwise count printed -- a bitwise assert would be a gate that
@@ -552,7 +552,7 @@ def stage_depth(q=2, epss=(1e-2, 1e-4), Tmax=60):
         t0 = time.time()
         cur, drift = shell_curve(n, q, depths)
         cost = round(time.time() - t0, 3)
-        # `lumped.run`'s PRE-projection drift is the auditor's
+        # `lumped.run`'s PRE-projection drift is the
         # `sum_C P[C] = 1` guard, and it is only informative before the
         # reprojection (after it, it is identically zero).  Recorded as the
         # worst over the depths, beside the value it belongs to.

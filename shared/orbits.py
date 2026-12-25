@@ -18,7 +18,7 @@ way.)  Every function below that turns a "site `i`" (from an edge list, a
 `gens` permutation, or `build_lumped_chain`'s `edges`) into a label bit uses
 `n-1-i`, so that a label integer built here means exactly what
 `apply_layer`/`_dense_row`-style code means by "the label read off
-`S.reshape(2**n, L)`" -- see F117.
+`S.reshape(2**n, L)`" .
 
 A group G <= S_n of site permutations is given by GENERATORS, each an integer
 index array `perm` of length n meaning site i maps to site perm[i] (so
@@ -189,7 +189,7 @@ def canonical_labels(n, gens, strategy='auto'):
     shuffle: measured at ~3.0 s per group element at n=24 (`families/graphs/
     lps/optimizations.md`), so |G| = 1152 would be about an hour.
 
-    'relax' -- the alternative this docstring used to only describe: precompute
+    'relax' -- precompute
     the label action `a -> g.a` for a SMALL generating set (via
     `reduce_generators`, so it does not matter whether the caller passed
     generators or a full element list -- `stab_orbits` passes the latter), then
@@ -418,7 +418,7 @@ def build_lumped_chain(n, edges, group_elements, q, sector, b, chunk=None):
     at 1e-14, and both routes are separately pinned against the dense (no
     lumping) propagation on cycle, path, hypercube and two asymmetric fixtures.
 
-    BIT CONVENTION (F117): site `i` of an edge is bit `n-1-i` of the label
+    BIT CONVENTION: site `i` of an edge is bit `n-1-i` of the label
     integer, matching `bit_permute` and `shared.kernels.apply_layer`.  Getting
     this backwards is silent -- it produces a well-formed chain for the WRONG
     graph -- and it survives on any fixture whose site relabelling `i -> n-1-i`
@@ -434,7 +434,7 @@ def build_lumped_chain(n, edges, group_elements, q, sector, b, chunk=None):
     reps_i64 = reps.astype(np.int64)
     k = edge_kernel(q, sector)
 
-    # site i -> bit n-1-i (F117); see the docstring's BIT CONVENTION note
+    # site i -> bit n-1-i ; see the docstring's BIT CONVENTION note
     pos_i = np.array([n - 1 - e[0] for e in edges], dtype=np.int64)
     pos_j = np.array([n - 1 - e[1] for e in edges], dtype=np.int64)
     clear = ~((np.int64(1) << pos_i) | (np.int64(1) << pos_j))
@@ -525,7 +525,7 @@ def _build_lumped_chain_reference(n, edges, group_elements, q, sector, b):
         rep = int(reps_int[oi])
         for (i, j) in edges:
             # site i's bit is at position n-1-i, matching apply_layer's
-            # "site 0 = MSB" convention -- see module docstring / F117.
+            # "site 0 = MSB" convention -- see module docstring.
             pi, pj = n - 1 - i, n - 1 - j
             bi = (rep >> pi) & 1
             bj = (rep >> pj) & 1

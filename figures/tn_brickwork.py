@@ -5,8 +5,8 @@ TOP -- `plots/brickwork_nscaling.png` rebuilt and carried past its own endpoint.
 Points are `eps_diag` at the entangled-boundaries label `[1 0 ... 0 1]` from
 `families/brickwork/tn.py`; lines are the paper's closed form
 `f(n,q,eps) = alpha (ln n - ln eps) + beta`
-(`theory/sources/belkin_2designs.tex` eq. brickwork_alpha/brickwork_beta), which
-had never been compared against data in this repo -- `theory.tex` open question
+(Belkin, Allen, Clark, arXiv:2510.23726, the brickwork alpha and beta equations);
+this compares it against data (`theory.tex` open question
 4.  The dashed vertical line at `n = 50` is where the paper's figure stops.
 
 MIDDLE -- the residual, which is the actual result and is not visible in the top
@@ -23,7 +23,7 @@ structurally different circuits, and `f` is a smooth function of n that cannot
 follow that.  It washes out once n is large enough for the one-gate difference
 to stop mattering, which is exactly where the residual starts its clean climb.
 
-BOTTOM -- why the ring stops where it does.  Depth-to-reach for both cells (left
+BOTTOM -- why the ring stops where it does.  Depth-to-reach for both families (left
 axis) against the peak MPS bond (right axis).  The chain's bond SATURATES at 37
 and its cost is linear in n; the ring's does not, because an MPS cut of a ring
 is two cuts of the physical system, and its cost is roughly the cube of that.
@@ -31,16 +31,16 @@ The same wrap bond is behind the exponent 4 rather than 2 in `lambda_1`, the
 parity blocks not being isospectral, and the leader label -- four differences,
 one cause.
 
-Data: both cells' `results/tn.json`.  No re-run required.
+Data: both families' `results/tn.json`.  No re-run required.
 
 CAPTION (no titles, no floating text).  Colour = eps.  Crosses: APPROXIMATE,
 matrix-product route (eps_diag at the entangled-boundaries label, rtol 1e-11,
 n <= 256).  Dots: EXACT float64, relative-weak = max over ALL labels from the
 compressed 2^(n/2) route (`exact_results/compressed/merged_*_same.json`,
 open n = 18..36, periodic n = 18..40).  Lines: the paper's f.
-TOP -- depth to reach, open cell.  MIDDLE -- |T - f| on a log axis (sign
+TOP -- depth to reach, open chain.  MIDDLE -- |T - f| on a log axis (sign
 changes at small n with the odd/even alternation); legend gives the drift of the TN residual per ln n.  BOTTOM --
-depth to eps = 1e-6, both cells (left axis; crosses/lines TN, dots exact), and
+depth to eps = 1e-6, both families (left axis; crosses/lines TN, dots exact), and
 the TN route's peak MPS bond (right axis, dashed, approximate route only).
 Exact files are globbed, so newly merged sizes appear on rerun.
 """
@@ -156,5 +156,6 @@ ax.legend(handles=[
 
 fig.tight_layout()
 out = f'{ROOT}/families/brickwork/open_boundary/figures/tn_brickwork.png'
+os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
 fig.savefig(out, dpi=170)
 print('wrote', out)

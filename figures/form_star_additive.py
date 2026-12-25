@@ -103,6 +103,7 @@ fig.suptitle('Exact against the derived form: additive_weak (= measurable_weak '
              'at $k=2$)\nmarkers = exact   |   dashed = the form, nothing '
              'fitted   |   graphs/star, same-sign', fontsize=10.5)
 fig.tight_layout(rect=[0, 0, 1, 0.93])
+os.makedirs(f'{ROOT}/families/graphs/star/figures', exist_ok=True)
 fig.savefig(f'{ROOT}/families/graphs/star/figures/form_star_additive.png', dpi=170)
 
 for q in (2, 3, 4, 5):

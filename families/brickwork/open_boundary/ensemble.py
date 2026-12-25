@@ -17,24 +17,23 @@ disjoint gates), and the two layers alternate ACROSS DEPTH.  So
 
 is an ordered product, and **there is no single `K` whose `T`-th power it is.**
 This family is the only one in `families/README.md`'s grid with that property;
-every other cell's layer is a mixture and its depth-`T` kernel is a power.  The
+every other family's layer is a mixture and its depth-`T` kernel is a power.  The
 consequence for shared code is `shared.registry.LAYER_RULE_APPLIERS
 ['alternating_disjoint'] is None` -- the operator is not missing, the depth
 DRIVER is.  See `families/brickwork/cycle_driver.py`, which is a staging
 location for a proposed `shared.kernels.apply_cycle`.
 
 WHAT THIS FAMILY IS NOT: `graphs/path`.  Same connectivity -- the `n-1` bonds of
-the open chain -- different cell, because that family draws ONE edge uniformly
+the open chain -- different family, because that family draws ONE edge uniformly
 per layer while this one applies a whole disjoint layer.  `graphs/path`'s own
 `phase0.py` uses this family's layer word as its deliberate corruption and
 records `||dK||_max = 4.6e-1` at `n = 6, q = 2, T = 6`, so the size of the
 difference is on record from the other side of the boundary.
 
-WHAT IT IS ALSO NOT: `brickwork/periodic_boundary`.  Upstream
-(`graph_t2_simplified/tools/eight_notions.py`) has ONE function
-`brickwork_layers(n, periodic=True)` for both, **defaulting to periodic**, and
-its `architectures()` calls it bare -- so upstream's unqualified `'brickwork'`
-is the *other* cell, while the Belkin paper's 50-qubit figure is this one.
+WHAT IT IS ALSO NOT: `brickwork/periodic_boundary`.  It is common for one
+function such as `brickwork_layers(n, periodic=True)` to serve both,
+**defaulting to periodic**, so that an unqualified `'brickwork'`
+is the *other* family, while the Belkin paper's 50-qubit figure is this one.
 `shared.registry.translate('brickwork')` refuses the bare name for exactly this
 reason.
 
@@ -45,7 +44,7 @@ odd layer applies `floor((n-1)/2)`.  Averaged over a period, a layer is
 the paper's circuit-size variable `s` and the layer count `T` differ by a factor
 `(n-1)/2` here, against `1` for the `graphs/*` families and `n/2` for
 `perfect_matching`.  The idle boundary sites are the whole difference between
-this cell and the periodic one, and they are why the factor is `(n-1)/2` rather
+this family and the periodic one, and they are why the factor is `(n-1)/2` rather
 than `n/2`.
 
 DEPTH PARITY IS LOAD-BEARING IN THIS FAMILY AND IN NO OTHER.  Two assumptions
@@ -70,7 +69,7 @@ conflated.  Keep them separately labelled:
     section 0.4's free sign check.
   * And `A6` (reversibility of the depth-`T` word) needs the word to be a
     palindrome, which a period-2 word is at odd length only -- so `A6` fails at
-    even depth too, in both brickwork cells.
+    even depth too, in both brickwork families.
 
   The parity is OPPOSITE to the i.i.d. families', where `A1''` is free at even
   depth.  Carrying "odd depths only" off this row onto an i.i.d. family gets
@@ -95,12 +94,12 @@ def even_bonds(n):
 def odd_bonds(n):
     """ `(1,2), (3,4), ...` -- sites `0` and `n-1` are idle when `n` is even.
 
-    This is the entire difference between this cell and
+    This is the entire difference between this family and
     `brickwork/periodic_boundary`, which closes the chain by adding `(0, n-1)`
     here and thereby makes BOTH layers perfect matchings.  The consequence is
     not cosmetic: a covering layer is what the square-root state-space
-    reduction needs, so the periodic cell gets it after every layer and this
-    cell does not.
+    reduction needs, so the periodic chain gets it after every layer and this
+    family does not.
     """
     return [(i, i + 1) for i in range(1, n - 1, 2)]
 
@@ -192,7 +191,7 @@ def dominant_label(n):
     from rather than being spelled out twice.
 
     **This is a claim, not a fact**, and its status is `LABEL_CLAIM['status']`:
-    measured, never proved, here and upstream.  A route that maxes over labels
+    measured, never proved.  A route that maxes over labels
     reports whether this label won; a route that cannot afford to max reports
     that it assumed it.  `families/brickwork/tn_curves.py` does the first below
     the exhaustive reach and the second above it.
@@ -324,9 +323,9 @@ def predicted_period_lam1(n, q=2):
     match above tests it at `|S| = 0..floor(n/2)` simultaneously, and
     `spectrum.py::stage_exponent` records that this rejects the competing
     "layers per period" reading, which the leading eigenvalue alone does not.
-    The exponent VALUE `4` on the periodic cell is `[V]` there.  The MECHANISM
+    The exponent VALUE `4` on the periodic chain is `[V]` there.  The MECHANISM
     that explains both is `[C]`, is not derived, and is not used.  Derivation is
-    a Theorist question.
+    an open theoretical question.
     """
     from shared import kernels as _K
     import math
@@ -349,7 +348,7 @@ def predicted_period_lam1(n, q=2):
 #:
 #: The paper's entangled-boundaries experiment `[1 0 ... 0 1]` is a MEMBER of
 #: that set at every point checked, attaining the max exactly (ratio `1.0`).
-#: The all-zeros collision label is NOT (it is the leader in the periodic cell,
+#: The all-zeros collision label is NOT (it is the leader in the periodic chain,
 #: which is the contrast worth carrying).
 LABEL_CLAIM = {
     'sector': 'same',

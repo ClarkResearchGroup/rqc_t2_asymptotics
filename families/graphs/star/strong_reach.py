@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 `relative_strong` and `additive_strong` (= `measurable_strong`) crossing depths
-for ONE `n`, mixed sector, one output file per point.  Built for the capped
-overnight runner; nothing here is new method -- it calls `phase1.family_curve` /
+for ONE `n`, mixed sector, one output file per point.  Built for a capped
+batch runner; nothing here is new method -- it calls `phase1.family_curve` /
 `phase1.row_curve` (the routes `notions_all.py` and `additive_strong_reach.py`
 use) with a longer depth budget and a per-point CLI.
 

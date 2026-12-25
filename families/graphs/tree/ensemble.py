@@ -4,7 +4,7 @@
 The incomplete `d`-ary tree ensemble: what one depth step is, and the graph
 itself.
 
-Ported from the user's `graph_convergence.py` (`incomplete_tree(N, d)`): BFS
+Ported from an earlier implementation (`incomplete_tree(N, d)`): BFS
 FILL.  Root `0`.  A queue of parents, starting with just the root.  Pop a
 parent, give it `min(d, remaining)` children, numbered consecutively from the
 next unused id (`remaining = n - next_id`, so the LAST parent touched may get
@@ -39,7 +39,7 @@ exponentially with depth.
 
 `n` VS `N`.  The ported function's own signature is `incomplete_tree(N, d)`;
 every function below takes `n`, matching the project-wide convention
-(`README.md`, and every other `graphs/*` cell) that `n` names the qubit
+(`README.md`, and every other `graphs/*` family) that `n` names the qubit
 count. `N` never appears as a parameter name here.
 
 NOT VERTEX-TRANSITIVE.  Unlike `path`/`cycle`/`complete`/`star`/`prism`/
@@ -52,7 +52,7 @@ matters here exactly as it does for `random_regular` -- see
 `exact_addstrong.py`'s per-site sweep and the site's ROLE (root / internal /
 leaf) recorded alongside every `T_reach`.
 
-THE RULE IS `edge_averaged`, same convention as every other `graphs/*` cell:
+THE RULE IS `edge_averaged`, same convention as every other `graphs/*` family:
 the outer list `layers()` returns is a MIXTURE (averaged uniformly over the
 `n-1` edges), the inner list is a PRODUCT of simultaneous disjoint gates, and
 every inner list here has exactly one edge. ONE LAYER IS ONE GATE
@@ -78,7 +78,7 @@ def _resolve_d(d):
 
 
 def _build(n, d):
-    """ The user's `incomplete_tree(N, d)`, BFS fill, module docstring above.
+    """ `incomplete_tree(N, d)`, BFS fill, module docstring above.
     Returns `(edge_list, children_of, parent_of)`: `children_of[v]` is the
     (possibly empty) list of `v`'s children in construction order,
     `parent_of[v]` is `v`'s parent (`None` for the root). """
@@ -124,7 +124,7 @@ def edges(n, d=None):
 
 def layers(n, d=None):
     """ One depth step, as the gate-set MIXTURE `shared.kernels.apply_layer`
-    wants: `[[e] for e in edges]`, the same shape every other `graphs/*` cell
+    wants: `[[e] for e in edges]`, the same shape every other `graphs/*` family
     produces. """
     return [[e] for e in edges(n, d)]
 

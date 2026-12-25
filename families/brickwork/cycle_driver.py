@@ -4,8 +4,7 @@
 The depth-cycle driver: `apply_cycle`.  **STAGING LOCATION, NOT ITS HOME.**
 
 THIS FUNCTION IS PROPOSED FOR `shared/kernels.py`, BESIDE `apply_layer`.  It
-lives here only because `shared/` is not the brickwork Implementer's to write
-into.  When it lands there:
+lives here only because `shared/` is kept family-independent.  When it lands there:
 
   * delete this file,
   * point `shared.registry.LAYER_RULE_APPLIERS['alternating_disjoint']` at
@@ -14,9 +13,9 @@ into.  When it lands there:
   * and rewrite the two `from families.brickwork.cycle_driver import ...` lines
     in `families/brickwork/*/phase0.py`.
 
-It sits at `families/brickwork/` rather than in one of the two cells because
-both cells need it and `CONVENTIONS.md` section 9 forbids duplicated
-*infrastructure*.  Both cells are one owner's, so this is a staging directory
+It sits at `families/brickwork/` rather than in one of the two families because
+both families need it and `CONVENTIONS.md` section 9 forbids duplicated
+*infrastructure*.  Only these two use it, so this is a staging directory
 and not a cross-family dependency; the moment a third family wants a depth
 cycle, this file has stopped being adequate and the promotion is overdue.
 
@@ -27,13 +26,12 @@ kernel is an ordered PRODUCT
 
     K^(T) = ... K_odd K_even K_odd K_even          (T factors, T-th from the right first)
 
-and there is no single `K` to raise to a power.  Upstream reached the same
-conclusion and pins it as a test whose last line is
+and there is no single `K` to raise to a power.  An earlier implementation
+pins the same conclusion as a test whose last line is
 
     avg = 0.5*(K_even + K_odd);  assert not np.allclose(K_even @ K_odd, avg @ avg)
 
-(`graph_t2_simplified/tests/test_eight_notions.py::
-test_brickwork_is_an_alternating_product_not_a_power`).  That corruption --
+That corruption --
 average the two layers into one and take a power -- is the live wrong-layer-rule
 corruption for this family, and `families/brickwork/*/phase0.py` runs it.
 
@@ -156,7 +154,7 @@ def averaged_layer(layer_cycle):
     This is `PATTERN.md` Phase 0b's "wrong layer rule" in the form that is live
     for brickwork.  `PATTERN.md` names one specific instance -- an edge-averaged
     mixture over the same edges -- which is inert on four of the seven cells
-    (PLAN-D7); the general shape is *the layer rule from a different cell of the
+    ; the general shape is *the layer rule from a different family of the
     grid on the same connectivity*, and for brickwork that is precisely
     `graphs/path` / `graphs/cycle`'s `edge_averaged` rule reached by averaging.
 

@@ -185,7 +185,7 @@ def load_path_dense_exact():
     series here; a point built from only one sector is marked OPEN the same
     way. `additive.json`'s `exact_same`/`additive_weak` rows are a different
     quantity and are not read here. """
-    # extended to n = 26 by results/exact_weekend_2026-10-16 (exact_weekend.py);
+    # extends to n = 26 with results/exact_weekend_2026-10-16 (exact_weekend.py);
     # n > 16 is exact at the single end/middle row, argmax certified only to 16.
     return [(n, T, False) for n, T in W.path_strong().items()]
 
@@ -270,7 +270,7 @@ def load_hypercube_dense_exact():
 
 
 def load_cycle_dense_exact():
-    # + overnight n = 18 and results/exact_weekend_2026-10-16 n = 19..26 (probe row;
+    # + overnight_* n = 18 and results/exact_weekend_2026-10-16 n = 19..26 (probe row;
     # argmax certified only to n = 16)
     return [(n, T, False) for n, T in W.cycle_strong().items()]
 
@@ -445,8 +445,8 @@ def load_random_regular_dense_exact_maxsite(d=RANDOM_REGULAR_D):
 
 def load_random_regular_dense_exact_maxsite_d(d):
     """ `d != 3` sibling of `load_random_regular_dense_exact_maxsite`: `d=3`
-    lives in the shared `exact_addstrong_maxsite.json` (owned by another
-    agent, per this driver's own docstring); `d=4`/`d=5` were exact-run
+    lives in the shared `exact_addstrong_maxsite.json` (written by a different
+    driver); `d=4`/`d=5` were exact-run
     into a SEPARATE aggregate file, `results/summary_maxsite_d<d>.json`
     (`families/graphs/random_regular/run_seeds.py --merge --d <d>`), whose
     schema is already `by_n[str(n)] = {k, mean_T_over_n, sem, min, max}`
@@ -961,7 +961,7 @@ def main():
                     elinewidth=1.0, zorder=2, label=rr_exact_maxsite_label)
         _rr_annotate_k(ax, ns, Ts, ks)
 
-    # d=4/d=5 degree-vs-expansion-class test series (task: "Does the local
+    # d=4/d=5 degree-vs-expansion-class test series ("Does the local
     # mixing factor track degree" README section) -- exact, max over sites,
     # SAME convention as the d=3 block above (seed-mean with a bar, k
     # labels), just fixed `d` and a separate source file
@@ -1066,6 +1066,7 @@ def main():
 
     fig.tight_layout()
     out_png = f'{ROOT}/figures/rank_r_addstrong_cayley.png'
+    os.makedirs(os.path.dirname(out_png) or '.', exist_ok=True)
     fig.savefig(out_png, dpi=170, bbox_inches='tight')
 
     out_json = f'{ROOT}/figures/rank_r_addstrong_cayley.json'

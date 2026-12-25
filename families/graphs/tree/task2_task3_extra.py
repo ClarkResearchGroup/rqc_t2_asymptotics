@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Task 2 (same-sign all-zero-row readouts, n=11..31 q=2 + n=7,11,15,23,31
-q=3,4) and task 3 (relative_strong beyond n=10, lumped single_zero-row
+Part 2 (same-sign all-zero-row readouts, n=11..31 q=2 + n=7,11,15,23,31
+q=3,4) and part 3 (relative_strong beyond n=10, lumped single_zero-row
 orbit-max relative readout at the argmax site) for `graphs/tree`.
 
 Reuses families/graphs/tree/shape_lumped.py directly (same primitives as
@@ -67,7 +67,7 @@ def _decay_rate(Ts, vals, tail_frac=0.3):
     return float(-slope)
 
 
-# ---------------------------------------------------------- task 2 driver
+# ---------------------------------------------------------- part 2 driver
 def same_sign_curve(n, sector, d=2, q=2, tmax=None, stop=1e-9, budget=None):
     """ query='all_zero' lumped propagation; three same-sign readouts
     (additive_weak, anticoncentration, relative_weak) tracked per depth,
@@ -176,7 +176,7 @@ def run_task2(out_path):
     print(f'[task2] DONE -> {out_path}', flush=True)
 
 
-# ---------------------------------------------------------- task 3 driver
+# ---------------------------------------------------------- part 3 driver
 def relative_strong_lumped_curve(n, sector, marked, d=2, q=2, tmax=None,
                                  stop=1e-9, budget=None):
     """ query='single_zero' at site `marked` (the argmax_site from

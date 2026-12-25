@@ -22,8 +22,8 @@ Two independent things are computed on that operator:
      y_k` that ARPACK's `eigs` alone does not (that would need the left
      eigenvectors, i.e. an adjoint solve `shape_lumped` does not provide).
 
-Run-cap note (project-wide 600s rule): the task spec asks for the exact-vs-
-Krylov residual check at `T = T_final` (the depth the stored run reached
+Run-cap note (project-wide 600s rule): the exact-vs-
+Krylov residual check is wanted at `T = T_final` (the depth the stored run reached
 `eps<1e-4` at).  For the larger cases here `T_final` is 900-1500 layers,
 which at this operator's per-layer cost would itself blow the 600s cap just
 for the *check*.  So the residual check instead uses
@@ -34,7 +34,7 @@ reconstruction is expected to be near-exact, not an extrapolation).  This is
 noted in every output JSON as `T_check` alongside `T_final_stored`.
 
 Exact `T_reach_0_001` for comparison is taken from the STORED
-`shape_lumped_merged.json` (as the task specifies), never recomputed here --
+`shape_lumped_merged.json`, never recomputed here --
 recomputing it exactly for the n=23/24/31 cases would itself cost the
 900-2500s `curve()` already spent producing that file.
 """
@@ -97,8 +97,8 @@ def find_stored(n, sector, site, path=MERGED_JSON, query='single_zero'):
 def make_matvec(F, kern, n, buf):
     """ `x -> (x @ M)/(n-1)`, `M` = `apply_layer`'s unnormalised layer op.
     This is precisely the map `curve()` iterates, so repeated application
-    from `u0` walks the SAME Krylov sequence `u0, u0 M, u0 M^2, ...` the task
-    asks Arnoldi to be built from. """
+    from `u0` walks the SAME Krylov sequence `u0, u0 M, u0 M^2, ...`
+    that Arnoldi is built from. """
     scale = 1.0/(n - 1)
 
     def matvec(x):

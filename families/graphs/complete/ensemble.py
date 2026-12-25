@@ -8,7 +8,7 @@ applies one Haar two-site gate to it.  Gates are drawn i.i.d. across depth, so
 the depth-`T` kernel is the `T`-th power of the one-layer kernel.
 
 THE RULE IS `edge_averaged`, AND THE FAMILY IT IS NOT IS `perfect_matching`.
-Those two cells of `families/README.md`'s grid sit on **the same connectivity**
+Those two families of `families/README.md`'s grid sit on **the same connectivity**
 -- both are `K_n` -- and are different ensembles: this one draws ONE edge per
 layer, `perfect_matching` draws a whole matching and applies its `n/2` gates
 together.  The difference is already measured in `shared/registry.py`: at
@@ -45,7 +45,7 @@ So the exact reach of this family is **polynomial**, not `2^n`.  The dense route
 below exists to be obviously correct and to gate the reduced one; it is not the
 production route and its `n` range is not this family's reach.
 
-Aliases: upstream calls this family `complete` too (`families/README.md`), but
+Aliases: this family is also called `complete` (`families/README.md`), but
 `figure_common.FIGURE_MAX_N['complete'] = 20` is **not** a reach -- it is where
 an old cluster run stopped.  See `working_notes.md`.
 """
@@ -71,7 +71,7 @@ LAYER_RULE = 'edge_averaged'
 #: `sector_collapse_licensed=` at every strong-notion call site rather than
 #: defaulting it locally.  Before this constant existed, nothing in this
 #: family called `shared.notions.additive_error`/`relative_error` at all, so
-#: A1 had never been answered here (auditor finding F-C1.9(1)):
+#: A1 is answered here:
 #: undeclared-and-true reads identically to undeclared-and-false.
 A1_LICENSED = True
 

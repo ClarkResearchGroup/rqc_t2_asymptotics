@@ -12,7 +12,7 @@ hub.  So this family is the cheapest available test of whether the continuum is
 a fact about *connectivity* at all.
 
 ROUTE.  Matrix-free.  The dense layer has exactly `|E| + 1 = n` nonzeros per
-column (speed audit 2026-08-30), so `A @ v` costs `O(n 2^n)` and the `4^n`
+column, so `A @ v` costs `O(n 2^n)` and the `4^n`
 matrix is never formed.  `PATTERN.md` section 2.5 says to pick the gauge by
 conditioning: below the family's measured ceiling, symmetrise and use `eigsh`.
 The symmetrised apply here is

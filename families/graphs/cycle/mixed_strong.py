@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The three strong cells of `graphs/cycle`, closed on the mixed eigenvector.
+The three strong notions of `graphs/cycle`, closed on the mixed eigenvector.
 
 `additive_strong`, `measurable_strong` and `relative_strong` were all PARTIAL
 for one reason -- no closed form for `u_1^mix` -- and `mixed_eigenvector.py`
@@ -445,7 +445,7 @@ def stage_relative_amplitude(ns=(6, 8, 10, 12), qs=(2, 3), verbose=True):
 
 def stage_relative_depth(ns=(8, 10, 12, 14), qs=(2, 3),
                          eps=(1e-3, 1e-6, 1e-9), verbose=True):
-    """ The depth law with a DERIVED amplitude -- the cell's deliverable.
+    """ The depth law with a DERIVED amplitude -- the main result.
 
     Three forms against the exact depth-to-reach:
 
@@ -661,7 +661,7 @@ def stage_teeth(verbose=True):
       (a) `E_pi|u_1| -> sqrt(2/pi)` (the `erf` closure) -- priced in
           `stage_erf_price`; asserted here to move `A_mix` by more than the
           Monte-Carlo error, i.e. to be a real defect and not noise.
-      (b) the SAME-SIGN amplitude read into the mixed cell -- the "dominant
+      (b) the SAME-SIGN amplitude read into the mixed sector -- the "dominant
           label claims do not transfer between functionals/sectors" corruption.
       (c) `kappa = 0.6743340` (the same-sign `l1` constant) substituted for the
           mixed sector's `E_pi|u_1|`.  This is the specific wrong move that a

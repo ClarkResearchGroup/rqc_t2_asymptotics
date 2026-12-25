@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 `PATTERN.md` section C for `graphs/cycle`: `additive_weak` and
-`additive_strong`, and with them the two `measurable_*` cells by `prop:meas`
+`additive_strong`, and with them the two `measurable_*` notions by `prop:meas`
 at `k = 2`.
 
 THE UNIT, FIRST.  Every number here is `eps_a = 2 max_b TVD_b` -- the
@@ -41,7 +41,7 @@ forces `||u_1^+||_{L1(pi)} = ||u_1^-||_{L1(pi)} = (1/2) E_pi|u_1|`, so
 
 with no `erf` and no fitted constant.  `PATTERN.md` section C states the
 rank-`r` formula but not this `r = 1` collapse; it is `graphs/complete`'s
-finding, reused here as a ROUTE.
+result, reused here as a ROUTE.
 
 WHERE THE CONSTANTS ARE THIS FAMILY'S OWN, WHICH IS THE WHOLE POINT.  Both
 factors are cycle's:
@@ -143,11 +143,11 @@ def _ties(v, tol=TIE_RTOL, oid=None):
 def same_rows(n, q, parity, tmax):
     """ Every same-sign row of one parity block, propagated to a COMMON depth.
 
-    NO EARLY STOP AND NO PADDING, and the reason is a live retraction on a
+    NO EARLY STOP AND NO PADDING, and the reason is a failure on a
     sister family: `graphs/complete`'s `phase1.sweep_n` freezes each row once
     `eps_r < 1e-5` and pads the rest of the grid, and a frozen row then
     overtakes a live one -- its additive argmax was wrong by `5.3e3` to `2.5e4`
-    (registry WC8).  `curve.block_curve` in this folder does not pad either,
+    .  `curve.block_curve` in this folder does not pad either,
     but it gates its TVD argmax on `rel_diag > 64*floor` -- the RELATIVE
     readout's floor, applied to the additive one.  The additive curve is the
     smaller of the two here (by `sqrt(2 pi A)/2 ~ 0.27 n`), so it reaches its
@@ -298,7 +298,7 @@ def stage_argmax(ns=(6, 7, 8, 9, 10), q=2, verbose=True):
                        samples=[])
             #: sample at eps TARGETS, not at fractions of the grid.  A depth
             #: chosen as a fraction of somebody's grid is how `graphs/complete`
-            #: read an argmax off a padded curve (registry WC8); a depth chosen
+            #: reads an argmax off a padded curve goes wrong; a depth chosen
             #: by this readout's own value cannot be.
             mx = EA.max(axis=1)
             picks = [1]
@@ -672,7 +672,7 @@ def stage_mixed_shape(ns=(6, 8, 10, 12, 14, 16), qs=(2, 3), verbose=True):
 
     The rate is FREE: the two sectors' kernels are similar (`PATTERN.md` A/G2),
     so `lambda_1` is the same closed form as the same-sign one.  The amplitude
-    is not free, and this is where the cell stops -- see `stage_mixed_rank1`.
+    is not free, and this is where this column stops -- see `stage_mixed_rank1`.
     """
     out = []
     for q in qs:
@@ -714,7 +714,7 @@ def mixed_spectrum(n, q, m=8):
     The two sectors' kernels are similar (`PATTERN.md` A/G2), and the same-sign
     sector splits into two parity blocks whose spectra `spectrum.py` gives in
     closed form.  So the mixed spectrum is the UNION of the two blocks' -- and
-    that is the Theorist's `prop:mixedparity` corollary, which is why it is
+    that is the `prop:mixedparity` corollary, which is why it is
     worth stating rather than treating the mixed sector as its own object:
 
       **a near-degeneracy in the mixed sector is never a mixed-sector fact.
@@ -799,7 +799,7 @@ def stage_mixed_spectrum(ns=(8, 10, 12), qs=(2, 3), verbose=True):
 def stage_mixed_contaminant(ns=(8, 10, 12, 14, 16), q=2, verbose=True):
     """ WHICH mode limits each mixed readout -- and they are DIFFERENT modes.
 
-    Two questions, and the first is the Theorist's discriminating test.
+    Two questions, and the first is the discriminating test.
 
     (a) **Is the mixed additive curve on a CANCELLING cluster?  No.**  A
         cancelling cluster gives `lambda^T b(n)(T - T_0)`, whose local rate is
@@ -866,8 +866,7 @@ def stage_mixed_contaminant(ns=(8, 10, 12, 14, 16), q=2, verbose=True):
         #: multiplicities -- the first NON-DEGENERATE eigenvalue below
         #: `lambda_1`.  Predicting and then comparing is a different (and
         #: stronger) claim than picking the nearest candidate afterwards, and
-        #: the second is what the withdrawn version of this stage effectively
-        #: did.
+        #: the second is the weaker one.
         mult = mixed_multiplicities(n, q)
         pred = next((x for x, g in mult[1:] if g == 1), None)
         rec = dict(n=n, q=q, unit=UNIT, readout='l1 (additive)',
@@ -1005,7 +1004,7 @@ def stage_mixed_selection_rule(ns=(8, 10, 12), q=2, verbose=True):
 
 def stage_mixed_rank1(ns=(6, 8, 10, 12), q=2, verbose=True):
     """ Section C's rank-1 collapse in the MIXED sector: the route works, the
-    closed form is missing, and that is exactly where this cell stops.
+    closed form is missing, and that is exactly where this family stops.
 
     The identity checked is the same one as `stage_derived`'s level (i):
 

@@ -4,8 +4,6 @@
 \usepackage{booktabs}
 \usepackage{bm}
 
-%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
-%% so fragments can be \input into a master document without collision.
 \providecommand{\cE}{\mathcal{E}}
 \providecommand{\cK}{\mathcal{K}}
 \providecommand{\ket}[1]{\left|#1\right\rangle}
@@ -28,11 +26,13 @@
 \maketitle
 
 \begin{abstract}
-What the dominant-eigenvector and dominant-label approximations \emph{are},
-what error each incurs, how they compose, and why one of them is a shared method
-while the other is a family theorem. Written for someone about to implement, so
-it restates what it needs rather than sending the reader elsewhere; the
-normative sources are named where it does.
+This is a working reference, not a paper. It states what the dominant-eigenvector
+and dominant-label approximations \emph{are}, what error each incurs, how they
+compose, and why one of them is a shared method while the other is a family
+theorem. It is written for someone about to implement them. Read
+\texttt{convergence\_notions.tex} first, for the definitions of the numbered
+notions used here; this document restates what else it needs, and names the
+normative source where it does.
 
 Two headlines, stated once here because they govern everything below.
 
@@ -52,7 +52,7 @@ unconditional; the dominant-eigenvector half is not.
 \emph{cluster}, not at a mode.} Its error is controlled by the gap
 \emph{below the cut}, so where the top of the spectrum is clustered, rank one
 is the wrong rank and its error bound is vacuous at every reachable depth.
-That is the situation in this project's priority family, and
+That is the situation in the perfect-matching family, and
 \S\ref{sec:cluster} is about it.
 \end{abstract}
 
@@ -66,8 +66,8 @@ is tagged [DERIVED] on the strength of a numerical check}, and a [FITTED] claim
 with no stated range is a defect, not a shorthand.
 
 \paragraph{What a [FITTED] amplitude constant can and cannot absorb.} One more
-requirement on [FITTED], because this project has a live case where the headline
-accuracy figure is not an accuracy figure.
+requirement on [FITTED], because a quoted accuracy figure can measure the error
+of the model and not the accuracy of the fit.
 
 \begin{lemma}[an amplitude constant shifts depth by an amount independent of the
 threshold]\label{lem:kappaeps}
@@ -95,7 +95,7 @@ constant against a set of spread $\sigma$.
 \end{proof}
 
 \begin{remark}[the consequence for how such a constant is reported, with the
-project's instance]\label{rem:kappaunc}
+an instance]\label{rem:kappaunc}
 The honest uncertainty on a $\kappa$ of this kind is \textbf{not} a standard
 error and does not shrink with more data: it is the \emph{span of the residual
 over the $\varepsilon$ window it was fitted on}, which is a statement about the
@@ -103,7 +103,8 @@ model class, not about sampling noise. It should be quoted where the constant is
 defined, next to the fitted range, or the next reader will read the fit spread as
 an accuracy.
 
-\textbf{[VERIFIED, \texttt{perfect\_matching}, upstream numbers restated]} The
+\textbf{[VERIFIED, \texttt{perfect\_matching}; numbers from an earlier
+implementation]} The
 mixed-sector amplitude carries exactly one such constant, $\kappa(2)=20.09$. Its
 residual is flat in $n$ (drift $0.005$--$0.01$ layers over $n=2048\to8192$) but
 \emph{not} in $\varepsilon$: $+1.225$, $+1.761$, $+2.104$ layers at $n=8192$ for
@@ -116,38 +117,13 @@ defect measured, not the accuracy of a converged fit}, and it cannot be improved
 by refitting. Improving it requires an $\varepsilon$-dependent term, i.e.\ a
 correction to the readout $F$ or to the $D(2T)$ form, not a better constant.
 
-\textbf{Update (T19): that term has been found, and it is in $D(2T)$.}
+\textbf{Such a term exists, and it is in $D(2T)$.}
 \S\ref{sec:koenigsresonance} shows this $\kappa$ is not a constant at all but
 $(a\tau+b)^2$ with $\tau=T-\log_mN$, with $a$ in closed form; substituting it
 drops the $\varepsilon$-span from $0.90$ to $0.11$ layers at no cost in fitted
 parameters. Lemma~\ref{lem:kappaeps} is unaffected --- it is a statement about
-constants and it is what made the search for a non-constant term the right move.
+constants, and it is what shows that a non-constant term is needed.
 \end{remark}
-
-%% =====================================================================
-%% SCOPE. This document is about the two APPROXIMATIONS -- objects that
-%% are not equal to what they approximate. It is deliberately separate
-%% from convergence_reductions.tex, which is about REDUCTIONS: rearranged
-%% forms that ARE equal (or bound, with the direction recorded) under a
-%% stated hypothesis.
-%%
-%% The distinction is worth keeping: a reduction with its assumption
-%% discharged is exact and needs no error term. An approximation is never
-%% exact and always needs one. Filing an approximation among the
-%% reductions is how it acquires the appearance of exactness.
-%%
-%% The "other notions" section is written FOR PERCY, to be turned into
-%% phase lists (T10 -> P4). It was schematic in the first draft and is not
-%% any more: it now carries the reversible expansion every notion is read
-%% off, the proof that the diagonal collapse and the sign rule are one
-%% fact, the l1 error term, and the per-notion assumption table.
-%%
-%% ORDER OF SECTIONS. Setup, then DEV, then the CLUSTER section, then DL,
-%% then composition, then separability, then the other notions. The cluster
-%% material sits immediately after DEV and before DL on purpose: it is a
-%% correction to DEV's error term, not a separate topic, and a reader who
-%% takes DEV's rank-1 statement away without it will use a vacuous bound.
-%% =====================================================================
 
 \section{Setup, and the one equation everything comes from}
 \label{sec:setup}
@@ -228,7 +204,7 @@ measurable notions read $\|w_T\|_1$. An $\ell^1$ norm is not a quadratic form,
 the modes do not decouple, and \textbf{there is no expansion of $\|w_T\|_1$ as
 $\sum_i c_i\lambda_i^{T}$ with any signs at all}. The same holds for a signed
 linear functional such as the mean offset $D_1=\langle f,w_T\rangle$ that
-upstream uses as the mixed-sector additive amplitude: that one \emph{is} a
+an earlier implementation uses as the mixed-sector additive amplitude: that one \emph{is} a
 spectral sum, $\sum_i\langle f,u_i\rangle\gamma_i\lambda_i^{T}$, but with
 coefficients of either sign.
 
@@ -279,7 +255,6 @@ standing check that costs nothing: \textbf{on a \#1/\#3/\#4 route, a rank-$r$
 estimate exceeding the exact value at any depth is a bug} --- in the applier, in
 the reference row, or in the sign convention --- and not a modelling error.
 
-
 \section{The dominant-eigenvector approximation}
 \label{sec:dev}
 
@@ -313,8 +288,8 @@ assumes the readout is of the form \eqref{eq:master}; for the $\ell^1$ notions
 it is not (\S\ref{sec:whichreadouts}) and DEV is then a vector approximation
 with no sign control. And it is only informative while $\lambda_2/\lambda_1$ is
 bounded away from $1$; when the top of the spectrum is clustered it is true and
-vacuous. \S\ref{sec:cluster} is that case, and it is the one the priority
-family is in.
+vacuous. \S\ref{sec:cluster} is that case, and it is the one the
+perfect-matching family is in.
 
 \paragraph{The handover depth, and why it is not small.}
 \eqref{eq:devbound} is below a tolerance $\eta$ once
@@ -352,11 +327,6 @@ in closed form rather than by \texttt{eigh}.
 \subsection{Reading the linearizer at the boundary: where a power of $n$ comes
 from, and what the remainder is}
 \label{sec:koenigsboundary}
-
-%% T18. Written because the mixed row of the per-family summary table is the
-%% only one that could not be written out as a formula, and it is the row that
-%% sets the strong error. Method is shared; the constants are PCG's and are
-%% marked as such.
 
 A family that is exchangeable supplies a scalar mean map $F$, and the amplitude
 of a label is read off the Koenigs linearizer $\Lambda$ of $F$ at its
@@ -430,21 +400,20 @@ written as a pure power}, with that as the stated envelope. It is the smallest
 error term anywhere in this document by many orders and it is \emph{not} the
 source of any observed drift.
 
-\textbf{A measurement trap in that table, recorded because it cost time.}
-Upstream's \texttt{koenigs.py} quotes ``$<10^{-10}$'' at $q=2$ while its own
-default arguments (\texttt{u0=-30}, i.e.\ $\delta\approx7.5\times10^{-7}$)
-return $1.83\times10^{-7}$. Both are right: at $q=2$ the genuinely periodic part
-is below $10^{-10}$, and what the default measures at that depth is the
+\textbf{A measurement trap in that table.}
+With the depth argument set to $u_0=-30$, i.e.\ $\delta\approx7.5\times10^{-7}$,
+a computation of the periodic part at $q=2$ returns $1.83\times10^{-7}$ although
+the periodic part is below $10^{-10}$. What is measured at that depth is the
 \emph{analytic} $g_1\delta$ tail of \eqref{eq:koenigsblowup}, which varies over a
 period because $\delta$ does. At $q\ge3$ the two coincide because the periodic
 part dominates. \textbf{So a ``log-periodic amplitude'' measured at finite
 $\delta$ is contaminated by the $O(\delta)$ analytic correction unless
-$\delta\ll g_1^{-1}\times$(the periodic amplitude)}; deepening to
-\texttt{u0=-60} separates them.
+$\delta\ll g_1^{-1}\times$(the periodic amplitude)}; deepening to $u_0=-60$
+separates them.
 
 \paragraph{The worked instance: \texttt{perfect\_matching}'s mixed row.}
-\textbf{[VERIFIED here; constants are family-specific and belong in
-\texttt{families/perfect\_matching/}]} For the PCG mean map
+\textbf{[VERIFIED; the constants are specific to
+\texttt{perfect\_matching}]} For the PCG mean map
 $F(v)=(v^2+q^2)/(q^2+1)$ the attracting point is $v=1$ with
 $\lambda_\infty=2/(q^2+1)$, the repelling point is $v_\ast=q^2$ with
 $m=2q^2/(q^2+1)$, and $F''=2/(q^2+1)$, so Lem.~\ref{lem:koenigsboundary} gives
@@ -472,7 +441,7 @@ and at $q=2$, with $\kappa(2)=20.0876$,
 T_\varepsilon^{\rm mixed}=1.0914\,\ln\!\Big(\frac{2.4458\;n^{2.4495}}{\varepsilon}\Big)+O(1).
 \]
 
-\textbf{Superseded in one factor (T19).} The exponent, $C_\kappa$, $\lambda_\ast$
+\textbf{One factor is not a constant.} The exponent, $C_\kappa$, $\lambda_\ast$
 and the $\sqrt{2\pi}$ normalisation above all stand; the $\sqrt\kappa$ inside
 $c$ does not. \S\ref{sec:koenigsresonance} shows $\kappa$ is
 $(a\tau+b)^2$, $\tau=T-\log_mN$, so the row is \emph{implicit} in $T$ --- which
@@ -482,8 +451,7 @@ never as a closed-form depth.
 
 \textbf{Two independent checks that this is the right formula.} (a) Its
 $n$-slope is $(\alpha+\tfrac12)/\ln(1/\lambda_\infty)=2.673321$, which equals
-\texttt{koenigs.py}'s \texttt{slope\_mixed}
-$=1/\ln m+\tfrac12/\ln(1/\lambda_\infty)$ to all printed digits --- the two
+$1/\ln m+\tfrac12/\ln(1/\lambda_\infty)$ to all printed digits --- the two
 expressions are algebraically distinct routes to the same number, one through
 the amplitude and one through the two-phase (growth-then-relax) picture.
 (b) The $\kappa$-free prefactor $c_0=C_\kappa q^{-2\alpha}/\sqrt{2\pi(q^2-1)}
@@ -492,8 +460,8 @@ which is the same normalisation with $\Lambda$ read in the interior instead;
 that the two agree to $7\%$ is a coincidence, not a check, and is exactly the
 resemblance that makes the two rows look interchangeable.
 
-\begin{remark}[the two numbers in that row that must not be confused, and the
-copy that was made]\label{rem:mixedrowtrap}
+\begin{remark}[two numbers in that row that must not be confused]
+\label{rem:mixedrowtrap}
 \textbf{$c=2.4458$ and $\alpha+\tfrac12=2.4495$ agree to three significant
 figures and mean entirely different things}, and they sit adjacent in the
 formula, one as a prefactor and one as an exponent. A transcription that swaps
@@ -503,10 +471,10 @@ $0.008$ and $0.026$ \emph{layers} of depth. \textbf{It never shows up in a
 check}, over three decades, while having turned a derived exponent into a
 fitted constant and vice versa. The exponent is the half of the row that is
 [DERIVED]; the prefactor is the half that carries the [FITTED] $\kappa$, and
-they are the two things a reader most needs kept apart. This is stated because the row already suffered the neighbouring
-error: it was carried as $0.586\sqrt n$, copied from the same-sign row on the
-strength of ``same \texttt{erf} readout, different amplitude''. \textbf{The
-readout is indeed the same; the amplitude differs by $n^{1.95}$}, because the
+they are the two things a reader most needs kept apart. A neighbouring error is
+to carry the row as $0.586\sqrt n$, copied from the same-sign row on the grounds
+``same \texttt{erf} readout, different amplitude''. \textbf{The readout is indeed
+the same; the amplitude differs by $n^{1.95}$}, because the
 same-sign extremal label reads $\Lambda$ in the interior ($v=q$, well inside
 $v_\ast=q^2$) and the mixed one reads it at a distance $q^2/N$ from the
 repelling fixed point. \emph{Same function, different point} --- which is
@@ -518,13 +486,6 @@ uniformity when it is a statement of the opposite.
 \subsection{Resonance at the repelling fixed point: when the amplitude constant
 is really a growing function}
 \label{sec:koenigsresonance}
-
-%% T19.  Written because the ONE fitted constant in the perfect_matching summary
-%% table sits on the row of sec:koenigsboundary, and it turns out not to be a
-%% constant.  The mechanism is family-independent -- it is a property of any
-%% mean map that doubles as an offspring generating function -- so it lives
-%% here; the numbers are PCG's and are marked as such, as in
-%% sec:koenigsboundary above.
 
 Lemma~\ref{lem:koenigsboundary} treats the extremal label as sitting at a
 \emph{deterministic} point $\delta=\Theta(1/N)$ from the repelling fixed point
@@ -630,21 +591,20 @@ elementary and it is the only direction claimed here.
 chain's subdominant eigenvalue is such a pair, split by
 $1.5\times10^{-2},\,4.0\times10^{-6},\,\le10^{-14}$ at $n=16,32,\ge64$ --- i.e.\
 $e^{-\Theta(n)}$, consistent with a window $L=e^{\Theta(n)}$.
-The parity guess is \textbf{refuted}: a direct probe on the $m$-parity of the two
-top eigenvectors did not confirm it ($n=64$ gives overlaps $0.000$ and $-0.874$,
-the rotated pair $-0.437$ twice).
+The $m$-parity of the two top eigenvectors of the mixed chain is not clean
+($n=64$ gives overlaps $0.000$ and $-0.874$, the rotated pair $-0.437$ twice).
+The pair is nevertheless identified by parity, in the same-sign weight
+coordinate.
 
-\textbf{[T20 --- the pair now has a located home and a mechanism, both
-measured]} On the exact $2n-1$-state lumping of the mixed extremal row to
+\textbf{The pair has an exact home and a mechanism, both measured.} On the
+exact $2n-1$-state lumping of the mixed extremal row to
 $(h,\mathbf 1\{i_0\in A\})$, $h$ the support size and $i_0$ the label's initial
 site (\S\ref{sec:readoutclock}), the subdominant eigenvalue is exactly this
 pair, split by $1.48\times10^{-2}$, $3.96\times10^{-6}$, $\le3\times10^{-15}$ at
 $n=16,32,\ge64$ ($q=2$; $q=3$ gives $6.9\times10^{-4}$, $1.1\times10^{-8}$,
 $\le1.4\times10^{-14}$) --- reproducing the figures above on an independently
-built chain. \textbf{And the two members are identified --- by parity, and the parity guess
-above is reinstated.} \emph{[This paragraph replaces a wrong mechanism that
-stood here for one hour on 2026-08-30; the retraction is
-Rem.~\ref{rem:stabiliserretraction}.]} The $S_n$-symmetric lumping of the mixed
+built chain. \textbf{The two members are identified by parity.}
+The $S_n$-symmetric lumping of the mixed
 sector is the \emph{size} chain on $h=0,\dots,n$; the intertwiner
 $m^{\otimes n}$ of \texttt{prop:sectorsim} is site-wise and therefore
 $S_n$-equivariant, so it restricts to a similarity between that chain and the
@@ -694,23 +654,19 @@ $q=5$ & $1.0242$ & $1.0154$ & $1.0111$ & $1.0085$ & $\mathbf{1.0068}$\\
 with the residual $L/\ln q-1$ decaying like $n^{-2}$ (fitted exponent
 $3.4,2.7,2.4,2.2$ over successive windows, approaching $2$). So $L=\ln q$, and
 the $1$--$2\%$ seen at any single window is a finite-$n$ artefact rather than a
-systematic. This confirms upstream's ``gap closing like $q^{-N}$'', which was a
-$q=2$ statement, and extends it to $q=3,5$ --- where $\ln q$ is well separated
+systematic. This agrees with the $q=2$ observation that the gap closes like
+$q^{-n}$, and extends it to $q=3,5$ --- where $\ln q$ is well separated
 from $\ln\frac{q+1}{q-1}$ and $\ln(q^2-1)$, which collide with each other at
 $q=2$.
 
-\textbf{Do not read a direction of convergence off this.} An earlier draft
-reported the extrapolant approaching $\ln q$ ``from above'' and a parallel
-analysis reported ``from below''. \emph{Neither is a fact about the family.}
-The from-below scheme was a $1/n$ Richardson applied to $-\ln(\text{split})/n$,
-which carries a $\ln n/n$ term that a $1/n$ model cannot absorb, so it
-systematically under-corrects; the from-above scheme was the same Richardson
-applied to the \emph{local} exponent, whose leading correction genuinely is
-$1/n$. Once both are replaced by the three-parameter fit above they agree
-window by window ($1.0216$ against $1.0226$ at $q=2$, $n=32,40,48$).
-\textbf{Two schemes straddling a value is not joint evidence when one of them
-is mis-specified} --- it is one measurement and one artefact, and reporting it
-as a bracket would give the artefact evidential weight.
+\textbf{A $1/n$ Richardson extrapolation does not determine a direction of
+convergence here.} Applied to $-\ln(\text{split})/n$ it approaches $\ln q$ from
+below, because that quantity carries a $\ln n/n$ term that a $1/n$ model cannot
+absorb. Applied to the \emph{local} exponent, whose leading correction is
+$1/n$, it approaches from above. With the three-parameter fit above the two
+agree window by window ($1.0216$ against $1.0226$ at $q=2$, $n=32,40,48$).
+Do not report the two straddling values as a bracket: one of the two models is
+mis-specified.
 
 \textbf{A trap in that measurement, and it is why the extrapolation is not
 optional.} The raw exponent $-\ln(\text{split})/n$ at $n=48$ is $0.461$,
@@ -725,17 +681,16 @@ reason not to quote it and a reminder that a difference-based extrapolation must
 be fed full precision, not a printed table.
 \textbf{The rate is still not derived}, only measured.
 
-\textbf{Why the earlier direct probe missed it.} T19 tested the $m$-parity of
-the two top eigenvectors \emph{of the mixed chain} and found none. That is
+\textbf{Why a parity probe in the mixed chain finds nothing.} The $m$-parity of
+the two top eigenvectors \emph{of the mixed chain} is not clean. That is
 consistent with the table above and is not evidence against it:
 $m^{\otimes n}$ is not a permutation of labels, so a parity that is clean in the
 same-sign weight coordinate has no reason to be clean in the mixed size
-coordinate. \textbf{A negative probe in the wrong coordinate was recorded as a
-negative result about the mechanism}, and it cost the mechanism a day.
+coordinate.
 
-\textbf{Two things this must not be confused with.} (i) The \emph{dominant}
-mixed eigenvalue's ``double degeneracy'', which is \textbf{retracted and stays
-retracted} (T9a): different eigenvalue, different object. (ii) The mean map's
+\textbf{Two things this must not be confused with.} (i) A double degeneracy of
+the \emph{dominant} mixed eigenvalue, which does not hold: this pair is a
+different eigenvalue and a different object. (ii) The mean map's
 multiplier at its attracting fixed point, which is \textbf{not} this
 $\lambda_1$: for \texttt{perfect\_matching} the exact finite-$N$ mean map has
 multiplier $\lambda_\infty-q^2/\big((q^2+1)(N-1)\big)$ --- correction
@@ -748,30 +703,20 @@ mean map does not produce an eigenvalue. Quoting one for the other is a
 plausible wrong number, which is why it is written here.
 \end{remark}
 
-\begin{remark}[retracted: the ``stabiliser'' mechanism, and the check that
-licensed it]\label{rem:stabiliserretraction}
-\textbf{[RETRACTED 2026-08-30, same day it was written.]} The paragraph above
-briefly read: the doublet is (symmetric block) $\oplus$ (the block remembering
-the starting label's site), \emph{indexed by the stabiliser}. \textbf{That is
-false.} Both members lie in the size chain: at $n=16$, $q=2$ its top two are
+\begin{remark}[the pair is not indexed by the stabiliser]
+\label{rem:stabiliserretraction}
+One might guess that the doublet is (symmetric block) $\oplus$ (the block
+remembering the starting label's site), indexed by the stabiliser. It is not.
+Both members lie in the size chain: at $n=16$, $q=2$ its top two are
 $0.479546093092$ and $0.464725536981$, which are the doublet. The
 stabiliser-complement block contributes nothing to the top pair.
 
-\textbf{The evidence that licensed it was satisfied by a family of objects.}
-The size chain's $\lambda_1$ was compared against \emph{both} members, matched
-one to $2.8\times10^{-16}$, and the other was inferred to lie elsewhere. The
-size chain's $\lambda_2$ was never asked for --- and it is the other member.
-This is \texttt{theory/README.md}'s standing question (``what would have to
-change for this to fail?'') going unasked: nothing would, because a
-sub-multiset containing one member is not evidence about the second.
-Same shape as the brickwork closed form that matched the right cardinality and
-the right top eigenvalue while being wrong.
-
-\textbf{Where it propagated:} nowhere. It was reported to the Manager and to
-the \texttt{perfect\_matching} owner, who \emph{declined to delete the parity
-statement on its account} --- correctly, and that refusal is what surfaced it
-within the hour. Nothing in \S\ref{sec:readoutclock} depends on it: the
-readout-clock result uses the chain, not the doublet's labelling.
+A check that compares the size chain's $\lambda_1$ against both members,
+matches one to $2.8\times10^{-16}$ and infers that the other lies elsewhere does
+not decide this: it never asks for the size chain's $\lambda_2$, which is the
+other member. A sub-multiset containing one member is not evidence about the
+second. Nothing in \S\ref{sec:readoutclock} depends on the doublet's labelling:
+the readout-clock result uses the chain.
 \end{remark}
 
 \paragraph{The consequence for a [FITTED] amplitude constant, and it is the
@@ -787,8 +732,8 @@ readout or to $D(2T)$ could; \eqref{eq:resonantamp} is that correction, and it
 sits in $D(2T)$.
 
 \paragraph{Numbers, \texttt{perfect\_matching}, and the size of the improvement.}
-\textbf{[VERIFIED here, from an independent rebuild of the mixed support-size
-chain; family-specific and belongs in \texttt{families/perfect\_matching/}]}
+\textbf{[VERIFIED, from an independent rebuild of the mixed support-size
+chain; specific to \texttt{perfect\_matching}]}
 \begin{center}
 \begin{tabular}{lcccc}
 \toprule
@@ -808,8 +753,8 @@ process} (no chain, no $N$: $0.663804$ against $0.663855$ at $q=2$), and against
 $\sqrt{A(n,T)/A_{\rm fluid}(n)}$ for the finite-$n$ chain, whose local slope
 runs $0.437,0.528,0.588,0.622,0.642,0.652,0.658,0.661$ at
 $n=64,\dots,8192$ and Richardson-extrapolates to $0.6643$.
-$q=4,5$ carry the closed form only: upstream guards its $q\ge4$ sector kernels
-and nothing here re-derives what licenses them.
+$q=4,5$ carry the closed form only: an earlier implementation guards its
+$q\ge4$ sector kernels and nothing here re-derives what licenses them.
 
 Depth residuals against the \emph{exact} chain, $n=256\dots8192$ and
 $\varepsilon=10^{-1},10^{-2},10^{-3}$, each model carrying \textbf{one} fitted
@@ -828,12 +773,12 @@ $A=(a\tau+b)^2A_{\rm fluid}$, $a$ derived, best $b$ & $\mathbf{0.094}$ & $\mathb
 in layers. \textbf{The $\varepsilon$-span --- the quantity
 Lem.~\ref{lem:kappaeps} proves no constant can reduce --- falls by $8.5\times$
 at $q=2$ and $7.8\times$ at $q=3$}, and the fitted-parameter count is unchanged.
-Two honest deductions: the two $b$'s in the table above disagree ($-0.425$ from
+Two limitations: the two $b$'s in the table above disagree ($-0.425$ from
 the amplitude, $-2.255$ from the depths) because the depth fit also absorbs the
-$\ell^1$-law rung that the amplitude fit does not see, so \emph{$b$ is a
-container for two different things and is not yet a single derived number}; and
-a residual drift of $\pm0.2$ layers across $n=256\to8192$ survives the new form
-and is unmodelled. \textbf{Both are settled in \S\ref{sec:readoutclock} (T20)}:
+$\ell^1$-law correction (the ``$\ell^1$ rung'') that the amplitude fit does not
+see, so \emph{the depth-fitted $b$ is a container for two different things};
+and a residual drift of $\pm0.2$ layers across $n=256\to8192$ survives the new
+form. \textbf{Both are resolved in \S\ref{sec:readoutclock}}:
 the two $b$'s are one constant read in two \emph{clocks} that differ by
 $\ln N/(2\ln(1/\lambda_\infty))$, and that same term is the drift.
 
@@ -861,12 +806,12 @@ that ranges over a factor of $5$ inside the window, so \emph{its value is a
 property of the window and not of the family} --- quoting it to six digits
 records the least-squares arithmetic, not a constant of nature; and (ii) the
 residual factor $2.1$ ($q=2$) and $1.75$ ($q=3$) between the derived amplitude
-and the depth-fitted one is the $\ell^1$-law rung that the amplitude does not
-see, and it is \textbf{not derived here}. The honest summary is that the
-\emph{form} is derived and the \emph{offset} is not.
+and the depth-fitted one is the $\ell^1$-law correction that the amplitude does
+not see. The \emph{form} of the amplitude is derived and the \emph{offset} is
+not.
 
-\textbf{Reading (ii) is superseded in its \emph{shape}, T20.} There is no
-multiplicative $\ell^1$ rung: \S\ref{sec:readoutclock} shows the rung is
+\textbf{The correction in (ii) is not a multiplicative factor.}
+\S\ref{sec:readoutclock} shows that it is
 $(\tau_1-b')/(\tau-b_0)$, a ratio of two affine functions of $T$ with equal
 slopes, so $2.1$ and $1.75$ are that function read at one point of the window
 --- the same error as quoting $\kappa$, one level down. \textbf{Do not quote
@@ -897,14 +842,6 @@ divergent sequence, not a derivation of the constant.
 \subsection{Two frames of one map: what the law of $W$ adds, and what it does
 not}
 \label{sec:twoframes}
-
-%% T21.  Written against _agents/fable/strong-notes-2026-08-30.md sec.3, which
-%% proposes that the law of W is "the repelling-frame coordinate of the same
-%% holomorphic object" and asks for kappa as a functional of it.  Two of its
-%% three components are right and one is now PROVED here (lem:twoframes); the
-%% sign on W is wrong and that sign is the whole of prop:resonance.  Mechanism
-%% is family-independent; PCG constants are marked as such, as elsewhere in
-%% this section.
 
 Lemma~\ref{lem:pgfconjugacy} says the mean map and the offspring generating
 function are one quadratic in two coordinates. This subsection says what that
@@ -1029,9 +966,9 @@ so at $q=3$ the test has $1.5\times10^{7}$ of dynamic range and the phase is
 resolved, not merely the mean. Separately, (i) is verified as an \emph{exact}
 statement rather than an asymptotic one: $h(s)s^{\alpha}$ agrees at
 $s,ms,m^2s,m^3s$ to $5\times10^{-16}$ at $s=0.05,0.5,2,7,40$ --- moderate $s$,
-where neither the $s\to0$ nor the $s\to\infty$ asymptotic is in force. This
-supersedes the mean-only ten-digit agreement recorded in
-\S\ref{sec:betaG}, of which it is the sharpened form.
+where neither the $s\to0$ nor the $s\to\infty$ asymptotic is in force. This is
+a sharper form of the mean-only ten-digit agreement recorded in
+\S\ref{sec:betaG}.
 
 \begin{corollary}[the left-tail exponent of $W$ is $\alpha$, and this is not
 independent of the resonance]\label{cor:dubuc}
@@ -1200,12 +1137,6 @@ $b$, not the law of $W$.
 constant, and the clock that removes it}
 \label{sec:readoutclock}
 
-%% T20.  Prop:resonance fixes the SLOPE of the linear-in-time amplitude and
-%% leaves its ORIGIN to a cutoff heuristic.  The heuristic cannot see the
-%% readout at all, and the origin is exactly what the readout sets.  Mechanism
-%% is family-independent (it needs only a resonant Koenigs boundary row and a
-%% saturating readout); the constants are PCG's and are marked as such.
-
 Prop.~\ref{prop:resonance} derives the slope $a$ of the linear-in-time amplitude
 and says explicitly that the step fixing its \emph{origin} is a sketch --- a
 cutoff heuristic, ``only $W\gtrsim m^{-\tau}$ has relaxed by depth $T$''. That
@@ -1307,15 +1238,15 @@ So \eqref{eq:mixedrow}'s $n$-scaling is \emph{restored} as exact in the limit,
 even though \S\ref{sec:koenigsresonance} is right that the prefactor is not a
 constant: what is not constant is the $\varepsilon$-dependence, not the
 $n$-dependence. The residual ``$\pm0.2$ layers across $n=256\to8192$, unmodelled''
-recorded in \S\ref{sec:koenigsresonance} \textbf{was this term}, and it is
+noted in \S\ref{sec:koenigsresonance} \textbf{is this term}: it is
 $0.5457\ln(32)=1.9$ layers of clock over that range.
 \end{corollary}
 
-\paragraph{The ``leftover factor $2.1$ / $1.75$'' framing is retired.}
-\S\ref{sec:koenigsresonance} recorded the gap between the derived amplitude and
-the depth-fitted one as a \emph{multiplicative} $\ell^1$-law rung, $2.1$ at
+\paragraph{The factors $2.1$ and $1.75$ are not multipliers.}
+The gap between the derived amplitude of \S\ref{sec:koenigsresonance} and
+the depth-fitted one looks like a multiplicative $\ell^1$-law factor, $2.1$ at
 $q=2$ and $1.75$ at $q=3$. By \eqref{eq:rungratio} \textbf{there is no such
-multiplier}: the rung is $\big[(\tau_1-b')\big/(\tau-b_0)\big]$, which
+multiplier}: the factor is $\big[(\tau_1-b')\big/(\tau-b_0)\big]$, which
 \begin{itemize}
   \item $\to1$ as $T\to\infty$ at fixed $n$ (measured below: it runs from
         $0.46$ to $0.93$ inside one working window);
@@ -1323,18 +1254,17 @@ multiplier}: the rung is $\big[(\tau_1-b')\big/(\tau-b_0)\big]$, which
         \infty))$ layers of clock;
   \item has no value of its own --- $2.1$ and $1.75$ are that function read at
         one point of the window they were fitted in, \textbf{exactly as
-        $\kappa=20.0876$ was}. The same error, one level down, and it is now
-        withdrawn in the same words.
+        $\kappa=20.0876$ is}. The same error, one level down.
 \end{itemize}
 This also resolves the two $b$'s of \S\ref{sec:koenigsresonance}: they differ by
 $a\ln N/(2\ln(1/\lambda_\infty))$ evaluated in the middle of the fitting window,
 which is $2.14$ against the measured $-2.255-(-0.425)=-1.83$ in $b$-units. They
-were never two estimates of one constant; \textbf{they are the same constant in
+are not two estimates of one constant; \textbf{they are the same constant in
 two different clocks}.
 
 \paragraph{Numbers, \texttt{perfect\_matching}, and which is measured and which
-is predicted.} \textbf{[VERIFIED here; constants family-specific and belong in
-\texttt{families/perfect\_matching/}]} The chain used is an exact $2n$-state
+is predicted.} \textbf{[VERIFIED; the constants are specific to
+\texttt{perfect\_matching}]} The chain used is an exact $2n$-state
 lumping of the mixed extremal row to $(h,\mathbf 1\{0\in A\})$, $h$ the Pauli
 support size, licensed by the $S_n$-invariance of the layer ensemble
 (\texttt{convergence\_reductions.tex} \S2.10) and \textbf{gated against the full
@@ -1383,19 +1313,14 @@ the several structures that coincide at $q=2$.
 \paragraph{What is still fitted, and the count is unchanged.} One constant:
 $\beta_G$ of \eqref{eq:satlog}, equivalently the origin $b'$ in the $\tau_1$
 clock. It needs the full law of $W$ (not only its tail) \emph{and} the readout
-profile $G$, and neither is done here. \textbf{What changed is that the
-$n$-dependence of the origin is now derived rather than absorbed}, which is
+profile $G$, and neither is done here. \textbf{The
+$n$-dependence of the origin is derived rather than absorbed}, which is
 what removes the drift; the parameter count is the same as
 \S\ref{sec:koenigsresonance}'s.
 
 \subsection{Inverting a resonant row: the self-consistency is the whole
 difficulty, and truncating it leaves an $N$-independent floor}
 \label{sec:resonantinvert}
-
-%% T27.  Written from the perfect_matching strong-additive row, but nothing
-%% here is family-specific: it needs only prop:resonance's linear-in-time
-%% amplitude and cor:l1clock's clock, both of which are stated for any family
-%% with a resonant Koenigs boundary row.  The PM numbers are marked as PM's.
 
 Prop.~\ref{prop:resonance} with Cor.~\ref{cor:l1clock} gives the deviation of a
 resonant boundary row as $\varepsilon=A_0(N)\,\tau_1\,\lambda_*^{\,T}$, with
@@ -1471,7 +1396,7 @@ produce an $\varepsilon$-dependent residual at all
 rather than a plateau.
 
 \paragraph{Numbers, \texttt{perfect\_matching}, and they are that family's.}
-\textbf{[VERIFIED, T27]} At $q=2$ the truncated form is
+\textbf{[VERIFIED]} At $q=2$ the truncated form is
 $T=\frac1g\ln\!\big(0.790743\,n^{2.449540}\ln(1/\varepsilon)/\varepsilon\big)$
 and \eqref{eq:resonantfloor} evaluates to $-0.37439$, $-0.32347$, $-0.23373$,
 $-0.18560$, $-0.11936$ layers at
@@ -1483,21 +1408,14 @@ $-0.3629$, $-0.3352$, $-0.3250$, $-0.3235$ over $n=16,64,256,1024,10^4,10^8$
 --- \textbf{the plateau is \eqref{eq:resonantfloor} to six decimals}. Two
 variants of the truncation, differing only in whether $\lambda_*(n,q)$ or
 $\lambda_\infty$ is used, floor at the \emph{same} number, as
-\eqref{eq:resonantfloor} requires; that settles a question left open in
-\texttt{families/perfect\_matching/addstrong\_T\_equation\_notes.md} (``I could
-not pin down a clean closed-form relationship between the two floor values'').
-The family's own rows and their derivation are
-\texttt{families/perfect\_matching/theory\_revised.tex}
+\eqref{eq:resonantfloor} requires.
+The family's own rows and their derivation are in
+\texttt{families/perfect\_matching/docs/theory/theory.tex}
 \S\texttt{sec:d-addstrong}.
 
 \subsection{The origin itself: $\beta_G$ is a determinate number, and half of
 it is confirmed}
 \label{sec:betaG}
-
-%% T20b.  The row's last fitted constant.  It is now derived; the readout half
-%% is confirmed against the chain at two q and the branching half is not yet,
-%% because the chain sizes needed are past our reach.  Both halves are stated
-%% separately on purpose.
 
 \begin{lemma}[the origin splits into a readout piece and a branching piece]
 \label{lem:betasplit}
@@ -1622,16 +1540,13 @@ Lem.~\ref{lem:readoutscale} says the cutoff is a property of the
 \emph{readout}, and the two readouts we compute differ in it by $\sqrt N$. A
 heuristic that gets the slope right and is structurally unable to see the
 origin will look like it works, because the slope is what any log--linear plot
-displays. \textbf{The right conclusion was available from the wrong argument},
-which is this project's standing failure mode; what separated them here was
-asking the derivation for a number it had not been used to produce.
+displays. \textbf{The right conclusion was available from the wrong argument};
+what separates them is asking the derivation for a number it has not been used
+to produce.
 \end{remark}
 
 \subsection{Which rows' remainders vanish, and which are floors}
 \label{sec:remainders}
-
-%% T18. The summary table wants "+o(1)" only where the remainder demonstrably
-%% vanishes and "+O(1)" only where it provably cannot. Three rows were open.
 
 \begin{center}
 \begin{tabular}{llp{6.6cm}}
@@ -1640,20 +1555,20 @@ row & remainder & ground \\
 \midrule
 additive/measurable, mixed & $+O(1)$ \emph{for the constant-$\kappa$ model;}
 $\pm0.2$ measured for \eqref{eq:resonantamp}
-& \textbf{Proved floor, within its model class, and now escaped.}
+& \textbf{Proved floor, within its model class.}
 Lem.~\ref{lem:kappaeps} with the measured $\varepsilon$-span: no $\kappa$ beats
 $\pm0.44$ layers, the fit used leaves $\pm0.47$ (Rem.~\ref{rem:kappaunc}). The
 \emph{linearizer's} own contribution is only $-1.7731/n$ layers (below), so the
-floor is entirely the readout model, not the asymptotics. \textbf{T19:} the
+floor is entirely the readout model, not the asymptotics. The
 floor binds only for an amplitude \emph{constant}; \S\ref{sec:koenigsresonance}
 replaces the constant by $(a\tau+b)^2$ with $a$ derived, and the
-$\varepsilon$-span falls to $0.11$ layers ($q=2$). What survives is an
-unmodelled $\pm0.2$-layer drift in $n$. \\
+$\varepsilon$-span falls to $0.11$ layers ($q=2$). That form leaves a
+$\pm0.2$-layer drift in $n$ (see \S\ref{sec:readoutclock}). \\
 relative, weak & $+o(1)$
 & \textbf{Derived below}; vanishes like $(\ln n+\ln(1/\varepsilon))/n$. \\
 relative, strong & \textbf{not characterised}
-& See below --- and the two numbers previously used to characterise it belong to
-a different notion. \\
+& See below, including which fitted coefficients do \emph{not} belong to this
+notion. \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1740,37 +1655,24 @@ $\varepsilon$-spread is the diagnostic}: it distinguishes a slowly-vanishing
 remainder from a wrong coefficient at accessible $n$, which is otherwise exactly
 the confusion this classification exists to prevent.
 
-\begin{remark}[the strong relative error is \emph{not characterised}, and two
-numbers must be withdrawn from it]\label{rem:relstrongremainder}
-\textbf{[CORRECTION, T18.]} The strong relative row has been carried with the
-rider ``its $\ln(1/\varepsilon)$ coefficient is drifting: $1.52$ at $n\le36$,
-$1.35$ at $n\sim1000$, against a predicted $1.0914$''. \textbf{Both numbers
-belong to a different notion.} In the upstream source they are the
-\emph{additive/measurable, mixed} row's coefficients:
-\texttt{ideas/eight\_notions\_plan.md} fits
+\begin{remark}[the strong relative error is \emph{not characterised} here]
+\label{rem:relstrongremainder}
+The $\ln(1/\varepsilon)$ coefficients $1.52$ (at $n\le36$) and $1.35$
+($n\sim1000$), against a predicted $1.0914$, \textbf{do not belong to this
+notion}. They are coefficients of the \emph{additive/measurable, mixed} row:
 $T_\varepsilon^{\rm add}\simeq2.32\ln n+\mathbf{1.52}\ln(1/\varepsilon)+1.9$
-over $n=12..32$, and reports ``the package's independent
-$2.630\ln n+\mathbf{1.352}\ln(1/\varepsilon)$ from $n\sim1000$'' --- both
-explicitly \emph{additive}. The \emph{relative} row's own fit in the same place
-is $T_\varepsilon^{\rm rel}\simeq1.40\,n+\mathbf{1.28}\ln(1/\varepsilon)+2.0$.
-The pair migrated because
-\texttt{pcg\_asymptotics\_2026-08-29.md} opens the sentence with
-``Similarly, the fitted $\ln(1/\epsilon)$ coefficient'' inside a paragraph whose
-subject is the relative row, and the numbers it then quotes are the additive
-ones; its own explanation says so (``the same \emph{mixed-sector} crossover'').
+over $n=12..32$, and
+$2.630\ln n+\mathbf{1.352}\ln(1/\varepsilon)$ from $n\sim1000$. The
+\emph{relative} row's own fit is
+$T_\varepsilon^{\rm rel}\simeq1.40\,n+\mathbf{1.28}\ln(1/\varepsilon)+2.0$.
+A range check separates them without arithmetic: the strong relative notion's
+exact pair maximum is computed at $n=12,16,\dots,36$ and extended to $48$ and
+$64$, and it is memory-bound well below $10^3$, so there is no $n\sim1000$
+strong-relative measurement. The $n\sim1000$ route (the lumped size chains)
+computes the mixed additive/measurable quantity.
 
-\textbf{The decisive check is a range check, and it needs no arithmetic.} There
-is no $n\sim1000$ strong-relative measurement anywhere: that notion's exact pair
-maximum is computed at $n=12,16,\dots,36$ and extended to $48$ and $64$, and it
-is memory-bound well below $10^3$. The $n\sim1000$ route
-(\texttt{fastchains.py}, the lumped size chains) computes the mixed
-additive/measurable quantity. \textbf{A number quoted at a size the notion was
-never evaluated at is the cheapest possible falsification}, and it is worth
-doing before any modelling.
-
-\textbf{So the honest status is: not characterised.} What remains after the
-withdrawal is a two-parameter fit ($1.40n+1.28\ln(1/\varepsilon)+2.0$) over
-$n=12..32$ whose \emph{other} parameter has since been corrected from $1.40$ to
+The fit $1.40n+1.28\ln(1/\varepsilon)+2.0$ is a two-parameter fit over
+$n=12..32$ whose \emph{other} parameter, $1.40$, differs from
 the derived $1.5130$ --- worth $\approx2.4$ layers across that window, against
 the fit's own $1.07$-layer residual --- so the $1.28$ is not separable from the
 correction and cannot be quoted either. \textbf{And the row is not of the same
@@ -1779,8 +1681,8 @@ in closed form at all and its constant term is undetermined by construction, not
 by drift. Recording ``not yet characterised'' is the whole of what is known.
 \textbf{The $\lambda_*(n)$ mechanism of Prop.~\ref{prop:relweakremainder} does
 not rescue it}: at $n=1000$ that mechanism moves the coefficient from $1.0914$
-to $1.0943$, i.e.\ it accounts for about $1\%$ of the claimed excess even if the
-claimed excess were this notion's.
+to $1.0943$, i.e.\ it accounts for about $1\%$ of the excess even if the
+excess were this notion's.
 \end{remark}
 
 \section{Rank one is the wrong rank when the top of the spectrum is clustered}
@@ -1795,12 +1697,12 @@ s\;\gtrsim\;\Theta\!\big(q^{\,n}\ln(R_0/\eta)\big),
 \]
 and every statement in \S\ref{sec:dev} becomes vacuous at every depth anyone
 will compute. This is not a hypothetical: \textbf{it is what happens in the
-mixed sector of this project's priority family}, and it is the single most
+mixed sector of the perfect-matching family}, and it is the single most
 consequential thing in this document.
 
 \textbf{The framework already predicts the failure} --- \eqref{eq:handover} is
-the prediction, and it is quantitatively right. What needs fixing is the prose
-around it. ``DEV is valid past the elbow'' and ``asymptotically only $\lambda_1$
+the prediction, and it is quantitatively right. What misleads is the informal
+reading of it. ``DEV is valid past the elbow'' and ``asymptotically only $\lambda_1$
 survives'' are both true and both useless here, because the depth at which they
 start being true is $q^{n}$.
 
@@ -1810,7 +1712,7 @@ start being true is $q^{n}$.
 \paragraph{What is measured, in the mixed sector of \texttt{perfect\_matching}.}
 The top two eigenvalues of the mixed block are separated by a gap that closes
 exponentially. Computed in exact rational arithmetic and taken to $40$ digits
-(upstream \texttt{claude/exact\_split.py}), at $q=2$:
+(an earlier implementation), at $q=2$:
 
 \begin{center}
 \begin{tabular}{lcccccc}
@@ -1826,8 +1728,8 @@ $(\lambda_1-\lambda_2)\,q^{n}$ & 971 & $5.7\text{e}3$ & $1.70\text{e}4$
 \end{center}
 
 \noindent \textbf{[VERIFIED]}, $16\le n\le96$, $q=2$, exact arithmetic. The
-second row grows sub-exponentially --- upstream fits $\sim n^{3.3}$ over six
-points and does not claim it --- so the content is the factor $q^{-n}$ and not
+second row grows sub-exponentially --- a fit to six points gives
+$\sim n^{3.3}$, which is not claimed --- so the content is the factor $q^{-n}$ and not
 the polynomial. Meanwhile the gap from this pair \emph{down to the rest of the
 spectrum} stays $\Theta(1)$: $0.13$, $0.17$, $0.20$, $0.22$, $0.23$ at
 $n=16,24,32,48,64$ (the table in \S\ref{sec:twogaps}). \textbf{It is not
@@ -1839,15 +1741,15 @@ tail.
 
 \begin{remark}[``doubly degenerate'' is the wrong description, and it misdirects
 the fix]\label{rem:notdegenerate}
-Two places in the source repository describe the mixed sector's dominant
-eigenvalue as \emph{doubly degenerate to} $10^{-14}$. As numbers those readings
-are correct: they are \texttt{float64} measurements at the sizes that code runs,
-and $10^{-14}$ is exactly the exact-arithmetic gap at $n=64$. As a
+Measured in \texttt{float64}, the mixed sector's dominant eigenvalue looks
+\emph{doubly degenerate to} $10^{-14}$. As a number that reading is correct:
+$10^{-14}$ is exactly the exact-arithmetic gap at $n=64$. As a
 \emph{description} the word is wrong --- \textbf{the gap is strictly positive at
 every $n$, so the dominant eigenvalue is simple, and there is no degeneracy and
 no eigenspace to choose a basis in.}
 
-This is the project's recurring failure shape: a correct number carrying a wrong
+This is a correct number carrying a wrong
+reason, where the reason is what a reader will generalise from.
 reason, where the reason is what a reader will generalise from.
 \emph{Degenerate} says the ambiguity is a free choice of basis --- pick one,
 nothing is lost. \emph{Clustered} says it is a \textbf{conditioning} statement,
@@ -1863,7 +1765,7 @@ truncation error arrives first.}
 \begin{remark}[exact degeneracy is the \emph{other} object, and it is the easy
 one]\label{rem:exactdegen}
 Having said that ``degenerate'' misdescribes a closing cluster, it is worth
-saying what a genuine degeneracy does, because both occur in this project and
+saying what a genuine degeneracy does, because both occur here and
 the repairs differ. A closing cluster has $g_{\rm in}>0$ shrinking with $n$; an
 exactly degenerate eigenvalue of multiplicity $m$ has $g_{\rm in}=0$ at every
 $n$, by a symmetry rather than by a coincidence. Three consequences, all
@@ -1886,8 +1788,8 @@ opposite in sign to the cluster's:
         exactly, not nearly. The \S\ref{sec:signature} tests do not flag this as
         a slow decay; they see no decay at all in the deficit.
 \end{itemize}
-\textbf{This is observed, not hypothetical}, and the observation has a range
-that an earlier version of this remark did not carry. Measured on the one-period
+\textbf{This is observed, not hypothetical}, and the observation has a range.
+Measured on the one-period
 \texttt{perfect\_matching} layer at $q=2$, same-sign sector, odd parity block,
 top non-unit $|\lambda|$ in this document's indexing:
 
@@ -1903,18 +1805,17 @@ $8$ & $0.41714286$ & $\mathbf{1}$ --- \emph{simple} & $0.31687915$ ($7$) \\
 \end{tabular}
 \end{center}
 
-\noindent So the claim is right at $n=4$, \textbf{understated at $n=6$}
+\noindent So a three-fold top, with rank rule $r\ge3$, is right at $n=4$,
+\textbf{understated at $n=6$}
 (six-fold, so the rank rule demands $r\ge6$ there, not $r\ge3$), and
 \textbf{false at $n=8$}, where the odd block's top is simple and the degeneracy
 has moved off the top. \textbf{The range is $n=4,6$; $n=8$ is a counterexample
 to the top-of-block form of the statement.} Whatever pins the top of the odd
 block, it stops doing so at $n=8$; the phrase ``$g_{\rm in}=0$ at every $n$, by
 a symmetry'' above is the definition of an exact degeneracy and is \emph{not} a
-claim that this family's odd block has one at every $n$. Auditor F28; the
-$n=4,6$ numbers are the Implementer's (Phase 1.2), the $n=8$ row and the
-multiplicities are re-measured independently here. \emph{One number differs from
-F28 as filed}: the $n=8$ second level $0.31687915$ has multiplicity $\mathbf7$,
-not $6$, stable under tolerances $10^{-12}$ to $10^{-6}$.
+claim that this family's odd block has one at every $n$. The $n=8$ second level
+$0.31687915$ has multiplicity $\mathbf7$, stable under tolerances $10^{-12}$ to
+$10^{-6}$.
 
 The even block, which is the one actually read, is unaffected: its top non-unit
 is \textbf{simple} at $n=4,6,8$ ($0.5466667$, $0.5840000$, $0.57360991$), and
@@ -1946,16 +1847,10 @@ six simple eigenvalues} ($0.4102$, $0.3748$, $0.3468$, $0.3366$, \dots). So:
   \item One caveat, left open rather than guessed: $6$ is not the dimension of
         any $S_6$ irreducible ($1,5,9,10,16$), so the $n=6$ six-fold top is a
         merger of at least two isotypic levels, which persists across $q$ and
-        which we have not explained. Recorded because ``it is a symmetry
+        is not explained here: ``it is a symmetry
         degeneracy'' does not by itself predict $6$.
 \end{itemize}
 \end{remark}
-
-%% T26 (Theo).  The taxonomy below classifies a clustered top by what its
-%% CANONICAL BASIS is, which is the question an l1 readout asks and which
-%% rem:notdegenerate's clustered-vs-degenerate cut does not answer.  It also
-%% narrows rem:exactdegen's second bullet, which is stated for every exact
-%% degeneracy and holds for G-isotypic ones.
 
 \begin{remark}[three shapes of a clustered top, classified by what its canonical
 basis is]\label{rem:planetaxonomy}
@@ -1964,12 +1859,11 @@ by the size of $g_{\rm in}$. That is the right first cut and it does not settle
 the question an $\ell^1$ readout asks, which is whether the plane has a canonical
 basis at all and whether the splitting inside it can be computed. Classify
 instead by the compression of $K$ to the plane
-(\texttt{convergence\_reductions.tex} \texttt{lem:planesplit}, cited by name
-because it lives in another file): in any orthonormal basis $\{v_1,v_2\}$ of a
+(\texttt{convergence\_reductions.tex} \texttt{lem:planesplit}): in any orthonormal basis $\{v_1,v_2\}$ of a
 top-two plane, with $d_i$ the diagonal and $W$ the off-diagonal,
 $(\lambda_1-\lambda_2)^2=(d_1-d_2)^2+4W^2$. \textbf{Which of the two terms is the
 splitting is a property of the basis, not of the family}, and all three arms
-below are live on this grid:
+below occur among the families studied here:
 
 \begin{enumerate}
   \item \textbf{Symmetry split.} The two members lie in different eigenspaces of
@@ -2024,8 +1918,8 @@ top mixed plane the reflection restricted to the plane has eigenvalues
 $\{+1,-1\}$ --- trace $1.7\times10^{-15}$ or below at $n=6,8$, $q=2,3$ --- so the
 two characters are one-dimensional each and both members are determined. Computed
 from the dense sector kernel and the label-reversal permutation, so it does
-\emph{not} rest on that family's closed-form eigenvector claim, which is under
-audit; nothing in this remark does. The practical consequence is the one that
+\emph{not} rest on that family's closed-form eigenvector formula; nothing in
+this remark does. The practical consequence is the one that
 matters for the $\ell^1$ notions, which need the members separately and which
 Remark~\ref{rem:exactdegen} as written would forbid there.
 \end{remark}
@@ -2097,21 +1991,17 @@ Two consequences:
         \eqref{eq:singlerate} costs $s\,g_{\rm in}$. This is the one place where
         the word ``degenerate'' \emph{is} legitimate --- as a controlled
         approximation with the error term \eqref{eq:singlerate} attached, not as
-        a description of the spectrum. \textbf{An earlier version of this bullet
-        added ``which at $g_{\rm in}=\Theta(q^{-n})$ and any polynomial depth is
-        beyond every floor in \texttt{numerics.tex}''. That is withdrawn}; see
-        Remark~\ref{rem:sgin} for the two things wrong with it and the condition
-        that replaces it.
+        a description of the spectrum. It is not automatically negligible at
+        $g_{\rm in}=\Theta(q^{-n})$ and polynomial depth; see
+        Remark~\ref{rem:sgin} for the condition.
 \end{itemize}
-
-%% T24. RETRACTION IN PLACE. The withdrawn sentence is the same claim as
-%% PATTERN.md section 2.4's; PATTERN.md is the Planner's file and is flagged,
-%% not edited, from here.
 
 \begin{remark}[$s\,g_{\rm in}$ is a condition with a threshold, not a fact ---
 and it is the wrong error term under cancellation]\label{rem:sgin}
-\textbf{[VERIFIED for the threshold; DERIVED for the cancellation factor]} Two
-separate defects in the withdrawn sentence.
+\textbf{[VERIFIED for the threshold; DERIVED for the cancellation factor]} It is
+tempting to say that $s\,g_{\rm in}$, at $g_{\rm in}=\Theta(q^{-n})$ and any
+polynomial depth, is below every floor in \texttt{numerics.tex}. That is false
+as stated, for two separate reasons.
 
 \emph{(1) $\Theta(q^{-n})$ carries a prefactor and $n$ is not large.} Measured
 on \texttt{graphs/complete}'s mixed sector at $q=2$ by $80$-digit Sturm
@@ -2148,7 +2038,7 @@ projector diagonal $\sum_{i}u_i(\vec b)^2$ is a sum of squares with
 $\kappa_C=1$ and the approximation is safe; an $\ell^1$ readout of the same
 cluster can have $\kappa_C\gg1$ and a shape linear in $s$, and calling that
 shape an ``error'' inverts what it is.
-\emph{(3, added T25) $\kappa_C$ is a per-member quantity, so it needs the
+\emph{(3) $\kappa_C$ is a per-member quantity, so it needs the
 members to exist.} \textbf{[DERIVED]} The two regimes differ in exactly one
 structural way. Under \textbf{A1$''$} and \textbf{A2}, \eqref{eq:master}'s
 $c_i=\|P_i\vectorize(\rho_{\vec a})\|^2/\|P_0\vectorize(\rho_{\vec
@@ -2171,8 +2061,7 @@ one, where the members are resolved and $\kappa_C$ is fixed up to signs.
 \textbf{The trap is the middle regime}: once $g_{\rm in}$ falls below the
 eigenvector-resolution floor --- \texttt{graphs/complete} and
 \texttt{perfect\_matching} both reach it, their mixed pair splitting like
-$q^{-n}$ (\texttt{numerics.tex} \S\texttt{sec:degentol}, cited by name because
-it lives in another file) --- a \emph{measured} $\kappa_C$, and equally a
+$q^{-n}$ (\texttt{numerics.tex} \S\texttt{sec:degentol}) --- a \emph{measured} $\kappa_C$, and equally a
 measured ``the members nearly cancel at the argmax'', is a draw from the
 solver's arbitrary basis and not a property of the kernel.
 This is \texttt{convergence\_reductions.tex} \texttt{lem:cutbasis} in the
@@ -2181,13 +2070,6 @@ coefficient coordinate: the invariant combination is the projector one.
 has this expansion but whose outer $\sum_{\vec a}|\cdot|$ does not; and no
 range is quoted here, because a range would be a number and this paragraph is a
 derivation.
-
-\textbf{Where the withdrawn sentence propagated.} \texttt{PATTERN.md} \S2.4
-carries the same claim in the same words; it is the Planner's file and is
-flagged there, not edited from here. \texttt{families/graphs/complete/
-relative\_strong.py::stage\_amplitude\_gate} already carries the corrected
-reading in its own docstring (``the window \emph{opens} with $n$ rather than
-closing'') and needs nothing. Nothing in \texttt{shared/} cites it.
 
 \textbf{So the two clauses must travel together}: $s\,g_{\rm in}$ small
 \emph{and} $\kappa_C=O(1)$. Neither alone licenses the approximation.
@@ -2219,18 +2101,14 @@ one.}
 \subsection{The scale-free truncation exponent, and which ratio it is}
 \label{sec:truncexp}
 
-%% T28.  Written because PATTERN.md's rank-legality test cites this quantity
-%% and nothing in theory/ defined it.  The invariance and the residual law are
-%% one line of algebra each; the point of the subsection is the third
-%% paragraph, where the two candidate numerators are separated.
-
 Def.~\ref{def:cluster}'s $g_{\rm out}(r)$ is a \emph{per-layer} ratio, so it is
 not comparable across families whose layers apply different numbers of gates,
 and it decays with $n$ on every family whose gap closes --- including families
 where rank $1$ is legal. The quantity that answers ``is this cut legal'' is a
 ratio of logarithms rather than a difference.
 
-\begin{lemma}[the truncation residual is a power of $\varepsilon/c_1$]
+\begin{lemma}[the first discarded mode, relative to the leading one, is a power
+of $\varepsilon/c_1$]
 \label{lem:truncexp}
 \textbf{[DERIVED, unconditional given \eqref{eq:master}]} Let $\lambda_{\rm
 next}$ be the largest eigenvalue below the cut \emph{with non-zero amplitude at
@@ -2239,7 +2117,7 @@ cosmetic), and read the estimate at the depth $T_{\rm reach}(\varepsilon)$ where
 the leading term first falls to $\varepsilon$, i.e.\
 $c_1\lambda_1^{T}=\varepsilon$. Then
 \begin{equation}\label{eq:truncexp}
-\frac{\text{residual}}{\text{leading}}\;=\;
+\frac{\text{first discarded mode}}{\text{leading}}\;=\;
 \frac{c_{\rm next}}{c_1}\,\Big(\frac{\lambda_{\rm next}}{\lambda_1}\Big)^{T_{\rm reach}}
 \;=\;\frac{c_{\rm next}}{c_1}\,\Big(\frac{\varepsilon}{c_1}\Big)^{D},
 \qquad
@@ -2256,9 +2134,11 @@ by $\alpha$. So $D$, unlike $g_{\rm out}$, may be compared between a
 and collect. The invariance is the ratio of two logarithms each scaling by
 $\alpha$. \hfill$\square$
 
-\noindent \textbf{The operative reading}: with $c_{\rm next}/c_1$ bounded in $n$
-and $\varepsilon\ll c_1$, rank $r$ is legal iff $D=\Theta(1)$. $D\to0$ means the
-first live discarded mode is not suppressed at any depth anyone will quote,
+\noindent This is the size of the \emph{first} discarded term, not of the whole
+truncation residual. \textbf{The first discarded term is negligible if and only
+if $(c_{\rm next}/c_1)(\varepsilon/c_1)^{D}\to0$}; legality of the cut also needs
+control of the total discarded weight. When $D\ln(c_1/\varepsilon)\to0$ the
+first live discarded mode is not suppressed by the depth at all,
 however healthy $g_{\rm out}$ looks. A vanishing $D$ is what
 Rem.~\ref{rem:exactdegen}'s clustered arm and the continuum arm have in common
 and what separates both from the isolated arm.
@@ -2282,13 +2162,13 @@ taken in, and they are \emph{not} equal for $r>1$: since
 $\lambda_r\le\lambda_1$, always $D_{\rm cut}\le D$.
 
 They answer different questions and neither is a restatement of the other.
-$D$ is the residual-to-leading exponent and is what \eqref{eq:truncexp}
+$D$ is the discarded-to-leading exponent and is what \eqref{eq:truncexp}
 derives; $D_{\rm cut}$ measures the block's separation from below \emph{against
 the block's own internal timescale}, i.e.\ the quality of the cut, and is the
 conservative of the two. \textbf{Using $D_{\rm cut}$ in place of $D$
 under-states the suppression}, by the factor $(c_1/\varepsilon)^{D-D_{\rm cut}}$
-on the residual, so it errs safe for a legality test and errs wrong for a quoted
-residual --- at $\lambda_1=0.9$, $\lambda_r=0.98\lambda_1$ and
+on the first discarded term, so it errs safe for a legality test and errs wrong
+for a quoted size --- at $\lambda_1=0.9$, $\lambda_r=0.98\lambda_1$ and
 $\varepsilon=10^{-12}$ that factor is $200$ at $c_1=1$ and $355$ at $c_1=20$
 (\textbf{[V]}, \texttt{tests/test\_truncexp.py}: five parameter sets, $c_1$ from
 $0.25$ to $20$, \eqref{eq:truncexp} against direct evaluation of the two-mode
@@ -2309,7 +2189,8 @@ from the block to the \emph{rest} of the spectrum. Hence the sensitivity of
 $u_1$ is $\sim1/g_{\rm in}$ and that of $P$ is $\sim1/g_{\rm out}$.
 \end{proposition}
 
-Measured upstream, mixed sector, under a relative perturbation of $10^{-13}$:
+Measured with an earlier implementation, mixed sector, under a relative
+perturbation of $10^{-13}$:
 
 \begin{center}
 \begin{tabular}{lccccc}
@@ -2348,17 +2229,17 @@ The cure happens to be the same on both sides --- \emph{do not form the
 ill-conditioned object}. For the gauge, build the symmetrised matrix as
 $S_{ij}=\sqrt{K_{ij}K_{ji}}$ rather than from $\pi$, or run subspace iteration
 with Rayleigh--Ritz in the stationary inner product and never form it at all.
-For the cluster, compute the projector, not the eigenvectors. Both are
-\texttt{numerics.tex} material and are cross-referenced there.
+For the cluster, compute the projector, not the eigenvectors. Both are treated
+in \texttt{numerics.tex}.
 \end{remark}
 
-\subsection{Why no $L^2$ bound can certify an amplitude}
+\subsection{Why an $L^2$ bound alone does not control an amplitude}
 \label{sec:pointwise}
 
-An eigenvector accurate in $L^2(\pi)$ does \emph{not} give an accurate
-amplitude, and the obstruction is structural rather than a matter of the bound
-being loose. This matters beyond the clustered case: it applies to every
-amplitude this project computes.
+An eigenvector accurate in $L^2(\pi)$ need \emph{not} give an accurate
+amplitude: the loss is in passing from a norm to a pointwise value, and an
+$L^2$ bound alone does not control it. This matters beyond the clustered case:
+it applies to every amplitude computed here.
 
 \begin{lemma}[pointwise amplification]\label{lem:pointwise}
 \textbf{[DERIVED]} Let $u,\hat u\in L^2(\pi)$ with
@@ -2376,14 +2257,14 @@ $|\hat u(x)-u(x)|\sqrt{\pi(x)}\le\|u-\hat u\|_{L^2(\pi)}\le\eta\|u\|$, while
 $|u(x)|\sqrt{\pi(x)}=\|u\|\sqrt{\sigma(x)}$. Divide.
 \end{proof}
 
-\begin{proposition}[$L^2$ methods are structurally unable to certify an
-amplitude read in the tail]\label{prop:l2blind}
+\begin{proposition}[an $L^2$ bound alone does not control an amplitude read in
+the tail]\label{prop:l2blind}
 \textbf{[DERIVED]} Davis--Kahan, Rayleigh quotients and residual enclosures all
 bound an $L^2$ quantity. By \eqref{eq:pointamp} their consequence for a
 pointwise value at a configuration of share $\sigma$ is weaker by
 $\sigma^{-1/2}$. When $\sigma$ is exponentially small in $n$ --- which is the
-case whenever the extremal label sits in the tail of the stationary law --- no
-$L^2$-expressible bound reaches the amplitude at any useful accuracy.
+case whenever the extremal label sits in the tail of the stationary law --- an
+$L^2$ bound alone does not control the amplitude at any useful accuracy.
 \end{proposition}
 
 \paragraph{The numbers, because the size of the effect is the point.}
@@ -2395,12 +2276,12 @@ $10^{-29}$. \eqref{eq:pointamp} then permits a relative error of
 $4.5\times10^{-2}/\sqrt{10^{-29}}\approx10^{13}$ in the amplitude --- which is
 the same order as the cancellation actually observed (\S\ref{sec:signature}).
 \textbf{So the eigenvector's measured $L^2$ accuracy and the amplitude's
-observed $10^{13}$ uncertainty are not in tension; the first never constrained
-the second.}
+observed $10^{13}$ uncertainty are not in tension; the first does not by itself
+constrain the second.}
 
 \begin{remark}[the consequence for the main notion, not just for the mixed
 amplitude]\label{rem:amplitude_tail}
-This is not a footnote about one sector. \textbf{Every amplitude in this project
+This is not a footnote about one sector. \textbf{Every amplitude computed here
 is read at the extreme of the stationary law} --- that is what ``the worst
 label'' means --- so Proposition~\ref{prop:l2blind} applies to the
 relative-error notions too. It is the reason a closed-form amplitude must come
@@ -2435,8 +2316,8 @@ settling.
 
 \noindent Three uses, in increasing order of how much they buy:
 
-\paragraph{(i) It explains an observation that had no mechanism.} Upstream
-reported the mixed sector's local decay rate at the design threshold as
+\paragraph{(i) It explains a measured shape.} With an earlier implementation
+the mixed sector's local decay rate at the design threshold is
 $\approx0.455$ against $\lambda_*\approx0.400$, ``descending to $\lambda_*$
 only for $T=\Theta(N)$''. \eqref{eq:localrate} is that shape.
 \textbf{The $\Theta(N)$ timescale is not predicted by it}: \eqref{eq:localrate}
@@ -2452,9 +2333,8 @@ alone and the true value as
 \frac{|a|\lambda_1^{T}}{|f(T)|}\;\approx\;\frac{1}{g\,T}
 \qquad (gT\gg\epsilon_0).
 \end{equation}
-Checked here against the upstream exact-arithmetic gaps and the measured
-cancellations at $T=14$ (this document's own computation; stdlib arithmetic,
-$\sim1$ s):
+Checked against exact-arithmetic gaps and the measured
+cancellations at $T=14$:
 
 \begin{center}
 \begin{tabular}{lccccc}
@@ -2477,15 +2357,13 @@ mechanism as the available data can give. \textbf{[VERIFIED, $16\le n\le64$,
 $q=2$, $T=14$, five points.]} The $\sqrt n$ is a five-point fit and is
 \textbf{[FITTED]}; nothing here depends on it.
 
-\begin{remark}[a small correction to the source's own summary]
-The upstream prose says the cancellation is ``of the order of the inverse
-relative splitting'', $1/g$. Its own formula predicts $1/(gT)$, and the data
-prefer the formula: $1/g$ overshoots by a drifting factor $3.4$--$6.8$ over the
-same five points, where $1/(gT)$ undershoots by a factor $2.1$--$4.1$ that is
-itself a clean $\sqrt n$. Immaterial to any conclusion --- both are ``huge and
-exponential in $n$'' --- and recorded only because $1/g$ is depth-independent
-and $1/(gT)$ is not, so someone reading the prose would predict the wrong depth
-dependence.
+\begin{remark}[the cancellation is $1/(gT)$, not $1/g$]
+One might estimate the cancellation as the inverse relative splitting, $1/g$.
+The two-mode formula predicts $1/(gT)$, and the data prefer the formula: $1/g$
+overshoots by a drifting factor $3.4$--$6.8$ over the same five points, where
+$1/(gT)$ undershoots by a factor $2.1$--$4.1$ that is itself a clean $\sqrt n$.
+Both are ``huge and exponential in $n$'', but $1/g$ is depth-independent and
+$1/(gT)$ is not, so the two predict different depth dependence.
 \end{remark}
 
 \paragraph{(iii) A diagnostic that needs two depths and no eigenvalues.}
@@ -2514,7 +2392,7 @@ So the object to seek in closed form is
 \end{equation}
 computed \emph{by projection}, never as a difference of two large amplitudes.
 \textbf{[CONJECTURED --- this is a proposal for the shape of a formula, not a
-result. Upstream flags it explicitly as not attempted.]} If it works it also
+result. It has not been attempted.]} If it works it also
 answers, for this family, the ``is there a dominant-pair theorem'' question in
 \S\ref{sec:open}: the pair statement would be about $P$, not about two modes.
 
@@ -2545,11 +2423,10 @@ every other family & \textbf{not checked} & \textbf{unknown} \\
 \end{tabular}
 \end{center}
 
-\begin{remark}[all three arms of the trichotomy are now live, in two different
+\begin{remark}[all three arms of the trichotomy occur, in two different
 families]\label{rem:trichotomy}
 Remarks~\ref{rem:notdegenerate} and \ref{rem:exactdegen} distinguish three
-top-of-spectrum structures, and until now this project had examples of two. It
-now has all three, which is what makes the distinction worth the space:
+top-of-spectrum structures, and there is an example of each:
 
 \begin{itemize}
   \item \textbf{Isolated.} \texttt{perfect\_matching} same-sign. $r=1$ is right
@@ -2572,7 +2449,7 @@ now has all three, which is what makes the distinction worth the space:
         $1.30\text{e-}2$ at $n=10$) against \texttt{perfect\_matching}
         same-sign's $0.20$--$0.24$ \emph{flat} in $n$. \textbf{This is the hard
         arm and the path is the worse instance of it.} Raising the rank does not
-        help: the Implementer reports $\lambda_3$ as close to $\lambda_2$ as
+        help: $\lambda_3$ is as close to $\lambda_2$ as
         $\lambda_2$ is to $\lambda_1$, so there is no cluster boundary to cut
         at, and ``rank $1$ is true and vacuous in the regime a deliverable is
         quoted in'' is the correct description. \S\ref{sec:twogaps}'s conclusion
@@ -2580,11 +2457,11 @@ now has all three, which is what makes the distinction worth the space:
         here, it is the whole method.
 \end{itemize}
 
-\textbf{And a claim for the next family to falsify, marked as a claim.} The
-\texttt{graphs/path} Implementer attributes the continuum to \emph{connectivity}
---- $1$D level spacing $O(n^{-3})$ against a gap $O(n^{-1})$ --- and predicts it
-recurs in \texttt{graphs/cycle} and in both brickwork cells. That mechanism is
-plausible and is \textbf{not} established here; it is recorded so that
+\textbf{A conjecture about the cause.} The continuum may come from
+\emph{connectivity} --- $1$D level spacing $O(n^{-3})$ against a gap
+$O(n^{-1})$ --- which would make it recur in \texttt{graphs/cycle} and in both
+brickwork boundary conditions. That mechanism is
+plausible and is \textbf{not} established here, and
 \texttt{graphs/cycle} can refute it cheaply. Note that the \emph{separate}
 question of parity-block isospectrality is already known \textbf{not} to follow
 connectivity --- it holds for the path and fails for the cycle
@@ -2595,8 +2472,8 @@ mechanisms and only one of them is even conjecturally about geometry.
 
 \begin{remark}[the $0.20$--$0.24$ window is a large-$n$ figure, and there is a
 small-$n$ coincidence waiting for it]\label{rem:gapwindow}
-The same-sign row's number is inherited from upstream
-(\texttt{theory/claude/eigenstructure\_notes}, ``the top mode is isolated (gap
+The same-sign row's number is inherited from an earlier implementation
+(``the top mode is isolated (gap
 $0.20$--$0.24$)''), where it is the \emph{absolute} gap
 $\lambda_1-\lambda_2$ and is the same number as the mixed row's pair-to-rest
 gap, because for \texttt{perfect\_matching} the mixed block's spectrum is
@@ -2606,7 +2483,7 @@ holding for every family rather than a \texttt{perfect\_matching} measurement. B
 therefore \textbf{$n=32$--$64$ measurements}.
 
 At the sizes reachable in this repo they do not hold, and the way they fail is
-a trap. Measured here (Implementer, Phase 1.2, even parity block): the same-sign
+a trap. Measured in the even parity block, the same-sign
 gap $\lambda_1-\lambda_2$ is $0.320$, $0.384$, $0.339$ at $n=4,6,8$ --- outside
 the window and not settling --- while $\lambda_2$ \emph{alone} is $0.227$,
 $0.200$, $0.234$, which \emph{is} inside it. \textbf{So the quoted window can be
@@ -2628,11 +2505,11 @@ licence should be recorded in.
 
 \textbf{And the asymptotic regime has not been reached for this family.}
 Same-sign $\lambda_1$ is \emph{non-monotone} in $n$ --- $0.5467$, $0.5840$,
-$0.5736$, $0.5492$ at $n=4,6,8,10$ --- and still moving at $n=10$, against an
-upstream $\lambda_*\approx0.400$. No statement in this document about
+$0.5736$, $0.5492$ at $n=4,6,8,10$ --- and still moving at $n=10$, against
+$\lambda_*\approx0.400$. No statement in this document about
 large-$n$ behaviour should be treated as visible at $n\le10$ for
 \texttt{perfect\_matching}, and a depth-to-reach slope taken there is a
-pre-asymptotic slope. Nobody has reached the regime for this family yet.
+pre-asymptotic slope.
 \end{remark}
 
 \noindent The rank-1 cost in the mixed sector is $+1.99$, $+11.51$, $+22.31$,
@@ -2643,8 +2520,8 @@ $-0.01$ layers flat over the same range. And the mixed sector is the one that
 sets the strong error at every $n$ and $T$ measured, so this is the operative
 case, not an edge case.
 
-\paragraph{Is the cluster shared, or is it PM's?} The mechanism proposed
-upstream is: the mixed block's spectrum is the union of the same-sign chain's
+\paragraph{Is the cluster shared, or is it PM's?} The proposed mechanism is:
+the mixed block's spectrum is the union of the same-sign chain's
 two \emph{parity-block} spectra, and the two parity blocks' stationary laws
 differ only through the normalisers $q^{n}\pm1$, i.e.\ by a relative $O(q^{-n})$
 perturbation. Splitting this into what is shared and what is not:
@@ -2737,9 +2614,9 @@ be read below the numerical floor, where every label ties at roundoff
 \section{How they compose}
 \label{sec:compose}
 
-The playbook restricts to a label, then to an eigenvector, then takes an inner
-product. Two questions a procedure cannot answer: does the order matter, and
-what is the total error.
+The usual recipe restricts to a label, then to an eigenvector, then takes an
+inner product. It leaves two questions: does the order matter, and what is the
+total error.
 
 \subsection{The order is forced, not conventional}
 
@@ -2812,9 +2689,8 @@ belong with the formula that introduces them. Do not quote
 \section{Why one is separable and the other is not}
 \label{sec:separable}
 
-Percy's structural finding --- DEV cleanly separable, DL a per-family theorem
---- is an empirical observation about upstream code. \textbf{It has a real
-reason and is not an artifact of how the work developed.}
+That DEV is cleanly separable, while DL is a per-family theorem, shows up in
+every implementation. \textbf{It has a structural reason:}
 
 \begin{quote}
 \textbf{DEV is a truncation of a spectral decomposition; DL is an optimisation
@@ -2849,7 +2725,7 @@ claim is therefore: \textbf{DEV's family-specific input is always a single
 well-defined object supplied at one seam, but the size of that object varies by
 family.} The seam is what is shared, not the cheapness.
 
-\emph{Second}, and added when \S\ref{sec:cluster} was written: the family also
+\emph{Second}, by \S\ref{sec:cluster}, the family also
 has to supply \textbf{the rank}, per sector. Which rank makes DEV a truncation
 at a genuine gap is a spectral fact about that family's operator, it differs
 between the two sectors of the same family, and getting it wrong is not a loose
@@ -2859,11 +2735,8 @@ it does mean \textbf{the shared layer must ask for it rather than assume $1$},
 and must record it alongside each family's verified range in the same way DL
 claims are recorded.
 
-\section{The other notions, for phase-list purposes}
+\section{The other notions}
 \label{sec:othernotions}
-
-%% Written for Percy: enough per notion to produce a phase list of the same
-%% shape as weak relative error's, not a full treatment of each.
 
 For each remaining notion: does the label step exist, does the amplitude step
 exist, what replaces them, what is the readout. Notion numbering is
@@ -2874,10 +2747,10 @@ closes with what each notion's scheme assumes, by label. The two subsections in
 between are the per-notion map and the one notion that needed its own error
 term.
 
-\textbf{Two things cut across every row and belong in every phase list.}
+\textbf{Two things cut across every row.}
 (i) Wherever ``DEV'' appears below, read it at the family-and-sector's cluster
 rank, not at rank one (\S\ref{sec:reframing}); the rank is an input, and every
-phase list needs a phase that determines or asserts it. (ii) DEV means two
+computation needs a step that determines or asserts it. (ii) DEV means two
 different operations depending on the readout --- truncating a non-negative sum
 for \#1/\#3/\#4, approximating a vector for \#5--\#8 --- and only the first is
 a bound (\S\ref{sec:whichreadouts}).
@@ -2887,7 +2760,8 @@ a bound (\S\ref{sec:whichreadouts}).
 
 Everything in \S\ref{sec:othernotions} is read off a single expansion, so it is
 worth writing once. It also turns out to prove something the rest of the shared
-theory currently cites without proof.
+it is worth writing once. It also proves a fact used elsewhere in these
+documents.
 
 \begin{lemma}[the reversible expansion]\label{lem:revexp}
 \textbf{[DERIVED]} Fix a label $\vec b$ and work \emph{inside its ergodic
@@ -2919,8 +2793,8 @@ Both restrictions are load-bearing and neither is cosmetic.
 \textbf{$\pi$ must be named.} A sector carries \emph{two} ergodic classes and
 hence a two-parameter family of reversing measures, and the spectral theorem
 holds for every one of them. So ``reversible with respect to its stationary
-measure'' does not denote --- and an audit pass has already computed a wrong
-answer through exactly that gap, with the identity still holding to $10^{-15}$
+measure'' has no meaning --- the wrong choice gives a wrong
+answer, with the identity still holding to $10^{-15}$
 and the error curve pinned flat at every depth. The measure that makes
 $\eqref{eq:revexp}$'s left-hand side \emph{decay} is the Haar reference row and
 no other. See \texttt{convergence\_reductions.tex}, the remark attached to
@@ -2933,9 +2807,9 @@ the leftover does not decay. Restricted to one class it is simple, and
 subtracting it is exactly subtracting $\cK_{\rm Haar}(\vec b,\cdot)/\pi$.
 The same restriction is why a $\lambda_1$ used anywhere in this document must be
 the within-class one: read off the unrestricted sector kernel it is $1$, and
-every bound built on it is vacuous \emph{without erroring}. (This sentence
-previously read $\lambda_2$, which is the \emph{other} indexing convention ---
-exactly the collision \texttt{convergence\_notions.tex} \S1 now settles.)
+every bound built on it is vacuous \emph{without raising an error}. (Other
+indexing conventions call this eigenvalue $\lambda_2$; see
+\texttt{convergence\_notions.tex} \S1.)
 
 \textbf{Consequence for \S\ref{sec:cluster} that is worth stating separately.}
 The near-degenerate pair there is a pair of \emph{sub}-unit eigenvalues within
@@ -3004,16 +2878,13 @@ assume A6 on top of A1$''$, but A1$''$ implies A6
 exactly ``the deviation kernel symmetrises \emph{and} its spectrum is
 non-negative''). So its hypotheses are A1$''$ and A7, which is what
 \texttt{convergence\_reductions.tex} \S2.5 lists, and this \emph{is} a proof of
-the licence recorded there rather than a different sufficient condition. It was
-previously recorded here as a different condition, before the implication was
-proved.
+the licence recorded there rather than a different sufficient condition.
 It also assumes the reference row is the stationary measure of the reversible
 kernel --- true in the same-sign sector, and \textbf{not} true of the mixed
 sector's absorbing all-ones row, whose Haar reference is $\delta_{\vec b}$
 (\texttt{convergence\_reductions.tex} \S1). That row contributes $|1-1|=0$ to
 the pair max and must be handled separately rather than fed to
-\eqref{eq:revexp}. Getting this wrong is an instance of the project's recurring
-wrong-Haar-reference class.
+\eqref{eq:revexp}.
 \end{remark}
 
 \paragraph{(3) The two sector kernels enter only through $\pi$ and $\{u_i\}$.}
@@ -3046,8 +2917,8 @@ no DL claim to prove. The amplitude step is unchanged: it is $c_1(\vec
 dominant eigenvector squared at the all-zeros label, nothing more. \textbf{Strictly simpler than \#3, by exactly one step.} The
 deleted step is not free, though --- it reappears as the gap between \#1 and
 \#3, which is precisely the question of whether $\vec 0$ is the dominant label.
-So \#1 is a lower bound on \#3, unconditionally. A phase list for \#1 is a phase
-list for \#3 with the argmax phase removed and a depth-regime caveat added in its
+So \#1 is a lower bound on \#3, unconditionally. The computation for \#1 is that
+for \#3 with the argmax step removed and a depth-regime caveat added in its
 place.
 
 \textbf{The bound is one-sided and there is no reverse.} \#1 never bounds \#3
@@ -3056,11 +2927,9 @@ above, at any depth, under any hypothesis. Where the two are measured equal ---
 coinciding at those sizes and depths, not an identity of notions, and ``$T\ge3$''
 is established on its lower side only (below $3$ the argmax is provably elsewhere;
 above $3$ it is measured, at two sizes, on one family). Do not write ``\#1 $=$
-\#3''; see \texttt{convergence\_notions.tex} \S3.3, which states the rule. This
-paragraph previously ended ``the two are not independent notions but the same
-computation with and without DL'', which is true of the \emph{scheme} and was
-read as an identity of the \emph{notions}; the sentence has been removed rather
-than qualified.
+\#3''; see \texttt{convergence\_notions.tex} \S3.3, which states the rule. The
+two share a computation \emph{scheme}, with and without DL; that does not make
+the \emph{notions} identical.
 
 \paragraph{\#2, \#2$'$ Spectral gap --- no label step, no amplitude step.}
 Both steps are absent: there is no label, and the amplitude is exactly what this
@@ -3083,15 +2952,14 @@ are the content:
          =\max_{\rm parity}\lambda_1(\cK^{\rm same}_{\rm parity})$
         exactly, which is the previous bullet's deliverable. \textbf{Notions
         \#2 and \#2$'$ are one number}, and \#2$'$ costs nothing beyond \#2.
-        \emph{Hypotheses, corrected T17 --- there are two, not none.}
+        \emph{Hypotheses --- there are two.}
         (i) The \emph{similarity} is unconditional, but it requires the
         family's layers to be built from the \textbf{Haar} $k=2$ per-edge
         kernels with \emph{sector-independent} mixing weights. Which edges, in
         which simultaneous sets, with which weights, at which depth is
-        unrestricted (re-verified against ragged mixtures over different site
-        subsets); the \emph{gate set} is not, and
-        Prop.~\texttt{prop:sectorsim}'s earlier ``any gate set'' has been
-        struck. Discharged taxonomy-wide by construction; a family whose gate
+        unrestricted (checked against ragged mixtures over different site
+        subsets); the \emph{gate set} is restricted. Every family here satisfies
+        this by construction; a family whose gate
         distribution differed between sectors would fall outside it.
         (ii) The \emph{conclusion} $\#2'=\#2$ additionally needs \textbf{A4}
         (conjugation invariance), because $\#2'$ is a maximum over sectors and
@@ -3105,7 +2973,7 @@ are the content:
         mixed sector, because the mixed sector's single ergodic class carries
         both parity blocks' spectra. See
         \texttt{convergence\_reductions.tex} Rem.~\texttt{rem:gaprecipe}, which
-        also records that all three gap recipes in live use agree, and fail
+        also records that three gap recipes in use agree, and fail
         together.
 
         \textbf{Do not widen this into ``the mixed sector need never be
@@ -3115,15 +2983,6 @@ are the content:
         needs the mixed sector, and \#2$'$ is the \emph{only} strong notion this
         bullet makes free.
 
-        \textbf{[RETRACTION, 2026-08-29.]} This bullet previously read ``Do not
-        infer the strong gap from the weak one. The sectors share a spectrum but
-        have different unit-eigenvalue multiplicities, so equal spectra do not
-        give equal gaps. Compute both.'' That is the claim retracted at
-        \texttt{convergence\_reductions.tex} Rem.~\texttt{rem:gapretraction} ---
-        the unit multiplicity is $2$ either way --- and it survived here because
-        the earlier sweep reached \texttt{ORDERING.md} and \texttt{PATTERN.md}
-        and not this file. Cost of the survival: a reader of this file alone
-        computes both sector gaps for no reason.
   \item Converting a gap to any other notion costs $\sqrt{1/\pi_{\min}}\sim2^n$,
         so a constant gap certifies only $T=O(n)$ against an $O(\log n)$ truth
         (\texttt{convergence\_notions.tex} \S3.4). \textbf{This notion cannot be
@@ -3138,7 +2997,7 @@ are the content:
         deliverable that omits it has withheld the only quantity the rest of the
         pipeline needs from it. Cheap: the same eigensolve already has it.
 \end{itemize}
-\textbf{By far the simplest phase list, and the one most likely to be misused}
+\textbf{By far the simplest computation, and the one most likely to be misused}
 --- and, with the bullet above, the one with the highest ratio of usefulness to
 cost, because it is the prerequisite for the others rather than a competitor to
 them.
@@ -3154,7 +3013,7 @@ changes.
         measured to differ from the relative-error argmax over most of the depth
         range on every fixed graph tested. A DL claim proved for \#3 does not
         transfer to \#5. This is the single most likely error in reusing a
-        phase list.
+        computation.
   \item \textbf{The readout is $\operatorname{erf}$, at doubled depth.}
         $\Err(T)=\operatorname{erf}\big(\tfrac12\sqrt{D(2T)/2}\big)$ against
         $\varepsilon_r(t)=e^{D(t)}-1$, from the same $D(s)=A\lambda_*^{s}$. Same
@@ -3171,15 +3030,14 @@ changes.
         $10^{13}$. \eqref{eq:totalerr}'s factorisation does not apply as written
         (Remark~\ref{rem:totalerr_hyp}). And the standing check of
         Proposition~\ref{prop:signrule} --- ``an estimate above the truth is a
-        bug'' --- is \emph{not} available on these notions, so a phase list for
-        \#5--\#8 needs a different guard than a phase list for \#3.
+        bug'' --- is \emph{not} available on these notions, so a computation of
+        \#5--\#8 needs a different guard than one of \#3.
 \end{enumerate}
 \#7 and \#8 need no scheme of their own: they equal \#5 and \#6 at $k=2$, and
 that equality is a $k=2$ accident that must be quoted with its caveat.
 \textbf{The error term for this case is worked out in
-\S\ref{sec:additive_scheme}}, including the quantity a phase list should report
+\S\ref{sec:additive_scheme}}, including the quantity a computation should report
 in place of the missing sign check.
-
 
 \paragraph{\#4 Relative, strong --- the one that is not simpler.}
 \textbf{This is the interesting finding, and it goes the other way.} In the
@@ -3211,22 +3069,21 @@ the other notions do not:
         the mixed sector'', which is already in the shared assumption audit and
         is far easier to settle.
 \end{itemize}
-\textbf{Recommend scoping this separately} rather than writing it inside a
-phase list. The open question --- is there a dominant-pair statement, for any
+The open question --- is there a dominant-pair statement, for any
 family? --- is a genuine research question, not an implementation detail, and
 whether \#4 is reachable beyond $n\approx12$ depends entirely on its answer.
 
-\paragraph{Summary for the phase lists.} The user's prior --- that most notions
-should be much simpler --- \textbf{holds for \#1 and \#2/\#2$'$}, which delete
+\paragraph{Summary.} The expectation that most notions
+should be much simpler than \#3 \textbf{holds for \#1 and \#2/\#2$'$}, which delete
 steps outright; \textbf{is neutral for \#5--\#8}, which are \#3's structure with
 a different DL claim, a different readout, and a DEV step that is no longer a
 bound; and \textbf{fails for \#4}, which is strictly harder and is missing an
 approximation rather than having a simpler one.
 
-\textbf{One correction to that summary, from \S\ref{sec:cluster}.} ``Simpler''
+\textbf{One qualification to that summary, from \S\ref{sec:cluster}.} ``Simpler''
 above counts \emph{steps}, and the cluster rank is not a step --- it is an
 input to a step that every one of these notions shares. \#2/\#2$'$ look
-simplest of all and are the most exposed: a phase list that reports
+simplest of all and are the most exposed: a computation that reports
 ``$\lambda_1$'' without reporting whether $\lambda_2$ is $0.2$ away or
 $q^{-n}$ away has omitted the only thing that decides whether any other
 notion's amplitude is computable.
@@ -3282,7 +3139,7 @@ sum of absolute values and knows nothing about it. \textbf{The cancellation
 enters the relative error as a division, not as a subtraction.}
 \end{proposition}
 
-\begin{remark}[$C_{\rm tail}$ is not computable, and saying so is the point]
+\begin{remark}[$C_{\rm tail}$ is not computable]
 \label{rem:ctail}
 $C_{\rm tail}$ is a sum over \emph{every mode above the cut}. Computing it means
 resolving the discarded eigenvectors individually --- which is exactly what
@@ -3292,13 +3149,11 @@ returned by an eigensolver there are noise mixtures. \textbf{So
 \eqref{eq:l1bound} as written is a sharp statement with an unavailable
 constant.}
 
-This was recorded here, and then in \texttt{PATTERN.md}, as ``report $C/A$: same
-sum, absolute values, no positive part'' --- a description of a sum over the
-\emph{retained} modes attached to a symbol defined over the \emph{discarded}
-ones. The two are different quantities and only one of them can be evaluated.
-Caught by the Planner's fact-check (finding 11). \textbf{The requirement is not
-dropped; it is replaced} by Proposition~\ref{prop:l1computable}, which bounds
-the same error with objects the playbook already permits.
+Reporting a ``$C/A$'' formed from the \emph{retained} modes (same sum, absolute
+values, no positive part) is not a substitute: $C_{\rm tail}$ is defined over the
+\emph{discarded} modes, and only the retained quantity can be evaluated.
+Proposition~\ref{prop:l1computable} bounds
+the same error with objects that can be computed.
 \end{remark}
 
 \begin{proposition}[a computable truncation bound, from the projector, the
@@ -3349,32 +3204,28 @@ $\sum_{i\le r}\lambda_i^{2T}u_i(\vec b)^2\ge\mu_r^{2T}N_r(\vec b)^2$ because
 $\mu_i\ge\mu_r$ for $i\le r$. That is both the bound on (b) and the
 non-negativity of the radicand. \end{proof}
 
-\begin{remark}[what this replaced, and why the error was invisible at $r=1$]
+\begin{remark}[the retained modes need their own term]
 \label{rem:l1computable_fix}
-This proposition previously read
+The tempting formula
 $E_r^2=\chi^2_{\vec b}(T)-\lambda_1^{2T}\|P_re_{\vec b}\|^2$ --- the retained
-modes subtracted \emph{at the single rate $\lambda_1$}, and no term (a).
-\textbf{That is not an upper bound.} For $i\le r$ one has
+modes subtracted \emph{at the single rate $\lambda_1$}, and no term (a) ---
+\textbf{is not an upper bound.} For $i\le r$ one has
 $\mu_i\le\mu_1$, so $\lambda_1^{2T}N_r^2$ \emph{overstates} the retained energy
 and the difference \emph{understates} the discarded energy: the inequality
 points the wrong way, and the radicand can go negative, which surfaces as a
 \texttt{NaN} rather than as a warning. Measured, on random reversible chains
-built with a prescribed spectrum (scratch script, $m\le12$): at $r=2$ the old
-$E_r$ came out $1.85\times10^{-4}$ against a true $\ell^1$ residual of
+built with a prescribed spectrum ($m\le12$): at $r=2$ that formula
+gives $1.85\times10^{-4}$ against a true $\ell^1$ residual of
 $2.33\times10^{-4}$, and for a retained pair of near-opposite signs
-($\lambda_1=0.500$, $\lambda_2=-0.4999$) at $T=3$ it came out
+($\lambda_1=0.500$, $\lambda_2=-0.4999$) at $T=3$ it gives
 $6.3\times10^{-3}$ against a true residual of $5.4\times10^{-1}$ --- an
 understatement by two orders of magnitude, in exactly the near-degenerate-pair
 configuration \S\ref{sec:cluster} is about. \eqref{eq:l1computable} holds on
 every case tried, with $\text{true}/E_r$ between $0.9$ and $1$ at the tight
 ranks.
 
-\textbf{At $r=1$ the two forms are identical} ($\mu_1=\mu_r$, $s_1=0$), and
-$r=1$ is the rank this project has licensed so far. That is the whole reason
-the error survived being written down: the formula was checked where it is
-right, and the case it is wrong in is the case it was introduced for. Recorded
-under the house rule that a right conclusion reached by a wrong derivation is
-the failure mode to hunt, not the one to be reassured by.
+\textbf{At $r=1$ the two forms are identical} ($\mu_1=\mu_r$, $s_1=0$), so a
+check at rank one cannot tell them apart.
 \end{remark}
 
 \noindent\textbf{Five things to note, in order of how easily they are missed.}
@@ -3441,8 +3292,7 @@ there, because the two modes alternate between adding and cancelling with
 parity. \textbf{Check the signs of the retained eigenvalues before treating a
 modulus cluster as one rate}; if they differ, split the cluster by sign and
 carry two rates. \emph{This is not the situation in \texttt{perfect\_matching}'s
-mixed sector} --- the closing pair there is same-sign --- which is why it has
-not bitten yet.
+mixed sector} --- the closing pair there is same-sign.
 
 \noindent Three readings of Proposition~\ref{prop:l1err}, in the order they
 matter:
@@ -3482,7 +3332,8 @@ replace the exact functionals in \eqref{eq:master} and \eqref{eq:tvdform} by
 smooth functions of a single scalar statistic $D$, on the strength of a
 concentration or fluid argument about the label distribution. They are neither
 DEV nor DL, they are family-side, and they carry their own error --- for one
-family a fitted constant of about $20$ that no ablation has removed.
+family a fitted constant of about $20$
+(\S\ref{sec:koenigsresonance}).
 \textbf{Do not read them as ``the readout of the scheme''}; the scheme's readout
 is \eqref{eq:master} for the relative notions and \eqref{eq:tvdform} for the
 additive ones, both exact. The depth argument in the $\operatorname{erf}$ form
@@ -3493,11 +3344,6 @@ is $2T$ and getting it wrong changes the asymptotic form
 \subsection{The $L^1$/$L^2$ ratio of a dominant eigenvector: what $\sqrt{2/\pi}$
 costs}
 \label{sec:l1l2ratio}
-
-%% T28. Added by the Theorist. Companion to convergence_reductions.tex
-%% sec:labelsum: that section reduces every weak amplitude to exact transfer-
-%% matrix moments EXCEPT one, E_pi|u_1|, which is distributional. It is an
-%% approximation, so it is filed here and not there.
 
 At rank $1$ the additive amplitude of \eqref{eq:additiveamp} collapses to a
 product of two scalars, and the collapse is a theorem rather than a convention:
@@ -3561,7 +3407,7 @@ $n=16$ and $0.2\%$ at $n=256$.
 
 \begin{remark}[is the Gaussian limit legitimate here? --- and the check that
 cannot answer it]\label{rem:cltlegit}
-\textbf{The CLT needed is not the one this project has already used.}
+\textbf{The CLT needed is not the independent-sites one.}
 \texttt{convergence\_reductions.tex}'s discussion of its overshoot identity
 \texttt{eq:overshoot} records a check on a product of $n$ independent two-state chains, where
 $u_1$ is a sum of \emph{independent} per-site terms and is therefore

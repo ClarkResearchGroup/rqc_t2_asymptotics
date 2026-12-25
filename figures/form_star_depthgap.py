@@ -9,7 +9,7 @@ approach.  Here that scaling is gap/n, and the form is 2 ln((q+1)/(q-1)).
 The three eps curves are the second thing the box asserts -- that the gap is
 eps-INDEPENDENT.  They are plotted together for that reason and not for
 decoration: they visibly separate at small n (the parity-block drift of the
-subsection's own T_cross, auditor F47) and coincide over the [F] range
+subsection's own T_cross) and coincide over the [F] range
 n = 68..448, where T_cross ~ 2^68 and the drift is zero in float64.
 
 q = 2 only: no per-n series at q = 3, 4 exists in results/ (qdep.json stores
@@ -93,6 +93,7 @@ ax.set_title('Exact against the asymptotic form:   '
 ax.legend(fontsize=9, loc='lower right', framealpha=.95)
 ax.grid(alpha=.25)
 fig.tight_layout()
+os.makedirs(f'{ROOT}/families/graphs/star/figures', exist_ok=True)
 fig.savefig(f'{ROOT}/families/graphs/star/figures/form_star_depthgap.png', dpi=170)
 
 for eps in styles:

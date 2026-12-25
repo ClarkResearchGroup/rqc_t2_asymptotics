@@ -14,7 +14,7 @@ and (a) picks the true dominant mode `lambda_1(n)` per sector (PATTERN 15:
 "first eigenvalue with amplitude at the label" -- the multiplet-safe legal
 rank whose `T_reach_by_r` has converged, not necessarily `lam[0]`), (b) fits
 `n(1-lambda_1)` against a few closed-form candidates (PATTERN 2, step 2 in
-the task), (c) extracts the amplitude `A(n)` from the exact eps(T) curves by
+the procedure), (c) extracts the amplitude `A(n)` from the exact eps(T) curves by
 regressing at *fixed* slope `ln(lambda_1)` over the flattest available
 window (PATTERN 11, 18-19), and (d) tests power-law vs exponential growth of
 `A(n)`.

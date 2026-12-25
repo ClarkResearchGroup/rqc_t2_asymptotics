@@ -35,7 +35,7 @@ not just an index but a structural label of what kind of site attained it.
 COST.  `O(T_reach * n * 2^n)` per `(n, sector)` -- the wall is `2^n`
 memory/time, not the mixture (linear in `n-1` edges), matching
 `hypercube`/`cayley`/`random_regular`. `n=16` expected ~1-2 min per sector
-per the task brief.
+(estimated).
 
 Usage:
     python families/graphs/tree/exact_addstrong.py --n 4 6 8 10 12 14 16
@@ -81,7 +81,7 @@ def single_zero_label(n, site):
     """ `b_site(k) = ((1<<n)-1) ^ (1<<k)`, the label with exactly bit `k`
     clear. Same convention as `random_regular.exact_addstrong`. Bit `k` is
     graph VERTEX `n-1-k` (`shared/orbits.py` BIT CONVENTION), so `site` here
-    is a bit index; per-site rows carry the vertex separately (F-tree-3). """
+    is a bit index; per-site rows carry the vertex separately. """
     return ((1 << n) - 1) ^ (1 << site)
 
 

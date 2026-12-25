@@ -20,7 +20,7 @@ with the eigenbasis orthonormal in `L2(pi)` of `b`'s OWN PARITY BLOCK (`A7`),
 `G` is the normalised degree-1 Krawtchouk mode TIMES A TILT.  The tilt is `1` at
 `y = ybar` -- which is why the `L2(pi)` overlap with the plain linear mode tends
 to `1` while the POINTWISE values at the two extremes are off by `23%` at `q=2`
-(`working_notes.md`, 2026-08-30).  The tilt is the whole content of the form.
+(`working_notes.md`).  The tilt is the whole content of the form.
 
 `H` is the hub bit's back-reaction.  The hub is a FAST coordinate -- every gate
 touches it -- while the leaf weight is slow, so `H` is `O(1/n)` in the
@@ -330,7 +330,7 @@ def stage_parity(qs, ns):
     and it predicts the splitting decays like `q^-n`.
 
     `theory_working_notes.tex` records the splitting as "geometric with ratio ~0.53 per unit
-    `n`" at `q=2` and refutes upstream's `1/n^2`.  `q^-n` is the closed form for
+    `n`" at `q=2`, not `1/n^2`.  `q^-n` is the closed form for
     that `0.53`, and it is checked here at three `q` rather than one.
     """
     rows = []

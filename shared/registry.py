@@ -10,8 +10,8 @@ name.  `families/README.md` is the authoritative statement of that grid and of
 why the folder tree cannot carry it (a tree has one nesting order; the taxonomy
 has two axes).  This module is the executable half of the same table.
 
-WHY A REGISTRY AT ALL.  Upstream's `tools/eight_notions.py` contains
-
+WHY A REGISTRY AT ALL.  An earlier implementation hard-coded the menu of
+architectures inside one solver module:
     def architectures(n):
         out = {'linear': ..., 'circle': ..., 'complete': ..., 'star': ...,
                'brickwork': ...}
@@ -20,13 +20,10 @@ WHY A REGISTRY AT ALL.  Upstream's `tools/eight_notions.py` contains
         return out
 
 -- a hard-coded menu of six families, built eagerly, inside the module that
-defines what a convergence notion *is*.  Every consequence of that is on
-record: adding a family means editing a solver; the layer generators are
-duplicated in three other modules; and `perfect_matchings` is defined twice more
-elsewhere in the same repo.  `SOURCE_INVENTORY.md` section 6 lists it among the
-imports needing surgery, `CONVENTIONS.md` section 2 assigns the pieces, and this
-file is where the menu lands: as **data**, outside the solvers, keyed by
-coordinates.
+-- a hard-coded menu of families, built eagerly, inside the module that
+defines what a convergence notion *is*.  Then adding a family means editing a
+solver, and layer generators get duplicated across modules.  Here the menu is
+**data**, outside the solvers, keyed by coordinates.
 
 DEPENDENCY DIRECTION.  `shared/` must not import `families/`.  So this module
 holds the grid and the *dotted module path* of each family, and imports it
@@ -35,18 +32,13 @@ lazily on request; the family module is what supplies the callables
 table, and adding one is a data change plus a family folder -- never an edit to
 a solver.
 
-WHAT IS DELIBERATELY ABSENT.  Six of the seven cells are **declared but not
-implemented**, and asking for one raises.  Their destinations are settled but
-nobody is studying them, and porting code into an empty folder is how a repo
-acquires unmaintained code (`TASKS.md`, A2).  A declared-and-raising cell is
-worth more than a ported-and-rotting one: it names the family, fixes its
-coordinates, and says precisely what is missing.
+DECLARED AND ACTIVE.  `GRID` declares a family's coordinates and `ACTIVE` says
+that its module exists.  Asking for a declared family that is not active raises,
+naming exactly what is missing.
 
-PROVENANCE.  The *content* is adapted from `tools/eight_notions.py` of
-`graph_t2_simplified` (read-only) and from the graph constructors in its
-`tools/graphs.py`.  The *structure* is not adapted from anything -- upstream has
-no registry, and the schema here is `families/README.md`'s grid, which is ours.
-Upstream names are translated on the way in (`translate`), never propagated.
+PROVENANCE.  The *content* is adapted from an earlier implementation and its
+graph constructors.  The schema is `families/README.md`'s grid.  Other names for
+a family are translated on the way in (`translate`), never propagated.
 """
 
 import importlib
@@ -67,7 +59,7 @@ CONNECTIVITIES = ('path', 'cycle', 'complete', 'star', 'lps', 'hypercube',
 #: additive error differs by a factor rising from 2.6 at T=2 to 64 at T=12.  A
 #: different decay rate, not a different constant.  And it is silent: the wrong
 #: operator is row-stochastic, non-negative and has the same Haar limit, so
-#: every assert-oracle passes (correctness audit F3; `tests/test_layer_rules.py`
+#: every assert-oracle passes (`tests/test_layer_rules.py`
 #: pins it).  That is why a family must DECLARE its rule and why there is no
 #: default.
 LAYER_RULES = ('edge_averaged', 'alternating_disjoint',
@@ -89,9 +81,8 @@ LAYER_RULE_APPLIERS = {
 }
 
 #: `(connectivity, layer_rule) -> family folder`, relative to `families/`.
-#: The nine filled cells of a 6x3 grid; the empty ones are empty on
-#: purpose and adding to them is a deliberate decision, not a side effect of
-#: finding an architecture in a source repo.
+#: The filled cells of a connectivity-by-layer-rule grid; the empty ones are
+#: empty on purpose and adding to them is a deliberate decision.
 GRID = {
     ('path', 'edge_averaged'): 'graphs/path',
     ('cycle', 'edge_averaged'): 'graphs/cycle',
@@ -145,18 +136,17 @@ ACTIVE = frozenset({('complete', 'uniform_random_matching'),
                     ('clique_path', 'edge_averaged'),
                     ('star', 'alternating_disjoint')})
 
-#: Upstream and literature names -> our coordinates.  Translation happens once,
-#: here, on import; a source-repo name never propagates into our code or our
+#: Older and literature names -> our coordinates.  Translation happens once,
+#: here, on import; such a name never propagates into our code or our
 #: filenames.  `families/README.md` carries the same table in prose and is
 #: authoritative -- `tests/test_registry.py` checks the two agree with the
 #: folder tree, because an alias table that drifts is worse than none.
 #:
-#: NOTE the shape of the `brickwork` entry.  Upstream has ONE name for what we
-#: call two families, separated by a `periodic=True/False` keyword.  A single
+#: NOTE the shape of the `brickwork` entry.  One name is commonly used for what
+#: we call two families, separated by a `periodic=True/False` keyword.  A single
 #: alias would therefore have to pick one and silently discard the other, so
 #: both spellings are listed and the bare name is deliberately NOT an alias --
-#: `translate('brickwork')` raises rather than guessing.  This is the clearest
-#: single case of a source-repo name that does not survive translation.
+#: `translate('brickwork')` raises rather than guessing.
 ALIASES = {
     'linear': ('path', 'edge_averaged'),
     'path': ('path', 'edge_averaged'),
@@ -206,8 +196,8 @@ class FamilyNotImplemented(NotImplementedError):
     """ The cell is on the grid but has no code behind it -- on purpose.
 
     Distinct from `KeyError` (not a family at all) because the two want
-    different responses: an unknown name is a typo or an untranslated upstream
-    alias, while this is a deliberate scope decision recorded in `TASKS.md`.
+    different responses: an unknown name is a typo or an untranslated other
+    alias, while this is a deliberate scope decision.
     """
 
 
@@ -237,10 +227,10 @@ def module_name(cell):
 
 
 def translate(name):
-    """ An upstream or literature name -> our coordinates.
+    """ An older or literature name -> our coordinates.
 
     Raises on anything unlisted, including the bare name `brickwork`, which
-    upstream uses for two of our families at once.  Raising is the point: a
+    is commonly used for two of our families at once.  Raising is the point: a
     silent rename is how two names for one thing become two half-implementations
     of one thing, and a silent *guess* is worse.  Extend `ALIASES` when a new
     spelling turns up, and extend the table in `families/README.md` with it.
@@ -289,7 +279,7 @@ def load(cell, require=REQUIRED):
     The interface check is not ceremony.  `CONVENTIONS.md` section 3 fixes what
     a family supplies precisely so the shared layer can be written against a
     contract rather than against whichever family happened to exist first --
-    which is exactly how upstream's solvers ended up with perfect matchings
+    which is how solvers end up with perfect matchings
     baked in.  A family missing `routes()` in particular means no recorded value
     can say which route produced it.
     """

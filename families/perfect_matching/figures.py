@@ -22,17 +22,16 @@ THREE PANELS, and each is answering a different question.
       adds.  This is the panel that says *which* approximation costs what, and
       it is the ablation, not a decomposition after the fact.
 
-TWO THINGS THAT MUST SURVIVE BEING MADE PRETTY, both flagged by the Manager
-and both easy to lose:
+TWO THINGS THAT MUST SURVIVE BEING MADE PRETTY, both easy to lose:
 
   * **computed here vs inherited.**  Filled markers on a solid line are
     computed by this repo's own chains (`lumped.py`, gated in `phase13.py`).
-    Open markers on a dashed line are upstream's `ablation_results.json`,
+    Open markers on a dashed line are an earlier implementation's `ablation_results.json`,
     replotted, not recomputed.  The legend says so and so does the axis note.
     The two overlap at `n = 32, 64, 128`, where they agree to `1.1e-13` layers
     -- so on this figure the overlap points sit on top of each other, and if
     they ever visibly separate the figure is wrong.  That is the sanity check
-    the Manager asked for, made visual rather than remembered.
+    the figure owes, made visual rather than remembered.
   * **the n = 4 exception.**  The ladder is evaluated at the extremal row, and
       at `n = 4` the extremal row is NOT the argmax -- a weight-2 row wins by
       51.9% on the weak relative readout at T = 16.  So the ladder starts at
@@ -59,21 +58,21 @@ RESULTS = HERE/'results'
 #: Sizes we compute ourselves.  Upper end is the shell chain's, not the pair
 #: chain's: the ladder is evaluated at the extremal row, which is exactly what
 #: the shell chain carries.
-#: EXTENDED 2026-08-29 from 200 to 1024. The shell chain's real wall is
+#: The sizes run to 1024. The shell chain's real wall is
 #: `n = 1024` -- `C(n, n/2)` overflows float64 in `shell_reference` at 1280 --
 #: not the `n = 200` that was merely the largest size anyone had run. Five more
 #: sizes of OUR OWN exact curve is five more rungs of genuine comparison, and
-#: the overlap with upstream widens from three points to six.
+#: the overlap with the earlier ladder is six points rather than three.
 OURS = (8, 16, 24, 32, 40, 64, 96, 128, 160, 200, 256, 384, 512, 768, 1024)
 
-#: Upstream's ladder sizes, replotted only where they go beyond ours. Three of
+#: The earlier implementation's ladder sizes, replotted only where they go beyond ours. Three of
 #: these (256, 512, 1024) moved into the OVERLAP when `OURS` was extended, so
 #: they are no longer inherited-only -- and that is the point of the extension.
 INHERITED_ONLY = (2048, 4096, 8192)
 
 
 def collect():
-    """ `(ours, upstream)` as `{n: {rung: depth}}`, in layers. """
+    """ `(ours, inherited)` as `{n: {rung: depth}}`, in layers. """
     ours = {}
     for n in OURS:
         L = LD.ladder(n)
@@ -104,7 +103,7 @@ def stage_ladder():
                          for r in LD.RUNGS)
     # E0 quoted SEPARATELY from the worst rung.  They are two different
     # numbers -- 1.1e-13 on the exact curve, 2.4e-8 driven by n=32 on the
-    # approximating rungs -- and the Manager's sanity check is against the
+    # approximating rungs -- and the sanity check is against the
     # first.  Collapsing them into one figure caption would quietly restate
     # a weaker claim under the stronger claim's number.
     worst_e0 = max(abs(ours[n][LD.RUNGS[0]] - up[n][LD.RUNGS[0]])

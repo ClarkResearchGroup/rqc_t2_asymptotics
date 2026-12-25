@@ -1,6 +1,6 @@
 # ttnlev: exact hanging subtrees through a level-by-level tensor network
 
-Code: `ttnlev_lib.py`, `ttnlev_ladder.py`, `ttnlev_summary.py`, `ttnlev_fetch.sh`. Data: `results/ttnlev_*.jsonl`.
+Code: `ttnlev_lib.py`, `ttnlev_ladder.py`, `ttnlev_summary.py`. Output (not tracked): `results/ttnlev_*.jsonl`.
 
 **Method.** A height-L block is a complete subtree in the swap-symmetric sector V_L ⊂ C²⊗Sym²(V_{L−1}). V_0..V_3 are exact (1806 states at height 3). The canopy cut at LCA level ≤ L is solved on C²⊗Sym²(child); L = 4 uses the full V_3. The child's reduced density matrix gives its k dominant states, whose symmetric products form the next candidate (to L = 10). The root uses the same ladder with bottom potential 2(1 − a₂), the twisted edge and no symmetry. Each λ_L is a Ritz value, hence an upper bound. L ≤ 3 reproduces `engine.py` to 1e-11.
 
@@ -16,5 +16,3 @@ Code: `ttnlev_lib.py`, `ttnlev_ladder.py`, `ttnlev_summary.py`, `ttnlev_fetch.sh
 | 8 | 0.931722629114 | 2.812058(1) | 0.849707744421 | 2.165377(1) |
 
 All agree with the README within 2σ.
-
-Word count: 249 words of prose (tables and file list excluded).

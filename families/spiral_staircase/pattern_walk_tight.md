@@ -2,8 +2,8 @@
 
 Family: the star (hub 0, leaves 1..n-1), one Haar gate per layer on spoke (0, 1 + t mod (n-1)).
 T counts gates, and a period is n-1 gates. Equivalent up to output relabeling: the helix,
-where gate t acts on ring bond t mod n. Steps follow `PATTERN.md` S1-S9. Status as of
-2026-12-13. Tags: [D] derived (formal), [N] numerical exact, [F] fitted, [C] conjectured
+where gate t acts on ring bond t mod n. Steps S1-S9 follow
+`notes/process/PATTERN.md`; its assumption labels A1-A7 are used below. Tags: [D] derived (formal), [N] numerical exact, [F] fitted, [C] conjectured
 closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
 
 ## S1. Set up
@@ -15,9 +15,9 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
 
 ## S2. Exact data
 - **done.** Dense 2^n, all nine notions: q=2 n<=12, q=3 n<=12. Helix single-row
-  propagation: q=2 n<=30 for rows 0 and (1<<n)-2. No symmetry lumping (only Z_{n-1}).
-- **done.** Local-rate test. The weak notions are flat. The strong notions drift: a band
-  (mixed sector, mu_2 -> mu_1), sent to S6.
+  propagation: q=2 n<=30 for rows 0 and (1<<n)-2. No symmetry reduction (only Z_{n-1}).
+- **done.** Local-rate test. The weak notions are flat. The strong notions drift: a band of
+  nearly degenerate modes (mixed sector, mu_2 -> mu_1), treated in S6.
 - **done.** q=3 helix rows n=13..24, for row 0 (same sector) and the probe row (mixed sector).
 
 ## S3. Worst label [N]
@@ -36,7 +36,7 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
   label 0 (same sector) and at the single-non-identity labels (mixed sector).
 
 ## S4. Structure
-- **done [D].** Branch (a): free fermions. In the Walsh/permutation basis every gate is
+- **done [D].** Free fermions. In the Walsh/permutation basis every gate is
   lim exp(beta X), with X = -n_b + w M c_b quadratic and X^2 = -X, so the helix kernel
   is Gaussian.
 - **done [N].** The two-wall block's eigenvalues equal products of distinct single-wall
@@ -57,8 +57,8 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
     Power 1 = sqrt(c_1) times E_pi|u| -> const [D, as on the cycle].
   - strong relative: R_1(probe) max|f| ~ q^(2n)/n^4. The fit gives base ln 9 = 2.197 at q=3
     (q=2: 1.42 vs ln 4 = 1.386). The base is 1/pi(extreme column) per site; the n^-4 is [F].
-  - strong additive: A ~ e^(0.47 n) with an additive readout. PATTERN sends this to the
-    front branch.
+  - strong additive: A ~ e^(0.47 n) with an additive readout. This is handled
+    through the spreading of the operator front (S7).
 
 ## S6. Mode count
 - Same sector, label 0. D_2 -> 0 (0.12 at n=20, q=2), but |c_2/c_1| is 1e-3..1e-2

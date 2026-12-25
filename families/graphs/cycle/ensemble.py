@@ -9,11 +9,11 @@ i.i.d. across depth, so the depth-`T` kernel is the `T`-th power of the one-laye
 kernel.
 
 THE RULE IS `edge_averaged`, AND THE FAMILY IT IS NOT IS
-`brickwork/periodic_boundary`.  Those two cells of `families/README.md`'s grid
+`brickwork/periodic_boundary`.  Those two families of `families/README.md`'s grid
 sit on **the same connectivity** and are different ensembles: this one draws
-gates sequentially and i.i.d., the brickwork cell applies alternating disjoint
-layers.  Same row of the grid, different cell, and nothing weaker than a shared
-cell licenses reusing code across them.  `phase0.py` stage `teeth` runs that
+gates sequentially and i.i.d., the brickwork family applies alternating disjoint
+layers.  Same row of the grid, different family, and nothing weaker than a shared
+ensemble licenses reusing code across them.  `phase0.py` stage `teeth` runs that
 substitution as a deliberate corruption and records the margin, so the claim is
 a number for this family and not an inherited warning.
 
@@ -49,8 +49,8 @@ the only normalisation difference against `graphs/path` as well: both are
 one-gate rules, but the path averages over `n-1` edges and the cycle over `n`,
 so a layer of the cycle moves a given edge less often at the same `n`.
 
-Aliases: upstream calls this family `circle` (`families/README.md`).  The
-upstream name is translated on import by `shared.registry.translate` and is
+Aliases: this family is also called `circle` (`families/README.md`).  That
+name is translated on import by `shared.registry.translate` and is
 never propagated into code or filenames here.
 """
 
@@ -64,7 +64,7 @@ def edges(n):
     """ The `n` edges of the closed ring, as sorted pairs.
 
     Periodic, not open: `(n-1, 0)` is present, and deleting it would make this
-    `graphs/path`, a different cell of the grid.
+    `graphs/path`, a different family of the grid.
 
     `n >= 3` is required rather than `n >= 2`.  At `n = 2` the ring would list
     the edge `(0,1)` twice and the "mixture over `n` edges" would be a mixture

@@ -184,7 +184,7 @@ def test_per_mode_numbers_are_basis_dependent_but_the_projector_is_not():
 
 # ------------------------------------------------------------------ (6)
 # `additive_strong`'s slope `b(n)`, derived.  Four claims, each with its own
-# way of being wrong, added 2026-09-01 when `b` moved `[F] -> [D]`.
+# way of being wrong.  `b` is tagged `[D]` (derived), not `[F]` (fitted).
 @pytest.mark.parametrize('q,ns', [(2, (32, 44, 48)), (3, (24, 32)),
                                   (4, (20, 24)), (5, (16, 20))])
 def test_tunnelling_splitting_matches_eigh_where_eigh_can_see_it(q, ns):

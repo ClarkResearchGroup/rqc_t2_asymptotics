@@ -1,69 +1,73 @@
-# Row of cliques (`graphs/clique_path`)
+# Row of cliques
 
-**Status:** ensemble + `S_k^m`-lumped exact route (`lumped.py`, direct tensor
-contraction on the orbit coordinate) + dense reference (`exact_addstrong.py`)
-+ tests. `additive_strong` `T_reach(1e-3)` recorded for every instance in
-`routes()` -- see `working_notes.md` for the table.
-`shared.registry.load(('clique_path', 'edge_averaged'))` resolves: the cell
-is in `GRID` and `ACTIVE`. Spectral gap: exact on the occupancy chain, min-cut
-bounds and a `k -> infinity` form, `theory.tex` `sec:cpgap` (2026-11-02). `m = 2` is
-`K_{2k}`, so the rows `(2,k)` are `graphs/complete`.
+**Ensemble.** `n = m k` qubits form `m` cliques of size `k` (`m, k >= 2`);
+consecutive cliques are joined by a complete bipartite graph. This is the path
+`P_m` with each vertex blown up into the clique `K_k`: `m C(k,2) + (m-1) k^2`
+edges, degree `2k-1` in the two end cliques and `3k-1` inside. One step (layer)
+draws a single edge uniformly at random and applies one Haar-random two-site
+gate, so a step is one gate and `T` steps are `T/n` gates per site.
 
-## Definition
+The family has high degree but one-dimensional geometry. `k -> infinity` at fixed
+`m` gives a chain of complete graphs, `m -> infinity` at fixed `k` a path of
+all-to-all patches. `m = 2` is the complete graph `K_2k`.
 
-Fix `m >= 2` cliques of size `k >= 2` (`n = m*k` qubits). Clique `c` owns
-sites `c*k .. c*k+k-1`; consecutive cliques `c`, `c+1` are joined by a
-complete bipartite graph. Edges: `m` cliques each complete on `k` sites
-(`C(k,2)` each) plus `m-1` bipartite blocks (`k^2` each), total
-`m*C(k,2) + (m-1)*k^2`. Degree `2k-1` at the two end cliques, `3k-1` in the
-interior. This is the blow-up of the path `P_m` by the clique `K_k`.
+## Results
 
-`LAYER_RULE = edge_averaged`: one edge drawn uniformly per layer, one Haar
-two-site gate, same rule as `complete`/`star`/`path`/`cycle`/`prism`/`lps`/
-`hypercube`/`cayley`/`random_regular`/`tree`.
+No asymptotic depth formula is given for this family. What exists:
 
-## Why this family
+**Spectral gap**, exact for finite `(m,k)`, with a formal `k -> infinity` form
+`R = n(1 - lambda_1) -> m lambda_min(B) / (3m/2 - 1)`; see [theory.tex](theory.tex).
+For example `(3,64)` has `R = 1.11812` against the limit `1.12294`.
 
-`families/README.md`'s degree x locality 2x2 had three corners filled before
-this one: `complete`/`star` (high degree, not local), `path`/`cycle` (low
-degree, local), `hypercube`/`lps`/`random_regular` (high degree, not
-geometrically local). This is the fourth: **high degree, geometrically
-local** -- a 1D chain of `m` mean-field blocks of size `k`. `k -> infinity`
-at fixed `m` gives a chain of complete graphs; `m -> infinity` at fixed `k`
-gives a path of mean-field patches. It is the high-degree, shallow-lightcone
-foil to the low-degree, deep-lightcone question `graphs/tree` studies.
+**Strong additive depth per site**, `T/n` at `eps = 1e-3`, `q = 2`, exact. A
+*label* is one bit per site, indexing the second-moment chain: `b = 0` in the
+same-sign sector, a single 0 bit in an end or an interior clique in the mixed
+sector.
 
-## `n` vs `(m, k)`
+| `(m,k)` | `n` | same, `b = 0` | mixed, end | mixed, interior |
+|---|---|---|---|---|
+| (2,2) | 4 | 5.919 | 6.948 | |
+| (3,3) | 9 | 7.889 | 11.073 | 10.479 |
+| (4,4) | 16 | 8.008 | 13.292 | 12.274 |
+| (5,5) | 25 | 8.171 | 15.124 | 13.226 |
+| (6,6) | 36 | 8.363 | 16.688 | 14.399 |
+| (7,7) | 49 | 8.522 | 18.082 | not computed |
+| (2,4) | 8 | 7.316 | 9.639 | |
+| (4,2) | 8 | 10.177 | 13.663 | 12.601 |
+| (3,5) | 15 | 7.379 | 11.646 | 11.055 |
+| (5,3) | 15 | 9.147 | 15.563 | 13.497 |
+| (2,8) | 16 | 6.822 | 10.810 | |
+| (8,2) | 16 | 13.906 | 24.407 | 19.644 |
 
-Every function takes `n` (project convention), resolving `(m, k)` via
-`ensemble.resolve(n, m=None, k=None)`: both given are checked; one given
-forces the other; neither given uses the default grid (`k0 = round(sqrt(n))`,
-then the divisor of `n` closest to `k0`, ties toward the larger `k`). Two
-`(m,k)` pairs can share one `n` (e.g. `(2,4)` and `(4,2)`, both `n=8`) and are
-DIFFERENT graphs -- pass `m=`/`k=` explicitly for a specific aspect ratio.
+The mixed end value is the largest in every row. The depth depends on the aspect
+ratio `(m,k)`, not only on `n`.
 
-## Symmetry and the exact route
+## Assumptions and range
 
-The edge set is invariant under `S_k^m` (independently permute the `k` sites
-within each clique) -- `ensemble.sk_generators`. Per lem:equivariance item 3
-this lumps the row from a query label `b` onto `Stab_{S_k^m}(b)`'s label
-orbits:
-
-  - `b = 0`: orbits are the per-clique weight vectors, `(k+1)^m` states.
-  - `b` single-zero in clique `j`: orbits are `(w_c)_{c != j}` times the
-    special site's own bit and the weight of clique `j`'s other `k-1` sites,
-    `(k+1)^{m-1} * 2k` states.
-
-Both counts are polynomial in `n`. `lumped.py` builds the two chains as
-DIRECT TENSOR CONTRACTIONS on this coordinate (no label enumeration), so the
-reach is the same at every `(m,k)` in `routes()`, `(7,7)` (`n=49`) included --
-`shared.orbits.stab_orbits`/`build_lumped_chain` (label enumeration, `n <~
-26`) is used only to validate the direct route, not to run it.
+- Exact data: `(m,k)` up to `(7,7)`, `n = 49`.
+- The labels are chosen: exhaustive searches at `(3,3)` and `(2,4)` confirm that
+  the slowest labels are `b = 0` (same-sign) and a single 0 bit in an end clique
+  (mixed). Larger sizes assume it.
 
 ## Files
 
-`ensemble.py` -- graph, layers, `S_k^m` generators, `routes()`. `lumped.py`
--- the direct-tensor-contraction chain build, propagation, and validation
-against both the dense route and the generic `shared.orbits` route.
-`exact_addstrong.py` -- the dense `2^n` reference (`n <= 20`).
-`tests/test_clique_path_ensemble.py` -- structural tests.
+- `ensemble.py`: the graph, layers, symmetry generators, the list of `(m,k)`.
+  Two pairs can share `n`; pass `m=` and `k=` to choose.
+- `lumped.py`: exact chain reduced by the symmetry `S_k^m`; `(k+1)^m` states for
+  `b = 0`, `2k (k+1)^(m-1)` for a single-0 label.
+- `exact_addstrong.py`: dense `2^n` reference, `n <= 20`.
+- `theory.tex`: spectral gap. `theory_working_notes.tex`: symmetry and construction.
+- `optimizations.md`: numerical methods. `working_notes.md`: chronological record.
+
+## Running
+
+From the repository root:
+
+```
+python -m pytest tests/test_clique_path_ensemble.py
+python families/graphs/clique_path/lumped.py one 3 3     # one instance (m, k)
+python families/graphs/clique_path/lumped.py battery     # all instances; long
+```
+
+The `(7,7)` curves take minutes each. Output goes to `results/`, which is not
+tracked.

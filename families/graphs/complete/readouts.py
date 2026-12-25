@@ -63,7 +63,7 @@ def curves(n, q=2, sector='same', h=0, eps_stop=1e-12):
 
     Support and the ratio follow `phase1.row_curve` -- structural support on the
     log reference, quotient by log SUBTRACTION, `DynamicRangeExceeded` above
-    `n ~ 2470` (SP2-a).  The diagonal entry goes the same way: at `n = 2500`,
+    `n ~ 2470`.  The diagonal entry goes the same way: at `n = 2500`,
     `Pi[ib]` is `0.0` and the old `w[ib]/Pi[ib]` returned `inf` or `nan`
     depending on the numerator's own underflow.
     """

@@ -112,7 +112,7 @@ def test_row_stochasticity_survives_the_plant():
 
 
 def test_absolute_drift_catches_what_the_pi_max_norm_passes():
-    """ THE REASON THE GUARD EXISTS AT ALL (audit C18/F33).
+    """ THE REASON THE GUARD EXISTS AT ALL.
 
     The stationarity and detailed-balance residuals divide by `pi.max()`; the
     drift divides by nothing and the deviation starts at `1/pi[start]`.  So a
@@ -138,9 +138,9 @@ def test_absolute_drift_catches_what_the_pi_max_norm_passes():
 
 
 def test_neither_drift_form_can_replace_the_other():
-    """ The correction C18 made to its own recommendation, in both directions.
+    """ Why the two forms are not interchangeable, in both directions.
 
-    The brief for this task said to install `|<pi,u>|/max|u|` *because* the
+    It is tempting to install `|<pi,u>|/max|u|` *because* the
     absolute form expires -- treating the two as one guard with a better
     normalisation.  They are not.  `abs` carries the `1/pi[start]`
     amplification and decays with the deviation; `rel` gives part of the
@@ -189,7 +189,7 @@ def test_neither_drift_form_can_replace_the_other():
 
 @pytest.mark.parametrize('eps', [1e-3, 1e-6])
 def test_the_guard_is_dead_if_taken_after_the_reprojection(eps):
-    """ F32, as a test rather than a sentence: post-projection the same sum is
+    """ As a test rather than a sentence: post-projection the same sum is
     `(sum pi - 1)(1 - <pi,u>)`, so with `sum pi = 1` it is identically zero on
     a corrupted chain, at every depth.  This is the check that must NOT be
     installed, pinned so it cannot be reinstalled by accident.

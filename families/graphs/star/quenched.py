@@ -33,7 +33,7 @@ Labels: site k is bit n-1-k, hub = site 0 = MSB.  'mixed': bit 1 = identity
 Pauli.  q = 2.  Seeds 0,1,2; word of seed s at size n is
 np.random.default_rng([20261213, s, n]).integers(1, n, size=Tcap).
 
-CLI (big runs go to the group computer; see run_quenched.sh there):
+CLI (the dense runs are expensive at large n):
     quenched.py a1                      n = 4, 5 transposition gate (local)
     quenched.py dense N SEED            fixed-word dense, one (n, seed)
     quenched.py row N SEED LABEL        one single row, forward prefix

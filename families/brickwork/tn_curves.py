@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 Depth curves off the matrix-product route, and the paper's closed form checked
-against them.  **STAGING LOCATION**, same argument as `curves.py`: both cells
-need it and both cells are one owner's.
+against them.  **STAGING LOCATION**, same argument as `curves.py`: both families
+need it.
 
 `families/brickwork/tn.py` is the engine; this file is what a caller runs.  It
 does four things and they are deliberately separate:
@@ -11,12 +11,12 @@ does four things and they are deliberately separate:
   1. `diagonal_curve` -- the exact `eps_diag(b, T)` curve for ONE label, at any
      `n` the engine reaches.  **This is the paper's brickwork experiment**: its
      50-qubit figure is one fixed label evolved, not a max over `2^n` of them
-     (`_agents/archivist/brickwork-upstream-2026-08-30.md` section 2).
+     (arXiv:2510.23726).
   2. `max_over_wall_classes` -- the max over a REPRESENTATIVE SET, for the
      sizes where the leader claim can still be tested rather than assumed.
   3. `paper_model` -- `f(n, q, eps) = alpha (ln n - ln eps) + beta` with the
-     closed forms from `theory/sources/belkin_2designs.tex`
-     eq. `brickwork_alpha` / `brickwork_beta`.  The open cell's
+     closed forms of Belkin, Allen, Clark (arXiv:2510.23726),
+     eq. `brickwork_alpha` / `brickwork_beta`.  The open chain's
      `theory_working_notes.tex` asks, among its open questions, whether *"the
      paper's semi-empirical f ... has [been] checked against this data"*; this
      is the function that checks it.
@@ -32,7 +32,7 @@ WHAT THE NUMBER IS, STATED ONCE.  `eps_diag(b, T) = K^T(b,b)/K_Haar(b,b) - 1`.
 It is **exact** (up to the reported truncation), it is a **lower bound** on
 `relative_weak`, and it equals `relative_weak` under two claims that are `[V]`
 and not proved: the diagonal collapse (`max_{b,a} = max_b diag`, verified
-`n = 4..12` in both cells) and the cell's dominant-label claim.  Every record
+`n = 4..12` in both families) and the family's dominant-label claim.  Every record
 this module writes carries `notion: 'eps_diag'` and not `'relative_weak'`, and
 the two claims are named in the record rather than in a comment.
 """
@@ -166,7 +166,7 @@ def reach_record(rows, eps_targets=EPS_TARGETS):
     """ Depth-to-reach at every target, straight and same-parity.
 
     Both are reported for the reason `curves.depth_to_reach` gives: the open
-    cell's two half-layers have different gate counts, so the exact curve is a
+    family's two half-layers have different gate counts, so the exact curve is a
     two-phase geometric and a straight interpolation across a parity boundary
     is biased by up to half the sawtooth. Differencing them shows the size of
     the bias instead of assuming it small.
@@ -221,7 +221,7 @@ def label_class(n, b, sector='same', periodic=False):
     not cover)`.  For `T >= 1` the whole ROW `K^T(b, .)` depends on `b` through
     this and nothing else, EXACTLY -- measured
     `|K^T(b,.) - K^T(b',.)|_max = 0.0e+00` for every pair in a class, both
-    sectors, `n = 6..11`, `T = 1..12`, both cells.
+    sectors, `n = 6..11`, `T = 1..12`, both families.
 
     The invariant is SECTOR-DEPENDENT -- see `BOND_INVARIANT`.  A covering layer
     of Haar gates forgets everything about its pair except the one function of
@@ -274,7 +274,7 @@ def class_representatives(n, sector='same', periodic=False):
     mixed `00` for 0 and `11` for 1.  At odd `n` on the open chain the idle
     trailing site takes BOTH values, because it is part of the invariant --
     emitting only `0` there covers half the classes and silently understates any
-    max over it, which is what this function did until 2026-08-30.
+    max over it.
     """
     m = n//2
     pair = {'same': ((0, 0), (0, 1)), 'mixed': ((0, 0), (1, 1))}[sector]
@@ -327,10 +327,10 @@ def competitor_labels(n, ens=None, max_walls=2):
 
     The set, and why each part is in it:
 
-    * the cell's own claimed leader, and **the other cell's** -- `[1 0 ... 0 1]`
-      and all-zeros -- so each cell is always run against the label that beats it
+    * the family's own claimed leader, and **the other family's** -- `[1 0 ... 0 1]`
+      and all-zeros -- so each family is always run against the label that beats it
       on the other boundary condition;
-    * every weight-1 and weight-2 label: `O(n^2)`, and it is where both cells'
+    * every weight-1 and weight-2 label: `O(n^2)`, and it is where both families'
       leaders live and where the slow modes localise;
     * the all-ones and alternating labels, because the ALTERNATING label is the
       measured argmax at `T = 1` (`_tn_driver.CLAIM_MIN_T`), so it is the one
@@ -416,7 +416,7 @@ def max_over_labels(ens, n, q=Q, sector='same', trunc=None,
         has been retired, so the rule needs a truncation test on top, and a
         missing one turns a max silently into a lower bound.
 
-    The depth is taken from the cell's own claimed leader unless given.  The
+    The depth is taken from the family's own claimed leader unless given.  The
     max is over `|eps|` -- the notion is `max |K/H - 1|`, so a large NEGATIVE
     deviation counts, and a signed max would miss it.
     """
@@ -615,7 +615,7 @@ def notions_over_classes(ens, n, q=Q, trunc=None, eps_stop=EPS_STOP,
     toward certifying a design that has not been certified.  `ens.a1_holds(T)`
     is the predicate and it has no default.
 
-    The periodic cell's `strong_notions_rescued_by_shift` says a max-over-labels
+    The periodic chain's `strong_notions_rescued_by_shift` says a max-over-labels
     functional is unaffected there even at even depth.  It is recorded as a
     separate field rather than used to relax the licence, because it is a
     property of the FUNCTIONAL and the licence is a property of the ensemble --
@@ -666,7 +666,7 @@ def notions_over_classes(ens, n, q=Q, trunc=None, eps_stop=EPS_STOP,
 
 # -------------------------------------------------------- the paper's model
 def periodic_band(n, q=Q):
-    """ **The periodic cell's closed form: the WHOLE curve, not just a depth.**
+    """ **The periodic chain's closed form: the WHOLE curve, not just a depth.**
 
     Returns `[(lambda_k, C_k), ...]` over the contributing modes, so that
 
@@ -727,13 +727,13 @@ def periodic_curve(n, q=Q, T=None):
 
 
 def periodic_depth(n, q=Q, eps=1e-2, mode='full'):
-    """ The `eps`-design depth in LAYERS for the periodic cell.
+    """ The `eps`-design depth in LAYERS for the periodic chain.
 
     `full`
         invert the band sum numerically.  **Residual against measurement:
         `|T - f| <= 0.0009` layers over `n = 6..40`, `q = 2, 3`,
         `eps = 1e-2 .. 1e-6`** -- four orders of magnitude tighter than the
-        Belkin manuscript's open-chain form manages on its own cell.
+        Belkin manuscript's open-chain form manages on its own family.
     `leading`
         the `k = 1` term alone, which is the analogue of what the manuscript
         writes for the chain:
@@ -755,10 +755,10 @@ def periodic_depth(n, q=Q, eps=1e-2, mode='full'):
     factor of two; and note the amplitude grows like `n^2` here against the
     chain's `n`, so the ring's form carries `2 ln n` where the chain's carries
     `ln n`.  That is not a typo and it is the substantive difference between the
-    two cells' forms.
+    two families' forms.
 
     Applies to `relative_weak` as well as `anticoncentration`, because the two
-    are equal exactly on this cell for `n >= 6` (`theory.tex`, Claim on
+    are equal exactly on this family for `n >= 6` (`theory.tex`, Claim on
     `anticoncentration = relative_weak`).  **`n = 4` is the exception** and the
     form is not claimed there.
     """
@@ -784,13 +784,13 @@ def periodic_depth(n, q=Q, eps=1e-2, mode='full'):
 def paper_model(n, q=Q, mode='entangled_boundaries'):
     """ `(alpha, beta)` of `f(n, q, eps) = alpha (ln n - ln eps) + beta`.
 
-    Transcribed from `theory/sources/belkin_2designs.tex`, equations
+    Transcribed from Belkin, Allen, Clark (arXiv:2510.23726), equations
     `eq:brickwork_alpha` and `eq:brickwork_beta` (the `entangled_boundaries`
     mode) and the unlabelled pair in the anticoncentration section that
     *"differ ... only slightly, in the numerator of beta"* (the `collision`
     mode).  **Open boundary conditions only** -- the paper says the periodic
     case follows "by a similar strategy" and does not carry it out, so there is
-    no published form for that cell and `mode` has no periodic entry.
+    no published form for that family and `mode` has no periodic entry.
 
         alpha = 1 / ln[ (q^2+1) / (2 q cos(pi/n)) ]
         beta  = 1 + alpha ln[ N(n,q) / D(n,q) ]
@@ -800,7 +800,7 @@ def paper_model(n, q=Q, mode='entangled_boundaries'):
         D     = n^2 [q^8 - 2(q^4-1) q^2 cos(2 pi/n) - 1]
                 + n [4 q^4 cos(4 pi/n) - 4 q^4]
 
-    Note `1/alpha = ln(1/sqrt(lambda_1))` with `lambda_1` the cell's own
+    Note `1/alpha = ln(1/sqrt(lambda_1))` with `lambda_1` the family's own
     `predicted_period_lam1`: `lambda_1 = [(p-r) cos(pi/n)]^2` and
     `p - r = 2q/(q^2+1)`, so `sqrt(lambda_1) = 2q cos(pi/n)/(q^2+1)`.  **The
     paper's alpha and this repo's independently-verified closed-form gap are the

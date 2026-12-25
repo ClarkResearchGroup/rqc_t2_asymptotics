@@ -9,19 +9,17 @@
 \newtheorem{definition}[proposition]{Definition}
 \newtheorem{remark}[proposition]{Remark}
 
-\title{LPS graphs: Empirical Formulas and Assumptions}
+\title{LPS graphs: assumption checks (working notes)}
 \date{}
 
 \begin{document}
 \maketitle
 
-%% ===================================================================
-%% Family-specific theory.  SCOPE RULE: only what is true of THIS
-%% family.  Notation is fixed in theory/convergence_notions.tex Sec 1.
-%% Status tags: [V] verified / [D] derived / [F] fitted / [I] imported.
-%% ===================================================================
+\noindent Assumption checks for this family only. Notation follows
+\texttt{theory/convergence\_notions.tex}. Tags: [V] verified, [D] derived, [F] fitted,
+[I] imported.
 
-\section{Assumption audit (\texttt{PATTERN.md} step 8)}
+\section{Assumption audit (\texttt{notes/process/PATTERN.md}, step 8)}
 \label{sec:assumptions}
 
 Family: $X^{5,3}=\mathrm{Cay}(\mathrm{PGL}(2,3),S)$, $|S|=6$, $\mathrm{PGL}(2,3)\cong
@@ -55,7 +53,7 @@ what is specific to LPS is recorded explicitly below rather than assumed.
 \subsection*{A1, A1$''$ --- free at every depth, via A2}
 
 \textbf{[DERIVED].} Layers i.i.d.\ $\Rightarrow$ the layer word is a palindrome
-in distribution at \emph{every} depth (Lemma~\ref{lem:palindrome}(3) of
+in distribution at \emph{every} depth (Lemma~\texttt{lem:palindrome}(3) of
 \texttt{convergence\_reductions.tex}), which gives \textbf{A1} unconditionally
 (``A2 implies it, so A2 is sufficient'', \S3). A layer of independent Haar
 gates on disjoint supports always has a PSD one-layer $\Delta$
@@ -134,14 +132,14 @@ reachable at $n=24$), so it is marked \textbf{[GUARD]} rather than
 x,\sigma xs)$ carries edges to edges for every $\sigma\in\mathrm{PGL}(2,3)$, and
 the edge-averaged layer measure (uniform over the $72$ edges, one Haar letter)
 is carried to itself by the induced action, so
-Lemma~\ref{lem:equivariance}'s hypothesis (``the layer measure is
+Lemma~\texttt{lem:equivariance}'s hypothesis (``the layer measure is
 $G$-invariant'') holds for $G_0=\mathrm{PGL}(2,3)$, order $24$, acting
 transitively on the $24$ vertices. (The full automorphism group
 $\mathrm{Aut}(X^{5,3})$ may be strictly larger than $G_0$ --- any
 $\mathrm{Aut}(\mathrm{PGL}(2,3),S)$-symmetry of the generating set extends the
 left-regular action --- but that extension is not computed here and nothing
 below needs it; $G_0$ alone already licenses both reductions.) Under A3, A5
-(established above) and A7 (guarded above), Lemma~\ref{lem:equivariance}
+(established above) and A7 (guarded above), Lemma~\texttt{lem:equivariance}
 applies with $G=G_0$:
 \begin{itemize}
   \item \textbf{Outer reduction} (item 2): $\vec b\mapsto u_T(\vec b,\vec b)$ is

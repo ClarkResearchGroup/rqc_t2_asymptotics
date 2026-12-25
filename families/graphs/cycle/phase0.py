@@ -25,10 +25,8 @@ Phase 0b names "an edge-averaged mixture over the same edges", which is
 `perfect_matching`'s wrong rule and is this family's RIGHT rule -- running it
 here would be a no-op and the stage would pass while testing nothing.  The wrong
 rule on the ring is `alternating_disjoint`, i.e. `brickwork/periodic_boundary`,
-the other cell of `families/README.md`'s grid on this connectivity.  (The path
-Implementer filed the same defect for `graphs/path`; it is the same defect, and
-it is inert on four of the seven cells.  Recorded again here because a defect
-report with two independent sightings is a different object from one with one.)
+the other family of `families/README.md`'s grid on this connectivity.  (The same
+defect occurs for `graphs/path`.)
 
 **That corruption needs an even `n` and this is a fact about the ring, not about
 the code.**  A periodic brickwork is a proper 2-colouring of the cycle's edges,
@@ -45,12 +43,12 @@ EXEMPTIONS, written down rather than skipped (`PATTERN.md` rule 17).
     row to deviate from and no tail being read.*  This is the exemption
     section 0.8 rule 5 uses as its worked example.
 
-THE CAP.  `shared/budget.py` enforces it in process.  The cap is 600 s for the
-overnight shift by explicit user decision; this file predicts and runs in
+THE CAP.  `shared/budget.py` enforces it in process.  The cap is 600 s; this
+file predicts and runs in
 seconds, and the prediction covers **every** stage that builds an oracle, not
-just `PLAN` -- the path Implementer's first run blew the cap because the
-prediction modelled the gate stage and the expensive stage was a different one.
-`_oracle_calls` is that fix, inherited as a design rather than as code.
+just `PLAN` -- a run can blow the cap when the
+prediction models the gate stage and the expensive stage is a different one.
+`_oracle_calls` handles that.
 """
 
 import json
@@ -286,7 +284,7 @@ def stage_oracles(verbose=True):
             # Detailed balance of `K^T` itself (not of the edge kernel): A6 for
             # THIS family at THIS depth.  `shared.kernels.assert_reversible`
             # takes no n, no layer word and no depth, so it cannot answer this
-            # (audit F21) -- computed here rather than delegated.  A6 matters
+            # -- computed here rather than delegated.  A6 matters
             # here for the same reason it does on the path: i.i.d. layers make
             # the depth-T word a single repeated letter, hence a palindrome.
             pis = ([K.stationary(n, q, 'same', p) for p in (0, 1)]
@@ -365,7 +363,7 @@ def stage_teeth(verbose=True):
                               f'{"CAUGHT" if rec["caught_on_diagonal"] else "MISSED"}')
 
     # A tooth for the OTHER gate in this file: the `T -> infinity gives Haar`
-    # check of `stage_oracles`.  The corruption is the auditor's C1 Class 3 --
+    # check of `stage_oracles`.  The corruption is --
     # the stationary/trace measure standing in for the Haar row, this project's
     # most-repeated error class -- and every check on the PROPAGATION passes it.
     for sector in K.SECTORS:

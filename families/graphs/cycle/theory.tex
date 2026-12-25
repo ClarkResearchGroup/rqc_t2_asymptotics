@@ -8,39 +8,29 @@
 \providecommand{\Err}{\operatorname{Err}}
 \providecommand{\eps}{\varepsilon}
 \providecommand{\TVD}{\operatorname{TVD}}
-\providecommand{\ditto}{\ensuremath{''}}
+\setlength{\emergencystretch}{3em}
 
-\title{Cycle graph (\texttt{graphs/cycle}): statement of results}
+\title{Cycle graph (\texttt{graphs/cycle}): asymptotic formulas}
 \date{}
 
 \begin{document}
 \maketitle
 
-%% ===================================================================
-%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
-%% before editing.  Section 1 is the table, Section 2 the boxes,
-%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
-%% ranges and status belong in Section 4, never beside a box.
-%%
-%% An empty subsection is an empty subsection.  Do not fill it with a
-%% description of what is missing.  One formula keeps a symbol
-%% unevaluated by design: the ln(1/eps) >> n limit of additive strong
-%% (Section 2.4), whose E_pi|u_1^mix| has no closed form or limit -- a
-%% derived result, not a gap, and it is not filled in either.
-%%
-%% The additive-strong constants of Sections 1-2 are EMITTED by
-%% wall_front.front_constants(q) into reference/front.json.
-%% ===================================================================
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
 \noindent
-\texttt{LAYER\_RULE = edge\_averaged}: one layer draws one edge and applies
-one gate, so the layer count \emph{is} the gate count. Depths below are in
-\textbf{layers}. The unit comparable across geometrically local families is
-\textbf{gates per site}, $\tau=T/n$: the weak rows below are
-$\Theta(\ln n)$ in $\tau$ and the strong rows $\Theta(n)$ in $\tau$
-(coefficients in \S4).
+The sites, of local dimension $q$, form a ring. One layer draws one of the $n$
+edges uniformly at random and applies one Haar two-site gate, so the layer count
+\emph{is} the gate count; depths below are in \textbf{layers}. The second moment
+is a Markov chain on labels in $\{0,1\}^n$, with a \emph{same-sign} and a
+\emph{mixed} sector; \emph{weak} measures use the same-sign sector and
+\emph{strong} measures the worse of the two (definitions in
+\texttt{theory/convergence\_notions.tex}). The unit comparable across
+geometrically local families is \textbf{gates per site}, $\tau=T/n$: the weak
+rows below are $\Theta(\ln n)$ in $\tau$ and the strong rows $\Theta(n)$ in
+$\tau$ (coefficients in \S4). The formulas are derived, not proved, except the
+spectral gap.
 
 \begin{center}
 \begin{tabular}{lll}
@@ -71,8 +61,8 @@ $\Theta(\ln n)$ in $\tau$ and the strong rows $\Theta(n)$ in $\tau$
 \noindent
 $P(n) = \dfrac{5n}{2}-\dfrac12-\dfrac{49.3814}{n}+O(n^{-2})$ is the expansion
 of $1/\ln(1/\lambda_1)$ at $q=2$. Anticoncentration and relative error (weak)
-coincide exactly on this family (\S2.2); ``same as'' on the strong rows is
-\texttt{prop:meas} at $k=2$, exact at every $n$ and depth. Additive strong
+coincide on this family (\S2.2); measurable equals additive for second moments,
+exactly at every $n$ and depth. Additive strong
 is at fixed $\varepsilon$, a ballistic front, with $z_{\varepsilon/2}$ the
 standard normal upper $\varepsilon/2$-quantile; for $\ln(1/\varepsilon)\gg n$ it
 becomes $P(n)\ln\!\big(4.18879\cdot2^{n}\,\mathbb E_\pi|u_1^{\rm
@@ -81,7 +71,6 @@ closed form or $n$-independent limit (\S2.4, \S4).
 
 \section{Asymptotic forms in full}
 
-%% -------------------------------------------------------------------
 \subsection{Dominant eigenspace}
 \label{sec:eigenspace}
 
@@ -91,16 +80,17 @@ distance on $\mathbb Z_n$; $Z_x(a)=(-1)^{a_0+\cdots+a_{x-1}}$.
 \subsubsection{Eigenvector}
 
 The same-sign dominant eigenvector, exact at every $n\ge3$ and $q\ge2$, is a
-sine profile on domain-wall separation:
+sine profile on domain-wall separation (here $a$ is a label, $|a|$ its Hamming
+weight and $\pi$ the Haar measure on labels):
 \begin{gather}\label{eq:evec}
   \boxed{\;
   u_1(a)\;=\;\sum_{x\neq y}\sin\!\Big(\frac{\pi\,d(x,y)}{n}\Big)Z_x(a)Z_y(a)
     \;+\;\beta,
   \qquad |a|\text{ even},\;}
 \end{gather}
-normalised so $\mathbb E_\pi[u_1^2]\to1$ as $n\to\infty$ (not
-flat-normalised). Transported to the mixed sector, the same profile reads on
-identity-runs rather than domain walls:
+normalised so $\mathbb E_\pi[u_1^2]\to1$ as $n\to\infty$. In the mixed
+sector the same profile is expressed through runs of identity sites ($b_i=1$
+means the identity on site $i$) rather than domain walls:
 \begin{gather}\label{eq:mixed}
   \boxed{\;
   u_1^{\rm mix}(b)\;=\;\sum_{m=1}^{n-1}N_m(b)\,q^{m}\sin\!\Big(\frac{\pi m}{n}\Big)
@@ -121,12 +111,11 @@ absorbing and outside $u_1^{\rm mix}$'s domain.
 \begin{gather}\label{eq:rate}
   \boxed{\;\lambda_1(n,q)\;=\;1-\frac{2\big[1-2c\cos(\pi/n)\big]}{n}\;}
 \end{gather}
-The same value in both sectors (sector similarity). Every notion below has
-this rate; $\lambda_1$ is kept exact throughout Section 2, and only the
-amplitude is expanded --- $P(n)$ of Section 1 is its $q=2$ expansion, needed
-there because that table is at fixed $q$.
+The value is the same in both sectors, which are related by a similarity
+transformation. Every measure below has this rate; $\lambda_1$ is kept exact
+throughout Section 2 and only the amplitude is expanded. $P(n)$ of Section 1 is
+its $q=2$ expansion.
 
-%% -------------------------------------------------------------------
 \subsection{Anticoncentration and Relative Error (Weak)}
 \label{sec:anti}
 
@@ -136,11 +125,10 @@ there because that table is at fixed $q$.
     \qquad a(q)=\frac{4s^{2}}{\pi^{2}}\;}
   \;+\;o(1)
 \end{gather}
-$a(q)n^2\to c_1(0^n)=u_1(0^n)^2$, the rank-1 amplitude at the all-zeros
-label, even parity. The two notions are the same quantity on this family
-(\S4), which is why one box covers both.
+$a(q)n^2\to c_1(0^n)=u_1(0^n)^2$, the amplitude of $\lambda_1^T$ at the
+all-zeros label, even parity (``rank 1'' below means that only this eigenvector
+is kept). The two measures are the same quantity on this family (\S4).
 
-%% -------------------------------------------------------------------
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 \label{sec:addweak}
 
@@ -153,14 +141,13 @@ Here $\eps_a=2\max_b\TVD_b$, the diamond-norm distance.
 \end{gather}
 $X=(g^2-1)-2\sum_{k\ge1}(E_k-1)/(4k^2-1)$, $g\sim N(0,1)$, $E_k\sim\mathrm{Exp}(1)$
 i.i.d., is the limit law of $u_1$ under $\pi$; $\operatorname{Var}X=\pi^2/4$
-exactly and $\kappa$ carries no $q$. At $0^n\!=\!1^n$, even parity.
-Measurable is the same quantity, exactly (\texttt{prop:meas}, $k=2$).
+exactly and $\kappa$ carries no $q$. The maximum is at $0^n$ (equivalently $1^n$), even parity.
+Measurable is the same quantity, exactly.
 
-%% -------------------------------------------------------------------
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 \label{sec:addstrong}
 
-Again $\eps_a=2\max_b\TVD_b$, at the single-zero orbit. Let $\tau$ be the
+Again $\eps_a=2\max_b\TVD_b$, attained at the labels with a single zero. Let $\tau$ be the
 first layer at which a walk that jumps with probability $2/n$ per layer, up
 with probability $p=q^2/(q^2+1)$, has gained $D=n-1$.
 \begin{gather}\label{eq:addstrongfront}
@@ -184,9 +171,8 @@ $\eps\to0$ form at fixed $n$,
 where $\mathbb E_\pi|u_1^{\rm mix}|$ has no $n$-independent limit (\S4). The mixed sector
 dominates the same-sign one by a factor $\sim q^n/\mathrm{poly}(n)$, so it is
 the mixed amplitude here, unlike \S2.2--2.3. Measurable is the same
-quantity, exactly (\texttt{prop:meas}, $k=2$).
+quantity, exactly.
 
-%% -------------------------------------------------------------------
 \subsection{Relative Error (Strong)}
 \label{sec:relstrong}
 
@@ -195,22 +181,19 @@ quantity, exactly (\texttt{prop:meas}, $k=2$).
     \frac{\ln\big(c_1(b^*)/\eps\big)}{\ln\big(1/\lambda_1(n,q)\big)},
     \qquad c_1(b^*)=\frac{2\pi^{2}q^{2}}{(q-1)^{4}}\,\frac{q^{\,2n}}{n^{4}}\;}
 \end{gather}
-$b^*$ the single-zero orbit, the mixed sector's rank-1 amplitude; both sectors
-share $\lambda_1$ and the mixed sector attains the max at every $n\ge6$.
+where $b^*$ is a label with a single zero and $c_1(b^*)$ the mixed sector's
+amplitude of $\lambda_1^T$; both sectors share $\lambda_1$ and the mixed sector
+attains the maximum at every $n\ge6$.
 
 \section{Where did the asymptotic formulas come from?}
 
-\textit{Every formula below shares the same general strategy: expand in small
-$\varepsilon$ and/or large $n$ along some particular path or order of limits,
-then take the resulting closed form and hope it generalizes to other paths.
-The purpose of this section is to present each calculation in some detail ---
-mostly math, with only as much text as the calculation needs.}
-
-\subsection{Dominant eigenspace}
-
-\subsection{Anticoncentration and Relative Error (Weak)}
-
-\subsection{Additive Error (Weak) and Measurable Error (Weak)}
+Each formula comes from an expansion in small $\varepsilon$ or large $n$ along
+one order of limits; that it holds along other paths is an assumption. The
+derivations of the spectrum, both dominant eigenvectors and the amplitudes are in
+\texttt{theory\_working\_notes.tex} and \texttt{working\_notes.md}, and in the
+headers of \texttt{eigenvector.py}, \texttt{mixed\_eigenvector.py},
+\texttt{additive.py} and \texttt{relative\_strong.py}. The fixed-$\varepsilon$
+strong additive form is derived here.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
@@ -244,21 +227,15 @@ readout $\mathbb E_\pi|u_1^{\rm mix}|$ has no limit for the same reason: it
 weights arcs by where the surviving walk is at $T\to\infty$, which is not where
 it is at the fixed-$\eps$ depth.
 
-\subsection{Relative Error (Strong)}
-
 \section{How accurate are they?}
 
-\textit{Accuracy is argued primarily from the theory side; a few supporting
-figures may be added later. For now, for each formula: along which path(s)
-the asymptotic expansion actually converges, and what its leading dropped
-term looks like.}
+For each formula: its status, the ranges checked against exact calculations, and
+the leading discrepancy.
 
 \subsection{Dominant eigenspace}
 
-\noindent\textbf{Status.} [D], exact; the checks below are gates.
-
-Every spectral statement below is \textbf{exact}, not asymptotic --- what is
-reported is the gate against an independent construction, not an error.
+\noindent\textbf{Status.} Exact closed forms. The table gives the residuals of
+checks against independent constructions.
 
 \begin{center}
 \small
@@ -276,74 +253,72 @@ mixed: recovers projector amplitude $c_1(b^*)$ & $q=2$; $n=6..12$ & $\le10^{-13}
 \end{tabular}
 \end{center}
 
-\noindent $a(q)=4s^2/\pi^2$ is \textbf{[D]}, not fitted: $a(2)=0.04503164$,
-$a(3)=0.10132118$ against the previously-fitted $0.04503\pm0.00005$ and
-$\approx0.1013$. \textbf{There is no per-row symmetry reduction on this
-family}: $\operatorname{Stab}(b)$ is trivial for a generic label, so every
-row is a genuine $2^n$-state object; only the number of \emph{distinct} rows
-is reduced. Similarity transport between sectors is exact symbolically
-(residual $5.9\times10^{-16}$) but numerically worthless
-($\operatorname{cond}\sim2.618^n$) --- the mixed eigenvector above is not
-obtained that way, but by an independent character-sum construction on
-identity-runs.
+\noindent $a(q)=4s^2/\pi^2$ is derived, not fitted: $a(2)=0.04503164$ and
+$a(3)=0.10132118$, against fits of $0.04503\pm0.00005$ and $\approx0.1013$. A
+generic label has no symmetry, so each row of the chain is a $2^n$-state
+object; only the number of distinct rows is reduced. The similarity between the
+two sectors is exact (residual $5.9\times10^{-16}$) but ill-conditioned
+($\operatorname{cond}\sim2.618^n$), so the mixed eigenvector is constructed
+independently, as a character sum over identity runs.
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 
-\noindent\textbf{Status.} amplitude $a(q)$ [D] at rank 1; merge and argmax [V] ($q=2$, $n=7..10$); [C] on the rank-1 truncation, checked only at $n\le10$, where $T\gtrsim n^2$; for $T\ll n^2$ the other odd-$j$ modes are not resummed.
+\noindent\textbf{Status.} Amplitude $a(q)$ derived at rank 1. That the two
+measures coincide, and the worst label, are checked numerically ($q=2$,
+$n=7$--$10$). Conditional on the rank-1 truncation, checked only for $n\le10$,
+where $T\gtrsim n^2$; for $T\ll n^2$ the other odd-$j$ modes are not resummed.
 
-\textbf{The merge is a fact of this family, verified at $q=2$, $n=7..10$}:
-the two argmaxes agree from $T\ge3n$ on and are the all-zeros label,
-uniquely, from $n\ge7$. \textbf{Exceptions:} $n=4,5,6$, where the argmax is a
-weight-2 (orbit) label with tie count 2, 5, 3 respectively. Not verified for
+At $q=2$, $n=7$--$10$, the worst labels for the two measures agree from
+$T\ge3n$ (3 gates per site) on and are the all-zeros label, uniquely. Both
+conditions, $T\ge3n$ and $n\ge7$, are needed: at $n=4,5,6$ the worst labels
+have weight 2 (with $2$, $5$ and $3$ tied, respectively). Not checked for
 $n>10$ or $q\ne2$.
 
-\textbf{Two currencies for the handover, and they are not the same
-condition.} A depth condition ($T\ge3n$, i.e.\ 3 gates per site) and a size
-condition ($n\ge7$) are both needed and neither implies the other; ``$T\ge3$
-layers'' (a currency error) is satisfied while the argmax is still churning.
-
-\textbf{No legal spectral rank, and the rank-1 truncation is accurate
-anyway.} $g_{\rm out}(1)=4c\sin(2\pi/n)\sin(\pi/n)/(n-2+4c\cos(\pi/n))\sim
-8\pi^2c/n^3\to0$ derived in closed form, so there is no cluster boundary by
-the usual spectral test. The exact curve is nonetheless a single exponential
-to $8\times10^{-4}$ relative over $n=7..10$, $\eps\in[10^{-3},10^{-1}]$:
-$c_2(0^n)\approx0$ by a momentum selection rule (only odd $j$ couples to
-$0^n$), so the top mode simply does not see the continuum.
+The rank-1 truncation is accurate although the relative separation of the top
+eigenvalue,
+$g_{\rm out}(1)=1-\lambda_2/\lambda_1=4c\sin(2\pi/n)\sin(\pi/n)/(n-2+4c\cos(\pi/n))\sim
+8\pi^2c/n^3$, vanishes. The exact curve is a single exponential to
+$8\times10^{-4}$ relative over $n=7$--$10$,
+$\varepsilon\in[10^{-3},10^{-1}]$: $c_2(0^n)\approx0$ by a momentum selection
+rule (only odd $j$ couples to $0^n$).
 
 \subsection{Additive Error (Weak) and Measurable Error (Weak)}
 
-\noindent\textbf{Status.} [D] given $\kappa$; $\kappa$ is [V], measured at $q=2,3,5$ to $n=256$; [C] on the rank-1 truncation, as above.
+\noindent\textbf{Status.} Derived given $\kappa$, whose value and
+$q$-independence are checked numerically at $q=2,3,5$ up to $n=256$.
+Conditional on the rank-1 truncation, as above.
 
 With the closed-form $u_1$ and no fit, $\eps_a(T)=\lambda_1^T\max_b|u_1|\,
-\mathbb E_\pi|u_1|$ reproduces the exact plateau to $1.000000$ at $q=2$,
-$n=7..14$, and to $0.99966$ or better at $q=3$ (the miss there is the exact
-curve's own plateau spread). The fully asymptotic form
-\eqref{eq:addweakdepth} has residual $-4.4$ layers at $n=14$ ($q=2$) and
-$-1.3$ ($q=3$); both quoted, not absorbed.
+\mathbb E_\pi|u_1|$ reproduces the large-depth value of the exact curve to a
+ratio of $1.000000$ at $q=2$, $n=7$--$14$, and $0.99966$ or better at $q=3$
+(where the discrepancy is within the variation of the exact value with depth).
+The fully asymptotic form \eqref{eq:addweakdepth} has residual $-4.4$ layers at
+$n=14$ ($q=2$) and $-1.3$ ($q=3$).
 
-\textbf{$\kappa\ne\sqrt{2/\pi}$, and the Gaussian ($\operatorname{erf}$)
-closure is a structural mismatch here}, not a calibration one: $u_1$ under
-$\pi$ is a centred quadratic form, not asymptotically Gaussian, and
-substituting $\mathbb E_\pi|u_1|\to\sqrt{2/\pi}$ over-reports the amplitude
-by a flat factor $1.1832$ --- $+0.42\,n$ layers at $q=2$. $q$-independence of
-$\kappa$ is measured at $q=2,3,5$ to $n=256$.
+A Gaussian approximation does not apply: $u_1$ under $\pi$ is a centred
+quadratic form, not asymptotically Gaussian, and substituting $\mathbb
+E_\pi|u_1|\to\sqrt{2/\pi}$ over-reports the amplitude by a constant factor
+$1.1832$, or $+0.42\,n$ layers at $q=2$.
 
 \subsection{Additive Error (Strong) and Measurable Error (Strong)}
 
-\noindent\textbf{Status.} front, leading two terms [D]; the $O(n)$ offset and the Monte Carlo readout ($0.4\%$) [V]; [C] on the single-zero argmax (all-label scans $n\le16$).
+\noindent\textbf{Status.} The leading two terms of the front are derived; the
+$O(n)$ offset and the Monte Carlo readout ($0.4\%$) are numerical. Conditional
+on the single-zero label being the worst (all labels scanned for $n\le16$).
 
-\textbf{Which sector wins is derived, not observed:} $A_{\rm mix}/A_{\rm
-same}=4.3$ at $n=6$ and $148$ at $n=16$ ($q=2$), growing like $q^n$ over a
-power of $n$; the mixed sector wins at every $n\ge6$. Against an independent
-dense eigensolve, $A_{\rm mix}$ is exact to $10^{-13}$ at $n=6..12$, $q=2,3$;
-against the exact depth curve it agrees within the curve's own plateau
-spread everywhere measured.
+The mixed sector dominates: the ratio of the mixed to the same-sign amplitude,
+$A_{\rm mix}/A_{\rm same}$, is $4.3$ at $n=6$ and $148$ at $n=16$ ($q=2$),
+growing like $q^n$ over a power of $n$, and the mixed sector wins at every
+$n\ge6$. $A_{\rm mix}$ agrees with an independent dense eigensolve to
+$10^{-13}$ at $n=6$--$12$, $q=2,3$, and with the exact depth curve within that
+curve's own variation with depth.
 
-\textbf{The refusal, and why it is exact rather than a gap.} $\mathbb
-E_\pi|u_1^{\rm mix}|$ does not converge: $\operatorname{Var}(u_1^{\rm mix})$
-is $\Theta(n^2)$ but is carried by arcs of length $\Theta(n)$ --- probability
-$q^{-n}$ configurations --- while the bulk (identity-runs of length
-$O(\log n)$) contributes a vanishing share. Measured, $A_{\rm mix}n^3/q^n$:
+\textbf{$\mathbb E_\pi|u_1^{\rm mix}|$ does not converge.}
+$\operatorname{Var}(u_1^{\rm mix})$ is $\Theta(n^2)$ but is carried by arcs of
+length $\Theta(n)$, which have probability of order $q^{-n}$, while typical
+configurations (identity runs of length $O(\log n)$) contribute a vanishing
+share. $A_{\rm mix}n^3/q^n$ (the expectation summed exactly for $n\le18$ and
+sampled by Monte Carlo beyond):
 
 \begin{center}
 \small
@@ -364,14 +339,13 @@ $A_{\rm mix}n^3/q^n$ & 21.9 & 19.3 & 16.0 & 13.3 & 10.7 \\
 \end{tabular}
 \end{center}
 
-\noindent The peak is at $n=16$, inside the exact route's whole reach; a
-three-parameter fit on $n\le16$ would read $A_{\rm mix}\sim23.7\,q^n/n^3$ and
-be wrong by a factor $2.2$ at $n=512$, unboundedly beyond. The bulk-fluctuation
-argument predicts an $n^{7/2}(\ln n)^{3/2}$ law, drifting only $1.33\times$
-over the same range, but it is not promoted either: $3<p\le3.5$ with a
-logarithm is what is known, and \eqref{eq:addstrongdepth}'s three-factor
-product is exact, which is why it is the deliverable and a fitted constant is
-not.
+\noindent The maximum near $n=16$ makes extrapolation from small sizes
+unreliable: a three-parameter fit on $n\le16$ gives $A_{\rm mix}\sim23.7\,q^n/n^3$,
+which is wrong by a factor $2.2$ at $n=512$. A bulk-fluctuation argument
+predicts an $n^{7/2}(\ln n)^{3/2}$ law, which drifts by only $1.33\times$ over
+the same range but is not established; what is known is $A_{\rm mix}\sim q^n/n^p$
+up to a logarithm with $3<p\le3.5$. Equation \eqref{eq:addstrongdepth}
+therefore keeps $\mathbb E_\pi|u_1^{\rm mix}|$ unevaluated.
 
 \textbf{At fixed $\eps$ the depth is \eqref{eq:addstrongfront}, not
 \eqref{eq:addstrongdepth}.} The wall-pair walk (exact $2$D dynamics, Monte Carlo
@@ -397,35 +371,33 @@ the front's error is $\approx-2n$ layers and the first-passage form's
 $\approx+3.3n$, both $O(n)$. The gates-per-site coefficient below, $1.733$, is
 the $\ln(1/\eps)\gg n$ limit; at fixed $\eps$ it is $0.833$.
 
-\textbf{The $\operatorname{erf}$ closure diverges here, not merely
-mismatches.} $\mathbb E_\pi|u_1^{\rm mix}|/\operatorname{sd}$ runs $0.368$,
-$0.182$, $0.079$, $0.049$, $0.037$ at $n=8,16,32,48,60$ ($q=2$) against the
-Gaussian $0.79788$, so the closure over-reports $\eps_a$ by $\times2.2$,
-$\times4.4$, $\times10.1$, $\times16.4$, $\times21.6$ and without bound ---
-the limit law has tail index $2$. \textbf{Direction: over-reporting $\eps_a$
-over-states the depth, the conservative side}, the opposite of the general
-warning about this closure; direction is recorded per family and per sector,
-never carried across.
+The Gaussian approximation fails without bound here. $\mathbb
+E_\pi|u_1^{\rm mix}|/\operatorname{sd}$ is $0.368$, $0.182$, $0.079$, $0.049$,
+$0.037$ at $n=8,16,32,48,60$ ($q=2$), against the Gaussian $0.79788$, so the
+approximation over-reports $\eps_a$ by $\times2.2$, $\times4.4$, $\times10.1$,
+$\times16.4$, $\times21.6$; the limit law has tail index $2$. Over-reporting
+$\eps_a$ over-states the depth, which is the conservative side.
 
 \subsection{Relative Error (Strong)}
 
-\noindent\textbf{Status.} amplitude $c_1(b^\ast)$ [D] at rank 1; [C] on the single-zero argmax and on rank 1; exact depth data only at $n=8..16$.
+\noindent\textbf{Status.} Amplitude $c_1(b^\ast)$ derived at rank 1.
+Conditional on the single-zero label being the worst and on rank 1; exact depth
+data only for $n=8$--$16$.
 
-\textbf{The orbit-mass bound is not saturated, and now has a rate.}
-$c_1(b^*)\,|O|\,\pi_b(b^*)\to2\pi^2q^2(q+1)/((q-1)^3n^3)=236.87/n^3$ at
-$q=2$; measured $\times n^3$: $93.0,132.7,160.4,179.4$ at $n=6..12$, rising
-toward it like $1-O(1/n)$. \texttt{complete} and \texttt{star} saturate this
-bound; cycle misses it by a derived power of $n$.
+For a simple eigenvalue $c_1(b^*)\,|O|\,\pi_b(b^*)\le1$, where $O$ is the set
+of single-zero labels and $\pi_b$ the Haar weight. The complete graph and star
+saturate this bound; the cycle does not:
+$c_1(b^*)\,|O|\,\pi_b(b^*)\to2\pi^2q^2(q+1)/((q-1)^3n^3)$, which is $236.87/n^3$
+at $q=2$; measured values times $n^3$ are $93.0,132.7,160.4,179.4$ at
+$n=6,8,10,12$.
 
-\textbf{The depth law's residual is on the unsafe side, and it shrinks with
-depth.} At $\eps=10^{-3}$, \eqref{eq:relstrongdepth} \emph{under}-states the
-depth by $1.1$--$10.0$ layers over $n=8..14$ --- the direction that certifies
-an uncertified design. Run deeper and it shrinks: $-8.05\to-4.46$ layers at
-$n=14$, $q=2$, going from $\eps=10^{-3}$ to $10^{-6}$; $-1.06\to-0.05$ at
-$n=8$ going to $10^{-9}$. This shrinkage, not the size at any one $\eps$, is
-what is asserted.
+At $\eps=10^{-3}$, \eqref{eq:relstrongdepth} \emph{under}-states the depth by
+$1.1$--$10.0$ layers over $n=8$--$14$, which is not the conservative side. The
+shortfall shrinks as the depth increases: from $8.05$ to $4.46$ layers at
+$n=14$, $q=2$, going from $\eps=10^{-3}$ to $10^{-6}$, and from $1.06$ to $0.05$
+at $n=8$ going to $10^{-9}$.
 
-\subsubsection*{Gates per site: the unit comparable to \texttt{brickwork}}
+\subsubsection*{Gates per site: the unit comparable to brickwork circuits}
 
 Writing $\tau=T/n$ and using $\ln(1/\lambda_1(n,q))\to2(q-1)^2/[(q^2+1)n]$:
 
@@ -444,10 +416,8 @@ additive, measurable strong & half the above & $1.73287\,n$ \\
 \end{tabular}
 \end{center}
 
-\noindent \texttt{brickwork/open\_boundary} states its rate per \emph{period}
-(two layers, $n-1$ gates); on this family one layer is one gate, so the two
-tables' depths are in different units and only $\tau=T/n$ (equivalently,
-\texttt{brickwork}'s count divided by $n-1$ gates/period) puts them on common
-footing.
+\noindent The open-boundary brickwork results are stated per \emph{period}
+(two layers, $n-1$ gates), whereas here one layer is one gate, so depths are
+comparable only in gates per site.
 
 \end{document}

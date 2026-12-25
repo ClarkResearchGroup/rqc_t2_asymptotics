@@ -83,6 +83,7 @@ def _xaxis(axes, n):
 
 def _save(fig, out):
     fig.tight_layout()
+    os.makedirs(f'{ROOT}/families/graphs/complete/figures', exist_ok=True)
     fig.savefig(f'{ROOT}/families/graphs/complete/figures/{out}.png', dpi=DPI)
     plt.close(fig)
     print('wrote', out)
@@ -315,9 +316,9 @@ def fig_relstrong():
         left_log=[200, 500, 1000, 2000, 5000])
 
 
-# ------------------------------------------------- 7. additive strong (NEW)
+# ------------------------------------------------- 7. additive strong
 def fig_addstrong(q=2):
-    """The new row of \\S2.4 (`additive_strong.py`, 2026-09-02).
+    """The additive-strong row of \\S2.4 (`additive_strong.py`).
 
     LEFT: `T` vs `n`, log-log.  Line = `predict_T` CALIBRATED per `eps` (`o1
     = measured_o1_at_max_n[eps]`, `additive_strong.stage_forward_check`'s own

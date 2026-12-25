@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-The five open cells of this family's column: `additive_weak`, `measurable_weak`,
+The five entries of this family's column: `additive_weak`, `measurable_weak`,
 `additive_strong`, `measurable_strong`, `relative_strong`.
 
-Worked by `PATTERN.md` (2026-09-01 rewrite); bullets cited as `PATTERN nn`.
+Worked by `PATTERN.md`; bullets cited as `PATTERN nn`.
 `measurable_* = additive_*` exactly at `k = 2` (`prop:meas`,
-`shared.notions._measurable_from_additive`), so the five cells are three
-objects, same reduction the open cell used
+`shared.notions._measurable_from_additive`), so the five entries are three
+objects, same reduction the open chain used
 (`brickwork/open_boundary/forms.py`, which this file mirrors structurally --
 see its docstring for the shared strategy).  What is DIFFERENT here is called
 out inline rather than repeated.
 
 STATUS: everything below is `[V]` -- measured, ablated where cheap, NOT
 derived in closed form.  `PATTERN 11` bites here in the strong sense: unlike
-the sibling open cell (which had a paper's `f` to check ratios against) and
+the sibling open chain (which had a paper's `f` to check ratios against) and
 unlike `graphs/cycle` (which had a closed-form eigenvector to differentiate),
-this cell has NEITHER, so every amplitude here is read off a plateau rather
+this family has NEITHER, so every amplitude here is read off a plateau rather
 than derived.  Reported per `PATTERN 25`: order of limits, verified box,
 assumptions used, what each constant absorbs.
 
 THE ONE STRUCTURAL DIFFERENCE THAT MATTERS MOST: `ensemble.
-strong_notions_rescued_by_shift` is `True` at EVERY depth on this cell (the
-ring's shift automorphism), so -- unlike the open cell, which restricts every
+strong_notions_rescued_by_shift` is `True` at EVERY depth on this family (the
+ring's shift automorphism), so -- unlike the open chain, which restricts every
 strong number to ODD depth because `A1` is false at even depth there and
 unrescued -- the strong readouts here are read at ANY depth `T` and are
 reported as such.  Individual ROWS still move with parity (measured up to
@@ -33,7 +33,7 @@ checks it did not.
 
 `predicted_period_lam1(n,q) = [(p-r)cos(pi/n)]^4` is a PERIOD (two-layer)
 eigenvalue; the per-LAYER decay used throughout is its square root,
-`lam_layer = [(p-r)cos(pi/n)]^2` -- squared relative to the open cell's own
+`lam_layer = [(p-r)cos(pi/n)]^2` -- squared relative to the open chain's own
 `lam_layer`, matching the exponent-4-vs-2 relationship already on record
 (`README.md`).
 
@@ -45,7 +45,7 @@ WHY THE RING'S MIXED-SECTOR CANDIDATE SET IS DIFFERENT IN KIND FROM THE OPEN
 CELL'S.  The open chain's candidates are built around "near either end, or the
 middle" because those are structurally distinct positions on a chain.  A ring
 has NO distinguished position -- translation symmetry (measured exactly on
-this cell, `working_notes.md`'s shift automorphism) makes every site
+this family, `working_notes.md`'s shift automorphism) makes every site
 equivalent -- so what can vary is only the ARRANGEMENT of the few non-identity
 sites relative to each other (adjacent vs spread), never WHERE they sit.
 `mixed_candidates` below is built on that basis and gated against the exact
@@ -76,7 +76,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def lam_layer(n, q):
     """ The per-LAYER decay, `sqrt(predicted_period_lam1)`.
 
-    `= [(p-r)cos(pi/n)]^2`, the SQUARE of the open cell's `lam_layer` at the
+    `= [(p-r)cos(pi/n)]^2`, the SQUARE of the open chain's `lam_layer` at the
     same `(n, q)` -- the exponent-4-vs-2 fact read as a per-layer statement.
     """
     return math.sqrt(E.predicted_period_lam1(n, q))
@@ -204,9 +204,9 @@ def _mixed_amp(n, q, rows, T_last, gauge='deviation'):
     """ `(A_rel, A_add, arg_rel, arg_add, T_rel, T_add, conv_rel, conv_add)`.
 
     No depth-parity restriction (module docstring): every `T = 1..T_last` is
-    used, unlike the open cell's odd-only loop.  `gauge='deviation'`
+    used, unlike the open chain's odd-only loop.  `gauge='deviation'`
     propagates `d_0 = delta_b - pi` (`PATTERN 12`), legal here for the same
-    reason as the open cell -- the mixed edge kernel gives the all-ones label
+    reason as the open chain -- the mixed edge kernel gives the all-ones label
     probability zero from every other row, so `pi` is invariant for a walk
     started anywhere else.
     """
@@ -348,7 +348,7 @@ def stage_slope(mixed_rows, q=2, eps=1e-2):
 def stage_ablate(same_rows, mixed_rows, q=2, eps=1e-2):
     """ `PATTERN 23`: is the depth-to-reach LINEAR in `n` (mixed sector,
     q^n amplitude) rather than LOGARITHMIC (same-sign alone would give this,
-    exactly the open-cell weak-row shape) -- ablate by comparing what each
+    exactly the open-chain weak-row shape) -- ablate by comparing what each
     sector alone predicts for `T(eps)`, and check the *shape*, not a fit.
     """
     s = {r['n']: r for r in same_rows if r['q'] == q}

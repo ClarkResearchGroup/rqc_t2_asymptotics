@@ -9,72 +9,231 @@
 \providecommand{\eps}{\varepsilon}
 \providecommand{\TVD}{\operatorname{TVD}}
 
-\title{Hypercube graphs (\texttt{graphs/hypercube}): statement of results}
+\title{Hypercube graphs (\texttt{graphs/hypercube}): asymptotic formulas}
 \date{}
 
 \begin{document}
 \maketitle
 
-%% ===================================================================
-%% House style for this document: ../../../STYLE_RESULTS.md.  Read it
-%% before editing.  Section 1 is the table, Section 2 the boxes,
-%% Section 3 the derivations, Section 4 the accuracy.  Discussion,
-%% ranges and status belong in Section 4, never beside a box.
-%%
-%% An empty subsection is an empty subsection.  Do not fill it with a
-%% description of what is missing.
-%% ===================================================================
+\noindent The interaction graph is the hypercube $Q_m$: $n=2^m$ qubits, one per
+bit string of length $m$, with an edge between strings at Hamming distance 1.
+One layer draws a single edge uniformly from the $mn/2$ edges and applies one
+independent Haar two-site gate to it. The convergence measures are defined in
+\texttt{theory/convergence\_notions.tex}. The second moment reduces to a Markov
+chain $K$ on \emph{labels} $b\in\{0,1\}^n$ (one bit per site), in a same-sign
+sector and a mixed sector. Write $\pi_b$ for the Haar weight of $b$ in its class,
+$\mathrm{diag}_b(T)=K^T(b,b)/\pi_b(b)-1$ for the return excess,
+$\lambda_1$ for the largest non-unit eigenvalue, and $c_1(b)$ for the weight of
+the leading mode in $\mathrm{diag}_b$. The \emph{all-zero label} $b=\vec 0$ is
+taken in the same-sign sector; a \emph{single-zero label} has one bit equal to 0
+and is taken in the mixed sector.
+
+Tags: \textbf{[D]}, proved from stated assumptions; \textbf{[formal]}, a
+non-rigorous asymptotic argument with no fitted constant;
+\textbf{[exact]}, a numerical value free of truncation.
 
 \section{Summary: asymptotic formulas for $q=2$, $n\rightarrow\infty$}
 
-The family is the Cayley graph $Q_m = \mathrm{Cay}(\mathbb{Z}_2^m,
-\{e_1,\dots,e_m\})$, defined in this family's \texttt{README.md}:
-$n = 2^m$ qubits, one per vertex, edges between vertices at Hamming distance
-1. \texttt{LAYER\_RULE = edge\_averaged}, the same layer rule as
-\texttt{complete}, \texttt{star}, \texttt{path}, \texttt{cycle},
-\texttt{prism}, \texttt{lps}.
-
 \noindent
-Depths are in \textbf{layers}, and one layer is one gate (one uniformly random
-edge per layer).
+One layer is one gate. Depths below are in layers, at fixed $\eps$; divide by
+$n$ for gates per site.
 
 \begin{center}
-\begin{tabular}{lll}
+\begin{tabular}{llll}
 \toprule
-\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} \\
+\multicolumn{2}{l}{\textbf{Convergence Measure}} & \textbf{Asymptotic Formula} & \textbf{Status}\\
 \midrule
-\multicolumn{2}{l}{spectral gap} & --- \\
+\multicolumn{2}{l}{spectral gap}
+  & $1-\lambda_1=\dfrac1n\Big(\dfrac65-\dfrac{12}{25\log_2 n}+O(\log^{-2}n)\Big)$ & proved\\[8pt]
 \midrule
-\multicolumn{2}{l}{anticoncentration} & --- \\
+\multicolumn{2}{l}{anticoncentration}
+  & $\tfrac56 n\ln n+O(n)$ & needs (RL$_0$)\\
 \midrule
 \multirow{3}{*}{weak}
-  & additive   & --- \\
-  & measurable & --- \\
-  & relative   & --- \\
+  & additive   & $\tfrac5{12}n\ln n+O(n)$ & needs (RL$_0$), (ARG)\\
+  & measurable & same as additive & \\
+  & relative   & $\tfrac56 n\ln n+O(n)$ & needs (RL$_0$), (ARG)\\
 \midrule
 \multirow{3}{*}{strong}
-  & additive   & --- \\
-  & measurable & --- \\
-  & relative   & --- \\
+  & additive   & $1.282\,n\ln n$ & estimate\\
+  & measurable & same as additive & \\
+  & relative   & $\tfrac56(\ln 4)\,n^2+O(n^2/\ln n)$ & proved, two-sided\\
 \bottomrule
 \end{tabular}
 \end{center}
 
+\noindent ``Needs'' refers to the upper bound on the depth. The two conditions
+named there are not proved.
+\begin{itemize}
+\item \textbf{(RL$_0$)}: the all-zero label is dominated by the leading mode.
+There are $\eps_0,C$ independent of $n$ with
+$\mathrm{diag}_{\vec0}(T)\le C\,c_1(\vec0)\lambda_1^T$ whenever
+$c_1(\vec0)\lambda_1^T\le\eps_0$.
+\item \textbf{(ARG)}: no other label is worse than the all-zero one by more than
+a constant. There are $\eps_0,C'$ independent of $n$ with
+$\max_b\mathrm{diag}_b(T)\le C'\,\mathrm{diag}_{\vec0}(T)$ whenever
+$c_1(\vec0)\lambda_1^T\le\eps_0$, the maximum over both parity classes.
+\end{itemize}
+The lower bounds on the anticoncentration and weak rows need neither. The
+measurable error equals the additive error (\texttt{prop:meas}, two queries
+only).
+
 \section{Asymptotic forms in full}
+
+\subsection{Spectral gap}
+
+With $n=2^m$, \textbf{[D]}
+\[
+\frac65-\frac{12}{25m}-\frac{13}{m^2}-2n\,2^{-n/3}
+\;\le\; n(1-\lambda_1)\;\le\;
+\frac65-\frac{12}{25m}-\frac{2}{5m^2}+3n\,2^{-n},
+\]
+the lower bound for $m\ge16$ and the upper bound for $m\ge2$. Exact values are
+$n(1-\lambda_1)=0.869,\,0.789,\,0.984,\,1.059$ at $n=4,8,16,32$: the limit
+$6/5$ is approached slowly.
+
+\subsection{Amplitudes}
+
+At the all-zero label, \textbf{[D]}
+\[
+\frac{c_1(\vec0)}{n}\to\frac34,\qquad
+\frac{A_{L1}}{\sqrt n}\to\sqrt{\frac{3}{2\pi}}=0.691,
+\]
+where $A_{L1}$ is the weight of the leading mode in
+$\|K^T(\vec0,\cdot)-\pi\|_1$. The approach is slow:
+$c_1(\vec0)/n=\tfrac34\,\big(1+0.7331/m\big)+O(m^{-2})$ \textbf{[formal]}.
+
+\subsection{Depths}
+
+Set $R=n(1-\lambda_1)$. At fixed $\eps$,
+\begin{align*}
+\text{anticoncentration (RL$_0$):}\quad & T=\frac{n}{R}\big(\ln n+O_\eps(1)\big),\\
+\text{additive error of the row }\vec0\text{ (RL$_0$):}\quad & T=\frac{n}{R}\Big(\tfrac12\ln n+O_\eps(1)\Big).
+\end{align*}
+Under (RL$_0$) and (ARG) the weak relative and weak additive depths follow the
+first and second line. Because $R=\tfrac65-\tfrac{12}{25m}+O(m^{-2})$, writing
+the depth as $(5p/6)\,n\ln n$, with $p=1$ (relative) or $\tfrac12$ (additive),
+leaves an offset of $0.231\,p$ gates per site that does not vanish
+\textbf{[formal]}.
+
+For the strong relative error, \textbf{[D]}
+\[
+\frac{n\ln4-\ln n+O(1)+\ln(1/\eps)}{\ln(1/\lambda_1)}
+\;\le\;T\;\le\;
+\frac{n\ln4+\ln2+\ln(1/\eps)}{\ln(1/\lambda_1)},
+\]
+so $T/n=\tfrac56(\ln4)\,n=1.155\,n$ at leading order, with a first correction
+$+0.462\,n/\log_2 n$ \textbf{[formal]}.
+
+For the strong additive error, the estimate at fixed $\eps$, for depths well
+below the tunnelling time between the even and odd sectors, is
+\[
+T\simeq K_{\rm SA}\,n\ln n,\qquad
+K_{\rm SA}=\frac{1+p_b+q_{\rm lad}}{6/5}=1.282,
+\]
+with $p_b=0.5307$ and $q_{\rm lad}=0.0076$ \textbf{[formal]}. Here $p_b$ is the
+exponent of the even/odd splitting and $q_{\rm lad}$ the contribution of the
+other momentum shells. The $\ln(1/\eps)$ term is argued, not checked, to be
+$\tfrac56 n\ln(1/\eps)$. Rigorously $K_{\rm SA}\ge0.979$ \textbf{[D]}.
 
 \section{Where did the asymptotic formulas come from?}
 
-\textit{Every formula below shares the same general strategy: expand in small
-$\varepsilon$ and/or large $n$ along some particular path or order of limits,
-then take the resulting closed form and hope it generalizes to other paths.
-The purpose of this section is to present each calculation in some detail ---
-mostly math, with only as much text as the calculation needs.}
+The general arguments are in \texttt{theory/gap\_lower\_bound.tex} (cited here by
+label); their specialisation to $Q_m$ is in this family's
+\texttt{theory\_working\_notes.tex}.
+
+\paragraph{Gap.} In the basis of subset-parity functions $Z_A$ the label kernel
+is block triangular and its non-unit block is entrywise non-negative, so
+$\lambda_1$ is a Perron root, attained in the even class by an
+$\mathrm{Aut}(Q_m)$-invariant function (\texttt{thm:glperron}). Positive test
+functions of the form $c^{|A|}(|A|+\gamma\,i(A))$, with $i(A)$ the number of edges
+inside $A$, then bound $\lambda_1$ from both sides (\texttt{thm:glupper},
+\texttt{thm:glsharp}).
+
+\paragraph{Amplitudes.} The Perron law $p$ on subsets $A$ belongs to a dual
+biased voter model. The leading eigenfunction at $\vec0$ is a sum of positive
+terms over $p$, which gives, up to exponentially small terms,
+\[
+c_1(\vec0)=\frac{nN^2}{3Q^2(1+E)},\qquad
+N=\mathbb E_p[1-m_A],\quad Q=\mathbb E_p\big[|A|\,2^{-|A|}\big],
+\]
+where $m_A$ is the mean of $Z_A$ under $\pi$ and $E$ is the ratio of the
+eigenfunction's variance in degrees at least 2 to that in degree 1. As
+$m\to\infty$, $N\to2/3$, $Q\to4/9$ and $E=O(m^{-1+\delta})$
+(\texttt{thm:glamp}).
+
+\paragraph{Depths.} The kernel is reversible with non-negative eigenvalues, so
+$\mathrm{diag}_b(T)=\sum_j c_j(b)\lambda_j^T$ with every $c_j\ge0$. Keeping one
+term gives the lower bounds. The matching upper bounds are what (RL$_0$) and
+(ARG) assert. They do not follow from a gap above $\lambda_1$, because
+$\sum_j c_j=1/\pi-1$ is exponential in $n$. The same identity does suffice for
+the strong relative error, whose depth is of order $n^2$
+(\texttt{cor:glstrongrel}).
+
+\paragraph{Strong additive.} The row of one site is governed by the splitting
+$\delta$ between the even and odd top eigenvalues. It equals an exponential
+moment of the time the biased voter takes to sweep the cube. A first-moment
+bound on the $\mathrm{Aut}$-invariant pair gives $\delta\,2^n\ge c\,n^{1.0307}/\sqrt m$ \textbf{[D]}; that this is the
+true exponent is \textbf{[formal]}, and gives $p_b=0.5307$. Transporting the
+complete-graph curve shape with this input gives the form above.
 
 \section{How accurate are they?}
 
-\textit{Accuracy is argued primarily from the theory side; a few supporting
-figures may be added later. For now, for each formula: along which path(s)
-the asymptotic expansion actually converges, and what its leading dropped
-term looks like.}
+\paragraph{Exact depths.} \textbf{[exact]} $\eps=10^{-3}$, in layers. Each entry
+is the slowest label in the sector named.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & weak additive & weak relative & strong additive & strong relative\\
+\midrule
+4  & 30.13  & 32.39  & 31.96  & 39.18\\
+8  & 70.09  & 78.77  & 91.70  & 133.48\\
+16 & 126.74 & 153.88 & 205.04 & 390.14\\
+32 & 249.23 & 307.15 & 445.26 & 1384.82\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The additive columns are $L^1=2\,\TVD$. For $n=8,16,32$ the
+weak-relative entry is $\mathrm{diag}_{\vec0}$, the anticoncentration readout. At
+$n=32$ the slowest label was not searched exhaustively: in the same-sign sector
+only the all-zero, all-one and odd weight-one labels were compared at finite
+depth, and in the mixed sector the single-zero label was not compared with all
+others.
+
+\paragraph{One mode with exact inputs.} With the exact $\lambda_1$ and amplitude,
+$T=\ln(A/\eps)/\ln(1/\lambda_1)$ is within $0.1\%$ of the exact depth at
+$n=16,32$ for anticoncentration and weak additive, and at $n=8,16,32$ for strong
+relative. The $n=32$ strong relative comparison assumes that the odd class's top
+is the symmetric mode.
+
+\paragraph{Large-$n$ forms at reachable $n$.} Evaluating the closed forms with
+their large-$n$ amplitudes and the limiting rate $\ln(1/\lambda_1)=6/(5n)$, at
+$\eps=10^{-3}$, falls below the exact depth:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+measure & $n=8$ & $n=16$ & $n=32$\\
+\midrule
+anticoncentration & & $-18.6\%$ & $-12.4\%$\\
+weak additive     & & $-16.6\%$ & $-11.5\%$\\
+strong relative   & $-26.4\%$ & $-14.0\%$ & $-10.3\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The error is mostly the rate:
+$\tfrac65/\big[n(1-\lambda_1)\big]=1.22,\,1.13$ at $n=16,32$.
+
+\paragraph{Strong additive.} The constant $1.282$ is not tested at reachable $n$.
+At $n=32$ the exact depths are $445.26$ and $668.93$ at
+$\eps=10^{-3},10^{-6}$; the complete-graph form $\tfrac54 n\ln n+\dots$, placed on
+this family's $\lambda_1$, predicts $424.5$ and $646.6$.
+
+\paragraph{Open.} (RL$_0$); (ARG) on labels of large weight (it is proved at
+bounded weight); a lower bound on the second eigenvalue; the upper side of the
+exponent behind $p_b$; identification of the odd class's top.
 
 \end{document}

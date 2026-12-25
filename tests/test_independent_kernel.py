@@ -12,8 +12,8 @@ exists, and states it as a consequence rather than as a preference:
     one that does not share the closed forms, the factorisation, or the Haar
     reference.
 
-This is that construction.  It was written during the correctness audit, it is
-what caught `apply_row_transfer` applying a matching as a mixture (audit F3),
+This is that construction.  It is
+what catches `apply_row_transfer` applying a matching as a mixture,
 and it is landed here because a gate that lives in a scratchpad is not a gate.
 
 WHAT "INDEPENDENT" MEANS HERE, PRECISELY.  Nothing below imports from `shared/`
@@ -421,21 +421,21 @@ def test_the_chain_actually_converges_to_that_reference(sector):
 
 
 # -------------------------------------------- the layer rule, in the refuted
-#                                               direction (audit F3)
+#                                               direction
 @pytest.mark.parametrize('sector,expected', [('same', 0.81), ('mixed', 0.40)])
 def test_the_two_layer_rules_are_different_operators(sector, expected):
     """ PINNED IN THE REFUTED DIRECTION.  `graphs/complete` and
     `perfect_matching` share a connectivity -- the same six edges at n=4 -- and
     differ only in the layer rule.  They are not the same operator.
 
-    This is audit F3 rebuilt from the independent side: the two kernels here
+    This is the layer-rule check rebuilt from the independent side: the two kernels here
     are both constructed without `shared/`, so the test would still hold if
     `apply_layer` were deleted.  It exists because the wrong reading is
     numerically silent: the mixture is row-stochastic, non-negative, and
     converges to the SAME Haar rows, so every assert-oracle passes on it.
 
-    A test asserting the two AGREE would have passed for the wrong reason
-    before F3 was fixed; this one cannot.
+    A test asserting the two AGREE would pass for the wrong reason on an
+    applier that confused the rules; this one cannot.
     """
     n = 4
     Kavg = kernel(n, 2, sector, edge_averaged(n))
@@ -447,9 +447,9 @@ def test_the_two_layer_rules_are_different_operators(sector, expected):
 
 @pytest.mark.parametrize('sector', SECTORS)
 def test_the_wrong_reading_has_the_same_haar_limit(sector):
-    """ The other half of F3, and the reason it was silent: BOTH layer rules
+    """ Why the confusion is silent: BOTH layer rules
     converge to the same Haar reference, so `assert_decays_to_haar` -- the
-    audit's own standing check -- cannot tell them apart.  Recorded here so
+    standing check -- cannot tell them apart.  Recorded here so
     nobody proposes it as the guard for this class.
     """
     n = 4

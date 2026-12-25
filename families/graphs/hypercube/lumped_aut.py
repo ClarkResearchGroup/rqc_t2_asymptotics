@@ -41,7 +41,7 @@ independent check):
     group            ensemble.automorphism_generators(n), closed with
                      shared.orbits.close_group; order checked = 2^m m!.
     edges            ensemble.edges(n);  site i = bit n-1-i of the label
-                     (shared.orbits convention F117).
+                     (shared.orbits convention).
     edge kernel      shared.kernels.edge_kernel(2, 'same'), asserted
                      reversible (shared.kernels.assert_reversible).
     Haar row pi      closed form of shared.kernels.stationary, evaluated per
@@ -73,7 +73,7 @@ n <= 16 `--stage all` runs them in one process):
            (rep 1), whose stabiliser has order |G|/n, so the Aut-invariant modes
            are NOT label-complete there (modes fixed by Stab(v) but not by Aut
            also have amplitude at it): no c / visibility / lam_next / D1 is
-           recorded for the odd class (F-hc-12).  Only its Aut-invariant
+           recorded for the odd class.  Only its Aut-invariant
            eigenvalues are.  Every spec record carries `class_top_status`.
     curve  even class, b = 0: L1, rel, diag per depth until rel < stop_rel;
            depth_to_reach at eps in EPS_LIST.
@@ -159,7 +159,7 @@ DEPTH_UNIT = ('T counts gates: layer rule edge_averaged, 1 layer = 1 gate (one '
               'uniformly random edge, one Haar gate), so n_times_gap = n(1 - lam1) '
               'is per gate')
 
-#: Same shape as an entry of `ensemble.routes()`; the coordinator can merge it.
+#: Same shape as an entry of `ensemble.routes()`.
 ROUTE_ENTRY = {
     'what': 'Aut(Q_m)-lumped label chain, same-sign sector, rows b fixed by '
             'the whole group (b = 0); table-free min-image canonicaliser',
@@ -564,7 +564,7 @@ def run_enum(n, parity, workdir=WORKDIR, json_path=None):
     G = group(n)
     ng = len(G)
     tab = build_tables(G, n)
-    # table action == shared.orbits.bit_permute (bit convention F117), sampled
+    # table action == shared.orbits.bit_permute (same bit convention), sampled
     rng = np.random.default_rng(12345)
     for a in rng.integers(0, 1 << n, size=64):
         for g in rng.integers(0, ng, size=8):
@@ -706,7 +706,7 @@ def label_visibility(ev, V, b, stab, ng):
     D1 = ln(lam1/lam_next) / ln(1/lam1).  Label-complete ONLY when the query
     label is fixed by the whole group: a label with a smaller stabiliser also
     sees modes that are fixed by Stab(v) but not by Aut, which are not in this
-    sector (F-hc-12; n = 16, label 1: D1 is 3.7x too large).  Hence the
+    sector (n = 16, label 1: D1 is 3.7x too large).  Hence the
     assert. """
     assert stab[b] == ng, (f'orbit {b} has stabiliser order {int(stab[b])} != |G| = {ng}: '
                            'the Aut-invariant modes are not label-complete there')
@@ -735,8 +735,8 @@ CLASS_TOP_TOL = 1e-9              # spectrum.json meta.degen_tol
 
 
 def class_top_status(n, parity, lam1=None):
-    """ Text status of `lam1` / `top` / `n_times_gap` as a CLASS-wide claim
-    (F-hc-13, F-hc-19).  lam1 is always the top of the Aut-invariant sector.
+    """ Text status of `lam1` / `top` / `n_times_gap` as a CLASS-wide claim.
+    lam1 is always the top of the Aut-invariant sector.
     For (n, parity) in CLASS_TOP_REF the status comes from the comparison of
     `lam1` with the class top, not from a blanket statement: it says "equals the
     class top" or "does NOT equal the class top".  `lam1` None -> no comparison
@@ -904,9 +904,8 @@ DENSE_JSON_N16 = os.path.join(RESULTS, 'exact_dense', 'hypercube_zero_same_n16.j
 #: n = 32 reference values from an INDEPENDENT IMPLEMENTATION OF THE SAME ROUTE
 #: (Aut-lumped chain, same factorisation / min-image canonicaliser / Burnside /
 #: eigsh deflation as this module; different group construction, edge kernel,
-#: Haar row and interpolation).  Recorded by Adam Auditor, round 3, 2026-10-21,
-#: from the scratch chain aut32.py; the scratch files are not kept, so the values
-#: are copied here.  top = first 8 Aut-invariant eigenvalues per parity;
+#: Haar row and interpolation), from the scratch chain aut32.py; the scratch files are
+#: not kept, so the values are copied here.  top = first 8 Aut-invariant eigenvalues per parity;
 #: T_reach = depth_to_reach per readout and eps; curve = readouts at the depths
 #: curve_T (the b = 0 row).  Agreement certifies the PORT, not the lumping.
 REF32_SCRATCH = {'orbits': {'even': 616126, 'odd': 612032},

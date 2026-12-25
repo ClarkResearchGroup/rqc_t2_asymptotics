@@ -1,24 +1,12 @@
-# Working notes — Brickwork — periodic boundary
+# Working notes: brickwork, periodic boundary
 
-*Long, append-only, timestamped, messy. This file exists so the short documents
-can stay short.*
-
-Detailed records go here: what was tried, what failed and why, parameter sweeps
-that went nowhere, half-finished derivations, reasoning that was superseded.
-Dead ends are worth writing down precisely because they are dead ends — the next
-agent should not re-walk them.
-
-Discipline, so this stays useful rather than becoming a swamp:
-- **Append; never rewrite.** Correct an earlier entry with a later one.
-- **Timestamp and sign every entry** (`## 2026-08-29 — Iggy Implementer`).
-- **Nothing here is authoritative.** When something settles, promote it into
-  `theory.tex`, `optimizations.md`, or `README.md`, and leave the raw record
-  here. A reader must never need this file to understand the family.
-- **Don't summarise.** The short docs are the summary; that's their job.
+Working record of what was built and measured, including dead ends. The current
+results are in `theory.tex` and `README.md`; where these notes differ, those are
+current.
 
 ---
 
-## 2026-08-30 — Iggy Implementer (brickwork) — Phase 0/0b green, and the shift automorphism measured
+## Phase 0/0b green, and the shift automorphism measured
 
 `families/brickwork/periodic_boundary/phase0.py` — **PASSED, 52.6 s**, record at
 `reference/phase0.json`. Predicted 31.6 s, actual 52.6 s (1.67x). Shared
@@ -26,10 +14,10 @@ machinery is described in `families/brickwork/open_boundary/working_notes.md`
 (same date) and in `families/brickwork/cycle_driver.py`; only the ring-specific
 findings are here.
 
-### `layers(n)` refuses odd `n`, and this is a deliberate divergence from upstream
+### `layers(n)` refuses odd `n`, and this is a deliberate choice
 
 A periodic brickwork layer pair is a proper 2-edge-colouring of `C_n`, which
-exists **iff `n` is even**. Upstream's `brickwork_layers(n, periodic=True)`
+exists **iff `n` is even**. An earlier implementation's `brickwork_layers(n, periodic=True)`
 guards the wraparound edge with `if periodic and n > 2 and n % 2 == 0`, so at
 **odd `n` it silently returns the OPEN-boundary layers under the periodic
 name** — it hands back a different cell of the grid. `ensemble._check_n` raises
@@ -40,7 +28,7 @@ guards fed their input in `stage_teeth`; both FIRED.
 The cost of that guard is a real hole in this cell's Phase 0 ladder: the
 oracle's cheap `n = 3` and `n = 5` rungs do not exist here, and the next rung
 after `n = 4` is `n = 6`, where oracle state jumps from `0.5 MB` to `134 MB` per
-label. Recorded in `routes()` rather than papered over.
+label. Recorded in `routes()`.
 
 ### Phase 0: the gate
 
@@ -81,9 +69,7 @@ bond set. `stage_shift`, q=2, `P` = the one-site rotation label permutation:
 **At even depth the reversed layer word IS the `t0 = 1` word** — `(K_o
 K_e)^{T/2}` against `(K_e K_o)^{T/2}` — so rows 2, 4, 6, 8, 10, 12 of that table
 are exactly the statement *"this cell is rescued from A1's even-depth failure"*,
-measured rather than cited. Individual rows move by up to **4.0e-1** (not the
-`0.15` recorded in `PATTERN.md` §C — that figure is presumably at a specific
-`(n, T)`; the movement decays with depth and grows with `n`, and 4.0e-1 is the
+measured rather than cited. Individual rows move by up to **4.0e-1** (the movement decays with depth and grows with `n`, and 4.0e-1 is the
 largest over `n = 4, 6, 8` and `T = 1..4`), while **every notion moves by 0**.
 
 **Verified range: `n = 4, 6, 8`; `q = 2`; `T = 1..4`; both sectors; all nine
@@ -106,7 +92,7 @@ Detailed balance of `K^(T)`, `max |pi_b K(b,a) - pi_a K(a,b)|`:
 | 4, 3 | same | 0.0 | **3.6e-4** | 0.0 |
 | 4, 3 | mixed | 0.0 | **3.6e-5** | 0.0 |
 
-Same F21 conclusion as the open cell. **Note the residuals are one to two orders
+The same conclusion as on the open chain. **Note the residuals are one to two orders
 smaller here than on the open chain** (1.8e-3 vs 1.30e-2 at n=4 q=2 same-sign),
 which is the shift automorphism showing up quantitatively: the ring's forward and
 reversed words are closer together than the chain's, though not equal.
@@ -156,14 +142,12 @@ period kernel depends on phase.
   16 to 8 at even depth. Another shift-automorphism consequence.
 - `arg_relative_same = 5` with 4 ties at every depth, same as the open cell.
 
-## 2026-08-30 — Iggy Implementer (brickwork) — Phase 1
+## Phase 1
 
 `families/brickwork/periodic_boundary/phase1.py`, `n = 4, 6, 8, 10, 12` (even
 only), q=2, same-sign, **44 s**. Record at `reference/phase1.json`. The shared
-machinery and the general findings — the parity sawtooth, the four `PATTERN.md`
-gaps, the closed-form band, the free-fermion structure — are written up once in
-`families/brickwork/open_boundary/working_notes.md` (same date) and are not
-repeated. **Only what is different about the ring is here.**
+machinery and the general findings — the parity sawtooth, the effects on diagnostics, the closed-form band, the free-fermion structure — are written up once in
+`families/brickwork/open_boundary/working_notes.md` and are not repeated. **Only what is different about the ring is here.**
 
 ### Closed form for the gap — exponent 4, not 2
 
@@ -177,8 +161,7 @@ repeated. **Only what is different about the ring is here.**
 | `lambda_1` | .102400000 | .230400000 | .298415469 | .335108351 | .356562003 |
 | `\|closed form − measured\|` | 1.8e-16 | 0.0 | 1.7e-16 | 4.4e-16 | 1.4e-15 |
 
-and at **q = 3**, `n = 4, 6, 8`: `<= 2.2e-16`. Conjectured mechanism (Theorist's
-question): a ring's minimal domain-wall configuration has **two** walls because
+and at **q = 3**, `n = 4, 6, 8`: `<= 2.2e-16`. Conjectured mechanism: a ring's minimal domain-wall configuration has **two** walls because
 a wall cannot terminate, against **one** on the open chain, and each wall crosses
 one gate in each of the two layers — `2x2 = 4` against `1x2 = 2`. The same
 sentence predicts that this cell's leader is not a boundary label, which is
@@ -193,8 +176,7 @@ roundoff. The max over closed classes is the **even**-parity block at every `n`.
 
 And the **odd**-parity block's top eigenvalue is **exactly two-fold degenerate**:
 `g_out(1) = 0.00e+00` at n = 6, 8, 10 (and its `lambda_1` is `0` at n = 4). That
-is the ring's translation symmetry pairing momenta `+k` and `-k`. `PATTERN.md`
-§2.4's note applies verbatim — exact degeneracy is the **easy** case for
+is the ring's translation symmetry pairing momenta `+k` and `-k`. Exact degeneracy is the **easy** case for
 truncation and the **impossible** case for reading an eigenvector, so only
 `P_r`-measurable quantities are well posed in that block. It does not bite the
 weak notion because the even block dominates, but it will bite anything that
@@ -205,9 +187,9 @@ n = 4, 6, 8, 10, 12; `n^2 g_out` = 16, 36, 53, 62, 67, still climbing. Decaying
 like `n^-2` as in the open cell but with roughly twice the coefficient — expected
 from the exponent-4 form. **Same verdict: no legal truncation rank.**
 
-### THE DOMINANT LABEL IS NOT THE PAPER'S, AND THE MARGIN GROWS
+### The dominant label differs from the open chain's, and the margin grows
 
-The single most useful thing this cell says. Measured exhaustively over all
+Measured exhaustively over all
 `2^n` labels, q=2:
 
 | n | argmax tie set | ties | `anticoncentration / relative_weak` | `eps_r(entangled boundaries) / eps_r(max)` |
@@ -222,16 +204,12 @@ The single most useful thing this cell says. Measured exhaustively over all
   **all-zeros collision label** is a member, and the tie count is again exactly
   `2^(n/2)` — one wall class.
 - **`anticoncentration = relative_weak` EXACTLY** — ratio `1.000000000` at every
-  depth of the `[1e-3, 1e-1]` window, n = 6, 8, 10, 12. `PATTERN.md` §B says the
-  gap between those two notions *is* the dominant-label question; on this cell
-  the answer is that there is no gap, so **the label step is trivial here and
+  depth of the `[1e-3, 1e-1]` window, n = 6, 8, 10, 12. The gap between those two notions is the dominant-label question; on the ring there is no gap, so **the label step is trivial here and
   the two notions are one computation.** On the open cell the same ratio runs
   `0.09` to `0.65` and climbing, so this is a per-cell fact and not a brickwork
   fact. **Verified range: n = 6..12, q = 2, eps in [1e-3, 1e-1]. `n = 4` is the
   exception and the ratio there is `0.1296`.**
-- **The paper's entangled-boundaries label is beaten, by a factor that grows to
-  `16x` by n=10.** Anyone porting the open cell's leader across the boundary
-  condition gets a number that is exact at n=4, 8% low at n=6 and 94% low at
+- **The entangled-boundaries label, which is optimal on the open chain, is below the maximum on the ring, by a factor that grows to `16x` by n=10.** Using it on the ring gives a number that is exact at n=4, 8% low at n=6 and 94% low at
   n=10. The `n=12` value (0.254) is **not** monotone against n=10's (0.064);
   recorded as measured, not explained.
 
@@ -242,12 +220,9 @@ The single most useful thing this cell says. Measured exhaustively over all
   the per-period spread. Both layers are perfect matchings with `n/2` gates and
   are related by the one-site shift, so there is no asymmetry to oscillate.
   Consequently **`sawtooth_bias` in depth-to-reach is exactly `0.0` at every `n`
-  and every `eps`**, against up to `0.71` layers on the open chain, and §0.7's
-  `eps_r/Err` flatness check passes outright (relative spread `2.2e-14` to
-  `4.2e-4`). **So the four PATTERN gaps the open cell exposes are not brickwork
-  gaps — they are OPEN-BOUNDARY gaps, and this cell is the control that shows
-  it.** Gap (c) is the exception and it is sharper here, see below.
-- **§1.2's three slopes disagree here too, and the structural prediction is
+  and every `eps`**, against up to `0.71` layers on the open chain, and the `eps_r/Err` flatness check passes (relative spread `2.2e-14` to
+  `4.2e-4`). So these effects come from the open boundary, not from brickwork. The slope effect is the exception, see below.
+- **The three slopes disagree here too, and the structural prediction is
   nearly exact.** Slopes `6.316, 7.941, 9.569` over n = 8, 10, 12 (41% spread);
   increments **1.6251 and 1.6281** against **1.6283** predicted from
   `ln(10) d/dln n [1/|ln lambda_layer|]` alone — **0.2%**. That settles it: the
@@ -262,7 +237,7 @@ The single most useful thing this cell says. Measured exhaustively over all
   n = 4..12. Against the open cell's `14.95 .. 32.99` over n = 4..12 — the ring
   converges roughly twice as fast per layer, which is the exponent-4 form.
 
-## 2026-08-30 (later) — Iggy Implementer — the ring's spectrum is NOT the chain's product form
+## The ring's spectrum is NOT the chain's product form
 
 Recorded as a negative result because it is more interesting than a
 confirmation, and because leaving it unstated would let someone assume the open
@@ -271,7 +246,7 @@ cell's Claim 2 transfers.
 The open cell's nonzero block spectrum is exactly
 `{ prod_{j in S} mu_j^2 : S subset {1..floor(n/2)} }`, multiplicity one,
 verified q=2 and q=3, n=4..12, both parity blocks. **That form FAILS here**, and
-so do the two natural ring variants I tried:
+so do the two natural ring variants:
 
 | candidate | n=6 | n=8 | n=10 |
 |---|---|---|---|
@@ -290,7 +265,7 @@ Measured, q=2, per parity block, as `value x multiplicity`:
 - n=10 even: `1.000000000 x1, 0.335108351 x1, 0.128000000 x4, 0.048891649 x1, 0.016384000 x1`
 - n=10 odd: `1.000000000 x1, 0.268086680 x2, 0.175465010 x1, 0.039113320 x2, 0.025600000 x4, 0.006863019 x2, 0.003734990 x1`
 
-Two footholds for whoever takes it up:
+Two observations:
 
 - `0.335108351 = mu_1^4` at n=10, so **`lambda_1` is still exactly the closed
   form in `ensemble.predicted_period_lam1`** — that claim is unaffected and is
@@ -298,19 +273,16 @@ Two footholds for whoever takes it up:
 - In the n=10 **odd** block, `0.175465010 = mu_2^4` exactly
   (`mu_2 = 2c cos(2 pi/10)`), and `0.268086680 = mu_1^4 x 2c` exactly. So
   fourth powers of the same `mu_j` appear, sometimes multiplied by an extra
-  factor of `2c`. That last factor has no wall-crossing reading I can offer and
-  I am not going to invent one.
+  factor of `2c`. That last factor has no wall-crossing explanation so far.
 
 **Multiplicities of 2 and 4 are what a ring should show** — the `+k`/`-k`
 degeneracy already recorded for the odd block's top mode — so the ring's
 structure is probably the same free-fermion picture with a different momentum
-quantisation and a degeneracy pattern, not a different physics. Nobody has
-worked it out. `theory.tex` here claims only `lambda_1`, deliberately, and
-should keep doing so until this is settled.
+quantisation and a degeneracy pattern, not a different physics. It has not been worked out; `theory.tex` claims only `lambda_1`.
 
 ---
 
-## 2026-08-30 — the matrix-product route (see the open cell's notes for the build)
+## The matrix-product route (see the open cell's notes for the build)
 
 The engine, the four early mistakes, the reprojection table and the gauge
 comparison are in `families/brickwork/open_boundary/working_notes.md` and are
@@ -346,24 +318,14 @@ left column, not the right one. This forced a test rewrite: the shared
 "every corruption moves the vector by > 0.1" assertion is false here, and
 turning it into a per-cell assertion is what surfaced the fact.
 
-### 3. `LABEL_CLAIM['verified_n']` contradicts its own exceptions list
+### 3. The range of the label claim
 
-The claim records `verified_n: (4, 10)` for the all-zeros representative, and
-its exceptions list says *"n = 4: the tie set coincides with the open cell's, so
-the two cells agree at n = 4 and the contrast only appears from n = 6."*
+At `n = 4` the maximum is attained by `0101`/`1010` and the all-zeros label is at
+ratio **0.1296** at every depth; at `n = 6, 8, 10` the ratio is `1.000000`.
+`LABEL_CLAIM['verified_n']` is `(6, 10)`. `tn_leader.py` keeps `n = 4` in its
+default sweep to measure the exception.
 
-Measured here, exhaustively over all `2^n` labels: at `n = 4` the max is
-attained by `0101`/`1010` and the all-zeros label sits at ratio **0.1296** at
-every depth, `T >= 4` included. At `n = 6, 8, 10` the claim holds exactly
-(ratio `1.000000`). So the exceptions list is right and `verified_n` should read
-`(6, 10)`.
-
-**Not edited.** `LABEL_CLAIM` is the family's claim and a range is part of it;
-flagged here and in `README.md` for whoever owns it. `tn_leader.py` keeps `n = 4`
-in its default sweep on purpose — a claim's stated exception is worth measuring
-rather than skipping.
-
-### And one thing this cell does not get
+### No published closed form for the ring
 
 There is no published `f(n,q,eps)` for the ring — the paper writes that the
 periodic case follows "by a similar strategy" and does not carry it out — so
@@ -375,21 +337,16 @@ same-connectivity-wrong-object error one level up from the layer rule.
 
 ---
 
-## 2026-09-02 — Iggy Implementer — the five open cells: `forms.py`, measured not derived
+## Weak and strong rows: `forms.py`, measured not derived
 
-Worked from `PATTERN.md` (2026-09-01 rewrite). Code: `forms.py`, artifact
-`reference/forms.json`, **28.0 s** (well under the cap; the exploration to get
-there is not — see the defect report below). Route: dense exact `apply_cycle`
+Code: `forms.py`, artifact
+`reference/forms.json`, **28.0 s** . Route: dense exact `apply_cycle`
 (`families/brickwork/cycle_driver.py`), full `2^n x 2^n` for the same-sign
 sector (`n <= 12`) and a small batched candidate set (`O(2^n)` per layer, not
-`O(4^n)`) for the mixed sector (`n` up to 16). No matrix-product route used
-here — the exact route reaches far enough at these `n` and stays honest.
+`O(4^n)`) for the mixed sector (`n` up to 16). No matrix-product route used here: the exact route reaches far enough at these `n`.
 
 **Status: `[V]` throughout. Nothing here is a derived closed form.** Unlike
-`graphs/cycle` (closed-form eigenvector) or the sibling open cell (a paper's
-`f` to check ratios against), this cell has neither, so `PATTERN 11`'s warning
-about fitting inside the elbow is live and is flagged below rather than routed
-around.
+`graphs/cycle` (closed-form eigenvector) or the open chain (a published `f` to check ratios against), this family had neither when this was measured, so there is a risk of fitting before the asymptotic regime.
 
 ### Same-sign sector (`additive_weak`, `measurable_weak`)
 
@@ -400,12 +357,12 @@ walked into the floor at `n = 10` (`ties_add = 1024`, i.e. every label tied:
 pure noise, caught by a floor guard added after the fact, not before).
 
 - **The additive argmax reproduces the wall class, checked ON the additive
-  readout, not assumed from `relative_weak`'s (`PATTERN 14`).** `arg_add`
+  readout, not assumed from `relative_weak`'s.** `arg_add`
   ties exactly match `arg_rel`'s tie count `2^(n/2)` at `n = 6, 8, 10, 12`
   (`8, 16, 32, 64`), and the `n = 4` exception (`0101`/`1010`, ties `4`)
   reproduces on the additive readout too. This was not previously checked on
   this readout.
-- **`R(n,q) = eps_add/eps_rel`** (same-sign, `PATTERN 18-19`):
+- **`R(n,q) = eps_add/eps_rel`** (same-sign):
 
   | n | 4 | 6 | 8 | 10 | 12 |
   |---|---|---|---|---|---|
@@ -431,9 +388,7 @@ sites can matter, never where they sit. Gated against the exact max over
 **`candidate_hit` (exact label match) is `False` at several points and that is
 not a gate failure** — the ring's translation symmetry ties every rotation of
 the winning pattern, so a different rotation can report first; only the VALUE
-is asserted, per the module's note (a mislabelled first draft of this gate
-required exact-label agreement and failed at `n=6` for no physical reason —
-caught before being recorded, not after).
+is asserted, per the module's note.
 
 **THE MIXED SECTOR WINS, AT EVERY `(n,q)` MEASURED, BY A MARGIN THAT GROWS
 WITHOUT BOUND:**
@@ -446,8 +401,7 @@ WITHOUT BOUND:**
 so `additive_strong = additive_strong(mixed sector)` at every size measured,
 same qualitative structure as `graphs/cycle`'s mixed sector dominating and as
 the sibling open cell's `forms.py` docstring records for its own mixed sector
-(**the two boundary conditions agree qualitatively** — this is the check the
-brief asked for, and it passes).
+(**the two boundary conditions agree qualitatively** — this check passes).
 
 **Argmax:** `1^(n-2) 0 0`-type labels (two adjacent non-identity sites, one
 tied orbit of size `n` by rotation) at every `n` measured, both readouts
@@ -455,8 +409,7 @@ agreeing (`argmax_agrees = True`).
 
 **The amplitude is exponential in `n`:** `ln(A_add mixed)/(n ln q)` runs
 `0.529 -> 0.563` (q=2, n=6..16) and `0.544 -> 0.667` (q=3, n=6..16) — **rising
-with `n` at both `q`, not yet flat.** `PATTERN 11`'s regime check is honestly
-reported failing to close: the exact same shape `graphs/cycle`'s own mixed
+with `n` at both `q`, not yet flat.** The asymptotic regime has not been reached: the exact same shape `graphs/cycle`'s own mixed
 amplitude showed (`A_mix n^3/q^n` non-monotone, elbow reaching `n = 512`) is
 visible here in miniature over a ten-fold smaller range, and this cell's route
 does not reach far enough to say whether it turns over.
@@ -471,8 +424,7 @@ amplitude's exponent fixed at ANY value in the measured range `0.51..0.67`,
 converged to `<4%` of its `n=infinity` value already by `n = 16`
 (`cos^2(pi/16) = 0.962`), while `ln A(n)` is manifestly linear in `n` (an
 exponential amplitude) at every point measured. **Geometrically local AND
-parallel still gives LINEAR, not log** — the brief's live hypothesis is
-confirmed on this cell, by the mechanism "rate does not decay with `n`" that
+parallel still gives LINEAR, not log** — the geometric-locality hypothesis is supported on this cell, by the mechanism "rate does not decay with `n`" that
 distinguishes brickwork from `cycle`/`path`, not by "gates per layer."
 
 **Gates per site** (`s = (n/2) T`, so `gates/site = T/2`), at `eps = 1e-2`:
@@ -505,34 +457,13 @@ whoever takes the derivation further, not chased under the 120s cap.
 `shared.notions._measurable_from_additive`); not reapplied as a separate
 computation.
 
-### `PATTERN` was too thin here, and this is the reportable defect
+### A note on the candidate set
 
-**Nothing in `PATTERN.md` says the ring's mixed-sector candidate set has to be
-built from ARRANGEMENT rather than POSITION**, and nothing says a
-translation-tied argmax can (correctly) fail an exact-label gate while passing
-a value gate. Bullet 10 ("carry masses, not representatives... name the
-coordinate") is close but does not say *this*; I found it by watching
-`candidate_hit_rel = False` next to `rel_gap_rel = 2e-7` and having to work out
-which one was the bug. A ring-specific line under bullet 10 — "on a
-translation-symmetric label space, gate on VALUE, not on the label" — would
-have saved the two wrong assertions recorded in `forms.py`'s edit history (not
-otherwise visible; both were caught before this file was written, per
-`CONVENTIONS.md`, so nothing wrong is on record in `reference/`, but the time
-cost was real).
+The ring's mixed-sector candidate set is built from arrangements, not positions.
+Translation symmetry ties every rotation of the winning pattern, so gates compare
+values, not labels.
 
-**A second, larger thing that sent me toward `theory/` rather than staying
-inside `PATTERN.md`:** nothing in `PATTERN.md` states the mechanism "a rate
-that does not decay with `n` turns a growing-but-unresolved amplitude exponent
-into a settled log-vs-linear answer regardless." I worked this out from first
-principles (`T = [ln A - ln eps]/ln(1/lambda)`, and asked which factor's
-convergence actually gates the shape question) rather than from a bullet.
-Bullet 11 says to check the regime has appeared; it does not say a claim can
-still close when the AMPLITUDE's regime has not, provided the RATE's has. That
-is worth a bullet of its own, because it is exactly what makes
-`additive_strong` here answerable "approximately" without answering
-`PATTERN`'s open exponent question at all.
-
-### Infrastructure note, not a `PATTERN` defect
+### Sizes reached
 
 The dense full-`2^n x 2^n` route is fine to `n = 12` (`~6-20s` per `(n,q)`
 depending on depth) and unusable at `n = 14` (still running past 120s on a
@@ -544,3 +475,212 @@ T=8` for a **different, cheaper** shape). The batched candidate-set route
 here and could reach `n = 20` (`~23s` for `T=60`, four columns, measured) with
 a smaller candidate set or fewer points — not attempted, `n <= 16` was enough
 to see the elbow without closing it.
+
+
+---
+
+# Earlier README text (archived)
+
+Superseded: the current results are in `theory.tex` and `README.md`. The numbers
+below may be out of date.
+
+# Brickwork — periodic boundary
+
+**Status:** Phase 0 + 0b green; Phase 1 complete to `n = 12` exactly (even `n`
+only). A closed form for the spectral gap is `[V]` over a stated range, and so is
+a dominant-label claim that **differs from the one for the open chain**. No Phase 2 approximation has been introduced.
+**A matrix-product route now reaches `n = 40` in the default sweep** (`n = 48` in
+~40 s) **and `eps = 1e-8`** — and there is still no published formula to check
+it against, because there has never been one for this cell.
+**All eight forms now have a measured (`[V]`, not derived) asymptotic shape** —
+`forms.py`: the mixed sector wins `additive_strong`/`measurable_strong`/
+`relative_strong` at every `(n,q)` measured, by a margin growing without bound
+(`4x` to `546x` over `n = 6..12`), and its amplitude is exponential in `n`
+while the per-layer rate does **not** decay with `n` (unlike `graphs/cycle` and
+`graphs/path`), so `additive_strong` is **linear in `n`, not `log n`** —
+`~0.70 n` gates/site at `q=2` and `~0.48 n` at `q=3` (`n = 6..16`, still
+drifting down, not fully converged). `additive_weak`/`measurable_weak` inherit
+the closed-form `anticoncentration`/`relative_weak` rate with a measured ratio
+`R(n,q) = eps_add/eps_rel` (`0.26`–`0.96` over `n = 4..12`). See `working_notes.md`
+(2026-09-02) for the full record and `reference/forms.json` for the data.
+**Aliases elsewhere:** in an earlier implementation **bare `brickwork` is THIS cell** —
+`periodic=True` is its default and `architectures()` calls it bare — while the
+paper's 50-qubit figure is `brickwork/open_boundary`.
+`registry.translate('brickwork')` refuses the bare name, and that refusal is
+doing real work.
+
+## Definition
+
+Sites `0..n-1` on a ring, **`n` even**. Layers alternate with period two:
+
+    even bonds   (0,1) (2,3) ... (n-2,n-1)
+    odd  bonds   (1,2) (3,4) ... (n-3,n-2)  and  (0,n-1)
+
+**Both layers are perfect matchings** — every site is busy at every depth, which
+is the one structural difference from the open cell. Depth `T` is the ordered
+alternating product, not a power. Layer rule: `alternating_disjoint`.
+
+**Odd `n` is refused, deliberately.** A periodic brickwork layer pair is a proper
+2-edge-colouring of `C_n`, which exists iff `n` is even. An earlier implementation's generator
+silently returns the **open**-boundary layers at odd `n` — a different cell of
+the grid under this cell's name. `layers()` raises. `n = 2` is refused too.
+
+**Gates per layer:** exactly `n/2`, every layer, so `s = (n/2) T` — against
+`(n-1)/2` on the open chain. Depths in this folder are in **layers**.
+
+**Not `graphs/cycle`.** Same connectivity, different rule. From that cell's
+Phase 0b, this family's layer word is its live wrong-rule corruption, caught at
+`1.7e-1` to `6.1e-1`.
+
+## What is known
+
+- **Spectral gap, closed form, `[V]`:**
+  `lambda_1(one period) = [(p - r) cos(pi/n)]^4` with `p - r = 2q/(q^2+1)`;
+  equivalently `lambda_1(periodic, n) = lambda_1(open, n)^2` exactly. Agreement
+  `<= 1.4e-15` at `q=2, n=4..12` and `<= 2.2e-16` at `q=3, n=4..8`.
+  **Note the exponent: 4 here, 2 on the open chain, same `n` and `q`.**
+- **The dominant label differs from the open chain's.** The argmax is an exactly tied set of
+  `2^(n/2)` labels forming the **all-symmetric** even-bond wall class, of which
+  the **all-zeros collision label** is a member. The entangled-boundaries label
+  `[1 0 ... 0 1]` is beaten by a factor that grows to **16x** by `n=10`.
+- **`anticoncentration = relative_weak` exactly** — ratio `1.000000000` at every
+  depth of the `[1e-3, 1e-1]` window, `n=6,8,10,12`, `q=2`. The playbook records
+  that the gap between those two notions *is* the dominant-label question; here
+  there is none. `n = 4` is the exception (`0.1296`).
+- **The shift automorphism, measured.** Rotating one site carries the even layer
+  exactly onto the odd one: `|K_{t0=1} - P K_{t0=0} P^T| <= 5.6e-17`. At even
+  depth the reversed word *is* the `t0=1` word, so any max-over-labels functional
+  is unchanged under reversal — rows move by up to `4.0e-1`, notions by `0`.
+  **That is a property of the functional, not of the ensemble:** `A1` is false at
+  even depth here too.
+- **The two parity blocks are NOT isospectral** (`1.0e-1 .. 4.9e-2` at
+  `n=4..12`), unlike the open cell and unlike `graphs/path`; the even block
+  dominates. The **odd** block's top mode is **exactly two-fold degenerate**.
+- **No legal truncation rank**, same as the open cell: `g_out(1)` decays like
+  `n^-2`, with roughly twice the coefficient.
+- **The `lambda_1` closed form is confirmed from a curve, not an eigensolve.**
+  The measured per-PERIOD local rate `eps(T+2)/eps(T)` over the window
+  `[1e-6, 1e-2]` matches `[(p-r)cos(pi/n)]^4` to six digits at `n = 4..12` and
+  to `1e-3` at `n = 40` — the residual being the subdominant band, which closes
+  like `n^-2`, not yet resolved at the depths that window covers. The open cell
+  shows the same pattern against its own exponent-2 form.
+- **And at `q = 3`, where the closed form was `[V]` only for `n = 4, 6, 8`.**
+  The same comparison at `q = 3`, `n = 14..40`, agrees to `8e-5 .. 8e-4` — a
+  five-fold extension of the verified range, by a route that shares no code with
+  the eigensolve that established it. `[(p-r)cos(pi/n)]^4` is not a `q = 2`
+  coincidence.
+- **The shift automorphism, from a third direction.** Starting the alternating
+  word on the odd half-layer instead of the even one moves the deviation VECTOR
+  by `8.1e-2` and the label-blind diagonal readout by `8.9e-16` — on the open
+  chain the same corruption moves the diagonal by `15.0`. That is
+  `strong_notions_rescued_by_shift` and `phase0.stage_shift` measured a third
+  way, and the left-hand number is the half that is easy to forget: **the ring's
+  rows do move.**
+- **The all-zeros leader reconfirmed exhaustively at `n = 6, 8, 10` — and NOT at
+  `n = 4`.** At `n = 4` the max is attained by `0101`/`1010` and the all-zeros
+  label sits at ratio `0.1296`, at every depth including `T >= 4`. The claim's
+  exceptions list already says the two cells agree at `n = 4` and the contrast
+  starts at `n = 6`; `LABEL_CLAIM['verified_n']` now reads `(6, 10)` to match its own
+  exceptions list (it read `(4, 10)` until 2026-11-07).
+- **The open cell's free-fermion product spectrum does NOT transfer.** That cell's
+  whole nonzero block spectrum is exactly `{ prod_{j in S} mu_j^2 }` over subsets
+  of `{1..floor(n/2)}`, multiplicity one. Here that form fails, and so do the two
+  natural ring variants (`mu_j^4` products; momenta `2j pi/n`): the distinct
+  counts are too small and **the multiplicities are not all 1** (2s and 4s, as a
+  `+k`/`-k` degeneracy should give). `lambda_1 = mu_1^4` is unaffected and stands.
+  The measured multisets are in `working_notes.md` for whoever takes it up; only
+  `lambda_1` is claimed in `theory.tex`, deliberately.
+- **The mixed sector wins the strong max at every `(n,q)` measured, by a
+  margin growing without bound** (`A_add(mixed)/A_add(same)`: `4.2x, 7.3x,
+  14x, 27x` at `q=2, n=6..12`; `7.4x, 32x, 119x, 546x` at `q=3`). Argmax is a
+  two-adjacent-non-identity-site orbit (size `n`, by rotation), both readouts
+  agreeing. `[V]`, gated against the exact max over every valid mixed row at
+  `n = 6, 8, 10` (value agreement `<8e-4`, worst point).
+- **`additive_strong`/`measurable_strong` is LINEAR in `n`, not `log n` — the
+  brief's geometric-locality hypothesis holds here too, and for a mechanism
+  specific to this cell.** The rate `lambda_layer -> (p-r)^2`, a **positive
+  constant**, unlike `graphs/cycle`/`graphs/path` where the rate itself decays
+  like `1/n`; the mixed amplitude is exponential in `n` at every point
+  measured (its exponent is still drifting, `0.53 -> 0.63` at `q=2`,
+  `n=6..16`, not yet flat — `PATTERN 11`'s regime check does not close here).
+  Because the rate's convergence and the amplitude's are independent, the
+  shape question (linear vs log) is settled without the exponent settling.
+  **Gates/site `[V]`, `n=6..16`, `eps=1e-2`, not fully converged:**
+  `~0.70 n` at `q=2` (drifting down from `0.77` to `0.70`), `~0.48 n` at
+  `q=3`. `relative_strong`'s coefficient is larger and drifts the OTHER way
+  (`1.08 -> 1.34` at `q=2`) because `ln(A_rel/A_add)` grows roughly linearly
+  in `n` (slope `~0.65` at `q=2`, near but not confirmed equal to `ln 2`) —
+  the two strong rows do not share one asymptotic coefficient despite sharing
+  `lambda_1`, matching the structure the open cell's `forms.py` derives in
+  closed form for its own mixed sector.
+- **`additive_weak`/`measurable_weak`: the additive argmax reproduces the
+  wall class, checked on the additive readout itself** (tie counts match
+  `relative_weak`'s `2^(n/2)` at `n=6,8,10,12`, and the `n=4` exception too).
+  `R(n,q) = eps_add/eps_rel` (same-sign) is `0.37, 0.43, 0.61, 0.96` (q=2) and
+  `0.26, 0.32, 0.38, 0.68` (q=3) at `n=12,10,8,6` — falling with `n` past
+  `n=6`, no power law fitted (`R sqrt(n)` is not flat, unlike the open cell's
+  own same-sign ratio).
+
+Details, ranges and exceptions are in `theory.tex`; the raw record — including
+the full `forms.py` writeup, 2026-09-02 — is in `working_notes.md`.
+
+## Files
+
+- `ensemble.py` — the layer cycle, the even-`n` guard, the depth-parity
+  predicates, the shift-rescue predicate kept separate from `a1_holds`, the
+  closed form and the dominant-label claim.
+- `phase0.py` — the Phase 0 gate (including a memory-lean one-row `q=3` rung),
+  `stage_shift`, and Phase 0b. Writes `reference/phase0.json`.
+- `phase1.py` — a thin driver on `families/brickwork/{curves,_phase1_driver}.py`.
+  Writes `reference/phase1.json`.
+- `tn_phase.py` — the matrix-product route: the gate, the corruptions, the
+  `eps_diag` curves to `n = 40`, the `q = 3` rate check and a
+  truncation-tolerance convergence check. **The `f` stage is skipped** — there
+  is no published `f` for this cell and the open cell's is not reused, because
+  its `beta` comes from the chain's one-wall eigenspace and the ring's minimal
+  configuration has two walls. Writes `results/tn.json`. 46 s.
+- `tn_leader.py` — the exhaustive max over all `2^n` labels. Writes
+  `results/tn_leader.json`. 56 s.
+- `forms.py` — the five open cells: same-sign amplitude/ratio (exact dense
+  route, `n<=12`) and mixed-sector amplitude (batched dense route gated
+  against the exact max, `n<=16`) for `additive_weak`, `measurable_weak`,
+  `additive_strong`, `measurable_strong`, `relative_strong`. `[V]` throughout,
+  nothing derived. Writes `reference/forms.json`. 28 s.
+- `theory.tex` — the asymptotic formulas: the `q=2` large-`n` summary table and
+  the same rows written out at arbitrary `q`.
+- `theory_working_notes.tex` — the previous `theory.tex`, kept in full: the
+  derivations, structural facts, assumptions, open questions and refuted list
+  that the two sections above are drawn from.
+- `optimizations.md`, `working_notes.md`, `auditor_suggestions.md`.
+
+## How to run
+
+    python families/brickwork/periodic_boundary/phase0.py   # ~53 s
+    python families/brickwork/periodic_boundary/phase1.py   # ~44 s, n=4,6,8,10,12
+    python families/brickwork/periodic_boundary/tn_phase.py  # 46 s, n=4..40
+    python families/brickwork/periodic_boundary/tn_leader.py # 56 s, n=4,6,8,10
+    python families/brickwork/periodic_boundary/forms.py     # 28 s
+
+## Notes
+
+**The ring is the EXPENSIVE cell for a tensor network, and for a structural
+reason.** An MPS cut of a ring is TWO cuts of the physical system, so the ring
+pays for both arcs. Its bond keeps growing where the chain's saturates — 32 at
+`n=16`, 109 at `n=24`, 239 at `n=40`, against a flat 37 for the chain at any
+`n` — and cost is roughly cubic in it. That is why this sweep stops near `n=40`
+and the open one reaches `n=128`. It is the same wrap bond behind the
+`2^(n/2)` reduction applying after every layer here, the parity blocks not being
+isospectral, the exponent 4 rather than 2, and the leader label: **four
+open/periodic differences, one cause.**
+
+**This cell is the control for the open cell.** Three of the four `PATTERN.md`
+defects the open chain exposes — the per-layer local-rate sawtooth, the
+`eps_r/Err` flatness failure, and the depth-to-reach interpolation bias — are
+**absent here**, exactly `0` in the third case. They are open-boundary effects
+caused by the two half-layers having different gate counts, not brickwork
+effects. The fourth (§1.2's three-slope test) is present in both and is *sharper*
+here: the structural prediction lands within 0.2%.
+
+**The even-`n` restriction costs a real thing:** there is no cheap `n=3` or
+`n=5` rung for the definitions oracle, so the `q=3` Phase 0 gate runs on one row
+at `n=4` rather than on all rows at `n=3`. Recorded in `routes()`.

@@ -1,6 +1,6 @@
 # mu(q): exact small-p series to p^16
 
-mu(q) = lim_n (n-1)(1-lambda_1) = sum c_k p^k, p = q/(q^2+1). Code `mu_series_exact.py` (series), `mu_series_exact_check.py` (checks), `mu_series_exact_collect.py` (tables); output `results/museries/coeffs.json`.
+mu(q) = lim_n (n-1)(1-lambda_1) = sum c_k p^k, p = q/(q^2+1). Code `mu_series_exact.py` (series), `mu_series_exact_check.py` (checks), `mu_series_exact_collect.py` (tables); output (not tracked) `results/museries/`; the coefficients are stored in `reference/mu_series.json`.
 
 **Result [EXACT, rational arithmetic].**
 
@@ -21,12 +21,10 @@ c10..c16 = -1638053/25920, 118120147/1166400, -4897836553/46656000, -10948802591
 - 1/mu = 1 + p + 3p^2 + 3p^3 + 10p^4 + (23/2)p^5 + ... has all coefficients positive through p^16. The ratio a_k/a_(k-2) climbs toward 4 (3.9 at k=16), which points to singularities at p = ±1/2 (q = ±1). Padé on mu also has a complex pole pair near -0.35±0.37i. Radius of convergence is about 1/2 (inferred, not proven).
 - Series in x = 1/q, or of log mu, look no simpler.
 
-Word count: 346 (prose; table excluded)
+## Search for a closed form
 
-## Structure search (2026-10-12)
-
-Four parallel guess-and-check searches, plus a follow-up on the hierarchy below.
-Scripts: `guess_cf_*`, `guess_ode_*`, `guess_var_*`, `guess_lvl_*`, `guess_rflip_*`.
+Guess-and-check searches, and the hierarchy below. Scripts in `exploration/`:
+`guess_cf_*`, `guess_ode_*`, `guess_var_*`, `guess_lvl_*`, `guess_rflip_*`.
 
 **No closed form found.**
 - **Continued fractions.** The S-, J- and Thiele fractions of μ, 1/μ and their
@@ -70,5 +68,3 @@ above, geometrically in r.
 
 **Practical formula.** [8/8] Padé of the exact p-series: 6e-5 at q = 2,
 1e-7 at q = 3, 5e-3 at q = 1.5. For q <= 1.5 use the v-series.
-
-Word count (this section, prose): 320

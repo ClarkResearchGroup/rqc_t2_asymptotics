@@ -11,16 +11,15 @@ are perfect matchings** and every site is busy at every depth.
     odd  bonds   (1,2) (3,4) ... (n-3,n-2) (0,n-1)
 
 Depth `T` is the ordered product `... K_odd K_even K_odd K_even`, not a power of
-anything -- see `families/brickwork/cycle_driver.py` and the open cell's
+anything -- see `families/brickwork/cycle_driver.py` and the open chain's
 docstring, which states the alternation argument once and is not repeated here.
 
-**ODD `n` IS REFUSED, AND THIS IS A DELIBERATE DIVERGENCE FROM UPSTREAM.**  A
+**ODD `n` IS REFUSED, DELIBERATELY.**  A
 periodic brickwork layer pair is a proper 2-edge-colouring of the cycle `C_n`,
-which exists **iff `n` is even**.  Upstream's
-`graph_t2_simplified/tools/eight_notions.py::brickwork_layers` guards the
-wraparound with `if periodic and n > 2 and n % 2 == 0`, so at odd `n` it
-silently returns the OPEN-boundary layers under the periodic name -- i.e. it
-silently hands back the other cell of the grid.  That is the same-graph-
+which exists **iff `n` is even**.  A layer generator that guards the
+wraparound with `if periodic and n > 2 and n % 2 == 0` instead
+silently returns the OPEN-boundary layers under the periodic name at odd `n` -- i.e. it
+silently hands back the other family of the grid.  That is the same-graph-
 therefore-same-family error this repo's layer-rule axis exists to catch,
 arriving through a boundary condition instead of a rule, so `layers()` raises
 here rather than degenerating.  `n = 2` is refused for the same reason: the
@@ -39,16 +38,16 @@ is its default and its `architectures()` calls it bare.  The Belkin paper's
 refuses the bare name and that refusal is doing real work.
 
 GATES PER LAYER (`PATTERN.md` section 0.7): exactly `n/2` in EVERY layer, both
-parities of the period, with no averaging needed -- unlike the open cell, whose
+parities of the period, with no averaging needed -- unlike the open chain, whose
 two layers differ and average to `(n-1)/2`.  So `s = (n/2) T` here.
 
-DEPTH PARITY, and the one place this cell differs from the open one in its
+DEPTH PARITY, and the one place this family differs from the open one in its
 ASSUMPTIONS rather than its edges:
 
   * **`A1` is measured FALSE at EVEN depth here too.**  Both boundary
     conditions, `n = 4` and `n = 6`.
   * **But the consequence for `additive_strong` / `measurable_strong` does not
-    bite here**, because this cell has a shift automorphism that makes the
+    bite here**, because this family has a shift automorphism that makes the
     reversed kernel a *relabelling* of the forward one: individual rows move
     while the MAX over labels does not move at all.  That is a property of the
     FUNCTIONAL (a max over all labels) and not of the ensemble -- a future
@@ -79,7 +78,7 @@ separate measured field.  See `working_notes.md`.
 #: Axis 2 of the registry grid.  Required, no default.
 LAYER_RULE = 'alternating_disjoint'
 
-#: A brickwork period is TWO layers.  See the open cell's note on `PERIOD`.
+#: A brickwork period is TWO layers.  See the open chain's note on `PERIOD`.
 PERIOD = 2
 
 
@@ -107,7 +106,7 @@ def odd_bonds(n):
     The wraparound is what makes this a perfect matching too, and hence what
     makes EVERY layer of this family covering -- the structural fact behind the
     exact `2^(n/2)` state-space reduction, which re-applies after every layer
-    here and does not obviously re-apply in the open cell.
+    here and does not obviously re-apply in the open chain.
     """
     _check_n(n)
     return [(i, i + 1) for i in range(1, n - 1, 2)] + [(0, n - 1)]
@@ -124,7 +123,7 @@ def layers(n):
 
 
 def gates_per_layer(n):
-    """ `(even, odd, mean)` -- all three are `n/2`, unlike the open cell. """
+    """ `(even, odd, mean)` -- all three are `n/2`, unlike the open chain. """
     e, o = len(even_bonds(n)), len(odd_bonds(n))
     return e, o, (e + o)/2.0
 
@@ -153,7 +152,7 @@ def a6_holds(depth):
 def strong_notions_rescued_by_shift(depth):
     """ Is the max-over-labels strong readout correct despite `A1` failing?
 
-    **`True` for this cell at every depth, `False` for the open one.**  The ring
+    **`True` for this family at every depth, `False` for the open one.**  The ring
     has a shift automorphism carrying the even layer to the odd one, so the
     reversed layer word is a RELABELLING of the forward word; a functional that
     is a max over all labels is therefore unchanged, though individual rows move
@@ -170,16 +169,16 @@ def strong_notions_rescued_by_shift(depth):
 def dominant_label(n):
     """ The representative of `LABEL_CLAIM`: the all-zeros collision label.
 
-    **NOT the open cell's leader.**  The ring's argmax is the all-SYMMETRIC
+    **NOT the open chain's leader.**  The ring's argmax is the all-SYMMETRIC
     even-bond wall class, of which all-zeros is a member; the paper's
     entangled-boundaries label is beaten here by a factor growing to `16x` by
-    `n = 10`.  Anyone carrying the open cell's leader across the boundary
+    `n = 10`.  Anyone carrying the open chain's leader across the boundary
     condition gets a number that looks right at `n = 4` and is wrong by 16x at
-    `n = 10`, which is why each cell names its own.
+    `n = 10`, which is why each family names its own.
 
-    Same status as the open cell's: `[V]` measured over `LABEL_CLAIM
+    Same status as the open chain's: `[V]` measured over `LABEL_CLAIM
     ['verified_n']`, at ONE depth, never proved -- and not stated anywhere
-    upstream, since the paper writes that the periodic case follows "by a
+    in the literature, since the paper writes that the periodic case follows "by a
     similar strategy" and does not carry it out.
     """
     del n
@@ -274,7 +273,7 @@ def predicted_period_lam1(n, q=2):
 
     exactly -- the ring's per-PERIOD rate is the chain's per-period rate
     squared.  That relation is measured, not assumed, and it is the sharpest
-    single statement separating the two cells.
+    single statement separating the two families.
 
     **Status `[V]`, verified numerically, NOT derived.**  Agreement with the
     dense in-class eigensolve is `<= 1.4e-15` absolute at every point below:
@@ -283,7 +282,7 @@ def predicted_period_lam1(n, q=2):
         q = 3:  n = 4, 6, 8
 
     within the EVEN-parity block of `|b|`, which is the block attaining the max.
-    **The two parity blocks are NOT isospectral here** -- unlike the open cell
+    **The two parity blocks are NOT isospectral here** -- unlike the open chain
     and unlike `graphs/path` -- and the odd block's top eigenvalue is
     **exactly two-fold degenerate** (`g_out(1) = 0.00e+00` at `n = 6, 8, 10`),
     which is the ring's translation symmetry pairing momenta `+k` and `-k`.
@@ -291,7 +290,7 @@ def predicted_period_lam1(n, q=2):
     mode is the EASY case for truncation and the IMPOSSIBLE case for reading an
     eigenvector, so only `P_r`-measurable quantities are well posed there.
 
-    Nothing is verified at `q > 3`, at `n > 12`, at odd `n` (which this cell
+    Nothing is verified at `q > 3`, at `n > 12`, at odd `n` (which this family
     refuses), or in any other convergence notion.
 
     *Conjectured mechanism, unused:* `p - r` is the single-gate wall-survival
@@ -299,8 +298,8 @@ def predicted_period_lam1(n, q=2):
     minimal domain-wall configuration has TWO walls (a wall cannot terminate),
     each crossing one gate in each of the two layers: `2 x 2 = 4`.  On the open
     chain a single wall terminates on the boundary: `1 x 2 = 2`.  Derivation is
-    a Theorist question, and it is the same question that explains why the open
-    cell's leader is a boundary label and this cell's is not.
+    an open theoretical question, and it is the same question that explains why the open
+    family's leader is a boundary label and this family's is not.
     """
     from shared import kernels as _K
     import math
@@ -318,11 +317,11 @@ def predicted_period_lam1(n, q=2):
 #: the open chain; here it is beaten, and by a margin that GROWS with `n`:
 #: measured `eps_r(eb)/eps_r(max)` at `T = 14, q = 2` is `1.000` at `n = 4`,
 #: `0.926` at `n = 6`, `0.260` at `n = 8`, `0.064` at `n = 10`.  Anyone porting
-#: the open cell's leader across the boundary condition gets a number that looks
+#: the open chain's leader across the boundary condition gets a number that looks
 #: fine at `n = 4` and is wrong by 16x at `n = 10`.
 #:
 #: The leader here is the **all-symmetric even-bond wall class**, of which the
-#: all-zeros collision label is a member.  So on this cell the `anticoncentration`
+#: all-zeros collision label is a member.  So on this family the `anticoncentration`
 #: notion -- which fixes all-zeros by definition -- and `relative_weak` are
 #: measured to coincide, which is `PATTERN.md` section B's "gap between the two
 #: notions" being zero.  That is a family finding, not a general one.

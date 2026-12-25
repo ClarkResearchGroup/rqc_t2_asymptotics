@@ -5,47 +5,45 @@
 \usepackage[table]{xcolor}
 \usepackage{graphicx}
 \usepackage{array}
-\renewcommand{\arraystretch}{1.4}
+\renewcommand{\arraystretch}{1.3}
 
-%% This file is a THIN WRAPPER. The table itself (table.tex) is generated
-%% by generate_table.py from the seven families' own documents/JSON -- see
-%% that script for full provenance, per-cell sourcing, and the derivation
-%% of the unifying identity used throughout:
-%%
-%%     gates per site = size/n = ln(amplitude/eps) / r
-%%     r := (n/g) ln(1/lambda_*)      [decay rate per gate per site]
-%%
-%% Regenerate after any family's theory.tex/README/reference JSON changes:
-%%     python summary_table/generate_table.py
-%%     tectonic summary_table/summary_table.tex \
-%%         --outdir summary_table
-%%
-%% Do NOT hand-edit table.tex; edit generate_table.py's DATA and regenerate.
-%%
-%% Daniel (session correction): "Really none of the annotations in the
-%% table need to be there right now. Goal is to allow clean comparisons."
-%% The page below is deliberately bare -- one number per cell, bold iff the
-%% row's form is not ln n. Every provenance/reason/remark string that used
-%% to annotate a cell is written to table_data.json instead (regenerated
-%% alongside this table), and the fuller picture per row -- ranges, fitted
-%% constants, caveats -- lives in that family's own theory.tex Section 4.
+% table.tex is written by generate_table.py; do not edit it by hand.
 
-\title{\vspace{-1.5em}Convergence rates across all ten families, one unit\vspace{-0.5em}}
+\title{\vspace{-2em}Second-moment convergence depths of random quantum circuit families\vspace{-1em}}
 \author{}
 \date{}
 
 \begin{document}
 \maketitle
-\vspace{-2em}
+\vspace{-3em}
 
-\noindent\footnotesize Unit: gates per site (circuit size $/\,n$) at $q=2$;
-qualifications, ranges and provenance live in \texttt{table\_data.json} and
-each family's own \texttt{theory.tex} Section~4, not on this page.
-A superscript $^{*}$ marks a best-guess cell where the choice of regime or
-convention is not settled (reason under \texttt{unsure} in \texttt{table\_data.json}).
+\noindent\resizebox{\linewidth}{!}{\input{table.tex}}
 
 \bigskip
-
-\resizebox{\linewidth}{!}{\input{table.tex}}
+\footnotesize
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item Unit: gates per site (circuit size $/\,n$) at local dimension $q=2$. The
+  gap row is a rate, not a depth.
+\item Each entry is a best guess at the leading term as $n\to\infty$ at fixed
+  error $\varepsilon$. No bounds are given. The absence of $^{*}$ does not mean
+  that an entry is proved; see \texttt{STATUS.md}.
+\item $^{*}$: the regime or convention behind the entry is not settled. Bold:
+  the depth grows linearly in $n$.
+\item $r$: the spectral-gap rate per gate per site. The second-largest
+  eigenvalue of a step of $g$ gates is about $e^{-rg/n}$.
+\item Anticoncentration: excess of the collision probability over its Haar
+  value, relative to the Haar value. Weak additive: diamond-norm distance
+  between the second-moment channel and the Haar one. Weak measurable: error
+  seen by the best adaptive experiment that uses the circuit twice. Weak
+  relative: the usual relative-error approximate 2-design.
+\item Strong: the same three errors when the circuit's inverse, conjugate or
+  transpose may also be used (\texttt{theory/convergence\_notions.tex}).
+\item Measurable equals additive by a proposition that holds for second moments
+  of locally invariant ensembles, which all these families are.
+\item Not included: prism, LPS, Cayley and random regular graphs (numerical
+  data or partial results, no asymptotic depth formulas) and the clique path
+  (spectral-gap analysis, no depth table).
+\end{itemize}
 
 \end{document}

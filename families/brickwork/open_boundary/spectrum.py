@@ -6,7 +6,7 @@ The free-fermion product spectrum, and the discriminating test for the exponent.
 Two stages, and the second exists because of a specific methodological
 objection: *"a rule fitted to two points, predicting those same two points, is
 not yet a mechanism."*  The wall-crossing story was originally supported by two
-measurements -- the open cell's exponent 2 and the periodic cell's exponent 4 --
+measurements -- the open chain's exponent 2 and the periodic chain's exponent 4 --
 and that is not enough to prefer it over a reading that just counts layers.
 
 **`stage_multiset` is the answer to that objection and it is the strong result
@@ -21,7 +21,7 @@ exponent rule `E = 2 |S|` is being tested at `|S| = 0, 1, 2, ..., floor(n/2)`
 simultaneously -- **five or six wall numbers per instance, not two** -- and a
 product structure is hard to produce by accident.  A reading that counts layers
 per period predicts every eigenvalue is a single `mu_j^2` and no products at
-all; the match falsifies it directly rather than by appeal to the other cell.
+all; the match falsifies it directly rather than by appeal to the other family.
 
 **Both `q = 2` and `q = 3` are run, and that is not decoration.**  At `q = 2`
 several different expressions in the gate weights collide numerically --
@@ -31,10 +31,10 @@ wrong exponent off exactly that coincidence.  A structure verified only at
 
 *What this does NOT settle, stated so it is not over-read:* the readings "twice
 the wall number" and "layers per period" agree on the LEADING eigenvalue of this
-cell, so the open cell's `lambda_1` alone does not separate them.  What separates
+family, so the open chain's `lambda_1` alone does not separate them.  What separates
 them is the product structure here, plus `brickwork/periodic_boundary`'s
-`lambda_1 = mu^4`.  And the periodic cell's full spectrum is **not** of this
-form -- see `stage_multiset`'s note and that cell's `working_notes.md`.
+`lambda_1 = mu^4`.  And the periodic chain's full spectrum is **not** of this
+form -- see `stage_multiset`'s note and that family's `working_notes.md`.
 """
 
 import itertools

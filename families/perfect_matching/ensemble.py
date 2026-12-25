@@ -16,7 +16,7 @@ this family takes a product over a matching's `n/2` disjoint gates.  Measured at
 `n = 4, q = 2` the two kernels differ by `||dK||_max = 0.81` (same-sign) and the
 additive error by a factor rising from 2.6 at `T = 2` to 64 at `T = 12` -- a
 different decay rate, and every structural oracle passes on the wrong one
-(correctness audit F3).  So `layers(n)` is handed to
+.  So `layers(n)` is handed to
 `shared.kernels.apply_layer` as a MIXTURE OF MATCHINGS, never to
 `apply_row_transfer`, which refuses a matching argument for exactly this reason.
 """
@@ -30,8 +30,8 @@ LAYER_RULE = 'uniform_random_matching'
 #: the dense `2^n` route reaches and an all-label sweep has actually been run.
 #: `q = 2`; `n = 2` is a recorded exception on the mixed side.  Kept here, in
 #: the family's declarative module, because FOUR files' depth grids have to
-#: cover it and until 2026-08-31 none of them did: every strong/weak depth
-#: series jumped `12 -> 16` and dropped `n = 14`, the LARGEST size in the
+#: cover it: a depth
+#: series that jumps `12 -> 16` drops `n = 14`, the LARGEST size in the
 #: window and the only one on those panels carrying no assumption.  The grids
 #: looked complete because nothing was missing FROM THE GRID.
 LABEL_CLAIM_SIZES = (4, 6, 8, 10, 12, 14)
@@ -72,16 +72,16 @@ def assert_series_covers_label_claim(sizes, what,
 #: claim, so it can only see series that HAVE one.  `lambda_*` does not: it is
 #: an eigenvalue of the shell chain, not a max over labels, so there is no
 #: claim to key on and that guard never looks at it.  It was accordingly the
-#: one PM series still missing `n = 14` on the evening of 2026-08-31, after the
-#: same-day pass had added `n = 14` to all six series the guard can see.  The
+#: PM series that guard cannot see: it can miss `n = 14` even when
+#: all six series the guard can see include it.  The
 #: guard is correct; the series is exactly the one it cannot cover.
 #:
 #: So this window is a statement about the GRID and not about the physics:
 #: every series in this family reaches `n >= 80`, and every one of them is on a
 #: reduced route where these sizes cost milliseconds, so a series that skips a
 #: size inside the range all the others cover has a hole rather than a reason.
-#: MEASURED, 2026-08-31: the ten `figures/pm_series.py` accessors that take no
-#: required argument, of which eight cover this window exactly and two are
+#: MEASURED: of the ten `figures/pm_series.py` accessors that take no
+#: required argument, eight cover this window exactly and two are
 #: exempted by name in `tests/test_pm_depth_series.py` (the anticoncentration
 #: AMPLITUDE and the additive-weak depth RESIDUAL, both of which are quantities
 #: whose forms are verified only at large `n`).  The window is the intersection

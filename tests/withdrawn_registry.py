@@ -5,7 +5,7 @@ this project has withdrawn.
 WHY A REGISTRY EXISTS AT ALL.  `PATTERN.md`'s rule 20 says: when you withdraw a
 fact, withdraw what rests on it.  That is an obligation with no mechanism, and
 the cost of having no mechanism is measured -- "dropping the class multiplicity
-always under-reports" was withdrawn in one notes file on 2026-08-30 and was
+always under-reports" was withdrawn in one notes file and was
 then found, one at a time and always by someone tripping over it while doing
 something else, in six further places.  **A retraction is not an edit, it is a
 search**, and this file is what makes the search runnable.
@@ -19,7 +19,7 @@ have it, or has appeared more often in a file that did.  That is a tripwire on
 It CANNOT tell you whether an occurrence ASSERTS the claim or RECORDS that the
 claim was withdrawn.  Those are the same bytes.  Every history note, every
 retraction paragraph and this registry itself contain the phrase on purpose,
-and several agents have deliberately kept "this was believed, and here is why
+and some deliberately keep "this was believed, and here is why
 it was wrong" because the record carries weight.  So the test is named for what
 it checks -- no NEW copies -- and not for the stronger property a reader might
 assume.  Naming a check for a property it does not have is this project's C5
@@ -51,7 +51,7 @@ REGISTRY = ROOT/'notes'/'withdrawn_claims.md'
 SUFFIXES = ('.md', '.py', '.tex', '.txt')
 
 #: Never scanned.
-#: `.claude` holds agent worktrees -- FULL COPIES of this repository. Every
+#: `.claude` may hold git worktrees -- FULL COPIES of this repository. Every
 #: withdrawn claim in the real tree is therefore duplicated inside one, and
 #: the registry flags all of them: 38 paths, 6 parametrisations, failing for
 #: everyone until the worktree is removed.  A scanner that walks the repo

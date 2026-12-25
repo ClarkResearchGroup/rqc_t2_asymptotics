@@ -244,7 +244,7 @@ def stage_shells(ns=(4, 8, 16), Tmax=None):
             dl = float(lamv[jj[0]] - lamv[jj[1]])
             pairs.append(dict(k=k, lam=[float(lamv[j]) for j in jj],
                               parity=[par[j] for j in jj],
-                              # F-hc-53: the pair is the top two VISIBLE modes of the shell; this
+                              # The pair is the top two VISIBLE modes of the shell; this
                               # flags (does not enforce) that they are an even/odd pair
                               parity_distinct=bool({par[j] for j in jj} == {'even', 'odd'}),
                               c_ret=float(c_ret[jj].sum()),
@@ -546,9 +546,8 @@ def stage_bounds():
 # ================================================================== STAGE n32
 def shell_bound_table(rows, m=5):
     """ {(m, k): max over parities of the parity-exact degree-2 nearest-neighbour bound} for the
-    rows of stage bounds at this m.  (F-hc-53: this was a dict comprehension over rows with
-    `max(deg2_nn, deg2_nn)`, the max of one value, keyed by (m, k) so that the parity listed last
-    overwrote the other.)  The max over parities is the lenient choice for a level of unknown
+    rows of stage bounds at this m.  (The max must be over both parities:
+    keying by (m, k) alone would let the parity listed last overwrite the other.)  The max over parities is the lenient choice for a level of unknown
     parity: a shell is excluded as host of the level only if NEITHER parity block can have
     the level as its top.  At m = 5 the two parities differ by <= 1e-7, so no identification
     moves. """
@@ -563,8 +562,8 @@ def shell_bound_table(rows, m=5):
 def pair_modes(lam, tol=1e-6):
     """ Group the recorded modes (descending) into levels: consecutive modes closer than `tol` are
     one level (an even/odd pair), every other mode is a level of its own.  Every mode lands in
-    exactly one level, INCLUDING an unpaired last mode (F-hc-53: the loop was
-    `while j < len(lam) - 1`, which exited before appending the last mode when it was unpaired, so
+    exactly one level, INCLUDING an unpaired last mode (a loop
+    `while j < len(lam) - 1` would exit before appending the last mode when it is unpaired, so
     mode 12 of the n = 32 mixed record, the odd member of the shell-0 second level, was missing
     from `levels` and from the diag model). """
     pairs, j = [], 0
@@ -826,7 +825,7 @@ def stage_model():
     """ Depth predictions vs exact, n = 8, 16, 32 (1e-3, 1e-6).
       exact            full curve (n<=16 Stab-lumped; n=32 lumped_stab JSON)
       shell0           k >= 1 dropped: Aut-invariant part alone (exact)
-      lin_ladder       the linear ladder sum (coordinator's lead), on L1:
+      lin_ladder       the linear ladder sum, on L1:
                        L1_0(T) [1 + sum_k C(m,k) theta_k/theta_0 (lam_k/lam_0)^T]
       rss_ladder       second-order law with the per-shell tunnelling slopes
                        b_k = delta_k A_mem,k / lam_k (n <= 16, parameter-free):
@@ -1113,7 +1112,7 @@ def aut_fingerprint(n, nparts, N, nnz):
     """ What identifies the chain a curve checkpoint was propagated on: n, the number of parts, the
     orbit count N, the stored-entry count nnz and the byte size of every part file.  A part
     rebuilt between two --resume segments (a different build, a half-written file) changes at least
-    one of them (F-hc-53 / F-hc-20's shape: nothing used to be stored, so a rebuilt part was
+    one of them (otherwise a rebuilt part would be
     silently mixed into the continued curve). """
     return dict(n=int(n), nparts=int(nparts), N=int(N), nnz=int(nnz),
                 part_sizes=[int(os.path.getsize(os.path.join(AUT_WORK, f'n{n}_mixed_part{p}of{nparts}.npz')))
@@ -1122,7 +1121,7 @@ def aut_fingerprint(n, nparts, N, nnz):
 
 def check_ckpt(z, fp):
     """ Refuse to resume from a checkpoint `z` (an open npz) unless its stored fingerprint equals
-    `fp`.  A checkpoint without a fingerprint (written before F-hc-53) is refused too: delete it and
+    `fp`.  A checkpoint without a fingerprint is refused too: delete it and
     rerun the curve stage without --resume. """
     if 'fp' not in z.files:
         raise ValueError('checkpoint has no chain fingerprint (written before F-hc-53): cannot be '

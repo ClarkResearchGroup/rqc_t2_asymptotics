@@ -5,7 +5,7 @@
 label, and the momentum selection rule that makes rank 1 work where the
 spectrum says it should not.
 
-THE SELECTION RULE, which is the structural finding here.  The all-zeros label
+THE SELECTION RULE, which is the structural result here.  The all-zeros label
 is invariant under the ring's rotations, so it has **zero overlap with every
 eigenvector carrying non-zero total momentum**.  In `spectrum.py`'s coordinates
 an eigenvector is labelled by its excitation set `W` (`|W|` even), and
@@ -274,7 +274,7 @@ def run(verbose=True):
     amp3 = stage_amplitude(ns=tuple(range(6, 17)), q=3, verbose=verbose)
     budget = cap.check(token)
     cap.clear_cap()
-    # The tooth's margin GROWS with n and that growth is the finding, not a
+    # The tooth's margin GROWS with n and that growth is the point, not a
     # single threshold: at n=6 the contamination the wrong rate mismodels is
     # itself tiny (9.0e-7 against 2.2e-8), while at n=12 it is 2.2e-4 against
     # 1.3e-7.  So the gate is "worse at every n, and worse by >100x somewhere",

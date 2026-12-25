@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it and the paper it builds on."
+title: "Second-moment convergence rates of random quantum circuit families"
+type: software
+authors:
+  - family-names: Belkin
+    given-names: Daniel
+references:
+  - type: article
+    title: "Apparent Universal Behavior in 2nd Moments of Random Quantum Circuits"
+    authors:
+      - family-names: Belkin
+        given-names: Daniel
+      - family-names: Allen
+        given-names: James
+      - family-names: Clark
+        given-names: Bryan K.
+    identifiers:
+      - type: other
+        value: "arXiv:2510.23726"

@@ -9,7 +9,7 @@ rate mu(q).  Deviation proxy: eps(t) = sum_{leaves w} D_w(t),
    D_w(t) = P(tau_w > t) + kappa * (a/(a-mu))^k e^{-mu t} P(Gamma(k, a-mu) <= t),
 the second term being the exponential tail of tau_w + Exp(mu).  T_model/(n-1) solves
 eps(t) = 1e-3.  `kappa_needed` inverts this at the exact T to see what weight the
-data demand (results/q_sweep/).  See working_notes.md 2026-09-06.
+data demand (results/q_sweep/).  See working_notes.md.
 """
 import json, math, sys
 from scipy.stats import gamma

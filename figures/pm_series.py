@@ -187,8 +187,8 @@ def addweak_residual(q=2):
     formula, E5) against its bottom rung (exact, E0), in layers, at the three
     targets the subsection quotes.  Form is the constant 0.
 
-    UNIT: both rungs are crossed in the NOTION's unit (`2 TVD`, prop:add) as
-    of 2026-08-31.  The residual is a DIFFERENCE of two depths so the unit
+    UNIT: both rungs are crossed in the NOTION's unit (`2 TVD`, prop:add).
+    The residual is a DIFFERENCE of two depths so the unit
     nearly cancels out of it -- but not entirely: the move is 0.1124 layers at
     n=8 and 0.0008 at n=1024.  `previous_value` is on every row.  The old
     TVD-unit residuals are kept under `residuals.json:additive_tvd`.
@@ -226,9 +226,8 @@ def addweak_residual(q=2):
 #   additive weak       ladder.py  stage_depth        -> :additive_weak_depth
 #   relative strong     mixed_chain.py stage_relative_strong -> :relative_strong
 #
-# Before 2026-08-31 two of the four existed only in a scratch directory, so
-# section 2 referenced figures the repo could not rebuild.  That is the defect
-# these accessors close; keep them reading `reference/*.json` and nothing else.
+# These accessors make the series that section 2 references rebuildable from the
+# repository; keep them reading `reference/*.json` and nothing else.
 
 #: Lambda(q), from gamma(q) = Lambda(q)^2/(q^2-1).  Derived rather than
 #: tabulated a second time: two tables of the same constant drift.
@@ -255,7 +254,7 @@ def addweak_depth_form(n, eps, q=2, unit='diamond'):
         T = ln( 2 * Lambda/sqrt(2 pi (q^2-1)) * sqrt(n)/eps )
             / ln(1/lambda_*)
 
-    THE FACTOR 2 IS THE NOTION'S, and it was missing here until 2026-08-31.
+    THE FACTOR 2 IS THE NOTION'S.
     `PATTERN.md` section 0.7 writes the additive closure as
     `Err(T) ~ sqrt(A/2pi) lambda_*^T` with `Err = max_b TVD`, and `prop:add`
     makes the additive error `2 max_b TVD`.  So the amplitude of the NOTION is
@@ -312,7 +311,7 @@ def addstrong_zero_depth_form(n, eps, q=2):
       at the same cell is `-0.27`, and at `eps = 1e-20` it is `-0.0008`.
     * **NEVER add eq:current's `-(q^2+1)/(2(q^2-1) ln m)/n` on top of this
       one.**  The exact `Lambda(q^2(1-1/n))` already contains that finite-`n`
-      correction; adding it applies the same term twice.  (Theo, T23.)
+      correction; adding it applies the same term twice.
 
     `None` where the row has no content at that `(n, eps)` -- i.e. where the
     solution would sit at `tau_1 <= 0`.  A `None` is better than a number here:
@@ -496,7 +495,7 @@ def anticon_depth(q=2, epss=(1e-2, 1e-4)):
 
     Provenance: `anticon.py stage_depth`, gated on the 7-size overlap with
     `anticoncentration.json:ladder`'s E0 rung -- 6 of 7 bitwise identical, one
-    ULP at n=64 (`working_notes.md`, 2026-08-31).
+    ULP at n=64 (`working_notes.md`).
     """
     byeps = {}
     for r in _load('anticoncentration', 'depth'):
@@ -569,8 +568,8 @@ def addweak_depth(q=2, epss=(1e-2, 1e-4), unit='diamond'):
     number twice and inviting the reader to see agreement as evidence.
 
     THE UNIT.  Both the data and the form are the NOTION, `eps_a = 2 max_b
-    TVD` (`prop:add`).  Before 2026-08-31 both were the TVD while the data was
-    labelled `additive_weak`; the residual was therefore right and the level
+    TVD` (`prop:add`).  Comparing TVD against data labelled `additive_weak`
+    leaves the residual right and the level
     was `ln2/ln(1/lambda_*)` = 0.76 layers low.  `unit='tvd'` selects the
     kept-as-recorded TVD rows and the TVD form, for anyone reconciling against
     a number quoted before that date.
@@ -628,8 +627,8 @@ def _addweak_claim_sizes():
     """The n at which the additive-weak dominant ROW is verified, READ FROM
     THE DATA rather than hard-coded.
 
-    Until 2026-08-31 this set was `(4, 6, 8, 10, 12, 14)` -- the reach of the
-    dense `2^n` route -- and it was hard-coded in `figures/form_pm.py`.  The
+    The set is not limited to `(4, 6, 8, 10, 12, 14)`, the reach of the
+    dense `2^n` route.  The
     same-sign pair chain propagates the whole row from every query weight, so
     the additive row functional is the same propagation with a different
     reduction, and `phase13.py::addsweep` now searches all `n+1` weights out
@@ -650,11 +649,9 @@ def _strong_claim(notion, q=2):
     """**The range on which a mixed-sector strong-notion series IS the notion**,
     read from the records by `crosssector.identified_range`.
 
-    ONE ACCESSOR, because the number was being maintained in four places and
-    had drifted in three of them (audits F55, F57, and the coordinator's third
-    sighting on `addstrong_depth`'s `label_claim_sizes`, which still returned
-    `(4, 6, 8, 10, 12, 14)` while its sibling read the record and
-    `form_pm.py` read the record).
+    ONE ACCESSOR, because a number maintained in several places drifts: one
+    caller can return a hard-coded `(4, 6, 8, 10, 12, 14)` while its siblings
+    read the record.
 
     It is the intersection of TWO independent steps and neither implies the
     other:
@@ -735,7 +732,7 @@ def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
     out here.  It is in the file on purpose and must never reach a figure.
 
     VERIFIED RANGE: residual -2.93 layers at n=8, +0.0023 at n=1024
-    (eps=1e-2).  n = 4, 6, 10 joined the sweep on 2026-08-31; 18 sizes now.
+    (eps=1e-2).  18 sizes, including n = 4, 6, 10.
     """
     rows = [r for r in _load('mixed_chain', 'relative_strong')
             if r['notion'] == 'relative_strong' and r['q'] == q
@@ -754,9 +751,9 @@ def relstrong_depth(q=2, epss=(1e-2, 1e-4), coordinate='class'):
     out['refusals'] = sorted(refusals)
     out['coordinate'] = coordinate
     out['floored_from'] = {r['n']: r['floored_from'] for r in rows}
-    # F55: this series had NO recorded range at all -- it is a mixed-sector
-    # curve and `relative_strong` is the max over both sectors.  It has one
-    # now, and it is the same accessor the two additive-strong series use.
+    # The recorded range matters here: this is a mixed-sector
+    # # curve and `relative_strong` is the max over both sectors.  It has one,
+    # and it comes from the same accessor the two additive-strong series use.
     _attach_strong_claim(out, 'relative_strong', q)
     out['label_claim_range'] = (
         f'q=2, n in {out["label_claim_sizes"]}, T <= '
@@ -804,9 +801,8 @@ def addstrong_depth(q=2, epss=(1e-2, 1e-4), section='additive_strong'):
     T = 1..12, checked against `all_notions.json`'s argmax, tie count and
     winning sector -- and is a LOWER BOUND outside it.  n = 2 is a recorded
     exception (the argmax there has Pauli support 2 and the two sectors tie).
-    `n = 10, 12` joined the range on 2026-08-31: they were always inside the
-    dense route's reach and were being erased from `all_notions.json` by a
-    stage that replaced its section instead of merging.
+    `n = 10, 12` are in the range: they are inside the
+    dense route's reach.
 
     `refusals` lists any crossing the floor guard declined, with the floor it
     was measured against.  It is EMPTY on both sweeps; the emptiness is the
@@ -832,9 +828,8 @@ def addstrong_depth(q=2, epss=(1e-2, 1e-4), section='additive_strong'):
     out['floor'] = {r['n']: r['floor'] for r in rows}
     out['floored_from'] = {r['n']: r['floored_from'] for r in rows}
     out['label'] = 'weight-one mixed Pauli, (k,s) = (1,1)'
-    # F57, third sighting: this was the literal `(4, 6, 8, 10, 12, 14)` while
-    # `addstrong_zero_depth` and `form_pm.py` both read the record -- three
-    # artefacts, two answers. All three now go through `_strong_claim`.
+    # All three artefacts (this, `addstrong_zero_depth` and `form_pm.py`) go
+    # through `_strong_claim`, so they cannot give different answers.
     _attach_strong_claim(out, 'additive_strong', q)
     out['label_claim_range'] = (
         f'q=2, n in {out["label_claim_sizes"]}, T <= '
@@ -915,12 +910,10 @@ def addstrong_zero_depth(q=2, epss=(1e-2, 1e-4), section=None):
         epss=epss)
     tau1, scored = {}, {}
     by = {(r['n'], r['eps']): r for r in rows}
-    # F57: this was a literal while the sibling accessor read the record, so
-    # the two additive-strong figures marked the SAME q=2 points differently.
-    # It then became an inline read of `stab_chain.json` capped at `n <= 80`
-    # BY HAND, which is the cross-sector range written down a fourth time.
-    # `_strong_claim` is the one accessor; the `80` is now a consequence of
-    # `crosssector.json` and moves when the same-sign sweep moves.
+    # The range comes from `_strong_claim`, the one accessor, so the two
+    # additive-strong figures cannot mark the SAME q=2 points differently.
+    # Its upper `n` is a consequence of `crosssector.json` and moves when the
+    # same-sign sweep moves.
     _attach_strong_claim(out, 'additive_strong', q)
     for eps in out['curves']:
         ns = out['curves'][eps][0]

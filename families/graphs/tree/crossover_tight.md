@@ -1,16 +1,15 @@
 # Fixed-eps vs eps -> 0: which growth law the tree deliverable needs
 
-Labels: **E** exact (cached curves, `results/cutoff_test/`), **M** model
+Labels: **E** exact (cached curves), **M** model
 output, **D** derived, **H** heuristic.
 
 ## 1. Claim
 
 The additive-strong depth at fixed eps and n -> infinity is set by the
 branching-random-walk (BRW) speed of the front, not by the growth s(q) of
-ln A1. s(q) governs the small-eps regime, eps <~ n^(-kappa'). The headline
-target is that regime (2026-10-03): T/(n-1) = (1/mu)[ln(1/eps) +
-s log2 n] + O(1), with mu exact and s the one missing constant. This note
-records why the fixed-eps law differs and by how much.
+ln A1. s(q) governs the small-eps regime, eps <~ n^(-kappa'): T/(n-1) =
+(1/mu)[ln(1/eps) + s log2 n] + O(1), with mu exact and s the one missing
+constant. This note records why the fixed-eps law differs and by how much.
 
 Reason (H, first-moment picture). eps(t) ~ sum over far leaves of a
 single-path survival, ln eps ~ -h J(t/h) with J convex, J(v*) = 0,
@@ -62,8 +61,8 @@ separate them. Two
 different front models (`union_window.py`: leaf-sum with the window-chain
 edge law, w=4; `crossover_modelB.py`: walk recursion, r=3) give the same
 large-h increment to 2%, equal to the window-chain v* of
-`prediction_tight.md`. v*(2)=6.45 in `theory.tex` is the r=infinity bare
-walk, whose tail is wrong; 5.56 is the better value.
+`prediction_tight.md`. The value v*(2)=6.45 of the r=infinity bare walk has
+the wrong tail; the window-chain value is the better one.
 
 Absolute T is less good: the window-chain leaf sum overshoots exact T by
 3-8% at the root and 5-21% at the deepest leaf (q=2 worst), versus
@@ -77,17 +76,7 @@ same falling-rate trend but sits ~0.12 low (its tail rate is 0.93 mu).
   v* = 5.56/3.70/3.22 (q=2/3/4) from the window chain, no fitted
   constants. The leaf adds a climb term, still to be checked the same way.
 - The q=2 increments rule out s/mu as the fixed-eps slope; the two slopes
-  differ by 2-20%. The headline (small eps) still needs s(q).
+  differ by 2-20%. The small-eps law still needs s(q).
 - Open for the fixed-eps row: the O(1) offset (Bramson log and climb),
   the leaf probe, where both front models overshoot, and whether the exact
   increment levels off at v* or keeps falling (two increments only).
-
-## 5. Corrections to existing notes
-
-- `front_bath2_tight.md`, "eps-slope": the 6-9x discrepancy compares a
-  slope (1/mu = 2.95 per unit ln eps) with a rate (0.309). In matching
-  units the measured n=31 rate is 0.91-0.93 mu, as in §2.
-- `theory.tex` §R2/R1 crossover: "R1 overshoots exact T by 20% at n=31"
-  does not reproduce with the exact ln A1 (root 5%, deepest leaf ~5-6%
-  using ln A1 = 7.78-7.92 against exact T/(n-1) = 41.5). It likely
-  predates the exact amplitude.

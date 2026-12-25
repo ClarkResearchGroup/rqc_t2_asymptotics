@@ -4,7 +4,7 @@ Two-wall picture for brickwork/periodic, even n, m = n/2.
 
 Same-sign sector: a translation-invariant row (label 0, the measured argmax) sees only the
 zero-momentum two-wall modes.  Their wall separation d (pairs) does per LAYER what the open
-cell's single wall does per period, so
+family's single wall does per period, so
 
     eps_ac(T) = eps_rw(T) = sum_{j odd < m} C_j mu_j^(2T) + O(eps^2),
     C_j = (q^2-1)^2 / (4 q^2 sin^2(j pi/n)),   mu_j = 2q/(q^2+1) cos(j pi/n),

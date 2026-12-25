@@ -1,7 +1,7 @@
-# Tree: current understanding (2026-10-08)
+# Tree strong additive error: plain-language summary
 
-Best current guess, with no history. Details are in `diag_path_tight.md`,
-`theory.tex` (eq:treeaddstrongR3) and `ttn_dmrg_tight.md`.
+The statements and tables are those of `theory.tex` (eq:treeaddstrongR3 and
+\S4); more detail is in `diag_path_tight.md` and `ttn_dmrg_tight.md`.
 
 **Model.** Second moments reduce to a Markov chain on Pauli supports. A
 gate on an edge with at least one non-identity end resamples the pair:
@@ -10,7 +10,7 @@ is the TV distance of the support's law from stationarity, from a weight-1
 Pauli. Stationarity is the product measure in which each site is identity
 w.p. 1/q². Time is gates/(n−1).
 
-1. **Gap (exact).** The per-edge gap converges to a finite μ(q): 0.33777,
+1. **Gap (numerical, from an exact series).** The per-edge gap converges to a finite μ(q): 0.33777,
    0.55231, 0.67173 at q = 2, 3, 4, known to 1e-9. The slow mode is a small
    uncovered region that stays stuck.
 2. **Mechanism (derived given a model; MC-confirmed).** The support spreads
@@ -20,18 +20,23 @@ w.p. 1/q². Time is gates/(n−1).
    Σ_A c_t(A) χ_A, a sum of independent mean-zero local patterns. Each
    coefficient is the probability that A is still uncovered, under a dual
    Markov chain. eps counts local unreached patterns, not P(cover > t).
-4. **Headline law.** Along eps = n^{−y/ln2}:
+4. **Depth law.** Along eps = n^{−y/ln2}:
 
        T/(n−1) = c(y) log2 n − O(log log n),
 
    where sup_θ[θc − L(θ)] − ln2 = y and L is the window chain's per-edge
-   cumulant generating function. No fitted constants.
+   cumulant generating function. No fitted constants. The window chain keeps
+   the w sites behind the front, each with its off-path subtree cut at depth D
+   (the bath depth).
 
    | q | c(0) = v* | c(0.5) | c(1) | c(2) |
    |---|---|---|---|---|
-   | 2 | 5.56 | 7.41 | 9.16 | 12.52 |
+   | 2 | 5.577 | 7.301 | 8.885 | 12.52 |
    | 3 | 3.70 | 4.82 | 5.85 | 7.79 |
    | 4 | 3.22 | 4.15 | 5.01 | 6.63 |
+
+   q = 2 uses D = 4, except c(2), which is D = 1 and about 1.5% high; q = 3, 4
+   use D = 1.
 
    - y -> 0 (fixed eps): T/(n−1) ≈ v* log2 n.
    - Large y: the ln(1/eps)-slope rises toward 1/μ, joining item 6.
@@ -43,12 +48,12 @@ w.p. 1/q². Time is gates/(n−1).
    restore c(y) as n grows, with a poly(log n) penalty. The crossover is at
    height ~3 (q=2) and 6-7 (q=3,4). At n ≈ 4000, increments are still
    9-14% below c(y).
-6. **Fixed n, eps -> 0 (side question).**
+6. **Fixed n, eps -> 0.**
    T = (n−1)/μ [ln(1/eps) + ln A1(n)], with μ exact.
    - ln A1 ≈ s log2 n is measured only to n = 31: s ≈ 2.1-2.3 at q = 2-4.
    - s -> ln(2/p) as q -> ∞ (derived).
    - Guess: the factor θ in A1 is the same leaf-hiding effect, so it has
-     poly(n) dependence. Untested; the headline does not need s.
+     poly(n) dependence. Untested; the depth law does not need s.
 
 **Confidence.**
 - High: items 1-3, and the cover-time part of item 4.
@@ -56,18 +61,21 @@ w.p. 1/q². Time is gates/(n−1).
   heuristic; MC shows the right drift but has not converged.
 - Low: the log-correction exponent, and the θ guess in item 6.
 
-**Deepest leaf (the reported max over sites).** The same law holds with
+**Deepest leaf (the max over sites).** The same law holds with
 c_leaf(y) = v* + c(y − ln2) for y < ln2, and 2 c((y − ln2)/2) for
 y >= ln2. The farthest 2^{h−1} leaves are 2h edges away, and the climb is
 shared by all of them.
-- c_leaf(0.5) = 10.36/6.93/6.04 at q = 2/3/4.
+- c_leaf(0) = 7.392 at q = 2 (D = 4), so at fixed eps
+  T/(n−1) = 7.392 log2 n = 10.66 ln n: the summary-table entry.
+- c_leaf(0.5) = 10.42/6.93/6.04 at q = 2/3/4.
 - Leaf cover time (MC, h <= 11) is 4-7% under it and rising; TV-based
   increments are 9-14% under.
 - The leaf exceeds the root at every y and q checked.
 
-**Model uncertainty.** At q=2, c(y) depends on the window chain's bath
-depth at the 1% level (D -> infinity: c(0.25) ≈ 6.47, c(0.5) ≈ 7.31, vs
-6.51 / 7.41 at D=1). At q=4 it is converged to 0.05%.
+**Model uncertainty.** At q=2, c(y) depends on the bath depth at the percent
+level: c(0.25) = 6.507, 6.421, 6.453, 6.464, 6.466 for D = 1..5, tending to
+6.468 ± 0.003. At q >= 3 the dependence is at most 0.05%. The Monte Carlo
+comparisons above are with D = 1.
 
 **Open.** The log-correction exponent (cover-time coefficient matches
 Bahadur-Rao at q=2 once D is extrapolated, but is 1.3-1.5x at q=4), and a proof of the cluster

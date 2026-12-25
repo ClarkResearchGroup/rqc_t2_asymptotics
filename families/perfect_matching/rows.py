@@ -9,7 +9,7 @@ WHY IT IS A MEMORY FIX, NOT A SPEED FIX.  With the enumeration gone
 2.00 GiB at `n = 14` and 32.0 GiB at `n = 16`, and `all_notions.stage_sweep` as
 originally written holds `12 depths x 2 sectors x 4^n` = **48 GiB** at `n = 14`.
 The step is 16x per size, so no memory fraction moves it -- any fraction that
-admits `n = 14` refuses `n = 16`.  Speed-audit findings SF4 and SF5.  This
+admits `n = 14` refuses `n = 16`.  This
 module keeps ONE layer per sector resident and propagates an `(n+1) x 2^n`
 block of query rows, which is 15 * 128 KB and free.
 
@@ -26,7 +26,7 @@ symmetry-reduced route is a class-multiplicity error, and the multiplicities do
 not cancel in a tie count (see below).
 
 **`graphs/complete` has this licence; `graphs/path`, `graphs/cycle` and both
-brickworks do NOT** (SF6).  A path's symmetry group is reflection, order 2, so
+brickworks do NOT**.  A path's symmetry group is reflection, order 2, so
 the reduction is `2^n / 2` rows -- i.e. nothing.  Do not port the row idea on
 the grounds that the kernel trick ported.
 
@@ -39,7 +39,7 @@ the true count is `sum over tied weights of C(n, w)`.  Reported that way below.
 Getting it wrong would say "2 labels are optimal" where 6 are -- which is
 exactly the recorded `n = 4` relative-error anomaly.
 
-**THE `rows=` ARGUMENT BELONGS IN `shared.notions.row_functionals`** (SF4's
+**THE `rows=` ARGUMENT BELONGS IN `shared.notions.row_functionals`** (the
 suggested fix).  That function assumes a square `K`: it reads `K[d, d]` with
 `d = arange(K.shape[0])`, which on an `(R, 2^n)` block is the wrong entry.
 `tvd` and `pair` are already correct on a block; only the diagonal is not.
@@ -109,7 +109,7 @@ def assert_reference_is_the_layers_fixed_point(H, layer, tol=1e-12):
     reference that is not stationary under the layer is not the Haar
     reference, whatever formula produced it.
 
-    Audit F24 records that no gate in `shared/` does this.  It is the cheapest
+    No gate in `shared/` does this.  It is the cheapest
     live form of the correctness audit's Class-3 standing check ("every
     distance-to-Haar must go to zero as `T -> infinity`"), costs one
     `(R, 2^n) x (2^n, 2^n)` matmul, and it fires on a stationary-measure
@@ -134,12 +134,12 @@ def row_functionals(Kblock, Hblock, rows):
     `tvd` and `pair` come straight from `shared.notions.row_functionals`, which
     is already correct on a non-square block -- both are row-wise reductions
     over the full label axis.  Only `diagonal` needs `rows`: the shared version
-    reads `K[i, i]`, and the entry wanted is `K[i, rows[i]]`.  This is SF4's
+    reads `K[i, i]`, and the entry wanted is `K[i, rows[i]]`.  This is the
     `rows=` argument, implemented outside `shared/` until it can be promoted
     into it.
 
-    **`reference='closed_form'` IS DECLARED, NOT LEFT TO THE DEFAULT** (audit
-    F30).  Every reference this family hands in comes from `haar_block` above,
+    **`reference='closed_form'` IS DECLARED, NOT LEFT TO THE DEFAULT.**
+    Every reference this family hands in comes from `haar_block` above,
     i.e. from `shared.kernels.haar_row` -- a closed form whose zeros are exact
     -- so the support test is `H > 0` and no tolerance is involved.  Leaving it
     undeclared was correct here only because the two masks happen to agree at
@@ -148,10 +148,10 @@ def row_functionals(Kblock, Hblock, rows):
     A declaration that is right by declaration and one that is right by
     coincidence are different states, and only the first survives a new `q`.
     """
-    # SF4 has been promoted: `shared` now takes `rows=` and reads
+    # `shared` takes `rows=` and reads
     # `K[i, rows[i]]`, so this wrapper is a call.  The hand-rolled diagonal it
-    # used to carry agreed with the promoted one to 0.0 exactly -- checked over
-    # both sectors, n = 6, 8, 10, T = 1, 4, 8 -- before it was removed.
+    # agrees with a hand-rolled diagonal to 0.0 exactly -- checked over
+    # both sectors, n = 6, 8, 10, T = 1, 4, 8.
     return NO.row_functionals(Kblock, Hblock, reference='closed_form',
                               rows=rows)
 
@@ -247,7 +247,7 @@ def propagate(layer, rows, depths):
 def gap_notions(gaps, sector_collapse_licensed=None):
     """ The three spectral-gap keys, from gap VALUES rather than from kernels.
 
-    SF2, as one function so there is one copy.  `notions_at_depth` takes
+    One function, so there is one copy.  `notions_at_depth` takes
     `period_kernels` and recomputes `subdominant_modulus` inside it, which is
     fine once and is 13 dense eigensolves where 1 is needed when it sits in a
     depth loop -- 90% of the run at `n = 10`, measured.  The gap is a property
@@ -274,9 +274,8 @@ def notions_from_rows(blocks, H, rows, n, q, gaps=None,
         multiplicities (`best_row_with_multiplicity`);
       * `gaps` is a VALUE, not a pair of one-period kernels.  The spectral gap
         is a property of one period and not of depth `T`, so recomputing it
-        inside a depth loop is 13 dense eigensolves where 1 is needed -- SF2,
-        measured at 90% of the run at `n = 10`.  This signature is the shape
-        SF2 asks `notions_at_depth` to grow.
+        inside a depth loop is 13 dense eigensolves where 1 is needed,
+        measured at 90% of the run at `n = 10`.
     """
     lic = sector_collapse_licensed
     tvd, pair, diag, vrows = {}, {}, {}, {}

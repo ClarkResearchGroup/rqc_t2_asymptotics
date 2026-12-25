@@ -19,7 +19,7 @@ on Stab(v)-orbits of labels at every depth and propagates EXACTLY on the orbit c
 (`PATTERN 10`: masses, never representatives).  Because the lumping group is
 Stab(b) itself, every Stab(b)-fixed eigenmode of K is a mode of the lumped chain and
 is therefore LABEL-COMPLETE at b (unlike the Aut-lumped chain of lumped_aut.py,
-which sees only the Aut-invariant modes; audit F-hc-12).
+which sees only the Aut-invariant modes).
 
 GAUGE.  M is reversible w.r.t. Pi_O = |O| pi(rep_O).  In the density gauge
 e = d/Pi (d = m_t - Pi the mass deviation) the propagation of the row of b is just
@@ -41,7 +41,7 @@ CASES (`--case`).
                 pi(a) = 3^(n-|a|)/(4^n - 1).
     same_odd    sector (2,0), odd-parity labels, query b = 1 (weight 1).  Haar row
                 of the odd class (label_weight_row of lumped_aut).  This is the
-                label-complete odd-class D that lumped_aut cannot give (F-hc-12).
+                label-complete odd-class D that lumped_aut cannot give.
     same_even   sector (2,0), even-parity labels, query b = 0 (fixed by all of Aut;
                 used only as a gate against the Aut-lumped chain, n <= 16).
 
@@ -76,7 +76,7 @@ STAGES (separate processes at n = 32; stage state lives in WORKDIR):
     spec     top eigenvalues of S = Pi^(1/2) M Pi^(-1/2) with the unit mode deflated
              (dense eigh when small, Lanczos otherwise), residuals, c_i(b), visibility,
              D = ln(lam1/lam_next)/ln(1/lam1) for the top mode alone AND the top pair
-             as one cluster, amplitudes and kappa_C.  F-hc-23: visibility is judged per
+             as one cluster, amplitudes and kappa_C.  Visibility is judged per
              cluster of unseparated Ritz values against its OWN noise floor
              (resid/gap)^2 (visible / invisible / undetermined / edge; no absolute
              threshold); D and lam_next are None, with `D_status`, unless the solver
@@ -85,12 +85,12 @@ STAGES (separate processes at n = 32; stage state lives in WORKDIR):
              otherwise).  Exit code 4 if ARPACK did not fully converge.
     curve    L1, rel, diag per depth until L1 < STOP_L1 and rel < STOP_REL; resumable.
     crosscheck  (no matvec; reads the JSON) the listed spectrum against the exact diag curve.
-             PRIMARY (rank-free, F-hc-46): diag(T) minus the listed modes' c_diag*lam^T must decay
+             PRIMARY (rank-free): diag(T) minus the listed modes' c_diag*lam^T must decay
              no slower than the lowest listed level (tail rate fitted over the last 200 gates
              above 1e-10 relative; fires at lowest level + 5e-4).  SECONDARY: matrix pencil on the
              tail (lam_1 must agree; no pencil node may lie above the spec eigenvalue of its rank,
              spec members closer than the tolerance merged first).  The pencil alone is blind to a
-             missing even/odd pair in the mixed case (F-hc-46).  An n = 32 D is quotable only if
+             missing even/odd pair in the mixed case.  An n = 32 D is quotable only if
              spec `D_status` is "determined" AND this status is "consistent".
     gates    (n = 8, 16) dense / generic-route / rational / spectrum comparisons.
     summary  per-stage wall and peak RSS into the JSON record.
@@ -155,7 +155,7 @@ EPS_LIST = (1e-1, 1e-2, 1e-3, 1e-5, 1e-6, 1e-10)
 STOP_L1 = 1e-14                 # curve stops when L1 < STOP_L1 AND rel < STOP_REL
 STOP_REL = 1e-4
 TMAX = 20000
-# Label-visibility rule (F-hc-23).  There is NO absolute threshold: a cluster of modes is
+# Label-visibility rule.  There is NO absolute threshold: a cluster of modes is
 # judged against its OWN measured noise floor (residual over gap), never against a number
 # calibrated to one solver.
 VIS_MARGIN = 100.0              # visible iff cluster weight > VIS_MARGIN * its noise floor
@@ -171,10 +171,10 @@ PENCIL_EFOLDS = (9, 14, 20)    # diag-curve tail windows for the matrix-pencil c
 PENCIL_SV_FLOOR = 1e-12         # Hankel singular values below this (relative) are noise
 PENCIL_RMAX = 6
 PENCIL_TOL = 1e-4               # pencil root vs spec eigenvalue agreement (measured 1e-7..4e-5 at n=16)
-# Residual test (F-hc-46): diag(T) - sum_listed c_diag lam^T must decay no slower than the lowest
+# Residual test: diag(T) - sum_listed c_diag lam^T must decay no slower than the lowest
 # listed level.  Rank-free: it does not count modes, so an even/odd pair is no problem.
 RESID_REL_FLOOR = 1e-10         # |R|/diag below this is not used: two decades above the float floor
-                                # (the auditor measured <= 2e-12 on the n = 32 records for T >= 900;
+                                # (measured <= 2e-12 on the n = 32 records for T >= 900;
                                 # on n = 4 the complete spectrum reproduces the curve to 2e-14)
 RESID_WINDOW = 200              # the rate is fitted over the last RESID_WINDOW gates above the floor
 RESID_MIN_POINTS = 20           # fewer points above the floor: INCONCLUSIVE, never 'consistent'
@@ -1100,7 +1100,7 @@ def _D_below(lam1, cls, start_j, who):
 
 def label_visibility(ev, V, b, Pi, pair=True, resid=None, converged=True,
                      solver_status='converged', complete=False):
-    """ Label-complete visibility at the query orbit (F-hc-23 rule; see `cluster_states`).
+    """ Label-complete visibility at the query orbit (see `cluster_states`).
     Every mode of the lumped chain is fixed by Stab(b), so c_i = V[b,i]^2 is the full
     weight at the label (b is a singleton orbit), but it is only as good as the Ritz
     vector: modes are grouped into clusters the solver cannot separate and judged by the
@@ -1194,8 +1194,8 @@ def label_visibility(ev, V, b, Pi, pair=True, resid=None, converged=True,
 
 def top_pair_note(resolved):
     """ The caveat on the per-mode fields of the mixed top pair, or None when there is none
-    (F-hc-49: it used to be written unconditionally, next to top_pair_resolved True, and told
-    readers to discard per-mode fields that were valid to residual 2.5e-15). """
+    (written unconditionally, next to top_pair_resolved True, it would tell
+    readers to discard per-mode fields that are valid to residual 2.5e-15). """
     if resolved is True:
         return None
     return (f'top_pair_resolved {resolved}: the two Ritz vectors may be an arbitrary rotation '
@@ -1225,10 +1225,10 @@ def run_spec(n, case, workdir=WORKDIR, json_path=None, threads=4, k=12, ncv=None
     max(LINK_ABS, LINK_RESID * residual)); `top_pair_note` is written only when it is not True.
     `maxiter` caps ARPACK restarts (default unlimited below n = 32, 80 at n = 32).  On
     non-convergence the converged subset is still recorded (`top`, `residual`) and `status`
-    says so, but EVERY D / lam_next field is None and `D_status` / `D_pair_status` say why
-    (F-hc-23): a partial set can miss the true next mode, which makes D too large.  Visibility is
+    says so, but EVERY D / lam_next field is None and `D_status` / `D_pair_status` say why:
+    a partial set can miss the true next mode, which makes D too large.  Visibility is
     judged per cluster against its own measured noise floor (see `label_visibility`); the
-    diag-curve cross-check (`run_crosscheck`: residual test first, F-hc-46) must also pass before an
+    diag-curve cross-check (`run_crosscheck`: residual test first) must also pass before an
     n = 32 D is quoted. """
     from scipy.sparse.linalg import eigsh, LinearOperator, ArpackNoConvergence
     t0 = time.time()
@@ -1497,7 +1497,7 @@ def pencil_fit(y, window, rmax=PENCIL_RMAX):
 
 def residual_test(spec, diag, T=None, tol=RESID_TOL, rel_floor=RESID_REL_FLOOR,
                   window=RESID_WINDOW, min_points=RESID_MIN_POINTS):
-    """ Rank-free completeness test of the listed spectrum against the exact diag curve (F-hc-46).
+    """ Rank-free completeness test of the listed spectrum against the exact diag curve.
 
     The diag curve is diag(T) = sum_i c_diag,i lam_i^T over ALL modes visible at b, so
         R(T) = diag(T) - sum_{listed i} c_diag,i lam_i^T
@@ -1506,7 +1506,7 @@ def residual_test(spec, diag, T=None, tol=RESID_TOL, rel_floor=RESID_REL_FLOOR,
     listed level lam_min, and R(T) (positive weights) decays no slower than lam_min^T.  A mode
     the eigensolver missed BETWEEN listed levels decays slower than that: it makes R's tail rate
     exceed lam_min.  The test counts nothing, so an even/odd pair that the matrix pencil sees as
-    one node (the F-hc-46 blind spot: delete the k=1 pair and the pencil still agrees) cannot hide
+    one node (delete the k=1 pair and the pencil still agrees) cannot hide
     a missing member: the missing member's c_diag lam^T stays in R.
 
     Procedure (all numbers recorded).  R/diag is evaluated on every gate; the window is the last
@@ -1590,7 +1590,7 @@ def merge_close(lam, merge):
     chain-wise, keeping the TOP member (the lenient value for an upper-bound comparison).
     Returns (tops, sizes).  Used before the pencil's rank matching: the pencil cannot resolve
     members closer than its comparison tolerance, so counting them twice shifts every later rank
-    by a rung and blinds the rank test (F-hc-46). """
+    by a rung and blinds the rank test. """
     tops, sizes, last = [], [], None
     for x in lam:
         x = float(x)
@@ -1609,7 +1609,7 @@ def crosscheck_spec_curve(spec, diag, windows=None, tol=PENCIL_TOL, T=None, merg
     Two parts; BOTH must pass for status 'consistent' (= `quotable_D` True, together with the
     spec's own D_status).
 
-    1. PRIMARY, rank-free (F-hc-46): `residual_test` -- the diag curve minus the listed modes'
+    1. PRIMARY, rank-free: `residual_test` -- the diag curve minus the listed modes'
        contribution must decay no slower than the lowest listed level.  It sees a missed pair or a
        missed single pair member anywhere between the listed levels.  This is the licence for an
        n = 32 D; the pencil below is not.
@@ -1619,8 +1619,8 @@ def crosscheck_spec_curve(spec, diag, windows=None, tol=PENCIL_TOL, T=None, merg
                          members closer than `merge` (default `tol`) merged into one atom.
        WITHOUT the merge the check is blind in the mixed case: an even/odd pair is one pencil
        node but two spec entries, so pencil node j is compared with the spec eigenvalue one rung
-       higher and "node above its rank" cannot fire below the top pair (F-hc-46: deleting the k=1
-       pair still reported 'consistent').  The pencil check is one-sided and heuristic (rank-
+       higher and "node above its rank" cannot fire below the top pair (deleting the k=1
+       pair still reports 'consistent').  The pencil check is one-sided and heuristic (rank-
        truncated nodes are not Gauss nodes of the measure): a failure is a flag, a pass proves
        nothing about completeness, and it cannot see a missing single member of a pair (the
        residual test does).

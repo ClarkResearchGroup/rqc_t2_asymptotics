@@ -119,7 +119,7 @@ def rank8_maxsite(n, sector, k=K_PAIRS, ncv=None):
         max_resid=float(base.resid.max()),
         argmax_site=int(argmax_site), argmax_b_int=int(argmax_b),
         argmax_b=probe_row(int(argmax_b), n),
-        # `*_site` is a bit index k; the graph vertex is n-1-k (F-tree-3).
+        # `*_site` is a bit index k; the graph vertex is n-1-k.
         argmax_vertex=int(n - 1 - argmax_site),
         fixed_site=0, fixed_vertex=int(n - 1), fixed_b_int=int(b_list[0]),
         T_reach_argmax_site=T_argmax,

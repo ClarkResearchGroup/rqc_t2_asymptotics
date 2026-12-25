@@ -3,13 +3,13 @@
 """
 The matrix-product route for `brickwork/periodic_boundary`.
 
-**There is no published formula for this cell and no figure of it anywhere.**
+**There is no published formula for this family and no figure of it anywhere.**
 The paper writes that the periodic case follows "by a similar strategy" and does
-not carry it out, so unlike the open cell there is nothing here to reproduce --
+not carry it out, so unlike the open chain there is nothing here to reproduce --
 only something to measure.  Stage 2 is therefore SKIPPED rather than run against
-the open cell's `f`: that `beta` is derived from the chain's one-wall
+the open chain's `f`: that `beta` is derived from the chain's one-wall
 eigenspace, and the ring's minimal domain-wall configuration has two walls,
-which is the same fact as the `4` against `2` in the two cells'
+which is the same fact as the `4` against `2` in the two families'
 `predicted_period_lam1`.  Substituting it would be the
 same-connectivity-wrong-object error one level up from the layer rule.
 
@@ -23,15 +23,14 @@ and the open one goes to 128, and it is the same open/periodic asymmetry as the
 label -- all four are the wrap bond.
 
 **Stage 2b still runs at `q = 3`**, and it is worth having even without a model
-to compare against: it checks the cell's own `predicted_period_lam1` --
+to compare against: it checks the family's own `predicted_period_lam1` --
 `[(p-r)cos(pi/n)]^4`, recorded `[V]` at `q = 3` only for `n = 4, 6, 8` -- against
 a measured decay rate at sizes several times larger, by a route that shares no
 code with the eigensolve that established it.
 
 `n` is EVEN ONLY, refused rather than degenerated: `ensemble.layers` raises at
 odd `n` because a periodic brickwork layer pair is a proper 2-edge-colouring of
-`C_n`, which exists iff `n` is even.  Upstream silently returns the OPEN layers
-there.
+`C_n`, which exists iff `n` is even.
 """
 
 import json
@@ -49,7 +48,7 @@ from families.brickwork.periodic_boundary import ensemble         # noqa: E402
 
 FAMILY = 'brickwork/periodic_boundary'
 
-#: Even only, and stopping short of the open cell's reach on purpose -- see the
+#: Even only, and stopping short of the open chain's reach on purpose -- see the
 #: module docstring.  `n = 40` (17 s) and `n = 48` (~40 s) are both reachable
 #: and are left off the default so the whole file stays inside the 120 s cap;
 #: pass them on the command line.  The default with `n = 40` in it measured

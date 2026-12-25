@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-`additive_strong` and `measurable_strong` for `graphs/star` -- the two cells that
+`additive_strong` and `measurable_strong` for `graphs/star` -- the two families that
 were empty in `theory.tex`, closed here.
 
 THE ANSWER IN ONE LINE.  In the mixed sector, at the label
@@ -282,7 +282,7 @@ def stage_B_label(qs=(2, 3, 4), ns=(6, 8, 10, 12, 16, 20, 24, 32, 40)):
     only thing recorded here is what the `l1` functional itself maximises, at
     each `eps`, with the runner-up RATIO beside it because a tie count at a
     fixed absolute tolerance is not a robustness statement (this family's own
-    F40 lesson).  `argmax_valid_to_T` is the largest depth in the scanned window
+    lesson).  `argmax_valid_to_T` is the largest depth in the scanned window
     at which the argmax is still `b*`; nothing here is padded.
     """
     out = []

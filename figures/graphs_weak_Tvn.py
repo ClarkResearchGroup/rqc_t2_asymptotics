@@ -365,6 +365,7 @@ def main():
              'Leading $\\ln n$ coefficient per site: 5.00 (anticoncentration, relative), 2.50 (additive). '
              'Data: results/exact_weekend_2026-10-16, families/graphs/{cycle,path}/results.',
              fontsize=7.6, color='#555555', va='bottom', ha='left')
+    os.makedirs(HERE, exist_ok=True)
     fig.savefig(f'{HERE}/graphs_weak_Tvn.png', dpi=150)
 
 

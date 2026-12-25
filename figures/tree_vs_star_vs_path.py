@@ -174,6 +174,7 @@ fig.suptitle(r'$\mathrm{additive\_strong}$ depth vs $n$ — three tree families,
              r'$q=2$, edge-averaged layers, $\epsilon=10^{-3}$',
              fontsize=10.5, y=.99)
 fig.tight_layout(rect=(0, 0, 1, .95))
+os.makedirs(f'{ROOT}/figures', exist_ok=True)
 fig.savefig(f'{ROOT}/figures/tree_vs_star_vs_path.png', dpi=170)
 print('star  T/n fit:  %.3f log2 n %+.3f   max resid %.3f' % (cs[0], cs[1], sres))
 print('exact n available: star %s..%d, path %s, tree %d..%d'

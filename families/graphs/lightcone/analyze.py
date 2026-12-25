@@ -29,7 +29,7 @@ def r_squared(y, yhat):
 
 
 def fit_power_law(ns, ys, p_grid=None):
-    """ F-lc-2: free power-law fit g(n) = a*n^p + b, grid-searched over p
+    """ Free power-law fit g(n) = a*n^p + b, grid-searched over p
     (least squares in a,b at each p; report the best p by R^2).  ln(n) and
     n^p for small p are numerically close over any finite n-range, so this
     is expected to land near p~0 and be near-indistinguishable in R^2 from
@@ -55,7 +55,7 @@ def fit_power_law(ns, ys, p_grid=None):
 
 def fit_scaling(ns, ys):
     """ Fit g(n) = a*f(n) + b for f in {ln n, sqrt n, n}; report R^2 for
-    each and the best.  Also report a free power-law fit n^p (F-lc-2) next
+    each and the best.  Also report a free power-law fit n^p next
     to these three fixed candidates -- see fit_power_law's docstring for why
     it is reported separately rather than folded into 'best'. """
     ns = np.asarray(ns, dtype=float)
@@ -220,7 +220,7 @@ def main():
             })
         summary['ratios'][fam] = rows
 
-    # Merge into the single results file the task asks everything to land
+    # Merge into the single results file everything lands
     # in, rather than splitting into a second file.
     combined_path = os.path.join(RESULTS_DIR, 'lightcone_cover.json')
     combined = load(combined_path)

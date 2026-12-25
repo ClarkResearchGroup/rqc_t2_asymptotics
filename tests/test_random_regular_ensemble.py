@@ -140,21 +140,20 @@ def test_instance_info_fields():
     assert isinstance(info['networkx_version'], str) and info['networkx_version']
 
 
-# ------------------------------------------------------- determinism (F-rr-1)
+# ------------------------------------------------------- determinism
 def test_n8_d3_seed0_edges_match_stored_fingerprint():
-    """ F-rr-1 (correctness audit, 2026-09-02): `ensemble.py` now passes an
+    """ `ensemble.py` passes an
     explicit `seed=random.Random(seed)` to `networkx.random_regular_graph`
-    instead of relying on global `random` state. That switch was verified,
-    by hand, to reproduce the SAME edge lists as the prior global-seed
-    approach for every (n, d, seed) triple in
-    `results/exact_addstrong.json` -- see `auditor_suggestions.md` F-rr-1.
+    instead of relying on global `random` state. This reproduces the SAME edge
+    lists as global seeding for every (n, d, seed) triple in
+    `results/exact_addstrong.json` (checked by hand).
     This test pins the n=8, d=3, seed=0 edge list (as drawn today, by the
     explicit-seed path) as a fingerprint, so a future networkx upgrade that
     silently changes the Steger-Wormald draw sequence is CAUGHT here rather
     than only suspected. If this ever legitimately needs to change (a
     networkx upgrade that changes the algorithm), update the fingerprint
-    deliberately and note the networkx version bump in
-    `auditor_suggestions.md`, not silently. """
+    deliberately and note the networkx version bump,
+    not silently. """
     expected = [(0, 1), (0, 6), (0, 7), (1, 3), (1, 7), (2, 4), (2, 5),
                 (2, 7), (3, 4), (3, 6), (4, 5), (5, 6)]
     assert E.edges(8, d=3, seed=0) == expected

@@ -21,10 +21,10 @@ WHAT IS READ OFF ONE RECURSION:
     anticoncentration = U_{b=0}[(0,0,0)]
     additive_weak(T)  = 2 max_b sum_C (Pi[C] U_b[C])^+
 
-AUDITOR F40 IS FIXED HERE (2026-08-30).  The argmax used to be recorded at ONE
-depth, `round(relative_weak@0.01)`, while `theory_working_notes.tex` states the leader claim
-over `eps in [1e-3, 1e-1]` -- so a routine re-run regenerated a JSON that could
-not see what the document said.  Now: the argmax, the runner-up label, THE
+THE ARGMAX IS DEPTH-DEPENDENT.  It is not enough to record it at ONE
+depth, `round(relative_weak@0.01)`, when `theory_working_notes.tex` states the leader claim
+over `eps in [1e-3, 1e-1]`: a single-depth record could
+not see what the document says.  So: the argmax, the runner-up label, THE
 RUNNER-UP'S RATIO TO THE LEADER and the depth it was read at, for BOTH the
 relative and the additive readout, at EACH of the three eps.  The additive
 argmax is recorded because `PATTERN.md` C 2.1-2.2 says it is a different claim
@@ -81,11 +81,11 @@ from families.graphs.star import ensemble, reduced                 # noqa: E402
 #: `shared.notions.row_functionals` uses the same relative form
 #: (`H > SUPPORT_TOL * max(H)`), so the DENSE route has the same defect above
 #: `n ~ 25`.  It is invisible below that, which is exactly where the dense route
-#: can be gated.  Reported upward as a shared-layer finding; not patched here.
+#: can be gated.  A shared-layer issue; not patched here.
 SUPPORT_REL_TOL = 0.0            # exact zeros: see above
 
 #: The star's float64 dynamic-range budget, which is the resource this family
-#: actually runs out of (archivist 2026-08-30: our repo has no vocabulary for
+#: actually runs out of (the repo has no vocabulary for
 #: it).  `Pi[(cb, h, 0)] ~ 2 * 3^-h / (4/3)^n`, so the ratio gauge starts at
 #: `1/Pi ~ 10^(0.6 n)` and overflows float64 near `n ~ 510`.  Asserted, with the
 #: resource NAMED, rather than left to produce `inf/inf = nan` and a silent
@@ -163,7 +163,7 @@ def family_curve(n, q, sector, depths, subset=None):
         bd = max(diag, key=lambda k: diag[k])
         tie_p = sum(1 for k in pair
                     if abs(pair[k] - pair[bp]) <= 1e-9*abs(pair[bp]))
-        # F40: the RUNNER-UP RATIO, not the tie count, is what says whether an
+        # The RUNNER-UP RATIO, not the tie count, is what says whether an
         # argmax is robust.  `TIE_TOL = 1e-12` reports `tie count 1` on a
         # runner-up at `0.99937` of the leader (n=12, T=137), which is the
         # near-degeneracy the leader claim actually rests on.
@@ -270,7 +270,7 @@ def main():
                 for key in ('relative_weak', 'anticoncentration',
                             'additive_weak'):
                     rec[f'{key}@{eps:g}'] = depth_to_reach(c, key, eps)
-            # F40 FIXED HERE.  The argmax is now recorded at EACH of the
+            # The argmax is recorded at EACH of the
             # three eps targets, for BOTH readouts, with the depth it was read
             # at and the runner-up's ratio to the leader.  The old single-depth
             # keys are kept, unchanged in meaning, so nothing downstream moves;
@@ -290,7 +290,7 @@ def main():
                     rec[f'read_at_depth_{tag}@{eps:g}'] = tk
                     if tag == 'pair':
                         rec[f'tie_count_pair@{eps:g}'] = c[tk]['tie_count_pair']
-            # kept for continuity: the single-depth record F40 was about
+            # kept for continuity: the single-depth record
             tref = rec['relative_weak@0.01']
             if tref is not None:
                 tk = int(round(tref))

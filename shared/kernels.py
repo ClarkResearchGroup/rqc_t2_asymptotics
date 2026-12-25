@@ -40,12 +40,10 @@ STRUCTURAL ASYMMETRY BETWEEN THE SECTORS -- the recurring source of error here:
 
 Reaching for "the" stationary measure is wrong in the same-sign sector.
 
-PROVENANCE.  Adapted from `tools/sector_kernels.py` of `graph_t2_simplified`
-(read-only), merged with the gate coefficients from its
-`multiplicative_errors_t2.py`.  Adapted, not copied: the two modules are joined
-because they are one concern; the upstream constraint of reproducing cached
-curves bit-for-bit is deliberately NOT inherited (see `SOURCE_INVENTORY.md`
-Section 6.1 -- the cache must never dictate code shape); and
+PROVENANCE.  Adapted from the sector kernels and gate coefficients of an
+earlier implementation: the two modules are joined because they are one
+concern; the constraint of reproducing cached curves bit-for-bit is
+deliberately NOT inherited (the cache must never dictate code shape); and
 `assert_reversible` is new here, per `CONVENTIONS.md` Section 6.
 """
 
@@ -404,7 +402,7 @@ def reversibility_residual(q, sector, parity=0):
 def assert_reversible(q, sector, parity=0, tol=1e-12):
     """ Assert detailed balance for the edge kernel against `stationary`.
 
-    NOT in the upstream repo -- added here per `CONVENTIONS.md` Section 6,
+    Required by `CONVENTIONS.md` Section 6,
     because reversibility is relied on in several places (the symmetrised
     eigensolve; the claim that the spectrum is real; the rank-collapse argument
     in `families/perfect_matching/`) and was nowhere checked.  An assumption
@@ -432,7 +430,7 @@ def layer_psd_lam_min(L, pi, sym_tol=1e-10):
     `L` is one LAYER's label kernel (row convention) and `pi` the weights it is
     reversible against -- `Tr Pi_b`, or any measure proportional to it on the
     block being examined.  `S` is then symmetric, and `S` PSD is the hypothesis
-    of the diagonal-collapse theorem (F46): an i.i.d. word of a PSD self-adjoint
+    of the diagonal-collapse theorem: an i.i.d. word of a PSD self-adjoint
     layer has `Phi^T` PSD at every `T`, its Gram structure gives
     `|u(b,a)| <= sqrt(u(b,b) u(a,a))`, and the global pair max lands on the
     diagonal.
@@ -461,7 +459,7 @@ def assert_layer_psd(L, pi, tol=1e-12, what='layer kernel'):
     """ Assert that the `pi`-symmetrised layer kernel is PSD.  **ONE-SIDED.**
 
     Read this before acting on a failure.  Passing licenses the diagonal
-    collapse by the route of F46.  **Failing does NOT mean the collapse is
+    collapse by the route of that theorem.  **Failing does NOT mean the collapse is
     false** -- it means *this route* does not license it, and there are others:
     `T` even with a self-adjoint layer, A1'' (a mirror-square word), or the
     plain fact that a low-rank deviation can obey the collapse with no PSD
@@ -472,7 +470,7 @@ def assert_layer_psd(L, pi, tol=1e-12, what='layer kernel'):
     `lam_min = -7.8555e-2` -- it trips this assertion -- and its pair/diagonal
     ratio is nevertheless `1.0000` at every `T=1..6` and every gate tried,
     because at n=2 the Haar-supported blocks are 2x2 and a rank-one deviation
-    obeys the collapse whatever the sign of its eigenvalue (F53).  The same
+    obeys the collapse whatever the sign of its eigenvalue.  The same
     number `-7.8555e-2` is `lam_min` of the witness's MIXED layer, where the
     collapse genuinely fails by ~5x at odd `T`.  One value of this function,
     two opposite truths: it cannot discriminate, and it was recorded as
@@ -519,7 +517,7 @@ def _hamming(n):
 #: `2^n` doubles is 8 MB at n=20 and 34 GB at n=32.  Below this size the
 #: allocation is not worth a line of output; above it, it is checked against
 #: `shared.budget.memory_ceiling()` and REFUSED by name rather than left to the
-#: OOM killer.  Audit F31.
+#: OOM killer.
 _QUIET_ALLOC_BYTES = 64 << 20            # 64 MB, i.e. n <= 23 at 8 bytes
 
 
@@ -551,8 +549,8 @@ def stationary(n, q, sector, parity=0):
     In both sectors `haar_row` is one of these -- the statement that the exact
     2-design is the chain's equilibrium.
 
-    **IT ALLOCATES `2^n` DOUBLES AND SAYS SO BEFORE IT DOES** (audit F31).  It
-    was found by an auditor's process being KILLED at `n = 32` on a 34 GB
+    **IT ALLOCATES `2^n` DOUBLES AND SAYS SO BEFORE IT DOES.**  Such a process
+    was once KILLED at `n = 32` on a 34 GB
     request, which is the failure mode `shared/budget.py` exists to prevent:
     one huge allocation is one bytecode, so a wall-clock cap fires after it and,
     on a machine already swapping, after everything.  A killed process reports
@@ -636,7 +634,7 @@ def valid_rows(n, sector):
 # silent.  A mixture over the edges of a matching is row-stochastic,
 # non-negative, and converges to the same Haar rows as the product over that
 # matching's gates -- so every assert-oracle in this module passes on the wrong
-# operator.  Measured at n=4, q=2 (correctness audit F3): `||dK||_max = 0.81`
+# operator.  Measured at n=4, q=2: `||dK||_max = 0.81`
 # same-sign and `0.40` mixed, with the additive error wrong by a factor rising
 # from 2.6 at T=2 to 64 at T=12.  A DIFFERENT DECAY RATE, not a different
 # constant, and nothing in the output announces it.
@@ -648,7 +646,7 @@ def _spread(S, edges, q, sector, out, scale=1.0, scratch=None):
     ALLOCATION, WHICH IS THE BINDING RESOURCE ON THIS ROUTE AND NOT A DETAIL.
     Every array here is `8 * 4^n` bytes for a full row set -- 2.00 GiB at
     `n = 14` -- so the count of live temporaries multiplies the family's memory
-    wall directly.  Measured before this was written (speed audit, 2026-08-30),
+    wall directly.  Measured before this was written,
     `apply_layer`'s transient peak was **3.25x |S| for single-edge gate sets**
     (`graphs/*`) and **5.00x |S| for `n/2`-edge gate sets** (`brickwork/*`,
     `perfect_matching`), flat in `n` at `n = 8, 10, 11, 12` in both cases, so

@@ -8,7 +8,7 @@ fail identities that hold for our families.
 
 on n=2 qubits, with each `V_i` a product of independent single-site Haar
 unitaries and `G` one fixed entangling gate.  Locally invariant on both sides by
-construction, non-trivial at finite `T`, and **not** any cell of the grid in
+construction, non-trivial at finite `T`, and **not** any family of the grid in
 `families/README.md`.
 
 WHY IT EXISTS.  Several claims this repo relies on are true of our families and
@@ -20,8 +20,8 @@ odd `T`.  Without it, `shared/notions.py`'s decision to maximise the pair ratio
 over all pairs rather than over the diagonal is a claim we can only cite.  With
 it, it is a claim we can fail.
 
-**At `n=2` the same-sign half of that sentence is FORCED, and for two depths of
-the audit it was tested nowhere (F53).**  The same-sign sector's Haar-supported
+**At `n=2` the same-sign half of that sentence is FORCED, so testing it there
+tests nothing.**  The same-sign sector's Haar-supported
 blocks are `2x2` there, so once the stationary mode is removed the deviation
 `u = K/K_Haar - 1` has **rank one** in each block, and a rank-one symmetric
 `u = +-ff^T` obeys `|u(b,a)| <= max_c |u(c,c)|` whatever the sign of its
@@ -47,7 +47,7 @@ non-family counterexample ensemble that shows which identities are general and
 which are not"), and it is the one thing the correctness audit named as absent.
 
 WHY IT LIVES IN `tests/` AND NOT IN `families/` OR THE REGISTRY.  It is not an
-architecture.  `families/README.md` closes the taxonomy at seven cells and says
+architecture.  `families/README.md` closes the taxonomy and says
 adding one is a deliberate decision rather than a side effect of finding an
 ensemble somewhere; putting a counterexample in the registry would make every
 "sweep over all families" quietly include a thing that is not a family and is
@@ -65,15 +65,13 @@ genuinely separate route, which is what lets it check
 way: an import of `shared.kernels` here would silently turn the cross-check into
 a tautology.
 
-PROVENANCE.  Adapted from `pm_ensemble/strong_designs_code/verify_identities.py`
-of `graph_t2_simplified` (read-only).  Adapted, not copied: the ensemble and the
-invariant-theory twirls are the reusable part and are what came across; the
-upstream file's `report()`-callback plumbing and its `main()` printer are
+PROVENANCE.  Adapted from an identity-verification script of an earlier
+implementation: the ensemble and the invariant-theory twirls are the reusable
+part; the `report()`-callback plumbing and the `main()` printer are
 replaced by ordinary assertions in `test_witness.py`; the entangled-input
 search runs at 20 samples rather than 60, after measuring what it costs; and
 `shared/notions.py` supplies the row functionals, so the counterexample tests
-the code we ship instead of a private copy of the same formula.  Upstream, this
-file sits INSIDE the PCG package it exists to be a counterexample to.
+the code we ship instead of a private copy of the same formula.
 """
 
 import itertools
@@ -91,7 +89,7 @@ import numpy as np
 #: superoperator: it needs the channel applied to the `2^n` label projectors,
 #: which at n=3 is 8 applications of a 64x64 map.  A full n=3 sweep over
 #: `T=1..8` including the Haar reference costs 0.4 s.  The pin cost the repo its
-#: only chance at a same-sign negative control (F54); the size-`n` route below
+#: only chance at a same-sign negative control; the size-`n` route below
 #: is the fix.  What genuinely does not survive n=3 is `half_trace_dist`, and
 #: that is scoped in its own docstring.
 Q, N = 2, 2
@@ -320,7 +318,7 @@ def label_kernel_from_map(f, sector, n=N):
     is not built out of per-edge operators at all.
 
     `f` is the channel as a MAP on `(q^2n, q^2n)` matrices, not as a
-    superoperator.  That is the whole cost argument of F54: the kernel needs
+    superoperator.  That is the whole cost argument: the kernel needs
     `2^n` images, so it needs `2^n` applications of a `q^2n`-square map, never
     the `q^4n`-square matrix of the map.
     """
@@ -397,7 +395,7 @@ def half_trace_dist(Delta, rho, R):
     is a 256x256 Hermitian eigendecomposition per input at n=2 -- cheap here,
     and 4096x4096 at n=3, which is why THIS function and the identity tests
     built on it stay at the default size.  It is not a reason to pin the label
-    kernel, which never forms an object this large (F54); `moment_kernel` runs
+    kernel, which never forms an object this large; `moment_kernel` runs
     at n=3 for 0.4 s and the same-sign control depends on its doing so.
     """
     X = rho.reshape(D2, R, D2, R).transpose(0, 2, 1, 3).reshape(D2*D2, R*R)

@@ -18,5 +18,3 @@ Scaling of ln(1/m_n) = 2.4508, 5.9373, 10.1009 (complete trees). Per-doubling in
 Per-doubling increments of ln Q̂(leaf): −0.522, −0.631. Of ln A1(leaf): 2.688, 3.361.
 
 None equals ln 2 = 0.693, ln 4 = 1.386, mu v* = 2.187, or mu v* ln 2 = 1.516; numerical error (≤1e-4) is far below every mismatch. Closest: |Δ ln Q̂(leaf)| may be approaching ln 2 from below.
-
-Word count: 290

@@ -3,7 +3,7 @@
 """
 The random `d`-regular Ramanujan-conditioned graph ensemble.
 
-Ported from the user's `graph_convergence.py` (`random_ramanujan`).  A member
+Ported from an earlier implementation (`random_ramanujan`).  A member
 at qubit count `n` is not a single graph: it is **one instance**, drawn by a
 rejection sampler and identified by the pair `(d, seed)`.
 
@@ -25,12 +25,12 @@ then loop up to `MAX_ATTEMPTS = 10000` times:
   4. accept iff every nontrivial eigenvalue has `|lambda| <= 2*sqrt(d-1)`,
      the Ramanujan bound (Alon--Boppana asymptotic optimum, `d`-regular).
 
-F-rr-1 (2026-09-02, correctness audit): verified the explicit-`seed=`
+Verified: the explicit-`seed=`
 call-local-RNG path reproduces, bit-for-bit, the same edge lists as the
 prior `random.seed(seed); nx.random_regular_graph(d, n)` global-state
 approach for all 24 `(n, d, seed)` triples already on disk in
-`results/exact_addstrong.json` -- see `auditor_suggestions.md`. Switched to
-the explicit path since it verified clean; `networkx.__version__` is now
+`results/exact_addstrong.json`. The explicit
+path is used; `networkx.__version__` is now
 recorded in `instance_info()` so a future networkx upgrade that changes the
 Steger-Wormald draw is *detected*, not merely suspected.
 
@@ -40,7 +40,7 @@ rather than re-sampling, so calling any of them twice on the same key is free
 and, more importantly, DETERMINISTIC -- a second call cannot silently draw a
 different graph.
 
-WHY SEEDED INSTANCES, NOT A CANONICAL GRAPH.  Every other `graphs/*` cell
+WHY SEEDED INSTANCES, NOT A CANONICAL GRAPH.  Every other `graphs/*` family
 (`path`, `cycle`, `complete`, `star`, `prism`, `hypercube`, `lps`, `cayley`)
 names one specific graph at each `n`.  This family cannot: "a random
 3-regular Ramanujan graph on n vertices" is a *distribution*, not a graph, and
@@ -190,7 +190,7 @@ def routes():
     range each is valid on (`CONVENTIONS.md` section 3). Mirrors
     `graphs/cayley.routes()`'s `dense_2n` entry.
 
-    NOTE ON INSTANCES: unlike every other `graphs/*` cell, `valid_n` here
+    NOTE ON INSTANCES: unlike every other `graphs/*` family, `valid_n` here
     names sizes at which *an* instance can be built for the default `(d,
     seed)`, not a single canonical graph -- every recorded value must also
     carry its `seed` (module docstring "WHY SEEDED INSTANCES").
@@ -201,7 +201,7 @@ def routes():
                     'the n*d/2 edges of one random d-regular, Ramanujan-'
                     'bound-satisfying instance, drawn by rejection sampling '
                     'and keyed by (d, seed)',
-            # F-rr-4 (correctness audit, 2026-09-02): 'valid_n' names the
+            # 'valid_n' names the
             # THEORETICAL range -- construction (ensemble.py's rejection
             # sampler) is spot-checked to work up to n=22, all four default
             # seeds, in 1-2 attempts each. It is NOT the range this route has

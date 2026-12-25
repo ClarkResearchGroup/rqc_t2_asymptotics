@@ -10,7 +10,7 @@ Two ways to get A_j: `amps_gram` builds it from the Gram matrix of the one-wall 
 notebooks m01_08_alpha_simplification{,_collisions}.nb (drops O(q^-n)).
 
 Run as a script: compares both against the exact compressed data (n=18..36 max over all
-labels, n=44..52 label 0 and [1 0..0 1]) and the overnight 2026-10-07 MPS points (n<=1536).
+labels, n=44..52 label 0 and [1 0..0 1]) and the MPS points in results/overnight_2026-10-07 (n<=1536).
 """
 import glob
 import json

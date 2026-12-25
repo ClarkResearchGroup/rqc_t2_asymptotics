@@ -27,8 +27,7 @@ pointwise to `<= 2.7e-14`, including `<= 9.3e-15` AT THE ARGMAX LABEL.
 WHY IT IS EXACT AND NOT A PROFILE.  It is not a continuum limit of anything.
 On the characters `chi_A(a) = (-1)^{|A & a|}` the edge gate moves a DOMAIN WALL
 of `A` one edge left or right with weight `c` and lets it fall off the open
-ends, so the layer is block lower triangular in wall number (working notes,
-2026-08-29).  A one-wall character is `chi_{A_j}` with `A_j = {0..j}`, whose
+ends, so the layer is block lower triangular in wall number (working notes).  A one-wall character is `chi_{A_j}` with `A_j = {0..j}`, whose
 value at `a` is exactly `(-1)^{sigma_j(a)}`; the one-wall block is the Dirichlet
 path Laplacian on `n-1` positions, whose modes are the sines above; and the
 constant `w` is the ZERO-wall component that the triangularity forces -- a wall
@@ -250,13 +249,13 @@ def amp_anticoncentration(n, q, k=1):
 
 
 def anti_over_relative(n, q):
-    """ The closed-form limit of auditor F44's measured ratio
+    """ The closed-form limit of the measured ratio
     `anticoncentration / relative_weak`, at rank 1.
 
     `= ((sum_j c_j + w)/(sum_j c_j + |w|))^2` -- all-zeros is the all-`+1` sign
     pattern, the argmax is the all-`-1` one, `w < 0`, and the normaliser
-    cancels.  F44 measured this climbing with `T` and declined to say where it
-    was going; it goes here.
+    cancels.  The measurement climbs with `T` without showing where it
+    is going; it goes here.
     """
     cj, w = coeffs(n, q, 1, 0)
     S = float(cj.sum())
@@ -395,9 +394,8 @@ def stage_pointwise(ns=NS_GATE, qs=QS, verbose=True):
         basis-free -- it does not ask the solver which column is which -- and
         it is the only form of the check that survives the accidental
         degeneracies deep in this spectrum (`spectrum.py` fact (c)) and the
-        two-wall levels that interleave from `k ~ 3` (working notes,
-        2026-08-29).  An earlier version of this stage matched closed-form to
-        solver columns by eigenvalue and reported `1.0` deviations at `q = 3`,
+        two-wall levels that interleave from `k ~ 3` (working notes).  Matching closed-form to
+        solver columns by eigenvalue reports `1.0` deviations at `q = 3`,
         `n >= 8`: that was the MATCHING failing, not the form, and the residual
         below is what does not have the failure mode.
 
@@ -504,13 +502,13 @@ def stage_amplitudes(ns=(4, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128),
 
 def stage_weak_exact(ns=(4, 6, 8), qs=(2, 3), n_depths=5, verbose=True):
     """ 2.3/2.5's "check against exact" for all THREE weak readouts at once,
-    off one propagation, plus auditor F44's ratio measured against the closed
+    off one propagation, plus the ratio below measured against the closed
     form's limit.
 
         anticoncentration:  |K^T(0,0)/pi(0) - 1|   ~  u_1(0)^2 lambda_1^T
         relative_weak:      max over pairs         ~  max_b u_1(b)^2 lambda_1^T
         additive_weak:      2 max_b TVD_b          ~  max_b|u_1| E_pi|u_1| lam^T
-        F44 ratio:          anticoncentration / relative_weak
+        ratio:              anticoncentration / relative_weak
 
     The three share `lambda_1` exactly and differ only in the amplitude, which
     is the whole content of `PATTERN.md` C's "same rate, the separation is in
@@ -610,7 +608,7 @@ def rank1_residual_one_wall(n, q, T, p=0):
     multi-wall levels also contribute, they are not written in closed form
     here, and at `b*` some of them carry MORE amplitude than `u_1` does
     (`c_{1,2}(b*) = 9.39` against `c_1 = 4.31` at `n = 10`, measured in the
-    2026-09-01 exploratory entry).  What makes it useful anyway is that it is
+    exploratory entry).  What makes it useful anyway is that it is
     available at every `n` and that `stage_rank1_residual` measures the ratio
     between it and the true residual where both exist.
     """
@@ -674,8 +672,8 @@ def stage_rank1_residual(ns_exact=(6, 8, 10, 12),
     """ 2.4/2.8: how wrong is rank 1 at the depth the deliverable is quoted at,
     and what does that cost IN LAYERS.
 
-    The 2026-08-29 correction in `working_notes.md` established that a ratio of
-    decay RATES is not a residual -- `g_out(1)` overstated this by `1e3`,
+    As `working_notes.md` establishes, a ratio of
+    decay RATES is not a residual -- `g_out(1)` overstates this by `1e3`,
     because `u_2(b*) = 0` exactly at the reflection-symmetric argmax.  With the
     closed form that zero is an identity (the sine sum cancels `j <-> n-j` for
     even `k`, and `w = 0` there), and the leading competitor is `k = 3`.

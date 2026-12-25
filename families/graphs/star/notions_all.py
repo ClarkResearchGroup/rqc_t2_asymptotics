@@ -282,7 +282,7 @@ def stage_curves(ns, q=2, eps=(1e-1, 1e-2, 1e-3), outpath=None):
                 rec[f'{key}@{e:g}'] = phase1.depth_to_reach(comp, key, e)
         # EVERY DIAGNOSTIC IS READ AT ITS OWN NOTION'S CROSSING DEPTH, not at
         # one common depth.  Reading them all at `relative_strong`'s crossing
-        # is what the first version did and it manufactured a finding: at
+        # manufactures a spurious result: at
         # `n = 24` that depth is `1063`, where the ADDITIVE error has decayed
         # to ~`1e-100`, so `_winning_sector`'s `max(|m|, |s|, 1.0)` tolerance
         # calls the two sectors a `tie` -- reported as "the sectors tie from

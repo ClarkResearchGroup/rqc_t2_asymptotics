@@ -2,15 +2,15 @@
 The layer-rule axis, pinned: `graphs/complete` and `perfect_matching` share a
 connectivity and differ exactly here.
 
-This file exists because of correctness-audit finding F3.  `apply_row_transfer`
+This file exists because of one failure.  `apply_row_transfer`
 implemented the edge-averaged rule only, while `shared/registry.py` declares
 three, and **the wrong operator is numerically silent**: a mixture over the
 edges of a matching is row-stochastic, non-negative, and converges to the same
 Haar rows as the product over that matching's gates, so every assert-oracle in
 `shared/kernels.py` passes on it.  What differs is the decay RATE.
 
-The regression numbers below were computed independently by the correctness
-auditor before `apply_layer` existed, and are reproduced here to seven digits by
+The regression numbers below were computed independently
+before `apply_layer` existed, and are reproduced here to seven digits by
 a different implementation.  That agreement is the point: they are an external
 oracle, not a snapshot of our own output.
 """
@@ -32,7 +32,7 @@ MATCHINGS = [[(0, 1), (2, 3)], [(0, 2), (1, 3)], [(0, 3), (1, 2)]]
 MIXTURE = [[e] for m in MATCHINGS for e in m]
 
 #: Additive error `2 max_b TVD` for the perfect-matching layer rule at
-#: n=4, q=2, from the correctness audit (F3).
+#: n=4, q=2, computed independently.
 PM_ADDITIVE = {
     'same': {2: 3.603712e-01, 4: 1.076949e-01, 6: 3.218404e-02},
     'mixed': {2: 8.103529e-01, 4: 2.421695e-01, 6: 7.237100e-02},
@@ -66,7 +66,7 @@ def test_matching_and_mixture_are_different_operators(sector):
 
 @pytest.mark.parametrize('sector', ['same', 'mixed'])
 def test_the_wrong_rule_passes_every_oracle(sector):
-    """ Why F3 was silent, pinned so nobody re-derives it the hard way.
+    """ Why the wrong rule is silent, pinned so nobody re-derives it the hard way.
 
     The mixture kernel is stochastic, non-negative, and has the same Haar
     limit.  Every structural check we own is satisfied by the wrong operator;
@@ -83,7 +83,7 @@ def test_the_wrong_rule_passes_every_oracle(sector):
 # ------------------------------------------------ the external regression
 @pytest.mark.parametrize('sector', ['same', 'mixed'])
 def test_perfect_matching_additive_error_matches_the_audit(sector):
-    """ Seven digits, both sectors, against numbers computed by another agent
+    """ Seven digits, both sectors, against numbers computed
     with an independent implementation. """
     for T, want in PM_ADDITIVE[sector].items():
         K = dense_kernel(MATCHINGS, sector, depth=T)

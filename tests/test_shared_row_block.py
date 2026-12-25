@@ -1,6 +1,6 @@
 """
 Tier-1 tests for the `rows=` argument of `shared.notions.row_functionals`
-(speed-audit SF4), i.e. for the ONE functional that a query-row block breaks.
+i.e. for the ONE functional that a query-row block breaks.
 
 WHAT WAS WRONG, AND WHY NO EXISTING TEST SAW IT.  `row_functionals` read the
 diagonal as `K[i, i]` with `i` a POSITION in the array it was handed.  On the
@@ -81,7 +81,7 @@ def square():
 def test_undeclared_block_is_refused(square):
     """ **THE TEST THAT FAILS ON THE OLD BEHAVIOUR.**
 
-    A non-square block with no `rows` is exactly the call that used to return a
+    A non-square block with no `rows` is exactly the call that could return a
     wrong diagonal and no error.  The value must now refuse -- on indexing, on
     `np.asarray`, on a ufunc, on a comparison -- and the message must name the
     argument that fixes it, since a refusal that does not say `rows` sends the

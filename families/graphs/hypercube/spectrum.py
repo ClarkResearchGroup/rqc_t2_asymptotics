@@ -10,7 +10,7 @@ CONVENTIONS (PATTERN 5).  K[b, a] = Prob(label b -> label a) after ONE layer
 (= one uniformly random edge = one gate).  ROWS carry probability.  The
 deviation row after T layers is  w_T = e_b K^T - pi_b  (a row vector times a
 matrix power), and  L1(T) = sum_a |w_T(a)| = 2 TVD.  Label integer a: site i is
-bit n-1-i (F117), matching shared.kernels.apply_layer.  The hypercube's qubits
+bit n-1-i, matching shared.kernels.apply_layer.  The hypercube's qubits
 ARE its vertices, so label bit n-1-v belongs to vertex v.
 
 BLOCKS (PATTERN 6-7).  same-sign (2,0): two parity blocks (|a| even / odd),

@@ -5,7 +5,7 @@ The exact oracle used here is the smallest one available and it is a strong
 one: **at n=2 a single Haar two-site gate IS an exact 2-design**, so the depth-1
 label kernel equals the Haar reference to machine precision in both sectors and
 every one of the nine notions must be exactly zero.  That single case pins the
-support-mask trap that upstream shipped -- a bare `H > 0` mask admits numerical
+support-mask trap -- a bare `H > 0` mask admits numerical
 zeros and returned a relative error of 1.078 at exactly this point.
 
 Everything else here pins a failure mode rather than a value, because the
@@ -74,7 +74,7 @@ def test_every_notion_is_zero_at_an_exact_two_design(q):
 
     THE SUPPORT-MASK TRAP LIVES HERE.  `relative_*` divides by the reference,
     and with a bare `H > 0` mask the structural zeros of the same-sign sector
-    (the wrong parity block) enter the ratio as numerical noise.  Upstream that
+    (the wrong parity block) enter the ratio as numerical noise.  That once
     returned 1.078 for a quantity that is exactly 0.  A tolerance mask returns
     0, and this test is what keeps it a tolerance.
     """
@@ -133,7 +133,7 @@ def test_subdominant_modulus_drops_every_near_unit_eigenvalue(q):
 
 
 def test_assert_haar_reference_catches_the_absorbing_row(q):
-    """ The specific wrong reference upstream shipped, pinned in the refuted
+    """ A specific wrong reference that has occurred, pinned in the refuted
     direction: the mixed all-ones row as the stationary measure, not delta. """
     n = 3
     H = K_.haar_kernel(n, q, 'mixed')
@@ -146,12 +146,12 @@ def test_assert_haar_reference_catches_the_absorbing_row(q):
     # the stationary measure, so it is rank 1 as well and the A7 clause would
     # catch it too.  The absorbing-row clause runs first because "the identity
     # Pauli's row is delta" is the more specific diagnosis, and it is the one
-    # upstream actually shipped.
+    # has actually occurred.
     assert np.linalg.matrix_rank(H_bad) == 1
 
 
 def broadcast_measure(n, q, which):
-    """ Adam Auditor's F13 counterexamples: a rank-1 stand-in for the rank-2
+    """ Counterexamples: a rank-1 stand-in for the rank-2
     Haar projector, one measure copied into every row.
 
     `parity0`
@@ -175,7 +175,7 @@ def broadcast_measure(n, q, which):
 
 @pytest.mark.parametrize('which', ['parity0', 'trace'])
 def test_haar_structure_refuses_a_rank_one_stand_in(q, which):
-    """ F13, the sharpest instance of "named for a sufficient condition,
+    """ The sharpest instance of "named for a sufficient condition,
     checks a necessary one": the function whose docstring cited the
     stationary-measure incident as its reason for existing PASSED that
     incident.  Rank 1 where A7 fixes rank 2, and nothing said so.
@@ -202,7 +202,7 @@ def test_the_rank_one_stand_in_pins_the_error_flat(q):
     A rank-1 reference does not make the error large, it makes it constant --
     the curve stops decaying and reads as an ensemble that never converges,
     which is a plausible-looking result rather than an obvious bug.  Measured
-    at n=4, q=2 (audit F13): `2.000000` at every depth for the parity-0
+    at n=4, q=2: `2.000000` at every depth for the parity-0
     broadcast against a truth decaying `0.81 -> 0.24 -> 0.022 -> 1.7e-4`.
     """
     n = 4
@@ -256,10 +256,10 @@ def test_haar_structure_refuses_a_projector_onto_the_wrong_two_classes(q):
 
 
 def test_subdominant_modulus_refuses_a_layer_that_freezes_a_site(q):
-    """ F14: a layer that misses an edge leaves sites frozen, which multiplies
+    """ A layer that misses an edge leaves sites frozen, which multiplies
     the unit eigenspace and is invisible to every other oracle.
 
-    Measured (audit F14, same-sign, q=2): the single-edge layer gives 4 unit
+    Measured (same-sign, q=2): the single-edge layer gives 4 unit
     eigenvalues at n=3 and 8 at n=4, against the 2 that A7 fixes, and the
     reported decay rate is `1.11e-16` -- "converges in one layer", on a chain
     that never converges at all.  Under-reporting is the dangerous direction:
@@ -284,7 +284,7 @@ def test_subdominant_modulus_refuses_a_layer_that_freezes_a_site(q):
 
 
 def test_subdominant_modulus_refuses_a_modulus_one_that_is_not_plus_one(q):
-    """ The second, cheaper-to-hit variant of F14: the drop is by MODULUS, so a
+    """ The second, cheaper-to-hit variant: the drop is by MODULUS, so a
     periodic chain's `-1` would be discarded as stationary and the function
     would report a decay rate for a chain that oscillates forever. """
     K = np.array([[0.0, 1.0], [1.0, 0.0]])         # eigenvalues +1 and -1
@@ -296,7 +296,7 @@ def test_subdominant_modulus_refuses_a_modulus_one_that_is_not_plus_one(q):
 
 # ------------------------------------------------------------- the licences
 def test_strong_notions_need_the_A1_licence_declared(q):
-    """ F15: `notions.py` rested on A1 and named only A4.
+    """ `notions.py` rests on A1 as well as A4.
 
     A1 (transposition invariance) is what collapses the sixteen orientation
     words onto two sectors; A4 (conjugation invariance) is what makes `(0,2)` a
@@ -369,8 +369,8 @@ def test_leakage_off_the_reference_support_is_caught(q):
 def test_ties_are_reported_and_are_real(q):
     """ An argmax over a tie is arbitrary, so the count is returned with it.
 
-    Upstream read "the optimal label is the collision one" off exactly such a
-    tie: two of its modules report all-zeros and all-ones respectively, from
+    Reading "the optimal label is the collision one" off such a
+    tie is wrong: two modules can report all-zeros and all-ones respectively, from
     the same numbers, because they iterate in different index order.
     """
     n = 4
@@ -386,11 +386,11 @@ def test_ties_are_reported_and_are_real(q):
 
 
 def test_every_argmax_is_reported_with_a_tie_count(q):
-    """ F20: `arg_relative_*` was a bare `np.argmax` in the same loop where
-    `arg_additive_*` carried a count, against the module's own stated rule.
+    """ `arg_relative_*` must carry a tie count, as
+    `arg_additive_*` does: the module's own stated rule.
 
-    The relative functional is where a tie is most expected -- F12 found the
-    pair maximum attained by a diagonal/off-diagonal TIE rather than by
+    The relative functional is where a tie is most expected -- the
+    pair maximum can be attained by a diagonal/off-diagonal TIE rather than by
     diagonal dominance -- so an argmax read off it without a count is exactly
     the reported case. Asserted here as a property of the OUTPUT SHAPE, not of
     one instance: every `arg_*` key must have a matching `ties_*` key, so a
@@ -408,9 +408,9 @@ def test_every_argmax_is_reported_with_a_tie_count(q):
     # (`arg_relative_col_*`) *together with* its tie count, i.e. on an addition
     # that obeyed the rule this test exists to enforce.  What replaces it is
     # STRICTLY STRONGER, not looser, in three ways -- the map is checked in
-    # both directions (a `ties_` with no `arg_` was previously invisible), the
+    # both directions (so a `ties_` with no `arg_` is visible), the
     # two sectors must carry the SAME diagnostics (a key added for one sector
-    # only was previously invisible), and the non-emptiness clause stops it
+    # only is visible), and the non-emptiness clause stops it
     # ever going vacuously green.
     assert args and ties, (args, ties)
     assert sorted(k.replace('arg_', '', 1) for k in args) == \
@@ -436,8 +436,8 @@ def test_every_argmax_is_reported_with_a_tie_count(q):
 
 
 def test_an_exactly_tied_sector_is_reported_as_a_tie(q):
-    """ The other half of F20: `strong_sector_*` decided with a bare `>` and so
-    reported `'same'` on an exact tie -- a claim about which sector dominates,
+    """ `strong_sector_*` decided with a bare `>` would
+    report `'same'` on an exact tie -- a claim about which sector dominates,
     made where nothing dominates.
 
     Demonstrated on the case where the tie is structural rather than lucky: at
@@ -493,7 +493,7 @@ def test_additive_error_decays_with_depth(q):
         prev = got['additive_strong']
 
 
-# ------------------------------------------- the pinning guard, C18/F35
+# ------------------------------------------- the pinning guard
 def test_pinned_guard_fires_on_the_underflow_floor_and_not_on_a_deep_tail():
     """ `assert_max_not_pinned_to_tolerance` on the branch where it is LIVE.
 

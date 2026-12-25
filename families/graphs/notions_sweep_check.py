@@ -4,7 +4,7 @@
 THE MANUAL CHECK on `notions_sweep.py` -- exact curve against the asymptotic
 form, drawn so it can be looked at rather than trusted.
 
-Per the user: a plateau detector is optional, eyeballing the exact data against
+A plateau detector is optional, eyeballing the exact data against
 the asymptotic approximation is not.  This file exists so the automated
 extraction is never the only thing that has seen the curve.
 
@@ -22,7 +22,7 @@ WHAT TO LOOK FOR, in the order it usually goes wrong:
    local rate turns back UP and the plateau is noise wearing a trend.
 4. **Do the notions run parallel to each other?**  Expected, not proved -- see
    `lambda_consistency` in the sweep output.  Where they are NOT parallel, that
-   is a finding to chase, not a defect to tune away.
+   is something to chase, not a defect to tune away.
 
 Run:  python families/graphs/notions_sweep_check.py [--fam complete] [--png OUT]
 """
@@ -42,7 +42,7 @@ NOTIONS = ('anticoncentration', 'relative_weak',
 COLOUR = {'anticoncentration': '#1f77b4', 'relative_weak': '#2ca02c',
           'additive_weak': '#d62728', 'additive_strong': '#9467bd'}
 
-#: Published asymptotic `-ln(lam) * n / g` from `theory/all_families.tex`, for
+#: Published asymptotic `-ln(lam) * n / g` from `notes/superseded/all_families.tex`, for
 #: the reference line. These are LARGE-n values; the finite-n data is not
 #: expected to sit on them, and the panel title reports both so the gap is
 #: visible rather than argued about.

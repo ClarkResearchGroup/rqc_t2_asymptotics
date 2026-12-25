@@ -1,504 +1,683 @@
 {
  "brickwork/open_boundary": {
   "anticoncentration": {
+   "basis": "Sum over one-domain-wall modes, odd depth; compared with matrix-product-state depths up to n = 1536. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.2407100588622746,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (4.4814 ln(0.375 n/eps) layers; was 0.30396 n before 2026-10-18 -- the ln n coefficient is unchanged, only the constant inside the log moved). gates/site = layers*(n-1)/(2n) -> (1/r) at leading order -- the (n-1)/n factor degrades the native O(n^-2) error to O(n^-1) after conversion, noted in the remark)",
-   "remark": "native error $O(n^{-2}\\ln)\\to O(n^{-1}\\ln)$ after size/$n$"
+   "provenance": "families/brickwork/open_boundary/theory.tex, sec:anti: 4.4814 ln(0.375 n/eps) layers",
+   "remark": "The conversion factor (n-1)/n adds a relative O(1/n) correction.",
+   "status": "derived"
   },
   "r": 0.44628710262841953,
   "r_exact": "log(25/16)",
+  "spectral_gap": {
+   "basis": "Deneris et al. (arXiv:2408.11201); theory.tex, sec:eigenspace.",
+   "status": "proved"
+  },
   "spectral_gap_native": "\\lambda_1=\\tfrac{16}{25}\\cos^2\\tfrac{\\pi}{n}",
   "spectral_gap_unit": "per period, $n{-}1$ gates",
   "strong_additive": {
+   "basis": "Ballistic front (first passage of a biased walk); worst label found numerically (n <= 34). theory.tex, sec:addstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "given",
-   "provenance": "doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site = 5/3 layers per site (ballistic front at fixed eps) -> 5/6 gates/site. Leading term derived (first passage of a q^2/(q^2+1)-biased walk), O(1) measured +1.3..2.4 layers; conditional on the argmax (exact to n=34). The exponential-amplitude value 4.4814 ln(2^n/eps) = 1.55 n gates/site is the ln(1/eps) >> n limit; strong_additive is at fixed eps for every 1D family."
+   "provenance": "families/brickwork/open_boundary/theory.tex, sec:addstrong, and reference/asymptotics.json as_slope_layers_per_site: 5/3 layers per site at fixed eps (ballistic front), that is 5/6 n gates per site. In the other limit, ln(1/eps) >> n, the coefficient is 1.55 n.",
+   "status": "derived"
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as strong additive",
+   "status": "derived"
   },
   "strong_relative": {
+   "basis": "Exact mode sum at a worst label found numerically (n <= 34). theory.tex, sec:relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 3.10628371950539,
    "kind": "expo",
-   "provenance": "doc: theory.tex \\S1 (4.4814 ln(0.06107 4^n/(n^1.5 eps)) layers; rs_slope_layers_per_site = 6.2126 = 2 ln q/ln((q^2+1)/2q)); amplitude ~ 4^n, ln4/r = 3.106 n gates/site. Conditional on the argmax 1^(n-1)0 (exact all-label max to n=34); walk vs exact max 5e-9 relative"
+   "provenance": "families/brickwork/open_boundary/theory.tex, sec:relstrong: 4.4814 ln(0.06107 4^n/(n^1.5 eps)) layers",
+   "status": "derived"
   },
   "weak_additive": {
+   "basis": "Gaussian closure and a worst label found numerically (n <= 36). theory.tex, sec:addweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.1203550294311373,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (4.4814 ln(0.5463 sqrt(n)/eps) layers, odd depth); amplitude ~ sqrt(n), p=1/2. CONDITIONAL on the Gaussian closure E|f| ~ sqrt(2/pi)|f|_2 (measured error 1.4-3.4%, ~-2.5/n layers) and on the b* argmax (exact all-label max to n=36)"
+   "provenance": "families/brickwork/open_boundary/theory.tex, sec:addweak: 4.4814 ln(0.5463 sqrt(n)/eps) layers",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.1203550294311373,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "Worst label found numerically (n <= 36), not proved. theory.tex, sec:relweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.2407100588622746,
    "kind": "poly",
-   "provenance": "",
-   "remark": "native error $O(n^{-2}\\ln)\\to O(n^{-1}\\ln)$ after size/$n$"
+   "provenance": "same leading term as anticoncentration",
+   "remark": "The conversion factor (n-1)/n adds a relative O(1/n) correction.",
+   "status": "derived"
   }
  },
  "brickwork/periodic_boundary": {
   "anticoncentration": {
+   "basis": "Sum over two-domain-wall modes; compared with exact data up to n = 40. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.2407100588622746,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (2.2407 ln(0.07031 n^2/eps) layers; constant 9/128, was 0.05699 before 2026-10-20 -- the ln n coefficient is unchanged); g=n/period gives an EXACT layers/2 conversion, unlike the open cell"
+   "provenance": "families/brickwork/periodic_boundary/theory.tex, sec:anti: 2.2407 ln(0.07031 n^2/eps) layers",
+   "status": "derived"
   },
   "r": 0.8925742052568391,
   "r_exact": "log(625/256)",
+  "spectral_gap": {
+   "basis": "Deneris et al. (arXiv:2408.11201); theory.tex, sec:eigenspace.",
+   "status": "proved"
+  },
   "spectral_gap_native": "\\lambda_1=\\tfrac{256}{625}\\cos^4\\tfrac{\\pi}{n}",
   "spectral_gap_unit": "per period, $n$ gates",
   "strong_additive": {
+   "basis": "Ballistic front (first passage); worst label found numerically (n <= 40). theory.tex, sec:addstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "given",
-   "provenance": "doc: theory.tex \\S1 / reference/asymptotics.json as_slope_layers_per_site = 5/6 layers per site (ballistic front at fixed eps) -> 5/12 gates/site. Leading term derived (first passage); O(1) measured, box over-reports exact by +1.7..3.9 layers (n=18..34); conditional on the argmax class. The exponential-amplitude value 2.2407 ln(2^n/eps) = 0.78 n gates/site is the ln(1/eps) >> n limit."
+   "provenance": "families/brickwork/periodic_boundary/theory.tex, sec:addstrong, and reference/asymptotics.json as_slope_layers_per_site: 5/6 layers per site at fixed eps (ballistic front), that is 5/12 n gates per site. In the other limit, ln(1/eps) >> n, the coefficient is 0.78 n.",
+   "status": "derived"
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as strong additive",
+   "status": "derived"
   },
   "strong_relative": {
+   "basis": "Exact asymptote at a worst label found numerically (n <= 40). theory.tex, sec:relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.553141859752695,
    "kind": "expo",
-   "provenance": "doc: theory.tex \\S1 (2.2407 ln(0.08145 4^n/(n^2 eps)) layers; rs_slope_layers_per_site = 3.106); amplitude ~ 4^n, ln4/r = 1.553 n gates/site. Conditional on the argmax 1^(n-1)0 (exact all-label max to n=40; walk vs exact 1e-6 to n=30)"
+   "provenance": "families/brickwork/periodic_boundary/theory.tex, sec:relstrong: 2.2407 ln(0.08145 4^n/(n^2 eps)) layers",
+   "status": "derived"
   },
   "weak_additive": {
+   "basis": "Chi-squared closure and a worst label found numerically (n = 20..40). theory.tex, sec:addweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.1203550294311373,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (2.2407 ln(0.2268 n/eps) layers); amplitude ~ n, p=1. CONDITIONAL on the chi^2_1 (Gaussian) closure (box minus exact -0.21..-0.08 layers, n=18..40) and the label-0 argmax"
+   "provenance": "families/brickwork/periodic_boundary/theory.tex, sec:addweak: 2.2407 ln(0.2268 n/eps) layers",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.1203550294311373,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "Worst label found numerically (n <= 40). theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.2407100588622746,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as anticoncentration",
+   "status": "derived"
   }
  },
  "graphs/complete": {
   "anticoncentration": {
+   "basis": "Leading mode, with the large-n eigenvector; checked for n = 32..1024. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (0.75 n)"
+   "provenance": "families/graphs/complete/theory.tex, sec:anti (amplitude 0.75 n)",
+   "status": "derived"
   },
   "r": 1.2,
   "r_exact": "6/5",
+  "spectral_gap": {
+   "basis": "lambda_1 equals that of a one-dimensional chain (theory/gap_lower_bound.tex, prop:gleq), and n(1-lambda_1) -> 6/5 (thm:gluniv).",
+   "status": "proved"
+  },
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{18}{5(3n+2)}+O(n^{-3})",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
+   "basis": "The coefficient comes from a formal walker argument (theory/gap_lower_bound.tex, prop:glwalker), not a proof. The slope of the exact curve agrees to 0.30-0.53% at n = 4096 (q = 2..5). theory.tex, sec:addstrong.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.25,
    "kind": "given",
-   "provenance": "JSON: families/graphs/complete/reference/additive_strong.json#depth_law[q=2].K = 1.25 (K(q) = 1.5/theta_1(q) [formal], theta_1(2) = 1.2, matches r; README.md item 6, prop:glwalker); form field: \"gates/site -> K(q) ln(n) + O1(q,eps) + ln(1/eps)/theta_1(q)\" -- O1 and T_0 are [formal], O1 depends on eps, and both are deliberately excluded from this leading term",
-   "remark": "K(q) [formal] (README.md item 6). O1(q,eps) [formal], depends on eps; T_0(n) [formal], though K(q) does not depend on it -- both kept out of the grid, not out of this record"
+   "provenance": "families/graphs/complete/reference/additive_strong.json, depth_law at q = 2: gates per site -> K(q) ln n + O1(q,eps) + ln(1/eps)/theta_1(q), with K = 1.25 and theta_1 = 1.2; families/graphs/complete/theory.tex, sec:addstrong",
+   "remark": "O1(q,eps), which depends on eps, is not shown.",
+   "status": "estimate"
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.25,
    "kind": "given",
-   "provenance": "",
-   "remark": "K(q) [formal] (README.md item 6). O1(q,eps) [formal], depends on eps; T_0(n) [formal], though K(q) does not depend on it -- both kept out of the grid, not out of this record"
+   "provenance": "same leading term as strong additive",
+   "remark": "O1(q,eps), which depends on eps, is not shown.",
+   "status": "estimate"
   },
   "strong_relative": {
+   "basis": "Leading mixed-sector amplitude, no fitted constant; checked for n = 12..256 and against exact depths up to n = 64. theory.tex, sec:relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.1552453009332422,
    "kind": "expo",
-   "provenance": "doc: theory.tex \\S1 ((1/3)*4^n/n; derivation in README.md item 7: A_mix -> q^{2n}/(n(q^2-1)))"
+   "provenance": "families/graphs/complete/theory.tex, section 'Summary' (amplitude (1/3) 4^n/n)",
+   "status": "derived"
   },
   "weak_additive": {
+   "basis": "Leading mode with a Gaussian readout; checked against the exact plateau for n = 16..128. theory.tex, sec:addweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (0.690988 sqrt n; derivation in README.md item 5: eps_a -> sqrt(2(1-q^-2)n/pi) lambda_1^T)"
+   "provenance": "families/graphs/complete/theory.tex, section 'Summary' (amplitude 0.690988 sqrt(n))",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "As anticoncentration; that the two share the worst label is found numerically. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as anticoncentration",
+   "status": "derived"
   }
  },
  "graphs/cycle": {
   "anticoncentration": {
+   "basis": "Leading-mode amplitude from the exact eigenvector. Keeping only that mode is checked only for n <= 10, and the worst label for n = 7..10. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 5.0,
    "kind": "given",
-   "provenance": "doc: theory.tex \\S4 (gates-per-site table): \"anticoncentration = relative weak: 5 ln n\""
+   "provenance": "families/graphs/cycle/theory.tex, section 'Summary' and sec:anti",
+   "status": "derived"
   },
   "r": 0.4,
   "r_exact": "2/5",
+  "spectral_gap": {
+   "basis": "Closed form at every n: theory/gap_lower_bound.tex, prop:gleq.",
+   "status": "proved"
+  },
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{2(1-2c)}{n},c=\\tfrac{q}{q^2+1}",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
+   "basis": "Ballistic front; T/n^2 -> 5/6 checked up to n = 384. The worst label is found numerically (n <= 16). theory.tex, sec:addstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "given",
-   "provenance": "JSON: cycle/reference/front.json[\"2\"].a_n2 = (q^2+1)/(2(q^2-1)) = 5/6 (layers per site^2 = gates/site / n): fixed-eps ballistic front, T = 5/6 n^2 + 1.076 z_{eps/2} n^{3/2} + O(z^2 n) layers (theory.tex \\S1-2, wall_front.py; wall-pair walk matches dense to 0.4%, n=22..32; T/n^2 -> 5/6 checked to n=384). The previous cell 1.73287 n (ln(2^n)/r) is the ln(1/eps) >> n limit."
+   "provenance": "families/graphs/cycle/reference/front.json, a_n2 = (q^2+1)/(2(q^2-1)) = 5/6; families/graphs/cycle/theory.tex, sec:addstrong: at fixed eps, T = (5/6) n^2 + 1.076 z_{eps/2} n^(3/2) + O(z^2 n) layers. In the other limit, ln(1/eps) >> n, the coefficient is 1.73287 n.",
+   "status": "derived"
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as strong additive",
+   "status": "derived"
   },
   "strong_relative": {
+   "basis": "Leading-mode amplitude; the worst label and the truncation are not proved. Exact depths only for n = 8..16. theory.tex, sec:relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 3.46574,
    "kind": "given",
-   "provenance": "doc: theory.tex \\S4: \"relative strong: 3.46574 n\" (= graphs/path's additive_strong leading coefficient exactly -- a cross-family coincidence noted in both documents, not evidence of anything shared). Amplitude ~ q^{2n} = 4^n (the mixed sector's Haar-reference dynamic range for a PAIR readout), hence check base 4."
+   "provenance": "families/graphs/cycle/theory.tex, section 'Summary' and sec:relstrong",
+   "status": "derived"
   },
   "weak_additive": {
+   "basis": "Leading mode, with a readout constant measured up to n = 256; the same truncation as anticoncentration. theory.tex, sec:addweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.5,
    "kind": "given",
-   "provenance": "doc: theory.tex \\S4: \"additive = measurable weak: 2.5 ln n\" (matches README's kappa=0.674334, amplitude ~0.143121 n, p=1: (1/r)*1 = 2.5)"
+   "provenance": "families/graphs/cycle/theory.tex, section 'Summary' and sec:addweak",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.5,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "As anticoncentration; the two share the worst label for n = 7..10. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 5.0,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as anticoncentration",
+   "status": "derived"
   }
  },
  "graphs/hypercube": {
   "anticoncentration": {
+   "basis": "The lower bound on the depth is proved (prop:hcperron). The upper bound assumes that the leading mode alone sets the depth at the all-zero label, which is not proved. Exact data n <= 32. theory_working_notes.tex, sec:hcperron.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "poly",
-   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hcperron (c_1(0)/n -> 3/4 [D], prop:hcperron; rank-1 reading at b = 0 assumed, (RL_0) of theory/gap_lower_bound.tex sec:glamp, cor:glconditional(a)); exact c_1(0) at n = 4..32 from the Aut-lumped top eigenvector; JSON results/amplitude_theory.json reach.same_b0, results/amplitude_perron.json",
-   "remark": "(5/6) ln n. Rate r = 6/5 [D] (theory/gap_lower_bound.tex thm:glsharp, audited; theory_working_notes.tex prop:hclimit): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2), m = log2 n; exact R_m = 0.869, 0.789, 0.984, 1.059 at n = 4..32. Amplitude c_1(0)/n -> 3/4 [D] (prop:hcperron(b), thm:glamp; K_n's constant), so p = 1; exact c_1(0)/n = 0.162, 0.445, 1.086, 0.958 (n = 4..32); the ratio 1.18 to K_n at n = 16, 32 is the 1/m transient given in the finite-size correction. The rank-1 reading at b = 0 is assumed ((RL_0), theory/gap_lower_bound.tex sec:glamp, unproved) and supported [exact] by S(0.1) = diag_0/(c_1 lambda_1^T) = 1.077, 1.131 and S(0.3) = 1.139, 1.371 at n = 16, 32 (K_n at the same n: 1.092, 1.088 and 1.184, 1.279); the rank-1 depth is within 0.1% of exact at n up to 32. If D stayed below 1, the second mode (c_2 ~ c_1^2/2 [formal]) would multiply the ln n coefficient by 2/(1 + D); D -> 1 is [formal] (Fock structure of the Aut sector, R_2 -> 12/5), exact D = 0.514, 0.814 at n = 16, 32 (sec:glamp). Amplitude read pointwise at the extremal label from the Perron vector, not from an L2 overlap (PATTERN 18). Finite-size correction [formal expansion of 1/R_m, R_m = n(1-lambda_1) = 6/5 - (12/25)/m, m = log2 n]: T/n = p ln n / R_m = (5p/6) ln n + p (12/25) ln2/(6/5)^2 + O(1/log2 n); the additive constant (ln2/3) p = 0.231 p gates per site does not vanish, so the cell is the large-n slope, not an offset-free fit. At reachable n the data sit further above the form: n = 32, eps = 1e-2 / 1e-3: +0.99 / +1.19 gates per site [exact dense minus the closed-form (n/r) ln(A_form/eps), figures/hypercube_rows.py]; that excess also carries the eps term ln(1/eps)(1/R_m - 1/r), which tends to 0 only like 1/log2 n, and an amplitude part (exact amplitude against the K_n form). The amplitude part also tends to 0, like 1/m: the amplitude tends to the K_n form [D] with a first-order transient, c_1(0)/n = (3/4)(1 + 0.7331/m), A_L1/sqrt(n) = 0.691 (1 + 0.3666/m) [D, formal], so it is a known 1/m term, not a trend to fit."
+   "provenance": "families/graphs/hypercube/theory_working_notes.tex, sec:hcperron, prop:hcperron: c_1(0)/n -> 3/4",
+   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/theory_working_notes.tex, sec:hcperron).",
+   "status": "derived"
   },
   "r": 1.2,
   "r_exact": "6/5",
+  "spectral_gap": {
+   "basis": "n(1-lambda_1) -> 6/5 from both sides: theory/gap_lower_bound.tex, thm:glsharp; theory_working_notes.tex, prop:hclimit.",
+   "status": "proved"
+  },
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac1n\\big(\\tfrac65-\\tfrac{12}{25\\log_2 n}+O(\\log^{-2}n)\\big)",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
+   "basis": "The constant 1.282 comes from a mean-field estimate and is not tested at reachable n (exact data n <= 32). Proved: the coefficient is at least 0.979. theory_working_notes.tex, sec:hctunnel and thm:hcsandwich.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.282,
    "kind": "given",
-   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hctunnel (K_SA = (1 + p_b + q)/r = 1.5382/1.2 [formal]; p_b = nu_2 - 3/2 = 0.5307, q = 0.0076; K_n transport excluded [D], thm:hcsandwich(iii); walker form on Q_m [F]); theory/gap_lower_bound.tex sec:glsweep; JSON results/tunnelling.json (mf, slope, curve, sweep); exact dense results/exact_dense/hypercube_probe_mixed_n32.json (slurm 11742957)",
-   "remark": "[formal], from a mean-field estimate of nu_2 (unproved steps: mean-field closure, the tilt, the front for beta > 0), not yet tested at reachable n. Large-n form (n -> infinity at fixed eps, T << 1/delta): T/n = (1/R)[ln g_0(n) + ln(1/g_eps)], g_0 = b/(sqrt(2/pi) (-ln lambda_1)) ~ n^(1 + p_b) with b(n) ~ n^(p_b) the shell-0 slope, so the coefficient of ln n is (1 + p_b + q)/r with r = 6/5 (q = the ladder's power). Finite-size: R_m = 6/5 - (12/25)/m adds p ln2/3 = +0.36 gates per site [formal] at p = 1.5382; the constant ln g_0 - 1.5307 ln n is 1.63-1.69, 1.60-1.66, 1.57-1.64, 1.52-1.58 at m = 12, 16, 20, 24 (K_n: 0.26) [approximate, Z band, drifting, not converged]; the n = 32 local exponent 2.05 of delta 2^n and b/sqrt(n) = 0.005, 0.746, 2.146 (n = 8, 16, 32) are finite-size, not powers. Exact (n = 32, dense): T_L1(1e-3) = 445.26, T_L1(1e-6) = 668.93; K_n transport (1.25 ln n shape) predicted 424.5 / 646.6 and failed (+20.8 / +22.3 gates, threshold 15, F-hc-37). The Q_m walker form (K_n function, shell-0 slope b as the single measured input) reproduces the exact shell-0 curve to 0.6% in T at n = 16, 32 (T_0 low by 10% at n = 32) [F]. Conditional pre-registered predictions (shell 0, Z band, expected form error 0.6%): n = 64: T(1e-3) = 956-959, T(1e-6) = 1392-1395 [conditional]; n = 128: 2027-2034, 2886-2893.",
-   "unsure": "Regime and value. The cell is the large-n form at fixed eps with T << 1/delta (delta the even/odd splitting, 1/delta the tunnelling time). Its constant 1.282 = (1 + p_b + q)/r is [formal]: r = 6/5 [D], p_b = nu_2 - 3/2 = 0.5307 and q = 0.0076, from a mean-field estimate nu_2 = 3 t_fill/(5 ln2) = 2.0307 (first-moment front of the biased-voter sweep, shell ladder for q; unproved steps: mean-field closure, the tilt, the front for beta > 0), not yet tested at reachable n: the n = 32 local exponent 2.05 of delta 2^n is finite-size (1 + 0.50 + 0.55 accounting; direct estimates at n = 64..2^24 give 1.55, 1.32, 1.23, 1.13, 1.06, 1.02, 1.02, 1.01 [approximate], against the formal limit nu_2 - 1 = 1.0307, not reached by n = 2^24), not a power. \"Q_m is K_n with a 1/m drift\" (p_b = 1/2, 1.25 ln n) is excluded [D] (thm:hcsandwich(iii), Aut-invariant pair, class-top identification F-hc-13), though only by 0.03 in the exponent of delta 2^n; the K_n transport 1.25 is 2.5% below 1.282. The walker form on Q_m is [F] (K_n's function, one measured input b), not derived; A_mem is not proved. n = 32 data conditional on F-hc-13."
+   "provenance": "families/graphs/hypercube/theory_working_notes.tex, sec:hctunnel: (1 + p_b + q)/r = 1.5382/1.2; theory/gap_lower_bound.tex, sec:glsweep",
+   "remark": "Exact dense results at n = 32 reach depth 445.26 (eps = 1e-3) and 668.93 (eps = 1e-6). Transporting the complete-graph form (1.25 ln n) predicts 424.5 and 646.6. The finite-size accounting is in sec:hctunnel.",
+   "status": "estimate",
+   "unsure": "Large-n form at fixed eps, for depths well below the tunnelling time between the even and odd sectors. The constant 1.282 = (1 + p_b + q)/r, with r = 6/5, p_b = 0.5307 and q = 0.0076 (not the local dimension), rests on a mean-field estimate and is not tested at reachable n."
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.282,
    "kind": "given",
-   "provenance": "",
-   "remark": "[formal], from a mean-field estimate of nu_2 (unproved steps: mean-field closure, the tilt, the front for beta > 0), not yet tested at reachable n. Large-n form (n -> infinity at fixed eps, T << 1/delta): T/n = (1/R)[ln g_0(n) + ln(1/g_eps)], g_0 = b/(sqrt(2/pi) (-ln lambda_1)) ~ n^(1 + p_b) with b(n) ~ n^(p_b) the shell-0 slope, so the coefficient of ln n is (1 + p_b + q)/r with r = 6/5 (q = the ladder's power). Finite-size: R_m = 6/5 - (12/25)/m adds p ln2/3 = +0.36 gates per site [formal] at p = 1.5382; the constant ln g_0 - 1.5307 ln n is 1.63-1.69, 1.60-1.66, 1.57-1.64, 1.52-1.58 at m = 12, 16, 20, 24 (K_n: 0.26) [approximate, Z band, drifting, not converged]; the n = 32 local exponent 2.05 of delta 2^n and b/sqrt(n) = 0.005, 0.746, 2.146 (n = 8, 16, 32) are finite-size, not powers. Exact (n = 32, dense): T_L1(1e-3) = 445.26, T_L1(1e-6) = 668.93; K_n transport (1.25 ln n shape) predicted 424.5 / 646.6 and failed (+20.8 / +22.3 gates, threshold 15, F-hc-37). The Q_m walker form (K_n function, shell-0 slope b as the single measured input) reproduces the exact shell-0 curve to 0.6% in T at n = 16, 32 (T_0 low by 10% at n = 32) [F]. Conditional pre-registered predictions (shell 0, Z band, expected form error 0.6%): n = 64: T(1e-3) = 956-959, T(1e-6) = 1392-1395 [conditional]; n = 128: 2027-2034, 2886-2893.",
-   "unsure": "Regime and value. The cell is the large-n form at fixed eps with T << 1/delta (delta the even/odd splitting, 1/delta the tunnelling time). Its constant 1.282 = (1 + p_b + q)/r is [formal]: r = 6/5 [D], p_b = nu_2 - 3/2 = 0.5307 and q = 0.0076, from a mean-field estimate nu_2 = 3 t_fill/(5 ln2) = 2.0307 (first-moment front of the biased-voter sweep, shell ladder for q; unproved steps: mean-field closure, the tilt, the front for beta > 0), not yet tested at reachable n: the n = 32 local exponent 2.05 of delta 2^n is finite-size (1 + 0.50 + 0.55 accounting; direct estimates at n = 64..2^24 give 1.55, 1.32, 1.23, 1.13, 1.06, 1.02, 1.02, 1.01 [approximate], against the formal limit nu_2 - 1 = 1.0307, not reached by n = 2^24), not a power. \"Q_m is K_n with a 1/m drift\" (p_b = 1/2, 1.25 ln n) is excluded [D] (thm:hcsandwich(iii), Aut-invariant pair, class-top identification F-hc-13), though only by 0.03 in the exponent of delta 2^n; the K_n transport 1.25 is 2.5% below 1.282. The walker form on Q_m is [F] (K_n's function, one measured input b), not derived; A_mem is not proved. n = 32 data conditional on F-hc-13."
+   "provenance": "same leading term as strong additive",
+   "remark": "Exact dense results at n = 32 reach depth 445.26 (eps = 1e-3) and 668.93 (eps = 1e-6). Transporting the complete-graph form (1.25 ln n) predicts 424.5 and 646.6. The finite-size accounting is in sec:hctunnel.",
+   "status": "estimate",
+   "unsure": "Large-n form at fixed eps, for depths well below the tunnelling time between the even and odd sectors. The constant 1.282 = (1 + p_b + q)/r, with r = 6/5, p_b = 0.5307 and q = 0.0076 (not the local dimension), rests on a mean-field estimate and is not tested at reachable n."
   },
   "strong_relative": {
+   "basis": "Two-sided bound on the depth at q = 2: theory/gap_lower_bound.tex, cor:glstrongrel. Compared with exact data at n = 32.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.1552453009332422,
    "kind": "expo",
-   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hcperron / prop:hcsim [D]; theory/gap_lower_bound.tex cor:glstrongrel [D, q = 2; A1'', A4, A6]: T ln(1/lambda_1) = ln(A/eps) = n ln4 - ln(3n) + ln theta(n) + ln(1/eps) at polynomial depth; amplitude A = theta(n) (4^n-1)/(3n) with theta -> 1 as the window sum of prop:glmirror [D]; finite-size theta = 0.790, 0.796, 0.888 (n = 8, 16, 32), theta(32) conditional on the odd top (F-hc-13); n = 32 prediction T_rel(1e-3) = 1384.8 CONFIRMED by exact dense results/exact_dense/hypercube_probe_mixed_n32.json: 1384.82 (1e-6 not reached; JSON results/amplitude_theory.json landing_n32)",
-   "remark": "[D] (cor:glstrongrel): (ln4/r) n = 1.155 n with r = 6/5 [D] and base 4 [D] (theta enters only the O(1)); needs neither (RL_0) nor (ARG), nor the odd top. Finite-size correction [formal expansion of 1/R_m, R_m = 6/5 - (12/25)/m, m = log2 n]: T/n = n ln4 / R_m = (5 ln4/6) n + (ln4)(12/25)/(6/5)^2 n/log2 n + O(n/log2^2 n) = 1.155 n + 0.462 n/log2 n + ...; the second term is o(n) but relatively 0.40/log2 n of the first. At n = 32 it is 2.96 gates per site against an observed excess over the form of +4.15 / +4.37 (eps = 1e-2 / 1e-3; exact dense minus (n/r) ln(A_form/eps), figures/hypercube_rows.py): the O(m^-2) terms of R_m are not small at m = 5 (deficit 0.141, against 0.096 from the 12/25 term alone). The 1.155 n is the coefficient of cor:glstrongrel [D]; the correction terms are [D, formal], the -ln(3n)/R_m and ln theta(n) terms of ln(A/eps) are o(n)."
+   "provenance": "theory/gap_lower_bound.tex, cor:glstrongrel: T ln(1/lambda_1) = n ln 4 - ln(3n) + ln theta(n) + ln(1/eps), theta -> 1; families/graphs/hypercube/theory_working_notes.tex, sec:hcperron",
+   "remark": "Finite-size correction (formal): 1.155 n + 0.462 n/log2 n + ..., from R_m = 6/5 - (12/25)/m.",
+   "status": "proved"
   },
   "weak_additive": {
+   "basis": "The lower bound is proved. The upper bound assumes that the leading mode sets the depth and that the all-zero label is worst, neither proved. Exact data n <= 32. theory/gap_lower_bound.tex, cor:glconditional.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "poly",
-   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hcperron (A_L1/sqrt(n) -> sqrt(3/(2 pi)) = 0.691 [D], prop:hcperron; (RL_0) at b = 0 and (ARG) assumed, cor:glconditional(c)); exact A_L1 = |f_1(0)| E_pi|f_1| at n = 4..32; K_n analogue sqrt(2(1-q^-2)n/pi) = 0.691 sqrt n",
-   "remark": "(5/12) ln n; weak_measurable is the same quantity (prop:meas, k = 2). Rate r = 6/5 [D] (theory/gap_lower_bound.tex thm:glsharp, audited; theory_working_notes.tex prop:hclimit): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2), m = log2 n; exact R_m = 0.869, 0.789, 0.984, 1.059 at n = 4..32. Amplitude A_L1/sqrt(n) -> sqrt(3/(2 pi)) = 0.691 [D] (prop:hcperron(b); K_n's constant), so p = 1/2; exact A_L1/sqrt(n) = 0.386, 0.512, 0.787, 0.775 (n = 4..32), a 1/m transient. The rank-1 reading at b = 0 is assumed ((RL_0), theory/gap_lower_bound.tex sec:glamp, unproved) and supported [exact] by S(0.1) = diag_0/(c_1 lambda_1^T) = 1.077, 1.131 and S(0.3) = 1.139, 1.371 at n = 16, 32 (K_n at the same n: 1.092, 1.088 and 1.184, 1.279); the rank-1 depth is within 0.1% of exact at n up to 32. If D stayed below 1, the second mode (c_2 ~ c_1^2/2 [formal]) would multiply the ln n coefficient by 2/(1 + D); D -> 1 is [formal] (Fock structure of the Aut sector, R_2 -> 12/5), exact D = 0.514, 0.814 at n = 16, 32 (sec:glamp). The max over labels is taken at b = 0 up to an n-independent factor ((ARG)), which does not move the ln n coefficient: [D] for labels of bounded weight (prop:glargweight), open on bulk labels; at n = 32 the argmax among same-sector labels is certified at finite depth for the labels 0, all-ones and odd weight-1, and at rank 1 on the even class (sec:hcperron, F-hc-72). Rank 1 fails at labels with small c_1(b) (exact Q_4, at the first depth where c_1(b) lambda_1^T reaches 0.1: diag/(c_1 lambda_1^T) up to 2e7, against 1.08 at b = 0; prop:glrlfalse); only b = 0 and the argmax enter the value. This row needs the L1 argmax at b = 0, which the L2 statement (ARG) implies. Finite-size correction [formal expansion of 1/R_m, R_m = n(1-lambda_1) = 6/5 - (12/25)/m, m = log2 n]: T/n = p ln n / R_m = (5p/6) ln n + p (12/25) ln2/(6/5)^2 + O(1/log2 n); the additive constant (ln2/3) p = 0.231 p gates per site does not vanish, so the cell is the large-n slope, not an offset-free fit. At reachable n the data sit further above the form: n = 32, eps = 1e-2 / 1e-3: +0.67 / +0.90 gates per site [exact dense minus the closed-form (n/r) ln(A_form/eps), figures/hypercube_rows.py]; that excess also carries the eps term ln(1/eps)(1/R_m - 1/r), which tends to 0 only like 1/log2 n, and an amplitude part (exact amplitude against the K_n form). The amplitude part also tends to 0, like 1/m: the amplitude tends to the K_n form [D] with a first-order transient, c_1(0)/n = (3/4)(1 + 0.7331/m), A_L1/sqrt(n) = 0.691 (1 + 0.3666/m) [D, formal], so it is a known 1/m term, not a trend to fit."
+   "provenance": "families/graphs/hypercube/theory_working_notes.tex, sec:hcperron, prop:hcperron: amplitude/sqrt(n) -> sqrt(3/(2 pi)) = 0.691",
+   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/theory_working_notes.tex, sec:hcperron).",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.4166666666666667,
    "kind": "poly",
-   "provenance": "",
-   "remark": "(5/12) ln n; weak_measurable is the same quantity (prop:meas, k = 2). Rate r = 6/5 [D] (theory/gap_lower_bound.tex thm:glsharp, audited; theory_working_notes.tex prop:hclimit): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2), m = log2 n; exact R_m = 0.869, 0.789, 0.984, 1.059 at n = 4..32. Amplitude A_L1/sqrt(n) -> sqrt(3/(2 pi)) = 0.691 [D] (prop:hcperron(b); K_n's constant), so p = 1/2; exact A_L1/sqrt(n) = 0.386, 0.512, 0.787, 0.775 (n = 4..32), a 1/m transient. The rank-1 reading at b = 0 is assumed ((RL_0), theory/gap_lower_bound.tex sec:glamp, unproved) and supported [exact] by S(0.1) = diag_0/(c_1 lambda_1^T) = 1.077, 1.131 and S(0.3) = 1.139, 1.371 at n = 16, 32 (K_n at the same n: 1.092, 1.088 and 1.184, 1.279); the rank-1 depth is within 0.1% of exact at n up to 32. If D stayed below 1, the second mode (c_2 ~ c_1^2/2 [formal]) would multiply the ln n coefficient by 2/(1 + D); D -> 1 is [formal] (Fock structure of the Aut sector, R_2 -> 12/5), exact D = 0.514, 0.814 at n = 16, 32 (sec:glamp). The max over labels is taken at b = 0 up to an n-independent factor ((ARG)), which does not move the ln n coefficient: [D] for labels of bounded weight (prop:glargweight), open on bulk labels; at n = 32 the argmax among same-sector labels is certified at finite depth for the labels 0, all-ones and odd weight-1, and at rank 1 on the even class (sec:hcperron, F-hc-72). Rank 1 fails at labels with small c_1(b) (exact Q_4, at the first depth where c_1(b) lambda_1^T reaches 0.1: diag/(c_1 lambda_1^T) up to 2e7, against 1.08 at b = 0; prop:glrlfalse); only b = 0 and the argmax enter the value. This row needs the L1 argmax at b = 0, which the L2 statement (ARG) implies. Finite-size correction [formal expansion of 1/R_m, R_m = n(1-lambda_1) = 6/5 - (12/25)/m, m = log2 n]: T/n = p ln n / R_m = (5p/6) ln n + p (12/25) ln2/(6/5)^2 + O(1/log2 n); the additive constant (ln2/3) p = 0.231 p gates per site does not vanish, so the cell is the large-n slope, not an offset-free fit. At reachable n the data sit further above the form: n = 32, eps = 1e-2 / 1e-3: +0.67 / +0.90 gates per site [exact dense minus the closed-form (n/r) ln(A_form/eps), figures/hypercube_rows.py]; that excess also carries the eps term ln(1/eps)(1/R_m - 1/r), which tends to 0 only like 1/log2 n, and an amplitude part (exact amplitude against the K_n form). The amplitude part also tends to 0, like 1/m: the amplitude tends to the K_n form [D] with a first-order transient, c_1(0)/n = (3/4)(1 + 0.7331/m), A_L1/sqrt(n) = 0.691 (1 + 0.3666/m) [D, formal], so it is a known 1/m term, not a trend to fit."
+   "provenance": "same leading term as weak additive",
+   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/theory_working_notes.tex, sec:hcperron).",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "As weak additive: lower bound proved, upper bound conditional on the same two assumptions. Exact data n <= 32. theory/gap_lower_bound.tex, cor:glconditional.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "poly",
-   "provenance": "doc: families/graphs/hypercube/theory_working_notes.tex sec:hcperron (rel = diag at b = 0 at n = 8, 16, 32; amplitude as anticoncentration; (RL_0) and (ARG) assumed, cor:glconditional(c))",
-   "remark": "(5/6) ln n. rel = diag at b = 0 at n = 8, 16, 32 (argmax_a |f_1(a)| = 0, rank 1, even class), not at n = 4 (checkerboard). Rate r = 6/5 [D] (theory/gap_lower_bound.tex thm:glsharp, audited; theory_working_notes.tex prop:hclimit): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2), m = log2 n; exact R_m = 0.869, 0.789, 0.984, 1.059 at n = 4..32. Amplitude c_1(0)/n -> 3/4 [D] (prop:hcperron(b), thm:glamp; K_n's constant), so p = 1; exact c_1(0)/n = 0.162, 0.445, 1.086, 0.958 (n = 4..32); the ratio 1.18 to K_n at n = 16, 32 is the 1/m transient given in the finite-size correction. The rank-1 reading at b = 0 is assumed ((RL_0), theory/gap_lower_bound.tex sec:glamp, unproved) and supported [exact] by S(0.1) = diag_0/(c_1 lambda_1^T) = 1.077, 1.131 and S(0.3) = 1.139, 1.371 at n = 16, 32 (K_n at the same n: 1.092, 1.088 and 1.184, 1.279); the rank-1 depth is within 0.1% of exact at n up to 32. If D stayed below 1, the second mode (c_2 ~ c_1^2/2 [formal]) would multiply the ln n coefficient by 2/(1 + D); D -> 1 is [formal] (Fock structure of the Aut sector, R_2 -> 12/5), exact D = 0.514, 0.814 at n = 16, 32 (sec:glamp). The max over labels is taken at b = 0 up to an n-independent factor ((ARG)), which does not move the ln n coefficient: [D] for labels of bounded weight (prop:glargweight), open on bulk labels; at n = 32 the argmax among same-sector labels is certified at finite depth for the labels 0, all-ones and odd weight-1, and at rank 1 on the even class (sec:hcperron, F-hc-72). Rank 1 fails at labels with small c_1(b) (exact Q_4, at the first depth where c_1(b) lambda_1^T reaches 0.1: diag/(c_1 lambda_1^T) up to 2e7, against 1.08 at b = 0; prop:glrlfalse); only b = 0 and the argmax enter the value. Finite-size correction [formal expansion of 1/R_m, R_m = n(1-lambda_1) = 6/5 - (12/25)/m, m = log2 n]: T/n = p ln n / R_m = (5p/6) ln n + p (12/25) ln2/(6/5)^2 + O(1/log2 n); the additive constant (ln2/3) p = 0.231 p gates per site does not vanish, so the cell is the large-n slope, not an offset-free fit. At reachable n the data sit further above the form: n = 32, eps = 1e-2 / 1e-3: +0.99 / +1.19 gates per site [exact dense minus the closed-form (n/r) ln(A_form/eps), figures/hypercube_rows.py]; that excess also carries the eps term ln(1/eps)(1/R_m - 1/r), which tends to 0 only like 1/log2 n, and an amplitude part (exact amplitude against the K_n form). The amplitude part also tends to 0, like 1/m: the amplitude tends to the K_n form [D] with a first-order transient, c_1(0)/n = (3/4)(1 + 0.7331/m), A_L1/sqrt(n) = 0.691 (1 + 0.3666/m) [D, formal], so it is a known 1/m term, not a trend to fit."
+   "provenance": "families/graphs/hypercube/theory_working_notes.tex, sec:hcperron: the worst label is the all-zero one at n = 8, 16, 32, with the anticoncentration amplitude",
+   "remark": "Finite-size correction (formal): R_m = n(1-lambda_1) = 6/5 - (12/25)/m + O(m^-2) with m = log2 n adds (ln 2/3) p = 0.231 p gates per site, where p is the amplitude exponent; exact data at reachable n lie above the form (families/graphs/hypercube/theory_working_notes.tex, sec:hcperron).",
+   "status": "derived"
   }
  },
  "graphs/path": {
   "anticoncentration": {
+   "basis": "Leading-mode amplitude, exact at finite n; keeping only that mode is assumed. Amplitudes checked for n = 32..512. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 5.0,
    "kind": "given",
-   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth[\"anticoncentration, relative_weak\"] = \"5 n ln n\" (layers) / n"
+   "provenance": "families/graphs/path/theory.tex, sec:anti; families/graphs/path/reference/asymptotics.json, summary_rows at q = 2: 5 n ln n layers",
+   "status": "derived"
   },
   "r": 0.2,
   "r_exact": "1/5",
+  "spectral_gap": {
+   "basis": "Closed form at every n: theory/gap_lower_bound.tex, prop:gleq.",
+   "status": "proved"
+  },
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{1}{5(n-1)}",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
+   "basis": "Ballistic front; T/n^2 -> 5/3 checked up to n = 768. The worst label is checked over all labels at n = 8 only (end against middle row up to n = 14). theory.tex, sec:addstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.6666666666666667,
    "kind": "given",
-   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.additive_strong_fixed_eps.a_n2 = (q^2+1)/(q^2-1) = 5/3: fixed-eps ballistic front, T = 5/3 n^2 + 2.152 z_{eps/2} n^{3/2} + O(z^2 n) layers (wall_front.py: exact one-wall walk = dense to 4e-10, n=5..30; T/n^2 -> 5/3 checked to n=768). leading_depth[\"additive_strong, ln(1/eps) >> n\"] = \"3.46574 n^2\" is the limit (Daniel's anchor, still checked)."
+   "provenance": "families/graphs/path/reference/asymptotics.json, summary_rows at q = 2, additive_strong_fixed_eps.a_n2 = (q^2+1)/(q^2-1) = 5/3; families/graphs/path/theory.tex, sec:addstrong: at fixed eps, T = (5/3) n^2 + 2.152 z_{eps/2} n^(3/2) + O(z^2 n) layers. In the other limit, ln(1/eps) >> n, the coefficient is 3.46574 n.",
+   "status": "derived"
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "n",
    "gates_per_site_leading_coeff": 1.6666666666666667,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as strong additive",
+   "status": "derived"
   },
   "strong_relative": {
+   "basis": "At fixed eps only two modes are kept, which is not proved (the eps -> 0 limit at fixed n is derived). Exact data only for n = 4, 6, 8. theory.tex, sec:relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 6.93147,
    "kind": "given",
-   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth.relative_strong = \"6.93147 n^2\" (layers) / n"
+   "provenance": "families/graphs/path/theory.tex, sec:relstrong; families/graphs/path/reference/asymptotics.json, summary_rows at q = 2: 6.93147 n^2 layers",
+   "status": "derived"
   },
   "weak_additive": {
+   "basis": "Leading mode; amplitudes checked for n = 32..512. theory.tex, sec:addweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.5,
    "kind": "given",
-   "provenance": "JSON: reference/asymptotics.json#summary_rows.2.leading_depth[\"additive_weak, measurable_weak\"] = \"2.5 n ln n\" (layers) / n"
+   "provenance": "families/graphs/path/theory.tex, sec:addweak; families/graphs/path/reference/asymptotics.json, summary_rows at q = 2: 2.5 n ln n layers",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.5,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "Leading mode, worst label from the sign of the eigenvector (checked n = 4..10). theory.tex, sec:relweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 5.0,
    "kind": "given",
-   "provenance": "JSON: same leading_depth key as anticoncentration -- same LEADING value; theory.tex \\S1 states relative_weak = \"same as anticoncentration, +394.784/n\": coincide at leading order, differ by an O(1/n) shift (confirms STYLE_RESULTS.md's \"split\" classification for this family, not a contradiction of it)"
+   "provenance": "families/graphs/path/theory.tex, sec:relweak: anticoncentration plus 394.784/n layers",
+   "status": "derived"
   }
  },
  "graphs/star": {
   "anticoncentration": {
+   "basis": "Leading mode, with a closed-form large-n eigenvector; amplitude checked for n = 16..448. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.3333333333333333,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (0.40825 n; JSON results/eigenvector.json closed_forms.2.c_anti = 0.408248...)"
+   "provenance": "families/graphs/star/theory.tex, section 'Summary' (amplitude 0.40825 n)",
+   "status": "derived"
   },
   "r": 0.75,
   "r_exact": "3/4",
+  "spectral_gap": {
+   "basis": "theory_working_notes.tex, prop:stargap.",
+   "status": "proved"
+  },
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{3}{4n}",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
+   "basis": "The finite-size form has two constants fitted inside logarithms; the leading coefficient follows from the form. Compared with exact depths up to n = 40. theory.tex, sec:addstrong.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.0,
    "kind": "given",
-   "provenance": "doc: README.md \\S \"additive_strong = measurable_strong\": shape alpha(T-T_0)lambda_1^T, T ~ [n/(1-q^-2)][(1/2+q^-2)ln n+ln(1/eps)], \"leading coefficient 1 at q=2\" (README's own words) -- the fitted h(q), c(q) enter alpha and T_0 (subleading), not this coefficient",
-   "remark": "h(q), c(q) fitted but subleading -- no O(1) term stated"
+   "provenance": "families/graphs/star/theory.tex, sec:addstrong: T = n (K(q) ln n + ln(1/eps)/(1-q^-2)) + O(n), K(q) = (q^2+2)/(2(q^2-1)), equal to 1 at q = 2",
+   "remark": "Two fitted constants sit inside logarithms of the finite-size form.",
+   "status": "numerical"
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.0,
    "kind": "given",
-   "provenance": "",
-   "remark": "h(q), c(q) fitted but subleading -- no O(1) term stated"
+   "provenance": "same leading term as strong additive",
+   "remark": "Two fitted constants sit inside logarithms of the finite-size form.",
+   "status": "numerical"
   },
   "strong_relative": {
+   "basis": "Initial deviation 4^n/3 decaying at the gap rate. The amplitude of the slowest mode is not separated from finite-size corrections; exact depths (n <= 40) rise towards the formula, reaching 0.92 of it. theory_working_notes.tex.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.8483924814931874,
    "kind": "expo",
-   "provenance": "doc: theory.tex \\S1 (4^n/3)"
+   "provenance": "families/graphs/star/theory.tex, section 'Summary' (amplitude 4^n/3)",
+   "status": "derived"
   },
   "weak_additive": {
+   "basis": "Same eigenvector with a Gaussian readout; the worst label is found numerically (n <= 24); depths compared with exact data up to n = 448. theory.tex, sec:addweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.6666666666666666,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (1.16210 sqrt n; JSON results/additive.json closed_forms.2.prefactor = 1.162099...)"
+   "provenance": "families/graphs/star/theory.tex, section 'Summary' (amplitude 1.16210 sqrt(n))",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.6666666666666666,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "Same eigenvector; the maximum over all labels is checked for n = 12..60 at eps = 1e-2. theory.tex, sec:relweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.3333333333333333,
    "kind": "poly",
-   "provenance": "doc: theory.tex \\S1 (2.12132 n; JSON results/eigenvector.json closed_forms.2.c_leader = 2.121320...; NOT merged with anticoncentration on this family, unlike PM/complete/cycle)"
+   "provenance": "families/graphs/star/theory.tex, section 'Summary' (amplitude 2.12132 n)",
+   "status": "derived"
   }
  },
  "graphs/tree": {
   "anticoncentration": {
+   "basis": "Two classes of modes, with rates and weights computed numerically and one weight extrapolated; within 3.5% of exact data for eps <= 1e-3 (n <= 31). theory.tex, sec:antirelweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.4622148096731,
    "kind": "given",
-   "provenance": "doc: tree/theory.tex l.54, l.229-235: T/(n-1) = (1/nu2)[ln(n/eps) + ln(omega_inf/4)], 1/nu2 = 2.462. Constants a priori (solvers, not fits); form conditional on band additivity and on omega_inf/canopy extrapolation. Within 3.5% of exact data for eps<=1e-3"
+   "provenance": "families/graphs/tree/theory.tex, eq:treeantilarge: T/(n-1) = (1/nu_2) [ln(n/eps) + ln(omega_inf/4)], 1/nu_2 = 2.462",
+   "status": "numerical"
   },
   "r": 0.3377740476307,
   "r_exact": "0.337774047630700",
+  "spectral_gap": {
+   "basis": "mu(2) has no closed form; it is converged numerically from an exact series and tensor-network values up to n = 255. theory.tex, eq:treerate.",
+   "status": "numerical"
+  },
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{\\mu}{n-1},\\ \\mu(2)=0.33777",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
+   "basis": "Derived given a window chain, whose constant 7.392 is computed numerically; the logarithmic correction is open. Monte Carlo for trees of height up to 11 gives slopes 4-7% (cover time) and 9-14% (total variation) below the constant, and rising. theory.tex, sec:addstrong.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 10.6644017422512,
    "kind": "given",
-   "provenance": "doc: tree/theory.tex l.328-331 (R3, headline), tree/cwD_tight.md:20: deepest-leaf c_leaf(0) = 7.392 in T/(n-1) = c log2 n, so c/ln2 ln n = 10.66 ln n gates/site (root probe c(0+) = 5.577 -> 8.05 ln n). Fixed eps = y->0 limit. DERIVED given the window chain; log correction and heuristic unreached-subtree argument open",
-   "unsure": "Headline law T/(n-1) = c(y) log2 n along eps = n^(-y/ln2); taken at y->0 (fixed eps) for the DEEPEST-LEAF row, c_leaf(0) = 7.392 (root probe gives 5.577 -> 8.05 ln n). Conditional on the window chain; the log correction is open."
+   "provenance": "families/graphs/tree/theory.tex, eq:treeaddstrongR3leaf: c_leaf(0) = 7.392 in T/(n-1) = c log2 n (families/graphs/tree/cwD_tight.md), so c/ln 2 = 10.66 gates per site per ln n",
+   "status": "numerical",
+   "unsure": "The depth law T/(n-1) = c(y) log2 n holds along eps = n^(-y/ln2). The entry takes y -> 0 (fixed eps) for the deepest leaf, c_leaf(0) = 7.392; the root gives 5.577, that is 8.05 ln n. It assumes the window chain, and the logarithmic correction is open."
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 10.6644017422512,
    "kind": "given",
-   "provenance": "",
-   "unsure": "Headline law T/(n-1) = c(y) log2 n along eps = n^(-y/ln2); taken at y->0 (fixed eps) for the DEEPEST-LEAF row, c_leaf(0) = 7.392 (root probe gives 5.577 -> 8.05 ln n). Conditional on the window chain; the log correction is open."
+   "provenance": "same leading term as strong additive",
+   "status": "numerical",
+   "unsure": "The depth law T/(n-1) = c(y) log2 n holds along eps = n^(-y/ln2). The entry takes y -> 0 (fixed eps) for the deepest leaf, c_leaf(0) = 7.392; the root gives 5.577, that is 8.05 ln n. It assumes the window chain, and the logarithmic correction is open."
   },
   "strong_relative": {
+   "basis": "Best guess between a lower bound of 3.412 n and an upper bound of 4.104 n. All exact data (n <= 24) lie in another regime. theory.tex, sec:relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 3.41335450651571,
    "kind": "given",
-   "provenance": "doc: tree/theory.tex sec:relstrong, eq:treerelstrongfixed: amplitude 4^n at the leaf-localised rate nu2, so ln(4)/nu2 = 3.413 n gates/site at fixed eps. Lower bound 3.412 n from families/graphs/tree/subtree_rate.py, upper bound ln(4)/mu = 4.104 n",
-   "unsure": "Value is ln 4 / nu2 at fixed eps, set by modes localised near one leaf; proved only to lie between 3.412 n (confined 31-site subtree, rate evaluated numerically) and ln 4 / mu = 4.104 n. For ln(1/eps) > 2.73 n the slowest mode takes over (rate mu, amplitude 2^n), and that regime describes all exact data (n <= 24 at eps = 1e-3)."
+   "provenance": "families/graphs/tree/theory.tex, sec:relstrong, eq:treerelstrongfixed: ln 4/nu_2 = 3.413 n; lower bound 3.412 n (families/graphs/tree/subtree_rate.py), upper bound ln 4/mu = 4.104 n",
+   "status": "estimate",
+   "unsure": "ln 4 / nu_2 at fixed eps, set by modes localised near one leaf. The limit is only shown to lie between 3.412 n (chain confined to a 31-site subtree, rate evaluated numerically) and ln 4 / mu = 4.104 n. For ln(1/eps) > 2.73 n the slowest mode takes over (rate mu, amplitude 2^n); that regime describes all exact data (n <= 24 at eps = 1e-3)."
   },
   "weak_additive": {
+   "basis": "As anticoncentration. The growth ln sqrt(n) sets in beyond all exact data (n <= 31; crossover near n = 126 at eps = 1e-3). theory.tex, sec:addweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.23110740483655,
    "kind": "given",
-   "provenance": "doc: tree/theory.tex l.57, l.266-269: T/(n-1) = (1/nu2)[ln(sqrt(n)/eps) + ...], 1/(2 nu2) = 1.231. Same status as anticoncentration. The ln sqrt(n) growth is extrapolated beyond all data (crossover n*~126 at eps=1e-3)"
+   "provenance": "families/graphs/tree/theory.tex, eq:treeaddlarge: T/(n-1) = (1/nu_2) [ln(sqrt(n)/eps) + ...], 1/(2 nu_2) = 1.231",
+   "status": "numerical"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.23110740483655,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "numerical"
   },
   "weak_relative": {
+   "basis": "As anticoncentration. theory.tex, sec:antirelweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.4622148096731,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as anticoncentration",
+   "status": "numerical"
   }
  },
  "perfect_matching": {
   "anticoncentration": {
+   "basis": "Leading mode, with the large-n eigenvector; compared with the exact chain up to n = 1024. theory.tex, sec:d-anticon.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.5456783339686457,
    "kind": "poly",
-   "provenance": "doc: theory_revised.tex \\S1 (2.159 n)"
+   "provenance": "families/perfect_matching/docs/theory/theory.tex, section 'Summary': 1.0914 ln(2.159 n/eps) layers",
+   "status": "derived"
   },
   "r": 1.8325814637483102,
   "r_exact": "2*log(5/2)",
+  "spectral_gap": {
+   "basis": "lambda_1 >= 2/(q^2+1) is proved at every n. That this is the limit rests on a two-mode perturbation argument with numerically checked inputs (n <= 256). theory.tex, section 'Where did the asymptotic formulas come from?'.",
+   "status": "derived"
+  },
   "spectral_gap_native": "\\lambda_*=0.4+O(1/n)",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
+   "basis": "Expansion as n -> infinity and eps -> 0 with no fitted constant; the worst label is found numerically (n <= 100, T <= 40). theory.tex, sec:d-addstrong.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.3367,
    "kind": "given",
-   "provenance": "doc: theory_revised.tex \\S1: full box is 2.6733 ln n - 1.0914 W_{-1}(-1.2646 eps); this table drops the second, eps-dependent term (a Lambert-W correction, not a simple O(1)/o(1) remainder) and shows only the eps-independent leading coefficient, 2.6733/2 = 1.3367 -- see theory_revised.tex \\S1 for the full two-term form. \\S2 box eq:rv-addstrongexplicit has the same leading 2.6733 ln n, a different o(1) structure -- self-flagged inconsistency inside the file, not resolved here, leading order unaffected"
+   "provenance": "families/perfect_matching/docs/theory/theory.tex, section 'Summary': 2.6733 ln n - 1.0914 W_{-1}(-1.2646 eps) layers. The entry is 2.6733/2 gates per site per ln n; the eps-dependent Lambert W term is not shown. eq:rv-addstrongexplicit has the same leading 2.6733 ln n with different subleading terms.",
+   "status": "derived"
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.3367,
    "kind": "given",
-   "provenance": ""
+   "provenance": "same leading term as strong additive",
+   "status": "derived"
   },
   "strong_relative": {
+   "basis": "The coefficient is a rigorous lower bound on the slope; the matching upper bound uses the derived gap. Exact lumped chain up to n = 1024. theory.tex, sec:d-relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 0.75647079736603,
    "kind": "expo",
-   "provenance": "doc: theory_revised.tex \\S1 (14.64*4^n/n)"
+   "provenance": "families/perfect_matching/docs/theory/theory.tex, section 'Summary': 1.0914 ln(14.64 4^n/(n eps)) layers",
+   "status": "derived"
   },
   "weak_additive": {
+   "basis": "Leading mode with a Gaussian readout; the worst label is found numerically (even n <= 80). theory.tex, sec:d-addweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.27283916698432287,
    "kind": "poly",
-   "provenance": "doc: theory_revised.tex \\S1 (1.172 sqrt n)"
+   "provenance": "families/perfect_matching/docs/theory/theory.tex, section 'Summary': 1.0914 ln(1.172 sqrt(n)/eps) layers",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.27283916698432287,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "The maximum is on the diagonal (theory/convergence_reductions.tex, lem:gramcollapse); the worst label is found numerically (n <= 64). theory.tex, sec:d-relweak.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.5456783339686457,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as anticoncentration",
+   "status": "derived"
   }
  },
  "spiral_staircase": {
   "anticoncentration": {
+   "basis": "The ln n coefficient follows from two independent domain walls; the constant is numerical and not proved. Compared with exact rows for n = 12..30. theory.tex, section 'Amplitudes and depth forms'.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.4663034623764317,
    "kind": "poly",
-   "provenance": "doc: pattern_walk_tight.md S5-S7: amplitude power 2 (two walls, free fermions), c_1 proportional to n^2 measured from exact eigenvectors at q=2 (n<=20) and q=3 (n<=18); rank-1 T matches exact T to <0.35 gates at n=10..20 (q=2)"
+   "provenance": "families/spiral_staircase/theory.tex, section 'Amplitudes and depth forms': amplitude n(n-1) a^2/2",
+   "status": "derived"
   },
   "r": 0.8109302162163288,
   "r_exact": "2*log(3/2)",
+  "spectral_gap": {
+   "basis": "Free-fermion solution; matches dense diagonalisation up to n = 20. theory.tex, section 'Spectral gap'.",
+   "status": "derived"
+  },
   "spectral_gap_native": "1{-}\\mu_1=\\tfrac{2\\ln(3/2)}{n}",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
+   "basis": "A cover-time argument with two front speeds whose closed forms are conjectured (Monte Carlo agrees to 3e-4). The cover time matches exact depths at n = 12, 20, 30. theory.tex, section 'Amplitudes and depth forms'.",
    "form": "n",
    "gates_per_site_leading_coeff": 0.26666666666666666,
    "kind": "given",
-   "provenance": "doc: theory.tex \"Amplitudes and depth forms\": a cover time; front speeds v_R = q^2-1, v_L = 1-q^-2, numerical to 3e-4; T ~ q^2 n^2/(q^4-1) layers, so gates/site = q^2/(q^4-1) n = 4/15 n",
-   "remark": "an n^{3/2} central-limit term z_eps sqrt(D/v^3) n^{3/2} is as large as the leading term at n <= 30"
+   "provenance": "families/spiral_staircase/theory.tex, section 'Amplitudes and depth forms': cover time n^2/(v_R+v_L) layers, so gates per site q^2 n/(q^4-1) = 4n/15",
+   "remark": "A correction of order n^(3/2) is as large as the leading term at n <= 30.",
+   "status": "estimate"
   },
   "strong_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "n",
    "gates_per_site_leading_coeff": 0.26666666666666666,
    "kind": "given",
-   "provenance": "",
-   "remark": "an n^{3/2} central-limit term z_eps sqrt(D/v^3) n^{3/2} is as large as the leading term at n <= 30"
+   "provenance": "same leading term as strong additive",
+   "remark": "A correction of order n^(3/2) is as large as the leading term at n <= 30.",
+   "status": "estimate"
   },
   "strong_relative": {
+   "basis": "The base of the exponential amplitude and its n^-4 prefactor are read from exact eigenvectors (n <= 20). theory.tex, section 'Amplitudes and depth forms'.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.7095112913514547,
    "kind": "expo",
-   "provenance": "doc: pattern_walk_tight.md S5/S9: rank-1 amplitude R_1(probe) max|L_1/pi| ~ q^(2n)/n^4 from exact eigenvectors (base ln 9 to 3 digits at q=3; q=2 n<=20); rank-1 T within 3% of exact T at n=10..20 (q=2); ln(q^2)/r = 2 ln q / c",
-   "remark": "n^-4 prefactor fitted; argmax column cycles over a period"
+   "provenance": "families/spiral_staircase/theory.tex, section 'Amplitudes and depth forms': amplitude ~ q^(2n)/n^4, depth (2 ln q / r) n^2 layers",
+   "status": "numerical"
   },
   "weak_additive": {
+   "basis": "The power of n follows from the two-wall eigenvector; its constant is numerical. Exact data n <= 20. theory.tex, section 'Amplitudes and depth forms'.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.2331517311882159,
    "kind": "poly",
-   "provenance": "doc: pattern_walk_tight.md S5-S7: rank-1 additive amplitude |R_1(0)| E_pi|L_1/pi| is linear in n (exact eigenvectors, q=2 n<=20, q=3 n<=18): power 1 = sqrt(c_1) x O(1); rank-1 T matches exact T to <0.35 gates (q=2, n=10..20)"
+   "provenance": "families/spiral_staircase/theory.tex, section 'Amplitudes and depth forms': amplitude linear in n",
+   "status": "derived"
   },
   "weak_measurable": {
+   "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
    "gates_per_site_leading_coeff": 1.2331517311882159,
    "kind": "poly",
-   "provenance": ""
+   "provenance": "same leading term as weak additive",
+   "status": "derived"
   },
   "weak_relative": {
+   "basis": "As anticoncentration at leading mode; the worst label is found numerically (n = 8..14). theory.tex, section 'Amplitudes and depth forms'.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.4663034623764317,
    "kind": "poly",
-   "provenance": "doc: pattern_walk_tight.md S3/S5: row = column = label 0 (all-label max, q=2,3, n=8..14); at rank 1 max|R_1| and max|L_1/pi| both sit at label 0",
-   "remark": "equals anticoncentration at rank 1"
+   "provenance": "families/spiral_staircase/theory.tex, section 'Amplitudes and depth forms': same depth as anticoncentration at every n <= 30",
+   "remark": "Equals anticoncentration at leading order.",
+   "status": "derived"
   }
  }
 }

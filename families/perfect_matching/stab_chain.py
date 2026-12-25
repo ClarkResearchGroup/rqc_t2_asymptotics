@@ -14,12 +14,12 @@ WHAT IT IS FOR
 `relative_strong` and `additive_strong` are quoted to `n = 1024` / `n = 4096`
 on the strength of one label -- the weight-one mixed Pauli -- and the
 IDENTIFICATION of what is computed with the notion was verified only where the
-dense `2^n` route reaches (`n <= 14`; audit F47-F52).  Three facts close that,
+dense `2^n` route reaches (`n <= 14`).  Three facts close that,
 and this file is the third:
 
   1. **Gram / half A.**  The global pair max equals the global diagonal max at
      every `n, q, T`.  The PSD half is `theory/convergence_reductions.tex`
-     `prop:haarlayerpsd` `[DERIVED]`; the Gram step is with the Theorist.  NOT
+     `prop:haarlayerpsd` `[DERIVED]`; the Gram step is separate.  NOT
      used as an input here -- this file computes the diagonal, and what the
      diagonal is worth is that theorem's business.
   2. **`S_n` symmetry.**  `K^T(b,b)/pi(b)` depends on `b` only through
@@ -34,11 +34,10 @@ WHY THE `(j, i)` CHAIN IS EXACT -- the lumpability argument in full
 same argument at general `h`, written out because the object it lumps is one
 index wider and because "exact lumpability must be proved, not assumed".
 
-**(L1) and (L2) are now PROVED, not asserted here.**  They are
-`theory/convergence_reductions.tex` `lem:equivariance` (Theorist, 2026-08-31,
-commit `76fe0b0`), clauses (1) and (3), together with `lem:gramcollapse` for
-the pair-to-diagonal step.  They were written as "handing this to the
-Theorist" in the first version of this file and he had proved them the same
+**(L1) and (L2) are PROVED, not asserted here.**  They are
+`theory/convergence_reductions.tex` `lem:equivariance`, clauses (1) and (3),
+together with `lem:gramcollapse` for
+the pair-to-diagonal step.  The statements below are kept because a reader of this file should
 afternoon; the statements below are kept because a reader of this file should
 not have to open `theory/` to know what the code is entitled to, but the
 LICENCE is the lemma and not this docstring.
@@ -104,8 +103,8 @@ THE TRANSITION LAW, and it is the part that is not bookkeeping
 handing the other `n-2` sites to the support-size chain.  That does not
 generalise: at `h >= 2` the remaining sites see a matching that is no longer
 independent of what the marked sites did, and the joint statistics of `h`
-marked sites under a uniform perfect matching are what the auditor priced at a
-day and declined to build unreviewed (`docs/auditor_suggestions.md`, F52 gate 2).
+marked sites under a uniform perfect matching would take about a
+day to build and check.
 
 The route taken here avoids those statistics entirely.  Colour every site by
 its pair of memberships,
@@ -584,7 +583,7 @@ def dense_reference(n, q, depths):
     wanted entry is `K[i, rows[i]]`.  Writing the shared call here returned
     `-1.0` at `T = 1` and a `2.6e4` relative gate failure -- the failure was
     loud, but the same slip in a route with no gate would have been a plausible
-    curve.  `rows.py` already carries the corrected version (SF4).
+    curve.  `rows.py` carries the correct version.
 
     The pair max is returned alongside so the Gram/half-A statement can be
     MEASURED here rather than assumed: `max_b pair` vs `max_b |diagonal|`.
@@ -911,7 +910,7 @@ def strong_notions(n, q, smax, hs=None, base='recursive', share=True):
     Returns `(rel, add, argh_rel, argh_add, ties_rel, ties_add)`, each an array
     over `T = 1..smax`; the tie counts are over VALUES OF `h`, not over labels
     -- multiply by `C(n, n-h)` for the label count.  An argmax without a tie
-    count beside it is not a finding (`PATTERN.md` 2.1).
+    count beside it is not a result (`PATTERN.md` 2.1).
     """
     hs = list(range(n + 1)) if hs is None else list(hs)
     # `share`: one census memo across the whole ASCENDING `h` sweep, retired
@@ -1100,13 +1099,13 @@ ARGMAX_SIZES = (8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48)
 #: are in it.**  The strong notions are a max over both sectors
 #: (`crosssector.py`), the same-sign side is `phase13.json:addsweep` and its
 #: `REPORT_T` is `(1,2,3,4,6,8,12,16,24,32,48,64,96)`.  The set recorded here
-#: used to be `{1,2,4,8,12,20,smax}`, whose intersection with that is
-#: `{1,2,4,8,12}` -- so the cross-sector step was checked only to `T = 12`
+#: A set such as `{1,2,4,8,12,20,smax}` intersects that only in
+#: `{1,2,4,8,12}`, which would check the cross-sector step only to `T = 12`
 #: while the additive-strong depth series is quoted at **16-19 layers**
 #: (`eps = 1e-2`) and **23-25 layers** (`eps = 1e-4`).  A claim recorded
-#: entirely below the band it is used at is audit F59's defect, and it was
-#: costing nothing to fix: `strong_notions` already returns every `T <= smax`
-#: and only the recording loop was selecting.
+#: entirely below the band it is used at is a defect, and it
+#: costs nothing to avoid: `strong_notions` already returns every `T <= smax`
+#: and only the recording loop selects.
 REPORT_T = (1, 2, 4, 8, 12, 16, 20, 24, 32, 40)
 
 #: The small-`h` sweep's sizes and its `h` window.  `HMAX = 6` is a RESTRICTED
@@ -1290,8 +1289,8 @@ def stage_deep(sizes=DEEP_ARGMAX_SIZES, q=2, hmax=None):
         ata = B[0] >= B.max(axis=0) - 1e-12
         # The TIE SET, not the bare argmax: at shallow depth many `h` have
         # `TVD = 1` to 16 digits and `argmax` then reports index order as a
-        # finding (`PATTERN.md` 2.1).  `sat` is the deepest depth at which the
-        # additive max is still a tie; above it the argmax is a finding.
+        # result (`PATTERN.md` 2.1).  `sat` is the deepest depth at which the
+        # additive max is still a tie; above it the argmax is meaningful.
         nta = (B >= B.max(axis=0) - 1e-12).sum(axis=0)
         sat = int(np.max(np.flatnonzero(nta > 1)) + 1) if (nta > 1).any() else 0
         marg = 10.0**(Ld[1][-1] - Ld[2][-1])
@@ -1378,7 +1377,7 @@ def stage_argmax_contiguous(n, q=2, smax=40):
     additive/measurable-strong series (their depths are ~26 layers at these
     `n`).  `relative_strong` needs `T ~ 1.5n` and is licensed only by
     `stage_deep`, which is at `n = 80` and goes over the cap at `100`; it is
-    deliberately not touched here (auditor SF12).
+    deliberately not touched here.
     """
     if n not in (80, 88, 96):
         raise ValueError(
@@ -1420,7 +1419,7 @@ def stage_argmax100(q=2, smax=40):
     `n^6` (`n -> n+16` is ~2.3x) and is **the same set the per-`h` route
     already had to hold**: sharing did not buy the reach and did not cost it.
     On the machine this was measured on -- 24 GiB physical, ~4.3 GiB
-    available mid-session, 0.5 GB of free swap -- the `n = 100` run pushed
+    available, 0.5 GB of free swap -- the `n = 100` run pushed
     ~0.66 GB out to swap, so the 76.75 s is a slight over-read of a clean
     number and `n = 112` (14.97 GiB of memo terms, ~9 GiB live) is out of
     reach by memory while still being well inside the time cap.

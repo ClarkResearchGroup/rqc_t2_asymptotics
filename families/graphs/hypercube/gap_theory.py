@@ -9,8 +9,8 @@ Every number written carries a status and a route:
     exact_float      float64 linear algebra on the exact operator (no
                      truncation, no fit); eigen-residuals recorded.
     approx_product   product-measure (parity-UNconditioned) closed form: an
-                     approximation to the parity-exact value, NOT a bound
-                     (F-hc-17).  Its error against the exact value is recorded.
+                     approximation to the parity-exact value, NOT a bound.
+                     Its error against the exact value is recorded.
     conditional      as stated in the record (n = 32 tops are Aut-invariant
                      tops; class tops only if the class top is Aut-invariant).
 
@@ -43,7 +43,7 @@ STAGES (each well under the 600 s cap; run separately):
     w2      exact rationals: the degree-2 weight trial phi_n of thm:gbw2,
             closed form vs the definition, n = 3..400, both classes; sympy
             re-derivation; operator checks (graph independence); the A7
-            counterexample of F-hc-29.
+            counterexample below.
     asym    product-measure closed forms (triangle-free d-regular, V2a; Q_m,
             V2) to m = 60, the 1/m deficit coefficient, and the comparison
             with the parity-exact values from `dense` and `n32`.
@@ -86,7 +86,7 @@ KM = np.array([[.6, .2, .2, 0], [.6, .2, .2, 0], [.6, .2, .2, 0], [0, 0, 0, 1.]]
 assert np.allclose(KS, np.asarray(SK.edge_kernel(2, 'same')), atol=1e-15, rtol=0)
 assert np.allclose(KM, np.asarray(SK.edge_kernel(2, 'mixed')), atol=1e-15)
 
-# Known exact class tops (task brief; PATTERN 6, 10).  Gates for this module.
+# Known exact class tops (PATTERN 6, 10).  Gates for this module.
 KNOWN = {('Q', 2, 0): 0.782843, ('Q', 3, 0): 0.901375, ('Q', 4, 0): 0.9384799196,
          ('Q', 2, 1): 0.7, ('Q', 3, 1): 0.862030, ('Q', 4, 1): 0.9372807753,
          ('Q', 5, 0): 0.966917811228083, ('Q', 5, 1): 0.9669177355175309}
@@ -215,7 +215,7 @@ def class_spectrum(L, pi, k=4, dense_max=2048):
         o = np.argsort(ev)[::-1]
         ev, V = ev[o], V[:, o]
         res = float(np.max(np.linalg.norm(A @ V - top[:, None] * (top @ V) - V * ev, axis=0)))
-    # A7 guard (F-hc-29).  With the unit mode deflated, ev[0] is lambda_1 only
+    # A7 guard.  With the unit mode deflated, ev[0] is lambda_1 only
     # if the unit eigenvalue is simple in the class, i.e. supp(mu) is a
     # connected spanning graph.  Otherwise the class splits and ev[0] = 1.
     assert ev[0] < 1 - 1e-9, f'unit eigenvalue degenerate in class (A7 fails): {ev[0]}'
@@ -673,7 +673,7 @@ def stage_asym():
         wc[n] = r
     out['weight_chain'] = {'status': 'exact_float (eigh_tridiagonal of the birth-death chain)',
                            'rows': wc}
-    # F-hc-28: scan of the weight chain in both classes.  For n >= 9 the odd
+    # Scan of the weight chain in both classes.  For n >= 9 the odd
     # value is < 6/5 (thm:gbw2 proves it; this is the numerical cross-check).
     scan_n = list(range(3, 3001)) + [4096, 8192]
     sc = {}
@@ -712,7 +712,7 @@ def stage_asym():
     out['complete_check'] = {n: dict(V2a_product=v2a_regular(n - 1, n - 2),
                                      complete_two_term=SIX5 - 0.8 / n)
                              for n in (8, 32, 128, 1024, 8192)}
-    # product vs parity-exact (F-hc-17)
+    # product vs parity-exact
     cmp_ = {}
     ex = {}
     if 'dense' in d0:
@@ -744,7 +744,7 @@ def stage_asym():
     print(json.dumps(cmp_, indent=1))
 
 
-# ----------------------------------------------- stage w2 (thm:gbw2, F-hc-28)
+# ----------------------------------------------- stage w2 (thm:gbw2)
 def w2_NV(n, t):
     """ thm:gbw2 closed form.  phi_n(k) = k - (4/(5n)) k(k-1), k = |a|:
         6/5 - n R_P(phi_n) = (2/5) N(n,t) / V(n,t),
@@ -876,7 +876,7 @@ def stage_w2(nmax=400):
         rec[cls] = dict(n_R_operator=n * mu, diff=n * mu - float(Fr(6, 5) - Fr(2, 5) * N / V))
     ops['C10+chords_random_mu'] = rec
     out['operator_checks'] = {'status': 'exact_float', 'rows': ops}
-    # F-hc-29: A7 is needed.  n = 4, mu uniform on the matching {01, 23}.
+    # A7 is needed.  n = 4, mu uniform on the matching {01, 23}.
     n = 4
     L = layer_sparse(n, [(0, 1), (2, 3)]).toarray()
     cx = {}

@@ -71,7 +71,7 @@ def parity_lambda2(n, q, gatesets):
     the gap.  Returns `(lam_even, lam_odd)`.
 
     `ev[1]` is taken only after asserting the block carries **exactly one**
-    unit eigenvalue.  That guard is here because of audit finding F14: taking
+    unit eigenvalue.  That guard is needed because taking
     "the second one" is silently wrong on any operator with extra stationary
     modes, and it fails in the direction that reports fast convergence on a
     chain that never converges.  A perfect matching covers every site so this

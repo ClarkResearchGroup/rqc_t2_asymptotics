@@ -128,8 +128,8 @@ def stage_compare(verbose=True):
                     tvd_d = 0.5*float(np.abs(row - Hrow).sum())
                     tvd_r = chains.tvd(red[T], Pi)
                     # TWO SUPPORT TESTS, ONE PER PROVENANCE, AND THAT IS THE
-                    # POINT (SP2-b).  This stage used to apply the SAME
-                    # `rtol = 1e-12` mask to both sides, so the two could not
+                    # POINT.  Applying the SAME
+                    # `rtol = 1e-12` mask to both sides would mean the two could not
                     # disagree about support however wrong either was -- and at
                     # n = 400 that mask moves the reduced answer by 145.9x.  A
                     # comparison is only a check if the two sides can disagree.
@@ -253,10 +253,10 @@ def stage_teeth(verbose=True):
     values and sum over classes without reweighting.  The point is to record
     WHICH guards fire and by how much.
 
-    **The direction is measured, never assumed (SP2-j).**  An earlier version
-    said the corruption "under-reports and therefore passes every upper-bound
+    **The direction is measured, never assumed.**  It is tempting to
+    say the corruption "under-reports and therefore passes every upper-bound
     assertion".  The second clause is sound where the first holds; the first is
-    withdrawn -- on `graphs/star` at n=8 it over-reports in same-sign.  So this
+    false in general -- on `graphs/star` at n=8 it over-reports in same-sign.  So this
     stage records the direction as a field instead of asserting it, and the
     guard it asserts is the one that is direction-blind: total mass.
     """
@@ -283,10 +283,9 @@ def stage_teeth(verbose=True):
                 rec = dict(n=n, q=q, sector=sector, h=h, T=T,
                            corruption='multiplicities_dropped',
                            true_tvd=true_tvd, corrupted_tvd=bad_tvd,
-                           # NAMED FOR WHAT IT IS, NOT FOR ITS SIGN (SP2-j).
-                           # This field was `under_report_factor` and the
-                           # docstring above it called under-reporting a
-                           # property of the corruption.  **Withdrawn**: on
+                           # NAMED FOR WHAT IT IS, NOT FOR ITS SIGN.
+                           # Under-reporting is not a
+                           # property of the corruption: on
                            # `graphs/star` at n=8 the same corruption
                            # OVER-reports in same-sign (0.645 against 0.609)
                            # while under-reporting in mixed.  It happens to
@@ -300,9 +299,8 @@ def stage_teeth(verbose=True):
                                       else 'equal'),
                            mass_sum=float(bad_P.sum()),
                            # NOT recorded: whether the chi^2 bridge still
-                           # passes.  Not because it is a theorem -- the
-                           # earlier version of this comment said it was, via
-                           # the withdrawn under-reporting claim -- but because
+                           # passes.  Not because it is a theorem --
+                           # under-reporting is not one -- but because
                            # it is the WRONG guard either way: an upper bound
                            # cannot catch an under-report, and where the
                            # corruption over-reports the bridge is testing a
@@ -329,7 +327,7 @@ def stage_teeth(verbose=True):
 
 #: The three linear masks this family has used and retired, kept HERE rather
 #: than deleted, because `stage_support_walls` runs them: a wall nobody
-#: re-measures is a docstring, and this one moved once already (SP2-a).
+#: re-measures is a docstring.
 RETIRED_MASKS = {
     'relative_1e-12': lambda Pi: Pi > 1e-12*Pi.max(),
     'absolute_1e-300': lambda Pi: Pi > 1e-300,

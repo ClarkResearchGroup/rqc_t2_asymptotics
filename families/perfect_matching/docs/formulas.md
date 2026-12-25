@@ -1251,8 +1251,11 @@ implementer who drops the class multiplicity `m` and then renormalises `Π` to s
 to 1 **passes** the standing normalisation check (at `4.4e-16`) while
 under-reporting `eps_r` by **27%**, i.e. reaching threshold **2.35 layers early**.
 **Under-reporting is the direction that manufactures design certificates**, and
-no upper-bound assertion can catch it. A lumped route always under-reports, never
-over-reports — and its failure mode is a **wrong rate, not a wrong constant**.
+no upper-bound assertion can catch it. For the TVD the direction of the error depends on
+which corruption it is: summing per-representative values without reweighting
+(density coordinates) under-reports, while dropping `m` from the reference only
+and renormalising (mass coordinates) over-reports. In a lumped route the failure
+mode is a **wrong rate, not a wrong constant**.
 
 **6 · The gauge is what makes the reach, not the lumping.** In *mass* coordinates
 the additive gauge's floor is `eps_mach · Π_max/Π_min`: `4.5e-12` (`n=8`),

@@ -4,8 +4,6 @@
 \usepackage{booktabs}
 \usepackage{bm}
 
-%% Shared macro block. Keep identical across theory/ and families/*/theory.tex
-%% so fragments can be \input into a master document without collision.
 \providecommand{\cE}{\mathcal{E}}
 \providecommand{\cK}{\mathcal{K}}
 \providecommand{\ket}[1]{\left|#1\right\rangle}
@@ -13,7 +11,7 @@
 \providecommand{\vectorize}{\operatorname{vec}}
 \providecommand{\TVD}{\operatorname{TVD}}
 \providecommand{\Err}{\operatorname{Err}}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}[proposition]{Lemma}
@@ -27,53 +25,117 @@
 
 \begin{document}
 \maketitle
+\sloppy
 
 \begin{abstract}
-A summary of the notions of convergence-to-Haar used in this
-project, and of how they relate to one another. Almost none of this is new;
-the point is to have the relations written down in one place, in one notation,
-so that a rate proved or measured in one notion can be converted to another
-without re-deriving the conversion each time.
-
-This document is \emph{definitions and relations only}. The rearranged forms we
-actually compute with, and the assumptions licensing them, are in
-\texttt{convergence\_reductions.tex}.
+The measures of how close the second moments of a random circuit ensemble are to
+those of Haar-random unitaries, as used in this repository, and the relations
+between them. Almost none of this is new; the purpose is to state the relations
+in one notation, so that a rate proved or computed in one measure can be
+converted to another. The reduced forms that the code evaluates, and the
+assumptions that license them, are in \texttt{convergence\_reductions.tex}.
 \end{abstract}
 
-%% =====================================================================
-%% STATUS: Sections 1-3 and 5 filled 2026-08-29 (Archivist, A2a), imported
-%% from ../graph_t2_simplified/ideas/eight_notions_plan.md Parts 1-2 and
-%% restated in this document's notation. NOT re-derived or re-verified by
-%% us -- every proposition is a report of an upstream result, and the two
-%% proof sketches in Section 3 are abridged.
-%%
-%% This document is shared theory: family-independent only. Anything true
-%% only of one circuit family belongs in that family's own doc under
-%% families/<family>/, not here.
-%%
-%% The notion count is SETTLED in Section 2.1 -- five base notions, four
-%% splitting weak/strong, nine quantities that the source labels as eight.
-%% Do not reopen it; do not inherit "eight" as a title.
-%%
-%% ONE RECORDED DISAGREEMENT between source documents survives, in
-%% Remark rem:disagreement. It is recorded rather than resolved, on
-%% purpose. Read it before quoting any cross-sector magnitude.
-%% =====================================================================
+\section*{The measures in standard terms}
+
+Let $\cE$ be an ensemble of circuits on $n$ sites of local dimension $q$. Its
+two-query \emph{twirl channels} are
+\[
+\Phi^{(2,0)}_\cE(\rho)=\mathbb E_{U\sim\cE}\,U^{\otimes2}\rho\,U^{\dagger\otimes2},
+\qquad
+\Phi^{(1,1)}_\cE(\rho)=\mathbb E_{U\sim\cE}\,(U\otimes\bar U)\,\rho\,(U\otimes\bar U)^{\dagger},
+\]
+and $\Phi_{\rm Haar}$ is the same channel with $U$ Haar-random on all $n$ sites.
+
+\begin{description}
+\item[Additive error] $\varepsilon_a=\|\Phi_\cE-\Phi_{\rm Haar}\|_\diamond$, the
+diamond distance of the twirl channels, without a factor $\tfrac12$. It lies in
+$[0,2]$, and the best distinguisher that uses the channel once (two parallel
+queries), with any ancillas, succeeds with probability
+$\tfrac12+\varepsilon_a/4$.
+\item[Relative error] the smallest $\varepsilon_r$ with
+$(1-\varepsilon_r)\,\Phi_{\rm Haar}\preceq\Phi_\cE\preceq(1+\varepsilon_r)\,\Phi_{\rm Haar}$,
+where $A\preceq B$ means that $B-A$ is completely positive. With
+$\Phi=\Phi^{(2,0)}$ this is the usual approximate unitary 2-design in relative
+(multiplicative) error (Brand\~ao, Harrow and Horodecki, arXiv:1208.0692).
+\item[Measurable error] the version of additive error for adaptive testers:
+$\varepsilon_m$ is the largest $\ell^1$ distance between the outcome
+distributions, under $\cE$ and under Haar, of an experiment that queries the
+unitary twice and may act on a memory between the queries (see e.g.\
+arXiv:2608.13491). Parallel queries are a special case, so
+$\varepsilon_m\ge\varepsilon_a$.
+\item[Anticoncentration] the collision probability
+$Z=\mathbb E_{U\sim\cE}\sum_x|\bra{x}U\ket{0}|^4$ relative to its Haar value
+$Z_{\rm Haar}=2/(q^n+1)$, reported as $Z/Z_{\rm Haar}-1$ (Dalzell,
+Hunter-Jones and Brand\~ao, arXiv:2011.12277).
+\item[Weak and strong] A \emph{weak} measure lets the distinguisher query $U$
+only, which is the sector $(2,0)$. A \emph{strong} one also lets it query
+$U^\dagger$, $U^T$ and $U^*$ (Schuster, Ma, Lombardi, Brand\~ao and Huang,
+arXiv:2509.26310). At two queries, and under assumptions A1 and A4 below,
+strong means the worse of the sectors $(2,0)$ and $(1,1)$.
+\item[Spectral gap] $1-\lambda_1$, where $\lambda_1$ is the largest modulus of a
+non-unit eigenvalue of the moment operator of one layer, within one ergodic
+class.
+\end{description}
+
+For ensembles invariant under single-site Haar unitaries, each of these is a
+function of one $2^n\times2^n$ matrix, the label kernel $\cK$ of
+Section~1.
+
+\paragraph{Symbols.}
+\begin{center}
+\begin{tabular}{lp{0.74\textwidth}}
+\toprule
+symbol & meaning \\
+\midrule
+$n$, $q$ & number of sites; local dimension \\
+$T$ & depth, in layers \\
+gates per site & number of two-site gates divided by $n$ \\
+$\varepsilon$ & error; the target accuracy \\
+$(p,q)$ & sector: $p$ queries of $U$ and $q$ of $\bar U$, with $p+q=2$ (this $q$ is not the local dimension) \\
+$\cK$ & label kernel, Eq.~\eqref{eq:kernel} \\
+$R_{\vec b}$, $\pi_{\vec b}$ & row $\vec b$ of $\cK^T$; its Haar reference \\
+$\lambda_i$ & eigenvalues of one layer, $\lambda_0=1$ (Section~1) \\
+$r$ & decay rate per gate per site, $(n/g)\ln(1/\lambda_*)$ for a layer of
+$g$ gates with decay factor $\lambda_*=\lambda_1$; its large-$n$ value is the
+spectral-gap row of the summary table \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Assumption labels} (stated in full in
+\texttt{convergence\_reductions.tex}). \textbf{A1}: invariance under reversing
+the circuit (transposition). \textbf{A1$''$}: the vectorized
+$\Phi_\cE-\Phi_{\rm Haar}$ is positive semidefinite. \textbf{A2}: i.i.d.\ layers.
+\textbf{A3}: local invariance, that is, invariance under independent single-site
+Haar unitaries on both sides. \textbf{A4}: conjugation invariance of the gate
+set. \textbf{A5}: each gate is locally invariant, so that with A2 depth $T$ is the $T$-th
+power of the kernel. \textbf{A6}: the sector kernel is reversible. \textbf{A7}:
+restriction to one ergodic class of a sector.
+
+\paragraph{Status tags} used in \texttt{theory/}. \textbf{[DERIVED]}: proved from
+stated assumptions; \emph{formal} means that a remainder is not bounded.
+\textbf{[VERIFIED]}: checked numerically, over the range stated.
+\textbf{[FITTED]}: functional form with constants taken from numerical data.
+\textbf{[CONJECTURED]}: believed, not established. \textbf{[IMPORTED]}: taken
+from another source and not re-derived here. \textbf{[GUARD]}: recorded, not
+evidence.
+
+In this document the propositions of Section~3, and the numerical values quoted
+with them, are marked \textbf{[IMPORTED]}: they come from an earlier
+implementation and its notes, and their proofs here are sketches at most.
 
 \section{Setup and notation}
-
-Fixed once here; every later section and every family document should cite this
-section rather than redefine symbols.
 
 \paragraph{The ensemble and its moment operator.}
 $\cE$ is a distribution over $\mathcal U(q^n)$: $n$ sites of local dimension
 $q$, depth (layer count) $T$. $\Phi_\cE$ is its $2$nd moment operator,
 $\Phi_{\rm Haar}$ the Haar reference. Errors are always $\cE$ against Haar.
 
-\paragraph{The one object: the label kernel.}
-Every notion below is a functional of a single object. Let $\Pi_{\vec c}
+\paragraph{The label kernel.}
+Every measure below is a functional of a single object. Let $\Pi_{\vec c}
 =\bigotimes_i\Pi_{c_i}$ range over the minimal projectors of the local
-commutant, indexed by $\vec c\in\{0,1\}^n$ --- \emph{labels}. Define
+commutant, indexed by \emph{labels} $\vec c\in\{0,1\}^n$. Define
 \begin{equation}\label{eq:kernel}
 \cK^{(p,q)}(\vec b,\vec a)\;=\;
 \frac{\operatorname{Tr}\!\big[\Pi_{\vec a}\,\Phi^{(p,q)}(\Pi_{\vec b})\big]}
@@ -83,141 +145,59 @@ a row-stochastic $2^n\times2^n$ Markov kernel. Write $R_{\vec b}
 =\cK^{T}(\vec b,\cdot)$ for a row at depth $T$ and $\pi_{\vec b}
 =\cK_{\rm Haar}(\vec b,\cdot)$ for its Haar reference row.
 
-Labels are bit strings because at $t=2$ the local commutant is
-$2$-dimensional, spanned by identity and swap (Schur--Weyl). See
-\texttt{belkin\_2designs\_summary.md} \S6.
+Labels are bit strings because with two queries the local commutant is
+$2$-dimensional (by Schur--Weyl duality, spanned by identity and swap in the
+sector $(2,0)$).
 
-\paragraph{Sectors.} At $k=2$ there are exactly two:
+\paragraph{Sectors.} With two queries there are two:
 \begin{itemize}
-  \item \textbf{same-sign} $(2,0)$: $\Pi_0=(I+S)/2$, $\Pi_1=(I-S)/2$ per site.
-  \item \textbf{mixed} $(1,1)$: $\Pi_1=\ket{\Omega}\bra{\Omega}$ (rank one),
-        $\Pi_0=I-\Pi_1$.
+  \item \textbf{same-sign} $(2,0)$: $\Pi_0=(I+S)/2$, $\Pi_1=(I-S)/2$ per site,
+        with $S$ the swap.
+  \item \textbf{mixed} $(1,1)$: $\Pi_1=\ket{\Omega}\bra{\Omega}$ (rank one, the
+        maximally entangled state of the two copies), $\Pi_0=I-\Pi_1$.
 \end{itemize}
-$(0,2)$ is \emph{not} a third sector, but only under assumption A4 of
-\texttt{convergence\_reductions.tex}.
+$(0,2)$ is not a third sector, under assumption A4.
 \textbf{Weak} means the same-sign sector alone; \textbf{strong} means the worse
-of the two. Every strong notion is therefore a maximum over sectors, and
-inherits assumption A1 of \texttt{convergence\_reductions.tex}.
+of the two. Every strong measure is therefore a maximum over sectors, and
+relies on assumption A1.
 
-\paragraph{Eigenvalue indexing --- one convention, used everywhere in
-\texttt{theory/}.} Within one ergodic class of one sector (assumption A7 of
-\texttt{convergence\_reductions.tex}), order the kernel's spectrum
+\paragraph{Eigenvalue indexing.} Within one ergodic class of one sector (A7),
+order the kernel's spectrum
 \[
 1=\lambda_0>\lambda_1\ge\lambda_2\ge\cdots ,
 \]
-so that \textbf{$\lambda_0$ is the Haar mode and the non-unit spectrum is
-indexed from $1$}: $\lambda_1$ is the spectral-gap deliverable (notion \#2), the
-rate every extrapolation uses, and the $\lambda_*$ of \eqref{eq:Dfamily};
-$\lambda_1/\lambda_0$ is meaningless and $\lambda_2/\lambda_1$ is the second
-gap, which decides whether the dominant-eigenvector approximation is at rank one
-(\texttt{approximations.tex}, ``the near-degenerate pair''). The eigenvector index
-matches: $u_0\equiv\mathbf 1$ and the expansions run over $i\ge1$.
+so that $\lambda_0$ is the Haar mode and the non-unit spectrum is indexed from
+$1$: $\lambda_1$ is the spectral-gap quantity (measure \#2), the rate every
+extrapolation uses, and the $\lambda_*$ of \eqref{eq:Dfamily}. The eigenvector
+index matches: $u_0\equiv\mathbf 1$ and the expansions run over $i\ge1$. This
+convention is used throughout \texttt{theory/}. It differs from the usual
+Markov-chain convention, in which the unit eigenvalue is $\lambda_1$ and the
+subdominant one $\lambda_2$: read $\lambda_1$ here as ``the largest non-unit
+eigenvalue'' (\texttt{subdominant\_modulus} in \texttt{shared/notions.py}).
 
-\textbf{This is not the Markov-chain textbook convention}, where the unit
-eigenvalue is $\lambda_1$ and the subdominant one is $\lambda_2$. We take the
-$0$-indexed one because it is the only one under which the eigenvalue index,
-the eigenvector index and the summation index in the reversible expansion agree,
-and because the spectral sum in \texttt{approximations.tex} is written in it.
-\textbf{Read $\lambda_1$ here as ``the largest non-unit eigenvalue''} --- what a
-textbook would call $\lambda_2$ and what \texttt{shared/notions.py} calls
-\texttt{subdominant\_modulus}. Prefer that name in prose: it is
-convention-free.
-
-\paragraph{Is the clash an \emph{indexing} convention or a \emph{multiplicity}
-convention? Both, and they are two defects that have been travelling as one.}
-The question was put by the user, and the answer changes what has to be written
-down, so it is settled here rather than in a log.
-
-\begin{itemize}
-  \item \textbf{Repeated eigenvalues are listed separately, in both
-        conventions.} Ours and the textbook's are both
-        \emph{with-multiplicity} lists --- that is what the ``$\ge$'' above
-        means --- differing only in where the index starts. So the symptom that
-        prompted the sweep is \textbf{purely a start-index clash}: at
-        \texttt{perfect\_matching} same-sign $n=4$, $g_{\rm out}(1)=1-\lambda_2/\lambda_1$
-        reads $1-0.226667/0.546667=0.5854$ here and
-        $1-0.546667/1=0.4533$ on the textbook indexing. No multiplicity is
-        involved in that pair of numbers. \textbf{The user's hypothesis does not
-        explain that symptom.}
-  \item \textbf{It does explain the more serious defect, which is the one that
-        produced a wrong theorem.} The display above opens with $\lambda_0=1$
-        \emph{strictly} greater than $\lambda_1$. \textbf{That strictness is a
-        hypothesis, not a notational choice}: it asserts that the unit
-        eigenvalue is simple, which is false for every unrestricted sector
-        kernel in this project --- the same-sign kernel has one unit eigenvalue
-        per parity block and the mixed kernel has the support measure plus an
-        absorbing state, \emph{two} in each case. The hypothesis is discharged
-        only by A7, i.e.\ by restricting to one ergodic class, which is why that
-        restriction is named in the first line and why
-        the gap-to-$\TVD$ bound of Prop.~\ref{prop:gap2tvd} goes vacuous
-        without it.
-  \item \textbf{So: an index is not a place to record a multiplicity, and this
-        project has repeatedly tried to make it one.} Three live cases, none of
-        which is an indexing question: the retracted claim that the two sectors'
-        gaps differ (a statement about unit multiplicity ---
-        \texttt{convergence\_reductions.tex} Remark~\texttt{rem:gapretraction});
-        the rank rule $r\ge\operatorname{mult}(\lambda_1)$
-        (\texttt{approximations.tex} \texttt{rem:exactdegen}), whose right-hand
-        side is $3$, $6$ and $1$ at $n=4,6,8$ for one block of one family; and
-        the strictness above.
-\end{itemize}
-
-\noindent\textbf{Consequence, and it is the actionable half.} \textbf{Report a
-spectrum as $(\text{value},\text{multiplicity})$ pairs, not as an indexed
-list.} An indexed list can express ``$\lambda_1=\lambda_2=\lambda_3$'' only by
-being read carefully, and every reader who writes $\lambda_2/\lambda_1$ from it
-has already lost the information --- at $n=6$ that ratio is $1$ and means
-$g_{\rm out}(1)=0$, and at $n=8$ it is not and does not. This is the third field
-\texttt{ORDERING.md} E4 asks the gap step to carry, and it is free from the same
-eigensolve. Where prose must name a number, say ``subdominant'' for the value
-and give the multiplicity beside it; neither convention above can carry the
-second on its own.
-
-%% T13. Before this paragraph the two conventions were both live: this
-%% document's own Section 2.2 table said lambda_2 while eq:eigendecomp four
-%% pages later said lambda_1 for the same number, and approximations.tex had
-%% one sentence in each. Every lambda_2 meaning "subdominant" in
-%% convergence_notions, convergence_reductions and numerics was renamed to
-%% lambda_1 in that pass. If a family document still says lambda_2 for the
-%% gap, it is on the old convention and has not been swept.
-%%
-%% T13, second pass (2026-08-29). Swept and clean now:
-%% convergence_notions, convergence_reductions, numerics, approximations,
-%% families/perfect_matching/docs/theory_working_notes/theory_working_notes.tex
-%% (which carries its own sweep note).
-%% NOT swept, and not ours to edit:
-%%   - PATTERN.md, which is on the textbook convention in prose (Sec. A:
-%%     "lambda_2(K) -- the largest non-unit eigenvalue") AND on this one in
-%%     its formulas (G3: "g_out(1) = 1 - lambda_2/lambda_1"). Those two
-%%     readings of G3 differ numerically without either erroring: at PM
-%%     same-sign n=4 they give 0.585 (intended) and 0.453 (textbook reading).
-%%     Reported to the Manager for the Planner; do not silently "fix" one
-%%     side, the whole document needs one pass.
-%%   - shared/notions.py, whose subdominant_modulus docstring says "lambda_2
-%%     within the class". The function name is convention-free and correct;
-%%     only the prose is on the other convention.
+Repeated eigenvalues are listed separately. The strict inequality
+$\lambda_0>\lambda_1$ is a hypothesis, not notation: the unit eigenvalue is
+simple only within one ergodic class. The unrestricted same-sign kernel has one
+unit eigenvalue per parity block, and the mixed kernel has two (the support
+measure and an absorbing state). Non-unit eigenvalues can be degenerate too: for
+the odd parity block of the perfect-matching family the multiplicity of the top
+one is $3$, $6$ and $1$ at $n=4,6,8$ (\texttt{approximations.tex}, \texttt{rem:exactdegen}), and the
+rank of a truncation must be at least that multiplicity. Report a spectrum as
+(value, multiplicity) pairs.
 
 \paragraph{Stationary measures.} Mixed: $\pi(\vec a)\propto(q^2-1)^{|\{i:a_i=0\}|}$,
 independent of $\vec b$. Same-sign: $\propto\operatorname{Tr}\Pi_{\vec a}$
-restricted to the parity class of $|\vec b|$ --- \emph{two} stationary
-distributions, not one. This asymmetry is a recurring source of error; note it
-before using either.
+restricted to the parity class of $|\vec b|$, so there are \emph{two} stationary
+distributions, not one.
 
 \section{The notions}
 
-%% Filled from ../graph_t2_simplified/ideas/eight_notions_plan.md Part 2, per
-%% theory/README.md's instruction not to invent a parallel enumeration.
-
 \subsection{How many there are}
-
-The source enumeration is titled ``eight notions'' but tabulates \emph{nine}
-rows, numbering the spectral gap as one notion in two versions while numbering
-the others individually. Stated unambiguously:
 
 \begin{center}
 \begin{tabular}{lll}
 \toprule
-base notion & weak & strong \\
+base measure & weak & strong \\
 \midrule
 anticoncentration & \multicolumn{2}{l}{(single --- no weak/strong split)} \\
 spectral gap      & yes & yes \\
@@ -228,20 +208,19 @@ measurable error  & yes & yes \\
 \end{tabular}
 \end{center}
 
-\noindent\textbf{Five base notions, four of which split weak/strong: nine
-distinct computable quantities.} We do not adopt the count as a name. Referring
-to ``the eight notions'' is fine when citing the source; the document should
-never rely on the number.
+\noindent Five base measures, four of which split into weak and strong: nine
+computable quantities. They are numbered below as \#1--\#8, with the two
+versions of the spectral gap numbered 2 and 2$'$.
 
 \subsection{The nine, as functionals of $\cK$}
 
-Each row is exactly computable. \textbf{No SDP appears in any production path};
-the tester SDP is a validation oracle only (\S3).
+Each row is exactly computable from $\cK$. No semidefinite program is needed; the
+one for adaptive testers serves only as a check (Section~3).
 
 \begin{center}
 \begin{tabular}{llll}
 \toprule
-\# & notion & formula & needs \\
+\# & measure & formula & needs \\
 \midrule
 1 & anticoncentration      & $R_{\vec 0}(\vec 0)/\pi_{\vec 0}(\vec 0)-1$, same-sign & one entry \\
 2 & spectral gap, weak     & $\lambda_1(\cK^{\rm same})$ & an eigenvalue \\
@@ -256,51 +235,51 @@ the tester SDP is a validation oracle only (\S3).
 \end{tabular}
 \end{center}
 
-\noindent$^\dagger$ The diagonal collapse for \#3 is licensed; for \#4 in the
-mixed sector it is \textbf{not} --- see \S3.
+\noindent$^\dagger$ For \#3 the maximum over pairs collapses to the diagonal;
+for \#4 in the mixed sector it need not (Section~3). The entry \#1 is the
+collision probability relative to Haar: the label $\vec 0$ is the input
+$\ket{0\cdots0}$, and $R_{\vec 0}(\vec 0)/\pi_{\vec 0}(\vec 0)=Z/Z_{\rm Haar}$.
 
 \paragraph{What each is sensitive to.}
 \begin{itemize}
-  \item \textbf{Anticoncentration} reads a \emph{single entry} of the kernel:
-        the all-zeros label, i.e.\ the collision probability. It is blind to
-        every other label, and the source paper shows this matters --- the
-        optimal label is \emph{not} $\vec 0$ at shallow depth or small $n$
-        (\texttt{belkin\_2designs\_summary.md} \S5).
+  \item \textbf{Anticoncentration} reads a \emph{single entry} of the kernel. It
+        is blind to every other label, and this matters: the optimal label is
+        not $\vec 0$ at shallow depth or small $n$ (Belkin, Allen and Clark,
+        arXiv:2510.23726).
   \item \textbf{Spectral gap} sees only the asymptotic decay \emph{rate}, and is
-        blind to the amplitude. Using it alone is equivalent to assuming the
+        blind to the amplitude. Using it alone is equivalent to assuming that the
         optimal experiment lies entirely in the dominant eigenspace, which
-        removes the ``elbow'' from the error curve and is loose in practice.
-        This is the reason this project computes amplitudes at all.
+        removes the early rapid drop from the error curve and is loose in
+        practice. This is why amplitudes are computed here.
   \item \textbf{Relative error} is a pointwise (ratio) functional, so it
         exponentiates in depth. It is sensitive to the worst \emph{single}
         matrix element and can be dominated by a rare one.
-  \item \textbf{Additive / measurable error} is an $\ell^1$ functional of a whole
-        row, so it aggregates. Because of the aggregation it \emph{error-functions}
-        rather than exponentiating --- see \S3, and note that this changes the
-        functional form of the asymptotics, not merely a constant.
-  \item \textbf{Weak vs.\ strong} is exactly the difference between allowing a
+  \item \textbf{Additive and measurable error} are $\ell^1$ functionals of a
+        whole row, so they aggregate. Their asymptotic form is therefore an
+        error function and not an exponential (Section~3): the functional form
+        differs, not only a constant.
+  \item \textbf{Weak versus strong} is the difference between allowing a
         distinguisher forward queries only, and allowing it inverses,
-        transposes and conjugates. Weak notions are blind to the mixed sector.
+        transposes and conjugates. Weak measures are blind to the mixed sector.
 \end{itemize}
 
-\paragraph{Nearly free.} The existing routes keep one number per label --- the
-diagonal $\cK^T(\vec b,\vec b)$ --- and discard the rest of the row. Keeping the
-whole row costs one extra $O(2^n)$ reduction per depth on a step already costing
-$O(|E|2^n)$, and buys \#5--\#8. This is why the additive and measurable notions
-are cheap once the relative one is computed.
+\paragraph{Cost.} The relative error needs only the diagonal
+$\cK^T(\vec b,\vec b)$. Keeping the whole row costs one extra $O(2^n)$ reduction
+per depth on a step that already costs $O(|E|2^n)$ for a graph with edge set
+$E$, and gives \#5--\#8.
 
 \section{Relations between the notions}
 
-Relations that hold for any locally invariant ensemble are given first; those
-needing an architecture assumption are marked and cross-referenced to
-\texttt{convergence\_reductions.tex} \S3, where the assumptions live.
+Relations that hold for any locally invariant ensemble are given first. Those
+that need an assumption on the architecture are marked and cross-referenced to
+\texttt{convergence\_reductions.tex}.
 
 \subsection{Any locally invariant ensemble}
 
 \begin{proposition}[additive error is the kernel's total variation]
 \label{prop:add}
-Let $\cE$ be invariant under independent single-site Haar unitaries on both
-sides (assumption A3). Then for each sector,
+\textbf{[IMPORTED]} Let $\cE$ be invariant under independent single-site Haar
+unitaries on both sides (assumption A3). Then for each sector,
 \begin{equation}\label{eq:diamond}
 \tfrac12\big\|\Phi^{(p,q)}_{\cE}-\Phi^{(p,q)}_{\rm Haar}\big\|_\diamond
 =\max_{\vec b}\operatorname{TVD}\!\big(\cK(\vec b,\cdot),\cK_{\rm Haar}(\vec b,\cdot)\big),
@@ -309,61 +288,62 @@ so $\varepsilon_a^{\rm sector}=2\max_{\vec b}\operatorname{TVD}$.
 \end{proposition}
 
 \noindent\emph{Proof sketch.} Two-sided local invariance gives
-$\Delta=L\circ\Delta\circ L$ for the per-site local twirl $L$. The $\Pi_{\vec a}$
-are mutually orthogonal, so the trace norm splits over $\vec a$; equality is
-attained at $\rho=\Pi_{\vec b^*}/\operatorname{Tr}\Pi_{\vec b^*}$. \emph{An
-equality, not a bound.} Verified independently on a non-PCG ensemble.
+$\Delta=L\circ\Delta\circ L$ for $\Delta=\Phi_\cE-\Phi_{\rm Haar}$ and the
+per-site local twirl $L$. The $\Pi_{\vec a}$ are mutually orthogonal, so the
+trace norm splits over $\vec a$; equality is attained at
+$\rho=\Pi_{\vec b^*}/\operatorname{Tr}\Pi_{\vec b^*}$. This is an equality, not a
+bound. It has also been checked numerically on an ensemble outside the
+perfect-matching family.
 
 \begin{proposition}[relative error is a max over pairs]\label{prop:rel}
-The generalized spectrum of $J(\Phi_\cE)$ relative to $J(\Phi_{\rm Haar})$ is
-exactly the multiset of ratios $\cK(\vec b,\vec a)/\cK_{\rm Haar}(\vec b,\vec a)$
-over pairs with $\cK_{\rm Haar}>0$, so
+\textbf{[IMPORTED]} The generalized spectrum of the Choi operator $J(\Phi_\cE)$
+relative to $J(\Phi_{\rm Haar})$ is exactly the multiset of ratios
+$\cK(\vec b,\vec a)/\cK_{\rm Haar}(\vec b,\vec a)$ over pairs with
+$\cK_{\rm Haar}>0$, so
 $\varepsilon_r=\max_{\vec b,\vec a}|\cK(\vec b,\vec a)/\cK_{\rm Haar}(\vec b,\vec a)-1|$.
 \end{proposition}
 
-\noindent\textbf{The collapse to $\vec a=\vec b$ is conditional} --- it needs
-assumption A1$''$ (PSD vectorization) of
-\texttt{convergence\_reductions.tex} \S3, together with A7 (the ergodic-class
-split) for the ratio to have a denominator. Under those two it is proved:
+\noindent\textbf{The collapse to $\vec a=\vec b$ is conditional.} It needs
+assumption A1$''$, together with A7 (the split into ergodic classes) for the
+ratio to have a denominator. Under those two it is proved:
 \texttt{approximations.tex} Prop.~\texttt{prop:collapse}.
 
-\textbf{A1$''$ is sufficient, not known to be necessary, and the two sectors
-behave differently where it fails.} In the same-sign sector the collapse is
-\emph{observed} to survive A1$''$'s failure on one constructed non-PCG witness
-(odd depths, indefinite $\Delta$) --- observed, not proved, and cited as
-\texttt{convergence\_reductions.tex} Remark~\texttt{rem:collapse\_nonnec} rather
-than as a theorem. In the mixed sector it genuinely fails on that same
-ensemble, with the off-diagonal beating the diagonal by $5.7\times$ at $T=1$.
-\textbf{Never assume it in the mixed sector.}
+A1$''$ is sufficient and not known to be necessary, and the two sectors behave
+differently where it fails. On one constructed locally invariant ensemble that
+violates A1$''$ (at odd depths), the collapse is \emph{observed} to survive in
+the same-sign sector (not proved;
+\texttt{convergence\_reductions.tex} \texttt{rem:collapse\_nonnec}). In the
+mixed sector it fails on the same ensemble: the off-diagonal beats the diagonal
+by $5.7\times$ at $T=1$. It must not be assumed in the mixed sector.
 
-\begin{proposition}[measurable $=$ additive, at $k=2$ only]\label{prop:meas}
-For an ensemble invariant under independent single-site Haar unitaries on both
-sides, the $k=2$ \emph{adaptive} tester cone attains the same value as the
-parallel one. Hence
+\begin{proposition}[measurable $=$ additive, at two queries only]\label{prop:meas}
+\textbf{[IMPORTED]} For an ensemble invariant under independent single-site Haar
+unitaries on both sides, adaptive testers with two queries attain the same value
+as parallel ones. Hence
 $\varepsilon_m=\varepsilon_a=2\max_{\vec b}\operatorname{TVD}$.
 \end{proposition}
 
-\noindent\emph{Proof sketch.} Twirl the tester. Under $U\mapsto V_2UV_1$ the
-comb Choi is conjugated by $V_1^{T}$ on every $X$ leg and $V_2$ on every $Y$
-leg. The memory $\Xi_1$ lives on $(X_1,Y_1,X_2)$: two copies of $V_1^{T}$
-(per-site commutant $\operatorname{span}\{I,S\}$) but only \emph{one} of $V_2$
-(commutant $\operatorname{span}\{I\}$). So $\Xi_1=\xi\otimes I_{Y_1}$, which is
-the parallel cone. Confirmed by solving the tester SDP directly.
+\noindent\emph{Proof sketch.} Twirl the tester. Let $X_j,Y_j$ be the input and
+output legs of query $j$. Under $U\mapsto V_2UV_1$ the tester's Choi operator is
+conjugated by $V_1^{T}$ on every $X$ leg and by $V_2$ on every $Y$ leg. The
+memory $\Xi_1$ lives on $(X_1,Y_1,X_2)$: two copies of $V_1^{T}$ (per-site
+commutant $\operatorname{span}\{I,S\}$) but only \emph{one} of $V_2$ (commutant
+$\operatorname{span}\{I\}$). So $\Xi_1=\xi\otimes I_{Y_1}$, which is the form of
+a parallel tester. This has been confirmed by solving the semidefinite program
+for the tester directly.
 
-\noindent\textbf{The argument is sector-blind, and that is what settles the
-weak (same-sign) case.} For \emph{any} $k=2$ orientation word the memory
-$\Xi_1$ carries two $X$ legs and exactly one $Y$ leg; A3's \emph{independence}
-of the two sides makes the commutant dimension factorise, giving
-$2\times1=2$ for the same-sign word ($\operatorname{span}\{I,S\}$ on $X$) and
-$2\times1=2$ for the mixed word ($\operatorname{span}\{I,\ket\Omega\bra\Omega\}$
-on $X$) --- a single copy of the fundamental \emph{or} the antifundamental has
-commutant $\operatorname{span}\{I\}$ either way. The sector chooses which
-$2$-dimensional $X$-commutant appears and nothing else. Worked in full, with an
-upstream code comment that appears to deny it and its reconciliation, in
-\texttt{convergence\_reductions.tex} \S2, entry \#7/\#8 (Rem.~\texttt{rem:measstale}).
+\noindent The argument does not depend on the sector. For any choice of
+conjugations of the two queries, $\Xi_1$ carries two $X$ legs and one $Y$ leg.
+The two sides are independent (A3), so the commutant dimension factorises,
+$2\times1=2$ both for the same-sign queries ($\operatorname{span}\{I,S\}$ on
+$X$) and for the mixed ones ($\operatorname{span}\{I,\ket\Omega\bra\Omega\}$ on
+$X$): a single copy of the fundamental or of the antifundamental representation
+has commutant $\operatorname{span}\{I\}$. The sector chooses which
+$2$-dimensional commutant appears on $X$ and nothing else. The argument is given
+in full in \texttt{convergence\_reductions.tex}.
 
-\begin{remark}[this is a $k=2$ accident --- do not quote it for $t>2$]
-The whole argument turns on $\dim_Y=1$, i.e.\ on $k-1=1$. Exactly:
+\begin{remark}[this is special to two queries]
+The argument turns on $\dim_Y=1$, that is, on $k-1=1$ for $k$ queries:
 \begin{center}
 \begin{tabular}{cccccc}
 \toprule
@@ -383,135 +363,98 @@ At $k=3$ the adaptive cone is $2^n$ times larger than the parallel one.
 \subsection{Ordering relations, and where they fail}
 
 \begin{proposition}[within a sector]\label{prop:squeeze}
-$\operatorname{TVD}_{\vec b}\le\tfrac12\varepsilon_r$, hence
+\textbf{[IMPORTED]} $\operatorname{TVD}_{\vec b}\le\tfrac12\varepsilon_r$, hence
 $\varepsilon_a\le\varepsilon_r$ \emph{within a sector}.
 \end{proposition}
 
-\noindent A factor of two better than the imported ``measurable $\le2\times$
-relative'', and via Prop.~\ref{prop:meas} it \emph{is} the measurable-vs-relative
-comparison rather than a proxy for it.
+\noindent This is a factor of two better than the bound ``measurable $\le2\times$
+relative'', and by Prop.~\ref{prop:meas} it compares measurable and relative
+error themselves.
 
-\paragraph{Read across sectors it is false.}
+\paragraph{Across sectors it is false.}
 $\Phi_{\rm mixed}=\mathrm{PT}_2\circ\Phi_{\rm same}\circ\mathrm{PT}_2$, and a
 partial transpose does not preserve positivity
 ($\mathrm{PT}_2(\ket{\Omega}\bra{\Omega})=S/q$, eigenvalues $\pm1/q$). So the
 mixed sector's queries are indefinite in the channel picture and the weak
-$\varepsilon_r$ is under no obligation to bound the strong error.
-\textbf{Consequence: $\varepsilon_r$ cannot certify a strong design.}
+$\varepsilon_r$ need not bound the strong error: $\varepsilon_r$ cannot certify
+a strong design.
 
-\textbf{And this is exactly the boundary of the sector-similarity theorem.} The
-two sectors' \emph{label kernels} are similar by an explicit invertible
-$M_n=m^{\otimes n}$ (\texttt{convergence\_reductions.tex}
+The two sectors' label kernels are nevertheless similar by an explicit
+invertible $M_n=m^{\otimes n}$ (\texttt{convergence\_reductions.tex}
 Prop.~\texttt{prop:sectorsim}), so they have identical spectra with identical
-multiplicities and the strong spectral gap equals the weak one identically. A
-similarity is not an isometry and not positivity-preserving: it moves
-eigenvalues nowhere and moves $\ell^1$ and $\ell^\infty$ geometry freely. So
-\textbf{everything spectral transfers between the sectors and nothing metric
-does} --- the gap is shared, the amplitudes, the rows, the $\TVD$s and the
-ordering above are not. Reading ``the sectors are similar'' as ``the sectors
-agree'' is the available error, and the numbers in the next paragraph are what
-it would predict wrongly.
+multiplicities and the strong spectral gap equals the weak one. A similarity is
+neither an isometry nor positivity-preserving: it leaves eigenvalues fixed and
+changes $\ell^1$ and $\ell^\infty$ geometry freely. So spectral quantities
+transfer between the sectors and metric ones do not: the gap is shared, while
+the amplitudes, the rows, the total variation distances and the ordering above
+are not.
 
-%% MAGNITUDE -- see the disagreement note below. Use these numbers, not the ones
-%% in additive_vs_measurable_2026-08-29.tex.
-The cross-sector ratio is $O(1)$ at every reachable size: on the
+\label{rem:disagreement}
+The cross-sector ratio (mixed-sector $2\operatorname{TVD}$ over same-sign
+$\varepsilon_r$) is $O(1)$ at every size computed. \textbf{[IMPORTED]} On the
 perfect-matching family at $q=2$ it is below $1$ at $T=1$, crosses $1$ at
 $T=2$--$3$, and settles at $1.79$, $2.79$, $3.31$, $5.12$ for $n=4,6,8,10$. It
-does grow with $n$, so the qualitative conclusion stands, but it is not orders
-of magnitude.
-
-\begin{remark}[recorded disagreement between two source documents]
-\label{rem:disagreement}
-The figure just given \textbf{contradicts} the source note
-\texttt{theory/claude/additive\_vs\_measurable\_2026-08-29.tex}, which states the
-mixed-sector $2\operatorname{TVD}$ exceeds the same-sign $\varepsilon_r$ by
-``$30$--$500\times$''.
-
-\textbf{The $O(1)$ figures above are believed correct.} Evidence: (i) the
-successor document \texttt{ideas/eight\_notions\_plan.md} explicitly retracts the
-larger figure, stating it ``was wrong: it is inconsistent with this note's own
-\S5 numbers, which the same route reproduces to the printed digits''; (ii) the
-retraction is the content of the source repo's most recent commit at survey time
-(``correct the cross-sector eps\_a vs eps\_r magnitude''); (iii) the corrected
-numbers are pinned as a regression test. The \texttt{.tex} was never updated and
-carries no pointer to its own correction.
-
-\textbf{Two further claims in that same \texttt{.tex} are also superseded}, and
-are recorded here so nobody re-imports them: its squeeze-crossover table (the
-corrected crossovers are $n=4$ never, $n=6$ at $T=3$, $n=8$ at $T=4$), and its
-naming of the \emph{star graph} as the likely case where the same-sign sector
-dominates --- measured, the mixed sector dominates for \texttt{linear},
-\texttt{circle}, \texttt{complete} and \texttt{star} at every depth tested. The
-real witness with same-sign domination is a non-PCG constructed ensemble.
-
-We have not independently re-run any of this. The disagreement is recorded
-rather than resolved.
-\end{remark}
+grows with $n$. The depth from which the mixed-sector error exceeds
+$2\varepsilon_r$ of the same-sign sector is: never for $n=4$, $T=3$ for $n=6$
+and $T=4$ for $n=8$. The mixed sector dominates for the path, cycle, complete
+and star graphs at every depth tested; a constructed locally invariant ensemble
+has the same-sign sector dominating.
 
 \subsection{Anticoncentration against the rest}
 
-Anticoncentration is the $\vec a=\vec 0$ entry of the same object every other
-notion reads --- notion \#1 is one matrix element of \eqref{eq:kernel}. So it is
-a \emph{lower bound} on the relative error, never an upper one, and the gap
-between them is exactly the question of whether $\vec 0$ is the dominant label.
+Anticoncentration is the entry $\vec a=\vec b=\vec 0$ of the object every other
+measure reads. So it is a \emph{lower} bound on the relative error, and the gap
+between them is the question of whether $\vec 0$ is the dominant label.
 
 It is not, in general. At depth $0$ the optimal label is $\vec 1$, with error
-$\sim3^n$ times the collisional error at $q=2$; the collision probability takes
-over only for $n\ge7$ and at least $2$ gates per site. Below that the source
-paper reports no general pattern. \textbf{Any argument routing a rate through
-anticoncentration must state its depth and size regime.}
+about $3^n$ times the collisional error at $q=2$. Belkin, Allen and Clark
+(arXiv:2510.23726) report, as a trend seen in numerics, that the collision
+probability dominates for $n\ge7$ and at least $2$ gates per site, and no general
+pattern below that. An argument that derives a rate through anticoncentration
+must state its depth and size regime.
 
-\paragraph{The bound is one-sided, and a measured coincidence of the two is not
-an identity.} Stated once here in the form that blocks the available error,
-because the error has now been made twice in this project.
+\paragraph{The bound is one-sided.} $\#1\le\#3$ is the whole of the relation:
+neither this document nor \texttt{convergence\_reductions.tex} bounds
+$\varepsilon_r$ above by the anticoncentration entry. The two are equal exactly
+when $\vec 0$ attains the maximum over labels, which is a property of a
+particular family, size and depth, established only by computing it there.
 
-\textbf{$\#1\le\#3$ is the whole of the relation.} There is \emph{no} reverse
-bound, conditional or otherwise: nothing in this document, and nothing in
-\texttt{convergence\_reductions.tex}, ever bounds $\varepsilon_r$ above by the
-anticoncentration entry. The two are equal exactly when $\vec 0$ attains the
-maximum over labels, which is a property of a \emph{particular} family, size and
-depth, established only by measuring it there.
+For the perfect-matching family the two agree at $n=6,8$ for $T\ge3$. This does
+not show that
+\emph{(i)} the two measures are identical: it says that the maximum is attained
+at $\vec 0$ at those $(n,T)$;
+\emph{(ii)} the maximum stays at $\vec 0$ for larger $n$: $\vec 0$ is not the
+maximiser for $T<3$, but that it is one for every $T\ge3$ is computed at two
+sizes of one family, not proved;
+\emph{(iii)} \#1 may replace \#3 elsewhere: that replaces a maximum over $4^n$
+pairs of labels by one matrix element and has to be justified for each family.
 
-\textbf{Where it is measured equal, that is the argmax coinciding.} For
-\texttt{perfect\_matching} the two agree at $n=6,8$ for $T\ge3$. Three things
-that observation does not license:
-\emph{(i)} it is not an identity of notions --- it is $\arg\max=\vec 0$ at those
-$(n,T)$;
-\emph{(ii)} ``$T\ge3$'' is a \emph{lower}-side statement. What is established is
-that $\vec 0$ is \textbf{not} the argmax for $T<3$; that it \textbf{is} for every
-$T\ge3$ is measured at two sizes on one family, not proved, and there is no
-mechanism forcing the argmax to stay put as $n$ grows;
-\emph{(iii)} even at the sizes where it holds, substituting \#1 for \#3 changes
-the notion's \emph{status}, from a max over $4^n$ labels to one matrix element,
-and the substitution has to be re-earned for each family.
-
-\textbf{The practical rule.} Use \#1 to \emph{lower}-bound \#3 --- that direction
-is free and unconditional. To \emph{upper}-bound \#3 you need the max over
-labels; an anticoncentration curve substituted there under-reports, and by
-\texttt{approximations.tex} headline H1 under-reporting is the direction that
-certifies a design that has not been certified.
+So \#1 lower-bounds \#3 unconditionally. An upper bound on \#3 needs the maximum
+over labels; an anticoncentration curve used in its place under-reports the
+error, which would certify a design that is not one.
 
 \subsection{Decay rate versus amplitude}
 
-For an ensemble whose vectorized moment operator is PSD (A1$''$), with
-eigenvalues $\lambda_i$ and eigenspace projectors $P_i$,
+For an ensemble whose vectorized moment operator is positive semidefinite
+(A1$''$), with eigenvalues $\lambda_i$ and eigenspace projectors $P_i$, the
+relative error $\mathcal M=\varepsilon_r$ after $s$ layers is
 \begin{equation}\label{eq:eigendecomp}
 \mathcal M=\max_{\vec a}\sum_{i>0}
 \frac{\|P_i\operatorname{vec}(\rho_{\vec a})\|^2}
-     {\|P_0\operatorname{vec}(\rho_{\vec a})\|^2}\lambda_i^{\,s}.
+     {\|P_0\operatorname{vec}(\rho_{\vec a})\|^2}\lambda_i^{\,s},
 \end{equation}
-At large depth only $\lambda_1$ survives and the amplitude is the norm of the
-optimal label's projection onto the dominant eigenspace. This is the
-\textbf{dominant-eigenvector approximation} in general form; a family supplies
-the amplitude in closed form.
+where $\rho_{\vec a}$ is the product input state with label $\vec a$. At large
+depth only $\lambda_1$ survives and the amplitude is the norm of the optimal
+label's projection onto the dominant eigenspace. This is the
+\textbf{dominant-eigenvector approximation} in general form; each circuit family
+supplies the amplitude.
 
-\paragraph{Converting a gap into any other notion costs $\sqrt{1/\pi_{\min}}$.}
-This is the quantitative form of the looseness just described, and it is the
-relation between notion \#2 and notions \#5--\#8.
+\paragraph{Converting a gap into another measure costs $\sqrt{1/\pi_{\min}}$.}
+This quantifies the looseness just described, and relates \#2 to \#5--\#8.
 
 \begin{proposition}[gap-to-error conversion]\label{prop:gap2tvd}
-For a sector kernel reversible with respect to its stationary measure
-(assumption A6 of \texttt{convergence\_reductions.tex}),
+\textbf{[IMPORTED]} For a sector kernel reversible with respect to its stationary
+measure (assumption A6),
 \[
 \TVD(R_{\vec b},\pi_{\vec b})\;\le\;
 \tfrac12\sqrt{\tfrac{1-\pi_{\vec b}(\vec b)}{\pi_{\vec b}(\vec b)}}\;\lambda_1^{\,T},
@@ -521,33 +464,27 @@ T_\varepsilon\;\le\;
 \]
 \end{proposition}
 
-\noindent Here $\pi_{\vec b}$ is $\vec b$'s \emph{Haar reference row} and
-$\lambda_1$ the largest non-unit $|$eigenvalue$|$ \emph{within $\vec b$'s
-ergodic class} --- assumption A7 of \texttt{convergence\_reductions.tex} \S3. On the
-unrestricted sector kernel $\lambda_1=1$ and the bound is vacuous.
-$\pi_{\min}$ is exponentially small in $n$ in \emph{both} sectors ---
+\noindent Here $\pi_{\vec b}$ is the Haar reference row of $\vec b$ and
+$\lambda_1$ the largest non-unit $|$eigenvalue$|$ within the ergodic class of
+$\vec b$ (A7). On the unrestricted sector kernel $\lambda_1=1$ and the bound is
+vacuous. $\pi_{\min}$ is exponentially small in $n$ in both sectors:
 $\sim q^{-2n}$ in the mixed sector, so $\sqrt{1/\pi_{\min}}\sim q^{n}=2^n$ at
 $q=2$; and $\pi_{\min}=2\big(\tfrac{q-1}{2q}\big)^{n}/(1+q^{-n})$ within a
-parity block in the same-sign sector, giving the same $\sim q^{n}$. (This
-entry previously read $\propto((q-1)/(q+1))^{n}$, which is
-$\pi_{\min}/\pi_{\max}$ and not $\pi_{\min}$; the conclusion is unchanged, the
-quoted cost was low by $(2q/(q+1))^{n/2}$.) So
-$\tfrac12\ln(1/\pi_{\min})=\Theta(n)$ and \textbf{a constant spectral gap
-certifies only $T=O(n)$}, against the $O(\log n)$ that the additive and
-measurable notions actually achieve. \textbf{The $O(\log n)$ lives in the
-amplitude, not in the gap} --- which is why this project computes amplitudes at
-all. Reached independently three times upstream.
+parity block of the same-sign sector, giving the same $\sim q^{n}$. So
+$\tfrac12\ln(1/\pi_{\min})=\Theta(n)$ and a constant spectral gap certifies only
+$T=O(n)$, against the $O(\log n)$ that additive and measurable error achieve for
+many ensembles. The $O(\log n)$ comes from the amplitude, not from the gap.
 
-\textbf{Read the direction before quoting it.} This is an \emph{upper} bound on
-the error, hence a \emph{sufficient} depth: what is loose is the certificate,
-not the rate. It is not evidence that the gap is the wrong object, and measuring
-the gap more accurately cannot repair it. A matching lower bound would be a
-different and harder statement, and we do not have one.
+This is an \emph{upper} bound on the error, hence a sufficient depth: what is
+loose is the certificate, not the rate. It is not evidence that the gap is the
+wrong quantity, and computing the gap more accurately cannot improve it. A
+matching lower bound would be a different and harder statement, and none is
+given here.
 
-\paragraph{The readout changes the functional form, not just a constant.}
+\paragraph{The measure changes the functional form, not only a constant.}
 The relative error is a pointwise functional of the top mode, so it
-exponentiates; the additive/measurable error is an $\ell^1$ functional, so it
-error-functions. Both read \emph{one} family
+exponentiates; the additive and measurable errors are $\ell^1$ functionals, so
+they follow an error function. Both read one family
 \begin{equation}\label{eq:Dfamily}
 D(s)=A\lambda_*^{\,s},
 \end{equation}
@@ -557,21 +494,18 @@ but \textbf{at different depth arguments}:
 \qquad\longleftrightarrow\qquad
 \Err(T)=\operatorname{erf}\big(\tfrac12\sqrt{D(2T)/2}\big).
 \end{equation}
-\textbf{The measurable error at depth $T$ reads the family at depth $2T$.}
-Writing the two at the same argument is the available mistake, and it assigns
-the relative error the decay $\lambda_*^{2t}$ --- twice its true rate, and in
-contradiction with the fact that the two notions are measured to decay
-\emph{alike}. From \eqref{eq:readouts},
-$\varepsilon_r(t)\simeq A\lambda_*^{t}$ and
-$\Err(T)\simeq\sqrt{A/2\pi}\,\lambda_*^{T}$: same $\lambda_*$, and the entire
-depth separation between the notions sits in the amplitude. \textbf{The
-relative readout sees $A$; the additive one sees $\sqrt A$.} That single
-asymmetry is the whole content of the next two statements, and it is the reason
-two notions with identical depth decay have different $n$-scalings.
+The measurable error at depth $T$ reads the family at depth $2T$. Writing the two
+at the same argument would assign the relative error the decay $\lambda_*^{2t}$,
+twice its true rate, although the two measures are observed to decay alike. From
+\eqref{eq:readouts}, $\varepsilon_r(t)\simeq A\lambda_*^{t}$ and
+$\Err(T)\simeq\sqrt{A/2\pi}\,\lambda_*^{T}$: the same $\lambda_*$, with the whole
+difference in depth between the measures in the amplitude. The relative error
+sees $A$ and the additive error sees $\sqrt A$. This is why two measures with the
+same decay in depth have different scalings in $n$.
 
-\begin{corollary}[the two depth-to-reach slopes differ by exactly
+\begin{corollary}[the two slopes of depth against $\ln n$ differ by exactly
 $2$]\label{cor:sloperatio}
-\textbf{[DERIVED]} Let $T_\varepsilon$ be the depth at which a readout first
+\textbf{[DERIVED]} Let $T_\varepsilon$ be the depth at which an error first
 falls below $\varepsilon$. From \eqref{eq:readouts}, with $\lambda_*$ treated as
 $n$-independent,
 \[
@@ -584,140 +518,94 @@ so
 \frac{dT^{\rm rel}_\varepsilon}{d\ln n}\;=\;2\,\frac{dT^{\rm add}_\varepsilon}{d\ln n}
 \qquad\text{\textbf{for every amplitude law }} A(n).
 \]
-The factor $2$ is the $\sqrt{\phantom{A}}$, not a depth convention and not a
-property of any family. Also
-$\varepsilon_r/\Err\simeq\sqrt{2\pi A}$, \emph{constant in depth}.
+The factor $2$ comes from the square root, not from a depth convention or from a
+property of any family. Also $\varepsilon_r/\Err\simeq\sqrt{2\pi A}$, constant
+in depth.
 \end{corollary}
 
-\noindent\textbf{Two caveats on Cor.~\ref{cor:sloperatio}, both live.} (i) It
-assumes $\lambda_*$ has stopped moving with $n$; where $\lambda_*(n)$ still
-drifts there is a second term and the ratio is only asymptotically $2$, so at
-finite $n$ the corollary is a \emph{convergence diagnostic} rather than an
-identity --- and the two slopes must be read over a common window of $n$, which
-nobody has yet done. (ii) $A(n)$ itself is a family claim, not a shared one.
+\noindent Two caveats. (i) The corollary assumes that $\lambda_*$ has stopped
+moving with $n$. Where $\lambda_*(n)$ still drifts there is a second term and
+the ratio is only asymptotically $2$, so at finite $n$ the corollary is a test of
+convergence rather than an identity, and both slopes must be read over a common
+window of $n$, which has not been done. (ii) $A(n)$ itself is specific to the
+circuit family.
 
-\paragraph{What $A(n)$ is, and the one place it is known.} Nothing above fixes
-$A(n)$. For \texttt{perfect\_matching} it is known in closed form upstream,
-$A=\gamma(q)\,n$ with $\gamma(2)=2.15934$ --- linear in $n$ --- and that value
-is what turns Cor.~\ref{cor:sloperatio} into the family's two quoted numbers
-$1/\ln(1/\lambda_\infty)=1.0915$ and $1/(2\ln(1/\lambda_\infty))=0.5457$. Three
-independent measurements agree with $A=\gamma(2)n$ and with each other, which is
-the reason to trust \eqref{eq:readouts} rather than merely to have adopted it:
-the Implementer's $\varepsilon_r=c(n)\sqrt{D(2T)}$ with $c=11.54$ at $n=64$ and
-$20.60$ at $n=200$ requires $c=\sqrt A$, predicting $11.756$ and $20.781$
-($1.84\%$ and $0.87\%$ high, improving with $n$); and, far more sharply, the
-ratio check of the next paragraph. \textbf{Linearity of $A$ in $n$ is a
-\texttt{perfect\_matching} fact and is not licensed here for any other family};
-what is shared is that $\varepsilon_r$ and $\Err$ read \emph{the same} $A$, at
-the first and the half power.
+\paragraph{The one family for which $A(n)$ is given here.} For the
+perfect-matching family it is known in closed form, $A=\gamma(q)\,n$ with
+$\gamma(2)=2.15934$, linear in $n$. With Cor.~\ref{cor:sloperatio} this gives the
+family's two coefficients $1/\ln(1/\lambda_\infty)=1.0915$ and
+$1/(2\ln(1/\lambda_\infty))=0.5457$, where $\lambda_\infty$ is the large-$n$
+limit of $\lambda_*$. Linearity of $A$ in $n$ is a property of this family and is
+not claimed for any other; what is general is that $\varepsilon_r$ and $\Err$
+read the same $A$, at the first and at the half power.
 
-\paragraph{The ratio $\varepsilon_r/\TVD$ is the amplitude test, and it should be
-the stated check.} \textbf{[DERIVED, shared]} Cor.~\ref{cor:sloperatio} gives
-$\varepsilon_r/\Err\simeq\sqrt{2\pi A}$ \emph{constant in depth}, so the ratio
-isolates the amplitude with the decay divided out. That makes it a better test
-of an amplitude law than anything read through a depth: a depth-to-reach
-compresses the amplitude logarithmically (an $x\%$ error in $A$ becomes
+\paragraph{The ratio $\varepsilon_r/\TVD$ tests the amplitude.}
+\textbf{[DERIVED]} Cor.~\ref{cor:sloperatio} gives
+$\varepsilon_r/\Err\simeq\sqrt{2\pi A}$ constant in depth, so the ratio isolates
+the amplitude with the decay divided out. A depth-to-target compresses the
+amplitude logarithmically (an $x\%$ error in $A$ becomes
 $\ln(1+x)/\ln(1/\lambda_*)$ layers), whereas the ratio carries $A$ at the half
-power and undivided. The check needs \emph{no fitted constant}: given a claimed
-$A(n)$ it predicts a number.
+power. The test needs no fitted constant: a claimed $A(n)$ predicts a number.
 
-\textbf{[VERIFIED, \texttt{perfect\_matching}]} With $A=\gamma(2)n$,
-$\gamma(2)=2.15934$, and no fitting whatever:
-
+\textbf{[VERIFIED, perfect matching]} With $A=\gamma(2)n$ and no fitting:
 \begin{center}
 \begin{tabular}{lccc}
 \toprule
- & $\sqrt{2\pi\gamma(2)n}$ & measured $\varepsilon_r/\TVD$ & relative \\
+ & $\sqrt{2\pi\gamma(2)n}$ & computed $\varepsilon_r/\TVD$ & relative difference \\
 \midrule
 $n=64$  & $29.467$ & $29.46$ & $-0.025\%$ \\
 $n=200$ & $52.091$ & $52.05$ & $-0.079\%$ \\
 \bottomrule
 \end{tabular}
 \end{center}
+Solving for $A$, the ratio gives $138.13$ and $431.18$, against
+$\gamma(2)n=138.20$ and $431.87$. A second test is weaker: a fitted coefficient
+$c(n)$ in $\varepsilon_r=c(n)\sqrt{D(2T)}$, equal to $11.54$ at $n=64$ and
+$20.60$ at $n=200$, should equal $\sqrt A$, which predicts $11.756$ and $20.781$
+($1.84\%$ and $0.87\%$ high). It gives $c^2=133.17$ and $424.36$, short by
+$3.7\%$ and $1.6\%$. So $c(n)$ carries a bias of order $1$--$2\%$, shrinking with
+$n$, and does not confirm $\gamma$. The residual of the ratio test does not
+improve from $n=64$ to $n=200$, and $0.079\%$ is about eight times the precision
+to which $52.05$ is quoted: the agreement is close, but its trend in $n$ is not
+evidence of convergence.
 
-\noindent That is \textbf{two orders of magnitude} better than the $c(n)$ route
-above, on the same two sizes, and it is the sharpest confirmation of $\gamma(q)$
-this project has.
-
-\textbf{Two things this forces us to say, neither of which is decoration.}
-\emph{(i) The two routes disagree about $A$, and the ratio route is the one to
-believe.} Solving each for $A$: the ratio gives $138.13$ and $431.18$, against
-$\gamma(2)n=138.20$ and $431.87$; the $c(n)$ route gives $c^2=133.17$ and
-$424.36$ --- a $3.7\%$ and $1.6\%$ shortfall in the same quantity. They cannot
-both be unbiased. \textbf{$c(n)$ carries a residual bias of order $1$--$2\%$ and
-must not be quoted as confirming $\gamma$}; the discrepancy is one-sided and
-shrinking in $n$, which is the signature of a finite-$n$ or finite-depth
-correction in the fitted $c$, not of an error in $\gamma$.
-\emph{(ii) The ratio's own residual does not improve with $n$} ($-0.025\%$ then
-$-0.079\%$), unlike the $c(n)$ route's, and $0.079\%$ is about eight times the
-precision to which $52.05$ is quoted. So the agreement is excellent and its
-$n$-trend is \emph{not} evidence of convergence; do not advertise it as such.
-
-\textbf{[CORRECTION, 2026-08-29.]} This paragraph previously gave the predicted
-ratios as $28.92$ and $51.64$ and reported $1.8\%$/$0.8\%$ agreement ``same
-direction, same improvement''. Those two numbers are $\sqrt{2\pi}\,c_{\rm
-meas}$ --- built from the \emph{measured} $c(n)$, not from $\gamma(q)n$ --- so
-what was labelled a prediction was a consistency check between two measurements,
-and it was the weaker of the two available tests. The parameter-free numbers are
-the ones tabulated above. Found by the formula compiler.
-
-\textbf{The depth doubling is not a convention.} It is the $\chi^2$ identity of
-\texttt{convergence\_reductions.tex} Lemma~\texttt{lem:chi2}: the $\chi^2$
-divergence at depth $T$ \emph{equals} the diagonal ratio at depth $2T$, so
+\paragraph{The doubling of depth is not a convention.} The $\chi^2$ divergence at
+depth $T$ \emph{equals} the diagonal ratio at depth $2T$
+(\texttt{convergence\_reductions.tex} Lemma~\texttt{lem:chi2}), so
 $D(2T)\simeq\chi^2(T)$, and $\operatorname{erf}$ is the sharp Gaussian form of
-the Cauchy--Schwarz step in that lemma, sitting a factor $\sqrt{\pi/2}$ below
-it. \eqref{eq:readouts} is an asymptotic form with a regime --- many sites, small
-per-site deviation --- not an identity; see \texttt{numerics.tex} \S3.
-
-%% Architecture assumptions have MOVED to convergence_reductions.tex.
-%% They live with the reductions because an assumption's job here is to
-%% license a reduction -- keeping them together is what makes it checkable
-%% that every reduction names the assumption it rests on. This document
-%% defines the notions and their relations; that one says how we actually
-%% compute them and why that is allowed.
+the Cauchy--Schwarz step in that lemma, a factor $\sqrt{\pi/2}$ below it.
+Eq.~\eqref{eq:readouts} is an asymptotic form with a regime (many sites, small
+deviation per site), not an identity; see \texttt{numerics.tex} \S3.
 
 \section{Open questions}
 
 \begin{itemize}
-  \item \textbf{Which notions are equivalent on our taxonomy}, though
-        inequivalent in general? \#7$=$\#5 and \#8$=$\#6 hold universally at
-        $k=2$; the diagonal collapse makes \#4 cheap wherever A1$''$ holds. An
-        equivalence holding across the whole taxonomy collapses work, so this is
-        worth settling deliberately rather than per family.
-  \item \textbf{Is the mixed sector always the dominant one?} Measured, it
-        dominates for \texttt{linear}, \texttt{circle}, \texttt{complete} and
-        \texttt{star} at every depth tested, and for the perfect-matching family.
-        But a constructed locally invariant ensemble has the \emph{same-sign}
-        sector dominating at every depth, so it is not a theorem. Anything that
-        assumes ``mixed wins'' is assuming, not knowing.
-  \item \textbf{The cross-sector ratio's growth in $n$.} It is $O(1)$ at every
-        reachable size but grows; whether it is bounded is unknown. See
-        Remark~\ref{rem:disagreement}.
-  \item \textbf{Is ``worst sector'' the right definition of a \emph{strong}
-        notion for an \emph{adaptive} tester?} \S2.2 defines every strong
-        notion as a maximum over sectors, i.e.\ over query words. For the
-        parallel notions (\#6) that is provably right: a parallel tester fixes
-        its word up front, and a maximum dominates any classical mixture. For
-        an adaptive tester, one that chooses its \emph{second} query's
-        conjugation from the first query's outcome is not literally covered by
-        any single-word SDP, and \textbf{we cannot prove from the sources that
-        it gains nothing} --- a branch-wise convexity argument looks right and
-        is \emph{not closed}; recorded as unproven (T17). \textbf{This does not
-        touch \#8$=$\#6.} Both notions aggregate over words identically, so
-        Prop.~\ref{prop:meas} applied word by word gives the equality with no
-        slack whatever the right aggregation turns out to be; what is open is
-        whether \#6 and \#8 \emph{together} undercount a strong adaptive
-        distinguisher. The same question applies verbatim to \#2$'$ and \#4.
-  \item \textbf{Notions beyond $k=2$.} Everything here uses the
-        $2$-dimensional local commutant. Nothing in this document survives to
-        $t>2$ unexamined, and Prop.~\ref{prop:meas} demonstrably does not.
+  \item \textbf{Which measures are equivalent on the circuit families here},
+        although inequivalent in general? \#7$=$\#5 and \#8$=$\#6 hold at two
+        queries; the diagonal collapse makes \#4 cheap wherever A1$''$ holds.
+  \item \textbf{Is the mixed sector always the dominant one?} It dominates for
+        the path, cycle, complete and star graphs at every depth tested, and for
+        the perfect-matching family. A constructed locally invariant ensemble has
+        the same-sign sector dominating at every depth, so it is not a theorem.
+  \item \textbf{The growth in $n$ of the cross-sector ratio.} It is $O(1)$ at
+        every size computed but grows; whether it is bounded is unknown
+        (Section~3).
+  \item \textbf{Is ``worst sector'' the right definition of a strong measure for
+        an adaptive tester?} Section~2 defines every strong measure as a maximum
+        over sectors, that is, over choices of conjugation for the two queries.
+        For parallel testers (\#6) this is right: a parallel tester fixes the
+        choice in advance, and a maximum dominates any classical mixture. An
+        adaptive tester that chooses the conjugation of its second query from
+        the outcome of its first is not covered by any single choice, and it is
+        not proved that it gains nothing (a branch-wise convexity argument is
+        incomplete). This does not affect \#8$=$\#6: both aggregate over choices
+        identically, so Prop.~\ref{prop:meas} applied choice by choice gives the
+        equality. What is open is whether \#6 and \#8 together undercount a
+        strong adaptive distinguisher. The same question applies to \#2$'$
+        and \#4.
+  \item \textbf{More than two queries.} Everything here uses the
+        $2$-dimensional local commutant, and Prop.~\ref{prop:meas} does not
+        extend.
 \end{itemize}
-
-%% Keep short and current; delete items as they resolve rather than marking
-%% them resolved.
-%%
-%% RESOLVED, removed from this list: "is the count eight or nine?" -- settled
-%% in Section 2.1 (five base notions, four splitting weak/strong, nine
-%% quantities; the source's "eight" is a numbering convention).
 
 \end{document}

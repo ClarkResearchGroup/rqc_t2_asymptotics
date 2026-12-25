@@ -1,12 +1,11 @@
 # m_n / A1(leaf): arity and local-dimension sweeps (code: `mn_arity.py`)
 
 Extends the 3-point binary q=2 sequence (`mn_exact_tight.md`) along two axes:
-branching arity d (q=2) and local dimension q (d=2). Two bugs found: (1)
-`shape_lumped.py`'s shape combinatorics are hard-wired to <=2 children (a
-d=3 build silently reproduced the binary shape count) -- fixed by rewriting
-the multiset recursion, reusing the rest of Route B unmodified; (2)
-`mn_exact.py`'s `phi0 = 1/(2^n+1)` is a q=2 coincidence, not general -- the
-correct form (checked against the independent QSD-flux definition) is
+branching arity d (q=2) and local dimension q (d=2). Two points: (1)
+`shape_lumped.py`'s shape combinatorics assume <=2 children, so
+`mn_arity.py` carries its own multiset recursion and reuses the rest of
+Route B; (2) `phi0 = 1/(2^n+1)`, used in `mn_exact.py`, holds at q=2 only --
+the general form (checked against the independent QSD-flux definition) is
 `phi0 = 1/(q^n+1)`.
 
 **Arity (q=2), validated exactly against brute force at every point shown:**
@@ -31,16 +30,13 @@ breaks the method's single-slow-mode assumption.
 | 4 | 4.975, 9.992 | 4.272, 8.381 |
 | 8 | 7.378 | 6.743 |
 
-q=8 n=15 was killed at the 600s cap (dense `eigsh`, no partial result). q=3
+q=8 n=15 exceeded the 600 s run cap (dense `eigsh`, no partial result). q=3
 n=31 root/leaf disagree on N by 29% (m_n 2.4e-6 vs 4.8e-6; each converged
 alone to 1e-11..1e-16), vs q=2's 1e-4 there -- undiagnosed, second increment
 inconclusive.
 
 **Finding.** The n=7->15 increment, exact at every q, grows monotonically
 with q: 3.486, 4.560, 5.017 for ln(1/m_n); 2.688, 3.683, 4.108 for
-ln A1(leaf). The growing-increment effect flagged for binary q=2 is not a
+ln A1(leaf). The growing increment seen for binary q=2 is not a
 q=2 artifact -- it strengthens with local dimension. Whether it keeps
 growing past the second step stays open (q=2: yes; q=3: ambiguous).
-
-Word count: 345 (over the 300 target; both tables carry most of it and were
-kept intact rather than cut for the count)

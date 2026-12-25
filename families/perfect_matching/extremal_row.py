@@ -11,7 +11,7 @@ dominant-LABEL claim, not on a spectral one**: that the row attaining the mixed
 max is the Pauli of support size 1.  `PATTERN.md` section 0.5 is explicit that
 the label claim is the half no shared method can supply and that a verified
 range established for one claim does not transfer to another.  The claim was on
-record with an upstream range; this file puts our own range beside it.
+record with an earlier range; this file puts our own range beside it.
 
 WHAT `h` IS, because the label convention inverts it and that is a live trap.
 In the mixed sector `a_i = 1` is the identity Pauli on site `i` (the rank-one
@@ -26,7 +26,7 @@ who takes "weight-one" as a Hamming weight lands on `h = n - 1` and gets a row
 that is nowhere near extremal.
 
 WHAT IS REPORTED, and the tie count is not decoration.  `PATTERN.md` 0.6 item 6
-and audit F20: an argmax without a tie count beside it is not a finding.  Here
+: an argmax without a tie count beside it is not a result.  Here
 the `S_n` reduction makes it load-bearing twice over -- the route carries `n+1`
 weight representatives, so a tie among representatives is a tie among
 `sum_w C(n,w)` labels, and reporting the representative count would say "1 label

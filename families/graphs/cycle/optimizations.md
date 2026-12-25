@@ -1,10 +1,4 @@
-# Optimizations — Cycle graph
-
-*Short. Current. A summary of what was done and why it works — not a record of
-how it was arrived at. That belongs in `working_notes.md`.*
-
-**Family-specific tricks only.** Anything that would help another family is in
-the wrong file: promote it to the shared optimization notes and leave a pointer.
+# Optimizations: cycle graph
 
 ### Closed-form spectrum instead of an eigensolve
 
@@ -17,10 +11,10 @@ have no end to fall off.
 **Speedup:** unbounded — `lambda_1`, `lambda_2` and `g_out(1)` at any `n` in
 constant time, against a dense `eigh` that costs 4.0 s and 134 MB at `n = 12`
 and is memory-bound near `n = 14`.
-**Costs:** eigenvalues only. Nothing here gives eigenvectors, so the amplitude
-still needs a propagation.
+**Costs:** eigenvalues only. The dominant eigenvectors have separate closed forms
+(`eigenvector.py`, `mixed_eigenvector.py`).
 
-### Single-row propagation for the deliverable, licensed by the label claim
+### Single-row propagation, justified by the known worst label
 
 **What:** propagate one row (the all-zeros label) instead of all `2^n`
 (`amplitude.py`), in the additive deviation gauge with reprojection.
@@ -44,19 +38,16 @@ no free exponent cannot absorb a modelling error into a rate.
 **Speedup:** not speed — accuracy. Agreement with the dense eigendecomposition
 goes from `9e-4` (last plateau point at `n = 18`) to `1e-7`.
 **Costs:** it presumes the selection rule. Using `lambda_2/lambda_1` as the rate
-instead — the number the playbook would hand you — is wrong by `2.2e-4` at
-`n = 12` and the error grows with `n`; that is the gate's tooth.
+instead is wrong by `2.2e-4` at
+`n = 12` and the error grows with `n`.
 
-### Corrupt with the neighbouring cell, not with the named corruption
+### Negative controls from neighbouring circuit families
 
-**What:** `PATTERN.md` Phase 0b names "an edge-averaged mixture over the same
-edges" as a corruption. That **is** this family's correct rule, so it is an
-inert no-op here. The corruptions that bite on a ring are
-`alternating_disjoint` (= `brickwork/periodic_boundary`, even `n` only, since a
-2-colouring of the ring's edges needs even `n`) and `dropped_wraparound_edge`
-(= `graphs/path`).
-**Why it works:** both are same-graph, different-ensemble — the mistake a
-taxonomy slip would actually produce.
+**What:** the correctness check is run against deliberately wrong ensembles that
+share the graph: the periodic brickwork schedule (even `n` only, since a
+2-colouring of the ring's edges needs even `n`) and the ring with the wrap-around
+edge dropped (the path).
+**Why it works:** these are the mistakes a mislabelled ensemble would produce.
 **Speedup:** n/a; this is a correctness trick.
 **Costs:** the wraparound corruption has the smallest margin of the three by
 construction (`1.4e-1`), which is the number worth knowing.

@@ -3,7 +3,7 @@
 """
 The rank-truncation ablation for `additive_strong`, mixed sector.
 
-Daniel's instruction, verbatim: "compare the exact data against the thing you
+THE QUESTION: "compare the exact data against the thing you
 get if you replace the moment operator with a rank-1 or rank-2 object
 (dominant eigenspaces), but otherwise keep the numerics exact." Three curves,
 one functional, everything but the rank held fixed:
@@ -42,8 +42,8 @@ THE DEGENERACY WALL (`README.md` item 3, `mixed_eigenvector.stage_basis_wall`).
 for `q = 2`.  Both rank-1 and rank-2 AS SPECIFIED HERE read the members
 `u_1`, `u_2` apart (rank-2 as two separately-weighted rank-1 terms, rank-1 as
 whichever single vector `eigh` returns first) -- so both are basis-dependent
-past that wall and both are STOPPED at `n = 48`, per the task's explicit
-instruction, not carried past it with a caveat.
+past that wall and both are STOPPED at `n = 48`,
+not carried past it with a caveat.
 
 `stage_gap` prints the measured `lambda_1 - lambda_2` at every `n` in the grid
 against the float64 noise floor of the matrix entries, so the wall is a
@@ -71,7 +71,7 @@ from families.graphs.complete import spectral                       # noqa: E402
 Q = 2
 N_GRID = (4, 6, 8, 12, 16, 20, 24, 32, 40, 48)
 EPS_TARGETS = (1e-1, 1e-2, 1e-3)
-WALL_N = 48  # README item 3 / task instruction: members separate only to n<=48
+WALL_N = 48  # README item 3: members separate only to n<=48
 
 RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'results')
 

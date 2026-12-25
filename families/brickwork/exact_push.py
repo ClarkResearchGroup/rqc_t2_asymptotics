@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Weekend exact-data push for both brickwork cells (2026-10-16).  Cluster driver.
+Large-size exact data for both brickwork families.  Cluster driver.
 
 ROUTES (every output records route, exact label, wall, peak RSS, host):
 
@@ -283,7 +283,7 @@ def dense_classes(cell, n, q, sector, chunk, nchunks, T, out, reflect=1, check=1
 
 def dense_single(cell, n, q, T_cap, eps_stop, out, labels='0'):
     """ anticoncentration (label 0) + row functionals of one or more labels on
-    the full vector.  labels: comma list, 'dom' = the cell's dominant label. """
+    the full vector.  labels: comma list, 'dom' = the family's dominant label. """
     t0 = time.time()
     ens = ens_of(cell)
     lab = [int(ens.dominant_label(n)) if x == 'dom' else int(x) for x in labels.split(',')]

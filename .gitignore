@@ -24,3 +24,6 @@ _agents/**/*.json
 !families/**/figures/cayley_vs_binary_anti.png
 !docs/*.png
 !docs/*.pdf
+
+# release archives are attached to GitHub releases, not committed
+/dist/

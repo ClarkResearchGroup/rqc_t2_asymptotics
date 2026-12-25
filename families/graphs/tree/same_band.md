@@ -4,7 +4,7 @@ Same operator as same_slowmode.py (Aut(tree)-lumped, all-zero query,
 same-sign, sqrt(pi)-symmetrized), eigsh which='LA', k=24; trivial eigenvalue
 dropped, 23 modes retained per run. Per-mode gap_k=(n-1)(1-lam_k), f_k
 sign-fixed (f_k(0)>=0) and normalized E_pi[f_k^2]=1, w_k=f_k(0)^2,
-L1_k=E_pi|f_k|*|f_k(0)|. Raw: results/same_band/same_band_n{n}_q{q}.json.
+L1_k=E_pi|f_k|*|f_k(0)|. Raw output (not tracked): results/same_band/.
 Wall: 0.1/2.1/11.0 s (n=15/19/23, q=2), 0.1/13.0 s (n=15/23, q=4).
 
 ## (a) Band: |gap_k - mu| <= 0.15, mu=gap_1
@@ -24,8 +24,7 @@ cluster near 0.70-0.78, then denser levels from ~0.85 up. N_band under the
 ## (b) Rank-K reconstruction of anticoncentration T(1e-3)
 
 Solve sum_{k<=K} lam_k^T w_k = 1e-3 (brentq). Exact T from
-results/notions/task2_same_sign_extra.json (all 5 (n,q) present, including
-n=19,q=2).
+`task2_task3_extra.py` (all 5 (n,q) present).
 
 |n|q|exact|K=1|K=2|K=4|K=8|K=16|K=24|
 |-|-|-|-|-|-|-|-|-|
@@ -71,5 +70,5 @@ flatter additive-weak effective amplitude without invoking cancellation.
 Sign caveat: every f_k(0) here is >=0 by the same_slowmode.py sign-fix, so
 these terms are magnitudes and the table is a triangle-inequality bound on
 2*TVD, not a signed sum; the data cannot show cancellation. The bound at
-the measured crossing T=479 is 1.42e-3 vs the 1e-3 target (if the notion's
+the measured crossing T=479 is 1.42e-3 vs the 1e-3 target (if the measure's
 normalization matches this sum), so any cancellation is at most ~30%.

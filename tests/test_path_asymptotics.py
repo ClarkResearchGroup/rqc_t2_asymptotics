@@ -6,12 +6,12 @@ Pins, in order of how much rests on them:
     this is the single fact all three weak rows reduce to;
   * each of the five closed forms by its FLATNESS column, not by its constant,
     because a leading constant can be right while the form is wrong (the
-    `graphs/complete` `b(n)` incident, `auditor_suggestions.md`);
+    `graphs/complete` `b(n)` incident);
   * the two overflow repairs, at the `(n, q)` that used to fail;
   * the `deliverables.amplitudes(..., weak_only=True)` contract -- that the
-    weak cells are reachable at `q = 5, 7` WITHOUT the mixed sector.
+    weak notions are reachable at `q = 5, 7` WITHOUT the mixed sector.
 
-This is also the first test `graphs/path` has (correctness finding F88).
+This is the test file for `graphs/path`.
 """
 import numpy as np
 import pytest
@@ -36,7 +36,7 @@ def test_rho_is_one_over_q_as_an_identity(q):
                                    (8, 5, 1), (7, 7, 0)])
 def test_closed_correlations_match_the_dense_stationary_measure(n, q, p):
     """The one check that would catch a wrong `pi` -- the failure class no
-    structural oracle sees (`_agents/correctness-auditor/notes.md`, C1)."""
+    structural oracle sees."""
     from shared import kernels as K
     from families.graphs.path import spectrum as SP
     idx = SP.parity_index(n, p)
@@ -150,7 +150,7 @@ def test_weak_amplitudes_are_reachable_without_the_mixed_sector(q):
 
 
 def test_mixed_route_reaches_q5_n128_at_all():
-    """The `OverflowError` that made the whole seven-cell call unreachable."""
+    """The `OverflowError` that made the whole seven-notion call unreachable."""
     a = DEL.amplitudes(128, 5)
     assert np.isfinite(a['relative_strong']['A_mixed'])
 

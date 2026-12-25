@@ -38,7 +38,7 @@ about it varies with `T`.
 (3.8x), 13.76 s -> 2.47 s at n=10 (5.6x), ~330 s -> ~65 s at n=12. 90% of
 `notions_at_depth` at n=10 was `np.linalg.eigvals`, called 24 times per `n` to
 produce 2 distinct numbers.
-**Costs:** nothing. See PM `auditor_suggestions.md` SF2 — including the half of
+**Costs:** nothing. See `notes/audits/perfect_matching.md` SF2 — including the half of
 it that is a reporting defect: `cost_gap` currently names 1/13 of the eigensolve.
 
 ### The subdominant modulus in the reversible gauge, matrix-free
@@ -92,7 +92,7 @@ over n+1 representatives` to `5.6e-16` (tvd) / `7.3e-12` (pair). Also
 exact reach from n=8 to n=14. It is **family-specific** — the licence is
 conditional uniformity of the uniform PM measure — and the measured table shows
 the other two layer rules never carried a factorial at all, so there is nothing
-to promote. See `families/perfect_matching/docs/auditor_suggestions.md` SF1 and SF6.
+to promote. See `notes/audits/perfect_matching.md` SF1 and SF6.
 
 ### Layer-rule cost model, so nobody re-measures it
 Depth-1 dense layer build, float64, one sector:

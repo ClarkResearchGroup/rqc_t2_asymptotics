@@ -9,7 +9,7 @@ Every edge, every S, n=4,5,6, full 2^n label space: **max residual = 0**
 (bitwise exact) for `K_e x_S` = the stated mixture on a boundary edge, `x_S`
 otherwise.
 
-The layer-level consequence needs a transpose the task's phrasing skipped:
+The layer-level consequence needs a transpose:
 a coefficient vector c (f=sum c_S x_S) transforms by **P^T**, not P:
 `M @ T^T == T^T @ P^T` (residual 1.1e-16) vs `T^T @ P` (residual 1.6, wrong).
 Standard function/measure duality: matches Claim 2's "c is a LEFT
@@ -17,12 +17,12 @@ eigenvector of P."
 
 ## Claim 2: exact match
 
-lambda_1 from P's transient block matches eigfn_anatomy's stored values to
+lambda_1 from P's transient block matches `exploration/eigfn_anatomy.py`'s stored values to
 6 digits at n=7,11,15; f(b)=Q(S⊆I(b))−phi_0 ∝ direct f_1 to **1e-8–1e-11
 relative deviation** (ARPACK tolerance). Q is positive (min component 0 to
 machine precision), all n.
 
-**Path caveat (found, not assumed):** the path's mirror symmetry makes P's
+**Path caveat:** the path's mirror symmetry makes P's
 top eigenvalue *doubly degenerate* (a "prefix"/"suffix" sub-chain, each
 closed under P); raw ARPACK output is an arbitrary signed mix, not a QSD.
 Fixed by symmetrizing the top-2 eigenvectors via bit-reversal (M's lambda_1
@@ -49,7 +49,7 @@ A(v) = (Q(v∉S) − phi_0)/N · E_pi|f_1|:
 | 7  | 0/1/2   | 0.166/0.242/0.383 | 2.39/3.54/5.67 | 0.87/1.26/1.74 |
 | 15 | 0/1/2/3 | 0.042/0.068/0.141/0.227 | 15.4/24.9/51.7/83.3 | 2.74/3.21/3.95/4.42 |
 
-Matches eigfn_anatomy.md's ln A (0.87/1.27/1.74, 2.74/3.21/3.95/4.42).
+Matches `exploration/eigfn_anatomy.md`'s ln A (0.87/1.27/1.74, 2.74/3.21/3.95/4.42).
 **1/N carries the n-growth**: ln(1/N) rises 3.75→8.18 (Δ4.43) from n=7→15,
 while Q(v∉S) *shrinks* and E_pi|f_1| shrinks mildly (Δln −1.24); phi_0
 barely enters (≪Q(v∉S) always) despite its own steep growth.

@@ -1,11 +1,11 @@
-# Tree additive-strong: a derived, q-dependent heuristic (plain language)
+# Tree additive-strong: a q-dependent heuristic (plain language)
 
-Replaces the old fit `T = (n-1)/mu [ln(1/eps) + a log2 n + c]` with `a, c`
-fitted to three data points. The new statement has no fitted constants; every
-number in it is derived from the model. It comes in two regimes because the
+The statement has no fitted constants. It comes in two regimes because the
 answer depends on whether you send eps to zero first or n to infinity first.
+Values of mu(q) quoted below are finite-size estimates; the limit is
+mu(2) = 0.33777 (`theory.tex`).
 
-## R2: the regime we actually report (n up to ~100, eps ~ 1e-3)
+## R2: the range of the exact data (n up to ~100, eps ~ 1e-3)
 
 Picture the operator error as tracked by the spread of a Pauli operator's
 support outward from a probe site. On any single root-to-leaf path, we can
@@ -59,7 +59,7 @@ left untouched (the "holes"). The amplitude is a specific ratio of statistics of
 distribution (checked to match the exact value at one data point, n=15,
 q=2: 82 vs 83). What's still missing is a closed-form rate at which this
 ratio grows with tree depth. The natural attempt is to keep only hole sets
-with few boundary edges. That was tried (`fewwall.md`): keeping only configurations with up to
+with few boundary edges. That was tried (`exploration/fewwall.md`): keeping only configurations with up to
 four boundary edges reproduces the exact amplitude at n = 7 and 15, but fails
 beyond, because the normalization is carried by mid-size hole sets with many
 boundary edges, exactly the configurations the truncation drops. So the
@@ -71,14 +71,11 @@ q=2 (exact slow-mode amplitudes at n = 7 to 24), not a derivation.
 The walk model (R2) has a decay rate that's too fast (`1 - 2p`, not `mu(q)`)
 to be the true long-run tail — it's a good approximation only until eps gets
 small enough that the true slow spectral mode takes over. At the eps ~ 1e-3
-we actually use, and at n <= 31, R2 is still the right regime: the R1
+of the exact data, and at n <= 31, R2 is still the right regime: the R1
 (spectral) formula, if you use it anyway, already overshoots the exact
 answer by 5% at n=24 and 20% at n=31, because it's extrapolating the true
 asymptotic tail into a regime where the walk's finite-eps behavior still
 dominates.
 
 Everything above concerns the mixed-sector, deepest-leaf argmax; the
-same-sector row is unaffected and unchanged.
-
-
-**Update 2026-09-10.** mu(2) = 0.3392 from the monotone n = 15, 31, 63 sequence (mu_algebraic.md); the 0.336 used above is the n <= 31 plateau. The weak rows and the strong-relative row are now in theory.tex (band picture: same_band.md).
+same-sector row is not covered.

@@ -1,4 +1,4 @@
-"""The five brickwork depth families, both cells: exact data from the compressed
+"""The five brickwork depth families, both families: exact data from the compressed
 `2^(n/2)` pair-label route (n = 18..40) beside the class-reduced matrix-product
 route (approximate, n <= 14), and the diagonal-collapse check.
 
@@ -10,7 +10,7 @@ the odd subsequence -- hollow dots).  Triangles: EXACT, single label 0
 (`single_*.json`, n = 44, 48, 52): anticoncentration, and on the ring also
 relative-weak (label 0 is the ring's leader).  Crosses (faded): APPROXIMATE,
 matrix-product route with rtol 1e-11, `results/tn_classes.json`, n <= 14.
-Additive and measurable coincide (prop:meas at k=2).  The open cell has no
+Additive and measurable coincide (prop:meas at k=2).  The open chain has no
 exact anticoncentration between n = 14 and n = 44.
 MIDDLE -- the same depths as ratios to relative-weak at the same n; a merge is
 a ratio of 1.  Open ratios exist only where an all-label relative-weak exists.
@@ -19,9 +19,10 @@ relative-weak and the max over all 2^n labels of the diagonal, n <= 14.  The
 dotted line is the truncation floor of that route (rtol 1e-11).
 
 Data: `exact_results/compressed/` (globbed; newly merged files are picked up on
-rerun) and both cells' `results/tn_classes.json`.
+rerun) and both families' `results/tn_classes.json`.
 """
 import json
+import os
 
 import numpy as np
 import matplotlib
@@ -136,5 +137,6 @@ axes[2, 0].legend(handles=[
 
 fig.tight_layout()
 out = f'{ROOT}/families/brickwork/figures/tn_brickwork_notions.png'
+os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
 fig.savefig(out, dpi=170)
 print('wrote', out)

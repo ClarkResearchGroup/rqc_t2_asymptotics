@@ -9,21 +9,16 @@
 
 \providecommand{\eps}{\varepsilon}
 
-\title{Prism graphs: additive-strong asymptotics --- derivation in progress}
+\title{Prism graphs: additive-strong asymptotics --- working notes}
 \date{}
 
 \begin{document}
 \maketitle
 
-%% ===================================================================
-%% Status tags per theory/README.md: [GUARD] (cannot fail, regression
-%% only) vs [VERIFIED] (checked against exact numerics). Nothing here
-%% is [DERIVED] yet -- every claim below is read off rank-8 Krylov
-%% eigenvalues and exact dense curves, not proved from the layer rule.
-%% This document records what PATTERN.md 9-25 found this session; it
-%% is explicitly a working draft, not `theory.tex` (the per-family
-%% results skeleton, owned separately, still empty).
-%% ===================================================================
+\noindent These are working notes, not a finished result: nothing here is proved. Every
+statement is read from rank-8 Krylov eigenvalues and exact dense curves. Tags:
+\textbf{[VERIFIED]}, checked against exact numerics; \textbf{[GUARD]}, a regression
+check only.
 
 \section{Scope and order of limits}
 
@@ -133,10 +128,10 @@ In the $m$ variable the empirical constant is $a\approx0.394$ (same),
 $0.390$ (mixed) --- both within $1.5$--$2.5\%$ of $c_q=0.4$, suggestively
 close but with a residual that does not visibly close over the reachable
 range. \textbf{No closed form is verified here; this is the open
-derivation the section title promises and does not deliver.} Escalating to
+derivation.} Escalating to
 larger $m$ (PATTERN 15's prescribed response when nothing legal
 "qualifies") is the natural next step; the $n=22$ run meant to supply that
-point did not finish in this session's time budget.
+point did not finish within its time budget.
 
 \section{Amplitude}
 \label{sec:amplitude}
@@ -182,7 +177,7 @@ confirms a polynomial form specifically. Mixed-sector $A$ \emph{grows}
 fast ($99\to706$, factor $7.1$), qualitatively closer to \texttt{path}'s
 regime, but this is two biased points, not a fit.
 
-\section{Deliverable}
+\section{Resulting depth estimate}
 
 \[
   T(\eps,n) = \frac{\ln(A(n)/\eps)}{\ln(1/\lambda_1(n))}
@@ -199,13 +194,13 @@ exact.
 Handover depth (\texttt{PATTERN.md} item 24), same sector, $n=16$,
 $r=3$: $\ln(\lambda_1/\lambda_4) = \ln(0.946225422/0.930860483) = 0.01633$
 (with $\lambda_4=\texttt{lam[3]}$). $R_3,\eta$ not converted to depth units
-this session --- \textbf{[GUARD]-level only}, the ratio is read straight
+--- \textbf{[GUARD]-level only}, the ratio is read straight
 off the sweep row, no error-bound arithmetic done; flagged open, not
 claimed.
 
 \section*{Open gaps}
 \begin{enumerate}
-\item $n=22$ rank-8 sweep did not finish in 25 minutes (killed); no
+\item The $n=22$ rank-8 sweep did not finish in 25 minutes; there is no
   confirmation the \S\ref{sec:rate} fit constants extrapolate past $n=20$.
 \item The 15\% multiplet-diagnosis threshold (\S\ref{sec:multiplet}) is
   chosen by eye on one dataset, not derived.
@@ -217,7 +212,7 @@ claimed.
 \item Amplitude growth law (polynomial vs.\ exponential) undetermined:
   only 2 usable points per sector, no discriminating power. A third point
   needs a dense exact run past $n=16$ or a lumped-symmetry exact route,
-  neither built this session.
+  neither implemented.
 \item Handover-depth constants ($R_r$, $\eta$) not converted to depth
   units.
 \item Single query label only; mixed-sector truncation drift up to

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-F30's blast radius, measured on this family: does any PM number move?
+The reach of a support-mask defect, measured on this family: does any PM number move?
 
-THE FINDING BEING CHECKED (audit F30, `docs/auditor_suggestions.md`).  The support
-mask in `shared.notions.row_functionals` was `H > SUPPORT_TOL * rowmax` with
+THE DEFECT BEING CHECKED.  A support
+mask of the form `H > SUPPORT_TOL * rowmax` with
 `SUPPORT_TOL = 1e-12`.  The tolerance is relative -- which is what `PATTERN.md`
 section 0.6 item 2 asks for -- but relative to the ROW MAXIMUM, while the thing
 it has to clear is the reference's own DYNAMIC RANGE, which is exponential in
 `n`: `pi_min/pi_max = (q^2-1)^-(n-1)` in the mixed sector, `8^-(n-1)` at
-`q = 3`.  Past the size where those cross, the mask deletes the smallest-`pi`
+`q = 3`.  Past the size where those cross, such a mask deletes the smallest-`pi`
 labels -- and those are exactly the labels where `K/H` is largest, so the max
 is taken over a set that excludes its own argmax.  It under-reports, which is
 the direction that certifies a design that has not been certified.
 
-**THIS FILE DOES NOT PATCH `shared/`.**  The repair there is the shared owner's
-and has landed: `_support_mask` now takes a `reference` declaration and, when
+**THIS FILE DOES NOT PATCH `shared/`.**  The repair is there:
+`_support_mask` in `shared.notions` takes a `reference` declaration and, when
 undeclared, computes BOTH masks and refuses if they differ.  What this file
 does is measure what that repair is worth to this family -- which published
 numbers were exposed, over what range, and by how much they would have moved.
@@ -26,23 +26,23 @@ are closed forms with exact zeros, so `H > 0` is both correct and safe for
 them.  `rows.py` now says so at its call sites rather than relying on the two
 masks happening to agree.
 
-THREE THINGS ARE MEASURED, and the third was not in the finding.
+THREE THINGS ARE MEASURED.
 
 `stage_range`  the dynamic-range table, re-derived here and checked entrywise
                against `shared.kernels.stationary`, plus the first `n` at which
                the old mask bites.  **PM only runs EVEN `n`** -- a perfect
-               matching of `K_n` needs one -- so F30's `n = 15` (`q=3` mixed)
+               matching of `K_n` needs one -- so the crossings at `n = 15` (`q=3` mixed)
                and `n = 27` (`q=2` mixed) are not sizes this family can be at.
                The first PM-legal sizes are `16` and `28`.
 `stage_argmax` where the relative-error max is actually attained, in the
                reference measure.  Measured: at EXACTLY `pi_min`, at every `n`
                and both `q`.  So the first label the old mask deleted was the
-               argmax itself, not a bystander -- the mechanism F30 describes,
+               argmax itself, not a bystander -- the mechanism of the defect,
                with a number on it -- and the under-report is quantified by
                deleting the same shells at sizes we can reach.
 `stage_shell`  the same defect shape in THIS FAMILY'S OWN code, found while
                checking the above, and now repaired.  `lumped.shell_reference`
-               used to form `Pi[C] = m(C) pi(w)` as a product of two floats, and
+               formed as a plain product `Pi[C] = m(C) pi(w)`, where as a product of two floats, and
                `pi(w)` UNDERFLOWS float64 hundreds of sizes before `Pi` does;
                `shell_curve`'s `keep = Pi > 0` then silently dropped the classes
                that underflowed.  At `n = 1024` -- a size `docs/theory/theory.tex` quotes as
@@ -51,7 +51,7 @@ THREE THINGS ARE MEASURED, and the third was not in the finding.
                same expression as one big-integer division (422 of 513 at
                `n = 1024`; the rest are genuinely below the double range, which
                is `SHELL_REFERENCE_COMPLETE_TO`'s business).  This stage keeps
-               the superseded formation alive locally and compares, so the
+               the product formation alive locally and compares, so the
                regression stays visible: **the published curve does not move**,
                `2.2e-16` over `T <= 40` at `n = 200, 512, 1024`.
 """
@@ -115,7 +115,7 @@ def dynamic_range_closed_form(n, q, sector):
 def first_masked_n(q, sector, tol=NO.SUPPORT_TOL, even_only=True):
     """ The smallest `n` at which `H > tol*rowmax` deletes genuine support.
 
-    `even_only` is the PM correction to F30's table: this family has no odd
+    `even_only` is the PM correction to the general table: this family has no odd
     `n`, so an odd crossing size is not a size it can be at.
     """
     n = 4

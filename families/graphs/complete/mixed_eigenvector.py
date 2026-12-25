@@ -85,7 +85,7 @@ projector or on the two canonical members, never on `u_1` and `u_2` separately.
 
 WHAT FALLS OUT, beyond the eigenvector itself:
 
-  * **`additive_strong`'s slope `b(n)`, previously `[F]`** (`additive.py`'s
+  * **`additive_strong`'s slope `b(n)`, not merely `[F]`** (`additive.py`'s
     `eps_a^mixed(T) = lambda_1^T b(n) (T - T_0(n))`).  The two members have
     EQUAL diagonals in the effective `2x2` -- that is the degeneracy identity
     above -- so the pair's splitting is twice the off-diagonal, and `u_bulk`
@@ -105,7 +105,7 @@ WHAT FALLS OUT, beyond the eigenvector itself:
   * `n(1-lambda_j) -> j theta_1 = j 2(q^2-1)/(q^2+1)`, the same ladder as the
     same-sign sector -- **derived here from the mixed chain's own ODE**, with no
     eigenvalue put in and nothing carried across the sectors.
-  * `relative_strong`'s `kappa_q`, previously `[F]` (a decimal recognised at
+  * `relative_strong`'s `kappa_q`, otherwise only `[F]` (a decimal recognised at
     four `q`): the trap direction is `e_{n-1}` only up to a leak into the level
     below, and second-order perturbation theory on the symmetrised gauge gives
 
@@ -411,7 +411,7 @@ def stage_ladder(ns=(64, 128, 256), qs=(2, 3), levels=8, verbose=True):
 
     Also the number `r = 2` needs: the gap below the cut, `lambda_2 -
     lambda_3`, which is `theta_1/n` here -- `Theta(1/n)` and not `Theta(q^-n)`,
-    so the cut falls between distinct levels (`auditor_suggestions.md` F77). """
+    so the cut falls between distinct levels. """
     out = []
     for q in qs:
         th = theta_1(q)

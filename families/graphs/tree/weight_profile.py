@@ -4,9 +4,9 @@
 Is the same-sign slow eigenfunction f_1 (close to) a function of Hamming
 weight W alone -- specifically the linear Krawtchouk mode
 g(W) = (W - n*p1)/sqrt(n*p1*(1-p1)), p1 = (q-1)/(2*q) (site marginal
-P(bit=1); q=2 gives p1=1/4, the task's (W-n/4)/sqrt(3n/16))?
+P(bit=1); q=2 gives p1=1/4, so (W-n/4)/sqrt(3n/16))?
 
-Three parts, see families/graphs/tree/weight_profile.md for results:
+Three parts:
   1. exact f_1 (n=7,11,15, q=2; also q=3 at n=7,11): weight-only and
      linear-mode fractions of E_pi[f_1^2]; profile E_pi[f_1|W] vs the linear
      mode; weak amplitudes f_1(0)^2, f_1(0)*E_pi|f_1|; same for f_2.

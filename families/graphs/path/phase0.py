@@ -26,15 +26,15 @@ layer rule -- an edge-averaged mixture over the same edges".  For
 `perfect_matching` edge-averaging IS the wrong rule.  For `graphs/path` it is
 the RIGHT rule, so that corruption would be a no-op and the stage would pass
 while testing nothing.  The wrong rule on this connectivity is
-`alternating_disjoint` -- `brickwork/open_boundary`, the other cell of
+`alternating_disjoint` -- `brickwork/open_boundary`, the other family of
 `families/README.md`'s grid on the same graph.  So this stage measures exactly
 the same-graph-therefore-same-family error the taxonomy exists to prevent, in
 the direction that is live for this family.
 
 *Recorded as a defect report, not worked around:* Phase 0b names one specific
 corruption ("an edge-averaged mixture over the same edges") rather than the
-general shape ("the layer rule from a different cell on the same connectivity"),
-and the specific one is inert on four of the seven cells.
+general shape ("the layer rule from a different family on the same connectivity"),
+and the specific one is inert on several families.
 
 EXEMPTIONS, written down rather than skipped (`PATTERN.md` rule 17).
 
@@ -282,7 +282,7 @@ def stage_oracles(verbose=True):
             absorb = max(float(np.abs(Kp @ H - H).max()),
                          float(np.abs(H @ Kp - H).max()))
             # T -> infinity gives Haar.  The one habit that would have caught
-            # all four of the auditor's C1 classes: assert the limiting case.
+            # all four known reference-error classes: assert the limiting case.
             # The power comes from the measured mixing time, not from a large
             # round number -- see `limit_tol` for the mechanism and the
             # measurement that forced it.
@@ -307,7 +307,7 @@ def stage_oracles(verbose=True):
             # detailed balance of K^T itself (not of the edge kernel): A6 for
             # THIS family at THIS depth.  `shared.kernels.assert_reversible`
             # takes no n, no layer word and no depth, so it cannot answer this
-            # (audit F21) -- computed here rather than delegated.
+            # -- computed here rather than delegated.
             pis = ([K.stationary(n, q, 'same', p) for p in (0, 1)]
                    if sector == 'same' else [K.stationary(n, q, 'mixed')])
             P5 = np.linalg.matrix_power(Kp, 5)
@@ -378,8 +378,8 @@ def stage_teeth(verbose=True):
                               f'{"CAUGHT" if rec["caught_on_diagonal"] else "MISSED"}')
 
     # A third tooth, for the OTHER gate in this file: the `T -> infinity gives
-    # Haar` check of `stage_oracles`.  The corruption is the auditor's C1
-    # Class 3 -- the trace/stationary measure standing in for the Haar row,
+    # Haar` check of `stage_oracles`.  The corruption is
+    # the trace/stationary measure standing in for the Haar row,
     # which is this project's most-repeated error class (four instances) and
     # which every check on the PROPAGATION passes.  Feeding it here is what
     # turns that check from an assertion into a demonstrated gate.

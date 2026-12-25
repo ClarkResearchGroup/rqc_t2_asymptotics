@@ -1,3 +1,0 @@
-Special instructions for Fable instances (in addition to the global ones in ~/.claude/CLAUDE.md):
-
-* Stream-of-consciousness vs tight documents: It is useful to take notes while you work. It is also useful to have documents which are a compact, up-to-date summary or explanation of something. However, agents tend to mix stream-of-consciousness notes into tight documents. To avoid this, tight documents should be marked with a _tight in the filename, like theory_tight.tex etc. Every significant change or addition to a tight document should be followed by a word count and an editing pass for clarity, compactness, and logical directedness.

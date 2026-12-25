@@ -377,10 +377,10 @@
   },
   "strong_relative": {
    "form": "n",
-   "gates_per_site_leading_coeff": 2.05210313054538,
+   "gates_per_site_leading_coeff": 3.41335450651571,
    "kind": "given",
-   "provenance": "doc: tree/theory.tex l.63, l.438-441: (n-1)/mu [ln(1/eps) + n ln q + ln2 + B_n], amplitude q^n, so ln(q)/mu = 2.052 n gates/site; B_n = O(polylog n) measured (0.53, 2.98, 5.87 at n=7, 15, 31)",
-   "unsure": "ln q / mu = 2.05 n uses amplitude q^n (tree/theory.tex l.438-441, B_n measured polylog). The other columns use a 4^n amplitude (2 ln q / r). Transcribed, not re-derived here."
+   "provenance": "doc: tree/theory.tex sec:relstrong, eq:treerelstrongfixed: amplitude 4^n at the leaf-localised rate nu2, so ln(4)/nu2 = 3.413 n gates/site at fixed eps. Lower bound 3.412 n from families/graphs/tree/subtree_rate.py, upper bound ln(4)/mu = 4.104 n",
+   "unsure": "Value is ln 4 / nu2 at fixed eps, set by modes localised near one leaf; proved only to lie between 3.412 n (confined 31-site subtree, rate evaluated numerically) and ln 4 / mu = 4.104 n. For ln(1/eps) > 2.73 n the slowest mode takes over (rate mu, amplitude 2^n), and that regime describes all exact data (n <= 24 at eps = 1e-3)."
   },
   "weak_additive": {
    "form": "ln n",

@@ -185,8 +185,10 @@ UNSURE = {
         'for the DEEPEST-LEAF row, c_leaf(0) = 7.392 (root probe gives 5.577 -> 8.05 ln n). '
         'Conditional on the window chain; the log correction is open.',
     ('graphs/tree', 'strong_relative'):
-        'ln q / mu = 2.05 n uses amplitude q^n (tree/theory.tex l.438-441, B_n measured polylog). '
-        'The other columns use a 4^n amplitude (2 ln q / r). Transcribed, not re-derived here.',
+        'Value is ln 4 / nu2 at fixed eps, set by modes localised near one leaf; proved only to lie '
+        'between 3.412 n (confined 31-site subtree, rate evaluated numerically) and '
+        'ln 4 / mu = 4.104 n. For ln(1/eps) > 2.73 n the slowest mode takes over (rate mu, '
+        'amplitude 2^n), and that regime describes all exact data (n <= 24 at eps = 1e-3).',
 }
 for (_f, _m) in [k for k in UNSURE if k[1] == 'strong_additive']:
     UNSURE[(_f, 'strong_measurable')] = UNSURE[(_f, _m)]   # measurable = additive (same_as)
@@ -645,7 +647,8 @@ DATA['brickwork/periodic_boundary'] = {
 # docstring does not hold on the tree for weak rows).
 #   anticoncentration = relative_weak: 2.46 (n-1) [ln(n/eps) - 0.54]
 #   additive_weak = measurable_weak:   2.46 (n-1) [ln(sqrt(n)/eps) - 0.49]
-#   strong_relative:  (n-1)/mu [ln(1/eps) + n ln q + ln2 + B_n]
+#   strong_relative:  (n-1)/nu2 * 2 n ln q at fixed eps (leaf-localised modes);
+#                     (n-1)/mu [ln(1/eps) + n ln q + ln2 + B_n] once ln(1/eps) > 2.73 n
 #   strong_additive:  T/(n-1) = c(y) log2 n, eps = n^(-y/ln2)   (R3)
 DATA['graphs/tree'] = {
     'anticoncentration': given(
@@ -669,11 +672,10 @@ DATA['graphs/tree'] = {
         'window chain; log correction and heuristic unreached-subtree argument open'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': given(
-        float(sp.log(2)) / 0.3377740476307, 'n',
-        'doc: tree/theory.tex l.63, l.438-441: (n-1)/mu [ln(1/eps) + n ln q + ln2 + B_n], '
-        'amplitude q^n, so ln(q)/mu = 2.052 n gates/site; B_n = O(polylog n) measured '
-        '(0.53, 2.98, 5.87 at n=7, 15, 31)',
-        check=('expo', 2)),
+        float(sp.log(4)) / 0.4061384068, 'n',
+        'doc: tree/theory.tex sec:relstrong, eq:treerelstrongfixed: amplitude 4^n at the '
+        'leaf-localised rate nu2, so ln(4)/nu2 = 3.413 n gates/site at fixed eps. Lower bound '
+        '3.412 n from families/graphs/tree/subtree_rate.py, upper bound ln(4)/mu = 4.104 n'),
 }
 
 # === graphs/hypercube ============================================================

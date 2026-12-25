@@ -60,7 +60,7 @@ against exact data at $q=3,4,8$. Depths in layers (one layer = one gate).
 \multirow{3}{*}{strong}
   & additive   & \eqref{eq:treeaddstrongR3} (headline), \eqref{eq:treeaddstrongR2}, \eqref{eq:treeaddstrongR1} \\
   & measurable & same as additive \\
-  & relative   & $\frac{n-1}{\mu}\bigl[\ln(1/\eps)+n\ln q+\ln2+B_n\bigr]$, $B_n=O(\mathrm{polylog}\,n)$ \\
+  & relative   & $\dfrac{n-1}{\nu_2}\,2n\ln q\,\bigl(1+o(1)\bigr)=3.41\,n(n-1)$ at fixed $\eps$, \eqref{eq:treerelstrongfixed} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -84,9 +84,11 @@ coincide from $n=16$ on (the shared argmax is the all-zero label pair; at
 $n=12$ a different orbit wins by a hair, \S4). In the weak rows the constants are $1/\nu_2(2)=2.46$, $\nu_2(2)=0.40614$ and
 $\omega_\infty(2)=2.341$ (\S2); they hold along $\eps=n^{-\gamma}$ for
 $\gamma<4.9$ (anticoncentration) and $\gamma<2.5$ (additive), and are
-conditional on the cherry weight $\omega_\infty$ (\S4); in strong-relative, $n\ln q$ is the exact leading term and $B_n$ (measured)
-is the slow-mode normalisation $\ln(1/m_n)$ plus $2\ln Q(v\notin S)$
-(\S\ref{sec:relstrong}).
+conditional on the cherry weight $\omega_\infty$ (\S4). Strong relative
+also changes form with the order of limits: at fixed $\eps$ and large $n$ it
+is set by modes localised near one leaf (rate $\nu_2$, amplitude $q^{2n}$),
+and for $\ln(1/\eps)\gtrsim2.73\,n$ by the slowest mode (rate $\mu$, amplitude
+$q^n$) (\S\ref{sec:relstrong}).
 
 \section{Asymptotic forms in full}
 
@@ -432,8 +434,39 @@ $q$ & $c_{\rm leaf}(0)$ & $c_{\rm leaf}(0.25)$ & $c_{\rm leaf}(0.5)$ & $c_{\rm l
 
 %% Constants: reference/notions.json (being emitted) + working_notes.md
 %% 2026-09-06/09-10 (dual QSD, same_band.md).
-Mixed sector, single-mode regime: the argmax pair is the deepest lone-leaf
-single-zero row read against its own label. The additive-strong $R1$
+Mixed sector; the argmax pair is the deepest lone-leaf single-zero row read
+against its own label. Two classes of mode compete, as in the weak rows.
+
+\paragraph{Fixed $\eps$, $n\to\infty$.} The stationary weight of the label is
+$\pi(b_v)=(q^2-1)/(q^{2n}-1)$. Keep only the histories that never leave one
+complete bottom subtree of $m$ sites containing the leaf. If $\rho_m/(n-1)$ is
+the decay rate per gate of the chain confined to that subtree and $c_m$ the
+squared weight of its principal eigenvector on the leaf, then
+\begin{equation}\label{eq:treerelstronglower}
+  \frac{K^T(b_v,b_v)}{\pi(b_v)}-1\;\ge\;
+  c_m\,\frac{q^{2n}-1}{q^2-1}\Bigl(1-\frac{\rho_m}{n-1}\Bigr)^{T}-1 ,
+\end{equation}
+so $\lim T/n^2\ge2\ln q/\rho_m$ for every fixed $m$. At $q=2$,
+$\rho_m=0.49039,\,0.42624,\,0.40856,\,0.40626$ for $m=3,7,15,31$
+(\texttt{subtree\_rate.py}), approaching the band rate $\nu_2=0.40614$. The
+spectral bound $K^T(b,b)/\pi(b)-1\le\lambda_1^T/\pi(b)$ gives the other side,
+\begin{equation}
+  3.412\le\lim_{n\to\infty}\frac{T}{n^2}\le\frac{2\ln q}{\mu}=4.104
+  \qquad(q=2,\ \text{fixed }\eps).
+\end{equation}
+The best guess is that the localised class sets the depth,
+\begin{equation}\label{eq:treerelstrongfixed}
+  \boxed{\;T(n,q,\eps)\simeq\frac{n-1}{\nu_2}\,2n\ln q
+  \qquad(n\to\infty\text{ at fixed }\eps)\;},
+\end{equation}
+that is $3.41\,n$ gates per site at $q=2$. The subleading terms are not known.
+
+\paragraph{Slowest mode.} The slowest mode has the smaller amplitude
+$\sim q^n$, and takes over once
+$\ln(1/\eps)>n\ln q\,(2\mu-\nu_2)/(\nu_2-\mu)$, which is $2.73\,n$ at $q=2$ (leading
+order in $n$). At $\eps=10^{-3}$ it also describes the exact data, which stop
+at small $n$: at $n=63$ it gives $T/n\approx175$, below the lower bound
+$214$ from \eqref{eq:treerelstronglower}. The additive-strong $R1$
 amplitude's argmax follows this rule on complete trees only: on incomplete
 trees ($n=11,23,24$) it is a shallow-side leaf instead
 (\texttt{mn\_exact\_tight.md}).
@@ -450,7 +483,7 @@ and $N^2=(q^nm_n-1)/(q^{2n}-1)-\phi_0^2$,
 \end{gather}
 The $\ln 2$ comes from the root-swap antisymmetric partner, which is
 degenerate with $f_1$ up to $e^{-\Omega(n)}$ and has equal weight at $b_v$.
-So $n\ln q$ is the exact leading term, and $B_n$ grows only polylogarithmically:
+So $n\ln q$ is the leading term of this mode's amplitude, and $B_n$ grows only polylogarithmically:
 $B_n=0.53,2.98,5.87$ at $n=7,15,31$ ($q=2$; including $\delta_n$, $2\ln f_1-n\ln q=0.69,3.00,5.87$). At $q=3$ and $4$, $B_n$ is linear
 in $\log_2n$ with slope $\approx3.0$ and $3.4$. The earlier ``$\approx1.05n$'' was a fit
 through the origin over a sawtooth of incomplete trees, not a linear
@@ -462,7 +495,7 @@ per decade (single-mode regime).
 \IfFileExists{figures/form_tree_relstrong.png}
   {\includegraphics[width=\linewidth]{form_tree_relstrong.png}}
   {\fbox{pending: form\_tree\_relstrong.png}}
-\caption{Relative strong, $q=2$. \emph{Left:} exact $\delta$ in $2\ln f_1(b_v)=n\ln q+B_n+\delta$ against $2/(q^nm_n)$. \emph{Middle:} exact $T(\eps)$ against \eqref{eq:treerelstrong} in the form $\frac{n-1}{\mu}[\ln\frac1\eps+n\ln q+\ln2+B_n]$ with $B_n$ measured. \emph{Right:} measured $B_n$ against $\log_2n$ (\S4).}
+\caption{Relative strong, $q=2$, slowest-mode regime. \emph{Left:} exact $\delta$ in $2\ln f_1(b_v)=n\ln q+B_n+\delta$ against $2/(q^nm_n)$. \emph{Middle:} exact $T(\eps)$ against \eqref{eq:treerelstrong} in the form $\frac{n-1}{\mu}[\ln\frac1\eps+n\ln q+\ln2+B_n]$ with $B_n$ measured. \emph{Right:} measured $B_n$ against $\log_2n$ (\S4).}
 \label{fig:treerelstrong}
 \end{figure}
 

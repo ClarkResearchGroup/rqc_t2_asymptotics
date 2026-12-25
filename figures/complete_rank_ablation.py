@@ -14,6 +14,7 @@ truncation costs.
 
     python figures/complete_rank_ablation.py
 """
+import os
 import json
 
 import numpy as np
@@ -23,7 +24,7 @@ import matplotlib.pyplot as plt
 
 import figstyle as FS
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = f'{ROOT}/families/graphs/complete/results/rank_ablation.json'
 
 d = json.load(open(RES))

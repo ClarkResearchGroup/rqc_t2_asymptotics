@@ -60,13 +60,14 @@ Sources, and what each accessor below reads from them:
       whenever the argmax site is a shallower leaf (see `rate`/`addstrong`
       table below: argmax_site is 15, not 30, at n=31).
 """
+import os
 import json
 import math
 import sys
 
 import numpy as np
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TREE = f'{ROOT}/families/graphs/tree'
 if TREE not in sys.path:
     sys.path.insert(0, TREE)

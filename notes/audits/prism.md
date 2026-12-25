@@ -19,7 +19,7 @@ Entry format:
 disk (`families/graphs/prism/results/exact_addstrong.json`,
 `families/graphs/lps/results/rank_r_sweep_n{12,16,18,20}__graphs_prism.json`);
 `families/graphs/hypercube/exact_addstrong.py` as the shared script prism's
-own `exact_addstrong.py` reused. `/opt/miniconda3/envs/rqc-t2/bin/python`
+own `exact_addstrong.py` reused. `python`
 (3.14.7, numpy 2.5.2). I did not edit any code; findings only.*
 
 **Bottom line: nothing blocking.** This is the cleanest family review I've

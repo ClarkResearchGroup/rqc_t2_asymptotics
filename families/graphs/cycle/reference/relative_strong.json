@@ -2045,7 +2045,7 @@
  "eps_unit": "eps_r^strong = max over sectors, label pairs of |K^T(b,a)/pi_b(a) - 1|",
  "family": "graphs/cycle",
  "generated_by": "families/graphs/cycle/relative_strong.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "orbit_consequence_tolerance": 1e-08,
  "orbit_mass_correction": {
   "conclusion": "unchanged: the ratio still DECAYS in n and still tends to 0, so relative_strong has no constant-free amplitude on this family and the NOT DETERMINED verdict on the mixed amplitude stands. What does move: the closed value EXCEEDS 1 at n=6 (1.0868), which the r=1 series never did -- legitimate, because cor:orbitupper's unconditional ceiling at r=3 is 3, not 1.",

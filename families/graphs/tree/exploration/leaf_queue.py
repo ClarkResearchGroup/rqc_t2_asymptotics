@@ -5,7 +5,7 @@ import os, sys, subprocess, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import leaf_theory as LT
 HERE = os.path.dirname(os.path.abspath(__file__))
-PY = '/opt/miniconda3/envs/rqc-t2/bin/python'
+PY = sys.executable
 T6 = {2: (33.8, 46.8), 3: (24.9, 32.4), 4: (22.4, 28.5)}      # pilot h=6: t_best(y=.25), t_cover(y=.5)
 BUD = {4: 40, 5: 60, 6: 200, 7: 240, 8: 360, 9: 600, 10: 600, 11: 600}
 NCAP = {4: 4_000_000, 5: 3_000_000}

@@ -32,8 +32,13 @@ def folder_leaves():
     than "has no subdirectories", which stops being true the moment a family
     grows a `reference/` or `results/`.
     """
-    return {str(p.parent.relative_to(FAMILIES))
-            for p in FAMILIES.rglob('theory.tex')}
+    leaves = set()
+    for p in FAMILIES.rglob('theory.tex'):
+        parts = p.parent.relative_to(FAMILIES).parts
+        if 'docs' in parts:             # perfect_matching keeps its documents in docs/
+            parts = parts[:parts.index('docs')]
+        leaves.add('/'.join(parts))
+    return leaves
 
 
 # ---------------------------------------------- the three copies agree

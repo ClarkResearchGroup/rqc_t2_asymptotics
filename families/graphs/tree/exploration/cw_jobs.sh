@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: cw_jobs.sh jobfile nworkers ; each line: q prof tag
 cd "$(dirname "$0")"
-PY=/opt/miniconda3/envs/rqc-t2/bin/python
+PY=python
 TH2="0.250 0.254 0.258 0.262 0.266 0.270 0.274 0.278 0.282 0.286 0.290"
 TH2W="0.250 0.256 0.262 0.268 0.274 0.280 0.286 0.292 0.298 0.304 0.310"
 TH4="0.490 0.4985 0.507 0.5155 0.524 0.5325 0.541 0.5495 0.558 0.5665 0.575"

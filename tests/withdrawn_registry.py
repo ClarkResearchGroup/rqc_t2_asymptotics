@@ -1,5 +1,5 @@
 """
-Parser and scanner for `_agents/withdrawn-claims.md` -- the registry of claims
+Parser and scanner for `notes/withdrawn_claims.md` -- the registry of claims
 this project has withdrawn.
 
 WHY A REGISTRY EXISTS AT ALL.  `PATTERN.md`'s rule 20 says: when you withdraw a
@@ -44,7 +44,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REGISTRY = ROOT/'_agents'/'withdrawn-claims.md'
+REGISTRY = ROOT/'notes'/'withdrawn_claims.md'
 
 #: Text we scan.  JSON is excluded: it is data, and a phrase inside a stored
 #: record is a historical artifact of a run rather than a live claim.
@@ -65,8 +65,8 @@ SKIP_PARTS = ('.git', '.claude', '__pycache__', '.pytest_cache',
 #: than allow-listed, because their counts change whenever the *prose* changes
 #: and a baseline that churns with its own documentation trains people to
 #: re-baseline without reading -- which is how an allow list stops meaning
-#: anything.  Everything else in the tree is scanned, including `_agents/`.
-MECHANISM = ('_agents/withdrawn-claims.md',
+#: anything.  Everything else in the tree is scanned, including `notes/`.
+MECHANISM = ('notes/withdrawn_claims.md',
              'tests/withdrawn_registry.py',
              'tests/test_withdrawn_claims.py')
 
@@ -79,7 +79,7 @@ def normalise(text):
 
     Collapsing newlines is the load-bearing part: every file here is hard
     wrapped, so a phrase splits across lines about as often as not, and a
-    line-oriented grep misses those.  `_agents/correctness-auditor/notes.md`
+    line-oriented grep misses those.  One note
     carried `always\\n**under**-reports` -- wrapped AND emphasised mid-phrase --
     which is exactly the copy a naive scan would have left in place.
     """
@@ -91,7 +91,7 @@ def scan_files(root=None):
     for p in sorted(root.rglob('*')):
         if p.suffix not in SUFFIXES or not p.is_file():
             continue
-        if any(part in SKIP_PARTS for part in p.parts):
+        if any(part in SKIP_PARTS for part in p.relative_to(root).parts):
             continue
         if str(p.relative_to(root)) in MECHANISM:
             continue

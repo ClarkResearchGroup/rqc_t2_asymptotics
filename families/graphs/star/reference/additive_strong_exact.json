@@ -1,0 +1,103 @@
+{
+ "description": "Exact strong-additive crossing depths of the star (gates), extracted from the full notion sweep results/notions_all.json",
+ "curves": [
+  {
+   "additive_strong@0.001": 71.61867848604057,
+   "additive_strong@0.01": 52.54946306545963,
+   "additive_strong@0.1": 33.15122439759752,
+   "n": 6,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 102.50067795175325,
+   "additive_strong@0.01": 76.85346560639046,
+   "additive_strong@0.1": 49.91193492441779,
+   "n": 8,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 134.25880073895013,
+   "additive_strong@0.01": 101.84350763955953,
+   "additive_strong@0.1": 67.67347603406539,
+   "n": 10,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 165.70203625331828,
+   "additive_strong@0.01": 126.69417150093658,
+   "additive_strong@0.1": 85.19965887689189,
+   "n": 12,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 198.363569773018,
+   "additive_strong@0.01": 152.39441901849804,
+   "additive_strong@0.1": 103.58100220928893,
+   "n": 14,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 230.60964945658435,
+   "additive_strong@0.01": 177.91407223454652,
+   "additive_strong@0.1": 121.73344999766731,
+   "n": 16,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 263.8998025271,
+   "additive_strong@0.01": 204.17153019278288,
+   "additive_strong@0.1": 140.60351993341055,
+   "n": 18,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 296.7346083765455,
+   "additive_strong@0.01": 230.2175918089125,
+   "additive_strong@0.1": 159.35838927466358,
+   "n": 20,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 330.4567394546395,
+   "additive_strong@0.01": 256.8972393088944,
+   "additive_strong@0.1": 178.5175321064054,
+   "n": 22,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 363.7554108554636,
+   "additive_strong@0.01": 283.37027171083207,
+   "additive_strong@0.1": 197.77962855807795,
+   "n": 24,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 431.4957740164503,
+   "additive_strong@0.01": 337.2194362148424,
+   "additive_strong@0.1": 236.8981740216567,
+   "n": 28,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 499.8402867998677,
+   "additive_strong@0.01": 391.6592921037262,
+   "additive_strong@0.1": 276.617440438632,
+   "n": 32,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 568.7065785184888,
+   "additive_strong@0.01": 446.6123813497189,
+   "additive_strong@0.1": 316.8313820595431,
+   "n": 36,
+   "q": 2
+  },
+  {
+   "additive_strong@0.001": 638.032707840586,
+   "additive_strong@0.01": 502.047426514251,
+   "additive_strong@0.1": 357.4845036235141,
+   "n": 40,
+   "q": 2
+  }
+ ]
+}

@@ -16,3 +16,11 @@ families/graphs/rank_k_reach*.json
 figures/*.json
 _agents/**/*.json
 /results/overnight_*/
+
+# figures that the .tex documents include, and rendered documents, are tracked
+!families/**/figures/form_*.png
+!families/**/figures/star_tilt.png
+!families/**/figures/tn_brickwork*.png
+!families/**/figures/cayley_vs_binary_anti.png
+!docs/*.png
+!docs/*.pdf

@@ -222,7 +222,7 @@ fixing it — `tests/` is under audit. Reported to `main`.
 
 `environment.yml`'s `rqc-t2` env has not been created (`conda` is not even on
 PATH in an agent shell; `/opt/miniconda3/envs/` has no `rqc-t2`). Running under
-`/opt/miniconda3/envs/qaravan-env/bin/python` — Python 3.12.9, numpy 2.1.3 —
+`python` — Python 3.12.9, numpy 2.1.3 —
 which is what `environment.yml`'s own preamble says every script in this repo
 has been running under, and it clears the stated floors. Recorded so no number
 below is attributed to the pinned env.
@@ -234,7 +234,7 @@ below is attributed to the pinned env.
 nine notions. It passes, and — more usefully — the gate has been shown able to
 fail.**
 
-Everything below ran under `/opt/miniconda3/envs/qaravan-env/bin/python`
+Everything below ran under `python`
 (3.12.9, numpy 2.1.3), not the pinned `rqc-t2` env, which does not exist.
 
 ### What was built (all family-side, all marked for promotion)
@@ -589,7 +589,7 @@ every site. It passes at n=4,6,8, both parities.
 ## 2026-08-29 — Iggy Implementer — Phase 1.3, the lumping; then the ladder; then all nine
 
 Three tasks in one session, each superseding the last by instruction. All
-numbers under `/opt/miniconda3/envs/qaravan-env/bin/python` (3.12.9, numpy
+numbers under `python` (3.12.9, numpy
 2.1.3), same as previous entries. **The machine was reported at load average
 212 for part of this session**; the timings below were taken before that
 report and I have not re-measured them under load.
@@ -926,7 +926,7 @@ is unavailable and the cap has to live inside the process.
 
 ### The pinned interpreter changes the reach numbers materially
 
-`/opt/miniconda3/envs/rqc-t2/bin/python`, 3.14.7 / numpy 2.5.2. Values first:
+`python`, 3.14.7 / numpy 2.5.2. Values first:
 **n=8, all nine notions, agrees with the qaravan-env run to 3.6e-5**, which is
 exactly the 5-significant-figure precision I quoted. Same numbers, different
 speed.
@@ -989,7 +989,7 @@ worked around.
 ---
 ## 2026-08-29 — Iggy Implementer — SP1a: the n=8 -> n=14 unlock, all nine notions
 
-All numbers under the pinned `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7,
+All numbers under the pinned `python` (3.14.7,
 numpy 2.5.2). Suite before and after: 201 passed, 4 skipped.
 
 ### Headline
@@ -1628,7 +1628,7 @@ is the argument for the standing rule, met in the wild.
 Same-day, same family, **parallel session**: `535a4a4` landed the three repairs
 using `lamstar.py` / `residuals.py` / `support_audit.py` as I wrote them plus a
 `stage_additive` I did not. This entry is only what is *not* in that commit's
-notes. All numbers under `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7,
+notes. All numbers under `python` (3.14.7,
 numpy 2.5.2).
 
 ### 1. F30's blast radius is NOT empty — it lands in `lumped.py`, from underflow

@@ -18,7 +18,7 @@ Entry format:
 `results/exact_dense/*_n{4,8,16}.json`, `spectrum.py` + `results/spectrum.json`,
 the coordinator's diff to `families/graphs/cycle/exact_dense.py`, and
 `cluster/tasks_graphs/hypercube_dense.txt`. Interpreter
-`/opt/miniconda3/envs/rqc-t2/bin/python`. All my scripts are in the session
+`python`. All my scripts are in the session
 scratchpad `audit/` (not in the repo). I edited no code. The n=32 jobs were not
 touched.*
 
@@ -2247,7 +2247,7 @@ C₅[s]'s last Richardson steps drift by 1e-4 from truncation error, which grows
 - `theory_working_notes.tex` `sec:hcperron` (l.1319–1453), and `sec:hcamp`, `sec:hcladder` where it corrects them;
 - `amplitude_perron.py` and `results/amplitude_perron.json`.
 
-Scratch: `/private/tmp/claude-501/-Users-danielbelkin-vibecoding-rqc-t2-asymptotics/02a934f1-3d4c-4d8d-b219-2033ed843cbb/scratchpad/audit/amp/`. All code there is mine. It reads the stored Aut-lumped chains in `results/lumped_aut/` and the JSONs. No stage was run and nothing was merged. I edited nothing except this file. Per the brief I did not touch `notes.md` or `TASKS.md`, so **nobody is notified by this entry; the Manager must file the follow-up.***
+Scratch: `scratch/scratchpad/audit/amp/`. All code there is mine. It reads the stored Aut-lumped chains in `results/lumped_aut/` and the JSONs. No stage was run and nothing was merged. I edited nothing except this file. Per the brief I did not touch `notes.md` or `TASKS.md`, so **nobody is notified by this entry; the Manager must file the follow-up.***
 
 **Verdict: the theorems stand; the row statuses built on them do not, as written.**
 - **Correct, proof read step by step and numbers reproduced:** `thm:glamp` (i)–(iv), `lem:glduality`, `prop:glsigned`, `prop:glmirror`, `cor:glwilson`, `prop:glsuper`, `cor:glstrongrel`. So c₁(0)/n → 3/4, A_L1/√n → 0.691, θ → 1 and the two-sided strong-relative row are right, [D]. The 1/m coefficients are right, [D, formal]. I found no error in any of them.
@@ -2424,7 +2424,7 @@ The bound is below 2.4 only at m = 11..14. The exact value also violates it: T_d
 - `theory_working_notes.tex` `sec:hctunnel` (l.1470–1587);
 - `tunnelling.py` (all stages read), `results/tunnelling.json`.
 
-Scratch: `/private/tmp/claude-501/-Users-danielbelkin-vibecoding-rqc-t2-asymptotics/02a934f1-3d4c-4d8d-b219-2033ed843cbb/scratchpad/audit/tun/`. All code there is mine. Where it calls `tunnelling.py` kernels it does so read-only: nothing was merged into the JSON. Every run was under 120 s, ≤ 4 processes. I edited nothing except this file. Per the brief I did not touch `notes.md` or `TASKS.md`, so **nobody is notified by this entry; the Manager must file the follow-up.***
+Scratch: `scratch/scratchpad/audit/tun/`. All code there is mine. Where it calls `tunnelling.py` kernels it does so read-only: nothing was merged into the JSON. Every run was under 120 s, ≤ 4 processes. I edited nothing except this file. Per the brief I did not touch `notes.md` or `TASKS.md`, so **nobody is notified by this entry; the Manager must file the follow-up.***
 
 **Verdict: every exact statement holds. I found no wrong theorem, power or constant. The evidence around them is weaker than stated in four places, and in one direction it is stronger than the Theorist knew.**
 - **Reproduced by independent code, all subsets, no project code:** `lem:glbiased`, `prop:glsecular` (a), (b), (c) at both tops, `prop:glknpair` with each intermediate constant of its proof, `prop:glwalker`'s depths with my own mixed chain, C = 0.48075, the Wronskian, the duality (by hand), the first-moment constants.

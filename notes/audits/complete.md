@@ -153,7 +153,7 @@ given and are *corroborated* by, not derived from, the table above.
 
 # Review C20 — 2026-08-30, Adam Auditor
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Dense `2^n` route, same-sign, closed-form reference; readout gated bitwise
 (`0.000e+00`) against `shared.notions.anticoncentration` and
 `shared.notions.relative_error(..., strong=False)` before use.*
@@ -229,7 +229,7 @@ regime at `q=3`.
 
 # Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Two routes: the full `2^n` mixed chain from `shared.kernels.apply_layer`, and
 this family's own `chains.orbit_transition(n, n-1, q, 'mixed')` for the
 `2n`-state chain `cluster_amplitude` actually runs on. I changed no code.*
@@ -352,7 +352,7 @@ fix; everything under `families/graphs/complete/*.py` and `README.md` is done.
 
 # SP-C1, 2026-09-02 — the reach of the LABEL SEARCH, which is the only wall this family has left
 
-*Sammy Speedster (speed auditor). Conditions: `/opt/miniconda3/envs/rqc-t2/bin/python`
+*Sammy Speedster (speed auditor). Conditions: `python`
 3.14.7, numpy 2.5.2, Apple M2, 8 cores, 24 GiB physical, ~7.3 GiB available.
 **Load average 2.2–8.7 across the pass, typically 3–6; nothing here was taken
 at load 200.** Other agents were live on the box for the second half, so the
@@ -674,7 +674,7 @@ not read it as covering the strong notions.
 
 # Review C27 — 2026-09-02, Adam Auditor (the conditionality registry)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Assignment: build a per-family, per-notion registry of what each published
 number rests on. The registry is `CONDITIONALITY.md` at the repo root. Two
 findings on this family, both about the MARGIN rather than the claim, and both

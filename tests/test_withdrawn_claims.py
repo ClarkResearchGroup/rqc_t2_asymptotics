@@ -9,7 +9,7 @@ document, in two family modules' docstrings, and in a place where it was the
 stated reason for making a gate optional -- one at a time, always by someone
 tripping over it while doing something else.
 
-READ `tests/withdrawn_registry.py` AND `_agents/withdrawn-claims.md` BEFORE
+READ `tests/withdrawn_registry.py` AND `notes/withdrawn_claims.md` BEFORE
 TRUSTING A GREEN RUN.  This checks for NEW copies.  It cannot distinguish an
 occurrence that asserts a withdrawn claim from one that records the withdrawal,
 because they are the same bytes, and it must not be made strict enough to stop
@@ -87,7 +87,7 @@ def test_no_new_copies_of_a_withdrawn_claim(claim):
               'another clause\n  (`dependents: '
             + claim['dependents'] + '`) rather than deleting it with the '
               'reason.\n  If you deliberately wrote a NEW note recording the '
-              'history, add an\n  `allow:` line to `_agents/withdrawn-claims.md`'
+              'history, add an\n  `allow:` line to `notes/withdrawn_claims.md`'
               ' -- one line, and the\n  friction is the point.')
 
 

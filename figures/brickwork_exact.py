@@ -29,7 +29,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, f'{ROOT}/figures')
 from shared.solvers import depth_to_reach                           # noqa: E402

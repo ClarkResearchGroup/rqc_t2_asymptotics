@@ -27,7 +27,7 @@ No findings yet.
 
 # Review C20 — 2026-08-30, Adam Auditor
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Dense `2^n` route, same-sign, closed-form reference. My readout was gated
 bitwise (`0.000e+00` relative disagreement) against
 `shared.notions.anticoncentration` and
@@ -118,7 +118,7 @@ is not a merge. That is recorded with the table.
 
 # Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Kernels built from `shared.kernels.apply_layer` only; no family spectral module
 imported, so nothing below inherits `spectrum.py`'s closed form. I changed no
 code. Reading `226d7b1` as the current state.*
@@ -377,7 +377,7 @@ falling), and it is wrong in principle for the mixed sectors of
 
 # Review SP-K — 2026-09-02, Sammy Speedster (speed audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2),
+*Interpreter `python` (3.14.7, numpy 2.5.2),
 Apple M2, 24 GiB. **Load at measurement is recorded on every row and in every
 `reach` JSON record**: the `k = 40` rows were taken at load 4.1–6.8, the
 `k = 80` rows at load 11–16 (other agents arrived mid-pass) and the `path`

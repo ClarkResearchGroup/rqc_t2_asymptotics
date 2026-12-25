@@ -5,12 +5,14 @@ sampled -- and the point being made is precisely that the curve is FLAT AT 1
 exactly where pi puts its mass, which is why an L2 test cannot see the thing the
 amplitude is read from.  That is what the picture shows and a number cannot.
 """
+import os
 import sys
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-sys.path.insert(0, '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 from families.graphs.star import eigenvector as EV
 
 # Stacked, not side-by-side: theory.tex sets this at page width, and two
@@ -68,6 +70,6 @@ fig.suptitle('The star eigenvector is the degree-1 Krawtchouk mode times a '
              r'blind to it; the amplitudes read $\Psi$ at $y=0$ and $y=1$.',
              fontsize=10.5)
 fig.tight_layout(rect=[0, 0, 1, 0.945])
-fig.savefig('/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/star/figures/'
-            'star_tilt.png', dpi=155)
+fig.savefig(os.path.join(ROOT, 'families/graphs/star/figures', 'star_tilt.png'),
+            dpi=155)
 print('written', worst)

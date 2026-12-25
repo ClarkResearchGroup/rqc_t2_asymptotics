@@ -16,7 +16,7 @@ Entry format:
 
 Scope: `ensemble.py`, `lumped.py`, `exact_addstrong.py`, `README.md`,
 `working_notes.md`, `tests/test_clique_path_ensemble.py`, registry cell,
-`results/*.json`. Interpreter: `/opt/miniconda3/envs/rqc-t2/bin/python`
+`results/*.json`. Interpreter: `python`
 (numpy). Independently re-derived `_build_T_intra` (hypergeometric,
 draw-without-replacement) and `_build_joint` (independent-Bernoulli,
 two-pool) from scratch against `shared.kernels.edge_kernel`, matched to

@@ -138,7 +138,7 @@ able to fail — swapping the two multiplicity labels takes the classifier from
 
 # Review C20 — 2026-08-30, Adam Auditor — the anticoncentration/relative_weak merge, and the star's parity behaviour
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Every number below is from the dense `2^n` route, same-sign, gated bitwise
 (`0.000e+00` relative disagreement) against `shared.notions.anticoncentration`
 and `shared.notions.relative_error(..., strong=False)` before any claim is made
@@ -545,7 +545,7 @@ removing them would falsify the record rather than fix it.
 
 # Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Mixed-sector kernel built from `shared.kernels.apply_layer` over this family's
 `n-1` single-spoke gate sets, all-ones label deleted, symmetrised as
 `sign(K) sqrt(K K^T)`. Gated against `theory/convergence_reductions.tex`

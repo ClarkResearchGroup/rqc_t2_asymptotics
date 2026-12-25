@@ -27,7 +27,7 @@ No findings yet.
 
 # Review C20 — 2026-08-30, Adam Auditor
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Dense `2^n` route, same-sign, closed-form reference; readout gated bitwise
 (`0.000e+00` relative disagreement) against `shared.notions.anticoncentration`
 and `shared.notions.relative_error(..., strong=False)`.*
@@ -107,7 +107,7 @@ reported to the Manager, whose file it is.
 
 # Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Kernel from `shared.kernels.apply_layer` over the `n-1` single-edge gate sets;
 mixed block is the `2^n - 1` live labels; symmetrised as `sign(K) sqrt(K K^T)`.
 I changed no code.*
@@ -220,7 +220,7 @@ in production. The isospectrality itself remains checked to `n = 12`.
 
 # Review C25 — 2026-09-01, Adam Auditor (the path column)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python`. **Every number below comes
+*Interpreter `python`. **Every number below comes
 from a chain I built myself**: my own edge list `[(i,i+1) for i in range(n-1)]`,
 my own uniform mixture over the `n-1` single-edge gate sets, my own parity
 blocks, my own stationary measures, my own `E_pi[raw^2]` transfer matrix.
@@ -656,7 +656,7 @@ block the unit eigenvalue is simple."*
 
 # Review SP-K — 2026-09-02, Sammy Speedster (speed audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2),
+*Interpreter `python` (3.14.7, numpy 2.5.2),
 Apple M2, 24 GiB. **Every timing below was taken at 1-minute load average
 4.1–5.9**, i.e. not under the load-200 contention this box has seen; each
 `reach` record carries its own `load_at_start`. New code:

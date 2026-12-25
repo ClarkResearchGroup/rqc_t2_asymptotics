@@ -39,13 +39,14 @@ own docstring before drawing anything else from this row.
 
 Run this file to print the table of residuals against the boxed forms.
 """
+import os
 import json
 import math
 import sys
 
 import numpy as np
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = f'{ROOT}/families/graphs/complete/reference'
 
 if ROOT not in sys.path:

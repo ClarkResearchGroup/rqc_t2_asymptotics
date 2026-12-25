@@ -67,17 +67,12 @@ status: enforced
 pattern: always under-?reports
 replaced_by: the direction is a property of WHICH corruption, not of the class. Density coordinates (per-representative values summed with no reweighting, every class term divided by m(C)) always UNDER-report - measured 21/21 at n=4,6,8, ratio 0.155-0.762. Mass coordinates (m dropped from the reference only, then renormalised - phase13's C1/C3, and what star and complete measured) always OVER-report - 21/21, ratio 4.0-31.5. The two differ by exactly m(C).
 dependents: re-grounded
-allow: _agents/planner/PATTERN-archive-2026-09-01.md 3 history
-allow: _agents/TASKS.md 9 history
-allow: _agents/correctness-auditor/notes.md 4 retraction
-allow: _agents/speed-auditor/notes.md 2 history
-allow: _agents/theorist/log.md 1 live WC1-a
 allow: theory/epsilon_scaling.tex 1 retraction
-allow: families/graphs/complete/auditor_suggestions.md 1 retraction
+allow: notes/audits/complete.md 1 retraction
 allow: families/graphs/complete/chains.py 1 retraction
 allow: families/graphs/complete/working_notes.md 1 retraction
-allow: families/perfect_matching/auditor_suggestions.md 6 retraction
-allow: families/perfect_matching/formulas.md 1 live WC1-b
+allow: notes/audits/perfect_matching.md 6 retraction
+allow: families/perfect_matching/docs/formulas.md 1 live WC1-b
 allow: families/perfect_matching/lumped.py 1 live WC1-c
 allow: families/perfect_matching/phase13.py 1 live WC1-d
 allow: theory/convergence_reductions.tex 1 live WC1-e
@@ -121,11 +116,9 @@ status: enforced
 pattern: answer wall is later|later than the support[- ]set
 replaced_by: never EARLIER, and the gap belongs to the reference's COORDINATES. On a per-label reference the two walls coincide (mixed) or differ by one (same-sign, from the parity restriction), because the pair functional's argmax is the row's own home label and the mask cuts on that label's own ratio. On a class-mass reference the multiplicity moves the argmax's class off the bottom of the spectrum and they separate (24 -> 105 on graphs/complete). Bounded to SUPPORT_TOL: the absolute masks cut on magnitude, not on pi/pi_max, and the coincidence would need re-arguing for them.
 dependents: re-grounded
-allow: _agents/planner/PATTERN-archive-2026-09-01.md 1 history
-allow: _agents/TASKS.md 5 history
-allow: families/graphs/complete/auditor_suggestions.md 1 retraction
+allow: notes/audits/complete.md 1 retraction
 allow: families/graphs/complete/working_notes.md 1 history
-allow: families/perfect_matching/auditor_suggestions.md 2 retraction
+allow: notes/audits/perfect_matching.md 2 retraction
 ```
 
 Measured in finding F36: `q=3` mixed, `SUPPORT_TOL`, answer wall `= 15 =`
@@ -173,7 +166,6 @@ status: enforced
 pattern: every fixed graph in our taxonomy has neither|no fixed graph in our taxonomy lumps
 replaced_by: partitions that buy REACH need a large group, but a small-index symmetry lumping may still exist and must be looked for per family - the path's reflection lumping is the refuting measurement.
 dependents: re-grounded
-allow: _agents/TASKS.md 1 history
 allow: theory/convergence_reductions.tex 1 retraction
 ```
 
@@ -222,7 +214,6 @@ pattern: the same-sign weak row (?:uses|needs) (?:the same closure|no)|it needs 
 replaced_by: the same-sign row carries the notion's 2 as well, measured at n = 8..512 and q = 2,3: amplitude/(2 sqrt(gamma n / 2pi)) = 0.479, 0.797, 0.954, 0.974, 0.986, 0.993, 0.9965. The n=8 datum that supported the refutation is a one-size coincidence, 0.479 x 2 = 0.958. The factor 1.977 IS the notion's 2.
 dependents: re-grounded
 allow: theory/epsilon_scaling.tex 1 retraction
-allow: _agents/fable/t23/README.md 1 history
 ```
 
 Withdrawn by T24 (`theory/epsilon_scaling.tex` sec:retractions R2,
@@ -281,7 +272,6 @@ status: enforced
 pattern: h *= *n ?/ ?4 ?\+ ?1
 replaced_by: the mixed-sector ADDITIVE argmax on graphs/complete is h = n-1 -- the SAME query weight the relative readout picks -- at every depth from T=2, tie count 1 in query weights (n labels), q=2 and q=3, n=4..64. The n/4+1 table was read off phase1.sweep_n's PADDED array: each row stops at eps_r < 1e-5 and is then held constant, so at the mixed-sector depth where eps_r = 1e-2 (T ~ n^2 there) the frozen light rows overtake the live heavy one. Measured against the unpadded truth at the same depths: wrong by 5.29e3 / 9.81e3 / 2.53e4 at n = 20 / 24 / 32.
 dependents: deleted
-allow: _agents/TASKS.md 1 live WC8-a
 allow: families/graphs/complete/README.md 2 retraction
 allow: families/graphs/complete/additive.py 3 retraction
 allow: families/graphs/complete/phase1.py 1 retraction

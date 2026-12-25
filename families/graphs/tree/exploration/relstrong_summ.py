@@ -1,5 +1,7 @@
+import os
 import json,numpy as np,os
-H='/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/tree/results/relstrong/'
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+H=os.path.join(ROOT, 'families/graphs/tree/results/relstrong/')
 for n in range(3,17):
     p=H+f'exact_n{n}.json'
     if not os.path.exists(p): continue

@@ -1,6 +1,8 @@
 """Assemble the identity table: 2 ln f1(b_v) = n ln2 + ln(1/m_n) + 2 ln Qhat_v + delta  (q=2, deepest/argmax leaf v), plus pair term and measured lnA."""
+import os
 import json,os,numpy as np
-H='/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/tree/'; R=H+'results/relstrong/'
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+H=os.path.join(ROOT, 'families/graphs/tree/'); R=H+'results/relstrong/'
 tab=json.load(open(R+'lnA_table.json'))
 L2=np.log(2.0); rows=[]
 for n in range(7,17):

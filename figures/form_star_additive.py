@@ -22,6 +22,7 @@ O(n^-2) gap shift runs the prediction long).
 
 Data: results/additive.json (D_amplitude, I_recorded).  No re-run required.
 """
+import os
 import json
 
 import numpy as np
@@ -29,7 +30,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 add = json.load(open(f'{ROOT}/families/graphs/star/results/additive.json'))
 CF = add['closed_forms']
 

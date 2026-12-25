@@ -38,6 +38,7 @@ WHERE THIS FAMILY'S FIGURES DEPART FROM `perfect_matching`'s, AND WHY.
   read as a failing form if drawn as a closing residual. The flatness
   diagnostic is what \\S2.4 is established by.
 """
+import os
 import math
 
 import numpy as np
@@ -50,7 +51,7 @@ from matplotlib.patches import Patch
 import complete_series as S
 import figstyle as FS
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGSIZE = (11.6, 4.5)
 DPI = 170
 

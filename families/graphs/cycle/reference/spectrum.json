@@ -222,7 +222,7 @@
   }
  ],
  "generated_by": "families/graphs/cycle/spectrum.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "passed": true,
  "spectrum": [
   {

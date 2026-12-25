@@ -27,7 +27,7 @@ No findings yet.
 
 # Review C20 — 2026-08-30, Adam Auditor
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Dense `2^n` route through `families.brickwork.cycle_driver.apply_cycle`,
 same-sign, closed-form reference; readout gated bitwise (`0.000e+00`) against
 `shared.notions`.*
@@ -86,7 +86,7 @@ states; filed to the Manager, whose file that is, not as a defect in this one.
 
 # Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 The spectral object is the **period** operator (even layer then odd layer,
 `ensemble.layers(n)`'s cycle applied through `shared.kernels.apply_layer`), not
 a single layer. It is not reversible, so `np.linalg.eigvals` on the stochastic

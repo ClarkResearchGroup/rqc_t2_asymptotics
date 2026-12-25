@@ -10,7 +10,7 @@
  "cost_seconds": 11.821,
  "family": "graphs/cycle",
  "generated_by": "families/graphs/cycle/curve.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "passed": true,
  "rows": [
   {

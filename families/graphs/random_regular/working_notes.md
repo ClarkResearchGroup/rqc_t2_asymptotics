@@ -14,7 +14,7 @@ immediately**: `"You've hit your session limit · resets 10:40pm
 (America/New_York)"` -- a quota, not a crash or a bug. So the actual
 candidate methods were never built or compared; only the survey/verification
 groundwork exists. All of it lived only in ephemeral scratch
-(`/private/tmp/claude-501/-Users-danielbelkin-vibecoding-rqc-t2-asymptotics/
+(`scratch/
 a9c69608-bb5a-4c7b-9519-9755d0fb6682/scratchpad/approx30/`, plus the workflow's
 own structured output at `.../tasks/wnackpavy.output`) and was transcribed
 here from that scratch before it could be lost. **The Prototype phase has not

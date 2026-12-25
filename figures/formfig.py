@@ -1,6 +1,8 @@
+import os
 import json, math, numpy as np, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-J='/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/star/results/amplitude.json'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+J=os.path.join(ROOT, 'families/graphs/star/results/amplitude.json')
 d=json.load(open(J))
 cols={2:'#1f4e79',3:'#c00000'}
 fig,ax=plt.subplots(figsize=(7.4,4.7))

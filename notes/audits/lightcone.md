@@ -16,7 +16,7 @@ Entry format:
 
 *Scope: commit `7795aaa` — `families/graphs/lightcone/lightcone_cover.py`,
 `analyze.py`, `README.md`, and `results/lightcone_cover.json` (gitignored,
-present on disk). `/opt/miniconda3/envs/rqc-t2/bin/python` (numpy 2.5.2). I
+present on disk). `python` (numpy 2.5.2). I
 did not edit any code; findings only.*
 
 ### [correctness] F-lc-1 — `random_regular` is treated as vertex-transitive; it is not, and the family's own docs say so — APPLIED

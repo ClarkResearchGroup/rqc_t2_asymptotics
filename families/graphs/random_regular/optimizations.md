@@ -34,7 +34,7 @@ still not applied — numba is still not installed.
 *Scope: `exact_addstrong.py` (both the fixed-probe/site-sweep route in `main()`
 and `--maxsite`), the shared chain `SV.exact_l1_curve` / `SV.layer_matvec` /
 `K.apply_layer` / `K._spread`. Env: M2, 8 cores, load 3.2–9.8 throughout (not
-contended). Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python`. Nothing
+contended). Interpreter `python`. Nothing
 below was applied — diffs are proposals for the implementer.*
 
 **Profile.** cProfile at n=16 mixed (297 layers): 95.6% of wall inside

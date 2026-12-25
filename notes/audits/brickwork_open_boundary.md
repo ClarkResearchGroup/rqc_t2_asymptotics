@@ -27,7 +27,7 @@ No findings yet.
 
 # Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 The spectral object here is the **period** operator — one even layer followed by
 one odd layer, applied through `shared.kernels.apply_layer` twice over
 `ensemble.layers(n)`'s cycle — not a single layer, because this family's

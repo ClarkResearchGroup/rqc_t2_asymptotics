@@ -20,6 +20,7 @@ error at the same `eps` and the same row, per `(sector, n)`.
 
     python figures/path_rank_r.py
 """
+import os
 import json
 
 import numpy as np
@@ -30,7 +31,7 @@ from matplotlib.lines import Line2D
 
 import figstyle as FS
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = f'{ROOT}/families/graphs/path/results'
 
 sweep = json.load(open(f'{RES}/rank_r_ablation__sweep.json'))['rows']

@@ -273,7 +273,7 @@ module docstring.
 progress; the version audited below is the one on disk as of 11:46, i.e.
 the version behind `results/pattern_series.json`/`pattern_report_tight.md`,
 generated with `k=16, m=64`). Interpreter:
-`/opt/miniconda3/envs/rqc-t2/bin/python`.*
+`python`.*
 
 ### [correctness] F-tree-4 — spectral.py's row/column convention and mode expansion VERIFIED, no finding, recorded so it is not re-derived
 
@@ -539,7 +539,7 @@ Minor, not a numeric bug: `notions_run.py`'s `_log_interp` (and the identical co
 
 ### [correctness] F-tree-10 — theory.tex number-level audit: two numbers wrong/stale, one internally contradictory, rest traceable — ranked
 
-**Scope.** Compiled `theory.tex` with `/opt/miniconda3/envs/rqc-t2/bin/tectonic` (succeeds). Traced every §1/§2 constant to `reference/{mu_series,addstrong,walk_fpp,spectral,notions}.json` and the named `.md` files.
+**Scope.** Compiled `theory.tex` with `tectonic` (succeeds). Traced every §1/§2 constant to `reference/{mu_series,addstrong,walk_fpp,spectral,notions}.json` and the named `.md` files.
 
 **1. (highest — changes a quoted number) `C_a≈5.4` is presented as an n-independent constant; the source data it cites shows it is not, and no field named `C_a` with value 5.4 exists anywhere.** §1's table and eq. `treeantiweak`'s box define `C_a(n,q) := sum_{k in band} f_k(0)^2` and then quote "`C_a≈5.4`" as if a single number. But `reference/notions.json`'s own `derived[].A_eff.anticoncentration` at q=2 runs 1.40 (n=7) → 2.64 (n=11) → 3.76 (n=15) → 4.71 (n=23) → 5.73 (n=31), and §4 itself fits this as `A_eff(n)≈0.146n+1.35` (n=11–31) — linearly growing, unbounded, not a plateau. `5.4` is simply the value near n=24–27, not an asymptotic constant; quoting it as `C_a≈5.4` in §1/§2 without the n-dependence misstates the functional form of the boxed formula itself (the amplitude belongs inside a `ln(0.146n+1.35)`-type term, not as a bare `ln C_a`). Also a `STYLE_RESULTS.md` "emit, don't type" violation: no `reference/*.json` field is named/valued `C_a=5.4`; it was hand-typed, matching same_band.md's unrelated "mode 5 carries 5.4x" figure only by coincidence of digits.
 

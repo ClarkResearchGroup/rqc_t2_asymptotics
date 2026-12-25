@@ -326,7 +326,7 @@
  "cost_seconds": 24.819,
  "family": "graphs/cycle",
  "generated_by": "families/graphs/cycle/amplitude.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "passed": true,
  "sector": "same",
  "selection": [

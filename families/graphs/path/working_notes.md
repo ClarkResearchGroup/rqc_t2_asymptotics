@@ -26,7 +26,7 @@ relative-error readout — `pi` must also be constant on classes — and that
 `graphs/path` is not exchangeable, so its lumping will be a different object.
 That turned out to be right, and the shape of the difference is the finding.
 
-All numbers below: `/opt/miniconda3/envs/rqc-t2/bin/python`, 2026-08-29, machine
+All numbers below: `python`, 2026-08-29, machine
 otherwise idle-ish, single process, every probe < 2 s. Probes were throwaway
 scripts in the session scratchpad (nothing in the repo reads them); the family
 code that reproduces these numbers is the next commit's job. **These are
@@ -440,7 +440,7 @@ than the whole story.
 
 `families/graphs/path/phase0.py`, record in `reference/phase0.json`. 36.2 s
 against a predicted 38.6 s (ratio 0.94). Interpreter
-`/opt/miniconda3/envs/rqc-t2/bin/python`.
+`python`.
 
 **Phase 0 — production vs the independent construction** (`tests/test_independent_kernel.py`,
 which is family-general and takes a `gatesets` mixture, so no second oracle was
@@ -1004,7 +1004,7 @@ this pass are its first consumers.
 
 ## Exploratory measurements taken before any module was written
 
-All at `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2), dense
+All at `python` (3.14.7, numpy 2.5.2), dense
 `2^n` route, `shared.kernels.apply_layer` over `ensemble.layers(n)`.
 
 1. **Closed-form block spectrum re-gated.** One same-sign parity block's

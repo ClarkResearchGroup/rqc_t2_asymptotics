@@ -48,6 +48,7 @@ EPISTEMIC STATUS, PER FIGURE (also stated in each function's own docstring):
                         form-vs-exact residual; it is the gap between
                         these two exact-ish quantities (see docstring).
 """
+import os
 import math
 
 import numpy as np
@@ -60,7 +61,7 @@ from matplotlib.lines import Line2D
 import tree_series as S
 import figstyle as FS
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGSIZE = (11.6, 4.5)
 DPI = 170
 

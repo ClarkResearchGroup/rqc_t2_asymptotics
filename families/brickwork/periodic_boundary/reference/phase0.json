@@ -206,7 +206,7 @@
   }
  ],
  "generated_by": "families/brickwork/periodic_boundary/phase0.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "layer_rule": "alternating_disjoint",
  "notions": [
   {

@@ -44,6 +44,7 @@ depth to eps = 1e-6, both cells (left axis; crosses/lines TN, dots exact), and
 the TN route's peak MPS bond (right axis, dashed, approximate route only).
 Exact files are globbed, so newly merged sizes appear on rerun.
 """
+import os
 import json
 import sys
 
@@ -54,7 +55,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import figstyle as FS                                              # noqa: E402
 import brickwork_exact as BX                                       # noqa: E402

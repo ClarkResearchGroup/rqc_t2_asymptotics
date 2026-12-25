@@ -2557,7 +2557,7 @@
   ]
  ],
  "generated_by": "families/brickwork/periodic_boundary/phase1.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "label_claim": {
   "exceptions": [
    "n = 4: the tie set coincides with the open cell's, so the two cells agree at n = 4 and the contrast only appears from n = 6.",

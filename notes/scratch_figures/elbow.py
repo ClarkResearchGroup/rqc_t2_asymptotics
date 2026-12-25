@@ -1,5 +1,7 @@
+import os
 import sys, numpy as np
-sys.path.insert(0,'/Users/danielbelkin/vibecoding/rqc_t2_asymptotics')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0,ROOT)
 import families.perfect_matching.lumped as L
 
 n, q = 256, 2

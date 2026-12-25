@@ -212,7 +212,7 @@
   }
  ],
  "generated_by": "families/graphs/path/phase0.py",
- "interpreter": "/opt/miniconda3/envs/qaravan-env/bin/python",
+ "interpreter": "python",
  "layer_rule": "edge_averaged",
  "notions": [
   {

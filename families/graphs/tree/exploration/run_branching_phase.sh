@@ -1,7 +1,7 @@
 #!/bin/bash
-cd /Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/tree
+cd "$(dirname "$0")/.."
 export OMP_NUM_THREADS=3
-PY=/opt/miniconda3/envs/rqc-t2/bin/python
+PY=python
 mkdir -p results/branching_phase
 
 declare -A R_BY_H=( [11]=100000 [12]=60000 [13]=35000 )

@@ -90,7 +90,7 @@ which since 2026-10-22 is checked as that cell's ln(1/eps) >> n limit; the
 cell itself is the fixed-eps front, 5/3 n.
 
 Run:
-    /opt/miniconda3/envs/rqc-t2/bin/python summary_table/generate_table.py
+    python summary_table/generate_table.py
 writes summary_table/table.tex (\\input-ready) and
 summary_table/table_data.json.
 """

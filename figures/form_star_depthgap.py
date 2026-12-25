@@ -20,6 +20,7 @@ Data: results/phase1.json (n = 6..60, full max over all leaf weights) +
       results/phase1_large.json + results/phase1_xl.json (n = 68..448, max over
       the documented h subset, recorded as h_set in every row).
 """
+import os
 import json
 import math
 
@@ -28,7 +29,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = f'{ROOT}/families/graphs/star/results'
 
 rows = []

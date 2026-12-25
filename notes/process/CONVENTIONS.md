@@ -406,7 +406,7 @@ procedure: `q` is fixed while a formula is being found, and swept once it is.
 
 **Pinned in `environment.yml`, and the environment now EXISTS.**
 
-    /opt/miniconda3/envs/rqc-t2/bin/python
+    python
 
 Python 3.14.7, numpy 2.5.2. Full suite: **191 passed, 3 skipped, 13.3 s**, well
 inside the 600 s cap. Created 2026-08-29 by the user; agents still do not create
@@ -583,7 +583,7 @@ Read both before writing or editing one of these.
 
 ## Compiling the documents
 
-    /opt/miniconda3/envs/rqc-t2/bin/tectonic -X compile --outdir <dir> <file>.tex
+    tectonic -X compile --outdir <dir> <file>.tex
 
 **Regenerate figures first.** Per §8, rendered PNGs are gitignored, and family
 `theory.tex` files `\includegraphics` them — a clean checkout will not compile

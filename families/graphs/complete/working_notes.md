@@ -20,7 +20,7 @@ Discipline, so this stays useful rather than becoming a swamp:
 
 ## 2026-08-30 — Iggy Implementer (complete) — Phase 0 + 0b, PASSED
 
-Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python`. Cap 600 s tonight
+Interpreter `python`. Cap 600 s tonight
 (temporary, per `CONVENTIONS.md`). Script `phase0.py`, one run, **26.31 s**
 against a **predicted 7.9 s** — the cost model (borrowed from `graphs/path`'s
 `SEC_PER_TWIRL_MB = 8.6e-3`) runs **3.3x low** here. Recorded rather than
@@ -1831,7 +1831,7 @@ and does not shrink — `PATTERN.md` 2.5b's "condemns the profile" shape:
   (`0.34 s`, eight stages, three assert-gated). Writes
   `families/graphs/complete/reference/mixed_eigenvector.json`.
 - Reproduce with
-  `/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/mixed_eigenvector.py`.
+  `python families/graphs/complete/mixed_eigenvector.py`.
 - Nothing else in the tree touched by me. Full suite not yet re-run at the time
   of this line; run it before committing anything further.
 

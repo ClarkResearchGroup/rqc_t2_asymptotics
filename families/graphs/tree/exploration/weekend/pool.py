@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 RES = os.path.join(ROOT, 'families', 'graphs', 'tree', 'results', 'weekend')
 DEADLINE = datetime.datetime(2026, 10, 19, 13, 0, 0, tzinfo=datetime.timezone.utc).timestamp()   # Mon 08:00 CDT
-PY = os.path.expanduser('~/miniconda3/envs/qaravan-env/bin/python')
+PY = sys.executable
 env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', NUMBA_NUM_THREADS='1',
            NUMBA_CACHE_DIR=os.path.expanduser('~/rqc_t2/numba_cache'))
 tasks = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]

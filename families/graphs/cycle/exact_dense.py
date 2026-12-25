@@ -107,7 +107,7 @@ def main():
                     choices=('probe', 'end', 'middle', 'zero'))
     ap.add_argument('--outdir', default=os.path.join(
         _ROOT, 'results', 'exact_weekend_2026-10-16'))
-    ap.add_argument('--ckpt', default='/scratch/dbelkin2/rqc_ckpt')
+    ap.add_argument('--ckpt', default='results/ckpt')
     ap.add_argument('--ckpt-min-n', type=int, default=22)
     ap.add_argument('--ckpt-every', type=float, default=1500.0)
     ap.add_argument('--tlimit', type=float, default=13200.0,

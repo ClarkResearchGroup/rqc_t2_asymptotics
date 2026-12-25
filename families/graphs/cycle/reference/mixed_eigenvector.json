@@ -447,7 +447,7 @@
  ],
  "family": "graphs/cycle",
  "generated_by": "families/graphs/cycle/mixed_eigenvector.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "l1": [
   {
    "E_abs": 5.728664876301437,

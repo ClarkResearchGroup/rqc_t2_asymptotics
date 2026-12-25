@@ -46,7 +46,7 @@ from matplotlib.lines import Line2D
 import figstyle as FS
 import exact_weekend as W
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EPS = 1e-3
 
 #: rank kept for the truncated route.  Top-level constant, not a magic 8.

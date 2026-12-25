@@ -4,8 +4,7 @@ Shared test harness.
 GREENFIELD, NOT A PORT.  Upstream has 420 tests but no harness: its
 `conftest.py` is four lines of `sys.path` munging, every test file re-derives
 its own `q`, tolerances and label generators, and slow paths are gated by ad-hoc
-environment variables.  `SOURCE_INVENTORY.md` Section 6.10 records that as an
-anti-pattern; this file exists so we do not reproduce it.
+environment variables.  This file exists so we do not reproduce that.
 
 Per `CONVENTIONS.md` Section 6 this carries, from the first test:
   - `q` and tolerance fixtures in ONE place;
@@ -33,7 +32,7 @@ if str(REPO_ROOT) not in sys.path:
 def pytest_configure(config):
     config.addinivalue_line(
         'markers',
-        'slow: exceeds the default suite budget; run with `-m slow`. '
+        'slow: exceeds the default suite budget; run with `--runslow`. '
         'Never gate a slow path on an environment variable instead.')
 
 
@@ -45,7 +44,7 @@ def pytest_addoption(parser):
 def pytest_collection_modifyitems(config, items):
     if config.getoption('--runslow'):
         return
-    skip = pytest.mark.skip(reason='slow; pass --runslow or -m slow')
+    skip = pytest.mark.skip(reason='slow; pass --runslow')
     for item in items:
         if 'slow' in item.keywords:
             item.add_marker(skip)
@@ -91,8 +90,7 @@ def isolate_cache(tmp_path, monkeypatch):
     Autouse and unconditional: a test that reads a value another test wrote is
     not a test.  Upstream had no such isolation and one of its tests gates
     against a stored pickle that predates its current solvers, which is how an
-    unreproducible binary silently became an oracle
-    (`SOURCE_INVENTORY.md` Section 3.5).
+    unreproducible binary silently became an oracle.
     """
     monkeypatch.setenv('RQC_CACHE_DIR', str(tmp_path / 'cache'))
     monkeypatch.setenv('RQC_REFERENCE_DIR', str(tmp_path / 'reference'))

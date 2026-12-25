@@ -1,6 +1,8 @@
+import os
 import json, math, numpy as np, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-J='/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/star/results/amplitude.json'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+J=os.path.join(ROOT, 'families/graphs/star/results/amplitude.json')
 d=json.load(open(J))
 rows={r['n']:r for r in d['q2']}
 reach={}

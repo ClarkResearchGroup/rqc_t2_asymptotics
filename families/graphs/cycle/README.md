@@ -327,13 +327,13 @@ machinery delivers **2 of its 3 objects**: `max_b|f|` yes, the denominator yes,
 
 ## Reproducing
 
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cycle/phase0.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cycle/spectrum.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cycle/curve.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cycle/amplitude.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cycle/eigenvector.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cycle/additive.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cycle/relative_strong.py
+    python families/graphs/cycle/phase0.py
+    python families/graphs/cycle/spectrum.py
+    python families/graphs/cycle/curve.py
+    python families/graphs/cycle/amplitude.py
+    python families/graphs/cycle/eigenvector.py
+    python families/graphs/cycle/additive.py
+    python families/graphs/cycle/relative_strong.py
 
 Longest is `additive.py` at 90 s; `relative_strong.py` is 39 s and the rest are
 seconds. Every one prints a cost prediction before it runs anything, and every

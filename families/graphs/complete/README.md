@@ -435,19 +435,19 @@ or the shared `OPTIMIZATIONS.md`, with a pointer left behind rather than a copy.
 
 ## Reproducing
 
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/phase0.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/gate.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/spectral.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/phase1.py 4 6 8 12 16 20 24 32 40 48 64
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/amplitude.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/eigenvector.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/mixed_eigenvector.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/readouts.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/additive.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/rank_ablation.py
-    /opt/miniconda3/envs/rqc-t2/bin/python figures/complete_rank_ablation.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/relative_strong.py
-    /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/complete/additive_strong.py
+    python families/graphs/complete/phase0.py
+    python families/graphs/complete/gate.py
+    python families/graphs/complete/spectral.py
+    python families/graphs/complete/phase1.py 4 6 8 12 16 20 24 32 40 48 64
+    python families/graphs/complete/amplitude.py
+    python families/graphs/complete/eigenvector.py
+    python families/graphs/complete/mixed_eigenvector.py
+    python families/graphs/complete/readouts.py
+    python families/graphs/complete/additive.py
+    python families/graphs/complete/rank_ablation.py
+    python figures/complete_rank_ablation.py
+    python families/graphs/complete/relative_strong.py
+    python families/graphs/complete/additive_strong.py
 
 Longest is `additive_strong.py` at 60 s (measured; a first version that
 recomputed the exact curve inside `stage_forward_check` instead of reusing it

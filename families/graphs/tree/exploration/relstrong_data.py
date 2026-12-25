@@ -1,7 +1,9 @@
 """Relative-strong measured amplitude lnA_eff(n) = ln(eps) + T(eps)*(-ln lam1), q=2.
 Sources: reference/notions.json crossings (relative_strong), reference/spectral.json lambda1."""
+import os
 import json, numpy as np
-H='/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/tree/'
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+H=os.path.join(ROOT, 'families/graphs/tree/')
 def load(q=2):
     N=json.load(open(H+'reference/notions.json')); S=json.load(open(H+'reference/spectral.json'))
     lam={r['n']:r['lambda1'] for r in S['pattern_series'] if r['series']=='mixed/single_zero'}

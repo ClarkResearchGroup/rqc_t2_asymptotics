@@ -7,7 +7,7 @@ Nothing yet.
 
 ## Speed/stability audit of `shared/orbits.py` at LPS target scale (n=24, |G|<=48, 72 edges, up to 8M orbits, chain nnz up to ~2e8, up to 3000 layers)
 
-*Sammy Speedster, 2026-09-02. `/opt/miniconda3/envs/rqc-t2/bin/python` 3.14.7,
+*Sammy Speedster, 2026-09-02. `python` 3.14.7,
 numpy 2.5.2, scipy, Apple M2, 24 GiB. Load 9.4-16.7 (1-min avg) at measurement
 time — below the box's worst (>200), but not idle; single-shot small-n timings
 below are not contention-proof the way a repeated-call comparison would be, say

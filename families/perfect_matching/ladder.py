@@ -142,6 +142,7 @@ the notion is not a cost of an approximation.
 """
 
 import json
+import os
 import sys
 import time
 from math import comb, erf, exp, log, log1p, sqrt
@@ -232,8 +233,9 @@ CLAIM_ROUTE = ('phase13.py::addsweep, pair chain, exhaustive over all n+1 '
 RUNGS = ('E0 exact', 'E1 product law', 'E2 Gaussian readout',
          'E3 fluid closure', 'E4 Koenigs linearisation', 'E5 lam_inf -> lam_*')
 
-UPSTREAM = ('/Users/danielbelkin/vibecoding/graph_t2_simplified/pm_ensemble/'
-            'strong_designs_code/ablation_results.json')
+#: Optional: depths from an earlier, separate implementation, for an extra overlap
+#: column.  Not distributed; the column is omitted when the file is absent.
+UPSTREAM = os.environ.get('RQC_PM_ABLATION', 'ablation_results.json')
 
 
 # ------------------------------------------- inherited forms (koenigs.py)

@@ -20,6 +20,7 @@ amplitude route); q = 3 from results/eigenvector.json D_pointwise (6 sizes,
 n = 16..448).  The two routes agree where they overlap -- both give
 A_anti/n = 0.533271 at q = 3, n = 256.
 """
+import os
 import json
 
 import numpy as np
@@ -27,7 +28,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = f'{ROOT}/families/graphs/star/results'
 
 amp = json.load(open(f'{RES}/amplitude.json'))

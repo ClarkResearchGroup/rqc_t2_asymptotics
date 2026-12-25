@@ -29,7 +29,7 @@ chi(tol) := #{singular values of the SVD, normalized so s[0]=1, that exceed
 tol}, matching qsd_markov.py's bond_svd r3/r6 convention exactly.
 
 Run: OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-     /opt/miniconda3/envs/rqc-t2/bin/python schmidt_check.py
+     python schmidt_check.py
 """
 
 import os

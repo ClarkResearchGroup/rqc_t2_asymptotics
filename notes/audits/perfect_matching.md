@@ -41,7 +41,7 @@ Anna's `environment.yml`, landed mid-review, explicitly forbids ("agents do not
 create or modify the environment").  **I have reverted it** (`pip3 uninstall`;
 the system interpreter is back to no `numpy`, and
 `/opt/miniconda3/envs/qaravan-env` is intact).  Every number in this file was
-re-run under `/opt/miniconda3/envs/qaravan-env/bin/python` (3.12.9, numpy 2.1.3)
+re-run under `python` (3.12.9, numpy 2.1.3)
 and is bit-identical to what I first measured.  `tests/` — 30 tests, 13.4 s —
 passes there.
 
@@ -774,7 +774,7 @@ silently report `'same'`. Give them a `'tie'` value or a tolerance.
 
 # Review C14/C17 (partial) — 2026-08-29, Adam Auditor
 
-**Interpreter: `/opt/miniconda3/envs/qaravan-env/bin/python` (3.12.9, numpy
+**Interpreter: `python` (3.12.9, numpy
 2.1.3, scipy 1.15.2).** The `rqc-t2` env does not exist yet — `conda env list`
 shows only `a-spyder-env`, `pennylane-env`, `pg-env`, `pgm-env`, `qaravan-env`,
 `test-env`. Everything below ran under `qaravan-env`.
@@ -1181,7 +1181,7 @@ reported as fine is a liability.
 # Adjudication — 2026-08-29, Adam Auditor (targeted, audit queue still paused)
 
 **Environment.** Everything in this section was produced on the project
-interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2),
+interpreter `python` (3.14.7, numpy 2.5.2),
 today. Earlier sections of this file ran on `qaravan-env`; no number below is
 inherited from those.
 
@@ -1434,7 +1434,7 @@ is nothing to fix.
 # Review SP1 — 2026-08-29, Sammy Speedster (speed auditor)
 
 **Method and environment.** Everything below ran on
-`/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2), Apple M2,
+`python` (3.14.7, numpy 2.5.2), Apple M2,
 8 cores, 24.0 GiB. **Load state, stated because it has misled this project
 before:** the 1-minute load average was 2.5–8 at the start of every run and rose
 to 19–37 *during* the heavy ones; that rise is self-inflicted (BLAS opens 8
@@ -2134,7 +2134,7 @@ same missing guard may be on other `2^n` allocators in that module.)*
 
 # Review C18 — 2026-08-30, Adam Auditor. Two guards asked whether they guard.
 
-**Interpreter:** `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+**Interpreter:** `python` (3.14.7, numpy 2.5.2).
 **Verified range of everything below:** `n = 8`, `q = 2`, same-sign, `T = 1..80`
 for the lumping findings; `n = 13,14,15`, `q = 3,4`, mixed and same-sign,
 `T = 1..16`, three layer rules for the support-wall finding. Nothing here is
@@ -2576,7 +2576,7 @@ mine.
 
 # Review C20 — 2026-08-30, Adam Auditor
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Dense `2^n` route via `shared.kernels.apply_layer` on `ensemble.layers(n)`,
 same-sign, closed-form reference; readout gated bitwise (`0.000e+00`) against
 `shared.notions`.*
@@ -2658,7 +2658,7 @@ quantity they are supposed to equal is a max over all label pairs. How far does
 that propagate, would anything catch it if the argmax moved, and what should the
 epistemic labels be.
 
-**Environment.** `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2),
+**Environment.** `python` (3.14.7, numpy 2.5.2),
 `PYTHONPATH` at the repo root. Every number below was measured this session on
 the dense `2^n` route or on the family's own chains; where I only argued, I say
 so. Nothing here was run above `n = 14` on an all-label route (`n = 512` on the
@@ -3126,7 +3126,7 @@ both proposed with their costs because a proposal without a cost is a wish:
 
 # Review C21b — 2026-08-31, Adam Auditor (self-correction, requested by the user)
 
-**Method.** `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2), four
+**Method.** `python` (3.14.7, numpy 2.5.2), four
 scripts in the session scratchpad, all under 1 s. Everything below is measured.
 The `n=3` extension of `tests/witness.py` written for this review reproduces the
 shipped `n=2` numbers (`4.8352 / 1.0000 / 5.1029 / 1.0000 / 4.6275 / 1.0000`,
@@ -3273,7 +3273,7 @@ families and is not claimed to be. It is counterexample material, and per the
 **Assignment.** Push `stab_chain.py`'s exhaustive all-`h` argmax sweep from
 `n = 64` to `n = 100` inside the 120 s cap, or report the wall.
 
-**Conditions for every number below.** `/opt/miniconda3/envs/rqc-t2/bin/python`
+**Conditions for every number below.** `python`
 (3.14.7, numpy 2.5.2), Apple M2, 8 cores, 24 GiB. **Load average 1.9-11.5
 across the pass, typically 3-7; NOT under load** (the box has run at 200 and
 did not here). No competing `python` at the start of any timing. Swap was
@@ -3502,7 +3502,7 @@ mine to raise or lower.
 **Where:** `families/perfect_matching/stab_chain.py::_census_law`, `census_memo`,
 `layer_matrix`, `strong_notions`, `stage_deep`, `peak_memo_bytes`.
 
-**Conditions.** `/opt/miniconda3/envs/rqc-t2/bin/python` 3.14.7, numpy 2.5.2,
+**Conditions.** `python` 3.14.7, numpy 2.5.2,
 Apple M2, 8 cores, 24.0 GiB. Load average **2.9–6.8 for every timing quoted in
 §2 and §3, with no competing `python`** — those are **not under load**. Load
 rose to **8–46 after 21:01** (another agent's job), and the two numbers taken
@@ -3765,7 +3765,7 @@ is the whole of it.
 
 # Review C22 — the full-column audit of `perfect_matching`, 2026-08-31, Adam Auditor
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Suite at start and at end: **421 passed / 10 skipped**, 42.4 s. Everything below
 was measured on the records in `families/perfect_matching/reference/` or on this
 repo's own code; where I only read, I say so.*
@@ -4253,7 +4253,7 @@ and `n = 88, 96, 100` are covered only to `T = 40`"*.
 
 # Review C23 — 2026-09-01, Adam Auditor (the multiplet-cut audit)
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Assignment: find every rank-`r` truncation in the repo and decide, for each,
 whether its cut closes the multiplets it lands in. Kernels for this pass were
 built from `shared.kernels.apply_layer` only — no family spectral module was
@@ -4371,7 +4371,7 @@ any degeneracy tolerance. A gap-at-cut check does not see it; `PATTERN.md`
 
 # Review C24 — re-audit of the C22 blockers, 2026-09-01, Adam Auditor
 
-*Interpreter `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2).
+*Interpreter `python` (3.14.7, numpy 2.5.2).
 Suite `500 passed / 14 skipped`, 33.9 s, before and after; I changed no code.
 Assignment: can `status/status.json:perfect_matching.audited` be set to `yes`?*
 
@@ -4797,7 +4797,7 @@ transcribed *from the LaTeX source*, not from the note, and cross-checked
 against a compact rewrite (agree to `3.6e-15`). The proposed form checked
 against a bisection solve of `tau1*g_n - ln(tau1) = D` that uses no Lambert W at
 all. Reference throughout is `AD.zero_form_depth` (`eq:zero`), the note's own
-reference. `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2, scipy
+reference. `python` (3.14.7, numpy 2.5.2, scipy
 1.18.0). Range: `q in {2,3,5}`, `n = 2..1e14`, `eps = 1e-1..1e-300`.
 
 ## What checked out

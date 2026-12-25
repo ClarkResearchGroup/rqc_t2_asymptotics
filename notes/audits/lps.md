@@ -16,7 +16,7 @@ Entry format:
 
 *Scope: `shared/orbits.py` and `tests/test_orbits.py` (new, committed today),
 against `shared/kernels.py` and `theory/convergence_reductions.tex`
-`lem:equivariance`. `/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy
+`lem:equivariance`. `python` (3.14.7, numpy
 2.5.2). I did not edit `shared/orbits.py`; findings only.*
 
 ### [correctness] F117 — `shared/orbits.py`'s site convention disagrees with `shared/kernels.apply_layer`'s, by a bit-reversal, and `tests/test_orbits.py`'s dense-vs-lumped check cannot see it because every family it tests happens to be reversal-symmetric — APPLIED (confirmed 2026-09-02, second pass)
@@ -201,7 +201,7 @@ Recorded so it is not re-derived.
 *Scope: `families/graphs/lps/autgroup.py`, `families/graphs/lps/lumped.py`, the
 `relax` strategy and vectorized `build_lumped_chain` in `shared/orbits.py`,
 `results/lumped_b0_{same,mixed}.json`, `working_notes.md`'s matching entry.
-`/opt/miniconda3/envs/rqc-t2/bin/python` (3.14.7, numpy 2.5.2). I did not edit
+`python` (3.14.7, numpy 2.5.2). I did not edit
 any code; findings only.*
 
 ### [correctness] F118 — the `[V]`-tagged `n=24` results carry `code_version=3`; the committed code that "generated" them stamps `2` — the headline number is not regenerable from what's in the repo — APPLIED (2026-09-02)

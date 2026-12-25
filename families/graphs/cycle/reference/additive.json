@@ -1481,7 +1481,7 @@
  "family": "graphs/cycle",
  "gauss": 0.7978845608028654,
  "generated_by": "families/graphs/cycle/additive.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "kappa": 0.674333969,
  "limit_law": {
   "exact": [

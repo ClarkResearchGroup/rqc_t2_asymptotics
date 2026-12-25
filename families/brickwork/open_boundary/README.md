@@ -143,12 +143,12 @@ engine), `tn_curves.py` (curves, the paper's model, the accuracy control) and
 
 ## How to run
 
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/phase0.py   # ~37 s
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/phase1.py   # ~81 s, n=4..12
+    python families/brickwork/open_boundary/phase0.py   # ~37 s
+    python families/brickwork/open_boundary/phase1.py   # ~81 s, n=4..12
     ... phase1.py 13                                                                    # ~2 min, one more point
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/spectrum.py # ~36 s
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_phase.py  # 67 s, n=4..256
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/open_boundary/tn_leader.py # 95 s, n=4,6,8,10
+    python families/brickwork/open_boundary/spectrum.py # ~36 s
+    python families/brickwork/open_boundary/tn_phase.py  # 67 s, n=4..256
+    python families/brickwork/open_boundary/tn_leader.py # 95 s, n=4,6,8,10
 
 ## Notes
 

@@ -1864,7 +1864,7 @@ adaptive $=$ parallel $=2\max_{\vec b}\TVD$ to $10^{-6}$. Non-vacuity is gated
 two ways: the cone reproduces
 $\tfrac12\|\mathrm{id}-\mathcal D\|_\diamond=3/4$ exactly at $k=1$, and on a
 generic Hermitian objective the adaptive cone strictly beats the parallel one
-by $33$--$48\%$. Underneath it, Prop.~\ref{prop:add}'s parallel-cone value is
+by $33$--$48\%$. Underneath it, Prop.~\texttt{prop:add}'s parallel-cone value is
 separately verified in \texttt{verify\_identities.py}, both sectors, several
 depths, same ensemble, machine precision, importing no PCG code.
 \textbf{So the certification is narrow in size and broad where it matters}:
@@ -1931,7 +1931,7 @@ over PARALLEL experiments, so against the MEASURABLE (adaptive) error this is a
 lower bound in general. The two coincide in the mixed sector, where Prop.~2 of
 Schuster et al.\ is itself an adaptive-comb statement; \textbf{in the same-sign
 sector equality is open}.'' Taken at face value that unsettles
-Prop.~\ref{prop:meas} for the sector our weak notions live in.
+Prop.~\texttt{prop:meas} for the sector our weak notions live in.
 
 \textbf{It does not, and the resolution is worth recording because the obvious
 diagnosis is wrong.} The natural guess is ``the comment predates the
@@ -1972,7 +1972,7 @@ exactly $0.0$ on \texttt{perfect\_matching}, $n\le8$, $T\le12$. That measurement
 is \textbf{tautological and carries no information}:
 \texttt{shared/notions.py::\_measurable\_from\_additive} is \texttt{return
 value}, the identity function, and both measurable notions are routed through
-it. A zero difference there would survive Prop.~\ref{prop:meas} being false.
+it. A zero difference there would survive Prop.~\texttt{prop:meas} being false.
 This is not a criticism of the design --- applying the identity in one
 annotated place is exactly right for the $k\ge3$ changeover --- but the figure
 must never appear in an evidence column. \textbf{The entire weight of
@@ -3473,8 +3473,8 @@ Hypothesis (ii) of Theorem~1 of \texttt{belkin\_2designs.tex}:
 $\operatorname{vec}(\Phi_\cE-\Phi_{\rm Haar})\succeq0$. PSD implies Hermitian,
 so \textbf{this is where ``the moment operator is Hermitian'' is actually
 proved}. It licenses the collapse of $\varepsilon_r$ from a max over pairs to a
-max over the diagonal (Prop.~\ref{prop:rel}), and it is the hypothesis behind
-the eigenspace decomposition \eqref{eq:eigendecomp}.
+max over the diagonal (Prop.~\texttt{prop:rel}), and it is the hypothesis behind
+the eigenspace decomposition of \texttt{convergence\_notions.tex}.
 
 \textbf{Where it comes from.} Upstream it is proved \emph{architecture by
 architecture} in that paper's appendix \texttt{app:psd\_circuits}. We now also

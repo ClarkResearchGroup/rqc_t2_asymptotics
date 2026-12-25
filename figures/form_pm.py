@@ -36,6 +36,7 @@ WHAT IS DRAWN FROM WHAT.  Six figures for section 2, one legacy block for the
 archived detail subsections at the end of the document; the legacy block goes
 when that material does.
 """
+import os
 import math
 
 import numpy as np
@@ -47,7 +48,7 @@ from matplotlib.patches import Patch
 import pm_series as S
 import figstyle as FS
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGSIZE = (11.6, 4.5)
 DPI = 170
 

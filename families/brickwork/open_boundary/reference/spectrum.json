@@ -276,7 +276,7 @@
  ],
  "family": "brickwork/open_boundary",
  "generated_by": "families/brickwork/open_boundary/spectrum.py",
- "interpreter": "/opt/miniconda3/envs/rqc-t2/bin/python",
+ "interpreter": "python",
  "multiset": [
   {
    "all_multiplicity_one": true,

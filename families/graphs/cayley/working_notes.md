@@ -79,7 +79,7 @@ unchanged.
 Launched detached:
 
 ```
-nohup /opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cayley/exact_addstrong.py \
+nohup python families/graphs/cayley/exact_addstrong.py \
   --n 24 --sector mixed \
   > families/graphs/cayley/results/exact_mixed_n24.log 2>&1 &
 ```

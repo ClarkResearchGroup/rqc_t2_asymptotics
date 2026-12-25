@@ -1,7 +1,9 @@
 """Fits of the measured relative-strong amplitude lnA_eff(n) (q=2, mixed, eps=1e-3 crossing, and eps->1e-9 tail), several models.
 Writes results/relstrong/fit_table.json and prints tables."""
+import os
 import json,numpy as np,os
-H='/Users/danielbelkin/vibecoding/rqc_t2_asymptotics/families/graphs/tree/'
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+H=os.path.join(ROOT, 'families/graphs/tree/')
 R=H+'results/relstrong/'
 N=json.load(open(H+'reference/notions.json'))
 lam={}

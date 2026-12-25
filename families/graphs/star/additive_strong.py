@@ -605,7 +605,8 @@ def stage_F_teeth(q=2, n=32):
 def stage_G_recorded(q=2):
     """ The closed form against every recorded exact `additive_strong@eps`. """
     here = os.path.dirname(os.path.abspath(__file__))
-    ref = json.load(open(os.path.join(here, 'results', 'notions_all.json')))
+    ref = json.load(open(os.path.join(here, 'reference',
+                                      'additive_strong_exact.json')))
     out = []
     for r in ref['curves']:
         if r['q'] != q:

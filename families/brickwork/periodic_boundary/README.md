@@ -170,11 +170,11 @@ the full `forms.py` writeup, 2026-09-02 — is in `working_notes.md`.
 
 ## How to run
 
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/phase0.py   # ~53 s
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/phase1.py   # ~44 s, n=4,6,8,10,12
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/tn_phase.py  # 46 s, n=4..40
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/tn_leader.py # 56 s, n=4,6,8,10
-    /opt/miniconda3/envs/rqc-t2/bin/python families/brickwork/periodic_boundary/forms.py     # 28 s
+    python families/brickwork/periodic_boundary/phase0.py   # ~53 s
+    python families/brickwork/periodic_boundary/phase1.py   # ~44 s, n=4,6,8,10,12
+    python families/brickwork/periodic_boundary/tn_phase.py  # 46 s, n=4..40
+    python families/brickwork/periodic_boundary/tn_leader.py # 56 s, n=4,6,8,10
+    python families/brickwork/periodic_boundary/forms.py     # 28 s
 
 ## Notes
 

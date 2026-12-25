@@ -26,7 +26,7 @@ two reports that survived only as messages"), but **had never been run to
 completion** — there was no `reference/phase0.json` on disk. This entry is the
 first execution.
 
-`/opt/miniconda3/envs/rqc-t2/bin/python families/graphs/cycle/phase0.py`
+`python families/graphs/cycle/phase0.py`
 -> **PASSED in 36.3 s** (budget predicted 49.4 s, ratio 0.73x, verdict ok).
 Artifact: `families/graphs/cycle/reference/phase0.json`.
 
@@ -753,7 +753,7 @@ against 11 s and `cap.check` called it a COST MODEL MISS; corrected in place.
 Iggy. `families/graphs/cycle/additive.py` (90 s), `relative_strong.py` (39 s),
 `tests/test_cycle_forms.py` (36 tests, 3 s). Artifacts
 `reference/additive.json`, `reference/relative_strong.json`. Interpreter
-`/opt/miniconda3/envs/rqc-t2/bin/python`.
+`python`.
 
 Route inherited from `graphs/complete`'s pass this afternoon; **every constant
 re-derived, and two of them came out different in kind, not in value.**

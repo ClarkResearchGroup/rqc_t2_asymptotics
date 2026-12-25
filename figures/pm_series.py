@@ -35,6 +35,7 @@ subtracts.
 
 Run this file to print the table of final relative errors.
 """
+import os
 import json
 import math
 import sys
@@ -42,7 +43,7 @@ import sys
 import numpy as np
 from scipy.special import lambertw
 
-ROOT = '/Users/danielbelkin/vibecoding/rqc_t2_asymptotics'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = f'{ROOT}/families/perfect_matching/reference'
 
 if ROOT not in sys.path:

@@ -67,12 +67,10 @@ status: enforced
 pattern: always under-?reports
 replaced_by: the direction is a property of WHICH corruption, not of the class. Density coordinates (per-representative values summed with no reweighting, every class term divided by m(C)) always UNDER-report - measured 21/21 at n=4,6,8, ratio 0.155-0.762. Mass coordinates (m dropped from the reference only, then renormalised - phase13's C1/C3, and what star and complete measured) always OVER-report - 21/21, ratio 4.0-31.5. The two differ by exactly m(C).
 dependents: re-grounded
-allow: theory/epsilon_scaling.tex 1 retraction
 allow: notes/audits/complete.md 1 retraction
 allow: families/graphs/complete/chains.py 1 retraction
 allow: families/graphs/complete/working_notes.md 1 retraction
 allow: notes/audits/perfect_matching.md 6 retraction
-allow: notes/superseded/perfect_matching_formulas.md 1 live WC1-b
 allow: families/perfect_matching/lumped.py 1 live WC1-c
 allow: families/perfect_matching/phase13.py 1 live WC1-d
 allow: theory/convergence_reductions.tex 1 live WC1-e
@@ -184,7 +182,6 @@ status: enforced
 pattern: one obstacle in this problem that money can buy off
 replaced_by: the floor is a property of the GAUGE, not the arithmetic. Propagate the deviation d = P - Pi with the mass mode projected off each step (d -= sum(d)*Pi) and the readout is relatively accurate: eps = 1e-30 costs what eps = 1e-2 costs, in plain float64, verified against mpmath dps=60 at n=64 and n=256 and by a roundoff-injection test at n=4096. The RAW gauge does floor, at 2.4e-12 at n=4096.
 dependents: re-grounded
-allow: theory/epsilon_scaling.tex 2 retraction
 ```
 
 **The pattern is deliberately narrow.** The obvious phrase, *"below the float64

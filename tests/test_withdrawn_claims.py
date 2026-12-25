@@ -112,7 +112,9 @@ def test_the_scanner_is_not_matching_everything():
     assert total > 50, total
     for claim in ENFORCED:
         hits = W.occurrences(claim['pattern'])
-        assert 0 < len(hits) < total/3, (claim['id'], len(hits), total)
+        assert len(hits) < total/3, (claim['id'], len(hits), total)
+        if claim['allow']:      # a recorded copy must still be found
+            assert hits, claim['id']
 
 
 def test_the_tripwire_actually_fires_on_a_planted_copy(tmp_path):

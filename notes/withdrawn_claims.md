@@ -162,7 +162,7 @@ them here for the reader; do not try to grep them.
 id: WC4
 withdrawn: 2026-08-29
 kind: claim
-status: manual
+status: enforced
 pattern: every fixed graph in our taxonomy has neither|no fixed graph in our taxonomy lumps
 replaced_by: partitions that buy REACH need a large group, but a small-index symmetry lumping may still exist and must be looked for per family - the path's reflection lumping is the refuting measurement.
 dependents: re-grounded

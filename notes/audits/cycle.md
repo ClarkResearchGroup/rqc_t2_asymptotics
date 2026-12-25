@@ -466,7 +466,7 @@ noise past a family-specific crossover `n`"; `shared/numerics.py::amplitude_boun
    Hamming graph. The bound assumes it reached everywhere.
 
 **Which gauge to use, then: it does not matter, and that is a measured result.**
-Daniel's ordering (Lanczos on `S = D^{1/2} K D^{-1/2}`, similarity applied ONCE
+the project lead's ordering (Lanczos on `S = D^{1/2} K D^{-1/2}`, similarity applied ONCE
 to the `k` Ritz vectors, depth taken on the `k` eigenvalues afterwards) and the
 `pi^{-1}`-inner-product route that never forms `D^{+-1/2}` agree in
 `T_reach(1e-3)` to **`8.1e-14` worst case** over

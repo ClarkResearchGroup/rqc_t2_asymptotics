@@ -1,3 +1,7 @@
+> Working record, kept for transparency and not maintained. It may contain superseded
+> statements and refer to files that are not in this repository. Current results:
+> `summary_table/` and this family's `theory.tex`.
+
 # spiral_staircase working notes (append-only)
 
 ## 2026-11-24 -- family set up

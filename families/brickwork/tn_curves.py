@@ -732,11 +732,10 @@ def periodic_depth(n, q=Q, eps=1e-2, mode='full'):
     `full`
         invert the band sum numerically.  **Residual against measurement:
         `|T - f| <= 0.0009` layers over `n = 6..40`, `q = 2, 3`,
-        `eps = 1e-2 .. 1e-6`** -- four orders of magnitude tighter than the
-        Belkin manuscript's open-chain form manages on its own family.
+        `eps = 1e-2 .. 1e-6`**.
     `leading`
-        the `k = 1` term alone, which is the analogue of what the manuscript
-        writes for the chain:
+        the `k = 1` term alone, which is the analogue of the open-chain
+        formula of arXiv:2510.23726:
 
             f = ln[ (q^2-1)^2 / (4 q^2 sin^2(pi/n) eps) ]
                 / ( 2 ln[ (q^2+1) / (2 q cos(pi/n)) ] )

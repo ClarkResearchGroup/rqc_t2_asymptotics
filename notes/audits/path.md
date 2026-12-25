@@ -872,7 +872,7 @@ numbers are quoted from that finding; the `A1` status is from
 # Review SP-K2 — 2026-09-02, Sammy Speedster (rank-`r` ablation)
 
 *Same environment. `families/graphs/path/rank_r_ablation.py`,
-`figures/path_rank_r.py`, additions to `shared/solvers.py`. Daniel spotted the
+`figures/path_rank_r.py`, additions to `shared/solvers.py`. the project lead spotted the
 conflation these entries correct; the numbers are mine.*
 
 ### [speed] F110 — SP-K's `k = 20` was never rank 20, and the "`k ~ n^{1.5}`" explanation in F107 is WITHDRAWN — APPLIED
@@ -978,7 +978,7 @@ not be quoted as a number**; it is a reason to run the crossover properly, and
 it, neither mine: extend `A_additive_weak` by one order, or price rank-1 at
 `n = 32` from `wall_form`'s exact one-wall eigenvectors, which need no `2^n`.
 
-**And the coincidence Daniel flagged is a coincidence.** At `n = 12` the old
+**And the coincidence the project lead flagged is a coincidence.** At `n = 12` the old
 `k = 20` error (`2.08e-2`) and the form's (`2.39e-2`) were within 15%. They are
 now separately explained — the first was Krylov non-convergence and is gone
 (`9.7e-6` at `r = 20`), the second is the amplitude expansion and is unchanged.

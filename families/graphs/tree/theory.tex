@@ -342,7 +342,8 @@ Monte Carlo to $h=11$ at $1$--$3\%$. For $\eps$ it holds at leading order
 through the exact duality, with a larger log correction: TV-based increments
 at $h=11$ are still $9$--$14\%$ below $c(y)$. The window chain is the low-rank
 object here. Its rank is set by the window size $w$ and the bath depth $D$,
-and $c(y)$ converges as both grow. It is converged to $10^{-5}$ in $w$. At
+and $c(y)$ converges as both grow. In $w$ it is converged to five digits at $q=4$
+($w=5$) and to within $0.03\%$ at $q=2$ ($w=6$). At
 $q\ge3$ it is converged to $\le0.05\%$ in $D$. At $q=2$, the $w\to\infty$ values of $c(0.25)$ at
 $D=1,\dots,5$ are $6.507,6.421,6.453,6.464,6.466$; the increments shrink by
 about $0.3$ per step toward $6.468\pm0.003$ (\texttt{cwD\_lib.py}). The $q=2$ row below
@@ -805,8 +806,8 @@ $n\ge63$ is in \texttt{prediction\_tight.md}.
 \subsubsection*{Accuracy of $R3$ (\texttt{diag\_path\_tight.md})}
 The comparisons here use the window chain at $D=1$. Valid while $\theta^*<\mu$: $y<3.8$ ($q=4$), $y<4.3$ ($q=3$); at $q=2$ the
 window tail rate is below $\mu$ for window size $w\ge5$, so there is no
-edge at finite $y$. $c(y)$ is converged in $w$ at $q=3,4$ and creeps up by
-$0.1\%$ per window site at $q=2$.
+edge at finite $y$. $c(y)$ is converged in $w$ at $q=3,4$; at $q=2$ the $w=6$ values are
+$0.014$--$0.026\%$ below the large-$w$ limit.
 \begin{center}
 \small
 \begin{tabular}{p{3.2cm}p{5.6cm}p{5.6cm}}

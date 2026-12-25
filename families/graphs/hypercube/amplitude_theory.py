@@ -866,7 +866,7 @@ def stage_draft():
                         'ignores UNSURE and build_data_json skips spectral_gap, so this reason would '
                         'be dropped and the cell would print 1.20 with no star. Do not merge the '
                         'hypercube column until the gap cell is starred and the reason reaches '
-                        'table_data.json (coordinator).',
+                        'table_data.json.',
         'anticoncentration':
             common_r + ' Amplitude power p = 1 is the K_n analogue (c_1(0) -> (3/4)n on K_n [D]) '
                        'plus a measured trend only: c_1(0)/n = %.3f, %.3f, %.3f, %.3f (n = 4..32, exact '
@@ -937,7 +937,7 @@ def stage_draft():
         schema='mirrors summary_table/generate_table.py: DATA[family][measure] rows built by '
                'poly/expo/given/same_as (p, base, value as exact strings for sp.nsimplify); '
                'UNSURE[(family, measure)] = reason; R_FAMILY[family] (sympy); GAP_NATIVE[family] = '
-               '(latex, unit). Not merged into summary_table/ -- coordinator decides.',
+               '(latex, unit). Not merged into summary_table/.',
         family='graphs/hypercube', family_label='graphs/hypercube', q=Q,
         layer_rule='edge_averaged: 1 layer = 1 gate, g = 1',
         generated_by='families/graphs/hypercube/amplitude_theory.py --stage draft',

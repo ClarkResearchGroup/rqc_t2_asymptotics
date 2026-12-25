@@ -21,7 +21,7 @@ including the dependence on `eps` and the derivations, are in
 | measure | leading depth | status |
 |---|---|---|
 | spectral gap | decay rate `ln(625/256) = 0.893`; `lambda_1 = (256/625) cos^4(pi/n)` per period | proved (Deneris et al.) |
-| anticoncentration | `2.24 ln n` | derived |
+| anticoncentration | `2.24 ln n` | leading term proved (Dalzell et al.); constant derived |
 | weak relative | `2.24 ln n` | derived |
 | weak additive, weak measurable | `1.12 ln n` | derived |
 | strong additive, strong measurable | `0.42 n` | derived |

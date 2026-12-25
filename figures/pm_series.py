@@ -174,7 +174,7 @@ def relweak_residual(q=2, epss=(1e-1, 1e-2, 1e-3)):
     n = out[epss[0]][0]
     return dict(n=n, y=out[epss[0]][1], form=0.0, curves=out,
                 ylab=r'$T_{\rm formula}-T_{\rm exact}$  (layers)',
-                name='relative weak (depth)', status='[D] upstream, [V] here',
+                name='relative weak (depth)', status='[D] derived, [V] checked here',
                 q=q, src="reference/phase13.json:sweep notion='relative_weak',"
                         ' route pair_chain')
 

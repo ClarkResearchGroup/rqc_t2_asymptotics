@@ -1181,10 +1181,8 @@ $\nu>\alpha$ there is no logarithm and no resonance. \hfill$\square$
 $\mathbb E[g_L]/X$ is \textbf{affine in $T$ with slope}
 $C\ln(1/\lambda_\infty)=a$ --- the same $a$ as
 Prop.~\ref{prop:resonance}, independent of the readout --- and with
-\textbf{origin}
+\textbf{origins} $T_0(L)$ that satisfy, up to a common constant independent of $L$,
 \[
-T_0(L)\;=\;\frac{\ln(1/\Lambda_0)+\ln L+\beta_G}{\ln(1/\lambda_\infty)}\cdot(-1)
-\quad\text{shifted so that}\quad
 T_0(L)-T_0(L')=\frac{\ln(L'/L)}{\ln(1/\lambda_\infty)} .
 \]
 Consequently the ratio of the two readouts is
@@ -1566,8 +1564,9 @@ $\varepsilon$-span falls to $0.11$ layers ($q=2$). That form leaves a
 $\pm0.2$-layer drift in $n$ (see \S\ref{sec:readoutclock}). \\
 relative, weak & $+o(1)$
 & \textbf{Derived below}; vanishes like $(\ln n+\ln(1/\varepsilon))/n$. \\
-relative, strong & \textbf{not characterised}
-& See below, including which fitted coefficients do \emph{not} belong to this
+relative, strong & $+o(1)$
+& Closed form in the family's \texttt{theory.tex} (\texttt{eq:rv-relstrongdepth}); not
+analysed here. See below for fitted coefficients that do \emph{not} belong to this
 notion. \\
 \bottomrule
 \end{tabular}
@@ -1655,7 +1654,7 @@ $\varepsilon$-spread is the diagnostic}: it distinguishes a slowly-vanishing
 remainder from a wrong coefficient at accessible $n$, which is otherwise exactly
 the confusion this classification exists to prevent.
 
-\begin{remark}[the strong relative error is \emph{not characterised} here]
+\begin{remark}[the strong relative error is not analysed here]
 \label{rem:relstrongremainder}
 The $\ln(1/\varepsilon)$ coefficients $1.52$ (at $n\le36$) and $1.35$
 ($n\sim1000$), against a predicted $1.0914$, \textbf{do not belong to this
@@ -1675,10 +1674,11 @@ The fit $1.40n+1.28\ln(1/\varepsilon)+2.0$ is a two-parameter fit over
 $n=12..32$ whose \emph{other} parameter, $1.40$, differs from
 the derived $1.5130$ --- worth $\approx2.4$ layers across that window, against
 the fit's own $1.07$-layer residual --- so the $1.28$ is not separable from the
-correction and cannot be quoted either. \textbf{And the row is not of the same
-shape as the others}: $T=\Theta(n)$, not $\Theta(\ln n)$, so it has no amplitude
-in closed form at all and its constant term is undetermined by construction, not
-by drift. Recording ``not yet characterised'' is the whole of what is known.
+correction and cannot be quoted either. The row also has a different shape from the
+others: its depth is $\Theta(n)$, not $\Theta(\ln n)$. The derived formula is
+$1.0914\ln\!\big(14.64\cdot4^{n}/(n\varepsilon)\big)+o(1)$ at $q=2$
+(\texttt{families/perfect\_matching/docs/theory/theory.tex},
+\texttt{eq:rv-relstrongdepth}), whose slope in $n$ is the $1.5130$ above.
 \textbf{The $\lambda_*(n)$ mechanism of Prop.~\ref{prop:relweakremainder} does
 not rescue it}: at $n=1000$ that mechanism moves the coefficient from $1.0914$
 to $1.0943$, i.e.\ it accounts for about $1\%$ of the excess even if the
@@ -2531,10 +2531,11 @@ perturbation. Splitting this into what is shared and what is not:
         measures \emph{are} relative-$O(q^{-n})$ perturbations of one another
         for every family, because $\pi$ is a shared object fixed by the sector
         and not by the architecture (\texttt{numerics.tex} \S1).
-  \item \textbf{Not shared, and not proved:} that the mixed block's spectrum is
-        the union of the two parity-block spectra. This is verified for
-        \texttt{perfect\_matching} ($5\text{e-}16$ at $n=16$,
-        $2.5\text{e-}14$ at $n=32$) and has been checked for no other family.
+  \item \textbf{Shared:} the mixed block's spectrum is the union of the two
+        parity-block spectra, for every family
+        (\texttt{convergence\_reductions.tex}, \texttt{prop:mixedparity}). Checked
+        numerically for \texttt{perfect\_matching} ($5\text{e-}16$ at $n=16$,
+        $2.5\text{e-}14$ at $n=32$).
   \item \textbf{Not proved at all:} that close stationary measures force close
         spectra. Two invariant subspaces of the same operator can carry
         unrelated spectra; the closeness of the measures is suggestive and is

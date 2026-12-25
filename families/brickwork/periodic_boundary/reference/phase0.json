@@ -1848,7 +1848,7 @@
   {
    "corruption": "guard",
    "fired": true,
-   "guard": "layers(5) refuses an ODD ring -- upstream silently returns the OPEN layers here"
+   "guard": "layers(5) refuses an ODD ring -- earlier-implementation silently returns the OPEN layers here"
   },
   {
    "corruption": "guard",

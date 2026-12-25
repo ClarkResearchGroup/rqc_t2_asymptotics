@@ -8984,7 +8984,7 @@
   "representative": "a = [1 0 0 ... 0 0 1] (the paper's entangled boundaries)",
   "sector": "same",
   "statistic": "even-bond wall class: (anti, sym, ..., sym, anti)",
-  "status": "[V] measured, never proved -- same status it has upstream",
+  "status": "[V] measured, never proved -- same status it has earlier-implementation",
   "tie_count": "2^floor(n/2), exactly tied",
   "verified_T": [
    4,

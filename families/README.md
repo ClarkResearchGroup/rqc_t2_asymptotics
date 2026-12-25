@@ -91,3 +91,7 @@ them needs the producing script run first. The values the documents use are in
 `reference/`. The exception is the top-level
 `results/exact_weekend_2026-10-16/`, which is tracked. `brickwork/exact_results/`
 holds tracked exact data as well.
+
+Comments in the code cite `PATTERN.md`, `CONVENTIONS.md`, `ORDERING.md` and similar
+files. These are process documents, kept unmaintained in
+[`notes/process/`](../notes/process/).

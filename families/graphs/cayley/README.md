@@ -71,7 +71,7 @@ From the repository root:
 
 ```
 python -m pytest tests/test_cayley_ensemble.py
-python families/graphs/cayley/exact_addstrong.py --instance sym_tc --n 6
+python families/graphs/cayley/exact_addstrong.py --instance sym_tc --n 6 --sector mixed
 ```
 
 The `n = 24` run takes about 20 minutes per sector. Output goes to `results/`,

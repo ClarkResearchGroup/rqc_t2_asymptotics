@@ -229,7 +229,7 @@ def assert_haar_structure(H, n, sector, tol=1e-12):
                 'the mixed sector\'s all-ones row is the identity Pauli, which '
                 'every unitary channel fixes: its Haar row is delta_b, not the '
                 'stationary measure. Returning the stationary measure there is '
-                'wrong by exactly 1.0 and is a bug upstream shipped.')
+                'wrong by exactly 1.0 and is a known bug of an earlier implementation.')
 
     # --- A7's rank 2, as "exactly two distinct rows".
     first = np.abs(H - H[0]).max(axis=1) <= tol
@@ -423,7 +423,7 @@ def _support_mask(H, reference):
             f'relative test would delete (three fake star-family results). '
             f'Pass reference="traced" if H was computed from traces -- its '
             f'zeros are at 1e-17 and those entries are ROUNDOFF, which the '
-            f'exact test would admit (a spurious eps_r = 1.078 upstream). '
+            f'exact test would admit (a spurious eps_r = 1.078 in an earlier implementation). '
             f'These are the two halves of PATTERN.md 0.6 item 2 and this '
             f'project has now been wrong in both directions.')
     raise ValueError(
@@ -552,7 +552,7 @@ def assert_max_not_pinned_to_tolerance(pi_ratio, what, tol=SUPPORT_TOL,
             f'constant rather than to the physics: the star family read '
             f'2.4e-12, 2.6e-12 and 3.2e-12 at three different n against the '
             f'same 1e-12 and got a leader-label crossover, a broken diagonal '
-            f'collapse and a refuted upstream claim, all three fake. A '
+            f'collapse and a refuted earlier claim, all three fake. A '
             f'constant that equals a tolerance is a bug. If this is a closed '
             f'form, evaluate the reference in log space or cap the route at '
             f'the size where its smallest nonzero value is representable.')

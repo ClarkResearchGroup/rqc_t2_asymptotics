@@ -87,7 +87,7 @@ def _check_n(n):
         raise ValueError(
             f'periodic brickwork needs an EVEN n >= 4, got n={n}. A periodic '
             f'brickwork layer pair is a proper 2-edge-colouring of C_n, which '
-            f'exists iff n is even; upstream silently returns the OPEN-'
+            f'exists iff n is even; an earlier implementation silently returns the OPEN-'
             f'boundary layers here, i.e. a different cell of the grid under '
             f'this cell\'s name. Use families/brickwork/open_boundary for an '
             f'odd chain, or a 3-layer colouring -- which is a different '
@@ -177,9 +177,8 @@ def dominant_label(n):
     `n = 10`, which is why each family names its own.
 
     Same status as the open chain's: `[V]` measured over `LABEL_CLAIM
-    ['verified_n']`, at ONE depth, never proved -- and not stated anywhere
-    in the literature, since the paper writes that the periodic case follows "by a
-    similar strategy" and does not carry it out.
+    ['verified_n']`, at ONE depth, never proved -- and not stated in
+    arXiv:2510.23726, which treats the open chain explicitly.
     """
     del n
     return 0
@@ -334,9 +333,8 @@ LABEL_CLAIM = {
     'verified_n': (6, 10),
     'verified_T': (14, 14),
     'q': (2,),
-    'status': '[V] measured. NOT stated anywhere upstream -- the paper writes '
-              'that the periodic case follows "by a similar strategy" and does '
-              'not carry it out.',
+    'status': '[V] measured. Not stated in arXiv:2510.23726, which '
+              'treats the open chain explicitly.',
     'exceptions': [
         'n = 4: the tie set coincides with the open cell\'s, so the two cells '
         'agree at n = 4 and the contrast only appears from n = 6.',

@@ -31,8 +31,9 @@ argument with no fitted constant; \textbf{[F]}, fitted or measured.
 \noindent
 One layer is one gate, so the layer count is the gate count. Depths below are in
 \textbf{layers}. The unit comparable across circuit families is
-\textbf{gates per site}, $\tau=T/n$: the weak rows below are $\Theta(\ln n)$
-in $\tau$ and the strong rows $\Theta(n)$ in $\tau$ (coefficients in \S\ref{sec:acc-relstrong}).
+\textbf{gates per site}, $\tau=T/n$: the weak rows and the strong
+additive and measurable rows below are $\Theta(\ln n)$ in $\tau$, and strong relative
+error is $\Theta(n)$ (coefficients in \S\ref{sec:acc-relstrong}).
 
 \begin{center}
 \begin{tabular}{lll}
@@ -296,7 +297,7 @@ constant. It gives $n(1-\lambda_j)\to 2j(q^2-1)/(q^2+1)$. In the mixed sector
 the weight-one Pauli shell, $m=n-|a|=1$, is a quasi-trap: it is left at rate
 $2w_0/n$ with $w_0=(q^2-1)/(q^2+1)$, which equals the bulk rate
 $\lim n(1-\lambda_1)$ for every $q$. The top of the mixed spectrum is therefore
-doubly degenerate, with one member on the trap shell and one in the bulk.
+nearly doubly degenerate (the splitting is exponentially small in $n$), with one member on the trap shell and one in the bulk.
 
 \subsection{Anticoncentration and Relative Error (Weak)}
 

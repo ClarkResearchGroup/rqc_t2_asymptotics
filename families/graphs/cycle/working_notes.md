@@ -1,3 +1,7 @@
+> Working record, kept for transparency and not maintained. It may contain superseded
+> statements and refer to files that are not in this repository. Current results:
+> `summary_table/` and this family's `theory.tex`.
+
 # Working notes — Cycle graph
 
 *Long, append-only, timestamped, messy. This file exists so the short documents

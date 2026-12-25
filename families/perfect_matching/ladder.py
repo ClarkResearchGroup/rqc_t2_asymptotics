@@ -214,7 +214,7 @@ AMPLITUDE_EXCEPTIONS = (
          why='the interior Koenigs value is 4.3x under-built at n=8 '
              '(u_1(0)^2/(gamma n) = 0.23), so the amplitude is 52% low; the '
              'DECAY RATE at n=8 is fine (0.5736 = lam_1(8) = 0.57361)',
-         status='[V] measured, Theo T23 samesign_chain.py'),
+         status='[V] measured, samesign_chain.py'),
 )
 
 #: The verified range of that amplitude claim, as a pair, so a consumer can
@@ -421,11 +421,11 @@ def stage_table(ns=(8, 16, 24, 32, 40, 64, 96, 128, 160, 200,
     try:
         up = json.load(open(UPSTREAM))['same']
     except OSError:
-        print('(upstream ablation_results.json not readable; overlap column '
+        print('(earlier-implementation ablation_results.json not readable; overlap column '
               'omitted -- this is a missing artifact, not a disagreement)')
     rows, out = [], []
     hdr = f'{"n":>5} ' + ' '.join(f'{r.split()[0]:>9}' for r in RUNGS) \
-        + f' {"total":>9} {"vs upstream":>12}'
+        + f' {"total":>9} {"vs earlier":>12}'
     print(hdr)
     for n in ns:
         L = ladder(n, q)

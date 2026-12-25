@@ -1,6 +1,11 @@
 """Exact depth of a random perfect-matching circuit (q=2) vs the asymptotic formulas.
-Run from the repo root:  python quickstart.py"""
+Run:  python examples/quickstart.py"""
+import os
+import sys
+
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from families.perfect_matching import lumped as L
 
 q, eps = 2, 0.01

@@ -359,7 +359,7 @@ LABEL_CLAIM = {
     'verified_n': (4, 12),
     'verified_T': (4, 20),
     'q': (2,),
-    'status': '[V] measured, never proved -- same status it has upstream',
+    'status': '[V] measured, never proved -- same status as in arXiv:2510.23726',
     'exceptions': [
         'n = 4: the tie set is all four weight-2 labels except 0011 and 1100, '
         'so "the" dominant label does not denote; the entangled-boundaries '

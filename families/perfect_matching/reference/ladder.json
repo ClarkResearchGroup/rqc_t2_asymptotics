@@ -4808,7 +4808,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.975371756485449
   },
   {
@@ -4831,7 +4831,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.751959361404288
   },
   {
@@ -4854,7 +4854,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.991021512572198
   },
   {
@@ -4877,7 +4877,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 3.744383310839198
   },
   {
@@ -4900,7 +4900,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 3.8202936868396837
   },
   {
@@ -4923,7 +4923,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.730214784709757
   },
   {
@@ -4946,7 +4946,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.781500110811715
   },
   {
@@ -4969,7 +4969,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.607520720359055
   },
   {
@@ -4992,7 +4992,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.698484476454303
   },
   {
@@ -5015,7 +5015,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.147116123428551
   },
   {
@@ -5038,7 +5038,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.198671356151644
   },
   {
@@ -5061,7 +5061,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.048036578089466
   },
   {
@@ -5084,7 +5084,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.804883379078615
   },
   {
@@ -5107,7 +5107,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.705895033826774
   },
   {
@@ -5130,7 +5130,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.751539985931253
   },
   {
@@ -5153,7 +5153,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.375831338354607
   },
   {
@@ -5176,7 +5176,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.419783040652987
   },
   {
@@ -5199,7 +5199,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.980943220503408
   },
   {
@@ -5222,7 +5222,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 4.866889399210719,
+   "earlier-implementation": 4.866889399210719,
    "value": 4.866889399210689
   },
   {
@@ -5245,7 +5245,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 4.800643774372961,
+   "earlier-implementation": 4.800643774372961,
    "value": 4.800643797608941
   },
   {
@@ -5268,7 +5268,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 4.828368066745198,
+   "earlier-implementation": 4.828368066745198,
    "value": 4.828368090584753
   },
   {
@@ -5291,7 +5291,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 4.538140805104791,
+   "earlier-implementation": 4.538140805104791,
    "value": 4.538140805104791
   },
   {
@@ -5314,7 +5314,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 4.576703234510467,
+   "earlier-implementation": 4.576703234510467,
    "value": 4.576703234510467
   },
   {
@@ -5337,7 +5337,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.0002922284749,
+   "earlier-implementation": 5.0002922284749,
    "value": 5.0002922284749
   },
   {
@@ -5360,7 +5360,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.932758398112045
   },
   {
@@ -5383,7 +5383,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.88410051232712
   },
   {
@@ -5406,7 +5406,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.902716589769446
   },
   {
@@ -5429,7 +5429,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.664078601076797
   },
   {
@@ -5452,7 +5452,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 4.698465785590545
   },
   {
@@ -5475,7 +5475,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.0405791670073725
   },
   {
@@ -5498,7 +5498,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.1034452104509995,
+   "earlier-implementation": 5.1034452104509995,
    "value": 5.103445210450988
   },
   {
@@ -5521,7 +5521,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.0801549350313815,
+   "earlier-implementation": 5.0801549350313815,
    "value": 5.080154935031368
   },
   {
@@ -5544,7 +5544,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.0864987965664366,
+   "earlier-implementation": 5.0864987965664366,
    "value": 5.086498796566425
   },
   {
@@ -5567,7 +5567,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 4.929569849301732,
+   "earlier-implementation": 4.929569849301732,
    "value": 4.929569849301732
   },
   {
@@ -5590,7 +5590,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 4.95518607191276,
+   "earlier-implementation": 4.95518607191276,
    "value": 4.95518607191276
   },
   {
@@ -5613,7 +5613,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.1749514724319,
+   "earlier-implementation": 5.1749514724319,
    "value": 5.1749514724319
   },
   {
@@ -5636,7 +5636,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.27458785148557
   },
   {
@@ -5659,7 +5659,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.2643866814751705
   },
   {
@@ -5682,7 +5682,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.264780919411926
   },
   {
@@ -5705,7 +5705,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.155338229646815
   },
   {
@@ -5728,7 +5728,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.176411491050492
   },
   {
@@ -5751,7 +5751,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.3273430689489025
   },
   {
@@ -5774,7 +5774,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.4060809375274985,
+   "earlier-implementation": 5.4060809375274985,
    "value": 5.406080937527389
   },
   {
@@ -5797,7 +5797,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.401603331042944,
+   "earlier-implementation": 5.401603331042944,
    "value": 5.401603331042825
   },
   {
@@ -5820,7 +5820,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.399808425670614,
+   "earlier-implementation": 5.399808425670614,
    "value": 5.399808425670494
   },
   {
@@ -5843,7 +5843,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.314414111933078,
+   "earlier-implementation": 5.314414111933078,
    "value": 5.314414111933078
   },
   {
@@ -5866,7 +5866,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.333286512150379,
+   "earlier-implementation": 5.333286512150379,
    "value": 5.333286512150379
   },
   {
@@ -5889,7 +5889,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.449162891380541,
+   "earlier-implementation": 5.449162891380541,
    "value": 5.449162891380541
   },
   {
@@ -5912,7 +5912,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.512454494986592
   },
   {
@@ -5935,7 +5935,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.510964733710174
   },
   {
@@ -5958,7 +5958,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.508257214139368
   },
   {
@@ -5981,7 +5981,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.43781608531189
   },
   {
@@ -6004,7 +6004,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.454982403850652
   },
   {
@@ -6027,7 +6027,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.549443953988542
   },
   {
@@ -6050,7 +6050,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.621954226181102
   },
   {
@@ -6073,7 +6073,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.6224765810800035
   },
   {
@@ -6096,7 +6096,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.6193384547696805
   },
   {
@@ -6119,7 +6119,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.561241661503633
   },
   {
@@ -6142,7 +6142,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.576703234510467
   },
   {
@@ -6165,7 +6165,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.6537397004597505
   },
   {
@@ -6188,7 +6188,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.74615855963194,
+   "earlier-implementation": 5.74615855963194,
    "value": 5.7461585596329865
   },
   {
@@ -6211,7 +6211,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.748015378872578,
+   "earlier-implementation": 5.748015378872578,
    "value": 5.748015378873628
   },
   {
@@ -6234,7 +6234,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.744764571918408,
+   "earlier-implementation": 5.744764571918408,
    "value": 5.74476457191944
   },
   {
@@ -6257,7 +6257,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.697832660047506,
+   "earlier-implementation": 5.697832660047506,
    "value": 5.6978326600475055
   },
   {
@@ -6280,7 +6280,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.711410514906846,
+   "earlier-implementation": 5.711410514906846,
    "value": 5.711410514906846
   },
   {
@@ -6303,7 +6303,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 5.772911728289554,
+   "earlier-implementation": 5.772911728289554,
    "value": 5.772911728289554
   },
   {
@@ -6326,7 +6326,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.956027739242376
   },
   {
@@ -6349,7 +6349,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.958575569102117
   },
   {
@@ -6372,7 +6372,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.955410250870916
   },
   {
@@ -6395,7 +6395,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.92237726361141
   },
   {
@@ -6418,7 +6418,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.932868926028185
   },
   {
@@ -6441,7 +6441,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 5.975382008160248
   },
   {
@@ -6464,7 +6464,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.106241307653143,
+   "earlier-implementation": 6.106241307653143,
    "value": 6.106241307651601
   },
   {
@@ -6487,7 +6487,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.109434371727035,
+   "earlier-implementation": 6.109434371727035,
    "value": 6.109434371725495
   },
   {
@@ -6510,7 +6510,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.106367223522149,
+   "earlier-implementation": 6.106367223522149,
    "value": 6.106367223520608
   },
   {
@@ -6533,7 +6533,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.080983105515071,
+   "earlier-implementation": 6.080983105515071,
    "value": 6.080983105515071
   },
   {
@@ -6556,7 +6556,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.089926316028502,
+   "earlier-implementation": 6.089926316028502,
    "value": 6.089926316028502
   },
   {
@@ -6579,7 +6579,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.122513960619883,
+   "earlier-implementation": 6.122513960619883,
    "value": 6.122513960619883
   },
   {
@@ -6602,7 +6602,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 6.319703855472749
   },
   {
@@ -6625,7 +6625,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 6.32360127518195
   },
   {
@@ -6648,7 +6648,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 6.321076747563414
   },
   {
@@ -6671,7 +6671,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 6.303333036364661
   },
   {
@@ -6694,7 +6694,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 6.311025112541442
   },
   {
@@ -6717,7 +6717,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": null,
+   "earlier-implementation": null,
    "value": 6.3335053630294995
   },
   {
@@ -6740,7 +6740,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.472850391895,
+   "earlier-implementation": 6.472850391895,
    "value": 6.472850391897893
   },
   {
@@ -6763,7 +6763,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.476825513289464,
+   "earlier-implementation": 6.476825513289464,
    "value": 6.47682551329216
   },
   {
@@ -6786,7 +6786,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.474863607717298,
+   "earlier-implementation": 6.474863607717298,
    "value": 6.474863607720172
   },
   {
@@ -6809,7 +6809,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.4611128541458065,
+   "earlier-implementation": 6.4611128541458065,
    "value": 6.4611128541458065
   },
   {
@@ -6832,7 +6832,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.467917915426899,
+   "earlier-implementation": 6.467917915426899,
    "value": 6.467917915426899
   },
   {
@@ -6855,7 +6855,7 @@
    "tolerance": null,
    "tvd_target": 0.05,
    "unit": "layers (depth)",
-   "upstream": 6.485187252649251,
+   "earlier-implementation": 6.485187252649251,
    "value": 6.485187252649251
   }
  ]

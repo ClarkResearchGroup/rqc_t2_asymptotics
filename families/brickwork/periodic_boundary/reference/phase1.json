@@ -2572,7 +2572,7 @@
   "representative": "a = [0 0 ... 0] (the all-zeros collision label)",
   "sector": "same",
   "statistic": "even-bond wall class: (sym, sym, ..., sym)",
-  "status": "[V] measured. NOT stated anywhere upstream -- the paper writes that the periodic case follows \"by a similar strategy\" and does not carry it out.",
+  "status": "[V] measured. NOT stated anywhere earlier-implementation -- the paper writes that the periodic case follows \"by a similar strategy\" and does not carry it out.",
   "tie_count": "2^(n/2), exactly tied",
   "verified_T": [
    14,

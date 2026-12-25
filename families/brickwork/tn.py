@@ -831,7 +831,7 @@ def apply_cycle(state, layer_cycle, q, sector, depth, t0=0, trunc=None,
                 f'This route implements the alternating_disjoint rule, whose '
                 f'every '
                 f'layer is a one-element mixture; a genuine mixture is a '
-                f'bond-{len(layer)} MPO and is exactly the case upstream '
+                f'bond-{len(layer)} MPO and is exactly the case an earlier implementation '
                 f'archived its MPS route over.')
         apply_half_layer(state, layer[0], q, sector, trunc)
         if modes is not None:

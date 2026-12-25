@@ -85,7 +85,7 @@ eigenspace, which removes the large, fast initial drop from the error curve.
 ## Anticoncentration
 
 Anticoncentration (the collision probability) is the label `a = 0`. The paper
-reports loose trends from numerics, to be read as observations rather than
+reports the following trends, observed numerically, not proved as
 results:
 
 - At early depth, highly entangled experiments dominate. At depth 0 the optimal

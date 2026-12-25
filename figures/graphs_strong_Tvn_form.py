@@ -24,7 +24,7 @@ EXACT DATA (read from stored files, no new numerics)
     from results/exact_weekend_2026-10-16 + cycle/results/exact_dense.
     path: single-zero rows at the chain END / MIDDLE, max over sectors (end,
     mixed attains it where both are stored); n = 4..14, 16 from
-    path/results/exact_addstrong_check.json + overnight n16, n = 17..26 from
+    path/results/exact_addstrong_check.json + n16, n = 17..26 from
     exact_weekend_2026-10-16, n = 28, 30 from path/results/exact_dense (end row).
     WALK POINTS (hollow markers): families/graphs/{path,cycle}/results/wall_front.json,
     'exact' column at eps = 1e-3 (T in layers).  path: exact one-wall walk, n = 32..768

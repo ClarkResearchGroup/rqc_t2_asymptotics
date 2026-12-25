@@ -397,7 +397,8 @@ def stage_eigenequation(ns=(4, 6, 8, 10, 12, 14, 16), qs=(2, 3, 4, 5),
                        dev_live=float(r[:-1].max()/scale),
                        dev_all_ones=float(r[-1]/scale),
                        scale=float(scale))
-            rec['passed'] = bool(rec['dev_live'] < 1e-10)
+            # round-off level: up to about 1e-10, varying from run to run
+            rec['passed'] = bool(rec['dev_live'] < 1e-9)
             out.append(rec)
             if verbose:
                 print(f'  q={q} n={n:>2}: live {rec["dev_live"]:.2e}   '

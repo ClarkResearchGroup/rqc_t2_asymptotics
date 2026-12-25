@@ -1317,7 +1317,7 @@ F1–F29 (F23, F26, F27, F28 load-bearing above),
 series), `ladder.py` (γ evaluated).
 **Shared:** `theory/{convergence_notions,convergence_reductions,approximations,
 numerics}.tex`, `shared/notions.py`, `CONVENTIONS.md` §5.
-**Upstream, read-only:** `../graph_t2_simplified/`.
+**Upstream, read-only:** `(earlier private prototype) `.
 
 **This document's own rule, inherited from `theory.tex`: if a number does not
 name its provenance, that is a defect, not a default.**

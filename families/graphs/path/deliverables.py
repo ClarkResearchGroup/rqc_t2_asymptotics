@@ -288,6 +288,7 @@ def run(verbose=True):
     recs = rows()
     here = os.path.dirname(os.path.abspath(__file__))
     res = os.path.join(here, 'results')
+    os.makedirs(res, exist_ok=True)
     written = []
     for notion in sorted({r['notion'] for r in recs}):
         sel = [r for r in recs if r['notion'] == notion]

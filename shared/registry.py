@@ -239,7 +239,7 @@ def translate(name):
     if key not in ALIASES:
         extra = ''
         if key == 'brickwork':
-            extra = (" Upstream's `brickwork` is TWO families here, separated "
+            extra = (" An earlier implementation's `brickwork` is TWO families here, separated "
                      "by its `periodic` keyword: use 'brickwork_open' or "
                      "'brickwork_periodic'.")
         raise KeyError(f'unknown family name {name!r}.{extra} Known aliases: '
@@ -289,7 +289,7 @@ def load(cell, require=REQUIRED):
         raise FamilyNotImplemented(
             f'{folder(cell)} is declared but has no code. Its destination is '
             f'settled and nobody is studying it; porting into an empty folder '
-            f'is how a repo acquires unmaintained code (TASKS.md, A2). '
+            f'is how a repo acquires unmaintained code. '
             f'Activating it means writing families/{folder(cell)}/ensemble.py '
             f'and adding the cell to registry.ACTIVE.')
     name = module_name(cell)

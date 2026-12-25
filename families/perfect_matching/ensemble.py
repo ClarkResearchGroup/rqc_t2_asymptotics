@@ -247,7 +247,7 @@ def routes():
             'exact': True,
             'note': 'gated against dense_2n row 0 at n<=10 and against '
                     'pair_chain at h=0 for n<=40; its TVD readout reproduces '
-                    'the upstream ablation E0 rung at n=32,64,128 to 1e-13 '
+                    'an earlier implementation\'s ablation E0 rung at n=32,64,128 to 1e-13 '
                     'layers. Its k=0 class is the SINGLE label a=0 (C(n,0)=1), '
                     'so the class-0 ratio IS anticoncentration with no '
                     'multiplicity in it -- gated against the full 2^n route at '

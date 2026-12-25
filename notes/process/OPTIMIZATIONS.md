@@ -286,7 +286,7 @@ needs. Measured properly, the same-sign `additive_weak` row needs **rank 1**
 (depth error `5.5e-8` at `n = 8`, `5.6e-5` at `n = 16`) and the mixed
 `additive_strong` row needs **rank 6–14** for `1e-13`. Report the two numbers
 separately or the second gets read off the first.
-**Use ARPACK, not a hand-rolled Lanczos** (Daniel): implicit restarts,
+**Use ARPACK, not a hand-rolled Lanczos** (the project lead): implicit restarts,
 selective reorthogonalisation and per-pair convergence testing, none of which
 the three-term recurrence in `solvers.py` does properly. Wrap the family's own
 `matvec` in a `LinearOperator` so the shared layer is still the only place a
@@ -301,7 +301,7 @@ silently means rank 19, and that is the axis a rank ablation is read on.
 **Applies to:** every spectral route on a stochastic kernel.
 **Speedup:** the two routes — deflating `op = P S P - shift v0 v0^T` inside the
 matvec, versus letting ARPACK converge the pair — agree to `5.7e-15` in every
-eigenvalue and measured no faster than each other here. **Daniel's note, worth
+eigenvalue and measured no faster than each other here. **the project lead's note, worth
 recording rather than deciding now: for a production route the trade should be
 re-measured at a size where the extra pair is not free.**
 **Costs:** one extra converged pair per solve.

@@ -22,7 +22,7 @@ Data (all exact dense 2^n float64 unless marked)
   path semi-analytic, n = 12..128: results/path__{anticoncentration,relative_weak,additive_weak}
       __same__formula.json = exact finite-n rank-1 amplitude x exact lambda_1 (not an expansion).
 Which points are the notion itself
-  anticoncentration is the (0,0) kernel entry (theory/convergence_notions.tex l.246): b = 0 IS the
+  anticoncentration is the (0,0) kernel entry (theory/convergence_notions.tex): b = 0 IS the
   notion for both families.  relative_weak / additive_weak are maxima over labels.
   cycle: label 0 is the all-label argmax of additive_weak through n = 16 (scan files, dense to n = 12)
   and of relative_weak only through n = 10 (cycle/theory.tex s4); b = 0 points beyond are single-row

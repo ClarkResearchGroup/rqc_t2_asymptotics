@@ -2050,7 +2050,7 @@
  "orbit_mass_correction": {
   "conclusion": "unchanged: the ratio still DECAYS in n and still tends to 0, so relative_strong has no constant-free amplitude on this family and the NOT DETERMINED verdict on the mixed amplitude stands. What does move: the closed value EXCEEDS 1 at n=6 (1.0868), which the r=1 series never did -- legitimate, because cor:orbitupper's unconditional ceiling at r=3 is 3, not 1.",
   "conclusion_moved": false,
-  "cross_check": "agrees with the Theorist's independent support-pattern chain (rem:orbitreach: 0.6622 / 0.4200 / 0.2782 at n = 8, 10, 12) to 4 decimals, from a different kernel construction.",
+  "cross_check": "agrees with an independent support-pattern chain (rem:orbitreach: 0.6622 / 0.4200 / 0.2782 at n = 8, 10, 12) to 4 decimals, from a different kernel construction.",
   "date": "2026-08-31",
   "quantity": "|O| pi_b(b) A_C(b*), mixed sector, single-zero orbit, q=2",
   "replacement": {

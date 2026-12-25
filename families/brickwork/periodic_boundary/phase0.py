@@ -462,7 +462,7 @@ def stage_teeth(verbose=True):
 
     guards = []
     for what, fn in (
-            ('layers(5) refuses an ODD ring -- upstream silently returns the '
+            ('layers(5) refuses an ODD ring -- an earlier implementation silently returns the '
              'OPEN layers here', lambda: ensemble.layers(5)),
             ('layers(2) refuses a 2-site ring (the wraparound repeats the even '
              'bond)', lambda: ensemble.layers(2)),

@@ -114,7 +114,7 @@ ORBIT_MASS_CORRECTION = dict(
                 '(1.0868), which the r=1 series never did -- legitimate, '
                 'because cor:orbitupper\'s unconditional ceiling at r=3 is 3, '
                 'not 1.'),
-    cross_check=('agrees with the Theorist\'s independent support-pattern '
+    cross_check=('agrees with an independent support-pattern '
                  'chain (rem:orbitreach: 0.6622 / 0.4200 / 0.2782 at '
                  'n = 8, 10, 12) to 4 decimals, from a different kernel '
                  'construction.'))

@@ -1,7 +1,7 @@
 # What each number rests on
 
 *The conditionality registry. Seeded 2026-09-02 by Adam Auditor (correctness),
-on Daniel's requirement:*
+on the project lead's requirement:*
 
 > **It is important to me that we have clearly marked which datapoints are known
 > for sure and which are conditional on an unproven assumption. However, the
@@ -125,7 +125,7 @@ the Grand Table.
   (`A1_LICENSED` / call-site argument / depth predicate). It is in this registry
   because for months it was **undeclared and true**, and *undeclared-and-true is
   byte-for-byte the same artefact as undeclared-and-false*. That is the shape
-  Daniel is asking to eliminate, and it is the reason a registry beats a
+  the project lead is asking to eliminate, and it is the reason a registry beats a
   per-file convention.
 - **one wording defect to fix, not a numeric one.** `families/graphs/path/README.md`
   lists `A1` under **"Not settled — declared, not verified"**. That *under*-claims
@@ -474,7 +474,7 @@ So:
 - on the page, render a single **`\dagger`** superscript on the coefficient of
   any cell whose status is not `proved`, with **one** footnote line under the
   table: *"† conditional on an unproven assumption; see `CONDITIONALITY.md`"*.
-  One character per cell keeps the page as bare as Daniel asked for, and the
+  One character per cell keeps the page as bare as the project lead asked for, and the
   `partial` cells' shaded `~` already covers the other axis (measured but not
   closed).
 - the two axes are **independent and both are needed**: `partial` says *no closed

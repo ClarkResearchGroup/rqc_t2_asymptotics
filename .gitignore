@@ -22,8 +22,7 @@ _agents/**/*.json
 !families/**/figures/star_tilt.png
 !families/**/figures/tn_brickwork*.png
 !families/**/figures/cayley_vs_binary_anti.png
-!docs/*.png
-!docs/*.pdf
+!summary_table/summary_table.pdf
 
 # release archives are attached to GitHub releases, not committed
 /dist/

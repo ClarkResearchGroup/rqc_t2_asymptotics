@@ -1,3 +1,7 @@
+> Working record, kept for transparency and not maintained. It may contain superseded
+> statements and refer to files that are not in this repository. Current results:
+> `summary_table/` and this family's `theory.tex`.
+
 # Working notes — row of cliques (`graphs/clique_path`)
 
 *Long, append-only record: attempts, dead ends, reasoning. The short current

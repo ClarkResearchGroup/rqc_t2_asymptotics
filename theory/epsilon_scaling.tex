@@ -255,7 +255,7 @@ two constants $(a,c)$ at each $n$ separately:
 \toprule
 & $n=256$ & $n=1024$ & $n=4096$ \\
 \midrule
-$\varepsilon$-spread of \eqref{eq:current}'s residual (layers) & $1.986$ & $1.930$ & $1.901$\\
+$\varepsilon$-spread of \eqref{eq:current}'s residual (layers) & $1.986$ & $1.930$ & $1.903$\\
 \midrule
 $a$, fitted                        & $1.16064$ & $1.27367$ & $1.30279$\\
 $c$, fitted                        & $0.60671$ & $0.84571$ & $1.00427$\\
@@ -438,9 +438,9 @@ $10^{-5}$ & $-2.5483$ & $-2.6301$ & $-2.6548$\\
 $10^{-6}$ & $-2.7225$ & $-2.8017$ & $-2.8256$\\
 $10^{-7}$ & $-2.8712$ & $-2.9491$ & $-2.9718$\\
 $10^{-8}$ & $-3.0019$ & $-3.0779$ & $-3.0996$\\
-$10^{-9}$ & $-3.1189$ & $-3.1925$ & $-3.2113$\\
+$10^{-9}$ & $-3.1189$ & $-3.1925$ & $-3.2141$\\
 \midrule
-spread over $\varepsilon$ & $1.986$ & $1.930$ & $1.901$\\
+spread over $\varepsilon$ & $1.986$ & $1.930$ & $1.903$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -797,11 +797,10 @@ readout $\sum_C|P_T-\Pi|$) against the deviation gauge, the raw route's absolute
 error settles at $2.1\times10^{-14}$ ($n=256$), $2.5\times10^{-14}$ ($n=1024$),
 $2.4\times10^{-12}$ ($n=4096$). At $\varepsilon=10^{-9}$ that displaces the
 crossing by $+2.4\times10^{-5}$, $+3.1\times10^{-5}$ and $\mathbf{-2.9\times
-10^{-3}}$ layers. \textbf{The last affects one cell of
-\S\ref{sec:measurement}'s table}, which was computed with the raw route: it
-reads $-3.2113$ at
-$n=4096,\varepsilon=10^{-9}$ and the correct value is $-3.2141$. Every other
-cell of that table reproduces to $10^{-4}$ layers. \emph{The sign matters and
+10^{-3}}$ layers. \textbf{The last matters for one cell of
+\S\ref{sec:measurement}'s table}: at $n=4096,\varepsilon=10^{-9}$ the raw route gives
+$-3.2113$, and the table shows the deviation-gauge value $-3.2141$. For every other
+cell the two routes agree to $10^{-4}$ layers. \emph{The sign matters and
 was checked}: the round-off residual at $n=4096$ happens to be
 \emph{negative} in the depth window where that crossing sits, so the raw route
 under-reports $\varepsilon$, crosses early, and makes the residual look less

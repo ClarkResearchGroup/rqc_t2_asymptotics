@@ -15,12 +15,12 @@ are in [`theory.tex`](theory.tex).
 
 | measure | leading depth | status |
 |---|---|---|
-| spectral gap | `1 - lambda_1 = 18/(5(3n+2))`; rate `r = 6/5` | derived |
-| anticoncentration | `0.83 ln n` | derived |
+| spectral gap | `1 - lambda_1 = 18/(5(3n+2))`; rate `r = 6/5` | `r = 6/5` proved ([gap_lower_bound.tex](../../../theory/gap_lower_bound.tex)); finite-`n` form derived |
+| anticoncentration | `0.83 ln n` | leading term proved (Dalzell et al.); constant derived |
 | weak additive, measurable | `0.42 ln n` | derived |
 | weak relative | `0.83 ln n` | derived; agrees with anticoncentration at leading order |
 | strong additive, measurable | `1.25 ln n` | formal (non-rigorous) derivation, checked numerically |
-| strong relative | `1.16 n` | derived, no fitted constant |
+| strong relative | `1.16 n` | proved at `q = 2` ([gap_lower_bound.tex](../../../theory/gap_lower_bound.tex), `cor:glstrongrel`) |
 
 "Derived" means an asymptotic argument with no fitted leading constant, not a
 proof. The measurable error equals the additive error exactly (second moments

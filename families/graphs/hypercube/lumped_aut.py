@@ -980,7 +980,7 @@ REF32_SCRATCH = {'orbits': {'even': 616126, 'odd': 612032},
                     5.251181727796544e-08,
                     6.28302422911206e-11,
                     9.6933569986222e-13]}}
-REF32_SOURCE = ('Adam Auditor round 3, 2026-10-21: independent scratch implementation '
+REF32_SOURCE = ('independent scratch implementation '
                 'of the same route (own itertools group, own n=2 Weingarten edge '
                 'kernel, own 3^(n-w) Haar row, own interpolation); scratch files not kept')
 

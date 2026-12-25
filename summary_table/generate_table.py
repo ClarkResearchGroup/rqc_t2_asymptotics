@@ -462,9 +462,10 @@ STATUS['graphs/complete'] = {
     'spectral_gap': ('proved',
         'lambda_1 equals that of a one-dimensional chain (theory/gap_lower_bound.tex, '
         'prop:gleq), and n(1-lambda_1) -> 6/5 (thm:gluniv).'),
-    'anticoncentration': ('derived',
-        'Leading mode, with the large-n eigenvector; checked for n = 32..1024. '
-        'theory.tex, sec:anti.'),
+    'anticoncentration': ('proved',
+        'The leading coefficient is a theorem of Dalzell et al. (arXiv:2011.12277). The constant '
+        'inside the logarithm is derived from the leading mode, checked for '
+        'n = 32..1024. theory.tex, sec:anti.'),
     'weak_additive': ('derived',
         'Leading mode with a Gaussian readout; checked against the exact plateau for '
         'n = 16..128. theory.tex, sec:addweak.'),
@@ -475,9 +476,10 @@ STATUS['graphs/complete'] = {
         'The coefficient comes from a formal walker argument (theory/gap_lower_bound.tex, '
         'prop:glwalker), not a proof. The slope of the exact curve agrees to 0.30-0.53% at '
         'n = 4096 (q = 2..5). theory.tex, sec:addstrong.'),
-    'strong_relative': ('derived',
-        'Leading mixed-sector amplitude, no fitted constant; checked for n = 12..256 and '
-        'against exact depths up to n = 64. theory.tex, sec:relstrong.'),
+    'strong_relative': ('proved',
+        'Two-sided bound on the depth at q = 2: theory/gap_lower_bound.tex, '
+        'cor:glstrongrel, which covers K_n (rem:glampscope). The amplitude is '
+        'derived, checked against exact depths up to n = 64. theory.tex, sec:relstrong.'),
 }
 
 STATUS['graphs/hypercube'] = {
@@ -612,9 +614,10 @@ STATUS['brickwork/open_boundary'] = {
 STATUS['brickwork/periodic_boundary'] = {
     'spectral_gap': ('proved',
         'Deneris et al. (arXiv:2408.11201); theory.tex, sec:eigenspace.'),
-    'anticoncentration': ('derived',
-        'Sum over two-domain-wall modes; compared with exact data up to n = 40. '
-        'theory.tex, sec:anti.'),
+    'anticoncentration': ('proved',
+        'The leading coefficient is a theorem of Dalzell et al. (arXiv:2011.12277). The constant '
+        'inside the logarithm is derived from a sum over two-domain-wall modes; '
+        'compared with exact data up to n = 40. theory.tex, sec:anti.'),
     'weak_additive': ('derived',
         'Chi-squared closure and a worst label found numerically (n = 20..40). theory.tex, '
         'sec:addweak.'),
@@ -880,6 +883,30 @@ Below, "theory.tex" and "theory_working_notes.tex" mean the family's own files
 (for perfect matching, in `families/perfect_matching/docs/theory/`); other
 paths are from the repository root. Labels such as `sec:anti` are LaTeX labels.
 A range of n is the range on which the named check was made.
+
+Terms used below. The second moments of a circuit follow a Markov chain on bit
+strings of length n:
+
+- **label**: a bit string, used as the starting state of that chain. Most error
+  measures take the maximum over labels; the *worst label* attains it.
+- **leading mode**: the eigenvector of the chain with the largest eigenvalue
+  below 1. Its weight is the *amplitude*.
+- **lumped chain**: the chain reduced by symmetry, with no approximation.
+- **readout, closure**: the step from the leading mode to the error measure, and
+  the Gaussian or chi-squared approximation used in it.
+- **front**: for strong additive error on one-dimensional circuits, the moving
+  boundary that has to cross the system.
+- **window chain** (tree): the chain restricted to a finite window along a path
+  from root to leaf.
+
+What is unsettled in the starred entries:
+
+- **hypercube, strong additive and measurable**: the constant is a mean-field
+  estimate that no reachable size tests.
+- **binary tree, strong additive and measurable**: the constant is for error fixed
+  as n grows, and the logarithmic correction is not known.
+- **binary tree, strong relative**: the coefficient is only known to lie between
+  two bounds, and all exact data are in a different regime.
 """
 
 

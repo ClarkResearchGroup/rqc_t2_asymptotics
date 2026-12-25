@@ -65,8 +65,8 @@ From the repository root:
 
 ```
 python -m pytest tests/test_lps_ensemble.py
-python families/graphs/lps/autgroup.py
-python families/graphs/lps/eig_lumped.py
+python -m families.graphs.lps.autgroup
+python -m families.graphs.lps.eig_lumped
 ```
 
 The `n = 24` chains have up to 383,360 states. Output goes to `results/`, which

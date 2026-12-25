@@ -69,12 +69,12 @@
  },
  "brickwork/periodic_boundary": {
   "anticoncentration": {
-   "basis": "Sum over two-domain-wall modes; compared with exact data up to n = 40. theory.tex, sec:anti.",
+   "basis": "The leading coefficient is a theorem of Dalzell et al. (arXiv:2011.12277). The constant inside the logarithm is derived from a sum over two-domain-wall modes; compared with exact data up to n = 40. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 2.2407100588622746,
    "kind": "poly",
    "provenance": "families/brickwork/periodic_boundary/theory.tex, sec:anti: 2.2407 ln(0.07031 n^2/eps) layers",
-   "status": "derived"
+   "status": "proved"
   },
   "r": 0.8925742052568391,
   "r_exact": "log(625/256)",
@@ -135,12 +135,12 @@
  },
  "graphs/complete": {
   "anticoncentration": {
-   "basis": "Leading mode, with the large-n eigenvector; checked for n = 32..1024. theory.tex, sec:anti.",
+   "basis": "The leading coefficient is a theorem of Dalzell et al. (arXiv:2011.12277). The constant inside the logarithm is derived from the leading mode, checked for n = 32..1024. theory.tex, sec:anti.",
    "form": "ln n",
    "gates_per_site_leading_coeff": 0.8333333333333334,
    "kind": "poly",
    "provenance": "families/graphs/complete/theory.tex, sec:anti (amplitude 0.75 n)",
-   "status": "derived"
+   "status": "proved"
   },
   "r": 1.2,
   "r_exact": "6/5",
@@ -169,12 +169,12 @@
    "status": "estimate"
   },
   "strong_relative": {
-   "basis": "Leading mixed-sector amplitude, no fitted constant; checked for n = 12..256 and against exact depths up to n = 64. theory.tex, sec:relstrong.",
+   "basis": "Two-sided bound on the depth at q = 2: theory/gap_lower_bound.tex, cor:glstrongrel, which covers K_n (rem:glampscope). The amplitude is derived, checked against exact depths up to n = 64. theory.tex, sec:relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.1552453009332422,
    "kind": "expo",
    "provenance": "families/graphs/complete/theory.tex, section 'Summary' (amplitude (1/3) 4^n/n)",
-   "status": "derived"
+   "status": "proved"
   },
   "weak_additive": {
    "basis": "Leading mode with a Gaussian readout; checked against the exact plateau for n = 16..128. theory.tex, sec:addweak.",

@@ -1,3 +1,7 @@
+> Working record, kept for transparency and not maintained. It may contain superseded
+> statements and refer to files that are not in this repository. Current results:
+> `summary_table/` and this family's `theory.tex`.
+
 # prism `additive_strong` asymptotics — working notes
 
 Task: PATTERN 9-25, guess `lambda_1(n)` and the amplitude `A(n)` at `q=2`

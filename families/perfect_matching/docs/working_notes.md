@@ -1,3 +1,7 @@
+> Working record, kept for transparency and not maintained. It may contain superseded
+> statements and refer to files that are not in this repository. Current results:
+> `summary_table/` and this family's `theory.tex`.
+
 # Working notes — Perfect matching (PM / PCG)
 
 > ## CONVENTION CORRECTION — appended 2026-08-29, read before quoting any number
@@ -51,7 +55,7 @@ Discipline, so this stays useful rather than becoming a swamp:
 ---
 ## 2026-08-29 — Anna Archivist
 
-Findings from the task A1 read-only survey of `../graph_t2_simplified` that are
+Findings from the task A1 read-only survey of `(earlier private prototype) ` that are
 **specific to this family**, filed here per `_agents/README.md`'s rule that
 family-scoped notes live next to the family. Cross-cutting findings, the
 per-file verdicts and the port destination map are in `SOURCE_INVENTORY.md`;

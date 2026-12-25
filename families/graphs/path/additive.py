@@ -483,6 +483,7 @@ def run(verbose=True, stages=STAGES):
     rec['cost_seconds'] = round(time.time() - t0, 3)
     here = os.path.dirname(os.path.abspath(__file__))
     path = os.path.join(here, 'results', 'additive.json')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     old = {}
     if os.path.exists(path):
         with open(path) as fh:

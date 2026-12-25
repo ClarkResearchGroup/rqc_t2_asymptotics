@@ -1,53 +1,91 @@
-# RQC 2nd-Moment Convergence-Rate Asymptotics
+# How fast do random quantum circuits look random?
 
-Semi-empirical asymptotic formulas for how fast random quantum circuit ensembles'
-2nd moments converge to Haar, broken out by circuit family and by notion of
-convergence. See `Planning/lead-agent-brief.md` for goal, scope, and phase.
+This repository studies how deep a random quantum circuit must be before its
+second moments match those of a Haar-random unitary. It gives asymptotic depth
+formulas for ten circuit families and several measures of "close to Haar", with
+the exact numerics used to check them. It builds on D. Belkin, J. Allen and
+B. K. Clark, *Apparent Universal Behavior in Second Moments of Random Quantum
+Circuits* ([arXiv:2510.23726](https://arxiv.org/abs/2510.23726)).
 
-Current phase: **PM (PCG) ensemble bootstrap** — one family, one convergence
-notion, deliberately also serving as the first test of the multi-agent workflow.
+At second order, the circuit average reduces to a Markov chain on bit strings.
+The spectral gap of that chain and the weight of its slowest modes set the depth.
+Symmetry makes many of these chains small enough to solve exactly, in the best
+cases at thousands of sites.
 
-## Two tiers of file
+## Main results
 
-This repo keeps a hard line between curated documents and working record. Every
-agent is told which tier it is writing into before it writes anything.
+Leading depth in **gates per site** for qubits, as the number of sites `n` grows
+at fixed error:
 
-**Living documents** — curated, maintained, rewritten in place as understanding
-improves. Meant to be read by someone new. Anything at the repo root or in
-`theory/` / `families/` is this tier.
+| circuit family | anticoncentration | additive error | relative error | additive, strong | relative, strong |
+|---|---|---|---|---|---|
+| random perfect matchings | 0.55 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | **0.76 n** |
+| complete graph | 0.83 ln n | 0.42 ln n | 0.83 ln n | 1.25 ln n | **1.16 n** |
+| star | 1.33 ln n | 0.67 ln n | 1.33 ln n | 1.00 ln n | **1.85 n** |
+| cycle | 5.00 ln n | 2.50 ln n | 5.00 ln n | **0.83 n** | **3.47 n** |
+| brickwork, periodic | 2.24 ln n | 1.12 ln n | 2.24 ln n | **0.42 n** | **1.55 n** |
 
-| Path | Status | Owner |
-|---|---|---|
-| `README.md` | this file — the map | Manager |
-| `SOURCE_INVENTORY.md` | what exists in `graph_t2_simplified` and what we'd take from it | Archivist |
-| `PATTERN.md` | **the playbook** — how to work a (family, notion) cell, step by step | Planner |
-| `ORDERING.md` | which notions to compute in what order, and which edges are real | Planner |
-| `CONVENTIONS.md` | layout, naming, data formats, harness, binary policy, the Python pin | Planner |
-| `environment.yml` | the pinned interpreter and floor dependencies | Archivist |
-| `theory/` | shared theory `.tex`/notes, family-independent | Theorist / Archivist |
-| `families/README.md` | the architecture taxonomy + naming-alias table | Manager |
-| `OPTIMIZATIONS.md` | cross-family speed tricks; family-specific ones live per family | Speed Auditor |
-| `families/<family>/` | per-family code + its own theory/assumptions/algebra doc | Implementer |
-| `Planning/` | the human-authored briefs this project runs on | user |
+"Strong" means that the circuit's inverse, conjugate or transpose may also be
+used. The [full table](summary_table/TABLE.md) has all ten families and defines
+each measure.
 
-**Working record** — append-only, timestamped, never cleaned up. Raw findings,
-dead ends, per-agent notes, the shared task list. Durable so it can be re-read
-later, but explicitly *not* something anyone should have to read to understand
-the project.
+- **The usual measures need depth of order ln n in every family**, one-dimensional
+  ones included.
+- **Strong additive error separates the families.** It takes order ln n on the
+  perfect-matching, complete, star, hypercube and tree circuits, and order n on the
+  one-dimensional ones and on the spiral staircase (a star whose spokes fire in a
+  fixed order).
+- **Strong relative error takes order n in every family.**
 
-The tier is a property of the **file**, not the folder. Working-record files
-live in two places, on two different axes: `_agents/<role>/` scoped by who is
-writing, and `families/<f>/working_notes.md` scoped by which family it concerns.
-Both follow the same discipline — see `_agents/README.md`.
+**These are best estimates of the leading term, not theorems, unless marked
+otherwise.** The [status page](summary_table/STATUS.md) says for each entry whether
+it is proved, derived, numerical or an estimate. The spectral gap is proved for
+seven of the ten families. Some leading terms were already known; each family's
+page cites the earlier work.
 
-The distinction matters because a living document that accumulates changelog
-residue stops being readable. Findings go in `_agents/`; conclusions get
-promoted up into a living document.
+![Strong relative error for random perfect matchings: exact depths against the asymptotic formula](families/perfect_matching/figures/form_pm_relstrong.png)
 
-## Standing constraints
+*Random perfect matchings, strong relative error. Left: computed depths (points)
+and the asymptotic formula (lines). Right: their difference, in layers. Faded points
+rely on a symmetry reduction that was not checked separately at that n.*
 
-- **No script runs longer than 600s wall.** Project-wide, every agent, every phase.
-  If an experiment would blow it, make the instance cheaper — don't raise the
-  cap. Anything structurally heavier waits for cluster time.
-- **All families under study have time-reversal-symmetric moment operators.**
-  Bake this into shared theory and shared code from the start.
+## Try it
+
+```bash
+conda env create -f environment.yml
+conda activate rqc-t2
+python examples/quickstart.py
+```
+
+The quickstart takes a few seconds. It computes exact depths for the
+perfect-matching circuit up to 512 qubits and prints them beside the formulas.
+
+`python -m pytest` runs the tests (about two minutes), and
+`python summary_table/generate_table.py` rebuilds the tables.
+
+## Where things are
+
+| Path | Contents |
+|---|---|
+| [`summary_table/`](summary_table/) | The results table, its status page, and the script that builds both |
+| [`theory/`](theory/) | Definitions, proofs of the spectral-gap bounds, and shared methods. Start with its README |
+| [`families/`](families/) | One folder per circuit family: README, `theory.tex`, code, reference values |
+| [`shared/`](shared/) | Numerical kernels and solvers used by all families |
+| [`figures/`](figures/) | Plotting scripts |
+| [`notes/`](notes/) | Working records, kept for transparency and not maintained |
+| [`references.bib`](references.bib) | Bibliography |
+
+Build any `.tex` file with `tectonic <file>`. Most figure scripts need the raw run
+outputs, which are not in git; [`figures/README.md`](figures/README.md) explains
+where they go.
+
+## How this was made
+
+Most of the code, derivations and text were written by AI agents (Anthropic's
+Claude), directed by Daniel Belkin. The results are checked by the test suite and by
+comparison with exact numerics, but have not been peer reviewed. If you find a
+mistake, please open an issue.
+
+## Citing and licence
+
+See [`CITATION.cff`](CITATION.cff). Released under the [MIT licence](LICENSE).

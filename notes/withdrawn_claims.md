@@ -72,7 +72,7 @@ allow: notes/audits/complete.md 1 retraction
 allow: families/graphs/complete/chains.py 1 retraction
 allow: families/graphs/complete/working_notes.md 1 retraction
 allow: notes/audits/perfect_matching.md 6 retraction
-allow: families/perfect_matching/docs/formulas.md 1 live WC1-b
+allow: notes/superseded/perfect_matching_formulas.md 1 live WC1-b
 allow: families/perfect_matching/lumped.py 1 live WC1-c
 allow: families/perfect_matching/phase13.py 1 live WC1-d
 allow: theory/convergence_reductions.tex 1 live WC1-e
@@ -162,11 +162,10 @@ them here for the reader; do not try to grep them.
 id: WC4
 withdrawn: 2026-08-29
 kind: claim
-status: enforced
+status: manual
 pattern: every fixed graph in our taxonomy has neither|no fixed graph in our taxonomy lumps
 replaced_by: partitions that buy REACH need a large group, but a small-index symmetry lumping may still exist and must be looked for per family - the path's reflection lumping is the refuting measurement.
 dependents: re-grounded
-allow: theory/convergence_reductions.tex 1 retraction
 ```
 
 Already withdrawn at source as `rem:lumpscope`, with a "where this propagated"
@@ -272,11 +271,10 @@ status: enforced
 pattern: h *= *n ?/ ?4 ?\+ ?1
 replaced_by: the mixed-sector ADDITIVE argmax on graphs/complete is h = n-1 -- the SAME query weight the relative readout picks -- at every depth from T=2, tie count 1 in query weights (n labels), q=2 and q=3, n=4..64. The n/4+1 table was read off phase1.sweep_n's PADDED array: each row stops at eps_r < 1e-5 and is then held constant, so at the mixed-sector depth where eps_r = 1e-2 (T ~ n^2 there) the frozen light rows overtake the live heavy one. Measured against the unpadded truth at the same depths: wrong by 5.29e3 / 9.81e3 / 2.53e4 at n = 20 / 24 / 32.
 dependents: deleted
-allow: families/graphs/complete/README.md 2 retraction
 allow: families/graphs/complete/additive.py 3 retraction
 allow: families/graphs/complete/phase1.py 1 retraction
 allow: families/graphs/complete/theory_working_notes.tex 1 retraction
-allow: families/graphs/complete/working_notes.md 3 retraction
+allow: families/graphs/complete/working_notes.md 5 retraction
 ```
 
 **The dependent was a conclusion, and it is deleted rather than re-grounded.**

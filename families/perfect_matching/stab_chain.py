@@ -970,7 +970,7 @@ def write(rows, stage):
 IDENT = 'exact per-label diagonal and row from the (j,i) Stab(b) orbit chain'
 IDENT_RANGE = dict(exact_in='n, q, h, T -- no label claim, no lumping claim',
                    gated_against_dense='q=2,3; n=8,10,12; every h; T<=12',
-                   depends_on=('Gram/half-A for pair->diagonal (Theorist); '
+                   depends_on=('Gram/half-A for pair->diagonal; '
                                'S_n for label->weight class'))
 
 

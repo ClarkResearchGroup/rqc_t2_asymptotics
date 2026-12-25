@@ -80,7 +80,7 @@ UNIT_REL = RS.UNIT
 #: beside every measurable row so the k-dependence travels with the number.
 MEASURABLE_PROVENANCE = (
     'measurable_strong = additive_strong exactly, at k=2 only (prop:meas, '
-    'Proposition 3 of the upstream merge document, separately certified by a '
+    'Proposition 3 of an earlier note, separately certified by a '
     'tester SDP that takes ~9 min and is therefore inherited rather than '
     're-run -- CONVENTIONS.md section 4). It FAILS at k >= 3.')
 

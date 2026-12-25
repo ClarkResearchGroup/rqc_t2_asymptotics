@@ -427,6 +427,7 @@ def run(verbose=True):
     rec['cost_seconds'] = round(time.time() - t0, 3)
     here = os.path.dirname(os.path.abspath(__file__))
     path = os.path.join(here, 'results', 'eigenvector.json')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as fh:
         json.dump(rec, fh, indent=1, sort_keys=True)
     if verbose:

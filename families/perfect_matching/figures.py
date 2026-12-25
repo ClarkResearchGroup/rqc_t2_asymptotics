@@ -82,7 +82,7 @@ def collect():
         up = json.load(open(LD.UPSTREAM))['same']
         up = {int(k): v for k, v in up.items()}
     except OSError:
-        print('upstream ablation_results.json not readable -- the inherited '
+        print('earlier ablation_results.json not readable -- the inherited '
               'series is omitted. That is a missing artifact, not a '
               'disagreement, and the figure says so by having no open markers.')
         up = {}
@@ -97,7 +97,7 @@ def stage_ladder():
     ours, up = collect()
     overlap = sorted(set(ours) & set(up))
     if not overlap:
-        raise AssertionError('no overlap between our sizes and upstream\'s; '
+        raise AssertionError('no overlap between our sizes and the earlier data\'s; '
                              'the agreement annotation would be vacuous')
     worst, worst_n = max((abs(ours[n][r] - up[n][r]), n) for n in overlap
                          for r in LD.RUNGS)
@@ -184,7 +184,7 @@ def stage_ladder():
     fig.suptitle('perfect matching (PM/PCG), same-sign sector, additive '
                  r'readout, $q=2$, threshold $\eta=0.05$' + '\n'
                  'filled markers + solid = computed here;  '
-                 'open markers + dashed = upstream, replotted',
+                 'open markers + dashed = earlier implementation, replotted',
                  fontsize=10.5)
     # subplots_adjust, NOT tight_layout: the annotation boxes and the long
     # legends make tight_layout collapse the axes to slivers here.
@@ -226,7 +226,7 @@ def stage_ladder():
         overlap_E0_disagreement_layers=worst_e0,
         provenance=('E0 and E1 computed by families/perfect_matching/'
                     'lumped.py; E2-E5 functional forms inherited from '
-                    'graph_t2_simplified strong_pcg/koenigs.py and '
+                    'an earlier implementation (koenigs.py) and '
                     'regenerated here; the inherited_upstream block is '
                     'replotted from their ablation_results.json, not '
                     'recomputed'),

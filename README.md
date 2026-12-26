@@ -14,26 +14,30 @@ cases at thousands of sites.
 
 ## Main results
 
-![Leading depth of ten circuit families for six measures, with four contrasts highlighted; the same numbers are in summary_table/TABLE.md](summary_table/highlights.png)
+![Leading depth of ten circuit families for six measures, with the strong additive column and three contrasts in it highlighted; the same numbers are in summary_table/TABLE.md](summary_table/highlights.png)
 
 "Strong" means that the circuit's inverse, conjugate or transpose may also be used.
-The [full table](summary_table/TABLE.md) defines every measure. Four results we did not
-expect:
+The [full table](summary_table/TABLE.md) defines every measure.
 
-1. **Repeating the gate order changes the scaling.** On a star, firing the spokes in
-   random order reaches strong additive error in about ln n gates per site. Repeating
-   one fixed order every sweep takes a number that grows linearly in n, although its
-   spectral gap is larger. In exact data at error 0.01, the random order wins from 14
-   qubits on.
-2. **The hypercube matches the complete graph**, although each qubit has only log2 n
-   neighbours. The approach is slow: the hypercube still needs about 13% more depth
-   for relative error at 32 qubits (error 0.001).
-3. **A tree beats a ring despite a smaller gap.** Strong additive error takes order ln n
-   on the binary tree and order n on the ring. The tree wins from about 25 qubits (error
-   0.001).
-4. **Closing a chain into a ring doubles the gap but does not change how
-   anticoncentration grows with n.** The open chain costs only a constant number of extra
-   gates per site.
+**Strong additive error behaves differently from all the others.** Every other depth
+in the table scales the same way in all ten families: like ln n for anticoncentration
+and the weak errors, like n for strong relative error. Strong additive depth is
+logarithmic in five families and linear in the other five. It also has to wait for an
+operator on a single qubit to spread over the whole system, which the spectral gap does
+not measure. Three examples:
+
+1. **Repeating the gate order changes logarithmic depth to linear.** On a star, every
+   gate joins the hub to one of the other qubits. Choosing that qubit at random each
+   time gives strong additive depth of order ln n. Going round the qubits in the same
+   order every sweep gives order n.
+2. **Random perfect matchings beat the complete graph on everything except strong
+   additive error.** Both let any two qubits interact; they differ only in whether the
+   gates come in full layers or one random pair at a time. The reversal is
+   asymptotic: at error 0.01 it sets in beyond about 10^10 qubits.
+3. **The hypercube matches the complete graph on everything except strong additive
+   error**, although each qubit has only log2 n neighbours. The difference there is
+   small (1.28 against 1.25) and rests on an estimate that we could not test at the
+   sizes we can compute.
 
 **These are best estimates of the leading term, not theorems, unless marked
 otherwise.** The [status page](summary_table/STATUS.md) says for each entry whether

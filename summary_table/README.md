@@ -16,3 +16,6 @@ From the repository root (the generator needs `sympy`):
 
     python summary_table/generate_table.py
     tectonic summary_table/summary_table.tex
+
+`highlights.py` draws `highlights.png`, the version in the main README. Edit `HIGHLIGHTS` in
+it to change what is emphasised.

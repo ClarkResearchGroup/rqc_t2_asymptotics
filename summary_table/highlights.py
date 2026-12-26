@@ -1,0 +1,125 @@
+"""Draw the summary table with selected entries highlighted, for the README.
+
+Numbers are read from table_data.json.  To change what is emphasised, edit
+HIGHLIGHTS: each group is a colour, and a list of (family, measure) cells.
+
+Run:  python summary_table/highlights.py      writes summary_table/highlights.png
+"""
+import json
+import os
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.patches import Circle, FancyBboxPatch
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+ROWS = [
+    ('perfect_matching', 'random perfect matchings'),
+    ('graphs/complete', 'complete graph'),
+    ('graphs/hypercube', 'hypercube'),
+    ('graphs/star', 'star, random order'),
+    ('spiral_staircase', 'star, repeated order (spiral)'),
+    ('graphs/tree', 'binary tree'),
+    ('graphs/cycle', 'ring, random gates'),
+    ('graphs/path', 'open chain, random gates'),
+    ('brickwork/periodic_boundary', 'ring, brickwork'),
+    ('brickwork/open_boundary', 'open chain, brickwork'),
+]
+COLUMNS = [
+    ('spectral_gap', 'gap rate'),
+    ('anticoncentration', 'anti-\nconcentration'),
+    ('weak_additive', 'additive\nerror'),
+    ('weak_relative', 'relative\nerror'),
+    ('strong_additive', 'additive\nerror'),
+    ('strong_relative', 'relative\nerror'),
+]
+WEAK = ['anticoncentration', 'weak_additive', 'weak_relative']
+HIGHLIGHTS = [
+    ('#257de0', [(f, m) for f in ('graphs/star', 'spiral_staircase')
+                 for m in ('spectral_gap', 'strong_additive')]),
+    ('#f47230', [(f, m) for f in ('graphs/complete', 'graphs/hypercube')
+                 for m in ['spectral_gap'] + WEAK + ['strong_relative']]),
+    ('#00b894', [(f, 'strong_additive') for f in ('graphs/tree', 'graphs/cycle')]),
+    ('#6a4ce2', [(f, m) for f in ('graphs/cycle', 'graphs/path')
+                 for m in ('spectral_gap', 'anticoncentration')]),
+    ('#6a4ce2', [(f, m) for f in ('brickwork/periodic_boundary', 'brickwork/open_boundary')
+                 for m in ('spectral_gap', 'anticoncentration')]),
+]
+INK, MUTED, RULE = '#191919', '#666666', '#c2c2c2'
+X0, W, H = 3.05, 1.18, 0.40          # label width, cell width, cell height (inches)
+
+
+def cell_text(entry, measure):
+    if measure == 'spectral_gap':
+        return '%.2f' % entry['r'], False
+    c, linear = entry[measure]['gates_per_site_leading_coeff'], entry[measure]['form'] == 'n'
+    star = '*' if 'unsure' in entry[measure] else ''
+    return (r'%.2f $n$%s' if linear else r'%.2f ln $n$%s') % (c, star), linear
+
+
+def blocks(cells):
+    """Split a group's cells into rectangles of adjacent rows and columns."""
+    rows, cols = [f for f, _ in ROWS], [m for m, _ in COLUMNS]
+    pos = {(rows.index(f), cols.index(m)) for f, m in cells}
+    out = []
+    while pos:
+        r0, c0 = min(pos)
+        c1 = c0
+        while (r0, c1 + 1) in pos:
+            c1 += 1
+        r1 = r0
+        while all((r1 + 1, c) in pos for c in range(c0, c1 + 1)):
+            r1 += 1
+        out.append((r0, r1, c0, c1))
+        pos -= {(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)}
+    return out
+
+
+def main():
+    with open(os.path.join(HERE, 'table_data.json')) as fh:
+        data = json.load(fh)
+    width, height = X0 + W*len(COLUMNS) + 0.15, H*len(ROWS) + 1.35
+    fig = plt.figure(figsize=(width, height), facecolor='white')
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, width)
+    ax.set_ylim(0, height)
+    ax.axis('off')
+    top = H*len(ROWS) + 0.30
+    y = lambda r: top - H*(r + 0.5)
+    x = lambda c: X0 + W*(c + 0.5)
+    ax.plot([0.1, width - 0.1], [top + 0.03]*2, color=RULE, lw=1)
+    ax.plot([0.1, width - 0.1], [0.27]*2, color=RULE, lw=1)
+    for c, (_, name) in enumerate(COLUMNS):
+        ax.text(x(c), top + 0.12, name, ha='center', va='bottom', color=MUTED, fontsize=10)
+    for c0, c1, name in ((2, 3, 'usual (weak)'), (4, 5, 'strong')):
+        ax.text((x(c0) + x(c1))/2, top + 0.68, name, ha='center', color=INK, fontsize=10.5)
+        ax.plot([x(c0) - 0.45*W, x(c1) + 0.45*W], [top + 0.60]*2, color=RULE, lw=0.8)
+    number = {}
+    for color, cells in HIGHLIGHTS:           # groups of one colour share a number
+        k = number.setdefault(color, len(number) + 1)
+        for r0, r1, c0, c1 in blocks(cells):
+            a, b = X0 + W*c0 + 0.05, top - H*(r1 + 1) + 0.035
+            w, h = W*(c1 - c0 + 1) - 0.10, H*(r1 - r0 + 1) - 0.07
+            style = 'round,pad=0,rounding_size=0.06'
+            ax.add_patch(FancyBboxPatch((a, b), w, h, boxstyle=style, fc=color, alpha=0.13, lw=0))
+            ax.add_patch(FancyBboxPatch((a, b), w, h, boxstyle=style, fc='none', ec=color, lw=1.6))
+            ax.add_patch(Circle((a + 0.01, b + h - 0.01), 0.105, fc=color, ec='white', lw=1, zorder=4))
+            ax.text(a + 0.01, b + h - 0.018, str(k), ha='center', va='center', color='white',
+                    fontsize=8.5, fontweight='bold', zorder=5)
+    for r, (fam, label) in enumerate(ROWS):
+        ax.text(0.15, y(r), label, va='center', color=INK, fontsize=11)
+        for c, (m, _) in enumerate(COLUMNS):
+            s, linear = cell_text(data[fam], m)
+            ax.text(x(c), y(r), s, ha='center', va='center', color=INK, fontsize=11,
+                    fontweight='bold' if linear else 'normal')
+    ax.text(0.15, 0.10, 'Leading depth in gates per site, qubits, large n at fixed error. '
+            'Bold: linear in n. *: not settled.', color=MUTED, fontsize=9, va='center')
+    out = os.path.join(HERE, 'highlights.png')
+    fig.savefig(out, dpi=200)
+    print('wrote', out)
+
+
+if __name__ == '__main__':
+    main()

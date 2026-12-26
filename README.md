@@ -14,28 +14,26 @@ cases at thousands of sites.
 
 ## Main results
 
-Leading depth in **gates per site** for qubits, as the number of sites `n` grows
-at fixed error:
+![Leading depth of ten circuit families for six measures, with four contrasts highlighted; the same numbers are in summary_table/TABLE.md](summary_table/highlights.png)
 
-| circuit family | anticoncentration | additive error | relative error | additive, strong | relative, strong |
-|---|---|---|---|---|---|
-| random perfect matchings | 0.55 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | **0.76 n** |
-| complete graph | 0.83 ln n | 0.42 ln n | 0.83 ln n | 1.25 ln n | **1.16 n** |
-| star | 1.33 ln n | 0.67 ln n | 1.33 ln n | 1.00 ln n | **1.85 n** |
-| cycle | 5.00 ln n | 2.50 ln n | 5.00 ln n | **0.83 n** | **3.47 n** |
-| brickwork, periodic | 2.24 ln n | 1.12 ln n | 2.24 ln n | **0.42 n** | **1.55 n** |
+"Strong" means that the circuit's inverse, conjugate or transpose may also be used.
+The [full table](summary_table/TABLE.md) defines every measure. Four results we did not
+expect:
 
-"Strong" means that the circuit's inverse, conjugate or transpose may also be
-used. The [full table](summary_table/TABLE.md) has all ten families and defines
-each measure.
-
-- **The usual measures need depth of order ln n in every family**, one-dimensional
-  ones included.
-- **Strong additive error separates the families.** It takes order ln n on the
-  perfect-matching, complete, star, hypercube and tree circuits, and order n on the
-  one-dimensional ones and on the spiral staircase (a star whose spokes fire in a
-  fixed order).
-- **Strong relative error takes order n in every family.**
+1. **Repeating the gate order changes the scaling.** On a star, firing the spokes in
+   random order reaches strong additive error in about ln n gates per site. Repeating
+   one fixed order every sweep takes a number that grows linearly in n, although its
+   spectral gap is larger. In exact data at error 0.01, the random order wins from 14
+   qubits on.
+2. **The hypercube matches the complete graph**, although each qubit has only log2 n
+   neighbours. The approach is slow: the hypercube still needs about 13% more depth
+   for relative error at 32 qubits (error 0.001).
+3. **A tree beats a ring despite a smaller gap.** Strong additive error takes order ln n
+   on the binary tree and order n on the ring. The tree wins from about 25 qubits (error
+   0.001).
+4. **Closing a chain into a ring doubles the gap but does not change how
+   anticoncentration grows with n.** The open chain costs only a constant number of extra
+   gates per site.
 
 **These are best estimates of the leading term, not theorems, unless marked
 otherwise.** The [status page](summary_table/STATUS.md) says for each entry whether

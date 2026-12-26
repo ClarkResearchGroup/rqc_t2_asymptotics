@@ -83,7 +83,9 @@ where they go.
 
 Most of the code, derivations and text were written by AI agents (Anthropic's
 Claude), directed by Daniel Belkin. The results are checked by the test suite and by
-comparison with exact numerics, but have not been peer reviewed. If you find a
+comparison with exact numerics, but have not been peer reviewed. The git history
+keeps the full record of the work, including the agents' own notes; statements in old
+commits may be superseded. If you find a
 mistake, please open an issue.
 
 ## Citing and licence

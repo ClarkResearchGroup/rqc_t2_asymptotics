@@ -15,5 +15,5 @@ with them, go by those.
 | `withdrawn_claims.md` | Claims that were withdrawn; a test reads this file so that they are not reintroduced |
 
 The notes use internal labels (finding numbers, roles, dates) without defining
-them, and may refer to folders and private records that are not in this
-repository. Numbers, file paths and status labels in them may be out of date.
+them, and may refer to folders that are no longer in the current tree. Many of
+those, such as `_agents/` and `STATUS.md`, can be read in the git history. Numbers, file paths and status labels in them may be out of date.

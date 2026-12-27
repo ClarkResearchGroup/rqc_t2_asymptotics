@@ -63,6 +63,8 @@ Exact dense results, depth at `eps = 1e-3`, in layers, as `L1 (= 2 TVD) / relati
 - `reference/table_entry_draft.json`: summary-table entry, edited by hand
   (`amplitude_theory.py --stage draft` would overwrite it).
 - `theory.tex`: results. `theory_working_notes.tex`: derivations.
+- `strong_additive_lower_bound_sketch.md`: unreviewed sketch of a proof that the
+  strong additive coefficient is at least 1.2756, above the complete graph's 1.25.
 - `pattern_walk_tight.md`: checklist of the analysis. `optimizations.md`: numerical methods.
 - `working_notes.md`: chronological record.
 

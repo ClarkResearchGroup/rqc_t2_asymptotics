@@ -30,10 +30,11 @@ not measure. Three examples:
    gate joins the hub to one of the other qubits. Choosing that qubit at random each
    time gives strong additive depth of order ln n. Going round the qubits in the same
    order every sweep gives order n.
-2. **Random perfect matchings beat the complete graph on everything except strong
-   additive error.** Both let any two qubits interact; they differ only in whether the
-   gates come in full layers or one random pair at a time. The reversal is
-   asymptotic: at error 0.01 it sets in beyond about 10^10 qubits.
+2. **The ranking reverses.** On every other measure, random perfect matchings beat the
+   complete graph, and the complete graph beats the star. On strong additive error the
+   order is exactly the opposite. The reversal is asymptotic: at error 0.01 the star
+   overtakes the complete graph only beyond a few million qubits, and the complete graph
+   overtakes the matchings only beyond about 10^10.
 3. **The hypercube matches the complete graph on everything except strong additive
    error**, although each qubit has only log2 n neighbours. The difference there is
    small (1.28 against 1.25) and rests on an estimate that we could not test at the

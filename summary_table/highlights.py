@@ -17,9 +17,9 @@ from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 ROWS = [
+    ('graphs/hypercube', 'hypercube'),
     ('perfect_matching', 'random perfect matchings'),
     ('graphs/complete', 'complete graph'),
-    ('graphs/hypercube', 'hypercube'),
     ('graphs/star', 'star, random order'),
     ('spiral_staircase', 'star, repeated order (spiral)'),
     ('graphs/tree', 'binary tree'),
@@ -37,13 +37,14 @@ COLUMNS = [
     ('strong_relative', 'relative\nerror'),
 ]
 OTHERS = [m for m, _ in COLUMNS if m != 'strong_additive']
-# (colour, outlined cells, tinted cells); numbered in this order
+RANKED = ['perfect_matching', 'graphs/complete', 'graphs/star']
+# (colour, outlined cells, tinted cells, inset of the outline, badge corner); numbered in this order
 HIGHLIGHTS = [
-    ('#257de0', [(f, 'strong_additive') for f in ('graphs/star', 'spiral_staircase')], []),
-    ('#f47230', [('perfect_matching', 'strong_additive')],
-     [('perfect_matching', m) for m in OTHERS]),
+    ('#257de0', [(f, 'strong_additive') for f in ('graphs/star', 'spiral_staircase')], [], 0.11, 'bottom'),
+    ('#f47230', [(f, 'strong_additive') for f in RANKED],
+     [(f, m) for f in RANKED for m in OTHERS], 0.05, 'top'),
     ('#00b894', [('graphs/hypercube', 'strong_additive')],
-     [('graphs/hypercube', m) for m in OTHERS]),
+     [('graphs/hypercube', m) for m in OTHERS], 0.05, 'top'),
 ]
 INK, MUTED, RULE = '#191919', '#666666', '#c2c2c2'
 X0, W, H = 3.05, 1.18, 0.40          # label width, cell width, cell height (inches)
@@ -97,18 +98,19 @@ def main():
         ax.text((x(c0) + x(c1))/2, top + 0.68, name, ha='center', color=INK, fontsize=10.5)
         ax.plot([x(c0) - 0.45*W, x(c1) + 0.45*W], [top + 0.60]*2, color=RULE, lw=0.8)
     style = 'round,pad=0,rounding_size=0.06'
-    for k, (color, outlined, tinted) in enumerate(HIGHLIGHTS, 1):
+    for k, (color, outlined, tinted, inset, corner) in reversed(list(enumerate(HIGHLIGHTS, 1))):  # 1 on top
         for cells, outline in ((tinted, False), (outlined, True)):
             for r0, r1, c0, c1 in blocks(cells):
-                a, b = X0 + W*c0 + 0.05, top - H*(r1 + 1) + 0.035
-                w, h = W*(c1 - c0 + 1) - 0.10, H*(r1 - r0 + 1) - 0.07
+                a, b = X0 + W*c0 + inset, top - H*(r1 + 1) + inset - 0.015
+                w, h = W*(c1 - c0 + 1) - 2*inset, H*(r1 - r0 + 1) - 2*inset + 0.03
                 ax.add_patch(FancyBboxPatch((a, b), w, h, boxstyle=style, fc=color,
-                                            alpha=0.20 if outline else 0.10, lw=0))
+                                            alpha=0.10, lw=0))
                 if not outline:
                     continue
                 ax.add_patch(FancyBboxPatch((a, b), w, h, boxstyle=style, fc='none', ec=color, lw=1.8))
-                ax.add_patch(Circle((a + 0.01, b + h - 0.01), 0.105, fc=color, ec='white', lw=1, zorder=4))
-                ax.text(a + 0.01, b + h - 0.018, str(k), ha='center', va='center', color='white',
+                yb = b + h - 0.01 if corner == 'top' else b + 0.01
+                ax.add_patch(Circle((a + 0.01, yb), 0.105, fc=color, ec='white', lw=1, zorder=4))
+                ax.text(a + 0.01, yb - 0.008, str(k), ha='center', va='center', color='white',
                         fontsize=8.5, fontweight='bold', zorder=5)
     for r, (fam, label) in enumerate(ROWS):
         ax.text(0.15, y(r), label, va='center', color=INK, fontsize=11)
@@ -118,7 +120,7 @@ def main():
                     fontweight='bold' if linear else 'normal')
     ax.text(0.15, 0.24, 'Leading depth in gates per site, qubits, large n at fixed error. '
             'Bold: linear in n. *: not settled.\n'
-            'Tinted: beats (2) or matches (3) the complete graph. Outlined: the exception.', color=MUTED, fontsize=9, va='center')
+            'Tinted: same ranking in every column (2), or equal to the complete graph (3). Outlined in 2 and 3: the exception.', color=MUTED, fontsize=9, va='center')
     out = os.path.join(HERE, 'highlights.png')
     fig.savefig(out, dpi=200)
     print('wrote', out)

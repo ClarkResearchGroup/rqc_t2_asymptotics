@@ -51,16 +51,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 FAMILY_ORDER = [
-    'perfect_matching',
+    'brickwork/open_boundary',
+    'brickwork/periodic_boundary',
+    'graphs/path',
+    'graphs/cycle',
     'graphs/complete',
     'graphs/hypercube',
     'graphs/star',
     'spiral_staircase',       # star with the spokes in a fixed cyclic order
-    'graphs/cycle',
-    'graphs/path',
-    'brickwork/open_boundary',
-    'brickwork/periodic_boundary',
     'graphs/tree',
+    'perfect_matching',
 ]
 FAMILY_LABEL = {
     'perfect_matching': 'perfect matching',

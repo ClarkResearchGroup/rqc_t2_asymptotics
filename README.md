@@ -16,6 +16,31 @@ cases at thousands of sites.
 
 ![Leading depth of ten circuit families for six measures, with the strong additive column and three contrasts in it highlighted; the same numbers are in summary_table/TABLE.md](summary_table/highlights.png)
 
+<details>
+<summary>The same table as text</summary>
+
+<!-- table:start -->
+
+| circuit family | gap rate | anticoncentration | weak additive | weak relative | strong additive | strong relative |
+|---|---|---|---|---|---|---|
+| open chain, brickwork | 0.45 | 2.24 ln n | 1.12 ln n | 2.24 ln n | **0.83 n** | **3.11 n** |
+| ring, brickwork | 0.89 | 2.24 ln n | 1.12 ln n | 2.24 ln n | **0.42 n** | **1.55 n** |
+| open chain, random gates | 0.20 | 5.00 ln n | 2.50 ln n | 5.00 ln n | **1.67 n** | **6.93 n** |
+| ring, random gates | 0.40 | 5.00 ln n | 2.50 ln n | 5.00 ln n | **0.83 n** | **3.47 n** |
+| complete graph | 1.20 | 0.83 ln n | 0.42 ln n | 0.83 ln n | 1.25 ln n <sup>(2)</sup> | **1.16 n** |
+| hypercube | 1.20 | 0.83 ln n | 0.42 ln n | 0.83 ln n | 1.28 ln n\* <sup>(3)</sup> | **1.16 n** |
+| star, random order | 0.75 | 1.33 ln n | 0.67 ln n | 1.33 ln n | 1.00 ln n <sup>(1, 2)</sup> | **1.85 n** |
+| star, repeated order (spiral) | 0.81 | 2.47 ln n | 1.23 ln n | 2.47 ln n | **0.27 n** <sup>(1)</sup> | **1.71 n** |
+| binary tree | 0.34 | 2.46 ln n | 1.23 ln n | 2.46 ln n | 10.66 ln n\* | **3.41 n\*** |
+| random perfect matchings | 1.83 | 0.55 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n <sup>(2)</sup> | **0.76 n** |
+
+<!-- table:end -->
+
+Leading depth in gates per site, for qubits and large n at fixed error. Bold: linear in
+n. \*: not settled. Numbers in brackets refer to the examples below.
+
+</details>
+
 "Strong" means that the circuit's inverse, conjugate or transpose may also be used.
 The [full table](summary_table/TABLE.md) defines every measure.
 

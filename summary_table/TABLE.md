@@ -7,16 +7,16 @@ second moment.
 
 | family | gap r | anticoncentration | weak additive | weak measurable | weak relative | strong additive | strong measurable | strong relative |
 |---|---|---|---|---|---|---|---|---|
-| [perfect matching](../families/perfect_matching/) | 1.83 | 0.55 ln n | 0.27 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | 1.34 ln n | **0.76 n** |
+| [brickwork, open](../families/brickwork/open_boundary/) | 0.45 | 2.24 ln n | 1.12 ln n | 1.12 ln n | 2.24 ln n | **0.83 n** | **0.83 n** | **3.11 n** |
+| [brickwork, periodic](../families/brickwork/periodic_boundary/) | 0.89 | 2.24 ln n | 1.12 ln n | 1.12 ln n | 2.24 ln n | **0.42 n** | **0.42 n** | **1.55 n** |
+| [path](../families/graphs/path/) | 0.20 | 5.00 ln n | 2.50 ln n | 2.50 ln n | 5.00 ln n | **1.67 n** | **1.67 n** | **6.93 n** |
+| [cycle](../families/graphs/cycle/) | 0.40 | 5.00 ln n | 2.50 ln n | 2.50 ln n | 5.00 ln n | **0.83 n** | **0.83 n** | **3.47 n** |
 | [complete graph](../families/graphs/complete/) | 1.20 | 0.83 ln n | 0.42 ln n | 0.42 ln n | 0.83 ln n | 1.25 ln n | 1.25 ln n | **1.16 n** |
 | [hypercube](../families/graphs/hypercube/) | 1.20 | 0.83 ln n | 0.42 ln n | 0.42 ln n | 0.83 ln n | 1.28 ln n\* | 1.28 ln n\* | **1.16 n** |
 | [star](../families/graphs/star/) | 0.75 | 1.33 ln n | 0.67 ln n | 0.67 ln n | 1.33 ln n | 1.00 ln n | 1.00 ln n | **1.85 n** |
 | [spiral staircase](../families/spiral_staircase/) | 0.81 | 2.47 ln n | 1.23 ln n | 1.23 ln n | 2.47 ln n | **0.27 n** | **0.27 n** | **1.71 n** |
-| [cycle](../families/graphs/cycle/) | 0.40 | 5.00 ln n | 2.50 ln n | 2.50 ln n | 5.00 ln n | **0.83 n** | **0.83 n** | **3.47 n** |
-| [path](../families/graphs/path/) | 0.20 | 5.00 ln n | 2.50 ln n | 2.50 ln n | 5.00 ln n | **1.67 n** | **1.67 n** | **6.93 n** |
-| [brickwork, open](../families/brickwork/open_boundary/) | 0.45 | 2.24 ln n | 1.12 ln n | 1.12 ln n | 2.24 ln n | **0.83 n** | **0.83 n** | **3.11 n** |
-| [brickwork, periodic](../families/brickwork/periodic_boundary/) | 0.89 | 2.24 ln n | 1.12 ln n | 1.12 ln n | 2.24 ln n | **0.42 n** | **0.42 n** | **1.55 n** |
 | [binary tree](../families/graphs/tree/) | 0.34 | 2.46 ln n | 1.23 ln n | 1.23 ln n | 2.46 ln n | 10.66 ln n\* | 10.66 ln n\* | **3.41 n**\* |
+| [perfect matching](../families/perfect_matching/) | 1.83 | 0.55 ln n | 0.27 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | 1.34 ln n | **0.76 n** |
 
 **Reading the table**
 

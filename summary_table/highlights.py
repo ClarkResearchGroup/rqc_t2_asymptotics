@@ -4,7 +4,9 @@ Numbers are read from table_data.json.  To change what is emphasised, edit
 HIGHLIGHTS: each group is a colour, the (family, measure) cells to outline, and
 the cells to tint without an outline.
 
-Run:  python summary_table/highlights.py      writes summary_table/highlights.png
+Run:  python summary_table/highlights.py
+writes summary_table/highlights.png and the plain copy of the table in README.md
+(between the 'table' comment markers).
 """
 import json
 import os
@@ -17,16 +19,16 @@ from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 ROWS = [
-    ('graphs/hypercube', 'hypercube'),
-    ('perfect_matching', 'random perfect matchings'),
+    ('brickwork/open_boundary', 'open chain, brickwork'),
+    ('brickwork/periodic_boundary', 'ring, brickwork'),
+    ('graphs/path', 'open chain, random gates'),
+    ('graphs/cycle', 'ring, random gates'),
     ('graphs/complete', 'complete graph'),
+    ('graphs/hypercube', 'hypercube'),
     ('graphs/star', 'star, random order'),
     ('spiral_staircase', 'star, repeated order (spiral)'),
     ('graphs/tree', 'binary tree'),
-    ('graphs/cycle', 'ring, random gates'),
-    ('graphs/path', 'open chain, random gates'),
-    ('brickwork/periodic_boundary', 'ring, brickwork'),
-    ('brickwork/open_boundary', 'open chain, brickwork'),
+    ('perfect_matching', 'random perfect matchings'),
 ]
 COLUMNS = [
     ('spectral_gap', 'gap rate'),
@@ -74,6 +76,28 @@ def blocks(cells):
         out.append((r0, r1, c0, c1))
         pos -= {(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)}
     return out
+
+
+def markdown(data):
+    """The same table as GitHub markdown; the number of each example marks its outlined cells."""
+    names = ['gap rate', 'anticoncentration', 'weak additive', 'weak relative',
+             'strong additive', 'strong relative']
+    marks = {}
+    for k, group in enumerate(HIGHLIGHTS, 1):
+        for cell in group[1]:
+            marks.setdefault(cell, []).append(str(k))
+    lines = ['| circuit family | ' + ' | '.join(names) + ' |', '|---' * (len(names) + 1) + '|']
+    for fam, label in ROWS:
+        row = [label]
+        for m, _ in COLUMNS:
+            s, linear = cell_text(data[fam], m)
+            s = s.replace('$n$', 'n').replace('*', r'\*')
+            s = '**%s**' % s if linear else s
+            if (fam, m) in marks:
+                s += ' <sup>(%s)</sup>' % ', '.join(sorted(marks[fam, m]))
+            row.append(s)
+        lines.append('| ' + ' | '.join(row) + ' |')
+    return '\n'.join(lines)
 
 
 def main():
@@ -124,6 +148,14 @@ def main():
     out = os.path.join(HERE, 'highlights.png')
     fig.savefig(out, dpi=200)
     print('wrote', out)
+    readme = os.path.join(HERE, '..', 'README.md')
+    with open(readme) as fh:
+        text = fh.read()
+    start, end = '<!-- table:start -->', '<!-- table:end -->'
+    head, rest = text.split(start)
+    tail = rest.split(end)[1]
+    with open(readme, 'w') as fh:
+        fh.write(head + start + '\n\n' + markdown(data) + '\n\n' + end + tail)
 
 
 if __name__ == '__main__':

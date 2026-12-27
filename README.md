@@ -1,24 +1,10 @@
-# How fast do random quantum circuits look random?
+# RQC 2nd-Moment Convergence-Rate Asymptotics
 
-This repository studies how deep a random quantum circuit must be before its
-second moments match those of a Haar-random unitary. It gives asymptotic depth
-formulas for ten circuit families and several measures of "close to Haar", with
-the exact numerics used to check them. It builds on D. Belkin, J. Allen and
-B. K. Clark, *Apparent Universal Behavior in Second Moments of Random Quantum
-Circuits* ([arXiv:2510.23726](https://arxiv.org/abs/2510.23726)).
+Semi-empirical asymptotic formulas for how fast random quantum circuit ensembles'
+2nd moments converge to Haar. We give scaling and leading-order constants for many circuit families and several notions of convergence. In most cases our results are supported by numerics and believed to be exact, but a few involve curve fits. See [here](https://github.com/ClarkResearchGroup/rqc-lean) for proofs of a few of these results. 
 
-At second order, the circuit average reduces to a Markov chain on bit strings.
-The spectral gap of that chain and the weight of its slowest modes set the depth.
-Symmetry makes many of these chains small enough to solve exactly, in the best
-cases at thousands of sites.
-
-## Main results
-
-Depth at which each family gets close to Haar, in gates per site, for n qubits. Each
-entry is the leading term for large n at fixed error. On the graphs, gates come one at
-a time, each on a uniformly random edge. Of the others, brickwork has fixed layers, the
-spiral staircase goes round the edges of a star in a fixed order, and perfect matching
-pairs up all the qubits at random in each layer.
+# Summary of results for qubits
+Depth needed to get close to Haar, in gates per site: the leading term for large $n$ at fixed $\epsilon$. On the graphs, each gate acts on a uniformly random edge. Brickwork has fixed layers, the spiral staircase goes round the edges of a star in a fixed order, and perfect matching pairs up all the qubits at random in each layer.
 
 <!-- table:start -->
 
@@ -39,46 +25,21 @@ pairs up all the qubits at random in each layer.
 
 <!-- table:end -->
 
-Bold: linear in n. \*: not settled. The gap rate is a speed, so larger is faster. "Strong"
-means that the circuit's inverse, conjugate or transpose may also be used. The
-[full table](summary_table/TABLE.md) defines every measure.
+Bold entries are linear in $n$. The gap rate is a speed, so larger is faster. "Strong" means that the experimenter may also use the circuit's inverse, conjugate or transpose. The [full table](summary_table/TABLE.md) defines every measure, and the [status page](summary_table/STATUS.md) says what each entry rests on.
 
-**These are best estimates of the leading term, not theorems, unless marked
-otherwise.** The [status page](summary_table/STATUS.md) says for each entry whether
-it is proved, derived, numerical or an estimate. The spectral gap is proved for
-seven of the ten families. Some leading terms were already known; each family's
-page cites the earlier work.
+Results with an asterisk are not settled; their constants are numerical estimates. For all other results, formulas for general local dimension can be found in the `theory.tex` in each family's folder (for perfect matching, in [`docs/theory/`](families/perfect_matching/docs/theory/)). There are two exceptions: the binary tree's constants have no closed form and are tabulated for a few local dimensions, and the hypercube's `theory.tex` covers only qubits.
 
-![Strong relative error for random perfect matchings: exact depths against the asymptotic formula](families/perfect_matching/figures/form_pm_relstrong.png)
+# Where these results come from
+The first step is determining the optimal distinguishing experiment, following the ideas of [2510.23726](https://arxiv.org/abs/2510.23726). We then try to take the limit of large $n$ and small $\epsilon$ along some path and verify numerically that the same behavior holds for the path of interest (first $n$ large, then $\epsilon$ small). A detailed recipe suitable for LLMs to follow may be found in [PATTERN.md](notes/process/PATTERN.md).
 
-*Random perfect matchings, strong relative error. Left: computed depths (points)
-and the asymptotic formula (lines). Right: their difference, in layers. Faded points
-rely on a symmetry reduction that was not checked separately at that n.*
+# Surprises: Strong additive error is subtle
+Most of these results came out as expected. However, there were a few surprises, all related to strong additive error. On every other measure, all ten families scale the same way. Strong additive depth is logarithmic in five of them and linear in the other five.
 
-## Surprises: Strong additive is the odd one out
+- **Repeating the gate order changes logarithmic depth to linear.** On a star, every gate joins the hub to one of the other qubits. Choosing that qubit at random each time gives strong additive depth of order $\ln n$. Going round the qubits in the same order every sweep, which is the spiral staircase, gives order $n$.
+- **The ranking of families reverses.** On every other measure, random perfect matchings beat the complete graph, and the complete graph beats the star. On strong additive error the order is exactly the opposite. This only shows at very large $n$: at $\epsilon = 0.01$ we estimate that the star overtakes the complete graph at a few million qubits, and the complete graph overtakes the matchings at about $10^{10}$.
+- **The hypercube matches the complete graph on everything else.** Each qubit has only $\log_2 n$ neighbours, yet the leading terms agree on every other measure. On strong additive error the hypercube is slightly slower (1.28 against 1.25), because the far corners of the cube take longer to reach. The 1.28 is an estimate, and the difference is too small to test at the sizes we can compute.
 
-Every other depth in the table scales the same way in all ten families: like ln n for
-anticoncentration and the weak errors, like n for strong relative error. Strong additive
-depth is logarithmic in five families and linear in the other five. It has to wait for an
-operator on a single qubit to spread over the whole system, which the spectral gap does
-not measure.
-
-- **Repeating the gate order changes logarithmic depth to linear.** On a star, every
-  gate joins the hub to one of the other qubits. Choosing that qubit at random each time
-  gives strong additive depth of order ln n. Going round the qubits in the same order
-  every sweep, which is the spiral staircase, gives order n.
-- **The ranking of families reverses.** On every other measure, random perfect
-  matchings beat the complete graph, and the complete graph beats the star. On strong
-  additive error the order is exactly the opposite. The reversal is asymptotic: at error
-  0.01 the star overtakes the complete graph only beyond a few million qubits, and the
-  complete graph overtakes the matchings only beyond about 10^10.
-- **The hypercube matches the complete graph on everything else.** Each qubit has only
-  log2 n neighbours, yet the leading terms agree in every other column. On strong
-  additive error the hypercube is slightly slower (1.28 against 1.25), because the far
-  corners of the cube take longer to reach. The value 1.28 is an estimate, and the
-  difference is too small to test at the sizes we can compute.
-
-## Try it
+# Try it
 
 ```bash
 conda env create -f environment.yml
@@ -92,7 +53,7 @@ perfect-matching circuit up to 512 qubits and prints them beside the formulas.
 `python -m pytest` runs the tests (about two minutes), and
 `python summary_table/generate_table.py` rebuilds the tables.
 
-## Where things are
+# Where things are
 
 | Path | Contents |
 |---|---|
@@ -108,7 +69,7 @@ Build any `.tex` file with `tectonic <file>`. Most figure scripts need the raw r
 outputs, which are not in git; [`figures/README.md`](figures/README.md) explains
 where they go.
 
-## How this was made
+# How this was made
 
 Most of the code, derivations and text were written by AI agents (Anthropic's
 Claude), directed by Daniel Belkin. The results are checked by the test suite and by
@@ -117,6 +78,6 @@ keeps the full record of the work, including the agents' own notes; statements i
 commits may be superseded. If you find a
 mistake, please open an issue.
 
-## Citing and licence
+# Citing and licence
 
 See [`CITATION.cff`](CITATION.cff). Released under the [MIT licence](LICENSE).

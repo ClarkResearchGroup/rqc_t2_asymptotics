@@ -44,34 +44,18 @@ What is unsettled in the starred entries:
 
 | family | gap r | anticoncentration | weak additive | weak measurable | weak relative | strong additive | strong measurable | strong relative |
 |---|---|---|---|---|---|---|---|---|
-| [brickwork, open](../families/brickwork/open_boundary/) | proved | derived | derived | derived | derived | derived | derived | derived |
-| [brickwork, periodic](../families/brickwork/periodic_boundary/) | proved | proved | derived | derived | derived | derived | derived | derived |
+| ***Graphs, random edges*** | | | | | | | | |
 | [path](../families/graphs/path/) | proved | derived | derived | derived | derived | derived | derived | derived |
 | [cycle](../families/graphs/cycle/) | proved | derived | derived | derived | derived | derived | derived | derived |
 | [complete graph](../families/graphs/complete/) | proved | proved | derived | derived | derived | estimate | estimate | proved |
 | [hypercube](../families/graphs/hypercube/) | proved | derived | derived | derived | derived | estimate\* | estimate\* | proved |
 | [star](../families/graphs/star/) | proved | derived | derived | derived | derived | numerical | numerical | derived |
-| [spiral staircase](../families/spiral_staircase/) | derived | derived | derived | derived | derived | estimate | estimate | numerical |
 | [binary tree](../families/graphs/tree/) | numerical | numerical | numerical | numerical | numerical | numerical\* | numerical\* | estimate\* |
+| ***Other gate patterns*** | | | | | | | | |
+| [brickwork, open](../families/brickwork/open_boundary/) | proved | derived | derived | derived | derived | derived | derived | derived |
+| [brickwork, periodic](../families/brickwork/periodic_boundary/) | proved | proved | derived | derived | derived | derived | derived | derived |
+| [spiral staircase](../families/spiral_staircase/) | derived | derived | derived | derived | derived | estimate | estimate | numerical |
 | [perfect matching](../families/perfect_matching/) | derived | derived | derived | derived | derived | derived | derived | derived |
-
-## brickwork, open
-
-- **gap r** (proved): Deneris et al. (arXiv:2408.11201); theory.tex, sec:eigenspace.
-- **anticoncentration** (derived): Sum over one-domain-wall modes, odd depth; compared with matrix-product-state depths up to n = 1536. theory.tex, sec:anti.
-- **weak additive, weak measurable** (derived): Gaussian closure and a worst label found numerically (n <= 36). theory.tex, sec:addweak.
-- **weak relative** (derived): Worst label found numerically (n <= 36), not proved. theory.tex, sec:relweak.
-- **strong additive, strong measurable** (derived): Ballistic front (first passage of a biased walk); worst label found numerically (n <= 34). theory.tex, sec:addstrong.
-- **strong relative** (derived): Exact mode sum at a worst label found numerically (n <= 34). theory.tex, sec:relstrong.
-
-## brickwork, periodic
-
-- **gap r** (proved): Deneris et al. (arXiv:2408.11201); theory.tex, sec:eigenspace.
-- **anticoncentration** (proved): The leading coefficient is a theorem of Dalzell et al. (arXiv:2011.12277). The constant inside the logarithm is derived from a sum over two-domain-wall modes; compared with exact data up to n = 40. theory.tex, sec:anti.
-- **weak additive, weak measurable** (derived): Chi-squared closure and a worst label found numerically (n = 20..40). theory.tex, sec:addweak.
-- **weak relative** (derived): Worst label found numerically (n <= 40). theory.tex, sec:anti.
-- **strong additive, strong measurable** (derived): Ballistic front (first passage); worst label found numerically (n <= 40). theory.tex, sec:addstrong.
-- **strong relative** (derived): Exact asymptote at a worst label found numerically (n <= 40). theory.tex, sec:relstrong.
 
 ## path
 
@@ -118,15 +102,6 @@ What is unsettled in the starred entries:
 - **strong additive, strong measurable** (numerical): The finite-size form has two constants fitted inside logarithms; the leading coefficient follows from the form. Compared with exact depths up to n = 40. theory.tex, sec:addstrong.
 - **strong relative** (derived): Initial deviation 4^n/3 decaying at the gap rate. The amplitude of the slowest mode is not separated from finite-size corrections; exact depths (n <= 40) rise towards the formula, reaching 0.92 of it. theory_working_notes.tex.
 
-## spiral staircase
-
-- **gap r** (derived): Free-fermion solution; matches dense diagonalisation up to n = 20. theory.tex, section 'Spectral gap'.
-- **anticoncentration** (derived): The ln n coefficient follows from two independent domain walls; the constant is numerical and not proved. Compared with exact rows for n = 12..30. theory.tex, section 'Amplitudes and depth forms'.
-- **weak additive, weak measurable** (derived): The power of n follows from the two-wall eigenvector; its constant is numerical. Exact data n <= 20. theory.tex, section 'Amplitudes and depth forms'.
-- **weak relative** (derived): As anticoncentration at leading mode; the worst label is found numerically (n = 8..14). theory.tex, section 'Amplitudes and depth forms'.
-- **strong additive, strong measurable** (estimate): A cover-time argument with two front speeds whose closed forms are conjectured (Monte Carlo agrees to 3e-4). The cover time matches exact depths at n = 12, 20, 30. theory.tex, section 'Amplitudes and depth forms'.
-- **strong relative** (numerical): The base of the exponential amplitude and its n^-4 prefactor are read from exact eigenvectors (n <= 20). theory.tex, section 'Amplitudes and depth forms'.
-
 ## binary tree
 
 - **gap r** (numerical): mu(2) has no closed form; it is converged numerically from an exact series and tensor-network values up to n = 255. theory.tex, eq:treerate.
@@ -135,6 +110,33 @@ What is unsettled in the starred entries:
 - **weak relative** (numerical): As anticoncentration. theory.tex, sec:antirelweak.
 - **strong additive, strong measurable** (numerical): Derived given a window chain, whose constant 7.392 is computed numerically; the logarithmic correction is open. Monte Carlo for trees of height up to 11 gives slopes 4-7% (cover time) and 9-14% (total variation) below the constant, and rising. theory.tex, sec:addstrong.
 - **strong relative** (estimate): Best guess between a lower bound of 3.412 n and an upper bound of 4.104 n. All exact data (n <= 24) lie in another regime. theory.tex, sec:relstrong.
+
+## brickwork, open
+
+- **gap r** (proved): Deneris et al. (arXiv:2408.11201); theory.tex, sec:eigenspace.
+- **anticoncentration** (derived): Sum over one-domain-wall modes, odd depth; compared with matrix-product-state depths up to n = 1536. theory.tex, sec:anti.
+- **weak additive, weak measurable** (derived): Gaussian closure and a worst label found numerically (n <= 36). theory.tex, sec:addweak.
+- **weak relative** (derived): Worst label found numerically (n <= 36), not proved. theory.tex, sec:relweak.
+- **strong additive, strong measurable** (derived): Ballistic front (first passage of a biased walk); worst label found numerically (n <= 34). theory.tex, sec:addstrong.
+- **strong relative** (derived): Exact mode sum at a worst label found numerically (n <= 34). theory.tex, sec:relstrong.
+
+## brickwork, periodic
+
+- **gap r** (proved): Deneris et al. (arXiv:2408.11201); theory.tex, sec:eigenspace.
+- **anticoncentration** (proved): The leading coefficient is a theorem of Dalzell et al. (arXiv:2011.12277). The constant inside the logarithm is derived from a sum over two-domain-wall modes; compared with exact data up to n = 40. theory.tex, sec:anti.
+- **weak additive, weak measurable** (derived): Chi-squared closure and a worst label found numerically (n = 20..40). theory.tex, sec:addweak.
+- **weak relative** (derived): Worst label found numerically (n <= 40). theory.tex, sec:anti.
+- **strong additive, strong measurable** (derived): Ballistic front (first passage); worst label found numerically (n <= 40). theory.tex, sec:addstrong.
+- **strong relative** (derived): Exact asymptote at a worst label found numerically (n <= 40). theory.tex, sec:relstrong.
+
+## spiral staircase
+
+- **gap r** (derived): Free-fermion solution; matches dense diagonalisation up to n = 20. theory.tex, section 'Spectral gap'.
+- **anticoncentration** (derived): The ln n coefficient follows from two independent domain walls; the constant is numerical and not proved. Compared with exact rows for n = 12..30. theory.tex, section 'Amplitudes and depth forms'.
+- **weak additive, weak measurable** (derived): The power of n follows from the two-wall eigenvector; its constant is numerical. Exact data n <= 20. theory.tex, section 'Amplitudes and depth forms'.
+- **weak relative** (derived): As anticoncentration at leading mode; the worst label is found numerically (n = 8..14). theory.tex, section 'Amplitudes and depth forms'.
+- **strong additive, strong measurable** (estimate): A cover-time argument with two front speeds whose closed forms are conjectured (Monte Carlo agrees to 3e-4). The cover time matches exact depths at n = 12, 20, 30. theory.tex, section 'Amplitudes and depth forms'.
+- **strong relative** (numerical): The base of the exponential amplitude and its n^-4 prefactor are read from exact eigenvectors (n <= 20). theory.tex, section 'Amplitudes and depth forms'.
 
 ## perfect matching
 

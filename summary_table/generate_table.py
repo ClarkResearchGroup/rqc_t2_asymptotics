@@ -51,18 +51,17 @@ import sympy as sp
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-FAMILY_ORDER = [
-    'brickwork/open_boundary',
-    'brickwork/periodic_boundary',
-    'graphs/path',
-    'graphs/cycle',
-    'graphs/complete',
-    'graphs/hypercube',
-    'graphs/star',
-    'spiral_staircase',       # star with the spokes in a fixed cyclic order
-    'graphs/tree',
-    'perfect_matching',
+# (section title, families); the order here is the order in every table
+SECTIONS = [
+    ('Graphs, random edges', [
+        'graphs/path', 'graphs/cycle', 'graphs/complete', 'graphs/hypercube',
+        'graphs/star', 'graphs/tree']),
+    ('Other gate patterns', [
+        'brickwork/open_boundary', 'brickwork/periodic_boundary',
+        'spiral_staircase',       # star with the spokes in a fixed cyclic order
+        'perfect_matching']),
 ]
+FAMILY_ORDER = [f for _, families in SECTIONS for f in families]
 FAMILY_LABEL = {
     'perfect_matching': 'perfect matching',
     'graphs/complete': 'complete graph',
@@ -778,6 +777,13 @@ def build_table_tex():
     lines = [r'\begin{tabular}{l' + 'c' * len(FAMILY_ORDER) + '}', r'\toprule']
     header = ['\\textbf{measure}'] + [
         r'\rotatebox{60}{\textbf{%s}}' % FAMILY_LABEL[f] for f in FAMILY_ORDER]
+    spans, rules, col = [''], [], 2
+    for title, families in SECTIONS:
+        spans.append(r'\multicolumn{%d}{c}{%s}' % (len(families), title))
+        rules.append(r'\cmidrule(lr){%d-%d}' % (col, col + len(families) - 1))
+        col += len(families)
+    lines.append(' & '.join(spans) + r' \\')
+    lines.append(' '.join(rules))
     lines.append(' & '.join(header) + r' \\')
     lines.append(r'\midrule')
     prev_group = None
@@ -813,12 +819,20 @@ def md_cell(family, measure):
     return body + (r'\*' if (family, measure) in UNSURE else '')
 
 
+def md_rows(measures, name, cell):
+    """One row per family, with a title row at the start of each section."""
+    lines = []
+    for title, families in SECTIONS:
+        lines.append('| ***%s*** |' % title + ' |' * len(measures))
+        for f in families:
+            lines.append('| ' + ' | '.join([name(f)] + [cell(f, m) for m in measures]) + ' |')
+    return lines
+
+
 def md_grid(cell):
     lines = ['| family | ' + ' | '.join(MEASURE_HEADER[m] for m in MEASURES) + ' |',
              '|---' * (len(MEASURES) + 1) + '|']
-    for f in FAMILY_ORDER:
-        lines.append('| ' + ' | '.join([family_link(f)] + [cell(f, m) for m in MEASURES]) + ' |')
-    return lines
+    return lines + md_rows(MEASURES, family_link, cell)
 
 
 TABLE_HEADER = """# Summary table
@@ -865,29 +879,18 @@ def build_table_md():
     return TABLE_HEADER + '\n' + '\n'.join(md_grid(md_cell)) + '\n' + TABLE_LEGEND
 
 
-# The shorter table in the main README: plain names, and no measurable columns
-# (they equal the additive ones).
-README_LABEL = {
-    'brickwork/open_boundary': 'open chain, brickwork',
-    'brickwork/periodic_boundary': 'ring, brickwork',
-    'graphs/path': 'open chain, random gates',
-    'graphs/cycle': 'ring, random gates',
-    'graphs/star': 'star, random order',
-    'spiral_staircase': 'star, repeated order (spiral)',
-    'perfect_matching': 'random perfect matchings',
-}
+# The shorter table in the main README leaves out the measurable columns, which
+# equal the additive ones.
 README_MARKS = '<!-- table:start -->', '<!-- table:end -->'
 
 
 def build_readme(text):
     """The main README with the table between README_MARKS rewritten."""
     measures = [m for m in MEASURES if not m.endswith('_measurable')]
-    lines = ['| circuit family | ' + ' | '.join(
+    lines = ['| family | ' + ' | '.join(
         'gap rate' if m == 'spectral_gap' else MEASURE_HEADER[m] for m in measures) + ' |',
         '|---' * (len(measures) + 1) + '|']
-    for f in FAMILY_ORDER:
-        name = '[%s](families/%s/)' % (README_LABEL.get(f, FAMILY_LABEL[f]), f)
-        lines.append('| ' + ' | '.join([name] + [md_cell(f, m) for m in measures]) + ' |')
+    lines += md_rows(measures, lambda f: '[%s](families/%s/)' % (FAMILY_LABEL[f], f), md_cell)
     start, end = README_MARKS
     head, rest = text.split(start)
     _, tail = rest.split(end)

@@ -15,25 +15,27 @@ cases at thousands of sites.
 ## Main results
 
 Depth at which each family gets close to Haar, in gates per site, for n qubits. Each
-entry is the leading term for large n at fixed error. Most families are graphs: gates
-come one at a time, each on a uniformly random edge. The exceptions are brickwork
-(fixed layers), the star in repeated order (a fixed sequence), and random perfect
-matchings (full layers, a new random matching each time).
+entry is the leading term for large n at fixed error. On the graphs, gates come one at
+a time, each on a uniformly random edge. Of the others, brickwork has fixed layers, the
+spiral staircase goes round the edges of a star in a fixed order, and perfect matching
+pairs up all the qubits at random in each layer.
 
 <!-- table:start -->
 
-| circuit family | gap rate | anticoncentration | weak additive | weak relative | strong additive | strong relative |
+| family | gap rate | anticoncentration | weak additive | weak relative | strong additive | strong relative |
 |---|---|---|---|---|---|---|
-| [open chain, brickwork](families/brickwork/open_boundary/) | 0.45 | 2.24 ln n | 1.12 ln n | 2.24 ln n | **0.83 n** | **3.11 n** |
-| [ring, brickwork](families/brickwork/periodic_boundary/) | 0.89 | 2.24 ln n | 1.12 ln n | 2.24 ln n | **0.42 n** | **1.55 n** |
-| [open chain, random gates](families/graphs/path/) | 0.20 | 5.00 ln n | 2.50 ln n | 5.00 ln n | **1.67 n** | **6.93 n** |
-| [ring, random gates](families/graphs/cycle/) | 0.40 | 5.00 ln n | 2.50 ln n | 5.00 ln n | **0.83 n** | **3.47 n** |
+| ***Graphs, random edges*** | | | | | | |
+| [path](families/graphs/path/) | 0.20 | 5.00 ln n | 2.50 ln n | 5.00 ln n | **1.67 n** | **6.93 n** |
+| [cycle](families/graphs/cycle/) | 0.40 | 5.00 ln n | 2.50 ln n | 5.00 ln n | **0.83 n** | **3.47 n** |
 | [complete graph](families/graphs/complete/) | 1.20 | 0.83 ln n | 0.42 ln n | 0.83 ln n | 1.25 ln n | **1.16 n** |
 | [hypercube](families/graphs/hypercube/) | 1.20 | 0.83 ln n | 0.42 ln n | 0.83 ln n | 1.28 ln n\* | **1.16 n** |
-| [star, random order](families/graphs/star/) | 0.75 | 1.33 ln n | 0.67 ln n | 1.33 ln n | 1.00 ln n | **1.85 n** |
-| [star, repeated order (spiral)](families/spiral_staircase/) | 0.81 | 2.47 ln n | 1.23 ln n | 2.47 ln n | **0.27 n** | **1.71 n** |
+| [star](families/graphs/star/) | 0.75 | 1.33 ln n | 0.67 ln n | 1.33 ln n | 1.00 ln n | **1.85 n** |
 | [binary tree](families/graphs/tree/) | 0.34 | 2.46 ln n | 1.23 ln n | 2.46 ln n | 10.66 ln n\* | **3.41 n**\* |
-| [random perfect matchings](families/perfect_matching/) | 1.83 | 0.55 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | **0.76 n** |
+| ***Other gate patterns*** | | | | | | |
+| [brickwork, open](families/brickwork/open_boundary/) | 0.45 | 2.24 ln n | 1.12 ln n | 2.24 ln n | **0.83 n** | **3.11 n** |
+| [brickwork, periodic](families/brickwork/periodic_boundary/) | 0.89 | 2.24 ln n | 1.12 ln n | 2.24 ln n | **0.42 n** | **1.55 n** |
+| [spiral staircase](families/spiral_staircase/) | 0.81 | 2.47 ln n | 1.23 ln n | 2.47 ln n | **0.27 n** | **1.71 n** |
+| [perfect matching](families/perfect_matching/) | 1.83 | 0.55 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | **0.76 n** |
 
 <!-- table:end -->
 
@@ -64,7 +66,7 @@ not measure.
 - **Repeating the gate order changes logarithmic depth to linear.** On a star, every
   gate joins the hub to one of the other qubits. Choosing that qubit at random each time
   gives strong additive depth of order ln n. Going round the qubits in the same order
-  every sweep (the "spiral") gives order n.
+  every sweep, which is the spiral staircase, gives order n.
 - **The ranking of families reverses.** On every other measure, random perfect
   matchings beat the complete graph, and the complete graph beats the star. On strong
   additive error the order is exactly the opposite. The reversal is asymptotic: at error

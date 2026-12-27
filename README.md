@@ -15,7 +15,10 @@ cases at thousands of sites.
 ## Main results
 
 Depth at which each family gets close to Haar, in gates per site, for n qubits. Each
-entry is the leading term for large n at fixed error.
+entry is the leading term for large n at fixed error. Most families are graphs: gates
+come one at a time, each on a uniformly random edge. The exceptions are brickwork
+(fixed layers), the star in repeated order (a fixed sequence), and random perfect
+matchings (full layers, a new random matching each time).
 
 <!-- table:start -->
 
@@ -62,7 +65,7 @@ not measure.
   gate joins the hub to one of the other qubits. Choosing that qubit at random each time
   gives strong additive depth of order ln n. Going round the qubits in the same order
   every sweep (the "spiral") gives order n.
-- **The ranking of architectures reverses.** On every other measure, random perfect
+- **The ranking of families reverses.** On every other measure, random perfect
   matchings beat the complete graph, and the complete graph beats the star. On strong
   additive error the order is exactly the opposite. The reversal is asymptotic: at error
   0.01 the star overtakes the complete graph only beyond a few million qubits, and the

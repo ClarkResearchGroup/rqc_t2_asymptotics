@@ -7,7 +7,7 @@ Spiral:
   - exact: dense full max over labels for n <= 12 (results/notions_all_curves.json),
     and the exact worst row for n = 13..30 (results/row_exact.json);
   - form: n^2/v + z sqrt(D/v^3) n^1.5, with v = (q^4-1)/q^2 = 15/4
-    and D ~ 20.3 (front_speed.py).
+    and D = q^2(q^2+1) + (q^2+1)/q^4 = 20.3125 (theory.tex), rounded to 20.3 here.
 Star:
   - exact: families/graphs/star results (notions_all_curves n <= 28, additive_strong.json
     G_recorded n <= 40);
@@ -142,8 +142,8 @@ def main():
     ax.set_title('Strong additive, q = 2, ε = 10⁻²: spiral staircase vs random star', loc='left', fontsize=12)
     ax.legend(loc='upper left', fontsize=9, frameon=False)
     fig.text(0.01, 0.01, 'Spiral exact: full max over labels for n ≤ 12, worst row only for 13 ≤ n ≤ 30. '
-             'Star exact: n ≤ 40.\nSpiral form: v from front speeds (numerical, closed form conjectured), '
-             'D ≈ 20.3 (Monte Carlo); omits an O(n) remainder.', fontsize=7.5, color=INK2)
+             'Star exact: n ≤ 40.\nSpiral form: v and D from the derived front laws (D rounded to 20.3); '
+             'omits an O(n) remainder.', fontsize=7.5, color=INK2)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     out = os.path.join(HERE, 'strong_additive_vs_star.png')
     fig.savefig(out, dpi=160)

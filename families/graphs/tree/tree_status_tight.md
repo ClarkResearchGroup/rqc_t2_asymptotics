@@ -65,8 +65,10 @@ w.p. 1/q². Time is gates/(n−1).
 c_leaf(y) = v* + c(y − ln2) for y < ln2, and 2 c((y − ln2)/2) for
 y >= ln2. The farthest 2^{h−1} leaves are 2h edges away, and the climb is
 shared by all of them.
-- c_leaf(0) = 7.392 at q = 2 (D = 4), so at fixed eps
-  T/(n−1) = 7.392 log2 n = 10.66 ln n: the summary-table entry.
+- c_leaf(0) = v* + m, with m the mean crossing time per edge. At q = 2,
+  extrapolated in D, it is 5.580 + 1.800 = 7.380(2), so at fixed eps
+  T/(n−1) = 7.380 log2 n = 10.65 ln n: the summary-table entry. The log
+  correction is subleading and does not change this coefficient.
 - c_leaf(0.5) = 10.42/6.93/6.04 at q = 2/3/4.
 - Leaf cover time (MC, h <= 11) is 4-7% under it and rising; TV-based
   increments are 9-14% under.
@@ -76,6 +78,13 @@ shared by all of them.
 level: c(0.25) = 6.507, 6.421, 6.453, 6.464, 6.466 for D = 1..5, tending to
 6.468 ± 0.003. At q >= 3 the dependence is at most 0.05%. The Monte Carlo
 comparisons above are with D = 1.
+
+**Strong relative error at fixed eps** (theory.tex, sec:relstrong). For complete
+trees, n = 2^k − 1, the best guess is T/n = (2 ln q/ν2) n = 3.41 n at q = 2,
+between a lower bound of 3.412 n and an upper bound of 4.104 n. At other n a
+slower mode sits where the last level stops. The same lower bound, evaluated
+numerically there, gives 3.41 at n = 7 mod 8 and up to 3.67 at n = 1 mod 8, so
+the coefficient depends on n. The upper bound holds for all n.
 
 **Open.** The log-correction exponent (cover-time coefficient matches
 Bahadur-Rao at q=2 once D is extrapolated, but is 1.3-1.5x at q=4), and a proof of the cluster

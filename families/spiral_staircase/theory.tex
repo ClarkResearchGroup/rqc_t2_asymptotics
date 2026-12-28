@@ -30,17 +30,17 @@ weak measurable & same as additive & \\
 weak relative & same as anticoncentration & rank one, argmax numerical \\
 \midrule
 strong additive & $\frac{4}{15}n^2+z_\varepsilon\sqrt{D/v^3}\,n^{3/2}+O(n)$
-  & front speeds conjectured \\
+  & front speeds derived \\
 strong measurable & same as additive & \\
-strong relative & $\frac{2\ln 2}{c}\,n^2-\frac4c\,n\ln n+O(n)$
-  & base numerical; $n\ln n$ term fitted \\
+strong relative & $\frac{2\ln 2}{c}\,n^2-\frac2c\,n\ln n+O(n)$
+  & leading derived; $n\ln n$ term heuristic \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent $K_w$ is a constant that is not given in closed form;
-$z_\varepsilon=\Phi^{-1}(1-\varepsilon)$, $v=15/4$ and $D\approx20.3$ (Monte
-Carlo). The notation is that of \S\ref{sec:amp}.
+$z_\varepsilon=\Phi^{-1}(1-\varepsilon)$, $v=15/4$ and $D=325/16=20.3125$. All
+depths are for $n\to\infty$ at fixed $\varepsilon$. The notation is that of \S\ref{sec:amp}.
 
 \section{Definition}
 Star graph, hub $0$, leaves $1,\dots,n-1$. Layer $t$ applies one Haar two-site
@@ -121,7 +121,7 @@ $n=10^4$ ($q=2,3,4$).
 
 \section{Amplitudes and depth forms}
 \label{sec:amp}
-Tags: [D], derived (not a rigorous proof); [F], fitted. Notation: $\mu_s(n)$ is the root in $(w,1)$ of $\mu^{n-2}(\mu-w)=w$, and
+Tags: [D], derived (not a rigorous proof); [H], heuristic; [F], fitted. Notation: $\mu_s(n)$ is the root in $(w,1)$ of $\mu^{n-2}(\mu-w)=w$, and
 $\rho=q/(q^2-q+1)$ is the per-sweep factor of one wall.
 
 \emph{Anticoncentration.} In the permutation basis the initial state and the
@@ -174,42 +174,98 @@ $\lambda_1$, matches exact $T$ to $<0.35$ gates at $n=10$--$20$ ($q=2$).
 from this row equals, to within Monte Carlo error, the probability that the
 operator's support has not yet covered the ring. The cover-time quantiles match
 the exact $T$ at $n=12$ and $20$, and at $n=30$ to within the Monte Carlo noise.
-The support grows from two fronts.
+The support grows from two fronts. Let $p=q^2/(q^2+1)$. The gate sends every
+non-identity input pair to the same output law, in which a given site of the pair
+is non-identity with probability $p$, and if it is the identity then its partner
+is not. The motion of each end of the support therefore does not depend on what is
+inside [D].
 \begin{itemize}
-\item \emph{Right front.} The sweep leaves the infected region here. If the site
-under the gate is non-identity, the next site becomes non-identity with
-probability $q^2/(q^2+1)$, and the sweep moves onto it. So a ride extends the
-support by a geometric number of sites with mean $q^2$. The site under the gate
-on arrival is non-identity with the $\pi$ probability $1-q^{-2}$. Hence
-$v_R=q^2-1$.
-\item \emph{Left front.} The sweep enters the infected region here. It advances at
-most one site per sweep, at rate $v_L=1-q^{-2}$.
+\item \emph{Right front.} The sweep leaves the support here. The gate that first
+touches the right end keeps it non-identity with probability $p$. Each later gate
+extends the support by one site with probability $p$, until the first failure. If
+the first gate fails, the end moves back one site. The displacement per sweep is
+$G-1$ with $P(G\ge k)=p^k$, so $v_R=p/(1-p)-1=q^2-1$.
+\item \emph{Left front.} The sweep enters the support here. The first gate extends
+it by one site with probability $p$. Otherwise the next site is non-identity, and
+each further failure, of probability $1-p$, removes one more site. The outward
+displacement per sweep is $1-G'$ with $P(G'\ge k)=(1-p)^k$, so
+$v_L=1-(1-p)/p=1-q^{-2}$.
 \end{itemize}
-A front-window Monte Carlo gives $v_R=2.9995(10)$, $v_L=0.74991(12)$ at $q=2$, and
-$7.9995(21)$, $0.88887(8)$ at $q=3$. The two closed forms are conjectured. The
-ingredient not yet shown exactly is that the carry arriving at the right front is
-$\pi$-distributed. With $v=v_R+v_L=(q^4-1)/q^2$ and the renewal central limit
-theorem,
+The displacements are independent between sweeps, and $G$ and $G'$ are independent
+of each other unless the support shrinks to a few sites. The length therefore
+grows by $v=v_R+v_L=(q^4-1)/q^2$ per sweep, with variance
+\[
+  D=\frac{p}{(1-p)^2}+\frac{1-p}{p^2}=q^2(q^2+1)+\frac{q^2+1}{q^4},
+\]
+which is $20.3125$ at $q=2$. A front-window Monte Carlo (\texttt{front\_speed.py})
+gives $v_R=2.9995(10)$, $v_L=0.74991(12)$, $D\approx20.3$ at $q=2$, and
+$v_R=7.9995(21)$, $v_L=0.88887(8)$ at $q=3$. The renewal central limit theorem for the
+cover time gives
 \[
   T_{\rm strong}=\frac{n^2}{v}+z_\varepsilon\sqrt{D/v^3}\;n^{3/2}+O(n),\qquad
-  z_\varepsilon=\Phi^{-1}(1-\varepsilon),
+  z_\varepsilon=\Phi^{-1}(1-\varepsilon).
 \]
-with $D\approx20.3$ at $q=2$ (Monte Carlo). The leading term is
-$q^2n^2/(q^4-1)=0.267\,n^2$. At $n\le30$ the $n^{3/2}$ term is about as large as
+The step from cover time to error is an argument, not a proof: it assumes that no
+other starting label is slower at leading order, and that after covering the
+distribution relaxes in $O(\ln n)$ sweeps. The leading term is
+$q^2n^2/(q^4-1)=0.267\,n^2$ at $q=2$. At $n\le30$ the $n^{3/2}$ term is about as large as
 the leading one, which is why direct fits returned $0.4$--$0.5\,n^2$. The mean
 cover time is $0.271\,n^2$ at $n=240$.
 
 \emph{Strong relative error} (ratio readout with an exponential amplitude). The
 worst pair is the probe row and a single-non-identity column $y$, whose position
-cycles over a period. The rank-1 amplitude $|R_1({\rm probe})|\max_y|L_1(y)/\pi(y)|$
-grows like $q^{2n}/n^4$. Its base is $1/\pi(y)$ per site: the fit gives $\ln 9$ to
-three digits at $q=3$, and is consistent with $\ln4$ at $q=2$. The $n^{-4}$ is [F]. So
+cycles over a period. Write $m=T/n$ for the number of sweeps, $M$ for one sweep,
+$\Pi$ for its stationary projector and $w=q/(q^2+1)$. The leading term is
 \[
-  T_{\rm rel}\simeq\frac{2\ln q}{c}\,n^2-\frac4c\,n\ln n+O(n),
+  T_{\rm rel}\sim\frac{2\ln q}{c}\,n^2 ,
 \]
-which is $1.71\,n^2$ at $q=2$. The rank-1 form with exact amplitudes is within $3\%$
-of exact $T$ at $n=10$--$20$. The second mode is nearly degenerate ($D_2=0.03$) with
-amplitude ratio about $0.95$, which affects only the $n\ln n$ and lower terms.
+which is $1.71\,n^2$ at $q=2$. It follows from a lower and an upper estimate.
+\begin{itemize}
+\item \emph{Lower side} [D]. The support length changes by $G-G'$ per sweep, and
+\[
+  \min_z E\big[z^{G-G'}\big]
+  =\min_z\frac{p(1-p)}{(1-pz)\,(1-(1-p)/z)}
+  =\frac{p(1-p)}{(1-w)^2}=\Big(\frac{w}{1-w}\Big)^2=\rho^2=e^{-c},
+\]
+at $z=1/q$. A support that starts on one site is therefore back on one site after
+$m$ sweeps with probability $e^{-cm}$ up to a power of $m$. The stationary weight
+of a single-site label is $\pi(y)=(q^2-1)/(q^{2n}-1)$, so $K/\pi$ is of order
+$q^{2n}e^{-cm}$ up to powers.
+\item \emph{Upper side}, for all labels. By Cauchy--Schwarz,
+\[
+  \Big|\frac{K(x,y)}{\pi(y)}-1\Big|
+  \le\frac{\|M^m-\Pi\|_{L^2(\pi)}}{\sqrt{\pi(x)\pi(y)}}
+  \le\frac{q^{2n}-1}{q^2-1}\,\|M^m-\Pi\|_{L^2(\pi)} .
+\]
+That the norm is $O(1)\,e^{-cm}$ is checked numerically, not proved: the
+prefactor is at most $1.03$ at $q=2$ ($n\le14$) and $1.15$ at $q=3$ ($n\le12$), and it
+falls with $m$. Separately, the maximum over all label pairs at $q=2$, $n=5$--$10$,
+$m\le2n$ satisfies $\max|K/\pi-1|\le0.150\cdot4^n(4/9)^m$, with a prefactor that does
+not grow with $n$.
+\end{itemize}
+
+\emph{The $n\ln n$ term} depends on the order of limits.
+\begin{itemize}
+\item \emph{$n\to\infty$ at fixed $\varepsilon$} [H]. Here $m$ is of order $n$, below
+the $\sim n^2$ sweeps that resolve the band of slow modes. The return of the length
+to one site costs a factor $m^{-3/2}$ and the return of the position a factor
+$m^{-1/2}$. The amplitude is then $q^{2n}/n^2$, and
+\[
+  T_{\rm rel}\simeq\frac{2\ln q}{c}\,n^2-\frac2c\,n\ln n+O(n).
+\]
+Numerical check at $q=2$, $\varepsilon=10^{-2}$: evolving only the two ends of the
+support, up to covering, reproduces the exact depth of the probe row to within
+one gate at $n=14,16,18$. At $n=20,40,80,160,240$ it gives
+\[ T/n^2=1.525,\ 1.564,\ 1.619,\ 1.653,\ 1.669 . \]
+With the leading coefficient held at $2\ln2/c$, the change from $n=20$ to $240$ corresponds to a term $-(2.0/c)\,n\ln n$.
+\item \emph{$\varepsilon\to0$ at fixed $n$} [F]. Here the slowest mode dominates. Its
+amplitude,
+\[ |R_1({\rm probe})|\,\max_y|L_1(y)/\pi(y)| , \]
+is fitted by $q^{2n}/n^4$ (base $\ln9$ to three digits at $q=3$, consistent with $\ln4$ at $q=2$), which replaces
+$-\frac2c\,n\ln n$ by $-\frac4c\,n\ln n$ and adds $\frac nc\ln\frac1\varepsilon$.
+The rank-1 form with exact amplitudes is within $3\%$ of exact $T$ at $n=10$--$20$.
+The second mode is nearly degenerate ($D_2=0.03$) with amplitude ratio about $0.95$.
+\end{itemize}
 
 \emph{Against the random star.} The spiral has the better rate,
 $c=0.811>0.75$. Its $\ln n$ coefficients are larger: $2/c=2.47$ against $1.33$

@@ -22,8 +22,8 @@ are in [`theory.tex`](theory.tex).
 | anticoncentration | `2.47 ln n` | leading term derived, constant numerical |
 | weak additive, measurable | `1.23 ln n` | power derived, constant numerical |
 | weak relative | `2.47 ln n` | equals anticoncentration at rank one |
-| strong additive, measurable | `0.27 n` | front speeds conjectured, checked by Monte Carlo |
-| strong relative | `1.71 n` | base numerical; the `ln n` correction is fitted |
+| strong additive, measurable | `0.27 n` | front speeds derived, checked by Monte Carlo; the step from cover time to error is argued |
+| strong relative | `1.71 n` | leading term derived, with one norm bound checked only numerically; the `ln n` correction is heuristic |
 
 "Derived" means an asymptotic argument, not a proof. In the strong additive row
 an `n^(3/2)` fluctuation term in the total gate count is as large as the leading
@@ -40,8 +40,10 @@ term for `n <= 30`.
 - Worst labels are identified numerically (all labels to `n = 16`, the main
   contenders to `n = 20`) and assumed beyond. For the weak measures the margin
   over the runner-up shrinks with `n`.
-- The front speeds `v_R = q^2 - 1` and `v_L = 1 - q^-2` and the amplitude
-  `a = (q-1)/(q+1)` are not proved.
+- The amplitude `a = (q-1)/(q+1)` is found numerically, not derived.
+- Strong relative: the upper side of the leading term uses a norm bound checked for
+  `n <= 14` (`q = 2`) and `n <= 12` (`q = 3`). The correction `-(2/r) ln n` holds for
+  large `n` at fixed `eps`; for `eps -> 0` at fixed `n` the fitted term is `-(4/r) ln n`.
 
 ## Prior work
 

@@ -27,13 +27,18 @@ their derivations are in [theory.tex](theory.tex).
 | anticoncentration | `2.46 ln n` | numerical |
 | weak additive, measurable | `1.23 ln n` | numerical |
 | weak relative | `2.46 ln n` | numerical |
-| strong additive, measurable | `10.66 ln n` | derived given a model of the front; constant numerical |
-| strong relative | `3.41 n` | best guess between bounds `3.412 n` and `4.104 n` |
+| strong additive, measurable | `10.65 ln n` | derived given a model of the front; constant numerical |
+| strong relative | `3.41 n` for complete trees, `n = 2^k - 1` | best guess between bounds `3.412 n` and `4.104 n` |
 
-`10.66 ln n` is `T/(n-1) = 7.392 log2 n` for a deepest leaf, the
-`eps = n^(-y/ln 2)` law of theory.tex at `y -> 0` (the root probe gives
-`8.05 ln n`). For `ln(1/eps) > 2.73 n` strong relative depth is instead set by
-the slowest mode.
+`10.65 ln n` is `T/(n-1) = 7.380 log2 n` for a deepest leaf, the
+`eps = n^(-y/ln 2)` law of theory.tex at `y -> 0`, extrapolated in the bath
+depth of the window chain (the root probe gives `8.05 ln n`).
+
+At `n` other than `2^k - 1` the strong relative coefficient depends on `n`: a
+slow mode sits where the last level stops, and the lower bound applied there
+runs from 3.41 (`n = 7 mod 8`) to about 3.67 (`n = 1 mod 8`). The upper bound
+is the same. For `ln(1/eps) > 2.73 n` (complete trees) strong relative depth is
+instead set by the slowest mode.
 
 ## Assumptions and range
 
@@ -46,7 +51,8 @@ the slowest mode.
   `eps = 1e-3`).
 - Strong additive: exact data for every `n = 4..31` in both sectors at
   `eps = 1e-3`, maximised over single-zero labels. The constant rests on a
-  window-chain model of the spreading front; the logarithmic correction is open.
+  window-chain model of the spreading front. The logarithmic correction is
+  unknown but subleading, so it does not affect the coefficient.
   Monte Carlo to tree height 11 (`n = 4095`) gives slopes 4-7% (cover time) and
   9-14% (total variation) below the constant, and rising.
 - Strong relative: the lower bound confines the chain to a 31-site subtree. All

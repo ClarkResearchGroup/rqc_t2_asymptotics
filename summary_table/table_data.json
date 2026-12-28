@@ -494,31 +494,29 @@
   "spectral_gap_native": "1{-}\\lambda_1=\\tfrac{\\mu}{n-1},\\ \\mu(2)=0.33777",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
-   "basis": "Derived given a window chain, whose constant 7.392 is computed numerically; the logarithmic correction is open. Monte Carlo for trees of height up to 11 gives slopes 4-7% (cover time) and 9-14% (total variation) below the constant, and rising. theory.tex, sec:addstrong.",
+   "basis": "Derived given a window chain. Its constant 7.380(2) is the limit of a computed sequence that converges in bath depth and window size. A logarithmic correction to the depth is open but does not change the coefficient. Monte Carlo for trees of height up to 11 gives slopes 4-7% (cover time) and 9-14% (total variation) below the constant, and rising. theory.tex, sec:addstrong.",
    "form": "ln n",
-   "gates_per_site_leading_coeff": 10.6644017422512,
+   "gates_per_site_leading_coeff": 10.6470894017605,
    "kind": "given",
-   "provenance": "families/graphs/tree/theory.tex, eq:treeaddstrongR3leaf: c_leaf(0) = 7.392 in T/(n-1) = c log2 n (families/graphs/tree/cwD_tight.md), so c/ln 2 = 10.66 gates per site per ln n",
-   "status": "numerical",
-   "unsure": "The depth law T/(n-1) = c(y) log2 n holds along eps = n^(-y/ln2). The entry takes y -> 0 (fixed eps) for the deepest leaf, c_leaf(0) = 7.392; the root gives 5.577, that is 8.05 ln n. It assumes the window chain, and the logarithmic correction is open."
+   "provenance": "families/graphs/tree/theory.tex, eq:treeaddstrongR3leaf: c_leaf(0) = 7.380 in T/(n-1) = c log2 n at fixed eps, for the deepest leaf, extrapolated in bath depth (families/graphs/tree/cwD_tight.md), so c/ln 2 = 10.65 gates per site per ln n",
+   "status": "numerical"
   },
   "strong_measurable": {
    "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
    "form": "ln n",
-   "gates_per_site_leading_coeff": 10.6644017422512,
+   "gates_per_site_leading_coeff": 10.6470894017605,
    "kind": "given",
    "provenance": "same leading term as strong additive",
-   "status": "numerical",
-   "unsure": "The depth law T/(n-1) = c(y) log2 n holds along eps = n^(-y/ln2). The entry takes y -> 0 (fixed eps) for the deepest leaf, c_leaf(0) = 7.392; the root gives 5.577, that is 8.05 ln n. It assumes the window chain, and the logarithmic correction is open."
+   "status": "numerical"
   },
   "strong_relative": {
-   "basis": "Best guess between a lower bound of 3.412 n and an upper bound of 4.104 n. All exact data (n <= 24) lie in another regime. theory.tex, sec:relstrong.",
+   "basis": "For complete trees, n = 2^k - 1: best guess between a lower bound of 3.412 n and an upper bound of 4.104 n. At other n the coefficient is larger, up to about 3.67. All exact data (n <= 24) lie in another regime. theory.tex, sec:relstrong.",
    "form": "n",
    "gates_per_site_leading_coeff": 3.41335450651571,
    "kind": "given",
    "provenance": "families/graphs/tree/theory.tex, sec:relstrong, eq:treerelstrongfixed: ln 4/nu_2 = 3.413 n; lower bound 3.412 n (families/graphs/tree/subtree_rate.py), upper bound ln 4/mu = 4.104 n",
    "status": "estimate",
-   "unsure": "ln 4 / nu_2 at fixed eps, set by modes localised near one leaf. The limit is only shown to lie between 3.412 n (chain confined to a 31-site subtree, rate evaluated numerically) and ln 4 / mu = 4.104 n. For ln(1/eps) > 2.73 n the slowest mode takes over (rate mu, amplitude 2^n); that regime describes all exact data (n <= 24 at eps = 1e-3)."
+   "unsure": "ln 4 / nu_2 at fixed eps, set by modes localised near one leaf, for complete trees (n = 2^k - 1). At other n a slower mode near the end of the last level gives a larger value, up to about 3.67 n. The limit is only shown to lie between 3.412 n (chain confined to a 31-site subtree, rate evaluated numerically) and ln 4 / mu = 4.104 n. For ln(1/eps) > 2.73 n the slowest mode takes over (rate mu, amplitude 2^n); that regime describes all exact data (n <= 24 at eps = 1e-3)."
   },
   "weak_additive": {
    "basis": "As anticoncentration. The growth ln sqrt(n) sets in beyond all exact data (n <= 31; crossover near n = 126 at eps = 1e-3). theory.tex, sec:addweak.",
@@ -629,13 +627,13 @@
   "spectral_gap_native": "1{-}\\mu_1=\\tfrac{2\\ln(3/2)}{n}",
   "spectral_gap_unit": "per layer",
   "strong_additive": {
-   "basis": "A cover-time argument with two front speeds whose closed forms are conjectured (Monte Carlo agrees to 3e-4). The cover time matches exact depths at n = 12, 20, 30. theory.tex, section 'Amplitudes and depth forms'.",
+   "basis": "A cover-time argument with two front speeds in closed form (Monte Carlo agrees to 3e-4); the step from cover time to error is not proved. The cover time matches exact depths at n = 12, 20, 30. theory.tex, section 'Amplitudes and depth forms'.",
    "form": "n",
    "gates_per_site_leading_coeff": 0.26666666666666666,
    "kind": "given",
    "provenance": "families/spiral_staircase/theory.tex, section 'Amplitudes and depth forms': cover time n^2/(v_R+v_L) layers, so gates per site q^2 n/(q^4-1) = 4n/15",
    "remark": "A correction of order n^(3/2) is as large as the leading term at n <= 30.",
-   "status": "estimate"
+   "status": "derived"
   },
   "strong_measurable": {
    "basis": "Equals the additive entry (theory/convergence_notions.tex, prop:meas).",
@@ -644,16 +642,15 @@
    "kind": "given",
    "provenance": "same leading term as strong additive",
    "remark": "A correction of order n^(3/2) is as large as the leading term at n <= 30.",
-   "status": "estimate"
+   "status": "derived"
   },
   "strong_relative": {
-   "basis": "The base of the exponential amplitude and its n^-4 prefactor are read from exact eigenvectors (n <= 20). theory.tex, section 'Amplitudes and depth forms'.",
+   "basis": "The return probability of a one-site support gives the coefficient from below. The matching upper side uses a norm bound checked numerically (n <= 14), not proved. theory.tex, section 'Amplitudes and depth forms'.",
    "form": "n",
    "gates_per_site_leading_coeff": 1.7095112913514547,
    "kind": "expo",
    "provenance": "families/spiral_staircase/theory.tex, section 'Amplitudes and depth forms': amplitude ~ q^(2n)/n^4, depth (2 ln q / r) n^2 layers",
-   "status": "numerical",
-   "unsure": "The rate is derived, but the base q^(2n) of the amplitude is read from fits to exact eigenvectors (n <= 20), not derived."
+   "status": "derived"
   },
   "weak_additive": {
    "basis": "The power of n follows from the two-wall eigenvector; its constant is numerical. Exact data n <= 20. theory.tex, section 'Amplitudes and depth forms'.",

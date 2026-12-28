@@ -3,8 +3,8 @@
 Family: the star (hub 0, leaves 1..n-1), one Haar gate per layer on spoke (0, 1 + t mod (n-1)).
 T counts gates, and a period is n-1 gates. Equivalent up to output relabeling: the helix,
 where gate t acts on ring bond t mod n. Steps S1-S9 follow
-`notes/process/PATTERN.md`; its assumption labels A1-A7 are used below. Tags: [D] derived (formal), [N] numerical exact, [F] fitted, [C] conjectured
-closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
+`notes/process/PATTERN.md`; its assumption labels A1-A7 are used below. Tags: [D] derived (formal), [N] numerical exact, [F] fitted, [H] heuristic, [C] conjectured
+closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), p = q^2/(q^2+1), s = (q-1)/(q+1).
 
 ## S1. Set up
 - **done.** Kernels in both sectors (shared `edge_kernel`); 1 gate per depth unit; per-gate
@@ -56,7 +56,8 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
   - weak additive: A = |R_1(0)| E_pi|f| is linear in n (slope 0.142 at q=2, 0.227 at q=3).
     Power 1 = sqrt(c_1) times E_pi|u| -> const [D, as on the cycle].
   - strong relative: R_1(probe) max|f| ~ q^(2n)/n^4. The fit gives base ln 9 = 2.197 at q=3
-    (q=2: 1.42 vs ln 4 = 1.386). The base is 1/pi(extreme column) per site; the n^-4 is [F].
+    (q=2: 1.42 vs ln 4 = 1.386). The base is 1/pi(extreme column) per site, [D] through the return
+    probability (S7). The n^-4 is [F] and describes the slowest mode, i.e. eps -> 0 at fixed n.
   - strong additive: A ~ e^(0.47 n) with an additive readout. This is handled
     through the spreading of the operator front (S7).
 
@@ -69,6 +70,9 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
   - s is [N] by column transfer matrix to 1e-7 at q=3,4; [C] exact.
 - Mixed sector, probe row. mu_2 is real with D_2 = 0.03 and |c_2/c_1| ~ 0.8-0.95: a band.
   This affects only the O(n ln n) term of strong relative.
+  - n -> inf at fixed eps: m = T/n ~ n sweeps << n^2, so the band is unresolved. Return
+    probability of the support: m^-3/2 (length) times m^-1/2 (position), so the amplitude is
+    q^(2n)/n^2 [H].
 
 ## S7. Assembled T (order: n -> inf at fixed eps, then small eps). Leading T/n:
 | cell | T/n | status |
@@ -77,8 +81,18 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
 | anticoncentration | (2/c) ln n + ln(1/eps)/c + ln(s^2/2)/c | leading [D], constant s [N/C] |
 | weak relative | = anticoncentration | [D] at rank 1, argmax [N] q=2,3 |
 | weak additive/measurable | (1/c) ln n + ... | power [D], constant [N] (rank-1 A slope) |
-| strong additive/measurable | n q^2/(q^4-1): front, T = n^2/v + z_eps sqrt(D/v^3) n^1.5 + O(n) | v [C] (MC to 3e-4, q=2,3), D [N] MC |
-| strong relative | (2 ln q/c) n - (4/c) ln n + ... | base [N] q=2,3; n^-4 [F] |
+| strong additive/measurable | n q^2/(q^4-1): front, T = n^2/v + z_eps sqrt(D/v^3) n^1.5 + O(n) | v, D [D] (MC: v to 3e-4 at q=2,3; D ~ 20.3 at q=2); cover time -> error argued, not proved |
+| strong relative | (2 ln q/c) n - (2/c) ln n + ... | leading [D], upper side uses a norm bound [N]; ln n term [H] |
+
+- Fronts [D]. A site of a non-identity pair is non-identity after the gate with probability p,
+  whatever the interior is. Per sweep the right end moves G-1, P(G>=k) = p^k, mean v_R = q^2-1; the
+  left end moves 1-G' outward, P(G'>=k) = (1-p)^k, mean v_L = 1-q^-2. v = v_R + v_L,
+  D = q^2(q^2+1) + (q^2+1)/q^4 = 20.3125 at q=2.
+- Strong relative, lower side [D]. min_z E z^(G-G') = p(1-p)/(1-w)^2 = (w/(1-w))^2 = e^-c at z = 1/q:
+  return to one site costs e^(-cm) up to a power of m, over pi ~ q^(-2n).
+- Strong relative, upper side, all labels. |K/pi-1| <= ||M^m-Pi||_{L2(pi)} / sqrt(pi(x)pi(y)). The norm is
+  <= 1.03 e^(-cm) at q=2, n<=14 and <= 1.15 e^(-cm) at q=3, n<=12 [N]. All label pairs, q=2, n=5..10:
+  max|K/pi-1| <= 0.150 * 4^n (4/9)^m [N].
 
 ## S8. Finite-size
 - The gap's 1/n and 1/n^2 terms are [D].
@@ -99,8 +113,11 @@ closed form. c(q) = 2 ln((q^2-q+1)/q), w = q/(q^2+1), s = (q-1)/(q+1).
     time per n^2 goes 0.140, 0.127, 0.119, 0.115 at n=60..480, towards 1/v = 0.1125 (q=2: 0.2695 at
     n=480 vs 4/15). The exact L1 / P(not covered) ratio drifts 1.29 -> 1.61 over n=13..24 at q=3
     (1.15 at q=2); this affects only the n^1.5 term.
-- **open.** Strong relative's -4 ln n term is untested beyond the rank-1 comparison.
+- **done (q=2, eps=1e-2).** Strong relative, evolving only the two ends of the support (matches the exact
+  probe row to 1 gate at n=14,16,18): T/n^2 = 1.525, 1.564, 1.619, 1.653, 1.669 at n=20, 40, 80, 160, 240.
+  With the leading coefficient fixed, n=20 -> 240 gives a term -(2.0/c) ln n in T/n.
 
 ## Open
-- Proofs: s = (q-1)/(q+1) (no dressing); v_R = q^2-1, v_L = 1-q^-2; the strong-relative base.
+- Proofs: s = (q-1)/(q+1) (no dressing); cover time -> strong additive error; ||M^m-Pi|| = O(1) e^(-cm);
+  the strong-relative ln n term.
 - The weak-notion winner margin shrinks with n; it is checked only to n=20.

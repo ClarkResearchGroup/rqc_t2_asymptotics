@@ -50,7 +50,7 @@ rigorous proof), conditional.
 \multirow{3}{*}{strong}
   & additive   & \eqref{eq:treeaddstrongR3} (small $\eps$), \eqref{eq:treeaddstrongR2}, \eqref{eq:treeaddstrongR1} \\
   & measurable & same as additive \\
-  & relative   & $\dfrac{n-1}{\nu_2}\,2n\ln q\,\bigl(1+o(1)\bigr)=3.41\,n(n-1)$ at fixed $\eps$, \eqref{eq:treerelstrongfixed} \\
+  & relative   & $\dfrac{n-1}{\nu_2}\,2n\ln q\,\bigl(1+o(1)\bigr)=3.41\,n(n-1)$ at fixed $\eps$, $n=2^k-1$, \eqref{eq:treerelstrongfixed} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -371,25 +371,32 @@ and the climb is shared by all of them, so
 \end{gather}
 with $c$ continued to negative argument ($\theta<s^*$). Climbing and descending
 edges give the same window chain. $c_{\rm leaf}(0)=v^*+m$, with $m$ the mean
-per-edge crossing time. At $q=2$ ($D=4$, $w=5$) this is $c_{\rm leaf}(0)=7.392$,
-so at fixed $\eps$ ($y\to0$) the deepest leaf gives
+per-edge crossing time, $m=L'(0)$. At $q=2$ a linear solve per profile gives
+$m=1.754$ at $D=1$ and $1.7996$ at $D=4$, $w=5$ (window corrections added), with
+limit $1.800(1)$; direct simulation of the front agrees. With $v^*\to5.580$ the value
+extrapolated in $D$ is $c_{\rm leaf}(0)=7.380(2)$, so at fixed $\eps$ ($y\to0$) the
+deepest leaf gives
 \[
-  \frac{T}{n-1}=7.392\,\log_2n=10.66\,\ln n,
+  \frac{T}{n-1}=7.380\,\log_2n=10.65\,\ln n,
 \]
 the strong additive (and measurable) entry of the summary table
-(\texttt{summary\_table/table.tex}); the logarithmic correction is open.
+(\texttt{summary\_table/table.tex}). The $O(\ln\log n)$ correction is not known, but
+it is subleading and does not change this coefficient.
 \textbf{[DERIVED]} given the window chain. Leaf cover time, by Monte Carlo to
 $h=11$, has secant slopes $4$--$7\%$ below $c_{\rm leaf}$ and rising; TV-based
 slopes are $9$--$14\%$ below (\texttt{leaf\_theory.py}, \texttt{leaf\_mc.py};
 both comparisons are with the $D=1$ constants).
-The leaf exceeds the root at every $y$ and $q$ checked.
+The leaf exceeds the root at every $y$ and $q$ checked. In the table, $q=2$ is
+extrapolated in $D$ (\texttt{cwD\_tight.md}) except $c_{\rm leaf}(2)$, which is $D=1$
+(starred); $q=3,4$ are $D=1$, and at $D=3$ their $c_{\rm leaf}(y\le0.5)$ are higher
+by at most $0.02$ and $0.01$.
 \begin{center}
 \small
 \begin{tabular}{lrrrrr}
 \toprule
 $q$ & $c_{\rm leaf}(0)$ & $c_{\rm leaf}(0.25)$ & $c_{\rm leaf}(0.5)$ & $c_{\rm leaf}(1)$ & $c_{\rm leaf}(2)$ \\
 \midrule
-2 & 7.39 & 9.33 & 10.42 & 12.26 & 15.91$^*$ \\
+2 & 7.38 & 9.34 & 10.42 & 12.26 & 15.91$^*$ \\
 3 & 4.99 & 6.24 & 6.93 & 8.11 & 10.28 \\
 4 & 4.37 & 5.45 & 6.04 & 7.03 & 8.85 \\
 \bottomrule
@@ -447,25 +454,46 @@ squared weight of its principal eigenvector on the leaf, then
   \frac{K^T(b_v,b_v)}{\pi(b_v)}-1\;\ge\;
   c_m\,\frac{q^{2n}-1}{q^2-1}\Bigl(1-\frac{\rho_m}{n-1}\Bigr)^{T}-1 ,
 \end{equation}
-so $\lim T/n^2\ge2\ln q/\rho_m$ for every fixed $m$. At $q=2$,
+so $\liminf T/n^2\ge2\ln q/\rho_m$ for every fixed $m$. At $q=2$,
 $\rho_m=0.49039,\,0.42624,\,0.40856,\,0.40626$ for $m=3,7,15,31$
 (\texttt{subtree\_rate.py}), approaching the band rate $\nu_2=0.40614$. The
 spectral bound $K^T(b,b)/\pi(b)-1\le\lambda_1^T/\pi(b)$ gives the other side,
 \begin{equation}
-  3.412\le\lim_{n\to\infty}\frac{T}{n^2}\le\frac{2\ln q}{\mu}=4.104
+  3.412\le\liminf_{n\to\infty}\frac{T}{n^2}\le\limsup_{n\to\infty}\frac{T}{n^2}
+  \le\frac{2\ln q}{\mu}=4.104
   \qquad(q=2,\ \text{fixed }\eps).
 \end{equation}
-The best guess is that the localised class sets the depth,
+For complete trees, $n=2^k-1$, the best guess is that the localised class sets the
+depth,
 \begin{equation}\label{eq:treerelstrongfixed}
   \boxed{\;T(n,q,\eps)\simeq\frac{n-1}{\nu_2}\,2n\ln q
-  \qquad(n\to\infty\text{ at fixed }\eps)\;},
+  \qquad(n=2^k-1\to\infty\text{ at fixed }\eps)\;},
 \end{equation}
 that is $3.41\,n$ gates per site at $q=2$. The subleading terms are not known.
+
+At other $n$ the breadth-first filling leaves a partly filled bottom subtree where
+the last level stops, and it holds a mode slower than $\nu_2$. The argument
+of~\eqref{eq:treerelstronglower} applies to that subtree too, with $\rho_m$ its own
+confined rate. Evaluated numerically at $q=2$ for subtrees of $m=16,\dots,23$ sites,
+which occur when $n\equiv m\pmod{16}$, it gives
+\begin{center}
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+$n\bmod8$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+\midrule
+$\lim T/n^2\ge$ & 3.654 & 3.669 & 3.532 & 3.453 & 3.627 & 3.644 & 3.500 & 3.412 \\
+\bottomrule
+\end{tabular}
+\end{center}
+($m=24,25$ repeat the values at $m=16,17$ to four digits.) The coefficient
+therefore depends on $n$, from about $3.41$ to about $3.67$, and has no single
+limit; the upper bound $4.104$ holds for all $n$.
 
 \paragraph{Slowest mode.} The slowest mode has the smaller amplitude
 $\sim q^n$, and takes over once
 $\ln(1/\eps)>n\ln q\,(2\mu-\nu_2)/(\nu_2-\mu)$, which is $2.73\,n$ at $q=2$ (leading
-order in $n$). At $\eps=10^{-3}$ it also describes the exact data, which stop
+order in $n$, complete trees). At $\eps=10^{-3}$ it also describes the exact data, which stop
 at small $n$: at $n=63$ it gives $T/n\approx175$, below the lower bound
 $214$ from \eqref{eq:treerelstronglower}. The additive-strong $R1$
 amplitude's argmax follows this rule on complete trees only: on incomplete

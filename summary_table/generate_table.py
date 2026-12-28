@@ -135,23 +135,17 @@ GAP_NATIVE = {
     'graphs/tree': (r'1{-}\lambda_1=\tfrac{\mu}{n-1},\ \mu(2)=0.33777', 'per layer'),
 }
 
-# Entries that involve curve fits or uncontrolled approximations: marked * in the tables,
+# Entries that rest on an uncontrolled approximation, so that corrections to the
+# leading coefficient may be missing: marked * in the tables,
 # with the reason under 'unsure' in table_data.json.  Keyed (family, measure).
 UNSURE = {
-    ('graphs/tree', 'strong_additive'):
-        'The depth law T/(n-1) = c(y) log2 n holds along eps = n^(-y/ln2). The entry takes '
-        'y -> 0 (fixed eps) for the deepest leaf, c_leaf(0) = 7.392; the root gives '
-        '5.577, that is 8.05 ln n. It assumes the window chain, and the logarithmic '
-        'correction is open.',
     ('graphs/tree', 'strong_relative'):
-        'ln 4 / nu_2 at fixed eps, set by modes localised near one leaf. The limit is only '
-        'shown to lie between 3.412 n (chain confined to a 31-site subtree, rate evaluated '
+        'ln 4 / nu_2 at fixed eps, set by modes localised near one leaf, for complete trees '
+        '(n = 2^k - 1). At other n a slower mode near the end of the last level gives a '
+        'larger value, up to about 3.67 n. The limit is only shown to lie between 3.412 n (chain confined to a 31-site subtree, rate evaluated '
         'numerically) and ln 4 / mu = 4.104 n. For ln(1/eps) > 2.73 n the slowest mode takes '
         'over (rate mu, amplitude 2^n); that regime describes all exact data (n <= 24 at '
         'eps = 1e-3).',
-    ('spiral_staircase', 'strong_relative'):
-        'The rate is derived, but the base q^(2n) of the amplitude is read from fits to '
-        'exact eigenvectors (n <= 20), not derived.',
     ('graphs/hypercube', 'strong_additive'):
         'Large-n form at fixed eps, for depths well below the tunnelling time between the '
         'even and odd sectors. The constant 1.282 = (1 + p_b + q)/r, with r = 6/5, '
@@ -372,9 +366,10 @@ DATA['graphs/tree'] = {
     'weak_measurable': same_as('weak_additive'),
     'weak_relative': same_as('anticoncentration'),
     'strong_additive': given(
-        7.392 / float(sp.log(2)), 'ln n',
-        _TR + ', eq:treeaddstrongR3leaf: c_leaf(0) = 7.392 in T/(n-1) = c log2 n '
-        '(families/graphs/tree/cwD_tight.md), so c/ln 2 = 10.66 gates per site per ln n'),
+        7.380 / float(sp.log(2)), 'ln n',
+        _TR + ', eq:treeaddstrongR3leaf: c_leaf(0) = 7.380 in T/(n-1) = c log2 n at fixed '
+        'eps, for the deepest leaf, extrapolated in bath depth '
+        '(families/graphs/tree/cwD_tight.md), so c/ln 2 = 10.65 gates per site per ln n'),
     'strong_measurable': same_as('strong_additive'),
     'strong_relative': given(
         float(sp.log(4)) / _NU2, 'n',
@@ -544,14 +539,14 @@ STATUS['spiral_staircase'] = {
     'weak_relative': ('derived',
         'As anticoncentration at leading mode; the worst label is found numerically '
         "(n = 8..14). theory.tex, section 'Amplitudes and depth forms'."),
-    'strong_additive': ('estimate',
-        'A cover-time argument with two front speeds whose closed forms are conjectured '
-        '(Monte Carlo agrees to 3e-4). The cover time matches exact depths at n = 12, 20, '
+    'strong_additive': ('derived',
+        'A cover-time argument with two front speeds in closed form (Monte Carlo agrees to '
+        '3e-4); the step from cover time to error is not proved. The cover time matches exact depths at n = 12, 20, '
         "30. theory.tex, section 'Amplitudes and depth forms'."),
-    'strong_relative': ('numerical',
-        'The base of the exponential amplitude and its n^-4 prefactor are read from exact '
-        'eigenvectors (n <= 20). theory.tex, section '
-        "'Amplitudes and depth forms'."),
+    'strong_relative': ('derived',
+        'The return probability of a one-site support gives the coefficient from below. The '
+        'matching upper side uses a norm bound checked numerically (n <= 14), not proved. '
+        "theory.tex, section 'Amplitudes and depth forms'."),
 }
 
 STATUS['graphs/cycle'] = {
@@ -647,12 +642,14 @@ STATUS['graphs/tree'] = {
         '(n <= 31; crossover near n = 126 at eps = 1e-3). theory.tex, sec:addweak.'),
     'weak_relative': ('numerical', 'As anticoncentration. theory.tex, sec:antirelweak.'),
     'strong_additive': ('numerical',
-        'Derived given a window chain, whose constant 7.392 is computed numerically; the '
-        'logarithmic correction is open. Monte Carlo for trees of height up to 11 gives '
+        'Derived given a window chain. Its constant 7.380(2) is the limit of a computed '
+        'sequence that converges in bath depth and window size. A logarithmic correction '
+        'to the depth is open but does not change the coefficient. Monte Carlo for trees of height up to 11 gives '
         'slopes 4-7% (cover time) and 9-14% (total variation) below the constant, and '
         'rising. theory.tex, sec:addstrong.'),
     'strong_relative': ('estimate',
-        'Best guess between a lower bound of 3.412 n and an upper bound of 4.104 n. All '
+        'For complete trees, n = 2^k - 1: best guess between a lower bound of 3.412 n and an '
+        'upper bound of 4.104 n. At other n the coefficient is larger, up to about 3.67. All '
         'exact data (n <= 24) lie in another regime. theory.tex, sec:relstrong.'),
 }
 
@@ -854,8 +851,8 @@ TABLE_LEGEND = r"""
 - Each entry is a best guess at the leading term as n grows with the error
   eps fixed. No bounds are given. The absence of \* does not mean that an
   entry is proved; see [STATUS.md](STATUS.md).
-- \* : the entry involves a curve fit or an uncontrolled approximation;
-  [STATUS.md](STATUS.md) says which.
+- \* : the entry rests on an uncontrolled approximation, and corrections to the
+  leading coefficient may be missing; see [STATUS.md](STATUS.md).
 - Bold: the depth grows linearly in n, not logarithmically.
 - **gap r**: the spectral-gap rate per gate per site. The second-largest
   eigenvalue of a step of g gates is about exp(-r g/n).
@@ -941,16 +938,13 @@ strings of length n:
 - **window chain** (tree): the chain restricted to a finite window along a path
   from root to leaf.
 
-The curve fit or uncontrolled approximation in each starred entry:
+What is uncontrolled in each starred entry:
 
 - **hypercube, strong additive and measurable**: the constant is a mean-field
   estimate that no reachable size tests.
-- **binary tree, strong additive and measurable**: the constant is for error fixed
-  as n grows, and the logarithmic correction is not known.
-- **binary tree, strong relative**: the coefficient is only known to lie between
-  two bounds, and all exact data are in a different regime.
-- **spiral staircase, strong relative**: the exponential growth of the amplitude is
-  read from fits to exact eigenvectors (n <= 20), not derived.
+- **binary tree, strong relative**: the value is for complete trees, n = 2^k - 1,
+  where it is a best guess between two bounds. At other n the coefficient is
+  larger, up to about 3.67. All exact data are in a different regime.
 """
 
 

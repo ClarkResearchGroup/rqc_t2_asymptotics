@@ -17,6 +17,15 @@ c(y) = L'(theta*), Y(theta*) = y. Rows: v* = c(0) at s*, then c(.25), c(.5), c(1
 
 q = 3, w = 3: c(.25) = 4.2729, 4.2706, 4.2735, 4.2739 for D = 1..4; D = 4 est (w 4): v* 3.7092, s* .42695, c = 4.27396 / 4.80706 / 5.81404. D = 3 -> 4 moves c by 0.01-0.02%.
 
-c_leaf at D = 4, w = 5 (est), y = 0, .25, .5, 1: **7.392, 9.334, 10.418, 12.256** (L'(0) = 1.815; low-theta grid from 13 points plus 4-point differences). D = 5 shifts these by roughly +0.002 to +0.004.
+c_leaf at q = 2:
+
+| | y = 0 | .25 | .5 | 1 |
+|---|---|---|---|---|
+| D = 4, w = 5 (est) | 7.377 | 9.334 | 10.418 | 12.256 |
+| **extrapolated in D** | **7.380(2)** | **9.339(2)** | **10.423(3)** | **12.263(3)** |
+
+c_leaf(0) = v* + m, with m = L'(0) the mean crossing time per edge. One linear solve per profile gives m without differentiating: 1.75398 (D = 1, w = 6), 1.79044 (2,2,2,2), 1.79802 (3,3,3), 1.79800 (4,2,2), 1.79913 (4,3,2). Adding the w-corrections and the (4,4) increment gives 1.7996 at D = 4, w = 5, and the limit in D is 1.800(1). Monte Carlo of the front gives 1.8000(15), 1.8008(15), 1.8017(22) at D = 3, 4, 6. The other entries use L on theta = 0..0.34 with these slopes imposed at theta = 0. The `L'(0)` printed by `exploration/cwD_report.py` is not used: its polynomial fits of the differences put 0.015 of spurious slope at the end point. The extrapolation in D multiplies the D = 3 -> 4 increments by 0.24, the D = 4 -> 5 ratio found for v*, and sums the geometric series.
+
+At q = 3 and 4, D = 1, the linear solve gives m = 1.2826 and 1.1505, so c_leaf(0) = 4.985 and 4.368; at D = 3 (profile (3,3,2)) these are 4.997 and 4.372.
 
 The lumped generator is applied as sparse per-site operators on a tensor, never assembled; it reproduces cw_depth.py to 1e-8 in L. Per-site class counts are 4, 12, 84, 3612, 6.5M for D = 1..5. (4,3,3), 25M states, needs over 30 min per theta and was skipped; (5,1) finished at 2 thetas only. Large profiles were run on 5 thetas and combined as a reference run plus a polynomial fit of the difference (tested on (4,3,2): c errors under 1e-4). The D = 4 entry is (4,4) + w-corrections from (4,3,2), (4,2,2,2) and D = 2 at w = 5; sites 2 and beyond are at depth 2, a likely +0.0003 and at most +0.002 error. D = 5 adds the site-0 increment (5,1)-(4,1), scaled by the D = 3->4 amplification. At q = 2 the w = infinity values of c(.25) are 6.507, 6.421, 6.453, 6.464, 6.466 for D = 1..5. Only D = 1->2 falls; from D = 2 the increments (+0.032, +0.0106, +0.0026) shrink by about 0.3 per step. Extrapolated limit 6.468 +- 0.003, consistent with the additive extrapolation 6.47 +- 0.01 of diag_path_tight.md. At q = 3 depth does not matter.

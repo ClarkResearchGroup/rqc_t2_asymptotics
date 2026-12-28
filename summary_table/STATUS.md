@@ -33,16 +33,13 @@ strings of length n:
 - **window chain** (tree): the chain restricted to a finite window along a path
   from root to leaf.
 
-The curve fit or uncontrolled approximation in each starred entry:
+What is uncontrolled in each starred entry:
 
 - **hypercube, strong additive and measurable**: the constant is a mean-field
   estimate that no reachable size tests.
-- **binary tree, strong additive and measurable**: the constant is for error fixed
-  as n grows, and the logarithmic correction is not known.
-- **binary tree, strong relative**: the coefficient is only known to lie between
-  two bounds, and all exact data are in a different regime.
-- **spiral staircase, strong relative**: the exponential growth of the amplitude is
-  read from fits to exact eigenvectors (n <= 20), not derived.
+- **binary tree, strong relative**: the value is for complete trees, n = 2^k - 1,
+  where it is a best guess between two bounds. At other n the coefficient is
+  larger, up to about 3.67. All exact data are in a different regime.
 
 | family | gap r | anticoncentration | weak additive | weak measurable | weak relative | strong additive | strong measurable | strong relative |
 |---|---|---|---|---|---|---|---|---|
@@ -52,11 +49,11 @@ The curve fit or uncontrolled approximation in each starred entry:
 | [complete graph](../families/graphs/complete/) | proved | proved | derived | derived | derived | estimate | estimate | proved |
 | [hypercube](../families/graphs/hypercube/) | proved | derived | derived | derived | derived | estimate\* | estimate\* | proved |
 | [star](../families/graphs/star/) | proved | derived | derived | derived | derived | numerical | numerical | derived |
-| [binary tree](../families/graphs/tree/) | numerical | numerical | numerical | numerical | numerical | numerical\* | numerical\* | estimate\* |
+| [binary tree](../families/graphs/tree/) | numerical | numerical | numerical | numerical | numerical | numerical | numerical | estimate\* |
 | ***Other gate patterns*** | | | | | | | | |
 | [brickwork, open](../families/brickwork/open_boundary/) | proved | derived | derived | derived | derived | derived | derived | derived |
 | [brickwork, periodic](../families/brickwork/periodic_boundary/) | proved | proved | derived | derived | derived | derived | derived | derived |
-| [spiral staircase](../families/spiral_staircase/) | derived | derived | derived | derived | derived | estimate | estimate | numerical\* |
+| [spiral staircase](../families/spiral_staircase/) | derived | derived | derived | derived | derived | derived | derived | derived |
 | [perfect matching](../families/perfect_matching/) | derived | derived | derived | derived | derived | derived | derived | derived |
 
 ## path
@@ -110,8 +107,8 @@ The curve fit or uncontrolled approximation in each starred entry:
 - **anticoncentration** (numerical): Two classes of modes, with rates and weights computed numerically and one weight extrapolated; within 3.5% of exact data for eps <= 1e-3 (n <= 31). theory.tex, sec:antirelweak.
 - **weak additive, weak measurable** (numerical): As anticoncentration. The growth ln sqrt(n) sets in beyond all exact data (n <= 31; crossover near n = 126 at eps = 1e-3). theory.tex, sec:addweak.
 - **weak relative** (numerical): As anticoncentration. theory.tex, sec:antirelweak.
-- **strong additive, strong measurable** (numerical): Derived given a window chain, whose constant 7.392 is computed numerically; the logarithmic correction is open. Monte Carlo for trees of height up to 11 gives slopes 4-7% (cover time) and 9-14% (total variation) below the constant, and rising. theory.tex, sec:addstrong.
-- **strong relative** (estimate): Best guess between a lower bound of 3.412 n and an upper bound of 4.104 n. All exact data (n <= 24) lie in another regime. theory.tex, sec:relstrong.
+- **strong additive, strong measurable** (numerical): Derived given a window chain. Its constant 7.380(2) is the limit of a computed sequence that converges in bath depth and window size. A logarithmic correction to the depth is open but does not change the coefficient. Monte Carlo for trees of height up to 11 gives slopes 4-7% (cover time) and 9-14% (total variation) below the constant, and rising. theory.tex, sec:addstrong.
+- **strong relative** (estimate): For complete trees, n = 2^k - 1: best guess between a lower bound of 3.412 n and an upper bound of 4.104 n. At other n the coefficient is larger, up to about 3.67. All exact data (n <= 24) lie in another regime. theory.tex, sec:relstrong.
 
 ## brickwork, open
 
@@ -137,8 +134,8 @@ The curve fit or uncontrolled approximation in each starred entry:
 - **anticoncentration** (derived): The ln n coefficient follows from two independent domain walls; the constant is numerical and not proved. Compared with exact rows for n = 12..30. theory.tex, section 'Amplitudes and depth forms'.
 - **weak additive, weak measurable** (derived): The power of n follows from the two-wall eigenvector; its constant is numerical. Exact data n <= 20. theory.tex, section 'Amplitudes and depth forms'.
 - **weak relative** (derived): As anticoncentration at leading mode; the worst label is found numerically (n = 8..14). theory.tex, section 'Amplitudes and depth forms'.
-- **strong additive, strong measurable** (estimate): A cover-time argument with two front speeds whose closed forms are conjectured (Monte Carlo agrees to 3e-4). The cover time matches exact depths at n = 12, 20, 30. theory.tex, section 'Amplitudes and depth forms'.
-- **strong relative** (numerical): The base of the exponential amplitude and its n^-4 prefactor are read from exact eigenvectors (n <= 20). theory.tex, section 'Amplitudes and depth forms'.
+- **strong additive, strong measurable** (derived): A cover-time argument with two front speeds in closed form (Monte Carlo agrees to 3e-4); the step from cover time to error is not proved. The cover time matches exact depths at n = 12, 20, 30. theory.tex, section 'Amplitudes and depth forms'.
+- **strong relative** (derived): The return probability of a one-site support gives the coefficient from below. The matching upper side uses a norm bound checked numerically (n <= 14), not proved. theory.tex, section 'Amplitudes and depth forms'.
 
 ## perfect matching
 

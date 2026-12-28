@@ -20,10 +20,10 @@ Semi-empirical asymptotic formulas for how fast random quantum circuit ensembles
 | [spiral staircase](families/spiral_staircase/) | 0.81 | 2.47 ln n | 1.23 ln n | 2.47 ln n | 0.27 n | 1.71 n&#42; |
 | [perfect matching](families/perfect_matching/) | 1.83 | 0.55 ln n | 0.27 ln n | 0.55 ln n | 1.34 ln n | 0.76 n |
 
-Results with an asterisk are numerical estimates. For all other results, formulas for general local dimension can be found in the appropriate theory.tex.
+Results with an asterisk involve curve fits or uncontrolled approximations. For all other results, formulas for general local dimension can be found in the appropriate theory.tex.
 
 # Where these results come from
-The first step is determining the optimal distinguishing experiment, following the ideas of [2510.23726](https://arxiv.org/abs/2510.23726). We then try to take the limit of large $n$ and small $\epsilon$ along some path and verify numerically that the same behavior holds for the path of interest (first $n$ large, then $\epsilon$ small). A detailed recipe suitable for LLMs to follow may be found in PATTERN.md
+The first step is guessing the form of the optimal distinguishing experiment, following the ideas of [2510.23726](https://arxiv.org/abs/2510.23726). We then try to take the limit of large $n$ and small $\epsilon$ along some path and verify numerically that the same behavior holds for the path of interest (first $n$ large, then $\epsilon$ small). A detailed recipe suitable for LLMs to follow may be found in PATTERN.md
 
 # Surprises: Strong additive error is subtle
 Most of these results came out as expected. However, there were a few surprises, all related to strong additive error.

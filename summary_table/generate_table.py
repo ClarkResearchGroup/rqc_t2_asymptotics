@@ -880,8 +880,13 @@ def build_table_md():
 
 
 # The shorter table in the main README leaves out the measurable columns, which
-# equal the additive ones.
+# equal the additive ones, and the bold type, which only TABLE.md explains.
 README_MARKS = '<!-- table:start -->', '<!-- table:end -->'
+
+
+def readme_cell(family, measure):
+    # The asterisk is written as an entity so that no Markdown viewer drops it.
+    return md_cell(family, measure).replace('**', '').replace(r'\*', '&#42;')
 
 
 def build_readme(text):
@@ -890,7 +895,7 @@ def build_readme(text):
     lines = ['| family | ' + ' | '.join(
         'gap rate' if m == 'spectral_gap' else MEASURE_HEADER[m] for m in measures) + ' |',
         '|---' * (len(measures) + 1) + '|']
-    lines += md_rows(measures, lambda f: '[%s](families/%s/)' % (FAMILY_LABEL[f], f), md_cell)
+    lines += md_rows(measures, lambda f: '[%s](families/%s/)' % (FAMILY_LABEL[f], f), readme_cell)
     start, end = README_MARKS
     head, rest = text.split(start)
     _, tail = rest.split(end)
